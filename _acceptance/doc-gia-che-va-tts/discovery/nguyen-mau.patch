@@ -1,0 +1,101 @@
+--- pipeline/transform-zalo.mjs	2026-11-19 05:42:15
++++ <thu-muc-nguyen-mau>/proto.mjs	2026-11-19 05:48:05
+@@ -6,19 +6,19 @@
+ import { realpathSync } from "node:fs";
+ import { createHash } from "node:crypto";
+ import { fileURLToPath } from "node:url";
+-import pg from "pg";
++import pg from "<goc-kho>/pipeline/node_modules/pg/lib/index.js";
+ 
+-import { khoaNhomThat } from "./lib/eval-labels.mjs";
+-import { auditRejected, loadStgPosts } from "./lib/test-posts.mjs";
+-import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoPhuong, docThiTruongCoXa } from "./lib/osm.mjs";
+-import { matchXaCuCoTienTo } from "./lib/dvhc.mjs";
+-import { writeOffers } from "./lib/write-offers.mjs";
+-import { ganSdtQuaNguoi } from "./lib/gan-sdt-qua-nguoi.mjs";
+-import { co095, retractRule, subjectKey, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
+-import { assignStickyIds } from "./lib/offer-key.mjs";
+-import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
+-import { normText } from "./lib/norm-text.mjs";
+-import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
++import { khoaNhomThat } from "<goc-kho>/pipeline/lib/eval-labels.mjs";
++import { auditRejected, loadStgPosts } from "<goc-kho>/pipeline/lib/test-posts.mjs";
++import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoPhuong, docThiTruongCoXa } from "<goc-kho>/pipeline/lib/osm.mjs";
++import { matchXaCuCoTienTo } from "<goc-kho>/pipeline/lib/dvhc.mjs";
++import { writeOffers } from "<goc-kho>/pipeline/lib/write-offers.mjs";
++import { ganSdtQuaNguoi } from "<goc-kho>/pipeline/lib/gan-sdt-qua-nguoi.mjs";
++import { co095, retractRule, subjectKey, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "<goc-kho>/pipeline/lib/assert.mjs";
++import { assignStickyIds } from "<goc-kho>/pipeline/lib/offer-key.mjs";
++import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "<goc-kho>/pipeline/lib/dia-chi-the-nhom.mjs";
++import { normText } from "<goc-kho>/pipeline/lib/norm-text.mjs";
++import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "<goc-kho>/pipeline/lib/vocab.generated.mjs";
+ 
+ const DB_URL =
+   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+@@ -63,7 +63,7 @@
+ // Vá hẹp SV1 (hồ sơ s03-va-doc-tin, audit 02/11 §3). Số đứng sau những chữ này là khoản khác, không phải giá chào: «cắt 450tr»,
+ // «vốn 1,4 tỷ», «đã vào 800tr». Sau «còn», «giá», «bán», «chỉ» thì lại là giá: «cắt lỗ còn 3 tỷ». «Không vay», «bán vay» không nêu khoản vay nào: «ko vay 2ty1», «bán vay full 2.350ty» vẫn là giá.
+ const KHONG_PHAI_GIA = /(?<![\p{L}])(?:cắt|lỗ|lõm|âm|giảm|hạ|chênh|lời|đã\s*vào|đã\s*đóng|đã\s*thanh\s*toán|(?<!(?<![\p{L}])(?:không|ko|k|chưa|bán)\s+)vay|cọc|vốn|trả\s*trước|gốc|tiến\s*độ|bớt|hỗ\s*trợ|chiết\s*khấu|dòng\s*tiền|thu\s*nhập|lãi|tài\s*chính|ngân\s*sách|tc|ttc|tts|htls)(?![\p{L}])[^\d\n]{0,18}$/iu;
+-const LAI_LA_GIA = /(?<![\p{L}])(?:còn|giá|bán|chỉ)\s*[:：]?\s*$/iu;
++const LAI_LA_GIA = /(?<![\p{L}])(?:(?:còn|giá|bán|chỉ)\s*[:：]?|tts\s*[:：])\s*$/iu;
+ /** Số ở vị trí i trong chữ là khoản khác, không phải giá chào (AC-4). */
+ function laSoNguCanh(so, i) {
+   const truoc = so.slice(Math.max(0, i - 25), i);
+@@ -78,7 +78,7 @@
+   return null;
+ }
+ // Nhãn giá ngay trước số: «Giá:», «Giá bán:», «GIÁ;», «Giá thuê», «Giá chỉ». «Đơn giá», «giá gốc» không phải.
+-const NHAN_GIA = /(?<!đơn\s)(?<![\p{L}])gi[áa](?:\s*(?:bán|thuê|chốt|chào|net|nét|chỉ(?:\s*từ|\s*còn)?|cho\s*thuê))*\s*[:：;=\-–]?\s*(?:chỉ\s*)?$/iu;
++const NHAN_GIA = /(?:(?<![\p{L}])tts\s*[:：]\s*|(?<!đơn\s)(?<![\p{L}])gi[áa](?:\s*(?:bán|thuê|chốt|chào|net|nét|chỉ(?:\s*từ|\s*còn)?|cho\s*thuê))*\s*[:：;=\-–]?\s*(?:chỉ\s*)?)$/iu;
+ const SAU_THU_VE = /^\s*\(?\s*(?:net|nét|thu\s*về|thu\s*vè|thu\s*nét|thu\s*net|btp|bao\s*thuế|all\s*in)(?![\p{L}])/iu;
+ // Giá che số: «4.9xx», «3,0x tỷ», «3,2** tỷ», «36xx», «18XX tỷ». Số không dấu phải đủ hai chữ số; không dính chữ cái hay chữ số
+ // («PR6xx20», «Be2.2x12» là mã căn).
+@@ -91,7 +91,8 @@
+     const sau = so.slice(m.index + m[0].length);
+     const coTy = /^\s*t(?:ỷ|ỉ|y)(?![\p{L}])/iu.test(sau);
+     const coNhan = NHAN_GIA.test(so.slice(Math.max(0, m.index - 30), m.index));
+-    if (!coTy && !coNhan && !SAU_THU_VE.test(sau)) continue;
++    const thapPhanTran = /[.,]/.test(m[1]) && !/(?:căn|tầng|lầu|mã|toà|tòa|dt|diện\s*tích)\s*[:.]?\s*$/iu.test(so.slice(Math.max(0, m.index - 14), m.index));
++    if (!coTy && !coNhan && !SAU_THU_VE.test(sau) && !thapPhanTran) continue;
+     if (/[.,]/.test(m[1])) return Math.round(parseFloat(m[1].replace(",", ".")) * 1e9);
+     return parseInt(m[1], 10) * 10 ** m[2].length * 1e6;
+   }
+@@ -392,7 +393,10 @@
+ }
+ 
+ // ---- Bước 2: parse ----
+-export function parsePost(text, { giaKhongDonVi = true } = {}) {
++function chuanTrangTriGiu(){}
++const chuanTrangTri = (t) => (t ?? "").replace(/[\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC")).replace(/(\d)\uFE0F?\u20E3/gu, "$1");
++export function parsePost(textGoc, { giaKhongDonVi = true } = {}) {
++  const text = chuanTrangTri(textGoc);
+   const out = { kind: null, priceVnd: null, pricePerm2Vnd: null, areaM2: null, bedrooms: null, phuong: null, phone: null, phones: null };
+ 
+   // Số đọc trên chữ đã gạt URL và SĐT (N1); SĐT người đăng đọc từ chữ gốc ở dưới.
+@@ -486,7 +490,7 @@
+ const YEU_CAU = /(?:cần\s+(?:mua|thuê|tìm)|tìm\s+(?:mua|thuê|căn|nhà|phòng)|kh[aá]c?h\b[^.!?\n]{0,30}?\b(?:xem|tìm|cần)\b|(?:anh|a)\s*(?:\/\s*)?(?:chị|c)\s+(?:nào\s+)?có\s+căn|ai\s+có\s+căn|có\s+căn\s+gửi)/iu;
+ // Viết tắt «<số>n» (2n, 2n1wc) kết bằng lookahead chữ có dấu, không \b — \b của JS chỉ hiểu ASCII nên «1 năm», «3 nữ»
+ // từng khớp (s03-cho-vay-khong-phai-bds).
+-const DAU_HIEU_BDS = /(?:\d+\s*(?:pn|phòng\s*ngủ|wc|vs)\b|\d+\s*n\s*\+?\s*\d?(?![a-zà-ỹđ])|\d+(?:[.,]\d+)?\s*m[²2]|\bstudio\b|căn\s*hộ|chung\s*cư|\bccmn\b|shophouse|biệt\s*thự|liền\s*kề|nhà\s*phố|\bduplex\b|penthouse)/iu;
++const DAU_HIEU_BDS = /(?:\d\s*ng[uủ](?![\p{L}])|[·•|]\s*\d{2,3}\s*m\s*(?=[·•|])|\d+\s*(?:pn|phòng\s*ngủ|wc|vs)\b|\d+\s*n\s*\+?\s*\d?(?![a-zà-ỹđ])|\d+(?:[.,]\d+)?\s*m[²2]|\bstudio\b|căn\s*hộ|chung\s*cư|\bccmn\b|shophouse|biệt\s*thự|liền\s*kề|nhà\s*phố|\bduplex\b|penthouse)/iu;
+ // Tín hiệu bán: giá đơn vị tỷ, «thu về», «cắt lỗ», «hạ giá», «giá tốt», «chuyển nhượng», «bao thuế phí»/«BTP», «sổ hồng/đỏ».
+ // KHÔNG «CN» trần — trong bài S03 «CN» hay là «chủ nhật» («xem nhà T7-CN»).
+ const CO_TY = /\d(?:[\d.,]*\d)?\s*t(?:ỷ|y)(?![a-zà-ỹ])/iu;
+@@ -508,7 +512,7 @@
+ 
+ /** Bài có dấu hiệu BĐS (số phòng, diện tích, loại căn). */
+ export function coDauHieuBds(text) {
+-  return DAU_HIEU_BDS.test(gatSo(text ?? ""));
++  return DAU_HIEU_BDS.test(gatSo(chuanTrangTri(text)));
+ }
+ 
+ /** Mục đích nhóm theo tên: chỉ bán («chuyển nhượng», «giỏ hàng»…) hay chỉ thuê («cho thuê»); lẫn hoặc không rõ → null. */
+@@ -561,7 +565,7 @@
+  */
+ export function suyLoai(pr, text, mucDich, mucDichThe = null) {
+   if (pr.kind) return { kind: pr.kind, nguon: "chu-bai" };
+-  const so = gatSo(text ?? "");
++  const so = gatSo(chuanTrangTri(text));
+   if (YEU_CAU.test(so)) return { kind: null, nguon: "yeu-cau" };
+   const giaKhongDonVi = pr.priceVnd == null && pr.pricePerm2Vnd == null ? so.match(GIA_NHAN_TRIEU) : null;
+   const coGia = pr.priceVnd != null || pr.pricePerm2Vnd != null || giaKhongDonVi != null;
