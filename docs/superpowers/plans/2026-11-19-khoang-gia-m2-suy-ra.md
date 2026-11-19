@@ -199,7 +199,7 @@ Task 7 (chữ, luật) — độc lập          Task 8 (hồ sơ áp máy thu) 
 - Modify: `app/src/lib/deals-chi-tiet.ts` — `chuKhoangGiaM2(k: KhoangSuyRa): string` («45–60 tr/m² · suy ra»; dưới một triệu dùng «nghìn/m²»);
   `chuDaiSuyRa(k): string` («≈ 68–92 m² · suy ra · dự án × 2 PN, 40 căn»); `cauSuyRa(k): string` («Kể cả khi căn rộng nhất trong dải,
   giá/m² vẫn trong 20% thấp nhất của dự án»); `chuNhanTat(t: TrangThaiSuyRa): string`.
-- Modify: `app/src/app/ops/deals/deal-body.tsx` — khối «Vì sao giá tốt»: dòng «Khoảng giá/m²», dải, thước dự án, «Mức giảm ở đầu đắt»; tin
+- Modify: `app/src/components/ops/deal-body.tsx` — khối «Vì sao giá tốt»: dòng «Khoảng giá/m²», dải, thước dự án, «Mức giảm ở đầu đắt»; tin
   thuê: chỉ dòng khoảng dưới khối giá tháng; nhãn tắt: `reui/alert` với `chuNhanTat`; tin có m² thật không đổi một byte HTML.
 - Modify: `app/src/app/ops/deals/page.tsx` — chữ định nghĩa trang thêm một câu về «Giá tốt · suy ra» khớp CONTEXT.md.
 - Test: `app/tests/khoang-gia-m2-suy-ra.test.tsx`

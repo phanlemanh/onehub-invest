@@ -45,7 +45,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-6
-    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/deal-body.tsx, app/src/app/ops/deals/**, app/tests/khoang-gia-m2-suy-ra*]
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deal-body.tsx, app/src/app/ops/deals/**, app/tests/khoang-gia-m2-suy-ra*]
     expected: "Bốn tin viết trước (bán có nhãn, bán không đạt, thuê thiếu m² có dải, bán có m² thật), dựng thật trang một căn và sheet: mỗi tin một assert về chữ khối «Vì sao giá tốt» (dòng Khoảng giá/m², dải kèm «dự án × n PN, k căn», thước dự án, mức ở đầu đắt, câu chứng minh) và có hay không badge. Tin có m² thật: HTML khối bằng bản chụp viết tay trước khi sửa. Đột biến hiện mức dưới trung vị ở đầu rẻ đỏ, thông điệp nêu số hiện và số mong đợi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
@@ -60,7 +60,7 @@ evals:
     criterion: AC-8
     executor: ui-check
     layer: ui-observed
-    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/**, app/src/app/ops/deals/deal-body.tsx]
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/**, app/src/components/ops/deal-body.tsx]
     steps:
       - "Bản chạy: dev server http://localhost:3461 do giám sát dựng từ mã nhánh này, trỏ DB thử chép từ máy thu đã áp migration của hàng và chấm, đăng nhập vai quản trị. Ghi sha, thư mục chạy và giá trị bat của dòng inferred_label_backtest mới nhất vào observed. Nếu bat = false, giám sát đặt bat = true trên DB thử (chỉ DB thử, ghi lệnh vào observed) để chụp khung có nhãn, rồi đặt lại giá trị thật cho khung nhãn tắt. KHÔNG sửa tệp nào ngoài evidence/. Che SĐT, tên người bán, ảnh tin, email đăng nhập trước khi chụp. Tổng 10 khung, khai trước."
       - "[bat = true] Mở /ops/deals?kind=sale&tab=thieu ở 1280 px sáng, trang chứa tin suy ra đầu tiên → evidence/E8-step1.png (badge «Giá tốt · suy ra» khác «Giá tốt», cột giá/m² ghi khoảng «· suy ra»)"
@@ -77,7 +77,7 @@ evals:
     criterion: AC-8
     executor: script
     cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-8
-    paths: [app/src/app/ops/deals/**, app/src/app/ops/deals/deal-body.tsx, app/tests/khoang-gia-m2-suy-ra*]
+    paths: [app/src/app/ops/deals/**, app/src/components/ops/deal-body.tsx, app/tests/khoang-gia-m2-suy-ra*]
     expected: "Mỗi trạng thái ST-khoang-gia-* một ca trên HTML dựng thật: đúng chữ, đúng badge (success-outline cho suy ra, success-light cho Giá tốt), Skeleton lúc tải, lỗi có «Thử lại». Đối chứng: ST-khoang-gia-m2-that không có chữ «suy ra»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
@@ -91,7 +91,7 @@ evals:
     criterion: AC-8
     executor: script
     cmd: config:executors.design.floor
-    paths: [app/src/app/ops/deals/**]
+    paths: [app/src/app/ops/deals/**, app/src/components/ops/deal-*.tsx]
     expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
