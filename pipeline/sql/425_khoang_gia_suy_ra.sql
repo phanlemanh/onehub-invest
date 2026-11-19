@@ -17,10 +17,10 @@ WITH kn_mau AS (
   SELECT o.offer_id, o.price_vnd::numeric AS gia, b.p10, b.p90, r.n, r.trung_vi, r.p20, r.nhan
     FROM sale_offers o
     JOIN offer_price_rank r ON r.offer_id = o.offer_id
-    JOIN offer_project op ON op.offer_id = o.offer_id AND op.status = 'mot_du_an'
-    JOIN project_area_band b ON b.project_node_id = op.project_node_id AND b.bedrooms = o.bedrooms AND b.p10 > 0 AND b.p90 > 0
+    -- hạng cấp dự án mang sẵn dự án của tin (nut = offer_project.project_node_id, mot_du_an): không đọc lại view 105
+    JOIN project_area_band b ON b.project_node_id::text = r.nut AND b.bedrooms = o.bedrooms AND b.p10 > 0 AND b.p90 > 0
    WHERE o.kind = 'sale' AND o.source = 'S03' AND o.property_type = 'apartment' AND o.area_m2 > 0 AND o.price_vnd > 0
-     AND r.cap = 'du_an' AND r.thuoc = 'gia-m2' AND r.n >= 10 AND r.pn_nhom = o.bedrooms AND r.nut = op.project_node_id::text
+     AND r.cap = 'du_an' AND r.thuoc = 'gia-m2' AND r.n >= 10 AND r.pn_nhom = o.bedrooms
 ), kn_gan AS (
   SELECT m.*, coalesce(m.gia / m.p10 <= m.p20 AND m.trung_vi > 0 AND round((1 - (m.gia / m.p10) / m.trung_vi) * 100, 1) >= 5
                        AND m.gia / m.p90 >= 5000000 AND m.gia / m.p10 <= 500000000, false) AS gan
@@ -37,17 +37,24 @@ WITH kn_mau AS (
   INSERT INTO inferred_label_backtest (run_id, n_mau, n_gan, n_dung, do_dung_pct, bat)
   SELECT $1, n_mau, n_gan, n_dung, do_dung_pct, bat FROM kn_bat
   RETURNING bat
-), ung_vien AS (
-  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.price_vnd::numeric AS gia, op.project_node_id AS pj,
-         b.p10, b.p90, b.n AS area_n
+), tho AS MATERIALIZED (   -- tin vào trước khi biết dự án (vài nghìn tin)
+  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.price_vnd::numeric AS gia
     FROM sale_offers o
     JOIN offer_price_rank r ON r.offer_id = o.offer_id
-    JOIN offer_project op ON op.offer_id = o.offer_id AND op.status = 'mot_du_an'
-    JOIN project_area_band b ON b.project_node_id = op.project_node_id AND b.bedrooms = o.bedrooms AND b.p10 > 0 AND b.p90 > 0
    WHERE ((o.kind = 'sale' AND r.ly_do = 'thieu-gia')
           OR (o.kind = 'rent_lt' AND coalesce(r.ly_do, '') NOT IN ('chua-ro-loai', 'thieu-phuong') AND coalesce(r.ly_do, '') NOT LIKE 'phi-ly:%'))
      AND NOT coalesce(o.area_m2 > 0, false)
      AND o.property_type = 'apartment' AND o.bedrooms IS NOT NULL AND o.price_vnd > 0
+), du_an_tin AS MATERIALIZED (
+  -- View 105 đắt khi đọc trọn (~1,3 s trên bản chép 19/11): lọc bằng mảng mã của tập vào để điều kiện đẩy xuống trong view.
+  SELECT op.offer_id, op.project_node_id
+    FROM offer_project op
+   WHERE op.offer_id = ANY ((SELECT array_agg(offer_id) FROM tho)) AND op.status = 'mot_du_an'
+), ung_vien AS (
+  SELECT t.*, op.project_node_id AS pj, b.p10, b.p90, b.n AS area_n
+    FROM tho t
+    JOIN du_an_tin op ON op.offer_id = t.offer_id
+    JOIN project_area_band b ON b.project_node_id = op.project_node_id AND b.bedrooms = t.bedrooms AND b.p10 > 0 AND b.p90 > 0
 ), nhom AS (          -- nhóm cấp dự án × PN dựng từ tin có m² thật (mọi dòng của một nhóm cùng n, trung_vi, p20)
   SELECT DISTINCT ON (r.nut, r.property_type, r.pn_nhom) r.nut, r.property_type, r.pn_nhom, r.n, r.trung_vi, r.p20
     FROM offer_price_rank r
