@@ -179,6 +179,10 @@ export function xetBaiAnh({ posts, parsed, nhan, tep, fromDate, khoaChu }) {
  * @param {{ posts: object[], parsed: object[] }} vao
  */
 export async function baiAnhThanhBaiDoc(client, { posts, parsed }) {
+  // Lỗi mang tên điểm hỏng để log của lượt nêu rõ (AC-7); vẫn ném để transaction của transform hoàn lại.
+  const buoc = async (diem, fn) => {
+    try { return await fn(); } catch (e) { throw new Error(`GT9 bài ảnh: lỗi ${diem}: ${e.message}`, { cause: e }); }
+  };
   const rong = { parsed: [], dem: {} };
   const { rows: [co] } = await client.query(
     "SELECT to_regclass('s03_image_read_switch') IS NOT NULL AND to_regclass('s03_image_post_reads') IS NOT NULL AS ok",
@@ -189,13 +193,13 @@ export async function baiAnhThanhBaiDoc(client, { posts, parsed }) {
   );
   if (!cong?.enabled) return rong;
 
-  const { rows: nhan } = await client.query(
+  const { rows: nhan } = await buoc("đọc nhãn", () => client.query(
     `SELECT label_id, post_id, model, prompt_version, listing_intent, json_ok, probabilities->'o' AS o
        FROM silver_labels WHERE source_code = 'S03' AND prompt_version = $1
       ORDER BY labeled_at, label_id`,
     [PROMPT_VERSION],
-  );
-  const { rows: tepBai } = await client.query(
+  ));
+  const { rows: tepBai } = await buoc("đọc băm", () => client.query(
     `SELECT DISTINCT ON (post_id) post_id,
             CASE WHEN jsonb_typeof(media_files) = 'array'
                  THEN (SELECT coalesce(array_agg(f->>'sha256') FILTER (WHERE f->>'sha256' IS NOT NULL), '{}')
@@ -203,11 +207,11 @@ export async function baiAnhThanhBaiDoc(client, { posts, parsed }) {
                  ELSE '{}'::text[] END AS bam
        FROM stg_zalo_posts WHERE media_files IS NOT NULL
       ORDER BY post_id, captured_at DESC`,
-  );
+  ));
   const tep = new Map(tepBai.map((r) => [r.post_id, r.bam]));
   const r = xetBaiAnh({ posts, parsed, nhan, tep, fromDate: cong.from_date });
   if (r.so.length) {
-    await client.query(
+    await buoc("ghi sổ", () => client.query(
       `INSERT INTO s03_image_post_reads AS s
               (post_id, label_id, label_post_id, model, prompt_version, file_sha256, rule_version, outcome, reason)
        SELECT post_id, label_id, label_post_id, model, prompt_version, file_sha256, rule_version, outcome, reason
@@ -218,7 +222,7 @@ export async function baiAnhThanhBaiDoc(client, { posts, parsed }) {
               prompt_version = EXCLUDED.prompt_version, file_sha256 = EXCLUDED.file_sha256,
               rule_version = EXCLUDED.rule_version, outcome = EXCLUDED.outcome, reason = EXCLUDED.reason, read_at = now()`,
       [JSON.stringify(r.so)],
-    );
+    ));
   }
   console.log(`bài ảnh đọc từ nhãn (GT9): ${r.parsed.length} vào bước gom, sổ ${r.so.length} dòng ${JSON.stringify(r.dem)}`);
   return { parsed: r.parsed, dem: r.dem };
