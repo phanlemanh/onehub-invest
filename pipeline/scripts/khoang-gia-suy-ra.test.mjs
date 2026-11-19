@@ -284,3 +284,15 @@ test("CG16-AC-3 đột biến so >= 0.89 đỏ ở mẫu 89%", async () => {
   // đối chứng: cùng mẫu với ngưỡng thật thì xanh
   assert.deepEqual(loiMau(m, await chamMau(m)), [], "CG16-AC-3 đối chứng mẫu 89% với ngưỡng thật không xanh");
 });
+
+// ---------- AC-7: bảng mới không lên cloud ----------
+test("CG16-AC-7 FILL: offer_inferred_price_range và inferred_label_backtest không trong FILL của sync-cloud", async () => {
+  const { FILL, CLOUD_ALLOW } = await import("../sync-cloud.mjs");
+  const ten = FILL.map((x) => (typeof x === "string" ? x : x.table ?? x.name ?? x[0] ?? JSON.stringify(x)));
+  for (const bang of ["offer_inferred_price_range", "inferred_label_backtest"]) {
+    assert.ok(!ten.some((t) => String(t).includes(bang)), `CG16-AC-7 FILL chứa ${bang}`);
+    assert.ok(!(bang in CLOUD_ALLOW), `CG16-AC-7 CLOUD_ALLOW có ${bang}`);
+  }
+  // đối chứng dương: bảng hạng có trong FILL (cách đọc tên bảng của FILL đúng)
+  assert.ok(ten.some((t) => String(t).includes("offer_price_rank")), `CG16-AC-7 đối chứng: không đọc được tên bảng trong FILL: ${ten.slice(0, 5)}`);
+});
