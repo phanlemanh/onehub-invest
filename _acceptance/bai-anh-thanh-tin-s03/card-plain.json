@@ -1,0 +1,131 @@
+{
+ "feature_plain": "Bài rao chỉ có ảnh trong nhóm S03 tự thành tin trong kho máy thu, có dấu vết nguồn và rút lại được bằng một công tắc.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ giữ kết quả nạp tin y như hiện nay khi công tắc còn tắt, đây là trạng thái mặc định."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ biến một bài ảnh đủ điều kiện thành đúng một tin, chạy lại nhiều lần vẫn là tin đó."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ gom nhiều bài đăng cùng một tệp ảnh thành một tin, tính cho người đăng sớm nhất."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi sổ cho từng bài đã xét: model, phiên bản lời nhắc, tệp ảnh, kết quả và lý do."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ rút toàn bộ tin đọc từ ảnh khi tắt công tắc, bật lại thì tin trở về đúng mã cũ; lỗi giữa lượt thì cả lượt hoàn lại."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đo trên bản chép dữ liệu thật: mỗi ngày thêm 60–95 tin, tin chữ không đổi, và báo mức lệch của số giá công khai."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG tạo tin từ bài thiếu loại tin hay giá, giá phi lý, bảng tính của chủ đầu tư, số tiền giảm, bài nhiều căn, hay ảnh có hai cách đọc khác nhau."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG tạo tin trùng với tin chữ đã có của cùng người đăng hay cùng SĐT, và không đổi giá trị của tin chữ."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG đưa dòng tin đọc từ ảnh lên cloud hay cổng Invest."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ KHÔNG coi là đạt nếu đối chiếu 100 tin ngẫu nhiên với ảnh gốc ra quá 4 tin sai."
+  },
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG tách bài rổ hàng nhiều căn thành từng tin, việc này thuộc hàng khác."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG sửa khoá gom tin, việc này thuộc hàng GT10."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG sửa bộ đọc giá viết che, việc này thuộc hàng GT11."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG đổi lời nhắc, đổi model hay gọi model thêm, nên không phát sinh tiền."
+  },
+  {
+   "id": "OOS-5",
+   "p": "KHÔNG xử lý bài ảnh chưa có nhãn, gồm các bài trước 08/11."
+  },
+  {
+   "id": "OOS-6",
+   "p": "KHÔNG tự bật công tắc trên máy thu: đó là bước áp riêng sau khi hàng gắn toà PL20 đo xong."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Công tắc được thử đủ tắt, thiếu bảng, bật, bật từ một ngày, tắt lại, bật lại (AC-1, AC-7)."
+  },
+  {
+   "i": 1,
+   "p": "Nhãn xấu được thử từng loại: lỗi đọc, sai ý định, thiếu ô, giá xấu, nhiều căn, xung đột (AC-3)."
+  },
+  {
+   "i": 2,
+   "p": "Quan hệ bài và tệp được thử với bài có nhãn, bài cùng tệp và nhiều người đăng (AC-4)."
+  },
+  {
+   "i": 3,
+   "p": "Trùng với tin chữ được thử một ca trùng và bốn ca không trùng (AC-5)."
+  },
+  {
+   "i": 4,
+   "p": "Sổ dấu vết được thử đủ trường, chạy lại không nhân dòng, không chứa tên hay SĐT (AC-6)."
+  },
+  {
+   "i": 5,
+   "p": "Đường dữ liệu phía sau được thử qua gom tin, đối soát, đồng bộ cloud và số giá tổng hợp (AC-2, AC-7, AC-8, AC-10)."
+  },
+  {
+   "i": 6,
+   "p": "Lỗi giữa lượt được thử ở ba điểm: đọc nhãn, đọc tệp, ghi sổ (AC-7)."
+  },
+  {
+   "i": 7,
+   "p": "Dữ liệu thật được đo số tin, tin chữ và thời gian chạy (AC-10); độ đúng đo trên mẫu 100 tin (AC-11)."
+  },
+  {
+   "i": 8,
+   "p": "Các số trong bảng phủ ca được đếm từ DB máy thu, không phải dữ liệu viết tay."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Giữ tin ở máy thu không ngăn được số giá công khai bị ảnh hưởng. Đã gộp thành một câu hỏi ba lối và thêm phép đo mức lệch."
+  },
+  {
+   "i": 1,
+   "p": "Mức sai 4% chỉ dựa trên 24 tin và chưa có phép đo độ đúng. Đã thêm phép đối chiếu 100 tin với ảnh gốc và trần sai do Mạnh chốt."
+  },
+  {
+   "i": 2,
+   "p": "Bài ảnh có thể làm đổi giá trị của tin chữ khi gom chung. Đã loại bài ảnh trùng khoá gom nên không có tin trộn."
+  },
+  {
+   "i": 3,
+   "p": "Phép chấm luật 7 không có bản gốc để so. Đã thêm phép so từng câu với bản đang chạy."
+  },
+  {
+   "i": 4,
+   "p": "Chưa quy định khi đọc hay ghi bị lỗi giữa lượt. Đã chốt dừng và hoàn lại cả lượt, có phép tiêm lỗi."
+  }
+ ]
+}
