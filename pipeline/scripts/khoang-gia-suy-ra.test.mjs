@@ -50,3 +50,177 @@ test("CG16-HT-1 migration 121 áp hai lần sạch, đủ cột, không đổi b
     await xoaDbThu(ten);
   }
 });
+
+// ---------- dùng chung ----------
+import { SQL_420_DU_AN, SQL_425, xepHangGia } from "../xep-hang-gia.mjs";
+import { dungFixtureCg16, soMaTran } from "./khoang-gia-suy-ra-fixture.itest.mjs";
+
+const im = { log: () => {} };
+/** Bản sao SQL đột biến: thay từng cặp chuỗi, chuỗi phải có mặt. */
+function dotTu(goc, ten, ...cap) {
+  let s = goc;
+  for (const [cu, moiChuoi] of cap) {
+    assert.ok(s.includes(cu), `đột biến rỗng: không thấy «${cu.slice(0, 70)}» trong ${ten}`);
+    s = s.split(cu).join(moiChuoi);
+  }
+  return s;
+}
+const dot425 = (...cap) => dotTu(SQL_425, "425", ...cap);
+const dot422 = (...cap) => dotTu(SQL_420_DU_AN, "422", ...cap);
+
+const DOT_AC1 = {
+  "(a) điểm giữa dải thay p10": [["u.gia / u.p10", "u.gia / ((u.p10 + u.p90) / 2)"]],
+  "(b) so p20 bằng đầu rẻ": [["k.high <= k.p20", "k.low <= k.p20"]],
+  "(c) bỏ điều kiện m² thật": [["AND NOT coalesce(o.area_m2 > 0, false)", ""]],
+  "(d) bỏ ly_do = thieu-gia": [["(o.kind = 'sale' AND r.ly_do = 'thieu-gia')", "(o.kind = 'sale')"]],
+  "(e) lùi về nhóm cả dự án": [["AND r.pn_nhom IS NOT NULL", ""],
+    ["AND nh.pn_nhom = u.bedrooms", "AND (nh.pn_nhom = u.bedrooms OR nh.pn_nhom IS NULL)"]],
+};
+/** Mã tin mà mỗi đột biến phải làm lệch (thông điệp phải nêu). */
+const DOT_AC1_MA = { "(a)": "k-p20", "(b)": "k-p20-1", "(c)": "k-m2-that", "(d)": "k-thieuphuong", "(e)": "k-9can" };
+
+// ---------- AC-1: ma trận ----------
+test("CG16-AC-1 ma trận 17 tin: có dòng, khoảng, dat_nguong, nhãn, lý do", async () => {
+  const c = await dbCa();
+  const { kyVong, mauNhan } = await dungFixtureCg16(c);
+  const kq = await xepHangGia(c, im);
+  const loi = await soMaTran(c, kyVong);
+  assert.deepEqual(loi, [], `CG16-AC-1:\n${loi.join("\n")}`);
+  // đối chứng dương: tin đầu đắt = p20 và tin dưới trung vị đúng 5,0% mang nhãn
+  const coNhan = (await c.query(`SELECT offer_id FROM offer_inferred_price_range WHERE nhan = 'gia-tot-suy-ra' ORDER BY 1`)).rows
+    .map((r) => r.offer_id).filter((id) => !id.startsWith("kn"));
+  assert.deepEqual(coNhan, [...mauNhan].sort(), "CG16-AC-1 đối chứng dương: tập tin mang nhãn lệch");
+  assert.ok(kq.khoangSuyRa > 0 && kq.nhanSuyRa >= 2, `CG16-AC-1 số trả về lệch: ${JSON.stringify([kq.khoangSuyRa, kq.nhanSuyRa])}`);
+});
+
+test("CG16-AC-1 đột biến (a)…(e) đỏ", async () => {
+  const c = await dbCa();
+  const { kyVong } = await dungFixtureCg16(c);
+  for (const [ten, cap] of Object.entries(DOT_AC1)) {
+    await xepHangGia(c, { ...im, sql425: dot425(...cap) });
+    const loi = await soMaTran(c, kyVong);
+    const ma = DOT_AC1_MA[ten.slice(0, 3)];
+    assert.ok(loi.some((x) => x.startsWith(`${ma}:`) && /mong đợi/.test(x)),
+      `CG16-AC-1 đột biến «${ten}» không đỏ ở ${ma} (hay thông điệp không nêu mã và giá trị mong đợi):\n${loi.join("\n")}`);
+  }
+  // về lại bản thật: xanh
+  await xepHangGia(c, im);
+  assert.deepEqual(await soMaTran(c, kyVong), [], "CG16-AC-1 sau đột biến chấm lại bản thật không xanh");
+});
+
+test("CG16-AC-1 dải hỏng p10 = 0: không chia cho 0, tin không có dòng", async () => {
+  const c = await dbCa();
+  const { duAn: { d1 } } = await dungFixtureCg16(c);
+  await xepHangGia(c, im);
+  await c.query("BEGIN");
+  try {
+    await c.query(`UPDATE project_area_band SET p10 = 0 WHERE project_node_id = $1 AND bedrooms = 2`, [d1]);
+    await c.query(`DELETE FROM offer_inferred_price_range`);
+    await c.query(SQL_425, ["cg16-p10-0", true]);
+    const { rows } = await c.query(`SELECT offer_id FROM offer_inferred_price_range WHERE project_node_id = $1 AND bedrooms = 2`, [d1]);
+    assert.deepEqual(rows, [], `CG16-AC-1 dải p10 = 0 vẫn có dòng: ${rows.map((r) => r.offer_id).join(", ")}`);
+    // đối chứng: dự án khác vẫn có dòng
+    assert.ok((await c.query(`SELECT 1 FROM offer_inferred_price_range WHERE offer_id = 'k-5'`)).rowCount === 1,
+      "CG16-AC-1 đối chứng dải hỏng: k-5 (dự án khác) mất dòng");
+  } finally {
+    await c.query("ROLLBACK");
+  }
+});
+
+test("CG16-AC-1 chưa áp 121: bỏ 425 với một dòng log, hạng như cũ", async () => {
+  const c = await dbCa();
+  await dungFixtureCg16(c);
+  await xepHangGia(c, im);
+  const md5Co = await md5Hang(c);
+  await c.query(`DROP TABLE offer_inferred_price_range, inferred_label_backtest`);
+  const nhat = [];
+  const kq = await xepHangGia(c, { log: (s) => nhat.push(s) });
+  assert.equal(kq.khoangSuyRa, null, "CG16-AC-1 chưa áp 121 mà khoangSuyRa khác null");
+  assert.deepEqual(nhat.filter((s) => /121/.test(s)), ["xep-hang-gia: chưa áp 121 — bỏ khoảng giá suy ra"], "CG16-AC-1 log chưa áp 121 lệch");
+  assert.equal(await md5Hang(c), md5Co, "CG16-AC-1 chưa áp 121 mà offer_price_rank đổi");
+});
+
+// ---------- AC-2: hạng không đổi ----------
+const md5Hang = async (c) => (await c.query(`SELECT md5(string_agg(row(offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap,
+  nut, pn_nhom, n, trung_vi, p20, hang_pct, duoi_trung_vi_pct, nhan, can_xac_minh, ly_do)::text, '|' ORDER BY offer_id)) AS h
+  FROM offer_price_rank`)).rows[0].h;
+const md5Dai = async (c) => (await c.query(`SELECT md5(string_agg(row(project_node_id, bedrooms, p10, p50, p90, n)::text, '|'
+  ORDER BY project_node_id, bedrooms)) AS h FROM project_area_band`)).rows[0].h;
+const md5M2 = async (c) => (await c.query(`SELECT md5(string_agg(offer_id || ':' || coalesce(area_m2::text, '-'), '|' ORDER BY offer_id)) AS h
+  FROM sale_offer_records`)).rows[0].h;
+const md5Moi = async (c) => (await c.query(`SELECT md5(string_agg(row(offer_id, kind, project_node_id, bedrooms, area_p10, area_p90,
+  area_n, price_perm2_low, price_perm2_high, pn_nhom, n, trung_vi, p20, duoi_trung_vi_pct, dat_nguong, nhan, can_xac_minh, ly_do)::text,
+  '|' ORDER BY offer_id)) AS h FROM offer_inferred_price_range`)).rows[0].h;
+const demM2Doi = async (c, truoc) => {
+  const sau = Object.fromEntries((await c.query(`SELECT offer_id, area_m2 FROM sale_offer_records`)).rows.map((r) => [r.offer_id, r.area_m2]));
+  return Object.keys(sau).filter((k) => String(sau[k]) !== String(truoc[k])).length;
+};
+
+/** Chấm không có bảng 121 (DROP trong giao dịch, lùi lại) rồi chấm có; trả md5 hai bên. */
+async function chamHaiBen(c, opts = {}) {
+  await c.query("BEGIN");
+  let khong;
+  try {
+    await c.query(`DROP TABLE offer_inferred_price_range, inferred_label_backtest`);
+    await xepHangGia(c, { ...im, savepoint: true, ...opts.khong });
+    khong = { hang: await md5Hang(c), dai: await md5Dai(c), m2: await md5M2(c) };
+  } finally {
+    await c.query("ROLLBACK");
+  }
+  const m2Truoc = Object.fromEntries((await c.query(`SELECT offer_id, area_m2 FROM sale_offer_records`)).rows.map((r) => [r.offer_id, r.area_m2]));
+  await xepHangGia(c, { ...im, ...opts.co });
+  const co = { hang: await md5Hang(c), dai: await md5Dai(c), m2: await md5M2(c), m2Doi: await demM2Doi(c, m2Truoc) };
+  return { khong, co };
+}
+/** Lỗi AC-2 của một lần đo hai bên. */
+function loiAc2({ khong, co }) {
+  const loi = [];
+  if (khong.hang !== co.hang) loi.push(`offer_price_rank md5 lệch: không 425 ${khong.hang} ≠ có 425 ${co.hang}`);
+  if (khong.dai !== co.dai) loi.push(`project_area_band md5 lệch: ${khong.dai} ≠ ${co.dai}`);
+  if (co.m2Doi > 0 || khong.m2 !== co.m2) loi.push(`sale_offer_records.area_m2 đổi ${co.m2Doi} dòng`);
+  return loi;
+}
+
+test("CG16-AC-2 hạng không đổi", async () => {
+  const c = await dbCa();
+  const { kyVong } = await dungFixtureCg16(c);
+  await xepHangGia(c, im);
+  const loi = loiAc2(await chamHaiBen(c));
+  assert.deepEqual(loi, [], `CG16-AC-2:\n${loi.join("\n")}`);
+  // nhóm so của tin suy ra lấy đúng n, trung_vi, p20 của nhóm m² thật viết tay (ma trận AC-1 có cột nhom)
+  assert.deepEqual(await soMaTran(c, kyVong), [], "CG16-AC-2 nhóm so lệch nhóm m² thật");
+  // chấm lại lần hai: cùng bảng mới
+  const lan1 = await md5Moi(c);
+  await xepHangGia(c, im);
+  assert.equal(await md5Moi(c), lan1, "CG16-AC-2 chấm lại ra bảng mới khác");
+  assert.ok(lan1, "CG16-AC-2 đối chứng: bảng mới rỗng");
+});
+
+test("CG16-AC-2 đột biến: 425 ghi area_m2, 422 đọc dải chia giá — đỏ", async () => {
+  const c = await dbCa();
+  await dungFixtureCg16(c);
+  await xepHangGia(c, im);
+  // (1) 425 ghi area_m2 = p50 vào sale_offer_records (CTE ghi đứng đầu câu)
+  const ghiM2 = dot425(["WITH kn_mau AS (", `WITH dot_ghi AS (
+    UPDATE sale_offer_records s SET area_m2 = b.p50 FROM offer_project op, project_area_band b
+     WHERE op.offer_id = s.offer_id AND op.status = 'mot_du_an' AND b.project_node_id = op.project_node_id AND b.bedrooms = s.bedrooms
+       AND s.area_m2 IS NULL RETURNING 1)
+INSERT INTO offer_inferred_price_range (`]);
+  const loi1 = loiAc2(await chamHaiBen(c, { co: { sql425: ghiM2 } }));
+  assert.ok(loi1.some((x) => /area_m2 đổi [1-9]\d* dòng/.test(x)), `CG16-AC-2 đột biến 425 ghi area_m2 không đỏ (hay không nêu số dòng): ${loi1}`);
+  await c.query(`UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id LIKE 'k-%' AND offer_id <> 'k-m2-that'`);
+  // (2) 422 đọc dải để chia giá tin thiếu m²: giá/m² = giá ÷ trung vị m² cùng dự án × PN
+  const docDai = dot422(["CASE WHEN o.area_m2 > 0 AND o.price_perm2 > 0 THEN 'gia-m2'",
+    `CASE WHEN o.area_m2 > 0 AND o.price_perm2 > 0 THEN 'gia-m2'
+              WHEN o.kind = 'sale' AND o.price_vnd > 0 AND op.status = 'mot_du_an' AND EXISTS (SELECT 1 FROM sale_offers o2
+                JOIN offer_project op2 ON op2.offer_id = o2.offer_id WHERE op2.project_node_id = op.project_node_id
+                AND o2.bedrooms = o.bedrooms AND o2.area_m2 BETWEEN 15 AND 300) THEN 'gia-m2'`],
+  ["CASE t.thuoc WHEN 'gia-m2' THEN t.price_perm2::numeric", `CASE t.thuoc WHEN 'gia-m2' THEN coalesce(t.price_perm2::numeric,
+           t.price_vnd / (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY o2.area_m2) FROM sale_offers o2
+             JOIN offer_project op2 ON op2.offer_id = o2.offer_id WHERE op2.project_node_id = t.pj AND o2.bedrooms = t.bedrooms
+             AND o2.area_m2 BETWEEN 15 AND 300)::numeric)`]);
+  const loi2 = loiAc2(await chamHaiBen(c, { co: { sql: docDai } }));
+  assert.ok(loi2.some((x) => /offer_price_rank md5 lệch: không 425 [0-9a-f]{32} ≠ có 425 [0-9a-f]{32}/.test(x)),
+    `CG16-AC-2 đột biến 422 đọc dải không đỏ (hay không nêu md5): ${loi2}`);
+});
+
