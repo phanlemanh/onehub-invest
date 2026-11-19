@@ -7,7 +7,7 @@ import { Badge } from "@/components/reui/badge"
 import { Progress, ProgressLabel } from "@/components/ui/progress"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "cn"
-import { chuGiaM2, chuLyDo, chuMatBang, type DealHang, NGHI_NGO_PCT, NGUONG_LOAI_PCT, NHAN_HANG, soPctVi } from "@/lib/deals-chi-tiet"
+import { chuGiaM2, chuKhoangGiaM2, chuLyDo, chuMatBang, type DealHang, NGHI_NGO_PCT, NGUONG_LOAI_PCT, NHAN_HANG, NHAN_SUY_RA, soPctVi } from "@/lib/deals-chi-tiet"
 import { fmtInt } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -17,6 +17,21 @@ const TRUC_PCT = NGUONG_LOAI_PCT
 /** Nhãn hạng và nhóm so sánh của một dòng (CG3): nhãn, tên nhóm, số căn trong nhóm, lý do lùi cấp, độ tin. */
 export function DealHangNhom({ d }: { d: DealHang }) {
   const r = d.rank
+  const k = d.khoangSuyRa
+  // CG16: tin thiếu m² mang «Giá tốt · suy ra» — badge riêng (viền), nhóm là dự án × PN dựng từ m² thật; không in lý do «thiếu giá».
+  if (k?.nhan === NHAN_SUY_RA) {
+    const nhomSuy = k.tenDuAn?.trim() || "Cùng dự án"
+    return (
+      <div className="flex min-w-0 flex-col items-start gap-0.5" data-deal-hang={NHAN_SUY_RA} data-deal-cap="du_an">
+        <Badge variant="success-outline">{NHAN_HANG[NHAN_SUY_RA]}</Badge>
+        <span className="text-muted-foreground flex max-w-full min-w-0 gap-1 text-xs tabular-nums" title={nhomSuy}>
+          <span className="truncate">{nhomSuy}</span>
+          {k.n !== null && <span className="shrink-0">· {fmtInt(k.n)} căn{k.pnNhom !== null ? ` · ${k.pnNhom} PN` : ""}</span>}
+        </span>
+        <span className="text-muted-foreground text-xs" data-deal-do-tin={d.confidence}>Độ tin: {(LABELS_VI.confidence as Record<string, string>)[d.confidence] ?? d.confidence}</span>
+      </div>
+    )
+  }
   if (!r) return null
   const nhom = r.level === "du_an" ? r.nodeName?.trim() || "Cùng dự án" : d.phuong ?? "Cùng phường"
   // Chữ lý do viết cho cấp phường; dòng cấp dự án phải nói đúng nhóm của nó.
@@ -54,11 +69,20 @@ export function DiscountBar({ d, gon = false, donViCan = false }: { d: DealHang;
           <span aria-hidden="true" data-vach-nguong={NGHI_NGO_PCT} className="bg-foreground/50 absolute -inset-y-0.5 w-px" style={{ left: `${(NGHI_NGO_PCT / TRUC_PCT) * 100}%` }} />
         </div>
       </div>
+      {d.khoangSuyRa?.nhan === NHAN_SUY_RA ? (
+        <>
+          <span className="text-muted-foreground truncate text-xs tabular-nums" data-deal-thuoc-suy-ra>
+            Thước dự án × {d.khoangSuyRa.pnNhom ?? "—"} PN · {d.khoangSuyRa.trungVi ? chuGiaM2(d.khoangSuyRa.trungVi) : "—"} · {d.khoangSuyRa.n ? fmtInt(d.khoangSuyRa.n) : "—"} căn
+          </span>
+          <span className="truncate text-xs tabular-nums" data-deal-khoang-gia>{chuKhoangGiaM2(d.khoangSuyRa)}</span>
+        </>
+      ) : (
       <span className="text-muted-foreground truncate text-xs tabular-nums">
         {d.rank?.metric === "gia-thang-pn" && d.rank.median
           ? `Trung vị ${fmtInt(d.rank.median / 1e6)} tr/tháng · ${d.rank.n ? fmtInt(d.rank.n) : "—"} căn`
           : <>Thước {d.medianPerm2 ? chuGiaM2(d.medianPerm2) : "—"} · {d.rulerN ? `${fmtInt(d.rulerN)} ${donViCan ? "căn" : "tin"}` : "—"}</>}
       </span>
+      )}
       {d.matBang && (
         <span className="text-muted-foreground truncate text-xs tabular-nums" title={chuMatBang(d.matBang, d.rank?.metric ?? null)} data-deal-mat-bang={d.matBang.trangThai}>
           {chuMatBang(d.matBang, d.rank?.metric ?? null)}

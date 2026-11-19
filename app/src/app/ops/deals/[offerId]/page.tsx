@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Một căn" };
 
 async function DealContent({ offerId, xemNoiDung }: { offerId: string; xemNoiDung: boolean }) {
-  const { deal, mayThu } = await getDeal(offerId);
+  const { deal, mayThu, suyRa } = await getDeal(offerId);
   if (!deal) {
     return (
       <Empty className="border">
@@ -49,7 +49,7 @@ async function DealContent({ offerId, xemNoiDung }: { offerId: string; xemNoiDun
         description="Đủ để quyết có gọi người bán không. Chỉ đọc."
         actions={d.suspect ? <Badge variant="warning-light">Cần xác minh</Badge> : undefined}
       />
-      <DealBody d={d} xemNoiDung={xemNoiDung} mayThu={mayThu} beMat="trang" choGhep={choGhep[d.offerId]} />
+      <DealBody d={d} xemNoiDung={xemNoiDung} mayThu={mayThu} beMat="trang" choGhep={choGhep[d.offerId]} suyRa={suyRa} />
     </div>
   );
 }

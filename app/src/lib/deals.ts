@@ -384,9 +384,10 @@ export async function khoangSuyRaCho(ids: string[]): Promise<Record<string, Khoa
   try {
     if (!(await coBangSuyRa())) return {};
     ({ rows } = await pool.query(
-      `SELECT offer_id, kind, bedrooms, area_p10, area_p90, area_n, price_perm2_low, price_perm2_high, pn_nhom, n, trung_vi, p20,
-              duoi_trung_vi_pct, nhan, can_xac_minh, ly_do
-         FROM offer_inferred_price_range WHERE offer_id = ANY($1::text[])`, [ids]));
+      `SELECT r.offer_id, r.kind, r.bedrooms, r.area_p10, r.area_p90, r.area_n, r.price_perm2_low, r.price_perm2_high, r.pn_nhom, r.n,
+              r.trung_vi, r.p20, r.duoi_trung_vi_pct, r.nhan, r.can_xac_minh, r.ly_do, pn.name AS ten_du_an
+         FROM offer_inferred_price_range r LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id
+        WHERE r.offer_id = ANY($1::text[])`, [ids]));
   } catch (e) {
     if ((e as { code?: string }).code === "42P01") return {};
     throw e;
@@ -397,7 +398,7 @@ export async function khoangSuyRaCho(ids: string[]): Promise<Record<string, Khoa
     areaP10: Number(r.area_p10), areaP90: Number(r.area_p90), areaN: Number(r.area_n),
     pnNhom: num(r.pn_nhom), n: num(r.n), trungVi: num(r.trung_vi), p20: num(r.p20), duoiPct: num(r.duoi_trung_vi_pct),
     nhan: (r.nhan as string | null) ?? null, lyDo: (r.ly_do as string | null) ?? null, canXacMinh: r.can_xac_minh === true,
-    bedrooms: num(r.bedrooms), kind: (r.kind as string | null) ?? null,
+    bedrooms: num(r.bedrooms), kind: (r.kind as string | null) ?? null, tenDuAn: (r.ten_du_an as string | null) ?? null,
   } satisfies KhoangSuyRa]));
 }
 

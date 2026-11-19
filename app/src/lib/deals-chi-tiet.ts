@@ -79,6 +79,8 @@ export type KhoangSuyRa = {
   canXacMinh?: boolean;
   bedrooms?: number | null;
   kind?: string | null;
+  /** Tên dự án của dải và nhóm so (asset_nodes.name). */
+  tenDuAn?: string | null;
 };
 
 /** Dòng kiểm ngược mới nhất (inferred_label_backtest, CG16): nhãn suy ra bật hay tắt ở lượt chấm gần nhất. */

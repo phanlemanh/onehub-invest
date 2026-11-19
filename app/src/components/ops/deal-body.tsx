@@ -10,7 +10,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { chuDaiM2, chuMatBangChiTiet, type DealHang, loaiHinh, nhanThuoc, NGHI_NGO_PCT, NGUONG_LOAI_PCT, NGUONG_VAO_PCT, soPct } from "@/lib/deals-chi-tiet"
+import {
+  cauSuyRa, chuDaiM2, chuDaiSuyRa, chuKhoangGiaM2, chuMatBangChiTiet, chuNhanTat, type DealHang, loaiHinh, nhanThuoc, NGHI_NGO_PCT,
+  NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_SUY_RA, soPct, type TrangThaiSuyRa,
+} from "@/lib/deals-chi-tiet"
 import { fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -53,14 +56,32 @@ function Khoi({ tieuDe, beMat, children }: { tieuDe: string; beMat: BeMat; child
  * Phần thân một căn, dùng chung cho sheet và trang `/ops/deals/<offerId>`: đủ năm câu căn nào, ở đâu, ảnh gì, vì sao giá
  * tốt, gọi ai. Dữ liệu đến đã áp vai; các điều kiện ở đây chỉ quyết có vẽ khối hay không.
  */
-export function DealBody({ d, xemNoiDung, mayThu, beMat, choGhep }: {
+export function DealBody({ d, xemNoiDung, mayThu, beMat, choGhep, suyRa }: {
   d: DealHang
   xemNoiDung: boolean
   mayThu: boolean
   beMat: BeMat
   /** Thẻ Ghép căn còn chờ có căn này là một vế (OD1 · ĐC7): badge + liên kết tới hàng duyệt. */
   choGhep?: number[]
+  /** Dòng kiểm ngược mới nhất (CG16): tin đạt ngưỡng mà nhãn đang tắt thì ghi câu «Nhãn suy ra đang tắt». */
+  suyRa?: TrangThaiSuyRa | null
 }) {
+  const k = d.khoangSuyRa ?? null
+  const coNhanSuy = k?.nhan === NHAN_SUY_RA
+  const cauSuy = k ? cauSuyRa(k) : null
+  const khoangDl = k && (
+    // CG16: tin thiếu m² — khoảng, dải có số mẫu; tin bán có nhóm so: thước dự án × PN và mức ở ĐẦU ĐẮT của khoảng.
+    <dl className="flex flex-col gap-2" data-deal-khoang-suy-ra={k.nhan ?? ""}>
+      <Dong nhan="Khoảng giá/m²" value={chuKhoangGiaM2(k)} beMat={beMat} />
+      <Dong nhan="Dải m²" value={chuDaiSuyRa(k)} beMat={beMat} />
+      {k.kind !== "rent_lt" && k.n !== null && (
+        <Dong nhan="Thước dự án" value={`${trM2(k.trungVi) ?? "—"} · ${fmtInt(k.n)} căn${k.pnNhom !== null ? ` × ${k.pnNhom} PN` : ""}`} beMat={beMat} />
+      )}
+      {k.kind !== "rent_lt" && k.duoiPct !== null && (
+        <Dong nhan="Mức giảm ở đầu đắt" value={k.duoiPct < 0 ? `Đắt hơn ${soPct(k.duoiPct)}%` : `${soPct(k.duoiPct)}%`} beMat={beMat} />
+      )}
+    </dl>
+  )
   const coNoiDung = xemNoiDung && mayThu
   const trang = beMat === "trang"
   const cach = trang ? null : <Separator />
@@ -83,12 +104,18 @@ export function DealBody({ d, xemNoiDung, mayThu, beMat, choGhep }: {
     <Khoi tieuDe={d.discountPct !== null && d.discountPct >= NGUONG_VAO_PCT ? "Vì sao giá tốt" : "So với thước phường"} beMat={beMat}>
       <div className="flex flex-col gap-3">
         {d.cau && <p className="text-sm text-pretty" data-deal-chung-minh>{d.cau}</p>}
+        {cauSuy && <p className="text-sm text-pretty" data-deal-chung-minh-suy-ra>{cauSuy}.</p>}
+        {k?.lyDo === "nhan-tat-kiem-nguoc" && (
+          <p className="text-muted-foreground text-sm" data-deal-suy-ra-tat>{suyRa && !suyRa.bat ? chuNhanTat(suyRa) : "Nhãn suy ra đang tắt ở lượt chấm gần nhất"}</p>
+        )}
         {d.rank?.level === "du_an" && d.rank.node && (
           <Button variant="link" size="xs" className="self-start px-0" nativeButton={false}
             render={<Link prefetch={false} href={`/ops/deals?project=${encodeURIComponent(d.rank.node)}`} />} data-deal-xem-du-an>
             Xem cả dự án
           </Button>
         )}
+        {coNhanSuy && khoangDl}
+        {!coNhanSuy && (
         <dl className="flex flex-col gap-2">
           <Dong nhan="Giá/m² căn này" value={trM2(d.pricePerm2)} beMat={beMat} />
           <Dong nhan={nhanThuoc(d)} value={trM2(d.medianPerm2)} beMat={beMat} />
@@ -97,6 +124,8 @@ export function DealBody({ d, xemNoiDung, mayThu, beMat, choGhep }: {
           <Dong nhan="Mức giảm" value={d.discountPct === null ? null : d.discountPct < 0 ? `Đắt hơn ${soPct(d.discountPct)}%` : `${soPct(d.discountPct)}%`} beMat={beMat} />
           <Dong nhan="Ngưỡng" value={`Vào từ ${NGUONG_VAO_PCT}%, xác minh trên ${NGHI_NGO_PCT}%, loại trên ${NGUONG_LOAI_PCT}%`} beMat={beMat} />
         </dl>
+        )}
+        {!coNhanSuy && khoangDl}
       </div>
     </Khoi>
   )

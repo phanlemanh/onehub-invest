@@ -237,7 +237,7 @@ test("CG16-AC-7 cloud, bảng rỗng, nhãn tắt, lỗi khác", async () => {
   const loi40001 = (lib: Deals) => {
     const goc = c.query.bind(c);
     (c as unknown as { query: unknown }).query = (q: unknown, ...a: unknown[]) => {
-      if (typeof q === "string" && q.includes("FROM offer_inferred_price_range WHERE offer_id")) {
+      if (typeof q === "string" && q.includes("FROM offer_inferred_price_range r LEFT JOIN asset_nodes")) {
         return Promise.reject(Object.assign(new Error("could not serialize access"), { code: "40001" }));
       }
       return (goc as (...x: unknown[]) => unknown)(q, ...a);
@@ -265,4 +265,142 @@ test("CG16-AC-6 trang một căn: tin có nhãn, không đạt, thuê có dải,
   assert.ok(khong.khoangSuyRa && khong.khoangSuyRa.nhan === null && khong.roiDanhSach, "CG16-AC-6 tin không đạt: phải có khoảng, không nhãn, rời danh sách");
   const that = (await qua(() => m.deals.getDeal("a-10"))).deal!;
   assert.equal(that.khoangSuyRa ?? null, null, "CG16-AC-6 tin m² thật có khoảng suy ra");
+});
+
+// ---------- AC-6, AC-8: HTML dựng thật, không DB ----------
+import { execFileSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { KhoangSuyRa, TrangThaiSuyRa } from "../src/lib/deals-chi-tiet";
+
+const ROUTER = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} };
+async function htmlTinh(el: React.ReactElement) {
+  const React = await import("react");
+  Object.assign(globalThis, { React });
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  return renderToStaticMarkup(<AppRouterContext.Provider value={ROUTER as never}>{el}</AppRouterContext.Provider>);
+}
+const chu = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/\s+/g, " ");
+/** Khoảng viết tay: giá 2,352 tỷ, dải 60–80 m² (40 căn), nhóm 2PN 74 căn, trung vị 60 tr/m², đầu đắt 39,2 → 34,7%; đầu rẻ 29,4 → 51%. */
+const KHOANG: KhoangSuyRa = { low: 29.4 * M, high: 39.2 * M, areaP10: 60, areaP90: 80, areaN: 40, pnNhom: 2, n: 74, trungVi: 60 * M,
+  p20: 40 * M, duoiPct: 34.7, nhan: "gia-tot-suy-ra", lyDo: null, canXacMinh: false, bedrooms: 2, kind: "sale", tenDuAn: "Khu thử" };
+/** DealHang tối thiểu (khuôn của ca CG15-AC-6). `k` = khoảng suy ra; không có thì là tin m² thật có hạng «Giá tốt». */
+const hang = (k: KhoangSuyRa | null, them: Record<string, unknown> = {}) => ({
+  offerId: "cg16-o", source: "S03", priceVnd: 2.352e9, areaM2: k ? null : 60, pricePerm2: k ? null : 4e7, bedrooms: 2, phuong: "Phường thử",
+  areaPath: "/vn/x", medianPerm2: k ? null : 6e7, rulerN: k ? null : 74, discountPct: k ? k.duoiPct : 33.3, suspect: false, confidence: "high",
+  firstSeen: "2026-11-01", lastSeen: "2026-11-07", nReposts: 1, sellerName: null, sellerPhone: null, groupName: null, brokerNAds: null,
+  brokerMedianGap: null, propertyType: "apartment", block: null, floor: null, unit: null, streetNumber: null, street: null, district: null,
+  images: [], postTextFull: null, roiDanhSach: null, ten: "Căn thử", thieu: [], cau: null, tel: null, sdt: null, xemAnh: false,
+  rank: k ? { n: null, median: null, p20: null, pct: null, below: null, label: null, needsVerification: false, bedroomsGroup: null, reason: "thieu-gia", metric: null, level: null, node: null, nodeName: null }
+    : { n: 74, median: 6e7, p20: 4e7, pct: 5, below: 33.3, label: "gia-tot", needsVerification: false, bedroomsGroup: 2, reason: null, metric: "gia-m2", level: "du_an", node: "1", nodeName: "Khu thử" },
+  khoangSuyRa: k, daiM2: k ? { p10: k.areaP10, p90: k.areaP90 } : null,
+  ...them,
+});
+const ST = {
+  coNhan: hang(KHOANG),
+  khongNhan: hang({ ...KHOANG, high: 41 * M, low: 30.75 * M, duoiPct: 31.7, nhan: null, lyDo: "khoang-chua-dat" }, { discountPct: null, roiDanhSach: "Thiếu giá hoặc diện tích — không tính được giá/m²" }),
+  thue: hang({ ...KHOANG, low: 187_500, high: 250_000, kind: "rent_lt", nhan: null, lyDo: null, n: null, trungVi: null, p20: null, pnNhom: null, duoiPct: null },
+    { discountPct: null, rank: { n: 20, median: 12e6, p20: 10e6, pct: 10, below: 8, label: "gia-tot", needsVerification: false, bedroomsGroup: 2, reason: null, metric: "gia-thang-pn", level: "du_an", node: "1", nodeName: "Khu thử" } }),
+  nhanTat: hang({ ...KHOANG, nhan: null, lyDo: "nhan-tat-kiem-nguoc" }),
+  m2That: hang(null),
+};
+const TAT: TrangThaiSuyRa = { bat: false, doDungPct: 87, nGan: 100, at: "2026-11-20" };
+const CLASS_OUTLINE = "bg-background border-border text-success-foreground";
+const CLASS_LIGHT = "bg-success/10";
+const badgeCua = (html: string) => [...html.matchAll(/<span[^>]*data-slot="badge"[^>]*>([^<]*)<\/span>/g)].map((x) => ({ chu: x[1], the: x[0] }));
+
+async function veThan(d: unknown, suyRa?: TrangThaiSuyRa, beMat: "trang" | "sheet" = "trang", Than?: unknown) {
+  const { DealBody } = await import("../src/components/ops/deal-body");
+  const C = (Than ?? DealBody) as typeof DealBody;
+  return htmlTinh(<C d={d as never} xemNoiDung mayThu beMat={beMat} suyRa={suyRa} />);
+}
+/** Năm ý của khối «Vì sao giá tốt» cho tin có nhãn; trả lỗi nêu số hiện và số mong đợi. */
+function loiNamY(t: string): string[] {
+  const loi: string[] = [];
+  const ky = ["Vì sao giá tốt", "Khoảng giá/m² 29–39 tr/m² · suy ra", "Dải m² ≈ 60–80 m² · suy ra · dự án × 2 PN, 40 căn",
+    "Thước dự án 60 tr/m² · 74 căn × 2 PN", "Kể cả khi căn rộng nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án"];
+  for (const x of ky) if (!t.includes(x)) loi.push(`thiếu «${x}»`);
+  const muc = t.match(/Mức giảm ở đầu đắt ([\d.,]+)%/);
+  if (!muc || muc[1] !== "34.7") loi.push(`mức ở đầu đắt hiện ${muc?.[1] ?? "—"}%, mong đợi 34.7%`);
+  return loi;
+}
+
+test("CG16-AC-6 bốn tin trên trang một căn và sheet", async () => {
+  for (const beMat of ["trang", "sheet"] as const) {
+    const t = chu(await veThan(ST.coNhan, undefined, beMat));
+    assert.deepEqual(loiNamY(t), [], `CG16-AC-6 ${beMat}: tin có nhãn`);
+    const k = chu(await veThan(ST.khongNhan, undefined, beMat));
+    assert.ok(k.includes("Khoảng giá/m² 31–41 tr/m² · suy ra") && !k.includes("Kể cả khi"), `CG16-AC-6 ${beMat}: tin không đạt phải có khoảng, không câu chứng minh`);
+    const th = chu(await veThan(ST.thue, undefined, beMat));
+    assert.ok(th.includes("Khoảng giá/m² 188–250 nghìn/m² · suy ra") && !th.includes("Mức giảm ở đầu đắt") && !th.includes("Thước dự án 60"),
+      `CG16-AC-6 ${beMat}: tin thuê chỉ có dòng khoảng, dải`);
+  }
+  // tin m² thật: HTML giống hệt bản deal-body trước CG16 (bản chụp = tệp ở commit gốc của nhánh)
+  const cu = await banCu("aacea9698", "src/components/ops/deal-body.tsx");
+  for (const beMat of ["trang", "sheet"] as const) {
+    assert.equal(await veThan(ST.m2That, undefined, beMat), await veThan(ST.m2That, undefined, beMat, cu.DealBody), `CG16-AC-6 ${beMat}: HTML tin m² thật đổi`);
+  }
+});
+
+test("CG16-AC-6 đột biến hiện mức ở đầu rẻ — đỏ", async () => {
+  const goc = readFileSync(join(import.meta.dirname, "../src/components/ops/deal-body.tsx"), "utf8");
+  const tu = "k.duoiPct < 0 ? `Đắt hơn ${soPct(k.duoiPct)}%` : `${soPct(k.duoiPct)}%`";
+  assert.ok(goc.includes(tu), "đột biến không áp được");
+  const dauRe = "`${soPct(Math.round((1 - k.low / (k.trungVi ?? 1)) * 1000) / 10)}%`";
+  const ban = await banChep("deal-body-dot.tsx", goc.replace(tu, dauRe));
+  const loi = loiNamY(chu(await veThan(ST.coNhan, undefined, "trang", ban.DealBody)));
+  assert.ok(loi.some((x) => /mức ở đầu đắt hiện 51%, mong đợi 34\.7%/.test(x)), `CG16-AC-6 đột biến đầu rẻ không đỏ đúng thông điệp: ${loi}`);
+});
+
+const CHEP16 = join(import.meta.dirname, "..", ".next", "cache", `cg16-ban-chep-${process.pid}`);
+async function banChep(ten: string, ma: string) {
+  mkdirSync(CHEP16, { recursive: true });
+  const f = join(CHEP16, ten);
+  writeFileSync(f, `import React from "react";\n${ma.replace(/from "\.\/([\w-]+)"/g, `from "@/components/ops/$1"`)}`);
+  try { return await import(pathToFileURL(f).href); } finally { /* dọn ở ca cuối */ }
+}
+async function banCu(sha: string, rel: string) {
+  const ma = execFileSync("git", ["show", `${sha}:app/${rel}`], { cwd: join(import.meta.dirname, "..") }).toString();
+  return banChep(`cu-${sha}.tsx`, ma);
+}
+
+test("CG16-AC-8 ST-khoang-gia-*: chữ, badge, Skeleton, Thử lại", async () => {
+  try {
+    const { DealHangNhom, DiscountBar } = await import("../src/components/ops/deals-cells");
+    // ST-khoang-gia-co-nhan: badge viền khác «Giá tốt», ô khoảng «· suy ra»
+    const o = await htmlTinh(<DealHangNhom d={ST.coNhan as never} />);
+    const b = badgeCua(o);
+    assert.equal(b.length, 1);
+    assert.equal(b[0].chu, "Giá tốt · suy ra");
+    assert.ok(b[0].the.includes(CLASS_OUTLINE) && !b[0].the.includes(CLASS_LIGHT), "ST-khoang-gia-co-nhan: badge phải success-outline");
+    const thanh = chu(await htmlTinh(<DiscountBar d={ST.coNhan as never} gon />));
+    assert.ok(thanh.includes("29–39 tr/m² · suy ra") && thanh.includes("−34,7%") && thanh.includes("Thước dự án × 2 PN"), `ST-khoang-gia-co-nhan ô: ${thanh}`);
+    // ST-khoang-gia-m2-that: «Giá tốt» success-light, không chữ «suy ra»
+    const o2 = await htmlTinh(<DealHangNhom d={ST.m2That as never} />);
+    assert.ok(badgeCua(o2)[0]?.chu === "Giá tốt" && badgeCua(o2)[0].the.includes(CLASS_LIGHT), "ST-khoang-gia-m2-that: badge Giá tốt success-light");
+    for (const h of [o2, await htmlTinh(<DiscountBar d={ST.m2That as never} gon />), await veThan(ST.m2That)]) {
+      assert.ok(!chu(h).includes("suy ra"), "ST-khoang-gia-m2-that có chữ «suy ra»");
+    }
+    // ST-khoang-gia-khong-nhan: khoảng, không badge
+    const kn = await veThan(ST.khongNhan);
+    assert.ok(chu(kn).includes("31–41 tr/m² · suy ra") && badgeCua(await htmlTinh(<DealHangNhom d={ST.khongNhan as never} />)).length === 0, "ST-khoang-gia-khong-nhan");
+    // ST-khoang-gia-nhan-tat: câu tắt, khoảng vẫn có, không badge
+    const tat = chu(await veThan(ST.nhanTat, TAT));
+    assert.ok(tat.includes("Nhãn suy ra đang tắt: kiểm ngược 87% < 90%") && tat.includes("29–39 tr/m² · suy ra"), `ST-khoang-gia-nhan-tat: ${tat.slice(0, 200)}`);
+    assert.equal(badgeCua(await htmlTinh(<DealHangNhom d={ST.nhanTat as never} />)).length, 0, "ST-khoang-gia-nhan-tat có badge");
+    // ST-khoang-gia-cloud: không khoảng → như m² thật, không chữ «suy ra»
+    const cloud = chu(await veThan(hang(null, { areaM2: null, pricePerm2: null, rank: null })));
+    assert.ok(!cloud.includes("suy ra"), "ST-khoang-gia-cloud có chữ «suy ra»");
+    // ST-khoang-gia-loading: Skeleton của trang
+    const { DealsSkeleton } = await import("../src/components/ops/deal-skeleton");
+    assert.ok((await htmlTinh(<DealsSkeleton />)).includes('data-slot="skeleton"'), "ST-khoang-gia-loading thiếu Skeleton");
+    // ST-khoang-gia-error: vùng danh sách và trang một căn bọc RegionError (khối lỗi có «Thử lại»)
+    const re = readFileSync(join(import.meta.dirname, "../src/components/states/region-error.tsx"), "utf8");
+    assert.ok(re.includes("Thử lại"), "RegionError không còn «Thử lại»");
+    for (const p of ["src/app/ops/deals/page.tsx", "src/app/ops/deals/[offerId]/page.tsx"]) {
+      assert.match(readFileSync(join(import.meta.dirname, "..", p), "utf8"), /<RegionError[\s\S]*<Suspense/, `${p} không bọc vùng bằng RegionError`);
+    }
+  } finally {
+    rmSync(CHEP16, { recursive: true, force: true });
+  }
 });
