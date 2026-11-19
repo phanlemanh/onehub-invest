@@ -152,6 +152,11 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    giấy tờ người mua chỉ ở kho riêng mã hoá trên máy thu; không cloud, không model, không cổng, không kênh.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
+   <!-- <<<LUAT7-GT9 -->
+   **Ngoại lệ bài S03 chỉ có ảnh** (Mạnh chốt 2026-11-18 22:23Z «Tự vào kho», ADR-0018, hàng GT9): nhãn đọc gộp đã có của bài S03
+   chỉ có ảnh được thành tin trong kho máy thu qua bộ luật xác định `pipeline/lib/bai-anh-thanh-tin.mjs`, không qua duyệt tay; có sổ
+   dấu vết, công tắc tắt được; tin sai tối đa cận trên Wilson 95% 10% trên mẫu 100 tin, vượt thì tắt. Mọi đường khác của luật 7 giữ nguyên.
+   <!-- LUAT7-GT9>>> -->
 8. **An toàn Zalo**: agent KHÔNG BAO GIỜ gửi tin vào nhóm xã hội (lockdown 7 lớp + watchdog;
    đã có 2 sự cố). Đừng đụng cấu hình OpenClaw khi chưa đọc `docs/ops/runtime-map.md`.
 9. **Cổng (portals.md)**: mọi trang thuộc Invest (`/vn/**`, công khai) hoặc Ops (`/ops/**`,

@@ -37,6 +37,9 @@
 2. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract có audit +
    evidence; KHÔNG bao giờ sửa dữ liệu trực tiếp. Regex/structured là
    đường chính.
+   <!-- <<<LUAT7-GT9 -->
+   Ngoại lệ duy nhất: bài S03 chỉ có ảnh — Mạnh chốt «Tự vào kho» (18/11), ADR-0018, §3 mục 56.
+   <!-- LUAT7-GT9>>> -->
 3. **SPL**: mã nguồn S0x (ADR-0007); tầng A (tên nguồn thật, hồ sơ người dùng app,
    định danh tài khoản thu, phiên/khoá) KHÔNG bao giờ rời máy thu. Người bán, tên nhóm
    thu là tầng C, tên và SĐT người bán lên cloud và cổng Invest; nội dung bài, ảnh tin,
@@ -939,6 +942,11 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       EN4 `api-tra-ho-so-zalo`. Câu còn mở của Cổng Phạm vi EN4: API chạy ở đâu, ai gọi (ứng dụng trên cloud không được nhận
       ngày sinh, giới tính), thuộc cổng nào, xác thực thế nào — data-api công khai không hợp. Ngoài đường găng, sau các hàng
       MS3; dãy dự kiến U2 sau VHZ2.
+56. **Bài S03 chỉ có ảnh tự vào kho** (18–19/11, ADR-0018, hàng GT9 `bai-anh-thanh-tin-s03`). Được hỏi «tin đọc từ ảnh vào kho
+    qua duyệt tay hay tự vào», Mạnh chọn **«Tự vào kho»** (18/11 22:23Z, phiên ĐT2) sau khi được báo phải sửa luật 7 và chấp nhận
+    khoảng 4% tin sai. Cổng Phạm vi 19/11 «Đồng ý 3 khuyến nghị trên»: dòng tin ở máy thu, không lên Invest, vẫn tính vào số giá;
+    có nạp bù bằng bước áp riêng có số chạy thử; trần sai là cận trên Wilson 95% không quá 10% trên mẫu 100 tin, vượt thì tắt
+    công tắc. Luật 7 mở đúng một ngoại lệ này (khối LUAT7-GT9 ở `AGENTS.md` và §1 mục 2); mọi đường khác giữ nguyên.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
