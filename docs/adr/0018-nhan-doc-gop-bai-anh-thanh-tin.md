@@ -1,7 +1,7 @@
 # ADR-0018: Nhãn đọc gộp của bài S03 chỉ có ảnh thành tin qua bộ luật xác định
 
-Ngày: 2026-11-19 · Trạng thái: **accepted** (Mạnh chốt 18/11 22:23Z «Tự vào kho»; Cổng Phạm vi 19/11 «Đồng ý 3 khuyến nghị trên») ·
-Sửa đổi: luật 7 `AGENTS.md`, ROADMAP §1 mục 2 · Liên quan: ROADMAP §3 mục 56, hàng GT9 `bai-anh-thanh-tin-s03`, ADR-0007 (SPL)
+Ngày: 2026-11-19 · Trạng thái: **accepted** (Mạnh chốt 18/11 22:23Z, tức 05:23 ngày 19/11 giờ VN, «Tự vào kho»; Cổng Phạm vi 19/11 «Đồng ý 3 khuyến nghị trên») ·
+Sửa đổi: luật 7 `AGENTS.md`, ROADMAP §1 mục 2 · Liên quan: ROADMAP §3 mục 57, hàng GT9 `bai-anh-thanh-tin-s03`, ADR-0007 (SPL)
 
 ## Bối cảnh
 
@@ -14,7 +14,7 @@ Duyệt tay vài chục tin mỗi ngày không theo kịp nhịp thu, nên đư�
 
 ## Quyết định
 
-1. **Lời Mạnh.** Ngày 18/11 lúc 22:23Z, được hỏi «tin đọc từ ảnh vào kho qua duyệt tay hay tự vào», Mạnh chọn **«Tự vào kho»**, sau
+1. **Lời Mạnh.** Lúc 22:23Z ngày 18/11 (05:23 ngày 19/11 giờ VN), được hỏi «tin đọc từ ảnh vào kho qua duyệt tay hay tự vào», Mạnh chọn **«Tự vào kho»**, sau
    khi được báo phải sửa luật 7 và chấp nhận khoảng 4% tin sai (mẫu 24 tin, đúng 23).
 2. **Phạm vi ngoại lệ.** Chỉ nhãn đọc gộp đã có của bài S03 chỉ có ảnh, chưa ghép vào tin chữ, được thành tin. Đường đi: bộ luật xác
    định `pipeline/lib/bai-anh-thanh-tin.mjs` (phiên bản `bai-anh@1`) xét từng nhãn, rồi bài đi qua bước gom và đối soát như tin chữ.

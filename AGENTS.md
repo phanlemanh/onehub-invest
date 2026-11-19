@@ -153,7 +153,7 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
    <!-- <<<LUAT7-GT9 -->
-   **Ngoại lệ bài S03 chỉ có ảnh** (Mạnh chốt 2026-11-18 22:23Z «Tự vào kho», ADR-0018, hàng GT9): nhãn đọc gộp đã có của bài S03
+   **Ngoại lệ bài S03 chỉ có ảnh** (Mạnh chốt 2026-11-18 22:23Z = 05:23 19/11 giờ VN, «Tự vào kho», ADR-0018, hàng GT9): nhãn đọc gộp đã có của bài S03
    chỉ có ảnh được thành tin trong kho máy thu qua bộ luật xác định `pipeline/lib/bai-anh-thanh-tin.mjs`, không qua duyệt tay; có sổ
    dấu vết, công tắc tắt được; tin sai tối đa cận trên Wilson 95% 10% trên mẫu 100 tin, vượt thì tắt. Mọi đường khác của luật 7 giữ nguyên.
    <!-- LUAT7-GT9>>> -->

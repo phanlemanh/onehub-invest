@@ -1,5 +1,5 @@
 // luat-7.mjs — GT9 AC-9: mọi câu của luật 7 (LLM-off-data-path) trên origin/main còn nguyên từng chữ ở AGENTS.md và ROADMAP §1,
-// phần thêm nằm trọn trong một khối <!-- <<<LUAT7-GT9 --> … <!-- LUAT7-GT9>>> --> ngay trong mục luật đó; ROADMAP §3 có mục 56.
+// phần thêm nằm trọn trong một khối <!-- <<<LUAT7-GT9 --> … <!-- LUAT7-GT9>>> --> ngay trong mục luật đó; ROADMAP §3 có mục 57.
 // Chạy từ gốc kho: node _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs [--base <ref>]. Thoát 1 kèm lý do khi hỏng.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -38,8 +38,8 @@ for (const [tep, dau, sau] of [
   for (const can of ["S03", "Tự vào kho", "ADR-0018"]) if (soMo === 1 && !khoi.includes(can)) loi.push(`${tep}: khối thiếu «${can}»`);
 }
 const rm = readFileSync("docs/ROADMAP.md", "utf8");
-if (!rm.split("\n").some((l) => l.startsWith("56. **") && l.includes("S03") && l.includes("ảnh"))) loi.push("docs/ROADMAP.md: §3 thiếu mục 56 về bài chỉ có ảnh S03");
+if (!rm.split("\n").some((l) => l.startsWith("57. **") && l.includes("S03") && l.includes("ảnh"))) loi.push("docs/ROADMAP.md: §3 thiếu mục 57 về bài chỉ có ảnh S03");
 try { readFileSync("docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md", "utf8"); } catch { loi.push("thiếu docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md"); }
 
 if (loi.length) { for (const l of loi) console.error(`ĐỎ ${l}`); process.exit(1); }
-console.log(`XANH luật 7: câu gốc trên ${BASE} còn nguyên, phần thêm trong khối LUAT7-GT9, có ROADMAP §3 mục 56 và ADR-0018`);
+console.log(`XANH luật 7: câu gốc trên ${BASE} còn nguyên, phần thêm trong khối LUAT7-GT9, có ROADMAP §3 mục 57 và ADR-0018`);

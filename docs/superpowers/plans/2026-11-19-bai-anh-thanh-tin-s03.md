@@ -143,7 +143,7 @@ Bộ lọc áp cho `sale_offers`, `property_offers`, `offer_price_rank`, `proper
 
 - [ ] **Step 1:** Viết `luat-7.mjs`: mọi câu của luật 7 trên `origin/main` còn nguyên, phần thêm nằm giữa `<!-- <<<LUAT7-GT9 -->` và `<!-- LUAT7-GT9>>> -->`.
 - [ ] **Step 2:** Chạy `node _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs`. Kỳ vọng đỏ vì chưa có khối.
-- [ ] **Step 3:** Thêm khối ngoại lệ vào `AGENTS.md`, ROADMAP §1 mục 2, ROADMAP §3 mục 56, viết ADR-0018 nêu lời của Mạnh, mức sai đã chấp nhận và trần 10%.
+- [ ] **Step 3:** Thêm khối ngoại lệ vào `AGENTS.md`, ROADMAP §1 mục 2, ROADMAP §3 mục 57, viết ADR-0018 nêu lời của Mạnh, mức sai đã chấp nhận và trần 10%.
 - [ ] **Step 4:** Chạy lại. Kỳ vọng xanh.
 - [ ] **Step 5:** Viết `ap-may-thu.md` đủ năm thứ cho ba bước riêng: áp migration 119, bật công tắc sau khi PL20 đo xong, nạp bù bằng cách lùi `from_date`. Ghi lệnh đo số tin mới trên `/ops/data-flow` sau khi bật.
 - [ ] **Step 6:** Commit `docs: mở luật 7 cho đường bài ảnh S03 (ADR-0018)`.

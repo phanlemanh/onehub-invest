@@ -54,7 +54,7 @@ Tin đọc từ ảnh đi qua đúng đường của tin chữ: gom GT5 và GT6,
 
 ## Sửa luật 7
 
-`AGENTS.md`, ADR-0018 và ROADMAP §3 mục 56 mở đúng một ngoại lệ: nhãn đọc gộp của bài chỉ có ảnh S03 được thành tin qua bộ luật xác định, không qua duyệt tay. Mọi đường khác của luật 7 giữ nguyên.
+`AGENTS.md`, ADR-0018 và ROADMAP §3 mục 57 mở đúng một ngoại lệ: nhãn đọc gộp của bài chỉ có ảnh S03 được thành tin qua bộ luật xác định, không qua duyệt tay. Mọi đường khác của luật 7 giữ nguyên.
 
 ## Đặc tả UX
 
