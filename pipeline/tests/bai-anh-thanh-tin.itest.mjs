@@ -137,16 +137,17 @@ test("GT9-AC-1 công tắc tắt hoặc thiếu bảng: tập tin và từng c�
 test("GT9-AC-2 công tắc bật: đúng một tin mang ô của nhãn, người đăng của bài, độ tin medium; chạy lại giữ nguyên", async () => {
   await ca(async () => {
     const p = await bai({ sender: "s_gt9_ac2" });
-    await nhan(p, { kind: "rent_lt", price_min_vnd: 15_000_000, area_m2: 60, bedrooms: 2 });
+    // Có giá trần trong khoảng 10% để tin phải mang giá thấp (đột biến lấy giá cao thì đỏ ở price_vnd).
+    await nhan(p, { kind: "rent_lt", price_min_vnd: 15_000_000, price_max_vnd: 15_500_000, area_m2: 60, bedrooms: 2 });
     await batCongTac();
     await nap();
     const t = await tinCua(p);
     assert.ok(t, "có tin");
-    assert.equal(t.kind, "rent_lt"); assert.equal(Number(t.price_vnd), 15_000_000); assert.equal(Number(t.area_m2), 60);
-    assert.equal(t.bedrooms, 2); assert.equal(t.seller_ref, "s_gt9_ac2"); assert.equal(t.confidence, "medium");
+    assert.equal(t.kind, "rent_lt", "kind"); assert.equal(Number(t.price_vnd), 15_000_000, "price_vnd"); assert.equal(Number(t.area_m2), 60, "area_m2");
+    assert.equal(t.bedrooms, 2, "bedrooms"); assert.equal(t.seller_ref, "s_gt9_ac2", "seller_ref"); assert.equal(t.confidence, "medium", "confidence");
     const truoc = await tinS03();
     await nap();
-    assert.deepEqual(await tinS03(), truoc);
+    assert.deepEqual(await tinS03(), truoc, "offer_id và giá trị giữ nguyên khi chạy lại");
   });
 });
 
@@ -171,8 +172,11 @@ test("GT9-AC-5 trùng tin chữ cùng người: không sinh tin mới, tin chữ
     const chu = await bai({ text: "Bán căn 2PN giá 3,2 tỷ", sender: "s_gt9_ac5", at: "2026-11-14T03:00:00Z" });
     const trung = await bai({ sender: "s_gt9_ac5", at: "2026-11-16T03:00:00Z", nhom: "g_gt9_khac" });
     const khac = await bai({ sender: "s_gt9_ac5", at: "2026-11-16T04:00:00Z", nhom: "g_gt9_khac" });
+    const khacPhong = await bai({ sender: "s_gt9_ac5", at: "2026-11-16T05:00:00Z", nhom: "g_gt9_khac" });
     await nhan(trung, { price_min_vnd: 3_230_000_000 });
     await nhan(khac, { price_min_vnd: 3_400_000_000 });
+    // Cùng người, cùng giá, nhưng 3PN mâu thuẫn tin chữ 2PN: căn khác, phải thành tin riêng (đột biến bỏ so số phòng thì đỏ).
+    await nhan(khacPhong, { price_min_vnd: 3_200_000_000, bedrooms: 3 });
     await nap();
     const tinChuTruoc = await tinCua(chu);
     await batCongTac();
@@ -182,6 +186,7 @@ test("GT9-AC-5 trùng tin chữ cùng người: không sinh tin mới, tin chữ
     const tinChuSau = await tinCua(chu);
     for (const k of ["offer_id", "kind", "price_vnd", "area_m2", "bedrooms", "seller_ref", "post_ids"]) assert.deepEqual(tinChuSau[k], tinChuTruoc[k], k);
     assert.ok(await tinCua(khac), "giá lệch trên 2% vẫn thành tin riêng");
+    assert.ok(await tinCua(khacPhong), "bedrooms: số phòng mâu thuẫn tin chữ vẫn thành tin riêng");
   });
 });
 
