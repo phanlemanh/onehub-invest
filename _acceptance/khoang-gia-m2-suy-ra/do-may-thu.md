@@ -24,9 +24,28 @@ Chẩn đoán (EXPLAIN ANALYZE trên bản chép giữ lại `oneinvest_cg16_do_
 105 qua mảng mã tin (`= ANY(…)`, điều kiện đẩy xuống trong view). Đo tay trên bản chép: đọc view theo mảng 4.404 mã ~1–650 ms
 thay vì 1,3 s đọc trọn.
 
-## Lượt 2 — CHƯA CHẠY
+## Lượt 2 — 2026-11-20 ~21:40Z, sha f61d864f8 (425 đọc view 105 qua mảng mã, ép `::text[]`)
 
-Chờ giám sát gỡ lệnh tạm dừng DB (18:30Z 20/11). Chạy lại cả lệnh chính lẫn đối chứng `--doi-chung-diem-giua`, chép đầu ra vào đây.
+Tải máy (uptime, load 1/5/15 phút): trước 10,73 · 7,31 · 6,90; giữa 12,67 · 9,05 · 7,62; sau 10,64 · 9,05 · 7,74. Lượt chấm của
+dãy khác đang chạy song song.
+
+| Ô | Số |
+|---|---:|
+| Đạt ngưỡng trước công tắc (cột dat_nguong, bán S03) | 58 |
+| Đạt ngưỡng — lệnh đếm độc lập | 58 (không mã lệch) |
+| Mang «Giá tốt · suy ra» (bán S03) | 58 |
+| Kiểm ngược: mẫu · gắn · đúng · độ đúng · bat | 1480 · 93 · 85 · 91,4% · true |
+| Nhánh bat=false | không chạy lượt này |
+| «Giá tốt» bán S03 (offer_price_rank) | 306 |
+| Dòng khoảng suy ra · rent_lt / sale | 3604 / 725 |
+| md5 offer_price_rank không 425 / có 425 | bằng nhau (2d35fba1ecaae496c3095504701f074d) |
+| Thời gian 425 / 422 | 1231 ms / 5539 ms = 22,2% — **HỎNG** (trần 20%) |
+
+Đối chứng `--doi-chung-diem-giua`: thoát 1 như kỳ vọng — đếm điểm giữa 247 ≠ cột 58 (in mã lệch); thời gian lượt này
+1754 ms / 7652 ms = 22,9%.
+
+Kết: số đếm khớp lượt 1 và hồ sơ 19/11. Bước 425 nhanh hơn 3,3 lần (4025 → 1231 ms) nhưng vẫn trên trần 20%. Theo lời
+giám sát: vượt trần thì báo giám sát trước khi nới trần hay đổi thiết kế — đã báo, chờ quyết.
 
 ## Dựng bản chạy cho E8 (S4, giám sát)
 
