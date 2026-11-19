@@ -16,7 +16,7 @@ design_doc: docs/superpowers/specs/2026-11-19-khoang-gia-m2-suy-ra-design.md
 ## Context
 
 Hàng CG16, đợt `sau-soat-s03-1911`. Cổng Đáng: Mạnh «Làm cả ba» 2026-11-19T04:57:19Z (`opportunity.md`). Lời gốc: «Giá trên m2 sẽ
-thành Khoảng giá / m2», «Duyệt cả hai» (18/11 23:12Z). Bước mới `pipeline/sql/423` tính khoảng giá/m² = giá ÷ [p90, p10] của dải dự án
+thành Khoảng giá / m2», «Duyệt cả hai» (18/11 23:12Z). Bước mới `pipeline/sql/425` tính khoảng giá/m² = giá ÷ [p90, p10] của dải dự án
 × PN (`project_area_band`) vào một bảng riêng của máy thu, gắn «Giá tốt · suy ra» khi đầu đắt của khoảng đạt ngưỡng của nhóm cấp dự án
 dựng từ m² thật, kèm kiểm ngược mỗi lượt. `offer_price_rank`, `project_area_band`, `area_m2` không đổi. Hợp đồng soạn theo khuyến nghị
 Hỏi-1 (phần Invest và đồng bộ dải lên cloud dời sang GC3). Thiết kế: `design_doc`.
@@ -30,7 +30,7 @@ Hỏi-1 (phần Invest và đồng bộ dải lên cloud dời sang GC3). Thiế
   khoảng bằng giá ÷ p90 và giá ÷ p10, `dat_nguong` và nhãn `gia-tot-suy-ra` đúng các tin bán viết tay, `ly_do` đúng cho tin không nhãn
   (`nhom-pn-duoi-10`, `ngoai-khoang`, `khoang-chua-dat`), và không có dòng cho tin có m² thật, nhà phố, xung đột, thiếu PN,
   `thieu-phuong`, `chua-ro-loai`.
-- AC-2 (cross-layer): Given cùng DB, When chấm có bước 423 và chấm khi bỏ bước 423, Then `offer_price_rank` giống từng byte (băm cả
+- AC-2 (cross-layer): Given cùng DB, When chấm có bước 425 và chấm khi bỏ bước 425, Then `offer_price_rank` giống từng byte (băm cả
   bảng), `project_area_band` và `sale_offer_records.area_m2` không đổi, nhóm so của tin suy ra lấy đúng `n`, `trung_vi`, `p20` của nhóm
   m² thật; chạy lại hai lần ra cùng bảng mới.
 - AC-3: Given mẫu kiểm ngược viết trước (tin bán có m² thật cấp dự án có dải) cho độ đúng 92%, 89% và mẫu 29 tin gắn, When chấm,
@@ -38,8 +38,8 @@ Hỏi-1 (phần Invest và đồng bộ dải lên cloud dời sang GC3). Thiế
   lượt đó không tin nào mang nhãn, mọi dòng ghi `nhan-tat-kiem-nguoc`, khoảng vẫn có.
 - AC-4 (cross-layer): Given DB thử chép từ DB máy thu, When áp migration của hàng và chấm, Then số tin bán S03 đạt ngưỡng
   trước công tắc (`dat_nguong`) khớp lệnh đếm độc lập (đo 19/11 theo khuyến nghị Hỏi-6, Hỏi-7: 58), số mang nhãn bằng số ấy khi dòng
-  kiểm ngược `bat = true` và bằng 0 khi `bat = false`, băm `offer_price_rank` có và không có 423 bằng nhau, số tin bán S03 mang
-  «Giá tốt» in kèm (19/11: 306), dòng kiểm ngược in mẫu, gắn, đúng, `bat` (19/11: 93, 85, 91,4%), bước 423 không quá 20% thời gian 422.
+  kiểm ngược `bat = true` và bằng 0 khi `bat = false`, băm `offer_price_rank` có và không có 425 bằng nhau, số tin bán S03 mang
+  «Giá tốt» in kèm (19/11: 306), dòng kiểm ngược in mẫu, gắn, đúng, `bat` (19/11: 93, 85, 91,4%), bước 425 không quá 20% thời gian 422.
 - AC-5 (cross-layer): Given tin bán có nhãn suy ra, tin có hạng thật và tin rời ngưỡng, When mở `/ops/deals` bán ở mọi tab và lọc vị
   trí, dự án, Then tin suy ra có trong Tất cả và «Còn thiếu», không có trong «Đủ để gọi», đứng sau mọi căn có hạng thật, đi hết các trang ở cỡ 15
   ra đúng tập của tab (không thiếu, không lặp, số trang = ⌈N/15⌉), mang badge
@@ -64,13 +64,13 @@ Quét theo khuôn ma trận kiểm thử (morphological-scan, preset test-matrix
 
 | Trục | Giá trị và số tin | Ai đọc đầu ra | AC |
 |---|---|---|---|
-| Kind × m² | bán thiếu m² S03 854 (S05 2) · thuê thiếu m² S03 3.817 · bán có m² thật S03 2.130 | Bước 423; danh sách | AC-1, AC-6 |
-| Lý do hiện của tin bán thiếu m² | `thieu-gia` 800 (vào) · `chua-ro-loai` 31 · `thieu-phuong` 22 (2 đạt ngưỡng, không vào — Hỏi-6) · phi lý 1 | Bước 423 | AC-1 |
-| Loại hình, PN, dự án | căn hộ có giá, PN, một dự án 737 · căn hộ thiếu PN 41 · nhà phố 15 · không dự án 4 | Bước 423 | AC-1 |
-| Dải dự án × PN | có 725 · không 12; 312 dải, độ rộng trung vị 21% | Bước 423; ô dải | AC-1, AC-6 |
-| Nhóm so | dự án × PN 721 · chỉ có nhóm cả dự án 4 (không lùi — Hỏi-6, mất 1 nhãn) · không nhóm 4 | Bước 423 | AC-1, AC-2 |
+| Kind × m² | bán thiếu m² S03 854 (S05 2) · thuê thiếu m² S03 3.817 · bán có m² thật S03 2.130 | Bước 425; danh sách | AC-1, AC-6 |
+| Lý do hiện của tin bán thiếu m² | `thieu-gia` 800 (vào) · `chua-ro-loai` 31 · `thieu-phuong` 22 (2 đạt ngưỡng, không vào — Hỏi-6) · phi lý 1 | Bước 425 | AC-1 |
+| Loại hình, PN, dự án | căn hộ có giá, PN, một dự án 737 · căn hộ thiếu PN 41 · nhà phố 15 · không dự án 4 | Bước 425 | AC-1 |
+| Dải dự án × PN | có 725 · không 12; 312 dải, độ rộng trung vị 21% | Bước 425; ô dải | AC-1, AC-6 |
+| Nhóm so | dự án × PN 721 · chỉ có nhóm cả dự án 4 (không lùi — Hỏi-6, mất 1 nhãn) · không nhóm 4 | Bước 425 | AC-1, AC-2 |
 | Kết quả nhãn | đạt ngưỡng nhóm × PN 64 · trong 5–500 tr/m² 58 (nhãn) · vào danh sách 56, cần xác minh 5 · chỉ đầu rẻ đạt 415 (không nhãn) | Danh sách, sheet | AC-1, AC-4, AC-5 |
-| Biên ngưỡng | đúng p20 · trên p20 · dưới trung vị 5% · 4,9% · nhóm 10 · 9 căn · đầu rẻ 4,9 tr/m² · đầu đắt 501 tr/m² | Bước 423 | AC-1 |
+| Biên ngưỡng | đúng p20 · trên p20 · dưới trung vị 5% · 4,9% · nhóm 10 · 9 căn · đầu rẻ 4,9 tr/m² · đầu đắt 501 tr/m² | Bước 425 | AC-1 |
 | Dự án mang nhãn | Grand Park 37 · Ocean Park 1 27 · khác 1 | Người vận hành | AC-4 |
 | Kiểm ngược | S03 nhóm × PN 1.480 tin, gắn 93, đúng 85 (91,4%) · S03 mọi nhóm 94/86 · S03 7 ngày 26/21 (81%) · S06 214/182 (85%, không dùng) | Công tắc nhãn; Ops | AC-3, AC-4 |
 | Bảng hạng hiện có | 129.078 dòng; «Giá tốt» bán S03 306 | Danh sách, API `/v1/deals` | AC-2, AC-4 |
@@ -88,7 +88,7 @@ cho căn hộ), số «đủ khi tính suy ra» (DF8). `[GIẢ ĐỊNH]` không 
 - «Tin bán S03 thiếu m² mang «Giá tốt · suy ra» khớp đếm độc lập (đo 19/11: 66 tin)»: `probes/do-may-thu.sh` trên DB thử chép, đếm
   «đạt ngưỡng trước công tắc» bằng SQL viết riêng so cột `dat_nguong`, rồi số nhãn theo `bat` (AC-4). Hôm nay 58 theo khuyến nghị
   Hỏi-6, Hỏi-7 (64 nếu lùi nhóm và bỏ khoảng 5–500 tr/m²; 66 là số của phiên ĐT2 trước hai lọc ấy).
-- «Thước so chỉ dựng từ tin có m² thật», «hạng hiện có không đổi»: băm `offer_price_rank` có và không có 423 (AC-2, AC-4).
+- «Thước so chỉ dựng từ tin có m² thật», «hạng hiện có không đổi»: băm `offer_price_rank` có và không có 425 (AC-2, AC-4).
 - «Đọc lại mẫu mỗi tuần, độ đúng dưới 90% thì nhãn tắt»: sổ `inferred_label_backtest` mỗi lượt (AC-3), số in ở AC-4.
 - «Tin có m² thật vẫn một giá/m²»: AC-5, AC-6.
 - «Invest chỉ hiện dải sau khi dải đồng bộ lên cloud, không vào lọc diện tích»: theo Hỏi-1 sang GC3; ở đây AC-7 chứng dải không lên

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Chạy ca của một tiêu chí (doc.sh AC-3) hay mọi ca CG16 (doc.sh). Ca mang tên «CG16-AC-n …» nằm ở hai tệp:
-#   pipeline/scripts/khoang-gia-suy-ra.test.mjs  — bước 423, bảng mới, kiểm ngược, hạng không đổi (AC-1..AC-3)
+#   pipeline/scripts/khoang-gia-suy-ra.test.mjs  — bước 425, bảng mới, kiểm ngược, hạng không đổi (AC-1..AC-3)
 #   app/tests/khoang-gia-m2-suy-ra.test.tsx       — danh sách, trang một căn, cloud thiếu bảng, trạng thái (AC-5..AC-7)
 # Không chạm DB máy thu: pipeline chạy trên DB của riêng lượt (db/db-thu.sh --chay); app tự dựng DB rỗng từ db/migrations.
 # Chỉ nạp tệp có ca khớp tên (tệp không ca khớp vẫn dựng DB mà không dọn — bài học CG17 lượt 1).
