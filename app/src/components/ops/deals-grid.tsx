@@ -33,7 +33,7 @@ import { Frame, FrameFooter, FrameHeader, FramePanel } from "@/components/reui/f
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { chuGiaM2, CO_TRANG_DEAL, type DealHang, type KindDeal, LOAI_LOC, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
+import { chuGiaM2, chuKhoangGiaM2, CO_TRANG_DEAL, type DealHang, type KindDeal, LOAI_LOC, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
 import { fmtCompact, fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -87,7 +87,7 @@ const COLUMNS: ColumnDef<DataGridFeatures, DealHangGhep>[] = [
     cell: ({ row: { original: d } }) => (
       <div className="flex flex-col items-end gap-0.5">
         <span className="text-sm font-medium tabular-nums">{d.priceVnd === null ? "—" : fmtCompact(d.priceVnd)}</span>
-        <span className="text-muted-foreground hidden text-xs tabular-nums md:inline">{d.pricePerm2 ? chuGiaM2(d.pricePerm2) : "—"}</span>
+        <span className="text-muted-foreground hidden text-xs tabular-nums md:inline">{d.pricePerm2 ? chuGiaM2(d.pricePerm2) : d.khoangSuyRa ? chuKhoangGiaM2(d.khoangSuyRa) : "—"}</span>
         {/* Màn hẹp bỏ cột Giảm: mức giảm vào thẳng dưới giá, không phải cuộn ngang mới thấy lý do căn có mặt. */}
         <span className="text-xs font-medium tabular-nums md:hidden">−{soPctVi(d.discountPct ?? 0)}%</span>
       </div>
