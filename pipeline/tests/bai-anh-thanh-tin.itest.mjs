@@ -8,6 +8,7 @@ import { test, before, after } from "node:test";
 import pg from "pg";
 
 import { runTransformZalo } from "../transform-zalo.mjs";
+import { localReadSql } from "../sync-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
@@ -242,3 +243,52 @@ for (const [diem, mau] of [
     });
   });
 }
+
+// AC-8: chạy đúng câu đọc thật của sync-cloud trên DB thử. Một người bán có cả tin chữ lẫn tin ảnh (Review Focus 5), một người
+// bán chỉ có tin ảnh; một nhà gắn cả hai loại tin, một nhà chỉ gắn tin ảnh.
+test("GT9-AC-8 sync-cloud: không dòng nào của tin đọc từ ảnh rời máy, tin chữ và người bán có tin chữ vẫn lên", async () => {
+  await ca(async () => {
+    const chu = await bai({ text: "Bán căn 2PN 75m2 giá 4,1 tỷ lh 0912345678", sender: "s_gt9_ac8", at: "2026-11-15T03:00:00Z" });
+    const anhCung = await bai({ sender: "s_gt9_ac8", at: "2026-11-16T03:00:00Z", nhom: "g_gt9_khac" });
+    const anhRieng = await bai({ sender: "s_gt9_ac8b", at: "2026-11-16T04:00:00Z" });
+    await nhan(anhCung, { price_min_vnd: 6_000_000_000, seller_phone: "0912345678" });
+    await nhan(anhRieng, { price_min_vnd: 7_000_000_000, seller_phone: "0987654321" });
+    // View sellers chỉ gồm SĐT có trong danh bạ người (registry_aliases kind sdt): cấy cả hai số để nhánh sellers được đo thật.
+    await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES
+      ('pty_01GT9AAAAAAAAAAAAAAAAAAAAA', 'sdt', '+84912345678', 'S03'), ('pty_01GT9BBBBBBBBBBBBBBBBBBBBB', 'sdt', '+84987654321', 'S03')
+      ON CONFLICT DO NOTHING`);
+    await batCongTac();
+    await nap();
+    const [tChu, tCung, tRieng] = [await tinCua(chu), await tinCua(anhCung), await tinCua(anhRieng)];
+    assert.ok(tChu && tCung && tRieng, "đủ ba tin");
+    const anhIds = (await nhieu("SELECT offer_id FROM s03_image_offer_ids")).map((r) => r.offer_id);
+    assert.deepEqual(anhIds.sort(), [tCung.offer_id, tRieng.offer_id].sort());
+    const nhaChung = (await mot("INSERT INTO properties DEFAULT VALUES RETURNING id")).id;
+    const nhaAnh = (await mot("INSERT INTO properties DEFAULT VALUES RETURNING id")).id;
+    await c.query("INSERT INTO property_offers (property_id, offer_id) VALUES ($1, $2), ($1, $3), ($4, $5)",
+      [nhaChung, tChu.offer_id, tCung.offer_id, nhaAnh, tRieng.offer_id]);
+    for (const t of [tChu, tCung, tRieng]) {
+      await c.query("INSERT INTO offer_price_rank (offer_id, kind, run_id) VALUES ($1, $2, 'gt9-itest')", [t.offer_id, t.kind]);
+    }
+    const doc = async (t) => (await nhieu(localReadSql(t, "*", { coAnh: true }))).map((r) => JSON.parse(r.j));
+    const offers = (await doc("sale_offers")).map((r) => r.offer_id);
+    assert.ok(offers.includes(tChu.offer_id), "tin chữ lên");
+    for (const t of [tCung, tRieng]) assert.ok(!offers.includes(t.offer_id), "tin đọc từ ảnh ở lại");
+    for (const bang of ["property_offers", "offer_price_rank"]) {
+      const ids = (await doc(bang)).map((r) => r.offer_id);
+      assert.ok(ids.includes(tChu.offer_id), `${bang}: dòng tin chữ lên`);
+      for (const t of [tCung, tRieng]) assert.ok(!ids.includes(t.offer_id), `${bang}: dòng tin ảnh ở lại`);
+    }
+    const nha = (await doc("properties")).map((r) => String(r.id));
+    assert.ok(nha.includes(String(nhaChung)), "nhà có tin chữ lên");
+    assert.ok(!nha.includes(String(nhaAnh)), "nhà chỉ gắn tin ảnh ở lại");
+    const hash = async (o) => (await mot("SELECT seller_phone_hash h FROM sale_offers WHERE offer_id = $1", [o])).h;
+    const nguoi = (await doc("sellers")).map((r) => r.phone_hash);
+    const [hChu, hRieng] = [await hash(tChu.offer_id), await hash(tRieng.offer_id)];
+    assert.ok(hChu && hRieng, "ca mồi phải có SĐT ở cả hai người bán để đo sellers");
+    assert.ok(nguoi.includes(hChu), "người bán có tin chữ vẫn lên (Review Focus 5)");
+    assert.ok(!nguoi.includes(hRieng), "người bán chỉ có tin ảnh ở lại");
+    const tatCa = (await nhieu(localReadSql("sellers", "*"))).map((r) => JSON.parse(r.j).phone_hash);
+    assert.ok(tatCa.includes(hRieng), "đối chứng: không lọc thì người bán chỉ có tin ảnh có trong view");
+  });
+});
