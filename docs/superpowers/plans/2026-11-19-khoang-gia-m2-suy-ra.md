@@ -224,11 +224,13 @@ Task 7 (chữ, luật) — độc lập          Task 8 (hồ sơ áp máy thu) 
   `_Avoid_`: «có thể rẻ», «giá tốt ước»); sửa mục «Giá/m²» trỏ sang «Khoảng giá/m²» cho tin thiếu m².
 - Modify: `docs/ROADMAP.md` §3 mục 50 — thêm đoạn «Sửa 19/11 (CG16)»: nhãn «Giá tốt · suy ra» là ngoại lệ có tên của câu «không dùng
   để chia giá khi chấm giá tốt»; dải vẫn không vào thước, hạng phần trăm, `area_m2`; Invest đi theo GC3. Cập nhật §2 as-built, §4 trạng thái.
-- Modify: `docs/plan/lo-trinh.json` hàng GC3 — `cau_giao` thay «không có giá/m²» bằng «hiện Khoảng giá/m² có nhãn suy ra»; `ghi_chu` thêm
-  phần Invest và đồng bộ dải chuyển từ CG16 (Hỏi-1, Mạnh duyệt 19/11).
+- KHÔNG sửa `docs/plan/lo-trinh.json` (tệp «không chạm» của mọi dãy, lời giám sát 19/11). Gửi giám sát danh sách đổi để gom vào PR tài liệu:
+  hàng GC3 — `cau_giao` thay «không có giá/m²» bằng «hiện Khoảng giá/m² có nhãn suy ra»; `ghi_chu` thêm phần Invest và đồng bộ dải
+  chuyển từ CG16 (Hỏi-1, Mạnh duyệt 19/11). Trước S4 nhận main có PR ấy để E12 đọc được GC3 mới.
+- ROADMAP: chỉ thêm đoạn vào mục 50 có sẵn; nếu cần mục §3 MỚI thì dùng số 58 và báo giám sát.
 - Test: không có test máy; E12 (judgment) đọc bốn tệp.
 
-- [ ] **Step 1:** Sửa ba tệp. **Step 2:** `node scripts/product-map.mjs` (bản của kho) nếu lo-trinh đổi khuôn sinh; `cd app && npm run test:lint-rules` → PASS.
+- [ ] **Step 1:** Sửa CONTEXT.md, ROADMAP; gửi giám sát dòng đổi GC3. **Step 2:** `cd app && npm run test:lint-rules` → PASS.
 - [ ] **Step 3:** Tự soát bốn câu hỏi của E12 trên chính các tệp; sửa đến khi bốn ý «có». Commit `docs: Khoảng giá/m², Giá tốt · suy ra; mục 50 và GC3 (CG16)`.
 
 ### Task 8: Hồ sơ áp lên DB máy thu (chỉ viết, không áp)
