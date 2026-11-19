@@ -52,7 +52,7 @@ test("CG16-HT-1 migration 121 áp hai lần sạch, đủ cột, không đổi b
 });
 
 // ---------- dùng chung ----------
-import { SQL_420_DU_AN, SQL_425, xepHangGia } from "../xep-hang-gia.mjs";
+import { MAU_TOI_THIEU, NGUONG_KIEM_NGUOC, SQL_420_DU_AN, SQL_425, xepHangGia } from "../xep-hang-gia.mjs";
 import { dungFixtureCg16, soMaTran } from "./khoang-gia-suy-ra-fixture.itest.mjs";
 
 const im = { log: () => {} };
@@ -116,7 +116,7 @@ test("CG16-AC-1 dải hỏng p10 = 0: không chia cho 0, tin không có dòng", 
   try {
     await c.query(`UPDATE project_area_band SET p10 = 0 WHERE project_node_id = $1 AND bedrooms = 2`, [d1]);
     await c.query(`DELETE FROM offer_inferred_price_range`);
-    await c.query(SQL_425, ["cg16-p10-0", true]);
+    await c.query(SQL_425, ["cg16-p10-0", NGUONG_KIEM_NGUOC, MAU_TOI_THIEU]);
     const { rows } = await c.query(`SELECT offer_id FROM offer_inferred_price_range WHERE project_node_id = $1 AND bedrooms = 2`, [d1]);
     assert.deepEqual(rows, [], `CG16-AC-1 dải p10 = 0 vẫn có dòng: ${rows.map((r) => r.offer_id).join(", ")}`);
     // đối chứng: dự án khác vẫn có dòng
@@ -204,8 +204,8 @@ test("CG16-AC-2 đột biến: 425 ghi area_m2, 422 đọc dải chia giá — �
   const ghiM2 = dot425(["WITH kn_mau AS (", `WITH dot_ghi AS (
     UPDATE sale_offer_records s SET area_m2 = b.p50 FROM offer_project op, project_area_band b
      WHERE op.offer_id = s.offer_id AND op.status = 'mot_du_an' AND b.project_node_id = op.project_node_id AND b.bedrooms = s.bedrooms
-       AND s.area_m2 IS NULL RETURNING 1)
-INSERT INTO offer_inferred_price_range (`]);
+       AND s.area_m2 IS NULL RETURNING 1),
+kn_mau AS (`]);
   const loi1 = loiAc2(await chamHaiBen(c, { co: { sql425: ghiM2 } }));
   assert.ok(loi1.some((x) => /area_m2 đổi [1-9]\d* dòng/.test(x)), `CG16-AC-2 đột biến 425 ghi area_m2 không đỏ (hay không nêu số dòng): ${loi1}`);
   await c.query(`UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id LIKE 'k-%' AND offer_id <> 'k-m2-that'`);
@@ -224,3 +224,63 @@ INSERT INTO offer_inferred_price_range (`]);
     `CG16-AC-2 đột biến 422 đọc dải không đỏ (hay không nêu md5): ${loi2}`);
 });
 
+// ---------- AC-3: kiểm ngược mỗi lượt, công tắc nhãn ----------
+import { mauKiemNguoc, tinSuyRaTrongMau } from "./khoang-gia-suy-ra-fixture.itest.mjs";
+
+/** Mẫu viết tay: gắn, đúng, kỳ vọng độ đúng và bật (≥ 30 gắn và ≥ 90%, biên dùng ≥). */
+const MAU_AC3 = [
+  { ten: "92%", gan: 50, dung: 46, pct: 92.0, bat: true },
+  { ten: "89%", gan: 100, dung: 89, pct: 89.0, bat: false },
+  { ten: "29 gắn", gan: 29, dung: 29, pct: 100.0, bat: false },
+  { ten: "biên 90,0%", gan: 100, dung: 90, pct: 90.0, bat: true },
+  { ten: "biên 30 gắn", gan: 30, dung: 30, pct: 100.0, bat: true },
+];
+/** Dựng một mẫu trên DB sạch, chấm; trả { dong: dòng sổ, nhan: số tin mang nhãn, datTat: dòng đạt mà tắt, kq }. */
+async function chamMau(m, opts = {}) {
+  const c = await dbCa();
+  const d = await mauKiemNguoc(c, { gan: m.gan, dung: m.dung, ma: "kn" });
+  for (let i = 0; i < 3; i++) await tinSuyRaTrongMau(c, d, `kn-suy-${i}`);
+  const kq = await xepHangGia(c, { ...im, ...opts });
+  const { rows: so } = await c.query(`SELECT * FROM inferred_label_backtest`);
+  const nhan = (await c.query(`SELECT count(*)::int AS n FROM offer_inferred_price_range WHERE nhan IS NOT NULL`)).rows[0].n;
+  const { rows: dat } = await c.query(`SELECT offer_id, ly_do, price_perm2_low, price_perm2_high FROM offer_inferred_price_range
+    WHERE dat_nguong ORDER BY offer_id`);
+  return { so, nhan, dat, kq, n: Math.max(2 * m.dung + 2, m.gan) };
+}
+function loiMau(m, r) {
+  const loi = [];
+  if (r.so.length !== 1) return [`${m.ten}: ${r.so.length} dòng sổ ≠ 1`];
+  const s = r.so[0];
+  const ky = { n_mau: r.n, n_gan: m.gan, n_dung: m.dung, bat: m.bat };
+  for (const [k, v] of Object.entries(ky)) if (s[k] !== v) loi.push(`${m.ten}: ${k}=${s[k]} ≠ ${v}`);
+  if (Number(s.do_dung_pct) !== m.pct) loi.push(`${m.ten}: do_dung_pct=${s.do_dung_pct} ≠ ${m.pct}`);
+  if (r.dat.length !== 3) loi.push(`${m.ten}: ${r.dat.length} tin đạt ngưỡng ≠ 3`);
+  if (m.bat && r.nhan !== 3) loi.push(`${m.ten}: bật mà ${r.nhan} tin mang nhãn ≠ 3`);
+  if (!m.bat) {
+    if (r.nhan !== 0) loi.push(`${m.ten}: độ đúng ${s.do_dung_pct}% (${s.n_gan} gắn) mà ${r.nhan} nhãn lọt`);
+    for (const x of r.dat) {
+      if (x.ly_do !== "nhan-tat-kiem-nguoc") loi.push(`${m.ten}: ${x.offer_id} ly_do=${x.ly_do} ≠ nhan-tat-kiem-nguoc`);
+      if (x.price_perm2_low == null || x.price_perm2_high == null) loi.push(`${m.ten}: ${x.offer_id} mất khoảng khi nhãn tắt`);
+    }
+  }
+  const kn = r.kq.kiemNguoc;
+  if (!kn || kn.nGan !== m.gan || kn.nDung !== m.dung || kn.bat !== m.bat || kn.nMau !== r.n) {
+    loi.push(`${m.ten}: kiemNguoc trả về ${JSON.stringify(kn)}`);
+  }
+  return loi;
+}
+
+test("CG16-AC-3 ba mẫu kiểm ngược", async () => {
+  const loi = [];
+  for (const m of MAU_AC3) loi.push(...loiMau(m, await chamMau(m)));
+  assert.deepEqual(loi, [], `CG16-AC-3:\n${loi.join("\n")}`);
+});
+
+test("CG16-AC-3 đột biến so >= 0.89 đỏ ở mẫu 89%", async () => {
+  const m = MAU_AC3[1];
+  const loi = loiMau(m, await chamMau(m, { nguongKiemNguoc: 0.89 }));
+  assert.ok(loi.some((x) => /độ đúng 89(\.0)?% \(100 gắn\) mà [1-9]\d* nhãn lọt/.test(x)),
+    `CG16-AC-3 đột biến ngưỡng 0,89 không đỏ (hay không nêu độ đúng và số nhãn lọt):\n${loi.join("\n")}`);
+  // đối chứng: cùng mẫu với ngưỡng thật thì xanh
+  assert.deepEqual(loiMau(m, await chamMau(m)), [], "CG16-AC-3 đối chứng mẫu 89% với ngưỡng thật không xanh");
+});
