@@ -2,7 +2,7 @@
 // bảng, bảng rỗng, nhãn tắt, lỗi đọc khác (AC-7), chữ của khoảng (AC-6, AC-8 phần chữ). DB thử trắng dựng từ db/migrations của nhánh;
 // bảng hạng và bảng khoảng do chính bước chấm xepHangGia ghi — không chèn tay vào bảng mới. Kỳ vọng tính độc lập bằng SQL viết riêng.
 // Ca chữ thuần (không DB) chạy không cần dựng DB: DB chỉ dựng khi ca đầu tiên cần.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -431,4 +431,12 @@ test("CG16-AC-8 cột «Giá» của bảng và dòng giá của sheet: dòng su
     const src = readFileSync(join(import.meta.dirname, "../src/components/ops/deal-sheet.tsx"), "utf8");
     assert.match(src, /\{trM2\(d\.pricePerm2\) \?\? \(d\.khoangSuyRa \? chuKhoangGiaM2\(d\.khoangSuyRa\) : null\)\}/, "sheet không in khoảng khi thiếu giá/m²");
   }
+});
+
+// Dọn DB thử và đóng pool kể cả khi bước dựng ném lỗi — thiếu bước này tệp treo tới trần 600 s (lượt 20/11).
+after(async () => {
+  if (!san) return;
+  await san.catch(() => {});
+  await (m?.fx as unknown as { donHet?: () => Promise<void> })?.donHet?.();
+  await m?.pool?.end().catch(() => {});
 });

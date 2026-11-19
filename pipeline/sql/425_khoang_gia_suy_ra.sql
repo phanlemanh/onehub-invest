@@ -49,7 +49,7 @@ WITH kn_mau AS (
   -- View 105 đắt khi đọc trọn (~1,3 s trên bản chép 19/11): lọc bằng mảng mã của tập vào để điều kiện đẩy xuống trong view.
   SELECT op.offer_id, op.project_node_id
     FROM offer_project op
-   WHERE op.offer_id = ANY ((SELECT array_agg(offer_id) FROM tho)) AND op.status = 'mot_du_an'
+   WHERE op.offer_id = ANY ((SELECT array_agg(offer_id) FROM tho)::text[]) AND op.status = 'mot_du_an'
 ), ung_vien AS (
   SELECT t.*, op.project_node_id AS pj, b.p10, b.p90, b.n AS area_n
     FROM tho t
