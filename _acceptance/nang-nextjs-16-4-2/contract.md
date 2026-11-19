@@ -1,0 +1,86 @@
+---
+schema_version: 1
+feature: Nâng Next.js của app lên 16.4.6 để hết cảnh báo bảo mật đã biết và hết lỗi next build xen kẽ dưới agent
+slug: nang-nextjs-16-4-2
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [app, cli]
+status: draft
+design_doc: docs/superpowers/specs/2026-11-19-nang-nextjs-16-4-2-design.md
+veto_state:
+veto_opened_at:
+approved_by:
+approved_at:
+---
+
+# Acceptance Contract: nang-nextjs-16-4-2
+
+## Context
+
+Mạnh chốt 18/11 ở phiên N1: mở hàng riêng nâng Next.js. `main` đang ở 16.4.2, bản dính cảnh báo bảo mật; bản vá là 16.4.5, mới
+nhất cùng nhánh là 16.4.6, đích khuyến nghị (slug giữ tên cũ theo lời giao của giám sát). Dưới agent, `next build` của 16.4.2 chặn lần đầu bằng
+`SecurityFatalError` rồi cho lần chạy lại qua, nên kết quả xen kẽ: đo 18/11 được 3/6 lần lỗi; bỏ biến agent 2/2 lần đạt.
+
+Vùng: `app/package.json`, `app/package-lock.json`, `app/next.config.ts`, `_acceptance/nang-nextjs-16-4-2/**`. Nâng mà buộc sửa
+`app/src/proxy.ts` hay auth thì dừng và báo giám sát (t3_paths).
+
+## Criteria
+
+### AC-1 — Build đạt 10 lần liên tiếp dưới biến agent
+Given bản đã nâng và biến `CLAUDECODE=1`, `AI_AGENT=claude-code`,
+When xoá `.next` rồi chạy `next build` 10 lần liên tiếp,
+Then cả 10 lần thoát 0 và không có dòng cảnh báo lỗ hổng; một lượt build thêm không có hai biến ấy cũng thoát 0; đối chứng
+trong cùng lượt: app tối giản dùng `next@16.4.2` dưới cùng biến phải thoát khác 0 ở lần đầu với `SecurityFatalError`, không
+thì lượt đo không có giá trị.
+
+### AC-2 — Đúng bản đích, hết cảnh báo của next
+Given `app/`,
+When đọc `package.json`, `package-lock.json`, bản cài và chạy `npm audit`,
+Then `next` và `eslint-config-next` cùng là 16.4.6 ở cả ba chỗ (sáu cặp), `npm audit` chạy thành công và không còn mục `next`;
+đối chứng: lock của `main` trước khi nâng phải bị `npm audit` báo mục `next`.
+
+### AC-3 — Route handler tự nén không làm sai phản hồi
+Given bản dựng đang chạy bằng `next start`,
+When gọi `/api/v1/markets`, `/api/v1/listings?limit=50`, `/api/v1/asset-stats?market=vn-hanoi` với `identity`, `gzip`, `br`,
+Then cả ba API trả 200 và có dữ liệu; khách `identity` không bị nén; khách `gzip` nhận `gzip`, khách `br` nhận `br`; giải nén một
+lần ra đúng JSON bản không nén; `content-length` nếu có khớp số byte; `/api/zalo-media` chưa đăng nhập vẫn 404.
+
+### AC-4 — Proxy và chuyển hướng giữ nguyên
+Given bản dựng đang chạy,
+When gọi `/ops`, `/ops/review`, `/ops/sources?x=1` không phiên, API ops không phiên, ba đường chuyển hướng cũ, trang chủ, rồi
+đăng nhập tài khoản ops thử ở DB local và gọi lại,
+Then trang ops không phiên về 307 `/login`; `/api/v1/ops/audit` không phiên trả đúng mã đã đo trên 16.4.2; có phiên thì
+`/ops/review` và `/api/v1/ops/audit` trả 200; `/deals` 307 `/ops/deals`; `/so-sanh` 301 `/compare` giữ query;
+`/phuong-phap` 301 `/methodology`; `/` 200.
+
+### AC-5 — Bản đồ MapLibre chạy trên bản dựng
+Given bản dựng đang chạy và trình duyệt thật,
+When mở `/vn/hanoi`,
+Then `/maplibre-gl-worker.mjs` trả 200 kiểu JS, đúng từng byte tệp `public/`; bản đồ vẽ canvas; trình duyệt tải worker; console
+không có lỗi worker.
+
+### AC-6 — Hồi quy
+Given cây sau khi nâng,
+When chạy `feature_loop.suite_keys` phần app (`app`, `app_ui`, `ui_lint_rules`),
+Then tất cả thoát 0.
+
+## Coverage
+
+Trục (thước CE: ghi chú phát hành 16.4.3–16.4.6, `npm audit`, luồng của `app/src/proxy.ts` và `app/next.config.ts`):
+
+- Môi trường build: dưới biến agent · không biến agent. [AC-1. Rào `agentUpgrade` vẫn còn, chỉ không kích hoạt khi 16.4.6 chưa có lỗ hổng được công bố]
+- Bề mặt có thể đổi hành vi: route handler · proxy và chuyển hướng · tài nguyên tĩnh và worker bản đồ · trang render. [AC-3, AC-4, AC-5, AC-6]
+- Cách khách gọi API: `identity` · `gzip` · `br`. [AC-3]
+- Quyền: chưa đăng nhập · đã đăng nhập vai ops. [AC-3, AC-4]
+- Chỗ khai phiên bản: `package.json` · `package-lock.json` · bản cài. [AC-2]
+
+Core → AC-1…AC-6. Later: tắt rào `agentUpgrade` (chờ câu Cổng Phạm vi). Never: nâng bản chính, dọn 25 cảnh báo của gói khác.
+
+## Quyết định của Mạnh
+
+Mạnh trả lời hai câu trong `cau-cong-pham-vi.md` ngày 19/11 bằng lời «theo khuyến nghị cả ba»: nâng lên 16.4.6 và giữ nguyên rào
+`experimental.agentUpgrade`.
+
+## Out of scope
+
+Khởi động lại dev server Ops :3456 sau khi gộp (việc của giám sát). 25 cảnh báo `npm audit` của các gói khác. Nâng bản chính.
