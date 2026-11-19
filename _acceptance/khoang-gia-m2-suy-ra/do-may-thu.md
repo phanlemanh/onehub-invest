@@ -47,6 +47,16 @@ dãy khác đang chạy song song.
 Kết: số đếm khớp lượt 1 và hồ sơ 19/11. Bước 425 nhanh hơn 3,3 lần (4025 → 1231 ms) nhưng vẫn trên trần 20%. Theo lời
 giám sát: vượt trần thì báo giám sát trước khi nới trần hay đổi thiết kế — đã báo, chờ quyết.
 
+## Luật đo lượt 3 — ghi TRƯỚC khi đo (giám sát phán 20/11, sau lượt 2 = 22,2%)
+
+- Chỉ đo khi load 1 phút < 4 và không dãy nào giữ khoá s4 (hoặc lượt ghim của U1 đã xong).
+- Lệnh: `bash _acceptance/khoang-gia-m2-suy-ra/probes/do-may-thu.sh --lap 3` — ba lượt liên tiếp 422 rồi 425 trên CÙNG bản chép,
+  in uptime từng lượt; phán theo TRUNG VỊ ba tỉ lệ. Không chọn lượt đẹp, không đo thêm để thay lượt xấu.
+- Trung vị ≤ 20% → đạt; ghi cả ba lượt cùng hai lượt cũ (59,9%; 22,2%) vào đây.
+- Trung vị > 20% → KHÔNG nới trần (ngưỡng đã ký). Thử tối ưu rẻ không đổi thiết kế (chỉ mục, viết lại câu) với điều kiện đầu ra
+  không đổi: md5 offer_price_rank và 58 nhãn giữ nguyên. Còn vượt thì thẻ Cổng Bằng chứng mang một dòng riêng cho Mạnh:
+  «trần 20% → số đo X%, tuyệt đối ~1,2 s mỗi lượt», Mạnh phê hay bác; không ký lại Cổng Phạm vi vì việc này.
+
 ## Dựng bản chạy cho E8 (S4, giám sát)
 
 Dev :3461 trỏ DB thử chép từ máy thu đã áp 121 và chấm (tên `oneinvest_cg16_do_<…>`, giữ lại không xoá): dựng bằng

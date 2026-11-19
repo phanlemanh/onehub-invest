@@ -9,6 +9,7 @@
 //   5. A = B; in số «Giá tốt» bán S03; thời gian 425 so 422 (< 20%).
 // Thoát 1 khi một điều kiện hỏng. Đối chứng --doi-chung-diem-giua: lệnh đếm dùng điểm giữa dải thay p10 → phải lệch cột
 // dat_nguong, in hai số, thoát 1.
+import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -128,12 +129,24 @@ export async function main(argv = process.argv.slice(2)) {
     console.log(`| md5 offer_price_rank không 425 / có 425 | ${md5A === md5B ? "bằng nhau" : "LỆCH"} (${md5B}) |`);
     const phiLy = JSON.stringify((await c.query(`SELECT offer_id, area_m2, bedrooms, property_type FROM sale_offers`)).rows
       .map((r) => ({ offer_id: r.offer_id, ly_do: lyDoPhiLy(r) })).filter((r) => r.ly_do));
-    const ms422 = await doGio(c, ["DELETE FROM offer_price_rank"], SQL_420_DU_AN, ["xhg-do-422", phiLy]);
-    const ms425 = await doGio(c, ["DELETE FROM offer_inferred_price_range", "DELETE FROM inferred_label_backtest WHERE run_id = 'xhg-do-425'"],
-      readFileSync(SQL_425_TEP, "utf8"), ["xhg-do-425", NGUONG_KIEM_NGUOC, MAU_TOI_THIEU]);
-    const tiLe = Math.round((ms425 / ms422) * 1000) / 10;
-    console.log(`| Thời gian 425 / 422 | ${Math.round(ms425)} ms / ${Math.round(ms422)} ms = ${tiLe}% |`);
-    if (ms425 > 0.2 * ms422) hong.push(`bước 425 chiếm ${tiLe}% thời gian 422 (≥ 20%)`);
+    // Luật đo (giám sát 20/11): --lap N lượt liên tiếp 422 rồi 425 trên cùng bản chép, ghi uptime từng lượt, phán theo TRUNG VỊ
+    // tỉ lệ — không chọn lượt đẹp. Mặc định một lượt như cũ.
+    const iLap = argv.indexOf("--lap");
+    const soLap = iLap >= 0 ? Math.max(1, Number(argv[iLap + 1]) || 1) : 1;
+    const tiLes = [];
+    for (let l = 1; l <= soLap; l++) {
+      const tai = execFileSync("uptime", { encoding: "utf8" }).trim().replace(/^.*load averages?: /, "");
+      const ms422 = await doGio(c, ["DELETE FROM offer_price_rank"], SQL_420_DU_AN, ["xhg-do-422", phiLy]);
+      const ms425 = await doGio(c, ["DELETE FROM offer_inferred_price_range", "DELETE FROM inferred_label_backtest WHERE run_id = 'xhg-do-425'"],
+        readFileSync(SQL_425_TEP, "utf8"), ["xhg-do-425", NGUONG_KIEM_NGUOC, MAU_TOI_THIEU]);
+      const tiLe = Math.round((ms425 / ms422) * 1000) / 10;
+      tiLes.push(tiLe);
+      console.log(`| Thời gian 425 / 422${soLap > 1 ? ` · lượt ${l} (load ${tai})` : ""} | ${Math.round(ms425)} ms / ${Math.round(ms422)} ms = ${tiLe}% |`);
+    }
+    const xep = [...tiLes].sort((a, b) => a - b);
+    const trungVi = xep.length % 2 ? xep[(xep.length - 1) / 2] : (xep[xep.length / 2 - 1] + xep[xep.length / 2]) / 2;
+    if (soLap > 1) console.log(`| Thời gian 425 / 422 · trung vị ${soLap} lượt | ${trungVi}% |`);
+    if (trungVi > 20) hong.push(`bước 425 chiếm ${trungVi}% thời gian 422 (≥ 20%)`);
   } finally {
     await c.end();
   }
