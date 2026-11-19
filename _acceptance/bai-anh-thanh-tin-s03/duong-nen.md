@@ -12,6 +12,7 @@ engine: xanh
 ## Dòng đỏ
 
 - nen suite: DO SAN executors.suite.app ma 2
+  - Giải thích (U2, 2026-11-19 ~11:40Z, @adac96280): worktree mới thiếu kiểu route của Next — `tsc --noEmit` trước `npx next typegen` đỏ 6 lỗi `LayoutProps`/`PageProps`; sau typegen `tsc` exit 0, `npm run lint` exit 0 (0 lỗi, 5 cảnh báo cũ). Thiếu kiểu route của worktree, không phải lỗi của hàng.
 
 ## Dòng vàng
 
