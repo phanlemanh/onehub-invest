@@ -57,6 +57,56 @@ giám sát: vượt trần thì báo giám sát trước khi nới trần hay đ
   không đổi: md5 offer_price_rank và 58 nhãn giữ nguyên. Còn vượt thì thẻ Cổng Bằng chứng mang một dòng riêng cho Mạnh:
   «trần 20% → số đo X%, tuyệt đối ~1,2 s mỗi lượt», Mạnh phê hay bác; không ký lại Cổng Phạm vi vì việc này.
 
+## Lượt 3 — 2026-11-21 17:37Z, sha 86586f489, `--lap 3`, giữ khoá s4
+
+Bắt đầu khi load 1 phút 3,94 (< 4), không dãy nào khác giữ s4. Tải tăng trong lượt (chính bản chép và ba lượt đo).
+uptime trước: 4,03 · 4,34 · 4,82; sau: 5,37 · 4,81 · 4,95.
+
+DB máy thu đã lớn thêm từ 20/11, nên số đếm khác lượt 1–2: 74 nhãn thay vì 58. Lệnh đếm độc lập vẫn khớp cột từng mã.
+
+| Ô | Số |
+|---|---:|
+| Đạt ngưỡng trước công tắc (cột dat_nguong, bán S03) | 74 |
+| Đạt ngưỡng — lệnh đếm độc lập | 74 |
+| Mang «Giá tốt · suy ra» (bán S03) | 74 |
+| Kiểm ngược: mẫu · gắn · đúng · độ đúng · bat | 1682 · 105 · 99 · 94,3% · true |
+| «Giá tốt» bán S03 (offer_price_rank) | 350 |
+| Dòng khoảng suy ra · rent_lt / sale | 3886 / 782 |
+| md5 offer_price_rank không 425 / có 425 | bằng nhau (ea19a421d40002301bcdec3ba67422b0) |
+| Thời gian 425 / 422 · lượt 1 (load 5,84 4,85 4,97) | 1229 ms / 5634 ms = 21,8% |
+| Thời gian 425 / 422 · lượt 2 (load 5,61 4,82 4,96) | 1052 ms / 5462 ms = 19,3% |
+| Thời gian 425 / 422 · lượt 3 (load 5,80 4,87 4,98) | 1199 ms / 5107 ms = 23,5% |
+| **Trung vị 3 lượt** | **21,8% — HỎNG** (trần 20%) |
+
+Tổng các lượt đo: lượt 1 59,9% · lượt 2 22,2% · lượt 3 trung vị 21,8% (21,8 / 19,3 / 23,5). Tuyệt đối 425 ~1,05–1,23 s mỗi lượt.
+Kết: trung vị vẫn trên trần. Theo luật trên, bước kế là thử tối ưu rẻ có giữ đầu ra.
+
+Chẩn đoán (EXPLAIN ANALYZE BUFFERS trên bản chép `oneinvest_cg16_do_prof`, đã xoá; cùng điều kiện đo: `enable_nestloop` tắt):
+425 chạy 1.035 ms, trong đó JIT tốn 745 ms (inlining 28, optimization 392, emission 322). Tắt vòng lặp lồng làm view 105
+(`unnest` lateral bên trong) mang chi phí ước tính ~10^10, vượt mọi ngưỡng JIT. Phần việc thật ~290 ms. Chạy lại với JIT
+tắt: 365–401 ms ở tải 6,6.
+
+Sửa ở commit 80f25f7b2. `xep-hang-gia.mjs` tắt JIT riêng cho câu 425 (`set_config('jit','off',true)`), rồi trả lại giá trị cũ.
+`khoang-gia-suy-ra-do.mjs` đo 425 trong cùng điều kiện. 422 giữ nguyên như lượt chấm thật. Câu 425 không đổi chữ nào.
+
+## Lượt 3b — 2026-11-21 17:49Z, sha 80f25f7b2 (JIT tắt cho 425), `--lap 3`, giữ khoá s4
+
+Bắt đầu khi load 1 phút 3,53 (< 4), không dãy nào khác giữ s4. uptime sau: 3,09 · 5,03 · 5,53.
+
+| Ô | Số |
+|---|---:|
+| Đạt ngưỡng trước công tắc · đếm độc lập · mang nhãn (bán S03) | 74 · 74 · 74 — giống lượt 3 |
+| Kiểm ngược: mẫu · gắn · đúng · độ đúng · bat | 1682 · 105 · 99 · 94,3% · true — giống lượt 3 |
+| «Giá tốt» bán S03 · dòng khoảng rent_lt / sale | 350 · 3886 / 782 — giống lượt 3 |
+| md5 offer_price_rank không 425 / có 425 | bằng nhau (ea19a421d40002301bcdec3ba67422b0) — giống lượt 3 |
+| Thời gian 425 / 422 · lượt 1 (load 2,92 5,10 5,57) | 315 ms / 4918 ms = 6,4% |
+| Thời gian 425 / 422 · lượt 2 (load 2,85 5,04 5,54) | 330 ms / 4932 ms = 6,7% |
+| Thời gian 425 / 422 · lượt 3 (load 3,18 5,08 5,55) | 345 ms / 5099 ms = 6,8% |
+| **Trung vị 3 lượt** | **6,7% — ĐẠT** (trần 20%) |
+
+Kết: đạt trần 20% mà không nới trần. Đầu ra trùng lượt 3 từng ô: md5 hạng, 74 nhãn, kiểm ngược, số dòng khoảng.
+Tổng các lượt đo: 59,9% → 22,2% → 21,8% (trung vị) → 6,7% (trung vị, sau khi tắt JIT).
+
 ## Dựng bản chạy cho E8 (S4, giám sát)
 
 Dev :3461 trỏ DB thử chép từ máy thu đã áp 121 và chấm (tên `oneinvest_cg16_do_<…>`, giữ lại không xoá): dựng bằng
