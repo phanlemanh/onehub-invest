@@ -123,7 +123,12 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
       khoangSuyRa = 0;
       nhanSuyRa = 0;
       if (coView && co106) {
+        // Tắt vòng lặp lồng làm chi phí ước tính của view 105 (unnest lateral) vượt ngưỡng JIT: đo 21/11 trên bản chép, JIT
+        // biên dịch 745 ms trong 1.035 ms của 425, việc thật ~300 ms. Tắt JIT riêng cho 425 rồi trả lại; đầu ra không đổi.
+        const jitCu = (await c.query("SELECT current_setting('jit') AS j")).rows[0].j;
+        await c.query("SELECT set_config('jit', 'off', true)");
         khoangSuyRa = (await c.query(sql425 ?? SQL_425, [runId, nguongKiemNguoc, MAU_TOI_THIEU])).rowCount;
+        await c.query("SELECT set_config('jit', $1, true)", [jitCu]);
         nhanSuyRa = (await c.query(`SELECT count(*)::int AS n FROM offer_inferred_price_range WHERE nhan IS NOT NULL`)).rows[0].n;
         const k = (await c.query(`SELECT * FROM inferred_label_backtest WHERE run_id = $1`, [runId])).rows[0];
         if (k) {

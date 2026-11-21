@@ -137,7 +137,9 @@ export async function main(argv = process.argv.slice(2)) {
     for (let l = 1; l <= soLap; l++) {
       const tai = execFileSync("uptime", { encoding: "utf8" }).trim().replace(/^.*load averages?: /, "");
       const ms422 = await doGio(c, ["DELETE FROM offer_price_rank"], SQL_420_DU_AN, ["xhg-do-422", phiLy]);
-      const ms425 = await doGio(c, ["DELETE FROM offer_inferred_price_range", "DELETE FROM inferred_label_backtest WHERE run_id = 'xhg-do-425'"],
+      // Cùng điều kiện như xep-hang-gia.mjs: 425 chạy với JIT tắt (422 giữ JIT như lượt chấm thật).
+      const ms425 = await doGio(c, ["DELETE FROM offer_inferred_price_range", "DELETE FROM inferred_label_backtest WHERE run_id = 'xhg-do-425'",
+        "SELECT set_config('jit', 'off', true)"],
         readFileSync(SQL_425_TEP, "utf8"), ["xhg-do-425", NGUONG_KIEM_NGUOC, MAU_TOI_THIEU]);
       const tiLe = Math.round((ms425 / ms422) * 1000) / 10;
       tiLes.push(tiLe);
