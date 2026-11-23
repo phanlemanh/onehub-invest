@@ -81,6 +81,14 @@ Core → AC-1…AC-6. Later: tắt rào `agentUpgrade` (chờ câu Cổng Phạm
 Mạnh trả lời hai câu trong `cau-cong-pham-vi.md` ngày 19/11 bằng lời «theo khuyến nghị cả ba»: nâng lên 16.4.6 và giữ nguyên rào
 `experimental.agentUpgrade`.
 
+## Khác gì so với lúc Mạnh trả 19/11
+
+- Nhánh đã gộp `main` mới `5a418983c` (33 commit sau `fa182946c`, gồm MH1, HT3, HT5). Hai câu Mạnh trả 19/11 giữ nguyên hiệu
+  lực (giám sát xác nhận 24/11).
+- Main không đổi `app/package.json`, `app/package-lock.json`, `app/next.config.ts`, `app/src/proxy.ts` hay bản đồ; 60 tệp `app/`
+  đổi, trong đó một route API (`/api/v1/ops/labels/[itemId]/review`) nằm ngoài ba API AC-3 đo. Tiêu chí, eval, đích 16.4.6 không đổi.
+- Đường nền đo lại trên cây mới: (điền sau lượt đo).
+
 ## Out of scope
 
 Khởi động lại dev server Ops :3456 sau khi gộp (việc của giám sát). 25 cảnh báo `npm audit` của các gói khác. Nâng bản chính.
