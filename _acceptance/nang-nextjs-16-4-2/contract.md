@@ -21,7 +21,7 @@ Mạnh chốt 18/11 ở phiên N1: mở hàng riêng nâng Next.js. `main` đang
 nhất cùng nhánh là 16.4.6, đích khuyến nghị (slug giữ tên cũ theo lời giao của giám sát). Dưới agent, `next build` của 16.4.2 chặn lần đầu bằng
 `SecurityFatalError` rồi cho lần chạy lại qua, nên kết quả xen kẽ: đo 18/11 được 3/6 lần lỗi; bỏ biến agent 2/2 lần đạt.
 
-Vùng: `app/package.json`, `app/package-lock.json`, `app/next.config.ts`, `_acceptance/nang-nextjs-16-4-2/**`. Nâng mà buộc sửa
+Vùng: `app/package.json`, `app/package-lock.json`, `app/next.config.ts`, `.claude/launch.json`, `_acceptance/nang-nextjs-16-4-2/**`. Nâng mà buộc sửa
 `app/src/proxy.ts` hay auth thì dừng và báo giám sát (t3_paths).
 
 ## Criteria
@@ -36,8 +36,8 @@ thì lượt đo không có giá trị.
 ### AC-2 — Đúng bản đích, hết cảnh báo của next
 Given `app/`,
 When đọc `package.json`, `package-lock.json`, bản cài và chạy `npm audit`,
-Then `next` và `eslint-config-next` cùng là 16.4.6 ở cả ba chỗ (sáu cặp), `npm audit` chạy thành công và không còn mục `next`;
-đối chứng: lock của `main` trước khi nâng phải bị `npm audit` báo mục `next`.
+Then `next` và `eslint-config-next` cùng là 16.4.6 ở cả ba chỗ (sáu cặp), `npm audit` và `npm audit --omit=dev` chạy thành công
+và không còn dòng `next`; đối chứng: lock của `main` trước khi nâng phải bị cả hai lệnh báo mục `next`.
 
 ### AC-3 — Route handler tự nén không làm sai phản hồi
 Given bản dựng đang chạy bằng `next start`,
@@ -64,6 +64,12 @@ Given cây sau khi nâng,
 When chạy `feature_loop.suite_keys` phần app (`app`, `app_ui`, `ui_lint_rules`),
 Then tất cả thoát 0.
 
+### AC-7 — Cấu hình chạy data-api trên DB local
+Given `.claude/launch.json`,
+When khởi động cấu hình `data-api-local` trong môi trường không có `DATABASE_URL`,
+Then data-api lên và `/health` trả `{"status":"ok"}`; đối chứng: cấu hình `data-api` cũ trong cùng môi trường phải dừng với
+«DATABASE_URL environment variable is required».
+
 ## Coverage
 
 Trục (thước CE: ghi chú phát hành 16.4.3–16.4.6, `npm audit`, luồng của `app/src/proxy.ts` và `app/next.config.ts`):
@@ -73,8 +79,10 @@ Trục (thước CE: ghi chú phát hành 16.4.3–16.4.6, `npm audit`, luồng 
 - Cách khách gọi API: `identity` · `gzip` · `br`. [AC-3]
 - Quyền: chưa đăng nhập · đã đăng nhập vai ops. [AC-3, AC-4]
 - Chỗ khai phiên bản: `package.json` · `package-lock.json` · bản cài. [AC-2]
+- Phạm vi audit: cả cây phụ thuộc · chỉ production (`--omit=dev`). [AC-2]
+- Cấu hình chạy máy local: data-api có DB · thiếu DB. [AC-7]
 
-Core → AC-1…AC-6. Later: tắt rào `agentUpgrade` (chờ câu Cổng Phạm vi). Never: nâng bản chính, dọn 25 cảnh báo của gói khác.
+Core → AC-1…AC-7. Later: tắt rào `agentUpgrade` (chờ câu Cổng Phạm vi). Never: nâng bản chính, dọn 25 cảnh báo của gói khác.
 
 ## Quyết định của Mạnh
 
@@ -87,6 +95,9 @@ Mạnh trả lời hai câu trong `cau-cong-pham-vi.md` ngày 19/11 bằng lời
   lực (giám sát xác nhận 24/11).
 - Main không đổi `app/package.json`, `app/package-lock.json`, `app/next.config.ts`, `app/src/proxy.ts` hay bản đồ; 60 tệp `app/`
   đổi, trong đó một route API (`/api/v1/ops/labels/[itemId]/review`) nằm ngoài ba API AC-3 đo. Tiêu chí, eval, đích 16.4.6 không đổi.
+- Gộp thêm `main` `caadfbb1c` (25/11, gồm HT6 #539); vẫn không đổi bốn tệp trên.
+- Giám sát giao thêm 25/11 (HT14): cấu hình `data-api-local` của `.claude/launch.json` (AC-7) và tiêu chí `npm audit --omit=dev`
+  không còn dòng `next` (AC-2). Không chạm hai câu Mạnh đã chốt.
 - Đường nền đo lại trên cây mới: (điền sau lượt đo).
 
 ## Out of scope

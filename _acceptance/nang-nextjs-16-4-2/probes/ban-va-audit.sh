@@ -20,4 +20,11 @@ echo "ok   đối chứng: lock 16.4.2 bị npm audit báo next"
 A="$(npm audit --json 2>/dev/null)"
 [ -n "$A" ] && echo "$A" | jq -e '(has("error")|not) and .metadata.vulnerabilities != null' >/dev/null || { echo "FAIL npm audit không trả kết quả đọc được"; exit 2; }
 if echo "$A" | jq -e '.vulnerabilities.next' >/dev/null; then echo "FAIL npm audit còn cảnh báo next: $(echo "$A" | jq -c '[.vulnerabilities.next.via[]|.url? // .]')"; HONG=1; else echo "ok   npm audit không còn cảnh báo next"; fi
+# Bản production (--omit=dev): đúng thứ chạy trên Vercel; đối chứng trên lock 16.4.2 cùng cờ phải còn mục next.
+DCP="$(cd "$TAM" && npm audit --omit=dev --json --package-lock-only 2>/dev/null)"
+echo "$DCP" | jq -e '(has("error")|not) and (.vulnerabilities.next != null)' >/dev/null || { echo "FAIL đối chứng: lock 16.4.2 với --omit=dev phải còn mục next"; exit 2; }
+echo "ok   đối chứng: lock 16.4.2 --omit=dev bị báo next"
+AP="$(npm audit --omit=dev --json 2>/dev/null)"
+[ -n "$AP" ] && echo "$AP" | jq -e '(has("error")|not) and .metadata.vulnerabilities != null' >/dev/null || { echo "FAIL npm audit --omit=dev không trả kết quả đọc được"; exit 2; }
+if echo "$AP" | jq -e '.vulnerabilities.next' >/dev/null; then echo "FAIL npm audit --omit=dev còn dòng next"; HONG=1; else echo "ok   npm audit --omit=dev không còn dòng next"; fi
 exit $HONG

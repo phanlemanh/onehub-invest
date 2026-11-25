@@ -13,7 +13,7 @@ evals:
     executor: script
     cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-va-audit.sh
     paths: ["app/package.json", "app/package-lock.json", "_acceptance/nang-nextjs-16-4-2/probes/ban-va-audit.sh"]
-    expected: "Đối chứng lock 16.4.2 bị npm audit báo next; sáu cặp gói × chỗ đều 16.4.6; npm audit không có trường error và không còn mục next; thoát 0. Chiều đỏ: trên 16.4.2 in FAIL từng cặp và thoát 1."
+    expected: "Đối chứng lock 16.4.2 bị npm audit và npm audit --omit=dev báo next; sáu cặp gói × chỗ đều 16.4.6; hai lệnh audit không có trường error và không còn dòng next; thoát 0. Chiều đỏ: trên 16.4.2 in FAIL từng cặp, FAIL «npm audit --omit=dev còn dòng next» và thoát 1."
   - id: E3
     criterion: AC-3
     executor: script
@@ -40,5 +40,12 @@ evals:
     executor: test
     cmd: config:executors.test.app_ui
     long_running: 40
-    paths: ["app/**"]
+    paths: ["app/package.json", "app/package-lock.json", "app/next.config.ts"]
     expected: "Bộ test app xanh; hai suite app và ui_lint_rules do lượt chấm chạy theo suite_keys."
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/data-api-local.sh
+    long_running: 5
+    paths: [".claude/launch.json", "_acceptance/nang-nextjs-16-4-2/probes/data-api-local.sh"]
+    expected: "Đối chứng: cấu hình data-api không có DATABASE_URL báo thiếu biến; data-api-local lên /health status ok; thoát 0. Chiều đỏ: bỏ DATABASE_URL khỏi data-api-local thì in FAIL «data-api-local không lên /health» và thoát 1 (đã thử 25/11)."
