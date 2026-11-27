@@ -11,7 +11,7 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>245 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>147 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
@@ -72,6 +72,7 @@ flowchart TD
 
 ## Đang làm
 
+- Ops — «Gắn căn» của S03 đọc bộ gắn căn offer_unit; thêm số mốc «Khớp trục», «Gắn căn» (`ops-gan-can-s03-doc-offer-unit`)
 - Ops hiện đúng chặng S03 — «Khớp toà» đọc bảng gắn toà; «Luồng 7 ngày» tab S03 tách tin rao mới và tin có bài hôm đó (`ops-hien-dung-chang-s03`)
 
 ## Đã giao — chờ phiên nghiệm thu
