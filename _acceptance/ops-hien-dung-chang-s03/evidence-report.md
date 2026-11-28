@@ -112,7 +112,7 @@ human_signoff:
   run_id: minted-ops-hien-dung-chang-s03-E8-r1
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:executors.design.ui_check   # tác tử chấm lái trình duyệt trên bản dev của worktree (:3460); bản tổng hợp ghi khoá executors.ui-check không có trong config — sửa nhãn theo tiền lệ của kho
   verified_at: 2026-11-28T17:58:21Z
   carried_from_round: 1
   screenshot: evidence/E8-step1.png
