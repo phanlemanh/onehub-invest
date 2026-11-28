@@ -26,6 +26,12 @@ async function trongGiaoDich(fn) {
 const dem = async (bang, where = "true", p = []) => Number((await c.query(`SELECT count(*) FROM ${bang} WHERE ${where}`, p)).rows[0].count);
 const bam = async (sql) => (await c.query(`SELECT md5(coalesce(string_agg(x::text, '|' ORDER BY x::text), '')) AS h FROM (${sql}) x`)).rows[0].h;
 const BANG = ["project_links", "project_link_rules", "registry_aliases", "asset_nodes"];
+/** Số chỗ lệch quan hệ dòng noi S07 ↔ bí danh: dòng thiếu hay thừa bí danh đúng (mã, nút), cộng bí danh sống không khớp dòng noi nào. */
+const sqlKiemBiDanhS07 = async () => Number((await c.query(`
+  WITH a AS (SELECT value, object_key FROM registry_aliases WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%'),
+       l AS (SELECT 'du_an/' || source_project_id AS value, 'node:' || asset_node_id AS object_key FROM project_links WHERE source = 'S07' AND status = 'noi')
+  SELECT (SELECT count(*) FROM l WHERE (SELECT count(*) FROM a WHERE a.value = l.value AND a.object_key = l.object_key) <> 1)
+       + (SELECT count(*) FROM a WHERE NOT EXISTS (SELECT 1 FROM l WHERE l.value = a.value AND l.object_key = a.object_key)) AS n`)).rows[0].n);
 const demBon = async () => Object.fromEntries(await Promise.all(BANG.map(async (b) => [b, await dem(b)])));
 const banChup = async () => ({
   nut: await bam("SELECT id, node_type, name, slug, parent_id, aliases, area_ids, meta, catalog_tier FROM asset_nodes"),
@@ -84,8 +90,17 @@ test("BN-AC-4 ap-bam-sai-khong-ghi-bam-dung-ghi-du-lan-hai-khong-doi", () => tro
   assert.equal(await dem("project_links", "source = 'S07' AND rule_id IS NULL"), 0, "mọi dòng mang rule_id");
   const noi = await dem("project_links", "source = 'S07' AND status = 'noi'");
   assert.equal(noi, (the.tong.K2 ?? 0) + (the.tong.K3 ?? 0) + (the.tong.T ?? 0));
-  assert.equal(await dem("registry_aliases", "source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%'"), noi,
-    "mỗi dòng nối đúng một bí danh (kể cả hai mã cùng nút)");
+  // Quan hệ từng dòng (S4 vòng 3): mỗi dòng noi có ĐÚNG một bí danh sống S07 ma_nguon value = du_an/<mã>, object_key = node:<nút của
+  // dòng>; không bí danh sống S07 du_an/ nào thiếu dòng noi cùng (mã, nút). Đếm tổng bằng nhau không đủ (bí danh trỏ sai nút vẫn qua).
+  assert.equal(await sqlKiemBiDanhS07(), 0, "mỗi dòng nối đúng một bí danh node:<nút> du_an/<mã> (kể cả hai mã cùng nút)");
+  assert.equal(await dem("registry_aliases", "source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%'"), noi);
+  // Chiều đỏ của phép join: trỏ một bí danh sang nút khác (tổng giữ nguyên) thì phép join đếm lệch.
+  await c.query("SAVEPOINT do_bi_danh");
+  await c.query(`UPDATE registry_aliases SET object_key = 'node:' || (SELECT id FROM asset_nodes WHERE node_type = 'project'
+      AND 'node:' || id <> registry_aliases.object_key ORDER BY id LIMIT 1)
+    WHERE id = (SELECT id FROM registry_aliases WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%' ORDER BY id LIMIT 1)`);
+  assert.ok(await sqlKiemBiDanhS07() > 0, "chiều đỏ: bí danh trỏ sai nút thì phép join bắt");
+  await c.query("ROLLBACK TO SAVEPOINT do_bi_danh");
   assert.deepEqual(await banChup(), chup, "asset_nodes (kể cả catalog_tier), s08_project_links, s10_project_links, project_links S08 S09 không đổi");
   assert.equal(await bam(SQL_BI_DANH_CU), biDanhCu, "bí danh có sẵn không đổi");
   const lan2 = await apThe(c, { nguon: "S07", bam: (await dungThe(c, "S07")).bam, nguoi: "thu", giaoDich: "ngoai" });

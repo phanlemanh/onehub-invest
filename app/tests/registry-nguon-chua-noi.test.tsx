@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import pg from "pg"
 import { renderToStaticMarkup } from "react-dom/server"
 
+import { docBanGhi } from "../../pipeline/lib/ban-ghi-nguon.mjs"
 import { apThe, dungThe } from "../../pipeline/noi-du-an-nguon.mjs"
 import { oSo, RegistryView } from "../src/components/ops/registry/registry-view"
 import { docDanhBa, DONG_RIENG, type DanhBa, type TongDanhBa } from "../src/lib/ops/registry/doc"
@@ -52,7 +53,38 @@ test("BN-AC-8 S07, S16 co dong, da nap bang tap ban ghi, da noi bang project_lin
   assert.equal(s07.daNap, await dem(`SELECT count(*) AS n FROM (SELECT pj_id FROM stg_s07_project_card UNION SELECT pj_id FROM stg_s07_project) x`))
   assert.equal(s07.daNoi, await dem(`SELECT count(*) AS n FROM project_links WHERE source = 'S07' AND status = 'noi'`))
   assert.equal(s16.daNoi, await dem(`SELECT count(*) AS n FROM project_links WHERE source = 'S16' AND status = 'noi'`))
+  // S16 đã nạp, chưa nối (S4 vòng 3): đếm độc lập từ tập bản ghi bộ chuyển DA3 đọc (docBanGhi của pipeline), không từ SQL của doc.ts.
+  const maS16 = new Set((await docBanGhi(c, "S16")).map((b: { ma: string }) => b.ma))
+  const noiS16 = new Set((await c.query(`SELECT source_project_id AS ma FROM project_links WHERE source = 'S16' AND status = 'noi'`)).rows.map((r) => r.ma))
+  assert.ok(maS16.size > 0, "bản chép có bản ghi S16")
+  assert.equal(s16.daNap, maS16.size, "S16 đã nạp = số mã dự án bộ chuyển S16 đọc")
+  assert.equal(s16.chuaNoi, [...maS16].filter((m) => !noiS16.has(m)).length, "S16 chưa nối = mã đã nạp không có dòng noi")
   assert.ok(s07.tinhVaoO && s16.tinhVaoO)
+})
+
+test("BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links lan project_links", async () => {
+  await c.query("SAVEPOINT hai_noi")
+  try {
+    // Cấy: một mã S10 đã nối ở bảng tay s10_project_links thêm một dòng noi ở project_links (cùng nút) — dự án nối ở hai nơi.
+    const { rows: [m] } = await c.query(`SELECT l.project_id AS ma, l.asset_node_id AS nut FROM s10_project_links l
+      WHERE l.status = 'noi' AND NOT EXISTS (SELECT 1 FROM project_links pl WHERE pl.source = 'S10' AND pl.source_project_id = l.project_id)
+      ORDER BY l.project_id LIMIT 1`)
+    assert.ok(m, "bản chép có mã S10 nối ở bảng tay mà project_links chưa có")
+    const truocCay = dong(await docDanhBa(c), "S10")!
+    const { rows: [r] } = await c.query(`INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by)
+      VALUES ('S10', 'thu-hai-noi', $1, 1, 'thu-bn-ac-8') RETURNING id::int AS id`, ["0".repeat(64)])
+    await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, rule_id)
+      VALUES ('S10', $1, $2, 'noi', 'thu-hai-noi', $3)`, [m.ma, m.nut, r.id])
+    const sauCay = dong(await docDanhBa(c), "S10")!
+    assert.equal(sauCay.daNoi, truocCay.daNoi, "dự án nối ở hai nơi đếm một lần ở đã nối")
+    assert.equal(sauCay.daNap, truocCay.daNap, "đã nạp không đổi")
+    const doc = await dem(`SELECT count(*) AS n FROM (SELECT DISTINCT project_id FROM stg_s10_project) p WHERE EXISTS (
+      SELECT 1 FROM project_links pl WHERE pl.source = 'S10' AND pl.source_project_id = p.project_id AND pl.status = 'noi') OR EXISTS (
+      SELECT 1 FROM s10_project_links l WHERE l.project_id = p.project_id AND l.status = 'noi')`)
+    assert.equal(sauCay.daNoi, doc, "đã nối S10 = số mã nối ở ít nhất một nơi (đếm độc lập)")
+  } finally {
+    await c.query("ROLLBACK TO SAVEPOINT hai_noi")
+  }
 })
 
 test("BN-AC-8 S09 theo tap DA42: da nap, da noi doc tu project_links S09; DA3 khong doi dong S09", async () => {

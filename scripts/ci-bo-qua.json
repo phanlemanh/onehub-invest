@@ -62,6 +62,11 @@
     },
     {
       "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links lan project_links",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
       "ca": "BN-AC-8 S09 theo tap DA42: da nap, da noi doc tu project_links S09; DA3 khong doi dong S09",
       "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
     },

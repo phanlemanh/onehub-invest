@@ -149,11 +149,43 @@ async function benDocThat(c, moc, cayDo) {
     if (moc === "dao") for (const id of luat) await daoLuat(c, { ruleId: id, nguoi: "do-ben-doc-that" });
   }
   if (cayDo) {
-    const { rowCount } = await c.query(`UPDATE registry_aliases SET retired_at = now() WHERE id = (SELECT id FROM registry_aliases
-      WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%' ORDER BY id LIMIT 1)`);
-    if (rowCount !== 1) { console.error("ben-doc-that --cay-do: không có bí danh toà S09 nào để cho nghỉ"); return 1; }
+    // Chiều đỏ GIÁ TRỊ (S4 vòng 3): trỏ một bí danh toà S09 mà bên đọc đọc sang đích của một bí danh toà S09 khác — số bí danh, số
+    // toà giữ nguyên, chỉ ánh xạ khoá → đích đổi. Phép so số đếm không thấy; phép so giá trị phải thấy.
+    const { rowCount } = await c.query(`UPDATE registry_aliases a SET object_key = b.object_key
+      FROM (SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
+             ORDER BY id DESC LIMIT 1) b
+      WHERE a.id = (SELECT id FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
+                     ORDER BY id LIMIT 1) AND a.object_key <> b.object_key`);
+    if (rowCount !== 1) { console.error("ben-doc-that --cay-do: không có hai bí danh toà S09 khác đích để trỏ lại"); return 1; }
   }
+  // Giá trị bên đọc đọc vào: bản đồ bí danh mã nguồn toà, trục, căn S09, S08 (khoá → đích), băm có sắp xếp.
+  const bamSql = async (sql) => (await c.query(`SELECT md5(coalesce(string_agg(h, '|' ORDER BY h), '')) AS h FROM (${sql}) x`)).rows[0].h;
+  const biDanh = {};
+  for (const n of ["S09", "S08"]) {
+    biDanh[n] = await bamSql(`SELECT value || '>' || object_key AS h FROM registry_aliases
+      WHERE retired_at IS NULL AND kind = 'ma_nguon' AND source = '${n}' AND value NOT LIKE 'du\\_an/%'`);
+  }
+  // Giá trị bên đọc ghi ra: phần chênh (thêm, bớt) do dung() ghi trên các bảng vật thể, mỗi dòng băm theo giá trị — bỏ id, giờ thay
+  // bằng nhãn (giữ có/không) — để hai bản chép so được với nhau.
+  // field_assertions: dung() chỉ ghi và rút phát biểu của Building (builder_name, area_id) — băm phần ấy, không quét 2,5 triệu dòng.
+  const BANG_RA = { asset_nodes: "", buildings: "", stacks: "", units: "", registry_aliases: "", project_links: "", review_queue: "",
+    field_assertions: " WHERE resource_name = 'Building'" };
+  const GIO_SQL = String.raw`\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?|Z)?`;
+  const chupBang = async (ten) => {
+    await c.query(`DROP TABLE IF EXISTS ${ten}`);
+    await c.query(`CREATE TEMP TABLE ${ten} AS ${Object.entries(BANG_RA).map(([b, w]) =>
+      `SELECT '${b}'::text AS bang, md5(regexp_replace((to_jsonb(t) - 'id')::text, '${GIO_SQL}', '<giờ>', 'g')) AS h FROM ${b} t${w}`).join(" UNION ALL ")}`);
+  };
+  await chupBang("da3_e7_truoc_dung");
   const tt = await dung(c, { runId: "da3-e7-ben-doc-that", log: () => {} });
+  await chupBang("da3_e7_sau_dung");
+  const { rows: chenh } = await c.query(`
+    SELECT bang, dau, count(*)::int AS n, md5(string_agg(h, '|' ORDER BY h)) AS bam FROM (
+      SELECT bang, '+' AS dau, h FROM (SELECT bang, h FROM da3_e7_sau_dung EXCEPT ALL SELECT bang, h FROM da3_e7_truoc_dung) a
+      UNION ALL SELECT bang, '-', h FROM (SELECT bang, h FROM da3_e7_truoc_dung EXCEPT ALL SELECT bang, h FROM da3_e7_sau_dung) b) x
+    GROUP BY bang, dau ORDER BY bang, dau`);
+  const dauRa = Object.fromEntries(chenh.map((r) => [`${r.bang}${r.dau}`, { n: r.n, bam: r.bam }]));
+  console.log(`GIA_TRI ${JSON.stringify({ biDanh, dauRa })}`);
   // Giờ chạy (vd s16.moc = lúc lượt dựng) khác ở mỗi mốc mà không phải đầu ra của bên đọc: thay bằng nhãn trước khi so.
   const GIO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
   console.log(`TOM_TAT ${JSON.stringify(tt, (_k, v) => (typeof v === "string" && GIO.test(v) ? "<giờ chạy>" : v))}`);
