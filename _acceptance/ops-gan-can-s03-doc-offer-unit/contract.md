@@ -5,7 +5,7 @@ slug: ops-gan-can-s03-doc-offer-unit
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-11-27T19:23:53Z
 design_doc: docs/superpowers/specs/2026-11-28-ops-gan-can-s03-doc-offer-unit-design.md
@@ -64,3 +64,9 @@ Nhánh cắt từ ON25 (`ops-hien-dung-chang-s03`) vì cùng tệp `600_data_flo
 - «Gắn căn» S03 all 0 → 57 (7d 0 → 20) — AC-6.
 - «Khớp trục» (số mốc mới) — → 550 — AC-6.
 - «Chờ định danh» S03 all 390 → 333 — AC-6.
+
+## Notes
+
+- Ngoài-1 (máy định tuyến 2026-11-28, đề xuất S4 known-limits): Sau khi nhánh liên quan được gộp và xoá, lệnh đo so sánh trước và sau sửa của số «Gắn căn» sẽ báo đỏ dù hệ thống vẫn đúng. Người dùng cuối không bị ảnh hưởng, chỉ người chạy lại phép đo thấy báo lỗi giả. — `_acceptance/ops-gan-can-s03-doc-offer-unit/probes/may-thu.mjs`
+- Ngoài-2 (máy định tuyến 2026-11-28, đề xuất S4 known-limits): Một màu xanh trên nền tối sáng hơn một chút so với quy ước của tài liệu màu. Người dùng vẫn đọc được biểu đồ, chỉ lệch nhẹ về đồng bộ giao diện. — `.claude/skills/onehub-ui/data-color.md`
+- Ngoài-3 (máy định tuyến 2026-11-28, đề xuất S4 known-limits): Phép kiểm chuỗi số theo ngày chưa phân biệt được ngày thật sự bằng 0 với ngày bị thiếu dòng. Nếu có lỗi làm mất một ngày, biểu đồ số mốc có thể hiện 0 mà không ai phát hiện sớm. — `pipeline/tests/so-moc-s03.itest.mjs`
