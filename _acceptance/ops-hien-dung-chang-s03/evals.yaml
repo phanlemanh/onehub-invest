@@ -68,3 +68,11 @@ evals:
     steps: "app dev chạy từ worktree đang kiểm ở cổng riêng của dãy U1 :3460 (npm --prefix app run dev -- -p 3460 từ gốc worktree; không dùng :3456) với DATABASE_URL trỏ DB của riêng lượt (bản chép dữ liệu thật của E3, tên oneinvest_suite_on25_*) đã chạy lượt làm tươi 600 của nhánh — KHÔNG chạy 600 của nhánh lên DB chung oneinvest của máy thu (áp chỉ sau khi gộp); mọi URL là http://localhost:3460. Chạy 'node scripts/dev-ops-account.mjs' để có tài khoản ops thử (mật khẩu ở .claude/ops-test-account.json, không in ra), đăng nhập /login; mở /ops/collections, cuộn tới «Luồng 7 ngày», bấm tab S03, di chuột lên cột của ngày gần nhất; chụp. Mở /ops/data-flow, cuộn tới biểu đồ số mốc S03; chụp. Che email ở thanh bên trên ảnh."
     expected: "Tab S03: chú giải đúng ba nhãn bài nhận · tin rao mới · tin có bài hôm đó, mỗi ngày ba cột đứng cạnh nhau (không chồng), tooltip hiện ba số; /ops/data-flow: đường «Khớp toà» có điểm khác 0 ngày hôm nay."
     evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E9
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/lib/ops-flow.mjs, pipeline/refresh-data-flow.mjs, pipeline/lib/than-600.mjs]
+    expected: "exit 0; nhánh đổi pipeline/sql/600_data_flow.sql và pipeline/lib/ops-flow.mjs nên suite-neu-doi kích pipeline_that (dòng «ca dữ liệu thật: chạy trong lượt này»); mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép máy thu (gồm ON22-AC-10 chạy push-ops-facts thật, gói luong7 và dataFlow), `ℹ fail 0`."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
