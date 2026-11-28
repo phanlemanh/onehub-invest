@@ -58,3 +58,10 @@ evals:
     long_running: 90
     paths: ["pipeline/**"]
     expected: "Nửa b bộ pipeline xanh."
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Bộ pipeline_that (các ca pipeline chạy trên bản chép dữ liệu thật) xanh."

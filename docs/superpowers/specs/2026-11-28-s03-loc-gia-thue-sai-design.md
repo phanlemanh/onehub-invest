@@ -33,6 +33,10 @@ Hiện DB đang sống 50 tin thuê S03 giá ≥ 100 triệu (19 ở 100–200tr
 
 ## Ô trên màn đổi và lệnh đo
 
-- Tin thuê S03 sống giá > 100 triệu không ghi tháng: **50 → 0**. Lệnh: `select count(*) from sale_offers where source='S03' and kind='rent_lt' and price_vnd > 1e8 and price_vnd < 1e9`.
+- Tin thuê S03 sống giá > 100 triệu không ghi tháng (ô một): **38 → 0**. Đo lại DB máy thu 28/11 ~14:00Z (chỉ đọc, `node
+  pipeline/scripts/do-gia-thue-sai.mjs`): ô một 38, ô hai (có tháng, giữ nguyên) 6. Lệnh SQL thô `select count(*) from sale_offers
+  where source='S03' and kind='rent_lt' and price_vnd > 1e8 and price_vnd < 1e9` gộp cả hai ô: 44 → 6. Số «50» lúc S1 là tin giá
+  ≥ 100 triệu (nay 51, gồm 7 tin đúng 100 triệu không thuộc phần này). Bản chép M5 (08:58Z) có thể lệch vài tin; thước so hai lượt
+  trên cùng bản chép nên ngưỡng không phụ thuộc mốc.
 - Tin S03 sống: giảm khoảng 48 (đúng, xem trên). Tin thuê đổi giá: khoảng 213 bài.
 - Thước hai lượt trên bản chép: `node pipeline/scripts/do-tin-roi-oan.mjs --kiem` (PL43) với luật PL44 bật/tắt.
