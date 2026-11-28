@@ -652,6 +652,12 @@ async function kiemOPhuThuoc(sql = SQL600) {
     const b = await tin({ can: "can" });
     await admin.query(`INSERT INTO property_offers (property_id, offer_id) VALUES (926001, $1), (926001, $2)`, [a, b]);
   }, (s) => s.deepest.clustered, 0);
+  // Đối chứng dương: cùng cụm hai tin nhưng không dòng offer_unit → cụm thành, hai tin vào deepest.clustered.
+  await o("deepest.clustered ô cụm hai tin không dòng", async () => {
+    const a = await tin({});
+    const b = await tin({});
+    await admin.query(`INSERT INTO property_offers (property_id, offer_id) VALUES (926001, $1), (926001, $2)`, [a, b]);
+  }, (s) => s.deepest.clustered, 2);
   assert.deepEqual(loi, [], loi.join(" | "));
 }
 test("ON26-AC-2 tin đã gắn căn không vào uniqueIdPending, deepest.located, deepest.clustered", { timeout: 180_000 }, async () => {
@@ -664,6 +670,12 @@ test("ON26-AC-2 đột biến bỏ «AND NOT m.unit_linked» ở unique_id_pendi
 test("ON26-AC-2 đột biến bỏ «AND NOT m.unit_linked» ở deep_located thì đỏ, thông điệp nêu deepest.located", { timeout: 180_000 }, async () => {
   await assert.rejects(() => kiemOPhuThuoc(doi(SQL600, "FILTER (WHERE m.located AND NOT m.unit_linked) AS deep_located", "FILTER (WHERE m.located) AS deep_located")),
     /deepest.located ô định vị \+ gan\/can: mong 0, thấy 1/);
+});
+test("ON26-AC-2 đột biến bỏ «AND NOT m.unit_linked» ở deep_clustered thì đỏ, thông điệp nêu deepest.clustered", { timeout: 180_000 }, async () => {
+  const dong = "FILTER (WHERE m.clustered AND NOT m.located AND NOT m.unit_linked) AS deep_clustered";
+  assert.ok(SQL600.includes(dong), "ON26-AC-2: 600 không còn đúng dòng deep_clustered để đột biến");
+  await assert.rejects(() => kiemOPhuThuoc(doi(SQL600, dong, "FILTER (WHERE m.clustered AND NOT m.located) AS deep_clustered")),
+    /deepest.clustered ô cụm hai tin \+ gan\/can: mong 0, thấy 2/);
 });
 
 test("ON26-AC-3 DB chưa có offer_unit: bộ chạy thay hai dòng bằng CTE rỗng, lượt làm tươi không lỗi", { timeout: 60_000 }, async () => {

@@ -532,7 +532,7 @@ test("SM1-AC-8 số dòng chảy lỗi trên cloud: Alert có nút Thử lại, 
 
 /** Ba ngày viết trước: hai ngày đầu là dòng trước ON26 (thiếu stack_linked, unit_linked), ngày ba có 550 / 57. */
 const cu26 = (ngay: string): Milestone => ({ ngay, offers_total: 9700, project_linked: 9200, building_linked: 3100, project_ranked: 7500, building_ranked: 0 })
-const CHUOI26: Milestone[] = [cu26("2026-11-26"), cu26("2026-11-27"), { ...cu26("2026-11-28"), building_linked: 3167, stack_linked: 550, unit_linked: 57 }]
+const CHUOI26: Milestone[] = [cu26("2026-11-26"), cu26("2026-11-27"), { ...cu26("2026-11-28"), project_linked: 9250, building_linked: 3167, project_ranked: 7540, building_ranked: 12, stack_linked: 550, unit_linked: 57 }]
 
 type TileMod = { milestoneTiles: (rows: Milestone[], n: number) => { key: string; label: string; value: number | null; share: number | null; delta: number | null; series: { value: number | null }[] }[] }
 function loiO26(mod: TileMod): string[] {
@@ -548,8 +548,16 @@ function loiO26(mod: TileMod): string[] {
     if (t.share === null || Math.abs(t.share - mong / 9700) > 1e-9) out.push(`${ten}: share ${t.share}`)
     if (t.series[0].value !== null || t.series[1].value !== null) out.push(`${ten}: series ngày cũ ${t.series[0].value}, ${t.series[1].value} ≠ null`)
   }
-  const toa = o.find((x) => x.key === "building_linked")!
-  if (toa.value !== 3167 || toa.delta !== 67) out.push(`Khớp toà: value ${toa.value}, delta ${toa.delta} — bốn ô cũ phải giữ số`)
+  // Bốn ô cũ giữ số: mỗi ô một giá trị và delta riêng ở ngày ba, điểm ngày cũ khác null.
+  for (const [key, ten, mong, mongDelta, cu] of [
+    ["project_linked", "Có dự án", 9250, 50, 9200], ["building_linked", "Khớp toà", 3167, 67, 3100],
+    ["project_ranked", "Có hạng cấp dự án", 7540, 40, 7500], ["building_ranked", "Có hạng cấp toà", 12, 12, 0],
+  ] as const) {
+    const t = o.find((x) => x.key === key)
+    if (!t) { out.push(`${ten}: vắng ô — bốn ô cũ phải giữ số`); continue }
+    if (t.value !== mong || t.delta !== mongDelta) out.push(`${ten}: value ${t.value}, delta ${t.delta} ≠ ${mong}, ${mongDelta} — bốn ô cũ phải giữ số`)
+    if (t.series[0].value !== cu) out.push(`${ten}: điểm ngày cũ ${t.series[0].value} ≠ ${cu} — bốn ô cũ phải giữ số`)
+  }
   // Bản tin cũ: ngày mới nhất cũng thiếu hai khoá → value null.
   const cuHet = mod.milestoneTiles([cu26("2026-11-28")], 3)
   for (const key of ["stack_linked", "unit_linked"]) {

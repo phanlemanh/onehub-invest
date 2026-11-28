@@ -5,7 +5,7 @@ set -euo pipefail
 MA="${1:?cách dùng: moc.sh <mã ca>}"
 case "$MA" in
   ON26-AC-1) CAN=4 ;;
-  ON26-AC-2) CAN=3 ;;
+  ON26-AC-2) CAN=4 ;;
   ON26-AC-3) CAN=1 ;;
   ON26-AC-4) CAN=2 ;;
   *) echo "moc.sh: mã lạ $MA" >&2; exit 2 ;;
