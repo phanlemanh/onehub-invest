@@ -174,7 +174,7 @@ test("BN-AC-6 s09-do-da42-noi: ba duong ghi S09 deu bi tu choi, khong ghi gi; do
   const nut = await docNut(c);
   const san = await docNoiSan(c, "S09", {});
   const bamS09 = bamKetCuc((await docBanGhi(c, "S09", ctx)).map((b) => ({ ma: b.ma, kq: xepNga(b, nut, san) })));
-  await assert.rejects(apThe(c, { nguon: "S07", bam: bamS09, nguoi: "thu", giaoDich: "ngoai" }), /bam-lech/);
+  await assert.rejects(apThe(c, { nguon: "S07", bam: bamS09, nguoi: "thu", giaoDich: "ngoai" }), /S09 do DA42 nối/);
   assert.deepEqual(await demBon(), truoc, "ba lần từ chối không ghi gì");
   assert.equal(await bam("SELECT * FROM project_links WHERE source = 'S09'"), s09Truoc, "dòng project_links S09 của DA42 không đổi");
   // Đối chứng dương: cùng đường áp bằng băm, thẻ S07 thì ghi.
@@ -204,4 +204,38 @@ test("BN-AC-4 BN-AC-5 dong noi san cua hang khac: ap khong doi rule_id, lui tr�
   assert.equal(await dong(), truoc, "lùi trọn luật DA3 không chạm dòng nối sẵn của hàng khác");
   assert.equal(await biDanhSong(), 1, "bí danh của dòng nối sẵn còn hiệu lực sau lùi");
   assert.ok(!rules.some((x) => x.id === r.id), "luật của hàng khác không nằm trong danh sách luật DA3 lùi");
+}));
+
+test("BN-AC-5 dao-luat-chi-dao-luat-DA3: luat cua DA55, DA42, DA32, phan khu S16 bi tu choi co ten, 0 dong doi", () => trongGiaoDich(async () => {
+  // Cấy một luật mỗi hàng khác (nguồn + tên luật đúng như hàng đó ghi), mỗi luật một dòng nối và một bí danh; cộng luật thật có sẵn.
+  const { rows: [{ id: nutId }] } = await c.query("SELECT id::int AS id FROM asset_nodes WHERE node_type = 'project' ORDER BY id LIMIT 1");
+  const HANG_KHAC = [["S08", "S08-danh-muc"], ["S09", "S09-da42"], ["S06", "S06-ma-nguon"], ["S16", "S16-danh-sach-khu"], ["S16", "S16-noi-nut-san"]];
+  const cay = [];
+  for (const [i, [nguon, can]] of HANG_KHAC.entries()) {
+    const { rows: [r] } = await c.query(
+      "INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by) VALUES ($1, $2, $3, 1, 'thu') RETURNING id::int", [nguon, can, "0".repeat(64)]);
+    await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, rule_id)
+      VALUES ($1, $2, $3, 'noi', $4, $5)`, [nguon, `ZZTHU${i}`, nutId, can, r.id]);
+    await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, $3)", [`node:${nutId}`, `du_an/ZZTHU${i}`, nguon]);
+    cay.push({ id: r.id, nguon, can });
+  }
+  const { rows: that } = await c.query(`SELECT id::int AS id, source AS nguon, can_cu AS can FROM project_link_rules
+    WHERE dao_at IS NULL AND (source IN ('S06', 'S08', 'S09') OR can_cu IN ('S16-danh-sach-khu', 'S16-noi-nut-san')) AND id <> ALL($1)`, [cay.map((x) => x.id)]);
+  const chup = () => bam(`SELECT 'l' AS t, source_project_id || '>' || coalesce(asset_node_id::text, ''), source, status, rule_id::text, ly_do FROM project_links
+    UNION ALL SELECT 'a', id::text, source, value, retired_at::text, object_key FROM registry_aliases WHERE kind = 'ma_nguon'
+    UNION ALL SELECT 'r', id::text, source, can_cu, dao_at::text, dao_by FROM project_link_rules`);
+  const truoc = await chup();
+  for (const x of [...cay, ...that]) {
+    await assert.rejects(daoLuat(c, { ruleId: x.id, nguoi: "thu", giaoDich: "ngoai" }), new RegExp(`khong-phai-luat-da3: luật ${x.id}`),
+      `đảo luật ${x.nguon} ${x.can} phải bị từ chối có tên`);
+  }
+  assert.equal(await chup(), truoc, "từ chối đảo luật hàng khác: 0 dòng nối, bí danh, luật đổi");
+  // Lời từ chối gọi đúng tên hàng của nguồn DA3 không áp.
+  await assert.rejects(daoLuat(c, { ruleId: cay[0].id, nguoi: "thu", giaoDich: "ngoai" }), /S08 do thẻ luật DA55 nối/);
+  await assert.rejects(daoLuat(c, { ruleId: cay[1].id, nguoi: "thu", giaoDich: "ngoai" }), /S09 do DA42 nối/);
+  // Đối chứng dương: luật DA3 vừa áp vẫn đảo được.
+  const s07 = await dungThe(c, "S07");
+  const { rules } = await apThe(c, { nguon: "S07", bam: s07.bam, nguoi: "thu", giaoDich: "ngoai" });
+  assert.ok(rules.length > 0, "đối chứng: S07 áp được");
+  await daoLuat(c, { ruleId: rules[0].id, nguoi: "thu", giaoDich: "ngoai" });
 }));

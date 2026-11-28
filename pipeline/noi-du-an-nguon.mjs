@@ -86,6 +86,14 @@ export async function dungThe(client, nguon) {
   return { nguon, ds, tong, mau, lech, bam, markdown: vietThe({ nguon, ds, tong, mau, lech, bam }) };
 }
 
+/** Băm kết cục bóng của một nguồn bất kỳ, kể cả nguồn DA3 không dựng thẻ (chỉ đọc; cùng hàm và cùng nối sẵn như dungThe). */
+export async function bamTheNguon(client, nguon) {
+  const ctx = await docVung(client);
+  const nut = await docNut(client);
+  const san = await docNoiSan(client, nguon, { maDa3: moiTenLuat(nguon) });
+  return bamKetCuc((await docBanGhi(client, nguon, ctx)).map((b) => ({ ma: b.ma, kq: xepNga(b, nut, san) })));
+}
+
 /** Thẻ markdown: không in mã dự án nguồn (chỉ tên, tỉnh, nút). */
 export function vietThe({ nguon, ds, tong, mau, lech, bam }) {
   const dong = (d) => `| ${d.ten} | ${d.tinh ?? "—"} | ${d.xa ?? "—"} | ${d.tenNut ?? d.tenBong ?? "—"} |`;
@@ -149,7 +157,13 @@ export async function apThe(client, { nguon, bam, nguoi, giaoDich = "rieng", _sa
     await client.query("SELECT pg_advisory_xact_lock(hashtext('noi-du-an-nguon'))");
     await client.query("LOCK TABLE project_links IN SHARE ROW EXCLUSIVE MODE");
     const the = await dungThe(client, nguon);
-    if (the.bam !== bam) throw new Error(`bam-lech: thẻ hiện tại ${the.bam}, băm khai ${bam} — dựng thẻ mới rồi xem lại`);
+    if (the.bam !== bam) {
+      // Băm khai là băm thẻ của một nguồn DA3 không áp (đường ghi thứ ba, S4 vòng 2): từ chối bằng đúng lời của nguồn ấy.
+      for (const n of Object.keys(NGUON_KHONG_AP)) {
+        if (await bamTheNguon(client, n) === bam) throw new Error(`${NGUON_KHONG_AP[n]} — băm khai là thẻ ${n}, DA3 không áp ${n}`);
+      }
+      throw new Error(`bam-lech: thẻ hiện tại ${the.bam}, băm khai ${bam} — dựng thẻ mới rồi xem lại`);
+    }
     const link = await docLink(client, nguon);
     const biDanh = await docBiDanh(client, nguon);
     // Dòng nối sẵn KHÔNG do DA3 ghi (luật của hàng khác, hay dòng tay không luật): áp không đụng tới — không đổi rule_id, không
@@ -214,8 +228,14 @@ export async function daoLuat(client, { ruleId, nguoi, giaoDich = "rieng" }) {
   await moGiaoDich(client, giaoDich);
   let ok = false;
   try {
-    const { rows: [luat] } = await client.query("SELECT id, source, dao_at FROM project_link_rules WHERE id = $1 FOR UPDATE", [ruleId]);
+    const { rows: [luat] } = await client.query("SELECT id, source, can_cu, dao_at FROM project_link_rules WHERE id = $1 FOR UPDATE", [ruleId]);
     if (!luat) throw new Error(`luat-khong-co: ${ruleId}`);
+    // Chỉ đảo luật DA3 áp (S4 vòng 2, GS phán 28/11): nguồn không thuộc NGUON_KHONG_AP và tên luật là một trong tenLuat(nguồn).
+    // Luật của hàng khác (S08 DA55, S09 DA42, S06 DA32, S16 phân khu) đảo bằng công cụ của chính hàng đó (daoTheLuat).
+    if (NGUON_KHONG_AP[luat.source]) throw new Error(`khong-phai-luat-da3: luật ${ruleId} — ${NGUON_KHONG_AP[luat.source]}, DA3 không đảo`);
+    if (!moiTenLuat(luat.source).includes(luat.can_cu)) {
+      throw new Error(`khong-phai-luat-da3: luật ${ruleId} (${luat.source} ${luat.can_cu}) không do DA3 áp — đảo bằng công cụ của hàng đã áp`);
+    }
     if (luat.dao_at) throw new Error(`da-dao: luật ${ruleId} đã đảo`);
     const { rowCount: soBiDanh } = await client.query(`
       UPDATE registry_aliases a SET retired_at = now()
