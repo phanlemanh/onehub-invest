@@ -84,6 +84,18 @@ Lùi cần lời Mạnh lúc lùi. Lối cuối là khôi phục bản sao lưu 
 **Chạy thử cách lùi trên DB thử chép từ DB máy thu:** `bash _acceptance/bang-noi-ma-du-an/lui/chay-thu-lui.sh`, chạy dưới khoá s4,
 TRƯỚC Cổng Bằng chứng (CHUNG.md điểm 13). Kết quả và dòng sổ «chạy thử đường lùi <giờ> — đạt» ghi vào đây khi chạy xong.
 
+**Kết quả chạy thử trên M5 (28/11, phiên chấm M5, ＠799474ba396e639c622499da51a3d87bef45f35c):** DB thử `oneinvest_p4_da3_lui` chép
+từ DB `oneinvest` của M5 (bản chép máy thu 28/11 08:58Z), dựng 13:16:32Z, xoá khi xong; không chạm `oneinvest`.
+- Thẻ: S07 6.074 bản ghi (T 274, K3 62, K2 11, không khớp 5.719, không tỉnh 7, nhiều nút 1); S10 119 (không vị trí 119); S16 20
+  (K3 2, K2 1, T 1, giữ 5, không khớp 11). Áp 10 luật: S07-K2#6, S07-K3#7, S07-T#8, S07-trang-thai#9, S10-trang-thai#10, S16-K2#11,
+  S16-K3#12, S16-T#13, S16-noi-san#14, S16-trang-thai#15.
+- Bốn bảng (project_links · project_link_rules · registry_aliases · asset_nodes): trước 747 · 5 · 208.270 · 745 → sau áp
+  6.960 · 15 · 208.626 · 745 → sau đảo 6.960 · 15 · 208.626 · 745 (lùi không xoá dòng). Dòng nối DA3 `noi`: 0 → 356 → 0.
+- Băm dòng S08/S09 của project_links và băm asset_nodes không đổi suốt lượt; băm bí danh còn hiệu lực sau đảo trùng trước áp.
+- Đảo: 11 + 62 + 274 + 0 + 0 + 1 + 2 + 1 + 5 + 0 = 356 bí danh nghỉ.
+
+chạy thử đường lùi 13:17:36Z — đạt («LUI XANH: 10 luật đảo, 356 dòng nối về chua_noi, bí danh còn hiệu lực và dòng S08/S09 như trước áp», exit 0).
+
 ## 5. Lệnh kiểm sau
 
 ```bash

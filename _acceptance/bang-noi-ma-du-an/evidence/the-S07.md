@@ -157,7 +157,7 @@ Tổng: 6074 bản ghi.
 
 ## Nối sẵn mà bóng ra khác (0)
 
-| Tên nguồn | Nút nối sẵn | Bóng ra |
-|---|---|---|
+| Tên nguồn | Nút nối sẵn | Bóng ra | Ghi chú |
+|---|---|---|---|
 
 băm: 33ae0c173abc3b501f271ccc325955f24af73149cb4cc4a3d612ba13530c0e36
