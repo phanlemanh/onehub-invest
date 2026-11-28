@@ -32,8 +32,8 @@ không chạy trên máy thu trước chữ ký.
   số của `pipeline/collect-s06-duoi.mjs`.
 - AC-2: Given bộ thu treo (không bao giờ tự thoát), When quá hạn chờ (`THU_DUOI_S06_HAN_THU_GIAY`, mặc định 240 giây), Then
   wrapper dừng đúng tiến trình con của nó (không còn sống sau khi wrapper thoát), in một dòng «quá hạn chờ bộ thu vùng <vùng> sau
-  <n> giây — đã dừng tiến trình <pid>», thoát 7, và không tới bước chọn-nạp — kể cả khi bộ thu lờ SIGTERM (KILL sau 5 giây
-  ân hạn). Wrapper nhận SIGTERM giữa bước thu (launchd dừng job) thì dừng bộ thu con trước khi thoát, không để mồ côi.
+  <n> giây — đã dừng tiến trình <pid>», thoát 7, và không tới bước chọn-nạp — kể cả khi bộ thu lờ SIGTERM (dừng cưỡng bức sau 5 giây
+  ân hạn). Wrapper nhận SIGTERM giữa bước thu (launchd dừng tác vụ) thì dừng bộ thu con trước khi thoát, không để mồ côi.
 - AC-3: Given bộ thu chết giữa chừng (bị giết bằng tín hiệu) hoặc thoát khác 0, When vòng chạy, Then vòng dừng, thoát khác 0,
   có dòng log nêu vùng và mã, không nạp gì — giữ hành vi ZC18.
 - AC-4: Given khoá đang giữ bởi một wrapper cũ còn sống, When pid ấy giữ khoá quá 10 phút (`THU_DUOI_S06_CU_TREO_PHUT`), Then
@@ -43,7 +43,7 @@ không chạy trên máy thu trước chữ ký.
   `--thoi-gian`), When một vòng chạy trên DB của riêng lượt, Then vòng tới bước chọn-nạp, nạp snapshot vừa thu và sổ nạp có nó
   — trên mã trước ZC27 vòng không tới chọn-nạp.
 - AC-6: Given bản chép wrapper bị phá từng phần sửa (bỏ hai cờ một phiên · bỏ hạn chờ · bỏ báo đỏ lượt cũ), When chạy các ca
-  của AC-1, AC-2, AC-4 trên bản chép, Then mỗi bản phá làm đúng ca của nó đỏ — đo trong lượt chấm. Thêm hai bản phá cho AC-2: bỏ bước KILL sau ân hạn · bỏ
+  của AC-1, AC-2, AC-4 trên bản chép, Then mỗi bản phá làm đúng ca của nó đỏ — đo trong lượt chấm. Thêm hai bản phá cho AC-2: bỏ bước dừng cưỡng bức sau ân hạn · bỏ
   dừng con trong trap TERM.
 - AC-7: Given hồ sơ áp nạp bù `ap-nap-bu.md`, When đọc, Then có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi,
   lệnh kiểm sau; lệnh chỉ nạp snapshot đuôi chưa có trong sổ nạp; không chạy trên máy thu trước chữ ký.

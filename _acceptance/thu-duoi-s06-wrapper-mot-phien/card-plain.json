@@ -1,0 +1,16 @@
+{"feature_plain":"Mỗi vòng thu đuôi S06 (5 phút một lần) chạy đúng một phiên bộ thu rồi tới bước nạp, thay vì kẹt ở bước thu suốt 24 giờ như đêm 28/11; bước thu có hạn chờ cứng, lượt cũ treo bị báo đỏ. Bộ thu không đổi.",
+"will_do":[
+{"id":"AC-1","p":"Sẽ gọi bộ thu kèm cờ «một phiên» có sẵn của nó, cộng một chặn thời gian thứ hai; đối số cũ giữ nguyên."},
+{"id":"AC-2","p":"Sẽ dừng bộ thu nếu nó chạy quá 240 giây (kể cả khi nó lờ lệnh dừng), ghi một dòng log, thoát mã 7; wrapper bị dừng giữa chừng thì không để bộ thu sống sót."},
+{"id":"AC-3","p":"Sẽ giữ hành vi cũ khi bộ thu chết giữa chừng: vòng dừng, báo lỗi, không nạp."},
+{"id":"AC-4","p":"Sẽ báo đỏ (mã 8) khi lượt cũ còn sống quá 10 phút, thay vì im lặng nhường mãi; dưới ngưỡng vẫn im lặng như cũ."},
+{"id":"AC-5","p":"Sẽ chứng trên DB thử rằng một vòng thật sự tới bước nạp và snapshot vừa thu vào sổ nạp."},
+{"id":"AC-6","p":"Sẽ chứng mỗi phần sửa có test bắt: phá từng phần trên bản chép thì đúng ca của nó đỏ."},
+{"id":"AC-7","p":"Sẽ viết hồ sơ áp nạp bù các snapshot đã thu đủ năm thứ, cách lùi chỉ gỡ đúng các bản vừa nạp; không chạy trước chữ ký."},
+{"id":"AC-8","p":"Sẽ chỉ đổi wrapper và test; bộ thu và mặc định 24 giờ của nó giữ nguyên."},
+{"id":"AC-9","p":"Sẽ giữ xanh các phép đo cũ của ZC18, ZC26, HT46."}],
+"wont_do":[
+{"id":"OOS-1","p":"KHÔNG cài lại lịch thu đuôi — việc triển khai riêng cho ZV, cần lời anh."},
+{"id":"OOS-2","p":"KHÔNG sửa bộ thu, kể cả mặc định 24 giờ."},
+{"id":"OOS-3","p":"KHÔNG chạy nạp bù trên máy thu trước chữ ký."},
+{"id":"OOS-4","p":"KHÔNG dừng bộ thu đang treo hôm nay — ZV đang lùi lịch."}]}
