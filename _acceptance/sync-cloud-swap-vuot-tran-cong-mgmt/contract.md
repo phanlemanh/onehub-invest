@@ -74,8 +74,10 @@ xem `design_doc`.
   - RLS, policy, trigger và chủ bảng rút từ catalog cloud (một lượt đọc catalog chỉ đọc, ngoài cửa sổ tráo), không viết tay;
   - đường Postgres nối bằng role `sync_swap` thật, đường mgmt giả nối bằng chủ bảng;
   - chiều đỏ: `ALTER ROLE sync_swap NOBYPASSRLS` thì lượt ĐỎ, không được «xong» với 0 dòng đã xoá;
-  - trước S2: trên cloud, thử `CREATE ROLE … BYPASSRLS` trong một giao dịch rồi ROLLBACK, và liệt kê trigger, FK của 22 bảng. Bước
-    này nằm trong lời Hỏi-1.
+  - trước S2: trên cloud, thử `CREATE ROLE … BYPASSRLS` trong một giao dịch rồi ROLLBACK, và liệt kê trigger, FK của 22 bảng.
+    - Thứ tự (GS 28/11): bước thử ấy là một câu DDL gửi lên cloud, dù lùi. Nó CHỈ chạy SAU khi Mạnh trả lời «có» ở Hỏi-1.
+    - Trước lúc đó mọi lời gọi cloud chỉ là SELECT, READ ONLY, theo luật cửa sổ.
+    - Liệt kê trigger, FK là SELECT, được làm trước.
 
 ## Coverage
 
@@ -98,6 +100,22 @@ xem `design_doc`.
 - Chuyển các pha khác (catalog, stage, gate) sang kết nối Postgres.
 
 ## Notes
+
+- **Vì sao role cần BYPASSRLS thay cho policy riêng:**
+  - 22 bảng FILL trên cloud đều bật RLS để khoá anon.
+  - Muốn dùng policy thì phải thêm khoảng 22 × 3 policy (SELECT, INSERT, DELETE) cho role. Đó là nhiều DDL hơn, và mỗi policy sót hay
+    sai điều kiện làm DELETE, INSERT âm thầm ra 0 dòng, tức nửa-tráo không báo lỗi.
+  - BYPASSRLS chỉ bỏ lọc theo dòng. Quyền theo bảng (GRANT) vẫn giới hạn đúng 22 bảng FILL cùng `sync_stage`.
+- **Role hẹp hơn token mgmt ở đâu:**
+  - Token mgmt đang ở máy thu chạy được mọi câu SQL với quyền cao: DDL, tạo role, đọc và ghi mọi schema, gồm `auth` và hồ sơ người dùng
+    app (tầng A).
+  - `sync_swap` chỉ có DML trên 22 bảng FILL cùng `sync_stage.rows`, `sync_stage.swaps`.
+  - Không DDL, không schema khác, không tạo role, không đọc `auth` hay `user_events`/`user_profile`.
+- **Mật khẩu:**
+  - ở `~/.oneinvest/cloud.env`, quyền tệp 600;
+  - không vào kho, log hay kênh;
+  - không rời máy ngoài bản sao lưu đã mã hoá (luật 6, mục bản sao lưu mã hoá).
+- **Số migration:** 139 (GS giữ chỗ 28/11). Tệp chỉ tạo ở S2, sau Cổng 1.5.
 
 - Áp lên cloud gồm migration tạo role và cấp quyền, lệnh đặt mật khẩu, và khoá trong `cloud.env`. Đây là DDL cloud, cần lời riêng của
   Mạnh (Hỏi-1 trên thẻ), ngoài chữ ký cổng.

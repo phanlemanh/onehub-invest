@@ -1,23 +1,71 @@
 {
- "feature_plain": "Lượt đồng bộ lên cloud không còn đứng vì bước thay bảng chạm trần 100 giây: bước ấy chuyển sang kết nối Postgres bằng một tài khoản DB riêng chỉ có đúng quyền cần — cloud đã đứng từ 16:38Z 28/11 qua ba lượt hỏng liền. Cần anh một lời riêng ở Hỏi-1 (tạo tài khoản ấy trên cloud).",
+ "feature_plain": "Lượt đồng bộ lên cloud không còn đứng vì bước thay bảng chạm trần 100 giây: bước ấy chuyển sang kết nối Postgres bằng một tài khoản DB riêng chỉ có đúng quyền cần — cloud đã đứng từ 16:38Z 28/11 qua ba lượt hỏng liền. Cần anh một lời riêng ở Hỏi-1 (tạo tài khoản ấy trên cloud); việc thử tạo tài khoản trên cloud chỉ chạy SAU lời «có» của anh. Tài khoản cần quyền vượt khoá đọc theo dòng (BYPASSRLS) vì 22 bảng đều khoá đọc ẩn danh — thay bằng 66 quy tắc riêng thì nhiều DDL hơn và sót một quy tắc là xoá ra 0 dòng âm thầm; quyền theo bảng vẫn chỉ đúng 22 bảng đồng bộ. Nó hẹp hơn khoá quản trị đang có trên máy thu: không DDL, không tạo tài khoản, không đọc hồ sơ người dùng app.",
  "will_do": [
-  {"id":"AC-1","p":"Sẽ thay bảng trên cloud qua kết nối Postgres trực tiếp, vẫn trọn một giao dịch như hôm nay, nên lượt dài hơn 100 giây vẫn xong."},
-  {"id":"AC-2","p":"Sẽ tạo một tài khoản DB riêng chỉ có đúng quyền ghi các bảng đồng bộ; thêm bảng mà quên cấp quyền thì phép kiểm báo đỏ trước khi lên."},
-  {"id":"AC-3","p":"Sẽ lùi trọn nếu tài khoản thiếu quyền một bảng: cloud giữ bản cũ, kết nối được đóng sạch, lượt sau vẫn chạy được."},
-  {"id":"AC-4","p":"Sẽ quay về đường cũ kèm một dòng cảnh báo khi chưa có khoá hoặc không nối được, không im lặng."},
-  {"id":"AC-5","p":"Sẽ lùi trọn khi đứt giữa chừng, không thử lại trong cùng lượt (không bao giờ hai lần thay bảng chồng nhau), không đụng dữ liệu của lượt khác."},
-  {"id":"AC-6","p":"Sẽ báo sớm khi bước thay bảng mất hơn 75 giây, và tự huỷ, lùi khi quá 300 giây."},
-  {"id":"AC-7","p":"Sẽ không để mật khẩu hay chuỗi kết nối xuất hiện trong log, nhịp Ops hay kho."},
-  {"id":"AC-8","p":"Sẽ cho ra dữ liệu cloud giống hệt đường cũ trên cùng dữ liệu, và bước soát rò vẫn qua."},
-  {"id":"AC-9","p":"Sẽ có lượt đồng bộ thật «sync xong» đầu tiên sau áp, lần thay bảng mới hơn 16:36Z 28/11."},
-  {"id":"AC-10","p":"Sẽ đặt mật khẩu tài khoản bằng dạng đã băm (SCRAM), không gửi chữ rõ lên cloud."},
-  {"id":"AC-11","p":"Sẽ thử trên DB giống cloud (khoá đọc ẩn danh, trigger, đúng tài khoản thật); thiếu quyền vượt khoá đọc thì phép thử đỏ, không «xong» với 0 dòng."}
+  {
+   "id": "AC-1",
+   "p": "Sẽ thay bảng trên cloud qua kết nối Postgres trực tiếp, vẫn trọn một giao dịch như hôm nay, nên lượt dài hơn 100 giây vẫn xong."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ tạo một tài khoản DB riêng chỉ có đúng quyền ghi các bảng đồng bộ; thêm bảng mà quên cấp quyền thì phép kiểm báo đỏ trước khi lên."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ lùi trọn nếu tài khoản thiếu quyền một bảng: cloud giữ bản cũ, kết nối được đóng sạch, lượt sau vẫn chạy được."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ quay về đường cũ kèm một dòng cảnh báo khi chưa có khoá hoặc không nối được, không im lặng."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ lùi trọn khi đứt giữa chừng, không thử lại trong cùng lượt (không bao giờ hai lần thay bảng chồng nhau), không đụng dữ liệu của lượt khác."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo sớm khi bước thay bảng mất hơn 75 giây, và tự huỷ, lùi khi quá 300 giây."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ không để mật khẩu hay chuỗi kết nối xuất hiện trong log, nhịp Ops hay kho."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ cho ra dữ liệu cloud giống hệt đường cũ trên cùng dữ liệu, và bước soát rò vẫn qua."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có lượt đồng bộ thật «sync xong» đầu tiên sau áp, lần thay bảng mới hơn 16:36Z 28/11."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đặt mật khẩu tài khoản bằng dạng đã băm (SCRAM), không gửi chữ rõ lên cloud."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ thử trên DB giống cloud (khoá đọc ẩn danh, trigger, đúng tài khoản thật); thiếu quyền vượt khoá đọc thì phép thử đỏ, không «xong» với 0 dòng. Bước thử tạo tài khoản trên cloud chỉ chạy sau lời «có» của anh ở Hỏi-1."
+  }
  ],
  "wont_do": [
-  {"id":"OOS-1","p":"KHÔNG tách bước thay bảng thành nhiều lần (mất tính trọn vẹn, người đọc thấy bảng lệch nhịp)."},
-  {"id":"OOS-2","p":"KHÔNG dựng bảng mới rồi đổi tên (DDL cloud, bị chính câu đọc của app chặn)."},
-  {"id":"OOS-3","p":"KHÔNG bớt hai bước nhỏ trong giao dịch để ăn vài giây (đổi cách lùi và cách dọn)."},
-  {"id":"OOS-4","p":"KHÔNG sửa câu đọc nặng của trang tin rao trên app (hàng PB22 riêng)."},
-  {"id":"OOS-5","p":"KHÔNG chuyển các pha khác của lượt đồng bộ sang kết nối mới."}
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG tách bước thay bảng thành nhiều lần (mất tính trọn vẹn, người đọc thấy bảng lệch nhịp)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG dựng bảng mới rồi đổi tên (DDL cloud, bị chính câu đọc của app chặn)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG bớt hai bước nhỏ trong giao dịch để ăn vài giây (đổi cách lùi và cách dọn)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG sửa câu đọc nặng của trang tin rao trên app (hàng PB22 riêng)."
+  },
+  {
+   "id": "OOS-5",
+   "p": "KHÔNG chuyển các pha khác của lượt đồng bộ sang kết nối mới."
+  }
  ]
 }
