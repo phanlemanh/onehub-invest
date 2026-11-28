@@ -919,9 +919,10 @@ const THEO_THANG = /(?:\d\s*(?:tỷ|tỉ|ty)\s*\d{0,3}|\d{1,3}(?:\.\d{3}){3,}\s*
 
 // P3 (PL44): tin thuê giá trên 100 triệu, dưới 1 tỷ mà không có «N tr/triệu» đi liền đơn vị tháng là tin BÁN đọc nhầm («cắt 700tr
 // thanh toán tiến độ», «thu 150 tr», «chủ làm nội thất 400 triệu») — không thành tin (Mạnh duyệt bỏ thẳng, Cổng Phạm vi 28/11).
-// Đơn vị tháng nhận cả «/thang», «/th», «1 tháng», «mỗi tháng»: tin thuê biệt thự, shophouse thật giữ nguyên.
+// Đơn vị tháng nhận cả «/thang», «/th», «/thg», «1 tháng», «mỗi tháng», và giá viết bằng đồng («150.000.000đ/tháng» — S4 vòng 1
+// Ngoài, GS phán sửa trong hàng): tin thuê biệt thự, shophouse thật giữ nguyên.
 const GIA_THUE_TREN = 1e8;
-const THUE_THANG = /\d(?:[.,]\d+)?\s*(?:tr|triệu)\s*(?:\/\s*(?:(?:một|mỗi|1)\s*)?th(?:áng|ang)?|(?:(?:một|mỗi|1)\s*)?th(?:áng|ang))(?![\p{L}])/iu;
+const THUE_THANG = /(?:\d(?:[.,]\d+)?\s*(?:tr|triệu)|\d{1,3}(?:[.,]\d{3}){2,}\s*(?:đồng|đ|vnđ|vnd)?)\s*(?:\/\s*(?:(?:một|mỗi|1)\s*)?th(?:áng|ang|g)?|(?:(?:một|mỗi|1)\s*)?th(?:áng|ang|g))(?![\p{L}])/iu;
 
 /** Bài thuê giá từ 1 tỷ không ghi đơn vị tháng là bài bán có chữ «cho thuê» («đang cho thuê», AC-5): đổi loại thay vì vứt.
  *  PL44 P3: bài thuê 100 triệu–1 tỷ không đơn vị tháng mang `pr.giaPhiLy` để lyDoGiaPhiLy gạt. */

@@ -31,17 +31,19 @@ export const TEP_MAU_EVIDENCE = path.join(GOC, "_acceptance/s03-loc-gia-thue-sai
 export const HAT_GIONG = "pl44-roi-kho";
 
 /** Ngưỡng hợp đồng AC-6. */
-export const NGUONG = Object.freeze({ oMotTran: 0, roTran: 90, giaTotThueRoTran: 17, giamTran: 80, mauRoiKho: 20 });
+export const NGUONG = Object.freeze({ oMotTran: 0, boOanTran: 0, roTran: 90, giaTotThueRoTran: 17, giamTran: 80, mauRoiKho: 20 });
 export const TRUONG_MAU = Object.freeze(["ma_tin", "ly_do", "kind", "price_vnd", "nhan", "chu_bai"]);
 
 // Đơn vị tháng của thước: liệt kê từng dạng viết, KHÔNG dùng lại biểu thức của luật (THUE_THANG trong transform-zalo.mjs), để ô một
 // không đếm vòng tròn theo chính luật đang đo. Hai biểu thức lệch nhau thì ô một hay ô hai đỏ — đó là điều thước phải bắt.
 const DANG_THANG = [
-  String.raw`\/\s*th`, String.raw`\/\s*tháng`, String.raw`\/\s*thang`,
-  String.raw`\/\s*(?:1|một|mỗi)\s*th`, String.raw`\/\s*(?:1|một|mỗi)\s*tháng`, String.raw`\/\s*(?:1|một|mỗi)\s*thang`,
-  String.raw`(?:1|một|mỗi)\s*tháng`, String.raw`(?:1|một|mỗi)\s*thang`, "tháng", "thang",
+  String.raw`\/\s*th`, String.raw`\/\s*tháng`, String.raw`\/\s*thang`, String.raw`\/\s*thg`,
+  String.raw`\/\s*(?:1|một|mỗi)\s*th`, String.raw`\/\s*(?:1|một|mỗi)\s*tháng`, String.raw`\/\s*(?:1|một|mỗi)\s*thang`, String.raw`\/\s*(?:1|một|mỗi)\s*thg`,
+  String.raw`(?:1|một|mỗi)\s*tháng`, String.raw`(?:1|một|mỗi)\s*thang`, String.raw`(?:1|một|mỗi)\s*thg`, "tháng", "thang", "thg",
 ];
-export const THANG_THUOC = new RegExp(String.raw`\d\s*(?:tr|triệu)\s*(?:${DANG_THANG.join("|")})(?![\p{L}])`, "iu");
+// Số tiền đứng trước đơn vị tháng: «150tr», «150 triệu», hoặc giá viết bằng đồng đủ hai nhóm nghìn («150.000.000đ», «150.000.000 vnđ»).
+const SO_TIEN = [String.raw`\d\s*(?:tr|triệu)`, String.raw`\d{1,3}(?:[.,]\d{3}){2,}\s*(?:đồng|đ|vnđ|vnd)?`];
+export const THANG_THUOC = new RegExp(String.raw`(?:${SO_TIEN.join("|")})\s*(?:${DANG_THANG.join("|")})(?![\p{L}])`, "iu");
 export const coThang = (text) => THANG_THUOC.test(gatSo(text ?? ""));
 
 /**
@@ -59,10 +61,19 @@ export function demO({ tin, chu }) {
   return { o_mot: khongThang, o_hai: coThangN };
 }
 
-/** So hai lượt, trả tên các ngưỡng hỏng (rỗng = đạt). */
+/**
+ * Ô ba (S4 vòng 1, GS): tin thuê sống ở lượt trước, rời kho ở lượt sau, mà một bài của nó ghi đơn vị tháng theo thước — tin thuê thật
+ * bị bỏ oan. `truocTin`: tin sống lượt trước; `songSau`: tập offer_id sống lượt sau.
+ */
+export function demBoOan({ truocTin, songSau, chu }) {
+  return truocTin.filter((o) => o.kind === "rent_lt" && !songSau.has(o.offer_id) && o.post_ids.some((id) => coThang(chu.get(id)))).length;
+}
+
+/** So hai lượt, trả tên các ngưỡng hỏng (rỗng = đạt). `sau.bo_oan` = ô ba. */
 export function xet({ truoc, sau, mau }) {
   const hong = [];
   if (sau.o_mot > NGUONG.oMotTran) hong.push(`ô một: tin thuê 100 triệu–1 tỷ không tháng ${sau.o_mot} > ${NGUONG.oMotTran}`);
+  if (sau.bo_oan > NGUONG.boOanTran) hong.push(`ô ba: tin thuê có đơn vị tháng bị bỏ ${sau.bo_oan} > ${NGUONG.boOanTran}`);
   if (sau.o_hai !== truoc.o_hai) hong.push(`ô hai: tin thuê 100 triệu–1 tỷ có tháng ${truoc.o_hai} → ${sau.o_hai}`);
   if (sau.ro > NGUONG.roTran) hong.push(`tin rò ${sau.ro} > ${NGUONG.roTran}`);
   if (sau.gia_tot_thue_ro > NGUONG.giaTotThueRoTran) hong.push(`tin thuê «giá tốt» rò ${sau.gia_tot_thue_ro} > ${NGUONG.giaTotThueRoTran}`);
@@ -168,6 +179,8 @@ async function main() {
     const truocTheoId = new Map(truoc.rows.map((o) => [o.offer_id, o]));
     const doiGia = sau.rows.filter((o) => truocTheoId.has(o.offer_id) && truocTheoId.get(o.offer_id).price_vnd !== o.price_vnd);
     const roi = truoc.rows.filter((o) => !giaSau.has(o.offer_id));
+    sau.bo_oan = demBoOan({ truocTin: truoc.rows, songSau: new Set(giaSau.keys()), chu });
+    console.log(`ô ba (tin thuê có đơn vị tháng bị bỏ): ${sau.bo_oan}`);
     const demLy = {};
     const muc = roi.map((o) => {
       const ly = lyDoRoi(o, chu);

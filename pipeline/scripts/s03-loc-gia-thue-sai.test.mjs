@@ -117,6 +117,29 @@ test("PL44-AC-3 tin thuê 100 triệu–1 tỷ không ghi tháng không thành t
   kiem(goc, "PL44-AC-3 luật PL43", AC3.map(([c]) => [c, "rent_lt"]), goc.LUAT_PL43, loai);
 });
 
+// S4 vòng 1, Ngoài (GS phán sửa trong hàng): đơn vị tháng viết «/thg» hay giá viết bằng đồng. DB máy thu 28/11: một bài thật duy
+// nhất dạng này («BH9A (80m2x 2 tầng=160m2) Giá 25tr/thg», dưới 100 triệu); 0 bài 100 triệu–1 tỷ bị P3 bỏ mà có đơn vị tháng. Ca
+// giữ khuôn bài thật, nâng giá vào khoảng.
+const AC3_THANG_THEM = [
+  ["BH9A (80m2x 2 tầng=160m2) Giá 250tr/thg Đóng 3 cọc", "rent_lt"],
+  ["Biệt thự full đồ 150tr/thg", "rent_lt"],
+  ["nhà phố 180tr 1 thg", "rent_lt"],
+  ["Cho thuê biệt thự 150.000.000đ/tháng", "rent_lt"],
+  ["shophouse 200.000.000 vnđ/tháng", "rent_lt"],
+  ["Cho thuê villa 120.000.000/th", "rent_lt"],
+];
+
+test("PL44-AC-3 đơn vị tháng «/thg» và giá viết bằng đồng: tin thuê thật giữ nguyên", () => {
+  kiem(goc, "PL44-AC-3 tháng thêm", AC3_THANG_THEM, goc.LUAT_PL44, loai);
+  // «24 tháng» không gắn giá không phải đơn vị tháng: bài bán vẫn bị bỏ.
+  kiem(goc, "PL44-AC-3 tháng không gắn giá", [["Căn 2n tặng thêm 24 tháng phí quản lý, thu 150tr", "thue-tren-100-trieu"]], goc.LUAT_PL44, nguon);
+});
+
+test("chiều đỏ PL44-AC-3 tháng thêm: biểu thức tháng chỉ nhận «tr/triệu» thì ca giá đồng đỏ gọi tên câu", async () => {
+  const m = await banDot(String.raw`(?:\d(?:[.,]\d+)?\s*(?:tr|triệu)|\d{1,3}(?:[.,]\d{3}){2,}\s*(?:đồng|đ|vnđ|vnd)?)\s*(?:\/`, String.raw`(?:\d(?:[.,]\d+)?\s*(?:tr|triệu))\s*(?:\/`);
+  assert.throws(() => kiem(m, "PL44-AC-3 tháng thêm", AC3_THANG_THEM, m.LUAT_PL44, loai), /PL44-AC-3 tháng thêm: .*«Cho thuê biệt thự 150\.000\.000đ\/tháng» ra null/);
+});
+
 test("chiều đỏ PL44-AC-3: bỏ điều kiện «không N tr/tháng» thì các đối chứng có tháng đỏ gọi tên câu", async () => {
   const m = await banDot("\n    && !THUE_THANG.test(gatSo(text))) pr.giaPhiLy", ") pr.giaPhiLy");
   assert.throws(() => kiem(m, "PL44-AC-3 đối chứng loại", AC3_LOAI, m.LUAT_PL44, loai),
