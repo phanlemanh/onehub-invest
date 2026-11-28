@@ -59,3 +59,11 @@ evals:
     steps: "app dev chạy từ worktree đang kiểm ở cổng riêng của dãy U1 :3460 (npm --prefix app run dev -- -p 3460 từ gốc worktree; không dùng :3456) với DATABASE_URL trỏ DB của riêng lượt (bản chép dữ liệu thật của E6, tên oneinvest_suite_on26_*) đã chạy lượt làm tươi 600 của nhánh — KHÔNG chạy 600 của nhánh lên DB chung oneinvest; mọi URL là http://localhost:3460. Chạy 'node scripts/dev-ops-account.mjs' để có tài khoản ops thử (mật khẩu ở .claude/ops-test-account.json, không in ra), đăng nhập /login; mở /ops/data-flow, chụp Sankey, lưới mức nhận diện (cột Gắn căn của hàng S03) và biểu đồ số mốc S03. Che email ở thanh bên trên ảnh."
     expected: "Sankey có nhánh «Gắn căn» với số khác 0 từ S03; cột «Gắn căn» hàng S03 có số khác 0; biểu đồ số mốc có sáu ô, hai ô mới «Khớp trục», «Gắn căn» có số và đúng dòng phụ «Chưa có số hôm trước» (mọi ngày trước ON26 thiếu khoá) — không dấu «+» hay «−», không «NaN»."
     evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/refresh-data-flow.mjs, pipeline/lib/than-600.mjs]
+    expected: "exit 0; nhánh đổi pipeline/sql/600_data_flow.sql nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép máy thu (gồm ON22-AC-10 chạy push-ops-facts thật, gói khối dataFlow mang hai khoá số mốc mới), `ℹ fail 0`."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
