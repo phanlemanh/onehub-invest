@@ -5,7 +5,7 @@ slug: ops-hien-dung-chang-s03
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-11-27T18:16:29Z
 design_doc: docs/superpowers/specs/2026-11-28-ops-hien-dung-chang-s03-design.md
@@ -77,3 +77,8 @@ mục 1, 5, việc 5–6). Hai chỗ trên màn Ops làm số S03 trông thấp 
 - «Chờ khớp» S03 all 5.308 → 2.308 — cùng lệnh AC-3.
 - «tin có bài hôm đó» 713–1.013/ngày cạnh «tin rao mới» 187–366/ngày — AC-3 (lệnh đo trên bản chép thật), AC-4 (định nghĩa),
   AC-8 (trên màn).
+
+## Notes
+
+- Ngoài-1 (máy định tuyến 2026-11-28, đề xuất S4 known-limits): Trên trang luồng dữ liệu của Ops, một tin đã khớp toà vẫn có thể mang nhãn «chờ khớp» trong bảng tin mới nhất, trong khi số tổng ở ô trên cùng đã trừ tin đó. Hai chỗ cùng trang có thể cho hai đáp án khác nhau. Đếm trên dữ liệu thật máy thu (chỉ đọc, 28/11 18:58Z): trong 150 dòng S03 mới nhất bảng đang hiện, 93 dòng mang cờ «chờ khớp», 61 dòng trong số đó HIỆN SAI vì tin đã khớp toà; trên toàn S03, 3.201/5.444 tin mang cờ là sai. — `app/src/lib/data-flow-queries.ts`
+- Ngoài-2 (máy định tuyến 2026-11-28, đề xuất S4 known-limits): Bài kiểm tự động dựng tay bảng gắn toà nên không bắt được trường hợp bên ghi đổi tên cột hay đổi giá trị mà bên đọc không đổi theo. Người dùng chỉ thấy hậu quả nếu sau này có người đổi bên ghi mà bài kiểm vẫn xanh. — `pipeline/tests/so-moc-s03.itest.mjs`
