@@ -5,10 +5,10 @@ slug: data-api-nguon-an-dong-khi-so-rong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: approved
+status: draft
 design_doc: docs/superpowers/specs/2026-11-28-data-api-nguon-an-dong-khi-so-rong-design.md
-approved_by: Mạnh
-approved_at: 2026-11-28
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: data-api-nguon-an-dong-khi-so-rong
@@ -40,15 +40,17 @@ mà PB7 AC-3 ghi trong ma trận nhưng test không có — Cổng Bằng chứn
   vào khi là mảng, `[]` khi không; (bo-loc) điều kiện nguồn bị bỏ khỏi tập ghép — Then ô goc xanh; bo-chot: ca PB10-AC-2 đỏ, thông
   điệp ghim «PB10 nguồn ẩn mở khi sổ <trạng thái>: <ô>» có ở đủ tám trạng thái, và với sổ rỗng có «PB10 tin nguồn ẩn lọt khi sổ rỗng:
   <ô>» ở mọi ô bán/thuê dài không lọc (6 ô: không kind, sale, rent_lt × không lọc; căn giá tốt, căn giá tốt + project × không lọc;
-  chi tiết S02 — liệt tên trong test); bo-kiem: ca PB10-AC-1 đỏ, «PB10 sổ hỏng được nhận: <trạng thái>» đúng tám lần; bo-loc: các ô
+  chi tiết S02 — liệt tên trong test); bo-kiem: ca PB10-AC-1 đỏ, «PB10 sổ hỏng được nhận: <trạng thái>» đúng tám lần; bo-loc: ba ô
   «không lọc» của AC-4 đỏ như AC-4 ghi.
-- AC-4: Given sổ hợp lệ và các tin cấy của PB7 mang khoá xếp đầu theo `listingKey`, When ma trận AC-3 của PB7
-  (`data-api/test/tin-hien-thi.test.ts`, 4 đường: không kind · sale · rent_lt · rent_st) có thêm bộ lọc «không lọc» (không area, không
-  market; `limit=200`), Then ma trận = 4 × 6 = 24 ô, số assert = 24; ở mỗi ô «không lọc»: không tin S02, S08 nào lọt, và đối chứng dương
-  của ô có mặt — tin S06 bán (không kind, sale) và tin S06 thuê dài (không kind, rent_lt) trên trang đầu nhờ khoá xếp đầu; tin ngắn
-  hạn cấy ở rent_st·không lọc tìm bằng phân trang hết bảng `listings` (989 dòng trên DB M5); không kind·không lọc không đòi đối chứng
-  ngắn hạn (phân trang hết tập ghép ~150k dòng — ghi rõ trong test). Chiều đỏ (ô bo-loc của AC-3): ba ô «không lọc» có tin bán/thuê dài
-  (không kind, sale, rent_lt) đỏ với «PB7 nguồn ẩn lọt ra API: <S0x> ở <đường>·không lọc».
+- AC-4: Given sổ hợp lệ, tin cấy mang khoá xếp đầu theo `listingKey` (một tin bán S02, một tin thuê dài S08, hai tin S06 đối
+  chứng, một tin ngắn hạn), When test của PB10 (`data-api/test/nguon-an-dong.test.ts`) gọi app thật ở bộ lọc «không lọc» (không area,
+  không market; `limit=200`) trên cùng 4 đường của ma trận PB7 — không kind · sale · rent_lt · rent_st — Then 4 ô, số assert = 4; ở mỗi
+  ô không tin S02, S08 nào lọt, và đối chứng dương của ô có mặt — tin S06 bán (không kind, sale) và tin S06 thuê dài (không kind,
+  rent_lt) trên trang đầu nhờ khoá xếp đầu; tin ngắn hạn cấy ở rent_st tìm bằng phân trang hết bảng `listings` (989 dòng trên DB M5);
+  không kind không đòi đối chứng ngắn hạn (phân trang hết tập ghép ~160k dòng — ghi rõ trong test). Không đụng ma trận
+  (`data-api/test/tin-hien-thi.test.ts`) và probe đã ký của PB7 (`_acceptance/data-api-tin-hien-thi/probes/pha.mjs` ghim cứng danh
+  sách thông điệp theo 5 bộ lọc cũ — Mạnh «sửa» ở Cổng Phạm vi 28/11). Chiều đỏ (ô bo-loc của AC-3): ba ô có tin bán/thuê dài (không
+  kind, sale, rent_lt) đỏ với «PB10 nguồn ẩn lọt ở không lọc: <S0x> ở <đường>».
 - AC-5: Given cây sau hàng, When soát, Then (a) với sổ hỏng (route dựng từ `[]` và từ `undefined`), `/health`, `/v1/markets`,
   `/v1/price-stats?market=`, `/v1/coverage`, `/v1/properties?project=` trả cùng mã như với sổ hợp lệ, app dựng không ném lỗi; (b) mọi
   tệp đổi nằm trong `data-api/**`, `_acceptance/data-api-nguon-an-dong-khi-so-rong/**`, khoá `executors.*.dapi_nad*` của
@@ -68,8 +70,8 @@ khoá không có», AC-5 (d) bỏ ghi mã 503; AC-1, AC-3 (thông điệp đổi
 - Trục C — bộ lọc: không lọc · area · market+bedroomsTotal · limit/offset [AC-2, AC-4]
 - Trục D — không lan: /health · markets · price-stats · coverage · properties [AC-5]
 - Trục E — chiều đỏ: bỏ chốt · bộ kiểm nhận bừa · bỏ điều kiện nguồn · bộ ghi SQL chết (đối chứng dương AC-2) [AC-2, AC-3, AC-4]
-- Số đếm từ DB M5 (28/11): S02 0, S08 0, S06 60.548 bán / 80.702 thuê dài, S03 3.790 / 5.694, S05 25 / 5, `listings` 989,
-  `offer_price_rank` 150.764 — bảng phủ ca đầy đủ ở design doc §3.
+- Số đếm từ DB M5 (bản chép máy thu 28/11 08:58Z): S02 0, S08 0, S06 63.232 bán / 86.276 thuê dài, S03 4.093 / 5.777, S05
+  25 / 5, `listings` 989, `offer_price_rank` 159.408 — bảng phủ ca đầy đủ ở design doc §3.
 - Bỏ ngoài: nhánh thước CG8 khi sổ hỏng (chốt đóng chạy trước mọi nhánh; PB7 AC-4 đo CG8 khi sổ hợp lệ) — Out of scope.
 
 ## Out of scope

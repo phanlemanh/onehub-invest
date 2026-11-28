@@ -37,8 +37,11 @@ trên DB M5) — lỗ tiềm ẩn, nhưng lộ thật khi sổ hỏng VÀ có d�
    `dapi_khoa`, `dapi_khoa_toan`, `dapi_prop`, `dapi_smp`, `dapi_psn`, `dapi_mk`, `dapi_an`) không có cờ đó. Còn lại hàm dựng.
 4. **Test dựng route với sổ hỏng trên DB thật** (`data-api/test/nguon-an-dong.test.ts`): `new Hono().route("/v1/listings",
    taoListingsRoute(<trạng thái>))`, cấy tin S02/S08/S06/ngắn hạn, gọi ma trận viết trước; bộ ghi SQL đếm câu đọc bảng tin.
-5. **Ô «không lọc» của PB7**: thêm phần tử `không lọc` vào `LOC` của `data-api/test/tin-hien-thi.test.ts`; tin cấy mang khoá xếp
-   đầu theo `listingKey` để đường không lọc khu (trang đầu của cả kho) phải thấy chúng nếu lọt.
+5. **Ô «không lọc» của PB7, đặt trong test của PB10** (Mạnh «sửa» ở Cổng Phạm vi 28/11): 4 ô trên cùng 4 đường của ma trận PB7
+   (không kind, sale, rent_lt, rent_st), gọi app thật; tin cấy mang khoá xếp đầu theo `listingKey` để đường không lọc khu (trang
+   đầu của cả kho) phải thấy chúng nếu lọt. Không thêm vào `LOC` của `data-api/test/tin-hien-thi.test.ts`: probe đã ký của PB7
+   (`_acceptance/data-api-tin-hien-thi/probes/pha.mjs`) ghim cứng danh sách thông điệp theo 5 bộ lọc cũ, thêm ô làm ô bo-loc của
+   nó báo «thừa» — PB7 E6 đỏ trên main (nợ gom về HT43).
 6. **Chiều đỏ** bằng probe `pha.mjs` trên bản chép `data-api/` ở thư mục tạm (không ghi cây nguồn — CHUNG điểm 16, bài học PL36):
    bỏ chốt đóng · bộ kiểm luôn nhận · bỏ điều kiện nguồn (ô không lọc).
 
