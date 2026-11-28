@@ -27,8 +27,8 @@ evals:
     criterion: AC-4
     executor: script
     cmd: config:executors.test.ht46_pham_vi
-    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs]
-    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'wrapper: scripts/thu-duoi-s06.sh bang origin/main'; 'tu kiem: scripts/thu-duoi-s06.sh → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI', 'SUA WRAPPER', 'TU KIEM HONG'"
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs, pipeline/test-nua.json, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs]
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'test-nua.json: dung mot dong dang ky tep moi vao nua b'; 'wrapper: scripts/thu-duoi-s06.sh bang origin/main'; 'tu kiem: scripts/thu-duoi-s06.sh → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI', 'TEST-NUA SAI', 'SUA WRAPPER', 'TU KIEM HONG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5

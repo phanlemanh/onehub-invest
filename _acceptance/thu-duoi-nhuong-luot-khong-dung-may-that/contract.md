@@ -5,10 +5,10 @@ slug: thu-duoi-nhuong-luot-khong-dung-may-that
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: draft
 design_doc: docs/superpowers/specs/2026-11-28-thu-duoi-nhuong-luot-khong-dung-may-that-design.md
-approved_by: Mạnh
-approved_at: 2026-11-28
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: thu-duoi-nhuong-luot-khong-dung-may-that
@@ -36,8 +36,9 @@ chứng nhánh nhường lượt vẫn chạy với `pgrep` thật trên một t
   Then tệp test đỏ đúng ở thông điệp «thiếu dòng nhường lượt» và shim đếm được ≥1 lời gọi `node` — đo trong lượt chấm, mã thật
   không đổi.
 - AC-4: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có
-  `pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs` và `pipeline/scripts/thu-duoi-nhuong-luot.test.mjs`;
-  `scripts/thu-duoi-s06.sh` không đổi (hành vi mặc định ở máy thu giữ nguyên).
+  `pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs` và `pipeline/scripts/thu-duoi-nhuong-luot.test.mjs`, cộng đúng một dòng
+  đăng ký tệp test mới vào nửa b trong `pipeline/test-nua.json`; `scripts/thu-duoi-s06.sh` không đổi (hành vi mặc định ở máy
+  thu giữ nguyên).
 - AC-5: Given mã mới, When chạy tệp test shim của ZC18 (`scripts/thu-duoi-s06.test.mjs`, `scripts/install-cron-chi.test.mjs`),
   Then xanh như trên main.
 - AC-6: Given `soat-tien-trinh.md` của hồ sơ, When lấy lại từ mã danh sách tệp trong `scripts/**` và `pipeline/**` gọi
