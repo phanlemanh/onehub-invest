@@ -18,7 +18,7 @@ evals:
     executor: test
     cmd: config:executors.test.pl44_unit
     paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.test.mjs"]
-    expected: "Ba tin bán đọc nhầm ra lý do thue-tren-100-trieu; bốn đối chứng ghim kết quả; đột biến bỏ điều kiện «không N tr/tháng» thì ca «Villa 100tr/tháng» đỏ gọi tên câu."
+    expected: "Ba tin bán đọc nhầm ra lý do thue-tren-100-trieu; tám đối chứng ghim kết quả; đột biến bỏ điều kiện «không N tr/tháng» thì các đối chứng có tháng trên 100 triệu («biệt thự 120 triệu/tháng», «shophouse 200tr/thang») đỏ gọi tên câu."
   - id: E4
     criterion: AC-4
     executor: test
