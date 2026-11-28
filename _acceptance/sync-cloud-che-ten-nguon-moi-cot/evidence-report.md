@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f697abbe3f275075516a85f5f5221505eaaa6082
-human_signoff:
+verified_commit: ce480333bd65e039df2d6c1aca4c6e182e588223
+human_signoff: Mạnh 2026-11-27
 ---
 
 # Evidence Report: sync-cloud-che-ten-nguon-moi-cot
@@ -193,3 +193,7 @@ none — every multi-run eval is uniform
 
 Round 1: bằng chứng gốc của tính năng (E4 giữ nguyên từ vòng này).
 Round 2: bốn finding S4 của vòng 1 thành lệnh máy; E1, E2, E3, E5, E6, E8, E9, E10, E11 chạy lại và đạt; E4 mang sang từ vòng 1 (delta không chạm paths); E7 không chạy theo hồ sơ.
+
+### Re-pin lần 1 — 2026-11-28, do ghim lại bằng làn eval
+run_id: repin-20261128T160916Z-77789
+sha: ce480333bd65e039df2d6c1aca4c6e182e588223 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E7

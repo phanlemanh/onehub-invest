@@ -5,7 +5,7 @@ slug: sync-cloud-che-ten-nguon-moi-cot
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-25T09:13:20Z
 design_doc: docs/superpowers/specs/2026-11-25-sync-cloud-che-ten-nguon-moi-cot-design.md
@@ -66,3 +66,12 @@ che tên nguồn ở mọi cột đi lên bằng hàm dùng chung của HT18 và
 ## Notes
 
 - Dọn 3.743 ô đã ở cloud = lượt sync đầu tiên của mã mới (thay trọn bảng) = GHI CLOUD, cần lời riêng của Mạnh ở bước áp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-27:
+  - Ngoài-1: Vòng nghiệm thu sau có thể giữ màu xanh cũ của E11 dù danh sách bảng sao lưu đã đổi.
+  - Ngoài-2: Phép kiểm hồ sơ áp chạy sai thư mục thì báo đạt mà chưa kiểm gì.
+  - Ngoài-3: Chiều đỏ «cấy ô bẩn» của E5 không chứng minh bộ chặn là thứ bắt.
+  - Ngoài-4: Phép kiểm hồ sơ áp so danh sách bảng với main cục bộ, main cũ thì có thể báo đủ sai.
+  - Ngoài-6: Bước chờ trước sao lưu coi là rảnh theo nhật ký kể cả khi có lượt đồng bộ chạy tay không ghi nhật ký.
+  - Ngoài-7: Bộ đọc chữ in của lượt khô được kiểm bằng chuỗi viết tay; đổi định dạng chỉ lộ khi đo thật.
+  - Ngoài-8: Ca canh «meta areas không ra JSON» chỉ bắt các cách viết đang dùng.
+  - Ngoài-9: Bước chờ sync rảnh của sao lưu (vòng 1) — đã sửa ở vòng 2, ghi để đóng mục.
