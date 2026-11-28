@@ -328,8 +328,8 @@ describe("DC-AC-1 bảng tính sẵn", () => {
       assert.notEqual(ddl, migration051(), "khuôn bảng tạm lệch 051")
       // DV7 + ON25: DB local chưa áp 105 (offer_project) hay 117 (offer_building) thì ô Định vị, ô Khớp toà về CTE rỗng — đúng
       // cách bộ chạy làm tươi làm (dinhViKhiCoView, toaKhiCoView).
-      const { dinhViKhiCoView, toaKhiCoView } = await import("../../pipeline/lib/than-600.mjs")
-      const body = (await toaKhiCoView(c, await dinhViKhiCoView(c, flowSql()))).replace(/^BEGIN;$/m, "").replace(/^COMMIT;$/m, "")
+      const { canKhiCoView, dinhViKhiCoView, toaKhiCoView } = await import("../../pipeline/lib/than-600.mjs")
+      const body = (await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, flowSql())))).replace(/^BEGIN;$/m, "").replace(/^COMMIT;$/m, "")
       assert.ok(!/^\s*(BEGIN|COMMIT);/m.test(body), "600 còn BEGIN/COMMIT — không chạy được trong giao dịch ROLLBACK")
       await c.query("BEGIN")
       await c.query(ddl)
@@ -524,7 +524,8 @@ const KEYS: Record<string, string[]> = {
   "groups[]": ["group", "source", "received", "readable", "offers", "latestAt"],
   shortStay: ["received", "stored", "withWard", "latestAt"],
   mix: ["sale", "rentLt", "shortStay"],
-  "milestones[]": ["ngay", "offers_total", "project_linked", "building_linked", "project_ranked", "building_ranked"],
+  // ON26: stack_linked, unit_linked — số đếm tổng hợp (tầng B), không mang tên nguồn.
+  "milestones[]": ["ngay", "offers_total", "project_linked", "building_linked", "stack_linked", "unit_linked", "project_ranked", "building_ranked"],
 }
 /** Mọi đường khoá ngoài ma trận của khối (đệ quy mọi tầng); rỗng = sạch. */
 function blockKeyProblems(block: Record<string, unknown>): string[] {

@@ -93,11 +93,14 @@ cum AS (
 -- Định vị CẤP DỰ ÁN (DV7, migration 105): tin có đúng một dự án gốc trong nguồn chung offer_project — cùng nguồn với bậc B2
 -- (offer_located, data_level_units). Khớp toà (ON25 `ops-hien-dung-chang-s03`): tin có dòng gắn toà mức toà của bộ ghép toà PL20
 -- (view offer_building, migration 117) — cùng điều kiện offer_unit dùng chọn tin mức toà; gắn tới vùng hay xung đột không tính. DB
--- chưa có view thì bộ chạy thay dòng này bằng CTE rỗng (toaKhiCoView, pipeline/lib/than-600.mjs). Gắn căn (nhịp 3) chưa có bảng nối:
--- CTE rỗng là chỗ duy nhất phải đổi khi bộ gắn ra đời. «Chờ khớp» (locatedPending): tin ghi toà/trục mà chưa khớp toà.
+-- chưa có view thì bộ chạy thay dòng này bằng CTE rỗng (toaKhiCoView, pipeline/lib/than-600.mjs). Gắn căn (ON26
+-- `ops-gan-can-s03-doc-offer-unit`): tin có dòng mức căn của bộ gắn trục, căn PL36 (view offer_unit, migration 131 + 138) — tới trục
+-- chưa tới căn không tính. Khớp trục (số mốc, ON26): mức trục hoặc căn (cộng dồn như Khớp toà). DB chưa có offer_unit thì bộ chạy
+-- thay hai dòng bằng CTE rỗng (canKhiCoView). «Chờ khớp» (locatedPending): tin ghi toà/trục mà chưa khớp toà.
 dinh_vi_link AS MATERIALIZED (SELECT offer_id FROM offer_project WHERE status = 'mot_du_an'),
 toa_link AS MATERIALIZED (SELECT offer_id FROM offer_building WHERE status = 'gan' AND muc = 'toa'),
-gan_can_link AS (SELECT NULL::text AS offer_id WHERE false),
+gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),
+truc_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')),
 muc AS (
   SELECT o.offer_id,
          EXISTS (SELECT 1 FROM property_offers po JOIN cum c ON c.property_id = po.property_id
@@ -105,6 +108,7 @@ muc AS (
          EXISTS (SELECT 1 FROM dinh_vi_link l WHERE l.offer_id = o.offer_id) AS located,
          EXISTS (SELECT 1 FROM toa_link l WHERE l.offer_id = o.offer_id) AS toa_khop,
          EXISTS (SELECT 1 FROM gan_can_link l WHERE l.offer_id = o.offer_id) AS unit_linked,
+         EXISTS (SELECT 1 FROM truc_link l WHERE l.offer_id = o.offer_id) AS truc_khop,
          coalesce(/*<<<LOCATED_PENDING*/nullif(btrim(o.block_raw), '') IS NOT NULL OR o.unit_number ~* 'xx'/*LOCATED_PENDING>>>*/, false) AS ghi_toa,
          coalesce(/*<<<UNIQUE_ID*/(nullif(btrim(o.block_raw), '') IS NOT NULL AND o.unit_number !~* 'xx'
                    AND o.unit_number NOT IN ('0', '1') AND length(o.unit_number) >= 3)
@@ -267,7 +271,9 @@ moc_hom_nay AS (
            'project_linked', count(*) FILTER (WHERE m.located),
            'building_linked', count(*) FILTER (WHERE m.toa_khop),
            'project_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap IN ('du_an', 'phan_khu', 'toa')),
-           'building_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap = 'toa')
+           'building_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap = 'toa'),
+           'stack_linked', count(*) FILTER (WHERE m.truc_khop),
+           'unit_linked', count(*) FILTER (WHERE m.unit_linked)
          ) AS j
   FROM sale_offers o
   JOIN muc m USING (offer_id)

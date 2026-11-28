@@ -103,6 +103,10 @@ export type Milestone = {
   building_linked: number;
   project_ranked: number;
   building_ranked: number;
+  /** ON26: tin S03 khớp trục hoặc căn (offer_unit muc truc|can) — vắng ở dòng trước ON26. */
+  stack_linked?: number;
+  /** ON26: tin S03 gắn căn (offer_unit muc can) — vắng ở dòng trước ON26. */
+  unit_linked?: number;
 };
 
 export type ShortStay = { received: number; stored: number; withWard: number; latestAt: string | null };

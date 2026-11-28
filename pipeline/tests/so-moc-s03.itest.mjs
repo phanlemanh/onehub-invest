@@ -32,7 +32,8 @@ const NGAY_D1 = "2026-11-19";
 const LUC_D = "2026-11-18T05:00:00Z"; // 12:00 giờ VN ngày 18/11
 const LUC_D1 = "2026-11-19T05:00:00Z";
 const COT = ["offers_total", "project_linked", "building_linked", "project_ranked", "building_ranked"];
-const SAU_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked"];
+// ON26: hai khoá mới stack_linked, unit_linked — dòng số mốc có tám khoá.
+const SAU_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
 const BANG_LIKE = ["stg_zalo_posts", "stg_chotot_ads", "stg_abnb_listings", "listings", "areas", "property_offers", "enrichment_proposals"];
 
 /** Đột biến văn bản; khuôn lệch mã nguồn thì ném để phép đo không xanh oan. */
@@ -69,6 +70,9 @@ before(async () => {
     evidence text, catalog_tier text, n_posts int, n_posts_with_project int)`);
   // ON25: «Khớp toà» đọc bộ ghép toà offer_building (view của 117) — ở đây là bảng bốn cột để ô viết trước đếm được chính xác.
   await admin.query(`CREATE TABLE ${S}.offer_building (offer_id text PRIMARY KEY, status text, muc text, building_key text)`);
+  // ON26: «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 (view offer_unit của 131/138) — bảng bảy cột như view.
+  await admin.query(`CREATE TABLE ${S}.offer_unit (offer_id text PRIMARY KEY, status text, muc text, building_key text, stack_key text, floor text,
+    unit_key text)`);
   await admin.query(`SET search_path = ${S}`);
   await admin.query(`CREATE VIEW ${S}.sale_offers AS ${v.def}`);
 });
@@ -77,13 +81,13 @@ after(async () => {
   await admin?.end();
 });
 
-const donSach = () => admin.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_price_rank, dq_check_results, data_flow_snapshot`);
+const donSach = () => admin.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit, property_offers, offer_price_rank, dq_check_results, data_flow_snapshot`);
 
 let dem = 0;
 /** Một tin của ma trận: `duAn` true = một dự án, chuỗi = trạng thái khác; `cap`/`diem` là dòng hạng; `toa` = "status/muc" của dòng
  * offer_building (vd "gan/toa", "xung_dot/"); `blockRaw`/`unitNumber` là chữ toà, mã căn trên tin (ON25). */
 async function tin({ nguon = "S03", kind = "sale", duAn = false, cap, diem = 50, nghi = false, ngayDau = LUC_D, toa, blockRaw = null,
-  unitNumber = null } = {}) {
+  unitNumber = null, can } = {}) {
   const id = `sm1fx-${++dem}`;
   await admin.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, confidence, first_seen, last_seen, n_reposts, post_ids,
       source, field_provenance, offer_status, retired_at)
@@ -94,6 +98,11 @@ async function tin({ nguon = "S03", kind = "sale", duAn = false, cap, diem = 50,
   if (toa !== undefined) {
     const [st, muc] = toa.split("/");
     await admin.query(`INSERT INTO offer_building (offer_id, status, muc, building_key) VALUES ($1, $2, $3, 'bld_on25')`, [id, st, muc || null]);
+  }
+  if (can !== undefined) {
+    // ON26: `can` = mức của dòng offer_unit ("can" | "truc" | "toa").
+    await admin.query(`INSERT INTO offer_unit (offer_id, status, muc, building_key, stack_key, floor, unit_key) VALUES ($1, 'gan', $2, 'bld_on26', $3, $4, $5)`,
+      [id, can, can === "toa" ? null : "stk_on26", can === "can" ? "12" : null, can === "can" ? "unt_on26" : null]);
   }
   if (duAn) {
     await admin.query(`INSERT INTO offer_project (offer_id, source, project_node_id, status, evidence, n_posts, n_posts_with_project)
@@ -138,7 +147,7 @@ async function kiemDongMoc(sql) {
   assert.equal(r[0].entity, "S03", `${KIEM}: entity lệch`);
   assert.equal(r[0].status, "pass", `${KIEM}: status lệch`);
   const d = JSON.parse(r[0].detail);
-  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng sáu khoá`);
+  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng tám khoá`);
   assert.equal(d.ngay, NGAY_D, `${KIEM}: ngay lệch`);
   for (const k of COT) assert.equal(typeof d[k], "number", `${KIEM}: ${k} phải là số`);
 }
@@ -168,12 +177,12 @@ function kiemNhan(nhan) {
   assert.equal(nhan.text, "Số mốc S03 theo ngày", `${KIEM}: nhãn lệch`);
 }
 
-test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng sáu khoá", { timeout: 120_000 }, async () => {
+test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng tám khoá", { timeout: 120_000 }, async () => {
   await kiemDongMoc(SQL600);
 });
 test("SM1-AC-1 đột biến thêm khoá lạ vào detail thì đỏ, thông điệp nêu s03-moc-ngay", { timeout: 120_000 }, async () => {
   const pha = doi(SQL600, `'ngay', (SELECT d FROM today)::text,`, `'ngay', (SELECT d FROM today)::text, 'khoa_la', 1,`);
-  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng sáu khoá/);
+  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng tám khoá/);
 });
 test("SM1-AC-1 bảng chung /ops/quality không hiện dòng số mốc", { timeout: 120_000 }, async () => {
   await kiemBangChung(docApp(TEP_NHAN, TEP_KIEM).sql);
@@ -572,4 +581,130 @@ test("SM1-AC-5 hai lượt đồng thời khi đã có snapshot: cùng xong, đ�
 test("SM1-AC-5 đột biến bỏ khoá advisory thì đỏ", { timeout: 90_000 }, async () => {
   const pha = doi(SQL600, `SELECT pg_advisory_xact_lock(hashtext('s03-moc-ngay'));\n`, "");
   await assert.rejects(() => kiemDongThoi(pha, { snapshotRong: true }), /khoá advisory/);
+});
+
+// ---------- ON26 (ops-gan-can-s03-doc-offer-unit): «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 ----------
+
+const CAN_RONG = "gan_can_link AS (SELECT NULL::text AS offer_id WHERE false),";
+const DONG_CAN = "gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),";
+const s03All = async () => (await factsCua("all")).sources.find((x) => x.source === "S03");
+
+/** Ma trận viết trước AC-1/AC-4: mỗi ô một tin, một lượt làm tươi; [ô, tin, unitLinked, stack_linked]. */
+const O_GAN_CAN = [
+  ["S03 sống gan/can", { can: "can" }, 1, 1],
+  ["S03 sống gan/truc", { can: "truc" }, 0, 1],
+  ["S03 sống gan/toa", { can: "toa" }, 0, 0],
+  ["S03 sống không dòng", {}, 0, 0],
+  ["S03 đã nghỉ gan/can", { nghi: true, can: "can" }, 0, 0],
+  ["S05 gan/can", { nguon: "S05", can: "can" }, 0, 0],
+];
+async function kiemOGanCan(sql = SQL600) {
+  const loi = [];
+  for (const [ten, o, mongCan] of O_GAN_CAN) {
+    await donSach();
+    await tin({ duAn: true, ...o });
+    await lamTuoi({ sql });
+    const s = await s03All();
+    if (s.unitLinked !== mongCan) loi.push(`unitLinked ô «${ten}»: mong ${mongCan}, thấy ${s.unitLinked}`);
+    if (s.deepest.unitLinked !== mongCan) loi.push(`deepest.unitLinked ô «${ten}»: mong ${mongCan}, thấy ${s.deepest.unitLinked}`);
+  }
+  assert.deepEqual(loi, [], loi.join(" | "));
+}
+test("ON26-AC-1 unitLinked đếm đúng tin S03 đang rao có dòng offer_unit mức căn, sáu ô viết trước", { timeout: 180_000 }, async () => {
+  assert.ok(SQL600.includes(DONG_CAN), "ON26-AC-1: 600 không còn đúng dòng nối gan_can_link vào offer_unit");
+  await kiemOGanCan();
+});
+test("ON26-AC-1 chuỗi ngày days[].unitLinked theo first_seen: hai tin gắn căn ở hai ngày VN", { timeout: 60_000 }, async () => {
+  await donSach();
+  await tin({ duAn: true, can: "can", ngayDau: LUC_D });
+  await tin({ duAn: true, can: "can", ngayDau: LUC_D1 });
+  await tin({ duAn: true, can: "truc", ngayDau: LUC_D1 });
+  await lamTuoi({ luc: LUC_D1 });
+  const days = (await factsCua("all")).days.filter((d) => d.source === "S03");
+  const ngay = (d) => days.find((x) => x.day === d)?.unitLinked ?? 0;
+  assert.deepEqual([ngay(NGAY_D), ngay(NGAY_D1)], [1, 1], `days[].unitLinked: ${JSON.stringify(days)}`);
+});
+test("ON26-AC-1 đột biến đặt gan_can_link về CTE rỗng thì đỏ, thông điệp nêu unitLinked và ô gan/can", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemOGanCan(doi(SQL600, DONG_CAN, CAN_RONG)), /unitLinked ô «S03 sống gan\/can»: mong 1, thấy 0/);
+});
+test("ON26-AC-1 đột biến bỏ «AND muc = 'can'» thì ô gan/truc đỏ", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemOGanCan(doi(SQL600, DONG_CAN, "gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan'),")),
+    /unitLinked ô «S03 sống gan\/truc»: mong 0, thấy 1/);
+});
+
+/** AC-2: ô phụ thuộc unit_linked; [ô, tạo tin, khoá, giá trị mong]. */
+async function kiemOPhuThuoc(sql = SQL600) {
+  const loi = [];
+  const o = async (ten, tao, doc, mong) => {
+    await donSach();
+    await tao();
+    await lamTuoi({ sql });
+    const thay = doc(await s03All());
+    if (thay !== mong) loi.push(`${ten}: mong ${mong}, thấy ${thay}`);
+  };
+  const dinhDanh = { blockRaw: "A1", unitNumber: "1203" };
+  await o("uniqueIdPending ô đủ định danh + gan/can", () => tin({ ...dinhDanh, can: "can" }), (s) => s.uniqueIdPending, 0);
+  await o("uniqueIdPending ô đủ định danh không dòng", () => tin(dinhDanh), (s) => s.uniqueIdPending, 1);
+  await o("deepest.located ô định vị + gan/can", () => tin({ duAn: true, can: "can" }), (s) => s.deepest.located, 0);
+  await o("deepest.located ô định vị không dòng", () => tin({ duAn: true }), (s) => s.deepest.located, 1);
+  await o("deepest.clustered ô cụm hai tin + gan/can", async () => {
+    const a = await tin({ can: "can" });
+    const b = await tin({ can: "can" });
+    await admin.query(`INSERT INTO property_offers (property_id, offer_id) VALUES (926001, $1), (926001, $2)`, [a, b]);
+  }, (s) => s.deepest.clustered, 0);
+  assert.deepEqual(loi, [], loi.join(" | "));
+}
+test("ON26-AC-2 tin đã gắn căn không vào uniqueIdPending, deepest.located, deepest.clustered", { timeout: 180_000 }, async () => {
+  await kiemOPhuThuoc();
+});
+test("ON26-AC-2 đột biến bỏ «AND NOT m.unit_linked» ở unique_id_pending thì đỏ, thông điệp nêu uniqueIdPending", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemOPhuThuoc(doi(SQL600, "FILTER (WHERE m.dinh_danh AND NOT m.unit_linked) AS unique_id_pending", "FILTER (WHERE m.dinh_danh) AS unique_id_pending")),
+    /uniqueIdPending ô đủ định danh \+ gan\/can: mong 0, thấy 1/);
+});
+test("ON26-AC-2 đột biến bỏ «AND NOT m.unit_linked» ở deep_located thì đỏ, thông điệp nêu deepest.located", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemOPhuThuoc(doi(SQL600, "FILTER (WHERE m.located AND NOT m.unit_linked) AS deep_located", "FILTER (WHERE m.located) AS deep_located")),
+    /deepest.located ô định vị \+ gan\/can: mong 0, thấy 1/);
+});
+
+test("ON26-AC-3 DB chưa có offer_unit: bộ chạy thay hai dòng bằng CTE rỗng, lượt làm tươi không lỗi", { timeout: 60_000 }, async () => {
+  const { canKhiCoView, DONG_GAN_CAN, DONG_KHOP_TRUC } = await import("../lib/than-600.mjs");
+  assert.ok(DONG_GAN_CAN.test(SQL600) && DONG_KHOP_TRUC.test(SQL600), "ON26-AC-3: bộ chạy không còn dò được hai dòng nối offer_unit");
+  const c = await noi("on26-khong-view");
+  try {
+    assert.equal(await canKhiCoView(c, SQL600), SQL600, "ON26-AC-3: có bảng offer_unit mà bộ chạy vẫn thay dòng");
+    await donSach();
+    await tin({ duAn: true });
+    await admin.query(`ALTER TABLE offer_unit RENAME TO offer_unit_an`);
+    try {
+      const doiDong = await canKhiCoView(c, SQL600);
+      assert.ok(!DONG_GAN_CAN.test(doiDong) && doiDong.includes(CAN_RONG), "ON26-AC-3: không có offer_unit mà dòng Gắn căn không về CTE rỗng");
+      assert.ok(!DONG_KHOP_TRUC.test(doiDong), "ON26-AC-3: không có offer_unit mà dòng Khớp trục không về CTE rỗng");
+      await lamTuoi();
+      assert.equal((await s03All()).unitLinked, 0, "ON26-AC-3: không có view thì unitLinked = 0");
+    } finally {
+      await admin.query(`ALTER TABLE offer_unit_an RENAME TO offer_unit`);
+    }
+  } finally {
+    await c.end().catch(() => {});
+  }
+});
+
+async function kiemOMocTruc(sql = SQL600) {
+  const loi = [];
+  for (const [ten, o, mongCan, mongTruc] of O_GAN_CAN) {
+    await donSach();
+    await tin({ duAn: true, ...o });
+    await lamTuoi({ sql });
+    const d = JSON.parse((await dongNgay(NGAY_D))[0].detail);
+    if (d.unit_linked !== mongCan) loi.push(`unit_linked ô «${ten}»: mong ${mongCan}, thấy ${d.unit_linked}`);
+    if (d.stack_linked !== mongTruc) loi.push(`stack_linked ô «${ten}»: mong ${mongTruc}, thấy ${d.stack_linked}`);
+  }
+  assert.deepEqual(loi, [], loi.join(" | "));
+}
+test("ON26-AC-4 số mốc stack_linked (trục hoặc căn) và unit_linked (căn) đếm đúng sáu ô", { timeout: 180_000 }, async () => {
+  await kiemOMocTruc();
+});
+test("ON26-AC-4 đột biến stack_linked chỉ đếm mức trục thì ô gan/can đỏ, thông điệp nêu stack_linked", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemOMocTruc(doi(SQL600, "WHERE status = 'gan' AND muc IN ('truc', 'can')", "WHERE status = 'gan' AND muc = 'truc'")),
+    /stack_linked ô «S03 sống gan\/can»: mong 1, thấy 0/);
 });
