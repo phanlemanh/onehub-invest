@@ -24,7 +24,7 @@ for (const id of ids.filter((i) => !co.has(i))) { const s = await readSnapshot(`
 console.log("chua nap:", ids.filter((i) => !co.has(i)).length, "· tin:", tin, "· da nap:", co.size);'
 ```
 
-Kỳ vọng lúc đo 28/11: `chua nap: 6 · tin: 63 · da nap: 0` (cộng các bản ghi thêm sau 16:53Z nếu có).
+Phạm vi áp là MỌI snapshot đuôi chưa có trong sổ nạp tại lúc áp — không ghim số: bộ thu còn sống thì số còn tăng tới khi ZV lùi xong. Số `chua nap` và `tin` in ở đây là số chạy thử, báo cạnh số thật sau áp. (Để đối chiếu: lúc đo 28/11 16:53Z là 6 snapshot, 63 tin.)
 
 ## Sao lưu trước
 
