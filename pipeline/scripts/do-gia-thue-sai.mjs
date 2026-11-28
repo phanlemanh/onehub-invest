@@ -62,18 +62,31 @@ export function demO({ tin, chu }) {
 }
 
 /**
- * Ô ba (S4 vòng 1, GS): tin thuê sống ở lượt trước, rời kho ở lượt sau, mà một bài của nó ghi đơn vị tháng theo thước — tin thuê thật
- * bị bỏ oan. `truocTin`: tin sống lượt trước; `songSau`: tập offer_id sống lượt sau.
+ * Ô ba (S4 vòng 1, GS; đếm theo BÀI từ vòng 2, GS phán 17:24Z 28/11): bài có đơn vị tháng nằm trong một tin THUÊ sống ở lượt trước mà
+ * ở lượt sau không nằm trong tin THUÊ sống nào — tin thuê thật bị bỏ oan, kể cả bị gom vào tin bán. Đếm theo bài, không theo offer_id:
+ * offer_id nghỉ khi hai nhóm gom lại (khoá dính thừa kế theo nhóm nhiều bài hơn) dù bài vẫn ở trong tin thuê sống.
+ * `truocTin`, `sauTin`: tin sống hai lượt [{offer_id, kind, post_ids}]. Trả { n, bai, doiKhoa } — `doiKhoa`: offer_id thuê có tháng
+ * nghỉ chỉ vì gom lại (mọi bài có tháng của nó vẫn trong tin thuê sống), dòng thông tin, không ngưỡng.
  */
-export function demBoOan({ truocTin, songSau, chu }) {
-  return truocTin.filter((o) => o.kind === "rent_lt" && !songSau.has(o.offer_id) && o.post_ids.some((id) => coThang(chu.get(id)))).length;
+export function demBoOan({ truocTin, sauTin, chu }) {
+  const thueSau = new Set(sauTin.filter((o) => o.kind === "rent_lt").flatMap((o) => o.post_ids));
+  const songSau = new Set(sauTin.map((o) => o.offer_id));
+  const bai = new Set(), doiKhoa = [];
+  for (const o of truocTin) {
+    if (o.kind !== "rent_lt") continue;
+    const thang = o.post_ids.filter((id) => coThang(chu.get(id)));
+    const mat = thang.filter((id) => !thueSau.has(id));
+    for (const id of mat) bai.add(id);
+    if (thang.length && !mat.length && !songSau.has(o.offer_id)) doiKhoa.push({ offer_id: o.offer_id, bai: thang });
+  }
+  return { n: bai.size, bai: [...bai].sort(), doiKhoa };
 }
 
 /** So hai lượt, trả tên các ngưỡng hỏng (rỗng = đạt). `sau.bo_oan` = ô ba. */
 export function xet({ truoc, sau, mau }) {
   const hong = [];
   if (sau.o_mot > NGUONG.oMotTran) hong.push(`ô một: tin thuê 100 triệu–1 tỷ không tháng ${sau.o_mot} > ${NGUONG.oMotTran}`);
-  if (sau.bo_oan > NGUONG.boOanTran) hong.push(`ô ba: tin thuê có đơn vị tháng bị bỏ ${sau.bo_oan} > ${NGUONG.boOanTran}`);
+  if (sau.bo_oan > NGUONG.boOanTran) hong.push(`ô ba: bài có đơn vị tháng rời tin thuê sống ${sau.bo_oan} > ${NGUONG.boOanTran}`);
   if (sau.o_hai !== truoc.o_hai) hong.push(`ô hai: tin thuê 100 triệu–1 tỷ có tháng ${truoc.o_hai} → ${sau.o_hai}`);
   if (sau.ro > NGUONG.roTran) hong.push(`tin rò ${sau.ro} > ${NGUONG.roTran}`);
   if (sau.gia_tot_thue_ro > NGUONG.giaTotThueRoTran) hong.push(`tin thuê «giá tốt» rò ${sau.gia_tot_thue_ro} > ${NGUONG.giaTotThueRoTran}`);
@@ -179,8 +192,11 @@ async function main() {
     const truocTheoId = new Map(truoc.rows.map((o) => [o.offer_id, o]));
     const doiGia = sau.rows.filter((o) => truocTheoId.has(o.offer_id) && truocTheoId.get(o.offer_id).price_vnd !== o.price_vnd);
     const roi = truoc.rows.filter((o) => !giaSau.has(o.offer_id));
-    sau.bo_oan = demBoOan({ truocTin: truoc.rows, songSau: new Set(giaSau.keys()), chu });
-    console.log(`ô ba (tin thuê có đơn vị tháng bị bỏ): ${sau.bo_oan}`);
+    const boOan = demBoOan({ truocTin: truoc.rows, sauTin: sau.rows, chu });
+    sau.bo_oan = boOan.n;
+    console.log(`ô ba (bài có đơn vị tháng rời tin thuê sống): ${boOan.n}${boOan.n ? ` — bài ${boOan.bai.join(", ")}` : ""}`);
+    console.log(`thông tin (không ngưỡng): số offer_id thuê có tháng đổi vì gom lại: ${boOan.doiKhoa.length}` +
+      (boOan.doiKhoa.length ? ` — ${boOan.doiKhoa.map((d) => `${d.offer_id} (bài ${d.bai.join(", ")})`).join("; ")}` : ""));
     const demLy = {};
     const muc = roi.map((o) => {
       const ly = lyDoRoi(o, chu);
