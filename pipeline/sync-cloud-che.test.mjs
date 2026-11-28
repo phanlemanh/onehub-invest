@@ -382,19 +382,42 @@ test("SCC-9: data-api markets (route thật) trả cùng JSON trước/sau che a
   const rong = chayTs("data-api", MA_MARKETS, "scc9m", env);
   assert.equal(lech(sau, rong), null, `SCC-9 (a): làm rỗng areas.meta mà markets lệch ở ${lech(sau, rong)} — route có đọc meta, phải soát lại AC-9`);
   await c.query("UPDATE scc9m.areas a SET meta = g.meta FROM scc9m.areas_meta_giu g WHERE g.id = a.id");
-  // (b) Vòng 2, chiều đỏ có phân biệt: bản che TRÀN sang cột route đọc — khoá S02 của area_sources (nối ra marketScore) — thì ca nêu
-  // đúng trường lệch.
-  assert.ok(Object.values(sau).some((v) => v?.data?.marketScore != null || (Array.isArray(v?.data) && v.data.some((x) => x.marketScore != null))),
-    "SCC-9 (b) tiền đề: lượt phải có thị trường có marketScore");
-  await c.query("CREATE TABLE scc9m.as_giu AS SELECT * FROM scc9m.area_sources");
-  await c.query("UPDATE scc9m.area_sources SET source_area_key = 'S02' WHERE source = 'S02'");
-  const tran = chayTs("data-api", MA_MARKETS, "scc9m", env);
-  // Danh sách `/` xếp theo điểm nên lệch đầu tiên là thứ tự; route chi tiết `/<id>` nêu thẳng trường.
-  assert.notEqual(lech(sau, tran), null, "SCC-9 (b): che tràn sang khoá S02 mà markets không lệch");
-  const lechChiTiet = Object.keys(sau).filter((k) => /^\/[^/]+$/.test(k) && k !== "/").map((k) => lech(sau[k], tran[k])).filter(Boolean);
-  assert.ok(lechChiTiet.some((p) => p.endsWith(".marketScore")), `SCC-9 (b): route chi tiết không nêu marketScore: ${lechChiTiet.slice(0, 3).join(", ")}`);
-  await c.query("TRUNCATE scc9m.area_sources; INSERT INTO scc9m.area_sources SELECT * FROM scc9m.as_giu");
-  assert.equal(lech(sau, chayTs("data-api", MA_MARKETS, "scc9m", env)), null, "SCC-9 (b): trả lại area_sources mà markets chưa về như sau che");
+  // (b) Vòng 3 (28/11, đổi tiền đề sau chữ ký Cổng Bằng chứng — GS phán): canh kiểu hỏng «bản che TRÀN sang khoá S02 của
+  // area_sources». Vòng 2 đo nó qua marketScore của markets, nhưng HT20 (#572) đã gỡ marketScore khỏi bốn đường markets, nên không
+  // đường đọc nào của data-api còn trả số từ khoá ấy. Đo ở tầng dữ liệu bằng ĐÚNG bước đọc và bước che của lượt: dòng area_sources
+  // đọc bằng localReadSql rồi che bằng cheDuLieu — khoá của mọi dòng S02 giữ nguyên byte. Đối chứng dương: cấy che tràn
+  // vào khoá S02 của bản đã che → phép so đỏ, nêu đúng area_sources.source_area_key.
+  await c.query("BEGIN");
+  await c.query("SET LOCAL search_path = scc9m, public");
+  const { rows: asDoc } = await c.query(localReadSql("area_sources", "*"));
+  await c.query("COMMIT");
+  const asGoc = asDoc.map((r) => r.j);
+  const asCot = Object.keys(JSON.parse(asGoc[0] ?? "{}"));
+  const asData = new Map([["area_sources", [...asGoc]]]);
+  cheDuLieu(asData, entries, { columns: { area_sources: asCot } });
+  const asSau = asData.get("area_sources");
+  // Khoá của dòng (area_id, source, source_area_key) giữ nguyên byte. meta là ô chữ mà bước che ĐƯỢC che tên nguồn; đo 28/11 trên DB
+  // của lượt: meta của dòng S02 không có lá số nào, nên «số S02» không có ô nào ngoài khoá để canh (không thêm phép so hằng đúng).
+  const KHOA_AS = ["area_id", "source", "source_area_key"];
+  /** Khoá đầu tiên lệch ở một dòng S02 giữa bản đọc và bản đã che, hay null. */
+  const lechS02 = (goc, ra) => {
+    for (let i = 0; i < goc.length; i++) {
+      const g = JSON.parse(goc[i]);
+      if (g.source !== "S02" || goc[i] === ra[i]) continue;
+      const r = JSON.parse(ra[i]);
+      const k = KHOA_AS.find((x) => JSON.stringify(g[x]) !== JSON.stringify(r[x]));
+      if (k) return `area_sources.${k}`;
+    }
+    return null;
+  };
+  const soS02 = asGoc.filter((j) => JSON.parse(j).source === "S02").length;
+  assert.ok(soS02 > 0, "SCC-9 (b) tiền đề: area_sources của lượt phải có dòng S02");
+  assert.equal(lechS02(asGoc, asSau), null, `SCC-9 (b): bước che đụng dòng S02 của area_sources ở ${lechS02(asGoc, asSau)}`);
+  const asTran = asSau.map((j) => {
+    const o = JSON.parse(j);
+    return o.source === "S02" ? JSON.stringify({ ...o, source_area_key: "S02" }) : j;
+  });
+  assert.equal(lechS02(asGoc, asTran), "area_sources.source_area_key", "SCC-9 (b): che tràn sang khoá S02 mà phép so không nêu area_sources.source_area_key");
   // (b) tiếp — che tràn sang areas.name (cột route trả) thì ca đỏ nêu `.name`; trả lại thì xanh như sau che.
   await c.query("CREATE TABLE scc9m.ten_giu AS SELECT id, name FROM scc9m.areas WHERE id = $1", [mk[0].id]);
   await c.query("UPDATE scc9m.areas SET name = name || ' (đổi)' WHERE id = $1", [mk[0].id]);
