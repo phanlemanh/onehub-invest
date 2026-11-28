@@ -5,7 +5,7 @@ slug: ops-gan-can-s03-doc-offer-unit
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-11-27T19:23:53Z
 design_doc: docs/superpowers/specs/2026-11-28-ops-gan-can-s03-doc-offer-unit-design.md
