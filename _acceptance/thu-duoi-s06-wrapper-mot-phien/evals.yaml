@@ -13,14 +13,14 @@ evals:
     executor: script
     cmd: config:executors.test.zc27_hop_dong_co
     paths: [scripts/thu-duoi-s06.sh, pipeline/collect-s06-duoi.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/hop-dong-co.mjs]
-    expected: "exit 0; 'wrapper truyen: --mot-lan --thoi-gian 5'; 'bo thu doc --mot-lan: motLan'; 'bo thu doc --thoi-gian: thoiGianPhut'; 'mac dinh bo thu: thoiGianPhut = 1440 (khong doi)'; 'tu kiem: co --khong-co-that → KHONG CO (dung)'; cuối 'HOP-DONG-CO OK'; should-NOT-fire: 'CO LA', 'DOI MAC DINH', 'TU KIEM HONG'"
+    expected: "exit 0; 'wrapper truyen: --mot-lan --thoi-gian 5'; 'vong lap that: motLan thoat truoc khi cho nhip'; 'ca bo thu motLan: 1 phien · 1 snapshot (chayDoi that, I/O gia)'; 'bo thu doc --mot-lan: motLan'; 'bo thu doc --thoi-gian: thoiGianPhut'; 'mac dinh bo thu: thoiGianPhut = 1440 (khong doi)'; 'tu kiem: co --khong-co-that → KHONG CO (dung)'; cuối 'HOP-DONG-CO OK'; should-NOT-fire: 'CO LA', 'MOT LAN SAU NGU', 'CA BO THU DO', 'DOI MAC DINH', 'TU KIEM HONG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: config:executors.test.zc27_test
     paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
-    expected: "exit 0; '✔ ZC27 bộ thu TREO → quá hạn chờ: wrapper dừng đúng tiến trình con, ghi dòng log, thoát 7, không tới chọn-nạp'; should-NOT-fire: '✖', 'WRAPPER TREO', 'BO THU CON SONG', 'THIEU DONG LOG QUA HAN'. Trên b0280fdd9 đỏ (wrapper không thoát sau 20 giây)."
+    expected: "exit 0; '✔ ZC27 bộ thu TREO → quá hạn chờ: wrapper dừng đúng tiến trình con, ghi dòng log, thoát 7, không tới chọn-nạp'; '✔ ZC27 bộ thu treo và LỜ SIGTERM → wrapper vẫn dừng nó bằng KILL sau thời gian ân hạn, thoát 7, con không còn sống'; '✔ ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → dừng luôn bộ thu con, không để mồ côi'; should-NOT-fire: '✖', 'WRAPPER TREO', 'BO THU CON SONG', 'BO THU MO COI', 'THIEU DONG LOG QUA HAN'. Trên b0280fdd9 đỏ (wrapper không thoát sau 20 giây)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -49,14 +49,14 @@ evals:
     executor: script
     cmd: config:executors.test.zc27_dot_bien
     paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs]
-    expected: "exit 0; 'ban that: 4 ca ZC27 xanh'; 'DOT BIEN BI BAT bo-mot-phien: do dung ca «đúng MỘT phiên» (THIEU --mot-lan)'; 'DOT BIEN BI BAT bo-han-cho: do dung ca «bộ thu TREO» (WRAPPER TREO)'; 'DOT BIEN BI BAT bo-cu-treo: do dung ca «QUÁ 10 phút»'; cuối 'DOT-BIEN-ZC27 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
+    expected: "exit 0; 'ban that: 6 ca ZC27 xanh'; 'DOT BIEN BI BAT bo-kill: do dung ca «LỜ SIGTERM»'; 'DOT BIEN BI BAT bo-trap: do dung ca «SIGTERM giữa bước thu»'; 'DOT BIEN BI BAT bo-mot-phien: do dung ca «đúng MỘT phiên» (THIEU --mot-lan)'; 'DOT BIEN BI BAT bo-han-cho: do dung ca «bộ thu TREO» (WRAPPER TREO)'; 'DOT BIEN BI BAT bo-cu-treo: do dung ca «QUÁ 10 phút»'; cuối 'DOT-BIEN-ZC27 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: script
     cmd: config:executors.test.zc27_ap
     paths: [_acceptance/thu-duoi-s06-wrapper-mot-phien/ap-nap-bu.md, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs]
-    expected: "exit 0; 'co muc: Lệnh áp', 'co muc: Số chạy thử', 'co muc: Sao lưu trước', 'co muc: Cách lùi', 'co muc: Lệnh kiểm sau'; 'lenh ap loc theo so nap airbnb_snapshots'; 'ghi ro: khong chay truoc chu ky'; cuối 'AP OK'; should-NOT-fire: 'THIEU MUC', 'KHONG LOC SO NAP', 'THIEU RAO CHU KY'"
+    expected: "exit 0; 'co muc: Lệnh áp', 'co muc: Số chạy thử', 'co muc: Sao lưu trước', 'co muc: Cách lùi', 'co muc: Lệnh kiểm sau'; 'lenh ap loc theo so nap airbnb_snapshots' (khớp trong khối lệnh, không khớp câu văn); 'cach lui co dich: chi id vua nap'; 'ghi ro: khong chay truoc chu ky'; cuối 'AP OK'; should-NOT-fire: 'THIEU MUC', 'KHONG LOC SO NAP', 'LUI DE CA BANG', 'LUI KHONG CO DICH', 'THIEU RAO CHU KY'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8

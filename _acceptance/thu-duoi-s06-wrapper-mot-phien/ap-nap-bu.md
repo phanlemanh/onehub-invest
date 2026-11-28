@@ -52,14 +52,24 @@ Không chạy transform ở đây: chuỗi ngày (`chotot-daily.sh`) transform �
 
 ## Cách lùi
 
-Khôi phục hai bảng từ bản sao lưu vừa tạo (stg upsert có thể đã đè dòng cũ nên xoá theo `snapshot_id` là không đủ):
+Lùi CÓ ĐÍCH, chỉ đụng đúng các snapshot vừa nạp — KHÔNG `pg_restore` đè cả hai bảng (bảng dùng chung: lượt nạp ngày sau mốc
+sao lưu sẽ mất). Trước khi áp, ghi danh sách id sẽ nạp vào `~/onehub-backup/zc27-ids.txt` (đầu ra khối «Số chạy thử»), và chép
+riêng các dòng stg mà các tin của chúng đang có (để trả lại nội dung cũ nếu bộ nạp đã cập nhật dòng ấy):
 
 ```bash
-docker exec -i one-invest-db pg_restore -U oneinvest -d oneinvest --clean --if-exists -t stg_chotot_ads -t airbnb_snapshots \
-  < ~/onehub-backup/zc27-truoc-nap-bu-<mốc>.dump
+# trước áp — chép dòng stg sẽ bị chạm sang bảng riêng của lượt (không đụng bảng thật)
+docker exec one-invest-db psql -U oneinvest -d oneinvest -c "CREATE TABLE zc27_stg_truoc AS SELECT * FROM stg_chotot_ads WHERE list_id IN (<list_id của các snapshot trong zc27-ids.txt>)"
+# lùi — (1) gỡ dòng sổ nạp của đúng các id; (2) xoá dòng stg mang đúng các snapshot_id ấy; (3) trả lại dòng cũ đã chép
+docker exec one-invest-db psql -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -c "BEGIN;
+  DELETE FROM airbnb_snapshots WHERE snapshot_id = ANY('{<id1>,<id2>,…}');
+  DELETE FROM stg_chotot_ads WHERE snapshot_id = ANY('{<id1>,<id2>,…}');
+  INSERT INTO stg_chotot_ads SELECT * FROM zc27_stg_truoc ON CONFLICT (list_id) DO NOTHING;
+  COMMIT;"
 ```
 
-Snapshot thô không bị đụng (raw bất biến) — lùi xong có thể nạp lại sau.
+Dòng stg mà một lượt khác (mới hơn) đã đè `snapshot_id` sau áp thì không mang id của hồ sơ này nên không bị xoá — đúng ý.
+Bản dump ở mục «Sao lưu trước» chỉ để đối chiếu thủ công, không dùng để lùi. Snapshot thô không bị đụng (raw bất biến).
+Xoá `zc27_stg_truoc` sau khi kiểm sau xong và không cần lùi.
 
 ## Lệnh kiểm sau
 

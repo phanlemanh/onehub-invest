@@ -12,8 +12,15 @@ for (const m of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách 
   if (k && k[1].trim().length > 20) console.log(`co muc: ${m}`); else { console.log(`THIEU MUC ${m}`); loi++; }
 }
 const ap = (doc.match(/^## Lệnh áp[\s\S]*?(?=^## )/m) ?? [""])[0];
-if (/airbnb_snapshots/.test(ap) && /NOT IN|NOT EXISTS|chưa có trong sổ/.test(ap)) console.log("lenh ap loc theo so nap airbnb_snapshots");
+const khoiLenh = [...ap.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
+// lọc sổ nạp phải nằm TRONG khối lệnh: tra airbnb_snapshots theo id và chỉ nạp khi chưa có
+if (/FROM airbnb_snapshots WHERE snapshot_id/.test(khoiLenh) && /\[ "\$da" = "0" \] && node import-chotot\.mjs/.test(khoiLenh)) console.log("lenh ap loc theo so nap airbnb_snapshots");
 else { console.log("KHONG LOC SO NAP"); loi++; }
+const lui = (doc.match(/^## Cách lùi[\s\S]*?(?=^## )/m) ?? [""])[0];
+const luiLenh = [...lui.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
+if (/pg_restore|--clean|TRUNCATE|DROP TABLE stg_chotot_ads|DROP TABLE airbnb_snapshots/.test(luiLenh)) { console.log("LUI DE CA BANG: cách lùi có lệnh đè hay xoá cả bảng dùng chung"); loi++; }
+else if (/DELETE FROM airbnb_snapshots WHERE snapshot_id = ANY/.test(luiLenh) && /DELETE FROM stg_chotot_ads WHERE snapshot_id = ANY/.test(luiLenh)) console.log("cach lui co dich: chi id vua nap");
+else { console.log("LUI KHONG CO DICH"); loi++; }
 if (/[Kk]hông chạy trên máy thu trước chữ ký/.test(doc)) console.log("ghi ro: khong chay truoc chu ky"); else { console.log("THIEU RAO CHU KY"); loi++; }
 console.log(loi ? `AP DO (${loi})` : "AP OK");
 process.exit(loi ? 1 : 0);

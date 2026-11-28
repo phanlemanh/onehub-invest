@@ -32,7 +32,8 @@ không chạy trên máy thu trước chữ ký.
   số của `pipeline/collect-s06-duoi.mjs`.
 - AC-2: Given bộ thu treo (không bao giờ tự thoát), When quá hạn chờ (`THU_DUOI_S06_HAN_THU_GIAY`, mặc định 240 giây), Then
   wrapper dừng đúng tiến trình con của nó (không còn sống sau khi wrapper thoát), in một dòng «quá hạn chờ bộ thu vùng <vùng> sau
-  <n> giây — đã dừng tiến trình <pid>», thoát 7, và không tới bước chọn-nạp.
+  <n> giây — đã dừng tiến trình <pid>», thoát 7, và không tới bước chọn-nạp — kể cả khi bộ thu lờ SIGTERM (KILL sau 5 giây
+  ân hạn). Wrapper nhận SIGTERM giữa bước thu (launchd dừng job) thì dừng bộ thu con trước khi thoát, không để mồ côi.
 - AC-3: Given bộ thu chết giữa chừng (bị giết bằng tín hiệu) hoặc thoát khác 0, When vòng chạy, Then vòng dừng, thoát khác 0,
   có dòng log nêu vùng và mã, không nạp gì — giữ hành vi ZC18.
 - AC-4: Given khoá đang giữ bởi một wrapper cũ còn sống, When pid ấy giữ khoá quá 10 phút (`THU_DUOI_S06_CU_TREO_PHUT`), Then
@@ -42,7 +43,8 @@ không chạy trên máy thu trước chữ ký.
   `--thoi-gian`), When một vòng chạy trên DB của riêng lượt, Then vòng tới bước chọn-nạp, nạp snapshot vừa thu và sổ nạp có nó
   — trên mã trước ZC27 vòng không tới chọn-nạp.
 - AC-6: Given bản chép wrapper bị phá từng phần sửa (bỏ hai cờ một phiên · bỏ hạn chờ · bỏ báo đỏ lượt cũ), When chạy các ca
-  của AC-1, AC-2, AC-4 trên bản chép, Then mỗi bản phá làm đúng ca của nó đỏ — đo trong lượt chấm.
+  của AC-1, AC-2, AC-4 trên bản chép, Then mỗi bản phá làm đúng ca của nó đỏ — đo trong lượt chấm. Thêm hai bản phá cho AC-2: bỏ bước KILL sau ân hạn · bỏ
+  dừng con trong trap TERM.
 - AC-7: Given hồ sơ áp nạp bù `ap-nap-bu.md`, When đọc, Then có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi,
   lệnh kiểm sau; lệnh chỉ nạp snapshot đuôi chưa có trong sổ nạp; không chạy trên máy thu trước chữ ký.
 - AC-8: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có `scripts/thu-duoi-s06.sh`,
@@ -64,6 +66,9 @@ Bảng phủ ca (chiều bộ thu × trạng thái khoá):
 Hàng «lượt cũ…» không phụ thuộc bộ thu: wrapper dừng ở bước khoá trước khi gọi bộ thu. Ai đọc đầu ra phía sau: người vận hành
 đọc log job theo mã thoát (7, 8 mới), bước chọn-nạp đọc snapshot mà bộ thu ghi.
 
+- Trục số vùng: mặc định một vùng (ZC18, `THU_DUOI_S06_VUNG`); trần một vòng = số vùng × (240 + 5) giây + chọn-nạp. Một vùng:
+  khoảng 4 phút, dưới ngưỡng 10 phút của AC-4. Mở từ ba vùng trở lên thì phải nâng `THU_DUOI_S06_CU_TREO_PHUT` ≥ số vùng × 4 + 2,
+  không thì vòng hợp lệ có thể bị báo «lượt cũ treo» — ghi vào `Notes`, ngoài phạm vi đo của hàng.
 - Số đếm máy thu 28/11 16:53Z (chỉ đọc): 1 bộ thu sống 29 phút với hết hạn 24 giờ; 6 snapshot đuôi, 6 phiên 6,0–10,3 giây; 0 dòng
   sổ nạp cho chúng; 1 job launchd còn nạp.
 - [GIẢ ĐỊNH] Hạn chờ 240 giây đủ cho một phiên: phiên thật dài nhất đo được 10,3 giây với 3 lời gọi; trần bộ thu 3 trang/phiên.
@@ -85,3 +90,4 @@ snapshot mới trong 10 phút sau vòng.
 ## Notes
 
 - Hàng do U2 viết (GS giao 28/11 16:55Z, lỗi tích hợp wrapper ↔ bộ thu, làn Claude). Nhánh xếp chồng trên HT46.
+- Mở thêm vùng (`THU_DUOI_S06_VUNG` nhiều vùng): nâng `THU_DUOI_S06_CU_TREO_PHUT` theo trục số vùng ở mục Coverage.

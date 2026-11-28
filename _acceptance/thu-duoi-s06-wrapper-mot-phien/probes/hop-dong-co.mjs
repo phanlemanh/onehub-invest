@@ -23,6 +23,17 @@ if (/thoiGianPhut:\s*so\("--thoi-gian",\s*1440\)/.test(docDoiSo)) console.log("b
 else { console.log("CO LA: bộ thu không đọc --thoi-gian thành thoiGianPhut"); loi++; }
 if (/thoiGianPhut = 1440/.test(bt) && /so\("--thoi-gian",\s*1440\)/.test(bt)) console.log("mac dinh bo thu: thoiGianPhut = 1440 (khong doi)");
 else { console.log("DOI MAC DINH: mặc định 1440 của bộ thu đã đổi"); loi++; }
+// vòng lặp thật của chayDoi: nhánh motLan thoát TRƯỚC lệnh chờ nhịp (không ngủ nốt 5 phút)
+const than = (bt.match(/export async function chayDoi\([\s\S]*?\n\}\n/) ?? [""])[0];
+const iMot = than.indexOf("if (motLan) break;"), iNgu = than.indexOf("await sleep(cho)");
+if (iMot > 0 && iNgu > 0 && iMot < iNgu) console.log("vong lap that: motLan thoat truoc khi cho nhip");
+else { console.log(`MOT LAN SAU NGU: motLan ở ${iMot}, chờ nhịp ở ${iNgu}`); loi++; }
+// ca test của chính bộ thu: chayDoi THẬT với motLan: true (DB, nguồn giả) → đúng một phiên, một snapshot
+import("node:child_process").then(() => {});
+const { spawnSync } = await import("node:child_process");
+const ca = spawnSync(process.execPath, ["--test", "--test-name-pattern=^một lượt: qua cổng", join(ROOT, "pipeline/scripts/collect-s06-duoi.test.mjs")], { encoding: "utf8", timeout: 120_000 });
+if (ca.status === 0 && /ℹ pass 1\b/.test(ca.stdout) && /ℹ fail 0/.test(ca.stdout)) console.log("ca bo thu motLan: 1 phien · 1 snapshot (chayDoi that, I/O gia)");
+else { console.log(`CA BO THU DO: thoát ${ca.status}\n${ca.stdout.slice(-400)}`); loi++; }
 const tu = coThat("--khong-co-that") ? "LOT" : "BAT";
 console.log(`tu kiem: co --khong-co-that → ${tu === "BAT" ? "KHONG CO (dung)" : "CO (hong)"}`);
 if (tu !== "BAT") { console.log("TU KIEM HONG"); loi++; }

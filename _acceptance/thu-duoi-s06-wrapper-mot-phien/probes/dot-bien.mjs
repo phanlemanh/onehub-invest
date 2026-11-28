@@ -14,11 +14,13 @@ const chay = (env, mau) => spawnSync(process.execPath, ["--test", `--test-name-p
 const PHA = [
   { ten: "bo-mot-phien", tim: " --mot-lan --thoi-gian 5", thay: "", ca: "đúng MỘT phiên", dau: "THIEU --mot-lan" },
   { ten: "bo-han-cho", tim: 'HAN_THU_GIAY="${THU_DUOI_S06_HAN_THU_GIAY:-240}"', thay: "HAN_THU_GIAY=999999", ca: "bộ thu TREO", dau: "WRAPPER TREO" },
+  { ten: "bo-kill", tim: 'kill -KILL "$PID_THU" 2>/dev/null', thay: ":", ca: "LỜ SIGTERM", dau: "WRAPPER TREO KHI CON LO TERM" },
+  { ten: "bo-trap", tim: "trap 'dung_thu; exit 1' TERM INT", thay: "trap 'exit 1' TERM INT", ca: "SIGTERM giữa bước thu", dau: "BO THU MO COI" },
   { ten: "bo-cu-treo", tim: 'CU_TREO_PHUT="${THU_DUOI_S06_CU_TREO_PHUT:-10}"', thay: "CU_TREO_PHUT=999999", ca: "QUÁ 10 phút", dau: "thoát 8 (lượt cũ treo)" },
 ];
 let loi = 0;
 const that = chay({}, "^ZC27");
-if (that.status === 0 && /ℹ pass 4\b/.test(that.stdout)) console.log("ban that: 4 ca ZC27 xanh");
+if (that.status === 0 && /ℹ pass 6\b/.test(that.stdout)) console.log("ban that: 6 ca ZC27 xanh");
 else { console.log(`BAN THAT DO (thoát ${that.status})\n${that.stdout.slice(-600)}`); loi++; }
 const goc = readFileSync(join(ROOT, "scripts/thu-duoi-s06.sh"), "utf8");
 for (const p of PHA) {

@@ -49,6 +49,9 @@ case "$argv" in
     if [ "\${SHIM_COLLECT_TREO:-0}" = "1" ]; then   # ZC27: bộ thu TREO — không bao giờ tự thoát
       echo "$$" > "$log.collect-pid"; exec sleep 3600 </dev/null >/dev/null 2>&1
     fi
+    if [ "\${SHIM_COLLECT_TREO:-0}" = "2" ]; then   # ZC27: bộ thu treo VÀ lờ SIGTERM (chỉ KILL mới dừng được)
+      echo "$$" > "$log.collect-pid"; exec </dev/null >/dev/null 2>&1; trap '' TERM; while :; do sleep 1; done
+    fi
     [ "\${SHIM_COLLECT_CHET:-0}" = "1" ] && kill -9 $$   # ZC27: bộ thu chết giữa chừng (bị giết bằng tín hiệu)
     rc="\${SHIM_COLLECT_RC:-0}"
     [ "$rc" -ne 0 ] && exit "$rc"
@@ -479,4 +482,40 @@ test("ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, 
     assert.match(kq.stdout, new RegExp(`lượt trước \\(pid ${con.pid}\\) còn sống \\d+ phút — quá 10 phút`), "THIEU DONG LOG LUOT CU TREO");
     assert.deepEqual(docLog(t), [], "lượt cũ treo vẫn phải chặn trước mọi lời gọi node");
   } finally { con.kill("SIGKILL"); dung(t); }
+});
+
+test("ZC27 bộ thu treo và LỜ SIGTERM → wrapper vẫn dừng nó bằng KILL sau thời gian ân hạn, thoát 7, con không còn sống", () => {
+  const t = moiTruong();
+  const bd = Date.now();
+  const kq = spawnSync("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_TREO: "2", THU_DUOI_S06_HAN_THU_GIAY: "2" },
+    encoding: "utf8", timeout: 30_000, killSignal: "SIGKILL",
+  });
+  const giay = (Date.now() - bd) / 1000;
+  const pidCon = Number(readFileSync(`${t.log}.collect-pid`, "utf8").trim());
+  try {
+    assert.equal(kq.signal, null, "WRAPPER TREO KHI CON LO TERM: hết 30 giây vẫn chưa thoát");
+    assert.equal(kq.status, 7, `thoát 7, được ${kq.status} — ${kq.stdout.slice(-300)}`);
+    assert.ok(giay < 15, `hạn 2 giây + ân hạn 5 giây, mất ${giay.toFixed(1)} giây`);
+    assert.equal(songKhong(pidCon), false, `BO THU CON SONG SAU KILL: pid ${pidCon}`);
+  } finally { if (songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); dung(t); }
+});
+
+test("ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → dừng luôn bộ thu con, không để mồ côi", async () => {
+  const t = moiTruong();
+  const w = spawn("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "60" }, stdio: "ignore",
+  });
+  const tep = `${t.log}.collect-pid`;
+  let pidCon = 0;
+  try {
+    for (let i = 0; i < 100 && !existsSync(tep); i++) await new Promise((r) => setTimeout(r, 100));
+    pidCon = Number(readFileSync(tep, "utf8").trim());
+    const thoat = new Promise((r) => w.on("exit", (code, sig) => r({ code, sig })));
+    w.kill("SIGTERM");
+    const kq = await Promise.race([thoat, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+    assert.ok(kq, "WRAPPER KHONG THOAT SAU TERM trong 15 giây");
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(songKhong(pidCon), false, `BO THU MO COI: pid ${pidCon} còn sống sau khi wrapper nhận TERM`);
+  } finally { if (pidCon && songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); if (w.exitCode === null) w.kill("SIGKILL"); dung(t); }
 });
