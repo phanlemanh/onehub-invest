@@ -1,0 +1,38 @@
+schema_version: 1
+feature_slug: trang-tin-nhieu-ten-quet-toan-bang
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.pb22_do
+    paths: [app/src/lib/offers-public.ts, _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/do-truy-van.mjs]
+    expected: "exit 0; «do-truy-van: trang tin <a> dòng vào gom nhóm (trước <A>), <t1> ms; tin so sánh <b> dòng (trước <B>), <t2> ms» với a, b ≤ số tin của các người bán trong kết quả, A, B ≥ 100000, t1, t2 < 1000; chạy trên bản chép DB (db-thu); bản trước là cây app ở 8061db367 dựng ở thư mục tạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb22
+    paths: [app/src/lib/offers-public.ts, app/tests/trang-tin-nhieu-ten.test.tsx]
+    expected: "exit 0; «ℹ fail 0»; ca «PB22-AC-2 nhiều tên không đổi kết quả» xanh: 8 ô (4 loại người bán × trang tin, tin so sánh), mỗi ô ≥ 1 phần tử, sellerManyNames và sellerName bằng định nghĩa gốc tính trên trọn bảng; ô nhiều tên có ≥ 1 phần tử sellerManyNames = true"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.pb22_pha
+    paths: [app/src/lib/offers-public.ts, app/tests/trang-tin-nhieu-ten.test.tsx, _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 3 ô»; goc xanh; sai-trang-tin: PB22-AC-2 đỏ với «PB22 nhiều tên đổi kết quả: trang-tin·nhieu-ten»; sai-so-sanh: đỏ với «PB22 nhiều tên đổi kết quả: so-sanh·nhieu-ten»; cây nguồn app/ không đổi sau probe"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.pb22_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: … chỉ offers-public.ts đổi trong mã app; db.ts không đổi; NHIEU_TEN không còn; mọi nhieuTen( có đối số thu hẹp»; chiều đỏ cùng lượt: cấy app/src/lib/db.ts vào danh sách tệp → «PB22 NGOÀI PHẠM VI: app/src/lib/db.ts»; cấy «nhieuTen()» vào bản chép chữ → «PB22 nhieu_ten không thu hẹp»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.app
+    paths: [app/**]
+    expected: "exit 0; typecheck, lint và bộ test app hiện có xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
