@@ -551,6 +551,7 @@ executors:
     dapi_reso_luoc_do: "node _acceptance/data-api-hop-dong-reso-dd-2-1/probes/luoc-do-mau.mjs"   # data-api-hop-dong-reso-dd-2-1 E9 — lược đồ mẫu + seed trên DB rỗng
     dapi_reso_pham_vi: "node _acceptance/data-api-hop-dong-reso-dd-2-1/probes/pham-vi.mjs"   # data-api-hop-dong-reso-dd-2-1 E10 — ranh giới, mappings, tên nguồn thật
     pb22_do: "bash db/db-thu.sh oneinvest_suite_pb22do --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/do-truy-van.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E1 — EXPLAIN ANALYZE trước/sau
+    pb22_khop: "bash db/db-thu.sh oneinvest_suite_pb22khop --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/khop-nen.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E2b — đầu ra khớp cây nền
     pb22_pha: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E3 — thu hẹp sai thì đỏ
     pb22_pham_vi: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pham-vi.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E4 — ranh giới, không còn nhieu_ten toàn bảng
     dapi_smp_route: "bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs"   # data-api-schema-mau-du-bang-property E1, E2 — mọi đường openapi trên DB mẫu

@@ -24,29 +24,40 @@ lại `/listing/<id>` trên bản chạy thật sau gộp + triển khai (ghi c�
 ## Criteria
 
 - AC-1: Given bản chép DB máy thu trên M5 (`db/db-thu.sh`), một tin đang hiện công khai có tin so sánh, When bắt đúng câu SQL mà
-  `getPublicOffer` và `getOfferComps` phát ra rồi `EXPLAIN (ANALYZE, FORMAT JSON)` từng câu, Then ở cả hai câu số dòng đi vào bước gom
-  nhóm của `nhieu_ten` ≤ tổng số tin của các người bán trong kết quả (không phải ~159k), và thời gian thực thi mỗi câu < 1000 ms; đối
-  chứng cùng lượt trên bản chép `app/` ở commit nền 8061db367 (trước hàng): cùng hai câu đưa ≥ 100.000 dòng vào bước gom nhóm — probe in
-  hai số trước/sau.
-- AC-2: Given ma trận ô viết trước: 4 loại người bán (một tên · nhiều tên · `seller_ref` rỗng/NULL · tên «unknown») × 2 hàm (trang tin
-  · tin so sánh), tin thật của bản chép cho ba loại đầu có tin hiện và một tin cấy đủ điều kiện hiện cho loại `seller_ref` rỗng, When gọi
-  hàm mới, Then `sellerManyNames` và `sellerName` của mọi phần tử trả về bằng kết quả của định nghĩa gốc tính độc lập trên TRỌN bảng
-  (tài khoản nhiều tên ⇔ ≥ 2 tên khác nhau, bỏ tên rỗng/«unknown», trên mọi tin của tài khoản); số ô = 8, mỗi ô có ≥ 1 phần tử; ô
-  «nhiều tên» có ≥ 1 phần tử `sellerManyNames = true`.
-- AC-3: Given bản chép `app/` ở thư mục tạm (không ghi cây nguồn), When thu hẹp sai — `nhieu_ten` chỉ đếm tên trên chính tin
-  (`AND offer_id = $1`) ở trang tin, và chỉ trên các tin của `khoa` ở tin so sánh — Then ca AC-2 đỏ ở ô «nhiều tên» của cả hai hàm với
-  thông điệp ghim «PB22 nhiều tên đổi kết quả: <hàm>·<loại>»; bản không đổi xanh.
-- AC-4: Given cây sau hàng, When soát, Then chỉ `app/src/lib/offers-public.ts` đổi trong mã app (cộng test mới ở `app/tests/`, hồ sơ
-  `_acceptance/trang-tin-nhieu-ten-quet-toan-bang/**`, khoá `executors.*.pb22*`, `PRODUCT-MAP.md`, `LO-TRINH.html`, design doc);
-  `app/src/lib/db.ts` không đổi; hằng `NHIEU_TEN` không còn; mọi `nhieuTen(` trong tệp đều có đối số thu hẹp; `npx tsc --noEmit` và
-  `npm run lint` của app thoát 0; bộ test app hiện có xanh.
+  `getPublicOffer` và `getOfferComps` phát ra — ở cây sau hàng và ở bản chép `app/` tại commit nền 8061db367 dựng ở thư mục tạm — rồi
+  `EXPLAIN (ANALYZE, FORMAT JSON)` từng câu, hai lượt: `work_mem` mặc định của bản chép và `SET LOCAL work_mem = '4MB'` (mức mặc định
+  Postgres, như cloud), Then ở cả hai câu: số dòng vào bước gom nhóm của `nhieu_ten` sau ≤ 0,3 × trước (trước ≥ 100.000), thời gian
+  sau ≤ 0,5 × trước và < 1000 ms; ở lượt 4MB, bước sắp xếp của bản sau không phải `external` — probe in đủ số trước/sau từng lượt.
+- AC-2: Given bản chép DB, ≥ 12 tin thật đang hiện (3 tin mỗi loại người bán của TIN ĐƯỢC XEM: một tên · nhiều tên · tên «unknown»; cộng
+  một cặp tin cấy cùng phường, cùng loại, diện tích gần nhau — một tin `seller_ref` rỗng, để nó là tin so sánh của tin kia), When gọi
+  `getPublicOffer` và `getOfferComps` của cây sau hàng và của cây nền 8061db367 trên cùng DB, Then đầu ra khớp sâu (danh sách `offer_id`
+  theo thứ tự cùng mọi trường) — lệch thì «PB22 đổi kết quả: <hàm>·<offer_id>»; và ma trận ô viết trước theo loại người bán của PHẦN TỬ
+  trả về: 4 loại (một tên · nhiều tên · `seller_ref` rỗng · tên «unknown») × 2 hàm = 8 ô, mỗi ô ≥ 1 phần tử, `sellerManyNames` và
+  `sellerName` của mọi phần tử bằng định nghĩa gốc tính độc lập trên TRỌN bảng (≥ 2 tên khác nhau, bỏ tên rỗng/«unknown», trên mọi tin
+  của tài khoản); ô «nhiều tên» có ≥ 1 phần tử có < 2 tên trong tập trả về nhưng ≥ 2 tên trên trọn bảng.
+- AC-3: Given bản chép `app/` ở thư mục tạm (không ghi cây nguồn), When thu hẹp sai — trang tin chỉ đếm tên trên chính tin
+  (`AND offer_id = $1`); tin so sánh chỉ đếm tên trên các tin của `khoa` — Then ca AC-2 đỏ ở ô «nhiều tên» của đúng hàm bị phá với
+  «PB22 nhiều tên đổi kết quả: <hàm>·nhieu-ten» (đột biến tin so sánh đỏ vì ô ấy đòi phần tử có < 2 tên trong tập trả về); bản không đổi
+  xanh.
+- AC-4: Given cây sau hàng, When soát, Then (a) trong `app/src`, `data-api/src`, `agent/src` mọi chỗ sinh `nhieu_ten` hay
+  `HAVING count(DISTINCT seller_name)` đều có điều kiện thu hẹp `seller_ref IN (…)` (hôm nay chỉ một nơi: `nhieuTen` của
+  `app/src/lib/offers-public.ts`), hằng `NHIEU_TEN` không còn; (b) chỉ `app/src/lib/offers-public.ts` đổi trong mã app (cộng test mới ở
+  `app/tests/`, hồ sơ `_acceptance/trang-tin-nhieu-ten-quet-toan-bang/**`, khoá `executors.*.pb22*`, `PRODUCT-MAP.md`, `LO-TRINH.html`,
+  design doc), `app/src/lib/db.ts` không đổi; (c) `npx tsc --noEmit`, `npm run lint` và bộ test app hiện có xanh.
+
+## Đường đo (sau gộp + triển khai — GS đo trên bản chạy thật, không thuộc lượt chấm S4 trên M5)
+
+(a) bản Vercel đang chạy mang commit đã gộp; (b) `/listing/<id>` trên 3 tin thuộc 3 loại người bán, mỗi tin 3 lượt: trung vị < 3 s,
+lượt chậm nhất < 5 s; (c) `pg_stat_activity` (chỉ đọc): 0 câu `nhieu_ten` chạy quá 10 s trong 30 phút; (d) lượt swap kế tiếp của
+sync-cloud xong trong trần. Ghi bốn số cạnh 43,3 s.
 
 ## Coverage
 
-- Trục A — loại người bán: một tên (36.846 tk) · nhiều tên (278 tk) · `seller_ref` rỗng/NULL (78 tin, 0 hiện → cấy) · tên «unknown»
-  (6 tin) [thước CE: điều kiện `nhieu_ten`; AC-2]
+- Trục A — loại người bán (của tin được xem và của phần tử trả về): một tên (36.846 tk) · nhiều tên (278 tk) · `seller_ref` rỗng/NULL
+  (78 tin, 0 hiện → cặp tin cấy) · tên «unknown» (6 tin) [thước CE: điều kiện `nhieu_ten`; AC-2]
+- Trục E — đầu ra khớp cây nền: tập tin so sánh, thứ tự, mọi trường [AC-2]
 - Trục B — hàm: trang tin · tin so sánh [AC-1, AC-2, AC-3]
-- Trục C — số đo: dòng vào bước gom nhóm · thời gian thực thi · trước/sau [AC-1]
+- Trục C — số đo: dòng vào bước gom nhóm · thời gian · trước/sau · work_mem mặc định và 4MB [AC-1]; sau triển khai [Đường đo]
 - Trục D — chiều đỏ: thu hẹp sai ở mỗi hàm [AC-3]
 - Bỏ ngoài: `statement_timeout`, chỉ mục `seller_ref` (design §3.4–3.5) — Out of scope.
 

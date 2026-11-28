@@ -13,6 +13,10 @@ hẹp → mỗi lượt xem trang tin gom nhóm `GROUP BY seller_ref HAVING coun
 `getPublicOffers` (danh sách) đã thu hẹp bằng `nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")` từ hồ sơ
 `e4b-danh-sach-tin-nhanh`. `sale_offers` là view trên `sale_offer_records`; không có chỉ mục nào trên `seller_ref`.
 
+Câu chậm trên cloud đến từ đúng hai hàm này: cả kho chỉ có MỘT nơi sinh `nhieu_ten` (hằng mẫu `nhieuTen` của tệp, gọi ba chỗ —
+`grep` `app/src`, `data-api/src`, `agent/src`, `pipeline` ngày 28/11); câu cloud mở đầu `WITH nhieu_ten AS`, còn câu của danh sách mở
+đầu `WITH khoa AS MATERIALIZED` (đã thu hẹp).
+
 ## 2. Số đo trước (bản chép máy thu 28/11 08:58Z trên M5, `oneinvest`, chỉ đọc, `docker exec`)
 
 Tin `offer_b6df0ed1d02fdedd` (bán, căn hộ, có 6 tin so sánh):
