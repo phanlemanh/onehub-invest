@@ -5,9 +5,9 @@ slug: s01-bat-lich-can-da-roi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-11-29T12:27:42Z
 ---
 
 # Acceptance Contract: s01-bat-lich-can-da-roi (ZC28)
@@ -51,7 +51,7 @@ GS gom thành một hàng (29/11) vì cả ba cùng sửa một tệp và cùng 
   phân loại), When chạy ca của AC-1, AC-2, AC-3, Then mỗi bản phá làm đúng ca của nó đỏ.
 - AC-7 (đường đo, số trên màn): Given lượt đo thật sau khi gộp (≤ 100 căn còn sống từ hàng chờ, một trình duyệt, ngoài khung
   cấm), When đếm `stg_abnb_nights` theo snapshot của lượt, Then số căn có lịch / số căn sống ≥ 90% (từ 0/70 của nấc 1), và
-  số đã rời được đếm riêng. Ngưỡng 90% là [GIẢ ĐỊNH], Mạnh chốt ở Cổng Phạm vi.
+  số đã rời được đếm riêng. Ngưỡng 90%: Mạnh chốt ở Cổng Phạm vi (2026-11-29T12:27:42Z, «Duyệt, 90%»).
 - AC-8: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có
   `collector/src/collectors/airbnb-listing.ts`, test của nó, `pipeline/import-airbnb.mjs`, `pipeline/lib/s01-lich.mjs`, test của
   nó và dòng danh sách test trong `pipeline/package.json`. Không có migration, không đổi DATA-CONTRACT, không plist/launchd.

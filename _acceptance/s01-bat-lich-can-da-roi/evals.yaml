@@ -56,7 +56,7 @@ evals:
     layer: backend-effect
     cmd: "đo sau gộp — lệnh SQL ở contract.md §Đường đo, trên snapshot của lượt đo thật"
     paths: [_acceptance/s01-bat-lich-can-da-roi/contract.md]
-    expected: "co_lich / (can - da_roi) ≥ ngưỡng Mạnh chốt ở Cổng Phạm vi (đề xuất 90%); da_roi đếm riêng. Hiện tại 0/70. Chạy sau gộp, ngoài khoá s4 và khung DA56."
+    expected: "co_lich / (can - da_roi) ≥ 90% (Mạnh chốt ở Cổng Phạm vi 29/11); da_roi đếm riêng. Hiện tại 0/70. Chạy sau gộp, ngoài khoá s4 và khung DA56."
     evidence_required: [run_id, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
