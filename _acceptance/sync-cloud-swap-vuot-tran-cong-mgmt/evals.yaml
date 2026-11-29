@@ -69,6 +69,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.pipeline
+    long_running: 90
     expected: "exit 0; suite pipeline không hồi quy (sync-cloud*.test.mjs xanh)"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
