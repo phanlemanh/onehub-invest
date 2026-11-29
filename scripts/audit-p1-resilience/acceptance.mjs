@@ -346,7 +346,9 @@ const DU_LIEU = /^(pipeline\/logs\/|collector\/|\.env$)/;
 export function phanLop(src) {
   const lop = { thu_vien: [], buoc: [], cd_tsx: [], du_lieu: [], module_tuy_chon: [] };
   const loi = [];
-  const kiemTon = new Set([...src.matchAll(/-f\s+"\$ROOT\/([^"$]*\.mjs)"/g)].map((m) => m[1]));
+  // Kiểm tồn tại = `-f` là toán tử của `[ … ]`, `[[ … ]]` hay `test` (vòng 3: `rm -f`, `cp -f`, `ln -f` KHÔNG phải kiểm tồn tại).
+  const KIEM_F = /(?:\[\[?|\btest)\s+(?:!\s+)?-f\s+$/;
+  const kiemTon = new Set([...src.matchAll(/-f\s+"\$ROOT\/([^"$]*\.mjs)"/g)].filter((m) => KIEM_F.test(src.slice(Math.max(0, m.index - 80), m.index + 3).split("\n").pop())).map((m) => m[1]));
   const tong = (src.match(/\$ROOT/g) ?? []).length;
   let daXep = 0;
   src.split("\n").forEach((dong, i) => {
@@ -365,7 +367,7 @@ export function phanLop(src) {
         const t = sau.match(/^\s*&&[^;)]*\bnode\b[^;)]*--import tsx\s+([\w./-]+\.ts)\b/);
         if (t) lop.cd_tsx.push(`${duong}/${t[1]}`);
         else loi.push(`dòng ${i + 1}: cd "$ROOT/${duong}" theo sau không phải node --import tsx <tệp>.ts — dạng gọi thước không nhận`);
-      } else if (/-f\s+$/.test(truoc) && /\.mjs$/.test(duong)) lop.module_tuy_chon.push(duong);
+      } else if (KIEM_F.test(truoc) && /\.mjs$/.test(duong)) lop.module_tuy_chon.push(duong);
       else if (/(^|[\s;])[A-Za-z_][A-Za-z0-9_]*=$/.test(truoc) && /\.mjs$/.test(duong)) {
         if (kiemTon.has(duong)) lop.module_tuy_chon.push(duong);
         else loi.push(`dòng ${i + 1}: gán "$ROOT/${duong}" mà script không kiểm tồn tại (-f) đường ấy — module tuỳ chọn phải có -f`);
@@ -594,6 +596,10 @@ function modeImportDaily() {
   check(binLa.code === 3 && binLa.loi.some((l) => l.includes("khong-xep-duoc.bin")), `AC-9: đường không xếp được → thoát 3 gọi tên (${binLa.loi?.[0] ?? `exit ${binLa.code}`})`);
   // Lớp module tuỳ chọn (vòng 3): dương — script thật có ≥ 1 đường lớp này và mỗi đường gán đều có -f; đỏ — gán không -f → thoát 3.
   check(pl.lop.module_tuy_chon.length > 0 && ok.code === 0, `AC-9: lớp module tuỳ chọn nhận ${pl.lop.module_tuy_chon.length} lần $ROOT của script thật, ca đường xanh vẫn xanh`);
+  const rmLa = importSandbox({}, { chen: ['rm -f "$ROOT/pipeline/xoa-tam.mjs"'] });
+  check(rmLa.code === 3 && rmLa.loi.some((l) => l.includes("xoa-tam.mjs")), `AC-9: rm -f không phải kiểm tồn tại → thoát 3 gọi tên (${rmLa.loi?.[0] ?? `exit ${rmLa.code}`})`);
+  const rmGan = importSandbox({}, { chen: ['cp -f "$ROOT/pipeline/gan-cp.mjs" /dev/null', 'GAN_CP="$ROOT/pipeline/gan-cp.mjs"'] });
+  check(rmGan.code === 3 && rmGan.loi.some((l) => l.includes("gan-cp.mjs")), `AC-9: gán module chỉ có cp -f (không kiểm tồn tại) → thoát 3 gọi tên (${rmGan.loi?.[0] ?? `exit ${rmGan.code}`})`);
   const modLa = importSandbox({}, { chen: ['KHONG_KIEM="$ROOT/pipeline/khong-kiem.mjs"'] });
   check(modLa.code === 3 && modLa.loi.some((l) => l.includes("khong-kiem.mjs") && l.includes("-f")), `AC-9: gán module không kiểm tồn tại → thoát 3 gọi tên (${modLa.loi?.[0] ?? `exit ${modLa.code}`})`);
 
