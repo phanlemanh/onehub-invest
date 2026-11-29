@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import pg from "pg";
 import * as SC from "./sync-cloud.mjs";
-import { docSwap } from "./push-ops-facts.mjs";
+import { docSwap } from "./lib/swap-state.mjs";
 import { datMatKhau, scramVerifier } from "../scripts/sync-swap-mat-khau.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

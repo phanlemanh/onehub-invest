@@ -41,7 +41,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht47_cham
     expected: "exit 0; pause 80 s → 'WARN swap chậm: 8x s (ngưỡng 75 s)' và dòng ấy trong phần heartbeat; pause 10 s → không WARN; câu SET LOCAL statement_timeout = '300s' đọc từ đúng câu đường Postgres đã gửi (ghi lại phía kết nối), không đọc mã nguồn; ca giả lập timeout nhỏ → lùi, SYNC FAIL [swap]"
-    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    paths: [pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -77,12 +77,12 @@ evals:
     executor: script
     cmd: config:executors.script.ht47_mat_khau
     expected: "exit 0; lệnh đặt mật khẩu chạy với exec mgmt giả ghi lại thân request: câu ALTER ROLE mang chuỗi bắt đầu 'SCRAM-SHA-256$', 0 lần chứa mật khẩu giả; stdout/stderr/log của lệnh 0 lần chứa mật khẩu; cloud.env tạm chmod 600 có khoá. Chiều đỏ: bản gửi chữ rõ → ca đỏ"
-    paths: [pipeline/sync-cloud-swap-pg.test.mjs]
+    paths: [scripts/sync-swap-mat-khau.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-11
     executor: script
     cmd: config:executors.script.ht47_do_thu_cloud
     expected: "exit 0; bộ đồ thử dựng RLS/policy/trigger/chủ bảng của 22 bảng FILL từ tệp catalog rút một lần (chỉ đọc) từ cloud, ghim băm tệp; so số bảng có RLS bằng tệp; đường Postgres nối bằng sync_swap. Chiều đỏ: ALTER ROLE sync_swap NOBYPASSRLS → lượt đỏ (không «sync xong» với 0 dòng xoá)"
-    paths: [pipeline/sync-cloud-swap-pg.test.mjs]
+    paths: [pipeline/sync-cloud-swap-pg.test.mjs, _acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json, db/migrations/139_sync_swap_role.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

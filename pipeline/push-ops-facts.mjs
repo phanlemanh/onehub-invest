@@ -15,6 +15,7 @@ import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { guardValues } from "./lib/tier-a-guard.mjs";
 
 import { tailLog } from "./lib/last-log-line.mjs";
+import { docSwap } from "./lib/swap-state.mjs";
 import { luong7, parseLog, zaloFlow } from "./lib/ops-flow.mjs";
 import { readAiCalls } from "./lib/ai-calls.mjs";
 import { readFreshness } from "../scripts/lib/freshness.mjs";
@@ -47,16 +48,6 @@ const REG = { roles: {}, names: [] };
 const lab = (code) => (REG.roles[code] ? `${code} · ${REG.roles[code]}` : code);
 
 /** Lưới Máy móc của bản tin. `root`/`probe` chỉ để phép đo trỏ thư mục tạm và ghi lời dò (KEV2). */
-/** HT47 AC-6: trạng thái bước tráo lượt cuối (sync-cloud ghi) — đường, giây, WARN chậm; tệp vắng/hỏng → null. */
-export async function docSwap(file) {
-  try {
-    const o = JSON.parse(await readFile(file, "utf8"));
-    return { at: o.at ?? null, ket_cuc: o.ket_cuc ?? null, duong: o.duong ?? null, giay: o.giay ?? null, cham: !!o.cham, warn: Array.isArray(o.warn) ? o.warn.slice(0, 3) : [] };
-  } catch {
-    return null;
-  }
-}
-
 export async function scheduler({ root = ROOT, probe: doCong = probe } = {}) {
   const LOGS = path.join(root, "pipeline/logs");
   let weekly = null;

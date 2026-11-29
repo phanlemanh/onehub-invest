@@ -7,6 +7,7 @@
 // Không in mật khẩu ở đâu. Lời Mạnh Hỏi-1 «Có, cho tạo» (29/11); lệnh chạy theo hồ sơ áp sau gộp, không tự chạy.
 //   node scripts/sync-swap-mat-khau.mjs --host aws-0-ap-northeast-1.pooler.supabase.com --user sync_swap.<ref> [--port 5432] [--env <tệp>]
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { chmod, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -64,7 +65,8 @@ async function main() {
   console.log(`sync-swap-mat-khau: đã đặt mật khẩu role sync_swap (gửi bộ kiểm SCRAM, không gửi chữ rõ); khoá ghi vào ${r.tep} (600)`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// So bằng realpath: launchd và người gõ có thể đi qua symlink ~/dev/one-invest (pipeline/scripts/entrypoint-symlink.test.mjs).
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
     console.error(`sync-swap-mat-khau: ${e.message}`);
     process.exit(1);
