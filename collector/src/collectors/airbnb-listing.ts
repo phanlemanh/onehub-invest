@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { chromium } from "playwright-core";
 import type { Collector, RawItem } from "../core/types.js";
 
@@ -11,7 +11,9 @@ import type { Collector, RawItem } from "../core/types.js";
  *  2. XHR StaysPdpSections     — giá khi có check_in/check_out
  *  3. XHR PdpAvailabilityCalendar — availability 12 tháng theo ngày
  *
- * ID đầu vào lấy từ snapshot airbnb-discovery mới nhất của cùng city;
+ * ID đầu vào lấy từ snapshot tìm kiếm (discovery) mới nhất của cùng city; hoặc — từ 29/11 (claudedp-2911-5,
+ * nấc 1) — từ tệp danh sách ID đặt ở S01_LISTING_ID_FILE (một ID mỗi dòng): thử 100 căn lấy mã từ
+ * danh sách S02 theo ngoại lệ luật 5 (Mạnh chốt 03/11). Số căn của lượt vẫn là AIRBNB_LISTING_BATCH.
  * checkpoint ghi các id đã fetch → mỗi lần chạy xử lý một batch (resume được).
  */
 const BATCH = Number(process.env.AIRBNB_LISTING_BATCH ?? 25);
@@ -25,24 +27,35 @@ export const airbnbListing: Collector = {
   async collect(ctx) {
     const { city, rateLimit, log, checkpoint, paths } = ctx;
 
-    // ---- Đọc ID từ snapshot discovery mới nhất ----
-    const cityDir = join(paths.snapshotRoot, city.id);
-    const dirs = (await readdir(cityDir).catch(() => [] as string[]))
-      .filter((d) => d.startsWith(`${city.id}__airbnb-discovery__`))
-      .sort();
-    if (dirs.length === 0) throw new Error(`không có snapshot airbnb-discovery cho ${city.id}`);
-    const discoveryDir = join(cityDir, dirs[dirs.length - 1]);
+    // ---- Hàng đợi: tệp ID đưa từ ngoài, hoặc ID từ snapshot discovery mới nhất ----
+    const idFile = process.env.S01_LISTING_ID_FILE ?? "";
+    let ids = new Set<string>();
+    let idSource: string;
+    if (idFile) {
+      ids = new Set(parseIdList(await readFile(idFile, "utf8")));
+      idSource = `id-file:${basename(idFile)}`;
+    } else {
+      const cityDir = join(paths.snapshotRoot, city.id);
+      const dirs = (await readdir(cityDir).catch(() => [] as string[]))
+        .filter((d) => d.startsWith(`${city.id}__airbnb-discovery__`))
+        .sort();
+      if (dirs.length === 0) throw new Error(`không có snapshot airbnb-discovery cho ${city.id}`);
+      const discoveryDir = join(cityDir, dirs[dirs.length - 1]);
 
-    const ids = new Set<string>();
-    for (const f of (await readdir(discoveryDir)).filter((f) => f.startsWith("items-"))) {
-      const batch: RawItem[] = JSON.parse(
-        gunzipSync(await readFile(join(discoveryDir, f))).toString("utf8"),
-      );
-      for (const it of batch) ids.add(it.sourceId);
+      for (const f of (await readdir(discoveryDir)).filter((f) => f.startsWith("items-"))) {
+        const batch: RawItem[] = JSON.parse(
+          gunzipSync(await readFile(join(discoveryDir, f))).toString("utf8"),
+        );
+        for (const it of batch) ids.add(it.sourceId);
+      }
+      idSource = dirs[dirs.length - 1];
     }
+
     const doneIds = new Set<string>(checkpoint.get<string[]>("doneIds") ?? []);
     const todo = [...ids].filter((id) => !doneIds.has(id));
-    log(`discovery=${ids.size} (từ ${dirs[dirs.length - 1]}), đã fetch=${doneIds.size}, còn=${todo.length}`);
+    log(
+      `${idFile ? `hàng đợi=${ids.size} (từ ${idSource})` : `discovery=${ids.size} (từ ${idSource})`}, đã fetch=${doneIds.size}, còn=${todo.length}`,
+    );
     if (todo.length === 0) {
       return {
         items: [],
@@ -67,19 +80,10 @@ export const airbnbListing: Collector = {
       locale: "vi-VN",
       viewport: { width: 1280, height: 800 },
     });
-    const items: RawItem[] = [];
-    let failed = 0;
-    let hasCalendar = 0;
-    let hasPrice = 0;
-    let retried = 0;
-    const batch = todo.slice(0, BATCH);
 
-    /** Một lượt goto + bắt 3 nguồn. */
-    const fetchOnce = async (
-      id: string,
-      ci: string,
-      co: string,
-    ): Promise<{ url: string; state: unknown; pdp: unknown; cal: unknown }> => {
+    /** Một lượt goto + bắt 3 nguồn. Kèm mã trạng thái và tiêu đề của tài liệu chính để phân loại
+     *  căn đã rời (404) và nguồn chặn (403/429, trang thử thách). */
+    const fetchOnce: LoadPage = async (id, ci, co) => {
       const url = `https://www.airbnb.com.vn/rooms/${id}?adults=1&check_in=${ci}&check_out=${co}`;
       await rateLimit.take();
       const pdpP = page
@@ -88,7 +92,7 @@ export const airbnbListing: Collector = {
       const calP = page
         .waitForResponse((r) => r.url().includes("PdpAvailabilityCalendar"), { timeout: 25_000 })
         .catch(() => null);
-      await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
+      const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
       const [pdpR, calR] = await Promise.all([pdpP, calP]);
       const stateText = await page
@@ -105,83 +109,36 @@ export const airbnbListing: Collector = {
         state: stateJson,
         pdp: pdpR ? await pdpR.json().catch(() => null) : null,
         cal: calR ? await calR.json().catch(() => null) : null,
+        status: response?.status() ?? null,
+        title: await page.title().catch(() => ""),
       };
     };
 
-    const priceOf = (pdp: unknown): string | null => {
-      // Hai variant quan sát được: structuredDisplayPrice có "discountedPrice",
-      // hoặc primaryLine chỉ có "price"/"priceString" (đều là "640.000 ₫").
-      const s = String(JSON.stringify(pdp ?? null));
-      const m = s.match(/"(?:discountedPrice|priceString|price)":"([\d.,\s]+₫[^"]{0,8})"/);
-      return m ? m[1] : null;
-    };
-
-    /** Tìm 2 đêm liền kề còn trống đầu tiên trong calendar (từ hôm nay +7). */
-    const firstWindow = (cal: unknown): { ci: string; co: string } | null => {
-      const months =
-        (cal as any)?.data?.node?.pdpAvailabilityCalendar?.calendarMonths ?? [];
-      const days = ([] as any[]).concat(...months.map((m: any) => m.days ?? []));
-      const minDate = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
-      for (let i = 0; i + 1 < days.length; i++) {
-        if (days[i].available && days[i + 1].available) {
-          if (days[i].calendarDate >= minDate) {
-            return { ci: days[i].calendarDate, co: days[i + 1].calendarDate };
-          }
-        }
-      }
-      return null;
-    };
-
+    let batch: string[] = [];
+    let todoSize = 0;
+    let items: RawItem[] = [];
+    let stats: RunStats = emptyStats();
     try {
-      for (let i = 0; i < batch.length; i++) {
-        const id = batch[i];
-        try {
-          let r = await fetchOnce(id, defaultCi, defaultCo);
-          let pdpStr = priceOf(r.pdp);
-          if (!pdpStr && r.cal) {
-            // window mặc định hết chỗ → thử window available từ calendar
-            const w = firstWindow(r.cal);
-            if (w) {
-              retried++;
-              const r2 = await fetchOnce(id, w.ci, w.co);
-              const p2 = priceOf(r2.pdp);
-              if (p2) {
-                pdpStr = p2;
-                r = { ...r2, cal: r2.cal ?? r.cal };
-              }
-            }
-          }
-          if (!r.state && !r.pdp && !r.cal) throw new Error("không bắt được nguồn nào");
-          if (r.cal) hasCalendar++;
-          if (pdpStr) hasPrice++;
-          items.push({
-            source: "airbnb-listing",
-            sourceId: id,
-            kind: "listing",
-            fetchedAt: new Date().toISOString(),
-            payload: { url: r.url, deferredState: r.state, pdpSections: r.pdp, calendar: r.cal },
-            meta: {
-              discoverySnapshot: dirs[dirs.length - 1],
-              hasState: !!r.state,
-              hasPdp: !!r.pdp,
-              hasCalendar: !!r.cal,
-              hasPrice: !!pdpStr,
-            },
-          });
+      batch = todo.slice(0, BATCH);
+      todoSize = todo.length;
+      const run = await collectBatch({
+        batch,
+        load: fetchOnce,
+        fromIdFile: Boolean(idFile),
+        idSource,
+        defaultCi,
+        defaultCo,
+        log,
+        onCaptured: (id) => {
           doneIds.add(id);
-          log(
-            `[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${pdpStr ?? "—"}`,
-          );
-        } catch (err) {
-          failed++;
-          log(`[${i + 1}/${batch.length}] ${id}: FAIL ${err instanceof Error ? err.message : err}`);
-        }
-        // checkpoint định kỳ để đứt giữa chừng không mất tiến độ
-        if ((i + 1) % 10 === 0) {
+        },
+        onCheckpoint: async () => {
           checkpoint.set("doneIds", [...doneIds]);
           await checkpoint.save();
-        }
-      }
+        },
+      });
+      items = run.items;
+      stats = run.stats;
       await browser.close();
     } catch (err) {
       await browser.close().catch(() => {});
@@ -190,18 +147,259 @@ export const airbnbListing: Collector = {
 
     checkpoint.set("doneIds", [...doneIds]);
     const remaining = ids.size - doneIds.size;
+    const seconds = Math.round(stats.wallMs / 1000);
     return {
       items,
       coverage: {
         discovered: ids.size,
         captured: items.length,
-        failed,
+        failed: stats.errors,
         methods: { roomsPage: batch.length },
         notes: [
-          `batch ${batch.length}/${todo.length} còn lại; còn ${remaining} id cho lần chạy sau`,
-          `calendar: ${hasCalendar}/${items.length} · giá: ${hasPrice}/${items.length} (retry window: ${retried})`,
+          `batch ${batch.length}/${todoSize} còn lại; còn ${remaining} id cho lần chạy sau`,
+          `calendar: ${stats.hasCalendar}/${items.length} · giá: ${stats.hasPrice}/${items.length} (retry window: ${stats.priceRetried})`,
+          // Số đo của nấc thử — chỉ để đọc; số dùng để quyết định tính lại từ bản thô và log.
+          ...(idFile
+            ? [
+                `nấc thử: đã thử ${stats.attempted}/${batch.length} căn · còn sống ${items.length} · đã rời ${stats.gone} · trống ${stats.empty} (nạp lại ${stats.emptyRetried}) · lỗi ${stats.errors}`,
+                `thời gian: ${(stats.wallMs / 1000 / Math.max(1, stats.attempted)).toFixed(1)} giây/căn (${seconds} s cho ${stats.attempted} căn)`,
+              ]
+            : []),
+          ...(stats.stoppedForErrors
+            ? [`DỪNG: lỗi đạt 10% quy mô lượt sau ${stats.attempted} căn — không lách`]
+            : []),
+          ...(stats.blockedAt
+            ? [`DỪNG: nguồn chặn tại căn ${stats.blockedAt} (${stats.blockedDetail}) — không lách`]
+            : []),
         ],
       },
     };
   },
 };
+
+const priceOf = (pdp: unknown): string | null => {
+  // Hai variant quan sát được: structuredDisplayPrice có "discountedPrice",
+  // hoặc primaryLine chỉ có "price"/"priceString" (đều là "640.000 ₫").
+  const s = String(JSON.stringify(pdp ?? null));
+  const m = s.match(/"(?:discountedPrice|priceString|price)":"([\d.,\s]+₫[^"]{0,8})"/);
+  return m ? m[1] : null;
+};
+
+/** Tìm 2 đêm liền kề còn trống đầu tiên trong calendar (từ hôm nay +7). */
+const firstWindow = (cal: unknown): { ci: string; co: string } | null => {
+  const months = (cal as any)?.data?.node?.pdpAvailabilityCalendar?.calendarMonths ?? [];
+  const days = ([] as any[]).concat(...months.map((m: any) => m.days ?? []));
+  const minDate = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  for (let i = 0; i + 1 < days.length; i++) {
+    if (days[i].available && days[i + 1].available) {
+      if (days[i].calendarDate >= minDate) {
+        return { ci: days[i].calendarDate, co: days[i + 1].calendarDate };
+      }
+    }
+  }
+  return null;
+};
+
+// ---- Nấc 1 (claudedp-2911-5): hàng đợi từ tệp ID, phân loại trang, luật dừng, số đo ----
+
+/** Trang căn đã nạp: ba nguồn bắt được, mã trạng thái và tiêu đề của tài liệu chính. */
+export type LoadedPage = {
+  url: string;
+  state: unknown;
+  pdp: unknown;
+  cal: unknown;
+  status: number | null;
+  title: string;
+};
+
+export type LoadPage = (id: string, ci: string, co: string) => Promise<LoadedPage>;
+
+/** Kết quả phân loại một trang căn. «chan» = nguồn chặn: dừng cả lượt, không lách. */
+export type PageOutcome = "chan" | "song" | "daRoi" | "trong";
+
+/** Số đo một lượt — mẫu số của bốn số đo nấc 1 (còn sống, giây/căn, có lịch, có giá). */
+export type RunStats = {
+  /** Số căn đã thử (căn đã rời, căn trống, căn lỗi đều tính). */
+  attempted: number;
+  /** Nguồn trả 404/410: căn đã rời. */
+  gone: number;
+  /** Trang 200 không có dữ liệu căn sau một lần nạp lại. */
+  empty: number;
+  /** Số lần nạp lại vì trang 200 chưa có dữ liệu căn. */
+  emptyRetried: number;
+  /** Lỗi mạng, thời gian chờ, trình duyệt chết — tính vào luật dừng. */
+  errors: number;
+  stoppedForErrors: boolean;
+  blockedAt: string | null;
+  blockedDetail: string | null;
+  /** Tổng thời gian của các căn đã thử: gồm chờ nhịp, jitter và nạp trang. */
+  wallMs: number;
+  hasCalendar: number;
+  hasPrice: number;
+  priceRetried: number;
+};
+
+const emptyStats = (): RunStats => ({
+  attempted: 0,
+  gone: 0,
+  empty: 0,
+  emptyRetried: 0,
+  errors: 0,
+  stoppedForErrors: false,
+  blockedAt: null,
+  blockedDetail: null,
+  wallMs: 0,
+  hasCalendar: 0,
+  hasPrice: 0,
+  priceRetried: 0,
+});
+
+/** Đọc tệp danh sách ID: một ID mỗi dòng, bỏ dòng trống và dòng trùng, giữ thứ tự. ID của nguồn là
+ *  chuỗi số — dòng nào khác số là lỗi nhập, dừng ở đây trước khi gọi nguồn. */
+export function parseIdList(text: string): string[] {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  text.split(/\r?\n/u).forEach((raw, i) => {
+    const id = raw.trim();
+    if (!id) return;
+    if (!/^\d+$/u.test(id)) {
+      throw new Error(`danh sách ID dòng ${i + 1}: không phải mã số («${id.slice(0, 40)}»)`);
+    }
+    if (!seen.has(id)) {
+      seen.add(id);
+      ids.push(id);
+    }
+  });
+  return ids;
+}
+
+// Tiêu đề của trang thử thách/phản đối mà nguồn trả khi nghi ngờ tự động hoá (200, không có dữ liệu căn).
+const BLOCKED_TITLE = /pardon our interruption|access denied|unusual activity|captcha|request blocked|too many requests/iu;
+
+/** Phân loại một trang căn. Chặn xét trước hết: 403/429 hay trang thử thách là «chan» dù có bắt được nguồn.
+ *  Còn lại: bắt được nguồn nào → «song»; 404/410 → «daRoi»; trang thường mà không có dữ liệu → «trong». */
+export function classifyPage(status: number | null, hasSource: boolean, title: string): PageOutcome {
+  if (status === 403 || status === 429 || BLOCKED_TITLE.test(title)) return "chan";
+  if (hasSource) return "song";
+  if (status === 404 || status === 410) return "daRoi";
+  return "trong";
+}
+
+/** Luật dừng của lượt theo tệp ID: lỗi đạt 10% quy mô lượt (làm tròn lên, ít nhất 1) thì dừng. */
+export function shouldStopOnErrors(errors: number, batchSize: number): boolean {
+  return batchSize > 0 && errors >= Math.max(1, Math.ceil(0.1 * batchSize));
+}
+
+const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal);
+
+/**
+ * Thu từng căn của một batch. `load` là hàm nạp một trang (thật: goto + bắt 3 nguồn; test: trang giả).
+ * Hai lối:
+ *  - hàng đợi cũ (snapshot tìm kiếm): trang không có nguồn nào tính là lỗi, chạy hết batch — như trước.
+ *  - theo tệp ID (nấc 1): phân loại căn đã rời / trống / chặn; lỗi đạt 10% hay gặp chặn thì dừng và
+ *    giữ các căn đã thu. Căn đã rời, căn trống KHÔNG tính là lỗi — chúng là số đo «còn sống».
+ */
+export async function collectBatch(args: {
+  batch: string[];
+  load: LoadPage;
+  fromIdFile: boolean;
+  /** Giá trị ghi vào meta.discoverySnapshot: tên snapshot tìm kiếm, hoặc `id-file:<tệp>`. */
+  idSource: string;
+  defaultCi: string;
+  defaultCo: string;
+  log: (...a: unknown[]) => void;
+  /** Gọi ngay khi một căn được ghi vào items (để checkpoint định kỳ thấy đủ). */
+  onCaptured?: (id: string) => void;
+  /** Mỗi 10 căn, kể cả căn lỗi. */
+  onCheckpoint?: () => Promise<void>;
+  now?: () => number;
+}): Promise<{ items: RawItem[]; stats: RunStats }> {
+  const { batch, load, fromIdFile, idSource, defaultCi, defaultCo, log } = args;
+  const now = args.now ?? Date.now;
+  const items: RawItem[] = [];
+  const stats = emptyStats();
+
+  for (let i = 0; i < batch.length; i++) {
+    const id = batch[i];
+    const t0 = now();
+    stats.attempted = i + 1;
+    let stop = false;
+    try {
+      let r = await load(id, defaultCi, defaultCo);
+      let pdpStr = priceOf(r.pdp);
+      if (fromIdFile && !hasSource(r) && r.status === 200) {
+        // Trang thường mà chưa thấy dữ liệu căn: nạp lại đúng một lần cho qua lúc chậm,
+        // rồi mới kết luận «trống».
+        stats.emptyRetried++;
+        r = await load(id, defaultCi, defaultCo);
+        pdpStr = priceOf(r.pdp);
+      }
+      if (fromIdFile) {
+        const outcome = classifyPage(r.status, hasSource(r), r.title);
+        if (outcome === "chan") {
+          stats.blockedAt = id;
+          stats.blockedDetail = `${r.status ?? "?"} · ${r.title}`;
+          log(`[${i + 1}/${batch.length}] ${id}: DỪNG — nguồn chặn (${stats.blockedDetail})`);
+          stop = true;
+        } else if (outcome !== "song") {
+          if (outcome === "daRoi") stats.gone++;
+          else stats.empty++;
+          log(
+            `[${i + 1}/${batch.length}] ${id}: ${outcome === "daRoi" ? "đã rời" : "trống"} (${r.status ?? "?"} · ${r.title})`,
+          );
+        }
+        if (stop || outcome !== "song") {
+          stats.wallMs += now() - t0;
+          if (stop) break;
+          continue;
+        }
+      } else if (!hasSource(r)) {
+        throw new Error("không bắt được nguồn nào");
+      }
+      if (!pdpStr && r.cal) {
+        // window mặc định hết chỗ → thử window available từ calendar
+        const w = firstWindow(r.cal);
+        if (w) {
+          stats.priceRetried++;
+          const r2 = await load(id, w.ci, w.co);
+          const p2 = priceOf(r2.pdp);
+          if (p2) {
+            pdpStr = p2;
+            r = { ...r2, cal: r2.cal ?? r.cal };
+          }
+        }
+      }
+      if (r.cal) stats.hasCalendar++;
+      if (pdpStr) stats.hasPrice++;
+      items.push({
+        source: "airbnb-listing",
+        sourceId: id,
+        kind: "listing",
+        fetchedAt: new Date().toISOString(),
+        payload: { url: r.url, deferredState: r.state, pdpSections: r.pdp, calendar: r.cal },
+        meta: {
+          discoverySnapshot: idSource,
+          hasState: !!r.state,
+          hasPdp: !!r.pdp,
+          hasCalendar: !!r.cal,
+          hasPrice: !!pdpStr,
+        },
+      });
+      args.onCaptured?.(id);
+      log(`[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${pdpStr ?? "—"}`);
+    } catch (err) {
+      stats.errors++;
+      log(`[${i + 1}/${batch.length}] ${id}: FAIL ${err instanceof Error ? err.message : err}`);
+      if (fromIdFile && shouldStopOnErrors(stats.errors, batch.length)) {
+        stats.stoppedForErrors = true;
+        log(`DỪNG: lỗi ${stats.errors}/${batch.length} đạt 10% quy mô lượt — không lách, hỏi người giao`);
+        stop = true;
+      }
+    }
+    stats.wallMs += now() - t0;
+    if (stop) break;
+    // checkpoint định kỳ để đứt giữa chừng không mất tiến độ
+    if ((i + 1) % 10 === 0) await args.onCheckpoint?.();
+  }
+  return { items, stats };
+}
