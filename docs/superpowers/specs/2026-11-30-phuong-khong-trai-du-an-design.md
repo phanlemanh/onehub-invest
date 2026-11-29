@@ -46,6 +46,24 @@ Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại g
 Hiệu năng: tập dự án gốc tính trong hàm chỉ cho các tin trong phạm vi (đi `parent_id` trên đúng các nút được trỏ tới), không gọi view
 `offer_project` từng tin (105 ghi lời gọi từng tin chạy quá 130 giây). Chạy thử đo thời gian lời gọi toàn S03 trước và sau.
 
+
+Sơ đồ luật (Hỏi-1, Hỏi-2, Hỏi-3 gắn ở nhánh tương ứng):
+
+```mermaid
+flowchart TD
+  A[Tin S03, khu vực G trên cột] --> B{Tin có đúng một dự án<br/>và dự án khai vùng?}
+  B -- không --> K[Giữ G — luật 102]
+  B -- có --> C{G trống?}
+  C -- có --> K
+  C -- không --> D{Tỉnh của G thuộc tỉnh dự án?}
+  D -- có --> K2[Giữ G — kể cả khác phường dự án · Hỏi-3]
+  D -- không: trái tỉnh --> E{Đúng một phường kế thừa?}
+  E -- có --> F[Cột = phường kế thừa · Hỏi-1 · 20 tin]
+  E -- không --> G2{Dự án trọn một tỉnh?}
+  G2 -- có --> H[Cột = tỉnh dự án · Hỏi-2 · 8 tin]
+  G2 -- không --> I[Cột trống, nhãn giữ G]
+```
+
 ## 3. Lý do đếm được trên Ops
 
 Kiểm mới `s03-phuong-trai-du-an` trong `pipeline/sql/450_dq_checks.sql` (khuôn `s03-floor-fill`: xoá dòng cũ cùng tên, ghi một dòng
