@@ -21,7 +21,7 @@ import pg from "pg";
 import { resolveContext, resetContextCache } from "../src/agents/context-resolver.js";
 import { enrichTextAgent, buildEnrichInput, parseEnrichOutput } from "../src/agents/enrich-text.js";
 import { runEnrich, type GiaoDich, type LlmFn } from "../src/enrich/run.js";
-import { dongTongKet, maThoat } from "../src/enrich/tong-ket.js";
+import { dongChuyenThe, dongTongKetLuot, maThoat } from "../src/enrich/tong-ket.js";
 import { runAgent } from "../src/runtime/loop.js";
 import { LoiCauHinhModel, LoiThieuKhoa, khoaThieuAgent, modelCuaAgent, taoTran, tranTuArgv, uocTokenVao, type Tran } from "../src/runtime/model-agent.js";
 
@@ -39,12 +39,12 @@ const taoLlm = (gateway: string, tran: Tran): LlmFn => async (text, ctx) => {
   try {
     const r = await runAgent(enrichTextAgent, vao);
     tran.ghi(r.usage.inputTokens ?? uocTokenVao(vao), r.usage.outputTokens);
-    return { result: parseEnrichOutput(r.output), model: r.model, tracePath: r.tracePath };
+    return { result: parseEnrichOutput(r.output), model: r.model, tracePath: r.tracePath, prompt: vao };
   } catch (e) {
     if (e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa) throw e;
     tran.ghi(uocTokenVao(vao), 0);
     console.log(`  ✗ LLM: ${e instanceof Error ? e.message.slice(0, 80) : "?"}`);
-    return { result: null, model: gateway, tracePath: null, loi: e instanceof Error ? e.name : "Error" };
+    return { result: null, model: gateway, tracePath: null, loi: e instanceof Error ? e.name : "Error", prompt: vao };
   }
 };
 
@@ -78,7 +78,8 @@ async function main() {
   };
 
   try {
-    const { routed, summary, dem } = await runEnrich({
+    // NB10: đề xuất có căn cứ tự áp là ghi tạm (lô, cờ chưa đo, hạn đo bù) khi phiếu độc lập và ô mở — cổng ở runEnrich.
+    const { routed, summary, dem, chuyenThe, ghiTam } = await runEnrich({
       client: c, runId, dry: DRY, limit: Number.isFinite(LIMIT) ? LIMIT : 50, offerIds: OFFERS,
       llm, resolve: resolveContext, giaoDich, tran,
     });
@@ -93,9 +94,11 @@ async function main() {
         `offers: ${routed.length} | áp thẳng (E1): ${summary.direct} | có căn cứ: ${summary.corroborated}` +
           ` | chờ duyệt: ${summary.review} | xung đột E1/LLM: ${summary.xungDot}`,
       );
+      // Chế độ dry không ghi nên chuyenThe = 0; đếm từ đề xuất đã định tuyến (trungLuat) — S4-r1 t1/t3.
+      console.log(dongChuyenThe(routed.flat().filter((r) => r.trungLuat).length));
       return;
     }
-    for (const dong of dongTongKet(dem)) console.log(dong);
+    for (const dong of dongTongKetLuot(dem, chuyenThe, ghiTam)) console.log(dong);
     process.exitCode = maThoat(dem);
   } finally {
     await c.end();
