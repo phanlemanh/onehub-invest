@@ -1,0 +1,33 @@
+{
+ "feature_plain": "Máy chỉ được tự ghi tạm khi model đọc tin mà không được «nhắc bài» — phép kiểm nhìn thẳng vào giá trị luật đã đọc (mã toà, loại hình) chứ không dò theo một danh sách nhãn có thể bị sửa mà không ai hay.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ coi phiếu của model là không độc lập khi mã toà luật đã đọc xuất hiện ở phần bối cảnh của lời nhắc, dù đi dưới nhãn nào."},
+  {"id":"AC-2","p":"Sẽ làm như vậy với loại hình: mã loại hoặc cụm chữ luật đã khớp (vd «chung cư») nằm ở bối cảnh thì phiếu không độc lập."},
+  {"id":"AC-3","p":"Sẽ vẫn coi phiếu là độc lập khi giá trị chỉ nằm trong chính chữ tin — model đọc nguồn chứ không chép đáp án."},
+  {"id":"AC-4","p":"Sẽ so theo nguyên chữ: «S7» không bị bắt nhầm trong «S70», còn viết hoa hay thường, có dấu theo kiểu nào vẫn bị bắt."},
+  {"id":"AC-6","p":"Sẽ chặn ghi tạm thật ở lượt làm giàu đêm khi lời nhắc mang đáp án, và giữ nguyên ghi tạm như hiện nay khi không mang."},
+  {"id":"AC-8","p":"Sẽ in số đo trên toàn bộ tin bán S03/S05 của máy thu (đọc, không ghi): bao nhiêu phiếu bị chặn theo từng lý do, và chứng rằng không tin nào bị chặn oan vì không tách được chữ tin."}
+ ],
+ "wont_do": [
+  {"id":"AC-5","p":"Sẽ KHÔNG coi phiếu là độc lập khi lời nhắc rỗng, vắng, hay máy không tách được đâu là chữ tin — không biết thì không ghi."},
+  {"id":"AC-7","p":"Sẽ KHÔNG để bài kiểm lặp lại danh sách của chính mã: các ca kiểm viết riêng trong tệp test, và gỡ phần kiểm giá trị đi thì bài kiểm phải đỏ."},
+  {"id":"OOS-1","p":"KHÔNG chấm lại hai lô ghi tạm đã áp 28/11 (110 toà, 187 loại hình) — chúng ghi trước khi có phiếu độc lập và đã có hạn đo bù 12/12."},
+  {"id":"OOS-2","p":"KHÔNG đụng lượt đọc toàn bộ — đường đó không dùng phiếu thứ hai."},
+  {"id":"OOS-3","p":"KHÔNG đổi lời nhắc gửi model hay luật đọc tin."},
+  {"id":"OOS-4","p":"KHÔNG ghi gì vào DB máy thu: không migration, phép đo chỉ đọc."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Ba loại đáp án của luật — mã toà, mã loại hình, cụm chữ loại hình — mỗi loại có ca chặn và ca đối chứng (AC-1, AC-2)."},
+  {"i":1,"p":"Bốn chỗ giá trị có thể nằm — chỉ trong chữ tin, chỉ bối cảnh, cả hai, không đâu (AC-1 đến AC-3)."},
+  {"i":2,"p":"Ba kiểu so dễ sai — dính vào chữ dài hơn, hoa thường, kiểu dấu (AC-4)."},
+  {"i":3,"p":"Các dạng lời nhắc bất thường — rỗng, vắng, không tách được chữ tin, mang nhãn cũ (AC-5)."},
+  {"i":4,"p":"Đường thật: lượt làm giàu đêm và dữ liệu máy thu (AC-6, AC-8); bài kiểm độc lập với mã (AC-7)."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Lý do không chấm lại hai lô cũ ghi chưa đúng; đã viết lại: hai lô ấy chưa bao giờ được tính là phiếu độc lập, chỉ còn 2 đề xuất mang dấu độc lập và phép đo cuối sẽ dựng lại, so khớp chúng."},
+  {"i":1,"p":"Cách tách chữ tin khỏi lời nhắc được ghi là «lối duy nhất» trong khi còn lối khác; đã ghi rõ lối kia kiểm bộ dựng chứ không kiểm lời nhắc thật sự gửi đi, nên bị loại."},
+  {"i":2,"p":"Căn cứ của «không tách được thì không độc lập» trích sai câu; đã đổi sang câu quyết của ROADMAP mục 63: chỉ tự ghi khi đủ điều kiện hai phiếu độc lập."},
+  {"i":3,"p":"Phép đo cuối chưa bắt được ca chặn oan hàng loạt; đã thêm đếm theo từng lý do và ngưỡng 0 cho «không tách được» và «rỗng»."},
+  {"i":4,"p":"Phần lấy cụm chữ loại hình ở lượt đêm chưa có ca trên dữ liệu thật; đã chuyển ca đột biến sang kiểm lượt đêm và đếm cụm tách đúng trên máy thu."}
+ ]
+}
