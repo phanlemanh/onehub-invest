@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: fa40335fd118dc3033b65aba65e769865c2ef8bb
-human_signoff:
+human_signoff: Mạnh 2026-11-29
 ---
 
 # Evidence Report: trang-tin-nhieu-ten-quet-toan-bang

@@ -5,7 +5,7 @@ slug: trang-tin-nhieu-ten-quet-toan-bang
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-28-trang-tin-nhieu-ten-quet-toan-bang-design.md
 approved_by: Mạnh
 approved_at: 2026-11-28
@@ -71,3 +71,5 @@ sync-cloud xong trong trần. Ghi bốn số cạnh 43,3 s.
 
 - Nhánh `fix/trang-tin-nhieu-ten-quet-toan-bang` do GS đẩy trên origin ＠8061db367.
 - Đường đo sau triển khai: GS đo `/listing/<id>` trên bản chạy thật, ghi cạnh 43,3 s.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Trang lộ trình nội bộ hiện thêm một mục «cần sửa» vì việc sửa sự cố PB22 chưa có hàng trong kế hoạch; người dùng cuối không bị ảnh hưởng.
