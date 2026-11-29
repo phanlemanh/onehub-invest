@@ -28,7 +28,10 @@ try {
   else { console.log(`PGREP KHONG THAY tiến trình giả ${gia.pid}`); loi++; }
   const cay = spawnSync(process.execPath, ["--test", join(ROOT, TEP)], { encoding: "utf8", env: process.env, timeout: 600_000 });
   const p = dem(cay.stdout, "pass"), f = dem(cay.stdout, "fail"), s = dem(cay.stdout, "skipped");
-  if (cay.status === 0 && p === 2 && f === 0 && s === 0) console.log("ban cay: 2 pass · 0 fail · 0 skip");
+  // đếm THEO TÊN CA (GS phán 29/11): hai ca của HT46 phải pass; hàng xếp chồng thêm ca vào cùng tệp không làm probe đỏ
+  const CA = ["2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thường", "snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id"];
+  const qua = CA.filter((c) => cay.stdout.split("\n").some((l) => l.startsWith("✔ ") && l.includes(c)));
+  if (cay.status === 0 && qua.length === CA.length && f === 0 && s === 0) console.log(`ban cay: 2 ca HT46 pass · 0 fail · 0 skip (tổng ${p} pass)`);
   else if (s > 0) { console.log(`BAN CAY BO QUA: ${s} ca skip (DB?)`); loi++; }
   else { console.log(`BAN CAY DO: thoát ${cay.status} · pass ${p} · fail ${f}\n${cay.stdout.slice(-1200)}`); loi++; }
   writeFileSync(banCu, execFileSync("git", ["-C", ROOT, "show", `${GHIM}:${TEP}`], { encoding: "utf8" }));

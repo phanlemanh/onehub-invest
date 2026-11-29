@@ -7,21 +7,21 @@ evals:
     layer: backend-effect
     cmd: config:executors.test.ht46_e2e
     paths: [pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, scripts/thu-duoi-s06.sh, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/e2e-khi-quet-du-song.mjs]
-    expected: "exit 0; 'tien trinh gia song: pgrep that thay pid <n>'; 'ban cay: 2 pass · 0 fail · 0 skip'; 'doi chung 2beb7d6ba + pgrep gia: 2 pass (nguyen nhan la nhuong luot)'; 'ban 2beb7d6ba: do o «snapshot C mới thật phải được nạp» (dung chieu do)'; cuối 'E2E-CACH-LY OK'; should-NOT-fire: 'BAN CAY DO', 'BAN CAY BO QUA', 'BAN CU KHONG DO', 'DOI CHUNG KHONG XANH', 'PGREP KHONG THAY', 'PROBE HONG'. Trên main 2beb7d6ba đỏ 'BAN CAY DO' khi tiến trình khớp mẫu đang sống (PL43 vòng 4, 28/11)."
+    expected: "exit 0; 'tien trinh gia song: pgrep that thay pid <n>'; 'ban cay: 2 ca HT46 pass · 0 fail · 0 skip (tổng <n> pass)' (đếm theo tên ca); 'doi chung 2beb7d6ba + pgrep gia: 2 pass (nguyen nhan la nhuong luot)'; 'ban 2beb7d6ba: do o «snapshot C mới thật phải được nạp» (dung chieu do)'; cuối 'E2E-CACH-LY OK'; should-NOT-fire: 'BAN CAY DO', 'BAN CAY BO QUA', 'BAN CU KHONG DO', 'DOI CHUNG KHONG XANH', 'PGREP KHONG THAY', 'PROBE HONG'. Trên main 2beb7d6ba đỏ 'BAN CAY DO' khi tiến trình khớp mẫu đang sống (PL43 vòng 4, 28/11)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: config:executors.test.ht46_nhuong
     paths: [pipeline/scripts/thu-duoi-nhuong-luot.test.mjs, scripts/thu-duoi-s06.sh]
-    expected: "exit 0; '✔ tiến trình thật khớp scripts/chotot-daily.sh + pgrep thật → nhường lượt, thoát 0, 0 lời gọi node'; 'so loi goi node: 0'; 'khoa chi o goc tam'; 'ℹ fail 0', 'ℹ skipped 0'; should-NOT-fire: '✖', 'THIEU DONG NHUONG LUOT', 'CO LOI GOI NODE'. Trên main tệp chưa có (đỏ: không tìm thấy tệp)."
+    expected: "exit 0; '✔ tiến trình thật khớp scripts/chotot-daily.sh + pgrep thật → nhường lượt, thoát 0, 0 lời gọi node'; 'so loi goi node: 0'; 'khoa chi o goc tam (giữ lúc hỏi pgrep: goc-tam <pid> · đã nhả khi thoát)'; 'ℹ fail 0', 'ℹ skipped 0'; should-NOT-fire: '✖', 'THIEU DONG NHUONG LUOT', 'CO LOI GOI NODE', 'KHOA KHONG O GOC TAM', 'KHOA KHONG NHA'. Trên main tệp chưa có (đỏ: không tìm thấy tệp)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: script
     cmd: config:executors.test.ht46_dot_bien
     paths: [pipeline/scripts/thu-duoi-nhuong-luot.test.mjs, scripts/thu-duoi-s06.sh, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/dot-bien-nhuong.mjs]
-    expected: "exit 0; 'ban that: test xanh · so loi goi node 0'; 'dot bien tat nhuong luot: test do (dung) · so loi goi node <n≥1>' (đỏ đúng ở thông điệp ghim THIEU DONG NHUONG LUOT — đối chứng dương cho vế 0 lời gọi node); cuối 'DOT-BIEN-NHUONG OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'BAN THAT DO'"
+    expected: "exit 0; 'ban that: test xanh · so loi goi node 0'; 'dot bien tat nhuong luot: test do (dung) · so loi goi node <n≥1>' (đỏ đúng ở thông điệp ghim THIEU DONG NHUONG LUOT — đối chứng dương cho vế 0 lời gọi node); 'dot bien khoa ve goc mac dinh: test do (dung)'; cuối 'DOT-BIEN-NHUONG OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'BAN THAT DO'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
