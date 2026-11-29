@@ -43,3 +43,11 @@ evals:
     expected: "exit 0 trên bản chép DB máy thu (db-thu.sh --chay; DATABASE_URL tới DB «oneinvest» → exit 2 «từ chối DB sống»): dòng đếm «cặp thẻ áp N · noi the-luat sau áp N · dự án cấy cho-the-luat: có · thẻ phần thêm 1 cặp: có · áp lần hai khongDoi: true · sau đảo noi the-luat 0» và PASS. Chiều đỏ đã chứng trên cùng bản chép với mã trước DA66 (luật boolean): dự án cấy ra noi, FAIL «dự án cấy bị nối không qua thẻ». Ngoài CI"
     paths: ["pipeline/noi-du-an-s09-luat.mjs", "pipeline/lib/s09-dung.mjs", "_acceptance/the-luat-s09-theo-mau-bam/probes/ban-chep.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/lib/s09-dung.mjs", "pipeline/lib/s09-danh-ba-can.mjs", "pipeline/noi-du-an-s09-luat.mjs", "pipeline/scripts/danh-ba-s09-toa.itest.mjs", "pipeline/scripts/noi-du-an-s09-luat.itest.mjs", "scripts/ops-local-dong-bang.test.mjs"]
+    expected: "exit 0; ca dữ liệu thật của bộ test pipeline (pipeline_that, khuôn HT9) trên bản chép, kích vì nhánh đổi pipeline/lib trong vùng của nó; 0 fail. Chỉ khai trần chạy 90′ cho lệnh suite hồi quy đã ghim (vòng 1 bị dừng ở trần mặc định 30′), không thêm tiêu chí"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
