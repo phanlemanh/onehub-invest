@@ -26,7 +26,8 @@ Vì sao: Nạp bù 29/11 — GS cấp 29/11: S02 hỏng 30 đêm 29/10–27/11 k
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Cấy một đêm S02 hỏng: check-freshness đỏ và có cảnh báo trong đêm đó» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Cấy một đêm S02 hỏng: check-freshness đỏ và có cảnh báo trong đêm đó
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Cấy một đêm S02 hỏng: check-freshness đỏ và có cảnh báo trong đêm đó» khi hết timebox
+- Câu hỏi phép đo trả lời: một đêm thu S02 hỏng thì sáng hôm sau (07:00 VN) `check-freshness` và lưới Độ tươi của `/ops` đã đỏ chưa, và vòng quay cũ quá 8 ngày có đỏ không?
+- Kết quả nào là SỐNG: [đề xuất] cấy một đêm S02 hỏng (thị trường mới nhất 37 giờ) thì `check-freshness` thoát 1 và hàng S02/vn `stale` (AC-2, AC-7); trên bản chép máy thu sau áp 140, S02/vn đỏ với tuổi thị trường cũ nhất và SLO 192 (AC-8).
+- Kết quả nào là CHẾT: [đề xuất] sau áp, một đêm S02 hỏng mà sáng hôm sau hàng S02/vn vẫn `fresh`, hoặc lưới `/ops` in tuổi nhỏ hơn SLO cho một hàng quá hạn.
+- Ngoài ngưỡng của vòng: «có người được báo trong đêm đó» — chờ bên gọi phép đo theo lịch (VH1 `canh-bao-day-toi-nguoi`, hay một bước cuối `scripts/airdna-daily.sh` của làn ZCode); Hỏi-1 trên thẻ.
 - Timebox: …

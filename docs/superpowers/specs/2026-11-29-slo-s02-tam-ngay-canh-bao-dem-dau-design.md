@@ -32,9 +32,14 @@ chính là `cadence_hours`, nên làm riêng từng mã thì mã sau lật mã t
   Ngưỡng 24 + 12 = 36 giờ đỏ đúng sáng hôm sau; ngưỡng 24 giờ trần sẽ đỏ oan mỗi chiều trước lượt tối.
 - `slo_hours` NULL → SLO bằng `cadence_hours`, đúng như hôm nay. Mọi nguồn khác giữ nguyên hành vi (ca so từng hàng).
 - Hàng đầu ra giữ nguyên khuôn `{code, city, last, ageHours, sloHours, status}` và tập trạng thái `fresh|stale|none|no-slo`.
-  Thêm hai khoá tuỳ chọn chỉ khi mã có hai ngưỡng: `cadenceHours` và `oldestAgeHours`, cùng `reason` khi đỏ
-  («lỡ nhịp: thị trường mới nhất 37 giờ (nhịp 24 + 12)» hoặc «vòng quay cũ: thị trường cũ nhất 929 giờ (SLO 192)»).
-  Bên đọc cũ (`/ops`, `bao-cao-ngay`, `push-ops-facts`, `isBad`) không đổi: hàng đỏ vẫn là `stale`.
+  Lưới «Độ tươi theo nguồn» của `/ops` (`app/src/components/ops/overview/objectives-grid.tsx` dòng 98–99) chỉ vẽ `ageHours` và
+  `sloHours`, không vẽ `reason`. Vì vậy với mã hai ngưỡng, **`ageHours`/`sloHours` mang đúng cặp đang quyết trạng thái**:
+  - lỡ nhịp (mới nhất > nhịp + 12): `ageHours` = tuổi mới nhất, `sloHours` = nhịp + 12 (S02: 36);
+  - không lỡ nhịp: `ageHours` = tuổi cũ nhất, `sloHours` = SLO (S02: 192) — tươi hay quá hạn theo vòng quay;
+  - cả hai cùng đỏ: cặp của lỡ nhịp (bộ thu chết là tin gấp hơn), `reason` nêu cả hai, lỡ nhịp trước.
+  Thêm ba khoá tuỳ chọn chỉ khi mã có hai ngưỡng: `newestAgeHours`, `oldestAgeHours`, `cadenceHours`; `reason` khi đỏ
+  («lỡ nhịp: thị trường mới nhất 37 giờ (nhịp 24 + 12)», «vòng quay cũ: thị trường cũ nhất 929 giờ (SLO 192)», hay cả hai
+  nối bằng «; »). Bên đọc cũ (`/ops`, `bao-cao-ngay`, `push-ops-facts`, `isBad`, `describe`) không đổi mã: lưới đọc đúng cặp số.
 - Thiếu cột `slo_hours` → ném lỗi gọi tên migration 140, như lỗi 122 hiện có. Không rơi về số cũ.
 
 **Migration 140** (`db/migrations/140_source_registry_slo_hours.sql`, số GS giữ chỗ): thêm `slo_hours integer CHECK > 0`
@@ -42,8 +47,15 @@ NULL được; đặt S02 `cadence_hours = 24`, `slo_hours = 192`; chạy lại 
 (`pipeline/sync-cloud.mjs` dòng 23), nên không có DDL cloud. `/ops` cloud đọc khối `freshness` do máy thu đẩy.
 
 **Số trên màn đổi** (đo 29/11 trên DB máy thu, chỉ đọc): ô S02/vn ở `check-freshness` và lưới «Độ tươi theo nguồn» của
-`/ops` từ «tươi — 17 giờ (SLO 840)» sang «quá hạn — vòng quay cũ: thị trường cũ nhất ≈ 929 giờ (SLO 192)». Thị trường cũ nhất
-thu 21/10; bộ thu chạy lại từ 27/11, nên ô còn đỏ khoảng 6 đêm nữa tới khi vòng quay bắt kịp. Đó là số thật, không phải lỗi.
+`/ops` từ «Tuổi 17 giờ · SLO 840 giờ · tươi» sang «Tuổi ≈ 929 giờ · SLO 192 giờ · quá hạn» (`check-freshness`: «S02/vn: quá
+hạn — 929 giờ (SLO 192 giờ)»). Thị trường cũ nhất thu 21/10; bộ thu chạy lại từ 27/11, nên ô còn đỏ khoảng 6 đêm nữa tới khi
+vòng quay bắt kịp. Đó là số thật, không phải lỗi. Vì ô sẽ tự xanh lại, phép đo dữ liệu thật (AC-8) tính trạng thái kỳ vọng từ
+hai số `max()`, `min()` đo độc lập trong cùng lệnh, không ghim «vòng quay».
+
+**Thứ tự áp** (như 122): áp 140 lên DB máy thu TRƯỚC khi checkout chính kéo main. Mã mới ném lỗi khi thiếu cột; mã cũ chạy được
+trên sổ đã áp (chỉ thêm cột, đổi hai ô của S02 — mã cũ thấy nhịp 24 làm SLO, S02 có thể đỏ «quá hạn» trong vài phút trước khi
+kéo). `push-ops-facts` bọc từng khối bằng `measure()`, nên lỗi thiếu cột chỉ làm khối `freshness` mang lỗi, không làm hỏng lượt.
+Năm thứ của hồ sơ áp ở `_acceptance/<slug>/ho-so-ap.md`.
 
 **Ngoài phạm vi** (đề nghị cho LL / hàng VH1): đẩy cảnh báo tới người. HT48 làm cho phép đo đỏ đúng đêm đầu và câu chữ đúng;
 việc có người được báo trong đêm đó cần một bên GỌI phép đo theo lịch rồi đẩy (VH1 `canh-bao-day-toi-nguoi`, hay một bước
@@ -87,4 +99,8 @@ ca `scripts/freshness-parity.test.mjs` bắt hai bản khớp từng hàng), `sc
 - **Chỉ đổi `cadence_hours` S02 về 192** (không cột mới): đỏ khi cả nước không thu 8 ngày — vẫn im 7 đêm. Trượt «đêm đầu».
 - **Chỉ đổi về 24** (HT49 một mình): đỏ đêm đầu, nhưng câu đo vẫn lấy thị trường mới nhất; vòng quay hỏng một phần (chỉ một
   thị trường thu được mỗi đêm) vẫn xanh. Trượt «SLO 8 ngày».
-- **Trạng thái mới `late`**: phải sửa mọi bên đọc tập trạng thái (UI Ops, API coverage, báo cáo). Giữ `stale` + `reason`.
+- **Trạng thái mới `late`**: sống, nhưng phải sửa mọi bên đọc tập trạng thái (UI Ops, API coverage, báo cáo) — ngoài vùng.
+- **Dẫn SLO từ nhịp × số đêm của vòng quay** (không thêm cột): sống, nhưng số đêm (⌈43/6⌉) phải là hằng trong mã hay đọc từ
+  cấu hình bộ xoay của làn ZCode; NK1 vừa gỡ hằng nhịp khỏi mã («Nhịp (SLO) đọc từ `source_registry.cadence_hours` … không
+  còn hằng trong mã»). Cả hai lối vẫn cần migration (đổi `cadence_hours` S02 là đổi dữ liệu sổ), nên không lối nào hạ được
+  hạng T3. Ba lối đặt thành Hỏi-3 trên thẻ, máy khuyên cột mới.

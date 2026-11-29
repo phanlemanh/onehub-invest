@@ -30,14 +30,17 @@ làn ZCode) — ngoài vòng này (Hỏi-1).
   `slo_hours = 192`; mọi dòng khác giữ `cadence_hours` cũ và `slo_hours` NULL (so từng dòng với ảnh chụp trước áp); lần áp
   thứ hai không đổi ô nào (băm bảng bằng nhau); chiều đỏ: chèn `slo_hours = 0` bị ràng buộc từ chối, thông điệp nêu tên ràng
   buộc.
-- **AC-2** Given sổ giả S02 nhịp 24 · SLO 192 và `airdna_markets` giả có thị trường mới nhất ở các tuổi 35, 36, 37 giờ (mọi
-  thị trường khác ≤ 100 giờ), When `readFreshness` với `now` cố định, Then 35 và 36 giờ → S02/vn `fresh`; 37 giờ → `stale` với
-  `reason` nêu «lỡ nhịp», tuổi 37 và ngưỡng 24 + 12 — ma trận viết trước, mỗi tuổi một assert; chiều đỏ: bỏ ân hạn (ngưỡng 24)
-  thì ca 35 giờ đỏ, thông điệp nêu ca.
+- **AC-2** Given sổ giả S02 nhịp 24 · SLO 192 và `airdna_markets` giả có thị trường mới nhất ở các tuổi 35, 36, 37 giờ (thị
+  trường cũ nhất 100 giờ), cộng một ô «mới nhất 37, cũ nhất 193», When `readFreshness` với `now` cố định, Then 35 và 36 giờ →
+  S02/vn `fresh` với `ageHours` 100, `sloHours` 192; 37 giờ → `stale` với `ageHours` 37, `sloHours` 36, `reason` «lỡ nhịp …»;
+  ô cả hai đỏ → `stale` với `ageHours` 37, `sloHours` 36, `reason` nêu «lỡ nhịp» trước «vòng quay» nối bằng «; » — ma trận
+  viết trước, mỗi ô một assert; hàng mang `newestAgeHours`, `oldestAgeHours`, `cadenceHours` đúng; chiều đỏ: bỏ ân hạn
+  (ngưỡng 24) thì ô 35 giờ đỏ, thông điệp nêu ô.
 - **AC-3** Given sổ giả S02 nhịp 24 · SLO 192 và `airdna_markets` giả có thị trường mới nhất 2 giờ, thị trường cũ nhất ở các
-  tuổi 191, 192, 193 giờ, When `readFreshness`, Then 191 và 192 → `fresh`; 193 → `stale` với `reason` nêu «vòng quay», tuổi
-  193 và SLO 192; hàng mang `oldestAgeHours` đúng tuổi cũ nhất, `ageHours` đúng tuổi mới nhất; chiều đỏ: đổi câu đo về
-  `max()` (thị trường mới nhất) thì ca 193 xanh, ca đỏ với thông điệp nêu `oldestAgeHours`.
+  tuổi 191, 192, 193 giờ, When `readFreshness` rồi `describe`, Then 191 và 192 → `fresh`; 193 → `stale` với `ageHours` 193,
+  `sloHours` 192, `reason` «vòng quay …», và `describe` in «S02/vn: quá hạn — 193 giờ (SLO 192 giờ)» — tức lưới `/ops` (đọc
+  `ageHours`/`sloHours`) thấy đúng cặp số bị vượt; `newestAgeHours` 2; chiều đỏ: đổi câu đo về chỉ `max()` (thị trường mới
+  nhất) thì ô 193 ra `fresh`, ca đỏ với thông điệp nêu `oldestAgeHours`.
 - **AC-4** Given sổ giả có mọi mã active hôm nay (S01, S03, S06, S08, S09, S10, S16, đọc nhịp từ migration 122) với
   `slo_hours` NULL và dữ liệu giả ở cả hai phía ngưỡng, When `readFreshness` của bản mới và của bản trước vòng (rút từ
   `git show <merge-base>:scripts/lib/freshness.mjs`), Then hai đầu ra bằng nhau từng hàng (mã, thành phố, tuổi, SLO, trạng thái)
@@ -50,16 +53,17 @@ làn ZCode) — ngoài vòng này (Hỏi-1).
 - **AC-6** Given client giả mà `source_registry` thiếu cột `slo_hours` (cả lỗi Postgres 42703 lẫn dòng trả về thiếu khoá),
   When `readFreshness` ở hai bản, Then ném lỗi đúng chuỗi «source_registry chưa có cột slo_hours — áp migration 140», không
   trả hàng nào; lỗi 122 cũ vẫn được ném khi thiếu `cadence_hours` (hai ca tách nhau).
-- **AC-7** Given schema tạm của lượt dựng từ bảng thật với S02 thị trường mới nhất 37 giờ, `real_name` và `source_ids` mang
+- **AC-7** Given schema tạm của lượt dựng `LIKE` cấu trúc bảng thật (không chép dữ liệu; sổ tạm chỉ có S02) với S02 thị trường mới nhất 37 giờ, `real_name` và `source_ids` mang
   chuỗi canh, và máy chủ HTTP local làm `WEBHOOK_URL`, When chạy CLI thật `node scripts/check-freshness.mjs --schema <tạm>
   --now <cố định>` (bản chữ và `--json`), Then thoát 1; stderr có dòng «S02/vn: quá hạn — lỡ nhịp …» nêu 37 và 24 + 12; `--json`
   có hàng S02/vn `stale` với `reason` cùng câu; webhook nhận đúng một body chứa dòng ấy; chuỗi canh có trong sổ trước khi chạy
   và vắng trong stdout, stderr, `--json`, body; chiều đỏ: S02 36 giờ thì thoát 0 và webhook không nhận gì.
 - **AC-8** Given bản chép DB máy thu hiện tại vào DB của riêng lượt rồi áp 140, When chạy `check-freshness --json` trên bản
-  chép, Then hàng S02/vn `stale` với `reason` «vòng quay», `oldestAgeHours` bằng tuổi của `min(airdna_markets.captured_at)` tính
-  độc lập trong cùng lệnh đo (29/11: ≈ 929 giờ, SLO 192), `ageHours` bằng tuổi của `max()`; trước áp, cùng bản chép cho S02/vn
-  `fresh` với SLO 840 — lệnh đo in hai số cạnh nhau; mọi hàng khác bằng nhau trước và sau áp. Lệnh không ghi DB chung của máy
-  thu.
+  chép, Then lệnh đo tính độc lập trong cùng lần chạy hai tuổi `max()` và `min()` của `airdna_markets.captured_at` rồi suy
+  trạng thái, `ageHours`, `sloHours`, lý do kỳ vọng theo đúng luật AC-2/AC-3 (36 và 192), và hàng S02/vn của CLI bằng đúng
+  kỳ vọng ấy (29/11: `min` ≈ 929 giờ > 192 → `stale`, `ageHours` ≈ 929, `sloHours` 192, «vòng quay»); trước áp, cùng bản chép
+  cho S02/vn `fresh` với SLO 840 — lệnh đo in hai dòng cạnh nhau; mọi hàng mã khác bằng nhau trước và sau áp. Lệnh không ghi
+  DB chung của máy thu.
 - **AC-9** Given `scripts/check-freshness.mjs` (chú thích đầu), `CONTEXT.md` mục «Độ tươi» và `.claude/skills/ops-check/SKILL.md`,
   When người vận hành đọc, Then biết S02 có hai ngưỡng (nhịp 24 giờ đo thị trường mới nhất + ân hạn 12 giờ, SLO 8 ngày đo thị
   trường cũ nhất), `slo_hours` NULL nghĩa là SLO = nhịp, và lời «S02 ≤ 35 ngày» không còn ở chỗ nào trong ba tệp. (judgment)
@@ -81,7 +85,8 @@ Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và th�
 ## Đường đo
 
 - «S02 lỡ một đêm thì sáng hôm sau đỏ» · ngưỡng 24 + 12 giờ, số từ ca AC-2 và CLI thật AC-7 · AC-2, AC-7.
-- «S02 vòng quay cũ quá 8 ngày thì đỏ» · số từ AC-8 trên bản chép máy thu (29/11 ≈ 929 giờ > 192) · AC-3, AC-8.
+- «S02 vòng quay cũ quá 8 ngày thì đỏ, lưới /ops in đúng tuổi cũ nhất và SLO 192» · số từ AC-8 trên bản chép máy thu (29/11 ≈ 929 giờ > 192) · AC-3, AC-8.
+- Sau áp lên máy thu (hồ sơ áp `ho-so-ap.md`, không phải AC): `check-freshness --json` trên DB chung và khối `freshness` của lượt `push-ops-facts` kế tiếp mang cùng hàng S02/vn.
 
 ## Out of scope
 
@@ -92,3 +97,5 @@ Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và th�
 - Sửa bộ thu S02 hay `pipeline/airdna-rotate.mjs` (làn ZCode).
 
 ## Notes
+
+- Áp lên máy thu: `ho-so-ap.md` (lệnh áp, số chạy thử = AC-8, sao lưu trước, cách lùi, lệnh kiểm sau). Thứ tự: áp 140 trước khi checkout chính kéo main.

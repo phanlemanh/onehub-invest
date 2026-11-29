@@ -17,7 +17,7 @@ evals:
     executor: test
     cmd: config:executors.test.nk_db
     paths: [scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
-    expected: "exit 0; ma trận 'HT48-AC-2 nhịp S02: 35 fresh · 36 fresh · 37 stale lỡ nhịp' ba assert ok và 'HT48-AC-2 chiều đỏ: bỏ ân hạn thì ca 35 giờ đỏ' ok; không skip"
+    expected: "exit 0; ma trận 'HT48-AC-2 nhịp S02' bốn ô viết trước, mỗi ô một assert ok — 35 fresh (age 100/slo 192) · 36 fresh · 37 stale (age 37/slo 36, lỡ nhịp) · cả hai đỏ (age 37/slo 36, reason lỡ nhịp; vòng quay); khoá newestAgeHours/oldestAgeHours/cadenceHours đúng; 'HT48-AC-2 chiều đỏ: bỏ ân hạn thì ô 35 đỏ' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E3
@@ -25,7 +25,7 @@ evals:
     executor: test
     cmd: config:executors.test.nk_db
     paths: [scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
-    expected: "exit 0; ma trận 'HT48-AC-3 SLO vòng quay S02: 191 fresh · 192 fresh · 193 stale' ba assert ok, hàng mang oldestAgeHours và ageHours đúng; 'HT48-AC-3 chiều đỏ: câu đo max() thì ca 193 đỏ, thông điệp nêu oldestAgeHours' ok; không skip"
+    expected: "exit 0; ma trận 'HT48-AC-3 SLO vòng quay S02' ba ô viết trước ok — 191 fresh · 192 fresh · 193 stale (age 193/slo 192, vòng quay); describe in đúng «S02/vn: quá hạn — 193 giờ (SLO 192 giờ)»; 'HT48-AC-3 chiều đỏ: câu đo chỉ max() thì ô 193 đỏ, thông điệp nêu oldestAgeHours' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E4
@@ -65,7 +65,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht48_may_thu
     paths: [db/migrations/140_source_registry_slo_hours.sql, scripts/lib/freshness.mjs, _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs]
-    expected: "exit 0; dòng 'TRUOC S02/vn fresh slo=840' và 'SAU S02/vn stale ly_do=vong-quay oldest=<n> min_doc_lap=<n> slo=192' với hai số oldest bằng nhau, ageHours bằng tuổi max(); dòng 'KHAC 0' (mọi hàng khác bằng nhau trước/sau); chiều đỏ trong cùng lệnh: probe tự đổi slo_hours S02 về 10000 trên bản chép thì dòng SAU ra fresh và probe in 'DO-CHUNG ok'; DB chung không bị ghi (đếm dòng source_registry DB chung trước/sau bằng nhau)"
+    expected: "exit 0; dòng 'TRUOC S02/vn fresh slo=840'; dòng 'KY-VONG' suy từ max()/min() đo độc lập theo luật 36/192 và dòng 'SAU' của CLI bằng nhau từng trường (status, ageHours, sloHours, ly_do); dòng 'KHAC 0' (mọi hàng mã khác bằng nhau trước/sau); chiều đỏ trong cùng lệnh: probe đổi slo_hours S02 về 10000 trên bản chép thì kỳ vọng và CLI cùng đổi và probe in 'DO-CHUNG ok'; DB chung không bị ghi (băm source_registry DB chung trước/sau bằng nhau)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E9
