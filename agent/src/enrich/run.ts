@@ -18,7 +18,7 @@ import type { Tran } from "../runtime/model-agent.js";
 import {
   llmFieldsFromEnrich, routeFields, summarizeRun, type BuildingNode, type EnrichField, type Routed,
 } from "./route.js";
-import { bamLoiNhac, phieuDocLap } from "./ghi-tam/doc-lap.js";
+import { bamLoiNhac, cumTuCanCu, xetDocLap } from "./ghi-tam/doc-lap.js";
 import { coLopGhiTam, ganLo, truongDangDung, xetHan, type LoHetHan } from "./ghi-tam/lo.js";
 import { demRong, type DemLuot } from "./tong-ket.js";
 
@@ -335,8 +335,16 @@ export async function runEnrich(opts: RunEnrichOpts): Promise<{
       held,
       inferredFields: o.loai_suy ? new Set<EnrichField>(["property_type"]) : undefined,
     });
-    // Phiếu thứ hai chỉ độc lập khi lời nhắc thật sự gửi đi không mang đáp án của luật (NB10 AC-2).
-    const docLap = llmRes?.result ? phieuDocLap(llmRes.prompt) : false;
+    // Phiếu thứ hai chỉ độc lập khi lời nhắc thật sự gửi đi không mang đáp án của luật (NB10 AC-2) — NB13: soi theo GIÁ TRỊ
+    // luật đã đọc cho chính tin này, trên phần lời nhắc ngoài đúng đoạn chữ tin mà buildEnrichInput đã nhét.
+    const xet = llmRes?.result
+      ? xetDocLap(llmRes.prompt, {
+        tin: text.slice(0, 500),
+        block_raw: [ctx.buildingHint],
+        property_type: [ctx.propertyType, cumTuCanCu(ctx.typeBasis)],
+      })
+      : null;
+    const docLap = xet?.docLap ?? false;
     const rs = congGhiTam(rsGoc, { docLap, oDung });
     routed.push(rs);
     if (opts.dry) continue;
@@ -344,7 +352,7 @@ export async function runEnrich(opts: RunEnrichOpts): Promise<{
     const evidence = {
       text: catChu(text, 300), group_name: o.group_name,
       matchedBy: ctx.matchedBy, projectSlug: ctx.projectSlug,
-      ...(llmRes ? { doc_lap: docLap, loi_nhac_bam: bamLoiNhac(llmRes.prompt) } : {}),
+      ...(llmRes ? { doc_lap: docLap, ...(xet ? { doc_lap_ly_do: xet.lyDo } : {}), loi_nhac_bam: bamLoiNhac(llmRes.prompt) } : {}),
     };
     const llmMeta = llmRes?.result
       ? { model: llmRes.model, confidence: llmRes.result.confidence ?? null, tracePath: llmRes.tracePath }
