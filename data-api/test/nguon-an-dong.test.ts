@@ -199,6 +199,46 @@ test("PB10-AC-2 đối chứng: sổ hợp lệ thì cùng 27 đường mở và
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
+// ── AC-4: sổ hợp lệ, bộ lọc «không lọc» trên 4 đường của ma trận PB7 ─────────────────────────────────────────────────
+// Ô này đặt ở test PB10, không thêm vào ma trận đã ký của PB7 (Mạnh «sửa» ở Cổng Phạm vi 28/11).
+// Tin cấy mang khoá xếp đầu theo listingKey nên tin bán/thuê dài (S02, S08, S06) nằm trên trang đầu (limit=200) nếu lọt.
+// rent_st: khoá là HMAC, tin ngắn hạn cấy tìm bằng phân trang hết bảng listings (~1k dòng). Không kind KHÔNG đòi đối chứng
+// ngắn hạn: phân trang hết tập ghép ~160k dòng quá đắt cho một ca test.
+const DUONG_AC4 = [
+  { ten: "khong-kind", q: "", dc: [DC_BAN, DC_THUE], ngan: false },
+  { ten: "sale", q: "kind=sale&", dc: [DC_BAN], ngan: false },
+  { ten: "rent_lt", q: "kind=rent_lt&", dc: [DC_THUE], ngan: false },
+  { ten: "rent_st", q: "kind=rent_st&", dc: [], ngan: true },
+] as const;
+
+test("PB10-AC-4 nguồn ẩn vắng ở đường không lọc", async () => {
+  const loi: string[] = [];
+  let so = 0;
+  for (const d of DUONG_AC4) {
+    const duong = `/v1/listings?${d.q}limit=200`;
+    const ds: any[] = [];
+    for (let off = 0; ; off += 200) {
+      const r = await appThat.request(`${duong}&offset=${off}`);
+      if (r.status !== 200) { loi.push(`PB10 đường không lọc không mở: ${d.ten} (${r.status})`); break; }
+      const trang = ((await r.json()) as any).data ?? [];
+      ds.push(...trang);
+      if (!d.ngan || trang.length < 200 || off > 5000) break; // chỉ rent_st phân trang hết
+    }
+    const vanBan = JSON.stringify(ds);
+    for (const [nguon, oid] of Object.entries(AN)) {
+      if (vanBan.includes(oid) || ds.some((x) => x.originatingSystemName === nguon)) loi.push(`PB10 nguồn ẩn lọt ở không lọc: ${nguon} ở ${d.ten}`);
+    }
+    const khoa = new Set(ds.map((x) => x.listingKey));
+    for (const k of d.dc) if (!khoa.has(k)) loi.push(`PB10 đối chứng S06 vắng ở không lọc: ${d.ten} (${k})`);
+    if (d.ngan && !ds.some((x) => x.kind === "rent_st" && x.listingTitle === `PB10 Căn ngắn hạn ${HAT}`)) {
+      loi.push(`PB10 đối chứng ngắn hạn vắng ở không lọc: ${d.ten}`);
+    }
+    so++;
+  }
+  assert.equal(so, 4, "PB10 ma trận AC-4 thiếu ô");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
 // ── AC-5: không lan ────────────────────────────────────────────────────────────────────────────────────────────────
 test("PB10-AC-5 sổ hỏng không lan sang route khác", async () => {
   const { taoApp } = await import("../src/app.js");

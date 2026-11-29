@@ -7,6 +7,8 @@
 //              đúng 6 ô viết trước.
 //   bo-kiem  — kiemNguonAn trả nguyên đầu vào khi là mảng, [] khi không: PB10-AC-1 đỏ, «PB10 sổ hỏng được nhận: <trạng thái>»
 //              đúng 8 lần.
+//   bo-loc   — điều kiện nguồn bị bỏ khỏi tập ghép (sổ vẫn hợp lệ): PB10-AC-4 đỏ, «PB10 nguồn ẩn lọt ở không lọc: <S0x> ở
+//              <đường>» ở ba ô có tin bán/thuê dài (khong-kind: S02, S08 · sale: S02 · rent_lt: S08).
 // In mỗi ô một dòng JSON, cuối «pha: đủ <n> ô» (thoát 0) hoặc «pha: ô <tên> sai» (thoát 1); không cấy được → thoát 2.
 // Cuối lượt soát `git status --porcelain data-api` không đổi so đầu lượt.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -31,6 +33,9 @@ const CHOT_BO = `  void LOI_NGUON_AN; void nguon;
   const NGUON_HIEN = dieuKienNguon(Array.isArray(dsNguonAn) ? (dsNguonAn as string[]) : []);`;
 const KIEM_GOC = `  if (!Array.isArray(ds) || ds.length === 0) return null;`;
 const KIEM_BO = `  if (true) return Array.isArray(ds) ? (ds as string[]) : [];`;
+const LOC_GOC = "WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(\", \")}) AND ${NGUON_HIEN}${dieuKienBan}";
+const LOC_BO = "WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(\", \")}) AND TRUE${dieuKienBan}";
+const LOT_AC4 = [["S02", "khong-kind"], ["S08", "khong-kind"], ["S02", "sale"], ["S08", "rent_lt"]];
 
 const O = [
   { o: "goc" },
@@ -38,6 +43,9 @@ const O = [
     mong: [...HONG.map((t) => new RegExp(`PB10 nguồn ẩn mở khi sổ ${t}: `)), ...LOT.map((o) => new RegExp(`PB10 tin nguồn ẩn lọt khi sổ rỗng: ${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`))] },
   { o: "bo-kiem", tep: "src/lib/nguon-an.ts", a: KIEM_GOC, b: KIEM_BO, ca: "PB10-AC-1",
     mong: HONG.map((t) => new RegExp(`PB10 sổ hỏng được nhận: ${t}(?![a-z-])`)), dem: { re: /PB10 sổ hỏng được nhận: [a-z-]+/g, n: 8 } },
+  { o: "bo-loc", tep: "src/routes/listings.ts", a: LOC_GOC, b: LOC_BO, ca: "PB10-AC-4",
+    mong: LOT_AC4.map(([n, d]) => new RegExp(`PB10 nguồn ẩn lọt ở không lọc: ${n} ở ${d}(?![a-z_-])`)),
+    dem: { re: /PB10 nguồn ẩn lọt ở không lọc: S0\d ở [a-z_-]+/g, n: 4 } },
 ];
 
 const env = { ...process.env };
@@ -64,7 +72,7 @@ for (const o of O) {
     const fail = Number(/^ℹ fail (\d+)/m.exec(ra)?.[1] ?? -1);
     const dong = { o: o.o, rc: r.status, fail };
     let dat;
-    if (!o.tep) dat = r.status === 0 && fail === 0 && /^\s*✔ PB10-AC-2 sổ hỏng/m.test(ra);
+    if (!o.tep) dat = r.status === 0 && fail === 0 && /^\s*✔ PB10-AC-2 sổ hỏng/m.test(ra) && /^\s*✔ PB10-AC-4 /m.test(ra);
     else {
       dong.ca_do = new RegExp(`^\\s*✖ ${o.ca} `, "m").test(ra);
       dong.thieu = o.mong.filter((re) => !re.test(ra)).map(String);
