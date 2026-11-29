@@ -34,3 +34,12 @@ Vì sao: Đo 09/11: mã toà duy nhất trong danh bạ cho thêm khoảng 390 t
 ## Quyết định Cổng Đáng
 
 Mạnh, 10/11, ở phiên giám sát đợt (sổ đợt h-20261110T142001Z-142, giám sát chuyển nguyên văn): «Build cả bốn» (Cổng Đáng DV2–DV5) và «ưu tiên các hạng mục liên quan đến định vị».
+
+## Đo 29/11
+
+Đo trên DB máy thu (chỉ đọc), 29/11 22:3xZ, dãy N1. Ô «Định vị» S03: 9.610 / 10.139 = 94,8% (đích MS1 ≥ 90% đã đạt).
+
+- Tin S03 chưa định vị: 529; trong đó 278 tin ghi toà (`block_raw`).
+- Khớp tên toà của danh bạ (`registry_aliases` kind `ma_nguon`/`ten` của `buildings` đang hoạt động, quy về dự án gốc): 132 tin mang mã chỉ có ở một dự án → ô lên ~9.742 / 10.139 = 96,1% (+1,3 điểm); 85 tin mang mã có ở nhiều dự án; 61 tin ghi toà không khớp tên nào.
+
+GS hoãn 29/11 (cùng DV2), lý do: đích MS1 đã đạt và hàng thêm dưới 2 điểm. Ô quyết «build» của Mạnh giữ nguyên.
