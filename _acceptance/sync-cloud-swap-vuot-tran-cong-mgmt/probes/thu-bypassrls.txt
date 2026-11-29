@@ -1,0 +1,4 @@
+lúc 2026-11-29T06:00:49.909Z
+câu thử: BEGIN; SET LOCAL statement_timeout = '10s'; CREATE ROLE ht47_thu NOLOGIN BYPASSRLS; SELECT rolname, rolbypassrls, rolcanlogin FROM pg_roles WHERE rolname = 'ht47_thu'; ROLLBACK;
+kết quả thử: OK — [{"rolname":"ht47_thu","rolbypassrls":true,"rolcanlogin":false}]
+sau ROLLBACK, pg_roles có ht47_thu: 0 dòng
