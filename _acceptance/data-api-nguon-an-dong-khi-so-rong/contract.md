@@ -5,7 +5,7 @@ slug: data-api-nguon-an-dong-khi-so-rong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-28-data-api-nguon-an-dong-khi-so-rong-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -83,3 +83,6 @@ khoá không có», AC-5 (d) bỏ ghi mã 503; AC-1, AC-3 (thông điệp đổi
 ## Notes
 
 - Nhánh `fix/data-api-nguon-an-dong-khi-so-rong` do GS tạo trên origin từ main e594ffeaf (28/11).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-2: Phép kiểm tài liệu `/openapi.json` đếm chữ trong mã nguồn chứ không đọc tài liệu thật, nên một lần sửa sai về sau có thể không bị bắt; tài liệu hiện đúng.
+  - Ngoài-3: Phép kiểm README chỉ xem có chữ «503» và mã lỗi, không kiểm hai thứ đi cùng nhau; README hiện đúng.
