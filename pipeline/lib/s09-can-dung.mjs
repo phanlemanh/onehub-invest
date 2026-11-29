@@ -10,7 +10,7 @@
 import { moiKhoa } from "./danh-ba-vat-the.mjs";
 import { khoaMa } from "./s16-danh-muc.mjs";
 import { MA_TOA, NGUON_S09 } from "./s09-danh-ba-can.mjs";
-import { docDauVaoCan } from "./s09-can-cao-tang.mjs";
+import { docDauVaoCan, tachMaCanS09 } from "./s09-can-cao-tang.mjs";
 import { theMuc } from "./s09-dung.mjs";
 
 /** Bí danh ma_nguon của căn và trục cao tầng S09 (namespace riêng, chỉ mục duy nhất source+kind+value). */
@@ -39,7 +39,11 @@ export function xepCan(toa, co) {
     if (!x.tach.ok) return { canId: x.canId, phan: "ma_hong" };
     if (!co) return { canId: x.canId, phan: "toa_chua_noi" };
     if (!toa.tron) return { canId: x.canId, phan: "toa_chua_tron" };
-    if (co.daCo.has(x.canId)) return { canId: x.canId, phan: "da_co", unitKey: co.daCo.get(x.canId) };
+    if (co.daCo.has(x.canId)) {
+      // AC-8: S16 đến sau toà chỉ có S09 — căn S09 đã đúc mà S16 không khớp vẫn ở yên, lên thẻ của toà (không đổi dữ liệu).
+      const u = co.daCo.get(x.canId);
+      return { canId: x.canId, phan: "da_co", unitKey: u, loai: co.coNguonKhac && co.chiS09?.has(u) ? "chi_s09_con_lai" : undefined };
+    }
     if (x.trung) return { canId: x.canId, phan: "trung_khoa" };
     const { tang, so } = x.tach;
     const ung = /* DOT-BIEN:bo-tim-co-san */ [...(co.theoKhoa.get(`${tang}|${so}`) ?? []), ...(co.khongTruc.get(khoaMa(x.code)) ?? [])];
@@ -74,7 +78,7 @@ export async function docCoSan(c) {
        JOIN registry_aliases a ON a.object_key = s.stack_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
       WHERE s.status = 'active' AND s.building_key = ANY($1) GROUP BY 1, 2`, [bks]);
   const theoBk = new Map(bd.map((r) => [r.bk, { bk: r.bk, toaId: r.toa_id, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(),
-    khongTruc: new Map(), daCo: new Map() }]));
+    khongTruc: new Map(), daCo: new Map(), chiS09: new Set() }]));
   const soCuaTruc = new Map();
   for (const s of ss) {
     const t = theoBk.get(s.building_key);
@@ -87,13 +91,42 @@ export async function docCoSan(c) {
     const t = theoBk.get(u.building_key);
     if (u.co_khac) t.coNguonKhac = true;
     const s09 = u.ma_s09 ? u.ma_s09.slice("danh-ba-can/".length) : null;
-    if (s09) t.daCo.set(s09, u.unit_key);
+    if (s09) { t.daCo.set(s09, u.unit_key); if (!u.co_khac) t.chiS09.add(u.unit_key); }
     const v = { u: u.unit_key, s09 };
     if (u.stack_key && u.floor != null) for (const so of soCuaTruc.get(u.stack_key) ?? []) them(t.theoKhoa, `${bo0(u.floor)}|${so}`, v);
     else for (const m of new Set((u.ma_khac ?? []).map(duoiMa))) them(t.khongTruc, m, v);
   }
   return new Map([...theoBk.values()].map((t) => [t.toaId, t]));
 }
+
+/**
+ * AC-8 (thứ tự nguồn): căn chỉ mang bí danh S09 cao tầng của các toà — để bước S16 đến sau khớp thành bí danh thay vì đúc căn thứ
+ * hai. Khoá như bước S09: `tầng|số` (căn có trục) và mã căn S09 chuẩn hoá (cho căn không trục của S16). Chỉ đọc.
+ * @param {import("pg").Client} c @param {string[]} bks
+ * @returns {Promise<Map<string, {theoKhoa: Map<string,string>, theoMa: Map<string,string>}>>}
+ */
+export async function canChiS09TheoToa(c, bks) {
+  const ra = new Map();
+  if (!bks.length || !(await c.query("SELECT to_regclass('public.v_s09_db_can_cao_tang') AS t")).rows[0].t) return ra;
+  const { rows } = await c.query(
+    `SELECT u.unit_key, u.building_key, v.ma, v.tang_ten FROM units u
+       JOIN registry_aliases a ON a.object_key = u.unit_key AND a.retired_at IS NULL AND a.source = $2 AND a.kind = 'ma_nguon'
+                              AND a.value LIKE 'danh-ba-can/%'
+       JOIN v_s09_db_can_cao_tang v ON v.can_id = substring(a.value FROM 13)
+      WHERE u.status = 'active' AND u.building_key = ANY($1)
+        AND NOT EXISTS (SELECT 1 FROM registry_aliases o WHERE o.object_key = u.unit_key AND o.retired_at IS NULL AND o.kind = 'ma_nguon'
+                          AND o.source <> $2)`, [bks, NGUON_S09]);
+  for (const r of rows) {
+    const x = tachMaCanS09(r.ma, { tangItem: r.tang_ten });
+    if (!x.ok) continue;
+    let t = ra.get(r.building_key);
+    if (!t) ra.set(r.building_key, (t = { theoKhoa: new Map(), theoMa: new Map() }));
+    if (!x.ngoaiKhuon) t.theoKhoa.set(`${x.tang}|${x.so}`, r.unit_key);
+    t.theoMa.set(khoaMa(r.ma), r.unit_key);
+  }
+  return ra;
+}
+export const boSo0 = bo0;
 
 async function chenBiDanh(c, ds) {
   let n = 0;
@@ -128,11 +161,11 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
   for (const [toaId, t] of [...toa].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const co = coSan.get(toaId) ?? null;
     const xep = xepCan(t, co);
-    const lech = { khop_nhieu: 0, lech_tang: 0, khong_co: 0, tang_ngoai_khuon: 0 };
+    const lech = { khop_nhieu: 0, lech_tang: 0, khong_co: 0, tang_ngoai_khuon: 0, chi_s09_con_lai: 0 };
     for (const x of xep) {
       ra[x.phan]++;
       if (x.phan === "bi_danh") { biDanh.push({ k: x.unitKey, v: MA_CAN(x.canId) }); co.daCo.set(x.canId, x.unitKey); }
-      else if (x.phan === "cho_the") lech[x.loai]++;
+      else if (x.phan === "cho_the" || (x.phan === "da_co" && x.loai)) lech[x.loai]++;
       else if (x.phan === "duc_moi") {
         const key = taoKhoa("unt");
         const { tang, so, ngoaiKhuon } = x.tach;
@@ -156,7 +189,7 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
       ra.toa_the++;
       ra.the_moi += await theMuc(c, THE_CAN_LECH(toaId), "S09: căn cao tầng không khớp căn có sẵn của toà",
         { nguon: NGUON_S09, loai: "can-lech", building_keys: [co.bk], so_lech_tang: lech.lech_tang, so_khong_co: lech.khong_co,
-          so_khop_nhieu: lech.khop_nhieu, so_tang_ngoai_khuon: lech.tang_ngoai_khuon });
+          so_khop_nhieu: lech.khop_nhieu, so_tang_ngoai_khuon: lech.tang_ngoai_khuon, so_chi_s09_con_lai: lech.chi_s09_con_lai });
     }
   }
   if (trucMoi.length) {

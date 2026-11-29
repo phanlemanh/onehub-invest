@@ -247,3 +247,95 @@ test("chạy lại — 0 khoá mới, 0 bí danh mới, mọi căn đã đặt n
   assert.equal(lan2.bi_danh + lan2.duc_moi + lan2.cho_the, 2, "chỉ hai căn chờ thẻ được xếp lại");
   assert.equal(lan2.da_co, lan1.bi_danh + lan1.duc_moi);
 });
+
+// ---- AC-8: chạy lại và đổi thứ tự nguồn không đổi tập căn ------------------------------------------------------------------------
+// Hai DB riêng, cùng bộ dòng: toà «E8» có S09 gói 1 (tầng 02–04) + năm căn cao tầng S09, và S16 năm căn (khuôn «toà.tầng.trục»: 02.01, 02.02, 03.01, 03.03, 04.01).
+// Mã chung (theo tầng, số): 02.01, 02.02, 03.01, 04.01 ↔ A.02.01, A.02.02, A.03.01, A.04.01. Riêng S16: 03.03 (S16 thắng cấu trúc — đúc ở cả hai thứ tự).
+// Riêng S09: A.03.05 — S16 trước: lên thẻ, không căn; S09 trước: căn đã đúc ở yên và lên thẻ của toà (luật đã khai ở AC-8).
+// Một «lượt dựng» = bước S09 gói 1 → S16 → căn S09 (thứ tự trong dung()); thứ tự NGUỒN là dữ liệu nào về trước.
+import { buocS09DanhBa } from "../lib/s09-dung.mjs";
+import { KIND_GOI_1, SOURCE_ID_DANH_MUC_GOI_1 } from "../lib/s09-danh-ba-can.mjs";
+import { buocS16 } from "../lib/s16-dung.mjs";
+
+const SLUG8 = "q43-e8n";
+const CAN16 = [["2", "E8.02.01"], ["2", "E8.02.02"], ["3", "E8.03.01"], ["3", "E8.03.03"], ["4", "E8.04.01"]];
+const CAN09 = { "02": [["q43-e8c-1", "A.02.01"], ["q43-e8c-2", "A.02.02"]], "03": [["q43-e8c-3", "A.03.01"], ["q43-e8c-4", "A.03.05"]],
+  "04": [["q43-e8c-5", "A.04.01"]] };
+
+async function napS09E8(c) {
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('q43-e8-s09', 'vn', 's09-danh-ba', '{}')`);
+  let dong = 0;
+  const ghi = (kind, sid, payload, meta = {}) => c.query(
+    `INSERT INTO stg_s09_danh_ba (snapshot_id, dong, kind, source_id, payload, meta, fetched_at) VALUES ('q43-e8-s09', $1, $2, $3, $4::jsonb, $5::jsonb, '2026-11-24T00:00:00Z')`,
+    [++dong, kind, sid, JSON.stringify(payload), JSON.stringify(meta)]);
+  await ghi(KIND_GOI_1.danhMuc, SOURCE_ID_DANH_MUC_GOI_1, { code: "200", data: [{ id: "q43-e8", name: "Q43 E8 S09", project_locations: [{ province: "Hà Nội", province_code: "01" }] }] });
+  await ghi(KIND_GOI_1.toa, "q43-e8", { code: "200", data: [{ id: "q43-e8-A", name: "E8" }] });
+  await ghi(KIND_GOI_1.tang, "q43-e8-A", { code: "200", data: Object.keys(CAN09).map((f) => ({ id: `q43-e8-A-${f}`, name: f })) }, { duAnId: "q43-e8" });
+  for (const [f, cans] of Object.entries(CAN09)) {
+    await ghi("can-cao-tang", `q43-e8-A-${f}`, { code: 200, data: cans.map(([id, code]) => ({ id, code, name: code, increment_number: 1 })) },
+      { duAnId: "q43-e8", toaId: "q43-e8-A", toaTen: "E8", tangId: `q43-e8-A-${f}`, tangTen: f, status: 200, soCan: cans.length });
+  }
+}
+async function napS16E8(c) {
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('q43-e8-s16', 'vn', 'S16', '{}')`);
+  await c.query(`INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id, khu_ten) VALUES ('q43-e8-s16', 'q8', 'K1', 'Khu 1')`);
+  await c.query(`INSERT INTO stg_s16_toa (snapshot_id, du_an, khu_id, khu_nhan, toa_id, toa_ten) VALUES ('q43-e8-s16', 'q8', 'K1', 'K1', 'TA', 'E8')`);
+  for (const [f, ma] of CAN16) {
+    await c.query(`INSERT INTO stg_s16_can (snapshot_id, du_an, khu_nhan, toa_id, toa_ten, tang, ma_can, pha) VALUES ('q43-e8-s16', 'q8', 'K1', 'TA', 'E8', $1, $2, 1)`, [f, ma]);
+  }
+}
+const luotDung = async (c, P, b16 = buocS16) => {
+  await buocS09DanhBa(c, { log: () => {}, noi: { "q43-e8": SLUG8 }, noiS16: { q8: SLUG8 } });
+  await b16(c, { log: () => {}, khu: new Map([[P, { id: P, slug: SLUG8 }]]), isoKhu: new Map([[P, "VN-HN"]]), noi: { q8: SLUG8 } });
+  const r = await dungS09.buocS09Can(c, { log: () => {}, lanDau: true }); return r;
+};
+/** Ảnh nội dung không phụ thuộc khoá sinh: mỗi căn mang mã S16 → các bí danh của nó; thẻ theo mã; số đếm bảng. */
+async function anhE8(c) {
+  const q = async (sql) => (await c.query(sql)).rows;
+  const can16 = (await q(`SELECT string_agg(a.source || '|' || a.value, ';' ORDER BY a.source, a.value) AS s FROM units u
+      JOIN registry_aliases a ON a.object_key = u.unit_key AND a.retired_at IS NULL AND a.kind = 'ma_nguon'
+     WHERE u.status = 'active' GROUP BY u.unit_key HAVING bool_or(a.source = 'S16')`)).map((r) => r.s).sort();
+  const the = (await q(`SELECT item_id FROM review_queue WHERE item_id LIKE 's09-can-lech:%'`)).map((r) => r.item_id).sort();
+  const dem = (await q(`SELECT (SELECT count(*) FROM units)::int AS can, (SELECT count(*) FROM stacks)::int AS truc,
+      (SELECT count(*) FROM registry_aliases)::int AS bi_danh, (SELECT count(*) FROM review_queue)::int AS the`))[0];
+  const chiS09 = (await q(`SELECT count(*)::int AS n FROM units u WHERE NOT EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = u.unit_key
+      AND a.source <> 'S09' AND a.kind = 'ma_nguon')`))[0].n;
+  return { can16, the, dem, chiS09 };
+}
+
+test("AC-8 hai thứ tự nguồn ra cùng tập căn và bí danh trên mã chung; dựng lại 0 mới; đỏ «thứ tự» khi bước S16 bỏ tra căn S09", async () => {
+  const mo = async (hau) => { const c = new pg.Client({ connectionString: await taoDbThu(`${TEN}_${hau}`) }); await c.connect(); return c; };
+  const nut = async (c) => (await c.query(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta)
+      VALUES ('project', 'Q43 E8 Dự án', $1, '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`, [SLUG8])).rows[0].id;
+  const chay = async (b16) => {
+    const [d1, d2] = [await mo("a"), await mo("b")];
+    try {
+      const [P1, P2] = [await nut(d1), await nut(d2)];
+      await napS09E8(d1); await luotDung(d1, P1, b16); await napS16E8(d1); await luotDung(d1, P1, b16); // S09 về trước
+      await napS16E8(d2); await luotDung(d2, P2, b16); await napS09E8(d2); await luotDung(d2, P2, b16); // S16 về trước
+      const [a1, a2] = [await anhE8(d1), await anhE8(d2)];
+      for (const [c, P] of [[d1, P1], [d2, P2]]) { await luotDung(c, P, b16); await luotDung(c, P, b16); }
+      return { a1, a2, b1: await anhE8(d1), b2: await anhE8(d2) };
+    } finally {
+      await d1.end().catch(() => {}); await d2.end().catch(() => {});
+      await xoaDbThu(`${TEN}_a`); await xoaDbThu(`${TEN}_b`);
+    }
+  };
+  const { a1, a2, b1, b2 } = await chay();
+  assert.equal(a1.can16.length, 5, "tiền đề: năm căn mang mã S16");
+  assert.equal(a1.can16.filter((s) => s.includes("S09|danh-ba-can/")).length, 4, "tiền đề: bốn mã chung mang bí danh S09");
+  assert.deepEqual(a1.can16, a2.can16, "thứ tự: căn và bí danh trên mã chung khác nhau giữa hai thứ tự nguồn");
+  assert.deepEqual(a1.the, ["s09-can-lech:q43-e8-A"], "S09 trước: căn S09 còn lại lên một thẻ của toà");
+  assert.deepEqual(a2.the, ["s09-can-lech:q43-e8-A"], "S16 trước: căn S09 không khớp lên một thẻ của toà");
+  assert.deepEqual([a1.chiS09, a2.chiS09], [1, 0], "luật đã khai: căn S09 còn lại chỉ có ở thứ tự S09 trước");
+  assert.deepEqual([b1.dem, b2.dem], [a1.dem, a2.dem], "dựng lại sinh khoá, bí danh hay thẻ mới");
+
+  const ten = `.dot-bien-${process.pid}-s16.mjs`;
+  const ma = readFileSync(join(LIB, "s16-dung.mjs"), "utf8");
+  assert.ok(ma.includes("/* DOT-BIEN:bo-tra-s09 */ bS09"), "không thấy chỗ đột biến bo-tra-s09");
+  writeFileSync(join(LIB, ten), ma.replace("/* DOT-BIEN:bo-tra-s09 */ bS09", "false"));
+  let hong;
+  try { hong = (await import(pathToFileURL(join(LIB, ten)).href)).buocS16; } finally { rmSync(join(LIB, ten), { force: true }); }
+  const r = await chay(hong);
+  assert.notDeepEqual(r.a1.can16, r.a2.can16, "thứ tự: đột biến bỏ tra căn S09 trong bước S16 mà hai thứ tự vẫn ra cùng tập");
+});
