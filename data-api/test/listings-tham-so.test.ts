@@ -36,6 +36,19 @@ function lech400(nhan: string, r: { status: number; than: Than }, message: strin
   }
 }
 const khoa = (t: Than) => (t.data ?? []).map((d) => String(d.listingKey));
+/** TRỌN tập listingKey của một truy vấn: đi hết các trang 200 tin (PB20 vòng 2 — Mạnh trả lại: so trọn tập, không so trang
+ *  đầu; trang đầu 50 tin của hai ngưỡng khác nhau vẫn có thể trùng nên bỏ kẹp không đỏ). */
+async function tronTap(q: string): Promise<string[]> {
+  const ra: string[] = [];
+  for (let off = 0; off < 200_000; off += 200) {
+    const r = await goi(`${q}&limit=200&offset=${off}`);
+    if (r.status !== 200) throw new Error(`PB20 tronTap ${q}: ${r.status} ở offset ${off}`);
+    const k = khoa(r.than);
+    ra.push(...k);
+    if (k.length < 200) break;
+  }
+  return ra.sort();
+}
 
 // ── AC-1: bedroomsTotal — 11 giá trị × 2 đường = 22 ô ───────────────────────────────────────────────────────────────
 const BED = ["2", "0", "abc", "2.5", "-1", "", "%20", "1e1", "0x2", "99999999999", "Infinity"];
@@ -87,10 +100,9 @@ test("PB20-AC-2 minBelowMedianPct ở biên", async () => {
       if (ngu === "khong-bed" && v === "10" && khoa(r.than).length === 0) lech.push(`${nhan}: tập rỗng, đối chứng dương hỏng`);
       const kep = MIN_SO[v];
       if (kep !== undefined) {
-        const so2 = await goi(`${q}&minBelowMedianPct=${kep}`);
-        const a = khoa(r.than), b = khoa(so2.than);
+        const a = await tronTap(`${q}&minBelowMedianPct=${v}`), b = await tronTap(`${q}&minBelowMedianPct=${kep}`);
         if (ngu === "khong-bed" && b.length === 0) lech.push(`${nhan}: tập so (${kep}) rỗng, đối chứng dương hỏng`);
-        if (JSON.stringify(a) !== JSON.stringify(b)) lech.push(`${nhan}: tập khác tập của ${kep} (${a.length} ≠ ${b.length})`);
+        if (JSON.stringify(a) !== JSON.stringify(b)) lech.push(`${nhan}: trọn tập khác trọn tập của ${kep} (${a.length} ≠ ${b.length})`);
       }
     }
   }

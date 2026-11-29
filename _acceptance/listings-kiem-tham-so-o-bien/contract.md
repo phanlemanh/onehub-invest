@@ -5,7 +5,7 @@ slug: listings-kiem-tham-so-o-bien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: implemented
 design_doc: docs/superpowers/specs/2026-11-29-listings-kiem-tham-so-o-bien-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -76,3 +76,6 @@ trên màn Invest đổi.
     400; AC-3 đổi `limit=500` thành 400; thông điệp mới «minBelowMedianPct phải trong 0–50», «limit phải trong 1–200».
 
 - Nhánh `fix/listings-kiem-tham-so-o-bien` do GS đẩy trên origin ＠8ea4a9a78 (29/11).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: tài liệu API (/openapi.json) của /v1/listings chưa khai mã 400 mới cho bedroomsTotal, limit, offset.
+  - Ngoài-2: bài kiểm AC-3 đọc số trang và vị trí trang API báo lại, chưa đếm số tin thật trên trang.
