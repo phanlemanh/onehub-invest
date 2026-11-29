@@ -66,6 +66,7 @@ Later: lát khác của S08 (thêm dòng vào bảng nối) · xã của OCP2, O
   - Ngoài-6: Phép quét tìm mã dự án S08 lộ ra ngoài không bắt được khi mã nằm trong bảng có dòng tiêu đề hoặc tệp CSV, dù chú thích nói là bắt mọi khuôn.
   - Ngoài-7: Phép kiểm «không dòng nào vừa bị loại vừa được nối» chưa từng được thử với một dòng sai để chứng minh nó thật sự báo đỏ.
   - Ngoài-8: Câu so hai tập dự án nói là so hai chiều nhưng thật ra chỉ so một chiều; phép so tổng số dòng đi kèm vẫn bảo đảm kết quả cuối đúng.
+- Known limits — ghi khi ghim lại 2026-11-29 (GS giao): probe `nap.mjs`, `kin.mjs` đọc bảng nối `research-local/s08-noi-du-an.json` (ngoài kho, gitignored, dữ liệu thô S08) ở checkout chính của máy thu, nên E3–E10 chỉ chấm được trên Mac mini; trên M5 đỏ vì thiếu tệp (làn ＠c9a832bc7 29/11), tệp không được chép sang M5.
   - Ngoài-9: Sau khi ghi bảng, chưa có phép kiểm nào đọc nội dung lý do loại để chắc rằng từng dự án mang đúng lý do đã duyệt, chỉ kiểm là có lý do.
   - Ngoài-10: Bảng nối dự án với khu đô thị đặt tên cột và giá trị bằng tiếng Việt, lệch quy ước đặt tên tiếng Anh của kho. Người dùng cuối không thấy gì; chỉ người làm tiếp sẽ thấy tên không đồng bộ.
   - Ngoài-11: Nếu phép đo bị ngắt giữa chừng, một tệp tạm chứa mã dự án thật có thể nằm lại trong thư mục không được git bỏ qua và vô tình bị đưa lên kho công khai.
