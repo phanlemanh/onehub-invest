@@ -2,7 +2,7 @@ schema_version: 1
 feature_slug: slo-s02-tam-ngay-canh-bao-dem-dau
 # E1–E7 chạy chung một lệnh (nk_db: so-nguon-kho.test + check-freshness.test + freshness-parity.test trên DB của riêng lượt,
 # db-thu.sh áp mọi migration kể cả 140). Mỗi eval đọc ca mang tiền tố «HT48-AC-n» của nó trong TAP; ca skip là chưa đạt.
-# E8 cần một dòng executor mới (ht48_may_thu) — chỉ thêm vào _acceptance/config.yaml khi GS mở vùng đó (Hỏi GS, design doc §4).
+# E8 chạy executor ht48_may_thu (_acceptance/config.yaml, GS mở vùng 29/11) — ở S4 trên Mac mini, dưới khoá s4 (lời GS 29/11).
 evals:
   - id: E1
     criterion: AC-1
