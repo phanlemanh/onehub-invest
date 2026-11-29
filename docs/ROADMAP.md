@@ -1333,6 +1333,44 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hàng:** xem bản phạm vi `docs/plan/pham-vi-danh-ba-moi-gioi-2811.md`.
       Đường găng: NG0 → NG1 → (NG2 ∥ NG3) → NG7.
 
+67. **Giám sát là vai điều phối: chịu hiệu quả toàn bộ các phiên và lộ trình, xếp tải cho cả hai máy** (29/11). Bổ sung mục 50,
+    62 và 64. Bối cảnh: đổi tài khoản, phiên giám sát mới nối đợt bằng `/dieu-phoi:tiep-tuc` rồi mở phiên dạng thẻ chờ Mạnh bấm,
+    hỏi «có mở tiếp không», và để phiên chấm trên M5 đứng không trong khi còn hàng đã viết mã chưa chấm. Mạnh nhắc điều này lần
+    thứ mười hai kể từ 30/10 và bảo đưa thành luật.
+    - **Lời Mạnh, nguyên văn** (29/11 04:35Z): «Bạn đóng vai trò điều phối, nhiệm vụ của bạn không chỉ dừng lại giám sát mà là
+      chịu trách nhiệm hiệu quả cho toàn bộ quá trình thực hiện của các phiên và lộ trình, có nghĩa bạn chịu trách nhiệm gỡ các
+      vấn đề phát sinh, mở phiên mới, sắp lượt gộp và gộp. Sắp xếp tải cho cả máy Mac mini và M5 để không máy nào lãng phí tài
+      nguyên tận dụng tối đa. Tôi chỉ xuất hiện ở các cổng.» Tiếp đó: «Bạn đưa các điều đó thành luật không chỉ giữ trong phiên
+      chat.»
+    - **Vai:** giám sát là điều phối. Việc của vai gồm gỡ vấn đề phát sinh ở mọi phiên, mở phiên mới, sắp lượt gộp và gộp. Giám
+      sát mở phiên mà không hỏi Mạnh và không để thẻ chờ bấm; kế hoạch do lệnh nối đợt in ra chỉ là mức tối thiểu, dãy có cổng
+      đang chờ Mạnh hay có việc có giờ vẫn phải có phiên.
+    - **Tải hai máy là việc của giám sát.** Không máy nào đứng không khi còn hàng chạy được. Mỗi lần thức, giám sát lập bảng tải:
+      - Mac mini: khoá chấm `s4` (ai giữ, ai kế), các khung có giờ (lượt áp, đêm thu);
+      - M5: khe soát và phiên chấm đang làm gì;
+      - phiên nào đứng chờ cổng.
+    - **Luật xếp tải:**
+      - Phiên đứng chờ cổng thì nhận hàng kế của dãy, làm song song tới sát cổng kế.
+      - Hàng đã viết mã chưa chấm thì đẩy sang phiên chấm M5 ngay khi M5 rỗi.
+      - Hàng buộc DB máy thu hay làn `s4` thì xếp nối đuôi trên Mac mini, tránh các khung có giờ.
+      - Máy rỗi mà còn hàng có mã chưa mở thì mở, theo đường găng của nhịp đang làm.
+      - Hai dãy không cùng sửa một tệp; hàng chung tệp xếp nối tiếp.
+    - **Trần:** cân hạn mức tuần của tài khoản (đo tốc độ dùng trước khi mở thêm; các ngưỡng 90%, 95%, 98% giữ nguyên) và giữ số
+      dãy đang làm việc cùng lúc ở mức máy và hạn mức chịu được. Phiên đứng chờ không tính vào trần.
+    - **Báo Mạnh:** kết quả và con số, kèm bảng việc ở cổng. Không tường thuật tin nhận việc, không hỏi xin phép cho việc nằm
+      trong quyền của vai.
+    - **Không đổi — vẫn cần lời riêng của Mạnh:** danh sách ở mục 62.
+    - **Ghi ở đâu:** `AGENTS.md` mục «Ai quyết gì»; bảng tải từng lần thức ở sổ trạng thái giám sát trong thư mục đợt.
+
+68. **Làn thu S01 và S02 tách sang phiên ZCode riêng, kênh `s02`** (29/11). Sửa đoạn «Ba phiên ZCode» của mục phân làn (24/11).
+    - **Lời Mạnh** (29/11, qua phiên điều phối liên làn): S01 và S02 tạm ra khỏi phiên ZT, sang phiên ZCode «lưu trú ngắn hạn»,
+      tên kênh `s02`, worktree `~/dev/onehub-s02`. ZT giữ S05 và S06. Nhập lại với ZT khi việc thu ổn định.
+    - **Ràng buộc:** phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc của kế hoạch S01/S02 (nấc 1, thử 100 căn S01 lấy mã từ danh
+      sách S02, duyệt 29/11). Phiên `s02` không đổi launchd; việc đó vẫn của ZV. Phiên điều phối liên làn vẫn là đầu mối duy
+      nhất với mọi phiên ZCode.
+    - **Căn cứ:** S02 hỏng 30 đêm từ 29/10 tới 27/11 mà không có cảnh báo (SLO đang 35 ngày). Hai việc của làn Claude đi kèm,
+      chưa mở: SLO S02 về 8 ngày kèm cảnh báo đêm đầu lỗi; `cadence_hours` của S02 từ 840 về 24.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
