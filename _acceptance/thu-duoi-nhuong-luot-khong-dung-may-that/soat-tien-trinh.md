@@ -14,6 +14,7 @@ Soát khoá/pid (`*.lock`, `kill -0`): đọc theo từng test gọi script có 
 | `scripts/lib/ops-local.mjs` | qua `capture-ops-facts.mjs` như trên | `pgrep -f openclaw`, cổng 8009/9210 | không shim pgrep; không ca nào assert cờ ấy | an toàn (chưa chắc tuyệt đối — kết quả không đổi assert) |
 | `pipeline/scripts/thu-so-s06-e2e.itest.mjs` | chính nó (itest, chạy tay) | `pgrep -f <thư mục profile tạm>` | đường tạm riêng mỗi lượt | an toàn |
 | `scripts/audit-all.sh` | `scripts/audit-all.test.mjs` | `launchctl list` | stub đọc fixture | an toàn |
+| `scripts/kev2-ops-local.test.mjs` | chính nó (KEV2, vào main sau 2beb7d6ba) | `readLockdown` của `scripts/lib/ops-local.mjs` (`pgrep -f openclaw`) | `pgrep` tiêm giả (`pgrep: async () => true`), thư mục tạm | an toàn |
 | `scripts/audit-all.test.mjs` | chính nó | — (dựng stub launchctl) | stub | an toàn |
 | `scripts/install-cron.sh` | `scripts/install-cron-chi.test.mjs` | `launchctl` | stub + HOME tạm | an toàn |
 | `scripts/zalo-import-daily.sh` | các test `zalo-import-*` | `pipeline/logs/apify-daily.state.lock`, `kill -0`, `pgrep -P` | script chép sang cây tạm (khoá tạm); `pgrep -P` chỉ xem tiến trình con của chính nó | an toàn |

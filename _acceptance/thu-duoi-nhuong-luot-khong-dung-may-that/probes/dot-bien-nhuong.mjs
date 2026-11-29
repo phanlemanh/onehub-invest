@@ -32,5 +32,18 @@ else {
     else { console.log(`DOT BIEN SONG: test thoát ${r.status} · thông điệp ghim ${/THIEU DONG NHUONG LUOT/.test(r.stdout)} · lời gọi node ${n}`); loi++; }
   } finally { rmSync(T, { recursive: true, force: true }); }
 }
+// đột biến 2: wrapper bỏ qua THU_DUOI_S06_GOC (khoá về gốc mặc định của cây — ở đây là cây tạm của test) → ca phải đỏ đúng KHOA KHONG O GOC TAM
+const TIM2 = 'GOC="${THU_DUOI_S06_GOC:-$ROOT/state/thu-duoi-s06}"';
+if (!goc.includes(TIM2)) { console.log("KHONG TIM THAY CHO PHA (dòng GOC đã đổi chữ)"); loi++; }
+else {
+  const T2 = mkdtempSync(join(tmpdir(), "ht46-dot-bien-goc-"));
+  try {
+    const p2 = join(T2, "thu-duoi-s06.sh");
+    writeFileSync(p2, goc.replace(TIM2, 'GOC="$ROOT/state/thu-duoi-s06"'));
+    const r2 = chay({ THU_DUOI_NHUONG_WRAPPER: p2 });
+    if (r2.status !== 0 && /KHOA KHONG O GOC TAM/.test(r2.stdout)) console.log("dot bien khoa ve goc mac dinh: test do (dung)");
+    else { console.log(`DOT BIEN SONG goc: test thoát ${r2.status}`); loi++; }
+  } finally { rmSync(T2, { recursive: true, force: true }); }
+}
 console.log(loi ? `DOT-BIEN-NHUONG DO (${loi})` : "DOT-BIEN-NHUONG OK");
 process.exit(loi ? 1 : 0);

@@ -36,8 +36,11 @@ test("tiến trình thật khớp scripts/chotot-daily.sh + pgrep thật → nh�
     const bin = join(T, "bin"); mkdirSync(bin);
     const log = join(T, "node-calls.log");
     writeFileSync(join(bin, "node"), `#!/bin/sh\necho "$*" >> "${log}"\nexit 3\n`, { mode: 0o755 });
-    const home = join(T, "home"); mkdirSync(home);
+    // pgrep vẫn là pgrep THẬT; lớp bọc chỉ ghi lại khoá của wrapper đang ở đâu đúng lúc nó hỏi (khi đó wrapper đang giữ khoá)
+    const nhatKhoa = join(T, "khoa-luc-hoi.log");
     const goc = join(T, "goc");
+    writeFileSync(join(bin, "pgrep"), `#!/bin/sh\nif [ -f "${goc}.lock/pid" ]; then echo "goc-tam $(cat "${goc}.lock/pid")" >> "${nhatKhoa}"; else echo "khong-o-goc-tam" >> "${nhatKhoa}"; fi\nexec /usr/bin/pgrep "$@"\n`, { mode: 0o755 });
+    const home = join(T, "home"); mkdirSync(home);
     const r = spawnSync("bash", [join(root, "scripts", "thu-duoi-s06.sh")], {
       encoding: "utf8", timeout: 30_000,
       env: { PATH: `${bin}:/usr/bin:/bin`, HOME: home, THU_DUOI_S06_GOC: goc, DATABASE_URL: "postgres://127.0.0.1:1/khong-co" },
@@ -47,10 +50,11 @@ test("tiến trình thật khớp scripts/chotot-daily.sh + pgrep thật → nh�
     assert.match(r.stdout, /nhường lượt — script nạp ngày đang chạy/, `THIEU DONG NHUONG LUOT — stdout=${r.stdout.slice(0, 300)}`);
     assert.equal(r.status, 0, `nhường lượt phải thoát 0 — stderr=${r.stderr.slice(0, 300)}`);
     assert.deepEqual(goiNode, [], "CO LOI GOI NODE: nhường lượt phải đứng trước mọi lời gọi node");
-    // khoá chỉ ở gốc tạm: không có tệp/thư mục khoá nào ngoài T
-    const khoaTam = [`${goc}.lock`].filter(existsSync);
-    assert.ok(!existsSync(join(WORKTREE, "state", "thu-duoi-s06.lock")), "khoá không được ở gốc mặc định của cây thật");
-    console.log(`khoa chi o goc tam (${khoaTam.length ? "có" : "đã nhả"} ${goc}.lock)`);
+    // khoá của CHÍNH wrapper đang test: lúc nó hỏi pgrep thì khoá phải nằm ở gốc tạm (THU_DUOI_S06_GOC), xong thì nhả
+    const luc = existsSync(nhatKhoa) ? readFileSync(nhatKhoa, "utf8").trim().split("\n") : [];
+    assert.ok(luc.length >= 1 && luc.every((l) => /^goc-tam \d+$/.test(l)), `KHOA KHONG O GOC TAM khi wrapper hỏi pgrep: ${JSON.stringify(luc)}`);
+    assert.equal(existsSync(`${goc}.lock`), false, "KHOA KHONG NHA: wrapper thoát mà khoá ở gốc tạm còn");
+    console.log(`khoa chi o goc tam (giữ lúc hỏi pgrep: ${luc[0]} · đã nhả khi thoát)`);
   } finally {
     if (gia) gia.kill("SIGKILL");
     rmSync(T, { recursive: true, force: true });
