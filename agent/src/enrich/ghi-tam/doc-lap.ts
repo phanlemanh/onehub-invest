@@ -1,6 +1,7 @@
 // doc-lap.ts — NB10 AC-2, NB13: một lời gọi model chỉ là PHIẾU THỨ HAI khi lời nhắc thật sự gửi đi không mang đáp án của luật.
 // Thuần (không DB, không model). ROADMAP §3 mục 63 QĐ3 điều kiện (1): hai phiếu độc lập trùng nhau.
 import { createHash } from "node:crypto";
+import { ENRICH_FIELD } from "../../vocab.generated.js";
 
 /**
  * Dấu đáp án của luật trong lời nhắc: hai dòng bối cảnh E1 cũ (loại hình, mã toà đọc từ tên nhóm) và mọi dạng danh sách toà
@@ -25,7 +26,8 @@ export type DapAnLuat = {
   property_type?: readonly (string | null | undefined)[];
 };
 
-export type LyDoDocLap = "doc-lap" | "rong" | "nhan" | "khong-tach-duoc" | "gia_tri:block_raw" | "gia_tri:property_type";
+type TruongDapAn = typeof ENRICH_FIELD.block_raw | typeof ENRICH_FIELD.property_type;
+export type LyDoDocLap = "doc-lap" | "rong" | "nhan" | "khong-tach-duoc" | `gia_tri:${TruongDapAn}`;
 
 const thoat = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Giá trị có mặt như một chữ trọn (không dính chữ hay số liền kề), không phân biệt hoa thường, sau NFC. */
@@ -48,7 +50,7 @@ export function xetDocLap(prompt: string | null | undefined, dapAn?: DapAnLuat):
   const i = p.indexOf(tin);
   if (i < 0) return { docLap: false, lyDo: "khong-tach-duoc" };
   const ngoai = (p.slice(0, i) + "\n" + p.slice(i + tin.length)).toLowerCase();
-  for (const truong of ["block_raw", "property_type"] as const) {
+  for (const truong of [ENRICH_FIELD.block_raw, ENRICH_FIELD.property_type] as const) {
     for (const v of dapAn[truong] ?? []) {
       if (typeof v === "string" && v.trim() && coGiaTri(ngoai, v.trim())) return { docLap: false, lyDo: `gia_tri:${truong}` };
     }
