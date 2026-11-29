@@ -25,7 +25,7 @@ after(() => tmps.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** Client giả: chỉ S05 active, nhịp từ migration 122 (`sql` = bản đột biến cho đối chứng); probe trả một thành phố. */
 function client(last, sql) {
-  const row = { code: "S05", source_ids: ["s05hook"], cadence_hours: cadenceMap122(sql).S05, stg_tables: [], measured_markets: null };
+  const row = { code: "S05", source_ids: ["s05hook"], cadence_hours: cadenceMap122(sql).S05, slo_hours: null, stg_tables: [], measured_markets: null };
   return {
     async query(sql) {
       if (sql.includes("FROM source_registry")) return { rows: [row] };
