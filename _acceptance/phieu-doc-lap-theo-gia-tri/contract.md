@@ -72,3 +72,8 @@ Later: lượt đọc toàn bộ nếu sau này dùng phiếu thứ hai. Never: 
 ## Notes
 
 - Vế nhãn cũ giữ làm lớp thứ hai (AC-5); thước của hồ sơ là vế giá trị.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Tin «tòa 1» ở nhóm chưa rõ dự án có thể lên thẻ duyệt tay kèm lý do sai.
+  - Ngoài-2: Đổi độ dài đoạn chữ tin ở bộ dựng mà quên chỗ kiểm thì ghi tạm lặng lẽ đóng.
+  - Ngoài-3: Giá trị luật trùng chữ cố định của khuôn bối cảnh có thể làm phiếu bị chặn oan.
+  - Ngoài-4: Bộ quét import của AC-7 xanh cả khi không đọc được import nào.

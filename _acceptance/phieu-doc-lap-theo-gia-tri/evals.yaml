@@ -63,7 +63,7 @@ evals:
     criterion: AC-8
     executor: script
     layer: backend-effect
-    cmd: node --import ./agent/node_modules/tsx/dist/esm/index.mjs _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.mts
-    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/src/agents/enrich-text.ts, agent/src/agents/context-resolver.ts, _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.mts]
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.sh
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/src/agents/enrich-text.ts, agent/src/agents/context-resolver.ts, _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.mts, _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.sh]
     expected: "exit 0; kết nối chỉ đọc oneinvest; in số tin, số lời nhắc có bối cảnh, số tin có đáp án luật; 'ok theo ly do' kèm số từng lý do (nhan, gia_tri:block_raw, gia_tri:property_type, khong-tach-duoc, rong, doc-lap); 'ok khong-tach-duoc 0', 'ok rong 0'; 'ok doc lap bang NB10 tru gia tri'; 'ok cum luat tach duoc <m>/<m>' với danh sách cụm viết tay trong lệnh đo; 'ok doi chung: cay gia tri vao boi canh bat <k>/<k>' (k = số tin có đáp án); 'ok de xuat doc_lap khop bam <a>/<b>, ro <r>'. Không in giá trị đáp án hay chữ tin. Đỏ khi khong-tach-duoc hay rong khác 0, khi cụm tách sai, hay khi đối chứng cấy hụt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
