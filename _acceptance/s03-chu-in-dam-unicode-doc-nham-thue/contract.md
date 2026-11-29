@@ -5,7 +5,9 @@ slug: s03-chu-in-dam-unicode-doc-nham-thue
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-11-29
 design_doc: docs/superpowers/specs/2026-11-29-s03-chu-in-dam-unicode-doc-nham-thue-design.md
 ---
 
