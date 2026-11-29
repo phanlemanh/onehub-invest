@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 24b54a9b2d2120afad9200ef6ca9943ca0ddad9b
+verified_commit: a1653b7216124632ffaf5a543bb25dc38298ec5e
 human_signoff:
 ---
 
@@ -173,3 +173,7 @@ none — không eval nào chạy nhiều lần; mọi eval deterministic và cho
 
 Round 1 đến round 3: xem run-log.jsonl cùng thư mục; round này thay thế nội dung các round trước.
 Round 4: E9 không đạt — một ca đỏ trong nửa b bộ pipeline (thu-duoi-chon-nap-e2e.test.mjs:120), đầu ra thực tế là «nhường lượt — script nạp ngày đang chạy» thay cho dòng nạp snapshot đuôi (chưa xác định là do môi trường hay do thay đổi, cần chạy lại riêng). E6 hội đồng judge đề xuất không đạt: mẫu 20 tin ngẫu nhiên chỉ đạt khoảng 17/20. Trả về implementation.
+
+### Re-pin lần 1 — 2026-11-29, do thu phạm vi AC-6; lời Mạnh
+run_id: repin-20261129T050432Z-85511
+sha: a1653b7216124632ffaf5a543bb25dc38298ec5e · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
