@@ -5,7 +5,7 @@ slug: thu-duoi-nhuong-luot-khong-dung-may-that
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-28-thu-duoi-nhuong-luot-khong-dung-may-that-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -75,3 +75,7 @@ vì lượt nạp ngày thật đang chạy»; AC-1 đo đúng điều kiện �
 ## Notes
 
 - Hàng do U2 viết (GS giao 28/11, cùng dãy viết ZC17, ZC18, ZC26 ở chính các tệp này).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Chạy test trên máy thu trong giờ lịch có thể làm vòng thu đuôi thật nhường lượt một lần; vòng kế tự bù, không mất dữ liệu.
+  - Ngoài-2: Lượt chấm bị ngắt giữa chừng có thể để sót một tệp test tạm trong pipeline/scripts/; xoá tay.
+  - Ngoài-3: Bước tự kiểm của bảng soát không chạy qua bước rút danh sách, nên bảng có thể thiếu dòng mà vẫn báo ổn.
