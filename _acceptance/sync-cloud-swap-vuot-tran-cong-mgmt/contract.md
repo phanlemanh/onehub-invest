@@ -5,7 +5,7 @@ slug: sync-cloud-swap-vuot-tran-cong-mgmt
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29T00:04:59Z
 design_doc: docs/superpowers/specs/2026-11-29-sync-cloud-swap-vuot-tran-cong-mgmt-design.md
@@ -120,3 +120,8 @@ xem `design_doc`.
 
 - Áp lên cloud gồm migration tạo role và cấp quyền, lệnh đặt mật khẩu, và khoá trong `cloud.env`. Đây là DDL cloud, cần lời riêng của
   Mạnh (Hỏi-1 trên thẻ), ngoài chữ ký cổng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: phép kiểm quyền không bắt được một quyền đọc thừa trên bảng đồng bộ mà bước tráo không dùng.
+  - Ngoài-2: lệnh của hồ sơ áp chạy qua đường tắt `~/dev/one-invest` thì im lặng thoát như đã xong; phải chạy từ đường gốc và thấy dòng «cửa sổ: …».
+  - Ngoài-4: hạn 300 s áp cho từng câu, không cho cả bước tráo, nên một bước tráo rất chậm có thể kéo quá 5 phút và làm trễ lượt kế.
+  - Ngoài-5: máy không ghi được tệp trạng thái tráo thì cảnh báo tráo chậm có thể không hiện trên bảng theo dõi.

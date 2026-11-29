@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: cbc3bd9a60bc52682a4efb45cb47cf02372d1550
-human_signoff:
+human_signoff: Mạnh 2026-11-29
 ---
 
 # Evidence Report: sync-cloud-swap-vuot-tran-cong-mgmt
