@@ -95,6 +95,37 @@ test("classifyPage: bắt được nguồn là «song»; 404/410 là «daRoi»; 
   assert.equal(classifyPage(200, false, "Trang chủ"), "trong");
 });
 
+/** Trang căn đã rời: nguồn trả 200 (đôi khi 410) kèm JSON nhúng có lỗi và chỗ chuyển hướng /404 — đo 29/11. */
+const stateDaRoi = () => ({
+  niobeClientData: [
+    {
+      "0": "StaysPdpSections:{…}",
+      "1": {
+        data: { presentation: { stayProductDetailPage: { sections: { sections: [], metadata: { errorData: { redirectUrl: "https://example.test/404" } } } } } },
+        error: { name: "NiobeError", graphQLErrors: [{ message: "Permission denied for id RGFr" }] },
+      },
+    },
+  ],
+});
+const stateSong = () => ({
+  niobeClientData: [{ "0": "StaysPdpSections:{…}", "1": { data: { presentation: { stayProductDetailPage: { sections: { sections: [{ id: "TITLE_DEFAULT" }] } } } } } }],
+});
+
+test("classifyPage: trang 200 nhưng JSON nhúng chứa lỗi «Permission denied» hoặc chuyển /404 là «daRoi»", () => {
+  // Ở nấc 1 (29/11) 30 căn đã rời bị tính là còn sống chỉ vì trang có JSON nhúng (nhưng là JSON lỗi).
+  assert.equal(classifyPage(200, true, "Trang chủ", stateDaRoi()), "daRoi");
+  assert.equal(classifyPage(410, true, "Trang chủ", stateDaRoi()), "daRoi");
+  assert.equal(classifyPage(200, true, "Căn mẫu", stateSong()), "song", "state còn sống thì vẫn «song»");
+  assert.equal(classifyPage(200, true, "Căn mẫu"), "song", "không có state thì «song» như cũ");
+  assert.equal(classifyPage(403, true, "Căn mẫu", stateDaRoi()), "chan", "chặn vẫn xét trước đã rời");
+});
+
+test("classifyPage: chỉ có một trong hai dấu (chuyển /404, hoặc lỗi Permission denied) vẫn là «daRoi»; lỗi khác thì không", () => {
+  assert.equal(classifyPage(200, true, "", { metadata: { errorData: { redirectUrl: "https://example.test/404" } } }), "daRoi");
+  assert.equal(classifyPage(200, true, "", { error: { graphQLErrors: [{ message: "Permission denied for id X" }] } }), "daRoi");
+  assert.equal(classifyPage(200, true, "", { error: { graphQLErrors: [{ message: "Lỗi khác" }] } }), "song");
+});
+
 // ---------- shouldStopOnErrors ----------
 
 test("shouldStopOnErrors: dừng khi lỗi đạt 10% quy mô lượt (làm tròn lên, ít nhất 1)", () => {
@@ -159,6 +190,19 @@ test("collectBatch (tệp ID): 404 là «đã rời» không tính lỗi; 200 tr
   assert.equal(stats.emptyRetried, 1);
   assert.equal(stats.errors, 0);
   assert.equal(stats.stoppedForErrors, false);
+});
+
+test("collectBatch (tệp ID): căn đã rời trả 200 kèm JSON nhúng lỗi là «đã rời» — không sinh item, không nạp lại", async () => {
+  const calls: string[] = [];
+  const { items, stats } = await collectBatch(
+    base(fakeLoad({ 1003: page({ state: stateDaRoi(), pdp: null, cal: null, title: "Trang chủ" }), 1002: page() }, calls), {
+      batch: ["1003", "1002"],
+    }),
+  );
+  assert.deepEqual(items.map((i) => i.sourceId), ["1002"], "căn đã rời không sinh item");
+  assert.equal(stats.gone, 1);
+  assert.equal(stats.errors, 0);
+  assert.equal(count(calls, "1003"), 1, "không nạp lại");
 });
 
 test("collectBatch (tệp ID): gặp 403 thì dừng ngay, giữ căn đã thu, không tính lỗi", async () => {

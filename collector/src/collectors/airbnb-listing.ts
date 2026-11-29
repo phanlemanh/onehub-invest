@@ -290,10 +290,46 @@ export function parseIdList(text: string): string[] {
 // Tiêu đề của trang thử thách/phản đối mà nguồn trả khi nghi ngờ tự động hoá (200, không có dữ liệu căn).
 const BLOCKED_TITLE = /pardon our interruption|access denied|unusual activity|captcha|request blocked|too many requests/iu;
 
+/** Trang căn đã rời: nguồn vẫn trả 200 (đôi khi 410) kèm JSON nhúng, nhưng trong đó có lỗi và chỗ chuyển
+ *  hướng về /404. Đo 29/11 (claudedp-2911-8): 30/100 căn của nấc 1 ở dạng này — trước đây bị tính là còn
+ *  sống chỉ vì «có JSON nhúng». Tìm hai dấu theo cấu trúc, không phụ thuộc khoá; quét tới độ sâu 8. */
+export function isGoneState(state: unknown): boolean {
+  let gone = false;
+  const seen = new Set<unknown>();
+  const visit = (v: unknown, depth: number): void => {
+    if (gone || depth > 8 || v === null || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (const x of v) visit(x, depth + 1);
+      return;
+    }
+    const o = v as Record<string, unknown>;
+    if (typeof o.redirectUrl === "string" && /\/404\/?$/u.test(o.redirectUrl)) {
+      gone = true;
+      return;
+    }
+    const loi = o.graphQLErrors;
+    if (Array.isArray(loi) && loi.some((e) => /permission denied/iu.test(String((e as { message?: unknown })?.message ?? "")))) {
+      gone = true;
+      return;
+    }
+    for (const x of Object.values(o)) visit(x, depth + 1);
+  };
+  visit(state, 0);
+  return gone;
+}
+
 /** Phân loại một trang căn. Chặn xét trước hết: 403/429 hay trang thử thách là «chan» dù có bắt được nguồn.
- *  Còn lại: bắt được nguồn nào → «song»; 404/410 → «daRoi»; trang thường mà không có dữ liệu → «trong». */
-export function classifyPage(status: number | null, hasSource: boolean, title: string): PageOutcome {
+ *  Rồi tới căn đã rời (JSON nhúng chứa lỗi và chuyển /404 — kể cả khi mã là 200). Còn lại: bắt được nguồn
+ *  nào → «song»; 404/410 → «daRoi»; trang thường mà không có dữ liệu → «trong». */
+export function classifyPage(
+  status: number | null,
+  hasSource: boolean,
+  title: string,
+  state: unknown = undefined,
+): PageOutcome {
   if (status === 403 || status === 429 || BLOCKED_TITLE.test(title)) return "chan";
+  if (isGoneState(state)) return "daRoi";
   if (hasSource) return "song";
   if (status === 404 || status === 410) return "daRoi";
   return "trong";
@@ -349,7 +385,7 @@ export async function collectBatch(args: {
         pdpStr = priceOf(r.pdp);
       }
       if (fromIdFile) {
-        const outcome = classifyPage(r.status, hasSource(r), r.title);
+        const outcome = classifyPage(r.status, hasSource(r), r.title, r.state);
         if (outcome === "chan") {
           stats.blockedAt = id;
           stats.blockedDetail = `${r.status ?? "?"} · ${r.title}`;
