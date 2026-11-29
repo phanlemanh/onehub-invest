@@ -37,9 +37,10 @@ GS gom thành một hàng (29/11) vì cả ba cùng sửa một tệp và cùng 
 - AC-1: Given phản hồi mạng mang tên truy vấn lịch cũ (`PdpAvailabilityCalendar…`) hoặc tên mới
   (`StaysPdpAtomicAvailabilityCalendar…`), When bộ thu lọc lời gọi, Then cả hai được nhận là lời gọi lịch; URL không phải lời gọi
   lịch (cùng tiền tố `/api/v<N>/` nhưng tên khác) không bị nhận.
-- AC-2: Given bản thô phản hồi lịch dưới hai tên (bản thô 22/11 tên cũ, bản thô 29/11 tên mới), When bộ nạp đọc, Then mỗi căn ra
-  đủ số đêm có trong `calendarMonths` (365 trên mẫu đo); bản thô 22/11 ra cùng số dòng `stg_abnb_nights` như trước khi sửa
-  (không hồi quy).
+- AC-2: Given payload lịch dưới khoá cũ (`data.node.pdpAvailabilityCalendar`) hoặc dưới khoá node khác, When bộ nạp đọc, Then
+  mỗi căn ra đủ số đêm có trong `calendarMonths`; trên bản thô thật 22/11 (32 căn, tên cũ) bộ nạp mới ra đúng số đêm như khoá cứng
+  cũ (không hồi quy). Bản thô nấc 1 KHÔNG có phản hồi lịch tên mới (mã cũ không bắt được tên mới), nên phía tên mới chỉ chứng được bằng
+  ca test với hình dạng giả định và bằng lượt đo thật ở AC-7.
 - AC-3: Given trang 200 có JSON nhúng chứa lỗi quyền hoặc `redirectUrl` về `/404`, hoặc mã 404/410, When phân loại, Then căn là
   «đã rời»; trang có dữ liệu thật là «sống»; 403/429/trang thử thách là «bị chặn» và dừng lượt như cũ.
 - AC-4: Given bản thô của lượt nấc 1 (snapshot `hanoi__airbnb-listing__2026-11-29T042434598`) và hai snapshot 22/11, When chạy bộ
@@ -54,7 +55,8 @@ GS gom thành một hàng (29/11) vì cả ba cùng sửa một tệp và cùng 
 - AC-8: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có
   `collector/src/collectors/airbnb-listing.ts`, test của nó, `pipeline/import-airbnb.mjs`, `pipeline/lib/s01-lich.mjs`, test của
   nó và dòng danh sách test trong `pipeline/package.json`. Không có migration, không đổi DATA-CONTRACT, không plist/launchd.
-- AC-9: Given mã mới, When chạy `cd collector && npm run check && npm test` và test pipeline, Then xanh như trên `origin/main`.
+- AC-9: Given mã mới, When chạy `cd collector && npm run check && npm test`, Then xanh; và `cd pipeline && npm test` trên DB lượt
+  ra cùng tập ca trượt như `origin/main` cùng DB (đối chứng), không ca mới trượt. Phần pipeline cần khoá s4.
 
 ## Coverage
 
@@ -89,6 +91,18 @@ from public.stg_abnb_listings l where l.snapshot_id = '<snapshot của lượt �
 ```
 
 Lượt đo thật chạy sau khi gộp, ngoài khoá s4 và khung DA56 (sau 17:00Z hoặc sáng hôm sau). LL xin lượt khi tới S4.
+
+## Số đo S1 (29/11, nhánh `feat/zc28-s01-bat-lich-can-da-roi` @ 22405c8f0, máy thu, không DB)
+
+| Eval | Kết quả |
+|---|---|
+| E1, E3, E5, E9a `zc28_collector` | check xanh; 205/205 đạt |
+| E2 `zc28_nap_lich` | 4/4 đạt |
+| E2b, E4 `zc28_ban_tho` | nấc 1: 30 đã rời / 70 sống; 22/11: 0/32 nhầm, đêm 11680 = 11680, 32/32 căn đủ 365 |
+| E6 `zc28_dot_bien` | ba bản phá đều bị bắt, đỏ đúng ca |
+| E8 `zc28_pham_vi` | 8 tệp trong ranh giới; package.json chỉ đổi dòng test |
+| E9b `zc28_pipeline` | chưa chạy — cần khoá s4 và lượt đối chứng `origin/main` |
+| E7 đường đo | sau gộp |
 
 ## Out of scope
 
