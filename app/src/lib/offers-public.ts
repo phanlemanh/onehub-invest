@@ -104,7 +104,6 @@ const nhieuTen = (them = "") => `nhieu_ten AS (
          WHERE seller_ref IS NOT NULL AND seller_ref <> '' AND lower(btrim(seller_name)) NOT IN ('unknown', '')${them}
          GROUP BY seller_ref HAVING count(DISTINCT seller_name) >= ${OFFER_MANY_NAMES}
        )`;
-const NHIEU_TEN = `WITH ${nhieuTen()}`;
 
 const OFFER_COLUMNS = `o.offer_id, o.kind, o.property_type, o.price_vnd, o.area_m2, o.price_perm2, o.bedrooms,
               o.bathrooms, o.stories, o.frontage_length,
@@ -238,8 +237,9 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   if (!OFFER_ID.test(offerId)) return null;
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
+    // PB22: đếm tên chỉ cho người bán của chính tin — không gom nhóm trọn sale_offers ở mỗi lượt xem (sự cố 43 s, 28/11).
     pool.query(
-      `${NHIEU_TEN}
+      `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
@@ -267,14 +267,20 @@ export async function getOfferComps(o: PublicOfferDetail): Promise<PublicOffer[]
   if (o.atMarketLevel) return [];
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
+    // PB22: cùng khuôn với danh sách — lấy trước các tin so sánh, rồi đếm tên chỉ cho người bán của chúng.
     pool.query(
-      `${NHIEU_TEN}
+      `WITH khoa AS MATERIALIZED (
+         SELECT o.offer_id, o.seller_ref
+         FROM sale_offers o JOIN areas a ON a.id = o.area_id
+         WHERE ${VISIBLE} AND o.offer_id <> $1 AND o.area_id = $2 AND o.kind = $3 AND o.property_type = $4
+           AND o.area_m2 BETWEEN $5::numeric * ${1 - OFFER_COMPS_BAND} AND $5::numeric * ${1 + OFFER_COMPS_BAND}
+         ORDER BY o.last_seen DESC, o.offer_id
+         LIMIT ${OFFER_COMPS_MAX}
+       ), ${nhieuTen(" AND seller_ref = ANY (ARRAY(SELECT seller_ref FROM khoa))")}
        SELECT ${OFFER_COLUMNS}
-       FROM sale_offers o JOIN areas a ON a.id = o.area_id LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-       WHERE ${VISIBLE} AND o.offer_id <> $1 AND o.area_id = $2 AND o.kind = $3 AND o.property_type = $4
-         AND o.area_m2 BETWEEN $5::numeric * ${1 - OFFER_COMPS_BAND} AND $5::numeric * ${1 + OFFER_COMPS_BAND}
-       ORDER BY o.last_seen DESC, o.offer_id
-       LIMIT ${OFFER_COMPS_MAX}`,
+       FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
+         LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
+       ORDER BY o.last_seen DESC, o.offer_id`,
       [o.offerId, o.ward.id, o.kind, o.propertyType, o.areaM2],
     ),
   ]);
