@@ -88,6 +88,12 @@ executors:
     ht46_dot_bien: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/dot-bien-nhuong.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E3 — chiều đỏ: bản chép tắt nhường lượt
     ht46_pham_vi: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E4 — tệp đổi trong ranh giới, wrapper bằng origin/main
     ht46_soat: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/soat.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E6 — bảng soát khớp danh sách rút từ mã
+    zc27_test: "node --test scripts/thu-duoi-s06.test.mjs scripts/install-cron-chi.test.mjs"   # thu-duoi-s06-wrapper-mot-phien E1–E4 — shim node, không DB: một phiên, treo, chết giữa chừng, lượt cũ quá hạn
+    zc27_hop_dong_co: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/hop-dong-co.mjs"   # thu-duoi-s06-wrapper-mot-phien E1b — cờ wrapper truyền có thật trong bộ đọc đối số của bộ thu; mặc định 1440 không đổi
+    zc27_e2e: "bash db/db-thu.sh oneinvest_suite_zc27 --chay-trong node --test pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs"   # thu-duoi-s06-wrapper-mot-phien E5 — một vòng tới chọn-nạp trên cụm dùng một lần
+    zc27_dot_bien: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs"   # thu-duoi-s06-wrapper-mot-phien E6 — chiều đỏ: ba bản phá trên bản chép
+    zc27_ap: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs"   # thu-duoi-s06-wrapper-mot-phien E7 — hồ sơ áp nạp bù đủ năm thứ
+    zc27_pham_vi: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs"   # thu-duoi-s06-wrapper-mot-phien E8 — tệp đổi trong ranh giới, bộ thu không đổi
     ht31_ca: "bash db/db-thu.sh oneinvest_suite_ht31 --chay node --test --test-name-pattern='^DO1-AC-9 detail' pipeline/scripts/do-hang-ngay.test.mjs"   # do1-ac9-xanh-lai-sau-so-nguon-122 E1 — ca DO1-AC-9 trên bản chép đã có S09
     agent: "cd agent && npm test"                    # agent/tests/parsers.test.ts; npm test tự chạy trên DB của riêng lượt (db/db-thu.sh --chay)
     app: "cd app && npx tsc --noEmit && npm run lint"   # app chưa có test; lint 0 lỗi (3 cảnh báo cố ý)
