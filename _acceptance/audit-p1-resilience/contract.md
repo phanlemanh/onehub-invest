@@ -63,7 +63,9 @@ Source input: prompt (brief phiên điều phối liên làn local_5d0e32a0…, 
   - mọi đường `$ROOT/…` script dùng được rút từ chính văn bản ấy: thư viện source thì chép bản thật, bước thì sinh bản giả ghi lời
     gọi;
   - không danh sách bước viết tay;
-  - tổng số lần `$ROOT` trong văn bản bằng tổng các lớp đã xếp (thư viện, bước, thư mục cd, dữ liệu);
+  - tổng số lần `$ROOT` trong văn bản bằng tổng các lớp đã xếp (thư viện, bước, thư mục cd, dữ liệu, module tuỳ chọn: tệp `.mjs`
+    có kiểm tồn tại `-f` và phép gán biến trỏ đúng tệp đã kiểm; gán mà không có kiểm tồn tại thì thước thoát 3, gọi tên) — Mạnh duyệt
+    lớp thứ năm 29/11 (dạng nạp động của bước bù ảnh S03, #561);
   - ca đường xanh của AC-5 có đúng một lời gọi cho mỗi bước sau nạp đếm từ script;
   - script thêm một bước mới → thước tự giả lập nó, và ca đường xanh thấy lời gọi;
   - đường `$ROOT/…` không xếp được, hay dạng gọi thước không nhận (ví dụ `cd "$ROOT/pipeline" && node x.mjs`) → thước thoát 3,
