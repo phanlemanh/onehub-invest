@@ -5,7 +5,7 @@ slug: s03-thu-lai-tin-roi-oan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29
 design_doc: docs/superpowers/specs/2026-11-28-s03-thu-lai-tin-roi-oan-design.md
@@ -106,3 +106,14 @@ Then xanh, và các tệp test cũ không đổi kỳ vọng nào so với a9401
     như transform thật, nên số từng phần có thể lệch. Tổng tin thêm (+166) đo bằng chính transform thật hai lượt, không phụ thuộc
     phép gán ấy.
   - «1ty490 này» đọc thành 1 tỷ: lỗi có sẵn của bộ đọc giá, chuyển PL44.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-2: Bảng chia tin mới theo từng nhóm luật trong báo cáo đo có thể lệch vài tin; tổng số tin thu lại thêm vẫn đúng, người dùng cuối không thấy gì khác.
+  - Ngoài-4: Hai thước đo cũ có thể cho số lệch nhẹ so với bản nền đã ghim vì trộn luật cũ và mới; tin thật vào kho không bị ảnh hưởng.
+  - Ngoài-5: Tin rao bán gấp viết «Chủ cần ra 2pn 3,2 tỷ» bị coi là người tìm nhà ở mức luật; trên 279.452 bài S03 thật PL43 không đổi nhánh bài nào («cần ra» 44 bài, Yêu cầu 3 → 3; «cần bán gấp» 252, 0 → 0; «ra gấp» 47, 1 → 1; «bán gấp» 1.013, 0 → 0; «cần pass/nhượng/sang» 94, 3 → 3). Khung tin bán gấp để hàng đo Yêu cầu sau.
+  - Ngoài-6: Trên máy thiếu lịch sử git, phép kiểm «không sửa kỳ vọng test cũ» có thể báo xanh dù chưa so thật.
+  - Ngoài-7: Bớt dạng câu trong bộ kiểm câu tìm thì bộ kiểm co lại mà không báo đỏ.
+  - Ngoài-9: Môi trường kiểm thiếu lịch sử git thì bước kiểm «không ai sửa kỳ vọng cũ» báo đạt dù chưa kiểm được gì.
+  - Ngoài-11: Hai công cụ đo phụ có thể in số theo luật lai (bài giá «1t920» tính là không có giá), nên số ở đó không khớp kho thật.
+  - Ngoài-12: Bước kiểm «không ai sửa kỳ vọng cũ» có thể báo xanh dù chưa kiểm được, và bỏ sót việc xoá dòng trống.
+  - Ngoài-13: Chưa có phép đo tự động xác nhận tên nguồn thật được thay bằng mã trong tệp mẫu đưa lên kho công khai; soát tay 29/11 không thấy tên nguồn nào ngoài tên tệp mã có sẵn.
+  - Ngoài-15: Quy tắc «bài giá dưới 300 triệu không thành tin bán» chưa được kiểm trên đúng các ca sát ngưỡng.
