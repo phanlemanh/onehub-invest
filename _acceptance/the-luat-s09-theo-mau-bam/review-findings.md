@@ -8,60 +8,60 @@ Không có finding nào map được vào AC.
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **--dao hứa giữ asset_node_id/rule_id để truy, nhưng lượt dựng kế (chạy đêm) xoá mất**
-  Người dùng thấy gì: Sau khi đảo một luật nối dự án, lượt cập nhật đêm kế tiếp xoá mất thông tin cho biết dự án từng nối vào nút nào. Việc nối vẫn đúng, chỉ khó truy lại lịch sử đảo.
-  Căn cứ: Không mất dữ liệu nối đúng và không ảnh hưởng người dùng cuối, chỉ mất dấu truy vết nội bộ; sửa sau không đắt hơn bây giờ.
-  file: `pipeline/lib/s09-dung.mjs`
+- **Đảo luật S09 hứa giữ nút và rule_id để truy, nhưng lượt dựng đêm kế tiếp xoá cả hai**
+  Người dùng thấy gì: Sau khi đảo một luật nối dự án, dấu vết nút cũ chỉ còn tới đêm chạy kế tiếp rồi mất. Người duyệt muốn truy lại luật đã đảo sẽ không còn thấy nút nào.
+  Căn cứ: Không mất dữ liệu chính, chỉ mất dấu vết phục vụ truy xét sau khi đảo; đảo luật hiếm và còn thẻ ghi lại cặp, sửa có thể để sau.
+  file: `pipeline/noi-du-an-s09-luat.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Lý do miễn DBS-AC-6 ghi «không đọc hàng chờ» nhưng mã đếm thẻ entity_match đang pending**
-  Người dùng thấy gì: Ghi chú giải thích vì sao được miễn một phép kiểm mô tả sai: thực tế lệnh có đọc và đếm các thẻ đang chờ. Người ký có thể hiểu nhầm, nhưng số liệu người dùng thấy không sai.
-  Căn cứ: Chỉ là chữ giải thích sai, không mất hay lộ dữ liệu; sửa lúc nào cũng rẻ.
-  file: `scripts/ops-local-dong-bang.test.mjs`
+- **Lệnh đảo trả thẻ về pending theo mau_bam mà không lọc tiền tố thẻ luật S09**
+  Người dùng thấy gì: Lệnh đảo luật S09 về lý thuyết có thể đưa nhầm thẻ duyệt của nguồn khác về trạng thái chờ, nhưng chỉ khi hai thẻ có đúng cùng một dãy cặp.
+  Căn cứ: Khả năng xảy ra gần như bằng không và nếu có thì người duyệt chỉ cần duyệt lại thẻ, không mất dữ liệu.
+  file: `pipeline/noi-du-an-s09-luat.mjs`
   severity: low
-  Đề xuất: known-limits
+  Đề xuất: wont-fix
 
-- **Thẻ luật S09 từng bị hoãn (deferred) mà trở lại thành thẻ hiện tại thì kẹt ở deferred, hàng chờ không còn thẻ pending nào**
-  Người dùng thấy gì: Trong một tình huống hiếm, còn cặp dự án chờ duyệt luật nhưng hàng chờ duyệt không hiện thẻ nào, nên người duyệt không biết có việc. Không mất dữ liệu, nhưng việc duyệt bị bỏ sót lặng lẽ.
-  Căn cứ: Hiếm gặp và không mất dữ liệu, nhưng im lặng khiến việc duyệt bị bỏ sót; nên sửa trong một hàng riêng.
+- **Docstring apTheLuat S09 nói trả khongDoi khi thẻ không còn cặp nào, nhưng mã lại ném bam-lech**
+  Người dùng thấy gì: Khi thẻ không còn cặp nào, lệnh áp báo lỗi thay vì báo không có gì thay đổi như tài liệu mô tả. Người chạy lệnh thấy kết quả khác lời mô tả nhưng không có dữ liệu nào bị ghi.
+  Căn cứ: Không ghi gì vào dữ liệu và chỉ gặp ở ca hiếm; chỉ cần sửa chữ mô tả, rất rẻ.
+  file: `pipeline/noi-du-an-s09-luat.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Thẻ luật S09 từng bị hoãn mà lại thành thẻ hiện tại thì kẹt ở deferred, hàng chờ không còn thẻ pending nào**
+  Người dùng thấy gì: Trong một số chuỗi thay đổi dự án, thẻ luật cần duyệt có thể bị hoãn và không còn thẻ nào trong hàng chờ, dù vẫn còn dự án chưa nối. Người duyệt sẽ không thấy việc cần làm và dự án đó nằm im.
+  Căn cứ: Lỗi im lặng làm dự án kẹt chưa nối mà không ai biết, nhưng cần chuỗi thay đổi đặc biệt mới xảy ra và không mất dữ liệu; nên gom vào một hàng sửa riêng.
   file: `pipeline/lib/s09-dung.mjs`
   severity: medium
   Đề xuất: new-contract
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): hàng «hai luật hợp tập» và «luật đã đảo» của ma trận 12 ô không mang đầu vào riêng**
-  Người dùng thấy gì: Bài kiểm nói phủ 12 tình huống nhưng thực chất chỉ đo khoảng 6, nên trường hợp có hai luật cùng phủ chưa được kiểm thật. Hành vi thật chưa thấy sai.
-  Căn cứ: Không ảnh hưởng người dùng trực tiếp; rủi ro là lỗi tương lai lọt qua, bổ sung ca kiểm sau vẫn rẻ.
+- **JSDoc của apTheLuatS09 hứa trả khongDoi khi thẻ không còn cặp nào, nhưng mã lại ném bam-lech**
+  Người dùng thấy gì: Tài liệu của lệnh áp luật nói sẽ báo không đổi khi thẻ hết cặp, nhưng thực tế báo lỗi. Người dựa vào tài liệu có thể gặp lỗi bất ngờ ở ca hiếm.
+  Căn cứ: Hậu quả nhẹ, không ghi dữ liệu, chỉ gặp khi áp lại thẻ đã hết cặp; sửa chữ mô tả là đủ.
+  file: `pipeline/noi-du-an-s09-luat.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 3: lời hứa QUAN HỆ «M = C − F» được đo bằng một hằng đẳng thức trên cùng một mảng, nên ô này không bao giờ đỏ**
+  Người dùng thấy gì: Một phép kiểm số đếm thẻ luật luôn báo đạt, nên nếu số thẻ mới bị ghi lệch thì ô kiểm này không phát hiện. Người dùng cuối không thấy gì khác biệt.
+  Căn cứ: Chỉ làm bằng chứng nghiệm thu yếu hơn vẻ ngoài, không ảnh hưởng dữ liệu; các phép đo khác còn bắt được.
+  file: `_acceptance/the-luat-s09-theo-mau-bam/probes/that.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5: ma trận tuyên quét «4 luật × 3 cặp» nhưng hai hàng luật suy biến, không đo trạng thái nào khác**
+  Người dùng thấy gì: Bộ kiểm thử nói thử bốn trạng thái luật nhưng thực tế chỉ thử hai, nên việc hợp hai luật cùng phủ chưa được kiểm. Nếu có lỗi ở đó, nó có thể lọt qua.
+  Căn cứ: Chưa có lỗi thật, chỉ là phần chưa được kiểm; hiện chưa có luật S09 nào, bổ sung ca kiểm sau không tốn kém.
   file: `pipeline/lib/s09-danh-ba-can.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 3 (khẳng định quan hệ nhưng hai vế lấy từ cùng một mảng, nên không thể sai): «cặp thẻ mới = trùng tên − phủ» và «cấy: cặp thẻ phần thêm = C − F»**
-  Người dùng thấy gì: Hai ô báo đạt trong bản đo thật luôn đạt vì so một số với chính nó, nên không chứng minh được gì thêm. Số liệu hiển thị cho người dùng không bị sai vì chuyện này.
-  Căn cứ: Chỉ làm bằng chứng nghiệm thu yếu hơn vẻ ngoài; không gây hại cho người dùng và các ô khác vẫn đo thật.
-  file: `_acceptance/the-luat-s09-theo-mau-bam/probes/that.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 4 (khẳng định âm tính đứng một mình): quét «đầu ra không chứa mã hay tên dự án» không có đối chứng dương, và vẫn đạt khi tập soát rỗng**
-  Người dùng thấy gì: Phép kiểm rằng đầu ra không lộ tên hay mã dự án có thể báo đạt dù không soát gì. Hiện chưa có dấu hiệu lộ thật.
-  Căn cứ: Chỉ có nguy cơ khi mã đổi sau này, hiện chưa lộ gì; thêm đối chứng sau rẻ.
-  file: `_acceptance/the-luat-s09-theo-mau-bam/probes/that.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo giá trị trong hàm thay vì đầu ra in ra): E3 hứa «--the in dòng cuối băm: <64 hex>» nhưng itest không chạy CLI**
-  Người dùng thấy gì: Chưa có bài kiểm nào chạy lệnh thật để xác nhận dòng băm in đúng dạng. Giá trị bên trong đúng, chỉ định dạng chữ in ra chưa được kiểm.
-  Căn cứ: Lệnh chỉ dùng nội bộ và giá trị đã được kiểm; nếu dòng in sai, người dùng thấy ngay và sửa dễ.
+- **Hình dạng 1: E3 hứa đầu ra CLI «--the in dòng cuối băm: <64 hex>» nhưng phép đo chỉ đọc giá trị hàm trả về**
+  Người dùng thấy gì: Phép kiểm không chạy lệnh thật nên chưa xác nhận dòng băm in ra đúng ở cuối. Nếu dòng in sai, người áp luật sẽ lấy nhầm băm.
+  Căn cứ: Người áp thấy ngay băm sai và lệnh áp từ chối băm lệch nên không hỏng dữ liệu; thử lại được.
   file: `pipeline/scripts/noi-du-an-s09-luat.itest.mjs`
   severity: low
   Đề xuất: known-limits
-
-- **Hình dạng 5 (tuyên cả tập, chỉ có một điểm): «sửa tay thẻ đã duyệt thì luật phủ 0 cặp» chỉ kiểm một trong hai cặp**
-  Người dùng thấy gì: Bài kiểm việc sửa tay thẻ đã duyệt chỉ xem một trong hai cặp. Một lỗi chỉ bỏ cặp đầu vẫn có thể lọt, nhưng chưa thấy lỗi thật.
-  Căn cứ: Điểm yếu nhỏ của bài kiểm, không ảnh hưởng người dùng; chi phí bổ sung nhỏ nhưng lợi ích thấp.
-  file: `pipeline/scripts/danh-ba-s09-toa.itest.mjs`
-  severity: low
-  Đề xuất: wont-fix
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
