@@ -13,11 +13,20 @@ import type { Collector, RawItem } from "../core/types.js";
  *
  * ID đầu vào lấy từ snapshot tìm kiếm (discovery) mới nhất của cùng city; hoặc — từ 29/11 (claudedp-2911-5,
  * nấc 1) — từ tệp danh sách ID đặt ở S01_LISTING_ID_FILE (một ID mỗi dòng): thử 100 căn lấy mã từ
- * danh sách S02 theo ngoại lệ luật 5 (Mạnh chốt 03/11). Số căn của lượt vẫn là AIRBNB_LISTING_BATCH.
+ * danh sách S02 theo ngoại lệ luật 5 (Mạnh chốt 03/11). Theo tệp ID, lượt mặc định thử đủ số ID trong tệp
+ * (danh sách đưa vào là phạm vi đã chọn, không cắt âm thầm); biến quy mô có sẵn của bộ thu vẫn ghi đè nếu đặt.
  * checkpoint ghi các id đã fetch → mỗi lần chạy xử lý một batch (resume được).
  */
-const BATCH = Number(process.env.AIRBNB_LISTING_BATCH ?? 25);
+const BATCH_ENV = "AIRBNB_LISTING_BATCH";
+const DEFAULT_BATCH = 25;
 const NAV_TIMEOUT = 45_000;
+
+/** Quy mô một lượt. Hàng đợi cũ: biến môi trường BATCH_ENV, mặc định 25. Theo tệp ID: mặc định bằng đúng
+ *  số ID của tệp — lần đầu chạy nấc 1 (29/11 10:40) điều hành đặt nhầm tên biến nên lượt chỉ 25 căn và phải dừng. */
+export function batchSizeFor(fromIdFile: boolean, idCount: number, envValue: string | undefined): number {
+  if (envValue !== undefined && envValue !== "") return Number(envValue);
+  return fromIdFile ? idCount : DEFAULT_BATCH;
+}
 
 export const airbnbListing: Collector = {
   id: "airbnb-listing",
@@ -53,6 +62,11 @@ export const airbnbListing: Collector = {
 
     const doneIds = new Set<string>(checkpoint.get<string[]>("doneIds") ?? []);
     const todo = [...ids].filter((id) => !doneIds.has(id));
+    // Quy mô lượt theo hai lối; theo tệp ID mà biến ghi đè là số hỏng thì dừng ở đây, trước khi gọi nguồn.
+    const batchSize = batchSizeFor(Boolean(idFile), ids.size, process.env[BATCH_ENV]);
+    if (idFile && !(Number.isInteger(batchSize) && batchSize > 0)) {
+      throw new Error(`quy mô lượt không hợp lệ: «${process.env[BATCH_ENV]}»`);
+    }
     log(
       `${idFile ? `hàng đợi=${ids.size} (từ ${idSource})` : `discovery=${ids.size} (từ ${idSource})`}, đã fetch=${doneIds.size}, còn=${todo.length}`,
     );
@@ -119,7 +133,7 @@ export const airbnbListing: Collector = {
     let items: RawItem[] = [];
     let stats: RunStats = emptyStats();
     try {
-      batch = todo.slice(0, BATCH);
+      batch = todo.slice(0, batchSize);
       todoSize = todo.length;
       const run = await collectBatch({
         batch,
