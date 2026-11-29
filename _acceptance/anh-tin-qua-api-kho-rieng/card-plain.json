@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Khách gọi API tin rao nhận ảnh tin từ kho ảnh riêng của OneHub, không bao giờ nhận đường dẫn ảnh trỏ về trang nguồn; tin chưa có ảnh trong kho riêng thì trường ảnh để trống.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ trả ảnh cho tin bán, thuê dài hạn và thuê ngắn hạn có ảnh trong kho riêng, đúng thứ tự, ở cả danh sách lẫn trang chi tiết (AC-1, đọc ảnh từ bảng ánh xạ)."},
+    {"id": "AC-2", "p": "Sẽ bỏ mọi dòng ảnh hỏng hay trỏ về trang nguồn, và đếm được 0 đường dẫn trang nguồn trong mọi trả về của API (AC-2, lưới chặn)."},
+    {"id": "AC-3", "p": "Sẽ để trường ảnh trống cho mọi tin, không lỗi, khi kho ảnh riêng chưa bật hay cấu hình sai, như trên cloud hôm nay (AC-3, đóng khi thiếu)."},
+    {"id": "AC-4", "p": "Sẽ khai đúng sáu trường của một ảnh theo chuẩn RESO trong tài liệu API cho khách (AC-4, hợp đồng trường)."},
+    {"id": "AC-6", "p": "Sẽ không làm đỏ bài kiểm nào của data-api, không làm đường nào lỗi, và chỉ đụng đúng các tệp đã khai (AC-6, không lan)."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Chặn trường hợp bài kiểm xanh mà mã sai: phá thử bảy chỗ trên bản chép tạm, chỗ nào cũng phải làm bài kiểm đỏ (AC-5, chứng thước đỏ được)."},
+    {"id": "OOS-1", "p": "KHÔNG làm phần kho ảnh: ảnh thu nhỏ, thùng trên cloud, bảng ánh xạ thật, soi dấu nguồn ảnh S06, lọc ảnh giấy tờ, sửa luật công khai ảnh — đó là hàng AC1 ở Mac mini."},
+    {"id": "OOS-2", "p": "KHÔNG bật trên cloud trong hàng này — bật sau khi AC1 xong và có lời riêng của anh."},
+    {"id": "OOS-3", "p": "KHÔNG trả kiểu tệp ảnh (chuẩn RESO hiện hành chưa có webp), KHÔNG đổi ảnh trên cổng Invest và các đường API khác."},
+    {"id": "OOS-4", "p": "KHÔNG cập nhật ROADMAP — giám sát làm lúc gộp."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Không quét hình thái: các chiều cần phủ (loại tin, đường, dòng ánh xạ, môi trường) đã liệt đủ trong bảng phủ ca của thiết kế."},
+    {"i": 1, "p": "Đọc ảnh: bốn tin thuộc ba loại, ở danh sách và chi tiết, có và không có ảnh, khoá nối đúng mã nguồn (AC-1)."},
+    {"i": 2, "p": "Lưới chặn: sáu kiểu dòng hỏng viết trước, host ảnh luôn là host kho riêng, quét mọi đường không thấy trang nguồn (AC-2)."},
+    {"i": 3, "p": "Đóng khi thiếu: bốn kiểu cấu hình thiếu hay sai, mỗi kiểu có đối chứng cấu hình đúng ra ảnh (AC-3)."},
+    {"i": 4, "p": "Hợp đồng trường: danh sách trường của tin, sáu trường của ảnh, tài liệu API khớp nhau (AC-4)."},
+    {"i": 5, "p": "Chứng thước đỏ được: bảy chỗ phá thử cộng bản gốc xanh (AC-5)."},
+    {"i": 6, "p": "Không lan: mọi bài kiểm data-api, phép thử mọi đường, kiểm kiểu, ranh giới tệp, lược đồ mẫu không đổi (AC-6)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Máy đã tự quyết mở ảnh tin thuê ngắn hạn, dựa trên một câu chỉ dời câu hỏi chứ chưa quyết. Đã xử: chuyển thành câu Hỏi-2 cho anh."},
+    {"i": 1, "p": "Lý do máy chọn «để trống» thay «danh sách rỗng» cho tin không ảnh không đứng vững. Đã xử: dựa lại vào phạm vi giám sát đã phán («tin chưa có ảnh kho riêng thì để trống»), và tài liệu API sẽ nói rõ nghĩa của ô trống."},
+    {"i": 2, "p": "Lưới chặn chỉ đếm chữ trang nguồn, chưa kiểm thẳng host của từng ảnh. Đã xử: thêm kiểm host của mọi ảnh bằng host kho riêng; đối chứng phải bắt đủ 3/3 chuỗi cấy. Không trừ nền: một chỗ lọt có sẵn cũng là chưa đạt ngưỡng."},
+    {"i": 3, "p": "Bài kiểm chưa chứng mã nguồn trên tin đúng dạng S0x, và thiếu tin thuê dài hạn. Đã xử: thêm một tin thuê dài hạn (bốn tin) và kiểm khoá nối khớp bảng ảnh hiện có (đo: 100% khớp)."},
+    {"i": 4, "p": "Hai ô cấu hình sai có thể xanh hiển nhiên vì bảng rỗng, và chưa có chỗ phá thử cho chúng. Đã xử: mọi ô đều có bảng có dòng kèm đối chứng, thêm hai chỗ phá thử."}
+  ]
+}
