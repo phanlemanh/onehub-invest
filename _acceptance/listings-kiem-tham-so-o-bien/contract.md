@@ -5,7 +5,7 @@ slug: listings-kiem-tham-so-o-bien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-listings-kiem-tham-so-o-bien-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -79,3 +79,5 @@ trên màn Invest đổi.
 - Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
   - Ngoài-1: tài liệu API (/openapi.json) của /v1/listings chưa khai mã 400 mới cho bedroomsTotal, limit, offset.
   - Ngoài-2: bài kiểm AC-3 đọc số trang và vị trí trang API báo lại, chưa đếm số tin thật trên trang.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1 (vòng 2): bài kiểm không đỏ nếu ai bỏ kẹp đầu dưới của ngưỡng giá tốt (−5 so 0), vì bảng hạng giá chỉ gắn nhãn tin dưới trung vị; chỉ đầu trên (60 so 50) có phép đo.

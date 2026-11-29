@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9f2365fed03592fc6de18b27f444ef06a4fe7d91
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: listings-kiem-tham-so-o-bien
