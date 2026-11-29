@@ -34,3 +34,15 @@ Vì sao: Mạnh 09/11 Q8 (ROADMAP §3 mục 40). Đo 09/11: thêm khoảng 400 t
 ## Quyết định Cổng Đáng
 
 Mạnh, 10/11, ở phiên giám sát đợt (sổ đợt h-20261110T142001Z-142, giám sát chuyển nguyên văn): «Build cả bốn» (Cổng Đáng DV2–DV5) và «ưu tiên các hạng mục liên quan đến định vị».
+
+## Đo 29/11
+
+Đo trên DB máy thu (chỉ đọc), ảnh chụp `data_flow_snapshot` 2026-11-29 21:40Z, dãy N1:
+
+- Ô «Định vị» S03 trên /ops/data-flow: 9.610 / 10.139 tin = 94,8%; đích MS1 (≥ 90%) đã đạt từ 19/11 (7.416 / 7.657 = 96,9%).
+- Nguồn phát biểu dự án trên bài S03: 122.453 bài từ luật `dia-chi-the-nhom` (inferred), 271 bài từ `du-an-nhom-mot-du-an`.
+- Nếu làm DV2 (ngưỡng 3 tin / 80%, khoá `seller_ref`): 529 tin chưa định vị, 459 có `seller_ref`, 151 tin đủ ngưỡng → ô lên ~9.761 / 10.139 = 96,3% (+1,5 điểm).
+- Kiểm bỏ-một hôm nay: 8.820 / 8.839 = 99,8%.
+- Căn cứ người bán gần như toàn bộ là phát biểu inferred của thẻ địa chỉ nhóm: DV2 là suy luận chồng suy luận.
+
+GS hoãn 29/11 22:2xZ, lý do: đích MS1 đã đạt. Hàng xếp cuối dãy N1; ô quyết «build» của Mạnh giữ nguyên.
