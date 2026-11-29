@@ -5,7 +5,7 @@ slug: thu-duoi-s06-wrapper-mot-phien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-thu-duoi-s06-wrapper-mot-phien-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -91,3 +91,12 @@ snapshot mới trong 10 phút sau vòng.
 
 - Hàng do U2 viết (GS giao 28/11 16:55Z, lỗi tích hợp wrapper ↔ bộ thu, làn Claude). Nhánh xếp chồng trên HT46.
 - Mở thêm vùng (`THU_DUOI_S06_VUNG` nhiều vùng): nâng `THU_DUOI_S06_CU_TREO_PHUT` theo trục số vùng ở mục Coverage.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Lùi nạp bù sau khi lượt ngày kế đã chạy không trả hết tầng canonical; chỉ lùi sạch được trước lượt ngày kế.
+  - Ngoài-2: Lệnh kiểm sau áp ghim mẫu T16 nên có thể đếm thiếu bản thu ghi sau 17 giờ UTC, gây lệch giả.
+  - Ngoài-3: Bước chép dòng stg (điều kiện để lùi) nằm ở mục Cách lùi, không nằm trong luồng Lệnh áp; người áp phải chạy nó trước.
+  - Ngoài-4: Phép kiểm hồ sơ áp chỉ đếm câu chặn lỗi trong văn bản, chưa chạy vòng nạp thật để chứng nó dừng khi lỗi.
+  - Ngoài-5: Vòng 1 hồ sơ áp nuốt lỗi nạp thành «đã có trong sổ nạp»; đã sửa ở vòng 2, ghi để đóng mục.
+  - Ngoài-6: Assert «khoá chỉ ở gốc tạm» của vòng 1 không đỏ được; HT46 đã thay bằng assert đọc gốc cây thật.
+  - Ngoài-7: Bộ thu giả của ca e2e tự đọc đối số theo kiểu của nó; bộ thu thật đổi cách hiểu cờ một phiên thì e2e vẫn xanh.
+  - Ngoài-8: E1b soát cờ một phiên bằng regex trên mã nguồn, không chạy bộ đọc đối số thật.
