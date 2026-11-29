@@ -5,9 +5,9 @@ slug: the-luat-s09-theo-mau-bam
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-11-29T05:06:45Z
 design_doc: docs/superpowers/specs/2026-11-29-the-luat-s09-theo-mau-bam-design.md
 ---
 
