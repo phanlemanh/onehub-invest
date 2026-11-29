@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Mỗi nhóm trong sổ nhóm có thêm một tiêu đề chuẩn và một đoạn mô tả đặc trưng; người vận hành ghi qua cổng Ops, mỗi lần sửa có dấu vết và bản trước vẫn đọc lại được, còn tên gốc của nhóm không bao giờ bị ghi đè.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ thêm ô tiêu đề, ô mô tả và số phiên bản vào sổ nhóm hiện có, chạy lại lần hai không đổi gì, các nhóm cũ giữ nguyên."},
+    {"id": "AC-4", "p": "Sẽ cho sửa tiêu đề hai lần: sổ mang bản mới, nhật ký Ops có hai dòng, và đọc lại được bản trước của từng lần sửa."},
+    {"id": "AC-5", "p": "Sẽ báo đúng lỗi khi hai người sửa chồng nhau, chữ quá dài, nhóm không có hay thiếu thông tin — và khi đó không ghi gì."},
+    {"id": "AC-6", "p": "Sẽ chỉ cho người đăng nhập đủ vai sửa; không đăng nhập bị từ chối, máy dùng khoá chung bị từ chối."},
+    {"id": "AC-7", "p": "Sẽ chặn tiêu đề hay mô tả có tên thật của nguồn thu, câu báo chỉ nêu mã nguồn."},
+    {"id": "AC-8", "p": "Sẽ không để lại nửa chừng: ghi nhật ký hỏng thì sổ giữ nguyên bản trước; trang sổ đọc được hai ô mới."},
+    {"id": "AC-9", "p": "Sẽ giữ hai ô mới ở máy thu, không đẩy lên cloud, và kèm hồ sơ áp lên DB máy thu đủ năm thứ."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Chặn mọi lệnh đổi tên gốc của nhóm ngay ở DB; tám chỗ đang ghi sổ được soát là không đụng tên gốc."},
+    {"id": "AC-3", "p": "Chặn sửa, xoá hay dọn sạch lịch sử sửa tiêu đề; chặn tiêu đề rỗng, thừa khoảng trắng hay quá dài khi ghi thẳng vào DB."},
+    {"id": "OOS-1", "p": "KHÔNG làm màn sửa, nút «Gợi ý» hay quy ước tiêu đề chuẩn — đó là ON20."},
+    {"id": "OOS-2", "p": "KHÔNG làm đường sửa từ cloud và KHÔNG đưa tiêu đề, mô tả lên cloud — cần lời riêng."},
+    {"id": "OOS-3", "p": "KHÔNG cho agent đọc mô tả ở vòng này — hàng sau."},
+    {"id": "OOS-4", "p": "KHÔNG thêm ô mục đích bán/thuê — thẻ địa chỉ nhóm đã có ô đó."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Trường: tiêu đề, mô tả, phiên bản được ghi; tên gốc chỉ đọc (AC-1, AC-2, AC-4)."},
+    {"i": 1, "p": "Đường ghi: migration, route sửa, SQL thẳng và view cũ đều được thử (AC-1, AC-2, AC-3, AC-4)."},
+    {"i": 2, "p": "Mọi ca của một lần sửa — hợp lệ, trùng, lệch phiên bản, quá dài, rỗng, thiếu mã, loại nhóm, tên nguồn thật, nhật ký hỏng (AC-4, AC-5, AC-7, AC-8)."},
+    {"i": 3, "p": "Người gọi: không đăng nhập, từng vai và máy dùng khoá chung (AC-6)."},
+    {"i": 4, "p": "Bên đọc: trang sổ, lịch sử, view cũ; cloud thì không nhận (AC-4, AC-8, AC-9)."},
+    {"i": 5, "p": "Cắt ngang: chạy lại hai lần, tên nguồn thật, ghi trọn trong một giao dịch."},
+    {"i": 6, "p": "Giả định: tiêu đề tối đa 120 ký tự, mô tả 2000 — ON20 chốt quy ước, đổi trần là việc nhỏ."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Hai câu cần anh chọn chỉ nằm ở tài liệu thiết kế, lối khác không có phép đo — đã đưa vào hợp đồng, mỗi lối nêu tiêu chí đổi, và đo trên cả nhóm, vùng, market."},
+    {"i": 1, "p": "Khoá tên gốc ở DB có thể làm vỡ một chỗ ghi sổ khác mà không ai biết — đã thêm phép soát tám chỗ ghi sổ, mỗi chỗ một lần kiểm."},
+    {"i": 2, "p": "Việc bỏ ô mục đích bán/thuê chưa trích đúng lời của hàng RM2 — đã trích nguyên văn: mục đích là một ô của thẻ nhóm."},
+    {"i": 3, "p": "Thiếu ca gửi thiếu số phiên bản — dễ đè bản của người khác; đã thêm ba ca, mỗi ca phải từ chối và không ghi gì."},
+    {"i": 4, "p": "Phép kiểm hồ sơ áp chỉ đếm tiêu đề mục — đã đòi thêm số chạy thử thật và khối lệnh ở cách lùi, lệnh kiểm sau."}
+  ]
+}
