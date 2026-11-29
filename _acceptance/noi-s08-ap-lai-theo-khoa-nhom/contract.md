@@ -5,7 +5,7 @@ slug: noi-s08-ap-lai-theo-khoa-nhom
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-11-28T11:00:36Z
 approved_by:
@@ -75,3 +75,6 @@ Bảng phủ ca (DB máy thu 28/11, chỉ đọc):
 
 - Hồ sơ máy-đi-trước (làn V): T2, xanh-sạch thì máy thông, cửa veto mở.
 - `pipeline/noi-du-an-s08-luat.mjs` khai thêm vào vùng hàng (ô ghi `pipeline/noi-du-an-s08.mjs`, tệp thật của lệnh luật là `-luat`).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Thước áp lần hai tự viết phần chặn DB sống thay vì dùng chốt chung của kho; dữ liệu thật vẫn được chặn, nhưng quy tắc nằm ở hai chỗ.
+  - Ngoài-2: Thước bất biến có thể chọn dự án mẫu có tên đuôi «_TT» hay đầu «TMDV » và báo đỏ nhầm một lần; không cho xanh sai, không chạm dữ liệu.

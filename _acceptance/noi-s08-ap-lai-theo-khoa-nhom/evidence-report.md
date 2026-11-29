@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 6ef1132e8165601cb33fa10db0962670da269873
-human_signoff:
+human_signoff: Mạnh 2026-11-29
 ---
 
 # Evidence Report: noi-s08-ap-lai-theo-khoa-nhom
