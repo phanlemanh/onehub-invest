@@ -20,7 +20,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const TEST = "scripts/data-api-ten-nguon.test.mjs";
 const SCHEMA = "data-api/db/schema.sql";
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" });
-const trangThai = () => git("status", "--porcelain", "--untracked-files=all", "--", ".", ":!.acceptance-runs");
+// Ô cây nguồn so trước/sau trên ĐÚNG các đường probe đọc để chép (probe chỉ ghi vào .acceptance-runs/). Không so cả cây: bộ
+// chấm ghi tạo phẩm vào _acceptance/<slug>/ trong lúc eval chạy song song — PB21 vòng 2 ô này đỏ vì tiến trình khác, không vì probe.
+const DUONG_PROBE_CHAM = ["scripts", "data-api", "db/migrations", "app/package.json", "pipeline/lib/mask-source-names.mjs"];
+const trangThai = () => git("status", "--porcelain", "--untracked-files=all", "--", ...DUONG_PROBE_CHAM);
 const truoc = trangThai();
 const nen = git("merge-base", "HEAD", "origin/main").trim();
 const GOC_CHEP = path.join(ROOT, ".acceptance-runs", SLUG, "pha");

@@ -4,7 +4,8 @@
 // sourceRegistrySeeds, probe này không viết tên nào; (d) job `scripts` của ci-test.yml có service PostGIS :5433 và chạy
 // scripts/*.test.mjs, tệp test rơi về URL ấy khi CI đặt, scripts/ci-bo-qua.json không bỏ ca PB5-AC-4 nào.
 // Chiều đỏ cùng lượt: cấy data-api/db/schema.sql vào danh sách tệp; cấy tên thật của S03 vào bản chép chữ một probe và vào
-// bản chép chữ một tệp dùng chung; thêm ca
+// bản chép chữ một tệp dùng chung; tạo phẩm chấm (s4-args-r*.json…) loại khỏi tập quét nhưng tệp của hàng (contract) có tên
+// nguồn vẫn đỏ; thêm ca
 // PB5-AC-4 vào bản chép ci-bo-qua.json — mỗi ô ra đúng thông điệp ghim. Thoát 0 sạch; 1 có vi phạm.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -50,6 +51,16 @@ export function soatCi(wf, testChu, boQua) {
   return loi;
 }
 
+/**
+ * Tạo phẩm chấm: tệp bộ chấm của kit (feature-loop S4) ghi vào thư mục hồ sơ, không phải thay đổi của hàng. s4-args-r*.json
+ * liệt nguyên văn đường dẫn tệp sẵn có của kho — mang nợ tên nguồn cũ — nên quét tên nguồn trên nó đo kit, không đo hàng
+ * (PB21 vòng 1, 2 REJECT vì chính tệp này). Các tệp còn lại của hồ sơ (contract, evals, sổ, design, probe, thẻ…) vẫn quét trọn.
+ */
+const TAO_PHAM_CHAM = [/^s4-args.*\.json$/, /^run-log\.jsonl$/, /^evidence-report\.md$/, /^review-findings\.md$/,
+  /^usage-report\.md$/, /^evidence-page\.html$/, /^evidence\//, /^(luat|khuon|thuoc)-cham\.json$/];
+export const laTaoPhamCham = (f) => f.startsWith(`_acceptance/${SLUG}/`)
+  && TAO_PHAM_CHAM.some((r) => r.test(f.slice(`_acceptance/${SLUG}/`.length)));
+
 const nen = git("merge-base", "HEAD", "origin/main").trim();
 const tep = [...new Set([...git("diff", "--name-only", nen).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")].filter(Boolean))];
 const loi = [...soatTep(tep), ...soatConfig(git("diff", "-U0", nen, "--", "_acceptance/config.yaml"))];
@@ -75,7 +86,7 @@ if (ENTRIES.length === 0) loi.push("PB21 không đọc được tên nguồn nà
 let soTepQuet = 0;
 for (const f of tep) {
   const p = path.join(ROOT, f);
-  if (!existsSync(p)) continue;
+  if (!existsSync(p) || laTaoPhamCham(f)) continue;
   soTepQuet++;
   const moi = readFileSync(p, "utf8");
   if (DUNG_CHUNG.has(f)) loi.push(...tenThem(f, git("show", `${nen}:${f}`), moi));
@@ -97,12 +108,16 @@ const o = {
   "pha-tep": soatTep([...tep, "data-api/db/schema.sql"]).includes("PB21 NGOÀI PHẠM VI: data-api/db/schema.sql"),
   "pha-ten": ten03 !== "" && tenNguon("probes/pha.mjs", pha).length === 0
     && tenNguon("probes/pha.mjs", `${pha}\n// ${ten03}\n`).includes("PB21 tên nguồn thật trong probes/pha.mjs: S03"),
+  "pha-tao-pham": laTaoPhamCham(`_acceptance/${SLUG}/s4-args-r3.json`) && laTaoPhamCham(`_acceptance/${SLUG}/evidence/x.txt`)
+    && !laTaoPhamCham(`_acceptance/${SLUG}/contract.md`) && !laTaoPhamCham(`_acceptance/${SLUG}/probes/pha.mjs`)
+    && !laTaoPhamCham("_acceptance/khac/s4-args-r1.json")
+    && tenNguon(`_acceptance/${SLUG}/contract.md`, `x\n${ten03}\n`).includes(`PB21 tên nguồn thật trong _acceptance/${SLUG}/contract.md: S03`),
   "pha-them": tenThem("LO-TRINH.html", "x", "x").length === 0
     && tenThem("LO-TRINH.html", "x", `x\n${ten03}\n`).includes("PB21 tên nguồn thật trong LO-TRINH.html: S03"),
   "pha-ci": soatCi(wf, testChu, JSON.stringify(boQuaPha)).includes("PB21 CI bỏ ca PB5-AC-4"),
 };
 const hong = Object.entries(o).filter(([, d]) => !d).map(([k]) => k);
 if (hong.length) { console.log(`pham-vi: thước không đỏ ở ${hong.join(", ")}`); process.exit(1); }
-console.log(`chieu-do: ${Object.keys(o).join(", ")} — bốn ô cấy đều ra đúng`);
+console.log(`chieu-do: ${Object.keys(o).join(", ")} — năm ô cấy đều ra đúng`);
 if (loi.length) { for (const l of loi) console.log(l); console.log(`pham-vi: ${loi.length} vi phạm`); process.exit(1); }
 console.log(`pham-vi: nền ${nen.slice(0, 9)}; ${tep.length} tệp đổi, đều trong ranh giới; khoá config chỉ pb21*; PB5-AC-1..3 xanh không DB (pass ${daQua}); ${soTepQuet} tệp đổi 0 chuỗi tên nguồn thật; CI job scripts có PostGIS :5433, chạy scripts/*.test.mjs, không bỏ ca PB5-AC-4`);
