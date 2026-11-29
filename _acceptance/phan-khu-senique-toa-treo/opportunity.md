@@ -30,3 +30,17 @@ Vì sao: Soát 19/11 (dãy P2): hai toà «S1», «S2» ở Ocean Park 1 là c�
 - Kết quả nào là SỐNG: [đề xuất] Trên DB máy thu, đo trên view nút vùng hiệu lực: ba toà S1, S2, SP về nút The Senique; số toà S08, S09 treo thẳng dưới dự án ở hai khu giảm từ số đo lại ở S1 (soát 19/11: 14 toà, gồm ba toà Senique), mỗi toà còn treo có lý do; 0 toà khác đổi nút; dựng lại không sinh nút trùng
 - Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên DB máy thu, đo trên view nút vùng hiệu lực: ba toà S1, S2, SP về nút The Senique; số toà S08, S09 treo thẳng dưới dự án ở hai khu giảm từ số đo lại ở S1 (soát 19/11: 14 toà, gồm ba toà Senique), mỗi toà còn treo có lý do; 0 toà khác đổi nút; dựng lại không sinh nút trùng» khi hết timebox
 - Timebox: …
+
+## Đo 29/11 (DB máy thu, chỉ đọc, view `v_toa_nut_vung`)
+
+Toà treo thẳng dưới dự án: 15 (soát 19/11 ghi 14).
+
+- Ocean Park 1, 7 toà:
+  - S1, S2, SP (9 căn): dự án S08 «The Senique Hà Nội (OCP1)», phân khu khai The Senique I, II, Premier;
+  - U38, U38A, Z34: dự án S08 «Masteri Lakeside (OCP1)», phân khu S08 khai bằng chính tên toà;
+  - Techno Park Tower: toà S09, 0 căn, ứng viên trùng toà S16 «TECHNOPARK» ở nút 399.
+- Grand Park, 8 toà S08 (B, C, D, E1, E2, TB, TC, TD): dự án S08 «Masteri Centre Point», phân khu khai «Riviera». TB đúc 29/11.
+- Chưa có nút The Senique, chưa có nút Riviera.
+
+GS hoãn 29/11 22:3xZ — chồng và ngược DA38: luật Mạnh 17/11 Q-A, mục 39 Hỏi-2 đặt các toà này dưới dự án con. Đề xuất gộp phần
+Senique vào DA38, đóng DA47 khi DA38 xong.
