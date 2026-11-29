@@ -14,8 +14,12 @@ for (const m of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách 
 const ap = (doc.match(/^## Lệnh áp[\s\S]*?(?=^## )/m) ?? [""])[0];
 const khoiLenh = [...ap.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
 // lọc sổ nạp phải nằm TRONG khối lệnh: tra airbnb_snapshots theo id và chỉ nạp khi chưa có
-if (/FROM airbnb_snapshots WHERE snapshot_id/.test(khoiLenh) && /\[ "\$da" = "0" \] && node import-chotot\.mjs/.test(khoiLenh)) console.log("lenh ap loc theo so nap airbnb_snapshots");
+if (/FROM airbnb_snapshots WHERE snapshot_id/.test(khoiLenh) && /if \[ "\$da" = "0" \]; then\s+node import-chotot\.mjs/.test(khoiLenh)) console.log("lenh ap loc theo so nap airbnb_snapshots");
 else { console.log("KHONG LOC SO NAP"); loi++; }
+// lỗi tra sổ hay lỗi nạp phải DỪNG kèm dòng lỗi, không được rơi vào nhánh «bỏ qua» (vòng 1 M5: `[ ] && nạp || echo bỏ qua` nuốt lỗi)
+if (/&& node import-chotot\.mjs[^\n]*\|\| echo "bỏ qua/.test(khoiLenh)) { console.log("NUOT LOI NAP: lỗi nạp rơi vào nhánh bỏ qua"); loi++; }
+else if ((khoiLenh.match(/\|\| \{ echo "❌[^"]*DỪNG[^"]*"; exit 1; \}/g) ?? []).length >= 2) console.log("loi tra so va loi nap deu dung vong");
+else { console.log("THIEU DUNG KHI LOI"); loi++; }
 const lui = (doc.match(/^## Cách lùi[\s\S]*?(?=^## )/m) ?? [""])[0];
 const luiLenh = [...lui.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
 if (/pg_restore|--clean|TRUNCATE|DROP TABLE stg_chotot_ads|DROP TABLE airbnb_snapshots/.test(luiLenh)) { console.log("LUI DE CA BANG: cách lùi có lệnh đè hay xoá cả bảng dùng chung"); loi++; }

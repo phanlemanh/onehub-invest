@@ -37,14 +37,22 @@ Kiểm tệp sao lưu khác rỗng (`ls -l`) trước khi đi tiếp.
 
 ## Lệnh áp
 
-Nạp TỪNG snapshot chưa có trong sổ nạp, cũ trước mới sau (stg không lùi nội dung — bộ nạp giữ bản mới hơn), bằng chính bộ
+Vòng dừng ngay ở lỗi đầu tiên (tra sổ hay nạp) và in đúng lỗi ấy — không in «bỏ qua» thay cho lỗi. Nạp TỪNG snapshot chưa có trong sổ nạp, cũ trước mới sau (stg không lùi nội dung — bộ nạp giữ bản mới hơn), bằng chính bộ
 nạp `pipeline/import-chotot.mjs`; bản nào đã có trong `airbnb_snapshots` thì bỏ qua (NOT IN sổ nạp):
 
 ```bash
 cd ~/dev/onehub-invest/pipeline && export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
 for id in $(ls ../state/thu-duoi-s06/snapshots/hcmc | grep '^hcmc__chotot-ads__' | sort); do
-  da=$(node --input-type=module -e 'import pg from "pg"; const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect(); const r = await c.query("SELECT 1 FROM airbnb_snapshots WHERE snapshot_id = $1", [process.argv[1]]); await c.end(); console.log(r.rowCount);' "$id")
-  [ "$da" = "0" ] && node import-chotot.mjs "../state/thu-duoi-s06/snapshots/hcmc/$id" || echo "bỏ qua $id (đã có trong sổ nạp)"
+  da=$(node --input-type=module -e 'import pg from "pg"; const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect(); const r = await c.query("SELECT 1 FROM airbnb_snapshots WHERE snapshot_id = $1", [process.argv[1]]); await c.end(); console.log(r.rowCount);' "$id") \
+    || { echo "❌ tra sổ nạp lỗi cho $id — DỪNG, không nạp tiếp"; exit 1; }
+  if [ "$da" = "0" ]; then
+    node import-chotot.mjs "../state/thu-duoi-s06/snapshots/hcmc/$id" \
+      || { echo "❌ nạp $id lỗi — DỪNG, không nạp tiếp; báo số đã nạp tới đây"; exit 1; }
+  elif [ "$da" = "1" ]; then
+    echo "bỏ qua $id (đã có trong sổ nạp)"
+  else
+    echo "❌ tra sổ nạp cho $id trả «$da» — DỪNG"; exit 1
+  fi
 done
 ```
 

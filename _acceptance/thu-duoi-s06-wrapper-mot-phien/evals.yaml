@@ -56,7 +56,7 @@ evals:
     executor: script
     cmd: config:executors.test.zc27_ap
     paths: [_acceptance/thu-duoi-s06-wrapper-mot-phien/ap-nap-bu.md, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs]
-    expected: "exit 0; 'co muc: Lệnh áp', 'co muc: Số chạy thử', 'co muc: Sao lưu trước', 'co muc: Cách lùi', 'co muc: Lệnh kiểm sau'; 'lenh ap loc theo so nap airbnb_snapshots' (khớp trong khối lệnh, không khớp câu văn); 'cach lui co dich: chi id vua nap'; 'ghi ro: khong chay truoc chu ky'; cuối 'AP OK'; should-NOT-fire: 'THIEU MUC', 'KHONG LOC SO NAP', 'LUI DE CA BANG', 'LUI KHONG CO DICH', 'THIEU RAO CHU KY'"
+    expected: "exit 0; 'co muc: Lệnh áp', 'co muc: Số chạy thử', 'co muc: Sao lưu trước', 'co muc: Cách lùi', 'co muc: Lệnh kiểm sau'; 'lenh ap loc theo so nap airbnb_snapshots' (khớp trong khối lệnh, không khớp câu văn); 'loi tra so va loi nap deu dung vong'; 'cach lui co dich: chi id vua nap'; 'ghi ro: khong chay truoc chu ky'; cuối 'AP OK'; should-NOT-fire: 'THIEU MUC', 'KHONG LOC SO NAP', 'NUOT LOI NAP', 'THIEU DUNG KHI LOI', 'LUI DE CA BANG', 'LUI KHONG CO DICH', 'THIEU RAO CHU KY'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -79,6 +79,21 @@ evals:
     cmd: config:executors.test.zc26_bo_qua
     paths: [scripts/thu-duoi-s06.sh, pipeline/import-chotot.mjs]
     expected: "exit 0; cuối 'BO-QUA-HONG OK' — probe ZC26 trên wrapper mới; should-NOT-fire: 'CHAN HANG DOI', 'PROBE HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9d
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.test.ht46_e2e
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs]
+    expected: "exit 0; cuối 'E2E-CACH-LY OK' — probe hành vi HT46 (đếm theo tên hai ca HT46) trên wrapper mới; should-NOT-fire: 'BAN CAY DO', 'BAN CU KHONG DO', 'DOI CHUNG KHONG XANH'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9e
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.ht46_dot_bien
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs]
+    expected: "exit 0; cuối 'DOT-BIEN-NHUONG OK' — probe đột biến HT46 trên wrapper mới; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9c
     criterion: AC-9
