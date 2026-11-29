@@ -83,6 +83,17 @@ executors:
     s06tl_pham_vi: "bash _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh"   # s06-thu-duoi-lich-va-chon-snapshot E9 — không cài lịch, sáu tệp, test cách ly
     zc26_bo_qua: "bash db/db-thu.sh oneinvest_suite_zc26 --chay-trong node _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs"   # s06-thu-duoi-snapshot-hong-khong-chan E1–E5, E7 — wrapper + import-chotot thật trên cụm dùng một lần; bảy lớp hỏng, nạp lỗi tạm, tệp đánh dấu hỏng, đột biến bỏ kiểm
     zc26_pham_vi: "node _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/pham-vi.mjs"   # s06-thu-duoi-snapshot-hong-khong-chan E8 — tệp đổi trong danh sách, bộ nạp không đổi, không cài lịch
+    ht46_e2e: "bash db/db-thu.sh oneinvest_suite_ht46 --chay-trong node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/e2e-khi-quet-du-song.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E1 — ca e2e thu đuôi xanh khi có tiến trình khớp scripts/chotot-daily.sh; bản 2beb7d6ba đỏ cùng điều kiện
+    ht46_nhuong: "node --test pipeline/scripts/thu-duoi-nhuong-luot.test.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E2 — tiến trình thật + pgrep thật → nhường lượt, 0 lời gọi node; không DB
+    ht46_dot_bien: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/dot-bien-nhuong.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E3 — chiều đỏ: bản chép tắt nhường lượt
+    ht46_pham_vi: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E4 — tệp đổi trong ranh giới, wrapper bằng origin/main
+    ht46_soat: "node _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/soat.mjs"   # thu-duoi-nhuong-luot-khong-dung-may-that E6 — bảng soát khớp danh sách rút từ mã
+    zc27_test: "node --test scripts/thu-duoi-s06.test.mjs scripts/install-cron-chi.test.mjs"   # thu-duoi-s06-wrapper-mot-phien E1–E4 — shim node, không DB: một phiên, treo, chết giữa chừng, lượt cũ quá hạn
+    zc27_hop_dong_co: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/hop-dong-co.mjs"   # thu-duoi-s06-wrapper-mot-phien E1b — cờ wrapper truyền có thật trong bộ đọc đối số của bộ thu; mặc định 1440 không đổi
+    zc27_e2e: "bash db/db-thu.sh oneinvest_suite_zc27 --chay-trong node --test pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs"   # thu-duoi-s06-wrapper-mot-phien E5 — một vòng tới chọn-nạp trên cụm dùng một lần
+    zc27_dot_bien: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs"   # thu-duoi-s06-wrapper-mot-phien E6 — chiều đỏ: ba bản phá trên bản chép
+    zc27_ap: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs"   # thu-duoi-s06-wrapper-mot-phien E7 — hồ sơ áp nạp bù đủ năm thứ
+    zc27_pham_vi: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs"   # thu-duoi-s06-wrapper-mot-phien E8 — tệp đổi trong ranh giới, bộ thu không đổi
     ht31_ca: "bash db/db-thu.sh oneinvest_suite_ht31 --chay node --test --test-name-pattern='^DO1-AC-9 detail' pipeline/scripts/do-hang-ngay.test.mjs"   # do1-ac9-xanh-lai-sau-so-nguon-122 E1 — ca DO1-AC-9 trên bản chép đã có S09
     agent: "cd agent && npm test"                    # agent/tests/parsers.test.ts; npm test tự chạy trên DB của riêng lượt (db/db-thu.sh --chay)
     app: "cd app && npx tsc --noEmit && npm run lint"   # app chưa có test; lint 0 lỗi (3 cảnh báo cố ý)
@@ -92,6 +103,7 @@ executors:
     dapi_khoa: "bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/auth-dong.test.ts'"   # data-api-dong-khi-thieu-khoa E1–E6 — đóng khi thiếu khoá, ma trận môi trường × khoá × đường
     dapi_khoa_toan: "bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-dong-khi-thieu-khoa E11 — mọi test data-api chung một lượt (HT19 không gãy vì đóng mặc định)
     dapi_prop: "bash db/db-thu.sh oneinvest_suite_dapi_prop --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/properties.test.ts test/dong-ba-route.test.ts'"   # data-api-property-danh-ba-nha E1–E7, E10 — Property trên lược đồ thật, dòng canh, ca DRL-PB6
+    dapi_nad: "bash db/db-thu.sh oneinvest_suite_dapi_nad --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-nguon-an-dong-khi-so-rong E1, E2, E4, E5 — mọi test data-api, gồm nguon-an-dong và tin-hien-thi
     pb22: "bash db/db-thu.sh oneinvest_suite_pb22 --chay sh -c 'cd app && ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=spec --test-concurrency=1 tests/trang-tin-nhieu-ten.test.tsx'"   # trang-tin-nhieu-ten-quet-toan-bang E2 — nhiều tên không đổi kết quả, 8 ô trên bản chép
     dapi_smp: "bash db/db-thu.sh oneinvest_suite_dapi_smp --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-schema-mau-du-bang-property E6 — mọi test data-api
     dapi_smp_ten: "node --test scripts/data-api-ten-nguon.test.mjs"   # data-api-schema-mau-du-bang-property E4 — bộ quét tên nguồn thật PB5
@@ -560,6 +572,8 @@ executors:
     dapi_reso_hop_dong: "node _acceptance/data-api-hop-dong-reso-dd-2-1/probes/hop-dong.mjs"   # data-api-hop-dong-reso-dd-2-1 E7 — tệp hợp đồng ↔ DD 2.1 ↔ mappings.yaml
     dapi_reso_luoc_do: "node _acceptance/data-api-hop-dong-reso-dd-2-1/probes/luoc-do-mau.mjs"   # data-api-hop-dong-reso-dd-2-1 E9 — lược đồ mẫu + seed trên DB rỗng
     dapi_reso_pham_vi: "node _acceptance/data-api-hop-dong-reso-dd-2-1/probes/pham-vi.mjs"   # data-api-hop-dong-reso-dd-2-1 E10 — ranh giới, mappings, tên nguồn thật
+    dapi_nad_pha: "node _acceptance/data-api-nguon-an-dong-khi-so-rong/probes/pha.mjs"   # data-api-nguon-an-dong-khi-so-rong E3 — chiều đỏ bốn ô trên bản chép tạm
+    dapi_nad_pham_vi: "node _acceptance/data-api-nguon-an-dong-khi-so-rong/probes/pham-vi.mjs"   # data-api-nguon-an-dong-khi-so-rong E6 — ranh giới, tài liệu, không viết tay, typecheck
     pb22_do: "bash db/db-thu.sh oneinvest_suite_pb22do --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/do-truy-van.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E1 — EXPLAIN ANALYZE trước/sau
     pb22_khop: "bash db/db-thu.sh oneinvest_suite_pb22khop --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/khop-nen.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E2b — đầu ra khớp cây nền
     pb22_pha: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E3 — thu hẹp sai thì đỏ
