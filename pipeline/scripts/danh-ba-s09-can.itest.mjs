@@ -17,6 +17,10 @@ import pg from "pg";
 import { GOC, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 import { napDanhBaThuMuc } from "../import-s09-danh-ba.mjs";
 import { moiKhoa, upiToa } from "../lib/danh-ba-vat-the.mjs";
+import { execFileSync } from "node:child_process";
+import { FILL } from "../sync-cloud.mjs";
+import { guardValues } from "../lib/tier-a-guard.mjs";
+import { docSourceNameEntries } from "../lib/source-name-entries.mjs";
 
 const TEN = `oneinvest_dbv_s43_${process.pid}`;
 const TAM = mkdtempSync(join(tmpdir(), "s43-"));
@@ -246,6 +250,48 @@ test("chạy lại — 0 khoá mới, 0 bí danh mới, mọi căn đã đặt n
   assert.equal(lan2.khoa_moi, 0);
   assert.equal(lan2.bi_danh + lan2.duc_moi + lan2.cho_the, 2, "chỉ hai căn chờ thẻ được xếp lại");
   assert.equal(lan2.da_co, lan1.bi_danh + lan1.duc_moi);
+});
+
+// ---- AC-9: mọi thứ rời máy chỉ mang mã S09 ----------------------------------------------------------------------------------
+const BANG_CAM = [/^stg_/, "buildings", "stacks", "units", "registry_aliases"];
+const bangCamTrongDay = (fill) => fill.filter((t) => BANG_CAM.some((m) => (m instanceof RegExp ? m.test(t) : m === t)));
+const VUNG = [/^pipeline\/lib\/s09-can-(cao-tang|dung)/, /^pipeline\/lib\/s16-dung/, /^pipeline\/scripts\/danh-ba-s09-can/,
+  /^docs\/superpowers\/(plans|specs)\/2026-11-(18|26)-nap-s09-can-cao-tang/, /^_acceptance\/nap-s09-can-cao-tang-vao-danh-ba\//];
+const noiTrung = (h) => h.path.replace(/\[\d+\]/g, "").split(".").slice(0, 2).join(".");
+
+test("AC-9 danh sách đẩy không có stg và ba bảng vật thể; thẻ, log, tệp của hàng 0 tên thật; cấy tên vào thẻ thì bộ soát đỏ, không in giá trị", async () => {
+  assert.deepEqual(bangCamTrongDay(FILL), [], "danh sách đẩy cloud có bảng cấm");
+  assert.deepEqual(bangCamTrongDay([...FILL, "stg_s09_danh_ba", "units"]), ["stg_s09_danh_ba", "units"], "chiều đỏ: bộ kiểm bảng cấm phải bắt");
+  // Danh sách tên nguồn thật: DB máy thu, chỉ đọc; rỗng hay đọc không được thì đỏ (không âm thầm bỏ phần soát).
+  const may = new pg.Client({ connectionString: process.env.S09_MAY_THU ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  await may.connect();
+  let entries, dinhDanh;
+  try {
+    await may.query("SET default_transaction_read_only = on");
+    entries = await docSourceNameEntries(may);
+    dinhDanh = new Set((await may.query(`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'
+        UNION SELECT column_name FROM information_schema.columns WHERE table_schema = 'public'`)).rows.map((r) => r.t));
+  } finally { await may.end(); }
+  assert.ok(entries.length > 0, "không đọc được danh sách tên nguồn — phần soát tên không chạy được");
+  const boDinhDanh = (t) => String(t).replace(/[A-Za-z0-9_]+/g, (w) => (dinhDanh.has(w) ? " " : w));
+  await db.query("BEGIN");
+  try {
+    const log = [];
+    await dungS09.buocS09Can(db, { log: (x) => log.push(x), lanDau: true });
+    const the = (await db.query("SELECT item_id, title, evidence, decision_note FROM review_queue WHERE item_id LIKE 's09-can-lech:%' ORDER BY item_id")).rows;
+    assert.ok(the.length >= 1 && log.length >= 1, "tiền đề: phải có thẻ và log để soát");
+    const tep = execFileSync("git", ["-C", GOC, "ls-files"], { encoding: "utf8" }).split("\n").filter((f) => VUNG.some((re) => re.test(f)) && !/\.(png|jpe?g|webp|gif)$/i.test(f));
+    assert.ok(tep.length >= 4, `tiền đề: phải có tệp của hàng để soát, thấy ${tep.length}`);
+    const noiDung = Object.fromEntries(tep.map((f) => { try { return [f, boDinhDanh(readFileSync(join(GOC, f), "utf8"))]; } catch { return [f, ""]; } }));
+    assert.deepEqual(guardValues({ review_queue: the, log: log.map(boDinhDanh), tep: noiDung }, entries).map(noiTrung), [],
+      "thẻ, log hay tệp của hàng mang tên nguồn thật");
+    const GIA = "zz-nguon-gia-lap-s43";
+    await db.query("UPDATE review_queue SET evidence = evidence || jsonb_build_object('ghi', $1::text) WHERE item_id LIKE 's09-can-lech:%'", [`từ ${GIA}`]);
+    const the2 = (await db.query("SELECT item_id, title, evidence, decision_note FROM review_queue WHERE item_id LIKE 's09-can-lech:%'")).rows;
+    const trung = guardValues({ review_queue: the2 }, [...entries, { code: "S99", realName: GIA, wholeOnly: false }]);
+    assert.deepEqual([...new Set(trung.map(noiTrung))], ["review_queue.evidence"], "chiều đỏ: cấy tên giả lập vào thẻ phải bị bắt ở review_queue.evidence");
+    assert.ok(!JSON.stringify(trung).includes(GIA), "bộ soát in giá trị trúng");
+  } finally { await db.query("ROLLBACK"); }
 });
 
 // ---- AC-8: chạy lại và đổi thứ tự nguồn không đổi tập căn ------------------------------------------------------------------------
