@@ -5,7 +5,7 @@ slug: s03-loc-gia-thue-sai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-28
 design_doc: docs/superpowers/specs/2026-11-28-s03-loc-gia-thue-sai-design.md
@@ -96,3 +96,9 @@ Then xanh, và các tệp test cũ không đổi kỳ vọng nào so với đầ
 ## Notes
 
 - Không có lượt áp riêng: lượt `zalo-import-daily.sh` kế tiếp đưa luật vào hiệu lực sau gộp, như PL42, PL43.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Hàm đọc tin S03 lấy luật mặc định khác nhau (đọc giá dùng luật cũ, suy loại dùng luật mới), nên công cụ đo nội bộ gọi không truyền luật có thể ra số lệch; tin trên cổng không đổi — sửa ở PL45.
+  - Ngoài-2: Chạy thước PL44 với cờ ghi bằng chứng sẽ làm một lượt kiểm tự động báo đỏ giả cho tới khi thêm dòng ngoại lệ.
+  - Ngoài-3: Cùng gốc với Ngoài-1 (mặc định luật không nhất quán giữa các hàm) — sửa ở PL45.
+  - Ngoài-4: Số tham khảo «nhánh Yêu cầu» ở lượt luật cũ của hai thước PL43, PL44 tính bằng luật mới; ngưỡng không dùng số này — sửa cùng PL45.
+  - Ngoài-5: Các dạng ghi giá theo tháng được kiểm bằng danh sách câu viết tay, chưa sinh đủ mọi tổ hợp; dạng tháng hiếm có thể bị lọc nhầm mà chưa bị bắt.
