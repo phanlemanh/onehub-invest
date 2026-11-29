@@ -47,6 +47,16 @@ const REG = { roles: {}, names: [] };
 const lab = (code) => (REG.roles[code] ? `${code} · ${REG.roles[code]}` : code);
 
 /** Lưới Máy móc của bản tin. `root`/`probe` chỉ để phép đo trỏ thư mục tạm và ghi lời dò (KEV2). */
+/** HT47 AC-6: trạng thái bước tráo lượt cuối (sync-cloud ghi) — đường, giây, WARN chậm; tệp vắng/hỏng → null. */
+export async function docSwap(file) {
+  try {
+    const o = JSON.parse(await readFile(file, "utf8"));
+    return { at: o.at ?? null, ket_cuc: o.ket_cuc ?? null, duong: o.duong ?? null, giay: o.giay ?? null, cham: !!o.cham, warn: Array.isArray(o.warn) ? o.warn.slice(0, 3) : [] };
+  } catch {
+    return null;
+  }
+}
+
 export async function scheduler({ root = ROOT, probe: doCong = probe } = {}) {
   const LOGS = path.join(root, "pipeline/logs");
   let weekly = null;
@@ -66,7 +76,7 @@ export async function scheduler({ root = ROOT, probe: doCong = probe } = {}) {
     { id: "s01-weekly", label: `${lab("S01")} — Hà Nội`, schedule: "Chủ nhật 19:30 +jitter", alive: "unknown", ...weeklyTail },
     { id: "s01-smoke", label: `Smoke ${lab("S01")}`, schedule: "20:00 hằng ngày", alive: "unknown", ...smokeLog },
     { id: "collector-api", label: "Agent ingest :9210", schedule: "KeepAlive", alive: apiAlive, ...apiLog },
-    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))) },
+    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))), swap: await docSwap(path.join(LOGS, "cloud-sync-swap.json")) },
   ];
   // dòng log cuối là dữ liệu chạy — che tên thật; danh sách tên rỗng → null (đóng chặt)
   return jobs.map((j) => ({ ...j, lastLine: maskSourceNames(j.lastLine, REG.names) }));
