@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cbc3bd9a60bc52682a4efb45cb47cf02372d1550
+verified_commit: 0017b2373fda739af8fd11a4178ec0dac97c59f2
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -201,3 +201,7 @@ none — every multi-run eval is uniform
 
 Round 1: BLOCKED — E10 quá thời lượng (suite pipeline chạy khoảng 50 phút), 3 finding đo được ghi vào hợp đồng. Returned to implementation.
 Round 2: toàn bộ eval đã chạy đều PASS — E1/E8 so nguyên văn buildSwapSql, E2 rút quyền từ câu tráo, E7 gom đủ kịch bản, E10 khai long_running 120.
+
+### Re-pin lần 1 — 2026-11-29, do ghim trên main 079f2825e (NB13, DA66 đã vào) trước khi gộp #605
+run_id: repin-20261129T151354Z-74029
+sha: 0017b2373fda739af8fd11a4178ec0dac97c59f2 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9
