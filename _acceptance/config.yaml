@@ -430,6 +430,18 @@ executors:
     ht9_hang_ngay: "node --test --test-concurrency=1 scripts/pipeline-that-hang-ngay.test.mjs"   # db-thu-tach-khoi-cum-that E11 — soát ca dữ liệu thật hằng ngày trên main + dòng «ca dữ liệu thật» của lượt chấm
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
   script:
+    # sync-cloud-swap-vuot-tran-cong-mgmt (HT47) — cụm PostGIS dùng một lần (role sync_swap là của cả cụm, không tạo trên cụm dùng chung)
+    ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_thieu_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E3 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_du_phong: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E4 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_dut_giua: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E5 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_cham: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E6 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_lo_khoa: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E7 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_cung_dau: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E8 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_mat_khau: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E11 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_do_thu_cloud: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E12 ' pipeline/sync-cloud-swap-pg.test.mjs"
+    ht47_sau_ap: "node _acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/ap-may-thu/ap.mjs kiem-sau"   # E9 — chỉ chạy trong hồ sơ áp, sau lời áp
     scc_che: "bash db/db-thu.sh oneinvest_suite_scc --chay node --test --test-concurrency=1 --test-name-pattern='^SCC-1:' pipeline/sync-cloud-che.test.mjs"   # sync-cloud-che-ten-nguon-moi-cot E1 che mọi kiểu ô
     scc_soat: "bash db/db-thu.sh oneinvest_suite_scc --chay node --test --test-concurrency=1 --test-name-pattern='^SCC-2:' pipeline/sync-cloud-che.test.mjs"   # sync-cloud-che-ten-nguon-moi-cot E2 bộ chặn mọi bảng
     scc_su_co: "bash db/db-thu.sh oneinvest_suite_scc --chay node --test --test-concurrency=1 --test-name-pattern='^SCC-3:' pipeline/sync-cloud-che.test.mjs"   # sync-cloud-che-ten-nguon-moi-cot E3 ô street_raw 24/11

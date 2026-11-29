@@ -419,6 +419,10 @@ export function anMatKhau(s, matKhau) {
   return matKhau ? t.split(matKhau).join("***") : t;
 }
 
+/** HT47: gốc chứng chỉ của pooler Supabase («Supabase Root 2021 CA», sha256 80:70:25:AD:…:CA:FA — hồ sơ áp mục 6). Pooler trình chuỗi
+ *  riêng tự ký; CA hệ thống không kiểm được. Nối luôn kiểm chuỗi + tên máy theo gốc này (hoặc SYNC_SWAP_CA nếu khai). */
+export const SWAP_CA_MAC_DINH = path.join(path.dirname(fileURLToPath(import.meta.url)), "certs/supabase-root-2021.crt");
+
 /** HT47: khoá kết nối đường tráo từ nội dung cloud.env. Đủ ba khoá → { host, port, user, password, ca }; thiếu → { vang: lý do }.
  *  Không ráp chuỗi kết nối ở đâu (thông điệp lỗi của pg không bao giờ mang nguyên chuỗi). */
 export function swapKhoa(envText = "", envProc = {}) {
@@ -428,7 +432,7 @@ export function swapKhoa(envText = "", envProc = {}) {
   const password = doc("SYNC_SWAP_PASSWORD");
   const thieu = [["SYNC_SWAP_HOST", host], ["SYNC_SWAP_USER", user], ["SYNC_SWAP_PASSWORD", password]].filter(([, v]) => !v).map(([k]) => k);
   if (thieu.length) return { vang: `cloud.env chưa có ${thieu.join(", ")}` };
-  return { host, port: Number(doc("SYNC_SWAP_PORT") ?? 5432), user, password, ca: doc("SYNC_SWAP_CA") ?? null };
+  return { host, port: Number(doc("SYNC_SWAP_PORT") ?? 5432), user, password, ca: doc("SYNC_SWAP_CA") ?? SWAP_CA_MAC_DINH };
 }
 
 /** HT47: kết nối Postgres cho riêng bước tráo — một kết nối mỗi lượt, đóng ngay sau bước tráo. `connect()` ném (đã ẩn mật khẩu)
