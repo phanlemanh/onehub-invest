@@ -77,3 +77,4 @@ Later: lượt đọc toàn bộ nếu sau này dùng phiếu thứ hai. Never: 
   - Ngoài-2: Đổi độ dài đoạn chữ tin ở bộ dựng mà quên chỗ kiểm thì ghi tạm lặng lẽ đóng.
   - Ngoài-3: Giá trị luật trùng chữ cố định của khuôn bối cảnh có thể làm phiếu bị chặn oan.
   - Ngoài-4: Bộ quét import của AC-7 xanh cả khi không đọc được import nào.
+- Vòng 3 chạy hai lần trên cùng sha aa28a2f25: lần 1 PASS nhưng bước tổng hợp ghi `verifier: script` cho 7 eval mang sang nên recheck đỏ, kết quả bỏ (bản lưu ở M5 `~/onehub-soat/nb13-r3-lan-1/`); lần 2 `--no-carry`. GS phán 10:47Z 29/11; nêu trên thẻ để Mạnh thấy khi ký lại.
