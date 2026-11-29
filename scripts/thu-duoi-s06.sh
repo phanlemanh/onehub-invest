@@ -88,8 +88,10 @@ mkdir -p "$GOC"
 if ! mkdir "$KHOA" 2>/dev/null; then
   PID_CU="$(cat "$KHOA/pid" 2>/dev/null)"
   if [ -n "$PID_CU" ] && kill -0 "$PID_CU" 2>/dev/null; then
-    # ZC27: tuổi khoá theo mtime tệp pid (BSD stat -f, GNU stat -c); không đọc được → coi như mới, nhường im lặng
-    MT="$(stat -f %m "$KHOA/pid" 2>/dev/null || stat -c %Y "$KHOA/pid" 2>/dev/null)"
+    # ZC27: tuổi khoá theo mtime tệp pid — GNU `stat -c %Y` TRƯỚC (BSD stat từ chối -c, thoát ≠0 rồi rơi về -f);
+    # thứ tự ngược sai trên Linux: GNU `stat -f` là «trạng thái hệ tệp», thoát 0 với chữ không phải số (soát M5 29/11).
+    # Không đọc được số → coi như mới, nhường im lặng.
+    MT="$(stat -c %Y "$KHOA/pid" 2>/dev/null || stat -f %m "$KHOA/pid" 2>/dev/null)"
     case "$MT" in ''|*[!0-9]*) MT="$(date +%s)" ;; esac
     TUOI_PHUT=$(( ($(date +%s) - MT) / 60 ))
     if [ "$TUOI_PHUT" -ge "$CU_TREO_PHUT" ]; then
