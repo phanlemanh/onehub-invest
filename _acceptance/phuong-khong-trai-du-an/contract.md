@@ -17,7 +17,7 @@ design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
 
 Đo 29/11 (DB máy thu, `bang-phu-ca.md`): 28 tin S03 có dự án mà cột `area_id` ở tỉnh khác tỉnh dự án — 20 phường chữ bài (đều có
 đúng một phường kế thừa), 8 tỉnh nhóm trên Ocean Park 3. Gốc: luật 102 của `resolve_offer_area_du_an` «G là phường thì giữ». Hàng
-định nghĩa lại hàm này bằng migration mới (T3 vì chạm `db/migrations/**`; lộ trình ghi T2) và thêm kiểm `s03-phuong-trai-du-an`.
+định nghĩa lại hàm này bằng migration 143 (GS cấp số 29/11; T3 vì chạm `db/migrations/**`; lộ trình ghi T2) và thêm kiểm `s03-phuong-trai-du-an`.
 
 ## Criteria
 
@@ -27,7 +27,7 @@ design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
 - AC-2: Given tin S03 trái tỉnh không có phường kế thừa, When phân xử, Then dự án nằm trọn một tỉnh P → cột = P, nhãn như AC-1 với
   v = P; dự án nhiều tỉnh mà G ngoài mọi tỉnh → cột trống, nhãn với v rỗng; G là tỉnh (tỉnh nhóm) hay phường đều đi cùng luật.
 - AC-3: Given tin có G cùng tỉnh dự án (phường khác phường kế thừa, hay tỉnh đúng), tin không có dự án, tin hai dự án gốc, dự án không
-  khai mã vùng, và một tin S06 khác tỉnh dự án, When phân xử, Then cột và `field_provenance` của mọi tin ấy giống hệt kết quả của
+  khai mã vùng, dự án trải hai tỉnh mà G thuộc một trong hai, và một tin S06 khác tỉnh dự án, When phân xử, Then cột và `field_provenance` của mọi tin ấy giống hệt kết quả của
   thân hàm 102 trên cùng dữ liệu.
 - AC-4: Given tin đã xử ở AC-1 và AC-2, When gỡ dự án của tin (rút `project_node_id`) hay đổi mã vùng dự án sang tỉnh của G rồi phân
   xử lại, Then cột trở về G và nhãn `du-an` bị gỡ; chạy phân xử lần hai trên dữ liệu không đổi thì 0 tin đổi.
@@ -57,7 +57,11 @@ Later: khác phường cùng tỉnh (Hỏi-2, 43 tin). Never: sửa bộ đọc 
 ## Đường đo
 
 - Kiểm `s03-phuong-trai-du-an` trên /ops/quality: chưa có → `con_trai_tinh` 0 (đếm độc lập hôm nay: 28) ← AC-5, AC-8. Lệnh đo:
-  `probes/dem-phu-ca.sql` (dòng `khac_tinh`).
+  `probes/dem-phu-ca.sql` (dòng `khac_tinh` về 0).
+- 28 tin đổi khu vực: 20 tin phường chữ bài → phường kế thừa của dự án (`da_xu.doi_phuong` = 20); 8 tin tỉnh nhóm Hà Nội trên Ocean
+  Park 3 → tỉnh Hưng Yên của dự án (`da_xu.ve_tinh` = 8, theo Hỏi-1); `de_trong` = 0 ← AC-1, AC-2, AC-8. Lệnh đo: `probes/dem-phu-ca.sql`
+  và `detail` của kiểm.
+- Tin chưa biết dự án (529) và tin cùng tỉnh giữ nguyên khu vực ← AC-3, AC-8.
 - Ô «Định vị» S03 không đổi (9.610 / 10.139) ← AC-8.
 
 ## Out of scope

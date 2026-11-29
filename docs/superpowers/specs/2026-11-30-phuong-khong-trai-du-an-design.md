@@ -24,7 +24,7 @@ Phường của tin S03 vào cột qua hai bước: `transform-zalo` ghi G (phư
 --ghi`, lượt lẻ) đều đi qua hàm này, nên sửa ở hàm thì luật đứng vững; chặn ở transform thì lượt phân xử kế ghi đè lại và không có chỗ
 giữ lý do (lối này bị loại).
 
-Migration mới (số do giám sát cấp) **định nghĩa lại trọn** `resolve_offer_area_du_an(text[])` (khuôn 102: hàm chỉ 099/102 định nghĩa,
+Migration **143** (`db/migrations/143_phuong_khong_trai_du_an.sql`, GS cấp số 29/11) **định nghĩa lại trọn** `resolve_offer_area_du_an(text[])` (khuôn 102: hàm chỉ 099/102 định nghĩa,
 không chèn mốc vào `resolve_offer_fields`). Thân `resolve_offer_fields` không đổi.
 
 Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại giữ nguyên):

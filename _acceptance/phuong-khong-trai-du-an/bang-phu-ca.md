@@ -22,8 +22,11 @@ Lệnh đếm: `_acceptance/phuong-khong-trai-du-an/probes/dem-phu-ca.sql` (ch�
 | xung đột | — | — | — | 0 | giữ (không xét) | — |
 | dự án không khai vùng | — | — | — | 0 | giữ (không xét) | — |
 | dự án nhiều tỉnh, G ngoài mọi tỉnh | khác tỉnh | — | 0 | 0 | cột trống, nhãn lý do (Hỏi-1) | kiểm |
+| dự án nhiều tỉnh, G trong một tỉnh của dự án | cùng tỉnh | — | — | 0 | giữ (không đổi oan) | — |
 
-Tổng: 10.139. Ô 0 tin vẫn có ca trong test (fixture), vì luật phải đúng khi dữ liệu đổi.
+Tổng: 10.139. Ô 0 tin vẫn có ca trong test (fixture), vì luật phải đúng khi dữ liệu đổi. Danh bạ hôm nay: 0 / 490 dự án có mã vùng trải hai tỉnh — hai ca «dự án nhiều tỉnh» chỉ có trong test.
+
+Áp lại lần hai (migration 143 áp lần hai, phân xử lần hai trên dữ liệu không đổi): 0 tin đổi — AC-4, AC-7.
 
 Ngoài phạm vi, vì:
 - Nguồn khác S03 (S05, S06): DV5 là hàng S03; S05/S06 không có chữ bài nêu phường kiểu nhóm (bộ phân xử vẫn chạy chung cho mọi
