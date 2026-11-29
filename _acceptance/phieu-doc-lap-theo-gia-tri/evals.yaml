@@ -1,0 +1,69 @@
+schema_version: 1
+slug: phieu-doc-lap-theo-gia-tri
+# Ma trận ca viết trong tệp test, không đọc DAU_DAP_AN_LUAT hay hàm chuẩn hoá của mã (AC-7). Mỗi ca âm có đối chứng dương cùng
+# lời nhắc; mỗi đột biến chạy trên bản sao mã trong thư mục tạm và phải đỏ với thông điệp ghim. Không ghi DB máy thu.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-1
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-1': mã toà luật đặt ở phần ngoài chữ tin dưới ba nhãn lạ («Gợi ý:», «toà:», dòng trần) → không độc lập, lý do gia_tri:block_raw; đối chứng cùng lời nhắc bỏ giá trị → độc lập. Đột biến bỏ vế giá trị → đỏ, thông điệp nêu ca và nhãn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-2
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-2': mã loại hình (apartment, house) và cụm luật («chung cư», «nhà phố») ở phần ngoài chữ tin → không độc lập, lý do gia_tri:property_type; đối chứng bỏ giá trị → độc lập. Đột biến bỏ vế giá trị → đỏ, thông điệp ghim."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-3
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-3': lời nhắc thật của buildEnrichInput với mã toà và cụm luật chỉ trong chữ tin → độc lập (4 ô: toà, loại, cả hai, có bối cảnh dự án). Đột biến soi cả lời nhắc (không bỏ chữ tin) → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-4
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-4': S7 trong S70 và cc trong ccc không tính (độc lập); s7 viết thường, S2.02 có chấm, «Chung Cư» dạng NFD tính (không độc lập). Đột biến bỏ biên chữ → ca S70 đỏ; bỏ NFC hay hoa thường → ca tương ứng đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-5
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-5': lời nhắc rỗng, undefined → lý do rong; lời nhắc không chứa nguyên văn chữ tin → khong-tach-duoc; hai nhãn cũ «Loại hình từ nhóm», «Mã tòa phát hiện» viết literal trong test → lý do nhan. Đột biến coi không tách được là độc lập → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-6
+    paths: [agent/src/enrich/run.ts, agent/src/enrich/ghi-tam/doc-lap.ts, agent/tests/phieu-doc-lap*]
+    expected: "exit 0; ca 'NB13-AC-6' trên DB của riêng lượt (db/db-thu.sh --chay): model giả trả cùng toà và loại với luật; lời nhắc cấy giá trị luật vào bối cảnh → 0 đề xuất ghi tạm, evidence doc_lap false, doc_lap_ly_do gia_tri:*; không cấy → ghi tạm như NB10. Evidence không chứa giá trị đáp án ở doc_lap_ly_do. Đột biến run.ts truyền đáp án rỗng → ca cấy đỏ; đột biến run.ts bỏ cụm luật khỏi đáp án (chỉ còn mã loại) → ca cấy cụm «chung cư» đỏ; ca dựng typeBasis bằng resolveContext thật trên tin fixture, không viết tay."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: unit
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/cham.sh AC-7
+    paths: [agent/tests/phieu-doc-lap*, agent/src/enrich/ghi-tam/doc-lap.ts]
+    expected: "exit 0; tệp test không import DAU_DAP_AN_LUAT hay hàm chuẩn hoá của doc-lap.ts (quét import); đột biến bỏ vế giá trị làm ít nhất một ca NB13-AC-1 và một ca NB13-AC-2 đỏ; đột biến xoá một nhãn khỏi DAU_DAP_AN_LUAT làm ca nhãn NB13-AC-5 đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.sh
+    paths: [agent/src/enrich/ghi-tam/doc-lap.ts, agent/src/agents/enrich-text.ts, agent/src/agents/context-resolver.ts, _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.mts, _acceptance/phieu-doc-lap-theo-gia-tri/probes/phu-ca.sh]
+    expected: "exit 0; kết nối chỉ đọc oneinvest; in số tin, số lời nhắc có bối cảnh, số tin có đáp án luật; 'ok theo ly do' kèm số từng lý do (nhan, gia_tri:block_raw, gia_tri:property_type, khong-tach-duoc, rong, doc-lap); 'ok khong-tach-duoc 0', 'ok rong 0'; 'ok doc lap bang NB10 tru gia tri'; 'ok cum luat tach duoc <m>/<m>' với danh sách cụm viết tay trong lệnh đo; 'ok doi chung: cay gia tri vao boi canh bat <k>/<k>' (k = số tin có đáp án); 'ok de xuat doc_lap khop bam <a>/<b>, ro <r>'. Không in giá trị đáp án hay chữ tin. Đỏ khi khong-tach-duoc hay rong khác 0, khi cụm tách sai, hay khi đối chứng cấy hụt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
