@@ -5,6 +5,7 @@ import {
   parseIdList,
   classifyPage,
   shouldStopOnErrors,
+  batchSizeFor,
   collectBatch,
   airbnbListing,
   type LoadPage,
@@ -104,6 +105,19 @@ test("shouldStopOnErrors: dừng khi lỗi đạt 10% quy mô lượt (làm trò
   assert.equal(shouldStopOnErrors(0, 5), false);
   assert.equal(shouldStopOnErrors(1, 5), true);
   assert.equal(shouldStopOnErrors(0, 0), false);
+});
+
+// ---------- batchSizeFor ----------
+
+test("batchSizeFor: hàng đợi cũ mặc định 25 căn, biến môi trường ghi đè", () => {
+  assert.equal(batchSizeFor(false, 0, undefined), 25);
+  assert.equal(batchSizeFor(false, 999, "50"), 50);
+});
+
+test("batchSizeFor: theo tệp ID mặc định thử đủ số ID trong tệp — danh sách đưa vào là phạm vi đã chọn", () => {
+  assert.equal(batchSizeFor(true, 100, undefined), 100);
+  assert.equal(batchSizeFor(true, 100, ""), 100);
+  assert.equal(batchSizeFor(true, 100, "30"), 30);
 });
 
 // ---------- collectBatch: theo tệp ID ----------
