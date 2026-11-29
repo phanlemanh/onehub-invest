@@ -1,0 +1,29 @@
+{
+ "feature_plain": "SỰ CỐ ĐANG CHẠY: trang xem một tin rao trên bản chạy thật mất 43 giây. Sửa để mỗi lượt xem chỉ kiểm «người bán nhiều tên» cho đúng người bán của tin đang xem và các tin so sánh, thay vì kiểm toàn bộ kho tin — kết quả hiển thị không đổi.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ làm hai câu truy vấn của trang tin chỉ xử lý dữ liệu của vài người bán liên quan thay vì toàn bộ ~159 nghìn tin, nhanh hơn ít nhất gấp đôi, và không còn phải ghi tạm ra đĩa khi bộ nhớ thấp như trên cloud."},
+  {"id": "AC-2", "p": "Sẽ giữ nguyên mọi thứ người xem thấy: cùng tin so sánh, cùng thứ tự, cùng tên người bán và nhãn «nhiều tên» — đối chiếu với bản cũ trên ít nhất 12 tin thật và đủ 4 loại người bán."},
+  {"id": "AC-4", "p": "Sẽ chỉ sửa đúng một tệp truy vấn của trang tin; không đổi cấu hình kết nối cơ sở dữ liệu dùng chung, không trang nào khác đổi."}
+ ],
+ "wont_do": [
+  {"id": "AC-3", "p": "Chặn trường hợp bài kiểm tự xanh khi cách thu hẹp bị làm sai (chỉ đếm tên trên chính tin) — phải đỏ đúng chỗ."},
+  {"id": "OOS-1", "p": "Không đặt giới hạn thời gian chung cho mọi truy vấn của app — kết nối dùng chung cho cả các trang Ops chưa đo, để hàng sau."},
+  {"id": "OOS-2", "p": "Không thêm chỉ mục mới trên cloud — đổi cấu trúc dữ liệu cloud cần lời riêng của anh, để hàng sau."},
+  {"id": "OOS-3", "p": "Không chặn bot, không đổi robots.txt (anh quyết riêng), không tính sẵn nhãn ở đường ống, không đụng cloud."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Bốn loại người bán — một tên, nhiều tên, không có mã tài khoản, tên «unknown» — có trên dữ liệu thật (loại không mã tài khoản thì cấy vì hôm nay không tin nào của loại này đang hiện)."},
+  {"i": 1, "p": "Đầu ra khớp bản cũ: tập tin so sánh, thứ tự và mọi trường giữ nguyên."},
+  {"i": 2, "p": "Hai chỗ đọc: trang tin và tin so sánh."},
+  {"i": 3, "p": "Số đo trước/sau: lượng dữ liệu xử lý, thời gian, có phải ghi tạm ra đĩa không — cả ở mức bộ nhớ thấp như cloud; sau triển khai GS đo trên bản chạy thật."},
+  {"i": 4, "p": "Chiều đỏ: thu hẹp sai ở mỗi chỗ đọc đều bị bắt."},
+  {"i": 5, "p": "Bỏ ngoài: giới hạn thời gian chung và chỉ mục cloud — hàng sau."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Cần chứng các câu chậm trên cloud đến đúng từ hai chỗ này — đã soát cả kho: chỉ có một nơi sinh câu ấy."},
+  {"i": 1, "p": "«Xong» cần ngưỡng đo sau triển khai — đã thêm bốn số GS đo trên bản chạy thật."},
+  {"i": 2, "p": "Cần chứng tin so sánh không đổi — đã thêm đối chiếu toàn bộ đầu ra với bản cũ trên ≥ 12 tin."},
+  {"i": 3, "p": "Ô kiểm theo loại người bán chưa rõ — đã định nghĩa theo từng tin trả về, có cặp tin cấy."},
+  {"i": 4, "p": "Ngưỡng thời gian tuyệt đối không phân biệt trước/sau trên máy nhanh — đã đổi sang so tương đối và thêm lượt bộ nhớ thấp như cloud."}
+ ]
+}

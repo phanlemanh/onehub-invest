@@ -235,8 +235,132 @@ Luật đọc:
 3. Tên tệp và nội dung có thể chứa SĐT người bán (tầng C) — giữ nguyên, collector không chuẩn hoá.
 4. Cùng `driveId` ở hai snapshot: lấy bản mới nhất theo `fetchedAt`; cùng `sha256` là cùng nội dung.
 
+## Nguồn S09 `s09-danh-ba` — danh bạ căn: bản đồ (v15) + quỹ căn và căn cao tầng (v16)
+
+> Số 15 ĐÃ GHIM (gói 1 bản đồ, trên main): v13 = S09 danh mục, v14 = S16 thuộc tính căn — cả hai đã ghim
+> trên main. v16 khai tại mục con «Mở rộng v16» phía dưới (quỹ căn + căn cao tầng theo tầng). S17 lấy số
+> kế tiếp sau 16, LL cấp khi dự án S17 được duyệt — KHÔNG tái dùng 15.
+
+- Thư mục `vn/vn__s09-danh-ba__<id>/`; **không đăng nhập**, API danh bạ công khai (client `publicRequester`);
+  `manifest.coverage.methods = {"danh-ba-cong-khai-http": n}`. Script thu ở `research-local/` (mang tên miền), không
+  nằm trong kho; tên nguồn thật và tên miền chỉ ở `source_registry` local.
+- Nhịp do làn thu chọn (đo 18/11: 3s trên ~1.600 lời 0 chặn); 403/429 → **dừng cả lượt**, chốt snapshot phần đã có
+  kèm `manifest.error`, thoát khác 0; lỗi mạng/5xx thử lại 3 lần (5s/15s/30s) rồi ghi `meta.loi` và đi tiếp.
+- **Payload nguyên văn** phản hồi `{code, data}` — collector không bóc, không chuẩn hoá. **Item rỗng vẫn ghi**
+  (dự án 0 toà, toà 0 tầng, khu không kích hoạt) — `meta.so*` ghi số phần tử nhận được để đối soát «có trong
+  danh mục ≠ có dữ liệu».
+- Một lượt thu gói 1 (bản đồ): 1 lời danh mục + 1 lời `toa` mỗi dự án + 1 lời `tang` mỗi toà + 1 lời
+  `khu-thap-tang` mỗi dự án + 1 lời `can-thap-tang` mỗi khu. Gói 2 (căn cao tầng theo tầng) là lượt riêng —
+  **không lẫn vào nguồn này ở lượt bản đồ**.
+
+| `kind` | `sourceId` | `payload` (nguyên văn) | `meta` |
+|---|---|---|---|
+| `danh-muc` | `danh-muc` | `{code, data[du_an]}` — toàn quốc, 1 item/lượt | `duong` · `status` · `soDuAn` · `loi?` |
+| `toa` | `<du_an_id>` | `{code, data[toa]}` — `data` rỗng khi dự án không kích hoạt toà | `duAnId` · `duAnTen` · `duong` · `status` · `soToa` · `loi?` |
+| `tang` | `<toa_id>` | `{code, data[tang]}` — tên tầng nguyên văn («02», «12B») | `duAnId` · `toaId` · `toaTen` · `duong` · `status` · `soTang` · `loi?` |
+| `khu-thap-tang` | `<du_an_id>` | `{code, data[khu]}` — phân khu thấp tầng | `duAnId` · `duAnTen` · `duong` · `status` · `soKhu` · `loi?` |
+| `can-thap-tang` | `<khu_id>` | `{code, data[can]}` | bản 19/11: `duAnId` · `khuId` · `khuTen` · `size` · `soCanNhan` · `canDuTrang` · `duong` · `status` · `loi?` — các lượt bù 20/11: `duAnId` · `khuId` · `tienTo` · `tongNguon` · `soCanNhan` · `loi?` |
+
+`canDuTrang` (lượt bản đồ 19/11) ĐẶT THEO MỐC size=2000 nhưng nguồn cắt cứng **500/lời** nên cờ
+không bao giờ bật — bỏ từ lượt thu bù 20/11; đối soát đủ/thiếu bằng `meta.total` của phản hồi
+(**tổng căn THẬT theo tiền tố** — vd khu 11.098 căn) so Σ mã gom. Đặc tả nguồn đã đo 20/11:
+cắt cứng 500/lời; `page/offset/from/skip/sort/order/house_type/size>500` BỊ PHỚT lờ;
+`property_number` là BỘ LỌC TIỀN TỐ mã căn (không phân biệt hoa/thường); phân trang thực tế =
+duyệt tiền tố (prefix-DFS) từ quan sát + quét lỗ giữa dải số; phần không truy được qua tiền tố
+khai trong bảng đối soát (đừng suy ra phần thiếu là gì).
+
+**Luật hợp căn (các lượt bù 20/11)**: cùng khu có NHIỀU item `can-thap-tang` (mỗi tiền tố duyệt
+một item, cùng `sourceId` = khu_id) và căn TRÙNG xuất hiện giữa các lá/lượt (tiền tố đè nhau do
+cấu trúc mã đan xen `NHÀ.LÔ-CĂN`/`NHÀ.LÔ-CĂN TRỰC TIẾP`/`LÔ SỐ 3 CHỮ SỐ` cùng không gian) —
+**bên đọc PHẢI hợp theo `data[].id`** (khử trùng id toàn khu), không cộng số `soCanNhan` giữa
+các item; đối soát đủ/thiếu bằng Σ id hợp so `tongNguon` (lượt 48 khu 20/11: khu lớn nhất gom
+hợp theo id 10.910 — số 10.974 trong tin XONG là đếm trùng tiền tố). `payload.meta` mang
+`{page, size, total}` của nguồn — `total` là tổng căn THẬT theo tiền tố, dùng để đối soát.
+Giữ nguyên khuôn `canDuTrang/size` chỉ để đọc bản 19/11 (bất biến).
+
+Khuôn MỘT item mỗi kind (tên dự án/toà/khu ĐÃ THAY bằng giả; uuid rút gọn; `{code,data}` giữ khuôn thật):
+
+```json
+{"source":"s09-danh-ba","kind":"danh-muc","sourceId":"danh-muc","fetchedAt":"2026-11-19T00:49:00.000Z",
+ "meta":{"duong":"<đường API · danh mục dự án>","status":200,"soDuAn":221,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-000000000001","name":"<du-an-gia-1>","project_locations":[{"district":{"code":"001","name":"<quan-gia>"},"province":{"code":"01","name":"<tinh-gia>"}}],"channel_code":["AVM"],"demand_code":["SECONDARY_BUYING","SECONDARY_SELLING"]}]}}
+{"source":"s09-danh-ba","kind":"toa","sourceId":"00000000-0000-4000-8000-000000000001","fetchedAt":"2026-11-19T00:49:03.000Z",
+ "meta":{"duAnId":"00000000-0000-4000-8000-000000000001","duAnTen":"<du-an-gia-1>","duong":"<đường API · toà theo dự án>","status":200,"soToa":4,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-0000000000a1","name":"TA1"},{"id":"00000000-0000-4000-8000-0000000000a2","name":"TB2"}]}}
+{"source":"s09-danh-ba","kind":"tang","sourceId":"00000000-0000-4000-8000-0000000000a1","fetchedAt":"2026-11-19T00:49:06.000Z",
+ "meta":{"duAnId":"00000000-0000-4000-8000-000000000001","toaId":"00000000-0000-4000-8000-0000000000a1","toaTen":"TA1","duong":"<đường API · tầng theo toà>","status":200,"soTang":29,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-0000000000b1","name":"02"},{"id":"00000000-0000-4000-8000-0000000000b2","name":"12B"}]}}
+{"source":"s09-danh-ba","kind":"khu-thap-tang","sourceId":"00000000-0000-4000-8000-000000000002","fetchedAt":"2026-11-19T00:49:09.000Z",
+ "meta":{"duAnId":"00000000-0000-4000-8000-000000000002","duAnTen":"<du-an-gia-2>","duong":"<đường API · khu thấp tầng theo dự án>","status":200,"soKhu":1,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-0000000000c1","name":"<khu-gia>"}]}}
+{"source":"s09-danh-ba","kind":"can-thap-tang","sourceId":"00000000-0000-4000-8000-0000000000c1","fetchedAt":"2026-11-19T00:49:12.000Z",
+ "meta":{"duAnId":"00000000-0000-4000-8000-000000000002","khuId":"00000000-0000-4000-8000-0000000000c1","khuTen":"<khu-gia>","size":2000,"soCanNhan":387,"canDuTrang":false,"duong":"<đường API · căn thấp tầng theo khu>","status":200,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-0000000000d1","name":"NT1-01","code":"NT1-01","increment_number":1005259}]}}
+```
+
+Khuôn lượt bù 20/11 (cùng kind, MỘT item mỗi tiền tố duyệt; hợp căn theo `data[].id`):
+
+```json
+{"source":"s09-danh-ba","kind":"can-thap-tang","sourceId":"00000000-0000-4000-8000-0000000000c1","fetchedAt":"2026-11-20T00:52:30.000Z",
+ "meta":{"duAnId":"00000000-0000-4000-8000-000000000001","khuId":"00000000-0000-4000-8000-0000000000c1","tienTo":"NT1","tongNguon":740,"soCanNhan":220,"loi":null},
+ "payload":{"code":200,"data":[{"id":"00000000-0000-4000-8000-0000000000d1","name":"NT1-01","code":"NT1-01","increment_number":1005259}],
+            "meta":{"page":0,"size":500,"total":220}}}
+```
+
+Khoá nối với S16/S08 (chi tiết số đo ở tệp kê local của lượt, không commit):
+- Căn cao tầng: `data[].name == data[].code`, khuôn `TÒA.TẦNG.CĂN` (ví dụ giả `TA1.12B.03`) — tách được 3 phần,
+  so trực tiếp với cặp (`toa`, `ma_can`) của S16 và `property_code` của S08; tầng so được qua tên tầng nguyên văn.
+- Căn thấp tầng: khuôn `NHÀ.CĂN` (ví dụ `NT1-01`) — tiền tố nhà theo khu, không tách được tầng (không có tầng);
+  so qua bảng tên nhà ↔ tên khu của dự án.
+- UUID dự án/toà/tầng/căn của nguồn này là quan hệ bền (khoá nối cấp cao nhất); **khác** namespace với
+  `insight_by_block[].id` của nguồn `s09-du-an` — ánh xạ qua (`du_an_id`, tên toà), không so uuid chéo.
+
+### Mở rộng v16 — quỹ căn (`quy-can`) và căn cao tầng theo tầng (`can-cao-tang`) (claudedp-2411-3, claudedp-2411-5)
+
+Cùng nguồn `s09-danh-ba`, cùng thư mục `vn/vn__s09-danh-ba__<id>/`, cùng `coverage.methods =
+{"danh-ba-cong-khai-http": n}`; chỉ đường công khai không đăng nhập; nhịp 3s; 403/429 → dừng cả lượt;
+không gọi API đếm gộp (đang trả 400). `manifest.schemaVersion = 16` từ lượt 24/11. Các snapshot v16
+(quỹ căn, gói 2, B3) nằm ở thư mục chờ ngoài `collector/snapshots` (chỉ-đọc, có tệp băm sha256) và
+chuyển vào kho NGUYÊN TỆP sau khi hàng DA56 (bộ nạp S09, mang cả mục này) gộp — mục 16 KHÔNG gộp riêng.
+
+| `kind` | `sourceId` | `payload` (nguyên văn) | `meta` |
+|---|---|---|---|
+| `quy-can` | `<du_an_id>` | `{data[căn], meta{code, page, size, total}}` — phản hồi đầy đủ kể cả `meta` của nguồn (khoá gốc chỉ có `data` và `meta`; `meta.code` là chuỗi «200»); một item mỗi TRANG | `duAnId` · `trang` (**đánh từ 0**) · `size` · `soCanNhan` (số căn nhận được của trang) · `tongNguon` (= `meta.total` của nguồn) · `duong` · `status` · `loi?` |
+| `can-cao-tang` | `<tang_id>` | `{code, data[căn]}` — MỘT item mỗi TẦNG, kể cả tầng trả rỗng | `duAnId` · `toaId` · `toaTen` · `tangId` · `tangTen` (nguyên văn «02», «12B») · `duong` · `status` · `loi?` |
+
+Luật đọc (bên nạp):
+
+1. **Trang quỹ căn đánh từ 0**: lượt đầu 24/11 gọi trang từ 1 nên dự án ≤ 200 căn trả rỗng (bản
+   `…T024022939` — bất biến, giữ nguyên để đối soát); bản đủ là lượt bù cùng ngày (trang từ 0,
+   40 dự án nhận đủ 1.294/1.294). Bên đọc lấy bản đủ theo `captured_at` muộn hơn; chênh lượt là việc
+   của bước đọc stg.
+2. **Hợp căn quỹ căn theo `data[].id`** giữa các trang của cùng dự án (khử trùng); đối soát đủ/thiếu
+   bằng Σ id hợp so `tongNguon` của trang đầu. `data[]` mang mã căn (`property_code`, khuôn
+   `TÒA.TẦNG.CĂN`), giá (`min/max_selling_price`, `min/max_unit_price`), trạng thái, phân khu/toà
+   (`sector_id`/`block_id`) — giá và trạng thái quỹ căn là dữ liệu công khai của nguồn (ROADMAP §3
+   mục 38), đi qua stg bình thường. **Tầng A trong raw**: `galleries[].urls` mang tên miền CDN của nguồn
+   và `geolocation` là toạ độ từng căn — raw ở lại máy thu; stg phải bỏ URL ảnh (hoặc đổi sang đường dẫn
+   tương tự quy tắc S07) trước khi đi bất kỳ đâu.
+3. `can-cao-tang` là gói 2 (DA43) và phần B3 ngoài Hà Nội (claudedp-2411-3): khoá bền từng cấp là
+   uuid dự án; uuid + tên toà; uuid + tên tầng (`tangId` = `sourceId`). Căn khuôn `data[].name ==
+   data[].code` dạng `TÒA.TẦNG.CĂN` — nối trực tiếp với (`toa`, `ma_can`) của S16 và `property_code`
+   của S08; tầng so qua tên tầng nguyên văn.
+4. Thu nhiều đêm thì mỗi đêm một snapshot mới (một dự án thu lại ở snapshot sau là dòng mới);
+   chọn bản mới nhất theo `captured_at` là việc của bước đọc stg.
+
 ## Lịch sử phiên bản
 
+- **schemaVersion 16 (2026-11-24, claudedp-2411-3 và claudedp-2411-5 — S09 quỹ căn + căn cao tầng theo tầng)**: nguồn
+  `s09-danh-ba` thêm hai kind `quy-can` (B4, 394 dự án) và `can-cao-tang` (gói 2 Hà Nội + B3 ngoài
+  Hà Nội) — khuôn ở mục «Mở rộng v16». RawItem không thêm trường chung; payload nguyên văn;
+  `manifest.schemaVersion = 16` từ lượt 24/11. Các snapshot v16 (quỹ căn, gói 2, B3) ghi ở thư mục chờ
+  ngoài `collector/snapshots` (chỉ-đọc, có tệp băm sha256), chuyển vào kho nguyên tệp sau khi hàng DA56
+  (bộ nạp S09, mang cả mục này) gộp — mục 16 KHÔNG gộp riêng.
+- **schemaVersion 15 (2026-11-19, claudedp-1811-12 — S09 danh bạ căn, gói 1 bản đồ; ĐÃ GHIM, trên
+  main)**: thêm nguồn
+  `s09-danh-ba` (mục ở trên) với năm kind `danh-muc/toa/tang/khu-thap-tang/can-thap-tang`, payload nguyên văn
+  `{code,data}`. Chưa có bộ nạp/migration (làn Claude giữ 115); gói 2 căn cao tầng theo tầng là
+  lượt riêng của nguồn này (DA43 đã ký Cổng Phạm vi, chờ Cổng Bằng chứng).
 - **schemaVersion 13 (2026-11-14, claudedp-1411-8 — S09 danh mục dự án khuôn API, bộ nạp `stg_s09_item`)**: nguồn
   `s09-du-an` (khuôn API, một lượt thu toàn danh mục `vn/vn__s09-du-an__<ISO>/`, `manifest.coverage.methods =
   {"api-cong-khai-http": n}`; snapshot 13/11 mang `schemaVersion 1` trong manifest — bất biến giữ nguyên, bộ nạp nhận
@@ -336,3 +460,15 @@ Luật đọc:
 5. Snapshot có `error` (run failed) vẫn hợp lệ về hình dạng — dùng cho chẩn đoán,
    không dùng làm nguồn metrics.
 6. Ảnh `media/*` là PII tầng A (ADR-0007): chỉ máy local, không sync cloud.
+7. **Nạp lại stg từ raw (replay): snapshot tải-bù ảnh S03 phải nạp SAU CHÓT.**
+   Snapshot bù mang `manifest.coverage.loai = "tai-bu-anh-2511"` và tên theo
+   **giờ chạy** (từ 25/11; 5 snapshot 21–25/11 ghi trước đó mang tên NGÀY ĐĂNG —
+   `…2026-11-21T143738670 · …22T140520119 · …23T134413716 · …24T131547604 ·
+   …25T125516859`). Bộ nạp ghi `media_files` thay trọn khi giá trị khác null,
+   nên replay theo thuần thứ tự tên sẽ để bản gốc (entry lỗi) nạp sau đè ảnh đã
+   bù của 695 bài: 21/11 177 · 22/11 318 · 23/11 35 · 24/11 165 · 25/11 0.
+   Quy tắc: nạp snapshot thường theo tên trước, mọi snapshot
+   `coverage.loai = "tai-bu-anh-2511"` phase CUỐI — hàm sẵn
+   `sapXepReplay()` trong `pipeline/backfill-s03-media-2511.mjs`. Hai chỗ nạp
+   lại raw hiện biết: `scripts/zalo-import-daily.sh` khi state đặt lại về
+   `00000000T000000`, và `pipeline/finalize-hanoi.sh` trên DB mới.
