@@ -574,6 +574,7 @@ describe("GT-AC-3 S03/S05 không kéo nhau", () => {
 // Ma trận biên viết trước: 5 mã có SLO × {tuổi = SLO, SLO + 1}
 const EDGE = [
   ["S01", "hanoi", (f, h) => { f.snapshots.find((x) => x.id === "hanoi__s01a__1").at = ago(400); f.snapshots.find((x) => x.id === "hanoi__s01b__1").at = ago(h); }],
+  ["S02", "vn", (f, h) => { f.airdna[0].at = ago(h); }],
   ["S03", "hanoi", (f, h) => { f.snapshots.find((x) => x.id === "hanoi__s03agent__1").at = ago(h); f.snapshots.find((x) => x.id === "hanoi__s03mock__1").at = ago(400); }],
   ["S05", "hanoi", (f, h) => { f.snapshots.find((x) => x.id === "hanoi__s05agent__1").at = ago(h); }],
   ["S06", "hanoi", (f, h) => { f.snapshots.find((x) => x.id === "hanoi__s06__1").at = ago(h); }],
@@ -581,6 +582,9 @@ const EDGE = [
   ["S10", "vn", (f, h) => { f.snapshots.find((x) => x.id === "vn__s10__1").at = ago(h); }],
   ["S11", "vn", (f, h) => { f.snapshots.find((x) => x.id === "vn__s11__1").at = ago(h); }],
 ];
+/** Ngưỡng biên của mã: một ngưỡng = SLO (nhịp 122); hai ngưỡng (HT48, S02) = nhịp + 12 giờ — một thị trường thì mới nhất =
+ *  cũ nhất, ngưỡng nhịp là ngưỡng chặt hơn. Biên SLO vòng quay của S02 ở HT48-AC-3. */
+const bien = (code) => (HAI_NGUONG.includes(code) ? HIEN[code].cadence_hours + 12 : SLO_HOURS[code]);
 let edgeRan = 0;
 describe("GT-AC-4 ma trận biên SLO", () => {
   for (const [code, city, set] of EDGE) {
@@ -588,18 +592,16 @@ describe("GT-AC-4 ma trận biên SLO", () => {
       test(`GT-AC-4 ${code} tuổi = SLO${plus ? "+1" : ""} → ${want}`, async (t) => {
         if (needDb(t)) return;
         const f = baseFixture();
-        set(f, SLO_HOURS[code] + plus);
+        set(f, bien(code) + plus);
         const r = one(await freshnessOf(f), code, city);
-        assert.equal(r.status, want, `${code}/${city}: tuổi ${SLO_HOURS[code] + plus} giờ (SLO ${SLO_HOURS[code]}) phải ${want}`);
+        assert.equal(r.status, want, `${code}/${city}: tuổi ${bien(code) + plus} giờ (ngưỡng ${bien(code)}) phải ${want}`);
         edgeRan++;
       });
     }
   }
-  test("GT-AC-4 ma trận biên đủ 14 ca", () => {
-    // HT48: S02 (hai ngưỡng) ra khỏi ma trận một ngưỡng — biên của nó ở HT48-AC-2 (35/36/37) và HT48-AC-3 (191/192/193).
-    assert.deepEqual(EDGE.map((e) => e[0]).sort(), Object.keys(PROBE_SLO).filter((k) => !HAI_NGUONG.includes(k)).sort(),
-      "ma trận phải phủ đúng mọi mã một ngưỡng có SLO và câu đo riêng");
-    assert.equal(edgeRan, 14, `chỉ ${edgeRan}/14 ca biên đã chạy tới cuối`);
+  test("GT-AC-4 ma trận biên đủ 16 ca", () => {
+    assert.deepEqual(EDGE.map((e) => e[0]).sort(), Object.keys(PROBE_SLO).sort(), "ma trận phải phủ đúng mọi mã có SLO và câu đo riêng");
+    assert.equal(edgeRan, 16, `chỉ ${edgeRan}/16 ca biên đã chạy tới cuối`);
   });
 });
 
