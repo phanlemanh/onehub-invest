@@ -1,0 +1,99 @@
+{
+ "feature_plain": "Tra cứu danh bạ nhà của API dữ liệu (liệt toà theo dự án, tra căn theo dự án + toà + mã căn) chạy đúng cả ở bản cloud — nơi bảng nguồn nội bộ không có hoặc rỗng. Hôm nay ở đó API sẽ báo lỗi chung chung, hoặc tệ hơn là lặng lẽ nhận mã nguồn và tra căn ra rỗng. Danh sách mã nguồn sẽ đọc từ bảng bí danh của chính danh bạ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ trả đúng như hôm nay ở cả ba tình huống của bảng nguồn nội bộ (có đủ, rỗng, không có): 7 lời gọi × 3 tình huống = 21 ô, không ô nào báo lỗi chung chung; gồm một nguồn chỉ có trong bài kiểm để chắc danh sách không viết tay."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ không giữ danh sách mã nguồn rỗng trong bộ nhớ: lần gọi đầu khi danh bạ còn trống, rồi dữ liệu về, thì lần gọi sau đã chặn mã nguồn và tra được căn, không cần khởi động lại."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chỉ sửa route danh bạ, bài kiểm của nó và hồ sơ của hàng; mọi bài kiểm cũ của API (gồm danh bạ PB6) xanh, kiểm kiểu thoát 0, mọi đường API trên lược đồ mẫu vẫn không trả 500."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Không đọc bảng nguồn nội bộ ở bất kỳ câu truy vấn nào của tra cứu danh bạ; danh sách mã nguồn lấy từ bảng bí danh (bài kiểm thấy đúng câu ấy)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Chặn trường hợp bài kiểm tự xanh khi mã bị làm sai — đọc lại bảng nguồn nội bộ, danh sách rỗng, danh sách viết tay, giữ danh sách rỗng mãi: bốn kiểu phá đều phải đỏ đúng chỗ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đưa danh bạ lên cloud — hàng riêng, cần lời áp cloud của anh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đo cửa sổ làm tươi 10 phút bằng đồng hồ (bài kiểm đo phần «không giữ danh sách rỗng»)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đụng hai đường tra một toà và một căn theo mã định danh — chúng không dùng danh sách mã nguồn, đã có bài kiểm PB6."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa ROADMAP — GS cập nhật lúc gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Không chạy quét hình thái: không gian đếm trọn từ mã — ba tình huống bảng × bảy lời gọi, cộng ca bộ nhớ — liệt ở bảng phủ ca của bản thiết kế."
+  },
+  {
+   "i": 1,
+   "p": "Bảng nguồn nội bộ: có đủ · rỗng · không có — AC-1."
+  },
+  {
+   "i": 2,
+   "p": "Hai đường dùng danh sách: liệt toà theo dự án, tra căn — AC-1."
+  },
+  {
+   "i": 3,
+   "p": "Nguồn bí danh: S16, S08 và một nguồn chỉ có trong bài kiểm — AC-1."
+  },
+  {
+   "i": 4,
+   "p": "Bộ nhớ theo dữ liệu: rỗng rồi có, không xoá bộ nhớ — AC-2."
+  },
+  {
+   "i": 5,
+   "p": "Không đọc bảng nguồn nội bộ, danh sách lấy từ bảng bí danh — AC-3."
+  },
+  {
+   "i": 6,
+   "p": "Chiều đỏ: bốn kiểu phá — AC-4."
+  },
+  {
+   "i": 7,
+   "p": "Không lan: bài kiểm PB6, PB8, kiểm kiểu, ranh giới — AC-5."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bộ nhớ có thể giữ danh sách rỗng suốt đời nếu lần gọi đầu rơi vào lúc danh bạ còn trống — đã sửa: không giữ kết quả rỗng, làm tươi 10 phút; thêm AC-2 và kiểu phá «giữ rỗng»."
+  },
+  {
+   "i": 1,
+   "p": "Lối «danh sách viết tay» chưa có phép đo nào giết được — đã thêm nguồn chỉ có trong bài kiểm (S98) và kiểu phá «viết tay»."
+  },
+  {
+   "i": 2,
+   "p": "Bài kiểm chưa buộc xoá bộ nhớ trước mỗi tình huống và gom lỗi rồi mới báo — đã ghi rõ."
+  },
+  {
+   "i": 3,
+   "p": "Lo bài kiểm chạy song song đụng nhau khi đổi tên bảng — không sửa: lệnh chạy đã nối tiếp từng tệp."
+  },
+  {
+   "i": 4,
+   "p": "Lo kết quả trên máy thu đổi khi danh sách từ 17 mã còn 4 — không sửa: câu truy vấn chỉ khớp dòng bí danh của đúng loại mã nguồn, mã không có dòng nào thì không đổi gì."
+  }
+ ]
+}
