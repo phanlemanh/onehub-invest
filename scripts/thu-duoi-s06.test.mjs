@@ -519,3 +519,28 @@ test("ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → d�
     assert.equal(songKhong(pidCon), false, `BO THU MO COI: pid ${pidCon} còn sống sau khi wrapper nhận TERM`);
   } finally { if (pidCon && songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); if (w.exitCode === null) w.kill("SIGKILL"); dung(t); }
 });
+
+// ZC27 (soát M5 29/11): tuổi khoá đọc bằng stat — GNU và BSD khác nhau (`stat -f` của GNU là trạng thái hệ tệp, thoát 0
+// với chữ). Shim `stat` giả ép từng kiểu, để ca không phụ thuộc máy đang chạy test.
+for (const kieu of ["gnu", "bsd"]) {
+  test(`ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu ${kieu.toUpperCase()} → thoát 8`, async () => {
+    const t = moiTruong();
+    const that = existsSync("/usr/bin/stat") ? "/usr/bin/stat" : "stat";
+    const mtime = `${that} -c %Y "$3" 2>/dev/null || ${that} -f %m "$3"`; // mtime thật của tệp, trên máy nào cũng đọc được
+    const shim = kieu === "gnu"
+      ? `#!/bin/sh\ncase "$1" in -c) ${mtime} ;; -f) echo "  File: \\"$3\\""; echo "    ID: 0 Namelen: 255 Type: apfs"; exit 0 ;; *) exit 2 ;; esac\n`
+      : `#!/bin/sh\ncase "$1" in -c) echo "stat: illegal option -- c" >&2; exit 1 ;; -f) ${mtime} ;; *) exit 2 ;; esac\n`;
+    writeFileSync(join(t.bin, "stat"), shim, { mode: 0o755 });
+    const con = spawn("bash", ["-c", "sleep 60"]);
+    try {
+      mkdirSync(`${t.goc}.lock`, { recursive: true });
+      writeFileSync(join(`${t.goc}.lock`, "pid"), String(con.pid));
+      const cu = new Date(Date.now() - 11 * 60_000);
+      utimesSync(join(`${t.goc}.lock`, "pid"), cu, cu);
+      await new Promise((r) => setTimeout(r, 200));
+      const kq = chay(t);
+      assert.equal(kq.status, 8, `stat ${kieu}: thoát 8, được ${kq.status} — ${kq.stdout}`);
+      assert.match(kq.stdout, /còn sống 1[01] phút — quá 10 phút/, `TUOI KHOA SAI voi stat ${kieu}`);
+    } finally { con.kill("SIGKILL"); dung(t); }
+  });
+}

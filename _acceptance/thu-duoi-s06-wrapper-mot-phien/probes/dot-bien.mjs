@@ -20,7 +20,7 @@ const PHA = [
 ];
 let loi = 0;
 const that = chay({}, "^ZC27");
-if (that.status === 0 && /ℹ pass 6\b/.test(that.stdout)) console.log("ban that: 6 ca ZC27 xanh");
+if (that.status === 0 && /ℹ pass 8\b/.test(that.stdout)) console.log("ban that: 8 ca ZC27 xanh");
 else { console.log(`BAN THAT DO (thoát ${that.status})\n${that.stdout.slice(-600)}`); loi++; }
 const goc = readFileSync(join(ROOT, "scripts/thu-duoi-s06.sh"), "utf8");
 for (const p of PHA) {

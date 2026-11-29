@@ -34,7 +34,7 @@ evals:
     executor: test
     cmd: config:executors.test.zc27_test
     paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
-    expected: "exit 0; '✔ ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, không lời gọi node'; '✔ khoá bận (pid lượt trước còn sống) → thoát 0 im lặng, không lời gọi nào' (dưới ngưỡng); should-NOT-fire: '✖', 'THIEU DONG LOG LUOT CU TREO'. Trên b0280fdd9 đỏ (thoát 0)."
+    expected: "exit 0; '✔ ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, không lời gọi node'; '✔ khoá bận (pid lượt trước còn sống) → thoát 0 im lặng, không lời gọi nào' (dưới ngưỡng); '✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu GNU → thoát 8'; '✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu BSD → thoát 8' (shim stat ép từng kiểu; ＠46dfd11ca ca GNU đỏ — soát M5 29/11); should-NOT-fire: '✖', 'THIEU DONG LOG LUOT CU TREO', 'TUOI KHOA SAI'. Trên b0280fdd9 đỏ (thoát 0)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -49,7 +49,7 @@ evals:
     executor: script
     cmd: config:executors.test.zc27_dot_bien
     paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs]
-    expected: "exit 0; 'ban that: 6 ca ZC27 xanh'; 'DOT BIEN BI BAT bo-kill: do dung ca «LỜ SIGTERM»'; 'DOT BIEN BI BAT bo-trap: do dung ca «SIGTERM giữa bước thu»'; 'DOT BIEN BI BAT bo-mot-phien: do dung ca «đúng MỘT phiên» (THIEU --mot-lan)'; 'DOT BIEN BI BAT bo-han-cho: do dung ca «bộ thu TREO» (WRAPPER TREO)'; 'DOT BIEN BI BAT bo-cu-treo: do dung ca «QUÁ 10 phút»'; cuối 'DOT-BIEN-ZC27 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
+    expected: "exit 0; 'ban that: 8 ca ZC27 xanh'; 'DOT BIEN BI BAT bo-kill: do dung ca «LỜ SIGTERM»'; 'DOT BIEN BI BAT bo-trap: do dung ca «SIGTERM giữa bước thu»'; 'DOT BIEN BI BAT bo-mot-phien: do dung ca «đúng MỘT phiên» (THIEU --mot-lan)'; 'DOT BIEN BI BAT bo-han-cho: do dung ca «bộ thu TREO» (WRAPPER TREO)'; 'DOT BIEN BI BAT bo-cu-treo: do dung ca «QUÁ 10 phút»'; cuối 'DOT-BIEN-ZC27 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
