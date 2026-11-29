@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a2974b47d1a0729eb48dadae9e9356d48a1c61b9
+verified_commit: 74f3c682428293c03d151c00ca5e08357f73e3e4
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -143,3 +143,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1-E6 đều đạt, verdict PASS.
+
+### Re-pin lần 1 — 2026-11-29, do hoá cũ do gộp main có ZC27 (#602): ba tệp ZC27 vào cây sau verified_commit
+run_id: repin-20261129T104053Z-28802
+sha: 74f3c682428293c03d151c00ca5e08357f73e3e4 · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
