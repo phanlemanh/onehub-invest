@@ -1,0 +1,53 @@
+schema_version: 1
+feature_slug: the-luat-s09-theo-mau-bam
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.tl66_lop
+    expected: "exit 0; ma trận viết trước 4 luật × 3 cặp = 12 ca của phanLopDuAn (không luật · một luật · hai luật hợp tập · luật đã đảo) × (cặp ∈ P · dự án mới · cùng dự án nút khác), mỗi ca một assert kết cục {duong, noi, ly_do, rule_id}; cộng ca giữ nguyên của nối tay, nút ứng viên, thẻ từng cặp (lấy từ s09-danh-ba-can.test.mjs hiện có, không viết lại). Chiều đỏ cùng fixture: truyền luatDuyet boolean như mã trước DA66 thì ca «dự án mới» và «nút khác» ra noi — thông điệp ghim «cặp ngoài tập duyệt bị nối: <ca>»"
+    paths: ["pipeline/lib/s09-danh-ba-can.mjs", "pipeline/lib/s09-danh-ba-can.test.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.tl66_db
+    expected: "exit 0; trên DB thử riêng lượt dựng từ db/migrations: luật sinh bằng chính hàm apTheLuat của noi-du-an-s09-luat.mjs (round-trip bên ghi → bên đọc, không chèn tay dòng luật hay thẻ approved): áp thẻ 2 cặp rồi dựng lại → 2 cặp vẫn noi · the-luat, 0 thẻ mới; rồi lượt có thêm 1 cặp → đúng 1 thẻ mới, mau_bam = sha256 «<du_an>><node>» của chỉ cặp thêm (băm tính lại trong test từ evidence.cap của thẻ, không chép hằng), so_ma 1; chạy lại → vẫn 1 thẻ; không cặp thêm → 0 thẻ mới; sửa tay evidence.cap của thẻ đã duyệt → luật phủ 0 cặp, đầu ra có dòng cảnh báo «băm thẻ lệch luật». Chiều đỏ: mã trước DA66 ra thẻ mang cả 3 cặp và nối cặp thêm"
+    paths: ["pipeline/lib/s09-dung.mjs", "pipeline/lib/s09-danh-ba-can.mjs", "pipeline/scripts/danh-ba-s09-toa.itest.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.tl66_luat
+    expected: "exit 0; trên DB thử riêng lượt: --the in dòng cuối «băm: <64 hex>» và 0 dòng đổi (so số dòng project_link_rules, project_links, review_queue trước/sau); --ap băm khớp → 1 dòng luật (S09, S09-the-luat-du-an, mau_bam = băm, so_ma = số cặp), mọi cặp noi · the-luat · rule_id đó, thẻ review approved decided_by = người; --ap lần hai → khongDoi, 0 dòng đổi; --ap băm lệch → lỗi «bam-lech», băm sai khuôn → «bam-sai-khuon», thiếu người → «thieu-nguoi», mỗi ca 0 dòng đổi; --dao → dao_at có, dòng nối của luật chua_noi · dao-luat, tập (source_project_id, asset_node_id) của các dòng ấy trước và sau đảo bằng nhau từng dòng, thẻ của luật về pending; dựng lại sau đảo → 0 thẻ trùng băm; --ap cùng băm sau đảo → luật mới (id khác), không khongDoi. Chiều đỏ: đột biến --dao đặt asset_node_id NULL thì ca đỏ «nút của cặp mất sau đảo»; đột biến khongDoi theo mọi luật (kể cả đã đảo) thì ca «áp lại sau đảo» đỏ"
+    paths: ["pipeline/noi-du-an-s09-luat.mjs", "pipeline/lib/s09-dung.mjs", "pipeline/scripts/noi-du-an-s09-luat.itest.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.tl66_luat
+    expected: "exit 0; ca TL66-4 cùng tệp E3: một thẻ pending băm A, lượt sau ghi thẻ băm B → thẻ A deferred, decision_note chứa item_id thẻ B; thẻ approved và rejected có sẵn giữ nguyên status, decision_note; --ap --bam A → «bam-lech», 0 dòng đổi. Chiều đỏ: mã trước DA66 để thẻ A pending"
+    paths: ["pipeline/lib/s09-dung.mjs", "pipeline/scripts/noi-du-an-s09-luat.itest.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.tl66_that
+    expected: "exit 0 trên DB máy thu, giao dịch READ ONLY, đầu vào đọc bằng hàm dựng thẻ của lệnh luật (không chép SQL): dòng đếm «luật S09 L · cặp trùng tên C · cặp phủ F · cặp thẻ mới M · thẻ pending T» bằng đếm SQL độc lập (29/11 04:5xZ: 0 · 14 · 0 · 14 · 2); cấy trong bộ nhớ luật phủ đúng cap của thẻ pending cũ nhất → F = so_ma thẻ ấy, M = C − F; đối chứng đỏ: luật boolean nối C; đầu ra không chứa du_an_id, tên dự án (quét chuỗi đầu ra với tập mã đọc được). Ngoài CI (cần DB máy thu)"
+    paths: ["pipeline/noi-du-an-s09-luat.mjs", "pipeline/lib/s09-dung.mjs", "_acceptance/the-luat-s09-theo-mau-bam/probes/that.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.tl66_ban_chep
+    expected: "exit 0 trên bản chép DB máy thu (db-thu.sh --chay; DATABASE_URL tới DB «oneinvest» → exit 2 «từ chối DB sống»): dòng đếm «cặp thẻ áp N · noi the-luat sau áp N · dự án cấy cho-the-luat: có · thẻ phần thêm 1 cặp: có · áp lần hai khongDoi: true · sau đảo noi the-luat 0» và PASS. Chiều đỏ đã chứng trên cùng bản chép với mã trước DA66 (luật boolean): dự án cấy ra noi, FAIL «dự án cấy bị nối không qua thẻ». Ngoài CI"
+    paths: ["pipeline/noi-du-an-s09-luat.mjs", "pipeline/lib/s09-dung.mjs", "_acceptance/the-luat-s09-theo-mau-bam/probes/ban-chep.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/lib/s09-dung.mjs", "pipeline/lib/s09-danh-ba-can.mjs", "pipeline/noi-du-an-s09-luat.mjs", "pipeline/scripts/danh-ba-s09-toa.itest.mjs", "pipeline/scripts/noi-du-an-s09-luat.itest.mjs", "scripts/ops-local-dong-bang.test.mjs"]
+    expected: "exit 0; ca dữ liệu thật của bộ test pipeline (pipeline_that, khuôn HT9) trên bản chép, kích vì nhánh đổi pipeline/lib trong vùng của nó; 0 fail. Chỉ khai trần chạy 90′ cho lệnh suite hồi quy đã ghim (vòng 1 bị dừng ở trần mặc định 30′), không thêm tiêu chí"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
