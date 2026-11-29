@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: aa28a2f2501cdf2c15871177edf8accea2fa8a94
+verified_commit: af477b3cb578b2599f6b43aec42dd4eb4b52fecc
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -166,3 +166,7 @@ none — every multi-run eval is uniform
 
 Round 1-2: khong co trong du lieu dau vao luot nay (xem run-log.jsonl).
 Round 3: E1-E8 deu pass, 8 lenh suite xanh; khong eval that bai, khong muc can nguoi phan xu.
+
+### Re-pin lần 1 — 2026-11-29, do ghim sau chữ ký Gate 2 và gộp nhánh DN1 c9a832bc7 (M5)
+run_id: repin-20261129T123847Z-90527
+sha: af477b3cb578b2599f6b43aec42dd4eb4b52fecc · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 5/8

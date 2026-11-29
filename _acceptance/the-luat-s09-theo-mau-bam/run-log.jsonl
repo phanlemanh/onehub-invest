@@ -50,3 +50,4 @@
 {"ts":"2026-11-29T09:02:34Z","sha":"5de06d01281241ba7ed62b646f888ec37da286c9","round":1,"kind":"round-tally","verdict":"PASS","expected":13,"returned":13,"blocked":0}
 {"ts":"2026-11-29T09:02:34Z","sha":"5de06d01281241ba7ed62b646f888ec37da286c9","round":1,"kind":"chot-truong-nguoi","human_signoff":0,"human_override":0,"bypass_ack":0,"verified_at":14}
 {"kind":"thuoc-vat","ts":"2026-11-29T10:10:49Z","round":1,"san":"1c52b493908693f9e0359ede709f77a6813e897d","vat":[5,2],"thuoc":[8,0],"ho_so":[248,0],"nhat":0,"lan":1,"tep_thuoc":["_acceptance/the-luat-s09-theo-mau-bam/evals.yaml"]}
+{"ts":"2026-11-29T14:13:19Z","kind":"repin","run_id":"repin-20261129T130201Z-52891","sha":"fb9907fcdb65ac254ea33ffd3bc8181c097c2b8c","suites_exit":[0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0,"E3":0,"E4":0,"E5":0,"E6":0,"E7":0},"wall_s":4278,"so_lenh":13,"tong_ket":{"ket_cuc":"xanh","phut":71.3,"so_lenh":13,"model_goi":0,"model_carry":0,"chap_chon":0}}
