@@ -1,0 +1,87 @@
+# DV5 — phường không trái dự án (phuong-khong-trai-du-an)
+
+Hàng DV5 của `docs/plan/lo-trinh.json`, mốc MS1. Cổng Đáng: Mạnh «Build cả bốn» 10/11 (ô `_acceptance/phuong-khong-trai-du-an/opportunity.md`).
+Hạng T2. Dãy N1, đợt dot0-cam-mau.
+
+## 1. Vấn đề, đo hôm nay
+
+Tin S03 có dự án mà cột khu vực (`sale_offer_records.area_id`) nằm ở tỉnh khác tỉnh của dự án: **28 tin** (đo 29/11 22:4xZ, DB máy
+thu, bảng `bang-phu-ca.md`):
+
+- 20 tin: phường đọc từ chữ bài thuộc tỉnh khác (Vinhomes Smart City ↔ Hóc Môn, Hải Vân, Cần Giờ; Ocean Park 1 ↔ Gia Lộc, Bình Dương;
+  The Global City ↔ Hai Bà Trưng, Đông Anh). Cả 20 tin đều có đúng một phường kế thừa từ dự án (DA9) — luật 102 bỏ qua vì «G là
+  phường thì giữ, không bao giờ đổi phường nguồn».
+- 8 tin: tỉnh gán theo nhóm (`collection_units.market_codes` = Hà Nội) trên Vinhomes Ocean Park 3 (Hưng Yên); dự án nhiều phường nên
+  không có phường kế thừa.
+
+Đây là dữ liệu sai đang hiện trên /ops và đi lên cloud: tin hiện ở phường, tỉnh mà căn không nằm ở đó, và kéo sai giá theo phường
+(300/400).
+
+## 2. Chỗ sửa: bộ phân xử phường kế thừa
+
+Phường của tin S03 vào cột qua hai bước: `transform-zalo` ghi G (phường chữ bài, hay tỉnh của nhóm), rồi `resolve_offer_fields` gọi
+`resolve_offer_area_du_an` (099, vá 102) để thay cột tỉnh/trống bằng phường kế thừa. Mọi lượt phân xử sau (transform, `phuong-tu-du-an
+--ghi`, lượt lẻ) đều đi qua hàm này, nên sửa ở hàm thì luật đứng vững; chặn ở transform thì lượt phân xử kế ghi đè lại và không có chỗ
+giữ lý do (lối này bị loại).
+
+Migration mới (số do giám sát cấp) **định nghĩa lại trọn** `resolve_offer_area_du_an(text[])` (khuôn 102: hàm chỉ 099/102 định nghĩa,
+không chèn mốc vào `resolve_offer_fields`). Thân `resolve_offer_fields` không đổi.
+
+Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại giữ nguyên):
+
+1. G như 099/102 (`goc` của nhãn khi cột đang bằng `v` của nhãn, ngược lại G = cột).
+2. Tin **S03**, có đúng một dự án gốc (cùng định nghĩa view `offer_project` 105: các bài của tin có phát biểu `project_node_id` sống,
+   quy về nút `project` gốc; một gốc = một dự án), dự án khai ít nhất một mã vùng, và tỉnh của G **không** thuộc tập tỉnh của dự án →
+   «trái tỉnh»:
+   - có đúng một phường kế thừa (luật 102) → cột = phường ấy;
+   - không có phường kế thừa (hay có hai), dự án nằm trọn một tỉnh → cột = tỉnh ấy (Hỏi-1);
+   - còn lại → cột trống.
+   Nhãn `field_provenance->'area_id'` = `{method: registry_inherit, tier: inferred, nguon: du-an, goc: G, v: <cột mới>, ly_do:
+   'trai-tinh-du-an'}` (`v` NULL khi cột trống).
+3. Tỉnh của G cùng tỉnh dự án → luật 102 không đổi (G là phường thì giữ, kể cả khác phường kế thừa — Hỏi-2).
+4. Tin không có dự án, tin xung đột, dự án không khai vùng, nguồn khác S03 → luật 102 không đổi.
+5. Gỡ dự án hay dự án đổi tỉnh khớp G → lượt phân xử kế trả cột về G, gỡ nhãn (đường `la_nhan` của 099 đã làm đúng việc này vì
+   `goc` = G).
+
+Hiệu năng: tập dự án gốc tính trong hàm chỉ cho các tin trong phạm vi (đi `parent_id` trên đúng các nút được trỏ tới), không gọi view
+`offer_project` từng tin (105 ghi lời gọi từng tin chạy quá 130 giây). Chạy thử đo thời gian lời gọi toàn S03 trước và sau.
+
+## 3. Lý do đếm được trên Ops
+
+Kiểm mới `s03-phuong-trai-du-an` trong `pipeline/sql/450_dq_checks.sql` (khuôn `s03-floor-fill`: xoá dòng cũ cùng tên, ghi một dòng
+mỗi lượt), entity `S03`:
+
+- `detail` = `{"con_trai_tinh": n, "da_xu": {"doi_phuong": a, "ve_tinh": b, "de_trong": c}}` — `con_trai_tinh` đếm độc lập (tin S03
+  đang rao có một dự án mà tỉnh của cột ngoài tập tỉnh dự án); `da_xu` đếm nhãn `ly_do = trai-tinh-du-an` theo dạng cột mới;
+- `status` = `pass` khi `con_trai_tinh` = 0, `fail` khi lớn hơn.
+
+Bảng «Kiểm chất lượng» của /ops/quality đọc `dq_check_results` sẵn (`app/src/lib/dq-checks.ts`), nên chỉ thêm nhãn tiếng Việt ở
+`app/src/lib/dq-labels.ts` («Phường S03 trái tỉnh dự án»). Không đổi giao diện.
+
+## 4. Áp lên DB máy thu
+
+Hồ sơ `ap-may-thu/` đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau). Chạy thử trong giao dịch ROLLBACK
+trên DB máy thu: số trái tỉnh trước (28) và sau (0), số tin có khu vực trước/sau, ô Định vị không đổi. Áp sau khi PR gộp, từ `main`.
+Lùi: tệp lùi định nghĩa lại hàm bằng thân 102 rồi gọi `resolve_offer_fields(NULL)` (nhãn `goc` trả cột về G).
+
+Cloud: chỉ cột `area_id` của 28 tin đổi theo đường sync thường; không DDL cloud, hàm chỉ ở máy thu.
+
+## 5. Câu chỉ người có (Hỏi trên thẻ Cổng Phạm vi)
+
+- **Hỏi-1** — tin trái tỉnh không có phường kế thừa (8 tin Ocean Park 3): khuyên cột = tỉnh của dự án khi dự án nằm trọn một tỉnh,
+  nhãn «suy ra từ dự án». Lối khác: luôn để trống — 8 tin mất khu vực, rơi khỏi đếm «có phường/tỉnh» và giá theo tỉnh.
+- **Hỏi-2** — 43 tin có phường chữ bài khác phường của dự án nhưng cùng tỉnh: khuyên ngoài phạm vi (giữ như hôm nay), đo và xét ở hàng
+  riêng — ranh phường của dự án sau sáp nhập 2025 chưa đủ tin cậy để đè phường chữ bài. Lối khác: gộp vào, đổi sang phường kế thừa —
+  43 tin đổi phường dựa vào ranh phường của danh bạ.
+
+## 6. Ngoài phạm vi
+
+- Nguồn khác S03 (S05, S06).
+- Khác phường cùng tỉnh (Hỏi-2).
+- Sửa bộ đọc phường của `transform-zalo` hay `market_codes` của nhóm: luật đứng ở bộ phân xử, nguồn ghi giữ nguyên (cột `phuong_raw`,
+  G trong nhãn).
+- Giao diện mới cho lý do: bảng kiểm sẵn có của /ops/quality.
+
+## Đặc tả UX
+
+Bỏ — hàng không đổi giao diện (chỉ một nhãn chữ trong bảng kiểm sẵn có); xem sổ quyết định.
