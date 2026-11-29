@@ -32,6 +32,11 @@ export const chuanMaToa = (s) => (s ?? "").toLowerCase().replace(/^(toà|tòa|to
 const DANG_MA = /^[a-z]{1,3}\d{1,2}$/
 const MA_TRAN = [["S10", "s10"], ["s10", "s10"], ["Toà S7", "s7"], ["tòa A1", "a1"], ["S10.05", "s10"], ["A1-12", "a1"], ["LD2 tầng 5", "ld2"], ["Tower T3", "t3"]]
 for (const [vao, ra] of MA_TRAN) kiem(chuanMaToa(vao) === ra, `ma tran ma toa ${vao}`, `loi ma tran ${vao}: ${chuanMaToa(vao)}`)
+// Bí danh so NGUYÊN CỤM (sửa 29/11): bí danh trùng mã toà là bí danh chính nó là mã toà. Cắt bí danh ở dấu cách như block_raw thì tên dự án
+// mở đầu bằng mã («q7 boulevard», danh bạ sau 05/11) bị đọc thành mã toà q7. Ma trận hai chiều, chạy trước khi tin.
+export const chuanBiDanh = (s) => (s ?? "").toLowerCase().replace(/^(toà|tòa|toa|tower|block)\s*/u, "").trim()
+const MA_TRAN_BI_DANH = [["s7", true], ["s10", true], ["Toà S10", true], ["q7 boulevard", false], ["hh2 bac ha", false], ["ocean park 2", false]]
+for (const [vao, la] of MA_TRAN_BI_DANH) kiem(DANG_MA.test(chuanBiDanh(vao)) === la, `ma tran bi danh ${vao}`, `loi ma tran bi danh ${vao}: ${chuanBiDanh(vao)}`)
 // Tên viết tắt của chính khu, không phải toà; block_raw đọc nhầm ra chúng (đo 05/11: 3 tin OCP1).
 const LA_KHU = new Set(["ocp1", "ocp2", "ocp3"])
 
@@ -53,6 +58,31 @@ await c.connect()
 const { rows: tenDb } = await c.query(`SELECT current_database() AS d`)
 if (tenDb[0].d !== DB_THU) { console.log(`FAIL sai DB ${tenDb[0].d}`); process.exit(1) }
 
+// Trạng thái trước 074, dựng lại TRÊN DB THỬ (sửa 29/11): db-thu.sh nay chép DB thật bằng pg_dump, nên bản chép đã áp 074 và mọi migration
+// sau. Lùi đúng phần 074 ghi: bỏ bảng nối (không bảng nào khoá ngoại vào nó), trả lại bí danh 074 bỏ, và tên, area_ids mà 074 ghi đè lấy
+// nguyên giá trị seed của db/migrations/026_asset_nodes.sql (migration đã commit; giữa 026 và 074 không migration nào đụng bốn nút này).
+// Bí danh khác và mọi nút khác giữ như dữ liệu thật lúc đo.
+const BO = { "phu-my-hung": ["s7", "s10"], "vinhomes-ocean-park-1": ["vuong", "vang danh"], "vinhomes-ocean-park-2": ["vu yen", "vang danh 2"], "vinhomes-ocean-park-3": ["vu yen 3"] }
+const GOC_026 = {
+  "vinhomes-ocean-park-1": { area_ids: ["vn-hanoi-vy-le", "vn-hanoi-vu-yen"] },
+  "vinhomes-ocean-park-2": { name: "Vinhomes Ocean Park 2 (Vũ Yên)", area_ids: ["vn-hanoi-vu-yen"] },
+  "vinhomes-ocean-park-3": { name: "Vinhomes Ocean Park 3 (Vũ Yên)", area_ids: ["vn-hanoi-vu-yen"] },
+}
+await c.query(`DROP TABLE IF EXISTS s08_project_links`)
+for (const [slug, ds] of Object.entries(BO)) {
+  const g = GOC_026[slug] ?? {}
+  await c.query(`UPDATE asset_nodes SET aliases = aliases || ARRAY(SELECT x FROM unnest($2::text[]) x WHERE x <> ALL (aliases)),
+    name = coalesce($3, name), area_ids = coalesce($4::text[], area_ids) WHERE slug = $1`, [slug, ds, g.name ?? null, g.area_ids ?? null])
+}
+{
+  const { rows: bonNut } = await c.query(`SELECT slug, name, aliases, area_ids FROM asset_nodes WHERE slug = ANY($1)`, [Object.keys(BO)])
+  const { rows: [bang] } = await c.query(`SELECT to_regclass('public.s08_project_links') IS NULL AS vang`)
+  const dung = bonNut.length === 4 && bang.vang && bonNut.every((n) => BO[n.slug].every((d) => n.aliases.includes(d))
+    && (!GOC_026[n.slug] || JSON.stringify(n.area_ids) === JSON.stringify(GOC_026[n.slug].area_ids))
+    && (!GOC_026[n.slug]?.name || n.name === GOC_026[n.slug].name))
+  kiem(dung, "dung lai trang thai truoc 074 tren db thu", "loi dung lai trang thai truoc 074")
+}
+
 const nutProject = async () => (await c.query(`SELECT slug, name, aliases, area_ids FROM asset_nodes WHERE node_type = 'project' ORDER BY slug`)).rows
 const nutMoi = async () => (await c.query(`SELECT slug, name, area_ids FROM asset_nodes ORDER BY slug`)).rows
 const dongToa = async () => {
@@ -60,14 +90,16 @@ const dongToa = async () => {
   const { rows: b } = await c.query(`SELECT DISTINCT subdivision_name AS v FROM stg_s08_inventory WHERE subdivision_name IS NOT NULL`)
   return new Set([...a, ...b].map((r) => chuanMaToa(r.v)).filter((m) => DANG_MA.test(m) && !LA_KHU.has(m)))
 }
-const trungToa = (nut, ma) => nut.flatMap((n) => n.aliases.map(chuanMaToa).filter((al) => DANG_MA.test(al) && ma.has(al))).sort()
+const trungToa = (nut, ma) => nut.flatMap((n) => n.aliases.map(chuanBiDanh).filter((al) => DANG_MA.test(al) && ma.has(al))).sort()
 const coMa = async (ids) => (await c.query(`SELECT id FROM areas WHERE id = ANY($1)`, [ids])).rows.length
 
 // Trước 074
 const nutTruoc = await nutProject()
 const moiNutTruoc = await nutMoi()
 const maToa = await dongToa()
-kiem(JSON.stringify(trungToa(nutTruoc, maToa)) === JSON.stringify(["s10", "s7"]), "doi chung: truoc 074 thay dung s7 s10", `loi truoc 074 thay ${trungToa(nutTruoc, maToa)}`)
+// Đối chứng trên bốn nút fixture (GS 29/11, hướng b): trước 074 chỉ đọc bốn nút 074 đụng, để danh bạ lớn lên không làm lệch đối chứng.
+const nutFixture = nutTruoc.filter((n) => n.slug in BO)
+kiem(JSON.stringify(trungToa(nutFixture, maToa)) === JSON.stringify(["s10", "s7"]), "doi chung: truoc 074 thay dung s7 s10", `loi truoc 074 thay ${trungToa(nutFixture, maToa)}`)
 const ocp = (nut, n) => nut.find((x) => x.slug === `vinhomes-ocean-park-${n}`)
 const maOcpTruoc = [...new Set([1, 2, 3].flatMap((n) => ocp(nutTruoc, n).area_ids))]
 kiem((await coMa(maOcpTruoc)) === 0, "doi chung: truoc 074 ma ocp khong co trong areas", "loi truoc 074 ma ocp da co trong areas")
@@ -90,8 +122,7 @@ await c.query(`INSERT INTO s08_project_links (project_id, asset_node_id, status)
 await c.query(`DELETE FROM s08_project_links WHERE project_id = 'thu-check'`)
 console.log("ok doi chung: dong lanh qua check")
 
-// E5: bí danh
-const BO = { "phu-my-hung": ["s7", "s10"], "vinhomes-ocean-park-1": ["vuong", "vang danh"], "vinhomes-ocean-park-2": ["vu yen", "vang danh 2"], "vinhomes-ocean-park-3": ["vu yen 3"] }
+// E5: bí danh (BO khai ở bước dựng trạng thái trước 074)
 const nutSau = await nutProject()
 kiem(trungToa(nutSau, maToa).length === 0, "sau 074 0 bi danh trung ma toa", `loi con trung ${trungToa(nutSau, maToa)}`)
 kiem(Object.entries(BO).every(([s, ds]) => ds.every((d) => !nutSau.find((n) => n.slug === s).aliases.includes(d))), "bi danh da khai da bo")
@@ -104,10 +135,17 @@ kiem((await coMa(["vn-hanoi-gia-lam", "vn-hung-yen"])) === 2, "moi ma ocp co tro
 kiem([1, 2, 3].every((n) => !/vũ yên/i.test(ocp(nutSau, n).name)), "ten nut khong con Vu Yen")
 const moiNutSau = await nutMoi()
 const khacOcp = (ds) => JSON.stringify(ds.filter((t) => !/^vinhomes-ocean-park-[123]$/.test(t.slug)))
-kiem(moiNutTruoc.length === 23 && khacOcp(moiNutTruoc) === khacOcp(moiNutSau), `area_ids nut khac khong doi ${moiNutSau.length - 3}`, "loi nut khac bi doi")
+// Số nút đếm lúc đo (05/11 là 23, nay danh bạ lớn hơn): đòi cùng số nút và khác rỗng, không viết cứng.
+kiem(moiNutTruoc.length > 0 && moiNutTruoc.length === moiNutSau.length && khacOcp(moiNutTruoc) === khacOcp(moiNutSau), `area_ids nut khac khong doi ${moiNutSau.length - 3}`, "loi nut khac bi doi")
 const tim = (...duong) => { const r = spawnSync("git", ["grep", "-l", "area_ids", "--", ...duong], { cwd: ROOT, encoding: "utf8" }); return { status: r.status, ra: r.stdout.trim() } }
+// Lời mới AC-6 (N1-130, chờ Mạnh ký ở Cổng Bằng chứng): sau mục 38 chỉ đúng hai tệp được đọc area_ids — danh bạ /ops (#472) và
+// data-api properties (chỉ tra tên phường khi nút nằm trong đúng một phường, trả `city`, không trả mã). Chỗ đọc mới ngoài danh sách thì đỏ.
+const CHO_DOC = ["app/src/lib/ops/registry/doc.ts", "data-api/src/routes/properties.ts"]
+export const ngoaiDanhSach = (ds) => ds.filter((f) => !CHO_DOC.includes(f))
 const cong = tim("app/src", "data-api/src")
-kiem(cong.status === 1 && cong.ra === "", "khong ma cong doc area_ids", `loi git grep thoat ${cong.status}: ${cong.ra}`)
+const tepDoc = cong.ra.split("\n").filter(Boolean).sort()
+kiem((cong.status === 0 || cong.status === 1) && ngoaiDanhSach(tepDoc).length === 0, `chi tep cho phep doc area_ids ${tepDoc.length}/${CHO_DOC.length}`, `loi tep doc area_ids ngoai danh sach: ${ngoaiDanhSach(tepDoc).length}`)
+kiem(ngoaiDanhSach([...tepDoc, "app/src/app/(app)/thu.tsx"]).length === 1, "doi chung: tep doc area_ids ngoai danh sach bi bat")
 const doiChungGrep = tim("agent/src")
 kiem(doiChungGrep.status === 0 && doiChungGrep.ra !== "", "doi chung: lenh tim thay area_ids o agent", "loi doi chung: lenh tim khong thay area_ids")
 
@@ -197,18 +235,27 @@ kiem(kiemBangNoi({ bang: xoa, duAn, nut }).loi.includes("ung-vien-bi-sot"), "doi
 export function kiemMappings(chu) {
   const s = chu.slice(chu.indexOf("\n  S08:"))
   const khoi = s.slice(0, s.slice(1).search(/\n  [A-Za-z0-9_]+:\n/) + 1 || undefined)
-  return { project_id: /\n\s+project_id:/.test(khoi), project_name: /\n\s+project_name:/.test(khoi), bang: khoi.includes("s08_project_links"), local: /chỉ local/.test(khoi) }
+  return { project_id: /\n\s+project_id:/.test(khoi), project_name: /\n\s+project_name:/.test(khoi), bang: khoi.includes("s08_project_links"), congKhai: /công khai/.test(khoi), tangA: /tầng A/.test(khoi) }
 }
 const chuMap = fs.readFileSync(path.join(ROOT, "pipeline/mappings.yaml"), "utf8")
 const km = kiemMappings(chuMap)
 kiem(km.project_id, "mappings co project_id"); kiem(km.project_name, "mappings co project_name")
-kiem(km.bang, "mappings noi qua s08_project_links"); kiem(km.local, "mappings chi local")
+kiem(km.bang, "mappings noi qua s08_project_links")
+// Chính sách S08 hiện hành (mục 38, nhan-du-an-thay-khu-do-thi-ops AC-4): thông tin dự án công khai, tên nguồn thật là tầng A.
+kiem(km.congKhai, "mappings S08 cong khai"); kiem(km.tangA, "mappings S08 tang A")
+// Đối chứng: bỏ một cụm CHỈ trong khối S08 thì bị bắt; «công khai» ở khối khác không cứu được khối S08.
+const doiKhoiS08 = (chu, tu) => { const i = chu.indexOf("\n  S08:"); const s = chu.slice(i); const n = s.slice(1).search(/\n  [A-Za-z0-9_]+:\n/) + 1 || s.length; return chu.slice(0, i) + s.slice(0, n).split(tu).join("") + s.slice(n) }
+kiem(!kiemMappings(doiKhoiS08(chuMap, "công khai")).congKhai, "doi chung: mappings mat cau cong khai bi bat")
+kiem(!kiemMappings(doiKhoiS08(chuMap, "tầng A")).tangA, "doi chung: mappings mat cau tang A bi bat")
+kiem(!kiemMappings("# công khai\n" + doiKhoiS08(chuMap, "công khai")).congKhai, "doi chung: cong khai o khoi khac khong tinh")
 kiem(!kiemMappings(chuMap.replace(/\n\s+project_name:[^\n]*/, "")).project_name, "doi chung: mappings thieu truong bi bat")
 const tuChoi = spawnSync("node", [fileURLToPath(import.meta.url)], { env: { ...process.env, DN1_DB: "oneinvest" }, encoding: "utf8" })
 kiem(tuChoi.status === 3 && tuChoi.stdout.includes("tu choi"), "doi chung: tro vao oneinvest bi tu choi")
 kiem((await bamThat()) === truocThat, "oneinvest khong doi", "loi oneinvest doi trong luot do")
 
 await c.end(); await baiThat.end()
+// Tự dọn fixture (GS 29/11): trạng thái trước 074 chỉ sống trong DB thử, xoá DB thử khi đo xong.
+spawnSync("bash", [path.join(ROOT, "db/db-thu.sh"), DB_THU, "--xoa"], { encoding: "utf8" })
 fs.rmSync(THU_MUC, { recursive: true, force: true })
 if (loi.length) process.exit(1)
 console.log("NAP OK")

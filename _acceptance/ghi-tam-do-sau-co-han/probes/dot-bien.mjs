@@ -24,7 +24,7 @@ const DB = [
     "  if (context?.buildingHint) ctxParts.push(`Mã tòa phát hiện: ${context.buildingHint}`);\n  // NB10 AC-1: không đưa loại hình"]],
     /AC-1 ô loại=(true|false) toà=true: lời nhắc còn dòng «Mã tòa phát hiện»/],
   ["AC-2", "bỏ kiểm phiếu độc lập", [["agent/src/enrich/run.ts",
-    "const docLap = llmRes?.result ? phieuDocLap(llmRes.prompt) : false;", "const docLap = !!llmRes?.result;"]],
+    "const docLap = xet?.docLap ?? false;", "const docLap = !!llmRes?.result;"]],  // chuỗi đích dời theo NB13 (GS cho sửa 29/11)
     /AC-2 tin B \(lời nhắc mang đáp án\) route corroborated/],
   ["AC-2", "bỏ dấu danh sách toà", [["agent/src/enrich/ghi-tam/doc-lap.ts",
     '  "danh sách toà",\n', ""]], /AC-2 (dấu «danh sách toà» lọt qua|tin C \(danh sách toà\) route corroborated)/],

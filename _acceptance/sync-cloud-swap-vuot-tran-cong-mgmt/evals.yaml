@@ -1,0 +1,89 @@
+schema_version: 1
+feature_slug: sync-cloud-swap-vuot-tran-cong-mgmt
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ht47_duong_pg
+    expected: "exit 0; trên DB thử (db-thu), bước tráo đi kết nối Postgres nối bằng role sync_swap thật: đúng một BEGIN…COMMIT, thân giao dịch bằng nguyên văn buildSwapSql sau sửa (so chuỗi với hàm, cùng hàm đường mgmt dùng), có SET LOCAL statement_timeout = '300s', các pha khác ghi nhận lời gọi mgmt; móc pause 110 s vẫn «sync xong». Chiều đỏ: ép bước tráo qua exec mgmt giả có trần 100 s → SYNC FAIL [swap] mgmt 524"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ht47_quyen
+    expected: "exit 0; áp migration role trên DB thử; danh sách quyền của sync_swap (information_schema.role_table_grants + rolbypassrls) bằng danh sách rút từ các câu buildSwapSql/planTables cho FILL hiện tại, không thừa không thiếu; migration không chứa PASSWORD. Chiều đỏ: thêm một bảng giả vào FILL → ca đỏ nêu tên bảng"
+    paths: [db/migrations, pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht47_thieu_quyen
+    expected: "exit 0; thu hồi quyền INSERT của sync_swap trên một bảng ở DB thử → lượt SYNC FAIL [swap] nêu bảng; dấu vân tay mọi bảng như trước; swaps không thêm dòng; sync_stage.rows của run_id rỗng; pg_stat_activity không còn phiên usename=sync_swap ở state LIKE 'idle in transaction%'; trả quyền rồi lượt kế «sync xong». Chiều đỏ: bỏ ROLLBACK/đóng kết nối ở nhánh lỗi → ca đỏ vì còn phiên idle in transaction"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht47_du_phong
+    expected: "exit 0; ba ca: khoá vắng / sai mật khẩu / cổng chết → mỗi ca đúng một dòng 'WARN swap qua mgmt: <lý do>' rồi tráo qua exec mgmt giả xong; lý do không chứa mật khẩu giả hay chuỗi kết nối. Chiều đỏ: bỏ dòng WARN → ca đỏ"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ht47_dut_giua
+    expected: "exit 0; ngắt kết nối (pg_terminate_backend từ phiên khác) khi bước tráo đang trong giao dịch trên DB thử → SYNC FAIL [swap], 0 lời gọi tráo mgmt trong cùng lượt, max(swapped_at) không đổi, dấu vân tay bảng như trước; lượt kế xong; cấy sẵn sync_stage.rows của một run_id khác → số dòng của run_id ấy không đổi qua lượt xong và lượt hỏng, lượt xong không có 'staging lệch'. Chiều đỏ: bản thử lại bằng mgmt sau khi đứt → ca đỏ vì có hai bước tráo; bản dọn stage theo cả bảng → ca đỏ vì run_id kia mất dòng"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ht47_cham
+    expected: "exit 0; pause 80 s → 'WARN swap chậm: 8x s (ngưỡng 75 s)' và dòng ấy trong phần heartbeat; pause 10 s → không WARN; câu SET LOCAL statement_timeout = '300s' đọc từ đúng câu đường Postgres đã gửi (ghi lại phía kết nối), không đọc mã nguồn; ca giả lập timeout nhỏ → lùi, SYNC FAIL [swap]"
+    paths: [pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ht47_lo_khoa
+    expected: "exit 0; mật khẩu giả cấy vào cloud.env tạm; mọi ca E1–E6 gom stdout/stderr/log/heartbeat: 0 lần chứa mật khẩu hay chuỗi kết nối; git grep mật khẩu giả trong kho: 0. Chiều đỏ: cấy mật khẩu vào thông điệp lỗi kết nối mà không lọc → ca đỏ"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht47_cung_dau
+    expected: "exit 0; cùng payload stage trên DB thử: tráo qua đường Postgres (role sync_swap, bảng có RLS/policy/trigger rút từ catalog cloud) và qua exec mgmt giả (chủ bảng) → dấu vân tay từng bảng (count + md5 như sao-luu.mjs) bằng nhau; leak gate PASS cả hai"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ht47_sau_ap
+    status: not-run
+    expected: "chạy trong hồ sơ áp sau khi Mạnh cho lời áp: cloud-sync.log có 'sync xong … leak gate PASS' và dòng tráo qua pooler + N s; max(swapped_at) > mốc đọc ngay trước khi áp, ghi trong hồ sơ áp (đọc ngoài cửa sổ tráo; Mạnh sửa ở Cổng 1.5 29/11)"
+    paths: [pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pipeline
+    long_running: 120
+    expected: "exit 0; suite pipeline không hồi quy (sync-cloud*.test.mjs xanh)"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.ht47_mat_khau
+    expected: "exit 0; lệnh đặt mật khẩu chạy với exec mgmt giả ghi lại thân request: câu ALTER ROLE mang chuỗi bắt đầu 'SCRAM-SHA-256$', 0 lần chứa mật khẩu giả; stdout/stderr/log của lệnh 0 lần chứa mật khẩu; cloud.env tạm chmod 600 có khoá. Chiều đỏ: bản gửi chữ rõ → ca đỏ"
+    paths: [scripts/sync-swap-mat-khau.mjs, pipeline/sync-cloud-swap-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ht47_do_thu_cloud
+    expected: "exit 0; bộ đồ thử dựng RLS/policy/trigger/chủ bảng của 22 bảng FILL từ tệp catalog rút một lần (chỉ đọc) từ cloud, ghim băm tệp; so số bảng có RLS bằng tệp; đường Postgres nối bằng sync_swap. Chiều đỏ: ALTER ROLE sync_swap NOBYPASSRLS → lượt đỏ (không «sync xong» với 0 dòng xoá)"
+    paths: [pipeline/sync-cloud-swap-pg.test.mjs, _acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json, db/migrations/139_sync_swap_role.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
