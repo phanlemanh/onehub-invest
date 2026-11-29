@@ -42,8 +42,27 @@ const MONG = {
   S17: { family: "stock", cadence_hours: null, status: "draft", real_name: null, source_ids: [] },
 };
 
-/** So sổ với bảng mong đợi; trả danh sách lệch, mỗi mục gọi tên mã và cột (không in giá trị tầng A). */
-export function soVoiMong(rows, mong = MONG) {
+/** Hai cột tầng A của sổ nguồn (ADR-0007): trên bản chép máy thu chúng mang giá trị thật, không so với bảng mong đợi. */
+export const COT_TANG_A = ["real_name", "source_ids"];
+
+/** Sổ có giá trị tầng A nào không — có thì đây là bản chép máy thu; DB lượt dựng từ migration (M5, CI) không có. */
+export function coTangA(rows) {
+  return rows.some((r) => r.real_name != null || (Array.isArray(r.source_ids) && r.source_ids.length > 0));
+}
+
+/** Số ô tầng A bỏ so theo từng mã khi `boTangA` (chỉ mã mà bảng mong đợi có cột tầng A). */
+export function oBoSo(rows, mong = MONG) {
+  const out = {};
+  for (const r of rows) {
+    const n = COT_TANG_A.filter((cot) => mong[r.code] && cot in mong[r.code]).length;
+    if (n) out[r.code] = n;
+  }
+  return out;
+}
+
+/** So sổ với bảng mong đợi; trả danh sách lệch, mỗi mục gọi tên mã và cột (không in giá trị tầng A).
+ * `boTangA`: bỏ so đúng hai cột COT_TANG_A, mọi cột khác vẫn so. */
+export function soVoiMong(rows, mong = MONG, { boTangA = false } = {}) {
   const out = [];
   const by = new Map(rows.map((r) => [r.code, r]));
   for (const ma of ["S09", "S17"]) if (!by.has(ma)) out.push(`${ma}: không có dòng`);
@@ -52,6 +71,7 @@ export function soVoiMong(rows, mong = MONG) {
     if (!m) continue; // mã ngoài bảng (DB của máy khác) — chỉ đòi family có giá trị
     if (!["flow", "stock"].includes(r.family)) out.push(`${r.code}: family trống`);
     for (const [cot, v] of Object.entries(m)) {
+      if (boTangA && COT_TANG_A.includes(cot)) continue;
       const got = r[cot];
       if (JSON.stringify(got ?? null) !== JSON.stringify(v)) out.push(`${r.code}: ${cot} lệch bảng mong đợi`);
     }
@@ -131,7 +151,10 @@ describe("NK-AC-1 migration 122", () => {
     );
     const da140 = co140 ? boDoc.nhip140() : {};
     const mong = Object.fromEntries(Object.entries(MONG).map(([k, v]) => [k, da140[k] ? { ...v, cadence_hours: da140[k].cadence_hours } : v]));
-    assert.deepEqual(soVoiMong(rows, mong), [], "sổ sau 122 lệch bảng mong đợi");
+    const boTangA = coTangA(rows);
+    if (boTangA) t.diagnostic(`bản chép máy thu: bỏ so tầng A — ${Object.entries(oBoSo(rows, mong)).map(([ma, n]) => `${ma} ${n} ô`).join(", ")}`);
+    else t.diagnostic("DB lượt không có giá trị tầng A: so đủ mọi cột");
+    assert.deepEqual(soVoiMong(rows, mong, { boTangA }), [], "sổ sau 122 lệch bảng mong đợi");
     assert.ok(rows.every((r) => JSON.stringify(r.universe) === "{}"), "universe để {} (không ước)");
     const s11 = rows.find((r) => r.code === "S11");
     if (s11) assert.ok(s11.resume_when?.trim(), "S11 paused có điều kiện bật lại");
@@ -181,14 +204,43 @@ describe("NK-AC-1 migration 122", () => {
     if (needDb(t)) return;
     const rows = (await c.query(SO)).rows;
     const lech = { ...MONG, S06: { ...MONG.S06, cadence_hours: 12 } };
-    assert.deepEqual(soVoiMong(rows, lech), ["S06: cadence_hours lệch bảng mong đợi"]);
+    const boTangA = coTangA(rows);
+    assert.deepEqual(soVoiMong(rows, lech, { boTangA }), ["S06: cadence_hours lệch bảng mong đợi"]);
+    // HT48: trên bản chép máy thu, đổi một cột KHÔNG thuộc tầng A của S09 thì ca vẫn đỏ gọi tên.
+    const dotS09 = rows.map((r) => (r.code === "S09" ? { ...r, status: r.status === "active" ? "draft" : "active" } : r));
+    assert.deepEqual(soVoiMong(dotS09, MONG, { boTangA: true }).filter((x) => x.startsWith("S09")), ["S09: status lệch bảng mong đợi"]);
     // Bộ đọc 122 trên bản đột biến (S05 96 → 12) ra số đột biến — bộ đọc thật sự đọc tệp, không trả hằng.
     const dot = doc122().replace("('S05', 'flow',  96)", "('S05', 'flow',  12)");
     assert.notEqual(dot, doc122(), "đột biến không đổi gì");
     assert.equal(cadenceMap122(dot).S05, 12);
     // Thiếu dòng S09 thì đỏ gọi tên.
-    assert.deepEqual(soVoiMong(rows.filter((r) => r.code !== "S09")), ["S09: không có dòng"]);
+    assert.deepEqual(soVoiMong(rows.filter((r) => r.code !== "S09"), MONG, { boTangA }), ["S09: không có dòng"]);
   });
+});
+
+// ---- HT48 vòng 2: bỏ so tầng A chỉ trên bản chép máy thu, chỉ hai cột (ca thuần, không DB, giá trị giả) ----
+test("HT48 NK-AC-1 tầng A: bản chép máy thu bỏ so đúng hai cột, DB lượt giữ độ chặt #522", () => {
+  const sach = Object.entries(MONG).map(([code, m]) => ({
+    code, status: m.status ?? "active", family: m.family, cadence_hours: m.cadence_hours, universe: {},
+    stg_tables: m.stg_tables ?? [], measured_markets: m.measured_markets ?? null, real_name: null, source_ids: [], reason: "x",
+  }));
+  assert.equal(coTangA(sach), false, "sổ dựng từ migration không có tầng A");
+  assert.deepEqual(soVoiMong(sach), []);
+  // Giá trị giả «gia-tri-gia» đứng thay giá trị tầng A — không giá trị thật nào vào test.
+  const mayThu = sach.map((r) => (["S09", "S17"].includes(r.code) ? { ...r, real_name: "gia-tri-gia", source_ids: ["gia-tri-gia"] } : r));
+  assert.equal(coTangA(mayThu), true);
+  assert.deepEqual(oBoSo(mayThu), { S09: 2, S17: 2 }, "số ô bỏ so theo mã");
+  assert.deepEqual(soVoiMong(mayThu, MONG, { boTangA: coTangA(mayThu) }), [], "chỉ hai cột tầng A được bỏ");
+  // Chiều đỏ: DB lượt (không bỏ) vẫn bắt real_name/source_ids lệch như #522.
+  assert.deepEqual(soVoiMong(mayThu), [
+    "S09: real_name lệch bảng mong đợi", "S09: source_ids lệch bảng mong đợi",
+    "S17: real_name lệch bảng mong đợi", "S17: source_ids lệch bảng mong đợi",
+  ]);
+  // Chiều đỏ: trên bản chép máy thu, đổi cột không thuộc tầng A của S09 (status, stg_tables, cadence_hours) vẫn đỏ.
+  for (const [cot, v] of [["status", "draft"], ["stg_tables", []], ["cadence_hours", 24]]) {
+    const dot = mayThu.map((r) => (r.code === "S09" ? { ...r, [cot]: v } : r));
+    assert.ok(soVoiMong(dot, MONG, { boTangA: true }).includes(`S09: ${cot} lệch bảng mong đợi`), `S09 ${cot} phải đỏ`);
+  }
 });
 
 // ---- ap122NeuThieu (GS duyệt 21/11): bản chép DB thử chưa áp 122 thì áp CHÍNH tệp 122; DB khác mà thiếu cột thì ném lỗi ----

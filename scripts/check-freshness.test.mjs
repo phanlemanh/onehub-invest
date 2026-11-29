@@ -1176,9 +1176,9 @@ describe("HT48-AC-7 CLI S02 lỡ nhịp", () => {
 
 // HT48-AC-10 (gom ý PR #528): không tới DB → dòng lỗi có mã và từng lỗi con, không dòng trống.
 const { moTaLoi } = await import("./check-freshness.mjs");
-function cliUrl(url) {
+function cliUrl(url, cli = CLI) {
   return new Promise((resolve) => {
-    const c = spawn(process.execPath, [CLI], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG } });
+    const c = spawn(process.execPath, [cli], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG } });
     let stderr = "";
     c.stdout.resume();
     c.stderr.on("data", (d) => { stderr += d; });
@@ -1204,6 +1204,16 @@ function loiConLoi(fn) {
   if (dong.some((l) => !l.trim())) out.push("có dòng trống");
   return out;
 }
+/** Lỗi của stderr CLI khi tới localhost (lỗi gộp ::1 + 127.0.0.1): rỗng = dòng đầu đúng và CÓ ít nhất một lỗi con đúng khuôn. */
+function cliLoiConLoi(stderr) {
+  const gd = stderr.split("\n").filter(Boolean);
+  const out = [];
+  if (!/^check-freshness: không chạy được — ECONNREFUSED$/.test(gd[0] ?? "")) out.push(`dòng đầu «${gd[0] ?? ""}»`);
+  const con = gd.slice(1);
+  if (con.length < 1) out.push("không có lỗi con nào");
+  for (const l of con) if (!/^ {2}connect ECONNREFUSED /.test(l)) out.push(`lỗi con sai khuôn «${l}»`);
+  return out;
+}
 describe("HT48-AC-10 không tới DB", () => {
   test("HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống", async () => {
     const cong = await congTrong();
@@ -1215,9 +1225,8 @@ describe("HT48-AC-10 không tới DB", () => {
     // localhost (::1 và 127.0.0.1) → lỗi gộp: mỗi lỗi con một dòng
     const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`);
     assert.equal(g.code, 1);
-    const gd = g.stderr.split("\n").filter(Boolean);
-    assert.match(gd[0], /^check-freshness: không chạy được — ECONNREFUSED$/, g.stderr);
-    for (const l of gd.slice(1)) assert.match(l, /^ {2}connect ECONNREFUSED /, `lỗi con sai khuôn:\n${g.stderr}`);
+    // Ghim: ít nhất một lỗi con — stderr chỉ có dòng đầu thì đỏ (vòng 1 HT48: vòng lặp trên mảng rỗng vẫn qua).
+    assert.deepEqual(cliLoiConLoi(g.stderr), [], g.stderr);
     assert.deepEqual(loiConLoi(moTaLoi), []);
   });
   test("HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con»", async () => {
@@ -1226,10 +1235,17 @@ describe("HT48-AC-10 không tới DB", () => {
     assert.ok(src.includes(vong), "khuôn phá lệch mã nguồn");
     const pha = src.replace(vong, "[]")
       .replace('"./lib/freshness.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "freshness.mjs")).href))
-      .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href));
+      .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href))
+      .replace('new URL("../app/package.json", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(path.join(HERE, "..", "app", "package.json")).href)})`);
+    assert.ok(!pha.includes('new URL("../app/package.json", import.meta.url)'), "khuôn nạp pg lệch mã nguồn");
     const f = path.join(SCRATCH, "check-freshness-bo-loi-con.mjs");
     writeFileSync(f, pha);
     const loi = loiConLoi((await import(pathToFileURL(f).href)).moTaLoi);
     assert.ok(loi.length === 2 && loi.every((x) => x.includes("lỗi con")), `bản phá phải bị bắt ở lỗi con: ${loi.join(" | ")}`);
+    // Chiều đỏ ở bề mặt CLI: chạy THẬT bản phá tới localhost → stderr chỉ còn dòng đầu, phép kiểm CLI phải đỏ.
+    const cong = await congTrong();
+    const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`, f);
+    assert.equal(g.code, 1, g.stderr);
+    assert.deepEqual(cliLoiConLoi(g.stderr), ["không có lỗi con nào"], g.stderr);
   });
 });
