@@ -1,0 +1,8 @@
+# E8 network (ego-browser: performance resource entries fetch/xhr on /ops/data-flow + dev server log)
+## dev server log (non-200 lines, excluding compile)
+## all request lines count:
+4
+ GET /ops/collections 200 in 6.3s (next.js: 4.4s, proxy.ts: 3ms, application-code: 1908ms)
+ GET /api/v1/ops/change-requests 200 in 25ms (next.js: 0.5ms, application-code: 25ms)
+ GET /api/v1/ops/change-requests 200 in 59ms (next.js: 23ms, application-code: 36ms)
+ GET /ops/data-flow 200 in 3.7s (next.js: 1207ms, proxy.ts: 1.6ms, application-code: 2.5s)

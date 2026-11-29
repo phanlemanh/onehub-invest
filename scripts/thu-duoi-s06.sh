@@ -15,13 +15,20 @@
 #
 # Mã thoát: 0 xong hoặc bỏ qua im lặng (khoá bận / nạp ngày đang chạy / cổng
 # vòng đời từ chối / không vùng) · 1 lỗi hệ thống/DB/nạp · 3 bị chặn nguồn ·
-# 4 cổng vòng đời đóng · 5 vượt trần lỗi (3/4/5 nhiễm nguyên trạng từ bộ thu).
+# 4 cổng vòng đời đóng · 5 vượt trần lỗi (3/4/5 nhiễm nguyên trạng từ bộ thu) ·
+# 7 quá hạn chờ bộ thu (đã dừng tiến trình con) · 8 lượt trước còn sống quá ngưỡng (ZC27).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 
 GOC="${THU_DUOI_S06_GOC:-$ROOT/state/thu-duoi-s06}"
+# ZC27 (thu-duoi-s06-wrapper-mot-phien, sự cố 28/11: bộ thu chạy mặc định 1440 phút, vòng đứng ở bước thu 24 giờ):
+# hạn chờ cứng cho MỘT lần gọi bộ thu — dưới nhịp 300 s của plist (phiên thật 6–10 s); quá hạn → dừng con, thoát 7.
+HAN_THU_GIAY="${THU_DUOI_S06_HAN_THU_GIAY:-240}"
+# lượt trước còn giữ khoá quá ngần này phút (hai nhịp) → báo đỏ, thoát 8 — không nhường im lặng mãi.
+# Mở từ ba vùng trở lên thì nâng: trần một vòng ≈ số vùng × (HAN_THU_GIAY + 5) giây + chọn-nạp.
+CU_TREO_PHUT="${THU_DUOI_S06_CU_TREO_PHUT:-10}"
 KHOA="$GOC.lock"
 MUC="${THU_DUOI_S06_MUC:-1000/u}"
 MOC_TOIDA="${THU_DUOI_S06_MOC_TOIDA:-200000}" # trần số id giữ lại trong moc.json
@@ -81,6 +88,16 @@ mkdir -p "$GOC"
 if ! mkdir "$KHOA" 2>/dev/null; then
   PID_CU="$(cat "$KHOA/pid" 2>/dev/null)"
   if [ -n "$PID_CU" ] && kill -0 "$PID_CU" 2>/dev/null; then
+    # ZC27: tuổi khoá theo mtime tệp pid — GNU `stat -c %Y` TRƯỚC (BSD stat từ chối -c, thoát ≠0 rồi rơi về -f);
+    # thứ tự ngược sai trên Linux: GNU `stat -f` là «trạng thái hệ tệp», thoát 0 với chữ không phải số (soát M5 29/11).
+    # Không đọc được số → coi như mới, nhường im lặng.
+    MT="$(stat -c %Y "$KHOA/pid" 2>/dev/null || stat -f %m "$KHOA/pid" 2>/dev/null)"
+    case "$MT" in ''|*[!0-9]*) MT="$(date +%s)" ;; esac
+    TUOI_PHUT=$(( ($(date +%s) - MT) / 60 ))
+    if [ "$TUOI_PHUT" -ge "$CU_TREO_PHUT" ]; then
+      echo "$(date -u +%FT%TZ) lượt trước (pid $PID_CU) còn sống $TUOI_PHUT phút — quá $CU_TREO_PHUT phút; kiểm tiến trình ấy, không chạy chồng"
+      exit 8
+    fi
     exit 0 # lượt trước còn sống — im lặng nhường
   fi
   rm -rf "$KHOA"
@@ -88,7 +105,15 @@ if ! mkdir "$KHOA" 2>/dev/null; then
 fi
 echo "$$" > "$KHOA/pid"
 trap 'rm -rf "$KHOA"' EXIT
-trap 'exit 1' TERM INT
+# ZC27: bộ thu chạy nền dưới hạn chờ — dừng nó: TERM, chờ tối đa 5 giây, rồi KILL (bộ thu lờ TERM vẫn dừng được)
+PID_THU=""
+dung_thu() {
+  [ -n "$PID_THU" ] && kill -0 "$PID_THU" 2>/dev/null || return 0
+  kill -TERM "$PID_THU" 2>/dev/null
+  for _ in 1 2 3 4 5; do kill -0 "$PID_THU" 2>/dev/null || return 0; sleep 1; done
+  kill -KILL "$PID_THU" 2>/dev/null
+}
+trap 'dung_thu; exit 1' TERM INT
 
 # 1a) 2611-27 (3): dấu dừng hẳn còn nguyên → không gọi nguồn lượt này, chỉ in dòng gỡ dấu;
 #     dấu chỉ NGƯỜI gỡ bằng tay (rm) — hết hạn nghỉ cũng không tự chạy lại.
@@ -160,8 +185,21 @@ RC=0
 for CITY in $CITIES; do
   # 6) thu đuôi vùng này — mã thoát giữ nguyên trạng của bộ thu; mã ≠0 dừng
   #    cả vòng, snapshot đã thu để cho vòng nạp sau (5 phút nữa)
-  node "$ROOT/pipeline/collect-s06-duoi.mjs" --vung "$CITY" --muc "$MUC" --goc "$GOC" \
-    || { RC=$?
+  #    ZC27: đúng MỘT phiên (--mot-lan; --thoi-gian 5 là chặn thứ hai), chạy nền dưới hạn chờ cứng HAN_THU_GIAY
+  node "$ROOT/pipeline/collect-s06-duoi.mjs" --vung "$CITY" --muc "$MUC" --goc "$GOC" --mot-lan --thoi-gian 5 &
+  PID_THU=$!
+  BD_THU="$(date +%s)"
+  while kill -0 "$PID_THU" 2>/dev/null; do
+    if [ $(( $(date +%s) - BD_THU )) -ge "$HAN_THU_GIAY" ]; then
+      PID_DUNG="$PID_THU"; dung_thu; wait "$PID_DUNG" 2>/dev/null; PID_THU=""
+      echo "$(date -u +%FT%TZ) quá hạn chờ bộ thu vùng $CITY sau $HAN_THU_GIAY giây — đã dừng tiến trình $PID_DUNG"
+      exit 7
+    fi
+    sleep 1
+  done
+  wait "$PID_THU"; RC_THU=$?; PID_THU=""
+  [ "$RC_THU" -eq 0 ] \
+    || { RC=$RC_THU
          echo "❌ thu đuôi vùng $CITY thoát $RC — dừng vòng, nạp để vòng sau"
          if [ "$RC" = "3" ]; then
            # 2611-27 (2): bị chặn nguồn → nghỉ NGHI_SAU_CHAN_PHUT phút. (3): chặn LẦN HAI trong
@@ -184,16 +222,22 @@ for CITY in $CITIES; do
          exit "$RC"; }
 
   # 7) chọn-nạp: duyệt snapshot mới nhất → cũ, nạp TỐI ĐA 1 snapshot/vùng/vòng
-  #    — snapshot đầu tiên (tính từ mới nhất) mà stg CHƯA có snapshot_id
-  SNAP="$(cd "$ROOT/pipeline" && node --input-type=module -e '
+  #    — snapshot đầu tiên (tính từ mới nhất) mà sổ nạp CHƯA có snapshot_id VÀ đọc được.
+  #    ZC26 (s06-thu-duoi-snapshot-hong-khong-chan): bản đọc không được (readSnapshot của bộ nạp từ
+  #    chối, hoặc source khác) được ghi dấu vào $GOC/bo-qua-hong.json, in MỘT dòng log, rồi xét bản
+  #    cũ hơn trong cùng vòng — thư mục snapshot KHÔNG bị xoá, KHÔNG bị sửa (raw bất biến). Dòng cờ
+  #    BO-QUA-MOI trên stdout → vòng thoát 1 để người vận hành thấy; vòng kế bản đã đánh dấu bị lọc.
+  KQ="$(cd "$ROOT/pipeline" && node --input-type=module -e '
     import pg from "pg";
-    import { readdirSync } from "node:fs";
+    import { readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+    import { pathToFileURL } from "node:url";
     const [city, goc] = process.argv.slice(1); // với -e: argv = [node, <đối số>…] — slice(2) mất đối số đầu
     const muc = `${goc}/snapshots/${city}`;
     let tatCa;
     try { tatCa = readdirSync(muc).filter((n) => n.startsWith(`${city}__chotot-ads__`)).sort().reverse(); }
     catch { process.exit(0); } // chưa có snapshot nào — không nạp gì
     if (tatCa.length === 0) process.exit(0);
+    let daCo;
     const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
     try {
       await c.connect();
@@ -202,11 +246,70 @@ for CITY in $CITIES; do
       // snapshot đuôi sau lượt quét đủ trông như chưa nạp và bị nạp lại mỗi vòng.
       const co = await c.query("SELECT snapshot_id FROM airbnb_snapshots WHERE snapshot_id = ANY($1)", [tatCa]);
       await c.end();
-      const daCo = new Set(co.rows.map((r) => r.snapshot_id));
-      const chua = tatCa.find((id) => !daCo.has(id));
-      if (chua) console.log(`${muc}/${chua}`);
+      daCo = new Set(co.rows.map((r) => r.snapshot_id));
     } catch (e) { console.error("S06 tra-stg-loi: " + e.message); process.exit(1); }
+
+    // ZC26: tệp đánh dấu { <tên thư mục>: { lyDo, luc } } — tên mang tiền tố vùng nên hai vùng không
+    // trùng khoá; vắng hay hỏng → coi như chưa đánh dấu bản nào (kiểm lại, ghi lại tệp hợp lệ).
+    const tepDau = `${goc}/bo-qua-hong.json`;
+    let dau = {};
+    try { const x = JSON.parse(readFileSync(tepDau, "utf8")); if (x && typeof x === "object" && !Array.isArray(x)) dau = x; } catch {}
+    const gio = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    const ungVien = tatCa.filter((id) => !daCo.has(id) && !Object.hasOwn(dau, id));
+    if (ungVien.length === 0) process.exit(0);
+
+    // Bước kiểm dùng CHÍNH readSnapshot của bộ nạp (cùng luật schema, finishedAt, sha256, parse items —
+    // không chép luật sang đây). Mô-đun bộ nạp không nạp được (hỏng, thoát lúc nạp) là lỗi của BỘ KIỂM,
+    // không phải của bản thu → không đánh dấu bản nào; bản ấy đi tiếp tới bộ nạp, nạp lỗi thì vòng sau thử lại.
+    const thoatGoc = process.exit;
+    process.exit = (m) => { throw new Error(`thoát ${m}`); }; // readSnapshot thoát tiến trình ở nhánh source khác
+    // import-chotot.mjs dò «chạy trực tiếp» bằng realpathSync(process.argv[1]) — với -e, argv[1] là tên vùng →
+    // ENOENT. Ẩn đối số trong lúc nạp mô-đun rồi trả lại.
+    const argvGoc = process.argv;
+    process.argv = [argvGoc[0]];
+    let readSnapshot = null;
+    try { ({ readSnapshot } = await import(pathToFileURL(`${process.cwd()}/import-chotot.mjs`).href)); }
+    catch (e) { console.error(`${gio()} không nạp được bộ kiểm snapshot (${e.message}) — vòng này không đánh dấu bản nào`); }
+    finally { process.argv = argvGoc; }
+    let hongVi = async (dir) => {
+      let m;
+      try { m = JSON.parse(readFileSync(`${dir}/manifest.json`, "utf8")); }
+      catch (e) { return "manifest không đọc được: " + e.message; }
+      // kiểm source TRƯỚC: readSnapshot gọi process.exit(0) ở nhánh này (bộ nạp thoát 0 trong im lặng)
+      if (!m || m.source !== "chotot-ads") return `source khác chotot-ads (${JSON.stringify(m?.source)})`;
+      if (typeof readSnapshot !== "function") return null;
+      try { await readSnapshot(dir); return null; } catch (e) { return String(e?.message || e) || "readSnapshot từ chối"; }
+    };
+    /* ZC26-KIEM */
+
+    let chon = null, boQuaMoi = false;
+    try {
+      for (const id of ungVien) {
+        const lyDo = await hongVi(`${muc}/${id}`);
+        if (lyDo == null) { chon = id; break; }
+        dau[id] = { lyDo: String(lyDo), luc: gio() };
+        writeFileSync(tepDau + ".tmp", JSON.stringify(dau, null, 2) + "\n");
+        renameSync(tepDau + ".tmp", tepDau);
+        console.error(`${gio()} bỏ qua snapshot hỏng ${id}: ${lyDo} — không xoá, không sửa`);
+        boQuaMoi = true;
+      }
+    } catch (e) { console.error("S06 chon-nap-loi: " + e.message); thoatGoc(1); }
+    process.exit = thoatGoc;
+    if (boQuaMoi) console.log("BO-QUA-MOI");
+    if (chon) console.log(`${muc}/${chon}`);
   ' "$CITY" "$GOC")" || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; exit 1; }
+
+  # tách kết quả: dòng cờ → thoát 1 cuối vòng; dòng đường dẫn (nếu có) → nạp; không có → không gọi bộ nạp
+  SNAP=""
+  while IFS= read -r DONG; do
+    case "$DONG" in
+      BO-QUA-MOI) RC=1 ;;
+      "") ;;
+      *) SNAP="$DONG" ;;
+    esac
+  done <<EOF_KQ
+$KQ
+EOF_KQ
 
   if [ -n "$SNAP" ]; then
     echo "$(date -u +%FT%TZ) nạp snapshot đuôi $SNAP"
