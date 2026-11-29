@@ -1,0 +1,6 @@
+# Ghi chú ngoài vòng HT45 r3 (M5, 29/11) — không sửa verdict của lượt
+- E8 (cd pipeline && npm test) đỏ đúng một ca: scripts/ops-facts-so-tong-hop.test.mjs:292 «ON22-AC-10 máy thu thật, chế độ khô» (khối s03 «không đo được»). Ca này có tên trong scripts/ci-bo-qua.json (ca cần DB máy thu thật, CI bỏ qua). M5 không có DB máy thu → đỏ này là của bàn đo M5, không phải của hàng; 1333/1335 còn lại xanh.
+- Đỏ trong hợp đồng của hàng: finding t2 (AC-9) — nhánh `-f` của phanLop nhận mọi `-f "$ROOT/x.mjs"`, kể cả rm -f/cp -f/ln -f.
+- Tải M5: lúc mở vòng 6.2; trong vòng có đợt lên ~70 do lượt ghim NB13 chạy song song (đã dừng). E8 không hết giờ.
+- Đây là round 3 = trần ba lượt của kit.
+- Dòng gio-may của do-vong (~748KB, cửa sổ đo tính từ round 1 ngày 23/10) bỏ khỏi run-log như ở r2.

@@ -1,19 +1,17 @@
 ---
 schema_version: 2
 feature_slug: audit-p1-resilience
-verdict: BLOCKED
-failed_evals: ["E5","E9","E10","E11"]
-reason: "Lệnh `cd pipeline && npm test` (eval E8, worktree cham-ht45) bị chuyển sang nền sau 600s (task b1bsizaez, tệp đầu ra /private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/83da9ecb-e3b2-4160-8364-44e39867b9c5/tasks/b1bsizaez.output). Polling khoảng 25 phút qua nhiều lượt, tệp đầu ra vẫn rỗng và chưa có dòng __EXIT=<n>, nên chưa biết kết quả. Không phải do công cụ giết lệnh. Cần khai long_running cho E8 trong evals.yaml (mặc định 30 phút) nếu suite vẫn còn chạy. Không chạy lại, không sửa code."
+verdict: REJECT
+failed_evals: [E8]
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 09682b7a37a36f82f160fc0cd5abe5dc66faf627
+verified_commit: 30818227292489f7d274f81116fe302f7dbe684e
 human_signoff:
 ---
 
-# Evidence Report: audit-p1-resilience (round 2)
-
-Round 2 thay trọn nội dung round cũ; lịch sử vòng ở mục Iterations.
+# Evidence Report: audit-p1-resilience
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,158 +19,161 @@ Round 2 thay trọn nội dung round cũ; lịch sử vòng ở mục Iterations
 | E2 | AC-2 | script | PASS |
 | E3 | AC-3 | script | PASS |
 | E4 | AC-4 | script | PASS |
-| E5 | AC-5 | script | FAIL |
+| E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
 | E7 | AC-1 | script | PASS |
-| E8 | AC-6 | test | BLOCKED |
-| E9 | AC-7 | script | FAIL |
-| E10 | AC-8 | script | FAIL |
-| E11 | AC-9 | script | FAIL |
+| E8 | AC-6 | test | FAIL |
+| E9 | AC-7 | script | PASS |
+| E10 | AC-8 | script | PASS |
+| E11 | AC-9 | script | PASS |
+
+Lệnh fail không gắn eval: không có. Lệnh duy nhất fail là `cd pipeline && npm test`, và nó gắn với E8.
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-audit-p1-resilience-E1-r2
+  run_id: minted-audit-p1-resilience-E1-r3
   exit_code: 0
   baseline: green
   verifier: config:executors.script.zc3_l4b_scan
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     L4B-SCAN PASS
 
 - eval: E2
-  run_id: minted-audit-p1-resilience-E2-r2
+  run_id: minted-audit-p1-resilience-E2-r3
   exit_code: 0
   baseline: green
   verifier: config:executors.script.zc3_gateway
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     GATEWAY PASS
 
 - eval: E3
-  run_id: minted-audit-p1-resilience-E3-r2
+  run_id: minted-audit-p1-resilience-E3-r3
   exit_code: 0
   baseline: green
   verifier: config:executors.script.zc3_l4a_drop
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     L4A-DROP PASS
 
 - eval: E4
-  run_id: minted-audit-p1-resilience-E4-r2
+  run_id: minted-audit-p1-resilience-E4-r3
   exit_code: 0
   baseline: green
   verifier: config:executors.script.zc3_l5b_db
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     L5B-DB PASS
 
 - eval: E5
-  run_id: minted-audit-p1-resilience-E5-r2
-  exit_code: 3
+  run_id: minted-audit-p1-resilience-E5-r3
+  exit_code: 0
   baseline: red
   verifier: config:executors.script.zc3_import_daily
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
-    KHÔNG XẾP ĐƯỢC: dòng 295: "$ROOT/pipeline/backfill-s03-media-2511.mjs" không xếp được vào lớp nào
-    KHÔNG XẾP ĐƯỢC: dòng 296: "$ROOT/pipeline/backfill-s03-media-2511.mjs" không xếp được vào lớp nào
-    IMPORT-DAILY: thước không dựng được sandbox cho script hiện tại — thoát 3
+    IMPORT-DAILY PASS
 
 - eval: E9
-  run_id: minted-audit-p1-resilience-E9-r2
-  exit_code: 3
+  run_id: minted-audit-p1-resilience-E9-r3
+  exit_code: 0
   baseline: red
   verifier: config:executors.script.zc3_import_daily
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
-    (cùng lượt với E5) thước không dựng được sandbox cho script hiện tại — thoát 3; chưa ca nào của AC-7 chạy
+    IMPORT-DAILY PASS
 
 - eval: E10
-  run_id: minted-audit-p1-resilience-E10-r2
-  exit_code: 3
+  run_id: minted-audit-p1-resilience-E10-r3
+  exit_code: 0
   baseline: red
   verifier: config:executors.script.zc3_import_daily
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
-    (cùng lượt với E5) thước không dựng được sandbox cho script hiện tại — thoát 3; chưa ca nào của AC-8 chạy
+    IMPORT-DAILY PASS
 
 - eval: E11
-  run_id: minted-audit-p1-resilience-E11-r2
-  exit_code: 3
+  run_id: minted-audit-p1-resilience-E11-r3
+  exit_code: 0
   baseline: red
   verifier: config:executors.script.zc3_import_daily
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
-    (cùng lượt với E5) thước không dựng được sandbox cho script hiện tại — thoát 3; hai dòng $ROOT của bước backfill S03 không xếp được lớp
+    IMPORT-DAILY PASS
 
 - eval: E6
-  run_id: minted-audit-p1-resilience-E6-r2
+  run_id: minted-audit-p1-resilience-E6-r3
   exit_code: 0
   baseline: red
   verifier: config:executors.script.zc3_err_detail
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     ERR-DETAIL PASS
 
 - eval: E7
-  run_id: minted-audit-p1-resilience-E7-r2
+  run_id: minted-audit-p1-resilience-E7-r3
   exit_code: 0
   baseline: green
   verifier: config:executors.script.zc3_syntax
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
     SYNTAX OK
 
 - eval: E8
-  run_id: minted-audit-p1-resilience-E8-r2
+  run_id: minted-audit-p1-resilience-E8-r3
+  exit_code: 1
   baseline: red
   verifier: config:executors.test.pipeline
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
   output: |
-    (chưa có: lệnh vẫn chạy nền, tệp đầu ra rỗng sau khoảng 25 phút polling, chưa có dòng kết thúc __EXIT)
-  blocked: không phải do công cụ giết lệnh; cần khai long_running cho eval trong evals.yaml
+    tests 1335, suites 56, pass 1333, fail 1, skipped 1
+    Một ca đỏ: scripts/ops-facts-so-tong-hop.test.mjs:292 «ON22-AC-10 máy thu thật, chế độ khô».
+    Ca đòi khối s03 «đo được», thực tế «không đo được»; 8 khối còn lại đo được.
+    Lệnh `cd pipeline && npm test` chạy trên cây worktree cham-ht45.
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-audit-p1-resilience-SUITE-lint-r2
+  run_id: minted-audit-p1-resilience-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-audit-p1-resilience-SUITE-test_a-r2
+  run_id: minted-audit-p1-resilience-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-audit-p1-resilience-SUITE-test_b-r2
+  run_id: minted-audit-p1-resilience-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-audit-p1-resilience-SUITE-test_that-r2
+  run_id: minted-audit-p1-resilience-SUITE-test_that-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-audit-p1-resilience-SUITE-test_lint_rules-r2
+  run_id: minted-audit-p1-resilience-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-audit-p1-resilience-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-11-29T04:45:16Z
+  verified_at: 2026-11-29T07:36:22Z
 
 ## Known limits
 
@@ -180,15 +181,21 @@ Round 2 thay trọn nội dung round cũ; lịch sử vòng ở mục Iterations
 
 ## Analyst
 
-Eval không phân biệt (xanh cả trên HEAD lẫn baseline): E1 (l4b-scan), E2 (gateway), E3 (l4a-drop), E4 (l5b-db), E7 (cú pháp). Cần viết lại để assert hành vi mới, hoặc xác nhận là regression-guard có chủ ý.
+Eval không phân biệt (xanh cả trên HEAD lẫn baseline). Chúng chứng minh bộ kiểm, không chứng minh tính năng mới. Cần viết lại để assert hành vi mới, hoặc xác nhận là regression-guard có chủ ý:
+- E1 (`node scripts/audit-p1-resilience/acceptance.mjs l4b-scan`)
+- E2 (`node scripts/audit-p1-resilience/acceptance.mjs gateway`)
+- E3 (`node scripts/audit-p1-resilience/acceptance.mjs l4a-drop`)
+- E4 (`node scripts/audit-p1-resilience/acceptance.mjs l5b-db`)
+- E7 (`bash -n` hai script, `node --check` hai tệp mjs)
 
-Baseline không đo: none.
+Các eval E5, E6, E8, E9, E10, E11 đỏ trên baseline, nên có phân biệt.
 
 ## Variance
 
-none — every multi-run eval is uniform
+none — mọi eval chạy một lần, xác định, không có pass_rate hỗn hợp.
 
 ## Iterations
 
-Round 1: lịch sử vòng xem run-log.jsonl và hồ sơ round cũ.
-Round 2: E5, E9, E10, E11 đỏ — thước import-daily thoát 3 trên zalo-import-daily.sh của HEAD vì hai dòng $ROOT của bước backfill S03 (từ #561) không xếp được lớp nào; E8 (pipeline npm test) BLOCKED vì lệnh chạy nền quá 25 phút chưa có kết quả. Trả về triển khai: sửa thước thêm lớp cho dạng kiểm tồn tại và gán module, khai long_running cho E8, rồi chạy lại.
+Round 1: lịch sử vòng không có trong dữ liệu của lượt này; xem run-log.jsonl.
+Round 2: lịch sử vòng không có trong dữ liệu của lượt này; xem run-log.jsonl.
+Round 3: E8 failed — suite pipeline có một ca đỏ, ON22-AC-10 trong ops-facts-so-tong-hop.test.mjs: khối s03 không đo được trên máy thu thật. 10 eval còn lại và 8 lệnh suite đều xanh. Returned to implementation. Sau round 3 thì chuyển lên người dùng.
