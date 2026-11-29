@@ -5,10 +5,10 @@ slug: soat-ten-nguon-data-api-moc-doc-lap
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-11-29-soat-ten-nguon-data-api-moc-doc-lap-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-11-29
 ---
 
 # Acceptance Contract: soat-ten-nguon-data-api-moc-doc-lap
