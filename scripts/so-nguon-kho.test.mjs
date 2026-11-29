@@ -124,7 +124,14 @@ describe("NK-AC-1 migration 122", () => {
       "năm cột đúng kiểu",
     );
     const rows = (await c.query(SO)).rows;
-    assert.deepEqual(soVoiMong(rows), [], "sổ sau 122 lệch bảng mong đợi");
+    // HT48: bản chép từ máy thu đã áp 140 thì nhịp S02 là của 140 (24) — mã 140 chạm lấy nhịp của 140, còn lại của 122.
+    const { rows: [{ co140 }] } = await c.query(
+      `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+                        AND table_name = 'source_registry' AND column_name = 'slo_hours') AS co140`,
+    );
+    const da140 = co140 ? boDoc.nhip140() : {};
+    const mong = Object.fromEntries(Object.entries(MONG).map(([k, v]) => [k, da140[k] ? { ...v, cadence_hours: da140[k].cadence_hours } : v]));
+    assert.deepEqual(soVoiMong(rows, mong), [], "sổ sau 122 lệch bảng mong đợi");
     assert.ok(rows.every((r) => JSON.stringify(r.universe) === "{}"), "universe để {} (không ước)");
     const s11 = rows.find((r) => r.code === "S11");
     if (s11) assert.ok(s11.resume_when?.trim(), "S11 paused có điều kiện bật lại");
@@ -132,7 +139,7 @@ describe("NK-AC-1 migration 122", () => {
     assert.deepEqual(rows.map((r) => r.code).filter((x) => !truoc.includes(x)).sort(), ["S09", "S17"].filter((x) => !truoc.includes(x)));
     // Bộ đọc test (so-nguon-122.mjs) ra cùng nhịp với sổ thật sau áp — test khác đọc nhịp qua nó.
     const doc = nhip122();
-    for (const r of rows) if (doc[r.code]) assert.equal(doc[r.code].cadence_hours, r.cadence_hours, `${r.code}: bộ đọc 122 lệch sổ`);
+    for (const r of rows) if (doc[r.code] && !da140[r.code]) assert.equal(doc[r.code].cadence_hours, r.cadence_hours, `${r.code}: bộ đọc 122 lệch sổ`);
     assert.deepEqual(cadenceMap122(), { S01: 192, S02: 840, S03: 72, S05: 96, S06: 36, S08: 192, S09: 192, S10: 192, S11: 192, S16: 192 });
   });
 
