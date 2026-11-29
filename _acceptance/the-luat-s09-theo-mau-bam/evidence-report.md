@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5de06d01281241ba7ed62b646f888ec37da286c9
-human_signoff:
+human_signoff: Mạnh 2026-11-29
 ---
 
 # Evidence Report: the-luat-s09-theo-mau-bam

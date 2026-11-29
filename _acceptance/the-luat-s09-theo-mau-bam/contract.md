@@ -5,7 +5,7 @@ slug: the-luat-s09-theo-mau-bam
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29T05:06:45Z
 design_doc: docs/superpowers/specs/2026-11-29-the-luat-s09-theo-mau-bam-design.md
@@ -79,3 +79,8 @@ dự án S09 mới về sau không vào số ấy mà sang thẻ phần thêm. L
 
 - Cổng Phạm vi còn ba Hỏi-n (mục trên) → dừng chờ Mạnh, không đi làn V; trả xong ba câu thì hồ sơ máy-đi-trước như T2 thường.
 - Đường nền S1 chưa chạy: chân suite cần chép DB lượt, trên máy thu phải giữ khoá s4; xin GS trước S4.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: sau khi đảo luật S09, lượt dựng đêm kế tiếp xoá dấu nút cũ và rule_id trên dòng nối; dấu truy chỉ còn ở dòng luật đã đảo và evidence.cap của thẻ.
+  - Ngoài-6: ô đo «M = C − F» của bàn đo dữ liệu thật là hằng đẳng thức trên cùng một mảng nên không bao giờ đỏ; số thẻ mới lệch chỉ được các phép đo khác bắt.
+  - Ngoài-7: ma trận AC-1 chưa có đầu vào riêng cho ca «hai luật hợp tập» và «luật đã đảo»; hợp hai luật cùng phủ chưa được kiểm.
+  - Ngoài-8: E3 chỉ đọc giá trị hàm trả về, chưa chạy lệnh thật để kiểm dòng «băm: <64 hex>» in ở cuối; lệnh áp vẫn từ chối băm lệch.
