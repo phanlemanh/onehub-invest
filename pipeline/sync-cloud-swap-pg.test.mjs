@@ -162,8 +162,9 @@ async function chay(cloud, { swapConn = null, mod = SC, ...thu } = {}) {
   const local = new pg.Client({ connectionString: process.env.DATABASE_URL, types: SC.localTypes });
   await local.connect();
   try {
-    const code = await mod.runMain({ local, exec: cloud.exec, swapConn, swapStateFile: cloud.stateFile, out: (s) => out.push(s), err: (s) => err.push(s), ...thu });
-    return { code, out, err, log: [...out, ...err].join("\n") };
+    let kq = null;
+    const code = await mod.runMain({ local, exec: cloud.exec, swapConn, swapStateFile: cloud.stateFile, out: (s) => out.push(s), err: (s) => err.push(s), onKetQua: (r) => (kq = r), ...thu });
+    return { code, out, err, log: [...out, ...err].join("\n"), kq };
   } finally {
     await local.end();
   }
@@ -220,6 +221,11 @@ t("E1 AC-1 tráo qua pooler bằng role sync_swap, một BEGIN…COMMIT, hạn 3
   assert.equal((s.match(/^COMMIT;$/gm) ?? []).length, 1);
   assert.ok(s.includes("SET LOCAL statement_timeout = '300s';"), "câu gửi phía kết nối mang hạn 300 s");
   assert.ok(s.includes(SWAP_DAU) && s.includes("pg_sleep(110)"));
+  // Quan hệ, không phải mẩu chuỗi: câu đã gửi phía kết nối BẰNG NGUYÊN VĂN buildSwapSql trên chính đầu vào của lượt.
+  assert.ok(r.kq?.swapVao, "lượt không trả đầu vào của buildSwapSql");
+  assert.equal(s, SC.buildSwapSql(r.kq.swapVao), "câu đường Postgres khác nguyên văn buildSwapSql(swapVao)");
+  // Đối chứng của phép so: đổi một câu trong thân (bỏ bước kiểm stage) thì phép bằng nhau phải đỏ.
+  assert.notEqual(s.replace(/DO \$chk\$[\s\S]*?END \$chk\$;\n/, ""), SC.buildSwapSql(r.kq.swapVao), "đối chứng: phép so không phân biệt thân giao dịch khác");
   assert.ok(!coTrao(cloud.ghiMgmt), "không câu tráo nào đi mgmt");
   assert.ok(cloud.ghiMgmt.some((x) => x.includes("INSERT INTO sync_stage.rows")), "pha nạp vẫn đi mgmt");
   assert.ok(cloud.ghiMgmt.some((x) => x.includes("information_schema")), "pha catalog vẫn đi mgmt");
@@ -239,14 +245,35 @@ t("E1 AC-1 tráo qua pooler bằng role sync_swap, một BEGIN…COMMIT, hạn 3
   assert.deepEqual(await dau(doi), truoc, "lượt 524 lùi sạch");
 });
 
-/** Quyền phải có, rút từ các câu buildSwapSql/planTables sinh cho FILL: «schema.bảng:QUYỀN». */
-function quyenCan(fillCloud, keep) {
+/** Quyền phải có, RÚT TỪ CHÍNH CÂU buildSwapSql sinh ra (không viết tay): «schema.bảng:QUYỀN».
+ *  DELETE trọn → DELETE · DELETE … WHERE (xoá bù, dọn) → DELETE + SELECT · INSERT → INSERT · ON CONFLICT … DO UPDATE → UPDATE + SELECT ·
+ *  mọi «FROM sync_stage.<bảng>» (nguồn INSERT, kiểm lượt, dọn) → SELECT. */
+export function quyenTuSql(sql) {
   const o = new Set();
-  for (const t of fillCloud) for (const p of ["SELECT", "INSERT", "DELETE"]) o.add(`public.${t}:${p}`);
-  for (const t of keep) o.add(`public.${t}:UPDATE`);
-  for (const p of ["SELECT", "DELETE"]) o.add(`sync_stage.rows:${p}`);
-  for (const p of ["SELECT", "INSERT", "DELETE"]) o.add(`sync_stage.swaps:${p}`);
+  const ten = (x) => x.replace(/^public\."(.+)"$/, "public.$1");
+  const them = (re, ...p) => { for (const m of sql.matchAll(re)) for (const x of p) o.add(`${ten(m[1])}:${x}`); };
+  them(/DELETE FROM (public\."[^"]+"|sync_stage\.\w+);/g, "DELETE");
+  them(/DELETE FROM (public\."[^"]+"|sync_stage\.\w+)(?: \w+)? WHERE/g, "DELETE", "SELECT");
+  them(/INSERT INTO (public\."[^"]+"|sync_stage\.\w+)/g, "INSERT");
+  them(/INSERT INTO (public\."[^"]+")[^;]*ON CONFLICT[^;]*DO UPDATE/g, "UPDATE", "SELECT");
+  them(/FROM (sync_stage\.\w+)/g, "SELECT");
   return o;
+}
+/** Câu tráo cho FILL hiện tại với bảng giữ chỗ theo catalog cloud (cột giả chỉ để có câu cho mọi bảng). */
+function cauTraoChoFill(fillCloud) {
+  const plan = SC.planTables({
+    fill: fillCloud,
+    fks: catalog.fk_vao.map((f) => ({ src: f.tu.replace(/^public\./, ""), dst: f.toi.replace(/^public\./, "") })),
+    pks: { areas: ["id"] },
+  });
+  const columns = Object.fromEntries(fillCloud.map((t) => [t, ["id", "x"]]));
+  return { plan, sql: SC.buildSwapSql({ runId: "ht47e2", readAt: "2026-11-29T00:00:00Z", plan, counts: {}, columns }) };
+}
+/** AC-2 của hợp đồng khai SELECT trên MỌI bảng FILL (ngoài phần câu tráo đòi) — đọc từ chính câu hợp đồng, không viết tay. */
+function selectTheoHopDong(fillCloud) {
+  const hd = readFileSync(path.join(ROOT, `_acceptance/${SLUG}/contract.md`), "utf8");
+  assert.ok(hd.includes("SELECT, INSERT, DELETE trên bảng FILL"), "câu quyền của AC-2 trong hợp đồng đã đổi — sửa phép đo theo");
+  return new Set(fillCloud.map((t) => `public.${t}:SELECT`));
 }
 const lech = (can, co) => [...[...can].filter((x) => !co.has(x)).map((x) => `thiếu ${x}`), ...[...co].filter((x) => !can.has(x)).map((x) => `thừa ${x}`)];
 
@@ -254,13 +281,12 @@ t("E2 AC-2 quyền của sync_swap đúng bằng quyền buildSwapSql cần cho 
   const cloud = await moCloud();
   const co = new Set((await cloud.admin.query(`SELECT table_schema || '.' || table_name || ':' || privilege_type AS p
     FROM information_schema.role_table_grants WHERE grantee = 'sync_swap'`)).rows.map((r) => r.p));
-  const keep = Object.keys(SC.planTables({
-    fill: FILL_CLOUD,
-    fks: catalog.fk_vao.map((f) => ({ src: f.tu.replace(/^public\./, ""), dst: f.toi.replace(/^public\./, "") })),
-    pks: { areas: ["id"] },
-  }).keep);
-  assert.deepEqual(keep, ["areas"], "bảng giữ chỗ theo catalog cloud");
-  assert.deepEqual(lech(quyenCan(FILL_CLOUD, keep), co), [], "quyền lệch");
+  const { plan, sql } = cauTraoChoFill(FILL_CLOUD);
+  assert.deepEqual(Object.keys(plan.keep), ["areas"], "bảng giữ chỗ theo catalog cloud");
+  const tuSql = quyenTuSql(sql);
+  const can = new Set([...tuSql, ...selectTheoHopDong(FILL_CLOUD)]);
+  console.log(`quyền rút từ câu tráo: ${tuSql.size}; thêm SELECT theo AC-2: ${can.size - tuSql.size}; quyền có: ${co.size}`);
+  assert.deepEqual(lech(can, co), [], "quyền lệch");
   const [r] = (await cloud.admin.query(`SELECT rolbypassrls b, rolcanlogin l, rolsuper s, rolcreaterole cr, rolcreatedb cd,
     has_schema_privilege('sync_swap', 'public', 'USAGE') up, has_schema_privilege('sync_swap', 'sync_stage', 'USAGE') us,
     has_schema_privilege('sync_swap', 'public', 'CREATE') cp FROM pg_roles WHERE rolname = 'sync_swap'`)).rows;
@@ -271,8 +297,12 @@ t("E2 AC-2 quyền của sync_swap đúng bằng quyền buildSwapSql cần cho 
   const dsMig = [...mig.slice(mig.indexOf("fill text[]")).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).slice(0, SC.FILL.length);
   assert.deepEqual([...dsMig].sort(), [...SC.FILL].sort(), "danh sách FILL của migration lệch sync-cloud");
   // Chiều đỏ: FILL có thêm một bảng mà migration không cấp → ca đỏ nêu đúng bảng.
-  const doi = lech(quyenCan([...FILL_CLOUD, "bang_gia"], keep), co);
+  const doiFill = [...FILL_CLOUD, "bang_gia"];
+  const doi = lech(new Set([...quyenTuSql(cauTraoChoFill(doiFill).sql), ...selectTheoHopDong(doiFill)]), co);
   assert.ok(doi.length && doi.every((x) => x.includes("bang_gia")), `đối chứng phải gọi tên bang_gia: ${doi.join(", ")}`);
+  // Chiều đỏ 2: câu tráo thôi upsert (DO NOTHING) → quyền rút ra không còn UPDATE trên areas → phép so gọi đúng quyền thừa.
+  const doi2 = lech(new Set([...quyenTuSql(sql.replace(/DO UPDATE SET [^;]*/g, "DO NOTHING")), ...selectTheoHopDong(FILL_CLOUD)]), co);
+  assert.deepEqual(doi2, ["thừa public.areas:UPDATE"], `đối chứng 2: ${doi2.join(", ")}`);
 });
 
 t("E3 AC-3 thiếu quyền một bảng → lùi trọn, nêu bảng, dọn stage, không phiên idle in transaction; trả quyền thì lượt kế xong", async () => {
@@ -405,6 +435,25 @@ t("E7 AC-7 mật khẩu và chuỗi kết nối không lộ ở stdout, stderr, 
   await c.admin.query("REVOKE INSERT ON public.market_metrics FROM sync_swap");
   await them(c, await chay(c, { swapConn: pgConn(c) }));
   await c.admin.query("GRANT INSERT ON public.market_metrics TO sync_swap");
+  // Đủ các kịch bản của E1–E6 (gom vào cùng phép soát): khoá vắng, cổng chết (E4); đứt giữa giao dịch (E5); tráo chậm > 75 s và quá
+  // hạn (E6); đường mgmt có trần bị 524 (chiều đỏ E1). Mật khẩu của lượt có mặt trong khoá của mọi ca có kết nối.
+  const ve = await moCloud();
+  await them(ve, await chay(ve, { swapConn: SC.swapKhoa("SUPABASE_MGMT_TOKEN=x\n") }));
+  const cc = await moCloud();
+  await them(cc, await chay(cc, { swapConn: pgConn(cc, { port: await congChet() }) }));
+  const dg = await moCloud();
+  const ngat = setTimeout(() => sys.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'sync_swap' AND datname = $1 AND state = 'active'`, [dg.ten]), 4000);
+  await them(dg, await chay(dg, { swapConn: pgConn(dg), swapPause: 12 }));
+  clearTimeout(ngat);
+  const ch = await moCloud();
+  const rch = await chay(ch, { swapConn: pgConn(ch), swapPause: 80 });
+  await them(ch, rch);
+  assert.match(rch.log, /WARN swap chậm: /, "ca chậm phải có dòng WARN (để phép soát gom cả nó)");
+  const qh = await moCloud();
+  await them(qh, await chay(qh, { swapConn: pgConn(qh), swapPause: 5, swapTimeoutS: 2 }));
+  const tr = await moCloud({ tranS: 3 });
+  await them(tr, await chay(tr, { swapConn: null, swapPause: 5 }));
+  assert.equal(gom.length / 3, 9, "đủ chín kịch bản đã gom");
   // Lỗi nối có nhắc lại mật khẩu (giả lập thư viện in chuỗi đã nhận) → bộ ẩn thay bằng ***.
   class ClientNhac { constructor(o) { this.o = o; } on() {} async connect() { throw new Error(`không nối được với mật khẩu ${this.o.password} tại postgresql://sync_swap:${this.o.password}@h`); } async end() {} }
   const d = await moCloud();
@@ -434,6 +483,15 @@ t("E8 AC-8 cùng payload: tráo qua Postgres và qua mgmt cho dấu vân tay t�
   assert.match(rb.log, /leak gate PASS/);
   assert.match(ra.log, /tráo qua pooler/);
   assert.match(rb.log, /tráo qua mgmt/);
+  // Cùng một hàm cho cả hai đường: câu mỗi đường gửi bằng nguyên văn buildSwapSql trên đầu vào của chính lượt đó,
+  // và hai câu bằng nhau sau khi thay mã lượt và giờ đọc (hai giá trị duy nhất khác nhau giữa hai lượt).
+  const traoMgmt = b.ghiMgmt.filter((x) => x.includes(SWAP_DAU));
+  assert.equal(a.ghiPg.length, 1);
+  assert.equal(traoMgmt.length, 1);
+  assert.equal(a.ghiPg[0], SC.buildSwapSql(ra.kq.swapVao));
+  assert.equal(traoMgmt[0], SC.buildSwapSql(rb.kq.swapVao));
+  const chuan = (sql, v) => sql.split(v.runId).join("<run>").split(v.readAt).join("<doc>");
+  assert.equal(chuan(a.ghiPg[0], ra.kq.swapVao), chuan(traoMgmt[0], rb.kq.swapVao), "thân giao dịch hai đường khác nhau");
   const da = await dau(a);
   const db = await dau(b);
   delete da["sync_stage.swaps"];

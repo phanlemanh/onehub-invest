@@ -83,3 +83,13 @@ Pooler trình chuỗi chứng chỉ riêng của Supabase: `*.pooler.supabase.co
 - Gốc lấy từ chính lần bắt tay ngày 29/11 (tin lần đầu). Ai muốn đối chiếu thì so dấu sha256 trên với tệp «SSL certificate» tải từ
   trang cài đặt Database của dự án trên Supabase.
 - Kiểm chứng chỉ hỏng thì lượt rơi về mgmt kèm WARN, không bao giờ nối mà không kiểm.
+
+## 7. Rủi ro còn lại sau áp (ghi 29/11)
+
+- **Các pha khác vẫn đi mgmt.** HT47 chỉ chuyển bước tráo sang pooler (ngoài phạm vi: chuyển catalog, stage, gate — hợp đồng
+  «Out of scope»). Lượt 29/11 09:15Z hỏng ở pha nạp stage với `SYNC FAIL [stage] … mgmt 500: Failed to check user auth status`
+  — lỗi phía cổng mgmt, không phải trần 100 s. Sau áp, lỗi loại này vẫn làm lượt hỏng (lùi sạch, cloud giữ bản cũ); HT47 không phủ.
+- **Lệnh của hồ sơ áp phải chạy từ đường gốc**, không qua symlink `~/dev/one-invest`: `ap.mjs` so lối vào bằng `path.resolve`,
+  gọi qua symlink thì `main()` không chạy và thoát 0 im lặng (mục ngoài hợp đồng t1, chờ Cổng 2). Chạy đúng:
+  `cd ~/dev/onehub-invest && node _acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/ap-may-thu/ap.mjs <lệnh>`, và mỗi lệnh phải in
+  dòng `cửa sổ: …` — không thấy dòng ấy là lệnh đã không chạy.

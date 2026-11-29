@@ -1065,7 +1065,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 5. tráo — một giao dịch. HT47: có khoá `swapConn` thì chạy trên MỘT kết nối Postgres (pooler) bằng role sync_swap, không
   // còn trần ~100 s của cổng mgmt; cùng nguyên văn buildSwapSql. Nối/xác thực hỏng TRƯỚC BEGIN → WARN rồi đi mgmt như cũ. Hỏng SAU
   // BEGIN (câu đã gửi) → ROLLBACK + đóng, dọn stage, SYNC FAIL — KHÔNG thử lại bằng mgmt trong lượt (không bao giờ hai bước tráo chồng).
-  const swapSql = buildSwapSql({ runId, readAt, plan, counts, columns, pause: swapPause, timeoutS: swapTimeoutS });
+  const swapVao = { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS: swapTimeoutS };
+  const swapSql = buildSwapSql(swapVao);
   let conn = null;
   if (swapConn?.vang) warn(`swap qua mgmt: ${swapConn.vang}`);
   else if (swapConn) {
@@ -1108,12 +1109,12 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   if (leaks.length) throw new PhaseError("gate", `LEAK GATE FAIL (sau tráo): ${leaks.join(", ")}`);
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  return { runId, total, counts, timings, warnings, che: daChe, swap };
+  return { runId, total, counts, timings, warnings, che: daChe, swap, swapVao };
 }
 
 /** Đường chạy của tiến trình sync: in như log launchd đọc, trả mã thoát (0 xong, 1 gãy). main() chỉ dựng
  * deps thật rồi gọi hàm này — thước đo đúng dòng SYNC FAIL mà không cần đổi đích cloud. */
-export async function runMain({ local, exec, swapConn = null, swapStateFile = null, out = console.log, err = console.error, ...thu }) {
+export async function runMain({ local, exec, swapConn = null, swapStateFile = null, out = console.log, err = console.error, onKetQua = null, ...thu }) {
   const started = new Date();
   out(`sync bắt đầu ${started.toISOString()}`);
   const ghiSwap = async (o) => {
@@ -1123,6 +1124,7 @@ export async function runMain({ local, exec, swapConn = null, swapStateFile = nu
   };
   try {
     const r = await syncOnce({ local, exec, log: out, swapConn, ...thu });
+    onKetQua?.(r); // lối thử: đầu vào của buildSwapSql để so nguyên văn câu đã gửi
     await ghiSwap({ ket_cuc: "xong", run: r.runId, ...r.swap, warn: r.warnings.filter((w) => /^swap /.test(w)) });
     for (const [t, n] of Object.entries(r.counts)) out(`  ${t}: ${n}`);
     const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
