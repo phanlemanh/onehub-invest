@@ -5,10 +5,10 @@ slug: so-nhom-tieu-de-mo-ta
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: db/migrations/** và app/src/app/api/v1/ops/** (t3_paths); hàng lộ trình ghi T3
 surfaces: [api, cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-11-30-so-nhom-tieu-de-mo-ta-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-11-30
 ---
 
 # Acceptance Contract: so-nhom-tieu-de-mo-ta
