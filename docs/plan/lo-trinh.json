@@ -410,6 +410,10 @@
       "dot": "phan-loai-2310",
       "phu": [
         "L19a"
+      ],
+      "vung": [
+        "pipeline/import-airbnb.mjs",
+        "pipeline/import-chotot.mjs"
       ]
     },
     {
@@ -425,6 +429,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "L19b"
+      ],
+      "vung": [
+        "pipeline/lib/test-posts.mjs",
+        "pipeline/transform-zalo.mjs",
+        "pipeline/scripts"
       ]
     },
     {
@@ -440,6 +449,11 @@
       "phu": [
         "C0.2",
         "C0.3"
+      ],
+      "vung": [
+        "app/src/app/ops/review",
+        "app/src/components/ops/review",
+        "app/src/lib"
       ]
     },
     {
@@ -455,6 +469,10 @@
       "dot": "phan-loai-2310",
       "phu": [
         "Z1"
+      ],
+      "vung": [
+        "collector/openclaw",
+        "pipeline/import-airbnb.mjs"
       ]
     },
     {
@@ -470,6 +488,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C1.2"
+      ],
+      "vung": [
+        "pipeline/vocab.mjs",
+        "pipeline/mappings.yaml",
+        "pipeline/lib/vocab-core.mjs"
       ]
     },
     {
@@ -487,6 +510,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C1.3"
+      ],
+      "vung": [
+        "app/src/app/ops/labels",
+        "app/src/components/ops/labels",
+        "app/src/lib"
       ]
     },
     {
@@ -504,7 +532,12 @@
       "nhom": "do-luong",
       "dot": "phan-loai-2310",
       "phu": [],
-      "du_lieu": "sinh-gia"
+      "du_lieu": "sinh-gia",
+      "vung": [
+        "pipeline/lib/tap-mau.mjs",
+        "pipeline/lib/khuon-mau-ocp1.mjs",
+        "pipeline/label-mau.mjs"
+      ]
     },
     {
       "ma": "PL9",
@@ -523,7 +556,11 @@
         "C1.4"
       ],
       "du_lieu": "gia",
-      "ghi_chu": "Phần UI (hiện trên /ops/quality) gộp vào C4 quality-du-theo-use-case (Mạnh 26/10, lát OCP1 X3)."
+      "ghi_chu": "Phần UI (hiện trên /ops/quality) gộp vào C4 quality-du-theo-use-case (Mạnh 26/10, lát OCP1 X3).",
+      "vung": [
+        "pipeline/lib/eval-classify.mjs",
+        "pipeline/eval-classify.mjs"
+      ]
     },
     {
       "ma": "PL10",
@@ -539,7 +576,10 @@
       "phu": [
         "Z1.2"
       ],
-      "ghi_chu": "23/10 Mạnh chốt thêm một nguồn danh mục cần đăng nhập; ZCode kiểm ToS ở bước 0 (claudedp-2310-25) trước khi thu. Gọi nguồn bằng mã S0x khi cấp, không ghi tên thật (ADR-0007)."
+      "ghi_chu": "23/10 Mạnh chốt thêm một nguồn danh mục cần đăng nhập; ZCode kiểm ToS ở bước 0 (claudedp-2310-25) trước khi thu. Gọi nguồn bằng mã S0x khi cấp, không ghi tên thật (ADR-0007).",
+      "vung": [
+        "collector/src/collectors"
+      ]
     },
     {
       "ma": "PL12",
@@ -557,7 +597,12 @@
       "dung_tren": [
         "TV2a"
       ],
-      "ghi_chu": "Sửa 25/10 (phiên Điều phối, docs/research/ops-tu-van-hanh-nguon-saas.md §5.1 X1): mở rộng thành sổ đơn vị thu của đợt tu-van-hanh-2510 — thêm market S02, market_codes, mã đơn vị ổn định (§4.8 #7), vòng đời của TV2a; câu giao cũ nêu tên nguồn thật, nay dùng mã. Hàng TV5, TV11 đứng trên."
+      "ghi_chu": "Sửa 25/10 (phiên Điều phối, docs/research/ops-tu-van-hanh-nguon-saas.md §5.1 X1): mở rộng thành sổ đơn vị thu của đợt tu-van-hanh-2510 — thêm market S02, market_codes, mã đơn vị ổn định (§4.8 #7), vòng đời của TV2a; câu giao cũ nêu tên nguồn thật, nay dùng mã. Hàng TV5, TV11 đứng trên.",
+      "vung": [
+        "pipeline/sync-don-vi.mjs",
+        "app/src/app/ops/sources",
+        "app/src/lib"
+      ]
     },
     {
       "ma": "PL13",
@@ -580,7 +625,11 @@
       "phu": [
         "C1.6"
       ],
-      "ghi_chu": "Lượt cắt danh-ba-2910 bỏ PL11 khỏi dung_tren. (Câu cũ «DB1 dựng từ phát biểu của hàng này, nên hàng này đứng trước DB1» hết hiệu lực theo Q4 07/11.) Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): lát gồm Ocean Park 1 và Grand Park; trường thuê là nhóm C (ngưỡng 0,80). 11 tiêu chí: trường thuê đọc cùng một lượt với mã căn và giá, tách ra thì đọc hai lần cùng một bài. Mạnh chốt 04/11: chuỗi này làm đầu tiên sau 05/11, bắt đầu từ Ocean Park (mốc GCM1, docs/plan/pham-vi-gan-can-s03-0411.md). Đo 04/11: nhóm Ocean Park 366/875 tin có trục, nhóm Grand Park 17/2.284. Lượt cắt 04/11 thêm GC0 vào dung_tren: tập test của hàng này cần nhãn trục, tầng do GC0 mở. Lượt cắt 04/11 thêm GCQ2: bộ đọc phải biết dự án của nhóm trước vì mã toà trùng giữa dự án. Đo 04/11: cột bathrooms của S03 trống 3.708/3.708 dù ít nhất 624 tin căn hộ ghi số WC và Haiku đã đọc 612 tin; hàng này đưa số WC vào phát biểu, cùng lượt với loại căn. Q4 07/11 (ROADMAP §3 mục 32): DB1 lượt đầu không chờ hàng này; mã căn của hàng này bổ sung vào danh bạ sau."
+      "ghi_chu": "Lượt cắt danh-ba-2910 bỏ PL11 khỏi dung_tren. (Câu cũ «DB1 dựng từ phát biểu của hàng này, nên hàng này đứng trước DB1» hết hiệu lực theo Q4 07/11.) Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): lát gồm Ocean Park 1 và Grand Park; trường thuê là nhóm C (ngưỡng 0,80). 11 tiêu chí: trường thuê đọc cùng một lượt với mã căn và giá, tách ra thì đọc hai lần cùng một bài. Mạnh chốt 04/11: chuỗi này làm đầu tiên sau 05/11, bắt đầu từ Ocean Park (mốc GCM1, docs/plan/pham-vi-gan-can-s03-0411.md). Đo 04/11: nhóm Ocean Park 366/875 tin có trục, nhóm Grand Park 17/2.284. Lượt cắt 04/11 thêm GC0 vào dung_tren: tập test của hàng này cần nhãn trục, tầng do GC0 mở. Lượt cắt 04/11 thêm GCQ2: bộ đọc phải biết dự án của nhóm trước vì mã toà trùng giữa dự án. Đo 04/11: cột bathrooms của S03 trống 3.708/3.708 dù ít nhất 624 tin căn hộ ghi số WC và Haiku đã đọc 612 tin; hàng này đưa số WC vào phát biểu, cùng lượt với loại căn. Q4 07/11 (ROADMAP §3 mục 32): DB1 lượt đầu không chờ hàng này; mã căn của hàng này bổ sung vào danh bạ sau.",
+      "vung": [
+        "pipeline/lib",
+        "pipeline/transform-zalo.mjs"
+      ]
     },
     {
       "ma": "PL14",
@@ -598,6 +647,10 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C2.1a"
+      ],
+      "vung": [
+        "db/migrations",
+        "pipeline/scripts"
       ]
     },
     {
@@ -616,6 +669,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C2.1b"
+      ],
+      "vung": [
+        "db/migrations",
+        "pipeline/scripts",
+        "pipeline/lib"
       ]
     },
     {
@@ -634,6 +692,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C2.3"
+      ],
+      "vung": [
+        "pipeline/bac-du-lieu.mjs",
+        "pipeline/mappings.yaml",
+        "db/migrations"
       ]
     },
     {
@@ -675,7 +738,11 @@
       "phu": [
         "C2.4"
       ],
-      "ghi_chu": "Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): gánh N2/B3 (tách bài nhiều căn) và B7. 12 tiêu chí: tách nhiều căn là đầu ra của chính bộ đọc, tách hàng thì mất nghĩa. Phân loại không hỏi LLM khi Kev/luật đủ; ai đọc ô nào do bảng PL30. Mạnh chốt 05/11: kéo lên đứng trước GCQ1 (docs/plan/pham-vi-gom-tach-gop-tin-0511.md); thêm GC0 vì tỉ lệ bài nhiều căn và độ đúng theo từng căn đo trên nhãn multi_unit. Đo 05/11: đọc S03 sai nặng 4/30 bài, đều là bài nhiều căn. T2 cho bộ đọc, phần ghi vào tin là T3: chốt ở Cổng Phạm vi. SV2 sửa cùng pipeline/transform-zalo.mjs, xếp một trong hai trước. Biến silver_labels của đọc gộp PL30 thành phát biểu observed/e2_llm kèm câu trích (Q5 07/11). Đề xuất (quyết ở Cổng Phạm vi PL18): gánh luôn ý định tin (offer/inquiry/not_listing) làm trường phát biểu theo khoá bài — hiện chưa hàng nào nhận; không gộp thì cắt hàng riêng. Sửa 10/11 (lượt dinh-vi-gom-tin-s03-1011, Mạnh «Đồng ý cả 7»): E2 tách bài nhiều căn đứng đầu câu giao và làm trước — audit 10/11: 13% bản chữ S03 là rổ, 438 tin rổ trong kho, rổ 7 ngày mang khoảng 12,8 nghìn cụm giá mà mỗi bài chỉ thành một tin giá căn đầu; GT8 giữ rổ ngoài số tin trên cổng tới khi E2 xong."
+      "ghi_chu": "Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): gánh N2/B3 (tách bài nhiều căn) và B7. 12 tiêu chí: tách nhiều căn là đầu ra của chính bộ đọc, tách hàng thì mất nghĩa. Phân loại không hỏi LLM khi Kev/luật đủ; ai đọc ô nào do bảng PL30. Mạnh chốt 05/11: kéo lên đứng trước GCQ1 (docs/plan/pham-vi-gom-tach-gop-tin-0511.md); thêm GC0 vì tỉ lệ bài nhiều căn và độ đúng theo từng căn đo trên nhãn multi_unit. Đo 05/11: đọc S03 sai nặng 4/30 bài, đều là bài nhiều căn. T2 cho bộ đọc, phần ghi vào tin là T3: chốt ở Cổng Phạm vi. SV2 sửa cùng pipeline/transform-zalo.mjs, xếp một trong hai trước. Biến silver_labels của đọc gộp PL30 thành phát biểu observed/e2_llm kèm câu trích (Q5 07/11). Đề xuất (quyết ở Cổng Phạm vi PL18): gánh luôn ý định tin (offer/inquiry/not_listing) làm trường phát biểu theo khoá bài — hiện chưa hàng nào nhận; không gộp thì cắt hàng riêng. Sửa 10/11 (lượt dinh-vi-gom-tin-s03-1011, Mạnh «Đồng ý cả 7»): E2 tách bài nhiều căn đứng đầu câu giao và làm trước — audit 10/11: 13% bản chữ S03 là rổ, 438 tin rổ trong kho, rổ 7 ngày mang khoảng 12,8 nghìn cụm giá mà mỗi bài chỉ thành một tin giá căn đầu; GT8 giữ rổ ngoài số tin trên cổng tới khi E2 xong.",
+      "vung": [
+        "agent/src/enrich",
+        "pipeline/lib"
+      ]
     },
     {
       "ma": "PL19",
@@ -693,6 +760,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "C2.8"
+      ],
+      "vung": [
+        "db/migrations",
+        "pipeline/scripts",
+        "pipeline/mappings.yaml"
       ]
     },
     {
@@ -717,7 +789,12 @@
       "phu": [
         "C2.7"
       ],
-      "ghi_chu": "Mạnh chốt 03/11: gắn vào Danh bạ (DB1), mở lát sang Grand Park. docs/superpowers/specs/2026-11-03-danh-ba-xac-nhan-toan-quoc-design.md. Mạnh chốt 04/11: chuỗi này làm đầu tiên sau 05/11, bắt đầu từ Ocean Park (mốc GCM1, docs/plan/pham-vi-gan-can-s03-0411.md). Mức gắn theo ADR-0016 §5; Grand Park phần lớn chỉ tới toà, tín hiệu ngoài chữ bài ở mục chờ GCH1. Sửa 13/11 (no-cat-hang-1311): dung_tren bỏ PL13, thêm DA31 (toà S09 hai khu), DV6 (dự án trên tin S03 từ nhóm và tên) và PL35 (tập nhãn) — số đo S1 12/11: chữ bài đã ra tên toà, mã căn đủ dày từ đọc gộp, nút cổ chai là danh bạ thiếu toà, sổ nhóm chưa gắn dự án và chưa có tập test nhãn người. Sửa 14/11 (mo-neo-1411, ROADMAP §3 mục 48): QĐ6 chia hai nhịp — hàng này giữ slug và là nhịp toà (đủ cho CG11); trục và căn chuyển sang PL36. Tên hàng cũ «mức sâu nhất, trục hoặc căn» thành của PL36. Sửa 17/11 (chuan-hoa-1711): cụm (S1–S10 ở Grand Park…) là mức gắn hợp lệ như phân khu — đo 17/11: tin sống khớp đúng một toà theo tên OP1 815/954, GP 1.168/1.852; 586 tin GP nêu tên cụm, 78 tin trượt vì tên toà trùng giữa hai dự án con (DA38 gỡ). Một hàm tên toà dùng chung cho đọc tin và danh bạ (bỏ dấu chấm khi so chỉ thêm 39 tin GP)."
+      "ghi_chu": "Mạnh chốt 03/11: gắn vào Danh bạ (DB1), mở lát sang Grand Park. docs/superpowers/specs/2026-11-03-danh-ba-xac-nhan-toan-quoc-design.md. Mạnh chốt 04/11: chuỗi này làm đầu tiên sau 05/11, bắt đầu từ Ocean Park (mốc GCM1, docs/plan/pham-vi-gan-can-s03-0411.md). Mức gắn theo ADR-0016 §5; Grand Park phần lớn chỉ tới toà, tín hiệu ngoài chữ bài ở mục chờ GCH1. Sửa 13/11 (no-cat-hang-1311): dung_tren bỏ PL13, thêm DA31 (toà S09 hai khu), DV6 (dự án trên tin S03 từ nhóm và tên) và PL35 (tập nhãn) — số đo S1 12/11: chữ bài đã ra tên toà, mã căn đủ dày từ đọc gộp, nút cổ chai là danh bạ thiếu toà, sổ nhóm chưa gắn dự án và chưa có tập test nhãn người. Sửa 14/11 (mo-neo-1411, ROADMAP §3 mục 48): QĐ6 chia hai nhịp — hàng này giữ slug và là nhịp toà (đủ cho CG11); trục và căn chuyển sang PL36. Tên hàng cũ «mức sâu nhất, trục hoặc căn» thành của PL36. Sửa 17/11 (chuan-hoa-1711): cụm (S1–S10 ở Grand Park…) là mức gắn hợp lệ như phân khu — đo 17/11: tin sống khớp đúng một toà theo tên OP1 815/954, GP 1.168/1.852; 586 tin GP nêu tên cụm, 78 tin trượt vì tên toà trùng giữa hai dự án con (DA38 gỡ). Một hàm tên toà dùng chung cho đọc tin và danh bạ (bỏ dấu chấm khi so chỉ thêm 39 tin GP).",
+      "vung": [
+        "pipeline/lib/ghep-tin-danh-muc.mjs",
+        "pipeline/scripts/ghep-tin-danh-muc-doc-bu.mjs",
+        "db/migrations"
+      ]
     },
     {
       "ma": "PL36",
@@ -758,7 +835,12 @@
       "phu": [
         "C2.6"
       ],
-      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút»."
+      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút».",
+      "vung": [
+        "collector/openclaw",
+        "pipeline/transform-zalo.mjs",
+        "pipeline/sync-cloud.mjs"
+      ]
     },
     {
       "ma": "PL25",
@@ -775,7 +857,11 @@
       "phu": [
         "C3.2b"
       ],
-      "ghi_chu": "Lượt cắt danh-ba-2910 bỏ PL24 khỏi dung_tren (PL24 sang mục chờ, DB2 thay). Hàng chạy trên ứng viên của resolver hiện tại; thẻ ghép căn nó sinh là một nguồn bằng chứng gộp vật thể của DB2 (ADR-0016 §6)."
+      "ghi_chu": "Lượt cắt danh-ba-2910 bỏ PL24 khỏi dung_tren (PL24 sang mục chờ, DB2 thay). Hàng chạy trên ứng viên của resolver hiện tại; thẻ ghép căn nó sinh là một nguồn bằng chứng gộp vật thể của DB2 (ADR-0016 §6).",
+      "vung": [
+        "agent/src/agents",
+        "db/migrations"
+      ]
     },
     {
       "ma": "PL28",
@@ -794,7 +880,11 @@
       "phu": [
         "Z3.1"
       ],
-      "ghi_chu": "Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): A2 của báo cáo 29/10 — nhìn hai phía (106/294 so với 72/294 khi chỉ nhìn liền trước); bỏ đứng trên PL17 vì gộp ảnh không cần phát biểu parser (Hỏi-2 29/10)."
+      "ghi_chu": "Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): A2 của báo cáo 29/10 — nhìn hai phía (106/294 so với 72/294 khi chỉ nhìn liền trước); bỏ đứng trên PL17 vì gộp ảnh không cần phát biểu parser (Hỏi-2 29/10).",
+      "vung": [
+        "pipeline/transform-media.mjs",
+        "pipeline/lib/gop-anh.mjs"
+      ]
     },
     {
       "ma": "PL29",
@@ -808,6 +898,11 @@
       "dot": "phan-loai-2310",
       "phu": [
         "CM.1"
+      ],
+      "vung": [
+        "app/src/components/ops",
+        "agent/src/runtime",
+        "pipeline/lib/ai-calls.mjs"
       ]
     },
     {
@@ -829,7 +924,11 @@
       "phu": [
         "CM.2"
       ],
-      "ghi_chu": "Sửa 06/11: Mạnh chốt chỉ ba model, gọi qua Vercel AI Gateway, không kiểm điều khoản gói; nội dung bài gửi nguyên văn (ADR-0007 sửa ở #334). Lượt đo đầu trên 50 thẻ vàng đang chạy, trần tổng 20 USD. Nhãn vàng là «người duyệt nháp Opus» (có neo). Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): ứng viên gồm Kev-4B/9B, Qwen 27B local, GLM-5.3, DeepSeek flash; hai ứng viên cloud chỉ chạy khi RV-M2 cho gửi chữ bài ra ngoài và đã kiểm điều khoản gói."
+      "ghi_chu": "Sửa 06/11: Mạnh chốt chỉ ba model, gọi qua Vercel AI Gateway, không kiểm điều khoản gói; nội dung bài gửi nguyên văn (ADR-0007 sửa ở #334). Lượt đo đầu trên 50 thẻ vàng đang chạy, trần tổng 20 USD. Nhãn vàng là «người duyệt nháp Opus» (có neo). Sửa 30/10 (lượt doc-tin-anh-3010, docs/research/s03-boc-tach-cau-truc-3010.md §9.2): ứng viên gồm Kev-4B/9B, Qwen 27B local, GLM-5.3, DeepSeek flash; hai ứng viên cloud chỉ chạy khi RV-M2 cho gửi chữ bài ra ngoài và đã kiểm điều khoản gói.",
+      "vung": [
+        "agent/src/enrich",
+        "scripts"
+      ]
     },
     {
       "ma": "PL32",
@@ -860,6 +959,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.2"
+      ],
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/scripts/check-cloud-sync.mjs"
       ]
     },
     {
@@ -875,6 +978,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.5"
+      ],
+      "vung": [
+        "app/src/app/api/v1/deals",
+        "app/src/lib"
       ]
     },
     {
@@ -890,6 +997,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.6a"
+      ],
+      "vung": [
+        "scripts/lib/job-step.sh",
+        "scripts/chotot-daily.sh"
       ]
     },
     {
@@ -905,6 +1016,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.6b"
+      ],
+      "vung": [
+        "scripts/lib/freshness.mjs",
+        "scripts/check-freshness.mjs"
       ]
     },
     {
@@ -920,6 +1035,9 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.6c"
+      ],
+      "vung": [
+        "scripts/audit-all.sh"
       ]
     },
     {
@@ -937,6 +1055,11 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.6d"
+      ],
+      "vung": [
+        "app/src/lib",
+        "app/src/components/ops",
+        "scripts/lib/freshness.mjs"
       ]
     },
     {
@@ -952,6 +1075,9 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.7"
+      ],
+      "vung": [
+        "scripts/check-db-autostart.sh"
       ]
     },
     {
@@ -967,6 +1093,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A0.9"
+      ],
+      "vung": [
+        "docs/ROADMAP.md",
+        "docs/product/CONTEXT-PRODUCT.md"
       ]
     },
     {
@@ -982,6 +1112,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A1.2"
+      ],
+      "vung": [
+        "pipeline/reassign-areas.mjs",
+        "scripts/kiem-ranh-gioi-khu-vuc.mjs"
       ]
     },
     {
@@ -997,6 +1131,10 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A1.3"
+      ],
+      "vung": [
+        "db/migrations",
+        "scripts"
       ]
     },
     {
@@ -1012,6 +1150,11 @@
       "dot": "cam-mau-2310",
       "phu": [
         "A1.4"
+      ],
+      "vung": [
+        "scripts/ci-test-local.mjs",
+        "scripts/check-ci-test.mjs",
+        ".github/workflows"
       ]
     },
     {
@@ -1031,7 +1174,12 @@
       "dung_tren": [
         "ON22"
       ],
-      "ghi_chu": "ADR-0014 (Mạnh chốt 24/10) loại phương án sync bản registry gọt (B): route đọc khối độ tươi của ON22; slug giữ tên cũ. Facts cũ quá 45′ trả cờ stale; thiếu facts trả cờ «chỉ đo ở local» (tiêu chí của OH3)."
+      "ghi_chu": "ADR-0014 (Mạnh chốt 24/10) loại phương án sync bản registry gọt (B): route đọc khối độ tươi của ON22; slug giữ tên cũ. Facts cũ quá 45′ trả cờ stale; thiếu facts trả cờ «chỉ đo ở local» (tiêu chí của OH3).",
+      "vung": [
+        "app/src/app/api/v1/ops/coverage",
+        "app/src/lib",
+        "pipeline/push-ops-facts.mjs"
+      ]
     },
     {
       "ma": "AU13",
@@ -3285,7 +3433,7 @@
       ],
       "dot": "gan-nhan-s03-0611",
       "nhom": "gan-nhan-s03",
-      "cau_giao": "Thẻ gắn hai người chưa ai gắn xếp cuối nhóm, không chặn người gắn duy nhất",
+      "cau_giao": "Người gắn nhãn thấy thẻ gắn hai người chưa ai gắn xếp cuối nhóm, không chặn người gắn duy nhất",
       "bat_khi": "Không nhóm nào đứng ở thẻ hai người khi còn thẻ một người chưa gắn",
       "vi_sao": "06/11: 23/24 nhóm đứng ở thẻ gắn hai người, trần khoảng 52 nhãn.",
       "ghi_chu": "PR #330, Mạnh ký 06/11."
@@ -3304,7 +3452,7 @@
       ],
       "dot": "gan-nhan-s03-0611",
       "nhom": "gan-nhan-s03",
-      "cau_giao": "Biểu mẫu theo nhóm chọn đơn vị giá theo Loại tin, hỏi lại khi giá lạ, và thẻ hiện mã để chép",
+      "cau_giao": "Người gắn nhãn dùng biểu mẫu theo nhóm chọn đơn vị giá theo Loại tin, hỏi lại khi giá lạ, và thẻ hiện mã để chép",
       "bat_khi": "Ba ca đơn vị giá trên biểu mẫu thật lưu đúng; thẻ hiện #item_id",
       "vi_sao": "Thẻ 9932 lưu 11.000 tỷ vì đơn vị mặc định «tỷ»; «10,545» tỷ lưu lệch.",
       "ghi_chu": "PR #332, Mạnh ký 06/11. Ngoài-1 (thuật ngữ «Mã thẻ») và Ngoài-3 (đầu dò phạm vi nhánh xếp chồng) là GN3, GN4."
@@ -3323,7 +3471,7 @@
       ],
       "dot": "gan-nhan-s03-0611",
       "nhom": "gan-nhan-s03",
-      "cau_giao": "Biểu mẫu nhãn S03 có thêm các ô Nội thất, Hướng, View, Ngày vào ở, Phí đã gồm, Cơ sở giá (PriceBasis), Mã căn (UnitNumber) và căn cứ «Danh mục CĐT», lưu qua migration 081",
+      "cau_giao": "Người gắn nhãn thấy biểu mẫu nhãn S03 có thêm các ô Nội thất, Hướng, View, Ngày vào ở, Phí đã gồm, Cơ sở giá (PriceBasis), Mã căn (UnitNumber) và căn cứ «Danh mục CĐT», lưu qua migration 081",
       "bat_khi": "Gắn được đủ các ô mới trên thẻ thật; căn cứ «Danh mục CĐT» chỉ nhận giá trị có trong S08; eval-classify đọc được các ô mới",
       "vi_sao": "Gắn nhãn 06/11: nội thất 42%, mã căn 34%, hướng ~34%, view 29%, vào ở 25%, phí 24%, cơ sở giá ~17% số bài có mà biểu mẫu không ghi được; «thu về» 12,4%, «net» 4,8%.",
       "vung": [
@@ -3525,7 +3673,7 @@
       "ma": "PL31b",
       "slug": "gia-model-gateway",
       "hang": "T3",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 6,
       "dung_tren": [
         "PL30"
@@ -3549,7 +3697,7 @@
       "ma": "PL34",
       "slug": "doc-gop-hang-ngay",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 6,
       "dung_tren": [
         "PL30",
@@ -3575,7 +3723,7 @@
       "ma": "GN5",
       "slug": "dau-noi-dung-sql-bai-thu",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 4,
       "dung_tren": [
         "GN2"
@@ -3600,7 +3748,7 @@
       "ma": "DB1b",
       "slug": "dung-danh-ba-may-thu",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 4,
       "dung_tren": [
         "DB1"
@@ -3632,7 +3780,7 @@
       "hang": "T2",
       "tieu_chi": 6,
       "dung_tren": [],
-      "cau_giao": "Hàng duyệt ghi giờ mở và giờ quyết từng thẻ (đo giây/thẻ theo hạng mục), chữ và nhãn khớp quyết định mới, thẻ không còn điểm hay mã thô, Căn giá tốt báo căn đang chờ ghép",
+      "cau_giao": "Người duyệt thấy hàng duyệt ghi giờ mở và giờ quyết từng thẻ (đo giây/thẻ theo hạng mục), chữ và nhãn khớp quyết định mới, thẻ không còn điểm hay mã thô, Căn giá tốt báo căn đang chờ ghép",
       "bat_khi": "Có số giây/thẻ theo hạng mục của 7 ngày; 0 thẻ chờ có «score» hay số thập phân Stage B; mọi căn ở /ops/deals có thẻ Ghép căn chờ mang badge kèm liên kết",
       "vi_sao": "ĐC6 (đi đầu để có số trước/sau) + ĐC1 + ĐC2 + ĐC7. Báo cáo docs/research/soat-ops-0711.md (Mạnh duyệt 07/11: «Đồng ý, tôi đã đăng nhập lại Reui pro» — Q1–Q7 và ĐC1–ĐC12).",
       "vung": [
@@ -3671,7 +3819,7 @@
       "ma": "DO1b",
       "slug": "mau-soat-phan-tang",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 4,
       "dung_tren": [
         "DO1"
@@ -3695,7 +3843,7 @@
       "ma": "PX1",
       "slug": "danh-ba-phuong-xa-toan-quoc",
       "hang": "T3",
-      "vai": "Nhà đầu tư",
+      "vai": "nen",
       "tieu_chi": 6,
       "dung_tren": [],
       "phu": [
@@ -3719,7 +3867,7 @@
       "ma": "PX2",
       "slug": "danh-ba-du-an-toa-s08",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 8,
       "dung_tren": [
         "DB1b",
@@ -4265,7 +4413,8 @@
       "ghi_chu": "Migration 089; đang làm ở dãy P3 đợt dot0-cam-mau. Sửa 11/11 (mục 45 Q6): lượt thu S10 kế tiếp lấy thêm danh mục dự án (id → tên), làn ZCode — raw S10 hiện chỉ có id số. 18/11 (chuan-hoa-1711): nếu hàng này ghi S10 vào media, parties, party_roles, silver_labels hay collection_units thì mở mục chờ CH6 (ràng buộc mã nguồn một chữ số) trước.",
       "phu": [
         "DA29"
-      ]
+      ],
+      "bat_khi": "Bảng hàng S10 có dòng trong stg_s10 và đọc được ở danh bạ dự án trên DB máy thu"
     },
     {
       "dung_tren": [],
@@ -4318,7 +4467,7 @@
       "ma": "NH2",
       "slug": "media-het-han",
       "hang": "T2",
-      "vai": "Người vận hành",
+      "vai": "nen",
       "tieu_chi": 5,
       "dung_tren": [
         "NH1"
@@ -5120,7 +5269,7 @@
       "dung_tren": [
         "TG1"
       ],
-      "cau_giao": "Thẻ địa chỉ nhóm S03 dựng nháp lấy thêm dự án từ tên nhóm và bí danh chữ tắt (OCP1, OCP2-3…), ghi rõ nguồn là tên nhóm để người duyệt",
+      "cau_giao": "Người vận hành thấy thẻ địa chỉ nhóm S03 dựng nháp lấy thêm dự án từ tên nhóm và bí danh chữ tắt (OCP1, OCP2-3…), ghi rõ nguồn là tên nhóm để người duyệt",
       "bat_khi": "Trên DB máy thu: số thẻ nháp trống giảm từ 12/13 (đo 19/11) theo lệnh đếm, đích chốt ở S1 từ bảng phủ ca (≥7/12 nhóm có tên nói rõ dự án); dự án lấy từ tên nhóm mang nhãn nguồn «tên nhóm», khác nguồn «bài»; bí danh chữ tắt khớp danh bạ, không đoán khi mơ hồ; thẻ đã duyệt không đổi",
       "vi_sao": "Đo 19/11 trên DB máy thu: 13 thẻ nháp, 12 trống; ≥7/12 nhóm có tên nói rõ dự án; bài trong nhóm chuyên dự án hiếm khi nêu tên dự án (0–1 bài mỗi nhóm khớp danh bạ), nên nháp dựng từ chữ bài của TG1 gần như luôn trống.",
       "vung": [
@@ -5778,7 +5927,7 @@
       "dung_tren": [
         "CG3"
       ],
-      "cau_giao": "Trong sheet Căn giá tốt, tab «Căn cùng tiêu chí» và nút «Xem mọi căn trong phường» đếm, liệt kê trên toàn tập đã lọc; đường dẫn Căn giá tốt ở trang một căn về đúng trang danh sách chứa căn",
+      "cau_giao": "Người vận hành thấy: Trong sheet Căn giá tốt, tab «Căn cùng tiêu chí» và nút «Xem mọi căn trong phường» đếm, liệt kê trên toàn tập đã lọc; đường dẫn Căn giá tốt ở trang một căn về đúng trang danh sách chứa căn",
       "bat_khi": "Số «Căn cùng tiêu chí» của mọi dòng ở trang 1 cỡ 15 và cỡ 50 bằng số đếm trên toàn tập đã lọc (cùng mã phường, cùng loại hình, diện tích ±25%, không tính chính căn, căn hai tin tính một lần); danh sách tab lấy từ toàn tập; đo 19/11 trên tin bán: trang 1 cỡ 15 từ 12/15 dòng hiện 0 về đúng số đếm toàn tập",
       "vi_sao": "Từ CG3 danh sách đọc theo trang ở máy chủ, nên tab «Căn cùng tiêu chí» chỉ so trong trang đang xem: đo 19/11 trang 1 cỡ 15 có 12/15 dòng hiện 0 trong khi lệnh đếm toàn tập ra 1/15. Cổng Đáng: Mạnh «Làm cả ba» 19/11 04:57Z.",
       "vung": [
@@ -6860,6 +7009,2076 @@
         "data-api/src/routes"
       ],
       "ghi_chu": "Dưới mục tiêu cỡ; đứng cuối đường găng, sau NG7."
+    },
+    {
+      "ma": "CG20",
+      "slug": "can-gia-tot-ba-vai-ten-nguon-trong",
+      "dot": "nap-bu-2911",
+      "nhom": "can-gia-tot",
+      "phu": [
+        "CG20"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Script đo ba vai của Căn giá tốt bỏ qua dòng sổ nguồn không có tên, không gãy giữa chừng và không báo «lộ tên nguồn» giả trên mọi trang",
+      "bat_khi": "Lệnh đo ba vai chạy hết mọi trang, dòng sổ nguồn không tên bị bỏ qua có lời, không báo «lộ tên nguồn» giả",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy N1), hồ sơ _acceptance/can-gia-tot-ba-vai-ten-nguon-trong.",
+      "vung": [
+        "scripts/can-gia-tot-ba-vai*"
+      ]
+    },
+    {
+      "ma": "CG21",
+      "slug": "do-ba-vai-dung-bo-soat-ten-nguon-chung",
+      "dot": "nap-bu-2911",
+      "nhom": "can-gia-tot",
+      "phu": [
+        "CG21"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Công cụ đo ba vai của Căn giá tốt soát tên nguồn bằng bộ soát chung của hệ thống, không bằng bộ soát riêng lỏng hơn",
+      "bat_khi": "Trang lộ tên miền nguồn mà không lộ tên chính thức thì lệnh đo báo đỏ",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-1 của CG20, Mạnh «mở hợp đồng mới» 27/11; GS cấp CG21.",
+      "vung": [
+        "scripts"
+      ]
+    },
+    {
+      "ma": "DA53",
+      "slug": "gop-nut-trung-ma-can-s16",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA53"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Gộp nút phân khu do luật S16 đúc vào nút sẵn có bằng bằng chứng mã căn S16, qua thẻ nối có băm của DA46, đảo được",
+      "bat_khi": "Nút phân khu trùng do luật S16 đúc nối vào nút sẵn có qua thẻ nối có băm; đảo thẻ thì về đúng trạng thái trước",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P2), hồ sơ _acceptance/gop-nut-trung-ma-can-s16.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "DA54",
+      "slug": "ma-tinh-cu-sang-moi-danh-ba",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA54"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Mã tỉnh cũ của danh bạ đổi sang mã tỉnh mới theo bảng sáp nhập trước khi dựng vật thể",
+      "bat_khi": "Không nút nào của danh bạ còn mang mã tỉnh cũ sau lượt dựng",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P1.",
+      "vung": [
+        "pipeline/lib/s09-dung.mjs",
+        "pipeline/lib/ma-tinh*"
+      ]
+    },
+    {
+      "ma": "DA55",
+      "slug": "soat-noi-s08-danh-ba",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA55"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Nối dự án S08 vào danh bạ qua một thẻ luật theo nguồn (nối nút có sẵn, đúc nút ứng viên, từ chối có lý do), đảo được, màn Ops đếm được",
+      "bat_khi": "Dự án S08 nối nút có sẵn hay đúc nút ứng viên qua một thẻ luật theo nguồn, có lý do từ chối; màn Ops đếm được số đã nối",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P2), hồ sơ _acceptance/soat-noi-s08-danh-ba.",
+      "vung": [
+        "app/probes",
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "DA56",
+      "slug": "nap-s09-quy-can-va-can-cao-tang",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA56"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành thấy quỹ căn có giá của S09 trên Danh bạ Ops; quỹ căn và căn cao tầng S09 vào stg không mang tầng A",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P1), hồ sơ _acceptance/nap-s09-quy-can-va-can-cao-tang.",
+      "vung": [
+        "app/src/app",
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "DA57",
+      "slug": "go-bi-danh-ten-toa-s09-khi-s16-lech-tang",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA57"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Bí danh tên toà S09 nghỉ khi toà S16 cùng tên lệch số tầng, thay vì nối nhầm toà",
+      "bat_khi": "Không bí danh toà S09 sống nào trỏ toà S16 lệch tầng",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P1.",
+      "vung": [
+        "pipeline/lib/s09-dung.mjs",
+        "pipeline/lib/s16-dung.mjs",
+        "pipeline/lib/danh-ba-vat-the.mjs"
+      ]
+    },
+    {
+      "ma": "DA58",
+      "slug": "nap-s17-thua-dinh-gia",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA58"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Thửa đất và căn thẩm định giá S17 vào stg máy thu theo DATA-CONTRACT, không mang tầng A",
+      "bat_khi": "Số thửa và căn S17 trong stg bằng số trong snapshot đã thu, 0 cột tầng A",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P1; migration 128.",
+      "vung": [
+        "db/migrations/128_*",
+        "pipeline/import-s17*",
+        "pipeline/lib/s17*",
+        "collector/docs/DATA-CONTRACT.md"
+      ]
+    },
+    {
+      "ma": "DA59",
+      "slug": "danh-ba-hai-khu-thu-bac-cum-toa",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA59"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Danh bạ dựng hai khu theo thứ bậc cụm toà, toà con nằm dưới cụm thay vì ngang hàng",
+      "bat_khi": "Mọi toà con của khu thử nằm dưới đúng một cụm toà",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P2; migration 132.",
+      "vung": [
+        "pipeline/danh-ba/**",
+        "pipeline/lib/danh-ba*",
+        "pipeline/scripts/danh-ba*",
+        "db/migrations/132_*"
+      ]
+    },
+    {
+      "ma": "DA60",
+      "slug": "the-noi-du-an-tung-cap",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA60"
+      ],
+      "hang": "T2",
+      "vai": "Người duyệt",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Người duyệt thấy thẻ nối dự án từng cặp trên /ops/review và nối hay bác từng cặp",
+      "bat_khi": "Thẻ nối từng cặp lên /ops/review; mỗi quyết định ghi thẻ có băm",
+      "vi_sao": "Nạp bù 29/11 — Tách khỏi DA3 lúc GS cắt lại DA3 25/11.",
+      "vung": [
+        "app/src/app/ops/review/**",
+        "app/src/lib/ops/**",
+        "app/src/app/api/v1/ops/review/**",
+        "db/migrations/133_*"
+      ]
+    },
+    {
+      "ma": "DA61",
+      "slug": "project-links-mot-bang",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA61"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Đường nối dự án nguồn vào danh bạ nằm ở một bảng project_links cho mọi nguồn",
+      "bat_khi": "S08 và S10 đọc nối từ cùng một bảng, không còn bảng nối riêng theo nguồn",
+      "vi_sao": "Nạp bù 29/11 — Tách khỏi DA3 lúc GS cắt lại DA3 25/11.",
+      "vung": [
+        "pipeline/noi-du-an-s08.mjs",
+        "pipeline/lib/noi-du-an*",
+        "db/migrations/134_*"
+      ]
+    },
+    {
+      "ma": "DA62",
+      "slug": "duc-nut-ung-vien-lien-nguon",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA62"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Dự án chưa có nút trong danh bạ thành nút ứng viên đúc từ nhiều nguồn, không đúc mỗi nguồn một nút",
+      "bat_khi": "Một dự án có mặt ở hai nguồn đúc đúng một nút ứng viên",
+      "vi_sao": "Nạp bù 29/11 — Tách khỏi DA3 lúc GS cắt lại DA3 25/11.",
+      "vung": [
+        "pipeline/ung-vien-danh-ba/**",
+        "pipeline/lib/noi-du-an*"
+      ]
+    },
+    {
+      "ma": "DA64",
+      "slug": "probe-danh-ba-dem-theo-luat-nghi",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA64"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [],
+      "cau_giao": "Probe đối chiếu màn Danh bạ (/ops/registry) đếm phân khu theo cùng luật nghỉ với màn, nên xanh lại trên main và làm mốc trước/sau cho hàng sửa ô danh mục",
+      "bat_khi": "Probe đối chiếu /ops/registry xanh trên main, đếm phân khu theo cùng luật nghỉ với màn",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P4), hồ sơ _acceptance/probe-danh-ba-dem-theo-luat-nghi.",
+      "vung": [
+        "app/probes"
+      ]
+    },
+    {
+      "ma": "DA65",
+      "slug": "noi-s08-ap-lai-theo-khoa-nhom",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA65"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Lượt áp thẻ luật S08 sau không đúc nút thứ hai cho một nhóm đã đúc — dự án mới cùng khoá nhóm nối nút cũ, nhóm đã có hai nút đi thẻ từng cặp",
+      "bat_khi": "Áp lại thẻ luật S08 không đúc nút thứ hai cho nhóm đã đúc; dự án mới cùng khoá nhóm nối nút cũ",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P1), hồ sơ _acceptance/noi-s08-ap-lai-theo-khoa-nhom.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "DA66",
+      "slug": "the-luat-s09-so-mau-bam",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA66"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Thẻ luật S09 chỉ tự nối dự án khi băm mẫu của thẻ khớp, không thẻ nào còn hiệu lực bật tự nối ngoài phạm vi luật",
+      "bat_khi": "Dự án S09 mới trùng tên không được nối khi băm mẫu không khớp; đi qua người duyệt",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-4 của DA42, Mạnh «mở hợp đồng mới» 27/11; GS cấp DA66.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "DA67",
+      "slug": "danh-ba-ops-gop-cau-s16-va-nhan",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA67"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành mở trang một dự án của Danh bạ Ops nhanh hơn (một câu S16 thay hai), có nhãn tiếng Việt, trạng thái và danh sách vừa 375 px",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/danh-ba-ops-gop-cau-s16-va-nhan.",
+      "vung": [
+        "app/src/app",
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "DA68",
+      "slug": "danh-ba-dem-tin-theo-du-an-tinh-san",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA68"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành mở danh sách dự án của Danh bạ dưới nửa giây nhờ số tin theo dự án tính sẵn",
+      "bat_khi": "Danh sách dự án từ 2,6 s xuống dưới 0,5 s trên dữ liệu máy thu",
+      "vi_sao": "Nạp bù 29/11 — Audit Danh bạ 27/11 đợt 2, GS cấp DA68 (bảng project_offer_counts ghi trong xep-hang-gia.mjs).",
+      "vung": [
+        "pipeline",
+        "app/src/lib/ops",
+        "db/migrations"
+      ]
+    },
+    {
+      "ma": "DA69",
+      "slug": "danh-ba-thuoc-tinh-can-tinh-san",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA69"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Thuộc tính căn và giá chủ đầu tư S16 tính sẵn thay vì dựng view mỗi lượt xem",
+      "bat_khi": "Trang dự án đọc bảng tính sẵn; kết quả bằng view cũ theo khoá",
+      "vi_sao": "Nạp bù 29/11 — Audit Danh bạ 27/11 đợt 4, GS cấp DA69 (v_unit_thuoc_tinh, v_s16_gia_cdt; đi trước DA70).",
+      "vung": [
+        "pipeline",
+        "db/migrations",
+        "app/src/lib/ops"
+      ]
+    },
+    {
+      "ma": "DA70",
+      "slug": "trang-du-an-tai-can-theo-toa",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA70"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành mở trang dự án và tải căn theo từng toà, không tải trọn dự án một lần",
+      "bat_khi": "Payload trang dự án lớn nhất từ 18 MB xuống khoảng 0,1 MB",
+      "vi_sao": "Nạp bù 29/11 — Audit Danh bạ 27/11 đợt 3, GS cấp DA70.",
+      "vung": [
+        "app/src/app/ops/registry",
+        "app/src/lib/ops"
+      ]
+    },
+    {
+      "ma": "DA71",
+      "slug": "tang-can-tu-ma-can-s16",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA71"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Căn thiếu tầng trong danh bạ nhận tầng từ mã căn S16 khi mã căn mang tầng",
+      "bat_khi": "Số căn thiếu tầng (28.261/111.671 ngày 27/11) giảm theo số căn có tầng trong mã căn S16",
+      "vi_sao": "Nạp bù 29/11 — Audit Danh bạ 27/11 việc dữ liệu, GS cấp DA71 (giao P4 sau PL36).",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "DA72",
+      "slug": "giu-tuoi-vat-the-khu-thieu-tinh",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA72"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Đêm giữ tươi danh bạ vật thể không gãy vì khu thiếu tỉnh (DA72, hàng sửa lỗi sau áp DA42)",
+      "bat_khi": "Lượt đêm giữ tươi vật thể chạy hết khi có khu thiếu tỉnh; khu có dòng S08 hay là đích nối mới đòi ISO",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P1), hồ sơ _acceptance/giu-tuoi-vat-the-khu-thieu-tinh.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "DA73",
+      "slug": "ca-du-lieu-that-danh-ba-vat-the",
+      "dot": "nap-bu-2911",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA73"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Ca dữ liệu thật của danh bạ vật thể xanh lại sau DA42, và ba mục ngoài hợp đồng của DA72 (DA73)",
+      "bat_khi": "Ca dữ liệu thật của danh bạ vật thể xanh trên máy thu sau DA42",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P1), hồ sơ _acceptance/ca-du-lieu-that-danh-ba-vat-the.",
+      "vung": [
+        "pipeline/scripts"
+      ]
+    },
+    {
+      "ma": "HT1",
+      "slug": "tep-tam-test-ra-khoi-cay-ma",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT1"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Test của app ghi tệp tạm ra ngoài cây mã, không để rác trong worktree",
+      "bat_khi": "Chạy trọn bộ test app, git status sạch",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy U1.",
+      "vung": [
+        "app/eslint.config.mjs",
+        "app/tests/**",
+        "scripts/lib/tep-tam*",
+        "app/eslint-plugin-onehub-ui/",
+        "scripts/lib/"
+      ]
+    },
+    {
+      "ma": "HT13",
+      "slug": "tran-tong-luot-dem-va-tran-doc-gop",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT13"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Lượt 00:00 nạp S03 có trần tổng 6 giờ và một mốc dừng sạch cho bước đọc gộp suy từ trần tổng thực, chừa chỗ cho enrich — phần A (phía trên mốc làn) của lưới chia trần",
+      "bat_khi": "Lượt 00:00 nạp S03 dừng trong 6 giờ; đọc gộp dừng sạch đúng mốc, enrich còn chỗ chạy",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/tran-tong-luot-dem-va-tran-doc-gop.",
+      "vung": [
+        "pipeline/scripts",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT14",
+      "slug": "nang-nextjs-16-4-2",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT14"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "App chạy trên Next.js 16.4.2, build và bộ test không đổi kết quả",
+      "bat_khi": "npm run build xanh; bộ test app cùng số ca xanh như trước khi nâng",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P3.",
+      "vung": [
+        "app/package.json",
+        "app/package-lock.json",
+        "app/next.config.ts"
+      ]
+    },
+    {
+      "ma": "HT15",
+      "slug": "the-ops-dem-dung-ban-ghi-va-nguon",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT15"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Thẻ Ops đếm đúng bản ghi và nguồn, không đếm đôi",
+      "bat_khi": "Số trên thẻ bằng count từ DB theo khoá cho mọi nguồn",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy U1.",
+      "vung": [
+        "app/src/lib/ops-queries.ts",
+        "app/src/lib/collections-queries.ts",
+        "app/src/components/ops/collections/**",
+        "app/tests/ops-*",
+        "app/tests/collections-*",
+        "scripts/lib/ops-local.mjs"
+      ]
+    },
+    {
+      "ma": "HT16",
+      "slug": "sao-luu-ssd-canh-bao-va-cong-cu-kho",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT16"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Sao lưu ra SSD ngoài có cảnh báo khi trễ hay hỏng và có công cụ kiểm kho",
+      "bat_khi": "Sao lưu quá hạn thì check-freshness và audit-all đỏ",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy U1.",
+      "vung": [
+        "scripts/check-freshness.mjs",
+        "scripts/audit-all.sh",
+        "scripts/lib/sao-luu-ngoai-may.mjs",
+        "scripts/sao-luu-*",
+        "docs/ops/runtime-map.md"
+      ]
+    },
+    {
+      "ma": "HT17",
+      "slug": "test-khong-doc-khoa-va-home-that",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT17"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Test không đọc khoá và HOME thật của máy thu",
+      "bat_khi": "Bộ test xanh với HOME tạm rỗng; không ca nào đọc ~/.oneinvest hay ~/.openclaw thật",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy ZT (soát ZT 24/11).",
+      "vung": [
+        "pipeline/scripts/ops-facts-so-tong-hop.test.mjs",
+        "pipeline/scripts/soat-tang-a.test.mjs",
+        "pipeline/scripts/bo-tra.tich-hop.test.mjs",
+        "app/tests/zalo-media.test.tsx",
+        "app/tests/api-surface-anh-vai-ops.test.tsx",
+        "app/tests/quyen-bon-vai.test.tsx"
+      ]
+    },
+    {
+      "ma": "HT19",
+      "slug": "data-api-dong-ba-route-lo",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "HT19"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "data-api đóng ba đường trả dữ liệu trái luật (HT19) — deals thôi trả nội dung bài S03, coverage và listings/:id thôi đọc bảng S02",
+      "bat_khi": "deals thôi trả nội dung bài S03; coverage và listings/:id thôi đọc bảng S02",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/data-api-dong-ba-route-lo.",
+      "vung": [
+        "app/tests",
+        "data-api"
+      ]
+    },
+    {
+      "ma": "HT2",
+      "slug": "zl-ac-3-doi-chung-dung-tren-main",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT2"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Ca đối chứng ZL-AC-3 của bộ test job Zalo đúng ở mọi thế cây — main sau gộp, nhánh đổi phần nạp, nhánh đổi phần khác của tệp bọc — nên bộ scripts xanh trên main và mọi PR không còn đỏ job scripts",
+      "bat_khi": "Ca ZL-AC-3 đúng trên main sau gộp và trên hai kiểu nhánh; bộ scripts xanh trên main",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/zl-ac-3-doi-chung-dung-tren-main.",
+      "vung": [
+        "scripts/zalo-import-job-lan.test.mjs",
+        "scripts/lib/zalo-import-job-lan*"
+      ]
+    },
+    {
+      "ma": "HT20",
+      "slug": "data-api-markets-khong-doc-s02",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "HT20"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "data-api — bốn đường /v1/markets (danh sách, chi tiết, submarkets, insights) thôi đọc và thôi trả số S02; rào test đỏ khi route nào của data-api tham chiếu bảng S02",
+      "bat_khi": "Bốn đường /v1/markets không đọc và không trả số S02; rào test đỏ khi route nào tham chiếu bảng S02",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-markets-khong-doc-s02.",
+      "vung": [
+        "data-api"
+      ]
+    },
+    {
+      "ma": "HT21",
+      "slug": "lat-hai-khu-truc-khai-o",
+      "dot": "nap-bu-2911",
+      "nhom": "ops-duyet",
+      "phu": [
+        "HT21"
+      ],
+      "hang": "T2",
+      "vai": "Người gắn nhãn",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Người gắn nhãn mở lát hai-khu-truc trên /ops/labels và chỉ thấy hai ô Toà, Trục, kèm nháp của trợ lý",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P4), hồ sơ _acceptance/lat-hai-khu-truc-khai-o.",
+      "vung": [
+        "app/src/app",
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "HT23",
+      "slug": "api-markets-khong-tra-so-s02",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "HT23"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Route công khai /api/v1/markets thôi trả và thôi xếp theo số S02; bộ soát sổ bề mặt chặn route public đọc bảng S02",
+      "bat_khi": "GET /api/v1/markets trên prod trả 0 dòng có marketScore; bộ soát sổ bề mặt chặn route public đọc bảng S02",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P3), hồ sơ _acceptance/api-markets-khong-tra-so-s02.",
+      "vung": [
+        "app/src/app",
+        "app/src/lib",
+        "app/tests",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT24",
+      "slug": "bo-test-app-khong-chay-trung",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT24"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Bộ test app chạy một lần mỗi lượt chấm, worktree chấm có node_modules và typegen sẵn",
+      "bat_khi": "Một lượt chấm chạy bộ app đúng một lần; sellers-chip không chạm trần thời gian",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 25/11 (bộ app chạy trùng; node_modules/typegen cho worktree chấm; sellers-chip sát trần; tên DB dự phòng trong test).",
+      "vung": [
+        "app/tests",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT26",
+      "slug": "sync-cloud-che-ten-nguon-moi-cot",
+      "dot": "nap-bu-2911",
+      "nhom": "bao-mat",
+      "phu": [
+        "HT26"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Đường lên cloud che tên nguồn ở mọi cột của mọi bảng đẩy lên và soát mọi bảng trước khi gửi — một ô bẩn không còn làm đứng cloud",
+      "bat_khi": "Cloud còn 0 ô mang tên nguồn sau lượt đồng bộ; một ô bẩn không làm đứng cả lượt",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P2), hồ sơ _acceptance/sync-cloud-che-ten-nguon-moi-cot.",
+      "vung": [
+        "app/src/lib",
+        "app/tests",
+        "pipeline/lib",
+        "pipeline/scripts"
+      ]
+    },
+    {
+      "ma": "HT27",
+      "slug": "cloud-sync-hong-phai-bao",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT27"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Lượt đồng bộ cloud hỏng quá N lần mỗi giờ thì check-freshness đỏ và chủ kho được báo",
+      "bat_khi": "Cấy N lượt hỏng liên tiếp thì check-freshness thoát 1",
+      "vi_sao": "Nạp bù 29/11 — GS cắt 25/11 (U1, sau HT9).",
+      "vung": [
+        "scripts/check-freshness.mjs",
+        "scripts/cloud-sync.sh",
+        "scripts/audit-all.sh"
+      ]
+    },
+    {
+      "ma": "HT28",
+      "slug": "api-markets-doi-chung-tren-db",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "HT28"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Test /api/v1/markets chứng khoá phụ «bằng nhau thì theo tên» bằng đối chứng chạy trên DB và soát văn bản SQL của route",
+      "bat_khi": "Đối chứng trên DB đỏ khi bỏ khoá phụ «rồi tên» của /api/v1/markets",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P3), hồ sơ _acceptance/api-markets-doi-chung-tren-db.",
+      "vung": [
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "HT3",
+      "slug": "hai-ca-app-dung-tren-du-lieu-may",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT3"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Hai ca test app (DO3-AC-7, SD-AC-6) đúng trên dữ liệu máy — không còn đỏ vì dữ liệu thật đổi, vẫn đỏ đúng khi điều chúng canh bị phá",
+      "bat_khi": "DO3-AC-7 và SD-AC-6 xanh trên dữ liệu máy, vẫn đỏ khi điều chúng canh bị phá",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/hai-ca-app-dung-tren-du-lieu-may.",
+      "vung": [
+        "app/tests/do-lam-giau.test.tsx",
+        "app/tests/sellers-chip.test.tsx",
+        "pipeline/scripts/nap-dvhc-cu.test.mjs"
+      ]
+    },
+    {
+      "ma": "HT30",
+      "slug": "dong-du-lieu-that-neu-lan-do-moi-nhat",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT30"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Dòng «ca dữ liệu thật» của lượt chấm nêu cả lần đỏ mới nhất trên main khi nó mới hơn lần xanh cuối, và nói rõ khi không đọc được sổ",
+      "bat_khi": "Dòng «ca dữ liệu thật» nêu lần đỏ mới nhất khi mới hơn lần xanh cuối; không đọc được sổ thì nói rõ",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/dong-du-lieu-that-neu-lan-do-moi-nhat.",
+      "vung": [
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT31",
+      "slug": "do1-ac9-xanh-lai-sau-so-nguon-122",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT31"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Ca DO1-AC-9 của do-hang-ngay.test.mjs xanh lại sau khi sổ nguồn có dòng S09 (122, NK1)",
+      "bat_khi": "DO1-AC-9 xanh trên main khi sổ nguồn có dòng S09",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U2), hồ sơ _acceptance/do1-ac9-xanh-lai-sau-so-nguon-122.",
+      "vung": [
+        "pipeline/scripts"
+      ]
+    },
+    {
+      "ma": "HT32",
+      "slug": "chep-nguyen-db-sang-m5",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT32"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Bản chép nguyên DB máy thu sang M5 qua đường đẩy một chiều, M5 không giữ tầng A ngoài bản chép",
+      "bat_khi": "M5 nhận bản chép, băm khớp; lệnh đẩy chỉ chạy được bằng khoá đẩy",
+      "vi_sao": "Nạp bù 29/11 — GS 26/11 sau khi Mạnh «Cắt cả hai» HT18, HT25 (P2, ưu tiên thấp).",
+      "vung": [
+        "scripts/chep-db-sang-m5*",
+        "docs/ops/hai-may.md"
+      ]
+    },
+    {
+      "ma": "HT33",
+      "slug": "pipeline-that-ca-may-thu-co-ten-tren-may-phat-trien",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT33"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Suite pipeline_that chạy trên máy phát triển bỏ qua có tên, có đếm các ca chỉ máy thu chạy được; trên máy thu vẫn chạy đủ",
+      "bat_khi": "pipeline_that trên máy phát triển bỏ qua có tên đúng các ca chỉ máy thu; trên máy thu chạy đủ",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/pipeline-that-ca-may-thu-co-ten-tren-may-phat-trien.",
+      "vung": [
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT34",
+      "slug": "tran-cum-db-thu-theo-may",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT34"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Cụm DB thử có trần theo cỡ máy, ngân sách ghim lại 80 phút, lượt chấm M5 có trần thời gian mỗi job",
+      "bat_khi": "Hai lượt chấm song song không vượt trần cụm; job quá trần bị huỷ có lời",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 26/11 «HT34 = hạ tầng trần suite» (trần cụm db-thu theo máy, repin_budget 80′, runtime-map.md trong VUNG_THAT, s4-args merge-base theo main cục bộ).",
+      "vung": [
+        "db",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT35",
+      "slug": "test-khong-roi-ve-db-chung",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT35"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Test tự dựng bảng rồi ghi không rơi về DB chung — rào hai tệp, thiếu URL thì bỏ qua có lời",
+      "bat_khi": "Hai tệp test tự dựng bảng thiếu URL thì bỏ qua có lời, không ghi DB chung",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/test-khong-roi-ve-db-chung.",
+      "vung": [
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT36",
+      "slug": "test-khong-ghi-db-chung-con-lai",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Mọi tệp test tự dựng bảng còn lại không ghi DB chung, có rào trung tâm và luật lint chặn tệp mới",
+      "bat_khi": "Quét kho: 0 tệp test ghi DB chung; tệp mới vi phạm thì lint đỏ",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 (51 tệp còn lại sau HT35 + phương án CI, rào trung tâm, lint chặn mới).",
+      "vung": [
+        "pipeline",
+        "scripts",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "HT37",
+      "slug": "tran-suite-pipeline-that-tren-m5",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT37"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Suite pipeline_that chạy được trên M5 với trần thời gian riêng, không vấp trần 30 phút chung",
+      "bat_khi": "Một lượt chấm M5 chạy trọn pipeline_that và gắn kết quả vào vòng",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 (suite_keys không nhận long_running; tạm chạy ngoài vòng; gửi kit).",
+      "vung": [
+        "scripts"
+      ]
+    },
+    {
+      "ma": "HT38",
+      "slug": "nk-ac-1-khong-so-bang-cung",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT38"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca NK-AC-1 so cột tầng A với lược đồ thật, không với bảng cứng trong test",
+      "bat_khi": "Thêm một cột vào bảng sổ nguồn thì NK-AC-1 không đỏ oan",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11.",
+      "vung": [
+        "pipeline/scripts"
+      ]
+    },
+    {
+      "ma": "HT39",
+      "slug": "sync-cloud-cong-sau-trao-thu-lai",
+      "dot": "nap-bu-2911",
+      "nhom": "bao-mat",
+      "phu": [
+        "HT39"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Cổng soát sau tráo bảng của sync-cloud thử lại có trần khi truy vấn lỗi và ghi gate_ok; swap chưa gate_ok thì lượt kế đỏ",
+      "bat_khi": "Cấy lỗi truy vấn ở cổng sau tráo: lượt thử lại; hết trần thì watchdog đỏ",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 (giao P2 sau HT26, cùng sync-cloud.mjs).",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "HT40",
+      "slug": "audit-all-thoi-soat-cong-kev",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT40"
+      ],
+      "hang": "T1",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [],
+      "cau_giao": "audit-all thôi soát cổng :8009 của Kev đã gỡ",
+      "bat_khi": "audit-all không còn dòng đỏ :8009 trên máy thu",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 (dọn nhỏ sau KEV1).",
+      "vung": [
+        "scripts/audit-all.sh"
+      ]
+    },
+    {
+      "ma": "HT42",
+      "slug": "quet-chuoi-ket-noi-lech-diem-11",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT42"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Mọi chuỗi kết nối giả trong kho không có phần tài khoản, theo điểm 11 của CHUNG.md",
+      "bat_khi": "Quét kho bằng mẫu hook M5: 0 dòng chuỗi kết nối có tài khoản ngoài danh sách được phép",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 (~40 dòng lệch điểm 11, chạm nhiều hồ sơ đã ký).",
+      "vung": [
+        "scripts",
+        "pipeline/scripts",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "HT43",
+      "slug": "probe-moc-co-dinh-thay-merge-base",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT43"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Probe so bản cũ dùng mốc cố định thay merge-base động",
+      "bat_khi": "Gộp main mới không làm probe nào đổi kết quả ô «bản cũ»",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 (>30 probe ngoài data-api dùng merge-base động).",
+      "vung": [
+        "app/probes",
+        "pipeline/scripts"
+      ]
+    },
+    {
+      "ma": "HT45",
+      "slug": "audit-p1-resilience-do-tren-main",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT45"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Bộ đo audit-p1-resilience chạy trên main, đo được nhánh mồ côi từ 30 phút",
+      "bat_khi": "Lệnh đo chạy trên main thoát 0 và báo đúng nhánh mồ côi cấy sẵn",
+      "vi_sao": "Nạp bù 29/11 — GS cấp mã HT45 28/11 06:36Z cho hàng audit-p1-resilience-do-tren-main (Mạnh duyệt Cổng Phạm vi 27/11).",
+      "vung": [
+        "scripts/audit-p1-resilience/**"
+      ]
+    },
+    {
+      "ma": "HT46",
+      "slug": "thu-duoi-nhuong-luot-khong-dung-may-that",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "HT46"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Test thu đuôi S06 cách ly khỏi tiến trình thật của máy thu nhưng vẫn đo nhánh nhường lượt",
+      "bat_khi": "Lượt chấm trên máy thu trong khung 05:30 và 14:00 VN không còn đỏ oan ca nhường lượt",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 07:30Z, giao U2.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "HT47",
+      "slug": "sync-cloud-swap-vuot-tran-cong-mgmt",
+      "dot": "nap-bu-2911",
+      "nhom": "bao-mat",
+      "phu": [
+        "HT47"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Lượt đồng bộ cloud không hỏng vì bước tráo bảng vượt trần 100 giây của cổng quản trị",
+      "bat_khi": "Mười lượt đồng bộ liền không có SYNC FAIL [swap] mgmt 524",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 18:37Z sau sự cố cloud ba lượt hỏng; migration 139 giữ cho HT47.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lib/sync-cloud*",
+        "pipeline/scripts/sync-cloud*",
+        "pipeline/tests/**"
+      ]
+    },
+    {
+      "ma": "HT48",
+      "slug": "slo-s02-tam-ngay-canh-bao-dem-dau",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT48"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "SLO độ tươi của S02 là 8 ngày, đêm đầu thu S02 hỏng thì có cảnh báo ngay",
+      "bat_khi": "Cấy một đêm S02 hỏng: check-freshness đỏ và có cảnh báo trong đêm đó",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: S02 hỏng 30 đêm 29/10–27/11 không cảnh báo vì SLO đang 35 ngày.",
+      "vung": [
+        "scripts/check-freshness.mjs",
+        "scripts/lib"
+      ]
+    },
+    {
+      "ma": "HT49",
+      "slug": "nhip-s02-24-gio",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT49"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Sổ nguồn khai nhịp thu S02 là 24 giờ thay vì 840 giờ",
+      "bat_khi": "cadence_hours của S02 trong sổ nguồn bằng 24; độ tươi tính theo nhịp mới",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: cadence_hours của S02 từ 840 về 24.",
+      "vung": [
+        "db/migrations",
+        "scripts/check-freshness.mjs"
+      ]
+    },
+    {
+      "ma": "HT5",
+      "slug": "kdm-ac-3-luot-nen-dung-ham-phan-xu-hien-hanh",
+      "dot": "nap-bu-2911",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT5"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Lượt nền KDM-AC-3 chạy với bộ phân xử resolve_offer_fields đang có trong DB — napPhatBieu áp lại phần chèn 068 và 099 sau khi nạp lại 045",
+      "bat_khi": "KDM-AC-3 chạy với bộ phân xử đang có trong DB sau khi nạp lại 045",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P3), hồ sơ _acceptance/kdm-ac-3-luot-nen-dung-ham-phan-xu-hien-hanh.",
+      "vung": [
+        "pipeline/lib",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "KEV1",
+      "slug": "go-kev-khoi-hook-s03",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "KEV1"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Hook nhận tin S03 thôi gọi cổng chấm Kev; watchdog thôi canh :8009; gỡ plist cổng chấm khỏi kho (KEV1, phần làn thu của KV1)",
+      "bat_khi": "Hook S03 không gọi cổng chấm Kev; watchdog không canh :8009; plist cổng chấm gỡ khỏi kho",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/go-kev-khoi-hook-s03.",
+      "vung": [
+        "collector/openclaw",
+        "docs/ops",
+        "pipeline/cron",
+        "scripts/hook-zalo-spool"
+      ]
+    },
+    {
+      "ma": "MH1",
+      "slug": "model-may-sang-haiku",
+      "dot": "nap-bu-2911",
+      "nhom": "model",
+      "phu": [
+        "MH1"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Chuyển mọi agent làn Claude từ Qwen trên MTPLX sang Haiku 5.5 cloud (Anthropic thẳng, lùi sang Gateway), đổi model bằng cấu hình",
+      "bat_khi": "Mọi agent làn Claude gọi Haiku 5.5 cloud; đổi model chỉ bằng cấu hình",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P3), hồ sơ _acceptance/model-may-sang-haiku.",
+      "vung": [
+        "agent"
+      ]
+    },
+    {
+      "ma": "NB12",
+      "slug": "dong-the-nhom-hai-co-doi-chieu",
+      "dot": "nap-bu-2911",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB12"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Thẻ «Bổ sung tin» mang đối chiếu chưa xét không bị đóng cùng đợt nhóm 2 theo luật",
+      "bat_khi": "Lượt đóng nhóm 2 giữ lại đúng các thẻ mang evidence.doi_chieu (9/232 ngày 27/11)",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-2 của NB9, Mạnh «mở hợp đồng mới» 27/11; GS cấp NB12 (rào: không chạy lượt thật NB9 trước khi NB12 quyết).",
+      "vung": [
+        "pipeline/scripts",
+        "pipeline/lib"
+      ]
+    },
+    {
+      "ma": "NB13",
+      "slug": "do-doc-lap-kiem-theo-gia-tri",
+      "dot": "nap-bu-2911",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB13"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Phép đo độc lập của lượt ghi tạm kiểm theo giá trị, không theo danh sách nhãn DAU_DAP_AN_LUAT",
+      "bat_khi": "Đổi danh sách nhãn mà giữ giá trị thì phép đo không đổi; đổi giá trị thì đỏ",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 06:37Z (T2 nhỏ; không chặn NB10).",
+      "vung": [
+        "agent/src/enrich",
+        "agent/tests"
+      ]
+    },
+    {
+      "ma": "NB8",
+      "slug": "cham-bong-cau-tra-loi-khong-bi-cat",
+      "dot": "nap-bu-2911",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB8"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Lời gọi chấm bóng «Bổ sung tin» có trần token ra theo số ô của thẻ, lời gọi chạm trần được ghi lỗi «bi-cat» tách khỏi «json-hong», để lượt thử 30 thẻ đủ hai kết quả mà không đọc lại phần đã trả tiền",
+      "bat_khi": "Lượt thử 30 thẻ không có lời gọi bị cắt mà ghi json-hong; lời chạm trần ghi bi-cat",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy N1), hồ sơ _acceptance/cham-bong-cau-tra-loi-khong-bi-cat.",
+      "vung": [
+        "agent/src/enrich/cham-bong/**",
+        "agent/config/cham-bong-bo-sung-tin.json",
+        "agent/scripts/cham-bong-bo-sung-tin.ts"
+      ]
+    },
+    {
+      "ma": "NB9",
+      "slug": "dong-the-bo-sung-tin-theo-luat",
+      "dot": "nap-bu-2911",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB9"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Máy đóng theo luật xác định các thẻ «Bổ sung tin» mà mọi đề xuất chờ trùng giá trị tin đang có, ghi lý do từng thẻ, có chạy thử, chạy thật trong một giao dịch và lệnh lùi — tin không đổi",
+      "bat_khi": "Thẻ «Bổ sung tin» trùng giá trị đóng theo luật, có lý do từng thẻ, có chạy thử và tệp lùi",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy N1), hồ sơ _acceptance/dong-the-bo-sung-tin-theo-luat.",
+      "vung": [
+        "app/src/lib",
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "ON25",
+      "slug": "ops-hien-dung-chang-s03",
+      "dot": "nap-bu-2911",
+      "nhom": "ops-luong",
+      "phu": [
+        "ON25"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành thấy «Khớp toà» của S03 đọc bảng gắn toà và «Luồng 7 ngày» tách tin rao mới với tin có bài hôm đó",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U1), hồ sơ _acceptance/ops-hien-dung-chang-s03.",
+      "vung": [
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "ON26",
+      "slug": "ops-gan-can-s03-doc-offer-unit",
+      "dot": "nap-bu-2911",
+      "nhom": "ops-luong",
+      "phu": [
+        "ON26"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành thấy «Gắn căn» của S03 đọc offer_unit và số mốc Khớp trục, Gắn căn",
+      "bat_khi": "Số mốc Gắn căn bằng count offer_unit của tin S03 sống",
+      "vi_sao": "Nạp bù 29/11 — Tách khỏi ON25 ở Cổng Phạm vi 27/11 (nối gan_can_link vào offer_unit, sau khi áp 131 + 138).",
+      "vung": [
+        "app/src/components",
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "ON27",
+      "slug": "ops-co-cho-khop-tru-tin-da-khop-toa",
+      "dot": "nap-bu-2911",
+      "nhom": "ops-luong",
+      "phu": [
+        "ON27"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Người vận hành thấy cờ «chờ khớp» của S03 chỉ trên tin chưa khớp toà",
+      "bat_khi": "Cờ «chờ khớp» sai từ 3.201/5.444 tin S03 (28/11) về 0 tin đã khớp toà",
+      "vi_sao": "Nạp bù 29/11 — Mạnh «Mở ON27, chạy sau» 29/11 00:28Z (Ngoài-1 của ON25).",
+      "vung": [
+        "app/src/lib/data-flow-queries.ts",
+        "app/tests/**"
+      ]
+    },
+    {
+      "ma": "PB11",
+      "slug": "probe-pb2-moc-ban-cu-co-dinh",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB11"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Probe E9 của PB2 so ô «bản cũ» với mốc cố định trước PB2, không với merge-base",
+      "bat_khi": "Probe E9 xanh trên main đã chứa PB2; đổi hành vi bản cũ thì đỏ",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 (probe E9 của PB2 đỏ ô «bản cũ» vì merge-base đã chứa PB2).",
+      "vung": [
+        "data-api/test"
+      ]
+    },
+    {
+      "ma": "PB2",
+      "slug": "data-api-hop-dong-reso-dd-2-1",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB2"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "data-api theo RESO DD 2.1 (PB2) — một tài nguyên listing có kind đọc hai bảng, tên trường RESO camelCase, loại hình đúng PropertyType/PropertySubType, extension khai ở mappings.yaml, lược đồ mẫu và seed chạy trên DB rỗng",
+      "bat_khi": "Một tài nguyên listing có kind đọc hai bảng, tên trường RESO DD 2.1, price-stats đúng",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-hop-dong-reso-dd-2-1.",
+      "vung": [
+        "app/tests",
+        "data-api"
+      ]
+    },
+    {
+      "ma": "PB20",
+      "slug": "listings-kiem-tham-so-o-bien",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB20"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "/v1/listings kiểm tham số ở biên: giá trị sai trả 400 có lời, tham số rỗng không âm thầm thành 0",
+      "bat_khi": "bedroomsTotal sai trả 400 không lộ thông điệp Postgres; bedroomsTotal= và minBelowMedianPct= rỗng trả 400",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-5 + Ngoài-8 của PB7, GS cấp 28/11 07:51Z.",
+      "vung": [
+        "data-api/src/routes"
+      ]
+    },
+    {
+      "ma": "PB21",
+      "slug": "soat-ten-nguon-data-api-moc-doc-lap",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB21"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Test soát tên nguồn của data-api lấy danh sách bảng, view mong đợi từ mốc độc lập, không từ chính schema.sql đang kiểm",
+      "bat_khi": "Thêm một bảng lạ vào schema.sql thì test đỏ",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-10 của PB7, GS cấp 28/11 07:51Z.",
+      "vung": [
+        "scripts"
+      ]
+    },
+    {
+      "ma": "PB22",
+      "slug": "trang-tin-nhieu-ten-quet-toan-bang",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB22"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Trang tin rao và tin so sánh đếm «người bán nhiều tên» chỉ cho người bán của các dòng trả về thay vì gom nhóm trọn sale_offers ở mỗi lượt xem — sự cố trang tin 43 s trên bản chạy thật (PB22)",
+      "bat_khi": "Truy vấn trang tin trên cloud chạy dưới 1 giây, chỉ đếm người bán của dòng trả về",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/trang-tin-nhieu-ten-quet-toan-bang.",
+      "vung": [
+        "app/src/lib",
+        "app/tests"
+      ]
+    },
+    {
+      "ma": "PB3",
+      "slug": "data-api-dong-khi-thieu-khoa",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB3"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "data-api đóng khi thiếu khoá (PB3) — môi trường không khai rõ là dev/test mà danh sách khoá API rỗng thì từ chối mọi lời gọi dữ liệu và bản Node không khởi động",
+      "bat_khi": "Môi trường không khai dev/test mà khoá API rỗng thì mọi lời gọi dữ liệu bị từ chối",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-dong-khi-thieu-khoa.",
+      "vung": [
+        "data-api"
+      ]
+    },
+    {
+      "ma": "PB4",
+      "slug": "anh-tin-qua-api-kho-rieng",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB4"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Ảnh tin đi qua API từ kho riêng, không trỏ thẳng đường CDN của nguồn",
+      "bat_khi": "Không URL ảnh nào trong trả về của API trỏ tên miền nguồn",
+      "vi_sao": "Nạp bù 29/11 — GS 25/11: «ảnh qua API để hàng PB4 (sau HT20)».",
+      "vung": [
+        "data-api/src/routes"
+      ]
+    },
+    {
+      "ma": "PB5",
+      "slug": "data-api-don-ten-nguon",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB5"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Lược đồ mẫu của data-api bản công khai không còn tên nguồn thật ngoài tên bảng/cột đã biết — chú thích, dữ liệu mẫu source_registry và tên tệp dưới data-api/db dùng mã S0x",
+      "bat_khi": "Quét data-api bản công khai: 0 tên nguồn thật ngoài tên bảng, cột đã biết",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-don-ten-nguon.",
+      "vung": [
+        "data-api/db",
+        "data-api/test",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "PB6",
+      "slug": "data-api-property-danh-ba-nha",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB6"
+      ],
+      "hang": "T2",
+      "vai": "Khách",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "Khách API tra toà và căn theo mã OneHub hoặc dự án + toà + mã căn, nhận khung định danh và thuộc tính căn theo RESO DD 2.1",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-property-danh-ba-nha.",
+      "vung": [
+        "data-api"
+      ]
+    },
+    {
+      "ma": "PB7",
+      "slug": "data-api-tin-hien-thi",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB7"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "data-api chỉ trả tin hiển thị được (PB7) — /v1/listings ở mọi nhánh, bộ lọc, căn giá tốt và chi tiết không trả tin của nguồn S02, S08; danh sách nguồn ẩn một nguồn chung với cổng Invest",
+      "bat_khi": "/v1/listings ở mọi nhánh, bộ lọc, căn giá tốt và chi tiết trả 0 tin S02, S08",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-tin-hien-thi.",
+      "vung": [
+        "agent/src",
+        "app/src/lib",
+        "data-api"
+      ]
+    },
+    {
+      "ma": "PB8",
+      "slug": "data-api-schema-mau-du-bang-property",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB8"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Lược đồ mẫu của data-api (db/schema.sql + seed.sql) đủ bảng cho tài nguyên Property (danh bạ nhà), và một probe gọi mọi đường khai trong /openapi.json trên DB mẫu để route nào trả 500 thì đỏ (PB8)",
+      "bat_khi": "Probe gọi mọi đường khai trong /openapi.json trên DB mẫu: 0 đường trả 500",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-schema-mau-du-bang-property.",
+      "vung": [
+        "data-api"
+      ]
+    },
+    {
+      "ma": "PB9",
+      "slug": "data-api-price-stats-so-nen-co-dinh",
+      "dot": "nap-bu-2911",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB9"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca «PB2-AC-11 price-stats» so /v1/price-stats với route asset-stats cũ ở một commit CỐ ĐỊNH trước PB2 (75f32bd55) thay vì merge-base với origin/main, để ca không đỏ sẵn trên main sau khi PB2 đã gộp (PB9)",
+      "bat_khi": "Ca PB2-AC-11 so price-stats với mốc cố định 75f32bd55; gộp main mới không đổi kết quả",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/data-api-price-stats-so-nen-co-dinh.",
+      "vung": [
+        "data-api/test"
+      ]
+    },
+    {
+      "ma": "PL38",
+      "slug": "s06-duoi-toi-invest-trong-nhip",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "PL38"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Tin S06 đuôi tới Invest trong nhịp của lịch thu đuôi, không chờ lượt đêm",
+      "bat_khi": "Tin S06 thu đuôi hiện trên Invest trong một nhịp đồng bộ cloud",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy U2.",
+      "vung": [
+        "pipeline/transform-chotot*",
+        "pipeline/sql/2*",
+        "scripts/chotot-daily.sh",
+        "pipeline/sync-cloud.mjs"
+      ]
+    },
+    {
+      "ma": "PL39",
+      "slug": "street-raw-khong-mang-ten-nguon",
+      "dot": "nap-bu-2911",
+      "nhom": "bao-mat",
+      "phu": [
+        "PL39"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Transform S06 không ghi ô chữ địa chỉ mang tên nguồn thật, nên bộ soát tầng A của sync-cloud không còn dừng cả lượt đồng bộ vì một ô",
+      "bat_khi": "Transform S06 không ghi ô chữ địa chỉ mang tên nguồn; lượt đồng bộ không dừng vì một ô",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P4), hồ sơ _acceptance/street-raw-khong-mang-ten-nguon.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "PL40",
+      "slug": "nap-lai-raw-s03-giu-anh-da-bu",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL40"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Nạp lại raw S03 giữ ảnh đã tải bù, không mất ảnh của bài cũ",
+      "bat_khi": "Nạp lại một ngày raw S03: số bài có ảnh không giảm",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P4.",
+      "vung": [
+        "pipeline/finalize-hanoi.sh",
+        "pipeline/tests/finalize-hanoi*"
+      ]
+    },
+    {
+      "ma": "PL41",
+      "slug": "street-raw-tran-dem-tren-phat-bieu-song",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL41"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Trần 50 của transform S06 đếm cái lượt thật sự đổi, nên giá trị mang tên nguồn còn nằm trong dữ liệu thu của các đêm trước không làm job dừng mọi đêm",
+      "bat_khi": "Trần 50 của transform S06 đếm phát biểu sống và tin mới; job không dừng mọi đêm vì dữ liệu cũ",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P4), hồ sơ _acceptance/street-raw-tran-dem-tren-phat-bieu-song.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "PL42",
+      "slug": "yeu-cau-khong-thanh-tin-thue",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL42"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Bài tìm căn viết tắt («tìm 1pn…», «tìm studio…», «ac có gửi em») được luật xác định nhận là Yêu cầu, không còn thành tin rao thuê S03; dọn tin đã lọt bằng lượt transform",
+      "bat_khi": "Bài tìm căn viết tắt thành Yêu cầu; tin đã lọt được dọn khỏi tin rao thuê S03",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy P3), hồ sơ _acceptance/yeu-cau-khong-thanh-tin-thue.",
+      "vung": [
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "PL43",
+      "slug": "s03-thu-lai-tin-roi-oan",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL43"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Tin S03 bị luật bỏ oan được thu lại thành tin rao",
+      "bat_khi": "Số tin S03 sống tăng (9.738 → 9.908 trên bản chép 28/11), tin rò không tăng",
+      "vi_sao": "Nạp bù 29/11 — GS cắt 27/11 (P3, trước YC0).",
+      "vung": [
+        "pipeline/transform-zalo.mjs",
+        "pipeline/lib/yeu-cau.mjs",
+        "pipeline/lib/nhanh-bai-s03.mjs",
+        "pipeline/lib/parse-post*",
+        "pipeline/tests/**",
+        "pipeline/scripts/**"
+      ]
+    },
+    {
+      "ma": "PL44",
+      "slug": "s03-loc-gia-thue-sai",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL44"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "cau_giao": "Giá thuê S03 đọc sai đơn vị bị lọc, không vào hạng giá tốt",
+      "bat_khi": "Tin thuê giá sai đơn vị trên bản chép máy thu về 0 trong hạng giá tốt",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 (lỗi «ty490» đọc 1 tỷ).",
+      "vung": [
+        "pipeline/transform-zalo.mjs",
+        "pipeline/lib/yeu-cau.mjs",
+        "pipeline/lib/nhanh-bai-s03.mjs",
+        "pipeline/lib/parse-post*",
+        "pipeline/tests/**",
+        "pipeline/scripts/**"
+      ]
+    },
+    {
+      "ma": "PL45",
+      "slug": "luat-mac-dinh-mot-ham",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL45"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Mọi đường đọc luật S03 lấy luật mặc định qua cùng một hàm",
+      "bat_khi": "Đổi luật mặc định ở một chỗ thì mọi đường đọc thấy cùng giá trị",
+      "vi_sao": "Nạp bù 29/11 — Ngoài của PL44 vòng 1 và vòng 3, GS cấp 28/11 16:09Z (hàm lấy luật mặc định không thống nhất).",
+      "vung": [
+        "pipeline/lib"
+      ]
+    },
+    {
+      "ma": "PL46",
+      "slug": "s03-chu-in-dam-unicode-doc-nham-thue",
+      "dot": "nap-bu-2911",
+      "nhom": "doc-tin",
+      "phu": [
+        "PL46"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Bài bán viết chữ in đậm Unicode không bị đọc nhầm thành tin thuê",
+      "bat_khi": "Sáu bài bán chữ in đậm trong mẫu 28/11 đọc đúng là bán",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 sau phán PL44 E6.",
+      "vung": [
+        "pipeline/lib/parse-post*",
+        "pipeline/transform-zalo.mjs",
+        "pipeline/scripts/**",
+        "pipeline/tests/**"
+      ]
+    },
+    {
+      "ma": "YC9",
+      "slug": "tieu-chi-yeu-cau-phat-bieu",
+      "dot": "nap-bu-2911",
+      "nhom": "bang-yeu-cau",
+      "phu": [
+        "YC9"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Yêu cầu S03 mang phát biểu tiêu chí (loại, ngân sách, khu) theo bảng phát biểu",
+      "bat_khi": "Mẫu Yêu cầu có tiêu chí đọc được từ phát biểu, không từ cột tin rao",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P3; migration 137.",
+      "vung": [
+        "pipeline/lib/yeu-cau.mjs",
+        "pipeline/transform-zalo.mjs",
+        "db/migrations/137_*"
+      ]
+    },
+    {
+      "ma": "ZC14",
+      "slug": "s01-vong-listing-rong",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC14"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Bộ thu S01 không vòng mãi khi trang danh sách rỗng",
+      "bat_khi": "Trang danh sách rỗng thì lượt S01 dừng có lời trong trần vòng",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy ZT.",
+      "vung": [
+        "collector/src/**",
+        "collector/tests/**",
+        "collector/docs/DATA-CONTRACT.md"
+      ]
+    },
+    {
+      "ma": "ZC15",
+      "slug": "s03-media-r2-allowlist",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC15"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Collector S03 nhận ảnh trên host R2 của người đăng và host đích chuyển hướng của CDN ảnh S03; ảnh JPEG XL được giữ nguyên byte (ZC15, phần host của ZC9)",
+      "bat_khi": "Ảnh S03 trên host R2 của người đăng và host chuyển hướng của CDN được tải; JXL giữ nguyên byte",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/s03-media-r2-allowlist.",
+      "vung": [
+        "collector/src/api",
+        "collector/src/core",
+        "collector/src/test"
+      ]
+    },
+    {
+      "ma": "ZC16",
+      "slug": "s03-jpg-path-fallback",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC16"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Collector S03 tải lại ảnh bị CDN trả 400 vì đoạn /jpg/ trong đường dẫn — thử một lần URL bỏ /jpg/; khuôn meta.mediaFiles giữ nguyên (ZC16)",
+      "bat_khi": "Ảnh S03 bị CDN trả 400 vì đoạn /jpg/ được thử lại một lần và tải được",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/s03-jpg-path-fallback.",
+      "vung": [
+        "collector/src/api",
+        "collector/src/core",
+        "collector/src/test"
+      ]
+    },
+    {
+      "ma": "ZC17",
+      "slug": "s06-thu-duoi-do",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC17"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Đưa bộ thu đuôi S06 của làn thu vào main (chỉ mã thu và test, chưa lịch, chưa nạp)",
+      "bat_khi": "Bộ thu đuôi S06 có trong main, chạy tay được, test xanh",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U2), hồ sơ _acceptance/s06-thu-duoi-do.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "ZC18",
+      "slug": "s06-thu-duoi-lich-va-chon-snapshot",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC18"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "Đưa lớp lịch thu đuôi S06 của làn thu vào main (wrapper một vòng, chọn-nạp snapshot, khuôn plist) — chưa cài lịch",
+      "bat_khi": "Wrapper một vòng chọn-nạp đúng snapshot đuôi mới nhất chưa nạp; khuôn plist có trong kho",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U2), hồ sơ _acceptance/s06-thu-duoi-lich-va-chon-snapshot.",
+      "vung": [
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "ZC19",
+      "slug": "s08-test-cach-ly-token",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC19"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Test bộ thu S08 cô lập token — không đọc tệp token thật ở HOME, xanh trên máy không có tệp, không để lại thư mục tạm (ZC19)",
+      "bat_khi": "Test bộ thu S08 xanh trên máy không có tệp token, không để lại thư mục tạm",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/s08-test-cach-ly-token.",
+      "vung": [
+        "collector/src/test"
+      ]
+    },
+    {
+      "ma": "ZC20",
+      "slug": "s03-tai-bu-anh-bai-cu",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC20"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Tải bù ảnh S03 bài cũ sau ZC15 + ZC16 và giữ ảnh đã bù khi nạp lại raw — snapshot bù phase cuối, raw bất biến (ZC20)",
+      "bat_khi": "Bài S03 21–25/11 mất hết ảnh về dưới 1%; nạp lại raw giữ ảnh đã bù",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy ZT), hồ sơ _acceptance/s03-tai-bu-anh-bai-cu.",
+      "vung": [
+        "collector/docs",
+        "pipeline",
+        "scripts"
+      ]
+    },
+    {
+      "ma": "ZC21",
+      "slug": "s17-bo-thu-mo-rong",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC21"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Bộ thu S17 mở rộng thu thửa đất và căn thẩm định theo DATA-CONTRACT",
+      "bat_khi": "Lượt thu S17 ra snapshot đủ các kind khai trong DATA-CONTRACT",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy ZT.",
+      "vung": [
+        "collector/src/collectors/s17-thua-dinh-gia/**",
+        "collector/src/test/s17-*"
+      ]
+    },
+    {
+      "ma": "ZC22",
+      "slug": "s02-cua-api",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC22"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 13,
+      "dung_tren": [],
+      "cau_giao": "S02 lấy token đi cửa API: đọc phiên từ profile riêng của bộ thu trên đĩa, đổi token bằng hai lời xác thực của ứng dụng, KHÔNG mở trình duyệt khi thu; bị chặn thì dừng cả lượt; lệnh login mở đúng profile cho Mạnh tự đăng nhập (ZC22)",
+      "bat_khi": "Lượt thu S02 không mở trình duyệt; token đổi qua cửa API từ profile riêng của bộ thu",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/s02-cua-api.",
+      "vung": [
+        "collector"
+      ],
+      "ghi_chu": "Mười ba tiêu chí: Mạnh «giữ cỡ» ở Cổng Phạm vi 27/11 (decisions d-20261127T021707Z-7) — mã viết xong trong một thay đổi, tiêu chí 13 là phép đo dừng."
+    },
+    {
+      "ma": "ZC23",
+      "slug": "s02-map-listings-trang-ke",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC23"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "S02 — trang kế của danh sách căn trên bản đồ gửi offset trong thân, không gắn hậu tố vào đường dẫn; vòng phân trang có trần (ZC23)",
+      "bat_khi": "Danh sách căn S02 trên bản đồ lấy đủ trang kế; vòng phân trang có trần",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp, hồ sơ _acceptance/s02-map-listings-trang-ke.",
+      "vung": [
+        "collector/src/collectors",
+        "collector/src/test"
+      ]
+    },
+    {
+      "ma": "ZC24",
+      "slug": "thu-duoi-s06-dia-chi-nguon-tu-cau-hinh",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC24"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Bộ thu đuôi S06 đọc địa chỉ nguồn từ cấu hình trên máy thu, không có tên miền nguồn trong mã",
+      "bat_khi": "Quét mã thu đuôi S06: 0 tên miền nguồn thật trong kho",
+      "vi_sao": "Nạp bù 29/11 — Ngoài-5 của ZC17, Mạnh «mở hợp đồng mới» 27/11; GS cấp ZC24.",
+      "vung": [
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "ZC25",
+      "slug": "nap-lai-raw-s03-chiu-ngat",
+      "dot": "nap-bu-2911",
+      "nhom": "collector",
+      "phu": [
+        "ZC25"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Nạp lại raw S03 chịu được ngắt giữa chừng, chạy lại tiếp đúng chỗ dừng",
+      "bat_khi": "Ngắt lượt nạp lại giữa chừng rồi chạy lại: số bài và ảnh bằng lượt không ngắt",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 02:50Z (Ngoài-1, 4, 5 của ZC20 + ca DB AC-1 qua sapXepReplay; làn ZCode); rào không replay raw S03 từ state 0 tới khi ZC25 gộp.",
+      "vung": [
+        "scripts",
+        "pipeline"
+      ]
+    },
+    {
+      "ma": "ZC26",
+      "slug": "s06-thu-duoi-snapshot-hong-khong-chan",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC26"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Bản thu đuôi S06 hỏng không còn chặn hàng đợi nạp của vùng — wrapper bỏ qua có ghi dấu, không xoá, không sửa raw",
+      "bat_khi": "Bản thu đuôi S06 hỏng bị bỏ qua có ghi dấu; hàng đợi nạp của vùng đi tiếp",
+      "vi_sao": "Nạp bù 29/11 — mã đã cấp (dãy U2), hồ sơ _acceptance/s06-thu-duoi-snapshot-hong-khong-chan.",
+      "vung": [
+        "scripts"
+      ]
+    },
+    {
+      "ma": "ZC27",
+      "slug": "thu-duoi-s06-wrapper-mot-phien",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC27"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Wrapper thu đuôi S06 chạy một phiên mỗi lúc, lượt sau không chồng lượt trước",
+      "bat_khi": "Hai lượt lịch chồng nhau: lượt sau thoát sạch, không có hai bộ thu cùng chạy",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 28/11 (U2).",
+      "vung": [
+        "scripts/thu-duoi-s06.sh",
+        "scripts/thu-duoi-s06.test.mjs",
+        "pipeline/scripts/thu-duoi-*.test.mjs",
+        "pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs"
+      ]
     }
   ],
   "chan_troi": [
@@ -8400,6 +10619,26 @@
         "TT6"
       ],
       "mo_lai_khi": "ZV báo XONG nhánh lõi lịch thu đuôi và Mạnh cho phép job nền mới"
+    },
+    {
+      "ma": "HT29",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Bản chép DB cho máy phát triển có thêm ranh giới OSM (stg_osm_boundaries)",
+      "ly_do": "Cắt 25/11 đứng sau HT18; Mạnh «Cắt cả hai» HT18, HT25 ngày 26/11, đường chép thay bằng HT32",
+      "mo_lai_khi": "HT32 giao mà bản chép thiếu ranh giới OSM",
+      "phu": [
+        "HT29"
+      ]
+    },
+    {
+      "ma": "HT41",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Bộ giải gói của kho chọn đúng bản kit đã cài, không tự chọn kit 3.1.1",
+      "ly_do": "GS 27/11: gửi kit và quyết nhận bản 3.x, không làm giữa đợt; mọi lệnh kit chạy bằng 2.37.0",
+      "mo_lai_khi": "Đợt dot0-cam-mau đóng và chủ kho quyết nhận kit 3.x",
+      "phu": [
+        "HT41"
+      ]
     }
   ],
   "da_bac": [
@@ -8494,6 +10733,18 @@
     {
       "ma": "GC1G",
       "ly_do": "gộp vào GT10, đợt pheu-s03-1911"
+    },
+    {
+      "ma": "HT18",
+      "ly_do": "Mạnh «Cắt cả hai» 26/11 09:21Z (phiên GS): bản chép đã lọc cho máy phát triển; thay bằng HT32"
+    },
+    {
+      "ma": "HT22",
+      "ly_do": "Đóng «không build, đã đo» 25/11 01:47Z: 0 tệp JXL thật trên đĩa 10–25/11"
+    },
+    {
+      "ma": "HT25",
+      "ly_do": "Mạnh «Cắt cả hai» 26/11 09:21Z (phiên GS): đẩy bản chép sang máy phát triển; thay bằng HT32"
     }
   ]
 }
