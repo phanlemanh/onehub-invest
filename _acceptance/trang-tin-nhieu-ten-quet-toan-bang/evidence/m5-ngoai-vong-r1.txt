@@ -1,0 +1,11 @@
+PB22 S4 vòng 1 trên M5 ＠fa40335fd118dc3033b65aba65e769865c2ef8bb — E1 chạy lại sau vòng để lấy số (bản tóm tắt của kit chỉ giữ «đạt»), bản chép DB oneinvest 28/11 08:58Z:
+Lệnh: bash db/db-thu.sh oneinvest_suite_pb22do --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/do-truy-van.mjs
+do-truy-van: tin offer_b6df0ed1d02fdedd
+trang-tin·mac-dinh: dòng vào gom nhóm 114 (trước 159322), 64.5 ms (trước 165.6), sort quicksort (trước quicksort)
+trang-tin·4MB: dòng vào gom nhóm 114 (trước 159322), 73.1 ms (trước 163.3), sort quicksort (trước external merge)
+so-sanh·mac-dinh: dòng vào gom nhóm 396 (trước 159322), 60.2 ms (trước 189.8), sort quicksort (trước quicksort)
+so-sanh·4MB: dòng vào gom nhóm 396 (trước 159322), 44.4 ms (trước 195.0), sort quicksort (trước external merge)
+do-truy-van: đạt
+__EXIT=0
+→ cả bốn ô: sau ≤ 0,5 × trước và < 1000 ms; ở work_mem 4MB sort quicksort (trước external merge).
+Soát fa40335fd-20261129T010144 do GS báo (app chỉ QV-AC-5; pipeline, agent, data-api, scripts xanh) — không có trong kho soát của phiên chấm này, không tự đối chiếu được.
