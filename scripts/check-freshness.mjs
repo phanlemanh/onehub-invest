@@ -7,7 +7,9 @@
  * Định nghĩa độ tươi nằm ở `scripts/lib/freshness.mjs` — mỗi mã đọc bảng nạp thật của nó và tính tuổi theo
  * GIỜ THU (không theo `captured_at` của bảng stg — importer ghi giờ nạp vào cột đó):
  *   S01 ≤ 8 ngày   airbnb_snapshots.collected_at (mọi luồng thu của S01 gộp lần mới nhất)
- *   S02 ≤ 35 ngày  airdna_markets.captured_at (giờ tải của lần thu)
+ *   S02 hai ngưỡng (migration 140, HT48) airdna_markets.captured_at (giờ tải của lần thu):
+ *        nhịp 24 giờ đo thị trường MỚI NHẤT, cộng 12 giờ ân hạn — quá 36 giờ là «lỡ nhịp» (một đêm thu hỏng → đỏ sáng hôm sau);
+ *        SLO 8 ngày (192 giờ) đo thị trường CŨ NHẤT của vòng quay 43 thị trường — quá là «vòng quay cũ».
  *   S03 ≤ 3 ngày   airbnb_snapshots.collected_at của snapshot chứa bài S03 (stg_zalo_posts, tách khỏi S05 theo agent_id)
  *   S05 ≤ 96 giờ   airbnb_snapshots.collected_at của snapshot chứa bài S05 (stg_zalo_posts, agent_id của S05)
  *   S06 ≤ 36 giờ   airbnb_snapshots.collected_at của snapshot chứa tin stg_chotot_ads
@@ -15,6 +17,8 @@
  *   S10, S11 ≤ 8 ngày  airbnb_snapshots.collected_at của bản thu nguồn (chưa có bảng stg — đo mức bản thu)
  *   S04            không đo — địa giới đã thu xong (status completed)
  * Mỗi nguồn chỉ được đo ở thành phố nó thật sự có dữ liệu. Đầu ra chỉ mang mã S0x (SPL).
+ * Số giờ không nằm trong mã: nhịp là `source_registry.cadence_hours`, SLO là `source_registry.slo_hours`. `slo_hours` để
+ * trống (mọi mã trừ S02) nghĩa là SLO bằng nhịp — một ngưỡng, đo lần thu mới nhất.
  *
  * Dòng «Sao lưu ngoài máy» (hồ sơ sao-luu-ma-hoa-b2): đọc tệp trạng thái của scripts/sao-luu-ngoai-may.sh — quá 36 giờ, lượt
  * cuối lỗi, hay đã bật (có tệp xác nhận) mà chưa có lượt nào → thoát 1; chưa bật → chỉ in một dòng thông tin. Mảng --json giữ
@@ -59,6 +63,14 @@ function parseArgs(argv) {
   return opt;
 }
 
+/** Dòng lỗi khi lệnh không chạy được (HT48 AC-10, gom ý PR #528): lỗi kết nối gộp (AggregateError, vd `localhost` phân giải
+ *  ::1 và 127.0.0.1) có `message` rỗng — in mã lỗi, rồi từng lỗi con một dòng, để lượt thoát 1 không in một dòng trống. */
+export function moTaLoi(e) {
+  const ma = e?.code || e?.errors?.[0]?.code || e?.message || String(e);
+  const con = Array.isArray(e?.errors) ? e.errors.map((x) => `  ${x?.message || x?.code || String(x)}`) : [];
+  return [`check-freshness: không chạy được — ${ma}`, ...con];
+}
+
 async function main() {
   const opt = parseArgs(process.argv.slice(2));
   // Root repo không có node_modules — resolve pg từ app/ (CJS interop)
@@ -90,7 +102,7 @@ async function main() {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
-    console.error(e.message ?? e);
+    for (const l of moTaLoi(e)) console.error(l);
     process.exit(1);
   });
 }

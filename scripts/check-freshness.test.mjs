@@ -1123,3 +1123,111 @@ describe("HT48-AC-6 sổ thiếu cột", () => {
       await assert.rejects(mod.readFreshness(gia), { message: "source_registry chưa có cột cadence_hours — áp migration 122" }, ten);
   });
 });
+
+// HT48-AC-7: CLI thật trên sổ chỉ có S02 — dòng lỡ nhịp, --json, webhook, chuỗi canh.
+describe("HT48-AC-7 CLI S02 lỡ nhịp", () => {
+  let bodies = [];
+  let hook = null;
+  before(async () => {
+    hook = createServer((req, res) => {
+      let b = "";
+      req.on("data", (d) => { b += d; });
+      req.on("end", () => { bodies.push(b); res.end("ok"); });
+    });
+    await new Promise((r) => hook.listen(0, "127.0.0.1", r));
+  });
+  after(() => hook?.close());
+  const url = () => `http://127.0.0.1:${hook.address().port}/`;
+  const DONG = "S02/vn: quá hạn — lỡ nhịp: thị trường mới nhất 37 giờ (nhịp 24 + 12)";
+
+  test("HT48-AC-7 CLI thật S02 37 giờ: thoát 1, dòng lỡ nhịp, --json stale cùng reason, webhook một body, chuỗi canh vắng", async (t) => {
+    if (needDb(t)) return;
+    bodies = [];
+    const { reg, txt, js } = await withSchema(s02Fixture([37, 100]), async (s) => ({
+      reg: (await client.query(`SELECT real_name, source_ids FROM "${s}".source_registry`)).rows,
+      txt: await cli(s, [], { WEBHOOK_URL: url() }),
+      js: await cli(s, ["--json"]),
+    }));
+    assert.equal(txt.code, 1, `CLI chữ phải thoát 1 khi S02 lỡ nhịp\n${txt.stderr}`);
+    assert.equal(js.code, 1, "CLI --json phải thoát 1");
+    assert.ok(txt.stderr.split("\n").includes(DONG), `stderr thiếu dòng lỡ nhịp:\n${txt.stderr}`);
+    const s02 = JSON.parse(js.stdout).filter((r) => r.code === "S02" && r.city === "vn");
+    assert.deepEqual(s02.map((r) => [r.status, r.ageHours, r.sloHours]), [["stale", 37, 36]]);
+    assert.equal(`S02/vn: quá hạn — ${s02[0].reason}`, DONG, "--json mang cùng lý do với dòng chữ");
+    assert.equal(bodies.length, 1, `webhook phải nhận đúng một body, nhận ${bodies.length}`);
+    assert.ok(JSON.parse(bodies[0]).text.split("\n").includes(DONG), "body webhook thiếu dòng lỡ nhịp");
+    assert.ok(reg.some((r) => r.real_name.startsWith(CANARY)) && reg.some((r) => r.source_ids.includes(IDS.S02[0])), "sổ phải mang chuỗi canh");
+    const ra = { stdout: txt.stdout + js.stdout, stderr: txt.stderr + js.stderr, webhook: bodies.join("\n") };
+    for (const [ten, text] of Object.entries(ra)) {
+      assert.ok(!text.includes(CANARY), `${ten} lộ real_name`);
+      assert.ok(!text.includes(IDS.S02[0]), `${ten} lộ source_id`);
+    }
+  });
+  test("HT48-AC-7 chiều đỏ: 36 giờ thoát 0, webhook không nhận", async (t) => {
+    if (needDb(t)) return;
+    bodies = [];
+    const r = await withSchema(s02Fixture([36, 100]), (s) => cli(s, [], { WEBHOOK_URL: url() }));
+    assert.equal(r.code, 0, `S02 36 giờ còn trong ân hạn, CLI phải thoát 0\n${r.stderr}`);
+    assert.equal(bodies.length, 0, "webhook không được nhận gì khi mọi ô tươi");
+  });
+});
+
+// HT48-AC-10 (gom ý PR #528): không tới DB → dòng lỗi có mã và từng lỗi con, không dòng trống.
+const { moTaLoi } = await import("./check-freshness.mjs");
+function cliUrl(url) {
+  return new Promise((resolve) => {
+    const c = spawn(process.execPath, [CLI], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG } });
+    let stderr = "";
+    c.stdout.resume();
+    c.stderr.on("data", (d) => { stderr += d; });
+    c.on("close", (code) => resolve({ code, stderr }));
+  });
+}
+async function congTrong() {
+  const { createServer: tao } = await import("node:net");
+  const s = tao();
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const p = s.address().port;
+  await new Promise((r) => s.close(r));
+  return p;
+}
+/** Lỗi của hàm in lỗi trên AggregateError message rỗng — mỗi mục nêu điều thiếu. */
+function loiConLoi(fn) {
+  const e1 = Object.assign(new Error("connect ECONNREFUSED ::1:5433"), { code: "ECONNREFUSED" });
+  const e2 = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:5433"), { code: "ECONNREFUSED" });
+  const dong = fn(Object.assign(new AggregateError([e1, e2], ""), { code: "ECONNREFUSED" }));
+  const out = [];
+  if (dong[0] !== "check-freshness: không chạy được — ECONNREFUSED") out.push(`dòng đầu «${dong[0]}»`);
+  for (const e of [e1, e2]) if (!dong.some((l) => l.trim() === e.message)) out.push(`thiếu lỗi con «${e.message}»`);
+  if (dong.some((l) => !l.trim())) out.push("có dòng trống");
+  return out;
+}
+describe("HT48-AC-10 không tới DB", () => {
+  test("HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống", async () => {
+    const cong = await congTrong();
+    const r = await cliUrl(`postgres://x:x@127.0.0.1:${cong}/x`);
+    assert.equal(r.code, 1);
+    const dong = r.stderr.split("\n").filter((l, i, a) => i < a.length - 1 || l !== "");
+    assert.match(dong[0], /^check-freshness: không chạy được — ECONNREFUSED$/, r.stderr);
+    assert.ok(dong.every((l) => l.trim()), `stderr có dòng trống:\n${r.stderr}`);
+    // localhost (::1 và 127.0.0.1) → lỗi gộp: mỗi lỗi con một dòng
+    const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`);
+    assert.equal(g.code, 1);
+    const gd = g.stderr.split("\n").filter(Boolean);
+    assert.match(gd[0], /^check-freshness: không chạy được — ECONNREFUSED$/, g.stderr);
+    for (const l of gd.slice(1)) assert.match(l, /^ {2}connect ECONNREFUSED /, `lỗi con sai khuôn:\n${g.stderr}`);
+    assert.deepEqual(loiConLoi(moTaLoi), []);
+  });
+  test("HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con»", async () => {
+    const src = readFileSync(CLI, "utf8");
+    const vong = 'Array.isArray(e?.errors) ? e.errors.map((x) => `  ${x?.message || x?.code || String(x)}`) : []';
+    assert.ok(src.includes(vong), "khuôn phá lệch mã nguồn");
+    const pha = src.replace(vong, "[]")
+      .replace('"./lib/freshness.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "freshness.mjs")).href))
+      .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href));
+    const f = path.join(SCRATCH, "check-freshness-bo-loi-con.mjs");
+    writeFileSync(f, pha);
+    const loi = loiConLoi((await import(pathToFileURL(f).href)).moTaLoi);
+    assert.ok(loi.length === 2 && loi.every((x) => x.includes("lỗi con")), `bản phá phải bị bắt ở lỗi con: ${loi.join(" | ")}`);
+  });
+});
