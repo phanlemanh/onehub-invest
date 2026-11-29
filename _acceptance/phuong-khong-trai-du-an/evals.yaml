@@ -15,7 +15,7 @@ evals:
     cmd: config:executors.test.pipeline
     layer: backend-effect
     paths: [db/migrations/143_phuong_khong_trai_du_an.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
-    expected: "exit 0; ca PKT-AC-2 chạy, ma trận viết trước G {phường ∈ Q, tỉnh Q} × dự án {một tỉnh P (hai phường), hai tỉnh P và R} không phường kế thừa: cột = {P, P, NULL, NULL}, nhãn ly_do trai-tinh-du-an với v = {P, P, null, null} và goc = G. Chiều đỏ: đột biến bỏ nhánh «về tỉnh dự án» → ghim «PKT-AC-2 tin trái tỉnh không về tỉnh dự án»."
+    expected: "exit 0; ca PKT-AC-2 chạy, ma trận viết trước G {phường ∈ Q, tỉnh Q} × dự án {một tỉnh P (hai phường), hai tỉnh P và R} không phường kế thừa: cột = {P, P, NULL, NULL}, nhãn ly_do trai-tinh-du-an với v = {P, P, null, null} và goc = G; thêm ca G phường ∈ Q + dự án một tỉnh P có HAI phường kế thừa khác nhau: cột = P, ghim «PKT-AC-2 trái tỉnh hai kế thừa không về tỉnh». Chiều đỏ: đột biến bỏ nhánh «về tỉnh dự án» → ghim «PKT-AC-2 tin trái tỉnh không về tỉnh dự án»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -23,7 +23,7 @@ evals:
     cmd: config:executors.test.pipeline
     layer: backend-effect
     paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/102_*.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
-    expected: "exit 0; ca PKT-AC-3 chạy, ma trận viết trước các tin không trái tỉnh: {phường cùng tỉnh khác W1, tỉnh đúng + một W1, tỉnh đúng + hai phường kế thừa, không dự án + G khác tỉnh, hai dự án gốc, dự án không khai area_ids, dự án trải hai tỉnh P và R với G là phường thuộc R, tin S06 khác tỉnh dự án}; chạy thân hàm mới và thân 102 (dựng trong cùng DB thử, rút nguyên văn từ tệp 102) trên hai bản sao cùng dữ liệu: tập (offer_id, area_id, field_provenance->'area_id') bằng nhau cho đủ 8 tin. Đối chứng dương: ít nhất một tin của ma trận AC-1 khác giữa hai thân. Chiều đỏ: đột biến so phường thay vì tỉnh cha → ghim «PKT-AC-3 tin cùng tỉnh bị đổi»."
+    expected: "exit 0; ca PKT-AC-3 chạy, ma trận viết trước các tin không trái tỉnh: {phường cùng tỉnh khác W1, tỉnh đúng + một W1, tỉnh đúng + hai phường kế thừa, G trống + không phường kế thừa, G trống + hai phường kế thừa, G trống + một W1, không dự án + G khác tỉnh, hai dự án gốc, dự án không khai area_ids, dự án trải hai tỉnh P và R với G là phường thuộc R, tin S06 khác tỉnh dự án}; chạy thân hàm mới và thân 102 (dựng trong cùng DB thử, rút nguyên văn từ tệp 102) trên hai bản sao cùng dữ liệu: tập (offer_id, area_id, field_provenance->'area_id') bằng nhau cho đủ 11 tin; ba ca G trống có ghim riêng «PKT-AC-3 tin G trống bị coi là trái tỉnh». Đối chứng dương: ít nhất một tin của ma trận AC-1 khác giữa hai thân. Chiều đỏ: đột biến so phường thay vì tỉnh cha → ghim «PKT-AC-3 tin cùng tỉnh bị đổi»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -31,7 +31,7 @@ evals:
     cmd: config:executors.test.pipeline
     layer: backend-effect
     paths: [db/migrations/143_phuong_khong_trai_du_an.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
-    expected: "exit 0; ca PKT-AC-4 chạy: sau lượt AC-1/AC-2, rút project_node_id của tin A (đã đổi phường) và đổi area_ids dự án của tin B sang tỉnh Q; phân xử lại → cột A = G_A, cột B = G_B, field_provenance không còn khoá area_id ở cả hai; phân xử lần ba → resolve_offer_area_du_an trả 0. Chiều đỏ: đột biến bỏ gỡ nhãn → ghim «PKT-AC-4 cột không trở về giá trị nguồn»."
+    expected: "exit 0; ca PKT-AC-4 chạy: sau lượt AC-1/AC-2, rút project_node_id của tin A (đã đổi phường) và đổi area_ids dự án của tin B sang tỉnh Q; thêm tin C (dự án trải hai tỉnh P, R; G_C phường ∈ Q; đã để trống, nhãn v null). Phân xử lần hai trước khi gỡ: resolve_offer_area_du_an trả 0, nhãn của A, B, C (goc, v, ly_do) không đổi, cột C vẫn NULL. Rồi gỡ: phân xử lại → cột A = G_A, cột B = G_B, cột C = G_C, field_provenance không còn khoá area_id ở cả ba; phân xử lần ba → trả 0. Chiều đỏ thứ hai: đột biến so v bằng «=» thay vì IS NOT DISTINCT FROM → ghim «PKT-AC-4 tin để trống mất giá trị gốc». Chiều đỏ: đột biến bỏ gỡ nhãn → ghim «PKT-AC-4 cột không trở về giá trị nguồn»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -61,5 +61,5 @@ evals:
     criterion: AC-8
     executor: judgment
     inputs: [_acceptance/phuong-khong-trai-du-an/ap-may-thu/README.md, _acceptance/phuong-khong-trai-du-an/ap-may-thu/chay-thu.md]
-    question: "Hồ sơ áp có đủ năm thứ: lệnh áp, số chạy thử ROLLBACK trên DB máy thu (trái tỉnh trước và sau, số tin có khu vực trước và sau, ô Định vị trước và sau, thời gian phân xử toàn S03 trước và sau), sao lưu trước, cách lùi (có ghi đã chạy trên DB thử và kết quả), lệnh kiểm sau; và số trái tỉnh sau trong chạy thử có bằng 0 không?"
+    question: "Hồ sơ áp có đủ năm thứ: lệnh áp, số chạy thử ROLLBACK trên DB máy thu (trái tỉnh trước và sau, số tin có khu vực trước và sau, ô Định vị trước và sau, thời gian phân xử toàn S03 trước và sau), sao lưu trước, cách lùi (có ghi đã chạy trên DB thử và kết quả), lệnh kiểm sau; và số trái tỉnh sau trong chạy thử có bằng 0 không, và thời gian phân xử toàn S03 sau có không quá thời gian trước cộng 25% không?"
     evidence_required: [run_id, verdict, rationale]

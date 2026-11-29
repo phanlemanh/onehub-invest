@@ -33,12 +33,12 @@ Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại g
 2. Tin **S03**, có đúng một dự án gốc (cùng định nghĩa view `offer_project` 105: các bài của tin có phát biểu `project_node_id` sống,
    quy về nút `project` gốc; một gốc = một dự án), dự án khai ít nhất một mã vùng, và tỉnh của G **không** thuộc tập tỉnh của dự án →
    «trái tỉnh»:
-   - có đúng một phường kế thừa (luật 102) → cột = phường ấy;
-   - không có phường kế thừa (hay có hai), dự án nằm trọn một tỉnh → cột = tỉnh ấy (Hỏi-1);
+   - có đúng một phường kế thừa (luật 102) → cột = phường ấy (Hỏi-1);
+   - không có phường kế thừa (hay có hai), dự án nằm trọn một tỉnh → cột = tỉnh ấy (Hỏi-2);
    - còn lại → cột trống.
    Nhãn `field_provenance->'area_id'` = `{method: registry_inherit, tier: inferred, nguon: du-an, goc: G, v: <cột mới>, ly_do:
    'trai-tinh-du-an'}` (`v` NULL khi cột trống).
-3. Tỉnh của G cùng tỉnh dự án → luật 102 không đổi (G là phường thì giữ, kể cả khác phường kế thừa — Hỏi-2).
+3. Tỉnh của G cùng tỉnh dự án → luật 102 không đổi (G là phường thì giữ, kể cả khác phường kế thừa — Hỏi-3).
 4. Tin không có dự án, tin xung đột, dự án không khai vùng, nguồn khác S03 → luật 102 không đổi.
 5. Gỡ dự án hay dự án đổi tỉnh khớp G → lượt phân xử kế trả cột về G, gỡ nhãn (đường `la_nhan` của 099 đã làm đúng việc này vì
    `goc` = G).
@@ -68,16 +68,23 @@ Cloud: chỉ cột `area_id` của 28 tin đổi theo đường sync thường; 
 
 ## 5. Câu chỉ người có (Hỏi trên thẻ Cổng Phạm vi)
 
-- **Hỏi-1** — tin trái tỉnh không có phường kế thừa (8 tin Ocean Park 3): khuyên cột = tỉnh của dự án khi dự án nằm trọn một tỉnh,
-  nhãn «suy ra từ dự án». Lối khác: luôn để trống — 8 tin mất khu vực, rơi khỏi đếm «có phường/tỉnh» và giá theo tỉnh.
-- **Hỏi-2** — 43 tin có phường chữ bài khác phường của dự án nhưng cùng tỉnh: khuyên ngoài phạm vi (giữ như hôm nay), đo và xét ở hàng
+- **Hỏi-1** — 20 tin phường chữ bài trái tỉnh, có đúng một phường kế thừa: khuyên cột = phường kế thừa, nhãn «suy ra từ dự án» (cùng
+  luật Q9 đã dùng cho tin chỉ tới tỉnh). Lối khác: để trống — 20 tin mất phường.
+- **Hỏi-2** — tin trái tỉnh không có đúng một phường kế thừa (8 tin Ocean Park 3): khuyên cột = tỉnh của dự án khi dự án nằm trọn một
+  tỉnh, nhãn «suy ra từ dự án»; dự án nhiều tỉnh thì trống. Lối khác: luôn để trống — 8 tin mất khu vực, rơi khỏi đếm «có phường/tỉnh»
+  và giá theo tỉnh.
+- **Hỏi-3** — 43 tin có phường chữ bài khác phường của dự án nhưng cùng tỉnh: khuyên ngoài phạm vi (giữ như hôm nay), đo và xét ở hàng
   riêng — ranh phường của dự án sau sáp nhập 2025 chưa đủ tin cậy để đè phường chữ bài. Lối khác: gộp vào, đổi sang phường kế thừa —
   43 tin đổi phường dựa vào ranh phường của danh bạ.
+
+G trống không bao giờ là «trái tỉnh» (tỉnh của G không xác định): luật 102 giữ nguyên cho mọi tin G trống. So nhãn dùng
+`IS NOT DISTINCT FROM` (khuôn 099) để tin đã để trống (v rỗng) vẫn đọc được giá trị gốc ở lượt sau. Ngưỡng hiệu năng: phân xử toàn
+S03 sau không quá trước cộng 25%.
 
 ## 6. Ngoài phạm vi
 
 - Nguồn khác S03 (S05, S06).
-- Khác phường cùng tỉnh (Hỏi-2).
+- Khác phường cùng tỉnh (Hỏi-3).
 - Sửa bộ đọc phường của `transform-zalo` hay `market_codes` của nhóm: luật đứng ở bộ phân xử, nguồn ghi giữ nguyên (cột `phuong_raw`,
   G trong nhãn).
 - Giao diện mới cho lý do: bảng kiểm sẵn có của /ops/quality.
