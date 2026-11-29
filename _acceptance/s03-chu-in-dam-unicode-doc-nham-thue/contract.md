@@ -54,7 +54,9 @@ Given DB thử (ROLLBACK) với bài S03 tổng hợp: một bài bán in đậm
 «65m²», «‼», «…» cùng một tin thuê thường đã có từ lượt luật cũ,
 When chạy `runTransformZalo` luật cũ rồi luật PL46 hai lần,
 Then pha PL46: bài bán in đậm là tin bán giá tỷ, bài thuê in đậm thành tin thuê, câu tìm không thành tin; ba bài thường giữ đúng
-`offer_id`, loại, giá của pha luật cũ; `stg_zalo_posts.text` không đổi byte nào; lần chạy hai không đổi dòng nào.
+`offer_id`, loại, giá của pha luật cũ, trong đó ít nhất một bài thường đi nhánh khoá gom theo chữ (`text:`, test in tên nhánh);
+`stg_zalo_posts.text` không đổi byte nào; lần chạy hai không đổi dòng nào; đột biến «khoá gom băm chữ NFKC» thì ca đỏ gọi tên
+bài thường bị đổi `offer_id`.
 
 ### AC-6 — Khoanh về transform S03
 Given cùng bộ câu kiểu chữ của AC-1,
@@ -64,15 +66,23 @@ Then kết quả giống hệt trước PL46 (ghim): luật NFKC chỉ có hiệ
 ### AC-7 — Thước trên bản chép dữ liệu thật (cross-layer)
 Given bản chép DB máy thu (db-thu, ROLLBACK),
 When `pipeline/scripts/do-chu-in-dam.mjs --kiem` chạy hai lượt transform-zalo rồi 420 trên cùng bản chép (luật gốc, rồi PL46),
-Then ở lượt PL46: tin thuê S03 sống mà mọi bài là bài bán chữ kiểu (giá NFKC ≥ 1 tỷ, đếm bằng phép đếm riêng của thước) = 0;
-tin S03 sống tăng trong khoảng 40–140 so với lượt gốc (ước 89); số `offer_id` của tin chỉ gồm bài thường đổi ≤ 5; tin rò của
-thước PL42 không tăng; tin thuê «giá tốt» rò không tăng; in 20 tin mới chọn ngẫu nhiên (hạt giống cố định, SĐT đã che) để người
-đọc; vượt ngưỡng nào thì thoát 1 gọi tên ngưỡng.
+Then ở lượt PL46: tin thuê S03 sống có ÍT NHẤT MỘT bài bán chữ kiểu (giá NFKC ≥ 1 tỷ, đếm bằng phép đếm riêng của thước) = 0 —
+phủ cả 7 tin mọi bài là bài bán (ô D) lẫn tin trộn của ô E; tin thuê ORIGAMI 5,5 tr/tháng của Treo-9 (bài thuê `68758fbd…`) chỉ
+còn bài thuê; tin S03 sống tăng trong khoảng 40–140 so với lượt gốc (ước 89); bài S03 chữ kiểu là Yêu cầu trong khoảng 250–330
+(ước 307); ba bài của ô G không còn trong tin nào; số `offer_id` của tin chỉ gồm bài thường đổi ≤ 5; tin rò của thước PL42 không
+tăng; tin thuê «giá tốt» rò không tăng; in 20 tin mới chọn ngẫu nhiên (hạt giống cố định, SĐT đã che) để người đọc; vượt ngưỡng
+nào thì thoát 1 gọi tên ngưỡng.
 
 ### AC-8 — Không hồi quy
 Given cây sau sửa,
 When chạy test luật loại tin hiện có, test PL42, PL43, PL44, test diện tích NFKC của `doc-so-m2-bi-sot`, và hai nửa suite pipeline,
 Then xanh, và các tệp test cũ không đổi kỳ vọng nào so với merge-base (chỉ được thêm ca).
+
+### AC-9 — Nhánh bài trên Ops theo Hỏi-1
+Given bộ câu kiểu chữ của AC-1,
+When (lối «Thêm» của Hỏi-1) `nhanhBaiS03` của `pipeline/lib/nhanh-bai-s03.mjs` xếp nhánh từng câu,
+Then nhánh bằng đúng nhánh transform S03 đọc NFKC ở cả 50 câu, và dòng quyết nhánh của tệp giống nguyên văn merge-base (ghim
+DF6-AC-1); lối «Giữ» của Hỏi-1 thì AC này thay bằng: mục Notes của hợp đồng có dòng Known limits nêu số 1.565 bài lệch nhánh.
 
 ## Coverage
 
@@ -80,7 +90,7 @@ Then xanh, và các tệp test cũ không đổi kỳ vọng nào so với merge
   toàn khổ 3 [AC-1]
 - Trục B — trường đọc: loại 558 bài đổi · giá 890 · PN 951 · SĐT 565 · DT 1 (đã NFKC từ 05/11) [AC-1, AC-2, AC-3]
 - Trục C — nhánh kết quả: bán bị thành thuê (ô D, 7 tin) [AC-2, AC-7] · thuê rơi (ô A, 473 bài) [AC-3, AC-7] · bán rơi (ô B,
-  72 bài) [AC-7] · câu tìm (ô C, G) [AC-4, AC-7] · không đổi (ô E, F, H) [AC-7]
+  72 bài) [AC-7] · câu tìm (ô C, G) [AC-4, AC-7] · không đổi (ô E, F, H) [AC-7] · nhánh trên Ops [AC-9]
 - Trục D — đối chứng: bài thường (5 / 276.219 đổi) [AC-5, AC-7] · chữ lưu [AC-5] · đường gọi khác của `parsePost` [AC-6] ·
   hồi quy [AC-8]
 - Bảng phủ ca đếm từ DB máy thu, cột «ai đọc phía sau»: design doc. Không chạy skill quét hình thái: sổ `descope`.
@@ -94,9 +104,10 @@ Then xanh, và các tệp test cũ không đổi kỳ vọng nào so với merge
 
 ## Đường đo
 
-- Ô DB một: tin thuê S03 sống mà mọi bài là bài bán chữ kiểu, giá NFKC ≥ 1 tỷ: 7 → 0 ← AC-7.
+- Ô DB một: tin thuê S03 sống mà mọi bài là bài bán chữ kiểu, giá NFKC ≥ 1 tỷ: 7 → 0 ← AC-7 (tập con của ô bốn).
 - Ô DB hai: tin S03 sống tăng khoảng 89 (khoảng nhận 40–140) — tăng ĐÚNG, là tin rơi thu lại ← AC-7.
-- Ô DB ba: bài S03 chữ kiểu là Yêu cầu 31 → ~307 ← AC-7.
+- Ô DB ba: bài S03 chữ kiểu là Yêu cầu 31 → ~307 (nhận 250–330) ← AC-7.
+- Ô DB bốn: tin thuê S03 sống có ít nhất một bài bán chữ kiểu → 0, kể cả tin ORIGAMI của Treo-9 ← AC-7.
 - Rào: tin rò PL42 và tin thuê «giá tốt» rò không tăng; `offer_id` của tin bài thường đổi ≤ 5 ← AC-7.
 
 ## Notes
