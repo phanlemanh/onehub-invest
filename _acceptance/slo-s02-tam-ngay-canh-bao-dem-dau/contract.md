@@ -68,6 +68,11 @@ làn ZCode) — ngoài vòng này (Hỏi-1).
   When người vận hành đọc, Then biết S02 có hai ngưỡng (nhịp 24 giờ đo thị trường mới nhất + ân hạn 12 giờ, SLO 8 ngày đo thị
   trường cũ nhất), `slo_hours` NULL nghĩa là SLO = nhịp, và lời «S02 ≤ 35 ngày» không còn ở chỗ nào trong ba tệp. (judgment)
 
+- **AC-10** Given `DATABASE_URL` trỏ một cổng không ai nghe trên 127.0.0.1 (lỗi kết nối gộp, `message` rỗng), When chạy CLI
+  thật `node scripts/check-freshness.mjs`, Then thoát 1 và stderr có dòng «check-freshness: không chạy được — <mã lỗi>» cùng
+  từng lỗi con trên một dòng riêng, không dòng trống; chiều đỏ: bỏ phần in lỗi con thì ca đỏ, thông điệp nêu «lỗi con». (Gom ý
+  phần `check-freshness.mjs` của PR #528 `fix/mac-mini-script-kiem`, để khi hồ sơ này gộp thì #528 không còn gì ở tệp này.)
+
 ## Coverage
 
 Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và thước:
@@ -78,7 +83,7 @@ Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và th�
 - Trục B — vị trí tuổi so với ngưỡng: dưới · đúng biên · trên, cho cả nhịp (35/36/37, AC-2) và SLO (191/192/193, AC-3).
 - Trục C — lớp bị phá: cột mới thiếu (AC-6) | ràng buộc cột (AC-1) | câu đo sai cực (AC-3 chiều đỏ) | ân hạn sai (AC-2 chiều
   đỏ) | hai bản lệch (AC-5) | mã khác bị kéo theo (AC-4).
-- Trục D — bề mặt: migration (AC-1) | hàm (AC-2..AC-6) | CLI + webhook + SPL (AC-7) | dữ liệu thật (AC-8) | tài liệu (AC-9).
+- Trục D — bề mặt: migration (AC-1) | hàm (AC-2..AC-6) | CLI + webhook + SPL (AC-7) | dữ liệu thật (AC-8) | tài liệu (AC-9) | không tới DB (AC-10).
 - Trục E — người đọc phía sau: CF và BC qua `isBad` (AC-7) | OPS qua bản app (AC-5) | facts lên cloud qua bản CLI
   (`push-ops-facts` gọi `readFreshness`, AC-2..AC-4) [CE chưa kiểm chứng: khối `freshness` trên cloud chỉ đọc lại sau áp].
 
@@ -98,4 +103,5 @@ Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và th�
 
 ## Notes
 
+- PR #528 (`fix/mac-mini-script-kiem`, chưa gộp) sửa cùng chỗ in lỗi của `scripts/check-freshness.mjs`: ý ấy vào AC-10; phần `scripts/check-db-autostart.sh` của #528 không thuộc hồ sơ này.
 - Áp lên máy thu: `ho-so-ap.md` (lệnh áp, số chạy thử = AC-8, sao lưu trước, cách lùi, lệnh kiểm sau). Thứ tự: áp 140 trước khi checkout chính kéo main.
