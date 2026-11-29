@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5de06d01281241ba7ed62b646f888ec37da286c9
+verified_commit: fb9907fcdb65ac254ea33ffd3bc8181c097c2b8c
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -157,3 +157,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1–E7 đều đạt, các lệnh suite hồi quy xanh; verdict PASS.
+
+### Re-pin lần 1 — 2026-11-29, do DA66 ghim lại sau ký, đỉnh đã gộp DN1 c9a832bc7 và NB13 af477b3cb
+run_id: repin-20261129T130201Z-52891
+sha: fb9907fcdb65ac254ea33ffd3bc8181c097c2b8c · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
