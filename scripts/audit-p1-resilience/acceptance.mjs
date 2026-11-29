@@ -339,10 +339,14 @@ async function modeL5bDb() {
 const IMPORT_STUBS = [...STUB_NAMES, "psql"];
 const DU_LIEU = /^(pipeline\/logs\/|collector\/|\.env$)/;
 
-/** Xếp mọi lần `$ROOT` của văn bản script vào lớp. Trả { lop: {thu_vien, buoc, cd_tsx, du_lieu}, tong, loi: [] }. */
+/** Xếp mọi lần `$ROOT` của văn bản script vào lớp. Trả { lop: {thu_vien, buoc, cd_tsx, du_lieu, module_tuy_chon}, tong, loi: [] }.
+ *  module_tuy_chon (vòng 3, GS phán 29/11): đường .mjs có kiểm tồn tại `-f "$ROOT/x.mjs"` và phép gán `TEN="$ROOT/x.mjs"` trỏ ĐÚNG
+ *  đường đã kiểm (nạp động, vd bước bù ảnh S03 từ #561). Sandbox không dựng tệp — nhánh chạy như checkout chưa có module. Gán mà
+ *  đường ấy không có `-f` nào trong script → lỗi gọi tên. */
 export function phanLop(src) {
-  const lop = { thu_vien: [], buoc: [], cd_tsx: [], du_lieu: [] };
+  const lop = { thu_vien: [], buoc: [], cd_tsx: [], du_lieu: [], module_tuy_chon: [] };
   const loi = [];
+  const kiemTon = new Set([...src.matchAll(/-f\s+"\$ROOT\/([^"$]*\.mjs)"/g)].map((m) => m[1]));
   const tong = (src.match(/\$ROOT/g) ?? []).length;
   let daXep = 0;
   src.split("\n").forEach((dong, i) => {
@@ -361,6 +365,10 @@ export function phanLop(src) {
         const t = sau.match(/^\s*&&[^;)]*\bnode\b[^;)]*--import tsx\s+([\w./-]+\.ts)\b/);
         if (t) lop.cd_tsx.push(`${duong}/${t[1]}`);
         else loi.push(`dòng ${i + 1}: cd "$ROOT/${duong}" theo sau không phải node --import tsx <tệp>.ts — dạng gọi thước không nhận`);
+      } else if (/-f\s+$/.test(truoc) && /\.mjs$/.test(duong)) lop.module_tuy_chon.push(duong);
+      else if (/(^|[\s;])[A-Za-z_][A-Za-z0-9_]*=$/.test(truoc) && /\.mjs$/.test(duong)) {
+        if (kiemTon.has(duong)) lop.module_tuy_chon.push(duong);
+        else loi.push(`dòng ${i + 1}: gán "$ROOT/${duong}" mà script không kiểm tồn tại (-f) đường ấy — module tuỳ chọn phải có -f`);
       } else if (DU_LIEU.test(duong)) lop.du_lieu.push(duong);
       else loi.push(`dòng ${i + 1}: "$ROOT/${duong}" không xếp được vào lớp nào`);
       daXep++;
@@ -584,6 +592,10 @@ function modeImportDaily() {
   check(cdLa.code === 3 && cdLa.loi.some((l) => l.includes('cd "$ROOT/pipeline"')), `AC-9: dạng cd tương đối không tsx → thoát 3 gọi tên (${cdLa.loi?.[0] ?? `exit ${cdLa.code}`})`);
   const binLa = importSandbox({}, { chen: [': "$ROOT/khong-xep-duoc.bin"'] });
   check(binLa.code === 3 && binLa.loi.some((l) => l.includes("khong-xep-duoc.bin")), `AC-9: đường không xếp được → thoát 3 gọi tên (${binLa.loi?.[0] ?? `exit ${binLa.code}`})`);
+  // Lớp module tuỳ chọn (vòng 3): dương — script thật có ≥ 1 đường lớp này và mỗi đường gán đều có -f; đỏ — gán không -f → thoát 3.
+  check(pl.lop.module_tuy_chon.length > 0 && ok.code === 0, `AC-9: lớp module tuỳ chọn nhận ${pl.lop.module_tuy_chon.length} lần $ROOT của script thật, ca đường xanh vẫn xanh`);
+  const modLa = importSandbox({}, { chen: ['KHONG_KIEM="$ROOT/pipeline/khong-kiem.mjs"'] });
+  check(modLa.code === 3 && modLa.loi.some((l) => l.includes("khong-kiem.mjs") && l.includes("-f")), `AC-9: gán module không kiểm tồn tại → thoát 3 gọi tên (${modLa.loi?.[0] ?? `exit ${modLa.code}`})`);
 
   const gitSau = spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout;
   check(gitTruoc === gitSau, "AC-8: cây kho thật không đổi sau mọi ca (git status --porcelain như nhau)");
