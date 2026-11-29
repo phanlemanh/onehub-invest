@@ -3,13 +3,13 @@
 Thiết kế ở `docs/superpowers/specs/2026-11-29-sync-cloud-swap-vuot-tran-cong-mgmt-design.md`.
 - Mạnh duyệt Cổng Phạm vi lúc 00:04:59Z.
 - Hỏi-1 «Có, cho tạo» lúc 00:28Z.
-- T3: kế hoạch này chờ Cổng 1.5.
+- T3: Mạnh duyệt Cổng 1.5 ngày 29/11 («duyệt kế hoạch, kèm hai chỉnh»).
 
 ## Thứ tự và rào
 
 - **Bước 0** gọi cloud. Mỗi lời gọi đi trong một cửa sổ: lượt sync trước đã có dòng kết thúc, và còn ít nhất 12′ trước lượt kế.
-- **Không chồng với phép đo sau áp của HT26.** Lệnh canh HT26 chạy ngay sau lượt «sync xong» đầu tiên, nên bước 0 chỉ dùng cửa sổ của
-  lượt KẾT THÚC BẰNG 524.
+- ~~Không chồng với phép đo sau áp của HT26~~ — bỏ ở Cổng 1.5 (Mạnh 29/11): HT26 đã áp và đo xong (#597). Bước 0 dùng bất kỳ
+  cửa sổ nào đủ luật cửa sổ ở trên.
 - **Mã:** Task 1–4 chỉ chạy ở máy, trên DB thử (`db/db-thu.sh`).
 - **Không DDL cloud ngoài hai câu Mạnh cho:**
   - bước thử `CREATE ROLE … BYPASSRLS` + ROLLBACK (Task 0b);

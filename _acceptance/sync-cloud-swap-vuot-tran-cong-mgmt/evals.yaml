@@ -62,7 +62,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht47_sau_ap
     status: not-run
-    expected: "chạy trong hồ sơ áp sau khi Mạnh cho lời áp: cloud-sync.log có 'sync xong … leak gate PASS' và dòng tráo qua pooler + N s; max(swapped_at) > 2026-11-28 16:36:48Z (đọc ngoài cửa sổ tráo)"
+    expected: "chạy trong hồ sơ áp sau khi Mạnh cho lời áp: cloud-sync.log có 'sync xong … leak gate PASS' và dòng tráo qua pooler + N s; max(swapped_at) > mốc đọc ngay trước khi áp, ghi trong hồ sơ áp (đọc ngoài cửa sổ tráo; Mạnh sửa ở Cổng 1.5 29/11)"
     paths: [pipeline/sync-cloud.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10

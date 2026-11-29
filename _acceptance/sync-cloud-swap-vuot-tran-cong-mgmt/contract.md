@@ -62,7 +62,8 @@ xem `design_doc`.
   từng bảng sau tráo bằng nhau (số dòng và băm như `sao-luu.mjs`). Leak gate sau tráo PASS ở cả hai.
 - AC-9: Given áp lên cloud xong (migration, mật khẩu, khoá trong `cloud.env`), When lượt launchd kế chạy, Then:
   - `cloud-sync.log` có `sync xong … leak gate PASS`, kèm dòng tráo qua pooler và thời gian tráo;
-  - `max(swapped_at)` mới hơn 16:36:48Z;
+  - `max(swapped_at)` mới hơn lần tráo cuối, đọc ngay trước khi áp (Mạnh sửa ở Cổng 1.5 ngày 29/11: mốc cũ 16:36:48Z đã bị lượt
+    01:29Z vượt nên không còn chứng gì);
   - đo sau áp, ngoài cửa sổ tráo.
 
 - AC-10: Given lệnh đặt mật khẩu cho `sync_swap`, When nó gửi lên cloud qua mgmt, Then:
