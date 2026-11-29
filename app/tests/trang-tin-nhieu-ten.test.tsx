@@ -1,4 +1,4 @@
-// trang-tin-nhieu-ten.test.tsx — PB22 (`_acceptance/trang-tin-nhieu-ten-quet-toan-bang`) E2: trang tin và tin so sánh đếm «nhiều tên»
+// trang-tin-nhieu-ten.test.tsx — PB22 (hồ sơ trang-tin-nhieu-ten-quet-toan-bang) E2: trang tin và tin so sánh đếm «nhiều tên»
 // chỉ cho người bán của dòng trả về mà kết quả từng tài khoản KHÔNG đổi. Chạy trên bản chép DB máy thu (db/db-thu.sh — dữ liệu thật
 // cộng một cụm tin cấy); định nghĩa gốc tính độc lập trên TRỌN bảng: tài khoản nhiều tên ⇔ ≥ OFFER_MANY_NAMES tên khác nhau trên mọi
 // tin của tài khoản, bỏ tên rỗng/«unknown». Ma trận 4 loại người bán của PHẦN TỬ trả về × 2 hàm; lỗi gom rồi báo một lần.
@@ -9,7 +9,9 @@ import { after, before, test } from "node:test"
 
 const url = process.env.DATABASE_URL ?? ""
 const tenDb = url.split("?")[0].split("/").pop() ?? ""
-if (!tenDb.includes("_suite_")) throw new Error(`PB22 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenDb || "trống"}»)`)
+// Ngoài CI chỉ chạy trên DB thử (db/db-thu.sh); CI có Postgres riêng dựng từ migration (cùng luật với db-thu.sh), tin thật ở đó
+// vắng nên các ô lấy từ tin cấy. Dòng cấy được xoá ở after().
+if (!tenDb.includes("_suite_") && process.env.CI !== "true") throw new Error(`PB22 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenDb || "trống"}»)`)
 
 let pool: typeof import("../src/lib/db").pool
 let offers: typeof import("../src/lib/offers-public")
@@ -48,7 +50,12 @@ before(async () => {
   await cay(id("m3"), PH2, M, "PB22 Tên C", 160)
 })
 after(async () => {
-  await pool.end()
+  try {
+    await sql(`DELETE FROM sale_offer_records WHERE offer_id LIKE $1`, [`offer_pb22${HAT}%`])
+    await sql(`DELETE FROM areas WHERE id = ANY($1)`, [[PH, PH2, TT]])
+  } finally {
+    await pool.end()
+  }
 })
 
 type Loai = "mot-ten" | "nhieu-ten" | "khong-ref" | "ten-unknown"
