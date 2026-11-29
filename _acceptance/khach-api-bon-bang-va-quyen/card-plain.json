@@ -1,0 +1,34 @@
+{
+ "feature_plain": "Dựng chỗ lưu khách của API dữ liệu trong cơ sở dữ liệu: bốn bảng (khách, thoả thuận, khoá, lượt dùng mỗi ngày) và một vai riêng cho API chỉ được đọc khách, thoả thuận, khoá và chỉ được ghi lượt dùng. Hàng này chỉ dựng trên máy thu và DB thử; đưa lên Supabase, triển khai và cấp khoá thật cần lời riêng của anh.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ có đúng bốn bảng với 33 cột như bản thiết kế (khách 9, thoả thuận 10, khoá 9, lượt dùng 5) — không cột nào giữ khoá thô."},
+  {"id": "AC-2", "p": "Sẽ chặn 16 kiểu dòng hỏng ngay ở cơ sở dữ liệu (lớp lạ, hạn mức 0 hay âm, hai thoả thuận cùng lúc cho một khách, khoá trùng, thu hồi không ghi ai thu hồi…), mỗi kiểu bị từ chối đúng ràng buộc; dòng hợp lệ vẫn chèn được."},
+  {"id": "AC-3", "p": "Sẽ cho vai của API đọc ba bảng khách và ghi bảng lượt dùng, ngoài ra không xoá, không sửa được gì — kiểm bằng quyền khai lẫn gọi thật (đếm lượt hai lần ra 2, sửa khoá bị từ chối)."},
+  {"id": "AC-4", "p": "Sẽ khoá hàng (RLS) trên bốn bảng và tước mọi quyền của hai vai công khai kiểu Supabase (anon, authenticated) — thử trong một giao dịch rồi huỷ, không để lại vai nào trên máy."},
+  {"id": "AC-5", "p": "Sẽ cho migration áp hai lần không lỗi, lược đồ mẫu của data-api có cùng bốn bảng, cùng ràng buộc và chỉ mục, rỗng; mọi đường API trên DB mẫu vẫn không trả 500, mọi bài kiểm data-api xanh."},
+  {"id": "AC-7", "p": "Sẽ chỉ sửa migration 141, tệp lùi, lược đồ mẫu data-api và hồ sơ của hàng; không đụng sync-cloud hay Supabase; đầu migration ghi lời «áp cloud cần lời riêng của Mạnh»; lùi dọn sạch, chỉ xoá vai khi không DB nào khác còn dùng."}
+ ],
+ "wont_do": [
+  {"id": "AC-6", "p": "Chặn trường hợp bài kiểm tự xanh khi lược đồ bị làm sai — bỏ ràng buộc băm khoá, cấp quyền xoá, thiếu bảng hay khoá chính ở lược đồ mẫu, bỏ policy, bỏ khối tước quyền anon, thêm cột khoá thô: bảy kiểu phá đều phải đỏ đúng chỗ."},
+  {"id": "OOS-1", "p": "Không áp lên Supabase (bảng, quyền vai, tài khoản đăng nhập) — cần lời riêng của anh."},
+  {"id": "OOS-2", "p": "Không cấp cho vai quyền đọc bảng dữ liệu (khu vực, tin rao…), không chuyển data-api sang đăng nhập bằng vai — việc của PB14/AH2."},
+  {"id": "OOS-3", "p": "Không đọc khoá trong data-api (PB14), không hạn mức và mã 429 (PB15), không trang Ops quản khách (PB16), không khối liên hệ người bán (PB18)."},
+  {"id": "OOS-4", "p": "Không sửa ROADMAP — GS cập nhật lúc gộp."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Không chạy quét hình thái: bốn bảng × cột, ràng buộc, quyền đã liệt trọn ở bản thiết kế và bảng phủ ca."},
+  {"i": 1, "p": "Bảng × cột: 33 cột — AC-1, AC-5."},
+  {"i": 2, "p": "Ràng buộc: 16 kiểu dòng hỏng cộng đối chứng dòng hợp lệ — AC-2."},
+  {"i": 3, "p": "Quyền vai API: 4 bảng × 5 quyền, bảng khác, gọi thật — AC-3."},
+  {"i": 4, "p": "Khoá hàng và vai công khai Supabase: có và không có anon, kèm đối chứng dương — AC-4."},
+  {"i": 5, "p": "Nơi áp: DB thử từ migration, lược đồ mẫu, áp hai lần, lùi — AC-5, AC-7."},
+  {"i": 6, "p": "Chiều đỏ: bảy kiểu phá — AC-6."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Chỗ đặt lớp và hạn mức (theo khách hay theo khoá) máy từng tự quyết bằng câu trích không đủ căn cứ — nay là câu Hỏi-3 cho anh, kèm lối khác và giá."},
+  {"i": 1, "p": "Cách băm khoá có ba lối đều sống — nay là câu Hỏi-4 cho anh; căn cứ khoá hàng đổi sang luật Supabase trong ROADMAP."},
+  {"i": 2, "p": "Bài kiểm tước quyền anon chưa có đối chứng dương — đã thêm: đặt quyền mặc định kiểu Supabase, thấy bảng thử có quyền trước khi áp, và thêm kiểu phá «bỏ khối tước quyền»."},
+  {"i": 3, "p": "Vai có phạm vi cả máy chủ DB, tạo và xoá vai có thể đụng DB khác — đã sửa: tạo anon trong giao dịch huỷ; lùi chỉ xoá vai khi không DB nào còn dùng."},
+  {"i": 4, "p": "Lược đồ mẫu chỉ so cột — đã thêm so ràng buộc và chỉ mục, và kiểu phá «bỏ khoá chính ở lược đồ mẫu»."}
+ ]
+}
