@@ -55,6 +55,8 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
   `~/dev/onehub-invest-zcode` — DUY NHẤT chạm gateway, `~/.openclaw`, launchd, collector API, `scripts/zalo-*.sh`) · **ZT** tin
   rao S01/S02/S05/S06 (`zt`, `~/dev/onehub-zt`) · **ZK** nguồn kho S07–S17 (`zk`, `~/dev/onehub-zk`). Một kênh, ba tên nhận;
   nhánh `zcode/zv-…|zt-…|zk-…`; LL vẫn là đầu mối duy nhất với cả ba.
+  **Từ 2026-11-29** (Mạnh chốt, ROADMAP §3 mục 68): S01 và S02 tạm tách khỏi ZT sang phiên ZCode thứ tư, tên kênh `s02`,
+  `~/dev/onehub-s02`; ZT giữ S05, S06. Phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc, không đổi launchd; nhập lại ZT khi thu ổn định.
 
 - **Máy M5** (Mạnh chốt 2026-11-24, mở nhỏ và đo một tuần; ROADMAP §3 mục 64): MacBook M5 là máy thực thi của làn Claude cho cổng
   Invest và API — `app/src/app/(app)/**`, `(marketing)/**`, `app/src/components/**` trừ `ops/`, `ui/`, `reui/`, `app/src/app/api/v1/**`
@@ -162,6 +164,15 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    đầy đủ ở máy thu, KHÔNG lên cloud — cùng chế độ đường đi với tầng A; bộ soát đường cloud đỏ khi cấy một dòng.
    **Giấy tờ người mua** (Mạnh chốt 2026-11-18 09:34Z, «Có, thêm vào» 09:53Z; ROADMAP §3 mục 46 QĐ1, hàng ZC12): hợp đồng đã ký và
    giấy tờ người mua chỉ ở kho riêng mã hoá trên máy thu; không cloud, không model, không cổng, không kênh.
+   **Tài khoản khách API không thuộc tầng A** (Mạnh chốt 2026-11-28 06:00Z, «Đồng ý», sửa đổi ADR-0007; ROADMAP §3 mục 65): tài
+   khoản khách API (tên tổ chức, người liên hệ, thoả thuận, khoá đã băm, lượt dùng) là dữ liệu của mặt điều khiển data-api, sống
+   trên cloud. Hồ sơ người dùng app (`user_events/user_profile`) vẫn tầng A. Lời này chưa phủ DDL, quyền role trên cloud, triển
+   khai và cấp khoá thật đầu tiên: mỗi việc cần lời riêng.
+   **Số người bán trong tin của data-api** (Mạnh chốt 2026-11-28 06:51Z, câu 7 sửa 06:53Z, sửa đổi lời 02/11 và ADR-0007; ROADMAP
+   §3 mục 65): khoá API có lớp L3 nhận tên, SĐT người bán và hồ sơ Zalo (có Zalo, tên hiển thị, ảnh đại diện) ngay trong tin. L2
+   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khoá. Cổng Invest giữ nút «Xem số».
+   Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
+   triển khai và cấp khoá thật đầu tiên.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
    **Thang tự chủ nấc 0–4** (Mạnh chốt 2026-11-21, ROADMAP §3 mục 61): mỗi loại việc gắn hay duyệt một nấc, lên nấc là chữ ký
@@ -216,6 +227,12 @@ không sửa tay, cập nhật bằng cách chép lại từ plugin. `PRODUCT-MA
   định gộp PR đủ điều kiện; áp lên DB máy thu đúng hồ sơ đã ký. Phiên hỏi cách làm, kẹt, lệch số hay tranh tài nguyên thì giám
   sát phán ngay kèm lý do và ghi sổ, không chuyển câu đó lên Mạnh và không để phiên tự chờ. Hiệu quả của mốc và lộ trình là
   trách nhiệm của giám sát. Danh sách «vẫn cần lời riêng của Mạnh» bên dưới không đổi.
+- **Giám sát là vai điều phối và chịu tải của cả hai máy** (Mạnh chốt 2026-11-29, ROADMAP §3 mục 67): gỡ vấn đề phát sinh ở mọi
+  phiên, mở phiên mới (không hỏi, không để thẻ chờ bấm), sắp lượt gộp và gộp. Không máy nào đứng không khi còn hàng chạy được:
+  mỗi lần thức lập bảng tải (khoá `s4` Mac mini, khe soát và phiên chấm M5, phiên đứng chờ cổng). Phiên chờ cổng nhận hàng kế
+  của dãy tới sát cổng kế; hàng đã viết mã chưa chấm sang phiên chấm M5 khi M5 rỗi; hàng buộc DB máy thu hay làn `s4` xếp nối
+  đuôi trên Mac mini, tránh khung có giờ; hai dãy không cùng sửa một tệp. Cân hạn mức tuần trước khi mở thêm. Báo Mạnh bằng kết
+  quả và con số kèm bảng việc ở cổng.
 - **Hàng trên đường găng xong khi con số trên màn đổi trên dữ liệu thật**, không xong ở «gộp». Hợp đồng ghi ô nào đổi, từ bao
   nhiêu lên bao nhiêu, kèm lệnh đo. Hàng nền (test, CI, tài liệu) ghi rõ là miễn.
 - **Chữ ký Cổng Bằng chứng kèm luôn lời áp lên DB máy thu** đúng những gì hồ sơ đã ghi (migration, lượt ghi dữ liệu, thẻ luật).

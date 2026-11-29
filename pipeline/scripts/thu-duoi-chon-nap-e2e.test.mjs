@@ -25,6 +25,16 @@ const NUT = dirname(process.execPath); // thư mục chứa node — đưa vào 
 // của db-thu.sh --chay-trong / Postgres của CI), không ghim cổng.
 const DB_ROOT = process.env.TEST_DATABASE_URL_ADMIN ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const urlTren = (ten) => { const u = new URL(DB_ROOT); u.pathname = `/${ten}`; return u.toString(); };
+// HT46 (thu-duoi-nhuong-luot-khong-dung-may-that): wrapper nhường lượt bằng `pgrep -f "scripts/chotot-daily.sh"`
+// trên TOÀN máy — để pgrep thật thì ca đỏ oan lúc lượt nạp ngày thật của máy thu đang chạy (05:30, 14:00 VN; PL43 vòng 4).
+// Shim pgrep (luôn «không có lượt quét đủ») đặt trong thư mục tạm của ca, lên đầu PATH — cùng nếp scripts/thu-duoi-s06.test.mjs.
+// Nhánh nhường lượt với pgrep thật được đo riêng ở pipeline/scripts/thu-duoi-nhuong-luot.test.mjs.
+const pathCachLy = (home) => {
+  const shim = join(home, "shim-pgrep");
+  mkdirSync(shim, { recursive: true });
+  writeFileSync(join(shim, "pgrep"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  return `${shim}:${process.env.PATH ?? ""}`;
+};
 
 const tin = (list_id, phut) => ({
   source: "chotot-ads", // readSnapshot lọc theo source — thiếu là 0 item
@@ -102,7 +112,7 @@ test("2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thư
     writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), "process.exit(0);\n");
     // mốc QUÁ HẠN 1 phút
     writeFileSync(join(goc, "bi-chan.json"), JSON.stringify({ hetLuc: new Date(Date.now() - 60_000).toISOString() }));
-    const envDb = { ...process.env, DATABASE_URL: urlTren(tenDb), HOME: home, THU_DUOI_S06_GOC: goc };
+    const envDb = { ...process.env, PATH: pathCachLy(home), DATABASE_URL: urlTren(tenDb), HOME: home, THU_DUOI_S06_GOC: goc };
     const r = spawnSync("bash", [join(root, "scripts", "thu-duoi-s06.sh")], { env: envDb, encoding: "utf8", timeout: 120_000 });
     assert.equal(r.status, 0, `vòng rảnh phải thoát 0 — stdout=${r.stdout?.slice(0, 300)} stderr=${r.stderr?.slice(0, 300)}`);
     assert.equal(existsSync(join(goc, "bi-chan.json")), false, "mốc quá hạn phải được xoá rồi mới chạy");
@@ -152,7 +162,7 @@ test("snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id
     writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), "process.exit(0);\n");
 
     const dbUrl = urlTren(tenDb);
-    const envDb = { ...process.env, DATABASE_URL: dbUrl, HOME: home, THU_DUOI_S06_GOC: goc };
+    const envDb = { ...process.env, PATH: pathCachLy(home), DATABASE_URL: dbUrl, HOME: home, THU_DUOI_S06_GOC: goc };
 
     // (1) vòng đuôi nạp snapshot A
     const idA = vietSnapshot(goc, "hcmc", "2026-11-25T080000", [101, 102], "2026-11-25T08:00:00Z");
