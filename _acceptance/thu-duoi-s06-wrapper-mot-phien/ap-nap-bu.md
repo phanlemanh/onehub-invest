@@ -90,3 +90,30 @@ docker exec one-invest-db psql -U oneinvest -d oneinvest -tAc \
 
 Báo cả hai số cạnh số chạy thử. Số tin trong stg có thể nhỏ hơn tổng tin của các snapshot (tin trùng giữa các phiên, hay bị
 lượt quét đủ đè `snapshot_id` về bản mới hơn) — sổ nạp mới là thước chính.
+
+## Đã áp — 2026-11-29 08:11Z
+
+Áp từ checkout chính `~/dev/onehub-invest` ở `main` 7db1e86fc (sau #602), do U2 chạy theo lời GS. Trước áp: `launchctl list`
+không có job `com.oneinvest.thu-duoi-s06`, không có tiến trình `collect-s06-duoi.mjs`, `scripts/chotot-daily.sh` không chạy
+(rào thêm của GS: cùng ghi `stg_chotot_ads`).
+
+| Thước | Số chạy thử (08:10Z) | Số thật sau áp |
+|---|---|---|
+| Snapshot đuôi chưa có trong sổ nạp | 7 | 0 |
+| Snapshot đã có trong sổ nạp | 0 | 7 |
+| Tin trong các snapshot chưa nạp | 65 (50+4+1+1+2+5+2) | 65 ads bộ nạp báo vào stg, 7/7 lượt thoát 0 |
+| Dòng stg mang `snapshot_id` `…2026-11-28T16%` | — | 0 |
+| Dòng stg đổi so bảng chép trước áp (`zc27_stg_truoc`, 65 dòng) | — | 0 đổi `snapshot_id`, 0 đổi nội dung |
+
+Snapshot nạp: `hcmc__chotot-ads__2026-11-28T162344`, `T162841`, `T163341`, `T163841`, `T164339`, `T164840`, `T165839` — bảy
+bản, một bản nhiều hơn lúc đo 16:53Z (bộ thu treo ghi thêm `T165839` trước khi ZV dừng nó). Đếm stg bằng 0 không phải lệch: cả 65
+`list_id` đã có trong stg từ lượt quét đủ `hcmc__chotot-ads__2026-11-29T072818` (bản mới hơn), bộ nạp giữ bản mới — đúng ca đã
+ghi ở đoạn trên. Sổ nạp khớp số chạy thử. Không lùi.
+
+Lệch cách gọi so với hồ sơ: `docker exec one-invest-db pg_dump …` và `psql` theo nguyên văn hỏng vì xác thực peer qua socket
+trong container. Chạy lại qua TCP trong container (`docker exec -e PGPASSWORD=… one-invest-db pg_dump -h 127.0.0.1 …`), cùng bảng,
+cùng định dạng. Tệp rỗng của lần hỏng đầu đã xoá.
+
+- Sao lưu: `~/onehub-backup/zc27-truoc-nap-bu-20261129T081108Z.dump` (260 MB, đủ dữ liệu hai bảng).
+- Danh sách lùi: `~/onehub-backup/zc27-ids.txt` (7 snapshot_id), `~/onehub-backup/zc27-list-ids.txt` (65 list_id).
+- Bảng `zc27_stg_truoc` và tệp sao lưu giữ tới hết 2026-11-29 theo lời GS, chưa DROP.
