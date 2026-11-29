@@ -9,13 +9,25 @@ import type { Collector, RawItem } from "../core/types.js";
  * Bắt 3 nguồn mỗi trang (kỹ thuật Scrapfly 2026):
  *  1. #data-deferred-state-0  — JSON nhúng: chi tiết listing
  *  2. XHR StaysPdpSections     — giá khi có check_in/check_out
- *  3. XHR PdpAvailabilityCalendar — availability 12 tháng theo ngày
+ *  3. XHR lịch — availability 12 tháng theo ngày. Nguồn có hơn một tên truy vấn lịch
+ *     (isCalendarResponseUrl), cùng hình dữ liệu theo ngày.
  *
  * ID đầu vào lấy từ snapshot airbnb-discovery mới nhất của cùng city;
  * checkpoint ghi các id đã fetch → mỗi lần chạy xử lý một batch (resume được).
  */
 const BATCH = Number(process.env.AIRBNB_LISTING_BATCH ?? 25);
 const NAV_TIMEOUT = 45_000;
+
+/**
+ * Lời gọi lịch của nguồn. Đo mạng 29/11/2026 (claudedp-2911-8): trang gọi một trong hai tên —
+ * /api/v3/PdpAvailabilityCalendarV2Query/… hoặc /api/v3/StaysPdpAtomicAvailabilityCalendarV2Query/….
+ * Trước đây chỉ chờ URL chứa «PdpAvailabilityCalendar» nên trang rơi vào tên còn lại thì mất sạch
+ * lịch (nấc 1 thử 100 căn: 0/100). Chỉ nhận lời gọi API dạng /api/v<N>/<tên>AvailabilityCalendar…/
+ * để không nhầm URL theo dõi có chữ lịch.
+ */
+export function isCalendarResponseUrl(url: string): boolean {
+  return /\/api\/v\d+\/[A-Za-z0-9]*AvailabilityCalendar[A-Za-z0-9]*\//iu.test(url);
+}
 
 export const airbnbListing: Collector = {
   id: "airbnb-listing",
@@ -86,7 +98,7 @@ export const airbnbListing: Collector = {
         .waitForResponse((r) => r.url().includes("StaysPdpSections"), { timeout: 20_000 })
         .catch(() => null);
       const calP = page
-        .waitForResponse((r) => r.url().includes("PdpAvailabilityCalendar"), { timeout: 25_000 })
+        .waitForResponse((r) => isCalendarResponseUrl(r.url()), { timeout: 25_000 })
         .catch(() => null);
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
