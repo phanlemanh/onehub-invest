@@ -5,10 +5,10 @@ slug: thu-duoi-s06-wrapper-mot-phien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-11-29-thu-duoi-s06-wrapper-mot-phien-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-11-29
 ---
 
 # Acceptance Contract: thu-duoi-s06-wrapper-mot-phien
