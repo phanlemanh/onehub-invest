@@ -270,9 +270,11 @@ export async function docLuatS09(c) {
   const { rows: luat } = await c.query(
     "SELECT id::int AS id, mau_bam, so_ma FROM project_link_rules WHERE source = $1 AND can_cu = $2 AND dao_at IS NULL ORDER BY id",
     [NGUON_S09, CAN_CU_LUAT_S09]);
+  // Đọc thẻ luật S09 theo tiền tố mã thẻ ở MỌI trạng thái (thẻ approved là nguồn tập phủ) — không đọc hàng chờ (miễn DBS-AC-6).
   const { rows: the } = await c.query(
-    "SELECT item_id, status, evidence FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE $1 ORDER BY created_at, item_id",
-    [`${TIEN_TO_THE_LUAT_S09}%`]);
+    `SELECT item_id, status, evidence FROM review_queue
+      WHERE item_type = 'entity_match' AND item_id LIKE 's09-luat-du-an:%' ORDER BY created_at, item_id`);
+  if (TIEN_TO_THE_LUAT_S09 !== "s09-luat-du-an:") throw new Error("tiền tố thẻ luật S09 lệch câu đọc");
   const capDuyet = new Map(), canhBao = [];
   for (const l of luat) {
     const cua = the.filter((t) => t.evidence?.mau_bam === l.mau_bam);
