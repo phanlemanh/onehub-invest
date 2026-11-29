@@ -4,11 +4,12 @@
 // Lỗi đọc hay ghi thì ném lỗi: danh sách rỗng giữa lượt sẽ làm đối soát cho nghỉ hàng loạt tin đọc từ ảnh (thiết kế, QĐ9).
 import { laChiAnh, ganBaiAnh } from "./gop-anh.mjs";
 import { extractPhones, repostKey } from "../transform-zalo.mjs";
+import { KIND } from "./vocab.generated.mjs";
 
 export const RULE_VERSION = "bai-anh@1";
 export const PROMPT_VERSION = "dg3-s03-v3";
 
-const LOAI = new Set(["sale", "rent_lt"]);
+const LOAI = new Set(Object.values(KIND));
 // Tiền giảm trong trích dẫn giá: «cắt hẳn 1,7 tỉ», «tiền giảm», «hoàn lại», «hỗ trợ». «cắt lỗ» là lời rao, giá căn vẫn đúng.
 const TIEN_GIAM = /(?<![\p{L}])(?:cắt(?!\s*lỗ)|tiền giảm|hoàn lại|hỗ trợ)(?![\p{L}])/iu;
 const LECH_GIA_TRUNG = 0.02;
@@ -21,7 +22,7 @@ const soPhong = (v) => (typeof v === "number" && Number.isInteger(v) && v >= 0 ?
 
 /** Lý do giá phi lý theo loại tin (cùng trần với lyDoGiaPhiLy của transform, thêm sàn). */
 function giaPhiLy(kind, gia) {
-  if (kind === "rent_lt") return gia >= 1e9 || gia < 1e6;
+  if (kind === KIND.rent_lt) return gia >= 1e9 || gia < 1e6;
   return gia > 100e9 || gia < 2e8;
 }
 
