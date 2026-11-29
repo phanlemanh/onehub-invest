@@ -3,10 +3,10 @@ schema_version: 1
 slug: anh-tin-qua-api-kho-rieng
 feature: Ảnh tin đi qua API từ kho riêng, không trỏ thẳng đường CDN của nguồn
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-11-29T22:21:25Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -59,3 +59,13 @@ Chi tiết: `docs/research/pb4-anh-tin-qua-api-doi-chieu-3011.md`. Không ghi t�
   - data-api đọc bảng ánh xạ, dựng `media` RESO với URL kho riêng;
   - lưới chặn host ngoài kho riêng;
   - test 0 URL host nguồn trên mọi đường.
+
+## Cổng Đáng
+
+- Mạnh gõ ở phiên GS lúc 2026-11-29T22:21:25Z, nguyên văn «Làm cả bốn», trả lời câu «Cổng Đáng gom bốn hàng TT1, PB4,
+  ON20, CG11: cho làm cả bốn không?».
+- Phạm vi do GS phán (30/11):
+  - PB4 CHỈ là mặt API: trường ảnh của `/v1/listings` đọc từ bảng ánh xạ ảnh kho riêng, không bao giờ trả URL trỏ tên
+    miền nguồn; tin chưa có ảnh kho riêng thì `media: null`; có ca chiều đỏ khi cấy một URL nguồn.
+  - Năm việc nền (ảnh thu nhỏ, thùng cloud, migration bảng ánh xạ + sync, soi mẫu S06 và lọc ảnh giấy tờ, sửa luật 6 và
+    ADR-0007 cho mặt API) thuộc hàng AC1 `anh-tin-cong-khai` ở Mac mini; PB4 dựng trên AC1.
