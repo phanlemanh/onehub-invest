@@ -22,7 +22,7 @@
 - Không chạy suite có DB trên Mac mini: ca DB chạy trên M5 qua `~/dev/onehub-coord/bin/soat-m5`. Ca thuần không DB (`freshness-parity`, `s05-slo`) chạy tại chỗ được.
 - Comment domain tiếng Việt; Conventional Commits; trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
-## Quyết định chờ GS (ranh giới, trước Task 1)
+## Ranh giới (GS phán 29/11: lối A)
 
 AC-6 bắt «dòng sổ thiếu khoá `slo_hours` → ném LOI_140». Vì vậy mọi sổ giả hay lược đồ cấy thiếu cột sẽ đỏ, gồm cả những chỗ ngoài vùng:
 `scripts/s05-slo.test.mjs` (dòng giả thiếu khoá), cùng các test chạy trên bản chép DB chưa áp 140 qua `themCot122` / `ap122NeuThieu` / `ap122VaoSchema`
@@ -32,7 +32,7 @@ AC-6 bắt «dòng sổ thiếu khoá `slo_hours` → ném LOI_140». Vì vậy 
 - **Lối A (khuyến nghị):** ba hàm đó trong `scripts/lib/so-nguon-122.mjs` đưa sổ tới bản 140 luôn: giữ chữ ký, chỉ thêm việc. Thêm một dòng `slo_hours: null` vào `scripts/s05-slo.test.mjs` là tệp DUY NHẤT ngoài vùng bị chạm.
 - **Lối B:** chỉ thêm hàm mới (`ap140NeuThieu`…), và sửa năm tệp gọi ngoài vùng.
 
-Kế hoạch dưới viết theo lối A. GS chọn B thì chỉ Task 1 bước 3 và Task 2 bước 1 đổi.
+**GS chọn lối A** và đã mở vùng `scripts/s05-slo.test.mjs` cho HT48 (chỉ một dòng `slo_hours: null`). Năm tệp gọi ngoài vùng KHÔNG sửa, nhưng phải xanh trong lượt soát M5 (Task 7).
 
 ## Review Focus
 
@@ -208,7 +208,7 @@ Trình tự, mỗi bước một dòng ra; lệch ở đâu thì thoát 1 tại 
 
 - [ ] **Step 1: Viết probe** theo trình tự trên (Node ESM, `pg` qua `createRequire(app/package.json)`, chỉ in mã `S0x`).
 - [ ] **Step 2: Thêm dòng config**, kiểm `node scripts/product-map.mjs --root . --check` không đỏ vì config.
-- [ ] **Step 3: Chạy** — trên máy có bản chép máy thu (GS chỉ chỗ: M5 nếu bản mẫu ở đó là bản máy thu, không thì xin lượt trên Mac mini): `bash db/db-thu.sh oneinvest_suite_ht48 --chay node _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs` · Expected: thoát 0; `TRUOC S02/vn fresh slo=840`; KY-VONG = SAU; `KHAC 0`; `DO-CHUNG ok`; `DB-CHUNG khong doi`.
+- [ ] **Step 3: Chạy** — KHÔNG chạy trong S3 (GS 29/11). AC-8 chạy ở vòng S4 trên **Mac mini**, dưới khoá `s4` (db-thu.sh chép DB máy thu hiện tại; bản `oneinvest` của M5 là bản chép cũ). Trong S3 chỉ kiểm cú pháp: `node --check _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs`. Lệnh S4: `bash db/db-thu.sh oneinvest_suite_ht48 --chay node _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs` · Expected: thoát 0; `TRUOC S02/vn fresh slo=840`; KY-VONG = SAU; `KHAC 0`; `DO-CHUNG ok`; `DB-CHUNG khong doi`.
 - [ ] **Step 4: Commit** — `test(acceptance): HT48 phép đo bản chép máy thu (AC-8)`
 
 ### Task 6: Tài liệu cho người vận hành (AC-9)
@@ -222,6 +222,6 @@ Trình tự, mỗi bước một dòng ra; lệch ở đâu thì thoát 1 tại 
 
 ### Task 7: Đóng S3
 
-- [ ] **Step 1:** `cd app && npx tsc --noEmit`; `node --test scripts/freshness-parity.test.mjs scripts/s05-slo.test.mjs` tại chỗ; cả `nk_db` qua `soat-m5` ở đầu nhánh. Expected: xanh, 0 skip.
+- [ ] **Step 1:** `cd app && npx tsc --noEmit`; `node --test scripts/freshness-parity.test.mjs scripts/s05-slo.test.mjs` tại chỗ; cả `nk_db` và năm tệp gọi ngoài vùng (`app/tests/slo-mot-nguon.test.tsx`, `app/tests/quyen-bon-vai.test.tsx`, `app/tests/ops-nhan-theo-context.test.tsx`, `pipeline/scripts/ops-facts-so-tong-hop.test.mjs`, `scripts/bao-cao-ngay.test.mjs`) qua `soat-m5` ở đầu nhánh. Expected: xanh, 0 skip.
 - [ ] **Step 2:** Liệt hồ sơ bị `so-nguon-122.mjs` làm cũ (hồ sơ có eval `paths` chứa tệp này): `git grep -l "so-nguon-122.mjs" -- '_acceptance/*/evals.yaml'` → ghi danh sách vào sổ quyết định để đưa lên thẻ Cổng Bằng chứng.
 - [ ] **Step 3:** Contract `status: implemented`; commit; đẩy nhánh; báo sha40 cho GS.
