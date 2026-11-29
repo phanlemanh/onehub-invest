@@ -5,7 +5,7 @@ slug: phieu-doc-lap-theo-gia-tri
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29
 design_doc: docs/superpowers/specs/2026-11-29-phieu-doc-lap-theo-gia-tri-design.md
@@ -77,4 +77,6 @@ Later: lượt đọc toàn bộ nếu sau này dùng phiếu thứ hai. Never: 
   - Ngoài-2: Đổi độ dài đoạn chữ tin ở bộ dựng mà quên chỗ kiểm thì ghi tạm lặng lẽ đóng.
   - Ngoài-3: Giá trị luật trùng chữ cố định của khuôn bối cảnh có thể làm phiếu bị chặn oan.
   - Ngoài-4: Bộ quét import của AC-7 xanh cả khi không đọc được import nào.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29 (lượt chấm vòng 3):
+  - Ngoài-1: Lệnh đo E8 có thể báo đỏ nhầm khi chữ tin có sẵn chữ giống nhãn cũ; phiếu độc lập vẫn chấm đúng.
 - Vòng 3 chạy hai lần trên cùng sha aa28a2f25: lần 1 PASS nhưng bước tổng hợp ghi `verifier: script` cho 7 eval mang sang nên recheck đỏ, kết quả bỏ (bản lưu ở M5 `~/onehub-soat/nb13-r3-lan-1/`); lần 2 `--no-carry`. GS phán 10:47Z 29/11; nêu trên thẻ để Mạnh thấy khi ký lại.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: aa28a2f2501cdf2c15871177edf8accea2fa8a94
-human_signoff:
+human_signoff: Mạnh 2026-11-29
 ---
 
 # Evidence Report: phieu-doc-lap-theo-gia-tri
