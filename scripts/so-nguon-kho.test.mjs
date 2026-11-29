@@ -185,11 +185,15 @@ describe("NK-AC-1 migration 122", () => {
 });
 
 // ---- ap122NeuThieu (GS duyệt 21/11): bản chép DB thử chưa áp 122 thì áp CHÍNH tệp 122; DB khác mà thiếu cột thì ném lỗi ----
-/** Client giả: câu hỏi hình trả {db, co}; ghi mọi câu SQL. */
-const gia = (db, co) => {
+/** Client giả: câu hỏi hình trả {db, co, co140}; ghi mọi câu SQL. HT48: `co140` (cột slo_hours) mặc định theo `co`. */
+const gia = (db, co, co140 = co) => {
   const sqls = [];
-  return { sqls, query: async (sql) => (sqls.push(sql), sql.includes("current_database()") ? { rows: [{ db, co }] } : { rows: [] }) };
+  return { sqls, query: async (sql) => (sqls.push(sql), sql.includes("current_database()") ? { rows: [{ db, co, co140 }] } : { rows: [] }) };
 };
+/** Bản chép so-nguon-122.mjs ra thư mục tạm cần đường tuyệt đối tới hai tệp migration. */
+const ghimTep = (src) => src
+  .replace('new URL("../../db/migrations/122_source_registry_family_cadence.sql", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(boDoc.TEP_122).href)})`)
+  .replace('new URL("../../db/migrations/140_source_registry_slo_hours.sql", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(boDoc.TEP_140).href)})`);
 /** Sổ đã có cột → không làm gì ở MỌI DB (kể cả oneinvest, tên lạ): không ném, 0 câu DDL, chỉ một câu hỏi hình. */
 async function coCotLoi(mod) {
   const out = [];
@@ -225,8 +229,7 @@ describe("NK ap122NeuThieu", () => {
     const goc = readFileSync(fileURLToPath(new URL("./lib/so-nguon-122.mjs", import.meta.url)), "utf8");
     const rao = "  if (!DB_THU.test(r.db))\n    throw new Error(";
     assert.ok(goc.includes(rao), "khuôn phá lệch mã nguồn");
-    const pha = goc.replace(rao, "  if (false)\n    throw new Error(")
-      .replace('new URL("../../db/migrations/122_source_registry_family_cadence.sql", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(boDoc.TEP_122).href)})`);
+    const pha = ghimTep(goc.replace(rao, "  if (false)\n    throw new Error("));
     const dir = mkdtempSync(path.join(tmpdir(), "nk-rao-"));
     try {
       writeFileSync(path.join(dir, "so-nguon-122.mjs"), pha);
@@ -244,11 +247,10 @@ test("NK ap122NeuThieu: đã có cột trên DB tên lạ (oneinvest, postgres) 
 });
 test("chiều đỏ ap122NeuThieu: đảo thứ tự (rào tên trước kiểm cột) thì ca «đã có cột» đỏ", async () => {
   const goc = readFileSync(fileURLToPath(new URL("./lib/so-nguon-122.mjs", import.meta.url)), "utf8");
-  const kiemCot = "  if (r.co) return false;\n";
-  const rao = "  if (!DB_THU.test(r.db))\n    throw new Error(`ap122NeuThieu: từ chối áp 122 vào DB «${r.db}» — chỉ bản chép DB thử (oneinvest_suite_*, oneinvest_dbv_*)`);\n";
+  const kiemCot = "  if (r.co && r.co140) return false;\n";
+  const rao = "  if (!DB_THU.test(r.db))\n    throw new Error(`ap122NeuThieu: từ chối áp ${r.co ? \"140\" : \"122\"} vào DB «${r.db}» — chỉ bản chép DB thử (oneinvest_suite_*, oneinvest_dbv_*)`);\n";
   assert.ok(goc.includes(kiemCot) && goc.includes(rao), "khuôn phá lệch mã nguồn");
-  const pha = goc.replace(kiemCot, "").replace(rao, rao + kiemCot)
-    .replace('new URL("../../db/migrations/122_source_registry_family_cadence.sql", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(boDoc.TEP_122).href)})`);
+  const pha = ghimTep(goc.replace(kiemCot, "").replace(rao, rao + kiemCot));
   const dir = mkdtempSync(path.join(tmpdir(), "nk-thu-tu-"));
   try {
     writeFileSync(path.join(dir, "so-nguon-122.mjs"), pha);
@@ -268,5 +270,131 @@ test("NK ap122VaoSchema: từ chối public và tên rỗng, 0 câu SQL", async 
   }
   const c = gia("oneinvest_suite_x", false);
   await boDoc.ap122VaoSchema(c, "nk_tam");
-  assert.ok(c.sqls.length === 1 && c.sqls[0].startsWith('SET search_path TO "nk_tam";') && c.sqls[0].includes(doc122().trim().slice(0, 200)), "áp chính tệp 122 trong lược đồ tạm");
+  assert.ok(c.sqls.length === 2 && c.sqls[0].startsWith('SET search_path TO "nk_tam";') && c.sqls[0].includes(doc122().trim().slice(0, 200)), "áp chính tệp 122 trong lược đồ tạm");
+  // HT48: rồi tới 140 trong cùng lược đồ
+  assert.ok(c.sqls[1].startsWith('SET search_path TO "nk_tam";') && c.sqls[1].includes(boDoc.doc140().trim().slice(0, 200)), "áp chính tệp 140 sau 122");
+});
+
+// ═══ HT48 slo-s02-tam-ngay-canh-bao-dem-dau (HT48-AC-1): migration 140 tách nhịp khỏi SLO ═══
+// Áp 140 lên public của DB của riêng lượt (cùng rào: không DB chung `oneinvest`). Chỉ in mã nguồn.
+const BAM_SO = "SELECT md5(string_agg(row_to_json(r)::text, '|' ORDER BY code)) AS h FROM source_registry r";
+describe("HT48-AC-1 migration 140", () => {
+  let k = null;
+  let kErr = null;
+  let anhTruoc = null;
+  const canDb = (t) => {
+    if (!k) t.skip(`BỎ QUA — DB không tới (${kErr}); eval đòi ok nên lượt này CHƯA đạt`);
+    return !k;
+  };
+  before(async () => {
+    try {
+      k = new pg.Client({ connectionString: DB_URL });
+      await k.connect();
+    } catch (e) {
+      kErr = e.message;
+      k = null;
+      return;
+    }
+    const { rows: [{ db }] } = await k.query("SELECT current_database() AS db");
+    if (db === "oneinvest") {
+      await k.end();
+      k = null;
+      if (process.env.CI === "true") {
+        kErr = "CI: cần DB của riêng lượt (db-thu --chay)";
+        return;
+      }
+      throw new Error("so-nguon-kho.test: không áp 140 lên DB chung oneinvest — chạy qua db/db-thu.sh --chay");
+    }
+    await k.query(doc122()); // sổ có cột của 122 trước (bản chép đã áp thì phép không)
+    anhTruoc = new Map((await k.query("SELECT code, cadence_hours FROM source_registry ORDER BY code")).rows.map((r) => [r.code, r.cadence_hours]));
+    await k.query(boDoc.doc140());
+  });
+  after(async () => {
+    await k?.end();
+    k = null;
+  });
+
+  test("HT48-AC-1 áp 140 hai lần: S02 24/192, dòng khác giữ nguyên, lần hai không đổi băm", async (t) => {
+    if (canDb(t)) return;
+    const { rows: cot } = await k.query(
+      `SELECT data_type, is_nullable FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'source_registry' AND column_name = 'slo_hours'`,
+    );
+    assert.deepEqual(cot.map((x) => [x.data_type, x.is_nullable]), [["integer", "YES"]], "cột slo_hours integer, NULL được");
+    const sau = (await k.query("SELECT code, cadence_hours, slo_hours FROM source_registry ORDER BY code")).rows;
+    const lech = [];
+    for (const r of sau) {
+      if (r.code === "S02") {
+        if (r.cadence_hours !== 24 || r.slo_hours !== 192) lech.push(`S02: [${r.cadence_hours}, ${r.slo_hours}] thay vì [24, 192]`);
+      } else {
+        if (r.cadence_hours !== anhTruoc.get(r.code)) lech.push(`${r.code}: cadence_hours đổi`);
+        if (r.slo_hours !== null) lech.push(`${r.code}: slo_hours phải NULL`);
+      }
+    }
+    assert.ok(sau.some((r) => r.code === "S02"), "sổ không có dòng S02");
+    assert.deepEqual(lech, [], "sổ sau 140 lệch bảng mong đợi");
+    const a = (await k.query(BAM_SO)).rows[0].h;
+    await k.query(boDoc.doc140());
+    assert.equal((await k.query(BAM_SO)).rows[0].h, a, "lần áp 140 thứ hai đổi ô");
+    // Bộ đọc test ra cùng số với sổ sau áp.
+    assert.deepEqual(boDoc.nhip140(), { S02: { cadence_hours: 24, slo_hours: 192 } });
+    assert.deepEqual(boDoc.nhipHienHanh().S02, { cadence_hours: 24, slo_hours: 192 });
+    assert.deepEqual(boDoc.nhipHienHanh().S06, { cadence_hours: 36, slo_hours: null });
+  });
+
+  test("HT48-AC-1 chiều đỏ: slo_hours = 0 bị ràng buộc từ chối", async (t) => {
+    if (canDb(t)) return;
+    await k.query("BEGIN");
+    try {
+      await assert.rejects(k.query("UPDATE source_registry SET slo_hours = 0 WHERE code = 'S01'"), /source_registry_slo_hours_check/,
+        "slo_hours = 0 phải bị CHECK chặn, thông điệp nêu tên ràng buộc");
+    } finally {
+      await k.query("ROLLBACK");
+    }
+  });
+
+  test("HT48-AC-1 áp lại không ghi đè ô đã đổi", async (t) => {
+    if (canDb(t)) return;
+    await k.query("BEGIN");
+    try {
+      await k.query("UPDATE source_registry SET cadence_hours = 30, slo_hours = 200 WHERE code = 'S02'");
+      await k.query(boDoc.doc140());
+      const r = (await k.query("SELECT cadence_hours, slo_hours FROM source_registry WHERE code = 'S02'")).rows[0];
+      assert.deepEqual([r.cadence_hours, r.slo_hours], [30, 200], "áp lại 140 ghi đè ô người vận hành đã đổi");
+    } finally {
+      await k.query("ROLLBACK");
+    }
+  });
+});
+
+test("HT48 ap122NeuThieu nâng 140: DB thử thiếu slo_hours thì áp chính tệp 140; DB tên lạ thì ném; đủ hai cột thì phép không", async () => {
+  const dau140 = boDoc.doc140().trim().slice(0, 200);
+  const thu = gia("oneinvest_suite_nk_1", true, false);
+  assert.equal(await boDoc.ap122NeuThieu(thu), true, "DB thử thiếu slo_hours phải được áp");
+  assert.ok(thu.sqls.some((q) => q.includes(dau140)), "phải áp CHÍNH tệp 140");
+  assert.ok(!thu.sqls.some((q) => q.includes(doc122().trim().slice(0, 200))), "đã có cột 122 thì không áp lại 122");
+  for (const db of ["oneinvest", "postgres"]) {
+    const c = gia(db, true, false);
+    await assert.rejects(boDoc.ap122NeuThieu(c), new RegExp(`từ chối áp 140 vào DB «${db}»`), `${db} thiếu slo_hours phải bị từ chối`);
+    assert.ok(!c.sqls.some((q) => q.includes(dau140)), `${db}: đã chạy SQL của 140`);
+  }
+  const du = gia("oneinvest", true, true);
+  assert.equal(await boDoc.ap122NeuThieu(du), false);
+  assert.equal(du.sqls.length, 1, "đủ hai cột mà vẫn chạy thêm câu");
+});
+
+test("chiều đỏ HT48 ap122NeuThieu: bỏ nhánh 140 thì ca nâng 140 đỏ", async () => {
+  const goc = readFileSync(fileURLToPath(new URL("./lib/so-nguon-122.mjs", import.meta.url)), "utf8");
+  const nhanh = "    if (!r.co140) await c.query(`SET search_path TO public; ${doc140()}; RESET search_path`);\n";
+  assert.ok(goc.includes(nhanh), "khuôn phá lệch mã nguồn");
+  const dir = mkdtempSync(path.join(tmpdir(), "ht48-140-"));
+  try {
+    writeFileSync(path.join(dir, "so-nguon-122.mjs"), ghimTep(goc.replace(nhanh, "")));
+    const mod = await import(pathToFileURL(path.join(dir, "so-nguon-122.mjs")).href);
+    const thu = gia("oneinvest_suite_nk_1", true, false);
+    await mod.ap122NeuThieu(thu);
+    assert.ok(!thu.sqls.some((q) => q.includes(boDoc.doc140().trim().slice(0, 200))), "bản phá vẫn áp 140 — thước không đo nhánh 140");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
