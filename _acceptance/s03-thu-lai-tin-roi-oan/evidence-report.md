@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 404da36fa888860a77b2531bfce6f09f5ac6d73c
+verified_commit: 6175488ff2c15de3c962feddd3bc39bc9f47c368
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -122,3 +122,7 @@ none — moi eval chay mot lan, deterministic.
 Round 4: E1-E5, E7, E8 chay va xanh; ket qua duoc mang sang cac round sau.
 Round 5: ban tong hop S4 khong duoc dung, theo loi Mạnh cho vong 6.
 Round 6: E9 (nua b bo pipeline) chay lai xanh, lenh suite portal_static xanh; E1-E8 carry-forward tu round 4. Verdict PASS.
+
+### Re-pin lần 1 — 2026-11-29, do hoá cũ do gộp main (HT47 #605, ZC27) sau chữ ký
+run_id: repin-20261129T191955Z-89615
+sha: 6175488ff2c15de3c962feddd3bc39bc9f47c368 · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
