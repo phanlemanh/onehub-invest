@@ -20,7 +20,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { pool } = await import("../src/db/client.js");
 const modApp = (await import("../src/app.js")) as Record<string, any>;
 const app = modApp.default;
-const { ROUTE_LAYERS, ROUTE_LAYER_NOT_DECLARED } = await import("../src/contract/route-layers.js");
+const { ROUTE_LAYERS } = await import("../src/contract/route-layers.js");
 
 // Bảng Hỏi-1 lối A viết trước (Mạnh duyệt Cổng Phạm vi 29/11) — so độc lập với bảng trong mã.
 const MONG: Record<string, string> = {
@@ -81,6 +81,22 @@ after(async () => {
   await pool.end();
 });
 
+// Thân mong đợi viết trước (không rút từ mã đang kiểm) — PB12 vòng 2, finding «không ghim thông điệp».
+const THAN_DONG = '{"error":{"code":"ROUTE_LAYER_NOT_DECLARED","message":"This endpoint has no data layer declared in data-api/src/contract/route-layers.ts: refusing to serve it."}}';
+const THAN_401 = '{"error":{"code":"UNAUTHORIZED","message":"Invalid or missing API key"}}';
+/** Soát một lời gọi đường cấy: đóng đúng mã, đúng thân ghim, handler không chạy. Trả thông điệp lỗi hoặc null. */
+export function soatDong(d: string, ten: string, status: number, than: string, chayDoi: boolean): string | null {
+  if (status !== 503 || chayDoi) return `PB12 đường lạ không đóng: ${d} (${ten}, ${status})`;
+  if (than !== THAN_DONG) return `PB12 thân đóng lệch chuỗi ghim: ${d} (${ten})`;
+  return null;
+}
+/** Soát lời gọi khoá sai: 401 với thân ghim của auth. */
+export function soatKhoaSai(d: string, ten: string, status: number, than: string): string | null {
+  if (status !== 401) return `PB12 khoá sai không bị chặn trước bảng lớp: ${d} (${ten}, ${status})`;
+  if (than !== THAN_401) return `PB12 thân 401 lệch chuỗi ghim: ${d} (${ten})`;
+  return null;
+}
+
 const xuLy = (a: any) => (a.routes as any[]).filter((r) => r.handler.length < 2).map((r) => `${r.method} ${r.path}`);
 
 test("PB12-AC-1 mỗi route xử lý có đúng một lớp", () => {
@@ -117,17 +133,16 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
     for (const d of CAY_GOI) {
       const truoc = chay;
       const r = await a.request(d);
-      const than = await r.text();
-      if (r.status !== 503 || than !== JSON.stringify({ error: ROUTE_LAYER_NOT_DECLARED }) || chay !== truoc) {
-        loi.push(`PB12 đường lạ không đóng: ${d} (${ten}, ${r.status})`);
-      }
+      const l = soatDong(d, ten, r.status, await r.text(), chay !== truoc);
+      if (l) loi.push(l);
     }
     // Khoá sai: auth chặn (401) trước khi tra bảng lớp.
     process.env.DATA_API_KEYS = "pb12-khoa-dung";
     try {
       for (const d of CAY_GOI) {
         const r = await a.request(d, { headers: { "x-api-key": "pb12-khoa-sai" } });
-        if (r.status !== 401) loi.push(`PB12 khoá sai không bị chặn trước bảng lớp: ${d} (${ten}, ${r.status})`);
+        const l = soatKhoaSai(d, ten, r.status, await r.text());
+        if (l) loi.push(l);
       }
     } finally {
       delete process.env.DATA_API_KEYS;
@@ -137,12 +152,31 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
   for (const [k, [d]] of Object.entries(GOI)) {
     const r = await app.request(d);
     const than = await r.text();
-    if (than.includes(ROUTE_LAYER_NOT_DECLARED.code)) loi.push(`PB12 đường đã khai bị đóng: ${k}`);
+    if (than.includes("ROUTE_LAYER_NOT_DECLARED")) loi.push(`PB12 đường đã khai bị đóng: ${k}`);
   }
   const nf = await app.request("/v1/khong-co");
   const nfThan = (await nf.json()) as any;
   if (nf.status !== 404 || nfThan?.error?.code !== "NOT_FOUND") loi.push(`PB12 đường không có không còn 404: ${nf.status}`);
   assert.equal(Object.keys(GOI).length, 16, "PB12 đối chứng AC-2 thiếu ô");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// Chiều đỏ của thước ghim thân (cùng hàm soát): thân lệch chuỗi viết trước thì bị bắt, thân đúng thì không.
+test("PB12-AC-2 thước ghim thân đóng và thân 401", () => {
+  const loi: string[] = [];
+  const doiMsg = THAN_DONG.replace("refusing to serve it.", "refusing.");
+  const rongMsg = '{"error":{"code":"ROUTE_LAYER_NOT_DECLARED","message":""}}';
+  const doiMa = THAN_DONG.replace("ROUTE_LAYER_NOT_DECLARED", "NOT_DECLARED");
+  if (soatDong("/x", "thu", 503, THAN_DONG, false) !== null) loi.push("PB12 thước ghim bắt nhầm thân đúng");
+  for (const [ten, than] of [["doi-message", doiMsg], ["message-rong", rongMsg], ["doi-ma", doiMa]] as const) {
+    if (soatDong("/x", "thu", 503, than, false) !== "PB12 thân đóng lệch chuỗi ghim: /x (thu)") loi.push(`PB12 thước ghim không bắt: ${ten}`);
+  }
+  if (soatDong("/x", "thu", 503, THAN_DONG, true) === null) loi.push("PB12 thước không bắt handler đã chạy");
+  if (soatKhoaSai("/x", "thu", 401, THAN_401) !== null) loi.push("PB12 thước 401 bắt nhầm thân đúng");
+  if (soatKhoaSai("/x", "thu", 401, THAN_401.replace("UNAUTHORIZED", "FORBIDDEN")) !== "PB12 thân 401 lệch chuỗi ghim: /x (thu)") {
+    loi.push("PB12 thước 401 không bắt mã lệch");
+  }
+  if (soatKhoaSai("/x", "thu", 503, THAN_DONG) === null) loi.push("PB12 thước 401 không bắt mã 503");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
