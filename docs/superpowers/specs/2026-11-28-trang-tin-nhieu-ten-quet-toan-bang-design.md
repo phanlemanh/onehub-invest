@@ -48,7 +48,8 @@ nhiều câu chồng nhau, đó là khuôn của 197–260 s trên cloud. Thu h�
 
 ## 4. Bảng phủ ca
 
-Số đếm trên bản chép 28/11: 37.129 tài khoản có `seller_ref`; 36.846 một tên; 278 nhiều tên; 78 tin không có `seller_ref` (rỗng/NULL);
+Số đếm trên bản chép 28/11: 37.129 tài khoản có `seller_ref`; **22 nhiều tên** theo ngưỡng của mã (`OFFER_MANY_NAMES` = 3 tên khác
+nhau; bản S1 ghi 278 — là số ở ngưỡng 2, đã sửa ở S3), còn lại dưới ngưỡng; 78 tin không có `seller_ref` (rỗng/NULL);
 6 tin tên «unknown». Tin đang hiện công khai (qua `getPublicOffer`): một tên, nhiều tên, tên «unknown» đều có (≥ 3 tin mỗi loại, đều có
 tin so sánh); không `seller_ref`: **0/78 tin hiện** (không tin nào qua điều kiện hiện — giá, diện tích, độ tươi) → ô này cấy một tin
 đủ điều kiện hiện trên DB thử.
@@ -64,3 +65,14 @@ tin so sánh); không `seller_ref`: **0/78 tin hiện** (không tin nào qua đi
 
 robots.txt hay chặn bot (quyết định sản phẩm của Mạnh — GS hỏi riêng) · precompute `many_names` ở pipeline · mọi thay đổi cloud
 (chỉ mục, cấu hình) · `statement_timeout` (mục 3.4).
+
+## 6. Số đo sau (S3, cùng bản chép, probe `do-truy-van.mjs`)
+
+| Câu · lượt | Dòng vào gom nhóm | Thời gian | Kiểu sắp xếp |
+|---|---|---|---|
+| trang tin · work_mem 16 MB | 114 (trước 159.322) | 39,6 ms (trước 156,7) | quicksort (trước quicksort) |
+| trang tin · work_mem 4 MB | 114 (trước 159.322) | 56,1 ms (trước 155,7) | quicksort (trước **external merge**) |
+| tin so sánh · 16 MB | 396 (trước 159.322) | 64,4 ms (trước 175,2) | quicksort |
+| tin so sánh · 4 MB | 396 (trước 159.322) | 41,7 ms (trước 180,7) | quicksort (trước **external merge**) |
+
+Ở 4 MB (mặc định Postgres) bản cũ sắp xếp tràn ra đĩa — khớp giả thuyết sự cố trên cloud; bản mới sắp trong bộ nhớ.
