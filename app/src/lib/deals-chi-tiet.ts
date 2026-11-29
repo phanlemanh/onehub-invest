@@ -199,9 +199,16 @@ export const soPct = (pct: number): string => String(Number(Math.abs(pct).toFixe
 
 /** Cùng điều kiện với WHERE của `dealsSql`; `quaHan` do SQL tính vì mốc 45 ngày theo giờ DB. */
 export function lyDoRoi(
-  d: Pick<DealChiTiet, "discountPct" | "medianPerm2"> & { propertyType?: string | null; rank?: HangGia | null },
+  d: Pick<DealChiTiet, "discountPct" | "medianPerm2"> & {
+    propertyType?: string | null;
+    rank?: HangGia | null;
+    khoangSuyRa?: Pick<KhoangSuyRa, "nhan" | "duoiPct"> | null;
+  },
   quaHan: boolean,
 ): string | null {
+  // CG16: tin mang «Giá tốt · suy ra» ở trong danh sách khi mức ở đầu đắt trong 5–50% và còn trong hạn — như căn có hạng.
+  const k = d.khoangSuyRa;
+  if (k?.nhan === NHAN_SUY_RA && !quaHan && k.duoiPct !== null && k.duoiPct >= NGUONG_VAO_PCT && k.duoiPct <= NGUONG_LOAI_PCT) return null;
   // CG9: có hạng tính sẵn thì lý do đọc từ bảng — tin không chấm mang mã lý do, tin có số mà không nhãn nói vì sao.
   if (d.rank) {
     const r = d.rank;
@@ -255,7 +262,7 @@ export function cauHang(d: Pick<DealChiTiet, "propertyType"> & { rank?: HangGia 
 /** Một đầu của Khoảng giá/m²: tròn triệu «tr»; dưới một triệu (giá thuê) «nghìn», như `chuGiaM2`. */
 const dauKhoang = (v: number, nghin: boolean): string => (nghin ? fmtInt(v / 1e3) : fmtInt(v / 1e6));
 /** Khoảng giá/m² suy ra (CG16): «45–60 tr/m² · suy ra»; đầu đắt dưới một triệu thì cả khoảng ghi «nghìn/m²». */
-export function chuKhoangGiaM2(k: Pick<KhoangSuyRa, "low" | "high">): string {
+export function chuKhoangGiaM2(k: { low: number; high: number }): string {
   const nghin = k.high < 1e6;
   return `${dauKhoang(k.low, nghin)}–${dauKhoang(k.high, nghin)} ${nghin ? "nghìn/m²" : "tr/m²"} · suy ra`;
 }

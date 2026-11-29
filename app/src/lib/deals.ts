@@ -370,7 +370,9 @@ async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
 
 /** Bảng khoảng giá/m² suy ra (CG16, migration 121 — chỉ máy thu) có mặt không. Dò theo search_path như `coBangHang`. */
 export async function coBangSuyRa(): Promise<boolean> {
-  const { rows } = await pool.query(`SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AS co`);
+  // Bảng 121 dựng từ dải dự án × PN của bảng 106: thiếu 106 thì dòng 121 là số cũ, không đọc (ca CG10-AC-6 «không có bảng 106 thì không dải»).
+  const { rows } = await pool.query(
+    `SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AND to_regclass('project_area_band') IS NOT NULL AS co`);
   return rows[0]?.co === true;
 }
 
@@ -386,7 +388,7 @@ export async function khoangSuyRaCho(ids: string[]): Promise<Record<string, Khoa
     ({ rows } = await pool.query(
       `SELECT r.offer_id, r.kind, r.bedrooms, r.area_p10, r.area_p90, r.area_n, r.price_perm2_low, r.price_perm2_high, r.pn_nhom, r.n,
               r.trung_vi, r.p20, r.duoi_trung_vi_pct, r.nhan, r.can_xac_minh, r.ly_do, pn.name AS ten_du_an
-         FROM offer_inferred_price_range r LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id
+         FROM offer_inferred_price_range r LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id AND pn.node_type = 'project'
         WHERE r.offer_id = ANY($1::text[])`, [ids]));
   } catch (e) {
     if ((e as { code?: string }).code === "42P01") return {};
@@ -454,7 +456,7 @@ const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.off
               coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
        FROM offer_inferred_price_range r
        JOIN sale_offers o ON o.offer_id = r.offer_id
-       LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id
+       LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id AND pn.node_type = 'project'
        LEFT JOIN areas kv ON kv.id = o.area_id
        WHERE r.kind = $1 AND r.nhan = '${NHAN_SUY_RA}'
          AND o.last_seen >= now() - interval '${NGAY_TOI_DA} days'
@@ -751,10 +753,7 @@ export async function getDeal(offerId: string): Promise<{ deal: DealRow | null; 
   if (!rows[0]) return { deal: null, mayThu };
   const [d0] = await ganMatBang([toDealRow(rows[0])]);
   const [d] = await ganKhoangSuyRa([{ ...d0, daiM2: await daiM2Cua(d0) }]);
-  const quaHan = rows[0].qua_han === true;
-  // CG16: tin mang «Giá tốt · suy ra» ở trong danh sách khi mức ở đầu đắt trong 5–50% và còn trong hạn — như căn có hạng.
-  const k = d.khoangSuyRa;
-  const trongDs = k?.nhan === NHAN_SUY_RA && !quaHan && k.duoiPct !== null && k.duoiPct >= NGUONG_VAO_PCT && k.duoiPct <= NGUONG_LOAI_PCT;
-  const xong = await hoanTat([{ ...d, roiDanhSach: trongDs ? null : lyDoRoi(d, quaHan) }], mayThu);
+  // CG16: tin «Giá tốt · suy ra» trong ngưỡng ở lại danh sách — luật nằm trong lyDoRoi (đọc d.khoangSuyRa).
+  const xong = await hoanTat([{ ...d, roiDanhSach: lyDoRoi(d, rows[0].qua_han === true) }], mayThu);
   return { deal: xong.rows[0], mayThu: xong.mayThu, suyRa: d.khoangSuyRa ? await trangThaiSuyRa() : null };
 }

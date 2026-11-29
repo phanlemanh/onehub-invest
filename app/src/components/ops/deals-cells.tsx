@@ -14,6 +14,11 @@ import { LABELS_VI } from "@/lib/vocab.generated"
 /** Trục thanh giảm: 0 tới 50%, ngưỡng loại của ON11; vạch là ngưỡng cần xác minh. */
 const TRUC_PCT = NGUONG_LOAI_PCT
 
+/** Độ tin của tin — một chỗ cho cả dòng có hạng và dòng «Giá tốt · suy ra» (CG16). */
+function DoTin({ d }: { d: DealHang }) {
+  return <span className="text-muted-foreground text-xs" data-deal-do-tin={d.confidence}>Độ tin: {(LABELS_VI.confidence as Record<string, string>)[d.confidence] ?? d.confidence}</span>
+}
+
 /** Nhãn hạng và nhóm so sánh của một dòng (CG3): nhãn, tên nhóm, số căn trong nhóm, lý do lùi cấp, độ tin. */
 export function DealHangNhom({ d }: { d: DealHang }) {
   const r = d.rank
@@ -28,7 +33,7 @@ export function DealHangNhom({ d }: { d: DealHang }) {
           <span className="truncate">{nhomSuy}</span>
           {k.n !== null && <span className="shrink-0">· {fmtInt(k.n)} căn{k.pnNhom !== null ? ` · ${k.pnNhom} PN` : ""}</span>}
         </span>
-        <span className="text-muted-foreground text-xs" data-deal-do-tin={d.confidence}>Độ tin: {(LABELS_VI.confidence as Record<string, string>)[d.confidence] ?? d.confidence}</span>
+        <DoTin d={d} />
       </div>
     )
   }
@@ -44,7 +49,7 @@ export function DealHangNhom({ d }: { d: DealHang }) {
         {r.n !== null && <span className="shrink-0">· {fmtInt(r.n)} căn</span>}
       </span>
       {lyDo && <span className="text-muted-foreground max-w-full truncate text-xs" title={lyDo} data-deal-ly-do={r.reason}>{lyDo}</span>}
-      <span className="text-muted-foreground text-xs" data-deal-do-tin={d.confidence}>Độ tin: {(LABELS_VI.confidence as Record<string, string>)[d.confidence] ?? d.confidence}</span>
+      <DoTin d={d} />
     </div>
   )
 }
