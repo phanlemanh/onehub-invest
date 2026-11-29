@@ -4,7 +4,8 @@
 //   AC-1 ma trận toà trọn (bản thu viết trước, nạp qua bộ nạp DA56 `napDanhBaThuMuc`, mã tiền tố q43) ·
 //   AC-4 ba toà · AC-5 căn S16, S08, không trục + trùng khoá · AC-6 lệch tầng, lệch toà, một thẻ mỗi toà · AC-7 toà chỉ có S09.
 // Chiều đỏ: DBV_DOT_BIEN=<tên> (bản sao tệp hàm có đột biến, như mẫu banChep của DA56):
-//   chua-goi-la-tron → AC-1 · bo-tim-co-san → AC-5 · duc-khi-khong-khop → AC-6 · ep-tang-ngoai-khuon → AC-7 · chon-theo-thu-tu → AC-5.
+//   chua-goi-la-tron → AC-1 · bo-tim-co-san → AC-5 · duc-khi-khong-khop → AC-6 · ep-tang-ngoai-khuon → AC-7 · chon-theo-thu-tu → AC-5 ·
+//   bo-moc → AC-8 «bước đêm không gì mới» · bo-toa-moi → AC-8 «bước đêm chỉ có toà mới».
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -32,6 +33,8 @@ const DOT_BIEN = {
   "bo-tim-co-san": ["dung", /\/\* DOT-BIEN:bo-tim-co-san \*\/ \[/, "[] || ["],
   "duc-khi-khong-khop": ["dung", /\/\* DOT-BIEN:duc-khi-khong-khop \*\/ co\.coNguonKhac/, "false"],
   "ep-tang-ngoai-khuon": ["cao", /\/\* DOT-BIEN:ep-tang-ngoai-khuon \*\/ !TANG\.test\(tang\)/, "false"],
+  "bo-moc": ["dung", /\/\* DOT-BIEN:bo-moc \*\/ moc && vao && vao <= moc/, "false"],
+  "bo-toa-moi": ["dung", /\(SELECT max\(first_seen\) FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-toa\/%' AND retired_at IS NULL\)/, "NULL::timestamptz"],
   "chon-theo-thu-tu": ["cao", /\/\* DOT-BIEN:chon-theo-thu-tu \*\/ \[\.\.\.cans\]\.sort\(/, "[...cans].reverse().sort(() => 0, "],
 };
 
@@ -384,4 +387,37 @@ test("AC-8 hai thứ tự nguồn ra cùng tập căn và bí danh trên mã chu
   try { hong = (await import(pathToFileURL(join(LIB, ten)).href)).buocS16; } finally { rmSync(join(LIB, ten), { force: true }); }
   const r = await chay(hong);
   assert.notDeepEqual(r.a1.can16, r.a2.can16, "thứ tự: đột biến bỏ tra căn S09 trong bước S16 mà hai thứ tự vẫn ra cùng tập");
+});
+
+// ---- AC-8 bước đêm: mốc danh_ba_moc (144) ------------------------------------------------------------------------------------
+// Đếm câu gửi tới view căn bằng bọc c.query: không có bản thu hay toà mới từ lượt trước → 0 câu đọc view; chỉ có toà S09 mới
+// (bí danh DA42 mới, vd sau thẻ luật — không bản thu mới) → có đọc, và căn của toà ấy vào.
+const docView = (fn) => async () => {
+  let n = 0;
+  const goc = db.query.bind(db);
+  db.query = (sql, ...r) => { if (typeof sql === "string" && /FROM v_s09_db_can_cao_tang/.test(sql)) n++; return goc(sql, ...r); };
+  try { const kq = await fn(); return { n, kq }; } finally { db.query = goc; }
+};
+const dem1 = () => dungS09.buocS09Can(db, { log: () => {}, dem: true });
+
+test("AC-8 bước đêm — không có gì mới: 0 câu đọc view căn, không ghi", async () => {
+  await db.query("BEGIN");
+  try {
+    const { n, kq } = await docView(dem1)();
+    assert.deepEqual({ n, kq }, { n: 0, kq: { bo_qua: "khong-co-gi-moi" } }, "không gì mới");
+  } finally { await db.query("ROLLBACK"); }
+});
+
+test("AC-8 bước đêm — chỉ có toà S09 mới (không bản thu mới): có đọc view, căn của toà ấy vào", async () => {
+  await db.query("BEGIN");
+  try {
+    const bk = moiKhoa("bld");
+    const { region_node_id: node, iso_region: iso } = (await db.query("SELECT region_node_id, iso_region FROM buildings LIMIT 1")).rows[0];
+    await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,'mot_loi_khai')`,
+      [bk, node, upiToa(iso, bk), iso]);
+    await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1,'ma_nguon','danh-ba-toa/q43-t-g','S09', now() + interval '1 second')`, [bk]);
+    const { n, kq } = await docView(dem1)();
+    assert.ok(n > 0, "toà mới: phải đọc view căn");
+    assert.equal(kq.duc_moi, 2, "toà mới «q43-t-g»: hai căn đúc");
+  } finally { await db.query("ROLLBACK"); }
 });

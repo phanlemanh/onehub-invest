@@ -142,7 +142,14 @@ async function chenBiDanh(c, ds) {
  * Bước căn S09. @param {import("pg").Client} c — đang trong giao dịch của dung()
  * @returns {Promise<Record<string, number|string>>} bảy phần + da_co, the_moi, truc_moi, moc, khoa_moi
  */
-export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKhoa(t), lanDau = false } = {}) {
+/** Mốc của bước trong danh_ba_moc (144). */
+export const BUOC_MOC = "s09-can";
+// Dữ liệu vào mới nhất của bước: bản thu căn cao tầng (fetched_at) hoặc bí danh toà S09 của DA42 (toà mới vào danh bạ, vd sau thẻ luật).
+export const SQL_VAO_MOI_NHAT = `SELECT greatest(
+  (SELECT max(fetched_at) FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang'),
+  (SELECT max(first_seen) FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-toa/%' AND retired_at IS NULL)) AS t`;
+
+export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKhoa(t), lanDau = false, dem = false } = {}) {
   if (!(await c.query("SELECT to_regclass('public.v_s09_db_can_cao_tang') AS t")).rows[0].t) {
     log("danh-ba-vat-the: S09 căn bỏ qua — DB chưa áp 130");
     return { bo_qua: "chua-ap-130" };
@@ -153,6 +160,16 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
     [NGUON_S09])).rowCount) {
     log("danh-ba-vat-the: S09 căn bỏ qua — chưa dựng lần đầu (lệnh tay --s09-can-lan-dau)");
     return { bo_qua: "chua-dung-lan-dau" };
+  }
+  // AC-8 bước đêm: không có bản thu mới và không có toà S09 mới hơn mốc → không đọc view căn. Chưa áp 144 thì chạy như lệnh tay.
+  const coMoc = (await c.query("SELECT to_regclass('public.danh_ba_moc') AS t")).rows[0].t;
+  const vao = coMoc ? (await c.query(SQL_VAO_MOI_NHAT)).rows[0].t : null;
+  if (dem && coMoc) {
+    const moc = (await c.query("SELECT moc FROM danh_ba_moc WHERE buoc = $1", [BUOC_MOC])).rows[0]?.moc ?? null;
+    if (/* DOT-BIEN:bo-moc */ moc && vao && vao <= moc) {
+      log("danh-ba-vat-the: S09 căn bỏ qua — không có bản thu hay toà mới từ lượt trước");
+      return { bo_qua: "khong-co-gi-moi" };
+    }
   }
   const { toa } = await docDauVaoCan(c);
   const coSan = await docCoSan(c);
@@ -204,6 +221,10 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
       [lo.map((u) => u.key), lo.map((u) => u.b), lo.map((u) => u.s), lo.map((u) => u.f), TIER]);
   }
   await chenBiDanh(c, biDanh);
+  if (coMoc && vao) {
+    await c.query(`INSERT INTO danh_ba_moc (buoc, moc) VALUES ($1, $2)
+                   ON CONFLICT (buoc) DO UPDATE SET moc = greatest(danh_ba_moc.moc, EXCLUDED.moc), cap_nhat = now()`, [BUOC_MOC, vao]);
+  }
   ra.truc_moi = trucMoi.length;
   ra.khoa_moi = trucMoi.length + canMoi.length;
   ra.moc = (await c.query("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS t")).rows[0].t;

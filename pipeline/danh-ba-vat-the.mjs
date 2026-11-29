@@ -69,7 +69,7 @@ export async function napBangIso(c) {
  */
 export async function dung(c, {
   khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new Map(), ban: null, tep: null }, runId = `dbv-${Date.now()}`, log = console.log, isoTheo = null,
-  noiS09 = NOI_KHU_S09, noiS16 = NOI_DU_AN_S16, s09CanLanDau = false,
+  noiS09 = NOI_KHU_S09, noiS16 = NOI_DU_AN_S16, s09CanLanDau = false, dem = false,
 } = {}) {
   if (!Array.isArray(khuSlugs) || khuSlugs.length === 0) throw new LoiGoi("danh sách khu rỗng — không dựng gì");
   await c.query("BEGIN");
@@ -239,7 +239,7 @@ export async function dung(c, {
     // DA33: toà, căn S16 của khu đã nối (sau S08, S09; cùng giao dịch). Chưa áp 103 → bỏ qua có lý do.
     const s16 = await buocS16(c, { khu, isoKhu, noi: noiS16, log });
     // DA43: căn cao tầng S09 dưới toà DA42 đã ghi bí danh — SAU S16 (S16 thắng cấu trúc; căn S16 có sẵn nhận bí danh trước).
-    const s09_can = await buocS09Can(c, { log, lanDau: s09CanLanDau });
+    const s09_can = await buocS09Can(c, { log, lanDau: s09CanLanDau, dem });
     await c.query("COMMIT");
 
     const theoKhu = {};
@@ -295,7 +295,7 @@ export async function buocVatTheDem(c, { log = console.log, dungFn = dung } = {}
     log("danh-ba-vat-the: bỏ qua — chưa dựng lần đầu (lần đầu là lệnh tay --db-that --sao-luu)");
     return { bo_qua: "chua-dung-lan-dau" };
   }
-  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });
+  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log, dem: true });
   log(`danh-ba-vat-the: đêm ${JSON.stringify({ khu: khuSlugs.length, khoa_moi: tk.khoa_moi })}`);
   if (tk.s16?.moc) log(`S16: khoá mới ${tk.s16.khoa_moi}, mốc ${tk.s16.moc}`);
   return tk;
