@@ -22,6 +22,38 @@ Mạnh duyệt Cổng Phạm vi bản 18/11. Từ đó ba điều đổi, nên h
    Theo luật mới: 353.386 căn (98,7%) tách được; 4.646 mã (1,30%) không có dấu tách → mã hỏng; 349.493 khoá (toà, tầng, số căn) duy
    nhất; 3.893 căn (1,09%, ở 41 toà) trùng khoá với một căn S09 khác cùng toà (Hỏi-5).
 
+### 0.4 Đo lại 29/11 22:10Z, sau khi gộp main 71ba3d83b (DA42 đã áp 27/11, DA56 đã nạp, thẻ luật #6 đã áp 29/11 21:03Z)
+
+DB máy thu, chỉ đọc (`BEGIN READ ONLY`), hàm tách của Task 1 chạy trên toàn view `v_s09_db_can_cao_tang`:
+
+| Ô (AC-2) | Hợp đồng (24–25/11) | Đo 29/11 |
+|---|---:|---:|
+| dự án · toà | 196 · 902 | 198 · 923 |
+| tầng gói 1 · có căn · rỗng · lỗi · chưa gọi | 23.708 · 23.541 · 2 · 0 · 165 | 23.708 · 23.706 · 2 · 0 · **0** |
+| căn · tách được · mã hỏng | 358.032 · 353.386 · 4.646 | 360.408 · 355.762 · 4.646 (1,29%) |
+| khoá duy nhất · trùng khoá | 349.493 · 3.893 | 351.881 · 3.881 (1,08%, 38 toà) |
+| tầng mã khác tầng item · tầng ngoài khuôn | 5,3% · 147 | 10.928 (3,07%) · 96 |
+
+Toà chưa trọn nay là 0. Chia 923 toà có căn theo nối danh bạ:
+
+| Loại toà | Toà | Căn S09 | Căn có sẵn |
+|---|---:|---:|---:|
+| Đã có bí danh DA42, có căn S16 | 109 | 65.624 | 65.970 |
+| Đã có bí danh DA42, chỉ căn S08 | 1 | 532 | 49 |
+| Đã có bí danh DA42, chưa có căn (chỉ S09) | 547 | 185.638 | 0 |
+| Chưa bí danh — dự án nối bằng luật #6, DA42 chưa dựng lại từ 29/11 | 109 | 56.694 | — |
+| Chưa bí danh — dự án nối bằng cặp, chưa có toà | 21 | 7.015 | — |
+| Chưa bí danh — dự án còn thẻ cặp (`cho-the-cap`, 30 dự án) | 136 | 44.905 | — |
+
+**Lệch hợp đồng:** AC-10 ghi «toà chưa nối + toà chưa trọn không quá 5% bản thu (DA42 đưa đủ 928 toà gói 1 vào danh bạ)». DA42 chỉ
+đưa toà của dự án đã nối; sau một lượt dựng lại DA42 trên bản chép, toà chưa nối vẫn ít nhất 136 toà, 44.905 căn = **12,5%** (14,4% nếu
+21 toà cặp vẫn không vào). Ngưỡng 5% đỏ trước khi thi công; cần lời người (AC-10: «không tự nới»). Sàn 250.000: căn ở toà đã nối sau
+dựng lại ≈ 308.488 (+7.015), trừ mã hỏng, trùng khoá và thẻ — còn trong dải nếu ≥90% căn ở toà có S16 khớp.
+
+**Ô trên màn** (`/ops/registry`, `registry-view.tsx`, câu `SQL_TONG`): ô «Căn» hôm nay **111.695**, dòng phụ «Ở 243 toà»; sau DA43 ô
+«Căn» tăng đúng số căn đúc mới (toà chỉ S09), dòng phụ thêm số toà chỉ S09 được đúc căn; bí danh trên căn S16, S08 không đổi ô. Không
+có ô riêng cho căn S09 — số «căn S09 trong danh bạ» là lệnh đếm `--dem`.
+
 Mạnh hỏi «khi nào S09 vào danh bạ ở cấp tầng và căn». Tầng: DA42. Căn: hàng này, sau DA42 và DA56.
 
 ## 1. Kết luận
