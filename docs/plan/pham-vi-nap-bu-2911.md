@@ -10,7 +10,7 @@ trong sổ. Hai mã mới HT48, HT49 do giám sát cấp 29/11. Mã đã cấp r
 ```
 dot: nap-bu-2911
 dang: lan-va
-nguon: NGUON_TAM
+nguon: onehub-invest-tri-thuc:wiki/dot/nap-bu-2911.md#345efb4ae09810268a2df633421d873fed2ea589
 
 - `CG20` — Script đo ba vai của Căn giá tốt bỏ qua dòng sổ nguồn không có tên, không gãy giữa chừng và không báo «lộ tên nguồn» giả trên mọi trang
 - `CG21` — Công cụ đo ba vai của Căn giá tốt soát tên nguồn bằng bộ soát chung của hệ thống, không bằng bộ soát riêng lỏng hơn
