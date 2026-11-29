@@ -1,0 +1,181 @@
+// s09-can-dung.mjs — DA43 nap-s09-can-cao-tang-vao-danh-ba: bước căn cao tầng S09 của lệnh dựng danh bạ vật thể
+// (pipeline/danh-ba-vat-the.mjs), chạy SAU bước S16 trong cùng giao dịch và khoá cố vấn (S16 thắng cấu trúc, kế hoạch Task 3).
+// Thiết kế docs/superpowers/specs/2026-11-18-nap-s09-can-cao-tang-vao-danh-ba-design.md §5; lời Hỏi-2, Hỏi-3, Hỏi-5 (Mạnh duyệt 26/11).
+//   - toà chỉ vào khi có bí danh DA42 `danh-ba-toa/<uuid>` và đã thu trọn mọi tầng gói 1; không thì đếm, không ghi gì;
+//   - căn khớp căn có sẵn cùng toà, tầng, số căn (trục S16/S08/S09 của toà, bỏ số 0 đầu), hay căn không trục cùng mã chuẩn hoá →
+//     bí danh S09 `danh-ba-can/<uuid căn>`; khớp hai → chờ thẻ;
+//   - không khớp ở toà có căn nguồn khác → chờ thẻ, MỘT thẻ mỗi toà (evidence chỉ khoá vật thể + số đếm); toà chỉ có S09 → đúc trục
+//     và căn `mot_loi_khai`; tầng ngoài khuôn → căn không trục.
+// Không đúc toà, không xoá, không gộp căn có sẵn. Không chứa tên nguồn hay tên miền thật; không in mã căn, tên toà.
+import { moiKhoa } from "./danh-ba-vat-the.mjs";
+import { khoaMa } from "./s16-danh-muc.mjs";
+import { MA_TOA, NGUON_S09 } from "./s09-danh-ba-can.mjs";
+import { docDauVaoCan } from "./s09-can-cao-tang.mjs";
+import { theMuc } from "./s09-dung.mjs";
+
+/** Bí danh ma_nguon của căn và trục cao tầng S09 (namespace riêng, chỉ mục duy nhất source+kind+value). */
+export const MA_CAN = (canId) => `danh-ba-can/${canId}`;
+export const MA_TRUC = (toaId, so) => `danh-ba-truc/${toaId}/${so}`;
+/** Mã thẻ căn lệch: một thẻ mỗi toà (Hỏi-2). */
+export const THE_CAN_LECH = (toaId) => `s09-can-lech:${toaId}`;
+export const TIER = "mot_loi_khai"; // Hỏi-3: bậc thấp nhất cho trục và căn đúc mới
+
+/** Bảy phần của AC-10, theo thứ tự xếp (mỗi căn vào đúng một phần). `da_co` = căn đã có bí danh S09 từ lượt trước. */
+export const PHAN = Object.freeze(["ma_hong", "toa_chua_noi", "toa_chua_tron", "trung_khoa", "bi_danh", "duc_moi", "cho_the"]);
+
+const bo0 = (s) => String(s ?? "").trim().toUpperCase().replace(/^0+(?=[0-9A-Z])/, "");
+const soTruc = (giaTri) => bo0(String(giaTri).split("/").pop());
+const duoiMa = (giaTri) => khoaMa(String(giaTri).slice(String(giaTri).indexOf("/") + 1));
+
+/**
+ * Xếp căn của MỘT toà (thuần). `co` = trạng thái danh bạ của toà, null khi toà chưa nối.
+ * @param {{tron:boolean, can:Array<{canId:string, code:string, tach:any, trung:boolean}>}} toa
+ * @param {null | { bk:string, coNguonKhac:boolean, truc:Map<string,string>, theoKhoa:Map<string,Array<{u:string,s09:string|null}>>,
+ *   khongTruc:Map<string,Array<{u:string,s09:string|null}>>, daCo:Map<string,string> }} co
+ * @returns {Array<{canId:string, phan:string, unitKey?:string, loai?:string, tach?:any}>}
+ */
+export function xepCan(toa, co) {
+  return toa.can.map((x) => {
+    if (!x.tach.ok) return { canId: x.canId, phan: "ma_hong" };
+    if (!co) return { canId: x.canId, phan: "toa_chua_noi" };
+    if (!toa.tron) return { canId: x.canId, phan: "toa_chua_tron" };
+    if (co.daCo.has(x.canId)) return { canId: x.canId, phan: "da_co", unitKey: co.daCo.get(x.canId) };
+    if (x.trung) return { canId: x.canId, phan: "trung_khoa" };
+    const { tang, so } = x.tach;
+    const ung = /* DOT-BIEN:bo-tim-co-san */ [...(co.theoKhoa.get(`${tang}|${so}`) ?? []), ...(co.khongTruc.get(khoaMa(x.code)) ?? [])];
+    const khac = [...new Set(ung.filter((v) => v.s09 === null))];
+    // căn có sẵn đã mang bí danh S09 của căn khác cùng khoá → trùng khoá (căn trước giữ chỗ, Hỏi-5)
+    if (khac.length === 0 && ung.length > 0) return { canId: x.canId, phan: "trung_khoa" };
+    if (khac.length === 1) { khac[0].s09 = x.canId; return { canId: x.canId, phan: "bi_danh", unitKey: khac[0].u }; }
+    if (khac.length > 1) return { canId: x.canId, phan: "cho_the", loai: "khop_nhieu" };
+    if (/* DOT-BIEN:duc-khi-khong-khop */ co.coNguonKhac) {
+      const loai = x.tach.ngoaiKhuon ? "tang_ngoai_khuon" : co.truc.has(so) ? "lech_tang" : "khong_co";
+      return { canId: x.canId, phan: "cho_the", loai };
+    }
+    return { canId: x.canId, phan: "duc_moi", tach: x.tach };
+  });
+}
+
+/** Trạng thái danh bạ của các toà S09 đã có bí danh DA42. Chỉ đọc. @param {import("pg").Client} c */
+export async function docCoSan(c) {
+  const { rows: bd } = await c.query(
+    `SELECT substring(a.value FROM 13) AS toa_id, a.object_key AS bk FROM registry_aliases a JOIN buildings b ON b.building_key = a.object_key
+      WHERE a.retired_at IS NULL AND a.source = $1 AND a.kind = 'ma_nguon' AND a.value LIKE 'danh-ba-toa/%' AND b.status = 'active'`, [NGUON_S09]);
+  const bks = bd.map((r) => r.bk);
+  const { rows: us } = await c.query(
+    `SELECT u.unit_key, u.building_key, u.floor, u.stack_key,
+            array_agg(a.value) FILTER (WHERE a.kind = 'ma_nguon' AND a.source <> $2) AS ma_khac,
+            max(a.value) FILTER (WHERE a.kind = 'ma_nguon' AND a.source = $2 AND a.value LIKE 'danh-ba-can/%') AS ma_s09,
+            bool_or(a.kind = 'ma_nguon' AND a.source <> $2) AS co_khac
+       FROM units u LEFT JOIN registry_aliases a ON a.object_key = u.unit_key AND a.retired_at IS NULL
+      WHERE u.status = 'active' AND u.building_key = ANY($1) GROUP BY 1, 2, 3, 4`, [bks, NGUON_S09]);
+  const { rows: ss } = await c.query(
+    `SELECT s.stack_key, s.building_key, array_agg(a.value) AS ma FROM stacks s
+       JOIN registry_aliases a ON a.object_key = s.stack_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
+      WHERE s.status = 'active' AND s.building_key = ANY($1) GROUP BY 1, 2`, [bks]);
+  const theoBk = new Map(bd.map((r) => [r.bk, { bk: r.bk, toaId: r.toa_id, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(),
+    khongTruc: new Map(), daCo: new Map() }]));
+  const soCuaTruc = new Map();
+  for (const s of ss) {
+    const t = theoBk.get(s.building_key);
+    const sos = new Set(s.ma.map(soTruc));
+    soCuaTruc.set(s.stack_key, sos);
+    for (const so of sos) if (!t.truc.has(so)) t.truc.set(so, s.stack_key);
+  }
+  const them = (m, k, v) => m.set(k, [...(m.get(k) ?? []), v]);
+  for (const u of us) {
+    const t = theoBk.get(u.building_key);
+    if (u.co_khac) t.coNguonKhac = true;
+    const s09 = u.ma_s09 ? u.ma_s09.slice("danh-ba-can/".length) : null;
+    if (s09) t.daCo.set(s09, u.unit_key);
+    const v = { u: u.unit_key, s09 };
+    if (u.stack_key && u.floor != null) for (const so of soCuaTruc.get(u.stack_key) ?? []) them(t.theoKhoa, `${bo0(u.floor)}|${so}`, v);
+    else for (const m of new Set((u.ma_khac ?? []).map(duoiMa))) them(t.khongTruc, m, v);
+  }
+  return new Map([...theoBk.values()].map((t) => [t.toaId, t]));
+}
+
+async function chenBiDanh(c, ds) {
+  let n = 0;
+  for (let i = 0; i < ds.length; i += 5000) {
+    const lo = ds.slice(i, i + 5000);
+    n += (await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source)
+       SELECT k, 'ma_nguon', v, $3 FROM unnest($1::text[], $2::text[]) AS x(k, v)`, [lo.map((b) => b.k), lo.map((b) => b.v), NGUON_S09])).rowCount;
+  }
+  return n;
+}
+
+/**
+ * Bước căn S09. @param {import("pg").Client} c — đang trong giao dịch của dung()
+ * @returns {Promise<Record<string, number|string>>} bảy phần + da_co, the_moi, truc_moi, moc, khoa_moi
+ */
+export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKhoa(t), lanDau = false } = {}) {
+  if (!(await c.query("SELECT to_regclass('public.v_s09_db_can_cao_tang') AS t")).rows[0].t) {
+    log("danh-ba-vat-the: S09 căn bỏ qua — DB chưa áp 130");
+    return { bo_qua: "chua-ap-130" };
+  }
+  // Gộp khác áp: lượt dựng đêm chạy mã từ main trên DB máy thu đã có 130. Lần đầu (chưa căn nào mang bí danh S09 cao tầng) chỉ chạy
+  // khi lệnh tay khai --s09-can-lan-dau theo hồ sơ áp; bước đêm không tự dựng lần đầu.
+  if (!lanDau && !(await c.query(`SELECT 1 FROM registry_aliases WHERE source = $1 AND kind = 'ma_nguon' AND value LIKE 'danh-ba-can/%' LIMIT 1`,
+    [NGUON_S09])).rowCount) {
+    log("danh-ba-vat-the: S09 căn bỏ qua — chưa dựng lần đầu (lệnh tay --s09-can-lan-dau)");
+    return { bo_qua: "chua-dung-lan-dau" };
+  }
+  const { toa } = await docDauVaoCan(c);
+  const coSan = await docCoSan(c);
+  const ra = Object.fromEntries([...PHAN, "da_co", "the_moi", "truc_moi", "toa_the"].map((k) => [k, 0]));
+  const biDanh = [], trucMoi = [], canMoi = [];
+  for (const [toaId, t] of [...toa].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const co = coSan.get(toaId) ?? null;
+    const xep = xepCan(t, co);
+    const lech = { khop_nhieu: 0, lech_tang: 0, khong_co: 0, tang_ngoai_khuon: 0 };
+    for (const x of xep) {
+      ra[x.phan]++;
+      if (x.phan === "bi_danh") { biDanh.push({ k: x.unitKey, v: MA_CAN(x.canId) }); co.daCo.set(x.canId, x.unitKey); }
+      else if (x.phan === "cho_the") lech[x.loai]++;
+      else if (x.phan === "duc_moi") {
+        const key = taoKhoa("unt");
+        const { tang, so, ngoaiKhuon } = x.tach;
+        let skey = null;
+        if (!ngoaiKhuon) {
+          skey = co.truc.get(so);
+          if (!skey) {
+            skey = taoKhoa("stk");
+            co.truc.set(so, skey);
+            trucMoi.push({ key: skey, b: co.bk });
+            biDanh.push({ k: skey, v: MA_TRUC(toaId, so) });
+          }
+        }
+        canMoi.push({ key, b: co.bk, s: skey, f: ngoaiKhuon ? null : tang });
+        biDanh.push({ k: key, v: MA_CAN(x.canId) });
+        co.daCo.set(x.canId, key);
+      }
+    }
+    const soLech = Object.values(lech).reduce((a, b) => a + b, 0);
+    if (soLech > 0) {
+      ra.toa_the++;
+      ra.the_moi += await theMuc(c, THE_CAN_LECH(toaId), "S09: căn cao tầng không khớp căn có sẵn của toà",
+        { nguon: NGUON_S09, loai: "can-lech", building_keys: [co.bk], so_lech_tang: lech.lech_tang, so_khong_co: lech.khong_co,
+          so_khop_nhieu: lech.khop_nhieu, so_tang_ngoai_khuon: lech.tang_ngoai_khuon });
+    }
+  }
+  if (trucMoi.length) {
+    await c.query(`INSERT INTO stacks (stack_key, building_key, catalog_tier) SELECT k, b, $3 FROM unnest($1::text[], $2::text[]) AS x(k, b)`,
+      [trucMoi.map((s) => s.key), trucMoi.map((s) => s.b), TIER]);
+  }
+  for (let i = 0; i < canMoi.length; i += 5000) {
+    const lo = canMoi.slice(i, i + 5000);
+    await c.query(`INSERT INTO units (unit_key, building_key, stack_key, floor, sub_id, catalog_tier)
+                   SELECT k, b, s, f, CASE WHEN s IS NULL THEN k ELSE s || ':' || f END, $5
+                     FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS x(k, b, s, f)`,
+      [lo.map((u) => u.key), lo.map((u) => u.b), lo.map((u) => u.s), lo.map((u) => u.f), TIER]);
+  }
+  await chenBiDanh(c, biDanh);
+  ra.truc_moi = trucMoi.length;
+  ra.khoa_moi = trucMoi.length + canMoi.length;
+  ra.moc = (await c.query("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS t")).rows[0].t;
+  log(`danh-ba-vat-the: S09 căn ${PHAN.map((k) => `${k} ${ra[k]}`).join(" · ")} · đã có ${ra.da_co} · trục mới ${ra.truc_moi} · thẻ ${ra.the_moi}/${ra.toa_the} toà`);
+  return ra;
+}
+
+export { MA_TOA };

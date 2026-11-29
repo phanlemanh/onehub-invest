@@ -23,7 +23,7 @@ export function tachMaCanS09(code, { tangItem }) {
   const tItem = bo0(tangItem ?? "");
   const tangTuMa = /* DOT-BIEN:tang-tu-ma */ TANG.test(doan);
   const tang = tangTuMa ? doan : tItem;
-  return { ok: true, tang, so, tangTuMa, lechItem: tangTuMa && TANG.test(tItem) && tang !== tItem, ngoaiKhuon: !TANG.test(tang) };
+  return { ok: true, tang, so, tangTuMa, lechItem: tangTuMa && TANG.test(tItem) && tang !== tItem, ngoaiKhuon: /* DOT-BIEN:ep-tang-ngoai-khuon */ !TANG.test(tang) };
 }
 
 /** Khoá khử trùng của một căn trong danh bạ: toà (building_key), tầng, số căn đã chuẩn hoá. */
@@ -79,7 +79,7 @@ export function gomDauVaoCan(tangs, cans) {
     }
   }
   const khoa = new Map();
-  for (const r of [...cans].sort((a, b) => (a.can_id < b.can_id ? -1 : a.can_id > b.can_id ? 1 : 0))) {
+  for (const r of /* DOT-BIEN:chon-theo-thu-tu */ [...cans].sort((a, b) => (a.can_id < b.can_id ? -1 : a.can_id > b.can_id ? 1 : 0))) {
     const t = lay(r.toa_id); t.duAnId ??= r.du_an_id;
     if (!coGoi1.has(r.toa_id) && t.tron) { t.tron = false; t.lyDo = "khong-ds-tang"; }
     dem.can++;
