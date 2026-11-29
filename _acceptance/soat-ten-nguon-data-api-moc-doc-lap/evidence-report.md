@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 934164483ccc427b77b587a811f203f3bba20c78
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: soat-ten-nguon-data-api-moc-doc-lap

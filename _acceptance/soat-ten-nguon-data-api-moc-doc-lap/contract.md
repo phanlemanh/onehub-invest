@@ -5,7 +5,7 @@ slug: soat-ten-nguon-data-api-moc-doc-lap
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-soat-ten-nguon-data-api-moc-doc-lap-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -70,3 +70,6 @@ cùng có và ca vẫn xanh. Hôm nay tệp có 36 bảng + 2 view, cộng 3 đ�
 
 - Nhánh `fix/soat-ten-nguon-data-api-moc-doc-lap` do GS đẩy trên origin ＠48ec70352 (29/11).
 - Hàng nào thêm bảng/view vào lược đồ mẫu (PB13: bốn bảng khách API) phải thêm dòng vào `MOC_DOI_TUONG` cùng PR.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: bộ soát các ca cũ PB5-AC-1..3 chỉ kiểm cả nhóm chạy xanh, chưa đếm từng ca, nên một ca bị bỏ qua vẫn có thể lọt.
+  - Trong-1..3 (AC-4c): bộ soát tên nguồn thật bỏ qua các tệp bằng chứng và hồ sơ do máy viết (s4-args, run-log, báo cáo bằng chứng, review-findings, usage-report, trang bằng chứng, evidence/), rộng hơn mức hợp đồng hứa; lượt quét không loại trừ sau vòng 3 đếm 0 tên nguồn thật trên 15 tệp đã commit của hồ sơ.
