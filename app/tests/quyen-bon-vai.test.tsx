@@ -150,7 +150,14 @@ test("QV-AC-8 canAccessOps / isAdmin theo bậc vai; OPS_EMAILS tính như ops; 
 test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push; bearer + phiên admin dùng phiên", async () => {
   const { kiemQuyen, QUYEN_OPS, BAC_VAI } = await import("../src/lib/ops-access")
   const hds = Object.keys(QUYEN_OPS) as (keyof typeof QUYEN_OPS)[]
-  assert.deepEqual(hds.length, 15) // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11)
+  // Danh sách viết trước: khoá mới không có ở đây thì đỏ nêu tên khoá (deepEqual hai mảng). + label.write (PL7
+  // man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11);
+  // + unit.title_edit (ON19 so-nhom-tieu-de-mo-ta, 30/11).
+  assert.deepEqual([...hds].sort(), [
+    "audit.read", "ingest.push", "label.write", "lenh.duyet", "lenh.gui", "lenh.xem", "ops.read", "review.decide",
+    "unit.card_decide", "unit.create", "unit.delete", "unit.set_mode", "unit.title_edit", "unit.toggle", "unit.update_meta",
+    "zalo.admin",
+  ])
   const nguoi: Record<string, string> = {}
   for (const v of ["user", "viewer", "ops", "admin", "owner"]) nguoi[v] = (await taoNguoi(sc, v)).cookie
   for (const hd of hds) {
