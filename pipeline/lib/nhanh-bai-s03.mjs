@@ -7,7 +7,12 @@
 // lượt transform cũ vẫn là tin. Kết quả nạp vào bảng TẠM `flow_s03_branch` của phiên và bật `oneinvest.flow_branch`;
 // 600 chạy trên cùng phiên đọc bảng ấy (bộ chạy: refresh-data-flow.mjs). Chỉ đọc bảng thật.
 import { baiAnhCuaTin } from "../transform-media.mjs";
-import { laYeuCau, parsePost } from "../transform-zalo.mjs";
+import { LUAT_PL44, laYeuCau as laYeuCauGoc, parsePost as parsePostGoc } from "../transform-zalo.mjs";
+
+// PL43, PL44: nhánh data-flow tính bằng đúng luật của transform S03 (mặc định của parsePost/laYeuCau là luật cũ). Bọc ở đây để dòng
+// quyết nhánh dưới giữ nguyên văn (app/tests/data-flow-bai-chi-anh.test.tsx DF6-AC-1 đột biến đúng chuỗi ấy).
+const parsePost = (text) => parsePostGoc(text, { luat: LUAT_PL44 });
+const laYeuCau = (text) => laYeuCauGoc(text, LUAT_PL44);
 import { laChiAnh } from "./gop-anh.mjs";
 import { loadStgPosts } from "./test-posts.mjs";
 

@@ -1,0 +1,49 @@
+{
+  "feature_plain": "Tin rao S03 viết tắt kiểu môi giới («2PN2w», «Stu», «55m», «1t920») thôi bị bỏ: đo trên bản chép dữ liệu thật thêm 166 tin (9.738 → 9.904), tin rò giảm 78 → 69, tin thuê «giá tốt» rò 12 → 7 (lượt đo 28/11, cùng luật). Vòng 4 bị trả chỉ vì một ca test thu đuôi đỏ oan, đã xanh sau HT46; vòng 6 (anh cho vượt trần) chạy mới đúng ca ấy và một bộ kiểm tĩnh, bảy eval còn lại lấy kết quả vòng 4. Vòng 5 không dùng: kit không nhận kết quả lượt ghim lại làm bằng chứng từng eval.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ nhận các cách viết số phòng, «Stu/studio», «N ngủ» và diện tích trần làm dấu hiệu bất động sản, nhưng vẫn không nhận «1 năm», «3 nữ», «cách 500m», «Stuff»."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đọc giá bán viết không đơn vị («1t920», «Giá 3.7 thu nét về», «1.650 net») thành giá tỷ, giữ nguyên sàn 300 triệu và luật chặn giá thuê từ 1 tỷ."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ giữ mọi câu tìm căn viết bằng chính các dạng mới (kể cả «Tìm BE5 Stu…», «Cần 55m…») là Yêu cầu, đo bằng ma trận 80 câu; khẩu hiệu môi giới thôi bị coi là câu tìm."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chứng trên DB thử rằng ba bài rơi oan thành ba tin đúng loại và giá, câu tìm không thành tin, chạy lại không đổi gì."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ đo trên bản chép dữ liệu thật hai lượt (luật cũ rồi luật mới): tin S03 thêm từ 150 trở lên, tin rò ≤ 90, tin thuê «giá tốt» rò ≤ 17, và xuất mẫu soi để người đọc."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ giữ xanh mọi test luật loại tin cũ và hai nửa bộ test pipeline, không sửa kỳ vọng cũ nào."
+    }
+  ],
+  "scope_plain": "Những phần để hàng khác, có tên:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Trục cách viết × loại giá: dấu hiệu viết tắt và diện tích trần (AC-1), giá không đơn vị ở bài bán (AC-2), câu tìm cùng cách viết và khẩu hiệu (AC-3)."
+    },
+    {
+      "i": 1,
+      "p": "Trục đường thật: qua transform và chạy lại (AC-4), dữ liệu thật với rào tin rò và giá tốt (AC-5), không hồi quy (AC-7)."
+    },
+    {
+      "i": 2,
+      "p": "Mẫu soi tay hai phía đã thu khỏi tiêu chí (anh chọn «Thu phạm vi» 28/11); số thật 17/20 ghi ở giới hạn đã biết."
+    },
+    {
+      "i": 3,
+      "p": "Bảng phủ ca đếm từ DB máy thu, kèm cột «ai đọc phía sau», nằm trong design doc."
+    }
+  ],
+  "analyst_plain": "Không có phép đo nào xanh cả trên mã cũ lẫn mã mới mà bị tính là bằng chứng."
+}

@@ -1,0 +1,72 @@
+{
+  "feature_plain": "Tin bán S03 (chênh giá, cắt lỗ, voucher) thôi bị đọc thành tin thuê 100 triệu–1 tỷ; giá «6tr5,», «1tỷ480 Nội…» đọc đúng; câu tìm «khách 1 nữ…» là Yêu cầu. Đo hai lượt trên bản chép DB máy thu 28/11 08:58Z: tin thuê 100 triệu–1 tỷ không ghi tháng 43 → 0; tin thuê có ghi tháng giữ nguyên 6; bài thuê có tháng bị mất 0; tin S03 sống 10.038 → 9.993 (giảm 45 — giảm ĐÚNG: tin bán đọc nhầm thành thuê và câu tìm); 50 tin đổi sang đúng giá. Mốc «50 → 0» trên thẻ phạm vi là gộp nhầm hai ô — đo tách: 38 → 0 trên máy thu, giữ 6 tin có tháng + 7 tin đúng 100 triệu.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ đọc đúng giá thuê kiểu «6tr5,», «5tr3.» (dấu chấm, phẩy đứng sau) thành 6,5 và 5,3 triệu."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đọc đúng giá bán kiểu «1tỷ480 Nội thất» thành 1,48 tỷ, không còn rơi về 1 tỷ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ coi câu «khách 1 nữ ở 1pn+ tài chính 7tr» là câu tìm, nhưng giữ tin rao «nhận khách 1 nữ đi làm» là tin thuê."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ chứng trên DB thử: tin «cắt 700tr» thôi là tin thuê, giá «6tr5,» đúng, câu tìm không thành tin, tin «Villa 100tr/tháng» y nguyên."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ đo trên bản chép dữ liệu thật hai lượt: tin thuê giá trên 100 triệu không ghi tháng về 0, tin thuê có ghi tháng giữ nguyên, tin S03 giảm không quá 80, rào tin rò giữ."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ giữ xanh mọi test luật loại tin cũ, PL42, PL43 và hai nửa bộ test pipeline."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-3",
+      "p": "Sẽ KHÔNG để tin bán ghi «cắt 700tr», «thu 150tr» thành tin thuê; nhưng tin thuê thật có ghi tháng («150tr/th», «200tr/thang», «mỗi tháng») vẫn giữ."
+    }
+  ],
+  "scope_plain": "Những phần để hàng khác:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Trục dạng giá × loại tin: giá «XtrY» trước dấu (AC-1), «NtỷYYY» có chữ sau (AC-2), tin thuê 100 triệu–1 tỷ (AC-3), câu tìm «khách N nữ» (AC-4)."
+    },
+    {
+      "i": 1,
+      "p": "Trục đường thật: qua transform và chạy lại (AC-5), dữ liệu thật với hai ô tin thuê và rào tin rò (AC-6), không hồi quy (AC-7)."
+    },
+    {
+      "i": 2,
+      "p": "Bảng phủ ca đếm từ DB máy thu, kèm cột «ai đọc phía sau», nằm trong design doc."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Việc bỏ quét hình thái chưa có lời cho riêng hàng này — GS đã phán bỏ cho PL44 (28/11)."
+    },
+    {
+      "i": 1,
+      "p": "Luật «không thành tin» lên thẳng dữ liệu thật — câu hỏi duy nhất cho anh: 285 bài rời tin, khoảng 44–48 tin, ô «thuê sai trên 100 triệu» 50 → 0; lùi bằng revert PR, lượt nạp kế dựng lại tin cũ."
+    },
+    {
+      "i": 2,
+      "p": "Hàng xếp chồng trên PL43 — đã ghi căn cứ lời GS và điều kiện: PL43 đổi thì PL44 quay lại Cổng Phạm vi."
+    },
+    {
+      "i": 3,
+      "p": "Đối chứng tin thuê thật có ghi tháng mới có hai dạng — đã thêm «/th», «/thang», «1 tháng», «mỗi tháng»."
+    },
+    {
+      "i": 4,
+      "p": "Ô «50 → 0» từng lẫn tin thuê thật có tháng — đã tách thành hai ô đo riêng."
+    }
+  ]
+}

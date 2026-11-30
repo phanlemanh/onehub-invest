@@ -1,0 +1,1 @@
+{"feature_plain":"Bước cập nhật dữ liệu lên cloud đi một kết nối riêng không bị cắt ở 100 giây, nên cloud không còn đứng ở bản cũ mỗi khi lượt cập nhật dài; tài khoản dùng cho bước này chỉ có quyền trên đúng các bảng được đồng bộ."}
