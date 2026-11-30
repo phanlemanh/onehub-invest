@@ -38,6 +38,7 @@ const P2 = `${TT}-p2`
 const DU_AN = "Dự án Thử"
 let nutDuAn = ""
 let nutKhongTen = ""
+let nutDuAn2 = ""
 
 before(async () => {
   await admin.connect()
@@ -53,6 +54,7 @@ before(async () => {
       [name, `cg7-${process.pid}-${Math.random().toString(36).slice(2, 8)}`])).rows[0].id)
   nutDuAn = await nut(DU_AN)
   nutKhongTen = await nut("  ")
+  nutDuAn2 = await nut("Dự án Hai")
   offers = await import("../src/lib/offers-public")
   region = await import("../src/components/listing/offers-region")
   body = await import("../src/components/listing/offer-body")
@@ -89,7 +91,7 @@ async function nap(tins: Tin[]) {
       `INSERT INTO "${S}".offer_price_rank (offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap, nut, n, trung_vi, p20,
          hang_pct, duoi_trung_vi_pct, nhan, can_xac_minh, run_id)
        VALUES ($1, $2, 'apartment', 2, 'gia-m2', 1, $3, $4, $5, 45000000, 40000000, 10, $6, $7, $8, 'cg7-thu')`,
-      [t.id, r.kind, h.cap ?? "du_an", h.nut === "@du_an" ? nutDuAn : h.nut ?? (h.cap === "phuong" ? P1 : nutDuAn), h.n ?? 14, pct,
+      [t.id, r.kind, h.cap ?? "du_an", h.nut === "@du_an" ? nutDuAn : h.nut === "@du_an2" ? nutDuAn2 : h.nut ?? (h.cap === "phuong" ? P1 : nutDuAn), h.n ?? 14, pct,
         h.nhan === undefined ? (h.cap === "phuong" ? "re-trong-phuong" : "gia-tot") : h.nhan, h.suspect ?? pct > 35])
   }
 }
@@ -330,4 +332,97 @@ test("CG7-AC-4 Ẩn tin cần xác minh: bớt đúng 3 tin, số trên công t�
   assert.ok(!(await trang("kind=sale&hide_suspect=1")).includes("Ẩn tin cần xác minh"), "công tắc ẩn chỉ có khi deal bật")
   const mut = await vungBanSao((s) => s.replace('${hideSuspect ? " AND NOT h.can_xac_minh" : ""}', ""))
   assert.equal(maThe(await trang("kind=sale&deal=1&hide_suspect=1", mut)).length, 8, "đột biến bỏ điều kiện ẩn không làm tập lệch")
+})
+
+// ---- AC-5: gom «+N tin tương tự» ----
+const nguoi = (hash: string | null, ref: string | null = null) => ({ seller_phone_hash: hash, seller_ref: ref })
+const cong = (html: string, id: string) => {
+  const m = the(html, id).match(/\+(?:<!-- -->)?(\d+)(?:<!-- -->)? tin tương tự/)
+  return m ? Number(m[1]) : 0
+}
+
+test("CG7-AC-5 đủ năm khoá thì gom; lệch đúng một khoá thì tách; khoá người bán rơi về seller_ref, không có thì đứng riêng", async () => {
+  await nap([
+    { id: "offer_g1", over: nguoi("h1"), hang: { pct: 15 } },
+    { id: "offer_g2", over: nguoi("h1"), hang: { pct: 25 } },
+    { id: "offer_g3", over: { ...nguoi("h1"), area_m2: 50.4 }, hang: { pct: 10 } },
+    // năm cặp, mỗi cặp lệch đúng một khoá với offer_kX_a
+    { id: "offer_kn_a", over: nguoi("h2a"), hang: { pct: 12 } }, { id: "offer_kn_b", over: nguoi("h2b"), hang: { pct: 12 } },
+    { id: "offer_kd_a", over: nguoi("h3"), hang: { pct: 12 } }, { id: "offer_kd_b", over: nguoi("h3"), hang: { pct: 12, nut: "@du_an2" } },
+    { id: "offer_kl_a", over: nguoi("h4"), hang: { pct: 12 } },
+    { id: "offer_kl_b", over: { ...nguoi("h4"), kind: KIND.rent_lt, price_vnd: 15_000_000, price_perm2: 300_000 }, hang: { pct: 12 } },
+    { id: "offer_kp_a", over: nguoi("h5"), hang: { pct: 12 } }, { id: "offer_kp_b", over: { ...nguoi("h5"), bedrooms: 3 }, hang: { pct: 12 } },
+    { id: "offer_km_a", over: nguoi("h6"), hang: { pct: 12 } }, { id: "offer_km_b", over: { ...nguoi("h6"), area_m2: 52 }, hang: { pct: 12 } },
+    { id: "offer_ref_a", over: nguoi(null, "tk-1"), hang: { pct: 12 } }, { id: "offer_ref_b", over: nguoi(null, "tk-1"), hang: { pct: 12 } },
+    { id: "offer_tron_a", over: nguoi(null), hang: { pct: 12 } }, { id: "offer_tron_b", over: nguoi(null), hang: { pct: 12 } },
+  ])
+  const html = await trang("kind=sale&deal=1")
+  const ids = maThe(html)
+  assert.ok(ids.includes("offer_g2") && !ids.includes("offer_g1") && !ids.includes("offer_g3"), `đại diện nhóm phải là offer_g2: ${ids.join(",")}`)
+  assert.equal(cong(html, "offer_g2"), 2, "offer_g2: phải ghi +2 tin tương tự")
+  for (const k of ["kn", "kd", "kp", "km"]) {
+    assert.ok(ids.includes(`offer_${k}_a`) && ids.includes(`offer_${k}_b`), `cặp ${k} lệch một khoá mà bị gom`)
+    assert.equal(cong(html, `offer_${k}_a`) + cong(html, `offer_${k}_b`), 0, `cặp ${k}: không được có +N`)
+  }
+  assert.ok(ids.includes("offer_kl_a") && cong(html, "offer_kl_a") === 0, "cặp loại tin: tin bán không được gom với tin thuê")
+  assert.ok(maThe(await trang("kind=rent_lt&deal=1")).includes("offer_kl_b"), "cặp loại tin: tin thuê phải ở trang thuê")
+  assert.equal(ids.filter((x) => x.startsWith("offer_ref_")).length, 1, "seller_ref cùng tài khoản phải gom")
+  assert.equal(ids.filter((x) => x.startsWith("offer_tron_")).length, 2, "tin không khoá người bán không được gom")
+  const g = (await ds("kind=sale&deal=1")).rows.find((r) => r.offerId === "offer_g2")!
+  assert.deepEqual(g.deal!.similar.map((x) => x.offerId), ["offer_g1", "offer_g3"])
+})
+
+test("CG7-AC-5 nhóm lẫn hai mức: đại diện là tin hợp lệ, đứng trước tin Cần xác minh; ẩn thì còn tin hợp lệ, không +0", async () => {
+  await nap([
+    { id: "offer_m12", over: nguoi("hm"), hang: { pct: 12 } },
+    { id: "offer_m40", over: nguoi("hm"), hang: { pct: 40 } },
+    { id: "offer_nghi", over: nguoi("hk"), hang: { pct: 45 } },
+  ])
+  const html = await trang("kind=sale&deal=1")
+  assert.deepEqual(maThe(html), ["offer_m12", "offer_nghi"])
+  assert.equal(cong(html, "offer_m12"), 1)
+  const an = await trang("kind=sale&deal=1&hide_suspect=1")
+  assert.deepEqual(maThe(an), ["offer_m12"])
+  assert.ok(!the(an, "offer_m12").includes("tin tương tự"), "ẩn tin cần xác minh: không được hiện +0")
+})
+
+test("CG7-AC-5 nhóm 12 tin: danh sách 10 dòng, phần còn lại «và 1 tin khác»", async () => {
+  await nap(Array.from({ length: 12 }, (_, i) => ({ id: `offer_l${String(i).padStart(2, "0")}`, over: nguoi("hl"), hang: { pct: 30 - i } })))
+  const r = (await ds("kind=sale&deal=1")).rows
+  assert.equal(r.length, 1)
+  assert.equal(r[0].deal!.similarCount, 11)
+  assert.equal(r[0].deal!.similar.length, 10)
+  assert.equal(cong(await trang("kind=sale&deal=1"), "offer_l00"), 11)
+  // Nội dung Popover chỉ dựng khi mở (E11 chụp nó trên bản chạy); ở đây đo dữ liệu nó đọc: 10 dòng, còn lại 1.
+  assert.equal(r[0].deal!.similarCount - r[0].deal!.similar.length, 1)
+})
+
+test("CG7-AC-5 đi hết các trang: đại diện + tin trong nhóm bằng tập trước gom, không trùng, không sót", async () => {
+  const tins: Tin[] = []
+  for (let i = 0; i < 20; i++) tins.push({ id: `offer_s${String(i).padStart(2, "0")}`, over: nguoi(`hs${i}`), hang: { pct: 10 + i } })
+  for (let i = 0; i < 10; i++) {
+    tins.push({ id: `offer_p${i}a`, over: nguoi(`hp${i}`), hang: { pct: 5 + i } }, { id: `offer_p${i}b`, over: nguoi(`hp${i}`), hang: { pct: 6 + i } })
+  }
+  await nap(tins)
+  const thay: string[] = []
+  let tong = 0
+  for (const page of [1, 2]) {
+    const r = await ds(`kind=sale&deal=1&page=${page}`)
+    tong = r.total
+    for (const o of r.rows) thay.push(o.offerId, ...o.deal!.similar.map((x) => x.offerId))
+  }
+  assert.equal(tong, 30)
+  assert.equal(new Set(thay).size, thay.length, "có tin trùng giữa các trang")
+  assert.deepEqual([...thay].sort(), tins.map((t) => t.id).sort(), "hợp các trang lệch tập trước gom")
+})
+
+test("CG7-AC-5 đột biến: bỏ m² khỏi khoá gom, hay bỏ ưu tiên tin hợp lệ khi chọn đại diện, đều đỏ", async () => {
+  await nap([
+    { id: "offer_km_a", over: nguoi("h6"), hang: { pct: 12 } }, { id: "offer_km_b", over: { ...nguoi("h6"), area_m2: 52 }, hang: { pct: 12 } },
+    { id: "offer_m12", over: nguoi("hm"), hang: { pct: 12 } }, { id: "offer_m40", over: nguoi("hm"), hang: { pct: 40 } },
+  ])
+  const boM2 = await vungBanSao((s) => s.replace(" || '|' || round(o.area_m2)::text", ""))
+  assert.ok(maThe(await trang("kind=sale&deal=1", boM2)).filter((x) => x.startsWith("offer_km_")).length === 1, "đột biến bỏ m² không gom nhầm cặp km")
+  const boUuTien = await vungBanSao((s) => s.replace("ORDER BY h.can_xac_minh, h.duoi_trung_vi_pct DESC, o.last_seen DESC", "ORDER BY h.duoi_trung_vi_pct DESC, o.last_seen DESC"))
+  assert.ok(maThe(await trang("kind=sale&deal=1", boUuTien)).includes("offer_m40"), "đột biến bỏ ưu tiên không đổi đại diện nhóm hm")
 })
