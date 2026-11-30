@@ -9009,7 +9009,7 @@
         "scripts/kiem-hoi-quy-ky-vong.mjs",
         "_acceptance/config.yaml"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Kết quả là một lệnh dùng chung cho các eval «test cũ không đổi kỳ vọng» (thay chuỗi git diff | grep viết riêng từng hồ sơ như pl46_hoi_quy). Cổng Phạm vi chốt cách nhận ra «ca cũ» (tên ca test, khối assert) và có đổi các eval đã ký đang dùng phép dò cũ hay không."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Kết quả là một lệnh dùng chung cho các eval «test cũ không đổi kỳ vọng» (thay chuỗi git diff | grep viết riêng từng hồ sơ như pl46_hoi_quy). Cổng Phạm vi chốt cách nhận ra «ca cũ» (tên ca test, khối assert) và có đổi các eval đã ký đang dùng phép dò cũ hay không. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp."
     },
     {
       "ma": "DV8",
@@ -9032,7 +9032,7 @@
         "db/migrations",
         "pipeline/scripts/phuong-khong-trai-du-an.test.mjs"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì cần migration mới (số kế tiếp do sổ số migration cấp); áp lên DB máy thu theo hồ sơ năm thứ ở Cổng Bằng chứng. Đứng trên DV5: chờ DV5 gộp (nhánh feat/phuong-khong-trai-du-an)."
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì cần migration mới (số kế tiếp do sổ số migration cấp); áp lên DB máy thu theo hồ sơ năm thứ ở Cổng Bằng chứng. Đứng trên DV5: chờ DV5 gộp (nhánh feat/phuong-khong-trai-du-an). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp, chưa vào mốc."
     },
     {
       "ma": "CG22",
@@ -9055,7 +9055,7 @@
         "app/src/lib/deals.ts",
         "app/src/components/ops"
       ],
-      "ghi_chu": "Đổi số trên màn: /ops/deals, sheet căn suy ra — tab «Căn cùng tiêu chí» từ «số tab > số dòng» về «số tab = số dòng»; số căn lệch đếm ở Cổng Phạm vi trên DB máy thu. Đứng trên CG16: chờ CG16 gộp (nhánh feat/khoang-gia-m2-suy-ra)."
+      "ghi_chu": "Đổi số trên màn: /ops/deals, sheet căn suy ra — tab «Căn cùng tiêu chí» từ «số tab > số dòng» về «số tab = số dòng»; số căn lệch đếm ở Cổng Phạm vi trên DB máy thu. Đứng trên CG16: chờ CG16 gộp (nhánh feat/khoang-gia-m2-suy-ra). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS5a)."
     },
     {
       "ma": "HT55",
@@ -9075,7 +9075,7 @@
       "vung": [
         ".claude/hooks"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Dùng cơ chế có sẵn: hook kết thúc lượt đã kiểm TypeScript tệp vừa đổi (.claude/settings.json), thêm `scripts/product-map.mjs --check` khi lượt chạm _acceptance/ hay docs/plan/lo-trinh.json. Không sửa bản chép kit (scripts/product-map.mjs). ZCode không có rào .claude/ nên nhánh zcode/* vẫn dựa vào CI."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dùng cơ chế có sẵn: hook kết thúc lượt đã kiểm TypeScript tệp vừa đổi (.claude/settings.json), thêm `scripts/product-map.mjs --check` khi lượt chạm _acceptance/ hay docs/plan/lo-trinh.json. Không sửa bản chép kit (scripts/product-map.mjs). ZCode không có rào .claude/ nên nhánh zcode/* vẫn dựa vào CI. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
     },
     {
       "ma": "HD18",
@@ -9098,7 +9098,7 @@
         "agent/src/agents/judge-entity.ts",
         "agent/tests"
       ],
-      "ghi_chu": "Đổi số: số cặp bị loại trừ vì «đường khác» trên hàng duyệt /ops/review (judge-run chạy lại trên hàng thật là việc vận hành sau gộp). Chuẩn hoá cách ghi đường cần thiết kế riêng, chốt ở Cổng Phạm vi (khớp phần lõi tên phố hay tách ngõ/số nhà)."
+      "ghi_chu": "Đổi số: số cặp bị loại trừ vì «đường khác» trên hàng duyệt /ops/review (judge-run chạy lại trên hàng thật là việc vận hành sau gộp). Chuẩn hoá cách ghi đường cần thiết kế riêng, chốt ở Cổng Phạm vi (khớp phần lõi tên phố hay tách ngõ/số nhà). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS4)."
     },
     {
       "ma": "HT56",
@@ -9118,7 +9118,7 @@
       "vung": [
         "scripts/zalo-import-chia-tran-zcode.test.mjs"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Log lượt đỏ chưa có (GS phán 30/11 để trống): dãy nhận HT56 tự tái hiện ở S1 trước khi chốt cách sửa. Tệp test nằm cạnh scripts/zalo-*.sh của làn ZCode; hàng chỉ sửa tệp test, không sửa bước thu/nạp."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Log lượt đỏ chưa có (GS phán 30/11 để trống): dãy nhận HT56 tự tái hiện ở S1 trước khi chốt cách sửa. Tệp test nằm cạnh scripts/zalo-*.sh của làn ZCode; hàng chỉ sửa tệp test, không sửa bước thu/nạp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
     },
     {
       "ma": "VH1b",
@@ -9141,7 +9141,7 @@
         "scripts/canh-bao-day.mjs",
         "scripts/lib/canh-bao"
       ],
-      "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh."
+      "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm ngay sau khi VH1 gộp (MSV1)."
     }
   ],
   "chan_troi": [
