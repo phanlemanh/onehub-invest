@@ -58,11 +58,15 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
   **Từ 2026-11-29** (Mạnh chốt, ROADMAP §3 mục 68): S01 và S02 tạm tách khỏi ZT sang phiên ZCode thứ tư, tên kênh `s02`,
   `~/dev/onehub-s02`; ZT giữ S05, S06. Phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc, không đổi launchd; nhập lại ZT khi thu ổn định.
 
-- **Máy M5** (Mạnh chốt 2026-11-24, mở nhỏ và đo một tuần; ROADMAP §3 mục 64): MacBook M5 là máy thực thi của làn Claude cho cổng
+- **Máy M5** (Mạnh chốt 2026-11-24; sửa 25/11 «M5 hoạt động lâu dài và ở nhà và xem nó như máy bàn» và 26/11; ROADMAP §3
+  mục 64): MacBook M5 là máy mở rộng tính toán của Mac mini, máy thực thi của làn Claude cho cổng
   Invest và API — `app/src/app/(app)/**`, `(marketing)/**`, `app/src/components/**` trừ `ops/`, `ui/`, `reui/`, `app/src/app/api/v1/**`
   trừ `ops/`, `data-api/**`; tệp ngoài vùng (kể cả `app/src/lib/**`) chỉ khi lời giao khai. Mac mini giữ kế hoạch, hàng gộp và sổ
-  số migration: M5 không gộp vào `main`, báo xong trên kênh `phanlemanh/onehub-coord#4`. M5 không giữ tầng A, không chạy bộ thu,
+  số migration: M5 không gộp vào `main`, báo xong trên kênh `phanlemanh/onehub-coord#4`. M5 không chạy bộ thu,
   gateway, `sync-cloud`; chấm bằng `scripts/ci-test-local.mjs`.
+  **M5 giữ nguyên DB máy thu, kể cả tầng A** (Mạnh gõ 2026-11-26 khoảng 05:45Z, nguyên văn «Bỏ luật đó với máy M5 nhé»; sửa đổi
+  luật 6 cho riêng đường Mac mini → M5): DB máy thu được chép nguyên sang M5 để chấm suite cần dữ liệu, không qua bộ lọc. Tầng A
+  vẫn không lên cloud, GitHub, kênh tin hay chat; M5 không có khoá vào Mac mini.
 - **Git**: checkout chính `~/dev/onehub-invest` luôn đứng ở `main` — launchd chạy code
   từ đây (qua symlink `~/dev/one-invest`). Không agent nào checkout nhánh khác trong đó.
   ZCode làm ở worktree của từng phiên (`~/dev/onehub-invest-zcode`, `~/dev/onehub-zt`, `~/dev/onehub-zk`), nhánh `zcode/<việc>`; Claude ở
@@ -160,6 +164,10 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Bản sao lưu mã hoá** (Mạnh chốt 2026-11-11, sửa đổi ADR-0007; ROADMAP §3 mục 46 QĐ3): tầng A được rời máy CHỈ trong bản
    sao lưu đã mã hoá ngay trên máy thu; khoá chỉ ở máy thu và một bản Mạnh giữ riêng, không lên cloud, kho git hay kênh nào.
    Phạm vi: raw snapshot, kho gốc ảnh và tư liệu, bản dump DB. Mọi chỗ khác tầng A giữ nguyên.
+   **Máy M5 là phần mở rộng của máy local** (Mạnh gõ 2026-11-26 khoảng 05:45Z: «Trước đây dữ liệu nó nằm trên M5 bạn đang làm
+   quá» · «Đã quyết định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé»; ROADMAP §3 mục 64, sửa đổi 25–26/11):
+   DB máy thu, kể cả tầng A, được chép nguyên sang M5 qua đường nội bộ Mac mini → M5. Mọi chỗ khác tầng A giữ nguyên: không
+   cloud, GitHub, kênh tin hay chat.
    **Ngày sinh, giới tính người bán từ tra hồ sơ** (Mạnh chốt 2026-11-18 04:11Z, sửa đổi ADR-0007; ROADMAP §3 mục 55): lưu
    đầy đủ ở máy thu, KHÔNG lên cloud — cùng chế độ đường đi với tầng A; bộ soát đường cloud đỏ khi cấy một dòng.
    **Giấy tờ người mua** (Mạnh chốt 2026-11-18 09:34Z, «Có, thêm vào» 09:53Z; ROADMAP §3 mục 46 QĐ1, hàng ZC12): hợp đồng đã ký và

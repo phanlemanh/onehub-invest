@@ -1,0 +1,1 @@
+{"feature_plain":"Lệnh kiểm cục bộ chạy container node bằng tài khoản thường của người gọi thay vì root, nên ca kiểm quyền tệp thôi đỏ giả trên máy soát M5; chạy bằng root thì lệnh dừng và báo rõ.","decisions_plain":[]}
