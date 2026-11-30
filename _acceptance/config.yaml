@@ -444,6 +444,15 @@ executors:
     pl44_hoi_quy: "git diff edb8a9cb9d97afd7c13b9c65cb96d673a1e61dee -- pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs | grep -q \"^-[^-]\" && exit 1; node --test pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs"   # s03-loc-gia-thue-sai E7 — test luật cũ chỉ được thêm ca
     pl43_ac4: "set -o pipefail; cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl43 --chay node --test --test-name-pattern 'PL43-AC-4' scripts/s03-thu-lai-tin-roi-oan.itest.mjs 2>&1 | awk '{print > \"/dev/stderr\"} /^ℹ pass /{p=$3} /^ℹ fail /{f=$3} /^ℹ skipped /{s=$3} END{exit !(p>=1 && f==0 && s==0)}'"
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
+    # canh-bao-day-toi-nguoi (VH1) — bộ đẩy cảnh báo; gh giả ghi sổ, không gọi GitHub thật
+    vh1_dieu_kien: "node --test --test-name-pattern 'VH1-AC-1 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E1
+    vh1_khu_trung: "node --test --test-name-pattern 'VH1-AC-2 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E2
+    vh1_vong_doi: "node --test --test-name-pattern 'VH1-AC-3 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E3
+    vh1_noi_dung: "node --test --test-name-pattern 'VH1-AC-4 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E4
+    vh1_soat_tang_a: "node --test --test-name-pattern 'VH1-AC-5 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E5
+    vh1_auth_fail: "node --test --test-name-pattern 'VH1-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E6
+    vh1_kenh: "node --test --test-name-pattern 'VH1-AC-9 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E9
+    vh1_hong_khong_im: "node --test --test-name-pattern 'VH1-AC-10 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E10
   script:
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
     ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"
@@ -881,6 +890,9 @@ executors:
     s03_hb_chan: "cd pipeline && node --test scripts/zalo-heartbeat-chan.test.mjs"   # 9 ca của ZCode
     s03_hb_nghiem_thu: "node scripts/l6d-down-keo-dai-ly-do/acceptance.mjs"   # ma trận nhịp × lý do × tần suất × sổ lời gọi × đối chứng gỡ CLI giả × khuôn tệp trạng thái
     s03_hb_syntax: "bash -n collector/scripts/zalo-heartbeat.sh && bash -n scripts/lib/s03-song.sh && bash -n scripts/zalo-watchdog.sh && echo SYNTAX OK"
+    # canh-bao-day-toi-nguoi (VH1) — phát lại BẢN CHÉP log thật của máy thu (chỉ chạy trên máy thu), gh giả
+    vh1_su_co_1311: "node scripts/canh-bao-day/acceptance.mjs su-co-1311"   # canh-bao-day-toi-nguoi E7
+    vh1_tuan_khoe: "node scripts/canh-bao-day/acceptance.mjs tuan-khoe"   # canh-bao-day-toi-nguoi E8
     # s03-nap-nhanh (1011-3 nấc 1, liên làn làm thay ZCode 10/11) — bản chép tệp bọc nạp S03 trong cây tạm, node/sleep giả
     snn_test: "node --test scripts/s03-nap-nhanh.test.mjs"
     snn_regress: "node --test scripts/*-import-job.test.mjs scripts/*-import-job-lan.test.mjs scripts/enrich-buoc-job.test.mjs scripts/job-exit.test.mjs scripts/nap-argmax.test.mjs scripts/nap-ts-order.test.mjs scripts/s05-khoa-nap.test.mjs"
