@@ -1,0 +1,451 @@
+// TT1 thuoc-dang-den-invest-theo-nguon — ca DB: E1 (đáp án tính tay), E3 (so tập với VISIBLE của app), E5 (chờ sync,
+// thiếu mốc), E6 (--json), E7 (chỉ đọc, không lộ). Chạy trên cụm dùng một lần, DB trống từ migration:
+//   bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 scripts/thuoc-dang-den-invest.db.test.mjs
+// Thiếu DATABASE_URL (chạy trần, hay suite `scripts`) → bỏ qua cả tệp. URL không phải oneinvest_suite_* → thoát 2.
+//
+// Nhật ký sync: đoạn cắt từ log thật (fixtures/thuoc-dang-den/cloud-sync-trich.txt) dời nguyên khối theo số ngày nguyên,
+// để ngày 28/11 của đoạn cắt rơi vào «hôm nay − 3». Giờ trong đồ thử viết theo giờ của đoạn cắt rồi dời cùng một khoảng.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { chotDbThu } from "../pipeline/lib/db-thu-chot.mjs";
+import {
+  PHAN,
+  chayChiDoc,
+  docHangSoVisible,
+  docLuotSync,
+  doTre,
+  ngayVN,
+  thamSoVisible,
+} from "./thuoc-dang-den-invest.mjs";
+
+// Đáp án tính tay đòi DB trống: suite `scripts` (bản chép dữ liệu thật, db-thu --chay) có tin thật trong cửa sổ ngày nên
+// không chạy ở đó. Chỉ --chay-trong cấp DB_THU_CONTAINER.
+if (!process.env.DB_THU_CONTAINER) {
+  console.log("thuoc-dang-den-invest.db: bỏ qua — chỉ chạy trên cụm dùng một lần (db/db-thu.sh … --chay-trong)");
+  process.exit(0);
+}
+const DB_URL = chotDbThu({ ten: "thuoc-dang-den-invest.db", khiThieu: "bo-qua" });
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(DIR, "..");
+const SCRIPT = path.join(DIR, "thuoc-dang-den-invest.mjs");
+const SQL_PATH = path.join(ROOT, "pipeline/sql/460_thuoc-do-tre.sql");
+const pg = createRequire(path.join(ROOT, "app/package.json"))("pg");
+
+const NGAY_MS = 86_400_000;
+const PHUT = 60_000;
+const HOM_NAY = ngayVN();
+const congNgay = (ngay, k) => new Date(Date.parse(`${ngay}T00:00:00Z`) + k * NGAY_MS).toISOString().slice(0, 10);
+// 28/11 của đoạn cắt → hôm nay − 3 (ngày trọn). Dời theo ngày nguyên nên giờ VN trong ngày giữ nguyên.
+const DELTA = Date.parse(`${congNgay(HOM_NAY, -3)}T00:00:00Z`) - Date.parse("2026-11-28T00:00:00Z");
+const T = (isoDoanCat) => new Date(Date.parse(isoDoanCat) + DELTA);
+const D = (isoDoanCat) => ngayVN(T(isoDoanCat));
+const D0 = D("2026-11-27T10:00:00Z"); // E3
+const D1 = D("2026-11-28T00:00:00Z"); // E1 ngày thứ nhất
+const D2 = D("2026-11-29T00:00:00Z"); // E1 ngày thứ hai
+const D3 = D("2026-11-30T00:00:00Z"); // E5, E7 (hôm nay − 1)
+
+/** Dời mọi giờ ISO và mã run của đoạn log cắt theo DELTA. */
+function logDoiGio() {
+  const goc = readFileSync(path.join(DIR, "fixtures/thuoc-dang-den/cloud-sync-trich.txt"), "utf8");
+  const doiIso = (s) => new Date(Date.parse(s) + DELTA).toISOString();
+  const doiMa = (ma) => {
+    const t = new Date(Date.UTC(+ma.slice(0, 4), +ma.slice(4, 6) - 1, +ma.slice(6, 8), +ma.slice(8, 10), +ma.slice(10, 12), +ma.slice(12, 14)) + DELTA);
+    return t.toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  };
+  return goc
+    .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, doiIso)
+    .replace(/\(run (\d{14})-/g, (_, ma) => `(run ${doiMa(ma)}-`);
+}
+
+const TAM = mkdtempSync(path.join(tmpdir(), "tt1-db-"));
+const LOG = path.join(TAM, "cloud-sync.log");
+writeFileSync(LOG, logDoiGio());
+const LUOT = docLuotSync(readFileSync(LOG, "utf8"));
+const HANG_SO = docHangSoVisible();
+
+// ---------- đồ thử ----------
+
+const AREA = "vn-tt1-phuong-thu";
+const SNAP = "tt1-snap";
+// E7: chuỗi không được lọt ra đầu ra
+const BI_MAT = { offerId: "offer_tt1_e7_bimat", ten: "Nguyễn Văn Bí Mật", sdt: "+84901234567", chu: "Bán căn hộ chính chủ ở Đống Đa, sổ đỏ" };
+
+let listId = 990_000_000;
+
+async function caiTinS06(c, { id, dang, sanSang, sua = {}, khongDuKien = false }) {
+  const lid = ++listId;
+  await c.query(
+    `INSERT INTO stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, payload, snapshot_id, list_time)
+     VALUES ($1, 0, 'tt1', 1000, 's', '{}'::jsonb, $2, $3)`,
+    [lid, SNAP, T(dang)],
+  );
+  const o = { kind: "sale", property_type: "apartment", price_vnd: 2_000_000_000, area_m2: 60, area_id: AREA, last_seen: new Date(), ...sua };
+  await c.query(
+    `INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, source, post_ids,
+       originating_system_key, first_seen, last_seen)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, '{}', $8, $9, $10)`,
+    [id, o.kind, o.property_type, o.price_vnd, o.area_m2, o.area_id, sua.source ?? "S06", String(lid), new Date(T(dang).getTime() + PHUT), o.last_seen],
+  );
+  if (!khongDuKien) await caiDuKien(c, `S06:${lid}`, T(sanSang));
+  return lid;
+}
+
+async function caiDuKien(c, subject, luc) {
+  await c.query(
+    `INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at, created_at)
+     VALUES ('Property', $1, 'property_type', 'apartment', 'observed', 'parser', $2, $2)`,
+    [subject, luc],
+  );
+}
+
+/** Tin S03 gộp từ `bai` (mỗi bài: {id, dang, nhan?, duKien?}). Mốc đăng = bài sớm nhất. */
+async function caiTinS03(c, { id, bai, nguoiBan = null }) {
+  for (const b of bai) {
+    await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, posted_at) VALUES ($1, $2, $3, $4)`, [b.id, SNAP, b.chu ?? "tin thử", T(b.dang)]);
+    if (b.nhan) {
+      await c.query(
+        `INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, listing_intent, json_ok, run_id, labeled_at)
+         VALUES ('S03', $1, 'h', 'm', 'v', 'offer', true, 'r', $2)`,
+        [b.id, T(b.nhan)],
+      );
+    }
+    if (b.duKien) await caiDuKien(c, `S03:${b.id}`, T(b.duKien));
+  }
+  const dangSom = bai.map((b) => T(b.dang)).sort((a, b) => a - b)[0];
+  await c.query(
+    `INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, source, post_ids, first_seen,
+       last_seen, seller_name, seller_phone)
+     VALUES ($1, 'sale', 'apartment', 3000000000, 70, $2, 'S03', $3, $4, now(), $5, $6)`,
+    [id, AREA, bai.map((b) => b.id), new Date(dangSom.getTime() + PHUT), nguoiBan?.ten ?? null, nguoiBan?.sdt ?? null],
+  );
+}
+
+// E3: mỗi điều kiện của VISIBLE một tin vi phạm (tên mang điều kiện), cộng một tin đạt. Điều kiện `kind` bị CHECK của bảng
+// chặn từ gốc (chỉ nhận sale, rent_lt) nên không cấy được: ca riêng kiểm CHECK ấy.
+const VI_PHAM_E3 = {
+  property_type_null: { property_type: null },
+  property_type_unknown: { property_type: "unknown" },
+  price_vnd: { price_vnd: 0 },
+  area_m2: { area_m2: 0 },
+  area_id: { area_id: null },
+  OFFER_SALE_MIN_VND: { price_vnd: 400_000_000 },
+  OFFER_RENT_MIN_VND: { kind: "rent_lt", price_vnd: 400_000 },
+  OFFER_RENT_MAX_VND: { kind: "rent_lt", price_vnd: 500_000_000 },
+  OFFER_RECENT_DAYS: { last_seen: new Date(Date.now() - 40 * NGAY_MS) },
+  OFFER_HIDDEN_SOURCES: { source: "S02" },
+};
+
+let c;
+before(async () => {
+  c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  await c.query("BEGIN");
+  await c.query(`DELETE FROM sale_offer_records WHERE offer_id LIKE 'offer_tt1_%'`);
+  await c.query(`DELETE FROM field_assertions WHERE subject_key LIKE 'S03:tt1-%' OR subject_key LIKE 'S06:99%'`);
+  await c.query(`DELETE FROM silver_labels WHERE post_id LIKE 'tt1-%'`);
+  await c.query(`DELETE FROM airbnb_snapshots WHERE snapshot_id = $1`, [SNAP]);
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'tt1', 'S06', '{}'::jsonb)`, [SNAP]);
+  await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ($1, 'ward', 'Phường thử TT1', 'VN') ON CONFLICT (id) DO NOTHING`, [AREA]);
+
+  // E1 ngày D1 — S06: (đăng, đủ trường) → lượt đầu bắt đầu ≥ đủ trường của đoạn cắt
+  await caiTinS06(c, { id: "offer_tt1_e1_s06_a", dang: "2026-11-28T00:00:00Z", sanSang: "2026-11-28T00:05:00Z" }); // run 00:09:41 → xong 00:28:51.070
+  await caiTinS06(c, { id: "offer_tt1_e1_s06_b", dang: "2026-11-28T00:20:00Z", sanSang: "2026-11-28T00:40:00Z" }); // run 00:48:27 → 01:07:23.876
+  await caiTinS06(c, { id: "offer_tt1_e1_s06_c", dang: "2026-11-28T01:00:00Z", sanSang: "2026-11-28T01:30:52Z" }); // bằng giây run 01:30:52 → 01:51:26.560
+  // E1 ngày D1 — S03: x gộp hai bài (bài sớm nhất 00:50 là mốc đăng); đủ trường = muộn hơn trong nhãn offer và dữ kiện
+  await caiTinS03(c, {
+    id: "offer_tt1_e1_s03_x",
+    bai: [
+      { id: "tt1-p-x1", dang: "2026-11-28T01:00:00Z", nhan: "2026-11-28T02:00:00Z" },
+      { id: "tt1-p-x2", dang: "2026-11-28T00:50:00Z", duKien: "2026-11-28T02:05:00Z" },
+    ],
+  }); // đủ trường 02:05 → run 02:10:21 → 02:29:52.643
+  await caiTinS03(c, {
+    id: "offer_tt1_e1_s03_y",
+    bai: [{ id: "tt1-p-y1", dang: "2026-11-28T02:00:00Z", nhan: "2026-11-28T02:30:00Z", duKien: "2026-11-28T02:20:00Z" }],
+  }); // đủ trường 02:30 → run 02:49:51 → 03:08:23.625
+  // nguồn khác: không bao giờ vào bảng
+  await caiTinS06(c, { id: "offer_tt1_e1_s05", dang: "2026-11-28T00:00:00Z", sanSang: "2026-11-28T00:05:00Z", sua: { source: "S05" } });
+  // E1 ngày D2
+  await caiTinS06(c, { id: "offer_tt1_e1_s06_z", dang: "2026-11-29T00:25:00Z", sanSang: "2026-11-29T00:31:00Z" }); // run 00:32:44 → 00:51:47.643
+  await caiTinS03(c, {
+    id: "offer_tt1_e1_s03_w",
+    bai: [{ id: "tt1-p-w1", dang: "2026-11-29T01:10:00Z", nhan: "2026-11-29T01:10:20Z", duKien: "2026-11-29T01:10:10Z" }],
+  }); // đủ trường 01:10:20 → run 01:10:32 → 01:29:18.200
+
+  // E3 ngày D0
+  await caiTinS06(c, { id: "offer_tt1_e3_dat", dang: "2026-11-27T10:00:00Z", sanSang: "2026-11-27T10:05:00Z" });
+  for (const [ten, sua] of Object.entries(VI_PHAM_E3)) {
+    await caiTinS06(c, { id: `offer_tt1_e3_vi_${ten}`, dang: "2026-11-27T10:00:00Z", sanSang: "2026-11-27T10:05:00Z", sua });
+  }
+
+  // E5 ngày D3: một tin thường, một tin đủ trường sau lượt cuối (chờ sync), một tin không dữ kiện (thiếu mốc)
+  await caiTinS06(c, { id: "offer_tt1_e5_thuong", dang: "2026-11-30T00:00:00Z", sanSang: "2026-11-30T00:10:00Z" }); // run 00:25:49 → 00:43:40.458
+  await caiTinS06(c, { id: "offer_tt1_e5_cho_sync", dang: "2026-11-30T02:50:00Z", sanSang: "2026-11-30T03:00:00Z" });
+  await caiTinS06(c, { id: "offer_tt1_e5_thieu_moc", dang: "2026-11-30T01:00:00Z", khongDuKien: true });
+  // E7 ngày D3: tin S03 mang mã, tên, SĐT, chữ bài có dấu
+  await caiTinS03(c, {
+    id: BI_MAT.offerId,
+    bai: [{ id: "tt1-p-e7", dang: "2026-11-30T01:00:00Z", nhan: "2026-11-30T01:05:00Z", duKien: "2026-11-30T01:06:00Z", chu: BI_MAT.chu }],
+    nguoiBan: { ten: BI_MAT.ten, sdt: BI_MAT.sdt },
+  }); // đủ trường 01:06 → run 02:15:34 → 02:34:41.499
+  await c.query("COMMIT");
+});
+after(async () => {
+  await c?.end();
+});
+
+const doNgay = (ngays) => doTre(c, { ngays, luot: LUOT, hangSo: HANG_SO, homNay: HOM_NAY });
+const tim = (bang, nguon, ngay) => bang.find((d) => d.nguon === nguon && d.ngay === ngay);
+
+// ---------- E1 ----------
+
+/** Đáp án tính tay (phút, làm tròn 1 chữ số như đầu ra). percentile_cont nội suy tuyến tính trên dãy đã xếp. */
+const DAP_AN_E1 = () => [
+  // S06 D1: 28.851, 47.398, 51.443 → p50 47.398; p90 47.398 + 0.8 × 4.045 = 50.634. Đủ trường: 5, 20, 30.867 → 20
+  { nguon: "S06", ngay: D1, n: 3, p50: 47.4, p90: 50.6, p50_san_sang: 20, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
+  // S03 D1: x 99.877 (từ bài sớm nhất 00:50), y 68.394 → p50 84.136; p90 68.394 + 0.9 × 31.484 = 96.729. Đủ trường: 75, 30 → 52.5
+  { nguon: "S03", ngay: D1, n: 2, p50: 84.1, p90: 96.7, p50_san_sang: 52.5, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
+  // S06 D2: 26.794 → xanh (≤ 30, ≤ 120). Đủ trường 6
+  { nguon: "S06", ngay: D2, n: 1, p50: 26.8, p90: 26.8, p50_san_sang: 6, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.xanh },
+  // S03 D2: 19.303 → đỏ (p50 > 15). Đủ trường 0.333
+  { nguon: "S03", ngay: D2, n: 1, p50: 19.3, p90: 19.3, p50_san_sang: 0.3, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
+];
+
+/** Phép kiểm E1: trả tên ô lệch, dạng «S06 <ngày> p50». */
+function kiemE1(bang) {
+  const loi = [];
+  for (const mong of DAP_AN_E1()) {
+    const got = tim(bang, mong.nguon, mong.ngay);
+    if (!got) {
+      loi.push(`${mong.nguon} ${mong.ngay} vắng`);
+      continue;
+    }
+    for (const k of ["n", "p50", "p90", "p50_san_sang", "cho_sync", "thieu_moc", "chua_hien", "phan"]) {
+      if (got[k] !== mong[k]) loi.push(`${mong.nguon} ${mong.ngay} ${k}`);
+    }
+  }
+  return loi;
+}
+
+test("E1 số tin, p50, p90 và p50 đủ trường của từng nguồn × ngày bằng đáp án tính tay", async () => {
+  const bang = await doNgay([D1, D2]);
+  console.log(JSON.stringify(bang));
+  assert.deepEqual(kiemE1(bang), []);
+  assert.ok(bang.every((d) => d.nguon === "S03" || d.nguon === "S06"), "nguồn khác lọt vào bảng");
+});
+
+test("E1 chiều đỏ: dời giờ đăng một tin S06 10 phút → ca đỏ «S06 <ngày> p50»", async () => {
+  await c.query(`UPDATE stg_chotot_ads SET list_time = list_time + interval '10 minutes'
+                 WHERE list_id = (SELECT originating_system_key::bigint FROM sale_offer_records WHERE offer_id = 'offer_tt1_e1_s06_b')`);
+  try {
+    const loi = kiemE1(await doNgay([D1, D2]));
+    assert.ok(loi.includes(`S06 ${D1} p50`), loi.join(", "));
+  } finally {
+    await c.query(`UPDATE stg_chotot_ads SET list_time = list_time - interval '10 minutes'
+                   WHERE list_id = (SELECT originating_system_key::bigint FROM sale_offer_records WHERE offer_id = 'offer_tt1_e1_s06_b')`);
+  }
+  assert.deepEqual(kiemE1(await doNgay([D1, D2])), [], "trả đồ thử về như cũ");
+});
+
+// ---------- E3 ----------
+
+/** Chuỗi VISIBLE của app (offers-public.ts) với hằng số thay bằng giá trị từ mã app. */
+function visibleCuaApp(goc = ROOT) {
+  const src = readFileSync(path.join(goc, "app/src/lib/offers-public.ts"), "utf8");
+  const m = /const VISIBLE = `([\s\S]*?)`;\n/.exec(src);
+  assert.ok(m, "không rút được VISIBLE từ offers-public.ts");
+  const h = docHangSoVisible(goc);
+  const bang = {
+    "KIND.sale": h.KIND_SALE,
+    "KIND.rent_lt": h.KIND_RENT_LT,
+    "PROPERTY_TYPE.unknown": h.PROPERTY_TYPE_UNKNOWN,
+    OFFER_SALE_MIN_VND: h.OFFER_SALE_MIN_VND,
+    OFFER_RENT_MIN_VND: h.OFFER_RENT_MIN_VND,
+    OFFER_RENT_MAX_VND: h.OFFER_RENT_MAX_VND,
+    OFFER_RECENT_DAYS: h.OFFER_RECENT_DAYS,
+  };
+  let s = m[1].replace(/\$\{OFFER_HIDDEN_SOURCES\.map\([\s\S]*?\.join\(", "\)\}/, h.OFFER_HIDDEN_SOURCES.map((x) => `'${x}'`).join(", "));
+  s = s.replace(/\$\{([A-Za-z_.]+)\}/g, (all, k) => {
+    assert.ok(k in bang, `VISIBLE có biểu thức lạ: ${all}`);
+    return String(bang[k]);
+  });
+  assert.ok(!s.includes("${"), "VISIBLE còn biểu thức chưa thay");
+  return s;
+}
+
+/** Tập mã tin lệnh đo coi là «hiện được»: chính CTE ung_vien của 460_thuoc-do-tre.sql. */
+async function tapCuaLenh(sql = readFileSync(SQL_PATH, "utf8"), hangSo = HANG_SO) {
+  const m = /(WITH runs AS \([\s\S]*?\n\),\nung_vien AS \([\s\S]*?\n\)),\ns06 AS/.exec(sql);
+  assert.ok(m, "không rút được CTE ung_vien");
+  const q = `${m[1]} SELECT offer_id FROM ung_vien WHERE hien_duoc AND $3::date IS NOT NULL`;
+  const r = await chayChiDoc(c, q, ["[]", D0, D3, ...thamSoVisible(hangSo)]);
+  return new Set(r.rows.map((x) => x.offer_id));
+}
+
+async function tapCuaApp(visible) {
+  const r = await chayChiDoc(
+    c,
+    `SELECT o.offer_id FROM sale_offers o WHERE ${visible} AND o.source IN ('S03', 'S06')
+       AND o.first_seen >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')`,
+    [D0],
+  );
+  return new Set(r.rows.map((x) => x.offer_id));
+}
+
+/** So hai tập; trả tên điều kiện của tin lệch (tin vi phạm mang tên điều kiện trong mã). */
+function kiemTap(lenh, app) {
+  const lech = [...lenh].filter((x) => !app.has(x)).concat([...app].filter((x) => !lenh.has(x)));
+  return lech.map((id) => id.replace(/^offer_tt1_e3_vi_/, ""));
+}
+
+test("E3 tập tin lệnh đo bằng đúng tập VISIBLE của app trên cùng DB", async () => {
+  const lenh = await tapCuaLenh();
+  const app = await tapCuaApp(visibleCuaApp());
+  assert.deepEqual(kiemTap(lenh, app), []);
+  assert.ok(lenh.has("offer_tt1_e3_dat"), "tin đạt phải vào tập");
+  for (const ten of Object.keys(VI_PHAM_E3)) assert.ok(!lenh.has(`offer_tt1_e3_vi_${ten}`), `tin vi phạm ${ten} lọt vào tập`);
+  console.log(`E3: ${lenh.size} tin hiện được, ${Object.keys(VI_PHAM_E3).length} tin vi phạm bị loại`);
+});
+
+test("E3 điều kiện kind: CHECK của bảng chặn mọi giá trị ngoài sale, rent_lt", async () => {
+  await assert.rejects(
+    c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen) VALUES ('offer_tt1_e3_vi_kind', 'rent_st', now(), now())`),
+    /check constraint/,
+  );
+});
+
+test("E3 hằng số lệnh dùng bằng giá trị trong offers-filters.ts", () => {
+  const src = readFileSync(path.join(ROOT, "app/src/lib/offers-filters.ts"), "utf8");
+  for (const ten of ["OFFER_SALE_MIN_VND", "OFFER_RENT_MIN_VND", "OFFER_RENT_MAX_VND", "OFFER_RECENT_DAYS"]) {
+    const v = Number(new RegExp(`export const ${ten} = ([0-9_]+);`).exec(src)[1].replaceAll("_", ""));
+    assert.equal(HANG_SO[ten], v, ten);
+  }
+});
+
+test("E3 chiều đỏ: SQL bỏ điều kiện area_id → ca đỏ «area_id»", async () => {
+  const sql = readFileSync(SQL_PATH, "utf8").replace(" AND o.area_id IS NOT NULL", "");
+  const lech = kiemTap(await tapCuaLenh(sql), await tapCuaApp(visibleCuaApp()));
+  assert.deepEqual(lech, ["area_id"]);
+});
+
+test("E3 chiều đỏ: bản sao offers-filters.ts đổi OFFER_SALE_MIN_VND → ca đỏ gọi tên hằng số", async () => {
+  const goc = mkdtempSync(path.join(tmpdir(), "tt1-e3-"));
+  mkdirSync(path.join(goc, "app/src/lib"), { recursive: true });
+  for (const t of ["offers-filters.ts", "vocab.generated.ts", "offers-public.ts"]) {
+    cpSync(path.join(ROOT, "app/src/lib", t), path.join(goc, "app/src/lib", t));
+  }
+  const tep = path.join(goc, "app/src/lib/offers-filters.ts");
+  writeFileSync(tep, readFileSync(tep, "utf8").replace("OFFER_SALE_MIN_VND = 500_000_000", "OFFER_SALE_MIN_VND = 300_000_000"));
+  // lệnh đọc bản sao đã đổi, app giữ bản thật: tập lệch đúng tin vi phạm ngưỡng bán
+  const lech = kiemTap(await tapCuaLenh(undefined, docHangSoVisible(goc)), await tapCuaApp(visibleCuaApp()));
+  assert.deepEqual(lech, ["OFFER_SALE_MIN_VND"]);
+});
+
+// ---------- E5 ----------
+
+function kiemE5(o) {
+  const loi = [];
+  if (o.n !== 1) loi.push("chờ sync");
+  if (o.cho_sync !== 1) loi.push("đếm chờ sync");
+  if (o.thieu_moc !== 1) loi.push("đếm thiếu mốc");
+  if (o.p50 !== 43.7) loi.push("phân vị lẫn tin chờ sync hay thiếu mốc");
+  return loi;
+}
+
+test("E5 tin chờ sync và tin thiếu mốc không vào n và phân vị, được đếm riêng", async () => {
+  const o = tim(await doNgay([D3]), "S06", D3);
+  console.log(JSON.stringify(o));
+  // tin thường: 00:00 → run 00:25:49 → 00:43:40.458 = 43.674′
+  assert.deepEqual(kiemE5(o), []);
+});
+
+test("E5 chiều đỏ: bỏ lọc (n tăng 2) → ca đỏ «chờ sync»", async () => {
+  const o = tim(await doNgay([D3]), "S06", D3);
+  assert.ok(kiemE5({ ...o, n: o.n + 2 }).includes("chờ sync"));
+});
+
+// ---------- E6, E7: CLI ----------
+
+function chayCli(args) {
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], {
+    encoding: "utf8",
+    timeout: 300_000,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: DB_URL, CLOUD_SYNC_LOG: LOG },
+  });
+  return { ma: r.status, out: r.stdout, err: r.stderr };
+}
+
+const TRUONG_JSON = ["nguon", "ngay", "n", "p50", "p90", "p50_san_sang", "cho_sync", "thieu_moc", "phan"];
+
+function kiemE6(json, bang) {
+  const loi = [];
+  if (json.ma !== bang.ma) loi.push(`--json thoát ${json.ma} ≠ ${bang.ma}`);
+  let mang;
+  try {
+    mang = JSON.parse(json.out);
+  } catch {
+    return [...loi, "JSON.parse lỗi"];
+  }
+  if (!Array.isArray(mang) || !mang.length) loi.push("không phải mảng có phần tử");
+  for (const p of mang) for (const k of TRUONG_JSON) if (!(k in p)) loi.push(`thiếu ${k}`);
+  return [...new Set(loi)];
+}
+
+test("E6 --json: mảng JSON hợp lệ, đủ trường, mã thoát bằng lần chạy bảng (ca đỏ và ca thoát 0)", () => {
+  for (const args of [["--ngay", D1], ["--ngay", HOM_NAY], ["--so-ngay", "4"]]) {
+    const bang = chayCli(args);
+    const json = chayCli([...args, "--json"]);
+    assert.deepEqual(kiemE6(json, bang), [], `${args.join(" ")}: ${json.err}`);
+    console.log(`E6 ${args.join(" ")}: thoát ${bang.ma}`);
+  }
+  assert.equal(chayCli(["--ngay", D1]).ma, 1, "ngày D1 đỏ → 1");
+  assert.equal(chayCli(["--ngay", HOM_NAY]).ma, 0, "chỉ hôm nay (dở ngày) → 0");
+});
+
+test("E6 chiều đỏ: ca đỏ mà --json thoát 0 → ca đỏ", () => {
+  const bang = chayCli(["--ngay", D1]);
+  assert.ok(kiemE6({ ...chayCli(["--ngay", D1, "--json"]), ma: 0 }, bang).some((l) => l.includes("--json thoát 0")));
+});
+
+function kiemLo(text) {
+  const loi = [];
+  if (text.includes(BI_MAT.offerId) || /offer_tt1_/.test(text)) loi.push("lộ mã tin");
+  if (text.includes(BI_MAT.ten)) loi.push("lộ tên");
+  if (text.includes(BI_MAT.sdt) || text.includes("901234567")) loi.push("lộ SĐT");
+  if (text.includes(BI_MAT.chu) || text.includes("Đống Đa")) loi.push("lộ chữ bài");
+  const ma = new Set(text.match(/\bS\d{2}\b/g) ?? []);
+  for (const x of ma) if (x !== "S03" && x !== "S06") loi.push(`mã nguồn lạ ${x}`);
+  return loi;
+}
+
+test("E7 bảng, JSON và stderr chỉ mang mã S03, S06 — không mã tin, tên, SĐT, chữ bài", () => {
+  for (const args of [["--ngay", D3], ["--ngay", D3, "--json"], ["--so-ngay", "4"], ["--so-ngay", "4", "--json"]]) {
+    const r = chayCli(args);
+    assert.deepEqual(kiemLo(r.out + r.err), [], args.join(" "));
+    assert.ok(/S03/.test(r.out) && /S06/.test(r.out), "đầu ra phải có cả S03 và S06");
+  }
+});
+
+test("E7 giao dịch đo là READ ONLY: transaction_read_only = on, ghi qua cùng hàm báo lỗi", async () => {
+  const r = await chayChiDoc(c, "SHOW transaction_read_only");
+  assert.equal(r.rows[0].transaction_read_only, "on");
+  const t = await chayChiDoc(c, "SHOW statement_timeout");
+  assert.equal(t.rows[0].statement_timeout, "5min");
+  await assert.rejects(
+    chayChiDoc(c, `INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-tt1-ghi', 'ward', 'x', 'VN')`),
+    (e) => e.code === "25006",
+  );
+});
+
+test("E7 chiều đỏ: in thêm offer_id → ca đỏ «lộ mã tin»", () => {
+  const r = chayCli(["--ngay", D3, "--json"]);
+  assert.ok(kiemLo(`${r.out}\n${BI_MAT.offerId}`).includes("lộ mã tin"));
+});
