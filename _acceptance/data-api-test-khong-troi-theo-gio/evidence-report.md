@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 46dacbb1b26a9686943d3d9b0ddcf7cb49de5b37
-human_signoff: Mạnh 2026-11-30
+verified_commit: 63a9106bd2fa1308c226a394600e6d8dc2b33f8c
+human_signoff:
 ---
 
 # Evidence Report: data-api-test-khong-troi-theo-gio
@@ -23,86 +23,90 @@ human_signoff: Mạnh 2026-11-30
 ## Evidence
 
 - eval: E1
-  run_id: minted-data-api-test-khong-troi-theo-gio-E1-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-E1-r2
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.test.dapi_ktg
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_dapi_ktg --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/listings-tham-so.test.ts'
-    ℹ duration_ms 6684.150125
+    ℹ duration_ms 6251.421166
+
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-data-api-test-khong-troi-theo-gio-E2-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.dapi_ktg_pha
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
   output: |
-    cmd: node _acceptance/data-api-test-khong-troi-theo-gio/probes/pha.mjs
     pha: đủ 5 ô; bốn ô cấy 1200 tin sát mốc; cây nguồn không đổi
 
+    __EXIT=0
+
 - eval: E3
-  run_id: minted-data-api-test-khong-troi-theo-gio-E3-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-E3-r2
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.test.dapi_ktg_all
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
   output: |
-    cmd: for i in 1 2; do bash db/db-thu.sh oneinvest_suite_dapi_ktgall --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts' || exit 1; done
-    ℹ duration_ms 455689.032041
+    __EXIT=0
+
+    [exited with code 0]
 
 - eval: E4
-  run_id: minted-data-api-test-khong-troi-theo-gio-E4-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.dapi_ktg_pham_vi
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
   output: |
-    cmd: node _acceptance/data-api-test-khong-troi-theo-gio/probes/pham-vi.mjs
-    pham-vi: nền 14a852d3f; 17 tệp đổi, đều trong ranh giới; khoá config chỉ dapi_ktg*; data-api/src không đổi; typecheck data-api thoát 0
+    pham-vi: nền 14a852d3f; 21 tệp đổi, đều trong ranh giới; khoá config chỉ dapi_ktg*; data-api/src không đổi; typecheck data-api thoát 0
+
+    __EXIT=0
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-lint-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_a-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_b-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_that-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_lint_rules-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-data-api-test-khong-troi-theo-gio-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-11-30T11:21:29Z
+  verified_at: 2026-11-30T13:41:48Z
 
 ## Known limits
 
@@ -110,19 +114,17 @@ human_signoff: Mạnh 2026-11-30
 
 ## Analyst
 
-none — moi eval feature deu red tren baseline (co phan biet)
+carried tu round 1 — baseline khong do lai round nay
 
-Ghi chú: E2 và E4 là eval mới (baseline n-a), không phải eval không-phân-biệt.
+Baseline khong do: evals.yaml khong doi tu lan baseline cuoi (round 1), nen moi eval ghi baseline n-a.
 
-### Baseline khong do
-
-- node _acceptance/data-api-test-khong-troi-theo-gio/probes/pha.mjs: bo qua baseline: tep _acceptance/data-api-test-khong-troi-theo-gio/probes/pha.mjs co o cay dang kiem nhung chua co o merge-base 14a852d3fdcf5aebf0fbb25a437c8f8410935c99 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/data-api-test-khong-troi-theo-gio/probes/pham-vi.mjs: bo qua baseline: tep _acceptance/data-api-test-khong-troi-theo-gio/probes/pham-vi.mjs co o cay dang kiem nhung chua co o merge-base 14a852d3fdcf5aebf0fbb25a437c8f8410935c99 — eval moi, chay tren code cu khong phan biet gi
+Eval khong-phan-biet: []
 
 ## Variance
 
-none — every multi-run eval is uniform
+none — every multi-run eval is uniform (mọi eval chạy một lần, xác định)
 
 ## Iterations
 
-Round 1: E1, E2, E3, E4 đều đạt; không eval nào hỏng. Không có judgment item nên không có panel giám khảo nào được chấm.
+Round 1: PB23 vòng 1 đạt 4/4 trên M5 nhưng bị trả lại ở Cổng Bằng chứng, vì lượt đếm «dải còn 0 tin» dùng now() mới hơn mốc đã chốt.
+Round 2: vòng 2 (63a9106bd) gắn câu đếm vào mốc đã chốt và thêm ca đối chứng cấy tin ngay ngoài dải; E1–E4 và các lệnh suite đều xanh.
