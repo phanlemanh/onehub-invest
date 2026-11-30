@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f193cc171317b70608631ce4cc4f6749a5964f01
+verified_commit: 217bbeb6f54e13f22b1586498cc8aa005e4fddf5
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -139,3 +139,7 @@ none — every multi-run eval is uniform
 Round 1: S4 vòng 1 trên M5 — 6/6 eval xanh nhưng bị trả lại vì ba finding trong hợp đồng. Returned to implementation.
 Round 2: S4 vòng 2 — routeLayer lấy route khớp cuối, đường tĩnh chưa khai lớp cạnh /:tham-số vẫn mở. Returned to implementation.
 Round 3: sáu eval và các lệnh suite xanh; routeLayer lấy lớp của route thực chạy, ca đường chồng và quét toàn bảng đường đã thêm. PASS.
+
+### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
+run_id: repin-20261130T135850Z-48284
+sha: 217bbeb6f54e13f22b1586498cc8aa005e4fddf5 · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
