@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { cn } from "cn"
 
+import { Badge } from "@/components/reui/badge"
 import { fmtCompact, fmtInt } from "@/lib/format"
 import type { PublicOffer } from "@/lib/offers-filters"
 import { KIND, LABELS_VI, PROPERTY_TYPE } from "@/lib/vocab.generated"
@@ -8,6 +9,7 @@ import { LISTING_LINK, ListingCardFrame } from "./listing-card"
 import { bedroomsVi } from "./listing-labels"
 import { OfferContact } from "./offer-contact"
 import { OfferDealBlock } from "./offer-deal"
+import { OfferLabelHelp } from "./offer-label-help"
 
 /** Thông số theo loại hình; trường thiếu thì bỏ, không in chữ «chưa có». */
 export function offerSpecs(o: PublicOffer): string[] {
@@ -62,7 +64,8 @@ export function OfferCard({ offer: o, wardHref }: { offer: PublicOffer; wardHref
       }
       priceNote={o.kind === KIND.sale && o.pricePerm2 !== null ? `${fmtCompact(o.pricePerm2)}/m²` : null}
       meta={firstSeenVi(o.firstSeenDays)}
-      name={<OfferDealBlock offer={o} />}
+      // Tin giá tốt: khối nhãn + lý do (CG7). Tin khác giữ đúng nhãn nguồn của TR1 (giai-thich-nhan-chua-xac-minh GT-AC-3 đo dòng này).
+      name={o.deal ? <OfferDealBlock offer={o} /> : o.unverified ? <div className="relative z-10 w-fit"><OfferLabelHelp what="offer"><Badge variant="warning-light">Chưa xác minh</Badge></OfferLabelHelp></div> : null}
       specs={offerSpecs(o)}
       place={
         <p className="truncate">

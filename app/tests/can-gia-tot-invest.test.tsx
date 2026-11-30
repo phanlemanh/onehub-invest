@@ -516,3 +516,62 @@ test("CG7-AC-7 đột biến: đưa seller_ref vào danh sách tin tương tự 
   const du = JSON.stringify((await lib.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale&deal=1")), true)).rows)
   assert.ok(du.includes(DO.ref), "đột biến không làm seller_ref lộ ra dữ liệu gửi xuống — thước không bắt được")
 })
+
+// ---- AC-8: trạng thái vùng ----
+test("CG7-AC-8 deal trống có Xem tất cả tin; lọc rỗng có Xoá bộ lọc; có dữ liệu thì không có chữ trống", async () => {
+  await nap([{ id: "offer_thuong_a" }, { id: "offer_thuong_b", hang: { nhan: null, pct: 2 } }])
+  const trong = await trang("kind=sale&deal=1")
+  assert.ok(trong.includes("Chưa có căn giá tốt ở") && trong.includes("Thành phố X") && trong.includes("Xem tất cả tin"), "deal trống thiếu chữ hay nút")
+  assert.equal(soCongTac(trong), 0)
+  await nap([{ id: "offer_gt", hang: { pct: 12 } }])
+  const locRong = await trang("kind=sale&deal=1&price_min=9000000000")
+  assert.ok(locRong.includes("Không có căn giá tốt khớp bộ lọc") && locRong.includes("Xoá bộ lọc"), "lọc rỗng thiếu chữ hay nút")
+  const co = await trang("kind=sale&deal=1")
+  assert.ok(!co.includes("Chưa có căn giá tốt ở") && !co.includes("khớp bộ lọc"), "đối chứng: có dữ liệu mà vẫn hiện trống")
+})
+
+test("CG7-AC-8 lược đồ không có bảng hạng: không công tắc, deal=1 cho tập thường; bảng hỏng thì vùng ném lỗi", async () => {
+  await nap([{ id: "offer_gt", hang: { pct: 12 } }, { id: "offer_thuong" }])
+  await admin.query(`ALTER TABLE "${S}".offer_price_rank RENAME TO offer_price_rank_cat`)
+  try {
+    const html = await trang("kind=sale&deal=1")
+    assert.ok(!html.includes("Chỉ căn giá tốt"), "không có bảng hạng mà vẫn có công tắc")
+    assert.deepEqual(maThe(html).sort(), ["offer_gt", "offer_thuong"], "không có bảng hạng: deal=1 phải là tập thường")
+    assert.ok(!html.includes(">Giá tốt<"))
+    await admin.query(`CREATE TABLE "${S}".offer_price_rank (offer_id text)`)
+    await assert.rejects(trang("kind=sale&deal=1"), "bảng hạng hỏng: vùng phải ném lỗi để RegionError hiện Thử lại")
+  } finally {
+    await admin.query(`DROP TABLE IF EXISTS "${S}".offer_price_rank`)
+    await admin.query(`ALTER TABLE "${S}".offer_price_rank_cat RENAME TO offer_price_rank`)
+  }
+  // Vùng ném lỗi thì RegionError của thân trang hiện «Thử lại»: ranh giới đó đo ở tin-rao-giao-dien.test.tsx E8, E9 (nạp trang
+  // đầy đủ kéo CSS bản đồ, không chạy được trong tệp này).
+})
+
+// ---- AC-9: chữ ----
+test("CG7-AC-9 nhãn khớp CONTEXT.md; lời giải thích trỏ /methodology#gia-tot có mục; một Badge Chưa xác minh mỗi thẻ; không chữ cấm", async () => {
+  const ctx = readFileSync(join(import.meta.dirname, "../../CONTEXT.md"), "utf8")
+  const thuatNgu = new Set([...ctx.matchAll(/^\*\*([^*]+)\*\*:/gm)].map((m) => m[1]))
+  for (const t of ["Căn giá tốt", "Tin cần xác minh", "Chỉ căn giá tốt", "+N tin tương tự", "Chưa xác minh"]) {
+    assert.ok(thuatNgu.has(t), `CONTEXT.md thiếu thuật ngữ «${t}»`)
+  }
+  for (const nhan of ["«Giá tốt»", "«Cần xác minh»", "«Ẩn tin cần xác minh»", "«Giá tốt nhất»"]) assert.ok(ctx.includes(nhan), `CONTEXT.md thiếu nhãn ${nhan}`)
+  const { OFFER_LABEL_HELP } = await import("../src/components/listing/offer-label-help")
+  const { OFFER_LABELS } = await import("../src/components/marketing/methodology-definitions")
+  const { DefinitionGrid } = await import("../src/components/marketing/definition-grid")
+  for (const k of ["deal", "dealUnverified", "dealUnverifiedGroup", "suspect"] as const) assert.equal(OFFER_LABEL_HELP[k].anchor, "gia-tot", k)
+  assert.ok(ve(createElement(DefinitionGrid, { id: "nhan-tin", title: "Nhãn trên tin", items: OFFER_LABELS })).includes('id="gia-tot"'), "trang Phương pháp thiếu mục gia-tot")
+
+  await nap([
+    { id: "offer_s03_gt", over: { source: "S03", seller_phone: null }, hang: { pct: 12 } },
+    { id: "offer_s06_gt", hang: { pct: 40, n: 20 } },
+    { id: "offer_x", over: { source: "S03" } },
+  ])
+  const html = await trang("kind=sale") + await trang("kind=sale&deal=1")
+  assert.ok(html.includes("Chỉ căn giá tốt") && html.includes("Giá tốt nhất"), "thiếu chữ công tắc hay kiểu sắp")
+  const dem = (h: string) => h.split(">Chưa xác minh<").length - 1
+  const theS03 = the(await trang("kind=sale&deal=1"), "offer_s03_gt")
+  assert.equal(dem(theS03), 1, "thẻ S03 giá tốt phải có đúng một Badge Chưa xác minh")
+  assert.equal(dem(theS03.replace(">Chưa xác minh<", ">Chưa xác minh<>Chưa xác minh<")), 2, "đối chứng: thước đếm phải thấy Badge thứ hai")
+  assert.ok(!/thước|\bS0\d\b/.test(html), "chữ cấm trên trang (thước, mã nguồn)")
+})
