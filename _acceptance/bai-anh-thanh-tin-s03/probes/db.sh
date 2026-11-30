@@ -18,9 +18,19 @@ LOG="$(mktemp -t gt9-db-XXXXXX)"
 trap 'rm -f "$LOG"' EXIT
 
 if [ "$CA" = "GT9-AC-3" ]; then
-  TEP=pipeline/lib/bai-anh-thanh-tin.test.mjs
-  node --test "$TEP" 2>&1 | tee "$LOG"
+  # AC-3 hai nửa (vòng 2, 30/11): ma trận hàm thuần + ca itest «GT9-AC-3 …» chạy qua transform thật trên DB của lượt.
+  TEP="pipeline/lib/bai-anh-thanh-tin.test.mjs + pipeline/tests/bai-anh-thanh-tin.itest.mjs"
+  node --test pipeline/lib/bai-anh-thanh-tin.test.mjs 2>&1 | tee "$LOG"
   KQ=${PIPESTATUS[0]}
+  if [ "$KQ" -eq 0 ]; then
+    bash db/db-thu.sh oneinvest_suite_gt9 --chay node --test --test-concurrency=1 \
+      --test-name-pattern="^${CA} " pipeline/tests/bai-anh-thanh-tin.itest.mjs 2>&1 | tee -a "$LOG"
+    KQ=${PIPESTATUS[0]}
+    if [ "$KQ" -eq 0 ] && [ "$(grep -c "^✔ ${CA} " "$LOG" || true)" -eq 0 ]; then
+      echo "db.sh: ĐỎ ${CA} — không ca itest «${CA} …» nào chạy qua transform" >&2
+      exit 1
+    fi
+  fi
 else
   TEP=pipeline/tests/bai-anh-thanh-tin.itest.mjs
   # Mẫu neo tên ca kèm dấu cách: «GT9-AC-1» không được khớp «GT9-AC-10».

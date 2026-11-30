@@ -39,7 +39,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-5
     paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
-    expected: "Ca trùng theo người, theo SĐT và ca cùng khoá gom không sinh tin, từng cột tin chữ bằng bản không móc; bốn ca không trùng sinh tin riêng. Đột biến nới ngưỡng 2%, bỏ so số phòng, bỏ so khoá gom đều đỏ, thông điệp nêu tên cột."
+    expected: "Ca trùng theo người, theo SĐT và ca cùng khoá gom không sinh tin, từng cột tin chữ bằng bản không móc; bốn ca không trùng sinh tin riêng. Đột biến nới ngưỡng 2%, bỏ so số phòng, bỏ so loại tin, bỏ so SĐT đều đỏ, thông điệp nêu tên cột; bỏ so khoá gom là đột biến tương đương với lib hiện tại (bài ảnh không có phường nên khoá gom trùng kéo theo trùng tin chữ) — khai trong dot-bien.mjs, không đo."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -55,7 +55,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-7
     paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
-    expected: "Tắt công tắc cho nghỉ đúng tin đọc từ ảnh, từng cột tin chữ giữ nguyên; bật lại đúng mã cũ; from_date cắt đúng biên 16:59Z và 17:00Z; tiêm lỗi ở ba điểm thì cả lượt hoàn lại, không tin nào đổi trạng thái, log nêu điểm lỗi. Đột biến tính ngày theo UTC và đột biến nuốt lỗi rồi trả danh sách rỗng đều đỏ, thông điệp nêu số tin bị cho nghỉ."
+    expected: "Tắt công tắc cho nghỉ đúng tin đọc từ ảnh, từng cột tin chữ giữ nguyên; bật lại đúng mã cũ; from_date cắt đúng biên 16:59Z và 17:00Z; tiêm lỗi ở ba điểm thì cả lượt hoàn lại, không tin nào đổi trạng thái, log nêu điểm lỗi. Mỗi điểm lỗi có đối chứng dương trên cùng kho (lượt không lỗi sinh tin và ghi sổ). Đột biến tính ngày theo UTC và đột biến nuốt lỗi rồi trả danh sách rỗng đều đỏ, thông điệp nêu số tin bị cho nghỉ và số tin mới."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
