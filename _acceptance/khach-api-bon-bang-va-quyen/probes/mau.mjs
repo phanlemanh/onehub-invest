@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // mau.mjs — PB13 khach-api-bon-bang-va-quyen, AC-5 (eval E5). Chạy qua db/db-thu.sh (DATABASE_URL = DB thử của riêng lượt):
-//   bash db/db-thu.sh oneinvest_suite_pb13mau --chay node _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs
+//   bash db/db-thu.sh oneinvest_suite_pb13mau --chay-trong node _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs
+// (cụm PostGIS dùng một lần của riêng lượt — role onehub_data_api có phạm vi cả cụm, không dùng chung với lượt khác).
 // (a) áp db/migrations/141_khach_api.sql hai lần trên DB thử: cả hai lần không lỗi, lược đồ bốn bảng (cột, ràng buộc, chỉ mục)
 //     không đổi ở lần hai;
 // (b) dựng DB rỗng từ data-api/db/schema.sql + seed.sql: đủ bốn bảng, cùng 33 cột, cùng tập (bảng, contype, pg_get_constraintdef)
@@ -15,6 +16,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const pg = createRequire(path.join(ROOT, "app", "package.json"))("pg");
 const QUAN = process.env.DATABASE_URL;
 if (!QUAN) { console.log("mau.mjs: thiếu DATABASE_URL — chạy qua bash db/db-thu.sh <tên> --chay node <probe>"); process.exit(2); }
+const tenThu = new URL(QUAN).pathname.slice(1);
+if (!tenThu.includes("_suite_")) { console.log(`mau.mjs: từ chối chạy — DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenThu || "trống"}»)`); process.exit(2); }
+const LUI = readFileSync(path.join(ROOT, "db", "migrations", "lui", "lui-141.sql"), "utf8");
 const urlDb = (db) => { const u = new URL(QUAN); u.pathname = `/${db}`; return u.toString(); };
 const BANG = ["api_clients", "api_agreements", "api_keys", "api_usage_daily"];
 
@@ -64,6 +68,8 @@ await c.connect();
 const MIG = readFileSync(path.join(ROOT, "db", "migrations", "141_khach_api.sql"), "utf8");
 let thu;
 try {
+  // Dựng sạch trước khi đo: bảng do migration dựng sẵn (IF NOT EXISTS) được gỡ, để lần áp 1 dựng từ chính tệp đang đo.
+  await c.query(LUI);
   const anhLan = [];
   for (const lan of [1, 2]) {
     try { await c.query(MIG); } catch (e) { loi.push(`PB13 áp lần ${lan} lỗi: ${e.code ?? "?"} ${String(e.message).slice(0, 120)}`); }
@@ -74,7 +80,7 @@ try {
   for (const k of ["cot", "rb", "cm"]) if (!giong(a1[k].entries(), a2[k].entries())) loi.push(`PB13 áp lần hai đổi lược đồ: ${k}`);
 } finally {
   // Role có phạm vi cả cụm: dọn bằng lui-141 trước khi đóng (DB thử của lượt bị db-thu.sh xoá sau đó).
-  await c.query(readFileSync(path.join(ROOT, "db", "migrations", "lui", "lui-141.sql"), "utf8")).catch(() => {});
+  try { await c.query(LUI); } catch (e) { loi.push(`PB13 dọn role lỗi: ${e.code ?? "?"} ${String(e.message).slice(0, 120)}`); }
   await c.end();
 }
 // Ảnh DB thử phải khớp danh sách viết trước (tên) — để bên mẫu không «khớp» với một migration thiếu.
@@ -86,33 +92,43 @@ const soRb = Object.values(RANG_BUOC).flat().length, soCm = Object.values(CHI_MU
 if (thu.rb.size !== soRb) loi.push(`PB13 migration có ${thu.rb.size} ràng buộc ≠ ${soRb} viết trước`);
 if (thu.cm.size !== soCm) loi.push(`PB13 migration có ${thu.cm.size} chỉ mục ≠ ${soCm} viết trước`);
 
-// (b) lược đồ mẫu trên DB rỗng.
-const db = `oneinvest_suite_pb13_mau_${process.pid}`;
-const quan = new pg.Client({ connectionString: QUAN });
-await quan.connect();
-let mau;
-try {
-  await quan.query(`DROP DATABASE IF EXISTS ${db}`);
-  await quan.query(`CREATE DATABASE ${db}`);
-  const m = new pg.Client({ connectionString: urlDb(db) });
-  m.on("error", () => {});
-  await m.connect();
+// (b) lược đồ mẫu trên DB rỗng. Tệp nào dựng lỗi thì đỏ (vòng 1: seed.sql hỏng mà E5 vẫn xanh); đối chứng cùng lượt: seed.sql cấy
+// một câu hỏng phải ra lỗi dựng đúng tên tệp.
+async function dungMau(nhan, tep) {
+  const db = `oneinvest_suite_pb13_${nhan}_${process.pid}`;
+  const quan = new pg.Client({ connectionString: QUAN });
+  await quan.connect();
+  const loiDung = [];
   try {
-    for (const ten of ["db/schema.sql", "seed.sql"]) {
-      try { await m.query(readFileSync(path.join(ROOT, "data-api", ten), "utf8")); }
-      catch (e) {
-        console.log(`mau: ${ten} lỗi khi dựng: ${e.code ?? "?"} ${String(e.message).slice(0, 120)}`);
-        await m.query("ROLLBACK").catch(() => {}); // tệp có BEGIN/COMMIT: lỗi để giao dịch treo, đọc ảnh sau đó phải được
+    await quan.query(`DROP DATABASE IF EXISTS ${db}`);
+    await quan.query(`CREATE DATABASE ${db}`);
+    const m = new pg.Client({ connectionString: urlDb(db) });
+    m.on("error", () => {});
+    await m.connect();
+    try {
+      for (const [ten, sql] of tep) {
+        try { await m.query(sql); }
+        catch (e) {
+          loiDung.push(`PB13 lược đồ mẫu dựng lỗi: ${ten} (${e.code ?? "?"} ${String(e.message).slice(0, 100)})`);
+          await m.query("ROLLBACK").catch(() => {}); // tệp có BEGIN/COMMIT: lỗi để giao dịch treo, đọc ảnh sau đó phải được
+        }
       }
+      return { anh: await anh(m), loiDung };
+    } finally {
+      await m.end().catch(() => {});
     }
-    mau = await anh(m);
   } finally {
-    await m.end().catch(() => {});
+    await quan.query(`DROP DATABASE IF EXISTS ${db} WITH (FORCE)`).catch(() => {});
+    await quan.end();
   }
-} finally {
-  await quan.query(`DROP DATABASE IF EXISTS ${db} WITH (FORCE)`).catch(() => {});
-  await quan.end();
 }
+const SCHEMA = readFileSync(path.join(ROOT, "data-api", "db", "schema.sql"), "utf8");
+const SEED = readFileSync(path.join(ROOT, "data-api", "seed.sql"), "utf8");
+const kq = await dungMau("mau", [["db/schema.sql", SCHEMA], ["seed.sql", SEED]]);
+const mau = kq.anh;
+loi.push(...kq.loiDung);
+const hong = await dungMau("mauhong", [["db/schema.sql", SCHEMA], ["seed.sql", `${SEED}\nSELECT 1 FROM pb13_bang_khong_co;\n`]]);
+if (!hong.loiDung.some((l) => l.startsWith("PB13 lược đồ mẫu dựng lỗi: seed.sql"))) loi.push("PB13 thước seed không đỏ: seed.sql cấy câu hỏng mà không ra lỗi dựng");
 for (const t of BANG) {
   if (!mau.co.has(t)) { loi.push(`PB13 lược đồ mẫu thiếu bảng: ${t}`); continue; }
   if (mau.dong[t] !== 0) loi.push(`PB13 lược đồ mẫu có dòng: ${t} (${mau.dong[t]})`);

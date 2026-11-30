@@ -1,5 +1,7 @@
 // luoc-do.test.mjs — PB13 khach-api-bon-bang-va-quyen, AC-1..AC-4 (eval E1–E4). Chạy trên DB thử của riêng lượt:
-//   bash db/db-thu.sh oneinvest_suite_pb13 --chay node --test --test-concurrency=1 _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs
+//   bash db/db-thu.sh oneinvest_suite_pb13 --chay-trong node --test --test-concurrency=1 _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs
+// Cụm PostGIS dùng một lần của riêng lượt (chấm-1 vòng 1: ba lệnh chạy song song cùng sửa một role phạm vi cả cụm → «tuple
+// concurrently updated»); cụm dựng từ migration của kho nên bảng đã có — test gỡ bằng lui-141 rồi áp lại tệp đang đo.
 // Test tự áp db/migrations/141_khach_api.sql (gốc kho tính từ vị trí tệp — probe chiều đỏ chạy bản chép). Mỗi ca gom mọi ô lệch rồi
 // fail một lần; thông điệp ghim «PB13 …» để pha.mjs đọc. Không gọi Supabase; role anon/authenticated chỉ sống trong giao dịch ROLLBACK.
 import assert from "node:assert/strict";
@@ -25,14 +27,20 @@ const thongBao = [];
 c.on("notice", (n) => thongBao.push(n.message));
 before(async () => {
   await c.connect();
+  await c.query(LUI); // dựng sạch: bảng do migration của cụm dựng sẵn (IF NOT EXISTS) được gỡ để đo đúng tệp 141 đang kiểm
   await c.query(MIG); // ngoài giao dịch, DB không có anon: migration không lỗi (AC-4)
 });
-// Role onehub_data_api có phạm vi CẢ CỤM :5433 (dùng chung): lượt xong — kể cả khi đỏ — chạy lui-141 để xoá bảng, quyền và role
-// (role chỉ bị xoá khi không còn DB nào khác dùng; DB thử của lượt bị db-thu.sh xoá sau đó). Ca cuối tệp đo việc dọn.
+// Role onehub_data_api có phạm vi CẢ CỤM: lượt xong — kể cả khi đỏ — chạy lui-141 để xoá bảng, quyền và role (role chỉ bị xoá
+// khi không còn DB nào khác dùng). Lỗi khi dọn KHÔNG bị nuốt: in ra và làm lượt thoát khác 0. Ca cuối tệp đo việc dọn.
 after(async () => {
   await c.query("ROLLBACK").catch(() => {});
   await c.query("RESET ROLE").catch(() => {});
-  await c.query(LUI).catch(() => {});
+  try {
+    await c.query(LUI);
+  } catch (e) {
+    console.error(`PB13 dọn role lỗi: ${e.code ?? "?"} ${String(e.message).slice(0, 160)}`);
+    process.exitCode = 1;
+  }
   await c.end();
 });
 

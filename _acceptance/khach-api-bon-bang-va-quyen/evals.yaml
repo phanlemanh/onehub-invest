@@ -34,7 +34,7 @@ evals:
     executor: script
     cmd: config:executors.script.pb13_mau
     paths: [db/migrations/141_khach_api.sql, data-api/db/**, data-api/seed.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs]
-    expected: "exit 0; «mau: áp hai lần không đổi lược đồ; lược đồ mẫu đủ 4 bảng khớp migration (33 cột, cùng tập ràng buộc và chỉ mục theo danh sách viết trước), 4 bảng rỗng»; probe PB8 moi-route trên DB mẫu 0 đường 500; mọi test data-api xanh; thông điệp ghim khi đỏ «PB13 lược đồ mẫu thiếu bảng: <bảng>» / «PB13 lược đồ mẫu lệch cột: <bảng>.<cột>» / «PB13 lược đồ mẫu lệch ràng buộc: <bảng>.<tên>» / «PB13 áp lần hai đổi lược đồ»"
+    expected: "exit 0; «mau: áp hai lần không đổi lược đồ; lược đồ mẫu đủ 4 bảng khớp migration (33 cột, cùng tập ràng buộc và chỉ mục theo danh sách viết trước), 4 bảng rỗng»; probe PB8 moi-route trên DB mẫu 0 đường 500; mọi test data-api xanh; thông điệp ghim khi đỏ «PB13 lược đồ mẫu thiếu bảng: <bảng>» / «PB13 lược đồ mẫu lệch cột: <bảng>.<cột>» / «PB13 lược đồ mẫu lệch ràng buộc: <bảng>.<tên>» / «PB13 áp lần hai đổi lược đồ» / «PB13 lược đồ mẫu dựng lỗi: <tệp>»; đối chứng cùng lượt: seed.sql cấy câu hỏng phải ra «PB13 lược đồ mẫu dựng lỗi: seed.sql» (không thì «PB13 thước seed không đỏ»)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5b
     criterion: AC-5
@@ -61,7 +61,14 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.suite.pipeline_that
-    long_running: 55
+    long_running: 90
     paths: [db/migrations/**]
-    expected: "exit 0; suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh trên cây sau hàng — migration 141 không làm hồi quy pipeline; lệnh trùng chuỗi với lệnh suite nên kit chạy một lần, chạy nền và chờ tới 55 phút (GS phán 30/11)"
+    expected: "exit 0; suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh trên cây sau hàng — migration 141 không làm hồi quy pipeline; lệnh trùng chuỗi với lệnh suite nên kit chạy một lần, chạy nền và chờ tới 90 phút (GS phán 30/11; 55 phút thiếu khi M5 tải 12–14)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.pb13_dong_thoi
+    paths: [db/migrations/141_khach_api.sql, db/migrations/lui/**, data-api/db/**, _acceptance/khach-api-bon-bang-va-quyen/probes/**]
+    expected: "exit 0; «dong-thoi: 3 lệnh đồng thời đều thoát 0; cụm dùng chung không còn role onehub_data_api»; ba khoá pb13, pb13_mau, pb13_pha (rút từ config.yaml) chạy cùng lúc, mỗi lệnh trên cụm PostGIS dùng một lần; thông điệp ghim khi đỏ «PB13 lệnh đồng thời đỏ: <khoá>» / «PB13 role sót trên cụm dùng chung: onehub_data_api» (GS phán 30/11, chấm-1 vòng 1 đỏ «tuple concurrently updated»)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

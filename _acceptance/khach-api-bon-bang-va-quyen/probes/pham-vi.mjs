@@ -7,7 +7,7 @@
 //       khác (còn thì lùi in «role còn dùng ở <db>», không lỗi, không xoá) — đo cả hai nhánh bằng một database thứ hai cũng áp 141.
 // Chiều đỏ cùng lượt: cấy pipeline/sync-cloud.mjs vào danh sách tệp; cấy chuỗi tên miền Supabase vào bản chép một probe; bỏ dòng
 // lời áp cloud khỏi bản chép đầu 141 — mỗi ô ra đúng thông điệp ghim. Thoát 0 sạch; 1 có vi phạm.
-// (d) chạy trong DB thử của riêng lượt: tệp tự gọi lại chính nó qua db/db-thu.sh với cờ --lui.
+// (d) chạy trên cụm PostGIS dùng một lần của riêng lượt: tệp tự gọi lại chính nó qua db/db-thu.sh --chay-trong với cờ --lui.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -23,7 +23,9 @@ const ROLE = "onehub_data_api";
 // ── (d) chế độ --lui: chạy bên trong db/db-thu.sh, DATABASE_URL = DB thử A ──────────────────────────────────────────────
 if (process.argv.includes("--lui")) {
   const pg = createRequire(path.join(ROOT, "app", "package.json"))("pg");
-  const QUAN = process.env.DATABASE_URL;
+  const QUAN = process.env.DATABASE_URL ?? "";
+  const tenThu = QUAN ? new URL(QUAN).pathname.slice(1) : "";
+  if (!tenThu.includes("_suite_")) { console.log(`PB13 lùi từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenThu || "trống"}»)`); process.exit(2); }
   const urlDb = (db) => { const u = new URL(QUAN); u.pathname = `/${db}`; return u.toString(); };
   const MIG = readFileSync(path.join(ROOT, "db", "migrations", "141_khach_api.sql"), "utf8");
   const LUI = readFileSync(path.join(ROOT, "db", "migrations", "lui", "lui-141.sql"), "utf8");
@@ -154,7 +156,7 @@ console.log(`chieu-do: ${Object.keys(o).join(", ")} — ba ô cấy đều ra đ
 
 const env = { ...process.env };
 delete env.DATABASE_URL;
-const lui = spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), "oneinvest_suite_pb13lui", "--chay", "node", TEP, "--lui"], { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
+const lui = spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), "oneinvest_suite_pb13lui", "--chay-trong", "node", TEP, "--lui"], { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
 const raLui = `${lui.stdout ?? ""}${lui.stderr ?? ""}`;
 console.log(raLui.split("\n").filter((l) => /^(lui:|PB13 )/.test(l)).join("\n"));
 if (lui.status !== 0) loi.push(`PB13 lùi trên DB thử thoát ${lui.status}`);

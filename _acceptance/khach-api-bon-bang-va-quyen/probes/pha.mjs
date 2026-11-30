@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // pha.mjs — chiều đỏ của PB13 (AC-6, eval E6). Chép migration 141, lược đồ mẫu data-api và probe của hàng sang thư mục tạm của hệ
-// thống (KHÔNG ghi cây nguồn), rồi ở tám ô chạy luoc-do.test.mjs và mau.mjs của bản chép, mỗi lần một DB thử riêng (db/db-thu.sh --chay):
+// thống (KHÔNG ghi cây nguồn), rồi ở tám ô chạy luoc-do.test.mjs và mau.mjs của bản chép, mỗi ô một cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong):
 //   goc        — không đổi: bốn ca PB13 xanh, mau thoát 0.
 //   bo-check   — bỏ CHECK key_hash: AC-2 đỏ «PB13 ràng buộc không chặn: key_hash-khong-hex».
 //   cap-delete — cấp DELETE api_usage_daily cho role: AC-3 đỏ «PB13 quyền sai: api_usage_daily DELETE».
@@ -54,7 +54,7 @@ function thayMot(s, a, b) {
 
 const env = { ...process.env };
 delete env.DATABASE_URL;
-const chay = (ten, lenh) => spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), ten, "--chay", ...lenh], { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
+const chay = (ten, lenh) => spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), ten, "--chay-trong", ...lenh], { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
 let sai = "";
 let ma = 0;
 for (const o of O) {
