@@ -87,3 +87,64 @@ test("docDoiSo nhận đúng ba dạng", () => {
   assert.deepEqual(docDoiSo(["--lui"]), { viec: "lui" });
   assert.ok(docDoiSo(["--lui", "x"]).loi);
 });
+
+// ───────── E9 (AC-9): hồ sơ áp và bước cài ─────────
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { cai, docAp, dongKhoaDay, MUC_AP } from "./chep-db-sang-m5-kiem.mjs";
+
+const PUB = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtoYWdpYWRheWNob3Rlc3RjaGVwZGJzYW5nbTV4eA khoa-day-gia";
+const PUB_KHAC = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtoYWdpYWtoYWNjaG90ZXN0Y2hlcGRic2FuZ201eA khoa-khac";
+const DONG = `restrict,command="/x/y/nhan.sh" ${PUB.split(" ").slice(0, 2).join(" ")} onehub`;
+const apMau = (bo, { ky = true } = {}) => [
+  "# Hồ sơ áp (giả)", ...MUC_AP.filter((m) => m !== bo).flatMap((m) => [`## ${m}`, `nội dung ${m}`, ""]), ky ? "Ký: Người Thử 2026-11-30" : "Ký:",
+].join("\n");
+const tepTam = (ten, noiDung) => { const d = mkdtempSync(path.join(os.tmpdir(), "cdm-ac9-")); const f = path.join(d, ten); writeFileSync(f, noiDung); return f; };
+const bam = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
+
+test("CDM-AC-9: ap.md thiếu từng mục trong năm mục → nêu đúng tên mục", () => {
+  assert.deepEqual(MUC_AP, ["lenh-ap", "so-chay-thu", "sao-luu", "cach-lui", "kiem-sau"]);
+  for (const m of MUC_AP) assert.throws(() => docAp(tepTam("ap.md", apMau(m))), new RegExp(`«${m}»`));
+  assert.equal(docAp(tepTam("ap.md", apMau())).daKy, true);
+  assert.equal(docAp(tepTam("ap.md", apMau(null, { ky: false }))).daKy, false);
+});
+
+test("CDM-AC-9: cai với authorized_keys 0 dòng và 2 dòng khoá đẩy → nêu «authorized_keys», tệp giữ băm", () => {
+  const ap = tepTam("ap.md", apMau());
+  for (const [ten, noiDung] of [["0 dòng", `${PUB_KHAC}\n`], ["2 dòng", `${DONG}\n${DONG}\n`]]) {
+    const ak = tepTam("authorized_keys", noiDung);
+    const truoc = bam(ak);
+    const goi = [];
+    const loi = [];
+    const ssh = (_cfg, lenh) => { goi.push(lenh); return { ma: 0, out: readFileSync(ak, "utf8"), err: "" }; };
+    assert.equal(cai(CFG, { ssh, apTep: ap, pub: PUB, out: () => {}, err: (s) => loi.push(s) }), 1, ten);
+    assert.match(loi.join("\n"), /authorized_keys/, ten);
+    assert.equal(goi.length, 1, `${ten}: chỉ đọc, không lệnh ghi nào`);
+    assert.equal(bam(ak), truoc, ten);
+  }
+});
+
+test("CDM-AC-9: cai khi ap.md chưa ký → nêu «chưa ký», 0 lời gọi ssh", () => {
+  let goi = 0;
+  const loi = [];
+  const ma = cai(CFG, { ssh: () => { goi++; return { ma: 0, out: "", err: "" }; }, apTep: tepTam("ap.md", apMau(null, { ky: false })), pub: PUB, out: () => {}, err: (s) => loi.push(s) });
+  assert.equal(ma, 1);
+  assert.match(loi.join("\n"), /chưa ký/);
+  assert.equal(goi, 0);
+});
+
+test("CDM-AC-9: đối chứng dương — một dòng khoá đẩy, ap.md đã ký → cai dựng đúng đường command= rút từ dòng", () => {
+  assert.equal(dongKhoaDay(`${PUB_KHAC}\n${DONG}\n`, PUB).duongLenh, "/x/y/nhan.sh");
+  const akTxt = `${PUB_KHAC}\n${DONG}\n`;
+  const shaAk = createHash("sha256").update(akTxt).digest("hex");
+  const goi = [];
+  const ssh = (_cfg, lenh, { input } = {}) => {
+    goi.push(lenh);
+    if (goi.length === 1) return { ma: 0, out: akTxt, err: "" };
+    return { ma: 0, out: `sao-luu /x/y/nhan.sh.bak-cdm-x\n${createHash("sha256").update(input).digest("hex")}\n${shaAk}\n`, err: "" };
+  };
+  assert.equal(cai(CFG, { ssh, apTep: tepTam("ap.md", apMau()), pub: PUB, out: () => {}, err: () => {} }), 0);
+  assert.equal(goi.length, 2);
+  assert.match(goi[1], /f="\/x\/y\/nhan\.sh"/);
+  assert.doesNotMatch(goi[1], /authorized_keys"?\s*>/, "không ghi authorized_keys");
+});

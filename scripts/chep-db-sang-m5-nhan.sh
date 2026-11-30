@@ -18,7 +18,7 @@
 #   may-phat-trien  đích cố định; mọi biến CDM_* bị bỏ qua, trừ CDM_DICH=oneinvest_may_thu_thu đúng nguyên văn (đích thử của lượt
 #                   thật AC-7, gọi qua khoá quản trị ở đường tạm — khoá đẩy không truyền được biến môi trường).
 #   may-thu         CHỈ DB `oneinvest_suite_*` (itest); nhận biến của lượt test: CDM_DICH, CDM_DEN, CDM_CONTAINER, CDM_LOI_CHANG
-#                   (sha · nap · dem · doi-ten-giua · luong-cat), CDM_BO_ANALYZE=1, CDM_DEM_LENH=<tệp ghi mỗi lệnh docker>.
+#                   (sha · nap · dem · doi-ten-giua · luong-cat), CDM_BO_ANALYZE=1. Cả hai vai: CDM_DEM_LENH=<tệp ghi mỗi lệnh docker>.
 # Mã thoát: 0 xanh · 1 đỏ ở một chặng (đích giữ nguyên) · 2 lệnh con/đầu vào sai trước khi nhận · 3 từ chối theo vai · 4 đang có lượt khác.
 # Không in nội dung dữ liệu: chỉ tên chặng, tên bảng, số đếm.
 set -u -o pipefail
@@ -65,10 +65,12 @@ case "$VAI" in
     CONTAINER="${CDM_CONTAINER:-$CONTAINER}"
     LOI_CHANG="${CDM_LOI_CHANG:-}"
     BO_ANALYZE="${CDM_BO_ANALYZE:-}"
-    DEM_LENH="${CDM_DEM_LENH:-}"
     ;;
   *) tu_choi 3 "từ chối: vai máy lạ trong hai-may.env (cần may-phat-trien hay may-thu)" ;;
 esac
+# Sổ đếm lệnh docker của phép kiểm (E3, E6): chỉ ghi thêm dòng, không đổi hành vi; sshd dưới command= không truyền biến của khách.
+DEM_LENH="${CDM_DEM_LENH:-}"
+[ -z "$DEM_LENH" ] || [[ $DEM_LENH =~ ^/[A-Za-z0-9._/-]+$ ]] || tu_choi 2 "CDM_DEM_LENH lạ"
 [[ $CONTAINER =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]] || tu_choi 2 "tên container lạ"
 [ "$DICH" != "oneinvest" ] || tu_choi 3 "từ chối: không bao giờ chạm DB oneinvest"
 MOI="${DICH}_moi"
