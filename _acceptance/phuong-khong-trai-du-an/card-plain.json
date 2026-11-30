@@ -1,34 +1,108 @@
 {
   "feature_plain": "Tin S03 đã biết dự án sẽ không còn hiện ở phường hay tỉnh nằm ngoài tỉnh của dự án; người vận hành đếm được trên Ops các tin đã sửa và các tin còn sót.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ đổi tin có phường đọc từ chữ bài nằm ở tỉnh khác sang phường suy ra từ dự án, kèm nhãn «suy ra từ dự án», lý do và giá trị cũ."},
-    {"id": "AC-2", "p": "Sẽ đưa tin sai tỉnh mà không có đúng một phường suy ra về tỉnh của dự án; dự án trải nhiều tỉnh thì để trống, vẫn giữ giá trị cũ trong nhãn."},
-    {"id": "AC-3", "p": "Sẽ giữ nguyên khu vực của mọi tin không sai tỉnh: tin cùng tỉnh dự án, tin chưa biết dự án, tin hai dự án, tin trống khu vực, tin nguồn khác S03."},
-    {"id": "AC-4", "p": "Sẽ trả tin về khu vực cũ khi dự án của tin bị gỡ hay danh bạ đổi tỉnh khớp lại; chạy lại nhiều lần không đổi thêm tin nào."},
-    {"id": "AC-5", "p": "Sẽ có một dòng kiểm «Phường S03 trái tỉnh dự án» trên trang Chất lượng của Ops: đếm tin còn sai, tin đã sửa theo từng cách, đạt khi còn 0."},
-    {"id": "AC-6", "p": "Sẽ chứng phép đo không xanh suông: phá luật mới thì các ca kiểm phải đỏ với đúng thông điệp."},
-    {"id": "AC-8", "p": "Sẽ có hồ sơ áp lên DB máy thu đủ năm thứ, chạy thử cho 28 tin sai về 0 và phân xử không chậm quá 25%."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ đổi tin có phường đọc từ chữ bài nằm ở tỉnh khác sang phường suy ra từ dự án, kèm nhãn «suy ra từ dự án», lý do và giá trị cũ."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đưa tin sai tỉnh mà không có đúng một phường suy ra về tỉnh của dự án; dự án trải nhiều tỉnh thì để trống, vẫn giữ giá trị cũ trong nhãn."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ giữ nguyên khu vực của mọi tin không sai tỉnh: tin cùng tỉnh dự án, tin chưa biết dự án, tin hai dự án, tin trống khu vực, tin nguồn khác S03."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ trả tin về khu vực cũ khi dự án của tin bị gỡ hay danh bạ đổi tỉnh khớp lại; chạy lại nhiều lần không đổi thêm tin nào."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ có một dòng kiểm «Phường S03 trái tỉnh dự án» trên trang Chất lượng của Ops: đếm tin còn sai, tin đã sửa theo từng cách, đạt khi còn 0."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ chứng phép đo không xanh suông: phá luật mới thì các ca kiểm phải đỏ với đúng thông điệp."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ có hồ sơ áp lên DB máy thu đủ năm thứ, chạy thử cho 28 tin sai về 0 và phân xử không chậm quá 25%."
+    }
   ],
   "wont_do": [
-    {"id": "AC-7", "p": "Sẽ KHÔNG đổi hành vi của bước phường-từ-dự-án đã ký (DA9): áp lại lần hai không đổi gì, bộ kiểm cũ xanh không sửa."},
-    {"id": "OOS-1", "p": "KHÔNG áp lên DB máy thu trước khi gộp, KHÔNG đụng cấu trúc cloud: chỉ 28 tin đổi khu vực theo đường đồng bộ thường."},
-    {"id": "OOS-2", "p": "KHÔNG xét nguồn khác S03, và KHÔNG xét 43 tin sai phường nhưng đúng tỉnh (Hỏi-3)."},
-    {"id": "OOS-3", "p": "KHÔNG sửa cách đọc phường từ chữ bài, KHÔNG sửa tỉnh khai của nhóm, KHÔNG đổi giao diện trang Chất lượng."}
+    {
+      "id": "AC-7",
+      "p": "Sẽ KHÔNG đổi hành vi của bước phường-từ-dự-án đã ký (DA9): áp lại lần hai không đổi gì, bộ kiểm cũ xanh không sửa."
+    },
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG áp lên DB máy thu trước khi gộp, KHÔNG đụng cấu trúc cloud: chỉ 28 tin đổi khu vực theo đường đồng bộ thường."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG xét nguồn khác S03, và KHÔNG xét 43 tin sai phường nhưng đúng tỉnh (Hỏi-3)."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG sửa cách đọc phường từ chữ bài, KHÔNG sửa tỉnh khai của nhóm, KHÔNG đổi giao diện trang Chất lượng."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Đủ các dạng dự án của tin — một, không, xung đột, không khai vùng, trải nhiều tỉnh (AC-1 sửa đổi phường, AC-2 về tỉnh, AC-3 giữ nguyên)."},
-    {"i": 1, "p": "Đủ các quan hệ giữa khu vực của tin và dự án — cùng phường, khác phường cùng tỉnh, khác tỉnh, trống (AC-1, AC-2, AC-3)."},
-    {"i": 2, "p": "Đủ các nguồn của khu vực — phường chữ bài, tỉnh của nhóm, nhãn suy ra cũ (AC-1, AC-2, AC-4 trả về khu vực cũ)."},
-    {"i": 3, "p": "Đủ số phường suy ra từ dự án — một, hai, không (AC-1, AC-2, AC-3)."},
-    {"i": 4, "p": "Tin nguồn khác S03 không bị đụng (AC-3); đủ các thời điểm — lượt đầu, gỡ dự án, dự án đổi tỉnh, chạy lại (AC-4)."},
-    {"i": 5, "p": "Ô kiểm trên Ops (AC-5), phép đo tự đỏ khi phá (AC-6), luật cũ đứng nguyên (AC-7), số thật trên máy thu (AC-8)."}
+    {
+      "i": 0,
+      "p": "Đủ các dạng dự án của tin — một, không, xung đột, không khai vùng, trải nhiều tỉnh (AC-1 sửa đổi phường, AC-2 về tỉnh, AC-3 giữ nguyên)."
+    },
+    {
+      "i": 1,
+      "p": "Đủ các quan hệ giữa khu vực của tin và dự án — cùng phường, khác phường cùng tỉnh, khác tỉnh, trống (AC-1, AC-2, AC-3)."
+    },
+    {
+      "i": 2,
+      "p": "Đủ các nguồn của khu vực — phường chữ bài, tỉnh của nhóm, nhãn suy ra cũ (AC-1, AC-2, AC-4 trả về khu vực cũ)."
+    },
+    {
+      "i": 3,
+      "p": "Đủ số phường suy ra từ dự án — một, hai, không (AC-1, AC-2, AC-3)."
+    },
+    {
+      "i": 4,
+      "p": "Tin nguồn khác S03 không bị đụng (AC-3); đủ các thời điểm — lượt đầu, gỡ dự án, dự án đổi tỉnh, chạy lại (AC-4)."
+    },
+    {
+      "i": 5,
+      "p": "Ô kiểm trên Ops (AC-5), phép đo tự đỏ khi phá (AC-6), luật cũ đứng nguyên (AC-7), số thật trên máy thu (AC-8)."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Máy đã tự quyết 20 tin đổi sang phường suy ra từ dự án trong khi đây là câu «sai tỉnh thì ghi gì thay» chỉ anh chọn — đã đưa lên thành Hỏi-1, đánh số lại các câu hỏi."},
-    {"i": 1, "p": "Hợp đồng chưa nói chọn lối khác thì tiêu chí nào đổi — đã thêm mục Câu hỏi liệt từng câu kèm tiêu chí đổi theo."},
-    {"i": 2, "p": "Bộ kiểm thiếu ca tin trống khu vực và ca sai tỉnh có hai phường suy ra — đã thêm, mỗi ca có thông điệp đỏ riêng."},
-    {"i": 3, "p": "Bộ kiểm thiếu ca tin đã để trống đi qua lượt chạy sau và lượt gỡ dự án (dễ mất giá trị cũ) — đã thêm ca và phép phá."},
-    {"i": 4, "p": "Hồ sơ áp chỉ đòi có số thời gian chứ không có ngưỡng — đã thêm ngưỡng chậm tối đa 25%."}
+    {
+      "i": 0,
+      "p": "Máy đã tự quyết 20 tin đổi sang phường suy ra từ dự án trong khi đây là câu «sai tỉnh thì ghi gì thay» chỉ anh chọn — đã đưa lên thành Hỏi-1, đánh số lại các câu hỏi."
+    },
+    {
+      "i": 1,
+      "p": "Hợp đồng chưa nói chọn lối khác thì tiêu chí nào đổi — đã thêm mục Câu hỏi liệt từng câu kèm tiêu chí đổi theo."
+    },
+    {
+      "i": 2,
+      "p": "Bộ kiểm thiếu ca tin trống khu vực và ca sai tỉnh có hai phường suy ra — đã thêm, mỗi ca có thông điệp đỏ riêng."
+    },
+    {
+      "i": 3,
+      "p": "Bộ kiểm thiếu ca tin đã để trống đi qua lượt chạy sau và lượt gỡ dự án (dễ mất giá trị cũ) — đã thêm ca và phép phá."
+    },
+    {
+      "i": 4,
+      "p": "Hồ sơ áp chỉ đòi có số thời gian chứ không có ngưỡng — đã thêm ngưỡng chậm tối đa 25%."
+    }
   ],
-  "scope_plain": "Ba thứ để ngoài vòng này:"
+  "scope_plain": "Ba thứ để ngoài vòng này:",
+  "decisions": [
+    {
+      "id": "E8",
+      "q": "Hồ sơ áp máy thu đủ năm thứ, số chạy thử đúng không?",
+      "why": "Hồ sơ có đủ: sao lưu trước, lệnh áp 143 rồi 145, số chạy thử trên bản chép DB máy thu (28 tin sai tỉnh về 0: 20 đổi phường, 8 về tỉnh dự án; phân xử chậm thêm khoảng 10%, dưới trần 25%), cách lùi 145 rồi 143, lệnh kiểm sau. Ba giám khảo cho đạt. Chữ ký kèm lời áp lên DB máy thu sau khi gộp."
+    }
+  ],
+  "analyst_plain": "Bộ test pipeline đỏ trên bản chưa có tính năng nên phân biệt được; lệnh test hẹp mới chưa có ở bản cũ nên không đo được bản cũ."
 }
