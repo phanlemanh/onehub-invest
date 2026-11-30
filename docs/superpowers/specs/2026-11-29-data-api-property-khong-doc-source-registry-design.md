@@ -52,7 +52,7 @@ Lối đã loại:
 ## 3. Bảng phủ ca
 
 Ma trận đo của AC-1 — ba trạng thái `source_registry` × bảy lời gọi, kỳ vọng viết trước. Lời gọi 1–6 lấy kết quả trạng
-thái «có» trên `main`, đọc từ các ca PB6-AC-3, AC-4 đã ký; lời gọi 7 dùng nguồn **S98 chỉ có trong test** (bí danh
+thái «có» trên `main`, đọc từ các ca PB6-AC-3, AC-4 đã ký; lời gọi 7 dùng nguồn **S19 chỉ có trong test** (bí danh
 `ma_nguon` cấy cho toà T2, không có dòng `source_registry`) để giết lối «danh sách viết tay».
 
 | # | Tên | Lời gọi (dữ liệu cấy của `test/properties.test.ts`) | Kỳ vọng ở cả ba trạng thái |
@@ -63,7 +63,7 @@ thái «có» trên `main`, đọc từ các ca PB6-AC-3, AC-4 đã ký; lời g
 | 4 | tra-ma-can | `/lookup` dự án · «Tháp A» · mã căn nguồn đầy đủ `<dự án nguồn>/<mã C1>` | 400 `SOURCE_CODE_NOT_ACCEPTED` |
 | 5 | tra-ma-toa | `/lookup` dự án · mã toà nguồn (S16) · mã C1 | 400 `SOURCE_CODE_NOT_ACCEPTED` |
 | 6 | liet-ma-toa | `GET /v1/properties?project=<mã toà nguồn S16>` | 400 `SOURCE_CODE_NOT_ACCEPTED` |
-| 7 | liet-ma-s98 | `GET /v1/properties?project=<mã toà S98>` | 400 `SOURCE_CODE_NOT_ACCEPTED` |
+| 7 | liet-ma-s19 | `GET /v1/properties?project=<mã toà S19>` | 400 `SOURCE_CODE_NOT_ACCEPTED` |
 
 21 ô. Trước mỗi trạng thái gọi `xoaBoNhoProperty()`; ca gom mọi ô lệch rồi fail một lần, in mọi dòng lệch. Trạng thái
 «vắng» = `ALTER TABLE source_registry RENAME`; «rỗng» = đổi tên rồi `CREATE TABLE source_registry (LIKE … INCLUDING
@@ -77,7 +77,7 @@ chưa có bí danh nào); chép lại các bí danh của dữ liệu cấy, g�
 |---|---|---|
 | Trạng thái `source_registry` | có · rỗng · vắng | khách API máy thu · cloud |
 | Đường dùng danh sách | `GET /v1/properties` · `/lookup` | khách API |
-| Nguồn bí danh `ma_nguon` | S16 · S08 · S98 (chỉ trong test) | `/lookup`, chặn mã nguồn |
+| Nguồn bí danh `ma_nguon` | S16 · S08 · S19 (chỉ trong test) | `/lookup`, chặn mã nguồn |
 | Đệm | rỗng rồi có dữ liệu, không xoá đệm | khách API ở cloud sau lượt nạp đầu |
 | Chiều đỏ | đọc lại bảng · danh sách rỗng · viết tay · giữ rỗng | probe `pha.mjs` |
 

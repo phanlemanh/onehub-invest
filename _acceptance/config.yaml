@@ -592,7 +592,7 @@ executors:
     dapi_prop_reso: "sh -c 'cd data-api && node --import tsx ../_acceptance/data-api-property-danh-ba-nha/probes/reso-ranh.mjs'"   # data-api-property-danh-ba-nha E11 — tên chuẩn DD 2.1 (tại máy thu), extension, ranh giới, openapi, tài liệu
     dapi_mk_cu: "bash db/db-thu.sh oneinvest_suite_dapi_mk --chay node _acceptance/data-api-markets-khong-doc-s02/probes/ban-cu.mjs"   # data-api-markets-khong-doc-s02 E6 — markets.ts của merge-base đỏ đủ năm ca
     dapi_mk_ranh: "sh -c 'cd data-api && node --import tsx ../_acceptance/data-api-markets-khong-doc-s02/probes/ranh.mjs'"   # data-api-markets-khong-doc-s02 E7 — ranh giới, chữ cấm README/openapi, typecheck, lưới tên nguồn
-    dapi_pkr_pha: "node _acceptance/data-api-property-khong-doc-source-registry/probes/pha.mjs"   # data-api-property-khong-doc-source-registry E3 — chiều đỏ ba ô trên bản chép tạm
+    dapi_pkr_pha: "node _acceptance/data-api-property-khong-doc-source-registry/probes/pha.mjs"   # data-api-property-khong-doc-source-registry E3 — chiều đỏ năm ô trên bản chép tạm
     dapi_pkr_pham_vi: "node _acceptance/data-api-property-khong-doc-source-registry/probes/pham-vi.mjs"   # data-api-property-khong-doc-source-registry E5 — ranh giới tệp, khoá config, typecheck
     nntd_do: "node _acceptance/ngoai-n-tu-dinh-tuyen-bat/do-mo-phong.mjs"   # ngoai-n-tu-dinh-tuyen-bat: dựng lại 9 hồ sơ đã ký (mốc d2b4beaf) về trước Cổng 2, chạy dinh-tuyen-may.cjs của kit với config thật
     nntd_luoi: "! bash scripts/pre-merge-check.sh . --base origin/main 2>&1 | grep '^VIOLATION' | grep -vF 'VIOLATION [ngoai-n-tu-dinh-tuyen-bat]'"   # ngoai-n-tu-dinh-tuyen-bat AC-8 — lưới trước-gộp không có vi phạm nào ngoài dòng chờ của chính hồ sơ

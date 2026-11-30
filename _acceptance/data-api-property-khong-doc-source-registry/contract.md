@@ -5,7 +5,7 @@ slug: data-api-property-khong-doc-source-registry
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-11-29-data-api-property-khong-doc-source-registry-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -25,10 +25,10 @@ không ô nào trên màn Invest đổi.
 
 ## Criteria
 
-- AC-1: Given DB thử có dữ liệu cấy của `data-api/test/properties.test.ts` (thêm bí danh `ma_nguon` của nguồn S98 chỉ có
+- AC-1: Given DB thử có dữ liệu cấy của `data-api/test/properties.test.ts` (thêm bí danh `ma_nguon` của nguồn S19 chỉ có
   trong test, gắn toà T2) và ba trạng thái `source_registry` — có đủ dòng · có mà 0 dòng (đổi tên bảng gốc, `CREATE TABLE …
   (LIKE … INCLUDING ALL)`) · vắng (đổi tên) — When xoá đệm (`xoaBoNhoProperty()`) rồi gọi bảy lời gọi viết trước ở mỗi trạng
-  thái (design §3: liet-id · tra-c1 · tra-c3-s08 · tra-ma-can · tra-ma-toa · liet-ma-toa · liet-ma-s98), Then cả 21 ô trả đúng
+  thái (design §3: liet-id · tra-c1 · tra-c3-s08 · tra-ma-can · tra-ma-toa · liet-ma-toa · liet-ma-s19), Then cả 21 ô trả đúng
   status, mã lỗi và `buildingKey`/`unitKey` viết trước (200 [T1, T2, T3] · 200 C1 · 200 C3 · 400 `SOURCE_CODE_NOT_ACCEPTED`
   ×4), không ô nào 500; ca gom mọi ô lệch rồi fail một lần; số ô assert = 21; bảng gốc trả lại trong `finally`.
 - AC-2: Given cùng DB, `registry_aliases` đổi tên và thay bằng bảng rỗng cùng hình, When xoá đệm, gọi liet-ma-toa, rồi chép
@@ -41,9 +41,9 @@ không ô nào trên màn Invest đổi.
 - AC-4: Given bản chép `data-api/` ở thư mục tạm (không ghi cây nguồn), When chạy `test/properties.test.ts` ở năm ô — (goc)
   không đổi; (doc-lai) `cacNguonMa()` đọc lại `source_registry`; (nguon-rong) trả mảng rỗng; (viet-tay) trả
   `["S06","S08","S09","S16"]`; (giu-rong) đệm giữ cả kết quả rỗng, không hạn — Then goc xanh; doc-lai: PB17-AC-1 đỏ «PB17 ô
-  vang: <lời gọi> 500» ở đủ bảy lời gọi, «PB17 ô rong: <lời gọi>» ở lời gọi 2–7, «PB17 ô co: liet-ma-s98», PB17-AC-3 đỏ «PB17
+  vang: <lời gọi> 500» ở đủ bảy lời gọi, «PB17 ô rong: <lời gọi>» ở lời gọi 2–7, «PB17 ô co: liet-ma-s19», PB17-AC-3 đỏ «PB17
   route đọc source_registry»; nguon-rong: PB17-AC-1 đỏ «PB17 ô co: <lời gọi>» ở lời gọi 2–7 và PB17-AC-2 đỏ; viet-tay:
-  PB17-AC-1 đỏ «PB17 ô <trạng thái>: liet-ma-s98» ở cả ba trạng thái và PB17-AC-3 đỏ «PB17 bộ ghi không thấy câu lấy danh
+  PB17-AC-1 đỏ «PB17 ô <trạng thái>: liet-ma-s19» ở cả ba trạng thái và PB17-AC-3 đỏ «PB17 bộ ghi không thấy câu lấy danh
   sách»; giu-rong: PB17-AC-2 đỏ «PB17 đệm giữ danh sách rỗng: liet-ma-toa».
 - AC-5: Given cây sau hàng, When soát, Then (a) mọi tệp đổi nằm trong `data-api/src/routes/properties.ts`,
   `data-api/test/properties.test.ts`, `_acceptance/data-api-property-khong-doc-source-registry/**`, khoá
@@ -57,7 +57,7 @@ không ô nào trên màn Invest đổi.
   trọn ở bảng phủ ca design §3 (sổ: `bỏ coverage-scan`).
 - Trục A — trạng thái `source_registry`: có · rỗng · vắng [AC-1]
 - Trục B — đường dùng danh sách: `GET /v1/properties` · `/lookup` (chặn mã nguồn, tra căn) [AC-1]
-- Trục C — nguồn bí danh `ma_nguon`: S16 · S08 · S98 chỉ trong test [AC-1]
+- Trục C — nguồn bí danh `ma_nguon`: S16 · S08 · S19 chỉ trong test [AC-1]
 - Trục D — đệm theo dữ liệu: rỗng rồi có, không xoá đệm [AC-2]
 - Trục E — không đọc bảng tầng A, danh sách từ bảng bí danh: bộ ghi SQL + đối chứng dương [AC-3]
 - Trục F — chiều đỏ: đọc lại bảng · danh sách rỗng · viết tay · giữ rỗng [AC-4]
