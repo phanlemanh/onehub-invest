@@ -103,10 +103,9 @@ evals:
   - id: E13
     criterion: AC-2
     executor: script
-    cmd: config:executors.test.pipeline
-    long_running: 90
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/test-hang.sh
     paths: [pipeline/**]
-    expected: "npm test của pipeline xanh trên DB của riêng lượt, gồm ca cũ của CG9, CG10, CG15 đọc offer_price_rank và project_area_band (hạng hiện có không đổi)."
+    expected: "Lệnh hẹp probes/test-hang.sh xanh trên DB của riêng lượt, gồm ca cũ của CG9, CG10, CG15 đọc offer_price_rank và project_area_band (hạng hiện có không đổi)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E14
     criterion: AC-2

@@ -336,7 +336,7 @@ test("CG16-AC-6 bốn tin trên trang một căn và sheet", async () => {
       `CG16-AC-6 ${beMat}: tin thuê chỉ có dòng khoảng, dải`);
   }
   // tin m² thật: HTML giống hệt bản deal-body trước CG16 (bản chụp = tệp ở commit gốc của nhánh)
-  const cu = await banCu("aacea9698", "src/components/ops/deal-body.tsx");
+  const cu = await banCu("c2365cfd5", "src/components/ops/deal-body.tsx");
   for (const beMat of ["trang", "sheet"] as const) {
     assert.equal(await veThan(ST.m2That, undefined, beMat), await veThan(ST.m2That, undefined, beMat, cu.DealBody), `CG16-AC-6 ${beMat}: HTML tin m² thật đổi`);
   }
