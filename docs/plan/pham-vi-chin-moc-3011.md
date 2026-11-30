@@ -19,7 +19,7 @@ Phần còn lại của lượt lập lại không thêm mã nên không nằm �
 ```
 dot: chin-moc-3011
 dang: lan-va
-nguon: NGUON_CHO_DIEN
+nguon: onehub-invest-tri-thuc:wiki/dot/chin-moc-3011.md#92ab6b8246ec1a886d96acba503e54dd54405903
 
 - `HT51` — Mỗi vòng chấm chạm pipeline/ chạy bộ test pipeline đúng một lần: eval npm test và suite pipeline_that không còn chạy trùng
 - `DA75` — Tin căn hộ S03 ghi tên toà mà danh bạ đã có toà nhưng thiếu bí danh (Smart City; H2, E1, E2) gắn được đúng toà
