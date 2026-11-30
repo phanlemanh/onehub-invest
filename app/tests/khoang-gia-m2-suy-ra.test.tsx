@@ -25,10 +25,25 @@ test("CG16-AC-8 chữ: nhãn, khoảng, dải, câu chứng minh, nhãn tắt", 
   assert.equal(chuKhoangGiaM2({ low: 45 * M, high: 60 * M }), "45–60 tr/m² · suy ra");
   assert.equal(chuKhoangGiaM2({ low: 187_500, high: 300_000 }), "188–300 nghìn/m² · suy ra");
   assert.equal(chuDaiSuyRa({ areaP10: 68.2, areaP90: 91.6, areaN: 40, bedrooms: 2 }), "≈ 68–92 m² · suy ra · dự án × 2 PN, 40 căn");
-  assert.equal(cauSuyRa({ nhan: "gia-tot-suy-ra" }), "Kể cả khi căn rộng nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án");
+  assert.equal(cauSuyRa({ nhan: "gia-tot-suy-ra" }), "Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án");
   assert.equal(cauSuyRa({ nhan: null }), null, "tin không nhãn không có câu chứng minh");
   assert.equal(chuNhanTat({ doDungPct: 87 }), "Nhãn suy ra đang tắt: kiểm ngược 87% < 90%");
   assert.equal(chuNhanTat({ doDungPct: 89.4 }), "Nhãn suy ra đang tắt: kiểm ngược 89,4% < 90%");
+});
+
+test("CG16-AC-8 chiều hai đầu: đầu đắt là căn nhỏ nhất (giá ÷ p10), đầu rẻ là căn rộng nhất (giá ÷ p90)", () => {
+  // Khoảng viết tay KHOANG: giá 2,352 tỷ, dải 60–80 m². Giá/m² cao nhất khi chia cho diện tích nhỏ nhất.
+  const gia = 2.352e9;
+  assert.equal(KHOANG.high, gia / KHOANG.areaP10, "CG16-AC-8 chiều: đầu đắt phải là giá ÷ p10 (căn nhỏ nhất)");
+  assert.equal(KHOANG.low, gia / KHOANG.areaP90, "CG16-AC-8 chiều: đầu rẻ phải là giá ÷ p90 (căn rộng nhất)");
+  const cau = cauSuyRa(KHOANG) ?? "";
+  assert.match(cau, /căn nhỏ nhất trong dải/, `CG16-AC-8 chiều: câu chứng minh phải gọi đầu đắt là căn nhỏ nhất, hiện «${cau}»`);
+  assert.doesNotMatch(cau, /rộng nhất/, `CG16-AC-8 chiều: câu chứng minh gọi nhầm đầu rẻ, hiện «${cau}»`);
+  // Câu trên màn khớp từng chữ câu của từ điển, và từ điển ghi đầu đắt = giá ÷ p10.
+  const tuDien = readFileSync(join(import.meta.dirname, "../../CONTEXT.md"), "utf8");
+  const muc = tuDien.slice(tuDien.indexOf("**Giá tốt · suy ra**"), tuDien.indexOf("**Thước giá**"));
+  assert.ok(muc.includes(`«${cau}»`), "CG16-AC-8 chiều: CONTEXT.md mục «Giá tốt · suy ra» thiếu câu chứng minh đúng chữ");
+  assert.ok(tuDien.includes("đầu đắt = giá ÷ p10"), "CG16-AC-8 chiều: CONTEXT.md «Khoảng giá/m²» phải ghi đầu đắt = giá ÷ p10");
 });
 
 // ---------- DB: dựng một lần ----------
@@ -318,7 +333,7 @@ async function veThan(d: unknown, suyRa?: TrangThaiSuyRa, beMat: "trang" | "shee
 function loiNamY(t: string): string[] {
   const loi: string[] = [];
   const ky = ["Vì sao giá tốt", "Khoảng giá/m² 29–39 tr/m² · suy ra", "Dải m² ≈ 60–80 m² · suy ra · dự án × 2 PN, 40 căn",
-    "Thước dự án 60 tr/m² · 74 căn × 2 PN", "Kể cả khi căn rộng nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án"];
+    "Thước dự án 60 tr/m² · 74 căn × 2 PN", "Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án"];
   for (const x of ky) if (!t.includes(x)) loi.push(`thiếu «${x}»`);
   const muc = t.match(/Mức giảm ở đầu đắt ([\d.,]+)%/);
   if (!muc || muc[1] !== "34.7") loi.push(`mức ở đầu đắt hiện ${muc?.[1] ?? "—"}%, mong đợi 34.7%`);

@@ -271,9 +271,10 @@ export function chuDaiSuyRa(k: Pick<KhoangSuyRa, "areaP10" | "areaP90" | "areaN"
   const pn = k.bedrooms ?? k.pnNhom ?? null;
   return `${chuDaiM2({ p10: k.areaP10, p90: k.areaP90 })} · dự án${pn !== null ? ` × ${pn} PN` : ""}, ${fmtInt(k.areaN)} căn`;
 }
-/** Câu chứng minh của nhãn «Giá tốt · suy ra» (CG16): đầu đắt của khoảng vẫn trong 20% thấp nhất của dự án. */
+/** Câu chứng minh của nhãn «Giá tốt · suy ra» (CG16): đầu đắt của khoảng (giá ÷ p10 — căn nhỏ nhất của dải) vẫn trong 20% thấp nhất
+ * của dự án. Chữ khớp từng chữ câu trong CONTEXT.md mục «Giá tốt · suy ra». */
 export function cauSuyRa(k: Pick<KhoangSuyRa, "nhan">): string | null {
-  return k.nhan === NHAN_SUY_RA ? "Kể cả khi căn rộng nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án" : null;
+  return k.nhan === NHAN_SUY_RA ? "Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án" : null;
 }
 /** Câu khi lượt kiểm ngược mới nhất tắt nhãn suy ra (CG16): «Nhãn suy ra đang tắt: kiểm ngược 87% < 90%». */
 export function chuNhanTat(t: Pick<TrangThaiSuyRa, "doDungPct">): string {

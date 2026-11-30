@@ -420,7 +420,8 @@ _Avoid_: giá/m² ước, giá/m² trung bình
 **Giá tốt · suy ra**: Nhãn của tin bán thiếu m² khi cả đầu đắt của Khoảng giá/m² (giá ÷ p10 của dải dự án × số phòng ngủ) vẫn đạt
 ngưỡng Căn giá tốt của nhóm cấp dự án × số phòng ngủ — nhóm dựng chỉ từ tin có m² thật, từ 10 căn: trong 20% thấp nhất và dưới trung
 vị từ 5%, cả hai đầu khoảng trong 5–500 tr/m². Mỗi lượt chấm kiểm ngược trên tin có m² thật; độ đúng dưới 90% hay dưới 30 tin gắn
-thì nhãn tự tắt (khoảng vẫn hiện). Trên danh sách đứng sau mọi căn có hạng thật. Tin thuê không mang nhãn này.
+thì nhãn tự tắt (khoảng vẫn hiện). Trên danh sách đứng sau mọi căn có hạng thật. Tin thuê không mang nhãn này. Câu chứng minh trên
+màn: «Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án» — căn nhỏ nhất của dải cho giá/m² cao nhất, tức đầu đắt.
 - Code: `gia-tot-suy-ra` (`offer_inferred_price_range.nhan`) · `NHAN_HANG` · `inferred_label_backtest` · RESO: không có — chỉ số nội bộ
 - Slug URL: không có
 _Avoid_: có thể rẻ, giá tốt ước
