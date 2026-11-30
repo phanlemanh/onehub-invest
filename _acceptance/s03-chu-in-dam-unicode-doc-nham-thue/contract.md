@@ -70,8 +70,10 @@ Given bản chép DB máy thu (db-thu, ROLLBACK),
 When `pipeline/scripts/do-chu-in-dam.mjs --kiem` chạy hai lượt transform-zalo rồi 420 trên cùng bản chép (luật gốc, rồi PL46),
 Then ở lượt PL46: tin thuê S03 sống có ÍT NHẤT MỘT bài bán chữ kiểu (giá NFKC ≥ 1 tỷ, đếm bằng phép đếm riêng của thước) = 0 —
 phủ cả 7 tin mọi bài là bài bán (ô D) lẫn tin trộn của ô E; tin thuê ORIGAMI 5,5 tr/tháng của Treo-9 (bài thuê `68758fbd…`) chỉ
-còn bài thuê; tin S03 sống tăng trong khoảng 40–140 so với lượt gốc (ước 89); bài S03 chữ kiểu là Yêu cầu trong khoảng 250–330
-(ước 307); ba bài của ô G không còn trong tin nào; số `offer_id` của tin chỉ gồm bài thường đổi ≤ 5; tin rò của thước PL42 không
+còn bài thuê; tin S03 sống tăng trong khoảng 40–140 so với lượt gốc (ước 89); bài S03 chữ kiểu là Yêu cầu đếm bằng hai
+đường độc lập (đầu ra transform và parser NFKC) lệch nhau không quá 2% và cả hai > 250; mọi bài ô G tại lúc đo (kể cả 0) không còn
+trong tin nào, ô G rỗng thì ghi số và căn cứ (hai vế này sửa SAU KHI đã thấy số đo 347 — Mạnh chọn B ngày 30/11, sổ
+`d-20261130T095821Z-21`, thẻ `the-sua-ac7.md`; lời cũ: khoảng 250–330, ước 307, «ba bài của ô G»); số `offer_id` của tin chỉ gồm bài thường đổi ≤ 5; tin rò của thước PL42 không
 tăng; tin thuê «giá tốt» rò không tăng; in 20 tin mới chọn ngẫu nhiên (hạt giống cố định, SĐT đã che) để người đọc; vượt ngưỡng
 nào thì thoát 1 gọi tên ngưỡng.
 
@@ -108,7 +110,7 @@ DF6-AC-1); lối «Giữ» của Hỏi-1 thì AC này thay bằng: mục Notes c
 
 - Ô DB một: tin thuê S03 sống mà mọi bài là bài bán chữ kiểu, giá NFKC ≥ 1 tỷ: 7 → 0 ← AC-7 (tập con của ô bốn).
 - Ô DB hai: tin S03 sống tăng khoảng 89 (khoảng nhận 40–140) — tăng ĐÚNG, là tin rơi thu lại ← AC-7.
-- Ô DB ba: bài S03 chữ kiểu là Yêu cầu 31 → ~307 (nhận 250–330) ← AC-7.
+- Ô DB ba: bài S03 chữ kiểu là Yêu cầu 31 → ~307 (lời cũ nhận 250–330; từ 30/11 nhận khi transform và parser NFKC lệch ≤ 2%, cả hai > 250) ← AC-7.
 - Ô DB bốn: tin thuê S03 sống có ít nhất một bài bán chữ kiểu → 0, kể cả tin ORIGAMI của Treo-9 ← AC-7.
 - Rào: tin rò PL42 và tin thuê «giá tốt» rò không tăng; `offer_id` của tin bài thường đổi ≤ 5 ← AC-7.
 

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { BAI_ORIGAMI, NGUONG, coKieuChu, demO, kiemNguong, laBaiBanKieu, laYeuCauKieu, vietMau } from "./do-chu-in-dam.mjs";
 
 const truoc = { tin: 10_000, ro: 69, gia_tot_thue_ro: 7 };
-const sauDat = { tin: 10_089, ro: 69, gia_tot_thue_ro: 7, thue_co_bai_ban_kieu: 0, origami_ban: 0, yeu_cau_kieu: 347, o_g_tong: 3, o_g_con: 0, offer_thuong_doi: 2 };
+const sauDat = { tin: 10_089, ro: 69, gia_tot_thue_ro: 7, thue_co_bai_ban_kieu: 0, origami_ban: 0, yeu_cau_kieu: 347, yeu_cau_kieu_parser: 347, o_g_tong: 3, o_g_con: 0, offer_thuong_doi: 2 };
 
 test("PL46-AC-7 kiemNguong: số đạt mọi ngưỡng → rỗng", () => {
   assert.deepEqual(kiemNguong({ truoc, sau: sauDat, mau: { n: 20, tong: 89 } }), []);
@@ -17,10 +17,9 @@ test("PL46-AC-7 kiemNguong: vượt từng ngưỡng gọi đúng tên ngưỡng
     [{ origami_ban: 1 }, "origami"],
     [{ tin: truoc.tin + NGUONG.tinTangTu - 1 }, "tinTangTu"],
     [{ tin: truoc.tin + NGUONG.tinTangDen + 1 }, "tinTangDen"],
-    [{ yeu_cau_kieu: NGUONG.yeuCauTu - 1 }, "yeuCauTu"],
-    [{ yeu_cau_kieu: NGUONG.yeuCauDen + 1 }, "yeuCauDen"],
+    [{ yeu_cau_kieu: NGUONG.yeuCauSan, yeu_cau_kieu_parser: NGUONG.yeuCauSan }, "yeuCauSan"],
+    [{ yeu_cau_kieu: 347, yeu_cau_kieu_parser: 340 }, "yeuCauLech"],
     [{ o_g_con: 1 }, "oGTran"],
-    [{ o_g_tong: 0 }, "oGTongTu"],
     [{ offer_thuong_doi: NGUONG.offerThuongDoiTran + 1 }, "offerThuongDoiTran"],
     [{ ro: truoc.ro + 1 }, "ro"],
     [{ gia_tot_thue_ro: truoc.gia_tot_thue_ro + 1 }, "giaTotThueRo"],
@@ -31,6 +30,12 @@ test("PL46-AC-7 kiemNguong: vượt từng ngưỡng gọi đúng tên ngưỡng
     assert.ok(hong[0].startsWith(`${ten}:`), `${ten}: ${hong[0]}`);
   }
   assert.ok(kiemNguong({ truoc, sau: sauDat, mau: { n: 3, tong: 89 } })[0].startsWith("mau:"));
+});
+
+test("PL46-AC-7 kiemNguong (sửa 30/11): ô G rỗng không hỏng; hai đường đếm lệch đúng 2% vẫn đạt", () => {
+  assert.deepEqual(kiemNguong({ truoc, sau: { ...sauDat, o_g_tong: 0, o_g_con: 0 } }), []);
+  assert.deepEqual(kiemNguong({ truoc, sau: { ...sauDat, yeu_cau_kieu: 350, yeu_cau_kieu_parser: 343 } }), []);
+  assert.deepEqual(kiemNguong({ truoc, sau: { ...sauDat, yeu_cau_kieu: 251, yeu_cau_kieu_parser: 251 } }), []);
 });
 
 test("PL46-AC-7 kiemNguong: thiếu trường số ném lỗi gọi tên trường", () => {

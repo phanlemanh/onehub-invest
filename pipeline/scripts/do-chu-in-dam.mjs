@@ -32,14 +32,14 @@ export const HAT_GIONG = "pl46-chu-in-dam";
 export const BAI_ORIGAMI = "68758fbd53a0f84fb78759dfa7fc7c33";
 
 /**
- * Ngưỡng hợp đồng AC-7. Khoảng Yêu cầu dời gốc sang luật PL43 + PL44 như hợp đồng dặn («ngưỡng AC-7 lấy luật ấy làm gốc»): S1 đo
- * 307 (luật main, 1.565 bài) với khoảng 250–330; đo 30/11 trên luật PL43 + PL44 ra 347 (1.609 bài), giữ cùng tỉ lệ 0,814–1,075 →
- * 283–373 (sổ quyết định PL46, dòng fix S3 «khoảng Yêu cầu»).
+ * Ngưỡng hợp đồng AC-7. Bài chữ kiểu là Yêu cầu: hai đường đếm độc lập (đầu ra transform `bai_yeu_cau` và parser NFKC) lệch
+ * nhau ≤ 2% và cả hai > 250 — thay khoảng tuyệt đối 283–373 đặt SAU KHI đã thấy số 347 (Mạnh chọn B 30/11, sổ d-20261130T095821Z-21).
+ * Ô G rỗng không còn là hỏng: in số và căn cứ; bài ô G còn trong tin vẫn phải = 0.
  */
-export const NGUONG = Object.freeze({ thueCoBaiBanKieuTran: 0, tinTangTu: 40, tinTangDen: 140, yeuCauTu: 283, yeuCauDen: 373, oGTongTu: 1, oGTran: 0, offerThuongDoiTran: 5, mau: 20 });
+export const NGUONG = Object.freeze({ thueCoBaiBanKieuTran: 0, tinTangTu: 40, tinTangDen: 140, yeuCauSan: 250, yeuCauLechTran: 0.02, oGTran: 0, offerThuongDoiTran: 5, mau: 20 });
 export const TRUONG_SO = Object.freeze({
   truoc: ["tin", "ro", "gia_tot_thue_ro"],
-  sau: ["tin", "ro", "gia_tot_thue_ro", "thue_co_bai_ban_kieu", "origami_ban", "yeu_cau_kieu", "o_g_tong", "o_g_con", "offer_thuong_doi"],
+  sau: ["tin", "ro", "gia_tot_thue_ro", "thue_co_bai_ban_kieu", "origami_ban", "yeu_cau_kieu", "yeu_cau_kieu_parser", "o_g_tong", "o_g_con", "offer_thuong_doi"],
 });
 
 // Phép đếm riêng của thước: chữ kiểu = Mathematical Alphanumeric (U+1D400–1D7FF) hoặc toàn khổ (U+FF01–FF5E).
@@ -99,9 +99,9 @@ export function kiemNguong({ truoc, sau, mau = null }) {
   const tang = sau.tin - truoc.tin;
   if (tang < NGUONG.tinTangTu) hong.push(`tinTangTu: tin S03 tăng ${tang} < ${NGUONG.tinTangTu}`);
   if (tang > NGUONG.tinTangDen) hong.push(`tinTangDen: tin S03 tăng ${tang} > ${NGUONG.tinTangDen}`);
-  if (sau.yeu_cau_kieu < NGUONG.yeuCauTu) hong.push(`yeuCauTu: bài chữ kiểu là Yêu cầu ${sau.yeu_cau_kieu} < ${NGUONG.yeuCauTu}`);
-  if (sau.yeu_cau_kieu > NGUONG.yeuCauDen) hong.push(`yeuCauDen: bài chữ kiểu là Yêu cầu ${sau.yeu_cau_kieu} > ${NGUONG.yeuCauDen}`);
-  if (sau.o_g_tong < NGUONG.oGTongTu) hong.push(`oGTongTu: ô G có ${sau.o_g_tong} bài < ${NGUONG.oGTongTu} — ngưỡng ô G không đo gì`);
+  const [yt, yp] = [sau.yeu_cau_kieu, sau.yeu_cau_kieu_parser];
+  if (yt <= NGUONG.yeuCauSan || yp <= NGUONG.yeuCauSan) hong.push(`yeuCauSan: bài chữ kiểu là Yêu cầu transform ${yt} · parser ${yp} — cần cả hai > ${NGUONG.yeuCauSan}`);
+  if (Math.abs(yt - yp) > NGUONG.yeuCauLechTran * Math.max(yt, yp)) hong.push(`yeuCauLech: bài chữ kiểu là Yêu cầu transform ${yt} · parser ${yp} lệch quá ${NGUONG.yeuCauLechTran * 100}%`);
   if (sau.o_g_con > NGUONG.oGTran) hong.push(`oGTran: bài ô G còn trong tin ${sau.o_g_con} > ${NGUONG.oGTran}`);
   if (sau.offer_thuong_doi > NGUONG.offerThuongDoiTran) hong.push(`offerThuongDoiTran: offer_id tin bài thường đổi ${sau.offer_thuong_doi} > ${NGUONG.offerThuongDoiTran}`);
   if (sau.ro > truoc.ro) hong.push(`ro: tin rò ${truoc.ro} → ${sau.ro}`);
@@ -195,13 +195,20 @@ async function main() {
     const yeuCauLuot = (l) => baiKieu.filter((p) => l.baiYeuCau.has(p.post_id)).length;
     Object.assign(truoc, demO({ tin: truoc.rows, chu }), { yeu_cau_kieu: yeuCauLuot(truoc) });
     const sau = await luot(c, nhan, null);
-    Object.assign(sau, demO({ tin: sau.rows, chu, oG, truocTin: truoc.rows }), { yeu_cau_kieu: yeuCauLuot(sau), o_g_tong: oG.size });
-    console.log(`thông tin: bài chữ kiểu là Yêu cầu đọc lại bằng parser — chữ gốc ${yeuCauKieu(chuGoc)} · NFKC ${yeuCauKieu(chuDocS03)}`);
+    const yeuCauParser = yeuCauKieu(chuDocS03);
+    Object.assign(sau, demO({ tin: sau.rows, chu, oG, truocTin: truoc.rows }),
+      { yeu_cau_kieu: yeuCauLuot(sau), yeu_cau_kieu_parser: yeuCauParser, o_g_tong: oG.size });
+    console.log(`thông tin: bài chữ kiểu là Yêu cầu đọc lại bằng parser — chữ gốc ${yeuCauKieu(chuGoc)} · NFKC ${yeuCauParser}`);
     const inKhoi = (nhanLuot, l) => console.log(`${nhanLuot}: tin S03 ${l.tin} · tin rò ${l.ro} · tin thuê «giá tốt» rò ${l.gia_tot_thue_ro} · ` +
       `tin thuê có bài bán chữ kiểu ${l.thue_co_bai_ban_kieu} · ORIGAMI hỏng ${l.origami_ban} · bài chữ kiểu là Yêu cầu ${l.yeu_cau_kieu}`);
     inKhoi("trước (chữ gốc)", truoc);
     inKhoi("sau (luật PL46, NFKC)", sau);
     console.log(`ô G: ${oG.size} bài (${[...oG].map((id) => id.slice(0, 8)).join(", ")}) · còn trong tin ${sau.o_g_con} · offer_id tin bài thường đổi ${sau.offer_thuong_doi}`);
+    if (!oG.size) {
+      // AC-7 (sửa 30/11): ô G rỗng thì ghi số và căn cứ, không hỏng.
+      const cauTimKieu = baiKieu.filter((p) => laYeuCauKieu(p.text)).length;
+      console.log(`ô G rỗng: 0 bài — căn cứ: ${cauTimKieu} bài chữ kiểu đọc NFKC là câu tìm, không bài nào nằm trong ${truoc.rows.length} tin S03 sống của lượt trước`);
+    }
     console.log(`hai lượt transform-zalo + 420: ${((Date.now() - t0) / 1000).toFixed(0)} giây`);
 
     // Lát nhãn `s03-loai-tin` (tangLoai) đọc cùng chữ NFKC với transform từ vòng 1 S4 (SLT-DC-9); số lệch phải về 0 — chỉ in.
