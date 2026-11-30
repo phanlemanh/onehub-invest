@@ -5,7 +5,7 @@ slug: can-gia-tot-tren-invest
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-can-gia-tot-tren-invest-design.md
@@ -125,3 +125,13 @@ phân khu. `[GIẢ ĐỊNH]` không có dòng nào.
 
 - Tệp ngoài vùng M5 mà hàng phải chạm: `app/src/lib/offers-public.ts`, `app/src/lib/offers-filters.ts` (loader và bộ lọc của trang
   tin rao) — đã báo giám sát; CONTEXT.md theo luật đặt tên.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Trên thẻ tin giá tốt, bấm vào dòng lý do hay khoảng trống cạnh nhãn không mở Trang tin (bấm giá vẫn mở).
+  - Ngoài-2: API tin rao công khai nhận tham số deal, hide_suspect, sort=best-deal mà không lọc hay báo lỗi; danh sách sắp theo mới nhất.
+  - Ngoài-3: DB chưa có bảng hạng mà đường dẫn có deal=1: ô «Xếp theo» hiện giá trị lạ, danh sách sắp theo mới nhất.
+  - Ngoài-4: Test dựng dòng hạng bằng tay, không qua bên chấm hạng thật: cách chấm hạng đổi nghĩa thì test vẫn xanh.
+  - Ngoài-5: Phép đo số tin có tên dự án so hai câu đếm, không đếm trên trang; trang nhân đôi thẻ thì phép đo không thấy.
+  - Ngoài-6: Test chống lộ SĐT, tên nguồn chưa có đối chứng dương rằng màn đã dựng đúng các tin cấy dò.
+  - Ngoài-7: Test tên dự án không ghim dòng vị trí phường của tin không có tên dự án.
+  - Ngoài-9: Test chữ trên màn và thuật ngữ CONTEXT.md đọc hai bản chuỗi riêng, không buộc chúng khớp nhau.

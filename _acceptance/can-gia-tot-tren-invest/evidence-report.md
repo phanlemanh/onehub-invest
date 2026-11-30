@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 13b8d3b41ebd23c3c20e57985da88be59a43d012
-human_signoff:
+human_signoff: Mạnh 2026-12-01
 ---
 
 # Evidence Report: can-gia-tot-tren-invest
@@ -201,7 +201,7 @@ không chạy theo hồ sơ: E16
   run_id: minted-can-gia-tot-tren-invest-E11-r1
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:dev_server.start   # tác tử chấm lái trình duyệt trên bản dev của worktree (:3456); bản tổng hợp ghi khoá executors.ui-check không có trong config — sửa nhãn lúc ký theo tiền lệ của kho
   verified_at: 2026-11-30T14:35:50Z
   screenshot: evidence/E11-step1.png
   observed: |
