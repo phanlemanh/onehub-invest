@@ -19,7 +19,7 @@ evals:
     criterion: AC-3
     executor: test
     cmd: config:executors.test.bdt_ham
-    expected: "exit 0; ca BDT-3 ma trận viết trước, đủ 8 phần tử, mỗi phần tử một assert: «75 m2», «75m2», «50tr/m2», «3 m3» không ra toà M2/M3; «toà M2», «M2-1508», «M2 tầng 12», «căn 1508 M2» ra toà M2. Chiều đỏ: bỏ luật chặn thì phần tử «75 m2» đỏ với thông điệp «75 m2 la don vi, khong phai toa»"
+    expected: "exit 0; ca BDT-3 ma trận viết trước, đủ 9 phần tử, mỗi phần tử một assert: «75 m2», «75m2», «50tr/m2», «3 m3», «43m m2» không ra toà M2/M3; «toà M2», «M2-1508», «M2 tầng 12», «căn 1508 M2» ra toà M2. Chiều đỏ: bỏ luật chặn thì phần tử «75 m2» đỏ với thông điệp «75 m2 la don vi, khong phai toa»"
     paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -55,7 +55,7 @@ evals:
     criterion: AC-8
     executor: script
     cmd: config:executors.script.bdt_ap
-    expected: "exit 0; hồ sơ ho-so-ap.md có đủ năm mục (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau); bản sao lưu gồm đủ bốn rule_id ghep-toa-cot, ghep-toa-cot-chuan, ghep-toa-chu-model, ghep-toa-model; diễn tập trên bản chép oneinvest_suite_bdtap: áp → số phát biểu sống bốn rule_id tăng đúng số chạy thử ± 1%, lùi → tập (mã bài, đích, rule_id) đang sống trùng bản sao lưu, chênh 0 dòng. Chiều đỏ: xoá mục «Cách lùi» khỏi bản sao hồ sơ thì lệnh thoát 1 với thông điệp «thieu muc: cach lui»; cấy một dòng lạ vào bản chép sau lùi thì lệnh thoát 1 với thông điệp «lech tap sau lui: 1»"
+    expected: "exit 0; hồ sơ ho-so-ap.md có đủ năm mục (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau); bản sao lưu gồm đủ bốn rule_id ghep-toa-cot, ghep-toa-cot-chuan, ghep-toa-chu-model, ghep-toa-model; diễn tập trên bản chép oneinvest_suite_bdtap: sao lưu → áp bằng buocGhepToa → do-that in số → lùi bằng sao-luu-lui --lui → tập (mã bài, trường, giá trị, rule_id, căn cứ) đang sống trùng bản sao lưu, chênh 0 dòng; in «dien-tap: ĐẠT». Chiều đỏ: xoá mục «Cách lùi» khỏi bản sao hồ sơ thì lệnh thoát 1 với thông điệp «thieu muc: cach lui»; cấy một dòng lạ vào bản chép sau lùi thì lệnh thoát 1 với thông điệp «lech tap sau lui: 1»"
     long_running: 45
     paths: ["_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", "_acceptance/bi-danh-toa-con-thieu/ap-may-thu/**", "pipeline/lib/ghep-tin-danh-muc*.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

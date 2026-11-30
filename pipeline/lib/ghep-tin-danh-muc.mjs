@@ -21,8 +21,14 @@ const MAU_NHIEU_CAN = new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:${LUONG}) (?:[2-9]|[1
 export const chuNhieuCan = (chu) => MAU_NHIEU_CAN.test(String(chu ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " "));
 const boDot = (s) => s.replace(/\./g, "");
 const boDau = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "D").toUpperCase();
-/** Chữ để dò tên: giữ chữ, số, dấu chấm; có khoảng trắng hai đầu. */
-const chuDo = (s) => ` ${boDau(s).replace(/[^A-Z0-9.]+/g, " ")} `;
+/**
+ * Đơn vị diện tích, thể tích viết giống tên toà (DA75): «75 m2», «75,5m2», «3 m3», «50tr/m2». Số đứng trước có 1–3 chữ số (kèm phần
+ * thập phân, kể cả viết lặp «43m m2») hoặc dấu «/» thì là đơn vị; số bốn chữ số trở lên là mã căn («căn 1508 M2» vẫn là toà M2 của Masteri Waterfront).
+ */
+const DON_VI = /(?:(?<![0-9])[0-9]{1,3}(?:[.,][0-9]+)? ?(?:M )?|\/ ?)M[23](?![A-Z0-9])/g;
+export const boDonVi = (s) => s.replace(DON_VI, (m) => m.replace(/M[23]$/, " "));
+/** Chữ để dò tên: bỏ đơn vị giống tên toà, giữ chữ, số, dấu chấm; có khoảng trắng hai đầu. */
+const chuDo = (s) => ` ${boDonVi(boDau(s)).replace(/[^A-Z0-9.]+/g, " ")} `;
 /** Chữ gọn để kiểm tên trong đoạn trích: chỉ giữ chữ và số. */
 const gon = (s) => boDau(s).replace(/[^A-Z0-9]/g, "");
 const thoat = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

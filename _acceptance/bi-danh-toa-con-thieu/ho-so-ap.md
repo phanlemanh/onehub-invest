@@ -1,0 +1,78 @@
+# Áp DA75 lên DB máy thu — năm thứ cho lời áp (ROADMAP §3 mục 50)
+
+Chữ ký Cổng Bằng chứng của hồ sơ này kèm lời áp **lượt gắn toà theo luật mới** lên DB máy thu (`oneinvest` :5433). Luật mới gồm:
+
+- Smart City vào phạm vi luật gắn;
+- hệ dự án con: Masteri Waterfront → Ocean Park 1, Lumière Evergreen → Smart City;
+- chặn đơn vị «m2», «m3» giống tên toà.
+
+Ghi ở `field_assertions` của bốn `rule_id` PL20 (`ghep-toa-cot`, `ghep-toa-cot-chuan`, `ghep-toa-chu-model`, `ghep-toa-model`).
+Không migration, không DDL, không cloud: `field_assertions` không nằm trong danh sách đồng bộ.
+
+**Điều kiện.** PR DA75 đã gộp và checkout chính `~/dev/onehub-invest` đã kéo `main`. Từ lúc đó, bước gắn (`buocGhepToa`) tự chạy
+cuối lượt nạp S03 kế tiếp (mỗi 15 phút, 07:00–22:00 giờ VN), nên **gộp chính là áp**. Sao lưu ở mục 3 phải chạy TRƯỚC khi gộp.
+
+## 1. Lệnh áp
+
+Mọi lệnh chạy ở `~/dev/onehub-invest`. Gộp PR, kéo `main`, rồi hoặc chờ lượt nạp S03 kế, hoặc chạy tay ngoài giờ nạp:
+
+```bash
+cd ~/dev/onehub-invest/pipeline && node --input-type=module -e "import pg from 'pg'; import { buocGhepToa } from './lib/ghep-tin-danh-muc-ghi.mjs'; const c = new pg.Client({ connectionString: 'postgres://oneinvest:oneinvest@localhost:5433/oneinvest' }); await c.connect(); await buocGhepToa(c); await c.end();"
+```
+
+Lệnh in một dòng `ghep-toa: <gắn>/<tổng> tin gắn · … · chèn N · rút M`. Lượt khác đang ghi thì in `JOB WARN [ghep-toa] lượt khác đang
+ghi`; khi đó chạy lại sau.
+
+## 2. Số chạy thử
+
+Chạy khô trên DB máy thu 30/11 bằng `node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc`, phiên chỉ đọc:
+
+| Ô | Trước | Sau |
+|---|---:|---:|
+| Smart City gắn toà | 0 | 133 |
+| Ocean Park 1 gắn toà | 1.483 | 1.671 |
+| Grand Park gắn toà · gắn vùng | 2.018 · 1.385 | 2.018 · 1.385 |
+| Tin OP1 ghi H2 gắn toà H2 | 0 | 79 |
+| Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
+| Tin mới gắn toà | — | 323 |
+
+Số dòng chèn và rút của lượt áp: lấy từ diễn tập trên bản chép (`ap-may-thu/dien-tap.sh`), ghi ở bảng dưới khi chạy dưới khoá s4.
+
+| Diễn tập | Chèn | Rút | Lệch tập sau lùi |
+|---|---:|---:|---:|
+| (chưa chạy — cần khoá s4) | | | |
+
+## 3. Sao lưu trước
+
+Chạy TRƯỚC khi gộp, chỉ đọc. Bản sao lưu là tập dòng sống của bốn `rule_id`, ghi kèm tên DB:
+
+```bash
+cd ~/dev/onehub-invest && node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --sao-luu ~/onehub-backups/truoc-da75-$(date -u +%Y%m%dT%H%MZ).json
+```
+
+Ngày 30/11 lúc chạy thử: 65.054 dòng (`ghep-toa-cot` 61.944 · `ghep-toa-cot-chuan` 1.742 · `ghep-toa-chu-model` 1.368 ·
+`ghep-toa-model` 0).
+
+## 4. Cách lùi
+
+1. Revert PR DA75 trên GitHub (`gh pr merge` PR revert), rồi kéo `main` ở checkout chính. Lượt nạp S03 kế chạy luật cũ và tự rút
+   các dòng do luật mới ghi.
+2. Cần về ngay, không chờ lượt nạp: ghi lại đúng tập trong bản sao lưu. Lệnh từ chối tệp của DB khác (thoát 4) và in số lệch sau
+   lùi; lệch khác 0 thì thoát 1:
+
+   ```bash
+   cd ~/dev/onehub-invest && node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --lui ~/onehub-backups/truoc-da75-<giờ>.json
+   ```
+
+   Chỉ chạy bước 2 sau bước 1, không thì lượt nạp kế áp lại luật mới.
+
+## 5. Lệnh kiểm sau
+
+Sau lượt nạp S03 đầu tiên kể từ khi gộp:
+
+```bash
+cd ~/dev/onehub-invest && node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc
+```
+
+Sau khi áp, `offer_building` đã mang luật mới nên «trước» bằng «sau». Đọc dòng «toà … → …» của từng dự án cạnh bảng mục 2: Smart
+City ≥ 130, OP1 ≈ 1.671, H2 ≈ 79. Lệch quá 2% thì dừng và báo, không tự sửa cho khớp.
