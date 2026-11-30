@@ -285,15 +285,31 @@ export const IMAGE_ONLY_ROWS = {
   sale_offers: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   property_offers: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   offer_price_rank: `${q("offer_id")} NOT IN (${TIN_ANH})`,
-  properties: `NOT (EXISTS (SELECT 1 FROM ${q("property_offers")} po WHERE po.${q("property_id")} = ${q("properties")}.${q("id")})
+  // Nhà ở lại khi gắn ít nhất một tin đọc từ ảnh mà không gắn tin SỐNG nào khác. Vế «tin khác» chỉ đếm tin sống: dòng
+  // property_offers trỏ tin đã nghỉ không kéo nhà lên cloud (S4 vòng 1, rò nhà chỉ có tin ảnh + tin nghỉ). Nhà không gắn tin ảnh
+  // nào giữ nguyên đường cũ, kể cả nhà chỉ còn tin nghỉ.
+  properties: `NOT (EXISTS (SELECT 1 FROM ${q("property_offers")} po WHERE po.${q("property_id")} = ${q("properties")}.${q("id")}
+                     AND po.${q("offer_id")} IN (${TIN_ANH}))
     AND NOT EXISTS (SELECT 1 FROM ${q("property_offers")} po WHERE po.${q("property_id")} = ${q("properties")}.${q("id")}
+                    AND po.${q("offer_id")} IN (SELECT ${q("offer_id")} FROM ${q("sale_offers")})
                     AND po.${q("offer_id")} NOT IN (${TIN_ANH})))`,
   sellers: `${q("phone_hash")} NOT IN (SELECT ${q("seller_phone_hash")} FROM ${q("sale_offers")}
     WHERE ${q("seller_phone_hash")} IS NOT NULL GROUP BY 1 HAVING bool_and(${q("offer_id")} IN (${TIN_ANH})))`,
 };
 
-/** Mệnh đề WHERE của câu đọc local: bảng con theo cha sống, bảng có dòng chỉ ở máy thu thì loại dòng đó (rỗng với bảng khác). */
-export function childFilterSql(table, { coAnh = false } = {}) {
+/**
+ * GT9: bộ lọc tin đọc từ ảnh cho câu đọc local, dò view 119 trên chính DB sắp đọc. syncOnce và thước AC-8 cùng gọi hàm này, để
+ * thước đi qua đúng đường quyết `coAnh` của lượt thật.
+ * @param {{ query: (sql: string) => Promise<{ rows: { ok: boolean }[] }> }} local
+ * @returns {Promise<{ coAnh: boolean }>}
+ */
+export async function locTinAnh(local) {
+  const { rows: [anh] } = await local.query("SELECT to_regclass('s03_image_offer_ids') IS NOT NULL AS ok");
+  return { coAnh: anh?.ok === true };
+}
+
+/** Lõi của childFilterSql: bảng con theo cha sống, dòng chỉ ở máy thu, tin đọc từ ảnh khi `coAnh`. */
+function locDongDoc(table, { coAnh = false } = {}) {
   const p = CHILD_OF_LIVE[table];
   const dk = [
     p && `${q(p[0])} IN (SELECT ${q(p[2])} FROM ${q(p[1])})`,
@@ -303,9 +319,17 @@ export function childFilterSql(table, { coAnh = false } = {}) {
   return dk.length ? ` WHERE ${dk.join(" AND ")}` : "";
 }
 
+/** Mệnh đề WHERE của câu đọc local: bảng con theo cha sống, bảng có dòng chỉ ở máy thu thì loại dòng đó (rỗng với bảng khác). */
+export function childFilterSql(table, opts = {}) {
+  return locDongDoc(table, opts);
+}
+
 /** Câu đọc local của một bảng sync: danh sách cột đã lọc + lọc cha sống. */
 export function localReadSql(table, list, opts = {}) {
-  return `SELECT row_to_json(x)::text AS j FROM (SELECT ${list || "1 AS _"} FROM ${q(table)}${childFilterSql(table, opts)}) x`;
+  // Tên bọc trùng hàm mô-đun có chủ ý: dòng dưới giữ nguyên văn bản trước GT9, vì đột biến SDT-AC-5
+  // (scripts/sdt-trong-duong.itest.mjs) thay đúng chuỗi ấy trên bản sao.
+  const childFilterSql = (t) => locDongDoc(t, opts);
+  return `SELECT row_to_json(x)::text AS j FROM (SELECT ${list || "1 AS _"} FROM ${q(table)}${childFilterSql(table)}) x`;
 }
 
 /** Kế hoạch tráo trên tên cloud: thứ tự INSERT cha trước con, DELETE ngược lại; `keep` =
@@ -1008,7 +1032,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       (localCols.get(r.t) ?? localCols.set(r.t, []).get(r.t)).push(r.c);
       if (r.u === "geometry" || r.u === "geography") (geo.get(r.t) ?? geo.set(r.t, []).get(r.t)).push(r.c);
     }
-    const { rows: [anh] } = await local.query("SELECT to_regclass('s03_image_offer_ids') IS NOT NULL AS ok");
+    const locAnh = await locTinAnh(local);
     for (const t of fill) {
       const ct = cloudOf.get(t);
       const sel = selectList(t, localCols.get(t) ?? []);
@@ -1022,7 +1046,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       // Dòng dạng JSON do Postgres sinh: số thập phân trong jsonb, micro-giây, ngày giữ
       // nguyên (JSON.parse của node-pg làm tròn số jsonb về double).
       const list = selectList(t, send, geo.get(t) ?? [], tokens).sql;
-      const { rows } = await local.query(localReadSql(t, list, { coAnh: anh.ok }));
+      const { rows } = await local.query(localReadSql(t, list, locAnh));
       data.set(ct, send.length ? rows.map((r) => r.j) : []);
     }
     // DA33 AC-9: mã căn, khu_id, toa_id S16 (đăng nhập) không có trong bất kỳ giá trị nào sắp gửi.

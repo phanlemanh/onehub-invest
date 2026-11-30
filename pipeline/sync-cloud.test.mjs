@@ -31,7 +31,9 @@ import {
   childFilterSql,
   localReadSql,
   IMAGE_ONLY_ROWS,
+  locTinAnh,
 } from "./sync-cloud.mjs";
+import { banSaoMoDun } from "./tests/fixtures/ban-sao-mo-dun.mjs";
 
 // cloud-sync-atomic (_acceptance/cloud-sync-atomic) — lõi thuần của sync nguyên tử.
 
@@ -472,4 +474,55 @@ test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì
   assert.equal(childFilterSql("dq_check_results", { coAnh: true }), ` WHERE "check_name" IS DISTINCT FROM 's03-moc-ngay'`);
   assert.deepEqual(Object.keys(IMAGE_ONLY_ROWS).sort(), ["offer_price_rank", "properties", "property_offers", "sale_offers", "sellers"]);
   for (const t of ["s03_image_read_switch", "s03_image_post_reads", "s03_image_offer_ids"]) assert.ok(!FILL_CG9.includes(t), `${t} không đồng bộ`);
+});
+
+// GT9-AC-8 đường thật của syncOnce: cờ `coAnh` của câu đọc do syncOnce tự dò (locTinAnh) trên DB local, không đặt tay. Lượt khô với local
+// giả: trả đủ câu trước pha đọc, ghi câu đọc từng bảng, ném ở bảng cuối để dừng lượt. Cặp hai chiều: bản lành mang bộ lọc đúng khi DB
+// có view 119 và không mang khi chưa có; bản sao bỏ nối cờ hoặc dò luôn tắt thì đỏ, thông điệp nêu tên bảng.
+const BANG_ANH = ["sale_offers", "property_offers", "offer_price_rank", "properties", "sellers"];
+async function cauDocSyncOnce(mod, coView) {
+  const doc = [];
+  const local = {
+    query: async (sql) => {
+      if (sql.includes("to_regclass('s03_image_offer_ids')")) return { rows: [{ ok: coView }] };
+      if (sql.includes("transaction_timestamp()::text")) return { rows: [{ t: "2026-11-30 00:00:00+00" }] };
+      if (sql.includes("to_regclass('public.ops_audit')")) return { rows: [{ ok: false }] };
+      if (sql.includes("information_schema.columns")) return { rows: BANG_ANH.map((t) => ({ t, c: t === "properties" ? "id" : t === "sellers" ? "phone_hash" : "offer_id", u: "text" })) };
+      if (sql.startsWith("SELECT row_to_json")) {
+        doc.push(sql);
+        if (doc.length === BANG_ANH.length) throw new Error("dung-thu-gt9");
+      }
+      return { rows: [] };
+    },
+  };
+  const exec = async () => { throw new Error("lượt khô không được gọi cloud"); };
+  await assert.rejects(mod.syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [] }),
+    (e) => e.phase === "read" && e.message.includes("dung-thu-gt9"));
+  return new Map(BANG_ANH.map((t, i) => [t, doc[i] ?? ""]));
+}
+/** Bảng mà câu đọc của syncOnce lệch với kỳ vọng: có view thì phải mang bộ lọc tin ảnh, chưa có view thì không. */
+async function lechSyncOnce(mod) {
+  const v = [];
+  for (const coView of [true, false]) {
+    const cau = await cauDocSyncOnce(mod, coView);
+    for (const t of BANG_ANH) {
+      if (cau.get(t).includes('"s03_image_offer_ids"') !== coView) v.push(`${t} (${coView ? "có" : "chưa có"} view 119)`);
+    }
+  }
+  return v;
+}
+
+test("GT9-AC-8 syncOnce tự dò view 119 qua locTinAnh rồi nối bộ lọc vào câu đọc từng bảng; bản sao bỏ cờ hay dò hỏng thì đỏ", async () => {
+  assert.deepEqual(await locTinAnh({ query: async () => ({ rows: [{ ok: true }] }) }), { coAnh: true });
+  assert.deepEqual(await locTinAnh({ query: async () => ({ rows: [{ ok: false }] }) }), { coAnh: false });
+  const lanh = await lechSyncOnce(await import("./sync-cloud.mjs"));
+  assert.deepEqual(lanh, [], `GT9-AC-8 vật lành: câu đọc lệch ở ${lanh.join(", ")}`);
+  const url = new URL("./sync-cloud.mjs", import.meta.url);
+  for (const [ma, cu, moi] of [
+    ["bo-noi-co", "localReadSql(t, list, locAnh)", "localReadSql(t, list)"],
+    ["do-luon-tat", "return { coAnh: anh?.ok === true };", "return { coAnh: false };"],
+  ]) {
+    const v = await lechSyncOnce(await banSaoMoDun(url, cu, moi));
+    assert.deepEqual(v, BANG_ANH.map((t) => `${t} (có view 119)`), `GT9-AC-8 đột biến ${ma}: phải lệch ở cả năm bảng khi có view, có [${v.join(", ")}]`);
+  }
 });
