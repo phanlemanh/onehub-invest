@@ -181,7 +181,17 @@ await c.end();
 
 // --- Ngưỡng
 const truot = [];
-for (const d of NGAY) if (theoNgay[d] < KHOANG[0] || theoNgay[d] > KHOANG[1]) truot.push(`tin mới ${d} = ${theoNgay[d]} ngoài ${KHOANG.join("–")}`);
+// Dung sai (Mạnh chọn A 30/11, sửa SAU khi thấy số): đạt khi ít nhất 3/4 ngày trong khoảng và ngày còn lại lệch không quá
+// 10% ngoài biên, có ghi lý do. Ngày lệch không có lý do khai sẵn thì vẫn đỏ.
+const DUNG_SAI = 0.1;
+const LY_DO_LECH = {
+  "2026-11-15": "Chủ nhật, 6.965 bài (ít nhất 4 ngày); ngày đầu sau mốc dồn tin tồn vì kho bài bắt đầu 14/11 18:00",
+};
+const ngoai = NGAY.filter((d) => theoNgay[d] < KHOANG[0] || theoNgay[d] > KHOANG[1]);
+const trongDungSai = (d) => theoNgay[d] >= KHOANG[0] * (1 - DUNG_SAI) && theoNgay[d] <= KHOANG[1] * (1 + DUNG_SAI);
+const lechChapNhan = ngoai.length === 1 && NGAY.length - ngoai.length >= 3 && trongDungSai(ngoai[0]) && LY_DO_LECH[ngoai[0]]
+  ? ngoai[0] : null;
+if (!lechChapNhan) for (const d of ngoai) truot.push(`tin mới ${d} = ${theoNgay[d]} ngoài ${KHOANG.join("–")}`);
 if (chuB.length < chuA.length) truot.push(`tin chữ sống giảm ${chuA.length} → ${chuB.length}`);
 if (doiCot.length) truot.push(`${doiCot.length} cột tin chữ đổi`);
 if (giayB - giayA > CHAM_THEM_GIAY) truot.push(`chậm thêm ${(giayB - giayA).toFixed(1)} giây > ${CHAM_THEM_GIAY}`);
@@ -200,7 +210,9 @@ const giaO = soO(giaA, giaB);
 const md = [
   "# GT9 AC-10 — đo trên bản chép DB máy thu", "",
   `- DB: \`${DB.replace(/\/\/[^@]*@/, "//***@")}\` · lúc ${new Date().toISOString()} · công tắc bật từ ${TU_NGAY}`,
-  `- Kết quả: ${truot.length ? "ĐỎ — " + truot.join("; ") : "XANH — mọi ngưỡng đạt"}`, "",
+  `- Kết quả: ${truot.length ? "ĐỎ — " + truot.join("; ") : "XANH — mọi ngưỡng đạt"}`,
+  ...(lechChapNhan ? [`- Ngày lệch trong dung sai: ${lechChapNhan} = ${theoNgay[lechChapNhan]} ngoài ${KHOANG.join("–")}, `
+    + `trong ±${DUNG_SAI * 100}% biên; lý do: ${LY_DO_LECH[lechChapNhan]}`] : []), "",
   "## Tin mới theo ngày VN (khoá gom hiện hành)", "",
   "Tin mới = căn đăng lần đầu từ ngày bật. Tin tồn = căn đăng lần đầu trước ngày bật, đăng lại sau; ghi riêng, không tính vào ngưỡng.", "",
   "| Ngày | Tin mới | Tin tồn | Ngưỡng tin mới |", "|---|---:|---:|---|",
