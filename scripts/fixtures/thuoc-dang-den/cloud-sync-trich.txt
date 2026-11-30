@@ -1,0 +1,254 @@
+Error: mgmt 400: {"message":"Failed to run sql query: ERROR:  23503: update or delete on table \"areas\" violates foreign key constraint \"sale_offers_area_id_fkey\" on table \"sale_offers\"\nDETAIL:  Key (id)=(vn-han ← DELETE FROM areas
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+  areas: 372
+  listings: 506
+  market_metrics: 912
+  listing_stats: 469
+  area_breakdowns: 529
+  market_asset_stats: 22
+  nights: 179215
+  sale_offers: 1024
+  area_sources: 43
+  dq_check_results: 130
+  airdna_markets: 43
+  airdna_scores: 9
+  airdna_market_metrics: 780
+  airdna_sub_monthly: 2352
+  airdna_future_daily: 4564
+  airdna_listings: 49504
+  airdna_submarket_metrics: 28
+sync xong: 240502 dòng, 17 bảng; leak gate PASS
+  areas: 372
+  listings: 506
+  market_metrics: 912
+  listing_stats: 469
+  area_breakdowns: 529
+  market_asset_stats: 22
+  nights: 179215
+  sale_offers: 1024
+  area_sources: 43
+  dq_check_results: 130
+  airdna_markets: 43
+  airdna_scores: 9
+  airdna_market_metrics: 780
+  airdna_sub_monthly: 2352
+  airdna_future_daily: 4564
+  airdna_listings: 49504
+  airdna_submarket_metrics: 28
+sync xong: 240502 dòng, 17 bảng; leak gate PASS
+(node:32528) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ops-facts pushed: 6 nhóm, 6 jobs, uptime 95%
+  areas: 372
+sync bắt đầu 2026-11-27T15:48:18.497Z
+sync xong 2026-11-27T16:07:25.311Z (run 20261127154818-58aa51): 1052541 dòng, 22 bảng; catalog 7.0s · gate-pre 4.4s · read 683.2s · stage 341.6s · swap 83.9s · gate 26.8s; tổng 1146.8s; leak gate PASS
+sync bắt đầu 2026-11-27T16:33:41.983Z
+sync xong 2026-11-27T16:51:57.879Z (run 20261127163341-8ccec6): 1052713 dòng, 22 bảng; catalog 7.6s · gate-pre 4.6s · read 650.8s · stage 320.7s · swap 85.8s · gate 26.4s; tổng 1095.9s; leak gate PASS
+sync bắt đầu 2026-11-27T17:10:30.128Z
+sync xong 2026-11-27T17:28:42.440Z (run 20261127171030-69bb1d): 1052726 dòng, 22 bảng; catalog 6.9s · gate-pre 4.7s · read 637.1s · stage 323.2s · swap 89.3s · gate 31.1s; tổng 1092.3s; leak gate PASS
+sync bắt đầu 2026-11-27T17:49:23.589Z
+sync xong 2026-11-27T18:07:20.304Z (run 20261127174923-6d40b7): 1052763 dòng, 22 bảng; catalog 7.2s · gate-pre 4.4s · read 644.6s · stage 310.5s · swap 85.5s · gate 24.6s; tổng 1076.7s; leak gate PASS
+sync bắt đầu 2026-11-27T18:25:51.870Z
+sync xong 2026-11-27T18:44:03.366Z (run 20261127182551-392533): 1052765 dòng, 22 bảng; catalog 7.0s · gate-pre 4.4s · read 647.4s · stage 318.7s · swap 89.9s · gate 24.1s; tổng 1091.5s; leak gate PASS
+sync bắt đầu 2026-11-27T19:02:40.045Z
+sync xong 2026-11-27T19:21:20.697Z (run 20261127190240-9b5fca): 1052767 dòng, 22 bảng; catalog 6.7s · gate-pre 4.5s · read 665.5s · stage 331.1s · swap 88.0s · gate 24.7s; tổng 1120.7s; leak gate PASS
+sync bắt đầu 2026-11-27T19:40:18.042Z
+sync xong 2026-11-27T20:01:18.508Z (run 20261127194018-fdcf4a): 1052915 dòng, 22 bảng; catalog 7.2s · gate-pre 4.3s · read 797.0s · stage 333.6s · swap 92.2s · gate 26.1s; tổng 1260.5s; leak gate PASS
+sync bắt đầu 2026-11-27T20:20:26.309Z
+sync xong 2026-11-27T20:43:04.829Z (run 20261127202026-4d41b2): 1052917 dòng, 22 bảng; catalog 7.3s · gate-pre 4.4s · read 704.2s · stage 526.4s · swap 90.8s · gate 25.4s; tổng 1358.5s; leak gate PASS
+sync bắt đầu 2026-11-27T21:02:46.178Z
+sync xong 2026-11-27T21:22:54.221Z (run 20261127210246-964762): 1052919 dòng, 22 bảng; catalog 6.7s · gate-pre 4.1s · read 640.2s · stage 441.6s · swap 90.0s · gate 25.5s; tổng 1208.0s; leak gate PASS
+sync bắt đầu 2026-11-27T21:41:30.339Z
+sync xong 2026-11-27T22:00:27.280Z (run 20261127214130-30cbc5): 1052921 dòng, 22 bảng; catalog 6.7s · gate-pre 4.4s · read 696.5s · stage 315.6s · swap 88.1s · gate 25.7s; tổng 1136.9s; leak gate PASS
+sync bắt đầu 2026-11-27T22:19:07.362Z
+sync xong 2026-11-27T22:36:56.760Z (run 20261127221907-6b175e): 1052923 dòng, 22 bảng; catalog 6.9s · gate-pre 4.2s · read 633.8s · stage 309.1s · swap 89.8s · gate 25.5s; tổng 1069.4s; leak gate PASS
+sync bắt đầu 2026-11-27T22:55:33.609Z
+sync xong 2026-11-27T23:13:16.388Z (run 20261127225533-b51a88): 1052925 dòng, 22 bảng; catalog 6.6s · gate-pre 4.2s · read 630.2s · stage 305.8s · swap 90.9s · gate 25.0s; tổng 1062.8s; leak gate PASS
+sync bắt đầu 2026-11-27T23:32:03.172Z
+sync xong 2026-11-27T23:50:59.706Z (run 20261127233203-c0c258): 1058622 dòng, 22 bảng; catalog 8.8s · gate-pre 4.2s · read 687.6s · stage 310.1s · swap 100.2s · gate 25.6s; tổng 1136.5s; leak gate PASS
+sync bắt đầu 2026-11-28T00:09:41.802Z
+sync xong 2026-11-28T00:28:51.070Z (run 20261128000941-3729e7): 1058624 dòng, 22 bảng; catalog 6.7s · gate-pre 4.2s · read 654.0s · stage 371.3s · swap 88.1s · gate 25.0s; tổng 1149.3s; leak gate PASS
+sync bắt đầu 2026-11-28T00:48:27.365Z
+sync xong 2026-11-28T01:07:23.876Z (run 20261128004827-a2a244): 1058650 dòng, 22 bảng; catalog 7.3s · gate-pre 4.3s · read 659.9s · stage 347.5s · swap 92.2s · gate 25.3s; tổng 1136.5s; leak gate PASS
+sync bắt đầu 2026-11-28T01:30:52.219Z
+sync xong 2026-11-28T01:51:26.560Z (run 20261128013052-e8c066): 1058656 dòng, 22 bảng; catalog 7.1s · gate-pre 4.2s · read 665.1s · stage 435.7s · swap 94.7s · gate 27.5s; tổng 1234.3s; leak gate PASS
+sync bắt đầu 2026-11-28T02:10:21.352Z
+sync xong 2026-11-28T02:29:52.643Z (run 20261128021021-067806): 1058688 dòng, 22 bảng; catalog 7.0s · gate-pre 4.4s · read 657.2s · stage 387.3s · swap 89.8s · gate 25.7s; tổng 1171.3s; leak gate PASS
+sync bắt đầu 2026-11-28T02:49:51.159Z
+sync xong 2026-11-28T03:08:23.625Z (run 20261128024951-4f07f8): 1058704 dòng, 22 bảng; catalog 6.9s · gate-pre 4.7s · read 660.4s · stage 327.6s · swap 88.7s · gate 24.1s; tổng 1112.5s; leak gate PASS
+sync bắt đầu 2026-11-28T03:27:53.135Z
+sync xong 2026-11-28T03:46:57.495Z (run 20261128032753-e36404): 1058758 dòng, 22 bảng; catalog 9.1s · gate-pre 4.2s · read 692.8s · stage 322.3s · swap 91.2s · gate 24.7s; tổng 1144.4s; leak gate PASS
+sync bắt đầu 2026-11-28T04:05:32.694Z
+sync xong 2026-11-28T04:23:40.054Z (run 20261128040532-8acecc): 1058770 dòng, 22 bảng; catalog 6.9s · gate-pre 4.5s · read 641.7s · stage 317.2s · swap 90.0s · gate 27.0s; tổng 1087.4s; leak gate PASS
+sync bắt đầu 2026-11-28T04:51:41.316Z
+sync xong 2026-11-28T05:12:57.807Z (run 20261128045141-9f9532): 1058796 dòng, 22 bảng; catalog 7.4s · gate-pre 4.4s · read 663.0s · stage 483.2s · swap 90.4s · gate 28.0s; tổng 1276.5s; leak gate PASS
+sync bắt đầu 2026-11-28T05:40:11.333Z
+SYNC FAIL [stage] 2026-11-28T05:56:21.081Z: mgmt 502: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T06:15:08.684Z
+sync xong 2026-11-28T06:33:53.117Z (run 20261128061508-3af5c1): 1058841 dòng, 22 bảng; catalog 7.3s · gate-pre 4.3s · read 658.5s · stage 336.9s · swap 91.1s · gate 26.2s; tổng 1124.4s; leak gate PASS
+sync bắt đầu 2026-11-28T06:52:44.758Z
+sync xong 2026-11-28T07:11:38.939Z (run 20261128065244-ef7e25): 1058859 dòng, 22 bảng; catalog 8.9s · gate-pre 4.3s · read 666.4s · stage 325.7s · swap 102.7s · gate 26.2s; tổng 1134.2s; leak gate PASS
+sync bắt đầu 2026-11-28T07:30:29.698Z
+sync xong 2026-11-28T07:53:21.727Z (run 20261128073029-65370d): 1058897 dòng, 22 bảng; catalog 6.7s · gate-pre 4.3s · read 674.9s · stage 565.8s · swap 95.0s · gate 25.4s; tổng 1372.0s; leak gate PASS
+sync bắt đầu 2026-11-28T08:12:52.659Z
+sync xong 2026-11-28T08:31:52.017Z (run 20261128081252-de592d): 1064159 dòng, 22 bảng; catalog 6.8s · gate-pre 4.3s · read 672.5s · stage 333.4s · swap 96.4s · gate 25.9s; tổng 1139.4s; leak gate PASS
+sync bắt đầu 2026-11-28T08:50:45.919Z
+sync xong 2026-11-28T09:09:55.321Z (run 20261128085045-99813b): 1064199 dòng, 22 bảng; catalog 8.1s · gate-pre 4.3s · read 669.0s · stage 351.5s · swap 91.3s · gate 25.2s; tổng 1149.4s; leak gate PASS
+sync bắt đầu 2026-11-28T09:29:18.419Z
+sync xong 2026-11-28T09:48:31.231Z (run 20261128092918-3d8fda): 1064237 dòng, 22 bảng; catalog 6.8s · gate-pre 4.5s · read 704.9s · stage 320.7s · swap 90.4s · gate 25.4s; tổng 1152.8s; leak gate PASS
+sync bắt đầu 2026-11-28T10:07:21.750Z
+sync xong 2026-11-28T10:25:45.155Z (run 20261128100721-0a5c80): 1064284 dòng, 22 bảng; catalog 9.5s · gate-pre 4.5s · read 651.2s · stage 323.2s · swap 89.0s · gate 26.0s; tổng 1103.4s; leak gate PASS
+sync bắt đầu 2026-11-28T10:44:29.503Z
+SYNC FAIL [stage] 2026-11-28T11:02:24.787Z: mgmt 500: {"message":"Failed to check user auth status"}
+sync bắt đầu 2026-11-28T11:21:26.261Z
+sync xong 2026-11-28T11:40:25.987Z (run 20261128112126-ecd63b): 1064340 dòng, 22 bảng; catalog 7.3s · gate-pre 4.6s · read 675.0s · stage 338.1s · swap 90.0s · gate 24.7s; tổng 1139.7s; leak gate PASS
+sync bắt đầu 2026-11-28T11:59:16.592Z
+sync xong 2026-11-28T12:18:23.979Z (run 20261128115916-cda365): 1064366 dòng, 22 bảng; catalog 6.8s · gate-pre 4.4s · read 640.9s · stage 380.0s · swap 90.3s · gate 24.9s; tổng 1147.4s; leak gate PASS
+sync bắt đầu 2026-11-28T12:37:33.274Z
+sync xong 2026-11-28T12:55:43.497Z (run 20261128123733-6fe1e6): 1064611 dòng, 22 bảng; catalog 6.6s · gate-pre 4.3s · read 642.6s · stage 315.8s · swap 95.4s · gate 25.6s; tổng 1090.2s; leak gate PASS
+sync bắt đầu 2026-11-28T13:14:23.025Z
+sync xong 2026-11-28T13:33:48.515Z (run 20261128131423-7e578d): 1064623 dòng, 22 bảng; catalog 7.4s · gate-pre 4.3s · read 703.8s · stage 323.2s · swap 89.4s · gate 37.4s; tổng 1165.5s; leak gate PASS
+sync bắt đầu 2026-11-28T13:52:55.762Z
+sync xong 2026-11-28T14:11:42.159Z (run 20261128135255-e7c23e): 1064643 dòng, 22 bảng; catalog 9.1s · gate-pre 4.4s · read 671.4s · stage 323.5s · swap 92.2s · gate 25.9s; tổng 1126.4s; leak gate PASS
+sync bắt đầu 2026-11-28T14:30:24.242Z
+sync xong 2026-11-28T14:48:39.066Z (run 20261128143024-7114e5): 1064670 dòng, 22 bảng; catalog 6.9s · gate-pre 5.6s · read 645.9s · stage 319.9s · swap 91.8s · gate 24.7s; tổng 1094.8s; leak gate PASS
+sync bắt đầu 2026-11-28T15:07:20.306Z
+sync xong 2026-11-28T15:25:16.858Z (run 20261128150720-02195f): 1064692 dòng, 22 bảng; catalog 7.5s · gate-pre 4.3s · read 638.5s · stage 312.0s · swap 89.9s · gate 24.3s; tổng 1076.6s; leak gate PASS
+sync bắt đầu 2026-11-28T15:43:53.801Z
+sync xong 2026-11-28T16:01:34.427Z (run 20261128154353-8955e6): 1064698 dòng, 22 bảng; catalog 6.8s · gate-pre 4.3s · read 628.6s · stage 300.2s · swap 96.7s · gate 24.0s; tổng 1060.6s; leak gate PASS
+sync bắt đầu 2026-11-28T16:20:11.832Z
+sync xong 2026-11-28T16:38:48.279Z (run 20261128162011-ede553): 1064700 dòng, 22 bảng; catalog 9.1s · gate-pre 4.6s · read 669.4s · stage 313.1s · swap 95.2s · gate 25.0s; tổng 1116.4s; leak gate PASS
+sync bắt đầu 2026-11-28T16:57:29.196Z
+SYNC FAIL [swap] 2026-11-28T17:16:58.058Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T17:38:39.426Z
+SYNC FAIL [swap] 2026-11-28T17:57:56.879Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T18:16:55.442Z
+SYNC FAIL [swap] 2026-11-28T18:36:19.879Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T18:55:06.070Z
+SYNC FAIL [swap] 2026-11-28T19:14:42.332Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T19:33:21.586Z
+SYNC FAIL [swap] 2026-11-28T19:52:33.723Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T20:11:33.295Z
+SYNC FAIL [swap] 2026-11-28T20:30:58.572Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T20:49:38.404Z
+SYNC FAIL [swap] 2026-11-28T21:08:54.882Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T21:27:58.171Z
+SYNC FAIL [swap] 2026-11-28T21:46:43.784Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T22:05:06.199Z
+SYNC FAIL [swap] 2026-11-28T22:23:38.933Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T22:42:01.529Z
+SYNC FAIL [swap] 2026-11-28T23:00:17.096Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-28T23:18:59.510Z
+sync xong 2026-11-28T23:37:11.453Z (run 20261128231859-fec149): 1069269 dòng, 22 bảng; catalog 7.0s · gate-pre 4.3s · read 626.6s · stage 314.0s · swap 115.5s · gate 24.3s; tổng 1091.9s; leak gate PASS
+sync bắt đầu 2026-11-28T23:55:45.690Z
+SYNC FAIL [swap] 2026-11-29T00:13:52.513Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T00:32:44.378Z
+sync xong 2026-11-29T00:51:47.643Z (run 20261129003244-dde43d): 1069283 dòng, 22 bảng; catalog 23.2s · gate-pre 4.6s · read 722.4s · che 26.0s · scan 30.6s · stage 199.0s · swap 113.2s · gate 24.3s; tổng 1143.3s; leak gate PASS
+sync bắt đầu 2026-11-29T01:10:32.576Z
+sync xong 2026-11-29T01:29:18.200Z (run 20261129011032-13afe4): 1069291 dòng, 22 bảng; catalog 6.8s · gate-pre 4.3s · read 702.1s · che 23.9s · scan 31.0s · stage 214.3s · swap 119.0s · gate 24.3s; tổng 1125.6s; leak gate PASS
+sync bắt đầu 2026-11-29T01:48:02.581Z
+SYNC FAIL [swap] 2026-11-29T02:05:24.845Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T02:24:12.407Z
+SYNC FAIL [swap] 2026-11-29T02:44:22.039Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T03:03:52.406Z
+SYNC FAIL [swap] 2026-11-29T03:23:51.691Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T03:43:06.871Z
+SYNC FAIL [swap] 2026-11-29T04:01:26.805Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T04:20:14.028Z
+SYNC FAIL [swap] 2026-11-29T04:39:08.468Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T04:58:05.644Z
+SYNC FAIL [swap] 2026-11-29T05:17:43.546Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T05:37:54.075Z
+SYNC FAIL [swap] 2026-11-29T05:56:18.977Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T06:15:07.266Z
+SYNC FAIL [swap] 2026-11-29T06:34:04.390Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T07:05:41.852Z
+SYNC FAIL [swap] 2026-11-29T07:24:54.167Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T07:45:37.376Z
+SYNC FAIL [swap] 2026-11-29T08:05:19.935Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T08:24:09.417Z
+SYNC FAIL [swap] 2026-11-29T08:42:13.569Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T09:01:51.675Z
+SYNC FAIL [stage] 2026-11-29T09:15:29.382Z: mgmt 500: {"message":"Failed to check user auth status"}
+sync bắt đầu 2026-11-29T09:34:43.329Z
+SYNC FAIL [swap] 2026-11-29T09:52:50.189Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T10:12:07.939Z
+SYNC FAIL [swap] 2026-11-29T10:31:16.607Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T10:50:57.921Z
+SYNC FAIL [swap] 2026-11-29T11:10:04.547Z: mgmt 524: <!DOCTYPE html>
+sync bắt đầu 2026-11-29T11:29:29.799Z
+sync xong 2026-11-29T11:47:32.652Z (run 20261129112929-7d7313): 1073547 dòng, 22 bảng; catalog 11.5s · gate-pre 4.5s · read 658.8s · che 24.2s · scan 29.6s · stage 205.3s · swap 124.0s · gate 25.0s; tổng 1082.9s; leak gate PASS
+sync bắt đầu 2026-11-29T12:06:41.915Z
+sync xong 2026-11-29T12:24:30.419Z (run 20261129120641-ed22eb): 1073559 dòng, 22 bảng; catalog 7.0s · gate-pre 5.4s · read 670.3s · che 24.3s · scan 29.4s · stage 204.7s · swap 103.0s · gate 24.4s; tổng 1068.5s; leak gate PASS
+sync bắt đầu 2026-11-29T12:43:39.627Z
+sync xong 2026-11-29T13:02:16.984Z (run 20261129124339-42bd5c): 1073575 dòng, 22 bảng; catalog 7.2s · gate-pre 4.3s · read 673.5s · che 54.9s · scan 60.2s · stage 198.1s · swap 93.6s · gate 25.6s; tổng 1117.4s; leak gate PASS
+sync bắt đầu 2026-11-29T13:22:28.994Z
+SYNC FAIL [stage] 2026-11-29T13:37:54.291Z: mgmt 429: {"message":"ThrottlerException: Too Many Requests"}
+sync bắt đầu 2026-11-29T13:57:05.392Z
+sync xong 2026-11-29T14:15:14.229Z (run 20261129135705-45ac05): 1107318 dòng, 22 bảng; catalog 9.5s · gate-pre 4.3s · read 669.1s · che 27.8s · scan 35.9s · stage 212.8s · swap 103.0s · gate 26.3s; tổng 1088.8s; leak gate PASS
+sync bắt đầu 2026-11-29T14:34:31.079Z
+sync xong 2026-11-29T14:54:12.470Z (run 20261129143431-525608): 1126494 dòng, 22 bảng; catalog 8.9s · gate-pre 119.3s · read 651.6s · che 25.0s · scan 29.6s · stage 221.4s · swap 100.1s · gate 25.5s; tổng 1181.4s; leak gate PASS
+sync bắt đầu 2026-11-29T15:13:34.252Z
+sync xong 2026-11-29T15:32:50.651Z (run 20261129151334-e5b6f9): 1126512 dòng, 22 bảng; catalog 8.7s · gate-pre 5.0s · read 678.7s · che 50.3s · scan 63.6s · stage 220.5s · swap 103.9s · gate 25.7s; tổng 1156.4s; leak gate PASS
+sync bắt đầu 2026-11-29T15:51:38.472Z
+sync xong 2026-11-29T16:09:19.783Z (run 20261129155138-acc56b): 1126514 dòng, 22 bảng; catalog 12.1s · gate-pre 4.4s · read 659.9s · che 25.2s · scan 31.9s · stage 207.5s · swap 94.9s · gate 25.4s; tổng 1061.3s; leak gate PASS
+sync bắt đầu 2026-11-29T16:28:05.287Z
+sync xong 2026-11-29T16:45:35.306Z (run 20261129162805-0e8039): 1126516 dòng, 22 bảng; catalog 7.0s · gate-pre 4.6s · read 647.9s · che 25.4s · scan 30.0s · stage 217.5s · swap 91.3s · gate 26.3s; tổng 1050.0s; leak gate PASS
+sync bắt đầu 2026-11-29T17:04:13.873Z
+sync xong 2026-11-29T17:21:52.154Z (run 20261129170413-49fdaf): 1126518 dòng, 22 bảng; catalog 6.9s · gate-pre 4.1s · read 654.3s · che 24.7s · scan 30.1s · stage 211.1s · swap 101.5s · gate 25.6s; tổng 1058.3s; leak gate PASS
+sync bắt đầu 2026-11-29T17:42:35.508Z
+sync xong 2026-11-29T18:00:03.008Z (run 20261129174235-5758ff): 1126558 dòng, 22 bảng; catalog 8.8s · gate-pre 4.6s · read 644.0s · che 24.7s · scan 29.5s · stage 214.9s · swap 95.4s · gate 25.6s; tổng 1047.5s; leak gate PASS
+sync bắt đầu 2026-11-29T18:18:50.043Z
+sync xong 2026-11-29T18:36:17.709Z (run 20261129181850-5423dd): 1126560 dòng, 22 bảng; catalog 6.3s · gate-pre 4.6s · read 642.5s · che 25.2s · scan 29.7s · stage 214.1s · swap 98.3s · gate 26.9s; tổng 1047.7s; leak gate PASS
+sync bắt đầu 2026-11-29T18:54:53.256Z
+  WARN swap chậm: 99.8 s (ngưỡng 75 s)
+sync xong 2026-11-29T19:12:14.885Z (run 20261129185453-180d4f): 1126562 dòng, 22 bảng; catalog 7.7s · gate-pre 4.7s · read 641.2s · che 24.2s · scan 29.2s · stage 210.3s · swap 99.8s · gate 24.5s; tổng 1041.6s; leak gate PASS
+sync bắt đầu 2026-11-29T19:33:37.542Z
+  WARN swap chậm: 102.4 s (ngưỡng 75 s)
+sync xong 2026-11-29T19:51:33.026Z (run 20261129193337-48ee97): 1126564 dòng, 22 bảng; catalog 8.2s · gate-pre 4.4s · read 644.8s · che 24.9s · scan 29.8s · stage 235.7s · swap 102.4s · gate 25.2s; tổng 1075.5s; leak gate PASS
+sync bắt đầu 2026-11-29T20:10:07.962Z
+  tráo qua pooler: 99.8 s
+  WARN swap chậm: 99.8 s (ngưỡng 75 s)
+sync xong 2026-11-29T20:27:36.946Z (run 20261129201007-c87308): 1126566 dòng, 22 bảng; catalog 7.1s · gate-pre 4.5s · read 642.3s · che 24.0s · scan 30.7s · stage 214.9s · swap 100.6s · gate 24.9s; tổng 1049.0s; leak gate PASS
+sync bắt đầu 2026-11-29T20:46:16.219Z
+  tráo qua pooler: 96.5 s
+  WARN swap chậm: 96.5 s (ngưỡng 75 s)
+sync xong 2026-11-29T21:03:31.572Z (run 20261129204616-6a0573): 1126568 dòng, 22 bảng; catalog 7.5s · gate-pre 4.3s · read 630.4s · che 23.6s · scan 29.2s · stage 218.2s · swap 97.2s · gate 25.0s; tổng 1035.4s; leak gate PASS
+sync bắt đầu 2026-11-29T21:22:05.701Z
+  tráo qua pooler: 94.1 s
+  WARN swap chậm: 94.1 s (ngưỡng 75 s)
+sync xong 2026-11-29T21:40:27.938Z (run 20261129212205-abcd17): 1126570 dòng, 22 bảng; catalog 8.4s · gate-pre 5.5s · read 687.8s · che 24.6s · scan 30.8s · stage 223.7s · swap 95.0s · gate 26.5s; tổng 1102.2s; leak gate PASS
+sync bắt đầu 2026-11-29T21:59:02.088Z
+  tráo qua pooler: 94.8 s
+  WARN swap chậm: 94.8 s (ngưỡng 75 s)
+sync xong 2026-11-29T22:17:17.032Z (run 20261129215902-2f1d42): 1126572 dòng, 22 bảng; catalog 7.0s · gate-pre 4.9s · read 669.7s · che 27.0s · scan 33.0s · stage 232.5s · swap 95.5s · gate 25.3s; tổng 1094.9s; leak gate PASS
+sync bắt đầu 2026-11-29T22:36:00.184Z
+  tráo qua pooler: 99.8 s
+  WARN swap chậm: 99.8 s (ngưỡng 75 s)
+sync xong 2026-11-29T22:54:33.505Z (run 20261129223600-c928ae): 1126574 dòng, 22 bảng; catalog 6.6s · gate-pre 4.2s · read 701.8s · che 24.0s · scan 29.3s · stage 220.8s · swap 100.5s · gate 26.1s; tổng 1113.3s; leak gate PASS
+sync bắt đầu 2026-11-29T23:13:08.408Z
+  tráo qua pooler: 98.2 s
+  WARN swap chậm: 98.2 s (ngưỡng 75 s)
+sync xong 2026-11-29T23:30:34.299Z (run 20261129231308-d557de): 1127576 dòng, 22 bảng; catalog 6.8s · gate-pre 4.5s · read 646.6s · che 23.9s · scan 30.1s · stage 210.6s · swap 98.9s · gate 24.6s; tổng 1045.9s; leak gate PASS
+sync bắt đầu 2026-11-29T23:49:16.038Z
+  tráo qua pooler: 101.6 s
+  WARN swap chậm: 101.6 s (ngưỡng 75 s)
+sync xong 2026-11-30T00:06:56.723Z (run 20261129234916-f20862): 1130362 dòng, 22 bảng; catalog 6.3s · gate-pre 4.1s · read 646.6s · che 25.8s · scan 30.4s · stage 220.5s · swap 102.4s · gate 24.6s; tổng 1060.7s; leak gate PASS
+sync bắt đầu 2026-11-30T00:25:49.268Z
+  tráo qua pooler: 96.8 s
+  WARN swap chậm: 96.8 s (ngưỡng 75 s)
+sync xong 2026-11-30T00:43:40.458Z (run 20261130002549-15749d): 1130720 dòng, 22 bảng; catalog 6.6s · gate-pre 4.3s · read 671.4s · che 26.3s · scan 30.3s · stage 208.0s · swap 97.5s · gate 26.7s; tổng 1071.2s; leak gate PASS
+sync bắt đầu 2026-11-30T01:04:32.638Z
+  tráo qua pooler: 94.8 s
+  WARN swap chậm: 94.8 s (ngưỡng 75 s)
+sync xong 2026-11-30T01:23:01.819Z (run 20261130010432-da419b): 1130738 dòng, 22 bảng; catalog 7.9s · gate-pre 4.3s · read 667.7s · che 43.9s · scan 57.8s · stage 207.5s · swap 95.5s · gate 24.5s; tổng 1109.2s; leak gate PASS
+sync bắt đầu 2026-11-30T01:42:46.392Z
+SYNC FAIL [stage] 2026-11-30T01:56:43.222Z: mgmt 500: {"message":"Failed to run sql query","errorEventId":"26f0d8fa814e4845be61046c6cb4eb3e"}
+sync bắt đầu 2026-11-30T02:15:34.675Z
+  tráo qua pooler: 97.1 s
+  WARN swap chậm: 97.1 s (ngưỡng 75 s)
+sync xong 2026-11-30T02:34:41.499Z (run 20261130021534-31d722): 1130661 dòng, 22 bảng; catalog 11.0s · gate-pre 4.3s · read 732.5s · che 28.0s · scan 37.3s · stage 211.0s · swap 97.9s · gate 24.8s; tổng 1146.8s; leak gate PASS
+sync bắt đầu 2026-11-30T02:53:26.900Z
+  tráo qua pooler: 104.2 s
+  WARN swap chậm: 104.2 s (ngưỡng 75 s)
+sync xong 2026-11-30T03:11:26.770Z (run 20261130025326-5d33f3): 1130679 dòng, 22 bảng; catalog 7.1s · gate-pre 4.4s · read 670.8s · che 25.8s · scan 31.5s · stage 211.1s · swap 104.8s · gate 24.3s; tổng 1079.9s; leak gate PASS

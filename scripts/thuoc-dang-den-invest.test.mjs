@@ -1,0 +1,248 @@
+// TT1 thuoc-dang-den-invest-theo-nguon — phần thuần: bộ đọc nhật ký sync (E2), ma trận phán (E4), lỗi CLI (E8).
+// Không chạm DB. Ca DB (E1, E3, E5–E7) ở thuoc-dang-den-invest.db.test.mjs.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import {
+  NGUON,
+  PHAN,
+  THUOC,
+  chonLuotHien,
+  docLuotSync,
+  dungBang,
+  maRunSangGio,
+  maThoat,
+  phan,
+} from "./thuoc-dang-den-invest.mjs";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPT = path.join(DIR, "thuoc-dang-den-invest.mjs");
+// Đoạn cắt nguyên văn từ pipeline/logs/cloud-sync.log của máy thu (30/11): 45 dòng đầu (đời cũ, dòng rác) + dòng lượt
+// của ~64 lượt cuối, kèm SYNC FAIL thật. Không soạn tay.
+const LOG_TRICH = path.join(DIR, "fixtures/thuoc-dang-den/cloud-sync-trich.txt");
+const PHUT = 60_000;
+
+// ---------- E2: bộ đọc nhật ký sync ----------
+
+/** Phép kiểm của E2, nhận một bộ đọc; trả tên các ca đỏ. Dùng chung cho bộ đọc thật và bản đột biến (chiều đỏ). */
+function kiemBoDoc(doc, text) {
+  const loi = [];
+  const dong = text.split("\n");
+  const soXongCoGio = dong.filter((d) => /^sync xong 20\d\d-/.test(d)).length;
+  const gioFail = dong
+    .filter((d) => d.startsWith("SYNC FAIL"))
+    .map((d) => /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z)/.exec(d)?.[1])
+    .filter(Boolean);
+  const luot = doc(text);
+  if (luot.length !== soXongCoGio) loi.push(`số lượt ${luot.length} ≠ ${soXongCoGio} dòng sync xong có giờ`);
+  const xongIso = new Set(luot.map((l) => l.xong.toISOString()));
+  if (gioFail.some((g) => xongIso.has(g))) loi.push("SYNC FAIL không được tính");
+  for (const l of luot) {
+    const d = l.xong - l.bat_dau;
+    if (!(d >= 0 && d <= 60 * PHUT)) {
+      loi.push("mã run là UTC");
+      break;
+    }
+  }
+  for (let i = 1; i < luot.length; i++) {
+    if (luot[i].bat_dau < luot[i - 1].bat_dau) {
+      loi.push("lượt không theo giờ bắt đầu");
+      break;
+    }
+  }
+  return loi;
+}
+
+test("E2 bộ đọc lấy đúng các lượt từ đoạn log thật đã ghim", () => {
+  const text = readFileSync(LOG_TRICH, "utf8");
+  const dong = text.split("\n");
+  assert.ok(dong.filter((d) => /^sync xong 20/.test(d)).length >= 50, "đoạn log phải có ≥ 50 lượt");
+  assert.ok(dong.some((d) => d.startsWith("SYNC FAIL")), "đoạn log phải có SYNC FAIL thật");
+  assert.ok(dong.some((d) => d.startsWith("sync xong:")), "đoạn log phải có dòng «sync xong:» đời cũ");
+  assert.ok(dong.some((d) => d.trim() && !/^(sync|SYNC|kiem-sau|cửa sổ)/.test(d)), "đoạn log phải có dòng rác");
+  assert.deepEqual(kiemBoDoc(docLuotSync, text), []);
+  const luot = docLuotSync(text);
+  console.log(`E2: ${luot.length} lượt; đầu ${luot[0].bat_dau.toISOString()}, cuối ${luot.at(-1).xong.toISOString()}`);
+});
+
+test("E2 mã run đọc là UTC, ngày ảo bị bỏ", () => {
+  assert.equal(maRunSangGio("20261130021534").toISOString(), "2026-11-30T02:15:34.000Z");
+  assert.equal(maRunSangGio("20261131000000"), null);
+  assert.equal(maRunSangGio("2026113002153"), null);
+  // dòng đời cũ, SYNC FAIL, dòng rác: không lượt nào
+  const rac = [
+    "sync xong: 240502 dòng, 17 bảng; leak gate PASS",
+    "SYNC FAIL [swap] 2026-11-29T08:05:19.935Z: mgmt 524: <!DOCTYPE html>",
+    "  WARN swap chậm: 99.8 s (ngưỡng 75 s)",
+    "kiem-sau: lượt xong sau mốc: sync xong 2026-11-29T20:27:36.946Z (run 20261129201007-c87308): 1 dòng",
+    "",
+  ].join("\n");
+  assert.deepEqual(docLuotSync(rac), []);
+});
+
+test("E2 chọn lượt hiện = lượt đầu có giờ bắt đầu ≥ mốc đủ trường, kể cả ca bằng giây", () => {
+  const luot = docLuotSync(
+    [
+      "sync xong 2026-11-30T02:34:41.499Z (run 20261130021534-31d722): 1 dòng",
+      "sync xong 2026-11-30T03:11:26.770Z (run 20261130025326-5d33f3): 1 dòng",
+    ].join("\n"),
+  );
+  assert.equal(chonLuotHien(luot, "2026-11-30T02:15:34.000Z").xong.toISOString(), "2026-11-30T02:34:41.499Z");
+  assert.equal(chonLuotHien(luot, "2026-11-30T02:15:34.001Z").xong.toISOString(), "2026-11-30T03:11:26.770Z");
+  assert.equal(chonLuotHien(luot, "2026-11-30T02:00:00Z").xong.toISOString(), "2026-11-30T02:34:41.499Z");
+  assert.equal(chonLuotHien(luot, "2026-11-30T02:53:26.001Z"), null, "sau lượt cuối → chờ sync");
+  assert.equal(chonLuotHien(luot, null), null, "thiếu mốc → không có lượt");
+});
+
+test("E2 chiều đỏ: bộ đọc nhận SYNC FAIL hoặc đọc mã run theo giờ VN thì phép kiểm đỏ đúng tên", () => {
+  const text = readFileSync(LOG_TRICH, "utf8");
+  const nhanFail = (t) => [
+    ...docLuotSync(t),
+    ...t
+      .split("\n")
+      .filter((d) => d.startsWith("SYNC FAIL"))
+      .map((d) => {
+        const g = new Date(/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z)/.exec(d)[1]);
+        return { bat_dau: new Date(g - 10 * PHUT), xong: g };
+      }),
+  ];
+  assert.ok(kiemBoDoc(nhanFail, text).includes("SYNC FAIL không được tính"));
+  const theoGioVN = (t) => docLuotSync(t).map((l) => ({ ...l, bat_dau: new Date(l.bat_dau - 7 * 60 * PHUT) }));
+  assert.ok(kiemBoDoc(theoGioVN, text).includes("mã run là UTC"));
+});
+
+// ---------- E4: ma trận phán ----------
+
+const HOM_NAY = "2026-11-30";
+const NGAY_TRON = "2026-11-29";
+
+/** 24 ca viết trước: 2 nguồn × {p50 đạt/vượt} × {p90 đạt/vượt} × {trọn ngày, hôm nay, rỗng}. */
+function maTran() {
+  const ca = [];
+  for (const nguon of NGUON) {
+    const th = THUOC[nguon];
+    for (const p50Vuot of [false, true]) {
+      for (const p90Vuot of [false, true]) {
+        // «đạt» lấy đúng biên: bằng thước là xanh
+        const p50 = p50Vuot ? th.p50 + 0.1 : th.p50;
+        const p90 = p90Vuot ? th.p90 + 0.1 : th.p90;
+        const vuot = p50Vuot || p90Vuot;
+        ca.push({ ten: `${nguon} p50${p50Vuot ? "↑" : "="} p90${p90Vuot ? "↑" : "="} trọn`, o: { nguon, n: 10, p50, p90 }, homNay: false, mong: vuot ? PHAN.do : PHAN.xanh });
+        ca.push({ ten: `${nguon} p50${p50Vuot ? "↑" : "="} p90${p90Vuot ? "↑" : "="} hôm nay`, o: { nguon, n: 10, p50, p90 }, homNay: true, mong: PHAN.doNgay });
+        ca.push({ ten: `${nguon} p50${p50Vuot ? "↑" : "="} p90${p90Vuot ? "↑" : "="} rỗng`, o: { nguon, n: 0, p50: null, p90: null }, homNay: false, mong: PHAN.khongSo });
+      }
+    }
+  }
+  return ca;
+}
+
+/** Phép kiểm của E4 trên một cặp (phán, mã thoát); trả tên ca đỏ. */
+function kiemPhan(phanFn, maThoatFn) {
+  const loi = [];
+  for (const c of maTran()) {
+    const got = phanFn(c.o, c.homNay);
+    if (got !== c.mong) loi.push(`${c.ten}: ${got} ≠ ${c.mong}`);
+    const ma = maThoatFn([{ phan: got }]);
+    const mongMa = c.mong === PHAN.do || c.mong === PHAN.khongSo ? 1 : 0;
+    if (ma !== mongMa) loi.push(c.homNay ? "dở ngày không tính" : `${c.ten}: thoát ${ma} ≠ ${mongMa}`);
+  }
+  return [...new Set(loi)];
+}
+
+test("E4 ma trận phán 24 ca, biên bằng thước là xanh", () => {
+  assert.equal(maTran().length, 24);
+  assert.deepEqual(kiemPhan(phan, maThoat), []);
+});
+
+test("E4 mã thoát gộp: một ô đỏ hoặc không có số → 1; chỉ dở ngày → 0", () => {
+  const bang = dungBang(
+    [
+      { nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 50, p50_san_sang: 5, cho_sync: 0, thieu_moc: 0, chua_hien: 0 },
+      { nguon: "S06", ngay: NGAY_TRON, n: 3, p50: 20, p90: 100, p50_san_sang: 5, cho_sync: 0, thieu_moc: 0, chua_hien: 0 },
+      { nguon: "S03", ngay: HOM_NAY, n: 3, p50: 999, p90: 999, p50_san_sang: 5, cho_sync: 1, thieu_moc: 1, chua_hien: 0 },
+    ],
+    [NGAY_TRON, HOM_NAY],
+    HOM_NAY,
+  );
+  assert.deepEqual(
+    bang.map((d) => `${d.nguon} ${d.ngay} ${d.phan}`),
+    [`S03 ${NGAY_TRON} xanh`, `S03 ${HOM_NAY} dở ngày`, `S06 ${NGAY_TRON} xanh`, `S06 ${HOM_NAY} dở ngày`],
+  );
+  assert.equal(maThoat(bang), 0, "hôm nay vượt thước không tính");
+  const thieu = dungBang([{ nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 50 }], [NGAY_TRON], HOM_NAY);
+  assert.equal(thieu.find((d) => d.nguon === "S06").phan, PHAN.khongSo, "nguồn vắng cả ngày → không có số");
+  assert.equal(maThoat(thieu), 1);
+});
+
+test("E4 chiều đỏ: ô hôm nay vượt thước mà mã thoát ra 1 thì phép kiểm đỏ «dở ngày không tính»", () => {
+  const phanSai = (o, laHomNay) => phan(o, false) === PHAN.do && laHomNay ? PHAN.do : phan(o, laHomNay);
+  assert.ok(kiemPhan(phanSai, maThoat).some((l) => l.includes("dở ngày không tính") || l.includes("hôm nay")));
+  const thoatSai = (dong) => (dong.some((d) => d.phan !== PHAN.xanh) ? 1 : 0);
+  assert.ok(kiemPhan(phan, thoatSai).includes("dở ngày không tính"));
+});
+
+// ---------- E8: không đo được → thoát 2 ----------
+
+const tam = mkdtempSync(path.join(tmpdir(), "tt1-e8-"));
+const logChiFail = path.join(tam, "chi-fail.log");
+writeFileSync(
+  logChiFail,
+  readFileSync(LOG_TRICH, "utf8")
+    .split("\n")
+    .filter((d) => d.startsWith("SYNC FAIL") || d.startsWith("sync xong:"))
+    .join("\n"),
+);
+const logRong = path.join(tam, "rong.log");
+writeFileSync(logRong, "");
+
+function chay(args, env) {
+  const r = spawnSync(process.execPath, [SCRIPT, ...args], {
+    encoding: "utf8",
+    timeout: 60_000,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: "postgres://x:y@127.0.0.1:9/z", CLOUD_SYNC_LOG: LOG_TRICH, ...env },
+  });
+  return { ma: r.status, out: r.stdout, err: r.stderr };
+}
+
+/** Phép kiểm của E8 trên một kết quả chạy; trả tên ca đỏ. */
+function kiemThoat2(ten, kq) {
+  const loi = [];
+  if (kq.ma !== 2) loi.push(`${ten}: thoát ${kq.ma} ≠ 2`);
+  if (kq.out !== "") loi.push(`${ten}: stdout không rỗng`);
+  const dong = kq.err.split("\n").filter(Boolean);
+  if (dong.length !== 1) loi.push(`${ten}: stderr ${dong.length} dòng ≠ 1`);
+  return loi;
+}
+
+const CA_E8 = [
+  ["DB cổng chết", [], {}],
+  ["nhật ký sync vắng", [], { CLOUD_SYNC_LOG: path.join(tam, "khong-co.log") }],
+  ["log chỉ có SYNC FAIL", [], { CLOUD_SYNC_LOG: logChiFail }],
+  ["log rỗng", [], { CLOUD_SYNC_LOG: logRong }],
+  ["cờ lạ", ["--bay"], {}],
+  ["--ngay sai dạng", ["--ngay", "30/11/2026"], {}],
+  ["--so-ngay không phải số", ["--so-ngay", "ba"], {}],
+  ["--ngay cùng --so-ngay", ["--ngay", "2026-11-26", "--so-ngay", "3"], {}],
+];
+
+for (const [ten, args, env] of CA_E8) {
+  test(`E8 ${ten} → thoát 2, một dòng lý do, stdout rỗng`, () => {
+    const kq = chay(args, env);
+    assert.deepEqual(kiemThoat2(ten, kq), [], kq.err);
+    console.log(`E8 ${ten}: ${kq.err.trim()}`);
+  });
+}
+
+test("E8 --json không cứu được lỗi: vẫn thoát 2", () => {
+  assert.deepEqual(kiemThoat2("DB cổng chết --json", chay(["--json"], {})), []);
+});
+
+test("E8 chiều đỏ: log rỗng mà thoát 0 thì phép kiểm đỏ", () => {
+  assert.ok(kiemThoat2("log rỗng", { ma: 0, out: "", err: "" }).length > 0);
+  assert.ok(kiemThoat2("log rỗng", { ma: 0, out: "Thước …\n", err: "" }).some((l) => l.includes("thoát 0")));
+});
