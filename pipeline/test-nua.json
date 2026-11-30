@@ -127,6 +127,8 @@
     "scripts/s03-thu-lai-tin-roi-oan.test.mjs",
     "scripts/do-tin-roi-oan.test.mjs",
     "scripts/s03-loc-gia-thue-sai.test.mjs",
+    "scripts/s03-chu-in-dam-unicode.test.mjs",
+    "scripts/do-chu-in-dam.test.mjs",
     "scripts/do-gia-thue-sai.test.mjs",
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",
