@@ -59,3 +59,53 @@ wall: 3445s
 - **claude-sonnet-5-5**: 12 agent · 51 calls · out 45,509 · in 104 · cache_read 3,357,774 · cache_create 666,230
 - **claude-haiku-5-5**: 18 agent · 64 calls · out 35,698 · in 128 · cache_read 1,753,137 · cache_create 797,678
 
+### S4 round 2 — wf_619dd773-40e (27 agent, 140,067 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| ui:E8 | claude-sonnet-5-5 | 71 | 37,956 | 144 | 12,148,781 | 651 |
+| machine:cd pipeline && npm test | claude-haiku-5-5 | 62 | 30,487 | 124 | 4,077,798 | 5427 |
+| synthesize:report | claude-sonnet-5-5 | 6 | 13,350 | 12 | 331,891 | 86 |
+| review:bugs | claude-opus-5-5 | 16 | 8,040 | 34 | 1,101,318 | 104 |
+| baseline:diffBase | claude-sonnet-5-5 | 2 | 7,710 | 4 | 41,987 | 36 |
+| review:measurement | claude-opus-5-5 | 7 | 6,384 | 14 | 329,695 | 77 |
+| review:conventions | claude-opus-5-5 | 12 | 5,968 | 24 | 710,399 | 74 |
+| judge:E12:spec-alignment | claude-sonnet-5-5 | 5 | 3,469 | 10 | 182,298 | 25 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 3,280 | 4 | 37,344 | 141 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 3 | 2,805 | 6 | 80,499 | 14 |
+| judge:E12:operational-feasibility | claude-sonnet-5-5 | 4 | 2,775 | 8 | 130,405 | 20 |
+| judge:E12:domain-correctness | claude-sonnet-5-5 | 4 | 1,992 | 8 | 128,690 | 15 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 1,979 | 4 | 37,314 | 165 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,733 | 4 | 37,349 | 8 |
+| triage | claude-sonnet-5-5 | 2 | 1,386 | 4 | 35,700 | 14 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 3 | 1,353 | 6 | 45,923 | 637 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,318 | 4 | 37,318 | 25 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,175 | 4 | 37,345 | 7 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 1,083 | 4 | 37,314 | 14 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 974 | 4 | 37,314 | 18 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 904 | 4 | 37,314 | 55 |
+| machine:node "${CLAUDE_PLUGIN_ROOT:-$(node $HOME | claude-haiku-5-5 | 2 | 803 | 4 | 37,409 | 6 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 729 | 4 | 37,314 | 79 |
+| machine:bash _acceptance/khoang-gia-m2-suy-ra/pr | claude-haiku-5-5 | 2 | 691 | 4 | 37,314 | 18 |
+| capture:provenance | claude-sonnet-5-5 | 3 | 621 | 6 | 70,296 | 7 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 569 | 4 | 37,344 | 272 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 533 | 4 | 6,762 | 332 |
+
+
+wall: 5540s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| baseline | 1 | 7,710 | 41,987 | 36 | 06:38:40 | 06:39:16 |
+| ui | 1 | 37,956 | 12,148,781 | 651 | 06:38:40 | 06:49:31 |
+| machine | 16 | 50,416 | 4,658,975 | 5434 | 06:38:40 | 08:09:14 |
+| judge | 3 | 8,236 | 441,393 | 29 | 06:38:56 | 06:39:26 |
+| review | 3 | 20,392 | 2,141,412 | 110 | 06:39:04 | 06:40:54 |
+| triage | 1 | 1,386 | 35,700 | 14 | 08:09:14 | 08:09:28 |
+| capture | 1 | 621 | 70,296 | 7 | 08:09:28 | 08:09:35 |
+| synthesize | 1 | 13,350 | 331,891 | 86 | 08:09:35 | 08:11:00 |
+
+- **claude-sonnet-5-5**: 8 agent · 97 calls · out 69,259 · in 196 · cache_read 13,070,048 · cache_create 578,509
+- **claude-haiku-5-5**: 16 agent · 94 calls · out 50,416 · in 188 · cache_read 4,658,975 · cache_create 699,801
+- **claude-opus-5-5**: 3 agent · 35 calls · out 20,392 · in 72 · cache_read 2,141,412 · cache_create 260,120
+

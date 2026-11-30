@@ -1,0 +1,1 @@
+E8 network: driver playwright-cli (capture qua scripts/ui-capture-login.mjs) khong co duong doc network; chi co console qua .playwright-cli. Khong dump duoc.
