@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 934164483ccc427b77b587a811f203f3bba20c78
+verified_commit: 02272c045665d803c7521cd36b016e626e47dedb
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -123,3 +123,7 @@ none — every multi-run eval is uniform
 Round 1: E4 do — probe pham-vi bat loi o chieu pham vi. Returned to implementation.
 Round 2: E3 do — o cay nguon cua probe pha, hai finding trong hop dong AC-4. Returned to implementation.
 Round 3: E1, E2, E3, E4 deu xanh; probe pham-vi loai tao pham cham khoi tap quet ten nguon (xem review-findings.md).
+
+### Re-pin lần 1 — 2026-11-30, do Ghim lại sau chữ ký Gate 2 (Mạnh 22:28:43Z, Known limits cho ba finding AC-4c) trên đỉnh 02272c04 sau gộp main c308f1276 (đã có PL44)
+run_id: repin-20261130T001508Z-96144
+sha: 02272c045665d803c7521cd36b016e626e47dedb · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
