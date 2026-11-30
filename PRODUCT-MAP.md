@@ -11,8 +11,8 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>276 việc"]
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GB --> DG["Đã giao<br/>277 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>148 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -69,10 +69,6 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-
-## Đang làm
-
-- Bài S03 viết chữ kiểu Unicode (in đậm «𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 … 𝐭𝐲̉», «𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂», chữ số đậm) được transform S03 đọc NFKC — tin bán thôi thành tin thuê, tin thuê rơi được thu lại, câu tìm in đậm là Yêu cầu (`s03-chu-in-dam-unicode-doc-nham-thue`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -418,6 +414,7 @@ flowchart TD
 - Tích hợp ba nhánh ZCode cho bộ thu S02: lượt thu ném lỗi giữ thư mục tạm ẩn; bộ thu dừng ngay khi appToken hết hạn; xác thực hỏng (401 sau refresh, token hết hạn hay rác) ghi dòng AUTH FAIL (`s02-luot-loi-sach-va-kiem-han-token`)
 - S02 — trang kế của danh sách căn trên bản đồ gửi offset trong thân, không gắn hậu tố vào đường dẫn; vòng phân trang có trần (ZC23) (`s02-map-listings-trang-ke`)
 - Bài S03 có «<số> năm/nữ» (cho vay, tuyển dụng) không bị coi là dấu hiệu phòng ngủ «<số>n» nên không thành tin rao; viết tắt phòng ngủ thật («2n1wc», «1n1k») vẫn nhận như cũ (`s03-cho-vay-khong-phai-bds`) — đã giao — máy thông, cửa veto còn mở
+- Bài S03 viết chữ kiểu Unicode (in đậm «𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 … 𝐭𝐲̉», «𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂», chữ số đậm) được transform S03 đọc NFKC — tin bán thôi thành tin thuê, tin thuê rơi được thu lại, câu tìm in đậm là Yêu cầu (`s03-chu-in-dam-unicode-doc-nham-thue`)
 - Tin rao S03 thôi gộp nhầm bài của nhiều người khi thiếu phường/diện tích, và cột «Luồng 7 ngày» đếm đúng tập bài transform đọc (`s03-gop-trung-dung`)
 - S03 lên nhanh nấc 1 (phần Claude) — lượt nạp nhanh 15′ đặt lock_timeout ngắn cho ba bước transform, đụng khoá DB thì bỏ lượt và báo khi bỏ 8 lượt liền; bảy bước đo dời khỏi cloud-sync sang job mỗi giờ với cờ tự nhận (`s03-len-nhanh-nac-1`)
 - Tin bán S03 (chênh giá, cắt lỗ, voucher) thôi bị đọc thành tin thuê 100 triệu–1 tỷ; giá «6tr5,», «1tỷ480 Nội…» đọc đúng; câu tìm «khách 1 nữ …» là Yêu cầu (`s03-loc-gia-thue-sai`)

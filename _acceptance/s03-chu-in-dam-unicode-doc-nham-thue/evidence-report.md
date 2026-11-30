@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5fd9c21cf28a1d876dd4e5dfac0ed948ba829c31
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: s03-chu-in-dam-unicode-doc-nham-thue

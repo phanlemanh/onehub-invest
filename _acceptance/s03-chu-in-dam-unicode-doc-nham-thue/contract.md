@@ -5,7 +5,7 @@ slug: s03-chu-in-dam-unicode-doc-nham-thue
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29
 design_doc: docs/superpowers/specs/2026-11-29-s03-chu-in-dam-unicode-doc-nham-thue-design.md
@@ -118,3 +118,10 @@ DF6-AC-1); lối «Giữ» của Hỏi-1 thì AC này thay bằng: mục Notes c
 
 - Không có lượt áp riêng: lượt `zalo-import-daily.sh` kế tiếp sau gộp đưa luật vào hiệu lực, như PL42, PL43, PL44.
 - Số S1 đo trên luật main; đo lại sau khi nhánh có PL43 + PL44, cập nhật bảng phủ ca trước S3.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: phép kiểm thường trực AC-6 so bốn tệp đọc tin khác với một mốc cố định, nên sửa hợp lệ các tệp ấy sau này sẽ báo đỏ giả.
+  - Ngoài-2: tài liệu pipeline/CLAUDE.md chưa ghi thước do-chu-in-dam.mjs và luật đọc NFKC của transform S03.
+  - Ngoài-3: ca AC-9 lấy giá trị mong đợi từ công thức chép lại của nhanhCuaBai; lệch thật giữa hai đường chỉ thước dữ liệu thật bắt.
+  - Ngoài-4: test AC-6 khoá bốn tệp ngoài vùng vào một mốc cố định và nằm trong npm test (cùng lỗ với Ngoài-1).
+  - Ngoài-5: dòng thông tin «tangLoai lệch transform» của thước đếm mọi bài «moi-nhan» là lệch — số tham khảo đọc dễ sai.
+  - AC-8: phép kiểm «test cũ không đổi kỳ vọng» chỉ dò dòng bị xoá trong diff; hai dòng cố ý thêm ở vòng 2 đổi đầu vào SLT-DC-7 sang NFKC mà cổng không nhận ra — hàng đề xuất: phép kiểm hồi quy đo quan hệ kỳ vọng.
