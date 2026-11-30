@@ -29,7 +29,7 @@ Số đọc ngay trước `pull` (14:41Z): tin S03 = 10.507 · Yêu cầu (parse
 | Tin thuê có bài bán chữ kiểu | 7 → 0 | 7 | 0 | 0 | đạt |
 | ORIGAMI hỏng | 1 → 0 | 1 | 0 | 0 | đạt |
 | Bài chữ kiểu là Yêu cầu — parser NFKC | 322 | 361 | 361 | — | (dữ liệu thêm bài: 1.663 bài chữ kiểu so với 1.609 lúc chạy thử) |
-| Bài chữ kiểu là Yêu cầu — đầu ra transform | 322 | — | đo ở lượt s4 kế (VH1), chưa có số | ±2% của parser | chưa có số |
+| Bài chữ kiểu là Yêu cầu — đầu ra transform | 322 | — | 361 (đo 30/11 20:21Z, `--kiem` trên bản chép) | ±2% của parser (361) | đạt (lệch 0) |
 
 **Vế Yêu cầu: đo ở lượt s4 kế, chưa có số.** Lời GS 30/11: không xin s4 riêng; đầu lượt s4 kế của dãy P3 (VH1) chạy
 `do-chu-in-dam.mjs --kiem` trên bản chép DB (~6′) và ghi số hai đường đếm vào sổ này bằng một PR docs nối. Lý do không đo
@@ -38,3 +38,11 @@ hai đường đã đạt trên bản chép ở E7 vòng 3 (322 ↔ 322).
 
 Đề xuất hàng (nối hàng YC0 «Transform S03 và S05 ghi mỗi Yêu cầu vào bảng inquiry_records» của lộ trình): đầu ra Yêu cầu
 của transform không được lưu trên DB máy thu (không có bảng `inquiry_records`) nên không đo chỉ đọc được.
+
+### Vế Yêu cầu — đo 30/11 20:21Z (đầu lượt s4 của dãy P3)
+
+`cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl46_that --chay node scripts/do-chu-in-dam.mjs --kiem` trên main
+`e46196049` (+ tài liệu): **KẾT: đạt**. Bài chữ kiểu là Yêu cầu: transform 361 ↔ parser NFKC 361. Cùng lượt: tin S03
+10.520 → 10.606, tin thuê có bài bán chữ kiểu 7 → 0, ORIGAMI 1 → 0, tin rò 66 → 65, «giá tốt» thuê rò 7 → 7, `offer_id` tin
+bài thường đổi 1, ô G rỗng (361 bài chữ kiểu đọc NFKC là câu tìm, không bài nào nằm trong tin sống của lượt trước). Hai lượt
+transform-zalo + 420: 382 giây. Lượt «trước» chạy luật chữ gốc trên bản chép nên lặp lại trạng thái trước áp.
