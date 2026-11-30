@@ -101,3 +101,33 @@ evals:
     paths: [_acceptance/so-nhom-tieu-de-mo-ta/ap-may-thu.md, _acceptance/so-nhom-tieu-de-mo-ta/probes/ap.mjs, pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs]
     expected: "exit 0, in 'ON19-AP OK'; probe đọc NGUYÊN VĂN mảng CLOUD_ALLOW của sync-cloud.mjs (rút bằng import, không regex chữ) và nội dung push-ops-facts.mjs: không phần tử/chuỗi nào chứa 'collection_unit_meta_history' hay 'collection_units'; ap-may-thu.md có đủ năm mục tiêu đề viết trước (Lệnh áp · Số chạy thử · Sao lưu trước · Cách lùi · Lệnh kiểm sau), khối lệnh của mục Lệnh áp nhắc đúng một tệp migration và là 142_*; thân mục Số chạy thử có ít nhất một con số đếm cạnh một khối lệnh; Cách lùi và Lệnh kiểm sau mỗi mục có ít nhất một khối lệnh không rỗng; Sao lưu trước có lệnh pg_dump. Đối chứng đỏ: probe chạy trên bản sao hồ sơ bỏ mục 'Cách lùi' thì thoát 1 in 'thiếu mục: Cách lùi'; bản sao giữ tiêu đề mà xoá thân 'Số chạy thử' thì thoát 1 in 'mục rỗng: Số chạy thử'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # GS phán 30/11: E10 chỉ để mang long_running cho lệnh suite pipeline_that — migration 142 kéo suite này vào lượt chấm, chuỗi
+  # cmd phải bằng đúng chuỗi suite của _acceptance/config.yaml để kit gộp một lần chạy; paths phủ diff mã của nhánh để không bị carry.
+  - id: E10
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/**, app/src/**, app/tests/**]
+    expected: "exit 0: suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh sau migration 142 — bên ghi sổ sẵn có không đổi hành vi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # Probe đột biến của Task 1 và Task 2 (MEASURE-BIRTH): mỗi đột biến khai trong expected của E1–E3 và E4–E8 phải làm đúng ca đỏ.
+  - id: E11
+    criterion: AC-1
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_on19p --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-db.mjs
+    long_running: 40
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/scripts/so-nhom-tieu-de.itest.mjs, _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-db.mjs]
+    expected: "exit 0, in 'DOT BIEN DB OK'; bản lành của mọi ca ON19-AC-1..3 xanh trước; mỗi đột biến (bỏ IF NOT EXISTS một ADD COLUMN · bỏ trigger khoá tên gốc · bỏ trigger TRUNCATE · bên ghi chèn SET original_name · tệp ghi sổ lạ) áp được đúng một chỗ và làm ca của nó đỏ với thông điệp chứa chuỗi ghim"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-5
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_on19m --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-app.mjs
+    long_running: 40
+    layer: backend-effect
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/tests/so-nhom-tieu-de.test.tsx, _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-app.mjs]
+    expected: "exit 0, in 'DOT BIEN APP OK'; bản lành của so-nhom-tieu-de.test.tsx xanh trước; mỗi đột biến (bỏ INSERT lịch sử · bỏ so expectedVersion · coi thiếu expectedVersion là bỏ qua · route dùng ops.read · route bỏ cổng kiemQuyen · bỏ findSourceNames · COMMIT trước INSERT audit) áp được đúng một chỗ và làm ca của nó đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
