@@ -20,7 +20,8 @@ WITH runs AS (
   FROM jsonb_array_elements($1::jsonb) r
 ),
 ung_vien AS (
-  SELECT o.source AS nguon, o.originating_system_key AS osk, o.post_ids,
+  -- offer_id chỉ để test so tập với VISIBLE của app (E3); câu cuối không trả nó ra
+  SELECT o.offer_id, o.source AS nguon, o.originating_system_key AS osk, o.post_ids,
     coalesce(
       o.kind IN ($4, $5)
       AND o.property_type IS NOT NULL AND o.property_type <> $6
