@@ -13,6 +13,7 @@
  * Thoát: 0 đạt · 1 hỏng (gọi tên điều kiện) · 2 không có log cần thiết trên máy này.
  */
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +27,7 @@ import { docGoiTin } from "../lib/canh-bao/gui.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const [che, ...co] = process.argv.slice(2);
 const phaThu = co.includes("--pha-thu");
-if (!["su-co-1311", "tuan-khoe"].includes(che)) {
+if (!["su-co-1311", "tuan-khoe", "ngay-2311"].includes(che)) {
   console.error("dùng: acceptance.mjs su-co-1311|tuan-khoe [--pha-thu]");
   process.exit(2);
 }
@@ -60,10 +61,15 @@ if (che === "su-co-1311") {
     console.error("không có log 13/11 trên máy này");
     process.exit(2);
   }
+} else if (che === "ngay-2311") {
+  // Ngày chuyển máy thu — sự cố thật, đếm riêng làm bằng chứng báo đúng (AC-8, Mạnh 30/11 «Câu 2: A»).
+  tu = new Date("2026-11-23T00:00:00Z");
+  den = new Date("2026-11-24T00:00:00Z");
 } else {
+  // Tuần không có sự cố thật đã ghi sổ: 24/11 00:00Z → 30/11 (Mạnh 30/11 «Câu 2: A»; lời cũ «7 ngày gần nhất»).
   const cuoi = luc(hbDong.at(-1));
-  den = new Date(Math.floor(cuoi.getTime() / 300000) * 300000);
-  tu = new Date(den.getTime() - 7 * 24 * 3600 * 1000);
+  tu = new Date("2026-11-24T00:00:00Z");
+  den = new Date(Math.min(Math.floor(cuoi.getTime() / 300000) * 300000, Date.parse("2026-12-01T00:00:00Z")));
 }
 const trong = (d) => d && d >= new Date(tu.getTime() - 24 * 3600 * 1000) && d <= den;
 
@@ -165,7 +171,10 @@ if (che === "su-co-1311") {
     if (nhac.length !== canNhac) hong.push(`nhắc mỗi 6 giờ: thấy ${nhac.length}, cần ${canNhac}`);
   }
   for (const s of su.filter((x) => x.viec === "mo" && x.khoa !== "s03")) console.log(`issue khác: ${s.khoa} mở lúc ${hm(s.luc)}`);
-} else {
+} else if (che === "tuan-khoe") {
+  const ngay = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "ngay-2311"], { encoding: "utf8" });
+  const n2311 = (ngay.stdout.match(/^tổng issue: (\d+)$/m) ?? [])[1];
+  console.log(`ngày 23/11 (bằng chứng báo đúng): ${n2311 ?? "không đếm được"} issue`);
   if (soIssue > 5) hong.push(`≤ 5: tổng issue ${soIssue}`);
   const af = readFileSync(nguon.jobLogs[0], "utf8").split("\n").map((l) => l.match(KHUON_AUTH_FAIL)).filter((m) => m && m[1] === "S02" && new Date(m[2]) >= tu);
   if (af.length) {

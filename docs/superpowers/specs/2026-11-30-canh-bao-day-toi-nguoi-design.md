@@ -44,7 +44,7 @@ Kênh duy nhất là GitHub. Bộ đẩy không import, không spawn gì của Z
 |---|---|---|
 | `s03` | tín hiệu S03 đầu tiên: dòng `WARN S03-SỐNG [a]`/`[b]`/`[d]` mới, hoặc heartbeat DOWN liền > 30′ khi giờ VN 07–22, > 60′ ngoài khung (đo từ dòng DOWN đầu của chuỗi) | có dòng heartbeat `up` mới hơn mọi dòng DOWN và mọi dòng `[a]`/`[b]`, VÀ (khi tệp `zalo-watchdog-song-state` có mặt) không còn cờ `a`/`b` |
 | `l5b-db` | dòng `Postgres :5433 KHÔNG NGHE` trong 10′ gần nhất | dòng `ok … db:ok` mới hơn |
-| `facts-cu` | lần đẩy facts thành công cuối > 45′ | có lần đẩy mới |
+| `facts-cu` | lần đẩy facts thành công cuối > 120′ (hai chu kỳ đẩy thật ~53′; Mạnh 30/11 «Câu 1: A», lời cũ 45′) | có lần đẩy mới |
 | `auth-fail-S0x` | dòng `AUTH FAIL [S0x]` mới (một issue mỗi mã nguồn) | 26 giờ không dòng mới |
 | `model-hong` | trong 60′: ≥ 20 lời gọi và ≥ 90% `ok = false` | tỉ lệ lỗi < 50% trên ≥ 20 lời gọi, hoặc 60′ không lời gọi nào |
 | `job-fail:<job>` | `JOB FAIL [<job>]` mới, CHỈ với job trong danh sách bật (rỗng tới VH5) | lượt job kế thoát 0 |
@@ -94,4 +94,4 @@ giả là bot nên Mạnh và người theo dõi kho nhận thông báo. Gói ti
 
 - Harness `scripts/canh-bao-day/acceptance.mjs` phát lại log trên bản chép với đồng hồ giả, `gh` giả ghi sổ lời gọi.
 - Tái hiện 13/11 trên bản chép log thật của máy thu (92 dòng DOWN ngày 13/11 còn trong log heartbeat).
-- Tuần khoẻ: phát lại 7 ngày gần nhất của log thật, đếm issue.
+- Tuần khoẻ: phát lại 24/11 00:00Z → 30/11 của log thật (Mạnh 30/11 «Câu 2: A»), đếm issue; ngày 23/11 đếm riêng.

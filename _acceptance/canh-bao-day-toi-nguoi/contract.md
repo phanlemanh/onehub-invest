@@ -5,7 +5,7 @@ slug: canh-bao-day-toi-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-canh-bao-day-toi-nguoi-design.md
@@ -30,8 +30,8 @@ When bộ xét chạy trên fixture đặt ngay hai bên mỗi ngưỡng,
 Then `s03` mở ngay ở dòng L6 `[a]`/`[b]`/`[d]` mới; chỉ với heartbeat thì mở ở DOWN liền 30′00″ lúc 10:00 +07 mà không mở ở
 29′59″, mở ở 60′00″ lúc 23:00 +07 mà không mở ở 59′59″, khung đổi đúng ở 06:59/07:00 và 21:59/22:00 +07 (giờ heartbeat UTC đổi
 sang +07 đúng); `s03` không hồi khi heartbeat up mà tệp cờ còn `a`; mọi điều kiện chỉ ĐÓNG khi luật hồi thoả ở hai lượt liền
-(10′) — một dòng `up` lẻ giữa chuỗi DOWN không đóng issue; `facts-cu` mở ở 45′01″ mà không ở
-45′00″; `model-hong` mở ở 20 lời gọi 18 lỗi và không mở ở 19 lời gọi 19 lỗi hay 20 lời gọi 17 lỗi; `job-fail` của job ngoài
+(10′) — một dòng `up` lẻ giữa chuỗi DOWN không đóng issue; `facts-cu` mở ở 120′01″ mà không ở
+120′00″ (sửa 30/11 sau khi thấy số — Mạnh «Câu 1: A», sổ quyết định; lời cũ 45′); `model-hong` mở ở 20 lời gọi 18 lỗi và không mở ở 19 lời gọi 19 lỗi hay 20 lời gọi 17 lỗi; `job-fail` của job ngoài
 danh sách bật chỉ ghi WARN cục bộ, không ra việc `mo`; mỗi điều kiện có đúng một luật hồi được thử.
 
 ### AC-2 — Đúng một issue mỗi điều kiện
@@ -76,10 +76,12 @@ liền) thoả trên bản chép, harness in dòng log khiến luật thoả và
 (nếu có) được in kèm dòng log khiến nó mở; tệp log thật không đổi băm sau lượt chạy.
 
 ### AC-8 — Tuần khoẻ không ồn
-Given bản chép 7 ngày gần nhất của log thật (gồm log job S02 có dòng `AUTH FAIL [S02]` mỗi đêm),
+Given bản chép log thật của khoảng 24/11 00:00Z → 30/11 — tuần không có sự cố thật đã ghi sổ (gồm log job S02 có dòng
+`AUTH FAIL [S02]` mỗi đêm) (sửa 30/11 sau khi thấy số — Mạnh «Câu 2: A»; lời cũ «7 ngày gần nhất»),
 When harness phát lại như AC-7, tìm tệp log bằng đúng danh sách nguồn của bộ đẩy,
 Then số issue mở ≤ 5, harness in từng issue (khoá, giờ mở, giờ đóng) để người đọc, và có issue `auth-fail-S02` mở trong
-10′ sau dòng `AUTH FAIL [S02]` đầu tiên của khoảng (S02 hỏng đăng nhập thật từ 13/11).
+10′ sau dòng `AUTH FAIL [S02]` đầu tiên của khoảng (S02 hỏng đăng nhập thật từ 13/11); harness in riêng số issue của ngày
+23/11 (chuyển máy thu) làm bằng chứng báo đúng.
 
 ### AC-9 — Kênh duy nhất là kho riêng tư trên GitHub
 Given bộ gửi,

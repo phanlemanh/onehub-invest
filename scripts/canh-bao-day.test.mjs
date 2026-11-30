@@ -112,8 +112,8 @@ test("VH1-AC-1 bảng điều kiện: s03 theo tín hiệu L6 và heartbeat DOWN
 
 test("VH1-AC-1 bảng điều kiện: facts, model, l5b, job ở biên", () => {
   const f = (phutGiay) => voi({ factsCuoi: new Date(Z("2026-11-13T03:00:00Z").getTime() - phutGiay * 1000) });
-  assert.equal(coKhoa(f(45 * 60), "2026-11-13T03:00:00Z", "facts-cu"), false, "facts 45′00″ → không");
-  assert.equal(coKhoa(f(45 * 60 + 1), "2026-11-13T03:00:00Z", "facts-cu"), true, "facts 45′01″ → mở");
+  assert.equal(coKhoa(f(120 * 60), "2026-11-13T03:00:00Z", "facts-cu"), false, "facts 120′00″ → không");
+  assert.equal(coKhoa(f(120 * 60 + 1), "2026-11-13T03:00:00Z", "facts-cu"), true, "facts 120′01″ → mở");
   const m = (goi, loi, dangMo) => coKhoa(voi({ aiCalls: { goi, loi } }), "2026-11-13T03:00:00Z", "model-hong", { dangMo: new Set(dangMo ? ["model-hong"] : []) });
   assert.equal(m(20, 18), true, "20/18 = 90% → mở");
   assert.equal(m(19, 19), false, "19/19 dưới sàn 20 → không");
@@ -340,7 +340,7 @@ test("VH1-AC-10 gh hỏng: thoát 4, lượt sau gửi lại", async () => {
 test("VH1-AC-10 nguồn vắng và DB chết: WARN, không issue giả, điều kiện khác vẫn xét", async () => {
   const h = hopCat({ isPrivate: true });
   h.ghi("cloudSync", "sync bắt đầu 2026-11-13T00:00:00.000Z\nJOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 3 nhanh 0\n");
-  const r = await h.chay({ bayGio: Z("2026-11-13T01:00:00Z") });
+  const r = await h.chay({ bayGio: Z("2026-11-13T02:05:00Z") });
   assert.ok(r.dong.some((l) => /«heartbeat» vắng/.test(l)));
   const p = h.ghiDispatch().map(goiTinCua);
   assert.deepEqual(p.map((x) => x.khoa), ["facts-cu"], "facts vẫn xét, không s03 giả");

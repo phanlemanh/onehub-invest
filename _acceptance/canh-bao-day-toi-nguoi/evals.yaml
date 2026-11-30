@@ -9,7 +9,7 @@ evals:
     executor: test
     cmd: config:executors.test.vh1_dieu_kien
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
-    expected: "Ma trận biên viết trước, mỗi ô một assert: s03 mở ở dòng [a]/[b]/[d] mới; DOWN 30′00″ lúc 10:00 +07 mở, 29′59″ không; 60′00″ lúc 23:00 +07 mở, 59′59″ không; 06:59/07:00 và 21:59/22:00 +07 đổi khung (đầu vào giờ UTC); heartbeat up mà cờ còn a → không hồi; facts-cu 45′01″ mở, 45′00″ không; model-hong 20/18 mở, 19/19 và 20/17 không; job ngoài danh sách bật → WARN, không việc mo; mỗi điều kiện một ca hồi; một dòng up lẻ giữa chuỗi DOWN → không đóng, hồi thoả hai lượt liền → đóng (ô biên 1 lượt / 2 lượt). Chiều đỏ: dời ngưỡng 30′ thành 31′ trong bản sao bảng → ca '30′00″ mở' đỏ, thông điệp gọi tên điều kiện s03 và ô biên."
+    expected: "Ma trận biên viết trước, mỗi ô một assert: s03 mở ở dòng [a]/[b]/[d] mới; DOWN 30′00″ lúc 10:00 +07 mở, 29′59″ không; 60′00″ lúc 23:00 +07 mở, 59′59″ không; 06:59/07:00 và 21:59/22:00 +07 đổi khung (đầu vào giờ UTC); heartbeat up mà cờ còn a → không hồi; facts-cu 120′01″ mở, 120′00″ không; model-hong 20/18 mở, 19/19 và 20/17 không; job ngoài danh sách bật → WARN, không việc mo; mỗi điều kiện một ca hồi; một dòng up lẻ giữa chuỗi DOWN → không đóng, hồi thoả hai lượt liền → đóng (ô biên 1 lượt / 2 lượt). Chiều đỏ: dời ngưỡng 30′ thành 31′ trong bản sao bảng → ca '30′00″ mở' đỏ, thông điệp gọi tên điều kiện s03 và ô biên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -66,7 +66,7 @@ evals:
     executor: script
     cmd: config:executors.script.vh1_tuan_khoe
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/acceptance.mjs]
-    expected: "Bản chép 7 ngày gần nhất của log thật: in từng issue (khoá, giờ mở, giờ đóng) và 'tổng issue: N' với N ≤ 5; có 'mở auth-fail-S02 lúc <giờ>' trong 10′ sau dòng AUTH FAIL [S02] đầu tiên của khoảng; thoát 0. Chiều đỏ (--pha-thu): bỏ khử trùng → N > 5, thoát 1 gọi tên '≤ 5'."
+    expected: "Bản chép log thật 24/11 00:00Z → 30/11: in từng issue (khoá, giờ mở, giờ đóng) và 'tổng issue: N' với N ≤ 5; có 'mở auth-fail-S02 lúc <giờ>' trong 10′ sau dòng AUTH FAIL [S02] đầu tiên của khoảng; in 'ngày 23/11 (bằng chứng báo đúng): N issue'; thoát 0. Chiều đỏ (--pha-thu): bỏ khử trùng → N > 5, thoát 1 gọi tên '≤ 5'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E9

@@ -5,7 +5,7 @@
 export const NGUONG = Object.freeze({
   s03NgayPhut: 30,
   s03DemPhut: 60,
-  factsPhut: 45,
+  factsPhut: 120,
   modelCuaSoPhut: 60,
   modelSanGoi: 20,
   modelTiLeMo: 0.9,
