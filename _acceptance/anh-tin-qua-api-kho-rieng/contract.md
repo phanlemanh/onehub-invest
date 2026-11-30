@@ -5,8 +5,10 @@ slug: anh-tin-qua-api-kho-rieng
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-11-30-anh-tin-qua-api-kho-rieng-design.md
+approved_by: Mạnh
+approved_at: 2026-11-30
 ---
 
 # Acceptance Contract: anh-tin-qua-api-kho-rieng
