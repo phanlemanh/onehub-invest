@@ -976,7 +976,25 @@ export async function docThiTruongNhom(client, khoaNhom = khoaNhomThat) {
 /** Phiên bản bộ đọc tầng (DV4) — method_version của phát biểu tầng. */
 export const TANG_VERSION = "transform-zalo@dv4";
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44 } = {}) {
+/**
+ * Chữ đọc của một bài S03 (PL46): NFKC đưa chữ kiểu Unicode («𝐁𝐀́𝐍», «𝟴𝘁𝗿», toàn khổ) về chữ thường để mọi luật đọc
+ * khớp. Chỉ dùng để DIỄN GIẢI; chữ lưu `stg_zalo_posts.text`, chữ hiển thị và khoá gom theo chữ (`repostKey`) giữ chữ gốc.
+ * Đo 29/11 trên 276.219 bài thường: NFKC đổi kết quả đọc của 5 bài (design doc PL46).
+ */
+export function chuDocS03(text) {
+  return (text ?? "").normalize("NFKC");
+}
+
+/**
+ * Đọc một bài S03 như transform: chữ đọc rồi parser. `chuDoc` để thước và test tiêm luật cũ `(t) => t ?? ""`.
+ * @returns {{ chu: string, pr: ReturnType<typeof parsePost> }}
+ */
+export function docBaiS03(text, { parse = parsePost, chuDoc = chuDocS03, luat = LUAT_PL44 } = {}) {
+  const chu = chuDoc(text);
+  return { chu, pr: parse(chu, { luat }) };
+}
+
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03 } = {}) {
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
   const moiThiTruong = await docThiTruongCoPhuong(client);
@@ -1018,27 +1036,28 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   let nFull = 0, nPartial = 0, nFail = 0;
   const loaiGiaPhiLy = { "thue-tu-1-ty": 0, "ban-tren-100-ty": 0, "thue-tren-100-trieu": 0 };
   // Đọc mọi bài trước: mục đích nhóm (bước 2b) tính trên loại chữ bài của cả nhóm.
-  const docBai = posts.map((p) => ({ p, pr: parse(p.text, { luat: luatPl43 }) }));
+  // PL46: mọi hàm diễn giải nhận chữ đọc NFKC (`chu`); `p.text` giữ chữ gốc cho khoá gom và chữ lưu.
+  const docBai = posts.map((p) => ({ p, ...docBaiS03(p.text, { parse, chuDoc, luat: luatPl43 }) }));
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
-  const loaiNhom = loaiHinhNhom(posts.map((p) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(p.text) })));
+  const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
-  for (const { p, pr } of docBai) {
+  for (const { p, pr, chu } of docBai) {
     if (suyLoaiTin) {
-      const r = suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? ""), theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
+      const r = suyLoai(pr, chu, mucDich.get(p.conversation_id ?? ""), theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
         luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
       pr.kind = r.kind;
       nguon.push(r.nguon);
     } else nguon.push(pr.kind ? "chu-bai" : "bo");
     if (!pr.kind) { nFail++; continue; }
-    chinhLoaiThueTy(pr, p.text, luatPl43);
+    chinhLoaiThueTy(pr, chu, luatPl43);
     const lyDo = lyDoGiaPhiLy(pr);
     if (lyDo) { loaiGiaPhiLy[lyDo]++; continue; }
     const khai = thiTruongNhom.get(p.conversation_id);
-    const { ph } = ganPhuongS03(p.text, khai, { entries, moiThiTruong, biDanhCua });
+    const { ph } = ganPhuongS03(chu, khai, { entries, moiThiTruong, biDanhCua });
     const kv = ganKhuVuc({ khai, ph, maCoThat });
     if (kv.areaId) { pr.areaId = kv.areaId; pr.phuong = kv.phuong; }
     if (kv.phuong != null) phuongChu.add(p.post_id);
-    const loaiChu = docLoaiHinh(p.text);
+    const loaiChu = docLoaiHinh(chu);
     pr.loaiHinh = loaiChu ?? loaiNhom.get(p.conversation_id) ?? null;
     pr.nguonLoaiHinh = loaiChu ? "chu" : pr.loaiHinh ? "nhom" : null;
     // tính price_perm2 nếu thiếu
