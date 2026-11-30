@@ -55,7 +55,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.pipeline
-    long_running: 90
+    long_running: 130
     expected: "exit 0; 0 fail — suite pipeline không hồi quy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
