@@ -71,10 +71,17 @@ const dauNhan = (n) => `${n.listing_intent}|${giaTri(n.o, "kind")}|${giaTri(n.o,
  */
 export function chonNhanChoBai(bai, nhanBai, nhanBam) {
   const rieng = nhanBai.get(bai.post_id);
-  if (rieng) return { nhan: rieng, xungDot: false };
   const ds = (bai.bam ?? []).flatMap((b) => nhanBam.get(b) ?? []);
+  // Các nhãn cùng nội dung trên một bộ ảnh là cùng một căn; chọn nhãn có label_id nhỏ nhất để mọi bài của bộ ảnh ra cùng
+  // một khoá gom — model đọc mã toà khác nhau giữa các nhãn từng tách một căn thành hai tin (E10 30/11: 63 căn).
+  const nhoNhat = (xs) => xs.reduce((a, b) => (b.label_id < a.label_id ? b : a));
+  if (rieng) {
+    const cung = ds.filter((n) => dauNhan(n) === dauNhan(rieng));
+    return { nhan: nhoNhat([rieng, ...cung]), xungDot: false };
+  }
   if (!ds.length) return null;
-  return { nhan: ds[0], xungDot: new Set(ds.map(dauNhan)).size > 1 };
+  const xungDot = new Set(ds.map(dauNhan)).size > 1;
+  return { nhan: xungDot ? ds[0] : nhoNhat(ds), xungDot };
 }
 
 /**
@@ -118,6 +125,16 @@ function dongParsed(doc, post, senderId) {
 export function xetBaiAnh({ posts, parsed, nhan, tep, fromDate, khoaChu }) {
   const baiChu = parsed.filter((p) => p.confidence !== "low" && p.nguonBai !== "doc-tu-anh");
   const coTin = new Set(baiChu.map((p) => p.post.post_id));
+  // Chỉ mục tin chữ theo người đăng và SĐT: trungTinChu chỉ xét tin chữ cùng người, nên dò cả danh sách cho mỗi bài ảnh là
+  // O(bài ảnh × tin chữ) — E10 30/11 đo phần này là chỗ chậm thêm chính của lượt bật.
+  const chuTheo = new Map();
+  const them = (k, c) => { if (!chuTheo.has(k)) chuTheo.set(k, []); chuTheo.get(k).push(c); };
+  for (const c of baiChu) {
+    if (c.post?.sender_id) them(`s:${c.post.sender_id}`, c);
+    for (const sdt of new Set(c.phones ?? [])) them(`p:${sdt}`, c);
+  }
+  const chuCua = (senderId, phone) => [...new Set([...(senderId ? chuTheo.get(`s:${senderId}`) ?? [] : []),
+    ...(phone ? chuTheo.get(`p:${phone}`) ?? [] : [])])];
   const khoa = khoaChu ?? new Set(baiChu.map((p) => repostKey(p, p.post)));
   const chu = posts.filter((p) => !laChiAnh(p.text));
   const anh = posts.filter((p) => laChiAnh(p.text));
@@ -166,7 +183,7 @@ export function xetBaiAnh({ posts, parsed, nhan, tep, fromDate, khoaChu }) {
     const dong = dongParsed(r.doc, p, senderId);
     const k = repostKey(dong, dong.post);
     khoaBai.set(p.post_id, k);
-    if (khoa.has(k) || trungTinChu(r.doc, { senderId, phone: r.doc.phone }, baiChu)) { ghi(p, chon, bam, "trung-tin-chu"); continue; }
+    if (khoa.has(k) || trungTinChu(r.doc, { senderId, phone: r.doc.phone }, chuCua(senderId, r.doc.phone))) { ghi(p, chon, bam, "trung-tin-chu"); continue; }
     ghi(p, chon, bam, null);
     out.push(dong);
   }

@@ -83,6 +83,16 @@ test("chonNhanChoBai: qua băm, hai nhãn cùng nội dung không xung đột, k
   assert.equal(chonNhanChoBai({ post_id: "b", bam: [] }, new Map(), new Map([["h", [n1]]])), null);
 });
 
+test("chonNhanChoBai: nhãn cùng nội dung trên bộ ảnh quy về label_id nhỏ nhất, khác mã toà vẫn một căn (E10 30/11)", () => {
+  const toaA = { ...n1, label_id: 7, o: o({ building: { v: "S1" } }) };
+  const toaB = { ...n1b, label_id: 4, o: o({ building: { v: "S2" } }) };
+  // bài có nhãn riêng (label 7) và bài chỉ qua băm cùng ra nhãn 4
+  assert.equal(chonNhanChoBai({ post_id: "a1", bam: ["h"] }, new Map([["a1", toaA]]), new Map([["h", [toaA, toaB]]])).nhan, toaB);
+  assert.equal(chonNhanChoBai({ post_id: "b", bam: ["h"] }, new Map(), new Map([["h", [toaA, toaB]]])).nhan, toaB);
+  // nhãn riêng khác nội dung (giá) với nhãn qua băm: nhãn riêng vẫn thắng
+  assert.equal(chonNhanChoBai({ post_id: "a1", bam: ["h"] }, new Map([["a1", n2]]), new Map([["h", [n1]]])).nhan, n2);
+});
+
 const chu = (id, ghi = {}) => ({ kind: "sale", priceVnd: 3_200_000_000, bedrooms: 2, phones: [], ...ghi, post: { post_id: id, sender_id: "s1", ...(ghi.post ?? {}) } });
 const doc = { kind: "sale", priceVnd: 3_200_000_000, areaM2: null, bedrooms: 2, phone: null, ma: [] };
 
