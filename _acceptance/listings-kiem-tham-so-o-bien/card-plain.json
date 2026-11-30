@@ -1,0 +1,30 @@
+{
+ "feature_plain": "Đường liệt tin của API dữ liệu (/v1/listings) kiểm tham số ngay ở cửa vào: số phòng ngủ, ngưỡng «dưới trung vị», số tin mỗi trang và vị trí trang mà sai hay để trống thì trả lỗi 400 có lời. Hôm nay có giá trị làm API báo lỗi máy chủ, có giá trị bị lặng lẽ đọc thành 0 hay thành mặc định.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ trả 400 có lời cho số phòng ngủ sai hay rỗng (chữ, số lẻ, số âm, rỗng, ký pháp 1e1/0x2, số quá lớn) ở cả đường thường lẫn đường căn giá tốt; số hợp lệ vẫn lọc đúng: 22 ô, không ô nào lỗi máy chủ."},
+  {"id": "AC-2", "p": "Sẽ trả 400 có lời cho ngưỡng «dưới trung vị» rỗng hay viết lạ, có và không kèm số phòng ngủ; ngưỡng ngoài 0–50 vẫn kẹp như hôm nay (Hỏi-2): 18 ô."},
+  {"id": "AC-3", "p": "Sẽ trả 400 có lời cho số tin mỗi trang và vị trí trang rỗng hay sai (Hỏi-1); 0 và số quá lớn vẫn như hôm nay: 14 ô."},
+  {"id": "AC-5", "p": "Sẽ chỉ sửa route liệt tin, một tệp bài kiểm mới và hồ sơ của hàng; mọi bài kiểm cũ của API xanh, kiểm kiểu thoát 0, mọi đường API trên lược đồ mẫu không trả 500."}
+ ],
+ "wont_do": [
+  {"id": "AC-4", "p": "Chặn trường hợp bài kiểm tự xanh khi bản sửa bị làm sai — bỏ kiểm số phòng ngủ, trả kiểm ngưỡng về cách cũ, bỏ kiểm trang, bỏ điều kiện lọc phòng ngủ: bốn kiểu phá đều phải đỏ đúng chỗ."},
+  {"id": "OOS-1", "p": "Không đổi tham số khu vực (market, area) và loại tin, dự án — đã có luật riêng."},
+  {"id": "OOS-2", "p": "Không đụng các đường khác của API dữ liệu."},
+  {"id": "OOS-3", "p": "Không sửa ROADMAP — GS cập nhật lúc gộp."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Không chạy quét hình thái: bốn tham số × giá trị viết trước × hai đường, liệt ở bảng phủ ca của bản thiết kế."},
+  {"i": 1, "p": "Số phòng ngủ: 11 giá trị × 2 đường — AC-1."},
+  {"i": 2, "p": "Ngưỡng dưới trung vị: 9 giá trị × 2 ngữ cảnh — AC-2."},
+  {"i": 3, "p": "Trang: 7 giá trị × 2 tham số — AC-3."},
+  {"i": 4, "p": "Chiều đỏ: bốn kiểu phá — AC-4."},
+  {"i": 5, "p": "Không lan: bài kiểm cũ, PB8, kiểm kiểu, ranh giới — AC-5."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Máy ghi việc giữ kẹp ngưỡng và số tin mỗi trang là bắt buộc, trong khi trả 400 cho giá trị ngoài khoảng cũng là một lối sống — nay là câu Hỏi-2 cho anh."},
+  {"i": 1, "p": "Hợp đồng chưa nói phần nào đổi nếu anh chọn lối khác ở Hỏi-1 — đã ghi rõ trong phần ghi chú."},
+  {"i": 2, "p": "Ô hợp lệ có thể xanh khi API trả rỗng — đã buộc có tin thật ở mỗi ô hợp lệ và thêm kiểu phá «bỏ lọc phòng ngủ»; đã đo dữ liệu đủ."},
+  {"i": 3, "p": "Ngưỡng chưa đo khi không kèm số phòng ngủ — đã thêm ngữ cảnh thứ hai."},
+  {"i": 4, "p": "Lỗi trang chưa ghim đủ thân và thiếu giá trị 0 — đã thêm."}
+ ]
+}

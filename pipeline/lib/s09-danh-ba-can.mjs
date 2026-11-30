@@ -2,6 +2,7 @@
 // s09-danh-ba, bảng stg_s09_danh_ba của 115) vào danh bạ. Hàm thuần, không DB — bước dựng (s09-dung.mjs) đọc DB rồi gọi vào đây.
 // Thiết kế: docs/superpowers/specs/2026-11-18-nap-s09-toa-tang-vao-danh-ba-design.md §5 · kế hoạch 2026-11-21 §2.
 // Không chứa tên nguồn hay tên miền thật. Không ghi gì: mọi kết cục là một hành động để bên gọi thực thi.
+import { createHash } from "node:crypto";
 import { chuanKhop, chuanTen } from "./noi-du-an-s06-lop.mjs";
 import { khoaTenS09 } from "./s09-du-an.mjs";
 
@@ -29,17 +30,30 @@ export const DUONG = Object.freeze({ daNoi: "da_noi", theLuat: "the_luat", theCa
 
 const tenCua = (n) => [n.name, ...(n.aliases ?? [])].filter((t) => typeof t === "string" && t.trim() !== "");
 
+// ---- DA66 the-luat-s09-theo-mau-bam: luật S09 chỉ phủ đúng tập cặp mang băm Mạnh đã xem (ROADMAP §3 mục 44 Hỏi-1) ----
+/** Căn cứ của dòng project_link_rules do lệnh luật S09 ghi (pipeline/noi-du-an-s09-luat.mjs). */
+export const CAN_CU_LUAT_S09 = "S09-the-luat-du-an";
+/** Tiền tố mã thẻ luật S09 trong review_queue (entity_match). */
+export const TIEN_TO_THE_LUAT_S09 = "s09-luat-du-an:";
+/** Khoá một cặp dự án → nút; cũng là một dòng của chuỗi băm. */
+export const khoaCapS09 = (duAnId, nodeId) => `${duAnId}>${nodeId}`;
+/** Băm mẫu của một thẻ luật (khuôn DA42, giữ nguyên): các dòng «dự án>nút» sắp xếp, nối \n, sha256 hex. */
+export const bamCapS09 = (cap) =>
+  createHash("sha256").update([...(cap ?? [])].map((x) => khoaCapS09(x.du_an_id, x.node_id)).sort().join("\n")).digest("hex");
+export const maTheLuatS09 = (bam) => `${TIEN_TO_THE_LUAT_S09}${bam.slice(0, 16)}`;
+
 /**
  * Xếp một dự án S09 vào một trong bốn đường.
  * @param {{du_an_id:string, ten:string}} da
  * @param {{id:number, name:string, aliases?:string[]|null}[]} nut  nút project của danh bạ (không gồm nút ứng viên S09 của chính lượt)
  * @param {{ noiCung?: Map<string, number>, link?: {status:string, asset_node_id:number|null, la_ung_vien?:boolean}|null,
- *           luatDuyet?: boolean, theCap?: {status:'approved'|'rejected'|string, node_id?:number|null}|null }} [o]
- *   noiCung: dự án đã nối bằng tay (NOI_KHU_S09) → id nút · link: dòng project_links S09 hiện có · luatDuyet: thẻ luật nguồn S09
- *   đang hiệu lực (project_link_rules chưa đảo) · theCap: thẻ từng cặp của dự án này nếu có.
- * @returns {{duong:string, node_id?:number, ung_vien_cua?:number[], ly_do?:string, noi:boolean}}
+ *           capDuyet?: Map<string, number>, theCap?: {status:'approved'|'rejected'|string, node_id?:number|null}|null }} [o]
+ *   noiCung: dự án đã nối bằng tay (NOI_KHU_S09) → id nút · link: dòng project_links S09 hiện có · capDuyet: cặp
+ *   `khoaCapS09(dự án, nút)` → id luật S09 chưa đảo phủ cặp ấy (DA66 — chỉ cặp nằm trong thẻ có băm bằng băm của luật; cặp ngoài
+ *   tập, kể cả cùng dự án mà nút khác, không được nối) · theCap: thẻ từng cặp của dự án này nếu có.
+ * @returns {{duong:string, node_id?:number, rule_id?:number, ung_vien_cua?:number[], ly_do?:string, noi:boolean}}
  */
-export function phanLopDuAn(da, nut, { noiCung = new Map(), link = null, luatDuyet = false, theCap = null } = {}) {
+export function phanLopDuAn(da, nut, { noiCung = new Map(), link = null, capDuyet = new Map(), theCap = null } = {}) {
   // Nút ứng viên đã đúc cho chính dự án này ở lượt trước: giữ, không xét lại (chạy lại không đúc nút thứ hai).
   if (link?.la_ung_vien && link.asset_node_id != null) return { duong: DUONG.ungVien, node_id: Number(link.asset_node_id), noi: true };
   if (noiCung.has(da.du_an_id)) return { duong: DUONG.daNoi, node_id: noiCung.get(da.du_an_id), noi: true };
@@ -47,8 +61,9 @@ export function phanLopDuAn(da, nut, { noiCung = new Map(), link = null, luatDuy
   const trung = k ? nut.filter((n) => tenCua(n).some((t) => chuanKhop(t) === k)).map((n) => n.id) : [];
   const uniq = [...new Set(trung)].sort((a, b) => a - b);
   if (uniq.length === 1) {
-    return luatDuyet
-      ? { duong: DUONG.theLuat, node_id: uniq[0], noi: true }
+    const ruleId = capDuyet.get(khoaCapS09(da.du_an_id, uniq[0]));
+    return ruleId != null
+      ? { duong: DUONG.theLuat, node_id: uniq[0], rule_id: ruleId, noi: true }
       : { duong: DUONG.theLuat, node_id: uniq[0], ly_do: "cho-the-luat", noi: false };
   }
   let ung = uniq;
