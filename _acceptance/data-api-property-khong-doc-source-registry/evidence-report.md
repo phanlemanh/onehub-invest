@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b187d71625b1027253eb9c4734f9db37780093d2
+verified_commit: e594b24e76108347bff95f4a26c696ab726abe5e
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -156,3 +156,7 @@ none — mọi eval nhiều lượt chạy đều đồng nhất (mọi eval ch�
 ## Iterations
 
 Round 1: E1, E2, E3, E4, E5, E5b, E6 đều đạt; không eval nào hỏng. Verdict PASS.
+
+### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
+run_id: repin-20261130T130045Z-76423
+sha: e594b24e76108347bff95f4a26c696ab726abe5e · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
