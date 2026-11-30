@@ -76,6 +76,15 @@ evals:
     expected: "exit 0; ca 'HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống' ok và 'HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con»' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
+  - id: E11
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [db/migrations/140_source_registry_slo_hours.sql]
+    expected: "exit 0; nhánh thêm db/migrations/140 nên suite-neu-doi kích pipeline_that (dòng «ca dữ liệu thật: chạy trong lượt này»); mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép có 140, `ℹ fail 0` — thêm cột slo_hours không làm đỏ ca nào dùng dữ liệu thật."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
   - id: E9
     criterion: AC-9
     executor: judgment
