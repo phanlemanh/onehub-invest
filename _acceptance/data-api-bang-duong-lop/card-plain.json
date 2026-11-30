@@ -1,32 +1,4 @@
 {
- "feature_plain": "Mỗi đường của API dữ liệu được gắn đúng một lớp (danh mục, thị trường tổng hợp, tin rao từng tin, hoặc không mang dữ liệu) trong một bảng duy nhất; đường nào quên gắn lớp thì API từ chối phục vụ thay vì mặc nhiên mở cho mọi khoá — nền để bước sau kiểm khoá khách theo lớp đã thoả thuận.",
- "will_do": [
-  {"id": "AC-1", "p": "Sẽ có một bảng duy nhất gắn lớp cho đủ 16 đường API đang chạy — không đường nào thiếu, không dòng nào thừa, lớp từng đường đúng như anh chọn ở Hỏi-1."},
-  {"id": "AC-2", "p": "Sẽ đóng (mã 503) mọi đường chưa gắn lớp, kể cả trên đúng bản API mà máy chủ thật phục vụ; khoá sai vẫn bị chặn trước (401); 16 đường đã gắn lớp vẫn mở như cũ."},
-  {"id": "AC-3", "p": "Sẽ in lớp của từng đường vào tài liệu API (/openapi.json) đọc thẳng từ bảng, kèm mô tả bốn lớp L0–L3 — không đường nào ghi lớp bằng tay."},
-  {"id": "AC-5", "p": "Sẽ giữ nguyên mọi hành vi đang có: mọi bài kiểm cũ của API xanh, 16 đường trả đúng mã như trước."},
-  {"id": "AC-6", "p": "Sẽ chỉ sửa trong data-api và hồ sơ của hàng; lớp chỉ khai ở một tệp; tài liệu ghi bảng lớp và mã đóng; kiểm kiểu thoát 0."}
- ],
- "wont_do": [
-  {"id": "AC-4", "p": "Chặn trường hợp bài kiểm tự xanh khi bảng hay chốt bị làm sai — bỏ một dòng, thêm dòng thừa, đổi lớp, bỏ chốt, bỏ gắn chốt, đảo thứ tự với kiểm khoá, bỏ in tài liệu: bảy kiểu phá đều phải đỏ đúng chỗ."},
-  {"id": "OOS-1", "p": "Không kiểm khoá khách theo lớp (khoá nào được lớp nào) — việc của PB14, cần bảng khách của PB13."},
-  {"id": "OOS-2", "p": "Không gắn lớp L3 (liên hệ người bán) ở mức trường trong tin — việc của PB18."},
-  {"id": "OOS-3", "p": "Không sửa ROADMAP — GS cập nhật lúc gộp (máy M5 chỉ sửa vùng của mình)."},
-  {"id": "OOS-4", "p": "Không đụng API của cổng Invest (app/src/app/api/v1), không triển khai data-api, không đẩy ra kho công khai."}
- ],
- "coverage_plain": [
-  {"i": 0, "p": "Không chạy quét hình thái: không gian đã đếm trọn từ mã — 16 đường × 4 giá trị lớp, cộng 7 kiểu phá — liệt ở bảng phủ ca của bản thiết kế."},
-  {"i": 1, "p": "Đường: đủ 16 đường API đang chạy (14 GET, 2 đường đã gỡ nhận mọi phương thức) — AC-1, AC-2, AC-5."},
-  {"i": 2, "p": "Lớp: L0 danh mục · L1 thị trường tổng hợp · L2 tin rao · «không dữ liệu»; L3 liên hệ người bán gắn ở mức trường sau (PB18) — AC-1, AC-3."},
-  {"i": 3, "p": "Ba chỗ đọc bảng: chốt đóng đường, tài liệu API, bài kiểm — AC-2, AC-3."},
-  {"i": 4, "p": "Chiều đỏ: bảy kiểu phá bảng hay chốt đều bị bắt — AC-4."},
-  {"i": 5, "p": "Không lan: mã của 16 đường, kiểm khoá hiện có, bài kiểm cũ giữ nguyên — AC-5."}
- ],
- "gap_probe_plain": [
-  {"i": 0, "p": "Thiếu đo trên đúng bản API máy chủ thật dùng (và bản dựng của PB10) — đã thêm: bài kiểm soát hai lối vào máy chủ và chạy cả trên bản dựng của PB10 khi có; thêm kiểu phá «bỏ gắn chốt»."},
-  {"i": 1, "p": "Thứ tự «kiểm khoá trước, tra lớp sau» chưa có phép đo — đã thêm ca khoá sai phải ra 401 và kiểu phá «đảo thứ tự»."},
-  {"i": 2, "p": "Phép so lớp từng đường chưa từng bị thử phá — đã thêm kiểu phá «đổi tin rao sang L0», bài kiểm bảng và tài liệu phải đỏ."},
-  {"i": 3, "p": "Câu hỏi về lớp chưa nêu đủ lối khác — đã thêm bảng lối A, B, C với đường đổi, số đếm và giá từng lối."},
-  {"i": 4, "p": "Ranh giới sửa thiếu ROADMAP — đã ghi rõ GS cập nhật ROADMAP lúc gộp."}
- ]
+  "feature_plain": "Mỗi đường của API dữ liệu thuộc đúng một lớp dữ liệu (danh mục, thị trường tổng hợp, tin rao), khai ở một bảng duy nhất. Đường nào chưa khai lớp thì API đóng nó (trả 503), kể cả đường mới nằm cạnh một đường có tham số. Tài liệu /openapi.json ghi lớp của từng đường — nền cho việc khoá API theo lớp ở PB14.",
+  "analyst_plain": "Mọi phép đo đều phân biệt được mã cũ với mã mới; vòng 3 có thêm lượt phá-thử độc lập 6/6 ô đạt."
 }
