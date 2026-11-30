@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Một lệnh in mỗi ngày tin S03 và S06 mất bao lâu từ lúc đăng tới lúc hiện trên Invest (p50, p90), và báo đỏ khi chậm hơn thước anh chốt 24/11.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ in mỗi nguồn × ngày đăng một dòng: số tin, p50 và p90 «đăng → hiện», p50 «đăng → đủ trường», đúng với đáp án tính tay (kể cả tin S03 gộp hai bài)."},
+    {"id":"AC-2","p":"Sẽ lấy lúc «hiện» là lượt đồng bộ lên cloud xong đầu tiên bắt đầu sau khi tin đủ trường; lượt hỏng không bao giờ tính."},
+    {"id":"AC-3","p":"Sẽ đo đúng tập tin Invest đang hiện, rút điều kiện từ chính mã app; app đổi ngưỡng mà lệnh không theo thì phép kiểm đỏ."},
+    {"id":"AC-4","p":"Sẽ báo đỏ ngày trọn vượt thước hoặc không có số; hôm nay chỉ in «dở ngày», không làm đỏ."},
+    {"id":"AC-5","p":"Sẽ tách riêng tin còn chờ lượt đồng bộ và tin thiếu mốc, không trộn vào p50, p90."},
+    {"id":"AC-6","p":"Sẽ in được dạng JSON cho các hàng sau đọc bằng máy, cùng mã thoát."},
+    {"id":"AC-7","p":"Sẽ chỉ in mã S03, S06 — không mã tin, tên, số điện thoại hay chữ bài; chỉ đọc DB."},
+    {"id":"AC-8","p":"Sẽ dừng báo lỗi một dòng khi không đo được, không bao giờ in bảng rỗng rồi báo xanh."},
+    {"id":"AC-9","p":"Sẽ chạy được trên DB máy thu thật dưới 2 phút, ra số cả hai nguồn, khớp số nền hôm nay trong 10%."}
+  ],
+  "wont_do": [
+    {"id":"OOS-1","p":"KHÔNG dựng lịch chạy hằng ngày: plist cần lời anh, lượt đêm là làn ZCode; GS giao ZV gắn lệnh sau."},
+    {"id":"OOS-2","p":"KHÔNG in chặng «đăng → vào máy» của S06: bảng nạp chỉ giữ giờ thu cuối."},
+    {"id":"OOS-3","p":"KHÔNG đưa số lên trang /ops."},
+    {"id":"OOS-4","p":"KHÔNG đo S01, S02, S05, S08."},
+    {"id":"OOS-5","p":"KHÔNG làm đường ống nhanh hơn — việc của TT2, TT3, HT10."}
+  ],
+  "coverage_plain": [
+    {"i":0,"p":"Mọi trục của bảng phủ ca (nguồn, số bài của tin S03, ngày trọn/dở/rỗng, có/thiếu mốc, lượt đồng bộ xong/hỏng/đời cũ, đầu ra, an toàn, số thật) đều có AC và số đếm từ DB máy thu."},
+    {"i":1,"p":"Không chạy quét hình thái: các trục rút thẳng từ khoá nối và cột giờ của từng bảng nguồn."},
+    {"i":2,"p":"Mẫu số của thước là Hỏi-1; chọn lối khác thì AC-1, AC-4, AC-5 đổi để tính cả tin chưa hiện."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"P0 — chọn đo trên tin đã hiện hay trên mọi bài có nhãn rao là nghĩa của thước, không phải luật app quyết được: đã đưa lên anh thành Hỏi-1."},
+    {"i":1,"p":"P0 — căn cứ bỏ quét hình thái sai, và bảng phủ ca sót tin S03 gộp nhiều bài: đã sửa căn cứ, thêm chiều ấy kèm số đếm (296 tin một bài · 658 tin nhiều bài) và một ca đo."},
+    {"i":2,"p":"P1 — phép kiểm tập tin chỉ so hằng số: đã đổi thành so tập mã tin với điều kiện hiện của app trên DB thử."},
+    {"i":3,"p":"P1 — nhật ký đồng bộ giả có thể giấu lỗi múi giờ: đã kiểm mã lượt là giờ UTC, ca đo dùng đoạn log thật."},
+    {"i":4,"p":"P1 — phép đo trên dữ liệu thật ghim một ngày cố định sẽ đỏ oan khi ngày ấy rơi khỏi cửa sổ: đã tách hai lượt, so cả số tin, có hạn hiệu lực số nền."}
+  ]
+}
