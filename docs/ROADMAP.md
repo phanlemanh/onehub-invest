@@ -1222,7 +1222,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       khoá `s4` của Mac mini. Về `paths` của eval trỏ bộ test: từ hàng mới, khai đúng tệp nhánh sửa thay cho cả vùng (đo 24/11
       trên mười nhánh đang chạy: 76/90 cặp làm cũ nhau với cách khai cả vùng, 3/90 nếu khai hẹp); đây là nới điều kiện «bằng
       chứng cũ», giám sát nêu với Mạnh ở cổng kế tiếp, chưa phải luật.
-    - **(f) An toàn.** M5 không giữ tầng A, khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
+    - **(f) An toàn.** M5 không giữ tầng A (bỏ 26/11, xem «Sửa đổi 25–26/11» dưới), khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
       thu, `sync-cloud`, `push-ops-facts`. `app/.env.local` của M5 chỉ có `DATABASE_URL` trỏ DB trên chính M5; `data-api` thêm
       `DATA_API_KEYS` để trống. Mạnh tự bật FileVault trên M5. Không thêm hook hay rào mới; cách chia ghi ở mục này và một dòng
       trong `AGENTS.md` mục phân làn.
@@ -1236,6 +1236,25 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       M5 xong, phần hạn mức M5 tiêu và số lượt ghim lại do PR của M5 gây ra; Mạnh quyết mở rộng hay dừng.
     - **Hàng:** HT18 `ban-chep-da-loc-cho-may-phat-trien` (T3) cho bước hai của (a). **Ghi ở đâu:** `AGENTS.md` mục phân làn
       (dòng «Máy M5»); luật kênh ở thân issue `phanlemanh/onehub-coord#4`.
+    - **Sửa đổi 25–26/11 — M5 là máy mở rộng, giữ nguyên DB máy thu kể cả tầng A.** Ba lời Mạnh gõ trong phiên giám sát, ghi
+      lại 30/11 từ sổ trạng thái giám sát (`.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/trang-thai-gs-20261117T2300Z.md`)
+      và bộ nhớ dự án `hai-may-mini-m5-2411`:
+      1. **25/11 khoảng 14:30Z**, sửa «mở nhỏ, đo một tuần» của (h): «Đồng ý chốt, M5 hoạt động lâu dài và ở nhà và xem nó như
+         máy bàn. Máy macbook pro hiện nay của tôi mới là máy xách tay tôi di chuyển. Nên setup nó hiệu quả cao như máy ở nhà và
+         tăng tốc tiến trình.» Áp: M5 là máy mở rộng tính toán của Mac mini, chung một hàng việc và một giám sát; M5 tự chấm
+         vùng Invest và API; Mac mini giữ khoá quản trị vào M5 lâu dài.
+      2. **26/11 khoảng 05:45Z**, sửa (a) và (f): ba câu liền «Trước đây dữ liệu nó nằm trên M5 bạn đang làm quá» · «Đã quyết
+         định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé». Áp: **bỏ luật «M5 không giữ tầng A»**. DB máy
+         thu, kể cả tầng A, được chép nguyên sang M5 để M5 chấm mọi suite cần dữ liệu; đường Mac mini → M5 không cần bộ lọc.
+      3. **26/11 khoảng 09:21Z**: «Cắt cả hai». HT18 (bản chép đã lọc) và HT25 (đường đẩy bản chép) bị cắt, thay bằng HT32
+         «chép nguyên DB sang M5», không thêm plist mới.
+    - **Vẫn giữ sau sửa đổi** (Mạnh chưa nói đổi):
+      - tầng A không lên cloud, GitHub, kênh tin hay chat;
+      - M5 không chạy bộ thu, gateway, launchd thu, `sync-cloud`, `push-ops-facts`;
+      - M5 không có khoá vào Mac mini;
+      - gộp `main` chỉ ở Mac mini;
+      - lịch đẩy hằng đêm (plist mới) cần lời riêng.
+    - **Hệ quả:** HT32 chỉ được giao sau khi sửa đổi này vào `main`, để phiên đọc `AGENTS.md` không từ chối việc chép DB.
 65. **Quản lý khách API cho data-api** (28/11).
     - **Lời Mạnh:** 06:00Z, gõ «Đồng ý» ở phiên kiểm data-api, trả lời bản đề xuất «Quản lý khách API». GS đã đối chiếu bản ghi
       phiên. Bản đề xuất nằm ở thư mục điều tra cục bộ (gitignored), sau bản kiểm data-api 28/11.
@@ -1376,6 +1395,55 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Căn cứ:** S02 hỏng 30 đêm từ 29/10 tới 27/11 mà không có cảnh báo (SLO đang 35 ngày). Hai việc của làn Claude đi kèm,
       chưa mở: SLO S02 về 8 ngày kèm cảnh báo đêm đầu lỗi; `cadence_hours` của S02 từ 840 về 24.
 
+69. **Lập lại lộ trình theo năm mục tiêu và chín mốc đang mở** (30/11). Sửa thứ tự mốc của mục 53, thêm mốc cho mục 65 và 66.
+    - **Lời Mạnh, nguyên văn** (30/11 08:21Z, phiên lập lại lộ trình): «Theo khuyến nghị» — trả lời bảy câu ở mục 5 của
+      `.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/lap-lai-lo-trinh-theo-moc-20261130.md` (bản 2), câu 3 chọn (A).
+    - **Căn cứ:** khung sáu mốc 15/11 chỉ còn phủ 50 trong 215 hàng chưa xong; mục 65 (khách API) và 66 (môi giới) chưa có mốc.
+      Số đo trên DB máy thu 30/11, giao dịch chỉ đọc: ô Định vị S03 9.778 / 10.331 = 94,6%; tin S03 có hạng cấp dự án 8.181 /
+      10.331 = 79,2%; máy thu có khoảng 4.170 tin nhãn giá tốt cấp dự án (S03 1.680, S06 2.487), Invest hiện 0.
+    - **Năm mục tiêu:** G1 mỏ neo sản phẩm (mục 42, 48, 51, 53) · G2 vận hành S03 tin cậy và tức thời (mục 49, 52) · G3 data-api
+      cho khách thật (mục 65) · G4 mạng lưới môi giới (mục 66) · G0 năng lực giao hàng — không làm mốc, thước là số phút `s4`
+      mỗi vòng chấm.
+    - **Bảy câu đã chốt:**
+      1. Đóng MS1 và MS2. DS2 sang MS5b; NN8 mở lại theo điều kiện «MS2 đạt».
+      2. Mốc mới **MS5a**: căn giá tốt cấp dự án của S03 và S06 lên Invest, làm trước MS3, MS4, trên M5. CG7 làm thêm hai việc
+         hiển thị: tin «Cần xác minh» xếp cuối; tin cùng người, cùng dự án, cùng cỡ gom thành một dòng «+N tin tương tự». CG7
+         vẫn qua Cổng 1.5. Đích chỉ chốt sau khi đếm được `offer_price_rank` trên cloud.
+      3. Đích MS3 theo (A): ô 1 là tin căn hộ S03 có **toà hoặc phân khu**; ô 2 là tin có hạng cấp toà hoặc phân khu, đích từ
+         50% số tin ở ô 1; tầng là bộ lọc, chỉ đếm. CG11 thêm hạng cấp phân khu ở Cổng Phạm vi. GCH1 mở lại từ chân trời.
+      4. MSV tách thành **MSV1** báo động (thêm HT27, HT48, HT49) và **MSV2** tin lên màn nhanh (gộp TT1–TT4, HT10).
+      5. Hai mốc mới: **MSA** khách API (đóng ở PB18) và **MSB** danh bạ môi giới (nhận PB19, EN3).
+      6. Cổng Đáng: build cho HT32, HT51 (gộp lệnh test trùng), VH1 và DA75 (bí danh toà còn thiếu).
+      7. Ký gom các hàng đã máy-thông trên một bảng: `docs/plan/bang-ky-gom-3011.md`, 23 hồ sơ xanh-sạch. Khi dựng bảng mới
+         thấy PL39 và PL41 đã có chữ ký từ 26–27/11 (verdict BLOCKED giữ nguyên theo luật ký trên cạnh gãy), nên hai hồ sơ này
+         không vào bảng. Kit đã xếp 23 hàng ở ô «Đã giao»; chữ ký chỉ đóng cửa veto, không đổi số hàng mở.
+    - **Dọn kèm:** 23 hàng nền cũ chưa động từ hai tuần sang chân trời, mỗi hàng có điều kiện mở lại; PB1 đóng vì đã phủ bởi
+      PB8 và PB21. Bốn hồ sơ nháp T1 (ON1, TV0, CI1, CI3) và PL31b ở lại hàng: đóng hồ sơ cần dòng nghỉ kèm chữ ký người, và
+      PL34 đã giao còn đứng trên PL31b.
+    - **Không đổi — vẫn cần lời riêng của Mạnh:** tiền; DDL và ghi dữ liệu trên cloud (DN4, NG5, DDL của MSA); xoá dữ liệu.
+    - **Ghi ở đâu:** khối `moc` và các hàng của `docs/plan/lo-trinh.json` (đợt `chin-moc-3011`, bản phạm vi
+      `docs/plan/pham-vi-chin-moc-3011.md`); thứ tự hàng trong mốc là thứ tự làm.
+
+70. **Xếp tám hàng của audit trường tin vào lộ trình; vị trí của tin kế thừa từ danh bạ** (30/11). Bổ sung mục 69.
+    - **Lời Mạnh, nguyên văn** (30/11, phiên audit trường tin KT.TT): 11:34:30Z «Báo GS xếp các hàng đề xuất vào lộ trình»;
+      12:53:59Z «Đồng ý», trả lời bản báo có danh sách hàng và chỗ chèn.
+    - **Căn cứ:** `docs/research/audit-truong-tin-invest-3011.md` (PR #620), số đo chỉ đọc trên DB máy thu và cloud 30/11. Tập
+      tin hiện được 98.700 ở máy thu, 98.693 trên cloud. Cloud có dự án cho 10.645 tin và hạng giá cho mọi tin, nhưng Invest
+      không hiện hai thứ ấy ở tin nào. Kế thừa danh bạ → tin mới chạy cho `area_id`.
+    - **Nguyên tắc vị trí** (Mạnh 30/11, audit mục 3c): căn gắn toà, toà gắn dự án. Địa chỉ và toạ độ đi theo danh bạ dự án,
+      không theo thông tin S03; khi hiển thị thì ghép. Theo RESO DD 2.1 (audit mục 3d), tin và toà gặp nhau qua UPI; địa chỉ, toạ
+      độ là field của `Building`; dự án, phân khu không có resource nên khai là extension.
+    - **Tám hàng (đợt `audit-truong-tin-3011`):**
+      - MS5a theo thứ tự VT0 → CG7 → HG1 → VT1 → PL37 → CG16, CG19 (PL37 dựng thêm trên VT1; VT1 đề xuất gộp với DN4 quanh UPI);
+      - TS1 vào MS5c trước CG12;
+      - API1 vào MSA, dựng trên PB12;
+      - S3D1 vào MS3 cạnh PL13;
+      - KT1 rồi VT2 vào MS5b.
+      Chỉnh DA15 (khai Subdivision, Complex là extension; thêm địa chỉ, toạ độ dự án) ghi ở `ghi_chu`, hợp đồng chưa đổi.
+    - **Không phủ — vẫn cần lời riêng của Mạnh:** DDL và ghi trên cloud của VT1 và TS1; đưa toạ độ tin rao lên cloud; chữ ký
+      Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
+    - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1388,6 +1456,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 >
 > **Từ 15/11 (mục 51–53):** lộ trình đặt lại quanh S03. Sáu mốc `MS1`–`MS5` và `MSV` thay MN1–MN3 và VHM1; hàng gom theo
 > mười một lát (trường `nhom`). Bản phạm vi: `docs/plan/pham-vi-dat-lai-lo-trinh-1511.md`.
+>
+> **Từ 30/11 (mục 69): chín mốc theo năm mục tiêu.** MS1, MS2 đã đạt và đóng. Thứ tự: **MS5a** (căn giá tốt cấp dự án lên
+> Invest, S03 + S06) → MS3 (tin tới toà hoặc phân khu) → MS4 (một căn một dòng) → MS5b (trang dự án) → MS5c (vị trí, thông
+> số). Song song: **MSV1** (báo động S03), **MSV2** (tin lên màn nhanh), **MSA** (khách API), **MSB** (danh bạ môi giới). Ngoài
+> mốc vì đang chờ điều kiện hay đã thành luật vận hành: mục 43 (sổ nhóm Ops), 46 (sao lưu, giấy tờ người mua), 61 (thang nấc
+> người ở biên), 68 (làn S01, S02 của ZCode) — mỗi mục có dòng «khi nào mở» ở mục 7 của bản lập lại lộ trình.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 

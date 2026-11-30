@@ -55,6 +55,9 @@ const CANH = {
   tenThuaT5s03: `PB6CANH-TEN-THUA-T5-S03-${HAT}`,
 };
 const CANH_MOI = Object.values(CANH);
+// PB17: nguồn S19 chỉ có trong test (không có dòng source_registry) — giết lối «danh sách mã nguồn viết tay». S19 vì CHECK
+// của registry_aliases.source chỉ nhận S01–S19 (migration 103) và sổ nguồn chưa đăng ký S19; có nguồn S19 thật thì đổi mã khác.
+const MA_S19 = `PB17-MA-TOA-S19-${HAT}`;
 
 // ── Bộ ghi SQL + gom mọi thân trả về ────────────────────────────────────────────────────────────────────────────────
 const cauSql: string[] = [];
@@ -128,6 +131,7 @@ before(async () => {
   ];
   for (const [k, s, v] of ten) await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ten', $2, $3, now())`, [k, v, s]);
   await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S16', now())`, [T1, CANH.maToaNguon]);
+  await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S19', now())`, [T2, MA_S19]);
   await sql(`INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')`, [S1, T1]);
   await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S16', now())`, [S1, CANH.maTrucNguon]);
   // Căn: C1 có trục + tầng, C2 không trục, C3 hai nguồn, C4 đã gộp vào C1.
@@ -345,6 +349,91 @@ test("PB6-AC-10 cloud và lỗi", async () => {
   } finally {
     await sql(`ALTER TABLE areas_pb6_tam RENAME TO areas`);
   }
+});
+
+// ── PB17 (data-api-property-khong-doc-source-registry): Property không đọc source_registry ─────────────────────────────
+// Bảng tầng A ấy vắng hoặc 0 dòng ở cloud (leak gate của sync-cloud). Ma trận viết trước: 3 trạng thái × 7 lời gọi — kỳ vọng
+// = kết quả trạng thái «có» trên main (ca PB6-AC-3, AC-4 đã ký) + lời gọi S19. Ca gom mọi ô lệch rồi fail một lần; thông
+// điệp ghim «PB17 ô <trạng thái>: <lời gọi> <nhận> ≠ <kỳ vọng>» để probe chiều đỏ (pha.mjs) đọc.
+const SCNA = "SOURCE_CODE_NOT_ACCEPTED";
+type Mong = { status: number; code?: string; keys?: string[]; unit?: string };
+const traQ = (p: string, b: string, u: string) =>
+  `/v1/properties/lookup?project=${encodeURIComponent(p)}&building=${encodeURIComponent(b)}&unitNumber=${encodeURIComponent(u)}`;
+const LOI_GOI = (): [string, string, Mong][] => [
+  ["liet-id", `/v1/properties?project=${duAnId}`, { status: 200, keys: [T1, T2, T3] }],
+  ["tra-c1", traQ(DU_AN, "Tháp A", CANH.maC1), { status: 200, unit: C1 }],
+  ["tra-c3-s08", traQ(DU_AN, "Tháp A", CANH.maC3s08), { status: 200, unit: C3 }],
+  ["tra-ma-can", traQ(DU_AN, "Tháp A", `${CANH.duAnNguon}/${CANH.maC1}`), { status: 400, code: SCNA }],
+  ["tra-ma-toa", traQ(DU_AN, CANH.maToaNguon, CANH.maC1), { status: 400, code: SCNA }],
+  ["liet-ma-toa", `/v1/properties?project=${encodeURIComponent(CANH.maToaNguon)}`, { status: 400, code: SCNA }],
+  ["liet-ma-s19", `/v1/properties?project=${encodeURIComponent(MA_S19)}`, { status: 400, code: SCNA }],
+];
+const moTaMong = (m: Mong) => (m.code ? `${m.status} ${m.code}` : m.keys ? `${m.status} [${m.keys.join(",")}]` : `${m.status} ${m.unit}`);
+function moTaNhan(r: { status: number; than: Record<string, any> }, m: Mong): string {
+  if (m.code) return `${r.status} ${r.than?.error?.code ?? "-"}`;
+  if (m.keys) return `${r.status} [${((r.than?.data ?? []) as any[]).map((d) => d.buildingKey).join(",")}]`;
+  return `${r.status} ${r.than?.meta?.total === 1 ? r.than.data[0]?.unitKey : `total=${r.than?.meta?.total ?? "-"}`}`;
+}
+async function oLech(nhan: string, loiGoi: [string, string, Mong][], lech: string[]): Promise<number> {
+  for (const [ten, duong, m] of loiGoi) {
+    const r = await goi(duong);
+    const a = moTaNhan(r, m), b = moTaMong(m);
+    if (a !== b) lech.push(`${nhan}: ${ten} ${a} ≠ ${b}`);
+  }
+  return loiGoi.length;
+}
+
+test("PB17-AC-1 ba trạng thái source_registry", async () => {
+  const lech: string[] = [];
+  let so = 0;
+  xoaBoNhoProperty();
+  so += await oLech("PB17 ô co", LOI_GOI(), lech);
+  await sql(`ALTER TABLE source_registry RENAME TO source_registry_pb17_tam`);
+  try {
+    xoaBoNhoProperty();
+    so += await oLech("PB17 ô vang", LOI_GOI(), lech);
+    await sql(`CREATE TABLE source_registry (LIKE source_registry_pb17_tam INCLUDING ALL)`);
+    xoaBoNhoProperty();
+    so += await oLech("PB17 ô rong", LOI_GOI(), lech);
+  } finally {
+    await sql(`DROP TABLE IF EXISTS source_registry`);
+    await sql(`ALTER TABLE source_registry_pb17_tam RENAME TO source_registry`);
+    xoaBoNhoProperty();
+  }
+  assert.equal(so, 21, "PB17-AC-1 số ô ≠ 21");
+  assert.deepEqual(lech, [], `PB17-AC-1 ${lech.length} ô lệch:\n${lech.join("\n")}`);
+});
+
+test("PB17-AC-2 đệm không giữ danh sách rỗng", async () => {
+  const lech: string[] = [];
+  const ds = LOI_GOI();
+  const lietMaToa = ds.find((x) => x[0] === "liet-ma-toa")!;
+  const traC1 = ds.find((x) => x[0] === "tra-c1")!;
+  await sql(`ALTER TABLE registry_aliases RENAME TO registry_aliases_pb17_tam`);
+  try {
+    await sql(`CREATE TABLE registry_aliases (LIKE registry_aliases_pb17_tam INCLUDING ALL)`);
+    xoaBoNhoProperty();
+    const r0 = await goi(lietMaToa[1]);
+    if (r0.status !== 200 || r0.than?.meta?.total !== 0) lech.push(`PB17 danh bạ rỗng: liet-ma-toa ${r0.status} total=${r0.than?.meta?.total}`);
+    await sql(`INSERT INTO registry_aliases SELECT * FROM registry_aliases_pb17_tam WHERE object_key LIKE $1`, [`%01PB6${HAT}%`]);
+    await oLech("PB17 đệm giữ danh sách rỗng", [lietMaToa, traC1], lech);
+  } finally {
+    await sql(`DROP TABLE IF EXISTS registry_aliases`);
+    await sql(`ALTER TABLE registry_aliases_pb17_tam RENAME TO registry_aliases`);
+    xoaBoNhoProperty();
+  }
+  assert.deepEqual(lech, [], `PB17-AC-2 ${lech.length} ô lệch:\n${lech.join("\n")}`);
+});
+
+test("PB17-AC-3 danh sách từ registry_aliases, không đọc source_registry", async () => {
+  xoaBoNhoProperty();
+  const r = await goi(LOI_GOI().find((x) => x[0] === "liet-ma-toa")![1]);
+  const cauDs = r.sql.filter((q) => /registry_aliases/.test(q) && /DISTINCT\s+source/i.test(q) && /kind\s*=\s*'ma_nguon'/.test(q));
+  const doc = cauSql.filter((q) => q.includes("source_registry"));
+  const lech: string[] = [];
+  if (doc.length > 0) lech.push(`PB17 route đọc source_registry: ${doc.length} câu`);
+  if (cauDs.length !== 1) lech.push(`PB17 bộ ghi không thấy câu lấy danh sách (${cauDs.length} câu)`);
+  assert.deepEqual(lech, [], lech.join("\n"));
 });
 
 test("PB6-AC-6 đối chứng vùng soát openapi: khoá cấm trong lược đồ Property thì đỏ, trong Listing thì không", () => {
