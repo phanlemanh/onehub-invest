@@ -1,0 +1,60 @@
+schema_version: 1
+feature_slug: tin-rao-doi-chieu-mot-anh-chup
+# E1–E4, E6 chạy chung một lệnh (tir_mot_anh: cụm PostGIS dùng một lần, tệp ca «TRMA-AC-n»). E5 và E7 chạy trên DB máy thu
+# (tir_doi_chieu: tệp E4b; tir_mot_anh_may_thu: tệp ca TRMA). Vòng 2: ca TRMA và trần của ảnh chụp tách khỏi tệp E4b (SCB-AC-2).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.tir_mot_anh
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts, app/tests/tin-rao-doi-chieu.test.tsx]
+    expected: "exit 0; ca 'TRMA-AC-1 ghi chen giữa hai phép đếm' ok — trong cùng ca: đối chứng cách cũ lệch {total: 1, withPhone: 1}, chiều đỏ tự động READ COMMITTED ném '_kv sale: total lệch đếm độc lập', ảnh chụp REPEATABLE READ không lệch, sau giao dịch thấy thêm đúng 1 ở total và withPhone; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.tir_mot_anh
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts, app/tests/tin-rao-doi-chieu.test.tsx]
+    expected: "exit 0; ca 'TRMA-AC-2 lệch thật một dòng vẫn đỏ' ok — câu đếm chuẩn không ném, câu đếm bỏ một tin ném khớp '_kv sale: total lệch đếm độc lập' với actual − expected = 1, câu đếm có số bỏ một tin có số ném khớp '_kv sale: withPhone lệch đếm độc lập' với actual − expected = 1; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.tir_mot_anh
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts, app/tests/tin-rao-doi-chieu.test.tsx]
+    expected: "exit 0; ca 'TRMA-AC-3 giao dịch chỉ đọc và ngắn' ok — ghi bị từ chối 25006; trong ảnh chụp repeatable read, lock_timeout 30s, statement_timeout 1min, pool trỏ client; xong và ném đều trả pool gốc, client read committed; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.tir_mot_anh
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts, app/tests/tin-rao-doi-chieu.test.tsx]
+    expected: "exit 0; ca 'TRMA-AC-4 ca E4b so cặp đếm qua doiChieuDem' ok — thân E4b qua doiChieuDem, bản phá đỏ 'E4B KHONG QUA ANH CHUP', chuỗi không có ca đỏ 'KHONG CAT DUOC'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.tir_doi_chieu
+    paths: [app/tests/tin-rao-doi-chieu.test.tsx, app/tests/helpers/doi-chieu-dem.ts]
+    expected: "exit 0; trên DB máy thu: 'E4b đối chiếu DB máy thu' ok (bốn dòng '<thị trường> <loại>: total … · có số … · ảnh chụp <ms> ms', mỗi số ms dưới 60000, không dòng 'ANH CHUP QUA LAU'), 'E4B-AC-4' ok, 'E4B-AC-3' ok, 'E4B-AC-7' ok; tệp không còn ca TRMA (chúng ở tệp riêng, xem E7)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.tir_mot_anh
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts, app/tests/tin-rao-doi-chieu.test.tsx]
+    expected: "exit 0; ca 'TRMA-AC-5 rào DB thử' ok — bảng năm URL viết trước, năm assert khớp (hai URL oneinvest chung bị chặn, ba URL oneinvest_<…> được ghi; thông điệp đỏ ghim 'rào sai cho <host>'), bảng chạy trên chính hàm lyDoDbThu, tệp E4b dựng DB_THU từ hàm ấy và không còn regex rào viết lại, lý do bỏ qua khớp đúng một trong hai câu đã khai"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.tir_mot_anh_may_thu
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts]
+    expected: "exit 0; trên DB máy thu (DATABASE_URL mặc định): ca TRMA-AC-1, TRMA-AC-2, TRMA-AC-3 SKIP 'cần DATABASE_URL trỏ DB thử' (không ghi gì lên DB máy thu); TRMA-AC-4, TRMA-AC-5 ok; pass 2, skipped 3, fail 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

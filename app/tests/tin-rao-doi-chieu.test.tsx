@@ -7,22 +7,18 @@ import { join } from "node:path"
 import { after, test } from "node:test"
 import pg from "pg"
 
-import { OFFER_RECENT_DAYS, OFFER_RENT_MAX_VND, OFFER_RENT_MIN_VND, OFFER_SALE_MIN_VND, OFFER_SORTS, parseOfferFilters, type OfferSort, type PublicOffer } from "../src/lib/offers-filters"
+import { OFFER_RECENT_DAYS, OFFER_SALE_MIN_VND, OFFER_SORTS, type OfferSort, type PublicOffer } from "../src/lib/offers-filters"
 import { getOfferPhone, getPublicOffers } from "../src/lib/offers-public"
 import { pool } from "../src/lib/db"
 import { guardValues, tokensFromEntries } from "../../pipeline/lib/tier-a-guard.mjs"
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs"
 import { maskedSourceExpr } from "../../pipeline/sync-cloud.mjs"
 import { boQuaTrongSuiteChung } from "./helpers/suite-chung"
+import { doiChieuDem, filters, HIEN, lyDoDbThu } from "./helpers/doi-chieu-dem"
 
 const DB = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest"
-const HIEN = `o.kind = $1 AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0
-  AND o.area_id IS NOT NULL AND o.source NOT IN ('S02', 'S08') AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'
-  AND (o.kind <> 'sale' OR o.price_vnd >= ${OFFER_SALE_MIN_VND})
-  AND (o.kind <> 'rent_lt' OR (o.price_vnd >= ${OFFER_RENT_MIN_VND} AND o.price_vnd < ${OFFER_RENT_MAX_VND}))`
 const THI_TRUONG = ["vn-hanoi", "vn-hcmc"]
 const LOAI = ["sale", "rent_lt"]
-const filters = (qs: string) => parseOfferFilters(new URLSearchParams(qs))
 
 // Chờ khoá quá lâu thì đỏ rõ ràng, không treo. DB dùng chung với lượt chạy đêm và suite khác.
 const LOCK_TIMEOUT = "SET lock_timeout = '30s'"
@@ -59,8 +55,8 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
     process.exit(1)
   }
   try {
-    // Không mở giao dịch: c giữ khoá đọc trong lúc chờ pool.query, DDL xếp hàng giữa hai bên thì cả ba treo và Postgres không
-    // thấy deadlock. Từng câu tự nhả khoá; READ ONLY đặt theo phiên.
+    // Ngoài cặp đếm không mở giao dịch: c giữ khoá đọc trong lúc chờ pool.query, DDL xếp hàng giữa hai bên thì cả ba treo và
+    // Postgres không thấy deadlock. Cặp đếm đi qua doiChieuDem (một kết nối, một ảnh chụp). READ ONLY đặt theo phiên.
     await c.query(LOCK_TIMEOUT)
     await c.query("SET default_transaction_read_only = on")
     const { entries, tokens } = await napDanhSachChe(c)
@@ -69,15 +65,8 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
 
     for (const tt of THI_TRUONG) {
       for (const kind of LOAI) {
-        const dk = `${HIEN} AND (a.id = $2 OR a.parent_id = $2)`
-        const { rows: [doc] } = await c.query(
-          `SELECT count(*)::int AS total, count(o.seller_phone)::int AS co_so FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${dk}`,
-          [kind, tt],
-        )
-        const dau = await getPublicOffers(tt, filters(`kind=${kind}`))
-        assert.equal(dau.total, doc.total, `${tt} ${kind}: total lệch đếm độc lập`)
-        assert.equal(dau.withPhone, doc.co_so, `${tt} ${kind}: withPhone lệch đếm độc lập`)
-        console.log(`${tt} ${kind}: total ${doc.total} · có số ${doc.co_so}`)
+        const { doc, ms } = await doiChieuDem(c, tt, kind)
+        console.log(`${tt} ${kind}: total ${doc.total} · có số ${doc.co_so} · ảnh chụp ${ms.toFixed(0)} ms`)
 
         // Duyệt tới trần.
         const gap: PublicOffer[] = []
@@ -300,7 +289,7 @@ test("E4B-AC-7 khối đo thời gian của E4b giống hệt bản trước vò
 // ---- ca-doi-chieu-tin-rao-nap-co-khop-cum: thước và sản phẩm đọc cùng một danh sách che ----
 // Chỉ trên DB thử, trong BEGIN…ROLLBACK, pool của app trỏ vào client giao dịch. Nguồn giả S90, tên giả hai từ khai cờ khớp
 // nguyên cụm (cùng hình dạng dòng S16 sau che-ten). Không đọc, không in tên nguồn thật.
-const DB_THU = /\/oneinvest_[a-z0-9_]+$/.test(DB) ? false : "cần DATABASE_URL trỏ DB thử"
+const DB_THU = lyDoDbThu(DB)
 const MIG = (f: string) => readFileSync(join(import.meta.dirname, "../../db/migrations", f), "utf8")
 const TEN_GIA = "Lumora Thịnh"
 const TAG = `tdc_${process.pid}`

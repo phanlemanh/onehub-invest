@@ -54,7 +54,37 @@ export type DealChiTiet = {
   soTin?: number;
   /** Mặt bằng S03 so S06 của nhóm cấp dự án (CG15, project_source_baseline — chỉ máy thu); chỉ tin S03 cấp dự án, null khi không có. */
   matBang?: MatBang | null;
+  /** Khoảng giá/m² suy ra cho tin thiếu m² (CG16, offer_inferred_price_range — chỉ máy thu); null khi tin có m² thật hay không có dải. */
+  khoangSuyRa?: KhoangSuyRa | null;
 };
+
+/**
+ * Một dòng offer_inferred_price_range (CG16): Khoảng giá/m² = giá ÷ [p90, p10] của dải dự án × PN; nhóm so cấp dự án × PN dựng từ m²
+ * thật. `nhan` = «gia-tot-suy-ra» khi đầu đắt đạt ngưỡng Căn giá tốt và kiểm ngược đang bật; tin thuê không bao giờ có nhãn.
+ */
+export type KhoangSuyRa = {
+  low: number;
+  high: number;
+  areaP10: number;
+  areaP90: number;
+  areaN: number;
+  pnNhom: number | null;
+  n: number | null;
+  trungVi: number | null;
+  p20?: number | null;
+  /** % dưới trung vị ở đầu đắt của khoảng. */
+  duoiPct: number | null;
+  nhan: string | null;
+  lyDo: string | null;
+  canXacMinh?: boolean;
+  bedrooms?: number | null;
+  kind?: string | null;
+  /** Tên dự án của dải và nhóm so (asset_nodes.name). */
+  tenDuAn?: string | null;
+};
+
+/** Dòng kiểm ngược mới nhất (inferred_label_backtest, CG16): nhãn suy ra bật hay tắt ở lượt chấm gần nhất. */
+export type TrangThaiSuyRa = { bat: boolean; doDungPct: number | null; nGan: number; at: string };
 
 /** Một dòng project_source_baseline (CG15): đếm theo căn (phiếu), trung vị theo thước của nhóm. */
 export type MatBang = {
@@ -124,7 +154,15 @@ export type HangGia = {
 };
 
 /** Nhãn hạng trên trang (CONTEXT.md «Rẻ trong phường»; «Giá tốt» từ cấp dự án — CG10). */
-export const NHAN_HANG: Record<string, string> = { "re-trong-phuong": "Rẻ trong phường", "gia-tot": "Giá tốt" };
+export const NHAN_HANG: Record<string, string> = {
+  "re-trong-phuong": "Rẻ trong phường",
+  "gia-tot": "Giá tốt",
+  "gia-tot-suy-ra": "Giá tốt · suy ra",
+};
+/** Mã nhãn của tin thiếu m² đạt ngưỡng ở đầu đắt của Khoảng giá/m² (CG16, CONTEXT.md «Giá tốt · suy ra»). */
+export const NHAN_SUY_RA = "gia-tot-suy-ra";
+/** Thước của dòng suy ra trong bước đọc nhẹ danh sách (CG16): khác «gia-m2» để `thieuGi` không coi là có thước phường. */
+export const THUOC_SUY_RA = "gia-m2-suy-ra";
 export const CHU_CAN_XAC_MINH = "Cần xác minh";
 
 /** Chữ của từng mã lý do trong offer_price_rank.ly_do (420_price_rank.sql); mã lạ → `CHU_LY_DO_LA`. */
@@ -161,9 +199,16 @@ export const soPct = (pct: number): string => String(Number(Math.abs(pct).toFixe
 
 /** Cùng điều kiện với WHERE của `dealsSql`; `quaHan` do SQL tính vì mốc 45 ngày theo giờ DB. */
 export function lyDoRoi(
-  d: Pick<DealChiTiet, "discountPct" | "medianPerm2"> & { propertyType?: string | null; rank?: HangGia | null },
+  d: Pick<DealChiTiet, "discountPct" | "medianPerm2"> & {
+    propertyType?: string | null;
+    rank?: HangGia | null;
+    khoangSuyRa?: Pick<KhoangSuyRa, "nhan" | "duoiPct"> | null;
+  },
   quaHan: boolean,
 ): string | null {
+  // CG16: tin mang «Giá tốt · suy ra» ở trong danh sách khi mức ở đầu đắt trong 5–50% và còn trong hạn — như căn có hạng.
+  const k = d.khoangSuyRa;
+  if (k?.nhan === NHAN_SUY_RA && !quaHan && k.duoiPct !== null && k.duoiPct >= NGUONG_VAO_PCT && k.duoiPct <= NGUONG_LOAI_PCT) return null;
   // CG9: có hạng tính sẵn thì lý do đọc từ bảng — tin không chấm mang mã lý do, tin có số mà không nhãn nói vì sao.
   if (d.rank) {
     const r = d.rank;
@@ -212,6 +257,28 @@ export function cauHang(d: Pick<DealChiTiet, "propertyType"> & { rank?: HangGia 
   if (r.label) phan.push(`nằm trong 20% rẻ nhất — ${NHAN_HANG[r.label] ?? r.label}`);
   if (r.needsVerification) phan.push(`rẻ quá ${NGHI_NGO_PCT}% nên mang nhãn «${CHU_CAN_XAC_MINH}»: gọi xác minh trước khi tin`);
   return `${phan.join(", ")}.`;
+}
+
+/** Một đầu của Khoảng giá/m²: tròn triệu «tr»; dưới một triệu (giá thuê) «nghìn», như `chuGiaM2`. */
+const dauKhoang = (v: number, nghin: boolean): string => (nghin ? fmtInt(v / 1e3) : fmtInt(v / 1e6));
+/** Khoảng giá/m² suy ra (CG16): «45–60 tr/m² · suy ra»; đầu đắt dưới một triệu thì cả khoảng ghi «nghìn/m²». */
+export function chuKhoangGiaM2(k: { low: number; high: number }): string {
+  const nghin = k.high < 1e6;
+  return `${dauKhoang(k.low, nghin)}–${dauKhoang(k.high, nghin)} ${nghin ? "nghìn/m²" : "tr/m²"} · suy ra`;
+}
+/** Dải m² của khoảng (CG16): «≈ 68–92 m² · suy ra · dự án × 2 PN, 40 căn». */
+export function chuDaiSuyRa(k: Pick<KhoangSuyRa, "areaP10" | "areaP90" | "areaN"> & { bedrooms?: number | null; pnNhom?: number | null }): string {
+  const pn = k.bedrooms ?? k.pnNhom ?? null;
+  return `${chuDaiM2({ p10: k.areaP10, p90: k.areaP90 })} · dự án${pn !== null ? ` × ${pn} PN` : ""}, ${fmtInt(k.areaN)} căn`;
+}
+/** Câu chứng minh của nhãn «Giá tốt · suy ra» (CG16): đầu đắt của khoảng (giá ÷ p10 — căn nhỏ nhất của dải) vẫn trong 20% thấp nhất
+ * của dự án. Chữ khớp từng chữ câu trong CONTEXT.md mục «Giá tốt · suy ra». */
+export function cauSuyRa(k: Pick<KhoangSuyRa, "nhan">): string | null {
+  return k.nhan === NHAN_SUY_RA ? "Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án" : null;
+}
+/** Câu khi lượt kiểm ngược mới nhất tắt nhãn suy ra (CG16): «Nhãn suy ra đang tắt: kiểm ngược 87% < 90%». */
+export function chuNhanTat(t: Pick<TrangThaiSuyRa, "doDungPct">): string {
+  return `Nhãn suy ra đang tắt: kiểm ngược ${t.doDungPct === null ? "—" : soPctVi(t.doDungPct)}% < 90%`;
 }
 
 /** Dải m² suy ra (CG10): «≈ a–b m² · suy ra», a, b = p10, p90 làm tròn. */
@@ -348,6 +415,8 @@ export type TrangDeal = {
   cay: NutViTri[];
   /** Số căn cùng tiêu chí và số căn cùng phường của từng căn trên trang, đếm trên toàn tập đã lọc (CG17). */
   cungTieuChi?: Record<string, CungTieuChi>;
+  /** Dòng kiểm ngược mới nhất của nhãn suy ra (CG16); null ở cloud hay khi chưa có lượt. */
+  suyRa?: TrangThaiSuyRa | null;
 };
 
 /** Biên diện tích của «căn cùng tiêu chí»: ±25% quanh căn đang xem. */
