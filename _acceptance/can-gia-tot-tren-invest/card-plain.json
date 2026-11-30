@@ -1,48 +1,5 @@
 {
-  "feature_plain": "Nhà đầu tư mở trang Bán hay Cho thuê trên Invest và thấy căn nào rẻ hơn hẳn các căn cùng dự án (S03 và S06), mỗi căn ghi «so với N căn ở dự án X, thấp hơn trung vị Y%» và «Chưa xác minh».",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ gắn nhãn «Giá tốt», dòng lý do và «Chưa xác minh» lên thẻ của mọi căn giá tốt cấp dự án, ở cả danh sách thường; tin khác và thứ tự danh sách thường không đổi."},
-    {"id": "AC-2", "p": "Sẽ thêm công tắc «Chỉ căn giá tốt (N)»: bật lên chỉ còn căn giá tốt, số trên công tắc bằng số căn trong danh sách, các bộ lọc khác vẫn áp."},
-    {"id": "AC-3", "p": "Sẽ xếp tin «Cần xác minh» (rẻ hơn trung vị quá 35%) sau mọi căn khác, với mọi kiểu sắp, kèm nhãn «Cần xác minh» có lời giải thích."},
-    {"id": "AC-5", "p": "Sẽ gom tin cùng người bán, cùng dự án, cùng cỡ thành một thẻ «+N tin tương tự», mở ra thấy đúng các tin còn lại; đi hết các trang không trùng, không sót."},
-    {"id": "AC-6", "p": "Sẽ hiện cùng nhãn và lý do trên Trang tin của căn giá tốt."},
-    {"id": "AC-7", "p": "Sẽ không để lộ SĐT, mã người bán, mã hay tên nguồn trên trang; tin S02, S08 không bao giờ hiện; số vẫn chỉ ra qua «Xem số»."},
-    {"id": "AC-8", "p": "Sẽ có trạng thái trống có nút «Xem tất cả tin» khi thị trường chưa có căn giá tốt, «Xoá bộ lọc» khi lọc rỗng, và chạy như cũ khi DB chưa có bảng hạng."},
-    {"id": "AC-9", "p": "Sẽ thêm thuật ngữ «Chỉ căn giá tốt», «+N tin tương tự» vào từ vựng và mục «Giá tốt» trên trang Phương pháp; chữ trên cổng không có tên nguồn."},
-    {"id": "AC-10", "p": "Sẽ đo số trên công tắc ở năm thị trường × Bán, Cho thuê bằng câu đếm độc lập: trên bản chép máy thu trước gộp, trên cloud sau triển khai."}
-  ],
-  "wont_do": [
-    {"id": "AC-4", "p": "Sẽ KHÔNG hiện tin «Cần xác minh» khi nhà đầu tư bật «Ẩn tin cần xác minh»; tắt đi thì chúng quay về cuối danh sách."},
-    {"id": "OOS-1", "p": "Chưa làm dấu «Đã xác minh» và ngày gọi: đội chưa có kết quả gọi trên cloud (CG5 làm song song)."},
-    {"id": "OOS-2", "p": "Không đưa «Rẻ trong phường», hạng cấp toà/phân khu hay «Giá tốt · suy ra» lên Invest ở hàng này."},
-    {"id": "OOS-3", "p": "Không đổi API dữ liệu, không sửa bước đẩy cloud, không DDL hay index trên cloud, không chữa tốc độ trang Ops."},
-    {"id": "OOS-4", "p": "Không gom ở danh sách thường, không gom nhiều môi giới rao cùng một căn (việc của mốc «một căn một dòng»), không đổi luật chấm hạng."},
-    {"id": "OOS-5", "p": "Không dựng rào trước khi hiện (gọi thử mẫu, giấu tin rẻ quá 35%) — QĐ3 14/11 đã bỏ."}
-  ],
-  "scope_plain": "Phần để lại cho hàng sau, mỗi mục có lý do:",
-  "coverage_plain": [
-    {"i": 0, "p": "Không gian được quét theo ma trận kiểm thử; số trong bảng đếm trên cloud ngày 30/11, chỉ đọc."},
-    {"i": 1, "p": "Tập đếm là tin đang hiện công khai trên Invest; nhãn «giá tốt so với khu» kèm mức chênh trung vị là mẫu chung của ngành."},
-    {"i": 2, "p": "Mẫu tham khảo: Zillow, CarGurus."},
-    {"i": 3, "p": "Bảng trục phủ:"},
-    {"i": 4, "p": "Nguồn × loại tin (AC-1, AC-2): S03 bán 418, S03 thuê 159, S06 bán 395, S06 thuê 1.120 tin giá tốt hiện được."},
-    {"i": 5, "p": "Cấp × nhãn (AC-1): chỉ tin cấp dự án có nhãn «Giá tốt» mới mang Badge; bốn loại còn lại thì không — mỗi loại một ca."},
-    {"i": 6, "p": "Mức dưới trung vị (AC-1, AC-3, AC-4): 1.880 tin 5–35%, 130 tin «Cần xác minh» 35–50%, 82 tin quá 50% (Hỏi-5)."},
-    {"i": 7, "p": "Gom (AC-5): 2.010 tin thành 1.622 dòng; ca khác một khoá thì không gom; ca nhóm lẫn hai mức."},
-    {"i": 8, "p": "Thị trường (AC-2, AC-8, AC-10): năm thị trường, Hải Phòng có 0 căn giá tốt — ca trống."},
-    {"i": 9, "p": "Kiểu sắp (AC-3): năm kiểu sắp, «Cần xác minh» luôn cuối."},
-    {"i": 10, "p": "Màn (AC-1, AC-6, AC-9): Bán/Cho thuê, Trang tin, Phương pháp."},
-    {"i": 11, "p": "Nguồn ẩn (AC-7): tin S02, S08 có nhãn vẫn không hiện."},
-    {"i": 12, "p": "Nơi chạy (AC-8, AC-10): bản chép máy thu trên M5, cloud, DB chưa có bảng hạng."},
-    {"i": 13, "p": "Trạng thái vùng (AC-8): tải, danh sách, trống, lọc rỗng, không bảng hạng, lỗi."},
-    {"i": 14, "p": "Ô bỏ có lý do: «Đã xác minh» và ngày gọi, tin thuê thiếu m² (không lên Invest), cấp toà/phân khu."},
-    {"i": 15, "p": "Không có giả định chưa kiểm."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Việc giấu 82 tin rẻ hơn trung vị quá 50% khỏi cổng công khai bị máy ghi là «đã có căn cứ», trong khi căn cứ chỉ nói về Ops. Đã chuyển thành câu hỏi cho anh (Hỏi-5)."},
-    {"i": 1, "p": "Ca kiểm nhãn đếm sai số tin đạt (ghi ba, đúng là bốn vì tin «Cần xác minh» vẫn là căn giá tốt). Đã sửa."},
-    {"i": 2, "p": "Chưa có luật khi một nhóm gom có cả tin hợp lệ và tin «Cần xác minh»: tin hợp lệ có thể bị kéo xuống cuối hay biến mất. Đã chốt: chọn tin hợp lệ làm đại diện, ẩn lọc trước khi gom; thêm ca kiểm."},
-    {"i": 3, "p": "Nửa cloud của phép đo con số chưa có ca nào. Đã thêm ca đo sau triển khai (không chạy được trước gộp) và sửa chỗ nói nguồn của câu đếm."},
-    {"i": 4, "p": "Hợp đồng chưa liệt các câu hỏi và tiêu chí nào đổi theo lối khác. Đã thêm mục «Câu hỏi ở Cổng Phạm vi»."}
-  ]
+  "feature_plain": "Nhà đầu tư mở trang Bán hay Cho thuê trên Invest thấy căn giá tốt cấp dự án kèm lý do và dấu «Chưa xác minh», lọc được «Chỉ căn giá tốt», gom tin trùng người bán thành «+N tin tương tự», và mọi tin có hạng cấp dự án hiện tên dự án.",
+  "scope_plain": "Các phần dưới đây đã thống nhất để ngoài ở Cổng Phạm vi, không làm trong việc này:",
+  "analyst_plain": ""
 }
