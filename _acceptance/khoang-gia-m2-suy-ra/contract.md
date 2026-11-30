@@ -5,7 +5,7 @@ slug: khoang-gia-m2-suy-ra
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-19
 design_doc: docs/superpowers/specs/2026-11-19-khoang-gia-m2-suy-ra-design.md
@@ -110,3 +110,12 @@ cho căn hộ), số «đủ khi tính suy ra» (DF8). `[GIẢ ĐỊNH]` không 
 - Gần hết nhãn nằm ở hai dự án (Grand Park, Ocean Park 1); độ đúng toàn kho chủ yếu là của hai dự án này.
 - Áp migration và lượt chấm lên DB máy thu đi cùng chữ ký Cổng Bằng chứng theo hồ sơ áp (lệnh áp, số chạy thử, sao lưu, cách lùi,
   lệnh kiểm sau), sau khi PR gộp, từ `main`.
+
+## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: Ảnh bằng chứng E8 của vòng trước còn câu «căn rộng nhất»; ảnh vòng 3 đã chụp lại với câu đúng.
+  - Ngoài-2: «Mức giảm ở đầu đắt» viết số thập phân bằng dấu chấm, chỗ khác trên cùng màn dùng dấu phẩy.
+  - Ngoài-4: Khi nhãn suy ra tắt vì dưới 30 tin gắn, câu giải thích vẫn ghi «kiểm ngược x% < 90%».
+  - Ngoài-5: Ca kiểm HTML dựng trên dữ liệu viết tay, chưa nối đầu ra của bước đọc dữ liệu với bộ vẽ màn.
+  - Ngoài-6: Ca «chiều hai đầu» kiểm hằng số của test và chữ từ điển, không kiểm mã tính đầu đắt.

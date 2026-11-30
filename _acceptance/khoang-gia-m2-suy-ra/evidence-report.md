@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: khoang-gia-m2-suy-ra
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5adb97f42e9e25c65fa1c3ad5acf8f46a5bd1b52
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: khoang-gia-m2-suy-ra
@@ -211,7 +211,7 @@ Round 3. Mọi eval máy xanh; E12 (judgment) còn chờ người quyết ở C�
     - domain-correctness: PASS — Cả bốn ý đều có. CONTEXT.md dòng 413–427 có hai mục đủ nhãn, code, «Slug URL: không có» và _Avoid_ (giá/m² ước, giá/m² trung bình; có thể rẻ, giá tốt ước); định nghĩa nêu dải dự án × PN, đầu đắt = giá ÷ p10, dải dựng từ tin có m² thật, kiểm ngược dưới 90% thì nhãn tự tắt. ROADMAP §3 mục 50 dòng 877–882 ghi «ngoại lệ có tên» của câu «không dùng để chia giá khi chấm giá tốt», dải vẫn không vào thước, hạng phần trăm, offer_price_rank, area_m2. Hàng GC3 trong lo-trinh.json dòng 3221 viết «hiện Khoảng giá/m² có nhãn suy ra», ghi_chu dòng 3233 có «Sửa 20/11». deals-chi-tiet.ts khớp: nhãn «Giá tốt · suy ra», câu chứng minh giống từng chữ CONTEXT.md, định dạng «· suy ra» và ngưỡng 90% cũng khớp.
     - operational-feasibility: PASS — Cả bốn ý đều có. CONTEXT.md có hai mục đủ nhãn, code, «Slug URL: không có», định nghĩa và _Avoid_. ROADMAP §3 mục 50 (dòng 877-882) ghi nhãn riêng là «ngoại lệ có tên» và vẫn cấm dải vào thước, hạng, offer_price_rank, area_m2. cau_giao của GC3 ghi «hiện Khoảng giá/m² có nhãn suy ra», và chữ trong deals-chi-tiet.ts khớp CONTEXT.md.
     - spec-alignment: PASS — Cả bốn ý đều có. CONTEXT.md mục «Khoảng giá/m²» và «Giá tốt · suy ra» đủ nhãn, Code, «Slug URL: không có», định nghĩa (dải dự án × PN, đầu đắt = giá ÷ p10, nhóm dựng chỉ từ tin có m² thật, kiểm ngược dưới 90% thì tự tắt) và dòng _Avoid_. ROADMAP §3 mục 50 ghi «ngoại lệ có tên» và dải vẫn không vào thước, hạng phần trăm, offer_price_rank, area_m2. Hàng GC3 trong lo-trinh.json nói tin hiện «Khoảng giá/m² có nhãn suy ra»; các tệp trong danh sách không cho thấy lịch sử câu «không có giá/m²» cũ. Câu chứng minh trong deals-chi-tiet.ts khớp từng chữ với CONTEXT.md, nhãn «Giá tốt · suy ra» và ngưỡng 90% cũng khớp.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-11-30 — Đạt
 
 ## Known limits
 
