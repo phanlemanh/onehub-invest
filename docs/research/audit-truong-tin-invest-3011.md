@@ -137,13 +137,57 @@ Mỗi lỗ mang đúng một nhãn. «Số tin» là số tin sẽ có thêm th�
 | 5 | (đã có) **AC1 + PB4** ảnh | cloud + màn | T3 | 97.584 | PB4 (kho ảnh riêng), NH2 | có (kho ảnh, sync) | giữ **MS5c**; nhiều tin nhất nhưng công lớn nhất |
 | 6 | **API1** `data-api-truong-vi-tri` | API | T2 | toà 4.734 · tầng 207 · đường 93.574 · số tầng 24.658 · mặt tiền 30.155 · tên dự án 10.645 trên API | PB12 (lớp đường) | không | **MSA** |
 | 7 | **S3D1** `s03-doc-duong-wc` | máy thu | T2 | đường, phòng tắm của S03 (tối đa 3.076; chưa đo được bao nhiêu bài có nêu) | PL13 (bộ đọc) | không | gộp vào PL13 / **MS3** nếu PL13 còn mở; nếu không thì để sau MS5c |
+| 8 | **VT2** `vi-tri-ke-thua-danh-ba` | màn (đọc danh bạ trên cloud) | T2 | địa chỉ và toạ độ dự án trên tin: 2.421 hôm nay, tối đa ~11.700 khi danh bạ đủ địa chỉ S07, S08 | VT1 (bảng gắn tin lên cloud), DN4 (danh bạ lên cloud), DA11, DA15 (địa chỉ dự án thành phát biểu) | có, qua VT1 và DN4; VT2 tự nó không thêm DDL | **MS5b**, cạnh DA13 (trang dự án dùng chung khối địa chỉ) |
 
 VT0 và HG1 không cần DDL và đổi số trên màn nhiều nhất trên mỗi đơn vị công: 10.645 và 98.693 tin, chỉ chạm màn Invest. TS1 cho
 số lớn kế tiếp nhưng cần lời riêng của Mạnh cho DDL cloud. VT1 cho ít tin hơn nhưng là móng của PL37 và của MS3 trên Invest.
 
+### 3c. Vị trí kế thừa từ danh bạ (Mạnh 30/11)
+
+Nguyên tắc: **vị trí của tin không đọc từ chữ bài, mà kế thừa từ danh bạ.** Tin chỉ cần gắn đúng vào nút sâu nhất biết được
+(căn, toà, phân khu, dự án). Địa chỉ (số nhà, đường), toạ độ và phường đi theo danh bạ, mỗi giá trị kèm nguồn công bố (thông
+tin dự án là công khai, ROADMAP §3 mục 38). Khi hiện, Trang tin ghép hai phần: «Toà · Dự án · số nhà, đường, phường», ghi
+«theo danh bạ».
+
+```
+Tin ──gắn──▶ Căn ──thuộc──▶ Toà ──thuộc──▶ (Phân khu) ──thuộc──▶ Dự án
+                               │                                    │
+                        toạ độ toà (nếu có)         địa chỉ (số nhà, đường), toạ độ, phường
+```
+
+- Việc của tin chỉ là gắn. S03 gắn theo tên toà, dự án trong bài và quy ước nhóm; S06 gắn theo mã dự án của nguồn.
+- Việc của danh bạ là giữ địa chỉ và toạ độ cho dự án và toà. Sửa ở danh bạ thì mọi tin gắn vào đổi theo.
+- Không đụng luật giấu số nhà của tin nhà riêng (FRAMING §3.3): số nhà hiện ra là của dự án, không phải của căn.
+- Kèm theo là phép soát gắn sai: phường của tin so với phường của dự án. Hôm nay 233 / 8.754 tin S06 đã gắn dự án nằm khác
+  phường của dự án (2,7%), một danh sách soát rẻ, không cần đọc chữ bài. Với S03 phép soát này yếu (66 / 8.369), vì phường
+  của tin S03 phần lớn suy từ chính dự án.
+
+**Hôm nay đường này cho được bao nhiêu (tin hiện được):**
+
+| | Tin có dự án | Tin nhận địa chỉ, toạ độ dự án qua danh bạ |
+|---|---|---|
+| S03 | 3.034 (9 dự án) | 2.104 (69%): 5 / 9 dự án có địa chỉ |
+| S06 | 8.692 (334 dự án) | 317 (4%): 6 / 334 dự án có địa chỉ |
+| Toà | 1.278 tin S03 gắn toà | 0: 937 toà, chưa toà nào có toạ độ hay địa chỉ; lùi về toạ độ dự án |
+
+Chỗ hở nằm ở danh bạ, không ở tin:
+- Danh bạ có 660 dự án, 490 dự án có phường. Bảng chuẩn (dự án, toà, phát biểu thuộc tính) chưa có cột toạ độ hay địa chỉ.
+  Toạ độ chỉ lấy được qua bản thô S08 nối vào: 154 dự án.
+- S08 có địa chỉ cho 732 dự án và toạ độ cho 719, nhưng mới 159 dự án nối vào danh bạ (bảng nối: 159 «nối», 18 «chưa nối»).
+- S07 có địa chỉ và toạ độ cho 112 dự án, chưa dự án nào vào bảng nối (DA11).
+
+**Vì sao không gắn thẳng tin theo toạ độ của tin:** toạ độ S06 là điểm làm tròn. 61% tin S06 dùng chung một điểm với từ 20 tin
+trở lên. Thử trên 318 tin căn hộ đã gắn đúng dự án có điểm: 47 tin (15%) nằm trong 300 m quanh điểm dự án, trung vị cách
+1.022 m. Khớp tên đường của tin với địa chỉ dự án cũng yếu: 18 / 258 (7%). Toạ độ và đường của tin vì vậy chỉ đáng làm bộ
+lọc ứng viên và phép soát, không làm căn cứ gắn. S03 không có toạ độ và không có đường.
+
+Hàng: **VT2** (bảng 3b, thứ tự 8). Phần dữ liệu đã có hàng: DA11 (địa chỉ S07), DA15 (kho thuộc tính dự án), DN4 (danh bạ lên
+cloud), DA13 (trang dự án). Đề xuất thêm vào hợp đồng DA15: địa chỉ và toạ độ dự án, toà là field bắt buộc khai, tra RESO trước
+(ADR-0011). Phép soát 233 tin khác phường là việc nhỏ, gộp được vào DA14 (chỉ số mức gắn) hoặc DA7.
+
 ## 4. Việc cần Mạnh quyết ở cổng
 
-1. **Cổng Đáng cho bốn hàng mới:** VT0, HG1, TS1, VT1 (API1, S3D1 là hàng nền, giám sát xếp).
+1. **Cổng Đáng cho năm hàng mới:** VT0, HG1, TS1, VT1, VT2 (API1, S3D1 là hàng nền, giám sát xếp).
 2. **Chính sách hiện (Cổng Phạm vi của HG1):** hiện câu hạng giá «so với N căn» cho **mọi** tin trên Trang tin, hay chỉ cho tin
    máy chấm giá tốt (CG7)? Tin giá cao hơn trung vị có hiện «cao hơn X%» không?
 3. **DDL và ghi cloud:** (a) VT1: ba bảng `offer_project`, `offer_building`, `offer_unit` trên cloud, thêm vào FILL; (b) TS1: cột
@@ -151,6 +195,8 @@ số lớn kế tiếp nhưng cần lời riêng của Mạnh cho DDL cloud. VT1
 4. **Chính sách toạ độ tin rao (L13):** giữ ở máy thu (vì toạ độ có thể lộ số nhà, trái FRAMING §3.3), hay cho lên cloud ở mức
    làm tròn cho bản đồ khu?
 5. **Thứ tự trong MS5a:** chèn VT0 và HG1 cạnh CG7, và VT1 trước PL37. Việc này làm MS5a dài thêm hai hàng T2 và một hàng T3.
+6. **Cổng Đáng cho VT2 và bổ sung hợp đồng DA15:** vị trí của tin kế thừa từ danh bạ (địa chỉ, toạ độ dự án và toà là field
+   của danh bạ), hiện trên Trang tin với nhãn «theo danh bạ».
 
 ## 5. Chưa đo được
 
@@ -236,3 +282,21 @@ SELECT count(*), count(*) FILTER (WHERE last_seen >= now()-interval '30 days'), 
 `property_legal_document`, `floornumber`, `block`, `unitnumber`, `apartment_type`, `property_status`, `projectid`,
 `number_of_images > 0`. Tên bảng stg ở bản tại máy (tầng A theo tên). Kết quả: 95.616 / 95.616 khớp; nội thất 44.586; pháp lý
 39.066; hướng 12.616; ban công 3.219; tầng 3.757; toà 2.767; mã căn 2.556; kiểu căn 25.650; tình trạng 3.053; mã dự án nguồn 13.512.
+
+**P6. Vị trí kế thừa từ danh bạ (máy thu):**
+
+```sql
+-- nút dự án có địa chỉ, điểm qua bản thô S08 đã nối
+WITH pa AS (SELECT pl.asset_node_id nut, bool_or(s.project_address IS NOT NULL) co_dc, bool_or(s.point_lat IS NOT NULL) co_diem
+  FROM project_links pl JOIN (SELECT DISTINCT ON (project_id::text) project_id::text pid, project_address, point_lat
+    FROM stg_s08_project ORDER BY project_id::text, fetched_at DESC) s ON s.pid = pl.source_project_id
+  WHERE pl.source='S08' AND pl.status='noi' GROUP BY 1)
+SELECT v.source, count(*), count(*) FILTER (WHERE pa.co_dc), count(DISTINCT p.project_node_id),
+       count(DISTINCT p.project_node_id) FILTER (WHERE pa.co_dc)
+FROM v JOIN offer_project p ON p.offer_id=v.offer_id AND p.status='mot_du_an' LEFT JOIN pa ON pa.nut=p.project_node_id GROUP BY 1;
+-- khác phường: o.area_id <> ALL(asset_nodes.area_ids) trên tin đã gắn dự án
+-- khoảng cách: st_distance(điểm tin, điểm dự án S08) trên tin S06 căn hộ đã gắn; điểm chung: GROUP BY latitude, longitude HAVING count(*) >= 20
+```
+
+Kết quả: S03 3.034 / 2.104 / 9 / 5; S06 8.692 / 317 / 334 / 6; khác phường S06 233 / 8.754, S03 66 / 8.369; 318 tin có điểm,
+47 trong 300 m, trung vị 1.022 m; khớp đường 18 / 258; 61% tin S06 ở điểm chung từ 20 tin.
