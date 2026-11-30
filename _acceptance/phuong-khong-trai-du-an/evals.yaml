@@ -1,0 +1,73 @@
+schema_version: 1
+feature_slug: phuong-khong-trai-du-an
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-1 chạy (không skip) trên DB thử của lượt: tỉnh P, Q, phường W1 ∈ P, G ∈ Q, dự án D area_ids=[W1], bài S03 có phát biểu project_node_id=D sinh như DA9 và phát biểu kế thừa sinh bằng phuong-tu-du-an --ghi (không chèn tay); sau resolve_offer_fields: cột = W1, field_provenance->'area_id' khớp đúng {method registry_inherit, tier inferred, nguon du-an-trai-tinh, goc G, v W1, ly_do trai-tinh-du-an}. Chiều đỏ cùng fixture: thân 102 (143 rỗng), không giữ nhãn ở bước dựng field_provenance, hàm mới gọi sau 102 → ghim «PKT-AC-1 phường trái tỉnh còn trên cột»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-2 chạy, ma trận viết trước G {phường ∈ Q, tỉnh Q} × dự án {một tỉnh P (hai phường), hai tỉnh P và R} không phường kế thừa: cột = {P, P, NULL, NULL}, nhãn ly_do trai-tinh-du-an với v = {P, P, null, null} và goc = G; thêm ca G phường ∈ Q + dự án một tỉnh P có HAI phường kế thừa khác nhau: cột = P, ghim «PKT-AC-2 trái tỉnh hai kế thừa không về tỉnh». Chiều đỏ: đột biến bỏ nhánh «về tỉnh dự án» → ghim «PKT-AC-2 tin trái tỉnh không về tỉnh dự án»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, db/migrations/102_*.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-3 chạy, ma trận viết trước các tin không trái tỉnh: {phường cùng tỉnh khác W1, tỉnh đúng + một W1, tỉnh đúng + hai phường kế thừa, G trống + không phường kế thừa, G trống + hai phường kế thừa, G trống + một W1, không dự án + G khác tỉnh, hai dự án gốc, dự án không khai area_ids, dự án trải hai tỉnh P và R với G là phường thuộc R, tin S06 khác tỉnh dự án}; chạy chuỗi migration có 143 và chuỗi dừng ở luật 102 (143 rỗng) trên hai DB thử cùng dữ liệu: tập (offer_id, area_id, field_provenance->'area_id') bằng nhau cho đủ 11 tin; ba ca G trống có ghim riêng «PKT-AC-3 tin G trống bị coi là trái tỉnh». Đối chứng dương: ít nhất một tin của ma trận AC-1 khác giữa hai thân. Chiều đỏ: đột biến so phường thay vì tỉnh cha → ghim «PKT-AC-3 tin cùng tỉnh bị đổi»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-4 chạy: sau lượt AC-1/AC-2, rút project_node_id của tin A (đã đổi phường) và đổi area_ids dự án của tin B sang tỉnh Q; thêm tin C (dự án trải hai tỉnh P, R; G_C phường ∈ Q; đã để trống, nhãn v null). Phân xử lần hai trước khi gỡ: resolve_offer_area_du_an trả 0, nhãn của A, B, C (goc, v, ly_do) không đổi, cột C vẫn NULL. Rồi gỡ: phân xử lại → cột A = G_A, cột B = G_B, cột C = G_C, field_provenance không còn khoá area_id ở cả ba; phân xử lần ba → trả 0. Chiều đỏ thứ hai: đột biến so v bằng «=» thay vì IS NOT DISTINCT FROM → ghim «PKT-AC-4 tin để trống mất giá trị gốc». Chiều đỏ: đột biến bỏ gỡ nhãn → ghim «PKT-AC-4 cột không trở về giá trị nguồn»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [pipeline/sql/450_dq_checks.sql, app/src/lib/dq-labels.ts, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-5 chạy khối kiểm rút nguyên văn từ 450_dq_checks.sql (giữa marker «-- DV5 s03-phuong-trai-du-an» và «-- /DV5») trên DB thử hai trạng thái: trước phân xử (n tin trái tỉnh) → status fail, detail.con_trai_tinh = n bằng SQL đếm của test; sau phân xử → pass, con_trai_tinh 0, da_xu {doi_phuong, ve_tinh, de_trong} bằng đếm của test; chạy hai lần → đúng một dòng check_name s03-phuong-trai-du-an. dq-labels.ts có khoá s03-phuong-trai-du-an. Chiều đỏ: tiêm một tin trái tỉnh sau phân xử → ghim «PKT-AC-5 kiểm báo pass khi còn tin trái tỉnh»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0; ca PKT-AC-6 chạy hai đột biến trên DB thử trong cùng lượt (thân 102 thay thân mới; quy tỉnh bằng chính mã phường thay vì parent_id): mỗi đột biến làm ca AC-1 hoặc AC-3 tương ứng đỏ với đúng thông điệp ghim của ca đó; ma trận ca là hằng trong tệp test (không import từ db/migrations hay pipeline/lib)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/phuong-khong-trai-du-an/probes/test-hang.sh
+    layer: backend-effect
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/scripts/phuong-tu-du-an.test.mjs, pipeline/scripts/phuong-khong-trai-du-an.test.mjs]
+    expected: "exit 0 (lệnh hẹp probes/test-hang.sh chạy cả phuong-tu-du-an.test.mjs không sửa); ca PKT-AC-7: pg_get_functiondef của resolve_offer_fields, resolve_offer_area_trai_tinh, resolve_offer_area_du_an trước và sau áp 143 rồi 145 lần hai, và sau áp lại 099 rồi 102, bằng nhau; phần chèn của 099 còn nguyên chữ của tệp 099; áp không lỗi; ca thứ tự PKT-AC-1: lời gọi hàm mới đứng trước lời gọi 102, đột biến gọi sau → ghim «PKT-AC-1 hàm mới không chạy trước 102»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [_acceptance/phuong-khong-trai-du-an/ap-may-thu/README.md, _acceptance/phuong-khong-trai-du-an/ap-may-thu/chay-thu.md]
+    question: "Hồ sơ áp có đủ năm thứ: lệnh áp, số chạy thử ROLLBACK trên DB máy thu (trái tỉnh trước và sau, số tin có khu vực trước và sau, ô Định vị trước và sau, thời gian phân xử toàn S03 trước và sau), sao lưu trước, cách lùi (có ghi đã chạy trên DB thử và kết quả), lệnh kiểm sau; và số trái tỉnh sau trong chạy thử có bằng 0 không, và thời gian phân xử toàn S03 sau có không quá thời gian trước cộng 25% không?"
+    evidence_required: [run_id, verdict, rationale]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/**]
+    expected: "Suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh — luật cũ không hồi quy sau 143, 145. Eval trỏ đúng lệnh suite để khai long_running (GS phán 30/11, như E14 của CG16; suite không có khoá long_running)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
