@@ -29,8 +29,12 @@ Số đọc ngay trước `pull` (14:41Z): tin S03 = 10.507 · Yêu cầu (parse
 | Tin thuê có bài bán chữ kiểu | 7 → 0 | 7 | 0 | 0 | đạt |
 | ORIGAMI hỏng | 1 → 0 | 1 | 0 | 0 | đạt |
 | Bài chữ kiểu là Yêu cầu — parser NFKC | 322 | 361 | 361 | — | (dữ liệu thêm bài: 1.663 bài chữ kiểu so với 1.609 lúc chạy thử) |
-| Bài chữ kiểu là Yêu cầu — đầu ra transform | 322 | — | không đo được chỉ đọc | ±2% của parser | chưa đo |
+| Bài chữ kiểu là Yêu cầu — đầu ra transform | 322 | — | đo ở lượt s4 kế (VH1), chưa có số | ±2% của parser | chưa có số |
 
-Giới hạn: DB máy thu không có bảng `inquiry_records`, nên đầu ra Yêu cầu của transform không được lưu và không đọc được
-bằng lệnh chỉ đọc. Muốn có vế này phải chạy `do-chu-in-dam.mjs --kiem` trên bản chép DB (`db-thu`, cần khoá s4).
-Phép đối chiếu hai đường đã đạt trên bản chép ở E7 vòng 3 (322 ↔ 322).
+**Vế Yêu cầu: đo ở lượt s4 kế, chưa có số.** Lời GS 30/11: không xin s4 riêng; đầu lượt s4 kế của dãy P3 (VH1) chạy
+`do-chu-in-dam.mjs --kiem` trên bản chép DB (~6′) và ghi số hai đường đếm vào sổ này bằng một PR docs nối. Lý do không đo
+chỉ đọc được: đầu ra Yêu cầu của transform không được lưu trên DB máy thu (không có bảng `inquiry_records`). Phép đối chiếu
+hai đường đã đạt trên bản chép ở E7 vòng 3 (322 ↔ 322).
+
+Đề xuất hàng (nối hàng YC0 «Transform S03 và S05 ghi mỗi Yêu cầu vào bảng inquiry_records» của lộ trình): đầu ra Yêu cầu
+của transform không được lưu trên DB máy thu (không có bảng `inquiry_records`) nên không đo chỉ đọc được.
