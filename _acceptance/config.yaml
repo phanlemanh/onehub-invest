@@ -577,7 +577,7 @@ executors:
     pb22_pha: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E3 — thu hẹp sai thì đỏ
     pb22_pham_vi: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pham-vi.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E4 — ranh giới, không còn nhieu_ten toàn bảng
     pb13_mau: "bash db/db-thu.sh oneinvest_suite_pb13mau --chay node _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs"   # khach-api-bon-bang-va-quyen E5 — áp hai lần, lược đồ mẫu data-api khớp migration
-    pb13_pha: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pha.mjs"   # khach-api-bon-bang-va-quyen E6 — chiều đỏ sáu ô trên bản chép tạm
+    pb13_pha: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pha.mjs"   # khach-api-bon-bang-va-quyen E6 — chiều đỏ tám ô trên bản chép tạm
     pb13_pham_vi: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pham-vi.mjs"   # khach-api-bon-bang-va-quyen E7 — ranh giới, không gọi Supabase, đầu migration, lùi
     dapi_smp_route: "bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs"   # data-api-schema-mau-du-bang-property E1, E2 — mọi đường openapi trên DB mẫu
     dapi_smp_hinh: "bash db/db-thu.sh oneinvest_suite_dapi_smp_hinh --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs"   # data-api-schema-mau-du-bang-property E3 — hình cột khớp DB thật
