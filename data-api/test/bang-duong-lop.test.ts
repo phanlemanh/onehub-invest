@@ -180,6 +180,82 @@ test("PB12-AC-2 thước ghim thân đóng và thân 401", () => {
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
+// ── PB12 vòng 3: route thực chạy quyết lớp, đường chồng chưa khai lớp thì đóng ─────────────────────────────────────────
+// Finding vòng 2: middleware lấy route khớp CUỐI; Hono chạy route khớp ĐẦU. Đường tĩnh mới đăng ký trước `/:upi` mượn lớp L0
+// của `/:upi` và được phục vụ 200. Ca dưới dựng đúng tình huống ấy trên bảng thật, và trên bảng thử hai lớp khác nhau.
+const { taoRouteLayer, routeLayer } = await import("../src/middleware/route-layer.js");
+const { Hono } = await import("hono");
+
+test("PB12-AC-2 đường chồng: route thực chạy quyết lớp, đường tĩnh chưa khai lớp cạnh /:tham-số thì đóng", async () => {
+  const loi: string[] = [];
+  // (a) Bảng thật: đường tĩnh chưa khai lớp đăng ký TRƯỚC và SAU `GET /v1/properties/:upi` (L0) — cả hai thứ tự đều đóng.
+  for (const thuTu of ["tinh-truoc", "tinh-sau"] as const) {
+    let chayTinh = 0, chayThamSo = 0;
+    const sub = new Hono();
+    const tinh = () => sub.get("/pb12-tinh", (c: any) => { chayTinh++; return c.text("tinh"); });
+    const thamSo = () => sub.get("/:upi", (c: any) => { chayThamSo++; return c.text("upi"); });
+    if (thuTu === "tinh-truoc") { tinh(); thamSo(); } else { thamSo(); tinh(); }
+    const a = new Hono().use("*", routeLayer).route("/v1/properties", sub);
+    const r = await a.request("/v1/properties/pb12-tinh");
+    const than = await r.text();
+    if (r.status !== 503 || than !== THAN_DONG || chayTinh + chayThamSo > 0) {
+      loi.push(`PB12 đường chồng không đóng: GET /v1/properties/pb12-tinh (${thuTu}, ${r.status}, tĩnh chạy ${chayTinh}, tham số chạy ${chayThamSo})`);
+    }
+    // Đối chứng: đường có tham số đã khai vẫn phục vụ khi không đường chưa khai nào khớp.
+    const r2 = await a.request("/v1/properties/urn-pb12");
+    if (r2.status !== 200 || (await r2.text()) !== "upi") loi.push(`PB12 đối chứng đường chồng hỏng: /v1/properties/:upi (${thuTu}, ${r2.status})`);
+  }
+  // (b) Bảng thử hai lớp khác nhau: lớp trong ngữ cảnh là lớp của route thực chạy (route đăng ký trước).
+  const BANG_THU: Record<string, "L1" | "L2"> = { "GET /pb12/tinh": "L1", "GET /pb12/:id": "L2" };
+  const mw = taoRouteLayer((m, p) => BANG_THU[`${m} ${p}`]);
+  for (const [thuTu, mong] of [["tinh-truoc", "L1"], ["tham-so-truoc", "L2"]] as const) {
+    const sub = new Hono();
+    const tinh = () => sub.get("/tinh", (c: any) => c.text(`tinh ${c.get("dataLayer")}`));
+    const thamSo = () => sub.get("/:id", (c: any) => c.text(`id ${c.get("dataLayer")}`));
+    if (thuTu === "tinh-truoc") { tinh(); thamSo(); } else { thamSo(); tinh(); }
+    const a = new Hono().use("*", mw).route("/pb12", sub);
+    const t = await (await a.request("/pb12/tinh")).text();
+    const chay = thuTu === "tinh-truoc" ? "tinh" : "id";
+    if (t !== `${chay} ${mong}`) loi.push(`PB12 lớp không theo route thực chạy: ${thuTu} «${t}» ≠ «${chay} ${mong}»`);
+  }
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+/** Mẫu khớp của một path Hono: `:tham-số` một đoạn, `*` phần đuôi. */
+const mauKhop = (p: string) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/:[A-Za-z0-9_]+/g, "[^/]+").replace(/\*/g, ".*")}$`);
+/** Đường mẫu của một path Hono: tham số điền `pb12-mau`, `*` điền `x`. */
+const duongMau = (p: string) => p.replace(/:[A-Za-z0-9_]+/g, "pb12-mau").replace(/\*/g, "x");
+/** Quét cặp route xử lý chồng nhau (một lời gọi khớp cả hai); mọi route trong cặp phải có lớp trong bảng. */
+export function quetChong(ds: string[], bang: Record<string, string>) {
+  const cap: string[] = [];
+  const loi: string[] = [];
+  for (const a of ds) for (const b of ds) {
+    if (a === b) continue;
+    const [ma, pa] = a.split(" "), [mb, pb] = b.split(" ");
+    if (!(ma === mb || ma === "ALL" || mb === "ALL")) continue;
+    if (!mauKhop(pb).test(duongMau(pa))) continue;
+    cap.push(`${a} ↔ ${b}`);
+    for (const k of [a, b]) if (!(k in bang)) loi.push(`PB12 đường chồng chưa khai lớp: ${k} (chồng ${k === a ? b : a})`);
+  }
+  return { cap, loi: [...new Set(loi)] };
+}
+
+test("PB12-AC-2 quét toàn bảng đường: mọi cặp đường chồng đều khai lớp", () => {
+  const loi: string[] = [];
+  const ds = [...new Set(xuLy(app))].filter((k) => !CAY_KHOA.includes(k));
+  const q = quetChong(ds, ROUTE_LAYERS as Record<string, string>);
+  loi.push(...q.loi);
+  // Đối chứng dương: cặp chồng có thật hôm nay phải được quét thấy (lookup chồng /:upi).
+  if (!q.cap.includes("GET /v1/properties/lookup ↔ GET /v1/properties/:upi")) loi.push(`PB12 bộ quét không thấy cặp chồng có thật (thấy: ${q.cap.join("; ") || "không cặp nào"})`);
+  // Chiều đỏ của bộ quét: một đường tĩnh chưa khai lớp cạnh `/:listingKey` thì bị gọi tên.
+  const cay = quetChong([...ds, "GET /v1/listings/pb12-moi"], ROUTE_LAYERS as Record<string, string>);
+  if (!cay.loi.includes("PB12 đường chồng chưa khai lớp: GET /v1/listings/pb12-moi (chồng GET /v1/listings/:listingKey)")) {
+    loi.push("PB12 bộ quét không bắt đường chồng cấy");
+  }
+  console.log(`PB12 quét đường chồng: ${ds.length} route xử lý, ${q.cap.length} cặp chồng — ${q.cap.join("; ")}`);
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
 test("PB12-AC-3 openapi in lớp từ bảng", async () => {
   const loi: string[] = [];
   const doc = (await (await app.request("/openapi.json")).json()) as any;

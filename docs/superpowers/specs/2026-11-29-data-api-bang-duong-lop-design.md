@@ -20,8 +20,11 @@ và một đường mới thêm vào sẽ mặc nhiên mở cho mọi khoá (fai
 - **L3 không vào bảng đường:** L3 là khối trường `listAgent` NẰM TRONG tin rao (ROADMAP mục 65 câu 6: «tin mang khối
   `listAgent` … khi khoá có L3»), không phải một đường. PB18 gắn L3 ở mức trường; bảng PB12 ghi chú điều đó.
 - **Đóng đường chưa khai:** middleware `routeLayer` (gắn sau `auth`, trước mọi route) tìm route xử lý đã khớp bằng
-  `c.req.matchedRoutes` — route xử lý là phần tử cuối có `handler.length < 2` (quy ước của chính Hono để tách middleware
-  khỏi handler, `hono/dist/types/request.d.ts`). Route xử lý không có trong bảng → 503
+  `c.req.matchedRoutes` — route xử lý là phần tử có `handler.length < 2` (quy ước của chính Hono để tách middleware
+  khỏi handler, `hono/dist/types/request.d.ts`). Hono chạy route xử lý khớp ĐẦU TIÊN theo thứ tự đăng ký, nên lớp ghi vào ngữ
+  cảnh là lớp của route ấy; và lời gọi đóng khi BẤT KỲ route xử lý nào khớp nó chưa khai lớp — đường tĩnh mới cạnh `/:tham-số`
+  không mượn lớp của đường kia, dù đăng ký trước hay sau (PB12 vòng 3, sửa finding vòng 2 «lấy route khớp cuối»). Có lời gọi
+  khớp route xử lý chưa khai → 503
   `{"error":{"code":"ROUTE_LAYER_NOT_DECLARED","message":<chuỗi ghim>}}`, handler không chạy. Không khớp route nào → đi tiếp
   tới `notFound` (404) như cũ. Lớp tìm được ghi vào ngữ cảnh (`c.set("dataLayer", …)`) để PB14 đọc, PB12 không kiểm khoá.
 - **In vào `/openapi.json`:** mỗi path của tài liệu mang `x-data-layer` đọc từ bảng (khớp đường Hono ↔ OpenAPI không theo tên
