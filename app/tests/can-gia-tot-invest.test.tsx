@@ -426,3 +426,93 @@ test("CG7-AC-5 đột biến: bỏ m² khỏi khoá gom, hay bỏ ưu tiên tin 
   const boUuTien = await vungBanSao((s) => s.replace("ORDER BY h.can_xac_minh, h.duoi_trung_vi_pct DESC, o.last_seen DESC", "ORDER BY h.duoi_trung_vi_pct DESC, o.last_seen DESC"))
   assert.ok(maThe(await trang("kind=sale&deal=1", boUuTien)).includes("offer_m40"), "đột biến bỏ ưu tiên không đổi đại diện nhóm hm")
 })
+
+// ---- AC-6: Trang tin ----
+const veTin = async (id: string) => {
+  const d = await offers.getPublicOffer(id)
+  assert.ok(d, `${id}: Trang tin không dựng`)
+  return ve(createElement(body.OfferBody, { offer: d! }))
+}
+
+test("CG7-AC-6 Trang tin của đại diện, tin trong nhóm, tin Cần xác minh có khối giá tốt; tin không giá tốt thì không", async () => {
+  await nap([
+    { id: "offer_g2", over: nguoi("h1"), hang: { pct: 25 } },
+    { id: "offer_g1", over: nguoi("h1"), hang: { pct: 15 } },
+    { id: "offer_nghi", over: nguoi("hk"), hang: { pct: 45 } },
+    { id: "offer_thuong" },
+  ])
+  for (const [id, pct] of [["offer_g2", "25,0%"], ["offer_g1", "15,0%"], ["offer_nghi", "45,0%"]] as const) {
+    const h = await veTin(id)
+    assert.ok(h.includes(">Giá tốt<") && h.includes(lyDo(14, pct)), `${id}: Trang tin thiếu khối giá tốt`)
+    assert.equal(h.includes(">Cần xác minh<"), id === "offer_nghi", `${id}: Badge Cần xác minh lệch`)
+  }
+  const t = await veTin("offer_thuong")
+  assert.ok(!t.includes(">Giá tốt<") && !t.includes("thấp hơn trung vị"), "offer_thuong: không được có khối giá tốt")
+  // Đối chứng: cùng tin đổi nhãn sang Rẻ trong phường thì khối biến mất.
+  await admin.query(`UPDATE "${S}".offer_price_rank SET cap = 'phuong', nhan = 're-trong-phuong' WHERE offer_id = 'offer_g1'`)
+  assert.ok(!(await veTin("offer_g1")).includes(">Giá tốt<"), "offer_g1 đổi nhãn mà khối vẫn còn")
+})
+
+// ---- AC-7: không lộ ----
+const DO = { phone: "+84912000777", hash: "hash-do-777", ref: "tk-do-777", run: "run-do-777", nguon: "NguonGiaDo" }
+
+test("CG7-AC-7 HTML và dữ liệu gửi xuống không mang SĐT, băm, tài khoản, run_id, mã nguồn, tên nguồn; S02, S08 không hiện", async () => {
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${S}".source_registry (LIKE public.source_registry INCLUDING DEFAULTS)`)
+  await admin.query(`DELETE FROM "${S}".source_registry`)
+  await admin.query(`INSERT INTO "${S}".source_registry (code, real_name, label_vi) VALUES ('S06', $1, 'nguồn thử')`, [DO.nguon])
+  try {
+    const nhom = { seller_phone: DO.phone, seller_phone_hash: DO.hash, seller_ref: DO.ref }
+    const tins: Tin[] = [
+      { id: "offer_lo_a", over: { ...nhom, seller_name: DO.nguon, street_raw: `12 Phố ${DO.nguon}` }, hang: { pct: 20 } },
+      { id: "offer_lo_b", over: nhom, hang: { pct: 10 } },
+      { id: "offer_lo_s03", over: { source: "S03", seller_phone: DO.phone }, hang: { pct: 15 } },
+      { id: "offer_lo_s02", over: { source: "S02" }, hang: { pct: 30 } },
+      { id: "offer_lo_s08", over: { source: "S08" }, hang: { pct: 30 } },
+      ...Array.from({ length: 26 }, (_, i) => ({ id: `offer_lo_n${String(i).padStart(2, "0")}`, over: { seller_phone_hash: `${DO.hash}-${i}` }, hang: { pct: 8 } })),
+    ]
+    await nap(tins)
+    await admin.query(`UPDATE "${S}".offer_price_rank SET run_id = $1`, [DO.run])
+    const { rows } = await admin.query(`SELECT count(*)::int AS n FROM "${S}".sale_offers WHERE seller_phone = $1 AND seller_ref = $2`, [DO.phone, DO.ref])
+    assert.equal(rows[0].n, 2, "đối chứng dương: giá trị dò có trong DB")
+    const man: [string, string][] = []
+    for (const qs of ["kind=sale", "kind=sale&deal=1", "kind=sale&page=2", "kind=sale&deal=1&page=2"]) {
+      man.push([qs, await trang(qs)])
+      man.push([`${qs} (dữ liệu)`, JSON.stringify((await ds(qs)).rows)])
+    }
+    man.push(["Trang tin", await veTin("offer_lo_a")])
+    man.push(["Trang tin (dữ liệu)", JSON.stringify(await offers.getPublicOffer("offer_lo_a"))])
+    const so = DO.phone.replace("+84", "0")
+    for (const [ten, h] of man) {
+      for (const [k, v] of [["SĐT", DO.phone], ["SĐT nội địa", so], ["băm", DO.hash], ["tài khoản", DO.ref], ["run_id", DO.run], ["tên nguồn", DO.nguon]]) {
+        assert.ok(!h.includes(v), `${ten}: lộ ${k}`)
+      }
+      assert.ok(!/\bS0\d\b/.test(h), `${ten}: lộ mã nguồn`)
+      assert.ok(!h.includes("offer_lo_s02") && !h.includes("offer_lo_s08"), `${ten}: tin S02, S08 hiện`)
+    }
+    const contact = await import("../src/app/api/v1/listings/[id]/contact/route")
+    const res = await contact.GET(new Request("http://local.test/api/v1/listings/offer_lo_a/contact"), { params: Promise.resolve({ id: "offer_lo_a" }) })
+    assert.equal(res.status, 200, "đối chứng dương: Xem số vẫn trả số")
+    assert.ok(JSON.stringify(await res.json()).includes(DO.phone.slice(-6)), "Xem số không trả đúng số")
+  } finally {
+    await admin.query(`DROP TABLE IF EXISTS "${S}".source_registry`)
+  }
+})
+
+test("CG7-AC-7 đột biến: đưa seller_ref vào danh sách tin tương tự thì ca đỏ, nêu trường lộ", async () => {
+  await nap([
+    { id: "offer_lo_a", over: { seller_phone_hash: DO.hash, seller_ref: DO.ref }, hang: { pct: 20 } },
+    { id: "offer_lo_b", over: { seller_phone_hash: DO.hash, seller_ref: DO.ref }, hang: { pct: 10 } },
+  ])
+  const lib = await (async () => {
+    const dir = join(import.meta.dirname, "../src/lib")
+    const goc = readFileSync(join(dir, "offers-public.ts"), "utf8")
+    const moi = goc.replace("json_build_object('offer_id', s.offer_id,", "json_build_object('offer_id', s.offer_id, 'seller_ref', s.seller_ref,")
+      .replace("    firstSeenDays: Number(x.first_seen_days),\n  }));", "    firstSeenDays: Number(x.first_seen_days),\n    sellerRef: x.seller_ref,\n  }));")
+    assert.notEqual(moi, goc, "đột biến không áp được")
+    const tep = join(dir, `cg7-mut-${process.pid}-lib.ts`)
+    writeFileSync(tep, moi)
+    try { return (await import(tep)) as typeof offers } finally { unlinkSync(tep) }
+  })()
+  const du = JSON.stringify((await lib.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale&deal=1")), true)).rows)
+  assert.ok(du.includes(DO.ref), "đột biến không làm seller_ref lộ ra dữ liệu gửi xuống — thước không bắt được")
+})
