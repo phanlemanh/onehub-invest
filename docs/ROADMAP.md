@@ -1371,6 +1371,35 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Căn cứ:** S02 hỏng 30 đêm từ 29/10 tới 27/11 mà không có cảnh báo (SLO đang 35 ngày). Hai việc của làn Claude đi kèm,
       chưa mở: SLO S02 về 8 ngày kèm cảnh báo đêm đầu lỗi; `cadence_hours` của S02 từ 840 về 24.
 
+69. **Lập lại lộ trình theo năm mục tiêu và chín mốc đang mở** (30/11). Sửa thứ tự mốc của mục 53, thêm mốc cho mục 65 và 66.
+    - **Lời Mạnh, nguyên văn** (30/11 08:21Z, phiên lập lại lộ trình): «Theo khuyến nghị» — trả lời bảy câu ở mục 5 của
+      `.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/lap-lai-lo-trinh-theo-moc-20261130.md` (bản 2), câu 3 chọn (A).
+    - **Căn cứ:** khung sáu mốc 15/11 chỉ còn phủ 50 trong 215 hàng chưa xong; mục 65 (khách API) và 66 (môi giới) chưa có mốc.
+      Số đo trên DB máy thu 30/11, giao dịch chỉ đọc: ô Định vị S03 9.778 / 10.331 = 94,6%; tin S03 có hạng cấp dự án 8.181 /
+      10.331 = 79,2%; máy thu có khoảng 4.170 tin nhãn giá tốt cấp dự án (S03 1.680, S06 2.487), Invest hiện 0.
+    - **Năm mục tiêu:** G1 mỏ neo sản phẩm (mục 42, 48, 51, 53) · G2 vận hành S03 tin cậy và tức thời (mục 49, 52) · G3 data-api
+      cho khách thật (mục 65) · G4 mạng lưới môi giới (mục 66) · G0 năng lực giao hàng — không làm mốc, thước là số phút `s4`
+      mỗi vòng chấm.
+    - **Bảy câu đã chốt:**
+      1. Đóng MS1 và MS2. DS2 sang MS5b; NN8 mở lại theo điều kiện «MS2 đạt».
+      2. Mốc mới **MS5a**: căn giá tốt cấp dự án của S03 và S06 lên Invest, làm trước MS3, MS4, trên M5. CG7 làm thêm hai việc
+         hiển thị: tin «Cần xác minh» xếp cuối; tin cùng người, cùng dự án, cùng cỡ gom thành một dòng «+N tin tương tự». CG7
+         vẫn qua Cổng 1.5. Đích chỉ chốt sau khi đếm được `offer_price_rank` trên cloud.
+      3. Đích MS3 theo (A): ô 1 là tin căn hộ S03 có **toà hoặc phân khu**; ô 2 là tin có hạng cấp toà hoặc phân khu, đích từ
+         50% số tin ở ô 1; tầng là bộ lọc, chỉ đếm. CG11 thêm hạng cấp phân khu ở Cổng Phạm vi. GCH1 mở lại từ chân trời.
+      4. MSV tách thành **MSV1** báo động (thêm HT27, HT48, HT49) và **MSV2** tin lên màn nhanh (gộp TT1–TT4, HT10).
+      5. Hai mốc mới: **MSA** khách API (đóng ở PB18) và **MSB** danh bạ môi giới (nhận PB19, EN3).
+      6. Cổng Đáng: build cho HT32, HT51 (gộp lệnh test trùng), VH1 và DA75 (bí danh toà còn thiếu).
+      7. Ký gom các hàng đã máy-thông trên một bảng: `docs/plan/bang-ky-gom-3011.md`, 23 hồ sơ xanh-sạch. Khi dựng bảng mới
+         thấy PL39 và PL41 đã có chữ ký từ 26–27/11 (verdict BLOCKED giữ nguyên theo luật ký trên cạnh gãy), nên hai hồ sơ này
+         không vào bảng. Kit đã xếp 23 hàng ở ô «Đã giao»; chữ ký chỉ đóng cửa veto, không đổi số hàng mở.
+    - **Dọn kèm:** 23 hàng nền cũ chưa động từ hai tuần sang chân trời, mỗi hàng có điều kiện mở lại; PB1 đóng vì đã phủ bởi
+      PB8 và PB21. Bốn hồ sơ nháp T1 (ON1, TV0, CI1, CI3) và PL31b ở lại hàng: đóng hồ sơ cần dòng nghỉ kèm chữ ký người, và
+      PL34 đã giao còn đứng trên PL31b.
+    - **Không đổi — vẫn cần lời riêng của Mạnh:** tiền; DDL và ghi dữ liệu trên cloud (DN4, NG5, DDL của MSA); xoá dữ liệu.
+    - **Ghi ở đâu:** khối `moc` và các hàng của `docs/plan/lo-trinh.json` (đợt `chin-moc-3011`, bản phạm vi
+      `docs/plan/pham-vi-chin-moc-3011.md`); thứ tự hàng trong mốc là thứ tự làm.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1383,6 +1412,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 >
 > **Từ 15/11 (mục 51–53):** lộ trình đặt lại quanh S03. Sáu mốc `MS1`–`MS5` và `MSV` thay MN1–MN3 và VHM1; hàng gom theo
 > mười một lát (trường `nhom`). Bản phạm vi: `docs/plan/pham-vi-dat-lai-lo-trinh-1511.md`.
+>
+> **Từ 30/11 (mục 69): chín mốc theo năm mục tiêu.** MS1, MS2 đã đạt và đóng. Thứ tự: **MS5a** (căn giá tốt cấp dự án lên
+> Invest, S03 + S06) → MS3 (tin tới toà hoặc phân khu) → MS4 (một căn một dòng) → MS5b (trang dự án) → MS5c (vị trí, thông
+> số). Song song: **MSV1** (báo động S03), **MSV2** (tin lên màn nhanh), **MSA** (khách API), **MSB** (danh bạ môi giới). Ngoài
+> mốc vì đang chờ điều kiện hay đã thành luật vận hành: mục 43 (sổ nhóm Ops), 46 (sao lưu, giấy tờ người mua), 61 (thang nấc
+> người ở biên), 68 (làn S01, S02 của ZCode) — mỗi mục có dòng «khi nào mở» ở mục 7 của bản lập lại lộ trình.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
