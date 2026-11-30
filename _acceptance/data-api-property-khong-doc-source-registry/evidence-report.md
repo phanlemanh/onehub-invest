@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b187d71625b1027253eb9c4734f9db37780093d2
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: data-api-property-khong-doc-source-registry

@@ -5,7 +5,7 @@ slug: data-api-property-khong-doc-source-registry
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-data-api-property-khong-doc-source-registry-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -73,3 +73,7 @@ không ô nào trên màn Invest đổi.
 ## Notes
 
 - Nhánh `fix/data-api-property-khong-doc-source-registry` do GS đẩy trên origin ＠48ec70352 (29/11).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: bài chấm E6 hứa một dòng thông báo mà probe ranh giới không bao giờ in, nên hồ sơ chấm không cho thấy đúng dòng đã hứa.
+  - Ngoài-3: E6 hứa thử cấy tệp đồng bộ cloud, còn probe cấy tệp khởi tạo app của data-api — cùng kết luận, khác chữ.
+  - Ngoài-4: cùng chuyện Ngoài-3, nhìn từ phía bài chấm.
