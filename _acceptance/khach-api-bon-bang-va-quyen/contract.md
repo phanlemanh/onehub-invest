@@ -57,7 +57,8 @@ khai, cấp khoá thật: cần lời riêng của Mạnh, không thuộc hàng.
   «PB13 role đọc 0 dòng: api_keys» và AC-4 đỏ «PB13 thiếu policy: api_keys»; bo-revoke: AC-4 đỏ «PB13 anon có quyền: api_keys»;
   khoa-tho: AC-1 đỏ «PB13 cột ngoài bảng: api_keys.key_raw».
 - AC-7: Given cây sau hàng, When soát, Then (a) mọi tệp đổi nằm trong `db/migrations/141_khach_api.sql`,
-  `db/migrations/lui/lui-141.sql`, `data-api/db/**`, `_acceptance/khach-api-bon-bang-va-quyen/**`, khoá `executors.*.pb13*` của
+  `db/migrations/lui/lui-141.sql`, `data-api/db/**`, `scripts/data-api-ten-nguon.test.mjs` (chỉ mốc đối tượng của PB21: bốn dòng
+  `BASE TABLE api_*`, số phần tử 41 → 45), `_acceptance/khach-api-bon-bang-va-quyen/**`, khoá `executors.*.pb13*` của
   `_acceptance/config.yaml`, `PRODUCT-MAP.md`, `LO-TRINH.html`, design doc; (b) không tệp nào của `pipeline/sync-cloud*`,
   `supabase/` đổi, và không probe hay test nào của hàng gọi Supabase (`SUPABASE_`, `api.supabase.com`, `.supabase.co`); (c) đầu
   `141_khach_api.sql` ghi số 141, mục đích, lời «Áp cloud cần lời riêng của Mạnh» và cách lùi trỏ `lui/lui-141.sql`; (d) lùi chạy
