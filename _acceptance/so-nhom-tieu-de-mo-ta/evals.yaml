@@ -23,9 +23,10 @@ evals:
   - id: E2b
     criterion: AC-2
     executor: test
-    cmd: config:executors.test.so_nhom
-    paths: [db/migrations/048_so_nhom_mot_noi.sql, db/migrations/142_*.sql, pipeline/scripts/so-nhom.itest.mjs]
-    expected: "exit 0; mọi ca SN-AC-* của PL12 xanh không sửa tệp test (hồi quy: sync-don-vi, khai-so-nhom không đụng original_name)"
+    cmd: bash db/db-thu.sh oneinvest_suite_on19s --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/so-nhom-doi-chung.mjs
+    long_running: 30
+    paths: [db/migrations/048_so_nhom_mot_noi.sql, db/migrations/142_*.sql, pipeline/scripts/so-nhom.itest.mjs, pipeline/scripts/so-nhom-fixture.mjs, _acceptance/so-nhom-tieu-de-mo-ta/probes/so-nhom-doi-chung.mjs]
+    expected: "exit 0, in 'SO-NHOM DOI CHUNG OK'; hồi quy bộ ca SN-AC-* của PL12 đo bằng đối chứng (GS phán 01/12: ba ca SN-AC-1/2/10 đỏ sẵn trên main): tập ca đỏ trên nhánh — lược đồ tạm mang 142 áp sau 047 + 048 — là tập con của tập ca đỏ trên nền merge-base với main, cùng lệnh, tệp test không sửa (hồi quy: sync-don-vi, khai-so-nhom không đụng original_name). Đối chứng đỏ: bản nhánh bỏ cột note sau 142 phải sinh ca đỏ mới và probe gọi tên nó"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2c
     criterion: AC-2
