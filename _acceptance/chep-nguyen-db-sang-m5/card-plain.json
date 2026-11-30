@@ -1,0 +1,18 @@
+{"feature_plain":"Một lệnh trên Mac mini chép nguyên DB máy thu sang M5 qua cáp Thunderbolt bằng khoá đẩy sẵn có, để các phép đo trên bản chép DB chạy được trên M5 thay vì chiếm khoá s4 của Mac mini.",
+"will_do":[
+{"id":"AC-1","p":"Sẽ dừng trước khi chép khi cấu hình thiếu, sai vai máy, hay cáp cầu không thông; chỉ dùng khoá đẩy, không bao giờ dùng khoá quản trị."},
+{"id":"AC-2","p":"Sẽ dump và đếm từng bảng trên cùng một ảnh chụp DB, ghim băm tệp; tệp bị sửa sau khi ghim thì không gửi."},
+{"id":"AC-3","p":"Sẽ nạp vào DB riêng tên cố định trên M5, kiểm băm, đếm, ghi giờ chép; từ chối mọi đầu vào không do lệnh đẩy tạo và mọi tên DB khác."},
+{"id":"AC-4","p":"Sẽ giữ nguyên DB đích khi lỗi ở bất kỳ chặng nào trong sáu chặng, và lùi về bản cũ được bằng một lệnh."},
+{"id":"AC-5","p":"Sẽ xoá tệp tạm (có dữ liệu tầng A) ở hai đầu sau mỗi lượt, chỉ xoá thứ chính lượt tạo."},
+{"id":"AC-6","p":"Sẽ chứng khoá đẩy chỉ chạy được ba lệnh nhận, thử bước nhận mới ở đường tạm, không đụng bản đang cài và authorized_keys."},
+{"id":"AC-7","p":"Sẽ chạy một lượt chép thật dưới khoá s4 vào DB thử trên M5: băm hai đầu khớp, DB oneinvest đang dùng trên M5 không đổi, lượt nạp đêm không bị chờ khoá; số đo ghi vào ADR."},
+{"id":"AC-8","p":"Sẽ có ADR-0019 và hướng dẫn vận hành hai máy cho mô hình chép nguyên, không lộ địa chỉ, tên máy, đường khoá."},
+{"id":"AC-9","p":"Sẽ có hồ sơ áp đủ năm thứ; lệnh cài lên đường khoá đẩy chỉ chạy sau chữ ký Cổng Bằng chứng."}],
+"wont_do":[
+{"id":"OOS-1","p":"KHÔNG cài bước nhận mới lên đường khoá đẩy hay chép vào DB thật trên M5 trước chữ ký — đó là bước áp."},
+{"id":"OOS-2","p":"KHÔNG chạy định kỳ (plist, cron) — cần lời riêng của anh."},
+{"id":"OOS-3","p":"KHÔNG đổi các phép đo của hàng khác sang đọc bản chép mới — hàng sau."},
+{"id":"OOS-4","p":"KHÔNG xoá các DB cũ đang có trên M5."},
+{"id":"OOS-5","p":"KHÔNG làm lại bản chép đã lọc của HT18/HT25."},
+{"id":"OOS-6","p":"KHÔNG thêm khoá hay sửa authorized_keys trên M5."}]}
