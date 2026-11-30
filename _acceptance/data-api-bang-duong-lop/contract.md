@@ -5,7 +5,7 @@ slug: data-api-bang-duong-lop
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-data-api-bang-duong-lop-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
@@ -78,3 +78,8 @@ Hàng nền API: không ô nào trên màn Invest đổi.
 
 - Nhánh `fix/data-api-bang-duong-lop` do GS đẩy trên origin ＠6da78b9f6 (29/11).
 - Đụng PB10 ở `data-api/src/app.ts` (design §4): nhánh gộp sau giải xung đột, số route không đổi.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: bộ gác lớp nhận ra handler bằng số tham số của hàm, nên một nhóm đường có xử lý lỗi riêng mà quên khai lớp vẫn mở thay vì bị đóng; hôm nay chưa đường nào viết kiểu đó.
+  - Ngoài-2: thông báo lỗi 503 gửi khách API ghi đường dẫn tệp nội bộ `data-api/src/...`, đường này không có ở bản công khai.
+  - Ngoài-3: cùng gốc với Ngoài-1 — handler viết kiểu `(c, next)` mà chưa khai lớp vẫn được phục vụ, test AC-1 không thấy.
+  - Ngoài-4: bộ quét đường chồng chỉ là lưới phụ, có thể sót một kiểu chồng hiếm và không đỏ riêng được trên app thật.

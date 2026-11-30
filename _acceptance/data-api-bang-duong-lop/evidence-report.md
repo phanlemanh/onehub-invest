@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: f193cc171317b70608631ce4cc4f6749a5964f01
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: data-api-bang-duong-lop
