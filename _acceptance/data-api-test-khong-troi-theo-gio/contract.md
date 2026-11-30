@@ -5,7 +5,7 @@ slug: data-api-test-khong-troi-theo-gio
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-data-api-test-khong-troi-theo-gio-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
@@ -76,3 +76,5 @@ riêng tệp mất 3 giây (xanh); trong cả bộ ca chậm tới 322–370 gi�
   route; tìm vì sao ca chậm tách hàng riêng.
 - Đính chính S0: ca PB2-AC-11 đỏ ở một lượt chạy cả bộ trên mã `main` là do bản chép `git archive` ngoài kho git (ca không đọc
   được mốc so), không phải ca chập chờn.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: chú thích trong tệp test ghi «không tin nào rơi trong 12 giờ tới», đúng ra là 6 giờ (tin ngay ngoài dải đóng băng không được dời); lượt test chạy khoảng 6 phút nên biên 6 giờ vẫn dư xa.
