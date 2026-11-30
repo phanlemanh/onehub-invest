@@ -57,6 +57,9 @@ Hướng A/B là câu của người (Hỏi-1 trên thẻ Cổng Phạm vi).
 - «+{N} tin tương tự»: nút phụ trong thẻ, mở Popover liệt kê các tin còn lại (giá, m², «Thấy từ …»), mỗi dòng là liên kết Trang tin.
 - Thuật ngữ mới vào CONTEXT.md cùng commit: «Chỉ căn giá tốt», «+N tin tương tự» (khác «Tin cùng tiêu chí»), sửa «Căn giá tốt» (có
   mặt trên Invest, có tin thuê). Trang Phương pháp thêm mục `#gia-tot`.
+- Tên dự án (AC-11, Mạnh thêm ở Cổng Phạm vi 30/11): mọi tin có dòng hạng cấp dự án (mọi nhãn) hiện «{tên dự án} · {phường}» ở dòng
+  vị trí của thẻ và Trang tin; nguồn tên là nút `asset_nodes` của dòng hạng — cùng phép nối đã có cho lý do giá tốt, không DDL. Tin
+  không có dòng hạng cấp dự án giữ dòng vị trí cũ. Khi hàng VT1 đưa `offer_project` lên cloud thì đổi nguồn tên sang bảng đó.
 
 ## 3. Ngoài phạm vi
 

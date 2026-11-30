@@ -136,3 +136,20 @@ evals:
     paths: [app/src/lib/offers-public.ts, _acceptance/can-gia-tot-tren-invest/probes/**]
     expected: "Chạy SAU khi PR gộp và Vercel triển khai (không chạy trong lượt chấm): số bóc từ HTML trang Invest thật (không đăng nhập) ở năm thị trường × Bán, Cho thuê với deal=1 bằng đúng số của probes/dem-gia-tot.sql chạy chỉ đọc trên cloud cùng lúc, lệch 0, tổng không dưới đích chốt ở Cổng Phạm vi; ghi vào hồ sơ áp."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E17
+    criterion: AC-11
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-body.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Tập viết trước 6 tin, một tin mỗi ô (du_an gia-tot · du_an không nhãn · du_an nút không tên · chỉ dòng phuong · không hạng · tin S03 du_an không nhãn): HTML dựng thật của trang Bán/Cho thuê chế độ thường và deal=1, và Trang tin, có «{tên dự án} · {phường}» ở đúng ba tin có tên (mỗi tin × màn một assert), ba tin còn lại có dòng vị trí như trước hàng; thứ tự và tổng chế độ thường bằng danh sách viết tay. Đột biến bỏ điều kiện cap = 'du_an' khỏi phép nối tên (để dòng phuong mang tên phường cha) đỏ, thông điệp nêu mã tin lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E18
+    criterion: AC-11
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg7_dem_may_thu
+    long_running: 20
+    paths: [app/src/lib/offers-public.ts, _acceptance/can-gia-tot-tren-invest/probes/**]
+    expected: "Cùng lệnh probe của E10, phần thứ hai: trên bản chép DB máy thu ở M5 (READ ONLY), với mỗi ô năm thị trường × Bán, Cho thuê, số tin mang tên dự án do loader thật trả (đếm qua mọi trang) bằng đúng probes/dem-ten-du-an.sql; in bảng và tổng; exit 0 chỉ khi lệch 0 ở mọi ô và tổng > 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

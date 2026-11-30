@@ -5,9 +5,9 @@ slug: can-gia-tot-tren-invest
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-can-gia-tot-tren-invest-design.md
 ---
 
@@ -57,16 +57,22 @@ Thiết kế và số đo: `design_doc`.
 - AC-10 (cross-layer): Given bản chép DB máy thu trên M5 và (sau khi gộp, triển khai) cloud, When bật «Chỉ căn giá tốt» ở năm thị
   trường × Bán, Cho thuê và đọc số trên công tắc, Then tổng bằng đúng số của câu đếm độc lập `probes/dem-gia-tot.sql` chạy chỉ đọc
   trên cùng DB, lệch 0, và trên cloud không dưới đích chốt ở Cổng Phạm vi (đề xuất 1.500; đo 30/11: 1.622).
+- AC-11 (cross-layer): Given tin hiện công khai có dòng hạng `cap = 'du_an'` với bất kỳ nhãn nào (giá tốt hay không), When mở
+  trang Bán hay Cho thuê ở bất kỳ chế độ nào và Trang tin, Then thẻ và Trang tin hiện tên dự án (tên nút `asset_nodes` của dòng
+  hạng) đứng trước phường ở dòng vị trí, «{tên dự án} · {phường}»; tin không có dòng hạng cấp dự án, hay nút không có tên, thì
+  dòng vị trí như trước, không đoán tên; thứ tự và tổng chế độ thường không đổi; tổng tin mang tên dự án ở năm thị trường × Bán,
+  Cho thuê bằng đúng câu đếm độc lập `probes/dem-ten-du-an.sql` trên cùng DB (bản chép M5 30/11: 10.143; cloud 30/11: 10.646).
 
 ## Câu hỏi ở Cổng Phạm vi
 
-Bản này soạn theo lối máy khuyên của năm câu; người chọn lối khác thì các AC ghi bên cạnh đổi theo trước Cổng 1.5.
+Mạnh trả lời 30/11: «Duyệt CG7 theo khuyến nghị cả 5 câu, có AC-11». AC-11 là lời đề xuất «hiện tên dự án cho mọi tin có hạng
+cấp dự án» trình cùng thẻ (từ `docs/research/vi-tri-tin-tren-invest-3011.md` §3 mục 3).
 
-- Hỏi-1 chỗ hiện: công tắc «Chỉ căn giá tốt (N)», mặc định tắt (khuyên) · bật sẵn · trang riêng — đổi AC-2, AC-8, AC-10.
-- Hỏi-2 chữ «Chưa xác minh»: một Badge, lời giải thích gộp (khuyên) · hai nhãn riêng — đổi AC-1, AC-9.
-- Hỏi-3 «cùng cỡ»: m² làm tròn bằng nhau (khuyên) · lệch ≤ 5% — đổi AC-5, AC-10.
-- Hỏi-4 đích và ship: ≥ 1.500 dòng trên cloud, không rào (khuyên) · đích theo nguồn — đổi AC-10.
-- Hỏi-5 tin rẻ hơn trung vị quá 50% (82 tin): không mang nhãn trên Invest, cùng ngưỡng loại của Ops (khuyên) · vẫn hiện với «Cần xác minh» — đổi AC-1, AC-3.
+- Hỏi-1 chỗ hiện: công tắc «Chỉ căn giá tốt (N)», mặc định tắt.
+- Hỏi-2 chữ «Chưa xác minh»: một Badge, lời giải thích gộp.
+- Hỏi-3 «cùng cỡ»: m² làm tròn bằng nhau.
+- Hỏi-4 đích và ship: ≥ 1.500 dòng trên cloud, không rào.
+- Hỏi-5 tin rẻ hơn trung vị quá 50%: không mang nhãn trên Invest, cùng ngưỡng loại của Ops.
 
 ## Coverage
 
@@ -86,6 +92,7 @@ là mẫu của [NGÀNH: Zillow «Great deal», CarGurus deal rating].
 | Nguồn ẩn | S02, S08 có dòng hạng | Không ai | AC-7 |
 | Nơi chạy | bản chép máy thu trên M5 · cloud · lược đồ không có bảng hạng | Trang | AC-8, AC-10 |
 | Trạng thái vùng | tải · danh sách · trống · lọc rỗng · không bảng hạng · lỗi | Nhà đầu tư | AC-8 |
+| Tên dự án | có dòng hạng du_an có tên · nút không tên · không có dòng du_an (bản chép M5: 10.143 / 93.238 tin hiện có tên) | Dòng vị trí thẻ, Trang tin | AC-11 |
 
 Ô bỏ, ngoài phạm vi: «Đã xác minh» và ngày gọi (chưa có kết quả gọi trên cloud); tin thuê thiếu m² (không qua `VISIBLE`); cấp toà,
 phân khu. `[GIẢ ĐỊNH]` không có dòng nào.
@@ -97,12 +104,14 @@ phân khu. `[GIẢ ĐỊNH]` không có dòng nào.
 
 - Ô trên màn: số trên công tắc «Chỉ căn giá tốt (N)», cộng năm thị trường × Bán, Cho thuê. Trước 0; sau trên cloud 30/11 là 1.622.
   Số độc lập: `_acceptance/can-gia-tot-tren-invest/probes/dem-gia-tot.sql` (viết lại điều kiện từ đặc tả, không gọi mã app) — AC-10.
+- Ô thứ hai (AC-11): số tin trên Invest mang tên dự án. Trước 0; sau trên cloud 30/11 là 10.646; câu đếm `probes/dem-ten-du-an.sql`.
 - Bản chép DB máy thu trên M5: đo trước gộp (AC-10, E10). Cloud: đo sau khi PR gộp và Vercel triển khai, đọc trang Invest thật
   không đăng nhập và câu đếm chỉ đọc qua Management API (ghi vào hồ sơ áp; không ghi gì lên cloud).
 
 ## Out of scope
 
 - Dấu «Đã xác minh» và ngày xác minh: chờ CG5 có kết quả gọi trên cloud (ghi chú hàng CG7: song song, không chặn).
+- Tên dự án của tin chưa có dòng hạng cấp dự án, toà, phân khu, tầng, căn (hàng VT1 đề xuất, cần DDL cloud).
 - Nhãn «Rẻ trong phường», hạng cấp toà/phân khu, «Giá tốt · suy ra» của CG16 trên Invest.
 - data-api (`/v1/listings` đã có `priceRank`), `sync-cloud`, DDL hay index trên cloud, tốc độ `/ops/deals` (CG19).
 - Gom tin trong chế độ thường; gom nhiều người bán rao cùng một căn (mốc MS4 «một căn một dòng»); đổi luật chấm hạng hay ngưỡng của CG10.
