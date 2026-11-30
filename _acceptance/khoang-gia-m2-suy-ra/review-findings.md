@@ -1,53 +1,57 @@
+# Review findings — khoang-gia-m2-suy-ra (round 3)
+
 ## Trong hợp đồng
 
-(không có finding nào map được vào AC)
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **«Mức giảm ở đầu đắt» in số thập phân bằng dấu chấm (14.1%), trái luật vi-VN phẩy thập phân. Lỗi thấy được trên khung bằng chứng E8-step8**
-  Người dùng thấy gì: Trong khối «Vì sao giá tốt», mức giảm ở đầu đắt hiện «14.1%» bằng dấu chấm, trong khi cột danh sách viết «−9,1%» bằng dấu phẩy. Số vẫn đúng, chỉ là cách viết không thống nhất trên cùng một màn.
-  Căn cứ: Chỉ lệch cách viết số, không sai giá trị và không mất dữ liệu; người xem vẫn hiểu đúng và sửa sau rất rẻ.
-  file: `app/src/components/ops/deal-body.tsx`
+- **Bằng chứng E8 (khung sheet) cũ hơn HEAD: vẫn in câu chứng minh «căn rộng nhất» đã bị sửa**
+  Người dùng thấy gì: Ảnh minh hoạ trong hồ sơ nghiệm thu còn ghi câu chứng minh cũ («căn rộng nhất»), trong khi màn thật đã ghi «căn nhỏ nhất». Người ký có thể thấy chữ không khớp màn thật.
+  Căn cứ: Màn người dùng đã đúng, chỉ ảnh trong hồ sơ cũ; chụp lại rẻ và không mất dữ liệu nên chỉ cần ghi nhận trước khi ký.
+  file: `_acceptance/khoang-gia-m2-suy-ra/evidence/E8-step3.png`
+  severity: medium
+  Đề xuất: known-limits
+
+- **«Mức giảm ở đầu đắt» viết số thập phân bằng dấu chấm (soPct), lệch với soPctVi dùng ở chỗ khác của tính năng**
+  Người dùng thấy gì: Trong khối «Vì sao giá tốt», mức giảm hiện «14.1%» với dấu chấm, còn chỗ khác trên cùng màn dùng dấu phẩy như «−9,1%». Người vận hành thấy cách viết số không thống nhất.
+  Căn cứ: Chỉ là lệch cách viết số, số liệu vẫn đúng và không ảnh hưởng quyết định; sửa sau rất rẻ.
+  file: `app/src/components/ops/deal-body.tsx:119`
   severity: low
   Đề xuất: known-limits
 
-- **«Căn cùng tiêu chí»: số trên bảng tính có tin suy ra, còn danh sách trong sheet thì không (r1)**
-  Người dùng thấy gì: Mở chi tiết một tin «Giá tốt · suy ra», tab «Căn cùng tiêu chí» có số đếm trên nhãn nhưng bên trong báo 0 căn hoặc thiếu căn. Người vận hành thấy hai con số lệch nhau.
-  Căn cứ: Lỗi chỉ làm lệch số ở một tab phụ trên màn vận hành, không mất hay lộ dữ liệu, người dùng vẫn xem được căn ở chỗ khác; sửa nhỏ nhưng nên làm trong một hàng riêng.
-  file: `app/src/lib/deals.ts`
+- **Tab «Căn cùng tiêu chí» bỏ sót tin «Giá tốt · suy ra», số trên tab không khớp danh sách mở ra**
+  Người dùng thấy gì: Trong khung xem chi tiết một căn, số ghi trên tab «Căn cùng tiêu chí» có thể lớn hơn số căn thật sự hiện ra khi bấm vào, và mở chính một căn «suy ra» có thể ra danh sách rỗng dù tab báo có căn.
+  Căn cứ: Gây nhầm lẫn nhìn thấy được cho người vận hành nhưng không mất dữ liệu, tải lại không hết; sửa nằm gọn một chỗ nên đáng làm thành việc riêng.
+  file: `app/src/lib/deals.ts:589`
   severity: medium
   Đề xuất: new-contract
 
-- **Cột enum mới ly_do, kind của bảng 121 không có CHECK (r1)**
-  Người dùng thấy gì: Bảng lưu khoảng giá chưa tự chặn được giá trị lạ ở hai cột phân loại. Hiện chỉ có bước chấm của hệ thống ghi vào nên người dùng chưa gặp ảnh hưởng nào.
-  Căn cứ: Chưa có đường nào ghi giá trị sai và người dùng không thấy hậu quả; thêm ràng buộc sau này vẫn rẻ nên ghi lại là giới hạn đã biết.
-  file: `db/migrations/121_offer_inferred_price_range.sql`
+- **Câu «Nhãn suy ra đang tắt» luôn ghi «x% < 90%», kể cả khi nhãn tắt vì số gắn dưới 30**
+  Người dùng thấy gì: Khi nhãn bị tắt vì có quá ít tin để kiểm (dưới 30) dù độ đúng vẫn cao, màn vẫn ghi «kiểm ngược 95% < 90%», một câu sai. Hiện số mẫu thật là 93 đến 105 nên chưa gặp.
+  Căn cứ: Chỉ xảy ra khi mẫu nhỏ đi, hiện chưa gặp, và hậu quả là một dòng giải thích sai chứ không sai nhãn hay số liệu.
+  file: `app/src/lib/deals-chi-tiet.ts:370`
   severity: low
   Đề xuất: known-limits
 
-- **«Căn cùng tiêu chí» của sheet bỏ tin «Giá tốt · suy ra», lệch với số đếm trên trang (r1)**
-  Người dùng thấy gì: Badge của tab «Căn cùng tiêu chí» ghi N căn nhưng mở ra thì báo 0 căn với tin suy ra, hoặc thiếu các tin suy ra cùng phường. Người vận hành tưởng căn đã biến mất.
-  Căn cứ: Gây hiểu nhầm trên màn vận hành nhưng không mất dữ liệu, tải lại không đổi được; gộp sửa cùng t1 trong một hàng riêng là gọn nhất.
-  file: `app/src/lib/deals.ts`
+- **Hình dạng 2: fixture VIẾT TAY đúng khuôn bên đọc. HTML, badge và khối «Vì sao giá tốt» chỉ được đo trên object `hang()` tự dựng, không đi vòng getDealsTrang/getDeal rồi qua renderer**
+  Người dùng thấy gì: Bài kiểm tra chưa nối phần lấy dữ liệu với phần vẽ màn, nên nếu sau này một bên đổi hình dạng dữ liệu, bài kiểm tra vẫn xanh dù màn có thể thiếu chữ hay thiếu dải diện tích.
+  Căn cứ: Màn hiện tại chạy đúng, rủi ro chỉ ở lần sửa sau có thể lọt mà không bị bắt; không ảnh hưởng người dùng hôm nay.
+  file: `app/tests/khoang-gia-m2-suy-ra.test.tsx:303`
   severity: medium
-  Đề xuất: new-contract
-
-- **lyDoRoi nói sai lý do khi tin «Giá tốt · suy ra» rời danh sách vì quá hạn hay vì giảm quá 50% (r1)**
-  Người dùng thấy gì: Khi tin suy ra đã quá hạn hoặc giảm quá 50%, trang một căn báo «Thiếu giá hoặc diện tích» thay vì lý do thật. Người vận hành hiểu sai vì sao tin rời danh sách.
-  Căn cứ: Chỉ sai câu giải thích ở trường hợp hiếm, số liệu và danh sách vẫn đúng; không gây mất dữ liệu nên ghi lại và sửa khi có dịp.
-  file: `app/src/lib/deals-chi-tiet.ts`
-  severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 4 (thông điệp không ghim): đột biến «nuốt mọi lỗi» của AC-7 đỏ bằng một assert vô danh, thông điệp không nêu mã lỗi (r1 · tệp đã đổi)**
-  Người dùng thấy gì: Bài kiểm tra bắt lỗi nuốt sai báo đỏ bằng thông điệp chung chung, khó đọc hơn. Người dùng cuối không bị ảnh hưởng.
-  Căn cứ: Chỉ làm thông báo của bài kiểm tra kém rõ, sản phẩm vẫn chạy đúng; sửa không đáng công.
-  file: `app/tests/khoang-gia-m2-suy-ra.test.tsx`
+- **Hình dạng 1: đo CHỈ DẪN thay vì ĐẦU RA. Ca «chiều hai đầu» kiểm hằng số của chính test và grep CONTEXT.md, không kiểm mã tính đầu đắt**
+  Người dùng thấy gì: Bài kiểm tra mang tên «chiều hai đầu» thực ra không chạm tới phép tính, nên nếu ai đảo chiều khoảng giá thì bài này vẫn báo xanh; chiều đúng hiện chỉ được giữ ở bài kiểm tra khác.
+  Căn cứ: Số trên màn hôm nay đúng và có một bài kiểm tra khác giữ chiều thật, nên chỉ là tên bài kiểm tra hứa nhiều hơn nó đo.
+  file: `app/tests/khoang-gia-m2-suy-ra.test.tsx:37`
   severity: low
-  Đề xuất: wont-fix
+  Đề xuất: known-limits
 
 ## Chưa adversarial-verify (refuter chết)
+
+(không có)
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
