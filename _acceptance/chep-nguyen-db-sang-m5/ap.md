@@ -16,8 +16,11 @@ tạo khoá, không sửa `authorized_keys`. Lệnh thứ hai là lượt chép 
 
 ## so-chay-thu
 
-Số của lượt thật ở đường tạm (E7, `chep-db-sang-m5-kiem.mjs that`, đích thử `oneinvest_may_thu_thu`): chưa đo — điền từ
-`.acceptance-runs/chep-nguyen-db-sang-m5/that-<mã lượt>.json` của lượt chấm. Phép kiểm khoá (E6) trên M5 30/11: ĐẠT 19/19.
+Lượt thật ở đường tạm (E7, `chep-db-sang-m5-kiem.mjs that`, đích thử `oneinvest_may_thu_thu`) 30/11 21:49Z, lượt
+`cdm-20261130T214951Z-2856`: ĐẠT 9/9. Dump 47 giây, 776 MB, 104 bảng; gửi + nhận 67 giây (nạp 58); tổng 120 giây. sha256 hai
+đầu bằng nhau, đếm khớp 104 bảng, 0 phiên chờ khoá quá 30 giây, tải 1 phút cao nhất 4,49/12 nhân; đối chứng sửa một byte bị từ
+chối; DB `oneinvest` của M5 giữ oid, 29 DB trước = sau. Số đo: `.acceptance-runs/chep-nguyen-db-sang-m5/that-cdm-20261130T214951Z-2856.json`.
+Phép kiểm khoá (E6) trên M5 30/11: ĐẠT 19/19.
 
 ## sao-luu
 

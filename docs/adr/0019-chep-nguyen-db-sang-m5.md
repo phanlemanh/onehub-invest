@@ -55,14 +55,15 @@ giây gửi và nạp, số phiên chờ khoá quá 30 giây trong chặng dump 
 
 | Thước | Số |
 |---|---|
-| giây chặng dump | chưa đo |
-| giây gửi + nhận (nạp, ANALYZE, đếm) | chưa đo |
-| cỡ dump | chưa đo |
-| phiên chờ khoá quá 30 giây trong chặng dump | chưa đo |
-| tải máy thu lúc dump | chưa đo |
+| giây chặng dump | 47 |
+| giây gửi + nhận (nạp, ANALYZE, đếm) | 67 (nạp 58, ANALYZE 4, đếm 1) |
+| cỡ dump | 776 MB, 104 bảng |
+| phiên chờ khoá quá 30 giây trong chặng dump | 0 (11 mẫu, chờ dài nhất 0 giây) |
+| tải máy thu lúc dump | tải 1 phút cao nhất 4,49 trên 12 nhân |
 
 **Khoá s4 cho lượt đẩy.** `pg_dump` giữ khoá ACCESS SHARE trên mọi bảng tới hết lượt; `TRUNCATE`/`DROP` của lượt nạp đêm phải
-chờ. Kết luận có cần khoá s4 hay không viết theo số đo của lượt thật; trong lúc chưa có số, lệnh đặt `--lock-wait-timeout` để
+chờ. Lượt thật 30/11 (21:49Z, lượt `cdm-20261130T214951Z-2856`): chặng dump 47 giây, không phiên nào chờ khoá quá 30 giây, tải máy
+thu dưới 40%. Kết luận: lượt đẩy KHÔNG cần khoá s4; tránh chạy trùng giờ lượt nạp đêm là đủ. Lệnh vẫn giữ `--lock-wait-timeout` để
 chính nó không treo khi phải chờ khoá.
 
 ## Hệ quả
