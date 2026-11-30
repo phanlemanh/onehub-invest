@@ -79,9 +79,29 @@ test("PB20-DB đóng băng dải sát mốc 45 ngày", async () => {
   for (const k of ["truoc", "trong", "bam"] as const) {
     if (truoc[k] !== sau[k]) lech.push(`PB20 đóng băng đổi tin ngoài dải: ${k} ${truoc[k]} ≠ ${sau[k]}`);
   }
-  const { rows: con } = await pool.query(
-    `SELECT count(*)::int AS n FROM sale_offers WHERE last_seen >= now() - interval '45 days' AND last_seen < now() - interval '45 days' + interval '6 hours'`);
+  // Đếm dải theo MỐC ĐÃ CHỐT ($1), không theo now() mới: now() trôi vài giây nên tin ngay ngoài dải (mốc + 6 giờ, không được dời)
+  // sẽ lọt vào cửa sổ đếm và chính ca này đỏ theo giờ (Mạnh trả lại PB23 vòng 1).
+  const DEM_DAI = `SELECT count(*)::int AS n FROM sale_offers WHERE last_seen >= $1::timestamptz AND last_seen < $1::timestamptz + interval '6 hours'`;
+  const { rows: con } = await pool.query(DEM_DAI, [moc]);
   if (con[0].n !== 0) lech.push(`PB20 đóng băng mốc 45 ngày hỏng: ${con[0].n} tin còn sát mốc`);
+  // Đối chứng cùng lượt cho đúng lỗi ấy: cấy một tin ngay ngoài dải (mốc + 6 giờ + 1 giây), chờ now() trôi 1,5 giây — câu đếm theo
+  // now() phải thấy nó (thước cũ đỏ), câu đếm theo mốc đã chốt thì không; trả tin về last_seen cũ.
+  const { rows: mau } = await pool.query(
+    `SELECT offer_id, last_seen::text AS ls FROM sale_offers WHERE last_seen >= $1::timestamptz + interval '1 day' ORDER BY offer_id LIMIT 1`, [moc]);
+  if (!mau[0]) lech.push("PB20 đối chứng mốc trôi: không có tin để cấy");
+  else {
+    await pool.query(`UPDATE sale_offers SET last_seen = $1::timestamptz + interval '6 hours 1 second' WHERE offer_id = $2`, [moc, mau[0].offer_id]);
+    try {
+      await new Promise((r) => setTimeout(r, 1500));
+      const theoNow = (await pool.query(
+        `SELECT count(*)::int AS n FROM sale_offers WHERE last_seen >= now() - interval '45 days' AND last_seen < now() - interval '45 days' + interval '6 hours'`)).rows[0].n;
+      const theoMoc = (await pool.query(DEM_DAI, [moc])).rows[0].n;
+      if (theoNow < 1) lech.push(`PB20 đối chứng mốc trôi không đỏ: thước theo now() không thấy tin cấy (${theoNow})`);
+      if (theoMoc !== 0) lech.push(`PB20 đóng băng mốc 45 ngày hỏng: ${theoMoc} tin còn sát mốc (đối chứng)`);
+    } finally {
+      await pool.query(`UPDATE sale_offers SET last_seen = $1::timestamptz WHERE offer_id = $2`, [mau[0].ls, mau[0].offer_id]);
+    }
+  }
   assert.deepEqual(lech, [], `PB20-DB ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
 
