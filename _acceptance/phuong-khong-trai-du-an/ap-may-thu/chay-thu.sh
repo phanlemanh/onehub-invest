@@ -3,8 +3,8 @@
 # giao dịch giữ khoá dòng tin S03 làm lượt nạp nhanh bỏ transform). Chạy:
 #   bash db/db-thu.sh oneinvest_suite_pkt --chay bash _acceptance/phuong-khong-trai-du-an/ap-may-thu/chay-thu.sh
 # (db-thu.sh chép từ oneinvest, đặt DATABASE_URL, xoá bản chép khi lệnh dừng). Dưới khoá s4 của đợt.
-# Một giao dịch rồi ROLLBACK: đếm trước → phân xử toàn S03 (luật hiện hành, đo giây) → áp 143 → phân xử (đo giây) → đếm →
-# phân xử lần hai → lùi bằng 143-lui.sql → đếm. Số giây đo trên bản chép. Ghi ra stdout; chép số vào chay-thu.md.
+# Một giao dịch rồi ROLLBACK: đếm trước → phân xử toàn S03 (luật hiện hành, đo giây) → áp 143 rồi 145 → phân xử (đo giây) → đếm →
+# phân xử lần hai → lùi bằng 145-lui.sql rồi 143-lui.sql → đếm. Số giây đo trên bản chép. Ghi ra stdout; chép số vào chay-thu.md.
 set -euo pipefail
 DB="${DATABASE_URL:?thiếu DATABASE_URL — chạy qua db/db-thu.sh … --chay}"; DB="${DB%%\?*}"; DB="${DB##*/}"
 [[ "$DB" =~ ^oneinvest_suite_[a-z0-9_]+$ ]] || { echo "chay-thu: chỉ chạy trên bản chép oneinvest_suite_* (đang trỏ $DB)" >&2; exit 2; }
@@ -25,12 +25,14 @@ SQL
   dem "truoc"
   phan_xu "luat hien hanh"
   dem "sau phan xu luat hien hanh"
-  echo "\\echo '== ap 143'"
+  echo "\\echo '== ap 143 roi 145'"
   cat "$GOC/db/migrations/143_phuong_khong_trai_du_an.sql"
-  phan_xu "143"
-  dem "sau 143"
-  phan_xu "143 lan hai"
-  echo "\\echo '== lui'"
+  cat "$GOC/db/migrations/145_giu_nhan_trai_tinh.sql"
+  phan_xu "143+145"
+  dem "sau 143+145"
+  phan_xu "143+145 lan hai"
+  echo "\\echo '== lui (145 roi 143)'"
+  cat "$D/145-lui.sql"
   cat "$D/143-lui.sql"
   dem "sau lui"
   echo "ROLLBACK;"

@@ -29,6 +29,9 @@ và chèn lời gọi vào `resolve_offer_fields` ngay TRƯỚC lời gọi 099/
 dựng `field_provenance` giữ khoá `area_id` cả khi `nguon` là `du-an-trai-tinh`. Hàm `resolve_offer_area_du_an` của 102 giữ nguyên.
 (Thẻ sửa 1, GS phán lối B, Mạnh đồng ý 30/11: định nghĩa lại hàm 102 làm vỡ bộ test DA9 đã ký; nhãn `nguon` riêng để 102 không
 coi là của nó và trả cột về G mỗi lượt.)
+Migration **145** (`db/migrations/145_giu_nhan_trai_tinh.sql`, GS phán 30/11 sau soát M5) vá phần chèn của 143: trả đoạn chữ 099 chèn
+vào về nguyên văn (bộ test 068 bóc phần chèn của 099 theo đúng chữ ấy) và giữ nhãn `du-an-trai-tinh` bằng cột `fp_area_tt` cùng một
+vế đặt ngay sau phần gốc `coalesce(…pv.field_provenance…)`. Luôn áp đôi 143 → 145; lùi ngược 145 → 143.
 
 Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại giữ nguyên):
 

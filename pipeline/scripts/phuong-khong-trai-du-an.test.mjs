@@ -14,6 +14,7 @@ import { GOC, MAY_CHU, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 import * as lenh from "./phuong-tu-du-an.mjs";
 
 const MIG = join(GOC, "db/migrations/143_phuong_khong_trai_du_an.sql");
+const MIG_145 = join(GOC, "db/migrations/145_giu_nhan_trai_tinh.sql");   // vá phần chèn của 143 (giữ chữ của 099)
 const MIG_099 = join(GOC, "db/migrations/099_phuong_tu_du_an.sql");
 const MIG_102 = join(GOC, "db/migrations/102_phuong_tu_du_an_va.sql");
 const DQ = join(GOC, "pipeline/sql/450_dq_checks.sql");
@@ -31,12 +32,12 @@ const R1 = "pkt-r1";                                               // phường 
 const NHAN = (goc, v) => ({ method: "registry_inherit", tier: "inferred", nguon: "du-an-trai-tinh", goc, v, ly_do: "trai-tinh-du-an" });
 
 // ---------- bản 143 đột biến ----------
-function migDot(cu, moi) {
+function migDot(cu, moi, tep = MIG) {
   const dir = mkdtempSync(join(tmpdir(), "pkt-mig-"));
   tam.push(dir);
-  const src = readFileSync(MIG, "utf8");
-  assert.ok(src.includes(cu), `đột biến 143 rỗng: không thấy «${cu.slice(0, 60)}»`);
-  const f = join(dir, "143_phuong_khong_trai_du_an.sql");
+  const src = readFileSync(tep, "utf8");
+  assert.ok(src.includes(cu), `đột biến ${tep.split("/").pop()} rỗng: không thấy «${cu.slice(0, 60)}»`);
+  const f = join(dir, tep.split("/").pop());
   writeFileSync(f, src.replaceAll(cu, moi));
   return f;
 }
@@ -62,8 +63,8 @@ const DOT = {
   sau: () => migDot(`$m$n_changed := n_changed + resolve_offer_area_trai_tinh(p_offer_ids);   -- 143: khu vực trái tỉnh dự án (DV5), trước 102
   $m$ || moc_goi`, `moc_goi || $m$
   n_changed := n_changed + resolve_offer_area_trai_tinh(p_offer_ids);   -- 143: khu vực trái tỉnh dự án (DV5), sau 102$m$`),
-  // nhãn: resolve_offer_fields không giữ khoá area_id của nhãn mới
-  khonggiu: () => migDot("  dinh_nghia := replace(dinh_nghia, moc_nhan,", "  dinh_nghia := replace(dinh_nghia, moc_nhan || 'x',"),
+  // nhãn: resolve_offer_fields không giữ khoá area_id của nhãn mới (145 bỏ vế giữ nhãn)
+  khonggiu: () => migDot("  d := replace(d, moc_dau, moc_dau ||", "  d := replace(d, moc_dau || 'x', moc_dau ||", MIG_145),
 };
 
 // ---------- DB thử ----------
@@ -299,24 +300,29 @@ test("PKT-AC-6 đột biến thân 102 đỏ ở AC-1, quy tỉnh bằng mã ph�
   await assert.rejects(kiemAc1(await xoa("m102")), /PKT-AC-1 phường trái tỉnh còn trên cột/);
   await assert.rejects(kiemAc3("tinh"), /PKT-AC-3 tin cùng tỉnh bị đổi/);
 });
-test("PKT-AC-7 áp 143 lần hai, áp lại 099 rồi 102 sau 143: thân hai hàm không đổi, luật còn đúng", { skip: BO_DB }, async () => {
+test("PKT-AC-7 áp 143, 145 lần hai, áp lại 099 rồi 102 sau đó: thân hai hàm không đổi, luật còn đúng", { skip: BO_DB }, async () => {
   const c = await xoa();
   const ten = moi.at(-1).ten;
   const def = async (h) => (await c.query(`SELECT pg_get_functiondef('${h}(text[])'::regprocedure) d`)).rows[0].d;
   const HAM = ["resolve_offer_fields", "resolve_offer_area_trai_tinh", "resolve_offer_area_du_an"];
   const d0 = await Promise.all(HAM.map(def));
-  apTep(ten, MIG);
-  assert.deepEqual(await Promise.all(HAM.map(def)), d0, "PKT-AC-7 áp 143 lần hai đổi thân hàm");
+  assert.match(d0[0], /fp_area_tt/, "PKT-AC-7 tiền đề: DB thử chưa có 145");
+  apTep(ten, MIG); apTep(ten, MIG_145);
+  assert.deepEqual(await Promise.all(HAM.map(def)), d0, "PKT-AC-7 áp 143 rồi 145 lần hai đổi thân hàm");
+  // trạng thái cuối giữ nguyên chữ phần chèn của 099 (bộ test 068 bóc phần ấy theo chữ của tệp 099)
+  const chen099 = readFileSync(MIG_099, "utf8").match(/replace\(dinh_nghia, moc_2, \$m\$END([\s\S]*?) AS field_provenance\$m\$\)/)[1];
+  assert.ok(d0[0].includes(chen099), "PKT-AC-7 phần chèn của 099 không còn nguyên chữ");
   apTep(ten, MIG_099); apTep(ten, MIG_102);
   assert.deepEqual(await Promise.all(HAM.map(def)), d0, "PKT-AC-7 áp lại 099 rồi 102 sau 143 đổi thân hàm");
   await kiemAc1(c);
 });
 const LUI = join(GOC, "_acceptance/phuong-khong-trai-du-an/ap-may-thu/143-lui.sql");
+const LUI_145 = join(GOC, "_acceptance/phuong-khong-trai-du-an/ap-may-thu/145-lui.sql");   // lùi ngược: 145 trước, 143 sau
 async function kiemAc8(LUI) {
   const c = await xoa(); const ten = moi.at(-1).ten;
   await fxAc1(c); await fxAc2(c); await chayHet(c);
   assert.equal((await cot(c, "T1")).area_id, W1, "PKT-AC-8 tiền đề: T1 chưa đổi phường");
-  apTep(ten, LUI);
+  apTep(ten, LUI_145); apTep(ten, LUI);
   const goc = new Map([["T1", G1], ...MT2.map(([id, g]) => [id, g]), ["T2-HAI", G2]]);
   for (const [id, g] of goc) {
     const r = await cot(c, id);
@@ -328,12 +334,12 @@ async function kiemAc8(LUI) {
   assert.equal(await def(c), await def(b), "PKT-AC-8 lùi không trả thân resolve_offer_fields về bản không có 143");
   const { rows: [h] } = await c.query("SELECT to_regprocedure('resolve_offer_area_trai_tinh(text[])') AS f");
   assert.equal(h.f, null, "PKT-AC-8 lùi còn hàm mới");
-  apTep(ten, LUI);   // áp lại được
-  apTep(ten, MIG);   // áp lại 143 sau lùi
+  apTep(ten, LUI_145); apTep(ten, LUI);   // áp lại được
+  apTep(ten, MIG); apTep(ten, MIG_145);   // áp lại 143, 145 sau lùi
   await phanXu(c);
   assert.equal((await cot(c, "T1")).area_id, W1, "PKT-AC-8 áp lại 143 sau lùi không đổi phường");
 }
-test("PKT-AC-8 tệp lùi 143-lui.sql: cột về G, thân resolve_offer_fields bằng bản không có 143, áp lại được", { skip: BO_DB }, async () => {
+test("PKT-AC-8 tệp lùi 145-lui.sql rồi 143-lui.sql: cột về G, thân resolve_offer_fields bằng bản không có 143, áp lại được", { skip: BO_DB }, async () => {
   await kiemAc8(LUI);
   // chiều đỏ: tệp lùi bỏ bước trả cột về G
   const dir = mkdtempSync(join(tmpdir(), "pkt-lui-")); tam.push(dir);
