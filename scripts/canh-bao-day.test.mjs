@@ -2,7 +2,8 @@
 // không Zalo/OpenClaw. Tên test mang tiền tố «VH1-AC-<n> » để khoá config:executors.test.vh1_* lọc đúng.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -38,25 +39,25 @@ const GH_GIA = `#!/usr/bin/env node
 const fs = require("fs"), path = require("path");
 const D = process.env.FAKE_GH_DIR;
 const kb = JSON.parse(fs.readFileSync(path.join(D, "kich-ban.json"), "utf8"));
-const argv = process.argv.slice(2);
+const a = process.argv.slice(2);
 let stdin = "";
 try { stdin = fs.readFileSync(0, "utf8"); } catch {}
-fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify({ argv, stdin }) + "\\n");
+fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify({ argv: a, stdin }) + "\\n");
 const ISS = path.join(D, "issues.json");
 const issues = fs.existsSync(ISS) ? JSON.parse(fs.readFileSync(ISS, "utf8")) : [];
 if (kb.treoMs) { const t = Date.now() + kb.treoMs; while (Date.now() < t) {} }
 if (kb.thoat) { process.stderr.write(kb.stderr || "loi gia"); process.exit(kb.thoat); }
-if (argv[0] === "repo" && argv[1] === "view") { process.stdout.write(String(kb.isPrivate !== false) + "\\n"); process.exit(0); }
-if (argv[0] === "issue" && argv[1] === "list") {
+if (a[0] === "repo" && a[1] === "view") { process.stdout.write(String(kb.isPrivate !== false) + "\\n"); process.exit(0); }
+if (a[0] === "issue" && a[1] === "list") {
   process.stdout.write(JSON.stringify(issues.filter((i) => i.open).map((i) => ({ body: i.body })))); process.exit(0);
 }
-if (argv[0] === "api" && /dispatches$/.test(argv[1])) {
+if (a[0] === "api" && /dispatches$/.test(a[1])) {
   const p = JSON.parse(stdin).client_payload;
   if (p.viec === "mo") issues.push({ khoa: p.khoa, body: p.than, open: true });
   if (p.viec === "dong") for (const i of issues) if (i.khoa === p.khoa) i.open = false;
   fs.writeFileSync(ISS, JSON.stringify(issues)); process.exit(0);
 }
-process.stderr.write("gh gia: lenh la " + argv.join(" ")); process.exit(9);
+process.stderr.write("gh gia: lenh la " + a.join(" ")); process.exit(9);
 `;
 
 function hopCat(kb = {}) {
@@ -366,4 +367,15 @@ test("VH1-AC-10 hai lượt chồng nhau: lượt sau nhường", async () => {
 test("VH1-AC-1 ngưỡng là bản duy nhất", () => {
   assert.equal(NGUONG.s03NgayPhut, 30);
   assert.equal(NGUONG.hoiLuotLien, 2);
+});
+
+test("VH1-AC-10 lối vào chạy qua symlink (launchd gọi qua ~/dev/one-invest) không câm", () => {
+  const d = mkdtempSync(path.join(os.tmpdir(), "vh1-link-"));
+  const link = path.join(d, "repo");
+  symlinkSync(ROOT, link);
+  mkdirSync(path.join(d, "goc/pipeline/logs"), { recursive: true });
+  mkdirSync(path.join(d, "home"), { recursive: true });
+  const r = spawnSync(process.execPath, [path.join(link, "scripts/canh-bao-day.mjs"), "--thu", "--gio-gia", "2026-11-13T01:05:00Z", "--goc", path.join(d, "goc"), "--home", path.join(d, "home"), "--trang-thai", path.join(d, "tt.json")], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "" } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /nguồn «heartbeat» vắng/, "chạy qua symlink mà không in gì — lối vào câm");
 });
