@@ -1419,6 +1419,26 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Ghi ở đâu:** khối `moc` và các hàng của `docs/plan/lo-trinh.json` (đợt `chin-moc-3011`, bản phạm vi
       `docs/plan/pham-vi-chin-moc-3011.md`); thứ tự hàng trong mốc là thứ tự làm.
 
+70. **Xếp tám hàng của audit trường tin vào lộ trình; vị trí của tin kế thừa từ danh bạ** (30/11). Bổ sung mục 69.
+    - **Lời Mạnh, nguyên văn** (30/11, phiên audit trường tin KT.TT): 11:34:30Z «Báo GS xếp các hàng đề xuất vào lộ trình»;
+      12:53:59Z «Đồng ý», trả lời bản báo có danh sách hàng và chỗ chèn.
+    - **Căn cứ:** `docs/research/audit-truong-tin-invest-3011.md` (PR #620), số đo chỉ đọc trên DB máy thu và cloud 30/11. Tập
+      tin hiện được 98.700 ở máy thu, 98.693 trên cloud. Cloud có dự án cho 10.645 tin và hạng giá cho mọi tin, nhưng Invest
+      không hiện hai thứ ấy ở tin nào. Kế thừa danh bạ → tin mới chạy cho `area_id`.
+    - **Nguyên tắc vị trí** (Mạnh 30/11, audit mục 3c): căn gắn toà, toà gắn dự án. Địa chỉ và toạ độ đi theo danh bạ dự án,
+      không theo thông tin S03; khi hiển thị thì ghép. Theo RESO DD 2.1 (audit mục 3d), tin và toà gặp nhau qua UPI; địa chỉ, toạ
+      độ là field của `Building`; dự án, phân khu không có resource nên khai là extension.
+    - **Tám hàng (đợt `audit-truong-tin-3011`):**
+      - MS5a theo thứ tự VT0 → CG7 → HG1 → VT1 → PL37 → CG16, CG19 (PL37 dựng thêm trên VT1; VT1 đề xuất gộp với DN4 quanh UPI);
+      - TS1 vào MS5c trước CG12;
+      - API1 vào MSA, dựng trên PB12;
+      - S3D1 vào MS3 cạnh PL13;
+      - KT1 rồi VT2 vào MS5b.
+      Chỉnh DA15 (khai Subdivision, Complex là extension; thêm địa chỉ, toạ độ dự án) ghi ở `ghi_chu`, hợp đồng chưa đổi.
+    - **Không phủ — vẫn cần lời riêng của Mạnh:** DDL và ghi trên cloud của VT1 và TS1; đưa toạ độ tin rao lên cloud; chữ ký
+      Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
+    - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
