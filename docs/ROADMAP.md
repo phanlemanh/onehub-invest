@@ -223,6 +223,11 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   ảnh, chữ bài, tên, nhóm, số, toà, tầng, số căn, số nhà. Ngưỡng 5, 35, 50 và 45 ngày ở `lib/deals-chi-tiet.ts`, dùng chung cho SQL và chữ trên trang. Không migration, không thu thêm.
 - Sửa ba lỗi của Căn giá tốt (`_acceptance/can-gia-tot-sua-ba-loi`, Mạnh ký 04/11): chữ giữ chỗ `unknown` không còn hiện như tên ở `/ops/deals` và ở trang Bán, Cho thuê công khai (`lib/ten-tin.ts`, thẻ hiện «Chưa có tên», `unknown` không tính khi đếm tài khoản nhiều tên); căn đắt hơn thước ghi đúng lý do «Đắt hơn thước phường <số>%, không phải căn giá tốt»; crumb «Căn giá tốt» chỉ mang `?can=` khi căn còn trong kết quả `getDeals()`, nên không quay lại chính trang. Không migration, không đổi bố cục.
 - Bảng hạng giá (CG9, `_acceptance/bang-hang-gia-m2`, 14/11): migration 104 `offer_price_rank` — một dòng mỗi tin đang rao, bán và thuê, P1 và P2; `pipeline/xep-hang-gia.mjs` chạy `sql/420_price_rank.sql` sau bước định vị ở ba job đêm (mỗi căn một phiếu; phường × loại × bán/thuê, ± số phòng ngủ khi đủ 10; thuê thiếu m² so giá tháng cùng PN; ≥10 phiếu nhãn «Rẻ trong phường», 5–9 chỉ số, <5 không chấm; rẻ quá 35% mang «Cần xác minh», vẫn hiện). `/ops/deals` (cả S06), `/api/v1/deals`, `/v1/deals` (tham số `kind`, khối `rank`) đọc bảng; bảng chưa có hay rỗng thì lùi về thước CG8. Sync cloud chép bảng, cloud chưa áp DDL (`docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql`) thì bỏ qua một dòng. Áp 104 lên máy thu và cloud là lời riêng của Mạnh.
+- Khu vực S03 không trái tỉnh dự án (DV5, `_acceptance/phuong-khong-trai-du-an`, 30/11, chờ Cổng Bằng chứng): migration 143
+  thêm `resolve_offer_area_trai_tinh`, chèn trước lời gọi 099/102 trong `resolve_offer_fields` — tin S03 một dự án mà tỉnh của khu
+  vực ngoài tỉnh dự án nhận phường kế thừa (đúng một), hay tỉnh dự án (dự án trọn một tỉnh), hay trống; nhãn `nguon
+  du-an-trai-tinh`, `ly_do trai-tinh-du-an`, `goc` giữ G. Kiểm `s03-phuong-trai-du-an` ở 450. Chạy thử trên bản chép máy thu:
+  28 → 0 (20 đổi phường, 8 về tỉnh). Áp máy thu sau gộp theo `ap-may-thu/` (chưa áp).
 - DATA-CONTRACT v1–2: importer nhận cả hai; ảnh Zalo N1 (`meta.mediaFiles`) →
   `stg_zalo_posts.media_files` (migration 035, PII tầng A — chỉ local, test
   `pipeline/sync-pii.test.mjs` gác FILL).

@@ -24,8 +24,11 @@ Phường của tin S03 vào cột qua hai bước: `transform-zalo` ghi G (phư
 --ghi`, lượt lẻ) đều đi qua hàm này, nên sửa ở hàm thì luật đứng vững; chặn ở transform thì lượt phân xử kế ghi đè lại và không có chỗ
 giữ lý do (lối này bị loại).
 
-Migration **143** (`db/migrations/143_phuong_khong_trai_du_an.sql`, GS cấp số 29/11) **định nghĩa lại trọn** `resolve_offer_area_du_an(text[])` (khuôn 102: hàm chỉ 099/102 định nghĩa,
-không chèn mốc vào `resolve_offer_fields`). Thân `resolve_offer_fields` không đổi.
+Migration **143** (`db/migrations/143_phuong_khong_trai_du_an.sql`, GS cấp số 29/11) **thêm hàm** `resolve_offer_area_trai_tinh(text[])`
+và chèn lời gọi vào `resolve_offer_fields` ngay TRƯỚC lời gọi 099/102 theo khuôn 099 (thấy lời gọi thì bỏ qua, áp lại được); bước
+dựng `field_provenance` giữ khoá `area_id` cả khi `nguon` là `du-an-trai-tinh`. Hàm `resolve_offer_area_du_an` của 102 giữ nguyên.
+(Thẻ sửa 1, GS phán lối B, Mạnh đồng ý 30/11: định nghĩa lại hàm 102 làm vỡ bộ test DA9 đã ký; nhãn `nguon` riêng để 102 không
+coi là của nó và trả cột về G mỗi lượt.)
 
 Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại giữ nguyên):
 
@@ -36,12 +39,11 @@ Luật cho mỗi tin trong phạm vi (thêm vào luật 102, phần còn lại g
    - có đúng một phường kế thừa (luật 102) → cột = phường ấy (Hỏi-1);
    - không có phường kế thừa (hay có hai), dự án nằm trọn một tỉnh → cột = tỉnh ấy (Hỏi-2);
    - còn lại → cột trống.
-   Nhãn `field_provenance->'area_id'` = `{method: registry_inherit, tier: inferred, nguon: du-an, goc: G, v: <cột mới>, ly_do:
+   Nhãn `field_provenance->'area_id'` = `{method: registry_inherit, tier: inferred, nguon: du-an-trai-tinh, goc: G, v: <cột mới>, ly_do:
    'trai-tinh-du-an'}` (`v` NULL khi cột trống).
 3. Tỉnh của G cùng tỉnh dự án → luật 102 không đổi (G là phường thì giữ, kể cả khác phường kế thừa — Hỏi-3).
 4. Tin không có dự án, tin xung đột, dự án không khai vùng, nguồn khác S03 → luật 102 không đổi.
-5. Gỡ dự án hay dự án đổi tỉnh khớp G → lượt phân xử kế trả cột về G, gỡ nhãn (đường `la_nhan` của 099 đã làm đúng việc này vì
-   `goc` = G).
+5. Gỡ dự án hay dự án đổi tỉnh khớp G → lượt phân xử kế trả cột về G, gỡ nhãn (hàm mới đọc `goc` của nhãn riêng của nó).
 
 Hiệu năng: tập dự án gốc tính trong hàm chỉ cho các tin trong phạm vi (đi `parent_id` trên đúng các nút được trỏ tới), không gọi view
 `offer_project` từng tin (105 ghi lời gọi từng tin chạy quá 130 giây). Chạy thử đo thời gian lời gọi toàn S03 trước và sau.
@@ -80,7 +82,7 @@ Bảng «Kiểm chất lượng» của /ops/quality đọc `dq_check_results` s
 
 Hồ sơ `ap-may-thu/` đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau). Chạy thử trong giao dịch ROLLBACK
 trên DB máy thu: số trái tỉnh trước (28) và sau (0), số tin có khu vực trước/sau, ô Định vị không đổi. Áp sau khi PR gộp, từ `main`.
-Lùi: tệp lùi định nghĩa lại hàm bằng thân 102 rồi gọi `resolve_offer_fields(NULL)` (nhãn `goc` trả cột về G).
+Lùi: tệp lùi trả cột tin mang nhãn `du-an-trai-tinh` về `goc`, gỡ lời gọi khỏi `resolve_offer_fields`, bỏ hàm mới, rồi phân xử lại các tin ấy.
 
 Cloud: chỉ cột `area_id` của 28 tin đổi theo đường sync thường; không DDL cloud, hàm chỉ ở máy thu.
 

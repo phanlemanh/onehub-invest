@@ -5,7 +5,7 @@ slug: phuong-khong-trai-du-an
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
@@ -23,7 +23,7 @@ design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
 
 - AC-1: Given DB thử dựng từ chuỗi migration của nhánh, tin S03 có một dự án gốc D (mã vùng trong tỉnh P), cột là phường G thuộc tỉnh
   Q ≠ P, bài có đúng một phường kế thừa W1 (sinh bằng `phuong-tu-du-an --ghi`), When chạy `resolve_offer_fields`, Then cột = W1 và
-  `field_provenance->'area_id'` = {method `registry_inherit`, tier `inferred`, nguon `du-an`, goc G, v W1, ly_do `trai-tinh-du-an`}.
+  `field_provenance->'area_id'` = {method `registry_inherit`, tier `inferred`, nguon `du-an-trai-tinh`, goc G, v W1, ly_do `trai-tinh-du-an`} (thẻ sửa 1, Mạnh đồng ý 30/11).
 - AC-2: Given tin S03 trái tỉnh không có đúng một phường kế thừa (không có, hay có hai), When phân xử, Then dự án nằm trọn một tỉnh
   P → cột = P, nhãn như AC-1 với v = P; dự án nhiều tỉnh mà G ngoài mọi tỉnh → cột trống, nhãn với v rỗng và goc = G; G là tỉnh
   (tỉnh nhóm) hay phường đều đi cùng luật.
@@ -38,8 +38,9 @@ design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
   dạng cột mới, status `pass` khi 0 và `fail` khi lớn hơn; chạy lại không nhân dòng; chữ hiển thị của kiểm có trong `dq-labels.ts`.
 - AC-6: Given bộ test của hàng, When thay thân hàm mới bằng thân 102 (đột biến) hay bỏ phép quy phường về tỉnh cha, Then các ca
   của AC-1 và của AC-3 đỏ với thông điệp ghim; ma trận ca viết trong tệp test, không đọc từ mã nguồn.
-- AC-7: Given DB đã áp migration mới, When áp lần hai, Then không lỗi, thân `resolve_offer_fields` không đổi; ca của DA9
-  (`phuong-tu-du-an.test.mjs`) và bộ test `cd pipeline && npm test` xanh không sửa.
+- AC-7: Given DB đã áp migration mới, When áp lần hai, hay áp lại 099 rồi 102 sau nó, Then không lỗi, thân `resolve_offer_fields`,
+  hàm mới và hàm của 102 không đổi, lời gọi hàm mới đứng trước lời gọi 102; ca của DA9 (`phuong-tu-du-an.test.mjs`) và bộ test
+  `cd pipeline && npm test` xanh không sửa (thẻ sửa 1, Mạnh đồng ý 30/11).
 - AC-8: Given hồ sơ `ap-may-thu/` của hàng, When đọc, Then có đủ năm thứ (lệnh áp, số chạy thử ROLLBACK trên DB máy thu gồm số trái
   tỉnh trước và sau, số tin có khu vực trước và sau, ô Định vị trước và sau, thời gian phân xử toàn S03 trước và sau; sao lưu trước;
   cách lùi đã chạy trên DB thử; lệnh kiểm sau) và số chạy thử cho trái tỉnh sau = 0, thời gian phân xử toàn S03 sau không quá thời
