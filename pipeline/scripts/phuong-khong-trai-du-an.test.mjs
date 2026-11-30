@@ -5,6 +5,7 @@
 // Chiều đỏ: bản 143 đột biến (thay đúng một chuỗi) dựng DB mẫu riêng; «thân 102» = 143 rỗng (chuỗi migration dừng ở luật 102).
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -238,7 +239,21 @@ async function dq(c, khoi) {
   await c.query(khoi);
   const { rows } = await c.query(`SELECT status, detail FROM dq_check_results WHERE check_name = 's03-phuong-trai-du-an'`);
   assert.equal(rows.length, 1, "PKT-AC-5 kiểm không đúng một dòng");
-  return { status: rows[0].status, d: JSON.parse(rows[0].detail) };
+  return { status: rows[0].status, d: JSON.parse(rows[0].detail), raw: rows[0].detail };
+}
+// Đầu ra thật của bộ đọc Ops: dqDetail của app/src/lib/dq-labels.ts trên detail do khối 450 vừa ghi (không viết tay khuôn).
+// tsx của app (CI job pipeline cài app) nạp TS và bí danh @/ theo tsconfig của app.
+function nhanOps(raw) {
+  const out = execFileSync(join(GOC, "app/node_modules/.bin/tsx"), ["-e",
+    `import(${JSON.stringify(NHAN_OPS)}).then((m) => process.stdout.write(JSON.stringify(m.dqDetail("s03-phuong-trai-du-an", process.env.PKT_DETAIL))))`],
+    { cwd: join(GOC, "app"), encoding: "utf8", env: { ...process.env, PKT_DETAIL: raw } });
+  return JSON.parse(out);
+}
+function kiemNhanOps(r) {
+  const n = nhanOps(r.raw); const x = r.d.da_xu ?? {};
+  assert.equal(n.known, true, `PKT-AC-5 nhãn Ops không diễn giải detail: ${r.raw}`);
+  assert.equal(n.text, `${r.d.con_trai_tinh} tin còn trái tỉnh · đã xử: ${x.doi_phuong} đổi phường, ${x.ve_tinh} về tỉnh dự án, ${x.de_trong} để trống`,
+    "PKT-AC-5 nhãn Ops lệch số của detail");
 }
 async function kiemAc5(khoi = khoiDq()) {
   // Đếm của test theo ma trận viết trước (AC-1 + AC-2): trái tỉnh T1, bốn tin MT2, T2-HAI = 6;
@@ -246,12 +261,15 @@ async function kiemAc5(khoi = khoiDq()) {
   const truoc = await xoa("m102");
   await fxAc1(truoc); await fxAc2(truoc); await chayHet(truoc);
   const t = await dq(truoc, khoi);
+  kiemNhanOps(t);
   assert.equal(t.status, "fail", "PKT-AC-5 kiểm báo pass khi còn tin trái tỉnh");
   assert.equal(t.d.con_trai_tinh, 6, "PKT-AC-5 con_trai_tinh trước phân xử sai");
   const c = await xoa();
   await fxAc1(c); await fxAc2(c); await chayHet(c);
   const s = await dq(c, khoi);
-  assert.deepEqual(s, { status: "pass", d: { con_trai_tinh: 0, da_xu: { doi_phuong: 1, ve_tinh: 3, de_trong: 2 } } },
+  kiemNhanOps(s);
+  assert.equal(nhanOps(s.raw).text, "0 tin còn trái tỉnh · đã xử: 1 đổi phường, 3 về tỉnh dự án, 2 để trống", "PKT-AC-5 nhãn Ops lệch số của detail");
+  assert.deepEqual({ status: s.status, d: s.d }, { status: "pass", d: { con_trai_tinh: 0, da_xu: { doi_phuong: 1, ve_tinh: 3, de_trong: 2 } } },
     "PKT-AC-5 kiểm sau phân xử sai");
   await dq(c, khoi);   // chạy lại không nhân dòng (dq() đòi đúng một dòng)
   const D9 = await nut(c, "D9", [W1]);
@@ -295,6 +313,10 @@ test("PKT-AC-5 kiểm s03-phuong-trai-du-an: fail trước, pass sau, một dòn
   assert.match(readFileSync(NHAN_OPS, "utf8"), /"s03-phuong-trai-du-an":/, "PKT-AC-5 dq-labels.ts thiếu nhãn");
   const dot = khoiDq().replace("CASE WHEN d.con = 0 THEN 'pass' ELSE 'fail' END", "'pass'");
   await assert.rejects(kiemAc5(dot), /PKT-AC-5 kiểm báo pass khi còn tin trái tỉnh/);
+  // chiều đỏ của bộ đọc Ops: bên ghi đổi tên khoá → dq-labels không còn diễn giải
+  const doiKhoa = khoiDq().replaceAll("'con_trai_tinh'", "'con_lech'");
+  assert.notEqual(doiKhoa, khoiDq(), "đột biến đổi khoá detail rỗng");
+  await assert.rejects(kiemAc5(doiKhoa), /PKT-AC-5 nhãn Ops không diễn giải detail/);
 });
 test("PKT-AC-6 đột biến thân 102 đỏ ở AC-1, quy tỉnh bằng mã phường đỏ ở AC-3", { skip: BO_DB }, async () => {
   await assert.rejects(kiemAc1(await xoa("m102")), /PKT-AC-1 phường trái tỉnh còn trên cột/);
@@ -361,6 +383,10 @@ async function kiemAc8GocMat(lui) {
   const r = await cot(c, "T1");
   assert.notEqual(r.area_id, G1, "PKT-AC-8 goc mất: cột mang mã khu vực đã bị dọn");
   assert.notEqual(r.fp?.nguon, "du-an-trai-tinh", "PKT-AC-8 goc mất: lùi còn nhãn trái tỉnh");
+  // dương: lùi về luật 102 — cột trống sau bước 1, phân xử lại (bước 4) nhận phường kế thừa duy nhất W1, nhãn du-an goc rỗng
+  assert.deepEqual({ area_id: r.area_id, fp: r.fp }, {
+    area_id: W1, fp: { method: "registry_inherit", tier: "inferred", nguon: "du-an", goc: null, v: W1 } },
+    "PKT-AC-8 goc mất: cột sau lùi không ra đúng luật 102");
   return r;
 }
 test("PKT-AC-8 goc của nhãn đã bị dọn khỏi areas: tệp lùi không vỡ khoá ngoại, cột không mang goc", { skip: BO_DB }, async () => {

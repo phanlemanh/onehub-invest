@@ -63,3 +63,11 @@ evals:
     inputs: [_acceptance/phuong-khong-trai-du-an/ap-may-thu/README.md, _acceptance/phuong-khong-trai-du-an/ap-may-thu/chay-thu.md]
     question: "Hồ sơ áp có đủ năm thứ: lệnh áp, số chạy thử ROLLBACK trên DB máy thu (trái tỉnh trước và sau, số tin có khu vực trước và sau, ô Định vị trước và sau, thời gian phân xử toàn S03 trước và sau), sao lưu trước, cách lùi (có ghi đã chạy trên DB thử và kết quả), lệnh kiểm sau; và số trái tỉnh sau trong chạy thử có bằng 0 không, và thời gian phân xử toàn S03 sau có không quá thời gian trước cộng 25% không?"
     evidence_required: [run_id, verdict, rationale]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [db/migrations/143_phuong_khong_trai_du_an.sql, db/migrations/145_giu_nhan_trai_tinh.sql, pipeline/**]
+    expected: "Suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh — luật cũ không hồi quy sau 143, 145. Eval trỏ đúng lệnh suite để khai long_running (GS phán 30/11, như E14 của CG16; suite không có khoá long_running)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
