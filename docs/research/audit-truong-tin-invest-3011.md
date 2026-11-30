@@ -185,6 +185,65 @@ Hàng: **VT2** (bảng 3b, thứ tự 8). Phần dữ liệu đã có hàng: DA1
 cloud), DA13 (trang dự án). Đề xuất thêm vào hợp đồng DA15: địa chỉ và toạ độ dự án, toà là field bắt buộc khai, tra RESO trước
 (ADR-0011). Phép soát 233 tin khác phường là việc nhỏ, gộp được vào DA14 (chỉ số mức gắn) hoặc DA7.
 
+### 3d. Rà cách ghép theo RESO DD 2.1 (30/11)
+
+Tra thẳng bản máy đọc DD 2.1 tại máy (`research-local/reso/dd-2.1.json`, xem ADR-0013 «Tham chiếu»), rồi đối chiếu với danh
+bạ ở máy thu.
+
+**Cách DD 2.1 ghép các bảng:**
+
+```
+Property (= một tin) ──UniversalPropertyId──▶ Building (= toà)
+   │  UniversalPropertySubId = căn trong toà         │ ComplexId / ComplexName  (phân khu: field, không phải resource)
+   │  UnitNumber, UnitFloorLocation                  │ SubdivisionName          (dự án: field, không phải resource)
+   │                                                 │ StreetNumber, StreetName, UnparsedAddress, City,
+   │                                                 │ StateOrProvince, Latitude, Longitude
+   ├─ Media, HistoryTransactional: ghép chung bằng ResourceName + ResourceRecordKey
+   ├─ PropertyRooms, PropertyUnitTypes: con của tin qua ListingKey (không phải danh mục căn)
+   └─ ListAgent → Member, ListOffice → Office
+```
+
+- Tin và toà không có khoá ngoại hay navigation trực tiếp; chúng gặp nhau qua UPI, field có ở cả hai resource.
+- Không có resource dự án, phân khu, căn, trục. Dự án, phân khu là field chữ trên `Building`; căn là SubId + `UnitNumber` trên tin.
+- **RESO đặt địa chỉ và toạ độ trên `Building`.** `Property` có cùng bộ field địa chỉ, cộng `MapCoordinateSource` (chữ tự do)
+  để ghi toạ độ lấy từ đâu. Tin nhận địa chỉ từ toà là đúng chỗ của RESO.
+- Lookup `ResourceName` của 2.1 chỉ có Association, Contacts, Member, Office, Property, không có Building, dù `Building` có
+  expansion `Media`. Ảnh toà cần giá trị local `Building`, khai như extension.
+
+**So với cách đang làm:**
+
+| Điểm | ADR-0013/0016 | Đang chạy ở máy thu | Đánh giá |
+|---|---|---|---|
+| Gắn tin → toà, căn | phát biểu UPI trên tin, bộ phân xử chọn (ADR-0016 §5) | `offer_building`, `offer_unit`, `offer_project` là view trên `field_assertions`; 49.321 phát biểu `universal_property_id`, 12.128 `universal_property_sub_id` | đúng RESO |
+| Dự án, phân khu | họ Vùng (`asset_nodes`), extension | 660 dự án, 82 phân khu | đúng, vì RESO không có resource dự án |
+| Căn, trục, thửa | resource local trong sổ extension | 111.697 căn (diện tích 84.822, phòng ngủ 78.550, hướng 67.895 căn có phát biểu) | đúng |
+| **Kế thừa danh bạ → tin** (ADR-0016 §7) | loại hình, diện tích, tầng, phòng, toà, dự án, hướng, toạ độ, vùng | **chỉ `area_id`**: 128.696 tin, cộng 70 toà | **lỗ chính**: đây là lý do màn chỉ có phường |
+| Địa chỉ, toạ độ toà | field chuẩn của `Building` | 937 toà, 0 toà có địa chỉ hay toạ độ | thiếu dữ liệu, dù RESO có sẵn chỗ |
+| Địa chỉ dự án | chưa khai | bản thô S08: 732 dự án (159 đã nối); S07: 112 (0 đã nối) | thiếu chỗ chứa |
+| Cloud | DN4 (danh bạ), VT1 (bảng gắn) | cloud chưa có UPI trên tin, chưa có toà, căn | nên ghép bằng UPI như RESO |
+
+**Đề xuất chỉnh cách làm:**
+
+1. **Địa chỉ, toạ độ đặt trên toà** bằng đúng field DD 2.1 của `Building` (`UnparsedAddress`, `StreetName`, `StreetNumber`,
+   `Latitude`, `Longitude`), ghi thành phát biểu có nguồn (S07, S08, S09, S16). Không cần field mới.
+2. **Dự án giữ địa chỉ của chính nó làm giá trị dự phòng.** DA15 đang định mở `resource_name` `Subdivision`, `Complex` cho
+   `field_assertions`. RESO không có hai resource này, nên khai là extension trong sổ ADR-0016 §11, chỉ cho thuộc tính cấp dự
+   án: chủ đầu tư, pháp lý, quy mô, địa chỉ dự án.
+3. **Chuỗi kế thừa ba nấc, dùng luật §7 sẵn có:** dự án → toà (chỉ khi toà chưa có địa chỉ riêng) → tin (`StreetName`, `City`,
+   `Latitude`, `Longitude`, với `MapCoordinateSource` ghi «danh bạ»). Mỗi nấc là phát biểu `registry_inherit`, không đè; mâu
+   thuẫn ra thẻ duyệt (233 tin S06 khác phường dự án là loại này).
+4. **Mở kế thừa căn → tin** cho các field đã có trên căn (diện tích, phòng ngủ, hướng). Nút nghẽn là độ sâu gắn (mới 33 tin tới
+   căn), nên phần này đi theo MS3, MS4.
+5. **Đổi hình VT1 + DN4 cho khớp RESO:** cloud nhận tin mang `UniversalPropertyId` / `UniversalPropertySubId` đã phân xử, và bảng
+   `buildings` mang tên toà, `ComplexName`, `SubdivisionName`, địa chỉ, toạ độ; màn ghép hai bảng bằng UPI. Không đưa
+   `field_assertions` thô hay view gắn lên cloud. VT2 khi ấy chỉ còn là phần đọc ghép trên màn.
+6. Nhãn «Block» trên Trang tin là `Property.BuildingName` (chữ tin đăng): đổi thành «Toà», kèm «theo tin đăng» để phân biệt với
+   «theo danh bạ» (VT0).
+
+Hàng chạm: DA15 (khai extension, thêm field địa chỉ), DN4 và VT1 (gộp quanh UPI), VT2 (đọc ghép), ADR-0016 §7 (danh sách field
+kế thừa cần bộ phân xử chạy thật, không chỉ `area_id`). Phần mở rộng kế thừa (điểm 3, 4) chưa có hàng: đề xuất **KT1
+`ke-thua-danh-ba-mo-rong`** (T2, máy thu, không DDL cloud, dựng trên DA15 + DA11; chèn MS5b trước VT2).
+
 ## 4. Việc cần Mạnh quyết ở cổng
 
 1. **Cổng Đáng cho năm hàng mới:** VT0, HG1, TS1, VT1, VT2 (API1, S3D1 là hàng nền, giám sát xếp).
@@ -197,6 +256,8 @@ cloud), DA13 (trang dự án). Đề xuất thêm vào hợp đồng DA15: đị
 5. **Thứ tự trong MS5a:** chèn VT0 và HG1 cạnh CG7, và VT1 trước PL37. Việc này làm MS5a dài thêm hai hàng T2 và một hàng T3.
 6. **Cổng Đáng cho VT2 và bổ sung hợp đồng DA15:** vị trí của tin kế thừa từ danh bạ (địa chỉ, toạ độ dự án và toà là field
    của danh bạ), hiện trên Trang tin với nhãn «theo danh bạ».
+7. **Rà RESO (mục 3d):** duyệt chỉnh DA15 (khai `Subdivision`, `Complex` là extension, thêm địa chỉ dự án), gộp VT1 + DN4 quanh
+   UPI, và Cổng Đáng cho KT1 (mở kế thừa danh bạ → tin ngoài `area_id`).
 
 ## 5. Chưa đo được
 
@@ -300,3 +361,10 @@ FROM v JOIN offer_project p ON p.offer_id=v.offer_id AND p.status='mot_du_an' LE
 
 Kết quả: S03 3.034 / 2.104 / 9 / 5; S06 8.692 / 317 / 334 / 6; khác phường S06 233 / 8.754, S03 66 / 8.369; 318 tin có điểm,
 47 trong 300 m, trung vị 1.022 m; khớp đường 18 / 258; 61% tin S06 ở điểm chung từ 20 tin.
+
+**P7. Rà RESO DD 2.1 (tệp tại máy, máy thu):** đọc `fields`, `lookups` của `dd-2.1.json`: đếm field theo resource, field kiểu
+`org.reso.metadata.*` (navigation), field khoá (`*Key`, `*Id`), field địa chỉ/toạ độ của `Property` và `Building`, lookup
+`ResourceName`, `MapCoordinateSource`. DB máy thu: `pg_class.relkind` của `offer_*` (view); `SELECT method, resource_name,
+count(*) FROM field_assertions WHERE retracted_at IS NULL GROUP BY 1,2;` (`registry_inherit`: Property 128.696, Building 70, chỉ
+field `area_id`); `SELECT field, count(*) … WHERE resource_name='Property' AND field ~ 'universal'`; `SELECT count(*) FROM buildings`
+(937), `units` (111.697).
