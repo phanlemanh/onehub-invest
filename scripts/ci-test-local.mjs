@@ -54,6 +54,24 @@ function clone(dir) {
   return execFileSync("git", ["-C", dir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 }
 
+/** Người chạy container node của job (HT53 ci-test-local-chay-user-thuong): uid:gid của tiến trình gọi, như runner của Actions
+ *  (user `runner`, không phải root). Root bỏ qua chmod nên ca đo quyền tệp (QV-AC-5 «cfg-chi-doc») ghi được và đỏ giả. Gọi bằng
+ *  root thì dừng có tên — không lặng lẽ chạy container root. HOME là thư mục ghi được trong container (git config --global, npm). */
+export function nguoiChay(getuid = process.getuid, getgid = process.getgid) {
+  const u = getuid?.(), g = getgid?.();
+  if (u == null || g == null) throw new Error("ci-test-local: không đọc được uid/gid của tiến trình gọi");
+  if (u === 0) throw new Error("ci-test-local: đang chạy bằng root — chạy bằng user thường để container node không là root");
+  return { user: `${u}:${g}`, home: "/tmp/ci-home" };
+}
+
+/** Đối số `docker` chạy script của một job trong container node bằng user thường (`nguoi` từ nguoiChay). */
+export function lenhDocker({ netArgs = [], envArgs = [], repo, node, script, nguoi }) {
+  if (!nguoi?.user || /^0:/.test(nguoi.user)) throw new Error("ci-test-local: container node phải có --user khác root");
+  return ["run", "--rm", ...netArgs, "--user", nguoi.user, "-e", `HOME=${nguoi.home}`, ...envArgs, "-v", `${repo}:/repo`, "-w", "/repo",
+    `node:${node}`, "bash", "-c", `mkdir -p "$HOME"
+${script}`];
+}
+
 /** Chạy một job trên `repo`; trả { code, buocDo, giay, tests, pass, fail, boQua, log }. */
 export function chayJob(cfg, job, repo, { boCaiDat = false, them = "" } = {}) {
   const pgName = `ci-local-${job}-${process.pid}`;
@@ -84,7 +102,7 @@ export function chayJob(cfg, job, repo, { boCaiDat = false, them = "" } = {}) {
     .join("\n");
   const script = `set -u\ngit config --global --add safe.directory '*'\n${cfg.svc ? `node -e '${BO_CHUYEN}' &\nsleep 1\n` : ""}${them}\n${buoc}\necho "::xong"`;
   const envArgs = ["-e", "CI=true", "-e", "GITHUB_ACTIONS=true", ...Object.entries(cfg.env).flatMap(([k, v]) => ["-e", `${k}=${v}`])];
-  const r = sh("docker", ["run", "--rm", ...netArgs, ...envArgs, "-v", `${repo}:/repo`, "-w", "/repo", `node:${cfg.node}`, "bash", "-c", script]);
+  const r = sh("docker", lenhDocker({ netArgs, envArgs, repo, node: cfg.node, script, nguoi: nguoiChay() }));
   if (cfg.svc) sh("docker", ["rm", "-f", pgName]);
   const log = `${r.stdout}\n${r.stderr}`;
   const so = (k) => {
