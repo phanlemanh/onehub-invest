@@ -5,7 +5,7 @@ slug: audit-p1-resilience
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-27T07:44:10Z
 gate1_skipped: true
@@ -107,3 +107,9 @@ Source input: prompt (brief phiên điều phối liên làn local_5d0e32a0…, 
 - (vòng 1) T3 vì `scripts/zalo-watchdog.sh` ∈ `t3_paths` (an toàn Zalo); lộ trình cũng ghi `"hang": "T3"`. Chữ ký Mạnh bắt buộc dù xanh.
 - Hợp đồng dựng SAU khi code xong (ZCode, 3 commit) nên `gate1_skipped: true`.
 - Bản chép watchdog chỉ đổi đúng 2 dòng (đường log /tmp theo ngày và cổng :5433, trỏ vào tệp/cổng giả). Harness kiểm diff đúng 2 dòng và kiểm stub thắng PATH trước mỗi lần chạy, sai thì bỏ chạy (exit 2).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: Ca đối chứng «gán module chỉ có cp -f» vẫn xanh nếu lỗi nhận nhầm dạng gán quay lại, vì lỗi nó bắt đến từ dòng cp -f chứ không từ nhánh gán.
+  - Ngoài-2: Bằng chứng «script không được chạy» và «môi trường không có khoá DB» ở ca từ chối xanh theo cách dựng, không do quan sát thật.
+  - Ngoài-3: Bộ kiểm chỉ xác nhận lớp module tuỳ chọn có phần tử, chưa ghim đúng hai đường của bước bù ảnh S03.
+  - Ngoài-4: Dòng «an toàn: HOME và TMPDIR dưới sandbox» luôn in ra, chỉ ở ca 1, không gắn phép kiểm theo từng ca.
+  - Ngoài-5: Phép soát DATABASE_URL, PG*, khoá model chạy trên môi trường tự dựng nên không thể đỏ và chưa có đối chứng dương.

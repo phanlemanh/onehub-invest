@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 6939ef190dc88e46d0874f16ddc70653d8a27c65
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: audit-p1-resilience
