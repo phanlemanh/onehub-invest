@@ -351,16 +351,22 @@ export function stageInsertSql(runId, tbl, json, tag) {
 SELECT ${lit(runId)}, ${lit(tbl)}, x FROM jsonb_array_elements(${tag}${json}${tag}::jsonb) x`;
 }
 
+/** HT47: hạn của giao dịch tráo (giây) — một hàm cho cả hai đường; đường mgmt vẫn bị cổng cắt ở ~100 s. */
+export const SWAP_TIMEOUT_S = 300;
+/** HT47 AC-6: tráo quá ngưỡng này (giây) thì WARN và ghi vào trạng thái tráo cho ops_heartbeat. */
+export const SWAP_CHAM_S = 75;
+
 /** MỘT chuỗi BEGIN … COMMIT tráo toàn bộ bảng sync (tên cloud). `columns[t]` = cột chung
- * local∩cloud đã gửi; `counts[t]` = số dòng đã nạp; `pause` > 0 = móc thử giữ giao dịch mở. */
-export function buildSwapSql({ runId, readAt, plan, counts, columns, pause = 0 }) {
+ * local∩cloud đã gửi; `counts[t]` = số dòng đã nạp; `pause` > 0 = móc thử giữ giao dịch mở;
+ * `timeoutS` chỉ cho lối thử (ca quá hạn của AC-6) — đường chạy thật dùng SWAP_TIMEOUT_S. */
+export function buildSwapSql({ runId, readAt, plan, counts, columns, pause = 0, timeoutS = SWAP_TIMEOUT_S }) {
   if (!SAFE.test(runId)) throw new Error(`run_id không hợp lệ: ${runId}`);
   const src = (t) =>
     `FROM sync_stage.rows s, jsonb_populate_record(NULL::public.${q(t)}, s.payload) r
      WHERE s.run_id = ${lit(runId)} AND s.tbl = ${lit(t)}`;
   const lines = [
     "BEGIN;",
-    "SET LOCAL statement_timeout = '120s';",
+    `SET LOCAL statement_timeout = '${Number(timeoutS)}s';`,
     `SELECT pg_advisory_xact_lock(${ADVISORY_KEY});`,
   ];
   const checks = plan.insertOrder
@@ -405,6 +411,70 @@ END $chk$;`);
     "COMMIT;",
   );
   return lines.join("\n");
+}
+
+/** Thay mọi lần xuất hiện của mật khẩu bằng *** (thông điệp lỗi của pg có thể nhắc lại chuỗi đã nhận). */
+export function anMatKhau(s, matKhau) {
+  const t = String(s ?? "");
+  return matKhau ? t.split(matKhau).join("***") : t;
+}
+
+/** HT47: gốc chứng chỉ của pooler Supabase («Supabase Root 2021 CA», sha256 80:70:25:AD:…:CA:FA — hồ sơ áp mục 6). Pooler trình chuỗi
+ *  riêng tự ký; CA hệ thống không kiểm được. Nối luôn kiểm chuỗi + tên máy theo gốc này (hoặc SYNC_SWAP_CA nếu khai). */
+export const SWAP_CA_MAC_DINH = path.join(path.dirname(fileURLToPath(import.meta.url)), "certs/supabase-root-2021.crt");
+
+/** HT47: khoá kết nối đường tráo từ nội dung cloud.env. Đủ ba khoá → { host, port, user, password, ca }; thiếu → { vang: lý do }.
+ *  Không ráp chuỗi kết nối ở đâu (thông điệp lỗi của pg không bao giờ mang nguyên chuỗi). */
+export function swapKhoa(envText = "", envProc = {}) {
+  const doc = (k) => envProc[k] ?? envText.match(new RegExp(`^${k}=(\\S+)`, "m"))?.[1];
+  const host = doc("SYNC_SWAP_HOST");
+  const user = doc("SYNC_SWAP_USER");
+  const password = doc("SYNC_SWAP_PASSWORD");
+  const thieu = [["SYNC_SWAP_HOST", host], ["SYNC_SWAP_USER", user], ["SYNC_SWAP_PASSWORD", password]].filter(([, v]) => !v).map(([k]) => k);
+  if (thieu.length) return { vang: `cloud.env chưa có ${thieu.join(", ")}` };
+  return { host, port: Number(doc("SYNC_SWAP_PORT") ?? 5432), user, password, ca: doc("SYNC_SWAP_CA") ?? SWAP_CA_MAC_DINH };
+}
+
+/** HT47: kết nối Postgres cho riêng bước tráo — một kết nối mỗi lượt, đóng ngay sau bước tráo. `connect()` ném (đã ẩn mật khẩu)
+ *  khi nối hay xác thực hỏng: lúc ấy CHƯA có BEGIN nào, lượt rơi về mgmt. `ssl`: mặc định TLS kiểm chứng chỉ (kèm CA từ
+ *  SYNC_SWAP_CA nếu có); `ssl: false` chỉ cho DB thử ở máy. `ghi(sql)` (thử) nhận đúng câu đã gửi phía kết nối. */
+export function swapPgConn(khoa, { Client = pg.Client, ssl, readCa = (f) => readFile(f, "utf8"), connectTimeoutMs = 15000, ghi = null } = {}) {
+  const pw = khoa.password;
+  const an = (e) => new Error(anMatKhau(e?.message ?? e, pw));
+  return {
+    async connect() {
+      const tls = ssl !== undefined ? ssl : { rejectUnauthorized: true, ...(khoa.ca ? { ca: await readCa(khoa.ca) } : {}) };
+      const c = new Client({
+        host: khoa.host, port: khoa.port, user: khoa.user, password: pw, database: khoa.database ?? "postgres",
+        ssl: tls, connectionTimeoutMillis: connectTimeoutMs, application_name: "onehub-sync-swap",
+      });
+      c.on?.("error", () => {});
+      try {
+        await c.connect();
+      } catch (e) {
+        await c.end().catch(() => {});
+        throw an(e);
+      }
+      return {
+        async query(sql) {
+          ghi?.(sql);
+          try {
+            return await c.query(sql);
+          } catch (e) {
+            throw an(e);
+          }
+        },
+        /** Nhánh lỗi: ROLLBACK (giao dịch đã hỏng thì không sao) rồi đóng — không để phiên idle in transaction giữ khoá. */
+        async lui() {
+          await c.query("ROLLBACK").catch(() => {});
+          await c.end().catch(() => {});
+        },
+        async dong() {
+          await c.end().catch(() => {});
+        },
+      };
+    },
+  };
 }
 
 /** Token định danh nguồn đầu tiên xuất hiện trong text, hoặc null. Đi qua bộ soát tầng A chung (pipeline/lib/tier-a-guard.mjs,
@@ -610,11 +680,15 @@ export function assertNoSourceNames(data, tokens, { columns } = {}) {
 }
 
 class PhaseError extends Error {
-  constructor(phase, message) {
+  constructor(phase, message, swap = null) {
     super(message);
     this.phase = phase;
+    this.swap = swap;
   }
 }
+
+/** HT47 AC-6: trạng thái bước tráo của lượt cuối (đường, giây, chậm, kết cục) — push-ops-facts chở lên ops_heartbeat. */
+export const SWAP_STATE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "logs/cloud-sync-swap.json");
 
 /** exec(sql) qua Management API. Thử lại 429/502/503/504 có lùi; `{ retry: false }` cho
  * lời gọi không lặp được (tráo — đã COMMIT mà lặp lại sẽ báo lỗi giả). */
@@ -800,7 +874,7 @@ async function gateAnon(exec) {
  * `sourceEntries`: từ điển che ({ code, realName, wholeOnly }); vắng thì đọc source_registry local. `kho` (lượt khô, HT26 AC-5): đọc +
  * che + soát, KHÔNG một lời gọi exec nào — cột lấy từ catalog local, bỏ pha catalog/gate/chặn tụt/nạp/tráo; trả thêm `data`.
  * `che: false` chỉ cho lối thử (đối chứng «bỏ bước che» của AC-2/AC-3) — đường chạy thật không bao giờ đặt. */
-export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true } = {}) {
+export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true } = {}) {
   const timings = {};
   const warnings = [];
   const warn = (m) => {
@@ -988,14 +1062,41 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   }
   lap("stage");
 
-  // 5. tráo — một giao dịch
+  // 5. tráo — một giao dịch. HT47: có khoá `swapConn` thì chạy trên MỘT kết nối Postgres (pooler) bằng role sync_swap, không
+  // còn trần ~100 s của cổng mgmt; cùng nguyên văn buildSwapSql. Nối/xác thực hỏng TRƯỚC BEGIN → WARN rồi đi mgmt như cũ. Hỏng SAU
+  // BEGIN (câu đã gửi) → ROLLBACK + đóng, dọn stage, SYNC FAIL — KHÔNG thử lại bằng mgmt trong lượt (không bao giờ hai bước tráo chồng).
+  const swapVao = { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS: swapTimeoutS };
+  const swapSql = buildSwapSql(swapVao);
+  let conn = null;
+  if (swapConn?.vang) warn(`swap qua mgmt: ${swapConn.vang}`);
+  else if (swapConn) {
+    try {
+      conn = await swapConn.connect();
+    } catch (e) {
+      warn(`swap qua mgmt: ${e.message}`);
+    }
+  }
+  const duong = conn ? "pooler" : "mgmt";
+  const tSwap = Date.now();
   try {
-    await exec(buildSwapSql({ runId, readAt, plan, counts, columns, pause: swapPause }), { retry: false });
+    if (conn) {
+      try {
+        await conn.query(swapSql);
+      } catch (e) {
+        await conn.lui();
+        throw e;
+      }
+      await conn.dong();
+    } else await exec(swapSql, { retry: false });
   } catch (e) {
     await cleanup();
-    throw new PhaseError("swap", e.message);
+    throw new PhaseError("swap", e.message, { duong, giay: (Date.now() - tSwap) / 1000 });
   }
+  const swapGiay = (Date.now() - tSwap) / 1000;
+  log(`  tráo qua ${duong}: ${swapGiay.toFixed(1)} s`);
+  if (swapGiay > SWAP_CHAM_S) warn(`swap chậm: ${swapGiay.toFixed(1)} s (ngưỡng ${SWAP_CHAM_S} s)`);
   lap("swap");
+  const swap = { duong, giay: Number(swapGiay.toFixed(1)), cham: swapGiay > SWAP_CHAM_S };
 
   // 6. leak gate
   let leaks;
@@ -1008,16 +1109,23 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   if (leaks.length) throw new PhaseError("gate", `LEAK GATE FAIL (sau tráo): ${leaks.join(", ")}`);
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  return { runId, total, counts, timings, warnings, che: daChe };
+  return { runId, total, counts, timings, warnings, che: daChe, swap, swapVao };
 }
 
 /** Đường chạy của tiến trình sync: in như log launchd đọc, trả mã thoát (0 xong, 1 gãy). main() chỉ dựng
  * deps thật rồi gọi hàm này — thước đo đúng dòng SYNC FAIL mà không cần đổi đích cloud. */
-export async function runMain({ local, exec, out = console.log, err = console.error }) {
+export async function runMain({ local, exec, swapConn = null, swapStateFile = null, out = console.log, err = console.error, onKetQua = null, ...thu }) {
   const started = new Date();
   out(`sync bắt đầu ${started.toISOString()}`);
+  const ghiSwap = async (o) => {
+    if (!swapStateFile) return;
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(swapStateFile, JSON.stringify({ at: new Date().toISOString(), nguong_s: SWAP_CHAM_S, ...o }) + "\n").catch(() => {});
+  };
   try {
-    const r = await syncOnce({ local, exec, log: out });
+    const r = await syncOnce({ local, exec, log: out, swapConn, ...thu });
+    onKetQua?.(r); // lối thử: đầu vào của buildSwapSql để so nguyên văn câu đã gửi
+    await ghiSwap({ ket_cuc: "xong", run: r.runId, ...r.swap, warn: r.warnings.filter((w) => /^swap /.test(w)) });
     for (const [t, n] of Object.entries(r.counts)) out(`  ${t}: ${n}`);
     const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
     out(
@@ -1026,6 +1134,7 @@ export async function runMain({ local, exec, out = console.log, err = console.er
     return 0;
   } catch (e) {
     err(`SYNC FAIL [${e.phase ?? "?"}] ${new Date().toISOString()}: ${e.message}`);
+    if (e.phase === "swap") await ghiSwap({ ket_cuc: "hong", ...(e.swap ?? {}), loi: String(e.message).slice(0, 200) });
     return 1;
   }
 }
@@ -1116,10 +1225,13 @@ async function main() {
     process.exitCode = await runKiemCot({ exec });
     return;
   }
+  // HT47: khoá đường tráo pooler (role sync_swap). Vắng → bước tráo đi mgmt như cũ, kèm một dòng WARN.
+  const khoa = swapKhoa(env, process.env);
+  const swapConn = khoa.vang ? khoa : swapPgConn(khoa);
   const local = new pg.Client({ connectionString: LOCAL_URL, types: localTypes });
   await local.connect();
   try {
-    process.exitCode = await runMain({ local, exec });
+    process.exitCode = await runMain({ local, exec, swapConn, swapStateFile: SWAP_STATE_FILE });
   } finally {
     await local.end();
   }
