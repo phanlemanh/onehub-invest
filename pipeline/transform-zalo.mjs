@@ -1011,7 +1011,8 @@ export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau 
   return nguon;
 }
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03 } = {}) {
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null } = {}) {
+  // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
   const moiThiTruong = await docThiTruongCoPhuong(client);
@@ -1058,9 +1059,12 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
   const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
+  const baiYeuCau = []; // PL46: bài mà bước loại tin xếp nguồn «yeu-cau» — thước AC-7 đếm trên đầu ra này
   for (const { p, pr, chu } of docBai) {
-    nguon.push(suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
-      luatYeuCau, luatPl43, suyLoaiTin }));
+    const nguonBai = suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
+      luatYeuCau, luatPl43, suyLoaiTin });
+    nguon.push(nguonBai);
+    if (nguonBai === "yeu-cau") baiYeuCau.push(p.post_id);
     if (!pr.kind) { nFail++; continue; }
     const lyDo = lyDoGiaPhiLy(pr);
     if (lyDo) { loaiGiaPhiLy[lyDo]++; continue; }
@@ -1094,7 +1098,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const dedup = new Map();
   for (const pr of parsed) {
     if (pr.confidence === "low") continue;
-    const key = createHash("sha256").update(repostKey(pr, pr.post)).digest("hex").slice(0, 16);
+    const key = createHash("sha256").update(repostKey(pr, chuKhoaGom ? { ...pr.post, text: chuKhoaGom(pr.post.text) } : pr.post)).digest("hex").slice(0, 16);
     const offerId = `offer_${key}`;
     let o = dedup.get(offerId);
     if (!o) {
@@ -1256,7 +1260,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
-  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
+  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
 }
 
 /** Thị trường có phường và danh sách phường của chúng, để đối chiếu tên phường trong chữ bài. */

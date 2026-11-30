@@ -36,10 +36,10 @@ export const BAI_ORIGAMI = "68758fbd53a0f84fb78759dfa7fc7c33";
  * 307 (luật main, 1.565 bài) với khoảng 250–330; đo 30/11 trên luật PL43 + PL44 ra 347 (1.609 bài), giữ cùng tỉ lệ 0,814–1,075 →
  * 283–373 (sổ quyết định PL46, dòng fix S3 «khoảng Yêu cầu»).
  */
-export const NGUONG = Object.freeze({ thueCoBaiBanKieuTran: 0, tinTangTu: 40, tinTangDen: 140, yeuCauTu: 283, yeuCauDen: 373, oGTran: 0, offerThuongDoiTran: 5, mau: 20 });
+export const NGUONG = Object.freeze({ thueCoBaiBanKieuTran: 0, tinTangTu: 40, tinTangDen: 140, yeuCauTu: 283, yeuCauDen: 373, oGTongTu: 1, oGTran: 0, offerThuongDoiTran: 5, mau: 20 });
 export const TRUONG_SO = Object.freeze({
   truoc: ["tin", "ro", "gia_tot_thue_ro"],
-  sau: ["tin", "ro", "gia_tot_thue_ro", "thue_co_bai_ban_kieu", "origami_ban", "yeu_cau_kieu", "o_g_con", "offer_thuong_doi"],
+  sau: ["tin", "ro", "gia_tot_thue_ro", "thue_co_bai_ban_kieu", "origami_ban", "yeu_cau_kieu", "o_g_tong", "o_g_con", "offer_thuong_doi"],
 });
 
 // Phép đếm riêng của thước: chữ kiểu = Mathematical Alphanumeric (U+1D400–1D7FF) hoặc toàn khổ (U+FF01–FF5E).
@@ -101,6 +101,7 @@ export function kiemNguong({ truoc, sau, mau = null }) {
   if (tang > NGUONG.tinTangDen) hong.push(`tinTangDen: tin S03 tăng ${tang} > ${NGUONG.tinTangDen}`);
   if (sau.yeu_cau_kieu < NGUONG.yeuCauTu) hong.push(`yeuCauTu: bài chữ kiểu là Yêu cầu ${sau.yeu_cau_kieu} < ${NGUONG.yeuCauTu}`);
   if (sau.yeu_cau_kieu > NGUONG.yeuCauDen) hong.push(`yeuCauDen: bài chữ kiểu là Yêu cầu ${sau.yeu_cau_kieu} > ${NGUONG.yeuCauDen}`);
+  if (sau.o_g_tong < NGUONG.oGTongTu) hong.push(`oGTongTu: ô G có ${sau.o_g_tong} bài < ${NGUONG.oGTongTu} — ngưỡng ô G không đo gì`);
   if (sau.o_g_con > NGUONG.oGTran) hong.push(`oGTran: bài ô G còn trong tin ${sau.o_g_con} > ${NGUONG.oGTran}`);
   if (sau.offer_thuong_doi > NGUONG.offerThuongDoiTran) hong.push(`offerThuongDoiTran: offer_id tin bài thường đổi ${sau.offer_thuong_doi} > ${NGUONG.offerThuongDoiTran}`);
   if (sau.ro > truoc.ro) hong.push(`ro: tin rò ${truoc.ro} → ${sau.ro}`);
@@ -146,11 +147,12 @@ async function imLog(fn) {
 }
 
 async function luot(c, nhan, chuDoc) {
-  await imLog(() => runTransformZalo(c, chuDoc ? { chuDoc } : {}));
+  const kq = await imLog(() => runTransformZalo(c, chuDoc ? { chuDoc } : {}));
   await xepHangGia(c, { savepoint: true, log: () => {} });
   const k = await khoi(c, nhan);
   const { rows } = await c.query("SELECT offer_id, kind, price_vnd::text, post_ids FROM sale_offers WHERE source = 'S03'");
-  return { ...k.k, rows };
+  // Vòng 2 S4 (finding AC-7): Yêu cầu đếm trên đầu ra của chính lượt transform (bài nguồn «yeu-cau»), không đọc lại bằng parser.
+  return { ...k.k, rows, baiYeuCau: new Set(kq.bai_yeu_cau) };
 }
 
 async function main() {
@@ -190,9 +192,11 @@ async function main() {
     // Ô G: bài chữ kiểu nằm trong một tin sống ở lượt trước mà NFKC là câu tìm.
     const trongTinTruoc = new Set(truoc.rows.flatMap((o) => o.post_ids));
     const oG = new Set(baiKieu.filter((p) => trongTinTruoc.has(p.post_id) && laYeuCauKieu(p.text)).map((p) => p.post_id));
-    Object.assign(truoc, demO({ tin: truoc.rows, chu }), { yeu_cau_kieu: yeuCauKieu(chuGoc) });
+    const yeuCauLuot = (l) => baiKieu.filter((p) => l.baiYeuCau.has(p.post_id)).length;
+    Object.assign(truoc, demO({ tin: truoc.rows, chu }), { yeu_cau_kieu: yeuCauLuot(truoc) });
     const sau = await luot(c, nhan, null);
-    Object.assign(sau, demO({ tin: sau.rows, chu, oG, truocTin: truoc.rows }), { yeu_cau_kieu: yeuCauKieu(chuDocS03) });
+    Object.assign(sau, demO({ tin: sau.rows, chu, oG, truocTin: truoc.rows }), { yeu_cau_kieu: yeuCauLuot(sau), o_g_tong: oG.size });
+    console.log(`thông tin: bài chữ kiểu là Yêu cầu đọc lại bằng parser — chữ gốc ${yeuCauKieu(chuGoc)} · NFKC ${yeuCauKieu(chuDocS03)}`);
     const inKhoi = (nhanLuot, l) => console.log(`${nhanLuot}: tin S03 ${l.tin} · tin rò ${l.ro} · tin thuê «giá tốt» rò ${l.gia_tot_thue_ro} · ` +
       `tin thuê có bài bán chữ kiểu ${l.thue_co_bai_ban_kieu} · ORIGAMI hỏng ${l.origami_ban} · bài chữ kiểu là Yêu cầu ${l.yeu_cau_kieu}`);
     inKhoi("trước (chữ gốc)", truoc);

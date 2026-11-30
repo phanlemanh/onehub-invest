@@ -156,12 +156,36 @@ async function napBanGoc() {
   }
 }
 
+// Hàm của transform-zalo.mjs mà transform-fb (S05), vlm-anh, eval-classify, yeu-cau.mjs nhập — mỗi hàm một cách gọi trên câu kiểu `k`.
+const HAM_NHAP = [
+  ["normText", (m, k) => m.normText(k)],
+  ["gatSo", (m, k) => m.gatSo(k)],
+  ["extractPhones", (m, k) => m.extractPhones(k)],
+  ["parseVnNumber", (m, k) => m.parseVnNumber(k)],
+  ["soTy", (m, k) => m.soTy(k)],
+  ["lyDoGiaPhiLy", (m, k) => m.lyDoGiaPhiLy(m.parsePost(k))],
+  ["coDauHieuBds", (m, k) => m.coDauHieuBds(k)],
+  ["maToaCan", (m, k) => m.maToaCan(k)],
+  ["matchPhuong", (m, k, _b, ph) => m.matchPhuong(`${k} Mễ Trì`, ph)],
+  ["chonSdtTin", (m, _k, b) => m.chonSdtTin(b)],
+  ["chonNguoiGuiTin", (m, _k, b) => m.chonNguoiGuiTin(b)],
+  ["demTinNhieuSdt", (m, _k, b) => m.demTinNhieuSdt([{ baiSdt: b }])],
+];
+
 test("PL46-AC-6 parsePost và laYeuCau đọc chữ kiểu y như trước PL46 (đường gọi khác của parser không đổi)", async () => {
   const goc = await napBanGoc();
   for (const { ho, c, k } of banKieu()) {
     assert.deepEqual(cur.parsePost(k), goc.parsePost(k), `parsePost mặc định đổi: ${ho} × ${c}`);
     assert.deepEqual(cur.parsePost(k, { luat: cur.LUAT_PL44 }), goc.parsePost(k, { luat: goc.LUAT_PL44 }), `parsePost luật PL44 đổi: ${ho} × ${c}`);
     assert.equal(cur.laYeuCau(k), goc.laYeuCau(k), `laYeuCau đổi: ${ho} × ${c}`);
+    // Vòng 2 (finding AC-6): đo ĐẦU RA của từng hàm transform-zalo.mjs mà bốn đường kia nhập, không chỉ tệp gọi chúng.
+    const bai = [{ post_id: "pl46-a", posted_at: "2099-01-01T00:00:00Z", sender_id: null, phones: cur.extractPhones(k) },
+      { post_id: "pl46-b", posted_at: "2099-01-02T00:00:00Z", sender_id: "pl46-nguoi", phones: ["0912000000"] }];
+    const phuong = [["vn-hanoi-me-tri", "Phường Mễ Trì"], ["vn-hanoi-dich-vong", "Phường Dịch Vọng"]];
+    for (const [ten, goi] of HAM_NHAP) {
+      assert.equal(typeof cur[ten], "function", `hàm ${ten} vắng khỏi transform-zalo.mjs`);
+      assert.deepEqual(goi(cur, k, bai, phuong), goi(goc, k, bai, phuong), `${ten} đổi kết quả: ${ho} × ${c}`);
+    }
   }
   // transform-fb (S05), đường ảnh, eval-classify, yeu-cau.mjs gọi parser như cũ: tệp không đổi so với mốc.
   for (const tep of ["pipeline/transform-fb.mjs", "pipeline/lib/vlm-anh.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs"]) {
