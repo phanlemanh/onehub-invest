@@ -174,8 +174,8 @@ const DONG_QUYET = 'if (!parsePost(bai.text ?? "").kind && laYeuCau(bai.text)) r
 
 test("PL46-AC-9 nhánh bài trên Ops bằng nhánh transform đọc NFKC ở cả 50 câu", () => {
   for (const { ho, c, k } of banKieu()) {
-    const chu = cur.chuDocS03(k);
-    const mongDoi = !cur.parsePost(chu).kind && cur.laYeuCau(chu) ? "yeu-cau" : null;
+    const { chu, pr } = cur.docBaiS03(k);
+    const mongDoi = !pr.kind && cur.laYeuCau(chu, cur.LUAT_PL44) ? "yeu-cau" : null;
     const thuc = nhanhCuaBai({ post_id: "pl46-thu", text: k }, new Set());
     assert.equal(thuc === "yeu-cau" ? "yeu-cau" : null, mongDoi, `nhánh Ops lệch: ${ho} × ${c}`);
   }
