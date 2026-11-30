@@ -27,6 +27,7 @@ const TEN_KIEM: Record<string, string> = {
   "data-level:distribution": "Phân bố bậc", // pipeline/bac-du-lieu.mjs (PL16)
   "so-chua-xac-minh": "Nhãn số chưa xác minh", // pipeline/sql/450_dq_checks.sql (070)
   "s03-floor-fill": "Tầng của tin căn hộ S03", // pipeline/sql/450_dq_checks.sql (DV4, migration 095)
+  "s03-phuong-trai-du-an": "Phường S03 trái tỉnh dự án", // pipeline/sql/450_dq_checks.sql (DV5, migration 143)
   // pipeline/do-danh-ba-sdt.mjs (SD5) — trục SĐT của danh bạ Người
   "danh-ba-sdt:n1": "Danh bạ SĐT: cặp một–một chưa gộp",
   "danh-ba-sdt:n2": "Danh bạ SĐT: người không có tin",
