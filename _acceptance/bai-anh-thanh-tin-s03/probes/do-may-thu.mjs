@@ -4,6 +4,8 @@
 //   B — công tắc bật từ 2026-11-15: tin đọc từ ảnh theo ngày VN 15–18/11 (khoá gom hiện hành = mỗi tin một khoá), tin chữ so
 //       từng cột với A, giờ chạy, bảng số giá so với A (số ô đổi quá 2%).
 //   C — đối chứng: bản sao cây với xetNhan bỏ mọi bộ chặn sau bước đọc JSON, chạy trên CÙNG bản chép → số tin phải tăng.
+//   D — công tắc bật từ TU_NGAY_TON (không mốc thực tế): tin nào của B nằm trong tin D có bài sớm nhất trước TU_NGAY là TIN TỒN
+//       (căn đăng lần đầu trước ngày bật, đăng lại sau) — ghi riêng một dòng, không tính vào khoảng tin mới (Mạnh «a» 30/11).
 // Kết quả: .acceptance-runs/bai-anh-thanh-tin-s03/do-may-thu.md + mau-100.csv (100 tin chọn bằng hạt gt9-1911 cho AC-11).
 // Thoát 0 khi mọi ngưỡng AC-10 đạt; 1 khi một ngưỡng trượt (in tên ngưỡng); 2 khi gọi sai.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -23,6 +25,7 @@ const { runTransformZalo } = await import(join(ROOT, "pipeline/transform-zalo.mj
 const { xepHangGia } = await import(join(ROOT, "pipeline/xep-hang-gia.mjs"));
 
 const TU_NGAY = "2026-11-15";
+const TU_NGAY_TON = "2000-01-01";
 const NGAY = ["2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18"];
 const KHOANG = [60, 95];
 const CHAM_THEM_GIAY = 10;
@@ -38,9 +41,9 @@ const nhieu = async (sql, p = []) => (await c.query(sql, p)).rows;
 
 await c.query(readFileSync(join(ROOT, "db/migrations/119_s03_image_reads.sql"), "utf8"));
 
-async function datCongTac(bat) {
+async function datCongTac(bat, tuNgay = TU_NGAY) {
   await c.query("UPDATE s03_image_read_switch SET enabled = $1, from_date = $2, changed_by = 'do-may-thu', changed_at = now()",
-    [bat, bat ? TU_NGAY : null]);
+    [bat, bat ? tuNgay : null]);
 }
 async function transform() {
   const t0 = performance.now();
@@ -110,14 +113,14 @@ await datCongTac(true);
 const giayB = await transform();
 const chuB = await tinChuSong();
 const giaB = await chupGia();
-const anhB = await nhieu(`
+const tinAnh = () => nhieu(`
   SELECT o.offer_id, o.kind, o.price_vnd, o.area_m2::float8 AS area_m2, o.bedrooms, o.post_ids,
          to_char(min(p.posted_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS ngay_vn
     FROM sale_offers o JOIN s03_image_offer_ids i USING (offer_id)
     LEFT JOIN LATERAL (SELECT posted_at FROM stg_zalo_posts s WHERE s.post_id = ANY(o.post_ids)) p ON true
    WHERE o.retired_at IS NULL
    GROUP BY o.offer_id, o.kind, o.price_vnd, o.area_m2, o.bedrooms, o.post_ids`);
-const theoNgay = Object.fromEntries(NGAY.map((d) => [d, anhB.filter((r) => r.ngay_vn === d).length]));
+const anhB = await tinAnh();
 const lyDo = await nhieu(`SELECT outcome, coalesce(reason, '') AS reason, count(*)::int AS n FROM s03_image_post_reads
    GROUP BY 1, 2 ORDER BY 1, 3 DESC`);
 
@@ -164,6 +167,16 @@ try {
   if (kq.status !== 0 || !m) loiC = (kq.stderr || kq.stdout || "").trim().split("\n").slice(-5).join(" / ");
   else soC = Number(m[1]);
 } catch (e) { loiC = e.message; }
+
+// --- Lượt D: tin tồn. Bật từ TU_NGAY_TON trên cây thật (đặt lại trạng thái sau lượt C); tin B chung bài với tin D có bài
+// sớm nhất trước TU_NGAY là căn đăng lần đầu trước ngày bật.
+await datCongTac(true, TU_NGAY_TON);
+await transform();
+const ngayDauCuaBai = new Map();
+for (const r of await tinAnh()) for (const id of r.post_ids) ngayDauCuaBai.set(id, r.ngay_vn);
+const laTon = (r) => r.post_ids.some((id) => (ngayDauCuaBai.get(id) ?? r.ngay_vn) < TU_NGAY);
+const tonTheoNgay = Object.fromEntries(NGAY.map((d) => [d, anhB.filter((r) => r.ngay_vn === d && laTon(r)).length]));
+const theoNgay = Object.fromEntries(NGAY.map((d) => [d, anhB.filter((r) => r.ngay_vn === d && !laTon(r)).length]));
 await c.end();
 
 // --- Ngưỡng
@@ -188,8 +201,11 @@ const md = [
   "# GT9 AC-10 — đo trên bản chép DB máy thu", "",
   `- DB: \`${DB.replace(/\/\/[^@]*@/, "//***@")}\` · lúc ${new Date().toISOString()} · công tắc bật từ ${TU_NGAY}`,
   `- Kết quả: ${truot.length ? "ĐỎ — " + truot.join("; ") : "XANH — mọi ngưỡng đạt"}`, "",
-  "## Tin mới theo ngày VN (khoá gom hiện hành)", "", "| Ngày | Tin mới | Ngưỡng |", "|---|---:|---|",
-  ...NGAY.map((d) => `| ${d} | ${theoNgay[d]} | ${KHOANG.join("–")} |`), "",
+  "## Tin mới theo ngày VN (khoá gom hiện hành)", "",
+  "Tin mới = căn đăng lần đầu từ ngày bật. Tin tồn = căn đăng lần đầu trước ngày bật, đăng lại sau; ghi riêng, không tính vào ngưỡng.", "",
+  "| Ngày | Tin mới | Tin tồn | Ngưỡng tin mới |", "|---|---:|---:|---|",
+  ...NGAY.map((d) => `| ${d} | ${theoNgay[d]} | ${tonTheoNgay[d]} | ${KHOANG.join("–")} |`), "",
+  `Tin tồn 15–18/11: ${NGAY.reduce((s, d) => s + tonTheoNgay[d], 0)}.`, "",
   `Tổng tin đọc từ ảnh sống: ${anhB.length}. Đối chứng bỏ bộ chặn: ${soC ?? "không chạy — " + loiC}.`, "",
   "## Sổ dấu vết", "", "| Kết quả | Lý do | Bài |", "|---|---|---:|", ...lyDo.map((r) => `| ${r.outcome} | ${r.reason || "—"} | ${r.n} |`), "",
   "## Tin chữ", "", `- Sống: ${chuA.length} (tắt) → ${chuB.length} (bật); mất ${mat.length}; cột đổi ${doiCot.length}.`,
