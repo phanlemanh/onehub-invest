@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 449a9a2a288f17b8b14ba604fb26cd9534197497
+verified_commit: 9da9500fe1f1f435bebd0c40e74f20cbcead23ae
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -163,3 +163,7 @@ none — every multi-run eval is uniform
 
 Round 1: baseline đã đo ở round 1 (evals.yaml không đổi từ đó); kết quả chi tiết nằm trong run-log của round đó.
 Round 2: E1, E2, E3, E4, E5, E6, E6b, E7 đều đạt; các lệnh suite hồi quy đều xanh hoặc được bỏ qua do không đổi vùng liên quan.
+
+### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
+run_id: repin-20261130T165828Z-94942
+sha: 9da9500fe1f1f435bebd0c40e74f20cbcead23ae · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
