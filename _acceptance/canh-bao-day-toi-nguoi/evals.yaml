@@ -84,3 +84,14 @@ evals:
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs]
     expected: "gh giả thoát 1, quá giờ, 'not logged in' → mỗi ca thoát 4 + dòng lỗi cục bộ, trạng thái không ghi đã gửi, lượt sau đúng 1 lời gọi mở; log heartbeat vắng → WARN gọi tên nguồn, 0 issue s03 giả, điều kiện facts-cu vẫn xét; DATABASE_URL trỏ cổng không nghe + một dòng 'Postgres :5433 KHÔNG NGHE' mới → WARN gọi tên ai_calls, 0 issue model-hong, đúng 1 lời gọi mở khoá l5b-db, mã thoát khác 3 và 4. Chiều đỏ: bỏ try/catch quanh truy vấn ai_calls → ca DB đỏ; chiều đỏ thứ hai: ghi trạng thái trước khi gửi → ca 'lượt sau gửi lại' đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: ["scripts/**", "pipeline/**", "_acceptance/config.yaml"]
+    # GS phán 30/11: eval CHỈ để mang long_running cho lệnh suite pipeline_that (lỗ kit — lệnh suite không khai được
+    # long_running; số đo máy thu 49–59′ + 25%), không đổi lời AC-9. paths phủ diff của nhánh để không bao giờ bị carry.
+    expected: "Bộ pipeline_that xanh (thoát 0) trên máy thu — lệnh suite chạy nền tới 75′, không bị tác tử chấm ngắt ở 30′."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
