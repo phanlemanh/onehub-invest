@@ -23,6 +23,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Job bật cảnh báo issue — RỖNG tới khi VH5 dọn báo động giả (sổ quyết định VH1). */
 export const JOB_BAT = Object.freeze([]);
 const KHOA_CU_PHUT = 15;
+/** URL DB của lượt: biến môi trường, vắng thì DB máy thu mặc định — không bao giờ tắt im model-hong. */
+export const dbUrlCuaLuot = (env) => env.DATABASE_URL || DB_MAC_DINH;
+/** DB máy thu mặc định — cùng giá trị rơi về của scripts/check-freshness.mjs và pipeline/push-ops-facts.mjs (launchd không khai DATABASE_URL). */
+export const DB_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
 /**
  * Một lượt. Trả `{ma, dong}` — không process.exit, để harness gọi trong tiến trình.
@@ -55,7 +59,8 @@ export async function chayLuot(o = {}) {
   }
 }
 
-async function luot({ goc, home, bayGio, tepTrangThai, dong, nguon, thu = false, kho = KHO_MAC_DINH, ghBin, tranGiay, docAiCalls, entries, phaThu = null }) {
+async function luot(o) {
+  const { goc, home, bayGio, tepTrangThai, dong, nguon, thu = false, kho = KHO_MAC_DINH, ghBin, tranGiay, docAiCalls, entries, phaThu = null } = o;
   const { trangThai, warn: warnTT } = docTrangThai(tepTrangThai);
   if (warnTT) dong.push(warnTT);
 
@@ -76,16 +81,18 @@ async function luot({ goc, home, bayGio, tepTrangThai, dong, nguon, thu = false,
   }
 
   const n = nguon ?? NGUON_MAC_DINH(goc, home);
-  const doc = docAiCalls === undefined && process.env.DATABASE_URL ? () => docAiCallsPg(process.env.DATABASE_URL, goc) : docAiCalls;
+  const dbUrl = dbUrlCuaLuot(process.env);
+  const doc = docAiCalls === undefined ? () => docAiCallsPg(dbUrl, goc) : docAiCalls;
   const { tinHieu, vachNuocMoi } = await docTinHieu(n, { bayGio, vachNuoc: trangThai.vach, docAiCalls: doc ?? undefined });
   for (const v of tinHieu.vang) dong.push(`WARN canh-bao: nguồn «${v}» vắng hoặc không đọc được — bỏ qua điều kiện dựa trên nó`);
 
   const dangMo = new Set([...Object.keys(trangThai.dieuKien), ...issueMo]);
-  const { do: doMap, warn } = xet(tinHieu, bayGio, { jobBat: JOB_BAT, dangMo, phaThu });
+  const { do: doMap, warn, khongXet } = xet(tinHieu, bayGio, { jobBat: JOB_BAT, dangMo, phaThu });
   dong.push(...warn);
-  const { viec, trangThaiMoi } = lapViec({ do: doMap, trangThaiCu: trangThai.dieuKien, issueMo, bayGio, phaThu });
+  const { viec, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: trangThai.dieuKien, issueMo, bayGio, phaThu });
 
-  const goi = viec.map((v) => ({ v, goi: dongGoi(v, soan(v)) }));
+  const soanViec = o.soanThu ?? soan; // o.soanThu: chỗ tiêm của test AC-5 (nội dung cấy), lượt thật không truyền
+  const goi = viec.map((v) => ({ v, goi: dongGoi(v, soanViec(v)) }));
   const { chan } = soat(goi.map((x) => x.goi), entries ?? docEntries(ROOT));
   if (chan.length) {
     for (const c of chan) dong.push(`CHẶN [tầng A] ${c.path || "(gói tin)"} ${c.code}`);

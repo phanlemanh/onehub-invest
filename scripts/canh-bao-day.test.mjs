@@ -9,7 +9,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { chayLuot } from "./canh-bao-day.mjs";
+import { DB_MAC_DINH, chayLuot, dbUrlCuaLuot } from "./canh-bao-day.mjs";
 import { KHUON_AUTH_FAIL, NGUONG, laGioNgayVN, xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { docGoiTin } from "./lib/canh-bao/gui.mjs";
@@ -378,4 +378,103 @@ test("VH1-AC-10 lối vào chạy qua symlink (launchd gọi qua ~/dev/one-inves
   const r = spawnSync(process.execPath, [path.join(link, "scripts/canh-bao-day.mjs"), "--thu", "--gio-gia", "2026-11-13T01:05:00Z", "--goc", path.join(d, "goc"), "--home", path.join(d, "home"), "--trang-thai", path.join(d, "tt.json")], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "" } });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /nguồn «heartbeat» vắng/, "chạy qua symlink mà không in gì — lối vào câm");
+});
+
+// ================================================================= vòng 2 (S4-r1)
+test("VH1-AC-1 job-fail có ca hồi: job bật đỏ rồi lượt kế thoát 0 → đóng sau hai lượt", () => {
+  const t0 = Z("2026-11-13T03:00:00Z");
+  const r1 = xet(voi({ jobFail: new Map([["job-x", { moi: true, okSau: false }]]) }), t0, { jobBat: ["job-x"] });
+  assert.equal(r1.do.has("job-fail:job-x"), true);
+  const a = lapViec({ do: r1.do, trangThaiCu: {}, bayGio: t0 });
+  assert.deepEqual(a.viec.map((v) => v.viec), ["mo"]);
+  let s = a.trangThaiMoi;
+  const vs = [];
+  for (let i = 1; i <= 2; i++) {
+    const r = xet(voi({ jobFail: new Map([["job-x", { moi: false, okSau: true }]]) }), new Date(t0.getTime() + i * 300e3), { jobBat: ["job-x"], dangMo: new Set(Object.keys(s)) });
+    assert.equal(r.do.has("job-fail:job-x"), false, "job đã có lượt thoát 0 mà còn đỏ");
+    const l = lapViec({ do: r.do, trangThaiCu: s, bayGio: new Date(t0.getTime() + i * 300e3) });
+    vs.push(...l.viec.map((v) => v.viec));
+    s = l.trangThaiMoi;
+  }
+  assert.deepEqual(vs, ["dong"], "job-fail hồi → đóng");
+});
+
+test("VH1-AC-10 thiếu DATABASE_URL: dùng DB máy thu mặc định, không tắt im model-hong", async () => {
+  assert.equal(dbUrlCuaLuot({}), DB_MAC_DINH);
+  assert.equal(DB_MAC_DINH, "postgres://oneinvest:oneinvest@localhost:5433/oneinvest");
+  assert.equal(dbUrlCuaLuot({ DATABASE_URL: "postgres://x@h:1/y" }), "postgres://x@h:1/y");
+  const h = hopCat({ isPrivate: true });
+  const cu = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "postgres://x:x@127.0.0.1:1/x";
+  try {
+    const r = await h.chay({ bayGio: Z("2026-11-13T01:05:00Z"), docAiCalls: undefined });
+    assert.ok(r.dong.some((l) => /«ai_calls»/.test(l)), "DB không đọc được mà không có WARN ai_calls");
+  } finally {
+    if (cu === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = cu;
+  }
+});
+
+test("VH1-AC-10 nguồn vắng không đóng issue đang mở như «đã hồi»", () => {
+  const cu = { s03: { mo: true, moLuc: "2026-11-13T01:05:00.000Z", baoCuoi: "2026-11-13T01:05:00.000Z", hoiLien: 0, nguon: "S03" } };
+  let s = cu;
+  const vs = [];
+  for (let i = 1; i <= 3; i++) {
+    const bg = new Date(Z("2026-11-13T02:00:00Z").getTime() + i * 300e3);
+    const r = xet(voi({ vang: ["heartbeat", "alerts"] }), bg);
+    assert.ok(r.khongXet.has("s03"));
+    const l = lapViec({ do: r.do, khongXet: r.khongXet, trangThaiCu: s, issueMo: new Set(["s03"]), bayGio: bg });
+    vs.push(...l.viec.map((v) => v.viec));
+    s = l.trangThaiMoi;
+  }
+  assert.deepEqual(vs, [], "nguồn vắng mà issue s03 bị đóng");
+  assert.ok(s.s03, "trạng thái s03 bị bỏ khi nguồn vắng");
+  // đối chứng dương: nguồn có mặt và sạch → đóng sau hai lượt
+  let s2 = cu;
+  const vs2 = [];
+  for (let i = 1; i <= 2; i++) {
+    const bg = new Date(Z("2026-11-13T02:00:00Z").getTime() + i * 300e3);
+    const r = xet(voi({ heartbeat: { chuoiDownTu: null, upCuoi: Z("2026-11-13T01:59:00Z"), reason: null } }), bg);
+    const l = lapViec({ do: r.do, khongXet: r.khongXet, trangThaiCu: s2, bayGio: bg });
+    vs2.push(...l.viec.map((v) => v.viec));
+    s2 = l.trangThaiMoi;
+  }
+  assert.deepEqual(vs2, ["dong"]);
+});
+
+test("VH1-AC-10 không biết dòng up: dòng L6 cũ không mở s03, dòng L6 trong 60′ thì mở", () => {
+  const bg = "2026-11-13T05:00:00Z";
+  const cu = (phut) => voi({ l6: { a: null, b: new Date(Z(bg).getTime() - phut * 60e3), d: null } });
+  assert.equal(coKhoa(cu(180), bg, "s03"), false, "dòng L6(b) 3 giờ trước mở s03 khi không có dòng up");
+  assert.equal(coKhoa(cu(61), bg, "s03"), false, "61′ → không");
+  assert.equal(coKhoa(cu(60), bg, "s03"), true, "60′ → mở");
+  assert.equal(coKhoa(cu(5), bg, "s03"), true, "5′ → mở");
+});
+
+test("VH1-AC-5 đầu-cuối từng ca cấy: thoát 3, 0 lời gọi ghi, dòng chặn không mang tên", async () => {
+  const entries = docEntries(ROOT);
+  const ten = entries.find((e) => e.realName && e.realName.length >= 4)?.realName;
+  assert.ok(ten, "sổ nguồn của kho không có tên nào dài ≥ 4 ký tự");
+  const cay = [
+    { nhan: "tên nguồn thật (sổ nguồn)", chuoi: `Nguồn: ${ten}` },
+    { nhan: "account=", chuoi: "account=abc123" },
+    { nhan: "group:<số>", chuoi: "group:4455667788" },
+    { nhan: "SĐT", chuoi: "liên hệ 0912345678" },
+    { nhan: "email", chuoi: "ai@vi.du" },
+  ];
+  for (const c of cay) {
+    const h = hopCat({ isPrivate: true });
+    h.ghi("alerts", "2026-11-13T08:00:30+07:00 WARN S03-SỐNG [b]: x\n");
+    const r = await h.chay({ bayGio: Z("2026-11-13T01:05:00Z"), soanThu: (v) => { const n = soan(v); return { ...n, than: `${n.than}\n${c.chuoi}` }; } });
+    assert.equal(r.ma, 3, `${c.nhan}: không thoát 3`);
+    assert.equal(h.ghiDispatch().length, 0, `${c.nhan}: gửi khi còn nội dung cấy`);
+    const chan = r.dong.filter((l) => l.startsWith("CHẶN [tầng A]"));
+    assert.ok(chan.length > 0, `${c.nhan}: không có dòng chặn`);
+    assert.ok(chan.every((l) => !l.includes(ten)), `${c.nhan}: dòng chặn mang tên nguồn`);
+  }
+  // đối chứng dương cùng hộp cát, không cấy
+  const h = hopCat({ isPrivate: true });
+  h.ghi("alerts", "2026-11-13T08:00:30+07:00 WARN S03-SỐNG [b]: x\n");
+  const r = await h.chay({ bayGio: Z("2026-11-13T01:05:00Z"), soanThu: soan });
+  assert.equal(r.ma, 0);
+  assert.equal(h.ghiDispatch().length, 1);
 });

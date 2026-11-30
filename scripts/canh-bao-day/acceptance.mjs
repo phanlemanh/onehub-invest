@@ -166,9 +166,25 @@ if (che === "su-co-1311") {
   const dong = su.find((s) => s.khoa === "s03" && s.viec === "dong");
   if (!dong) hong.push("không đóng s03 sau khi kênh hồi");
   if (mo.length && dong) {
+    // Quan hệ, không chỉ có mặt: nhắc thứ k đúng ở lượt đầu ≥ mở + k·6 giờ; đóng đúng ở lượt THỨ HAI liên tiếp mà luật hồi
+    // thoả — tính độc lập từ log: dòng up đầu tiên sau mọi dòng DOWN/L6 của sự cố, lượt đầu ≥ dòng ấy là lượt hồi một.
     const nhac = su.filter((s) => s.khoa === "s03" && s.viec === "nhac");
-    const canNhac = Math.floor((dong.luc - mo[0].luc) / (6 * 3600e3));
-    if (nhac.length !== canNhac) hong.push(`nhắc mỗi 6 giờ: thấy ${nhac.length}, cần ${canNhac}`);
+    const nhacCan = [];
+    for (let k = 1; mo[0].luc.getTime() + k * 6 * 3600e3 < dong.luc.getTime(); k++) nhacCan.push(mo[0].luc.getTime() + k * 6 * 3600e3);
+    const thay = nhac.map((x) => x.luc.getTime());
+    if (thay.length !== nhacCan.length || thay.some((t, i) => t !== nhacCan[i])) {
+      hong.push(`nhắc mỗi 6 giờ: thấy [${thay.map((t) => hm(new Date(t))).join(", ")}], cần [${nhacCan.map((t) => hm(new Date(t))).join(", ")}]`);
+    }
+    const dau = (re) => docDong(nguon.alerts).concat(docDong(nguon.heartbeat)).filter((l) => re.test(l)).map(luc).filter((d) => d && d >= tu && d <= den);
+    const doCuoi = Math.max(...dau(/ heartbeat zalouser DOWN\b| WARN S03-SỐNG \[[abd]\]/).map((d) => d.getTime()));
+    const upDau = dau(/ heartbeat zalouser up\b/).map((d) => d.getTime()).filter((t) => t > doCuoi).sort((a, b) => a - b)[0];
+    if (!upDau) hong.push("không tìm được dòng up sau sự cố để tính giờ đóng");
+    else {
+      const luotHoi1 = Math.ceil(upDau / 300000) * 300000;
+      const dongCan = luotHoi1 + 300000;
+      console.log(`giờ đóng tính từ log: dòng up ${hm(new Date(upDau))} → lượt hồi một ${hm(new Date(luotHoi1))} → đóng ${hm(new Date(dongCan))}`);
+      if (dong.luc.getTime() !== dongCan) hong.push(`đóng ở lượt thứ hai luật hồi thoả: đóng ${hm(dong.luc)}, cần ${hm(new Date(dongCan))}`);
+    }
   }
   for (const s of su.filter((x) => x.viec === "mo" && x.khoa !== "s03")) console.log(`issue khác: ${s.khoa} mở lúc ${hm(s.luc)}`);
 } else if (che === "tuan-khoe") {
@@ -183,7 +199,7 @@ if (che === "su-co-1311") {
     if (!moAf) hong.push("không mở auth-fail-S02 dù có dòng AUTH FAIL [S02] trong khoảng");
     else if (moAf.luc - dau > 10 * 60000 && moAf.luc > tu.getTime() + 300000) hong.push(`auth-fail-S02 mở trễ: ${hm(moAf.luc)}`);
     else console.log(`mở auth-fail-S02 lúc ${hm(moAf.luc)} (dòng đầu ${hm(dau)})`);
-  } else console.log("không có dòng AUTH FAIL [S02] trong khoảng");
+  } else hong.push("không có dòng AUTH FAIL [S02] nào trong khoảng — phép đo auth-fail không đo gì (đối chứng dương hỏng)");
 }
 
 console.log(hong.length ? `KẾT: hỏng — ${hong.join(" · ")}` : "KẾT: đạt");

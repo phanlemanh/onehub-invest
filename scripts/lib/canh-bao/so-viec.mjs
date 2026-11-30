@@ -10,7 +10,7 @@ import { NGUONG } from "./dieu-kien.mjs";
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
-export function lapViec({ do: doMap, trangThaiCu = {}, issueMo = new Set(), bayGio, phaThu = null }) {
+export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, issueMo = new Set(), bayGio, phaThu = null }) {
   const viec = [];
   const moi = {};
   const luc = bayGio.toISOString();
@@ -34,6 +34,10 @@ export function lapViec({ do: doMap, trangThaiCu = {}, issueMo = new Set(), bayG
 
   for (const [khoa, st] of Object.entries(cu)) {
     if (doMap.has(khoa)) continue;
+    if (khongXet.has(khoa)) {
+      moi[khoa] = { ...st }; // nguồn vắng: không biết đã hồi chưa — giữ nguyên, không đóng
+      continue;
+    }
     const hoiLien = (st.hoiLien ?? 0) + 1;
     if (hoiLien >= NGUONG.hoiLuotLien) viec.push({ khoa, trang_thai: "hoi", nguon: st.nguon ?? null, viec: "dong", tinHieu: [], luc });
     else moi[khoa] = { ...st, hoiLien };

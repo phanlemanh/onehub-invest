@@ -12,6 +12,7 @@ export const NGUONG = Object.freeze({
   modelTiLeHoi: 0.5,
   authHoiGio: 26,
   l5bPhut: 10,
+  l6KhongUpPhut: 60,
   nhacGio: 6,
   hoiLuotLien: 2,
 });
@@ -54,7 +55,9 @@ export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null 
     for (const k of ["a", "b", "d"]) {
       const luc = t.l6?.[k] ?? null;
       const conCo = k !== "d" && t.coSong ? t.coSong.has(k) : false;
-      if ((luc && (!up || luc > up)) || conCo) tin.push(`L6(${k})`);
+      // Không biết dòng up nào (log heartbeat vắng, đuôi không có up): chỉ tin dòng L6 trong 60′ gần nhất — dòng L6 cũ không mở s03.
+      const moi = luc && (up ? luc > up : phut(luc) <= NGUONG.l6KhongUpPhut);
+      if (moi || conCo) tin.push(`L6(${k})`);
     }
   }
   const downTu = t.heartbeat?.chuoiDownTu ?? null;
@@ -94,5 +97,12 @@ export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null 
     else if (v.moi) warn.push(`WARN canh-bao: JOB FAIL mới của job «${job}» — job chưa bật cảnh báo (chờ VH5), chỉ ghi nhật ký`);
   }
 
-  return { do: ra, warn };
+  // Khoá có nguồn vắng: không xét được, KHÔNG coi là hồi (so-viec giữ nguyên trạng thái, không đóng issue).
+  const vang = new Set(t.vang ?? []);
+  const khongXet = new Set();
+  if (vang.has("heartbeat") && vang.has("alerts")) khongXet.add("s03");
+  if (vang.has("alerts") || vang.has("watchdog")) khongXet.add("l5b-db");
+  if (vang.has("cloud-sync")) khongXet.add("facts-cu");
+  if (vang.has("ai_calls")) khongXet.add("model-hong");
+  return { do: ra, warn, khongXet };
 }
