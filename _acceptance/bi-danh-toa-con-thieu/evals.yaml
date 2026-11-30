@@ -26,8 +26,8 @@ evals:
     criterion: AC-4
     executor: judgment
     inputs: ["_acceptance/bi-danh-toa-con-thieu/evidence/mau-moi-gan.md"]
-    question: "Trong 30 tin của mẫu, mỗi dòng có mã tin, dự án, toà được gắn và đoạn chữ bài quanh chỗ khớp. Có ít nhất 27/30 dòng mà đoạn chữ cho thấy tin nói đúng toà được gắn (không phải đơn vị diện tích, không phải toà của dự án khác) không? Liệt kê số dòng sai."
-    expected: "≥ 27/30 dòng đúng; mẫu đủ 30 dòng chia ba nhóm (Smart City, OP1 dự án con, A1–A3), không có tên hay SĐT người bán. Mẫu do lệnh bdt_that --mau 30 sinh với hạt giống da75-mau-1."
+    question: "Người chấm là Mạnh, trên thẻ local `.acceptance-runs/bi-danh-toa-con-thieu/the-cham-mau.html` của máy thu (có đoạn chữ bài ±30 ký tự; chữ bài S03 không vào kho công khai — GS phán 30/11). Bản đã commit ghi 30 dòng mã tin · nhóm · dự án · toà · căn cứ rule_id, băm sha256 của bản local và kết quả Mạnh chấm từng dòng. Có ít nhất 27/30 dòng Mạnh chấm đúng không? Liệt kê số dòng sai."
+    expected: "≥ 27/30 dòng Mạnh chấm đúng; mẫu đủ 30 dòng chia ba nhóm (Smart City, OP1 dự án con, A1–A3), không có chữ bài, tên hay SĐT người bán trong bản commit; băm khớp bản local. Mẫu do lệnh bdt_that --mau 30 sinh với hạt giống da75-mau-1."
     paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, verdict, judge_votes]
   - id: E5
