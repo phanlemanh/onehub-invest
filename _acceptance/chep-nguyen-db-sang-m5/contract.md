@@ -5,7 +5,7 @@ slug: chep-nguyen-db-sang-m5
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-30-chep-nguyen-db-sang-m5-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
