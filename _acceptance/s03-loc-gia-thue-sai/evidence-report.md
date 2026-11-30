@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4401d08ec4b8fa6bb09a7f805ace6780d6e90325
+verified_commit: 3ffe2499e095ef992696c112063531b3243bc877
 human_signoff: Mạnh 2026-11-29
 ---
 
@@ -185,3 +185,7 @@ none — every multi-run eval is uniform
 Round 1: PASS 10/10 eval trên M5.
 Round 2: E6 failed — ô ba thước AC-6 đếm theo offer_id thay vì theo bài. Returned to implementation.
 Round 3: PASS 10/10 eval — ô ba thước AC-6 đếm theo bài; E6 và các eval còn lại xanh trên 4401d08ec.
+
+### Re-pin lần 1 — 2026-11-30, do hoá cũ do gộp main 71ba3d83 (PL43 #610) + chồng PB20 175123f1 sau chữ ký
+run_id: repin-20261129T223155Z-79277
+sha: 3ffe2499e095ef992696c112063531b3243bc877 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
