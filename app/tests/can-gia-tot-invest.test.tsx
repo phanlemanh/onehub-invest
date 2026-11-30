@@ -10,7 +10,9 @@ import pg from "pg"
 import { createElement } from "react"
 import { renderToString } from "react-dom/server"
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
+import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime"
 
+import { toggleDealQuery } from "../src/components/listing/offer-filter-query"
 import { parseOfferFilters, type PublicOffer } from "../src/lib/offers-filters"
 import { KIND, PROPERTY_TYPE } from "../src/lib/vocab.generated"
 
@@ -32,6 +34,7 @@ let pool: typeof import("../src/lib/db").pool
 
 const TT = "vn-cgx"
 const P1 = `${TT}-p1`
+const P2 = `${TT}-p2`
 const DU_AN = "Dự án Thử"
 let nutDuAn = ""
 let nutKhongTen = ""
@@ -43,7 +46,8 @@ before(async () => {
     await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING DEFAULTS)`)
   }
   await admin.query(`INSERT INTO "${S}".areas (id, region_type, name, country_code, parent_id) VALUES
-    ('${TT}', 'market', 'Thành phố X', 'vn', NULL), ('${P1}', 'submarket', 'Phường Một', 'vn', '${TT}')`)
+    ('${TT}', 'market', 'Thành phố X', 'vn', NULL), ('${P1}', 'submarket', 'Phường Một', 'vn', '${TT}'),
+    ('${P2}', 'submarket', 'Phường Hai', 'vn', '${TT}')`)
   const nut = async (name: string) =>
     String((await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('project', $1, $2) RETURNING id`,
       [name, `cg7-${process.pid}-${Math.random().toString(36).slice(2, 8)}`])).rows[0].id)
@@ -91,14 +95,16 @@ async function nap(tins: Tin[]) {
 }
 
 const ROUTER = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} }
-const ve = (el: unknown) => renderToString(createElement(AppRouterContext.Provider, { value: ROUTER as never }, el as never))
+const ve = (el: unknown, qs = "") => renderToString(createElement(AppRouterContext.Provider, { value: ROUTER as never },
+  createElement(PathnameContext.Provider, { value: `/vn/${TT}/listings/sale` },
+    createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el as never))))
 /** HTML dựng thật của vùng tin rao (chế độ theo query). */
 async function trang(qs: string, mod: typeof region = region) {
   const el = await mod.OffersRegion({
     marketId: TT, marketName: "Thành phố X", marketPath: `/vn/${TT}`, kind: qs.includes("kind=rent_lt") ? KIND.rent_lt : KIND.sale,
     filters: parseOfferFilters(new URLSearchParams(qs)),
   })
-  return ve(el)
+  return ve(el, qs)
 }
 /** Đoạn HTML của một thẻ: từ mốc data-listing-id của nó tới thẻ kế. */
 function the(html: string, id: string): string {
@@ -221,4 +227,107 @@ test("CG7-AC-11 đột biến: bỏ cap = 'du_an' khỏi phép nối tên thì t
   const mut = await vungBanSao((s) => s.replace("hp.offer_id = o.offer_id AND hp.cap = 'du_an'", "hp.offer_id = o.offer_id"))
   assert.ok(the(await trang("kind=sale", mut), "offer_ten_phuong").includes(`${DU_AN} · `), "đột biến không làm offer_ten_phuong lệch")
   assert.ok(!the(await trang("kind=sale"), "offer_ten_phuong").includes(`${DU_AN} · `), "bản thật: offer_ten_phuong không được mang tên")
+})
+
+// ---- AC-2, AC-3, AC-4: chế độ giá tốt ----
+const ds = async (qs: string) => (await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams(qs)), true))
+const ma = async (qs: string) => (await ds(qs)).rows.map((r) => r.offerId)
+const soCongTac = (html: string) => {
+  const m = html.match(/Chỉ căn giá tốt \((?:<!-- -->)?([\d.]+)(?:<!-- -->)?\)/)
+  return m ? Number(m[1].replace(/\./g, "")) : null
+}
+const VAO = { area_id: P2, property_type: PROPERTY_TYPE.house, price_vnd: 3_000_000_000, area_m2: 80, bedrooms: 3, seller_phone: "+84912000009" }
+const LOAI = { area_id: P1, property_type: PROPERTY_TYPE.apartment, price_vnd: 1_000_000_000, area_m2: 30, bedrooms: 1 }
+const TAP_AC2: Tin[] = [
+  { id: "offer_d_vao", over: VAO, hang: { pct: 20 } },
+  { id: "offer_d_loai", over: LOAI, hang: { pct: 10 } },
+  { id: "offer_t_vao", over: VAO },
+  { id: "offer_t_loai", over: LOAI },
+]
+const LOC: [string, string][] = [
+  ["", "không lọc"], [`ward=${P2}`, "phường"], [`type=${PROPERTY_TYPE.house}`, "loại hình"], ["price_min=2000000000", "giá"],
+  ["area_min=60", "diện tích"], ["bedrooms=2", "phòng ngủ"], ["has_phone=1", "có SĐT"],
+]
+
+test("CG7-AC-2 ma trận deal × bộ lọc: tập mã và số trên công tắc mỗi ô", async () => {
+  await nap(TAP_AC2)
+  let o = 0
+  for (const [loc, ten] of LOC) {
+    const kyVongDeal = loc ? ["offer_d_vao"] : ["offer_d_vao", "offer_d_loai"]
+    const kyVongThuong = (loc ? ["offer_d_vao", "offer_t_vao"] : TAP_AC2.map((t) => t.id))
+    for (const deal of ["deal=1", "deal=0", "deal=true", "deal="]) {
+      const qs = `kind=sale&${deal}${loc ? `&${loc}` : ""}`
+      const html = await trang(qs)
+      assert.equal(soCongTac(html), kyVongDeal.length, `${ten} × ${deal}: số trên công tắc lệch`)
+      if (deal === "deal=1") {
+        assert.deepEqual(await ma(qs), kyVongDeal, `${ten} × ${deal}: tập mã lệch`)
+        assert.equal((await ds(qs)).total, kyVongDeal.length, `${ten} × ${deal}: tổng lệch`)
+      } else {
+        assert.deepEqual((await ma(qs)).sort(), [...kyVongThuong].sort(), `${ten} × ${deal}: giá trị khác 1 phải là chế độ thường`)
+      }
+      o++
+    }
+  }
+  assert.equal(o, 28)
+})
+
+test("CG7-AC-2 bật, tắt về trang 1; tắt bỏ ẩn tin và kiểu sắp Giá tốt nhất, giữ kiểu sắp khác", () => {
+  const q = (s: string) => new URLSearchParams(s)
+  assert.equal(toggleDealQuery(q("kind=sale&page=3"), "deal", true).toString(), "kind=sale&deal=1")
+  assert.equal(toggleDealQuery(q("deal=1&hide_suspect=1&sort=best-deal&page=2"), "deal", false).toString(), "")
+  assert.equal(toggleDealQuery(q("deal=1&sort=price-asc&page=2"), "deal", false).toString(), "sort=price-asc")
+  assert.equal(toggleDealQuery(q("deal=1&page=4"), "hide_suspect", true).toString(), "deal=1&hide_suspect=1")
+  assert.equal(toggleDealQuery(q("deal=1&hide_suspect=1&page=4"), "hide_suspect", false).toString(), "deal=1")
+})
+
+test("CG7-AC-2 số trên công tắc đếm toàn tập, không riêng trang; đột biến đếm trong trang đỏ", async () => {
+  await nap(Array.from({ length: 30 }, (_, i) => ({ id: `offer_n${String(i).padStart(2, "0")}`, hang: { pct: 10 + (i % 20) } })))
+  assert.equal(soCongTac(await trang("kind=sale&deal=1")), 30)
+  const r = await ds("kind=sale&deal=1")
+  assert.equal(r.rows.length, 24)
+  assert.equal(r.total, 30)
+  const mut = await vungBanSao((s) => s.replace("SELECT count(*)::int AS n FROM nhom WHERE rn = 1", "SELECT count(*)::int AS n FROM (SELECT 1 FROM nhom WHERE rn = 1 LIMIT ${f.limit}) x"))
+  assert.equal(soCongTac(await trang("kind=sale&deal=1", mut)), 24, "đột biến đếm trong trang không làm số lệch")
+})
+
+// 5 tin dưới 35% (hai tin cùng 20%), 3 tin Cần xác minh; giá khác nhau để mọi kiểu sắp có nghĩa.
+const TAP_AC3: Tin[] = [
+  ["offer_a30", 30, 1.2], ["offer_c20", 20, 2.5], ["offer_b20", 20, 1.8], ["offer_d10", 10, 3.1], ["offer_e06", 6, 0.9],
+  ["offer_x45", 45, 0.6], ["offer_y40", 40, 2.9], ["offer_z36", 36, 1.4],
+].map(([id, pct, ty]) => ({ id: id as string, over: { price_vnd: (ty as number) * 1e9, price_perm2: (ty as number) * 2e7 }, hang: { pct: pct as number } }))
+const NGHI = new Set(["offer_x45", "offer_y40", "offer_z36"])
+
+test("CG7-AC-3 tin Cần xác minh đứng sau mọi tin khác ở mọi kiểu sắp; mặc định mức giảm dần, cùng mức mã tăng", async () => {
+  await nap(TAP_AC3)
+  assert.deepEqual(await ma("kind=sale&deal=1"),
+    ["offer_a30", "offer_b20", "offer_c20", "offer_d10", "offer_e06", "offer_x45", "offer_y40", "offer_z36"], "thứ tự mặc định lệch")
+  for (const sort of ["newest", "price-asc", "price-desc", "perm2-asc"]) {
+    const m = await ma(`kind=sale&deal=1&sort=${sort}`)
+    const dauNghi = m.findIndex((x) => NGHI.has(x))
+    assert.ok(dauNghi === 5 && m.slice(5).every((x) => NGHI.has(x)), `${sort}: tin Cần xác minh lẫn vào trước: ${m.join(",")}`)
+  }
+  const html = await trang("kind=sale&deal=1")
+  for (const t of TAP_AC3) {
+    assert.equal(the(html, t.id).includes(">Cần xác minh<"), NGHI.has(t.id), `${t.id}: Badge Cần xác minh lệch`)
+  }
+})
+
+test("CG7-AC-3 đột biến đảo ưu tiên Cần xác minh thì thứ tự đỏ, nêu mã đầu lệch", async () => {
+  await nap(TAP_AC3)
+  const mut = await vungBanSao((s) => s.replace("ORDER BY o.can_xac_minh, ${ORDER[f.sort]}", "ORDER BY NOT o.can_xac_minh, ${ORDER[f.sort]}")
+    .replace("? `h.can_xac_minh, ${ORDER", "? `NOT h.can_xac_minh, ${ORDER"))
+  const html = await trang("kind=sale&deal=1", mut)
+  assert.equal(maThe(html)[0], "offer_x45", "đột biến không đưa tin Cần xác minh lên đầu")
+})
+
+test("CG7-AC-4 Ẩn tin cần xác minh: bớt đúng 3 tin, số trên công tắc giảm; không deal thì không tác dụng", async () => {
+  await nap(TAP_AC3)
+  assert.deepEqual(await ma("kind=sale&deal=1&hide_suspect=1"), ["offer_a30", "offer_b20", "offer_c20", "offer_d10", "offer_e06"])
+  assert.equal(soCongTac(await trang("kind=sale&deal=1&hide_suspect=1")), 5)
+  assert.equal(soCongTac(await trang("kind=sale&deal=1")), 8)
+  assert.deepEqual((await ma("kind=sale&deal=1")).slice(-3), ["offer_x45", "offer_y40", "offer_z36"])
+  assert.equal((await ma("kind=sale&hide_suspect=1")).length, 8, "hide_suspect không deal phải là chế độ thường")
+  assert.ok(!(await trang("kind=sale&hide_suspect=1")).includes("Ẩn tin cần xác minh"), "công tắc ẩn chỉ có khi deal bật")
+  const mut = await vungBanSao((s) => s.replace('${hideSuspect ? " AND NOT h.can_xac_minh" : ""}', ""))
+  assert.equal(maThe(await trang("kind=sale&deal=1&hide_suspect=1", mut)).length, 8, "đột biến bỏ điều kiện ẩn không làm tập lệch")
 })

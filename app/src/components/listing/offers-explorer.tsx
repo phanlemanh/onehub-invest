@@ -32,8 +32,14 @@ import {
 import { KIND, LABELS_VI, PROPERTY_TYPE } from "@/lib/vocab.generated"
 import { FILTER_LABELS_VI, FILTER_OPERATORS_VI } from "./listings-filter-bar"
 import { OfferCard } from "./offer-card"
-import { OFFER_FIELD, paramsFromOfferQuery, priceUnit, queryFromOfferFilters } from "./offer-filter-query"
+import { OFFER_FIELD, paramsFromOfferQuery, priceUnit, queryFromOfferFilters, toggleDealQuery } from "./offer-filter-query"
 import { OffersFilterSheet } from "./offers-filter-sheet"
+
+/** Thay toàn bộ query bằng bản đã tính. */
+function replaceAll(q: URLSearchParams, next: URLSearchParams) {
+  for (const k of [...q.keys()]) q.delete(k)
+  for (const [k, v] of next) q.append(k, v)
+}
 
 /** «Giá tốt nhất» chỉ có trong chế độ «Chỉ căn giá tốt». */
 const DEAL_SORT: { value: OfferSort; label: string } = { value: "best-deal", label: "Giá tốt nhất" }
@@ -257,14 +263,7 @@ export function OffersExplorer({
               size="sm"
               id="offers-deal"
               checked={filters.deal}
-              onCheckedChange={(on) =>
-                apply((q) => {
-                  if (on) q.set("deal", "1")
-                  else for (const k of ["deal", "hide_suspect"]) q.delete(k)
-                  // «Giá tốt nhất» không có ngoài chế độ giá tốt; kiểu sắp khác giữ nguyên.
-                  if (q.get("sort") === "best-deal") q.delete("sort")
-                })
-              }
+              onCheckedChange={(on) => go((q) => replaceAll(q, toggleDealQuery(q, "deal", on)))}
             />
             <Label htmlFor="offers-deal" className="tabular-nums">Chỉ căn giá tốt ({fmtInt(dealCount)})</Label>
           </div>
@@ -275,7 +274,7 @@ export function OffersExplorer({
               size="sm"
               id="offers-hide-suspect"
               checked={filters.hideSuspect}
-              onCheckedChange={(on) => apply((q) => (on ? q.set("hide_suspect", "1") : q.delete("hide_suspect")))}
+              onCheckedChange={(on) => go((q) => replaceAll(q, toggleDealQuery(q, "hide_suspect", on)))}
             />
             <Label htmlFor="offers-hide-suspect">Ẩn tin cần xác minh</Label>
           </div>
