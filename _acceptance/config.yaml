@@ -1290,7 +1290,7 @@ executors:
     dapi_an_pham_vi: node _acceptance/data-api-tin-hien-thi/probes/pham-vi.mjs
     cdm_itest: "bash db/db-thu.sh oneinvest_suite_cdm --chay-trong node --test --test-concurrency=1 scripts/chep-db-sang-m5.itest.mjs"
     cdm_khoa: "node scripts/chep-db-sang-m5-kiem.mjs khoa"
-    cdm_that: "node scripts/chep-db-sang-m5-kiem.mjs that"
+    cdm_that: "CDM_DAY=${CDM_DAY:-P4} node scripts/chep-db-sang-m5-kiem.mjs that"
     cdm_tai_lieu: "node scripts/chep-db-sang-m5-kiem.mjs tai-lieu"
   design:                                            # app/ là web UI
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.
