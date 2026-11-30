@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: phuong-khong-trai-du-an
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 818496083b8d665e1efb3bb8caf55bf1d12e9122
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: phuong-khong-trai-du-an
@@ -157,7 +157,7 @@ Lệnh chung cho E1 đến E7: `bash _acceptance/phuong-khong-trai-du-an/probes/
     - domain-correctness: PASS (r2)
     - operational-feasibility: PASS (r2)
     - spec-alignment: PASS (r2)
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-11-30 — Đạt
 
 ## Known limits
 

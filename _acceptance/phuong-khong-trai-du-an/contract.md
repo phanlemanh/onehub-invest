@@ -5,7 +5,7 @@ slug: phuong-khong-trai-du-an
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-phuong-khong-trai-du-an-design.md
@@ -86,3 +86,8 @@ Later: khác phường cùng tỉnh (Hỏi-3, 43 tin). Never: sửa bộ đọc 
 ## Notes
 
 - Hạng nâng T2 → T3 vì chạm `db/migrations/**` (t3_paths).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: Lệnh chạy thử hẹp bị dừng cưỡng bức theo cách hiếm có thể để sót một DB thử trên máy kiểm tới lượt dọn kế.
+  - Ngoài-2: Chữ chi tiết của kiểm «Phường S03 trái tỉnh dự án» trên /ops/quality phụ thuộc bộ đọc detail JSON; bộ đọc hỏng thì hiện «(chưa diễn giải)», số liệu không đổi.
+  - Ngoài-4: Thứ tự «hàm mới chạy trước 102» được kiểm bằng vị trí chữ trong thân hàm, không bằng kết quả trên dữ liệu.
+  - Ngoài-5: Ca tin có hai phường kế thừa dùng phát biểu chèn tay; chưa chứng bằng dữ liệu do bộ ghi thật sinh ra.
