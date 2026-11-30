@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 05d7a054cc084c9cd15b6537c1112f716675ca84
-human_signoff:
+human_signoff: Mạnh 2026-12-01
 ---
 
 # Evidence Report: khach-api-bon-bang-va-quyen
