@@ -13,3 +13,24 @@ lại (GS xếp trên M5) — số dưới đây phải đo lại sau lượt gh
 | Lệnh kiểm sau | Sau lượt nạp đầu tiên: `cd ~/dev/onehub-invest/pipeline && node scripts/do-chu-in-dam.mjs` (không `--kiem`, chỉ đọc) in «tin S03 · bài chữ kiểu · tin thuê có bài bán chữ kiểu · ORIGAMI hỏng · bài chữ kiểu là Yêu cầu (luật PL46)». Đạt khi: tin thuê có bài bán chữ kiểu = 0, ORIGAMI hỏng = 0, Yêu cầu trong ±2% của số chạy thử (322), tin S03 tăng 40–140 so với số đọc ngay trước `pull`. Lệch → dừng và báo, không tự sửa cho khớp. |
 
 Số đọc ngay trước `pull` (điền khi áp): tin S03 = ___ · Yêu cầu = ___.
+
+## Số đo sau gộp (30/11)
+
+- Sao lưu: `~/.local/share/onehub/sao-luu/pl46-truoc-20261130T1441Z.dump`, 36.964.119 byte, sha256
+  `073ebec8b89829f25a54a9adb0d7aba9640b117e816a307c18d46d5e4b7bbb94` (bảng `sale_offer_records`; `public.sale_offers` là
+  view trên bảng này). Khôi phục cần `pg_restore --data-only --disable-triggers` (khoá ngoại vòng).
+- Checkout chính sang main `e46196049` lúc 14:44:07Z (GS). Lượt `zalo-import-daily` đầu tiên trên mã mới: bắt đầu 14:45Z,
+  xong 14:57:39Z, mọi bước thoát 0 (`transform-zalo` 170 giây).
+- `node scripts/do-chu-in-dam.mjs` (chỉ đọc), trước pull 14:41Z → sau lượt nạp 14:57:51Z:
+
+| Chỉ số | Chạy thử (E7 r3, bản chép) | Trước áp | Sau áp | Đích | Kết |
+|---|---|---|---|---|---|
+| Tin S03 sống | +80 | 10.507 | 10.603 (+96) | +40–140 | đạt |
+| Tin thuê có bài bán chữ kiểu | 7 → 0 | 7 | 0 | 0 | đạt |
+| ORIGAMI hỏng | 1 → 0 | 1 | 0 | 0 | đạt |
+| Bài chữ kiểu là Yêu cầu — parser NFKC | 322 | 361 | 361 | — | (dữ liệu thêm bài: 1.663 bài chữ kiểu so với 1.609 lúc chạy thử) |
+| Bài chữ kiểu là Yêu cầu — đầu ra transform | 322 | — | không đo được chỉ đọc | ±2% của parser | chưa đo |
+
+Giới hạn: DB máy thu không có bảng `inquiry_records`, nên đầu ra Yêu cầu của transform không được lưu và không đọc được
+bằng lệnh chỉ đọc. Muốn có vế này phải chạy `do-chu-in-dam.mjs --kiem` trên bản chép DB (`db-thu`, cần khoá s4).
+Phép đối chiếu hai đường đã đạt trên bản chép ở E7 vòng 3 (322 ↔ 322).
