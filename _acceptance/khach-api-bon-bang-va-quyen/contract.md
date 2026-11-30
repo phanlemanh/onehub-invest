@@ -5,7 +5,7 @@ slug: khach-api-bon-bang-va-quyen
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-29-khach-api-bon-bang-va-quyen-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
