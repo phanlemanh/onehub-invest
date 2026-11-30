@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9f2365fed03592fc6de18b27f444ef06a4fe7d91
+verified_commit: 175123f139a54995e48eea3100dddeaaa684de62
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -158,3 +158,7 @@ none — every multi-run eval is uniform
 
 Round 1: AC-2 chưa đạt vì ô kẹp minBelowMedianPct so tập kết quả ở trang đầu (suy từ commit sửa 9f2365fed). Returned to implementation.
 Round 2: ô kẹp so trọn tập qua mọi trang; E1..E6 và các lệnh suite đều xanh. Verdict PASS.
+
+### Re-pin lần 1 — 2026-11-29, do ghim lại sau chữ ký Mạnh 21:00:23Z, đỉnh 175123f13 gộp origin/main 7656c31d2; lần 2, trần 130′ do pipeline_that phải chạy
+run_id: repin-20261129T220621Z-66769
+sha: 175123f139a54995e48eea3100dddeaaa684de62 · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
