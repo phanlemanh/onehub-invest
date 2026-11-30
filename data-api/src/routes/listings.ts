@@ -25,6 +25,10 @@ type Dong = Record<string, unknown>;
 
 const loi = (c: Context, status: 400 | 404 | 503, code: string, message: string) => c.json({ error: { code, message } }, status);
 const so = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+/** Kiểm tham số ở biên (PB20): số nguyên không âm vừa kiểu integer của Postgres; số thập phân viết thường. Tham số có mặt —
+ *  kể cả chuỗi rỗng — mà không khớp thì 400 có lời, không để Postgres báo lỗi kiểu hay để Number("") lặng lẽ thành 0. */
+const SO_NGUYEN = /^[0-9]{1,9}$/;
+const SO_THAP_PHAN = /^-?[0-9]+(\.[0-9]+)?$/;
 const chuoiNgay = (v: unknown) => (v === null || v === undefined ? null : new Date(String(v)).toISOString());
 
 /** Bảng hạng giá có và đã có dòng chưa (CG9 Hỏi-5). Chưa → thước CG8 (view v_ruler_p2). */
@@ -205,15 +209,20 @@ r.get("/", async (c) => {
     return loi(c, 400, "BAD_REQUEST", "project phải là mã số nút dự án");
   }
   const rawMin = c.req.query("minBelowMedianPct");
-  if (rawMin !== undefined && !Number.isFinite(Number(rawMin))) return loi(c, 400, "BAD_REQUEST", "minBelowMedianPct phải là số");
+  if (rawMin !== undefined && !SO_THAP_PHAN.test(rawMin)) return loi(c, 400, "BAD_REQUEST", "minBelowMedianPct phải là số");
+  const rawBed = c.req.query("bedroomsTotal");
+  if (rawBed !== undefined && !SO_NGUYEN.test(rawBed)) return loi(c, 400, "BAD_REQUEST", "bedroomsTotal phải là số nguyên không âm");
+  const rawLimit = c.req.query("limit");
+  if (rawLimit !== undefined && !SO_NGUYEN.test(rawLimit)) return loi(c, 400, "BAD_REQUEST", "limit phải là số nguyên không âm");
+  const rawOffset = c.req.query("offset");
+  if (rawOffset !== undefined && !SO_NGUYEN.test(rawOffset)) return loi(c, 400, "BAD_REQUEST", "offset phải là số nguyên không âm");
   // Mã thị trường dài đã đổi sang mã ngắn (migration 064) trả như gọi bằng mã mới.
   const rawMarket = c.req.query("market");
   const rawArea = c.req.query("area");
   const market = rawMarket ? await giaiMaKhuVuc(rawMarket) : undefined;
   const area = rawArea ? await giaiMaKhuVuc(rawArea) : undefined;
-  const rawBed = c.req.query("bedroomsTotal");
-  const limit = Math.min(200, Number(c.req.query("limit") ?? 50) || 50);
-  const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
+  const limit = Math.min(200, Number(rawLimit ?? 50) || 50);
+  const offset = Math.max(0, Number(rawOffset ?? 0) || 0);
 
   const kindsXem = (rawKind ? [rawKind] : [...KIND]) as Kind[];
   const giaTotMode = rawMin !== undefined || rawProject !== undefined;
