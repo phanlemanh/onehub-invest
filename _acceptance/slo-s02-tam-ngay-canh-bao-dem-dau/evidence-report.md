@@ -1,164 +1,181 @@
 ---
 schema_version: 2
 feature_slug: slo-s02-tam-ngay-canh-bao-dem-dau
-verdict: REJECT
-failed_evals: ["E1","E2","E3","E4","E5","E6","E7","E10"]
-reason:
+verdict: BLOCKED
+failed_evals: []
+reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` chạy trong worktree /Users/manhphan/dev/onehub-invest/.claude/worktrees/slo-s02-tam-ngay. Tool chuyển lệnh sang nền sau 600s (task bv3bwkf33). Sau khoảng 30 phút theo dõi, file output vẫn chưa có dòng kết thúc __EXIT=, và evals.yaml chưa có cờ long_running đủ để gia hạn. Đây là quá thời gian chờ, không phải kết quả đạt hay hỏng. Cách xử lý: chạy lại với thời gian chờ dài hơn hoặc khai long_running, không phải sửa mã."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5bf5a3112b04d48c6de9f69e3553726b5a190bbd
+verified_commit: cc28872df657d75aca5676d10530bfdb7a9f8c1a
 human_signoff:
 ---
 
 # Evidence Report: slo-s02-tam-ngay-canh-bao-dem-dau
 
-Round 1. Tám eval E1–E7 và E10 cùng chạy chung một lệnh `nk_db` và lệnh đó đỏ, nên cả tám đều bị tính là rớt. E8 xanh. E9 là judgment, hội đồng đề xuất PASS, chưa có người chốt.
+Round 2. Tất cả eval máy (E1–E8, E10) đạt; E9 là judgment, hội đồng đề xuất PASS, chờ người chốt. Verdict BLOCKED vì lệnh suite `pipeline_that` không kết thúc trong thời gian chờ.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | FAIL |
-| E2 | AC-2 | test | FAIL |
-| E3 | AC-3 | test | FAIL |
-| E4 | AC-4 | test | FAIL |
-| E5 | AC-5 | test | FAIL |
-| E6 | AC-6 | test | FAIL |
-| E7 | AC-7 | test | FAIL |
+| E1 | AC-1 | test | PASS |
+| E2 | AC-2 | test | PASS |
+| E3 | AC-3 | test | PASS |
+| E4 | AC-4 | test | PASS |
+| E5 | AC-5 | test | PASS |
+| E6 | AC-6 | test | PASS |
+| E7 | AC-7 | test | PASS |
 | E8 | AC-8 | script | PASS |
-| E9 | AC-9 | judgment | PASS (đề xuất, chờ người) |
-| E10 | AC-10 | test | FAIL |
+| E9 | AC-9 | judgment | đề xuất PASS (chờ người chốt) |
+| E10 | AC-10 | test | PASS |
 
 ## Evidence
 
-Lệnh chung của E1, E2, E3, E4, E5, E6, E7, E10: `bash db/db-thu.sh oneinvest_suite_nk --chay node --test --test-concurrency=1 scripts/so-nguon-kho.test.mjs scripts/check-freshness.test.mjs scripts/freshness-parity.test.mjs`. Lệnh chạy một lần, đỏ, không có biến thiên. Ca đỏ nằm ở `scripts/so-nguon-kho.test.mjs` (dòng 134 và 184): bảng mong đợi báo lệch ở S09 và S17 (`real_name`, `source_ids`), ngoài S06 `cadence_hours` là ca chủ ý. Các ca HT48 trong hai tệp còn lại không có dòng kết quả riêng trong phần đuôi đầu ra đã lưu, nên chưa tách được eval nào đỏ vì lỗi của chính nó.
-
 - eval: E1
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E1-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E1-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    lệnh: bash db/db-thu.sh oneinvest_suite_nk --chay node --test --test-concurrency=1 scripts/so-nguon-kho.test.mjs scripts/check-freshness.test.mjs scripts/freshness-parity.test.mjs
+    ℹ duration_ms 5622.635709
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E2-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E2-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1 (một lần chạy phủ E1–E7, E10)
+    __EXIT=0
 
 - eval: E3
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E3-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E3-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 - eval: E4
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E4-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E4-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 - eval: E5
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E5-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E5-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 - eval: E6
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E6-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E6-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 - eval: E7
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E7-r1
-  baseline: red
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E7-r2
+  exit_code: 0
+  baseline: n-a
   verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
-
-- eval: E10
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E10-r1
-  baseline: red
-  verifier: config:executors.test.nk_db
-  verified_at: 2026-11-29T21:12:53Z
-  output: |
-    Lệnh chung đỏ. so-nguon-kho.test.mjs: S09 và S17 real_name, source_ids lệch bảng mong đợi.
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 - eval: E8
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E8-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.ht48_may_thu
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
   output: |
+    lệnh: bash db/db-thu.sh oneinvest_suite_ht48 --chay node _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs
     DB-CHUNG khong doi
+    __EXIT=0
+
+- eval: E10
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-E10-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.test.nk_db
+  verified_at: 2026-11-30T00:21:10Z
+  output: |
+    cùng lệnh nk_db với E1
+    __EXIT=0
 
 ### Judgment
 
 - eval: E9
-  judged_by: hội đồng ba lens (fresh context)
-  panel_votes:
-    - domain-correctness: PASS — Cả ba tệp nêu hai ngưỡng S02: nhịp 24 giờ đo thị trường mới nhất cộng 12 giờ ân hạn (quá 36 giờ là lỡ nhịp), và SLO 8 ngày (192 giờ) đo thị trường cũ nhất; `slo_hours` để trống nghĩa là SLO bằng nhịp. Số 35 còn lại trong CONTEXT.md là ngưỡng giá 35% của Tin cần xác minh, không liên quan S02.
-    - operational-feasibility: PASS — Cả ba tệp nêu hai ngưỡng S02 và nói `slo_hours` để trống là SLO bằng nhịp. Tìm «35 ngày», «35d», «≤ 35» thì không ra câu nào trong ba tệp.
-    - spec-alignment: PASS — Cả ba tệp nêu hai ngưỡng S02 và nói `slo_hours` để trống là SLO bằng nhịp, mọi mã trừ S02. Không còn câu nào nói S02 ≤ 35 ngày.
-  verdict: PASS (đề xuất)
+  judged_by: hội đồng ba góc nhìn (fresh context)
+  proposal: PASS
+  rationale: |
+    - domain-correctness: PASS — ba tệp nói rõ S02 có hai ngưỡng: nhịp 24 giờ đo thị trường mới nhất cộng 12 giờ ân hạn (quá 36 giờ là «lỡ nhịp»), SLO 8 ngày đo thị trường cũ nhất; `slo_hours` trống nghĩa là SLO bằng nhịp. Tìm "35", "840", "≤ 35" không ra câu nào còn nói S02 ≤ 35 ngày.
+    - operational-feasibility: PASS — ba tệp nói rõ hai ngưỡng như trên và ý `slo_hours` trống. Tìm "35 ngày", "35 ngay", "S02 ≤" không ra kết quả.
+    - spec-alignment: PASS — ba tệp nêu hai ngưỡng (nhịp 24 giờ + ân hạn 12 giờ; SLO 8 ngày = 192 giờ) và ý `slo_hours` trống. Tìm "35 ngày", "≤ 35" không ra kết quả.
   human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-lint-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  run_id: b36npv718
+  exit_code: 1
+  verified_at: 2026-11-30T00:21:10Z
+  ghi chú: 1323 đạt, 1 hỏng, 9 bỏ qua trên 1333 test. Test hỏng là E4b đối chiếu DB máy thu (app/tests/tin-rao-doi-chieu.test.tsx:78), vn-hcmc rent_lt: total 56861 so với đếm độc lập 56862 (lệch một dòng, số đếm DB máy thu đang đổi). Lệnh này không gắn eval nào của hợp đồng.
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_a-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_b-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_that-r1
-  exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_that-r2
+  exit_code: 1
+  verified_at: 2026-11-30T00:21:10Z
+  ghi chú: không có mã thoát thật; lệnh chưa kết thúc sau khoảng 30 phút, chưa có dòng __EXIT=. Đây là chờ quá hạn (BLOCKED), không phải kết quả đạt hay hỏng.
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_lint_rules-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
+  verified_at: 2026-11-30T00:21:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-slo-s02-tam-ngay-canh-bao-dem-dau-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-11-29T21:12:53Z
-
-Lệnh fail không gắn eval: không có. Lệnh duy nhất đỏ là lệnh nk_db nêu ở trên, đã gắn cho tám eval.
+  verified_at: 2026-11-30T00:21:10Z
 
 ## Known limits
 
@@ -166,15 +183,13 @@ Lệnh fail không gắn eval: không có. Lệnh duy nhất đỏ là lệnh nk
 
 ## Analyst
 
-none — mọi eval feature deu red tren baseline (co phan biet), trừ E8 không đo được baseline.
-
-Baseline khong do
-- bash db/db-thu.sh oneinvest_suite_ht48 --chay node _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs: bo qua baseline: tep _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs co o cay dang kiem nhung chua co o merge-base 7656c31d2b0d3166dae7d859afd25d35e1a49358 — eval moi, chay tren code cu khong phan biet gi
+carried tu round 1 — baseline khong do lai round nay. Mọi eval ghi `baseline: n-a`. Không có eval không-phân-biệt cần liệt kê. Lệnh suite xanh là regression-guard bình thường.
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng đều (mọi eval chạy một lần, tất định)
+none — mọi eval chạy một lần, deterministic, không có phương sai.
 
 ## Iterations
 
-Round 1: E1, E2, E3, E4, E5, E6, E7, E10 failed — lệnh nk_db chung đỏ vì so-nguon-kho.test.mjs báo bảng mong đợi lệch ở S09 và S17 (real_name, source_ids). Returned to implementation.
+Round 1: E1–E7, E10 hỏng trên Mac mini (commit 6a534adc8) — cùng nguyên nhân là bản chép máy thu và lỗi con ở CLI; đã sửa ở cc28872df (NK-AC-1 bỏ so đúng hai cột tầng A, AC-10 ghim lỗi con). Returned to implementation.
+Round 2: E1–E8, E10 đạt; E9 đề xuất PASS chờ người; suite `pipeline_that` chưa kết thúc sau khoảng 30 phút nên BLOCKED. Ngoài ra suite `app_ui` hỏng ở E4b đối chiếu DB máy thu (lệch một dòng), không gắn eval nào. Cần chạy lại `pipeline_that` với thời gian chờ dài hơn rồi xem lại `app_ui`.
