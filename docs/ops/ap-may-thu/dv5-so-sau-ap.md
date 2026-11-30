@@ -1,13 +1,16 @@
 # DV5 — số đo sau áp 143 + 145 lên DB máy thu (30/11)
 
-Áp theo `README.md` của thư mục này, sau khi tàu B (#631, squash `d8a680be2`) vào main. Người chạy: dãy N1, dưới khoá `s4`
+Thuộc hồ sơ `phuong-khong-trai-du-an`; đặt ngoài hồ sơ vì E8 không khai paths làm mọi PR chạm hồ sơ bị xét stale — xem hàng
+DV-paths (gộp vào DV8).
+
+Áp theo `_acceptance/phuong-khong-trai-du-an/ap-may-thu/README.md`, sau khi tàu B (#631, squash `d8a680be2`) vào main. Người chạy: dãy N1, dưới khoá `s4`
 của đợt (cấp 22:20:49Z, nhả sau lệnh kiểm), từ checkout chính ở main `bedc80c6e` (≥ `d8a680be2`).
 
 ## Giờ và lệnh
 
 | Bước | Giờ (UTC) | Kết quả |
 |---|---|---|
-| Đếm chỉ đọc trước áp (`dem.sql`) | trước 22:20 | trái tỉnh 32 · có khu vực 10.148 · Định vị 10.044 · tin S03 10.616 · hàm 143 chưa có |
+| Đếm chỉ đọc trước áp (`ap-may-thu/dem.sql`) | trước 22:20 | trái tỉnh 32 · có khu vực 10.148 · Định vị 10.044 · tin S03 10.616 · hàm 143 chưa có |
 | 1. Sao lưu (`sao-luu.sh`) | 22:21:08 | xem mục Sao lưu |
 | 2. `canh.sh` | 22:21:34 | trống (phút mod 15 = 6) |
 | 2. Áp `143_phuong_khong_trai_du_an.sql` rồi `145_giu_nhan_trai_tinh.sql` (`-1`, `ON_ERROR_STOP`) | 22:21:34 | cả hai OK |
@@ -45,7 +48,7 @@ Ngoài cây kho, tại máy thu (không rời máy):
 
 ## Cách lùi còn hiệu lực tới khi nào
 
-- **Đường lùi chính** (`README.md` bước 4: `canh.sh`, `145-lui.sql` rồi `143-lui.sql`, rồi 450): còn dùng được chừng nào chưa
+- **Đường lùi chính** (`_acceptance/phuong-khong-trai-du-an/ap-may-thu/README.md` bước 4: `canh.sh`, `145-lui.sql` rồi `143-lui.sql`, rồi 450): còn dùng được chừng nào chưa
   có migration nào sau 145 định nghĩa lại `resolve_offer_fields` — `145-lui.sql` trả thân hàm về bản sau 143, `143-lui.sql` gỡ
   lời gọi hàm mới rồi trả cột của tin mang nhãn `du-an-trai-tinh` về `goc` của nhãn (goc đã bị dọn khỏi `areas` thì cột để
   trống thay vì vỡ khoá ngoại). Migration kế chạm `resolve_offer_fields` phải viết lại hai tệp lùi này, hoặc khai đường lùi đã hết.
