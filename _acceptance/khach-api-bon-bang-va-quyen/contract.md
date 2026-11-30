@@ -85,3 +85,9 @@ khai, cấp khoá thật: cần lời riêng của Mạnh, không thuộc hàng.
 ## Notes
 
 - Nhánh `feat/khach-api-bon-bang-va-quyen` do GS đẩy trên origin ＠ee5be6c4f (29/11); số migration 141 GS giữ chỗ.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-2: nhiều bộ kiểm chạy cùng lúc trên cụm DB thử dùng chung có thể đỏ oan và để sót role kỹ thuật `onehub_data_api`; người dùng không bị ảnh hưởng.
+  - Ngoài-3: phép kiểm chạy đồng thời (E9) báo đỏ oan khi role đã có sẵn trên cụm dùng chung, ví dụ sau khi 141 áp lên máy thu.
+  - Ngoài-4: ô phá «thiếu bảng trong lược đồ mẫu» có thể xanh vì lý do rộng hơn dự định, nên chiều đỏ của AC-5 kém chặt hơn vẻ ngoài.
+  - Ngoài-5: dòng «không còn role sót trên cụm dùng chung» của E9 không thể đỏ do cây đang kiểm.
+  - Ngoài-6: bước lùi ở DB cuối có thể giữ lại role NOLOGIN mà bộ kiểm vẫn cho qua; gỡ tay được.
