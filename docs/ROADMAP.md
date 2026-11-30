@@ -1217,7 +1217,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       khoá `s4` của Mac mini. Về `paths` của eval trỏ bộ test: từ hàng mới, khai đúng tệp nhánh sửa thay cho cả vùng (đo 24/11
       trên mười nhánh đang chạy: 76/90 cặp làm cũ nhau với cách khai cả vùng, 3/90 nếu khai hẹp); đây là nới điều kiện «bằng
       chứng cũ», giám sát nêu với Mạnh ở cổng kế tiếp, chưa phải luật.
-    - **(f) An toàn.** M5 không giữ tầng A, khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
+    - **(f) An toàn.** M5 không giữ tầng A (bỏ 26/11, xem «Sửa đổi 25–26/11» dưới), khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
       thu, `sync-cloud`, `push-ops-facts`. `app/.env.local` của M5 chỉ có `DATABASE_URL` trỏ DB trên chính M5; `data-api` thêm
       `DATA_API_KEYS` để trống. Mạnh tự bật FileVault trên M5. Không thêm hook hay rào mới; cách chia ghi ở mục này và một dòng
       trong `AGENTS.md` mục phân làn.
@@ -1231,6 +1231,25 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       M5 xong, phần hạn mức M5 tiêu và số lượt ghim lại do PR của M5 gây ra; Mạnh quyết mở rộng hay dừng.
     - **Hàng:** HT18 `ban-chep-da-loc-cho-may-phat-trien` (T3) cho bước hai của (a). **Ghi ở đâu:** `AGENTS.md` mục phân làn
       (dòng «Máy M5»); luật kênh ở thân issue `phanlemanh/onehub-coord#4`.
+    - **Sửa đổi 25–26/11 — M5 là máy mở rộng, giữ nguyên DB máy thu kể cả tầng A.** Ba lời Mạnh gõ trong phiên giám sát, ghi
+      lại 30/11 từ sổ trạng thái giám sát (`.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/trang-thai-gs-20261117T2300Z.md`)
+      và bộ nhớ dự án `hai-may-mini-m5-2411`:
+      1. **25/11 khoảng 14:30Z**, sửa «mở nhỏ, đo một tuần» của (h): «Đồng ý chốt, M5 hoạt động lâu dài và ở nhà và xem nó như
+         máy bàn. Máy macbook pro hiện nay của tôi mới là máy xách tay tôi di chuyển. Nên setup nó hiệu quả cao như máy ở nhà và
+         tăng tốc tiến trình.» Áp: M5 là máy mở rộng tính toán của Mac mini, chung một hàng việc và một giám sát; M5 tự chấm
+         vùng Invest và API; Mac mini giữ khoá quản trị vào M5 lâu dài.
+      2. **26/11 khoảng 05:45Z**, sửa (a) và (f): ba câu liền «Trước đây dữ liệu nó nằm trên M5 bạn đang làm quá» · «Đã quyết
+         định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé». Áp: **bỏ luật «M5 không giữ tầng A»**. DB máy
+         thu, kể cả tầng A, được chép nguyên sang M5 để M5 chấm mọi suite cần dữ liệu; đường Mac mini → M5 không cần bộ lọc.
+      3. **26/11 khoảng 09:21Z**: «Cắt cả hai». HT18 (bản chép đã lọc) và HT25 (đường đẩy bản chép) bị cắt, thay bằng HT32
+         «chép nguyên DB sang M5», không thêm plist mới.
+    - **Vẫn giữ sau sửa đổi** (Mạnh chưa nói đổi):
+      - tầng A không lên cloud, GitHub, kênh tin hay chat;
+      - M5 không chạy bộ thu, gateway, launchd thu, `sync-cloud`, `push-ops-facts`;
+      - M5 không có khoá vào Mac mini;
+      - gộp `main` chỉ ở Mac mini;
+      - lịch đẩy hằng đêm (plist mới) cần lời riêng.
+    - **Hệ quả:** HT32 chỉ được giao sau khi sửa đổi này vào `main`, để phiên đọc `AGENTS.md` không từ chối việc chép DB.
 65. **Quản lý khách API cho data-api** (28/11).
     - **Lời Mạnh:** 06:00Z, gõ «Đồng ý» ở phiên kiểm data-api, trả lời bản đề xuất «Quản lý khách API». GS đã đối chiếu bản ghi
       phiên. Bản đề xuất nằm ở thư mục điều tra cục bộ (gitignored), sau bản kiểm data-api 28/11.
