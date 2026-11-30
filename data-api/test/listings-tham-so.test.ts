@@ -50,6 +50,41 @@ async function tronTap(q: string): Promise<string[]> {
   return ra.sort();
 }
 
+// ── PB20-DB: đóng băng dải tin sát mốc 45 ngày (hàng nền data-api-test-khong-troi-theo-gio, 30/11) ─────────────────────
+// Route lọc `last_seen >= now() - 45 ngày`; bản chép dữ liệu là ảnh tĩnh còn now() chạy, nên tin sát mốc rơi khỏi cửa sổ giữa hai
+// lượt quét trọn tập của ô kẹp AC-2 (đỏ ngẫu nhiên). Ca này chạy ĐẦU TIÊN, chỉ trên DB thử (khoá ở đầu tệp): dời mọi tin trong 6 giờ
+// đầu phía trong mốc tới mốc + 12 giờ — vẫn trong cửa sổ, không tin nào rơi trong 12 giờ tới — và chứng tin ngoài dải không đổi.
+const DONG_BANG = `UPDATE sale_offers SET last_seen = $1::timestamptz + interval '12 hours'
+  WHERE last_seen >= $1::timestamptz AND last_seen < $1::timestamptz + interval '6 hours'`;
+async function soDai(moc: string, dai: string[]) {
+  const { rows } = await pool.query(
+    `SELECT count(*) FILTER (WHERE last_seen < $1::timestamptz)::int AS truoc,
+            count(*) FILTER (WHERE last_seen >= $1::timestamptz)::int AS trong,
+            md5(coalesce(string_agg(offer_id || '|' || last_seen::text, ',' ORDER BY offer_id) FILTER (WHERE NOT (offer_id = ANY($2::text[]))), '')) AS bam
+       FROM sale_offers`, [moc, dai]);
+  return rows[0] as { truoc: number; trong: number; bam: string };
+}
+
+test("PB20-DB đóng băng dải sát mốc 45 ngày", async () => {
+  const lech: string[] = [];
+  const { rows: m } = await pool.query(`SELECT (now() - interval '45 days')::text AS moc`);
+  const moc = String(m[0].moc);
+  const { rows: d } = await pool.query(
+    `SELECT offer_id FROM sale_offers WHERE last_seen >= $1::timestamptz AND last_seen < $1::timestamptz + interval '6 hours'`, [moc]);
+  const dai = d.map((r) => String(r.offer_id));
+  const truoc = await soDai(moc, dai);
+  const r = await pool.query(DONG_BANG, [moc]);
+  console.log(`PB20-DB dời ${r.rowCount ?? 0} tin`);
+  const sau = await soDai(moc, dai);
+  for (const k of ["truoc", "trong", "bam"] as const) {
+    if (truoc[k] !== sau[k]) lech.push(`PB20 đóng băng đổi tin ngoài dải: ${k} ${truoc[k]} ≠ ${sau[k]}`);
+  }
+  const { rows: con } = await pool.query(
+    `SELECT count(*)::int AS n FROM sale_offers WHERE last_seen >= now() - interval '45 days' AND last_seen < now() - interval '45 days' + interval '6 hours'`);
+  if (con[0].n !== 0) lech.push(`PB20 đóng băng mốc 45 ngày hỏng: ${con[0].n} tin còn sát mốc`);
+  assert.deepEqual(lech, [], `PB20-DB ${lech.length} ô lệch:\n${lech.join("\n")}`);
+});
+
 // ── AC-1: bedroomsTotal — 11 giá trị × 2 đường = 22 ô ───────────────────────────────────────────────────────────────
 const BED = ["2", "0", "abc", "2.5", "-1", "", "%20", "1e1", "0x2", "99999999999", "Infinity"];
 const BED_HOP = new Set(["2", "0"]);
