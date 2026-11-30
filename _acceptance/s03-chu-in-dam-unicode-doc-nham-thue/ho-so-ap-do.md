@@ -12,7 +12,7 @@ lại (GS xếp trên M5) — số dưới đây phải đo lại sau lượt gh
 | Cách lùi | `git revert` commit gộp PL46 trên main qua PR, `pull --ff-only`; lượt `zalo-import-daily` kế tiếp dựng lại tin S03 theo luật cũ (transform dựng lại toàn bộ tin S03 từ `stg_zalo_posts`, đo ở E7: hai lượt 369 giây). Chỉ khi cần trả ngay: `pg_restore --data-only --clean` bản sao lưu trên cho hai bảng, rồi chạy 420 (xếp hạng giá). |
 | Lệnh kiểm sau | Sau lượt nạp đầu tiên: `cd ~/dev/onehub-invest/pipeline && node scripts/do-chu-in-dam.mjs` (không `--kiem`, chỉ đọc) in «tin S03 · bài chữ kiểu · tin thuê có bài bán chữ kiểu · ORIGAMI hỏng · bài chữ kiểu là Yêu cầu (luật PL46)». Đạt khi: tin thuê có bài bán chữ kiểu = 0, ORIGAMI hỏng = 0, Yêu cầu trong ±2% của số chạy thử (322), tin S03 tăng 40–140 so với số đọc ngay trước `pull`. Lệch → dừng và báo, không tự sửa cho khớp. |
 
-Số đọc ngay trước `pull` (điền khi áp): tin S03 = ___ · Yêu cầu = ___.
+Số đọc ngay trước `pull` (14:41Z): tin S03 = 10.507 · Yêu cầu (parser NFKC) = 361.
 
 ## Số đo sau gộp (30/11)
 
