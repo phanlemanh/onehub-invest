@@ -121,8 +121,9 @@ describe("PB5 data-api-don-ten-nguon", () => {
   // PB21 (soat-ten-nguon-data-api-moc-doc-lap): danh sách bảng/view mong là MỐC VIẾT SẴN dưới đây, KHÔNG rút từ schema.sql
   // đang kiểm — rút từ tệp thì cấy bảng lạ vào tệp, hai vế cùng có và ca vẫn xanh. Tên đã che như MONG.macDinh. Hàng nào
   // thêm bảng/view vào lược đồ mẫu thì thêm đúng dòng ấy vào mốc cùng PR (41 phần tử lúc ghim 29/11: 36 bảng + 2 view của
-  // schema.sql + 3 đối tượng PostGIS).
+  // schema.sql + 3 đối tượng PostGIS; 45 từ PB13 30/11: thêm bốn bảng khách API).
   const MOC_DOI_TUONG = [
+    "BASE TABLE api_agreements", "BASE TABLE api_clients", "BASE TABLE api_keys", "BASE TABLE api_usage_daily", // PB13
     "BASE TABLE area_breakdowns", "BASE TABLE area_sources", "BASE TABLE areas", "BASE TABLE asset_nodes", "BASE TABLE buildings",
     "BASE TABLE dq_check_results", "BASE TABLE field_assertions", "BASE TABLE listing_stats", "BASE TABLE listings",
     "BASE TABLE market_asset_stats", "BASE TABLE market_metrics", "BASE TABLE nights", "BASE TABLE offer_price_rank",
@@ -217,7 +218,7 @@ describe("PB5 data-api-don-ten-nguon", () => {
       ...macDinh.filter((d) => !MONG.macDinh.includes(d) && !bangPb2.has(d.split(".")[0])).map((d) => `thêm ngoài khúc PB2 ${d}`),
     ];
     test("cây thật: cùng danh sách bảng/view với mốc PB21, cùng lỗi có sẵn, cùng mặc định cột, source_registry đúng ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
-      assert.equal(MOC_DOI_TUONG.length, 41, "PB21 mốc không đủ 41 phần tử");
+      assert.equal(MOC_DOI_TUONG.length, 45, "PB21 mốc không đủ 45 phần tử");
       const bangPb2 = bangKhucPb2(readFileSync(path.join(REPO, SCHEMA), "utf8"));
       assert.ok(bangPb2.size > 0, "không rút được bảng khúc PB2 từ schema.sql — bộ rút hỏng");
       const r = await dung(path.join(REPO, "data-api"));

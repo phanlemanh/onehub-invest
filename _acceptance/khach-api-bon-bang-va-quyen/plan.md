@@ -1,7 +1,7 @@
 # PB13 — kế hoạch thi công (khach-api-bon-bang-va-quyen)
 
 Hợp đồng đã duyệt 30/11 (Hỏi-1..4 theo khuyến nghị). Design §2, §3. Hạng T3: kế hoạch này chờ duyệt ở Gate 1.5 trước khi viết mã.
-Nhánh đứng trên ee5be6c4f; trước S3 cần đứng trên `main` đã có PB21 (#615) — GS gộp.
+Nhánh đứng trên ee5be6c4f; trước T4 GS gộp `main` 14a852d3f (có PB21 #615) vào nhánh ở Mac mini (4699b577f, 30/11).
 
 | Task | Files | Verify | Phục vụ | independent |
 |---|---|---|---|---|
