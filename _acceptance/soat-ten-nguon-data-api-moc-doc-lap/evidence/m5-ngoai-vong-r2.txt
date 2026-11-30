@@ -1,0 +1,12 @@
+# M5 ngoài vòng, sau vòng 2 (không tính vào verdict) — 2026-11-29T15:09:23Z
+# Vòng 2 lần 1 (wf_1158d7b4-820) BLOCKED: agent máy của E4 chạy probe xanh rồi trả StructuredOutput sai schema 5 lần (thiếu cannotRun); resume cùng run, cùng args → kết quả trong evidence-report.
+# E3 đỏ trong vòng ở ô cay-nguon («probe để tạo phẩm trong cây nguồn») khi chạy song song với 11 lệnh máy khác trên cùng worktree; tải 1 phút lúc xong ~8.
+# Chạy riêng pha.mjs trên cây sạch 1abd0fd4d sau vòng, không lệnh nào khác chạy cùng:
+
+{"o":"goc","rc":0,"skipped":0,"dat":true}
+{"o":"bang-la","rc":1,"skipped":0,"thay":true,"dat":true}
+{"o":"view-la","rc":1,"skipped":0,"thay":true,"dat":true}
+{"o":"bo-018","rc":1,"skipped":0,"thay":true,"dat":true}
+{"o":"cu-bang-la","rc":0,"skipped":0,"dat":true}
+pha: đủ 5 ô; cây nguồn không đổi
+node _acceptance/soat-ten-nguon-data-api-moc-doc-lap/probes/pha.mjs  0.63s user 1.54s system 3% cpu 59.811 total
