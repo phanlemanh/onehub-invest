@@ -88,6 +88,12 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                   <dd className="break-words tabular-nums">{f.value}</dd>
                 </div>
               ))}
+              {o.projectName && (
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-muted-foreground text-xs">Dự án</dt>
+                  <dd className="break-words">{o.projectName}</dd>
+                </div>
+              )}
               <div className="flex min-w-0 flex-col gap-0.5">
                 <dt className="text-muted-foreground text-xs">{wardHref ? "Phường" : "Thị trường"}</dt>
                 <dd className="break-words">

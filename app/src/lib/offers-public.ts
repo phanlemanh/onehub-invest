@@ -70,6 +70,17 @@ const DEAL_NAME_JOIN = "LEFT JOIN asset_nodes pn ON pn.id::text = h.nut";
 const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_minh AS deal_suspect, h.trung_vi AS deal_median,
               h.thuoc AS deal_metric, pn.name AS deal_project`;
 /**
+ * Tên dự án cho mọi tin có dòng hạng cấp dự án, mọi nhãn (AC-11). Một tin có đúng một dòng cấp dự án (khoá offer_id, cap). Nguồn
+ * tên đổi sang offer_project khi bảng đó lên cloud (hàng VT1).
+ */
+const PROJECT_JOIN = `LEFT JOIN offer_price_rank hp ON hp.offer_id = o.offer_id AND hp.cap = 'du_an'
+  LEFT JOIN asset_nodes hpn ON hpn.id::text = hp.nut`;
+const PROJECT_COLUMN = "NULLIF(btrim(hpn.name), '') AS project_name";
+/** Phần chỉ trang Invest có: nhãn giá tốt và tên dự án. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
+const rankFields = (r: any) => ({ deal: dealOf(r), projectName: (r.project_name as string | null) ?? null });
+
+/**
  * Nhóm gom «+N tin tương tự»: cùng người bán (băm số, không có thì mã tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ,
  * cùng m² làm tròn. Tin không có khoá người bán thì đứng riêng (khoá là chính mã tin).
  */
@@ -168,7 +179,6 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
     unverified: r.unverified,
     updatedAt: r.updated_at,
     firstSeenDays: r.first_seen_days,
-    deal: null,
   };
 }
 
@@ -263,10 +273,10 @@ export async function getPublicOffers(
     sourceEntries(),
     pool.query(
       `WITH ${khoa}, ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
-       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}` : ""}${similar}
+       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}` : ""}${similar}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
        ORDER BY ${order}`,
       params,
     ),
@@ -285,7 +295,7 @@ export async function getPublicOffers(
     total = counts[0].total;
     withPhone = counts[0].with_phone;
   }
-  return { total, withPhone, rows: rows.map((r) => ({ ...toPublicOffer(r, entries), deal: ranks ? dealOf(r) : null })) };
+  return { total, withPhone, rows: rows.map((r) => (ranks ? { ...toPublicOffer(r, entries), ...rankFields(r) } : toPublicOffer(r, entries))) };
 }
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
@@ -345,11 +355,11 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
-              ${ranks ? `, ${DEAL_COLUMNS}` : ""}
+              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
        WHERE o.offer_id = $1 AND ${VISIBLE}`,
       [offerId],
     ),
@@ -361,7 +371,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   const marketName: string | null = atMarketLevel ? r.area_name : r.market_name;
   return {
     ...toPublicOffer(r, entries),
-    deal: ranks ? dealOf(r) : null,
+    ...(ranks ? rankFields(r) : {}),
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
     market: marketId && marketName ? { id: marketId, name: marketName, path: marketPathOf(marketId) } : null,

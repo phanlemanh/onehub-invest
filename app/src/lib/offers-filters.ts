@@ -112,6 +112,11 @@ export type PublicOffer = {
   firstSeenDays: number;
   /** Nhãn «Giá tốt» cấp dự án; null khi tin không mang nhãn hoặc DB chưa có bảng hạng. */
   deal?: OfferDeal | null;
+  /**
+   * Tên dự án của tin (AC-11): tên nút của dòng hạng cấp dự án, mọi nhãn; null khi tin không có dòng đó hay nút không tên. Chỉ có
+   * trên trang Invest (chỗ gọi có bảng hạng), không có trong API danh sách.
+   */
+  projectName?: string | null;
 };
 
 export type OfferWard = { id: string; name: string; n: number };

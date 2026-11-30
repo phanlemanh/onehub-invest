@@ -66,6 +66,7 @@ export function OfferCard({ offer: o, wardHref }: { offer: PublicOffer; wardHref
       specs={offerSpecs(o)}
       place={
         <p className="truncate">
+          {o.projectName ? `${o.projectName} · ` : ""}
           {wardHref ? (
             <Link prefetch={false} href={wardHref} className={cn(LISTING_LINK, "relative z-10")}>
               {o.ward.name}

@@ -1,0 +1,224 @@
+// can-gia-tot-invest.test.tsx — hồ sơ can-gia-tot-tren-invest (CG7). Mỗi ca mang tiền tố «CG7-AC-<n> ».
+// Chạy trên lược đồ tạm của DB riêng lượt (db/db-thu.sh oneinvest_suite_cg7 --chay): bảng dựng bằng LIKE từ lược đồ thật
+// (khuôn bảng hạng là khuôn bên ghi CG10 đã áp, không chép tay); dòng hạng chèn thẳng để ghim từng ô ma trận. Đường bên ghi thật
+// → loader đo ở E10/E18 trên bản chép máy thu. Tên, số, dự án đều giả; không tên nguồn thật.
+import assert from "node:assert/strict"
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { after, before, test } from "node:test"
+import pg from "pg"
+import { createElement } from "react"
+import { renderToString } from "react-dom/server"
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
+
+import { parseOfferFilters, type PublicOffer } from "../src/lib/offers-filters"
+import { KIND, PROPERTY_TYPE } from "../src/lib/vocab.generated"
+
+const GOC = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest"
+const S = `cg7_${process.pid}`
+const urlOf = (sc: string) => {
+  const u = new URL(GOC)
+  u.searchParams.set("options", `-c search_path=${sc}`)
+  return u.toString()
+}
+// db.ts đọc biến này lúc nạp, nên mọi module chạm DB nạp động trong before().
+process.env.DATABASE_URL = urlOf(S)
+
+const admin = new pg.Client({ connectionString: GOC })
+let offers: typeof import("../src/lib/offers-public")
+let region: typeof import("../src/components/listing/offers-region")
+let body: typeof import("../src/components/listing/offer-body")
+let pool: typeof import("../src/lib/db").pool
+
+const TT = "vn-cgx"
+const P1 = `${TT}-p1`
+const DU_AN = "Dự án Thử"
+let nutDuAn = ""
+let nutKhongTen = ""
+
+before(async () => {
+  await admin.connect()
+  await admin.query(`CREATE SCHEMA "${S}"`)
+  for (const t of ["areas", "sale_offers", "offer_price_rank", "asset_nodes"]) {
+    await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING DEFAULTS)`)
+  }
+  await admin.query(`INSERT INTO "${S}".areas (id, region_type, name, country_code, parent_id) VALUES
+    ('${TT}', 'market', 'Thành phố X', 'vn', NULL), ('${P1}', 'submarket', 'Phường Một', 'vn', '${TT}')`)
+  const nut = async (name: string) =>
+    String((await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('project', $1, $2) RETURNING id`,
+      [name, `cg7-${process.pid}-${Math.random().toString(36).slice(2, 8)}`])).rows[0].id)
+  nutDuAn = await nut(DU_AN)
+  nutKhongTen = await nut("  ")
+  offers = await import("../src/lib/offers-public")
+  region = await import("../src/components/listing/offers-region")
+  body = await import("../src/components/listing/offer-body")
+  pool = (await import("../src/lib/db")).pool
+})
+
+after(async () => {
+  await pool?.end().catch(() => {})
+  await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
+  await admin.end()
+})
+
+type Hang = { cap?: "du_an" | "phuong"; nhan?: string | null; pct?: number; n?: number; nut?: string; suspect?: boolean }
+type Tin = { id: string; over?: Record<string, unknown>; hang?: Hang | null }
+
+const HOM_QUA = () => new Date(Date.now() - 86_400_000).toISOString()
+async function nap(tins: Tin[]) {
+  await admin.query(`DELETE FROM "${S}".sale_offers`)
+  await admin.query(`DELETE FROM "${S}".offer_price_rank`)
+  for (const [i, t] of tins.entries()) {
+    const r: Record<string, unknown> = {
+      offer_id: t.id, kind: KIND.sale, property_type: PROPERTY_TYPE.apartment, price_vnd: 2_000_000_000, area_m2: 50,
+      price_perm2: 40_000_000, bedrooms: 2, area_id: P1, source: "S06", first_seen: HOM_QUA(),
+      // last_seen giảm dần theo thứ tự chèn: chế độ thường (mới nhất) giữ đúng thứ tự viết tay.
+      last_seen: new Date(Date.now() - 3_600_000 - i * 60_000).toISOString(), ...t.over,
+    }
+    const k = Object.keys(r)
+    await admin.query(`INSERT INTO "${S}".sale_offers (${k.map((c) => `"${c}"`).join(",")}) VALUES (${k.map((_, j) => `$${j + 1}`).join(",")})`,
+      k.map((c) => r[c]))
+    if (!t.hang) continue
+    const h = t.hang
+    const pct = h.pct ?? 12
+    await admin.query(
+      `INSERT INTO "${S}".offer_price_rank (offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap, nut, n, trung_vi, p20,
+         hang_pct, duoi_trung_vi_pct, nhan, can_xac_minh, run_id)
+       VALUES ($1, $2, 'apartment', 2, 'gia-m2', 1, $3, $4, $5, 45000000, 40000000, 10, $6, $7, $8, 'cg7-thu')`,
+      [t.id, r.kind, h.cap ?? "du_an", h.nut === "@du_an" ? nutDuAn : h.nut ?? (h.cap === "phuong" ? P1 : nutDuAn), h.n ?? 14, pct,
+        h.nhan === undefined ? (h.cap === "phuong" ? "re-trong-phuong" : "gia-tot") : h.nhan, h.suspect ?? pct > 35])
+  }
+}
+
+const ROUTER = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} }
+const ve = (el: unknown) => renderToString(createElement(AppRouterContext.Provider, { value: ROUTER as never }, el as never))
+/** HTML dựng thật của vùng tin rao (chế độ theo query). */
+async function trang(qs: string, mod: typeof region = region) {
+  const el = await mod.OffersRegion({
+    marketId: TT, marketName: "Thành phố X", marketPath: `/vn/${TT}`, kind: qs.includes("kind=rent_lt") ? KIND.rent_lt : KIND.sale,
+    filters: parseOfferFilters(new URLSearchParams(qs)),
+  })
+  return ve(el)
+}
+/** Đoạn HTML của một thẻ: từ mốc data-listing-id của nó tới thẻ kế. */
+function the(html: string, id: string): string {
+  const dau = html.indexOf(`data-listing-id="${id}"`)
+  if (dau < 0) return ""
+  const ke = html.indexOf("data-listing-id=", dau + 20)
+  return html.slice(dau, ke < 0 ? undefined : ke)
+}
+const maThe = (html: string) => [...html.matchAll(/data-listing-id="([^"]+)"/g)].map((m) => m[1])
+const lyDo = (n: number, pct: string) => `So với ${n} căn ở ${DU_AN} · thấp hơn trung vị ${pct}`
+
+/** Chép offers-public.ts, sửa một chỗ rồi nạp cùng vùng: phá vật thật trong bản sao, không đụng mã thật. */
+let soBanSao = 0
+async function vungBanSao(sua: (src: string) => string): Promise<typeof region> {
+  const dir = join(import.meta.dirname, "../src")
+  const goc = readFileSync(join(dir, "lib/offers-public.ts"), "utf8")
+  const moi = sua(goc)
+  assert.notEqual(moi, goc, "đột biến không áp được")
+  const n = `${process.pid}-${++soBanSao}`
+  const tepLib = join(dir, `lib/cg7-mut-${n}.ts`)
+  const vung = readFileSync(join(dir, "components/listing/offers-region.tsx"), "utf8")
+  const vungMoi = vung.replace(/(["'])@\/lib\/offers-public\1/g, `"@/lib/cg7-mut-${n}"`)
+  assert.notEqual(vungMoi, vung, "vùng không import offers-public")
+  const tepVung = join(dir, `components/listing/cg7-mut-${n}.tsx`)
+  writeFileSync(tepLib, moi)
+  writeFileSync(tepVung, vungMoi)
+  try {
+    return (await import(tepVung)) as typeof region
+  } finally {
+    unlinkSync(tepLib)
+    unlinkSync(tepVung)
+  }
+}
+
+// ---- AC-1: nhãn theo ô ----
+const TAP_AC1: Tin[] = [
+  { id: "offer_gt12", hang: { pct: 12 } },
+  { id: "offer_gt40", hang: { pct: 40 } },
+  { id: "offer_gt55", hang: { pct: 55 } },
+  { id: "offer_da_khong_nhan", hang: { nhan: null, pct: 3 } },
+  { id: "offer_phuong_re", hang: { cap: "phuong", pct: 20 } },
+  { id: "offer_phuong_khong", hang: { cap: "phuong", nhan: null, pct: 2 } },
+  // Dòng cấp phường mang nhãn gia-tot và nút có tên: chỉ điều kiện cap giữ nó ngoài tập (ô ghim cho đột biến bỏ cap).
+  { id: "offer_phuong_gt", hang: { cap: "phuong", nhan: "gia-tot", pct: 12, nut: "@du_an" } },
+  { id: "offer_khong_hang" },
+  { id: "offer_s03_gt", over: { source: "S03" }, hang: { pct: 12 } },
+  { id: "offer_thue_gt", over: { kind: KIND.rent_lt, price_vnd: 15_000_000, price_perm2: 300_000 }, hang: { pct: 12 } },
+]
+const THU_TU_THUONG = TAP_AC1.filter((t) => !t.over?.kind).map((t) => t.id)
+
+test("CG7-AC-1 nhãn Giá tốt và dòng lý do đúng ô; chế độ thường giữ thứ tự, tổng", async () => {
+  await nap(TAP_AC1)
+  const html = await trang("kind=sale") + await trang("kind=rent_lt")
+  const dat = { offer_gt12: "12,0%", offer_gt40: "40,0%", offer_s03_gt: "12,0%", offer_thue_gt: "12,0%" } as Record<string, string>
+  for (const t of TAP_AC1) {
+    const h = the(html, t.id)
+    assert.ok(h, `${t.id}: không có thẻ`)
+    if (dat[t.id]) {
+      assert.ok(h.includes(">Giá tốt<"), `${t.id}: thiếu Badge Giá tốt`)
+      assert.ok(h.includes(lyDo(14, dat[t.id])), `${t.id}: thiếu dòng lý do`)
+      assert.ok(h.includes(">Chưa xác minh<"), `${t.id}: thiếu Chưa xác minh`)
+    } else {
+      assert.ok(!h.includes(">Giá tốt<"), `${t.id}: không được có Badge Giá tốt`)
+      assert.ok(!h.includes("thấp hơn trung vị"), `${t.id}: không được có dòng lý do`)
+    }
+  }
+  const thuong = await trang("kind=sale")
+  assert.deepEqual(maThe(thuong), THU_TU_THUONG, "thứ tự chế độ thường lệch")
+  const { total } = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale")), true)
+  assert.equal(total, THU_TU_THUONG.length)
+})
+
+test("CG7-AC-1 đột biến: bỏ cap = 'du_an' hay bỏ trần 50% thì ca đỏ, nêu mã tin lệch", async () => {
+  await nap(TAP_AC1)
+  const boCap = await vungBanSao((s) => s.replace("ON h.offer_id = o.offer_id AND h.cap = 'du_an' AND", "ON h.offer_id = o.offer_id AND"))
+  assert.ok(the(await trang("kind=sale", boCap), "offer_phuong_gt").includes(">Giá tốt<"), "đột biến bỏ cap không làm offer_phuong_gt lệch")
+  const boTran = await vungBanSao((s) => s.replace("AND h.duoi_trung_vi_pct <= ${OFFER_DEAL_MAX_PCT}", ""))
+  assert.ok(the(await trang("kind=sale", boTran), "offer_gt55").includes(">Giá tốt<"), "đột biến bỏ trần không làm offer_gt55 lệch")
+})
+
+// ---- AC-11: tên dự án ----
+const TAP_AC11: Tin[] = [
+  { id: "offer_ten_gt", hang: { pct: 12 } },
+  { id: "offer_ten_khong_nhan", hang: { nhan: null, pct: 2 } },
+  { id: "offer_ten_nut_rong", hang: { nhan: null, pct: 2, nut: "" } },
+  { id: "offer_ten_phuong", hang: { cap: "phuong", pct: 20 } },
+  { id: "offer_ten_khong_hang" },
+  { id: "offer_ten_s03", over: { source: "S03" }, hang: { nhan: null, pct: 1 } },
+]
+const CO_TEN = new Set(["offer_ten_gt", "offer_ten_khong_nhan", "offer_ten_s03"])
+
+test("CG7-AC-11 tên dự án đứng trước phường ở thẻ (thường, deal) và Trang tin; không đoán", async () => {
+  TAP_AC11[2].hang!.nut = nutKhongTen
+  await nap(TAP_AC11)
+  const thuong = await trang("kind=sale")
+  const deal = await trang("kind=sale&deal=1")
+  for (const t of TAP_AC11) {
+    const h = the(thuong, t.id)
+    const coTen = h.includes(`${DU_AN} · `)
+    assert.equal(coTen, CO_TEN.has(t.id), `${t.id}: tên dự án trên thẻ thường ${coTen ? "thừa" : "thiếu"}`)
+    if (CO_TEN.has(t.id)) assert.ok(h.indexOf(`${DU_AN} · `) < h.indexOf("Phường Một"), `${t.id}: tên dự án phải đứng trước phường`)
+    const d = await offers.getPublicOffer(t.id)
+    assert.ok(d, `${t.id}: Trang tin không dựng`)
+    const html = ve(createElement(body.OfferBody, { offer: d! }))
+    assert.equal(html.includes(`>${DU_AN}<`), CO_TEN.has(t.id), `${t.id}: tên dự án trên Trang tin lệch`)
+  }
+  assert.ok(the(deal, "offer_ten_gt").includes(`${DU_AN} · `), "offer_ten_gt: chế độ deal thiếu tên dự án")
+  assert.deepEqual(maThe(thuong), TAP_AC11.map((t) => t.id), "thứ tự chế độ thường lệch")
+})
+
+test("CG7-AC-11 API danh sách không mang tên dự án, nhãn giá tốt (trường của TR1 giữ nguyên)", async () => {
+  await nap(TAP_AC11.slice(0, 1))
+  const { rows } = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale")))
+  const r = rows[0] as PublicOffer
+  assert.ok(!("projectName" in r) && !("deal" in r), `trường thừa: ${Object.keys(r).join(",")}`)
+})
+
+test("CG7-AC-11 đột biến: bỏ cap = 'du_an' khỏi phép nối tên thì tin chỉ có dòng phường mang tên, ca đỏ", async () => {
+  await nap([{ id: "offer_ten_phuong", hang: { cap: "phuong", pct: 20, nut: nutDuAn } }])
+  const mut = await vungBanSao((s) => s.replace("hp.offer_id = o.offer_id AND hp.cap = 'du_an'", "hp.offer_id = o.offer_id"))
+  assert.ok(the(await trang("kind=sale", mut), "offer_ten_phuong").includes(`${DU_AN} · `), "đột biến không làm offer_ten_phuong lệch")
+  assert.ok(!the(await trang("kind=sale"), "offer_ten_phuong").includes(`${DU_AN} · `), "bản thật: offer_ten_phuong không được mang tên")
+})
