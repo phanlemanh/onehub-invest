@@ -23,7 +23,7 @@ evals:
     executor: test
     cmd: config:executors.test.ht53_ctu
     paths: [scripts/ci-test-local.mjs, scripts/ci-test-local.test.mjs]
-    expected: "exit 0; dòng '✔ CTU-AC-3 container thật' KHÔNG mang '# SKIP' (máy chấm có docker, CI không đặt) — ca đã thật sự chạy container: id -u bằng uid gọi và BI_CHAN; đối chứng container không --user in 0 và GHI_DUOC"
+    expected: "exit 0; dòng '✔ CTU-AC-3 container thật' KHÔNG mang '# SKIP' (máy chấm có docker, CI không đặt) — ca đã thật sự chạy container, thư mục thử ở /tmp của container (chỗ QV-AC-5 ghi): id -u bằng uid gọi, có mốc GHI_DAU_OK, CHMOD_OK, MO_GHI_DUOC rồi BI_CHAN, tệp 0444 giữ nguyên nội dung; đối chứng container không --user in 0 và GHI_DUOC; dòng '✔ CTU-AC-3 bộ đọc kết quả' ok (thiếu mốc ghi đầu, chmod, tệp 0644 hay đọc lại thì ném KHONG DO DUOC)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E4
