@@ -954,7 +954,9 @@ export async function docThiTruongNhom(client, khoaNhom = khoaNhomThat) {
 /** Phiên bản bộ đọc tầng (DV4) — method_version của phát biểu tầng. */
 export const TANG_VERSION = "transform-zalo@dv4";
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL43 } = {}) {
+// `docBaiAnh` (GT9) thay móc bài ảnh CHỈ cho thước: `null` là lượt bỏ móc (AC-1, AC-5 so tin, cột, phát biểu với nó), hàm của bản
+// sao lib là lượt đột biến; đường chạy thật không truyền, luôn dùng baiAnhThanhBaiDoc.
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL43, docBaiAnh = baiAnhThanhBaiDoc } = {}) {
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
   const moiThiTruong = await docThiTruongCoPhuong(client);
@@ -1038,7 +1040,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   console.log(`loại tin theo nguồn: ${JSON.stringify(nguonLoai)}`);
 
   // <<<GT9 bai-anh-thanh-tin: bài chỉ có ảnh đã đọc vào danh sách trước bước gom; công tắc tắt thì không làm gì.
-  const baiAnh = await baiAnhThanhBaiDoc(client, { posts, parsed });
+  const baiAnh = docBaiAnh ? await docBaiAnh(client, { posts, parsed }) : { parsed: [] };
   parsed.push(...baiAnh.parsed);
   // GT9>>>
 

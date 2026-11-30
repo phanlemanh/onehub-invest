@@ -1,7 +1,12 @@
 // Test hàm thuần của GT9 bai-anh-thanh-tin-s03: bộ luật xét nhãn, chọn nhãn cho bài, so trùng tin chữ, lõi xét cả lượt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { RULE_VERSION, xetNhan, chonNhanChoBai, trungTinChu, xetBaiAnh, tuNgayVn } from "./bai-anh-thanh-tin.mjs";
+import { BAI_PHU_TEP_CHUNG, LUAT_AC3, MA_TRAN_AC3, NGOAI_AC3, TU_NGAY_AC3, oNhan } from "../tests/fixtures/bai-anh-ma-tran-ac3.mjs";
+import { banSaoMoDun } from "../tests/fixtures/ban-sao-mo-dun.mjs";
+
+const LIB = new URL("./bai-anh-thanh-tin.mjs", import.meta.url);
 
 const o = (ghi = {}) => {
   const goc = {
@@ -206,4 +211,67 @@ test("xetBaiAnh: mỗi lý do chặn được đếm, bài chặn có dòng sổ
   const r = xetBaiAnh({ posts, parsed: [], nhan: [nhanBai(1, "a1", { multi_unit: { v: "yes" } }), nhanBai(2, "a2", {}, { listing_intent: "not_listing" })], tep: new Map(), fromDate: null });
   assert.deepEqual(r.dem, { "nhieu-can": 1, "khong-phai-tin-rao": 1 });
   assert.ok(r.so.every((s) => s.outcome === "rejected"));
+});
+
+// ---- AC-3: ma trận viết trước (tests/fixtures/bai-anh-ma-tran-ac3.mjs) chạy qua lõi xét cả lượt; itest cùng ma trận chạy transform ----
+
+/** Đầu vào xetBaiAnh của ma trận: mỗi ô một bài, một người đăng, một tệp; ô tệp chung nhận nhãn qua hai bài phụ trước ngày bật. */
+function dauVaoAc3() {
+  const posts = [], nhan = [], tep = new Map();
+  let label = 0;
+  const them = (post_id, gio, sender, bam, n) => {
+    posts.push({ post_id, text: "https://x/y.jpg", posted_at: new Date(gio), sender_id: sender, conversation_id: "g1" });
+    tep.set(post_id, [bam]);
+    if (n) nhan.push({ label_id: ++label, post_id, model: "m", prompt_version: "dg3-s03-v3", listing_intent: n.intent, json_ok: n.json_ok, o: oNhan(n.ghi) });
+  };
+  MA_TRAN_AC3.forEach((o, i) => them(`ac3-${o.id}`, o.gio, `s-ac3-${i}`, o.tepChung ? "h-ac3-chung" : `h-ac3-${i}`, o.tepChung ? null : o));
+  for (const p of BAI_PHU_TEP_CHUNG) them(`ac3-${p.id}`, p.gio, `s-ac3-${p.id}`, "h-ac3-chung", { intent: "offer", json_ok: true, ghi: p.ghi });
+  return { posts, parsed: [], nhan, tep, fromDate: TU_NGAY_AC3 };
+}
+
+/** Kết quả từng ô: mã lý do của sổ, null nếu thành tin (sổ accepted và có dòng vào bước gom), «khong-xet» nếu sổ không có dòng. */
+function chayAc3(xet) {
+  let r;
+  try { r = xet(dauVaoAc3()); } catch (e) { return new Map(MA_TRAN_AC3.map((o) => [o.id, `nem: ${e.message}`])); }
+  const so = new Map(r.so.map((s) => [s.post_id, s]));
+  const vao = new Set(r.parsed.map((p) => p.post.post_id));
+  return new Map(MA_TRAN_AC3.map((o) => {
+    const s = so.get(`ac3-${o.id}`);
+    if (!s) return [o.id, "khong-xet"];
+    if (s.outcome === "accepted") return [o.id, vao.has(`ac3-${o.id}`) ? null : "accepted-khong-vao-gom"];
+    return [o.id, s.reason];
+  }));
+}
+
+test("GT9-AC-3 ma trận viết trước: mỗi ô chặn ghi đúng lý do, bốn ô đối chứng thành tin, số assert bằng số ô", () => {
+  assert.equal(MA_TRAN_AC3.length, 18, "ma trận khai 14 ô chặn (giá phi lý bốn phía) + 4 ô đối chứng");
+  assert.equal(MA_TRAN_AC3.filter((o) => o.ly_do === null).length, 4, "bốn ô đối chứng");
+  const kq = chayAc3(xetBaiAnh);
+  let daKiem = 0;
+  for (const o of MA_TRAN_AC3) {
+    assert.equal(kq.get(o.id), o.ly_do, `GT9-AC-3 ô ${o.id}: sổ phải ghi ${o.ly_do ?? "accepted và thành tin"}`);
+    daKiem++;
+  }
+  assert.equal(daKiem, MA_TRAN_AC3.length, "số assert bằng số ô");
+  // Mọi mã lý do lib có thể ghi đều nằm trong ma trận hoặc khai chỗ đo khác: thêm luật mới mà không thêm ô thì đỏ.
+  const src = readFileSync(LIB, "utf8");
+  const maLib = new Set([...src.matchAll(/reason: "([a-z-]+)"/g), ...src.matchAll(/ghi\(p, chon, bam, "([a-z-]+)"\)/g)].map((m) => m[1]));
+  const maPhu = new Set([...MA_TRAN_AC3.map((o) => o.ly_do).filter(Boolean), ...Object.keys(NGOAI_AC3)]);
+  assert.deepEqual([...maLib].sort(), [...maPhu].sort(), "GT9-AC-3 mã lý do của lib lệch tập ô của ma trận và NGOAI_AC3");
+  assert.deepEqual(LUAT_AC3.map(([r]) => r).sort(), [...new Set(MA_TRAN_AC3.map((o) => o.ly_do).filter(Boolean))].sort(),
+    "GT9-AC-3 mỗi mã chặn của ma trận có một đột biến gỡ luật");
+});
+
+test("GT9-AC-3 gỡ từng luật chặn trên bản sao lib: đúng các ô mang mã đó đổi kết quả, ô khác giữ nguyên", async (t) => {
+  const lanh = chayAc3(xetBaiAnh);
+  for (const [r, cu, moi] of LUAT_AC3) {
+    await t.test(`GT9-AC-3 bỏ luật ${r}`, async () => {
+      const m = await banSaoMoDun(LIB, cu, moi);
+      const pha = chayAc3(m.xetBaiAnh);
+      const doi = MA_TRAN_AC3.filter((o) => pha.get(o.id) !== lanh.get(o.id)).map((o) => o.id);
+      const muon = MA_TRAN_AC3.filter((o) => o.ly_do === r).map((o) => o.id);
+      assert.ok(muon.length > 0, `GT9-AC-3 mã ${r} không có ô nào`);
+      assert.deepEqual(doi, muon, `GT9-AC-3 bỏ luật ${r}: ô đổi [${doi}] phải đúng các ô mang mã ${r} [${muon}]`);
+    });
+  }
 });
