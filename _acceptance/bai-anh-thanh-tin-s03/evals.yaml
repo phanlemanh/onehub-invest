@@ -95,3 +95,14 @@ evals:
     paths: [AGENTS.md, docs/ROADMAP.md, _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs]
     expected: "Mọi câu của luật 7 trên origin/main còn nguyên từng chữ trong AGENTS.md và ROADMAP, phần thêm chỉ nằm trong khối có dấu mở và đóng. Đối chứng xoá một câu cũ thì đỏ, thông điệp nêu câu đó."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # GS phán 30/11 (sau vòng 1 BLOCKED vì quá 30′): E13 chỉ để mang long_running 75 cho lệnh suite pipeline_that — cmd cùng chuỗi
+  # suite_keys để kit gộp một lần chạy; paths phủ diff mã của nhánh để không bị carry.
+  - id: E13
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    layer: backend-effect
+    paths: [db/migrations/119_*.sql, pipeline/**, AGENTS.md]
+    expected: "exit 0: suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh với công tắc bài ảnh — đường tin chữ và bên ghi sẵn có không đổi hành vi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
