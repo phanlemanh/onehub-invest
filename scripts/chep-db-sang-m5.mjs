@@ -151,7 +151,8 @@ export async function dumpAnhChup({ url = NGUON_MAC_DINH, thuMuc, dx = DX, sauDe
     if (sauDem) await sauDem(c);
     t = Date.now();
     const tep = path.join(thuMuc, "oneinvest.dump");
-    const args = ["-U", "oneinvest", "-h", "localhost", "-Fc", `--lock-wait-timeout=${khoaCho}`, ...(dungSnapshot ? [`--snapshot=${snap}`] : []), "-d", db];
+    // pg_cron chỉ dựng được ở DB cron.database_name của cụm (DB chính): bản chép bỏ extension và lịch của nó, như db/db-thu.sh.
+    const args = ["-U", "oneinvest", "-h", "localhost", "-Fc", "--exclude-extension=pg_cron", "--exclude-schema=cron", `--lock-wait-timeout=${khoaCho}`, ...(dungSnapshot ? [`--snapshot=${snap}`] : []), "-d", db];
     const r = await chayPgDump(dx, args, tep);
     if (r.ma !== 0) throw new Error(`pg_dump mã ${r.ma}: ${r.loi}`);
     giayChang.dump = giay(t);
@@ -190,10 +191,14 @@ export function chayGui([cmd, args, env], { thuMuc, out = console.log, err = con
     tach(p.stderr, (l) => err(`  nhận: ${l}`));
     p.stdin.on("error", () => {});
     p.on("error", (e) => { err(`không chạy được ${cmd}: ${e.message}`); resolve({ ma: 127 }); });
-    p.on("close", (ma) => resolve({ ma: ma ?? 1 }));
+    let tar;
+    // Bước nhận từ chối sớm thì tar không còn ai đọc: dừng nó, không để tiến trình mồ côi giữ lượt.
+    p.on("close", (ma) => { tar?.kill(); resolve({ ma: ma ?? 1 }); });
     if (!thuMuc) { p.stdin.end(); return; }
-    const tar = spawn("tar", ["-C", thuMuc, "-cf", "-", ...TEN_TEP], { stdio: ["ignore", "pipe", "inherit"] });
+    // COPYFILE_DISABLE: tar của macOS không chèn tệp AppleDouble «._*» — bước nhận chỉ nhận đúng hai tệp.
+    tar = spawn("tar", ["-C", thuMuc, "-cf", "-", ...TEN_TEP], { stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, COPYFILE_DISABLE: "1" } });
     tar.on("error", () => p.stdin.end());
+    tar.stdout.on("error", () => {});
     tar.stdout.pipe(p.stdin);
   });
 }

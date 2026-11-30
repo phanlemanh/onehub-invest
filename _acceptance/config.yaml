@@ -1288,7 +1288,7 @@ executors:
     dapi_an_pha: node _acceptance/data-api-tin-hien-thi/probes/pha.mjs
     dapi_an_db: node _acceptance/data-api-tin-hien-thi/probes/do-db.mjs
     dapi_an_pham_vi: node _acceptance/data-api-tin-hien-thi/probes/pham-vi.mjs
-    cdm_itest: "bash db/db-thu.sh oneinvest_suite_cdm --chay node --test --test-concurrency=1 scripts/chep-db-sang-m5.itest.mjs"
+    cdm_itest: "bash db/db-thu.sh oneinvest_suite_cdm --chay-trong node --test --test-concurrency=1 scripts/chep-db-sang-m5.itest.mjs"
     cdm_khoa: "node scripts/chep-db-sang-m5-kiem.mjs khoa"
     cdm_that: "node scripts/chep-db-sang-m5-kiem.mjs that"
     cdm_tai_lieu: "node scripts/chep-db-sang-m5-kiem.mjs tai-lieu"
