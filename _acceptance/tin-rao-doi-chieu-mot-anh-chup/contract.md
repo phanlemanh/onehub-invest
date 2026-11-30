@@ -36,13 +36,13 @@ trên `pool` — hai kết nối, ngoài giao dịch. Lượt nạp ghi chen gi�
   committed` (đã ra khỏi giao dịch).
 - **AC-4** Given mã nguồn tệp test, When cắt thân ca E4b, Then cặp đếm đi qua `await doiChieuDem(c, tt, kind)` và không còn
   lời gọi `getPublicOffers(tt, filters(\`kind=${kind}\`))` rời; bản phá (đưa lời gọi rời về) đỏ «E4B KHONG QUA ANH CHUP».
-- **AC-5** Given DB máy thu đang sống, When chạy executor `tir_doi_chieu`, Then ca E4b, E4B-AC-3, E4B-AC-4, E4B-AC-7 đều ok:
+- **AC-5** Given DB máy thu đang sống, When chạy executor `tir_doi_chieu` (tệp E4b) và `tir_mot_anh_may_thu` (tệp ca TRMA), Then ca E4b, E4B-AC-3, E4B-AC-4, E4B-AC-7 đều ok:
   phép so `total`/`withPhone` vẫn bằng tuyệt đối, mỗi cặp đếm in «ảnh chụp <ms> ms» và dưới 60.000 ms (vượt thì đỏ «ANH CHUP
-  QUA LAU»), khối đo thời gian của E4b giống hệt bản trước vòng (E4B-AC-7); ca TRMA-AC-1..3 bỏ qua «cần DATABASE_URL trỏ DB
+  QUA LAU»), khối đo thời gian của E4b giống hệt bản trước vòng (E4B-AC-7); ở tệp ca TRMA, TRMA-AC-1..3 bỏ qua «cần DATABASE_URL trỏ DB
   thử» nên không ghi gì lên DB máy thu.
 - **AC-6** Given bảng năm URL viết trước (DB chung `oneinvest` hai dạng host, DB lượt, cụm dùng một lần cổng ngẫu nhiên, DB
-  lượt của bộ app), When xét rào DB thử của các ca ghi, Then chỉ tên `oneinvest_<…>` được ghi, rào trùng mẫu với `DB_THU` của
-  tệp, và lý do bỏ qua là «cần DATABASE_URL trỏ DB thử» ngoài DB thử, «chạy riêng qua executor tir_mot_anh» trong bộ app chung.
+  lượt của bộ app), When xét rào DB thử của các ca ghi, Then chỉ tên `oneinvest_<…>` được ghi, bảng chạy trên chính hàm rào mà `DB_THU`
+  của tệp E4b và các ca TRMA dùng, và lý do bỏ qua là «cần DATABASE_URL trỏ DB thử» ngoài DB thử, «chạy riêng qua executor tir_mot_anh» trong bộ app chung.
 
 ## Coverage
 
@@ -56,6 +56,7 @@ bỏ coverage-scan — xem dòng `descope` trong sổ (bài toán một chiều:
 
 ## Notes
 
-- Ca TRMA-AC-1..3 ghi tin thử đã commit: chỉ chạy qua executor `tir_mot_anh` (cụm dùng một lần). Hai lý do bỏ qua (AC-6):
+- Ca TRMA ở tệp riêng `app/tests/tin-rao-doi-chieu-mot-anh.test.tsx`, ảnh chụp và rào ở `app/tests/helpers/doi-chieu-dem.ts`:
+  trần đã ký của tệp E4b (SCB-AC-2, hồ sơ app-test-chap-chon-e4b-sap) giữ nguyên. Ca TRMA-AC-1..3 ghi tin thử đã commit: chỉ chạy qua executor `tir_mot_anh` (cụm dùng một lần). Hai lý do bỏ qua (AC-6):
   ngoài DB thử — DB chung `oneinvest`, DB máy thu — «cần DATABASE_URL trỏ DB thử»; trong bộ app chung (DB lượt) «chạy riêng
   qua executor tir_mot_anh».
