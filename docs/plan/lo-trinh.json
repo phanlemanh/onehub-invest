@@ -9142,6 +9142,26 @@
         "scripts/lib/canh-bao"
       ],
       "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm ngay sau khi VH1 gộp (MSV1)."
+    },
+    {
+      "ma": "HT57",
+      "slug": "chuoi-ket-noi-gia-khong-bi-git-secrets-bat",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT57"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Chuỗi kết nối giả trong probe kiem-kho.mjs của hồ sơ sync-cloud-che-ten-nguon-moi-cot được ghép lúc chạy, hook git-secrets của M5 không còn chặn đẩy nhánh chứa nó",
+      "bat_khi": "git secrets --scan trên cây main sau hàng: không dòng nào bị bắt ở hai chỗ đã biết (kiem-kho.mjs:39 và sync-cloud-swap-pg.test.mjs:458 của HT50); eval của hồ sơ sync-cloud-che-ten-nguon-moi-cot chạy lại vẫn đạt với chuỗi ghép",
+      "vi_sao": "Giám sát giao 30/11: hai chuỗi kết nối giả trong test làm hook git-secrets của M5 chặn đẩy — _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs:39 (từ #553) và pipeline/sync-cloud-swap-pg.test.mjs:458 (commit 497250ede). Dòng 458 đã có hàng HT50; hàng này gánh dòng còn lại.",
+      "vung": [
+        "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được nên nhánh M5 gộp main vẫn nhờ Mac mini đẩy hộ; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Chờ Cổng Đáng."
     }
   ],
   "chan_troi": [

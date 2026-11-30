@@ -27,6 +27,7 @@ nguon: onehub-invest-tri-thuc:wiki/dot/no-cong-3011.md#db61d77a49d6262ff3d232bfb
 - `HT55` — Đổi hồ sơ _acceptance/ mà chưa sinh lại PRODUCT-MAP.md, LO-TRINH.html thì bị báo ngay ở máy, trước khi lên PR (HT53 Ngoài-2)
 - `HD18` — Tin ghi thêm ngõ, số nhà hay tên dự án vào street_raw không bị luật «đường khác» kết luận khác căn (HD2 Ngoài-1)
 - `HT56` — Các ca «2311-5 A» của scripts/zalo-import-chia-tran-zcode.test.mjs xanh ổn định, không chập chờn
+- `HT57` — Chuỗi kết nối giả trong probe kiem-kho.mjs (sync-cloud-che-ten-nguon-moi-cot) ghép lúc chạy, hook git-secrets của M5 không còn chặn đẩy (dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50)
 - `VH1b` — Bộ cảnh báo đẩy tới người chạy thật trên máy thu sau khi VH1 gộp: sự cố có tên mở issue trong kho riêng tư
 ```
 <!-- PHAM-VI-MA>>> -->
