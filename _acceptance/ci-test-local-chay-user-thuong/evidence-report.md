@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 3a41fb13a6f36e783d8a262ddff6d21a2ce3dde3
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: ci-test-local-chay-user-thuong

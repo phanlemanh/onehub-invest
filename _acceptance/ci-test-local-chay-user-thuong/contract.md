@@ -5,7 +5,7 @@ slug: ci-test-local-chay-user-thuong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-ci-test-local-chay-user-thuong-design.md
 veto_state: mo
 veto_opened_at: 2026-11-30T02:55:00Z
@@ -55,3 +55,7 @@ bỏ coverage-scan — xem dòng `descope` trong sổ (một chiều: người c
 - Ca CTU-AC-3 cần docker: bỏ qua khi `CI=true` (job scripts của GitHub không chạy container node riêng).
 - **Chữ ký của hồ sơ này không phủ M5** cho tới khi có số soát M5 của đúng sha40 nhánh: `job_app.xanh = true`, `ca_do` không có
   QV-AC-5, không lỗi EACCES ở bước cài (cách docker gắn `/repo` trên M5 có thể khác máy chấm). GS đọc số này trước khi gộp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: phép thử quyền tệp trong container có thể gắn nhầm thư mục khi kho nằm ở đường dẫn có dấu cách hay chữ có dấu.
+  - Ngoài-3: bốn job pipeline, agent, data-api, scripts cũng chạy bằng user thường mà chưa có eval riêng, có thể đỏ ở lượt chạy đủ năm job.
+  - Ngoài-4: gọi lệnh bằng root thì lệnh dừng nhưng để lại container PostGIS chạy ngầm tới khi xoá tay.
