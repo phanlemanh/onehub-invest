@@ -35,6 +35,8 @@ import { OfferCard } from "./offer-card"
 import { OFFER_FIELD, paramsFromOfferQuery, priceUnit, queryFromOfferFilters } from "./offer-filter-query"
 import { OffersFilterSheet } from "./offers-filter-sheet"
 
+/** «Giá tốt nhất» chỉ có trong chế độ «Chỉ căn giá tốt». */
+const DEAL_SORT: { value: OfferSort; label: string } = { value: "best-deal", label: "Giá tốt nhất" }
 const SORTS: { value: OfferSort; label: string }[] = [
   { value: "newest", label: "Mới cập nhật" },
   { value: "price-asc", label: "Giá thấp → cao" },
@@ -59,6 +61,12 @@ function ops(...values: string[]) {
 function numberText({ values }: FilterValueDisplayContext) {
   const one = (v: unknown) => (typeof v === "number" ? v.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) : "…")
   return values.length > 1 ? `${one(values[0])} – ${one(values[1])}` : one(values[0])
+}
+
+/** Có điều kiện lọc nào ngoài loại tin, chế độ giá tốt, sắp xếp, trang. */
+function hasFilters(f: OfferFilters) {
+  return f.wards.length > 0 || f.types.length > 0 || f.priceMin !== null || f.priceMax !== null || f.areaMin !== null ||
+    f.areaMax !== null || f.bedroomsMin !== null || f.hasPhone || f.hideSuspect
 }
 
 /** Số trang hiện ra: đầu, cuối, hai bên trang đang xem; `null` là chỗ ngắt. */
@@ -135,11 +143,16 @@ export function OffersExplorer({
   filters,
   wards,
   wardHrefs,
+  dealCount = null,
+  marketName = "",
   toolbarStart = null,
 }: {
   rows: PublicOffer[]
   total: number
   withPhone: number
+  /** Số dòng của chế độ «Chỉ căn giá tốt» với bộ lọc đang áp; null khi DB chưa có bảng hạng (không có công tắc). */
+  dealCount?: number | null
+  marketName?: string
   filters: OfferFilters
   wards: OfferWard[]
   /** Đường tới trang Insight của từng phường, tính ở máy chủ. */
@@ -153,6 +166,8 @@ export function OffersExplorer({
   const [pending, startTransition] = useTransition()
   const [query, setQuery] = useState<FilterQuery>(() => queryFromOfferFilters(filters))
   const fields = useMemo(() => offerFields(wards, filters.kind), [wards, filters.kind])
+  const sorts = filters.deal ? [DEAL_SORT, ...SORTS] : SORTS
+  const defaultSort: OfferSort = filters.deal ? "best-deal" : "newest"
 
   function go(change: (q: URLSearchParams) => void) {
     const q = new URLSearchParams(search.toString())
@@ -183,7 +198,7 @@ export function OffersExplorer({
   function clearAll() {
     setQuery(queryFromOfferFilters({ ...filters, wards: [], types: [], priceMin: null, priceMax: null, areaMin: null, areaMax: null, bedroomsMin: null }))
     apply((q) => {
-      for (const k of [...FILTER_KEYS, "has_phone"]) q.delete(k)
+      for (const k of [...FILTER_KEYS, "has_phone", "hide_suspect"]) q.delete(k)
     })
   }
 
@@ -236,17 +251,46 @@ export function OffersExplorer({
           />
           <Label htmlFor="offers-has-phone">Chỉ tin có số</Label>
         </div>
+        {dealCount !== null && (
+          <div className="flex items-center gap-2">
+            <Switch
+              size="sm"
+              id="offers-deal"
+              checked={filters.deal}
+              onCheckedChange={(on) =>
+                apply((q) => {
+                  if (on) q.set("deal", "1")
+                  else for (const k of ["deal", "hide_suspect"]) q.delete(k)
+                  // «Giá tốt nhất» không có ngoài chế độ giá tốt; kiểu sắp khác giữ nguyên.
+                  if (q.get("sort") === "best-deal") q.delete("sort")
+                })
+              }
+            />
+            <Label htmlFor="offers-deal" className="tabular-nums">Chỉ căn giá tốt ({fmtInt(dealCount)})</Label>
+          </div>
+        )}
+        {dealCount !== null && filters.deal && (
+          <div className="flex items-center gap-2">
+            <Switch
+              size="sm"
+              id="offers-hide-suspect"
+              checked={filters.hideSuspect}
+              onCheckedChange={(on) => apply((q) => (on ? q.set("hide_suspect", "1") : q.delete("hide_suspect")))}
+            />
+            <Label htmlFor="offers-hide-suspect">Ẩn tin cần xác minh</Label>
+          </div>
+        )}
         <Select
           value={filters.sort}
-          items={SORTS}
-          onValueChange={(value) => value && apply((q) => (value === "newest" ? q.delete("sort") : q.set("sort", value)))}
+          items={sorts}
+          onValueChange={(value) => value && apply((q) => (value === defaultSort ? q.delete("sort") : q.set("sort", value)))}
         >
           <SelectTrigger aria-label="Sắp xếp" className="min-w-44">
             <span className="text-muted-foreground">Xếp theo</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false}>
-            {SORTS.map((s) => (
+            {sorts.map((s) => (
               <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
             ))}
           </SelectContent>
@@ -255,18 +299,31 @@ export function OffersExplorer({
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-muted-foreground text-sm" aria-live="polite">
-          {fmtInt(total)} tin {filters.kind === KIND.rent_lt ? "thuê dài hạn" : "bán"} · {fmtInt(withPhone)} tin có số · cập
-          nhật trong 30 ngày
+          {filters.deal
+            ? total === 0
+              ? "0 căn giá tốt cấp dự án"
+              : `${fmtInt(total)} căn giá tốt cấp dự án · ${fmtInt(withPhone)} căn có số · tin cần xác minh xếp cuối`
+            : `${fmtInt(total)} tin ${filters.kind === KIND.rent_lt ? "thuê dài hạn" : "bán"} · ${fmtInt(withPhone)} tin có số · cập nhật trong 30 ngày`}
         </p>
         {total > reachable && (
           <p className="text-muted-foreground text-xs">Hiện {fmtInt(reachable)} tin đầu, thu hẹp bộ lọc để xem thêm.</p>
         )}
       </div>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && filters.deal && !hasFilters(filters) ? (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>Không có tin khớp bộ lọc</EmptyTitle>
+            <EmptyTitle>Chưa có căn giá tốt ở {marketName}</EmptyTitle>
+            <EmptyDescription>Căn giá tốt cần nhóm so sánh từ 10 căn cùng dự án. Các tin khác vẫn xem được.</EmptyDescription>
+          </EmptyHeader>
+          <Button variant="outline" size="sm" onClick={() => apply((q) => { for (const k of ["deal", "hide_suspect", "sort"]) q.delete(k) })}>
+            Xem tất cả tin
+          </Button>
+        </Empty>
+      ) : rows.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>{filters.deal ? "Không có căn giá tốt khớp bộ lọc" : "Không có tin khớp bộ lọc"}</EmptyTitle>
             <EmptyDescription>Nới khoảng giá, diện tích hoặc bỏ bớt điều kiện.</EmptyDescription>
           </EmptyHeader>
           <Button variant="outline" size="sm" onClick={clearAll}>Xoá bộ lọc</Button>

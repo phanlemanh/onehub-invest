@@ -32,8 +32,39 @@ export type ListingKind = (typeof LISTING_KIND)[keyof typeof LISTING_KIND];
 export const isListingKind = (v: string | null | undefined): v is ListingKind =>
   v === LISTING_KIND.sale || v === LISTING_KIND.rent_lt || v === LISTING_KIND.rent_st;
 
-export type OfferSort = "newest" | "price-asc" | "price-desc" | "perm2-asc";
-export const OFFER_SORTS: readonly OfferSort[] = ["newest", "price-asc", "price-desc", "perm2-asc"];
+export type OfferSort = "newest" | "price-asc" | "price-desc" | "perm2-asc" | "best-deal";
+export const OFFER_SORTS: readonly OfferSort[] = ["newest", "price-asc", "price-desc", "perm2-asc", "best-deal"];
+
+/**
+ * Căn giá tốt trên Invest (hồ sơ can-gia-tot-tren-invest): chỉ nhãn «Giá tốt» cấp dự án của bảng hạng (`offer_price_rank`), cùng
+ * ngưỡng loại của Ops — rẻ hơn trung vị quá 50% thì không mang nhãn (`NGUONG_LOAI_PCT`, lib/deals-chi-tiet.ts).
+ */
+export const OFFER_DEAL_MAX_PCT = 50;
+/** Rẻ hơn trung vị quá ngưỡng này → «Cần xác minh»: vẫn hiện, đứng cuối (`NGHI_NGO_PCT`, cột `can_xac_minh`). */
+export const OFFER_DEAL_SUSPECT_PCT = 35;
+/** «+N tin tương tự»: số tin cùng nhóm gom liệt kê trong thẻ; còn lại ghi «và M tin khác». */
+export const OFFER_SIMILAR_MAX = 10;
+
+/** Một tin khác trong nhóm gom (cùng người bán, dự án, loại tin, số phòng ngủ, m² làm tròn). */
+export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number; firstSeenDays: number };
+
+/** Lý do «Giá tốt» của một tin: so với bao nhiêu căn của dự án nào, thấp hơn trung vị bao nhiêu. */
+export type OfferDeal = {
+  /** Số căn của nhóm so sánh. */
+  n: number;
+  projectName: string;
+  /** Thấp hơn trung vị, phần trăm dương. */
+  belowMedianPct: number;
+  /** Rẻ hơn trung vị quá 35%: «Cần xác minh». */
+  suspect: boolean;
+  /** Trung vị của nhóm theo thước (giá/m² hay giá tháng). */
+  median: number;
+  metric: "gia-m2" | "gia-thang-pn";
+  /** Tin khác cùng nhóm gom; chỉ có ở chế độ «Chỉ căn giá tốt». */
+  similar: OfferSimilar[];
+  /** Tổng số tin khác trong nhóm gom (có thể lớn hơn `similar.length`). */
+  similarCount: number;
+};
 
 export type OfferFilters = {
   kind: typeof KIND.sale | typeof KIND.rent_lt;
@@ -45,6 +76,10 @@ export type OfferFilters = {
   areaMax: number | null;
   bedroomsMin: number | null;
   hasPhone: boolean;
+  /** «Chỉ căn giá tốt» (`?deal=1`). */
+  deal: boolean;
+  /** «Ẩn tin cần xác minh» (`?hide_suspect=1`); chỉ có tác dụng khi `deal`. */
+  hideSuspect: boolean;
   sort: OfferSort;
   limit: number;
   offset: number;
@@ -75,6 +110,8 @@ export type PublicOffer = {
   updatedAt: string;
   /** Số ngày từ lần đầu hệ thống thấy tin, theo ngày VN. Không phải ngày đăng gốc. */
   firstSeenDays: number;
+  /** Nhãn «Giá tốt» cấp dự án; null khi tin không mang nhãn hoặc DB chưa có bảng hạng. */
+  deal?: OfferDeal | null;
 };
 
 export type OfferWard = { id: string; name: string; n: number };
@@ -98,6 +135,7 @@ export function parseOfferFilters(q: URLSearchParams): OfferFilters {
   const limit = whole(q.get("limit")) ?? OFFERS_PAGE_SIZE;
   const page = whole(q.get("page")) ?? 1;
   const offset = q.has("offset") ? (whole(q.get("offset")) ?? 0) : (page - 1) * OFFERS_PAGE_SIZE;
+  const deal = q.get("deal") === "1";
   const types = new Set<string>(Object.values(PROPERTY_TYPE).filter((t) => t !== PROPERTY_TYPE.unknown));
   return {
     kind: q.get("kind") === KIND.rent_lt ? KIND.rent_lt : KIND.sale,
@@ -109,7 +147,10 @@ export function parseOfferFilters(q: URLSearchParams): OfferFilters {
     areaMax: positive(q.get("area_max")),
     bedroomsMin: whole(q.get("bedrooms"), INT4_MAX),
     hasPhone: q.get("has_phone") === "1",
-    sort: sort && OFFER_SORTS.includes(sort) ? sort : "newest",
+    deal,
+    hideSuspect: deal && q.get("hide_suspect") === "1",
+    // «Giá tốt nhất» chỉ có nghĩa trong chế độ giá tốt; bật chế độ mà không chọn kiểu sắp thì đó là mặc định.
+    sort: sort && OFFER_SORTS.includes(sort) && (sort !== "best-deal" || deal) ? sort : deal ? "best-deal" : "newest",
     limit: Math.min(OFFERS_MAX_LIMIT, limit),
     offset: Math.min(OFFERS_MAX_OFFSET, offset),
   };

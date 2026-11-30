@@ -3,6 +3,8 @@ import { VN_TZ } from "./format";
 import { giaiMaKhuVuc } from "./ma-thi-truong";
 import { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "./mask-source-names";
 import {
+  OFFER_DEAL_MAX_PCT,
+  OFFER_DEAL_SUSPECT_PCT,
   OFFER_HIDDEN_SOURCES,
   OFFER_MANY_NAMES,
   OFFER_MAX_FRONTAGE_M,
@@ -11,7 +13,9 @@ import {
   OFFER_RENT_MAX_VND,
   OFFER_RENT_MIN_VND,
   OFFER_SALE_MIN_VND,
+  OFFER_SIMILAR_MAX,
   OFFER_UNVERIFIED_SOURCE,
+  type OfferDeal,
   type OfferFilters,
   type OfferSort,
   type OfferWard,
@@ -49,11 +53,34 @@ const OFFER_COMPS_MAX = 6;
 const PHONE_INFERRED = `(o.seller_phone IS NOT NULL AND coalesce(to_jsonb(o) ->> 'seller_phone_inferred', 'true') <> 'false')`;
 
 const ORDER: Record<OfferSort, string> = {
+  "best-deal": "o.duoi_trung_vi_pct DESC, o.offer_id",
   newest: "o.last_seen DESC, o.offer_id",
   "price-asc": "o.price_vnd ASC, o.offer_id",
   "price-desc": "o.price_vnd DESC, o.offer_id",
   "perm2-asc": "o.price_perm2 ASC NULLS LAST, o.offer_id",
 };
+
+/**
+ * Căn giá tốt trên Invest (hồ sơ can-gia-tot-tren-invest). Bảng hạng do pipeline tính sẵn (CG10, luật 10); ở đây chỉ chọn và
+ * gom để hiển thị. Nhãn «Giá tốt» chỉ từ cấp dự án; rẻ hơn trung vị quá 50% thì không mang nhãn (cùng ngưỡng loại của Ops).
+ */
+const DEAL_JOIN = `offer_price_rank h ON h.offer_id = o.offer_id AND h.cap = 'du_an' AND h.nhan = 'gia-tot'
+  AND h.duoi_trung_vi_pct <= ${OFFER_DEAL_MAX_PCT}`;
+const DEAL_NAME_JOIN = "LEFT JOIN asset_nodes pn ON pn.id::text = h.nut";
+const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_minh AS deal_suspect, h.trung_vi AS deal_median,
+              h.thuoc AS deal_metric, pn.name AS deal_project`;
+/**
+ * Nhóm gom «+N tin tương tự»: cùng người bán (băm số, không có thì mã tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ,
+ * cùng m² làm tròn. Tin không có khoá người bán thì đứng riêng (khoá là chính mã tin).
+ */
+const DEAL_GROUP = `coalesce(o.seller_phone_hash, NULLIF(o.seller_ref, ''), o.offer_id) || '|' || h.nut || '|' || o.kind || '|'
+  || coalesce(o.bedrooms::text, '') || '|' || round(o.area_m2)::text`;
+
+/** DB có bảng hạng hay không: lược đồ chưa có bảng (máy chưa áp 104) thì trang chạy như trước, không có công tắc. */
+export async function hasDealRanks(): Promise<boolean> {
+  const { rows } = await pool.query<{ co: boolean }>(`SELECT to_regclass('offer_price_rank') IS NOT NULL AS co`);
+  return rows[0]?.co === true;
+}
 
 function whereOf(marketId: string | null, f: OfferFilters) {
   const params: unknown[] = [f.kind];
@@ -141,33 +168,106 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
     unverified: r.unverified,
     updatedAt: r.updated_at,
     firstSeenDays: r.first_seen_days,
+    deal: null,
   };
+}
+
+/** Dòng pg → lý do «Giá tốt»; null khi tin không mang nhãn. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
+function dealOf(r: any): OfferDeal | null {
+  if (r.deal_pct === null || r.deal_pct === undefined || r.deal_project == null) return null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- phần tử json_agg
+  const similar = ((r.similar ?? []) as any[]).map((x) => ({
+    offerId: x.offer_id,
+    priceVnd: Number(x.price_vnd),
+    areaM2: Number(x.area_m2),
+    firstSeenDays: Number(x.first_seen_days),
+  }));
+  return {
+    n: Number(r.deal_n),
+    projectName: r.deal_project,
+    belowMedianPct: Number(r.deal_pct),
+    suspect: r.deal_suspect === true || Number(r.deal_pct) > OFFER_DEAL_SUSPECT_PCT,
+    median: Number(r.deal_median),
+    metric: r.deal_metric === "gia-thang-pn" ? "gia-thang-pn" : "gia-m2",
+    similar,
+    similarCount: r.similar_count === undefined || r.similar_count === null ? 0 : Number(r.similar_count),
+  };
+}
+
+const FIRST_SEEN_DAYS = (t: string) =>
+  `GREATEST(0, (now() AT TIME ZONE '${VN_TZ}')::date - (${t}.first_seen AT TIME ZONE '${VN_TZ}')::date)::int`;
+
+/**
+ * Chế độ «Chỉ căn giá tốt»: tập là tin hiện công khai mang nhãn «Giá tốt» cấp dự án, gom theo `DEAL_GROUP` (đại diện: tin không cần xác minh
+ * trước, rồi rẻ hơn trung vị nhiều nhất, rồi mới thấy gần nhất, rồi mã tin — nhóm lẫn hai mức đứng theo tin hợp lệ của nó). «Cần xác minh» luôn đứng sau mọi tin khác, với mọi kiểu sắp.
+ */
+function dealSetSql(where: string, hideSuspect: boolean) {
+  return `nhom AS MATERIALIZED (
+         SELECT o.offer_id, o.seller_ref, o.seller_phone, o.last_seen, o.price_vnd, o.price_perm2, o.area_m2, o.first_seen,
+                h.duoi_trung_vi_pct, h.can_xac_minh, ${DEAL_GROUP} AS gk,
+                row_number() OVER (PARTITION BY ${DEAL_GROUP}
+                                   ORDER BY h.can_xac_minh, h.duoi_trung_vi_pct DESC, o.last_seen DESC, o.offer_id) AS rn,
+                count(*) OVER (PARTITION BY ${DEAL_GROUP}) AS n_nhom
+         FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN}
+         WHERE ${where}${hideSuspect ? " AND NOT h.can_xac_minh" : ""}
+       )`;
+}
+
+/** Số dòng của chế độ «Chỉ căn giá tốt» (sau gom) với cùng bộ lọc — số trên công tắc. */
+export async function countDealOffers(marketId: string | null, f: OfferFilters): Promise<number> {
+  const { where, params } = whereOf(marketId, f);
+  const { rows } = await pool.query(
+    `WITH ${dealSetSql(where, f.hideSuspect)} SELECT count(*)::int AS n FROM nhom WHERE rn = 1`,
+    params,
+  );
+  return rows[0]?.n ?? 0;
 }
 
 /**
  * Một trang tin rao của thị trường (hoặc toàn bộ khi `marketId` null). `total`, `withPhone` tính trên cả tập lọc.
  * Hồ sơ e4b-danh-sach-tin-nhanh: rút khoá của trang trước, total theo hàm cửa sổ trên cùng lượt quét, đếm tên chỉ cho người
  * bán của trang — không quét toàn bảng cho nhiều tên ở mỗi lời gọi, không quét thêm một lượt cho câu đếm.
+ * Có bảng hạng (`ranks`): chế độ thường gắn nhãn «Giá tốt» cho đúng các dòng của trang (không đổi thứ tự, tổng); chế độ
+ * `deal` chọn, gom và sắp trên tập giá tốt.
  */
 export async function getPublicOffers(
   marketId: string | null,
   f: OfferFilters,
+  ranks = false,
 ): Promise<{ rows: PublicOffer[]; total: number; withPhone: number }> {
   const { where, params } = whereOf(marketId, f);
+  const deal = ranks && f.deal;
   const from = `FROM sale_offers o JOIN areas a ON a.id = o.area_id`;
+  const khoa = deal
+    ? `${dealSetSql(where, f.hideSuspect)}, khoa AS MATERIALIZED (
+         SELECT o.offer_id, o.seller_ref, o.gk, o.n_nhom, count(*) OVER () AS total, count(o.seller_phone) OVER () AS with_phone
+         FROM nhom o WHERE o.rn = 1
+         ORDER BY o.can_xac_minh, ${ORDER[f.sort]}
+         LIMIT ${f.limit} OFFSET ${f.offset}
+       )`
+    : `khoa AS MATERIALIZED (
+         SELECT o.offer_id, o.seller_ref, count(*) OVER () AS total, count(o.seller_phone) OVER () AS with_phone
+         ${from} WHERE ${where}
+         ORDER BY ${ORDER[f.sort === "best-deal" ? "newest" : f.sort]}
+         LIMIT ${f.limit} OFFSET ${f.offset}
+       )`;
+  const similar = deal
+    ? `, k.n_nhom - 1 AS similar_count,
+              (SELECT json_agg(json_build_object('offer_id', s.offer_id, 'price_vnd', s.price_vnd, 'area_m2', s.area_m2,
+                                                 'first_seen_days', ${FIRST_SEEN_DAYS("s")}) ORDER BY s.rn)
+               FROM nhom s WHERE s.gk = k.gk AND s.rn > 1 AND s.rn <= ${OFFER_SIMILAR_MAX + 1}) AS similar`
+    : "";
+  const order = deal ? `h.can_xac_minh, ${ORDER[f.sort].replace(/\bo\.duoi_trung_vi_pct/, "h.duoi_trung_vi_pct")}` : ORDER[f.sort === "best-deal" ? "newest" : f.sort];
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     pool.query(
-      `WITH khoa AS MATERIALIZED (
-         SELECT o.offer_id, o.seller_ref, count(*) OVER () AS total, count(o.seller_phone) OVER () AS with_phone
-         ${from} WHERE ${where}
-         ORDER BY ${ORDER[f.sort]}
-         LIMIT ${f.limit} OFFSET ${f.offset}
-       ), ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
-       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone
+      `WITH ${khoa}, ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
+       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}` : ""}${similar}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-       ORDER BY ${ORDER[f.sort]}`,
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}` : ""}
+       ORDER BY ${order}`,
       params,
     ),
   ]);
@@ -175,14 +275,17 @@ export async function getPublicOffers(
   let withPhone = rows.length ? Number(rows[0].with_phone) : 0;
   // Trang không dòng: offset 0 nghĩa là tập lọc rỗng; offset lớn hơn 0 thì hàm cửa sổ không còn dòng nào mang tổng — đếm riêng.
   if (!rows.length && f.offset > 0) {
-    const { rows: counts } = await pool.query(
-      `SELECT count(*)::int AS total, count(o.seller_phone)::int AS with_phone ${from} WHERE ${where}`,
-      params,
-    );
+    const { rows: counts } = deal
+      ? await pool.query(
+          `WITH ${dealSetSql(where, f.hideSuspect)}
+           SELECT count(*)::int AS total, count(seller_phone)::int AS with_phone FROM nhom WHERE rn = 1`,
+          params,
+        )
+      : await pool.query(`SELECT count(*)::int AS total, count(o.seller_phone)::int AS with_phone ${from} WHERE ${where}`, params);
     total = counts[0].total;
     withPhone = counts[0].with_phone;
   }
-  return { total, withPhone, rows: rows.map((r) => toPublicOffer(r, entries)) };
+  return { total, withPhone, rows: rows.map((r) => ({ ...toPublicOffer(r, entries), deal: ranks ? dealOf(r) : null })) };
 }
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
@@ -235,15 +338,18 @@ const marketPathOf = (id: string) => `/${id.replace("-", "/")}`;
 /** Một tin đang hiện công khai; null cho mọi ca không hiện, nên id lạ và tin ẩn không phân biệt được. */
 export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail | null> {
   if (!OFFER_ID.test(offerId)) return null;
+  const ranks = await hasDealRanks();
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     // PB22: đếm tên chỉ cho người bán của chính tin — không gom nhóm trọn sale_offers ở mỗi lượt xem (sự cố 43 s, 28/11).
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
+              ${ranks ? `, ${DEAL_COLUMNS}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}` : ""}
        WHERE o.offer_id = $1 AND ${VISIBLE}`,
       [offerId],
     ),
@@ -255,6 +361,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   const marketName: string | null = atMarketLevel ? r.area_name : r.market_name;
   return {
     ...toPublicOffer(r, entries),
+    deal: ranks ? dealOf(r) : null,
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
     market: marketId && marketName ? { id: marketId, name: marketName, path: marketPathOf(marketId) } : null,

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { PageHeader, type Crumb } from "@/components/page/page-header";
-import { Badge } from "@/components/reui/badge";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame";
 import { RegionError } from "@/components/states/region-error";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,7 @@ import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
 import { OfferContact } from "./offer-contact";
-import { OfferLabelHelp } from "./offer-label-help";
+import { OfferDealBlock } from "./offer-deal";
 
 const wardHrefOf = (o: PublicOfferDetail) =>
   o.market && !o.atMarketLevel ? `${o.market.path}/${slugifyName(o.ward.name)}` : null;
@@ -59,11 +58,7 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                 <p className="text-muted-foreground text-sm tabular-nums">{fmtCompact(o.pricePerm2)}/m²</p>
               )}
             </div>
-            {o.unverified && (
-              <OfferLabelHelp what="offer">
-                <Badge variant="warning-light">Chưa xác minh</Badge>
-              </OfferLabelHelp>
-            )}
+            <OfferDealBlock offer={o} />
           </FramePanel>
         </Frame>
         <Frame spacing="default" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
