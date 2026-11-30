@@ -55,8 +55,10 @@ const so = (x: unknown) => (x === null || x === undefined || x === "" ? null : N
 
 /** So một trường của tin với lần đọc lại → dung · sai · khong-co. */
 export function soTruong(tin: unknown, doc: unknown, lech = 0): "dung" | "sai" | "khong-co" {
-  const a = typeof tin === "string" && !/^-?\d+(\.\d+)?$/.test(tin) ? tin : so(tin);
-  const b = typeof doc === "string" && !/^-?\d+(\.\d+)?$/.test(doc) ? doc : so(doc);
+  // Ô CSV trống là chuỗi rỗng, model trả «null» thành chữ: cả hai là không có giá trị.
+  const rong = (x: unknown) => x === null || x === undefined || (typeof x === "string" && /^(|null)$/i.test(x.trim()));
+  const a = rong(tin) ? null : typeof tin === "string" && !/^-?\d+(\.\d+)?$/.test(tin) ? tin : so(tin);
+  const b = rong(doc) ? null : typeof doc === "string" && !/^-?\d+(\.\d+)?$/.test(doc) ? doc : so(doc);
   if (a === null && b === null) return "khong-co";
   if (a === null || b === null) return "sai";
   if (typeof a === "number" && typeof b === "number") return a === b || (a !== 0 && Math.abs(b - a) / Math.abs(a) <= lech) ? "dung" : "sai";
@@ -79,13 +81,30 @@ async function tuKiem(): Promise<number> {
   }
   if (soTruong(1_000_000_000, 1_005_000_000, LECH_GIA) !== "dung" || soTruong(1_000_000_000, 1_100_000_000, LECH_GIA) !== "sai") hong.push("so giá sai");
   if (soTruong(null, null) !== "khong-co" || soTruong(2, null) !== "sai" || soTruong("sale", "rent_lt") !== "sai") hong.push("so trường sai");
+  if (soTruong("", "") !== "khong-co" || soTruong("", "null") !== "khong-co" || soTruong("70.4", "") !== "sai") hong.push("ô trống CSV chấm sai");
   if (hong.length) { console.error(`nhap-nhan tu-kiem: ĐỎ — ${hong.join("; ")}`); return 1; }
   console.log("nhap-nhan tu-kiem: XANH — model lạ bị từ chối, họ khác đúng, so trường đúng");
   return 0;
 }
 
+/** Chấm lại bốn cột nháp từ các cột doc_* đã ghi — không gọi model, không nối DB. Dòng đọc lỗi (ô trống) giữ nguyên. */
+function chamLai(): number {
+  if (!existsSync(RA)) { console.error(`nhap-nhan: thiếu ${RA}`); return 2; }
+  const [dau] = readFileSync(RA, "utf8").split("\n");
+  const cot = dau.split(",");
+  const dong = docCsv(RA).map((r) => {
+    if (r.kind_ok === "") return r;
+    return { ...r, kind_ok: soTruong(r.kind, r.doc_kind), price_ok: soTruong(r.price_vnd, r.doc_price, LECH_GIA),
+      bedrooms_ok: soTruong(r.bedrooms, r.doc_bedrooms), area_ok: soTruong(r.area_m2, r.doc_area, LECH_DT) };
+  });
+  writeFileSync(RA, [dau, ...dong.map((r) => cot.map((k) => r[k] ?? "").join(","))].join("\n") + "\n");
+  console.log(`nhap-nhan: chấm lại ${dong.length} dòng từ cột doc_* — không gọi model`);
+  return 0;
+}
+
 async function main(argv: string[]): Promise<number> {
   if (argv.includes("--tu-kiem")) return tuKiem();
+  if (argv.includes("--cham-lai")) return chamLai();
   const tranUsd = Number(argv[argv.indexOf("--tran-usd") + 1] ?? 2) || 2;
   const chi = argv.includes("--chi") ? Number(argv[argv.indexOf("--chi") + 1]) : Infinity;
   if (!existsSync(VAO)) { console.error(`nhap-nhan: thiếu ${VAO} — chạy probes/do-may-thu.sh trên máy thu trước`); return 2; }
@@ -97,11 +116,23 @@ async function main(argv: string[]): Promise<number> {
     const goc = new Map<string, string>();
     for (const r of mau) {
       const bai = r.post_ids.split(" ").filter(Boolean);
-      const { rows } = await c.query<{ model: string }>(
+      let { rows } = await c.query<{ model: string }>(
         `SELECT model FROM silver_labels WHERE source_code = 'S03' AND prompt_version = $1 AND post_id = ANY($2) ORDER BY labeled_at LIMIT 1`,
         [PROMPT_VERSION, bai]);
-      if (!rows[0]) throw new Error(`nhap-nhan: tin ${r.offer_id} không có nhãn ${PROMPT_VERSION}`);
-      goc.set(r.offer_id, rows[0].model);
+      // Mô-đun cũng gán nhãn qua ảnh trùng băm của bài khác (nhanBam trong bai-anh-thanh-tin.mjs): tra nhãn trên bài cùng băm tệp.
+      if (!rows[0]) ({ rows } = await c.query<{ model: string }>(
+        `WITH bam AS (
+           SELECT DISTINCT f->>'sha256' AS h FROM stg_zalo_posts s, jsonb_array_elements(s.media_files) f
+            WHERE s.post_id = ANY($2) AND jsonb_typeof(s.media_files) = 'array' AND f->>'sha256' IS NOT NULL),
+         bai_cung AS (
+           SELECT DISTINCT s.post_id FROM stg_zalo_posts s, jsonb_array_elements(s.media_files) f
+            WHERE jsonb_typeof(s.media_files) = 'array' AND f->>'sha256' IN (SELECT h FROM bam))
+         SELECT model FROM silver_labels WHERE source_code = 'S03' AND prompt_version = $1
+            AND post_id IN (SELECT post_id FROM bai_cung) ORDER BY labeled_at LIMIT 1`,
+        [PROMPT_VERSION, bai]));
+      if (!rows[0]) throw new Error(`nhap-nhan: tin ${r.offer_id} không có nhãn ${PROMPT_VERSION} (kể cả qua ảnh trùng băm)`);
+      // silver_labels ghi mã model kèm đường gọi («gateway:anthropic/…»); danh sách duyệt dùng mã trần.
+      goc.set(r.offer_id, rows[0].model.replace(/^gateway:/, ""));
     }
     const the = new Map<string, The>();
     for (const r of mau) {
