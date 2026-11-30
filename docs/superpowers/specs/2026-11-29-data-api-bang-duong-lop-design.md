@@ -70,7 +70,7 @@ B và C chọn được cùng lúc (L0 2 · L1 5 · L2 4 · none 5). Đổi lớ
 | Route xử lý đang mount | 16 (14 GET, 2 ALL) | 16 | PB14 (kiểm khoá theo lớp), `/openapi.json` (khách API) |
 | Middleware (`handler.length ≥ 2`) | logger, cors, auth (`ALL /*`), properties `use` (`ALL /v1/properties/*`) | 4 | không vào bảng |
 | Lớp | L0 7 · L1 2 · L2 2 · none 5 (theo Hỏi-1) | 16 | PB14, PB18 (L3 ở mức trường) |
-| Path trong `/openapi.json` | 13 hôm nay (thiếu ba đường 410) | 13 | khách API |
+| Path trong `/openapi.json` | 12 hôm nay (thiếu ba đường 410) | 12 | khách API |
 | Chiều đỏ | bỏ một dòng · thêm dòng không mount · đổi lớp một đường · chốt cho qua · bỏ gắn middleware · đảo thứ tự với auth · bỏ in lớp | 7 | probe AC-4 |
 | Không lan | 16 đường đã khai giữ mã; test data-api cũ xanh | — | AC-5 |
 

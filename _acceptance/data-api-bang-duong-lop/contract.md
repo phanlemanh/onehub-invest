@@ -37,7 +37,7 @@ Hàng nền API: không ô nào trên màn Invest đổi.
   số điền giá trị viết trước) KHÔNG trả mã `ROUTE_LAYER_NOT_DECLARED`, và `/v1/khong-co` vẫn 404 `NOT_FOUND`.
 - AC-3: Given `GET /openapi.json`, When đọc tài liệu, Then mọi path của tài liệu mang `x-data-layer` bằng đúng lớp của dòng
   bảng ứng với nó (khớp đường Hono ↔ OpenAPI không theo tên tham số), mọi dòng bảng có lớp khác `none` có path trong tài liệu,
-  gốc tài liệu mang `x-data-layers` mô tả đủ L0, L1, L2, L3; số path soát = số path của tài liệu (13 hôm nay); trong
+  gốc tài liệu mang `x-data-layers` mô tả đủ L0, L1, L2, L3; số path soát = số path của tài liệu (12 hôm nay); trong
   `data-api/src/app.ts` không có chuỗi lớp viết tay (`"L0"`…`"L2"`, `"none"` gán cho `x-data-layer`).
 - AC-4: Given bản chép `data-api/` ở thư mục tạm (không ghi cây nguồn), When chạy cùng tệp test ở tám ô — (goc) không đổi;
   (bo-dong) xoá dòng `GET /v1/coverage` khỏi bảng; (thua) thêm dòng `GET /v1/khong-mount`; (doi-lop) đổi `GET /v1/listings` từ L2
@@ -47,7 +47,7 @@ Hàng nền API: không ô nào trên màn Invest đổi.
   đường không mount: GET /v1/khong-mount»; doi-lop: PB12-AC-1 đỏ «PB12 lớp sai: GET /v1/listings L0 ≠ L2» và PB12-AC-3 đỏ «PB12
   openapi lớp sai: /v1/listings»; bo-chot và bo-gan: PB12-AC-2 đỏ «PB12 đường lạ không đóng: <đường cấy>» ở cả hai đường cấy;
   dao-thu-tu: PB12-AC-2 đỏ «PB12 khoá sai không bị chặn trước bảng lớp: <đường cấy>»; bo-in: PB12-AC-3 đỏ «PB12 openapi thiếu lớp:
-  <path>» ở đủ 13 path.
+  <path>» ở đủ 12 path.
 - AC-5: Given cây sau hàng, When chạy mọi test data-api (`test/*.test.ts`, DB thử), Then mọi ca xanh — gồm rào S02 (HT20),
   đường cấm đọc, PB3 (`auth` đóng mặc định: khoá thiếu → 503 `AUTH_NOT_CONFIGURED`, khoá sai → 401 trước khi chạm bảng lớp),
   và 16 đường đã khai trả cùng mã như ở `main` 6da78b9f6 (đo trong test PB12 bằng bảng mã viết trước).
