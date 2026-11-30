@@ -11,7 +11,8 @@ SELECT offer_id FROM sale_offer_records
    AND field_provenance -> 'area_id' ->> 'v' IS NOT DISTINCT FROM area_id;
 
 UPDATE sale_offer_records r
-   SET area_id = r.field_provenance -> 'area_id' ->> 'goc',
+   -- goc đã bị dọn khỏi areas (reassign-areas --xoa-khu-vuc-lac) → để trống thay vì vỡ khoá ngoại; bước 4 phân xử lại
+   SET area_id = (SELECT a.id FROM areas a WHERE a.id = r.field_provenance -> 'area_id' ->> 'goc'),
        field_provenance = r.field_provenance - 'area_id'
   FROM pkt_lui l
  WHERE r.offer_id = l.offer_id;

@@ -263,6 +263,23 @@ export function dqDetail(check: string, detail: string | null): DqText {
     ]
     return { text: [dau, nguongChu, ...them].join(" · "), known: true }
   }
+  // DV5 (450, migration 143): detail là JSON {con_trai_tinh, da_xu: {doi_phuong, ve_tinh, de_trong}}
+  if (check === "s03-phuong-trai-du-an" && d.startsWith("{")) {
+    try {
+      const j = JSON.parse(d) as { con_trai_tinh?: unknown; da_xu?: Record<string, unknown> }
+      const x = j.da_xu ?? {}
+      const vals = [j.con_trai_tinh, x.doi_phuong, x.ve_tinh, x.de_trong]
+      if (vals.every((v) => Number.isInteger(v)))
+        return {
+          text:
+            `${nguyen(String(vals[0]))} tin còn trái tỉnh · đã xử: ${nguyen(String(vals[1]))} đổi phường, ` +
+            `${nguyen(String(vals[2]))} về tỉnh dự án, ${nguyen(String(vals[3]))} để trống`,
+          known: true,
+        }
+    } catch {
+      // JSON hỏng → rơi xuống «chưa diễn giải» kèm mã thô
+    }
+  }
   if (d === "samples=0") return { text: "Chưa có mẫu", known: true }
   if ((m = d.match(/^samples=(\d+) avgF1=([\d.]+)((?: \w+=[\d.]+)*)$/))) {
     const truong = m[3].trim() ? m[3].trim().split(" ").map((kv) => kv.split("=")) : []
