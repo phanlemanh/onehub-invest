@@ -1,0 +1,396 @@
+#!/usr/bin/env node
+// danh-ba-s09-can-that.mjs — DA43 nap-s09-can-cao-tang-vao-danh-ba E2, E10 (Task 6): trên bản chép DB máy thu áp 144, đếm đầu vào bước
+// căn bằng bộ đếm độc lập (đọc thẳng bản thu, không import pipeline/lib/s09*), dựng danh bạ (dung() với lệnh tay lần đầu), rồi đếm
+// bảy phần mỗi phần một câu SQL riêng, các ngưỡng của AC-10 (bản Mạnh sửa 30/11 «Đếm riêng»), mẫu năm khuôn mã và chạy lại cùng số.
+// DB máy thu chỉ bị đọc. Chỉ in số — không tên nguồn, không mã căn, không tên toà. Lệch một ô → thoát 1 nêu ô.
+//   node pipeline/scripts/danh-ba-s09-can-that.mjs --tran-phut 40
+//   Chiều đỏ (mỗi cờ phải làm lượt thoát 1 nêu đúng tên):
+//     --xoa-mot-can   bớt một căn khỏi mọi bản ghi của một tầng trong stg bản chép → E2 nêu ô «căn»
+//     --bo-phan <p>   bỏ một phần khỏi phép cộng (ma_hong|toa_chua_noi|toa_chua_tron|trung_khoa|bi_danh|duc_moi|cho_the) → nêu phần thiếu
+//     --tach-loai-het xoá mọi dấu tách «.» «_» trong mã căn của stg bản chép trước khi dựng → ngưỡng «mã hỏng»
+//     --lech-tang     sau khi dựng, dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 → «sai khớp»
+//   --giu-db          E11: dựng DB GIỮ LẠI oneinvest_s09canui từ bản mẫu, chạy trọn lượt trên đó, không xoá — để mở app ở cổng riêng
+//                     chụp /ops/registry. Xoá sau khi chụp: bash db/db-thu.sh oneinvest_s09canui --xoa
+//   --dem             lệnh đếm CHỈ ĐỌC (hợp đồng §Đường đo; lệnh kiểm sau của hồ sơ áp): chạy thẳng trên DATABASE_URL (DB oneinvest* máy
+//                     này, kể cả máy thu), giao dịch read-only — không áp, không dựng; in E2, bảy phần, ngưỡng và mẫu.
+// Bản chép: script tự chạy lại mình qua `db/db-thu.sh oneinvest_suite_s09can --chay` — DB của lượt sinh bằng `createdb -T` từ bản mẫu
+// oneinvest_suite_mau (cùng khuôn danh-ba-s09-toa-that.mjs của DA42), xoá khi lệnh dừng.
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+import pg from "pg";
+import { GOC, MAY_CHU, apTep } from "./db-thu-dbv.mjs";
+import { dung, KHU_MAC_DINH } from "../danh-ba-vat-the.mjs";
+import { docDauVaoCan } from "../lib/s09-can-cao-tang.mjs";
+
+const arg = (t, m = null) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : m; };
+const co = (t) => process.argv.includes(t);
+const TRAN_PHUT = Number(arg("--tran-phut", "40"));
+const TRONG = process.env.S09CAN_THAT_TRONG === "1";
+const SNAP = process.env.S09_SNAP ?? "/Users/manhphan/dev/onehub-invest/collector/snapshots/vn";
+const PHAN = ["ma_hong", "toa_chua_noi", "toa_chua_tron", "trung_khoa", "bi_danh", "duc_moi", "cho_the"];
+// Dải và ngưỡng NGUYÊN VĂN hợp đồng AC-10 (Cổng Phạm vi 26/11, sửa đổi «Đếm riêng» 30/11) — không nới ở đây.
+const DAI = { san: 250000, tran: 349493 };
+const NGUONG = { ma_hong: 0.015, trung_khoa: 0.015, tang_ma_khac_item: 0.08, chua_tron_chua_noi: 0.05, vao: 0.90, khop: 0.90, sai_khop: 0.01 };
+const MAU = { toi_da: 40, toi_thieu: 20, hat: "da43-mau-1" };
+
+const loi = [];
+const o = (ten, thuc, ok, ghi = "") => { console.log(`${ok ? "  " : "✗ "}${ten}: ${thuc}${ghi ? ` (${ghi})` : ""}`); if (!ok) loi.push(ten); };
+const tl = (a, b) => (b ? a / b : 0);
+const pt = (x) => `${(x * 100).toFixed(2)}%`;
+
+const DB_GIU = "oneinvest_s09canui";
+const DEM = co("--dem");
+const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang"].filter(co);
+if (DEM && (co("--giu-db") || DOT_BIEN.length || arg("--bo-phan"))) {
+  console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --bo-phan"); process.exit(2);
+}
+if (arg("--bo-phan") && !PHAN.includes(arg("--bo-phan"))) { console.error(`từ chối: --bo-phan nhận ${PHAN.join("|")}`); process.exit(2); }
+if (!TRONG && !DEM) {
+  let r;
+  const env = { ...process.env, S09CAN_THAT_TRONG: "1" };
+  if (co("--giu-db")) {
+    const dx = (...a) => spawnSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", ...a], { encoding: "utf8" });
+    dx("dropdb", "-U", "oneinvest", "-h", "localhost", "--if-exists", "--force", DB_GIU);
+    const t = dx("createdb", "-U", "oneinvest", "-h", "localhost", "-T", "oneinvest_suite_mau", DB_GIU);
+    if (t.status !== 0) { console.error(`danh-ba-s09-can-that: không dựng được ${DB_GIU} từ bản mẫu: ${t.stderr.trim()}`); process.exit(2); }
+    r = spawnSync(process.execPath, process.argv.slice(1), { cwd: GOC, stdio: "inherit", timeout: TRAN_PHUT * 60_000, killSignal: "SIGTERM",
+      env: { ...env, DATABASE_URL: `${MAY_CHU}/${DB_GIU}` } });
+    console.log(`danh-ba-s09-can-that: GIỮ ${DB_GIU} cho E11; xoá sau khi chụp: bash db/db-thu.sh ${DB_GIU} --xoa`);
+  } else {
+    r = spawnSync("bash", [join(GOC, "db/db-thu.sh"), "oneinvest_suite_s09can", "--chay", process.execPath, ...process.argv.slice(1)],
+      { cwd: GOC, stdio: "inherit", env, timeout: TRAN_PHUT * 60_000, killSignal: "SIGTERM" });
+  }
+  if (r.error?.code === "ETIMEDOUT" || r.signal === "SIGTERM") { console.error(`danh-ba-s09-can-that: vượt trần ${TRAN_PHUT} phút`); process.exit(4); }
+  process.exit(r.status ?? 1);
+}
+
+const TEN = new URL(process.env.DATABASE_URL ?? "postgres://x/").pathname.slice(1);
+if (DEM) {
+  if (!/^oneinvest(_[a-z0-9_]+)?$/.test(TEN)) { console.error(`từ chối: --dem cần DATABASE_URL tới DB oneinvest* trên máy này (đang «${TEN}»)`); process.exit(2); }
+} else if (!/^oneinvest_suite_s09can_[0-9]+$/.test(TEN) && TEN !== DB_GIU) { console.error(`từ chối: DB «${TEN}» không phải DB của lượt db-thu --chay`); process.exit(2); }
+const URL_THU = `${MAY_CHU}/${TEN}`;
+const c = new pg.Client({ connectionString: URL_THU });
+await c.connect();
+const q = async (sql, a = []) => (await c.query(sql, a)).rows;
+const mot = async (sql, a = []) => Object.values((await q(sql, a))[0] ?? {})[0];
+if (DEM) await c.query("SET default_transaction_read_only = on");
+
+// ---- Bộ đếm độc lập (E2): đọc thẳng bản thu trên đĩa, luật chọn bản và luật tách viết lại, không import pipeline/lib/s09* ----
+const b0 = (s) => String(s ?? "").trim().toUpperCase().replace(/^0+(?=[0-9A-Z])/, "");
+const KHUON_TANG = /^[0-9]+[A-Z]?$/;
+function tachDocLap(ma, tangItem) {
+  const s = String(ma ?? "").trim();
+  let i = -1;
+  for (let k = s.length - 1; k >= 0; k--) if (s[k] === "." || s[k] === "_") { i = k; break; }
+  if (i < 0) return null;
+  const so = b0(s.slice(i + 1));
+  if (!so) return null;
+  const doan = b0(s.slice(0, i).toUpperCase().split(/[-._]/).at(-1));
+  const tItem = b0(tangItem);
+  const tuMa = KHUON_TANG.test(doan);
+  const tang = tuMa ? doan : tItem;
+  return { tang, so, lech: tuMa && KHUON_TANG.test(tItem) && tang !== tItem };
+}
+async function demDocLap(banThu, xoaCan) {
+  const tang = new Map(); // tầng → { tot, rong, loi, best:{nonEmpty, fetched, snap, dong, meta, data} }
+  for (const snap of banThu) {
+    const dir = join(SNAP, snap);
+    if (!existsSync(dir)) throw new Error(`E2: thiếu thư mục bản thu ${snap}`);
+    let dong = 0;
+    for (const f of readdirSync(dir).filter((x) => /^items-\d+\.json\.gz$/.test(x)).sort()) {
+      const d = JSON.parse(gunzipSync(readFileSync(join(dir, f))).toString("utf8"));
+      for (const it of Array.isArray(d) ? d : d.items) {
+        dong++;
+        if (!it || it.kind !== "can-cao-tang") continue;
+        const hl = String(it.payload?.code ?? it.payload?.meta?.code ?? "") === "200" && Array.isArray(it.payload?.data);
+        let t = tang.get(it.sourceId);
+        if (!t) tang.set(it.sourceId, (t = { tot: false, rong: false, best: null }));
+        if (!hl) continue;
+        const data = xoaCan && it.sourceId === xoaCan.tang ? it.payload.data.filter((x) => x?.id !== xoaCan.can) : it.payload.data;
+        if (it.payload.data.length > 0) t.tot = true; else t.rong = true;
+        const ung = { ne: it.payload.data.length > 0, f: Date.parse(it.fetchedAt ?? "") || 0, snap, dong, meta: it.meta ?? {}, data };
+        const b = t.best;
+        const hon = !b || (ung.ne !== b.ne ? ung.ne : ung.f !== b.f ? ung.f > b.f : ung.snap !== b.snap ? ung.snap > b.snap : ung.dong > b.dong);
+        if (hon) t.best = ung;
+      }
+    }
+  }
+  const goi1 = await q("SELECT DISTINCT toa_id, du_an_id, tang_id FROM v_s09_db_tang");
+  const toaDuAn = new Map();
+  const r = { du_an: 0, toa: 0, tang_tot: 0, tang_rong: 0, tang_loi: 0, tang_chua_goi: 0, can: 0, tach_duoc: 0, ma_hong: 0, khoa_duy_nhat: 0,
+    trung_khoa: 0, tang_ma_khac_item: 0 };
+  for (const g of goi1) {
+    if (!toaDuAn.has(g.toa_id)) toaDuAn.set(g.toa_id, g.du_an_id);
+    const t = tang.get(g.tang_id);
+    if (t?.tot) r.tang_tot++; else if (t?.rong) r.tang_rong++; else if (t) r.tang_loi++; else r.tang_chua_goi++;
+  }
+  const can = new Map(); // id căn → { snap, toa, duAn, ma, tangTen }
+  for (const [, t] of tang) {
+    if (!t.best?.ne) continue;
+    for (const x of t.best.data) {
+      const id = String(x?.id ?? "").trim();
+      if (!id) continue;
+      const cu = can.get(id);
+      if (!cu || t.best.snap > cu.snap) can.set(id, { snap: t.best.snap, toa: t.best.meta.toaId, duAn: t.best.meta.duAnId, ma: x.code, tangTen: t.best.meta.tangTen });
+    }
+  }
+  const khoa = new Set();
+  for (const [id, x] of [...can].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    if (!toaDuAn.has(x.toa)) toaDuAn.set(x.toa, x.duAn);
+    r.can++;
+    const t = tachDocLap(x.ma, x.tangTen);
+    if (!t) { r.ma_hong++; continue; }
+    r.tach_duoc++;
+    if (t.lech) r.tang_ma_khac_item++;
+    const k = `${x.toa}|${t.tang}|${t.so}`;
+    if (khoa.has(k)) r.trung_khoa++; else { khoa.add(k); r.khoa_duy_nhat++; }
+    void id;
+  }
+  r.toa = toaDuAn.size;
+  r.du_an = new Set(toaDuAn.values()).size;
+  return r;
+}
+
+// ---- Bảy phần, mỗi phần một câu SQL riêng (luật tách viết lại bằng SQL, xếp theo thứ tự của AC-10) ----
+const B0 = (x) => `regexp_replace(upper(btrim(${x})), '^0+(?=[0-9A-Z])', '')`;
+const SQL_CAN = `
+  WITH tt AS (SELECT source_id,
+                     bool_or(COALESCE(payload ->> 'code', payload -> 'meta' ->> 'code', '') = '200' AND jsonb_typeof(payload -> 'data') = 'array') AS hl
+                FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang' GROUP BY 1),
+  toa_tron AS (SELECT g.toa_id, bool_and(COALESCE(tt.hl, false)) AS tron FROM (SELECT DISTINCT toa_id, tang_id FROM v_s09_db_tang) g
+                 LEFT JOIN tt ON tt.source_id = g.tang_id GROUP BY 1),
+  bd AS (SELECT substring(a.value FROM 13) AS toa_id, a.object_key AS bk FROM registry_aliases a JOIN buildings b ON b.building_key = a.object_key
+          WHERE a.retired_at IS NULL AND a.source = 'S09' AND a.kind = 'ma_nguon' AND a.value LIKE 'danh-ba-toa/%' AND b.status = 'active'),
+  v AS (SELECT v.*, btrim(v.ma) AS s FROM v_s09_db_can_cao_tang v),
+  t1 AS (SELECT v.du_an_id, v.toa_id, v.can_id, v.ma, v.tang_ten,
+                (v.s !~ '[._]' OR btrim(regexp_replace(v.s, '^.*[._]', '')) = '') AS ma_hong,
+                ${B0("regexp_replace(v.s, '^.*[._]', '')")} AS so,
+                ${B0("regexp_replace(regexp_replace(upper(v.s), '[._][^._]*$', ''), '^.*[-._]', '')")} AS doan,
+                ${B0("COALESCE(v.tang_ten, '')")} AS t_item
+           FROM v),
+  t2 AS (SELECT t1.*, CASE WHEN doan ~ '^[0-9]+[A-Z]?$' THEN doan ELSE t_item END AS tang, bd.bk,
+                (bd.bk IS NOT NULL) AS noi, (tr.toa_id IS NOT NULL AND tr.tron) AS tron
+           FROM t1 LEFT JOIN bd USING (toa_id) LEFT JOIN toa_tron tr USING (toa_id))
+  SELECT t2.*, CASE WHEN NOT ma_hong THEN row_number() OVER (PARTITION BY toa_id, tang, so, ma_hong ORDER BY can_id COLLATE "C") END AS rn
+    FROM t2`;
+// Lượt bản chép (ghi được): bảng tạm chép một lần mỗi lượt đếm để mỗi phần vẫn là một câu riêng mà không tính lại view; --dem (chỉ đọc,
+// không tạo được bảng tạm) đọc thẳng câu gốc.
+let CAN = `(${SQL_CAN})`;
+const BI_S09 = `(SELECT substring(value FROM 13) AS can_id, object_key FROM registry_aliases
+                  WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-can/%')`;
+const KHAC = `EXISTS (SELECT 1 FROM registry_aliases o WHERE o.object_key = a.object_key AND o.retired_at IS NULL AND o.kind = 'ma_nguon' AND o.source <> 'S09')`;
+const LINK_NOI = `EXISTS (SELECT 1 FROM project_links l WHERE l.source = 'S09' AND l.source_project_id = x.du_an_id AND l.status = 'noi')`;
+const THE_DA42 = `EXISTS (SELECT 1 FROM review_queue r WHERE r.item_type = 'entity_match' AND r.item_id LIKE 's09-toa%'
+                    AND (r.item_id LIKE '%:' || x.toa_id OR COALESCE(r.evidence -> 'toa_ids', '[]'::jsonb) ? x.toa_id))`;
+const VAO = `x.noi AND x.tron AND x.rn = 1`;
+async function doPhan() {
+  const p = {};
+  if (!DEM) {
+    await c.query("DROP TABLE IF EXISTS pg_temp.can_x");
+    await c.query(`CREATE TEMP TABLE can_x AS ${SQL_CAN}`);
+    await c.query("CREATE INDEX ON pg_temp.can_x (can_id)");
+    await c.query("ANALYZE pg_temp.can_x");
+    CAN = "pg_temp.can_x";
+  }
+  p.tong = await mot(`SELECT count(*)::int FROM v_s09_db_can_cao_tang`);
+  p.ma_hong = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE x.ma_hong`);
+  p.chua_noi_da42_chua_dung = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND NOT x.noi AND ${LINK_NOI} AND NOT ${THE_DA42}`);
+  p.chua_noi_cho_the_toa = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND NOT x.noi AND ${LINK_NOI} AND ${THE_DA42}`);
+  p.chua_noi_du_an_chua_noi = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND NOT x.noi AND NOT ${LINK_NOI}`);
+  p.toa_chua_noi = p.chua_noi_da42_chua_dung + p.chua_noi_cho_the_toa + p.chua_noi_du_an_chua_noi;
+  p.toa_chua_noi_toa_du_an_chua_noi = await mot(`SELECT count(DISTINCT x.toa_id)::int FROM ${CAN} x WHERE NOT x.ma_hong AND NOT x.noi AND NOT ${LINK_NOI}`);
+  p.toa_chua_tron = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND x.noi AND NOT x.tron`);
+  p.trung_trong_toa = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND x.noi AND x.tron AND x.rn > 1`);
+  // Hai căn S09 khác khoá về MỘT căn có sẵn (căn trước giữ chỗ, Hỏi-5): căn chưa có bí danh mà căn có sẵn cùng trục-tầng (hay cùng mã khi
+  // không trục) đã mang bí danh S09 của căn khác.
+  p.trung_ve_mot_can = await mot(`
+    SELECT count(*)::int FROM ${CAN} x
+     WHERE ${VAO} AND NOT EXISTS (SELECT 1 FROM ${BI_S09} b WHERE b.can_id = x.can_id)
+       AND EXISTS (SELECT 1 FROM units u JOIN ${BI_S09} b2 ON b2.object_key = u.unit_key AND b2.can_id <> x.can_id
+                    WHERE u.building_key = x.bk AND u.status = 'active' AND (
+                      (u.stack_key IS NOT NULL AND ${B0("u.floor")} = x.tang AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key
+                         AND sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so))
+                      OR (u.stack_key IS NULL AND EXISTS (SELECT 1 FROM registry_aliases oa WHERE oa.object_key = u.unit_key AND oa.kind = 'ma_nguon'
+                         AND oa.retired_at IS NULL AND oa.source <> 'S09' AND upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) = upper(btrim(x.ma))))))`);
+  p.trung_khoa = p.trung_trong_toa + p.trung_ve_mot_can;
+  p.bi_danh = await mot(`SELECT count(*)::int FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} AND ${KHAC}`);
+  p.duc_moi = await mot(`SELECT count(*)::int FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} AND NOT ${KHAC}`);
+  p.cho_the = await mot(`SELECT COALESCE(sum((evidence ->> 'so_lech_tang')::int + (evidence ->> 'so_khong_co')::int + (evidence ->> 'so_khop_nhieu')::int
+                                + (evidence ->> 'so_tang_ngoai_khuon')::int), 0)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
+  p.the_toa = await mot(`SELECT count(*)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
+  p.can_s09_danh_ba = await mot(`SELECT count(DISTINCT a.object_key)::int FROM ${BI_S09} a JOIN units u ON u.unit_key = a.object_key WHERE u.status = 'active'`);
+  p.can_hai_ma_s09 = await mot(`SELECT count(*)::int FROM (SELECT object_key FROM ${BI_S09} a GROUP BY 1 HAVING count(*) > 1) z`);
+  p.ma_s09_hai_can = await mot(`SELECT count(*)::int FROM (SELECT can_id FROM ${BI_S09} a GROUP BY 1 HAVING count(DISTINCT object_key) > 1) z`);
+  // Căn hai khoá: hai căn đang hoạt động cùng toà, cùng trục, cùng tầng mà một căn mang bí danh S09 cao tầng.
+  p.can_hai_khoa = await mot(`SELECT count(*)::int FROM (SELECT u.building_key, u.stack_key, u.floor FROM units u WHERE u.status = 'active' AND u.stack_key IS NOT NULL
+                                 GROUP BY 1, 2, 3 HAVING count(*) > 1 AND bool_or(EXISTS (SELECT 1 FROM ${BI_S09} b WHERE b.object_key = u.unit_key))) z`);
+  p.units = await mot(`SELECT count(*)::int FROM units WHERE status = 'active'`);
+  p.can_toa_vao = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE x.noi AND x.tron`);
+  // Toà có căn nguồn khác (S16, S08): mẫu số khớp = căn tách được, không trùng khoá trong toà, ở toà nối và trọn.
+  const TOA_KHAC = `EXISTS (SELECT 1 FROM units u JOIN registry_aliases a ON a.object_key = u.unit_key WHERE u.building_key = x.bk AND u.status = 'active'
+                       AND a.retired_at IS NULL AND a.kind = 'ma_nguon' AND a.source <> 'S09')`;
+  p.khop_mau_so = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE ${VAO} AND ${TOA_KHAC}`);
+  p.khop_tu_so = await mot(`SELECT count(*)::int FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} AND ${KHAC} AND ${TOA_KHAC}`);
+  p.toa_co_nguon_khac = await mot(`SELECT count(DISTINCT x.toa_id)::int FROM ${CAN} x WHERE x.noi AND ${TOA_KHAC}`);
+  return p;
+}
+
+// ---- Mẫu năm khuôn mã: cặp S09 → căn có S16, đối chiếu mã S16 gốc và tầng gốc S16 (nguồn độc lập với khoá khớp) ----
+const SQL_CAP = `
+  SELECT x.can_id, x.ma, x.tang_ten, x.toa_ten, a.object_key AS unit_key, s16.value AS ma16, v16.tang AS tang16
+    FROM v_s09_db_can_cao_tang x
+    JOIN ${BI_S09} a USING (can_id)
+    JOIN LATERAL (SELECT o.value FROM registry_aliases o WHERE o.object_key = a.object_key AND o.source = 'S16' AND o.kind = 'ma_nguon'
+                   AND o.retired_at IS NULL ORDER BY o.value LIMIT 1) s16 ON true
+    LEFT JOIN v_s16_can v16 ON v16.du_an = split_part(s16.value, '/', 1) AND v16.ma_can = substring(s16.value FROM position('/' IN s16.value) + 1)
+                           AND NOT COALESCE(v16.mo_ho, false)
+   ORDER BY md5(x.can_id || $1)`;
+const chuanToa = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
+function khuon(ma, toaTen) {
+  const s = String(ma ?? "").trim().toUpperCase();
+  if (s.includes("_")) return "gach_duoi";
+  if (/^[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_tran";
+  if (/^[^.]+-[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_gach";
+  const m = /^([^.\-]+)\.[0-9]+[A-Z]?\.[^.]+$/.exec(s);
+  if (m) return m[1] === chuanToa(toaTen) ? "ba_doan" : "toa_viet_tat";
+  return "khac";
+}
+async function doMau() {
+  const rows = await q(SQL_CAP, [MAU.hat]);
+  const lop = new Map();
+  for (const r of rows) {
+    const k = khuon(r.ma, r.toa_ten);
+    if (k === "khac") continue;
+    const l = lop.get(k) ?? []; if (l.length < MAU.toi_da) l.push(r); lop.set(k, l);
+  }
+  const kq = {};
+  for (const k of ["ba_doan", "hai_doan_gach", "hai_doan_tran", "gach_duoi", "toa_viet_tat"]) {
+    const l = lop.get(k) ?? [];
+    let sai = 0;
+    for (const r of l) {
+      const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
+      const so16 = b0(String(r.ma16).slice(String(r.ma16).indexOf("/") + 1).trim().split(/[-._\s]/).at(-1));
+      const tangDung = r.tang16 == null || b0(r.tang_ten) === b0(r.tang16);
+      if (so09 !== so16 || !tangDung) sai++;
+    }
+    kq[k] = { cap: l.length, sai, cap_mau: l };
+  }
+  return { tong_cap: rows.length, kq };
+}
+
+try {
+  let banThu = (await q(`SELECT DISTINCT snapshot_id FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang' ORDER BY 1`)).map((r) => r.snapshot_id);
+  if (!DEM) { apTep(TEN, join(GOC, "db/migrations/144_danh_ba_moc.sql")); apTep(TEN, join(GOC, "db/migrations/144_danh_ba_moc.sql")); }
+  let xoaCan = null;
+  if (co("--xoa-mot-can")) {
+    const r = (await q(`SELECT source_id, payload -> 'data' -> 0 ->> 'id' AS can FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang'
+                          AND jsonb_typeof(payload -> 'data') = 'array' AND jsonb_array_length(payload -> 'data') > 1 ORDER BY source_id LIMIT 1`))[0];
+    await c.query(`UPDATE stg_s09_danh_ba SET payload = jsonb_set(payload, '{data}', (SELECT COALESCE(jsonb_agg(e), '[]'::jsonb)
+                     FROM jsonb_array_elements(payload -> 'data') e WHERE e ->> 'id' <> $2))
+                    WHERE kind = 'can-cao-tang' AND source_id = $1 AND jsonb_typeof(payload -> 'data') = 'array'`, [r.source_id, r.can]);
+    xoaCan = null; // bản thu trên đĩa giữ nguyên: cột đọc thẳng còn căn đó, cột bước căn mất một
+  }
+  if (co("--tach-loai-het")) {
+    await c.query(`UPDATE stg_s09_danh_ba SET payload = jsonb_set(payload, '{data}', (SELECT COALESCE(jsonb_agg(jsonb_set(e, '{code}',
+                     to_jsonb(translate(COALESCE(e ->> 'code', ''), '._', '')))), '[]'::jsonb) FROM jsonb_array_elements(payload -> 'data') e))
+                    WHERE kind = 'can-cao-tang' AND jsonb_typeof(payload -> 'data') = 'array' AND jsonb_array_length(payload -> 'data') > 0`);
+  }
+
+  // ---- 1. E2: bảng hai cột, bước căn · đọc thẳng bản thu ----
+  const t0 = Date.now();
+  const buoc = (await docDauVaoCan(c)).dem;
+  const doc = await demDocLap(banThu, xoaCan);
+  console.log(`E2 · bảng hai cột (bước căn · đọc thẳng ${banThu.length} bản thu):`);
+  for (const k of ["du_an", "toa", "tang_tot", "tang_rong", "tang_loi", "tang_chua_goi", "can", "tach_duoc", "ma_hong", "khoa_duy_nhat", "trung_khoa", "tang_ma_khac_item"]) {
+    o(`E2 ${k}`, `${buoc[k]} · ${doc[k]}`, buoc[k] === doc[k]);
+  }
+  console.log(`  (đọc đầu vào ${Math.round((Date.now() - t0) / 1000)} s)`);
+
+  // ---- 2. Dựng danh bạ: lệnh tay lần đầu của căn S09 (cùng đường với lệnh áp sau gộp) ----
+  const unitsTruoc = DEM ? null : await mot("SELECT count(*)::int FROM units WHERE status = 'active'");
+  const s09Truoc = DEM ? null : await mot(`SELECT count(*)::int FROM ${BI_S09} a`);
+  let kq1 = null;
+  if (!DEM) {
+    const t1 = Date.now();
+    kq1 = (await dung(c, { khuSlugs: [...KHU_MAC_DINH], log: () => {}, s09CanLanDau: true })).s09_can;
+    console.log(`  (dựng lần 1 ${Math.round((Date.now() - t1) / 1000)} s; bước căn: ${PHAN.map((k) => `${k} ${kq1?.[k]}`).join(" · ")} · khoá mới ${kq1?.khoa_moi})`);
+  }
+
+  // ---- 3. Đột biến --lech-tang: dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 ----
+  if (co("--lech-tang")) {
+    const { kq } = await doMau();
+    let doi = 0;
+    for (const k of Object.keys(kq)) {
+      for (const r of kq[k].cap_mau) {
+        const dich = (await q(`SELECT u2.unit_key FROM units u JOIN units u2 ON u2.building_key = u.building_key AND u2.stack_key = u.stack_key
+                                 AND u2.status = 'active' AND u2.floor ~ '^[0-9]+$' AND u.floor ~ '^[0-9]+$' AND u2.floor::int = u.floor::int + 1
+                                WHERE u.unit_key = $1 LIMIT 1`, [r.unit_key]))[0];
+        if (!dich) continue;
+        await c.query(`UPDATE registry_aliases SET retired_at = now() WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value = $1`,
+          [`danh-ba-can/${r.can_id}`]);
+        await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S09')`, [dich.unit_key, `danh-ba-can/${r.can_id}`]);
+        doi++;
+      }
+    }
+    console.log(`  (đột biến lệch tầng: dời ${doi} cặp mẫu)`);
+  }
+
+  // ---- 4. Bảy phần: mỗi phần một câu, tổng = số căn bản thu ----
+  const p = await doPhan();
+  const bo = arg("--bo-phan");
+  console.log("E10 · bảy phần (SQL riêng · bước căn):");
+  for (const k of PHAN) o(`  ${k}`, `${p[k]}${kq1 ? ` · ${kq1[k]}` : ""}`, !kq1 || p[k] === kq1[k]);
+  console.log(`    toà chưa nối · DA42 chưa dựng lại: ${p.chua_noi_da42_chua_dung} · dự án đã nối, toà chờ thẻ: ${p.chua_noi_cho_the_toa}` +
+    ` · dự án chưa nối: ${p.chua_noi_du_an_chua_noi} (${p.toa_chua_noi_toa_du_an_chua_noi} toà)`);
+  console.log(`    trùng khoá · trong toà: ${p.trung_trong_toa} · về một căn có sẵn: ${p.trung_ve_mot_can}`);
+  const cong = PHAN.filter((k) => k !== bo).reduce((a, k) => a + p[k], 0);
+  o("E10 tổng căn bản thu = tổng bảy phần", `${p.tong} = ${cong}`, p.tong === cong, bo ? `phần thiếu: ${bo}` : "");
+
+  // ---- 5. Danh bạ và ngưỡng ----
+  console.log("E10 · danh bạ:");
+  const vao = p.bi_danh + p.duc_moi;
+  o("số căn S09 trong danh bạ = nhận bí danh + đúc mới", `${p.can_s09_danh_ba} = ${vao}`, p.can_s09_danh_ba === vao);
+  o("số căn S09 trong dải", p.can_s09_danh_ba, p.can_s09_danh_ba >= DAI.san && p.can_s09_danh_ba <= DAI.tran, `dải ${DAI.san}–${DAI.tran}`);
+  if (!DEM) {
+    o("căn S09 trước lượt dựng", s09Truoc, s09Truoc === 0, "phải 0");
+    o("ô «Căn» tăng = đúc mới", `${p.units - unitsTruoc} = ${p.duc_moi}`, p.units - unitsTruoc === p.duc_moi, `trước ${unitsTruoc}, sau ${p.units}`);
+  }
+  o("căn hai khoá", p.can_hai_khoa, p.can_hai_khoa === 0, "phải 0");
+  o("căn mang hai mã S09", p.can_hai_ma_s09, p.can_hai_ma_s09 === 0, "phải 0");
+  o("mã S09 trỏ hai căn", p.ma_s09_hai_can, p.ma_s09_hai_can === 0, "phải 0");
+  o("thẻ căn lệch (một thẻ mỗi toà)", p.the_toa, true);
+  console.log("E10 · ngưỡng (mẫu số: toàn bộ căn của bản thu, trừ chỗ ghi khác):");
+  o("ma_hong", pt(tl(p.ma_hong, p.tong)), tl(p.ma_hong, p.tong) <= NGUONG.ma_hong, `≤ ${pt(NGUONG.ma_hong)}`);
+  o("trung_khoa", pt(tl(p.trung_khoa, p.tong)), tl(p.trung_khoa, p.tong) <= NGUONG.trung_khoa, `≤ ${pt(NGUONG.trung_khoa)}`);
+  o("tang_ma_khac_item", pt(tl(buoc.tang_ma_khac_item, buoc.tach_duoc)), tl(buoc.tang_ma_khac_item, buoc.tach_duoc) <= NGUONG.tang_ma_khac_item,
+    `≤ ${pt(NGUONG.tang_ma_khac_item)} căn tách được`);
+  const chuaTron = p.toa_chua_tron + p.chua_noi_da42_chua_dung + p.chua_noi_cho_the_toa;
+  o("chua_tron_chua_noi_du_an_da_noi", pt(tl(chuaTron, p.tong)), tl(chuaTron, p.tong) <= NGUONG.chua_tron_chua_noi,
+    `≤ ${pt(NGUONG.chua_tron_chua_noi)}; nhóm dự án chưa nối đếm riêng, ngoài ngưỡng (Mạnh «Đếm riêng» 30/11)`);
+  o("vao_o_toa_noi_tron", pt(tl(vao, p.can_toa_vao)), tl(vao, p.can_toa_vao) >= NGUONG.vao, `≥ ${pt(NGUONG.vao)}; mẫu số ${p.can_toa_vao} căn ở toà nối và trọn`);
+  o("khop_o_toa_co_S16_S08", pt(tl(p.khop_tu_so, p.khop_mau_so)), tl(p.khop_tu_so, p.khop_mau_so) >= NGUONG.khop,
+    `≥ ${pt(NGUONG.khop)}; ${p.khop_tu_so}/${p.khop_mau_so} căn tách được không trùng ở ${p.toa_co_nguon_khac} toà`);
+
+  // ---- 6. Mẫu năm khuôn ----
+  const mau = await doMau();
+  console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${MAU.hat}», trên ${mau.tong_cap} cặp S09 → căn có S16):`);
+  for (const [k, v] of Object.entries(mau.kq)) {
+    const xet = v.cap >= MAU.toi_thieu;
+    o(`  sai khớp ${k}`, `${v.sai}/${v.cap}`, !xet || tl(v.sai, v.cap) <= NGUONG.sai_khop, xet ? `≤ ${pt(NGUONG.sai_khop)}` : `dưới ${MAU.toi_thieu} cặp, không xét`);
+  }
+
+  // ---- 7. Chạy lại cùng số, 0 khoá mới ----
+  if (!DEM && !co("--lech-tang")) {
+    const kq2 = (await dung(c, { khuSlugs: [...KHU_MAC_DINH], log: () => {}, s09CanLanDau: true })).s09_can;
+    const p2 = await doPhan();
+    const khac = Object.keys(p).filter((k) => p[k] !== p2[k]);
+    o("E10 chạy lại cùng số", khac.length ? `khác: ${khac.join(", ")}` : "giống", khac.length === 0);
+    o("E10 chạy lại khoá mới", kq2?.khoa_moi, kq2?.khoa_moi === 0, "phải 0");
+  }
+} finally {
+  await c.end();
+}
+console.log(loi.length ? `danh-ba-s09-can-that${DEM ? " --dem" : ""}: LỆCH ${loi.length} ô — ${loi.join(", ")}` : `danh-ba-s09-can-that${DEM ? " --dem" : ""}: ĐẠT`);
+process.exit(loi.length ? 1 : 0);
