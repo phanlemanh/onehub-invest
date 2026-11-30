@@ -174,12 +174,44 @@ test("PB4-AC-1 ảnh từ bảng ánh xạ", async () => {
     }
   }
   if (doiChung < 1) lech.push("PB4 ảnh: không có tin đối chứng không ánh xạ");
-  // Khoá nối: mã nguồn S0x của tin bán, thuê dài hạn bằng mã bộ ghi hiện có ghi trong bảng media cho cùng tin.
-  for (const t of TIN.filter((x) => x.kind !== "rent_st")) {
-    if (!/^S[0-9]{2}$/.test(t.nguon)) { lech.push(`PB4 ảnh ${t.listingKey} khoá nối: nguồn «${t.nguon}» không dạng S0x`); continue; }
-    const { rows } = await pool.query(`SELECT DISTINCT originating_system_name AS n FROM media WHERE resource_record_key = $1`, [t.khoa]);
-    for (const r of rows) if (r.n !== t.nguon) lech.push(`PB4 ảnh ${t.listingKey} khoá nối: media ghi «${r.n}» ≠ «${t.nguon}»`);
+  // Khoá nối: mã nguồn S0x của tin bán, thuê dài hạn bằng mã bộ ghi hiện có ghi trong bảng media cho cùng tin. Bộ so phải
+  // đối chiếu được ≥ 1 cặp thật (tin có dòng media) và bắt được một cặp lệch cấy — không thì «xanh mà không kiểm gì» (vòng 1).
+  const soKhoaNoi = async (cap: Array<[string, string, string]>) => {
+    const ra: string[] = [];
+    let doi = 0;
+    for (const [nhan, khoa, nguon] of cap) {
+      const { rows } = await pool.query(`SELECT DISTINCT originating_system_name AS n FROM media WHERE resource_record_key = $1`, [khoa]);
+      if (rows.length) doi++;
+      for (const r of rows) if (r.n !== nguon) ra.push(`PB4 ảnh ${nhan} khoá nối: media ghi «${r.n}» ≠ «${nguon}»`);
+    }
+    return { ra, doi };
+  };
+  const banThue = TIN.filter((x) => x.kind !== "rent_st");
+  for (const t of banThue) if (!/^S[0-9]{2}$/.test(t.nguon)) lech.push(`PB4 ảnh ${t.listingKey} khoá nối: nguồn «${t.nguon}» không dạng S0x`);
+  const kn = await soKhoaNoi(banThue.map((t) => [t.listingKey, t.khoa, t.nguon]));
+  lech.push(...kn.ra);
+  let doi = kn.doi;
+  if (doi < 1) {
+    // Ba tin đầu trang không có dòng media: đối chiếu trên mẫu tin hiển thị có dòng media (vẫn đi qua API để lấy nguồn).
+    const { rows: mau } = await pool.query(
+      `SELECT DISTINCT m.resource_record_key AS k FROM media m JOIN sale_offers o ON o.offer_id = m.resource_record_key
+        WHERE o.kind IN ('sale', 'rent_lt') ORDER BY 1 LIMIT 20`);
+    const cap: Array<[string, string, string]> = [];
+    for (const r of mau) {
+      const c = await goi(`/v1/listings/${r.k}`);
+      const d = c.than.data as Phan | undefined;
+      if (c.status === 200 && d && !Array.isArray(d)) cap.push([String(r.k), String(r.k), String(d.originatingSystemName ?? "")]);
+    }
+    const k2 = await soKhoaNoi(cap);
+    lech.push(...k2.ra);
+    doi = k2.doi;
   }
+  if (doi < 1) lech.push("PB4 ảnh khoá nối: không đối chiếu được tin nào có dòng media");
+  const { rows: mot } = await pool.query(`SELECT resource_record_key AS k, originating_system_name AS n FROM media WHERE originating_system_name ~ '^S[0-9]{2}$' LIMIT 1`);
+  if (mot[0]) {
+    const sai = (await soKhoaNoi([["cay-lech", String(mot[0].k), mot[0].n === "S98" ? "S97" : "S98"]])).ra;
+    if (sai.length !== 1) lech.push("PB4 ảnh khoá nối: bộ so không bắt được cặp lệch cấy");
+  } else lech.push("PB4 ảnh khoá nối: bảng media không có dòng để cấy cặp lệch");
   assert.equal(so, 4, `PB4-AC-1 số tin assert ≠ 4${lech.length ? `\n${lech.join("\n")}` : ""}`);
   assert.deepEqual(lech, [], `PB4-AC-1 ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
