@@ -14,7 +14,7 @@ const RE_L6 = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}) WARN S03-S�
 const RE_L5B = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}) WARN: Postgres :5433 KHÔNG NGHE/;
 const RE_DB_OK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}) ok — .*\bdb:ok\b/;
 const RE_SYNC = /^sync bắt đầu (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)/;
-const RE_FACTS_OK = /^JOB STEP \[cloud-sync\] bước push-ops-facts mã 0\b/;
+const RE_CS_STEP = /^JOB STEP \[cloud-sync\] bước (\S+) mã (\d+) giây (\d+)/;
 const RE_JOB_FAIL = /^JOB FAIL \[([^\]]+)\]/;
 const RE_JOB_STEP_OK = /^JOB STEP \[([^\]]+)\] bước \S+ mã 0\b/;
 
@@ -169,15 +169,24 @@ export async function docTinHieu(nguon, { bayGio, vachNuoc = {}, docAiCalls, duo
   let factsCuoi = null;
   const cs = doc("cloud-sync", nguon.cloudSync);
   if (cs != null) {
+    // Giờ đẩy = giờ bắt đầu lượt + tổng giây các bước tới hết bước push-ops-facts (dòng bước không có giờ riêng).
     let batDau = null;
+    let giay = 0;
     for (const l of dong(cs)) {
       const m = l.match(RE_SYNC);
       if (m) {
         const luc = new Date(m[1]);
         batDau = truoc(luc) ? luc : null;
+        giay = 0;
         continue;
       }
-      if (batDau && RE_FACTS_OK.test(l)) factsCuoi = batDau;
+      const b = l.match(RE_CS_STEP);
+      if (!batDau || !b) continue;
+      giay += Number(b[3]);
+      if (b[1] === "push-ops-facts" && b[2] === "0") {
+        const day = new Date(batDau.getTime() + giay * 1000);
+        if (truoc(day)) factsCuoi = day;
+      }
     }
   }
 
