@@ -108,3 +108,11 @@ evals:
     paths: [pipeline/**]
     expected: "npm test của pipeline xanh trên DB của riêng lượt, gồm ca cũ của CG9, CG10, CG15 đọc offer_price_rank và project_area_band (hạng hiện có không đổi)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/**]
+    expected: "Suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh. Eval trỏ đúng lệnh suite để khai long_running (GS phán 30/11; suite không có khoá long_running)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
