@@ -1,0 +1,5 @@
+# M5 ngoài vòng, sau vòng 1 (không tính vào verdict) — 2026-11-29T14:23:48Z
+# Cây 77fee6514 (đã commit hồ sơ r1), tạm dời s4-args-r1.json ra khỏi thư mục hồ sơ, chạy: node _acceptance/soat-ten-nguon-data-api-moc-doc-lap/probes/pham-vi.mjs → exit 0
+
+chieu-do: pha-tep, pha-ten, pha-them, pha-ci — bốn ô cấy đều ra đúng
+pham-vi: nền 48ec70352; 18 tệp đổi, đều trong ranh giới; khoá config chỉ pb21*; PB5-AC-1..3 xanh không DB (pass 12); 18 tệp đổi 0 chuỗi tên nguồn thật; CI job scripts có PostGIS :5433, chạy scripts/*.test.mjs, không bỏ ca PB5-AC-4
