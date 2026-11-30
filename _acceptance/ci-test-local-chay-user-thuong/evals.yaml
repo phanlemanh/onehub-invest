@@ -32,5 +32,5 @@ evals:
     cmd: config:executors.script.ht53_ci_app
     long_running: 40
     paths: [scripts/ci-test-local.mjs]
-    expected: "exit 0; dòng 'ok   job app: exit 0 · … · test N/M · bỏ qua 11' (không 'FAIL job app'), 'ok   job app: tập ca bỏ qua khớp scripts/ci-bo-qua.json', dòng cuối 'ci-test-local sach: PASS'; log job app có dòng dương '✔ QV-AC-5 zalo: việc xong → 1 dòng' (ca đã chạy và đạt) và không có '✖ QV-AC-5'; tên ca QV-AC-5 không nằm trong tập ca bỏ qua của lượt"
+    expected: "exit 0; dòng 'ok   job app: exit 0 · … · test N/M · bỏ qua 11' (không 'FAIL job app'), 'ok   job app: tập ca bỏ qua khớp scripts/ci-bo-qua.json', dòng cuối 'ci-test-local sach: PASS'; log job app (tệp .acceptance-runs/ci-test-module/local/sach-app.log mà lệnh ghi) có dòng dương '✔ QV-AC-5 zalo: việc xong → 1 dòng' (ca đã chạy và đạt) và không có '✖ QV-AC-5'; tên ca QV-AC-5 không nằm trong tập ca bỏ qua của lượt"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
