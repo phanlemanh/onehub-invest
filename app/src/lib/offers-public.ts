@@ -234,6 +234,17 @@ export async function countDealOffers(marketId: string | null, f: OfferFilters):
   return rows[0]?.n ?? 0;
 }
 
+/** Số tin hiện công khai mang tên dự án với cùng bộ lọc (AC-11) — cùng phép nối tên của trang; phép đo số trên màn dùng. */
+export async function countProjectNamedOffers(marketId: string | null, f: OfferFilters): Promise<number> {
+  const { where, params } = whereOf(marketId, f);
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id ${PROJECT_JOIN}
+     WHERE ${where} AND NULLIF(btrim(hpn.name), '') IS NOT NULL`,
+    params,
+  );
+  return rows[0]?.n ?? 0;
+}
+
 /**
  * Một trang tin rao của thị trường (hoặc toàn bộ khi `marketId` null). `total`, `withPhone` tính trên cả tập lọc.
  * Hồ sơ e4b-danh-sach-tin-nhanh: rút khoá của trang trước, total theo hàm cửa sổ trên cùng lượt quét, đếm tên chỉ cho người
