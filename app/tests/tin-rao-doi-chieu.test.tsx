@@ -47,6 +47,55 @@ async function tinMangDinhDanh(c: pg.Client, kind: string, tokens: unknown[]) {
   return rows as { offer_id: string; area_id: string; parent_id: string }[]
 }
 
+// ---- tin-rao-doi-chieu-mot-anh-chup (HT52): hai phép đếm của E4b đọc CÙNG một ảnh chụp ----
+// Đếm độc lập chạy trên client c, getPublicOffers chạy trên pool của app — hai kết nối, hai thời điểm. DB máy thu đang sống:
+// một lượt nạp ghi sale_offers chen giữa hai câu là lệch một dòng mà mã không sai (S4 HT48 vòng 2: 56861 so với 56862). Hàm
+// dưới mở MỘT giao dịch REPEATABLE READ READ ONLY trên c và trỏ pool.query vào c trong lúc so: mọi câu (của thước và của
+// getPublicOffers) đọc cùng ảnh chụp. Một kết nối nên không có chờ chéo giữa c và pool (lý do cũ của «không mở giao dịch»);
+// giao dịch chỉ ôm một cặp đếm nên khoá đọc nhả sau vài giây, không giữ khoá dài trên DB chung.
+type DemDoc = { total: number; co_so: number }
+const CAU_DEM = `SELECT count(*)::int AS total, count(o.seller_phone)::int AS co_so FROM sale_offers o JOIN areas a ON a.id = o.area_id
+  WHERE ${HIEN} AND (a.id = $2 OR a.parent_id = $2)`
+type PoolQuery = { query: unknown }
+
+// Trần của ảnh chụp: chờ khoá 30 giây, mỗi câu 60 giây, cả cặp đếm dưới TRAN_ANH_MS — ảnh chụp không được ôm khoá đọc lâu
+// trên DB chung (lớp sự cố SLT-DC: giao dịch dài trên :5433 làm lượt nạp bỏ bước).
+const TRAN_ANH_MS = 60_000
+type MucCoLap = "REPEATABLE READ" | "READ COMMITTED"
+
+/** Chạy `fn` trong một giao dịch READ ONLY mức `muc` (mặc định REPEATABLE READ) trên `c`, pool của app trỏ vào `c`; trả pool
+ *  và kết thúc giao dịch kể cả khi `fn` ném. `muc` READ COMMITTED chỉ dành cho ca chiều đỏ. */
+async function cungAnhChup<T>(c: pg.Client, fn: () => Promise<T>, muc: MucCoLap = "REPEATABLE READ"): Promise<T> {
+  const goc = (pool as unknown as PoolQuery).query
+  await c.query(`BEGIN ISOLATION LEVEL ${muc} READ ONLY`)
+  await c.query("SET LOCAL lock_timeout = '30s'")
+  await c.query("SET LOCAL statement_timeout = '60s'")
+  ;(pool as unknown as PoolQuery).query = c.query.bind(c)
+  try {
+    return await fn()
+  } finally {
+    ;(pool as unknown as PoolQuery).query = goc
+    await c.query("ROLLBACK")
+  }
+}
+
+/** So total và withPhone của đường đọc công khai với đếm độc lập, cả hai trên cùng ảnh chụp. `cauDem` thay câu đếm (ca chiều
+ *  đỏ), `giua` chạy giữa hai phép đếm (ca ghi chen). Phép so là bằng tuyệt đối. */
+async function doiChieuDem(c: pg.Client, tt: string, kind: string, o: { cauDem?: string; giua?: () => Promise<void>; muc?: MucCoLap } = {}) {
+  const t0 = performance.now()
+  const kq = await cungAnhChup(c, async () => {
+    const { rows: [doc] } = await c.query<DemDoc>(o.cauDem ?? CAU_DEM, [kind, tt])
+    if (o.giua) await o.giua()
+    const dau = await getPublicOffers(tt, filters(`kind=${kind}`))
+    assert.equal(dau.total, doc.total, `${tt} ${kind}: total lệch đếm độc lập`)
+    assert.equal(dau.withPhone, doc.co_so, `${tt} ${kind}: withPhone lệch đếm độc lập`)
+    return { doc, dau: { total: dau.total, withPhone: dau.withPhone } }
+  }, o.muc)
+  const ms = performance.now() - t0
+  assert.ok(ms < TRAN_ANH_MS, `ANH CHUP QUA LAU ${tt} ${kind}: ${ms.toFixed(0)} ms`)
+  return { ...kq, ms }
+}
+
 test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có dữ liệu thu" : false, timeout: 300_000 }, async () => {
   const c = new pg.Client({ connectionString: DB })
   try {
@@ -59,8 +108,8 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
     process.exit(1)
   }
   try {
-    // Không mở giao dịch: c giữ khoá đọc trong lúc chờ pool.query, DDL xếp hàng giữa hai bên thì cả ba treo và Postgres không
-    // thấy deadlock. Từng câu tự nhả khoá; READ ONLY đặt theo phiên.
+    // Ngoài cặp đếm không mở giao dịch: c giữ khoá đọc trong lúc chờ pool.query, DDL xếp hàng giữa hai bên thì cả ba treo và
+    // Postgres không thấy deadlock. Cặp đếm đi qua doiChieuDem (một kết nối, một ảnh chụp). READ ONLY đặt theo phiên.
     await c.query(LOCK_TIMEOUT)
     await c.query("SET default_transaction_read_only = on")
     const { entries, tokens } = await napDanhSachChe(c)
@@ -69,15 +118,8 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
 
     for (const tt of THI_TRUONG) {
       for (const kind of LOAI) {
-        const dk = `${HIEN} AND (a.id = $2 OR a.parent_id = $2)`
-        const { rows: [doc] } = await c.query(
-          `SELECT count(*)::int AS total, count(o.seller_phone)::int AS co_so FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${dk}`,
-          [kind, tt],
-        )
-        const dau = await getPublicOffers(tt, filters(`kind=${kind}`))
-        assert.equal(dau.total, doc.total, `${tt} ${kind}: total lệch đếm độc lập`)
-        assert.equal(dau.withPhone, doc.co_so, `${tt} ${kind}: withPhone lệch đếm độc lập`)
-        console.log(`${tt} ${kind}: total ${doc.total} · có số ${doc.co_so}`)
+        const { doc, ms } = await doiChieuDem(c, tt, kind)
+        console.log(`${tt} ${kind}: total ${doc.total} · có số ${doc.co_so} · ảnh chụp ${ms.toFixed(0)} ms`)
 
         // Duyệt tới trần.
         const gap: PublicOffer[] = []
@@ -359,4 +401,158 @@ test("ca-doi-chieu: thước nạp qua hàm chung khớp sản phẩm trên dòn
     await c.query("ROLLBACK").catch(() => {})
     await c.end()
   }
+})
+
+// ---- tin-rao-doi-chieu-mot-anh-chup (HT52): ca «TRMA-AC-n» trên DB thử (ghi tin thử đã commit — không bao giờ trên DB chung) ----
+// Executor riêng tir_mot_anh chạy trên cụm PostGIS dùng một lần (db-thu.sh --chay-trong), xoá cả cụm khi lệnh dừng — nên ca
+// không dọn tin thử (field_assertions chỉ thêm, không xoá). Bộ app chung bỏ qua: tin thử commit thật sẽ làm lệch phép đếm
+// của tệp khác chạy song song trên cùng DB lượt.
+const TRMA_SKIP = DB_THU || boQuaTrongSuiteChung("tir_mot_anh")
+const TRMA = `trma_${process.pid}`
+const KV = `${TRMA}_kv` // thị trường thử riêng: tin thử không chạm đếm của thị trường thật
+
+/** Ghi một tin thử hiện trên thị trường thử/sale bằng kết nối RIÊNG và commit — đúng hình dạng một lượt nạp chen giữa hai câu. */
+async function ghiChenMotTin(duoi: string) {
+  const w = new pg.Client({ connectionString: DB })
+  await w.connect()
+  try {
+    const id = `${TRMA}_${duoi}`, post = `${TRMA}_p_${duoi}`
+    await w.query("BEGIN")
+    await w.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ($1, 'market', 'Thị trường thử TRMA', 'vn') ON CONFLICT (id) DO NOTHING`, [KV])
+    await w.query(
+      `INSERT INTO sale_offer_records (offer_id, originating_system_key, source, kind, price_vnd, area_m2, price_perm2, confidence, first_seen, last_seen, n_reposts, post_ids, area_id, seller_name, seller_phone)
+       VALUES ($1, $2, 'S03', 'sale', 3e9, 60, 5e7, 'medium', now(), now(), 1, $3, $4, 'Người bán thử', '+84900000000')`, [id, post, [post], KV])
+    await w.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, observed_at)
+                   VALUES ($1, 'property_type', 'apartment', 'fact', 'source_field', 'test-trma', NULL, now())`, [`S03:${post}`])
+    // Cụm dùng một lần dựng từ migration chưa có mốc cắt chuyển phân xử (PL15): gieo đúng một dòng mốc như ca-doi-chieu.
+    await w.query(`INSERT INTO ops_audit (actor, action, detail) SELECT 'test:app', 'phat-bieu:cat-chuyen', '{}'::jsonb
+                   WHERE NOT EXISTS (SELECT 1 FROM ops_audit WHERE action = 'phat-bieu:cat-chuyen')`)
+    await w.query("SELECT resolve_offer_fields($1)", [[id]])
+    await w.query("COMMIT")
+    return id
+  } finally {
+    await w.end()
+  }
+}
+async function noiThu() {
+  const c = new pg.Client({ connectionString: DB })
+  await c.connect()
+  await c.query(LOCK_TIMEOUT)
+  return c
+}
+/** Cách đọc trước HT52 (giữ để đối chứng): đếm trên c ngoài giao dịch, getPublicOffers trên pool thật. */
+async function doiChieuKhongAnh(c: pg.Client, tt: string, kind: string, giua: () => Promise<void>) {
+  const { rows: [doc] } = await c.query<DemDoc>(CAU_DEM, [kind, tt])
+  await giua()
+  const dau = await getPublicOffers(tt, filters(`kind=${kind}`))
+  return { total: dau.total - doc.total, withPhone: dau.withPhone - doc.co_so }
+}
+
+test("TRMA-AC-1 ghi chen giữa hai phép đếm: cùng ảnh chụp thì không lệch; cách đọc cũ lệch đúng 1", { skip: TRMA_SKIP, timeout: 120_000 }, async () => {
+  const c = await noiThu()
+  try {
+    // Đối chứng dương: tái hiện đúng vết đỏ của S4 HT48 vòng 2 — cách cũ thấy tin chen giữa ở một phép đếm mà không ở phép kia.
+    assert.deepEqual(await doiChieuKhongAnh(c, KV, "sale", () => ghiChenMotTin("cu").then(() => {})), { total: 1, withPhone: 1 }, "đối chứng: cách cũ phải lệch đúng 1 ở cả total và withPhone khi có ghi chen (tin thử có số), không thì ca này không phân biệt được")
+    // Chiều đỏ tự động: cùng ghi chen, giao dịch READ COMMITTED (không ảnh chụp) thì doiChieuDem ném đúng thông điệp ghim.
+    await assert.rejects(doiChieuDem(c, KV, "sale", { muc: "READ COMMITTED", giua: () => ghiChenMotTin("rc").then(() => {}) }), /_kv sale: total lệch đếm độc lập/)
+    // Ca sửa: cùng ghi chen, cả hai phép đếm đọc ảnh chụp trước lúc ghi.
+    const r = await doiChieuDem(c, KV, "sale", { giua: () => ghiChenMotTin("moi").then(() => {}) })
+    assert.equal(r.dau.total, r.doc.total, "cùng ảnh chụp mà total vẫn lệch")
+    assert.equal(r.dau.withPhone, r.doc.co_so, "cùng ảnh chụp mà withPhone vẫn lệch")
+    // Sau giao dịch, tin ghi chen hiện ở cả hai đường: ảnh chụp chỉ giữ trong giao dịch.
+    const sau = await doiChieuDem(c, KV, "sale")
+    assert.equal(sau.doc.total, r.doc.total + 1, "ra khỏi giao dịch mà không thấy tin ghi chen đã commit")
+    assert.equal(sau.doc.co_so, r.doc.co_so + 1, "ra khỏi giao dịch mà withPhone không thấy tin có số")
+  } finally {
+    await c.end()
+  }
+})
+
+test("TRMA-AC-2 lệch thật một dòng vẫn đỏ, thông điệp ghim", { skip: TRMA_SKIP, timeout: 120_000 }, async () => {
+  const c = await noiThu()
+  try {
+    // Xanh trên cùng fixture: câu đếm chuẩn khớp đường đọc công khai.
+    await doiChieuDem(c, KV, "sale")
+    // Đỏ: câu đếm bỏ đúng một tin đang hiện (tin thử đã commit) — lệch thật một dòng phải ném, phép so không nới.
+    const id = await ghiChenMotTin("lech")
+    const thieuMot = `${CAU_DEM} AND o.offer_id <> '${id}'`
+    await assert.rejects(doiChieuDem(c, KV, "sale", { cauDem: thieuMot }), (e: Error & { actual?: number; expected?: number }) => {
+      assert.match(e.message, /_kv sale: total lệch đếm độc lập/)
+      assert.equal(Number(e.actual) - Number(e.expected), 1, "lệch phải đúng một dòng")
+      return true
+    })
+    // Đỏ ở nhánh withPhone: câu đếm có số bỏ đúng tin ấy, total giữ nguyên.
+    const thieuMotSo = CAU_DEM.replace("count(o.seller_phone)::int", `count(o.seller_phone) FILTER (WHERE o.offer_id <> '${id}')::int`)
+    assert.notEqual(thieuMotSo, CAU_DEM, "đột biến câu đếm có số không áp được")
+    await assert.rejects(doiChieuDem(c, KV, "sale", { cauDem: thieuMotSo }), (e: Error & { actual?: number; expected?: number }) => {
+      assert.match(e.message, /_kv sale: withPhone lệch đếm độc lập/)
+      assert.equal(Number(e.actual) - Number(e.expected), 1, "lệch withPhone phải đúng một dòng")
+      return true
+    })
+  } finally {
+    await c.end()
+  }
+})
+
+test("TRMA-AC-3 giao dịch chỉ đọc và ngắn: ghi bị từ chối; xong hay ném đều trả pool và ra khỏi giao dịch", { skip: TRMA_SKIP, timeout: 120_000 }, async () => {
+  const c = await noiThu()
+  const goc = (pool as unknown as PoolQuery).query
+  const ngoaiGiaoDich = async () => (await c.query("SELECT current_setting('transaction_isolation') AS m")).rows[0].m
+  try {
+    await assert.rejects(
+      cungAnhChup(c, () => c.query(`DELETE FROM sale_offer_records WHERE offer_id = 'khong-co'`)),
+      (e: Error & { code?: string }) => e.code === "25006",
+      "ghi trong ảnh chụp phải bị từ chối READ ONLY (25006)",
+    )
+    assert.equal((pool as unknown as PoolQuery).query, goc, "ném rồi mà pool không về gốc")
+    assert.equal(await ngoaiGiaoDich(), "read committed", "ném rồi mà client còn trong giao dịch")
+    await cungAnhChup(c, async () => {
+      assert.notEqual((pool as unknown as PoolQuery).query, goc, "trong ảnh chụp pool phải trỏ vào client")
+      assert.equal((await c.query("SELECT current_setting('transaction_isolation') AS m")).rows[0].m, "repeatable read")
+      assert.equal((await c.query("SHOW lock_timeout")).rows[0].lock_timeout, "30s", "ảnh chụp thiếu trần chờ khoá")
+      assert.equal((await c.query("SHOW statement_timeout")).rows[0].statement_timeout, "1min", "ảnh chụp thiếu trần mỗi câu")
+    })
+    assert.equal((pool as unknown as PoolQuery).query, goc, "xong rồi mà pool không về gốc")
+    assert.equal(await ngoaiGiaoDich(), "read committed", "xong rồi mà client còn trong giao dịch")
+  } finally {
+    ;(pool as unknown as PoolQuery).query = goc
+    await c.end()
+  }
+})
+
+/** Thân ca E4b trong mã nguồn (từ dòng test tới dòng kết ca). */
+function thanE4b(src: string) {
+  const dau = src.indexOf('test("E4b đối chiếu DB máy thu"')
+  const cuoi = src.indexOf("\n})\n", dau)
+  if (dau < 0 || cuoi < 0) throw new Error("KHONG CAT DUOC ca E4b")
+  return src.slice(dau, cuoi)
+}
+function kiemE4bQuaAnhChup(than: string) {
+  if (!than.includes("await doiChieuDem(c, tt, kind)") || /getPublicOffers\(tt, filters\(`kind=\$\{kind\}`\)\)/.test(than))
+    throw new Error("E4B KHONG QUA ANH CHUP: cặp đếm của E4b không đi qua doiChieuDem")
+}
+
+test("TRMA-AC-4 ca E4b so cặp đếm qua doiChieuDem, không còn bản đếm hai kết nối; bản phá đỏ E4B KHONG QUA ANH CHUP", () => {
+  const than = thanE4b(readFileSync(import.meta.filename, "utf8"))
+  kiemE4bQuaAnhChup(than)
+  const pha = than.replace("const { doc, ms } = await doiChieuDem(c, tt, kind)", "const dau = await getPublicOffers(tt, filters(`kind=${kind}`))")
+  assert.notEqual(pha, than, "đột biến không áp được")
+  assert.throws(() => kiemE4bQuaAnhChup(pha), /E4B KHONG QUA ANH CHUP/)
+  assert.throws(() => thanE4b("không có ca"), /KHONG CAT DUOC/)
+})
+
+/** Rào DB thử của các ca ghi (cùng mẫu với DB_THU): chỉ tên dạng oneinvest_<…> mới được ghi tin thử. */
+const laDbThu = (url: string) => /\/oneinvest_[a-z0-9_]+$/.test(url)
+
+test("TRMA-AC-5 rào DB thử: DB chung và DB máy thu bị chặn, DB lượt và cụm dùng một lần được ghi; mẫu trùng với DB_THU", () => {
+  const BANG: [string, boolean][] = [
+    ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest", false],
+    ["postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest", false],
+    ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_trma", true],
+    ["postgres://oneinvest:oneinvest@127.0.0.1:61234/oneinvest_suite_trma", true],
+    ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_app", true],
+  ]
+  for (const [url, mong] of BANG) assert.equal(laDbThu(url), mong, `rào sai cho ${url.replace(/^.*@/, "")}`)
+  assert.equal(laDbThu(DB), DB_THU === false, "rào của ca khác mẫu với DB_THU của tệp")
+  assert.match(String(TRMA_SKIP || ""), DB_THU ? /cần DATABASE_URL trỏ DB thử/ : /^(chạy riêng qua executor tir_mot_anh)?$/)
 })
