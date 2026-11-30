@@ -1390,7 +1390,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       4. MSV tách thành **MSV1** báo động (thêm HT27, HT48, HT49) và **MSV2** tin lên màn nhanh (gộp TT1–TT4, HT10).
       5. Hai mốc mới: **MSA** khách API (đóng ở PB18) và **MSB** danh bạ môi giới (nhận PB19, EN3).
       6. Cổng Đáng: build cho HT32, HT51 (gộp lệnh test trùng), VH1 và DA75 (bí danh toà còn thiếu).
-      7. Ký gom 25 hàng đã máy-thông trên một bảng; PL39, PL41 viết lại bằng chứng theo lượt ghim lại đã xanh trước khi vào bảng.
+      7. Ký gom các hàng đã máy-thông trên một bảng: `docs/plan/bang-ky-gom-3011.md`, 23 hồ sơ xanh-sạch. Khi dựng bảng mới
+         thấy PL39 và PL41 đã có chữ ký từ 26–27/11 (verdict BLOCKED giữ nguyên theo luật ký trên cạnh gãy), nên hai hồ sơ này
+         không vào bảng. Kit đã xếp 23 hàng ở ô «Đã giao»; chữ ký chỉ đóng cửa veto, không đổi số hàng mở.
     - **Dọn kèm:** 23 hàng nền cũ chưa động từ hai tuần sang chân trời, mỗi hàng có điều kiện mở lại; PB1 đóng vì đã phủ bởi
       PB8 và PB21. Bốn hồ sơ nháp T1 (ON1, TV0, CI1, CI3) và PL31b ở lại hàng: đóng hồ sơ cần dòng nghỉ kèm chữ ký người, và
       PL34 đã giao còn đứng trên PL31b.
