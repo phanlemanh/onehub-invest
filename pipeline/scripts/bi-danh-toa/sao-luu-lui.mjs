@@ -6,7 +6,7 @@
 //   node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --so <tệp.json>        # chỉ đọc; lệch → thoát 1 «lech tap sau lui: N»
 //   node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --lui <tệp.json>       # ghi
 // DATABASE_URL chọn DB (mặc định DB máy thu). Tệp sao lưu ghi DB nguồn; --lui từ chối tệp của DB khác (thoát 4).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -62,4 +62,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });

@@ -4,7 +4,7 @@
 // tin OP1 ghi H2 gắn toà ≥ 70, OP1 và GP gắn toà không giảm. Chỉ in số đếm và mã tin; không in chữ bài.
 //   node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc [--mau 30 [--ra <tệp>]] [--lech-toa] [--roi-vung] [--bo-he]
 // Chiều đỏ: --lech-toa đổi toà của một tin trong kết quả, --roi-vung bỏ vùng của một tin OP1, --bo-he chạy không hệ dự án con.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -144,4 +144,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });
