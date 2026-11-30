@@ -14,7 +14,7 @@
  * docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-design.md.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -326,6 +326,6 @@ function thoat2(lyDo) {
   process.exitCode = 2;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => thoat2(`lỗi không lường (${e?.code ?? e?.name ?? "?"})`));
 }
