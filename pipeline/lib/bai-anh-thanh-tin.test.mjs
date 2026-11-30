@@ -191,6 +191,31 @@ test("xetBaiAnh: cùng khoá gom với một bài chữ cũng là trung-tin-chu"
   assert.equal(r2.so[0].reason, "trung-tin-chu");
 });
 
+// AC-5 ô «neo-khac-nguoi» (S4 vòng 2): A đăng bộ ảnh trước nên là người neo; B đăng lại đúng bộ ảnh đó và có tin chữ riêng cho căn ấy.
+// Bài của B phải đụng tin chữ của B dù tin gộp mang người A. Cùng ô với itest (MA_TRAN_AC5), ở đây chạy lõi thuần.
+const dauVaoNeoKhacNguoi = () => ({
+  posts: [baiAnh("neo", "2026-11-16T01:00:00Z", "sA"), baiAnh("b", "2026-11-16T03:00:00Z", "sB")],
+  parsed: [chu("cB", { confidence: "medium", post: { post_id: "cB", sender_id: "sB", posted_at: VN("2026-11-10T00:00:00Z") } })],
+  nhan: [nhanBai(1, "neo")], tep: new Map([["neo", ["h"]], ["b", ["h"]]]), fromDate: null,
+});
+const ketQuaNeoKhacNguoi = (xet) => Object.fromEntries(xet(dauVaoNeoKhacNguoi()).so.map((s) => [s.post_id, s.reason ?? s.outcome]));
+
+test("GT9-AC-5 ô neo-khac-nguoi: người neo A, bài ảnh của B, B có tin chữ cùng căn → bài B trung-tin-chu, bài A vẫn thành tin", () => {
+  assert.deepEqual(ketQuaNeoKhacNguoi(xetBaiAnh), { neo: "accepted", b: "trung-tin-chu" }, "GT9-AC-5 ô neo-khac-nguoi (sender_id thật)");
+  // Đối chứng AC-4: B không có tin chữ thì bài B vẫn gộp vào tin của người neo A.
+  const vao = dauVaoNeoKhacNguoi();
+  const r = xetBaiAnh({ ...vao, parsed: [] });
+  assert.deepEqual(r.so.map((s) => s.outcome), ["accepted", "accepted"], "GT9-AC-4 đối chứng: không có tin chữ của B thì cả hai bài nhận");
+  assert.ok(r.parsed.every((p) => p.post.sender_id === "sA"), "GT9-AC-4 đối chứng: tin gộp mang người neo A");
+});
+
+test("GT9-AC-5 đột biến bỏ vế so người đăng thật trên bản sao lib: ô neo-khac-nguoi đổi", async () => {
+  const m = await banSaoMoDun(LIB, "p.sender_id ?? senderId]", "senderId]");
+  const pha = ketQuaNeoKhacNguoi(m.xetBaiAnh);
+  assert.notEqual(pha.b, "trung-tin-chu", "GT9-AC-5 đột biến bo-so-nguoi-that: ô neo-khac-nguoi vẫn trung-tin-chu — đột biến không bắt được");
+  assert.deepEqual(pha, { neo: "accepted", b: "accepted" }, "GT9-AC-5 đột biến bo-so-nguoi-that: ô neo-khac-nguoi phải thành accepted, ô khác giữ nguyên");
+});
+
 test("xetBaiAnh: media_files hỏng hay thiếu sha → bài chỉ dùng nhãn riêng (Review Focus 4)", () => {
   const posts = [baiAnh("a1", "2026-11-16T01:00:00Z"), baiAnh("b", "2026-11-16T02:00:00Z", "s2")];
   const r = xetBaiAnh({ posts, parsed: [], nhan: [nhanBai(1, "a1")], tep: new Map([["a1", []], ["b", []]]), fromDate: null });

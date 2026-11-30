@@ -8,6 +8,7 @@ import { test, before, after } from "node:test";
 import pg from "pg";
 
 import { runTransformZalo } from "../transform-zalo.mjs";
+import { baiAnhThanhBaiDoc } from "../lib/bai-anh-thanh-tin.mjs";
 import { localReadSql, locTinAnh } from "../sync-cloud.mjs";
 import { BAI_PHU_TEP_CHUNG, LUAT_AC3, MA_TRAN_AC3, TU_NGAY_AC3, oNhan } from "./fixtures/bai-anh-ma-tran-ac3.mjs";
 import { banSaoMoDun } from "./fixtures/ban-sao-mo-dun.mjs";
@@ -231,16 +232,54 @@ test("GT9-AC-3 ma trận viết trước qua transform: ô chặn không thành 
   });
 });
 
+/**
+ * Một lượt AC-3 trong savepoint với móc `docBaiAnh` (lib thật hay bản gỡ luật). Sổ được chụp ngay sau móc, trước bước ghi tin: gỡ một
+ * luật có thể cho ô lọt tới bước ghi với giá trị mà bảng tin không nhận (gỡ thieu-loai → kind rỗng → 23502 NOT NULL), lượt dừng ở
+ * ràng buộc mà vẫn đọc được kết quả từng ô trên sổ. Lỗi không phải ràng buộc (lớp 23) hay lỗi trước khi sổ được chụp thì ném lại.
+ * @returns {{ so: Map<string, string>, du: Map<string, string|null>|null, loi: Error|null }} `so`: mã lý do hay «accepted» theo sổ;
+ *   `du`: kết quả đủ như ketQuaBai (có tin sống hay không), null khi lượt dừng ở ràng buộc.
+ */
+async function luotAc3(baiCua, docBaiAnh) {
+  let chup = null;
+  const moc = async (client, vao) => {
+    const r = await docBaiAnh(client, vao);
+    chup = new Map((await client.query("SELECT post_id, outcome, reason FROM s03_image_post_reads WHERE post_id = ANY($1::text[])",
+      [[...baiCua.values()]])).rows.map((x) => [x.post_id, x]));
+    return r;
+  };
+  return thuRoiLui(async () => {
+    let loi = null;
+    try { await nap({ docBaiAnh: moc }); } catch (e) { loi = e; }
+    const db = loi?.code ? loi : loi?.cause;
+    if (loi && !(chup && typeof db?.code === "string" && db.code.startsWith("23"))) throw loi;
+    const so = new Map(MA_TRAN_AC3.map((o) => {
+      const s = chup.get(baiCua.get(o.id));
+      return [o.id, !s ? "khong-xet" : s.outcome === "accepted" ? "accepted" : s.reason];
+    }));
+    // Sau lỗi, giao dịch hỏng tới khi lùi savepoint: không đọc kho tin.
+    const du = loi ? null : await ketQuaAc3(baiCua);
+    return { so, du, loi: db ?? null };
+  });
+}
+
 test("GT9-AC-3 gỡ từng luật chặn trên bản sao lib, chạy qua transform: đúng các ô mang mã đó đổi kết quả", async () => {
   await ca(async () => {
     const { baiCua } = await cayAc3();
-    const lanh = await thuRoiLui(async () => { await nap(); return ketQuaAc3(baiCua); });
+    const lanh = await luotAc3(baiCua, baiAnhThanhBaiDoc);
+    assert.equal(lanh.loi, null, "GT9-AC-3 vật lành: lượt nạp với lib thật phải chạy xong");
     for (const [r, cu, moi] of LUAT_AC3) {
       const m = await banSaoMoDun(LIB, cu, moi);
-      const pha = await thuRoiLui(async () => { await nap({ docBaiAnh: m.baiAnhThanhBaiDoc }); return ketQuaAc3(baiCua); });
-      const doi = MA_TRAN_AC3.filter((o) => pha.get(o.id) !== lanh.get(o.id)).map((o) => o.id);
+      const pha = await luotAc3(baiCua, m.baiAnhThanhBaiDoc);
       const muon = MA_TRAN_AC3.filter((o) => o.ly_do === r).map((o) => o.id);
-      assert.deepEqual(doi, muon, `GT9-AC-3 bỏ luật ${r}: ô đổi [${doi}] phải đúng các ô mang mã ${r} [${muon}]`);
+      // Lượt dừng ở ràng buộc: so trên sổ (lượt lành quy về cùng mức sổ); dòng hỏng phải thuộc một ô mang mã của luật bị gỡ.
+      const [a, b] = pha.du ? [lanh.du, pha.du] : [lanh.so, pha.so];
+      const doi = MA_TRAN_AC3.filter((o) => b.get(o.id) !== a.get(o.id)).map((o) => o.id);
+      const dung = pha.loi ? ` — lượt ghi dừng ở ràng buộc ${pha.loi.code} (${pha.loi.column ?? pha.loi.constraint ?? "?"}) vì ô mang mã ${r} lọt tới bước ghi tin` : "";
+      assert.deepEqual(doi, muon, `GT9-AC-3 bỏ luật ${r}: ô đổi [${doi}] phải đúng các ô mang mã ${r} [${muon}]${dung}`);
+      if (pha.loi) {
+        const cuaO = muon.filter((id) => new RegExp(`${baiCua.get(id)}(?![0-9])`).test(pha.loi.detail ?? ""));
+        assert.ok(cuaO.length > 0, `GT9-AC-3 bỏ luật ${r}: lượt ghi dừng ở ràng buộc ${pha.loi.code} nhưng dòng hỏng không thuộc ô mang mã ${r} [${muon}]: ${pha.loi.detail}`);
+      }
     }
   });
 });
@@ -280,11 +319,14 @@ test("GT9-AC-4 năm bài cùng tệp của hai người, một bài mang nhãn: 
 
 // AC-5: ma trận viết trước. Tin chữ: người s_gt9_ac5, SĐT 0912345678, bán 900 triệu, 70 m², 2 PN. Giá nền dưới 1 tỷ để ô «khác loại»
 // có cùng giá mà không thành giá thuê phi lý: chỉ loại tin khác. Mỗi ô một bài ảnh ở nhóm khác (không ghép vào bài chữ theo cửa sổ).
-// `cot` là cột mà ô đo, nêu trong thông điệp. Ba ô trùng không sinh tin, sổ ghi trung-tin-chu; bốn ô không trùng thành tin riêng.
+// `cot` là cột mà ô đo, nêu trong thông điệp. Bốn ô trùng không sinh tin, sổ ghi trung-tin-chu; bốn ô không trùng thành tin riêng.
+// Ô «neo-khac-nguoi» (S4 vòng 2): bài neo của người khác (s_gt9_ac5_neo) đăng trước cùng tệp nên tin gộp mang người neo (AC-4);
+// bài của ô do chính người có tin chữ đăng, phải đụng tin chữ của người đăng thật dù người neo không có tin chữ nào.
 const MA_TRAN_AC5 = [
   { id: "trung-cung-nguoi", trung: true, cot: "seller_ref", sender: "s_gt9_ac5", ghi: { price_min_vnd: 905_000_000 } },
   { id: "trung-cung-sdt", trung: true, cot: "seller_phone", sender: "s_gt9_ac5_sdt", ghi: { price_min_vnd: 900_000_000, seller_phone: "0912345678" } },
   { id: "trung-cung-khoa-gom", trung: true, cot: "repostKey", sender: "s_gt9_ac5", ghi: { price_min_vnd: 900_000_000 } },
+  { id: "neo-khac-nguoi", trung: true, cot: "sender_id thật", sender: "s_gt9_ac5", neo: "s_gt9_ac5_neo", ghi: { price_min_vnd: 900_000_000 } },
   { id: "khac-gia", trung: false, cot: "price_vnd", sender: "s_gt9_ac5", ghi: { price_min_vnd: 950_000_000 } },
   { id: "khac-loai", trung: false, cot: "kind", sender: "s_gt9_ac5", ghi: { kind: "rent_lt", price_min_vnd: 900_000_000 } },
   { id: "khac-phong", trung: false, cot: "bedrooms", sender: "s_gt9_ac5", ghi: { price_min_vnd: 900_000_000, bedrooms: 3 } },
@@ -297,13 +339,18 @@ const DOT_BIEN_AC5 = [
   ["bo-so-so-phong", "return doc.bedrooms == null || c.bedrooms == null || c.bedrooms === doc.bedrooms;", "return true;", ["khac-phong"]],
   ["bo-so-loai", "if (!cungNguoi || c.kind !== doc.kind || !c.priceVnd) return false;", "if (!cungNguoi || !c.priceVnd) return false;", ["khac-loai"]],
   ["bo-so-sdt", " || (nguoi.phone && (c.phones ?? []).includes(nguoi.phone))", "", ["trung-cung-sdt"]],
+  // Chỉ so theo người neo: bài của người có tin chữ, mang bộ ảnh người khác đăng trước, lọt thành tin gộp vào tin của người neo.
+  ["bo-so-nguoi-that", "p.sender_id ?? senderId]", "senderId]", ["neo-khac-nguoi"]],
 ];
 
 async function cayAc5() {
   const chu = await bai({ text: "Bán căn 2PN 70m2 giá 900 triệu lh 0912345678", sender: "s_gt9_ac5", at: "2026-11-14T03:00:00Z" });
   const baiCua = new Map();
   for (const [i, o] of MA_TRAN_AC5.entries()) {
-    const p = await bai({ sender: o.sender, at: `2026-11-16T0${i + 1}:00:00Z`, nhom: "g_gt9_khac", anh: [`h_gt9_ac5_${i}`] });
+    const tep = `h_gt9_ac5_${i}`;
+    // Bài neo đăng trước bài của ô một giờ, cùng tệp, cùng nội dung nhãn: người neo của nhãn là người đăng bài neo.
+    if (o.neo) await nhanO(await bai({ sender: o.neo, at: `2026-11-16T0${i}:00:00Z`, nhom: "g_gt9_khac", anh: [tep] }), oNhan(o.ghi));
+    const p = await bai({ sender: o.sender, at: `2026-11-16T0${i + 1}:00:00Z`, nhom: "g_gt9_khac", anh: [tep] });
     baiCua.set(o.id, p);
     await nhanO(p, oNhan(o.ghi));
   }
@@ -311,7 +358,7 @@ async function cayAc5() {
 }
 const ketQuaAc5 = async (baiCua) => new Map(await Promise.all(MA_TRAN_AC5.map(async (o) => [o.id, await ketQuaBai(baiCua.get(o.id))])));
 
-test("GT9-AC-5 ma trận trùng tin chữ: ba ô trùng không sinh tin, tin chữ bằng lượt bỏ móc; bốn ô không trùng thành tin riêng", async () => {
+test("GT9-AC-5 ma trận trùng tin chữ: bốn ô trùng không sinh tin, tin chữ bằng lượt bỏ móc; bốn ô không trùng thành tin riêng", async () => {
   await ca(async () => {
     const { chu, baiCua } = await cayAc5();
     await nap({ docBaiAnh: null });
@@ -338,7 +385,7 @@ test("GT9-AC-5 ma trận trùng tin chữ: ba ô trùng không sinh tin, tin ch�
       daKiem++;
     }
     assert.equal(daKiem, MA_TRAN_AC5.length, "GT9-AC-5 số assert bằng số ô");
-    assert.equal(MA_TRAN_AC5.filter((o) => o.trung).length, 3, "GT9-AC-5 ma trận khai ba ô trùng");
+    assert.equal(MA_TRAN_AC5.filter((o) => o.trung).length, 4, "GT9-AC-5 ma trận khai bốn ô trùng");
   });
 });
 
@@ -452,42 +499,55 @@ for (const [diem, mau, cach] of [
 }
 
 // AC-8: chạy câu đọc thật của sync-cloud trên DB thử, với bộ lọc do locTinAnh dò view 119 — đúng hàm syncOnce dùng để quyết `coAnh`.
-// Kho: một người bán có cả tin chữ lẫn tin ảnh (Review Focus 5), một người bán chỉ có tin ảnh, một tin chữ đã nghỉ. Nhà: gắn tin chữ
-// + tin ảnh, chỉ gắn tin ảnh, gắn tin ảnh + tin chữ đã nghỉ (rò S4 vòng 1), chỉ gắn tin chữ đã nghỉ (không được lọc quá tay).
+// Kho: một người bán có cả tin chữ lẫn tin ảnh (Review Focus 5), một người bán chỉ có tin ảnh (hai tin), hai tin chữ đã nghỉ. Nhà: gắn
+// tin chữ + tin ảnh, chỉ gắn tin ảnh, gắn tin ảnh + tin chữ đã nghỉ (rò S4 vòng 1), chỉ gắn tin chữ đã nghỉ (không được lọc quá tay).
+// property_offers giữ UNIQUE(offer_id) (098): mỗi tin gắn đúng một nhà, nên mỗi nhà có tin riêng — vòng 2 gắn cùng tin ảnh và cùng
+// tin nghỉ vào hai nhà, chèn trùng khoá ở bước dựng (E8 đỏ 23505).
 async function dungAc8() {
   const chu = await bai({ text: "Bán căn 2PN 75m2 giá 4,1 tỷ lh 0912345678", sender: "s_gt9_ac8", at: "2026-11-15T03:00:00Z" });
   const chuNghi = await bai({ text: "Bán căn 3PN 90m2 giá 5,5 tỷ", sender: "s_gt9_ac8c", at: "2026-11-15T04:00:00Z" });
+  const chuNghi2 = await bai({ text: "Bán căn 1PN 50m2 giá 2,5 tỷ", sender: "s_gt9_ac8e", at: "2026-11-15T05:00:00Z" });
   const anhCung = await bai({ sender: "s_gt9_ac8", at: "2026-11-16T03:00:00Z", nhom: "g_gt9_khac" });
   const anhRieng = await bai({ sender: "s_gt9_ac8b", at: "2026-11-16T04:00:00Z" });
+  const anhRieng2 = await bai({ sender: "s_gt9_ac8b", at: "2026-11-16T05:00:00Z" });
   await nhan(anhCung, { price_min_vnd: 6_000_000_000, seller_phone: "0912345678" });
   await nhan(anhRieng, { price_min_vnd: 7_000_000_000, seller_phone: "0987654321" });
+  await nhan(anhRieng2, { price_min_vnd: 8_000_000_000, seller_phone: "0987654321" });
   // View sellers chỉ gồm SĐT có trong danh bạ người (registry_aliases kind sdt): cấy cả hai số để nhánh sellers được đo thật.
   await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES
     ('pty_01GT9AAAAAAAAAAAAAAAAAAAAA', 'sdt', '+84912345678', 'S03'), ('pty_01GT9BBBBBBBBBBBBBBBBBBBBB', 'sdt', '+84987654321', 'S03')
     ON CONFLICT DO NOTHING`);
   await batCongTac();
   await nap();
-  const tChuNghi = await tinCua(chuNghi);
-  assert.ok(tChuNghi, "GT9-AC-8 tiền đề: bài chữ thứ hai thành tin");
-  // Tin chữ thứ hai nghỉ theo đường thật: bài rời stg, lượt nạp sau đối soát cho nghỉ.
-  await c.query("DELETE FROM stg_zalo_posts WHERE post_id = $1", [chuNghi]);
+  const [tChuNghi, tChuNghi2] = [await tinCua(chuNghi), await tinCua(chuNghi2)];
+  assert.ok(tChuNghi && tChuNghi2, "GT9-AC-8 tiền đề: hai bài chữ sẽ nghỉ đều thành tin");
+  // Hai tin chữ nghỉ theo đường thật: bài rời stg, lượt nạp sau đối soát cho nghỉ.
+  await c.query("DELETE FROM stg_zalo_posts WHERE post_id = ANY($1::text[])", [[chuNghi, chuNghi2]]);
   await nap();
-  assert.equal(await tinCua(chuNghi), undefined, "GT9-AC-8 tiền đề: tin chữ thứ hai đã nghỉ");
-  const [tChu, tCung, tRieng] = [await tinCua(chu), await tinCua(anhCung), await tinCua(anhRieng)];
-  assert.ok(tChu && tCung && tRieng, "GT9-AC-8 tiền đề: đủ ba tin sống");
+  assert.equal(await tinCua(chuNghi), undefined, "GT9-AC-8 tiền đề: tin chữ nghỉ thứ nhất đã nghỉ");
+  assert.equal(await tinCua(chuNghi2), undefined, "GT9-AC-8 tiền đề: tin chữ nghỉ thứ hai đã nghỉ");
+  const [tChu, tCung, tRieng, tRieng2] = [await tinCua(chu), await tinCua(anhCung), await tinCua(anhRieng), await tinCua(anhRieng2)];
+  assert.ok(tChu && tCung && tRieng && tRieng2, "GT9-AC-8 tiền đề: đủ bốn tin sống");
+  const anh = [tCung, tRieng, tRieng2].map((t) => t.offer_id);
+  assert.equal(new Set(anh).size, 3, "GT9-AC-8 tiền đề: ba bài ảnh là ba tin riêng");
   const anhIds = (await nhieu("SELECT offer_id FROM s03_image_offer_ids")).map((r) => r.offer_id);
-  assert.deepEqual(anhIds.sort(), [tCung.offer_id, tRieng.offer_id].sort(), "GT9-AC-8 tiền đề: view 119 đúng hai tin đọc từ ảnh");
+  assert.deepEqual(anhIds.sort(), [...anh].sort(), "GT9-AC-8 tiền đề: view 119 đúng ba tin đọc từ ảnh");
   const nhaMoi = async () => (await mot("INSERT INTO properties DEFAULT VALUES RETURNING id")).id;
   const nha = { chung: await nhaMoi(), anh: await nhaMoi(), anhNghi: await nhaMoi(), nghi: await nhaMoi() };
-  await c.query("INSERT INTO property_offers (property_id, offer_id) VALUES ($1, $2), ($1, $3), ($4, $5), ($6, $3), ($6, $7), ($8, $7)",
-    [nha.chung, tChu.offer_id, tCung.offer_id, nha.anh, tRieng.offer_id, nha.anhNghi, tChuNghi.offer_id, nha.nghi]);
-  for (const t of [tChu, tCung, tRieng]) {
+  // Mỗi tin một nhà (UNIQUE offer_id): soát trước để lỗi dựng nêu tin nào đã có nhà, không để 23505 mờ.
+  const gan = [[nha.chung, tChu.offer_id], [nha.chung, tCung.offer_id], [nha.anh, tRieng.offer_id], [nha.anhNghi, tRieng2.offer_id],
+    [nha.anhNghi, tChuNghi.offer_id], [nha.nghi, tChuNghi2.offer_id]];
+  assert.equal(new Set(gan.map(([, o]) => o)).size, gan.length, "GT9-AC-8 dựng: mỗi tin chỉ gắn một nhà");
+  const coNha = (await nhieu("SELECT offer_id FROM property_offers WHERE offer_id = ANY($1::text[])", [gan.map(([, o]) => o)])).map((r) => r.offer_id);
+  assert.deepEqual(coNha, [], `GT9-AC-8 dựng: tin đã có nhà trước khi gắn: ${coNha.join(", ")}`);
+  for (const [n, o] of gan) await c.query("INSERT INTO property_offers (property_id, offer_id) VALUES ($1, $2)", [n, o]);
+  for (const t of [tChu, tCung, tRieng, tRieng2]) {
     await c.query("INSERT INTO offer_price_rank (offer_id, kind, run_id) VALUES ($1, $2, 'gt9-itest')", [t.offer_id, t.kind]);
   }
   const hash = async (o) => (await mot("SELECT seller_phone_hash h FROM sale_offers WHERE offer_id = $1", [o])).h;
   const [hChu, hRieng] = [await hash(tChu.offer_id), await hash(tRieng.offer_id)];
   assert.ok(hChu && hRieng, "GT9-AC-8 tiền đề: ca mồi phải có SĐT ở cả hai người bán để đo sellers");
-  return { tChu, tCung, tRieng, nha, hChu, hRieng };
+  return { tChu, tCung, tRieng, tRieng2, nha, hChu, hRieng };
 }
 
 /** Mọi chỗ câu đọc của mô-đun sync `mod` với bộ lọc `loc` để dòng tin đọc từ ảnh rời máy, hay giữ lại dòng phải lên. Rỗng = đúng. */
@@ -496,7 +556,7 @@ async function viPhamAc8(mod, loc, k) {
   const COT = { properties: '"id"', sellers: '"phone_hash"' };
   const doc = async (t) => (await nhieu(mod.localReadSql(t, COT[t] ?? '"offer_id"', loc))).map((r) => JSON.parse(r.j));
   const v = [];
-  const anh = [k.tCung.offer_id, k.tRieng.offer_id];
+  const anh = [k.tCung.offer_id, k.tRieng.offer_id, k.tRieng2.offer_id];
   for (const bang of ["sale_offers", "property_offers", "offer_price_rank"]) {
     const ids = (await doc(bang)).map((r) => r.offer_id);
     if (!ids.includes(k.tChu.offer_id)) v.push(`${bang}: dòng tin chữ không lên`);

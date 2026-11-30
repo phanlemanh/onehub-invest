@@ -183,7 +183,12 @@ export function xetBaiAnh({ posts, parsed, nhan, tep, fromDate, khoaChu }) {
     const dong = dongParsed(r.doc, p, senderId);
     const k = repostKey(dong, dong.post);
     khoaBai.set(p.post_id, k);
-    if (khoa.has(k) || trungTinChu(r.doc, { senderId, phone: r.doc.phone }, chuCua(senderId, r.doc.phone))) { ghi(p, chon, bam, "trung-tin-chu"); continue; }
+    // So trùng theo CẢ người neo (người của tin gộp, AC-4) lẫn người đăng thật của bài: B đăng lại bộ ảnh A đăng trước mà B có tin
+    // chữ riêng cho đúng căn đó thì bài của B vẫn phải đụng tin chữ của B (S4 vòng 2, AC-5). Bài không có người đăng: chỉ người neo.
+    const nguoiSo = [...new Set([senderId, p.sender_id ?? senderId])];
+    const trung = nguoiSo.some((s) => khoa.has(repostKey(dong, { ...dong.post, sender_id: s }))
+      || trungTinChu(r.doc, { senderId: s, phone: r.doc.phone }, chuCua(s, r.doc.phone)));
+    if (trung) { ghi(p, chon, bam, "trung-tin-chu"); continue; }
     ghi(p, chon, bam, null);
     out.push(dong);
   }
