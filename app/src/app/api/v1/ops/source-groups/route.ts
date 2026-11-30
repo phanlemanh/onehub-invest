@@ -5,14 +5,12 @@ import { kiemQuyen } from "@/lib/ops-access";
 import { ghiAuditTrong, trongGiaoDich } from "@/lib/audit";
 import { LOI_NGOAI_NHOM, NHOM_TRANG_CU, datCheDo } from "@/lib/che-do-thu";
 import { khaiDonVi } from "@/lib/so-don-vi";
-import { datTieuDe, docLichSuTieuDe } from "@/lib/so-nhom-tieu-de";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET  /api/v1/ops/source-groups — danh sách nhóm cấu hình S05, S06 kèm volume dữ liệu đã thu theo nhóm (đơn vị
  * S02/S03 của sổ không lên đây — PL12; mã khác ở toggle/add/delete/set-mode → 400).
- * GET  ?history=<unitCode> — mọi phiên bản tiêu đề, mô tả của một đơn vị, mới trước cũ (ON19); không có đơn vị → 404.
  * POST { action: "toggle" | "add" | "delete" | "set-mode", ... } — quản trị nhóm nguồn.
  *   toggle: { sourceCode, groupKey, enabled }
  *   add:    { sourceCode, groupKey, name, regionV2?, cityCode? } (Chợ Tốt)
@@ -20,8 +18,6 @@ export const dynamic = "force-dynamic";
  *           stg_zalo_posts theo group_name (vô hiệu hóa với dữ liệu S06).
  *   set-meta: { unitCode, marketCodes, projectNodeIds } — CHỈ phiên admin: khai thị trường, dự án một đơn vị của sổ
  *           (PL12, lib/so-don-vi.ts; ghi sổ + audit cùng giao dịch).
- *   set-title: { unitCode, title?, description?, expectedVersion } — phiên từ vai ops (`unit.title_edit`, không bearer):
- *           tiêu đề, mô tả của một đơn vị, kèm lịch sử và audit cùng giao dịch (ON19, lib/so-nhom-tieu-de.ts).
  *   set-mode: { id, mode: "cho" | "bung" | "duy_tri", burstUntil? } — CHỈ phiên admin (Bearer máy không đủ: bật
  *           Bùng là tăng tải, người duyệt từng lần); luật + giao dịch kèm audit ở lib/che-do-thu.ts.
  * Quyền theo bảng ở lib/ops-access.ts (TV1): GET `ops.read` (bearer được); mỗi action POST một hành động admin
@@ -106,12 +102,6 @@ export async function GET(req: Request) {
   // TVN3: kiểm trên request thật — bearer của máy đọc được danh sách (hôm nay request rỗng làm bearer luôn trượt).
   const q = await kiemQuyen(req, "ops.read");
   if (!q.ok) return q.res;
-  const lichSu = new URL(req.url).searchParams;
-  if (lichSu.has("history")) {
-    const r = await docLichSuTieuDe(lichSu.get("history") ?? "");
-    if (!r) return NextResponse.json({ error: "không có đơn vị này" }, { status: 404 });
-    return NextResponse.json({ history: r });
-  }
   const { rows } = await pool.query(
     `SELECT g.id, g.source_code, g.group_key, g.name, g.enabled, g.params, g.note,
             g.created_at::text, g.updated_at::text,
@@ -136,12 +126,6 @@ export async function POST(req: Request) {
     const q = await kiemQuyen(req, "unit.update_meta");
     if (!q.ok) return q.res;
     const r = await khaiDonVi(b, async () => q.nguoi);
-    return NextResponse.json(r.body, { status: r.status });
-  }
-  if (b?.action === "set-title") {
-    const q = await kiemQuyen(req, "unit.title_edit");
-    if (!q.ok) return q.res;
-    const r = await datTieuDe(b, async () => q.nguoi);
     return NextResponse.json(r.body, { status: r.status });
   }
   if (b?.action === "set-mode") {

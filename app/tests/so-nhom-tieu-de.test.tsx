@@ -1,6 +1,6 @@
 // so-nhom-tieu-de.test.tsx — hồ sơ _acceptance/so-nhom-tieu-de-mo-ta (ON19), ca «ON19-AC-4…8» phía app trên MỘT lược đồ
 // tạm ở khuôn sau gộp PL12 (khuôn trước 047 + 047 + 048, so-nhom-fixture) rồi chạy nguyên tệp 142 của cây đang chấm. Gọi
-// POST/GET thật của route source-groups với phiên thật (cookie) hoặc bearer máy. public không được chạm (chụp trước/sau).
+// POST/GET thật của route riêng source-groups/title (chế độ ops-session) với phiên thật (cookie) hoặc bearer máy. public không được chạm (chụp trước/sau).
 // Chạy trên cụm dùng một lần: bash db/db-thu.sh oneinvest_suite_on19a --chay-trong bash -c 'cd app && node --import tsx --test tests/so-nhom-tieu-de.test.tsx'
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
@@ -69,20 +69,20 @@ async function donViMoi(code: string): Promise<string> {
 
 type Dau = { cookie?: string; bearer?: boolean }
 async function goi(body: Record<string, unknown>, dau: Dau = { cookie: OPS.cookie }) {
-  const { POST } = await import("../src/app/api/v1/ops/source-groups/route")
+  const { POST } = await import("../src/app/api/v1/ops/source-groups/title/route")
   const headers: Record<string, string> = { "content-type": "application/json" }
   if (dau.cookie) headers.cookie = dau.cookie
   if (dau.bearer) headers.authorization = `Bearer ${TOKEN}`
-  const res = await POST(new Request("http://localhost/api/v1/ops/source-groups", { method: "POST", headers, body: JSON.stringify(body) }))
+  const res = await POST(new Request("http://localhost/api/v1/ops/source-groups/title", { method: "POST", headers, body: JSON.stringify(body) }))
   return { status: res.status, body: (await res.json()) as Record<string, unknown> }
 }
-const sua = (body: Record<string, unknown>, dau?: Dau) => goi({ action: "set-title", ...body }, dau)
+const sua = (body: Record<string, unknown>, dau?: Dau) => goi(body, dau)
 async function lichSu(unitCode: string, dau: Dau = { cookie: OPS.cookie }) {
-  const { GET } = await import("../src/app/api/v1/ops/source-groups/route")
+  const { GET } = await import("../src/app/api/v1/ops/source-groups/title/route")
   const headers: Record<string, string> = {}
   if (dau.cookie) headers.cookie = dau.cookie
   if (dau.bearer) headers.authorization = `Bearer ${TOKEN}`
-  const res = await GET(new Request(`http://localhost/api/v1/ops/source-groups?history=${encodeURIComponent(unitCode)}`, { headers }))
+  const res = await GET(new Request(`http://localhost/api/v1/ops/source-groups/title?history=${encodeURIComponent(unitCode)}`, { headers }))
   return { status: res.status, body: (await res.json()) as Record<string, unknown> }
 }
 
@@ -221,6 +221,10 @@ test("ON19-AC-6 không phiên 401, viewer 403, bearer máy 403, sổ không đ�
   assert.equal((await sua(than, { cookie: VIEWER.cookie })).status, 403, "ON19-AC-6 viewer")
   assert.equal((await sua(than, { bearer: true })).status, 403, "ON19-AC-6 bearer")
   assert.deepEqual(await chup(), truoc, "ON19-AC-6 ba ca từ chối mà sổ, lịch sử hay audit đổi")
+  // Đọc lịch sử cùng cổng ops-session: không phiên 401, viewer và bearer máy 403.
+  assert.equal((await lichSu(u, {})).status, 401, "ON19-AC-6 lịch sử không phiên")
+  assert.equal((await lichSu(u, { cookie: VIEWER.cookie })).status, 403, "ON19-AC-6 lịch sử viewer")
+  assert.equal((await lichSu(u, { bearer: true })).status, 403, "ON19-AC-6 lịch sử bearer")
   assert.equal((await sua(than, { cookie: OPS.cookie })).status, 200, "ON19-AC-6 đối chứng: ops ghi được")
   const { QUYEN_OPS } = await import("../src/lib/ops-access")
   assert.deepEqual(QUYEN_OPS["unit.title_edit"], { vai: "ops", bearer: false })

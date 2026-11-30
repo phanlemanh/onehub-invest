@@ -16,7 +16,7 @@ if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB)) {
   process.exit(2);
 }
 const LIB = "app/src/lib/so-nhom-tieu-de.ts";
-const ROUTE = "app/src/app/api/v1/ops/source-groups/route.ts";
+const ROUTE = "app/src/app/api/v1/ops/source-groups/title/route.ts";
 const TEST = "tests/so-nhom-tieu-de.test.tsx";
 
 /** Mỗi đột biến: eval, ca phải đỏ (mẫu tên ca), tệp, các cặp [chuỗi gốc (khớp đúng một lần), chuỗi thay]. */
@@ -33,8 +33,15 @@ const DOT_BIEN = [
       "if (!unitCode || (ev !== undefined && (!Number.isInteger(ev) || (ev as number) < 0))) {"],
     ["if (cu.meta_version !== expectedVersion) {", "if (ev !== undefined && cu.meta_version !== expectedVersion) {"],
   ] },
+  // Hai đột biến ở POST của route riêng: đổi khoá sang ops.read (cho bearer) · bỏ hẳn cổng kiemQuyen, đọc người thẳng từ phiên.
+  // Cả hai để bearer qua cổng; thư viện không có người → 401 thay vì 403, ca «ON19-AC-6 bearer» đỏ.
   { ma: "E6-route-ops-read", eval: "E6", ca: "ON19-AC-6", tep: ROUTE, doi: [[
-    'const q = await kiemQuyen(req, "unit.title_edit");', 'const q = await kiemQuyen(req, "ops.read");',
+    'export async function POST(req: Request) {\n  const q = await kiemQuyen(req, "unit.title_edit");',
+    'export async function POST(req: Request) {\n  const q = await kiemQuyen(req, "ops.read");',
+  ]] },
+  { ma: "E6-route-bo-cong", eval: "E6", ca: "ON19-AC-6", tep: ROUTE, doi: [[
+    'export async function POST(req: Request) {\n  const q = await kiemQuyen(req, "unit.title_edit");\n  if (!q.ok) return q.res;\n',
+    'export async function POST(req: Request) {\n  const q = { nguoi: await (await import("@/lib/auth")).nguoiTuRequest(req) };\n',
   ]] },
   { ma: "E7-bo-find-source-names", eval: "E7", ca: "ON19-AC-7", tep: LIB, doi: [[
     "const ma = [...new Set(findSourceNames(v, tenNguon).map((h) => h.code))]", "const ma: string[] = []",
