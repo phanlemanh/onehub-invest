@@ -7,7 +7,7 @@ risk_tier: T3
 surfaces: [cli, ui]
 status: approved
 approved_by: Mạnh
-approved_at: 2026-11-26
+approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-18-nap-s09-can-cao-tang-vao-danh-ba-design.md
 ---
 
@@ -99,8 +99,10 @@ Then:
   đúng một phần, xếp theo thứ tự: mã hỏng → toà chưa nối → toà chưa trọn → trùng khoá → nhận bí danh · đúc mới · chờ thẻ;
 - số căn cao tầng S09 trong danh bạ đi từ 0 lên đúng số lệnh đếm in ra (= nhận bí danh + đúc mới), và nằm trong dải khai trước khi
   diễn tập: **sàn 250.000 (≈70% bản thu), trần 349.493 khoá duy nhất**; ngoài dải thì lượt đo đỏ. Sàn tính cho ca xấu: mọi căn S09 ở
-  toà có S16 (109 toà, 66.019 căn có sẵn) lên thẻ; toà chưa nối + toà chưa trọn không quá 5% bản thu (DA42 đưa đủ 928 toà gói 1 vào
-  danh bạ, nên toà chưa nối chỉ còn ca lỗi);
+  toà có S16 (109 toà, 66.019 căn có sẵn) lên thẻ; toà chưa trọn + toà chưa nối ở dự án đã nối không quá 5% bản thu;
+- phần «toà chưa nối» in tách ba nhóm, mỗi nhóm một câu đếm riêng: dự án đã nối nhưng DA42 chưa dựng lại toà · dự án đã nối, toà
+  chưa có bí danh · dự án chưa nối (còn thẻ cặp ở `/ops/review`). Nhóm cuối không vào ngưỡng 5% — sửa đổi Mạnh chốt 30/11 «Đếm
+  riêng», vì đo lại 29/11 nhóm này là 136 toà, 44.905 căn (12,5% bản thu), chờ duyệt thẻ của DA42 chứ không do bước căn;
 - ô «Căn» trên trang tăng đúng bằng số căn đúc mới;
 - 0 căn hai khoá, 0 mã S09 trỏ hai căn; chạy lại ra cùng số;
 - ngưỡng, mẫu số là toàn bộ căn của bản thu: mã hỏng không quá 1,5% và trùng khoá không quá 1,5% — HAI NGƯỠNG NÀY ĐẶT SAU KHI ĐO
