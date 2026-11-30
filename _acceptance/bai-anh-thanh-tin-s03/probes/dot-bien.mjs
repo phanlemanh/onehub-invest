@@ -32,10 +32,14 @@ const DOT_BIEN = [
   { ma: "E5-bo-so-so-phong", eval: "E5", ca: "GT9-AC-5", tep: LIB,
     goc: "return doc.bedrooms == null || c.bedrooms == null || c.bedrooms === doc.bedrooms;", thay: "return true;" },
   { ma: "E5-bo-so-khoa-gom", eval: "E5", ca: "GT9-AC-5", tep: LIB,
-    goc: "if (khoa.has(k) || trungTinChu(", thay: "if (trungTinChu(",
+    goc: "khoa.has(repostKey(dong, { ...dong.post, sender_id: s }))", thay: "false",
     // Tương đương: khoá gom của bài ảnh (phuong null) luôn mang người đăng, cùng giá và cùng số phòng — mọi bài khớp khoá đều đã
     // khớp trungTinChu (cùng người, giá lệch 0%, số phòng không mâu thuẫn). Không fixture thật nào làm ca đỏ; giữ khoá làm lớp phòng.
     tuongDuong: "khoá gom ⊂ trungTinChu khi bài ảnh không có phường" },
+  // Vòng 3 (30/11): bài ảnh so trùng theo cả người neo lẫn người đăng thật — bỏ vế người thật thì ô «neo-khac-nguoi» của ma trận
+  // AC-5 thành tin trùng.
+  { ma: "E5-bo-so-nguoi-that", eval: "E5", ca: "GT9-AC-5", tep: LIB,
+    goc: "const nguoiSo = [...new Set([senderId, p.sender_id ?? senderId])];", thay: "const nguoiSo = [senderId];" },
   { ma: "E7-ngay-theo-utc", eval: "E7", ca: "GT9-AC-7 from_date", tep: LIB,
     goc: "new Date(`${fromDate}T00:00:00+07:00`)", thay: "new Date(`${fromDate}T00:00:00Z`)" },
   { ma: "E7-nuot-loi-tra-rong", eval: "E7", ca: "GT9-AC-7 lỗi", tep: LIB,

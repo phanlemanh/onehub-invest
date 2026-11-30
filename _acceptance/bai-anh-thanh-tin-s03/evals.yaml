@@ -23,7 +23,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-3
     paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
-    expected: "Ma trận viết trước, số assert bằng số ô: mỗi ô chặn ghi đúng lý do, bốn ca đối chứng thành tin. Gỡ từng luật chặn thì đúng ô đó đỏ, thông điệp nêu mã lý do."
+    expected: "Ma trận viết trước, số assert bằng số ô: mỗi ô chặn ghi đúng lý do, bốn ca đối chứng thành tin. Gỡ từng luật chặn thì đúng ô đó đỏ, thông điệp nêu mã lý do; gỡ luật làm lượt ghi dừng ở ràng buộc DB (vd thieu-loai) thì ô đo trên sổ s03_image_post_reads, và lỗi ràng buộc phải thuộc bài của ô mang luật đó."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -39,7 +39,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-5
     paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
-    expected: "Ca trùng theo người, theo SĐT và ca cùng khoá gom không sinh tin, từng cột tin chữ bằng bản không móc; bốn ca không trùng sinh tin riêng. Đột biến nới ngưỡng 2%, bỏ so số phòng, bỏ so loại tin, bỏ so SĐT đều đỏ, thông điệp nêu tên cột; bỏ so khoá gom là đột biến tương đương với lib hiện tại (bài ảnh không có phường nên khoá gom trùng kéo theo trùng tin chữ) — khai trong dot-bien.mjs, không đo."
+    expected: "Ca trùng theo người, theo SĐT, ca cùng khoá gom và ca người neo khác người đăng thật (bài ảnh của B trùng tin chữ của chính B) không sinh tin, từng cột tin chữ bằng bản không móc; bốn ca không trùng sinh tin riêng. Đột biến nới ngưỡng 2%, bỏ so số phòng, bỏ so loại tin, bỏ so SĐT, bỏ so người đăng thật đều đỏ, thông điệp nêu tên cột hoặc tên ô; bỏ so khoá gom là đột biến tương đương với lib hiện tại (bài ảnh không có phường nên khoá gom trùng kéo theo trùng tin chữ) — khai trong dot-bien.mjs, không đo."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
