@@ -1,20 +1,15 @@
 ## Trong hợp đồng
 
+(không có finding nào map được vào AC)
+
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Test ghim sha aacea9698 chỉ có trên nhánh, sẽ đỏ trên main sau khi gộp squash**
-  Người dùng thấy gì: Tính năng chạy đúng, nhưng sau khi gộp vào nhánh chính, bộ kiểm tự động của dự án sẽ báo đỏ ở một ca kiểm tra. Mọi thay đổi sau đó cũng bị vạ lây cho đến khi có người sửa.
-  Căn cứ: Không mất hay lộ dữ liệu và người dùng cuối không thấy gì, nhưng sẽ chặn cả đội ở các lượt gộp sau; sửa sau rẻ nên nên mở một việc nhỏ riêng.
-  file: `app/tests/khoang-gia-m2-suy-ra.test.tsx`
-  severity: high
-  Đề xuất: new-contract
-
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): dòng giá của sheet đo trên DealHang tự dựng, không đi qua bên ghi ganKhoangSuyRa/getDealsTrang**
-  Người dùng thấy gì: Bảng chi tiết một tin có thể vẫn báo xanh trong bộ kiểm dù sau này ai đó đổi cách lưu giá khoảng làm bảng hiện sai. Hiện tại màn hình vẫn đúng.
-  Căn cứ: Hậu quả chỉ xảy ra nếu có thay đổi sau này và người vận hành tự thấy được khi mở màn; không mất dữ liệu, nên ghi là hạn chế đã biết và ship như hiện tại.
-  file: `app/tests/khoang-gia-m2-suy-ra-loi.test.tsx`
+- **«Mức giảm ở đầu đắt» in số thập phân bằng dấu chấm (14.1%), trái luật vi-VN phẩy thập phân. Lỗi thấy được trên khung bằng chứng E8-step8**
+  Người dùng thấy gì: Trong khối «Vì sao giá tốt», mức giảm ở đầu đắt hiện «14.1%» bằng dấu chấm, trong khi cột danh sách viết «−9,1%» bằng dấu phẩy. Số vẫn đúng, chỉ là cách viết không thống nhất trên cùng một màn.
+  Căn cứ: Chỉ lệch cách viết số, không sai giá trị và không mất dữ liệu; người xem vẫn hiểu đúng và sửa sau rất rẻ.
+  file: `app/src/components/ops/deal-body.tsx`
   severity: low
   Đề xuất: known-limits
 
@@ -52,5 +47,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   file: `app/tests/khoang-gia-m2-suy-ra.test.tsx`
   severity: low
   Đề xuất: wont-fix
+
+## Chưa adversarial-verify (refuter chết)
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
