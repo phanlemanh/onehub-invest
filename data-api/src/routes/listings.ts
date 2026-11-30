@@ -6,6 +6,7 @@ import { listingKeySecret } from "../lib/listing-key.js";
 import { LISTING_KEY_NAMES, loaiHinh } from "../contract/listing.js";
 import { SOURCE_HIDDEN } from "../contract/vocab.generated.js";
 import { kiemNguonAn, LOI_NGUON_AN } from "../lib/nguon-an.js";
+import { khoaNoi, soAnh, type AnhTin } from "../lib/anh-kho-rieng.js";
 
 /**
  * /v1/listings — Listing (tin rao) theo RESO DD 2.1 (PB2, `_acceptance/data-api-hop-dong-reso-dd-2-1`): MỘT tài nguyên có
@@ -17,7 +18,8 @@ import { kiemNguonAn, LOI_NGUON_AN } from "../lib/nguon-an.js";
  *   GET /v1/listings/:listingKey
  *
  * HT19: không đọc bảng bài thô (`stg_*`), không trả chữ bài, ảnh, tên nhóm, người gửi của bài S03; không đọc bảng S02.
- * `media` luôn null (ảnh tin bán/thuê mang tên nguồn; URL ảnh ngắn hạn có thể mang số phòng nguồn — PB4).
+ * `media` (PB4): chỉ ảnh kho riêng đọc từ bảng ánh xạ `media_public` (`src/lib/anh-kho-rieng.ts`), không bao giờ URL ảnh của
+ * nguồn; tin không có ảnh kho riêng, hoặc kho riêng chưa bật (thiếu bảng, thiếu gốc) → null.
  */
 export const KIND = ["sale", "rent_lt", "rent_st"] as const;
 type Kind = (typeof KIND)[number];
@@ -69,8 +71,8 @@ function tapGhep(kinds: Kind[], pKhoa: number, NGUON_HIEN: string, dieuKienBan =
 
 const COT_KHU = `a.name AS phuong, a.id AS ma_phuong, CASE WHEN a.region_type = 'market' THEN a.id ELSE a.parent_id END AS ma_thi_truong`;
 
-/** Phần tử Listing từ một dòng của tập ghép + số so giá + số lịch (khoá theo đúng tệp hợp đồng). */
-export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong): Record<string, unknown> {
+/** Phần tử Listing từ một dòng của tập ghép + số so giá + số lịch + ảnh kho riêng (khoá theo đúng tệp hợp đồng). */
+export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong, anh?: AnhTin[]): Record<string, unknown> {
   const kind = String(r.kind) as Kind;
   const gia = so(r.gia);
   const dienTich = so(r.area_m2);
@@ -101,7 +103,8 @@ export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong): Record<string, unkn
     latitude: so(r.latitude),
     longitude: so(r.longitude),
     onMarketTimestamp: chuoiNgay(r.first_seen),
-    media: null,
+    // Không ảnh kho riêng → null, không phải [] (phạm vi GS phán 30/11 ghi ở ô cơ hội).
+    media: anh && anh.length ? anh : null,
     lastSeenTimestamp: chuoiNgay(r.last_seen),
     confidence: (r.confidence as string | null) ?? null,
     repostCount: so(r.n_reposts),
@@ -180,9 +183,19 @@ async function soLich(dong: Dong[]): Promise<Map<string, Dong>> {
   return new Map(rows.map((x) => [String(x.listing_id), x]));
 }
 
+/** Cặp (nguồn, khoá bản ghi) nối tin với bảng ánh xạ ảnh: ngắn hạn theo `listings.id`, bán/thuê dài hạn theo `offer_id`. */
+function capAnh(r: Dong): [string, string] | null {
+  if (r.kind === "rent_st") return r.lid ? ["S01", String(r.lid)] : null;
+  return typeof r.source === "string" && /^S[0-9]{2}$/.test(r.source) ? [r.source, String(r.k)] : null;
+}
+
 async function dungTrang(rows: Dong[]) {
-  const [gt, lich] = await Promise.all([soGiaTot(rows), soLich(rows)]);
-  return rows.map((r) => phanTu(r, gt.get(String(r.k)), r.lid ? lich.get(String(r.lid)) : undefined));
+  const cap = rows.map(capAnh);
+  const [gt, lich, anh] = await Promise.all([soGiaTot(rows), soLich(rows), soAnh(cap.filter((c): c is [string, string] => c !== null))]);
+  return rows.map((r, i) => {
+    const c = cap[i];
+    return phanTu(r, gt.get(String(r.k)), r.lid ? lich.get(String(r.lid)) : undefined, c ? anh.get(khoaNoi(c[0], c[1])) : undefined);
+  });
 }
 
 /**
