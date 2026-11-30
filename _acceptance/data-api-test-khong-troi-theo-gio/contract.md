@@ -5,7 +5,7 @@ slug: data-api-test-khong-troi-theo-gio
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-30-data-api-test-khong-troi-theo-gio-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
