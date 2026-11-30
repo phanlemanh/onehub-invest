@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { KHU_SLUG } from "../../lib/mau-hai-khu.mjs";
 import { xetBai, xetTin } from "../../lib/ghep-tin-danh-muc.mjs";
-import { DU_AN_GAN, HE_DU_AN_CON, danhBaDuAn } from "../../lib/ghep-tin-danh-muc-doc.mjs";
+import { DU_AN_GAN, HE_DU_AN_CON, danhBaDuAn, docDauVao, tinhGan } from "../../lib/ghep-tin-danh-muc-doc.mjs";
 
 const OP1 = "1", SC = "4", MW = "592";
 const toa = (key, vung, ...ten) => ({ key, upi: `upi-${key}`, vung, ten });
@@ -22,16 +22,50 @@ const dungOp1 = ({ con = true, quaCha = false } = {}) => danhBaDuAn(OP1,
 const dungSc = () => danhBaDuAn(SC, [nut("41", SC, "Sapphire")], [toa("sc-s102", "41", "S1.02")]);
 const tin = (du_an, post) => ({ offer_id: `o-${post}`, du_an, property_type: "apartment", post_ids: [post] });
 
-test("BDT-1: Smart City nằm trong phạm vi luật gắn, gắn đúng toà của chính nó", () => {
-  assert.deepEqual([...DU_AN_GAN], [KHU_SLUG.op1, KHU_SLUG.gp, "vinhomes-smart-city"]);
+// Client giả cho docDauVao: trả dòng cấy theo đúng tham số mà từng câu SQL truyền (slug, id dự án, id vùng), để ca đo đường thật
+// DU_AN_GAN → docDanhBa → tinhGan chứ không dựng danh bạ bằng tay.
+function clientGia({ duAn, nutCay, toaCay, tinCay, baiCay }) {
+  return { async query(sql, p = []) {
+    const s = sql.replace(/\s+/g, " ");
+    if (s.includes("FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1) AND id <>")) {
+      return { rows: duAn.filter((d) => p[0].includes(d.slug) && d.id !== String(p[1])).map(({ id }) => ({ id })) };
+    }
+    if (s.includes("FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1)")) return { rows: duAn.filter((d) => p[0].includes(d.slug)) };
+    if (s.includes("WITH RECURSIVE con")) {
+      const ra = new Map(), mo = nutCay.filter((n) => n.parent_id === String(p[0]) || p[1].includes(n.id));
+      while (mo.length) { const n = mo.shift(); if (ra.has(n.id)) continue; ra.set(n.id, n); mo.push(...nutCay.filter((x) => x.parent_id === n.id)); }
+      return { rows: [...ra.values()] };
+    }
+    if (s.includes("FROM buildings b")) return { rows: toaCay.filter((t) => p[0].map(String).includes(t.vung)) };
+    if (s.includes("FROM sale_offers")) return { rows: tinCay };
+    if (s.includes("FROM stg_zalo_posts")) return { rows: baiCay.filter((b) => p[0].includes(b.post_id)) };
+    if (s.includes("field = 'block_raw'")) return { rows: baiCay.filter((b) => p[0].includes(`S03:${b.post_id}`)).flatMap((b) => b.cot.map((value) => ({ post_id: b.post_id, value }))) };
+    if (s.includes("FROM silver_labels")) return { rows: [] };
+    throw new Error(`clientGia: câu chưa cấy: ${s.slice(0, 80)}`);
+  } };
+}
+
+test("BDT-1: Smart City nằm trong phạm vi luật gắn, gắn đúng toà của chính nó", async () => {
   assert.equal(Object.keys(KHU_SLUG).length, 2, "KHU_SLUG của mẫu nhãn giữ hai khu");
-  const danhBa = new Map([[OP1, dungOp1()], [SC, dungSc()]]);
-  const bai = new Map([["p1", { cot: ["S1.02"], chu: null, banDoc: null }]]);
-  const kq = xetTin(tin(SC, "p1"), (p) => bai.get(p), danhBa);
-  assert.notEqual(kq.ly_do, "ngoai-pham-vi", "Smart City ngoai-pham-vi");
-  assert.deepEqual(kq.gop, { status: "gan", muc: "toa", k: "sc-s102" }, "tin Smart City ghi S1.02 phải gắn toà S1.02 của Smart City");
-  // Đối chứng: danh bạ không có Smart City thì tin ra ngoài phạm vi — đúng lỗi 0/474 của câu giao.
-  assert.equal(xetTin(tin(SC, "p1"), (p) => bai.get(p), new Map([[OP1, dungOp1()]])).ly_do, "ngoai-pham-vi");
+  // Đường thật: dự án lấy theo DU_AN_GAN từ DB (giả), danh bạ dựng bằng docDanhBa, luật chạy bằng tinhGan.
+  const g = clientGia({
+    duAn: [{ id: OP1, slug: KHU_SLUG.op1 }, { id: "16", slug: KHU_SLUG.gp }, { id: SC, slug: "vinhomes-smart-city" }],
+    nutCay: [{ ...nut("11", OP1, "S1") }, { ...nut("41", SC, "Sapphire") }],
+    toaCay: [toa("op1-s102", "11", "S1.02"), toa("sc-s102", "41", "S1.02")],
+    tinCay: [{ ...tin(SC, "p1"), kind: "sale" }, { ...tin(OP1, "p9"), kind: "sale" }],
+    baiCay: [{ post_id: "p1", snapshot_id: "s", agent_id: "a", text: "Bán căn S1.02 view hồ", group_name: "g", cot: ["S1.02"] },
+      { post_id: "p9", snapshot_id: "s", agent_id: "a", text: "Bán căn S1.02 view hồ", group_name: "g", cot: ["S1.02"] }],
+  });
+  const { theoTin } = tinhGan(await docDauVao(g));
+  const kqSc = theoTin.get("o-p1");
+  assert.ok(kqSc && kqSc.status === "gan", "Smart City ngoai-pham-vi");
+  assert.deepEqual({ status: kqSc.status, muc: kqSc.muc, k: kqSc.k }, { status: "gan", muc: "toa", k: "sc-s102" },
+    "tin Smart City ghi S1.02 phải gắn toà S1.02 của Smart City, không gắn toà S1.02 của OP1");
+  assert.equal(theoTin.get("o-p9")?.k, "op1-s102", "tin OP1 ghi S1.02 vẫn gắn toà S1.02 của OP1");
+  // Đối chứng: phạm vi không có Smart City thì tin Smart City không được gắn — đúng lỗi 0/474 của câu giao.
+  const khong = tinhGan(await docDauVao(g, { duAnGan: [KHU_SLUG.op1, KHU_SLUG.gp] })).theoTin.get("o-p1");
+  assert.notEqual(khong?.status, "gan", "bỏ Smart City khỏi phạm vi thì tin Smart City không gắn");
+  assert.equal(DU_AN_GAN.length, 3, "danh sách dự án của luật gắn có đúng ba slug");
 });
 
 test("BDT-2: dự án con của hệ thành vùng con của dự án cha", () => {
@@ -49,7 +83,10 @@ test("BDT-2: dự án con của hệ thành vùng con của dự án cha", () =>
   assert.equal(lech.cha.get(MW), null, "dự án con của hằng phải treo thẳng dưới dự án cha dù parent_id trỏ nút khác");
   // Tin của chính dự án con: danh bạ của nó không đổi vì hệ của dự án cha.
   const rieng = danhBaDuAn(MW, [], toaMw);
-  assert.deepEqual(xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng]])).gop, { status: "gan", muc: "toa", k: "mw-h2" });
+  const coHe = xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng], [OP1, dungOp1()]]));
+  const khongHe = xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng], [OP1, dungOp1({ con: false })]]));
+  assert.deepEqual(coHe, khongHe, "tin của chính dự án con phải ra cùng kết quả khi có và khi không có hệ");
+  assert.deepEqual(coHe.gop, { status: "gan", muc: "toa", k: "mw-h2" });
   // Chiều đỏ: bỏ dự án con khỏi danh bạ cha thì H2 ra ngoài danh bạ.
   const khong = xetTin(tin(OP1, "p2"), doc, new Map([[OP1, dungOp1({ con: false })]]));
   assert.equal([...khong.bai.values()][0].ly_do, "ngoai-danh-ba", "H2 ngoai-danh-ba khi không có hệ");

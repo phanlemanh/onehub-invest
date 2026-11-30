@@ -14,7 +14,8 @@ import { boDonVi, chuoiVung } from "../../lib/ghep-tin-danh-muc.mjs";
 import { DU_AN_GAN, HE_DU_AN_CON, docDauVao, tinhGan } from "../../lib/ghep-tin-danh-muc-doc.mjs";
 
 const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const MAU_MAC_DINH = resolve(GOC, "_acceptance/bi-danh-toa-con-thieu/evidence/mau-moi-gan.md");
+// Bản mẫu có đoạn chữ bài S03: mặc định chỉ ghi vào .acceptance-runs/ (gitignored), không vào kho công khai (GS phán 30/11).
+const MAU_MAC_DINH = resolve(GOC, ".acceptance-runs/bi-danh-toa-con-thieu/mau-moi-gan.md");
 export const NGUONG = Object.freeze({ sc_toa: 130, h2_toa: 70, roi_toa: 3 });
 const HAT = "da75-mau-1";
 const SLUG_SC = "vinhomes-smart-city";

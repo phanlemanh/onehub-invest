@@ -24,16 +24,26 @@ trap 'docker exec -e PGPASSWORD=oneinvest one-invest-db dropdb -U oneinvest -h l
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/$DB
 
 node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --sao-luu "$OUT/truoc.json"
-(cd pipeline && node --input-type=module -e "
+# Bước áp không bao giờ ném (lỗi thành «JOB WARN [ghep-toa]»): bắt dòng in, đòi dòng «ghep-toa: … chèn N · rút M» với N + M > 0.
+AP=$(cd pipeline && node --input-type=module -e "
   import pg from 'pg'; import { buocGhepToa } from './lib/ghep-tin-danh-muc-ghi.mjs';
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect(); await buocGhepToa(c); await c.end();")
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
+  await buocGhepToa(c, { log: (m) => console.log(m) }); await c.end();" 2>&1)
+echo "$AP"
+if echo "$AP" | grep -q 'JOB WARN \[ghep-toa\]'; then loi "bước áp không ghi: $(echo "$AP" | grep 'JOB WARN')"; fi
+CHEN=$(echo "$AP" | sed -n 's/.*chèn \([0-9]*\) · rút \([0-9]*\).*/\1 \2/p')
+[ -n "$CHEN" ] || loi "bước áp không in dòng ghep-toa"
+read -r SO_CHEN SO_RUT <<< "$CHEN"; [ $(( SO_CHEN + SO_RUT )) -gt 0 ] || loi "bước áp chèn 0, rút 0"
 node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc | tail -4
 node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --lui "$OUT/truoc.json" || loi "lùi không về đúng tập sao lưu"
 
 # Chiều đỏ: cấy một dòng lạ sau lùi thì so tập phải thoát 1.
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d "$DB" -qAtc \
   "INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence)
-   VALUES ('S03:dien-tap-da75', 'subzone_node_id', '1', 'inferred', 'e1_rule', 'dien-tap', 'ghep-toa-cot', '{}')"
-set +e; node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --so "$OUT/truoc.json"; rc=$?; set -e
+   SELECT 'S03:dien-tap-da75', 'subzone_node_id', id::text, 'inferred', 'e1_rule', 'dien-tap', 'ghep-toa-cot', '{}'
+     FROM asset_nodes WHERE node_type = 'subzone' ORDER BY id LIMIT 1"
+set +e; SO=$(node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --so "$OUT/truoc.json" 2>&1); rc=$?; set -e
+echo "$SO"
 [ "$rc" = 1 ] || loi "cấy dòng lạ mà so tập thoát $rc (mong đợi 1)"
+echo "$SO" | grep -qx 'lech tap sau lui: 1' || loi "cấy một dòng lạ mà so tập không in «lech tap sau lui: 1»"
 echo; echo "dien-tap: ĐẠT"

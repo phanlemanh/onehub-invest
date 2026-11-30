@@ -26,7 +26,7 @@ const luot = async (opts = {}) => {
   return { vao, kq, r: await ghiGan(c, dongPhatBieu(kq.ketQuaBai, vao.danhBa)) };
 };
 const songTheoUpi = async (upis) => (await c.query(
-  `SELECT id, subject_key, value FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]) AND field = 'universal_property_id' AND value = ANY ($2::text[])`,
+  `SELECT id, subject_key, value, rule_id FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]) AND field = 'universal_property_id' AND value = ANY ($2::text[])`,
   [[...TAT_CA_NGUON], upis])).rows;
 const song = async () => (await c.query(`SELECT id, value FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_NGUON]])).rows;
 
@@ -51,8 +51,19 @@ test("BDT-7: lần một ghi phát biểu toà của dự án con cho tin của 
   assert.ok(upiCon.length >= 6, `cần toà của dự án con trên bản chép, có ${upiCon.length}`);
   const conDong = await songTheoUpi(upiCon);
   assert.ok(conDong.length > 0, "lần một phải có dòng trỏ toà của dự án con");
-  const idSc = [...dau.vao.danhBa.keys()].find((id) => dau.vao.tin.some((t) => t.du_an === id) && dau.kq.dem.theo_khu[id] && !["1", "16"].includes(id));
-  assert.ok(idSc && dau.kq.dem.theo_khu[idSc] > 0, "phải có tin Smart City được gắn");
+  // Dòng trỏ toà của con phải thuộc tin của DỰ ÁN CHA (tra id theo slug), với rule_id ghep-toa-chu-model hoặc ghep-toa-cot.
+  const idCua = async (slugs) => new Map((await c.query(
+    `SELECT slug, id::text AS id FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1)`, [slugs])).rows.map((r) => [r.slug, r.id]));
+  const cha = await idCua(Object.keys(HE_DU_AN_CON));
+  const idCha = new Set(cha.values());
+  assert.equal(idCha.size, Object.keys(HE_DU_AN_CON).length, "mọi dự án cha của hệ phải có trên bản chép");
+  const duAnCuaBai = (sk) => dau.kq.ketQuaBai.get(String(sk).split(":")[1])?.du_an;
+  const chaDong = conDong.filter((r) => idCha.has(duAnCuaBai(r.subject_key)));
+  assert.ok(chaDong.length > 0, "lần một phải có dòng của tin dự án cha trỏ toà của dự án con");
+  const luatLa = chaDong.filter((r) => !["ghep-toa-chu-model", "ghep-toa-cot"].includes(r.rule_id)).map((r) => r.rule_id);
+  assert.deepEqual([...new Set(luatLa)], [], "dòng của tin dự án cha trỏ toà con phải mang rule_id ghep-toa-chu-model hoặc ghep-toa-cot");
+  const idSc = cha.get("vinhomes-smart-city");
+  assert.ok(dau.kq.dem.theo_khu[idSc] > 0, "phải có tin Smart City được gắn");
 });
 
 test("BDT-7: chạy lại lần hai không đổi dòng nào", async () => {
