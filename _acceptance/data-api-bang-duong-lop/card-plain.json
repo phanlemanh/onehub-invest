@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Mỗi đường của API dữ liệu thuộc đúng một lớp dữ liệu (danh mục, thị trường tổng hợp, tin rao), khai ở một bảng duy nhất. Đường nào chưa khai lớp thì API đóng nó (trả 503), kể cả đường mới nằm cạnh một đường có tham số. Tài liệu /openapi.json ghi lớp của từng đường — nền cho việc khoá API theo lớp ở PB14.",
+  "analyst_plain": "Mọi phép đo đều phân biệt được mã cũ với mã mới; vòng 3 có thêm lượt phá-thử độc lập 6/6 ô đạt."
+}
