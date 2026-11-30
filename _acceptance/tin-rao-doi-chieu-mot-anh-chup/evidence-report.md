@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 1da65b0362bd6a488de58742c31f9e5e7a17f788
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: tin-rao-doi-chieu-mot-anh-chup

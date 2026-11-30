@@ -5,7 +5,7 @@ slug: tin-rao-doi-chieu-mot-anh-chup
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [test]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-tin-rao-doi-chieu-mot-anh-chup-design.md
 veto_state: mo
 veto_opened_at: 2026-11-30T02:25:00Z
@@ -60,3 +60,6 @@ bỏ coverage-scan — xem dòng `descope` trong sổ (bài toán một chiều:
   trần đã ký của tệp E4b (SCB-AC-2, hồ sơ app-test-chap-chon-e4b-sap) giữ nguyên. Ca TRMA-AC-1..3 ghi tin thử đã commit: chỉ chạy qua executor `tir_mot_anh` (cụm dùng một lần). Hai lý do bỏ qua (AC-6):
   ngoài DB thử — DB chung `oneinvest`, DB máy thu — «cần DATABASE_URL trỏ DB thử»; trong bộ app chung (DB lượt) «chạy riêng
   qua executor tir_mot_anh».
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: rào của ca TRMA không bắt cụm DB dùng một lần, nên ai chạy tay tệp ca này trên một DB lượt dùng chung sẽ để lại tin thử đã commit.
+  - Ngoài-3: phép kiểm trần chờ khoá 30 giây trong ảnh chụp vẫn xanh khi hàm không tự đặt trần, nên không phân biệt được hai trường hợp.
