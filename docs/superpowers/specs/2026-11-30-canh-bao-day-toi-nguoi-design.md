@@ -68,7 +68,7 @@ luận khi đủ 6 giờ từ lần báo cuối. Hồi = một bình luận + đ
 
 ### Đường gửi
 
-Bộ xét + bộ soạn ra một SỔ VIỆC (`{khoa, viec: mo|nhac|dong, tieu_de, than}`); bộ gửi là lớp mỏng theo Hỏi-1. Đường
+Bộ xét + bộ soạn ra một SỔ VIỆC (`{khoa, viec: mo|nhac|dong, tieu_de, than}`); bộ gửi là lớp mỏng gửi `repository_dispatch`. Đường
 dispatch: mỗi gói tin là đúng một việc, khuôn ghim ở `scripts/lib/canh-bao/`, kèm một bộ đọc mẫu chạy tại máy dựng lại việc —
 workflow ở kho riêng tư (hàng triển khai VH1b) dùng đúng bộ đọc ấy. Mọi AC đo sổ việc, nên đổi đường gửi không đổi phép đo.
 
@@ -83,13 +83,12 @@ Bỏ — hàng không có màn (bộ đẩy chạy nền, đầu ra là issue Gi
 - Dead-man ngoài máy (VH4/D2), Ops cloud hiện đúng S03 (D4), dọn báo động giả (VH5/D6), phát dòng AUTH FAIL ở các bộ thu
   khác S02 (VHZ4).
 
-## Câu chỉ người có (Hỏi-1, trình ở Cổng Phạm vi)
+## Đường gửi đã chốt (GS phán 30/11)
 
-`gh` trên máy thu đăng nhập bằng tài khoản của Mạnh. GitHub không gửi thông báo cho chính người tạo ra hoạt động, nên issue
-mở bằng tài khoản ấy sẽ KHÔNG đẩy tới điện thoại của Mạnh. Khuyến nghị: bộ đẩy gửi một `repository_dispatch` tới kho riêng tư,
-một workflow trong kho ấy mở/nhắc/đóng issue bằng `github-actions[bot]` — Mạnh (đang theo dõi kho) nhận đẩy. Workflow nằm
-ngoài kho này (cam kết ra ngoài kho, khó-đảo) nên dựng ở bước triển khai cùng plist. Lối khác: mở issue thẳng bằng tài
-khoản Mạnh (rẻ, nhưng không có thông báo — mục tiêu «có người được báo» không đạt); tài khoản máy riêng (cần Mạnh tạo).
+`gh` trên máy thu đăng nhập bằng tài khoản Mạnh; GitHub không gửi thông báo cho chính người tạo hoạt động. GS phán (câu về cách
+làm): bộ đẩy gửi `repository_dispatch` tới kho riêng tư; workflow ở đó mở/nhắc/đóng issue bằng `github-actions[bot]` — tác
+giả là bot nên Mạnh và người theo dõi kho nhận thông báo. Gói tin mang khoá idempotent (khoá điều kiện + trạng thái + nguồn)
+để workflow không mở issue thứ hai; soát tầng A chạy trên máy thu trước khi gửi. Workflow + plist là hàng triển khai VH1b.
 
 ## Đo
 

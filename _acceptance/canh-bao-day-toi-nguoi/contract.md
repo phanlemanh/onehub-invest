@@ -16,7 +16,7 @@ design_doc: docs/superpowers/specs/2026-11-30-canh-bao-day-toi-nguoi-design.md
 Hàng VH1 (mốc MSV1). Sự cố 13–14/11: máy phát hiện đúng lúc (heartbeat DOWN 01:09Z, L6 a/b) nhưng đầu ra chỉ là tệp log và
 banner macOS — 34 giờ không ai được báo. Mạnh chọn kênh 14/11: issue trong kho riêng tư, qua `tier-a-guard` (ROADMAP §3 mục
 49). Hàng này giao MÃ + TEST của bộ đẩy `scripts/canh-bao-day.mjs` (+ `scripts/lib/canh-bao/`). Cài lịch 5′ (plist launchd),
-workflow ở kho riêng tư (nếu Hỏi-1 chọn đường đó) và lượt chạy thật đầu tiên là bước triển khai riêng sau gộp, cần lời riêng
+workflow ở kho riêng tư (hàng triển khai VH1b) và lượt chạy thật đầu tiên là bước triển khai riêng sau gộp, cần lời riêng
 của Mạnh.
 
 ## Criteria
@@ -83,8 +83,8 @@ Then số issue mở ≤ 5, harness in từng issue (khoá, giờ mở, giờ đ
 Given bộ gửi,
 When bộ đẩy gửi,
 Then mọi lời gọi ra ngoài là `gh` tới đúng kho đã khai (mặc định `phanlemanh/onehub-coord`), kho được kiểm `isPrivate`
-trước — kho công khai thì từ chối, thoát 4, 0 lời gọi ghi; bộ gửi đi đúng đường Hỏi-1 chốt (`repository_dispatch` mang gói
-tin `{khoa, viec: mo|nhac|dong, tieu_de, than}` hoặc `gh issue` thẳng), gói tin dispatch có khuôn ghim ở
+trước — kho công khai thì từ chối, thoát 4, 0 lời gọi ghi; bộ gửi đi đường `repository_dispatch` (GS phán 30/11) mang gói
+tin `{khoa, trang_thai, nguon, viec: mo|nhac|dong, tieu_de, than}` — khoá idempotent nằm trong gói tin; gói tin dispatch có khuôn ghim ở
 `scripts/lib/canh-bao/` và một bộ đọc mẫu chạy được tại máy (cùng khuôn workflow ở bước triển khai sẽ dùng) dựng lại đúng
 việc từ gói tin bộ đẩy sinh ra; mã của bộ đẩy không import hay spawn gì ngoài `gh`, `node:*` và
 thư viện của kho (kiểm tĩnh, gọi tên tệp + dòng vi phạm); không ghi vào tệp nào của làn thu.
@@ -133,12 +133,9 @@ Quét tay theo khuôn entity-feature (morphological-scan), bốn trục:
 
 ## Notes
 
-- Hỏi-1 (Cổng Phạm vi): ai đứng tên issue để Mạnh thật sự nhận thông báo — xem design doc mục «Câu chỉ người có».
-- Mọi AC đo SỔ VIỆC của bộ gửi giả (khoá, việc `mo|nhac|dong`, tiêu đề, thân) — không phụ thuộc đường gửi. Hỏi-1 chỉ đổi
-  bộ gửi thật và vế đường gửi của AC-9:
-
-  | Hỏi-1 chọn | Bộ gửi thật | AC đổi | Việc còn lại sau gộp |
-  |---|---|---|---|
-  | dispatch (khuyến nghị) | `gh api repos/<kho>/dispatches` mang gói tin | AC-9 đo gói tin + bộ đọc mẫu | hàng triển khai VH1b: workflow ở kho riêng tư (dùng đúng bộ đọc mẫu) + plist 5′, cần lời Mạnh; MSV1 chỉ đo được sau hàng ấy |
-  | gh thẳng | `gh issue create/comment/close` | AC-9 bỏ vế gói tin | plist 5′; issue không đẩy thông báo tới Mạnh (giới hạn có tên) |
-  | tài khoản máy riêng | `gh` với token của tài khoản ấy | như gh thẳng | Mạnh tạo tài khoản + cất token; plist 5′ |
+- Đường gửi (GS phán 30/11, sổ dòng supersedes Hỏi-1): `repository_dispatch` tới `phanlemanh/onehub-coord`; workflow ở đó
+  mở/nhắc/đóng issue nhãn `canh-bao` bằng `github-actions[bot]` để Mạnh và người theo dõi kho nhận thông báo. Soát tầng A chạy
+  trên máy thu trước khi gửi. Workflow + plist 5′ là hàng triển khai VH1b, cần lời riêng của Mạnh; mốc MSV1 chỉ đo được sau
+  hàng ấy.
+- Mọi AC đo SỔ VIỆC của bộ gửi giả (khoá, trạng thái, nguồn, việc `mo|nhac|dong`, tiêu đề, thân) và gói tin dispatch — không
+  gọi GitHub thật.
