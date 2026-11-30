@@ -173,6 +173,7 @@ executors:
     tir_quet_that: "cd pipeline && node --test scripts/sync-nguoi-ban-that.itest.mjs"   # tin-rao-tren-invest E2b — chỉ đọc DB máy thu, soát toàn bảng thật bằng câu đọc thật, chỉ in số
     tir_api: "cd app && node --import tsx --test tests/tin-rao-cong-khai.test.tsx"   # tin-rao-tren-invest E4, E5, E7 — hai route thật, lược đồ tạm
     tir_doi_chieu: "cd app && node --import tsx --test tests/tin-rao-doi-chieu.test.tsx"   # tin-rao-tren-invest E4b — chỉ đọc DB máy thu, chỉ in số
+    ht53_ctu: "node --test --test-concurrency=1 scripts/ci-test-local.test.mjs"   # ci-test-local-chay-user-thuong (HT53) E1–E3 — nguoiChay, lenhDocker, container thật
     tir_ui: "cd app && node --import tsx --test tests/tin-rao-giao-dien.test.tsx"   # tin-rao-tren-invest E8, E9 — bộ lọc ↔ URL, ô liên hệ, trạng thái (jsdom)
     tct_ui: "cd app && node --import tsx --test tests/trang-chi-tiet-tin.test.tsx"   # trang-chi-tiet-tin E1, E2, E6b, E8, E10 — jsdom, không DB
     tct_db: "bash db/db-thu.sh oneinvest_tct --neu-chua-co && cd app && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_tct node --import tsx --test tests/trang-chi-tiet-tin-db.test.tsx"   # trang-chi-tiet-tin E2b, E3, E4, E5, E7 — máy chủ Next và truy vấn thật trên DB thử
@@ -646,6 +647,7 @@ executors:
     ci_local: "node scripts/ci-test-local.mjs"   # AU11 AC-6 — chạy lại cục bộ năm job CI trong docker (PostGIS tạm, không đụng DB thật)
     ci_local_cay: "node scripts/ci-test-local.mjs --cay"   # AU11 AC-7 — ma trận cấy lỗi 5×5
     ci_local_agent_types: "node scripts/ci-test-local.mjs --agent-types"   # AU11 AC-5 — agent cài sạch tsc
+    ht53_ci_app: "node scripts/ci-test-local.mjs --job app"   # ci-test-local-chay-user-thuong (HT53) E4 — job app trên bản sạch, container node bằng user thường
     ci_github: "node scripts/ci-test-github.mjs"   # AU11 AC-8 — CI thật qua gh (theo Hỏi-3)
     listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
     listing_detail_smoke: "node scripts/smoke-listing-detail.mjs"   # UI5: /listing/[id] trên Chromium (gallery, ảnh chết qua chặn mạng, không ảnh, lịch trống, 375 px) — app chạy từ worktree đang kiểm (BASE_URL, mặc định :3460 dãy U1) + DB local
