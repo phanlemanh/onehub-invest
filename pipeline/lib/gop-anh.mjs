@@ -46,11 +46,12 @@ export function ganBaiAnh(baiChu, baiAnh, { cuaSoGiay = CUA_SO_GIAY } = {}) {
     let best = null;
     const ds = theoNguoi.get(khoa(a)) ?? [];
     let lo = 0, hi = ds.length;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (giayCua.get(ds[m]) <= ta - cuaSoGiay) lo = m + 1; else hi = m; }
+    // Hai biên dò lấy cả điểm đúng mép cửa sổ (< và >): chỉ phép so `d < cuaSoGiay` dưới đây quyết biên, đột biến GA-AC-2 đo nó.
+    while (lo < hi) { const m = (lo + hi) >> 1; if (giayCua.get(ds[m]) < ta - cuaSoGiay) lo = m + 1; else hi = m; }
     for (let i = lo; i < ds.length; i++) {
       const c = ds[i];
       const tc = giayCua.get(c);
-      if (tc >= ta + cuaSoGiay) break;
+      if (tc > ta + cuaSoGiay) break;
       const d = Math.abs(ta - tc);
       if (!(d < cuaSoGiay)) continue;
       if (!best || d < best.d || (d === best.d && totHon(tc, c.post_id, best, ta))) best = { d, tc, id: c.post_id };
