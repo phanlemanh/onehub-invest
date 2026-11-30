@@ -8739,7 +8739,7 @@
       ],
       "cau_giao": "Kịch bản đo S09 v16 so với đích đo lại: nối 26, còn thẻ 4, ngoài 10 (thay 24, 6, 10)",
       "bat_khi": "Chạy pipeline/scripts/s09-v16-that.mjs trên bản v16 thì ba ô nối, còn thẻ, ngoài khớp đích mới; lệch một ô thì đỏ",
-      "vi_sao": "Giám sát cấp 29/11 (nợ sổ): DICH ở pipeline/scripts/s09-v16-that.mjs:36 viết từ 25/11, lệch số thật sau thẻ luật S09.",
+      "vi_sao": "Giám sát cấp 29/11 (nợ sổ): sau khi áp thẻ luật S09 #6 lên DB máy thu (29/11 21:03:54Z, PR #611), màn báo 26 dự án nối nút, 4 còn thẻ, 10 ngoài; hằng DICH ở pipeline/scripts/s09-v16-that.mjs:36 còn giữ số trước khi áp (24, 6, 10) nên lượt chạy kế đỏ giả.",
       "vung": [
         "pipeline/scripts/s09-v16-that.mjs"
       ]
@@ -8760,7 +8760,7 @@
       ],
       "cau_giao": "Thẻ luật S09 từng bị hoãn rồi thành thẻ hiện tại không kẹt ở deferred: hàng chờ hiện lại thẻ chờ duyệt, dự án của thẻ không nằm im chưa nối",
       "bat_khi": "Hoãn một thẻ luật S09 rồi đặt nó làm thẻ hiện tại: hàng chờ có đúng một thẻ chờ duyệt; không dự án nào của thẻ ở chua_noi mà không có thẻ",
-      "vi_sao": "Ngoài-4 của DA66 (d-20261129T122705Z-20, Mạnh «mở hợp đồng mới»; giám sát cắt hàng T3).",
+      "vi_sao": "Ngoài-4 của DA66 (d-20261129T122705Z-20, Mạnh «mở hợp đồng mới»; giám sát cắt hàng T3, xác nhận mã DA76 ngày 30/11).",
       "vung": [
         "pipeline/lib/s09-dung.mjs"
       ]
