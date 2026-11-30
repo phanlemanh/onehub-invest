@@ -5,7 +5,7 @@ slug: data-api-bang-duong-lop
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-29-data-api-bang-duong-lop-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
