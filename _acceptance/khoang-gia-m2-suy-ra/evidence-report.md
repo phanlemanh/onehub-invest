@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5adb97f42e9e25c65fa1c3ad5acf8f46a5bd1b52
+verified_commit: 9a734b41c43bce0a4158c62f04e8eff81c02b1bc
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -232,3 +232,7 @@ none — mọi eval chạy một lần (runs: 1), không eval nào có pass_rate
 Round 1: lịch sử giữ trong run-log.jsonl của hàng; không chép lại ở đây.
 Round 2: 13/13 eval máy xanh trên sha 8fd500724, E14 pipeline_that chạy nền, E12 chờ người; sau đó sửa câu chứng minh «căn nhỏ nhất» ở ae9a4787e.
 Round 3: chạy lại trên sha 5adb97f42, mọi eval máy xanh (E1–E11, E13, E14) và sáu lệnh suite hồi quy xanh; E8 chụp lại 10 khung trên HEAD; E12 còn chờ người quyết ở Cổng 2.
+
+### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
+run_id: repin-20261130T202345Z-28107
+sha: 9a734b41c43bce0a4158c62f04e8eff81c02b1bc · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E8, E12 (E12 không khai paths) · AC không có chốt máy: AC-9

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 21342b17c5699a645a0c88c9a6d7e52f7a740525
+verified_commit: 9a734b41c43bce0a4158c62f04e8eff81c02b1bc
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -190,3 +190,7 @@ Round 2: E1 đến E7 và E9 đạt, mọi lệnh suite hồi quy xanh; còn E8 
 ### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
 run_id: repin-20261130T173154Z-88723
 sha: 21342b17c5699a645a0c88c9a6d7e52f7a740525 · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-11-30, do ghim lại bằng làn eval
+run_id: repin-20261130T202345Z-28107
+sha: 9a734b41c43bce0a4158c62f04e8eff81c02b1bc · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
