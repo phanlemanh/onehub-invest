@@ -80,7 +80,7 @@ export function DealSheet({ d, rows, xemNoiDung, mayThu, viTri, tong, onChuyen, 
               </div>
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-semibold tracking-tight tabular-nums">{d.priceVnd === null ? "—" : fmtCompact(d.priceVnd)}</span>
-                <span className="text-muted-foreground text-sm tabular-nums">{trM2(d.pricePerm2) ?? (d.khoangSuyRa ? chuKhoangGiaM2(d.khoangSuyRa) : null)}</span>
+                <span data-gia-m2 className="text-muted-foreground text-sm tabular-nums">{trM2(d.pricePerm2) ?? (d.khoangSuyRa ? chuKhoangGiaM2(d.khoangSuyRa) : null)}</span>
                 {d.suspect && <Badge variant="warning-light">Cần xác minh</Badge>}
               </div>
               <DiscountBar d={d} />

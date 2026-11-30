@@ -14,11 +14,13 @@ if grep -q "\"$mau" "$goc/pipeline/$p" 2>/dev/null; then
   (cd "$goc/pipeline" && perl -e 'alarm shift; exec @ARGV or die' 600 \
     bash ../db/db-thu.sh oneinvest_suite_cg16 --chay node --test --test-concurrency=1 --test-name-pattern="$mau" "$p")
 fi
-a="tests/khoang-gia-m2-suy-ra.test.tsx"
-if grep -q "\"$mau" "$goc/app/$a" 2>/dev/null; then
-  chay=1
-  (cd "$goc/app" && DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_cg16_khong_dung" \
-    perl -e 'alarm shift; exec @ARGV or die' 600 \
-    node --import tsx --test --test-concurrency=1 --test-timeout=300000 --test-name-pattern="$mau" "$a")
-fi
+# Tệp thứ hai (S4 vòng 1, finding t5, t6): ca AC-8 trên DOM dựng thật — cần DOM toàn cục nên tách tệp.
+for a in tests/khoang-gia-m2-suy-ra.test.tsx tests/khoang-gia-m2-suy-ra-loi.test.tsx; do
+  if grep -q "\"$mau" "$goc/app/$a" 2>/dev/null; then
+    chay=1
+    (cd "$goc/app" && DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_cg16_khong_dung" \
+      perl -e 'alarm shift; exec @ARGV or die' 600 \
+      node --import tsx --test --test-concurrency=1 --test-timeout=300000 --test-name-pattern="$mau" "$a")
+  fi
+done
 [ "$chay" = 1 ] || { echo "doc.sh: không tệp nào có ca $mau" >&2; exit 2; }

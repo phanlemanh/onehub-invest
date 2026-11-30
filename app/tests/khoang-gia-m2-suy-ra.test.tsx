@@ -364,7 +364,7 @@ async function banCu(sha: string, rel: string) {
   return banChep(`cu-${sha}.tsx`, ma);
 }
 
-test("CG16-AC-8 ST-khoang-gia-*: chữ, badge, Skeleton, Thử lại", async () => {
+test("CG16-AC-8 ST-khoang-gia-*: chữ, badge, Skeleton (lỗi ở tệp -loi)", async () => {
   try {
     const { DealHangNhom, DiscountBar } = await import("../src/components/ops/deals-cells");
     // ST-khoang-gia-co-nhan: badge viền khác «Giá tốt», ô khoảng «· suy ra»
@@ -394,21 +394,15 @@ test("CG16-AC-8 ST-khoang-gia-*: chữ, badge, Skeleton, Thử lại", async () 
     // ST-khoang-gia-loading: Skeleton của trang
     const { DealsSkeleton } = await import("../src/components/ops/deal-skeleton");
     assert.ok((await htmlTinh(<DealsSkeleton />)).includes('data-slot="skeleton"'), "ST-khoang-gia-loading thiếu Skeleton");
-    // ST-khoang-gia-error: vùng danh sách và trang một căn bọc RegionError (khối lỗi có «Thử lại»)
-    const re = readFileSync(join(import.meta.dirname, "../src/components/states/region-error.tsx"), "utf8");
-    assert.ok(re.includes("Thử lại"), "RegionError không còn «Thử lại»");
-    for (const p of ["src/app/ops/deals/page.tsx", "src/app/ops/deals/[offerId]/page.tsx"]) {
-      assert.match(readFileSync(join(import.meta.dirname, "..", p), "utf8"), /<RegionError[\s\S]*<Suspense/, `${p} không bọc vùng bằng RegionError`);
-    }
+    // ST-khoang-gia-error: đo trên DOM dựng thật ở tests/khoang-gia-m2-suy-ra-loi.test.tsx (S4 vòng 1, finding t5).
   } finally {
     rmSync(CHEP16, { recursive: true, force: true });
   }
 });
 
-test("CG16-AC-8 cột «Giá» của bảng và dòng giá của sheet: dòng suy ra in khoảng, dòng m² thật không đổi", async () => {
+test("CG16-AC-8 cột «Giá» của bảng: dòng suy ra in khoảng, dòng m² thật không đổi", async () => {
   const { JSDOM } = await import("jsdom");
   const { DealsGrid } = await import("../src/components/ops/deals-grid");
-  const { DealSheet } = await import("../src/components/ops/deal-sheet");
   const rows = [{ ...ST.m2That, offerId: "cg16-that" }, { ...ST.coNhan, offerId: "cg16-suy" }];
   const html = await htmlTinh(<DealsGrid rows={rows as never} xemNoiDung mayThu />);
   const dom = new JSDOM(html).window.document;
@@ -419,18 +413,7 @@ test("CG16-AC-8 cột «Giá» của bảng và dòng giá của sheet: dòng su
   const suy = o.find((x) => x.includes("suy ra")), that = o.find((x) => !x.includes("suy ra"));
   assert.ok(suy?.includes("29–39 tr/m² · suy ra"), `cột Giá dòng suy ra: ${suy}`);
   assert.ok(that?.includes("40 tr/m²") && !that.includes("—"), `cột Giá dòng m² thật đổi: ${that}`);
-  const sheet = (d: unknown) => htmlTinh(<DealSheet d={d as never} rows={rows as never} xemNoiDung mayThu viTri={0} tong={2}
-    onChuyen={() => {}} onMoCan={() => {}} onOpenChange={() => {}} />);
-  const hs = chu(await sheet(rows[1]));
-  if (hs.includes("2,4 tỷ") || hs.includes("Căn thử")) {
-    assert.ok(hs.includes("29–39 tr/m² · suy ra"), "sheet dòng giá của tin suy ra không in khoảng");
-    const ht = chu(await sheet(rows[0]));
-    assert.ok(ht.includes("40 tr/m²") && !ht.includes("tr/m² · suy ra"), "sheet dòng giá của tin m² thật đổi");
-  } else {
-    // Sheet dựng qua cổng (portal) nên HTML tĩnh không có thân: đo dòng giá bằng mã nguồn, đúng một biểu thức.
-    const src = readFileSync(join(import.meta.dirname, "../src/components/ops/deal-sheet.tsx"), "utf8");
-    assert.match(src, /\{trM2\(d\.pricePerm2\) \?\? \(d\.khoangSuyRa \? chuKhoangGiaM2\(d\.khoangSuyRa\) : null\)\}/, "sheet không in khoảng khi thiếu giá/m²");
-  }
+  // Dòng giá của sheet (đi qua portal): đo trên DOM ở tests/khoang-gia-m2-suy-ra-loi.test.tsx (S4 vòng 1, finding t6).
 });
 
 // Dọn DB thử và đóng pool kể cả khi bước dựng ném lỗi — thiếu bước này tệp treo tới trần 600 s (lượt 20/11).
