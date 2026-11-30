@@ -61,6 +61,18 @@ test("PL46-AC-7 demO: tin thuê có bài bán chữ kiểu, ORIGAMI, ô G, offer
     { thue_co_bai_ban_kieu: 1, origami_ban: 1, o_g_con: 1, offer_thuong_doi: 1 });
 });
 
+test("PL46-AC-7 demO ORIGAMI: chỉ đạt khi bài nằm trong đúng một tin thuê sống không bài bán chữ kiểu", () => {
+  const ban = "🏠 𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 #RAINBOW 1PN+ 💰 𝐆𝐈𝐀́ 𝐁𝐀́𝐍: 2,15 𝐭𝐲̉ BTP";
+  const chu = new Map([[BAI_ORIGAMI, "CHO THUÊ ORIGAMI 47m² 5.500.000 đ/tháng"], ["b1", ban]]);
+  const ori = (tin, c = chu) => demO({ tin, chu: c }).origami_ban;
+  assert.equal(ori([{ offer_id: "o1", kind: "rent_lt", post_ids: [BAI_ORIGAMI] }]), 0, "tin thuê chỉ bài thuê → đạt");
+  assert.equal(ori([{ offer_id: "o1", kind: "rent_lt", post_ids: [BAI_ORIGAMI, "b1"] }]), 1, "còn bài bán chữ kiểu");
+  assert.equal(ori([{ offer_id: "o1", kind: "sale", post_ids: [BAI_ORIGAMI] }]), 1, "tin thành tin bán");
+  assert.equal(ori([]), 1, "bài rơi khỏi mọi tin");
+  assert.equal(ori([{ offer_id: "o1", kind: "rent_lt", post_ids: [BAI_ORIGAMI] }, { offer_id: "o2", kind: "rent_lt", post_ids: [BAI_ORIGAMI] }]), 1, "bài ở hai tin");
+  assert.equal(ori([{ offer_id: "o1", kind: "rent_lt", post_ids: [BAI_ORIGAMI] }], new Map()), 1, "bản chép vắng bài");
+});
+
 test("PL46-AC-7 vietMau: mục thiếu trường hay không che được tên nguồn thì ném", () => {
   const m = { ma_tin: "offer_x", kind: "sale", price_vnd: "2150000000", chu_bai: "Bán 2,15 tỷ" };
   assert.match(vietMau([m], { sha: "abc", tong: 1, che: (t) => t }), /offer_x/);

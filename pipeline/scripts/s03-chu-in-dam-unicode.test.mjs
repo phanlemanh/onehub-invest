@@ -57,19 +57,20 @@ const banKieu = () => {
   const out = [];
   for (const ho of Object.keys(HO)) {
     for (const c of CAU) out.push({ ho, c, k: kieu(c, ho) });
-    out.push({ ho, c: CAU_TRON, k: kieu(CAU_TRON, ho, { chiHoa: true }) });
+    // Câu trộn: họ có chữ thì chỉ đổi chữ in hoa; họ chỉ có chữ số («chữ số đậm») thì đổi chữ số — ô nào cũng mang chữ kiểu thật.
+    out.push({ ho, c: CAU_TRON, k: kieu(CAU_TRON, ho, { chiHoa: HO[ho].A != null }) });
   }
   return out;
 };
 
-/** Đường đọc một bài như transform S03 (nhóm «cả hai»): docBaiS03 → suyLoai → chinhLoaiThueTy, cùng luật PL44. */
+/** Đường đọc một bài đúng như runTransformZalo (nhóm «cả hai»): docBaiS03 → suyLoaiBaiS03 — hai hàm transform tự gọi. */
 const doc = (m, text) => {
-  const { chu, pr } = m.docBaiS03(text, { luat: m.LUAT_PL44 });
-  const r = m.suyLoai(pr, chu, "ca-hai", null, { pl43: m.LUAT_PL44 });
-  pr.kind = r.kind;
-  if (pr.kind) m.chinhLoaiThueTy(pr, chu, m.LUAT_PL44);
-  return { kind: pr.kind, nguon: r.nguon, priceVnd: pr.priceVnd, bedrooms: pr.bedrooms, phone: pr.phone };
+  const { chu, pr } = m.docBaiS03(text);
+  const nguon = m.suyLoaiBaiS03(pr, chu, { mucDich: "ca-hai" });
+  return { kind: pr.kind, nguon, priceVnd: pr.priceVnd, bedrooms: pr.bedrooms, phone: pr.phone };
 };
+/** Có ít nhất một ký tự chữ kiểu (Mathematical Alphanumeric hoặc toàn khổ). */
+const CO_KIEU = /[\u{1D400}-\u{1D7FF}\u{210E}\u{FF01}-\u{FF5E}]/u;
 
 /** Đường đọc bằng chữ gốc (không NFKC) — đối chứng chiều đỏ của lỗi. */
 const docGoc = (text) => {
@@ -81,7 +82,7 @@ const docGoc = (text) => {
 
 test("PL46-AC-1 khứ hồi: mỗi bản kiểu đổi ký tự và NFKC về đúng câu thường", () => {
   for (const { ho, c, k } of banKieu()) {
-    assert.notEqual(k, c, `kiểu chưa đổi ký tự: ${ho} × ${c}`);
+    assert.match(k, CO_KIEU, `kiểu chưa đổi ký tự: ${ho} × ${c}`);
     assert.equal(k.normalize("NFKC"), c.normalize("NFC"), `kiểu chưa đổi ký tự: ${ho} × ${c}`);
   }
 });
@@ -186,4 +187,20 @@ test("PL46-AC-9 dòng quyết nhánh của nhanh-bai-s03 giữ nguyên văn mố
   const goc = git("show", `${GOC_PL46}:pipeline/lib/nhanh-bai-s03.mjs`);
   assert.ok(goc.includes(DONG_QUYET), "mốc không còn dòng quyết nhánh — sửa hằng DONG_QUYET của test");
   assert.ok(nay.includes(DONG_QUYET), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");
+});
+
+// ---- tangLoai (lát nhãn s03-loai-tin, đối chiếu SLT-DC-9) cùng chữ đọc với transform ----
+test("PL46 tangLoai đọc NFKC như transform: bài chữ kiểu transform tự ra loại là chu-bai", () => {
+  const posts = [
+    { post_id: "pl46-tl-ban", text: "🏠 𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 #RAINBOW 1PN+ 💰 𝐆𝐈𝐀́ 𝐁𝐀́𝐍: 2,15 𝐭𝐲̉ BTP", conversation_id: "pl46-tl" },
+    { post_id: "pl46-tl-thue", text: "𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂ - ORI - Căn 2PN 2WC - 𝐆𝐢𝐚́ 𝟴𝘁𝗿", conversation_id: "pl46-tl" },
+    { post_id: "pl46-tl-tim", text: "𝐊𝐇𝐀́𝐂𝐇 𝐂𝐀̂̀𝐍 1PN+ / FULL / 8TR / KHU BS ORI", conversation_id: "pl46-tl" },
+  ];
+  const tang = cur.tangLoai(posts, { khoaNhom: () => null });
+  for (const p of posts) {
+    const { pr } = cur.docBaiS03(p.text);
+    const mong = pr.kind ? "chu-bai" : cur.suyLoaiBaiS03(pr, cur.chuDocS03(p.text), { mucDich: "ca-hai" }) && pr.kind ? "moi-nhan" : "van-bo";
+    assert.equal(tang.get(p.post_id), mong, `tangLoai lệch transform: ${p.text}`);
+  }
+  assert.equal(tang.get("pl46-tl-tim"), "van-bo", "câu tìm in đậm phải là van-bo");
 });

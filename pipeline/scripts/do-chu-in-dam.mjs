@@ -66,15 +66,18 @@ export function laYeuCauKieu(text, chuDoc = chuDocS03) {
  */
 export function demO({ tin, chu, oG = new Set(), truocTin = null }) {
   let thueCoBaiBanKieu = 0;
-  let origamiBan = 0;
   const trongTin = new Set();
   for (const o of tin) {
     for (const id of o.post_ids) trongTin.add(id);
     if (o.kind !== "rent_lt") continue;
-    const ban = o.post_ids.filter((id) => laBaiBanKieu(chu.get(id)));
-    if (ban.length) thueCoBaiBanKieu++;
-    if (o.post_ids.includes(BAI_ORIGAMI) && ban.length) origamiBan++;
+    if (o.post_ids.some((id) => laBaiBanKieu(chu.get(id)))) thueCoBaiBanKieu++;
   }
+  // ORIGAMI (Treo-9): bài phải có trong bản chép và nằm trong ĐÚNG MỘT tin sống — tin thuê, không bài bán chữ kiểu nào.
+  // Vắng bài, rơi khỏi mọi tin, ở hai tin, hay tin thành tin bán đều tính hỏng (origami_ban = 1).
+  const tinOri = tin.filter((o) => o.post_ids.includes(BAI_ORIGAMI));
+  const oriDung = chu.has(BAI_ORIGAMI) && tinOri.length === 1 && tinOri[0].kind === "rent_lt"
+    && !tinOri[0].post_ids.some((id) => laBaiBanKieu(chu.get(id)));
+  const origamiBan = oriDung ? 0 : 1;
   const oGCon = [...oG].filter((id) => trongTin.has(id)).length;
   let offerThuongDoi = 0;
   if (truocTin) {
@@ -92,7 +95,7 @@ export function kiemNguong({ truoc, sau, mau = null }) {
   }
   const hong = [];
   if (sau.thue_co_bai_ban_kieu > NGUONG.thueCoBaiBanKieuTran) hong.push(`thueCoBaiBanKieuTran: tin thuê có bài bán chữ kiểu ${sau.thue_co_bai_ban_kieu} > ${NGUONG.thueCoBaiBanKieuTran}`);
-  if (sau.origami_ban > 0) hong.push(`origami: tin chứa bài ${BAI_ORIGAMI.slice(0, 8)}… còn bài bán chữ kiểu`);
+  if (sau.origami_ban > 0) hong.push(`origami: bài ${BAI_ORIGAMI.slice(0, 8)}… không nằm trong đúng một tin thuê sống chỉ gồm bài không bán`);
   const tang = sau.tin - truoc.tin;
   if (tang < NGUONG.tinTangTu) hong.push(`tinTangTu: tin S03 tăng ${tang} < ${NGUONG.tinTangTu}`);
   if (tang > NGUONG.tinTangDen) hong.push(`tinTangDen: tin S03 tăng ${tang} > ${NGUONG.tinTangDen}`);
@@ -169,7 +172,7 @@ async function main() {
       const { rows } = await c.query("SELECT offer_id, kind, price_vnd::text, post_ids FROM sale_offers WHERE source = 'S03'");
       const o = demO({ tin: rows, chu });
       console.log(`hiện tại: tin S03 ${rows.length} · bài chữ kiểu ${baiKieu.length} · tin thuê có bài bán chữ kiểu ${o.thue_co_bai_ban_kieu} · ` +
-        `tin ORIGAMI còn bài bán ${o.origami_ban} · bài chữ kiểu là Yêu cầu (luật PL46) ${yeuCauKieu(chuDocS03)}`);
+        `ORIGAMI hỏng ${o.origami_ban} · bài chữ kiểu là Yêu cầu (luật PL46) ${yeuCauKieu(chuDocS03)}`);
       return 0;
     }
     await c.query("SELECT pg_advisory_xact_lock(33033)");
@@ -191,13 +194,13 @@ async function main() {
     const sau = await luot(c, nhan, null);
     Object.assign(sau, demO({ tin: sau.rows, chu, oG, truocTin: truoc.rows }), { yeu_cau_kieu: yeuCauKieu(chuDocS03) });
     const inKhoi = (nhanLuot, l) => console.log(`${nhanLuot}: tin S03 ${l.tin} · tin rò ${l.ro} · tin thuê «giá tốt» rò ${l.gia_tot_thue_ro} · ` +
-      `tin thuê có bài bán chữ kiểu ${l.thue_co_bai_ban_kieu} · tin ORIGAMI còn bài bán ${l.origami_ban} · bài chữ kiểu là Yêu cầu ${l.yeu_cau_kieu}`);
+      `tin thuê có bài bán chữ kiểu ${l.thue_co_bai_ban_kieu} · ORIGAMI hỏng ${l.origami_ban} · bài chữ kiểu là Yêu cầu ${l.yeu_cau_kieu}`);
     inKhoi("trước (chữ gốc)", truoc);
     inKhoi("sau (luật PL46, NFKC)", sau);
     console.log(`ô G: ${oG.size} bài (${[...oG].map((id) => id.slice(0, 8)).join(", ")}) · còn trong tin ${sau.o_g_con} · offer_id tin bài thường đổi ${sau.offer_thuong_doi}`);
     console.log(`hai lượt transform-zalo + 420: ${((Date.now() - t0) / 1000).toFixed(0)} giây`);
 
-    // Known limits (Review Focus 5): lát nhãn `s03-loai-tin` (tangLoai) đọc chữ gốc — số bài chữ kiểu lệch transform, chỉ in.
+    // Lát nhãn `s03-loai-tin` (tangLoai) đọc cùng chữ NFKC với transform từ vòng 1 S4 (SLT-DC-9); số lệch phải về 0 — chỉ in.
     const tang = tangLoai(baiKieu);
     const lech = baiKieu.filter((p) => (tang.get(p.post_id) === "van-bo") !== !docBaiS03(p.text).pr.kind).length;
     console.log(`thông tin (không ngưỡng): bài chữ kiểu mà lát nhãn tangLoai lệch transform: ${lech}`);

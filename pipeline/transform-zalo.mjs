@@ -724,13 +724,14 @@ export function demNguonLoai(nguon) {
  * @param {{ post_id: string, text: string, conversation_id?: string|null, group_name?: string|null }[]} posts
  * @returns {Map<string, "chu-bai"|"moi-nhan"|"van-bo">}
  */
-export function tangLoai(posts, { parse = (t) => parsePost(t, { luat: LUAT_PL44 }), khoaNhom = khoaNhomThat } = {}) {
-  const docBai = posts.map((p) => ({ p: veKhoaNhom(p, khoaNhom), pr: parse(p.text) }));
+export function tangLoai(posts, { parse = (t) => parsePost(t, { luat: LUAT_PL44 }), khoaNhom = khoaNhomThat, chuDoc = chuDocS03 } = {}) {
+  // PL46: cùng chữ đọc NFKC với runTransformZalo — bài chữ kiểu mà transform tự đọc ra loại là «chu-bai», không phải «moi-nhan».
+  const docBai = posts.map((p) => { const chu = chuDoc(p.text); return { p: veKhoaNhom(p, khoaNhom), chu, pr: parse(chu) }; });
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
   const out = new Map();
-  for (const { p, pr } of docBai) {
+  for (const { p, pr, chu } of docBai) {
     if (pr.kind) { out.set(p.post_id, "chu-bai"); continue; }
-    out.set(p.post_id, suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
+    out.set(p.post_id, suyLoai(pr, chu, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
   }
   return out;
 }
@@ -994,6 +995,22 @@ export function docBaiS03(text, { parse = parsePost, chuDoc = chuDocS03, luat = 
   return { chu, pr: parse(chu, { luat }) };
 }
 
+/**
+ * Bước loại tin của một bài S03 trong runTransformZalo (PL46 tách ra để test đo chính đường của transform): suy loại trên chữ đọc
+ * `chu`, rồi chỉnh tin thuê giá tỷ. Sửa `pr` (kind, priceVnd); trả nguồn loại cho `demNguonLoai`.
+ * @returns {string}
+ */
+export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau = null, luatPl43 = LUAT_PL44, suyLoaiTin = true } = {}) {
+  let nguon;
+  if (suyLoaiTin) {
+    const r = suyLoai(pr, chu, mucDich, mucDichThe, luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
+    pr.kind = r.kind;
+    nguon = r.nguon;
+  } else nguon = pr.kind ? "chu-bai" : "bo";
+  if (pr.kind) chinhLoaiThueTy(pr, chu, luatPl43);
+  return nguon;
+}
+
 export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03 } = {}) {
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
@@ -1042,14 +1059,9 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
   for (const { p, pr, chu } of docBai) {
-    if (suyLoaiTin) {
-      const r = suyLoai(pr, chu, mucDich.get(p.conversation_id ?? ""), theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
-        luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
-      pr.kind = r.kind;
-      nguon.push(r.nguon);
-    } else nguon.push(pr.kind ? "chu-bai" : "bo");
+    nguon.push(suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
+      luatYeuCau, luatPl43, suyLoaiTin }));
     if (!pr.kind) { nFail++; continue; }
-    chinhLoaiThueTy(pr, chu, luatPl43);
     const lyDo = lyDoGiaPhiLy(pr);
     if (lyDo) { loaiGiaPhiLy[lyDo]++; continue; }
     const khai = thiTruongNhom.get(p.conversation_id);

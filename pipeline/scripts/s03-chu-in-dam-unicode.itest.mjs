@@ -18,11 +18,13 @@ const SNAP = "hanoi__zalo-agent__2099-07-07T000000";
 const BAN = ["pl46_ban", "pl46_nguoi_a", "2099-07-07T01:00:00Z", "🏠 𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 #RAINBOW 1PN+ 💰 𝐆𝐈𝐀́ 𝐁𝐀́𝐍: 2,15 𝐭𝐲̉ BTP"];
 const THUE = ["pl46_thue", "pl46_nguoi_b", "2099-07-07T02:00:00Z", "𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂ - ORI - Căn 2PN 2WC - 𝐆𝐢𝐚́ 𝟴𝘁𝗿"];
 const TIM = ["pl46_tim", "pl46_nguoi_c", "2099-07-07T03:00:00Z", "𝐊𝐇𝐀́𝐂𝐇 𝐂𝐀̂̀𝐍 1PN+ / FULL / 8TR / KHU BS ORI"];
-// Bài thường mang ký tự NFKC đổi («²», «‼», «…»); bài thứ ba không người gửi, không SĐT → khoá gom nhánh `text:`.
+// Bài thường mang ký tự NFKC đổi («‼», «…», «²»); bài thứ ba không người gửi, không SĐT → khoá gom nhánh `text:`. Nó mang «65m²»
+// vì `normText` xoá dấu câu («…», «‼») nhưng giữ «²»: khoá băm chữ NFKC («65m2») khác khoá băm chữ gốc, nên đột biến «khoá gom băm
+// chữ NFKC» đổi đúng offer_id của bài này (chốt dưới đòi điều đó trước khi tin vào ca).
 const THUONG = [
-  ["pl46_thuong_m2", "pl46_nguoi_d", "2099-07-07T04:00:00Z", "Cho thuê căn 2PN 65m² giá 9tr/tháng"],
-  ["pl46_thuong_cham", "pl46_nguoi_e", "2099-07-07T05:00:00Z", "Cho thuê studio 30m2 full đồ‼ giá 6tr"],
-  ["pl46_thuong_text", null, "2099-07-07T06:00:00Z", "Bán căn 2PN 70m2 view hồ… giá 3,2 tỷ"],
+  ["pl46_thuong_cham", "pl46_nguoi_d", "2099-07-07T04:00:00Z", "Cho thuê căn 2PN 60m2 view hồ… giá 9tr/tháng"],
+  ["pl46_thuong_than", "pl46_nguoi_e", "2099-07-07T05:00:00Z", "Cho thuê studio 30m2 full đồ‼ giá 6tr"],
+  ["pl46_thuong_text", null, "2099-07-07T06:00:00Z", "Bán căn 2PN 65m² giá 3,2 tỷ"],
 ];
 const BAI = [BAN, THUE, TIM, ...THUONG];
 const IDS = BAI.map((b) => b[0]);
@@ -56,6 +58,8 @@ test("PL46-AC-5 transform thật: luật cũ tái lập lỗi chữ kiểu → l
     const [idText, , , chuText] = THUONG[2];
     const khoa = repostKey(docBaiS03(chuText).pr, { text: chuText, sender_id: null });
     assert.match(khoa, /\|text:/, `PL46-AC-5: bài ${idText} không đi nhánh khoá text:`);
+    assert.notEqual(repostKey(docBaiS03(chuText).pr, { text: chuDocS03(chuText), sender_id: null }), khoa,
+      `PL46-AC-5 đối chứng: khoá text: của bài ${idText} không đổi khi băm chữ NFKC — ca không bắt được đột biến khoá gom`);
     console.log(`PL46-AC-5 nhánh khoá: text: (${idText})`);
 
     const c = new pg.Client({ connectionString: DB_URL });
