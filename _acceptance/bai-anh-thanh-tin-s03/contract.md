@@ -5,9 +5,9 @@ slug: bai-anh-thanh-tin-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: draft
+status: approved
 approved_by: Mạnh
-approved_at: 2026-11-19
+approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-11-19-bai-anh-thanh-tin-s03-design.md
 ---
 
