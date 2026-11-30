@@ -112,3 +112,15 @@ Tổng các lượt đo: 59,9% → 22,2% → 21,8% (trung vị) → 6,7% (trung 
 Dev :3461 trỏ DB thử chép từ máy thu đã áp 121 và chấm (tên `oneinvest_cg16_do_<…>`, giữ lại không xoá): dựng bằng
 `bash db/db-thu.sh oneinvest_cg16_do_e8`, áp `db/migrations/121_offer_inferred_price_range.sql`, chạy
 `DATABASE_URL=…/oneinvest_cg16_do_e8 node pipeline/xep-hang-gia.mjs`, rồi `cd app && DATABASE_URL=…/oneinvest_cg16_do_e8 npm run dev -- -p 3461`.
+
+### Bản chạy E8 dựng cho S4 vòng 2 (30/11, N1)
+
+- Bản chép: `bash db/db-thu.sh oneinvest_cg16_do_e8` (chép `oneinvest` 30/11 ~05:05Z), áp `db/migrations/121_offer_inferred_price_range.sql`,
+  chạy `DATABASE_URL=…/oneinvest_cg16_do_e8 node pipeline/xep-hang-gia.mjs` → 5.667 dòng khoảng suy ra, 87 nhãn, kiểm ngược 93,8%, `bat = true`.
+- Che trước khi chụp, làm trên BẢN CHÉP (không chạm `oneinvest`): `sale_offer_records.seller_name/seller_phone/seller_phone_hash/seller_ref`
+  về NULL; `stg_zalo_posts.text` thay bằng một câu cố định, `sender_name` về NULL; `TRUNCATE media` (không ảnh tin). Bộ chụp
+  `scripts/ui-capture.sh` chỉ che tầng A (tên nguồn thật), nên SĐT, tên người bán, chữ bài, ảnh tin được bỏ ở dữ liệu.
+- Máy chủ: cấu hình `app-3461-cg16-e8` của `.claude/launch.json` trong worktree (`DATABASE_URL` trỏ bản chép, `PGOPTIONS=-c lock_timeout=2000`
+  cho bước 10, Turbopack). Worktree có `app/node_modules` cài riêng (`npm ci`) — liên kết sang checkout chính làm Turbopack không thấy
+  `next` và bản `--webpack` ra CSS không có lớp tiện ích (vòng 1 chặn vì thế). Đăng nhập bằng tài khoản thử `ops-test@local.test`
+  (`.claude/ops-test-account.json`, bản chép có sẵn tài khoản này).
