@@ -343,8 +343,32 @@ test("PKT-AC-8 tệp lùi 145-lui.sql rồi 143-lui.sql: cột về G, thân res
   await kiemAc8(LUI);
   // chiều đỏ: tệp lùi bỏ bước trả cột về G
   const dir = mkdtempSync(join(tmpdir(), "pkt-lui-")); tam.push(dir);
-  const src = readFileSync(LUI, "utf8"); const cu = "   SET area_id = r.field_provenance -> 'area_id' ->> 'goc',\n";
+  const src = readFileSync(LUI, "utf8"); const cu = MOC_LUI_GOC + "\n";
   assert.ok(src.includes(cu), "đột biến lùi rỗng");
   writeFileSync(join(dir, "143-lui.sql"), src.replace(cu, "   SET area_id = r.area_id,\n"));
   await assert.rejects(kiemAc8(join(dir, "143-lui.sql")), /PKT-AC-8 lùi không trả cột về G/);
+});
+// Bản vá S4 vòng 2 (finding «goc bị dọn khỏi areas»): lùi khi goc của nhãn không còn trong areas thì cột không mang goc,
+// nhãn gỡ, không vỡ khoá ngoại. Chiều đỏ: dòng trả cột cũ (gán thẳng goc) → lùi vỡ khoá ngoại.
+const MOC_LUI_GOC = "   SET area_id = (SELECT a.id FROM areas a WHERE a.id = r.field_provenance -> 'area_id' ->> 'goc'),";
+async function kiemAc8GocMat(lui) {
+  const c = await xoa(); const ten = moi.at(-1).ten;
+  await fxAc1(c); await chayHet(c);
+  assert.equal((await cot(c, "T1")).area_id, W1, "PKT-AC-8 goc mất tiền đề: T1 chưa đổi phường");
+  assert.equal((await cot(c, "T1")).fp?.goc, G1, "PKT-AC-8 goc mất tiền đề: nhãn không mang goc G1");
+  await c.query("DELETE FROM areas WHERE id = $1", [G1]);   // như reassign-areas --xoa-khu-vuc-lac dọn khu vực gốc
+  apTep(ten, LUI_145); apTep(ten, lui);
+  const r = await cot(c, "T1");
+  assert.notEqual(r.area_id, G1, "PKT-AC-8 goc mất: cột mang mã khu vực đã bị dọn");
+  assert.notEqual(r.fp?.nguon, "du-an-trai-tinh", "PKT-AC-8 goc mất: lùi còn nhãn trái tỉnh");
+  return r;
+}
+test("PKT-AC-8 goc của nhãn đã bị dọn khỏi areas: tệp lùi không vỡ khoá ngoại, cột không mang goc", { skip: BO_DB }, async () => {
+  await kiemAc8GocMat(LUI);
+  const dir = mkdtempSync(join(tmpdir(), "pkt-lui-")); tam.push(dir);
+  const src = readFileSync(LUI, "utf8");
+  assert.ok(src.includes(MOC_LUI_GOC), "đột biến lùi goc mất rỗng");
+  writeFileSync(join(dir, "143-lui.sql"),
+    src.replace(MOC_LUI_GOC, "   SET area_id = r.field_provenance -> 'area_id' ->> 'goc',"));
+  await assert.rejects(kiemAc8GocMat(join(dir, "143-lui.sql")), /foreign key|khoá ngoại|violates/i);
 });
