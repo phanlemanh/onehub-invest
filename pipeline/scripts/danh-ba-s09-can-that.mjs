@@ -100,7 +100,11 @@ async function demDocLap(banThu, xoaCan) {
   const tang = new Map(); // tầng → { tot, rong, loi, best:{nonEmpty, fetched, snap, dong, meta, data} }
   for (const snap of banThu) {
     const dir = join(SNAP, snap);
-    if (!existsSync(dir)) throw new Error(`E2: thiếu thư mục bản thu ${snap}`);
+    if (!existsSync(dir)) {
+      // Lượt dò (GS phán 30/11): máy dò có thể thiếu bản thu thô (bản thu không rời máy thu); chỉ lấy giây, bỏ đếm độc lập E2.
+      if (DO_CHAM) { console.log(`do-cham: bỏ qua đếm độc lập E2 — thiếu bản thu ${snap}`); return null; }
+      throw new Error(`E2: thiếu thư mục bản thu ${snap}`);
+    }
     let dong = 0;
     for (const f of readdirSync(dir).filter((x) => /^items-\d+\.json\.gz$/.test(x)).sort()) {
       const d = JSON.parse(gunzipSync(readFileSync(join(dir, f))).toString("utf8"));
@@ -409,8 +413,8 @@ try {
   const t0 = Date.now();
   const buoc = (await docDauVaoCan(c)).dem;
   const doc = await demDocLap(banThu, xoaCan);
-  console.log(`E2 · bảng hai cột (bước căn · đọc thẳng ${banThu.length} bản thu):`);
-  for (const k of ["du_an", "toa", "tang_tot", "tang_rong", "tang_loi", "tang_chua_goi", "can", "tach_duoc", "ma_hong", "khoa_duy_nhat", "trung_khoa", "tang_ma_khac_item"]) {
+  if (doc) console.log(`E2 · bảng hai cột (bước căn · đọc thẳng ${banThu.length} bản thu):`);
+  if (doc) for (const k of ["du_an", "toa", "tang_tot", "tang_rong", "tang_loi", "tang_chua_goi", "can", "tach_duoc", "ma_hong", "khoa_duy_nhat", "trung_khoa", "tang_ma_khac_item"]) {
     o(`E2 ${k}`, `${buoc[k]} · ${doc[k]}`, buoc[k] === doc[k]);
   }
   console.log(`  (đọc đầu vào ${Math.round((Date.now() - t0) / 1000)} s)`);
