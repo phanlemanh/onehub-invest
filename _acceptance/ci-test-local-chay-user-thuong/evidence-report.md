@@ -1,19 +1,17 @@
 ---
 schema_version: 2
 feature_slug: ci-test-local-chay-user-thuong
-verdict: REJECT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1f2765e8f46b0f4a0ae64c9c5d86c63b9d03394c
+verified_commit: 3a41fb13a6f36e783d8a262ddff6d21a2ce3dde3
 human_signoff:
 ---
 
 # Evidence Report: ci-test-local-chay-user-thuong
-
-Round 1. Các eval máy đều chạy xong và đạt, nhưng review có một phát hiện mức cao nằm TRONG hợp đồng (AC-3): ca container thật xanh vì thư mục thử không ghi được, không phải vì tệp 0444 chặn ghi. Vì vậy verdict là REJECT; chi tiết ở `review-findings.md`.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -25,86 +23,84 @@ Round 1. Các eval máy đều chạy xong và đạt, nhưng review có một p
 ## Evidence
 
 - eval: E1
-  run_id: minted-ci-test-local-chay-user-thuong-E1-r1
+  run_id: minted-ci-test-local-chay-user-thuong-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.ht53_ctu
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
   output: |
-    lệnh: node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
-    duration_ms 785.676791
+    node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
+    ℹ duration_ms 775.774833
 
 - eval: E2
-  run_id: minted-ci-test-local-chay-user-thuong-E2-r1
+  run_id: minted-ci-test-local-chay-user-thuong-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.ht53_ctu
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
   output: |
-    lệnh: node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
-    duration_ms 785.676791
+    node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
+    ℹ duration_ms 775.774833
 
 - eval: E3
-  run_id: minted-ci-test-local-chay-user-thuong-E3-r1
+  run_id: minted-ci-test-local-chay-user-thuong-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.ht53_ctu
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
   output: |
-    lệnh: node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
-    duration_ms 785.676791
+    node --test --test-concurrency=1 scripts/ci-test-local.test.mjs
+    ℹ duration_ms 775.774833
 
 - eval: E4
   run_id: minted-ci-test-local-chay-user-thuong-E4-r1
   exit_code: 0
-  baseline: red
   verifier: config:executors.script.ht53_ci_app
   verified_at: 2026-11-30T02:06:23Z
-  output: |
-    lệnh: node scripts/ci-test-local.mjs --job app
-    ci-test-local sach: PASS
+  carried_from_round: 1
+  # carry-forward tu round 1 — delta khong cham paths cua eval
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-lint-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_a-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_b-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_that-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_lint_rules-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-ci-test-local-chay-user-thuong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-11-30T02:06:23Z
+  verified_at: 2026-11-30T04:35:34Z
 
 ## Known limits
 
@@ -112,15 +108,29 @@ Round 1. Các eval máy đều chạy xong và đạt, nhưng review có một p
 
 ## Analyst
 
-none — mọi eval feature đều red trên baseline (có phân biệt), trừ các eval không đo được baseline ở dưới.
+none — moi eval feature deu red tren baseline (co phan biet)
 
 Baseline khong do
 - node --test --test-concurrency=1 scripts/ci-test-local.test.mjs: bo qua baseline: tep scripts/ci-test-local.test.mjs co o cay dang kiem nhung chua co o merge-base 17fe482e4df0d4d18a7aeb867f6a080463b1f71a — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (không eval nào có runs lớn hơn 1).
+none — every multi-run eval is uniform
+
+## Notes
+
+- Chấm trên M5 (chấm 2), lượt S4 vòng 2, kit 2.37.0 gọi tường minh, worktree riêng `cham2-ht53`. Worktree vòng 1 của chấm 1 không bị đụng. Carry neo ở 1f2765e8f: E4 mang sang từ vòng 1 vì bản sửa không chạm `scripts/ci-test-local.mjs`. E1–E3 và 8 suite chạy tươi. Workflow wf_fc517051-73e, 16 tác tử, trong đó 2 tác tử trả rỗng nhưng `reviewIncomplete` rỗng và đủ ba bên soát. Mất khoảng 22 phút. Tải lúc mở 5.61, cao nhất 14.84 lúc 04:42:49Z. Không ca nào đỏ vì quá thời gian.
+- Kiểm độc lập điểm REJECT của vòng 1, chạy tay trên M5 (Colima), ngoài workflow, với cùng kịch bản `KICH_BAN_QUYEN` trong container `node:24`:
+  - Không `--user`, và `--user 0:0`: in `0 / GHI_DAU_OK / CHMOD_OK / GHI_DUOC / MO_GHI_DUOC / a,b,|c|`. Root ghi được vào tệp 0444 ở /tmp của container, nên phép thử cho kết quả khác nhau giữa root và user thường.
+  - `--user 503:20`: in `503 / GHI_DAU_OK / CHMOD_OK / BI_CHAN / MO_GHI_DUOC / a,|c|`.
+  - Đột biến bỏ `"--user", nguoi.user` khỏi `lenhDocker`: «CTU-AC-3 container thật» đỏ với «container không chạy đúng uid của tiến trình gọi».
+  - Đột biến xoá kiểm mốc `GHI_DAU_OK` ở `docKetQuaQuyen`: «CTU-AC-3 bộ đọc kết quả» đỏ.
+  - Cả hai đột biến đã hoàn lại trước khi chấm.
+  - Trong lượt chấm, dòng «CTU-AC-3 container thật» chạy thật, không mang `# SKIP`, mất 689.8 ms.
+- Phát hiện high ngoài hợp đồng còn mở từ vòng 1, đề xuất new-contract: PRODUCT-MAP.md và LO-TRINH.html chưa sinh lại, nên job gate của CI sẽ đỏ. Người quyết ở Cổng Bằng chứng; phải sinh lại trước khi gộp.
+- Chữ ký hồ sơ không phủ M5 cho tới khi có số soát M5 của đúng sha40 (`job_app.xanh = true`, `ca_do` không có QV-AC-5). GS đọc số này; chấm không chạy soát.
 
 ## Iterations
 
-Round 1: cả bốn eval máy đạt, nhưng review nêu một lỗi mức cao trong hợp đồng — ca CTU-AC-3 xanh nhầm lý do (thư mục tạm /var/folders không được mount vào container Colima nên không ghi được, thay vì tệp 0444 chặn ghi). Trả về triển khai.
+Round 1: E3 REJECT — CTU-AC-3 xanh vi thu muc tam khong mount vao Colima (thu muc thu khong nam o /tmp cua container). Returned to implementation.
+Round 2: E1, E2, E3 chay lai va dat; E4 carry-forward tu round 1; cac lenh suite deu dat. Verdict PASS.

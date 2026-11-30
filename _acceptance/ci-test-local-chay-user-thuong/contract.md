@@ -5,7 +5,7 @@ slug: ci-test-local-chay-user-thuong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-30-ci-test-local-chay-user-thuong-design.md
 veto_state: mo
 veto_opened_at: 2026-11-30T02:55:00Z
