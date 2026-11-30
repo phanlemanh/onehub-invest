@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 63a9106bd2fa1308c226a394600e6d8dc2b33f8c
-human_signoff:
+human_signoff: Mạnh 2026-12-01
 ---
 
 # Evidence Report: data-api-test-khong-troi-theo-gio
