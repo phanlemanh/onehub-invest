@@ -292,6 +292,89 @@ test("DA42 E3 (AC-3): bốn đường của dự án, ba trạng thái thẻ t�
   }
 });
 
+// ---- DA66 E2 (AC-2): luật S09 phủ đúng tập cặp đã áp; cặp về sau ra thẻ phần thêm ---------------------------------------------
+// Luật sinh bằng chính apTheLuatS09 của lệnh luật (round-trip bên ghi → bên đọc), không chèn tay dòng luật hay thẻ approved.
+const T_TL1 = "2026-11-21T00:00:00Z", T_TL2 = "2026-11-21T01:00:00Z";
+const TL = { a: "TL66 Trùng Một", b: "TL66 Trùng Hai", c: "TL66 Trùng Ba" };
+const dungTL = (buoc = buocS09DanhBa, log = () => {}) => buoc(db, { noi: {}, noiS16: {}, log, taoKhoa: taoKhoaThu });
+async function docTL() {
+  const q = async (sql, a = []) => (await db.query(sql, a)).rows;
+  const link = Object.fromEntries((await q(
+    "SELECT source_project_id AS p, status, asset_node_id::int AS n, can_cu, ly_do, rule_id::int AS r FROM project_links WHERE source = 'S09' AND source_project_id LIKE 'q66-%'"))
+    .map((r) => [r.p, r]));
+  const the = await q("SELECT item_id, status, evidence FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-luat-du-an:%' ORDER BY item_id");
+  return { link, the };
+}
+
+test("TL66-2 DA66 E2 (AC-2): áp thẻ 2 cặp rồi dựng lại giữ nối, cặp thứ ba ra thẻ phần thêm 1 cặp; thẻ sửa tay thì luật thôi phủ; đỏ khi luật boolean", async () => {
+  const { apTheLuatS09 } = await import("../noi-du-an-s09-luat.mjs");
+  const { theLuatS09 } = await import("../lib/s09-dung.mjs");
+  await db.query("BEGIN");
+  try {
+    const nut = async (slug, ten) => (await db.query(
+      `INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta)
+       VALUES ('project', $2, $1, '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`, [slug, ten])).rows[0].id;
+    const N = { a: await nut("q66-na", TL.a), b: await nut("q66-nb", TL.b), c: await nut("q66-nc", TL.c) };
+    await dongStg(SNAP_GOI_1, 601, KIND_GOI_1.danhMuc, SOURCE_ID_DANH_MUC_GOI_1, [duAn("q66-a", TL.a), duAn("q66-b", TL.b)], T_TL1);
+    await dungTL();
+    const t1 = await theLuatS09(db, { noi: {} });
+    assert.equal(t1.so_ma, 2, "thẻ đầu phải mang 2 cặp");
+    const kq = await apTheLuatS09(db, { bam: t1.bam, nguoi: "nguoi-thu", giaoDich: "ngoai", noi: {} });
+    assert.equal(kq.khongDoi, false);
+    await dungTL();
+    const s1 = await docTL();
+    for (const k of ["a", "b"]) {
+      assert.equal(s1.link[`q66-${k}`]?.status, "noi", `áp rồi dựng lại: ${k} không giữ nối`);
+      assert.equal(s1.link[`q66-${k}`]?.r, kq.rule_id, `áp rồi dựng lại: ${k} không mang rule_id của luật`);
+    }
+    assert.equal(s1.the.length, 1, "áp rồi dựng lại sinh thêm thẻ luật");
+    assert.equal(s1.the[0].status, "approved");
+
+    // Lượt sau: danh mục có thêm dự án c trùng tên nút có sẵn.
+    await dongStg(SNAP_GOI_1, 602, KIND_GOI_1.danhMuc, SOURCE_ID_DANH_MUC_GOI_1, [duAn("q66-a", TL.a), duAn("q66-b", TL.b), duAn("q66-c", TL.c)], T_TL2);
+    await db.query("SAVEPOINT tl2");
+    await dungTL();
+    const s2 = await docTL();
+    assert.equal(s2.link["q66-c"]?.status, "chua_noi", "cặp về sau bị nối không qua thẻ");
+    assert.equal(s2.link["q66-c"]?.ly_do, "cho-the-luat");
+    assert.equal(s2.link["q66-a"]?.status, "noi");
+    const moi = s2.the.filter((t) => t.status === "pending");
+    assert.equal(moi.length, 1, "phải đúng một thẻ phần thêm");
+    const cap = moi[0].evidence.cap;
+    assert.deepEqual(cap, [{ du_an_id: "q66-c", node_id: N.c }], "thẻ phần thêm phải chỉ mang cặp mới");
+    const bamTinh = createHash("sha256").update(cap.map((x) => `${x.du_an_id}>${x.node_id}`).sort().join("\n")).digest("hex");
+    assert.equal(moi[0].evidence.mau_bam, bamTinh, "mau_bam không bằng băm tính lại từ cap");
+    assert.equal(moi[0].evidence.so_ma, 1);
+    await dungTL();
+    assert.equal((await docTL()).the.length, 2, "dựng lại sinh thẻ thứ ba");
+
+    // Thẻ đã duyệt bị sửa tay: luật thôi phủ, lượt in cảnh báo.
+    await db.query(`UPDATE review_queue SET evidence = jsonb_set(evidence, '{cap}', evidence->'cap' || '[{"du_an_id":"q66-gia","node_id":1}]'::jsonb)
+                     WHERE item_type = 'entity_match' AND status = 'approved' AND item_id LIKE 's09-luat-du-an:%'`);
+    const log = [];
+    await dungTL(buocS09DanhBa, (x) => log.push(x));
+    const s3 = await docTL();
+    assert.equal(s3.link["q66-a"]?.status, "chua_noi", "thẻ sửa tay mà luật vẫn phủ");
+    assert.ok(log.some((l) => l.includes("băm thẻ lệch luật")), `thiếu cảnh báo «băm thẻ lệch luật»: ${JSON.stringify(log)}`);
+
+    // Không cặp ngoài tập → không thẻ mới (dựng lại ở trạng thái sau áp lượt đầu).
+    await db.query("ROLLBACK TO SAVEPOINT tl2");
+    await db.query("DELETE FROM stg_s09_danh_ba WHERE snapshot_id = $1 AND dong = 602", [SNAP_GOI_1]);
+    await dungTL();
+    assert.equal((await docTL()).the.length, 1, "không có cặp mới mà vẫn sinh thẻ");
+
+    // Chiều đỏ: luật boolean (một luật bật mọi cặp, mã trước DA66) — cặp c tự nối.
+    await dongStg(SNAP_GOI_1, 602, KIND_GOI_1.danhMuc, SOURCE_ID_DANH_MUC_GOI_1, [duAn("q66-a", TL.a), duAn("q66-b", TL.b), duAn("q66-c", TL.c)], T_TL2);
+    const dot = await buocDotBien([[
+      "const ruleId = capDuyet.get(khoaCapS09(da.du_an_id, uniq[0]));",
+      "const ruleId = capDuyet.size ? [...capDuyet.values()][0] : undefined;"]]);
+    await dungTL(dot);
+    assert.equal((await docTL()).link["q66-c"]?.status, "noi", "đột biến luật boolean phải nối cặp về sau (chiều đỏ của E2)");
+  } finally {
+    await db.query("ROLLBACK");
+  }
+});
+
 // ---- E4 (AC-4): toà không sinh trùng ----------------------------------------------------------------------------------------
 // Dự án q42-e4 nối tay về nút q42-e4n; nút có sẵn năm toà: A (S08), C (mã cũ DA31 của S09), H1 và H2 (cùng tên H), S (S16).
 // Gói 1 có toà A (khớp một), C (mã cũ), H (khớp hai), hai toà D (trùng tên trong dự án), M (không khớp).
