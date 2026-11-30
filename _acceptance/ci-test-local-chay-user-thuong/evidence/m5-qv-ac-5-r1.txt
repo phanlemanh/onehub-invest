@@ -1,0 +1,16 @@
+HT53 vòng 1 — soát QV-AC-5 trong log job app của E4 (M5, 2026-11-30T02:29:21Z, sha 1f2765e8f46b0f4a0ae64c9c5d86c63b9d03394c)
+nguồn: .acceptance-runs/ci-test-module/local/sach-app.log (do 'node scripts/ci-test-local.mjs --job app' của lượt chấm ghi)
+--- dòng QV-AC-5:
+2346:✔ QV-AC-5 <S03>: việc xong → 1 dòng (kể cả login bật/huỷ); việc lỗi → mã lỗi và 0 dòng (2061.025701ms)
+2347:✔ QV-AC-5b audit hỏng → <S03> 5xx, tệp cấu hình và nhật ký <gateway S03> giả không đổi (51.430698ms)
+--- đếm: ✔ 1021 · ✖ 0 · ﹣(skip) 32
+--- QV-AC-5 trong dòng skip: 0
+--- QV-AC-5 trong scripts/ci-bo-qua.json: 0
+--- đuôi nhật ký lệnh dài E4:
+ok   job app: exit 0 · 211s · test 1286/1322 · bỏ qua 11
+ok   job app: tập ca bỏ qua khớp scripts/ci-bo-qua.json (11 ca)
+
+ci-test-local sach: PASS
+
+__EXIT=0
+(tên nguồn thật trong tên ca đã thay bằng mã S03 trước khi commit)
