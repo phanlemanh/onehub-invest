@@ -28,6 +28,7 @@ const DUOI = /\.(ts|tsx|mjs|js|cjs|sql)$/;
 export const MIEN = [
   { tep: "app/src/lib/ops/review-cho-ghep.ts", mau: /entity_match/, ly_do: "đóng băng ở hàm (GHEP_CAN_DONG_BANG trả rỗng, không truy vấn); câu giữ cho lúc gỡ" },
   { tep: "agent/scripts/judge-run.ts", mau: /./, ly_do: "judge-run đóng băng ở main (V7): không mở DB" },
+  { tep: "pipeline/scripts/danh-ba-s09-can-that.mjs", mau: /s09-(can-lech|toa)/, ly_do: "lệnh đo DA43 đếm thẻ của chính bước căn theo mã thẻ, mọi trạng thái: duyệt thẻ không đổi dữ liệu nên thẻ đã duyệt vẫn là phần «chờ thẻ»; chỉ in số, không phải hàng chờ" },
   { tep: "pipeline/lib/nap-lai-matrix.mjs", mau: /./, ly_do: "thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ" },
   { tep: "pipeline/lib/the-duyet-nguoi.mjs", mau: /LOAI_THE/, ly_do: "thẻ Người (data_quality), loại khác Ghép căn" },
   { tep: "pipeline/scripts/nap-lai-nguoi.mjs", mau: /data_quality/, ly_do: "thước danh bạ Người, thẻ data_quality" },

@@ -153,6 +153,8 @@ async function demDocLap(banThu, xoaCan) {
   return r;
 }
 
+// Thẻ đếm theo mã thẻ, MỌI trạng thái (miễn DBS-AC-6 có lý do trong scripts/ops-local-dong-bang.test.mjs): duyệt thẻ căn lệch không đổi
+// dữ liệu (căn vẫn ngoài danh bạ), nên thẻ đã duyệt vẫn là phần «chờ thẻ» của phép cộng.
 // ---- Bảy phần, mỗi phần một câu SQL riêng (luật tách viết lại bằng SQL, xếp theo thứ tự của AC-10) ----
 const B0 = (x) => `regexp_replace(upper(btrim(${x})), '^0+(?=[0-9A-Z])', '')`;
 const SQL_CAN = `
@@ -182,8 +184,8 @@ const BI_S09 = `(SELECT substring(value FROM 13) AS can_id, object_key FROM regi
                   WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-can/%')`;
 const KHAC = `EXISTS (SELECT 1 FROM registry_aliases o WHERE o.object_key = a.object_key AND o.retired_at IS NULL AND o.kind = 'ma_nguon' AND o.source <> 'S09')`;
 const LINK_NOI = `EXISTS (SELECT 1 FROM project_links l WHERE l.source = 'S09' AND l.source_project_id = x.du_an_id AND l.status = 'noi')`;
-const THE_DA42 = `EXISTS (SELECT 1 FROM review_queue r WHERE r.item_type = 'entity_match' AND r.item_id LIKE 's09-toa%'
-                    AND (r.item_id LIKE '%:' || x.toa_id OR COALESCE(r.evidence -> 'toa_ids', '[]'::jsonb) ? x.toa_id))`;
+const THE_DA42 = `EXISTS (SELECT 1 FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-toa%'
+                    AND (item_id LIKE '%:' || x.toa_id OR COALESCE(evidence -> 'toa_ids', '[]'::jsonb) ? x.toa_id))`;
 const VAO = `x.noi AND x.tron AND x.rn = 1`;
 async function doPhan() {
   const p = {};
