@@ -5,7 +5,7 @@ slug: data-api-property-khong-doc-source-registry
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-29-data-api-property-khong-doc-source-registry-design.md
 approved_by: Mạnh
 approved_at: 2026-11-29
