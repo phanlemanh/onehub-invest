@@ -187,6 +187,38 @@ const LINK_NOI = `EXISTS (SELECT 1 FROM project_links l WHERE l.source = 'S09' A
 const THE_DA42 = `EXISTS (SELECT 1 FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-toa%'
                     AND (item_id LIKE '%:' || x.toa_id OR COALESCE(evidence -> 'toa_ids', '[]'::jsonb) ? x.toa_id))`;
 const VAO = `x.noi AND x.tron AND x.rn = 1`;
+// Hai căn S09 khác khoá về MỘT căn có sẵn (căn trước giữ chỗ, Hỏi-5): căn chưa có bí danh mà căn có sẵn cùng trục-tầng (hay cùng mã khi
+// không trục) đã mang bí danh S09 của căn khác. Mỗi hàm trả một dòng (can_id) cho mỗi dòng căn khớp; `loc` thêm điều kiện lên x.
+// Câu cũ (tương quan, chạy từng dòng — treo quá 40′ trên ~225k căn, 30/11) chỉ giữ để so tương đương trên tập con.
+const sqlTrungVeMotCanCu = (loc) => `
+    SELECT x.can_id FROM ${CAN} x
+     WHERE ${VAO} ${loc} AND NOT EXISTS (SELECT 1 FROM ${BI_S09} b WHERE b.can_id = x.can_id)
+       AND EXISTS (SELECT 1 FROM units u JOIN ${BI_S09} b2 ON b2.object_key = u.unit_key AND b2.can_id <> x.can_id
+                    WHERE u.building_key = x.bk AND u.status = 'active' AND (
+                      (u.stack_key IS NOT NULL AND ${B0("u.floor")} = x.tang AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key
+                         AND sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so))
+                      OR (u.stack_key IS NULL AND EXISTS (SELECT 1 FROM registry_aliases oa WHERE oa.object_key = u.unit_key AND oa.kind = 'ma_nguon'
+                         AND oa.retired_at IS NULL AND oa.source <> 'S09' AND upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) = upper(btrim(x.ma))))))`;
+// Câu theo tập (cùng luật): tính trước bí danh S09, căn có bí danh S09, số trục chuẩn hoá và mã nguồn khác của căn không trục, rồi nối
+// bằng phép bằng (hash join) thay vì EXISTS lồng từng dòng. `rid` giữ bội số dòng như câu cũ. Không DDL — chạy được cả ở --dem chỉ đọc.
+const sqlTrungVeMotCan = (loc) => `
+    WITH bi AS MATERIALIZED (SELECT substring(value FROM 13) AS can_id, object_key FROM registry_aliases
+                               WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-can/%'),
+    xx AS MATERIALIZED (SELECT row_number() OVER () AS rid, x.can_id, x.bk, x.tang, x.so, upper(btrim(x.ma)) AS ma_u FROM ${CAN} x
+                         WHERE ${VAO} ${loc} AND NOT EXISTS (SELECT 1 FROM bi b WHERE b.can_id = x.can_id)),
+    uu AS MATERIALIZED (SELECT u.unit_key, u.building_key, u.stack_key, ${B0("u.floor")} AS tang, b2.can_id AS can_b2
+                          FROM units u JOIN bi b2 ON b2.object_key = u.unit_key WHERE u.status = 'active'),
+    truc AS MATERIALIZED (SELECT DISTINCT sa.object_key AS stack_key, ${B0("regexp_replace(sa.value, '^.*/', '')")} AS so FROM registry_aliases sa
+                           WHERE sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND sa.object_key IN (SELECT stack_key FROM uu WHERE stack_key IS NOT NULL)),
+    khac AS MATERIALIZED (SELECT DISTINCT oa.object_key, upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) AS ma_u FROM registry_aliases oa
+                           WHERE oa.kind = 'ma_nguon' AND oa.retired_at IS NULL AND oa.source <> 'S09'
+                             AND oa.object_key IN (SELECT unit_key FROM uu WHERE stack_key IS NULL)),
+    khop AS (SELECT xx.rid FROM xx JOIN uu ON uu.building_key = xx.bk AND uu.stack_key IS NOT NULL AND uu.tang = xx.tang AND uu.can_b2 <> xx.can_id
+                      JOIN truc t ON t.stack_key = uu.stack_key AND t.so = xx.so
+             UNION
+             SELECT xx.rid FROM xx JOIN uu ON uu.building_key = xx.bk AND uu.stack_key IS NULL AND uu.can_b2 <> xx.can_id
+                      JOIN khac k ON k.object_key = uu.unit_key AND k.ma_u = xx.ma_u)
+    SELECT xx.can_id FROM xx JOIN khop USING (rid)`;
 async function doPhan() {
   const p = {};
   if (!DEM) {
@@ -207,15 +239,18 @@ async function doPhan() {
   p.trung_trong_toa = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE NOT x.ma_hong AND x.noi AND x.tron AND x.rn > 1`);
   // Hai căn S09 khác khoá về MỘT căn có sẵn (căn trước giữ chỗ, Hỏi-5): căn chưa có bí danh mà căn có sẵn cùng trục-tầng (hay cùng mã khi
   // không trục) đã mang bí danh S09 của căn khác.
-  p.trung_ve_mot_can = await mot(`
-    SELECT count(*)::int FROM ${CAN} x
-     WHERE ${VAO} AND NOT EXISTS (SELECT 1 FROM ${BI_S09} b WHERE b.can_id = x.can_id)
-       AND EXISTS (SELECT 1 FROM units u JOIN ${BI_S09} b2 ON b2.object_key = u.unit_key AND b2.can_id <> x.can_id
-                    WHERE u.building_key = x.bk AND u.status = 'active' AND (
-                      (u.stack_key IS NOT NULL AND ${B0("u.floor")} = x.tang AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key
-                         AND sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so))
-                      OR (u.stack_key IS NULL AND EXISTS (SELECT 1 FROM registry_aliases oa WHERE oa.object_key = u.unit_key AND oa.kind = 'ma_nguon'
-                         AND oa.retired_at IS NULL AND oa.source <> 'S09' AND upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) = upper(btrim(x.ma))))))`);
+  p.trung_ve_mot_can = await mot(`SELECT count(*)::int FROM (${sqlTrungVeMotCan("")}) z`);
+  // Ca tương đương (GS phán 30/11): câu tương quan cũ và câu theo tập mới trên cùng tập con (hai dự án), so từng dòng.
+  if (!DEM) {
+    const da = (await q(`SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 5000 ORDER BY count(*) DESC, 1 LIMIT 2`))
+      .map((r) => r.du_an_id);
+    const loc = `AND x.du_an_id = ANY($1)`;
+    const cu = (await q(sqlTrungVeMotCanCu(loc), [da])).map((r) => r.can_id).sort();
+    const moi = (await q(sqlTrungVeMotCan(loc), [da])).map((r) => r.can_id).sort();
+    const tapCon = await mot(`SELECT count(*)::int FROM ${CAN} x WHERE ${VAO} ${loc}`, [da]);
+    const bang = cu.length === moi.length && cu.every((v, i) => v === moi[i]);
+    o("trung_ve_mot_can câu cũ = câu mới (tập con hai dự án)", `${cu.length} · ${moi.length} dòng trên ${tapCon} căn`, bang);
+  }
   p.trung_khoa = p.trung_trong_toa + p.trung_ve_mot_can;
   p.bi_danh = await mot(`SELECT count(*)::int FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} AND ${KHAC}`);
   p.duc_moi = await mot(`SELECT count(*)::int FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} AND NOT ${KHAC}`);
