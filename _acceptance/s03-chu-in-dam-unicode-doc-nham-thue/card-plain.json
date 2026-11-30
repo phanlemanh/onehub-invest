@@ -1,34 +1,4 @@
 {
-  "feature_plain": "Tin rao S03 mà môi giới viết bằng chữ in đậm kiểu Unicode («𝐁𝐀́𝐍 … 𝐭𝐲̉», «𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂») được đọc như chữ thường: tin bán thôi bị hiện thành tin thuê vài triệu, tin thuê đang rơi được thu lại, câu khách tìm nhà thành Yêu cầu.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ đọc câu viết bằng năm kiểu chữ (đậm, đậm không chân, nghiêng, chữ số đậm, toàn khổ) ra đúng loại tin, giá, số phòng ngủ, SĐT và nhánh Yêu cầu như câu chữ thường — 50 ô kiểm."},
-    {"id": "AC-2", "p": "Sẽ nhận bài «𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 … 2,15 𝐭𝐲̉» là tin bán 2,15 tỷ, không còn thành tin thuê giá vài triệu."},
-    {"id": "AC-3", "p": "Sẽ nhận bài «𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂ … 𝐆𝐢𝐚́ 𝟴𝘁𝗿» là tin thuê 8 triệu, thay vì bỏ rơi bài."},
-    {"id": "AC-4", "p": "Sẽ xếp câu «𝐊𝐇𝐀́𝐂𝐇 𝐂𝐀̂̀𝐍 1PN+ / 8TR» vào Yêu cầu của khách, không thành tin rao."},
-    {"id": "AC-5", "p": "Sẽ giữ nguyên mã tin, loại, giá của bài chữ thường và giữ nguyên chữ bài đã lưu, chạy lại không đổi gì thêm (kiểm trên DB thử)."},
-    {"id": "AC-6", "p": "Sẽ chỉ đổi cách đọc ở bước dựng tin S03; trang S05, đọc ảnh, chấm phân loại và tiêu chí Yêu cầu giữ cách đọc cũ."},
-    {"id": "AC-7", "p": "Sẽ đo trên bản chép dữ liệu thật: tin thuê có bài bán in đậm về 0 (kể cả tin ORIGAMI của PL44), tin S03 tăng 40–140, Yêu cầu từ bài in đậm 250–330, tin rò và tin thuê «giá tốt» rò không tăng."},
-    {"id": "AC-8", "p": "Sẽ giữ xanh mọi test cũ của luật loại tin, PL42, PL43, PL44 và cả bộ pipeline, không sửa kỳ vọng cũ."},
-    {"id": "AC-9", "p": "Sẽ cho ô nhánh bài trên trang luồng dữ liệu của Ops đọc in đậm như bước dựng tin (nếu anh chọn Thêm ở Hỏi-1); chọn Giữ thì ghi hạn chế 1.565 bài lệch nhánh."}
-  ],
-  "wont_do": [
-    {"id": "OOS-1", "p": "KHÔNG sửa cách Yêu cầu đọc ngân sách, loại hình từ bài in đậm — Yêu cầu mới có thể trống ngân sách (Hỏi-2)."},
-    {"id": "OOS-2", "p": "KHÔNG đổi cách đọc của nguồn S05, đọc ảnh, chấm phân loại — chưa đo."},
-    {"id": "OOS-3", "p": "KHÔNG đổi chữ bài đã lưu hay chữ hiển thị — chữ bài bất biến."},
-    {"id": "OOS-4", "p": "KHÔNG đụng việc đổi luật mặc định của bước dựng tin (hàng PL45 riêng)."}
-  ],
-  "coverage_plain": [
-    {"i": 0, "p": "Đủ sáu họ kiểu chữ có trong dữ liệu thật (đậm 1.533 bài, chữ số đậm 1.174, …, toàn khổ 3) đều có ca kiểm — AC-1 (ma trận kiểu chữ)."},
-    {"i": 1, "p": "Đủ các trường bị đọc sai: loại (558 bài), giá (890), phòng ngủ (951), SĐT (565) — AC-1 đến AC-3."},
-    {"i": 2, "p": "Đủ mọi nhánh kết quả: bán thành thuê (7 tin), thuê rơi (473 bài), bán rơi (72 bài), câu tìm, không đổi, nhánh trên Ops — AC-2, AC-3, AC-4, AC-7, AC-9."},
-    {"i": 3, "p": "Có đối chứng: bài chữ thường chỉ đổi kết quả ở 5/276.219 bài, chữ lưu không đổi, đường đọc khác giữ nguyên, không hồi quy — AC-5, AC-6, AC-7, AC-8."},
-    {"i": 4, "p": "Bảng phủ ca đếm từ DB máy thu, có cột «ai đọc phía sau»; không chạy quét hình thái (đã ghi lý do)."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Phản biện thấy lựa chọn «đọc in đậm cho mọi trường» chưa có căn cứ quyết; lối «chỉ loại + giá» vẫn mở — chuyển thành Hỏi-3 cho anh chọn."},
-    {"i": 1, "p": "Ca gốc của PL44 (tin ORIGAMI trộn bài thuê thật với 6 bài bán in đậm) chưa được đếm — đã thêm vào phép đo, ghim riêng tin ấy."},
-    {"i": 2, "p": "Ô Yêu cầu tăng (31 → ~307) và ba bài trong tin thành câu tìm chưa có ngưỡng — đã thêm ngưỡng 250–330 và ba bài."},
-    {"i": 3, "p": "Lời hứa «mã tin của bài chữ thường không đổi» chưa có ca đỏ — đã thêm ca đột biến gọi tên bài bị đổi mã."},
-    {"i": 4, "p": "Hỏi-1 chưa có tiêu chí cho cả hai lối — đã thêm AC-9 cho lối Thêm và lối Giữ."}
-  ]
+ "feature_plain": "Tin S03 viết bằng chữ in đậm/nghiêng kiểu Unicode giờ được đọc đúng như chữ thường: tin bán không còn lẫn vào tin thuê, câu tìm nhà về mục Yêu cầu, và khoảng 80 tin rao trước bị rơi nay được thu lại.",
+ "analyst_plain": "Mười hai phép đo máy đều đạt ở vòng 3; một chỗ hở của phép kiểm không-hồi-quy (AC-8) được nêu riêng để anh phán."
 }
