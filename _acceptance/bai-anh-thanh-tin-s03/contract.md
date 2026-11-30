@@ -5,7 +5,7 @@ slug: bai-anh-thanh-tin-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: implemented
+status: draft
 approved_by: Mạnh
 approved_at: 2026-11-19
 design_doc: docs/superpowers/specs/2026-11-19-bai-anh-thanh-tin-s03-design.md
@@ -67,6 +67,13 @@ Mạnh trả lời ngày 19/11 bằng câu «Đồng ý 3 khuyến nghị trên�
 
 ## Notes
 
+- Known limits — thu phạm vi sau vòng chấm 2 (Mạnh chọn «Thu phạm vi (Khuyến nghị)» 30/11; luật dừng-vá: vòng 2 vẫn ra lỗi đo cùng lớp với vòng 1). Sáu chỗ phép đo yếu hơn lời hứa ban đầu, ship như hiện tại:
+  - AC-1: ca itest đo trên một bài chữ và một bài ảnh nhãn mặc định, chưa phải ma trận bài có nhãn; so với lượt bỏ móc vẫn giữ.
+  - AC-7: phần «tin chữ giữ từng cột» không đòi tin chữ có thật trong kho của ca; đối chứng dương chỉ phủ tin đọc từ ảnh.
+  - AC-9: `probes/luat-7.mjs` không tự chạy đối chứng «xoá một câu cũ», thông điệp đỏ không nêu câu nào.
+  - AC-11: `probes/do-dung.mjs` soát khuôn của `mau-do-dung.csv`, không đối chiếu lại với mẫu do `do-may-thu` sinh.
+  - AC-10: `probes/do-may-thu.mjs` đếm tin chữ mất nhưng ngưỡng chỉ so số lượng tin chữ sống, chưa so từng tin.
+  - Bằng chứng đột biến `probes/dot-bien-ket-qua.txt` ghi ở sha cũ (519d735), trước lượt viết lại itest và lib vòng 2; các đột biến mới của vòng 2 nằm trong itest và chạy trong lượt chấm.
 - Bật công tắc là một bước áp riêng trong `ap-may-thu.md`, giám sát chạy sau khi hàng PL20 của P4 chấm xong và đo xong độ phủ gắn toà.
 - Migration 119 tạo hai bảng chỉ ở máy thu. Hồ sơ áp có đủ lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau, và tránh 17:00–18:00Z cùng lúc lượt đọc gộp đêm đang chạy.
 - Nạp bù là bước áp riêng sau lượt bật thường: lùi `from_date` về đầu kỳ có nhãn, kèm số chạy thử.
