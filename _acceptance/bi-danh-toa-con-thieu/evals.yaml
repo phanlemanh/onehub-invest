@@ -1,0 +1,69 @@
+schema_version: 1
+feature_slug: bi-danh-toa-con-thieu
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.bdt_ham
+    expected: "exit 0; ca BDT-1 trên danh bạ cấy ba dự án (OP1, GP, Smart City): tin Smart City ghi «S1.02» gắn toà S1.02 của Smart City, không gắn toà S1.02 của OP1; danh sách dự án của luật gắn có đúng ba slug; KHU_SLUG vẫn hai khu. Chiều đỏ: bỏ Smart City khỏi danh sách thì ca đỏ với thông điệp «Smart City ngoai-pham-vi»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.bdt_ham
+    expected: "exit 0; ca BDT-2: hệ OP1 ← dự án con cấy (toà H2): tin OP1 ghi «H2 tầng 12» gắn toà H2 của dự án con, gộp tin ra mức toà; tin của chính dự án con ra cùng kết quả như khi không có hệ; dự án con có parent_id trỏ cha được nhận mà không cần hằng; hằng và parent_id cùng trỏ một con thì con không vào hai lần. Chiều đỏ: bỏ dự án con khỏi danh bạ cha thì ca H2 đỏ với thông điệp «H2 ngoai-danh-ba»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.bdt_ham
+    expected: "exit 0; ca BDT-3 ma trận viết trước, đủ 8 phần tử, mỗi phần tử một assert: «75 m2», «75m2», «50tr/m2», «3 m3» không ra toà M2/M3; «toà M2», «M2-1508», «M2 tầng 12», «căn 1508 M2» ra toà M2. Chiều đỏ: bỏ luật chặn thì phần tử «75 m2» đỏ với thông điệp «75 m2 la don vi, khong phai toa»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: judgment
+    inputs: ["_acceptance/bi-danh-toa-con-thieu/evidence/mau-moi-gan.md"]
+    question: "Trong 30 tin của mẫu, mỗi dòng có mã tin, dự án, toà được gắn và đoạn chữ bài quanh chỗ khớp. Có ít nhất 27/30 dòng mà đoạn chữ cho thấy tin nói đúng toà được gắn (không phải đơn vị diện tích, không phải toà của dự án khác) không? Liệt kê số dòng sai."
+    expected: "≥ 27/30 dòng đúng; mẫu đủ 30 dòng chia ba nhóm (Smart City, OP1 dự án con, A1–A3), không có tên hay SĐT người bán. Mẫu do lệnh bdt_that --mau 30 sinh với hạt giống da75-mau-1."
+    paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, verdict, judge_votes]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.bdt_that
+    expected: "exit 0 khi trên DB máy thu (phiên chỉ đọc): đổi toà X→Y = 0, rời toà ≤ 3 (in mã tin + lý do), rời vùng = 0 ở OP1, GP và Smart City. Chiều đỏ thứ hai: cờ --roi-vung (bỏ gắn vùng của một tin OP1 trong kết quả) làm lệnh thoát 1 với thông điệp «roi vung: 1». Chiều đỏ: cờ --lech-toa (đổi toà của một tin trong kết quả chạy khô) làm lệnh thoát 1 với thông điệp «doi toa: 1»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.bdt_that
+    expected: "exit 0 khi: Smart City gắn toà ≥ 130 (từ 0), OP1 tin ghi H2 gắn toà ≥ 70/77, OP1 và GP gắn toà không giảm so với offer_building; in bảng trước–sau theo dự án và theo tên toà, không in chữ bài. Chiều đỏ: cờ --bo-he (chạy không hệ dự án con) làm lệnh thoát 1 với thông điệp nêu ô «H2» không đạt"
+    paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.bdt_ghi
+    expected: "exit 0; ca BDT-7 trên DB lượt: buocGhepToa lần một ghi phát biểu toà cho tin của cha trỏ toà của dự án con, rule_id ghep-toa-chu-model hoặc ghep-toa-cot; lần hai 0 dòng thêm, 0 dòng rút; gỡ con khỏi hệ rồi chạy lần ba rút đúng số dòng trỏ toà của con, các dòng khác giữ. Chiều đỏ: bỏ rút dòng khi gỡ hệ thì ca lần ba đỏ với thông điệp «dong cua du an con con song»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/tests/bi-danh-toa*.itest.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.bdt_ap
+    expected: "exit 0; hồ sơ ho-so-ap.md có đủ năm mục (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau); bản sao lưu gồm đủ bốn rule_id ghep-toa-cot, ghep-toa-cot-chuan, ghep-toa-chu-model, ghep-toa-model; diễn tập trên bản chép oneinvest_suite_bdtap: áp → số phát biểu sống bốn rule_id tăng đúng số chạy thử ± 1%, lùi → tập (mã bài, đích, rule_id) đang sống trùng bản sao lưu, chênh 0 dòng. Chiều đỏ: xoá mục «Cách lùi» khỏi bản sao hồ sơ thì lệnh thoát 1 với thông điệp «thieu muc: cach lui»; cấy một dòng lạ vào bản chép sau lùi thì lệnh thoát 1 với thông điệp «lech tap sau lui: 1»"
+    long_running: 45
+    paths: ["_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", "_acceptance/bi-danh-toa-con-thieu/ap-may-thu/**", "pipeline/lib/ghep-tin-danh-muc*.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs"]
+    expected: "exit 0; nhánh đổi pipeline/lib/ghep-tin-danh-muc*.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0` — luật gắn mới không làm đỏ ca dữ liệu thật nào. Khai ở đây để có long_running 90 theo khuôn HT9 E3a (luật GS 26/11)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
