@@ -54,7 +54,7 @@ evals:
     executor: test
     cmd: config:executors.test.on19_app
     layer: backend-effect
-    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/lib/so-don-vi.ts, app/src/app/api/v1/ops/source-groups/route.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/lib/so-don-vi.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/src/lib/api-surface.ts, app/tests/so-nhom-tieu-de.test.tsx]
     expected: "exit 0; ca 'ON19-AC-4' gọi POST thật của route với phiên vai ops: lần 1 {title A, description D, expectedVersion 0} → 200 version 1; lần 2 {title B, description D, expectedVersion 1} → 200 version 2; SELECT sổ: title B, meta_version 2, original_name deepEqual trước; ops_audit có đúng 2 dòng action 'unit.update_meta' detail.thao_tac 'set-title', dòng 2 from.title A to.title B; GET ?history=<mã> → 2 phần tử theo version giảm dần, [0].before.title = A, [1].before.title null, actor 'user:<id>'; ma trận loại đơn vị viết trước 3 phần tử (S03 nhom · S06 vung · S02 market) theo lối Hỏi-2 đã chọn ở Cổng Phạm vi (khuyến nghị: cả ba 200, version tăng; lối «chỉ nhóm»: vung, market 400 và sổ không đổi), số assert = 3. Đối chứng đỏ: bản thư viện bỏ INSERT history thì ca đỏ nêu 'ON19-AC-4 bản trước'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -69,7 +69,7 @@ evals:
     executor: test
     cmd: config:executors.test.on19_app
     layer: backend-effect
-    paths: [app/src/lib/ops-access.ts, app/src/app/api/v1/ops/source-groups/route.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    paths: [app/src/lib/ops-access.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/src/lib/api-surface.ts, app/tests/so-nhom-tieu-de.test.tsx]
     expected: "exit 0; ca 'ON19-AC-6': không cookie → 401; phiên vai ngay dưới mức tối thiểu của unit.title_edit → 403; Authorization Bearer OPS_API_TOKEN → 403; vai đúng mức → 200 (đối chứng dương); sau ba ca từ chối sổ, history, audit deepEqual trước; QUYEN_OPS['unit.title_edit'].bearer === false. Đối chứng đỏ: bản route gọi kiemQuyen(req, 'ops.read') cho set-title thì ca bearer đỏ nêu 'ON19-AC-6 bearer'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6b

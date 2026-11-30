@@ -51,7 +51,7 @@ Khối `LUI-142` ở đầu tệp migration (ca ON19-AC-1 chạy chính khối n
 
 ```bash
 cd ~/dev/onehub-invest
-sed -n '/^-- <<<LUI-142/,/^-- LUI-142>>>/p' db/migrations/142_so_nhom_tieu_de_mo_ta.sql | sed 's/^-- \{0,1\}//' \
+sed -n '/^-- <<<LUI-142/,/^-- LUI-142>>>/p' db/migrations/142_so_nhom_tieu_de_mo_ta.sql | sed '1d;$d' | sed 's/^-- \{0,1\}//' \
   | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h 127.0.0.1 -U oneinvest -d oneinvest -v ON_ERROR_STOP=1
 ```
 

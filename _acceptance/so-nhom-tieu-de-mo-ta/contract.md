@@ -18,7 +18,8 @@ approved_at: 2026-11-30
 Hàng ON19, nền của QD1a–QD1c (Mạnh 24/10): cần chỗ lưu và route ghi tiêu đề chuẩn hoá, mô tả đặc trưng của từng đơn vị
 trong sổ `collection_units` (PL12) trước khi có màn sửa (ON20) và trước khi agent đọc được. Hôm nay sổ không có hai trường
 này; `name` của S03 là chữ giữ chỗ, `note` đã có người dùng, và `original_name` không được khoá sau khi chèn. Vòng này thêm
-hai cột và một bảng lịch sử chỉ-thêm (migration 142), khoá tên gốc, và action `set-title` trên route ops `source-groups`
+hai cột và một bảng lịch sử chỉ-thêm (migration 142), khoá tên gốc, và thao tác `set-title` qua route riêng `v1/ops/source-groups/title` (chế độ ops-session; route
+`source-groups` cũ là mức admin và bộ kiểm bề mặt API không cho một phương thức mang hai mức quyền — Mạnh đồng ý 30/11)
 ghi sổ + lịch sử + `ops_audit` cùng giao dịch. Chỉ máy thu. Căn cứ: hàng ON19 `docs/plan/lo-trinh.json`, bản phạm vi
 `docs/plan/pham-vi-ops-noi-that-2410.md` (QD1a–QD1c), khuôn lịch sử của thẻ địa chỉ nhóm (108).
 
