@@ -5,7 +5,7 @@
 // Luật 6 (sửa đổi 06/11): chỉ ba model Haiku 5.5, GLM-5.3 Flash, DeepSeek V4.1 Flash — danh sách MODEL_DUYET của bộ đọc gộp; model
 // khác thì script từ chối trước mọi lời gọi. Gọi qua đúng đường đọc gộp hiện có (hoiGop, Vercel AI Gateway, cờ không giữ dữ liệu).
 // Chạy TRÊN MÁY THU (ảnh gốc và DB thật ở đó), từ thư mục agent/:
-//   npx tsx --env-file=../.env ../_acceptance/bai-anh-thanh-tin-s03/probes/nhap-nhan.mts [--tran-usd 2] [--chi 3]
+//   npx tsx --env-file=../.env ../_acceptance/bai-anh-thanh-tin-s03/probes/nhap-nhan.mts [--tran-usd 2] [--chi 3] [--chi-stt 3,7]
 //   npx tsx ../_acceptance/bai-anh-thanh-tin-s03/probes/nhap-nhan.mts --tu-kiem      # không gọi model, không nối DB
 // Đầu vào: .acceptance-runs/bai-anh-thanh-tin-s03/mau-100.csv. Đầu ra: _acceptance/bai-anh-thanh-tin-s03/mau-do-dung.csv.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -108,7 +108,10 @@ async function main(argv: string[]): Promise<number> {
   const tranUsd = Number(argv[argv.indexOf("--tran-usd") + 1] ?? 2) || 2;
   const chi = argv.includes("--chi") ? Number(argv[argv.indexOf("--chi") + 1]) : Infinity;
   if (!existsSync(VAO)) { console.error(`nhap-nhan: thiếu ${VAO} — chạy probes/do-may-thu.sh trên máy thu trước`); return 2; }
-  const mau = docCsv(VAO).slice(0, chi);
+  // --chi-stt 3,7: chỉ đọc lại các dòng đó (vd. dòng đọc lỗi) rồi ghép vào bảng nháp đã có, giữ nguyên các dòng khác.
+  const chiStt = argv.includes("--chi-stt") ? new Set(argv[argv.indexOf("--chi-stt") + 1].split(",")) : null;
+  if (chiStt && !existsSync(RA)) { console.error(`nhap-nhan: --chi-stt cần ${RA} có sẵn`); return 2; }
+  const mau = docCsv(VAO).filter((r) => !chiStt || chiStt.has(r.stt)).slice(0, chi);
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
   await c.connect();
   try {
@@ -160,7 +163,11 @@ async function main(argv: string[]): Promise<number> {
         loi || "nhap-may", goc.get(r.offer_id), m, PROMPT_VERSION, dk ?? "", dg ?? "", dp ?? "", dd ?? ""].join(","));
       if (usd > tranUsd) { console.error(`nhap-nhan: chạm trần ${tranUsd} USD ở tin ${r.stt} — dừng`); break; }
     }
-    writeFileSync(RA, ra.join("\n") + "\n");
+    if (chiStt) {
+      const moi = new Map(ra.slice(1).map((l) => [l.split(",")[0], l]));
+      const cu = readFileSync(RA, "utf8").trim().split("\n");
+      writeFileSync(RA, [cu[0], ...cu.slice(1).map((l) => moi.get(l.split(",")[0]) ?? l)].join("\n") + "\n");
+    } else writeFileSync(RA, ra.join("\n") + "\n");
     console.log(`nhap-nhan: ghi ${ra.length - 1} dòng nháp vào ${RA} · ${usd.toFixed(3)} USD — ô trống (đọc lỗi) chờ người chấm`);
     return 0;
   } finally {
