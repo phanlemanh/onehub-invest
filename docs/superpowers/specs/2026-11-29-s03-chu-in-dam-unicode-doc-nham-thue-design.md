@@ -48,6 +48,11 @@ của mỗi `post_id` qua `loadStgPosts` (đã gạt post thử). Tin = `sale_of
 Các trường đổi trên tập kiểu chữ: giá 890 bài · PN 951 · SĐT 565 · loại 558 · diện tích 1 (khâu diện tích đã NFKC từ 05/11).
 Ước khoá gom mới của A + B: **89** (khoá xấp xỉ = loại · giá · DT · PN · người đăng). Số thật đo ở S4 bằng thước hai lượt.
 
+**Đo lại 30/11 trên luật PL43 + PL44** (nhánh đã gộp main c308f1276; `probes/dem-s1.mjs`, DB máy thu chỉ đọc, sau lượt nhanh
+00:00Z chạy luật PL43): 1.609 / 284.494 bài có chữ kiểu (1.606 toán học, 3 toàn khổ); ô A 473 → 490 (+3,6%) · ô B 72 → 77 ·
+ô D 7 tin (không đổi) · ô E 31 tin · ô F 38 tin (1 đổi giá) — không đổi; lệch loại 578, lệch giá 916 bài; tin S03 sống 10.313.
+Không ô nào lệch quá 30% so với S1, nên ngưỡng AC-7 giữ nguyên. Probe không tách ô C, G: thước S4 đo.
+
 **Đối chứng — bài không có chữ kiểu** (276.219 bài): NFKC đổi chữ của 30.749 bài («²» → «2» 29.129, «‼» → «!!» 8.725,
 «⁉», nbsp, «…» → «...»), nhưng kết quả `parsePost` chỉ đổi ở **5 bài**, cả 5 đều là một bài đăng danh sách đường dẫn của
 đại lý (giá 50 → 100 triệu, không phải tin rao). Các trường loại, DT, PN, SĐT đổi ở 0 bài.
