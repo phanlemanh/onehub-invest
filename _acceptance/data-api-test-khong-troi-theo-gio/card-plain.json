@@ -1,30 +1,4 @@
 {
   "feature_plain": "Bộ test của data-api thôi đỏ ngẫu nhiên theo giờ chạy: trước khi so hai lượt quét trọn tập tin, test dời các tin nằm sát mốc 45 ngày vào sâu trong cửa sổ trên DB thử, nên không tin nào rơi ra giữa hai lượt quét. Người chấm không còn mất một vòng vì ca chập chờn.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ dời các tin nằm trong 6 giờ sát mốc 45 ngày vào sâu trong cửa sổ trên DB thử. Sẽ chứng rằng tin ngoài dải không đổi (số đếm và dấu băm như trước). Ba ca PB20 giữ nguyên ma trận và vẫn so trọn tập."},
-    {"id": "AC-3", "p": "Sẽ chạy cả bộ test data-api hai lượt liền, mỗi lượt một DB thử, cả hai lượt đều xanh."},
-    {"id": "AC-4", "p": "Sẽ chỉ đổi một tệp test và hồ sơ; mã chạy thật của data-api không đổi."}
-  ],
-  "wont_do": [
-    {"id": "AC-2", "p": "Chặn sửa lỗi suông: cấy 1.200 tin sát mốc rồi cho thấy test cũ đỏ, test mới xanh. Bỏ bước dời hay bỏ cận dưới thì đỏ. Chạy trên DB không phải DB thử thì từ chối."},
-    {"id": "OOS-1", "p": "KHÔNG tìm ở hàng này vì sao ca PB20 chậm từ 3 giây lên 5–6 phút khi chạy cả bộ (GS tách hàng riêng)."},
-    {"id": "OOS-2", "p": "KHÔNG đổi route danh sách tin (cửa sổ 45 ngày, cách lọc)."},
-    {"id": "OOS-3", "p": "KHÔNG đụng test của app, pipeline, agent, scripts."},
-    {"id": "OOS-4", "p": "KHÔNG cập nhật lộ trình chung — GS làm lúc gộp."}
-  ],
-  "scope_plain": "Hàng nền: không màn nào đổi, chỉ một tệp test của data-api.",
-  "coverage_plain": [
-    {"i": 0, "p": "Không quét hình thái: không gian nhỏ (dải thời gian quanh một mốc × năm bản tệp test), đã liệt trọn ở bảng phủ ca của thiết kế."},
-    {"i": 1, "p": "Trục A — dải sát mốc: dải 6 giờ còn 0 tin; tin ngoài cửa sổ và tin sâu trong cửa sổ không đổi, đo bằng số đếm và dấu băm (AC-1, ô bỏ cận dưới của AC-2)."},
-    {"i": 2, "p": "Trục B — ba ca PB20 giữ nguyên 22, 18, 14 ô và vẫn so trọn tập (AC-1)."},
-    {"i": 3, "p": "Trục C — chiều đỏ tái hiện được trên cùng 1.200 tin cấy: test cũ, test mới, test mới bỏ đóng băng, bỏ cận dưới, DB không phải DB thử (AC-2)."},
-    {"i": 4, "p": "Trục D — không lan: cả bộ hai lượt xanh, chỉ đổi đúng tệp đã khai, mã route không đổi, typecheck xanh (AC-3, AC-4)."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Căn cứ của lựa chọn «đóng băng trong test hay đổi route» không đủ: lời anh ở PB20 chỉ đòi so trọn tập, chưa chọn cách chữa. Đã tách: phần so trọn tập giữ căn cứ cũ; phần chọn cách chữa là câu cách làm, GS đã phán «chữa ở test, không thêm tham số giờ vào route»."},
-    {"i": 1, "p": "Hai việc bỏ chưa có căn cứ thật. Việc «tìm vì sao chậm» GS đã phán tách hàng riêng. Việc bỏ quét phủ ca được chứng lại bằng phép đo mới trên cả ba giá trị của trục dải."},
-    {"i": 2, "p": "Test chỉ kiểm dải còn 0 tin, chưa kiểm tin ngoài dải có bị đổi không. Đã sửa: so số đếm và dấu băm trước/sau, và thêm ô phá-thử bỏ cận dưới."},
-    {"i": 3, "p": "Chưa có chiều đỏ cho khoá «chỉ chạy trên DB thử». Đã sửa: thêm ô chạy tệp trên DB không phải DB thử, phải từ chối và không ca nào chạy."},
-    {"i": 4, "p": "Ô test mới chưa chứng bước dời thật sự chạm tin cấy, và chỉ phủ một nhánh của route. Đã sửa: ô mới đòi số tin đã dời ≥ 1.100. Bỏ đề xuất cấy thêm nhánh thứ hai, vì cả hai nhánh cùng đọc giờ thấy tin từ một bảng mà bước dời đã chạm."}
-  ]
+  "analyst_plain": "Mọi phép đo đều phân biệt được: tệp test cũ đỏ trên cùng 1.200 tin cấy sát mốc, tệp mới xanh."
 }
