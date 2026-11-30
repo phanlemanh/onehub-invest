@@ -57,3 +57,11 @@ evals:
     paths: ["**"]
     expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi, đều trong ranh giới; không chạm sync-cloud/supabase, không gọi Supabase; đầu 141 đủ số, mục đích, lời áp cloud, cách lùi; lùi sạch trên DB thử (bảng, policy, quyền; DROP ROLE chỉ khi không còn dùng ở DB khác)»; chiều đỏ cùng lượt: cấy pipeline/sync-cloud.mjs vào danh sách tệp → «PB13 NGOÀI PHẠM VI: pipeline/sync-cloud.mjs»; cấy «api.supabase.com» vào bản chép một probe → «PB13 gọi Supabase: <tệp>»; bỏ dòng lời áp cloud khỏi bản chép đầu 141 → «PB13 đầu migration thiếu: lời áp cloud»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 55
+    paths: [db/migrations/**]
+    expected: "exit 0; suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh trên cây sau hàng — migration 141 không làm hồi quy pipeline; lệnh trùng chuỗi với lệnh suite nên kit chạy một lần, chạy nền và chờ tới 55 phút (GS phán 30/11)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -15,16 +15,24 @@ const URL_THU = process.env.DATABASE_URL ?? "";
 const tenDb = URL_THU.split("?")[0].split("/").pop() ?? "";
 if (!tenDb.includes("_suite_")) throw new Error(`PB13 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenDb || "trống"}»)`);
 const MIG = readFileSync(path.join(ROOT, "db", "migrations", "141_khach_api.sql"), "utf8");
+const LUI = readFileSync(path.join(ROOT, "db", "migrations", "lui", "lui-141.sql"), "utf8");
 const BANG = ["api_clients", "api_agreements", "api_keys", "api_usage_daily"];
 const ROLE = "onehub_data_api";
 
 const c = new pg.Client({ connectionString: URL_THU });
 c.on("error", () => {});
+const thongBao = [];
+c.on("notice", (n) => thongBao.push(n.message));
 before(async () => {
   await c.connect();
   await c.query(MIG); // ngoài giao dịch, DB không có anon: migration không lỗi (AC-4)
 });
+// Role onehub_data_api có phạm vi CẢ CỤM :5433 (dùng chung): lượt xong — kể cả khi đỏ — chạy lui-141 để xoá bảng, quyền và role
+// (role chỉ bị xoá khi không còn DB nào khác dùng; DB thử của lượt bị db-thu.sh xoá sau đó). Ca cuối tệp đo việc dọn.
 after(async () => {
+  await c.query("ROLLBACK").catch(() => {});
+  await c.query("RESET ROLE").catch(() => {});
+  await c.query(LUI).catch(() => {});
   await c.end();
 });
 
@@ -239,4 +247,23 @@ test("PB13-AC-4 RLS và khoá Supabase", async () => {
     if (con.length) lech.push(`PB13 role còn lại trên cụm sau test: ${con.map((r) => r.rolname).join(",")}`);
   }
   assert.deepEqual(lech, [], `PB13-AC-4 ${lech.length} ô lệch:\n${lech.join("\n")}`);
+});
+
+// ── Dọn: sau lượt test không còn role sót trên cụm (chấm-1 vòng 1 bắt role còn lại trên one-invest-db) ─────────────────
+test("PB13 dọn role sau lượt test", async () => {
+  const lech = [];
+  thongBao.length = 0;
+  await c.query(LUI);
+  const { rows: b } = await c.query(`SELECT relname FROM pg_class WHERE relname = ANY($1) AND relnamespace = 'public'::regnamespace`, [BANG]);
+  for (const r of b) lech.push(`PB13 dọn còn bảng: ${r.relname}`);
+  const { rows: con } = await c.query(`SELECT 1 FROM pg_roles WHERE rolname = $1`, [ROLE]);
+  if (con.length) {
+    // Còn role chỉ hợp lệ khi lùi báo đúng những DB KHÁC đang thật sự dùng role (lượt khác chạy song song).
+    const bao = thongBao.find((m) => m.includes("role còn dùng ở"));
+    const { rows: dung } = await c.query(
+      `SELECT DISTINCT d.datname FROM pg_shdepend s JOIN pg_database d ON d.oid = s.dbid
+        WHERE s.refclassid = 'pg_authid'::regclass AND s.refobjid = (SELECT oid FROM pg_roles WHERE rolname = $1) AND d.datname <> current_database()`, [ROLE]);
+    if (!bao || dung.length === 0 || !dung.every((r) => bao.includes(r.datname))) lech.push(`PB13 role sót sau lượt: ${ROLE}`);
+  }
+  assert.deepEqual(lech, [], `PB13 dọn ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });

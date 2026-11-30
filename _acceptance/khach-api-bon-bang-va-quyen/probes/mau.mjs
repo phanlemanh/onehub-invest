@@ -73,6 +73,8 @@ try {
   const [a1, a2] = anhLan;
   for (const k of ["cot", "rb", "cm"]) if (!giong(a1[k].entries(), a2[k].entries())) loi.push(`PB13 áp lần hai đổi lược đồ: ${k}`);
 } finally {
+  // Role có phạm vi cả cụm: dọn bằng lui-141 trước khi đóng (DB thử của lượt bị db-thu.sh xoá sau đó).
+  await c.query(readFileSync(path.join(ROOT, "db", "migrations", "lui", "lui-141.sql"), "utf8")).catch(() => {});
   await c.end();
 }
 // Ảnh DB thử phải khớp danh sách viết trước (tên) — để bên mẫu không «khớp» với một migration thiếu.
