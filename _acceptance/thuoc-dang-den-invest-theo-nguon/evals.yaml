@@ -64,3 +64,11 @@ evals:
     expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc: có số S03 và S06 ở ≥ 5 ngày trọn, xong dưới 120 s; lượt hai --ngay 2026-11-26: p50 và n của S03 trong 796′/111 ± 10%, S06 trong 514′/3.452 ± 10%, thiếu mốc ≤ 1% n (số nền hiệu lực tới 07/12; quá hạn thì so với câu nền chạy lại lúc chấm). Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»"
     paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    expected: "exit 0; 0 fail — suite pipeline_that (30 ca dữ liệu thật, 49–59′ trên Mac mini) không hồi quy khi thêm pipeline/sql/460_thuoc-do-tre.sql. Khai riêng để lệnh trùng chuỗi suite nhận long_running: không khai thì tác tử chấm giết suite sau 30′ (CG16 vòng 1, HT48 vòng 1)"
+    paths: [pipeline/sql/460_thuoc-do-tre.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
