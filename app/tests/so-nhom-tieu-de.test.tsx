@@ -250,6 +250,8 @@ test("ON19-AC-7 tiêu đề hay mô tả chứa tên nguồn thật → 400 ch�
 // ------------------------------------------------------------ AC-8 --
 test("ON19-AC-8 audit hỏng giữa giao dịch → 500, sổ và lịch sử cuốn lại; docSoDonVi trả ba khoá mới (cross-layer)", async () => {
   const u = await donViMoi("S06")
+  // Ca tự đủ khi chạy một mình (--test-name-pattern, probe dot-bien-app): phép so docSoDonVi đòi ít nhất hai đơn vị.
+  await donViMoi("S03")
   assert.equal((await sua({ unitCode: u, title: "Trước hỏng", expectedVersion: 0 })).status, 200)
   const truoc = { d: await dong(u), h: await nHistory() }
   await sc.query(`CREATE FUNCTION on19_audit_hong() RETURNS trigger LANGUAGE plpgsql AS $$

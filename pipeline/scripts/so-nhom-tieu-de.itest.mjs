@@ -115,7 +115,7 @@ async function anhKhuon(c) {
       .map((r) => r.conname),
     trigger: (await q(`SELECT c.relname || '.' || t.tgname AS t FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
                        WHERE c.relnamespace = current_schema()::regnamespace AND NOT t.tgisinternal ORDER BY 1`)).map((r) => r.t),
-    quan_he: (await q(`SELECT relname || ':' || relkind AS r FROM pg_class
+    quan_he: (await q(`SELECT relname || ':' || relkind::text AS r FROM pg_class
                        WHERE relnamespace = current_schema()::regnamespace ORDER BY 1`)).map((r) => r.r),
     ham: (await q(`SELECT proname FROM pg_proc WHERE pronamespace = current_schema()::regnamespace ORDER BY 1`)).map((r) => r.proname),
   };
