@@ -5,7 +5,7 @@ slug: thuoc-dang-den-invest-theo-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-11-30T02:08:39Z
 design_doc: docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-design.md
@@ -103,3 +103,6 @@ design_doc: docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-d
 - S03 chưa tính khoảng chờ từ lúc gắn nhãn tới lượt transform kế (tối đa một nhịp nạp 15′).
 - Giờ bắt đầu lượt sync có thể làm số «hiện» muộn hơn thật một nhịp sync. Hai sai lệch ngược chiều nhau (design §2).
 - Khi HT10 đổi cách đẩy cloud, mốc «hiện» phải đọc nguồn mới.
+- Ngoài-1 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Không ảnh hưởng số đo hay cổng người dùng. Chỉ khiến người bảo trì có thể tưởng câu truy vấn này là một bước của lượt chạy đêm. — `pipeline/sql/460_thuoc-do-tre.sql`
+- Ngoài-2 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Phép kiểm tự động chưa bắt được trường hợp ai đó bỏ điều kiện nguồn ẩn khỏi lệnh đo. Số đo hôm nay vẫn đúng, nhưng sau này sửa sai chỗ đó có thể không bị báo đỏ. — `scripts/thuoc-dang-den-invest.db.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Phép kiểm ngưỡng giá dùng chính cách đọc của lệnh để tự so, nên nếu cách đọc sai thì kiểm vẫn xanh. Hiện chưa có dấu hiệu số đo sai. — `scripts/thuoc-dang-den-invest.db.test.mjs`
