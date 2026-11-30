@@ -5,7 +5,7 @@ slug: tin-rao-doi-chieu-mot-anh-chup
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [test]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-30-tin-rao-doi-chieu-mot-anh-chup-design.md
 veto_state: mo
 veto_opened_at: 2026-11-30T02:25:00Z
