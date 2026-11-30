@@ -46,10 +46,15 @@ const coSoCay = (x: unknown): boolean => typeof x === "string" ? x.replace(/\D/g
   : Array.isArray(x) ? x.some(coSoCay) : x !== null && typeof x === "object" ? Object.values(x).some(coSoCay) : false;
 const TS = (p: Partial<ThamSoDeal> = {}): ThamSoDeal => ({ location: null, project: null, type: null, kind: "sale", tab: "all", page: 1, size: 15, ...p });
 
+// Lồng được: ca dựng nhiều trang song song (Promise.all) — lượt xong trước không được trả pool về DB thật khi lượt khác còn chạy.
+let quaSau = 0;
+let quaGoc: typeof m.pool.query | null = null;
 async function qua<T>(fn: () => Promise<T>): Promise<T> {
-  const goc = m.pool.query;
-  m.pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof m.pool.query;
-  try { return await fn(); } finally { m.pool.query = goc; }
+  if (quaSau++ === 0) {
+    quaGoc = m.pool.query;
+    m.pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof m.pool.query;
+  }
+  try { return await fn(); } finally { if (--quaSau === 0) m.pool.query = quaGoc!; }
 }
 /** Bản đột biến của lib/deals đang được đo; null là bản thật. Trang chép cũng đọc đúng bản này. */
 let dotBien: typeof m.deals | null = null;
