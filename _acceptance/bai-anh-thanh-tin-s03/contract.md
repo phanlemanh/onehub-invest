@@ -71,3 +71,15 @@ Mạnh trả lời ngày 19/11 bằng câu «Đồng ý 3 khuyến nghị trên�
 - Migration 119 tạo hai bảng chỉ ở máy thu. Hồ sơ áp có đủ lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau, và tránh 17:00–18:00Z cùng lúc lượt đọc gộp đêm đang chạy.
 - Nạp bù là bước áp riêng sau lượt bật thường: lùi `from_date` về đầu kỳ có nhãn, kèm số chạy thử.
 - Tệp ngoài vùng ban đầu: `pipeline/transform-zalo.mjs` (móc một khối, giám sát đã duyệt), `pipeline/sync-cloud.mjs` (bộ lọc dòng tin đọc từ ảnh), `docs/ROADMAP.md`.
+- **Đổi lời eval SAU khi đã duyệt (vòng 2, 30/11) — Mạnh nhận ở Cổng Bằng chứng:**
+  - E5 bỏ vế «đột biến bỏ so khoá gom đỏ». Lý do: đột biến tương đương với lib hiện tại — bài ảnh không có phường, nên khoá gom
+    của nó luôn mang người đăng, giá và số phòng; mọi bài trùng khoá gom đều đã bị luật trùng tin chữ (`trungTinChu`) chặn trước,
+    nên bỏ so khoá gom không đổi kết quả ô nào. Bằng chứng: chạy đột biến đó trên ma trận 7 ô của AC-5 ở lõi thuần, 0 ô đổi;
+    `probes/dot-bien.mjs` khai nó là tương đương và đỏ nếu nó lại làm ca đỏ (lời khai sai). Bốn đột biến còn lại (nới 2%, bỏ so
+    số phòng, bỏ so loại tin, bỏ so SĐT) vẫn đỏ.
+  - E7 thêm đối chứng dương: mỗi điểm tiêm lỗi có lượt không lỗi trên cùng kho sinh tin và ghi sổ, rồi lượt lỗi hoàn lại đúng.
+    Thông điệp đỏ nêu số tin bị cho nghỉ và số tin mới (trước chỉ nêu số tin bị cho nghỉ).
+- **Sửa đường ra cloud (`pipeline/sync-cloud.mjs`, vòng 2) chỉ THU HẸP cái được đẩy:** không thêm bảng hay cột nào vào
+  `CLOUD_ALLOW`; bộ lọc `properties` nay giữ ở máy thu căn gắn ít nhất một tin đọc từ ảnh mà không gắn tin sống nào khác (trước
+  đó căn có tin ảnh cộng một tin đã nghỉ vẫn lên). Cặp ca trong AC-8: căn tin ảnh + tin nghỉ ở lại máy thu, căn chỉ còn tin nghỉ
+  vẫn lên như cũ; đột biến «đếm tin nghỉ» và «giữ nhà tin nghỉ» đều đỏ. Không chạy sync-cloud thật.
