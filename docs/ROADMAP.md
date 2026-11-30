@@ -879,6 +879,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     «Gộp nhanh #457 và #456». Đường găng nhịp 1 (MN1): nguồn «dự án của tin» mọi nguồn + ô Định vị (hàng `du-an-cua-tin-len-dinh-vi`,
     migration 105) → CG10 xếp hạng cấp dự án + lọc dự án trên `/ops/deals` (một lát). Hàng ngoài đường găng tạm dừng tới khi MN1
     xong, trừ cảnh báo vận hành (VH1).
+    **Sửa 19/11 (CG16, Mạnh «Duyệt cả hai», «Tính, có nhãn riêng», Cổng Phạm vi 19/11):** nhãn «Giá tốt · suy ra» là **ngoại lệ có
+    tên** của câu «không dùng để chia giá khi chấm giá tốt». Tin thiếu m² (căn hộ, một dự án, có PN) có «Khoảng giá/m²» = giá ÷
+    [p90, p10] của dải dự án × PN, ghi riêng ở bảng `offer_inferred_price_range` (migration 121, bước `pipeline/sql/425`, chỉ máy
+    thu); tin bán mang nhãn khi đầu đắt của khoảng đạt ngưỡng Căn giá tốt của nhóm dự án × PN dựng từ m² thật, tự tắt khi kiểm
+    ngược mỗi lượt dưới 90% hay dưới 30 tin gắn (sổ `inferred_label_backtest`). Dải **vẫn không** vào thước, hạng phần trăm,
+    `offer_price_rank`, `area_m2`, lọc diện tích hay API `/v1/deals`. Cổng Invest và đồng bộ dải lên cloud đi theo hàng GC3.
 51. **S03 là nguồn lõi; bối cảnh nhóm là mặc định cho địa chỉ của tin** (15/11, Mạnh gõ ở phiên rà soát lộ trình, rồi «Tôi đồng ý
     duyệt cả hai»). S03 là tin của cộng đồng môi giới, đúng cách họ làm việc và tức thời; S06 là kênh quảng cáo nên giá có thể
     lệch. Vì thế **thước chính đếm trên S03**, S06 là mặt bằng so sánh; không đặt đích bằng tổng số tin.
