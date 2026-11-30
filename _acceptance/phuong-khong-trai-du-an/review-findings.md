@@ -1,42 +1,19 @@
-# Review findings: phuong-khong-trai-du-an (round 2)
-
 ## Trong hợp đồng
 
-Không có finding nào map được vào AC.
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Trần 1200 giây của test-hang.sh không dừng được tiến trình node test. SIGALRM chỉ tới vỏ bash db-thu.sh, còn db-thu.sh chỉ chuyển tín hiệu kết thúc cho con khi gặp TERM hoặc INT**
-  Người dùng thấy gì: Khi bộ kiểm chạy quá lâu, lệnh hẹn giờ chỉ tắt phần vỏ, còn tiến trình kiểm vẫn chạy ngầm và để lại các DB thử thừa. Chỉ ảnh hưởng máy chấm, không ảnh hưởng dữ liệu hay người dùng cuối.
-  Căn cứ: Nhẹ vì chỉ xảy ra khi lượt chấm bị treo quá hạn, không mất hay lộ dữ liệu thật, và có thể dọn tay các DB thử thừa hay chạy lại.
+- **test-hang.sh: setpgrp takes the test tree out of the caller's process group, and the 30-second grace is longer than the repo's 10-second TERM-to-KILL**
+  Người dùng thấy gì: Khi công cụ chạy thử bị dừng cưỡng bức trong điều kiện hiếm, một phiên chạy thử và cơ sở dữ liệu thử của nó có thể còn sót lại cho tới lần chạy sau. Việc này không ảnh hưởng dữ liệu thật hay con số người dùng thấy trên cổng.
+  Căn cứ: Hậu quả nhẹ: chỉ để sót một cơ sở dữ liệu thử trên máy kiểm, tự được dọn ở lần chạy kế tiếp, không mất hay lộ dữ liệu của người dùng, và chỉ xảy ra khi bị dừng theo một cách hiếm.
   file: `_acceptance/phuong-khong-trai-du-an/probes/test-hang.sh`
   severity: low
   Đề xuất: known-limits
 
-- **Khi hết 1200s, test-hang.sh chỉ giết vỏ bash db-thu.sh, còn tiến trình node test chạy tiếp mồ côi**
-  Người dùng thấy gì: Khi lượt chấm quá hạn, tiến trình kiểm vẫn chạy tiếp sau khi báo hết giờ, chiếm máy chấm và có thể dựng thêm DB thử. Người dùng cuối không bị ảnh hưởng.
-  Căn cứ: Nhẹ vì chỉ gây rác và tốn tài nguyên trên máy chấm khi lượt chấm treo, không đụng dữ liệu thật và tự dọn được bằng cách tắt tiến trình thừa.
-  file: `_acceptance/phuong-khong-trai-du-an/probes/test-hang.sh`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 1 — Đo chỉ dẫn thay vì đầu ra: bộ đọc detail JSON mới của dq-labels.ts không có phép đo nào, E5 chỉ grep khoá trong tệp nguồn**
-  Người dùng thấy gì: Trang chất lượng của Ops có thể hiện «chưa diễn giải» thay vì số tin còn trái tỉnh nếu tên khoá bị đổi, mà bộ kiểm vẫn xanh. Chỉ lệch chữ hiển thị cho đội vận hành.
-  Căn cứ: Nhẹ vì chỉ ảnh hưởng chữ hiển thị trên trang nội bộ, không sai dữ liệu, và đội vận hành nhìn thấy ngay khi mở trang.
-  file: `pipeline/scripts/phuong-khong-trai-du-an.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 4 — Assertion âm tính một mình: ca «goc bị dọn khỏi areas» chỉ có notEqual, không ghim cột phải ra giá trị nào**
-  Người dùng thấy gì: Trong một tình huống hiếm là phường gốc đã bị xoá khỏi danh mục, bộ kiểm chưa phân biệt được việc để trống khu vực với việc giữ lại phường sai tỉnh. Lỗi như vậy có thể lọt qua mà không bị bắt.
-  Căn cứ: Nhẹ vì tình huống rất hiếm, các ca chính vẫn kiểm được lỗi này, và có thể bổ sung ca kiểm sau mà không đụng dữ liệu đã ra.
-  file: `pipeline/scripts/phuong-khong-trai-du-an.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Kiểm s03-phuong-trai-du-an ghi detail dạng JSON nhưng dq-labels.ts không có bộ đọc, nên /ops/quality hiện «(chưa diễn giải)» (r1 · tệp đã đổi)**
+- **Kiểm s03-phuong-trai-du-an ghi detail dạng JSON nhưng dq-labels.ts không có bộ đọc, nên /ops/quality hiện «(chưa diễn giải)» (r1)**
   Người dùng thấy gì: Trên trang Chất lượng của Ops, dòng kiểm mới có tên đúng nhưng phần chi tiết hiện «(chưa diễn giải)» hoặc dữ liệu thô. Người vận hành vẫn thấy kiểm đạt hay không, nhưng khó đọc số tin còn sai và số tin đã sửa theo từng cách.
   Căn cứ: Chỉ ảnh hưởng chữ hiển thị cho người vận hành nội bộ, không làm sai hay mất dữ liệu, và sửa sau rất rẻ nên có thể ghi lại rồi ship.
   file: `app/src/lib/dq-labels.ts`
@@ -64,8 +41,8 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: medium
   Đề xuất: known-limits
 
-⚠ Cụm ngoài vùng phủ: 2/4 lỗi rơi vào file không bộ đo nào phủ (_acceptance/phuong-khong-trai-du-an/probes/test-hang.sh) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
 
 ## Chấm 2 — kiểm độc lập (ngoài workflow)
 
-- Phát hiện của chấm 2 (kiểm độc lập ngoài workflow, GS xếp NGOÀI hợp đồng → hàng riêng, không chặn vòng): **chiều tiến của 143 vẫn vỡ khoá ngoại khi goc của nhãn đã bị dọn khỏi `areas`**. Bản vá vòng 2 chỉ phủ đường lùi (`143-lui.sql`). Tái hiện trên DB thử dựng đủ migration (`oneinvest_dbv_c2dv5_g1`): khu vực P, Q (market), W1 ∈ P, G ∈ Q; tin S03 `T1` cột W1 mang nhãn `{method registry_inherit, tier inferred, nguon du-an-trai-tinh, goc G, v W1, ly_do trai-tinh-du-an}`; `DELETE FROM areas WHERE id = G`; `SELECT resolve_offer_fields(NULL)` (trong giao dịch, ROLLBACK) → `insert or update on table "sale_offer_records" violates foreign key constraint "sale_offers_area_id_fkey"`. Nguyên nhân: trong `resolve_offer_area_trai_tinh`, G không còn trong `areas` thì `trai` = false nhưng dòng vẫn vào `muc` vì `la_nhan`, `cot_moi` = goc đã xoá. Bên viết đã chứng minh trong kho không có đường tự xoá khu vực có admin_code (reassign-areas bước 4/5); việc vá thuộc hàng riêng (migration mới, 143 đã commit).
+- Phát hiện của chấm 2 (kiểm độc lập ngoài workflow ở 301ebf059, GS xếp NGOÀI hợp đồng → hàng riêng, không chặn vòng): **chiều tiến của 143 vỡ khoá ngoại khi goc của nhãn đã bị dọn khỏi `areas`**; bản vá chỉ phủ đường lùi (`143-lui.sql`). Tái hiện trên DB thử dựng đủ migration: P, Q (market), W1 ∈ P, G ∈ Q; tin S03 `T1` cột W1 mang nhãn `{method registry_inherit, tier inferred, nguon du-an-trai-tinh, goc G, v W1, ly_do trai-tinh-du-an}`; `DELETE FROM areas WHERE id = G`; `SELECT resolve_offer_fields(NULL)` (trong giao dịch, ROLLBACK) → `insert or update on table "sale_offer_records" violates foreign key constraint "sale_offers_area_id_fkey"`. Nguyên nhân: trong `resolve_offer_area_trai_tinh`, G không còn trong `areas` thì `trai` = false nhưng dòng vẫn vào `muc` vì `la_nhan`, `cot_moi` = goc đã xoá. Bên viết đã chứng minh trong kho không có đường tự xoá khu vực có admin_code (reassign-areas bước 4/5); vá thuộc hàng riêng (migration mới, 143 đã commit).
