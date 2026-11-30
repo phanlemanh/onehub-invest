@@ -104,6 +104,8 @@ human_signoff:
 
 ## Known limits
 
+- Phát hiện mức cao ngoài hợp đồng (Ngoài-2, đề xuất máy: mở hợp đồng mới): hồ sơ mới vào kho mà PRODUCT-MAP.md và LO-TRINH.html chưa sinh lại, nên job gate của CI sẽ đỏ. Đã gỡ trên nhánh: sinh lại bằng `node scripts/product-map.mjs --root .`, `--check` xanh (commit sinh lại bản đồ sau 8e7a9ae19). Không cần hàng mới cho chính lỗi này; nếu muốn chặn tận gốc (máy tự sinh bản đồ khi thêm hồ sơ) thì đề xuất một hàng nền riêng, không phải HT53. Gộp main vào nhánh trước khi gộp PR thì phải sinh lại một lần nữa.
+
 ## Ngoài hợp đồng
 
 ## Analyst
