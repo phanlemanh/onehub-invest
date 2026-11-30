@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 449a9a2a288f17b8b14ba604fb26cd9534197497
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: anh-tin-qua-api-kho-rieng

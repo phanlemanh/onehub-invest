@@ -5,7 +5,7 @@ slug: anh-tin-qua-api-kho-rieng
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-anh-tin-qua-api-kho-rieng-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
@@ -105,3 +105,10 @@ AC1**; PB4 chấm trên bảng dựng giả lập trong DB thử (Hỏi-1). Hàn
     `kind=rent_st` (còn ba tin), AC-3 thêm một ô: có dòng ánh xạ cho tin ngắn hạn mà `media` vẫn null; truy vấn bỏ nhánh S01.
 - Nhánh `fix/anh-tin-qua-api-kho-rieng` do GS đẩy trên origin ＠71ba3d83b (30/11). S3 đứng trên `main` đã có PB20 (cùng sửa
   `listings.ts`).
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: đường ảnh mới chưa chặn ảnh tin S03; khi kho ảnh riêng bật, ảnh tin nhóm cộng đồng có thể ra API công khai nếu khâu chọn ảnh của AC1 không loại chúng — hôm nay API trả 0 ảnh.
+  - Ngoài-2: README công khai của data-api vẫn ghi trường ảnh «luôn rỗng», chưa tả danh sách ảnh.
+  - Ngoài-3: cùng gốc với Ngoài-1 — tin S03 cũng nhận dòng ảnh từ bảng ánh xạ, trái luật HT19 ghi trong chính tệp route.
+  - Ngoài-4: dòng ánh xạ hỏng bị bỏ lặng, không ghi lại số dòng bị bỏ.
+  - Ngoài-5: cùng chuyện Ngoài-2 (README).
+  - Ngoài-6: bảng ánh xạ giả lập chưa chứng minh khớp phần ghi ảnh thật của AC1; lệch tên cột thì ảnh không hiện tới khi PB4 sửa một truy vấn.
