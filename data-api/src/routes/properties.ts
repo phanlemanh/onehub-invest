@@ -48,6 +48,7 @@ let coDanhBa = false;
 let soTin: Map<string, number> | null = null;
 let soTinLuc = 0;
 let nguonMa: string[] | null = null;
+let nguonMaLuc = 0;
 
 /** Xoá bộ nhớ đệm (test dùng sau khi cấy dữ liệu). */
 export function xoaBoNhoProperty() {
@@ -55,6 +56,7 @@ export function xoaBoNhoProperty() {
   soTin = null;
   soTinLuc = 0;
   nguonMa = null;
+  nguonMaLuc = 0;
 }
 
 async function danhBaCoMat(): Promise<boolean> {
@@ -83,12 +85,20 @@ async function bangSoTin(): Promise<Map<string, number>> {
   return soTin;
 }
 
-/** Các nguồn có bí danh mã nguồn — dùng để đi chỉ mục (source, kind, value). */
+/**
+ * Các nguồn có bí danh mã nguồn — dùng để đi chỉ mục (source, kind, value). Đọc từ chính `registry_aliases` (bảng
+ * danhBaCoMat() đã đòi có mặt), KHÔNG đọc `source_registry`: bảng tầng A ấy vắng hoặc 0 dòng ở cloud (PB17).
+ * Danh sách đổi theo dữ liệu nạp, nên không giữ kết quả rỗng và làm tươi 10 phút như các bộ nhớ khác của tệp.
+ */
 async function cacNguonMa(): Promise<string[]> {
-  if (nguonMa) return nguonMa;
-  const { rows } = await pool.query(`SELECT code FROM source_registry WHERE code ~ '^S[0-9]{2}$' ORDER BY code`);
-  nguonMa = rows.map((r) => String(r.code));
-  return nguonMa;
+  if (nguonMa && Date.now() - nguonMaLuc < LAM_TUOI_MS) return nguonMa;
+  const { rows } = await pool.query(
+    `SELECT DISTINCT source FROM registry_aliases WHERE kind = 'ma_nguon' AND source ~ '^S[0-9]{2}$' ORDER BY source`,
+  );
+  const ds = rows.map((r) => String(r.source));
+  nguonMa = ds.length > 0 ? ds : null;
+  nguonMaLuc = Date.now();
+  return ds;
 }
 
 /** Đầu vào trùng nguyên văn một mã nguồn còn sống (mọi nguồn, mọi loại vật thể) → true. */

@@ -116,16 +116,34 @@ describe("PB5 data-api-don-ten-nguon", () => {
   });
 
   // Lược đồ mẫu: trước PB2 dựng từ 19 tệp data-api/db (origin/main 78ea448dd, có ba lỗi sẵn — 012 cập nhật area_sources chưa
-  // có, seed lỗi theo). Sau PB2 dựng từ schema.sql: danh sách bảng/view mong RÚT TỪ TỆP (mọi CREATE TABLE/VIEW của schema.sql
-  // cộng ba đối tượng của PostGIS), không lỗi nào; mặc định cột giữ nguyên 29 dòng ghim trước khi dọn, dòng mới chỉ được thuộc
-  // bảng do khúc PB2 của schema.sql tạo; source_registry giữ đúng ánh xạ trước → sau.
-  const POSTGIS = ["BASE TABLE spatial_ref_sys", "VIEW geography_columns", "VIEW geometry_columns"];
-  function mongTuTep(sql) {
-    const bang = [...sql.matchAll(/^CREATE TABLE IF NOT EXISTS ([a-z0-9_]+)/gim)].map((m) => `BASE TABLE ${m[1]}`);
-    const view = [...sql.matchAll(/^CREATE (?:OR REPLACE )?VIEW ([a-z0-9_]+)/gim)].map((m) => `VIEW ${m[1]}`);
+  // có, seed lỗi theo). Sau PB2 dựng từ schema.sql, không lỗi nào; mặc định cột giữ nguyên 29 dòng ghim trước khi dọn, dòng
+  // mới chỉ được thuộc bảng do khúc PB2 của schema.sql tạo; source_registry giữ đúng ánh xạ trước → sau.
+  // PB21 (soat-ten-nguon-data-api-moc-doc-lap): danh sách bảng/view mong là MỐC VIẾT SẴN dưới đây, KHÔNG rút từ schema.sql
+  // đang kiểm — rút từ tệp thì cấy bảng lạ vào tệp, hai vế cùng có và ca vẫn xanh. Tên đã che như MONG.macDinh. Hàng nào
+  // thêm bảng/view vào lược đồ mẫu thì thêm đúng dòng ấy vào mốc cùng PR (41 phần tử lúc ghim 29/11: 36 bảng + 2 view của
+  // schema.sql + 3 đối tượng PostGIS).
+  const MOC_DOI_TUONG = [
+    "BASE TABLE area_breakdowns", "BASE TABLE area_sources", "BASE TABLE areas", "BASE TABLE asset_nodes", "BASE TABLE buildings",
+    "BASE TABLE dq_check_results", "BASE TABLE field_assertions", "BASE TABLE listing_stats", "BASE TABLE listings",
+    "BASE TABLE market_asset_stats", "BASE TABLE market_metrics", "BASE TABLE nights", "BASE TABLE offer_price_rank",
+    "BASE TABLE ops_audit", "BASE TABLE properties", "BASE TABLE property_offers", "BASE TABLE registry_aliases",
+    "BASE TABLE sale_offers", "BASE TABLE saved_markets", "BASE TABLE sessions", "BASE TABLE source_registry",
+    "BASE TABLE spatial_ref_sys", "BASE TABLE stg_abnb_discovery", "BASE TABLE stg_abnb_listings", "BASE TABLE stg_abnb_nights",
+    "BASE TABLE stg_«S03»_posts", "BASE TABLE stg_«S04»_boundaries", "BASE TABLE units", "BASE TABLE users",
+    "BASE TABLE «S01»_snapshots", "BASE TABLE «S02»_future_daily", "BASE TABLE «S02»_listings", "BASE TABLE «S02»_market_metrics",
+    "BASE TABLE «S02»_markets", "BASE TABLE «S02»_scores", "BASE TABLE «S02»_sub_monthly", "BASE TABLE «S02»_submarket_metrics",
+    "VIEW geography_columns", "VIEW geometry_columns", "VIEW offer_building", "VIEW v_ruler_p2",
+  ];
+  /** So danh sách bảng/view của một DB mẫu (đã che) với mốc — MỘT hàm cho ca cây thật và mọi ca phá. */
+  const lechMoc = (doiTuong) => ({
+    thieu: MOC_DOI_TUONG.filter((d) => !doiTuong.includes(d)),
+    thua: [...new Set(doiTuong)].filter((d) => !MOC_DOI_TUONG.includes(d)).sort(),
+  });
+  const thongDiepMoc = ({ thieu, thua }) => [...thua.map((d) => `PB21 ngoài mốc: ${d}`), ...thieu.map((d) => `PB21 thiếu so mốc: ${d}`)];
+  /** Tập bảng do khúc PB2 của schema.sql tạo — chỉ dùng cho luật mặc định cột, không dựng danh sách đối tượng. */
+  function bangKhucPb2(sql) {
     const pb2 = sql.slice(sql.indexOf("-- ═════ PB2"));
-    const bangPb2 = new Set([...pb2.matchAll(/^CREATE TABLE IF NOT EXISTS ([a-z0-9_]+)/gim)].map((m) => m[1]));
-    return { doiTuong: [...new Set([...bang, ...view, ...POSTGIS])].map((d) => che(d, ENTRIES)).sort(), bangPb2 };
+    return new Set([...pb2.matchAll(/^CREATE TABLE IF NOT EXISTS ([a-z0-9_]+)/gim)].map((m) => m[1]));
   }
   const MONG = {
     loi: [],
@@ -198,12 +216,14 @@ describe("PB5 data-api-don-ten-nguon", () => {
       ...MONG.macDinh.filter((d) => !macDinh.includes(d)).map((d) => `mất ${d}`),
       ...macDinh.filter((d) => !MONG.macDinh.includes(d) && !bangPb2.has(d.split(".")[0])).map((d) => `thêm ngoài khúc PB2 ${d}`),
     ];
-    test("cây thật: cùng danh sách bảng/view, cùng lỗi có sẵn, cùng mặc định cột, source_registry đúng ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
-      const mong = mongTuTep(readFileSync(path.join(REPO, SCHEMA), "utf8"));
-      assert.ok(mong.doiTuong.length > POSTGIS.length && mong.bangPb2.size > 0, "rút từ schema.sql ra rỗng — bộ rút hỏng");
+    test("cây thật: cùng danh sách bảng/view với mốc PB21, cùng lỗi có sẵn, cùng mặc định cột, source_registry đúng ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
+      assert.equal(MOC_DOI_TUONG.length, 41, "PB21 mốc không đủ 41 phần tử");
+      const bangPb2 = bangKhucPb2(readFileSync(path.join(REPO, SCHEMA), "utf8"));
+      assert.ok(bangPb2.size > 0, "không rút được bảng khúc PB2 từ schema.sql — bộ rút hỏng");
       const r = await dung(path.join(REPO, "data-api"));
-      assert.deepEqual({ loi: r.loi, doiTuong: [...r.doiTuong].sort() }, { loi: MONG.loi, doiTuong: mong.doiTuong });
-      assert.deepEqual(lechMacDinh(r.macDinh, mong.bangPb2), [], "giá trị mặc định của cột đổi so với trước khi dọn");
+      assert.deepEqual(r.loi, MONG.loi);
+      assert.deepEqual(thongDiepMoc(lechMoc(r.doiTuong)), [], "PB21 danh sách bảng/view lệch mốc");
+      assert.deepEqual(lechMacDinh(r.macDinh, bangPb2), [], "giá trị mặc định của cột đổi so với trước khi dọn");
       assert.deepEqual(r.nguon, NGUON_TRUOC.map(anhXa), "source_registry lệch ánh xạ trước → sau");
     });
     test("đối chứng đỏ: bản sao cấy tên nguồn thật vào source_registry ở schema.sql → dòng S03 lệch ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
@@ -219,9 +239,21 @@ describe("PB5 data-api-don-ten-nguon", () => {
       const f = path.join(g, SCHEMA);
       writeFileSync(f, boKhuc(readFileSync(f, "utf8"), /018_/));
       const r = await dung(path.join(g, "data-api"));
-      const mong = mongTuTep(readFileSync(path.join(REPO, SCHEMA), "utf8"));
-      assert.deepEqual(mong.doiTuong.filter((d) => !r.doiTuong.includes(d)), ["BASE TABLE ops_audit"]);
+      assert.deepEqual(lechMoc(r.doiTuong), { thieu: ["BASE TABLE ops_audit"], thua: [] });
     });
+    // PB21: cấy đối tượng lạ vào schema.sql của bản sao — cùng lechMoc với ca cây thật phải thấy đúng một đối tượng thừa.
+    for (const [nhan, cau, mong] of [
+      ["bảng lạ", "CREATE TABLE IF NOT EXISTS pb21_bang_la (id int);", "BASE TABLE pb21_bang_la"],
+      ["view lạ", "CREATE VIEW pb21_view_la AS SELECT 1 AS x;", "VIEW pb21_view_la"],
+    ]) {
+      test(`PB21 đối chứng đỏ: bản sao cấy ${nhan} vào schema.sql → thừa đúng ${mong}`, { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
+        const g = banSao(`db-pha-pb21-${nhan === "bảng lạ" ? "bang" : "view"}`);
+        const f = path.join(g, SCHEMA);
+        writeFileSync(f, `${readFileSync(f, "utf8")}\n${cau}\n`);
+        const r = await dung(path.join(g, "data-api"));
+        assert.deepEqual(lechMoc(r.doiTuong), { thieu: [], thua: [mong] });
+      });
+    }
     test("đối chứng đỏ: bản sao đổi s03-groups thành s03-group ở khúc 013 → dòng S03 lệch ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
       const g = banSao("db-pha-nguon");
       const f = path.join(g, SCHEMA);
