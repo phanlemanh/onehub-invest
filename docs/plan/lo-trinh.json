@@ -43,7 +43,8 @@
         "VT1",
         "PL37",
         "CG16",
-        "CG19"
+        "CG19",
+        "CG22"
       ],
       "ghi_chu": "30/11: Invest 0; máy thu có ≈ 4.170 tin nhãn giá tốt cấp dự án (S03 1.680, S06 2.487). Đích: số tin nhãn giá tốt trên /vn/** bằng số đã đồng bộ lên cloud. Chưa chốt đích khi chưa đếm được offer_price_rank trên cloud. CG7 (T3) qua Cổng 1.5 và làm thêm hai việc hiển thị: tin «Cần xác minh» (22%) xếp cuối, tin cùng người cùng dự án cùng cỡ gom một dòng «+N tin tương tự». Làm trước MS3, MS4, trên M5. Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)."
     },
@@ -83,7 +84,8 @@
         "GT2",
         "GT4",
         "GT7",
-        "HD2"
+        "HD2",
+        "HD18"
       ],
       "ghi_chu": "15/11: ô «gom cụm» của S03 là 0. Lát L7. 30/11: vẫn 0 / 9.394. Thêm thước thứ hai: số dòng lặp căn trong danh sách giá tốt của MS5a (≤ 217 / 1.680). Làm sau HT32 và sau khi Mạnh đã xem MS5a. Thứ tự GT8 → GT5 → GT6 → GT0 → GT2; GT4, GT7 song song; HD2 ký trong lượt ký gom."
     },
@@ -156,7 +158,8 @@
         "HT27",
         "ZC7",
         "TVN1",
-        "FR1"
+        "FR1",
+        "VH1b"
       ],
       "ghi_chu": "Tách từ MSV ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Thước: thời gian từ lúc nguồn đứt tới khi người nhận được báo, tái hiện sự cố 13/11; điều kiện xong của VH1 là issue mở trong 35′. Bốn hàng đã xong: VHZ1, GA1, KV1 (hồ sơ go-kev-khoi-hook-s03), ZC6 (hồ sơ hook-zalo-spool). Thêm HT48, HT49, HT27 cùng họ «hỏng mà không báo» (S02 hỏng 30 đêm 29/10–27/11). Chạy song song từ nay."
     },
@@ -8671,7 +8674,8 @@
       "vi_sao": "Giám sát cấp 29/11 (mã kế của HANDOFF bg-20261129T032924Z): ca của PB20 đỏ chập chờn theo giờ; phiên M5 data-api đang ở S1.",
       "vung": [
         "data-api/test/listings-tham-so.test.ts"
-      ]
+      ],
+      "ghi_chu": "30/11 (lượt cắt no-cong-3011): ca PB20-AC-2 cùng tệp làm đỏ làn ghim PB12 trên M5; Cổng Phạm vi của PB23 xét cả 18 ô của PB20-AC-2, không chỉ ô «-5 khong-bed»."
     },
     {
       "ma": "HT52",
@@ -8985,6 +8989,179 @@
         "app/src/components/listing/**"
       ],
       "ghi_chu": "Tự nó không thêm DDL; DDL nằm ở VT1 và DN4. Dùng chung khối địa chỉ với DA13 (trang dự án)."
+    },
+    {
+      "ma": "HT54",
+      "slug": "khoa-hoi-quy-do-quan-he-ky-vong",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT54"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Phép kiểm «test cũ không đổi kỳ vọng» đỏ khi một ca test cũ đổi đầu vào hay kỳ vọng so với merge-base, kể cả khi diff chỉ thêm dòng",
+      "bat_khi": "Cấy lại đúng hai dòng thêm của PL46 vòng 2 (đổi đầu vào SLT-DC-7 sang NFKC): phép kiểm đỏ, gọi tên ca. Diff chỉ thêm ca mới, không chạm ca cũ: xanh. Diff xoá một assert: đỏ như phép dò dòng xoá hôm nay",
+      "vi_sao": "PL46 AC-8 (Cổng Bằng chứng 30/11): phép kiểm hiện là `git diff <mốc> -- <tệp test> | grep ^-`, chỉ dò dòng bị xoá. Hai dòng cố ý thêm ở vòng 2 đổi đầu vào SLT-DC-7 sang NFKC mà cổng không nhận ra. Mạnh giao hàng «phép kiểm hồi quy đo quan hệ kỳ vọng».",
+      "vung": [
+        "scripts/kiem-hoi-quy-ky-vong.mjs",
+        "_acceptance/config.yaml"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Kết quả là một lệnh dùng chung cho các eval «test cũ không đổi kỳ vọng» (thay chuỗi git diff | grep viết riêng từng hồ sơ như pl46_hoi_quy). Cổng Phạm vi chốt cách nhận ra «ca cũ» (tên ca test, khối assert) và có đổi các eval đã ký đang dùng phép dò cũ hay không. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp."
+    },
+    {
+      "ma": "DV8",
+      "slug": "phuong-goc-bi-don-khong-vo-khoa-ngoai",
+      "dot": "no-cong-3011",
+      "nhom": "l02-dong-dau-luc-nap",
+      "phu": [
+        "DV8"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "DV5"
+      ],
+      "cau_giao": "Dọn một khu vực đang là gốc của nhãn phường không làm resolve_offer_fields và transform dừng vì khoá ngoại",
+      "bat_khi": "Tái hiện của chấm 2 DV5 trên DB thử dựng đủ migration (P, Q market; W1 ∈ P; G ∈ Q; tin S03 T1 mang nhãn goc G; DELETE areas G): resolve_offer_fields(NULL) chạy hết, không lỗi khoá ngoại, tin T1 giữ cột phường đúng luật; đường lùi 143-lui.sql cùng ca vẫn chạy; chiều đỏ: bản 143 hiện tại trên cùng fixture vỡ khoá ngoại",
+      "vi_sao": "DV5 Ngoài-3 (Cổng Bằng chứng 30/11 12:52Z, Mạnh «mở hợp đồng mới»): chiều tiến của migration 143 vỡ khoá ngoại khi goc của nhãn bị dọn khỏi areas; bản vá DV5 chỉ phủ đường lùi. Đếm 30/11: kho chưa có đường tự xoá khu vực có admin_code, nên lỗi chỉ lộ khi dọn tay.",
+      "vung": [
+        "db/migrations",
+        "pipeline/scripts/phuong-khong-trai-du-an.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì cần migration mới (số kế tiếp do sổ số migration cấp); áp lên DB máy thu theo hồ sơ năm thứ ở Cổng Bằng chứng. Đứng trên DV5: chờ DV5 gộp (nhánh feat/phuong-khong-trai-du-an). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp, chưa vào mốc."
+    },
+    {
+      "ma": "CG22",
+      "slug": "can-cung-tieu-chi-gom-tin-suy-ra",
+      "dot": "no-cong-3011",
+      "nhom": "can-gia-tot",
+      "phu": [
+        "CG22"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "CG16"
+      ],
+      "cau_giao": "Người vận hành mở sheet một căn «Giá tốt · suy ra» trên Ops và thấy tab «Căn cùng tiêu chí» liệt kê đúng số căn mà tab ghi, gồm cả tin suy ra",
+      "bat_khi": "Trên DB thử chép dữ liệu máy: với mọi căn có nhãn suy ra trong mẫu, số trên tab = số dòng danh sách tải về; mở chính một căn suy ra không ra danh sách rỗng khi tab báo có căn; căn không suy ra giữ nguyên số trước hàng",
+      "vi_sao": "CG16 Ngoài-3 (Cổng Bằng chứng 30/11 14:32Z, Mạnh «mở hợp đồng mới»): tab đếm cả tin suy ra nhưng getCanCungTieuChi không truyền suyRa nên danh sách bỏ sót chúng (app/src/lib/deals.ts:589).",
+      "vung": [
+        "app/src/lib/deals.ts",
+        "app/src/components/ops"
+      ],
+      "ghi_chu": "Đổi số trên màn: /ops/deals, sheet căn suy ra — tab «Căn cùng tiêu chí» từ «số tab > số dòng» về «số tab = số dòng»; số căn lệch đếm ở Cổng Phạm vi trên DB máy thu. Đứng trên CG16: chờ CG16 gộp (nhánh feat/khoang-gia-m2-suy-ra). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS5a)."
+    },
+    {
+      "ma": "HT55",
+      "slug": "ho-so-doi-thi-sinh-lai-ban-do",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT55"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Phiên sửa hồ sơ _acceptance/ mà chưa sinh lại PRODUCT-MAP.md và LO-TRINH.html thì bị báo ngay ở máy trước khi lên PR, không đợi job gate của CI đỏ",
+      "bat_khi": "Nhánh thử thêm một hồ sơ mới, không sinh lại bản đồ: lần kết thúc lượt của phiên báo lệch kèm đúng lệnh sinh lại; sinh lại xong thì im; nhánh không chạm _acceptance/ hay lo-trinh.json thì không chạy product-map",
+      "vi_sao": "HT53 Ngoài-2 (Cổng Bằng chứng 30/11 08:27Z, Mạnh «mở hợp đồng mới»): hồ sơ mới thêm mà không sinh lại bản đồ, job gate của CI đỏ lúc gộp; lỗi cụ thể đã gỡ trên nhánh HT53, người chọn chặn tận gốc bằng hợp đồng riêng.",
+      "vung": [
+        ".claude/hooks"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dùng cơ chế có sẵn: hook kết thúc lượt đã kiểm TypeScript tệp vừa đổi (.claude/settings.json), thêm `scripts/product-map.mjs --check` khi lượt chạm _acceptance/ hay docs/plan/lo-trinh.json. Không sửa bản chép kit (scripts/product-map.mjs). ZCode không có rào .claude/ nên nhánh zcode/* vẫn dựa vào CI. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
+    },
+    {
+      "ma": "HD18",
+      "slug": "duong-khac-khong-tach-nham-ngo-so-nha",
+      "dot": "no-cong-3011",
+      "nhom": "l07-mot-can-mot-dong",
+      "phu": [
+        "HD18"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "HD2"
+      ],
+      "cau_giao": "Hai tin của cùng một căn, một tin ghi thêm ngõ, số nhà hay tên dự án vào street_raw, không bị luật «đường khác» của bộ đánh giá ghép căn kết luận khác căn",
+      "bat_khi": "Bảng ca từ DB máy thu: cặp «Phố X» ↔ «ngõ N Phố X», «số 12 Phố X», «Dự án Y, Phố X» không bị loại vì đường; cặp hai phố khác hẳn vẫn bị loại; số cặp bị loại vì «đường khác» trên hàng duyệt thật đo trước và sau, kèm số cặp trong khoảng 6% tin ghi kiểu này",
+      "vi_sao": "HD2 Ngoài-1 (mức cao; Cổng Bằng chứng, Mạnh «Theo khuyến nghị» 30/11 14:31Z: mở hợp đồng mới): luật «đường khác» trong judge-entity.ts so street_raw thô, khoảng 6% tin rao ghi thêm ngõ, số nhà hay tên dự án nên bị tách nhầm; thẻ duyệt hiện «Lệch» ở dòng đường.",
+      "vung": [
+        "agent/src/agents/judge-entity.ts",
+        "agent/tests"
+      ],
+      "ghi_chu": "Đổi số: số cặp bị loại trừ vì «đường khác» trên hàng duyệt /ops/review (judge-run chạy lại trên hàng thật là việc vận hành sau gộp). Chuẩn hoá cách ghi đường cần thiết kế riêng, chốt ở Cổng Phạm vi (khớp phần lõi tên phố hay tách ngõ/số nhà). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS4)."
+    },
+    {
+      "ma": "HT56",
+      "slug": "ca-2311-5-a-khong-chap-chon",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT56"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Các ca «2311-5 A» của scripts/zalo-import-chia-tran-zcode.test.mjs xanh ổn định, không đỏ chập chờn theo tải máy hay đồng hồ",
+      "bat_khi": "Hai mươi lượt liên tiếp của tệp test trên máy dưới tải (cùng lúc một suite khác chạy): cả hai mươi xanh; chiều đỏ của từng ca A(3) vẫn đỏ đúng dòng",
+      "vi_sao": "Giám sát giao 30/11: ca «2311-5 A» đỏ chập chờn trong các lượt chấm và ghim lại; cùng loại với PB23 (ca data-api chập chờn theo đồng hồ).",
+      "vung": [
+        "scripts/zalo-import-chia-tran-zcode.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Log lượt đỏ chưa có (GS phán 30/11 để trống): dãy nhận HT56 tự tái hiện ở S1 trước khi chốt cách sửa. Tệp test nằm cạnh scripts/zalo-*.sh của làn ZCode; hàng chỉ sửa tệp test, không sửa bước thu/nạp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
+    },
+    {
+      "ma": "VH1b",
+      "slug": "trien-khai-canh-bao-day",
+      "dot": "no-cong-3011",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "VH1b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "VH1"
+      ],
+      "cau_giao": "Bộ cảnh báo đẩy tới người của VH1 chạy thật trên máy thu theo nhịp 5′: một sự cố có tên mở đúng một issue trong kho riêng tư trong 35′ và tự đóng khi hồi",
+      "bat_khi": "Sau khi cài: lượt chạy đầu ghi log trên máy thu, không mở issue khi mọi điều kiện xanh; một điều kiện thử có tên (cấy trên bản chép log theo khuôn VH1) mở đúng 1 issue ≤ 35′ và tự đóng; gỡ cài trả máy về như trước (không còn job, không còn token trên đĩa ngoài chỗ đã chốt)",
+      "vi_sao": "VH1 ghi: plist 5′ là bước triển khai sau gộp, cần lời Mạnh. Merge ≠ đang chạy: thiếu bước này thì sự cố như 13–14/11 (34 giờ không ai được báo) vẫn không đến người.",
+      "vung": [
+        "scripts/canh-bao-day.mjs",
+        "scripts/lib/canh-bao"
+      ],
+      "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm ngay sau khi VH1 gộp (MSV1)."
+    },
+    {
+      "ma": "HT57",
+      "slug": "chuoi-ket-noi-gia-khong-bi-git-secrets-bat",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT57"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Chuỗi kết nối giả trong probe kiem-kho.mjs của hồ sơ sync-cloud-che-ten-nguon-moi-cot được ghép lúc chạy, hook git-secrets của M5 không còn chặn đẩy nhánh chứa nó",
+      "bat_khi": "git secrets --scan trên cây main sau hàng: không dòng nào bị bắt ở hai chỗ đã biết (kiem-kho.mjs:39 và sync-cloud-swap-pg.test.mjs:458 của HT50); eval của hồ sơ sync-cloud-che-ten-nguon-moi-cot chạy lại vẫn đạt với chuỗi ghép",
+      "vi_sao": "Giám sát giao 30/11: hai chuỗi kết nối giả trong test làm hook git-secrets của M5 chặn đẩy — _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs:39 (từ #553) và pipeline/sync-cloud-swap-pg.test.mjs:458 (commit 497250ede). Dòng 458 đã có hàng HT50; hàng này gánh dòng còn lại.",
+      "vung": [
+        "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được nên nhánh M5 gộp main vẫn nhờ Mac mini đẩy hộ; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
     }
   ],
   "chan_troi": [
