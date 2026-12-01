@@ -581,8 +581,12 @@ test("GT9-AC-8 sync-cloud: câu đọc thật, bộ lọc do locTinAnh dò view;
     const v = await viPhamAc8({ localReadSql }, loc, k);
     assert.deepEqual(v, [], `GT9-AC-8 vật lành: ${v.join("; ")}`);
     // Đối chứng dò view: DB chưa có view thì locTinAnh trả tắt, và khi ấy dòng tin đọc từ ảnh có trong câu đọc.
+    // Hai nhánh (vòng 4): mất view mà còn sổ 119 → đóng khi hỏng (ném); mất cả view lẫn sổ (DB trước 119) → trả tắt.
     await thuRoiLui(async () => {
       await c.query("ALTER VIEW s03_image_offer_ids RENAME TO s03_image_offer_ids_an");
+      await assert.rejects(() => locTinAnh(c), /thiếu view s03_image_offer_ids/,
+        "GT9-AC-8 locTinAnh phải dừng khi có sổ bài ảnh mà mất view lọc");
+      await c.query("ALTER TABLE s03_image_post_reads RENAME TO s03_image_post_reads_an");
       assert.deepEqual(await locTinAnh(c), { coAnh: false }, "GT9-AC-8 locTinAnh phải đọc view trên chính DB");
     });
     const tatCa = (await nhieu(localReadSql("sellers", '"phone_hash"'))).map((r) => JSON.parse(r.j).phone_hash);
