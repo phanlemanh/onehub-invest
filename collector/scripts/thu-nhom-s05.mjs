@@ -38,11 +38,13 @@
 //   S05_AGENT_ID   giá trị agent_id khuôn cũ mà lớp lọc transform nhận (bắt buộc khi --gui)
 //   COLLECTOR_URL  collector API (mặc định http://localhost:9210)
 import { pathToFileURL } from "node:url";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { moTrinhDuyet } from "../src/core/trinh-duyet.ts";
 
-const OUT_DIR = new URL("../../research-local/s05-thu-thu/", import.meta.url).pathname;
+// Đầu ra của lượt thử (tệp .jsonl, mẫu graphql). Test trỏ sang thư mục tạm bằng S05_OUT_DIR
+// (0112-8) để lượt chạy bằng page giả không ghi vào research-local của kho.
+const OUT_DIR = process.env.S05_OUT_DIR ?? new URL("../../research-local/s05-thu-thu/", import.meta.url).pathname;
 const CONFIG_TEP = "config/s05-nhom.json";
 const TRAN_BAI_MAC_DINH = 50;
 const MAX_SCROLL_MAC_DINH = 6;
@@ -66,6 +68,7 @@ export function parseArgs(argv, env = process.env) {
     chan: s.includes("--chan"),
     tuKho: s.includes("--tu-kho"),
     nhomTay: s.match(/--nhom\s+(\S+)/)?.[1] ?? null,
+    xemDau: s.includes("--xem-dau"),
     tranBai: so("tran", TRAN_BAI_MAC_DINH, "S05_TRAN_BAI"),
     maxScroll: so("max-scroll", MAX_SCROLL_MAC_DINH, "S05_MAX_SCROLL"),
     tranNhom: so("max-nhom", TRAN_NHOM_MAC_DINH, "S05_MAX_NHOM"),
@@ -115,6 +118,86 @@ export function nhanDienChan({ daDangNhap, textTrang = "", urlTrang = "" }) {
   const m = textTrang.match(RE_CHAN);
   if (m) return { chan: "dau-hieu-chan", lyDo: `trang có dấu chặn/xác minh: '${m[0]}'` };
   return { chan: null, lyDo: null };
+}
+
+/** 0112-8 (kế hoạch §3, trần phút): trần TỔNG của lượt — tách hàm thuần để đo bằng
+ *  đồng hồ giả; đúng bằng trần là chưa vượt. */
+export const taoTranTong =
+  (batDau = Date.now(), tranMs = TRAN_TONG_MS, now = () => Date.now()) =>
+  () =>
+    now() - batDau > tranMs;
+
+/** 0112-8 (kế hoạch §3, dấu hiệu suy ra): dấu bị hạn chế/chặn mà RE_CHAN không bắt được
+ *  vì chưa từng gặp. Thuần, đo được. Trả { chan, lyDo } hoặc null.
+ *  (a) đã cuộn ≥ 3 lần mà vẫn KHÔNG thấy bài nào (dom lẫn graphql) — nguồn trả feed rỗng;
+ *  (b) số bài của nhóm giảm hơn 90% so với LƯỢT TRƯỚC của chính nhóm (lượt trước ≥ 10 bài). */
+export function nhanDauHieuSuyRa({ soCuon, tongBai, soBaiLuotTruoc = null, soBai = null }) {
+  if (soCuon >= 3 && tongBai === 0) {
+    return {
+      chan: "khong-thay-bai",
+      lyDo: `suy ra: sau ${soCuon} lần cuộn vẫn 0 bài (dom lẫn graphql) — nguồn trả feed rỗng`,
+    };
+  }
+  if (soBaiLuotTruoc !== null && soBaiLuotTruoc >= 10 && soBai !== null && soBai < soBaiLuotTruoc * 0.1) {
+    return {
+      chan: "giam-dot-ngot",
+      lyDo: `suy ra: nhóm chỉ còn ${soBai} bài, giảm hơn 90% so với ${soBaiLuotTruoc} bài của lượt trước`,
+    };
+  }
+  return null;
+}
+
+const KHOANG_CHAN_LIEN_TIEP = 24 * 3600_000; // hai lần chặn trong khoảng này, không có lượt lành ở giữa = «liên tiếp»
+
+/** 0112-8 (kế hoạch §3, hai lượt chặn liên tiếp → dừng hẳn): ghi sổ SAU lượt, khuôn của
+ *  wrapper thu đuôi S06 (dung-han.json chỉ người gỡ bằng tay). exitCode 0 = lượt lành →
+ *  xoá mốc (đứt chuỗi); 3 = bị chặn → lần hai liên tiếp thì ghi dấu DỪNG HẲN; mã khác =
+ *  lỗi hệ thống, không đếm. IO truyền vào để đo trên thư mục tạm. Trả { dungHan }. */
+export async function xuLyDauChan({
+  exitCode,
+  bayGio = Date.now(),
+  tepMoc,
+  tepDau,
+  docTep,
+  ghiTep,
+  xoaTep,
+  out = () => {},
+}) {
+  if (exitCode === 0) {
+    await xoaTep(tepMoc);
+    return { dungHan: false };
+  }
+  if (exitCode !== 3) return { dungHan: false };
+  let lanCuoi = null;
+  try {
+    lanCuoi = Number(JSON.parse(await docTep(tepMoc, "utf8")).lanCuoi) || null;
+  } catch {
+    lanCuoi = null;
+  }
+  if (lanCuoi && bayGio - lanCuoi < KHOANG_CHAN_LIEN_TIEP) {
+    await ghiTep(tepDau, JSON.stringify({ lanTruoc: lanCuoi, lanHai: bayGio }));
+    await xoaTep(tepMoc);
+    out(
+      `⛔ DỪNG HẲN: hai lượt liên tiếp bị chặn trong 24 giờ — các lượt sau KHÔNG mở trình duyệt; gỡ dấu bằng tay để chạy lại: rm ${tepDau}`,
+    );
+    return { dungHan: true };
+  }
+  await ghiTep(tepMoc, JSON.stringify({ lanCuoi: bayGio }));
+  return { dungHan: false };
+}
+
+/** 0112-8: đọc TRƯỚC lượt — còn dấu dừng hẳn thì KHÔNG mở trình duyệt. Trả { dangDungHan, lyDo }. */
+export async function xemDungHan({ tepDau, docTep, out = () => {} }) {
+  let dau = null;
+  try {
+    dau = JSON.parse(await docTep(tepDau, "utf8"));
+  } catch {
+    dau = null;
+  }
+  if (!dau) return { dangDungHan: false, lyDo: null };
+  const lyDo = `DỪNG HẲN: hai lượt liên tiếp bị chặn (lần hai lúc ${new Date(dau.lanHai).toISOString()}) — không gọi nguồn lượt này; gỡ dấu bằng tay để chạy lại: rm ${tepDau}`;
+  out("⛔ " + lyDo);
+  return { dangDungHan: true, lyDo };
 }
 
 /** Hợp nhất bài từ graphql (ưu tiên — có post_id/time_unix thật) và DOM (lấp chỗ
@@ -348,8 +431,12 @@ async function choDangNhap(context, page) {
 async function main() {
   const webBase = process.env.S05_WEB_BASE;
   const batDau = Date.now();
-  const hetTranTong = () => Date.now() - batDau > TRAN_TONG_MS;
+  const hetTranTong = taoTranTong(batDau);
   const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+  // 0112-8: dấu của bộ thu — mốc «bị chặn gần nhất» và dấu «dừng hẳn» (khuôn wrapper S06)
+  const dauDir = process.env.S05_DAU_DIR ?? OUT_DIR;
+  const tepMoc = join(dauDir, "chan-gan-nhat.json");
+  const tepDau = join(dauDir, "dung-han.json");
 
   if (ARGS.tuKho) {
     // tự kiểm không trình duyệt: đọc config + in tổng hợp JSON (test gọi qua script con)
@@ -366,6 +453,14 @@ async function main() {
     return;
   }
 
+  if (ARGS.xemDau) {
+    // 0112-8: CHỈ ĐỌC dấu — không mở trình duyệt, không gọi nguồn; đang dừng hẳn thì thoát 4
+    const k = await xemDungHan({ tepDau, docTep: readFile });
+    out(JSON.stringify({ ...k, tepDau }));
+    process.exitCode = k.dangDungHan ? 4 : 0;
+    return;
+  }
+
   if (!webBase) {
     out("❌ thiếu S05_WEB_BASE (gốc URL nguồn — tầng A runtime, không nằm trong kho)");
     process.exitCode = 1;
@@ -376,7 +471,17 @@ async function main() {
     ? [{ id: ARGS.nhomTay, ten: ARGS.nhomTay, duong: null, url: ARGS.nhomTay }]
     : await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
 
+  // 0112-8: còn dấu dừng hẳn thì KHÔNG mở trình duyệt (lệnh --dang-nhap là thao tác của người — vẫn cho)
+  if (!ARGS.dangNhap) {
+    const dau = await xemDungHan({ tepDau, docTep: readFile, out });
+    if (dau.dangDungHan) {
+      process.exitCode = 4;
+      return;
+    }
+  }
+
   const context = await moTrinhDuyet("s05", { locale: "vi-VN" });
+  let daChayLuot = false; // chỉ ghi sổ dấu khi lượt THU đã chạy
   try {
     const page = context.pages()[0] ?? (await context.newPage());
     if (ARGS.dangNhap && !ARGS.nhomTay) {
@@ -393,6 +498,7 @@ async function main() {
     }
     // điều 2: vòng các nhóm — chặn ở nhóm nào thì DỪNG CẢ LƯỢT (exitCode 3),
     // KHÔNG thử nhóm kế, KHÔNG thử lại; hàm TRẢ exitCode để đo bằng page giả
+    daChayLuot = true;
     const ket = await chayCacNhom({
       nhomCauHinh,
       page,
@@ -401,6 +507,17 @@ async function main() {
       ghiTomTat,
       out,
       thamSo: { maxScroll: ARGS.maxScroll, tranBai: ARGS.tranBai },
+      docSoBaiLuotTruoc: async (key) => {
+        try {
+          return Number(JSON.parse(await readFile(join(dauDir, `${key}.truoc.json`), "utf8")).soBai) || null;
+        } catch {
+          return null;
+        }
+      },
+      ghiSoBai: async (key, soBai) => {
+        await mkdir(dauDir, { recursive: true });
+        await writeFile(join(dauDir, `${key}.truoc.json`), JSON.stringify({ soBai }));
+      },
     });
     process.exitCode = ket.exitCode;
   } catch (e) {
@@ -409,11 +526,34 @@ async function main() {
   } finally {
     await context.close().catch(() => {});
   }
+  // 0112-8: ghi sổ dấu SAU lượt thu — hai lượt chặn liên tiếp thì các lượt sau không mở trình duyệt
+  if (daChayLuot) {
+    await mkdir(dauDir, { recursive: true });
+    await xuLyDauChan({
+      exitCode: process.exitCode ?? 0,
+      tepMoc,
+      tepDau,
+      docTep: readFile,
+      ghiTep: writeFile,
+      xoaTep: (p) => rm(p, { force: true }),
+      out,
+    });
+  }
 }
 
 /** Vòng thu các nhóm — tách hàm (MỞ LẠI 2011-4): đo được bằng page GIẢ trả nội dung
  *  checkpoint ở lần cuộn thứ k; trả { exitCode } — chặn → 3, hết trần/hết nhóm → 0. */
-export async function chayCacNhom({ nhomCauHinh, page, hetTranTong, ngu, ghiTomTat, out = console.log, thamSo }) {
+export async function chayCacNhom({
+  nhomCauHinh,
+  page,
+  hetTranTong,
+  ngu,
+  ghiTomTat,
+  out = console.log,
+  thamSo,
+  docSoBaiLuotTruoc = async () => null,
+  ghiSoBai = async () => {},
+}) {
   const webBase = process.env.S05_WEB_BASE ?? "";
   for (const nhom of nhomCauHinh) {
     if (hetTranTong()) {
@@ -421,7 +561,10 @@ export async function chayCacNhom({ nhomCauHinh, page, hetTranTong, ngu, ghiTomT
       break;
     }
     const urlNhom = nhom.url ?? `${webBase}${nhom.duong}`;
-    const ket = await thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, thamSo);
+    const key = nhom.id.slice(0, 40);
+    // 0112-8: so với số bài của lượt trước CÙNG nhóm (dấu hiệu suy ra b)
+    const soBaiLuotTruoc = await docSoBaiLuotTruoc(key);
+    const ket = await thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, { ...(thamSo ?? {}), soBaiLuotTruoc });
     if (ket.chan) {
       // điều 2: chặn → DỪNG CẢ LƯỢT, không thử nhóm kế, không thử lại
       out(`⛔ DỪNG LƯỢT — ${ket.lyDo}`);
@@ -430,6 +573,7 @@ export async function chayCacNhom({ nhomCauHinh, page, hetTranTong, ngu, ghiTomT
     }
     out(ket.tomTat);
     await ghiTomTat(nhom, ket, null);
+    await ghiSoBai(key, ket.bai?.length ?? 0);
   }
   return { exitCode: 0, chan: null };
 }
@@ -499,6 +643,7 @@ async function thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, thamSo = {}) {
   let daChan = null;
   const maxScroll = thamSo.maxScroll ?? ARGS.maxScroll;
   const tranBai = thamSo.tranBai ?? ARGS.tranBai;
+  const soBaiLuotTruoc = thamSo.soBaiLuotTruoc ?? null;
   for (let s = 0; s <= maxScroll && !hetTranTong(); s++) {
     // điều 1: chỉ bấm nút Đóng nằm TRONG hộp thoại đang che trang — không gì khác
     await page
@@ -513,12 +658,18 @@ async function thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, thamSo = {}) {
     await page.mouse.wheel(0, 1_600 + Math.floor(Math.random() * 500));
     await ngu(1_800 + Math.floor(Math.random() * 900));
     bocVaoMap(await bocDom(page));
+    // 0112-8: dấu hiệu suy ra (a) — đã ≥ 3 lần cuộn mà vẫn 0 bài → dừng như bị chặn
+    daChan ??= nhanDauHieuSuyRa({ soCuon: s + 1, tongBai: domMap.size + storyTuMang.length });
+    if (daChan) break;
     out(`   ${nhom.id} scroll ${s + 1}/${maxScroll} · graphql ${storyTuMang.length} · dom ${domMap.size}`);
   }
   page.off("response", onResp);
   if (daChan) return daChan;
 
   const bai = hopNhat(storyTuMang, [...domMap.values()], tranBai);
+  // 0112-8: dấu hiệu suy ra (b) — giảm hơn 90% so với lượt trước của cùng nhóm → dừng, KHÔNG ghi/nạp
+  const dotNgot = nhanDauHieuSuyRa({ soCuon: 0, tongBai: bai.length, soBaiLuotTruoc, soBai: bai.length });
+  if (dotNgot) return dotNgot;
 
   if (ARGS.chan) {
     await mkdir(OUT_DIR, { recursive: true });

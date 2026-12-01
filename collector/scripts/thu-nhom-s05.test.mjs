@@ -6,23 +6,38 @@
 //      RE_URL_CHAN thành /(?!x)/ → ca "a/… ĐỎ (dấu chặn vô hiệu)".
 //   P2 (điều 2 bỏ gọi kiểm chặn): xoá dòng `daChan ??= await kiemChan(...)` trong
 //      vòng scroll (hoặc dòng kiemChan "sau-khi-mo") → ca "t/2-chỗ-kiểm-chặn ĐỎ".
+//      Từ 0112-8 vòng scroll có HAI điểm break (sau kiểm chặn, sau dấu hiệu suy ra):
+//      lệnh phá f/A phải bỏ cả hai break và dòng `if (daChan) return daChan;`.
 //   P3 (điều 3b trần bài): trong hopNhat bỏ .slice(0, tranBai) → ca "b/trần-bài ĐỎ".
 //   P4 (điều 3b trần nhóm): trong docNhomTuCauHinh bỏ slice(0, maxNhom) → ca "b/trần-nhóm ĐỎ".
 //   P5 (điều 1 chỉ bấm nút đóng trong hộp thoại): thêm một .click() NGOÀI khối
 //      div[role="dialog"] → ca "e/1-chỉ-đọc ĐỎ".
 //   P6 (điều 3c khuôn): trong khuonMessage trả ts cố định "" → ca "c/khuôn-ts ĐỎ".
 //   P7 (chỉ-đọc): thêm page.keyboard./page.type./page.fill. vào script → ca "e/1-chỉ-đọc ĐỎ".
+//   P8 (0112-8 chỉ-đọc HÀNH VI): thêm một .click() khác trong chính hàm đóng hộp thoại →
+//      ca "g/chỉ-đọc-hành-vi ĐỎ" (ca tĩnh e/1 không bắt được vì vẫn nằm trong khối dialog).
+//   P9 (0112-8 trần phút): taoTranTong trả hàm luôn false → ca "g/trần-phút ĐỎ".
+//   P10 (0112-8 trần cuộn): đổi `s <= maxScroll` thành `s <= maxScroll + 10` → ca "g/trần-cuộn ĐỎ".
+//   P11 (0112-8 dấu hiệu suy ra): `tongBai === 0` → `tongBai < 0` → ca "g/suy-ra-không-thấy-bài ĐỎ";
+//      `soBai < soBaiLuotTruoc * 0.1` → `soBai < -1` → ca "g/suy-ra-giảm-đột-ngột ĐỎ".
+//   P12 (0112-8 dừng hẳn): bỏ dòng ghi dấu `await ghiTep(tepDau, …)` → ca "g/dừng-hẳn ĐỎ".
 //
 // Quy ước làn thu (GS 2011-18): test gọi script con TỰ ĐẶT biến *_NODE_BIN =
 // process.execPath — không phụ thuộc node/đường riêng của máy thu.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
-import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, rmSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// 0112-8: lượt chạy bằng page giả có ghi tệp đầu ra — trỏ sang thư mục TẠM (đặt trước khi
+// import script), không ghi vào research-local của kho.
+const TAM_OUT = mkdtempSync(join(tmpdir(), "s05-thu-out-"));
+process.env.S05_OUT_DIR ??= TAM_OUT;
+process.on("exit", () => rmSync(TAM_OUT, { recursive: true, force: true }));
 
 const DUONG_SCRIPT = fileURLToPath(new URL("./thu-nhom-s05.mjs", import.meta.url));
 const { parseArgs, docNhomTuCauHinh, nhanDienChan, hopNhat, khuonMessage } = await import(
@@ -183,10 +198,16 @@ test("t/điều-4-5: nhóm từ tệp cấu hình; --dang-nhap không gõ hộp 
 });
 
 // ─── (f) MỞ LẠI 2011-4: ca HÀNH VI «chặn → DỪNG lượt, thoát ≠0» bằng page GIẢ ───
-const { chayCacNhom } = await import(`file://${DUONG_SCRIPT}`);
+const { chayCacNhom, taoTranTong, xuLyDauChan, xemDungHan } = await import(`file://${DUONG_SCRIPT}`);
 
-function taoPageGia({ checkpointTuCuon = Infinity } = {}) {
-  const truyen = { soGoto: 0, soWheel: 0, soText: 0 };
+// baiMotLan: số bài MỚI mỗi lần bóc (0 = feed rỗng); baiCoDinh: luôn trả đúng n bài đó
+// (feed đứng yên); mọi hành động nhấp/gõ (nếu mã gọi) được ghi vào truyen.viet.
+const baiGia = (id) => ({ post_id: id, text: "Bán căn nhà 2 tỷ", author: "a", time_label: "1 giờ trước", time_unix: 1700000000, permalink: null, images: [] });
+function taoPageGia({ checkpointTuCuon = Infinity, baiMotLan = 1, baiCoDinh = null } = {}) {
+  const truyen = { soGoto: 0, soWheel: 0, soText: 0, soBai: 0, viet: [], evalFns: [] };
+  const viet = (h) => async () => {
+    truyen.viet.push(h);
+  };
   const page = {
     goto: async () => { truyen.soGoto++; },
     url: () => "https://nguon/groups/g1",
@@ -196,10 +217,19 @@ function taoPageGia({ checkpointTuCuon = Infinity } = {}) {
         ? "Hãy xác minh rằng bạn là người thật"
         : "Bán căn nhà 2 tỷ — liên hệ 09xx";
     },
-    evaluate: async () => [],
-    mouse: { wheel: async () => { truyen.soWheel++; } },
+    evaluate: async (fn) => {
+      truyen.evalFns.push(String(fn));
+      if (baiCoDinh !== null) return Array.from({ length: baiCoDinh }, (_, i) => baiGia(`c${i}`));
+      if (baiMotLan === 0) return [];
+      truyen.soBai += baiMotLan;
+      return Array.from({ length: baiMotLan }, (_, i) => baiGia(`m${truyen.soBai}-${i}`));
+    },
+    click: viet("page.click"), dblclick: viet("page.dblclick"),
+    type: viet("page.type"), fill: viet("page.fill"),
+    keyboard: { press: viet("keyboard.press"), type: viet("keyboard.type") },
+    mouse: { wheel: async () => { truyen.soWheel++; }, click: viet("mouse.click") },
     on: () => {}, off: () => {},
-    locator: () => ({ ariaSnapshot: async () => "" }),
+    locator: () => ({ click: viet("locator.click"), ariaSnapshot: async () => "" }),
   };
   return { page, truyen };
 }
@@ -236,9 +266,11 @@ test("f/hành-vi-không-chặn: trang lành → chạy đủ nhóm, thoát 0", a
 });
 test("f/A-đỏ: bỏ break/return daChan → không dừng sớm (cuộn hết trần, sang nhóm 2)", async () => {
   const { page, truyen } = taoPageGia({ checkpointTuCuon: 1 });
+  // 0112-8: vòng cuộn giờ có HAI điểm break (sau kiểm chặn và sau dấu hiệu suy ra) — lệnh phá phải bỏ cả hai
   await banChep(
     [
       ["    if (daChan) break; // dừng ngay, không cuộn tiếp, không thử lại\n", ""],
+      ["    if (daChan) break;\n    out(", "    out("],
       ["  if (daChan) return daChan;\n", ""],
     ],
     null,
@@ -261,6 +293,253 @@ test("f/B-đỏ: exitCode 3 đổi thành 0 → ca thoát ≠0 đỏ", async () 
       assert.equal(ket.exitCode, 0, "bản hỏng trả 0 dù chặn — ca xanh (thoát ≠0) phía trên phải đỏ khi áp");
     },
   );
+});
+
+// ─── (g) 0112-8 — nấc 0, kế hoạch §3: năm nhóm ca còn thiếu; mỗi nhóm có một ca «bản hỏng» ───
+// Mọi ca chạy bằng page GIẢ / thư mục tạm / đồng hồ giả — KHÔNG mở trình duyệt, KHÔNG gọi nguồn.
+
+// g1 — hành vi chỉ đọc: chạy thật một lượt bằng page giả, mọi lần evaluate được ghi lại
+const RE_HAM_DONG =
+  /^\(\) => \{\s*for \(const hd of document\.querySelectorAll\('div\[role="dialog"\]'\)\) \{\s*hd\.querySelectorAll\('\[aria-label="Đóng"\], \[aria-label="Close"\], \[aria-label="đóng"\]'\)\.forEach\(\(b\) => b\.click\(\)\);\s*\}\s*\}$/;
+const RE_GHI_DOM = /\.submit\(|dispatchEvent\(|\.remove\(|innerHTML|outerHTML|\.value = /;
+test("g/chỉ-đọc-hành-vi: cả lượt không nhấp, không gõ; hàm duy nhất có .click() chỉ bấm nút đóng trong hộp thoại; hàm khác chỉ đọc DOM", async () => {
+  const { page, truyen } = taoPageGia();
+  await chayCacNhom(GIA_DEPS(page));
+  assert.deepEqual(truyen.viet, [], "không được gọi page.click/type/fill, keyboard.*, mouse.click, locator.click");
+  assert.ok(truyen.evalFns.length >= 4, "có các lần evaluate (đóng hộp thoại + bóc DOM)");
+  const coClick = truyen.evalFns.filter((f) => f.includes(".click("));
+  assert.ok(coClick.length >= 1, "có hàm đóng hộp thoại");
+  for (const f of coClick) {
+    assert.match(f, RE_HAM_DONG, "mọi .click() phải nằm trong đúng hàm đóng hộp thoại, chỉ với ba nhãn Đóng/Close/đóng");
+    assert.equal(f.split(".click(").length - 1, 1, "hàm đóng chỉ bấm đúng một loại nút");
+  }
+  for (const f of truyen.evalFns.filter((x) => !x.includes(".click("))) {
+    assert.doesNotMatch(f, RE_GHI_DOM, "hàm evaluate khác chỉ ĐỌC DOM, không ghi");
+  }
+});
+test("g/chỉ-đọc-hành-vi-đỏ: thêm một .click() khác ngay trong hàm đóng hộp thoại → ca hành vi chỉ đọc đỏ", async () => {
+  const { page, truyen } = taoPageGia();
+  await banChep(
+    `hd.querySelectorAll('[aria-label="Đóng"], [aria-label="Close"], [aria-label="đóng"]').forEach((b) => b.click());`,
+    `hd.querySelectorAll('[aria-label="Đóng"], [aria-label="Close"], [aria-label="đóng"]').forEach((b) => b.click());\n          hd.querySelector('a[href*="join"]')?.click();`,
+    async (mo) => {
+      await mo.chayCacNhom(GIA_DEPS(page));
+      assert.ok(
+        truyen.evalFns.filter((f) => f.includes(".click(")).some((f) => f.split(".click(").length - 1 !== 1),
+        "bản hỏng bấm thêm ngoài nút đóng — ca g/chỉ-đọc-hành-vi phải đỏ khi áp",
+      );
+    },
+  );
+});
+
+// g2 — trần phút: đồng hồ giả tăng 2′ sau mỗi lần cuộn, trần 8′
+test("g/trần-phút: vượt trần tổng thì dừng ngay — không cuộn thêm, không sang nhóm kế, thoát 0; đúng bằng trần là chưa vượt", async () => {
+  const { page, truyen } = taoPageGia();
+  let gio = 0;
+  const goc = page.mouse.wheel;
+  page.mouse.wheel = async (a, b) => {
+    await goc(a, b);
+    gio += 2;
+  };
+  const ket = await chayCacNhom({ ...GIA_DEPS(page), hetTranTong: taoTranTong(0, 8 * 60_000, () => gio * 60_000) });
+  assert.equal(ket.exitCode, 0, "hết trần tổng không phải bị chặn");
+  assert.equal(truyen.soWheel, 5, "lần cuộn thứ 5 đưa đồng hồ tới 10′ (> 8′) → dừng, không chạy hết 7");
+  assert.equal(truyen.soGoto, 1, "hết trần thì KHÔNG sang nhóm 2");
+  assert.equal(taoTranTong(0, 60_000, () => 60_000)(), false, "đúng bằng trần → chưa vượt");
+  assert.equal(taoTranTong(0, 60_000, () => 60_001)(), true, "vượt 1 ms → vượt");
+});
+test("g/trần-phút-đỏ: trần tổng luôn false → cuộn hết 7 lần và sang nhóm 2 (bản chuẩn dừng ở 5 và 1)", async () => {
+  const { page, truyen } = taoPageGia();
+  let gio = 0;
+  const goc = page.mouse.wheel;
+  page.mouse.wheel = async (a, b) => {
+    await goc(a, b);
+    gio += 2;
+  };
+  await banChep(
+    "    now() - batDau > tranMs;",
+    "    false;",
+    async (mo) => {
+      const ket = await mo.chayCacNhom({ ...GIA_DEPS(page), hetTranTong: mo.taoTranTong(0, 8 * 60_000, () => gio * 60_000) });
+      assert.equal(truyen.soWheel, 14, "bản hỏng không tôn trần phút — ca g/trần-phút phải đỏ khi áp");
+      assert.equal(truyen.soGoto, 2);
+      assert.equal(ket.exitCode, 0);
+    },
+  );
+});
+
+// g3 — trần cuộn: feed trả bài mới mãi
+test("g/trần-cuộn: feed trả bài mới mãi → dừng đúng sau maxScroll + 1 lần cuộn, thoát 0", async () => {
+  const { page, truyen } = taoPageGia({ baiMotLan: 5 });
+  const ket = await chayCacNhom({
+    ...GIA_DEPS(page),
+    nhomCauHinh: NHOM_GIA.slice(0, 1),
+    thamSo: { maxScroll: 3, tranBai: 50 },
+  });
+  assert.equal(ket.exitCode, 0);
+  assert.equal(truyen.soWheel, 4, "maxScroll 3 → s = 0..3 → đúng 4 lần cuộn rồi dừng dù bài vẫn tăng");
+  assert.ok(truyen.soBai >= 5 * 4, "bài vẫn về — dừng là do trần cuộn, không phải do hết bài");
+});
+test("g/trần-cuộn-đỏ: nới vòng for lên maxScroll + 10 → cuộn 14 lần (bản chuẩn 4)", async () => {
+  const { page, truyen } = taoPageGia({ baiMotLan: 5 });
+  await banChep(
+    "for (let s = 0; s <= maxScroll && !hetTranTong(); s++) {",
+    "for (let s = 0; s <= maxScroll + 10 && !hetTranTong(); s++) {",
+    async (mo) => {
+      await mo.chayCacNhom({ ...GIA_DEPS(page), nhomCauHinh: NHOM_GIA.slice(0, 1), thamSo: { maxScroll: 3, tranBai: 50 } });
+      assert.equal(truyen.soWheel, 14, "bản hỏng cuộn vượt trần — ca g/trần-cuộn phải đỏ khi áp");
+    },
+  );
+});
+
+// g4 — dấu hiệu suy ra (dạng chặn chưa từng gặp không nằm trong RE_CHAN)
+test("g/suy-ra-không-thấy-bài: sau 3 lần cuộn vẫn 0 bài → dừng ngay, thoát 3, không sang nhóm 2, ghi lý do", async () => {
+  const { page, truyen } = taoPageGia({ baiMotLan: 0 });
+  const daGhi = [];
+  const ket = await chayCacNhom({ ...GIA_DEPS(page), ghiTomTat: async (_n, _k, chan) => daGhi.push(chan) });
+  assert.equal(ket.exitCode, 3, "coi như bị chặn → thoát ≠0");
+  assert.equal(ket.chan?.chan, "khong-thay-bai");
+  assert.equal(truyen.soWheel, 3, "đúng 3 lần cuộn rồi dừng");
+  assert.equal(truyen.soGoto, 1, "KHÔNG sang nhóm 2");
+  assert.match(String(daGhi[0]), /0 bài/);
+  assert.equal(truyen.soText >= 3, true, "trang vẫn lành (không có chữ chặn) — dừng là do dấu hiệu suy ra");
+});
+test("g/suy-ra-không-thấy-bài-đỏ: điều kiện `tongBai === 0` đổi thành không bao giờ đúng → cuộn hết 7 lần, thoát 0", async () => {
+  const { page, truyen } = taoPageGia({ baiMotLan: 0 });
+  await banChep(
+    "if (soCuon >= 3 && tongBai === 0) {",
+    "if (soCuon >= 3 && tongBai < 0) {",
+    async (mo) => {
+      const ket = await mo.chayCacNhom({ ...GIA_DEPS(page), nhomCauHinh: NHOM_GIA.slice(0, 1) });
+      assert.equal(truyen.soWheel, 7, "bản hỏng cuộn tiếp dù feed rỗng — ca g/suy-ra-không-thấy-bài phải đỏ khi áp");
+      assert.equal(ket.exitCode, 0);
+    },
+  );
+});
+test("g/suy-ra-giảm-đột-ngột: còn 2 bài khi lượt trước 50 → dừng, thoát 3; lượt trước dưới 10 bài, hoặc giảm dưới 90%, thì không kích hoạt", async () => {
+  const motNhom = (baiCoDinh, luotTruoc) =>
+    chayCacNhom({
+      ...GIA_DEPS(taoPageGia({ baiCoDinh }).page),
+      nhomCauHinh: NHOM_GIA.slice(0, 1),
+      docSoBaiLuotTruoc: async () => luotTruoc,
+    });
+  // (1) 50 → 2 bài: giảm 96% → dừng
+  const giam = await motNhom(2, 50);
+  assert.equal(giam.exitCode, 3);
+  assert.equal(giam.chan?.chan, "giam-dot-ngot");
+  assert.match(giam.chan?.lyDo ?? "", /90%/);
+  // (2) đối chứng: lượt trước chỉ 8 bài — dưới ngưỡng so, không kết luận
+  assert.equal((await motNhom(2, 8)).exitCode, 0, "lượt trước dưới 10 bài → không dừng");
+  // (3) đối chứng: 50 → 25 bài: giảm 50%, chưa tới 90%
+  assert.equal((await motNhom(25, 50)).exitCode, 0, "giảm 50% → không dừng");
+  // (4) đối chứng: chưa có số lượt trước → không so
+  assert.equal((await motNhom(2, null)).exitCode, 0, "chưa có lượt trước → không dừng");
+});
+test("g/suy-ra-giảm-đột-ngột-đỏ: bỏ ngưỡng 90% (không bao giờ dừng) → 50 → 2 bài vẫn thoát 0", async () => {
+  await banChep(
+    "soBai < soBaiLuotTruoc * 0.1",
+    "soBai < -1",
+    async (mo) => {
+      const ket = await mo.chayCacNhom({
+        ...GIA_DEPS(taoPageGia({ baiCoDinh: 2 }).page),
+        nhomCauHinh: NHOM_GIA.slice(0, 1),
+        docSoBaiLuotTruoc: async () => 50,
+      });
+      assert.equal(ket.exitCode, 0, "bản hỏng bỏ qua cột dữ liệu — ca g/suy-ra-giảm-đột-ngột phải đỏ khi áp");
+    },
+  );
+});
+
+// g5 — hai lượt chặn liên tiếp → dừng hẳn tới khi người gỡ dấu (khuôn dung-han.json của wrapper S06)
+async function dauTam() {
+  const dir = await mkdtemp(join(tmpdir(), "s05-dau-"));
+  const tepMoc = join(dir, "chan-gan-nhat.json");
+  const tepDau = join(dir, "dung-han.json");
+  const io = { tepMoc, tepDau, docTep: readFile, ghiTep: writeFile, xoaTep: async (p) => rm(p, { force: true }), out: () => {} };
+  return { dir, tepMoc, tepDau, io };
+}
+test("g/dừng-hẳn: hai lượt chặn liên tiếp → ghi dấu; lượt sau dừng trước khi mở trình duyệt; gỡ dấu thì chạy lại; lượt lành ở giữa đứt chuỗi; quá 24 giờ là chuỗi mới", async () => {
+  const { dir, tepMoc, tepDau, io } = await dauTam();
+  const t0 = Date.parse("2026-12-01T02:00:00Z");
+  const xem = async () => xemDungHan({ tepDau, docTep: readFile });
+  try {
+    // lần 1 bị chặn: ghi mốc, chưa có dấu
+    assert.deepEqual(await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 }), { dungHan: false });
+    assert.equal(existsSync(tepMoc), true, "ghi mốc lần chặn gần nhất");
+    assert.equal((await xem()).dangDungHan, false, "một lần chặn chưa dừng hẳn");
+    // lần 2 bị chặn sau 1 giờ → dừng hẳn, in dòng nói rõ và cách gỡ
+    const dong = [];
+    assert.deepEqual(await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 + 3600_000, out: (s) => dong.push(s) }), { dungHan: true });
+    const d = await xemDungHan({ tepDau, docTep: readFile, out: (s) => dong.push(s) });
+    assert.equal(d.dangDungHan, true);
+    assert.match(d.lyDo, /DỪNG HẲN.*rm .*dung-han\.json$/, "nói rõ đang dừng vì đâu và gỡ bằng lệnh nào");
+    assert.ok(dong.every((s) => /DỪNG HẲN/.test(s)));
+    assert.equal(existsSync(tepMoc), false, "đã ghi dấu thì xoá mốc");
+    // người gỡ dấu bằng tay → chạy lại
+    await rm(tepDau, { force: true });
+    assert.equal((await xem()).dangDungHan, false, "gỡ dấu xong thì lượt sau chạy lại bình thường");
+    // lượt lành ở giữa → hai lần chặn không còn «liên tiếp»
+    await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 });
+    await xuLyDauChan({ ...io, exitCode: 0, bayGio: t0 + 600_000 });
+    assert.equal(existsSync(tepMoc), false, "lượt lành xoá mốc");
+    await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 + 3600_000 });
+    assert.equal((await xem()).dangDungHan, false, "có lượt lành ở giữa thì không dừng hẳn");
+    // quá 24 giờ giữa hai lần chặn → coi là chuỗi mới
+    await rm(tepMoc, { force: true });
+    await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 });
+    await xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 + 25 * 3600_000 });
+    assert.equal((await xem()).dangDungHan, false, "hai lần chặn cách nhau quá 24 giờ → không dừng hẳn");
+    // lỗi hệ thống (thoát 1) không đếm là chặn
+    await rm(tepMoc, { force: true });
+    await xuLyDauChan({ ...io, exitCode: 1, bayGio: t0 });
+    assert.equal(existsSync(tepMoc), false, "lỗi hệ thống không ghi mốc chặn");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("g/dừng-hẳn-đỏ: bản không ghi dấu → hai lần chặn liên tiếp vẫn cho lượt sau chạy", async () => {
+  const { dir, tepMoc, tepDau, io } = await dauTam();
+  const t0 = Date.parse("2026-12-01T02:00:00Z");
+  try {
+    await banChep(
+      "    await ghiTep(tepDau, JSON.stringify({ lanTruoc: lanCuoi, lanHai: bayGio }));\n",
+      "",
+      async (mo) => {
+        await mo.xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 });
+        await mo.xuLyDauChan({ ...io, exitCode: 3, bayGio: t0 + 3600_000 });
+        assert.equal((await mo.xemDungHan({ tepDau, docTep: readFile })).dangDungHan, false,
+          "bản hỏng trả dungHan true nhưng không để lại dấu — ca g/dừng-hẳn phải đỏ khi áp");
+        assert.equal(existsSync(tepDau), false);
+      },
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("g/script-con --xem-dau: còn dấu → thoát 4; không dấu → thoát 0 — chỉ đọc dấu, không mở trình duyệt", async () => {
+  const { dir, tepDau } = await dauTam();
+  const chay = () =>
+    new Promise((resolve) => {
+      const p = spawn(process.execPath, [DUONG_SCRIPT, "--xem-dau"], {
+        env: { ...process.env, S05_NODE_BIN: process.execPath, S05_DAU_DIR: dir },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let h = "";
+      p.stdout.on("data", (d) => (h += d));
+      p.on("close", (code) => resolve({ code, h }));
+    });
+  try {
+    await writeFile(tepDau, JSON.stringify({ lanTruoc: 1, lanHai: 2 }));
+    const r1 = await chay();
+    assert.equal(r1.code, 4, "đang dừng hẳn → thoát 4");
+    assert.equal(JSON.parse(r1.h).dangDungHan, true);
+    await rm(tepDau, { force: true });
+    const r2 = await chay();
+    assert.equal(r2.code, 0, "đã gỡ dấu → thoát 0");
+    assert.equal(JSON.parse(r2.h).dangDungHan, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 // ─── script con --tu-kho (không trình duyệt) — quy ước *_NODE_BIN (GS 2011-18) ───
