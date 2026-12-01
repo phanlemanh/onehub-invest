@@ -486,3 +486,45 @@ export function canCungTieuChi<T extends DealChiTiet>(d: T, rows: T[], chiPhuong
 export function repostLabel(n: number | null | undefined): string {
   return `đăng ${n && n > 1 ? n : 1} lần`;
 }
+
+// ---------- CG11 gia-tot-cap-toa: hạng cấp toà / phân khu (bảng offer_price_rank_toa, migration 147 — chỉ máy thu) ----------
+
+/** Hạng cấp toà hay phân khu của một tin; `cap` null là dòng lùi không số (toà và phân khu đều dưới 10 căn). */
+export type HangToa = {
+  cap: "toa" | "phan_khu" | null;
+  buildingKey: string | null;
+  tenToa: string | null;
+  subzoneId: string | null;
+  tenPhanKhu: string | null;
+  tenDuAn: string | null;
+  n: number | null;
+  pnNhom: number | null;
+  thuoc: string | null;
+  nhan: string | null;
+  lyDo: "toa-duoi-10" | "toa-pk-duoi-10" | null;
+  hangPct: number | null;
+};
+
+/** Câu so sánh cấp toà / phân khu trên trang một căn (CG11 AC-6); nhãn «Giá tốt» hiện riêng bằng Badge. */
+export function cauHangToa(h: HangToa, d: Pick<DealChiTiet, "propertyType">): string {
+  if (h.lyDo === "toa-pk-duoi-10" || h.cap === null) return "Toà và phân khu chưa đủ 10 căn — xem hạng cấp dự án";
+  if (h.lyDo === "toa-duoi-10") return `Toà chưa đủ 10 căn — so với ${h.n} căn cùng phân khu ${h.tenPhanKhu ?? "chưa rõ tên"}`;
+  const loai = loaiHinh(d.propertyType)?.toLowerCase();
+  const noi = h.cap === "toa" ? `cùng toà ${h.tenToa ?? "chưa rõ tên"}` : `cùng phân khu ${h.tenPhanKhu ?? "chưa rõ tên"}`;
+  const duAn = h.tenDuAn ? ` (${h.tenDuAn})` : "";
+  const phan = [`So với ${h.n} căn ${noi}${duAn}`];
+  if (loai) phan.push(`cùng loại (${loai})`);
+  if (h.pnNhom != null) phan.push(`cùng ${h.pnNhom}PN`);
+  if (h.thuoc === "gia-thang-pn") phan.push("theo giá thuê tháng");
+  return phan.join(", ");
+}
+
+/** Dải tầng từ tham số URL: «a-b» hay «a», số nguyên 0–99, a ≤ b; vắng → null; sai dạng → "sai" (trang báo, không lọc). */
+export function parseFloor(v: string | string[] | undefined | null): { tu: number; den: number } | "sai" | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  if (s === undefined || s === null || s.trim() === "") return null;
+  const m = /^\s*([0-9]{1,2})\s*(?:-\s*([0-9]{1,2}))?\s*$/.exec(s);
+  if (!m) return "sai";
+  const tu = Number(m[1]), den = m[2] === undefined ? tu : Number(m[2]);
+  return tu <= den ? { tu, den } : "sai";
+}
