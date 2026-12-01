@@ -5,7 +5,7 @@ slug: so-nhom-tieu-de-mo-ta
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: db/migrations/** và app/src/app/api/v1/ops/** (t3_paths); hàng lộ trình ghi T3
 surfaces: [api, cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-so-nhom-tieu-de-mo-ta-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
@@ -98,3 +98,7 @@ Quét theo preset entity-feature của morphological-scan (làm trong S1, không
 
 - Số migration 142 do GS giữ chỗ trong `~/dev/onehub-coord/SO-MIGRATION.md`; tạo tệp ở S2 sau Cổng 1.5.
 - Áp DB máy thu đi cùng chữ ký Cổng Bằng chứng theo `ap-may-thu.md`, sau khi PR gộp, từ `main`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Mở sửa tiêu đề nhóm trên cloud, hoặc trên máy thu trước khi áp 142, nhận lỗi máy chủ chung chung thay vì câu báo rõ; không mất hay lộ dữ liệu.
+  - Ngoài-3: Bộ thử chèn lỗi phía app tính một lỗi là đã bắt khi ca đỏ vì bất kỳ lý do nào, chưa kiểm đúng câu lỗi đã hứa.
+  - Ngoài-5: Cùng gốc với Ngoài-3 — bằng chứng chèn lỗi phía app lỏng hơn lời hứa của evals.
