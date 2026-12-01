@@ -1,0 +1,34 @@
+{
+  "feature_plain": "Mở một căn «Giá tốt · suy ra» ở /ops/deals, tab «Căn cùng tiêu chí» liệt kê đúng số căn mà tab ghi, có cả tin suy ra; ô giá/m² của dòng suy ra in khoảng thay vì «—».",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ làm số trên dòng bằng số căn trong tab và bằng số dòng liệt kê (tối đa 20, như đã ký ở CG17), cho mọi căn ở cả hai chế độ «cùng tiêu chí» và «chỉ phường»."},
+    {"id": "AC-2", "p": "Sẽ cho tab của chính một căn suy ra ra đúng danh sách, không rỗng: có cả căn có giá/m² thật lẫn căn suy ra khác, đúng thứ tự."},
+    {"id": "AC-3", "p": "Sẽ giữ nguyên số và danh sách của mọi căn mà quanh nó không có căn suy ra nào — đo bằng cách chạy song song bản trước hàng."},
+    {"id": "AC-4", "p": "Sẽ cho dòng suy ra trong tab mang khoảng giá/m² và mức giảm ở đầu đắt giống dòng ở bảng, và ô giá/m² in «a–b tr/m² · suy ra»."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Sẽ KHÔNG đổi gì trên cloud hay máy thu chưa có bảng suy ra: tab chạy y như trước, không lỗi."},
+    {"id": "AC-6", "p": "Chặn ký nếu trên bản chép dữ liệu máy thu còn căn nào có số dòng khác số trên tab sau khi sửa; probe in số căn lệch trước và sau."},
+    {"id": "OOS-1", "p": "Không đổi luật «cùng tiêu chí» (phường, loại hình, ±25% m²), trần 20 dòng, thứ tự hay chữ của tab."},
+    {"id": "OOS-2", "p": "Không gom ba hàm dựng danh sách thành một hàm chung — để việc riêng nếu có chỗ thứ tư."},
+    {"id": "OOS-3", "p": "Không đổi bước đọc chi tiết căn; nếu số đo thật cho thấy tin suy ra bị rơi ở bước này thì sửa trong hàng (xem Hỏi-1)."},
+    {"id": "OOS-4", "p": "Không đưa bảng suy ra lên cloud hay cổng Invest."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Không chạy quét không gian: đây là một lỗi một chiều (hàm đọc sai tập), các trục dưới đây đếm trên tập viết tay của CG16."},
+    {"i": 3, "p": "Căn đang xem: căn có giá/m² thật, căn chỉ có tin suy ra, căn hai tin — AC-1, AC-2."},
+    {"i": 4, "p": "Hai chế độ của tab: cùng tiêu chí và chỉ phường — AC-1."},
+    {"i": 5, "p": "Quanh căn có hay không có căn suy ra cùng tiêu chí — AC-1, AC-3 (căn không có thì giữ nguyên)."},
+    {"i": 6, "p": "Nơi chạy: máy thu có bảng suy ra, cloud không có bảng, bảng rỗng — AC-1, AC-5."},
+    {"i": 7, "p": "Dòng trong tab: căn thật và căn suy ra, gồm ô giá/m² — AC-4."},
+    {"i": 8, "p": "Trần 20 dòng: tab ≤ 20 và > 20 căn đều có ca — AC-1, AC-6."},
+    {"i": 9, "p": "Dữ liệu thật: bản chép DB máy thu có bảng suy ra — AC-6."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lời hứa «số tab = số dòng» chưa tính trần 20 dòng đã ký, nên trên dữ liệu thật sẽ đỏ oan — đã sửa: mọi chỗ so «số dòng = tối đa 20»."},
+    {"i": 1, "p": "Phép đo khoảng giá trong tab có thể xanh khi tab không có dòng suy ra nào — đã sửa: ghim hai căn có dòng suy ra và đòi ít nhất một dòng."},
+    {"i": 2, "p": "Bản thiết kế hứa tab hiện khoảng giá nhưng không ai đo màn — soát code thấy đúng lỗi: dòng suy ra in «—». Đã sửa ô giá/m² và thêm ca vẽ màn."},
+    {"i": 3, "p": "Ca «bảng vắng» có thể không đo đúng vì app đọc qua kết nối khác — đã ghi rõ ca chạy chung kết nối và kiểm máy thật sự thấy bảng vắng."},
+    {"i": 4, "p": "Câu chọn cách đếm số lệch chưa lên thẻ và số trên màn phụ thuộc lịch áp CG16 — đã ghi phụ thuộc; giám sát đã chọn cách đếm."}
+  ]
+}
