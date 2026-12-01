@@ -15,9 +15,13 @@
  * @param {() => Promise<number | null>} docLaiSo số trên dòng đọc lại lúc này; null = căn không còn trong danh sách
  * @returns {Promise<{ ket: "khop" | "doi-tap" | "roi-tap" | "lech"; chi?: string }>}
  */
+// Khớp = số dòng bằng min(số, 20) VÀ tổng của tab bằng số (S4 vòng 2, finding AC-6): căn đông (> 20) luôn ra 20 dòng, chỉ `tong`
+// mới lộ ra tab hụt căn suy ra.
+const dung = (kq, so) => kq.rows.length === Math.min(so, 20) && kq.tong === so;
+
 export async function xetCan(so, moTab, docLaiSo) {
   const kq = await moTab();
-  if (kq.rows.length === Math.min(so, 20)) return { ket: "khop" };
+  if (dung(kq, so)) return { ket: "khop" };
   const moi = await docLaiSo();
   if (moi === null) {
     return kq.tong === 0 && kq.rows.length === 0
@@ -25,6 +29,6 @@ export async function xetCan(so, moTab, docLaiSo) {
       : { ket: "lech", chi: `căn rời tập mà tab còn tong ${kq.tong}, ${kq.rows.length} dòng` };
   }
   const kq2 = await moTab();
-  if (moi !== so && kq2.rows.length === Math.min(moi, 20)) return { ket: "doi-tap", chi: `số trên dòng ${so}→${moi}` };
-  return { ket: "lech", chi: `tab ${moi}, dòng ${kq2.rows.length}` };
+  if (moi !== so && dung(kq2, moi)) return { ket: "doi-tap", chi: `số trên dòng ${so}→${moi}` };
+  return { ket: "lech", chi: `số ${moi}, tab tong ${kq2.tong}, dòng ${kq2.rows.length}` };
 }

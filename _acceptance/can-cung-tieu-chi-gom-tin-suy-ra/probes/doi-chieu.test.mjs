@@ -22,13 +22,15 @@ test("CG22-E6 khớp ngay và trần 20 không đọc lại", async () => {
   let goi = 0;
   const lai = async () => { goi++; return 0; };
   assert.equal((await xetCan(3, tab({ tong: 3, rows: dong(3) }), lai)).ket, "khop");
-  assert.equal((await xetCan(48, tab({ tong: 47, rows: dong(20) }), lai)).ket, "khop");
+  assert.equal((await xetCan(48, tab({ tong: 48, rows: dong(20) }), lai)).ket, "khop");
   assert.equal(goi, 0, "khớp thì không đọc lại số trên dòng");
 });
 
 test("CG22-E6 đối chứng đỏ: lỗi thật vẫn lệch sau khi đọc lại", async () => {
   // Tập không đổi (đọc lại vẫn 3) mà tab hụt 1 dòng — đúng lỗi CG22 sửa; không được thành doi-tap.
-  assert.deepEqual(await xetCan(3, tab({ tong: 3, rows: dong(2) }), async () => 3), { ket: "lech", chi: "tab 3, dòng 2" });
+  assert.deepEqual(await xetCan(3, tab({ tong: 3, rows: dong(2) }), async () => 3), { ket: "lech", chi: "số 3, tab tong 3, dòng 2" });
+  // Căn đông: 20 dòng như nhau, chỉ tong lộ tab hụt căn suy ra (finding AC-6 vòng 2) — không được «khop».
+  assert.deepEqual(await xetCan(48, tab({ tong: 47, rows: dong(20) }), async () => 48), { ket: "lech", chi: "số 48, tab tong 47, dòng 20" });
   // Số đổi mà tab vẫn không khớp số mới.
   assert.equal((await xetCan(4, tab({ tong: 3, rows: dong(2) }), async () => 3)).ket, "lech");
   // Căn rời tập mà tab còn dòng.
