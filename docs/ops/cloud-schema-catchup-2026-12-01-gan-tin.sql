@@ -35,14 +35,7 @@ CREATE INDEX IF NOT EXISTS offer_registry_link_du_an_idx ON offer_registry_link 
 
 REVOKE ALL ON registry_buildings, offer_registry_link FROM anon, authenticated;
 
--- Bước tráo đi pooler bằng role sync_swap (HT47, migration 139): cấp đúng quyền 139 cấp cho bảng FILL thường (đọc, chèn, xoá; không
--- UPDATE vì hai bảng không phải bảng giữ-chỗ). Thiếu dòng này thì lượt tráo đầu sau khi áp hỏng «permission denied».
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sync_swap') THEN
-    GRANT SELECT, INSERT, DELETE ON registry_buildings, offer_registry_link TO sync_swap;
-  END IF;
-END $$;
+-- Quyền của role sync_swap trên hai bảng nằm ở tệp riêng cloud-grant-2026-12-01-gan-tin-sync-swap.sql (cần lời riêng, ap.md bước 1c).
 
 COMMENT ON TABLE registry_buildings IS
   'VT1: toà active của danh bạ (khoá, UPI, nút vùng, tên toà); chép từ view registry_buildings của máy thu mỗi lượt sync';

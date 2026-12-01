@@ -7,8 +7,8 @@ Hai lời riêng của Mạnh cho phần cloud:
 
 - **Lời 1, DDL** — đã có: Mạnh gõ «Cho lời DDL cloud VT1» ở phiên KT.MOC 01/12, GS đối chiếu (sổ quyết định của hồ sơ). Lời này chỉ
   phủ bước 1b, không phủ ghi dữ liệu.
-- **Lời 2, ghi dữ liệu** — chưa có. Cần lời này trước bước 1b: hai bảng có mặt trên cloud thì lượt sync kế (launchd, khoảng 40′) tự
-  ghi dữ liệu vào chúng. Vì vậy chỉ chạy 1b khi đã có cả hai lời.
+- **Lời 2 (a) ghi dữ liệu hai bảng, (b) cấp SELECT, INSERT, DELETE trên hai bảng cho role `sync_swap`** — chưa có (GS gom một câu). Cần lời này trước bước 1b: hai bảng có mặt trên cloud thì lượt sync kế (launchd, khoảng 40′) tự
+  ghi dữ liệu vào chúng. Vì vậy chỉ chạy 1b khi đã có cả hai lời; 1c cần (b).
 
 ## Lệnh áp
 
@@ -24,7 +24,13 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const t = (await import("node:fs")).readFileSync(process.env.HOME + "/.oneinvest/cloud.env", "utf8").match(/SUPABASE_MGMT_TOKEN=(.*)/)[1].trim(); const ex = m.mgmtExec(t); await ex((await import("node:fs")).readFileSync("docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql", "utf8")); console.log("đã áp"); })'
 ```
 
-1c. Lượt sync kế (launchd `cloud-sync` hay chạy tay `node pipeline/sync-cloud.mjs`) tự chép hai bảng; không cần lệnh riêng.
+1c. Cloud — quyền của role tráo `sync_swap` trên hai bảng (**cần lời (b)**: cấp quyền role trên cloud), ngay sau 1b, cùng cách gọi:
+
+```bash
+node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const t = (await import("node:fs")).readFileSync(process.env.HOME + "/.oneinvest/cloud.env", "utf8").match(/SUPABASE_MGMT_TOKEN=(.*)/)[1].trim(); const ex = m.mgmtExec(t); await ex((await import("node:fs")).readFileSync("docs/ops/cloud-grant-2026-12-01-gan-tin-sync-swap.sql", "utf8")); console.log("đã cấp"); })'
+```
+
+1d. Lượt sync kế (launchd `cloud-sync` hay chạy tay `node pipeline/sync-cloud.mjs`) tự chép hai bảng; không cần lệnh riêng.
 
 ## Số chạy thử
 
@@ -52,7 +58,7 @@ Số lượt áp sẽ khác vì tin trượt theo ngày; so với `--doi-chieu` 
 
 ## Cách lùi
 
-- Cloud: `DROP TABLE IF EXISTS offer_registry_link, registry_buildings;` (không bảng nào tham chiếu), rồi PR bỏ hai tên khỏi `FILL`
+- Cloud: (chỉ lùi quyền) `REVOKE ALL ON registry_buildings, offer_registry_link FROM sync_swap;` · (lùi trọn) `DROP TABLE IF EXISTS offer_registry_link, registry_buildings;` (không bảng nào tham chiếu), rồi PR bỏ hai tên khỏi `FILL`
   (hay để nguyên: `BANG_TUY_CHON` cho lượt sync bỏ qua bảng vắng).
 - Máy thu: `DROP VIEW IF EXISTS offer_registry_link, registry_buildings;`.
 

@@ -99,8 +99,11 @@ test("VT1-AC-7/revoke", async () => {
 });
 test("VT1-AC-7/quyen-sync-swap", () => {
   // Bước tráo đi pooler bằng role sync_swap chỉ có quyền 139 cấp; hai bảng mới phải được cấp đọc, chèn, xoá, không UPDATE.
-  assert.match(CATCHUP, /GRANT SELECT, INSERT, DELETE ON registry_buildings, offer_registry_link TO sync_swap;/);
-  assert.doesNotMatch(CATCHUP, /GRANT[^;]*UPDATE[^;]*sync_swap/, "hai bảng không phải bảng giữ-chỗ — không cấp UPDATE");
+  // Cấp quyền role là lời riêng (b) của Mạnh, tách khỏi lời DDL: tệp DDL không được cấp quyền cho sync_swap, tệp GRANT riêng thì có.
+  const GRANT = readFileSync(new URL("../../docs/ops/cloud-grant-2026-12-01-gan-tin-sync-swap.sql", import.meta.url), "utf8");
+  assert.doesNotMatch(CATCHUP.replace(/^--.*$/gm, ""), /sync_swap/, "tệp DDL không được cấp quyền sync_swap (cần lời riêng)");
+  assert.match(GRANT, /GRANT SELECT, INSERT, DELETE ON registry_buildings, offer_registry_link TO sync_swap;/);
+  assert.doesNotMatch(GRANT, /GRANT[^;]*UPDATE/, "hai bảng không phải bảng giữ-chỗ — không cấp UPDATE");
 });
 test("VT1-AC-7/ap-md-nam-muc", () => {
   for (const muc of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"]) {
