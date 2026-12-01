@@ -2,97 +2,101 @@
 schema_version: 2
 feature_slug: cg7-dot-bien-ngoai-src
 verdict: REJECT
-failed_evals: [E1, E3]
+failed_evals: ["E3"]
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 492a2e7597ddca8ecf07fe9728b9386628068182
+verified_commit: 9a76a8eb8643c46d136a79a7907da096776b2450
 human_signoff:
 ---
 
 # Evidence Report: cg7-dot-bien-ngoai-src
 
+Vòng 2. E1 xanh, E2 mang từ vòng 1, E3 đỏ vì một ca thời gian thật của dòng chạy cloud (ngoài phạm vi sửa của hàng này).
+
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | script | FAIL |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | FAIL |
+| E1 | AC-1 | script | PASS |
+| E2 | AC-2 | test | PASS (mang từ vòng 1) |
+| E3 | AC-3 | test | REJECT |
 
 ## Evidence
 
 - eval: E1
-  run_id: r1-l1-1-20261201104700
-  exit_code: 1
+  run_id: minted-cg7-dot-bien-ngoai-src-E1-r2
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.script.cg7b_khong_ghi_src
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
   output: |
-    Probe khong-ghi-src.mjs: phần đối chứng d8cd6079d báo đường lạ 124, trong đó cg7-mut-* 13.
-    Phần bản hiện tại bị LỆCH: sinh 54 đường lạ dưới app/src, app/tests (kỳ vọng 0).
-    Các đường lạ gồm app/tests/.cgt-*/ban-*.tsx, app/tests/.shs-deals-*/ban-1.tsx,
-    app/tests/.pas-dot-*/lay-anh-goc.ts, app/tests/.aso-cu-*.ts,
-    app/src/app/api/v1/ops/source-groups/.route-cu-*.ts.
-    Các tên này thuộc các test khác trong bộ app chạy cùng lúc (cgt, shs-deals, pas-dot, aso-cu), không mang tiền tố cg7-mut-*.
+    KHỚP: bản hiện tại không ghi vào app/src, app/tests; bản trước sửa bị bắt
 
 - eval: E2
   run_id: minted-cg7-dot-bien-ngoai-src-E2-r1
   exit_code: 0
-  baseline: red
   verifier: config:executors.test.cg7_app
   verified_at: 2026-12-01T10:47:00Z
+  carried_from_round: 1
   output: |
-    Chạy tests/can-gia-tot-invest.test.tsx trên DB oneinvest_suite_cg7 với node --import tsx --test.
-    Lệnh kết thúc sạch, thời lượng khoảng 8,2 giây.
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E3
-  run_id: minted-cg7-dot-bien-ngoai-src-E3-r1
+  run_id: r2-l2-1-20261201112017
   exit_code: 1
   baseline: red
   verifier: config:executors.suite.app_ui
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
   output: |
-    app_ui: 1377 test, 1364 pass, 1 fail, 12 skipped.
-    Ca đỏ duy nhất: DC-AC-1 thời gian thật (tests/dong-chay-cloud.test.tsx), 600 chạy 35,4 giây, vượt trần 30 giây.
-    Ca này đo thời gian trên DB local trong lúc nhiều suite khác chạy nền.
-    Log: .acceptance-runs/cg7-dot-bien-ngoai-src/s4-lenh-dai/r1-l3-1-20261201104700.log
+    ℹ tests 1377
+    ℹ pass 1364
+    ℹ fail 1
+    ℹ skipped 12
+    Ca đỏ duy nhất: tests/dong-chay-cloud.test.tsx — DC-AC-1 thời gian thật, 600 trên DB local thật trong giao dịch ROLLBACK: "600 chạy 42.0 giây > 30" (AssertionError).
+    Các ca compare-saved và can-gia-tot-invest nằm trong 1364 ca xanh.
 
 ### Lệnh suite (hồi quy)
 
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: r2-l2-1-20261201112017
+  exit_code: 1
+  verified_at: 2026-12-01T11:20:17Z
+  ghi chú: lệnh này không gắn eval nào ngoài E3; xem khối E3.
+
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-lint-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_a-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_b-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_that-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_lint_rules-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-cg7-dot-bien-ngoai-src-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-01T10:47:00Z
+  verified_at: 2026-12-01T11:20:17Z
 
 ## Known limits
 
@@ -100,17 +104,18 @@ human_signoff:
 
 ## Analyst
 
-Không có lệnh fail nào không gắn eval: hai lệnh fail đều gắn eval (probe khong-ghi-src.mjs gắn E1; suite app_ui gắn E3).
-
-Eval không-phân-biệt: none — mọi eval feature đo được baseline đều red trên baseline (có phân biệt). E1 không đo baseline (xem dưới).
+none — moi eval feature deu red tren baseline (co phan biet), tru E1 la eval moi khong do duoc baseline (xem duoi).
 
 Baseline khong do
 - node _acceptance/cg7-dot-bien-ngoai-src/probes/khong-ghi-src.mjs: bo qua baseline: tep _acceptance/cg7-dot-bien-ngoai-src/probes/khong-ghi-src.mjs co o cay dang kiem nhung chua co o merge-base d8cd6079df05c1dbe9e50a287398493a415bf48c — eval moi, chay tren code cu khong phan biet gi
 
+Lệnh fail không gắn eval: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test' (gắn E3, đã nêu ở trên).
+
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạy 1 lần, tất định). Ghi chú: E3 đỏ do một ca đo thời gian (DC-AC-1) vượt trần 30 giây, có dấu hiệu nhạy tải máy, chưa xác nhận là flaky vì chỉ chạy một lần.
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E1, E3 failed — E1: probe đếm 54 đường lạ dưới app/src và app/tests ở bản hiện tại, lẫn tệp tạm của các test khác chạy cùng lúc; E3: ca DC-AC-1 thời gian thật vượt trần (35,4 giây so với 30 giây) trong bộ app_ui. Returned to implementation.
+Round 1: bị REJECT — E1 chỉ đếm đường lạ không ẩn; đã sửa, ghi run-log và báo cáo vòng 1.
+Round 2: E3 failed — ca thời gian thật DC-AC-1 của dong-chay-cloud (600 chạy 42.0 giây, trần 30 giây) đỏ trên DB local; E1 xanh, E2 mang từ vòng 1. Returned to implementation.
