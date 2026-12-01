@@ -1,0 +1,4 @@
+# Ghi chú ngoài vòng NB13 r2 (M5, 29/11) — không tính vào verdict
+- Trước khi mở vòng: soát M5 lượt 8e01e2a15-20261129T133217 trên 8e01e2a1543cc3fc22f05a9f2e14ca94e5a8a6e4 xong, job agent, pipeline, scripts đều xanh (0 fail); tải 1 phút lúc mở 8.48.
+- Lượt r2 trước đó trên bac9435be đã huỷ trước verdict theo lệnh GS (soát đỏ EC-AC-2); không ghi run-log hay evidence.
+- EC-AC-2 («cô lập lỗi ghi…», «chiều đỏ: bỏ giaoDich…»): xanh ở r1 (suite agent trên DB lượt chép bản mẫu, 2e47eb222) nhưng đỏ ở soát CI sạch trên bac9435be. Nguyên nhân khác biệt dữ liệu giữa bản chép và DB sạch: CHƯA xác định — phiên chấm không chạy đối chứng hai bên. Bản sửa 8e01e2a15 (model giả trả buildEnrichInput(text, cx) thay lời nhắc cố định «TIN ĐĂNG:\nBán căn 2pn») xanh ở cả soát sạch lẫn suite agent r2.

@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f91b5231f1dce963dc94b64d2aeecb63026d7e80
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: doc-gop-dong-ho-rieng-trong-luot-dem
@@ -198,3 +198,7 @@ Round 1: E1–E8d xanh, khong eval nao hong.
 Round 2: them E9 (kiem.sh cho hồ sơ áp máy thu) và năm lệnh suite chạy lại; E1–E8d mang sang từ round 1 vì delta không chạm paths của các eval này.
 
 pipeline_a/b không chạy lại ở r2 — theo phán của GS, mã không đổi so với r1, kết quả r1 carry qua E8c/E8d (run_id r1 E8c: `r1-l4-1-20261124135808`, E8d: `minted-doc-gop-dong-ho-rieng-trong-luot-dem-E8d-r1`). Chứng: `git diff --stat 14343d509 b34c197b6 -- . ':(exclude)_acceptance'` rỗng.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng

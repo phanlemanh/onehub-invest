@@ -15,6 +15,7 @@ import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { guardValues } from "./lib/tier-a-guard.mjs";
 
 import { tailLog } from "./lib/last-log-line.mjs";
+import { docSwap } from "./lib/swap-state.mjs";
 import { luong7, parseLog, zaloFlow } from "./lib/ops-flow.mjs";
 import { readAiCalls } from "./lib/ai-calls.mjs";
 import { readFreshness } from "../scripts/lib/freshness.mjs";
@@ -66,7 +67,7 @@ export async function scheduler({ root = ROOT, probe: doCong = probe } = {}) {
     { id: "s01-weekly", label: `${lab("S01")} — Hà Nội`, schedule: "Chủ nhật 19:30 +jitter", alive: "unknown", ...weeklyTail },
     { id: "s01-smoke", label: `Smoke ${lab("S01")}`, schedule: "20:00 hằng ngày", alive: "unknown", ...smokeLog },
     { id: "collector-api", label: "Agent ingest :9210", schedule: "KeepAlive", alive: apiAlive, ...apiLog },
-    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))) },
+    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))), swap: await docSwap(path.join(LOGS, "cloud-sync-swap.json")) },
   ];
   // dòng log cuối là dữ liệu chạy — che tên thật; danh sách tên rỗng → null (đóng chặt)
   return jobs.map((j) => ({ ...j, lastLine: maskSourceNames(j.lastLine, REG.names) }));

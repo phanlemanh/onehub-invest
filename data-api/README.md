@@ -83,6 +83,9 @@ Query: `kind` (`sale` · `rent_lt` · `rent_st`; absent = all three), `market`, 
 default 50), `offset`. Good-price filter: `minBelowMedianPct=<n>` (0–50) keeps sale and long-term-rent listings priced
 at least `n`% below the median of their comparison group, ordered by that gap; add `project=<project node id>` to compare
 inside a project. Errors are `{ "error": { "code", "message" } }`; an unknown `kind` answers `400`.
+If the server's list of sources that are never shown publicly (`SOURCE_HIDDEN`, generated) is empty or unusable, every
+`/v1/listings` call — list, good-price filter, single listing — answers `503` with code `HIDDEN_SOURCES_NOT_CONFIGURED`
+instead of returning listings: the API fails closed rather than exposing sources that must stay hidden.
 
 Every item carries every key below (`null` when it does not apply to that `kind`):
 
@@ -183,6 +186,24 @@ The API is **closed by default** when no keys are set:
 | Anything else — `NODE_ENV=production`, `NODE_ENV` unset, any other value, any Vercel deployment | Every data route answers `503` with `{"error":{"code":"AUTH_NOT_CONFIGURED",…}}`, `/health` answers `503` with `"status":"misconfigured"`, and the Node server (`npm start`, Docker) refuses to start. |
 
 `/openapi.json` is always served. When keys are set, `/health` and `/openapi.json` need no key and every other route answers `401` without a valid key.
+
+## Data layers
+
+Every endpoint belongs to exactly one data layer, declared in ONE table: `src/contract/route-layers.ts`
+(`ROUTE_LAYERS`). The same table is printed into `/openapi.json` — each path carries `x-data-layer`, and the document root
+carries `x-data-layers` with the four layer descriptions.
+
+| Layer | Meaning | Endpoints |
+|---|---|---|
+| `L0` | Catalog | `/v1/markets`, `/v1/markets/{id}`, `/v1/markets/{id}/submarkets`, `/v1/properties/**` |
+| `L1` | Aggregated market data | `/v1/price-stats`, `/v1/coverage` |
+| `L2` | Individual listings | `/v1/listings`, `/v1/listings/{listingKey}` |
+| `L3` | Seller contact fields inside a listing — field-level, never a route | — |
+| `none` | No data | `/health`, `/openapi.json`, the endpoints that answer `410 GONE` |
+
+Closed by default: an endpoint mounted in the app but missing from the table answers
+`503` with `{"error":{"code":"ROUTE_LAYER_NOT_DECLARED",…}}` and its handler never runs. The check runs after
+authentication, so a wrong key still gets `401` first. Adding an endpoint = adding its line to `ROUTE_LAYERS`.
 
 ## Database Schema
 

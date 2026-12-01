@@ -2,7 +2,8 @@
 // Tên dự án, toà trong fixture là tên giả.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DUONG, MA_TOA, TANG_KHONG_SO, chuanTenTang, demToa, lechTangS16, phanLopDuAn, xetToa } from "./s09-danh-ba-can.mjs";
+import { createHash } from "node:crypto";
+import { DUONG, MA_TOA, TANG_KHONG_SO, bamCapS09, chuanTenTang, demToa, khoaCapS09, lechTangS16, phanLopDuAn, xetToa } from "./s09-danh-ba-can.mjs";
 
 const NUT = [
   { id: 10, name: "Khu Đô Thị Sao Mai", aliases: ["sao mai city"] },
@@ -15,10 +16,74 @@ test("DA42-AC-3 đã nối bằng tay giữ nối", () => {
   assert.deepEqual(r, { duong: DUONG.daNoi, node_id: 11, noi: true });
 });
 
-test("DA42-AC-3 trùng tên đúng một nút: thẻ luật, chưa nối khi chưa duyệt; nối khi thẻ luật hiệu lực", () => {
+test("DA42-AC-3 trùng tên đúng một nút: thẻ luật, chưa nối khi chưa duyệt; nối khi luật phủ đúng cặp", () => {
   const da = { du_an_id: "p2", ten: "khu đô thị SAO MAI" };
   assert.deepEqual(phanLopDuAn(da, NUT), { duong: DUONG.theLuat, node_id: 10, ly_do: "cho-the-luat", noi: false });
-  assert.deepEqual(phanLopDuAn(da, NUT, { luatDuyet: true }), { duong: DUONG.theLuat, node_id: 10, noi: true });
+  assert.deepEqual(phanLopDuAn(da, NUT, { capDuyet: new Map([[khoaCapS09("p2", 10), 5]]) }),
+    { duong: DUONG.theLuat, node_id: 10, rule_id: 5, noi: true });
+});
+
+// ---- DA66 E1 (AC-1): luật S09 phủ đúng tập cặp mang băm đã duyệt -----------------------------------------------------------
+// Ma trận viết trước: 4 trạng thái luật × 3 loại cặp = 12 ô, mỗi ô một kết cục. Trạng thái luật đi vào hàm thuần dưới dạng tập phủ
+// capDuyet mà s09-dung.mjs dựng (docLuatS09): luật đã đảo không vào tập, nên ô «đã đảo» = tập rỗng (bước đọc luật đo ở itest E3).
+//   cặp «trong» = p2 → nút 10 (đã nằm trong thẻ duyệt) · «mới» = p7, dự án về sau, tên trùng nút 10 qua bí danh
+//   · «nút khác» = p2 nhưng danh bạ nay chỉ có nút 13 cùng tên (nút 10 đã gộp/đổi tên) → cặp p2 → 13 chưa ai duyệt.
+const NUT_KHAC = [{ id: 13, name: "Khu Đô Thị Sao Mai", aliases: [] }, NUT[1], NUT[2]];
+const CA_CAP = {
+  trong: { da: { du_an_id: "p2", ten: "khu đô thị SAO MAI" }, nut: NUT, node: 10 },
+  moi: { da: { du_an_id: "p7", ten: "Sao Mai City" }, nut: NUT, node: 10 },
+  nut_khac: { da: { du_an_id: "p2", ten: "khu đô thị SAO MAI" }, nut: NUT_KHAC, node: 13 },
+};
+const LUAT = {
+  khong: new Map(),
+  mot: new Map([[khoaCapS09("p2", 10), 5]]),
+  hai: new Map([[khoaCapS09("p2", 10), 5], [khoaCapS09("p6", 12), 6]]), // hợp tập của hai luật; cặp p6 không ở ca nào → không đổi ô
+  da_dao: new Map(),
+};
+/** Kết cục viết trước của từng ô: [noi, rule_id]. */
+const KY_VONG = {
+  khong: { trong: [false, undefined], moi: [false, undefined], nut_khac: [false, undefined] },
+  mot: { trong: [true, 5], moi: [false, undefined], nut_khac: [false, undefined] },
+  hai: { trong: [true, 5], moi: [false, undefined], nut_khac: [false, undefined] },
+  da_dao: { trong: [false, undefined], moi: [false, undefined], nut_khac: [false, undefined] },
+};
+
+/** Lỗi của bảng 12 ô dưới một bộ tập phủ; rỗng = đạt. Ô cặp ngoài tập mà nối thì thông điệp ghim «cặp ngoài tập duyệt bị nối». */
+function loiMaTran(luat) {
+  const loi = [];
+  for (const [tl, cap] of Object.entries(luat)) {
+    for (const [tc, ca] of Object.entries(CA_CAP)) {
+      const r = phanLopDuAn(ca.da, ca.nut, { capDuyet: cap });
+      const [noi, rule] = KY_VONG[tl][tc];
+      if (r.duong !== DUONG.theLuat || r.node_id !== ca.node) loi.push(`${tl}×${tc}: sai đường/nút ${r.duong}/${r.node_id}`);
+      else if (r.noi && !noi) loi.push(`cặp ngoài tập duyệt bị nối: ${tl}×${tc}`);
+      else if (r.noi !== noi || r.rule_id !== rule) loi.push(`${tl}×${tc}: ra noi=${r.noi} rule=${r.rule_id}, chờ noi=${noi} rule=${rule}`);
+      else if (!noi && r.ly_do !== "cho-the-luat") loi.push(`${tl}×${tc}: ly_do ${r.ly_do}`);
+    }
+  }
+  return loi;
+}
+
+test("DA66 E1 (AC-1): ma trận 4 luật × 3 cặp — chỉ cặp trong tập duyệt được nối, mang rule_id của luật phủ nó", () => {
+  assert.equal(Object.keys(LUAT).length * Object.keys(CA_CAP).length, 12);
+  assert.deepEqual(loiMaTran(LUAT), []);
+});
+
+test("DA66 E1 chiều đỏ: luật boolean như mã trước DA66 (một luật bật mọi cặp) nối cặp «mới» và «nút khác»", () => {
+  // Mã trước DA66 hỏi «có luật S09 chưa đảo nào không»; mô phỏng bằng tập phủ trả id luật cho MỌI khoá khi có luật.
+  const boolean = (coLuat) => ({ get: () => (coLuat ? 5 : undefined) });
+  const loi = loiMaTran({ khong: boolean(false), mot: boolean(true), hai: boolean(true), da_dao: boolean(false) });
+  for (const o of ["mot×moi", "mot×nut_khac", "hai×moi", "hai×nut_khac"]) {
+    assert.ok(loi.includes(`cặp ngoài tập duyệt bị nối: ${o}`), `chiều đỏ thiếu ô ${o}: ${JSON.stringify(loi)}`);
+  }
+});
+
+test("DA66 băm thẻ luật: khuôn DA42 giữ nguyên, không phụ thuộc thứ tự cặp", () => {
+  const cap = [{ du_an_id: "p2", node_id: 10 }, { du_an_id: "p1", node_id: 11 }];
+  const ky = createHash("sha256").update("p1>11\np2>10").digest("hex");
+  assert.equal(bamCapS09(cap), ky);
+  assert.equal(bamCapS09([...cap].reverse()), ky);
+  assert.notEqual(bamCapS09(cap.slice(0, 1)), ky);
 });
 
 test("DA42-AC-3 gần giống: thẻ từng cặp, chưa nối; duyệt nối đúng nút; từ chối vẫn không nối", () => {

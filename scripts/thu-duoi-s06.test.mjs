@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -22,7 +22,8 @@ function moiTruong() {
   mkdirSync(join(root, "scripts"), { recursive: true });
   mkdirSync(join(root, "pipeline"), { recursive: true }); // wrapper cd vào đây cho truy vấn vùng
   mkdirSync(goc, { recursive: true });
-  writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), readFileSync(join(REPO, "scripts", "thu-duoi-s06.sh")));
+  // ZC27: THU_DUOI_S06_TEST_WRAPPER = bản wrapper khác để chạy thay (probe đột biến của hồ sơ); vắng → bản trong cây
+  writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), readFileSync(process.env.THU_DUOI_S06_TEST_WRAPPER || join(REPO, "scripts", "thu-duoi-s06.sh")));
 
   // SHIM node: dispatch theo chuỗi đặc trưng trong argv; mọi lời gọi ghi calls.log
   const log = join(home, "calls.log");
@@ -44,6 +45,14 @@ case "$argv" in
   *collect-s06-duoi.mjs*)
     city="$3"; goc="$7"          # node <tệp> --vung <city> --muc <m> --goc <goc>
     echo "collect $city" >> "$log"
+    echo "$*" >> "$log.collect-argv"   # ZC27: đối số wrapper truyền bộ thu (tệp riêng — không đổi calls.log của ca cũ)
+    if [ "\${SHIM_COLLECT_TREO:-0}" = "1" ]; then   # ZC27: bộ thu TREO — không bao giờ tự thoát
+      echo "$$" > "$log.collect-pid"; exec sleep 3600 </dev/null >/dev/null 2>&1
+    fi
+    if [ "\${SHIM_COLLECT_TREO:-0}" = "2" ]; then   # ZC27: bộ thu treo VÀ lờ SIGTERM (chỉ KILL mới dừng được)
+      echo "$$" > "$log.collect-pid"; exec </dev/null >/dev/null 2>&1; trap '' TERM; while :; do sleep 1; done
+    fi
+    [ "\${SHIM_COLLECT_CHET:-0}" = "1" ] && kill -9 $$   # ZC27: bộ thu chết giữa chừng (bị giết bằng tín hiệu)
     rc="\${SHIM_COLLECT_RC:-0}"
     [ "$rc" -ne 0 ] && exit "$rc"
     mkdir -p "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000"
@@ -416,3 +425,122 @@ test("ZC18 khuôn plist KHÔNG đè ba giá trị duyệt (một vùng đã đo,
     assert.doesNotMatch(nd, new RegExp(khoa), `plist không được đè ${khoa}`);
   }
 });
+
+// ---- ZC27 (thu-duoi-s06-wrapper-mot-phien): một vòng = một phiên bộ thu, hạn chờ cứng, wrapper cũ quá hạn báo đỏ ----
+const songKhong = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+test("ZC27 wrapper gọi bộ thu đúng MỘT phiên: --mot-lan và --thoi-gian 5 (không để mặc định 1440 phút)", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc" });
+  assert.equal(kq.status, 0, kq.stderr);
+  const argv = readFileSync(`${t.log}.collect-argv`, "utf8").trim().split("\n");
+  assert.equal(argv.length, 1, "một vùng → một lời gọi bộ thu");
+  assert.match(argv[0], /(^| )--mot-lan( |$)/, `THIEU --mot-lan: ${argv[0]}`);
+  assert.match(argv[0], /(^| )--thoi-gian 5( |$)/, `THIEU --thoi-gian 5: ${argv[0]}`);
+  dung(t);
+});
+
+test("ZC27 bộ thu TREO → quá hạn chờ: wrapper dừng đúng tiến trình con, ghi dòng log, thoát 7, không tới chọn-nạp", () => {
+  const t = moiTruong();
+  const bd = Date.now();
+  const kq = spawnSync("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "2" },
+    encoding: "utf8", timeout: 20_000, killSignal: "SIGKILL", // wrapper bash hoãn TERM khi đang chờ con tiền cảnh
+  });
+  const giay = (Date.now() - bd) / 1000;
+  const pidCon = Number(readFileSync(`${t.log}.collect-pid`, "utf8").trim());
+  try {
+    assert.equal(kq.signal, null, `WRAPPER TREO: hết 20 giây vẫn chưa thoát (bước 6 chờ bộ thu vô hạn)`);
+    assert.equal(kq.status, 7, `thoát 7 (quá hạn chờ bộ thu), được ${kq.status} — ${kq.stdout.slice(-300)}`);
+    assert.ok(giay < 15, `phải dừng ngay sau hạn 2 giây, mất ${giay.toFixed(1)} giây`);
+    assert.match(kq.stdout, /quá hạn chờ bộ thu vùng hcmc sau 2 giây — đã dừng tiến trình \d+/, "THIEU DONG LOG QUA HAN");
+    assert.equal(songKhong(pidCon), false, `BO THU CON SONG: pid ${pidCon} vẫn chạy sau khi wrapper thoát`);
+    assert.ok(!docLog(t).some((l) => l.startsWith("stg-query") || l.startsWith("import")), "quá hạn thì không tới chọn-nạp");
+  } finally { if (songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); dung(t); }
+});
+
+test("ZC27 bộ thu chết giữa chừng (bị giết bằng tín hiệu) → vòng dừng, thoát khác 0, có dòng log, không tới chọn-nạp", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_CHET: "1" });
+  assert.notEqual(kq.status, 0, "bộ thu chết thì vòng không được thoát 0");
+  assert.match(kq.stdout, /thu đuôi vùng hcmc thoát \d+ — dừng vòng/, kq.stdout.slice(-300));
+  assert.ok(!docLog(t).some((l) => l.startsWith("import")), "bộ thu chết thì không nạp");
+  dung(t);
+});
+
+test("ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, không lời gọi node", async () => {
+  const t = moiTruong();
+  const con = spawn("bash", ["-c", "sleep 60"]);
+  try {
+    mkdirSync(`${t.goc}.lock`, { recursive: true });
+    writeFileSync(join(`${t.goc}.lock`, "pid"), String(con.pid));
+    const cu = new Date(Date.now() - 11 * 60_000);
+    utimesSync(join(`${t.goc}.lock`, "pid"), cu, cu);
+    await new Promise((r) => setTimeout(r, 200));
+    const kq = chay(t);
+    assert.equal(kq.status, 8, `thoát 8 (lượt cũ treo), được ${kq.status} — ${kq.stdout}`);
+    assert.match(kq.stdout, new RegExp(`lượt trước \\(pid ${con.pid}\\) còn sống \\d+ phút — quá 10 phút`), "THIEU DONG LOG LUOT CU TREO");
+    assert.deepEqual(docLog(t), [], "lượt cũ treo vẫn phải chặn trước mọi lời gọi node");
+  } finally { con.kill("SIGKILL"); dung(t); }
+});
+
+test("ZC27 bộ thu treo và LỜ SIGTERM → wrapper vẫn dừng nó bằng KILL sau thời gian ân hạn, thoát 7, con không còn sống", () => {
+  const t = moiTruong();
+  const bd = Date.now();
+  const kq = spawnSync("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_TREO: "2", THU_DUOI_S06_HAN_THU_GIAY: "2" },
+    encoding: "utf8", timeout: 30_000, killSignal: "SIGKILL",
+  });
+  const giay = (Date.now() - bd) / 1000;
+  const pidCon = Number(readFileSync(`${t.log}.collect-pid`, "utf8").trim());
+  try {
+    assert.equal(kq.signal, null, "WRAPPER TREO KHI CON LO TERM: hết 30 giây vẫn chưa thoát");
+    assert.equal(kq.status, 7, `thoát 7, được ${kq.status} — ${kq.stdout.slice(-300)}`);
+    assert.ok(giay < 15, `hạn 2 giây + ân hạn 5 giây, mất ${giay.toFixed(1)} giây`);
+    assert.equal(songKhong(pidCon), false, `BO THU CON SONG SAU KILL: pid ${pidCon}`);
+  } finally { if (songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); dung(t); }
+});
+
+test("ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → dừng luôn bộ thu con, không để mồ côi", async () => {
+  const t = moiTruong();
+  const w = spawn("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_CITIES: "hcmc", THU_DUOI_S06_VUNG: "hcmc", SHIM_COLLECT_TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "60" }, stdio: "ignore",
+  });
+  const tep = `${t.log}.collect-pid`;
+  let pidCon = 0;
+  try {
+    for (let i = 0; i < 100 && !existsSync(tep); i++) await new Promise((r) => setTimeout(r, 100));
+    pidCon = Number(readFileSync(tep, "utf8").trim());
+    const thoat = new Promise((r) => w.on("exit", (code, sig) => r({ code, sig })));
+    w.kill("SIGTERM");
+    const kq = await Promise.race([thoat, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+    assert.ok(kq, "WRAPPER KHONG THOAT SAU TERM trong 15 giây");
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(songKhong(pidCon), false, `BO THU MO COI: pid ${pidCon} còn sống sau khi wrapper nhận TERM`);
+  } finally { if (pidCon && songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); if (w.exitCode === null) w.kill("SIGKILL"); dung(t); }
+});
+
+// ZC27 (soát M5 29/11): tuổi khoá đọc bằng stat — GNU và BSD khác nhau (`stat -f` của GNU là trạng thái hệ tệp, thoát 0
+// với chữ). Shim `stat` giả ép từng kiểu, để ca không phụ thuộc máy đang chạy test.
+for (const kieu of ["gnu", "bsd"]) {
+  test(`ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu ${kieu.toUpperCase()} → thoát 8`, async () => {
+    const t = moiTruong();
+    const that = existsSync("/usr/bin/stat") ? "/usr/bin/stat" : "stat";
+    const mtime = `${that} -c %Y "$3" 2>/dev/null || ${that} -f %m "$3"`; // mtime thật của tệp, trên máy nào cũng đọc được
+    const shim = kieu === "gnu"
+      ? `#!/bin/sh\ncase "$1" in -c) ${mtime} ;; -f) echo "  File: \\"$3\\""; echo "    ID: 0 Namelen: 255 Type: apfs"; exit 0 ;; *) exit 2 ;; esac\n`
+      : `#!/bin/sh\ncase "$1" in -c) echo "stat: illegal option -- c" >&2; exit 1 ;; -f) ${mtime} ;; *) exit 2 ;; esac\n`;
+    writeFileSync(join(t.bin, "stat"), shim, { mode: 0o755 });
+    const con = spawn("bash", ["-c", "sleep 60"]);
+    try {
+      mkdirSync(`${t.goc}.lock`, { recursive: true });
+      writeFileSync(join(`${t.goc}.lock`, "pid"), String(con.pid));
+      const cu = new Date(Date.now() - 11 * 60_000);
+      utimesSync(join(`${t.goc}.lock`, "pid"), cu, cu);
+      await new Promise((r) => setTimeout(r, 200));
+      const kq = chay(t);
+      assert.equal(kq.status, 8, `stat ${kieu}: thoát 8, được ${kq.status} — ${kq.stdout}`);
+      assert.match(kq.stdout, /còn sống 1[01] phút — quá 10 phút/, `TUOI KHOA SAI voi stat ${kieu}`);
+    } finally { con.kill("SIGKILL"); dung(t); }
+  });
+}

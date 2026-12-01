@@ -7,9 +7,8 @@
 // Toà S08 giữ region_node_id (082 chỉ thêm); nút vùng hiệu lực qua view v_toa_nut_vung (097). DB chưa áp 097 hay khu không
 // có dòng S09 → bỏ qua có in lý do. Không in mã nguồn ra stdout.
 import { chuanHoaTenToa, moiKhoa, upiToa } from "./danh-ba-vat-the.mjs";
-import { DUONG, MA_DU_AN, MA_TOA, lechTangS16, phanLopDuAn, xetToa } from "./s09-danh-ba-can.mjs";
+import { CAN_CU_LUAT_S09, DUONG, MA_DU_AN, MA_TOA, TIEN_TO_THE_LUAT_S09, bamCapS09, khoaCapS09, lechTangS16, maTheLuatS09, phanLopDuAn, xetToa } from "./s09-danh-ba-can.mjs";
 import { NOI_DU_AN_S16 } from "./s16-danh-muc.mjs";
-import { createHash } from "node:crypto";
 import { NGUON_S09, NOI_KHU_S09, cumS09, khoaTenS09, tienToCum, toaS09 } from "./s09-du-an.mjs";
 const khoaTen = khoaTenS09;
 
@@ -257,6 +256,105 @@ export async function daAp115Va125(c) {
   return true;
 }
 
+// ---- DA66 the-luat-s09-theo-mau-bam: luật S09 phủ đúng tập cặp mang băm đã duyệt ------------------------------------------------
+// Bộ dựng (buocS09DanhBa) và lệnh luật (pipeline/noi-du-an-s09-luat.mjs) dùng CHUNG các hàm đọc dưới, nên thẻ lệnh luật in ra đúng
+// là thẻ bộ dựng ghi. Các hàm này chỉ đọc, trừ hoanTheLuatCu.
+
+/**
+ * Tập phủ của luật S09: mỗi luật chưa đảo (căn cứ CAN_CU_LUAT_S09) phủ đúng các cặp `evidence.cap` của thẻ luật có
+ * `evidence.mau_bam` bằng `mau_bam` của luật, và chỉ khi băm tính lại từ `cap` khớp (thẻ bị sửa tay → luật không phủ cặp nào).
+ * @returns {Promise<{ luat: {id:number, mau_bam:string, so_ma:number}[], the: {item_id:string, status:string, evidence:any}[],
+ *   capDuyet: Map<string, number>, canhBao: string[] }>}
+ */
+export async function docLuatS09(c) {
+  const { rows: luat } = await c.query(
+    "SELECT id::int AS id, mau_bam, so_ma FROM project_link_rules WHERE source = $1 AND can_cu = $2 AND dao_at IS NULL ORDER BY id",
+    [NGUON_S09, CAN_CU_LUAT_S09]);
+  // Đọc thẻ luật S09 theo tiền tố mã thẻ ở MỌI trạng thái (thẻ approved là nguồn tập phủ) — không đọc hàng chờ (miễn DBS-AC-6).
+  const { rows: the } = await c.query(
+    `SELECT item_id, status, evidence FROM review_queue
+      WHERE item_type = 'entity_match' AND item_id LIKE 's09-luat-du-an:%' ORDER BY created_at, item_id`);
+  if (TIEN_TO_THE_LUAT_S09 !== "s09-luat-du-an:") throw new Error("tiền tố thẻ luật S09 lệch câu đọc");
+  const capDuyet = new Map(), canhBao = [];
+  for (const l of luat) {
+    const cua = the.filter((t) => t.evidence?.mau_bam === l.mau_bam);
+    if (!cua.length) { canhBao.push(`luật #${l.id} không có thẻ mang băm của nó — luật không phủ cặp nào`); continue; }
+    for (const t of cua) {
+      const cap = Array.isArray(t.evidence?.cap) ? t.evidence.cap : [];
+      if (bamCapS09(cap) !== l.mau_bam) { canhBao.push(`băm thẻ lệch luật #${l.id} — luật không phủ cặp nào`); continue; }
+      for (const x of cap) { const k = khoaCapS09(x.du_an_id, x.node_id); if (!capDuyet.has(k)) capDuyet.set(k, l.id); }
+    }
+  }
+  return { luat, the, capDuyet, canhBao };
+}
+
+/**
+ * Đầu vào xếp dự án S09 (chỉ đọc): nút project, nối tay, dòng project_links S09, thẻ từng cặp, tập phủ của luật.
+ * @param {{ noi?: Record<string,string>, duAn?: {du_an_id:string, ten:string, ma_tinh?:string}[] }} [o] duAn vắng → đọc v_s09_db_du_an
+ */
+export async function docDauVaoDuAnS09(c, { noi = NOI_KHU_S09, duAn = null } = {}) {
+  const ds = duAn ?? (await c.query("SELECT du_an_id, ten, ma_tinh FROM v_s09_db_du_an ORDER BY 1")).rows;
+  const { rows: nutRows } = await c.query("SELECT id::int AS id, name, aliases, slug FROM asset_nodes WHERE node_type = 'project'");
+  const nutTheoSlug = new Map(nutRows.map((n) => [n.slug, n]));
+  const noiCung = new Map(Object.entries(noi).filter(([, s]) => nutTheoSlug.has(s)).map(([p, s]) => [p, nutTheoSlug.get(s).id]));
+  const { rows: linkRows } = await c.query(
+    `SELECT l.source_project_id, l.status, l.asset_node_id::int AS asset_node_id,
+            EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = 'node:' || l.asset_node_id AND a.source = $1
+                      AND a.kind = 'ma_nguon' AND a.value = 'danh-ba-du-an/' || l.source_project_id AND a.retired_at IS NULL) AS la_ung_vien
+       FROM project_links l WHERE l.source = $1`, [NGUON_S09]);
+  const link = new Map(linkRows.map((r) => [r.source_project_id, r]));
+  const ungVienS09 = new Set(linkRows.filter((r) => r.la_ung_vien).map((r) => r.asset_node_id));
+  const nutSoKhop = nutRows.filter((n) => !ungVienS09.has(n.id));
+  const { rows: theRows } = await c.query(
+    "SELECT item_id, status, evidence, decision_note FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-du-an:%'");
+  const theCap = new Map(theRows.map((r) => {
+    const ung = r.evidence?.ung_vien_cua ?? [];
+    const chon = /node:(\d+)/.exec(r.decision_note ?? "")?.[1];
+    return [r.item_id.slice("s09-du-an:".length), { status: r.status, node_id: chon ? Number(chon) : (ung.length === 1 ? ung[0] : null) }];
+  }));
+  return { duAn: ds, nutRows, nutSoKhop, noiCung, link, theCap, luat: await docLuatS09(c) };
+}
+
+/** Xếp mọi dự án của đầu vào (thuần). */
+export const phanLopDauVaoS09 = (dv) => dv.duAn.map((da) => ({
+  da,
+  kq: phanLopDuAn(da, dv.nutSoKhop, { noiCung: dv.noiCung, link: dv.link.get(da.du_an_id) ?? null, capDuyet: dv.luat.capDuyet,
+    theCap: dv.theCap.get(da.du_an_id) ?? null }),
+}));
+
+/** Thẻ luật từ tập cặp chưa phủ (giữ thứ tự dự án): mã, tiêu đề, evidence; tập rỗng → item_id null. */
+export function theLuatTuCap(cap) {
+  if (!cap.length) return { item_id: null, bam: null, cap: [], so_ma: 0 };
+  const bam = bamCapS09(cap);
+  return { item_id: maTheLuatS09(bam), bam, cap, so_ma: cap.length,
+    title: `S09: thẻ luật nối ${cap.length} dự án trùng tên đúng một dự án có sẵn`,
+    evidence: { loai: "the-luat-du-an", mau_bam: bam, so_ma: cap.length, cap } };
+}
+
+/**
+ * Thẻ luật S09 hiện tại, chỉ đọc: cặp trùng tên đúng một nút chưa luật nào phủ, kèm đếm.
+ * @returns {Promise<{item_id:string|null, bam:string|null, cap:{du_an_id:string,node_id:number}[], so_ma:number, title?:string,
+ *   evidence?:object, dem:{luat:number, trung_ten:number, phu:number, moi:number, cho:number}, canhBao:string[]}>}
+ */
+export async function theLuatS09(c, o = {}) {
+  const dv = await docDauVaoDuAnS09(c, o);
+  const ds = phanLopDauVaoS09(dv).filter((x) => x.kq.duong === DUONG.theLuat);
+  const the = theLuatTuCap(ds.filter((x) => !x.kq.noi).map((x) => ({ du_an_id: x.da.du_an_id, node_id: x.kq.node_id })));
+  return { ...the, canhBao: dv.luat.canhBao,
+    dem: { luat: dv.luat.luat.length, trung_ten: ds.length, phu: ds.filter((x) => x.kq.noi).length, moi: the.so_ma,
+      cho: dv.luat.the.filter((t) => t.status === "pending").length } };
+}
+
+/** Hoãn mọi thẻ luật S09 còn chờ khác thẻ hiện tại (Hỏi-2): deferred + ghi chú trỏ thẻ mới. Trả số thẻ hoãn. */
+export async function hoanTheLuatCu(c, itemIdHienTai) {
+  const ghi = itemIdHienTai ? `thay bằng ${itemIdHienTai}` : "không còn cặp chờ thẻ luật";
+  const { rowCount } = await c.query(
+    `UPDATE review_queue SET status = 'deferred', decision_note = $3
+      WHERE item_type = 'entity_match' AND item_id LIKE $1 AND status = 'pending' AND item_id IS DISTINCT FROM $2`,
+    [`${TIEN_TO_THE_LUAT_S09}%`, itemIdHienTai, ghi]);
+  return rowCount;
+}
+
 /**
  * @param {import("pg").Client} c — trong giao dịch của dung()
  * @param {{ noi?: Record<string,string>, noiS16?: Record<string,string>, log?: (s:string)=>void, taoKhoa?: (t:string)=>string }} o
@@ -282,51 +380,35 @@ export async function buocS09DanhBa(c, { noi = NOI_KHU_S09, noiS16 = NOI_DU_AN_S
 
   const { rows: iso } = await c.query("SELECT admin_code, iso_region FROM iso_regions").catch(() => ({ rows: [] }));
   const isoTheoMa = new Map(iso.map((r) => [r.admin_code, r.iso_region]));
-  const { rows: nutRows } = await c.query("SELECT id::int AS id, name, aliases, slug FROM asset_nodes WHERE node_type = 'project'");
-  const nutTheoSlug = new Map(nutRows.map((n) => [n.slug, n]));
-  const noiCung = new Map(Object.entries(noi).filter(([, s]) => nutTheoSlug.has(s)).map(([p, s]) => [p, nutTheoSlug.get(s).id]));
-  const { rows: linkRows } = await c.query(
-    `SELECT l.source_project_id, l.status, l.asset_node_id::int AS asset_node_id,
-            EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = 'node:' || l.asset_node_id AND a.source = $1
-                      AND a.kind = 'ma_nguon' AND a.value = 'danh-ba-du-an/' || l.source_project_id AND a.retired_at IS NULL) AS la_ung_vien
-       FROM project_links l WHERE l.source = $1`, [NGUON_S09]);
-  const link = new Map(linkRows.map((r) => [r.source_project_id, r]));
-  const ungVienS09 = new Set(linkRows.filter((r) => r.la_ung_vien).map((r) => r.asset_node_id));
-  const nutSoKhop = nutRows.filter((n) => !ungVienS09.has(n.id));
-  const { rows: luat } = await c.query(
-    "SELECT id::int AS id FROM project_link_rules WHERE source = $1 AND dao_at IS NULL ORDER BY id DESC LIMIT 1", [NGUON_S09]);
-  const luatId = luat[0]?.id ?? null;
-  const { rows: theRows } = await c.query(
-    "SELECT item_id, status, evidence, decision_note FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-du-an:%'");
-  const theCap = new Map(theRows.map((r) => {
-    const ung = r.evidence?.ung_vien_cua ?? [];
-    const chon = /node:(\d+)/.exec(r.decision_note ?? "")?.[1];
-    return [r.item_id.slice("s09-du-an:".length), { status: r.status, node_id: chon ? Number(chon) : (ung.length === 1 ? ung[0] : null) }];
-  }));
+  const dv = await docDauVaoDuAnS09(c, { noi, duAn });
+  const { nutRows } = dv;
+  for (const w of dv.luat.canhBao) log(`danh-ba-vat-the: S09 thẻ luật — ${w}`);
 
   const ra = { du_an: { da_noi: 0, the_luat_cho: 0, the_luat_noi: 0, the_cap_cho: 0, the_cap_noi: 0, ung_vien_moi: 0, ung_vien_giu: 0 },
     toa: { da_noi: 0, bi_danh: 0, theo_ma_cu: 0, tao_moi: 0, the: 0, khong_so: 0, lech_tang_tao_rieng: 0, thuoc_du_an_chua_noi: 0, khong_iso: 0 },
-    the_moi: 0, the_luat: [] };
-  const datLink = async (pid, status, nodeId, lyDo, canCu) => c.query(
+    the_moi: 0, the_luat: [], the_luat_hoan: 0 };
+  const datLink = async (pid, status, nodeId, lyDo, canCu, ruleId = null) => c.query(
     `INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, ly_do, rule_id, updated_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, now())
      ON CONFLICT (source, source_project_id) DO UPDATE SET asset_node_id = EXCLUDED.asset_node_id, status = EXCLUDED.status,
        can_cu = EXCLUDED.can_cu, ly_do = EXCLUDED.ly_do, rule_id = EXCLUDED.rule_id, updated_at = now()
      WHERE (project_links.asset_node_id, project_links.status, project_links.ly_do, project_links.rule_id)
            IS DISTINCT FROM (EXCLUDED.asset_node_id, EXCLUDED.status, EXCLUDED.ly_do, EXCLUDED.rule_id)`,
-    [NGUON_S09, pid, nodeId, status, canCu, lyDo, status === "noi" && canCu === "the-luat" ? luatId : null]);
+    [NGUON_S09, pid, nodeId, status, canCu, lyDo, status === "noi" && canCu === "the-luat" ? ruleId : null]);
 
   const daNoi = []; // { du_an_id, node_id, iso }
-  for (const da of duAn) {
-    const kq = phanLopDuAn(da, nutSoKhop, { noiCung, link: link.get(da.du_an_id) ?? null, luatDuyet: luatId != null, theCap: theCap.get(da.du_an_id) ?? null });
+  for (const { da, kq } of phanLopDauVaoS09(dv)) {
     const so = (toaTheoDuAn.get(da.du_an_id) ?? []).length;
     if (kq.duong === DUONG.daNoi) {
       ra.du_an.da_noi++;
       await datLink(da.du_an_id, "noi", kq.node_id, null, "noi-tay");
     } else if (kq.duong === DUONG.theLuat) {
-      ra.the_luat.push({ du_an_id: da.du_an_id, node_id: kq.node_id });
-      if (kq.noi) { ra.du_an.the_luat_noi++; await datLink(da.du_an_id, "noi", kq.node_id, null, "the-luat"); }
-      else { ra.du_an.the_luat_cho++; ra.toa.thuoc_du_an_chua_noi += so; await datLink(da.du_an_id, "chua_noi", null, kq.ly_do, null); }
+      if (kq.noi) { ra.du_an.the_luat_noi++; await datLink(da.du_an_id, "noi", kq.node_id, null, "the-luat", kq.rule_id); }
+      else {
+        // DA66: chỉ cặp CHƯA được luật nào phủ vào thẻ luật mới (thẻ phần thêm, Hỏi-1 Cổng Phạm vi 29/11).
+        ra.the_luat.push({ du_an_id: da.du_an_id, node_id: kq.node_id });
+        ra.du_an.the_luat_cho++; ra.toa.thuoc_du_an_chua_noi += so; await datLink(da.du_an_id, "chua_noi", null, kq.ly_do, null);
+      }
     } else if (kq.duong === DUONG.theCap) {
       if (kq.noi) { ra.du_an.the_cap_noi++; await datLink(da.du_an_id, "noi", kq.node_id, null, "the-cap"); }
       else {
@@ -352,13 +434,11 @@ export async function buocS09DanhBa(c, { noi = NOI_KHU_S09, noiS16 = NOI_DU_AN_S
     }
     if (kq.noi) daNoi.push({ du_an_id: da.du_an_id, node_id: kq.node_id, iso: isoTheoMa.get(da.ma_tinh) ?? null });
   }
-  // Thẻ luật theo nguồn (mục 44 Hỏi-1): một thẻ cho cả tập dự án trùng tên đúng một nút; băm mẫu đổi thì thẻ mới.
-  if (ra.the_luat.length && luatId == null) {
-    const mau = ra.the_luat.map((x) => `${x.du_an_id}>${x.node_id}`).sort().join("\n");
-    const bam = createHash("sha256").update(mau).digest("hex");
-    ra.the_moi += await theMuc(c, `s09-luat-du-an:${bam.slice(0, 16)}`, `S09: thẻ luật nối ${ra.the_luat.length} dự án trùng tên đúng một dự án có sẵn`,
-      { loai: "the-luat-du-an", mau_bam: bam, so_ma: ra.the_luat.length, cap: ra.the_luat });
-  }
+  // Thẻ luật theo nguồn (mục 44 Hỏi-1): một thẻ cho tập cặp trùng tên đúng một nút CHƯA luật nào phủ; băm mẫu đổi thì thẻ mới.
+  const the = theLuatTuCap(ra.the_luat);
+  if (the.item_id) ra.the_moi += await theMuc(c, the.item_id, the.title, the.evidence);
+  // DA66 Hỏi-2: thẻ luật S09 còn chờ mà không phải thẻ hiện tại thì hoãn (deferred) kèm ghi chú — lệnh áp chỉ nhận băm thẻ hiện tại.
+  ra.the_luat_hoan = await hoanTheLuatCu(c, the.item_id);
 
   // ---- Toà ----
   const { rows: mn } = await c.query(

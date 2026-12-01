@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import type pg from "pg";
 
 import type { ContextResult } from "../src/agents/context-resolver.js";
-import type { EnrichResult } from "../src/agents/enrich-text.js";
+import { buildEnrichInput, type EnrichResult } from "../src/agents/enrich-text.js";
 import { runEnrich, type LlmFn, type ResolveFn } from "../src/enrich/run.js";
 import { dongTongKetLuot } from "../src/enrich/tong-ket.js";
 import { withTx, insertOffer } from "./helpers/db.js";
@@ -89,7 +89,9 @@ test("E3 AC-3 E1 direct ở lượt đêm vẫn áp", async () => {
 test("E5 AC-5 (NB10 thay tham số NB11) lời nhắc độc lập thì ghi tạm có lô, không khai lời nhắc thì vẫn lên thẻ", async () => {
   await withTx(async (c) => {
     const a = await tin(c);
-    const sach: LlmFn = async () => ({ result: kq({ property_type: "apartment" }), model: "gia-lap", tracePath: null, prompt: "TIN ĐĂNG:\nBán căn" });
+    // NB13 dời theo mã (29/11): lời nhắc độc lập là lời nhắc thật của bộ dựng (enrich-run.ts trả đúng buildEnrichInput) — chứa
+    // nguyên văn chữ tin, nên phép xét theo giá trị tách được phần ngoài chữ tin. Ý kỳ vọng không đổi.
+    const sach: LlmFn = async (text, cx) => ({ result: kq({ property_type: "apartment" }), model: "gia-lap", tracePath: null, prompt: buildEnrichInput(text, cx) });
     await runEnrich({ client: c, runId: `enrich-nb11-cu`, dry: false, limit: 50, offerIds: [a],
       llm: sach, resolve: resolveWith({ propertyType: "apartment" }) });
     assert.deepEqual((await deXuat(c, a, "property_type")).map((p) => [p.route, p.status, p.corroborated_by, p.lo_id, p.ghi_tam]),
