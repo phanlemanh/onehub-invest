@@ -3,7 +3,7 @@
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ báo đúng ngưỡng: S03 đứt báo ngay khi bộ canh thấy dấu hiệu, hoặc mất tín hiệu quá 30′ ban ngày / 60′ ban đêm; DB chết, facts không đẩy quá 45′, lời gọi model hỏng hàng loạt cũng báo; job hỏng chỉ ghi nhật ký cho tới khi dọn báo động giả."
+   "p": "Sẽ báo đúng ngưỡng: S03 đứt báo ngay khi bộ canh thấy dấu hiệu, hoặc mất tín hiệu quá 30′ ban ngày / 60′ ban đêm; DB chết, facts không đẩy quá 120′, lời gọi model hỏng hàng loạt cũng báo; job hỏng chỉ ghi nhật ký cho tới khi dọn báo động giả."
   },
   {
    "id": "AC-2",
