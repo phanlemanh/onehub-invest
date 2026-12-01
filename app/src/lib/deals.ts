@@ -779,7 +779,8 @@ const TEN_NUT = `
     SELECT n.id, n.parent_id, n.node_type, n.name, l.sau + 1 FROM len l JOIN asset_nodes n ON n.id = l.parent_id
      WHERE l.node_type <> 'project' AND l.sau < 16
   ),
-  ten_du_an AS (SELECT name AS ten FROM len WHERE node_type = 'project' ORDER BY sau LIMIT 1),
+  ten_du_an AS (SELECT id::text AS id, name AS ten FROM len WHERE node_type = 'project' ORDER BY sau LIMIT 1),
+  pk_gan AS (SELECT id::text AS id, name AS ten FROM len WHERE node_type = 'subzone' ORDER BY sau LIMIT 1),
   ten_pk AS (SELECT name AS ten FROM asset_nodes WHERE id = $2::bigint AND node_type = 'subzone')`;
 
 /** Hạng cấp toà / phân khu của một tin; bảng vắng hay tin không có dòng → null. */
@@ -842,8 +843,9 @@ export function dealsToaSql({ cloud = false }: { cloud?: boolean; coBang?: boole
  */
 export async function getDealsToa({ building = null, subzone = null, floor = null }:
   { building?: string | null; subzone?: string | null; floor?: { tu: number; den: number } | null }):
-  Promise<{ ten: string | null; tenDuAn: string | null; rows: DealRow[]; anVi: number; mayThu: boolean }> {
-  const rong = { ten: null, tenDuAn: null, rows: [], anVi: 0, mayThu: true };
+  Promise<{ ten: string | null; tenDuAn: string | null; duAnId: string | null; phanKhu: { id: string; ten: string } | null;
+    rows: DealRow[]; anVi: number; mayThu: boolean }> {
+  const rong = { ten: null, tenDuAn: null, duAnId: null, phanKhu: null, rows: [], anVi: 0, mayThu: true };
   const bk = building && KHOA_TOA.test(building) ? building : null;
   const pk = subzone && /^[0-9]{1,18}$/.test(subzone) ? subzone : null;
   if (!bk && !pk) return rong;
@@ -854,7 +856,8 @@ export async function getDealsToa({ building = null, subzone = null, floor = nul
   if (!coThat) return rong;
   const { rows: [t] } = await pool.query(
     `WITH RECURSIVE ${TEN_NUT}
-     SELECT (SELECT ten FROM ten_toa) AS ten_toa, (SELECT ten FROM ten_pk) AS ten_pk, (SELECT ten FROM ten_du_an) AS ten_du_an`,
+     SELECT (SELECT ten FROM ten_toa) AS ten_toa, (SELECT ten FROM ten_pk) AS ten_pk, (SELECT ten FROM ten_du_an) AS ten_du_an,
+            (SELECT id FROM ten_du_an) AS du_an_id, (SELECT id FROM pk_gan) AS pk_id, (SELECT ten FROM pk_gan) AS pk_ten`,
     [bk, pk]);
   const ten = (bk ? t?.ten_toa : t?.ten_pk) ?? (bk ?? pk);
   const { rows, mayThu } = await truyVan(dealsToaSql,
@@ -868,5 +871,6 @@ export async function getDealsToa({ building = null, subzone = null, floor = nul
       [bk ? "toa" : "phan_khu", bk ?? pk, floor.tu, floor.den, SO_CAN_DU_AN]);
     anVi = Number(d?.n ?? 0);
   }
-  return { ten, tenDuAn: t?.ten_du_an ?? null, rows: xong.rows, anVi, mayThu: xong.mayThu };
+  const phanKhu = bk && t?.pk_id ? { id: String(t.pk_id), ten: String(t.pk_ten ?? t.pk_id) } : null;
+  return { ten, tenDuAn: t?.ten_du_an ?? null, duAnId: t?.du_an_id ?? null, phanKhu, rows: xong.rows, anVi, mayThu: xong.mayThu };
 }

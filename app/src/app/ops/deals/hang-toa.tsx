@@ -105,7 +105,19 @@ export async function DealsToaContent({ xemNoiDung, building, subzone, floor, fl
               {kq.ten}{kq.tenDuAn ? ` (${kq.tenDuAn})` : ""} chưa có nhóm nào đủ 10 căn cùng loại. Căn của {capChu} này được so ở phân khu hay dự án.
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent><BoLocToa nhan="Xem cả danh sách" /></EmptyContent>
+          <EmptyContent className="flex flex-row flex-wrap justify-center gap-2">
+            {kq.phanKhu && (
+              <Button variant="outline" nativeButton={false} render={<Link prefetch={false} href={`/ops/deals?subzone=${encodeURIComponent(kq.phanKhu.id)}`} />}>
+                Xem phân khu {kq.phanKhu.ten}
+              </Button>
+            )}
+            {kq.duAnId && (
+              <Button variant="outline" nativeButton={false} render={<Link prefetch={false} href={`/ops/deals?project=${encodeURIComponent(kq.duAnId)}`} />}>
+                Xem dự án {kq.tenDuAn ?? ""}
+              </Button>
+            )}
+            {!kq.phanKhu && !kq.duAnId && <BoLocToa nhan="Xem cả danh sách" />}
+          </EmptyContent>
         </Empty>
       </div>
     );
