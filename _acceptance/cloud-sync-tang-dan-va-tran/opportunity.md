@@ -3,10 +3,10 @@ schema_version: 1
 slug: cloud-sync-tang-dan-va-tran
 feature: Cloud nhận tin mới trong 1–2′ nhờ đẩy theo updated_at, mỗi lượt có trần thời gian
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # chưa ký — GS 01/12 (trả lời P2-197): không có lời riêng của Mạnh cho HT10; gom Cổng Đáng vào thẻ Cổng Phạm vi, khuyến nghị build (mục 69 câu 4 xếp HT10 vào MSV2, hạn 06/12)
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # Mạnh «duyệt» thẻ Cổng Phạm vi gom Cổng Đáng (Hỏi-1), 01/12
+decided_by: Mạnh
+decided_at: 2026-12-01T17:27:30Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
