@@ -175,7 +175,7 @@ _Avoid_: tin đăng, offer, rao vặt, sale offer
 
 **Trang tin**: Trang chi tiết của một tin rao, code `OfferBody`, slug `/listing/<offer_id>` dùng chung route với listing thuê ngắn hạn. Tin không hiện thì 404 chung câu «Tin này không còn hiện». _Avoid_: trang listing (nghĩa đó là thuê ngắn hạn), trang nguồn.
 
-**Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự, comps.
+**Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự (là nhóm gom «+N tin tương tự» của Căn giá tốt), comps.
 
 **Chưa xác minh**: Nhãn trên thẻ tin rao từ nguồn chưa đối chiếu với nguồn khác; hiện tại là tin từ nhóm cộng đồng. Tin vẫn lên cổng, người xem biết cần tự kiểm. Bấm hoặc rê chuột lên nhãn ra lời giải thích, tên «Tin chưa xác minh»; mục `/methodology#chua-xac-minh`. Thẻ không nhãn không có nghĩa là đã kiểm chứng.
 - Code: `unverified` (cờ trong phản hồi tin rao, thay cho mã nguồn) · RESO: không có, local extension.
@@ -234,10 +234,18 @@ _Avoid_: bí danh SĐT (đó là khoá định danh), số phụ
 **Tài khoản nhiều tên**: Chữ thay tên người đăng khi một tài khoản nguồn mang từ ba tên trở lên, nên không tên nào đáng tin. Tin không có tên thì ghi «Chưa có tên».
 - Code: `sellerManyNames`, `OFFER_MANY_NAMES`
 
-**Căn giá tốt**: Tin rao bán (P1 và P2) mang nhãn hạng giá: giá nằm trong 20% thấp nhất của nhóm so sánh và thấp hơn trung vị nhóm từ 5%, nhóm từ 10 căn (ROADMAP §3 mục 42 Q1–Q3). Nhóm cấp phường mang nhãn «Rẻ trong phường»; nhãn «Giá tốt» chỉ từ cấp dự án trở xuống (CG10). Danh sách ở cổng Ops; bảng hạng chưa có thì danh sách lùi về thước giá cùng phường × loại hình của CG8.
+**Căn giá tốt**: Tin rao bán hay cho thuê (P1 và P2) mang nhãn hạng giá: giá nằm trong 20% thấp nhất của nhóm so sánh và thấp hơn trung vị nhóm từ 5%, nhóm từ 10 căn (ROADMAP §3 mục 42 Q1–Q3). Nhóm cấp phường mang nhãn «Rẻ trong phường»; nhãn «Giá tốt» chỉ từ cấp dự án trở xuống (CG10). Danh sách ở cổng Ops; bảng hạng chưa có thì danh sách lùi về thước giá cùng phường × loại hình của CG8. Trên cổng Invest (CG7) thẻ tin hiện Badge «Giá tốt», dòng «So với N căn ở {dự án} · thấp hơn trung vị X%» và Badge «Chưa xác minh» (đội chưa gọi người bán); tin rẻ hơn trung vị quá 50% không mang nhãn trên Invest, cùng ngưỡng loại của Ops; mục `/methodology#gia-tot`.
 - Code: `deal` · `offer_price_rank.nhan` · RESO: không có — chỉ số nội bộ
 - Slug URL: `deals`
 _Avoid_: deal tốt, kèo
+
+**Chỉ căn giá tốt**: Công tắc trên trang Bán, Cho thuê của cổng Invest, ghi kèm số dòng «Chỉ căn giá tốt (N)»: bật thì danh sách chỉ còn căn giá tốt cấp dự án (sau gom «+N tin tương tự»), các bộ lọc khác vẫn áp, sắp mặc định «Giá tốt nhất» (rẻ hơn trung vị nhiều nhất trước), tin cần xác minh luôn đứng cuối. Khi bật có thêm công tắc «Ẩn tin cần xác minh». Mặc định tắt.
+- Code: `deal` · `hideSuspect` (`OfferFilters`) · `countDealOffers` · query `?deal=1`, `?hide_suspect=1`, `sort=best-deal` · RESO: không có — chỉ số nội bộ
+_Avoid_: lọc deal, chỉ deal
+
+**+N tin tương tự**: Trong chế độ «Chỉ căn giá tốt», các tin giá tốt cùng người bán (băm số điện thoại, không có thì tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ, cùng m² làm tròn gom thành một thẻ đại diện; nút «+N tin tương tự» mở danh sách tối đa 10 tin còn lại (giá, m², «Thấy từ …»), rồi «và M tin khác». Khác «Tin cùng tiêu chí» (tin khác người bán, so cùng phường trên Trang tin).
+- Code: `OfferDeal.similar`, `similarCount` · `DEAL_GROUP` (`lib/offers-public.ts`) · `OFFER_SIMILAR_MAX = 10` · RESO: không có — chỉ số nội bộ
+_Avoid_: tin trùng, tin lặp (chưa chắc là cùng căn)
 
 **Hạng giá**: Vị trí giá của một tin trong nhóm so sánh, tính sẵn ở pipeline cho mọi tin đang rao (bán và thuê): số căn của nhóm, trung vị, p20, phần trăm hạng (0 = rẻ nhất), phần trăm dưới trung vị, nhãn và lý do lùi cấp hay không chấm. Nhóm từ 10 căn có nhãn; 5–9 căn chỉ có số; dưới 5 không chấm.
 - Code: `offer_price_rank` (migration 104) · `pipeline/sql/420_price_rank.sql` · `xep-hang-gia.mjs` · `rank` (API) · RESO: không có — chỉ số nội bộ
@@ -260,7 +268,7 @@ _Avoid_: DQ check, test dữ liệu
 - Code: `dqResult("truthful-coverage", "pass")` (`app/src/lib/dq-checks.ts`) · RESO: không có — chỉ số nội bộ
 _Avoid_: «Đạt» (cho kiểm này), độ phủ đạt
 
-**Tin cần xác minh**: Căn giá tốt rẻ hơn trung vị nhóm so sánh quá 35% — vẫn mang nhãn và vẫn hiện trên danh sách (mỏ neo 14/11 QĐ3: không giấu), đứng sau mọi căn giảm đến 35%, hàng mang nhãn «Cần xác minh»; người vận hành gọi xác minh trước khi tin số. Tin rao có diện tích hay số phòng phi lý không phải tin cần xác minh: chúng không được chấm hạng, lý do `phi-ly:<lý do>`.
+**Tin cần xác minh**: Căn giá tốt rẻ hơn trung vị nhóm so sánh quá 35% — vẫn mang nhãn và vẫn hiện trên danh sách (mỏ neo 14/11 QĐ3: không giấu), đứng sau mọi căn giảm đến 35%, hàng mang nhãn «Cần xác minh»; người vận hành gọi xác minh trước khi tin số. Tin rao có diện tích hay số phòng phi lý không phải tin cần xác minh: chúng không được chấm hạng, lý do `phi-ly:<lý do>`. Trên cổng Invest (CG7) tin mang Badge «Cần xác minh» cạnh «Giá tốt», đứng cuối chế độ «Chỉ căn giá tốt» và ẩn được bằng «Ẩn tin cần xác minh».
 - Code: `suspect` · `can_xac_minh` (`offer_price_rank`) · `NGHI_NGO_PCT = 35` (`app/src/lib/deals-chi-tiet.ts`, `deals.ts` xuất lại) · RESO: không có — chỉ số nội bộ
 - Nhãn số lần đăng: «đăng 1 lần», «đăng n lần» (`repostLabel`)
 _Avoid_: tin nghi ngờ, tin ảo, «mới» (để chỉ tin chưa đăng lại)
@@ -727,6 +735,7 @@ máy thu.
 _Avoid_: nhãn tiếng Việt (`label_vi` — chữ hiển thị của sổ từ vựng, khái niệm khác), ground truth
 
 **Độ tươi**: Thời gian từ lần thu gần nhất của một nguồn; vượt SLO thì `check-freshness.mjs` exit 1.
+- Ghi chú: Ngưỡng đọc từ sổ nguồn: nhịp `cadence_hours`, SLO `slo_hours`; `slo_hours` để trống nghĩa là SLO bằng nhịp (một ngưỡng). S02 có hai ngưỡng (HT48): nhịp 24 giờ đo thị trường mới nhất, cộng 12 giờ ân hạn — quá 36 giờ là «lỡ nhịp»; SLO 8 ngày (192 giờ) đo thị trường cũ nhất của vòng quay — quá là «vòng quay cũ».
 - Code: `freshness (SLO)` · RESO: ≈ ModificationTimestamp
 _Avoid_: freshness
 

@@ -18,7 +18,7 @@ const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@local
 const ROOT = join(import.meta.dirname, "../..");
 const IM = { log() {}, warn() {} };
 
-async function chuaAp084(t, fn) {
+async function chuaAp084(t, fn, { truocXoa } = {}) {
   const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   try {
@@ -36,6 +36,14 @@ async function chuaAp084(t, fn) {
     const { rows: troXa } = await c.query(
       `SELECT o.offer_id FROM sale_offer_records o JOIN xa_dvhc x ON x.id = o.area_id`,
     );
+    // Ca chiều đỏ cấy dữ liệu trong cùng giao dịch, trước khi xoá xã (cần id xã danh bạ còn sống).
+    const cay = truocXoa ? await truocXoa(c) : undefined;
+    // px1-ac10-nhan-tin-trai-tinh: giá trị nguồn ghi (G = goc của nhãn đè) trỏ xã danh bạ — cột đã bị lớp sau dời khỏi xã nên
+    // troXa không thấy, nhưng G vẫn do bản sau 084 ghi. Đọc TRƯỚC khi xoá xã (goc là JSON, không có khoá ngoại giữ nó).
+    const { rows: goXa } = await c.query(
+      `SELECT o.offer_id FROM sale_offer_records o JOIN xa_dvhc x ON x.id = o.field_provenance -> 'area_id' ->> 'goc'
+        WHERE o.area_id IS DISTINCT FROM x.id`,
+    );
     await c.query(`
       UPDATE sale_offer_records o SET area_id = x.parent_id FROM xa_dvhc x WHERE o.area_id = x.id;
       UPDATE listing_records l SET area_id = x.parent_id FROM xa_dvhc x WHERE l.area_id = x.id;
@@ -51,7 +59,7 @@ async function chuaAp084(t, fn) {
               to_regclass('area_aliases') IS NOT NULL AS bang`,
     );
     assert.deepEqual(v, { cot: false, bang: false }, "tiền đề: DB phải ở trạng thái chưa 084");
-    await fn(c, { troXa: new Set(troXa.map((x) => x.offer_id)) });
+    await fn(c, { troXa: new Set(troXa.map((x) => x.offer_id)), goXa: new Set(goXa.map((x) => x.offer_id)), cay });
   } finally {
     await c.query("ROLLBACK").catch(() => {});
     await c.end();
@@ -107,6 +115,39 @@ export async function docGiaTriNguonGhi(c) {
   return { g, de, matGoc };
 }
 
+// px1-ac10-nhan-tin-trai-tinh (GS giao 01/12): sau lượt áp DV5 (143 + 145, 30/11 22:21Z) ca đỏ «lệch 2» — hai tin S03 «lưu
+// vn-hcmc-can-gio · mới null». Hai tin ấy mang nhãn `du-an-trai-tinh` của DV5: G (goc) là phường chữ bài ở tỉnh khác tỉnh dự
+// án, nhóm không khai thị trường; bộ gán trước 084 không tái tạo được giá trị ấy. Tập so gỡ thêm hai lớp, đếm và in từng lớp:
+//   · goXa      — G trỏ xã danh bạ (bản sau 084 ghi) mà cột đã bị lớp sau dời khỏi xã (troXa chỉ thấy cột);
+//   · traiTinh  — tin mang nhãn `du-an-trai-tinh` (DV5): G là giá trị lớp DV5 đã bác vì trái tỉnh dự án.
+// Trần: tổng tin S03 gỡ thêm không quá TRAN_GO_PHAN của tập S03 trước khi gỡ — lớp gỡ phình ra thì ca đỏ nêu số, không lặng
+// lẽ co tập so; sàn SAN_TIN_S03 / SAN_TIN_SO_VOI_G vẫn áp sau khi gỡ. Assert lệch không đổi.
+export const NHAN_TRAI_TINH = "du-an-trai-tinh";
+/** Phần tối đa của tập S03 được gỡ thêm (goXa + traiTinh). Đo 01/12 trên DB máy thu: 32 tin trái tỉnh / 2.784 tin S03 đem so ≈ 1,1%. */
+export const TRAN_GO_PHAN = 0.05;
+
+/** Tin S03 sống mang nhãn trái tỉnh của DV5 ở field_provenance.area_id.nguon. */
+export async function docTinTraiTinh(c) {
+  const { rows } = await c.query(
+    `SELECT offer_id FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL
+       AND field_provenance -> 'area_id' ->> 'nguon' = $1`, [NHAN_TRAI_TINH]);
+  return new Set(rows.map((r) => r.offer_id));
+}
+
+/** Gỡ khỏi tập so: troXa (cột trỏ xã danh bạ, như cũ), goXa, traiTinh — trả tập còn lại và số gỡ từng lớp (S03, S06). */
+export function locTapSo(tin, { troXa, goXa = new Set(), traiTinh = new Set() }) {
+  const lopS03 = (o) => (troXa.has(o) ? "troXa" : goXa.has(o) ? "goXa" : traiTinh.has(o) ? "traiTinh" : null);
+  const go = { troXa: 0, goXa: 0, traiTinh: 0 };
+  const s03 = tin.s03.filter((x) => { const l = lopS03(x.o.offer_id); if (l) go[l] += 1; return !l; });
+  const s06 = tin.s06.filter((x) => { if (troXa.has(x.offer)) { go.troXa += 1; return false; } return true; });
+  const them = go.goXa + go.traiTinh;
+  const tran = Math.floor(tin.s03.length * TRAN_GO_PHAN);
+  if (them > tran) {
+    throw new Error(`PX1-AC-10 gỡ thêm ${them} tin S03 (goXa ${go.goXa} · traiTinh ${go.traiTinh}) vượt trần ${tran} = ${TRAN_GO_PHAN * 100}% của ${tin.s03.length}`);
+  }
+  return { tin: { ...tin, s03, s06 }, go, tran };
+}
+
 /** So tin S06 với cột (như cũ) và tin S03 với G; tập so rỗng hay dưới sàn là lỗi, không phải xanh. */
 export function soVoiNguonGhi(tin, g, bc, { san = 0, sanG = 0 } = {}) {
   const soTin = tin.s06.length + tin.s03.length;
@@ -118,18 +159,20 @@ export function soVoiNguonGhi(tin, g, bc, { san = 0, sanG = 0 } = {}) {
   return { lech: doiChung({ ...tin, s03 }, bc), soTin, soG };
 }
 
-test("PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi", (t) => chuaAp084(t, async (c, { troXa }) => {
-  const tin = await docTinNoi(c);
-  // Tin mà khu lưu do bản sau 084 ghi (trỏ xã danh bạ, đã gỡ ở chuaAp084) không có giá trị «trước 084» để so.
-  const s06 = tin.s06.length, s03 = tin.s03.length;
-  tin.s06 = tin.s06.filter((x) => !troXa.has(x.offer));
-  tin.s03 = tin.s03.filter((x) => !troXa.has(x.o.offer_id));
-  assert.ok(s06 + s03 - tin.s06.length - tin.s03.length <= troXa.size, "chỉ được bỏ tin đã trỏ xã danh bạ");
+test("PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi", (t) => chuaAp084(t, async (c, { troXa, goXa }) => {
+  const tinDu = await docTinNoi(c);
+  // Tin mà khu lưu do bản sau 084 ghi (cột trỏ xã danh bạ, đã gỡ ở chuaAp084; hay G trỏ xã danh bạ) và tin mang nhãn trái
+  // tỉnh của DV5 không có giá trị «trước 084» để so — gỡ, đếm từng lớp, chịu trần (locTapSo).
+  const traiTinh = await docTinTraiTinh(c);
+  const { tin, go, tran } = locTapSo(tinDu, { troXa, goXa, traiTinh });
+  assert.ok(tinDu.s06.length + tinDu.s03.length - tin.s06.length - tin.s03.length <= troXa.size + goXa.size + traiTinh.size,
+    "chỉ được bỏ tin trỏ xã danh bạ (cột hay G) hoặc mang nhãn trái tỉnh");
   const { g, de, matGoc } = await docGiaTriNguonGhi(c);
   assert.deepEqual(matGoc.slice(0, 10), [], `PX1-AC-10 nhãn đè thiếu goc ở ${matGoc.length} tin`);
   const bc = await dungBoiCanh(c);
   const { lech, soTin, soG } = soVoiNguonGhi(tin, g, bc, { san: SAN_TIN_S03, sanG: SAN_TIN_SO_VOI_G });
   console.log(`# PX1-AC-10 đem so: S06 ${tin.s06.length} · S03 ${tin.s03.length} (trong đó ${soG} so với giá trị nguồn ghi vì cột bị lớp sau đè) · tin trỏ xã danh bạ đã gỡ, không so ${troXa.size} · cột bị đè toàn bộ S03 sống theo nhãn ${JSON.stringify(de)}`);
+  console.log(`# PX1-AC-10 gỡ khỏi tập so: cột trỏ xã danh bạ ${go.troXa} · G trỏ xã danh bạ ${go.goXa} · nhãn ${NHAN_TRAI_TINH} ${go.traiTinh} · trần gỡ thêm ${tran}`);
   assert.ok(soTin > 0);
   assert.deepEqual(lech.slice(0, 10), [], `PX1-AC-10 lệch ${lech.length}`);
   // Đối soát: so với cột như cũ thì mọi tin lệch đều là tin có cột bị đè — không tin nào lệch vì lý do khác bị G che.
@@ -165,6 +208,69 @@ test("PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên ch�
   // Lỗi cũ: so với cột sau khi lớp sau đè (bỏ G) thì lệch ở các tin có cột bị đè. Tập bị đè phải đủ sàn — rỗng là thước chết.
   assert.ok(soG >= SAN_TIN_SO_VOI_G, `PX1-AC-10 chiều đỏ: tập so với G ${soG} dưới sàn ${SAN_TIN_SO_VOI_G} — phép thử bỏ G không còn nghĩa`);
   assert.ok(doiChung(tin, bc).length > 0, "PX1-AC-10 chiều đỏ: bỏ G mà không lệch — ca không còn phân biệt cột bị đè");
+}));
+
+// px1-ac10-nhan-tin-trai-tinh chiều đỏ: cấy trong giao dịch một tin có G trỏ xã danh bạ (trước khi xoá xã) và một tin mang
+// nhãn trái tỉnh với G ở tỉnh khác; bỏ lớp gỡ tương ứng thì lệch nêu đúng tin cấy, có lớp gỡ thì tin cấy rời tập so và được đếm;
+// lớp gỡ phình quá trần thì ném nêu số.
+/** Một tin S03 sống, một bài có trong stg, cột không phải xã danh bạ, chưa có nhãn đè (không khoá v), bỏ qua tin trong `tru`. */
+async function chonTinS03(c, tru = []) {
+  const { rows: [r] } = await c.query(
+    `SELECT o.offer_id, o.area_id FROM sale_offer_records o
+       JOIN stg_zalo_posts p ON p.post_id::text = o.post_ids[1]::text
+       JOIN areas a ON a.id = o.area_id AND a.meta->>'source' = 'osm-phuong'
+      WHERE o.source = 'S03' AND o.retired_at IS NULL AND cardinality(o.post_ids) = 1
+        AND NOT coalesce(o.field_provenance -> 'area_id' ? 'v', false) AND NOT (o.offer_id = ANY($1::text[]))
+      ORDER BY o.offer_id LIMIT 1`, [tru]);
+  return r;
+}
+const nhanDe = (v, goc, nguon) => ({ v, goc, nguon, method: "registry_inherit", tier: "inferred" });
+async function datNhan(c, offerId, nhan) {
+  await c.query(`UPDATE sale_offer_records SET field_provenance = jsonb_set(coalesce(field_provenance, '{}'::jsonb), '{area_id}', $2::jsonb)
+                  WHERE offer_id = $1`, [offerId, JSON.stringify(nhan)]);
+}
+
+test("PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném", (t) => chuaAp084(t, async (c, { troXa, goXa, cay }) => {
+  // Tin cấy G = xã danh bạ (chuaAp084 đã đọc goXa sau khi cấy).
+  assert.ok(goXa.has(cay.x), `PX1-AC-10 chiều đỏ: goXa không thấy tin cấy G trỏ xã danh bạ ${cay.x}`);
+  // Tin cấy nhãn trái tỉnh: G là một phường ở tỉnh khác tỉnh của cột.
+  const y = await chonTinS03(c, [cay.x]);
+  assert.ok(y, "PX1-AC-10 chiều đỏ: bản chép không có tin S03 để cấy nhãn trái tỉnh");
+  const { rows: [khac] } = await c.query(
+    `SELECT a.id FROM areas a, areas b WHERE b.id = $1 AND a.region_type = 'submarket' AND a.meta->>'source' = 'osm-phuong'
+        AND a.parent_id IS DISTINCT FROM b.parent_id ORDER BY a.id LIMIT 1`, [y.area_id]);
+  await datNhan(c, y.offer_id, nhanDe(y.area_id, khac.id, NHAN_TRAI_TINH));
+  const tinDu = await docTinNoi(c);
+  const { g } = await docGiaTriNguonGhi(c);
+  const traiTinh = await docTinTraiTinh(c);
+  assert.ok(traiTinh.has(y.offer_id), "PX1-AC-10 chiều đỏ: docTinTraiTinh không thấy tin cấy nhãn trái tỉnh");
+  const bc = await dungBoiCanh(c);
+  const lechCua = (r, id) => r.lech.filter((l) => l.startsWith(`S03 ${id}:`));
+  // Bỏ lớp goXa: tin cấy vào tập so, G là xã đã xoá — bộ gán trước 084 không ra được → lệch nêu đúng tin.
+  const khongGoXa = soVoiNguonGhi(locTapSo(tinDu, { troXa, traiTinh }).tin, g, bc);
+  assert.deepEqual(lechCua(khongGoXa, cay.x).map((l) => l.split(" · ")[0]), [`S03 ${cay.x}: lưu ${cay.xa}`],
+    "PX1-AC-10 chiều đỏ: bỏ lớp goXa mà tin G trỏ xã danh bạ không lệch");
+  // Bỏ lớp traiTinh: lệch nêu đúng tin cấy nhãn trái tỉnh với G ở tỉnh khác.
+  const khongTraiTinh = soVoiNguonGhi(locTapSo(tinDu, { troXa, goXa }).tin, g, bc);
+  assert.deepEqual(lechCua(khongTraiTinh, y.offer_id).map((l) => l.split(" · ")[0]), [`S03 ${y.offer_id}: lưu ${khac.id}`],
+    "PX1-AC-10 chiều đỏ: bỏ lớp traiTinh mà tin nhãn trái tỉnh không lệch");
+  // Đủ ba lớp: hai tin cấy rời tập so, được đếm.
+  const du = locTapSo(tinDu, { troXa, goXa, traiTinh });
+  const r = soVoiNguonGhi(du.tin, g, bc);
+  assert.deepEqual([...lechCua(r, cay.x), ...lechCua(r, y.offer_id)], [], "PX1-AC-10: tin cấy vẫn trong tập so khi đủ lớp gỡ");
+  assert.ok(du.go.goXa >= 1 && du.go.traiTinh >= 1, `PX1-AC-10: số gỡ không đếm tin cấy (${JSON.stringify(du.go)})`);
+  // Trần: coi mọi tin S03 là trái tỉnh thì ném nêu số.
+  const tatCa = new Set(tinDu.s03.map((x) => x.o.offer_id));
+  assert.throws(() => locTapSo(tinDu, { troXa, goXa, traiTinh: tatCa }), /PX1-AC-10 gỡ thêm \d+ tin S03 .* vượt trần \d+/);
+}, {
+  truocXoa: async (c) => {
+    const x = await chonTinS03(c);
+    assert.ok(x, "PX1-AC-10 chiều đỏ: bản chép không có tin S03 để cấy G trỏ xã danh bạ");
+    const { rows: [xa] } = await c.query(`SELECT id FROM areas WHERE meta->>'source' = 'dvhc' ORDER BY id LIMIT 1`);
+    assert.ok(xa, "PX1-AC-10 chiều đỏ: bản chép không có xã danh bạ để cấy");
+    await datNhan(c, x.offer_id, nhanDe(x.area_id, xa.id, "du-an"));
+    return { x: x.offer_id, xa: xa.id };
+  },
 }));
 
 test("PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính", (t) => chuaAp084(t, async (c) => {

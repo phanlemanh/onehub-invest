@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: data-api-test-khong-troi-theo-gio
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dapi_ktg
+    paths: [data-api/test/listings-tham-so.test.ts]
+    expected: "exit 0; ca «PB20-DB đóng băng dải sát mốc 45 ngày» xanh và chạy trước ca PB20-AC-1: dời mọi tin sale_offers có now() - 45 ngày ≤ last_seen < now() - 45 ngày + 6 giờ tới now() - 45 ngày + 12 giờ, in số tin đã dời; dải còn 0 tin (thông điệp ghim khi đỏ «PB20 đóng băng mốc 45 ngày hỏng: <n> tin còn sát mốc»); quan hệ trước/sau: số tin trước mốc, số tin trong cửa sổ và băm (offer_id, last_seen) của tin ngoài dải không đổi («PB20 đóng băng đổi tin ngoài dải: <số đo>»); tệp từ chối chạy ngoài DB tên chứa _suite_ trước khi định nghĩa ca nào; ba ca PB20-AC-1, PB20-AC-2, PB20-AC-3 xanh, ma trận 22, 18, 14 ô giữ nguyên, ô kẹp so trọn tập qua mọi trang"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.dapi_ktg_pha
+    paths: [data-api/test/listings-tham-so.test.ts, _acceptance/data-api-test-khong-troi-theo-gio/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 5 ô; bốn ô cấy 1200 tin sát mốc; cây nguồn không đổi»; cu: PB20-AC-2 đỏ «trọn tập khác trọn tập của 0»; moi: ca PB20-DB, PB20-AC-1, PB20-AC-2, PB20-AC-3 xanh và số tin đã dời ≥ 1100; bo-dong-bang: PB20-AC-2 đỏ «trọn tập khác trọn tập của 0»; bo-can-duoi: PB20-DB đỏ «PB20 đóng băng đổi tin ngoài dải»; khoa-db: thoát khác 0 với «PB20 từ chối chạy», 0 ca chạy; số tin cấy mỗi ô cấy = 1200; thiếu tin để cấy → thoát 2 gọi tên ô"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dapi_ktg_all
+    paths: [data-api/**]
+    expected: "exit 0; mọi test data-api (test/*.test.ts, --test-concurrency=1) xanh ở cả hai lượt liền, mỗi lượt một DB thử; gồm ca PB20-DB và PB20-AC-2; không ca nào bị bỏ qua"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.dapi_ktg_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi, đều trong ranh giới; khoá config chỉ dapi_ktg*; data-api/src không đổi; typecheck data-api thoát 0»; chiều đỏ cùng lượt: cấy data-api/src/routes/listings.ts vào danh sách tệp → «KTG NGOÀI PHẠM VI: data-api/src/routes/listings.ts»; cấy khoá executors.test.khac_ktg → «KTG khoá config ngoài phạm vi: khac_ktg»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

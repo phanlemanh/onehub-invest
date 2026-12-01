@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ap122NeuThieu } from "../../scripts/lib/so-nguon-122.mjs";
 
 export const MIGRATION_047 = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "db", "migrations", "047_vong_doi_nguon.sql");
 
@@ -43,6 +44,8 @@ export const DAU = "vd-thu";
 /** Ảnh chụp public để chứng không ca nào chạm nó: cột hai bảng, hàm/trigger/ràng buộc của lược đồ public, số dòng
  * ops_audit mang dấu fixture. */
 export async function chupPublic(admin) {
+  // HT48: test khác chạy song song áp 122/140 lên public của bản chép DB thử; áp trước khi chụp để hai lần chụp cùng một sổ.
+  await ap122NeuThieu(admin);
   const q = async (sql) => (await admin.query(sql)).rows;
   return {
     cot: await q(`SELECT table_name, column_name, is_nullable, column_default FROM information_schema.columns

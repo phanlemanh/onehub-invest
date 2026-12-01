@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Bộ test của data-api thôi đỏ ngẫu nhiên theo giờ chạy: trước khi so hai lượt quét trọn tập tin, test dời các tin nằm sát mốc 45 ngày vào sâu trong cửa sổ trên DB thử, nên không tin nào rơi ra giữa hai lượt quét. Người chấm không còn mất một vòng vì ca chập chờn.",
+  "analyst_plain": "Mọi phép đo đều phân biệt được: tệp test cũ đỏ trên cùng 1.200 tin cấy sát mốc, tệp mới xanh."
+}
