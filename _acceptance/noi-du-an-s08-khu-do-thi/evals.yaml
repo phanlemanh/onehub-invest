@@ -48,7 +48,7 @@ evals:
     cmd: config:executors.script.dn1_nap
     layer: backend-effect
     paths: [db/migrations/074_*.sql, _acceptance/noi-du-an-s08-khu-do-thi/probes/nap.mjs]
-    expected: "exit 0; 'ok doi chung: truoc 074 ma ocp khong co trong areas', 'ok area_ids ocp1', 'ok area_ids ocp2 ocp3', 'ok moi ma ocp co trong areas', 'ok ten nut khong con Vu Yen', 'ok area_ids nut khac khong doi', 'ok khong ma cong doc area_ids'."
+    expected: "exit 0; 'ok doi chung: truoc 074 ma ocp khong co trong areas', 'ok area_ids ocp1', 'ok area_ids ocp2 ocp3', 'ok moi ma ocp co trong areas', 'ok ten nut khong con Vu Yen', 'ok area_ids nut khac khong doi', 'ok chi tep cho phep doc area_ids' (danh sách hai tệp, lời Mạnh 29/11 N1-130), 'ok doi chung: tep doc area_ids ngoai danh sach bi bat'. Đối chứng trước 074 trên fixture probe tự dựng trong DB thử (GS 29/11)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -56,7 +56,7 @@ evals:
     cmd: config:executors.script.dn1_kin
     layer: backend-effect
     paths: [pipeline/sync-cloud.mjs, pipeline/noi-du-an-s08.mjs, _acceptance/noi-du-an-s08-khu-do-thi/probes/kin.mjs]
-    expected: "exit 0; 'ok tap ten s08 bang so du an' (không rỗng), 'ok chi ba tep nhac bang', 'ok bang khong trong danh sach sync', 'ok tep bang noi bi git bo qua', 'ok diff va ho so khong co ten s08', 'ok dau ra lenh khong co ten', 'ok dau ra lenh khong co ma' (nhánh lành và nhánh lỗi). Luật quét: casefold, bỏ dấu, bỏ hậu tố trong ngoặc và _CT, _TT; biên từ; danh sách miễn trừ khai trước cho tên trùng nút công khai đã có trong kho trước vòng này. Chiều đỏ: 'ok doi chung: dong co ten bi bat', 'ok doi chung: them bang vao danh sach sync bi bat'. Báo bằng số, không in tên."
+    expected: "exit 0; 'ok tap ten s08 bang so du an' (không rỗng), 'ok bang khong trong danh sach sync', 'ok tep bang noi bi git bo qua', 'ok diff va ho so khong co ten s08', 'ok dau ra lenh khong co ten', 'ok dau ra lenh khong co ma' (nhánh lành và nhánh lỗi). Luật quét: casefold, bỏ dấu, bỏ hậu tố trong ngoặc và _CT, _TT; biên từ; danh sách miễn trừ khai trước cho tên trùng nút công khai đã có trong kho trước vòng này. Chiều đỏ: 'ok doi chung: dong co ten bi bat', 'ok doi chung: them bang vao danh sach sync bi bat'. Báo bằng số, không in tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -64,7 +64,7 @@ evals:
     cmd: config:executors.script.dn1_nap
     layer: backend-effect
     paths: [pipeline/mappings.yaml, _acceptance/noi-du-an-s08-khu-do-thi/probes/nap.mjs]
-    expected: "exit 0; 'ok mappings co project_id', 'ok mappings co project_name', 'ok mappings noi qua s08_project_links', 'ok mappings chi local', 'ok oneinvest khong doi' (băm asset_nodes và trạng thái có bảng s08_project_links lấy trước bước đầu và sau bước cuối của cùng lượt). Chiều đỏ: 'ok doi chung: tro vao oneinvest bi tu choi', 'ok doi chung: mappings thieu truong bi bat'."
+    expected: "exit 0; 'ok mappings co project_id', 'ok mappings co project_name', 'ok mappings noi qua s08_project_links', 'ok mappings S08 cong khai', 'ok mappings S08 tang A' (mục 38, lời Mạnh 29/11 N1-130), 'ok oneinvest khong doi' (băm asset_nodes và trạng thái có bảng s08_project_links lấy trước bước đầu và sau bước cuối của cùng lượt). Chiều đỏ: 'ok doi chung: tro vao oneinvest bi tu choi', 'ok doi chung: mappings thieu truong bi bat'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-2

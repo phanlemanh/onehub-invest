@@ -1,0 +1,8 @@
+# Probe ngoài vòng NB13 r1 (không tính vào verdict NB13) — chạy trên M5 tại 2e47eb222d66d983b73dd7c4b499e72ea40f4c8c
+# lệnh: bash _acceptance/ghi-tam-do-sau-co-han/probes/cham.sh AC-2  (probe đột biến của NB10; chuỗi đích «const docLap = xet?.docLap ?? false;»)
+# kết quả: khớp kỳ vọng — mã nguyên xanh, đột biến «bỏ kiểm phiếu độc lập» đỏ đúng thông điệp
+xanh AC-2 trên mã thật: tests 1, skipped 0
+đỏ đúng AC-2 «bỏ kiểm phiếu độc lập»: AC-2 tin B (lời nhắc mang đáp án) route corroborated
+đỏ đúng AC-2 «bỏ dấu danh sách toà»: AC-2 tin C (danh sách toà) route corroborated
+bash _acceptance/ghi-tam-do-sau-co-han/probes/cham.sh AC-2  1.92s user 0.68s system 16% cpu 15.463 total
+exit=0

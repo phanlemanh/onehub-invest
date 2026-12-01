@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import type pg from "pg";
 
 import type { ContextResult } from "../src/agents/context-resolver.js";
-import { parseEnrichOutput } from "../src/agents/enrich-text.js";
+import { buildEnrichInput, parseEnrichOutput } from "../src/agents/enrich-text.js";
 import { runEnrich, giaoDichSavepoint, type GiaoDich, type LlmFn, type ResolveFn } from "../src/enrich/run.js";
 import { dongTongKet, maThoat, type DemLuot } from "../src/enrich/tong-ket.js";
 import { withTx, insertOffer } from "./helpers/db.js";
@@ -37,12 +37,14 @@ type KieuLlm = "ok" | "loi" | "rac";
 /** Stub LLM theo hàng đợi (thứ tự gọi = thứ tự tin); ghi độ sâu giao dịch lúc được gọi. */
 function llmTheo(kieu: KieuLlm[], doSau: () => number, thay: number[]): LlmFn {
   let i = 0;
-  return async () => {
+  return async (text, cx) => {
     thay.push(doSau());
     const k = kieu[i++] ?? "ok";
     if (k === "loi") return { result: null, model: "qwen27b", tracePath: null, loi: "APICallError" };
     if (k === "rac") return { result: null, model: "qwen27b", tracePath: "traces/t.jsonl" };
-    return { result: LLM_OK, model: "qwen27b", tracePath: "traces/t.jsonl" };
+    // Lời nhắc sạch (không mang đáp án của luật) — phiếu độc lập, đường corroborated áp ghi tạm như đường áp cũ (NB10).
+    // NB13 dời theo mã (29/11): lời nhắc là lời nhắc thật của bộ dựng (như agent/scripts/enrich-run.ts), chứa nguyên văn chữ tin.
+    return { result: LLM_OK, model: "qwen27b", tracePath: "traces/t.jsonl", prompt: buildEnrichInput(text, cx) };
   };
 }
 
@@ -246,8 +248,8 @@ test("EC-AC-3 ma trận LLM × ghi", async () => {
     await voiDotBien<{ maThoat: typeof maThoat }, void>(
       "tong-ket.ts",
       [
-        "  if (d.loiGhi.length > 0) return 2;\n  if (d.llmGoi > 0 && 2 * hong(d) >= d.llmGoi) return 3;",
-        "  if (d.llmGoi > 0 && 2 * hong(d) >= d.llmGoi) return 3;\n  if (d.loiGhi.length > 0) return 2;",
+        "  if (d.loiGhi.length > 0) return 2;\n  if (d.hetTran) return 4;\n  if (d.llmGoi > 0 && 2 * hong(d) >= d.llmGoi) return 3;",
+        "  if (d.llmGoi > 0 && 2 * hong(d) >= d.llmGoi) return 3;\n  if (d.loiGhi.length > 0) return 2;\n  if (d.hetTran) return 4;",
       ],
       async (m) => assert.throws(() => kiemMaTran(o, m.maThoat), /chết LLM che lỗi ghi/),
     );
