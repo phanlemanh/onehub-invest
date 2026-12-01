@@ -50,7 +50,13 @@ evals:
     criterion: AC-7
     executor: ui-check
     layer: ui-observed
-    paths: ["app/src/components/ops/data-flow/**", "app/src/lib/data-flow-queries.ts", "app/tests/fixtures/data-flow-ro-quang-cao.json"]
+    paths: ["app/src/components/ops/data-flow/**", "app/src/lib/data-flow-queries.ts", "app/tests/fixtures/data-flow-ro-quang-cao.json", "pipeline/scripts/gt8-ui-seed.mjs"]
+    steps:
+      - "Bản chạy (chạy nền, giữ tới khi chấm xong): bash db/db-thu.sh oneinvest_suite_gt8_ui --chay-trong bash -c 'node pipeline/scripts/gt8-ui-seed.mjs && node scripts/dev-ops-account.mjs && cd app && npm run dev -- -p 3460' — cụm PostGIS dùng một lần, khối data-flow là fixture do 600 sinh. Không lên thì FAIL «bản chạy :3460 không lên». Đăng nhập /login ở http://localhost:3460 bằng email, mật khẩu trong .claude/ops-test-account.json; không in mật khẩu"
+      - "1280 px sáng: /ops/data-flow?window=all, chọn nguồn S03 nếu trang có bộ chọn → evidence/E8-step1.png; ghi tên và số của nút «Rổ hàng, quảng cáo» và nút «Đọc thành Yêu cầu» trên Sankey (đọc từ chữ trang hay chú thích nút), so với basket + ad và inquiry của sources[S03] trong app/tests/fixtures/data-flow-ro-quang-cao.json"
+      - "Rê chuột lên nút «Rổ hàng, quảng cáo» → evidence/E8-step2.png, ghi chữ gợi ý; ghi số ô «Đọc được» và so với readable + inquiry của fixture (không cộng rổ, quảng cáo)"
+      - "Vùng «Chặng theo ngày»: rê chuột lên ngày có bài → evidence/E8-step3.png, ghi số «Rổ hàng, quảng cáo» của ngày ấy trong chú thích và so với basket + ad của days[S03] trong fixture"
+      - "1280 px tối (prefers-color-scheme: dark): /ops/data-flow?window=all → evidence/E8-step4.png; ghi nút và chú giải «Rổ hàng, quảng cáo» đọc được"
     expected: "Mở /ops/data-flow (đăng nhập tài khoản ops thử) trên khối data-flow do 600 sinh (fixture AC-6 nạp vào bản chép DB thử hay chế độ fixture của trang): thấy nút «Rổ hàng, quảng cáo» cạnh «Đọc thành Yêu cầu» mang số khớp khối; số theo ngày hiện cùng chỗ Yêu cầu; ảnh chụp sáng/tối."
   - id: E9
     criterion: AC-8
