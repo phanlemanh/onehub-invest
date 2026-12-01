@@ -97,11 +97,11 @@ await page.goto(BASE + "/tai-khoan/danh-muc-dau-tu-bds", { timeout: 45000 });
 await page.waitForLoadState("load").catch(() => {});
 const phien = await page.evaluate(async ({ tenCookie }) => {
   const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
-  const h = ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {};
+  const h = ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {};
   const r = await fetch("/api/v2/users/me", { credentials: "same-origin", headers: h });
   let j = null; try { j = await r.json(); } catch {}
   return { status: r.status, code: j && j.code };
-});
+}, { tenCookie: CK });
 if (phien.status !== 200 || phien.code !== 0) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-phien", status: phien.status }) + "\\n"); process.exit(4); }
 
 // loại hình theo cặp (dự án, khu) — tối đa 15 cặp/lượt để trần lời
@@ -111,7 +111,7 @@ for (const k of cap) {
   const [proj, khu] = k.split("|");
   const r = await page.evaluate(async ({ proj, khu, tenCookie }) => {
     const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
-    const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
+    const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {}) };
     const ra = {};
     for (const f of ["heightType", "propertyType"]) {
       const res = await fetch("/api/v2/properties-mngt/aggregate-fields", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ fields: [f], maxBuckets: 10, addresses: [{ projectAlias: proj, areaClusterAlias: khu }] }) });
@@ -149,7 +149,7 @@ for (const u of lam) {
     try {
       r = await page.evaluate(async ({ proj, khu, unit, ht, pt, tenCookie }) => {
         const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
-        const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
+        const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {}) };
         const res = await fetch("/api/v2/portfolios/property-prepare", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ projectAlias: proj, areaClusterAlias: khu, unitNumber: unit, heightTypes: [ht], propertyTypes: [pt] }) });
         let j = null; try { j = await res.json().catch(() => null); } catch {}
         return { status: res.status, j };

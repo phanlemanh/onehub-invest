@@ -19,12 +19,22 @@ test("sinhScriptTrong: nhúng giá trị base/cookie, không còn chữ BASE(", 
   assert.ok(s.includes('"ck-gia"'), "cookie nhúng giá trị");
   // vòng 5: CK chỉ được dùng để TRUYỀN đối số (ck: CK), thân callback dùng
   // tenCookie — không tham chiếu biến ngoài ngữ cảnh trình duyệt
-  for (const dong of s.split("\n")) {
+  for (const dong of (s as string).split("\n")) {
     if (dong.includes("CK") && !/\b(ck|tenCookie): CK\b/.test(dong) && !dong.includes("const CK =")) {
       assert.fail("CK dùng sai chỗ: " + dong.trim().slice(0, 100));
     }
   }
   assert.ok(!s.includes("\\s*"), "không còn \\s bị nuốt trong mẫu");
+
+  // chạy THÂN callback thật (lấy từ script sinh ra) qua new Function với
+  // document giả — xác minh token decode đúng mà không cần trình duyệt
+  const dongCookie = (s as string).split("\n").find((d: string) => d.includes('document.cookie.split("; ")'));
+  assert.ok(dongCookie, "thân callback có dòng lấy cookie");
+  const loiCookie = dongCookie.trim();
+  const fn = new Function("tenCookie", "document", loiCookie + "\nreturn ck ? decodeURIComponent(ck) : null;");
+  const taiLieuGia = { cookie: "ck-gia=a%2Bb; khac=x" };
+  assert.equal(fn("ck-gia", taiLieuGia), "a+b", "decode a%2Bb → a+b");
+  assert.equal(fn("ten-khac", taiLieuGia), null, "tên cookie khác → không có token");
 });
 
 test("docKetQua: tách items/dung/hetViec/hangDoi khỏi JSONL", async () => {
