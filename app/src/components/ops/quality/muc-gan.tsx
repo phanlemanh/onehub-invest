@@ -10,7 +10,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { dongMucGan, loaiCoTin, type MucGan as MucGanData, NGUON_MUC_GAN, NHAN_MUC_GAN, TAT } from "@/lib/do-hang-ngay"
-import { fmtInt, fmtVnDate, vnDayStart } from "@/lib/format"
+import { fmtInt, fmtPct, fmtVnDate, vnDayStart } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
 import { BangMucGan, tenVung } from "./muc-gan-bang"
@@ -21,6 +21,9 @@ import { BangMucGan, tenVung } from "./muc-gan-bang"
  */
 
 const MO_TA = "Mỗi tin một ô — mức sâu nhất gắn được vào danh bạ. Cảnh báo khi tỉ lệ gắn tới một mức trở xuống tụt từ 5 điểm so với trung bình 7 ngày."
+
+/** Số điểm phần trăm, một chữ số thập phân, dấu phẩy kiểu Việt (cùng bộ định dạng với phần trăm). */
+const diem = (x: number) => fmtPct(x / 100).replace(/\s*%$/, "")
 
 const tenLoai = (l: string) => (l === TAT ? "Tất cả loại" : (LABELS_VI.property_type as Record<string, string>)[l] ?? l)
 
@@ -107,7 +110,7 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
               <ul className="flex flex-col gap-1">
                 {canhBao.slice(0, 8).map((c) => (
                   <li key={`${c.vung}|${c.loai}|${c.muc}`} className="tabular-nums">
-                    {c.nguon} · {tenVung(c.vung, areaNames)} · {tenLoai(c.loai)} — {NHAN_MUC_GAN[c.muc]} trở xuống {c.hom_nay.toLocaleString("vi-VN")}% (TB 7 ngày {c.tb7.toLocaleString("vi-VN")}%, −{c.giam.toLocaleString("vi-VN")} điểm)
+                    {c.nguon} · {tenVung(c.vung, areaNames)} · {tenLoai(c.loai)} — {NHAN_MUC_GAN[c.muc]} trở xuống {fmtPct(c.hom_nay / 100)} (trung bình 7 ngày {fmtPct(c.tb7 / 100)}, −{diem(c.giam)} điểm)
                   </li>
                 ))}
                 {canhBao.length > 8 ? <li>và {fmtInt(canhBao.length - 8)} ô khác</li> : null}
