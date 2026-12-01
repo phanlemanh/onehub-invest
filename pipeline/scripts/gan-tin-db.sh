@@ -2,13 +2,33 @@
 # gan-tin-db.sh — hồ sơ gan-tin-len-cloud (VT1): E1, E8 trên bản chép DB dùng một lần, không chạm DB nguồn.
 #   dem   E1: chép, áp 148, `do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu` (chỉ đọc trên bản chép); xoá bản chép khi xong
 #   kho   E8: chép, áp 148, `do-gan-tin-cloud.mjs --kho-doi-chieu` (lượt khô, không gọi cloud); xoá bản chép khi xong
-# Nguồn chép: $VT1_NGUON (mặc định oneinvest — Mac mini; M5 dùng VT1_NGUON=oneinvest_may_thu, GS 02/12). Nguồn oneinvest đi qua
+# Nguồn chép: xem chon_nguon dưới (VT1_NGUON → tệp vai máy → oneinvest). Nguồn oneinvest đi qua
 # db/db-thu.sh như cũ; nguồn khác chép bằng pg_dump cùng cờ với db-thu.sh. Khuôn CG11_NGUON (gia-tot-toa-db.sh).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-NGUON="${VT1_NGUON:-oneinvest}"
-che_do="${1:?dùng: gan-tin-db.sh <dem|kho>}"
+che_do="${1:?dùng: gan-tin-db.sh <dem|kho|chon-nguon>}"
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
+
+# Chọn nguồn chép (GS 02/12, đề xuất M5.chấm-1 — tác tử chấm không nhận biến môi trường của phiên):
+#   1. VT1_NGUON có thì dùng;
+#   2. không thì đọc tệp vai máy (HAI_MAY_ENV, mặc định ~/.config/onehub/hai-may.env): VAI=may-phat-trien và DB oneinvest_may_thu
+#      tồn tại → oneinvest_may_thu;
+#   3. còn lại → oneinvest (Mac mini).
+# VT1_CO_DB_THU (0|1) chỉ cho test thay phép dò DB.
+co_db_may_thu() {
+  if [ -n "${VT1_CO_DB_THU:-}" ]; then [ "$VT1_CO_DB_THU" = 1 ]; return; fi
+  "${DX[@]}" psql -U oneinvest -h localhost -At -d postgres -c "SELECT 1 FROM pg_database WHERE datname = 'oneinvest_may_thu'" 2>/dev/null | grep -q 1
+}
+chon_nguon() {
+  if [ -n "${VT1_NGUON:-}" ]; then echo "$VT1_NGUON env"; return; fi
+  local tep="${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" vai=""
+  [ -f "$tep" ] && vai=$(sed -n 's/^VAI=//p' "$tep" | tail -1 | tr -d "\"' ")
+  if [ "$vai" = may-phat-trien ] && co_db_may_thu; then echo "oneinvest_may_thu vai-may"; return; fi
+  echo "oneinvest mac-dinh"
+}
+read -r NGUON NGUON_TU < <(chon_nguon)
+echo "gan-tin-db: nguồn chép $NGUON (từ $NGUON_TU)"
+[ "$che_do" = chon-nguon ] && exit 0
 
 chep() {
   local ten="$1"
@@ -29,7 +49,7 @@ chep() {
 case "$che_do" in
   dem) TEN=oneinvest_p2_vt1_dem; CO=(--chi-may-thu --doi-chieu) ;;
   kho) TEN=oneinvest_p2_vt1_kho; CO=(--kho-doi-chieu) ;;
-  *) echo "gan-tin-db.sh: chế độ lạ «$che_do» (dem|kho)"; exit 2 ;;
+  *) echo "gan-tin-db.sh: chế độ lạ «$che_do» (dem|kho|chon-nguon)"; exit 2 ;;
 esac
 export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$TEN"
 trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/dev/null 2>&1 || echo "gan-tin-db: chưa xoá được $TEN"' EXIT
