@@ -73,7 +73,8 @@ try {
   for (const [k, v] of Object.entries(t)) {
     const a = trungVi(v.cu), b = trungVi(v.moi), d = (b - a) / a;
     ra.push(`| ${k} | ${a.toFixed(0)} | ${b.toFixed(0)} | ${(d * 100).toFixed(1)}% |`);
-    if (d > 0.2) lech.push(`${k} chậm ${(d * 100).toFixed(1)}% (> 20%)`);
+    // Trần lối A (Hỏi-2): chậm hơn 056 không quá 60% VÀ không quá 1,5 s mỗi câu.
+    if (d > 0.6 || b - a > 1500) lech.push(`${k} chậm ${(d * 100).toFixed(1)}%, +${(b - a).toFixed(0)} ms (trần 60% và 1500 ms)`);
   }
   ra.push("", `Băm định nghĩa trước áp ${hTruoc} · sau tệp lùi ${hSau}`);
 } finally {

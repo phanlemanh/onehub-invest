@@ -40,7 +40,7 @@ về B0. Chỉ máy thu, không cloud.
 - AC-6 (cross-layer): Given DB máy thu, dưới khoá s4, `lock_timeout` và `statement_timeout`, When áp 146, chạy 610 rồi áp tệp lùi
   trong một giao dịch rồi ROLLBACK, Then số đơn vị về B0 và số tin S03 đủ lõi theo luật mới khớp câu đếm độc lập theo bảng giá trị
   `region_type` (đo 01/12: 56 đơn vị, 56 tin S03; S05, S06 không đổi), định nghĩa hàm sau tệp lùi giống hệt trước khi áp, trung vị ba
-  lần đo xen kẽ của 610, `data_level_units()` và câu đơn vị DO1 không chậm hơn bản 056 quá 20%; số in vào
+  lần đo xen kẽ của 610, `data_level_units()` và câu đơn vị DO1 không chậm hơn bản 056 quá 60% và quá 1,5 giây mỗi câu (việc chạy đêm, không ai ngồi chờ; Mạnh duyệt sửa 2026-12-01, lối A); số in vào
   `ap-may-thu/so-chay-thu.md`.
 - AC-7 (cross-layer): Given bản chép DB máy thu đã áp 146, When so `offer_core_complete` từng tin với đoạn COMPLETE của 600 và với
   `levelOf` của app trên phiếu tin, Then ba bên khớp từng tin (lệch 0); với thân 056 thì tin chỉ tới tỉnh lệch (đối chứng không xảy ra
