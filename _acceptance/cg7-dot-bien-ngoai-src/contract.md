@@ -23,7 +23,8 @@ Hàng nhỏ CG7b do giám sát giao 01/12 (không có hàng lộ trình). `app/t
 ## Criteria
 
 - AC-1: Given tệp test CG7 chạy trọn (gồm mọi ca đột biến), When quét `app/src` và `app/tests` (trừ đúng `app/tests/_cg7-mut`)
-  mỗi 20 ms suốt lượt và so với ảnh chụp trước lượt, Then không đường dẫn lạ nào (bất kể tên) từng xuất hiện; cùng phép quét
+  mỗi 20 ms suốt lượt và so với ảnh chụp trước lượt, Then không đường dẫn lạ KHÔNG ẨN nào (bất kể tên) từng xuất hiện — đường ẩn
+  (một đoạn bắt đầu bằng «.») là tệp tạm của test khác chạy song song, các bộ quét của kho đã chịu được; cùng phép quét
   chạy trên bản test của `d8cd6079d` (trước sửa) bắt được ít nhất một đường lạ tên `cg7-mut-*`.
 - AC-2: Given tệp test CG7 sau sửa, When chạy, Then 22/22 ca xanh, gồm mọi ca đột biến (mỗi ca vẫn khẳng định bản sao đã đổi và
   bản sao làm ca đỏ) — sức đột biến không giảm.
