@@ -5,9 +5,9 @@
  *
  * Điểm khuôn giữ nguyên từ bản thu: payload nguyên văn {code,data,meta}; item
  * rỗng vẫn ghi; TRANG ĐÁNH TỪ 0; nhịp qua ctx.rateLimit; 403/429 → ném lỗi
- * tiền tố «CHAN-<mã>:» (CLI ánh xạ mã thoát); 5xx/mạng thử lại 3 lần
+ * tiền tố «CHAN-<mã>:» (cli.ts ánh xạ thoát 45); 5xx/mạng thử lại 3 lần
  * (5s/15s/30s) rồi ghi meta.loi đi tiếp. Khoá một-bộ-một-lúc do CLI giữ
- * (khoa-thu), collector không tự khoá.
+ * Khoá một-bộ-một-lúc tự giữ trong stateDir.
  *
  * Cấu hình tầng A (env local, không default trong code — luật 5):
  *   S09_CHANNEL_BASE   — gốc API kênh S09 (TRỌN tiền tố)
@@ -75,10 +75,32 @@ export function docDanhSachDuAn(tsvPath: string): { id: string }[] {
 }
 
 import fs from "node:fs";
+import { join } from "node:path";
+import { statSync, utimesSync, unlinkSync } from "node:fs";
+
+// Khoá một-bộ-một-lúc trong stateDir (cùng API kênh S09 với lượt khác — nợ zk-2811-4)
+function layKhoa(stateDir: string): void {
+  const f = join(stateDir, "s09-quy-can.khoa");
+  if (fs.existsSync(f)) {
+    const tuoiPhut = (Date.now() - fs.statSync(f).mtimeMs) / 60000;
+    if (tuoiPhut < 30) throw new Error(`S09 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút) — một-bộ-một-lúc`);
+  }
+  fs.writeFileSync(f, JSON.stringify({ script: "s09-quy-can", startedAt: new Date().toISOString() }));
+}
+function beatKhoa(stateDir: string): void {
+  const f = join(stateDir, "s09-quy-can.khoa");
+  if (fs.existsSync(f)) fs.utimesSync(f, new Date(), new Date());
+}
+function traKhoa(stateDir: string): void {
+  const f = join(stateDir, "s09-quy-can.khoa");
+  if (fs.existsSync(f)) fs.unlinkSync(f);
+}
 
 export const s09QuyCan: Collector = {
-  id: "s09-quy-can",
+  id: "s09-danh-ba", // khớp bộ nạp import-s09-danh-ba (đòi đúng nguồn này)
+  schemaVersion: 16, // kind quy-can thuộc DC v16
   description: "S09 — quỹ căn theo dự án (endpoint kênh S09, POST, trang từ 0)",
+  // Khoá một-bộ-một-lúc tự giữ trong collect() qua stateDir (như s10/s16).
   requestsPerSecond: 1 / NHAP_MS * 1000, // một lời mỗi ~3 s
   async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {
     const ch = CH();
@@ -91,6 +113,7 @@ export const s09QuyCan: Collector = {
     if (!ep.trim() || !mau.includes("<id>")) {
       throw new Error("thiếu env S09_EP_INVENTORIES / S09_EP_BODY_MAU (mẫu body có chỗ <id>) — cấu hình local");
     }
+    layKhoa(ctx.paths.stateDir);
     const duAn = docDanhSachDuAn(tsv);
     ctx.log(`${duAn.length} dự án · trần ${gioiHan ?? "không"}`);
     const items: RawItem[] = [];
@@ -103,6 +126,7 @@ export const s09QuyCan: Collector = {
       let trang = 0, daLay = 0, tong = 0;
       while (true) {
         if (gioiHan && soLuoc >= gioiHan) break;
+        beatKhoa(ctx.paths.stateDir);
         await ctx.rateLimit.take();
         const r = await goiMotLan(ch, `${ep}?page=${trang}&size=${SIZE}`,
           mau.replace("<id>", JSON.stringify(d.id)), AbortSignal.timeout(20_000), ctx);
@@ -132,6 +156,10 @@ export const s09QuyCan: Collector = {
       ],
     };
     void loiNguon; void biChan;
+    traKhoa(ctx.paths.stateDir);
     return { items, coverage };
   },
 };
+// tra khoá sau collect — bọc quanh bằng Proxy gọi cuối: đơn giản hơn, gọi tra ngay sau vòng
+// (collect trả xong là khoá mở; scheduler chỉ còn ghi snapshot)
+

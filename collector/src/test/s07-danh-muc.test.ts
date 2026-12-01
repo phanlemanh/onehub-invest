@@ -31,10 +31,11 @@ test("bộ chạy giả thoát 5 (bị chặn) → notes mang lý do, items rỗ
   process.env.S07_EGO_CMD = gia;
   process.env.S07_FAKE_EXIT = "5";
   const { s07DanhMuc } = await import(GOC.href);
-  const { items, coverage } = await s07DanhMuc.collect(ctxGia(thu) as never);
-  assert.equal(items.length, 0, "items rỗng — raw do bộ chạy tự ghi");
-  assert.ok(coverage.notes.some((n: string) => /exit 5/.test(n)), coverage.notes.join(" | "));
-  assert.equal(coverage.failed, 1);
+  await assert.rejects(
+    () => s07DanhMuc.collect(ctxGia(thu) as never),
+    (e: any) => e.SKIP_RONG === true && /exit 5/.test(e.message) && /không sinh snapshot rỗng/.test(e.message),
+    "ném SKIP_RONG — không sinh snapshot rỗng",
+  );
   const con = (await import("node:fs")).readdirSync(tmpdir()).filter((f) => f.startsWith("s07-wrapper-"));
   assert.equal(con.length, 0, "wrapper đã dọn");
   await rm(thu, { recursive: true, force: true });
@@ -52,9 +53,10 @@ test("bộ chạy giả thoát 3 (đang nghỉ) → không tính failed", async 
   process.env.S07_EGO_CMD = gia;
   process.env.S07_FAKE_EXIT = "3";
   const { s07DanhMuc } = await import(GOC.href);
-  const { coverage } = await s07DanhMuc.collect(ctxGia(thu) as never);
-  assert.equal(coverage.failed, 0);
-  assert.ok(coverage.notes.some((n: string) => /đang nghỉ cooldown/.test(n)));
+  await assert.rejects(
+    () => s07DanhMuc.collect(ctxGia(thu) as never),
+    (e: any) => /đang nghỉ cooldown/.test(String(e?.message ?? "")) && e.SKIP_RONG === true,
+  );
   await rm(thu, { recursive: true, force: true });
   delete process.env.S07_STATE_DIR;
   delete process.env.S07_EGO_CMD;

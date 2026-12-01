@@ -62,13 +62,11 @@ export const s07DanhMuc: Collector = {
     const ghiChu = [`ego exit ${ma}: ${chuoi}`];
     if (ma === 5) ghiChu.push("đã nghỉ 24h theo luật 2811-11; lượt kế sau khi hết cooldown");
     if (ma === 3) ghiChu.push("đang cooldown — lượt kế sau khi hết");
-    return {
-      items: [],
-      coverage: {
-        discovered: 0, captured: 0, failed: ma === 1 || ma === 5 ? 1 : 0,
-        methods: { "danh-ba-cong-khai-http": 0 },
-        notes: ghiChu,
-      },
-    };
+    // 0112-2 vòng 2: NÉM để scheduler giữ '.partial' — không sinh snapshot 0-item
+    // cạnh snapshot bộ chạy tự ghi (đúng loại thư mục rỗng 1711-1(b) chặn).
+    throw Object.assign(
+      new Error(`S07 ${chuoi} — raw do bộ chạy tự ghi, không sinh snapshot rỗng`),
+      { SKIP_RONG: true, maThoat: ma },
+    );
   },
 };

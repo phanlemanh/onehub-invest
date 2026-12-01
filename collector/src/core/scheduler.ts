@@ -51,7 +51,10 @@ export async function runCollector(opts: RunOptions): Promise<void> {
   // 2510-32: writer chiếm '.<id>.partial' ngay trong constructor (2510-8 v3)
   // nên phải tạo SAU hai chỗ dừng sớm — không thì mỗi lượt skip để lại một
   // thư mục '.partial' rỗng vĩnh viễn.
-  const writer = new SnapshotWriter(snapshotRoot, city.id, collector.id);
+  const writer = new SnapshotWriter(
+    snapshotRoot, city.id, collector.id,
+    collector.schemaVersion ? { schemaVersion: collector.schemaVersion } : undefined,
+  );
   log("start");
   try {
     const { items, coverage } = await collector.collect({

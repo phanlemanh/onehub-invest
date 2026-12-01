@@ -41,7 +41,7 @@ test("s09-quy-can: quét trang từ 0 tới đủ total, payload nguyên văn, i
     return new Response(JSON.stringify({ code: 200, data: [], meta: { total: 0 } }), { status: 200 });
   }) as typeof fetch;
 
-  const ctx = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: "/tmp", stateDir: "/tmp" } };
+  const ctx = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
   try {
     const { items, coverage } = await s09QuyCan.collect(ctx as never);
     assert.equal(cacLoiGoi[0].includes("page=0"), true, "trang đầu là 0");
@@ -67,7 +67,7 @@ test("s09-quy-can: 403 → ném tiền tố CHAN-403 (CLI ánh xạ mã thoát)"
   const { s09QuyCan } = await import(GOC.href);
   const origFetch = globalThis.fetch;
   globalThis.fetch = (async () => new Response("blocked", { status: 403 })) as typeof fetch;
-  const ctx = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: "/tmp", stateDir: "/tmp" } };
+  const ctx = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
   try {
     await assert.rejects(() => s09QuyCan.collect(ctx as never), /CHAN-403/);
   } finally {
