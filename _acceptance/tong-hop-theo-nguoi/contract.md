@@ -42,7 +42,7 @@ và không có khu, dự án, giá, tuần, điểm. Lộ trình ghi T2; máy su
   inferred`, `method = e1_rule` và các thành phần; không cột hay thành phần nào mang khu hay dự án cố định.
 - AC-7 (cross-layer): Given đã tổng hợp một lượt, When chạy lại cùng `as_of` trên cùng dữ liệu, Then mọi cột của hai bảng trừ
   `run_id` không đổi (băm theo `party_key`); bước giữ khoá tư vấn `tong-hop-nguoi`, lỗi giữa chừng thì lùi trọn (người đọc không
-  thấy bảng rỗng); DB chưa áp migration thì in `CHUA-AP-<NNN>`, thoát 0, không ghi.
+  thấy bảng rỗng); DB chưa áp migration thì in `CHUA-AP-151`, thoát 0, không ghi.
 - AC-8 (cross-layer): Given job đêm `refresh-bait-gap.mjs`, When chạy, Then bước tổng hợp chạy SAU khi danh bạ Người commit, trong
   giao dịch riêng; bước tổng hợp lỗi thì job thoát khác 0 nêu tên bước và danh bạ Người không bị lùi.
 - AC-9 (cross-layer): Given DB máy thu (chỉ đọc), When `node pipeline/lib/tong-hop-nguoi.mjs --doi-chieu`, Then câu `SELECT` của
@@ -100,5 +100,5 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 
 ## Notes
 
-- Viết mã chỉ sau khi NG0 gộp (GS 01/12). Số migration do GS cấp. Vùng thêm ngoài hàng: `pipeline/lib/tong-hop-nguoi.mjs`,
-  `pipeline/refresh-bait-gap.mjs` (chỗ gọi), `db/migrations/<NNN>_party_activity_stats.sql`, `pipeline/tests/tong-hop-nguoi*.itest.mjs`.
+- Viết mã chỉ sau khi NG0 gộp (GS 01/12). Migration số 151 (GS cấp 01/12). Vùng thêm ngoài hàng: `pipeline/lib/tong-hop-nguoi.mjs`,
+  `pipeline/refresh-bait-gap.mjs` (chỗ gọi), `db/migrations/151_party_activity_stats.sql`, `pipeline/tests/tong-hop-nguoi*.itest.mjs`.

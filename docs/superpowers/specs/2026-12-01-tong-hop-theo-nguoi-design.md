@@ -85,11 +85,11 @@ Ba trạng thái thiếu dữ liệu: NULL = «chưa biết» (không khu, khôn
 
 - `pipeline/sql/430_party_activity_stats.sql`: hai câu `SELECT` thuần (tham số `$1` = mốc lượt), không ghi.
 - `pipeline/lib/tong-hop-nguoi.mjs`: `buocTongHopNguoi(c, { asOf, runId })` — một giao dịch, khoá tư vấn `hashtext('tong-hop-nguoi')`,
-  `DELETE` trọn hai bảng rồi `INSERT … SELECT` từ 430 (như `xep-hang-gia`); DB chưa áp migration thì in `CHUA-AP-<NNN>`, không ghi;
+  `DELETE` trọn hai bảng rồi `INSERT … SELECT` từ 430 (như `xep-hang-gia`); DB chưa áp migration thì in `CHUA-AP-151`, không ghi;
   trả số dòng.
 - Gọi: `pipeline/refresh-bait-gap.mjs` `main()` sau `buocDem` (Người đã commit), giao dịch riêng như `buocVatTheDem`; lỗi thì
   job đỏ gọi tên bước, không lùi Người.
-- Migration `db/migrations/<NNN>_party_activity_stats.sql` (số do GS cấp): hai bảng, chỉ local, không FK tới `parties` (bảng tính lại
+- Migration `db/migrations/151_party_activity_stats.sql` (GS cấp số 151): hai bảng, chỉ local, không FK tới `parties` (bảng tính lại
   trọn mỗi lượt).
 - CLI: `node pipeline/lib/tong-hop-nguoi.mjs [--thu] [--doi-chieu [--bang] [--thu-pha]]` — `--thu` ROLLBACK; `--doi-chieu` chỉ đọc:
   so `SELECT` của 430 với đếm độc lập trên toàn DB, in số ô lệch, và neo số dòng vào số người cuối đếm thẳng từ `parties`, tỉ lệ khoá
