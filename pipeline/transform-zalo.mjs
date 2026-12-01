@@ -1057,7 +1057,9 @@ export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau 
   return nguon;
 }
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null } = {}) {
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers } = {}) {
+  // GT8: `nhanBai` gắn nhãn bài trước khi gom (tim → Yêu cầu; ro, quang-cao → không thành tin). Test tiêm để đo chiều đỏ;
+  // `ghiTin` thay writeOffers CHỈ cho test trên client giả (AC-3) — đường chạy thật dùng writeOffers.
   // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
@@ -1106,7 +1108,13 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
   const baiYeuCau = []; // PL46: bài mà bước loại tin xếp nguồn «yeu-cau» — thước AC-7 đếm trên đầu ra này
+  let baiRo = 0, baiQuangCao = 0;
   for (const { p, pr, chu } of docBai) {
+    // GT8: nhãn bài TRƯỚC suy loại và gom. Bài tìm (kể cả có chữ «bán/thuê») về Yêu cầu; rổ hàng, bảng giá quảng cáo không
+    // thành tin rao một căn — tin cũ dựng từ chúng nghỉ `het_trong_luot` ở lượt này (PL14), không xoá.
+    const nhan = nhanBai(chu);
+    if (nhan === "tim") { pr.kind = null; nguon.push("yeu-cau"); baiYeuCau.push(p.post_id); nFail++; continue; }
+    if (nhan === "ro" || nhan === "quang-cao") { nguon.push(nhan); if (nhan === "ro") baiRo++; else baiQuangCao++; continue; }
     const nguonBai = suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
       luatYeuCau, luatPl43, suyLoaiTin });
     nguon.push(nguonBai);
@@ -1139,6 +1147,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   console.log(`giá phi lý (không thành offer): ${JSON.stringify(loaiGiaPhiLy)}`);
   const nguonLoai = demNguonLoai(nguon);
   console.log(`loại tin theo nguồn: ${JSON.stringify(nguonLoai)}`);
+  console.log(`bài không thành tin (GT8): rổ ${baiRo} · quảng cáo ${baiQuangCao}`);
 
   // ---- Bước 4: gom repost theo khoá nội dung (repostKey); offer_id cấp ở bước 5 ----
   const dedup = new Map();
@@ -1292,7 +1301,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       `ô bỏ ${JSON.stringify(oBo)}`);
   }
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
-  const { reconcile } = await writeOffers(client, "S03", rows, {
+  const { reconcile } = await ghiTin(client, "S03", rows, {
     assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe],
   });
   if (coTang) {
@@ -1306,7 +1315,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
-  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
+  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_ro: baiRo, bai_quang_cao: baiQuangCao, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
 }
 
 /** Thị trường có phường và danh sách phường của chúng, để đối chiếu tên phường trong chữ bài. */

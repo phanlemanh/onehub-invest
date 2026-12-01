@@ -85,3 +85,63 @@ test("AC-2 chiều đỏ: băm lệch → thoát 2 gọi tên tệp", { skip: co
   assert.throws(() => kiemBam(GOC, path.join(tam, "bam.json")), (e) => e.maThoat === 2 && e.message.includes(TEP_VAO[0]));
   assert.throws(() => kiemBam(GOC, path.join(tam, "vang.json")), (e) => e.maThoat === 2 && /VANG TEP/.test(e.message));
 });
+
+// AC-3 (E3): runTransformZalo trên client giả — chỉ bài một căn thành tin. Không chạm DB.
+import { runTransformZalo } from "../transform-zalo.mjs";
+
+const LO_NAM_BAI = [
+  { id: "gt8-mot-can", nhan: null },
+  { id: "gt8-ro", nhan: "ro" },
+  { id: "gt8-quang-cao", nhan: "quang-cao" },
+  { id: "gt8-tim-co-ban", nhan: "tim" },
+  { id: "gt8-tim-khong-loai", nhan: "tim" },
+];
+const CHU_LO = {
+  "gt8-mot-can": MA_TRAN.find((c) => c.ten === "mot-can-thuong").chu,
+  "gt8-ro": MA_TRAN.find((c) => c.ten === "ro-dong-liet-ke").chu,
+  "gt8-quang-cao": MA_TRAN.find((c) => c.ten === "quang-cao-khoang").chu,
+  "gt8-tim-co-ban": MA_TRAN.find((c) => c.ten === "bai-tim-co-chu-ban").chu,
+  "gt8-tim-khong-loai": MA_TRAN.find((c) => c.ten === "tim-thue").chu,
+};
+
+/** Client giả: trả bài cho câu nạp staging; câu kiểm lược đồ trả «chưa áp» để transform bỏ các bước phụ; mọi câu khác rỗng. */
+function clientGia() {
+  const posts = LO_NAM_BAI.map(({ id }) => ({ post_id: id, snapshot_id: "gt8", agent_id: "openclaw-hook", text: CHU_LO[id],
+    posted_at: new Date("2026-11-20T08:00:00Z"), group_name: "Nhóm thử GT8", author_hash: "h", sender_name: "A", sender_id: `u-${id}`, conversation_id: "gt8-g1" }));
+  const SAI = new Proxy({}, { get: (_, k) => (k === "then" ? undefined : false) });
+  return { query: async (sql) => {
+    const s = typeof sql === "string" ? sql : sql.text;
+    if (/FROM stg_zalo_posts/.test(s) && /DISTINCT ON/.test(s)) return { rows: posts, rowCount: posts.length };
+    if (/^\s*(INSERT|UPDATE|DELETE)/i.test(s) && !/RETURNING/i.test(s)) return { rows: [], rowCount: 0 };
+    if (/EXISTS|AS ok|to_regclass|bool_or|coalesce\(|count\(/i.test(s) && !/GROUP BY/i.test(s)) return { rows: [SAI], rowCount: 1 };
+    return { rows: [], rowCount: 0 };
+  } };
+}
+
+async function chayLo(opts = {}) {
+  let ghi = [];
+  const log = [];
+  const goc = console.log;
+  console.log = (...a) => log.push(a.join(" "));
+  try {
+    const kq = await runTransformZalo(clientGia(), { ...opts, ghiTin: async (_c, _s, rows) => { ghi = rows; return { reconcile: {} }; }, ganSo: async () => {} });
+    return { kq, tinTu: ghi.flatMap((r) => r.post_ids), log };
+  } finally { console.log = goc; }
+}
+
+test("AC-3 lô năm bài: chỉ bài một căn thành tin; rổ, quảng cáo đếm riêng; bài tìm về Yêu cầu", async () => {
+  for (const b of LO_NAM_BAI) assert.equal(nhanBaiS03(chuDocS03(CHU_LO[b.id])), b.nhan, `nhãn ${b.id}`);
+  const { kq, tinTu, log } = await chayLo();
+  assert.deepEqual(tinTu, ["gt8-mot-can"]);
+  assert.equal(kq.bai_ro, 1);
+  assert.equal(kq.bai_quang_cao, 1);
+  assert.ok(kq.bai_yeu_cau.includes("gt8-tim-co-ban"), "bài tìm có chữ «bán» phải vào bai_yeu_cau");
+  assert.ok(kq.bai_yeu_cau.includes("gt8-tim-khong-loai"));
+  assert.ok(log.some((l) => l.includes("rổ 1 · quảng cáo 1")), "thiếu dòng log «rổ 1 · quảng cáo 1»");
+});
+
+test("AC-3 chiều đỏ: tắt bước nhãn (nhanBai trả null) → rổ thành tin", async () => {
+  const { tinTu } = await chayLo({ nhanBai: () => null });
+  assert.ok(tinTu.includes("gt8-ro"), "rổ thành tin — đối chứng: không có bước nhãn thì rổ phải thành tin");
+  assert.notDeepEqual(tinTu, ["gt8-mot-can"]);
+});
