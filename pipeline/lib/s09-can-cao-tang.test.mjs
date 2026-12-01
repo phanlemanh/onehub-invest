@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { tachMaCanS09, khoaCan } from "./s09-can-cao-tang.mjs";
+import { soS16 } from "./s09-can-cao-tang-mau.mjs";
 
 const TEP = fileURLToPath(new URL("./s09-can-cao-tang.mjs", import.meta.url));
 
@@ -68,4 +69,25 @@ test("chiều đỏ: tách ở dấu tách ĐẦU thay vì cuối → ô «toà 
 test("chiều đỏ: bỏ đọc tầng trong mã, luôn lấy tầng của item → ô «mã ghi tầng khác tầng item» đỏ", async () => {
   const do_ = await oDoSauDotBien("/* DOT-BIEN:tang-tu-ma */ TANG.test(doan)", "/* DOT-BIEN:tang-tu-ma */ false");
   assert.ok(do_.includes("mã ghi tầng khác tầng item"), `ô đỏ: ${do_.join(", ")}`);
+});
+
+// ---- Bàn đo E10 (mẫu năm khuôn): số căn phía S16 — cặp hai chiều (DA43, lượt dò M5 01/12 ba_doan 21/40) ----
+
+const b0m = (s) => String(s ?? "").trim().toUpperCase().replace(/^0+(?=[0-9A-Z])/, "");
+const catTheoDau = (ma16) => b0m(String(ma16).slice(String(ma16).indexOf("/") + 1).trim().split(/[-._\s]/).at(-1));
+
+test("viết liền AA99999 (khuôn dinh-lien) → trục, khớp số S09 AA9.99.99", () => {
+  const s09 = b0m("SA1.12.05".split(/[._]/).at(-1));
+  assert.equal(soS16("du-an-x/SA11205"), s09, "số S16 viết liền phải bằng số S09");
+  // Chiều đỏ: luật cắt theo dấu cũ trên cùng mã ra cả cụm — chính lỗi ba_doan 21/40.
+  assert.notEqual(catTheoDau("du-an-x/SA11205"), s09, "luật cũ phải lệch trên mã viết liền (đối chứng)");
+});
+
+test("mã có dấu tách giữ kết quả như luật cũ", () => {
+  for (const m of ["d/A1.12.05", "d/A01-12-05", "d/SA112.05"]) assert.equal(soS16(m), catTheoDau(m), m);
+});
+
+test("không khớp khuôn nào → đoạn sau dấu tách cuối; không có dấu → cả mã", () => {
+  assert.equal(soS16("d/KHONG KHUON 07"), "7");
+  assert.equal(soS16("d/XYZ"), "XYZ");
 });

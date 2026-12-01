@@ -25,6 +25,8 @@ import pg from "pg";
 import { GOC, MAY_CHU, apTep } from "./db-thu-dbv.mjs";
 import { dung, KHU_MAC_DINH } from "../danh-ba-vat-the.mjs";
 import { docDauVaoCan } from "../lib/s09-can-cao-tang.mjs";
+// Số căn phía S16 của mẫu năm khuôn — bộ tách riêng của bàn đo, bước căn không dùng nó (lượt dò M5 01/12, ba_doan).
+import { soS16 } from "../lib/s09-can-cao-tang-mau.mjs";
 
 const arg = (t, m = null) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : m; };
 const co = (t) => process.argv.includes(t);
@@ -303,16 +305,23 @@ const demTap = async (ten) => {
   return r ? Object.values(r[0] ?? {})[0] : null;
 };
 // Ô tương đương: câu cũ và câu mới trên cùng tập con (hai dự án ≤ 5.000 căn vào; căn hai khoá: các toà của hai dự án đó), so từng dòng.
+// trung_ve_mot_can: câu cũ tương quan từng dòng quá 300 s cả trên tập con hai dự án (lượt dò M5 01/12) → tập con riêng MỘT dự án
+// ≤ 1.000 căn vào (dự án lớn nhất dưới trần), cùng câu so.
+const TAP_NHO = new Set(["trung_ve_mot_can"]);
 async function soTuongDuong() {
   const da = ((await chay("tap_con_du_an", `SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 5000 ORDER BY count(*) DESC, 1 LIMIT 2`)) ?? [])
     .map((r) => r.du_an_id);
+  const daNho = ((await chay("tap_con_du_an_nho", `SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 1000 ORDER BY count(*) DESC, 1 LIMIT 1`)) ?? [])
+    .map((r) => r.du_an_id);
   const bk = ((await chay("tap_con_toa", `SELECT DISTINCT x.bk FROM ${CAN} x WHERE x.du_an_id = ANY($1) AND x.bk IS NOT NULL`, [da])) ?? []).map((r) => r.bk);
   for (const [ten, cap] of Object.entries(CAP)) {
-    const [loc, a] = ten === "can_hai_khoa" ? ["AND u.building_key = ANY($1)", [bk]] : ["AND x.du_an_id = ANY($1)", [da]];
+    const tap = TAP_NHO.has(ten) ? daNho : da;
+    const [loc, a] = ten === "can_hai_khoa" ? ["AND u.building_key = ANY($1)", [bk]] : ["AND x.du_an_id = ANY($1)", [tap]];
     const lay = async (vai) => { const r = await chay(`${ten} ${vai} (tập con)`, cap[vai](loc), a, { bam: vai === "moi" }); return r && r.map((x) => String(x[cap.k ?? "k"])).sort(); };
     const cu = await lay("cu"), moi = await lay("moi");
     const bang = !!cu && !!moi && cu.length === moi.length && cu.every((v, i) => v === moi[i]);
-    o(`${ten} câu cũ = câu mới (tập con ${da.length} dự án, ${bk.length} toà)`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang);
+    const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà` : TAP_NHO.has(ten) ? `${tap.length} dự án ≤ 1.000 căn` : `${tap.length} dự án`;
+    o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang);
   }
 }
 
@@ -393,7 +402,7 @@ async function doMau() {
     let sai = 0;
     for (const r of l) {
       const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
-      const so16 = b0(String(r.ma16).slice(String(r.ma16).indexOf("/") + 1).trim().split(/[-._\s]/).at(-1));
+      const so16 = soS16(r.ma16);
       const tangDung = r.tang16 == null || b0(r.tang_ten) === b0(r.tang16);
       if (so09 !== so16 || !tangDung) {
         sai++;
