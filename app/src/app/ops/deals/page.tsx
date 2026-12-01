@@ -171,7 +171,8 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
           description={`Căn rẻ trong chính ${building ? "toà" : "phân khu"}: so với căn cùng ${building ? "toà" : "phân khu"}, cùng loại (và cùng số phòng ngủ khi đủ căn). Tầng chỉ để lọc, không chia nhóm so sánh.`}
         />
         <RegionError what="danh sách căn">
-          <Suspense fallback={<DealsSkeleton />}>
+          {/* Khoá riêng: ca CG3-AC-7 đột biến khung tải của danh sách theo trang bằng chuỗi «fallback={<DealsSkeleton />}» — phải duy nhất. */}
+          <Suspense key="toa" fallback={<DealsSkeleton />}>
             <DealsToaContent xemNoiDung={xemNoiDung} building={building} subzone={subzone}
               floor={floor === "sai" ? null : floor} floorSai={floor === "sai"} />
           </Suspense>
