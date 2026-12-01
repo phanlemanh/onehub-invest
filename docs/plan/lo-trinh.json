@@ -37,10 +37,14 @@
       "loai": "phat-hanh",
       "dot": "chin-moc-3011",
       "hang": [
+        "VT0",
         "CG7",
+        "HG1",
+        "VT1",
         "PL37",
         "CG16",
-        "CG19"
+        "CG19",
+        "CG22"
       ],
       "ghi_chu": "30/11: Invest 0; máy thu có ≈ 4.170 tin nhãn giá tốt cấp dự án (S03 1.680, S06 2.487). Đích: số tin nhãn giá tốt trên /vn/** bằng số đã đồng bộ lên cloud. Chưa chốt đích khi chưa đếm được offer_price_rank trên cloud. CG7 (T3) qua Cổng 1.5 và làm thêm hai việc hiển thị: tin «Cần xác minh» (22%) xếp cuối, tin cùng người cùng dự án cùng cỡ gom một dòng «+N tin tương tự». Làm trước MS3, MS4, trên M5. Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)."
     },
@@ -61,7 +65,8 @@
         "GCQ2",
         "GT10",
         "DA14",
-        "PL13"
+        "PL13",
+        "S3D1"
       ],
       "ghi_chu": "15/11: 0 tin gắn toà (53% tin S03 có ghi toà trong chữ). Đích đề xuất từ 50% tin căn hộ S03, chốt ở Cổng Phạm vi của PL20. Thay mốc MN2. Lát L5 rồi L6. Lát L4 (danh bạ toà cho các dự án còn lại, mã căn S16; nhóm l04-danh-ba-toa) mở khi có dãy rảnh, không chặn mốc: tin S03 đã có dự án nằm gần hết ở hai dự án đã có toà. ĐỔI ĐÍCH 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69), câu 3 = A): ô 1 = tin căn hộ S03 có toà HOẶC phân khu (30/11: 54,4%; toà thuần 37,0%), ô 2 = tin có hạng cấp toà hoặc phân khu, đích từ 50% số tin ở ô 1; tầng là bộ lọc, chỉ đếm (trần 10,3%). Thứ tự: CG11 → GCH1 (Grand Park 32,8% toà) → DA75 bí danh toà (Smart City 474 tin 0 khớp; H2, E1, E2) → PL18 → GCQ1 → GCQ2 → GT10; PL13 cuối. DA14 (trang đo mức gắn, hồ sơ đang mở) ở lại mốc, không chặn đích. Ra khỏi mốc: ZC9 (làn ZCode), GT8 (sang MS4), CG12, SV2, GC2 (sang MS5c), ON21 (sổ nhóm Ops)."
     },
@@ -79,7 +84,8 @@
         "GT2",
         "GT4",
         "GT7",
-        "HD2"
+        "HD2",
+        "HD18"
       ],
       "ghi_chu": "15/11: ô «gom cụm» của S03 là 0. Lát L7. 30/11: vẫn 0 / 9.394. Thêm thước thứ hai: số dòng lặp căn trong danh sách giá tốt của MS5a (≤ 217 / 1.680). Làm sau HT32 và sau khi Mạnh đã xem MS5a. Thứ tự GT8 → GT5 → GT6 → GT0 → GT2; GT4, GT7 song song; HD2 ký trong lượt ký gom."
     },
@@ -100,7 +106,9 @@
         "DA10",
         "DA19",
         "DA11",
+        "KT1",
         "DA13",
+        "VT2",
         "NH2"
       ],
       "ghi_chu": "Tách từ MS5 ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Sau MS3. Thước: số trang dự án trên Invest có thông tin nguồn (30/11: 0). DAZ1, DA3, DN2 vào mốc vì DA10, DA11, DA19 đứng trên chúng. DN4 là ghi cloud, cần lời riêng của Mạnh khi tới bước. NH2 song song."
@@ -115,6 +123,7 @@
         "CG14",
         "GC2",
         "GC3",
+        "TS1",
         "CG12",
         "SV2",
         "AC1",
@@ -149,7 +158,8 @@
         "HT27",
         "ZC7",
         "TVN1",
-        "FR1"
+        "FR1",
+        "VH1b"
       ],
       "ghi_chu": "Tách từ MSV ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Thước: thời gian từ lúc nguồn đứt tới khi người nhận được báo, tái hiện sự cố 13/11; điều kiện xong của VH1 là issue mở trong 35′. Bốn hàng đã xong: VHZ1, GA1, KV1 (hồ sơ go-kev-khoi-hook-s03), ZC6 (hồ sơ hook-zalo-spool). Thêm HT48, HT49, HT27 cùng họ «hỏng mà không báo» (S02 hỏng 30 đêm 29/10–27/11). Chạy song song từ nay."
     },
@@ -179,6 +189,7 @@
       "hang": [
         "PB17",
         "PB12",
+        "API1",
         "PB13",
         "PB14",
         "PB15",
@@ -4206,7 +4217,7 @@
         "pipeline/mappings.yaml",
         "pipeline/lib"
       ],
-      "ghi_chu": "Dãy A (nền phát biểu), sau DA2 vì cùng sửa trigger field_assertions. Danh sách field: báo cáo 09/11 mục (f), gồm BuildingId, ShortTermRentalAllowedYN, LeaseRestrictionsYN, CertificateOfOccupancyYN, ParcelNumber, Zoning, CommonInterest, AssociationName cùng các field ưu tiên 1–2 của docs/research/danh-ba-du-an-0811.md §9.4; bỏ BalconyDirection (dùng direction_faces của GN1), dùng FoundationArea thay BuildingFootprintArea. Số migration giám sát cấp.",
+      "ghi_chu": "Dãy A (nền phát biểu), sau DA2 vì cùng sửa trigger field_assertions. Danh sách field: báo cáo 09/11 mục (f), gồm BuildingId, ShortTermRentalAllowedYN, LeaseRestrictionsYN, CertificateOfOccupancyYN, ParcelNumber, Zoning, CommonInterest, AssociationName cùng các field ưu tiên 1–2 của docs/research/danh-ba-du-an-0811.md §9.4; bỏ BalconyDirection (dùng direction_faces của GN1), dùng FoundationArea thay BuildingFootprintArea. Số migration giám sát cấp. Sửa 30/11 (lượt audit-truong-tin-3011, audit mục 3c, 3d): RESO DD 2.1 không có resource Subdivision, Complex, nên khai hai giá trị resource_name này là extension trong sổ ADR-0016 §11, chỉ cho thuộc tính cấp dự án (chủ đầu tư, pháp lý, quy mô, địa chỉ); thêm địa chỉ (UnparsedAddress, StreetName, StreetNumber) và toạ độ (Latitude, Longitude) của dự án làm field khai, giá trị dự phòng cho toà chưa có địa chỉ riêng; địa chỉ, toạ độ toà dùng đúng field của Building. Hợp đồng DA15 chưa đổi, bổ sung ở Cổng Phạm vi.",
       "phu": [
         "DA15"
       ]
@@ -6162,7 +6173,9 @@
       "hang": "T2",
       "vai": "Nhà đầu tư",
       "tieu_chi": 9,
-      "dung_tren": [],
+      "dung_tren": [
+        "VT1"
+      ],
       "cau_giao": "Nhà đầu tư mở một tin căn hộ mà toà hoặc phân khu chưa đối chiếu được với Danh bạ và thấy tên toà, phân khu đúng như bài viết kèm nhãn «theo tin đăng, chưa đối chiếu», thay cho «chưa biết»",
       "bat_khi": "Trên dữ liệu máy thu: số tin S03 đang hiển thị có toà hoặc phân khu trên trang tin tăng từ số tin đã gắn được nút lên thêm số tin có chữ toà đọc từ bài, báo số trước và sau; giá trị nguyên văn chỉ lấy từ ô đọc gộp có căn cứ là chữ bài, câu trích có thật trong bài và chữ toà hoặc phân khu nằm ngay trong câu trích; cấy một ô có trích thật mà giá trị khác câu trích thì không hiện; tin mang giá trị nguyên văn không vào nhóm so sánh giá theo toà và không tạo liên kết nút; tin đã gắn nút hiện tên Danh bạ, không hiện nhãn; nhãn mới có trong CONTEXT.md; chữ trên cổng không mang tên nguồn",
       "vi_sao": "Mục 63 quyết định 2 (sửa hành vi dưới ngưỡng nhóm A của F3 cho riêng ô toà, phân khu). Đo 24/11: 40% bài nhãn có toà mà tin trống ô toà; Danh bạ mới có danh sách toà ở khoảng 28 dự án, phân khu trên 344 dự án. Đọc gộp so với nhãn: toà đúng 78/95, và model ghi toà ở 27 bài người ghi «không nêu» — vì vậy chỉ hiện khi chữ toà nằm trong câu trích (kiểm trích ở agent/src/enrich/doc-gop-s03/doc.ts).",
@@ -8661,7 +8674,8 @@
       "vi_sao": "Giám sát cấp 29/11 (mã kế của HANDOFF bg-20261129T032924Z): ca của PB20 đỏ chập chờn theo giờ; phiên M5 data-api đang ở S1.",
       "vung": [
         "data-api/test/listings-tham-so.test.ts"
-      ]
+      ],
+      "ghi_chu": "30/11 (lượt cắt no-cong-3011): ca PB20-AC-2 cùng tệp làm đỏ làn ghim PB12 trên M5; Cổng Phạm vi của PB23 xét cả 18 ô của PB20-AC-2, không chỉ ô «-5 khong-bed»."
     },
     {
       "ma": "HT52",
@@ -8787,6 +8801,367 @@
         "pipeline/transform-zalo.mjs",
         "pipeline/tests"
       ]
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "VT0",
+      "slug": "ten-du-an-tren-tin",
+      "hang": "T2",
+      "vai": "Nhà đầu tư",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "phu": [
+        "VT0"
+      ],
+      "cau_giao": "Nhà đầu tư mở thẻ tin và Trang tin trên Invest và thấy tên dự án của tin, nhãn «Toà · theo tin đăng» thay cho «Block», và tỉnh/thành trên thẻ",
+      "bat_khi": "Trên cloud: số tin hiện được có tên dự án trên màn từ 0 lên khớp đếm độc lập qua offer_price_rank cấp dự án + asset_nodes (đo 30/11: 10.645 / 98.693); tin có chữ toà hiện nhãn «Toà» (4.734). Lệnh đo: phụ lục P0, P2 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Audit 30/11 (L1, L3): cloud đã có dự án cho 10.645 tin mà Invest không hiện ở tin nào; nhãn «Block» là chữ tin đăng (Property.BuildingName), cần phân biệt với «theo danh bạ».",
+      "vung": [
+        "app/src/app/(app)/[country]/[market]/listings/**",
+        "app/src/components/listing/**"
+      ],
+      "ghi_chu": "Không DDL, chỉ đọc bảng đã có trên cloud. Có thể gánh vào CG7 nếu Cổng Phạm vi CG7 nới. Lượt cắt audit-truong-tin-3011 (30/11)."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "HG1",
+      "slug": "hang-gia-tren-trang-tin",
+      "hang": "T2",
+      "vai": "Nhà đầu tư",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "CG7"
+      ],
+      "phu": [
+        "HG1"
+      ],
+      "cau_giao": "Nhà đầu tư mở Trang tin trên Invest và thấy câu «so với N căn cùng phường/dự án, thấp hơn (cao hơn) trung vị X%» của tin ấy",
+      "bat_khi": "Trên cloud: số tin hiện được có câu hạng giá trên Trang tin từ 0 lên khớp đếm offer_price_rank theo chính sách hiện chốt ở Cổng Phạm vi (đo 30/11: 98.693 tin có hạng); N và X% khớp bảng hạng. Lệnh đo: phụ lục P2 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Audit 30/11 (L2): hạng giá có cho 100% tin trên cloud, màn không hiện; CG7 chỉ phủ tin giá tốt.",
+      "vung": [
+        "app/src/app/(app)/[country]/[market]/listings/**",
+        "app/src/components/listing/**"
+      ],
+      "ghi_chu": "Dùng chung khối hạng với CG7. Cổng Phạm vi cần Mạnh chốt: hiện cho mọi tin hay chỉ tin giá tốt; tin cao hơn trung vị có hiện «cao hơn X%» không. Không DDL."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "VT1",
+      "slug": "gan-tin-len-cloud",
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "phu": [
+        "VT1"
+      ],
+      "cau_giao": "Tin trên cloud mang dự án, toà, căn đã phân xử ở máy thu (UniversalPropertyId / UniversalPropertySubId), ghép được với danh bạ bằng UPI theo RESO DD 2.1",
+      "bat_khi": "Số tin trên cloud có toà, phân khu, căn theo danh bạ khớp máy thu (đo máy thu 30/11: 1.278 toà · 349 phân khu · 33 căn, +1.086 tin có dự án); cấy tên nguồn thật vào một dòng thì bộ soát đỏ; không field_assertions thô hay view gắn nào lên cloud. Lệnh đo: phụ lục P5 của docs/research/audit-truong-tin-invest-3011.md trên hai phía",
+      "vi_sao": "Audit 30/11 (L4, mục 3d): bảng gắn offer_* chỉ ở máy thu, nên Invest không phân biệt được tin đã đối chiếu với danh bạ và tin chỉ có chữ; PL37 cần biết điều này.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "db/migrations",
+        "pipeline/sql"
+      ],
+      "ghi_chu": "T3: đổi đường dữ liệu lên cloud. Cần lời riêng của Mạnh cho DDL và ghi trên cloud (lời «Đồng ý» 30/11 không phủ). Đề xuất gộp với DN4 quanh UPI (audit mục 3d điểm 5): cloud nhận tin mang UPI và bảng buildings mang tên toà, ComplexName, SubdivisionName, địa chỉ, toạ độ; màn ghép hai bảng bằng UPI. Giám sát chốt có gộp không ở Cổng Phạm vi."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "TS1",
+      "slug": "thuoc-tinh-nguon-s06",
+      "hang": "T3",
+      "vai": "Nhà đầu tư",
+      "tieu_chi": 10,
+      "dung_tren": [],
+      "phu": [
+        "TS1"
+      ],
+      "cau_giao": "Nhà đầu tư mở Trang tin S06 trên Invest và thấy nội thất, pháp lý, hướng, tầng lấy từ trường nguồn, kèm nhãn nguồn",
+      "bat_khi": "Số tin hiện được có từng trường trên màn từ 0 lên, khớp đếm cột chuẩn ở máy thu sau khi lọc giá trị rỗng (trần 30/11 theo khoá thô: nội thất 44.586 · pháp lý 39.066 · hướng 12.616 · tầng 3.757); floor_raw S06 không còn 0. Lệnh đo: phụ lục P3 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Audit 30/11 (L5, L6, L7): bốn trường có trong bản thô S06 nhưng dừng ở stg, canonical floor_raw S06 = 0; CG12 lọc trên Ops cũng cần chúng.",
+      "vung": [
+        "pipeline/mappings.yaml",
+        "pipeline/sql",
+        "db/migrations",
+        "pipeline/sync-cloud.mjs",
+        "app/src/components/listing/**"
+      ],
+      "ghi_chu": "T3: thêm cột cloud và nới CLOUD_ALLOW. Cần lời riêng của Mạnh cho DDL và ghi trên cloud (lời «Đồng ý» 30/11 không phủ). RESO-first (ADR-0011): Furnished, DirectionFaces, UnitFloorLocation tra DD 2.1 trước. Làm trước CG12 để CG12 dựng trên cột chuẩn. Phần sửa floor_raw S06 nhỏ, tách được sang MS3."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "be-mat-api",
+      "ma": "API1",
+      "slug": "data-api-truong-vi-tri",
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB12"
+      ],
+      "phu": [
+        "API1"
+      ],
+      "cau_giao": "/v1/listings của data-api trả các trường vị trí đã có trên cloud: toà, tầng, đường, số tầng, mặt tiền, tên dự án",
+      "bat_khi": "Gọi /v1/listings trên DB thử dựng từ lược đồ cloud: số tin có từng trường khớp đếm cloud (đo 30/11: toà 4.734 · tầng 207 · đường 93.574 · số tầng 24.658 · mặt tiền 30.155 · tên dự án 10.645); latitude, longitude không ra khi cloud không có cột; mỗi trường thuộc đúng lớp của bảng PB12. Lệnh đo: phụ lục P2 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Audit 30/11 (L14): data-api chưa trả các trường vị trí cloud đã có; mã khai latitude, longitude mà sale_offers trên cloud không có hai cột ấy.",
+      "vung": [
+        "data-api/src/routes",
+        "data-api/src/contract"
+      ],
+      "ghi_chu": "Không DDL. Lớp L0–L3 theo ROADMAP §3 mục 65; lớp của từng trường khai ở bảng PB12."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l05-doc-toa-tang-can",
+      "ma": "S3D1",
+      "slug": "s03-doc-duong-wc",
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PL13"
+      ],
+      "phu": [
+        "S3D1"
+      ],
+      "cau_giao": "Bộ đọc S03 ra phát biểu tên đường và số phòng tắm cho tin S03, mỗi phát biểu kèm trích dẫn",
+      "bat_khi": "Trên DB máy thu: số tin S03 có phát biểu đường, phòng tắm từ 0 lên, báo số trước và sau (trần 3.076 tin S03 hiện được 30/11); trên tập test của lát, độ đúng mỗi trường đạt ngưỡng F3 nhóm A; cấy một trích dẫn không có trong bài thì phát biểu bị loại",
+      "vi_sao": "Audit 30/11 (L11): S03 không có đường, không có phòng tắm; phiên Opus chưa đếm được bao nhiêu bài có nêu.",
+      "vung": [
+        "agent",
+        "pipeline/mappings.yaml"
+      ],
+      "ghi_chu": "Gộp vào PL13 nếu PL13 còn mở; không thì đứng riêng sau PL13. Chỉ ba model được phép đọc tin (luật 6, 7). Không DDL."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "KT1",
+      "slug": "ke-thua-danh-ba-mo-rong",
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "DA15",
+        "DA11"
+      ],
+      "phu": [
+        "KT1"
+      ],
+      "cau_giao": "Kế thừa danh bạ → tin (ADR-0016 §7) chạy cho dự án, toà, địa chỉ, toạ độ theo ba nấc dự án → toà → tin, không chỉ area_id",
+      "bat_khi": "Trên DB máy thu: số tin có phát biểu registry_inherit ngoài area_id từ 0 lên (đo 30/11: 2.421 tin nhận được địa chỉ dự án qua danh bạ: S03 2.104, S06 317); MapCoordinateSource ghi «danh bạ»; phát biểu kế thừa không đè phát biểu của tin; mâu thuẫn ra thẻ duyệt (233 / 8.754 tin S06 khác phường dự án). Lệnh đo: phụ lục P6 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Audit 30/11 mục 3d: registry_inherit mới chạy cho area_id (128.696 tin), là lý do màn chỉ có phường.",
+      "vung": [
+        "pipeline/danh-ba-vat-the.mjs",
+        "pipeline/mappings.yaml",
+        "pipeline/sql"
+      ],
+      "ghi_chu": "Máy thu, không DDL cloud. Kế thừa căn → tin (diện tích, phòng ngủ, hướng) đi theo độ sâu gắn của MS3, MS4. Phép soát 233 tin khác phường gộp được vào DA14 hoặc DA7."
+    },
+    {
+      "dot": "audit-truong-tin-3011",
+      "nhom": "l10-invest",
+      "ma": "VT2",
+      "slug": "vi-tri-ke-thua-danh-ba",
+      "hang": "T2",
+      "vai": "Nhà đầu tư",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "VT1",
+        "DN4",
+        "DA11",
+        "DA15",
+        "KT1"
+      ],
+      "phu": [
+        "VT2"
+      ],
+      "cau_giao": "Nhà đầu tư mở Trang tin trên Invest và thấy «Toà · Dự án · số nhà, đường, phường» kế thừa từ danh bạ, ghi «theo danh bạ»",
+      "bat_khi": "Trên cloud: số tin hiện được có địa chỉ dự án trên Trang tin từ 0 lên khớp đếm kế thừa của KT1 (đo 30/11: 2.421; trần ~11.700 khi danh bạ đủ địa chỉ S07, S08); số nhà hiện ra là của dự án, không phải của căn (FRAMING §3.3); tin chưa gắn không hiện địa chỉ. Lệnh đo: phụ lục P6 của docs/research/audit-truong-tin-invest-3011.md",
+      "vi_sao": "Mạnh 30/11: căn gắn toà, toà gắn dự án; toạ độ, địa chỉ đi theo danh bạ dự án, không theo thông tin S03, khi hiển thị thì ghép.",
+      "vung": [
+        "app/src/app/(app)/[country]/[market]/listings/**",
+        "app/src/components/listing/**"
+      ],
+      "ghi_chu": "Tự nó không thêm DDL; DDL nằm ở VT1 và DN4. Dùng chung khối địa chỉ với DA13 (trang dự án)."
+    },
+    {
+      "ma": "HT54",
+      "slug": "khoa-hoi-quy-do-quan-he-ky-vong",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT54"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Phép kiểm «test cũ không đổi kỳ vọng» đỏ khi một ca test cũ đổi đầu vào hay kỳ vọng so với merge-base, kể cả khi diff chỉ thêm dòng",
+      "bat_khi": "Cấy lại đúng hai dòng thêm của PL46 vòng 2 (đổi đầu vào SLT-DC-7 sang NFKC): phép kiểm đỏ, gọi tên ca. Diff chỉ thêm ca mới, không chạm ca cũ: xanh. Diff xoá một assert: đỏ như phép dò dòng xoá hôm nay",
+      "vi_sao": "PL46 AC-8 (Cổng Bằng chứng 30/11): phép kiểm hiện là `git diff <mốc> -- <tệp test> | grep ^-`, chỉ dò dòng bị xoá. Hai dòng cố ý thêm ở vòng 2 đổi đầu vào SLT-DC-7 sang NFKC mà cổng không nhận ra. Mạnh giao hàng «phép kiểm hồi quy đo quan hệ kỳ vọng».",
+      "vung": [
+        "scripts/kiem-hoi-quy-ky-vong.mjs",
+        "_acceptance/config.yaml"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Kết quả là một lệnh dùng chung cho các eval «test cũ không đổi kỳ vọng» (thay chuỗi git diff | grep viết riêng từng hồ sơ như pl46_hoi_quy). Cổng Phạm vi chốt cách nhận ra «ca cũ» (tên ca test, khối assert) và có đổi các eval đã ký đang dùng phép dò cũ hay không. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp."
+    },
+    {
+      "ma": "DV8",
+      "slug": "phuong-goc-bi-don-khong-vo-khoa-ngoai",
+      "dot": "no-cong-3011",
+      "nhom": "l02-dong-dau-luc-nap",
+      "phu": [
+        "DV8"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "DV5"
+      ],
+      "cau_giao": "Dọn một khu vực đang là gốc của nhãn phường không làm resolve_offer_fields và transform dừng vì khoá ngoại",
+      "bat_khi": "Tái hiện của chấm 2 DV5 trên DB thử dựng đủ migration (P, Q market; W1 ∈ P; G ∈ Q; tin S03 T1 mang nhãn goc G; DELETE areas G): resolve_offer_fields(NULL) chạy hết, không lỗi khoá ngoại, tin T1 giữ cột phường đúng luật; đường lùi 143-lui.sql cùng ca vẫn chạy; chiều đỏ: bản 143 hiện tại trên cùng fixture vỡ khoá ngoại",
+      "vi_sao": "DV5 Ngoài-3 (Cổng Bằng chứng 30/11 12:52Z, Mạnh «mở hợp đồng mới»): chiều tiến của migration 143 vỡ khoá ngoại khi goc của nhãn bị dọn khỏi areas; bản vá DV5 chỉ phủ đường lùi. Đếm 30/11: kho chưa có đường tự xoá khu vực có admin_code, nên lỗi chỉ lộ khi dọn tay.",
+      "vung": [
+        "db/migrations",
+        "pipeline/scripts/phuong-khong-trai-du-an.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì cần migration mới (số kế tiếp do sổ số migration cấp); áp lên DB máy thu theo hồ sơ năm thứ ở Cổng Bằng chứng. Đứng trên DV5: chờ DV5 gộp (nhánh feat/phuong-khong-trai-du-an). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên thấp, chưa vào mốc."
+    },
+    {
+      "ma": "CG22",
+      "slug": "can-cung-tieu-chi-gom-tin-suy-ra",
+      "dot": "no-cong-3011",
+      "nhom": "can-gia-tot",
+      "phu": [
+        "CG22"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "CG16"
+      ],
+      "cau_giao": "Người vận hành mở sheet một căn «Giá tốt · suy ra» trên Ops và thấy tab «Căn cùng tiêu chí» liệt kê đúng số căn mà tab ghi, gồm cả tin suy ra",
+      "bat_khi": "Trên DB thử chép dữ liệu máy: với mọi căn có nhãn suy ra trong mẫu, số trên tab = số dòng danh sách tải về; mở chính một căn suy ra không ra danh sách rỗng khi tab báo có căn; căn không suy ra giữ nguyên số trước hàng",
+      "vi_sao": "CG16 Ngoài-3 (Cổng Bằng chứng 30/11 14:32Z, Mạnh «mở hợp đồng mới»): tab đếm cả tin suy ra nhưng getCanCungTieuChi không truyền suyRa nên danh sách bỏ sót chúng (app/src/lib/deals.ts:589).",
+      "vung": [
+        "app/src/lib/deals.ts",
+        "app/src/components/ops"
+      ],
+      "ghi_chu": "Đổi số trên màn: /ops/deals, sheet căn suy ra — tab «Căn cùng tiêu chí» từ «số tab > số dòng» về «số tab = số dòng»; số căn lệch đếm ở Cổng Phạm vi trên DB máy thu. Đứng trên CG16: chờ CG16 gộp (nhánh feat/khoang-gia-m2-suy-ra). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS5a)."
+    },
+    {
+      "ma": "HT55",
+      "slug": "ho-so-doi-thi-sinh-lai-ban-do",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT55"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Phiên sửa hồ sơ _acceptance/ mà chưa sinh lại PRODUCT-MAP.md và LO-TRINH.html thì bị báo ngay ở máy trước khi lên PR, không đợi job gate của CI đỏ",
+      "bat_khi": "Nhánh thử thêm một hồ sơ mới, không sinh lại bản đồ: lần kết thúc lượt của phiên báo lệch kèm đúng lệnh sinh lại; sinh lại xong thì im; nhánh không chạm _acceptance/ hay lo-trinh.json thì không chạy product-map",
+      "vi_sao": "HT53 Ngoài-2 (Cổng Bằng chứng 30/11 08:27Z, Mạnh «mở hợp đồng mới»): hồ sơ mới thêm mà không sinh lại bản đồ, job gate của CI đỏ lúc gộp; lỗi cụ thể đã gỡ trên nhánh HT53, người chọn chặn tận gốc bằng hợp đồng riêng.",
+      "vung": [
+        ".claude/hooks"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dùng cơ chế có sẵn: hook kết thúc lượt đã kiểm TypeScript tệp vừa đổi (.claude/settings.json), thêm `scripts/product-map.mjs --check` khi lượt chạm _acceptance/ hay docs/plan/lo-trinh.json. Không sửa bản chép kit (scripts/product-map.mjs). ZCode không có rào .claude/ nên nhánh zcode/* vẫn dựa vào CI. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
+    },
+    {
+      "ma": "HD18",
+      "slug": "duong-khac-khong-tach-nham-ngo-so-nha",
+      "dot": "no-cong-3011",
+      "nhom": "l07-mot-can-mot-dong",
+      "phu": [
+        "HD18"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "HD2"
+      ],
+      "cau_giao": "Hai tin của cùng một căn, một tin ghi thêm ngõ, số nhà hay tên dự án vào street_raw, không bị luật «đường khác» của bộ đánh giá ghép căn kết luận khác căn",
+      "bat_khi": "Bảng ca từ DB máy thu: cặp «Phố X» ↔ «ngõ N Phố X», «số 12 Phố X», «Dự án Y, Phố X» không bị loại vì đường; cặp hai phố khác hẳn vẫn bị loại; số cặp bị loại vì «đường khác» trên hàng duyệt thật đo trước và sau, kèm số cặp trong khoảng 6% tin ghi kiểu này",
+      "vi_sao": "HD2 Ngoài-1 (mức cao; Cổng Bằng chứng, Mạnh «Theo khuyến nghị» 30/11 14:31Z: mở hợp đồng mới): luật «đường khác» trong judge-entity.ts so street_raw thô, khoảng 6% tin rao ghi thêm ngõ, số nhà hay tên dự án nên bị tách nhầm; thẻ duyệt hiện «Lệch» ở dòng đường.",
+      "vung": [
+        "agent/src/agents/judge-entity.ts",
+        "agent/tests"
+      ],
+      "ghi_chu": "Đổi số: số cặp bị loại trừ vì «đường khác» trên hàng duyệt /ops/review (judge-run chạy lại trên hàng thật là việc vận hành sau gộp). Chuẩn hoá cách ghi đường cần thiết kế riêng, chốt ở Cổng Phạm vi (khớp phần lõi tên phố hay tách ngõ/số nhà). Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm sớm (MS4)."
+    },
+    {
+      "ma": "HT56",
+      "slug": "ca-2311-5-a-khong-chap-chon",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT56"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Các ca «2311-5 A» của scripts/zalo-import-chia-tran-zcode.test.mjs xanh ổn định, không đỏ chập chờn theo tải máy hay đồng hồ",
+      "bat_khi": "Hai mươi lượt liên tiếp của tệp test trên máy dưới tải (cùng lúc một suite khác chạy): cả hai mươi xanh; chiều đỏ của từng ca A(3) vẫn đỏ đúng dòng",
+      "vi_sao": "Giám sát giao 30/11: ca «2311-5 A» đỏ chập chờn trong các lượt chấm và ghim lại; cùng loại với PB23 (ca data-api chập chờn theo đồng hồ).",
+      "vung": [
+        "scripts/zalo-import-chia-tran-zcode.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Log lượt đỏ chưa có (GS phán 30/11 để trống): dãy nhận HT56 tự tái hiện ở S1 trước khi chốt cách sửa. Tệp test nằm cạnh scripts/zalo-*.sh của làn ZCode; hàng chỉ sửa tệp test, không sửa bước thu/nạp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, ưu tiên vừa."
+    },
+    {
+      "ma": "VH1b",
+      "slug": "trien-khai-canh-bao-day",
+      "dot": "no-cong-3011",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "VH1b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "VH1"
+      ],
+      "cau_giao": "Bộ cảnh báo đẩy tới người của VH1 chạy thật trên máy thu theo nhịp 5′: một sự cố có tên mở đúng một issue trong kho riêng tư trong 35′ và tự đóng khi hồi",
+      "bat_khi": "Sau khi cài: lượt chạy đầu ghi log trên máy thu, không mở issue khi mọi điều kiện xanh; một điều kiện thử có tên (cấy trên bản chép log theo khuôn VH1) mở đúng 1 issue ≤ 35′ và tự đóng; gỡ cài trả máy về như trước (không còn job, không còn token trên đĩa ngoài chỗ đã chốt)",
+      "vi_sao": "VH1 ghi: plist 5′ là bước triển khai sau gộp, cần lời Mạnh. Merge ≠ đang chạy: thiếu bước này thì sự cố như 13–14/11 (34 giờ không ai được báo) vẫn không đến người.",
+      "vung": [
+        "scripts/canh-bao-day.mjs",
+        "scripts/lib/canh-bao"
+      ],
+      "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm ngay sau khi VH1 gộp (MSV1)."
+    },
+    {
+      "ma": "HT57",
+      "slug": "chuoi-ket-noi-gia-khong-bi-git-secrets-bat",
+      "dot": "no-cong-3011",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT57"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Chuỗi kết nối giả trong probe kiem-kho.mjs của hồ sơ sync-cloud-che-ten-nguon-moi-cot được ghép lúc chạy, hook git-secrets của M5 không còn chặn đẩy nhánh chứa nó",
+      "bat_khi": "git secrets --scan trên cây main sau hàng: không dòng nào bị bắt ở hai chỗ đã biết (kiem-kho.mjs:39 và sync-cloud-swap-pg.test.mjs:458 của HT50); eval của hồ sơ sync-cloud-che-ten-nguon-moi-cot chạy lại vẫn đạt với chuỗi ghép",
+      "vi_sao": "Giám sát giao 30/11: hai chuỗi kết nối giả trong test làm hook git-secrets của M5 chặn đẩy — _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs:39 (từ #553) và pipeline/sync-cloud-swap-pg.test.mjs:458 (commit 497250ede). Dòng 458 đã có hàng HT50; hàng này gánh dòng còn lại.",
+      "vung": [
+        "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được nên nhánh M5 gộp main vẫn nhờ Mac mini đẩy hộ; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
     }
   ],
   "chan_troi": [

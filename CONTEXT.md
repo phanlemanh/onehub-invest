@@ -414,9 +414,25 @@ _Avoid_: giá thật
 - Code: `price_tier = P2` · RESO: không có
 _Avoid_: giá vải
 
-**Giá/m²**: Giá rao ÷ diện tích (`price_vnd / area_m2`).
+**Giá/m²**: Giá rao ÷ diện tích (`price_vnd / area_m2`). Chỉ cho tin có m² thật; tin thiếu m² có «Khoảng giá/m²».
 - Code: `price_perm2` · RESO: SalePricePerArea / LeasePricePerArea + PricePerAreaUnit (DD 2.1) — vẫn tự tính
 _Avoid_: đơn giá
+
+**Khoảng giá/m²**: Hai đầu giá/m² của tin thiếu m², suy ra bằng giá rao ÷ dải m² thường gặp của dự án × số phòng ngủ: đầu rẻ =
+giá ÷ p90, đầu đắt = giá ÷ p10 (dải dựng từ tin có m² thật). Chỉ tin căn hộ thiếu m², một dự án, có số phòng ngủ; tin có m² thật vẫn
+một giá/m². Hiện kèm «· suy ra»; không ghi vào diện tích, không vào thước hay hạng (CG16, ROADMAP §3 mục 50 sửa 19/11).
+- Code: `price_perm2_low`, `price_perm2_high` (`offer_inferred_price_range`, migration 121) · `chuKhoangGiaM2` · RESO: không có — chỉ số nội bộ
+- Slug URL: không có
+_Avoid_: giá/m² ước, giá/m² trung bình
+
+**Giá tốt · suy ra**: Nhãn của tin bán thiếu m² khi cả đầu đắt của Khoảng giá/m² (giá ÷ p10 của dải dự án × số phòng ngủ) vẫn đạt
+ngưỡng Căn giá tốt của nhóm cấp dự án × số phòng ngủ — nhóm dựng chỉ từ tin có m² thật, từ 10 căn: trong 20% thấp nhất và dưới trung
+vị từ 5%, cả hai đầu khoảng trong 5–500 tr/m². Mỗi lượt chấm kiểm ngược trên tin có m² thật; độ đúng dưới 90% hay dưới 30 tin gắn
+thì nhãn tự tắt (khoảng vẫn hiện). Trên danh sách đứng sau mọi căn có hạng thật. Tin thuê không mang nhãn này. Câu chứng minh trên
+màn: «Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án» — căn nhỏ nhất của dải cho giá/m² cao nhất, tức đầu đắt.
+- Code: `gia-tot-suy-ra` (`offer_inferred_price_range.nhan`) · `NHAN_HANG` · `inferred_label_backtest` · RESO: không có — chỉ số nội bộ
+- Slug URL: không có
+_Avoid_: có thể rẻ, giá tốt ước
 
 **Thước giá**: Trung vị của nhóm so sánh mà hạng giá dùng: giá/m² cho tin bán và tin thuê có m², giá thuê/tháng theo số phòng ngủ cho tin thuê thiếu m² (QĐ4 14/11); mỗi căn một phiếu, chung P1 và P2 (CG9, bảng `offer_price_rank`). Thước cũ của CG8 — trung vị giá/m² P2 cùng phường × loại hình, n ≥ 5 (view `v_ruler_p2`) — còn là lối lùi khi bảng hạng chưa có hay rỗng.
 - Ghi chú: Sửa 14/11 (ROADMAP §3 mục 48, QĐ4); CG9 viết lại theo nhóm so sánh, CG10 thêm cấp dự án.

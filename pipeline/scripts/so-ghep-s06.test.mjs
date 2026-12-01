@@ -27,7 +27,8 @@ const DB_URL =
 // properties, property_offers, review_queue: view sellers và bước dựng danh bạ đọc ở public, phải khoá cùng câu NOWAIT đầu giao dịch
 // (xem kiem-do-sau-070.test.mjs).
 const BANG = ["stg_chotot_ads", "stg_zalo_posts", "sale_offer_records", "field_assertions", "ops_audit",
-  "parties", "registry_aliases", "registry_events", "party_roles", "properties", "property_offers", "review_queue"];
+  "parties", "registry_aliases", "registry_events", "party_roles", "properties", "property_offers", "review_queue",
+  "asset_nodes"]; // 143/145: resolve_offer_area_trai_tinh đọc asset_nodes
 // Transform thật đọc phường ở public nên chỉ khoá, không chép rỗng.
 const CHI_KHOA = ["areas", "source_registry"]; // PL39: transform S06 đọc sổ nguồn để lọc ô chữ mang tên nguồn
 

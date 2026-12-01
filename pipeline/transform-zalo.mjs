@@ -724,13 +724,14 @@ export function demNguonLoai(nguon) {
  * @param {{ post_id: string, text: string, conversation_id?: string|null, group_name?: string|null }[]} posts
  * @returns {Map<string, "chu-bai"|"moi-nhan"|"van-bo">}
  */
-export function tangLoai(posts, { parse = (t) => parsePost(t, { luat: LUAT_PL44 }), khoaNhom = khoaNhomThat } = {}) {
-  const docBai = posts.map((p) => ({ p: veKhoaNhom(p, khoaNhom), pr: parse(p.text) }));
+export function tangLoai(posts, { parse = (t) => parsePost(t, { luat: LUAT_PL44 }), khoaNhom = khoaNhomThat, chuDoc = chuDocS03 } = {}) {
+  // PL46: cùng chữ đọc NFKC với runTransformZalo — bài chữ kiểu mà transform tự đọc ra loại là «chu-bai», không phải «moi-nhan».
+  const docBai = posts.map((p) => { const chu = chuDoc(p.text); return { p: veKhoaNhom(p, khoaNhom), chu, pr: parse(chu) }; });
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
   const out = new Map();
-  for (const { p, pr } of docBai) {
+  for (const { p, pr, chu } of docBai) {
     if (pr.kind) { out.set(p.post_id, "chu-bai"); continue; }
-    out.set(p.post_id, suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
+    out.set(p.post_id, suyLoai(pr, chu, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
   }
   return out;
 }
@@ -976,7 +977,42 @@ export async function docThiTruongNhom(client, khoaNhom = khoaNhomThat) {
 /** Phiên bản bộ đọc tầng (DV4) — method_version của phát biểu tầng. */
 export const TANG_VERSION = "transform-zalo@dv4";
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44 } = {}) {
+/**
+ * Chữ đọc của một bài S03 (PL46): NFKC đưa chữ kiểu Unicode («𝐁𝐀́𝐍», «𝟴𝘁𝗿», toàn khổ) về chữ thường để mọi luật đọc
+ * khớp. Chỉ dùng để DIỄN GIẢI; chữ lưu `stg_zalo_posts.text`, chữ hiển thị và khoá gom theo chữ (`repostKey`) giữ chữ gốc.
+ * Đo 29/11 trên 276.219 bài thường: NFKC đổi kết quả đọc của 5 bài (design doc PL46).
+ */
+export function chuDocS03(text) {
+  return (text ?? "").normalize("NFKC");
+}
+
+/**
+ * Đọc một bài S03 như transform: chữ đọc rồi parser. `chuDoc` để thước và test tiêm luật cũ `(t) => t ?? ""`.
+ * @returns {{ chu: string, pr: ReturnType<typeof parsePost> }}
+ */
+export function docBaiS03(text, { parse = parsePost, chuDoc = chuDocS03, luat = LUAT_PL44 } = {}) {
+  const chu = chuDoc(text);
+  return { chu, pr: parse(chu, { luat }) };
+}
+
+/**
+ * Bước loại tin của một bài S03 trong runTransformZalo (PL46 tách ra để test đo chính đường của transform): suy loại trên chữ đọc
+ * `chu`, rồi chỉnh tin thuê giá tỷ. Sửa `pr` (kind, priceVnd); trả nguồn loại cho `demNguonLoai`.
+ * @returns {string}
+ */
+export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau = null, luatPl43 = LUAT_PL44, suyLoaiTin = true } = {}) {
+  let nguon;
+  if (suyLoaiTin) {
+    const r = suyLoai(pr, chu, mucDich, mucDichThe, luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
+    pr.kind = r.kind;
+    nguon = r.nguon;
+  } else nguon = pr.kind ? "chu-bai" : "bo";
+  if (pr.kind) chinhLoaiThueTy(pr, chu, luatPl43);
+  return nguon;
+}
+
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null } = {}) {
+  // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
   const moiThiTruong = await docThiTruongCoPhuong(client);
@@ -1018,27 +1054,26 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   let nFull = 0, nPartial = 0, nFail = 0;
   const loaiGiaPhiLy = { "thue-tu-1-ty": 0, "ban-tren-100-ty": 0, "thue-tren-100-trieu": 0 };
   // Đọc mọi bài trước: mục đích nhóm (bước 2b) tính trên loại chữ bài của cả nhóm.
-  const docBai = posts.map((p) => ({ p, pr: parse(p.text, { luat: luatPl43 }) }));
+  // PL46: mọi hàm diễn giải nhận chữ đọc NFKC (`chu`); `p.text` giữ chữ gốc cho khoá gom và chữ lưu.
+  const docBai = posts.map((p) => ({ p, ...docBaiS03(p.text, { parse, chuDoc, luat: luatPl43 }) }));
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
-  const loaiNhom = loaiHinhNhom(posts.map((p) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(p.text) })));
+  const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
-  for (const { p, pr } of docBai) {
-    if (suyLoaiTin) {
-      const r = suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? ""), theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
-        luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
-      pr.kind = r.kind;
-      nguon.push(r.nguon);
-    } else nguon.push(pr.kind ? "chu-bai" : "bo");
+  const baiYeuCau = []; // PL46: bài mà bước loại tin xếp nguồn «yeu-cau» — thước AC-7 đếm trên đầu ra này
+  for (const { p, pr, chu } of docBai) {
+    const nguonBai = suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
+      luatYeuCau, luatPl43, suyLoaiTin });
+    nguon.push(nguonBai);
+    if (nguonBai === "yeu-cau") baiYeuCau.push(p.post_id);
     if (!pr.kind) { nFail++; continue; }
-    chinhLoaiThueTy(pr, p.text, luatPl43);
     const lyDo = lyDoGiaPhiLy(pr);
     if (lyDo) { loaiGiaPhiLy[lyDo]++; continue; }
     const khai = thiTruongNhom.get(p.conversation_id);
-    const { ph } = ganPhuongS03(p.text, khai, { entries, moiThiTruong, biDanhCua });
+    const { ph } = ganPhuongS03(chu, khai, { entries, moiThiTruong, biDanhCua });
     const kv = ganKhuVuc({ khai, ph, maCoThat });
     if (kv.areaId) { pr.areaId = kv.areaId; pr.phuong = kv.phuong; }
     if (kv.phuong != null) phuongChu.add(p.post_id);
-    const loaiChu = docLoaiHinh(p.text);
+    const loaiChu = docLoaiHinh(chu);
     pr.loaiHinh = loaiChu ?? loaiNhom.get(p.conversation_id) ?? null;
     pr.nguonLoaiHinh = loaiChu ? "chu" : pr.loaiHinh ? "nhom" : null;
     // tính price_perm2 nếu thiếu
@@ -1063,7 +1098,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const dedup = new Map();
   for (const pr of parsed) {
     if (pr.confidence === "low") continue;
-    const key = createHash("sha256").update(repostKey(pr, pr.post)).digest("hex").slice(0, 16);
+    const key = createHash("sha256").update(repostKey(pr, chuKhoaGom ? { ...pr.post, text: chuKhoaGom(pr.post.text) } : pr.post)).digest("hex").slice(0, 16);
     const offerId = `offer_${key}`;
     let o = dedup.get(offerId);
     if (!o) {
@@ -1225,7 +1260,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
-  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
+  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
 }
 
 /** Thị trường có phường và danh sách phường của chúng, để đối chiếu tên phường trong chữ bài. */
