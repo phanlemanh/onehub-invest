@@ -55,7 +55,7 @@ const banSau = doiChung ? truoc : sau;
 
 const TS = { location: null, project: null, type: null, kind: "sale" as const, tab: "all" as const, page: 1, size: 50 };
 /** Một pha đo: đi hết danh sách, đếm căn lệch trước/sau hàng; trả true khi pha hỏng. */
-async function pha(ten: string): Promise<boolean> {
+async function pha(ten: string, phaiCo = false): Promise<boolean> {
 const bdPha = Date.now();
 const dau = (await sau.getDealsTrang(TS))!;
 const soTrang = Math.max(1, Math.ceil(dau.trang.tong / 50));
@@ -120,17 +120,21 @@ console.log(`| Thời gian | ${Math.round((Date.now() - bdPha) / 1000)} s |`);
 if (viDu.length) console.log(`Ví dụ lệch: ${viDu.join(" · ")}`);
 if (doiTap.length) console.log(`Tập đổi giữa lượt: ${doiTap.join(" · ")}`);
 // Thoát khác 0 khi còn căn lệch hay đếm độc lập lệch. Với --truoc-hang, pha có căn suy ra phải lệch: thoát 0 ở đó nghĩa là phép đo mù.
-return lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
+// Đối chứng dương trong chính lượt chấm (S4 vòng 1, finding AC-6): pha có nhãn bật mà không căn suy ra nào lên danh sách, hay bản
+// trước hàng không lệch căn nào, thì phép đo mù — «0 lệch sau hàng» khi ấy không chứng gì.
+const mu = phaiCo && (coSuy.size === 0 || lech.truoc.tieuChi + lech.truoc.phuong === 0);
+if (mu) console.error(`do-may-thu: ĐỎ — pha «${ten}» đo mù: ${coSuy.size} căn suy ra, ${lech.truoc.tieuChi + lech.truoc.phuong} căn lệch trước hàng (cần > 0)`);
+return mu || lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
 }
 // Pha 1: nhãn suy ra như bước chấm vừa ghi (kiểm ngược quyết bật hay tắt). Pha 2 (chỉ khi pha 1 không có nhãn nào): giả lập nhãn bật
 // trên DB thử — gắn nhãn cho mọi tin bán đạt ngưỡng — để đo đường có căn suy ra (GS 01/12: ghi cả hai trạng thái).
 const { rows: [n1] } = await c.query(`SELECT count(*)::int AS n FROM offer_inferred_price_range WHERE nhan = 'gia-tot-suy-ra'`);
 console.log(`Nhãn suy ra sau chấm: ${n1.n} tin (${n1.n ? "bật" : "tắt"})`);
-let hong = await pha(`nhãn như bước chấm (${n1.n ? "bật" : "tắt"})`);
+let hong = await pha(`nhãn như bước chấm (${n1.n ? "bật" : "tắt"})`, n1.n > 0);
 if (!n1.n) {
   const { rowCount } = await c.query(`UPDATE offer_inferred_price_range SET nhan = 'gia-tot-suy-ra' WHERE kind = 'sale' AND dat_nguong`);
   console.log(`\nGiả lập nhãn bật trên DB thử: gắn ${rowCount} tin bán đạt ngưỡng`);
-  hong = (await pha("giả lập nhãn bật")) || hong;
+  hong = (await pha("giả lập nhãn bật", true)) || hong;
 }
 rmSync(nha, { recursive: true, force: true });
 await c.end();
