@@ -3,18 +3,20 @@
 // DB của riêng lượt (chép máy thu). Mỗi ca đổi dữ liệu trong BEGIN … ROLLBACK; phát biểu ghi qua field_assertions bằng rule_id thật
 // của bộ ghép (không chèn thẳng vào view). VT1_MIG_148 trỏ bản đột biến của migration cho lượt phá thử.
 import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 
 import pg from "pg";
 
 import { RULE } from "../lib/ghep-tin-truc-can.mjs";
-import { coTinAnh, demThang, demTheoMuc, soLech } from "../scripts/do-gan-tin-cloud.mjs";
+import { coTinAnh, demThang, demTheoMuc, soLech, viewDotBien } from "../scripts/do-gan-tin-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-len-cloud.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const MIG = process.env.VT1_MIG_148 || new URL("../../db/migrations/148_gan_tin_len_cloud.sql", import.meta.url);
-const TEP_DATA_API = new URL("../../data-api/src/routes/properties.ts", import.meta.url);
+const TEP_TEN_TOA = new URL("../../data-api/src/lib/ten-toa.ts", import.meta.url);
+const TSX = new URL("../../data-api/node_modules/tsx/dist/esm/index.mjs", import.meta.url).href;
 const SUB = "universal_property_sub_id";
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -47,7 +49,7 @@ async function ca(fn) {
 }
 const caDl = (ten, fn) => test(ten, async (t) => {
   if (!nen.toa || !nen.toa2 || !nen.duAn || !nen.phanKhu || !nen.tin) return t.skip("DB lượt thiếu toà có trục, dự án, phân khu hay tin S03");
-  await ca(fn);
+  await ca(() => fn(t));
 });
 const ghi = (bai, field, value, rule_id) => c.query(
   `INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
@@ -96,8 +98,8 @@ caDl("VT1-AC-2/can", async () => {
   assert.deepEqual([r.muc, r.unit_key, r[SUB], r.unit_floor_location], ["can", nen.toa.unit_key, nen.toa.sub_id, nen.toa.floor],
     "ô «can»: SubId = units.sub_id");
 });
-caDl("VT1-AC-2/xung-dot-du-an", async () => {
-  if (!nen.duAn2) return;
+caDl("VT1-AC-2/xung-dot-du-an", async (t) => {
+  if (!nen.duAn2) return t.skip("DB lượt chỉ có một dự án có toà — không cấy được xung đột hai dự án");
   await tinCo("vt1-1", "vt1-2"); await duAn("vt1-1"); await duAn("vt1-2", nen.duAn2);
   const r = await mot(nen.tin, "xung-dot-du-an");
   assert.deepEqual([r.muc, r.project_node_id, r.xung_dot, r.xung_dot_muc], [null, null, true, "du_an"], "ô «xung-dot-du-an»");
@@ -180,20 +182,34 @@ test("VT1-AC-3/vung-theo-v_toa_nut_vung", async () => {
                            WHERE r.region_node_id IS DISTINCT FROM v.region_node_id`);
   assert.equal(d.lech, 0, `toà lệch nút vùng: ${d.lech}`);
 });
-// Quan hệ với data-api: thứ tự nguồn đọc từ chính tệp properties.ts, chạy thuật toán chọn tên của data-api (mỗi nguồn theo thứ tự,
-// lấy bí danh đầu của nguồn đó) trên bộ toà cấy mỗi nguồn một tên, so với tên view ra.
+// Quan hệ với data-api: gọi CHÍNH hàm chọn tên và câu đọc bí danh của data-api (`data-api/src/lib/ten-toa.ts`, route `/v1/properties`
+// dùng cùng module) qua tsx trong tiến trình con, trên bí danh đọc bằng đúng câu ấy trong giao dịch của ca; so với tên view ra.
+function tenDataApi(dongCuaToa) {
+  const kq = spawnSync(process.execPath, ["--import", TSX, "--input-type=module", "-e",
+    `import { chonTenToa } from ${JSON.stringify(TEP_TEN_TOA.href)};
+     let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.stringify(JSON.parse(s).map((t) => chonTenToa(t)))));`],
+    { input: JSON.stringify(dongCuaToa), encoding: "utf8" });
+  assert.equal(kq.status, 0, `gọi chonTenToa của data-api lỗi: ${kq.stderr}`);
+  return JSON.parse(kq.stdout);
+}
 caToa("VT1-AC-3/khop-data-api", async () => {
-  const m = readFileSync(TEP_DATA_API, "utf8").match(/const THU_TU_TEN = \[([^\]]+)\]/);
-  assert.ok(m, "không đọc được THU_TU_TEN trong data-api/src/routes/properties.ts");
-  const thuTu = [...m[1].matchAll(/"(S\d{2})"/g)].map((x) => x[1]);
-  const bo = [["S03", "S16"], ["S16", "S08"], ["S08", "S09"], ["S03", "S09", "S16"], ["S03"]];
+  const m = readFileSync(TEP_TEN_TOA, "utf8").match(/export const CAU_TEN_TOA = `([^`]+)`/);
+  assert.ok(m, "không đọc được CAU_TEN_TOA trong data-api/src/lib/ten-toa.ts");
+  const bo = [["S03", "S16"], ["S16", "S08"], ["S08", "S09"], ["S03", "S09", "S16"], ["S03"], ["S08", "S08"]];
   await ca(async () => {
+    const keys = [];
     for (const [i, nguon] of bo.entries()) {
       const k = await toaMoi(`DA${i}`);
-      for (const [j, s] of nguon.entries()) await ten(k, s, `ten-${s}-${i}`, `2026-01-0${j + 1}`);
-      const dataApi = thuTu.map((s) => (nguon.includes(s) ? `ten-${s}-${i}` : null)).find(Boolean) ?? null;
-      assert.equal(await tenCua(k), dataApi, `tên toà lệch data-api: ${k} (nguồn ${nguon.join(",")})`);
+      keys.push(k);
+      for (const [j, s] of nguon.entries()) await ten(k, s, `ten-${s}-${i}-${j}`, `2026-01-0${j + 1}`);
     }
+    const dongs = await dong(m[1], [keys]);
+    const dataApi = tenDataApi(keys.map((k) => dongs.filter((r) => r.object_key === k)));
+    for (const [i, k] of keys.entries()) {
+      assert.equal(await tenCua(k), dataApi[i], `tên toà lệch data-api: ${k} (nguồn ${bo[i].join(",")})`);
+    }
+    // Đối chứng: hàm thật không phải hằng — bộ có S09 phải ra tên S09.
+    assert.equal(dataApi[2], "ten-S09-2-1", "chonTenToa của data-api phải chọn S09 trước S08");
   });
 });
 
@@ -205,6 +221,20 @@ test("VT1-AC-1/khop-dem-thang", async () => {
   const b = await demThang(qr, { coAnh });
   assert.deepEqual(soLech(a, b), [], "offer_registry_link phải khớp đếm thẳng ba view gắn");
   assert.deepEqual(a.moCoi, { upi: 0, nut: 0 }, "không mồ côi");
+});
+// Chiều đỏ của phép đếm (E1 --thu-pha): cấy một tin xung đột toà; view thật khớp đếm thẳng, view đột biến (thả status='gan' ở
+// phần toà) phải ra lệch ở cộng dồn toà — cùng hàm viewDotBien mà lệnh --thu-pha dùng.
+caDl("VT1-AC-1/thu-pha-do", async () => {
+  await tinCo("vt1-1", "vt1-2"); await duAn("vt1-1"); await toa("vt1-1"); await toa("vt1-2", nen.toa2.upi);
+  assert.equal((await mot(nen.tin, "thu-pha-do")).xung_dot, true, "tiền đề: tin cấy là tin xung đột toà");
+  const coAnh = await coTinAnh(qr);
+  const that = await demTheoMuc(qr, { coAnh });
+  const b = await demThang(qr, { coAnh });
+  assert.deepEqual(soLech(that, b), [], "đối chứng dương: view thật khớp đếm thẳng");
+  const pha = await demTheoMuc(qr, { coAnh, nguon: viewDotBien(readFileSync(MIG, "utf8")) });
+  const lech = soLech(pha, b);
+  assert.ok(lech.some((l) => l.startsWith("cộng dồn toa")), `view đột biến phải lệch ở cộng dồn toà, có: ${lech.join("; ") || "không lệch"}`);
+  assert.ok(pha.congDon.toa > b.congDon.toa, "phần toà của tin xung đột lọt vào view đột biến");
 });
 caDl("VT1-AC-1/hai-kieu-dem", async () => {
   await tinCo("vt1-1"); await duAn("vt1-1"); await toa("vt1-1");

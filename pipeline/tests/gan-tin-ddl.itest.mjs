@@ -86,16 +86,27 @@ test("VT1-AC-7/khong-fk", async () => {
     assert.deepEqual(rows, [], "bảng cloud không được có khoá ngoại");
   });
 });
-test("VT1-AC-7/revoke", async () => {
+// Quyền mặc định như Supabase: bảng mới tạo trong lược đồ tự cấp SELECT cho anon, authenticated. Áp tệp thật → REVOKE gỡ được;
+// áp bản đột biến bỏ dòng REVOKE → anon đọc được (chiều đỏ: phép đo phân biệt được tệp có và không có REVOKE).
+async function anonDoc(sql) {
+  let doc = {};
   await ca(async () => {
-    await c.query(`GRANT SELECT ON ALL TABLES IN SCHEMA ${SCH} TO anon`); // không có bảng nào lúc này — chỉ để lệnh REVOKE có việc
-    await c.query(CATCHUP);
+    await c.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA ${SCH} GRANT SELECT ON TABLES TO anon, authenticated`);
+    await c.query(sql);
     for (const t of BANG) for (const r of ["anon", "authenticated"]) {
       const { rows: [x] } = await c.query(`SELECT has_table_privilege($1, $2, 'SELECT') AS ok`, [r, `${SCH}.${t}`]);
-      assert.equal(x.ok, false, `${r} đọc được ${t}`);
+      doc[`${r}:${t}`] = x.ok;
     }
-    assert.match(CATCHUP, /REVOKE ALL ON registry_buildings, offer_registry_link FROM anon, authenticated;/);
   });
+  return doc;
+}
+test("VT1-AC-7/revoke", async () => {
+  const REVOKE = /^REVOKE ALL ON registry_buildings, offer_registry_link FROM anon, authenticated;$/m;
+  assert.match(CATCHUP, REVOKE);
+  const that = await anonDoc(CATCHUP);
+  for (const [k, ok] of Object.entries(that)) assert.equal(ok, false, `tệp thật: ${k} đọc được`);
+  const dotBien = await anonDoc(CATCHUP.replace(REVOKE, ""));
+  assert.ok(Object.values(dotBien).every(Boolean), `đột biến bỏ REVOKE phải để anon, authenticated đọc được: ${JSON.stringify(dotBien)}`);
 });
 test("VT1-AC-7/quyen-sync-swap", () => {
   // Bước tráo đi pooler bằng role sync_swap chỉ có quyền 139 cấp; hai bảng mới phải được cấp đọc, chèn, xoá, không UPDATE.

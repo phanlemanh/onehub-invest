@@ -57,3 +57,16 @@ chep "$TEN"
 "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/148_gan_tin_len_cloud.sql" >/dev/null
 echo "gan-tin-db: áp 148 lên $TEN xong"
 (cd "$ROOT/pipeline" && node scripts/do-gan-tin-cloud.mjs "${CO[@]}")
+if [ "$che_do" = dem ]; then
+  # Chiều đỏ trong cùng lệnh (E1): view đột biến thả status='gan' ở phần toà phải ra lệch nêu «xung_dot lọt: offer_building».
+  set +e
+  pha=$(cd "$ROOT/pipeline" && node scripts/do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu --thu-pha 2>&1)
+  ma=$?
+  set -e
+  echo "$pha" | grep -E "LỆCH|xung_dot lọt" | head -5
+  if [ "$ma" -ne 1 ] || ! echo "$pha" | grep -q "xung_dot lọt: offer_building"; then
+    echo "gan-tin-db: chiều đỏ --thu-pha KHÔNG đỏ (mã $ma) — phép đếm không phân biệt được view hỏng" >&2
+    exit 1
+  fi
+  echo "gan-tin-db: chiều đỏ --thu-pha đỏ đúng (mã 1, xung_dot lọt: offer_building)"
+fi

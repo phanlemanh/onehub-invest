@@ -66,3 +66,10 @@ evals:
     expected: "Chạy trong lượt áp sau lời riêng của Mạnh (ap.md mục «lệnh kiểm sau»), không chạy trong S4 vì cloud chưa có hai bảng. exit 0: số tin theo hai kiểu đếm của E1 trên cloud = máy thu cùng giờ (cùng hàm đếm), lệch ≤ số tin mới giữa hai lần đọc; 0 dòng ở field_assertions, registry_aliases, offer_project, offer_building, offer_unit trên cloud; mọi câu cloud là SELECT trong BEGIN READ ONLY"
     paths: [pipeline/scripts/do-gan-tin-cloud.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-gan-tin-cloud.mjs, db/migrations/148_*]
+    expected: "Bộ 30 ca pipeline trên bản chép dữ liệu thật (pipeline_that) xanh: sync-cloud chở thêm hai bảng không làm đỏ ca dữ liệu thật nào. Eval trùng lệnh suite để lượt chấm khai trần 90′ (suite quá 30′ ở vòng 1)."
