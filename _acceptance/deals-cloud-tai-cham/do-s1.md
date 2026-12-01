@@ -73,3 +73,8 @@ không mang chỉ mục phụ theo. Có thể còn bảng khác thiếu như v�
   chính là băm khớp khoá căn trước và sau khi viết lại.
 - Thời gian tới số trên trang cloud thật (đầu–cuối qua trình duyệt): cần phiên đăng nhập Ops cloud; đo ở S4.
 - Ngưỡng ≤5 giây là đề xuất của N1, chốt ở Cổng Phạm vi.
+
+## Đường nền S1 (soát trên M5, 2026-12-01, GS chuyển)
+
+Tại 1a052edd7: app 1300 đạt / 0 đỏ · pipeline 1240 / 0 · agent 421 / 0 · data-api xanh · scripts 1 đỏ
+`scripts/chep-db-sang-m5.test.mjs` — lỗi nền của main trên M5 (đỏ ở mọi nhánh trên nền 8d5b77da5), không thuộc vòng này.
