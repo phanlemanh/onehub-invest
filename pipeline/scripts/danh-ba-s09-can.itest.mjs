@@ -5,7 +5,7 @@
 //   AC-4 ba toà · AC-5 căn S16, S08, không trục + trùng khoá · AC-6 lệch tầng, lệch toà, một thẻ mỗi toà · AC-7 toà chỉ có S09.
 // Chiều đỏ: DBV_DOT_BIEN=<tên> (bản sao tệp hàm có đột biến, như mẫu banChep của DA56):
 //   chua-goi-la-tron → AC-1 · bo-tim-co-san → AC-5 · duc-khi-khong-khop → AC-6 · ep-tang-ngoai-khuon → AC-7 · chon-theo-thu-tu → AC-5 ·
-//   bo-moc → AC-8 «bước đêm không gì mới» · bo-toa-moi → AC-8 «bước đêm chỉ có toà mới».
+//   bo-moc → AC-8 «bước đêm không gì mới» · bo-toa-moi → AC-8 «bước đêm chỉ có toà mới» · de-ma-toa → «một toà, hai mã toà S09».
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -36,6 +36,9 @@ const DOT_BIEN = {
   "bo-moc": ["dung", /\/\* DOT-BIEN:bo-moc \*\/ moc && vao && vao <= moc/, "false"],
   "bo-toa-moi": ["dung", /\(SELECT max\(first_seen\) FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-toa\/%' AND retired_at IS NULL\)/, "NULL::timestamptz"],
   "chon-theo-thu-tu": ["cao", /\/\* DOT-BIEN:chon-theo-thu-tu \*\/ \[\.\.\.cans\]\.sort\(/, "[...cans].reverse().sort(() => 0, "],
+  // Lỗi cũ trước 01/12: trạng thái toà đánh theo bk, mã toà S09 sau đè mã trước.
+  "de-ma-toa": ["dung", /return new Map\(bd\.map\(\(r\) => \[r\.toa_id, theoBk\.get\(r\.bk\)\]\)\);/,
+    "return new Map([...new Map(bd.map((r) => [r.bk, r.toa_id]))].map(([bk, id]) => [id, theoBk.get(bk)]));"],
 };
 
 /** Hàm thật, hay bản sao hai tệp hàm (cao tầng + bước dựng) có đột biến DBV_DOT_BIEN; bản sao xoá ngay sau import. */
@@ -419,5 +422,30 @@ test("AC-8 bước đêm — chỉ có toà S09 mới (không bản thu mới): 
     const { n, kq } = await docView(dem1)();
     assert.ok(n > 0, "toà mới: phải đọc view căn");
     assert.equal(kq.duc_moi, 2, "toà mới «q43-t-g»: hai căn đúc");
+  } finally { await db.query("ROLLBACK"); }
+});
+
+// GS phán 01/12: một toà danh bạ mang HAI mã toà S09 (DB máy thu: một toà, 464 căn rơi «toà chưa nối» vì mã sau đè mã trước). Hai toà ma trận
+// AC-1 «q43-t-a», «q43-t-b» (trọn, chưa nối, cùng tầng 01, số 01 và 02 trùng nhau) cùng trỏ một toà: căn của CẢ HAI mã vào toà ấy, và cặp
+// trùng tầng/số đi đường căn hai khoá (đếm được), không gộp lặng. Trong giao dịch, ROLLBACK.
+test("một toà, hai mã toà S09 — căn của mọi mã vào cùng toà; cặp trùng tầng/số ra căn hai khoá", async () => {
+  await db.query("BEGIN");
+  try {
+    const bk = moiKhoa("bld");
+    const { region_node_id: node, iso_region: iso } = (await db.query("SELECT region_node_id, iso_region FROM buildings LIMIT 1")).rows[0];
+    await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,'mot_loi_khai')`,
+      [bk, node, upiToa(iso, bk), iso]);
+    for (const id of ["q43-t-a", "q43-t-b"]) {
+      await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1,'ma_nguon',$2,'S09')`, [bk, `danh-ba-toa/${id}`]);
+    }
+    await dungS09.buocS09Can(db, { log: () => {}, lanDau: true });
+    const vao = (await db.query(`SELECT a.value FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key
+      WHERE u.building_key = $1 AND a.source = 'S09' AND a.kind = 'ma_nguon' AND a.value LIKE 'danh-ba-can/%' AND a.retired_at IS NULL ORDER BY 1`, [bk]))
+      .rows.map((r) => r.value);
+    assert.deepEqual(vao, ["q43-c-a01", "q43-c-a02", "q43-c-b01", "q43-c-b02"].map((x) => `danh-ba-can/${x}`),
+      "căn của mọi mã toà S09 cùng trỏ một toà phải vào danh bạ của toà ấy");
+    const haiKhoa = Number((await db.query(`SELECT count(*) AS n FROM (SELECT stack_key, floor FROM units WHERE building_key = $1 AND status = 'active'
+      AND stack_key IS NOT NULL GROUP BY 1, 2 HAVING count(*) > 1) z`, [bk])).rows[0].n);
+    assert.equal(haiKhoa, 2, "hai cặp trùng tầng 01 / số 01, 02 giữa hai mã toà phải ra hai nhóm căn hai khoá (đếm được, không gộp lặng)");
   } finally { await db.query("ROLLBACK"); }
 });

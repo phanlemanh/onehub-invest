@@ -77,8 +77,12 @@ export async function docCoSan(c) {
     `SELECT s.stack_key, s.building_key, array_agg(a.value) AS ma FROM stacks s
        JOIN registry_aliases a ON a.object_key = s.stack_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
       WHERE s.status = 'active' AND s.building_key = ANY($1) GROUP BY 1, 2`, [bks]);
-  const theoBk = new Map(bd.map((r) => [r.bk, { bk: r.bk, toaId: r.toa_id, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(),
-    khongTruc: new Map(), daCo: new Map(), chiS09: new Set() }]));
+  // Một toà danh bạ có thể mang nhiều mã toà S09 (DB máy thu 01/12: một toà, hai mã, 464 căn). Trạng thái đánh theo bk, mọi mã của toà
+  // trỏ chung một trạng thái — căn của mọi mã khớp vào cùng toà (GS phán 01/12; trước đây mã sau đè mã trước, căn của mã kia rơi «toà
+  // chưa nối»). Hai căn S09 khác mã toà cùng tầng/số đi đường căn hai khoá sẵn có (ô can_hai_khoa đếm), không gộp lặng.
+  const theoBk = new Map();
+  for (const r of bd) if (!theoBk.has(r.bk)) theoBk.set(r.bk, { bk: r.bk, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(),
+    khongTruc: new Map(), daCo: new Map(), chiS09: new Set() });
   const soCuaTruc = new Map();
   for (const s of ss) {
     const t = theoBk.get(s.building_key);
@@ -96,7 +100,7 @@ export async function docCoSan(c) {
     if (u.stack_key && u.floor != null) for (const so of soCuaTruc.get(u.stack_key) ?? []) them(t.theoKhoa, `${bo0(u.floor)}|${so}`, v);
     else for (const m of new Set((u.ma_khac ?? []).map(duoiMa))) them(t.khongTruc, m, v);
   }
-  return new Map([...theoBk.values()].map((t) => [t.toaId, t]));
+  return new Map(bd.map((r) => [r.toa_id, theoBk.get(r.bk)]));
 }
 
 /**

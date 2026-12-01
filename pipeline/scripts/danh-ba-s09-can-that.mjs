@@ -518,6 +518,11 @@ try {
     o("E10 chạy lại khoá mới", kq2?.khoa_moi, kq2?.khoa_moi === 0, "phải 0");
   }
   if (DO_CHAM) {
+    // GS phán 01/12: toà danh bạ mang ≥ 2 mã toà S09 (trước đây mã sau đè mã trước) và căn hai khoá phát sinh (danh bạ trước lượt không có căn S09).
+    const nhieuMa = await dem("toa_nhieu_ma_s09", `SELECT count(*)::int FROM (SELECT a.object_key FROM registry_aliases a JOIN buildings b ON b.building_key = a.object_key
+      WHERE a.retired_at IS NULL AND a.source = 'S09' AND a.kind = 'ma_nguon' AND a.value LIKE 'danh-ba-toa/%' AND b.status = 'active'
+      GROUP BY 1 HAVING count(*) > 1) z`);
+    console.log(`do-cham: toà mang ≥ 2 mã toà S09: ${nhieuMa} · nhóm căn hai khoá (phát sinh trong lượt): ${p.can_hai_khoa ?? "chưa đo"}`);
     const cham = GIAY.filter(([, g]) => typeof g !== "number" || g >= 60);
     console.log(`do-cham · giây từng câu (trần 300 s mỗi câu; lượt chạy lại của bước 7 bỏ qua — ước bằng dựng + bảy phần):`);
     for (const [ten, g] of [...GIAY].sort((x, y) => (typeof y[1] === "number" ? y[1] : 1e9) - (typeof x[1] === "number" ? x[1] : 1e9))) {
