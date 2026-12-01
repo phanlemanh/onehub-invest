@@ -5,7 +5,7 @@ slug: canh-bao-day-toi-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-canh-bao-day-toi-nguoi-design.md
@@ -141,5 +141,20 @@ Quét tay theo khuôn entity-feature (morphological-scan), bốn trục:
   mở/nhắc/đóng issue nhãn `canh-bao` bằng `github-actions[bot]` để Mạnh và người theo dõi kho nhận thông báo. Soát tầng A chạy
   trên máy thu trước khi gửi. Workflow + plist 5′ là hàng triển khai VH1b, cần lời riêng của Mạnh; mốc MSV1 chỉ đo được sau
   hàng ấy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Nếu tệp nhớ trạng thái trên máy bị mất đúng lúc có cảnh báo đang mở, khi sự cố hết cảnh báo đó vẫn treo mở trên GitHub cho đến khi có người tự đóng.
+  - Ngoài-2: Nếu hai lượt kiểm tra khởi động gần như cùng một khoảnh khắc, có thể cùng gửi một cảnh báo hai lần và tạo ra hai issue giống nhau.
+  - Ngoài-4: Khi máy mất bộ nhớ trạng thái mà sự cố đã hết, cảnh báo cũ trên GitHub không tự đóng và nằm đó như thể sự cố còn.
+  - Ngoài-5: Khi sau này bật cảnh báo cho lỗi job, nếu lần gửi đầu hỏng thì cảnh báo đó có thể mất hẳn, không được gửi lại.
+  - Ngoài-6: Hai lượt kiểm tra chạy sát nhau có thể cùng gửi và tạo cảnh báo trùng; hiếm gặp, đôi khi lượt kiểm tra thoát với lỗi.
+  - Ngoài-7: Bài kiểm tra chưa chứng minh trọn vẹn rằng khi máy thiếu cấu hình kết nối dữ liệu thì cảnh báo mô hình hỏng vẫn chạy; sau này sửa mã nhầm có thể không bị bắt.
+  - Ngoài-9: Nếu tệp trạng thái cục bộ bị mất đúng lúc sự cố đã qua, một thẻ cảnh báo có thể nằm mở mãi trên GitHub cho tới khi ai đó đóng tay.
+  - Ngoài-10: Bộ kiểm tên nguồn thật trước khi gửi ra ngoài yếu hơn bộ kiểm chuẩn của hệ thống, có thể bỏ sót một số tên nguồn chỉ có trong sổ nguồn trên máy.
+  - Ngoài-11: Thẻ trình ký còn ghi con số cũ nên người ký có thể đọc nhầm ngưỡng cảnh báo, và khi log quá dài thì lỗi đẩy số liệu có thể tự coi như đã ổn.
+  - Ngoài-12: Nếu việc đẩy số liệu hỏng liên tục rất lâu hoặc log vừa bị cắt, cảnh báo số liệu cũ có thể không báo hoặc tự đóng.
+  - Ngoài-14: Mất tệp trạng thái đúng lúc sự cố qua thì thẻ cảnh báo nằm mở mãi cho tới khi đóng tay.
+  - Ngoài-15: Khi sau này bật báo lỗi cho từng job, thẻ cảnh báo có thể tự đóng quá sớm dù job chưa chạy lại được.
+  - Ngoài-16: Nếu bộ thu đổi cách ghi dòng lỗi đăng nhập, bài kiểm vẫn xanh trong khi báo động thật không còn nhận ra dòng đó.
+  - Ngoài-17: Bài kiểm chặn việc gọi công cụ ngoài còn lỗ hổng, nên về sau có thể có người nạp thêm thứ không được phép mà bài kiểm không báo.
 - Mọi AC đo SỔ VIỆC của bộ gửi giả (khoá, trạng thái, nguồn, việc `mo|nhac|dong`, tiêu đề, thân) và gói tin dispatch — không
   gọi GitHub thật.
