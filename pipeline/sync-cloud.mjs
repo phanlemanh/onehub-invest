@@ -304,7 +304,13 @@ export const IMAGE_ONLY_ROWS = {
  * @returns {Promise<{ coAnh: boolean }>}
  */
 export async function locTinAnh(local) {
-  const { rows: [anh] } = await local.query("SELECT to_regclass('s03_image_offer_ids') IS NOT NULL AS ok");
+  const { rows: [anh] } = await local.query(
+    "SELECT to_regclass('s03_image_offer_ids') IS NOT NULL AS ok, to_regclass('s03_image_post_reads') IS NOT NULL AS so");
+  // Đóng khi hỏng (S4 vòng 3, AC-8): có sổ bài ảnh (119 đã áp) mà mất view lọc — vd DROP VIEW sale_offers CASCADE hay lùi sai thứ
+  // tự — thì tin đọc từ ảnh có thể đang sống trong sale_offers; dừng lượt thay vì đẩy chúng lên cloud không một tiếng báo.
+  if (anh?.ok !== true && anh?.so === true) {
+    throw new Error("GT9: có sổ s03_image_post_reads mà thiếu view s03_image_offer_ids — dừng đồng bộ, không đẩy tin đọc từ ảnh lên cloud");
+  }
   return { coAnh: anh?.ok === true };
 }
 

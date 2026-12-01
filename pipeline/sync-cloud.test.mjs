@@ -512,6 +512,33 @@ async function lechSyncOnce(mod) {
   return v;
 }
 
+// GT9-AC-8 đóng khi hỏng (S4 vòng 3): có sổ bài ảnh mà thiếu view lọc thì locTinAnh ném và syncOnce dừng trước câu đọc nào;
+// chưa áp 119 (không sổ, không view) vẫn chạy như cũ. Đột biến bỏ phép chặn trên bản sao thì đỏ, thông điệp nêu tên ca.
+test("GT9-AC-8 thiếu view lọc mà có sổ bài ảnh: dừng đồng bộ, không câu đọc nào chạy; bản sao bỏ chặn thì đỏ", async () => {
+  const chung = (ok, so) => ({ query: async () => ({ rows: [{ ok, so }] }) });
+  assert.deepEqual(await locTinAnh(chung(false, false)), { coAnh: false }, "GT9-AC-8 đóng khi hỏng: chưa áp 119 phải chạy như cũ");
+  assert.deepEqual(await locTinAnh(chung(true, true)), { coAnh: true });
+  await assert.rejects(locTinAnh(chung(false, true)), /thiếu view s03_image_offer_ids/, "GT9-AC-8 đóng khi hỏng: locTinAnh phải ném");
+  const doc = [];
+  const local = {
+    query: async (sql) => {
+      if (sql.includes("to_regclass('s03_image_offer_ids')")) return { rows: [{ ok: false, so: true }] };
+      if (sql.includes("transaction_timestamp()::text")) return { rows: [{ t: "2026-11-30 00:00:00+00" }] };
+      if (sql.includes("to_regclass('public.ops_audit')")) return { rows: [{ ok: false }] };
+      if (sql.includes("information_schema.columns")) return { rows: BANG_ANH.map((t) => ({ t, c: "offer_id", u: "text" })) };
+      if (sql.startsWith("SELECT row_to_json")) doc.push(sql);
+      return { rows: [] };
+    },
+  };
+  const exec = async () => { throw new Error("lượt khô không được gọi cloud"); };
+  await assert.rejects((await import("./sync-cloud.mjs")).syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [] }),
+    /thiếu view s03_image_offer_ids/, "GT9-AC-8 đóng khi hỏng: syncOnce phải dừng");
+  assert.deepEqual(doc, [], "GT9-AC-8 đóng khi hỏng: không câu đọc nào được chạy trước khi dừng");
+  const hong = await banSaoMoDun(new URL("./sync-cloud.mjs", import.meta.url), "if (anh?.ok !== true && anh?.so === true) {", "if (false) {");
+  assert.deepEqual(await hong.locTinAnh(chung(false, true)), { coAnh: false },
+    "GT9-AC-8 đóng khi hỏng, đột biến bỏ chặn: bản sao phải mở toang (đối chứng của phép đo)");
+});
+
 test("GT9-AC-8 syncOnce tự dò view 119 qua locTinAnh rồi nối bộ lọc vào câu đọc từng bảng; bản sao bỏ cờ hay dò hỏng thì đỏ", async () => {
   assert.deepEqual(await locTinAnh({ query: async () => ({ rows: [{ ok: true }] }) }), { coAnh: true });
   assert.deepEqual(await locTinAnh({ query: async () => ({ rows: [{ ok: false }] }) }), { coAnh: false });
