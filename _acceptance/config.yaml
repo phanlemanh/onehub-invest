@@ -457,6 +457,7 @@ executors:
     pl46_hoi_quy: "git diff c308f12764eaff845cc58caacd950e64a7c25790 -- pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/s03-loc-gia-thue-sai.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs pipeline/parse.test.mjs | grep -q \"^-[^-]\" && exit 1; node --test pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/s03-loc-gia-thue-sai.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs pipeline/parse.test.mjs"   # s03-chu-in-dam-unicode-doc-nham-thue E8 — test cũ chỉ được thêm ca
     pl43_ac4: "set -o pipefail; cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl43 --chay node --test --test-name-pattern 'PL43-AC-4' scripts/s03-thu-lai-tin-roi-oan.itest.mjs 2>&1 | awk '{print > \"/dev/stderr\"} /^ℹ pass /{p=$3} /^ℹ fail /{f=$3} /^ℹ skipped /{s=$3} END{exit !(p>=1 && f==0 && s==0)}'"
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
+    cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
   script:
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
     ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"
@@ -1308,6 +1309,10 @@ executors:
     dapi_an_pha: node _acceptance/data-api-tin-hien-thi/probes/pha.mjs
     dapi_an_db: node _acceptance/data-api-tin-hien-thi/probes/do-db.mjs
     dapi_an_pham_vi: node _acceptance/data-api-tin-hien-thi/probes/pham-vi.mjs
+    cdm_itest: "bash db/db-thu.sh oneinvest_suite_cdm --chay-trong node --test --test-concurrency=1 scripts/chep-db-sang-m5.itest.mjs"
+    cdm_khoa: "node scripts/chep-db-sang-m5-kiem.mjs khoa"
+    cdm_that: "CDM_DAY=${CDM_DAY:-P4} node scripts/chep-db-sang-m5-kiem.mjs that"
+    cdm_tai_lieu: "node scripts/chep-db-sang-m5-kiem.mjs tai-lieu"
     tt1_e1: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E1 ' scripts/thuoc-dang-den-invest.db.test.mjs"   # TT1 thuoc-dang-den-invest-theo-nguon — cụm PostGIS dùng một lần, DB trống từ migration
     tt1_e2: "node --test --test-name-pattern='^E2 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e3: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E3 ' scripts/thuoc-dang-den-invest.db.test.mjs"
