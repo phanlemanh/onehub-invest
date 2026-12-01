@@ -1,73 +1,94 @@
 {
- "luc": "2026-12-01T05:30:22.526Z",
+ "luc": "2026-12-01T06:58:42.060Z",
  "ra": [
   {
    "kind": "sale",
    "cau": "nhe",
    "cu": {
-    "ms": 288,
-    "dong": 8354,
-    "bam": "7d6563decb8c9a21",
-    "can": 8354
+    "ms": 134.2,
+    "dong": 8342,
+    "can": 8342,
+    "bam": "48affda0ae832d5a"
    },
    "moi": {
-    "ms": 226,
-    "dong": 8354,
-    "bam": "7d6563decb8c9a21",
-    "can": 8354
+    "ms": 134,
+    "dong": 8342,
+    "can": 8342,
+    "bam": "48affda0ae832d5a"
    },
-   "khop": true
+   "khop": true,
+   "nhanh": true
   },
   {
    "kind": "sale",
    "cau": "cay",
    "cu": {
-    "ms": 102,
-    "dong": 8359,
-    "bam": "aff14718b272fbf5",
-    "can": 8354
+    "ms": 85.1,
+    "dong": 8347,
+    "can": 8342,
+    "bam": "eb5cfce3f00f5cb7"
    },
    "moi": {
-    "ms": 114,
-    "dong": 8359,
-    "bam": "aff14718b272fbf5",
-    "can": 8354
+    "ms": 95.2,
+    "dong": 8347,
+    "can": 8342,
+    "bam": "eb5cfce3f00f5cb7"
    },
-   "khop": true
+   "khop": true,
+   "nhanh": true
   },
   {
    "kind": "rent_lt",
    "cau": "nhe",
    "cu": {
-    "ms": 274,
+    "ms": 209.9,
     "dong": 12452,
-    "bam": "2e89e092b7f6a929",
-    "can": 12452
+    "can": 12452,
+    "bam": "b41cef61df62b3c5"
    },
    "moi": {
-    "ms": 293,
+    "ms": 198.2,
     "dong": 12452,
-    "bam": "2e89e092b7f6a929",
-    "can": 12452
+    "can": 12452,
+    "bam": "b41cef61df62b3c5"
    },
-   "khop": true
+   "khop": true,
+   "nhanh": true
   },
   {
    "kind": "rent_lt",
    "cau": "cay",
    "cu": {
-    "ms": 127,
+    "ms": 169.5,
     "dong": 12513,
-    "bam": "22ce98794d68f43e",
-    "can": 12452
+    "can": 12452,
+    "bam": "9498ddd433100dc2"
    },
    "moi": {
-    "ms": 163,
+    "ms": 154.4,
     "dong": 12513,
-    "bam": "22ce98794d68f43e",
-    "can": 12452
+    "can": 12452,
+    "bam": "9498ddd433100dc2"
    },
-   "khop": true
+   "khop": true,
+   "nhanh": true
+  },
+  {
+   "cau": "dealsSql-coBang",
+   "cu_ms": 1482.4,
+   "moi_ms": 1426.4,
+   "nhanh": true
+  },
+  {
+   "cau": "crumb",
+   "tin": "0dcac23646",
+   "cu_ms": 0.1,
+   "moi_ms": 0,
+   "nhanh": true,
+   "property_offers": [
+    "Index Scan[(offer_id = 'offer_ab72bc0093e44a36'::text)]"
+   ],
+   "dieu_kien_offer_id": true
   }
  ]
 }

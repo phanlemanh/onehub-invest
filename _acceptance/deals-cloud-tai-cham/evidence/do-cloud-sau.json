@@ -1,0 +1,114 @@
+{
+ "luc": "2026-12-01T07:02:42.890Z",
+ "base": "8d5b77da5a8c1ccd4efca04e861a066c33584729",
+ "ra": [
+  {
+   "kind": "sale",
+   "lan": 1,
+   "cap_tuong_ms": 2546,
+   "nhe": {
+    "exec_ms": 1415,
+    "dong": 8342
+   },
+   "cay": {
+    "exec_ms": 1339,
+    "dong": 8347
+   },
+   "dat": true
+  },
+  {
+   "kind": "sale",
+   "lan": 2,
+   "cap_tuong_ms": 1540,
+   "nhe": {
+    "exec_ms": 349,
+    "dong": 8342
+   },
+   "cay": {
+    "exec_ms": 237,
+    "dong": 8347
+   },
+   "dat": true
+  },
+  {
+   "kind": "sale",
+   "lan": 3,
+   "cap_tuong_ms": 1553,
+   "nhe": {
+    "exec_ms": 312,
+    "dong": 8342
+   },
+   "cay": {
+    "exec_ms": 217,
+    "dong": 8347
+   },
+   "dat": true
+  },
+  {
+   "kind": "sale",
+   "can_cu": 8342,
+   "can_moi": 8342,
+   "ms": 47696
+  },
+  {
+   "kind": "rent_lt",
+   "lan": 1,
+   "cap_tuong_ms": 1498,
+   "nhe": {
+    "exec_ms": 723,
+    "dong": 12450
+   },
+   "cay": {
+    "exec_ms": 413,
+    "dong": 12511
+   },
+   "dat": true
+  },
+  {
+   "kind": "rent_lt",
+   "lan": 2,
+   "cap_tuong_ms": 1344,
+   "nhe": {
+    "exec_ms": 580,
+    "dong": 12450
+   },
+   "cay": {
+    "exec_ms": 458,
+    "dong": 12511
+   },
+   "dat": true
+  },
+  {
+   "kind": "rent_lt",
+   "lan": 3,
+   "cap_tuong_ms": 1408,
+   "nhe": {
+    "exec_ms": 628,
+    "dong": 12450
+   },
+   "cay": {
+    "exec_ms": 434,
+    "dong": 12511
+   },
+   "dat": true
+  },
+  {
+   "kind": "rent_lt",
+   "can_cu": 12450,
+   "can_moi": 12450,
+   "ms": 80349
+  },
+  {
+   "cau": "dealsSql-coBang",
+   "exec_ms": 555,
+   "dong": 30,
+   "dat": true
+  },
+  {
+   "cau": "crumb",
+   "exec_ms": 13,
+   "dong": 1,
+   "dat": true
+  }
+ ]
+}

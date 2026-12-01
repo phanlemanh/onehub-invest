@@ -5,7 +5,7 @@ slug: deals-cloud-tai-cham
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-deals-cloud-tai-cham-design.md
