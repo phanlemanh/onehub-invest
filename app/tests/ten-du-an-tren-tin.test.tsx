@@ -118,9 +118,9 @@ function the(html: string, id: string): string {
   const ke = html.indexOf("data-listing-id=", dau + 20)
   return html.slice(dau, ke < 0 ? undefined : ke)
 }
-/** Chữ của dòng vị trí (đoạn <p class="truncate"> đầu tiên của thẻ). */
+/** Chữ của dòng vị trí (đoạn <p class="line-clamp-2"> đầu tiên của thẻ). */
 function viTri(html: string, id: string): string {
-  const m = the(html, id).match(/<p class="truncate">([\s\S]*?)<\/p>/)
+  const m = the(html, id).match(/<p class="line-clamp-2">([\s\S]*?)<\/p>/)
   return m ? chu(m[1]) : `(không thấy dòng vị trí của ${id})`
 }
 const maThe = (html: string) => [...html.matchAll(/data-listing-id="([^"]+)"/g)].map((m) => m[1])

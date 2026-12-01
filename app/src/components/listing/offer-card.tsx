@@ -68,7 +68,8 @@ export function OfferCard({ offer: o, wardHref }: { offer: PublicOffer; wardHref
       name={o.deal ? <OfferDealBlock offer={o} /> : o.unverified ? <div className="relative z-10 w-fit"><OfferLabelHelp what="offer"><Badge variant="warning-light">Chưa xác minh</Badge></OfferLabelHelp></div> : null}
       specs={offerSpecs(o)}
       place={
-        <p className="truncate">
+        // VT0: dòng vị trí xuống tối đa hai dòng — một dòng cắt mất tên thị trường ở thẻ có cả dự án lẫn đường (E7 vòng 1).
+        <p className="line-clamp-2">
           {o.projectName ? `${o.projectName} · ` : ""}
           {wardHref ? (
             <Link prefetch={false} href={wardHref} className={cn(LISTING_LINK, "relative z-10")}>
