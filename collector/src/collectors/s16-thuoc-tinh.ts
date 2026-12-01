@@ -30,16 +30,23 @@ const GIOI_HAN = () => {
 };
 const EGO_CMD = () => process.env.S16_EGO_CMD ?? "ego-browser";
 const BASE = () => process.env.S16_BASE ?? ""; // tầng A — gốc trang, cấu hình local
+const COOKIE = () => process.env.S16_COOKIE_NAME ?? ""; // tầng A — tên cookie phiên, cấu hình local
+// Ngưỡng khoá một-bộ-một-lúc = trần chạy + 10 phút (0112-2 vòng 4: ngưỡng 30′
+// cũ nhỏ hơn trần 180′ khiến lượt sau chen vào lượt dài)
+const NGUONG_KHOA_PHUT = () => {
+  const n = Number(process.env.S16_KHOA_TUOI_PHUT ?? 0);
+  return n > 0 ? n : Math.ceil(TIMEOUT_MS() / 60000) + 10;
+};
 const TIMEOUT_MS = () => {
   const n = Number(process.env.S16_TIMEOUT_MS ?? 0);
   return n > 0 ? n : 10_800_000; // 180 phút
 };
 
-function layKhoa(stateDir: string): void {
+function layKhoa(stateDir: string, nguongPhut: number): void {
   const f = join(stateDir, "s16-thuoc-tinh.khoa");
   if (existsSync2(f)) {
     const tuoiPhut = (Date.now() - statSync(f).mtimeMs) / 60000;
-    if (tuoiPhut < 30) throw new Error(`S16 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút) — một-bộ-một-lúc`);
+    if (tuoiPhut < nguongPhut) throw new Error(`S16 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút, ngưỡng ${nguongPhut}) — một-bộ-một-lúc`);
   }
   writeFileSync(f, JSON.stringify({ script: "s16-thuoc-tinh", startedAt: new Date().toISOString() }));
 }
@@ -50,9 +57,11 @@ function traKhoa(stateDir: string): void {
 // existsSync từ node:fs — bí danh để không đụng import bên trên
 import { existsSync as existsSync2 } from "node:fs";
 
-function sinhScriptTrong(thuMuc: string, gioiHan: number | null, outJsonl: string): string {
+export function sinhScriptTrong(base: string, cookie: string, thuMuc: string, gioiHan: number | null, outJsonl: string): string {
   return `
 const fs = await import("node:fs/promises");
+const BASE = ${JSON.stringify(base)};
+const CK = ${JSON.stringify(cookie)};
 const { existsSync } = await import("node:fs");
 const THU = ${JSON.stringify(thuMuc)};
 const OUT = ${JSON.stringify(outJsonl)};
@@ -84,11 +93,10 @@ if (!lam.length) { await fs.appendFile(OUT, JSON.stringify({ hetViec: true }) + 
 
 const task = await taskSpace("s16 thuoc tinh lich");
 const page = task.page("p1");
-if (!BASE().trim()) throw new Error("thiếu env S16_BASE (tầng A — gốc trang, cấu hình local)");
-    await page.goto(BASE() + "/tai-khoan/danh-muc-dau-tu-bds", { timeout: 45000 });
+await page.goto(BASE + "/tai-khoan/danh-muc-dau-tu-bds", { timeout: 45000 });
 await page.waitForLoadState("load").catch(() => {});
 const phien = await page.evaluate(async () => {
-  const ck = document.cookie.match(/(?:^|;\\s*)__Host-vhm-market-xsrf=([^;]+)/);
+  const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
   const h = ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {};
   const r = await fetch("/api/v2/users/me", { credentials: "same-origin", headers: h });
   let j = null; try { j = await r.json(); } catch {}
@@ -102,7 +110,7 @@ const kieu = {};
 for (const k of cap) {
   const [proj, khu] = k.split("|");
   const r = await page.evaluate(async ({ proj, khu }) => {
-    const ck = document.cookie.match(/(?:^|;\\s*)__Host-vhm-market-xsrf=([^;]+)/);
+    const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
     const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
     const ra = {};
     for (const f of ["heightType", "propertyType"]) {
@@ -140,7 +148,7 @@ for (const u of lam) {
     let r;
     try {
       r = await page.evaluate(async ({ proj, khu, unit, ht, pt }) => {
-        const ck = document.cookie.match(/(?:^|;\\s*)__Host-vhm-market-xsrf=([^;]+)/);
+        const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
         const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
         const res = await fetch("/api/v2/portfolios/property-prepare", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ projectAlias: proj, areaClusterAlias: khu, unitNumber: unit, heightTypes: [ht], propertyTypes: [pt] }) });
         let j = null; try { j = await res.json().catch(() => null); } catch {}
@@ -202,10 +210,14 @@ export const s16ThuocTinh: Collector = {
   async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {
     const thuMuc = THU_MUC();
     if (!thuMuc.trim()) throw new Error("thiếu env S16_THU_MUC (thư mục state S16 — tầng cấu hình local)");
-    layKhoa(ctx.paths.stateDir);
+    const base = BASE();
+    const cookie = COOKIE();
+    if (!base.trim()) throw new Error("thiếu env S16_BASE (tầng A — gốc trang, cấu hình local)");
+    if (!cookie.trim()) throw new Error("thiếu env S16_COOKIE_NAME (tầng A — tên cookie phiên, cấu hình local)");
+    layKhoa(ctx.paths.stateDir, NGUONG_KHOA_PHUT());
     const outJsonl = join(tmpdir(), `s16-thuoc-tinh-${Date.now()}.jsonl`);
     const tep = join(tmpdir(), `s16-trong-${Date.now()}.mjs`);
-    writeFileSync(tep, sinhScriptTrong(thuMuc, GIOI_HAN(), outJsonl));
+    writeFileSync(tep, sinhScriptTrong(base, cookie, thuMuc, GIOI_HAN(), outJsonl));
     ctx.log("chạy ego-browser…");
     try {
       const kq = spawnSync(EGO_CMD(), ["nodejs"], {

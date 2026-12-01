@@ -104,11 +104,13 @@ export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string;
 }
 
 /** Khoá một-bộ-một-lúc trong stateDir — mtime < 30 phút = đang chạy. */
+// Ngưỡng khoá = trần chạy + 10 phút (0112-2 vòng 4: 30′ nhỏ hơn trần 120′)
+const NGUONG_KHOA_PHUT = () => Math.ceil(TIMEOUT_MS() / 60000) + 10;
 function layKhoa(stateDir: string): void {
   const f = join(stateDir, "s10-bang-hang.khoa");
   if (existsSync(f)) {
     const tuoiPhut = (Date.now() - statSync(f).mtimeMs) / 60000;
-    if (tuoiPhut < 30) throw new Error(`S10 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút) — một-bộ-một-lúc`);
+    if (tuoiPhut < NGUONG_KHOA_PHUT()) throw new Error(`S10 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút, ngưỡng ${NGUONG_KHOA_PHUT()}) — một-bộ-một-lúc`);
   }
   writeFileSync(f, JSON.stringify({ script: "s10-bang-hang", startedAt: new Date().toISOString() }));
 }

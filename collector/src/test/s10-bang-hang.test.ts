@@ -56,3 +56,20 @@ test("S10_BANG_HANG_BASE thiếu → ném rõ", async () => {
   await assert.rejects(() => s10BangHang.collect(ctx as never), /S10_BANG_HANG_BASE/);
   if (luu !== undefined) process.env.S10_BANG_HANG_BASE = luu;
 });
+
+test("khoá 60′ tuổi vẫn chặn (ngưỡng trần + 10′)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-test3-"));
+  process.env.S10_BANG_HANG_BASE = "https://base-fake";
+  process.env.S10_EGO_CMD = "true";
+  const { s10BangHang } = await import(GOC.href);
+  const khoa = join(thu, "s10-bang-hang.khoa");
+  await ghi(khoa, JSON.stringify({ script: "s10-bang-hang", startedAt: "2026-12-01T00:00:00Z" }), "utf8");
+  const du = new Date(Date.now() - 60 * 60000);
+  const { utimesSync } = await import("node:fs");
+  utimesSync(khoa, du, du);
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  await assert.rejects(() => s10BangHang.collect(ctx), /một-bộ-một-lúc/);
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S10_BANG_HANG_BASE;
+  delete process.env.S10_EGO_CMD;
+});

@@ -11,6 +11,14 @@ import { join } from "node:path";
 
 const GOC = new URL("../collectors/s16-thuoc-tinh.js", import.meta.url);
 
+test("sinhScriptTrong: nhúng giá trị base/cookie, không còn chữ BASE(", async () => {
+  const mod = await import(GOC.href);
+  const s = (mod as any).sinhScriptTrong("https://base-fake", "ck-gia", "/tmp/state", 5, "/tmp/out.jsonl");
+  assert.ok(!s.includes("BASE("), "không còn gọi BASE( trong script con");
+  assert.ok(s.includes('"https://base-fake"'), "base nhúng giá trị");
+  assert.ok(s.includes('"ck-gia"'), "cookie nhúng giá trị");
+});
+
 test("docKetQua: tách items/dung/hetViec/hangDoi khỏi JSONL", async () => {
   const { docKetQua } = await import(GOC.href);
   const thu = await mkdtemp(join(tmpdir(), "s16-test-"));
@@ -39,6 +47,20 @@ test("thiếu env S16_THU_MUC → ném rõ", async () => {
   if (luu !== undefined) process.env.S16_THU_MUC = luu;
 });
 
+test("thiếu env S16_BASE / S16_COOKIE_NAME → ném rõ", async () => {
+  const { s16ThuocTinh } = await import(GOC.href);
+  const thu = await mkdtemp(join(tmpdir(), "s16-test3-"));
+  const luuB = process.env.S16_BASE, luuC = process.env.S16_COOKIE_NAME;
+  delete process.env.S16_BASE; delete process.env.S16_COOKIE_NAME;
+  process.env.S16_THU_MUC = thu;
+  const ctx: any = { paths: { snapshotRoot: thu, stateDir: thu } };
+  await assert.rejects(() => s16ThuocTinh.collect(ctx as never), /S16_BASE/);
+  process.env.S16_BASE = "https://base-fake";
+  await assert.rejects(() => s16ThuocTinh.collect(ctx as never), /S16_COOKIE_NAME/);
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S16_THU_MUC; delete process.env.S16_BASE; delete process.env.S16_COOKIE_NAME;
+});
+
 test("bộ thu giả hết-việc → collect trả 0 item, notes ghi rõ", async () => {
   const thu = await mkdtemp(join(tmpdir(), "s16-test2-"));
   // state tối thiểu: ket-qua rỗng (0 mã hợp lệ) → hàng đợi rỗng → hetViec
@@ -46,6 +68,9 @@ test("bộ thu giả hết-việc → collect trả 0 item, notes ghi rõ", asyn
   await writeFile(join(thu, "todo-9-du-an.json"), JSON.stringify({ todo: {} }), "utf8");
   await writeFile(join(thu, "da-lap-db.jsonl"), "", "utf8");
   process.env.S16_THU_MUC = thu;
+  process.env.S16_BASE = "https://base-fake";
+  process.env.S16_COOKIE_NAME = "ck-gia";
+  process.env.S16_KHOA_TUOI_PHUT = "190";
   const gia = join(thu, "ego-gia.sh");
   await writeFile(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"hangDoi":0}\' \'{"hetViec":true}\' \'{"xong":true}\' > "$S16_OUT_JSONL"\nexit 0\n', { mode: 0o755 });
   process.env.S16_EGO_CMD = gia;
@@ -57,4 +82,7 @@ test("bộ thu giả hết-việc → collect trả 0 item, notes ghi rõ", asyn
   await rm(thu, { recursive: true, force: true });
   delete process.env.S16_THU_MUC;
   delete process.env.S16_EGO_CMD;
+  delete process.env.S16_BASE;
+  delete process.env.S16_COOKIE_NAME;
+  delete process.env.S16_KHOA_TUOI_PHUT;
 });
