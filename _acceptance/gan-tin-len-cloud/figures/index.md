@@ -2,7 +2,7 @@
 
 | Điểm | Đếm | Hình |
 |---|---|---|
-| Hỏi-0 Cổng Đáng VT1 | dưới ngưỡng: 1 bước, 2 lối không rẽ tiếp | — |
+| Hỏi-3 Cổng Đáng VT1 | dưới ngưỡng: 1 bước, 2 lối không rẽ tiếp | — |
 | Hỏi-1 DDL + ghi cloud | cần hình: 4 bước nối tiếp (gộp mã → áp DDL → lượt sync ghi → đo hai phía) và 2 nhánh (cho / hoãn) | `duong-len-cloud.html` |
 | Hỏi-2 gộp với DN4 | dưới ngưỡng: 2 lối, mỗi lối 1 bước | — |
 

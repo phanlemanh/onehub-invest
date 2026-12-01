@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Mỗi tin trên cloud biết mình đã khớp danh bạ tới dự án, phân khu, toà hay căn nào (khoá UPI theo chuẩn RESO), kèm bảng toà có tên — để Invest phân biệt tin đã đối chiếu với tin chỉ có chữ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có ở máy thu một bảng gắn mỗi tin một dòng; số tin theo từng mức (dự án, phân khu, toà, trục, căn) khớp đúng ba bảng gắn hiện có, đếm theo hai kiểu (có ít nhất mức X, và mức sâu nhất)."},
+    {"id": "AC-2", "p": "Sẽ ghi đúng mức sâu nhất và đúng mã toà, mã căn cho từng ca thử (9 ca: dự án theo bài, theo mã S06, phân khu, toà, trục, căn, hai ca xung đột, toà đã nghỉ); không mã toà nào trỏ vào toà không có trong bảng toà."},
+    {"id": "AC-3", "p": "Sẽ có bảng toà một dòng mỗi toà đang dùng (937 toà), mỗi toà đúng một tên, chọn cùng luật với API Danh bạ nhà."},
+    {"id": "AC-4", "p": "Sẽ chở hai bảng mới lên cloud chỉ cho tin còn rao, không chở tin S03 đọc từ ảnh; khi cloud chưa có bảng thì bỏ qua đúng hai bảng, báo một dòng, các bảng khác vẫn chạy."},
+    {"id": "AC-5", "p": "Chặn tên nguồn thật lọt lên cloud qua tên toà: tên bị che thành mã S0x, tắt che thì lượt dừng trước khi gửi."},
+    {"id": "AC-6", "p": "Chặn bảng phát biểu thô, bảng bí danh và ba bảng gắn gốc xuất hiện trên cloud: bộ soát sau mỗi lượt báo đích danh bảng có dòng."},
+    {"id": "AC-7", "p": "Sẽ có tệp tạo bảng cho cloud chỉ gồm hai bảng, cột khớp máy thu, khoá quyền đọc công khai, chạy lại được; và tờ hướng dẫn áp đủ năm mục (lệnh áp, chạy thử, sao lưu, lùi, kiểm sau)."},
+    {"id": "AC-8", "p": "Sẽ chạy thử khô trên dữ liệu thật ở máy thu: số dòng sắp gửi khớp số đếm, 0 tên nguồn, đọc thêm không quá 30 giây."},
+    {"id": "AC-9", "p": "Sau khi anh cho áp và cloud có hai bảng: số tin theo từng mức trên cloud khớp máy thu cùng giờ (đo ở lượt áp, không đo trong lượt chấm)."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG đổi màn Invest hay API ở hàng này — PL37, VT0, VT2, API1 đọc bảng mới ở hàng riêng."},
+    {"id": "OOS-2", "p": "KHÔNG đưa địa chỉ, toạ độ toà, trục, căn danh mục, phát biểu dự án lên cloud — phần của DN4."},
+    {"id": "OOS-3", "p": "KHÔNG mở kế thừa danh bạ sang tin ngoài phường — hàng KT1."},
+    {"id": "OOS-4", "p": "KHÔNG đổi cách máy gắn tin vào danh bạ, không gắn thêm tin — mốc MS3."},
+    {"id": "OOS-5", "p": "KHÔNG tự tạo bảng hay tự ghi trên cloud — chỉ theo tờ áp sau lời riêng của anh."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi mức gắn, cả không gắn và xung đột, có ca thử và số đếm thật (AC-1, AC-2)."},
+    {"i": 1, "p": "Dự án gắn theo bài (S03) và theo mã nguồn (S06) đều có ca (AC-2)."},
+    {"i": 2, "p": "Tin còn rao, tin đã nghỉ, tin đọc từ ảnh, toà đã nghỉ đều có ca (AC-2, AC-4)."},
+    {"i": 3, "p": "Đi qua đủ lớp: máy thu → gói gửi → cloud → bộ soát → đo sau áp (AC-1, AC-4, AC-6, AC-8, AC-9)."},
+    {"i": 4, "p": "Tên nguồn thật trong giá trị và bảng thô lên cloud đều có lưới chặn (AC-5, AC-6)."},
+    {"i": 5, "p": "Ô phủ bằng 9 ca cấy + đếm thật; tổ hợp «tới căn + tin đọc từ ảnh» chỉ có dữ liệu sau GT9 (chưa kiểm chứng)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "P0 — cách xử tin xung đột bị máy tự quyết dù nó nằm trong lược đồ cloud khó đổi: đã chuyển thành câu hỏi Hỏi-4 cho anh, bản nháp theo khuyến nghị (chở cờ xung đột)."},
+    {"i": 1, "p": "Chưa đo việc mọi mã toà trên tin đều tra được ra toà: đã thêm phép đếm mồ côi = 0 ở ca thử và trên dữ liệu thật, kèm ca toà đã nghỉ."},
+    {"i": 2, "p": "Tin S03 đọc từ ảnh (GT9) chưa có ca thử: đã thêm ca và chiều đỏ, bắt buộc trước Cổng Bằng chứng."},
+    {"i": 3, "p": "Tập tin đem đếm và kiểu đếm chưa thống nhất: đã chốt một tập (đúng tập gửi lên cloud), hai kiểu đếm, một hàm đếm dùng chung."},
+    {"i": 4, "p": "Toà có hai tên cùng một nguồn chưa có ca: đã thêm ca và so kết quả với luật của API; luật chọn của API cho ca này là việc phụ riêng."}
+  ]
+}

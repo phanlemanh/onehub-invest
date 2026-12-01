@@ -27,6 +27,10 @@ Toàn bảng (không lọc `VISIBLE`): `offer_project` 25.303 dòng (S03 10.188 
 tên), 3.471 trục, 111.697 căn; `asset_nodes` 660 dự án, 82 phân khu (đã lên cloud). 0 toà có địa chỉ hay toạ độ.
 Thời gian đọc view tại máy thu: `offer_project` ~3 s, `offer_building` ~1 s, `offer_unit` ~11 s.
 
+Tập đếm chung của mọi phép đo hàng này (E1, E8, E9): tin sống theo bảng-con-của-tin-sống của `sync-cloud`, trừ tin S03 đọc từ ảnh
+(GT9) — đúng tập đi lên cloud; mỗi lần in hai kiểu đếm (cộng dồn «có ít nhất mức X», loại trừ theo `muc`). Bảng trên là tập
+`VISIBLE` (tập màn Invest), để so với audit; con số nghiệm thu đo trên tập đếm chung.
+
 Lệch với số 30/11 của hàng (1.278 toà · 349 phân khu · 33 căn): tập `VISIBLE` trượt theo cửa sổ 30 ngày; S4 và lượt áp đo lại
 bằng cùng lệnh, so với số cùng giờ, không so với số 30/11.
 
@@ -41,8 +45,9 @@ cloud.sale_offers (Property, đã có) ──offer_id──▶ cloud.offer_regis
 - `offer_registry_link` — một dòng mỗi tin sống có ít nhất một nơi gắn hợp lệ: `offer_id`, `muc` (`du_an` · `phan_khu` · `toa` ·
   `truc` · `can` — mức sâu nhất), `project_node_id`, `project_evidence` (`bai` · `ma_nguon`), `subzone_node_id`,
   `universal_property_id` (UPI toà), `universal_property_sub_id` (`units.sub_id` khi tới căn, mã trục khi tới trục), `stack_key`,
-  `unit_floor_location` (tầng), `unit_key`. Không có cột `status`: tin xung đột không có dòng phần đó — cloud chỉ thấy cái bộ phân
-  xử đã chốt (đúng như hàng: «đã phân xử ở máy thu»).
+  `unit_floor_location` (tầng), `unit_key`, `xung_dot` (bool) và `xung_dot_muc` (`du_an` · `toa` · `can`) — bản nháp theo khuyến nghị
+  Hỏi-4: tin xung đột có một dòng mang cờ, không có phần gắn của mức xung đột; UPI chỉ lấy từ toà `active` nên mọi UPI có dòng ở
+  `registry_buildings` (đóng tham chiếu, đo bằng đếm mồ côi).
 - `registry_buildings` — một dòng mỗi toà `active`: `building_key`, `universal_property_id`, `region_node_id` (nút dự án hay phân
   khu theo `v_toa_nut_vung`), `building_name` (bí danh `ten` theo thứ tự nguồn S09 → S08 → S16 → S03, cùng luật với
   `data-api/src/routes/properties.ts` `THU_TU_TEN`), `iso_region`, `catalog_tier`. `SubdivisionName`/`ComplexName` không chép: màn ghép

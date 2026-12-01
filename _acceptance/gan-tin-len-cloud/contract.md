@@ -23,18 +23,22 @@ riêng của Mạnh (Hỏi-1).
 
 ## Criteria
 
-- AC-1: Given DB máy thu sau migration mới, When đọc view `offer_registry_link`, Then mỗi tin sống có một nơi gắn hợp lệ có đúng một
-  dòng; số tin theo từng mức (`du_an`, `phan_khu`, `toa`, `truc`, `can`) bằng số đếm thẳng từ ba view gắn trên cùng snapshot; tin chỉ có
-  dòng `xung_dot` thì không có phần gắn đó.
+- AC-1: Given DB máy thu sau migration mới, When đọc view `offer_registry_link`, Then mỗi tin sống có ít nhất một nơi gắn hay một xung
+  đột có đúng một dòng; trên **tập đếm chung** (tin sống của `sale_offers` theo bảng-con-của-tin-sống, trừ tin đọc từ ảnh khi GT9 đã
+  có — đúng tập lượt sync gửi lên), số tin theo **hai kiểu đếm** — cộng dồn «có ít nhất mức X» và loại trừ theo `muc` — bằng đếm thẳng
+  từ ba view gắn trên cùng snapshot; tin xung đột mang cờ `xung_dot` và mức xung đột (theo Hỏi-4, bản nháp theo khuyến nghị).
 - AC-2: Given ma trận viết trước trên lược đồ cấy (một tin cho mỗi ô: dự án theo bài, dự án theo mã nguồn S06, phân khu, toà, trục,
-  căn, xung đột dự án, xung đột toà, toà nghỉ), When đọc `offer_registry_link`, Then `muc` là mức sâu nhất, `universal_property_id` bằng
-  `buildings.upi` của toà, `universal_property_sub_id` bằng `units.sub_id` khi tới căn và mã trục khi tới trục, cột của mức chưa tới là
-  NULL; ca xung đột không sinh phần gắn ấy.
+  căn, xung đột dự án, xung đột toà, tin trỏ toà đã nghỉ), When đọc `offer_registry_link`, Then `muc` là mức sâu nhất đã chốt,
+  `universal_property_id` bằng `buildings.upi` của toà `active`, `universal_property_sub_id` bằng `units.sub_id` khi tới căn và mã trục khi
+  tới trục, cột của mức chưa tới là NULL; ca xung đột có cờ `xung_dot` và không có phần gắn của mức xung đột; tin trỏ toà đã nghỉ không
+  có UPI (dừng ở mức trên toà). Đóng tham chiếu: mọi UPI của view có dòng ở `registry_buildings`, mọi `project_node_id`,
+  `subzone_node_id` có ở `asset_nodes` — đếm mồ côi = 0.
 - AC-3: Given danh bạ máy thu, When đọc view `registry_buildings`, Then có đúng một dòng mỗi toà `active` (937 hôm nay) mang khoá,
   UPI, nút vùng theo `v_toa_nut_vung`, `iso_region`, `catalog_tier` và tên toà chọn theo thứ tự nguồn S09 → S08 → S16 → S03 (cùng luật
-  `data-api/src/routes/properties.ts`); toà có nhiều tên ra đúng một tên; toà không tên có `building_name` NULL.
+  `data-api/src/routes/properties.ts`); toà có nhiều tên ra đúng một tên, kể cả hai bí danh cùng một nguồn (chọn bí danh cũ nhất của nguồn thắng); toà không tên có
+  `building_name` NULL.
 - AC-4: Given `sync-cloud` với cloud giả, When lượt chạy, Then hai bảng mới nằm trong FILL, dòng `offer_registry_link` chỉ gồm tin còn
-  sống ở `sale_offers` (bảng con của tin sống); cloud chưa có hai bảng thì lượt bỏ qua đúng hai bảng với một dòng nêu tệp DDL và vẫn
+  sống ở `sale_offers` (bảng con của tin sống) và không gồm tin S03 đọc từ ảnh (GT9, `IMAGE_ONLY_ROWS`); cloud chưa có hai bảng thì lượt bỏ qua đúng hai bảng với một dòng nêu tệp DDL và vẫn
   chép mọi bảng khác.
 - AC-5: Given một tên nguồn thật cấy vào `building_name` của một toà ở lược đồ cấy, When lượt sync đọc và che, Then giá trị gửi đi là mã
   `S0x` (bộ che HT26); tắt bước che ở lối thử thì lượt dừng ở pha soát, nêu `registry_buildings.building_name`, không dòng nào rời máy.
@@ -44,9 +48,9 @@ riêng của Mạnh (Hỏi-1).
   view máy thu, không khoá ngoại tới bảng tin, có `REVOKE` cho `anon`, `authenticated`, áp lại được (`IF NOT EXISTS`); `ap.md` có đủ năm
   thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau.
 - AC-8: Given DB máy thu thật, When chạy `sync-cloud --kho` (không mạng cloud), Then số dòng hai bảng mới trong payload bằng số đếm thẳng
-  của AC-1, AC-3 cùng giờ, bộ soát tên nguồn 0 vi phạm, và pha đọc thêm của hai bảng ≤ 30 giây.
+  của AC-1 (cùng hàm đếm, cùng tập), AC-3 cùng giờ, đếm mồ côi UPI và nút trên dữ liệu thật = 0, bộ soát tên nguồn 0 vi phạm, và pha đọc thêm của hai bảng ≤ 30 giây.
 - AC-9: Given lời riêng của Mạnh cho Hỏi-1 và hai bảng đã áp trên cloud, When lượt sync kế xong, Then lệnh đo hai phía
-  (`pipeline/scripts/do-gan-tin-cloud.mjs`, phụ lục P5 mở rộng) cho số tin có dự án, toà, phân khu, trục, căn trên cloud bằng máy thu cùng giờ
+  (`pipeline/scripts/do-gan-tin-cloud.mjs`, phụ lục P5 mở rộng) cho số tin theo hai kiểu đếm của AC-1 trên cloud bằng máy thu cùng giờ (cùng hàm đếm)
   (lệch ≤ số tin mới giữa hai lần đọc), và cloud có 0 dòng ở năm bảng của AC-6.
 
 ## Coverage
@@ -54,7 +58,7 @@ riêng của Mạnh (Hỏi-1).
 Trục (quét theo preset entity-feature, trên vật «một tin × một nơi gắn»):
 - Mức gắn: dự án · phân khu · toà · trục · căn · không gắn · xung đột → AC-1, AC-2.
 - Đường chứng của dự án: theo bài (S03/S05) · theo mã nguồn (S06) → AC-2.
-- Vòng đời: tin sống · tin nghỉ · tin đọc từ ảnh (GT9) · toà nghỉ/gộp → AC-2, AC-4 (tin ảnh: AC-4 sau khi GT9 gộp, xem Notes).
+- Vòng đời: tin sống · tin nghỉ · tin đọc từ ảnh (GT9) · toà nghỉ/gộp → AC-2, AC-4.
 - Lớp: máy thu view → payload → cloud bảng → leak gate → kiểm sau áp → AC-1, AC-8, AC-4, AC-6, AC-9.
 - Tầng A: tên nguồn trong giá trị · bảng thô lên cloud → AC-5, AC-6.
 - Thước CE: 7 mức gắn × 2 đường chứng dự án × 4 trạng thái vòng đời = ô phủ bằng ma trận AC-2 (9 ô cấy) + đếm thật AC-1/AC-8;
@@ -79,5 +83,8 @@ Trục (quét theo preset entity-feature, trên vật «một tin × một nơi 
 
 - Hỏi-1 (Mạnh, khó đảo): cho áp DDL hai bảng và cho lượt sync ghi chúng lên Supabase.
 - Hỏi-2 (GS): gộp với DN4 quanh UPI — khuyến nghị: VT1 mang lõi chung (`registry_buildings` tối thiểu), DN4 mở rộng sau.
-- Trùng tệp `pipeline/sync-cloud.mjs` với GT9 (U2): viết mã sau khi GT9 gộp; `IMAGE_ONLY_ROWS.offer_registry_link` thêm khi rebase.
+- Hỏi-4 (Mạnh): tin xung đột lên cloud thế nào — khuyến nghị chở cờ `xung_dot` + mức xung đột (một dòng, không phần gắn của mức ấy), để PL37
+  hiện được «đang xung đột» mà không xin DDL lần hai; lối khác: không chở (AC-1, AC-2 bỏ vế xung đột, tin xung đột như tin chưa gắn).
+- Hỏi-3 (Mạnh): Cổng Đáng của VT1 chưa ký (lời 30/11 không phủ chữ ký Cổng Đáng từng hàng) — khuyến nghị build, ký cùng lượt.
+- Trùng tệp `pipeline/sync-cloud.mjs` với GT9 (U2): viết mã sau khi GT9 gộp; ca tin ảnh của E4 bắt buộc trước Cổng Bằng chứng.
 - Số migration: xin ở GS (trống kế 147).
