@@ -48,6 +48,10 @@ danh bạ Người, giao dịch riêng.
   `export const SQL_430_STATS`, `SQL_430_WEEKS` (chuỗi, tham số `$1::date`); `export const KHOA_TONG_HOP`; `export function ngayVN(d) → 'YYYY-MM-DD'`.
 - `tiemLoi` chỉ cho test: hàm gọi giữa `DELETE` và `INSERT`.
 
+- Khung fixture theo NG0 (`pipeline/scripts/gop-nguoi-s06.test.mjs` trên nhánh NG0): `BEGIN…ROLLBACK`, `luocDoRieng(c, BANG, { tienTo: "ng1" })` +
+  `khoaNguon`, chép view `sale_offers`/`sellers` và hàm `resolve_offer_fields` vào lược đồ riêng, `nap068`/`nap070`, dòng `phat-bieu:cat-chuyen`;
+  tin S06 có số qua `stg_chotot_ads` + `ganSdtS06`; người và vai bằng `dungNguoi(c, { gop: true })` (sau NG0: `NGUON_GOP` gồm S06, công tắc
+  theo nguồn). Thêm `offer_project` cần cho ca dự án: chép view hoặc cấy `field_assertions` như VT1.
 - [ ] Viết `tong-hop-nguoi.itest.mjs` ca `NG1-AC-1/*`…`NG1-AC-7/*` (E1–E7): fixture tin vào `sale_offer_records`, người/vai do `dungNguoi` thật dựng; số kỳ vọng viết tay; chiều đỏ của từng eval bằng bản SQL đột biến thay chuỗi trong test.
 - [ ] Chạy `bash db/db-thu.sh oneinvest_suite_ng1 --chay-trong node --test --test-concurrency=1 pipeline/tests/tong-hop-nguoi.itest.mjs` — đỏ (module chưa có).
 - [ ] Viết migration 151, 430, `dem-doc-lap.sql` (viết lại độc lập, không đọc 430), `tong-hop-nguoi.mjs`.
