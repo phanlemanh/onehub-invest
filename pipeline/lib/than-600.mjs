@@ -69,3 +69,20 @@ export async function canKhiCoView(c, sql) {
     .replace(DONG_GAN_CAN, "gan_can_link AS (SELECT NULL::text AS offer_id WHERE false),")
     .replace(DONG_KHOP_TRUC, "truc_link AS (SELECT NULL::text AS offer_id WHERE false),");
 }
+
+/** Dòng nối «Có hạng cấp toà» của 600 vào bảng hạng cấp toà/phân khu (147) — CG11 `gia-tot-cap-toa`. */
+export const DONG_HANG_TOA = /^hang_toa_link AS MATERIALIZED \(SELECT r\.offer_id FROM offer_price_rank_toa r JOIN offer_building b .*\),$/m;
+
+/**
+ * CG11: DB chưa áp 147 (`offer_price_rank_toa`) hay chưa có `offer_building` → dòng nối về CTE rỗng (ô «Có hạng cấp toà» bằng 0) và
+ * báo một dòng stderr, thay vì để cả lượt làm tươi lỗi. Có cả hai → giữ nguyên. Cùng khuôn `toaKhiCoView`.
+ * @param {import("pg").Client} c @param {string} sql @returns {Promise<string>}
+ */
+export async function hangToaKhiCoBang(c, sql) {
+  if (!DONG_HANG_TOA.test(sql)) return sql;
+  const { rows: [r] } = await c.query(
+    "SELECT to_regclass('offer_price_rank_toa') IS NOT NULL AND to_regclass('offer_building') IS NOT NULL AS co");
+  if (r?.co) return sql;
+  console.error("refresh-data-flow: chưa áp 147 hay chưa có offer_building — ô Có hạng cấp toà tạm bằng 0");
+  return sql.replace(DONG_HANG_TOA, "hang_toa_link AS (SELECT NULL::text AS offer_id WHERE false),");
+}

@@ -101,6 +101,10 @@ dinh_vi_link AS MATERIALIZED (SELECT offer_id FROM offer_project WHERE status = 
 toa_link AS MATERIALIZED (SELECT offer_id FROM offer_building WHERE status = 'gan' AND muc = 'toa'),
 gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),
 truc_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')),
+-- Có hạng cấp toà (CG11 `gia-tot-cap-toa`, đích MS3 (A)): tin có điểm hạng cấp toà HOẶC phân khu trong bảng riêng offer_price_rank_toa
+-- (147) và còn dòng gắn toà/vùng của bộ ghép toà — cùng tập lọc với ô «tin căn hộ S03 có toà hoặc phân khu». DB chưa áp 147 (hay chưa có
+-- offer_building) thì bộ chạy thay dòng này bằng CTE rỗng (hangToaKhiCoBang, pipeline/lib/than-600.mjs).
+hang_toa_link AS MATERIALIZED (SELECT r.offer_id FROM offer_price_rank_toa r JOIN offer_building b ON b.offer_id = r.offer_id WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'),
 muc AS (
   SELECT o.offer_id,
          EXISTS (SELECT 1 FROM property_offers po JOIN cum c ON c.property_id = po.property_id
@@ -109,6 +113,7 @@ muc AS (
          EXISTS (SELECT 1 FROM toa_link l WHERE l.offer_id = o.offer_id) AS toa_khop,
          EXISTS (SELECT 1 FROM gan_can_link l WHERE l.offer_id = o.offer_id) AS unit_linked,
          EXISTS (SELECT 1 FROM truc_link l WHERE l.offer_id = o.offer_id) AS truc_khop,
+         EXISTS (SELECT 1 FROM hang_toa_link l WHERE l.offer_id = o.offer_id) AS hang_toa,
          coalesce(/*<<<LOCATED_PENDING*/nullif(btrim(o.block_raw), '') IS NOT NULL OR o.unit_number ~* 'xx'/*LOCATED_PENDING>>>*/, false) AS ghi_toa,
          coalesce(/*<<<UNIQUE_ID*/(nullif(btrim(o.block_raw), '') IS NOT NULL AND o.unit_number !~* 'xx'
                    AND o.unit_number NOT IN ('0', '1') AND length(o.unit_number) >= 3)
@@ -271,7 +276,7 @@ moc_hom_nay AS (
            'project_linked', count(*) FILTER (WHERE m.located),
            'building_linked', count(*) FILTER (WHERE m.toa_khop),
            'project_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap IN ('du_an', 'phan_khu', 'toa')),
-           'building_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap = 'toa'),
+           'building_ranked', count(*) FILTER (WHERE m.hang_toa AND o.property_type = 'apartment'),
            'stack_linked', count(*) FILTER (WHERE m.truc_khop),
            'unit_linked', count(*) FILTER (WHERE m.unit_linked)
          ) AS j
