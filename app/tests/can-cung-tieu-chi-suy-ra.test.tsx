@@ -42,6 +42,9 @@ async function chuanBi() {
     const fx = m.fx;
     await fx.dungMau();
     c = (await fx.dbCa()) as pg.Client;
+    // S4 vòng 2 (E3): bản chép deals.ts nạp lib/ops/review-media qua URL tệp, kéo theo một bản db.ts riêng mà `qua` không vá — pool đó
+    // đọc DATABASE_URL lúc nạp. Trỏ biến về chính DB của lượt (sau khi `m.pool` đã dựng), không về DB «khong_dung».
+    { const p = c as unknown as { user: string; password: string; host: string; port: number; database: string }; process.env.DATABASE_URL = `postgres://${p.user}:${p.password}@${p.host}:${p.port}/${p.database}`; }
     const tin = (o: object) => fx.tin(c, o);
     const P = (await fx.duAn(c, { ten: "Khu thử CG22" })) as number;
     const a2 = fx.A("a2");
@@ -296,7 +299,8 @@ test("CG22-AC-3 đột biến bỏ diện tích của căn đang xem — đỏ",
 
 // ---------- AC-4 ----------
 async function kiemAc4(lib: Deals) {
-  const thieu = (await qua(() => m.deals.getDealsTrang(TS({ tab: "thieu" }))))!;
+  // Cỡ trang 500: tab Còn thiếu của tập thử có hơn 15 căn (cỡ mặc định của TS) — vòng 2 đỏ «s-b-0 không có ở tab» vì nằm trang 2.
+  const thieu = (await qua(() => m.deals.getDealsTrang(TS({ tab: "thieu", size: 500 }))))!;
   const bang = new Map(thieu.rows.map((d) => [d.offerId, d]));
   for (const ma of ["s-a-0", "h-that"]) {
     const kq = (await qua(() => lib.getCanCungTieuChi(ma, TS(), true)))!;
