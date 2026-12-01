@@ -3,10 +3,10 @@ schema_version: 1
 slug: data-api-truong-vi-tri
 feature: "/v1/listings của data-api trả các trường vị trí đã có trên cloud: toà, tầng, đường, số tầng, mặt tiền, tên dự án"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build
+decided_by: Mạnh
+decided_at: 2026-12-01T12:50:51Z
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
