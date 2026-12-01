@@ -1,0 +1,113 @@
+schema_version: 1
+slug: ten-du-an-tren-tin
+# Mọi ca của app/tests/ten-du-an-tren-tin.test.tsx mang tiền tố «VT0-AC-<n> »; một lệnh chạy cả tệp (kit gộp lệnh trùng).
+# Fixture dựng bằng chính bên ghi thật: tin, khu, thị trường nạp vào lược đồ tạm qua bảng thật (sale_offers, areas) rồi đọc
+# bằng loader thật (offers-public.ts) và dựng HTML thật của trang; tập tin viết trước, mỗi ô ma trận một assert.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.vt0_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, app/src/lib/vocab*, app/tests/ten-du-an-tren-tin*]
+    expected: "Tập viết trước 4 tin (block_raw 'S2.05' · '  T1  ' · '' · NULL): HTML dựng thật của Trang tin có dòng «Toà · theo tin đăng» với đúng 'S2.05' và 'T1' ở hai tin đầu, không có dòng toà ở hai tin sau (mỗi tin một assert); quét HTML dựng thật của trang Bán, Cho thuê, deal=1 và Trang tin không có chữ «Block» làm nhãn; quét mã nguồn app/src/app/(app)/** và app/src/components/** (trừ ops/) ra 0 chuỗi nhãn «Block». Đối chứng đỏ: bản sao hàm offerFacts giữ nhãn «Block» thì ca đỏ, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.vt0_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offers-explorer.tsx, app/tests/ten-du-an-tren-tin*]
+    expected: "Ma trận viết trước {có dự án, không dự án} × {có đường, không đường} × {Thành phố …, Tỉnh …} × {chế độ thường, deal=1, Tin cùng tiêu chí}, cộng hai ô cây khu (phường → khu trung gian → thị trường: hiện đúng tên thị trường; khu không có thị trường tổ tiên: dòng vị trí như trước hàng, không dấu phẩy thừa): mỗi ô một assert chuỗi dòng vị trí đúng «{dự án} · {phường}, {thị trường ngắn} · {đường}» theo danh sách viết tay; phường vẫn là liên kết tới trang phường. Đối chứng đỏ: hàm rút tên ngắn giữ tiền tố thì ca đỏ nêu ô lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.vt0_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-body.tsx, app/tests/ten-du-an-tren-tin*]
+    expected: "Tin gắn ở cấp thị trường: tên thị trường xuất hiện đúng một lần trong dòng vị trí của thẻ (đếm chuỗi) và đúng một dòng «Thị trường» trong Thông số. Đối chứng đỏ: bỏ điều kiện cấp thị trường thì ca đếm ra 2, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.vt0_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, app/tests/ten-du-an-tren-tin*]
+    expected: "Tin gắn ở phường: Thông số có «Phường» (liên kết đúng đường phường) và «Thị trường» mang tên đầy đủ đúng thị trường cha (hai thị trường khác nhau, mỗi cái một assert)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vt0_app
+    paths: [CONTEXT.md, app/src/lib/vocab*, app/src/components/listing/offer-body.tsx, app/tests/ten-du-an-tren-tin*]
+    expected: "CONTEXT.md có dòng thuật ngữ «Toà · theo tin đăng» mang code block_raw và _Avoid_ «Block»; nhãn trên HTML dựng thật bằng đúng hằng nhãn dùng chung (so chuỗi với hằng, không viết lại); grep mã nguồn listing không còn chuỗi nhãn viết tay thứ hai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.vt0_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/**, app/tests/ten-du-an-tren-tin*]
+    expected: "Trên cùng tập tin viết trước: thứ tự mã, tổng, số trên công tắc giá tốt và tập Badge của trang Bán/Cho thuê bằng danh sách viết tay từ fixture và commit TRƯỚC khi sửa loader (không chép từ đầu ra của mã mới); đối chứng đỏ: chèn khu có hai thị trường tổ tiên thì ca đỏ, thông điệp nêu mã tin nhân dòng; khoá của mỗi dòng PublicOffer bằng tập khoá cũ cộng đúng một khoá thị trường; HTML không chứa mã nguồn S0x hay tên nguồn trong source_registry thử."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/listing/**]
+    steps:
+      - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "/vn/hanoi/listings/sale ở 1280 px sáng: chụp thẻ có dự án và tên đường → evidence/E7-step1.png; chép nguyên văn dòng vị trí"
+      - "Cùng trang ở 390 px tối → evidence/E7-step2.png; ghi scrollWidth và clientWidth; dòng vị trí còn tên thị trường"
+      - "Mở Trang tin của một tin có chữ toà → evidence/E7-step3.png (Thông số có «Toà · theo tin đăng», «Dự án», «Phường», «Thị trường»)"
+      - "Mở Trang tin của một tin cấp thị trường → evidence/E7-step4.png (một dòng «Thị trường»)"
+    expected: "Dòng vị trí đọc được «{dự án} · {phường}, {thị trường} · {đường}»; 390 px không cuộn ngang và thị trường không bị cắt trước đường; Trang tin có đủ các dòng; không còn chữ «Block»."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.vt0_dem_may_thu
+    long_running: 20
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, _acceptance/ten-du-an-tren-tin/probes/**]
+    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY): mười ô năm thị trường × Bán, Cho thuê, số tin có dòng toà do offerFacts trên dòng loader thật trả bằng câu đếm độc lập probes/dem-toa.sql; số thẻ có tên thị trường bằng số tin không ở cấp thị trường; in bảng và tổng; exit 0 chỉ khi lệch 0 mọi ô và tổng toà > 0. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ trim thì probe báo lệch, thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.suite.app
+    paths: [app/src/**, app/tests/**]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui và test slug URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.vt0_gate
+    paths: [app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-body.tsx]
+    expected: "exit 0; design gate chạy trên hai tệp giao diện của vòng, mỗi lần verdict PASS, không P0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/components/listing/**]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.vt0_dem_cloud
+    status: not-run
+    paths: [app/src/lib/offers-public.ts, _acceptance/ten-du-an-tren-tin/probes/**]
+    expected: "Chạy SAU khi PR gộp và Vercel triển khai (không chạy trong lượt chấm): đếm chỉ đọc trên cloud TOÀN TẬP tin hiện công khai qua loader thật: số tin có tên dự án so câu đếm độc lập offer_price_rank cấp dự án + asset_nodes (mốc 10.645 ngày 30/11), số tin có dòng toà so câu đếm block_raw (mốc 4.734); lệch 0 cả hai; ghi số vào hồ sơ áp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [app/src/**, app/tests/**]
+    expected: "Bộ test app xanh trên DB thử, gồm tin-rao-cong-khai, tin-rao-giao-dien, can-gia-tot-invest (hành vi CG7, TR1 không đổi) và ten-du-an-tren-tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
