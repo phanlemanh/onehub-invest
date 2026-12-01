@@ -20,6 +20,11 @@
 -- «một dòng mỗi ngày» khi hai lượt chạy đồng thời. `facts.milestones` chở 30 ngày gần nhất, tăng dần theo ngày.
 
 CREATE TEMP TABLE IF NOT EXISTS flow_s03_branch (post_id text PRIMARY KEY, branch text NOT NULL);
+-- GT7 (`ngan-bai-da-gop`): khoá bản chữ từng bài S03 (normText của bộ đọc, nạp bởi refresh-data-flow.mjs — lib/ban-chu-s03.mjs). Cờ
+-- `oneinvest.flow_ban_chu` tắt (600 chạy trần) → khối KHÔNG có khoá `gomTin` (trang đọc khoá vắng thành «chưa tính»).
+CREATE TEMP TABLE IF NOT EXISTS flow_s03_ban_chu (post_id text PRIMARY KEY, khoa text NOT NULL);
+-- Tên nguồn thật cần che trong tên nhóm/người (bộ nạp đọc `source_registry.real_name`; lược đồ không có sổ → bảng rỗng).
+CREATE TEMP TABLE IF NOT EXISTS flow_ten_an (t text NOT NULL);
 
 BEGIN;
 
@@ -45,7 +50,7 @@ src AS (SELECT * FROM (VALUES ('S03', 1), ('S05', 2), ('S06', 3)) AS s(source, o
 flag AS (SELECT coalesce(current_setting('oneinvest.flow_branch', true), '') = 'on' AS on_),
 -- Bài S03/S05: bản chụp mới nhất của mỗi post_id; nguồn theo tác tử; dấu bài thử.
 p AS (
-  SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, group_name, posted_at, text
+  SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, group_name, sender_name, posted_at, text
   FROM stg_zalo_posts
   ORDER BY post_id, captured_at DESC
 ),
@@ -294,6 +299,42 @@ moc_ghi AS (
   INSERT INTO dq_check_results (check_name, entity, status, detail)
   SELECT 's03-moc-ngay', 'S03', 'pass', j::text FROM moc_hom_nay
 ),
+-- GT7: Gom tin S03 trong 30 ngày VN — theo ngày (bài · tin · bản chữ), theo nhóm, theo người đăng (tên hiển thị `sender_name`, tầng C;
+-- không `sender_id`). Bản chữ = (tin, khoá normText). Tên nhóm/người chứa tên nguồn thật (`source_registry.real_name`) về NULL — tầng A
+-- không lên cloud qua khối này (AGENTS luật 6); danh sách tên do bộ nạp đổ vào bảng tạm flow_ten_an. Chỉ số đếm và tên; không chữ bài, không SĐT.
+gom_flag AS (SELECT coalesce(current_setting('oneinvest.flow_ban_chu', true), '') = 'on' AS on_),
+gom_bai AS (
+  SELECT o.offer_id, p.post_id, (p.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS ngay, p.group_name, p.sender_name, bc.khoa
+  FROM sale_offers o
+  CROSS JOIN LATERAL unnest(o.post_ids) AS pid(post_id)
+  JOIN p ON p.post_id = pid.post_id
+  JOIN flow_s03_ban_chu bc ON bc.post_id = p.post_id
+  WHERE o.source = 'S03' AND (SELECT on_ FROM gom_flag)
+    AND (p.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date >= (SELECT d FROM today) - 29
+    AND (p.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date <= (SELECT d FROM today)
+),
+gom_an AS (SELECT lower(t) AS t FROM flow_ten_an WHERE nullif(btrim(t), '') IS NOT NULL),
+gom_ngay AS (
+  SELECT ngay, count(DISTINCT post_id) AS bai, count(DISTINCT offer_id) AS tin, count(DISTINCT (offer_id, khoa)) AS ban_chu
+  FROM gom_bai GROUP BY ngay
+),
+gom_nhom AS (
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM gom_an a WHERE position(a.t IN lower(coalesce(group_name, ''))) > 0) THEN NULL ELSE group_name END AS ten,
+         count(DISTINCT post_id) AS bai, count(DISTINCT offer_id) AS tin, count(DISTINCT (offer_id, khoa)) AS ban_chu
+  FROM gom_bai GROUP BY group_name ORDER BY 2 DESC, 1 LIMIT 20
+),
+gom_nguoi AS (
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM gom_an a WHERE position(a.t IN lower(coalesce(sender_name, ''))) > 0) THEN NULL ELSE sender_name END AS ten,
+         count(DISTINCT post_id) AS bai, count(DISTINCT offer_id) AS tin, count(DISTINCT (offer_id, khoa)) AS ban_chu
+  FROM gom_bai GROUP BY sender_name ORDER BY 2 DESC, 1 LIMIT 20
+),
+gom_json AS (
+  SELECT CASE WHEN (SELECT on_ FROM gom_flag) THEN jsonb_build_object('gomTin', jsonb_build_object(
+    'ngay', coalesce((SELECT jsonb_agg(jsonb_build_object('ngay', ngay::text, 'bai', bai, 'tin', tin, 'banChu', ban_chu) ORDER BY ngay) FROM gom_ngay), '[]'::jsonb),
+    'nhom', coalesce((SELECT jsonb_agg(jsonb_build_object('ten', ten, 'bai', bai, 'tin', tin, 'banChu', ban_chu) ORDER BY bai DESC, ten) FROM gom_nhom), '[]'::jsonb),
+    'nguoi', coalesce((SELECT jsonb_agg(jsonb_build_object('ten', ten, 'bai', bai, 'tin', tin, 'banChu', ban_chu) ORDER BY bai DESC, ten) FROM gom_nguoi), '[]'::jsonb)
+  )) ELSE '{}'::jsonb END AS j
+),
 moc_chuoi AS (
   SELECT jsonb_agg(x.j ORDER BY x.j ->> 'ngay') AS items
   FROM (
@@ -312,7 +353,7 @@ SELECT w.time_window, now(),
          'mix', s.mix_base || jsonb_build_object('shortStay', ss.short_stay -> 'stored'),
          'enrichPending', (SELECT n FROM enrich),
          'milestones', (SELECT items FROM moc_chuoi)
-       )
+       ) || (SELECT j FROM gom_json)
 FROM win w
 JOIN sources_by_win s USING (time_window)
 JOIN groups_by_win g USING (time_window)

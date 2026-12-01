@@ -37,7 +37,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.gt7_600
-    paths: [pipeline/sql/600_data_flow.sql, pipeline/scripts/gom-tin-600.test.mjs]
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/lib/ban-chu-s03.mjs, pipeline/refresh-data-flow.mjs, app/tests/ngan-bai-da-gop.test.tsx]
     expected: "exit 0; '✔ GT7-AC-6 khối gomTin bằng đếm độc lập theo ngày, nhóm, người; không chữ bài, không SĐT, không sender_id; tên mang tên nguồn thật về NULL'; '✔ chiều đỏ GT7-AC-6: bỏ che tên nguồn thì ca đỏ gọi «tên nguồn»'; '✔ chiều đỏ GT7-AC-6: đếm bài thay bản chữ thì ca đỏ gọi «bản chữ/tin»'; should-NOT-fire: '✖ GT7-AC-6'"
   - id: E7
     criterion: AC-7

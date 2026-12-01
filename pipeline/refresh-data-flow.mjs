@@ -8,6 +8,7 @@ import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { napBanChu } from "./lib/ban-chu-s03.mjs";
 import { napNhanhBai } from "./lib/nhanh-bai-s03.mjs";
 import { canKhiCoView, dinhViKhiCoView, toaKhiCoView } from "./lib/than-600.mjs";
 
@@ -23,6 +24,8 @@ const LOCAL_URL = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
  */
 export async function chayLamTuoi(c, sql) {
   const dem = await napNhanhBai(c);
+  // GT7: khoá bản chữ từng bài S03 cho khối gomTin (bảng tạm flow_s03_ban_chu của cùng phiên).
+  dem.banChu = await napBanChu(c);
   await c.query(await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, sql))));
   return dem;
 }

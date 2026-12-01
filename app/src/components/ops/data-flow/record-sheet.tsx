@@ -15,6 +15,7 @@ import { fmtInt, fmtMoneyCompact, fmtVnDateTime } from "@/lib/format"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 import { DATA_LEVEL, LABELS_VI } from "@/lib/vocab.generated"
 
+import { BaiDaGop } from "./bai-da-gop"
 import { LEVEL_VARIANT } from "./records-filter"
 
 /**
@@ -189,6 +190,14 @@ export function RecordSheet({
                     </p>
                   )}
                 </Section>
+                {record.source === "S03" ? (
+                  <>
+                    <Separator />
+                    <Section title="Bài đã gộp">
+                      <BaiDaGop offerId={record.offerId} />
+                    </Section>
+                  </>
+                ) : null}
               </div>
             </ScrollArea>
           </>

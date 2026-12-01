@@ -460,7 +460,7 @@ executors:
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
     # ngan-bai-da-gop (GT7) — ngăn bài đã gộp + bảng Gom tin S03; DB của riêng lượt (bản chép dữ liệu thật)
     gt7_app: "bash db/db-thu.sh oneinvest_suite_gt7 --chay sh -c 'cd app && ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=spec --test-concurrency=1 tests/ngan-bai-da-gop.test.tsx'"   # ngan-bai-da-gop E1–E5, E7
-    gt7_600: "bash db/db-thu.sh oneinvest_suite_gt7p --chay node --test --test-concurrency=1 pipeline/scripts/gom-tin-600.test.mjs"   # ngan-bai-da-gop E6
+    gt7_600: "bash db/db-thu.sh oneinvest_suite_gt7p --chay-trong sh -c 'cd app && node --import tsx --test --test-reporter=spec --test-concurrency=1 --test-name-pattern GT7-AC-6 tests/ngan-bai-da-gop.test.tsx'"   # ngan-bai-da-gop E6 — 600 thật + bộ nạp bản chữ thật trên lược đồ tạm của cụm dùng một lần
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
   script:
     cg7_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/can-gia-tot-tren-invest/probes/do-may-thu.mts"   # can-gia-tot-tren-invest E10 — bản chép DB máy thu trên M5, giao dịch chỉ đọc: số trên công tắc (loader thật) so với probes/dem-gia-tot.sql, năm thị trường × Bán, Cho thuê
