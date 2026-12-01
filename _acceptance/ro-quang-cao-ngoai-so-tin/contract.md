@@ -80,7 +80,8 @@ nghỉ sống lại), lệnh kiểm sau với ô màn: tin S03 công khai trư�
 ### AC-9 — Hồi quy luật đọc S03
 Given test của RM1, PL42, PL43, PL44, PL46,
 When chạy lại trên nhánh,
-Then mọi test cũ xanh, không dòng assert cũ nào bị xoá (so với gốc cắt nhánh 2fedfce9e).
+Then mọi test cũ xanh, không dòng assert cũ nào bị xoá (so với gốc cắt nhánh 2fedfce9e), trừ đúng một dòng nêu tên: dòng ghim
+PL46-AC-9 đổi đích sang dòng quyết nhánh mới (Hỏi-2, Mạnh chọn A).
 
 ## Coverage
 

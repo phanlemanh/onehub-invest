@@ -17,7 +17,9 @@ TEP=(
 )
 git cat-file -e "${GOC}^{commit}" 2>/dev/null || { echo "gt8-hoi-quy: không có gốc ${GOC} trong kho (clone nông?)"; exit 2; }
 DIFF="$(git diff "$GOC" -- "${TEP[@]}")"
-XOA="$(printf '%s\n' "$DIFF" | grep -E '^-[^-]' | grep -E 'assert|expect' || true)"
+# Miễn có tên (Mạnh chọn A, câu h-…-324): dòng ghim PL46-AC-9 đổi đích đột biến DF6-AC-1 sang dòng quyết nhánh mới của GT8.
+MIEN='-  assert.ok(nay.includes(DONG_QUYET), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");'
+XOA="$(printf '%s\n' "$DIFF" | grep -E '^-[^-]' | grep -E 'assert|expect' | grep -vxF -- "$MIEN" || true)"
 if [ -n "$XOA" ]; then
   echo "gt8-hoi-quy: test cũ mất dòng assert so với ${GOC}:"
   printf '%s\n' "$XOA"
