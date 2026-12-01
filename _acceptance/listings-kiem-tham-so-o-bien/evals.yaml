@@ -1,0 +1,52 @@
+schema_version: 1
+feature_slug: listings-kiem-tham-so-o-bien
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dapi_pb20
+    paths: [data-api/src/routes/listings.ts, data-api/test/listings-tham-so.test.ts]
+    expected: "exit 0; ca «PB20-AC-1 bedroomsTotal ở biên» xanh: ma trận viết trước 11 giá trị × 2 đường (thuong · gia-tot) = 22 ô; 2, 0 → 200 và mọi phần tử có bedroomsTotal bằng giá trị gửi; đối chứng dương ≥ 1 phần tử ở 2 cả hai đường và 0 đường thường; 9 giá trị sai → 400 thân đúng {code BAD_REQUEST, message «bedroomsTotal phải là số nguyên không âm»}; không ô nào 500; ca gom mọi ô lệch rồi fail một lần; số ô assert = 22; thông điệp ghim mỗi ô lệch «PB20 ô bedroomsTotal=<giá trị> <đường>: <nhận> ≠ <kỳ vọng>», tập rỗng ở ô dương «PB20 ô bedroomsTotal=<giá trị> <đường>: tập rỗng, đối chứng dương hỏng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dapi_pb20
+    paths: [data-api/src/routes/listings.ts, data-api/test/listings-tham-so.test.ts]
+    expected: "exit 0; ca «PB20-AC-2 minBelowMedianPct ở biên» xanh: 9 giá trị × 2 ngữ cảnh (khong-bed · bed-2) = 18 ô; 10, -5, 60 → 200, 10 ≥ 1 phần tử ở khong-bed; -5 cùng tập listingKey với 0, 60 cùng tập với 50, hai tập so ≥ 1 phần tử ở khong-bed; rỗng, %20, abc, 1e1, 0x10, Infinity → 400 thân đúng {code BAD_REQUEST, message «minBelowMedianPct phải là số»}; số ô assert = 18; thông điệp ghim «PB20 ô minBelowMedianPct=<giá trị> <ngữ cảnh>: <nhận> ≠ <kỳ vọng>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dapi_pb20
+    paths: [data-api/src/routes/listings.ts, data-api/test/listings-tham-so.test.ts]
+    expected: "exit 0; ca «PB20-AC-3 limit, offset ở biên» xanh: 7 giá trị × 2 tham số = 14 ô; 10 → meta đúng 10; limit=0 → meta.limit 50, offset=0 → meta.offset 0; limit=500 → meta.limit 200; offset=500 → meta.offset 500; rỗng, abc, -1, 1.5 → 400 thân đúng {code BAD_REQUEST, message «limit phải là số nguyên không âm» / «offset phải là số nguyên không âm»}; số ô assert = 14; thông điệp ghim «PB20 ô <tham số>=<giá trị>: <nhận> ≠ <kỳ vọng>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.dapi_pb20_pha
+    paths: [data-api/src/routes/listings.ts, data-api/test/listings-tham-so.test.ts, _acceptance/listings-kiem-tham-so-o-bien/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 5 ô; cây nguồn data-api/ không đổi»; goc xanh; bo-bed: PB20-AC-1 đỏ «PB20 ô bedroomsTotal=<giá trị> <đường>» ở 18 ô (9 giá trị sai × 2 đường); min-cu: PB20-AC-2 đỏ ở rỗng, %20, 1e1, 0x10 × 2 ngữ cảnh (8 ô); bo-trang: PB20-AC-3 đỏ ở 8 ô (rỗng, abc, -1, 1.5 × limit, offset); bo-loc-bed: PB20-AC-1 đỏ ở bedroomsTotal=2 cả hai đường; không cấy được → thoát 2"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.dapi_pb20_all
+    paths: [data-api/**]
+    expected: "exit 0; mọi test data-api (test/*.test.ts, --test-concurrency=1) xanh trên một DB thử, gồm PB20-AC-1..3 và các ca listings PB2, PB7"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5b
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.dapi_smp_route
+    paths: [data-api/db/**, data-api/src/**]
+    expected: "exit 0; probe PB8: mọi đường khai trong /openapi.json trên DB dựng từ lược đồ mẫu — 0 đường trả 500"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.dapi_pb20_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi, đều trong ranh giới; khoá config chỉ dapi_pb20*; typecheck data-api thoát 0»; chiều đỏ cùng lượt: cấy data-api/src/app.ts vào danh sách tệp → «PB20 NGOÀI PHẠM VI: data-api/src/app.ts»; cấy khoá executors.test.khac_pb20 → «PB20 khoá config ngoài phạm vi: khac_pb20»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

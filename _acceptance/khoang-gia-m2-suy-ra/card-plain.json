@@ -1,0 +1,168 @@
+{
+  "feature_plain": "Tin bán thiếu diện tích trên Ops hiện «Khoảng giá/m²» có nhãn «suy ra», và chỉ mang nhãn «Giá tốt · suy ra» khi cả đầu đắt của khoảng vẫn nằm trong nhóm rẻ nhất dự án.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ tính khoảng giá/m² cho mọi tin bán chỉ thiếu diện tích và tin thuê thiếu diện tích có dải, và chỉ gắn nhãn «Giá tốt · suy ra» khi đầu đắt của khoảng vẫn nằm trong 20% rẻ nhất dự án, rẻ hơn trung vị từ 5%."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ để nguyên mọi hạng giá hiện có: nhãn «Giá tốt» của tin có m² thật không đổi một dòng, diện tích của tin không bị ghi đè."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ tự kiểm lại độ đúng của nhãn ở mỗi lượt chấm; dưới 90% hoặc mẫu quá ít thì tự tắt nhãn suy ra, khoảng giá vẫn hiện."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ cho ra trên dữ liệu thật đúng số tin đạt nhãn như một phép đếm độc lập (hôm nay 58), kèm độ đúng kiểm lại (hôm nay 91,4%)."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ đưa tin «Giá tốt · suy ra» vào danh sách Căn giá tốt ở tab «Còn thiếu», đứng sau mọi căn có hạng thật, với nhãn nhìn khác «Giá tốt»."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ giải thích trên trang một căn vì sao căn thiếu diện tích được coi là giá tốt: khoảng giá/m², dải diện tích, số căn làm mẫu và mức rẻ hơn ở đầu đắt."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ đọc được ở chế độ sáng, tối và trên điện thoại, không phải cuộn ngang, có trạng thái đang tải và nút «Thử lại» khi lỗi."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ ghi hai từ mới «Khoảng giá/m²», «Giá tốt · suy ra» vào từ điển sản phẩm và sửa luật lộ trình cho khớp."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-7",
+      "p": "Sẽ KHÔNG đưa dải diện tích lên cloud; Ops chạy trên cloud vẫn mở bình thường, chỉ chưa thấy khoảng giá."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không làm phần cổng Invest và việc đưa dải lên cloud ở đây; chuyển sang hàng GC3 (Hỏi-1)."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không dùng dải diện tích theo toà hay theo danh mục căn của chủ đầu tư; để hàng sau (Hỏi-4)."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không gắn nhãn cho tin chỉ «có thể rẻ», không chấm theo điểm giữa dải, không gắn nhãn suy ra cho tin thuê."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Tin chưa gắn phường hay chưa rõ loại hình chưa vào; tự vào khi hệ thống điền đủ (Hỏi-6)."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không đổi con số «đủ dữ liệu» và thang bậc dữ liệu; đó là hàng DF8."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Dải diện tích không dùng để xếp hạng giá, không vào ô diện tích, bộ lọc diện tích hay API công khai."
+    }
+  ],
+  "scope_plain": "Những phần dưới đây cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Đã quét lưới các trường hợp; mọi số dưới đây đếm từ dữ liệu thật ngày 19/11, đọc một lần cho nhất quán."
+    },
+    {
+      "i": 3,
+      "p": "Bán thiếu diện tích (854 tin S03), thuê thiếu diện tích (3.817) và bán có diện tích thật (2.130) đều có ca kiểm — AC-1 (tính khoảng), AC-6 (trang một căn)."
+    },
+    {
+      "i": 4,
+      "p": "Chỉ tin bán thiếu diện tích nhưng đủ các trường khác (800) được tính; tin chưa rõ loại hình (31) và chưa gắn phường (22) bị loại có ca kiểm riêng — AC-1."
+    },
+    {
+      "i": 5,
+      "p": "Căn hộ đủ giá, số phòng ngủ, dự án (737) được tính; thiếu phòng ngủ, nhà phố, không rõ dự án thì không — AC-1."
+    },
+    {
+      "i": 6,
+      "p": "725 tin có dải diện tích dự án × số phòng ngủ, 12 tin không có — AC-1, AC-6."
+    },
+    {
+      "i": 7,
+      "p": "So với nhóm cùng dự án, cùng số phòng ngủ (721 tin); không lùi về nhóm cả dự án nên mất 1 nhãn — AC-1, AC-2."
+    },
+    {
+      "i": 8,
+      "p": "Kết quả: 58 tin mang nhãn, 56 vào danh sách (5 cần xác minh), 415 tin «có thể rẻ» không gắn nhãn — AC-4 (đếm trên dữ liệu thật), AC-5 (danh sách)."
+    },
+    {
+      "i": 9,
+      "p": "Các ca sát ngưỡng (đúng 20%, đúng 5%, nhóm 9 hay 10 căn, giá/m² phi lý) đều có ca kiểm — AC-1."
+    },
+    {
+      "i": 10,
+      "p": "Nhãn tập trung ở Grand Park (37) và Ocean Park 1 (27) — AC-4."
+    },
+    {
+      "i": 11,
+      "p": "Kiểm lại trên tin có diện tích thật: đúng 85/93 (91,4%), là con số giữ nhãn bật — AC-3 (tự tắt), AC-4."
+    },
+    {
+      "i": 12,
+      "p": "Bảng hạng hiện có (129.078 dòng, 306 «Giá tốt» bán S03) phải giữ nguyên — AC-2, AC-4."
+    },
+    {
+      "i": 13,
+      "p": "3.648 tin thuê thiếu diện tích có dải sẽ hiện khoảng giá để xem — AC-6."
+    },
+    {
+      "i": 14,
+      "p": "Mọi tab của danh sách và việc chuyển trang qua chỗ giáp giữa căn có hạng và căn suy ra — AC-5."
+    },
+    {
+      "i": 15,
+      "p": "Chạy ở máy thu, trên cloud, khi chưa có dữ liệu và khi nhãn đang tắt — AC-7."
+    },
+    {
+      "i": 16,
+      "p": "Mọi trạng thái màn ở sáng, tối, điện thoại, cả khi nhãn bật và tắt — AC-8."
+    },
+    {
+      "i": 17,
+      "p": "Từ điển sản phẩm, luật lộ trình và chữ trên màn nói cùng một nghĩa — AC-9."
+    },
+    {
+      "i": 19,
+      "p": "Để ngoài: dải theo toà, cổng Invest, nhà phố và đất, con số «đủ dữ liệu» (DF8)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Ba lựa chọn máy ghi là «đã có căn cứ» thật ra chỉ có căn cứ liên quan: lưu ở bảng riêng, lùi về nhóm cả dự án, chặn khoảng giá phi lý. Đã sửa: ba việc này thành câu hỏi cho anh (Hỏi-5, Hỏi-6, Hỏi-7); ngưỡng giá tốt trích đúng định nghĩa trong từ điển sản phẩm; số liệu cập nhật theo khuyến nghị."
+    },
+    {
+      "i": 1,
+      "p": "Phép đo trên dữ liệu thật và ảnh chụp màn giả định nhãn luôn bật, trong khi độ đúng 91,4% sát ngưỡng tắt 90%. Đã sửa: đếm số tin đạt ngưỡng trước khi bật tắt, kiểm cả hai nhánh bật và tắt, chụp màn có nhãn trên bản thử đặt nhãn bật."
+    },
+    {
+      "i": 2,
+      "p": "Bài kiểm chưa có tin chưa gắn phường và chưa rõ loại hình, nên tin loại này lọt nhãn cũng không ai thấy. Đã sửa: bản thiết kế ghi rõ luật loại, bài kiểm thêm hai tin này và hai biến thể lỗi phải bị bắt."
+    },
+    {
+      "i": 3,
+      "p": "Bài kiểm danh sách chưa đi hết các trang, nên tin suy ra có thể bị thiếu hay lặp ở trang cuối. Đã sửa: dữ liệu thử vắt qua ba trang, kiểm hợp các trang đúng bằng tab, không trùng, đúng số trang."
+    },
+    {
+      "i": 4,
+      "p": "Ảnh chụp màn thiếu sheet trên điện thoại, nhãn tắt và trạng thái lỗi. Đã sửa: khai trước 10 khung chụp, có đo không cuộn ngang cho cả bảng và sheet."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "E12",
+      "q": "Từ điển, lộ trình và chữ trên màn có khớp nhau không?",
+      "why": "Vòng này câu giải thích đã sửa thành «Kể cả khi căn nhỏ nhất trong dải…», đúng chiều đầu đắt, và từ điển có đúng câu đó. Ba giám khảo cho đạt cả bốn ý: từ điển đủ hai mục, ROADMAP ghi ngoại lệ có tên, hàng GC3 nhắc khoảng giá suy ra, chữ trên màn khớp từ điển. Máy khuyên: Đạt."
+    }
+  ],
+  "analyst_plain": "Bộ test pipeline dài đỏ trên bản chưa có tính năng nên phân biệt được; các phép đo mới chưa có ở bản cũ nên không đo bản cũ."
+}
