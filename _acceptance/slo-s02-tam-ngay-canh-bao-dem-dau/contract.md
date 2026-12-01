@@ -5,7 +5,7 @@ slug: slo-s02-tam-ngay-canh-bao-dem-dau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-slo-s02-tam-ngay-canh-bao-dem-dau-design.md
 lo_trinh_ma: HT48
 veto_state:
@@ -105,3 +105,9 @@ Quét hình thái preset `test-matrix` (sổ: dòng approach S1). Trục và th�
 
 - PR #528 (`fix/mac-mini-script-kiem`, chưa gộp) sửa cùng chỗ in lỗi của `scripts/check-freshness.mjs`: ý ấy vào AC-10; phần `scripts/check-db-autostart.sh` của #528 không thuộc hồ sơ này.
 - Áp lên máy thu: `ho-so-ap.md` (lệnh áp, số chạy thử = AC-8, sao lưu trước, cách lùi, lệnh kiểm sau). Thứ tự: áp 140 trước khi checkout chính kéo main.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Bước chụp dữ liệu công khai trong bộ test tự bổ sung cột trước khi chụp, nên phép kiểm «test không đụng dữ liệu công khai» bớt nhạy.
+  - Ngoài-2: Từ lúc gộp tới lúc áp 140 lên máy thu, vài bộ test chạy thẳng trên DB chung báo đỏ vì lý do không liên quan; áp 140 ngay sau gộp.
+  - Ngoài-3: Một ca test lỡ làm mất cột nhịp hay SLO ở bảng công khai sẽ không bị phép so cuối bắt (cùng gốc Ngoài-1).
+  - Ngoài-4: Phép kiểm phụ E11 chỉ đo «không ca nào đỏ», không có đối chứng cho thấy bản chép đã mang 140.
+  - Ngoài-5: Khi phép đo độ tươi hỏng vì lỗi SQL, dòng báo chỉ in mã lỗi, không in câu giải thích.
