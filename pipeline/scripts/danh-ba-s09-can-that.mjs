@@ -311,7 +311,21 @@ const demTap = async (ten) => {
 // Ô tương đương: câu cũ và câu mới trên cùng tập con (hai dự án ≤ 5.000 căn vào; căn hai khoá: các toà của hai dự án đó), so từng dòng.
 // trung_ve_mot_can: câu cũ tương quan từng dòng quá 300 s cả trên tập con hai dự án (lượt dò M5 01/12) → tập con riêng MỘT dự án
 // ≤ 1.000 căn vào (dự án lớn nhất dưới trần), cùng câu so.
+// Tập so phải có ca thật (GS phán sau lượt dò M5 @21c22577b: trung_ve_mot_can và bi_danh in «0 · 0 dòng» — xanh vì hai tập rỗng):
+// mỗi cặp nhận thêm dự án NHỎ NHẤT (theo số căn vào) có ít nhất một dòng câu mới trên toàn tập; tập so rỗng thì ô ✗ nêu rõ.
+// Miễn: can_hai_khoa — trạng thái lành của nó LÀ rỗng (không sinh căn hai khoá), nên rỗng không phải lỗi bàn đo.
 const TAP_NHO = new Set(["trung_ve_mot_can"]);
+const RONG_DUOC = new Set(["can_hai_khoa"]);
+async function duAnCoCa(ten) {
+  const cap = CAP[ten];
+  const [cot, kcot] = ten === "toa_co_nguon_khac" ? ["toa_id", "k"] : ["can_id", cap.k ?? "k"];
+  const r = await chay(`${ten} dự án có ca (toàn tập)`, `
+    WITH hit AS (${cap.moi("")})
+    SELECT x.du_an_id FROM ${CAN} x
+     WHERE ${VAO} AND x.du_an_id IN (SELECT y.du_an_id FROM ${CAN} y WHERE y.${cot} IN (SELECT ${kcot} FROM hit))
+     GROUP BY 1 ORDER BY count(*), 1 LIMIT 1`, [], { bam: true });
+  return (r ?? []).map((x) => x.du_an_id);
+}
 async function soTuongDuong() {
   const da = ((await chay("tap_con_du_an", `SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 5000 ORDER BY count(*) DESC, 1 LIMIT 2`)) ?? [])
     .map((r) => r.du_an_id);
@@ -324,13 +338,17 @@ async function soTuongDuong() {
   await c.query("ANALYZE pg_temp.bi_s09_so");
   const bk = ((await chay("tap_con_toa", `SELECT DISTINCT x.bk FROM ${CAN} x WHERE x.du_an_id = ANY($1) AND x.bk IS NOT NULL`, [da])) ?? []).map((r) => r.bk);
   for (const [ten, cap] of Object.entries(CAP)) {
-    const tap = TAP_NHO.has(ten) ? daNho : da;
+    const coCa = RONG_DUOC.has(ten) ? [] : await duAnCoCa(ten);
+    const tap = [...new Set([...(TAP_NHO.has(ten) ? daNho : da), ...coCa])];
     const [loc, a] = ten === "can_hai_khoa" ? ["AND u.building_key = ANY($1)", [bk]] : ["AND x.du_an_id = ANY($1)", [tap]];
     const lay = async (vai) => { const r = await chay(`${ten} ${vai} (tập con)`, cap[vai](loc), a, { bam: vai === "moi" }); return r && r.map((x) => String(x[cap.k ?? "k"])).sort(); };
     const cu = await lay("cu"), moi = await lay("moi");
     const bang = !!cu && !!moi && cu.length === moi.length && cu.every((v, i) => v === moi[i]);
-    const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà` : TAP_NHO.has(ten) ? `${tap.length} dự án ≤ 1.000 căn` : `${tap.length} dự án`;
-    o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang);
+    const rong = !RONG_DUOC.has(ten) && !!moi && moi.length === 0;
+    const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà`
+      : `${tap.length} dự án${TAP_NHO.has(ten) ? " ≤ 1.000 căn" : ""}${coCa.length ? `, gồm dự án nhỏ nhất có ca` : ", toàn tập không có ca"}`;
+    o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang && !rong,
+      rong ? "tập so rỗng — phép so không chứng gì" : "");
   }
 }
 
