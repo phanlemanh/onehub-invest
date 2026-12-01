@@ -434,6 +434,25 @@ màn: «Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% th
 - Slug URL: không có
 _Avoid_: có thể rẻ, giá tốt ước
 
+**Hạng cấp toà**: Hạng giá của tin S03 gắn toà khi toà có từ 10 căn cùng loại × bán/thuê (thêm số phòng ngủ khi nhóm cùng phòng
+ngủ đủ 10): so với căn cùng toà, mỗi căn một phiếu, nhãn «Giá tốt» theo định nghĩa 09/11. Toà chưa đủ căn thì tin lùi sang Hạng cấp
+phân khu. Bảng riêng cạnh hạng cấp dự án — mỗi tin có thể mang cả hai; chỉ ở máy thu (CG11).
+- Code: `cap = 'toa'` (`offer_price_rank_toa`, migration 147) · `getHangToa`, `cauHangToa` · RESO: không có — chỉ số nội bộ
+- Slug URL: tham số `?building=<khoá toà>` của `/ops/deals` (không thêm đoạn đường dẫn)
+_Avoid_: hạng toà nhà, xếp hạng block
+
+**Hạng cấp phân khu**: Hạng giá của tin trong nhóm mọi căn của một phân khu (nút subzone gần nhất của toà hay vùng), dùng khi toà
+chưa đủ 10 căn hay tin chỉ gắn tới vùng; dòng ghi lý do «Toà chưa đủ 10 căn». Phân khu cũng chưa đủ thì trang đọc hạng cấp dự án.
+- Code: `cap = 'phan_khu'`, `ly_do` `toa-duoi-10` · `toa-pk-duoi-10` (`offer_price_rank_toa`) · RESO: không có — chỉ số nội bộ
+- Slug URL: tham số `?subzone=<id>` của `/ops/deals`
+_Avoid_: hạng khu, hạng subzone
+
+**Dải tầng**: Khoảng tầng «a–b» (0–99) để lọc danh sách căn theo toà hay phân khu; tầng lấy từ căn danh bạ đã gắn, không thì từ
+tầng một–hai chữ số ghi trên tin. Chỉ là bộ lọc, không chia nhóm so sánh; căn chưa rõ tầng bị ẩn khi lọc và được đếm.
+- Code: `tang`, `tang_nguon` (`offer_price_rank_toa`) · `parseFloor` · RESO: không dùng FloorNumber vì chỉ là bộ lọc nội bộ
+- Slug URL: tham số `?floor=a-b` của `/ops/deals`
+_Avoid_: tầng cao/thấp (là dải chữ, không phải dải số)
+
 **Thước giá**: Trung vị của nhóm so sánh mà hạng giá dùng: giá/m² cho tin bán và tin thuê có m², giá thuê/tháng theo số phòng ngủ cho tin thuê thiếu m² (QĐ4 14/11); mỗi căn một phiếu, chung P1 và P2 (CG9, bảng `offer_price_rank`). Thước cũ của CG8 — trung vị giá/m² P2 cùng phường × loại hình, n ≥ 5 (view `v_ruler_p2`) — còn là lối lùi khi bảng hạng chưa có hay rỗng.
 - Ghi chú: Sửa 14/11 (ROADMAP §3 mục 48, QĐ4); CG9 viết lại theo nhóm so sánh, CG10 thêm cấp dự án.
 - Code: `ruler` · RESO: không có — chỉ số nội bộ

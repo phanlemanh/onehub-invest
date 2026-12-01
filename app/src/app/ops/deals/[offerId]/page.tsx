@@ -17,6 +17,8 @@ import { chuGiam } from "@/lib/deals-chi-tiet";
 import { fmtCompact } from "@/lib/format";
 import { canAccessOps, xemNoiDungTin } from "@/lib/ops-access";
 import { loadPendingUnitMatches } from "@/lib/ops/review-cho-ghep";
+// CG11: khối hạng cấp toà / phân khu (bảng 147, chỉ máy thu; vắng thì không hiện).
+import { KhoiHangToa } from "@/app/ops/deals/hang-toa";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Một căn" };
@@ -49,6 +51,7 @@ async function DealContent({ offerId, xemNoiDung }: { offerId: string; xemNoiDun
         description="Đủ để quyết có gọi người bán không. Chỉ đọc."
         actions={d.suspect ? <Badge variant="warning-light">Cần xác minh</Badge> : undefined}
       />
+      <KhoiHangToa offerId={d.offerId} d={d} />
       <DealBody d={d} xemNoiDung={xemNoiDung} mayThu={mayThu} beMat="trang" choGhep={choGhep[d.offerId]} suyRa={suyRa} />
     </div>
   );
