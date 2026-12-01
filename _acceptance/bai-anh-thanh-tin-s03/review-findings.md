@@ -1,91 +1,45 @@
+# Review findings: bai-anh-thanh-tin-s03 (round 4)
+
 ## Trong hợp đồng
 
-- **sync-cloud silently treats a missing s03_image_offer_ids view as "no image-read offers", so the filter fails open**
-  file: `pipeline/sync-cloud.mjs:306`
+- **AC-11 coi nháp model-đối-model là đáp án đúng: 92/100 dòng là 'nhap-may' và do-dung.mjs không kiểm cột ghi_chu**
+  AC: AC-11
+  file: `_acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs:28`
   severity: medium
-  AC: AC-8
   source: bugs
-  detail: `locTinAnh` only checks `to_regclass('s03_image_offer_ids')`. When the view is missing it returns { coAnh: false }, and the sale_offers, property_offers, offer_price_rank, properties and sellers reads drop the filter, with no warn and no error. The view depends on the sale_offers view, while image-read offers come from the switch and the s03_image_post_reads log, not from the view. Two cases where the view is gone but image offers are still live in sale_offers: a `DROP VIEW sale_offers CASCADE` (needed to drop a column from the view), or rolling back in the wrong order from the migration 119 comment (DROP VIEW before switching off and re-running the transform). In either case the next cloud sync sends every image-read offer, plus its seller, property and rank, to the cloud without any signal. The fallback exists so code merged before 119 is applied still runs. It should only skip the filter when s03_image_post_reads is also absent; when the log table exists but the view does not, it should throw or at least warn.
+  detail: Trong mau-do-dung.csv, ghi_chu có 92 dòng 'nhap-may' và chỉ 8 dòng 'manh-cham'. Các dòng 'nhap-may' do nhap-nhan.mts điền tự động bằng soTruong(tin, doc_*): so tin với lần đọc lại của một model khác (glm-5.3-flash). Không có ai so với ảnh gốc. cham() chỉ kiểm mỗi ô chấm thuộc {dung, sai, khong-co}, không nhìn ghi_chu, nên nháp máy được tính như người đã chấm. Vì vậy cận trên Wilson 10% (tiêu chí cho ngưỡng luật 7, GT9) thực ra đo mức hai model khớp nhau, không đo tỉ lệ tin sai so với ảnh. Hai model cùng đọc sai một ảnh vẫn ra 'dung'. Một ví dụ cho thấy nháp không phải đáp án: dòng 1 có diện tích tin 70.4, lần đọc lại 63.8, người chấm ghi 'dung'. Nếu để soTruong tự chấm với lệch nhỏ thì dòng này đã ra 'sai'. Tức là nháp và người chấm cho kết quả khác nhau, mà bộ chấm vẫn coi chúng ngang hàng. Cách sửa: dòng có ghi_chu = 'nhap-may' (chưa có người xác nhận) phải làm bộ chấm đỏ, hoặc tách số đo chỉ trên các dòng người đã chấm.
+  rationale: AC-11 đòi đối chiếu 100 tin với ảnh gốc; 92 dòng chỉ là nháp model so model nên con số cận trên Wilson không đo điều AC hứa.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Số phòng ngủ do model đọc từ ảnh được ghi vào field_assertions dưới method parser, tier observed, thay vì e2_llm**
-  Người dùng thấy gì: Số phòng ngủ do máy đọc từ ảnh bị ghi sổ như thể do bộ đọc chữ lấy ra, nên người soát sổ nhìn riêng dòng đó sẽ hiểu sai nguồn. Giá trị vẫn đúng và vẫn truy ngược được qua sổ dấu vết.
-  Căn cứ: Chỉ lệch nhãn nguồn trong sổ nội bộ, không làm sai số liệu hay lộ dữ liệu, và vẫn truy ngược được nên nhẹ; sửa sau cũng không đắt.
+- **Phòng ngủ do model đọc từ ảnh được ghi phát biểu với method «parser», evidence_tier «observed»**
+  Người dùng thấy gì: Số phòng ngủ do model đọc từ ảnh được ghi trong hồ sơ như thể máy đọc chữ rút ra. Người dùng không thấy khác biệt trên màn, nhưng người soát nguồn gốc dữ liệu sẽ không phân biệt được hai loại.
+  Căn cứ: Không làm sai số hiển thị cho người dùng, sổ dấu vết riêng vẫn ghi model đã đọc, sửa sau vẫn rẻ vì chỉ đổi nhãn xuất xứ.
   file: `pipeline/transform-zalo.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Lib bài ảnh viết tay giá trị enum («medium», «offer») thay vì lấy từ vocab.generated**
-  Người dùng thấy gì: Một vài giá trị cố định được viết tay thay vì lấy từ sổ từ vựng chung. Hôm nay người dùng không thấy gì khác, chỉ rủi ro nếu sau này sổ đổi mã.
-  Căn cứ: Không ảnh hưởng người dùng hiện tại, chỉ là rủi ro bảo trì xa, nên ghi vết và không mở việc riêng.
-  file: `pipeline/lib/bai-anh-thanh-tin.mjs`
+- **db.sh: set -euo pipefail làm thoát ngay khi node test đỏ, nên KQ=${PIPESTATUS[0]} và thông điệp ĐỎ không bao giờ chạy**
+  Người dùng thấy gì: Khi bộ kiểm tra đỏ, người vận hành vẫn thấy đỏ nhưng mất dòng giải thích ca nào hỏng. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Chỉ ảnh hưởng người chạy kiểm tra, kết quả đỏ vẫn hiện đúng nên không lọt lỗi, chi phí sửa nhỏ nhưng lợi ích cũng nhỏ.
+  file: `_acceptance/bai-anh-thanh-tin-s03/probes/db.sh`
   severity: low
   Đề xuất: wont-fix
 
-- **do-ten-nguon-cloud.mjs nói đo ĐÚNG payload sync, nhưng gọi localReadSql không có bộ lọc tin ảnh nên giờ đo tập lớn hơn**
-  Người dùng thấy gì: Báo cáo so sánh số liệu giữa máy thu và cloud có thể lệch một ít sau khi bật tính năng, vì phía máy thu đếm cả tin đọc từ ảnh vốn không lên cloud. Không có dữ liệu nào bị lộ.
-  Căn cứ: Chỉ làm số đối chiếu lệch và gây nhầm khi soát, không mất hay lộ dữ liệu, và người vận hành có thể hiểu được nếu được ghi chú.
-  file: `scripts/do-ten-nguon-cloud.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Image offer that merges posts from several people gets seller_ref from the anchor poster but seller_name from whoever posted last**
-  Người dùng thấy gì: Khi một tin ảnh gộp bài của nhiều người, tin được tính cho người đăng đầu tiên nhưng có thể hiện tên người đăng sau. Tin này ở lại máy thu, không lên cổng Invest.
-  Căn cứ: Chỉ sai tên hiển thị trong phạm vi nội bộ máy thu, không lên cổng công khai và chỉ xảy ra với tin gộp nhiều người.
-  file: `pipeline/lib/bai-anh-thanh-tin.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **E10 probe computes lost text offers (`mat`) but never gates on it, so a text offer disappearing still passes**
-  Người dùng thấy gì: Bước đo trên bản chép có thể báo đạt dù một tin chữ biến mất, nếu cùng lúc có tin chữ khác xuất hiện thay. Người ký cần biết phép đo này yếu hơn lời hứa.
-  Căn cứ: Chỉ làm bằng chứng nghiệm thu yếu hơn, không đụng dữ liệu thật; hợp đồng đã khai rõ nên người ký biết khi ký.
-  file: `_acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 4 (âm tính một mình, không ghim thông điệp): dot-bien.mjs coi đột biến E5 là «đỏ» chỉ vì có ca hỏng, mà ca hỏng lại do chính đột biến làm hỏng ca đột biến tự có của itest**
-  Người dùng thấy gì: Bằng chứng cho thấy bộ kiểm bắt được lỗi so trùng tin có thể không chắc chắn như báo cáo, vì ca đỏ có thể do một nguyên nhân khác. Hành vi thật của tính năng không bị chứng minh là sai.
-  Căn cứ: Chỉ làm bằng chứng kiểm thử yếu đi, không làm sai dữ liệu người dùng; sửa sau không tốn nhiều.
+- **Hình dạng 4 (âm tính một mình, không ghim thông điệp): dot-bien.mjs coi mọi lần ca đỏ là đột biến bị bắt**
+  Người dùng thấy gì: Bước thử đột biến có thể báo đã bắt lỗi dù ca đỏ vì lý do khác, nên độ tin cậy của bộ kiểm tra thấp hơn lời hứa. Tính năng cho người dùng không đổi.
+  Căn cứ: Không làm sai dữ liệu của người dùng, chỉ làm bằng chứng kiểm thử yếu hơn, và hợp đồng đã ghi nhận phần yếu này.
   file: `_acceptance/bai-anh-thanh-tin-s03/probes/dot-bien.mjs`
-  severity: medium
+  severity: high
   Đề xuất: known-limits
 
-- **Hình dạng 4 (không ghim thông điệp): đột biến E2 «sinh mã mới mỗi lượt» bị giết bởi assert «có tin», không phải bởi assert giữ mã khi chạy lại**
-  Người dùng thấy gì: Bộ kiểm có bắt lỗi mã tin đổi mỗi lượt nhưng không bằng đúng phép kiểm dự định. Tính năng không bị chứng minh sai.
-  Căn cứ: Chỉ là chất lượng kiểm thử, lỗi vẫn bị bắt nên rủi ro cho người dùng rất thấp.
-  file: `pipeline/tests/bai-anh-thanh-tin.itest.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 4 (không ghim thông điệp): ca AC-7 from_date assert không có thông điệp, trong khi E7 hứa thông điệp nêu số tin**
-  Người dùng thấy gì: Khi bộ kiểm báo lỗi về ngày bắt đầu, thông báo không nói rõ tin nào lệch, nên người sửa phải tự tìm. Không ảnh hưởng người dùng.
-  Căn cứ: Chỉ làm chẩn đoán lỗi khó đọc hơn, không ảnh hưởng dữ liệu hay người dùng; không đáng mở việc.
-  file: `pipeline/tests/bai-anh-thanh-tin.itest.mjs`
-  severity: low
-  Đề xuất: wont-fix
-
-- **Hình dạng 6 (đo cây khác cây đang kiểm): dot-bien-ket-qua.txt chạy ở sha 519d735, khi dot-bien.mjs và ma trận itest hiện tại chưa có**
-  Người dùng thấy gì: Tệp kết quả thử đột biến được chạy trên bản mã cũ nên không phản ánh bản đang nghiệm thu. Người ký cần biết đây là số liệu cũ.
-  Căn cứ: Chỉ là bằng chứng cũ, đã ghi rõ trong hợp đồng và được đo lại trong lượt chấm nên không gây hại cho người dùng.
-  file: `_acceptance/bai-anh-thanh-tin-s03/probes/dot-bien-ket-qua.txt`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 3 (đếm thay cho quan hệ): do-may-thu.mjs tính `mat` (tin chữ mất) nhưng ngưỡng chỉ so số lượng tin chữ sống**
-  Người dùng thấy gì: Phép đo trên bản chép chỉ so tổng số tin chữ chứ không so từng tin, nên một tin mất rồi một tin mới thay vào vẫn qua. Người ký cần biết giới hạn này.
-  Căn cứ: Chỉ làm phép đo yếu hơn lời hứa, đã được khai sẵn và không đụng dữ liệu thật.
-  file: `_acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 3 (quan hệ với tổng thể chỉ được soát bằng khuôn): do-dung.mjs không chứng minh được 100 dòng là 100 tin đầu theo thứ tự băm của toàn bộ tin đọc từ ảnh**
-  Người dùng thấy gì: Bước soát mẫu 100 tin chỉ kiểm khuôn của bảng mẫu, không chứng minh mẫu đúng là 100 tin đầu theo thứ tự đã khai. Người ký cần tự soát bảng đối chiếu ở Cổng Bằng chứng.
-  Căn cứ: Chỉ làm bằng chứng lấy mẫu kém chặt hơn, đã khai trước và người ký vẫn soát tay bảng đối chiếu nên rủi ro thấp.
+- **Hình dạng 3 (assert «có mặt» thay cho QUAN HỆ): do-dung.mjs không kiểm được «100 tin do hạt cố định chọn»**
+  Người dùng thấy gì: Bộ kiểm không chứng minh được 100 tin mẫu đúng là 100 tin chọn theo hạt cố định, nên mẫu có thể bị chọn tay mà không bị phát hiện. Người ký vẫn phải tự tin vào cách lấy mẫu.
+  Căn cứ: Đã được Mạnh duyệt như giới hạn đã biết khi thu phạm vi, không làm lộ hay mất dữ liệu, và mẫu sinh bằng mã cố định nên rủi ro thấp.
   file: `_acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs`
-  severity: low
+  severity: medium
   Đề xuất: known-limits
 
-⚠ Cụm ngoài vùng phủ: 3/12 lỗi rơi vào file không bộ đo nào phủ (scripts/do-ten-nguon-cloud.mjs, _acceptance/bai-anh-thanh-tin-s03/probes/dot-bien.mjs, _acceptance/bai-anh-thanh-tin-s03/probes/dot-bien-ket-qua.txt) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+⚠ Cụm ngoài vùng phủ: 2/5 lỗi rơi vào file không bộ đo nào phủ (_acceptance/bai-anh-thanh-tin-s03/probes/db.sh, _acceptance/bai-anh-thanh-tin-s03/probes/dot-bien.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
