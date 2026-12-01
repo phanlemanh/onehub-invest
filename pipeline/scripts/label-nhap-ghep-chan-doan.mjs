@@ -7,7 +7,7 @@
 // Ngưỡng --kiem: từng dạng và tổng khớp cột «Sau» của bảng; object ≥ 95% số lời gọi; cat-max-tokens = 0; không dòng nào mang chữ;
 // dòng đầu có sha là tổ tiên của HEAD, max_token_ra = 8000; mỗi lời gọi out ≤ 8000. Sai một ngưỡng → thoát 1, in tên ngưỡng.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,7 +72,7 @@ export function kiem(dir) {
   return loi;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const [lenh, a, b] = process.argv.slice(2);
   if (lenh === "--tom" && a && b) console.log(JSON.stringify(tom(a, b)));
