@@ -1325,6 +1325,10 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    gcq1_test: "cd pipeline && node --test tests/quy-uoc-nhom.test.mjs"   # quy-uoc-nhom-do-theo-nhom E3, E5 — hàm thuần apQuyUoc + xét ngưỡng, ma trận viết trước, đột biến đỏ
+    gcq1_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gcq1 --chay node --test --test-concurrency=1 tests/quy-uoc-nhom.itest.mjs"   # quy-uoc-nhom-do-theo-nhom E1, E2, E4, E6, E7 — DB của riêng lượt (migration của nhánh), nạp có phiên bản, chạy thử không ghi, nháp, lát mẫu
+    gcq1_ranh: "node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --doi-chung && node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --base origin/main"   # quy-uoc-nhom-do-theo-nhom E8 — không ghi tin/phát biểu/nhãn/thẻ, transform và sync-cloud không đổi, không tên nguồn
+    gcq1_do: "bash pipeline/scripts/quy-uoc-nhom-db.sh do"   # quy-uoc-nhom-do-theo-nhom E9 — DB thử chép từ DB máy thu (M5), nháp mọi thẻ đã duyệt, đo hai lần, năm bảng không đổi
   design:                                            # app/ là web UI
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.
