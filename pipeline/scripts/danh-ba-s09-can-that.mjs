@@ -345,7 +345,7 @@ async function soTuongDuong() {
     const cu = await lay("cu"), moi = await lay("moi");
     const bang = !!cu && !!moi && cu.length === moi.length && cu.every((v, i) => v === moi[i]);
     const rong = !RONG_DUOC.has(ten) && !!moi && moi.length === 0;
-    const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà`
+    const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà; miễn đòi có ca — trạng thái lành là rỗng`
       : `${tap.length} dự án${TAP_NHO.has(ten) ? " ≤ 1.000 căn" : ""}${coCa.length ? `, gồm dự án nhỏ nhất có ca` : ", toàn tập không có ca"}`;
     o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang && !rong,
       rong ? "tập so rỗng — phép so không chứng gì" : "");
