@@ -32,6 +32,10 @@
 //
 // Env (ngoài env lớp trinh-duyet):
 //   S05_WEB_BASE   gốc URL nguồn (tầng A runtime) — bắt buộc để dựng URL nhóm
+//   S05_CHO_PHEP_THU=1  bắt buộc cho MỌI lượt thu (kể cả --nhom): nấc 0, có gốc URL thôi chưa đủ đi
+//                  nguồn thật — chỉ đặt khi có GIAO lượt thật. --dang-nhap không cần.
+//   Mã thoát: 0 xong · 1 lỗi hệ thống/thiếu biến · 3 bị chặn (hoặc dấu hiệu suy ra) · 4 đang dừng
+//   hẳn (hai lượt chặn liên tiếp — gỡ dấu bằng tay) · 5 gửi /agent-report lỗi (không nạp được)
 //   S05_CONFIG_TEP đè đường tệp cấu hình nhóm (test dùng)
 //   S05_TRAN_BAI   đè trần bài mỗi nhóm (mặc định 50)
 //   S05_MAX_NHOM   đè trần nhóm mỗi lượt (mặc định 2)
@@ -130,21 +134,37 @@ export const taoTranTong =
 /** 0112-8 (kế hoạch §3, dấu hiệu suy ra): dấu bị hạn chế/chặn mà RE_CHAN không bắt được
  *  vì chưa từng gặp. Thuần, đo được. Trả { chan, lyDo } hoặc null.
  *  (a) đã cuộn ≥ 3 lần mà vẫn KHÔNG thấy bài nào (dom lẫn graphql) — nguồn trả feed rỗng;
- *  (b) số bài của nhóm giảm hơn 90% so với LƯỢT TRƯỚC của chính nhóm (lượt trước ≥ 10 bài). */
-export function nhanDauHieuSuyRa({ soCuon, tongBai, soBaiLuotTruoc = null, soBai = null }) {
+ *  (b) số bài của nhóm giảm hơn 90% so với LƯỢT TRƯỚC của chính nhóm (lượt trước ≥ 10 bài).
+ *  MỞ LẠI (3): `soBai` là số bài SAU khi cắt theo trần bài, nên mốc so là số nhỏ hơn giữa lượt
+ *  trước và trần bài — không thì chạy --tran 4 ngay sau một lượt 50 bài là bị coi là chặn (thoát 3),
+ *  hai lần là dừng hẳn oan. `tranBai` null = không cắt (giữ phép so cũ). */
+export function nhanDauHieuSuyRa({ soCuon, tongBai, soBaiLuotTruoc = null, soBai = null, tranBai = null }) {
   if (soCuon >= 3 && tongBai === 0) {
     return {
       chan: "khong-thay-bai",
       lyDo: `suy ra: sau ${soCuon} lần cuộn vẫn 0 bài (dom lẫn graphql) — nguồn trả feed rỗng`,
     };
   }
-  if (soBaiLuotTruoc !== null && soBaiLuotTruoc >= 10 && soBai !== null && soBai < soBaiLuotTruoc * 0.1) {
+  const mocSo = soBaiLuotTruoc === null ? null : tranBai === null ? soBaiLuotTruoc : Math.min(soBaiLuotTruoc, tranBai);
+  if (mocSo !== null && mocSo >= 10 && soBai !== null && soBai < mocSo * 0.1) {
     return {
       chan: "giam-dot-ngot",
-      lyDo: `suy ra: nhóm chỉ còn ${soBai} bài, giảm hơn 90% so với ${soBaiLuotTruoc} bài của lượt trước`,
+      lyDo: `suy ra: nhóm chỉ còn ${soBai} bài, giảm hơn 90% so với ${mocSo} bài so được của lượt trước`,
     };
   }
   return null;
+}
+
+/** 0112-8 MỞ LẠI (4): nhóm đưa tay bằng --nhom phải là URL CÔNG KHAI <gốc nguồn>/groups/<id> — cùng
+ *  khuôn với đường đọc từ tệp cấu hình và cùng gốc S05_WEB_BASE. Không nhận miền lạ, không nhận
+ *  query/hash (để không kéo theo tham số), không nhận ký tự ngoài [\w.-]. Thuần; ném lỗi rõ. */
+export function kiemNhomTay(url, webBase) {
+  const goc = String(webBase ?? "").trim().replace(/\/+$/, "");
+  const m = String(url ?? "").trim().match(/^(.+?)\/groups\/([\w.-]+)$/);
+  if (!goc || !m || m[1] !== goc) {
+    throw new Error("--nhom chỉ nhận <gốc nguồn>/groups/<id> công khai, cùng gốc với S05_WEB_BASE");
+  }
+  return { id: m[2], ten: m[2], duong: `/groups/${m[2]}`, url: `${goc}/groups/${m[2]}` };
 }
 
 const KHOANG_CHAN_LIEN_TIEP = 24 * 3600_000; // hai lần chặn trong khoảng này, không có lượt lành ở giữa = «liên tiếp»
@@ -418,12 +438,18 @@ async function daDangNhap(context) {
   return names.has("c_user") && names.has("xs");
 }
 
-async function choDangNhap(context, page) {
-  if (await daDangNhap(context)) return true;
+// 0112-8 MỞ LẠI (1): ngủ ở CẤP MODULE — trước đây khai trong main() nên choDangNhap (cấp module)
+// gọi ngu(…) khi chưa đăng nhập là văng ReferenceError ngay vòng chờ đầu của --dang-nhap.
+const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Lệnh --dang-nhap: người tự đăng nhập trong cửa sổ đã mở (tối đa 10′) — mã KHÔNG gõ gì, chỉ
+ *  hỏi cookie phiên mỗi 5 giây. `daDangNhapFn`/`nguFn`/`out` truyền vào để đo không cần trình duyệt. */
+export async function choDangNhap(context, page, { daDangNhapFn = daDangNhap, nguFn = ngu, out = console.log } = {}) {
+  if (await daDangNhapFn(context)) return true;
   out("⏳ chế độ --dang-nhap: người tự đăng nhập trong cửa sổ vừa mở (tối đa 10′) — mã không gõ gì");
   for (let i = 0; i < 120; i++) {
-    await ngu(5_000);
-    if (await daDangNhap(context)) return true;
+    await nguFn(5_000);
+    if (await daDangNhapFn(context)) return true;
   }
   return false;
 }
@@ -432,7 +458,6 @@ async function main() {
   const webBase = process.env.S05_WEB_BASE;
   const batDau = Date.now();
   const hetTranTong = taoTranTong(batDau);
-  const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
   // 0112-8: dấu của bộ thu — mốc «bị chặn gần nhất» và dấu «dừng hẳn» (khuôn wrapper S06)
   const dauDir = process.env.S05_DAU_DIR ?? OUT_DIR;
   const tepMoc = join(dauDir, "chan-gan-nhat.json");
@@ -466,10 +491,28 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  // 0112-8: rào nấc 0 — có S05_WEB_BASE thôi CHƯA đủ để đi nguồn thật. Lượt thu (kể cả --nhom đưa
+  // tay) cần thêm S05_CHO_PHEP_THU=1 — chỉ đặt khi có GIAO lượt thật. --dang-nhap là thao tác của
+  // người (mở cửa sổ để tự đăng nhập), không cần rào. Kiểm TRƯỚC khi mở trình duyệt.
+  if (!ARGS.dangNhap && process.env.S05_CHO_PHEP_THU !== "1") {
+    out("❌ nấc 0: chưa cho phép thu thật — cần S05_CHO_PHEP_THU=1 (chỉ đặt khi có GIAO lượt thật)");
+    process.exitCode = 1;
+    return;
+  }
   const configTep = process.env.S05_CONFIG_TEP ?? new URL(`../${CONFIG_TEP}`, import.meta.url).pathname;
-  const nhomCauHinh = ARGS.nhomTay
-    ? [{ id: ARGS.nhomTay, ten: ARGS.nhomTay, duong: null, url: ARGS.nhomTay }]
-    : await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
+  // 0112-8 MỞ LẠI (4): --nhom phải cùng khuôn và cùng gốc với đường đọc cấu hình
+  let nhomCauHinh;
+  if (ARGS.nhomTay) {
+    try {
+      nhomCauHinh = [kiemNhomTay(ARGS.nhomTay, webBase)];
+    } catch (e) {
+      out("❌", e.message);
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    nhomCauHinh = await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
+  }
 
   // 0112-8: còn dấu dừng hẳn thì KHÔNG mở trình duyệt (lệnh --dang-nhap là thao tác của người — vẫn cho)
   if (!ARGS.dangNhap) {
@@ -565,6 +608,13 @@ export async function chayCacNhom({
     // 0112-8: so với số bài của lượt trước CÙNG nhóm (dấu hiệu suy ra b)
     const soBaiLuotTruoc = await docSoBaiLuotTruoc(key);
     const ket = await thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, { ...(thamSo ?? {}), soBaiLuotTruoc });
+    // 0112-8 MỞ LẠI (2): --gui mà gửi /agent-report lỗi = lượt KHÔNG nạp được — dừng lượt, thoát 5
+    // (khác 0 để job hằng ngày thấy thất bại; khác 3 để không đếm là bị chặn), không chạy nhóm kế.
+    if (ket.guiLoi) {
+      out(`❌ gửi /agent-report lỗi — dừng lượt: ${ket.guiLoi}`);
+      await ghiTomTat(nhom, ket, null);
+      return { exitCode: 5, chan: null, guiLoi: ket.guiLoi };
+    }
     if (ket.chan) {
       // điều 2: chặn → DỪNG CẢ LƯỢT, không thử nhóm kế, không thử lại
       out(`⛔ DỪNG LƯỢT — ${ket.lyDo}`);
@@ -668,7 +718,8 @@ async function thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, thamSo = {}) {
 
   const bai = hopNhat(storyTuMang, [...domMap.values()], tranBai);
   // 0112-8: dấu hiệu suy ra (b) — giảm hơn 90% so với lượt trước của cùng nhóm → dừng, KHÔNG ghi/nạp
-  const dotNgot = nhanDauHieuSuyRa({ soCuon: 0, tongBai: bai.length, soBaiLuotTruoc, soBai: bai.length });
+  // 0112-8 MỞ LẠI (3): so với số nhỏ hơn giữa lượt trước và TRẦN BÀI của lượt này
+  const dotNgot = nhanDauHieuSuyRa({ soCuon: 0, tongBai: bai.length, soBaiLuotTruoc, soBai: bai.length, tranBai });
   if (dotNgot) return dotNgot;
 
   if (ARGS.chan) {
@@ -686,18 +737,21 @@ async function thuMotNhom(page, nhom, urlNhom, hetTranTong, ngu, thamSo = {}) {
   }
 
   const dem = (f) => bai.filter((p) => p[f] !== null && p[f] !== undefined && p[f] !== "").length;
+  // 0112-8 MỞ LẠI (2): cờ gửi và hàm gửi nhận qua thamSo để đo bằng hàm giả; mặc định theo ARGS
+  const gui = thamSo.gui ?? ARGS.gui;
   const tomTat = [
     `nhóm: ${key} (${nhom.ten})`,
     `bài lấy: ${bai.length} (graphql ${bai.filter((p) => p.nguon === "graphql").length} / dom ${bai.filter((p) => p.nguon === "dom").length})`,
     `phủ trường: text ${dem("text")}/${bai.length} · author ${dem("author")}/${bai.length} · time ${dem("time_unix")}/${bai.length} · permalink ${dem("permalink")}/${bai.length} · images ${dem("images")}/${bai.length}`,
     `trần: nhóm ${ARGS.tranNhom} · bài ${tranBai} · scroll ${maxScroll} · tổng ${Math.round((Date.now() - batDau) / 1000)}s`,
-    `nạp: ${ARGS.gui ? "SẼ GỬI /agent-report" : "KHÔNG — chỉ file thử research-local (điều 7)"}`,
+    `nạp: ${gui ? "SẼ GỬI /agent-report" : "KHÔNG — chỉ file thử research-local (điều 7)"}`,
   ].join("\n");
 
-  if (ARGS.gui) {
-    const ket = await guiAgentReport(bai, nhom.ten);
+  if (gui) {
+    const ket = await (thamSo.guiAgentReport ?? guiAgentReport)(bai, nhom.ten);
     if (!ket.ok) {
-      return { chan: null, lyDo: null, tomTat: tomTat + `\n⚠️ gửi /agent-report lỗi: ${ket.lyDo}`, bai };
+      // gửi lỗi = KHÔNG nạp được gì: chayCacNhom dừng lượt, thoát 5 (khác 0, khác 3 — không tính là bị chặn)
+      return { chan: null, lyDo: null, tomTat: tomTat + `\n⚠️ gửi /agent-report lỗi: ${ket.lyDo}`, bai, guiLoi: ket.lyDo };
     }
   }
   return { chan: null, lyDo: null, tomTat, bai };
@@ -707,9 +761,10 @@ async function ghiTomTat(nhom, ket, lyDoChan) {
   const iso = new Date().toISOString().replace(/[:.]/g, "-");
   const key = nhom.id.slice(0, 40);
   await mkdir(OUT_DIR, { recursive: true });
+  const maThoat = lyDoChan ? 3 : ket.guiLoi ? 5 : 0; // 0112-8 MỞ LẠI (2): gửi lỗi ghi đúng mã 5
   const noiDung = [
     lyDoChan ? `⛔ ${lyDoChan}` : ket.tomTat,
-    `mã thoát: ${lyDoChan ? 3 : 0}`,
+    `mã thoát: ${maThoat}`,
   ].join("\n");
   await writeFile(join(OUT_DIR, `${iso}-${key}.tom-tat.txt`), noiDung + "\n");
 }

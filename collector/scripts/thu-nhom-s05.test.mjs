@@ -19,8 +19,13 @@
 //   P9 (0112-8 trần phút): taoTranTong trả hàm luôn false → ca "g/trần-phút ĐỎ".
 //   P10 (0112-8 trần cuộn): đổi `s <= maxScroll` thành `s <= maxScroll + 10` → ca "g/trần-cuộn ĐỎ".
 //   P11 (0112-8 dấu hiệu suy ra): `tongBai === 0` → `tongBai < 0` → ca "g/suy-ra-không-thấy-bài ĐỎ";
-//      `soBai < soBaiLuotTruoc * 0.1` → `soBai < -1` → ca "g/suy-ra-giảm-đột-ngột ĐỎ".
+//      `soBai < mocSo * 0.1` → `soBai < -1` → ca "g/suy-ra-giảm-đột-ngột ĐỎ".
 //   P12 (0112-8 dừng hẳn): bỏ dòng ghi dấu `await ghiTep(tepDau, …)` → ca "g/dừng-hẳn ĐỎ".
+//   P13 (0112-8 MỞ LẠI 1, ngu): đổi tên hàm ngủ cấp module thành nguKhac → ca "h/1-choDangNhap ĐỎ"
+//      (ReferenceError ở vòng chờ đầu của --dang-nhap — đúng lỗi LL bắt).
+//   P14 (MỞ LẠI 2, gửi lỗi): xoá khối `if (ket.guiLoi) {…}` trong chayCacNhom → ca "h/2-gửi-lỗi ĐỎ".
+//   P15 (MỞ LẠI 3, trần): `Math.min(soBaiLuotTruoc, tranBai)` → `soBaiLuotTruoc` → ca "h/3 ĐỎ".
+//   P16 (MỞ LẠI 4, nhóm tay): `|| m[1] !== goc` → `` trong kiemNhomTay → ca "h/4-nhom-tay ĐỎ".
 //
 // Quy ước làn thu (GS 2011-18): test gọi script con TỰ ĐẶT biến *_NODE_BIN =
 // process.execPath — không phụ thuộc node/đường riêng của máy thu.
@@ -51,19 +56,23 @@ const docLoi = async () => {
   throw e;
 };
 
-// bản chép hỏng cạnh bản thật (đột biến) — tim là cặp hoặc mảng các cặp [tim, thay]
+// bản chép hỏng (đột biến) — tim là cặp hoặc mảng các cặp [tim, thay]. 0112-8 MỞ LẠI: bản chép ghi ở
+// thư mục TẠM (không rắc .ban-* vào collector/scripts/); import tương đối duy nhất của script
+// (lớp trình duyệt) được viết lại thành URL tuyệt đối của bản thật.
+const IMP_TRINH_DUYET = JSON.stringify(new URL("../src/core/trinh-duyet.ts", `file://${DUONG_SCRIPT}`).href);
 async function banChep(tim, thay, chay) {
   const goc = readFileSync(DUONG_SCRIPT, "utf8");
   const doi = Array.isArray(tim) ? tim : [[tim, thay]];
   let moi = goc;
   for (const [t, th] of doi) moi = moi.replace(t, th);
   assert.notEqual(moi, goc, "bản chép không đổi được — mẫu thay đã lệch mã");
-  const ban = join(dirname(DUONG_SCRIPT), `.ban-${process.pid}-${Math.random().toString(36).slice(2)}-thu-nhom-s05.mjs`);
-  writeFileSync(ban, moi);
+  const tam = mkdtempSync(join(tmpdir(), "s05-ban-"));
+  const ban = join(tam, "thu-nhom-s05.ban.mjs");
+  writeFileSync(ban, moi.replace('"../src/core/trinh-duyet.ts"', IMP_TRINH_DUYET));
   try {
     return await chay(await import(pathToFileURL(ban).href));
   } finally {
-    rmSync(ban, { force: true });
+    rmSync(tam, { recursive: true, force: true });
   }
 }
 
@@ -200,7 +209,7 @@ test("t/điều-4-5: nhóm từ tệp cấu hình; --dang-nhap không gõ hộp 
 });
 
 // ─── (f) MỞ LẠI 2011-4: ca HÀNH VI «chặn → DỪNG lượt, thoát ≠0» bằng page GIẢ ───
-const { chayCacNhom, taoTranTong, xuLyDauChan, xemDungHan } = await import(`file://${DUONG_SCRIPT}`);
+const { chayCacNhom, taoTranTong, xuLyDauChan, xemDungHan, kiemNhomTay, choDangNhap } = await import(`file://${DUONG_SCRIPT}`);
 
 // baiMotLan: số bài MỚI mỗi lần bóc (0 = feed rỗng); baiCoDinh: luôn trả đúng n bài đó
 // (feed đứng yên); mọi hành động nhấp/gõ (nếu mã gọi) được ghi vào truyen.viet.
@@ -439,7 +448,7 @@ test("g/suy-ra-giảm-đột-ngột: còn 2 bài khi lượt trước 50 → d�
 });
 test("g/suy-ra-giảm-đột-ngột-đỏ: bỏ ngưỡng 90% (không bao giờ dừng) → 50 → 2 bài vẫn thoát 0", async () => {
   await banChep(
-    "soBai < soBaiLuotTruoc * 0.1",
+    "soBai < mocSo * 0.1",
     "soBai < -1",
     async (mo) => {
       const ket = await mo.chayCacNhom({
@@ -541,6 +550,239 @@ test("g/script-con --xem-dau: còn dấu → thoát 4; không dấu → thoát 0
     assert.equal(JSON.parse(r2.h).dangDungHan, false);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ─── (h) 0112-8 MỞ LẠI — năm điểm LL bắt trước khi có lượt thật; mỗi điểm một test hành vi ───
+// Mọi ca dùng page giả / hàm giả / script con với địa chỉ .invalid — KHÔNG gọi nguồn, KHÔNG mở trình duyệt.
+
+// h1 — --dang-nhap khi chưa đăng nhập: hỏi lại cookie phiên sau mỗi 5 giây, tối đa 10 phút
+test("h/1-choDangNhap: chưa đăng nhập → hỏi lại sau mỗi 5 giây cho tới khi thấy phiên, KHÔNG văng ReferenceError; đã đăng nhập → true ngay", async () => {
+  let lan = 0;
+  const nguGoi = [];
+  const dong = [];
+  const ok = await choDangNhap({}, {}, {
+    daDangNhapFn: async () => ++lan >= 3, // hai lần đầu chưa có phiên, lần thứ ba có
+    nguFn: async (ms) => { nguGoi.push(ms); },
+    out: (x) => dong.push(x),
+  });
+  assert.equal(ok, true);
+  assert.deepEqual(nguGoi, [5_000, 5_000], "ngủ đúng 2 lần × 5 giây giữa ba lần hỏi");
+  assert.match(dong[0], /tự đăng nhập/);
+  // đã đăng nhập từ đầu: true ngay, không ngủ, không in
+  const ok2 = await choDangNhap({}, {}, {
+    daDangNhapFn: async () => true,
+    nguFn: async () => assert.fail("không được ngủ khi đã đăng nhập"),
+    out: () => assert.fail("không in khi đã đăng nhập"),
+  });
+  assert.equal(ok2, true);
+  // suốt 10 phút không thấy phiên → false sau đúng 120 lần hỏi
+  let so = 0;
+  assert.equal(await choDangNhap({}, {}, { daDangNhapFn: async () => false, nguFn: async () => { so++; }, out: () => {} }), false);
+  assert.equal(so, 120, "120 lần hỏi × 5 giây = 10 phút");
+});
+test("h/1-choDangNhap-đỏ: hàm ngủ không còn ở cấp module → ReferenceError ngay vòng chờ đầu (đúng lỗi LL bắt)", async () => {
+  await banChep(
+    [["const ngu = (ms) => new Promise((r) => setTimeout(r, ms));", "const nguKhac = (ms) => new Promise((r) => setTimeout(r, ms));"]],
+    null,
+    async (mo) => {
+      await assert.rejects(
+        () => mo.choDangNhap({}, {}, { daDangNhapFn: async () => false, out: () => {} }),
+        ReferenceError,
+        "bản hỏng văng ReferenceError — ca h/1-choDangNhap phía trên phải đỏ khi áp",
+      );
+    },
+  );
+});
+
+// h2 — --gui mà gửi /agent-report lỗi: lượt THẤT BẠI rõ ràng
+test("h/2-gửi-lỗi: --gui mà /agent-report lỗi → dừng lượt, không sang nhóm 2, thoát 5 (khác 0 và khác 3), ghi tóm tắt mã 5; gửi được → thoát 0, chạy đủ 2 nhóm", async () => {
+  const g1 = taoPageGia();
+  const daGhi = [];
+  const loi = await chayCacNhom({
+    ...GIA_DEPS(g1.page),
+    ghiTomTat: async (n, k, chan) => daGhi.push({ id: n.id, chan, guiLoi: k.guiLoi }),
+    thamSo: { maxScroll: 1, tranBai: 50, gui: true, guiAgentReport: async () => ({ ok: false, lyDo: "HTTP 500: lỗi giả" }) },
+  });
+  assert.equal(loi.exitCode, 5, "gửi lỗi phải thoát khác 0 — job hằng ngày không được coi là thành công");
+  assert.notEqual(loi.exitCode, 3, "và khác 3 — không được đếm là bị chặn");
+  assert.equal(loi.chan, null, "không phải chặn");
+  assert.match(String(loi.guiLoi), /HTTP 500/);
+  assert.equal(g1.truyen.soGoto, 1, "dừng lượt: KHÔNG chạy nhóm 2");
+  assert.deepEqual(daGhi.map((x) => x.id), ["g1"]);
+  assert.equal(daGhi[0].chan, null, "không ghi như bị chặn");
+  assert.match(String(daGhi[0].guiLoi), /HTTP 500/, "tóm tắt mang lý do gửi lỗi");
+  const g2 = taoPageGia();
+  const gui = [];
+  const tot = await chayCacNhom({ ...GIA_DEPS(g2.page), thamSo: { maxScroll: 1, tranBai: 50, gui: true, guiAgentReport: async (bai, ten) => (gui.push(ten), { ok: true, daGui: bai.length }) } });
+  assert.equal(tot.exitCode, 0, "gửi được → thoát 0");
+  assert.equal(g2.truyen.soGoto, 2, "chạy đủ 2 nhóm");
+  assert.deepEqual(gui, ["n1", "n2"], "mỗi nhóm gửi đúng một lần với tên nhóm");
+  // mã 5 không đếm là chặn trong sổ dấu
+  const { dir, tepMoc, tepDau, io } = await dauTam();
+  try {
+    await xuLyDauChan({ ...io, exitCode: 5, bayGio: Date.now() });
+    await xuLyDauChan({ ...io, exitCode: 5, bayGio: Date.now() + 60_000 });
+    assert.equal(existsSync(tepMoc), false, "hai lần gửi lỗi không ghi mốc chặn");
+    assert.equal((await xemDungHan({ tepDau, docTep: readFile })).dangDungHan, false, "hai lần gửi lỗi không dừng hẳn");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("h/2-gửi-lỗi-đỏ: bỏ khối `if (ket.guiLoi)` → gửi lỗi vẫn chạy nhóm 2 và thoát 0", async () => {
+  await banChep(
+    "    if (ket.guiLoi) {",
+    "    if (ket.guiLoi && false) {",
+    async (mo) => {
+      const g = taoPageGia();
+      const ket = await mo.chayCacNhom({ ...GIA_DEPS(g.page), thamSo: { maxScroll: 1, tranBai: 50, gui: true, guiAgentReport: async () => ({ ok: false, lyDo: "HTTP 500" }) } });
+      assert.equal(ket.exitCode, 0, "bản hỏng nuốt lỗi gửi — ca h/2-gửi-lỗi phía trên phải đỏ khi áp");
+      assert.equal(g.truyen.soGoto, 2);
+    },
+  );
+});
+
+// h3 — «giảm đột ngột» so với số nhỏ hơn giữa lượt trước và TRẦN BÀI của lượt này
+test("h/3-giảm-đột-ngột-theo-trần: lượt trước 50 bài, chạy --tran 4 với nhóm vẫn 50 bài → KHÔNG dừng; thật sự còn 2/50 bài (trần 50 hoặc 60) → dừng thoát 3", async () => {
+  const chay = (tranBai, baiCoDinh) =>
+    chayCacNhom({
+      ...GIA_DEPS(taoPageGia({ baiCoDinh }).page),
+      nhomCauHinh: NHOM_GIA.slice(0, 1),
+      docSoBaiLuotTruoc: async () => 50,
+      thamSo: { maxScroll: 1, tranBai },
+    });
+  assert.equal((await chay(4, 50)).exitCode, 0, "trần 4 không biến 50 bài vẫn thấy thành «giảm đột ngột»");
+  assert.equal((await chay(50, 50)).exitCode, 0, "trần 50, vẫn 50 bài → không dừng");
+  assert.equal((await chay(50, 2)).exitCode, 3, "trần 50, còn 2 bài → dừng");
+  assert.equal((await chay(60, 3)).exitCode, 3, "trần 60 (> lượt trước), còn 3 bài → dừng");
+  assert.equal((await chay(8, 8)).exitCode, 0, "mốc so dưới 10 bài (min(50, 8)) → không kết luận");
+});
+test("h/3-giảm-đột-ngột-đỏ: so thẳng với lượt trước, bỏ min với trần → --tran 4 ngay sau lượt 50 bài bị coi là chặn", async () => {
+  await banChep(
+    "Math.min(soBaiLuotTruoc, tranBai)",
+    "soBaiLuotTruoc",
+    async (mo) => {
+      const ket = await mo.chayCacNhom({
+        ...GIA_DEPS(taoPageGia({ baiCoDinh: 50 }).page),
+        nhomCauHinh: NHOM_GIA.slice(0, 1),
+        docSoBaiLuotTruoc: async () => 50,
+        thamSo: { maxScroll: 1, tranBai: 4 },
+      });
+      assert.equal(ket.exitCode, 3, "bản hỏng dừng oan vì trần nhỏ — ca h/3 phía trên phải đỏ khi áp");
+    },
+  );
+});
+
+// h4 — --nhom đưa tay: cùng khuôn và cùng gốc với đường đọc cấu hình
+test("h/4-nhom-tay: chỉ nhận <gốc>/groups/<id> công khai cùng gốc S05_WEB_BASE; trả id và đường chuẩn; miền lạ, query, hash, duyệt thư mục → ném", () => {
+  const goc = "https://goc-vi-du.invalid";
+  assert.deepEqual(kiemNhomTay(`${goc}/groups/abc-123`, goc), { id: "abc-123", ten: "abc-123", duong: "/groups/abc-123", url: `${goc}/groups/abc-123` });
+  assert.deepEqual(kiemNhomTay(`  ${goc}/groups/x.yz_1  `, `${goc}/`), { id: "x.yz_1", ten: "x.yz_1", duong: "/groups/x.yz_1", url: `${goc}/groups/x.yz_1` }, "cắt khoảng trắng, gốc có dấu gạch cuối");
+  const SAI = /--nhom chỉ nhận <gốc nguồn>\/groups\/<id> công khai, cùng gốc với S05_WEB_BASE/;
+  const cacSai = [
+    ["gốc khác", `https://mien-khac.invalid/groups/abc`],
+    ["thêm đoạn trước", `https://${goc.slice(8)}.invalid/groups/a`],
+    ["query", `${goc}/groups/abc?x=1`],
+    ["hash", `${goc}/groups/abc#frag`],
+    ["duyệt thư mục", `${goc}/groups/./../x`],
+    ["không phải /groups/", `${goc}/posts/abc`],
+    ["hai dấu gạch ở giữa", `${goc}//mien-khac.invalid/groups/a`],
+    ["ký tự mã hoá", `${goc}/groups/a%2Fb`],
+    ["khoảng trắng trong id", `${goc}/groups/a b`],
+    ["thiếu id", `${goc}/groups/`],
+    ["gốc rỗng", `${goc}/groups/a`].slice(0, 2),
+  ];
+  for (const [ten, url] of cacSai.slice(0, 9)) assert.throws(() => kiemNhomTay(url, goc), SAI, ten);
+  assert.throws(() => kiemNhomTay(`${goc}/groups/a`, ""), SAI, "thiếu gốc → ném");
+  assert.throws(() => kiemNhomTay("", goc), SAI, "thiếu URL → ném");
+  assert.throws(() => kiemNhomTay(`${goc}/groups/a/groups/b`, goc), SAI, "hai tầng groups");
+  // main dùng hàm này và không còn lấy thẳng chuỗi argv làm id nhóm
+  const ma = readFileSync(DUONG_SCRIPT, "utf8");
+  assert.match(ma, /nhomCauHinh = \[kiemNhomTay\(ARGS\.nhomTay, webBase\)\]/);
+  assert.doesNotMatch(ma, /id: ARGS\.nhomTay/, "id nhóm không còn là 40 ký tự đầu của URL đưa tay");
+});
+test("h/4-nhom-tay-đỏ: bỏ so gốc → URL ở miền lạ vẫn được nhận", async () => {
+  await banChep(
+    "if (!goc || !m || m[1] !== goc) {",
+    "if (!goc || !m) {",
+    async (mo) => {
+      assert.equal(mo.kiemNhomTay("https://mien-khac.invalid/groups/abc", "https://goc-vi-du.invalid").id, "abc",
+        "bản hỏng nhận miền lạ — ca h/4-nhom-tay phía trên phải đỏ khi áp");
+    },
+  );
+});
+
+// h5 — bộ thu số S06 trong nhánh này: đặt ONEHUB_PROFILE_GOC là profile CHUYỂN đi, chú thích phải nói đúng
+test("h/5-chú-thích-profile-S06: không còn câu «Profile vẫn theo STATE_DIR»; nói rõ profile chuyển sang <gốc>/s06 và ghi bước chép", async () => {
+  const ma = await readFile(new URL("../../pipeline/thu-so-s06.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(ma, /Profile vẫn theo STATE_DIR/, "chú thích cũ nói sai: đặt biến thì profile không còn theo STATE_DIR");
+  assert.match(ma, /profile CHUYỂN sang <gốc>\/s06/);
+  assert.match(ma, /cp -R <STATE_DIR>\/chrome-profile\/\. <ONEHUB_PROFILE_GOC>\/s06\//, "ghi bước chép profile cho người triển khai");
+  assert.match(ma, /lúc Chrome bộ thu đang TẮT/, "chép khi trình đã tắt");
+  assert.match(ma, /process\.env\.ONEHUB_PROFILE_GOC \? join\(process\.env\.ONEHUB_PROFILE_GOC, "s06"\) : join\(STATE_DIR, "chrome-profile"\)/, "hành vi mã giữ nguyên, chỉ chú thích đổi");
+});
+
+// h6 — rào nấc 0: có gốc URL thôi chưa đủ để đi nguồn thật
+test("h/6-rào-nấc-0: thiếu S05_CHO_PHEP_THU → thoát 1 với dòng rào, không mở trình duyệt; có biến → đi tiếp; --dang-nhap không cần biến", async () => {
+  const envSach = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(S05_|ONEHUB_)/.test(k)));
+  const base = {
+    ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid",
+    // bảo vệ kép: chọn ứng viên cft mà KHÔNG đặt đường — nếu mã lỡ vượt rào thì lớp trình duyệt
+    // ném «thiếu ONEHUB_BROWSER_CFT» TRƯỚC khi mở gì; thông điệp khác dòng rào nên phân biệt được
+    ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT,
+  };
+  const chay = (args, env) =>
+    new Promise((resolve) => {
+      const p = spawn(process.execPath, [DUONG_SCRIPT, ...args], { env, stdio: ["ignore", "pipe", "pipe"], timeout: 20_000 });
+      let h = "", e = "";
+      p.stdout.on("data", (d) => (h += d));
+      p.stderr.on("data", (d) => (e += d));
+      p.on("close", (code) => resolve({ code, h, e }));
+    });
+  // (1) thiếu biến → rào
+  const r1 = await chay([], base);
+  assert.equal(r1.code, 1, "thiếu biến cho phép → thoát 1");
+  assert.match(r1.h, /nấc 0: chưa cho phép thu thật — cần S05_CHO_PHEP_THU=1/);
+  assert.doesNotMatch(r1.h + r1.e, /ONEHUB_BROWSER_CFT|thiếu ONEHUB/, "không đi tới lớp trình duyệt");
+  // (2) có biến → vượt rào, đi tới lớp trình duyệt (ném vì thiếu đường ứng viên — chứng tỏ rào đã mở)
+  const r2 = await chay([], { ...base, S05_CHO_PHEP_THU: "1" });
+  assert.doesNotMatch(r2.h, /nấc 0: chưa cho phép/, "có biến thì không in dòng rào");
+  assert.match(r2.h + r2.e, /ONEHUB_BROWSER_CFT/, "đi tiếp tới lớp trình duyệt");
+  // (3) --nhom đưa tay cũng bị rào
+  const r3 = await chay(["--nhom", "https://goc-vi-du.invalid/groups/a"], base);
+  assert.match(r3.h, /nấc 0: chưa cho phép/);
+  // (4) --dang-nhap là thao tác của người → không cần biến
+  const r4 = await chay(["--dang-nhap"], base);
+  assert.doesNotMatch(r4.h, /nấc 0: chưa cho phép/);
+  assert.match(r4.h + r4.e, /ONEHUB_BROWSER_CFT/, "--dang-nhap đi tới lớp trình duyệt");
+  // rào đứng TRƯỚC khi mở trình duyệt
+  const ma = readFileSync(DUONG_SCRIPT, "utf8");
+  assert.ok(ma.indexOf("nấc 0: chưa cho phép thu thật") < ma.indexOf('moTrinhDuyet("s05"'), "rào phải nằm trước lệnh mở trình duyệt");
+});
+test("h/6-rào-nấc-0-đỏ: bỏ rào → thiếu biến vẫn đi thẳng tới lớp trình duyệt", async () => {
+  // đo bằng tĩnh + hành vi trên bản chép chạy như script con
+  const { readFileSync: rs, writeFileSync: ws, mkdtempSync: mk, rmSync: rx } = await import("node:fs");
+  const banGoc = rs(DUONG_SCRIPT, "utf8");
+  const mocRao = 'if (!ARGS.dangNhap && process.env.S05_CHO_PHEP_THU !== "1") {';
+  assert.ok(banGoc.includes(mocRao));
+  const tam = mk(join(tmpdir(), "s05-rao-"));
+  try {
+    const ban = join(tam, "thu-nhom-s05.ban.mjs");
+    ws(ban, banGoc.replace(mocRao, "if (false) {").replace('"../src/core/trinh-duyet.ts"', IMP_TRINH_DUYET));
+    const envSach = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(S05_|ONEHUB_)/.test(k)));
+    const r = await new Promise((resolve) => {
+      const p = spawn(process.execPath, [ban], {
+        env: { ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid", ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT },
+        stdio: ["ignore", "pipe", "pipe"], timeout: 20_000,
+      });
+      let h = "", e = "";
+      p.stdout.on("data", (d) => (h += d));
+      p.stderr.on("data", (d) => (e += d));
+      p.on("close", (code) => resolve({ code, h, e }));
+    });
+    assert.doesNotMatch(r.h, /nấc 0: chưa cho phép/, "bản hỏng không rào — ca h/6 phía trên phải đỏ khi áp");
+  } finally {
+    rx(tam, { recursive: true, force: true });
   }
 });
 

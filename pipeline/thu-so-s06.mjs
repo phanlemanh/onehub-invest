@@ -281,7 +281,13 @@ async function main() {
   // cùng đường mạng, không đổi IP/proxy, không giả fingerprint (luật 0211-6).
   const CDP_PORT = Number(process.env.S06_CDP_PORT ?? 9230);
   const { spawn } = await import("node:child_process");
-  const profileDir = process.env.ONEHUB_PROFILE_GOC ? join(process.env.ONEHUB_PROFILE_GOC, "s06") : join(STATE_DIR, "chrome-profile"); // 2011-5: ngăn s06 ở gốc profile ngoài kho
+  // 2011-5: profile của S06. KHÔNG đặt ONEHUB_PROFILE_GOC → <STATE_DIR>/chrome-profile như trước.
+  // Đặt ONEHUB_PROFILE_GOC → profile CHUYỂN sang <gốc>/s06 (gốc profile ngoài kho) — KHÔNG còn dùng
+  // <STATE_DIR>/chrome-profile: chỉ đặt biến là profile TRỐNG, phiên/cookie của profile cũ không
+  // theo. Muốn giữ thì chép TRƯỚC KHI chạy lượt đầu với biến này, lúc Chrome bộ thu đang TẮT:
+  //   cp -R <STATE_DIR>/chrome-profile/. <ONEHUB_PROFILE_GOC>/s06/     (tạo <gốc>/s06 trước)
+  // Chép xong mới đặt biến; không chép ngược lại (Chrome mới hơn có thể đã nâng cấp profile).
+  const profileDir = process.env.ONEHUB_PROFILE_GOC ? join(process.env.ONEHUB_PROFILE_GOC, "s06") : join(STATE_DIR, "chrome-profile");
   await mkdir(profileDir, { recursive: true });
   // open -hna (-h = ẩn): cửa sổ không nhảy đè màn hình Mạnh (phàn nàn 2/11);
   // window-position ngoài màn hình + thu về Dock sau khi connect (tab CDP vẫn
@@ -291,7 +297,8 @@ async function main() {
   // KÍCH HOẠT cửa sổ cũ — bộ thu chiếm trước màn hình từ 17:26 tới 17:4x VN).
   // Chỉ khi cổng chết mới spawn binary (không qua open — đỡ giật tiêu điểm).
   // 2011-5 trình duyệt chuyên dụng: chọn qua env như lớp collector/src/core/trinh-duyet.ts
-  // (chrome | cft | beta; mặc định chrome thường). Profile vẫn theo STATE_DIR của S06.
+  // (chrome | cft | beta; mặc định chrome thường). Profile theo STATE_DIR, trừ khi đặt
+  // ONEHUB_PROFILE_GOC — khi đó profile chuyển sang <gốc>/s06 (xem bước chép ở trên).
   const UNG_VIEN = process.env.ONEHUB_TRINH_DUYET ?? "chrome";
   const CHROME_BIN =
     UNG_VIEN === "cft" ? (process.env.ONEHUB_BROWSER_CFT || (() => { throw new Error("thiếu ONEHUB_BROWSER_CFT"); })())
