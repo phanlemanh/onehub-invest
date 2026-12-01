@@ -5,7 +5,7 @@ slug: ten-du-an-tren-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-ten-du-an-tren-tin-design.md

@@ -3,7 +3,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/components/reui/badge"
 import { fmtCompact, fmtInt } from "@/lib/format"
-import type { PublicOffer } from "@/lib/offers-filters"
+import { marketShortName, type PublicOffer } from "@/lib/offers-filters"
 import { KIND, LABELS_VI, PROPERTY_TYPE } from "@/lib/vocab.generated"
 import { LISTING_LINK, ListingCardFrame } from "./listing-card"
 import { bedroomsVi } from "./listing-labels"
@@ -77,6 +77,7 @@ export function OfferCard({ offer: o, wardHref }: { offer: PublicOffer; wardHref
           ) : (
             o.ward.name
           )}
+          {o.marketName ? `, ${marketShortName(o.marketName)}` : ""}
           {o.street ? ` · ${o.street}` : ""}
         </p>
       }
