@@ -64,3 +64,11 @@ evals:
     paths: [app/src/components/ops/deal-similar.tsx]
     expected: "Cổng thiết kế (a11y, slop, hex thô) trên tệp giao diện duy nhất của vòng thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 75
+    paths: [app/**]
+    expected: "exit 0; bộ app_ui của kho xanh trên nhánh (đã nhận main @e3c375bc7, có DC-AC-1 trung vị). Khai riêng để lượt chấm chờ đủ giờ khi máy tải — không khai thì tác tử chấm giết suite sau 30′ (khuôn CG16, HT48, GT0 E12d)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
