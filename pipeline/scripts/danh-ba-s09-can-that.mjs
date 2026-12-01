@@ -220,25 +220,32 @@ const sqlTrungVeMotCan = (loc) => `
     khac AS MATERIALIZED (SELECT DISTINCT oa.object_key, upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) AS ma_u FROM registry_aliases oa
                            WHERE oa.kind = 'ma_nguon' AND oa.retired_at IS NULL AND oa.source <> 'S09'
                              AND oa.object_key IN (SELECT unit_key FROM uu WHERE stack_key IS NULL)),
-    khop AS (SELECT xx.rid FROM xx JOIN uu ON uu.building_key = xx.bk AND uu.stack_key IS NOT NULL AND uu.tang = xx.tang AND uu.can_b2 <> xx.can_id
-                      JOIN truc t ON t.stack_key = uu.stack_key AND t.so = xx.so
+    -- Khoá đích tính trước (toà, tầng, số) và (toà, mã) rồi mới nối với căn chưa có bí danh — nối theo toà trước làm mỗi toà nhân chéo mọi
+    -- căn (lượt dò M5 01/12: câu toàn tập quá 300 s, tập con 0,2 s).
+    dich_truc AS MATERIALIZED (SELECT DISTINCT uu.building_key, uu.tang, t.so, uu.can_b2 FROM uu JOIN truc t ON t.stack_key = uu.stack_key
+                                WHERE uu.stack_key IS NOT NULL),
+    dich_ma AS MATERIALIZED (SELECT DISTINCT uu.building_key, k.ma_u, uu.can_b2 FROM uu JOIN khac k ON k.object_key = uu.unit_key
+                              WHERE uu.stack_key IS NULL),
+    khop AS (SELECT xx.rid FROM xx JOIN dich_truc d ON d.building_key = xx.bk AND d.tang = xx.tang AND d.so = xx.so AND d.can_b2 <> xx.can_id
              UNION
-             SELECT xx.rid FROM xx JOIN uu ON uu.building_key = xx.bk AND uu.stack_key IS NULL AND uu.can_b2 <> xx.can_id
-                      JOIN khac k ON k.object_key = uu.unit_key AND k.ma_u = xx.ma_u)
+             SELECT xx.rid FROM xx JOIN dich_ma d ON d.building_key = xx.bk AND d.ma_u = xx.ma_u AND d.can_b2 <> xx.can_id)
     SELECT xx.can_id FROM xx JOIN khop USING (rid)`;
 // ---- Đo giây từng câu (GS phán vòng sửa 2, 30/11) ----
 // Mọi câu của bảy phần, danh bạ, ngưỡng và mẫu đi qua `chay(tên, …)`: ghi giây vào GIAY. Với --do-cham mỗi câu chạy trong giao dịch riêng
 // có `SET LOCAL statement_timeout = 300s`; câu quá hạn ghi «>300 s», trả null và lượt CHẠY TIẾP câu sau, để một lượt ra đủ mọi câu chậm.
 const GIAY = [];
-async function chay(ten, sql, a = []) {
+// `bam: true` (câu theo tập): CTE vật chất hoá không có thống kê, bộ lập kế hoạch ước 1 dòng và nối hai CTE bằng Nested Loop không index
+// (bậc hai). Tắt nestloop trong giao dịch riêng của câu ấy để buộc hash join; câu tương quan cũ giữ kế hoạch mặc định.
+async function chay(ten, sql, a = [], { bam = false } = {}) {
   const t = Date.now();
-  if (!DO_CHAM) {
+  if (!DO_CHAM && !bam) {
     const r = (await c.query(sql, a)).rows;
     GIAY.push([ten, (Date.now() - t) / 1000]);
     return r;
   }
   await c.query("BEGIN");
-  await c.query("SET LOCAL statement_timeout = '300s'");
+  if (DO_CHAM) await c.query("SET LOCAL statement_timeout = '300s'");
+  if (bam) await c.query("SET LOCAL enable_nestloop = off");
   try {
     const r = (await c.query(sql, a)).rows;
     await c.query("COMMIT");
@@ -291,7 +298,10 @@ const CAP = {
                    SELECT ${HAI_KHOA_K} AS k FROM units u LEFT JOIN bo ON bo.object_key = u.unit_key WHERE u.status = 'active' AND u.stack_key IS NOT NULL ${loc}
                    GROUP BY u.building_key, u.stack_key, u.floor HAVING count(*) > 1 AND bool_or(bo.object_key IS NOT NULL)` },
 };
-const demTap = (ten) => dem(ten, `SELECT count(*)::int FROM (${CAP[ten].moi("")}) z`);
+const demTap = async (ten) => {
+  const r = await chay(ten, `SELECT count(*)::int FROM (${CAP[ten].moi("")}) z`, [], { bam: true });
+  return r ? Object.values(r[0] ?? {})[0] : null;
+};
 // Ô tương đương: câu cũ và câu mới trên cùng tập con (hai dự án ≤ 5.000 căn vào; căn hai khoá: các toà của hai dự án đó), so từng dòng.
 async function soTuongDuong() {
   const da = ((await chay("tap_con_du_an", `SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 5000 ORDER BY count(*) DESC, 1 LIMIT 2`)) ?? [])
@@ -299,7 +309,7 @@ async function soTuongDuong() {
   const bk = ((await chay("tap_con_toa", `SELECT DISTINCT x.bk FROM ${CAN} x WHERE x.du_an_id = ANY($1) AND x.bk IS NOT NULL`, [da])) ?? []).map((r) => r.bk);
   for (const [ten, cap] of Object.entries(CAP)) {
     const [loc, a] = ten === "can_hai_khoa" ? ["AND u.building_key = ANY($1)", [bk]] : ["AND x.du_an_id = ANY($1)", [da]];
-    const lay = async (vai) => { const r = await chay(`${ten} ${vai} (tập con)`, cap[vai](loc), a); return r && r.map((x) => String(x[cap.k ?? "k"])).sort(); };
+    const lay = async (vai) => { const r = await chay(`${ten} ${vai} (tập con)`, cap[vai](loc), a, { bam: vai === "moi" }); return r && r.map((x) => String(x[cap.k ?? "k"])).sort(); };
     const cu = await lay("cu"), moi = await lay("moi");
     const bang = !!cu && !!moi && cu.length === moi.length && cu.every((v, i) => v === moi[i]);
     o(`${ten} câu cũ = câu mới (tập con ${da.length} dự án, ${bk.length} toà)`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang);
@@ -368,6 +378,7 @@ function khuon(ma, toaTen) {
   if (m) return m[1] === chuanToa(toaTen) ? "ba_doan" : "toa_viet_tat";
   return "khac";
 }
+const khuonChe = (s) => String(s ?? "").trim().toUpperCase().replace(/[0-9]/g, "9").replace(/[A-ZÀ-Ỹ]/g, "A");
 async function doMau() {
   const rows = (await chay("mau_cap", SQL_CAP, [MAU.hat])) ?? [];
   const lop = new Map();
@@ -384,7 +395,11 @@ async function doMau() {
       const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
       const so16 = b0(String(r.ma16).slice(String(r.ma16).indexOf("/") + 1).trim().split(/[-._\s]/).at(-1));
       const tangDung = r.tang16 == null || b0(r.tang_ten) === b0(r.tang16);
-      if (so09 !== so16 || !tangDung) sai++;
+      if (so09 !== so16 || !tangDung) {
+        sai++;
+        // Lượt dò: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
+        if (DO_CHAM) console.log(`  do-cham sai ${k}: ${khuonChe(r.ma)} ↔ ${khuonChe(r.ma16?.slice(String(r.ma16).indexOf("/") + 1))} · số ${so09 === so16 ? "=" : "≠"} · tầng ${tangDung ? "=" : `${khuonChe(r.tang_ten)}≠${khuonChe(r.tang16)}`}`);
+      }
     }
     kq[k] = { cap: l.length, sai, cap_mau: l };
   }
