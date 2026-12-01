@@ -5,9 +5,9 @@ slug: bac-b1-chi-khu-cap-phuong
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [config]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-bac-b1-chi-khu-cap-phuong-design.md
 ---
 
