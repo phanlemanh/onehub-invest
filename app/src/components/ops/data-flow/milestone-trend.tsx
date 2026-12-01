@@ -66,7 +66,7 @@ function Tile({ tile }: { tile: MilestoneTile }) {
       </div>
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-2xl leading-none font-semibold tabular-nums">{fmtInt(tile.value)}</span>
+          <span className="text-2xl leading-none font-semibold tabular-nums">{tile.value === null ? "—" : fmtInt(tile.value)}</span>
           {tile.share !== null ? (
             <span className="text-muted-foreground text-xs tabular-nums">{fmtPct(tile.share)} tin đang rao</span>
           ) : null}
