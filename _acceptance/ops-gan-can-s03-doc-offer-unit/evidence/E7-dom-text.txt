@@ -1,0 +1,361 @@
+Đổi cổng, đang ở
+Vận hành
+Cổng nội bộ
+⌘F
+Giám sát
+Tổng quan
+Thu thập
+Dòng chảy dữ liệu
+Cuộc gọi AI
+Chất lượng dữ liệu
+Xử lý
+Hàng duyệt
+Gắn nhãn
+Danh bạ người
+Thẻ địa chỉ nhóm
+Danh bạ
+Căn giá tốt
+Quản trị
+Nguồn dữ liệu
+Thư viện thiết kế
+OP
+████████
+Quản trị
+OP
+Mở hoặc gập thanh bên
+Chép liên kết
+Vận hành
+Dòng chảy dữ liệu
+Dòng chảy dữ liệu
+79.096 bài
+1.037 thẻ chờ duyệt
+1.129 đề xuất làm giàu
+
+Một tin đi từ bài nhận tới căn: chặng nào đang chảy, chặng nào rơi, vì sao.
+
+7 ngày
+30 ngày
+Toàn kho
+
+Số tính lúc 2026-11-29 03:12 (GMT+7)
+
+Số mốc S03 theo ngày
+Tin S03 đang rao đạt từng mốc, chốt ở lượt làm tươi cuối mỗi ngày (giờ VN). Ngày chưa có số để trống.
+Có dự án
+9.452
+94,8% tin đang rao
++7 so với hôm trước
+23/11
+29/11
+Thấp nhất 8.348 · cao nhất 9.452
+Khớp toà
+Đứng yên 2 ngày
+3.372
+33,8% tin đang rao
++3.372 so với hôm trước
+23/11
+29/11
+Thấp nhất 0 · cao nhất 3.372
+Khớp trục
+639
+6,4% tin đang rao
+Chưa có số hôm trước
+23/11
+29/11
+Cả khoảng: 639
+Gắn căn
+62
+0,6% tin đang rao
+Chưa có số hôm trước
+23/11
+29/11
+Cả khoảng: 62
+Có hạng cấp dự án
+7.902
+79,3% tin đang rao
++5 so với hôm trước
+23/11
+29/11
+Thấp nhất 6.898 · cao nhất 7.902
+Có hạng cấp toà
+Đứng yên 2 ngày
+0
+0,0% tin đang rao
+Không đổi so với hôm trước
+23/11
+29/11
+Cả khoảng: 0
+Số mốc S03 theo ngày
+Ngày	Có dự án	Khớp toà	Khớp trục	Gắn căn	Có hạng cấp dự án	Có hạng cấp toà
+23/11	8.348	0	Không có số	Không có số	6.898	0
+24/11	8.588	0	Không có số	Không có số	7.071	0
+25/11	8.904	0	Không có số	Không có số	7.358	0
+26/11	9.186	0	Không có số	Không có số	7.565	0
+27/11	9.229	0	Không có số	Không có số	7.559	0
+28/11	9.445	0	Không có số	Không có số	7.897	0
+29/11	9.452	3.372	639	62	7.902	0
+Đường ống
+79.096 bài
+Bài đi tới đâu và rơi ở chặng nào
+Tất cả
+S03
+S05
+S06
+Nguồn2 nguồn
+S03 · Cộng đồng61.312
+S06 · Rao vặt công khai17.784
+Bài nhận79.096
+Ảnh đã ghép vào tin16.889
+Bài cần đọc62.207
+Đọc được50.49481,2%
+Đọc thành tin rao44.845
+Đọc thành Yêu cầu5.649
+Ảnh chưa ghép6.863
+Không đọc được4.850
+Tin rao mới18.9052.4 bài/tin
+Gộp vào tin đã có25.940
+Gắn căn0,1%3.673 chờ khớp
+Gắn căn21
+Định vị (cấp dự án)2.590
+Gom cụm3.716
+Chưa định vị12.578
+S03 · Cộng đồng tới Bài nhận: 61.312
+S06 · Rao vặt công khai tới Bài nhận: 17.784
+Bài nhận tới Ảnh đã ghép vào tin: 16.889
+Bài nhận tới Bài cần đọc: 62.207
+Bài cần đọc tới Đọc thành tin rao: 44.845
+Bài cần đọc tới Đọc thành Yêu cầu: 5.649
+Bài cần đọc tới Ảnh chưa ghép: 6.863
+Bài cần đọc tới Không đọc được: 4.850
+Đọc thành tin rao tới Tin rao mới: 18.905
+Đọc thành tin rao tới Gộp vào tin đã có: 25.940
+Tin rao mới tới Gắn căn: 21
+Tin rao mới tới Định vị (cấp dự án): 2.590
+Tin rao mới tới Gom cụm: 3.716
+Tin rao mới tới Chưa định vị: 12.578
+Đang chảy
+Gắn căn
+Định vị
+Gom cụm
+Gộp trùng
+Yêu cầu
+Rơi khỏi ống
+S06 chưa nối ngược bài → tin: chặng «Đọc được» của S06 là ước lượng
+Chất lượng từng chặng
+Nút thắt là chặng yếu nhất của hàng: đọc được, đủ trường lõi (bậc B1) hoặc có phường. Gom cụm · Định vị · Gắn căn tính trên Tin rao; Định vị và Gắn căn chỉ tính tin khớp danh bạ. Định vị hôm nay ở cấp dự án; «chờ khớp» là tin ghi toà, trục chưa khớp nút toà, kể cả tin đã định vị cấp dự án.
+Theo nguồn
+Nguồn / nhóm
+	
+Nút thắt
+	
+Bài nhận
+	
+Đọc được
+	
+Tin rao
+	
+Đủ trường lõi
+	
+Có phường
+	
+Gom cụm
+	
+Định vị (cấp dự án)
+	
+Gắn căn
+	
+Bài mới nhất
+	
+
+S03 · Cộng đồng
+Tin rao · không có bài thử
+	Kẹt · trường lõi	
+61.312
+100%
+	
+33.231
+75%
+	
+1.642
+16.8 bài/tin
+	
+511
+31%
+	
+1.455
+89%
+	
+0
+0%
+	
+1.442
+88%
+366 chờ khớp
+	
+21
+1%
+79 chờ khớp
+	2026-11-28 23:57 (GMT+7)	
+
+S06 · Rao vặt công khai
+Tin rao · đọc được ước lượng
+	Khoẻ	
+17.784
+100%
+	
+17.263
+97%
+	
+17.263
+1.0 bài/tin
+	
+16.989
+98%
+	
+16.989
+98%
+	
+4.219
+24%
+	
+1.169
+7%
+471 chờ khớp
+	
+0
+0%
+3.594 chờ khớp
+	2026-11-28 14:08 (GMT+7)	
+Số dòng
+10
+1–2 / 2
+Chặng theo ngày
+Mỗi chặng đếm riêng theo ngày đăng (giờ VN), không cộng dồn
+Bài nhận
+79.096
+Đọc được
+50.494
+81,2%
+Tin rao mới
+18.905
+42,2%
+Gắn căn
+21
+0,1%
+23/11
+24/11
+25/11
+26/11
+27/11
+28/11
+29/11
+Loại giao dịch
+Tin rao và listing
+18.905
+6,4k
+12,5k
+Bán
+6.41034%
+Cho thuê dài hạn
+12.49566%
+Thuê ngắn hạn
+00%
+Ngắn hạn là listing S01, chưa ghép vào căn.
+Tin mới nhất
+300 / 300 tin · tối đa 150 tin mới nhất mỗi nguồn · bấm một tin để xem hồ sơ
+Thêm bộ lọc
+Tin
+	
+Nguồn
+	
+Thị trường
+	
+Bậc
+	
+Bài gộp
+	
+Đăng lần đầu
+	
+
+Cho thuê · 14 tr ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	1	2026-11-28 23:34 (GMT+7)	
+
+Cho thuê · 16 tr ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	3	2026-11-28 23:27 (GMT+7)	
+
+Cho thuê · 6,5 tr ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	3	2026-11-28 23:19 (GMT+7)	
+
+Bán · 2,3 tỷ ₫ · 43 m²
+Chưa rõ · Gia Lâm
+	S03	Hà Nội	
+B0 · Có lời khai
+4/5 trường lõi
+	1	2026-11-28 23:18 (GMT+7)	
+
+Cho thuê · 16 tr ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	1	2026-11-28 23:06 (GMT+7)	
+
+Bán · 2,9 tỷ ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	1	2026-11-28 23:04 (GMT+7)	
+
+Bán · 2,6 tỷ ₫ · 56 m²
+Căn hộ · Gia Lâm
+	S03	Hà Nội	
+B2 · Định vị
+5/5 trường lõi
+	3	2026-11-28 22:44 (GMT+7)	
+
+Cho thuê · 6,5 tr ₫
+Căn hộ · Long Bình
+	S03	Hồ Chí Minh	
+B0 · Có lời khai
+4/5 trường lõi
+	1	2026-11-28 21:52 (GMT+7)	
+
+Bán · 1,4 tỷ ₫ · 28 m²
+Căn hộ · Gia Lâm
+	S03	Hà Nội	
+B2 · Định vị
+5/5 trường lõi
+	3	2026-11-28 21:34 (GMT+7)	
+
+Cho thuê · 8 tr ₫
+Căn hộ · Gia Lâm
+	S03	Hà Nội	
+B0 · Có lời khai
+4/5 trường lõi
+	2	2026-11-28 21:28 (GMT+7)	
+Số dòng
+10
+1–10 / 300
+Trang trước
+1
+2
+3
+4
+5
+...
+30
+Trang sau
+28/11
