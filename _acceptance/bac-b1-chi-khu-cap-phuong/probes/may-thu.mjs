@@ -1,0 +1,90 @@
+// may-thu.mjs --chay-thu — E6 (AC-6) của hồ sơ bac-b1-chi-khu-cap-phuong: trên DB máy thu (oneinvest :5433) trong MỘT giao dịch rồi
+// ROLLBACK: bảng region_type × số tin đủ bốn vế còn lại (đếm độc lập, không gọi offer_core_complete); băm định nghĩa trước; ba lần đo
+// xen kẽ thân 056 / 146 của 610 (phần SELECT), data_level_units() và câu đơn vị DO1; số đơn vị về B0 và tin đủ lõi theo luật mới so
+// với đếm độc lập; áp tệp lùi, băm định nghĩa sau = trước. Chỉ chạy dưới khoá s4 của đợt. Ghi ap-may-thu/so-chay-thu.md.
+// Thoát 0 khớp hết · 1 lệch · 2 sai cách gọi.
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { loadavg } from "node:os";
+import { join } from "node:path";
+import pg from "../../../pipeline/node_modules/pg/lib/index.js";
+
+if (!process.argv.includes("--chay-thu")) { console.error("cách dùng: node may-thu.mjs --chay-thu"); process.exit(2); }
+const GOC = join(import.meta.dirname, "..", "..", "..");
+const HS = join(GOC, "_acceptance/bac-b1-chi-khu-cap-phuong");
+const MIG = readFileSync(join(GOC, "db/migrations/146_bac_b1_chi_khu_cap_phuong.sql"), "utf8");
+const LUI = readFileSync(join(HS, "ap-may-thu/146-lui.sql"), "utf8");
+const URL_ = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+
+const DINH = `SELECT md5(pg_get_functiondef('offer_core_complete(text,text,numeric,numeric,text)'::regprocedure)
+  || pg_get_functiondef('offer_data_level(text,text,numeric,numeric,text,boolean)'::regprocedure)) AS h`;
+const DOC_LAP = `SELECT o.source, coalesce(a.region_type, '(không khu)') AS loai_khu, count(*)::int AS n FROM sale_offers o
+  LEFT JOIN areas a ON a.id = o.area_id
+ WHERE coalesce(o.kind <> '', false) AND coalesce(o.property_type <> 'unknown', false) AND coalesce(o.price_vnd > 0, false)
+   AND coalesce(o.area_m2 > 0, false) AND coalesce(o.area_id <> '', false) GROUP BY 1, 2 ORDER BY 1, 2`;
+const DU_LOI = `SELECT source, count(*) FILTER (WHERE offer_core_complete(kind, property_type, price_vnd, area_m2, area_id))::int AS n
+  FROM sale_offers GROUP BY 1 ORDER BY 1`;
+const BAC = `SELECT data_level, count(*)::int n FROM data_level_units() GROUP BY 1 ORDER BY 1`;
+const SQL610_CHON = readFileSync(join(GOC, "pipeline/sql/610_data_level.sql"), "utf8")
+  .split(/INSERT INTO data_level_snapshot[^\n]*\n/)[1].replace(/;\s*$/, "");
+const DO1 = `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (SELECT 1 FROM areas ka WHERE ka.id = d.area_id
+  AND ka.region_type = 'submarket')) x`;
+
+const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
+await c.connect();
+const ra = [], lech = [];
+const gio = async (sql) => { const t = performance.now(); await c.query(sql); return performance.now() - t; };
+const trungVi = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+try {
+  await c.query("BEGIN");
+  await c.query("SET LOCAL lock_timeout = '5s'");
+  await c.query("SET LOCAL statement_timeout = '10min'");
+  const hTruoc = (await c.query(DINH)).rows[0].h;
+  const bang = (await c.query(DOC_LAP)).rows;
+  const duCu = Object.fromEntries((await c.query(DU_LOI)).rows.map((r) => [r.source, r.n]));
+  const bacCu = Object.fromEntries((await c.query(BAC)).rows.map((r) => [r.data_level, r.n]));
+  const t = { "610": { cu: [], moi: [] }, data_level_units: { cu: [], moi: [] }, "câu đơn vị DO1": { cu: [], moi: [] } };
+  for (let i = 0; i < 3; i++) {
+    for (const ban of ["cu", "moi"]) {
+      if (ban === "moi") await c.query(MIG); else await c.query(LUI);
+      t["610"][ban].push(await gio(SQL610_CHON));
+      t.data_level_units[ban].push(await gio("SELECT count(*) FROM data_level_units()"));
+      t["câu đơn vị DO1"][ban].push(await gio(DO1));
+    }
+  }
+  // Lượt cuối của vòng là thân 146.
+  const duMoi = Object.fromEntries((await c.query(DU_LOI)).rows.map((r) => [r.source, r.n]));
+  const bacMoi = Object.fromEntries((await c.query(BAC)).rows.map((r) => [r.data_level, r.n]));
+  const mong = {};
+  for (const r of bang) if (r.loai_khu === "submarket") mong[r.source] = (mong[r.source] ?? 0) + r.n;
+  for (const s of Object.keys(duCu)) if ((duMoi[s] ?? 0) !== (mong[s] ?? 0)) lech.push(`đủ lõi ${s}: hàm ${duMoi[s]} · đếm độc lập ${mong[s] ?? 0}`);
+  const veB0 = (bacMoi.B0 ?? 0) - (bacCu.B0 ?? 0);
+  const roi = Object.entries(duCu).reduce((s, [k, v]) => s + v - (duMoi[k] ?? 0), 0);
+  await c.query(LUI);
+  const hSau = (await c.query(DINH)).rows[0].h;
+  if (hSau !== hTruoc) lech.push(`định nghĩa sau tệp lùi khác trước khi áp (${hTruoc} → ${hSau})`);
+  ra.push(`Đo lúc ${new Date().toISOString()} · tải 1 phút ${loadavg()[0].toFixed(1)} · giao dịch ROLLBACK, lock_timeout 5s, statement_timeout 10 phút`, "",
+    "## Loại khu × tin đủ bốn vế còn lại (đếm độc lập)", "", "| Nguồn | Loại khu | Tin |", "|---|---|---|",
+    ...bang.map((r) => `| ${r.source} | ${r.loai_khu} | ${r.n} |`), "",
+    "## Tin đủ lõi theo nguồn", "", "| Nguồn | Luật cũ | Luật 146 | Đếm độc lập (khu cấp phường) |", "|---|---|---|---|",
+    ...Object.keys(duCu).map((s) => `| ${s} | ${duCu[s]} | ${duMoi[s] ?? 0} | ${mong[s] ?? 0} |`), "",
+    `Đơn vị về B0: ${veB0} (B0 ${bacCu.B0 ?? 0} → ${bacMoi.B0 ?? 0}; B1 ${bacCu.B1 ?? 0} → ${bacMoi.B1 ?? 0}; B2 ${bacCu.B2 ?? 0} → ${bacMoi.B2 ?? 0}) · tin rơi khỏi đủ lõi: ${roi}`, "",
+    "## Thời gian (ms, trung vị ba lần xen kẽ)", "", "| Câu | Thân 056 | Thân 146 | Đổi |", "|---|---|---|---|");
+  for (const [k, v] of Object.entries(t)) {
+    const a = trungVi(v.cu), b = trungVi(v.moi), d = (b - a) / a;
+    ra.push(`| ${k} | ${a.toFixed(0)} | ${b.toFixed(0)} | ${(d * 100).toFixed(1)}% |`);
+    if (d > 0.2) lech.push(`${k} chậm ${(d * 100).toFixed(1)}% (> 20%)`);
+  }
+  ra.push("", `Băm định nghĩa trước áp ${hTruoc} · sau tệp lùi ${hSau}`);
+} finally {
+  await c.query("ROLLBACK").catch(() => {});
+  const { rows: [v] } = await c.query("SELECT provolatile FROM pg_proc WHERE proname = 'offer_core_complete'");
+  ra.push(`Sau ROLLBACK, offer_core_complete trên DB máy thu: provolatile '${v.provolatile}'`);
+  await c.end().catch(() => {});
+}
+const bao = ["# Số chạy thử — áp 146 + 610 + tệp lùi trong một giao dịch lùi trên DB máy thu", "",
+  "Lệnh `node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu` (E6).", "", ...ra, "",
+  lech.length ? `KẾT: LỆCH — ${lech.join(" · ")}` : "KẾT: KHỚP"].join("\n");
+writeFileSync(join(HS, "ap-may-thu/so-chay-thu.md"), bao + "\n");
+console.log(bao);
+process.exit(lech.length ? 1 : 0);
