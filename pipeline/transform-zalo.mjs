@@ -355,7 +355,7 @@ const laRoHang = (so) => (so.match(DONG_CAN) ?? []).length >= 2;
 
 // GT8 (ro-quang-cao-ngoai-so-tin): nhãn bài S03 TRƯỚC khi gom. Luật xác định (luật 7); ba model audit 10/11 chỉ là thước (AC-2).
 // Cụm giá: số + tỷ/triệu, chuẩn hoá về tỷ; «3 tỷ 250» đọc là 3,25 tỷ. Đếm cụm KHÁC nhau.
-const KHUON_GIA_BAI = /(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|ty|triệu|trieu|tr)(?![\p{L}])(?:\s*(\d{1,3})(?!\s*(?:m|tr|triệu|pn|n\b)))?/giu;
+const KHUON_GIA_BAI = /(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|ty|triệu|trieu|tr)(?![\p{L}])(?:\s*(\d{1,3})(?!\d)(?!\s*(?:m|tr|triệu|pn|n\b)))?/giu;
 function demCumGia(so) {
   const s = new Set();
   for (const m of so.matchAll(KHUON_GIA_BAI)) {

@@ -54,6 +54,11 @@ test("AC-1 chiều đỏ: bỏ luật tìm → ca bài tìm có chữ bán đỏ
   assert.ok(lech.includes("bai-tim-co-chu-ban"), `lệch: ${lech.join(", ")}`);
 });
 
+test("AC-1 cụm giá: phần lẻ «3 tỷ 250» không nuốt diện tích hay số phòng (S4 r1, phát hiện t3)", () => {
+  assert.equal(nhanBaiS03(chuDocS03("Bán nhà giá 5 tỷ 120m2, 5 tỷ 100m2, 5 tỷ")), null, "một giá nhắc lại kèm diện tích không phải rổ");
+  assert.equal(nhanBaiS03(chuDocS03("Bán căn 3 tỷ 12pn, giá 3 tỷ, sổ đỏ")), null);
+});
+
 test("AC-1 đối chứng: hàm gốc không lệch ca nào", () => {
   assert.deepEqual(caLech(), []);
 });
