@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8ed51ed058ea862bbd89805fc6270faa43c5ce3d
+verified_commit: 1b69dbe178396298eecae58c3b2c19b208a8ab67
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -132,3 +132,7 @@ Round 2: vòng 2 (63a9106bd) gắn câu đếm vào mốc đã chốt và thêm 
 ### Re-pin lần 1 — 2026-12-01, do ghim lại lẻ trên main 8d5b77da5 sau gộp main (MM 8ed51ed05)
 run_id: repin-20261201T053910Z-83051
 sha: 8ed51ed058ea862bbd89805fc6270faa43c5ce3d · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 4/8
+
+### Re-pin lần 2 — 2026-12-01, do GS gộp PX1 (main a4d90ceab) vào nhánh; ghim lần 3 trong khung M5 yên
+run_id: repin-20261201T124538Z-27882
+sha: 1b69dbe178396298eecae58c3b2c19b208a8ab67 · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
