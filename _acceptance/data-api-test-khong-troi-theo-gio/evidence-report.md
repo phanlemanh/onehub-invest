@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 63a9106bd2fa1308c226a394600e6d8dc2b33f8c
+verified_commit: 8ed51ed058ea862bbd89805fc6270faa43c5ce3d
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -128,3 +128,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, xác đ
 
 Round 1: PB23 vòng 1 đạt 4/4 trên M5 nhưng bị trả lại ở Cổng Bằng chứng, vì lượt đếm «dải còn 0 tin» dùng now() mới hơn mốc đã chốt.
 Round 2: vòng 2 (63a9106bd) gắn câu đếm vào mốc đã chốt và thêm ca đối chứng cấy tin ngay ngoài dải; E1–E4 và các lệnh suite đều xanh.
+
+### Re-pin lần 1 — 2026-12-01, do ghim lại lẻ trên main 8d5b77da5 sau gộp main (MM 8ed51ed05)
+run_id: repin-20261201T053910Z-83051
+sha: 8ed51ed058ea862bbd89805fc6270faa43c5ce3d · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 4/8
