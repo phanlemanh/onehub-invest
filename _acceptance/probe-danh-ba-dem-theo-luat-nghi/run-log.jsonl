@@ -29,3 +29,4 @@
 {"ts":"2026-11-27T21:07:11Z","sha":"44490d74b157e2615bd18b2338c7ee78454a571d","round":2,"kind":"baseline","evals_hash":"3d38a681fad4ed7c720c50ef84ba32ca13ad7bdb3b264d404cb1689d60197127","non_discriminating":[],"carried_from_round":1}
 {"ts":"2026-11-27T21:07:11Z","sha":"44490d74b157e2615bd18b2338c7ee78454a571d","round":2,"kind":"round-tally","verdict":"PASS","expected":9,"returned":9,"blocked":0}
 {"ts":"2026-11-27T21:07:11Z","sha":"44490d74b157e2615bd18b2338c7ee78454a571d","round":2,"kind":"chot-truong-nguoi","human_signoff":0,"human_override":0,"bypass_ack":0,"verified_at":10}
+{"ts":"2026-12-01T00:33:00Z","kind":"repin","run_id":"repin-20261130T223405Z-79883","sha":"18829fd911be5fdb7d5f5b4bb5f8342af85911ce","suites_exit":[0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0},"wall_s":7135.3,"so_lenh":94,"tong_ket":{"ket_cuc":"mot-phan","phut":119,"so_lenh":94,"model_goi":0,"model_carry":0,"chap_chon":0}}
