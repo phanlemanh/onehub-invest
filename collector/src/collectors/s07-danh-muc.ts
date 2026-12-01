@@ -65,7 +65,7 @@ export const s07DanhMuc: Collector = {
     // 0112-2 vòng 2: NÉM để scheduler giữ '.partial' — không sinh snapshot 0-item
     // cạnh snapshot bộ chạy tự ghi (đúng loại thư mục rỗng 1711-1(b) chặn).
     throw Object.assign(
-      new Error(`S07 ${chuoi} — raw do bộ chạy tự ghi, không sinh snapshot rỗng`),
+      new Error(`S07 ${chuoi} (exit ${ma}) — raw do bộ chạy tự ghi, không sinh snapshot rỗng`),
       { SKIP_RONG: true, maThoat: ma },
     );
   },

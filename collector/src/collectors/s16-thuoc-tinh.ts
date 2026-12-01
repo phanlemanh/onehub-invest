@@ -217,7 +217,10 @@ export const s16ThuocTinh: Collector = {
       const { items, dung, hetViec } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : []), ...(hetViec ? ["hàng đợi rỗng"] : [])];
       if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? ""} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
-      if (ma === 5) throw new Error(`CHAN: ${dung ?? ""}`);
+      if (ma === 5) {
+        const c = (/(\d{3})/.exec(String(dung ?? "")) || ["", "000"])[1];
+        throw new Error(`CHAN-${c}: bộ thu trong dừng (${dung ?? ""})`);
+      }
       if (ma !== 0 && ma !== null) notes.push("bộ thu trong thoát khác 0");
       return { items, coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { "property-prepare": items.length }, notes } };
     } finally {

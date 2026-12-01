@@ -5,7 +5,8 @@
  * truyền về bằng tệp JSONL, outer Collector ghi MỘT snapshot/lượt.
  *
  * Mã thoát bộ thu trong (ego): 0 ok · 4 mất-đăng-nhập · 5 403/429 · 6 CAPTCHA ·
- * 1 lỗi khác. CLI ánh xạ: 4 → MAT-PHIEN (KẸT, báo Mạnh đăng nhập), 5 → CHAN-403,
+ * 1 lỗi khác. Collector ném Error mang cờ/prefix, cli.ts ánh xạ thoát:
+ * MAT-PHIEN → 40, CHAN-403/429 → 45, CAPTCHA → 46 (0112-2).
  * 6 → CAPTCHA, còn lại → LOI.
  *
  * Cấu hình tầng A (env local, không default trong code — luật 5):

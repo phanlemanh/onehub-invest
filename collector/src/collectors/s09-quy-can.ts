@@ -114,6 +114,7 @@ export const s09QuyCan: Collector = {
       throw new Error("thiếu env S09_EP_INVENTORIES / S09_EP_BODY_MAU (mẫu body có chỗ <id>) — cấu hình local");
     }
     layKhoa(ctx.paths.stateDir);
+    try {
     const duAn = docDanhSachDuAn(tsv);
     ctx.log(`${duAn.length} dự án · trần ${gioiHan ?? "không"}`);
     const items: RawItem[] = [];
@@ -156,8 +157,8 @@ export const s09QuyCan: Collector = {
       ],
     };
     void loiNguon; void biChan;
-    traKhoa(ctx.paths.stateDir);
     return { items, coverage };
+    } finally { traKhoa(ctx.paths.stateDir); }
   },
 };
 // tra khoá sau collect — bọc quanh bằng Proxy gọi cuối: đơn giản hơn, gọi tra ngay sau vòng

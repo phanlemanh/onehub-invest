@@ -7,7 +7,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -67,4 +67,86 @@ test("scheduler thật: snapshot s16-thuoc-tinh schema 14 — bộ nạp chi-tie
     delete process.env.S16_BASE;
     await rm(thu, { recursive: true, force: true });
   }
+});
+
+test("S07 mã 0 qua scheduler — KHÔNG để thư mục nào, thoát 0", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s07-sched0-"));
+  await writeFile(join(thu, "chay-lo.js"), "// bộ chạy giả\n", "utf8");
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  process.env.S07_STATE_DIR = thu;
+  process.env.S07_EGO_CMD = gia;
+  process.env.S07_FAKE_EXIT = "0";
+  const { s07DanhMuc } = await import("../collectors/s07-danh-muc.js");
+  const { runCollector } = await import("../core/scheduler.js");
+  const city = { id: "vn", name: "VN", country: "vn", center: [0, 0] as [number, number] };
+  await runCollector({ city, collector: s07DanhMuc, snapshotRoot: thu, stateDir: thu });
+  const con = readdirSync(join(thu, "vn")).filter((n) => n.startsWith("vn__s07-danh-muc__"));
+  const an = readdirSync(join(thu, "vn")).filter((n) => n.startsWith(".vn__s07"));
+  assert.equal(con.length, 0, "không thư mục snapshot thật");
+  assert.equal(an.length, 0, "không .partial rác");
+  assert.equal(process.exitCode ?? 0, 0, "thoát 0 — lượt trơn không phải hỏng");
+  process.exitCode = undefined;
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S07_STATE_DIR;
+  delete process.env.S07_EGO_CMD;
+});
+
+test("S07 mã 5 qua scheduler — dọn .partial, thoát 45, không thư mục thật", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s07-sched5-"));
+  await writeFile(join(thu, "chay-lo.js"), "// bộ chạy giả\n", "utf8");
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, "#!/bin/sh\nexit 5\n", { mode: 0o755 });
+  process.env.S07_STATE_DIR = thu;
+  process.env.S07_EGO_CMD = gia;
+  const { s07DanhMuc } = await import("../collectors/s07-danh-muc.js");
+  const { runCollector } = await import("../core/scheduler.js");
+  const city = { id: "vn", name: "VN", country: "vn", center: [0, 0] as [number, number] };
+  await runCollector({ city, collector: s07DanhMuc, snapshotRoot: thu, stateDir: thu });
+  const con = readdirSync(join(thu, "vn")).filter((n) => n.startsWith("vn__s07-danh-muc__"));
+  assert.equal(con.length, 0, "không thư mục snapshot thật");
+  assert.equal(process.exitCode, 45, "mã thoát 45 để lịch biết chặn");
+  process.exitCode = undefined;
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S07_STATE_DIR;
+  delete process.env.S07_EGO_CMD;
+});
+
+test("S16 bộ thu trong exit 5 → ném CHAN-403 (cli ánh xạ 45)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s16-chan-"));
+  process.env.S16_THU_MUC = thu;
+  process.env.S16_BASE = "https://base-fake";
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"dung":"http-403","id":7}\' > "$S16_OUT_JSONL"\nexit 5\n', { mode: 0o755 });
+  process.env.S16_EGO_CMD = gia;
+  const { s16ThuocTinh } = await import("../collectors/s16-thuoc-tinh.js");
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  await assert.rejects(() => s16ThuocTinh.collect(ctx), /CHAN-403/);
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S16_THU_MUC;
+  delete process.env.S16_BASE;
+  delete process.env.S16_EGO_CMD;
+});
+
+test("S09 403 → ném CHAN-403 VÀ khoá đã trả", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s09-chan-"));
+  const tsv = join(thu, "du-an.tsv");
+  await writeFile(tsv, "id\tten\nid-A\tA\n", "utf8");
+  process.env.S09_CHANNEL_BASE = "https://channel-fake";
+  process.env.S09_QUY_CAN_DU_AN = tsv;
+  process.env.S09_EP_INVENTORIES = "/fake-ep";
+  process.env.S09_EP_BODY_MAU = '{"pid":[<id>],"loai":"G"}';
+  const { s09QuyCan } = await import("../collectors/s09-quy-can.js");
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("blocked", { status: 403 })) as typeof fetch;
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  await assert.rejects(() => s09QuyCan.collect(ctx), /CHAN-403/);
+  const khoaDaTra = !existsSync(join(thu, "s09-quy-can.khoa"));
+  assert.equal(khoaDaTra, true, "khoá đã trả sau khi ném");
+  globalThis.fetch = origFetch;
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S09_CHANNEL_BASE;
+  delete process.env.S09_QUY_CAN_DU_AN;
+  delete process.env.S09_EP_INVENTORIES;
+  delete process.env.S09_EP_BODY_MAU;
 });

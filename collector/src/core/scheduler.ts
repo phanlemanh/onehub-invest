@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { TokenBucket } from "./ratelimit.js";
 import { Checkpoint } from "./checkpoint.js";
 import { SnapshotWriter } from "./storage.js";
@@ -75,6 +77,15 @@ export async function runCollector(opts: RunOptions): Promise<void> {
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    // 0112-2 vòng 3: cờ SKIP_RONG (vd S07 bộ chạy tự ghi raw) → dọn '.partial',
+    // không finalize lỗi, không ném ra ngoài; mã thoát 5 của bộ chạy → exitCode 45.
+    if ((err as { SKIP_RONG?: boolean })?.SKIP_RONG === true) {
+      try { rmSync((writer as unknown as { partial: string }).partial, { recursive: true, force: true }); } catch { /* không có thì bỏ qua */ }
+      if ((err as { maThoat?: number }).maThoat === 5) process.exitCode = 45;
+      log(`skip: ${message} — raw do bộ chạy tự ghi`);
+      await checkpoint.save();
+      return;
+    }
     // 1711-1(b): lượt ném lỗi toàn phần giữ '.partial' ẩn (manifest lỗi nằm
     // trong đó) — không sinh thư mục tên thật 0 items trông như bản thu thật
     // (29 thư mục bản thu của S02 khiến đếm bản thu không lộ ra lỗi).
