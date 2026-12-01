@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-1 chỗ hiện</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1240px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · can-gia-tot-tren-invest · lua-chon-cho-hien</p>
+    <h1>Hỏi-1: căn giá tốt hiện ở đâu trên trang Bán / Cho thuê</h1>
+    <p class="sub">AC-1 · AC-2 · AC-10 · ba nhánh, nhánh tô cam là nhánh máy khuyên</p>
+
+    <svg viewBox="0 0 1200 736" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Khung nhánh (nền, vẽ trước) ============ -->
+      <rect x="48" y="136" width="352" height="468" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="64" y="160" fill="#ba4513" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.14em">NHÁNH A · MÁY KHUYÊN</text>
+
+      <rect x="424" y="136" width="352" height="468" rx="8" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="440" y="160" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">NHÁNH B</text>
+
+      <rect x="800" y="136" width="352" height="468" rx="8" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="816" y="160" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">NHÁNH C</text>
+
+      <!-- ============ Mũi tên (vẽ trước nút) ============ -->
+      <!-- Gốc → A (attach x=460) -->
+      <path d="M 460 96 L 460 108 Q 460 116 452 116 L 232 116 Q 224 116 224 124 L 224 136" fill="none" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <!-- Gốc → B (attach x=600) -->
+      <line x1="600" y1="96" x2="600" y2="136" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Gốc → C (attach x=740) -->
+      <path d="M 740 96 L 740 108 Q 740 116 748 116 L 968 116 Q 976 116 976 124 L 976 136" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Trong nhánh A -->
+      <line x1="224" y1="244" x2="224" y2="268" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <line x1="224" y1="404" x2="224" y2="428" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <line x1="224" y1="496" x2="224" y2="520" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <!-- Trong nhánh B -->
+      <line x1="600" y1="244" x2="600" y2="268" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="600" y1="404" x2="600" y2="428" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="600" y1="496" x2="600" y2="520" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Trong nhánh C -->
+      <line x1="976" y1="244" x2="976" y2="268" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="976" y1="404" x2="976" y2="428" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="976" y1="496" x2="976" y2="520" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- ============ Nút gốc ============ -->
+      <rect x="320" y="24" width="560" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="320" y="24" width="560" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="600" y="44" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">ĐIỂM VÀO · HỎI-1</text>
+      <text x="600" y="68" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Nhà đầu tư mở trang Bán / Cho thuê</text>
+      <text x="600" y="86" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">căn giá tốt hiện ra theo cách nào?</text>
+
+      <!-- ============ Nhánh A ============ -->
+      <rect x="64" y="172" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="64" y="172" width="320" height="72" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="224" y="202" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Công tắc “Chỉ căn giá tốt (N)”</text>
+      <text x="224" y="226" fill="#ba4513" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">mặc định tắt</text>
+
+      <rect x="64" y="268" width="320" height="136" rx="6" fill="#f5f5f5"/>
+      <rect x="64" y="268" width="320" height="136" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1"/>
+      <text x="80" y="288" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">THẤY GÌ KHI MỞ TRANG</text>
+      <text x="80" y="312" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif"><tspan font-weight="600">Mở trang:</tspan> danh sách như hôm nay,</text>
+      <text x="80" y="332" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">thẻ giá tốt có nhãn.</text>
+      <text x="80" y="356" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif"><tspan font-weight="600">Bật công tắc:</tspan> chỉ căn giá tốt,</text>
+      <text x="80" y="376" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">gom “+N tin tương tự”,</text>
+      <text x="80" y="396" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">“Cần xác minh” đứng cuối.</text>
+
+      <rect x="64" y="428" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="64" y="428" width="320" height="68" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1"/>
+      <text x="80" y="448" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ĐỔI GÌ SO VỚI TR1</text>
+      <text x="80" y="476" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Thêm 1 công tắc.</text>
+
+      <rect x="64" y="520" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="64" y="520" width="320" height="68" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1"/>
+      <text x="80" y="540" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">GIÁ NẾU ĐỔI Ý SAU</text>
+      <text x="80" y="568" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Một dòng: mặc định <tspan font-family="'Geist Mono', monospace">deal=1</tspan>.</text>
+
+      <!-- ============ Nhánh B ============ -->
+      <rect x="440" y="172" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="440" y="172" width="320" height="72" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="600" y="214" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bật sẵn chế độ giá tốt</text>
+
+      <rect x="440" y="268" width="320" height="136" rx="6" fill="#f5f5f5"/>
+      <rect x="440" y="268" width="320" height="136" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="456" y="288" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">THẤY GÌ KHI MỞ TRANG</text>
+      <text x="456" y="312" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Thấy ngay căn giá tốt.</text>
+      <text x="456" y="336" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif"><tspan font-weight="600">95% tin còn lại</tspan> khuất khỏi</text>
+      <text x="456" y="356" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">lần mở đầu.</text>
+
+      <rect x="440" y="428" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="440" y="428" width="320" height="68" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="456" y="448" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ĐỔI GÌ SO VỚI TR1</text>
+      <text x="456" y="476" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Đổi hành vi trang đã ký ở TR1.</text>
+
+      <rect x="440" y="520" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="440" y="520" width="320" height="68" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="456" y="540" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">GIÁ NẾU ĐỔI Ý SAU</text>
+      <text x="456" y="568" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Một dòng, nhưng TR1 đã đổi một lần.</text>
+
+      <!-- ============ Nhánh C ============ -->
+      <rect x="816" y="172" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="816" y="172" width="320" height="72" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="976" y="202" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Trang riêng</text>
+      <text x="976" y="226" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" text-anchor="middle">/vn/&lt;market&gt;/deals</text>
+
+      <rect x="816" y="268" width="320" height="136" rx="6" fill="#f5f5f5"/>
+      <rect x="816" y="268" width="320" height="136" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="832" y="288" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">THẤY GÌ KHI MỞ TRANG</text>
+      <text x="832" y="312" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Bán / Cho thuê như hôm nay;</text>
+      <text x="832" y="332" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">căn giá tốt nằm ở trang khác.</text>
+      <text x="832" y="356" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif"><tspan font-weight="600">Trùng</tspan> chức năng với bộ lọc.</text>
+
+      <rect x="816" y="428" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="816" y="428" width="320" height="68" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="832" y="448" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ĐỔI GÌ SO VỚI TR1</text>
+      <text x="832" y="476" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Thêm slug, mục điều hướng, IA mới.</text>
+
+      <rect x="816" y="520" width="320" height="68" rx="6" fill="#f5f5f5"/>
+      <rect x="816" y="520" width="320" height="68" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1"/>
+      <text x="832" y="540" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">GIÁ NẾU ĐỔI Ý SAU</text>
+      <text x="832" y="568" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Thêm một vòng; gỡ trang cần redirect.</text>
+
+      <!-- ============ Chân hình ============ -->
+      <text x="600" y="640" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">Dòng lệnh duyệt điền sẵn A; muốn khác thì trả “<tspan fill="#2d3142" font-family="'Geist Mono', monospace">sửa: Hỏi-1 = B</tspan>” hoặc “<tspan fill="#2d3142" font-family="'Geist Mono', monospace">= C</tspan>”</text>
+
+      <!-- ============ Chú giải ============ -->
+      <line x1="48" y1="668" x2="1152" y2="668" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="48" y="692" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+
+      <rect x="48" y="704" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="80" y="714" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif">Điểm vào</text>
+
+      <rect x="208" y="704" width="24" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="240" y="714" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif">Nhánh máy khuyên</text>
+
+      <rect x="408" y="704" width="24" height="12" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="440" y="714" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif">Nhánh còn lại</text>
+    </svg>
+  </div>
+</body>
+</html>
