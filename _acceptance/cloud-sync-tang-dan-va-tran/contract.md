@@ -117,14 +117,15 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 
 - Hỏi-1 — Cổng Đáng: làm HT10 (build) không? Mục 69 câu 4 xếp HT10 vào MSV2 (hạn 06/12), nhưng câu 6 không ký Cổng Đáng cho HT10.
   Khuyến nghị: build.
-- Hỏi-2 — lời riêng (dịch vụ nền): sau khi PR gộp, cho đổi `StartInterval` của `com.oneinvest.cloud-sync` từ 900 xuống 120 và nạp
-  lại plist không? Khuyến nghị: có. Không cho thì mã vẫn gộp; lượt 15′ chỉ còn ~1′ thay ~19′ và chặng cloud ~15′ thay ~37′.
+- Hỏi-2 — LỜI RIÊNG (dịch vụ nền): sau khi PR gộp, cho đổi `StartInterval` của `com.oneinvest.cloud-sync` từ 900 xuống 120 và nạp
+  lại plist không? Cách lùi: đặt lại 900, nạp lại plist. Khuyến nghị: có. Không cho thì mã vẫn gộp; lượt 15′ chỉ còn ~1′ thay ~19′ và chặng cloud ~15′ thay ~37′.
 - Hỏi-4 — mức lệch cloud chấp nhận được: mọi bảng đi tăng dần cộng một lượt trọn đối soát mỗi ngày lúc 03:00 VN (cloud có thể
   lệch tối đa 24 giờ ở dòng lượt tăng dần không thấy, như sửa tay trên cloud), hay theo nguyên văn trang đợt: chỉ nhóm tin đi tăng
   dần, bảng lớn còn lại giữ lượt trọn nhịp ~15′? Khuyến nghị: mọi bảng tăng dần + đối soát mỗi ngày (mỗi lượt ≤ 2′, không hai đường
   chạy song song). Chọn lối kia thì AC-5 đổi giờ đối soát thành nhịp 15′ cho bảng lớn, AC-10 đo hai đường.
-- Hỏi-3 — lời riêng (ghi dữ liệu cloud): cho lượt sync tăng dần (xoá và chèn theo khoá thay vì xoá rồi chép lại trọn) chạy trên
-  cloud thật sau khi PR gộp không? Cùng bảng, cùng cột, cùng bộ che và bộ soát; không DDL cloud. Khuyến nghị: có.
+- Hỏi-3 — LỜI RIÊNG (ghi dữ liệu cloud): cho lượt sync tăng dần (xoá và chèn theo khoá thay vì xoá rồi chép lại trọn) chạy trên
+  cloud thật sau khi PR gộp không? Cùng bảng, cùng cột, cùng bộ che và bộ soát; không DDL cloud. Cách lùi: `CLOUD_SYNC_KIEU=tron` (mọi lượt chép trọn như hôm
+  nay) hoặc revert PR. Khuyến nghị: có.
 
 ## Known limits
 
@@ -133,6 +134,7 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 
 ## Notes
 
-- Migration local số cần GS cấp (bảng `cloud_sync_ledger`, chỉ máy thu, không lên cloud).
-- Vùng thêm ngoài hàng: `db/migrations/<số>_cloud_sync_ledger.sql`, `pipeline/lib/che-nguoi-ban.mjs`,
+- Migration local số 153 (GS cấp 01/12): `db/migrations/153_cloud_sync_ledger.sql`, bảng `cloud_sync_ledger` chỉ máy thu, KHÔNG vào
+  FILL của sync-cloud (test FILL ghim).
+- Vùng thêm ngoài hàng: `db/migrations/153_cloud_sync_ledger.sql`, `pipeline/lib/che-nguoi-ban.mjs`,
   `pipeline/sync-cloud-tang-dan-pg.test.mjs`, `scripts/thuoc-dang-den-invest.test.mjs` (ca đoạn log có hai kiểu lượt), `scripts/do-nhip-cloud-sync*.mjs`.

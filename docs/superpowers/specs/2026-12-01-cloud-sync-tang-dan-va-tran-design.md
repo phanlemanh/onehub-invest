@@ -89,7 +89,7 @@ Chặng cloud là phần HT10 rút. Phần lớn độ trễ còn lại nằm �
 
 ## Thiết kế
 
-### 1. Sổ băm ở máy thu (migration local)
+### 1. Sổ băm ở máy thu (migration local 153, không vào FILL)
 
 Bảng `cloud_sync_ledger (tbl text, pk text, h bytea, run_id text, PRIMARY KEY (tbl, pk))` chỉ ở máy thu. Mỗi dòng ghi «cloud đang
 giữ dòng có khoá `pk` của bảng `tbl` với băm `h`». Băm tính trên chuỗi JSON đã che, đúng cái được gửi.

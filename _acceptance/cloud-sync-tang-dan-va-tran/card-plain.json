@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi lượt đẩy dữ liệu lên cloud chỉ gửi những dòng đã đổi, xong trong khoảng một phút rưỡi, để tin mới lên Invest trong vòng 2 phút thay vì 37–40 phút như hôm nay.",
+ "feature_plain": "Đo 01/12: mỗi lượt đẩy cloud mất ~1.100–1.300 giây, trong đó 761 giây là hai câu che tên người bán; trong 15 phút chỉ 16 trên ~1,15 triệu dòng đổi mà lượt vẫn chép lại cả 1,15 triệu. Hàng này cho mỗi lượt chỉ gửi dòng đã đổi, xong trong khoảng một phút rưỡi, để tin mới lên Invest trong vòng 2 phút thay vì 37–40 phút.",
  "will_do": [
   {
    "id": "AC-1",
