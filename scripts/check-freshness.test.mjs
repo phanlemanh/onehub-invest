@@ -169,12 +169,18 @@ async function seed(c, schema, f) {
           await q(`INSERT INTO §.${t} (snapshot_id, source_id, kind, payload) VALUES ($1, $2, 'du-an', '{}')`, [snap, `i${i}`]);
         else if (t === "stg_s16_can_chi_tiet")
           await q(`INSERT INTO §.${t} (snapshot_id, du_an, ma_can, dong) VALUES ($1, 'd', $2, $3)`, [snap, `m${i}`, i]);
+        else if (t === "stg_s09_danh_ba")
+          await q(`INSERT INTO §.${t} (snapshot_id, dong, kind, source_id, payload, meta) VALUES ($1, $2, 'du-an', $3, '{}', '{}')`, [snap, i, `d${i}`]);
+        else if (t === "stg_s07_project_card")
+          await q(`INSERT INTO §.${t} (snapshot_id, pj_id, captured_at, path) VALUES ($1, $2, now(), 'p')`, [snap, i]);
         else throw new Error(`fixture: chưa có khuôn chèn cho ${t}`);
       }
     }
   }
 }
-const STG_KHO = ["stg_s09_item", "stg_s16_can", "stg_s16_can_chi_tiet", "stg_s16_item", "stg_s16_khu", "stg_s16_toa"];
+const STG_KHO = ["stg_s09_item", "stg_s16_can", "stg_s16_can_chi_tiet", "stg_s16_item", "stg_s16_khu", "stg_s16_toa",
+  // NK5: bảng danh bạ S09 (115) và ba bảng S07 (093)
+  "stg_s09_danh_ba", "stg_s07_project", "stg_s07_project_card", "stg_s07_sitemap_url"];
 
 /** Ca module: schema tạm trong giao dịch ROLLBACK — không để lại gì. */
 async function freshnessOf(f) {
@@ -1247,5 +1253,336 @@ describe("HT48-AC-10 không tới DB", () => {
     const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`, f);
     assert.equal(g.code, 1, g.stderr);
     assert.deepEqual(cliLoiConLoi(g.stderr), ["không có lỗi con nào"], g.stderr);
+  });
+});
+
+// ═══ NK5 thuoc-s09-s07-nguon-kho: migration 149 — sổ nguồn khớp bản thu (S09 bảng danh bạ, source_ids suy từ bản thu, S07 đang thu) ═══
+const TEP_149 = path.join(HERE, "..", "db", "migrations", "149_source_registry_khop_ban_thu.sql");
+/** Toàn văn migration 149. */
+const doc149 = () => readFileSync(TEP_149, "utf8");
+/** Bản chép 149 có `from` thay bằng `to` — khuôn không khớp thì ném (ca đỏ không được qua vì khuôn lệch). */
+function pha149(from, to) {
+  const goc = doc149();
+  const pha = goc.replace(from, to);
+  assert.notEqual(pha, goc, "bản phá 149: khuôn không khớp tệp");
+  return pha;
+}
+const NK5_MA = ["S07", "S09", "S16"];
+const BAM_SO = "SELECT md5(string_agg(r::text, '|' ORDER BY r.code)) AS h FROM source_registry r";
+
+/** Sổ trước 149 như máy thu (sau 122, 140): S07 nháp; S09 chỉ bảng item, bản thu cũ 428 giờ; S09 danh bạ 103 giờ; S16 như NK1.
+ *  Nguồn cấy: canary-s09-thu (item), canary-s09-danh (danh bạ), canary-s16-thu-khac (S16), canary-s07 (S07), canary-bay (chỉ ở
+ *  bảng S08 — ngoài stg_tables của mọi mã NK5), canary-chung (dòng ở bảng S09 và S16). Bản thu source NULL: cột NOT NULL (003)
+ *  nên không cấy được; 149 vẫn lọc NULL phòng hờ. */
+function nk5Fixture({ s07Tuoi = 47 } = {}) {
+  const f = nkFixture();
+  f.registry.push({ code: "S07", status: "draft", ids: ["canary-s07-cu"], cadence: null, slo: null });
+  f.snapshots.find((x) => x.id === "vn__s09__1").at = ago(428);
+  f.snapshots.push(
+    { id: "vn__s09__danh", city: "vn", source: "canary-s09-danh", at: ago(103) },
+    { id: "vn__s07__1", city: "vn", source: "canary-s07", at: ago(s07Tuoi) },
+    { id: "vn__bay__1", city: "vn", source: "canary-bay", at: ago(3) },
+    { id: "vn__chung__1", city: "vn", source: "canary-chung", at: ago(500) },
+  );
+  f.s08 = [...f.s08, { id: "s08bay", snap: "vn__bay__1", at: ago(3) }];
+  f.stgRows = {
+    stg_s16_can_chi_tiet: ["vn__s16__1", "vn__s16__1", "vn__chung__1"],
+    stg_s09_item: ["vn__s09__1", "vn__chung__1"],
+    stg_s09_danh_ba: ["vn__s09__danh"],
+    stg_s07_project_card: ["vn__s07__1"],
+  };
+  return f;
+}
+
+/** Seed → 122 → 140 → `truocSua` → 149 (`lan` lần, bỏ khi `truoc`) → `sua`; trả hàng của từng bản, sổ sau áp, băm theo lần áp, NOTICE. */
+async function nk5Of(f, { truoc = false, sql149 = doc149(), lan = 1, truocSua, sua, ban = HAI_BAN } = {}) {
+  const schema = `freshness_nk5_${process.pid}_${++seq}`;
+  const notices = [];
+  const nghe = (n) => notices.push(n.message);
+  await client.query("BEGIN");
+  client.on("notice", nghe);
+  try {
+    await seed(client, schema, f);
+    await client.query(`SET LOCAL search_path TO "${schema}"`);
+    await client.query(doc122());
+    await client.query(doc140());
+    if (truocSua) await truocSua((sql) => client.query(sql));
+    const soTruoc = (await client.query("SELECT * FROM source_registry ORDER BY code")).rows;
+    const bam = [];
+    if (!truoc)
+      for (let i = 0; i < lan; i++) {
+        await client.query(sql149);
+        bam.push((await client.query(BAM_SO)).rows[0].h);
+      }
+    if (sua) await sua((sql) => client.query(sql));
+    const so = (await client.query("SELECT * FROM source_registry ORDER BY code")).rows;
+    const out = {};
+    for (const [ten, mod] of ban) out[ten] = await mod.readFreshness(client, { now: NOW });
+    return { out, so, soTruoc, bam, notices };
+  } finally {
+    client.off("notice", nghe);
+    await client.query("ROLLBACK");
+  }
+}
+const dongSo = (so, ma) => so.find((r) => r.code === ma);
+
+/** Lỗi AC-1 của một bản 149 (áp hai lần): S09 bảng đúng thứ tự không lặp, lần hai không đổi ô nào, mã khác giữ nguyên. */
+async function ac1Loi(sql149) {
+  const { so, soTruoc, bam } = await nk5Of(nk5Fixture(), { sql149, lan: 2 });
+  const loi = [];
+  const bang = dongSo(so, "S09").stg_tables;
+  if (new Set(bang).size !== bang.length) loi.push(`S09 stg_tables lặp: ${bang.length} phần tử, ${new Set(bang).size} khác nhau`);
+  else if (JSON.stringify(bang) !== JSON.stringify(["stg_s09_item", "stg_s09_danh_ba"])) loi.push(`S09 stg_tables sai: ${bang.join(",")}`);
+  if (bam[0] !== bam[1]) loi.push("áp lần hai đổi sổ");
+  for (const r of soTruoc.filter((x) => !NK5_MA.includes(x.code)))
+    if (JSON.stringify(dongSo(so, r.code)) !== JSON.stringify(r)) loi.push(`${r.code} đổi sau áp`);
+  return loi;
+}
+
+/** Lỗi AC-3 của một bản 149: chỉ mã và số đếm, không giá trị id. */
+async function ac3Loi(sql149) {
+  const { so, soTruoc } = await nk5Of(nk5Fixture(), { sql149 });
+  // Mong viết trước: id cũ ∪ nguồn cấy của chính bảng nạp; canary-bay, canary-chung, NULL không vào mã nào.
+  const THEM = { S07: ["canary-s07"], S09: ["canary-s09-danh", "canary-s09-thu"], S16: ["canary-s16-thu-khac"] };
+  const loi = [];
+  const dem = new Map();
+  for (const ma of NK5_MA) {
+    const cu = dongSo(soTruoc, ma).source_ids;
+    const moi = dongSo(so, ma).source_ids;
+    const mong = [...cu, ...THEM[ma]];
+    const thieu = mong.filter((x) => !moi.includes(x)).length;
+    const la = moi.filter((x) => !mong.includes(x)).length;
+    if (thieu || la || moi.length !== new Set(moi).size || moi.includes(null))
+      loi.push(`${ma}: thiếu ${thieu}, thừa ${la}, ${moi.length} id (${new Set(moi).size} khác nhau)`);
+    for (const x of moi) dem.set(x, [...(dem.get(x) ?? []), ma]);
+  }
+  const hai = [...dem.values()].filter((m) => m.length > 1);
+  if (hai.length) loi.push(`${hai.length} nguồn ở hai mã: ${[...new Set(hai.flat())].join(", ")}`);
+  for (const r of soTruoc.filter((x) => !NK5_MA.includes(x.code)))
+    if (JSON.stringify(dongSo(so, r.code).source_ids) !== JSON.stringify(r.source_ids)) loi.push(`${r.code}: source_ids đổi`);
+  return loi;
+}
+
+/** AC-4a: mọi chuỗi nháy đơn ngoài chú thích; trả các chuỗi ngoài danh sách cho phép. */
+function chuoiLa(sql) {
+  const CHO = /^(S\d\d|stg_[a-z0-9_]+|source_registry|airbnb_snapshots|draft|active)$/;
+  const khongChuThich = sql.split("\n").map((l) => l.replace(/--.*$/, "")).join("\n");
+  return [...khongChuThich.matchAll(/'([^']*)'/g)].map((m) => m[1]).filter((x) => !CHO.test(x));
+}
+/** AC-4b: số dòng (từ 1) của toàn văn chứa một giá trị sổ/snapshot (không phân biệt hoa thường). Tên bảng cho phép bỏ trước khi so
+ *  (tên bảng là lược đồ công khai, không phải tên nguồn); giá trị dưới 4 ký tự bỏ (khớp vô nghĩa). Không trả giá trị. */
+function dongMangGiaTri(sql, giaTri) {
+  const gt = [...new Set(giaTri.filter((x) => typeof x === "string" && x.trim().length >= 4).map((x) => x.toLowerCase()))];
+  return sql.split("\n").flatMap((l, i) => {
+    const s = l.toLowerCase().replace(/\b(stg_[a-z0-9_]+|source_registry|airbnb_snapshots)\b/g, " ");
+    return gt.some((v) => s.includes(v)) ? [i + 1] : [];
+  });
+}
+async function giaTriSo() {
+  const { rows } = await client.query(`
+    SELECT real_name AS v FROM public.source_registry WHERE real_name IS NOT NULL
+    UNION SELECT unnest(source_ids) FROM public.source_registry
+    UNION SELECT DISTINCT source FROM public.airbnb_snapshots WHERE source IS NOT NULL`);
+  return rows.map((r) => r.v);
+}
+
+describe("NK5-AC-1 S09 khai bảng danh bạ", () => {
+  test("NK5-AC-1 S09 stg_tables thêm stg_s09_danh_ba, áp lần hai không đổi ô nào, mã khác giữ nguyên", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await ac1Loi(doc149()), []);
+  });
+  test("chiều đỏ NK5-AC-1: bỏ điều kiện chưa có bảng thì áp hai lần lặp", async (t) => {
+    if (needDb(t)) return;
+    const loi = await ac1Loi(pha149("     AND NOT ('stg_s09_danh_ba' = ANY (stg_tables));", "     ;"));
+    assert.ok(loi.some((x) => x.includes("lặp")), `bản phá phải bị bắt ở «lặp»: ${loi.join(" | ")}`);
+  });
+});
+
+describe("NK5-AC-2 S09 tuổi theo bản thu mới nhất", () => {
+  test("NK5-AC-2 S09/vn tuổi 103 fresh sau 149, 428 stale trước 149 — CLI và app", async (t) => {
+    if (needDb(t)) return;
+    const truoc = await nk5Of(nk5Fixture(), { truoc: true });
+    const sau = await nk5Of(nk5Fixture());
+    for (const [ten] of HAI_BAN) {
+      assert.deepEqual(truoc.out[ten].filter((r) => r.code === "S09").map(key), [["S09", "vn", 428, 192, "stale"]], `${ten} trước 149`);
+      assert.deepEqual(sau.out[ten].filter((r) => r.code === "S09").map(key), [["S09", "vn", 103, 192, "fresh"]], `${ten} sau 149`);
+    }
+  });
+});
+
+describe("NK5-AC-3 source_ids khớp bản thu", () => {
+  test("NK5-AC-3 source_ids cộng nguồn bản thu của chính bảng nạp, giữ id cũ, không lặp, mã khác không đổi", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await ac3Loi(doc149()), []);
+  });
+  test("NK5-AC-3 nguồn có ở bảng nạp của hai mã không được cộng, NOTICE chỉ nêu mã", async (t) => {
+    if (needDb(t)) return;
+    const { so, notices } = await nk5Of(nk5Fixture());
+    for (const ma of NK5_MA) assert.ok(!dongSo(so, ma).source_ids.includes("canary-chung"), `${ma} nhận nguồn dùng chung`);
+    const nk5 = notices.filter((n) => n.startsWith("NK5:"));
+    assert.equal(nk5.length, 1, `cần đúng một NOTICE NK5, thấy ${nk5.length}`);
+    assert.match(nk5[0], /^NK5: nguồn dùng chung ở S09, S16 — bỏ qua 1$/);
+  });
+  test("chiều đỏ NK5-AC-3: bỏ lọc stg_tables thì ca gọi S16 và số đếm", async (t) => {
+    if (needDb(t)) return;
+    const loi = await ac3Loi(pha149(" AND EXISTS (SELECT 1 FROM $q$ || quote_ident(bang) || $q$ t WHERE t.snapshot_id = s.snapshot_id)$q$", "$q$"));
+    assert.ok(loi.some((x) => /^S16: thiếu \d+, thừa \d+/.test(x)), `bản phá phải bị bắt ở S16: ${loi.join(" | ")}`);
+    assert.ok(!loi.some((x) => x.includes("canary")), "thông điệp mang giá trị id");
+  });
+  test("chiều đỏ NK5-AC-3: bỏ chặn dùng chung thì ca gọi hai mã", async (t) => {
+    if (needDb(t)) return;
+    const loi = await ac3Loi(pha149("  DELETE FROM nk5_nguon n\n   WHERE n.source IN (SELECT source FROM nk5_nguon GROUP BY source HAVING count(DISTINCT code) > 1);", ""));
+    assert.ok(loi.some((x) => /^1 nguồn ở hai mã: S09, S16$/.test(x)), `bản phá phải bị bắt ở «hai mã»: ${loi.join(" | ")}`);
+    assert.ok(!loi.some((x) => x.includes("canary")), "thông điệp mang giá trị id");
+  });
+});
+
+describe("NK5-AC-4 149 không mang tên nguồn", () => {
+  test("NK5-AC-4 149 chỉ có chuỗi trong danh sách cho phép", () => {
+    assert.deepEqual(chuoiLa(doc149()), []);
+  });
+  test("chiều đỏ NK5-AC-4: cấy chuỗi lạ thì ca gọi tên chuỗi", () => {
+    assert.deepEqual(chuoiLa(pha149("WHERE code = 'S09'", "WHERE code = 'lạ'")), ["lạ"]);
+  });
+  test("NK5-AC-4 toàn văn 149 (kể cả chú thích) không chứa giá trị nào của sổ", async (t) => {
+    if (needDb(t)) return;
+    const gt = await giaTriSo();
+    assert.ok(gt.length > 0, "DB lượt không có giá trị sổ nào để so");
+    assert.deepEqual(dongMangGiaTri(doc149(), gt), [], "149 mang giá trị của sổ ở các dòng trên");
+  });
+  test("chiều đỏ NK5-AC-4: chú thích mang một giá trị sổ thì ca gọi số dòng, không in giá trị", async (t) => {
+    if (needDb(t)) return;
+    const gt = (await giaTriSo()).filter((x) => x.trim().length >= 4);
+    assert.ok(gt.length > 0, "DB lượt không có giá trị sổ nào để cấy");
+    const sql = `-- ${gt[0]}\n${doc149()}`;
+    const dong = dongMangGiaTri(sql, gt);
+    assert.deepEqual(dong, [1]);
+    assert.ok(!JSON.stringify(dong).toLowerCase().includes(gt[0].toLowerCase()), "kết quả mang giá trị");
+  });
+});
+
+describe("NK5-AC-5 S07 vào đo, nhịp 48", () => {
+  test("NK5-AC-5 S07 active nhịp 48: 47 giờ fresh, 49 giờ stale kèm dòng CLI, trước 149 không có hàng — CLI và app", async (t) => {
+    if (needDb(t)) return;
+    const truoc = await nk5Of(nk5Fixture(), { truoc: true });
+    const o47 = await nk5Of(nk5Fixture({ s07Tuoi: 47 }));
+    const o49 = await nk5Of(nk5Fixture({ s07Tuoi: 49 }));
+    assert.deepEqual([dongSo(o47.so, "S07").status, dongSo(o47.so, "S07").cadence_hours], ["active", 48]);
+    for (const [ten] of HAI_BAN) {
+      assert.equal(truoc.out[ten].filter((r) => r.code === "S07").length, 0, `${ten}: trước 149 có hàng S07`);
+      assert.deepEqual(o47.out[ten].filter((r) => r.code === "S07").map(key), [["S07", "vn", 47, 48, "fresh"]], `${ten} 47 giờ`);
+      const r49 = o49.out[ten].filter((r) => r.code === "S07");
+      assert.deepEqual(r49.map(key), [["S07", "vn", 49, 48, "stale"]], `${ten} 49 giờ`);
+      assert.equal(moTa(r49[0]), "S07/vn: quá hạn — 49 giờ (SLO 48 giờ)", `${ten} dòng CLI`);
+    }
+  });
+});
+
+describe("NK5-AC-6 chặn đúng chỗ", () => {
+  test("NK5-AC-6 S07 paused hay active giữ nguyên trạng thái, lý do, nhịp", async (t) => {
+    if (needDb(t)) return;
+    for (const [o, sql] of [
+      ["paused", "UPDATE source_registry SET status = 'paused', reason = 'x', cadence_hours = NULL WHERE code = 'S07'"],
+      ["active 72", "UPDATE source_registry SET status = 'active', reason = NULL, cadence_hours = 72 WHERE code = 'S07'"],
+    ]) {
+      const { so, soTruoc } = await nk5Of(nk5Fixture(), { truocSua: (q) => q(sql) });
+      const chon = (r) => [r.status, r.reason, r.cadence_hours];
+      assert.deepEqual(chon(dongSo(so, "S07")), chon(dongSo(soTruoc, "S07")), `ô ${o}`);
+    }
+  });
+  test("NK5-AC-6 lược đồ không có source_registry: 149 không lỗi, không tạo bảng", async (t) => {
+    if (needDb(t)) return;
+    const schema = `freshness_nk5_rong_${process.pid}_${++seq}`;
+    await client.query("BEGIN");
+    try {
+      await client.query(`CREATE SCHEMA "${schema}"`);
+      await client.query(`SET LOCAL search_path TO "${schema}"`);
+      await client.query(doc149());
+      const { rows } = await client.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname = $1", [schema]);
+      assert.equal(rows[0].n, 0);
+    } finally {
+      await client.query("ROLLBACK");
+    }
+  });
+});
+
+describe("NK5-AC-7 dữ liệu thật", () => {
+  test("NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi", async (t) => {
+    if (needDb(t)) return;
+    const coBang = async (b) => (await client.query("SELECT to_regclass($1) IS NOT NULL AS c", [`public.${b}`])).rows[0].c;
+    const s09Bang = [];
+    for (const b of ["stg_s09_item", "stg_s09_danh_ba"]) if (await coBang(b)) s09Bang.push(b);
+    const coS09 = s09Bang.length
+      ? (await client.query(`SELECT EXISTS (SELECT 1 FROM public.airbnb_snapshots s WHERE ${s09Bang
+          .map((b) => `EXISTS (SELECT 1 FROM public.${b} t WHERE t.snapshot_id = s.snapshot_id)`).join(" OR ")}) AS c`)).rows[0].c
+      : false;
+    if (!coS09) return t.skip("NK5-AC-7: DB không có bản thu S09");
+
+    const now = new Date();
+    const tuoi = async (bangs) => {
+      const co = [];
+      for (const b of bangs) if (await coBang(b)) co.push(b);
+      if (!co.length) return null;
+      const { rows } = await client.query(`SELECT max(s.collected_at) AS m FROM public.airbnb_snapshots s WHERE ${co
+        .map((b) => `EXISTS (SELECT 1 FROM public.${b} t WHERE t.snapshot_id = s.snapshot_id)`).join(" OR ")}`);
+      return rows[0].m ? Math.floor((now.getTime() - new Date(rows[0].m).getTime()) / 3.6e6) : null;
+    };
+    const s09Truoc = await tuoi(["stg_s09_item"]);
+    const s09Sau = await tuoi(["stg_s09_item", "stg_s09_danh_ba"]);
+    const s07Sau = await tuoi(["stg_s07_project", "stg_s07_project_card", "stg_s07_sitemap_url"]);
+    const bamPublic = async () => (await client.query(BAM_SO.replace("FROM source_registry", "FROM public.source_registry"))).rows[0].h;
+    const bamTruoc = await bamPublic();
+
+    const schema = `freshness_nk5_that_${process.pid}_${++seq}`;
+    await client.query("BEGIN");
+    try {
+      await client.query(`CREATE SCHEMA "${schema}"`);
+      await client.query(`CREATE TABLE "${schema}".source_registry AS SELECT * FROM public.source_registry`);
+      await client.query(`SET LOCAL search_path TO "${schema}", public`);
+      const doc = async () => Object.fromEntries(await Promise.all(HAI_BAN.map(async ([ten, mod]) => [ten, await mod.readFreshness(client, { now })])));
+      const truoc = await doc();
+      await client.query(doc149());
+      const so = (await client.query(`SELECT code, status, cadence_hours, source_ids, stg_tables FROM "${schema}".source_registry`)).rows;
+      const sau = await doc();
+      for (const [ten] of HAI_BAN) {
+        const s09t = truoc[ten].filter((r) => r.code === "S09" && r.city === "vn");
+        if (s09Truoc !== null) assert.deepEqual(s09t.map((r) => r.ageHours), [s09Truoc], `${ten}: S09 trước áp lệch đo độc lập trên bảng item`);
+        const s09 = sau[ten].filter((r) => r.code === "S09" && r.city === "vn");
+        assert.equal(s09.length, 1, `${ten}: S09/vn sau áp có ${s09.length} hàng`);
+        assert.equal(s09[0].ageHours, s09Sau, `${ten}: S09 sau áp lệch đo độc lập trên hai bảng`);
+        assert.equal(s09[0].status, s09[0].ageHours <= s09[0].sloHours ? "fresh" : "stale", `${ten}: S09 trạng thái lệch quan hệ`);
+        const s07So = so.find((r) => r.code === "S07");
+        if (s07So?.status === "active" && s07Sau !== null) {
+          const s07 = sau[ten].filter((r) => r.code === "S07" && r.city === "vn");
+          assert.equal(s07.length, 1, `${ten}: S07/vn có ${s07.length} hàng`);
+          assert.deepEqual([s07[0].ageHours, s07[0].sloHours], [s07Sau, s07So.cadence_hours], `${ten}: S07 lệch đo độc lập`);
+          assert.equal(s07[0].status, s07[0].ageHours <= s07[0].sloHours ? "fresh" : "stale", `${ten}: S07 trạng thái lệch quan hệ`);
+        }
+        const khac = (rows) => JSON.stringify(rows.filter((r) => !NK5_MA.includes(r.code)));
+        assert.equal(khac(sau[ten]), khac(truoc[ten]), `${ten}: hàng mã khác đổi sau áp`);
+      }
+      // source_ids: mọi nguồn trên bản thu có dòng ở bảng nạp của mã nằm trong source_ids đúng mã; không nguồn nào ở hai mã.
+      const loi = [];
+      const dem = new Map();
+      for (const ma of NK5_MA) {
+        const r = so.find((x) => x.code === ma);
+        if (!r) continue;
+        const co = [];
+        for (const b of r.stg_tables ?? []) if (await coBang(b)) co.push(b);
+        const nguon = co.length
+          ? (await client.query(`SELECT DISTINCT s.source FROM public.airbnb_snapshots s WHERE s.source IS NOT NULL AND (${co
+              .map((b) => `EXISTS (SELECT 1 FROM public.${b} t WHERE t.snapshot_id = s.snapshot_id)`).join(" OR ")})`)).rows.map((x) => x.source)
+          : [];
+        const ngoai = nguon.filter((x) => !(r.source_ids ?? []).includes(x)).length;
+        if (ngoai) loi.push(`${ma}: ${ngoai}/${nguon.length} nguồn bản thu ngoài source_ids`);
+        for (const x of r.source_ids ?? []) dem.set(x, [...(dem.get(x) ?? []), ma]);
+      }
+      const hai = [...dem.values()].filter((m) => m.length > 1);
+      if (hai.length) loi.push(`${hai.length} nguồn ở hai mã: ${[...new Set(hai.flat())].join(", ")}`);
+      assert.deepEqual(loi, []);
+    } finally {
+      await client.query("ROLLBACK");
+    }
+    assert.equal(await bamPublic(), bamTruoc, "sổ public bị ghi");
   });
 });
