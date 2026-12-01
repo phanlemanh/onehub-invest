@@ -33,6 +33,7 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.script.mas3_db
+    long_running: 45
     layer: backend-effect
     expected: "exit 0 trên DB thử; 077 chạy hai lần không lỗi; snapshot do SnapshotWriter thật sinh ghi đúng cột; snapshot cũ cho album_meta IS NULL, số bài không đổi; bộ nạp mới trên DB chưa có 077 vẫn nạp được; hai bộ nạp nhận số mới; transform S03 không đổi số dòng và giá trị canonical"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -81,3 +82,39 @@ evals:
       - _acceptance/ma-album-s03/contract.md
     question: "Một người chưa làm việc này có đủ thông tin trong runtime-map và runbook để build, cài theo đúng thứ tự, kiểm hai phía và lùi bản vá theo đúng điều kiện và phạm vi lùi của hợp đồng không, và chỗ nào còn phải đoán?"
     evidence_required: [verdict, rationale]
+
+  - id: E12a
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: [pipeline/**, db/migrations/**, collector/**]
+    expected: "exit 0; bộ pipeline_a của kho xanh trên nhánh (đã nhận main @a6880159: 077 + bộ nạp album_meta không làm đỏ suite). Khai riêng để lượt chấm chờ đủ giờ khi máy tải — không khai thì tác tử chấm giết suite sau 30′ (khuôn CG16, HT48)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12b
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: [pipeline/**, db/migrations/**, collector/**]
+    expected: "exit 0; bộ pipeline_b của kho xanh trên nhánh (đã nhận main @a6880159: 077 + bộ nạp album_meta không làm đỏ suite). Khai riêng để lượt chấm chờ đủ giờ khi máy tải — không khai thì tác tử chấm giết suite sau 30′ (khuôn CG16, HT48)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12c
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/**, db/migrations/**, collector/**]
+    expected: "exit 0; bộ pipeline_that của kho xanh trên nhánh (đã nhận main @a6880159: 077 + bộ nạp album_meta không làm đỏ suite). Khai riêng để lượt chấm chờ đủ giờ khi máy tải — không khai thì tác tử chấm giết suite sau 30′ (khuôn CG16, HT48)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12d
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 60
+    paths: [pipeline/**, db/migrations/**, collector/**]
+    expected: "exit 0; bộ app_ui của kho xanh trên nhánh (đã nhận main @a6880159: 077 + bộ nạp album_meta không làm đỏ suite). Khai riêng để lượt chấm chờ đủ giờ khi máy tải — không khai thì tác tử chấm giết suite sau 30′ (khuôn CG16, HT48)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
