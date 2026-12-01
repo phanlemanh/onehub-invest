@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ab3dcde4e3a8f95a71a9dfc3e4b27663fbee3932
+verified_commit: 6178e683d5a1a3929cb6615e5b6ec37a8c8b16e2
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -204,3 +204,7 @@ none — khong co eval nhieu lan chay; moi eval la deterministic.
 Round 2: E1 đến E8 và E10 chạy, tất cả PASS.
 Round 3: E11 chạy, PASS; hội đồng E9 chấm ba lens đều PASS.
 Round 4: chạy lại tám lệnh suite hồi quy, tất cả PASS; các eval còn lại carry-forward; verdict PENDING-JUDGMENT vì E9 còn chờ người chốt và có ba lỗi ngoài hợp đồng chờ người quyết ở Cổng 2 (xem review-findings.md).
+
+### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp main e3c375bc7
+run_id: repin-20261201T160820Z-68059
+sha: 6178e683d5a1a3929cb6615e5b6ec37a8c8b16e2 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E9 (E9 không khai paths) · AC không có chốt máy: AC-9
