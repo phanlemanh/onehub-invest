@@ -49,6 +49,7 @@ test("scheduler thật: snapshot s16-thuoc-tinh schema 14 — bộ nạp chi-tie
   const gia = join(thu, "ego-gia.sh");
   await writeFile(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"source":"s16-mngt","sourceId":"p|u1","kind":"mngt-can-chi-tiet","fetchedAt":"2026-12-01T02:00:00Z","meta":{},"payload":{}}\' \'{"xong":true}\' > "$S16_OUT_JSONL"\nexit 0\n', { mode: 0o755 });
   process.env.S16_EGO_CMD = gia;
+  process.env.S16_COOKIE_NAME = "ck-gia";
   process.env.S16_BASE = "https://base-fake";
   const { s16ThuocTinh } = await import("../collectors/s16-thuoc-tinh.js");
   const { runCollector } = await import("../core/scheduler.js");
@@ -64,6 +65,7 @@ test("scheduler thật: snapshot s16-thuoc-tinh schema 14 — bộ nạp chi-tie
   } finally {
     delete process.env.S16_THU_MUC;
     delete process.env.S16_EGO_CMD;
+    delete process.env.S16_COOKIE_NAME;
     delete process.env.S16_BASE;
     await rm(thu, { recursive: true, force: true });
   }
@@ -119,12 +121,16 @@ test("S16 bộ thu trong exit 5 → ném CHAN-403 (cli ánh xạ 45)", async () 
   const gia = join(thu, "ego-gia.sh");
   await writeFile(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"dung":"http-403","id":7}\' > "$S16_OUT_JSONL"\nexit 5\n', { mode: 0o755 });
   process.env.S16_EGO_CMD = gia;
+  process.env.S16_THU_MUC = thu;
+  process.env.S16_BASE = "https://base-fake";
+  process.env.S16_COOKIE_NAME = "ck-gia";
   const { s16ThuocTinh } = await import("../collectors/s16-thuoc-tinh.js");
   const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
   await assert.rejects(() => s16ThuocTinh.collect(ctx), /CHAN-403/);
   await rm(thu, { recursive: true, force: true });
   delete process.env.S16_THU_MUC;
   delete process.env.S16_BASE;
+  delete process.env.S16_COOKIE_NAME;
   delete process.env.S16_EGO_CMD;
 });
 
