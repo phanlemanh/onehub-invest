@@ -113,6 +113,17 @@ await datCongTac(true);
 const giayB = await transform();
 const chuB = await tinChuSong();
 const giaB = await chupGia();
+// Giờ chạy đo 3 lần mỗi bên, so trung vị (GS phán 01/12: một mẫu 164,0 với 175,5 giây nằm trong dao động của máy thu đang chạy job
+// khác). Thêm hai cặp tắt → bật sau lượt B; cặp kết thúc ở trạng thái bật như sau lượt B, khoá tin dính nên dữ liệu đo sau không đổi.
+const mauA = [giayA], mauB = [giayB];
+for (let i = 0; i < 2; i++) {
+  await datCongTac(false);
+  mauA.push(await transform());
+  await datCongTac(true);
+  mauB.push(await transform());
+}
+const trungVi = (xs) => [...xs].sort((x, y) => x - y)[Math.floor(xs.length / 2)];
+const tvA = trungVi(mauA), tvB = trungVi(mauB);
 const tinAnh = () => nhieu(`
   SELECT o.offer_id, o.kind, o.price_vnd, o.area_m2::float8 AS area_m2, o.bedrooms, o.post_ids,
          to_char(min(p.posted_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS ngay_vn
@@ -194,7 +205,7 @@ const lechChapNhan = ngoai.length === 1 && NGAY.length - ngoai.length >= 3 && tr
 if (!lechChapNhan) for (const d of ngoai) truot.push(`tin mới ${d} = ${theoNgay[d]} ngoài ${KHOANG.join("–")}`);
 if (chuB.length < chuA.length) truot.push(`tin chữ sống giảm ${chuA.length} → ${chuB.length}`);
 if (doiCot.length) truot.push(`${doiCot.length} cột tin chữ đổi`);
-if (giayB - giayA > CHAM_THEM_GIAY) truot.push(`chậm thêm ${(giayB - giayA).toFixed(1)} giây > ${CHAM_THEM_GIAY}`);
+if (tvB - tvA > CHAM_THEM_GIAY) truot.push(`chậm thêm (trung vị 3 lần) ${(tvB - tvA).toFixed(1)} giây > ${CHAM_THEM_GIAY}`);
 if (goiMang.length) truot.push(`mô-đun có lời gọi mạng: ${goiMang.join(", ")}`);
 if (soC == null) truot.push(`đối chứng bỏ chặn không chạy được: ${loiC}`);
 else if (soC <= anhB.length) truot.push(`đối chứng bỏ chặn không làm số tin tăng (${anhB.length} → ${soC})`);
@@ -222,7 +233,7 @@ const md = [
   "## Sổ dấu vết", "", "| Kết quả | Lý do | Bài |", "|---|---|---:|", ...lyDo.map((r) => `| ${r.outcome} | ${r.reason || "—"} | ${r.n} |`), "",
   "## Tin chữ", "", `- Sống: ${chuA.length} (tắt) → ${chuB.length} (bật); mất ${mat.length}; cột đổi ${doiCot.length}.`,
   ...doiCot.slice(0, 20).map((s) => `  - ${s}`), "",
-  "## Giờ chạy", "", `- Tắt: ${giayA.toFixed(1)} giây · bật: ${giayB.toFixed(1)} giây · chậm thêm ${(giayB - giayA).toFixed(1)} giây (trần ${CHAM_THEM_GIAY}).`,
+  "## Giờ chạy", "", `- Tắt: ${mauA.map((x) => x.toFixed(1)).join(" · ")} giây (trung vị ${tvA.toFixed(1)}) · bật: ${mauB.map((x) => x.toFixed(1)).join(" · ")} giây (trung vị ${tvB.toFixed(1)}) · chậm thêm theo trung vị ${(tvB - tvA).toFixed(1)} giây (trần ${CHAM_THEM_GIAY}).`,
   `- Lời gọi mạng trong mô-đun: ${goiMang.length ? goiMang.join(", ") : "không có"}.`, "",
   "## Bảng số giá tổng hợp — số ô đổi quá 2% so với lượt tắt", "", "| Bảng | Ô so | Ô đổi > 2% | Dòng mới | Dòng mất |", "|---|---:|---:|---:|---:|",
   ...giaO.map((r) => r.ghiChu ? `| ${r.bang} | — | — | — | — (${r.ghiChu}) |` : `| ${r.bang} | ${r.o} | ${r.doi} | ${r.moi} | ${r.mat} |`), "",

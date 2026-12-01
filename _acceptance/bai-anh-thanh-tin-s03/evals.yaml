@@ -76,8 +76,9 @@ evals:
     executor: script
     layer: backend-effect
     cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu.sh
+    long_running: 45
     paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, _acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu*]
-    expected: "Trên bản chép DB máy thu: tin mới mỗi ngày 15–18/11 trong 60–95 theo khoá gom hiện hành, ít nhất 3/4 ngày trong khoảng và ngày còn lại lệch không quá 10% ngoài biên kèm lý do ghi trong báo cáo (căn đăng lần đầu từ ngày bật; tin tồn ghi riêng một cột, không tính), tin chữ sống không giảm, không tin chữ nào đổi loại tin, giá, diện tích, số phòng, người đăng, chậm thêm tối đa 10 giây, có bảng số ô số giá tổng hợp đổi quá 2%. Đối chứng bỏ bộ chặn phải làm số tin tăng."
+    expected: "Trên bản chép DB máy thu: tin mới mỗi ngày 15–18/11 trong 60–95 theo khoá gom hiện hành, ít nhất 3/4 ngày trong khoảng và ngày còn lại lệch không quá 10% ngoài biên kèm lý do ghi trong báo cáo (căn đăng lần đầu từ ngày bật; tin tồn ghi riêng một cột, không tính), tin chữ sống không giảm, không tin chữ nào đổi loại tin, giá, diện tích, số phòng, người đăng, chậm thêm tối đa 10 giây (trung vị 3 lần tắt so với trung vị 3 lần bật), có bảng số ô số giá tổng hợp đổi quá 2%. Đối chứng bỏ bộ chặn phải làm số tin tăng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-11
