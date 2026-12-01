@@ -199,10 +199,11 @@ const VAO = `x.noi AND x.tron AND x.rn = 1`;
 // Hai căn S09 khác khoá về MỘT căn có sẵn (căn trước giữ chỗ, Hỏi-5): căn chưa có bí danh mà căn có sẵn cùng trục-tầng (hay cùng mã khi
 // không trục) đã mang bí danh S09 của căn khác. Mỗi hàm trả một dòng (can_id) cho mỗi dòng căn khớp; `loc` thêm điều kiện lên x.
 // Câu cũ (tương quan, chạy từng dòng — treo quá 40′ trên ~225k căn, 30/11) chỉ giữ để so tương đương trên tập con.
-const sqlTrungVeMotCanCu = (loc) => `
+// `bi` = nguồn bí danh S09: mặc định câu con BI_S09; phép so tương đương truyền bảng tạm cùng nội dung có index (xem soTuongDuong).
+const sqlTrungVeMotCanCu = (loc, bi = BI_S09) => `
     SELECT x.can_id FROM ${CAN} x
-     WHERE ${VAO} ${loc} AND NOT EXISTS (SELECT 1 FROM ${BI_S09} b WHERE b.can_id = x.can_id)
-       AND EXISTS (SELECT 1 FROM units u JOIN ${BI_S09} b2 ON b2.object_key = u.unit_key AND b2.can_id <> x.can_id
+     WHERE ${VAO} ${loc} AND NOT EXISTS (SELECT 1 FROM ${bi} b WHERE b.can_id = x.can_id)
+       AND EXISTS (SELECT 1 FROM units u JOIN ${bi} b2 ON b2.object_key = u.unit_key AND b2.can_id <> x.can_id
                     WHERE u.building_key = x.bk AND u.status = 'active' AND (
                       (u.stack_key IS NOT NULL AND ${B0("u.floor")} = x.tang AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key
                          AND sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so))
@@ -276,7 +277,10 @@ const KH_CO = `EXISTS (SELECT 1 FROM kh WHERE kh.object_key = a.object_key)`;
 const TK_CO = `x.bk IN (SELECT building_key FROM tk)`;
 const HAI_KHOA_K = `u.building_key::text || '|' || u.stack_key::text || '|' || COALESCE(u.floor::text, '')`;
 const CAP = {
-  trung_ve_mot_can: { cu: sqlTrungVeMotCanCu, moi: sqlTrungVeMotCan, k: "can_id" },
+  // Câu cũ đọc bí danh S09 từ bảng tạm pg_temp.bi_s09_so (đúng nội dung BI_S09, có index): câu con BI_S09 lọc `value LIKE …` không đi
+  // index nên mỗi dòng căn × mỗi căn trong toà quét lại registry_aliases — quá 300 s cả trên một dự án ≤ 1.000 căn (lượt dò M5 01/12 @1f690076f).
+  // Luật của câu cũ (NOT EXISTS / EXISTS tương quan từng dòng) giữ nguyên; chỉ nguồn bí danh đổi.
+  trung_ve_mot_can: { cu: (loc) => sqlTrungVeMotCanCu(loc, "pg_temp.bi_s09_so"), moi: sqlTrungVeMotCan, k: "can_id" },
   bi_danh: {
     cu: (loc) => `SELECT x.can_id AS k FROM ${CAN} x JOIN ${BI_S09} a USING (can_id) WHERE ${VAO} ${loc} AND ${KHAC}`,
     moi: (loc) => `WITH ${W_BI}, ${W_KH} SELECT x.can_id AS k FROM ${CAN} x JOIN bi a USING (can_id) WHERE ${VAO} ${loc} AND ${KH_CO}` },
@@ -313,6 +317,11 @@ async function soTuongDuong() {
     .map((r) => r.du_an_id);
   const daNho = ((await chay("tap_con_du_an_nho", `SELECT x.du_an_id FROM ${CAN} x WHERE ${VAO} GROUP BY 1 HAVING count(*) <= 1000 ORDER BY count(*) DESC, 1 LIMIT 1`)) ?? [])
     .map((r) => r.du_an_id);
+  await c.query("DROP TABLE IF EXISTS pg_temp.bi_s09_so");
+  await c.query(`CREATE TEMP TABLE bi_s09_so AS ${BI_S09.slice(1, -1)}`);
+  await c.query("CREATE INDEX ON pg_temp.bi_s09_so (can_id)");
+  await c.query("CREATE INDEX ON pg_temp.bi_s09_so (object_key)");
+  await c.query("ANALYZE pg_temp.bi_s09_so");
   const bk = ((await chay("tap_con_toa", `SELECT DISTINCT x.bk FROM ${CAN} x WHERE x.du_an_id = ANY($1) AND x.bk IS NOT NULL`, [da])) ?? []).map((r) => r.bk);
   for (const [ten, cap] of Object.entries(CAP)) {
     const tap = TAP_NHO.has(ten) ? daNho : da;
