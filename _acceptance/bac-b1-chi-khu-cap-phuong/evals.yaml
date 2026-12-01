@@ -1,0 +1,74 @@
+schema_version: 1
+slug: bac-b1-chi-khu-cap-phuong
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-1
+    paths: [db/migrations/146_*, pipeline/tests/bac-b1-*]
+    expected: "Trên cụm dùng một lần đã áp 146: ma trận sáu giá trị vế phường viết trước (phường, thị trường, quốc gia, mã lạ, rỗng, NULL) — một assert mỗi ô, chỉ phường đúng; bốn vế cũ thiếu lần lượt thì sai; pg_proc cho thấy năm tham số, provolatile 's'. Đối chứng cùng ma trận trên thân 056 (nạp tệp lùi trong giao dịch): thị trường và quốc gia trả đúng — thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-2
+    paths: [db/migrations/146_*, pipeline/tests/bac-b1-*]
+    expected: "Ma trận bốn tin viết trước qua offer_data_level, data_level_units() và property_data_level thật: tin chỉ tới tỉnh B0/truong-loi kể cả có dự án; tin phường đủ B1, có dự án B2; tin phường thiếu giá B0. git diff so với merge-base không đổi 056, 087, 105, 129. Đột biến nạp lại thân 056 làm ca tỉnh đỏ, thông điệp nêu offer_data_level."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-3
+    paths: [db/migrations/146_*, pipeline/sql/610_data_level.sql, pipeline/tests/bac-b1-*]
+    expected: "610 thật trên ma trận AC-2: không dòng B1/B2 nào của đơn vị có khu không phải phường; tổng n hôm nay bằng số đơn vị trước khi áp. Đối chứng thân 056: có đơn vị tỉnh ở B1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-4
+    paths: [pipeline/do-hang-ngay.mjs, pipeline/tests/bac-b1-*]
+    expected: "donViHienTai thật trên ma trận AC-2: core.area_id của từng đơn vị bằng vế phường của offer_core_complete (EXISTS submarket) của tin đó; đơn vị khu cấp tỉnh hay không khu vực KHÔNG mang cờ area_id đúng. Đột biến CORE_SQL luật cũ (area_id <> '') đỏ, thông điệp nêu core.area_id."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-5
+    paths: [db/migrations/146_*, _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/146-lui.sql, pipeline/tests/bac-b1-*]
+    expected: "Áp 146 hai lần: không lỗi, pg_get_functiondef giống hệt. provolatile của offer_core_complete và offer_data_level là 's'. pg_depend + pg_index (indexprs) + pg_attribute (attgenerated) + pg_matviews + pg_views: 0 đối tượng dùng offer_core_complete hay offer_data_level. Áp 146-lui.sql: cả hai về 'i', thân có p_area_id <> '', ma trận AC-1 cho luật cũ (thị trường đúng). Danh sách tệp db/migrations đổi so với merge-base chỉ có 146_*."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    long_running: true
+    cmd: node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu
+    paths: [db/migrations/146_*, pipeline/sql/610_data_level.sql, _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu*]
+    expected: "Trên DB máy thu, dưới khoá s4, SET lock_timeout 5s và statement_timeout 10 phút, trong MỘT giao dịch rồi ROLLBACK: in bảng region_type × số tin S03/S05/S06 đủ bốn vế còn lại (đếm độc lập không dùng offer_core_complete); băm pg_get_functiondef trước; ba lần đo xen kẽ thân 056 / 146 của 610, data_level_units() và câu đơn vị DO1 (so trung vị, mỗi câu ≤ +20%); số đơn vị về B0 và số tin đủ lõi theo luật mới bằng bảng đếm độc lập (S05, S06 không đổi); áp 146-lui.sql trong cùng giao dịch, băm pg_get_functiondef bằng băm trước. Sau ROLLBACK định nghĩa trên DB máy thu không đổi. Ghi ap-may-thu/so-chay-thu.md."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.sh
+    paths: [db/migrations/146_*, pipeline/sql/600_data_flow.sql, app/src/lib/data-level.ts, app/src/lib/data-flow-queries.ts, _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben*]
+    expected: "Trên bản chép DB máy thu của riêng lượt đã áp 146: với mọi tin S03/S05/S06, offer_core_complete = đoạn COMPLETE của 600 = (levelOf trên phiếu tin ≠ B0); in số tin so và số lệch = 0; tin chỉ tới tỉnh KHÔNG được bên nào tính đủ lõi. Đối chứng: thân 056 cho lệch > 0 ở tin chỉ tới tỉnh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md, _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/so-chay-thu.md, _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/146-lui.sql, _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql, _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/sao-luu.sh]
+    question: "Đọc README và số chạy thử: các bước có theo đúng thứ tự sao lưu → áp → làm tươi → kiểm sau, có nói khi nào phải lùi và lùi thế nào, số chạy thử có ngày giờ và số đơn vị, và README có nêu trước số dòng DO1 ngày áp theo lối đã chọn ở Hỏi-1 không?"
+    expected: "Thứ tự đúng, có điều kiện lùi, số chạy thử có ngày giờ và số đơn vị, có câu về DO1 ngày áp."
+    evidence_required: [run_id, verifier, verified_at, rationale]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-8
+    paths: [_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/**, pipeline/tests/bac-b1-*]
+    expected: "Năm tệp của ap-may-thu/ có mặt; sao-luu.sh chạy với thư mục đích tạm ra tệp dump không rỗng; kiem-sau.sql chạy trên DB đã áp 146 thoát 0 và in provolatile 's'; README chứa đúng lệnh áp tệp 146. Đối chứng: kiem-sau.sql trên DB thân 056 in 'i'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
