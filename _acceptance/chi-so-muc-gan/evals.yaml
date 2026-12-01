@@ -82,12 +82,12 @@ evals:
     steps:
       - "Bản chạy: dựng DB thử bằng bash db/db-thu.sh oneinvest_dg14 (bản chép DB máy thu), chạy DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_dg14 node pipeline/do-hang-ngay.mjs --write, rồi dev server :3462 của worktree chi-so-muc-gan với DATABASE_URL đó. KHÔNG tạo hay sửa tệp nào git theo dõi, trừ ảnh trong evidence/."
       - "Định danh bản chạy: pid nghe cổng 3462 (lsof), thư mục làm việc của pid, git rev-parse HEAD trong thư mục ấy phải bằng sha đang chấm."
-      - "Đăng nhập bằng tài khoản thử của scripts/dev-ops-account.mjs (không in mật khẩu). Mở /ops/quality?muc-gan=S03 ở 1440 px sáng, chụp riêng vùng [data-muc-gan] → evidence/E11-step1.png; đọc số dòng «Cả nước» tám ô, đối chiếu bảng S03 trong .acceptance-runs/chi-so-muc-gan/may-thu.md."
-      - "Cùng trang 1440 px tối → evidence/E11-step2.png. Chọn nguồn S06 → evidence/E11-step3.png, đối chiếu dòng «Cả nước» S06."
+      - "Đăng nhập bằng tài khoản thử của scripts/dev-ops-account.mjs (không in mật khẩu). Mở /ops/quality?muc-gan=S03 ở 1440 px sáng, chụp riêng vùng [data-muc-gan] → evidence/E11-step1.png; đọc số dòng «Mọi vùng» tám ô, đối chiếu bảng S03 trong .acceptance-runs/chi-so-muc-gan/may-thu.md."
+      - "Cùng trang 1440 px tối → evidence/E11-step2.png. Chọn nguồn S06 → evidence/E11-step3.png, đối chiếu dòng «Mọi vùng» S06."
       - "Khổ 375 px sáng → evidence/E11-step4.png; đo scrollWidth và clientWidth của phần tử cuộn ngang bao bảng trong [data-muc-gan] và của documentElement."
       - "Chạy DATABASE_URL=…/oneinvest_dg14 node _acceptance/chi-so-muc-gan/probes/cay-lich-su.mjs (cấy bảy ngày lịch sử làm một ô S06 căn hộ tụt 10 điểm, in ô đó); mở /ops/quality?muc-gan=S06&muc-gan-loai=apartment, chụp → evidence/E11-step5.png; Alert nêu đúng ô in ra, dòng vùng ấy có Badge; tải lại trang, Tabs vẫn chọn S06 và Căn hộ."
     paths: [app/src/components/ops/quality/muc-gan*, app/src/app/ops/quality/page.tsx]
-    expected: "Khung «Mức gắn» hiện tám ô của dòng Cả nước khớp số probe máy thu cho S03 và S06; đọc được ở sáng, tối, 375 px; bảng cuộn trong khung (trang không tràn ngang); ảnh bốn bước vào evidence."
+    expected: "Khung «Mức gắn» hiện tám ô của dòng Mọi vùng khớp số probe máy thu cho S03 và S06; đọc được ở sáng, tối, 375 px; bảng cuộn trong khung (trang không tràn ngang); ảnh bốn bước vào evidence."
     evidence_required: [run_id, verifier, verified_at, screenshot, observed]
   - id: E13
     criterion: AC-2

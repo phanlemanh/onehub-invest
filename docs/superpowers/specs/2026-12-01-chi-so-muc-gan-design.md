@@ -73,9 +73,9 @@ Mỗi tin đang rao (view `sale_offers`) vào đúng một ô — mức sâu nh�
 `/ops/quality`, ngay dưới khối «Đo hằng ngày»: khung «Mức gắn» (Frame của ReUI).
 
 - Hàng chọn nguồn (Tabs S03 · S05 · S06, tham số `?muc-gan=`), hàng chọn loại nhà (Tabs «Tất cả loại» và từng loại có trong nguồn).
-- Bảng (Table của shadcn): dòng đầu «Cả nước» (dòng gộp), rồi từng vùng xếp theo số tin giảm dần; cột Tin · Căn · Trục · Toà · Phân
+- Bảng (Table của shadcn): dòng đầu «Mọi vùng» (dòng gộp), rồi từng vùng xếp theo số tin giảm dần; cột Tin · Căn · Trục · Toà · Phân
   khu · Dự án · Phường · Chỉ tới tỉnh · Chưa có khu vực. Ô hiện phần trăm theo mức sâu nhất, số tin ở dòng phụ `text-xs`.
-- Cảnh báo: Alert `warning` trên bảng liệt kê ô tụt («S06 · Hà Nội · Căn hộ — Dự án trở lên 41,2% (TB 7 ngày 47,0%, −5,8 điểm)»); ô của
+- Cảnh báo: Alert `warning` trên bảng liệt kê ô tụt («S06 · Hà Nội · Căn hộ — Dự án trở lên 41,2% (trung bình 7 ngày 47,0%, −5,8 điểm)»); ô của
   vùng có cảnh báo mang Badge `warning-light`. Chưa đủ ba ngày lịch sử: Alert `info` một dòng.
 - Trống: Empty có lệnh chạy tay; đang tải: Skeleton; lỗi đọc: Alert `destructive` có nút Thử lại.
 - Chữ: nhãn mức lấy từ CONTEXT.md (Căn, Trục, Toà, Phân khu, Dự án, Phường); thêm thuật ngữ «Chỉ tới tỉnh» và «Tỉ lệ cộng dồn» vào

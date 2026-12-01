@@ -92,7 +92,7 @@ async function dungDong(): Promise<MucGanData> {
 function kiemPhanTram(html: string, data: MucGanData, nguon: string, tyLe = tyLeO) {
   const t = chu(html)
   const dong = data.gop.filter((x) => x.nguon === nguon && x.loai === "*")
-  assert.ok(dong.length >= 2, "phải có dòng Cả nước và ít nhất một vùng")
+  assert.ok(dong.length >= 2, "phải có dòng Mọi vùng và ít nhất một vùng")
   for (const x of dong)
     MUC_GAN.forEach((_, i) => {
       if (!x.n[i]) return
@@ -108,8 +108,8 @@ test("DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần 
   kiemPhanTram(html, data, "S06")
   const t = chu(html)
   assert.ok(t.includes("1 ô tụt so với trung bình 7 ngày"), t.slice(0, 400))
-  assert.ok(t.includes("S06 · Hà Nội · Căn hộ — Dự án trở xuống 44% (TB 7 ngày 50%, −6 điểm)"), `chữ cảnh báo: ${t.slice(0, 600)}`)
-  assert.equal((html.match(/data-muc-gan-badge/g) ?? []).length, 2, "huy hiệu ở dòng Cả nước và đúng một dòng vùng (Hà Nội)")
+  assert.ok(t.includes("S06 · Hà Nội · Căn hộ — Dự án trở xuống 44,0% (trung bình 7 ngày 50,0%, −6,0 điểm)"), `chữ cảnh báo: ${t.slice(0, 600)}`)
+  assert.equal((html.match(/data-muc-gan-badge/g) ?? []).length, 2, "huy hiệu ở dòng Mọi vùng và đúng một dòng vùng (Hà Nội)")
   assert.match(html, /data-muc-gan-dong="vn-hn"[^]*?data-muc-gan-badge/, "huy hiệu nằm ở dòng Hà Nội")
   assert.doesNotMatch(html.split('data-muc-gan-dong="vn-hcm"')[1]?.split("</tr>")[0] ?? "", /data-muc-gan-badge/, "dòng HCM không có huy hiệu")
 })

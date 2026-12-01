@@ -9,7 +9,7 @@ import { shortAreaName } from "@/lib/market-names"
 /** Bảng vùng × tám ô của khung «Mức gắn»: chỉ đọc, phần trăm theo mức sâu nhất (reuse-plan: reui/frame + ui/table). */
 
 export const tenVung = (v: string, areaNames: Record<string, string>) =>
-  v === "*" ? "Cả nước" : v === "chua-ro" ? "Chưa rõ vùng" : areaNames[v] ? shortAreaName(areaNames[v]) : v
+  v === "*" ? "Mọi vùng" : v === "chua-ro" ? "Chưa rõ vùng" : areaNames[v] ? shortAreaName(areaNames[v]) : v
 
 /** Phần trăm một ô theo mức sâu nhất: mẫu số là số tin của dòng. */
 export const tyLeO = (c: OMucGan, i: number): number | null => (c.tong ? c.n[i] / c.tong : null)
@@ -56,7 +56,7 @@ export function BangMucGan({ ca, vung, canhBao, areaNames }: {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {ca ? <Dong c={ca} ten="Cả nước" canhBao={canhBao.length} dam /> : null}
+          {ca ? <Dong c={ca} ten="Mọi vùng" canhBao={canhBao.length} dam /> : null}
           {vung.map((c) => <Dong key={c.vung} c={c} ten={tenVung(c.vung, areaNames)} canhBao={demCanhBao(c.vung)} />)}
         </TableBody>
       </Table>
