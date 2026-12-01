@@ -46,4 +46,4 @@ node scripts/chep-db-sang-m5.mjs --trang-thai
 `khoa` phải ĐẠT (sha256 bước nhận ở đường `command=` giờ là bản của kho; `authorized_keys` không đổi). `--trang-thai` in
 `oneinvest_may_thu` với `chep_luc` của lượt vừa chép và sha256 bằng sha256 lệnh đẩy in.
 
-Ký: Mạnh 2026-11-30 (Cổng Bằng chứng HT32)
+Ký: Mạnh 2026-11-30
