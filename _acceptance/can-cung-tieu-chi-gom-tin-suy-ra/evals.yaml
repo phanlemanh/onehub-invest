@@ -1,0 +1,66 @@
+schema_version: 1
+slug: can-cung-tieu-chi-gom-tin-suy-ra
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-1
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/actions.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Trên DB của riêng lượt dựng bằng fixture CG16 và bước chấm xepHangGia thật: đi hết mọi trang danh sách bán cỡ 15, với từng căn trên trang và hai chế độ (cùng tiêu chí, chỉ phường) một assert ba vế — trang.cungTieuChi[mã] = tong của getCanCungTieuChi, số dòng = min(tong, 20), tập mã = tập viết tay tính độc lập bằng SQL viết riêng (không gọi locCungTieuChi). Ma trận phải phủ ít nhất một căn suy ra, căn h-that và một căn có hạng thật có căn suy ra cùng phường. Đối chứng dương: căn thường không có căn suy ra cùng tiêu chí xanh ở cả bản trước hàng. Đột biến bỏ cờ suyRa trong getCanCungTieuChi (bản chép deals.ts) phải đỏ, thông điệp ghim «CG22-AC-1 <mã căn> <chế độ>: tab <n> ≠ tong <m>» hay «≠ số dòng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-2
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Mở tab của s-a-0 (chỉ có tin suy ra): tong bằng số viết tay > 0; danh sách đúng dãy mã viết tay theo thứ tự (cần xác minh cuối, giảm nhiều trước, mã căn tăng dần), gồm ít nhất một căn hạng thật và một căn suy ra khác, không chứa s-a-0. Đột biến bỏ cờ suyRa đỏ với thông điệp ghim «CG22-AC-2 s-a-0: tab rỗng khi dòng báo <n>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-3
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Nạp bản chép deals.ts đảo ngược đúng phần sửa (không truyền suyRa, không gắn khoảng) làm bản trước hàng; cho từng căn trên mọi trang, hai chế độ: căn mà tập viết tay không có căn suy ra cùng tiêu chí phải có tong, moTa, bo, dãy mã bằng nhau ở hai bản (một assert mỗi căn, thông điệp nêu mã căn và vế lệch); số căn đổi số ≥ 1 (đối chứng dương: bản trước hàng thật sự khác). Đột biến sau hàng đổi thứ tự sắp (bỏ khoá mã căn) đỏ với thông điệp nêu mã căn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/actions.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Hai tab ghim: s-a-0 và h-that, chế độ «Xem mọi căn trong phường». Mỗi tab assert số dòng suy ra ≥ 1 (thông điệp ghim «CG22-AC-4 <mã>: tab không có dòng suy ra»), rồi mỗi dòng suy ra: khoangSuyRa.nhan = gia-tot-suy-ra, discountPct = khoangSuyRa.duoiPct, suspect = khoangSuyRa.canXacMinh, và khoangSuyRa, discountPct, suspect bằng đúng dòng cùng mã từ getDealsTrang (tab Còn thiếu); sau dealTheoVai + dealHang ở vai không xem nội dung vẫn có khoangSuyRa. Đột biến bỏ ganKhoangSuyRa trong getCanCungTieuChi đỏ với thông điệp ghim «CG22-AC-4 <mã> thiếu khoangSuyRa»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-5
+    paths: [app/src/lib/deals.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Mọi câu của app trong ca chạy qua đúng client của giao dịch thử (pool.query được trỏ vào client ấy, như CG16-AC-7), nên thấy thay đổi chưa commit. Hai ca: (a) bảng 121 vắng (đổi tên hai bảng trong giao dịch rồi lùi), assert coBangSuyRa() === false trước khi gọi hàm; (b) bảng 121 rỗng (DELETE trong giao dịch rồi lùi). Mỗi ca: getCanCungTieuChi của ba căn (h-that, một căn thường, một căn suy ra) không ném lỗi, không dòng nào có khoangSuyRa, tong và dãy mã bằng bản trước hàng. Đối chứng dương: khi bảng đầy đủ thì có ít nhất một dòng suy ra. Đột biến bỏ phép dò coBangSuyRa (luôn hợp) đỏ ở ca (a) với thông điệp nêu mã lỗi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh
+    long_running: 45
+    paths: [app/src/lib/deals.ts, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Trên DB thử chép từ DB máy thu bằng db/db-thu.sh (xoá khi xong, không ghi oneinvest): áp 121 nếu thiếu, chạy xepHangGia, rồi đi hết danh sách bán không lọc, cỡ 50. In: số căn trong danh sách, số căn suy ra (bằng SQL đếm độc lập trên offer_inferred_price_range, in mã lệch), số căn có tab > 20, số căn có số dòng ≠ min(số tab, 20) ở bản trước hàng và ở bản sau hàng (mỗi chế độ). Thoát 0 khi sau hàng là 0 và đếm độc lập khớp. Đối chứng: --truoc-hang chạy bản trước hàng làm bản «sau», phải thoát khác 0 khi có căn suy ra, thông điệp nêu số căn lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4-ve
+    paths: [app/src/components/ops/deal-similar.tsx, app/src/lib/deals-chi-tiet.ts, app/tests/can-cung-tieu-chi-suy-ra*, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
+    expected: "Vẽ thật DealSimilar (jsdom, bản tải toàn tập với tai trả kết quả đã chuẩn bị) cho căn đang xem và ba dòng: dòng suy ra (pricePerm2 null, khoangSuyRa 29–39 tr/m²), dòng m² thật 40 tr/m², dòng không m² không khoảng. Assert theo data-can-id: ô giá/m² dòng suy ra chứa «29–39 tr/m² · suy ra» và không phải «—»; dòng m² thật là «40» và không chứa «suy ra»; dòng không khoảng là «—». Đột biến bỏ nhánh khoảng trong Hang (bản chép deal-similar.tsx) đỏ với thông điệp ghim «CG22-AC-4 ô giá/m² dòng suy ra: —»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: script
+    cmd: node "${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs" --jsdom app app/src/components/ops/deal-similar.tsx
+    paths: [app/src/components/ops/deal-similar.tsx]
+    expected: "Cổng thiết kế (a11y, slop, hex thô) trên tệp giao diện duy nhất của vòng thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
