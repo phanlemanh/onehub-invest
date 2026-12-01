@@ -1,7 +1,14 @@
 # Tờ áp — VT1 gan-tin-len-cloud
 
-Chạy SAU khi PR gộp, từ checkout chính ở `main`. Hai phần: máy thu (theo chữ ký Cổng Bằng chứng) và cloud (theo lời riêng của Mạnh:
-«duyệt» ở Cổng Phạm vi 01/12 cho Hỏi-1 — phiên áp nêu lại một câu với Mạnh trước bước 1b). Lệch số thì dừng và báo, không tự sửa cho khớp.
+Chạy SAU khi PR gộp, từ checkout chính ở `main`. Hai phần: máy thu (theo chữ ký Cổng Bằng chứng) và cloud. Lệch số thì dừng và báo,
+không tự sửa cho khớp.
+
+Hai lời riêng của Mạnh cho phần cloud:
+
+- **Lời 1, DDL** — đã có: Mạnh gõ «Cho lời DDL cloud VT1» ở phiên KT.MOC 01/12, GS đối chiếu (sổ quyết định của hồ sơ). Lời này chỉ
+  phủ bước 1b, không phủ ghi dữ liệu.
+- **Lời 2, ghi dữ liệu** — chưa có. Cần lời này trước bước 1b: hai bảng có mặt trên cloud thì lượt sync kế (launchd, khoảng 40′) tự
+  ghi dữ liệu vào chúng. Vì vậy chỉ chạy 1b khi đã có cả hai lời.
 
 ## Lệnh áp
 
