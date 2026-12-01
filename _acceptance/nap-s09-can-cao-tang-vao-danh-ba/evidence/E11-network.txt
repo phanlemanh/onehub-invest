@@ -1,0 +1,7 @@
+driver: scripts/ui-capture.sh (playwright-cli) - khong doc duoc network/console; networkObserved = n-a (driver). Server app 3457: GET /login 200, POST /login 303, GET /ops/registry, /ops/registry/469 render OK (log dev).
+ POST /login 303 in 139ms (next.js: 0.5ms, application-code: 139ms)
+ POST /login 303 in 69ms (next.js: 0.5ms, application-code: 69ms)
+ POST /login 303 in 113ms (next.js: 1.6ms, application-code: 112ms)
+ GET /ops/registry 200 in 18.4s (next.js: 5.4s, proxy.ts: 122ms, application-code: 12.9s)
+ POST /login 303 in 181ms (next.js: 4ms, application-code: 178ms)
+ GET /ops/registry/469 200 in 14.4s (next.js: 1820ms, proxy.ts: 13ms, application-code: 12.6s)
