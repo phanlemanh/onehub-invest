@@ -13,10 +13,11 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { SQL_424, xepHangGia } from "../xep-hang-gia.mjs";
-import { chayLamTuoi } from "../refresh-data-flow.mjs";
+import { execFileSync } from "node:child_process";
 
 const MIG_147 = new URL("../../db/migrations/147_offer_price_rank_toa.sql", import.meta.url);
-const SQL600 = readFileSync(new URL("../sql/600_data_flow.sql", import.meta.url), "utf8");
+// Ô 2 đi qua CHÍNH bộ chạy làm tươi (lệnh của lượt đêm), không chạy 600 trần (luật DF6-AC-4).
+const LAM_TUOI = [fileURLToPath(new URL("../refresh-data-flow.mjs", import.meta.url)), fileURLToPath(new URL("../sql/600_data_flow.sql", import.meta.url))];
 const RA = new URL("../../.acceptance-runs/gia-tot-cap-toa/", import.meta.url);
 const DOT_HONG = ["coalesce((SELECT 'p:' || min(po.property_id) FROM property_offers po WHERE po.offer_id = t.offer_id),\n                  'o:' || t.offer_id)",
   "'o:' || t.offer_id"];
@@ -107,7 +108,7 @@ async function main() {
     const d = (await c.query(SQL_DO)).rows[0];
     const bang = (await c.query(BANG_DEM)).rows;
     const mauSo = (await c.query(`SELECT kind, count(*)::int AS n FROM sale_offers WHERE source = 'S03' GROUP BY 1 ORDER BY 1`)).rows;
-    await chayLamTuoi(c, SQL600);
+    execFileSync(process.execPath, LAM_TUOI, { env: { ...process.env, DATABASE_URL: url }, stdio: ["ignore", "ignore", "inherit"] });
     const moc = (await c.query(`SELECT detail FROM dq_check_results WHERE check_name = 's03-moc-ngay' ORDER BY id DESC LIMIT 1`)).rows[0];
     const o2 = moc ? JSON.parse(moc.detail).building_ranked : -1;
     const o1 = (await c.query(`SELECT count(*)::int AS n FROM (${O1}) x`)).rows[0].n;

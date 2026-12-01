@@ -160,6 +160,9 @@ async function dungMayThu(schema: string, extra: () => Promise<void> = async () 
   await makeOpsSchema(admin, schema)
   await makeFlowSchema(admin, schema, { fresh: false })
   await admin.query(`INSERT INTO "${schema}".offer_project (offer_id, source, project_node_id, status) VALUES ('o1', 'S03', 1, 'mot_du_an')`)
+  // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+  await admin.query(`INSERT INTO "${schema}".offer_building (offer_id, status, muc) VALUES ('o1', 'gan', 'vung')`)
+  await admin.query(`INSERT INTO "${schema}".offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o1', 'toa', 40)`)
   await admin.query(`INSERT INTO "${schema}".offer_price_rank (offer_id, kind, cap, hang_pct, run_id) VALUES ('o1', 'sale', 'toa', 40, 'sm')`)
   for (const m of CU) await chenMoc(schema, m)
   await extra()
@@ -380,6 +383,9 @@ async function dungBonNgay(): Promise<DataFlow> {
     async () => {
       await duAn("o2")
       await admin.query(`UPDATE ${s}.offer_price_rank SET cap = 'toa' WHERE offer_id = 'o4'`)
+      // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+      await admin.query(`INSERT INTO ${s}.offer_building (offer_id, status, muc) VALUES ('o4', 'gan', 'vung')`)
+      await admin.query(`INSERT INTO ${s}.offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o4', 'toa', 40)`)
     },
     async () => void (await duAn("o4")),
     async () => void (await hang("o2", "du_an")),
