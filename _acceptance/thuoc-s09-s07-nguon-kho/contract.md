@@ -5,10 +5,10 @@ slug: thuoc-s09-s07-nguon-kho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-01-thuoc-s09-s07-nguon-kho-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-01
 ---
 
 # Acceptance Contract: thuoc-s09-s07-nguon-kho
