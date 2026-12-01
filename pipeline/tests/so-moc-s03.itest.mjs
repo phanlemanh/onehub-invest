@@ -213,7 +213,12 @@ test("SM1-AC-1 đột biến bỏ nhãn thì đỏ, thông điệp nêu s03-moc-
     rmSync(tam, { recursive: true, force: true });
   }
 });
-test("SM1-AC-1 nhánh không thêm tệp nào dưới db/migrations", () => {
+// Ca này là lời hứa của riêng hàng SM1 (so-so-tren-man-theo-ngay, đã gộp): nhánh SM1 không thêm migration. Hàng sau có migration
+// theo hợp đồng của chính nó (CG11: 147) chạy cùng tệp này, nên ca chỉ đo trên nhánh của SM1 — nhánh khác bỏ qua có tên (CG11 S4,
+// giám sát phán 01/12: khoanh về đúng nhánh thay vì bỏ qua bằng skip-pattern ở lệnh chấm).
+const NHANH_SM1 = "feat/so-so-tren-man-theo-ngay";
+const nhanhHienTai = () => spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: GOC, encoding: "utf8" }).stdout.trim();
+test("SM1-AC-1 nhánh không thêm tệp nào dưới db/migrations", { skip: nhanhHienTai() !== NHANH_SM1 && `chỉ đo trên nhánh ${NHANH_SM1}` }, () => {
   const git = (...a) => spawnSync("git", a, { cwd: GOC, encoding: "utf8" });
   const goc = git("merge-base", "origin/main", "HEAD");
   assert.equal(goc.status, 0, goc.stderr);
