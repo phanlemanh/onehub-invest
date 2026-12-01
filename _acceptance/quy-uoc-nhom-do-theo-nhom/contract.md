@@ -15,8 +15,9 @@ design_doc: _acceptance/quy-uoc-nhom-do-theo-nhom/design.md
 
 Hàng GCQ1 (`docs/plan/lo-trinh.json`), mốc MS3, vai nền — con số trên màn đổi ở GCQ2, hàng này miễn đích màn. Đứng trên GC0
 (nhãn người) và PL18 (bộ đọc E2, hồ sơ `e1-e2-theo-lop` đã duyệt, chưa gộp): mã viết sau khi PL18 gộp. Phần dự án, phường,
-phân khu thuộc thẻ địa chỉ nhóm (TG1, migration 108–109); hàng này chỉ giữ quy ước viết. Lộ trình ghi T2; hợp đồng là T3 vì
-lối lưu khuyến nghị cần một migration mới (design §3 D1, Hỏi-1). Số migration `NNN` do giám sát cấp ở S3. Bảng phủ ca: design §2.
+phân khu thuộc thẻ địa chỉ nhóm (TG1, migration 108–109); hàng này chỉ giữ quy ước viết. Hạng theo câu trả lời Hỏi-1 (giám sát
+phán 01/12): lối B (bảng mới, khuyến nghị) là T3 — thêm Cổng 1.5 duyệt kế hoạch, số migration `NNN` giám sát cấp ở S3; lối A
+(tệp + băm) giữ T2 như lộ trình, AC-2 và AC-6 đổi sang phiên bản theo băm tệp. Hợp đồng ghi T3 theo lối khuyến nghị. Bảng phủ ca: design §2.
 
 Từ ngữ, theo từng trường (design §3 D5): **chữ nêu** = bộ đọc hiện tại, không quy ước, đọc ra giá trị; **chữ viết riêng** =
 bộ đọc rỗng nhưng giá trị nhãn có trong chữ bài; **chữ im** = bộ đọc rỗng, giá trị nhãn không có trong chữ. «Bài chữ nêu» của
