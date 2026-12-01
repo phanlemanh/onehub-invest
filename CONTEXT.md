@@ -151,8 +151,8 @@ _Avoid_: gắn toà, căn suy ra
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: định vị toà (khi mới tới dự án), gắn dự án
 
-**Số mốc S03**: Bốn con số đo tiến độ của tin S03 đang rao, chốt mỗi ngày VN ở lượt làm tươi cuối ngày: «Có dự án» (đúng ô Định vị cấp dự án của S03), «Khớp toà» (tin khớp một nút toà của danh bạ), «Có hạng cấp dự án» (có điểm hạng ở cấp dự án, phân khu hoặc toà), «Có hạng cấp toà» (có điểm hạng ở cấp toà).
-- Code: `dq_check_results.check_name = 's03-moc-ngay'`, `facts.milestones` (`project_linked`, `building_linked`, `project_ranked`, `building_ranked`, mẫu số `offers_total`)
+**Số mốc S03**: Sáu con số đo tiến độ của tin S03 đang rao, chốt mỗi ngày VN ở lượt làm tươi cuối ngày: «Có dự án» (đúng ô Định vị cấp dự án của S03), «Khớp toà» (tin khớp một nút toà của danh bạ), «Khớp trục» (tin khớp tới trục hoặc tới căn — cộng dồn như Khớp toà, từ 28/11 ON26), «Gắn căn» (tin khớp tới một căn của danh bạ, ON26), «Có hạng cấp dự án» (có điểm hạng ở cấp dự án, phân khu hoặc toà), «Có hạng cấp toà» (có điểm hạng ở cấp toà). Dòng của ngày trước ON26 không có hai khoá mới — trang hiện «—», không 0.
+- Code: `dq_check_results.check_name = 's03-moc-ngay'`, `facts.milestones` (`project_linked`, `building_linked`, `stack_linked`, `unit_linked`, `project_ranked`, `building_ranked`, mẫu số `offers_total`); Khớp trục, Gắn căn đọc `offer_unit` (PL36)
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: KPI S03, chỉ số mốc
 
