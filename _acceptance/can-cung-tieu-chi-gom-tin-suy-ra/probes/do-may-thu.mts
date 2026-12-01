@@ -48,6 +48,9 @@ const truoc: Deals = await import(pathToFileURL(join(nha, "deals.ts")).href);
 const banSau = doiChung ? truoc : sau;
 
 const TS = { location: null, project: null, type: null, kind: "sale" as const, tab: "all" as const, page: 1, size: 50 };
+/** Một pha đo: đi hết danh sách, đếm căn lệch trước/sau hàng; trả true khi pha hỏng. */
+async function pha(ten: string): Promise<boolean> {
+const bdPha = Date.now();
 const dau = (await sau.getDealsTrang(TS))!;
 const soTrang = Math.max(1, Math.ceil(dau.trang.tong / 50));
 const dong: { id: string; suy: boolean; cung: { tieuChi: number; phuong: number } }[] = [];
@@ -86,17 +89,28 @@ const chay = async (d: (typeof dong)[number]) => {
 };
 for (let i = 0; i < dong.length; i += 4) await Promise.all(dong.slice(i, i + 4).map(chay));
 
-console.log(`| Ô | Số |\n|---|---:|`);
+console.log(`\n### Pha: ${ten}\n\n| Ô | Số |\n|---|---:|`);
 console.log(`| Căn trên danh sách bán không lọc | ${dong.length} |`);
 console.log(`| Căn suy ra trên danh sách · đếm độc lập | ${coSuy.size} · ${kySuy.size}${lechDem.length ? ` (lệch: ${lechDem.slice(0, 10).join(", ")})` : " (không mã lệch)"} |`);
 console.log(`| Lượt tab có số > 20 (căn × chế độ) | ${tren20} |`);
 console.log(`| Căn lệch trước hàng · cùng tiêu chí / chỉ phường | ${lech.truoc.tieuChi} / ${lech.truoc.phuong} |`);
 console.log(`| Căn lệch sau hàng${doiChung ? " (đối chứng: bản trước hàng)" : ""} · cùng tiêu chí / chỉ phường | ${lech.sau.tieuChi} / ${lech.sau.phuong} |`);
-console.log(`| Thời gian | ${Math.round((Date.now() - bd) / 1000)} s |`);
+console.log(`| Thời gian | ${Math.round((Date.now() - bdPha) / 1000)} s |`);
 if (viDu.length) console.log(`Ví dụ lệch: ${viDu.join(" · ")}`);
+// Thoát khác 0 khi còn căn lệch hay đếm độc lập lệch. Với --truoc-hang, pha có căn suy ra phải lệch: thoát 0 ở đó nghĩa là phép đo mù.
+return lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
+}
+// Pha 1: nhãn suy ra như bước chấm vừa ghi (kiểm ngược quyết bật hay tắt). Pha 2 (chỉ khi pha 1 không có nhãn nào): giả lập nhãn bật
+// trên DB thử — gắn nhãn cho mọi tin bán đạt ngưỡng — để đo đường có căn suy ra (GS 01/12: ghi cả hai trạng thái).
+const { rows: [n1] } = await c.query(`SELECT count(*)::int AS n FROM offer_inferred_price_range WHERE nhan = 'gia-tot-suy-ra'`);
+console.log(`Nhãn suy ra sau chấm: ${n1.n} tin (${n1.n ? "bật" : "tắt"})`);
+let hong = await pha(`nhãn như bước chấm (${n1.n ? "bật" : "tắt"})`);
+if (!n1.n) {
+  const { rowCount } = await c.query(`UPDATE offer_inferred_price_range SET nhan = 'gia-tot-suy-ra' WHERE kind = 'sale' AND dat_nguong`);
+  console.log(`\nGiả lập nhãn bật trên DB thử: gắn ${rowCount} tin bán đạt ngưỡng`);
+  hong = (await pha("giả lập nhãn bật")) || hong;
+}
 rmSync(nha, { recursive: true, force: true });
 await c.end();
 await (await import(pathToFileURL(join(GOC, "app/src/lib/db.ts")).href)).pool.end().catch(() => {});
-const hong = lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
-if (doiChung && coSuy.size > 0 && !hong) { console.error("do-may-thu: đối chứng --truoc-hang không đỏ dù có căn suy ra"); process.exit(1); }
 process.exit(hong ? 1 : 0);

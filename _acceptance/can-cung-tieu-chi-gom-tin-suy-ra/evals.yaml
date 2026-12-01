@@ -48,7 +48,7 @@ evals:
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh
     long_running: 45
     paths: [app/src/lib/deals.ts, _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/*]
-    expected: "Trên DB thử chép từ DB máy thu bằng db/db-thu.sh (xoá khi xong, không ghi oneinvest): áp 121 nếu thiếu, chạy xepHangGia, rồi đi hết danh sách bán không lọc, cỡ 50. In: số căn trong danh sách, số căn suy ra (bằng SQL đếm độc lập trên offer_inferred_price_range, in mã lệch), số căn có tab > 20, số căn có số dòng ≠ min(số tab, 20) ở bản trước hàng và ở bản sau hàng (mỗi chế độ). Thoát 0 khi sau hàng là 0 và đếm độc lập khớp. Đối chứng: --truoc-hang chạy bản trước hàng làm bản «sau», phải thoát khác 0 khi có căn suy ra, thông điệp nêu số căn lệch."
+    expected: "Trên DB thử chép từ DB máy thu bằng db/db-thu.sh (xoá khi xong, không ghi oneinvest): áp 121 nếu thiếu, chạy xepHangGia, rồi đi hết danh sách bán không lọc, cỡ 50. In: số căn trong danh sách, số căn suy ra (bằng SQL đếm độc lập trên offer_inferred_price_range, in mã lệch), số căn có tab > 20, số căn có số dòng ≠ min(số tab, 20) ở bản trước hàng và ở bản sau hàng (mỗi chế độ). Đo hai pha: (1) nhãn suy ra như bước chấm vừa ghi; (2) khi pha 1 không có nhãn nào (kiểm ngược dưới ngưỡng, như máy thu 01/12 08:19Z: 89,7%), giả lập nhãn bật trên DB thử bằng cách gắn nhãn cho mọi tin bán đạt ngưỡng, rồi đo lại. Thoát 0 khi mọi pha có sau hàng là 0 và đếm độc lập khớp. Đối chứng: --truoc-hang chạy bản trước hàng làm bản «sau», phải thoát khác 0 khi có căn suy ra, thông điệp nêu số căn lệch."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-4
