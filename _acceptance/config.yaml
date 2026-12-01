@@ -463,7 +463,7 @@ executors:
   script:
     cg7_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/can-gia-tot-tren-invest/probes/do-may-thu.mts"   # can-gia-tot-tren-invest E10 — bản chép DB máy thu trên M5, giao dịch chỉ đọc: số trên công tắc (loader thật) so với probes/dem-gia-tot.sql, năm thị trường × Bán, Cho thuê
     cg7_dem_cloud: "node _acceptance/can-gia-tot-tren-invest/probes/do-cloud.mjs"   # can-gia-tot-tren-invest E16 — sau triển khai: số bóc từ trang Invest thật so với dem-gia-tot.sql chạy chỉ đọc trên cloud (status: not-run trong lượt chấm)
-    hg1_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts"   # hang-gia-tren-trang-tin E8 — bản chép DB máy thu trên M5, READ ONLY
+    hg1_dem_may_thu: "cd app && node --import tsx ../_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts"   # hang-gia-tren-trang-tin E8 — bản chép DB máy thu trên M5, READ ONLY
     hg1_dem_cloud: "node _acceptance/hang-gia-tren-trang-tin/probes/do-cloud.mjs"   # hang-gia-tren-trang-tin E11 — sau triển khai, chỉ đọc (status: not-run)
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
     ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"

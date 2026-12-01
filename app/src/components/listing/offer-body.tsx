@@ -13,7 +13,7 @@ import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
 import { OfferContact } from "./offer-contact";
-import { OfferDealBlock } from "./offer-deal";
+import { OfferDealBlock, rankReason } from "./offer-deal";
 
 const wardHrefOf = (o: PublicOfferDetail) =>
   o.market && !o.atMarketLevel ? `${o.market.path}/${slugifyName(o.ward.name)}` : null;
@@ -59,6 +59,7 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
               )}
             </div>
             <OfferDealBlock offer={o} />
+            {!o.deal && o.rank && <p className="text-muted-foreground text-sm">{rankReason(o.rank)}</p>}
           </FramePanel>
         </Frame>
         <Frame spacing="default" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">

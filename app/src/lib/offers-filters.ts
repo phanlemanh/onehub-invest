@@ -119,6 +119,14 @@ export type PublicOffer = {
   projectName?: string | null;
 };
 
+/**
+ * Câu hạng giá trên Trang tin (HG1): dòng duy nhất của bảng hạng cho tin (cấp do pipeline/sql/422 chọn). `pct` là mức dưới trung
+ * vị đã làm tròn một chữ số (dương = thấp hơn, âm = cao hơn); `groupName` là tên dự án (cấp dự án) hay tên phường (cấp phường).
+ */
+export type OfferRank = { cap: "du_an" | "phuong"; n: number; groupName: string; pct: number };
+/** Trần lệch so với trung vị: quá mức này (hai chiều) không hiện câu — cùng trần 50% của nhãn «Giá tốt» (CG7). */
+export const OFFER_RANK_MAX_PCT = OFFER_DEAL_MAX_PCT;
+
 export type OfferWard = { id: string; name: string; n: number };
 
 // Số quá cỡ (kể cả gõ nhầm thêm số 0) bỏ qua như chữ: Postgres báo lỗi nếu vượt kiểu cột, cả trang đổ theo.
