@@ -96,7 +96,7 @@ không chạy theo hồ sơ: E12
   run_id: minted-ten-du-an-tren-tin-E7-r2
   exit_code: 0
   baseline: n-a
-  verifier: scripts/verify-ui-check.sh
+  verifier: config:dev_server.start   # tác tử chấm lái trình duyệt trên bản dev của worktree (:3456); bản tổng hợp ghi tên script không có trong kho — sửa nhãn theo tiền lệ CG7
   verified_at: 2026-12-01T17:56:06Z
   screenshot: evidence/E7-step1.png
   observed: |
