@@ -11,13 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
-import { dealHang, dealTheoVai, getDealsToa, getHangToa } from "@/lib/deals";
-import { cauHangToa, type DealChiTiet } from "@/lib/deals-chi-tiet";
+import { dealHang, dealTheoVai } from "@/lib/deals";
+import { getDealsToa } from "@/lib/deals-toa";
+import { cauHangToa, type DealChiTiet, type HangToa } from "@/lib/deals-chi-tiet";
 import { loadPendingUnitMatches } from "@/lib/ops/review-cho-ghep";
 
-/** Khối hạng cấp toà / phân khu của một căn (ST-can-hang-toa, ST-can-hang-lui); tin không có dòng → không hiện gì. */
-export async function KhoiHangToa({ offerId, d }: { offerId: string; d: Pick<DealChiTiet, "propertyType"> }) {
-  const h = await getHangToa(offerId);
+/**
+ * Khối hạng cấp toà / phân khu của một căn (ST-can-hang-toa, ST-can-hang-lui); tin không có dòng → không hiện gì. Nhận dữ liệu đã đọc
+ * (getHangToa ở trang) — khối tự tải sẽ treo lượt dựng đồng bộ của trang một căn (ca OD1-AC-9).
+ */
+export function KhoiHangToa({ h, d }: { h: HangToa | null; d: Pick<DealChiTiet, "propertyType"> }) {
   if (!h) return null;
   const tieuDe = h.cap === "phan_khu" ? "Hạng cấp phân khu" : h.cap === "toa" ? "Hạng cấp toà" : "Hạng cấp toà chưa có";
   const href = h.cap === "toa" && h.buildingKey ? `/ops/deals?building=${encodeURIComponent(h.buildingKey)}`
@@ -54,7 +57,7 @@ function LocTang({ building, subzone, floor }: { building: string | null; subzon
       {building && <input type="hidden" name="building" value={building} />}
       {subzone && <input type="hidden" name="subzone" value={subzone} />}
       <label htmlFor="loc-tang" className="text-muted-foreground text-sm">Dải tầng</label>
-      <Input id="loc-tang" name="floor" defaultValue={floor ?? ""} placeholder="vd 10-20" className="w-32" inputMode="numeric" />
+      <Input id="loc-tang" name="floor" defaultValue={floor ?? ""} placeholder="10-20" className="w-32" inputMode="numeric" />
       <Button type="submit" variant="outline">Lọc</Button>
       {floor && (
         <Button variant="ghost" nativeButton={false}

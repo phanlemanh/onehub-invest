@@ -102,9 +102,10 @@ toa_link AS MATERIALIZED (SELECT offer_id FROM offer_building WHERE status = 'ga
 gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),
 truc_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')),
 -- Có hạng cấp toà (CG11 `gia-tot-cap-toa`, đích MS3 (A)): tin có điểm hạng cấp toà HOẶC phân khu trong bảng riêng offer_price_rank_toa
--- (147) và còn dòng gắn toà/vùng của bộ ghép toà — cùng tập lọc với ô «tin căn hộ S03 có toà hoặc phân khu». DB chưa áp 147 (hay chưa có
--- offer_building) thì bộ chạy thay dòng này bằng CTE rỗng (hangToaKhiCoBang, pipeline/lib/than-600.mjs).
-hang_toa_link AS MATERIALIZED (SELECT r.offer_id FROM offer_price_rank_toa r JOIN offer_building b ON b.offer_id = r.offer_id WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'),
+-- (147) và còn dòng gắn toà/vùng của bộ ghép toà — cùng tập lọc với ô «tin căn hộ S03 có toà hoặc phân khu». Tệp để CTE RỖNG: bộ chạy
+-- làm tươi (hangToaKhiCoBang, pipeline/lib/than-600.mjs) thay bằng dòng đọc bảng khi DB có 147 và offer_building — nơi khác chạy tệp
+-- (lược đồ tạm của test, DB chưa áp 147) giữ ô bằng 0 mà không cần biết bảng mới.
+hang_toa_link AS (SELECT NULL::text AS offer_id WHERE false),
 muc AS (
   SELECT o.offer_id,
          EXISTS (SELECT 1 FROM property_offers po JOIN cum c ON c.property_id = po.property_id

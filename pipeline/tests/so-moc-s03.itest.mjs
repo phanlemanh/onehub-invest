@@ -753,8 +753,13 @@ async function kiemHangToa(sql = SQL600) {
 test("CG11-AC-5 building_ranked đếm tin S03 căn hộ gắn toà/vùng có điểm hạng toà hoặc phân khu, sáu ô viết trước", { timeout: 180_000 }, async () => {
   await kiemHangToa();
 });
+/** Đột biến lên dòng THẬT của bộ chạy rồi cấy thẳng vào 600 (thay dòng rỗng), để bộ chạy không thay lại. */
+async function sqlHangToaDoi(tu, thanh) {
+  const { DONG_HANG_TOA_RONG, DONG_HANG_TOA_THAT } = await import("../lib/than-600.mjs");
+  return doi(SQL600, DONG_HANG_TOA_RONG, doi(DONG_HANG_TOA_THAT, tu, thanh));
+}
 test("CG11-AC-5 đột biến chỉ đếm cap = 'toa' thì ô phân khu đỏ", { timeout: 180_000 }, async () => {
-  await assert.rejects(() => kiemHangToa(doi(SQL600, "WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'", "WHERE r.hang_pct IS NOT NULL AND b.status = 'gan' AND r.cap = 'toa'")),
+  await assert.rejects(async () => kiemHangToa(await sqlHangToaDoi("WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'", "WHERE r.hang_pct IS NOT NULL AND b.status = 'gan' AND r.cap = 'toa'")),
     /building_ranked ô «căn hộ gan\/vung, hạng phân khu có điểm»: mong 1, thấy 0/);
 });
 test("CG11-AC-5 đột biến bỏ lọc căn hộ thì ô shophouse đỏ", { timeout: 180_000 }, async () => {
@@ -763,7 +768,7 @@ test("CG11-AC-5 đột biến bỏ lọc căn hộ thì ô shophouse đỏ", { t
 });
 test("CG11-AC-5 project_ranked không đổi khi có hay không có bảng 147; DB chưa áp 147 thì building_ranked = 0, không lỗi", { timeout: 120_000 }, async () => {
   const { DONG_HANG_TOA } = await import("../lib/than-600.mjs");
-  assert.ok(DONG_HANG_TOA.test(SQL600), "CG11-AC-5: bộ chạy không còn dò được dòng nối Có hạng cấp toà");
+  assert.ok(DONG_HANG_TOA.test(SQL600), "CG11-AC-5: 600 không còn dòng rỗng «Có hạng cấp toà» cho bộ chạy thay");
   const ds = [...O_HANG_TOA.map(([, o]) => o), { duAn: true, cap: "du_an" }, { duAn: true, cap: "phan_khu" }];
   await donSach();
   for (const o of ds) await tin(o);

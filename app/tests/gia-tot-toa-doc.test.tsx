@@ -16,7 +16,7 @@ process.env.DATABASE_URL ??= process.env.CI ? "postgres://oneinvest:oneinvest@lo
 const nap = async () => ({
   fx: await ngoai("../../pipeline/scripts/gia-tot-toa-fixture.itest.mjs"),
   xep: (await ngoai("../../pipeline/xep-hang-gia.mjs")).xepHangGia as (c: pg.Client, o?: object) => Promise<unknown>,
-  deals: await import("../src/lib/deals"),
+  deals: { ...(await import("../src/lib/deals")), ...(await import("../src/lib/deals-toa")) },
   pool: (await import("../src/lib/db")).pool,
 });
 let m: Awaited<ReturnType<typeof nap>>;
