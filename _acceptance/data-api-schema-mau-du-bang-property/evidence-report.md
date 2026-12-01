@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cb243b9558535a610bf8c8a623f8c9f29a513f55
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: data-api-schema-mau-du-bang-property
@@ -142,3 +142,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 2: toàn bộ sáu eval và các lệnh suite đều đạt; verdict PASS. Chi tiết round 1 không có trong dữ liệu giao cho lượt này.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
