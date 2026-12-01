@@ -2,8 +2,10 @@
 // (default_transaction_read_only=on). Hai phép so, mười ô năm thị trường × Bán, Cho thuê:
 //  (1) dòng toà: Trang tin (getPublicOffer + offerFacts thật) của MỌI tin có chữ toà theo câu đếm độc lập probes/dem-toa.sql
 //      phải có dòng «Toà · theo tin đăng»; một mẫu cố định 500 tin không chữ toà mỗi ô phải không có.
-//  (2) thị trường trên thẻ: duyệt mọi trang danh sách (getPublicOffers, ranks) của ô, đếm thẻ mang marketName, so số tin hiện
-//      được ở khu dưới thị trường của câu đếm độc lập.
+//  (2) thị trường trên thẻ: tên thị trường là hàm của khu, nên với mỗi (phường, loại tin) của ô hỏi loader thật một lần
+//      (getPublicOffers, ranks, lọc đúng phường, limit 1) và đối chiếu marketName với tên đầy đủ của thị trường tổ tiên theo câu
+//      đếm độc lập; số thẻ có thị trường = tổng số tin của các phường mà loader trả đúng tên. So số tin hiện được ở khu dưới
+//      thị trường của câu đếm độc lập. (Duyệt mọi trang theo offset tốn hàng giờ trên bản chép — đo 01/12.)
 // Đối chứng đỏ trong cùng lệnh: câu đếm toà KHÔNG trim (block_raw <> '') phải lệch ít nhất một ô (có chữ toà toàn dấu cách).
 // Thoát 0 chỉ khi lệch 0 mọi ô, tổng toà > 0 và tổng thẻ có thị trường > 0.
 import { readFileSync } from "node:fs"
@@ -29,7 +31,16 @@ const THI_TRUONG = ["vn-hanoi", "vn-hcmc", "vn-da-nang", "vn-hai-phong", "vn-hun
 const LOAI = ["sale", "rent_lt"]
 const MAU = 500
 const tap = (await doc.query(readFileSync(join(import.meta.dirname, "dem-toa.sql"), "utf8"))).rows as
-  { offer_id: string; kind: string; region_type: string; market: string | null; toa: string | null }[]
+  { offer_id: string; kind: string; region_type: string; market: string | null; toa: string | null; area_id: string }[]
+const tenTT = new Map((await doc.query(`SELECT id, name FROM areas WHERE region_type = 'market'`)).rows.map((r) => [r.id as string, r.name as string]))
+async function song<T>(xs: T[], n: number, f: (x: T) => Promise<void>) {
+  let i = 0
+  await Promise.all(Array.from({ length: n }, async () => { while (i < xs.length) await f(xs[i++]) }))
+}
+const coDong = async (id: string) => {
+  const d = await offers.getPublicOffer(id)
+  return d !== null && body.offerFacts(d).some((f: { label: string }) => f.label === offers.OFFER_BLOCK_LABEL)
+}
 const khongTrim = new Set((await doc.query(`SELECT offer_id FROM sale_offers WHERE block_raw <> ''`)).rows.map((r) => r.offer_id as string))
 
 const loi: string[] = []
@@ -41,23 +52,19 @@ for (const m of THI_TRUONG) {
     const cua = tap.filter((r) => r.market === m && r.kind === k)
     const coToa = cua.filter((r) => r.toa !== null)
     let dongToa = 0
-    for (const r of coToa) {
-      const d = await offers.getPublicOffer(r.offer_id)
-      if (d && body.offerFacts(d).some((f: { label: string }) => f.label === offers.OFFER_BLOCK_LABEL)) dongToa++
-    }
+    await song(coToa, 4, async (r) => { if (await coDong(r.offer_id)) dongToa++ })
     const mau = cua.filter((r) => r.toa === null).sort((a, b) => a.offer_id.localeCompare(b.offer_id)).slice(0, MAU)
     let mauSai = 0
-    for (const r of mau) {
-      const d = await offers.getPublicOffer(r.offer_id)
-      if (d && body.offerFacts(d).some((f: { label: string }) => f.label === offers.OFFER_BLOCK_LABEL)) mauSai++
-    }
+    await song(mau, 4, async (r) => { if (await coDong(r.offer_id)) mauSai++ })
+    const phuong = new Map<string, number>()
+    for (const r of cua) if (r.region_type !== "market") phuong.set(r.area_id, (phuong.get(r.area_id) ?? 0) + 1)
     let theTT = 0
-    for (let trang = 1; ; trang++) {
-      const f = offers.parseOfferFilters(new URLSearchParams(`kind=${k}&limit=${offers.OFFERS_MAX_LIMIT}&offset=${(trang - 1) * offers.OFFERS_MAX_LIMIT}`))
+    await song([...phuong], 4, async ([ward, n]) => {
+      const f = offers.parseOfferFilters(new URLSearchParams(`kind=${k}&ward=${encodeURIComponent(ward)}&limit=1`))
       const { rows } = await offers.getPublicOffers(m, f, true)
-      theTT += rows.filter((r: { marketName?: string | null }) => r.marketName).length
-      if (rows.length < offers.OFFERS_MAX_LIMIT) break
-    }
+      if (rows[0]?.marketName === tenTT.get(m)) theTT += n
+      else if (rows[0]) loi.push(`${o}: phường ${ward} marketName «${rows[0].marketName}» ≠ «${tenTT.get(m)}»`)
+    })
     const kvTT = cua.filter((r) => r.region_type !== "market").length
     console.log(`${m} | ${k} | ${dongToa} | ${coToa.length} | ${mauSai}/${mau.length} | ${theTT} | ${kvTT}`)
     if (dongToa !== coToa.length) loi.push(`${o}: dòng toà ${dongToa} ≠ đếm độc lập ${coToa.length}`)
