@@ -38,10 +38,12 @@ và `traKhoa(k)`. `chayLuot` gọi nó; test gọi thẳng nó để xen kẽ t�
   dời — `ino` khác `ino` lúc xét nghĩa là giữa lúc xét và lúc dời đã có lượt khác tạo khoá MỚI: trả nó về chỗ bằng
   `linkSync` (không đè) rồi nhường. Đúng khoá cũ → xoá bản dời, `openSync("wx")` lại (EEXIST lần này → nhường).
 - **Trả khoá**: chỉ xoá khi `ino` của tệp khoá hiện tại bằng `ino` mình giữ; khác → để nguyên (khoá của lượt khác).
-- **Lỗi khoá không phải EEXIST** (Hỏi-1, khuyến nghị): lượt VẪN chạy, không khoá; dòng đầu
-  `canh-bao: LỖI KHOÁ <code> — chạy không khoá`; mã thoát 5 khi lượt không có mã nặng hơn (3, 4). Lý do: mục tiêu của bộ
-  đẩy là không câm; trùng gửi khi hai lượt cùng chạy không khoá đã có lưới khử trùng thứ hai là danh sách issue đang mở
-  trên kho. Lối khác: dừng lượt, thoát 5, không gửi — không trùng, nhưng mỗi lượt câm tới khi người sửa quyền.
+- **Lỗi khoá không phải EEXIST** (quyết định thiết kế, GS phán 01/12, yêu cầu P3-238): lượt VẪN chạy, không khoá; dòng đầu
+  `canh-bao: LỖI KHOÁ <code> — chạy không khoá`; mã thoát 5 khi lượt không có mã nặng hơn (3, 4). Lỗi khoá thành một điều kiện
+  có tên `khoa-luot-hong` trong bảng điều kiện (`dieu-kien.mjs` nhận tín hiệu `khoaLuot: { loi: <code> | null }`), đi qua sổ
+  việc, khuôn soạn đóng (thêm một dòng khuôn cho mã lỗi, chỉ chữ in hoa và số — không đường dẫn) và soát tầng A như mọi điều
+  kiện VH1: mở đúng một issue, khử trùng theo khoá, đóng sau hai lượt liền lấy được khoá. Lý do: dừng lượt là câm đúng lúc máy
+  đang hỏng; chạy trùng đã có khử trùng theo tên điều kiện. «Đã có lượt khác» (EEXIST còn mới) vẫn nhường, không đỏ.
 - **Ghi trạng thái hỏng** (ca thư mục cha là tệp): `luot` bắt lỗi của `ghiTrangThai`, thêm dòng
   `canh-bao: LỖI GHI TRẠNG THÁI <code>`, mã 5 — không để lượt chết vì ngoại lệ sau khi đã gửi.
 - Mã thoát mới khai trong chú thích đầu tệp: `5 khoá lượt hỏng (vẫn chạy không khoá)`.

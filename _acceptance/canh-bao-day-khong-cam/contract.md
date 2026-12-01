@@ -26,13 +26,16 @@ When chạy một lượt,
 Then thư mục được tạo, sổ `gh` giả có đúng một lời gọi mở khoá s03, tệp trạng thái được ghi, thoát 0, và không dòng nào chứa
 «lượt trước còn chạy».
 
-### AC-2 — Lỗi khoá không phải «đang có lượt khác» thì nói ra và vẫn gửi
-Given khoá lượt không mở được vì lý do khác tệp khoá đã có — (a) thư mục cha của tệp trạng thái là một TỆP (ENOTDIR),
+### AC-2 — Lỗi khoá không phải «đang có lượt khác»: chạy không khoá và báo thành điều kiện có tên
+Given khoá lượt không mở được vì lý do khác tệp khoá đã có — (a) một đoạn của đường tệp trạng thái là TỆP (ENOTDIR),
 (b) thư mục trạng thái chỉ đọc (EACCES) — và một điều kiện đỏ (s03),
-When chạy một lượt,
-Then dòng đầu là `canh-bao: LỖI KHOÁ <mã lỗi hệ thống> — chạy không khoá`; điều kiện vẫn được xét và đúng một lời gọi mở khoá
-s03 được gửi; tệp trạng thái không ghi được (cả hai ca) thì có thêm dòng `canh-bao: LỖI GHI TRẠNG THÁI <mã lỗi>` thay vì lượt
-chết vì ngoại lệ; mã thoát là 5; không dòng nào chứa «lượt trước còn chạy».
+When chạy một lượt, rồi lượt thứ hai cùng lỗi, rồi khoá lành lại hai lượt liền,
+Then lượt lỗi: dòng đầu là `canh-bao: LỖI KHOÁ <mã lỗi hệ thống> — chạy không khoá`; điều kiện s03 vẫn được xét và gửi; điều
+kiện có tên `khoa-luot-hong` đỏ và mở đúng một issue khoá `khoa-luot-hong`, nội dung theo khuôn đóng chỉ mang tên điều kiện,
+giờ và mã lỗi (không đường dẫn); tệp trạng thái không ghi được thì có thêm dòng `canh-bao: LỖI GHI TRẠNG THÁI <mã lỗi>`
+thay vì lượt chết vì ngoại lệ; mã thoát 5; không dòng nào chứa «lượt trước còn chạy». Lượt lỗi thứ hai: 0 lời gọi mở mới
+(khử trùng của VH1). Khoá lành hai lượt liền: issue `khoa-luot-hong` đóng theo luật hồi hai lượt của VH1. Lượt nhường vì
+«đã có lượt khác» (AC-3) không bao giờ làm `khoa-luot-hong` đỏ.
 
 ### AC-3 — Khoá còn mới của lượt khác: nhường, không đụng khoá
 Given tệp khoá của lượt khác, tuổi dưới 15 phút,
@@ -68,6 +71,7 @@ Ba trục, liệt trực tiếp (không gian nhỏ, đếm được từ đoạn
 - Trục A — thư mục trạng thái: có [AC-3, AC-4, AC-5, AC-6] · thiếu, tạo được [AC-1] · không tạo / không ghi được [AC-2]
 - Trục B — tệp khoá lúc vào lượt: không có [AC-1, AC-5b] · có, dưới 15′ [AC-3, AC-4 biên 14′59″] · có, từ 15′ [AC-4, AC-5a]
 - Trục C — lỗi mở khoá: EEXIST [AC-3, AC-5] · ENOENT (thiếu thư mục) [AC-1] · ENOTDIR, EACCES [AC-2]
+- Trục E — điều kiện `khoa-luot-hong`: mở [AC-2] · lặp không mở trùng [AC-2] · hồi đóng [AC-2] · không đỏ khi nhường [AC-2]
 - Trục D — vòng đời khoá: lấy [AC-1, AC-4] · nhường [AC-3, AC-5] · trả của mình [AC-4] · không trả của người [AC-6]
 - Hồi quy: hành vi cũ của VH1 [AC-7]
 - Thước CE: mỗi ô có ≥ 1 AC. `[CE chưa kiểm chứng]` ô EROFS, ENOSPC: không dựng được trong thư mục tạm, cùng nhánh mã với
@@ -81,6 +85,10 @@ Ba trục, liệt trực tiếp (không gian nhỏ, đếm được từ đoạn
 - Báo động cho chính mã thoát 5 (ai đọc log launchd) — thuộc VH1b khi cài lịch.
 
 ## Notes
+
+- Quyết định thiết kế (GS phán 01/12, yêu cầu P3-238): lỗi khoá khác «đã có lượt khác» thì lượt vẫn chạy không khoá và báo
+  chính lỗi khoá thành điều kiện có tên `khoa-luot-hong`; dừng lượt là câm đúng lúc máy đang hỏng, chạy trùng đã có khử trùng
+  theo tên điều kiện. «Đã có lượt khác» vẫn nhường như cũ.
 
 - Ngoài-2 và Ngoài-6 của VH1 (trùng gửi khi hai lượt sát nhau) cùng gốc với Ngoài-13 và hết theo AC-5; dòng Known limits của
   chúng ở VH1 giữ nguyên (hồ sơ VH1 đã ký).
