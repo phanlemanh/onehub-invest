@@ -63,6 +63,14 @@ _Avoid_: giỏ hàng
 - Code: phát biểu `UniversalPropertySubId` · `UniversalPropertyId` (`universal_property_id`) · `subzone_node_id` · `project_node_id` · `area_id` trên tin; view `offer_building` (`status` `gan` · `xung_dot`, một tin một nơi gắn) · RESO: UPI + SubdivisionName / ComplexName + City
 _Avoid_: mức khớp
 
+**Chỉ tới tỉnh**: Tin có khu vực nhưng khu ấy là tỉnh/thành, chưa xuống xã/phường. Không tính là có phường, không tính là đủ trường lõi trên Dòng chảy dữ liệu (DF7); là một ô «chưa gắn» của phân bố mức gắn, cạnh «Chưa có khu vực».
+- Code: `areas.region_type = 'market'` trên `sale_offers.area_id`; ô `chi_tinh` của dòng `do1-muc-gan` · Slug URL: —
+_Avoid_: có phường (khi khu là tỉnh)
+
+**Tỉ lệ cộng dồn**: Phần trăm tin của một ô gắn tới một mức hoặc sâu hơn (vd «Dự án trở xuống» gồm dự án, phân khu, toà, trục, căn). Cảnh báo mức gắn so tỉ lệ này với trung bình 7 ngày, nên tin đi sâu hơn không làm tụt.
+- Code: `congDon` (`pipeline/lib/muc-gan.mjs`) · Slug URL: —
+_Avoid_: tỉ lệ mức sâu nhất (khi nói về cảnh báo)
+
 **Trạng thái dự án**: Huy hiệu vòng đời cạnh nhãn «Dự án»: «Sắp mở bán» · «Đang mở bán» · «Đã bàn giao». URL, tìm kiếm và bộ lọc không đổi theo trạng thái (mục 39).
 - Code: phát biểu trên nút dự án · RESO: DevelopmentStatus + extension SalesStatus, HandoverDate
 _Avoid_: tình trạng dự án
