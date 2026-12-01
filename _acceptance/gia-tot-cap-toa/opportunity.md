@@ -3,10 +3,10 @@ schema_version: 1
 slug: gia-tot-cap-toa
 feature: Người vận hành thấy tin gắn được toà xếp hạng trong nhóm toà × loại (× số phòng ngủ) và lọc được theo dải tầng; toà chưa đủ căn thì tin lùi về phân khu, dự án và dòng ghi lý do lùi
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build        # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-01T19:00:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

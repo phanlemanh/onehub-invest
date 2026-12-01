@@ -5,7 +5,9 @@ slug: gia-tot-cap-toa
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline, ui]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-01
 design_doc: _acceptance/gia-tot-cap-toa/design.md
 ---
 
