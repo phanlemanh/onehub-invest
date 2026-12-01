@@ -188,9 +188,13 @@ test("API1-AC-1 sáu khoá vị trí theo DD 2.1", async () => {
     assert.equal(x?.ddField, ddCuaMappings(cot), `API1 sai ddField: ${k} (mappings ${ddCuaMappings(cot)})`);
   }
   const doc = (await (await app.request("/openapi.json")).json()) as any;
-  const schemaTim = JSON.stringify(doc);
+  // Quan hệ «khoá thuộc schema Listing» — không phải «chuỗi có ở đâu đó trong tài liệu».
   const props = doc.components?.schemas?.Listing?.properties ?? {};
-  for (const k of KHOA_MOI) assert.ok(k in props || schemaTim.includes(`"${k}"`), `API1 hợp đồng thiếu khoá: ${k} (openapi)`);
+  const req: string[] = doc.components?.schemas?.Listing?.required ?? [];
+  for (const k of KHOA_MOI) {
+    assert.ok(k in props, `API1 hợp đồng thiếu khoá: ${k} (openapi components.schemas.Listing.properties)`);
+    assert.ok(req.includes(k), `API1 hợp đồng thiếu khoá: ${k} (openapi components.schemas.Listing.required)`);
+  }
   // Chiều đỏ trên bản chép.
   assert.deepEqual(soatHopDong(LISTING_KEYS.filter((x) => x.key !== "buildingName")), ["API1 hợp đồng thiếu khoá: buildingName"]);
   const doiDd = LISTING_KEYS.map((x) => (x.key === "stories" ? { ...x, ddField: "StoriesTotal" } : x));
@@ -283,6 +287,17 @@ test("API1-AC-5 lớp L2", async () => {
   const doc = (await (await app.request("/openapi.json")).json()) as any;
   assert.equal(doc.paths?.["/v1/listings"]?.["x-data-layer"], "L2");
   assert.equal(doc.paths?.["/v1/listings/{listingKey}"]?.["x-data-layer"], "L2");
-  const lien = KHOA_MOI.filter((k) => /seller|agent|phone|contact|listAgent/i.test(k));
-  assert.deepEqual(lien, [], `API1 khoá mới mang dạng liên hệ người bán: ${lien.join(",")}`);
+  // Soát trên ba nguồn thật — hợp đồng, schema openapi, phần tử API trả — không trên hằng của test.
+  const LIEN_HE = /seller|agent|phone|contact|listAgent/i;
+  const soatLienHe = (ten: string, khoa: readonly string[]) => khoa.filter((k) => LIEN_HE.test(k)).map((k) => `${ten}:${k}`);
+  const d = theoKhoa((await goi(`/v1/listings?kind=sale&market=${TT}&limit=200`)).than.data, A);
+  assert.ok(d, "API1 thiếu tin A");
+  const nguon: [string, readonly string[]][] = [
+    ["LISTING_KEYS", LISTING_KEYS.map((x) => x.key)],
+    ["openapi", Object.keys(doc.components?.schemas?.Listing?.properties ?? {})],
+    ["phần tử", Object.keys(d)],
+  ];
+  assert.deepEqual(nguon.flatMap(([t, k]) => soatLienHe(t, k)), [], "API1 Listing (L2) mang khoá liên hệ người bán");
+  // Đối chứng dương: một khoá liên hệ cấy vào bản chép của từng nguồn bị gọi tên.
+  assert.deepEqual(nguon.flatMap(([t, k]) => soatLienHe(t, [...k, "sellerPhone"])), nguon.map(([t]) => `${t}:sellerPhone`));
 });

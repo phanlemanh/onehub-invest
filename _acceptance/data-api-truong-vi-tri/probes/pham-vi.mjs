@@ -44,11 +44,29 @@ const thuoc = (g) => CHI_DOC.includes(g) || VUNG.some((re) => re.test(g.replace(
 const pLa = pathsKhai.filter((g) => !thuoc(g));
 kiem(pathsKhai.length >= 8 && pLa.length === 0, `${pathsKhai.length} paths của evals.yaml thuộc vùng hoặc chỉ-đọc${pLa.length ? ` — lạ: ${pLa.join(", ")}` : ""}`);
 
+// Quan hệ «khoá có dòng trong bảng khoá của mục #### Listing» — không phải «chuỗi có ở đâu đó trong README»
+// (README gốc đã có buildingName, subdivisionName, unitFloorLocation ở bảng Building/Property khác).
 const readme = readFileSync(path.join(ROOT, "data-api/README.md"), "utf8");
-const thieu = (s) => KHOA.filter((k) => !s.includes(k));
-kiem(thieu(readme).length === 0, `README liệt sáu khoá mới${thieu(readme).length ? ` — thiếu: ${thieu(readme).join(", ")}` : ""}`);
-const hong = thieu(readme.split("buildingName").join(""));
-kiem(hong.includes("buildingName"), `CHIEU DO README: bản chép xoá buildingName → gọi tên ${hong.join(", ")}`);
+/** Vị trí đề mục kế (cấp 1–4) sau `tu`; không có → hết tệp. */
+const deMucKe = (s, tu) => { const m = /\n#{1,4} /.exec(s.slice(tu)); return m ? tu + m.index : s.length; };
+const bangListing = (s) => {
+  const dau = s.indexOf("#### Listing");
+  if (dau < 0) return [];
+  return s.slice(dau, deMucKe(s, dau + 1)).split("\n").filter((l) => l.startsWith("| `"));
+};
+const thieu = (s) => {
+  const dong = bangListing(s).map((l) => l.split("|")[1] ?? "");
+  return KHOA.filter((k) => !dong.some((o) => o.includes(`\`${k}\``)));
+};
+kiem(thieu(readme).length === 0, `README (bảng khoá Listing) liệt sáu khoá mới${thieu(readme).length ? ` — thiếu: ${thieu(readme).join(", ")}` : ""}`);
+// Chiều đỏ: bản chép bỏ ba dòng bảng mới — ba khoá vẫn có ở bảng khác của README mà vẫn phải bị gọi tên.
+const dauL = readme.indexOf("#### Listing");
+const cuoiL = deMucKe(readme, dauL + 1);
+const laDongMoi = (l) => l.startsWith("| `") && KHOA.some((k) => l.split("|")[1]?.includes(`\`${k}\``));
+const boDongMoi = readme.slice(0, dauL) + readme.slice(dauL, cuoiL).split("\n").filter((l) => !laDongMoi(l)).join("\n") + readme.slice(cuoiL);
+const hong = thieu(boDongMoi);
+kiem(KHOA.every((k) => hong.includes(k)) && KHOA.some((k) => boDongMoi.includes(k)),
+  `CHIEU DO README: bản chép bỏ dòng bảng mới → gọi tên ${hong.join(", ")} (khoá vẫn có ở bảng khác: ${KHOA.filter((k) => boDongMoi.includes(k)).join(", ")})`);
 
 console.log(sai ? `PHAM VI FAIL ${sai}` : "PHAM VI PASS");
 process.exit(sai ? 1 : 0);

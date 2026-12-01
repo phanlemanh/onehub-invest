@@ -47,8 +47,6 @@ const KHOA_NGAN_HAN = (cot: string, p: number) => `substr(encode(hmac('S01|' || 
 /** Nguồn không bao giờ hiển thị công khai (PB7): điều kiện dựng từ danh sách ĐÃ KIỂM của sổ (PB10), không viết tay mã nào. */
 const dieuKienNguon = (ds: readonly string[]) => `o.source <> ALL(ARRAY[${ds.map((s) => `'${s}'`).join(", ")}]::text[])`;
 
-/** Cột tuỳ lược đồ của `sale_offers` (API1): trên cloud không có latitude/longitude; năm cột vị trí có thể vắng ở lược đồ cũ. */
-const COT_TUY = { latitude: "numeric", longitude: "numeric", block_raw: "text", floor_raw: "text", street_raw: "text", stories: "int", frontage_length: "numeric" } as const;
 type LopCot = { cot: ReadonlySet<string>; duAn: boolean };
 
 /**
@@ -66,7 +64,9 @@ export async function docLopCot(): Promise<LopCot> {
   return { cot: new Set<string>(rows[0]?.cot ?? []), duAn: rows[0]?.du_an === true };
 }
 
-const cotTuy = (lc: LopCot, cot: keyof typeof COT_TUY) => (lc.cot.has(cot) ? `o.${cot}` : `NULL::${COT_TUY[cot]}`);
+/** Cột tuỳ lược đồ của `sale_offers` (API1): trên cloud không có latitude/longitude; năm cột vị trí có thể vắng ở lược đồ
+ *  cũ. Vắng → NULL đúng kiểu để hai nhánh UNION ALL cùng kiểu. Tên cột ghi tại từng chỗ gọi, mỗi chỗ một dòng. */
+const cotTuy = (lc: LopCot, cot: string, kieu: "numeric" | "text" | "int") => (lc.cot.has(cot) ? `o.${cot}` : `NULL::${kieu}`);
 
 /** Hai nhánh của tập ghép, cùng tập cột. `dieuKien*` thêm điều kiện riêng từng bảng (vd tra theo khoá). */
 function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, NGUON_HIEN: string, dieuKienBan = "", dieuKienNgan = ""): string {
@@ -74,12 +74,17 @@ function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, NGUON_HIEN: string, d
   const banThue = kinds.filter((k) => k !== "rent_st");
   if (banThue.length) {
     nhanh.push(`SELECT o.offer_id AS k, o.kind, o.source, o.property_type, o.price_vnd::numeric AS gia, o.area_m2, o.price_perm2,
-              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id, ${cotTuy(lc, "latitude")} AS latitude,
-              ${cotTuy(lc, "longitude")} AS longitude, o.first_seen, o.last_seen,
+              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id,
+              ${cotTuy(lc, "latitude", "numeric")} AS latitude,
+              ${cotTuy(lc, "longitude", "numeric")} AS longitude,
+              o.first_seen, o.last_seen,
               o.confidence, o.n_reposts, NULL::text AS ten, NULL::text AS loai_cho, NULL::int AS so_khach,
               NULL::int AS dem_toi_thieu, NULL::int AS so_danh_gia, NULL::text AS lid,
-              ${cotTuy(lc, "block_raw")} AS toa, ${cotTuy(lc, "floor_raw")} AS tang, ${cotTuy(lc, "street_raw")} AS duong,
-              ${cotTuy(lc, "stories")}::int AS so_tang, ${cotTuy(lc, "frontage_length")}::numeric AS mat_tien,
+              ${cotTuy(lc, "block_raw", "text")} AS toa,
+              ${cotTuy(lc, "floor_raw", "text")} AS tang,
+              ${cotTuy(lc, "street_raw", "text")} AS duong,
+              ${cotTuy(lc, "stories", "int")}::int AS so_tang,
+              ${cotTuy(lc, "frontage_length", "numeric")}::numeric AS mat_tien,
               ${lc.duAn ? "NULLIF(btrim(hpn.name), '')" : "NULL::text"} AS du_an
          FROM sale_offers o${
            // Tên dự án: đúng câu nối CG7 (app/src/lib/offers-public.ts PROJECT_JOIN) — offer_id là khoá chính của bảng hạng.
