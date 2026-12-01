@@ -13,14 +13,14 @@ evals:
     executor: script
     cmd: config:executors.script.vt1_view
     expected: "exit 0; ma trận viết trước 9 ô trên lược đồ cấy của lượt (db-thu), mỗi ô một assert tên VT1-AC-2/<ô>: dự án theo bài, dự án theo mã S06, phân khu, toà, trục, căn, xung đột dự án, xung đột toà, toà nghỉ; kiểm muc, universal_property_id = buildings.upi, universal_property_sub_id = units.sub_id (căn) / stack_key (trục), cột mức chưa tới NULL, ca xung đột có cờ xung_dot và không có phần gắn của mức xung đột; tin trỏ toà đã nghỉ không có UPI; đếm mồ côi (UPI không có ở registry_buildings, nút không có ở asset_nodes) = 0. Fixture rút từ writer thật: phát biểu ghi qua field_assertions với rule_id thật của bộ ghép, không chèn thẳng vào view. Chiều đỏ: bản view lấy upi từ phát biểu thay vì buildings.upi (toà active) thì ô «toà nghỉ» đỏ và đếm mồ côi đỏ nêu UPI"
-    paths: [db/migrations/148_*, pipeline/scripts/gan-tin-len-cloud.test.mjs]
+    paths: [db/migrations/148_*, pipeline/tests/gan-tin-len-cloud.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: script
     cmd: config:executors.script.vt1_view
     expected: "exit 0; ca VT1-AC-3/*: một dòng mỗi toà active (toà merged/retired không có dòng); toà ba tên S03, S16, S08 ra tên S08; toà chỉ có tên S03 ra tên S03; toà có hai bí danh S08 ra bí danh cũ nhất (first_seen, rồi id) và kết quả không đổi khi đảo thứ tự chèn; toà không tên ra NULL; region_node_id = v_toa_nut_vung.region_node_id. Đối chứng quan hệ: trên cùng bộ toà cấy, tên view ra bằng tên do hàm chọn tên của data-api (properties.ts) ra cho các toà mỗi nguồn một tên; đảo thứ tự nguồn ở view thì ca đỏ nêu «tên toà lệch data-api: <khoá>»"
-    paths: [db/migrations/148_*, pipeline/scripts/gan-tin-len-cloud.test.mjs, data-api/src/routes/properties.ts]
+    paths: [db/migrations/148_*, pipeline/tests/gan-tin-len-cloud.itest.mjs, data-api/src/routes/properties.ts]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -48,7 +48,7 @@ evals:
     executor: script
     cmd: config:executors.script.vt1_ddl
     expected: "exit 0; tệp catchup áp hai lần liền lên lược đồ trống của lượt (db-thu) không lỗi; cột và kiểu của hai bảng bằng cột của hai view máy thu (đọc information_schema hai phía); không ràng buộc FOREIGN KEY; có REVOKE cho anon, authenticated; tệp không tạo quan hệ nào ngoài hai bảng (đếm pg_class trước/sau). ap.md có năm mục có tên: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Chiều đỏ: thêm một cột vào view mà không vào catchup thì ca nêu tên cột lệch"
-    paths: [docs/ops/cloud-schema-catchup-*-gan-tin.sql, db/migrations/148_*, _acceptance/gan-tin-len-cloud/ap.md, pipeline/scripts/gan-tin-ddl.test.mjs]
+    paths: [docs/ops/cloud-schema-catchup-*-gan-tin.sql, db/migrations/148_*, _acceptance/gan-tin-len-cloud/ap.md, pipeline/tests/gan-tin-ddl.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8

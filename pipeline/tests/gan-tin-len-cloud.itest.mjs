@@ -1,5 +1,5 @@
-// gan-tin-len-cloud.test.mjs — VT1: migration 148, view offer_registry_link (AC-2) và registry_buildings (AC-3); hàm đếm chung (AC-1).
-// Chạy: bash db/db-thu.sh oneinvest_suite_vt1 --chay node --test --test-concurrency=1 pipeline/scripts/gan-tin-len-cloud.test.mjs
+// gan-tin-len-cloud.itest.mjs — VT1: migration 148, view offer_registry_link (AC-2) và registry_buildings (AC-3); hàm đếm chung (AC-1).
+// Chạy: bash db/db-thu.sh oneinvest_suite_vt1 --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-len-cloud.itest.mjs
 // DB của riêng lượt (chép máy thu). Mỗi ca đổi dữ liệu trong BEGIN … ROLLBACK; phát biểu ghi qua field_assertions bằng rule_id thật
 // của bộ ghép (không chèn thẳng vào view). VT1_MIG_148 trỏ bản đột biến của migration cho lượt phá thử.
 import { strict as assert } from "node:assert";
@@ -9,10 +9,10 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 import { RULE } from "../lib/ghep-tin-truc-can.mjs";
-import { coTinAnh, demThang, demTheoMuc, soLech } from "./do-gan-tin-cloud.mjs";
+import { coTinAnh, demThang, demTheoMuc, soLech } from "../scripts/do-gan-tin-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
-if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-len-cloud.test: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
+if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-len-cloud.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const MIG = process.env.VT1_MIG_148 || new URL("../../db/migrations/148_gan_tin_len_cloud.sql", import.meta.url);
 const TEP_DATA_API = new URL("../../data-api/src/routes/properties.ts", import.meta.url);
 const SUB = "universal_property_sub_id";

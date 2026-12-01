@@ -37,13 +37,13 @@
 
 **Files:**
 - Create: `db/migrations/148_gan_tin_len_cloud.sql`
-- Test: `pipeline/scripts/gan-tin-len-cloud.test.mjs`
+- Test: `pipeline/tests/gan-tin-len-cloud.itest.mjs`
 
 **Interfaces:**
 - Produces: view `offer_registry_link(offer_id text PK-logic, muc text CHECK IN ('du_an','phan_khu','toa','truc','can') NULL khi chỉ xung đột, project_node_id bigint, project_evidence text, subzone_node_id bigint, universal_property_id text, building_key text, stack_key text, unit_floor_location text, unit_key text, universal_property_sub_id text, xung_dot boolean NOT NULL, xung_dot_muc text)`; view `registry_buildings(building_key text, universal_property_id text, region_node_id bigint, building_name text, iso_region text, catalog_tier text)`.
 
 - [ ] **Step 1: Viết test hỏng.** `before`: đọc và chạy `db/migrations/148_gan_tin_len_cloud.sql` trên `DATABASE_URL`, rồi dựng lược đồ cấy trong một giao dịch ROLLBACK cho mỗi ca: `buildings`/`stacks`/`units`/`registry_aliases`/`asset_nodes` qua INSERT thật, phát biểu qua `field_assertions` với `rule_id` của bộ ghép (`ghep-toa-cot`, `ghep-can-truc-tang`), `sale_offers` qua bảng nền của view tin sống. Chín ca `VT1-AC-2/<ô>`: `du-an-bai`, `du-an-ma-s06`, `phan-khu`, `toa`, `truc`, `can`, `xung-dot-du-an`, `xung-dot-toa`, `toa-nghi`; ca `VT1-AC-2/mo-coi` đếm `universal_property_id NOT IN (SELECT … FROM registry_buildings)` và nút không có ở `asset_nodes` = 0. Ca `VT1-AC-3/*`: `mot-dong-moi-toa-active`, `uu-tien-S08-hon-S16-S03`, `chi-S03`, `khong-ten-null`, `cung-nguon` (hai bí danh S08, chèn hai thứ tự, cùng tên cũ nhất), `vung-theo-v_toa_nut_vung`, `khop-data-api` (gọi hàm chọn tên trích ra ở Step 3 trên cùng bộ toà, so kết quả).
-- [ ] **Step 2: Chạy, thấy đỏ.** `bash db/db-thu.sh oneinvest_suite_vt1 --chay node --test --test-concurrency=1 pipeline/scripts/gan-tin-len-cloud.test.mjs` → FAIL «relation "offer_registry_link" does not exist».
+- [ ] **Step 2: Chạy, thấy đỏ.** `bash db/db-thu.sh oneinvest_suite_vt1 --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-len-cloud.itest.mjs` → FAIL «relation "offer_registry_link" does not exist».
 - [ ] **Step 3: Viết migration 148.** `offer_registry_link` = FULL JOIN theo `offer_id` của `offer_project` (status `mot_du_an` → phần dự án; `xung_dot` → cờ mức `du_an`), `offer_building` (`gan/toa` → UPI + key; `gan/vung` → `subzone_node_id`; `xung_dot` → cờ mức `toa`), `offer_unit` (`truc` → `stack_key`, `universal_property_sub_id = stack_key`; `can` → `unit_key`, `unit_floor_location = floor`, `universal_property_sub_id = units.sub_id`; `xung_dot` → cờ mức `can`), chỉ tin có trong `sale_offers`; `muc` = mức sâu nhất có phần gắn. `registry_buildings` = `buildings WHERE status='active'` JOIN `v_toa_nut_vung` + tên chọn bằng `DISTINCT ON (object_key) … ORDER BY array_position(ARRAY['S09','S08','S16','S03'], source), first_seen, id` trên `registry_aliases kind='ten' AND retired_at IS NULL`. Header theo `/new-migration`, `COMMENT ON VIEW` nêu VT1 và «chỉ đọc, sync lên cloud thành bảng».
 - [ ] **Step 4: Chạy lại, xanh;** phá thử: đổi nguồn UPI sang giá trị phát biểu (bỏ JOIN `buildings.status='active'`) → ca `toa-nghi` và `mo-coi` đỏ nêu UPI; hoàn lại.
 - [ ] **Step 5: Commit** `feat(db): VT1 migration 148 view offer_registry_link, registry_buildings (gan-tin-len-cloud)`.
@@ -54,7 +54,7 @@
 
 **Files:**
 - Create: `pipeline/scripts/do-gan-tin-cloud.mjs`
-- Test: ca `VT1-AC-1/*` thêm vào `pipeline/scripts/gan-tin-len-cloud.test.mjs`
+- Test: ca `VT1-AC-1/*` thêm vào `pipeline/tests/gan-tin-len-cloud.itest.mjs`
 
 **Interfaces:**
 - Produces: `export async function demTheoMuc(query: (sql) => Promise<rows>, { coAnh: boolean }): Promise<{ congDon: Record<Muc, number>, loaiTru: Record<Muc, number>, xungDot: number, moCoi: { upi: number, nut: number } }>` — một câu SQL dùng được cả máy thu lẫn cloud (chỉ đọc bảng/view mang tên `offer_registry_link`, `registry_buildings`, `sale_offers`, `asset_nodes`); `export async function demThang(query, { coAnh })` cùng kiểu trả về, đếm từ ba view gắn gốc (chỉ máy thu). CLI: `--chi-may-thu --doi-chieu` (E1: `REPEATABLE READ READ ONLY`, so `demTheoMuc` với `demThang`, in bảng nguồn × loại × mức, thoát 1 khi lệch; `--thu-pha` chạy ca đỏ trên bản sao view thả `status='gan'`), `--kho-doi-chieu` (Task 3), `--hai-phia` (Task 4).
@@ -92,7 +92,7 @@
 - Create: `docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql`
 - Create: `_acceptance/gan-tin-len-cloud/ap.md`
 - Modify: `pipeline/scripts/do-gan-tin-cloud.mjs` (`--hai-phia`)
-- Test: `pipeline/scripts/gan-tin-ddl.test.mjs`
+- Test: `pipeline/tests/gan-tin-ddl.itest.mjs`
 
 **Interfaces:**
 - Consumes: cột hai view (Task 1, đọc `information_schema.columns`); `demTheoMuc` (Task 2); `mgmtExec` của `sync-cloud.mjs` (chỉ `--hai-phia`).

@@ -1,6 +1,6 @@
-// gan-tin-ddl.test.mjs — VT1 gan-tin-len-cloud AC-7: tệp DDL cloud khớp hai view của 148, chỉ tạo hai bảng, không khoá ngoại,
+// gan-tin-ddl.itest.mjs — VT1 gan-tin-len-cloud AC-7: tệp DDL cloud khớp hai view của 148, chỉ tạo hai bảng, không khoá ngoại,
 // khoá quyền đọc công khai, áp lại được; ap.md đủ năm mục.
-// Chạy: bash db/db-thu.sh oneinvest_suite_vt1d --chay node --test --test-concurrency=1 pipeline/scripts/gan-tin-ddl.test.mjs
+// Chạy: bash db/db-thu.sh oneinvest_suite_vt1d --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-ddl.itest.mjs
 // Mọi ca trong BEGIN … ROLLBACK trên DB của riêng lượt; tệp catchup áp vào lược đồ tạm vt1d_<pid> (search_path), không đụng public.
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
-if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-ddl.test: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
+if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-ddl.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const MIG = readFileSync(new URL("../../db/migrations/148_gan_tin_len_cloud.sql", import.meta.url), "utf8");
 const CATCHUP = readFileSync(new URL("../../docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql", import.meta.url), "utf8");
 const AP = readFileSync(new URL("../../_acceptance/gan-tin-len-cloud/ap.md", import.meta.url), "utf8");

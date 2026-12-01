@@ -51,8 +51,7 @@
     "tests/s08-danh-muc-nap.test.mjs",
     "scripts/khop-tron.test.mjs",
     "scripts/thay-nguon-hook.test.mjs",
-    "scripts/noi-du-an-s08-lop.test.mjs",
-    "scripts/gan-tin-ddl.test.mjs"
+    "scripts/noi-du-an-s08-lop.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
@@ -135,7 +134,6 @@
     "scripts/do-gia-thue-sai.test.mjs",
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",
-    "import-s09-danh-ba.test.mjs",
-    "scripts/gan-tin-len-cloud.test.mjs"
+    "import-s09-danh-ba.test.mjs"
   ]
 }

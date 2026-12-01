@@ -11,6 +11,7 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { PROPERTY_TYPE } from "../lib/vocab.generated.mjs";
 
 export const MUC = ["du_an", "phan_khu", "toa", "truc", "can"];
 // Cộng dồn theo cột: tin «có ít nhất mức X» là tin có cột của mức X (toà có UPI, trục có stack_key…), không suy theo thứ bậc.
@@ -78,7 +79,8 @@ export function soLech(a, b, { dungSai = 0, nhan = ["máy thu", "đối chứng"
 /** Bảng nguồn × loại × mức (loại trừ) để in, chỉ số đếm. */
 export async function bangNguon(query, { coAnh, nguon = "offer_registry_link" }) {
   return query(`WITH tap AS (${tapSql({ coAnh })})
-    SELECT s.source, CASE WHEN s.property_type = 'apartment' THEN 'can_ho' WHEN s.property_type IN ('house', 'land') THEN 'nha_dat' ELSE 'khac' END AS loai,
+    SELECT s.source, CASE WHEN s.property_type = '${PROPERTY_TYPE.apartment}' THEN 'can_ho'
+                WHEN s.property_type IN ('${PROPERTY_TYPE.house}', '${PROPERTY_TYPE.land}') THEN 'nha_dat' ELSE 'khac' END AS loai,
            coalesce(l.muc, CASE WHEN l.xung_dot THEN 'chi_xung_dot' END, 'khong_gan') AS muc, count(*)::int AS n
       FROM sale_offers s JOIN tap USING (offer_id) LEFT JOIN ${nguon} l USING (offer_id)
      GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`);
