@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Bắt đầu viết mã SAU khi GT9 (`feat/bai-anh-thanh-tin-s03`) vào main; rebase nhánh lên main trước Task 1.
+- Phần chạm `pipeline/sync-cloud.mjs` (Task 3) làm SAU khi GT9 (`feat/bai-anh-thanh-tin-s03`) vào main; khi đó GỘP `origin/main` vào nhánh (merge), KHÔNG rebase, không force-push — nhánh đã đẩy, hồ sơ ghim theo sha (GS 01/12).
 - Migration số **148** (GS cấp 01/12), tên `db/migrations/148_gan_tin_len_cloud.sql`; `CREATE OR REPLACE VIEW`, chạy lại được; không sửa migration đã commit.
 - Không DDL cloud, không ghi cloud trong mọi task; test dùng exec cloud GIẢ. Lệnh đo cloud (E9) chỉ `SELECT` trong `BEGIN READ ONLY`.
 - Tầng A không rời máy: tên toà đi qua bộ che HT26 + bộ soát mọi bảng FILL như mọi bảng; không thêm ngoại lệ.
