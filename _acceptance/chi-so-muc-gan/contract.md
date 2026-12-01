@@ -5,9 +5,9 @@ slug: chi-so-muc-gan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-01
 veto_state:
 veto_opened_at:
 design_doc: docs/superpowers/specs/2026-12-01-chi-so-muc-gan-design.md
