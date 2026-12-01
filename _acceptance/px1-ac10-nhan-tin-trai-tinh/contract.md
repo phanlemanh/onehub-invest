@@ -5,7 +5,7 @@ slug: px1-ac10-nhan-tin-trai-tinh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-01T02:50:00Z
 approved_by:
@@ -52,6 +52,11 @@ bị lớp sau dời đi, cũng không gỡ tin mang nhãn trái tỉnh.
 ## Notes
 
 - Hạng T2: chỉ tệp test, không chạm `t3_paths`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Hồ sơ mới thêm mà bản đồ sản phẩm và trang lộ trình chưa vẽ lại; commit chữ ký vẽ lại cùng lượt.
+  - Ngoài-2: Bước soát phạm vi có thể báo xanh giả khi máy chấm thiếu nhánh gốc.
+  - Ngoài-3: Lớp tin có khu vực gốc trỏ vào xã danh bạ chỉ được thử bằng dữ liệu dựng tay.
+  - Ngoài-4: Điều kiện có ít nhất một tin trái tỉnh được gỡ chỉ được in ra, chưa có chốt tự động chặn.
 - Ngoài-2 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Bước soát phạm vi có thể báo xanh giả nếu máy chấm thiếu nhánh gốc, nên một thay đổi lan ra ngoài vùng cho phép có thể lọt qua mà không ai thấy. — `_acceptance/px1-ac10-nhan-tin-trai-tinh/probes/pham-vi.sh`
 - Ngoài-3 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Lớp tin có khu vực gốc trỏ vào xã danh bạ mới chỉ được thử bằng dữ liệu dựng tay, vì trên máy thu hiện chưa có tin nào thuộc loại này. Nếu sau này xuất hiện, hành vi thực có thể khác kịch bản thử. — `pipeline/scripts/nap-dvhc-cu.test.mjs`
 - Ngoài-4 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Việc có ít nhất một tin trái tỉnh được gỡ khỏi tập so chỉ thể hiện trong dòng in ra, chưa có chốt tự động chặn. Nếu lớp này về sau rỗng, bộ kiểm vẫn xanh mà không ai biết. — `_acceptance/px1-ac10-nhan-tin-trai-tinh/evals.yaml`
