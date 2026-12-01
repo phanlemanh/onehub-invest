@@ -5,7 +5,7 @@ slug: ten-du-an-tren-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-ten-du-an-tren-tin-design.md
@@ -94,3 +94,9 @@ Trục (liệt kê tay, xem dòng `descope` «bỏ coverage-scan» trong sổ):
 ## Notes
 
 - CG7 S2 đã ghi «Block» chưa đổi để dành PL37; VT0 đổi nhãn sớm, PL37 khi mở dùng lại đúng nhãn này cho chữ đọc từ bài.
+- Ngoài-1 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Người dùng vẫn thấy dòng vị trí đúng trên thẻ tin. Chỉ là một phép thử tự kiểm có thể báo «bắt được lỗi» trong khi thật ra nó không đọc được dòng vị trí, nên có thể bỏ sót một lỗi hiển thị sau này. — `app/tests/ten-du-an-tren-tin.test.tsx`
+- Ngoài-2 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Bộ kiểm tự động chưa thử hết các tổ hợp thẻ tin (ví dụ tin ở tỉnh có dự án hoặc có đường). Nếu một tổ hợp chưa thử hiện sai dòng vị trí thì chưa có gì báo trước. — `app/tests/ten-du-an-tren-tin.test.tsx`
+- Ngoài-3 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phép đo số tin trên bản chép dữ liệu hiện xanh, nhưng chưa có bằng chứng rằng nó sẽ báo đỏ nếu phần đọc dữ liệu thật bị lệch. Con số xanh có thể tin kém hơn vẻ ngoài. — `_acceptance/ten-du-an-tren-tin/probes/do-may-thu.mts`
+- Ngoài-4 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Kiểm tra chữ «Block» không còn trên trang danh sách có thể vẫn xanh cả khi trang trống hay lỗi. Trang Cho thuê cũng chưa được quét. — `app/tests/ten-du-an-tren-tin.test.tsx`
+- Ngoài-5 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phép quét tìm nhãn «Block» còn sót trong giao diện chưa được chứng minh là bắt được đúng dạng nhãn cũ, nên xanh chưa chắc là sạch. — `app/tests/ten-du-an-tren-tin.test.tsx`
+- Ngoài-7 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Việc kiểm trang không để lộ tên nguồn mới chỉ nhìn mã dạng S0x, chưa thử với tên nguồn thật. Nếu một tên nguồn thật lọt ra trang thì bộ kiểm có thể không bắt được. — `app/tests/ten-du-an-tren-tin.test.tsx`
