@@ -118,7 +118,7 @@ for (const k of cap) {
       if (res.status === 403 || res.status === 429) { ra.chan = res.status; break; }
       const j = await res.json().catch(() => null);
       ra[f] = ((j && j.data && j.data[f]) || []).map((x) => x.value);
-      await sleep(600);
+      await new Promise((r) => setTimeout(r, 600));
     }
     return ra;
   }, { proj, khu, tenCookie: CK });
