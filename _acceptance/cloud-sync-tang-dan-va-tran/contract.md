@@ -22,8 +22,8 @@ mất 1.069–1.694 s, lượt kế bắt đầu sau ~37–40′, không có tr�
 
 - AC-1 (cross-layer): Given DB của lượt đóng vai máy thu và một DB «cloud» nắn theo catalog cloud (bộ đồ thử HT47), cloud đã khớp
   máy thu sau một lượt trọn, When đổi đúng N dòng ở máy thu (thêm, sửa, cho tin nghỉ) rồi chạy một lượt tăng dần, Then staging nhận
-  đúng N dòng đổi và đúng số khoá xoá; tính lại trọn `offer_price_rank` với số liệu không đổi chỉ sinh
-  một câu cập nhật cột giờ chung, 0 dòng staging; sau tráo mọi bảng FILL trên «cloud» bằng máy thu từng dòng (so băm theo khoá), và một lượt
+  đúng N dòng đổi và đúng số khoá xoá; tính lại trọn `offer_price_rank` với số liệu không đổi (chỉ đổi
+  `computed_at`, `run_id`) sinh 0 dòng staging; đổi từ điển nguồn làm sổ hỏng và lượt kế là lượt trọn; sau tráo mọi bảng FILL trên «cloud» bằng máy thu từng dòng (so băm theo khoá), và một lượt
   tăng dần ngay sau đó trên dữ liệu không đổi nạp 0 dòng.
 - AC-2 (cross-layer): Given tin nghỉ có dòng con ở `property_offers`, `offer_price_rank` và một bảng giữ-chỗ bị bảng ngoài FILL tham
   chiếu, When lượt tăng dần chạy, Then dòng con của tin nghỉ rời «cloud» trước cha, bảng giữ-chỗ đi `ON CONFLICT … DO UPDATE` không
@@ -38,10 +38,11 @@ mất 1.069–1.694 s, lượt kế bắt đầu sau ~37–40′, không có tr�
 - AC-5 (cross-layer): Given sổ còn tốt, When tới giờ đối soát (mặc định 03:00 giờ VN, mỗi ngày một lần) hay chạy với cờ `--tron`,
   Then lượt chạy đường tráo trọn (xoá rồi chép lại như hiện nay), «cloud» bằng máy thu, sổ được dựng lại; dòng «cloud» bị sửa tay
   giữa hai lượt mà lượt tăng dần không thấy được thì lượt trọn kéo về đúng.
-- AC-6 (cross-layer): Given trần thời gian (lượt tăng dần mặc định 100 s, lượt trọn 1.500 s, đổi bằng biến môi trường), When lượt
-  vượt trần trước bước tráo, Then lượt dừng, staging của lượt bị dọn, in `SYNC FAIL [tran]` kèm pha đang chạy, thoát 1, ghi
-  `cloud-sync-swap.json` kết cục `qua-tran`; When vượt trần trong bước tráo, Then giao dịch tráo lùi trọn (cloud giữ bản trước), sổ
-  không đổi.
+- AC-6 (cross-layer): Given trần thời gian tính tới COMMIT (lượt tăng dần mặc định 100 s, lượt trọn 1.500 s, đổi bằng biến môi
+  trường) và trần riêng 45 s của leak gate sau COMMIT, When lượt vượt trần trước bước tráo, Then lượt dừng, staging của lượt bị dọn, in `SYNC FAIL [tran]` kèm pha đang chạy, thoát 1, ghi
+  `cloud-sync-swap.json` kết cục `qua-tran`; When vượt trần trong bước tráo — kể cả khi thân tráo gồm nhiều câu, mỗi câu ngắn hơn
+  phần trần còn lại mà tổng vượt — Then giao dịch tráo lùi trọn (cloud giữ bản trước), sổ không đổi; cùng thân với tổng dưới trần
+  thì COMMIT.
 - AC-7 (cross-layer): Given lượt tăng dần, When dòng sắp gửi chứa tên nguồn thật, mã S16, cột ngoài `CLOUD_ALLOW`, hay cloud có
   quyền đọc anon, hay số khoá xoá vượt 50 % số dòng sổ của một bảng, Then lượt dừng trước khi gửi như đường trọn hiện nay; leak gate
   sau tráo chạy ở mọi lượt; `kiemBangDay` vẫn chặn bảng cấm trong FILL.
@@ -53,7 +54,11 @@ mất 1.069–1.694 s, lượt kế bắt đầu sau ~37–40′, không có tr�
   được), dấu vắng hay hỏng thì chạy; mã thoát là mã hỏng đầu tiên như nay.
 - AC-10 (cross-layer): Given DB máy thu thật (chỉ đọc), When chạy lượt khô trọn rồi lượt khô tăng dần (`node pipeline/sync-cloud.mjs --kho
   --do-toc`, sổ tạm trong thư mục tạm, không ghi bảng sổ thật, không lời gọi cloud nào), Then pha đọc + che + so băm xong trong ≤ 60 s và in số dòng đổi theo bảng; lượt khô trọn (đọc + che + soát
-  toàn bộ) xong trong ≤ 120 s (hôm nay ~820 s cho cùng phần việc).
+  toàn bộ) xong trong ≤ 120 s (hôm nay ~820 s cho cùng phần việc); in thời lượng từng pha.
+- AC-11 (cross-layer): Given nhật ký `cloud-sync.log`, When chạy `node scripts/do-nhip-cloud-sync.mjs --gio 24`, Then lệnh in theo
+  kiểu lượt (tăng dần, trọn): số lượt, p50/p90 thời lượng, p50/p90 khoảng cách hai lượt xong liên tiếp, số `SYNC FAIL` theo pha;
+  thoát 1 khi p50 khoảng cách lượt tăng dần > 2′ hay p90 thời lượng tới COMMIT > trần. Đây là lệnh kiểm sau của hồ sơ áp: ngưỡng
+  2′ chỉ đạt khi có lời Hỏi-2; không có lời ấy thì ngưỡng của ô cơ hội đổi thành ≤ 15′ (sửa ô, ghi sổ), không tính hàng xong ở 2′.
 
 ## Coverage
 
@@ -80,11 +85,24 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 | Nhịp launchd | 900 s hôm nay → 120 s | — | tin lên Invest | ngoài phạm vi mã: cần lời riêng của Mạnh (Hỏi-2) |
 | Chặng trước cloud (thu, đọc gộp) | — | p50 S06 ~490′, S03 ~640′ | TT1 | ngoài phạm vi (TT2, TT3, TT5) |
 
+## Ngân sách thời gian lượt tăng dần
+
+| Pha | Ngân sách (s) | Căn cứ |
+|---|---:|---|
+| catalog + gate-pre | 17 | đo S1 11–17 |
+| đọc thô + băm + so sổ | 25 | đọc thô 5–12 (đo S1) |
+| che + soát dòng gửi | 3 | vài chục dòng |
+| stage | 10 | vài trăm KB |
+| tráo (pooler) | 20 | vài chục dòng |
+| tới COMMIT | 75 ≤ trần 100 | AC-6 |
+| leak gate | 30 (trần 45) | đo S1 24–29 |
+| cả lượt | 105 ≤ nhịp 120 | AC-11 đo sau áp |
+
 ## Đường đo
 
 - «Lượt cloud-sync chỉ chép dòng đổi kể từ lần trước»: AC-1 (bộ đồ thử), AC-10 (số dòng đổi theo bảng trên DB thật).
-- «Nhịp thật ≤ 2′ cho tin mới»: AC-10 đo phần máy thu (≤ 60 s); phần còn lại là nhịp launchd (Hỏi-2) và thời gian tráo nhỏ. Sau khi
-  áp và nạp plist: lệnh kiểm sau đọc 24 giờ nhật ký, p50/p90 thời lượng lượt tăng dần và khoảng cách hai lượt; TT1 in chặng cloud.
+- «Nhịp thật ≤ 2′ cho tin mới»: AC-11 (`do-nhip-cloud-sync.mjs`, lệnh kiểm sau của hồ sơ áp, buộc vào Hỏi-2); AC-10 đo phần máy
+  thu trước áp; TT1 in chặng cloud.
 - «Lượt quá trần thì dừng và báo»: AC-6.
 - «Bộ soát đường cloud vẫn xanh»: AC-7.
 
@@ -101,13 +119,20 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
   Khuyến nghị: build.
 - Hỏi-2 — lời riêng (dịch vụ nền): sau khi PR gộp, cho đổi `StartInterval` của `com.oneinvest.cloud-sync` từ 900 xuống 120 và nạp
   lại plist không? Khuyến nghị: có. Không cho thì mã vẫn gộp; lượt 15′ chỉ còn ~1′ thay ~19′ và chặng cloud ~15′ thay ~37′.
+- Hỏi-4 — mức lệch cloud chấp nhận được: mọi bảng đi tăng dần cộng một lượt trọn đối soát mỗi ngày lúc 03:00 VN (cloud có thể
+  lệch tối đa 24 giờ ở dòng lượt tăng dần không thấy, như sửa tay trên cloud), hay theo nguyên văn trang đợt: chỉ nhóm tin đi tăng
+  dần, bảng lớn còn lại giữ lượt trọn nhịp ~15′? Khuyến nghị: mọi bảng tăng dần + đối soát mỗi ngày (mỗi lượt ≤ 2′, không hai đường
+  chạy song song). Chọn lối kia thì AC-5 đổi giờ đối soát thành nhịp 15′ cho bảng lớn, AC-10 đo hai đường.
 - Hỏi-3 — lời riêng (ghi dữ liệu cloud): cho lượt sync tăng dần (xoá và chèn theo khoá thay vì xoá rồi chép lại trọn) chạy trên
   cloud thật sau khi PR gộp không? Cùng bảng, cùng cột, cùng bộ che và bộ soát; không DDL cloud. Khuyến nghị: có.
 
 ## Known limits
 
+- Bốn cột giờ chung (`offer_price_rank.computed_at`, `.run_id`, `listing_stats.computed_at`, `market_asset_stats.updated_at`) trên
+  cloud mang giá trị lần dòng được gửi gần nhất, làm mới trọn ở lượt đối soát; không bên đọc nào trên cloud đọc chúng (tra 01/12).
+
 ## Notes
 
 - Migration local số cần GS cấp (bảng `cloud_sync_ledger`, chỉ máy thu, không lên cloud).
 - Vùng thêm ngoài hàng: `db/migrations/<số>_cloud_sync_ledger.sql`, `pipeline/lib/che-nguoi-ban.mjs`,
-  `pipeline/sync-cloud-tang-dan-pg.test.mjs`, `scripts/thuoc-dang-den-invest.test.mjs` (ca đoạn log có hai kiểu lượt).
+  `pipeline/sync-cloud-tang-dan-pg.test.mjs`, `scripts/thuoc-dang-den-invest.test.mjs` (ca đoạn log có hai kiểu lượt), `scripts/do-nhip-cloud-sync*.mjs`.

@@ -469,6 +469,7 @@ executors:
     ht10_chan: "node --test pipeline/sync-cloud.test.mjs pipeline/scripts/sync-cloud-pii.test.mjs pipeline/scripts/soat-tang-a.test.mjs && bash db/db-thu.sh oneinvest_suite_ht10 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^HT10-AC-7' pipeline/sync-cloud-tang-dan-pg.test.mjs"   # HT10 E7
     ht10_tt1: "node --test scripts/thuoc-dang-den-invest.test.mjs pipeline/sync-cloud.test.mjs"   # HT10 E8 — khuôn dòng nhật ký TT1 đọc
     ht10_nhip: "node --test scripts/cloud-sync-nhip.test.mjs scripts/job-exit.test.mjs scripts/cloud-sync-do.test.mjs"   # HT10 E9
+    ht10_do_nhip: "node --test scripts/do-nhip-cloud-sync.test.mjs"   # HT10 E11 — lệnh đo nhịp, log thật cắt sẵn
     ht10_kho: "node pipeline/sync-cloud.mjs --kho --do-toc"   # HT10 E10 — DB máy thu chỉ đọc, không gọi cloud
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
     ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"

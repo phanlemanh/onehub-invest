@@ -101,34 +101,65 @@ giữ dòng có khoá `pk` của bảng `tbl` với băm `h`». Băm tính trên
 ### 2. Lượt tăng dần
 
 1. catalog cloud + gate-pre như nay.
-2. Đọc local trong một snapshot `REPEATABLE READ READ ONLY`, không che trong SQL.
-3. Che bằng JS: hai cột người bán của `sale_offers` dùng một hàm JS đúng nghĩa `maskedSourceExpr` (biến thể ≥ 4 ký tự trúng ở mọi
-   chỗ, ngắn hơn phải đứng riêng một từ, cụm nhiều từ so khi bỏ dấu phân tách → NULL cả giá trị); mọi ô khác che bằng `cheDong` như
-   HT26. Đếm ô bị che lấy từ chính bước này, bỏ câu `countMaskedSeller`.
-4. Băm từng dòng đã che, so với sổ: dòng mới, dòng đổi băm, khoá vắng ở local (xoá). Cột giờ chung của bảng tính lại trọn
-   (`COT_GIO_CHUNG`: `offer_price_rank.computed_at`, `offer_price_rank.run_id`, `listing_stats.computed_at`,
-   `market_asset_stats.updated_at`) không vào băm; khi giá trị chung đổi, bước tráo thêm một câu `UPDATE public.<t> SET <cột> =
-   <giá trị>` cho cả bảng. Bảng khai cột này mà local có hơn một giá trị → lượt dừng, nêu bảng (giả định gãy).
+2. Đọc local trong một snapshot `REPEATABLE READ READ ONLY`, không che trong SQL (đọc thô 22 bảng ~5–12 s).
+3. Băm từng dòng THÔ (chưa che) theo khoá, so với sổ: dòng mới, dòng đổi băm, khoá vắng ở local (xoá). Che là hàm tất định của dòng
+   thô và từ điển nguồn, nên sổ ghi thêm băm của từ điển che (`source_registry` + biến thể); từ điển đổi → sổ hỏng → lượt trọn.
+   Cột giờ chung của bảng tính lại trọn (`COT_GIO_CHUNG`: `offer_price_rank.computed_at`, `offer_price_rank.run_id`,
+   `listing_stats.computed_at`, `market_asset_stats.updated_at`) không vào băm: tính lại trọn với số liệu không đổi không sinh dòng
+   đổi. Trên cloud các cột này mang giá trị của lần dòng được gửi gần nhất, lượt trọn hằng ngày làm mới cả bảng. Không bên đọc nào
+   trên cloud đọc bốn cột này (tra `app/src`, `data-api/src` 01/12). Không cập nhật riêng bằng `UPDATE`: role `sync_swap` chỉ có
+   UPDATE trên `areas` (migration 139), cấp thêm là DDL cloud.
+4. Che CHỈ dòng sẽ gửi: hai cột người bán của `sale_offers` dùng một hàm JS đúng nghĩa `maskedSourceExpr` (biến thể ≥ 4 ký tự trúng
+   ở mọi chỗ, ngắn hơn phải đứng riêng một từ, cụm nhiều từ so khi bỏ dấu phân tách → NULL cả giá trị); mọi ô khác che bằng
+   `cheDong` như HT26. Đếm ô bị che lấy từ chính bước này; bỏ câu `countMaskedSeller`.
 5. Soát tên nguồn, S16 trên **dòng sẽ gửi**; chặn tụt tính trên số xoá (xoá > 50 % số dòng sổ của bảng → dừng như nay).
 6. Nạp staging chỉ dòng đổi + danh sách khoá xoá.
-7. Tráo trong một giao dịch (cùng khoá tư vấn `74210231`, cùng `sync_stage.swaps` chống lượt cũ đè lượt mới): theo thứ tự FK, xoá
+7. Tráo trong một giao dịch, thân tráo gói trong MỘT khối `DO` để `statement_timeout` tính trên cả thân (Postgres tính trần theo
+   từng câu khi một lời gọi chứa nhiều câu) (cùng khoá tư vấn `74210231`, cùng `sync_stage.swaps` chống lượt cũ đè lượt mới): theo thứ tự FK, xoá
    khoá vắng và khoá đổi (con trước cha), rồi chèn dòng đổi (cha trước con). Bảng giữ-chỗ (bị bảng ngoài FILL tham chiếu) dùng
    `ON CONFLICT … DO UPDATE` như nay, không xoá rồi chèn.
-8. Leak gate sau tráo như nay. Ghi sổ.
+8. Ghi sổ ngay sau COMMIT (cloud đã giữ dòng). Leak gate sau tráo như nay.
 
 Bảng con theo cha sống (`CHILD_OF_LIVE`) giữ nguyên nghĩa: tin nghỉ rời view → khoá vắng → xoá ở cloud cùng các dòng con.
 
-### 3. Lượt trọn đối soát
+### 3. Lượt trọn đối soát (Hỏi-4)
+
+Khuyến nghị, chờ Mạnh chốt ở Cổng Phạm vi: mọi bảng đi tăng dần, cộng một lượt trọn mỗi ngày; cloud có thể lệch máy thu tối đa
+24 giờ ở dòng mà lượt tăng dần không thấy (sửa tay trên cloud, sổ lệch ngầm). Lối khác theo nguyên văn trang đợt: chỉ nhóm tin
+(`sale_offers`, `sellers`, `property_offers`, `offer_price_rank`, `properties`) đi tăng dần mỗi 2′, bảng lớn còn lại giữ lượt trọn
+nhịp cũ ~15′; đổi lại mỗi lượt trọn vẫn ~400 s và hai đường chạy song song cần khoá chung.
+
 
 Một lượt trọn mỗi ngày (giờ thấp điểm, khoá `CLOUD_SYNC_TRON_GIO`, mặc định 03:00 giờ VN) và mỗi khi sổ rỗng hay hỏng: chính
 đường tráo hiện nay (xoá rồi chép lại), rồi dựng lại sổ. Lượt trọn cũng dùng che bằng JS, nên rơi từ ~1.150 s xuống ~400 s.
 
 ### 4. Trần thời gian
 
-- Lượt tăng dần: trần mặc định 100 s (`CLOUD_SYNC_TRAN_GIAY`), lượt trọn: 1.500 s (`CLOUD_SYNC_TRAN_TRON_GIAY`).
+Ngân sách lượt tăng dần (số S1 cho pha cố định, ước cho pha mới):
+
+| Pha | Ngân sách (s) | Căn cứ |
+|---|---:|---|
+| catalog + gate-pre | 17 | đo 11–17 |
+| đọc thô + băm + so sổ | 25 | đọc thô 5–12, băm ~1,15 triệu dòng |
+| che + soát dòng gửi | 3 | vài chục dòng |
+| stage | 10 | vài trăm KB qua mgmt |
+| tráo (pooler) | 20 | xoá, chèn vài chục dòng |
+| **tới COMMIT** | **75 ≤ trần 100** | |
+| leak gate sau COMMIT | 30 | đo 24–29; trần riêng 45 s |
+| **cả lượt** | **105 ≤ 120 (nhịp)** | |
+
+- Lượt tăng dần: trần mặc định 100 s tính tới COMMIT (`CLOUD_SYNC_TRAN_GIAY`), lượt trọn: 1.500 s (`CLOUD_SYNC_TRAN_TRON_GIAY`).
 - Quá trần trước khi tráo → dừng, dọn staging, `SYNC FAIL [tran]`. Quá trần trong tráo → `statement_timeout` của giao dịch tráo
   (đặt bằng phần trần còn lại) làm Postgres lùi; ghi `cloud-sync-swap.json` kết cục `qua-tran` để `push-ops-facts` đưa lên `/ops`.
+- Leak gate sau COMMIT có trần riêng 45 s; quá trần thì `SYNC FAIL [gate]` như leak gate đỏ (dữ liệu đã COMMIT, sổ vẫn ghi vì
+  cloud đã giữ dòng).
 - Mã thoát 1, dòng `JOB FAIL [cloud-sync] bước sync-cloud` như mọi lỗi.
+
+### 4b. Lệnh đo nhịp
+
+`node scripts/do-nhip-cloud-sync.mjs [--gio 24]` đọc nhật ký sync, in theo kiểu lượt: số lượt, p50/p90 thời lượng, p50/p90 khoảng
+cách giữa hai lượt xong liên tiếp, số `SYNC FAIL` theo pha. Thoát 1 khi p50 khoảng cách lượt tăng dần > 2′ hoặc p90 thời lượng >
+trần. Đây là lệnh kiểm sau của hồ sơ áp; ngưỡng 2′ chỉ đạt được khi có lời Hỏi-2.
 
 ### 5. Nhịp
 

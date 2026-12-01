@@ -40,7 +40,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.ht10_test
-    expected: "exit 0; ca HT10-AC-6/*: trần nhỏ (biến môi trường) vượt ở pha đọc → SYNC FAIL [tran] nêu pha, thoát 1, sync_stage.rows của lượt 0 dòng, cloud-sync-swap.json ket_cuc qua-tran; móc thử giữ giao dịch tráo quá phần trần còn lại → Postgres lùi, «cloud» bằng bản trước (băm), sổ không đổi"
+    expected: "exit 0; ca HT10-AC-6/*: trần nhỏ (biến môi trường) vượt ở pha đọc → SYNC FAIL [tran] nêu pha, thoát 1, sync_stage.rows của lượt 0 dòng, cloud-sync-swap.json ket_cuc qua-tran; móc thử giữ giao dịch tráo quá phần trần còn lại → Postgres lùi, «cloud» bằng bản trước (băm), sổ không đổi; thân tráo K câu ngắn, mỗi câu dưới phần trần còn lại, tổng vượt → lùi, ket_cuc qua-tran; đối chứng dương: cùng K câu tổng dưới trần → COMMIT. Chiều đỏ: bỏ khối DO (gửi nhiều câu rời) thì ca K câu đỏ vì COMMIT"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
@@ -68,6 +68,13 @@ evals:
     criterion: AC-10
     executor: script
     cmd: config:executors.script.ht10_kho
-    expected: "exit 0 trên DB máy thu, chỉ đọc, không một lời gọi cloud: lượt khô trọn (--kho --do-toc) dựng sổ tạm trong thư mục tạm (không ghi bảng sổ thật) xong ≤ 120 s; lượt khô tăng dần ngay sau trên sổ ấy xong ≤ 60 s, in số dòng đổi theo bảng và thời lượng từng pha; thoát 1 khi vượt một trong hai ngưỡng, nêu pha"
+    expected: "exit 0 trên DB máy thu, chỉ đọc, không một lời gọi cloud: lượt khô trọn (--kho --do-toc) dựng sổ tạm trong thư mục tạm (không ghi bảng sổ thật) xong ≤ 120 s; lượt khô tăng dần ngay sau trên sổ ấy xong ≤ 60 s, in số dòng đổi theo bảng và thời lượng từng pha; tính lại trọn offer_price_rank chỉ đổi computed_at, run_id không làm tăng số dòng đổi; thoát 1 khi vượt một trong hai ngưỡng, nêu pha"
     paths: [pipeline/sync-cloud.mjs, pipeline/lib/che-nguoi-ban.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ht10_do_nhip
+    expected: "exit 0; node --test scripts/do-nhip-cloud-sync.test.mjs trên đoạn log THẬT cắt từ pipeline/logs/cloud-sync.log (không soạn tay, như ca của TT1) cộng dòng kieu tang-dan sinh bằng runMain thật: số lượt, p50/p90 thời lượng và khoảng cách, SYNC FAIL theo pha khớp đếm grep độc lập; đoạn log hôm nay (lượt trọn ~37′ một lượt) → thoát 1 nêu p50 khoảng cách; đoạn lượt tăng dần cách 2′ → thoát 0. Đối chứng hai chiều trên cùng bộ đếm"
+    paths: [scripts/do-nhip-cloud-sync.mjs, scripts/do-nhip-cloud-sync.test.mjs, pipeline/sync-cloud.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
