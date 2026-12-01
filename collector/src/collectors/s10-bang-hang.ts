@@ -1,0 +1,152 @@
+/**
+ * S10 — bảng hàng (load_stock hai loại khối, trang /bang-hang/, phiên đăng nhập
+ * ego). Port từ research-local/s10-thu/.../thu-lai.js (khuôn 11/11) theo
+ * claudedp-0112-2 giai đoạn 2: collector chạy ego-browser qua subprocess, items
+ * truyền về bằng tệp JSONL, outer Collector ghi MỘT snapshot/lượt.
+ *
+ * Mã thoát bộ thu trong (ego): 0 ok · 4 mất-đăng-nhập · 5 403/429 · 6 CAPTCHA ·
+ * 1 lỗi khác. CLI ánh xạ: 4 → MAT-PHIEN (KẸT, báo Mạnh đăng nhập), 5 → CHAN-403,
+ * 6 → CAPTCHA, còn lại → LOI.
+ *
+ * Cấu hình tầng A (env local, không default trong code — luật 5):
+ *   S10_BANG_HANG_BASE — gốc trang bảng hàng (TRỌN tiền tố)
+ * Trần: S10_GIOI_HAN (số dự án tối đa/lượt; không đặt = quét hết trang).
+ * Khoá một-bộ-một-lúc: tệp trong stateDir (mtime < 30 phút = đang chạy).
+ */
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Collector, RawItem, CollectContext } from "../core/types.js";
+
+const BASE = () => process.env.S10_BANG_HANG_BASE ?? "";
+const GIOI_HAN = () => {
+  const n = Number(process.env.S10_GIOI_HAN ?? 0);
+  return n > 0 ? n : null;
+};
+const EGO_CMD = () => process.env.S10_EGO_CMD ?? "ego-browser";
+const TIMEOUT_MS = () => {
+  const n = Number(process.env.S10_TIMEOUT_MS ?? 0);
+  return n > 0 ? n : 7_200_000; // 120 phút mặc định (119 dự án × 2 khối × nhịp 8–15 s)
+};
+
+/** Bản thân script trong (chạy trong ego) — Sinh bộ lọc rộng, hai loại khối, item JSONL. */
+function sinhScriptTrong(base: string, gioiHan: number | null, outJsonl: string): string {
+  return `
+const fs = await import("node:fs/promises");
+const BASE = ${JSON.stringify(base)};
+const OUT = ${JSON.stringify(outJsonl)};
+const GIOI_HAN = ${gioiHan === null ? "null" : gioiHan};
+const task = await taskSpace("s10 bang hang lich");
+const page = task.page("p1");
+await page.goto(BASE + "/bang-hang/", { timeout: 60000 });
+await page.waitForLoadState();
+const ds = await page.evaluate(() => {
+  const map = new Map();
+  for (const a of document.querySelectorAll("a[href]")) {
+    const m = (a.getAttribute("href") || "").match(/\\/project\\/p(\\d+)(\\/|\\.html)/); if (!m) continue;
+    const id = m[1]; const t = a.textContent.trim().replace(/\\s+/g, " ");
+    if (!map.has(id) || (!map.get(id).t && t)) map.set(id, { id, t });
+  }
+  return [...map.values()];
+});
+if (GIOI_HAN) ds.length = Math.min(ds.length, GIOI_HAN);
+await fs.appendFile(OUT, JSON.stringify({ project_tree: ds.length }) + "\\n");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nghi = () => sleep(8000 + Math.floor(Math.random() * 7000));
+let dem = 0;
+for (const p of ds) {
+  if (dem % 10 === 0) {
+    const logged = await page.evaluate(() => [...document.querySelectorAll("a")].some((a) => /Đăng xuất/i.test(a.textContent)));
+    if (!logged) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-dang-nhap", id: p.id }) + "\\n"); process.exit(4); }
+  }
+  dem++;
+  const items = []; let rows = 0; const notes = []; let failed = 0;
+  for (const bt of ["177", "178"]) {
+    const params = { project_id: p.id, block_type: bt, block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" };
+    let r;
+    try { r = await page.fetch("/index.php?mod=home&sub=project&act=load_stock", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "x-requested-with": "XMLHttpRequest" }, body: new URLSearchParams(params).toString(), timeout: 180000 }); }
+    catch (e) { failed++; notes.push("bt=" + bt + " lỗi " + String(e).slice(0, 80)); await nghi(); continue; }
+    if (r.status === 403 || r.status === 429) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.status, id: p.id, bt }) + "\\n"); process.exit(5); }
+    let j = null; try { j = JSON.parse(r.body); } catch {}
+    if (!j) {
+      if (/captcha|xác minh|verify/i.test(r.body)) { await fs.appendFile(OUT, JSON.stringify({ dung: "xac-minh", id: p.id, bt }) + "\\n"); process.exit(6); }
+      failed++; notes.push("bt=" + bt + " status=" + r.status + " không phải JSON"); await nghi(); continue;
+    }
+    const html = j.html || "";
+    const n = (html.match(/class="p_row/g) || []).length;
+    items.push({ source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } });
+    await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows: n, failed, notes }) + "\\n");
+    await nghi();
+  }
+}
+await fs.appendFile(OUT, JSON.stringify({ xong: true, dem }) + "\\n");
+await task.finish({ keep: [] });
+process.exit(0);
+`;
+}
+
+/** Đọc JSONL kết quả → items + trạng thái dừng. Dòng không JSON (html trang) bỏ qua. */
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean } {
+  const raw = readFileSync(jsonlPath, "utf8");
+  const items: RawItem[] = [];
+  let dung: string | undefined, xong = false;
+  for (const l of raw.split("\n")) {
+    if (!l.trim()) continue;
+    let x: any; try { x = JSON.parse(l); } catch { continue; }
+    if (x.project_tree) continue;
+    if (x.xong) { xong = true; continue; }
+    if (x.dung) { dung = String(x.dung); continue; }
+    if (x.source && x.kind) items.push(x as RawItem);
+  }
+  return { items, dung, xong };
+}
+
+/** Khoá một-bộ-một-lúc trong stateDir — mtime < 30 phút = đang chạy. */
+function layKhoa(stateDir: string): void {
+  const f = join(stateDir, "s10-bang-hang.khoa");
+  if (existsSync(f)) {
+    const tuoiPhut = (Date.now() - statSync(f).mtimeMs) / 60000;
+    if (tuoiPhut < 30) throw new Error(`S10 đang có lượt chạy (khoá mới ${tuoiPhut.toFixed(0)} phút) — một-bộ-một-lúc`);
+  }
+  writeFileSync(f, JSON.stringify({ script: "s10-bang-hang", startedAt: new Date().toISOString() }));
+}
+function traKhoa(stateDir: string): void {
+  const f = join(stateDir, "s10-bang-hang.khoa");
+  if (existsSync(f)) unlinkSync(f);
+}
+
+export const s10BangHang: Collector = {
+  id: "s10-bang-hang",
+  description: "S10 — bảng hàng hai loại khối (ego phiên đăng nhập, một snapshot/lượt)",
+  requestsPerSecond: 1 / 11, // nhịp 8–15 s
+  async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {
+    const base = BASE();
+    if (!base.trim()) throw new Error("thiếu env S10_BANG_HANG_BASE (tầng A — cấu hình local)");
+    layKhoa(ctx.paths.stateDir);
+    const outJsonl = join(tmpdir(), `s10-bang-hang-${Date.now()}.jsonl`);
+    const script = sinhScriptTrong(base, GIOI_HAN(), outJsonl);
+    const tep = join(tmpdir(), `s10-trong-${Date.now()}.mjs`);
+    writeFileSync(tep, script);
+    ctx.log("chạy ego-browser… (timeout " + Math.round(TIMEOUT_MS() / 60000) + " phút)");
+    try {
+      const kq = spawnSync(EGO_CMD(), ["nodejs"], { input: script, timeout: TIMEOUT_MS(), encoding: "utf8", env: { ...process.env, S10_OUT_JSONL: outJsonl } });
+      const ma = kq.status ?? 1;
+      ctx.log(`bộ thu trong thoát ${ma}`);
+      const { items, dung } = docKetQua(outJsonl);
+      const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : [])];
+      if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
+      if (ma === 5) throw new Error(`CHAN-403/429: ${dung ?? ""}`);
+      if (ma === 6) throw new Error(`CAPTCHA: ${dung ?? ""}`);
+      if (ma !== 0) notes.push("lỗi bộ thu trong");
+      return {
+        items,
+        coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { load_stock: items.length }, notes },
+      };
+    } finally {
+      try { unlinkSync(tep); } catch {}
+      try { unlinkSync(outJsonl); } catch {}
+      traKhoa(ctx.paths.stateDir);
+    }
+  },
+};
