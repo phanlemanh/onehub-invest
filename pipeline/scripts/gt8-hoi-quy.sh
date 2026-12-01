@@ -26,4 +26,8 @@ if [ -n "$XOA" ]; then
   exit 1
 fi
 echo "gt8-hoi-quy: ${#TEP[@]} tệp test cũ, 0 dòng assert bị xoá so với ${GOC}"
-node --test "${TEP[@]}"
+# Tệp đối chiếu SLT-DC chạm DB máy thu bằng giao dịch dài — không chạy lẻ ở đây (luật «test đối chiếu không chạy lẻ trên máy thu»,
+# GS phán 01/12); nó chạy trong suite pipeline_that qua db-thu (E11). Năm tệp còn lại là test thuần.
+THUAN=()
+for f in "${TEP[@]}"; do [ "$f" = pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs ] || THUAN+=("$f"); done
+node --test "${THUAN[@]}"

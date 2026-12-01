@@ -70,3 +70,10 @@ evals:
     cmd: config:executors.script.gt8_hoi_quy
     paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/**", "pipeline/tests/**"]
     expected: "git diff với gốc cắt nhánh trên các tệp test S03 cũ: không dòng assert cũ nào bị xoá; node --test các tệp ấy thoát 0. Chiều đỏ: xoá một dòng assert cũ thì lệnh thoát 1 in dòng."
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/nhanh-bai-s03.mjs", "pipeline/sql/600_data_flow.sql", "pipeline/test-nua.json", "scripts/ci-bo-qua.json"]
+    expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua (gồm tệp đối chiếu SLT-DC transform-zalo-loai-tin-doi-chieu.test.mjs) chạy trên bản chép DB máy thu, `ℹ fail 0`. Eval trùng lệnh suite để lượt chấm được chờ long_running (S4 r1 BLOCKED vì quá trần 30′; GS phán 01/12)."
