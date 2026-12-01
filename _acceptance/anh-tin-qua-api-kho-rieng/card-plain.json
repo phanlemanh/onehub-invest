@@ -1,0 +1,4 @@
+{
+  "feature_plain": "API dữ liệu trả ảnh tin từ kho ảnh riêng của OneHub, không bao giờ trả đường dẫn ảnh trỏ trang nguồn. Kho ảnh riêng chưa bật (thiếu bảng ánh xạ hoặc thiếu địa chỉ gốc) thì trường ảnh để trống — hôm nay API trả 0 ảnh cho tới khi hàng AC1 dựng kho ảnh.",
+  "analyst_plain": "Mọi phép đo đều phân biệt được mã cũ với mã mới; vòng này dùng lại số so nền của vòng 1."
+}

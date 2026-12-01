@@ -6,8 +6,8 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7c7bebe76aa9cb62c9d25f997a32e70a77526b41
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: zl-ac-3-doi-chung-dung-tren-main
@@ -121,3 +121,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1, E2, E3, E4, E5 đều qua; không eval nào hỏng, không mục nào chờ người chốt.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng
