@@ -99,7 +99,7 @@ export function doNhan(goc, ham, chuDoc) {
   };
 }
 
-const laChinh =process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const laChinh = process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (laChinh) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   const goc = arg("--goc") ?? gocMacDinh();

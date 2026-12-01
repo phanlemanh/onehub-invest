@@ -51,7 +51,8 @@
     "tests/s08-danh-muc-nap.test.mjs",
     "scripts/khop-tron.test.mjs",
     "scripts/thay-nguon-hook.test.mjs",
-    "scripts/noi-du-an-s08-lop.test.mjs"
+    "scripts/noi-du-an-s08-lop.test.mjs",
+    "scripts/nhan-bai-s03.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
