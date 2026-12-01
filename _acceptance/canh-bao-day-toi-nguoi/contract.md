@@ -5,7 +5,7 @@ slug: canh-bao-day-toi-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-canh-bao-day-toi-nguoi-design.md
