@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d927e73a165c08d4ce921356b856ff93be60668d
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: ca-du-lieu-that-danh-ba-vat-the
@@ -128,3 +128,7 @@ none — mọi eval đều xác định (chạy một lần), không có eval nh
 
 Round 1: sửa sau S4 vòng 1 (AC-7 giả lập đúng trạng thái trước 088/115, AC-4c so tập theo SQL_NUT_SUA_XA). Returned to implementation.
 Round 2: E1..E5 đều xanh, mọi lệnh suite xanh, verdict PASS.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng

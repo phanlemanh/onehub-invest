@@ -1,0 +1,68 @@
+schema_version: 1
+feature_slug: chep-nguyen-db-sang-m5
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.cdm_thuan
+    expected: "exit 0; ma trận viết trước: cấu hình thiếu từng khoá trong năm khoá (VAI, M5_DIA_CHI, M5_NGUOI_DUNG, KHOA_DAY, CAU_GIAO_DIEN) → mỗi ca thoát 2 nêu đúng tên khoá; VAI=may-phat-trien → thoát 2 nêu «VAI»; địa chỉ không trên giao diện cầu (route get tiêm) → thoát 3 «cầu Thunderbolt»; mọi ca đỏ: số lời gọi dump = 0, số lời gọi ssh = 0; đối chứng dương cấu hình đủ: đối số ssh có -F /dev/null, IdentitiesOnly=yes, IdentityAgent=none, -i <KHOA_DAY> và không chứa giá trị KHOA_DUNG (cấy KHOA_DUNG khác KHOA_DAY trong cấu hình của ca)"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.cdm_itest
+    expected: "exit 0 trên DB lượt oneinvest_suite_cdm (db-thu.sh --chay): ca CDM-AC-2 — lệnh dump đếm và dump cùng ảnh chụp: một kết nối khác commit thêm một dòng sale_offers giữa lúc đếm và lúc dump, đếm trong ke.json = số dòng trong dump đã khôi phục (cả hai không thấy dòng chen); đối chứng: dump không --snapshot với cùng ghi chen thì lệch đúng 1; sửa một byte dump sau ghim → thoát khác 0 thông điệp ghim «sha256», số lời gọi ssh = 0; ke.json có sha256 = sha256 tệp, chep_luc ISO, nguon, dem với đủ bảng thường của public (so với pg_class của DB lượt)"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.cdm_itest
+    expected: "exit 0; ca CDM-AC-3 — bước nhận chạy với vai may-thu, đích oneinvest_suite_cdm_dich: sha khớp, đích có đúng đếm của ke.json, last_analyze của sale_offers khác NULL (chiều đỏ: biến thử bỏ ANALYZE thì ca nêu «chưa ANALYZE»), shobj_description của đích là JSON có chep_luc và sha256 bằng ke.json, đúng một oneinvest_suite_cdm_dich_cu sau lượt thứ hai; ma trận viết trước năm đầu vào lạ (tar có tệp thứ ba, tên tệp khác oneinvest.dump, ke.json không phải JSON, sha256 đối số ≠ sha256 trong ke.json, sha256 tệp ≠ cả hai) → năm ca thoát khác 0 thông điệp ghim «đầu vào», số lời gọi pg_restore = 0, đích còn nguyên; đối chứng dương: bản chép do lệnh đẩy tạo được nhận; ma trận tên đích bị từ chối trên vai may-thu: oneinvest, oneinvest_may_thu, postgres → mỗi ca thoát khác 0 thông điệp ghim «chỉ oneinvest_suite_», số lệnh docker exec = 0; vân tay DB oneinvest (oid, datname list) trước = sau lượt"
+    paths: [scripts/chep-db-sang-m5-nhan.sh, scripts/chep-db-sang-m5.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.cdm_itest
+    expected: "exit 0; ca CDM-AC-4 — ma trận viết trước sáu chặng lỗi (sha, nap, dem, doi-ten-giua, doi-ten-ket-noi, luong-cat) — sáu assert, mỗi ca: đích đúng tên còn, vân tay số dòng trước = sau, <đích>_moi không còn, thông điệp ghim «ĐỎ chặng <tên>»; sau ma trận: lui đổi bản cũ thành đích (vân tay = bản cũ), gọi lui lần hai đổi về (vân tay = trước lui)"
+    paths: [scripts/chep-db-sang-m5-nhan.sh, scripts/chep-db-sang-m5.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.cdm_itest
+    expected: "exit 0; ca CDM-AC-5 — một lượt xanh và một lượt đỏ ở chặng dem: sau mỗi lượt thư mục tạm của lượt (state/chep-db-sang-m5/<mã lượt>) và thư mục đến của lượt không còn; hai tệp và một thư mục cấy trước lượt trong cùng thư mục cha còn nguyên (băm trước = sau); chiều đỏ: biến thử bỏ bước dọn thì ca nêu tên thư mục còn sót"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nhan.sh, scripts/chep-db-sang-m5.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.cdm_khoa
+    expected: "exit 0 trên M5 thật qua cầu: thu-nhan chép bước nhận vào đường tạm của lượt; sha256 tệp ở đường command= và sha256 authorized_keys M5 trước = sau lượt (in cả bốn băm); bước nhận ở đường tạm với SSH_ORIGINAL_COMMAND lần lượt là mười lệnh viết trước (sh, ls /, `trang-thai; id`, `nhan $(id)`, chuỗi rỗng, `lui x`, `nhan <sha> oneinvest`, `nhan <sha> postgres`, `lui oneinvest`, `trang-thai oneinvest`) và một ca không có SSH_ORIGINAL_COMMAND → mười một ca thoát khác 0, đầu ra không chứa uid=, số lệnh docker exec của bước nhận = 0; đối chứng dương: `trang-thai` ở đường tạm thoát 0; khoá đẩy: sh, scp tới /tmp/cdm-x, -L chuyển cổng → ba ca bị từ chối, /tmp/cdm-x không tồn tại; cuối lượt đường tạm đã xoá"
+    paths: [scripts/chep-db-sang-m5-nhan.sh, scripts/chep-db-sang-m5-kiem.mjs]
+    long_running: 10
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.cdm_that
+    expected: "exit 0 dưới khoá s4: một lượt đẩy thật từ DB oneinvest máy thu tới bước nhận ở đường tạm trên M5, đích thử oneinvest_may_thu_thu; sha256 bước nhận tự tính trên byte nhận = sha256 máy thu tính trên tệp dump (in cả hai, hai phép tính độc lập); đếm từng bảng khớp (in số bảng); chep_luc đọc bằng shobj_description cách giờ lượt ≤ 2 giờ; đối chứng đỏ: cùng dump sửa một byte gửi tới bước nhận → thoát khác 0 nêu «sha256», oid đích thử trước = sau; DB oneinvest trên M5: oid trước = sau, tập datname khác ngoài đích thử trước = sau; sha256 tệp ở đường command= trước = sau; lấy mẫu pg_stat_activity máy thu mỗi 5 giây trong chặng dump: số phiên khác chờ khoá quá 30 giây = 0 (in số mẫu và thời gian chờ dài nhất); in giây từng chặng (dump, gửi, nạp, ANALYZE, đếm) và tải máy thu lúc dump; cuối lượt đích thử và đường tạm không còn"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nhan.sh, scripts/chep-db-sang-m5-kiem.mjs]
+    long_running: 75
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.cdm_tai_lieu
+    expected: "exit 0: ADR-0019 và docs/ops/hai-may.md có đủ sáu mục viết trước (lệnh đẩy, kiểm, lùi, tên đích oneinvest_may_thu, câu đọc giờ chép, giây chặng dump đo được); git grep trên mọi tệp theo dõi không thấy giá trị nào của M5_DIA_CHI, CAU_MAY_NAY, M5_NGUOI_DUNG@, M5_TEN_MAY, KHOA_DAY, KHOA_DUNG đọc từ hai-may.env; chiều đỏ: cấy một giá trị vào bản sao tạm của hai-may.md thì nêu tên tệp và khoá"
+    paths: [scripts/chep-db-sang-m5-kiem.mjs, docs/adr/0019-chep-nguyen-db-sang-m5.md, docs/ops/hai-may.md]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.cdm_thuan
+    expected: "exit 0; ca CDM-AC-9: bộ đọc ap.md đòi đủ năm mục viết trước (lenh-ap, so-chay-thu, sao-luu, cach-lui, kiem-sau) — bỏ từng mục trong bản sao tạm → năm ca nêu đúng tên mục; cai với authorized_keys giả có 0 dòng và 2 dòng khoá đẩy → thoát khác 0 nêu «authorized_keys», băm tệp giả trước = sau; cai với ap.md chưa có dòng chữ ký → thoát khác 0 nêu «chưa ký», số lời gọi ssh = 0; đối chứng dương: authorized_keys giả một dòng và ap.md đã ký → cai dựng đúng đường command= rút từ dòng đó (không viết cứng)"
+    paths: [scripts/chep-db-sang-m5-kiem.mjs, scripts/chep-db-sang-m5.test.mjs, _acceptance/chep-nguyen-db-sang-m5/ap.md]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
