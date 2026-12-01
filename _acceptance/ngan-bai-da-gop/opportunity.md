@@ -3,10 +3,10 @@ schema_version: 1
 slug: ngan-bai-da-gop
 feature: Người vận hành mở một tin S03 trên Ops và thấy tin gồm những bản chữ nào (chữ đã che SĐT, số lần đăng, nhóm, từ ngày tới ngày), khoá gom của tin, nhãn «nghi khác căn» hay «rổ», và mở bảng Gom tin S03 trên /ops/quality thấy bài/tin, bản chữ/tin theo ngày, nhóm, người
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build
+decided_by: "Mạnh «GT7 đáng; duyệt theo khuyến nghị» 01/12"
+decided_at: 2026-12-01T14:56:44Z
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

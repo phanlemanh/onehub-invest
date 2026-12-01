@@ -5,10 +5,10 @@ slug: ngan-bai-da-gop
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-01-ngan-bai-da-gop-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-01
 ---
 
 # Acceptance Contract: ngan-bai-da-gop
