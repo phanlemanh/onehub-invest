@@ -5,7 +5,7 @@ slug: slo-s02-tam-ngay-canh-bao-dem-dau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-29-slo-s02-tam-ngay-canh-bao-dem-dau-design.md
 lo_trinh_ma: HT48
 veto_state:
