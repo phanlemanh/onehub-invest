@@ -52,3 +52,6 @@ bị lớp sau dời đi, cũng không gỡ tin mang nhãn trái tỉnh.
 ## Notes
 
 - Hạng T2: chỉ tệp test, không chạm `t3_paths`.
+- Ngoài-2 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Bước soát phạm vi có thể báo xanh giả nếu máy chấm thiếu nhánh gốc, nên một thay đổi lan ra ngoài vùng cho phép có thể lọt qua mà không ai thấy. — `_acceptance/px1-ac10-nhan-tin-trai-tinh/probes/pham-vi.sh`
+- Ngoài-3 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Lớp tin có khu vực gốc trỏ vào xã danh bạ mới chỉ được thử bằng dữ liệu dựng tay, vì trên máy thu hiện chưa có tin nào thuộc loại này. Nếu sau này xuất hiện, hành vi thực có thể khác kịch bản thử. — `pipeline/scripts/nap-dvhc-cu.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Việc có ít nhất một tin trái tỉnh được gỡ khỏi tập so chỉ thể hiện trong dòng in ra, chưa có chốt tự động chặn. Nếu lớp này về sau rỗng, bộ kiểm vẫn xanh mà không ai biết. — `_acceptance/px1-ac10-nhan-tin-trai-tinh/evals.yaml`
