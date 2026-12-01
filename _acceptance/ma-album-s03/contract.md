@@ -5,7 +5,7 @@ slug: ma-album-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli, config]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-11-06
 ---
