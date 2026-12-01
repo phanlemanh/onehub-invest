@@ -1,0 +1,30 @@
+{
+  "feature_plain": "Người vận hành mở một tin S03 trên Ops thấy tin được gộp từ những bản chữ nào (đã che SĐT, mỗi bản đăng mấy lần, ở nhóm nào, từ ngày nào tới ngày nào) và khoá gom; trang Chất lượng có bảng Gom tin S03 theo ngày, nhóm, người.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ gom các bài của một tin thành bản chữ (chữ chỉ khác khoảng trắng, hoa thường hay cách gõ dấu là một bản) và liệt kê mỗi bản: số lần đăng, nhóm, ngày đầu, ngày cuối."},
+    {"id": "AC-2", "p": "Sẽ cho số đúng trên dữ liệu thật: tin nhiều bài nhất và 30 tin ngẫu nhiên khớp đếm độc lập; tin quá 20 bản chữ hiện 20 dòng và «còn N»; cách gom khớp đúng bộ đọc tin."},
+    {"id": "AC-3", "p": "Sẽ che mọi số điện thoại trong chữ bài trước khi chữ rời máy chủ, kể cả bài gốc ngăn đang hiện; giá, diện tích, mã căn giữ nguyên."},
+    {"id": "AC-4", "p": "Sẽ chỉ cho vai Vận hành xem chữ bài; vai Người xem chỉ thấy số; trên bản cloud không đọc bảng bài và báo «chỉ có ở máy thu»."},
+    {"id": "AC-5", "p": "Sẽ hiện khoá gom của tin: loại, phường, giá, diện tích, số phòng ngủ (phần thiếu hiện «?»)."},
+    {"id": "AC-6", "p": "Sẽ tính sẵn bảng Gom tin S03 ở bước làm tươi dòng chảy, khớp đếm độc lập; lên cloud chỉ số đếm, tên nhóm và tên hiển thị người đăng, tên mang tên nguồn thật bị che."},
+    {"id": "AC-7", "p": "Sẽ hiện ba bảng Gom tin S03 trên trang Chất lượng; chưa có số thì báo «Chưa tính — chờ lượt làm tươi dòng chảy»."},
+    {"id": "AC-8", "p": "Sẽ được nhìn thật trên bản đang chạy: ngăn tin và bảng Gom tin, sáng, tối và màn hẹp."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG làm nhãn «rổ» và «nghi khác căn» trong hàng này (khuyến nghị dời sang GT8, GT5 — xem Hỏi-1)."},
+    {"id": "OOS-2", "p": "KHÔNG đổi khoá gom (việc của GT5)."},
+    {"id": "OOS-3", "p": "KHÔNG đưa chữ bài lên cloud hay cổng Invest."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Ngăn tin: dữ liệu cấy (AC-1, AC-5), dữ liệu thật và tin lớn (AC-2), che SĐT (AC-3), vai và bản cloud (AC-4), nhìn thật (AC-8)."},
+    {"i": 1, "p": "Bảng Gom tin: tính sẵn và soát tầng A (AC-6), trang đọc và lúc chưa có số (AC-7), nhìn thật (AC-8)."},
+    {"i": 2, "p": "Không quét hình thái đầy đủ — trục liệt tay ở mục Coverage (sổ «bỏ coverage-scan»)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Vừa: cách gom bản chữ viết lại trong SQL có thể lệch bộ đọc tin thật (chữ Việt hai kiểu gõ dấu). Đã thêm phép so với bộ đọc thật trên 1.000 bài."},
+    {"i": 1, "p": "Vừa: hợp đồng lặng lẽ bỏ hai nhãn so với ô cơ hội. Đã thêm mục Câu hỏi (Hỏi-1) và ghi rõ hai tiêu chí phải thêm nếu anh chọn làm nhãn."},
+    {"i": 2, "p": "Vừa: phép kiểm quyền chỉ nói «không thấy», không chứng vai Vận hành thấy thật. Đã thêm đối chứng và ghim hai câu trên màn."},
+    {"i": 3, "p": "Vừa: bảng lên cloud mang tên nhóm, tên người mà bản nháp ghi «chỉ số đếm». Đã ghi đúng cột, khoá người là tên hiển thị, tên mang tên nguồn thật bị che, có ca đỏ."},
+    {"i": 4, "p": "Nhẹ: định nghĩa số điện thoại lệch giữa thiết kế và hợp đồng. Đã thống nhất, thêm ô giá viết nguyên dãy và bộ dò độc lập."}
+  ]
+}
