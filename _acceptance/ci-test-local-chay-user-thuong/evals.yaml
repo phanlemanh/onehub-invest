@@ -1,0 +1,36 @@
+schema_version: 1
+feature_slug: ci-test-local-chay-user-thuong
+# E1–E3 chạy chung ht53_ctu (scripts/ci-test-local.test.mjs). E4 chạy job app thật trên bản sạch (ht53_ci_app, docker, ~5 phút).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ht53_ctu
+    paths: [scripts/ci-test-local.mjs, scripts/ci-test-local.test.mjs]
+    expected: "exit 0; ca 'CTU-AC-1 nguoiChay' ok — ma trận bốn ô viết trước (501:20, 1001:1001, root ném 'đang chạy bằng root', thiếu uid ném 'không đọc được uid/gid') và uid:gid thật của tiến trình; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ht53_ctu
+    paths: [scripts/ci-test-local.mjs, scripts/ci-test-local.test.mjs]
+    expected: "exit 0; ca 'CTU-AC-2 lenhDocker' ok — --user trước ảnh node, HOME, mkdir trước script, mount giữ nguyên; chiều đỏ thiếu user và user 0:0 cùng ném 'phải có --user khác root'; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ht53_ctu
+    paths: [scripts/ci-test-local.mjs, scripts/ci-test-local.test.mjs]
+    expected: "exit 0; dòng '✔ CTU-AC-3 container thật' KHÔNG mang '# SKIP' (máy chấm có docker, CI không đặt) — ca đã thật sự chạy container, thư mục thử ở /tmp của container (chỗ QV-AC-5 ghi): id -u bằng uid gọi, có mốc GHI_DAU_OK, CHMOD_OK, MO_GHI_DUOC rồi BI_CHAN, tệp 0444 giữ nguyên nội dung; đối chứng container không --user in 0 và GHI_DUOC; dòng '✔ CTU-AC-3 bộ đọc kết quả' ok (thiếu mốc ghi đầu, chmod, tệp 0644 hay đọc lại thì ném KHONG DO DUOC)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht53_ci_app
+    long_running: 40
+    paths: [scripts/ci-test-local.mjs]
+    expected: "exit 0; dòng 'ok   job app: exit 0 · … · test N/M · bỏ qua 11' (không 'FAIL job app'), 'ok   job app: tập ca bỏ qua khớp scripts/ci-bo-qua.json', dòng cuối 'ci-test-local sach: PASS'; log job app (tệp .acceptance-runs/ci-test-module/local/sach-app.log mà lệnh ghi) có dòng dương '✔ QV-AC-5 zalo: việc xong → 1 dòng' (ca đã chạy và đạt) và không có '✖ QV-AC-5'; tên ca QV-AC-5 không nằm trong tập ca bỏ qua của lượt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

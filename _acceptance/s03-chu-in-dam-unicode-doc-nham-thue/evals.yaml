@@ -1,0 +1,80 @@
+schema_version: 1
+slug: s03-chu-in-dam-unicode-doc-nham-thue
+# Khoá config:executors.* thêm ở S3 (pl46_unit, pl46_ac5, pl46_hoi_quy, pl46_do_that) theo khuôn PL44.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pl46_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "Ma trận 10 câu × 5 kiểu = 50 assert, mỗi bản kiểu qua khứ hồi NFKC(kiểu) === câu thường trước khi dùng; loại, giá, PN, SĐT, nhánh Yêu cầu bằng đúng câu thường. Chiều đỏ trên cùng ma trận: đột biến bỏ bước NFKC ở đường đọc transform S03 thì ca đỏ gọi tên ô «<kiểu> × <câu>»; đột biến hàm đổi ký tự thành hàm đồng nhất thì bước khứ hồi đỏ «kiểu chưa đổi ký tự»."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pl46_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "Hai bài bán in đậm ra sale, giá 2,15 tỷ; cùng câu đọc chữ gốc ghim kết quả lỗi (thuê hoặc không giá) — đối chứng đỏ của chính lỗi."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pl46_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "Hai bài thuê in đậm ra rent_lt 8 triệu PN 2 và 5,8 triệu PN 0; đọc chữ gốc ghim không ra loại."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pl46_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "Hai câu tìm in đậm ra nguồn yeu-cau; đối chứng tin rao in đậm «nhận khách 1 nữ» ra rent_lt; đột biến bỏ NFKC thì hai câu tìm đỏ gọi tên câu."
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pl46_ac5
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.itest.mjs"]
+    expected: "Ca PL46-AC-5 chạy (pass ≥ 1, fail 0, skipped 0): pha luật cũ tái lập lỗi (bài bán in đậm là thuê — chiều đỏ gọi tên bài); pha PL46 đúng ba kết quả kiểu chữ; ba bài thường giữ offer_id, loại, giá, ít nhất một bài thường đi nhánh khoá text: (in tên nhánh); stg_zalo_posts.text không đổi byte; lần hai không đổi dòng. Đột biến khoá gom băm chữ NFKC thì ca đỏ gọi tên bài thường bị đổi offer_id."
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pl46_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/transform-fb.mjs", "pipeline/lib/vlm-anh.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "parsePost mặc định, đường S05, vlm-anh, eval-classify, yeu-cau.mjs cho bộ câu kiểu chữ ra đúng kết quả ghim trước PL46; đột biến đưa NFKC vào parsePost mặc định thì ca khoanh đỏ gọi tên đường gọi."
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.pl46_do_that
+    long_running: 90
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-chu-in-dam.mjs"]
+    expected: "Trên bản chép, lượt PL46: tin thuê có ít nhất một bài bán chữ kiểu (giá NFKC ≥ 1 tỷ) = 0, tin ORIGAMI Treo-9 chỉ còn bài thuê; bài chữ kiểu là Yêu cầu đếm bằng transform và parser NFKC lệch ≤ 2%, cả hai > 250; mọi bài ô G lúc đo (kể cả 0) không còn trong tin, ô G rỗng thì in số và căn cứ, không thoát 1; tin S03 sống tăng 40–140; offer_id tin bài thường đổi ≤ 5; tin rò PL42 và giá tốt thuê rò không tăng; in 20 tin mới (SĐT che); thoát 0. Chiều đỏ trong do-chu-in-dam.test (cùng tệp mẫu): vượt từng ngưỡng thì thoát 1 gọi tên ngưỡng; thiếu trường thì thoát 1 gọi tên trường."
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pl46_hoi_quy
+    paths: ["pipeline/transform-zalo.mjs"]
+    expected: "Test loại tin, PL42, PL43, PL44, diện tích NFKC (doc-so-m2-bi-sot) xanh và không đổi kỳ vọng so với merge-base (diff chỉ thêm dòng)."
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Nửa a bộ pipeline xanh."
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Nửa b bộ pipeline xanh."
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Bộ pipeline_that (ca pipeline trên bản chép dữ liệu thật) xanh."
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.pl46_nhanh
+    paths: ["pipeline/lib/nhanh-bai-s03.mjs", "pipeline/scripts/s03-chu-in-dam-unicode.test.mjs"]
+    expected: "Lối Thêm: nhánh nhanhBaiS03 bằng nhánh transform đọc NFKC ở 50/50 câu ma trận AC-1; dòng quyết nhánh giống nguyên văn merge-base (ghim DF6-AC-1); đột biến bỏ bọc NFKC thì ca đỏ gọi tên câu. Lối Giữ: ca kiểm dòng Known limits có số 1.565 trong contract.md."

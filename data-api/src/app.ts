@@ -13,6 +13,8 @@ import { coverageRoute } from "./routes/coverage.js";
 import { propertiesRoute } from "./routes/properties.js";
 import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./contract/property.js";
 import { auth } from "./middleware/auth.js";
+import { routeLayer } from "./middleware/route-layer.js";
+import { DATA_LAYERS, lopCuaPathOpenapi } from "./contract/route-layers.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
 export const API_VERSION = "0.2.0";
@@ -28,6 +30,8 @@ const app = new Hono();
 app.use("*", logger());
 app.use("*", cors({ origin: "*" }));
 app.use("*", auth);
+// PB12: route xử lý chưa khai lớp trong data-api/src/contract/route-layers.ts → 503 (đóng mặc định). Sau auth.
+app.use("*", routeLayer);
 
 app.onError(errorHandler);
 
@@ -42,6 +46,11 @@ app.route("/v1/coverage", coverageRoute);
 // Property = danh bạ nhà (toà, căn — UPI); KHÔNG phải resource Property của RESO (resource đó là một tin rao).
 app.route("/v1/properties", propertiesRoute);
 
+/** Gắn lớp dữ liệu vào từng path của tài liệu — đọc từ bảng route-layers.ts, không path nào ghi lớp tay (PB12). */
+function ganLop(paths: Record<string, Record<string, unknown>>) {
+  return Object.fromEntries(Object.entries(paths).map(([p, v]) => [p, { ...v, "x-data-layer": lopCuaPathOpenapi(p) }]));
+}
+
 app.get("/openapi.json", (c) => {
   return c.json({
     openapi: "3.1.0",
@@ -52,7 +61,8 @@ app.get("/openapi.json", (c) => {
       license: { name: "MIT" },
     },
     servers: [{ url: `http://localhost:${process.env.PORT ?? 3001}` }],
-    paths: {
+    "x-data-layers": DATA_LAYERS,
+    paths: ganLop({
       "/health": { get: { summary: "Health check", responses: { 200: { description: "OK" } } } },
       "/v1/markets": { get: { summary: "List markets (id, name, countryCode, listingCount), most listings first", responses: { 200: { description: "Market list" } } } },
       "/v1/markets/{id}": { get: { summary: "One market (id, name, countryCode, listingCount)", responses: { 200: { description: "Market" }, 404: { description: "Not found" } } } },
@@ -65,7 +75,7 @@ app.get("/openapi.json", (c) => {
       "/v1/properties/lookup": { get: { summary: "Property: look up ONE unit by ?project=&building=&unitNumber= the caller already knows", responses: { 200: { description: "Zero or one unit" } } } },
       "/v1/properties/{universalPropertyId}": { get: { summary: "Property: one building by UniversalPropertyId", responses: { 200: { description: "Building" } } } },
       "/v1/properties/{universalPropertyId}/units/{unitKey}": { get: { summary: "Property: one unit by its opaque unitKey", responses: { 200: { description: "Unit" } } } },
-    },
+    }),
     components: {
       schemas: {
         // Sinh từ data-api/src/contract/property.ts — nguồn duy nhất của khoá phần tử Property.

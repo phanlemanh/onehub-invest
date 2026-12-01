@@ -1,0 +1,67 @@
+schema_version: 1
+slug: s03-loc-gia-thue-sai
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pl44_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.test.mjs"]
+    expected: "Ba câu «XtrY» trước dấu ra 5,3 · 6,5 · 7,5 triệu; ba đối chứng ghim giá trị; đột biến trả đuôi cũ (?![\\d.,]) thì ca «6tr5,» đỏ gọi tên câu."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pl44_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.test.mjs"]
+    expected: "Ba câu «NtỷYYY» có chữ sau ra 1,48 · 1,98 · 2,62 tỷ; ba đối chứng ghim giá trị; đột biến trả n\\b thì ca «1tỷ480 Nội» đỏ gọi tên câu."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pl44_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.test.mjs"]
+    expected: "Ba tin bán đọc nhầm ra lý do thue-tren-100-trieu; tám đối chứng ghim kết quả; đột biến bỏ điều kiện «không N tr/tháng» thì các đối chứng có tháng trên 100 triệu («biệt thự 120 triệu/tháng», «shophouse 200tr/thang») đỏ gọi tên câu."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pl44_unit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.test.mjs"]
+    expected: "Ba câu tìm ra yeu-cau, hai đối chứng ra rent_lt; đột biến bỏ phần loại «nhận/ưu tiên» thì đối chứng đỏ gọi tên câu."
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pl44_ac5
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/s03-loc-gia-thue-sai.itest.mjs"]
+    expected: "Ca PL44-AC-5 chạy (pass ≥ 1, fail 0, skipped 0): pha luật PL43 tái lập lỗi (chiều đỏ gọi tên bài); pha PL44 đúng bốn kết quả; lần hai không đổi."
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pl44_do_that
+    long_running: 90
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-gia-thue-sai.mjs"]
+    expected: "Trên bản chép, lượt PL44: tin thuê giá > 100 triệu, < 1 tỷ không tháng = 0; tin rò ≤ 90; giá tốt thuê rò ≤ 17; tin S03 giảm ≤ 80 so với lượt PL43; in tin đổi giá, giá tốt thuê hai lượt, 20 tin rời kho; thoát 0. Chiều đỏ trong do-gia-thue-sai.test: vượt từng ngưỡng thì thoát 1 gọi tên ngưỡng."
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pl44_hoi_quy
+    paths: ["pipeline/transform-zalo.mjs"]
+    expected: "Test loại tin, PL42, PL43 xanh và không đổi kỳ vọng so với edb8a9cb9 (diff chỉ thêm dòng)."
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Nửa a bộ pipeline xanh."
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Nửa b bộ pipeline xanh."
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/**"]
+    expected: "Bộ pipeline_that (các ca pipeline chạy trên bản chép dữ liệu thật) xanh."
