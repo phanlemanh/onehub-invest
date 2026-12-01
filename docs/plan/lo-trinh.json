@@ -4176,6 +4176,30 @@
     },
     {
       "dung_tren": [
+        "DA14"
+      ],
+      "dot": "danh-ba-du-an-0811",
+      "nhom": "l05-doc-toa-tang-can",
+      "ma": "DA14b",
+      "slug": "bac-b1-chi-khu-cap-phuong",
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "cau_giao": "Bậc B1 «đủ trường lõi» của thang bậc dữ liệu và cờ area_id của CORE_SQL trong DO1 chỉ nhận khu cấp phường; tin chỉ tới tỉnh hay thành phố xếp B0",
+      "bat_khi": "Tin chỉ gắn tới tỉnh/thành không còn được tính đủ trường lõi ở bậc dữ liệu và ở Dòng chảy; số tin B1 trước và sau khớp đếm SQL độc lập; migration mới thay hàm cũ, không sửa migration đã commit",
+      "vi_sao": "Hỏi-1 ở Cổng Phạm vi DA14 (Mạnh duyệt tách 01/12): phần B1 cần migration nên tách khỏi DA14; gánh nốt việc của DF7 (Cổng Đáng 09/11).",
+      "vung": [
+        "db/migrations",
+        "pipeline/do-hang-ngay.mjs",
+        "pipeline/sql/610_data_level.sql"
+      ],
+      "ghi_chu": "Migration 146 (sổ số GS 01/12) thay offer_core_complete (056) và data_level_units() (087/105). T3 vì đổi hàm bậc dữ liệu dùng chung; áp lên DB máy thu theo hồ sơ áp sau gộp. Cổng Đáng: dùng ô của DF7 (Mạnh duyệt 09/11).",
+      "phu": [
+        "DA14b"
+      ]
+    },
+    {
+      "dung_tren": [
         "PX1"
       ],
       "dot": "danh-ba-du-an-toan-dien-0911",
