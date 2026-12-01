@@ -5,7 +5,7 @@ slug: gop-nguoi-dang-va-nguoi-mang-so-s06
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [db, pipeline]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-gop-nguoi-dang-va-nguoi-mang-so-s06-design.md
