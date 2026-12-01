@@ -2,7 +2,7 @@
 // tính bằng CHÍNH các hàm của transform — không chép luật sang SQL (parsePost là regex JS, \b chỉ ASCII):
 //   - `anh-da-ghep`  bài chỉ-ảnh mà PL28 gán vào một tin S03 (`baiAnhCuaTin` của transform-media.mjs);
 //   - `anh-chua-ghep` bài chỉ-ảnh còn lại (`laChiAnh` của lib/gop-anh.mjs);
-//   - `yeu-cau`      bài có chữ, parsePost không ra loại và `laYeuCau` đúng — đúng nhánh `yeu-cau` của suyLoai;
+//   - `yeu-cau`      bài tìm theo `nhanBaiS03` (GT8, Hỏi-2: bài tìm có loại cũng là Yêu cầu) — đúng bước nhãn của transform;
 //   - `ro`, `quang-cao` (GT8) bài rổ hàng, bảng giá quảng cáo theo `nhanBaiS03` — transform không cho chúng thành tin.
 // Bài khác không có dòng. «Đọc được» (bài trong post_ids của tin) do 600 tự đếm và THẮNG mọi nhánh ở đây, nên tin đọc từ
 // lượt transform cũ vẫn là tin. Kết quả nạp vào bảng TẠM `flow_s03_branch` của phiên và bật `oneinvest.flow_branch`;
@@ -10,8 +10,8 @@
 import { baiAnhCuaTin } from "../transform-media.mjs";
 import { LUAT_PL44, chuDocS03, laYeuCau as laYeuCauGoc, nhanBaiS03, parsePost as parsePostGoc } from "../transform-zalo.mjs";
 
-// PL43, PL44: nhánh data-flow tính bằng đúng luật của transform S03 (mặc định của parsePost/laYeuCau là luật cũ). Bọc ở đây để dòng
-// quyết nhánh dưới giữ nguyên văn (app/tests/data-flow-bai-chi-anh.test.tsx DF6-AC-1 đột biến đúng chuỗi ấy).
+// PL43, PL44: luật Yêu cầu cũ (parsePost không ra loại + laYeuCau) giữ ở đây CHỈ để đột biến DF6-AC-1
+// (app/tests/data-flow-bai-chi-anh.test.tsx) thay dòng quyết nhánh bằng luật cũ; từ GT8 nhánh dùng nhanBaiS03.
 const parsePost = (text) => parsePostGoc(text, { luat: LUAT_PL44 });
 const laYeuCau = (text) => laYeuCauGoc(text, LUAT_PL44);
 import { laChiAnh } from "./gop-anh.mjs";
@@ -35,7 +35,7 @@ export function nhanhCuaBai(bai, daGhep, { nhanBai = nhanBaiS03 } = {}) {
   const nhan = bai.text == null ? null : nhanBai(bai.text);
   if (nhan === "ro") return NHANH.ro;
   if (nhan === "quang-cao") return NHANH.quangCao;
-  if (!parsePost(bai.text ?? "").kind && laYeuCau(bai.text)) return NHANH.yeuCau;
+  if (nhan === "tim") return NHANH.yeuCau;
   return null;
 }
 
