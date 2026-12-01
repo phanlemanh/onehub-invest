@@ -459,6 +459,8 @@ executors:
     pl43_ac4: "set -o pipefail; cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl43 --chay node --test --test-name-pattern 'PL43-AC-4' scripts/s03-thu-lai-tin-roi-oan.itest.mjs 2>&1 | awk '{print > \"/dev/stderr\"} /^ℹ pass /{p=$3} /^ℹ fail /{f=$3} /^ℹ skipped /{s=$3} END{exit !(p>=1 && f==0 && s==0)}'"
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
+    cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
+    cg19_ac2: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-2 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E2
   script:
     cg7_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/can-gia-tot-tren-invest/probes/do-may-thu.mts"   # can-gia-tot-tren-invest E10 — bản chép DB máy thu trên M5, giao dịch chỉ đọc: số trên công tắc (loader thật) so với probes/dem-gia-tot.sql, năm thị trường × Bán, Cho thuê
     cg7_dem_cloud: "node _acceptance/can-gia-tot-tren-invest/probes/do-cloud.mjs"   # can-gia-tot-tren-invest E16 — sau triển khai: số bóc từ trang Invest thật so với dem-gia-tot.sql chạy chỉ đọc trên cloud (status: not-run trong lượt chấm)
@@ -1325,6 +1327,9 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    cg19_khop_khoa: "app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts --sau"   # deals-cloud-tai-cham E3 (DB máy thu, chỉ đọc)
+    cg19_do_cloud: "app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts"   # deals-cloud-tai-cham E4 (cloud chỉ đọc)
+    cg19_chi_doc: "test -z \"$(git diff --name-only $(git merge-base HEAD origin/main) -- db/migrations)\" && app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts --chi-doc"   # deals-cloud-tai-cham E5
   design:                                            # app/ là web UI
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.

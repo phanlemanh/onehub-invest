@@ -4,7 +4,7 @@
  *
  * Mặc định (E4): ba lượt mỗi tab (Bán, Cho thuê); mỗi lượt gửi EXPLAIN ANALYZE đọc nhẹ và cây vị trí SONG SONG như trang làm,
  *   đo thời gian tường của cặp; mọi cặp < 5000 ms. Danh sách cũ có bảng hạng (dealsSql coBang) và câu tra một tin < 1000 ms.
- *   Số căn của câu cũ (deals.ts ở merge-base) và câu mới đếm trong CÙNG một câu SELECT (một snapshot) bằng nhau mỗi tab.
+ *   Số căn của câu cũ (deals.ts ở điểm cắt nhánh ghim a4d90ceab) và câu mới đếm trong CÙNG một câu SELECT (một snapshot) bằng nhau mỗi tab.
  * --chi-doc (E5): KHÔNG gửi lệnh ghi nào lên cloud. (1) Đọc `SHOW transaction_read_only` qua `boc()` trên cloud → phải 'on'.
  *   (2) Thử chặn ghi trên DB máy thu (giao dịch ROLLBACK) bằng cùng `boc()`: CREATE TEMP TABLE bị từ chối «read-only
  *   transaction»; đối chứng dương: cùng lệnh không bọc chạy được.
@@ -76,8 +76,10 @@ async function chiDoc(): Promise<number> {
 type Sql = (o?: Record<string, unknown>) => string;
 
 async function doTocDo(): Promise<number> {
-  const base = execFileSync("git", ["-C", goc, "merge-base", "HEAD", "origin/main"], { encoding: "utf8" }).trim();
+  // Điểm cắt nhánh GHIM (phát hiện S4 vòng 1): merge-base tính lại sau khi nhánh vào main sẽ là câu mới — so câu mới với chính nó.
+  const base = "a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51";
   const chuCu = execFileSync("git", ["-C", goc, "show", `${base}:app/src/lib/deals.ts`], { encoding: "utf8" });
+  if (!chuCu.includes("FROM property_offers po WHERE po.offer_id =")) { console.error("do-cloud-sau: bản cũ không còn câu con cũ — sai sha gốc"); process.exit(2); }
   writeFileSync(TEP_CU, chuCu);
   try {
     const cu = (await import(pathToFileURL(TEP_CU).href)) as Record<string, Sql>;

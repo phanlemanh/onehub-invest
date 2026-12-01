@@ -9,6 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import pg from "pg";
+import { execFileSync } from "node:child_process";
+
+import { boQuaTrongSuiteChung } from "./helpers/suite-chung";
 
 const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href);
 const nap = async () => ({
@@ -33,13 +36,28 @@ async function qua<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Bản chép lib/deals.ts thay đúng một đoạn (đột biến); trả module của bản chép. */
-async function banChep(tu: string, thanh: string) {
-  const goc = readFileSync(join(import.meta.dirname, "../src/lib/deals.ts"), "utf8");
+async function banChep(tu: string, thanh: string, them: [string, string][] = []) {
+  let goc = readFileSync(join(import.meta.dirname, "../src/lib/deals.ts"), "utf8");
+  for (const [a, b] of them) { assert.ok(goc.includes(a), `đột biến không áp được: ${a}`); goc = goc.replaceAll(a, b); }
   assert.ok(goc.includes(tu), `đột biến không áp được: ${tu}`);
   const lib = join(import.meta.dirname, "../src/lib");
   const nha = mkdtempSync(join(tmpdir(), "cg19-dot-bien-"));
   const tep = join(nha, "deals.ts");
   writeFileSync(tep, goc.replaceAll(tu, thanh).replace(/from "\.\/([\w./-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(lib, `${ten}.ts`)).href}"`));
+  return { mod: (await import(pathToFileURL(tep).href)) as typeof m.deals, don: () => rmSync(nha, { recursive: true, force: true }) };
+}
+
+/** Điểm cắt nhánh của CG19 (merge-base với main lúc làm hàng) — GHIM, không tính lại: sau khi nhánh vào main thì merge-base
+ *  mới đã chứa câu mới và phép so «như trước» sẽ so câu mới với chính nó (phát hiện S4 vòng 1). */
+const GOC_CG19 = "a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51";
+/** Module lib/deals.ts ở điểm cắt nhánh — bản «trước» để so danh sách, so_tin, thứ tự, crumb. */
+async function banTruoc() {
+  const goc = execFileSync("git", ["show", `${GOC_CG19}:app/src/lib/deals.ts`], { cwd: import.meta.dirname, encoding: "utf8" });
+  assert.ok(goc.includes("FROM property_offers po WHERE po.offer_id ="), "bản trước phải còn câu con cũ — sai sha gốc");
+  const lib = join(import.meta.dirname, "../src/lib");
+  const nha = mkdtempSync(join(tmpdir(), "cg19-truoc-"));
+  const tep = join(nha, "deals.ts");
+  writeFileSync(tep, goc.replace(/from "\.\/([\w./-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(lib, `${ten}.ts`)).href}"`));
   return { mod: (await import(pathToFileURL(tep).href)) as typeof m.deals, don: () => rmSync(nha, { recursive: true, force: true }) };
 }
 
@@ -178,26 +196,80 @@ test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã ti
   }
 });
 
-test("CG19-AC-2 danh sách, số tin của căn và crumb trang một căn đúng kỳ vọng viết trước", async () => {
+// Hai ca dưới giả định DB của lượt CHỈ có fixture (cụm dùng một lần, executor cg19_ac2). Bộ chung `npm test` chạy trên bản chép
+// dữ liệu thật — số căn, thứ tự, mã tin lạ chen vào — nên bỏ qua ở đó và chạy riêng qua executor (hồ sơ app-test-chap-chon-e4b-sap).
+const RIENG = { skip: boQuaTrongSuiteChung("cg19_ac2") };
+
+test("CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước", RIENG, async () => {
   const ky = await khoaKyVong();
-  const ban = await qua(() => m.deals.getDealsTrang({ location: null, project: null, type: null, kind: "sale", tab: "all", page: 1, size: 100 }));
-  assert.ok(ban, "đối chứng: có bảng hạng");
-  // Căn s-1 + s-2 là MỘT dòng, so_tin = 2 (khi cả hai đều có nhãn); tin s-0 đứng một căn riêng.
-  const { rows: coNhan } = await c.query(`SELECT offer_id FROM offer_price_rank WHERE kind = 'sale' AND nhan IS NOT NULL AND duoi_trung_vi_pct BETWEEN 5 AND 50
-    UNION SELECT offer_id FROM offer_inferred_price_range WHERE kind = 'sale' AND nhan = 'gia-tot-suy-ra' AND duoi_trung_vi_pct BETWEEN 5 AND 50`);
-  const canKy = new Set(coNhan.map((r) => ky.get(r.offer_id)));
-  assert.equal(ban!.trang.tong, canKy.size, `CG19-AC-2 số căn Bán: kỳ vọng ${canKy.size}, nhận ${ban!.trang.tong}`);
-  const canCuaDong = ban!.rows.map((d) => ky.get(d.offerId));
-  assert.equal(new Set(canCuaDong).size, canCuaDong.length, "CG19-AC-2 hai dòng cùng một căn");
-  for (const id of ["s-0", "s-1", "sr-1"]) {
-    if (!coNhan.some((r) => r.offer_id === id)) continue;
-    const t = await qua(() => m.deals.trangCuaCan(id));
-    assert.ok(t, `CG19-AC-2 crumb ${id}: không tìm thấy căn`);
-    assert.equal(ky.get(t!.can), ky.get(id), `CG19-AC-2 crumb ${id}: về căn ${ky.get(t!.can)}, kỳ vọng ${ky.get(id)}`);
-  }
+  const { mod: truoc, don } = await banTruoc();
+  try {
+    for (const [kind, kindDb] of [["sale", "sale"], ["rent", "rent_lt"]] as const) {
+      const tham: Parameters<typeof m.deals.getDealsTrang>[0] = { location: null, project: null, type: null, kind, tab: "all", page: 1, size: 100 };
+      const moi = await qua(() => m.deals.getDealsTrang(tham));
+      const cu = await qua(() => truoc.getDealsTrang(tham));
+      assert.ok(moi && cu, `đối chứng: có bảng hạng ${kind}`);
+      assert.ok(moi!.rows.length > 0, `đối chứng: danh sách ${kind} có dòng`);
+      // Như trước: số căn, từng dòng (mã đại diện, so_tin, mọi trường) và thứ tự.
+      assert.equal(moi!.trang.tong, cu!.trang.tong, `CG19-AC-2 số căn ${kind}: trước ${cu!.trang.tong}, nhận ${moi!.trang.tong}`);
+      assert.deepEqual(moi!.rows.map((d) => [d.offerId, d.soTin]), cu!.rows.map((d) => [d.offerId, d.soTin]), `CG19-AC-2 thứ tự, mã đại diện, so_tin ${kind} lệch bản trước`);
+      assert.deepEqual(moi!.rows, cu!.rows, `CG19-AC-2 dòng ${kind} lệch bản trước`);
+      // Kỳ vọng viết trước: mỗi căn một dòng; số căn = số khoá căn của tin có nhãn trong khoảng.
+      const canCuaDong = moi!.rows.map((d) => ky.get(d.offerId));
+      assert.equal(new Set(canCuaDong).size, canCuaDong.length, `CG19-AC-2 ${kind}: hai dòng cùng một căn`);
+      const { rows: coNhan } = await c.query(`SELECT offer_id FROM offer_price_rank WHERE kind = $1 AND nhan IS NOT NULL AND duoi_trung_vi_pct BETWEEN 5 AND 50
+        UNION SELECT offer_id FROM offer_inferred_price_range WHERE kind = $1 AND nhan = 'gia-tot-suy-ra' AND duoi_trung_vi_pct BETWEEN 5 AND 50`, [kindDb]);
+      assert.equal(moi!.trang.tong, new Set(coNhan.map((r) => ky.get(r.offer_id))).size, `CG19-AC-2 số căn ${kind} lệch số khoá căn của tin có nhãn`);
+    }
+    // Viết trước: s-1 và s-2 cùng MỘT căn → một dòng so_tin = 2; s-0 một căn riêng; s-3 chưa gắn căn → căn của chính nó.
+    const ban = (await qua(() => m.deals.getDealsTrang({ location: null, project: null, type: null, kind: "sale", tab: "all", page: 1, size: 100 })))!;
+    const dongCan = (id: string) => ban.rows.filter((d) => ky.get(d.offerId) === ky.get(id));
+    assert.equal(dongCan("s-1").length, 1, "CG19-AC-2 căn s-1+s-2: phải đúng một dòng");
+    assert.equal(dongCan("s-1")[0].soTin, 2, "CG19-AC-2 căn s-1+s-2: so_tin phải là 2");
+    assert.equal(dongCan("s-0")[0]?.soTin, 1, "CG19-AC-2 căn của s-0: so_tin phải là 1");
+    assert.equal(ky.get("s-3"), "s-3", "CG19-AC-2 s-3 chưa gắn căn: khoá là chính mã tin");
+    // Crumb: mọi tin ca hứa đều có nhãn (không bỏ qua lặng) và trangCuaCan ra đúng {kind, page, can} như bản trước.
+    const cheo = ["s-0", "s-1", "s-2", "s-3", "sr-1", "r-0", "r-1"];
+    for (const id of cheo) {
+      const tMoi = await qua(() => m.deals.trangCuaCan(id));
+      const tCu = await qua(() => truoc.trangCuaCan(id));
+      assert.ok(tMoi, `CG19-AC-2 crumb ${id}: tin không có nhãn hay không tìm thấy căn — fixture phải cho tin này có nhãn`);
+      assert.deepEqual(tMoi, tCu, `CG19-AC-2 crumb ${id}: {kind, page, can} lệch bản trước`);
+      assert.equal(ky.get(tMoi!.can), ky.get(id), `CG19-AC-2 crumb ${id}: về căn ${ky.get(tMoi!.can)}, kỳ vọng ${ky.get(id)}`);
+      assert.equal(tMoi!.kind, id.startsWith("r-") ? "rent" : "sale", `CG19-AC-2 crumb ${id}: kind`);
+    }
+  } finally { don(); }
 });
 
-test("CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận", async () => {
+test("CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ", async () => {
+  // Cả hai lối gom khoá căn: NOI_KHOA_CAN (theo bảng) và NOI_KHOA_CAN_TAP (theo tập tin của đọc nhẹ).
+  const MIN = "min(property_id)::text AS pid FROM property_offers GROUP BY offer_id";
+  const MIN_TAP = "min(po.property_id)::text AS pid FROM property_offers po";
+  const { mod: dotBien, don } = await banChep(MIN, MIN.replace("min(", "max("), [[MIN_TAP, MIN_TAP.replace("min(", "max(")]]);
+  await c.query("BEGIN");
+  try {
+    await khongChiMuc(); // gỡ cả UNIQUE (offer_id) của 098 — cloud chép bảng không mang ràng buộc này
+    const { rows: tap } = await c.query(tinCua(m.deals.dealsNheSql({ cloud: true })), ["sale", 5, null]);
+    const tin = tap.find((r) => r.can_key === r.offer_id && /^s-\d+$/.test(r.offer_id))?.offer_id as string | undefined;
+    assert.ok(tin, "đối chứng: fixture có tin bán có nhãn chưa gắn căn");
+    const p1 = String(await m.fx.can(c, [tin]));
+    const p2 = String(await m.fx.can(c, [tin]));
+    assert.notEqual(p1, p2, "đối chứng: hai căn khác nhau");
+    const ky = (await khoaKyVong()).get(tin)!;
+    assert.equal(ky, String(Math.min(Number(p1), Number(p2))), "đối chứng: SQL viết riêng lấy căn nhỏ nhất (bigserial, so số)");
+    const khoaCua = async (d: typeof m.deals) =>
+      (await c.query(tinCua(d.dealsNheSql({ cloud: true })), ["sale", 5, null])).rows.find((r) => r.offer_id === tin)?.can_key;
+    assert.equal(await khoaCua(m.deals), ky, `CG19-AC-2 tin ${tin} gắn hai căn: khoá kỳ vọng ${ky}`);
+    const { rows: mot } = await c.query(m.deals.khoaCanTinSql(), [tin]);
+    assert.equal(mot[0]?.can_key, ky, `CG19-AC-2 crumb tin ${tin} gắn hai căn: khoá kỳ vọng ${ky}`);
+    // Chiều đỏ: đột biến lấy căn lớn nhất → thước thấy lệch.
+    const sai = await khoaCua(dotBien);
+    assert.notEqual(sai, ky, "phá thử: đột biến min→max phải làm khoá lệch");
+    assert.throws(() => assert.equal(sai, ky, `CG19-AC-2 tin ${tin}: khoá kỳ vọng ${ky}, nhận ${sai}`), /CG19-AC-2 tin s-\d+: khoá kỳ vọng \d+, nhận \d+/);
+  } finally { await c.query("ROLLBACK"); don(); }
+});
+
+test("CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận", RIENG, async () => {
   const { mod, don } = await banChep("coalesce(pk.pid, t0.offer_id) AS can_key", "pk.pid AS can_key");
   try {
     const ky = await khoaKyVong();
