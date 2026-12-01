@@ -1335,7 +1335,7 @@ executors:
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
     # ro-quang-cao-ngoai-so-tin (GT8) — chỉ thêm
     gt8_audit: "node pipeline/scripts/do-nhan-bai-audit.mjs --kiem"   # ro-quang-cao-ngoai-so-tin E2 — tập audit 10/11 ở research-local của máy thu
-    gt8_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_db --chay node scripts/do-ro-quang-cao-db.mjs --kiem"   # ro-quang-cao-ngoai-so-tin E4, E5
+    gt8_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_db --chay node scripts/do-ro-quang-cao-db.mjs --kiem --ghi-evidence"   # ro-quang-cao-ngoai-so-tin E4, E5
     gt8_hoi_quy: "bash pipeline/scripts/gt8-hoi-quy.sh"   # ro-quang-cao-ngoai-so-tin E10
   design:                                            # app/ là web UI
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
