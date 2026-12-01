@@ -5,7 +5,7 @@ slug: ca-du-lieu-that-danh-ba-vat-the
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [script]
-status: machine-cleared
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-11-27T20:54:19Z
 approved_by:
