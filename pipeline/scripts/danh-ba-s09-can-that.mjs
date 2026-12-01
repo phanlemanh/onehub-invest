@@ -9,6 +9,7 @@
 //     --bo-phan <p>   bỏ một phần khỏi phép cộng (ma_hong|toa_chua_noi|toa_chua_tron|trung_khoa|bi_danh|duc_moi|cho_the) → nêu phần thiếu
 //     --tach-loai-het xoá mọi dấu tách «.» «_» trong mã căn của stg bản chép trước khi dựng → ngưỡng «mã hỏng»
 //     --lech-tang     sau khi dựng, dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 → «sai khớp»
+//     --mau-qua-tran  coi câu mau_cap như quá trần → ô «mẫu năm khuôn đo được» phải đỏ, KẾT không đạt (GS 02/12)
 //     --xoa-mot-the   sau khi dựng, xoá một thẻ căn lệch trong bản chép → ô «thẻ căn lệch (một thẻ mỗi toà)»
 //   --giu-db          E11: dựng DB GIỮ LẠI oneinvest_s09canui từ bản mẫu, chạy trọn lượt trên đó, không xoá — để mở app ở cổng riêng
 //                     chụp /ops/registry. Xoá sau khi chụp: bash db/db-thu.sh oneinvest_s09canui --xoa
@@ -48,7 +49,7 @@ const pt = (x) => `${(x * 100).toFixed(2)}%`;
 const DB_GIU = "oneinvest_s09canui";
 const DEM = co("--dem");
 const DO_CHAM = co("--do-cham");
-const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--xoa-mot-the"].filter(co);
+const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--xoa-mot-the", "--mau-qua-tran"].filter(co);
 if (DEM && (co("--giu-db") || DOT_BIEN.length || arg("--bo-phan"))) {
   console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --bo-phan"); process.exit(2);
 }
@@ -433,15 +434,26 @@ async function doPhan() {
 }
 
 // ---- Mẫu năm khuôn mã: cặp S09 → căn có S16, đối chiếu mã S16 gốc và tầng gốc S16 (nguồn độc lập với khoá khớp) ----
+// Câu theo tập (GS 02/12, dò M5 @bc0d3c9d1: câu cũ quá 300 s sau khi bước đúc mới ghi bí danh S09 cho mọi căn mới — 213.879 căn): bí
+// danh S16 gom một lần (min = «ORDER BY value LIMIT 1» của câu tương quan cũ), xếp md5 và cắt TRẦN_CAP cặp TRƯỚC khi nối view v_s16_can,
+// để view chỉ nối trên phần cặp đã chọn. Cắt trần chỉ đổi phần đuôi của thứ tự md5; mỗi khuôn lấy ≤ MAU.toi_da cặp đầu như cũ.
+const TRAN_CAP = 20000;
 const SQL_CAP = `
-  SELECT x.can_id, x.ma, x.tang_ten, x.toa_ten, a.object_key AS unit_key, s16.value AS ma16, v16.tang AS tang16
-    FROM v_s09_db_can_cao_tang x
-    JOIN ${BI_S09} a USING (can_id)
-    JOIN LATERAL (SELECT o.value FROM registry_aliases o WHERE o.object_key = a.object_key AND o.source = 'S16' AND o.kind = 'ma_nguon'
-                   AND o.retired_at IS NULL ORDER BY o.value LIMIT 1) s16 ON true
-    LEFT JOIN v_s16_can v16 ON v16.du_an = split_part(s16.value, '/', 1) AND v16.ma_can = substring(s16.value FROM position('/' IN s16.value) + 1)
+  WITH s16 AS MATERIALIZED (
+    SELECT object_key, min(value) AS value FROM registry_aliases
+     WHERE source = 'S16' AND kind = 'ma_nguon' AND retired_at IS NULL GROUP BY object_key
+  ), cap AS MATERIALIZED (
+    SELECT x.can_id, x.ma, x.tang_ten, x.toa_ten, a.object_key AS unit_key, s16.value AS ma16, md5(x.can_id || $1) AS thu_tu
+      FROM v_s09_db_can_cao_tang x
+      JOIN ${BI_S09} a USING (can_id)
+      JOIN s16 ON s16.object_key = a.object_key
+     ORDER BY md5(x.can_id || $1) LIMIT ${TRAN_CAP}
+  )
+  SELECT cap.can_id, cap.ma, cap.tang_ten, cap.toa_ten, cap.unit_key, cap.ma16, v16.tang AS tang16
+    FROM cap
+    LEFT JOIN v_s16_can v16 ON v16.du_an = split_part(cap.ma16, '/', 1) AND v16.ma_can = substring(cap.ma16 FROM position('/' IN cap.ma16) + 1)
                            AND NOT COALESCE(v16.mo_ho, false)
-   ORDER BY md5(x.can_id || $1)`;
+   ORDER BY cap.thu_tu`;
 const chuanToa = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
 function khuon(ma, toaTen) {
   const s = String(ma ?? "").trim().toUpperCase();
@@ -454,7 +466,9 @@ function khuon(ma, toaTen) {
 }
 const khuonChe = (s) => String(s ?? "").trim().toUpperCase().replace(/[0-9]/g, "9").replace(/[A-ZÀ-Ỹ]/g, "A");
 async function doMau() {
-  const rows = (await chay("mau_cap", SQL_CAP, [MAU.hat])) ?? [];
+  const rows = co("--mau-qua-tran") ? null : await chay("mau_cap", SQL_CAP, [MAU.hat], { bam: true });
+  // Câu quá trần là «không đo được», KHÔNG phải «không có ca» (GS 02/12): trả cờ để bàn đo ghi ô đỏ, chặn ĐẠT.
+  if (rows === null) return { tong_cap: null, kq: {}, qua_tran: true };
   const lop = new Map();
   for (const r of rows) {
     const k = khuon(r.ma, r.toa_ten);
@@ -585,7 +599,9 @@ try {
 
   // ---- 6. Mẫu năm khuôn ----
   const mau = await doMau();
-  console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${MAU.hat}», trên ${mau.tong_cap} cặp S09 → căn có S16):`);
+  console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${MAU.hat}», trên ${mau.tong_cap ?? ">300 s"} cặp S09 → căn có S16):`);
+  o("  mẫu năm khuôn đo được", mau.qua_tran ? "câu mau_cap >300 s" : `${mau.tong_cap} cặp`, !mau.qua_tran,
+    "câu quá trần thì không xét được — đỏ, không tính như không có ca");
   for (const [k, v] of Object.entries(mau.kq)) {
     const xet = v.cap >= MAU.toi_thieu;
     o(`  sai khớp ${k}`, `${v.sai}/${v.cap}`, !xet || tl(v.sai, v.cap) <= NGUONG.sai_khop, xet ? `≤ ${pt(NGUONG.sai_khop)}` : `dưới ${MAU.toi_thieu} cặp, không xét`);
