@@ -1,0 +1,182 @@
+// muc-gan.test.tsx — hồ sơ _acceptance/chi-so-muc-gan (DA14, gánh DF7).
+// AC-6: khung «Mức gắn» của /ops/quality dựng từ dòng do1-muc-gan SINH BẰNG mucGan THẬT của pipeline trên lược đồ tạm (không viết tay
+// khuôn bên đọc), đọc lại bằng gomMucGan của app. AC-7: phiếu tin của Dòng chảy (getDataFlow thật) chỉ ghi phường khi khu cấp phường,
+// levelOf xếp tin chỉ tới tỉnh vào B0. Cần DB của riêng lượt (npm test, hoặc db/db-thu.sh … --chay-trong); thiếu DATABASE_URL thì bỏ qua.
+import { after, before, test } from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import pg from "pg"
+import { renderToStaticMarkup } from "react-dom/server"
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
+
+import { MucGan, MucGanSkeleton, thamSoMucGan } from "../src/components/ops/quality/muc-gan"
+import { tyLeO } from "../src/components/ops/quality/muc-gan-bang"
+import { gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData } from "../src/lib/do-hang-ngay"
+import { fmtInt, fmtPct } from "../src/lib/format"
+// Lõi tính số của pipeline: đi đúng bên ghi thật thay vì fixture viết tay.
+import { mucGan, luiNgay } from "../../pipeline/lib/muc-gan.mjs"
+
+const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
+const DB = process.env.DATABASE_URL
+const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" }
+const ROUTER = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
+const S = `mg_${process.pid}`
+const D = "2026-11-20"
+const TEN = { "vn-hn": "Thành phố Hà Nội", "vn-hcm": "Thành phố Hồ Chí Minh" }
+
+const ve = (data: MucGanData | null, nguon = "S06", loai = "*") =>
+  renderToStaticMarkup(<AppRouterContext.Provider value={ROUTER as never}><MucGan data={data} nguon={nguon} loai={loai} areaNames={TEN} /></AppRouterContext.Provider>)
+const chu = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+
+let admin: pg.Client | null = null
+let c: pg.Client | null = null
+before(async () => {
+  if (!DB) return
+  admin = new pg.Client({ connectionString: DB })
+  await admin.connect()
+  const { rows: [{ db }] } = await admin.query("SELECT current_database() AS db")
+  if (db === "oneinvest") throw new Error("DATABASE_URL trỏ DB oneinvest dùng chung — dùng DB thử")
+  const { rows: [v] } = await admin.query(`SELECT pg_get_viewdef('public.sale_offers'::regclass, true) AS def`)
+  await admin.query(`DROP SCHEMA IF EXISTS ${S} CASCADE`)
+  await admin.query(`CREATE SCHEMA ${S}`)
+  for (const t of ["sale_offer_records", "areas"]) await admin.query(`CREATE TABLE ${S}.${t} (LIKE public.${t} INCLUDING DEFAULTS)`)
+  await admin.query(`CREATE TABLE ${S}.dq_check_results (LIKE public.dq_check_results INCLUDING ALL)`)
+  await admin.query(`CREATE TABLE ${S}.offer_project (offer_id text PRIMARY KEY, source text, project_node_id bigint, status text)`)
+  await admin.query(`CREATE TABLE ${S}.offer_building (offer_id text PRIMARY KEY, status text, muc text)`)
+  await admin.query(`CREATE TABLE ${S}.offer_unit (offer_id text PRIMARY KEY, status text, muc text)`)
+  await admin.query(`SET search_path = ${S}, public`)
+  await admin.query(`CREATE VIEW ${S}.sale_offers AS ${v.def}`)
+  for (const [id, parent, type] of [["vn-hn", null, "market"], ["vn-hn-p", "vn-hn", "submarket"], ["vn-hcm", null, "market"], ["vn-hcm-p", "vn-hcm", "submarket"]])
+    await admin.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, $2, $3, $1, 'VN')`, [id, parent, type])
+  const u = new URL(DB)
+  u.searchParams.set("options", `-c search_path=${S},public`)
+  c = new pg.Client({ connectionString: u.toString() })
+  await c.connect()
+})
+after(async () => {
+  await c?.end().catch(() => {})
+  await admin?.query(`DROP SCHEMA IF EXISTS ${S} CASCADE`).catch(() => {})
+  await admin?.end()
+})
+
+let dem = 0
+async function tin(nguon: string, kv: string | null, loai = "apartment", duAn = false) {
+  const id = `mg-${++dem}`
+  await admin!.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, confidence, first_seen, last_seen,
+      n_reposts, post_ids, source, field_provenance, offer_status) VALUES ($1, 'sale', $2, 3e9, 70, $3, 'medium', now(), now(), 1, '{}', $4, '{}', 'active')`,
+  [id, loai, kv, nguon])
+  if (duAn) await admin!.query(`INSERT INTO offer_project (offer_id, source, project_node_id, status) VALUES ($1, $2, 1, 'mot_du_an')`, [id, nguon])
+}
+const chiTietLs = (ngay: string) => JSON.stringify({ ngay, o: [{ nguon: "S06", vung: "vn-hn", loai: "apartment", tong: 100, n: [0, 0, 0, 0, 50, 50, 0, 0] }], gop: [] })
+
+/** Ma trận AC-2 qua bên ghi thật: ô S06 · Hà Nội · căn hộ 50 tin, 22 ở mức dự án (44%) trên lịch sử bảy ngày 50% → một cảnh báo;
+ * ô S06 · HCM · nhà riêng 40 tin; ô S03 · HCM · căn hộ 5 tin (ô nhỏ). Trả dòng như loadMucGan đọc. */
+async function dungDong(): Promise<MucGanData> {
+  await admin!.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit, dq_check_results`)
+  for (let i = 0; i < 50; i++) await tin("S06", "vn-hn-p", "apartment", i < 22)
+  for (let i = 0; i < 40; i++) await tin("S06", "vn-hcm-p", "house")
+  for (let i = 0; i < 5; i++) await tin("S03", "vn-hcm", "apartment")
+  for (let k = 1; k <= 7; k++)
+    await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ('do1-muc-gan', 'tat-ca', 'pass', $1)`, [chiTietLs(luiNgay(D, k))])
+  const r = await mucGan(c, D)
+  await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ($1, $2, $3, $4)`,
+    [r.check_name, r.entity, r.status, JSON.stringify(r.detail)])
+  const data = await loadMucGan({ query: (t: string) => c!.query(t) })
+  assert.ok(data, "loadMucGan phải đọc được dòng vừa ghi")
+  return data!
+}
+
+/** Mọi ô hiện trên bảng phải đúng phần trăm theo mức sâu nhất và số tin; `tyLe` thay được để thử chiều đỏ (đột biến mẫu số). */
+function kiemPhanTram(html: string, data: MucGanData, nguon: string, tyLe = tyLeO) {
+  const t = chu(html)
+  const dong = data.gop.filter((x) => x.nguon === nguon && x.loai === "*")
+  assert.ok(dong.length >= 2, "phải có dòng Cả nước và ít nhất một vùng")
+  for (const x of dong)
+    MUC_GAN.forEach((_, i) => {
+      if (!x.n[i]) return
+      const can = `${fmtPct(tyLe(x, i))} ${fmtInt(x.n[i])}`
+      if (!t.includes(can)) throw new Error(`MAU SO: ô ${x.vung}·${MUC_GAN[i]} thiếu «${can}» trên màn`)
+    })
+}
+
+test("DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần trăm, số tin, cảnh báo đúng ô, một huy hiệu", coDb, async () => {
+  const data = await dungDong()
+  assert.equal(data.status, "warn")
+  const html = ve(data, "S06")
+  kiemPhanTram(html, data, "S06")
+  const t = chu(html)
+  assert.ok(t.includes("1 ô tụt so với trung bình 7 ngày"), t.slice(0, 400))
+  assert.ok(t.includes("S06 · Hà Nội · Căn hộ — Dự án trở xuống 44% (TB 7 ngày 50%, −6 điểm)"), `chữ cảnh báo: ${t.slice(0, 600)}`)
+  assert.equal((html.match(/data-muc-gan-badge/g) ?? []).length, 2, "huy hiệu ở dòng Cả nước và đúng một dòng vùng (Hà Nội)")
+  assert.match(html, /data-muc-gan-dong="vn-hn"[^]*?data-muc-gan-badge/, "huy hiệu nằm ở dòng Hà Nội")
+  assert.doesNotMatch(html.split('data-muc-gan-dong="vn-hcm"')[1]?.split("</tr>")[0] ?? "", /data-muc-gan-badge/, "dòng HCM không có huy hiệu")
+})
+
+test("DA14-AC-6 đột biến đổi mẫu số phần trăm làm ca đỏ", coDb, async () => {
+  const data = await dungDong()
+  const html = ve(data, "S06")
+  assert.throws(() => kiemPhanTram(html, data, "S06", (x, i) => (x.n[i] / (x.tong + 7))), /MAU SO/)
+})
+
+test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
+  const data = await dungDong()
+  // đang tải
+  assert.match(renderToStaticMarkup(<MucGanSkeleton />), /data-muc-gan-loading/)
+  // trống có lệnh
+  const trong = ve(null)
+  assert.ok(trong.includes("data-muc-gan-empty") && trong.includes("node pipeline/do-hang-ngay.mjs --write"), "trống có lệnh chạy")
+  // lỗi: trang bọc khung trong RegionError có Thử lại; bộ đọc ném lỗi lên
+  await assert.rejects(loadMucGan({ query: async () => { throw new Error("db hỏng") } }), /db hỏng/)
+  assert.match(readFileSync(join(GOC, "app/src/app/ops/quality/page.tsx"), "utf8"), /<RegionError what="số mức gắn">/)
+  // chưa đủ ngày
+  const it = ve({ ...data, canh_bao: [], so_ngay_ls: 1 })
+  assert.ok(it.includes("data-muc-gan-chua-du-ngay") && chu(it).includes("Cảnh báo bật khi có đủ 3 ngày số (đang có 1)"))
+  // có cảnh báo (ca trên) / đủ không cảnh báo
+  const du = ve({ ...data, canh_bao: [] })
+  assert.ok(!du.includes("data-muc-gan-canh-bao") && du.includes('data-bang="muc-gan"'), "đủ: bảng, không cảnh báo")
+  // nguồn không có loại đã chọn
+  const lt = ve(data, "S03", "house")
+  assert.ok(lt.includes("data-muc-gan-loai-trong") && chu(lt).includes("Tất cả loại"), "loại trống có nút Tất cả loại")
+  // dòng của loại đã chọn là ô nhỏ nhất
+  const ch = ve(data, "S06", "apartment")
+  assert.ok(ch.includes('data-muc-gan-dong="vn-hn"') && !ch.includes('data-muc-gan-dong="vn-hcm"'), "lọc loại: chỉ vùng có căn hộ")
+})
+
+test("DA14-AC-6 tham số URL của hai hàng chọn", () => {
+  assert.equal(thamSoMucGan("", "muc-gan", "S06", "S03"), "?muc-gan=S06")
+  assert.equal(thamSoMucGan("muc-gan=S06", "muc-gan-loai", "apartment", "*"), "?muc-gan=S06&muc-gan-loai=apartment")
+  assert.equal(thamSoMucGan("muc-gan=S06&muc-gan-loai=apartment", "muc-gan", "S05", "S03"), "?muc-gan=S05", "đổi nguồn bỏ loại")
+  assert.equal(thamSoMucGan("lat-do=toa&muc-gan=S06", "muc-gan", "S03", "S03"), "?lat-do=toa", "giữ tham số khác, bỏ khoá mặc định")
+  assert.equal(gomMucGan([]), null)
+})
+
+// ---------- AC-7: phiếu tin của Dòng chảy ----------
+test("DA14-AC-7 phiếu tin: tin chỉ tới tỉnh có ward rỗng và market là tỉnh; levelOf xếp B0; tin khu cấp phường lên B1", coDb, async () => {
+  const { makeFlowSchema, inSchema, NOW } = await import("./ops-dong-chay-fixture")
+  const { getDataFlow } = await import("../src/lib/data-flow-queries")
+  const { levelOf } = await import("../src/lib/data-level")
+  const sch = `${S}_df`
+  const IN = "2026-10-24T09:00:00"
+  await makeFlowSchema(admin as never, sch, { offers: [
+    ["t-tinh", "S03", "sale", "apartment", 3e9, 70, "vn-hanoi", IN, [], false],
+    ["t-phuong", "S03", "sale", "apartment", 3e9, 70, "vn-hanoi-a", IN, [], false],
+  ], ads: 0 })
+  try {
+    const df = await inSchema(sch, (k) => getDataFlow("all", { now: NOW, mode: "local", query: (t, v) => k.query(t, v) }))
+    const r = Object.fromEntries(df.records.map((x) => [x.offerId, x]))
+    assert.equal(r["t-tinh"].ward, null, "ward: tin chỉ tới tỉnh không có phường")
+    assert.equal(r["t-tinh"].market, "Hà Nội", "market: tỉnh hiện ở Thị trường")
+    assert.equal(r["t-phuong"].ward, "Phường A")
+    const lv = (x: (typeof df.records)[number]) => levelOf({ kind: x.kind, propertyType: x.propertyType, priceVnd: x.priceVnd, areaM2: x.areaM2, ward: x.ward, located: false })
+    assert.deepEqual([lv(r["t-tinh"]), lv(r["t-phuong"])], ["B0", "B1"])
+    // Chiều đỏ trên cùng lược đồ: câu phiếu tin bỏ lọc khu cấp phường (luật cũ) thì tin chỉ tới tỉnh mang tên tỉnh ở «Phường».
+    const cu = await inSchema(sch, (k) => getDataFlow("all", { now: NOW, mode: "local",
+      query: (t, v) => k.query(t.replace("CASE WHEN a.region_type = 'submarket' THEN a.name END AS ward", "a.name AS ward"), v) }))
+    const tinhCu = cu.records.find((x) => x.offerId === "t-tinh")
+    assert.equal(tinhCu?.ward, "Hà Nội", "đối chứng: bỏ lọc submarket thì phép kiểm ward ở trên phải đỏ")
+  } finally {
+    await admin!.query(`DROP SCHEMA IF EXISTS "${sch}" CASCADE`)
+  }
+})

@@ -73,19 +73,19 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/chi-so-muc-gan/probes/may-thu.sh
     paths: [pipeline/lib/muc-gan.mjs, pipeline/do-hang-ngay.mjs, pipeline/sql/600_data_flow.sql, _acceptance/chi-so-muc-gan/probes/may-thu*]
-    expected: "Trên bản chép DB máy thu (DB thử oneinvest_*, chỉ ROLLBACK): mọi ô nhỏ nhất nguồn × vùng × loại (tám số) và tám ô mỗi nguồn của bước mức gắn lệch 0 so với câu SQL đếm độc lập viết trong probe; mọi vùng khác chua-ro có region_type = market; in số ô từ 30 tin mỗi nguồn cạnh số design §2; Có phường S03 của 600 bằng đếm region_type = submarket; in bảng số mỗi nguồn và số Có phường trước/sau; đối chứng câu đếm bỏ loại xung_dot phải lệch khác 0 hoặc in rõ 0 dòng xung đột. Ghi .acceptance-runs/chi-so-muc-gan/may-thu.md."
+    expected: "Trên bản chép DB máy thu của riêng lượt (db-thu.sh --chay, xoá khi xong; bước mức gắn trong giao dịch READ ONLY rồi ROLLBACK, 600 chạy thật trên bản chép): mọi ô nhỏ nhất nguồn × vùng × loại (tám số) và tám ô mỗi nguồn của bước mức gắn lệch 0 so với câu SQL đếm độc lập viết trong probe; mọi vùng khác chua-ro có region_type = market; in số ô từ 30 tin mỗi nguồn cạnh số design §2; Có phường S03 của 600 bằng đếm region_type = submarket; in bảng số mỗi nguồn và số Có phường trước/sau; đối chứng câu đếm bỏ loại xung_dot phải lệch khác 0 hoặc in rõ 0 dòng xung đột. Ghi .acceptance-runs/chi-so-muc-gan/may-thu.md."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-8
     executor: ui-check
     layer: ui-observed
     steps:
-      - "Bản chạy: dev server :3462 của dãy N1 trên worktree chi-so-muc-gan, DATABASE_URL trỏ bản chép DB máy thu đã chạy do-hang-ngay --write. KHÔNG tạo hay sửa tệp nào git theo dõi, trừ ảnh trong evidence/."
+      - "Bản chạy: dựng DB thử bằng bash db/db-thu.sh oneinvest_dg14 (bản chép DB máy thu), chạy DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_dg14 node pipeline/do-hang-ngay.mjs --write, rồi dev server :3462 của worktree chi-so-muc-gan với DATABASE_URL đó. KHÔNG tạo hay sửa tệp nào git theo dõi, trừ ảnh trong evidence/."
       - "Định danh bản chạy: pid nghe cổng 3462 (lsof), thư mục làm việc của pid, git rev-parse HEAD trong thư mục ấy phải bằng sha đang chấm."
       - "Đăng nhập bằng tài khoản thử của scripts/dev-ops-account.mjs (không in mật khẩu). Mở /ops/quality?muc-gan=S03 ở 1440 px sáng, chụp riêng vùng [data-muc-gan] → evidence/E11-step1.png; đọc số dòng «Cả nước» tám ô, đối chiếu bảng S03 trong .acceptance-runs/chi-so-muc-gan/may-thu.md."
       - "Cùng trang 1440 px tối → evidence/E11-step2.png. Chọn nguồn S06 → evidence/E11-step3.png, đối chiếu dòng «Cả nước» S06."
       - "Khổ 375 px sáng → evidence/E11-step4.png; đo scrollWidth và clientWidth của phần tử cuộn ngang bao bảng trong [data-muc-gan] và của documentElement."
-      - "Trên DB thử có lịch sử cấy làm một ô S06 tụt (probes/cay-lich-su.mjs in ô đó): mở /ops/quality?muc-gan=S06&muc-gan-loai=apartment, chụp → evidence/E11-step5.png; Alert nêu đúng ô in ra, dòng vùng ấy có Badge; tải lại trang, Tabs vẫn chọn S06 và Căn hộ."
+      - "Chạy DATABASE_URL=…/oneinvest_dg14 node _acceptance/chi-so-muc-gan/probes/cay-lich-su.mjs (cấy bảy ngày lịch sử làm một ô S06 căn hộ tụt 10 điểm, in ô đó); mở /ops/quality?muc-gan=S06&muc-gan-loai=apartment, chụp → evidence/E11-step5.png; Alert nêu đúng ô in ra, dòng vùng ấy có Badge; tải lại trang, Tabs vẫn chọn S06 và Căn hộ."
     paths: [app/src/components/ops/quality/muc-gan*, app/src/app/ops/quality/page.tsx]
     expected: "Khung «Mức gắn» hiện tám ô của dòng Cả nước khớp số probe máy thu cho S03 và S06; đọc được ở sáng, tối, 375 px; bảng cuộn trong khung (trang không tràn ngang); ảnh bốn bước vào evidence."
     evidence_required: [run_id, verifier, verified_at, screenshot, observed]

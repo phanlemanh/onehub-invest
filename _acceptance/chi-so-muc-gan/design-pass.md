@@ -1,6 +1,6 @@
 ---
 slug: chi-so-muc-gan
-at: 2026-12-01T08:10:00Z
+at: 2026-12-01T06:15:00Z
 route: http://localhost:3462/ops/quality?muc-gan=S03
 material: real-components
 context: host-embedded
