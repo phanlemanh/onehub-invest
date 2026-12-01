@@ -97,6 +97,11 @@ test("VT1-AC-7/revoke", async () => {
     assert.match(CATCHUP, /REVOKE ALL ON registry_buildings, offer_registry_link FROM anon, authenticated;/);
   });
 });
+test("VT1-AC-7/quyen-sync-swap", () => {
+  // Bước tráo đi pooler bằng role sync_swap chỉ có quyền 139 cấp; hai bảng mới phải được cấp đọc, chèn, xoá, không UPDATE.
+  assert.match(CATCHUP, /GRANT SELECT, INSERT, DELETE ON registry_buildings, offer_registry_link TO sync_swap;/);
+  assert.doesNotMatch(CATCHUP, /GRANT[^;]*UPDATE[^;]*sync_swap/, "hai bảng không phải bảng giữ-chỗ — không cấp UPDATE");
+});
 test("VT1-AC-7/ap-md-nam-muc", () => {
   for (const muc of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"]) {
     assert.match(AP, new RegExp(`^## ${muc}$`, "m"), `ap.md thiếu mục «${muc}»`);

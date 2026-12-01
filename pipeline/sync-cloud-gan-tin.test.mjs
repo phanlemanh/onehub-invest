@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 import { findSourceNames } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+import * as SC from "./sync-cloud.mjs";
 import { BANG_TUY_CHON, CHILD_OF_LIVE, FILL, RENAME, leakGate, localTypes, syncOnce } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -119,7 +120,26 @@ test("VT1-AC-4/tin-nghi", coDb, async () => {
     await l.end();
   }
 });
-test("VT1-AC-4/tin-anh", coDb, async () => {
+// VT1 gộp trước GT9 (GS 01/12): khi bộ lọc tin ảnh của GT9 (IMAGE_ONLY_ROWS) có trong sync-cloud, MỌI bảng FILL là con của
+// sale_offers phải có mục lọc — thiếu là dòng con của tin ảnh lên cloud trong khi tin ở lại máy thu. Trước GT9 chốt này không có gì
+// để soát; ca tin ảnh thật bên dưới chạy khi export có mặt.
+export function conThieuLocTinAnh(sc = SC) {
+  if (!sc.IMAGE_ONLY_ROWS) return null;
+  return Object.entries(sc.CHILD_OF_LIVE)
+    .filter(([t, [, cha]]) => cha === "sale_offers" && sc.FILL.includes(t) && !sc.IMAGE_ONLY_ROWS[t])
+    .map(([t]) => t);
+}
+test("VT1-AC-4/chot-tin-anh", () => {
+  // Đối chứng hai chiều của chính hàm chốt, trên module giả: thiếu mục thì nêu tên, đủ mục thì rỗng, chưa có GT9 thì null.
+  const gia = { FILL: ["sale_offers", "offer_registry_link", "nights"], CHILD_OF_LIVE: { offer_registry_link: ["offer_id", "sale_offers", "offer_id"], nights: ["listing_id", "listings", "id"] } };
+  assert.equal(conThieuLocTinAnh(gia), null, "chưa có IMAGE_ONLY_ROWS thì không soát");
+  assert.deepEqual(conThieuLocTinAnh({ ...gia, IMAGE_ONLY_ROWS: { sale_offers: "x" } }), ["offer_registry_link"], "thiếu mục phải nêu tên bảng");
+  assert.deepEqual(conThieuLocTinAnh({ ...gia, IMAGE_ONLY_ROWS: { sale_offers: "x", offer_registry_link: "y" } }), []);
+  const thieu = conThieuLocTinAnh();
+  if (thieu === null) return;
+  assert.deepEqual(thieu, [], `IMAGE_ONLY_ROWS thiếu bảng con của tin: ${thieu?.join(", ")} — dòng con của tin đọc từ ảnh sẽ lên cloud`);
+});
+test("VT1-AC-4/tin-anh", { skip: !DB ? coDb.skip : SC.IMAGE_ONLY_ROWS ? false : "chưa có bộ lọc tin ảnh của GT9 ở main — chốt VT1-AC-4/chot-tin-anh thay; ca này chạy khi GT9 gộp" }, async () => {
   const { song, nghi } = await phuTinNghi("vt1s2");
   // Cả hai tin sống; tin thứ hai là tin S03 đọc từ ảnh (view của GT9 trong lược đồ phủ) → ở lại máy thu.
   await c.query(`INSERT INTO vt1s2.sale_offers SELECT * FROM public.sale_offers WHERE offer_id = $1`, [nghi]);

@@ -5,7 +5,7 @@
 //   --chi-may-thu --doi-chieu   máy thu, REPEATABLE READ READ ONLY: offer_registry_link so với đếm thẳng ba view gắn gốc; lệch → thoát 1
 //       [--chua-ap]             148 chưa áp: đếm bằng thân view trong tệp migration (vẫn chỉ đọc)
 //       [--thu-pha]             chiều đỏ: đếm trên bản đột biến của view (thả status='gan' ở phần toà), phải ra lệch có tên
-//   --kho-doi-chieu             (Task 3) lượt khô sync-cloud trên máy thu, so số dòng payload với hàm đếm
+//   --kho-doi-chieu             lượt khô sync-cloud trên máy thu (không gọi cloud), so số dòng payload hai bảng với hàm đếm chung
 //   --hai-phia                  (Task 4, chỉ ở lượt áp sau lời Mạnh) máy thu và cloud cùng hàm đếm, cloud chỉ SELECT trong BEGIN READ ONLY
 // Chỉ in số đếm, không in giá trị ô.
 import { readFileSync, realpathSync } from "node:fs";
@@ -173,8 +173,58 @@ export async function chayHaiPhia({ client, cloud, out = console.log, err = cons
   }
 }
 
+/**
+ * --kho-doi-chieu (E8): lượt khô sync-cloud (đọc + che + soát, exec chặn mọi lời gọi cloud) chỉ trên hai bảng mới, rồi đếm thẳng
+ * bằng hàm đếm chung trong một snapshot chỉ đọc. Lệch số dòng, mồ côi, tên nguồn sót hay pha đọc hai bảng > 30 s → thoát 1.
+ * `sync` tiêm được cho test (mặc định import sync-cloud thật).
+ */
+export const TRAN_DOC_GIAY = 30;
+export async function chayKhoDoiChieu({ client, out = console.log, err = console.error, sync = null, sourceEntries } = {}) {
+  const sc = sync ?? (await import("../sync-cloud.mjs"));
+  const t0 = Date.now();
+  const r = await sc.syncOnce({ local: client, exec: sc.execKho, log: out, kho: true, fill: ["registry_buildings", "offer_registry_link"], sourceEntries });
+  const giay = (Date.now() - t0) / 1000;
+  const query = async (sql) => (await client.query(sql)).rows;
+  await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+  let d, toa;
+  try {
+    const coAnh = await coTinAnh(query);
+    d = await demTheoMuc(query, { coAnh });
+    [{ n: toa }] = await query("SELECT count(*)::int AS n FROM registry_buildings");
+  } finally {
+    await client.query("ROLLBACK");
+  }
+  const gui = { link: r.counts.offer_registry_link ?? 0, toa: r.counts.registry_buildings ?? 0 };
+  const { demThoDuLieu } = await import("../../scripts/do-ten-nguon-cloud.mjs");
+  const { docSourceNameEntries } = await import("../lib/source-name-entries.mjs");
+  const tho = Object.values(demThoDuLieu(r.data, sourceEntries ?? (await docSourceNameEntries(client)))).reduce((x, y) => x + y, 0);
+  out(`payload offer_registry_link ${gui.link} · đếm thẳng ${d.dong}`);
+  out(`payload registry_buildings ${gui.toa} · đếm thẳng ${toa}`);
+  out(`mồ côi UPI ${d.moCoi.upi}, nút ${d.moCoi.nut} · tên nguồn thô còn ${tho} · pha đọc+che+soát hai bảng ${giay.toFixed(1)}s (trần ${TRAN_DOC_GIAY}s)`);
+  const loi = [];
+  if (gui.link !== d.dong) loi.push(`offer_registry_link: payload ${gui.link} ≠ đếm thẳng ${d.dong}`);
+  if (gui.toa !== toa) loi.push(`registry_buildings: payload ${gui.toa} ≠ đếm thẳng ${toa}`);
+  if (d.moCoi.upi || d.moCoi.nut) loi.push(`mồ côi: UPI ${d.moCoi.upi}, nút ${d.moCoi.nut}`);
+  if (tho) loi.push(`tên nguồn còn trong payload: ${tho}`);
+  if (giay > TRAN_DOC_GIAY) loi.push(`pha đọc hai bảng ${giay.toFixed(1)}s > ${TRAN_DOC_GIAY}s`);
+  for (const l of loi) err(`LỆCH ${l}`);
+  if (!loi.length) out("khớp: payload lượt khô = đếm thẳng; 0 mồ côi; 0 tên nguồn");
+  return loi.length ? 1 : 0;
+}
+
 async function main() {
   const a = process.argv.slice(2);
+  if (a.includes("--kho-doi-chieu")) {
+    const { localTypes } = await import("../sync-cloud.mjs");
+    const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest", types: localTypes });
+    await client.connect();
+    try {
+      process.exitCode = await chayKhoDoiChieu({ client });
+    } finally {
+      await client.end();
+    }
+    return;
+  }
   if (a.includes("--hai-phia")) {
     const { mgmtExec } = await import("../sync-cloud.mjs");
     const { readFile } = await import("node:fs/promises");
@@ -204,7 +254,7 @@ async function main() {
     }
     return;
   }
-  console.error("dùng: do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu [--chua-ap] [--thu-pha] | --hai-phia");
+  console.error("dùng: do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu [--chua-ap] [--thu-pha] | --kho-doi-chieu | --hai-phia");
   process.exitCode = 2;
 }
 
