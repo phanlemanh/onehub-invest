@@ -17,6 +17,14 @@ test("sinhScriptTrong: nhúng giá trị base/cookie, không còn chữ BASE(", 
   assert.ok(!s.includes("BASE("), "không còn gọi BASE( trong script con");
   assert.ok(s.includes('"https://base-fake"'), "base nhúng giá trị");
   assert.ok(s.includes('"ck-gia"'), "cookie nhúng giá trị");
+  // vòng 5: CK chỉ được dùng để TRUYỀN đối số (ck: CK), thân callback dùng
+  // tenCookie — không tham chiếu biến ngoài ngữ cảnh trình duyệt
+  for (const dong of s.split("\n")) {
+    if (dong.includes("CK") && !/\b(ck|tenCookie): CK\b/.test(dong) && !dong.includes("const CK =")) {
+      assert.fail("CK dùng sai chỗ: " + dong.trim().slice(0, 100));
+    }
+  }
+  assert.ok(!s.includes("\\s*"), "không còn \\s bị nuốt trong mẫu");
 });
 
 test("docKetQua: tách items/dung/hetViec/hangDoi khỏi JSONL", async () => {
@@ -85,4 +93,22 @@ test("bộ thu giả hết-việc → collect trả 0 item, notes ghi rõ", asyn
   delete process.env.S16_BASE;
   delete process.env.S16_COOKIE_NAME;
   delete process.env.S16_KHOA_TUOI_PHUT;
+});
+
+test("bộ thu trong exit 1 → ném LOI (không trả im lặng)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s16-loi-"));
+  process.env.S16_THU_MUC = thu;
+  process.env.S16_BASE = "https://base-fake";
+  process.env.S16_COOKIE_NAME = "ck-gia";
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"xong":true}\' > "$S16_OUT_JSONL"\nexit 1\n', { mode: 0o755 });
+  process.env.S16_EGO_CMD = gia;
+  const { s16ThuocTinh } = await import(GOC.href);
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  await assert.rejects(() => s16ThuocTinh.collect(ctx), /LOI: bộ thu trong thoát 1/);
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S16_THU_MUC;
+  delete process.env.S16_BASE;
+  delete process.env.S16_COOKIE_NAME;
+  delete process.env.S16_EGO_CMD;
 });

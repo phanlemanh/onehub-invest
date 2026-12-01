@@ -95,8 +95,8 @@ const task = await taskSpace("s16 thuoc tinh lich");
 const page = task.page("p1");
 await page.goto(BASE + "/tai-khoan/danh-muc-dau-tu-bds", { timeout: 45000 });
 await page.waitForLoadState("load").catch(() => {});
-const phien = await page.evaluate(async () => {
-  const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
+const phien = await page.evaluate(async ({ tenCookie }) => {
+  const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
   const h = ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {};
   const r = await fetch("/api/v2/users/me", { credentials: "same-origin", headers: h });
   let j = null; try { j = await r.json(); } catch {}
@@ -109,8 +109,8 @@ const cap = [...new Set(lam.slice(0, 400).map((u) => u.proj + "|" + u.khuAlias))
 const kieu = {};
 for (const k of cap) {
   const [proj, khu] = k.split("|");
-  const r = await page.evaluate(async ({ proj, khu }) => {
-    const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
+  const r = await page.evaluate(async ({ proj, khu, tenCookie }) => {
+    const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
     const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
     const ra = {};
     for (const f of ["heightType", "propertyType"]) {
@@ -121,7 +121,7 @@ for (const k of cap) {
       await sleep(600);
     }
     return ra;
-  }, { proj, khu });
+  }, { proj, khu, tenCookie: CK });
   if (r.chan) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.chan, khu: k }) + "\\n"); process.exit(5); }
   kieu[k] = { ht: r.heightType?.[0] || "HIGH_RISE", pts: r.propertyType?.length ? r.propertyType : ["APARTMENT", "ROW_HOUSE", "SHOP_HOUSE", "UNDEF"] };
   await sleep(NHAP);
@@ -147,13 +147,13 @@ for (const u of lam) {
   for (const [ht, pt] of cands) {
     let r;
     try {
-      r = await page.evaluate(async ({ proj, khu, unit, ht, pt }) => {
-        const ck = document.cookie.match(new RegExp("(?:^|;\\s*)" + CK + "=([^;]+)"));
+      r = await page.evaluate(async ({ proj, khu, unit, ht, pt, tenCookie }) => {
+        const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
         const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck[1]) } : {}) };
         const res = await fetch("/api/v2/portfolios/property-prepare", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ projectAlias: proj, areaClusterAlias: khu, unitNumber: unit, heightTypes: [ht], propertyTypes: [pt] }) });
         let j = null; try { j = await res.json().catch(() => null); } catch {}
         return { status: res.status, j };
-      }, { proj: u.proj, khu: u.khuAlias, unit: unitGui, ht, pt });
+      }, { proj: u.proj, khu: u.khuAlias, unit: unitGui, ht, pt, tenCookie: CK });
     } catch { rl = true; break; }
     if (r.status === 429 || r.status >= 500) { rl = true; break; }
     if (r.status === 403 || r.status === 401) { camMoi = r.status; break; }
@@ -233,7 +233,9 @@ export const s16ThuocTinh: Collector = {
         const c = (/(\d{3})/.exec(String(dung ?? "")) || ["", "000"])[1];
         throw new Error(`CHAN-${c}: bộ thu trong dừng (${dung ?? ""})`);
       }
-      if (ma !== 0 && ma !== null) notes.push("bộ thu trong thoát khác 0");
+      if (ma !== 0 && ma !== 4 && ma !== 5) {
+        throw new Error(`LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
+      }
       return { items, coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { "property-prepare": items.length }, notes } };
     } finally {
       try { unlinkSync(tep); } catch {}
