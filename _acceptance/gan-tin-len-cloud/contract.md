@@ -82,9 +82,9 @@ Trục (quét theo preset entity-feature, trên vật «một tin × một nơi 
 ## Notes
 
 - Hỏi-1 (Mạnh, khó đảo): cho áp DDL hai bảng và cho lượt sync ghi chúng lên Supabase.
-- Hỏi-2 (GS): gộp với DN4 quanh UPI — khuyến nghị: VT1 mang lõi chung (`registry_buildings` tối thiểu), DN4 mở rộng sau.
+- Hỏi-2 (GS) — ĐÃ CHỐT 01/12: GS đồng ý khuyến nghị, VT1 mang lõi chung (`registry_buildings` tối thiểu), DN4 mở rộng sau. Tie-break tên toà hai bí danh cùng nguồn ở data-api: GS giao làn M5.PB.
 - Hỏi-4 (Mạnh): tin xung đột lên cloud thế nào — khuyến nghị chở cờ `xung_dot` + mức xung đột (một dòng, không phần gắn của mức ấy), để PL37
   hiện được «đang xung đột» mà không xin DDL lần hai; lối khác: không chở (AC-1, AC-2 bỏ vế xung đột, tin xung đột như tin chưa gắn).
 - Hỏi-3 (Mạnh): Cổng Đáng của VT1 chưa ký (lời 30/11 không phủ chữ ký Cổng Đáng từng hàng) — khuyến nghị build, ký cùng lượt.
 - Trùng tệp `pipeline/sync-cloud.mjs` với GT9 (U2): viết mã sau khi GT9 gộp; ca tin ảnh của E4 bắt buộc trước Cổng Bằng chứng.
-- Số migration: xin ở GS (trống kế 147).
+- Số migration: 148 (GS cấp 01/12; 147 thuộc CG11).
