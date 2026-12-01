@@ -42,3 +42,30 @@ evals:
     paths: [db/migrations/**, _acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts]
     expected: "Diff từ merge-base không có tệp dưới db/migrations; probe --chi-doc KHÔNG gửi lệnh ghi nào lên cloud: qua đúng hàm bọc giao dịch dùng cho mọi lời gọi cloud, đọc SHOW transaction_read_only trong cùng lời gọi và assert = on, in 'cloud: chỉ đọc (on)'. Thử chặn ghi chạy trên DB máy thu (giao dịch ROLLBACK) bằng cùng hàm bọc: CREATE TEMP TABLE bị từ chối với 'read-only transaction'; đối chứng dương: cùng lệnh không bọc chạy được rồi ROLLBACK. Hàm bọc bỏ SET TRANSACTION READ ONLY (--pha-thu) → transaction_read_only = off, thoát 1 với 'lời gọi cloud không chỉ đọc'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # E6–E8: CHỈ để mang long_running cho lệnh suite (lỗ kit — lệnh suite không khai được long_running; lệ của VH1 E11, GS phán
+  # 30/11). Nhánh đổi app/** nên suite-neu-doi chạy app_ui, pipeline_a, pipeline_b; số khai theo các hồ sơ khác trên máy thu
+  # (60–90′). Không đổi lời AC-2. paths phủ diff của nhánh để không bao giờ bị carry.
+  - id: E6
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: ["app/**", "_acceptance/config.yaml"]
+    expected: "Bộ test app xanh (thoát 0) trên DB của riêng lượt — lệnh suite chạy nền tới 90′, không bị tác tử chấm ngắt ở 30′."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["app/**", "pipeline/**", "_acceptance/config.yaml"]
+    expected: "Nửa A bộ test pipeline xanh (thoát 0) — lệnh suite chạy nền tới 90′, không bị tác tử chấm ngắt ở 30′."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["app/**", "pipeline/**", "_acceptance/config.yaml"]
+    expected: "Nửa B bộ test pipeline xanh (thoát 0) — lệnh suite chạy nền tới 90′, không bị tác tử chấm ngắt ở 30′."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
