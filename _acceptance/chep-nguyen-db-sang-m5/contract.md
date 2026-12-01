@@ -5,7 +5,7 @@ slug: chep-nguyen-db-sang-m5
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-chep-nguyen-db-sang-m5-design.md
 approved_by: Mạnh
 approved_at: 2026-11-30
@@ -103,3 +103,15 @@ ANALYZE · đếm · ghi giờ · đổi tên · dọn) × khoá (đẩy · qu�
   lượt `oneinvest_suite_*`, không ghi DB `oneinvest`.
 - Mọi giá trị riêng máy chỉ ở `~/.config/onehub/hai-may.env` và `CLAUDE.local.md`; kho dùng chỗ giữ `<địa chỉ cầu M5>`,
   `<khoá đẩy>`, `<khoá quản trị>`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-30:
+  - Ngoài-1: Một phiên khác không giữ khoá vẫn có thể chạy lượt chép DB thật trên máy thu nếu không đặt biến tên dãy. Khi hàng chuyển sang dãy khác, lệnh kiểm cũng báo đỏ oan.
+  - Ngoài-2: Khi M5 chưa có bản nhận cũ, lệnh cài vẫn báo đã sao lưu một tệp không tồn tại. Về sau lệnh lùi sẽ báo không có bản sao lưu.
+  - Ngoài-3: Nếu đĩa máy thu đầy lúc dump, lệnh sập và để lại tệp dump dở có dữ liệu nhạy cảm trên đĩa máy thu. Phải xoá tay thư mục lượt đó.
+  - Ngoài-4: Phép kiểm có thể báo đạt dù khoá đẩy hỏng hẳn, nên chưa chứng minh được rằng chính dòng giới hạn khoá mới là thứ chặn. Việc chặn lệnh lạ vẫn có tác dụng.
+  - Ngoài-5: Nếu hai lệnh tới M5 trùng một khoảnh khắc, chúng có thể chạy song song và lệnh lùi có thể đổi tên DB giữa lúc đang nhận. Hiếm khi xảy ra vì chỉ một người vận hành.
+  - Ngoài-6: Lệnh cài báo đã sao lưu bản cũ dù không có bản nào, nên lời báo sai và lệnh lùi sau đó báo thiếu bản sao lưu.
+  - Ngoài-7: Các phép kiểm khẳng định không có lệnh nguy hiểm nào được chạy có thể xanh dù bộ đếm hỏng. Hành vi thật của sản phẩm không đổi.
+  - Ngoài-8: Ba phép thử từ chối của khoá đẩy báo đạt cả khi chỉ vì không kết nối được M5, nên chưa phân biệt được bị chặn đúng hay mất kết nối.
+  - Ngoài-9: Tài liệu vận hành có thể thiếu con số giây chặng dump thật mà phép kiểm vẫn báo đạt. Người vận hành chưa biết lệnh chép mất bao lâu.
+  - Ngoài-10: Một phép kiểm chứng minh lệnh cài không sửa tệp khoá của M5 luôn xanh, nên không bắt được lỗi nếu có.
+  - Ngoài-11: Phép thử dùng đầu ra giả của lệnh cài trên M5, nên lệch định dạng thật có thể không bị bắt. Lần cài thật trên M5 sẽ lộ ra.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: dd9dce71540d8cfd08ebdcb0cc4778b810596c05
-human_signoff:
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: chep-nguyen-db-sang-m5
