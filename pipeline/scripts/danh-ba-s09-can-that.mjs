@@ -338,18 +338,47 @@ async function soTuongDuong() {
   await c.query("ANALYZE pg_temp.bi_s09_so");
   const bk = ((await chay("tap_con_toa", `SELECT DISTINCT x.bk FROM ${CAN} x WHERE x.du_an_id = ANY($1) AND x.bk IS NOT NULL`, [da])) ?? []).map((r) => r.bk);
   for (const [ten, cap] of Object.entries(CAP)) {
-    const coCa = RONG_DUOC.has(ten) ? [] : await duAnCoCa(ten);
+    let coCa = RONG_DUOC.has(ten) ? [] : await duAnCoCa(ten);
+    // Dữ liệu thật không có ca trung_ve_mot_can (lượt dò M5 @cc75957db: toàn tập 0·0) → CẤY một ca đã biết (GS phán 01/12): chép một
+    // dòng căn đã mang bí danh S09 trong bảng tạm can_x thành căn thứ hai, khoá khác, cùng toà-tầng-số → căn chép trùng về đúng căn
+    // có sẵn của dòng gốc. Chỉ bảng tạm của phiên (không đụng stg, không đụng bước căn); xoá ngay sau phép so.
+    const cay = ten === "trung_ve_mot_can" && !coCa.length ? await cayTrung() : null;
+    if (cay) coCa = [cay.du_an_id];
     const tap = [...new Set([...(TAP_NHO.has(ten) ? daNho : da), ...coCa])];
     const [loc, a] = ten === "can_hai_khoa" ? ["AND u.building_key = ANY($1)", [bk]] : ["AND x.du_an_id = ANY($1)", [tap]];
     const lay = async (vai) => { const r = await chay(`${ten} ${vai} (tập con)`, cap[vai](loc), a, { bam: vai === "moi" }); return r && r.map((x) => String(x[cap.k ?? "k"])).sort(); };
-    const cu = await lay("cu"), moi = await lay("moi");
+    let cu, moi;
+    try { cu = await lay("cu"); moi = await lay("moi"); }
+    finally { if (cay) await c.query("DELETE FROM pg_temp.can_x WHERE can_id = $1", [cay.id]); }
     const bang = !!cu && !!moi && cu.length === moi.length && cu.every((v, i) => v === moi[i]);
     const rong = !RONG_DUOC.has(ten) && !!moi && moi.length === 0;
+    const thieuCay = !!cay && !(cu?.includes(cay.id) && moi?.includes(cay.id));
     const nhan = ten === "can_hai_khoa" ? `${da.length} dự án, ${bk.length} toà; miễn đòi có ca — trạng thái lành là rỗng`
+      : cay ? `${tap.length} dự án${TAP_NHO.has(ten) ? " ≤ 1.000 căn" : ""}; ca cấy — dữ liệu thật 0 ca`
       : `${tap.length} dự án${TAP_NHO.has(ten) ? " ≤ 1.000 căn" : ""}${coCa.length ? `, gồm dự án nhỏ nhất có ca` : ", toàn tập không có ca"}`;
-    o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang && !rong,
-      rong ? "tập so rỗng — phép so không chứng gì" : "");
+    o(`${ten} câu cũ = câu mới (tập con ${nhan})`, `${cu?.length ?? ">300 s"} · ${moi?.length ?? ">300 s"} dòng`, bang && !rong && !thieuCay,
+      rong ? (ten === "trung_ve_mot_can" && !cay ? "tập so rỗng, không tìm được dòng gốc để cấy" : "tập so rỗng — phép so không chứng gì")
+        : thieuCay ? `ca cấy ${cay.id} không có ở cả hai câu` : "");
   }
+}
+// Chọn dòng gốc: căn vào danh bạ đã mang bí danh S09, căn có sẵn của nó đang hoạt động, có trục, tầng và số trục khớp (đúng nhánh có trục
+// của luật trùng). Dự án nhỏ nhất trước để câu cũ chạy nhanh. Trả { id, du_an_id } của dòng cấy, hay null khi không có dòng gốc.
+async function cayTrung() {
+  const r = await chay("trung_ve_mot_can chọn dòng gốc cấy", `
+    WITH sz AS MATERIALIZED (SELECT du_an_id, count(*) AS n FROM pg_temp.can_x GROUP BY 1)
+    SELECT x.can_id, x.du_an_id FROM pg_temp.can_x x
+      JOIN pg_temp.bi_s09_so b ON b.can_id = x.can_id
+      JOIN units u ON u.unit_key = b.object_key AND u.status = 'active' AND u.building_key = x.bk AND u.stack_key IS NOT NULL
+                   AND ${B0("u.floor")} = x.tang
+     WHERE ${VAO} AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key AND sa.kind = 'ma_nguon'
+                                AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so)
+     ORDER BY (SELECT n FROM sz WHERE sz.du_an_id = x.du_an_id), x.can_id COLLATE "C" LIMIT 1`);
+  const g = r?.[0];
+  if (!g) return null;
+  const id = `cay-trung-${g.can_id}`;
+  await c.query(`INSERT INTO pg_temp.can_x SELECT (jsonb_populate_record(NULL::pg_temp.can_x, to_jsonb(x) || jsonb_build_object('can_id', $2::text))).*
+                   FROM pg_temp.can_x x WHERE x.can_id = $1 AND x.rn = 1 LIMIT 1`, [g.can_id, id]);
+  return { id, du_an_id: g.du_an_id };
 }
 
 async function doPhan() {
