@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8598da05b1a466b7fbd3d3f0e93c87b4a4a7406d
+verified_commit: df17abff48c93221f81ff601e1de32ab66439935
 human_signoff:
 ---
 
@@ -210,3 +210,7 @@ none — every multi-run eval is uniform
 
 Round 1: REJECT — dòng vị trí hai dòng, test Trang tin theo nhãn mới chưa khớp. Returned to implementation (commit 8598da05b).
 Round 2: PASS — E1-E7, E9-E11, E13 chạy lại và xanh; E8 carry-forward từ round 1 (delta không chạm paths của eval); E12 không chạy theo hồ sơ.
+
+### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp main 048644679 (HT48) vào nhánh
+run_id: repin-20261201T201848Z-60562
+sha: df17abff48c93221f81ff601e1de32ab66439935 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E12 · ngoài làn máy: E7 · AC không có chốt máy: AC-7, AC-10
