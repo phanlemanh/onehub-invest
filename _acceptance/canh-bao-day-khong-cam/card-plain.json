@@ -1,0 +1,34 @@
+{
+ "feature_plain": "Bộ báo động gửi cảnh báo tới anh không còn tự im lặng khi chính nó gặp trục trặc: thiếu thư mục thì tự tạo, hỏng khoá thì vẫn báo và báo luôn cái hỏng đó, hai lượt chạy sát nhau không gửi trùng.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ tự tạo thư mục lưu trạng thái trên máy mới và vẫn gửi cảnh báo như thường, thay vì im lặng mỗi lượt."},
+  {"id":"AC-2","p":"Sẽ vẫn chạy và gửi cảnh báo khi không giữ được khoá chống chạy chồng vì lỗi quyền hay đường dẫn, đồng thời mở một cảnh báo riêng «khoá lượt hỏng» kèm mã lỗi — mở một lần, tự đóng khi khoá lành lại."},
+  {"id":"AC-3","p":"Sẽ nhường lượt khi có lượt khác đang chạy (khoá dưới 15 phút) và không đụng tới khoá của lượt đó."},
+  {"id":"AC-4","p":"Sẽ lấy lại khoá của lượt đã chết (từ 15 phút) rồi dọn sạch khi xong; đúng biên 15 phút được đo cả hai phía."},
+  {"id":"AC-5","p":"Sẽ chỉ để đúng một lượt chạy khi hai hay ba lượt giành khoá cùng lúc — đo bằng ca xen kẽ dựng sẵn và 20 cặp tiến trình thật."},
+  {"id":"AC-6","p":"Sẽ chỉ dọn khoá của chính lượt mình, không xoá khoá của lượt đã chiếm lại."},
+  {"id":"AC-7","p":"Sẽ giữ nguyên mọi hành vi đã nghiệm thu của bộ báo động (VH1) và khai mã thoát mới cho lỗi khoá."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"KHÔNG sửa cảnh báo treo mở khi mất tệp trạng thái đúng lúc sự cố đã qua — đã ghi giới hạn ở VH1, việc riêng."},
+  {"id":"OOS-2","p":"KHÔNG cài lịch chạy 5 phút trên máy thu — bước VH1b, cần lời riêng của anh."},
+  {"id":"OOS-3","p":"KHÔNG bật cảnh báo lỗi từng job — chờ VH5 dọn báo động giả."},
+  {"id":"OOS-4","p":"KHÔNG dựng báo động cho chính mã thoát lỗi khoá trong nhật ký lịch chạy — thuộc VH1b."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Thư mục trạng thái: có sẵn, thiếu mà tạo được, và không tạo hay ghi được — mỗi ca có tiêu chí (AC-1 thiếu thư mục, AC-2 hỏng quyền)."},
+  {"i":1,"p":"Khoá lúc vào lượt: chưa có, còn mới, đã cũ — kể cả đúng biên 15 phút (AC-3, AC-4, AC-5)."},
+  {"i":2,"p":"Lỗi khi mở khoá: «đang có lượt khác», thiếu thư mục, sai đường hay thiếu quyền — mỗi loại một hướng xử lý riêng (AC-1, AC-2, AC-3)."},
+  {"i":3,"p":"Cảnh báo «khoá lượt hỏng»: mở, không mở trùng, tự đóng khi lành, và không bao giờ bật khi chỉ là nhường lượt (AC-2)."},
+  {"i":4,"p":"Vòng đời khoá: lấy, nhường, trả của mình, không xoá của người (AC-4, AC-5, AC-6)."},
+  {"i":5,"p":"Hồi quy: toàn bộ bài kiểm của bộ báo động VH1 vẫn xanh (AC-7)."},
+  {"i":6,"p":"Hai lỗi đĩa hiếm (đĩa chỉ đọc, đĩa đầy) không dựng được trong bài kiểm; chúng đi cùng đường xử lý với lỗi thiếu quyền."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Cách lấy lại khoá cũ ban đầu vẫn để hai lượt cùng chạy khi ba lượt chen nhau — đã đổi sang cách mỗi lúc chỉ một lượt được dọn khoá cũ, có thêm ca kiểm ba lượt."},
+  {"i":1,"p":"Bài kiểm ghim sai mã lỗi so với thiết kế nên sẽ đỏ oan — đã chỉnh thiết kế để mã lỗi báo ra đúng mã gốc."},
+  {"i":2,"p":"Ca đúng biên 15 phút không đo chính xác được vì đồng hồ trôi — đã cho bài kiểm đặt giờ cố định."},
+  {"i":3,"p":"Thông điệp báo lỗi của một ca kiểm không khớp hành vi mới — đã ghim lại cho đúng."},
+  {"i":4,"p":"Phép thử hai tiến trình có thể xanh cả khi không có khoá — đã cho hai lượt chắc chắn chạy chồng và đếm đúng lượt nhường, kèm bản đối chứng không khoá phải đỏ."}
+ ]
+}

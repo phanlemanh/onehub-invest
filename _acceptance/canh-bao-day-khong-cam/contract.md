@@ -45,7 +45,7 @@ Then thoát 0 với dòng «lượt trước còn chạy», 0 lời gọi `gh`, 
 ### AC-4 — Khoá cũ (từ 15 phút) của lượt chết: chiếm lại rồi trả
 Given tệp khoá tuổi đúng 15 phút và một điều kiện đỏ,
 When chạy một lượt,
-Then lượt chạy trọn (đúng một lời gọi mở khoá s03) và sau lượt không còn tệp khoá nào (kể cả bản dời `.cu-*`); khoá tuổi
+Then lượt chạy trọn (đúng một lời gọi mở khoá s03) và sau lượt không còn tệp khoá nào (kể cả khoá chiếm `*.chiem`); khoá tuổi
 14′59″ thì nhường như AC-3 (ô biên hai phía).
 
 ### AC-5 — Lượt giành khoá: đúng một lượt giữ
