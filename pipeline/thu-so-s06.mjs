@@ -82,6 +82,46 @@ export const canDungNgay = (status) => /^chan-4(03|29)/.test(String(status));
  * Export cho test. */
 export const laChromeBoThuCuaLenh = (cmdline, profileDir) =>
   Boolean(profileDir) && String(cmdline ?? "").includes(profileDir);
+
+/** 0112-7 (mục 60 — trình duyệt chuyên dụng): chọn binary của bộ thu qua env, cùng
+ * khuôn lớp 2011-5: chrome (mặc định — giữ đúng đường cũ, không đổi hành vi khi không
+ * đặt env) | cft | beta. Thiếu đường ứng viên thì NÉM rõ, không lặng lẽ về chrome.
+ * Export cho test. */
+export function chonBinary(env = process.env) {
+  const uv = env.ONEHUB_TRINH_DUYET ?? "chrome";
+  if (uv === "chrome") return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  const khoa = uv === "cft" ? "ONEHUB_BROWSER_CFT" : uv === "beta" ? "ONEHUB_BROWSER_BETA" : null;
+  if (!khoa) throw new Error(`ONEHUB_TRINH_DUYET sai: '${uv}' — chỉ chrome | cft | beta`);
+  const duong = env[khoa];
+  if (!duong) throw new Error(`chọn ONEHUB_TRINH_DUYET=${uv} mà thiếu ${khoa}`);
+  return duong;
+}
+
+/** 0112-7: tuổi tối đa (ngày) của tin MỚI NHẤT trong tài khoản để tài khoản vào hàng
+ * việc — chỉ định hàng «tin trong N ngày». 0 = không lọc (hành vi cũ). Export cho test. */
+export const tuoiTinToiDa = (env = process.env) => {
+  const n = Number(env.S06_TIN_TRONG_NGAY ?? 0);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+};
+
+/** Truy vấn việc của pha 1; có lọc tuổi thì thêm HAVING theo tin mới nhất của tài khoản
+ * (sau GROUP BY, trước ORDER BY). Tham số đi qua $1 — không nối chuỗi. Export cho test. */
+export function truyViec(ngay = 0) {
+  const having = ngay > 0 ? "\n    HAVING max(list_time) >= now() - ($1 * interval '1 day')" : "";
+  return {
+    text: `
+    SELECT (payload->>'account_id') AS account_id, count(*)::int AS so_tin,
+      (array_agg(list_id ORDER BY list_time DESC))[1]   AS list_id1,
+      (array_agg(list_id ORDER BY list_time DESC))[2]   AS list_id2,
+      (array_agg(area_name ORDER BY list_time DESC))[1] AS area,
+      (array_agg(payload->>'region_name' ORDER BY list_time DESC))[1] AS region,
+      (array_agg(ad_type ORDER BY list_time DESC))[1]   AS st
+    FROM stg_chotot_ads
+    WHERE (payload->>'phone_hidden') IS DISTINCT FROM 'true'
+    GROUP BY 1${having} ORDER BY so_tin DESC`,
+    values: ngay > 0 ? [ngay] : [],
+  };
+}
 let dungNgay403429 = false;
 
 async function docState() {
@@ -101,17 +141,11 @@ async function ghiState(state) {
 
 /** Việc cần làm — pha 1: mỗi tài khoản một tin (nhiều tin trước) + mẫu; pha 2: còn lại. */
 async function docViec(client, state) {
-  const q = `
-    SELECT (payload->>'account_id') AS account_id, count(*)::int AS so_tin,
-      (array_agg(list_id ORDER BY list_time DESC))[1]   AS list_id1,
-      (array_agg(list_id ORDER BY list_time DESC))[2]   AS list_id2,
-      (array_agg(area_name ORDER BY list_time DESC))[1] AS area,
-      (array_agg(payload->>'region_name' ORDER BY list_time DESC))[1] AS region,
-      (array_agg(ad_type ORDER BY list_time DESC))[1]   AS st
-    FROM stg_chotot_ads
-    WHERE (payload->>'phone_hidden') IS DISTINCT FROM 'true'
-    GROUP BY 1 ORDER BY so_tin DESC`;
-  const rows = (await client.query(q)).rows;
+  // 0112-7: S06_TIN_TRONG_NGAY=N → chỉ tài khoản có tin trong N ngày (hàng tin mới)
+  const ngay = tuoiTinToiDa();
+  if (ngay > 0) console.log(`[hàng] chỉ tài khoản có tin mới nhất trong ≤ ${ngay} ngày (S06_TIN_TRONG_NGAY)`);
+  const q = truyViec(ngay);
+  const rows = (await client.query(q.text, q.values)).rows;
   // 0211-9 (2): chỉ tin CÓ SỐ hoặc trạng thái CHỐT (het-han) tính là đã xử lý —
   // loi-trang/chan/timeout/khong-nut/khong-ra-so/so-khong-hop-le/trang-khac được
   // thử lại ở lượt sau (trước đây phone null cũng coi là xong → 175+19 tin lỗi
@@ -290,7 +324,8 @@ async function main() {
   // KHÔNG spawn (spawn khi instance cũ còn sống làm Chrome mới nhường chỗ và
   // KÍCH HOẠT cửa sổ cũ — bộ thu chiếm trước màn hình từ 17:26 tới 17:4x VN).
   // Chỉ khi cổng chết mới spawn binary (không qua open — đỡ giật tiêu điểm).
-  const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  // 0112-7 (mục 60): binary chọn qua env — mặc định vẫn là đường cũ (Chrome thường)
+  const CHROME_BIN = chonBinary(process.env);
   let chromeProc = null;
   const requireCollector = createRequire(join(ROOT, "collector", "package.json"));
   const { chromium } = requireCollector("playwright-core");
