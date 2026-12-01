@@ -1,0 +1,155 @@
+schema_version: 1
+slug: can-gia-tot-tren-invest
+# Mọi ca của app/tests/can-gia-tot-invest.test.tsx mang tiền tố «CG7-AC-<n> »; một lệnh chạy cả tệp (kit gộp lệnh trùng).
+# Fixture dựng bằng chính bên ghi thật: dòng hạng nạp qua câu SQL của pipeline/sql/422_price_rank_du_an.sql trên lược đồ tạm
+# (round-trip), không chép tay khuôn bảng hạng; tập tin viết trước, mỗi ô ma trận một assert.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-deal.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Tập viết trước 9 tin, một tin mỗi ô (du_an gia-tot 12% · du_an gia-tot 40% · du_an gia-tot 55% · du_an không nhãn · phuong re-trong-phuong · phuong không nhãn · không hạng · S03 gia-tot · tin thuê gia-tot): HTML dựng thật của trang Bán/Cho thuê chế độ thường có Badge «Giá tốt» và đúng dòng lý do (vd «So với 14 căn ở Dự án Thử · thấp hơn trung vị 12,0%») ở bốn tin đạt (12%, 40%, S03, thuê), không ở năm tin còn lại (mỗi tin một assert); thứ tự mã và tổng của chế độ thường bằng đúng danh sách ghi trước hàng. Đột biến trên bản sao câu truy vấn (bỏ điều kiện cap = 'du_an'; bỏ trần 50%) đỏ, thông điệp nêu mã tin lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offer-filter-query.ts, app/tests/can-gia-tot-invest*]
+    expected: "Ma trận viết trước deal ∈ {1, 0, true, rỗng} × bộ lọc ∈ {không, phường, loại hình, giá, diện tích, phòng ngủ, có SĐT}: mỗi ô một assert về tập mã và số trên công tắc; deal=1 tổng bằng số dòng viết tay; giá trị khác 1 cho đúng tập chế độ thường; page=3&deal=1 bật/tắt về trang 1. Đối chứng dương: deal=1 không bộ lọc trả đúng tập AC-1. Đột biến đếm trong trang thay vì toàn tập đỏ, thông điệp nêu ô lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-deal.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Tập 8 tin giá tốt (5 dưới 35%, 3 Cần xác minh, có hai tin cùng mức): với kiểu sắp mặc định danh sách mã bằng đúng danh sách viết tay; với bốn kiểu sắp còn lại mọi tin Cần xác minh đứng sau mọi tin khác (một assert mỗi kiểu); thẻ Cần xác minh có Badge «Cần xác minh», thẻ khác không. Đột biến đảo ưu tiên can_xac_minh đỏ, thông điệp nêu mã tin đầu tiên lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offers-explorer.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Cùng tập E3: deal=1&hide_suspect=1 trả đúng 5 mã, số trên công tắc 5; deal=1 trả 8 với 3 tin cuối là Cần xác minh; hide_suspect=1 không deal cho đúng tập chế độ thường. Đột biến bỏ điều kiện hide_suspect đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-deal.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Ma trận viết trước: nhóm 3 tin đủ năm khoá → một thẻ «+2 tin tương tự», đại diện đúng mã viết tay; năm cặp khác đúng một khoá (người bán, dự án, loại tin, phòng ngủ, m² làm tròn) → hai thẻ riêng (mỗi cặp một assert); tin không có hash dùng seller_ref; nhóm lẫn hai mức (một tin 12%, một tin 40%): đại diện là tin 12%, nhóm đứng trước mọi tin Cần xác minh, với hide_suspect=1 nhóm còn tin 12% và «+0» không hiện; nhóm 12 tin → danh sách 10 dòng và «và 1 tin khác». Cỡ trang 24, 30 dòng sau gom: đi hết hai trang thì hợp đại diện + tin trong nhóm bằng đúng tập trước gom, không trùng, không sót. Đột biến bỏ khoá m² khỏi PARTITION, và đột biến bỏ ưu tiên can_xac_minh khi chọn đại diện, đều đỏ, thông điệp nêu cặp gom sai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, app/src/components/listing/offer-deal.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Trang tin dựng thật cho bốn tin: đại diện nhóm, tin trong nhóm (không phải đại diện), tin Cần xác minh, tin không giá tốt: ba trang đầu có Badge «Giá tốt» và đúng dòng lý do (tin Cần xác minh có thêm Badge), trang thứ tư không có. Đối chứng: cùng tin đổi nhãn thành re-trong-phuong thì khối biến mất."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/**, app/tests/can-gia-tot-invest*]
+    expected: "Fixture cấy giá trị dò (SĐT, phone_hash, seller_ref, run_id, mã nguồn S03/S06, tên nguồn giả trong source_registry) và tin S02, S08 có dòng gia-tot: HTML và props gửi xuống client của Bán, Cho thuê (thường, deal, trang 1, 2), Trang tin không chứa giá trị dò nào (mỗi giá trị × màn một assert); không mã S02, S08 nào xuất hiện. Đối chứng dương: chính các giá trị đó có trong DB và route Xem số vẫn trả số của tin có SĐT. Đột biến thêm seller_ref vào dữ liệu gửi xuống đỏ, thông điệp nêu trường lộ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offers-region.tsx, app/src/lib/offers-public.ts, app/tests/can-gia-tot-invest*]
+    expected: "Mỗi trạng thái ST-offers-* một ca trên HTML dựng thật: deal trống có «Chưa có căn giá tốt ở» và nút «Xem tất cả tin»; lọc rỗng có «Xoá bộ lọc»; lược đồ không có offer_price_rank: trang dựng xong, không có công tắc «Chỉ căn giá tốt», deal=1 cho đúng tập chế độ thường; truy vấn lỗi ra «Thử lại». Đối chứng: có dữ liệu thì không có chữ trạng thái trống."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.cg7_app
+    paths: [CONTEXT.md, app/src/components/listing/offer-label-help.tsx, app/src/components/listing/offer-deal.tsx, app/src/components/marketing/methodology-definitions.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Nhãn trên HTML đọc từ CONTEXT.md bằng bộ đọc của test (không chép tay chuỗi): «Giá tốt», «Chưa xác minh», «Cần xác minh», «Chỉ căn giá tốt», «tin tương tự» đều là thuật ngữ có trong CONTEXT.md; lời giải thích trỏ /methodology#gia-tot và trang Phương pháp dựng thật có id gia-tot; hàng nhãn của thẻ S03 giá tốt có đúng một Badge «Chưa xác minh»; HTML các màn không khớp /thước|S0\\d/ và không chứa tên nguồn giả đã cấy. Đột biến thêm Badge thứ hai đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg7_dem_may_thu
+    long_running: 20
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, _acceptance/can-gia-tot-tren-invest/probes/**]
+    expected: "Trên bản chép DB máy thu ở M5 (giao dịch READ ONLY): với mỗi ô năm thị trường × Bán, Cho thuê, số trên công tắc do loader thật trả bằng đúng số của probes/dem-gia-tot.sql; in bảng 10 ô và tổng; exit 0 chỉ khi lệch 0 ở mọi ô và tổng > 0. Đối chứng đỏ trong cùng lệnh: chạy câu đếm đã bỏ điều kiện gom thì probe báo lệch, thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-1
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/listing/**, app/src/lib/offers-public.ts]
+    steps:
+      - "Bản chạy: dev server của worktree theo .claude/launch.json (cổng ghi trong tệp), DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "/vn/hanoi/listings/sale ở 1280 px sáng: chụp khung nhìn → evidence/E11-step1.png (chế độ thường, có ít nhất một thẻ Giá tốt nếu trang đầu có; ghi số trên công tắc)"
+      - "Bật «Chỉ căn giá tốt»: ghi URL, số trên công tắc, tổng; chụp → evidence/E11-step2.png"
+      - "Cuộn tới thẻ có «+N tin tương tự», mở Popover → evidence/E11-step3.png"
+      - "Sang trang cuối của chế độ giá tốt, chụp thẻ Cần xác minh → evidence/E11-step4.png; bật «Ẩn tin cần xác minh», ghi số mới → evidence/E11-step5.png"
+      - "Cùng trang chế độ giá tốt ở 390 px tối → evidence/E11-step6.png; ghi scrollWidth và clientWidth"
+      - "Mở Trang tin của thẻ đầu → evidence/E11-step7.png"
+    expected: "Thẻ giá tốt có Badge «Giá tốt», dòng «So với N căn ở <dự án> · thấp hơn trung vị X%», Badge «Chưa xác minh»; số trên công tắc bằng tổng; «+N tin tương tự» mở đúng N dòng; trang cuối có thẻ Cần xác minh và ẩn được; 390 px không cuộn ngang, chữ số không bị cắt, đọc được ở tối; Trang tin có cùng khối."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.suite.app
+    paths: [app/src/**, app/tests/**]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui và test slug URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.design.cg7_gate
+    paths: [app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-deal.tsx, app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offer-body.tsx]
+    expected: "exit 0; design gate chạy lần lượt trên bốn tệp giao diện của vòng, mỗi lần verdict PASS, không P0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/components/listing/**]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [app/src/**, app/tests/**]
+    expected: "Bộ test app xanh trên DB thử, gồm tin-rao-cong-khai, tin-rao-giao-dien, tin-rao-doi-chieu (hành vi chế độ thường của TR1 không đổi) và can-gia-tot-invest."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E16
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg7_dem_cloud
+    status: not-run
+    paths: [app/src/lib/offers-public.ts, _acceptance/can-gia-tot-tren-invest/probes/**]
+    expected: "Chạy SAU khi PR gộp và Vercel triển khai (không chạy trong lượt chấm): số bóc từ HTML trang Invest thật (không đăng nhập) ở năm thị trường × Bán, Cho thuê với deal=1 bằng đúng số của probes/dem-gia-tot.sql chạy chỉ đọc trên cloud cùng lúc, lệch 0, tổng không dưới đích chốt ở Cổng Phạm vi; ghi vào hồ sơ áp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E17
+    criterion: AC-11
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg7_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-body.tsx, app/tests/can-gia-tot-invest*]
+    expected: "Tập viết trước 6 tin, một tin mỗi ô (du_an gia-tot · du_an không nhãn · du_an nút không tên · chỉ dòng phuong · không hạng · tin S03 du_an không nhãn): HTML dựng thật của trang Bán/Cho thuê chế độ thường và deal=1, và Trang tin, có «{tên dự án} · {phường}» ở đúng ba tin có tên (mỗi tin × màn một assert), ba tin còn lại có dòng vị trí như trước hàng; thứ tự và tổng chế độ thường bằng danh sách viết tay. Đột biến bỏ điều kiện cap = 'du_an' khỏi phép nối tên (để dòng phuong mang tên phường cha) đỏ, thông điệp nêu mã tin lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E18
+    criterion: AC-11
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg7_dem_may_thu
+    long_running: 20
+    paths: [app/src/lib/offers-public.ts, _acceptance/can-gia-tot-tren-invest/probes/**]
+    expected: "Cùng lệnh probe của E10, phần thứ hai: trên bản chép DB máy thu ở M5 (READ ONLY), với mỗi ô năm thị trường × Bán, Cho thuê, số tin mang tên dự án do loader thật trả (đếm qua mọi trang) bằng đúng probes/dem-ten-du-an.sql; in bảng và tổng; exit 0 chỉ khi lệch 0 ở mọi ô và tổng > 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

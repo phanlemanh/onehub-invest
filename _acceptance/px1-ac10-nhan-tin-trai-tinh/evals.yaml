@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: px1-ac10-nhan-tin-trai-tinh
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh
+    paths: [pipeline/scripts/nap-dvhc-cu.test.mjs, pipeline/scripts/nap-dvhc-do.mjs, _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh]
+    expected: "exit 0; dòng 'root <gốc> sha <sha>'; '✔ PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi'; dòng '# PX1-AC-10 gỡ khỏi tập so: cột trỏ xã danh bạ <n> · G trỏ xã danh bạ <m> · nhãn du-an-trai-tinh <k> · trần gỡ thêm <t>' với k ≥ 1 và m + k ≤ t; dòng '# PX1-AC-10 đem so: … S03 <s> (trong đó <g> so với giá trị nguồn ghi …)' với s ≥ 1500, g ≥ 1300. Chiều đỏ ghim: bản gốc của ca (origin/main) đỏ 'PX1-AC-10 lệch' trên cùng DB — đo ở E2 bằng cấy. should-NOT-fire: không '✖ PX1-AC-10', không 'quá trần'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh
+    paths: [pipeline/scripts/nap-dvhc-cu.test.mjs, _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh]
+    expected: "exit 0; '✔ PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném'. Ca này chứa cả hai chiều trên cùng fixture cấy: bỏ lớp goXa → lệch đúng 'S03 <tin>: lưu <xã>'; bỏ lớp traiTinh → lệch đúng 'S03 <tin>: lưu <phường tỉnh khác>'; đủ lớp → tin cấy rời tập so, được đếm; trần → ném 'PX1-AC-10 gỡ thêm … vượt trần …'. should-NOT-fire: không '✖ PX1-AC-10 chiều đỏ: G trỏ xã danh bạ'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh
+    paths: [pipeline/scripts/nap-dvhc-cu.test.mjs, _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/chay.sh]
+    expected: "exit 0; bốn ca có sẵn đều '✔': 'PX1-AC-10 bộ đọc tên chạy như cũ', 'PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném', 'PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính', 'PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084'; 'ℹ fail 0'. should-NOT-fire: không 'ℹ skipped' > 0 (skip = không có bản chép thật, ca không đo gì)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/px1-ac10-nhan-tin-trai-tinh/probes/pham-vi.sh
+    paths: ["**"]
+    expected: "exit 0; dòng 'root <gốc> sha <sha>'; mọi tệp đổi 'ok'; 'ok assert lech giu nguyen'; 'ok assert lech co tu truoc'; 'ok san giu nguyen'; cuối 'PHAM-VI OK'. Chiều đỏ: tệp ngoài vùng → 'NGOAI PHAM VI <tệp>', đổi chữ assert lệch → 'ASSERT LECH DA DOI'. should-NOT-fire: không 'NGOAI PHAM VI', 'ASSERT LECH DA DOI', 'SAN DA DOI'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
