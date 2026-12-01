@@ -56,7 +56,7 @@ export function xepCan(toa, co) {
       const loai = x.tach.ngoaiKhuon ? "tang_ngoai_khuon" : co.truc.has(so) ? "lech_tang" : "khong_co";
       return { canId: x.canId, phan: "cho_the", loai };
     }
-    return { canId: x.canId, phan: "duc_moi", tach: x.tach };
+    return { canId: x.canId, phan: "duc_moi", tach: x.tach, code: x.code };
   });
 }
 
@@ -79,7 +79,7 @@ export async function docCoSan(c) {
       WHERE s.status = 'active' AND s.building_key = ANY($1) GROUP BY 1, 2`, [bks]);
   // Một toà danh bạ có thể mang nhiều mã toà S09 (DB máy thu 01/12: một toà, hai mã, 464 căn). Trạng thái đánh theo bk, mọi mã của toà
   // trỏ chung một trạng thái — căn của mọi mã khớp vào cùng toà (GS phán 01/12; trước đây mã sau đè mã trước, căn của mã kia rơi «toà
-  // chưa nối»). Hai căn S09 khác mã toà cùng tầng/số đi đường căn hai khoá sẵn có (ô can_hai_khoa đếm), không gộp lặng.
+  // chưa nối»). Hai căn S09 khác mã toà cùng tầng/số: căn đúc trước giữ chỗ, căn sau đi phần «trùng khoá» (S4-r1, xem nhánh duc_moi).
   const theoBk = new Map();
   for (const r of bd) if (!theoBk.has(r.bk)) theoBk.set(r.bk, { bk: r.bk, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(),
     khongTruc: new Map(), daCo: new Map(), chiS09: new Set() });
@@ -203,6 +203,11 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
         canMoi.push({ key, b: co.bk, s: skey, f: ngoaiKhuon ? null : tang });
         biDanh.push({ k: key, v: MA_CAN(x.canId) });
         co.daCo.set(x.canId, key);
+        // S4-r1 (AC-5): căn vừa đúc vào bảng khoá của toà — toà mang hai mã toà S09 thì căn cùng tầng/số của mã sau thấy căn này
+        // (đã mang bí danh S09) và đi phần «trùng khoá», không đúc căn thứ hai cùng trục, cùng tầng.
+        const v = { u: key, s09: x.canId };
+        if (!ngoaiKhuon) co.theoKhoa.set(`${tang}|${so}`, [...(co.theoKhoa.get(`${tang}|${so}`) ?? []), v]);
+        else co.khongTruc.set(khoaMa(x.code), [...(co.khongTruc.get(khoaMa(x.code)) ?? []), v]);
       }
     }
     const soLech = Object.values(lech).reduce((a, b) => a + b, 0);

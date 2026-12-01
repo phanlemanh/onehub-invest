@@ -9,6 +9,7 @@
 //     --bo-phan <p>   bỏ một phần khỏi phép cộng (ma_hong|toa_chua_noi|toa_chua_tron|trung_khoa|bi_danh|duc_moi|cho_the) → nêu phần thiếu
 //     --tach-loai-het xoá mọi dấu tách «.» «_» trong mã căn của stg bản chép trước khi dựng → ngưỡng «mã hỏng»
 //     --lech-tang     sau khi dựng, dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 → «sai khớp»
+//     --xoa-mot-the   sau khi dựng, xoá một thẻ căn lệch trong bản chép → ô «thẻ căn lệch (một thẻ mỗi toà)»
 //   --giu-db          E11: dựng DB GIỮ LẠI oneinvest_s09canui từ bản mẫu, chạy trọn lượt trên đó, không xoá — để mở app ở cổng riêng
 //                     chụp /ops/registry. Xoá sau khi chụp: bash db/db-thu.sh oneinvest_s09canui --xoa
 //   --do-cham         dò câu chậm (GS phán vòng sửa 2, 30/11): mỗi câu một giao dịch có statement_timeout 300 s, quá hạn ghi «>300 s» rồi
@@ -47,7 +48,7 @@ const pt = (x) => `${(x * 100).toFixed(2)}%`;
 const DB_GIU = "oneinvest_s09canui";
 const DEM = co("--dem");
 const DO_CHAM = co("--do-cham");
-const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang"].filter(co);
+const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--xoa-mot-the"].filter(co);
 if (DEM && (co("--giu-db") || DOT_BIEN.length || arg("--bo-phan"))) {
   console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --bo-phan"); process.exit(2);
 }
@@ -410,6 +411,14 @@ async function doPhan() {
   p.cho_the = await dem("cho_the", `SELECT COALESCE(sum((evidence ->> 'so_lech_tang')::int + (evidence ->> 'so_khong_co')::int + (evidence ->> 'so_khop_nhieu')::int
                                 + (evidence ->> 'so_tang_ngoai_khuon')::int), 0)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
   p.the_toa = await dem("the_toa", `SELECT count(*)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
+  p.the_trung = await dem("the_trung", `SELECT count(*)::int FROM (SELECT item_id FROM review_queue WHERE item_type = 'entity_match'
+                                          AND item_id LIKE 's09-can-lech:%' GROUP BY 1 HAVING count(*) > 1) z`);
+  // S4-r1 (AC-6): số toà có căn chờ thẻ, đếm độc lập với thẻ — căn vào (nối, trọn, đi tiếp trong toà) chưa mang bí danh S09, không trùng
+  // về một căn có sẵn, ở toà có căn nguồn khác (toà chỉ S09 thì đúc, không lên thẻ). Một thẻ mỗi mã toà S09 có căn như thế.
+  p.toa_cho_the = ((await chay("toa_cho_the", `WITH ${W_BI}, ${W_TK}, tr AS MATERIALIZED (${sqlTrungVeMotCan("")})
+    SELECT count(DISTINCT x.toa_id)::int AS n FROM ${CAN} x
+     WHERE ${VAO} AND NOT EXISTS (SELECT 1 FROM bi b WHERE b.can_id = x.can_id) AND ${TK_CO} AND x.can_id NOT IN (SELECT can_id FROM tr)`,
+    [], { bam: true })) ?? [{ n: null }])[0].n;
   p.can_s09_danh_ba = await dem("can_s09_danh_ba", `SELECT count(DISTINCT a.object_key)::int FROM ${BI_S09} a JOIN units u ON u.unit_key = a.object_key WHERE u.status = 'active'`);
   p.can_hai_ma_s09 = await dem("can_hai_ma_s09", `SELECT count(*)::int FROM (SELECT object_key FROM ${BI_S09} a GROUP BY 1 HAVING count(*) > 1) z`);
   p.ma_s09_hai_can = await dem("ma_s09_hai_can", `SELECT count(*)::int FROM (SELECT can_id FROM ${BI_S09} a GROUP BY 1 HAVING count(DISTINCT object_key) > 1) z`);
@@ -511,6 +520,13 @@ try {
     console.log(`  (dựng lần 1 ${Math.round((Date.now() - t1) / 1000)} s; bước căn: ${PHAN.map((k) => `${k} ${kq1?.[k]}`).join(" · ")} · khoá mới ${kq1?.khoa_moi})`);
   }
 
+  // ---- 3a. Đột biến --xoa-mot-the: xoá một thẻ căn lệch → số thẻ thiếu một so với số toà có căn chờ thẻ ----
+  if (co("--xoa-mot-the")) {
+    const r = await c.query(`DELETE FROM review_queue WHERE ctid = (SELECT ctid FROM review_queue WHERE item_type = 'entity_match'
+                               AND item_id LIKE 's09-can-lech:%' ORDER BY item_id LIMIT 1)`);
+    console.log(`  (đột biến xoá một thẻ: ${r.rowCount} thẻ)`);
+  }
+
   // ---- 3. Đột biến --lech-tang: dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 ----
   if (co("--lech-tang")) {
     const { kq } = await doMau();
@@ -553,7 +569,8 @@ try {
   o("căn hai khoá", p.can_hai_khoa, p.can_hai_khoa === 0, "phải 0");
   o("căn mang hai mã S09", p.can_hai_ma_s09, p.can_hai_ma_s09 === 0, "phải 0");
   o("mã S09 trỏ hai căn", p.ma_s09_hai_can, p.ma_s09_hai_can === 0, "phải 0");
-  o("thẻ căn lệch (một thẻ mỗi toà)", p.the_toa, true);
+  o("thẻ căn lệch (một thẻ mỗi toà)", `${p.the_toa} thẻ · ${p.toa_cho_the ?? ">300 s"} toà có căn chờ thẻ · ${p.the_trung} toà hai thẻ`,
+    p.toa_cho_the !== null && p.the_toa === p.toa_cho_the && p.the_trung === 0, "số thẻ = số toà có căn chờ thẻ, không toà nào hai thẻ");
   console.log("E10 · ngưỡng (mẫu số: toàn bộ căn của bản thu, trừ chỗ ghi khác):");
   o("ma_hong", pt(tl(p.ma_hong, p.tong)), tl(p.ma_hong, p.tong) <= NGUONG.ma_hong, `≤ ${pt(NGUONG.ma_hong)}`);
   o("trung_khoa", pt(tl(p.trung_khoa, p.tong)), tl(p.trung_khoa, p.tong) <= NGUONG.trung_khoa, `≤ ${pt(NGUONG.trung_khoa)}`);

@@ -227,6 +227,10 @@ test("AC-5 căn trùng S16, S08 thành bí danh của cùng căn; trùng khoá: 
   const hai = await rows(`SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-can/%'
      AND retired_at IS NULL GROUP BY object_key HAVING count(*) > 1`);
   assert.equal(hai.length, 0, "không căn nào mang hai bí danh S09");
+  // S4-r1: chiều ngược — một mã căn S09 không trỏ hai căn
+  const maHaiCan = await rows(`SELECT value FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-can/%'
+     AND retired_at IS NULL GROUP BY value HAVING count(DISTINCT object_key) > 1`);
+  assert.equal(maHaiCan.length, 0, "mã S09 trỏ hai căn");
 });
 
 test("AC-6 căn không khớp ở toà có S16 không sinh căn mới — một thẻ mỗi toà, số lệch theo loại, chạy lại không nhân thẻ", async () => {
@@ -426,9 +430,10 @@ test("AC-8 bước đêm — chỉ có toà S09 mới (không bản thu mới): 
 });
 
 // GS phán 01/12: một toà danh bạ mang HAI mã toà S09 (DB máy thu: một toà, 464 căn rơi «toà chưa nối» vì mã sau đè mã trước). Hai toà ma trận
-// AC-1 «q43-t-a», «q43-t-b» (trọn, chưa nối, cùng tầng 01, số 01 và 02 trùng nhau) cùng trỏ một toà: căn của CẢ HAI mã vào toà ấy, và cặp
-// trùng tầng/số đi đường căn hai khoá (đếm được), không gộp lặng. Trong giao dịch, ROLLBACK.
-test("một toà, hai mã toà S09 — căn của mọi mã vào cùng toà; cặp trùng tầng/số ra căn hai khoá", async () => {
+// AC-1 «q43-t-a», «q43-t-b» (trọn, chưa nối, cùng tầng 01, số 01 và 02 trùng nhau) cùng trỏ một toà chỉ có S09: căn của CẢ HAI mã vào toà
+// ấy. S4-r1 (AC-5, ô «trùng khoá ở toà chỉ S09»): căn mã trước (a01, a02) được đúc, căn mã sau cùng tầng/số (b01, b02) đi phần «trùng
+// khoá» — không đúc căn thứ hai cùng trục, cùng tầng (0 căn hai khoá), không bí danh. Trong giao dịch, ROLLBACK.
+const haiMa = async (buoc) => {
   await db.query("BEGIN");
   try {
     const bk = moiKhoa("bld");
@@ -438,14 +443,39 @@ test("một toà, hai mã toà S09 — căn của mọi mã vào cùng toà; c�
     for (const id of ["q43-t-a", "q43-t-b"]) {
       await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1,'ma_nguon',$2,'S09')`, [bk, `danh-ba-toa/${id}`]);
     }
-    await dungS09.buocS09Can(db, { log: () => {}, lanDau: true });
+    const kq = await buoc(db, { log: () => {}, lanDau: true });
     const vao = (await db.query(`SELECT a.value FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key
       WHERE u.building_key = $1 AND a.source = 'S09' AND a.kind = 'ma_nguon' AND a.value LIKE 'danh-ba-can/%' AND a.retired_at IS NULL ORDER BY 1`, [bk]))
       .rows.map((r) => r.value);
-    assert.deepEqual(vao, ["q43-c-a01", "q43-c-a02", "q43-c-b01", "q43-c-b02"].map((x) => `danh-ba-can/${x}`),
-      "căn của mọi mã toà S09 cùng trỏ một toà phải vào danh bạ của toà ấy");
     const haiKhoa = Number((await db.query(`SELECT count(*) AS n FROM (SELECT stack_key, floor FROM units WHERE building_key = $1 AND status = 'active'
       AND stack_key IS NOT NULL GROUP BY 1, 2 HAVING count(*) > 1) z`, [bk])).rows[0].n);
-    assert.equal(haiKhoa, 2, "hai cặp trùng tầng 01 / số 01, 02 giữa hai mã toà phải ra hai nhóm căn hai khoá (đếm được, không gộp lặng)");
+    const soCan = Number((await db.query("SELECT count(*) AS n FROM units WHERE building_key = $1 AND status = 'active'", [bk])).rows[0].n);
+    return { kq, vao, haiKhoa, soCan };
   } finally { await db.query("ROLLBACK"); }
+};
+
+test("một toà, hai mã toà S09 — căn mã trước được đúc, căn mã sau cùng tầng/số đi «trùng khoá», 0 căn hai khoá", async () => {
+  const { kq, vao, haiKhoa, soCan } = await haiMa(dungS09.buocS09Can);
+  assert.deepEqual(vao, ["q43-c-a01", "q43-c-a02"].map((x) => `danh-ba-can/${x}`), "căn mã trước vào toà, căn mã sau không mang bí danh");
+  assert.equal(soCan, 2, "toà chỉ có hai căn (01, 02)");
+  assert.equal(haiKhoa, 0, "căn hai khoá: hai mã toà cùng tầng/số không được đúc thành hai căn cùng trục, cùng tầng");
+  // lượt chấm lại cả fixture: so với lượt nền cùng dữ liệu KHÔNG có toà hai mã — chênh đúng hai căn trùng khoá (b01, b02) và hai căn đúc
+  await db.query("BEGIN");
+  let nen;
+  try { nen = await dungS09.buocS09Can(db, { log: () => {}, lanDau: true }); } finally { await db.query("ROLLBACK"); }
+  assert.equal(kq.trung_khoa - nen.trung_khoa, 2, "ô trùng khoá ở toà chỉ S09: b01, b02");
+  assert.equal(kq.duc_moi - nen.duc_moi, 2, "ô trùng khoá ở toà chỉ S09: chỉ a01, a02 được đúc");
+});
+
+test("một toà, hai mã toà S09 — chiều đỏ: đột biến bỏ đăng ký căn vừa đúc thì ra căn hai khoá", async () => {
+  const ten = `.dot-bien-${process.pid}-dang-ky.mjs`;
+  const ma = readFileSync(join(LIB, "s09-can-dung.mjs"), "utf8");
+  // gỡ trọn khối đăng ký (cả nhánh có trục lẫn nhánh theo mã), không chỉ tắt nhánh if
+  const cho = /\n\s*if \(!ngoaiKhuon\) co\.theoKhoa\.set\([^\n]*\n\s*else co\.khongTruc\.set\([^\n]*/;
+  assert.ok(cho.test(ma), "không thấy khối đăng ký căn vừa đúc");
+  writeFileSync(join(LIB, ten), ma.replace(cho, ""));
+  let hong;
+  try { hong = (await import(pathToFileURL(join(LIB, ten)).href)).buocS09Can; } finally { rmSync(join(LIB, ten), { force: true }); }
+  const { haiKhoa } = await haiMa(hong);
+  assert.equal(haiKhoa, 2, "căn hai khoá: đột biến bỏ đăng ký căn vừa đúc mà không ra căn hai khoá — phép đo không phân biệt");
 });
