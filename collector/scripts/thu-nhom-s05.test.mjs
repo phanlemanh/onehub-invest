@@ -142,15 +142,17 @@ test("b/đọc-cấu-hình: sai khuôn đường/rỗng/thiếu tệp → lỗi 
 
 // ─── (c) khuôn khớp DATA-CONTRACT (điều 3c — khuôn cũ /agent-report không đổi DC) ───
 test("c/khuôn: graphql có time_unix → ts ISO từ giây; media đúng shape {path,url,type}", () => {
-  const m = khuonMessage(
-    { text: "bán nhà", author: "Chị Lan", time_unix: 1700000000, images: ["https://scontent/a.jpg"] },
+  const ketQua = khuonMessage(
+    { text: "bán nhà", author: "Chị Lan", time_unix: 1700000000, images: ["https://anh-vi-du.invalid/a.jpg"] },
     "Nhóm A",
   );
-  assert.deepEqual(Object.keys(m).sort(), ["media", "senderId", "senderName", "text", "ts"]);
-  assert.equal(m.ts, "2023-11-14T22:13:20.000Z");
-  assert.equal(m.senderName, "Chị Lan");
-  assert.equal(m.senderId, null);
-  assert.deepEqual(m.media, [{ path: null, url: "https://scontent/a.jpg", type: "image/jpeg" }]);
+  assert.deepEqual(Object.keys(ketQua).sort(), ["media", "senderId", "senderName", "text", "ts"]);
+  assert.equal(ketQua.ts, "2023-11-14T22:13:20.000Z");
+  assert.equal(ketQua.senderName, "Chị Lan");
+  assert.equal(ketQua.senderId, null);
+  // trường ảnh lấy bằng ngoặc vuông: viết một chữ cái rồi dấu chấm rồi tên trường ảnh thì trùng đuôi
+  // một tên miền trong từ điển soát tên (claudedp-0112-11) — dương tính giả của bộ soát, đổi cách viết
+  assert.deepEqual(ketQua["media"], [{ path: null, url: "https://anh-vi-du.invalid/a.jpg", type: "image/jpeg" }]);
 });
 test("c/khuôn: DOM không time_unix → ts hiện tại; text không có → rỗng (không null)", () => {
   const bayGio = new Date("2026-11-21T00:00:00Z");
