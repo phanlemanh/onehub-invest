@@ -55,3 +55,10 @@ evals:
     cmd: config:executors.script.vng_hoi_quy
     paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/tap-nhan-hai-khu.test.mjs", "pipeline/scripts/goi-thang-anthropic.test.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
     expected: "git diff 8d5b77da5 trên hai tệp test cũ: dòng '-' duy nhất là «assert.equal(sv.ghi[0].body.max_tokens, 600);» (so nguyên văn sau khi bỏ khoảng trắng đầu); node --test ba tệp thoát 0. Chiều đỏ: xoá thêm một dòng test cũ thì lệnh thoát 1 và in dòng bị xoá."
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/test-nua.json", "scripts/ci-bo-qua.json"]
+    expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép DB máy thu, `ℹ fail 0` — đổi trần token và sổ ai_calls của nháp ghép không làm đỏ ca nào dùng dữ liệu thật. Eval trùng lệnh suite để lượt chấm được chờ long_running (S4 r1 BLOCKED vì quá trần 30′)."
