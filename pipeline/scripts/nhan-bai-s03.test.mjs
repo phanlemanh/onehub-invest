@@ -145,3 +145,45 @@ test("AC-3 chiều đỏ: tắt bước nhãn (nhanBai trả null) → rổ thà
   assert.ok(tinTu.includes("gt8-ro"), "rổ thành tin — đối chứng: không có bước nhãn thì rổ phải thành tin");
   assert.notDeepEqual(tinTu, ["gt8-mot-can"]);
 });
+
+// AC-4, AC-5 (E4, E5): phần so thuần của thước DB — lượt thật chạy qua db-thu --chay (lượt s4 hay soát M5).
+import { soHaiLuot, nhanTin, canDbThu } from "./do-ro-quang-cao-db.mjs";
+const NHAN = new Map([["a", null], ["r", "ro"], ["q", "quang-cao"], ["t", "tim"], ["a2", null]]);
+const luot = (song, { visible = song.map((o) => o.offer_id), hang = [] } = {}) => ({ song, visible: new Set(visible), hang: new Set(hang), yeuCau: 0 });
+
+test("AC-4 thước DB: nhánh sạch, rời đều mang nhãn → không rào", () => {
+  const nen = luot([{ offer_id: "1", post_ids: ["a"] }, { offer_id: "2", post_ids: ["r"] }, { offer_id: "3", post_ids: ["t"] }, { offer_id: "4", post_ids: ["q", "a2"] }]);
+  const nhanh = luot([{ offer_id: "1", post_ids: ["a"] }, { offer_id: "5", post_ids: ["a2"] }]);
+  const { s, rao } = soHaiLuot(nen, nhanh, NHAN);
+  assert.deepEqual(rao, []);
+  assert.deepEqual(s.roi_theo_nhan, { ro: 1, "quang-cao": 1, tim: 1, khong_nhan: 0 });
+});
+
+test("AC-4 chiều đỏ: nhánh còn tin toàn rổ (sống, VISIBLE, hạng giá) → CON TIN RO", () => {
+  const nen = luot([{ offer_id: "2", post_ids: ["r"] }, { offer_id: "3", post_ids: ["t"] }]);
+  const nhanh = luot([{ offer_id: "2", post_ids: ["r"] }, { offer_id: "3", post_ids: ["t"] }], { hang: ["2"] });
+  const { s, rao } = soHaiLuot(nen, nhanh, NHAN);
+  assert.ok(rao.some((r) => r.startsWith("CON TIN RO")), rao.join(" · "));
+  assert.equal(s.nhanh.toan_ro_hang, 1);
+});
+
+test("AC-5 chiều đỏ: tin rời không bài nào mang nhãn → ROI KHONG NHAN", () => {
+  const nen = luot([{ offer_id: "1", post_ids: ["a"] }, { offer_id: "2", post_ids: ["r"] }, { offer_id: "3", post_ids: ["t"] }]);
+  const { rao } = soHaiLuot(nen, luot([]), NHAN);
+  assert.ok(rao.includes("ROI KHONG NHAN 1"), rao.join(" · "));
+});
+
+test("AC-4 đối chứng rỗng: nền không có tin tìm → DOI CHUNG RONG", () => {
+  const { rao } = soHaiLuot(luot([{ offer_id: "2", post_ids: ["r"] }]), luot([]), NHAN);
+  assert.ok(rao.some((r) => r.startsWith("DOI CHUNG RONG")));
+});
+
+test("AC-4 tin gom một căn + rổ: không toàn rổ; nhãn tin theo ưu tiên", () => {
+  assert.deepEqual(nhanTin(["a", "r"], NHAN), { nhan: "ro", toanRo: false });
+  assert.deepEqual(nhanTin(["r", "q"], NHAN), { nhan: "quang-cao", toanRo: true });
+});
+
+test("AC-4 rào DB: chỉ nhận DB oneinvest_<…>", () => {
+  assert.throws(() => canDbThu("postgres://u@localhost:5433/oneinvest"), (e) => e.maThoat === 2);
+  assert.doesNotThrow(() => canDbThu("postgres://u@localhost:5433/oneinvest_suite_gt8"));
+});
