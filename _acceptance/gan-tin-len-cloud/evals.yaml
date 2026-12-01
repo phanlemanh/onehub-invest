@@ -26,7 +26,7 @@ evals:
     criterion: AC-4
     executor: script
     cmd: config:executors.script.vt1_sync
-    expected: "exit 0; với cloud giả ghi lại câu SQL: FILL chứa registry_buildings và offer_registry_link; câu đọc local của offer_registry_link có mệnh đề con-của-tin-sống (localReadSql thật); tin nghỉ trên lược đồ cấy không có dòng trong payload; tin S03 đọc từ ảnh (cấy view s03_image_offer_ids) có dòng gắn mà không có trong payload. Cloud giả thiếu hai bảng → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-gan-tin.sql, các bảng khác vẫn có câu stage. Chiều đỏ: bỏ mục CHILD_OF_LIVE thì ca «tin nghỉ» đỏ; bỏ mục IMAGE_ONLY_ROWS thì ca «tin ảnh» đỏ nêu offer_registry_link"
+    expected: "exit 0; với cloud giả ghi lại câu SQL: FILL chứa registry_buildings và offer_registry_link; câu đọc local của offer_registry_link có mệnh đề con-của-tin-sống (localReadSql thật); tin nghỉ trên lược đồ cấy không có dòng trong payload; chốt VT1-AC-4/chot-tin-anh: có IMAGE_ONLY_ROWS mà thiếu mục của một bảng con của sale_offers thì đỏ nêu tên bảng, đối chứng hai chiều trên module giả (thiếu → nêu tên, đủ → rỗng, chưa có → bỏ qua); ca tin ảnh thật (cấy view s03_image_offer_ids) chạy khi export có mặt, bỏ qua có lý do khi chưa. Cloud giả thiếu hai bảng → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-gan-tin.sql, các bảng khác vẫn có câu stage. Chiều đỏ: bỏ mục CHILD_OF_LIVE thì ca «tin nghỉ» đỏ; gỡ mục offer_registry_link khỏi IMAGE_ONLY_ROWS (sau GT9) thì chốt đỏ nêu offer_registry_link"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5

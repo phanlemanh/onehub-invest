@@ -1,6 +1,6 @@
-# Nháp đổi lời — VT1 gộp trước GT9 (CHƯA ÁP)
+# Nháp đổi lời — VT1 gộp trước GT9 (ĐÃ ÁP 02/12)
 
-Trạng thái: **nháp, chờ lời Mạnh.** GS 01/12 chốt tách VT1 khỏi GT9 để giữ hạn MS5a 05/12; ba chỗ dưới đây đổi lời hợp đồng đã ký
+Trạng thái: **ĐÃ ÁP** (Mạnh 01/12 17:3xZ «VT1: đồng ý tách khỏi GT9; cho cả (a) và (b).»). GS 01/12 chốt tách VT1 khỏi GT9 để giữ hạn MS5a 05/12; ba chỗ dưới đây đổi lời hợp đồng đã ký
 (Cổng Phạm vi 01/12 08:01Z). Mạnh trả lời «đồng ý» thì áp đúng nguyên văn cột «Sau» vào `contract.md` và `evals.yaml`, ghi một dòng
 sổ `supersedes` kèm lời Mạnh; không trả lời hay từ chối thì giữ nguyên hợp đồng và VT1 chờ GT9.
 

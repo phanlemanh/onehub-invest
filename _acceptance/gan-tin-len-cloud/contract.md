@@ -5,7 +5,7 @@ slug: gan-tin-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01T08:01:29Z
 design_doc: docs/superpowers/specs/2026-12-01-gan-tin-len-cloud-design.md
@@ -38,7 +38,7 @@ riêng của Mạnh (Hỏi-1).
   `data-api/src/routes/properties.ts`); toà có nhiều tên ra đúng một tên, kể cả hai bí danh cùng một nguồn (chọn bí danh cũ nhất của nguồn thắng); toà không tên có
   `building_name` NULL.
 - AC-4: Given `sync-cloud` với cloud giả, When lượt chạy, Then hai bảng mới nằm trong FILL, dòng `offer_registry_link` chỉ gồm tin còn
-  sống ở `sale_offers` (bảng con của tin sống) và không gồm tin S03 đọc từ ảnh (GT9, `IMAGE_ONLY_ROWS`); cloud chưa có hai bảng thì lượt bỏ qua đúng hai bảng với một dòng nêu tệp DDL và vẫn
+  sống ở `sale_offers` (bảng con của tin sống); khi sync-cloud có bộ lọc tin đọc từ ảnh (`IMAGE_ONLY_ROWS`, GT9) thì mọi bảng FILL là con của `sale_offers`, gồm `offer_registry_link`, phải có mục lọc (test chốt đỏ khi thiếu, nêu tên bảng); cloud chưa có hai bảng thì lượt bỏ qua đúng hai bảng với một dòng nêu tệp DDL và vẫn
   chép mọi bảng khác.
 - AC-5: Given một tên nguồn thật cấy vào `building_name` của một toà ở lược đồ cấy, When lượt sync đọc và che, Then giá trị gửi đi là mã
   `S0x` (bộ che HT26); tắt bước che ở lối thử thì lượt dừng ở pha soát, nêu `registry_buildings.building_name`, không dòng nào rời máy.
@@ -86,5 +86,6 @@ Trục (quét theo preset entity-feature, trên vật «một tin × một nơi 
 - Hỏi-4 (Mạnh): tin xung đột lên cloud thế nào — khuyến nghị chở cờ `xung_dot` + mức xung đột (một dòng, không phần gắn của mức ấy), để PL37
   hiện được «đang xung đột» mà không xin DDL lần hai; lối khác: không chở (AC-1, AC-2 bỏ vế xung đột, tin xung đột như tin chưa gắn).
 - Hỏi-3 (Mạnh): Cổng Đáng của VT1 chưa ký (lời 30/11 không phủ chữ ký Cổng Đáng từng hàng) — khuyến nghị build, ký cùng lượt.
-- Trùng tệp `pipeline/sync-cloud.mjs` với GT9 (U2): viết mã sau khi GT9 gộp; ca tin ảnh của E4 bắt buộc trước Cổng Bằng chứng.
+- VT1 gộp trước GT9 (GS 01/12, Mạnh 01/12 17:3xZ «VT1: đồng ý tách khỏi GT9; cho cả (a) và (b).»): bên gộp sau giải xung đột
+  `pipeline/sync-cloud.mjs` và thêm `offer_registry_link` vào `IMAGE_ONLY_ROWS`; test chốt giữ việc này.
 - Số migration: 148 (GS cấp 01/12; 147 thuộc CG11).

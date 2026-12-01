@@ -7,7 +7,7 @@ Hai lời riêng của Mạnh cho phần cloud:
 
 - **Lời 1, DDL** — đã có: Mạnh gõ «Cho lời DDL cloud VT1» ở phiên KT.MOC 01/12, GS đối chiếu (sổ quyết định của hồ sơ). Lời này chỉ
   phủ bước 1b, không phủ ghi dữ liệu.
-- **Lời 2 (a) ghi dữ liệu hai bảng, (b) cấp SELECT, INSERT, DELETE trên hai bảng cho role `sync_swap`** — chưa có (GS gom một câu). Cần lời này trước bước 1b: hai bảng có mặt trên cloud thì lượt sync kế (launchd, khoảng 40′) tự
+- **Lời 2 (a) ghi dữ liệu hai bảng, (b) cấp SELECT, INSERT, DELETE trên hai bảng cho role `sync_swap`** — ĐÃ CÓ: Mạnh 01/12 17:3xZ «VT1: đồng ý tách khỏi GT9; cho cả (a) và (b).». Cần lời này trước bước 1b: hai bảng có mặt trên cloud thì lượt sync kế (launchd, khoảng 40′) tự
   ghi dữ liệu vào chúng. Vì vậy chỉ chạy 1b khi đã có cả hai lời; 1c cần (b).
 
 ## Lệnh áp
