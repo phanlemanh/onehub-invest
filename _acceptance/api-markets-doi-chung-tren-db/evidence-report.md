@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: fb40a54dc4a7ff33a8a1c2f30fb1c52c786547e8
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
 human_signoff:
 ---
 
@@ -129,3 +129,7 @@ Round 1: baseline đã đo; E5 xanh cả hai phía (regression-guard có chủ �
 Round 2: E1 đến E5 và mọi lệnh suite đạt; verdict PASS.
 
 máy: M5 (M5 Max 18 nhân, colima 16/96) · DB: bản đầy đủ máy thu chép sang 26/11 05:45Z · ca đỏ có tên: không. Vòng trước (r1 ＠683d3d22) đỏ do chỗ chấm M5 thiếu data-api/node_modules (16 ca deals chết lúc nạp gói pg), không do hàng — GS phán không tính vòng; vòng này chấm lại cùng mã sau khi nối data-api/node_modules.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng

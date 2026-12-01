@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 51aed4d168891cd685575676a3217c6c61ab67af
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
 human_signoff:
 ---
 
@@ -176,3 +176,7 @@ none — every multi-run eval is uniform
 
 Round 1: S4 REJECT — các eval đua nhau trên collector/dist (rm -rf dist giữa lúc eval khác đang build/đọc) và assert đuôi .jpg chưa theo byte (AC-4). Returned to implementation (commit a3df12daf).
 Round 2: tất cả E1–E11 và các lệnh suite xanh trên verified_commit 51aed4d168891cd685575676a3217c6c61ab67af. PASS.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng

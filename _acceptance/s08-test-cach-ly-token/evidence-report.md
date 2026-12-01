@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b7539d389d6a86783f3f9a9762ddcdb682bce381
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
 human_signoff:
 ---
 
@@ -130,3 +130,7 @@ none — every multi-run eval is uniform
 Round 1: E1, E2, E3, E4, E5 all passed; no failures. Verdict PASS.
 
 máy: M5 (M5 Max 18 nhân, colima 16/96) · DB: bản đầy đủ máy thu chép sang 26/11 05:45Z · ca đỏ có tên: không · suite bỏ qua theo vùng: app, app_ui, pipeline_that, ui_lint_rules, portal_static · npm cài lại: 0 lần
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng

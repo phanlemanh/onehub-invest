@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 44490d74b157e2615bd18b2338c7ee78454a571d
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
 human_signoff:
 ---
 
@@ -99,3 +99,7 @@ none — every multi-run eval is uniform
 
 Round 1: E1, E2 xanh nhưng hồ sơ bị trả vì worktree thiếu node_modules của agent và data-api. Returned to implementation.
 Round 2: E1, E2 và các lệnh suite đều đạt. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 2/2 eval máy đạt kỳ vọng

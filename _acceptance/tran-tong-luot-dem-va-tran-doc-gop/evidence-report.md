@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7f7225ea70fb7180046961140a3badc9054ef6a5
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
 human_signoff:
 ---
 
@@ -210,3 +210,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, determi
 ## Iterations
 
 Round 1: mọi eval xanh (E1–E9, E8c, E8d và năm lệnh suite); không eval nào hỏng. Ba finding ngoài hợp đồng chuyển người quyết ở Cổng 2 (xem review-findings.md).
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
