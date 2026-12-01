@@ -26,6 +26,8 @@ const TEN_KIEM: Record<string, string> = {
   "enrich:proposal-assertion": "Đề xuất có phát biểu", // pipeline/bac-du-lieu.mjs (PL16)
   "data-level:distribution": "Phân bố bậc", // pipeline/bac-du-lieu.mjs (PL16)
   "so-chua-xac-minh": "Nhãn số chưa xác minh", // pipeline/sql/450_dq_checks.sql (070)
+  "s03-floor-fill": "Tầng của tin căn hộ S03", // pipeline/sql/450_dq_checks.sql (DV4, migration 095)
+  "s03-phuong-trai-du-an": "Phường S03 trái tỉnh dự án", // pipeline/sql/450_dq_checks.sql (DV5, migration 143)
   // pipeline/do-danh-ba-sdt.mjs (SD5) — trục SĐT của danh bạ Người
   "danh-ba-sdt:n1": "Danh bạ SĐT: cặp một–một chưa gộp",
   "danh-ba-sdt:n2": "Danh bạ SĐT: người không có tin",
@@ -42,6 +44,7 @@ const TEN_KIEM: Record<string, string> = {
   // pipeline/do-lam-giau.mjs (DO3) — có khối «Làm giàu» riêng, bảng chung loại do3-* (dq-checks.ts)
   "do3-thay-doi": "Làm giàu: thay đổi theo ngày",
   "do3-kiem-nguoc": "Làm giàu: kiểm ngược tuần",
+  "s03-moc-ngay": "Số mốc S03 theo ngày", // pipeline/sql/600_data_flow.sql (SM1) — vẽ ở /ops/data-flow, bảng chung loại dòng này
 }
 const COT_ENUM: Record<string, string> = {
   kind: "loại tin",
@@ -94,8 +97,8 @@ const DOI_TUONG: Record<string, string> = {
 const LAT_NHAN: Record<string, string> = { ocp1: "Lát OCP1" }
 const CACH_DOC_NHAN: Record<string, string> = { parser: "Bộ đọc theo luật" }
 const PHAN_KHUC_NHAN: Record<string, string> = { "tat-ca": "mọi loại hình", "khong-neu": "loại hình không nêu" }
-/** Nhãn trường của màn gắn nhãn; trường `project` gọi theo CONTEXT.md («Khu đô thị», tránh «dự án»). */
-export const TRUONG_DO_DUNG: Record<string, string> = { ...FIELD_LABEL, project: "Khu đô thị" }
+/** Nhãn trường của màn gắn nhãn; trường `project` gọi theo CONTEXT.md («Dự án», mục 39 Hỏi-1) — lấy thẳng từ FIELD_LABEL. */
+export const TRUONG_DO_DUNG: Record<string, string> = { ...FIELD_LABEL }
 function oDoDung(entity: string): DqText | null {
   const m = entity.match(/^([a-z0-9]+)\|([a-z_-]+)\|([a-z0-9_]+)\|([a-z_0-9]+)$/)
   if (!m) return null
@@ -177,6 +180,8 @@ export function dqDetail(check: string, detail: string | null): DqText {
   if ((m = d.match(/^snapshot cuối (\d{4}-\d{2}-\d{2}) \((\d+) ngày, SLO (\d+)\)$/)))
     return { text: `Snapshot cuối ${m[1]} (${m[2]} ngày, SLO ${m[3]} ngày)`, known: true }
   if (d === "chưa có snapshot") return { text: "Chưa có snapshot", known: true }
+  if ((m = d.match(/^(\d+)\/(\d+) tin căn hộ S03 có tầng$/)))
+    return { text: `${nguyen(m[1])}/${nguyen(m[2])} tin căn hộ S03 có tầng (số tầng hoặc dải)`, known: true }
   if (d === "chưa có crosswalk S02 nào") return { text: "Chưa nối thị trường S02 nào", known: true }
   if ((m = d.match(/^our=(\w+) (?:s02|S02|airdna)_active=(\w+)\(([^)]*)\) universe=(\w+) history=(\w+)m coverage=([\d.]+%|n\/a) captured_age=(\w+|n\/a)d$/)))
     return {
@@ -257,6 +262,23 @@ export function dqDetail(check: string, detail: string | null): DqText {
       ...(matChu !== "0" ? [`${nguyen(matChu)} tin mất chữ`] : []),
     ]
     return { text: [dau, nguongChu, ...them].join(" · "), known: true }
+  }
+  // DV5 (450, migration 143): detail là JSON {con_trai_tinh, da_xu: {doi_phuong, ve_tinh, de_trong}}
+  if (check === "s03-phuong-trai-du-an" && d.startsWith("{")) {
+    try {
+      const j = JSON.parse(d) as { con_trai_tinh?: unknown; da_xu?: Record<string, unknown> }
+      const x = j.da_xu ?? {}
+      const vals = [j.con_trai_tinh, x.doi_phuong, x.ve_tinh, x.de_trong]
+      if (vals.every((v) => Number.isInteger(v)))
+        return {
+          text:
+            `${nguyen(String(vals[0]))} tin còn trái tỉnh · đã xử: ${nguyen(String(vals[1]))} đổi phường, ` +
+            `${nguyen(String(vals[2]))} về tỉnh dự án, ${nguyen(String(vals[3]))} để trống`,
+          known: true,
+        }
+    } catch {
+      // JSON hỏng → rơi xuống «chưa diễn giải» kèm mã thô
+    }
   }
   if (d === "samples=0") return { text: "Chưa có mẫu", known: true }
   if ((m = d.match(/^samples=(\d+) avgF1=([\d.]+)((?: \w+=[\d.]+)*)$/))) {

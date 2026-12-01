@@ -91,8 +91,10 @@ before(async () => {
     if (!(thuc(p) + "/").startsWith(thuc(TMP) + "/")) throw new Error(`rào: HOME thật — ${ten} ${p} nằm ngoài ${TMP}`)
   }
   await admin.connect()
+  await (await import("../../scripts/lib/so-nguon-122.mjs")).ap122NeuThieu(admin) // NK1: bản chép DB thử chưa áp 122 thì áp, TRƯỚC khi chụp public (phép không sau khi máy thu áp)
   publicTruoc = await chupPublic(admin)
   await dungSauGop(admin, S, { thamChieu: true })
+  await (await import("../../scripts/lib/so-nguon-122.mjs")).ap122VaoSchema(admin, S) // NK1: «khuôn sau gộp» dừng ở 048 — thêm 122 cho sổ của lược đồ tạm
   await dungBangPhien(admin, S)
   for (const t of ["ops_audit", "stg_zalo_posts", "review_queue"]) await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING ALL)`)
   await admin.query(`CREATE TABLE "${S}".ops_heartbeat (id text PRIMARY KEY, payload jsonb NOT NULL, pushed_at timestamptz)`)
@@ -148,7 +150,7 @@ test("QV-AC-8 canAccessOps / isAdmin theo bậc vai; OPS_EMAILS tính như ops; 
 test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push; bearer + phiên admin dùng phiên", async () => {
   const { kiemQuyen, QUYEN_OPS, BAC_VAI } = await import("../src/lib/ops-access")
   const hds = Object.keys(QUYEN_OPS) as (keyof typeof QUYEN_OPS)[]
-  assert.deepEqual(hds.length, 11) // + label.write (PL7 man-gan-nhan-mu)
+  assert.deepEqual(hds.length, 15) // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11)
   const nguoi: Record<string, string> = {}
   for (const v of ["user", "viewer", "ops", "admin", "owner"]) nguoi[v] = (await taoNguoi(sc, v)).cookie
   for (const hd of hds) {

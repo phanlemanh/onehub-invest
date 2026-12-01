@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Danh bạ nhà của API dữ liệu (/v1/properties) chạy được trên bản cloud: danh sách mã nguồn dùng để chặn mã nguồn làm đầu vào giờ lấy từ chính bảng bí danh của danh bạ, không còn đọc bảng nguồn nội bộ vốn vắng hoặc rỗng ở cloud. Hôm nay ở cloud, thiếu bảng ấy thì tra cứu ra lỗi 500 hoặc luôn rỗng.",
+  "analyst_plain": "Mọi phép đo đều phân biệt được: chạy trên mã cũ thì đỏ, mã mới thì xanh. Riêng hai probe mới của hàng không có bản cũ để so."
+}

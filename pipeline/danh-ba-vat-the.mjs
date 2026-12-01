@@ -16,10 +16,15 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { join } from "node:path";
 import {
-  NGUON_DANH_MUC, chuanHoaTenToa, keHoachDung, khuDaDung, kiemDich, kiemTepXa, phuongCuaToa, thamSoTuUrl, ungVienTuTin,
-  upiToa, xaMoiCuaNut,
+  NGUON_DANH_MUC, chuanHoaTenToa, isoCuaKhu, keHoachDung, khuDaDung, kiemDich, kiemTepXa, phuongCuaToa, thamSoTuUrl,
+  ungVienTuTin, upiToa, xaMoiCuaNut,
 } from "./lib/danh-ba-vat-the.mjs";
+import { basename } from "node:path";
 import { khoaNhomThat } from "./lib/eval-labels.mjs";
+import { NOI_KHU_S09 } from "./lib/s09-du-an.mjs";
+import { buocS09, buocS09DanhBa } from "./lib/s09-dung.mjs";
+import { NOI_DU_AN_S16 } from "./lib/s16-danh-muc.mjs";
+import { buocS16, ganLechS16, napS16TheoKhu } from "./lib/s16-dung.mjs";
 
 export const KHU_MAC_DINH = Object.freeze(["vinhomes-ocean-park-1", "vinhomes-grand-park"]);
 const ISO = Object.freeze({ hanoi: "VN-HN", hcmc: "VN-SG" });
@@ -35,18 +40,36 @@ const arg = (ten, mac) => {
 
 /** Từ điển chủ đầu tư: { "<project_id>": "<BuilderName>" }, khoá mở đầu «_» là ghi chú. */
 export function docTuDien(tep) {
-  if (!tep) return { giaTri: new Map(), ban: null };
+  if (!tep) return { giaTri: new Map(), ban: null, tep: null };
   const tho = readFileSync(tep);
   const j = JSON.parse(tho.toString("utf8"));
   const giaTri = new Map(Object.entries(j).filter(([k, v]) => !k.startsWith("_") && typeof v === "string" && v.trim()));
-  return { giaTri, ban: createHash("sha256").update(tho).digest("hex") };
+  return { giaTri, ban: createHash("sha256").update(tho).digest("hex"), tep: basename(tep) };
+}
+
+/**
+ * DA1: bảng ISO từ DB — khu vực (loại, cha) và ISO của mỗi thị trường qua admin_code → iso_regions (088). Chưa áp 088 → null.
+ * @param {import("pg").Client} c
+ */
+export async function napBangIso(c) {
+  if (!(await c.query("SELECT to_regclass('public.iso_regions') AS t")).rows[0].t) return null;
+  const { rows: v } = await c.query("SELECT id, region_type, parent_id FROM areas");
+  const { rows: m } = await c.query(
+    "SELECT a.id, r.iso_region FROM areas a JOIN iso_regions r ON r.admin_code = a.admin_code WHERE a.region_type = 'market'");
+  return {
+    vung: new Map(v.map((r) => [r.id, { region_type: r.region_type, parent_id: r.parent_id }])),
+    isoCuaThiTruong: new Map(m.map((r) => [r.id, r.iso_region])),
+  };
 }
 
 /**
  * Dựng trên một kết nối đã mở. Trả tổng kết (không mã S08).
  * @param {import("pg").Client} c
  */
-export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new Map(), ban: null }, runId = `dbv-${Date.now()}` } = {}) {
+export async function dung(c, {
+  khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new Map(), ban: null, tep: null }, runId = `dbv-${Date.now()}`, log = console.log, isoTheo = null,
+  noiS09 = NOI_KHU_S09, noiS16 = NOI_DU_AN_S16,
+} = {}) {
   if (!Array.isArray(khuSlugs) || khuSlugs.length === 0) throw new LoiGoi("danh sách khu rỗng — không dựng gì");
   await c.query("BEGIN");
   try {
@@ -73,14 +96,44 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
          FROM stg_s08_inventory i JOIN s08_project_links l ON l.project_id = i.project_id AND l.status = 'noi'
         WHERE i.project_type = 'high_rise' AND l.asset_node_id = ANY($1)
         ORDER BY 1, 2`, [khuIds]);
-    for (const d of s08) d.iso = ISO[khu.get(d.khu_id)?.city] ?? null;
+    // DA1: ISO của khu suy từ khu vực (088 iso_regions); chưa áp 088 → chỉ dựng lại khu đã có toà theo meta.city.
+    const isoKhu = new Map();
+    const bangIso = await napBangIso(c);
+    if (bangIso) {
+      // DA72: ISO chỉ BẮT BUỘC ở khu mà nó được dùng — khu có dòng S08 (gắn vào dòng s08 rồi đúc toà) và khu đích nối của bước
+      // S09 khu, S16 (đúc toà theo ISO khu). Khu khác (vd 145 nút khu S09 gói 1 của DA42, area_ids rỗng; S09 gói 1 tự tra ISO
+      // theo mã tỉnh) thiếu tỉnh thì bỏ ISO, đếm một dòng — không làm gãy cả lượt giữ tươi (sự cố đêm 28/11).
+      const canIso = new Set([...s08.map((d) => d.khu_id),
+        ...[...khu.values()].filter((k) => Object.values(noiS09).includes(k.slug) || Object.values(noiS16).includes(k.slug)).map((k) => k.id)]);
+      let boIso = 0;
+      for (const k of khu.values()) {
+        const kq = isoTheo ? { iso: isoTheo(k) } : isoCuaKhu(k, bangIso);
+        if (kq.loi) {
+          if (canIso.has(k.id)) throw new LoiGoi(`khu ${k.slug}: ${kq.loi}`);
+          boIso++;
+          continue;
+        }
+        isoKhu.set(k.id, kq.iso);
+      }
+      if (boIso) log(`danh-ba-vat-the: khu không suy được tỉnh, bỏ ISO (không dòng S08): ${boIso}`);
+    } else {
+      const daCoToa = new Set(await khuDaDung(c));
+      const moi = [...khu.values()].filter((k) => !daCoToa.has(k.slug)).map((k) => k.slug);
+      if (moi.length) throw new LoiGoi(`chưa áp 088 — chỉ dựng lại khu đã có toà (${moi.join(", ")})`);
+      log("danh-ba-vat-the: chưa áp 088 — ISO theo meta.city");
+      for (const k of khu.values()) isoKhu.set(k.id, isoTheo ? isoTheo(k) : (ISO[k.city] ?? null));
+    }
+    for (const d of s08) d.iso = isoKhu.get(d.khu_id) ?? null;
     const khongIso = s08.filter((d) => !d.iso).length;
-    if (khongIso) throw new Error(`khu không suy được mã tỉnh (meta.city): ${khongIso} dòng`);
+    if (khongIso) throw new Error(`khu không suy được mã tỉnh: ${khongIso} dòng`);
 
     const { rows: bd } = await c.query(
       "SELECT value, object_key FROM registry_aliases WHERE retired_at IS NULL AND kind = 'ma_nguon' AND source = $1", [NGUON_DANH_MUC]);
     const biDanh = new Map(bd.map((r) => [r.value, r.object_key]));
-    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu });
+    // DA33 §5.5: toà, trục, căn S16 đã có của khu — bước S08 gắn bí danh vào chúng thay vì đúc; lệch toà → căn S08 gộp vào căn
+    // S16 sau khi ghi (DA37 Q-B).
+    const s16TheoKhu = await napS16TheoKhu(c, khuIds);
+    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu, s16TheoKhu });
 
     // Ghi: toà → trục → căn → bí danh.
     const toaMoi = kh.toa.filter((t) => t.moi);
@@ -107,6 +160,7 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
                      SELECT k, 'ma_nguon', v, $3 FROM unnest($1::text[], $2::text[]) AS x(k, v)`,
                     [kh.biDanhMoi.map((b) => b.object_key), kh.biDanhMoi.map((b) => b.value), NGUON_DANH_MUC]);
     }
+    const ganLech = await ganLechS16(c, kh.lechS16);
     // Tên toà (S08) làm bí danh tên để khớp phát biểu trên tin.
     await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source)
                    SELECT k, 'ten', v, $3 FROM unnest($1::text[], $2::text[]) AS x(k, v)
@@ -147,14 +201,14 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
       biDanhTuTin = r.rowCount;
     }
 
-    // Chủ đầu tư (Hỏi-2): một phát biểu fact/hitl mỗi toà có dòng từ điển; chạy lại không nhân (field_assertions_live_uq).
+    // Chủ đầu tư (Hỏi-2, DA1): một phát biểu fact/source_field mỗi toà có dòng từ điển (nguồn là tệp, không có người duyệt); chạy lại không nhân (field_assertions_live_uq).
     const cdt = kh.toa.filter((t) => tuDien.giaTri.has(t.project_id));
     let builder = 0;
     for (const t of cdt) {
       const r = await c.query(
         `INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, evidence, observed_at, run_id)
-         VALUES ('Building', $1, 'builder_name', $2, 'fact', 'hitl', $3::jsonb, now(), $4) ON CONFLICT DO NOTHING`,
-        [t.key, tuDien.giaTri.get(t.project_id), JSON.stringify({ tu_dien: "chu-dau-tu", ban: tuDien.ban }), runId]);
+         VALUES ('Building', $1, 'builder_name', $2, 'fact', 'source_field', $3::jsonb, now(), $4) ON CONFLICT DO NOTHING`,
+        [t.key, tuDien.giaTri.get(t.project_id), JSON.stringify({ tu_dien: "chu-dau-tu", ban: tuDien.ban, tep: tuDien.tep }), runId]);
       builder += r.rowCount;
     }
 
@@ -176,6 +230,13 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
         [t.key, kq.area_id, JSON.stringify({ nut_vung: kq.nut_vung }), runId]);
       phuong += r.rowCount;
     }
+
+    // DA31: phân khu, cụm, toà S09 (sau bước S08, cùng giao dịch). Chưa áp 097 hay khu không có dòng S09 → bỏ qua có lý do.
+    const s09 = await buocS09(c, { khu, isoKhu, noi: noiS09, log });
+    // DA42: dự án, toà S09 gói 1 (115) — mọi dự án trong danh mục, không theo danh sách khu; trước S16 để S16 tra bí danh S09.
+    const s09_goi1 = await buocS09DanhBa(c, { noi: noiS09, noiS16, log });
+    // DA33: toà, căn S16 của khu đã nối (sau S08, S09; cùng giao dịch). Chưa áp 103 → bỏ qua có lý do.
+    const s16 = await buocS16(c, { khu, isoKhu, noi: noiS16, log });
     await c.query("COMMIT");
 
     const theoKhu = {};
@@ -202,6 +263,10 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
       builder_name_moi: builder,
       phuong_moi: phuong,
       ly_do_phuong: lyDoPhuong,
+      s09,
+      s09_goi1,
+      s16,
+      s08_lech_s16: ganLech.choNghi, s08_gop_vao_s16: ganLech.gop,
     };
   } catch (e) {
     await c.query("ROLLBACK").catch(() => {});
@@ -214,7 +279,7 @@ export async function dung(c, { khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new 
  * chủ đầu tư (phát biểu builder_name là hitl — chỉ lệnh tay ghi). Đích ngoài máy này → ném trước câu truy vấn đầu tiên.
  * @param {import("pg").Client} c
  */
-export async function buocVatTheDem(c, { log = console.log } = {}) {
+export async function buocVatTheDem(c, { log = console.log, dungFn = dung } = {}) {
   const kq = kiemDich(c.connectionParameters, { dbThat: true });
   if (!kq.ok) throw new Error(`danh-ba-vat-the: ${kq.ly_do}`);
   if (!(await c.query("SELECT to_regclass('public.buildings') AS t")).rows[0].t) {
@@ -226,8 +291,9 @@ export async function buocVatTheDem(c, { log = console.log } = {}) {
     log("danh-ba-vat-the: bỏ qua — chưa dựng lần đầu (lần đầu là lệnh tay --db-that --sao-luu)");
     return { bo_qua: "chua-dung-lan-dau" };
   }
-  const tk = await dung(c, { khuSlugs, runId: `dbv-dem-${Date.now()}` });
+  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });
   log(`danh-ba-vat-the: đêm ${JSON.stringify({ khu: khuSlugs.length, khoa_moi: tk.khoa_moi })}`);
+  if (tk.s16?.moc) log(`S16: khoá mới ${tk.s16.khoa_moi}, mốc ${tk.s16.moc}`);
   return tk;
 }
 
@@ -259,13 +325,17 @@ export async function napBangXa(c, muc) {
  * @param {import("pg").Client} c
  * @param {{ tep?: string, thu?: boolean, rut?: boolean }} [o] rut=false chỉ cho chiều đỏ của test
  */
+// Nút dự án mà tệp xã quản: bỏ nút ứng viên do thẻ luật S06 đúc (catalog_tier mot_loi_khai, xã lấy từ tin lúc đúc — DA32),
+// qua to_jsonb để câu chạy được cả trên DB chưa áp migration 100 (hồ sơ sua-xa-bo-nut-ung-vien).
+export const SQL_NUT_SUA_XA = `SELECT n.id::int AS id, n.slug, n.area_ids FROM asset_nodes n
+  WHERE n.node_type = 'project' AND (to_jsonb(n) ->> 'catalog_tier') IS DISTINCT FROM 'mot_loi_khai' ORDER BY n.slug`;
+
 export async function suaXaNut(c, { tep = TEP_XA, thu = false, rut = true } = {}) {
   const tepXa = JSON.parse(readFileSync(tep, "utf8"));
   await c.query("BEGIN");
   try {
     await c.query("SELECT pg_advisory_xact_lock(hashtext($1))", [KHOA_CO_VAN]);
-    const { rows: nut } = await c.query(
-      "SELECT id::int AS id, slug, area_ids FROM asset_nodes WHERE node_type = 'project' ORDER BY slug");
+    const { rows: nut } = await c.query(SQL_NUT_SUA_XA);
     const loiTep = kiemTepXa(tepXa, nut.map((n) => n.slug));
     if (loiTep.length) throw new LoiGoi(loiTep.join("; "));
     const muc = tepXa.nut;

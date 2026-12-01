@@ -46,13 +46,30 @@ _Avoid_: quận, huyện
 - Ghi chú: Tham số URL `area` luôn là mã khu vực địa lý — diện tích căn dùng `livingArea`.
 _Avoid_: địa bàn, region
 
-**Khu đô thị**: Đại đô thị một chủ đầu tư phát triển (Ocean Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2).
+**Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng. Phần khác chủ đầu tư hoặc mở bán riêng là dự án con, trỏ dự án cha qua `parent_id`; phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 39 Hỏi-2). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1).
 - Code: `project` · RESO: SubdivisionName
-_Avoid_: dự án, đại đô thị
+- Ghi chú: trạng thái theo vòng đời là huy hiệu («Trạng thái dự án»), nhãn «Dự án» không đổi; dự án hiện trên Invest khi đạt tiêu chí của mục 39 (kế hoạch thi công bản 2).
+_Avoid_: đại đô thị
 
-**Phân khu**: Một phần/phase trong khu đô thị (Sapphire, The Rainbow) — `node_type = subzone`. Tên phân khu trùng giữa các khu đô thị nên chỉ resolve qua matcher 2 tầng.
+**Phân khu**: Một phần/phase của dự án do cùng chủ đầu tư phát triển (Sapphire, The Rainbow) — `node_type = subzone`. Khác chủ đầu tư hoặc mở bán riêng thì là dự án con, không phải phân khu. Tên phân khu trùng giữa các dự án nên chỉ resolve qua matcher 2 tầng.
 - Code: `subzone` · RESO: Building.ComplexName / ComplexId (DD 2.1 — ADR-0013 §2)
-_Avoid_: dự án con, phase
+_Avoid_: phase
+
+**Danh mục dự án**: Danh sách dự án, toà, căn mà một nguồn danh mục công bố (chủ đầu tư hay nhà nước; hôm nay S08, sau thêm S07, S09) — là bằng chứng để dựng danh bạ và nối dự án, không phải danh bạ. Thông tin dự án trong danh mục là công khai (mục 38); tên nguồn thật vẫn tầng A.
+- Code: `stg_s08_inventory`, `s08_project_links` · RESO: không có (bản ghi nguồn, nối vào resource local của danh bạ)
+_Avoid_: giỏ hàng
+
+**Mức gắn**: Mức sâu nhất một tin gắn được vào danh bạ: căn · trục · toà · phân khu · dự án · xã/phường. Gắn dự án hay toà chỉ tăng mức gắn, chưa phải B2 (B2 là gắn được căn — FRAMING). Chỉ số chính của danh bạ dự án là phân bố tin theo mức gắn, mỗi đêm theo nguồn × loại nhà (DA9).
+- Code: phát biểu `UniversalPropertySubId` · `UniversalPropertyId` (`universal_property_id`) · `subzone_node_id` · `project_node_id` · `area_id` trên tin; view `offer_building` (`status` `gan` · `xung_dot`, một tin một nơi gắn) · RESO: UPI + SubdivisionName / ComplexName + City
+_Avoid_: mức khớp
+
+**Trạng thái dự án**: Huy hiệu vòng đời cạnh nhãn «Dự án»: «Sắp mở bán» · «Đang mở bán» · «Đã bàn giao». URL, tìm kiếm và bộ lọc không đổi theo trạng thái (mục 39).
+- Code: phát biểu trên nút dự án · RESO: DevelopmentStatus + extension SalesStatus, HandoverDate
+_Avoid_: tình trạng dự án
+
+**Mã định danh nhà nước**: Mã do cơ quan nhà nước cấp và công bố cho một vật thể: mã công trình cho toà (`BuildingId`), mã nhà ở cho căn (bí danh `ma_nha_nuoc`), số thửa (`ParcelNumber`). Thu từ phần công khai của nguồn nhà nước (DA24); là bí danh của danh bạ, không thay khoá mờ.
+- Code: `BuildingId`, bí danh `ma_nha_nuoc`, `ParcelNumber` · RESO: BuildingId, ParcelNumber; `ma_nha_nuoc` không có (bí danh local)
+_Avoid_: mã nhà nước
 
 **Tòa nhà**: Một công trình — tòa chung cư (S1.03, BE02), nhà phố, nhà trọ; cấp `building` của danh bạ vật thể (ADR-0016; 3 dòng `asset_nodes.node_type = building` thực là phân khu Grand Park, ở lại họ Vùng — ADR-0016 §3 sửa 07/11). Mã tòa thô trong tin nằm ở `block_raw`. Nhà phố nguyên căn gắn ở mức tòa.
 - Code: `building` · RESO: resource Building (BuildingName, BuildingKey, BuilderName) (ADR-0013 §2, ADR-0016 §2)
@@ -61,6 +78,27 @@ _Avoid_: block, chung cư
 **Trục căn**: Các căn cùng toà, cùng vị trí trên mặt bằng, khác tầng (cùng diện tích, số phòng). Môi giới thường lộ toà + trục mà che tầng («LD2xx11»), nên tin nhiều khi chỉ gắn được tới trục.
 - Code: `stack` · RESO: không có — extension `Stack` (ADR-0013 §9)
 _Avoid_: line căn, dòng căn
+
+**Cụm**: Nhóm toà trong một phân khu có chung phần đầu tên toà — phần trước dấu chấm: cụm S1 gồm toà S1.01, S1.05; cụm R1 gồm
+R1.01. Thứ bậc chung hai khu: Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn; toà không có cụm (LD2, BE3, GH3, BS10) gắn
+thẳng phân khu. Bài chỉ nêu «S1» gắn mức cụm, không đoán toà; cùng chữ ở hai dự án là hai cụm khác nhau (Mạnh chốt 24/11).
+- Code: `asset_nodes.node_type = subzone`, con của phân khu
+_Avoid_: block
+
+**Mã căn**: Chuỗi định vị căn trong bài hay ở nguồn danh mục, đọc theo một quy ước cho cả hai khu (Mạnh chốt 24/11): khớp tên
+toà dài nhất có trong danh bạ trước, phần còn lại là tầng rồi trục — trục là hai chữ số cuối của số căn, có thể kèm một chữ cái.
+`S2.091710` → toà S2.09, tầng 17, trục 10; `S2.05.24.17` (cách ghi Grand Park) → toà S2.05, tầng 24, trục 17; `LD2XX03` → toà
+LD2, trục 03, che tầng. «R1.01» là tên toà, không tách thành R1 + 01. Máy gắn và trợ lý gắn nháp dùng chung một hàm tách mã.
+- Code: `unit_number`
+_Avoid_: số căn (chỉ là phần trục), mã phòng
+
+**Tầng (của tin)**: Tầng nơi căn rao nằm, đọc từ chữ bài («tầng 12», «lầu 5») hoặc từ mã căn đủ («S1.12.08»), lưu là số 1–999. Nhãn UI «Tầng».
+- Code: `floor_raw` · RESO: UnitFloorLocation (DD 2.1)
+_Avoid_: số tầng (đó là `stories` — tổng tầng của nhà), lầu
+
+**Dải tầng**: Tầng nói theo khoảng khi môi giới không nêu số: «tầng thấp», «tầng trung», «tầng cao». Chỉ ghi khi bài không có số tầng. Nhãn UI «Dải tầng».
+- Code: `floor_band` (`lower` · `middle` · `upper`) · RESO: không có — extension (ADR-0011)
+_Avoid_: khoảng tầng, cao tầng (là loại toà)
 
 **Thửa**: Một mảnh đất — cấp `parcel` của danh bạ vật thể; tin đất gắn ở thửa. Chưa nối thửa với tòa nhà phố khi chưa có số nhà, số thửa (ADR-0016 §2).
 - Code: `parcel` · RESO: ParcelNumber; resource local `Parcel` (ADR-0016 §11)
@@ -74,7 +112,14 @@ _Avoid_: unit (trong chữ UI), căn hộ (khi nói chung mọi loại)
 
 **Danh bạ**: Bảng định danh bền của một loại thực thể của mình — vật thể (thửa, tòa, trục, căn) hoặc người: khoá mờ cấp một lần, bí danh, vòng đời gộp · tách · nghỉ; mọi thuộc tính đi qua phát biểu (ADR-0016 §3). Khác «danh mục»: danh mục là danh sách căn lấy từ một nguồn (S08), là bằng chứng để dựng danh bạ.
 - Code: `registry` · RESO: không có (khung theo HistoryTransactional)
+- Slug URL: `registry`
+- Ghi chú: trang `/ops/registry` «Danh bạ» (máy thu, chỉ đọc) đi theo cây dự án → phân khu → toà → căn với số đếm, bậc danh mục, nguồn `S0x`, tin đang rao và mã dự án nguồn chưa nối; `/ops/registry/<id nút>` mở một dự án xuống tới căn.
 _Avoid_: master data, MDM
+
+**Danh bạ nhà**: Phần vật thể của danh bạ (toà, trục, căn) nhìn từ bên ngoài kho — tài nguyên Property của API dữ liệu: tra một toà hay một căn bằng mã OneHub (UPI của toà, `unitKey` của căn) hoặc bằng dự án + toà + mã căn khách đã biết; liệt kê toà của một dự án, không liệt kê căn (PB6, Mạnh ký Cổng Phạm vi 27/11). Tên trường theo RESO DD 2.1 (`Building.*`, `Property.UnitFloorLocation`, `LivingArea`…); không trả mã của nguồn, không trả mã trục:tầng. Hôm nay chỉ chạy tại máy thu — danh bạ chưa lên cloud.
+- Code: `property` (API `/v1/properties`, tệp khoá `data-api/src/contract/property.ts`) · RESO: UPI (`UniversalPropertyId`) + resource Building — **không phải** resource Property của RESO (resource đó là một tin, ở `/v1/listings`)
+- Slug URL: `properties`
+_Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói về tin
 
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
@@ -88,7 +133,7 @@ _Avoid_: alias (trên UI)
 
 **Căn nhà**: "Một Căn Nhà" — đơn vị phân tích của nền tảng: nút vật thể trong danh bạ mà listing gắn vào — căn (căn hộ, phòng), tòa (nhà phố nguyên căn) hay thửa (đất); nhiều listing từ nhiều nguồn gộp về một căn nhà, nguồn chỉ là bằng chứng (ROADMAP §1.7, ADR-0016). Bảng `properties` hiện chứa cụm tin S06 do máy tự dựng (gom cụm) — cụm không phải căn đã gắn; bảng chuyển dần thành view trên danh bạ (FRAMING §3.4, 08/11).
 - Code: `property` · RESO: định danh UPI (`UniversalPropertyId` + `UniversalPropertySubId`) + resource Building — **không phải** resource Property, vốn là một tin (ADR-0013 §1)
-- Ghi chú: `asset_nodes` là cây khu đô thị/phân khu, không phải căn nhà — vì thế "asset" bị loại.
+- Ghi chú: `asset_nodes` là cây dự án/phân khu, không phải căn nhà — vì thế "asset" bị loại.
 _Avoid_: tài sản, bất động sản, BĐS, asset
 
 **Gắn căn**: Tin khớp đúng một căn của danh bạ bằng định danh duy nhất — dự án + toà + mã căn, hoặc số nhà + đường + phường; là bậc B3 (FRAMING §3.4, Mạnh chốt 08/11: «gắn được căn là đã nhận diện duy nhất, như có số nhà, có mã căn»). Mã căn hay số nhà có trong chữ tin là điều kiện cần, chỉ tính khi khớp một căn có thật trong danh bạ; tin mang định danh mà chưa khớp là «chờ khớp». Gom trùng và gom cụm không phải gắn căn.
@@ -100,6 +145,16 @@ _Avoid_: gắn cụm, linked (trên UI)
 - Code: `located` (khối `dataFlow`), chờ khớp: `locatedPending` · RESO: `SubdivisionName`, `BuildingName`
 - Slug URL: — (không có trang riêng; số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: gắn toà, căn suy ra
+
+**Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
+- Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
+- Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
+_Avoid_: định vị toà (khi mới tới dự án), gắn dự án
+
+**Số mốc S03**: Sáu con số đo tiến độ của tin S03 đang rao, chốt mỗi ngày VN ở lượt làm tươi cuối ngày: «Có dự án» (đúng ô Định vị cấp dự án của S03), «Khớp toà» (tin khớp một nút toà của danh bạ), «Khớp trục» (tin khớp tới trục hoặc tới căn — cộng dồn như Khớp toà, từ 28/11 ON26), «Gắn căn» (tin khớp tới một căn của danh bạ, ON26), «Có hạng cấp dự án» (có điểm hạng ở cấp dự án, phân khu hoặc toà), «Có hạng cấp toà» (có điểm hạng ở cấp toà). Dòng của ngày trước ON26 không có hai khoá mới — trang hiện «—», không 0.
+- Code: `dq_check_results.check_name = 's03-moc-ngay'`, `facts.milestones` (`project_linked`, `building_linked`, `stack_linked`, `unit_linked`, `project_ranked`, `building_ranked`, mẫu số `offers_total`); Khớp trục, Gắn căn đọc `offer_unit` (PL36)
+- Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
+_Avoid_: KPI S03, chỉ số mốc
 
 **Gom cụm**: Máy gom các tin trông giống nhau (cùng vùng, loại, diện tích, giá) thành một cụm — công cụ gợi ý cho bước định vị, **không phải một bậc** và không đưa tin lên bậc nào. Trên trang Dòng chảy chỉ đếm tin nằm trong cụm có từ hai tin sống; cụm một tin không tính. Khác gom trùng (bài đăng lại, trùng nội dung gộp thành một tin — nằm trong B1).
 - Code: `clustered` (khối `dataFlow`), cụm ở bảng `properties` · RESO: không có
@@ -120,7 +175,7 @@ _Avoid_: tin đăng, offer, rao vặt, sale offer
 
 **Trang tin**: Trang chi tiết của một tin rao, code `OfferBody`, slug `/listing/<offer_id>` dùng chung route với listing thuê ngắn hạn. Tin không hiện thì 404 chung câu «Tin này không còn hiện». _Avoid_: trang listing (nghĩa đó là thuê ngắn hạn), trang nguồn.
 
-**Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự, comps.
+**Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự (là nhóm gom «+N tin tương tự» của Căn giá tốt), comps.
 
 **Chưa xác minh**: Nhãn trên thẻ tin rao từ nguồn chưa đối chiếu với nguồn khác; hiện tại là tin từ nhóm cộng đồng. Tin vẫn lên cổng, người xem biết cần tự kiểm. Bấm hoặc rê chuột lên nhãn ra lời giải thích, tên «Tin chưa xác minh»; mục `/methodology#chua-xac-minh`. Thẻ không nhãn không có nghĩa là đã kiểm chứng.
 - Code: `unverified` (cờ trong phản hồi tin rao, thay cho mã nguồn) · RESO: không có, local extension.
@@ -179,10 +234,30 @@ _Avoid_: bí danh SĐT (đó là khoá định danh), số phụ
 **Tài khoản nhiều tên**: Chữ thay tên người đăng khi một tài khoản nguồn mang từ ba tên trở lên, nên không tên nào đáng tin. Tin không có tên thì ghi «Chưa có tên».
 - Code: `sellerManyNames`, `OFFER_MANY_NAMES`
 
-**Căn giá tốt**: Tin rao giá nội bộ (P1) có giá/m² thấp hơn thước giá cùng phường và loại hình. Hiện chỉ ở cổng Ops (PR #3); từ 23/10 liên hệ người bán là tầng C nên có thể đưa lại lên cổng công khai.
-- Code: `deal` · RESO: không có — chỉ số nội bộ
+**Căn giá tốt**: Tin rao bán hay cho thuê (P1 và P2) mang nhãn hạng giá: giá nằm trong 20% thấp nhất của nhóm so sánh và thấp hơn trung vị nhóm từ 5%, nhóm từ 10 căn (ROADMAP §3 mục 42 Q1–Q3). Nhóm cấp phường mang nhãn «Rẻ trong phường»; nhãn «Giá tốt» chỉ từ cấp dự án trở xuống (CG10). Danh sách ở cổng Ops; bảng hạng chưa có thì danh sách lùi về thước giá cùng phường × loại hình của CG8. Trên cổng Invest (CG7) thẻ tin hiện Badge «Giá tốt», dòng «So với N căn ở {dự án} · thấp hơn trung vị X%» và Badge «Chưa xác minh» (đội chưa gọi người bán); tin rẻ hơn trung vị quá 50% không mang nhãn trên Invest, cùng ngưỡng loại của Ops; mục `/methodology#gia-tot`.
+- Code: `deal` · `offer_price_rank.nhan` · RESO: không có — chỉ số nội bộ
 - Slug URL: `deals`
 _Avoid_: deal tốt, kèo
+
+**Chỉ căn giá tốt**: Công tắc trên trang Bán, Cho thuê của cổng Invest, ghi kèm số dòng «Chỉ căn giá tốt (N)»: bật thì danh sách chỉ còn căn giá tốt cấp dự án (sau gom «+N tin tương tự»), các bộ lọc khác vẫn áp, sắp mặc định «Giá tốt nhất» (rẻ hơn trung vị nhiều nhất trước), tin cần xác minh luôn đứng cuối. Khi bật có thêm công tắc «Ẩn tin cần xác minh». Mặc định tắt.
+- Code: `deal` · `hideSuspect` (`OfferFilters`) · `countDealOffers` · query `?deal=1`, `?hide_suspect=1`, `sort=best-deal` · RESO: không có — chỉ số nội bộ
+_Avoid_: lọc deal, chỉ deal
+
+**+N tin tương tự**: Trong chế độ «Chỉ căn giá tốt», các tin giá tốt cùng người bán (băm số điện thoại, không có thì tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ, cùng m² làm tròn gom thành một thẻ đại diện; nút «+N tin tương tự» mở danh sách tối đa 10 tin còn lại (giá, m², «Thấy từ …»), rồi «và M tin khác». Khác «Tin cùng tiêu chí» (tin khác người bán, so cùng phường trên Trang tin).
+- Code: `OfferDeal.similar`, `similarCount` · `DEAL_GROUP` (`lib/offers-public.ts`) · `OFFER_SIMILAR_MAX = 10` · RESO: không có — chỉ số nội bộ
+_Avoid_: tin trùng, tin lặp (chưa chắc là cùng căn)
+
+**Hạng giá**: Vị trí giá của một tin trong nhóm so sánh, tính sẵn ở pipeline cho mọi tin đang rao (bán và thuê): số căn của nhóm, trung vị, p20, phần trăm hạng (0 = rẻ nhất), phần trăm dưới trung vị, nhãn và lý do lùi cấp hay không chấm. Nhóm từ 10 căn có nhãn; 5–9 căn chỉ có số; dưới 5 không chấm.
+- Code: `offer_price_rank` (migration 104) · `pipeline/sql/420_price_rank.sql` · `xep-hang-gia.mjs` · `rank` (API) · RESO: không có — chỉ số nội bộ
+_Avoid_: điểm giá, xếp loại
+
+**Nhóm so sánh**: Tập căn mà một tin được so giá: cùng nút vị trí sâu nhất đủ căn (hôm nay là phường; dự án, phân khu, toà ở CG10, CG11), cùng loại hình, cùng bán hay thuê, thêm cùng số phòng ngủ khi nhóm ấy đủ 10 căn. Mỗi căn một phiếu, chung P1 và P2. Tin thuê thiếu m² so giá thuê tháng trong nhóm cùng số phòng ngủ.
+- Code: `cap`, `nut`, `pn_nhom`, `thuoc` (`gia-m2`, `gia-thang-pn`) của `offer_price_rank` · RESO: không có — chỉ số nội bộ
+_Avoid_: thước phường (đã là nhóm), bucket
+
+**Rẻ trong phường**: Nhãn hạng giá ở nhóm cấp phường — cùng điều kiện với Căn giá tốt (20% thấp nhất, dưới trung vị từ 5%, nhóm từ 10 căn) nhưng chênh giá cấp phường còn gồm chênh giữa các dự án, nên chưa gọi là «Giá tốt».
+- Code: `re-trong-phuong` (`offer_price_rank.nhan`) · `NHAN_HANG` · RESO: không có — chỉ số nội bộ
+_Avoid_: giá tốt (dành cho cấp dự án trở xuống)
 
 **Kiểm chất lượng**: Một phép kiểm dữ liệu chạy định kỳ ở pipeline (độ tươi, từ vựng enum, số tham chiếu…), ghi kết quả theo từng đối tượng (bảng, nguồn, thị trường). Bảng «Kiểm chất lượng» trên `/ops/quality` hiện bản mới nhất của mỗi kiểm cho từng đối tượng trong 7 ngày; đầu trang đếm «n kiểm» (loại kiểm) và «m đối tượng» (dòng).
 - Code: `dq_check_results` · `check_name` · `entity` · RESO: không có — chỉ số nội bộ
@@ -193,8 +268,8 @@ _Avoid_: DQ check, test dữ liệu
 - Code: `dqResult("truthful-coverage", "pass")` (`app/src/lib/dq-checks.ts`) · RESO: không có — chỉ số nội bộ
 _Avoid_: «Đạt» (cho kiểm này), độ phủ đạt
 
-**Tin cần xác minh**: Căn giá tốt rẻ hơn thước giá quá 35% — vẫn hiện trên danh sách nhưng đứng sau mọi căn giảm đến 35%, hàng mang nhãn «Cần xác minh». Giảm sâu như vậy thường là so lệch loại hình (thước còn theo phường) hơn là căn rẻ thật; người vận hành gọi xác minh trước khi tin số. Tin rao có diện tích hay số phòng phi lý không phải tin cần xác minh: chúng bị loại khỏi danh sách, có dòng audit lý do.
-- Code: `suspect` · `NGHI_NGO_PCT = 35` (`app/src/lib/deals-chi-tiet.ts`, `deals.ts` xuất lại) · RESO: không có — chỉ số nội bộ
+**Tin cần xác minh**: Căn giá tốt rẻ hơn trung vị nhóm so sánh quá 35% — vẫn mang nhãn và vẫn hiện trên danh sách (mỏ neo 14/11 QĐ3: không giấu), đứng sau mọi căn giảm đến 35%, hàng mang nhãn «Cần xác minh»; người vận hành gọi xác minh trước khi tin số. Tin rao có diện tích hay số phòng phi lý không phải tin cần xác minh: chúng không được chấm hạng, lý do `phi-ly:<lý do>`. Trên cổng Invest (CG7) tin mang Badge «Cần xác minh» cạnh «Giá tốt», đứng cuối chế độ «Chỉ căn giá tốt» và ẩn được bằng «Ẩn tin cần xác minh».
+- Code: `suspect` · `can_xac_minh` (`offer_price_rank`) · `NGHI_NGO_PCT = 35` (`app/src/lib/deals-chi-tiet.ts`, `deals.ts` xuất lại) · RESO: không có — chỉ số nội bộ
 - Nhãn số lần đăng: «đăng 1 lần», «đăng n lần» (`repostLabel`)
 _Avoid_: tin nghi ngờ, tin ảo, «mới» (để chỉ tin chưa đăng lại)
 
@@ -248,6 +323,12 @@ _Avoid_: tin hết hạn, expired, tin chết, tin hết rao (dùng «ngừng ra
 - Slug URL: —
 _Avoid_: điểm tin cậy, confidence, độ chắc (dùng cho nhãn hiển thị ba mức, không phải thang sáu bậc)
 
+**Mức hồ sơ dự án**: Thang tổng sáu mức của một nút dự án trong danh bạ: M0 Có tên → M1 Có nguồn → M2 Có xã → M3 Đối chiếu (≥ 2 nguồn khớp) → M4 Có pháp lý (nguồn nhà nước) → M5 Đang bán. Là thước phụ ở Ops, đặt cạnh độ đủ hồ sơ bảy nhóm (DA20); không thành north star. Mã M, khác bậc dữ liệu B0–B5 của tin và căn (ROADMAP §3 mục 44 Hỏi-3, `docs/architecture/mo-hinh-danh-ba-du-an.md` §7).
+- Code: `project_profile_level` (chưa có cột — dựng ở DA20) · RESO: không có — extension local
+- Slug URL: —
+- Ghi chú: «mốc M2» của DA20 (≥ 80% dự án S08 đủ năm nhóm đầu) là mốc độ đủ, không phải mức M2.
+_Avoid_: bậc hồ sơ, bậc dự án
+
 **Danh bạ SĐT**: Năm kiểm đo trục số điện thoại của danh bạ Người theo nguồn, mỗi ngày một dòng: cặp một–một (một SĐT, một người gửi) mà người theo SĐT chưa gộp; người theo SĐT không có tin; bảng người bán so với số SĐT trên tin; tin nhiều số và tin trống số dù bài có số; số bộ bóc bỏ sót so với bộ dò rộng. Chỉ số đếm — không SĐT, không khoá băm.
 - Code: `pipeline/do-danh-ba-sdt.mjs`, kiểm `danh-ba-sdt:n1`…`n5` ở `dq_check_results` · RESO: không có
 - Slug URL: —
@@ -291,6 +372,24 @@ _Avoid_: loại người bán
 - Tham số URL: `bedrooms`
 - Ghi chú: Tham số URL của /yield đang là `pn` → đổi `bedrooms` khi dọn nhóm trang.
 
+**Tin sơ cấp**: Một căn chủ đầu tư đang chào bán trực tiếp (quỹ căn trong danh mục S08), gắn đúng căn, mang giá chủ đầu tư và trạng thái quỹ (DA17). Không vào danh sách Bán, thước giá hay metrics; giá và quỹ căn hiện ở trang dự án, danh bạ (mục 39 Hỏi-3, mục 40 Q3). Khác tin thứ cấp do người bán, môi giới rao lại.
+- Code: tin có `MarketTier = primary` · RESO: resource Property + extension MarketTier
+_Avoid_: tin chủ đầu tư
+
+**Căn CĐT đang bán**: Căn chủ đầu tư đang chào bán theo danh sách công khai của S09, kèm giá niêm yết và trạng thái nguồn (DA56). Hiện ở ô tổng của Danh bạ Ops và khối trên trang một dự án đã nối; chưa thành tin, chưa vào bảng căn của danh bạ (DA43).
+- Code: view `v_s09_db_quy_can` (migration 130), `app/src/lib/ops/registry/quy-can.ts`
+_Avoid_: quỹ căn
+
+**Độ đủ hồ sơ**: Mức đầy đủ thông tin của một dự án theo bảy nhóm (danh tính, vị trí, phân loại và quy mô, pháp lý, tiến độ, sản phẩm sơ cấp và giá, mô tả và media); mỗi nhóm là trống, một nguồn, nhiều nguồn khớp hay mâu thuẫn; gộp thành mức hồ sơ M0 (có tên) tới M5 (đang bán) (DA20).
+- Code: thước DA20 · RESO: không có
+_Avoid_: điểm hồ sơ
+
+**Bẫy tên RESO**: Bốn chỗ tên field RESO dễ hiểu sai — đọc trước khi khai field mới (mục 40, ADR-0011):
+- `Duplex` của PropertySubType là nhà hai hộ (một toà hai căn), không phải căn hộ hai tầng; căn duplex là giá trị local của `UnitTypeType`.
+- `YearBuilt` là năm công trình được phép đưa vào sử dụng, không phải năm khởi công hay năm bàn giao căn.
+- `NewConstructionYN` chỉ công trình mới xây, khác sơ cấp/thứ cấp (tin sơ cấp là `MarketTier`).
+- `PropertySubtype` (resource Building, chữ t thường) khác `PropertySubType` (resource Property) chỉ ở một chữ hoa; tra đúng resource trước khi dùng.
+
 ## Giá
 
 **Giá rao**: Giá ghi trong tin rao, VND (bigint).
@@ -315,11 +414,28 @@ _Avoid_: giá thật
 - Code: `price_tier = P2` · RESO: không có
 _Avoid_: giá vải
 
-**Giá/m²**: Giá rao ÷ diện tích (`price_vnd / area_m2`).
+**Giá/m²**: Giá rao ÷ diện tích (`price_vnd / area_m2`). Chỉ cho tin có m² thật; tin thiếu m² có «Khoảng giá/m²».
 - Code: `price_perm2` · RESO: SalePricePerArea / LeasePricePerArea + PricePerAreaUnit (DD 2.1) — vẫn tự tính
 _Avoid_: đơn giá
 
-**Thước giá**: Trung vị giá/m² giá công khai (P2) cùng phường × loại hình, cần n ≥ 5 (view `v_ruler_p2_*`). Thước để đo căn giá tốt.
+**Khoảng giá/m²**: Hai đầu giá/m² của tin thiếu m², suy ra bằng giá rao ÷ dải m² thường gặp của dự án × số phòng ngủ: đầu rẻ =
+giá ÷ p90, đầu đắt = giá ÷ p10 (dải dựng từ tin có m² thật). Chỉ tin căn hộ thiếu m², một dự án, có số phòng ngủ; tin có m² thật vẫn
+một giá/m². Hiện kèm «· suy ra»; không ghi vào diện tích, không vào thước hay hạng (CG16, ROADMAP §3 mục 50 sửa 19/11).
+- Code: `price_perm2_low`, `price_perm2_high` (`offer_inferred_price_range`, migration 121) · `chuKhoangGiaM2` · RESO: không có — chỉ số nội bộ
+- Slug URL: không có
+_Avoid_: giá/m² ước, giá/m² trung bình
+
+**Giá tốt · suy ra**: Nhãn của tin bán thiếu m² khi cả đầu đắt của Khoảng giá/m² (giá ÷ p10 của dải dự án × số phòng ngủ) vẫn đạt
+ngưỡng Căn giá tốt của nhóm cấp dự án × số phòng ngủ — nhóm dựng chỉ từ tin có m² thật, từ 10 căn: trong 20% thấp nhất và dưới trung
+vị từ 5%, cả hai đầu khoảng trong 5–500 tr/m². Mỗi lượt chấm kiểm ngược trên tin có m² thật; độ đúng dưới 90% hay dưới 30 tin gắn
+thì nhãn tự tắt (khoảng vẫn hiện). Trên danh sách đứng sau mọi căn có hạng thật. Tin thuê không mang nhãn này. Câu chứng minh trên
+màn: «Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% thấp nhất của dự án» — căn nhỏ nhất của dải cho giá/m² cao nhất, tức đầu đắt.
+- Code: `gia-tot-suy-ra` (`offer_inferred_price_range.nhan`) · `NHAN_HANG` · `inferred_label_backtest` · RESO: không có — chỉ số nội bộ
+- Slug URL: không có
+_Avoid_: có thể rẻ, giá tốt ước
+
+**Thước giá**: Trung vị của nhóm so sánh mà hạng giá dùng: giá/m² cho tin bán và tin thuê có m², giá thuê/tháng theo số phòng ngủ cho tin thuê thiếu m² (QĐ4 14/11); mỗi căn một phiếu, chung P1 và P2 (CG9, bảng `offer_price_rank`). Thước cũ của CG8 — trung vị giá/m² P2 cùng phường × loại hình, n ≥ 5 (view `v_ruler_p2`) — còn là lối lùi khi bảng hạng chưa có hay rỗng.
+- Ghi chú: Sửa 14/11 (ROADMAP §3 mục 48, QĐ4); CG9 viết lại theo nhóm so sánh, CG10 thêm cấp dự án.
 - Code: `ruler` · RESO: không có — chỉ số nội bộ
 _Avoid_: ruler
 
@@ -430,7 +546,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Độ tin trích xuất | `confidence` | local | `sale_offers.confidence` | `high` «cao» · `medium` «trung bình» · `low` «thấp» |
 | Bậc giá | `price_tier` | local | `sale_offers.price_tier` | `P0` «giá giao dịch (P0)» · `P1` «giá nội bộ (P1)» · `P2` «giá công khai (P2)» |
 | Trường làm giàu | `enrich_field` | local | `enrichment_proposals.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» |
-| Trường phát biểu | `assertion_field` | local | `field_assertions.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» · `offer_status` «Trạng thái chào» · `street_number` «Số nhà» · `unit_number` «Mã căn» · `frontage_length` «Mặt tiền» · `lot_size_dimensions` «Ngang × dài» · `stories` «Số tầng» · `latitude` «Vĩ độ» · `longitude` «Kinh độ» · `builder_name` «Chủ đầu tư» · `area_id` «Phường của toà» |
+| Trường phát biểu | `assertion_field` | local | `field_assertions.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» · `offer_status` «Trạng thái chào» · `street_number` «Số nhà» · `unit_number` «Mã căn» · `frontage_length` «Mặt tiền» · `lot_size_dimensions` «Ngang × dài» · `stories` «Số tầng» · `latitude` «Vĩ độ» · `longitude` «Kinh độ» · `builder_name` «Chủ đầu tư» · `area_id` «Phường» · `floor_raw` «Tầng» · `floor_band` «Dải tầng» · `project_node_id` «Dự án» · `subzone_node_id` «Phân khu» · `living_area` «Diện tích thông thuỷ» · `building_area_total` «Diện tích tim tường» · `direction_faces` «Hướng» · `lot_size_area` «Diện tích đất» · `universal_property_id` «Toà của tin» · `universal_property_sub_id` «Trục, căn của tin» |
 | Lớp căn cứ | `evidence_tier` | local | `field_assertions.evidence_tier`, `party_roles.evidence_tier` | `fact` «Sự thật» · `observed` «Quan sát có trích dẫn» · `inferred` «Suy luận» |
 | Phương pháp phát biểu | `assertion_method` | local | `field_assertions.method`, `party_roles.method` | `hitl` «Người quyết» · `source_field` «Trường có cấu trúc của nguồn» · `parser` «Bộ đọc tin» · `e1_rule` «Luật E1» · `e2_llm` «LLM E2» · `legacy` «Giá trị có trước» · `registry_inherit` «Kế thừa từ danh bạ» |
 | Trạng thái danh bạ | `registry_status` | local | `parties.status`, `buildings.status`, `stacks.status`, `units.status` | `active` «Đang dùng» · `merged` «Đã gộp» · `split` «Đã tách» · `retired` «Đã nghỉ» |
@@ -447,6 +563,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Bậc năng lực | `capability_level` | local | — | `N0` «Thu được» · `N1` «Đọc được» · `N2` «Đo được» · `N3` «Tự động ở ngưỡng» · `N4` «Tự duy trì» |
 | Nội thất | `furnished` | Furnished | — | `furnished` «Đủ nội thất» · `partially` «Nội thất cơ bản» · `unfurnished` «Nhà trống» · `negotiable` «Thoả thuận» |
 | Hướng | `direction_faces` | local | — | `east` «Đông» · `west` «Tây» · `south` «Nam» · `north` «Bắc» · `northeast` «Đông Bắc» · `southeast` «Đông Nam» · `northwest` «Tây Bắc» · `southwest` «Tây Nam» |
+| Dải tầng | `floor_band` | local | — | `lower` «Tầng thấp» · `middle` «Tầng trung» · `upper` «Tầng cao» |
 | View | `view` | View | — | `city` «Thành phố» · `lake` «Hồ» · `river` «Sông» · `park_greenbelt` «Công viên» · `garden` «Vườn, nội khu» · `pool` «Bể bơi» · `panoramic` «Toàn cảnh» · `other` «Khác» |
 | Phí đã gồm | `rent_includes` | RentIncludes | — | `management` «Phí quản lý» · `electricity` «Điện» · `water` «Nước» · `internet` «Internet» · `none` «Không gồm gì» · `other` «Khác» |
 | Cơ sở giá | `price_basis` | local | — | `net` «Thu về (NET)» · `gom_phi` «Đã gồm phí» · `chua_gom_phi` «Chưa gồm phí» |
@@ -458,6 +575,9 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 **Nguồn**: Nơi dữ liệu đến, luôn gọi bằng mã S01–S08 (SPL, ADR-0007). Tên thật là tầng A.
 - Code: `source (source_registry.code)` · RESO: OriginatingSystemName
 _Avoid_: kênh dữ liệu
+
+**Trạng thái mã nguồn**: Vòng đời một mã nguồn trong danh mục nguồn (CHECK `source_registry_status_chk`, migration 047) — `draft` «Chưa thu» · `active` «Đang dùng» · `paused` «Tạm dừng» · `completed` «Đã xong» · `retired` «Đã ngừng». «Chưa thu» là mã đã đăng ký trong danh mục nhưng chưa thu; nhãn hiện ở `/ops/sources`.
+- Code: `source_registry.status (sourceStatusLabel)` · RESO: —
 
 **Snapshot**: Bản ghi thô collector thu được — bất biến, chỉ ghi mới (luật 1). Mọi diễn giải nằm ở pipeline.
 - Code: `snapshot (raw)` · RESO: —
@@ -498,8 +618,8 @@ _Avoid_: log AI, LLM usage, chi phí model (chưa nói đơn vị)
 
 **Gắn nhãn**: Việc người đọc chữ gốc của một tin rao trong một lát và ghi giá trị đúng cho 24 ô theo nhóm (ý định tin, loại
 tin, loại hình, dự án, toà, giá, diện tích, phòng, mô tả căn…). Từ 06/11 (Mạnh chốt) gắn theo cách «máy nháp, người feedback»:
-máy điền nháp, người giữ hay sửa từng ô; đo bằng tỉ lệ giữ/sửa nháp (DO1). Gắn mù và gắn hai người đã dừng; tập test gắn mù
-đóng băng quyết lại khi mở PL21 (ROADMAP §3 mục 32, 35). Trang `/ops/labels` (PL7), chỉ ở máy thu. (Bản PL7 đầu: chín trường lõi,
+máy điền nháp, người giữ hay sửa từng ô; đo bằng tỉ lệ giữ/sửa nháp (DO1). Gắn mù và gắn hai người đã dừng; tập mở cổng
+tự áp PL21 chốt 21/11 là nhãn người duyệt nháp có ghi xuất xứ (ROADMAP §3 mục 61, sửa mục 32, 35). Trang `/ops/labels` (PL7), chỉ ở máy thu. (Bản PL7 đầu: chín trường lõi,
 gắn mù, 20% tin hai người gắn — lát đời trước vẫn mở bằng `?lat=`.)
 - Code: `eval_label_items`, `label.write`, `label-sample.mjs` · RESO: —
 - Slug URL: `labels`
@@ -511,9 +631,35 @@ là đề xuất, không phải giá trị chuẩn (luật 7). PL18 biến nó t
 _Avoid_: lớp nhãn bạc (dành cho nhãn nháp Opus của GNH2, chưa chốt), nhãn AI
 
 **Nhãn nháp Opus**: Nhãn do model lớn gắn dưới `labeler_id` riêng trong `eval_labels` để người soát ngẫu nhiên (đề xuất GNH2,
-Mạnh chưa chốt). Khác nhãn bạc (kết quả máy đọc) và nhãn đánh giá (người gắn).
+Mạnh chưa chốt; hướng «máy lưu vào lớp chờ, ghi ai lưu» chốt 21/11 ở ROADMAP §3 mục 61, cách ghi quyết ở hàng NB2). Khác nhãn bạc (kết quả máy đọc) và nhãn đánh giá (người gắn).
 - Code: `eval_labels` (labeler_id riêng, GNH2) · RESO: —
 _Avoid_: nhãn bạc, silver
+
+**Nấc tự chủ**: Mức máy được tự làm ở một loại việc gắn hay duyệt, từ nấc 0 (người làm hết) tới nấc 4 (máy tự áp, người chỉ
+xem cảnh báo); gắn với từng ô (loại việc × trường × phân khúc), lên nấc bằng chữ ký của Mạnh, tụt nấc máy tự làm rồi báo
+(ROADMAP §3 mục 61). Ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội không quá nấc 1.
+- Code: — (chưa có; hàng NB2) · RESO: —
+_Avoid_: N0–N4 (đã dùng cho bậc năng lực), mức tự động, autonomy level
+
+**Ca biên**: Ca phải lên người từng ca ở mọi nấc tự chủ: máy bỏ trống, hai lần đọc độc lập lệch nhau, giá trị chưa có tiền lệ,
+hoặc ca hiếm mà đắt có tên (nối, tách nút danh bạ, gộp hai căn). Bắt bằng luật xác định, không bằng điểm tự tin model tự khai.
+- Code: — · RESO: —
+_Avoid_: edge case, ca khó (dành cho mục 56), ngoại lệ
+
+**Bảng lô**: Bề mặt duyệt của nấc 2: một dòng một thẻ, cột cố định, bằng chứng và suy luận của máy nằm ngay trên dòng, dòng nào
+cũng mở được thẻ gốc; người soát ca biên và mẫu rồi chấp thuận cả lô (ROADMAP §3 mục 61). Khác duyệt hàng loạt không đọc.
+- Code: — (chưa có; hàng NB1, NB2) · RESO: —
+_Avoid_: duyệt hàng loạt, bulk approve, duyệt hết
+
+**Lớp chờ**: Chỗ nhãn hay quyết định của máy nằm cho tới khi người chấp thuận lô; chưa có giờ người duyệt thì chưa là nhãn,
+không vào tập đóng băng.
+- Code: — (chưa có; hàng NB2) · RESO: —
+_Avoid_: staging nhãn, nhãn tạm
+
+**Thẻ cài lỗi**: Thẻ mang nháp sai có chủ ý, sinh bằng luật xác định, trộn 8–10% vào lát gắn nhãn hay lô duyệt; người duyệt biết
+có, không biết thẻ nào. Cho ra **hệ số bắt lỗi** = số thẻ cài người sửa / số thẻ cài; thẻ cài không vào tập nhãn.
+- Code: — (chưa có; hàng NB2) · RESO: —
+_Avoid_: honeypot, câu vàng, thẻ bẫy
 
 **Mẫu soát cuốn chiếu**: 20 bài rút ngẫu nhiên mỗi ngày từ bài nhận, kể cả bài máy không nhận là tin rao; màn hiện nháp máy,
 người giữ hay sửa. Ra tỉ lệ giữ nháp và tỉ lệ tin rao bị bỏ sót theo tuần — số có neo, chỉ để thấy trôi, không mở cổng tự áp
@@ -522,7 +668,7 @@ người giữ hay sửa. Ra tỉ lệ giữ nháp và tỉ lệ tin rao bị b�
 _Avoid_: rolling sample, mẫu mù
 
 **Đo hằng ngày**: khối của «Chất lượng dữ liệu» hiện bốn nhóm số tính sẵn mỗi ngày — giữ nháp, bỏ sót, tín hiệu không cần
-nhãn, dòng chuyển bậc — cùng so cặp trước/sau; chọn lát Tổng · Thị trường · Phường/xã · Khu đô thị · Toà (tham số `lat-do`).
+nhãn, dòng chuyển bậc — cùng so cặp trước/sau; chọn lát Tổng · Thị trường · Phường/xã · Dự án · Toà (tham số `lat-do`).
 - Code: `pipeline/do-hang-ngay.mjs`, `dq_check_results` `do1-*`, `app/src/lib/do-hang-ngay.ts` · RESO: —
 _Avoid_: dashboard đo, KPI hằng ngày
 
@@ -696,6 +842,10 @@ cổng Ops nằm ở dòng `_Avoid_` để thước chữ hiển thị giữ nó
 - Code: `cloud` · RESO: —
 _Avoid_: bản cloud, lên cloud
 
+**Hook S03**: Bộ nhận tin trong OpenClaw đẩy mỗi tin nhóm S03 vào cổng nhận tin :9210; phễu trên trang Thu thập đếm tin nó thấy, tin đẩy được và tin vào bảng thô (KEV2).
+- Code: `hook (oneinvest-zalo-pipe)` · RESO: —
+_Avoid_: cổng Kev
+
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
@@ -733,12 +883,19 @@ _Avoid_: deadline, hạn burst
 - Nhãn đếm: «bài nhận» = bài thật transform đọc (`loadStgPosts` + `testMarker`, không bài S05, không bài thử) theo ngày
   đăng — cột «S03 — bài nhận» của «Luồng 7 ngày qua», chặng «Bài nhận» của Dòng chảy. Cột «S03 — tin rao mới» cạnh nó
   đếm tin theo ngày `first_seen`, có sau lượt đọc đêm (~00:00 giờ VN) nên ngày hôm nay chưa đủ (đổi nhãn 27/10, trước là
-  «bài thô» / «tin rao (đã đọc)»).
+  «bài thô» / «tin rao (đã đọc)»). Từ 28/11 (ON25) biểu đồ «Luồng 7 ngày» cũng dùng hai nhãn này, thêm cột «S03 — tin có bài
+  hôm đó»; ba cột đứng cạnh nhau, không chồng.
 _Avoid_: post raw, post mock, bài post, bài thô (làm nhãn cột đếm)
 
 **Mã album**: Các khoá kênh S03 gắn vào tin ảnh, cho biết ảnh nào được gửi cùng một album; nằm trong `album_meta` của bảng stg S03. «Ảnh rơi» là album về thiếu ảnh so với tổng album tự khai.
 - Code: `album_meta`, `albumMeta` · RESO: —
 _Avoid_: mã nhóm (dễ nhầm với nhóm cộng đồng)
+
+**Tin có bài hôm đó**: Số tin rao S03 khác nhau còn đang rao có ít nhất một bài đăng trong ngày (giờ VN) — gồm tin mới và tin cũ
+đăng lại; một tin nhiều bài cùng ngày tính một lần. Luôn ≥ «tin rao mới» của cùng ngày.
+- Code: `s03ActiveOffers` (khối `luong7`, `FlowDay`, `CloudFlowDay`), câu `S03_ACTIVE_OFFERS_SQL` (pipeline/lib/ops-flow.mjs) · RESO: —
+- Slug URL: — (cột của «Luồng 7 ngày» trên trang Thu thập)
+_Avoid_: tin hoạt động, tin vào kho (khi nói tin mới), tin đang chạy
 
 **Gộp trùng**: Bước gom các bài đăng lại cùng một tin thành một tin rao (transform S03/S05 bước 4, `repostKey`). Nội dung
 đủ phường và diện tích thì gộp theo nội dung (kind · phường · giá · diện tích · PN), kể cả bài của người khác; thiếu một
@@ -766,13 +923,35 @@ Nhãn tự vận hành từ xa — thêm ở TV0 `adr-duong-lenh-keo` (26/10, AD
 **Đơn vị thu**: Một thứ mà một nguồn thu theo nó và người vận hành bật/tắt được: nhóm S03 hay S05, vùng S06, market S02. Mỗi đơn vị có một mã ngắn do máy sinh, ổn định, không tái dùng, dạng `S03-N012` (N nhóm · V vùng · M market), hiện ở cả máy chủ lẫn máy thu. Tiêu đề sửa được, mã thì không. Sổ đơn vị thu là một bảng chung cho mọi nguồn (PL12).
 - Code: `collection_unit (collection_units: unit_code, unit_type nhom|vung|market, group_key = khoá theo nguồn, market_codes, project_node_ids)` · RESO: —
 - Slug URL: `units`
-- Ghi chú: «Nhóm thu» vẫn là nhãn của một đơn vị loại nhóm (S03, S05) trên `/ops/sources`; «Đơn vị thu» là nhãn chung khi câu nói về mọi loại. Khu «Sổ đơn vị thu» trên `/ops/sources` hiện mọi đơn vị; «Khai thị trường, khu đô thị» gắn thị trường và khu đô thị nhóm chuyên về (PL12).
+- Ghi chú: «Nhóm thu» vẫn là nhãn của một đơn vị loại nhóm (S03, S05) trên `/ops/sources`; «Đơn vị thu» là nhãn chung khi câu nói về mọi loại. Khu «Sổ đơn vị thu» trên `/ops/sources` hiện mọi đơn vị; «Khai thị trường, dự án» gắn thị trường và dự án nhóm chuyên về (PL12; chữ trên Ops đổi ở hàng `nhan-du-an-thay-khu-do-thi-ops`).
 _Avoid_: collection unit, source group
+
+**Thẻ địa chỉ nhóm**: Địa chỉ mặc định của một nhóm S03 — dự án (một hay danh sách tối đa ba), phường và tỉnh, phân khu mặc định, bán hay thuê. Máy dựng nháp từ bài của chính nhóm, mỗi ô ghi lấy từ đâu và bao nhiêu bài làm căn cứ; người vận hành nhận, sửa hay bác, mỗi lần ghi người, giờ, bản trước. Mỗi nhóm thật một thẻ, kể cả nhóm có bài mà chưa có trong sổ; mã thẻ dạng `TN-001`. Thẻ đã duyệt là mặc định cho địa chỉ tin của nhóm, chữ bài nêu rõ khác thì chữ bài thắng (ROADMAP §3 mục 51; đóng dấu lên tin ở TG2). Chỉ ở máy thu (TG1).
+- Code: `group_address_card (group_address_cards: card_code, status nhap|da_duyet|bac, project_node_ids, area_id, province_area_id, subzone_node_id, purpose ban|thue|ca_hai, evidence; group_address_card_history)` · RESO: —
+- Slug URL: `group-cards`
+_Avoid_: card nhóm, group card
 
 **Lệnh**: Một ý muốn ghi có khuôn mà người vận hành gửi trên máy chủ (tạm dừng nguồn, bật một đơn vị thu, đổi lịch…). Máy thu kéo lệnh đã duyệt về, kiểm bất biến, áp, rồi báo kết quả. Lệnh đi theo vòng nháp → đã gửi → đã duyệt → chờ áp → đang áp → đã áp; nhánh phụ là bị từ chối, hoặc lỗi rồi tự hoàn tác. Hoàn tác là một lệnh đảo mới. Không có lệnh tự do (ADR-0015).
 - Code: `change_request (change_requests)` · RESO: —
 - Slug URL: `change-requests`
 _Avoid_: change request, yêu cầu thay đổi
+
+**Tạm dừng nguồn** / **Bật lại nguồn**: Hai lệnh dừng và cho chạy lại mọi lượt thu của một mã nguồn. Người vận hành bấm ở cột «Thao tác» của bảng Sức khoẻ nguồn trên `/ops/collections`, ghi lý do. Người gửi tự duyệt sau khi xem trước → sau, trừ lệnh nhắm S03 (cần người thứ hai). Bật lại cần quản trị viên. Trong dòng trước → sau của lệnh, `active` hiện «Đang chạy» (nói về việc thu); danh mục nguồn vẫn ghi «Đang dùng» (TV4b).
+- Code: `source.pause` · `source.resume` (loại `change_requests.type`); lý do ở `payload.reason` (tạm dừng) và `note` · RESO: —
+_Avoid_: tắt nguồn, khoá nguồn, kill
+
+**Lệnh gần đây**: Vùng dưới bảng Sức khoẻ nguồn liệt kê 20 lệnh mới nhất kèm tiến trình: chờ duyệt → chờ máy thu nhận → máy thu đã nhận → đã áp (hoặc không áp được, bị từ chối, đã hoàn lại) (TV4b).
+- Code: `LenhGanDay` (`components/ops/collections/lenh-gan-day.tsx`), nhãn từ `trangThaiLenh` (`lib/lenh-hien.ts`) · RESO: —
+_Avoid_: lịch sử lệnh, nhật ký lệnh
+
+**Thao tác**: Tiêu đề cột hành động của một bảng Ops — chứa nút cho từng hàng (vd Tạm dừng, Bật lại); chỉ hiện với vai được làm.
+- Code: cột `thao-tac` · RESO: —
+_Avoid_: Actions
+
+**Token máy**: Chìa riêng của một máy thu, đặt theo tên (vd `may-thu-1`), để máy ấy kéo lệnh đã duyệt và gửi kết quả lên máy chủ. Mỗi token mang quyền hẹp (`ops:pull`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
+- Code: `machine_token (machine_tokens: name, token_hash, scopes, revoked_at, last_used_at)` · RESO: —
+- Ghi chú: «Máy thu kéo lần cuối» trên màn lệnh là lần dùng cuối của token máy còn hiệu lực có `ops:pull`.
+_Avoid_: API key, bearer chung, token chung
 
 **Quy định ngữ cảnh**: Đoạn chữ người vận hành viết, gắn với một nguồn, một đơn vị thu hay một thị trường, để agent và bộ lọc đọc khi tách bài thành tin rao. Có phiên bản theo vòng nháp → chạy thử → đang dùng → đã gỡ. Bản mới chạy thử trên các bài gần đây và báo số thay đổi trước khi bật; bật bằng lệnh. AI vẫn chỉ lọc, tách, đề xuất (luật 7).
 - Code: `context_rule (context_rules)` · RESO: —
@@ -798,7 +977,7 @@ _Avoid_: nguồn nhãn
 
 **Danh mục CĐT** (nút ngắn «CĐT»): Căn cứ nhãn lấy giá trị từ danh mục căn của chủ đầu tư (S08), nguồn tin cậy cao nhất hiện nay nhưng chưa chắc đúng hết. Chỉ nhận khi mã căn của thẻ có trong danh mục và giá trị khớp một dòng cùng mã. (Câu cũ «chỉ ở máy thu, không lên cloud» hết hiệu lực từ 08/11, ROADMAP §3 mục 38; luật hiển thị theo hàng DN4.) Máy đọc tin không thấy S08 nên ô căn cứ này không vào phép chấm máy đọc tin.
 - Code: `eval_labels.basis = 'danh_muc_cdt'`, kiểm ở `app/src/lib/labels-s08.ts`
-_Avoid_: danh mục dự án, quỹ căn
+_Avoid_: quỹ căn
 
 **Mô tả căn**: Khối thứ sáu của biểu mẫu theo nhóm: Nội thất, Hướng, View, Ngày vào ở.
 - Code: `KHOI` id `mo-ta` (`nhom-fields.ts`)
@@ -813,7 +992,7 @@ _Avoid_: ngày bàn giao (là một trường hợp của ngày vào ở)
 - Ghi chú: Không gọi `review_queue.item_id` (dạng `nguoi:<S0x>:<băm>` của thẻ Người HD17 ở màn duyệt) là mã thẻ — đó là khoá dòng nguồn của thẻ duyệt, nghĩa khác. Chú thích ở `app/src/lib/ops/review-queue.ts` còn dùng chữ cũ, sửa khi có việc chạm tệp đó.
 _Avoid_: mã mẫu, ID thẻ, item id
 
-**Thẻ nhóm**: Đoạn mô tả một nhóm S03 trong sổ đơn vị thu: nhóm chuyên khu đô thị nào, thành viên hiểu ngầm gì. Chỉ hiện ở lượt hai, để nhãn không bị thẻ dẫn dắt; người gắn trả lời thẻ đúng, sai hay chưa xét được.
+**Thẻ nhóm**: Đoạn mô tả một nhóm S03 trong sổ đơn vị thu: nhóm chuyên dự án nào, thành viên hiểu ngầm gì. Chỉ hiện ở lượt hai, để nhãn không bị thẻ dẫn dắt; người gắn trả lời thẻ đúng, sai hay chưa xét được.
 - Code: `collection_units.note`, trả lời ở `eval_label_cases.group_card_verdict`
 
 **Trường hợp**: Loại tình huống người gắn ghi sau khi so nhãn của mình với máy đọc, như bí danh viết tắt hay mặc định theo nhóm. Không làm đổi nhãn đã lưu; là đầu vào để viết quy ước nhóm.

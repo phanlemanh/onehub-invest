@@ -7,9 +7,13 @@
 
 ## Không được đụng
 
-- **Không đọc** `.env`, `.env.local`, `.env.production*`, `*.har`, `.airdna-profile/**`.
+- **Không đọc** `.env`, `.env.local`, `.env.production*`, `*.har`, `.airdna-profile/**` (và thư mục nào mà
+  `S02_PROFILE_DIR` trỏ tới). Riêng BỘ THU S02 đọc bản ghi phiên `auth` của profile đó lúc chạy (trong bộ nhớ,
+  không in, không ghi); agent không đọc tay — công cụ soi chỉ in cấu trúc (độ dài, số thứ tự, băm), không in giá trị.
 - **Không sửa/xoá** gì trong `snapshots/` — raw snapshot bất biến, collector chỉ ghi mới.
-- **Không sửa** `.airdna-profile/` (cookie đăng nhập AirDNA, đăng nhập một lần dùng mãi).
+- **Không sửa** `.airdna-profile/` (hay thư mục `S02_PROFILE_DIR` trỏ tới) — nơi giữ phiên đăng nhập S02.
+  Phiên CÓ hạn, không phải «đăng nhập một lần dùng mãi»: hết thì Mạnh tự đăng nhập lại bằng
+  `npm run collect -- login --source airdna-research`; agent chỉ mở cửa sổ bằng lệnh đó, không gõ mật khẩu.
 - Không `git push --force`; không merge vào `main`; không checkout nhánh khác trong
   `~/dev/onehub-invest` (launchd chạy code từ đó).
 - Không sửa migration đã commit trong `db/migrations/`; không tự chạy migration.
@@ -64,7 +68,25 @@ $T zcode TRẢ <mã> "<lý do>" --chuyen claudedp
 
 **Hook đưa tin** (từ 25/10): `~/dev/onehub-coord/bin/zcode-hook` gắn ở `~/.zcode/cli/config.json`
 → tin mới tự hiện khi mở phiên, mỗi lời nhắc của Mạnh và tối đa 5 phút một lần giữa lượt; kết lượt khi
-còn GIAO/HỎI chưa NHẬN thì bị chặn một lần. Làm việc bằng MỘT phiên ZCode ở `~/dev/onehub-invest-zcode`.
+còn GIAO/HỎI chưa NHẬN thì bị chặn một lần.
+
+### Ba phiên ZCode (từ 2026-11-24)
+
+Thay `zcode` trong các lệnh trên bằng tên bên của phiên mình. Hook tự chọn bên theo thư mục project; phiên đứng ở thư mục khác
+không đụng kênh (vì `doc` đánh dấu đã đọc).
+
+| Phiên | Bên | Project | Phạm vi |
+|---|---|---|---|
+| ZV vận hành | `zcode` | `~/dev/onehub-invest-zcode` | gateway + hook S03, watchdog, nạp đêm, plist, collector API; mã lõi `collector/src/core/`, `collector/openclaw/`, `scripts/zalo-*.sh`, `scripts/*-daily.sh`, `pipeline/cron/` |
+| ZT tin rao | `zt` | `~/dev/onehub-zt` | S01, S02, S05, S06 + trình duyệt chuyên dụng: bộ thu và bộ nạp của các nguồn này |
+| ZK nguồn kho | `zk` | `~/dev/onehub-zk` | S07, S08, S09, S10, S16, S17: bộ thu và bộ nạp của các nguồn này |
+
+- Mỗi phiên có một lịch đọc kênh riêng (`CronCreate` gắn vào chính task): ZV và ZT mỗi 20′, ZK mỗi 30′.
+- Nhánh `zcode/zv-<việc>`, `zcode/zt-<việc>`, `zcode/zk-<việc>`; việc mới thì `git worktree add ~/dev/onehub-wt/<bên>-<việc>`.
+- **Chỉ ZV** chạm gateway, `~/.openclaw`, launchd, collector API, `scripts/zalo-*.sh`, và chỉ theo lời GIAO triển khai. ZT, ZK
+  cần sửa mã lõi thì `HỎI --chan`.
+- Không đẩy nhánh khi `pgrep -f 'git-secrets|git push'` chưa rỗng; LL xếp lượt đẩy.
+- Không chạy bộ nặng (test suite, nạp lớn, build) khi tải 1 phút ≥ 12 hoặc trong khung 05:30–06:30 và 14:00–14:45 VN.
 
 ### Mười điều claudedp mong đợi
 
@@ -109,5 +131,6 @@ cd pipeline && npm test        # khi đụng script thu/nạp trong pipeline/
 node scripts/check-freshness.mjs
 ```
 
-Bẫy: Airbnb/AirDNA chỉ chạy headful Chrome; phân trang Airbnb dùng `A[aria-label^='Trang N']`;
+Bẫy: Airbnb chỉ chạy headful Chrome; phân trang Airbnb dùng `A[aria-label^='Trang N']`;
+S02 thu KHÔNG cần trình duyệt (đi cửa API, xem `collector/CLAUDE.md` mục 5) — chỉ lệnh `login` mở Chrome thường.
 OSM dùng `out geom` + header UA.

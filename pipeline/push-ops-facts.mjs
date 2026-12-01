@@ -3,15 +3,19 @@
 // nhóm Zalo — những thứ đọc file/CLI chỉ có ở máy này).
 // Đi qua HTTPS (POST /api/v1/ops/ingest trên Vercel, Bearer cloud token).
 // Gọi từ cloud-sync.sh sau mỗi lần sync dữ liệu (15'/lần).
+import { realpathSync } from "node:fs";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { maskSourceNames } from "./lib/mask-source-names.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { guardValues } from "./lib/tier-a-guard.mjs";
 
 import { tailLog } from "./lib/last-log-line.mjs";
+import { docSwap } from "./lib/swap-state.mjs";
 import { luong7, parseLog, zaloFlow } from "./lib/ops-flow.mjs";
 import { readAiCalls } from "./lib/ai-calls.mjs";
 import { readFreshness } from "../scripts/lib/freshness.mjs";
@@ -43,16 +47,16 @@ async function probe(url) {
 const REG = { roles: {}, names: [] };
 const lab = (code) => (REG.roles[code] ? `${code} · ${REG.roles[code]}` : code);
 
-async function scheduler() {
-  const LOGS = path.join(ROOT, "pipeline/logs");
+/** Lưới Máy móc của bản tin. `root`/`probe` chỉ để phép đo trỏ thư mục tạm và ghi lời dò (KEV2). */
+export async function scheduler({ root = ROOT, probe: doCong = probe } = {}) {
+  const LOGS = path.join(root, "pipeline/logs");
   let weekly = null;
   try {
     const files = (await readdir(LOGS)).filter((f) => /^weekly-.*\.log$/.test(f)).sort();
     weekly = files.length ? path.join(LOGS, files.at(-1)) : null;
   } catch {}
-  const [kevAlive, apiAlive, airdnaLog, smokeLog, apiLog, weeklyTail] = await Promise.all([
-    probe("http://127.0.0.1:8009/"),
-    probe("http://127.0.0.1:9210/"),
+  const [apiAlive, airdnaLog, smokeLog, apiLog, weeklyTail] = await Promise.all([
+    doCong("http://127.0.0.1:9210/"),
     tailLog(path.join(LOGS, "airdna-daily.log")),
     tailLog(path.join(LOGS, "launchd-smoke.log")),
     tailLog(path.join(LOGS, "launchd-collector-api.log")),
@@ -63,8 +67,7 @@ async function scheduler() {
     { id: "s01-weekly", label: `${lab("S01")} — Hà Nội`, schedule: "Chủ nhật 19:30 +jitter", alive: "unknown", ...weeklyTail },
     { id: "s01-smoke", label: `Smoke ${lab("S01")}`, schedule: "20:00 hằng ngày", alive: "unknown", ...smokeLog },
     { id: "collector-api", label: "Agent ingest :9210", schedule: "KeepAlive", alive: apiAlive, ...apiLog },
-    { id: "kev", label: "Kev gate :8009", schedule: "KeepAlive", alive: kevAlive, lastLogAt: null, lastLine: null },
-    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))) },
+    { id: "cloud-sync", label: "Sync Supabase + ops facts", schedule: "mỗi 15 phút", alive: "unknown", ...(await tailLog(path.join(LOGS, "cloud-sync.log"))), swap: await docSwap(path.join(LOGS, "cloud-sync-swap.json")) },
   ];
   // dòng log cuối là dữ liệu chạy — che tên thật; danh sách tên rỗng → null (đóng chặt)
   return jobs.map((j) => ({ ...j, lastLine: maskSourceNames(j.lastLine, REG.names) }));
@@ -203,6 +206,8 @@ export function factsChan(payload, names) {
 }
 
 async function main() {
+  const iChiLenh = process.argv.indexOf("--chi-lenh");
+  if (iChiLenh > 0) return chiLenh(process.argv[iChiLenh + 1]);
   // --kho: chế độ khô — dựng bản tin, soát tầng A, in đường JSON + mã; không cần token, không gửi.
   const kho = process.argv.includes("--kho");
   const { token } = kho ? {} : await env();
@@ -216,9 +221,10 @@ async function main() {
   const { funnel, health, groups } = parseLog(logText);
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? LOCAL_URL });
   await client.connect();
-  const { rows: reg } = await client.query("SELECT code, label_vi, real_name FROM source_registry");
+  const { rows: reg } = await client.query("SELECT code, label_vi FROM source_registry");
   REG.roles = Object.fromEntries(reg.filter((r) => r.label_vi).map((r) => [r.code, r.label_vi]));
-  REG.names = reg.filter((r) => r.real_name).map((r) => ({ code: r.code, realName: r.real_name }));
+  // che-ten-nguon-khong-lay-tu-dau: một hàm nạp chung — tên thật + định danh, kèm cờ match_whole
+  REG.names = await docSourceNameEntries(client);
   const [jobs, rot, zalo, sourceRuns] = await Promise.all([
     scheduler(), rotation(client), zaloExtras(client, groups), sourceRunsQ(client),
   ]);
@@ -322,7 +328,64 @@ async function main() {
   console.log(`ops-facts pushed: ${zalo.groups.length} nhóm, ${jobs.length} jobs, uptime ${(health.uptime24h ?? 0) * 100 | 0}%`);
 }
 
-main().catch((e) => {
+/** TV4 `so-lenh-bo-ap` (ADR-0015 §8): bản tin chỉ-lệnh — khối kết quả lệnh của bộ áp, không phải bản tin ops_heartbeat. */
+export function banTinLenh(results, now = new Date()) {
+  return { pushedAt: now.toISOString(), kind: "change_request_results", results };
+}
+
+/** Token máy `ops:pull` của máy thu: env OPS_MACHINE_TOKEN, không có thì `<thư mục cấu hình>/cloud.env`. Không in ra. */
+async function tokenMay() {
+  if (process.env.OPS_MACHINE_TOKEN) return process.env.OPS_MACHINE_TOKEN;
+  const dir = process.env.OPS_APPLY_CONFIG_DIR ?? path.join(homedir(), ".oneinvest");
+  const s = await readFile(path.join(dir, "cloud.env"), "utf8").catch(() => "");
+  return s.match(/OPS_MACHINE_TOKEN=(\S+)/)?.[1];
+}
+
+/**
+ * `--chi-lenh <tệp>`: gửi kết quả lệnh của bộ áp (tệp JSON `{results: [...]}`) lên route ingest bằng token máy, sau bộ soát
+ * tầng A chung (`factsChan` — tên nguồn thật từ source_registry). Trúng tầng A → không gửi, thoát 1; thiếu token → thoát 2.
+ */
+async function chiLenh(tep) {
+  if (!tep) {
+    console.error("push-ops-facts: --chi-lenh cần đường tệp kết quả");
+    process.exitCode = 2;
+    return;
+  }
+  const token = await tokenMay();
+  if (!token) {
+    console.error("push-ops-facts: thiếu OPS_MACHINE_TOKEN (token máy ops:pull)");
+    process.exitCode = 2;
+    return;
+  }
+  const doc = JSON.parse(await readFile(tep, "utf8"));
+  const payload = banTinLenh(Array.isArray(doc) ? doc : doc.results);
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? LOCAL_URL });
+  await client.connect();
+  const names = await docSourceNameEntries(client);
+  await client.end();
+  const chan = factsChan(payload, names);
+  if (chan.length) {
+    for (const l of chan) console.error(l);
+    process.exitCode = 1;
+    return;
+  }
+  const res = await fetch(INGEST_URL, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`ingest ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const kq = await res.json();
+  console.log(`ops-facts lệnh: gửi ${payload.results.length} kết quả, cập nhật ${kq.cap_nhat}, bỏ qua ${kq.bo_qua}`);
+}
+
+// AC-10 che-ten-nguon-khong-lay-tu-dau (sự cố 19/11): chỉ gửi khi tệp là lệnh chính, import để đọc hàm không được gửi bản tin.
+// So theo realpath vì launchd chạy qua symlink ~/dev/one-invest.
+const laTepChinh = () => {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; }
+};
+if (laTepChinh()) main().catch((e) => {
   console.error(e);
   process.exit(1);
 });

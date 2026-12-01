@@ -11,7 +11,7 @@
 | OpenClaw Desktop (/Applications) | Không cần cho vận hành — headless làm được tất | ❌ (user được phép remove) | Không cài thêm Login Items |
 | ~/dev/openclaw (source 4.4G) | **Tham chiếu source để vá plugin** (đang đứng nhánh `fix/zalouser-plugin-hooks` = v2026.10.5 + port pluginHooks) | ✅ GIỮ (dev) | KHÔNG chạy production từ đây |
 | Zalo PC app / Zalo Web (Chrome) | **KHÔNG liên quan thu thập** — provider zca-js giữ kết nối dài tới server Zalo bằng session QR-link | ❌ | Tiện cá nhân của user, muốn dùng thì dùng |
-| Kev :8009, collector :9210, MTPLX :8000 | Hạ tầng phụ thuộc hook | ✅ | launchd KeepAlive đã có |
+| collector :9210 | Hạ tầng phụ thuộc hook | ✅ | launchd KeepAlive đã có (K1: cổng chấm nhãn đã bỏ — mục 52) |
 
 ## Chuỗi tin Zalo (đúng như đã verify)
 
@@ -20,7 +20,7 @@ zca-js listener (kết nối dài, session QR-link; tin tới ngay, không theo 
 → zalouser monitor (core gateway bundle)
 → [MENTION GATE]  ← ĐIỂM CHẾT: requireMention=true drop tin THƯỜNG
    │                  TRƯỚC khi hook thấy (log "drop no mention")
-→ processMessage → internal hook "oneinvest-zalo-pipe" → Kev → :9210
+→ processMessage → internal hook "oneinvest-zalo-pipe" (K1: không cổng chấm nhãn) → :9210
 → (song song) agent auto-reply turn —-layer nguy hiểm
 ```
 
@@ -139,6 +139,38 @@ Phiên thật của tài khoản thu không diễn tập được (hai kết n�
 extension không chạy được trong môi trường dev (thiếu exports test của plugin-sdk ở chính `568ed825b`). Chặng
 monitor → hook với bản build mới chỉ chứng minh được sau khởi động lại. Thời gian giữ khoá thật lúc khởi động.
 
+## L4d — bộ canh đếm lượt agent trên kho phiên (`_acceptance/bo-canh-dem-luot-agent/`, T3)
+
+Lỗ được đóng: L4b chỉ dò dòng timing trong log gateway; lượt agent chạy nhanh hơn ngưỡng in timing (lượt tin riêng 30/10)
+không để lại dòng nào nên L4b bỏ sót. L4d đếm `transcript_events` trong MỌI `~/.openclaw/agents/*/agent/openclaw-agent.sqlite`
+(glob, không liệt kê cứng agent), chỉ `SELECT COUNT(*) | MAX(created_at)` chỉ-đọc (`mode=ro` khi kho đang mở, `immutable=1`
+khi kho đóng sạch), không đụng cột nội dung, không in nội dung phiên. L4b vẫn chạy song song — hai nguồn độc lập.
+
+- **Gộp là có hiệu lực.** launchd `com.oneinvest.zalo-watchdog` chạy `scripts/zalo-watchdog.sh` thẳng từ checkout chính
+  (qua `~/dev/one-invest`) mỗi 5′: gộp PR + `git pull --ff-only` trong checkout chính là L4d chạy ở lượt canh kế. Không
+  build, không khởi động lại gateway, không đổi plist.
+- **Lần chạy đầu ghi mốc, không tắt.** Thư mục mốc `pipeline/logs/zalo-watchdog-agentdb.d/` — mỗi agent một tệp
+  `<agent>` chứa `count|max_created_at`, cờ `.first-done` đánh dấu đã qua lần đầu. Lần đầu (chưa có `.first-done`) chỉ ghi mốc
+  cho kho chưa có mốc; lịch sử (gồm lượt 30/10 đã xử) không tắt. Từ lần hai: số dòng hoặc `MAX(created_at)` tăng → tắt
+  gateway; kho phiên mới xuất hiện đã có dòng → tắt; kho mới rỗng `0|0` → ghi mốc; số giảm mà max không tăng → WARN, cập nhật
+  mốc (dòng chuyển sang kho lưu trữ). Đọc hỏng sau 3 lần thử, thiếu bảng, đầu ra lệch khuôn, mốc rỗng/sai khuôn → ĐỎ, tắt,
+  giữ nguyên tệp mốc (không coi là 0).
+- **Kiểm sau khi gộp** (trong 15′): `ls pipeline/logs/zalo-watchdog-agentdb.d/` có `.first-done` và một tệp cho mỗi agent
+  đang có kho phiên; mỗi tệp đúng khuôn `số|số`; dòng cuối `pipeline/logs/zalo-watchdog-run.log` là «ok»; tệp cảnh báo
+  `pipeline/logs/zalo-watchdog-alerts.log` không có dòng `L4d` mới; gateway vẫn chạy (`launchctl list | grep ai.openclaw.gateway`
+  có PID). Có dòng `L4d` ĐỎ ngay lượt đầu → xử như một lần tắt (runbook `runbook-openclaw-hook.md` mục «L4d tắt gateway»).
+- **Mốc cố ý không tự tiến sau khi tắt.** Bật lại gateway mà chưa xử mốc thì lượt canh kế tắt tiếp — luật 8: người đọc trước
+  khi bật lại. Ai xử và xử thế nào: runbook mục «L4d tắt gateway».
+- **Lùi:** hoàn tác commit L4d trên `main` bằng một PR (không sửa tay checkout chính), rồi **xoá thư mục mốc**
+  `rm -rf pipeline/logs/zalo-watchdog-agentdb.d` trong checkout chính — để nguyên thì lần bật L4d sau so với mốc cũ và tắt nhầm
+  vì mọi dòng tích luỹ giữa hai lần.
+- **L4d KHÔNG thấy:** lượt agent không ghi `transcript_events` (ví dụ lời gọi công cụ chạy trước khi ghi phiên rồi gateway
+  chết giữa chừng); kho phiên nằm ngoài `~/.openclaw/agents/*/agent/openclaw-agent.sqlite` (OpenClaw đổi đường lưu); lượt
+  xảy ra rồi bị chuyển hết sang kho lưu trữ giữa hai lượt canh mà `MAX(created_at)` không tăng; và mọi việc lượt agent đã làm
+  trong khoảng ≤5′ trước khi lượt canh kế tắt gateway — L4d tắt SAU, không chặn trước.
+- **Chưa đo:** tỉ lệ tắt nhầm trên máy thu qua nhiều ngày; thời gian đọc khi kho phiên lớn; hành vi khi OpenClaw nâng bản đổi
+  lược đồ `transcript_events` (thiết kế là ĐỎ fail-closed, chưa gặp thật); tương tác với việc dọn lưu trữ của OpenClaw.
+
 ## Vercel — prod của app/ (chốt 2026-10-23)
 
 Không ghi bí mật ở đây. Giá trị gốc nằm ở `~/.oneinvest/cloud.env` (chmod 600).
@@ -175,6 +207,12 @@ Không ghi bí mật ở đây. Giá trị gốc nằm ở `~/.oneinvest/cloud.e
   nguyên — ĐÃ CÓ (L1b checks marker `pluginHooks` từ 22/10 tối).
 - User dọn (tuỳ chọn): remove OpenClaw Desktop app; giữ ~/dev/openclaw
   tới khi PR upstream xong.
+
+## Kênh S03 đứt — runbook một trang (2026-11-14)
+
+Khi nhận cảnh báo «S03 DOWN» hay thấy «Kênh S03 đứt» trên `/ops`: làm theo §6 của
+`docs/ops/de-xuat-van-hanh-on-dinh-1411.md` (đăng nhập lại bằng QR trước, chỉ khởi động lại gateway khi vẫn không có bài).
+Sự cố gốc và quyết định: ROADMAP §3 mục 49.
 
 ## Leak gate kiểm anon của sync cloud (chốt 2026-10-23, `_acceptance/leak-gate-kiem-anon/`)
 
@@ -222,6 +260,25 @@ nêu đường + mã `S0x`, không bao giờ in tên.
 - Nhóm S03 đăng ký hai lần: `node pipeline/don-nhom-hai-lan.mjs` chỉ in, `--ghi` chuyển dòng phụ sang «Đã gỡ», giữ dòng và mã, ghi `ops_audit`;
   `--hoan-lai --ghi` trả về trạng thái cũ. Chỉ chạy `--ghi` trên DB local máy thu khi Mạnh nói rõ.
 
+## Đường lệnh kéo — bộ áp ops-apply (2026-11-10, `_acceptance/so-lenh-bo-ap/`, TV4, ADR-0015)
+
+- Cloud chỉ ghi Lệnh (`change_requests`); máy thu chạy `node pipeline/ops-apply.mjs` — kéo lệnh đã duyệt bằng token máy
+  (`OPS_MACHINE_TOKEN` trong `~/.oneinvest/cloud.env`, scope `ops:pull`), áp vào `source_registry` trong một giao dịch có sổ
+  áp `change_request_applies` (một lệnh tối đa một lần), báo kết quả ngay qua `push-ops-facts.mjs --chi-lenh` → `ingest`.
+  Cloud không gọi vào máy thu.
+- **Phanh**: tạo tệp `~/.oneinvest/ops-apply.dung` → bộ áp thoát 0, không kéo, không áp. Chỉ người ngồi máy thu tạo được.
+- Ba bước triển khai, mỗi bước một lời của Mạnh: (1) áp 091 lên DB máy thu (sao lưu trước) rồi lên Supabase; (2) cấp
+  token từ máy thu qua Management API, token ghi thẳng vào `cloud.env`, không in ra:
+  `node scripts/cap-token-may.mjs --name may-thu-1 --scope ops:pull --qua-mgmt --ghi-cloud-env` (`cloud.env` đã có
+  `OPS_MACHINE_TOKEN` thì từ chối; tên đang có token hiệu lực thì từ chối); (3) cài plist, rồi nạp vào launchd.
+- Cài plist (nhịp 60″) — chạy ở gốc kho; node neo tuyệt đối vì PATH của launchd chỉ có `/usr/bin:/bin:/usr/sbin:/sbin`.
+  Đổi chỗ đặt node (không phải đổi bản qua symlink `~/.local/bin/node`) thì chạy lại dòng này:
+
+  sed -e "s#__NODE__#$(command -v node)#g" -e "s#__ROOT__#$(pwd)#g" pipeline/cron/com.oneinvest.ops-apply.plist > ~/Library/LaunchAgents/com.oneinvest.ops-apply.plist
+
+  Nạp là bước riêng: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.oneinvest.ops-apply.plist`.
+- Thu hồi một máy: `node scripts/cap-token-may.mjs --thu-hoi <tên> --qua-mgmt` (từ máy thu) hoặc với `DATABASE_URL` trỏ DB.
+
 ## Số tổng hợp Ops lên cloud (chốt 2026-10-24, `_acceptance/ops-facts-so-tong-hop/`, ADR-0014)
 
 Mỗi lượt `scripts/cloud-sync.sh` (15′), `pipeline/push-ops-facts.mjs` đẩy thêm khoá `blocks` gồm năm khối số tính ở máy
@@ -261,7 +318,7 @@ local; mỗi khối mang `measured_at` (lúc khối đo xong). Khoá cũ của b
 | `/ops/collections` | Sức khoẻ nguồn, lưới nguồn | `freshness` + `sourceRuns` | «—» |
 | `/ops/collections` | Bản ghi 24h | `records24h` | «—» |
 | `/ops/collections` | Khoá an toàn (ô + lưới) | `lockdown` (ON23; tươi/cũ theo chính khối) | ô «—» + «Chưa kiểm được trên máy chủ», lưới 8/8 «Chỉ kiểm ở máy thu» (vàng) — khối lỗi cũng vậy |
-| `/ops/collections` | Máy móc: Kev gate, collector API | lớp «Cổng Kev :8009» / «Cổng nhận tin :9210» của `lockdown` (ON23) — cùng trạng thái với Khoá an toàn | «Chưa kiểm được» |
+| `/ops/collections` | Máy móc: collector API | lớp «Cổng nhận tin :9210» của `lockdown` (ON23) — cùng trạng thái với Khoá an toàn (K1: cổng chấm nhãn đã bỏ — mục 52) | «Chưa kiểm được» |
 | `/ops/collections` | Bảng nhóm S03: «đang bật N nhóm», «Vào bảng thô» theo nhóm | `s03` (ON4; N = hợp nhóm bật hiệu dụng mọi tài khoản, chỉ tên nhóm — không mã nhóm) | bảng không dựng, «nhóm S03» ở lại Alert gom; nhóm thiếu số tin vào «—», thiếu tên «Nhóm chưa có tên» |
 | `/ops/collections` | vùng còn lại (luồng, Cần chú ý, Zalo, xoay vòng…) | — không dựng trên cloud | một Alert «Phần còn lại của trang chưa có số trên máy chủ» |
 | `GET /api/v1/ops/coverage` | độ tươi từng nguồn × thành phố (máy đọc: audit-all, smoke) | khối `freshness` (AU12; `state` fresh/stale theo chính khối, `source: "facts"`; máy thu `source: "local"`, `state: "live"`) | `200`, `state: "none"`, `rows: null`, `note: «Chỉ đo ở máy thu»` — không `[]`, không 500 |
@@ -324,6 +381,24 @@ lạnh, hạn giữ bản lùi): `docs/ops/db-volume.md`.
 - Sao lưu: `bash scripts/db-sao-luu.sh` → `$HOME/onehub-backups/db/<UTC>/` (chỉ đĩa máy này — có tầng A).
 - Trong 7 ngày giữ bản lùi: không chạy `docker compose` từ checkout/worktree còn compose cũ (project `db`) — nó có thể
   xoá bản lùi.
+
+## DB chỉ nghe nội bộ + tham số Postgres (2026-11-24, `_acceptance/db-chi-nghe-noi-bo-va-chinh-postgres/`, HT8)
+
+- **Chỉ nghe 127.0.0.1:5433.** `db/docker-compose.yml` khai `"127.0.0.1:5433:5432"`. Trước đó khai trần `"5433:5432"` và bộ
+  chuyển cổng ssh của colima nghe `*:5433` — máy khác trong LAN nối được DB bằng mật khẩu mặc định, mà DB có hồ sơ user app
+  (tầng A; audit máy thu 24/11 A1). Đo 24/11: colima tôn trọng IP khai trong `ports:` (khai 127.0.0.1 → IP LAN bị từ chối).
+  Bên nối trên máy (`localhost:5433`), sao lưu/khôi phục (`--network container:`), `docker exec` không đổi. Cần nối từ máy
+  khác thì dùng đường hầm: `ssh -L 5433:127.0.0.1:5433 <máy thu>`.
+- **Tham số** (audit A8, VM colima 32 GB): `SHARED_BUFFERS: 8GB`, `WORK_MEM: 64MB`, `MAINTENANCE_WORK_MEM: 1GB`,
+  `EXTRA_CONF: "effective_cache_size = 20GB"`, `shm_size: 1gb`. Đi **biến môi trường** của ảnh kartoza — ảnh ghi chúng ra
+  `postgis.conf`/`extra.conf` lúc khởi động; ảnh KHÔNG nhận `command: -c …` (entrypoint bọc `gosu` sai). `shm_size` vì truy
+  vấn song song cấp vùng nhớ chung ở `/dev/shm` (mặc định Docker 64 MB).
+- **Đổi tham số = tạo lại container:** `docker compose -f db/docker-compose.yml up -d --force-recreate --wait --wait-timeout 240 db` (DB dừng ~10 giây; `--wait` chờ healthcheck xanh rồi mới trả về).
+  `docker restart` KHÔNG sinh lại cấu hình (tệp khoá cấu hình ở lớp container). Đây là khởi động lại dịch vụ nền: cần lời riêng
+  của Mạnh, theo `ap-may-thu.md` của hồ sơ; agent không tự chạy. Lưu ý: `scripts/setup.sh`, `scripts/migrate-export.sh`,
+  `pipeline/import.sh` có `docker compose up -d` — chạy tay chúng sau khi compose đổi cũng là tạo lại container.
+- **Kiểm (chỉ đọc):** `bash scripts/check-db-noi-bo.sh live` — Mac chỉ nghe `127.0.0.1:5433`, nối IP LAN bị từ chối, client
+  `pg` nối `localhost` được, `SHOW` bốn tham số bằng compose, `/dev/shm` 1.0G.
 
 ## Transform S03/S05 và migration enrich (chốt 2026-10-23, `_acceptance/enrich-hau-ky/`)
 
@@ -391,6 +466,8 @@ giữa chuỗi) thì launchd thấy 0.
 | `com.oneinvest.chotot` (`scripts/chotot-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | đoạn transform chạy đủ các bước như cũ rồi mới thoát |
 | `com.oneinvest.apify-facebook` (`scripts/apify-facebook-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | như trên |
 | `com.oneinvest.zalo-import` (`scripts/zalo-import-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | `transform-zalo` + `refresh-bait-gap` bọc `job_run` (hồ sơ `transform-zalo-boc-job-run`); đoạn nạp làn ZCode giữ nguyên |
+| lượt nạp nhanh S03 (`scripts/zalo-import-daily.sh --luot-nhanh`, plist `com.oneinvest.s03-nap-15phut`, 15′ trong 7–22h) | thoát ≠ 0 (mã của bước hỏng đầu); bỏ 8 lượt liền vì khoá → thoát 75 | ba bước transform chờ khoá DB tối đa `S03_NHANH_LOCK_TIMEOUT` (10s) qua `PGOPTIONS`; đụng khoá → dòng `BỎ LƯỢT [zalo-import-daily] bước <bước>: đụng khoá` (giao dịch lùi trọn, lượt sau làm), sổ đếm `pipeline/logs/zalo-import-bo-luot.state`, lượt thứ 8 liền `JOB FAIL [zalo-import-daily] đụng khoá 8 lượt liền` (hồ sơ `s03-len-nhanh-nac-1`) |
+| job đo mỗi giờ (`scripts/cloud-sync-do.sh`; plist chờ ZCode) | thoát ≠ 0 (mã của bước hỏng đầu) | bảy bước đo của cloud-sync (trang-thai-chao → do-lam-giau, cùng thứ tự); khoá `pipeline/logs/cloud-sync-do.lock`; dấu `pipeline/logs/cloud-sync-do.last` chỉ ghi khi chạy trọn. `cloud-sync.sh` thấy dấu dưới 2 giờ thì in `bước đo: job giờ chạy lúc …` và bỏ bảy bước; dấu vắng/cũ thì tự chạy chúng dưới cùng khoá (hồ sơ `s03-len-nhanh-nac-1`) |
 | `com.oneinvest.airdna-daily` (`scripts/airdna-daily.sh`) | thoát ≠ 0, dừng tại bước hỏng | `set -euo pipefail` từ trước |
 | `com.oneinvest.collector` (→ `pipeline/finalize-hanoi.sh`) | thoát ≠ 0, dừng tại bước hỏng | `set -euo pipefail` từ trước |
 | `com.oneinvest.cloud-sync` (`scripts/cloud-sync.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | bốn bước luôn chạy hết: `ha-bung-het-han` (máy hạ chế độ thu Bùng quá hạn → Duy trì, ghi `ops_audit`, hồ sơ `che-do-thu-tren-ops`) → `sync-cloud` → `refresh-data-flow` (`pipeline/refresh-data-flow.mjs` chạy `pipeline/sql/600_data_flow.sql`, làm tươi `data_flow_snapshot` — DF1; hỏng thì khối `dataFlow` cũ dần) → `push-ops-facts` (nhịp tim `/ops`, vẫn chạy khi bước trước hỏng — AU13) |

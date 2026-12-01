@@ -14,6 +14,27 @@ const COT = ["subject_key", "field", "value", "evidence_tier", "method", "method
   "observed_at", "changed_by", "run_id"];
 
 /**
+ * Câu rút «thay bởi lượt» của `replaceOwn` ($1 chủ thể, $2 trường, $3 phương pháp, $4 giá trị — bốn mảng song song).
+ * Gom giá trị mới theo (chủ thể, trường, phương pháp) thành một mảng khoá, rút phát biểu sống cùng bộ mà khoá không nằm
+ * trong mảng. Không dùng NOT EXISTS: planner ước bảng tạm từ unnest quá thấp (nối ra 1 dòng thay vì hàng trăm nghìn) và
+ * có lúc chọn Nested Loop Anti Join quét lại bảng tạm cho mỗi dòng — bậc hai, mảng 213 nghìn dòng chạy quá 3 phút
+ * (đo 20/11, hồ sơ slt-dc-cham-va-giu-khoa-33033). Lọc `<> ALL` trên từng dòng nối thì tuyến tính ở mọi kế hoạch.
+ * `<> ALL` đúng nghĩa NOT EXISTS vì `value` NOT NULL nên `value_key` và mọi phần tử của `vks` không NULL.
+ * Chừa dòng của bước gắn toà PL20 (rule_id `ghep-toa-*`): bước ấy tự đối chiếu dòng của nó cuối lượt nạp (ghiGan), còn thẻ nhóm
+ * ghi `subzone_node_id` cùng phương pháp e1_rule — không chừa thì mỗi lượt nạp rút dòng gắn ở bài thẻ và máy khác phân khu,
+ * bước gắn lại chèn lại (đo S4 r1 24/11: 212 dòng mỗi lượt, E7). Bước gắn trục, căn PL36 (`ghep-can-*`, ghi cả `floor_raw` cùng
+ * phương pháp e1_rule) cũng tự đối chiếu dòng của nó (ghiGan của ghep-tin-truc-can-ghi), nên cũng được chừa.
+ */
+export const SQL_RUT_THAY =
+  `WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks
+                FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(s, f, m, v) GROUP BY s, f, m)
+   UPDATE field_assertions fa SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot'
+     FROM k
+    WHERE fa.retracted_at IS NULL AND fa.subject_key = k.s AND fa.field = k.f AND fa.method = k.m
+      AND fa.value_key <> ALL (k.vks)
+      AND (fa.rule_id IS NULL OR (fa.rule_id NOT LIKE 'ghep-toa-%' AND fa.rule_id NOT LIKE 'ghep-can-%'))`;
+
+/**
  * Ghi lô phát biểu bằng một câu INSERT … unnest (chạy lại không nhân dòng — chỉ mục sống của 045).
  * `replaceOwn`: trước khi ghi, rút phát biểu sống cùng (chủ thể, trường, phương pháp) mà giá trị khác lượt này
  * (lý do 'thay-boi-luot') — một bộ đọc chạy lại ra giá trị mới thì thay chính nó, không thành bất đồng.
@@ -38,15 +59,7 @@ export async function writeAssertions(client, rows, { replaceOwn = false } = {})
   }
   let retracted = 0;
   if (replaceOwn) {
-    const res = await client.query(
-      `WITH moi AS (SELECT DISTINCT s, f, m, assertion_value_key(v) AS vk
-                      FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS t(s, f, m, v))
-       UPDATE field_assertions fa SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot'
-         FROM (SELECT s, f, m FROM moi GROUP BY s, f, m) k
-        WHERE fa.retracted_at IS NULL AND fa.subject_key = k.s AND fa.field = k.f AND fa.method = k.m
-          AND NOT EXISTS (SELECT 1 FROM moi x WHERE x.s = k.s AND x.f = k.f AND x.m = k.m AND x.vk = fa.value_key)`,
-      [cols.subject_key, cols.field, cols.method, cols.value],
-    );
+    const res = await client.query(SQL_RUT_THAY, [cols.subject_key, cols.field, cols.method, cols.value]);
     retracted = res.rowCount;
   }
   const res = await client.query(
@@ -153,4 +166,48 @@ export async function rutLoaiHinhCu(client, giu, methodVersion) {
     [ENRICH_FIELD.property_type, ASSERTION_METHOD.e1_rule, methodVersion, giu],
   );
   return res.rowCount;
+}
+
+/**
+ * Phát biểu tầng của bộ đọc tin S03 (hồ sơ tang-tren-tin-s03, DV4): mỗi bài một dòng — số tầng ở `floor_raw` (RESO
+ * UnitFloorLocation), dải ở `floor_band` (extension) — kèm đoạn trích nguyên văn ở `evidence.trich`. Bài không có trích thì
+ * không có dòng (không phát biểu khi không chỉ ra được chữ đã đọc).
+ * @param {string} source
+ * @param {Array<{post_id: string, posted_at: string|Date|null, floor?: string|null, floorBand?: string|null, trichTang?: string|null}>} bai
+ * @param {string} methodVersion
+ */
+export function phatBieuTang(source, bai, methodVersion) {
+  return bai.filter((p) => p.trichTang && (p.floor || p.floorBand)).map((p) => ({
+    subject_key: subjectKey(source, p.post_id), field: p.floor ? ASSERTION_FIELD.floor_raw : ASSERTION_FIELD.floor_band,
+    value: p.floor ?? p.floorBand, evidence_tier: EVIDENCE_TIER.observed, method: ASSERTION_METHOD.parser,
+    method_version: methodVersion, evidence: { trich: p.trichTang }, observed_at: p.posted_at ?? null,
+  }));
+}
+
+/**
+ * Rút phát biểu tầng cùng phiên bản bộ đọc mà lượt này không phát biểu lại ở đúng trường ấy: bài từ dải sang số (hay ngược
+ * lại) đổi TRƯỜNG nên `replaceOwn` không rút; bài thôi ghi tầng cũng vậy. Chỉ xét chủ thể của lượt này (`baiLuot`).
+ * @param {import("pg").Client} client
+ * @param {string[]} baiLuot chủ thể (subject_key) các bài lượt này đã đọc
+ * @param {string[]} giu khoá «chủ thể|trường» lượt này có phát biểu
+ * @param {string} methodVersion
+ * @returns {Promise<number>} số dòng rút
+ */
+export async function rutTangCu(client, baiLuot, giu, methodVersion) {
+  if (!baiLuot.length) return 0;
+  const res = await client.query(
+    `UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot'
+      WHERE retracted_at IS NULL AND field IN ($1, $2) AND method = $3 AND method_version = $4
+        AND subject_key = ANY ($5::text[]) AND NOT (subject_key || '|' || field = ANY ($6::text[]))`,
+    [ASSERTION_FIELD.floor_raw, ASSERTION_FIELD.floor_band, ASSERTION_METHOD.parser, methodVersion, baiLuot, giu],
+  );
+  return res.rowCount;
+}
+
+/** DB đã áp 095 chưa (trục trường phát biểu có `floor_band`). Mã mới chạy trên DB chưa áp thì CHECK chặn, nên hỏi trước. */
+export async function co095(client) {
+  const { rows } = await client.query(
+    `SELECT coalesce(bool_or(pg_get_constraintdef(oid) LIKE '%floor_band%'), false) AS co FROM pg_constraint
+      WHERE conname = 'field_assertions_field_chk'`);
+  return rows[0].co;
 }

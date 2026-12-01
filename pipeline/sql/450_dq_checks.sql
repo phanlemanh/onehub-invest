@@ -149,6 +149,54 @@ FROM (
   FROM sale_offers o
 ) d;
 
+-- ============ s03-floor-fill: tầng của tin căn hộ S03 (DV4 tang-tren-tin-s03, ADR-0011 điều 6 cho extension floor_band) ============
+-- Mẫu số: tin căn hộ S03 đang rao. Tử số: tin có floor_raw (số tầng) hoặc dải tầng ở field_provenance. skip khi chưa tin nào có
+-- tầng (DB chưa áp 095, hay chưa nạp lại S03 sau khi áp); pass khi từ 5%; fail khi dưới (đo 09/11: 15% tin căn hộ S03 ghi tầng).
+DELETE FROM dq_check_results WHERE check_name = 's03-floor-fill';
+INSERT INTO dq_check_results (check_name, entity, status, detail)
+SELECT 's03-floor-fill', 'S03',
+  CASE WHEN d.co_tang = 0 OR d.tong = 0 THEN 'skip'
+       WHEN d.co_tang::numeric / d.tong >= 0.05 THEN 'pass' ELSE 'fail' END,
+  d.co_tang || '/' || d.tong || ' tin căn hộ S03 có tầng'
+FROM (
+  SELECT count(*) AS tong,
+         count(*) FILTER (WHERE o.floor_raw IS NOT NULL OR o.field_provenance ? 'floor_band') AS co_tang
+    FROM sale_offers o
+   WHERE o.source = 'S03' AND o.property_type = 'apartment' AND o.offer_status = 'active'
+) d;
+
+-- DV5 s03-phuong-trai-du-an
+-- Tin S03 đang rao có một dự án (view 105) mà tỉnh của khu vực trên cột nằm ngoài tập tỉnh của dự án (DV5, migration 143).
+-- con_trai_tinh đếm độc lập với hàm 143 (không đọc nhãn); da_xu đếm nhãn ly_do trai-tinh-du-an theo dạng cột (phường, tỉnh,
+-- trống). pass khi con_trai_tinh = 0, fail khi lớn hơn. detail là JSON (cột text của 012).
+DELETE FROM dq_check_results WHERE check_name = 's03-phuong-trai-du-an';
+INSERT INTO dq_check_results (check_name, entity, status, detail)
+SELECT 's03-phuong-trai-du-an', 'S03',
+  CASE WHEN d.con = 0 THEN 'pass' ELSE 'fail' END,
+  jsonb_build_object('con_trai_tinh', d.con,
+                     'da_xu', jsonb_build_object('doi_phuong', d.dp, 've_tinh', d.vt, 'de_trong', d.dt))::text
+FROM (
+  SELECT count(*) FILTER (WHERE t.tinh_g IS NOT NULL AND t.ps IS NOT NULL AND NOT (t.tinh_g = ANY (t.ps))) AS con,
+         count(*) FILTER (WHERE t.ly_do AND t.loai = 'submarket') AS dp,
+         count(*) FILTER (WHERE t.ly_do AND t.loai = 'market') AS vt,
+         count(*) FILTER (WHERE t.ly_do AND t.cot IS NULL) AS dt
+    FROM (
+      SELECT o.area_id AS cot, a.region_type AS loai,
+             CASE WHEN a.region_type = 'market' THEN a.id ELSE a.parent_id END AS tinh_g,
+             coalesce(o.field_provenance -> 'area_id' ->> 'ly_do' = 'trai-tinh-du-an', false) AS ly_do,
+             (SELECT array_agg(DISTINCT CASE WHEN x.region_type = 'market' THEN x.id ELSE x.parent_id END)
+                FROM areas x
+               WHERE x.id = ANY (n.area_ids)
+                 AND CASE WHEN x.region_type = 'market' THEN x.id ELSE x.parent_id END IS NOT NULL) AS ps
+        FROM sale_offers o
+        LEFT JOIN offer_project p ON p.offer_id = o.offer_id AND p.status = 'mot_du_an'
+        LEFT JOIN asset_nodes n ON n.id = p.project_node_id
+        LEFT JOIN areas a ON a.id = o.area_id
+       WHERE o.source = 'S03' AND o.offer_status = 'active'
+    ) t
+) d;
+-- /DV5
+
 -- Tổng kết cho log weekly-collect
 SELECT check_name, entity, status, detail
 FROM dq_check_results ORDER BY checked_at DESC, id DESC LIMIT 32;
