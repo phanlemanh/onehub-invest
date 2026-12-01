@@ -104,5 +104,12 @@
       "i": 4,
       "p": "Ngưỡng «sống» của ô cơ hội đòi «có cảnh báo trong đêm» mà vòng này không làm — đã sửa ngưỡng cho khớp, phần đẩy tin ghi chờ VH1."
     }
+  ],
+  "decisions": [
+    {
+      "id": "E9",
+      "q": "Ba tài liệu vận hành đã nói đúng hai ngưỡng mới của S02 chưa?",
+      "why": "Hội đồng ba người chấm đề xuất ĐẠT: cả ba tệp nêu nhịp 24 giờ + 12 giờ ân hạn và SLO 8 ngày, không còn câu «35 ngày»."
+    }
   ]
 }
