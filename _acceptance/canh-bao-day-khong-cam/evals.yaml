@@ -1,0 +1,61 @@
+schema_version: 1
+feature_slug: canh-bao-day-khong-cam
+# Mọi eval chạy trong thư mục tạm với `gh` GIẢ (khuôn hopCat của scripts/canh-bao-day.test.mjs) — không lời gọi GitHub
+# thật, không Zalo/OpenClaw (luật 8). Không DB: nguồn ai_calls tiêm rỗng như các ca VH1-AC-10. Tên test mang tiền tố
+# «VH1C-AC-<n> » để khoá config:executors.test.vh1c_* lọc đúng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vh1c_thu_muc
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Gốc tạm KHÔNG có thư mục state, điều kiện s03 đỏ → thư mục được tạo, sổ gh giả đúng 1 lời gọi mở khoá s03, tệp trạng thái tồn tại và đọc lại được, thoát 0, không dòng 'lượt trước còn chạy'. Đối chứng dương cùng fixture: thư mục state có sẵn → cùng kết quả. Chiều đỏ: bỏ bước tạo thư mục trong bản sao khoa-luot.mjs → ca đỏ với thông điệp 'thiếu thư mục state: 0 lời gọi mở s03'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vh1c_loi_khoa
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Ma trận viết trước, mỗi ô một assert: (a) đoạn 'state' của đường là TỆP → dòng đầu khớp /^canh-bao: LỖI KHOÁ ENOTDIR — chạy không khoá$/, đúng 1 lời gọi mở s03, có dòng 'LỖI GHI TRẠNG THÁI ENOTDIR', mã 5; (b) thư mục state chmod 0555 → dòng đầu 'LỖI KHOÁ EACCES', đúng 1 lời gọi mở s03, dòng 'LỖI GHI TRẠNG THÁI EACCES', mã 5; cả hai: không dòng 'lượt trước còn chạy', lượt không ném ngoại lệ. Ca (b) tự bỏ qua có tên khi tiến trình chạy bằng root (chmod không chặn root). Chiều đỏ: catch của bước mở khoá trả 'dang-chay' cho mọi lỗi (như mã cũ) → ca (a) đỏ với thông điệp 'lỗi ENOTDIR bị đọc thành lượt trước còn chạy'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vh1c_khoa_moi
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Tệp khoá có sẵn, mtime = bây giờ − 14′59″ → thoát 0, dòng 'lượt trước còn chạy', 0 lời gọi gh, sau lượt tệp khoá còn với cùng ino và cùng mtimeMs. Chiều đỏ: trả khoá trong finally cả khi không giữ → ca đỏ với 'khoá của lượt khác bị xoá'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vh1c_khoa_cu
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Hai ô biên viết trước: mtime = bây giờ − 15′00″ → lượt chạy trọn, đúng 1 lời gọi mở s03, sau lượt thư mục state không còn tệp '*.lock' hay '*.lock.cu-*'; mtime = bây giờ − 14′59″ → nhường như E3. Chiều đỏ: ngưỡng so '>' 15′ thay vì '>=' trong bản sao → ô 15′00″ đỏ với tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vh1c_gianh_khoa
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "(a) Xen kẽ tất định qua móc sauXetCu của layKhoa: A thấy khoá cũ; trong móc, B gọi layKhoa và giữ khoá mới; A tiếp → A trả {giu:false, ly_do:'dang-chay'}, tệp khoá có ino của B. (b) 20 cặp tiến trình thật (spawn node scripts/canh-bao-day.mjs cùng thư mục tạm, cùng gh giả, khởi động sau một rào tệp chung) → mỗi cặp đúng 1 lời gọi mở s03. Chiều đỏ: thêm rmSync(tep) trước openSync('wx') trong bản sao khoa-luot.mjs → ca (a) đỏ với 'hai lượt cùng giữ khoá' (tất định, không dựa vào may rủi của (b))."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.vh1c_tra_khoa
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "A giữ khoá (ino x); test dời khoá A đi và tạo tệp khoá mới (ino y) như lượt B chiếm lại; A gọi traKhoa → tệp khoá còn, ino = y. Đối chứng dương: không ai chiếm → traKhoa xoá khoá của A. Chiều đỏ: traKhoa xoá vô điều kiện → ca đỏ với 'xoá khoá của lượt khác'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.vh1c_hoi_quy
+    paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Trọn tệp scripts/canh-bao-day.test.mjs xanh — mọi ca VH1-AC-* cũ và VH1C-AC-*; ca VH1C-AC-7 đọc chú thích đầu scripts/canh-bao-day.mjs, rút dòng 'Mã thoát' và đòi có mục '5' — đối chiếu với mã mà ca E2 nhận được (cùng hằng xuất từ mã, không viết số tay). Chiều đỏ: xoá mục mã 5 khỏi chú thích trong bản sao → ca đỏ với 'mã thoát 5 chưa khai'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
