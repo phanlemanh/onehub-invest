@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 727f850c98de440b78f2721649ac38d502d11f9e
+verified_commit: fd490d9e8c33d7b9e5fd9858993bf52d83c26140
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -266,3 +266,7 @@ Round 1: mọi eval xanh (17 eval chạy, E16 không chạy theo hồ sơ), verd
 ### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp origin/main vào nhánh (727f850c9)
 run_id: repin-20261201T060546Z-10173
 sha: 727f850c98de440b78f2721649ac38d502d11f9e · suites: 8 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E16 · ngoài làn máy: E11
+
+### Re-pin lần 2 — 2026-12-01, do hoá cũ do gộp main 2fedfce9e (ON26 #595) vào nhánh
+run_id: repin-20261201T081556Z-49961
+sha: fd490d9e8c33d7b9e5fd9858993bf52d83c26140 · suites: 8 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E16 · ngoài làn máy: E11
