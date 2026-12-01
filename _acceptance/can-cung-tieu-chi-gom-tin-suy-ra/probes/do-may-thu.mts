@@ -24,6 +24,12 @@ if (!co.co) {
   await c.query(readFileSync(join(GOC, "db/migrations/121_offer_inferred_price_range.sql"), "utf8"));
   console.log("áp 121 trên bản chép: xong");
 } else console.log("bản chép đã có 121");
+const { xetCan } = (await import(pathToFileURL(join(import.meta.dirname, "doi-chieu.mjs")).href)) as {
+  xetCan: (so: number, moTab: () => Promise<{ tong: number; rows: unknown[] }>, docLaiSo: () => Promise<number | null>) =>
+    Promise<{ ket: "khop" | "doi-tap" | "roi-tap" | "lech"; chi?: string }>;
+};
+const { CO_TRANG_DEAL } = await import(pathToFileURL(join(GOC, "app/src/lib/deals-chi-tiet.ts")).href);
+const CO_TRANG = CO_TRANG_DEAL[0] as number;
 const { xepHangGia } = await import(pathToFileURL(join(GOC, "pipeline/xep-hang-gia.mjs")).href);
 await xepHangGia(c, { log: (s: string) => { if (/suy ra/.test(s)) console.log(`chấm: ${s}`); } });
 
@@ -76,15 +82,29 @@ const lechDem = [...kySuy].filter((x) => !coSuy.has(x)).concat([...coSuy].filter
 
 const lech = { truoc: { tieuChi: 0, phuong: 0 }, sau: { tieuChi: 0, phuong: 0 } };
 const viDu: string[] = [];
+// Tập đổi giữa lượt đi trang và lượt mở tab (tin qua mốc 45 ngày theo now(), lượt dài cỡ 3 giờ): đọc lại số trên dòng rồi mới xét
+// (doi-chieu.mjs). Đếm riêng để không nuốt im.
+const doiTap: string[] = [];
 let tren20 = 0;
+/** Số trên dòng của căn đọc lại lúc này (bản sau hàng — số trên dòng là đích của cả hai bản); null khi căn đã rời danh sách. */
+const docLaiSo = async (id: string, chiPhuong: boolean): Promise<number | null> => {
+  const tc = await sau.trangCuaCan(id);
+  if (!tc || tc.can !== id) return null;
+  const t = (await sau.getDealsTrang({ ...TS, size: CO_TRANG, page: tc.page }))!;
+  const cung = t.trang.cungTieuChi?.[id];
+  return cung ? (chiPhuong ? cung.phuong : cung.tieuChi) : null;
+};
 const chay = async (d: (typeof dong)[number]) => {
   for (const chiPhuong of [false, true]) {
     const so = chiPhuong ? d.cung.phuong : d.cung.tieuChi;
     if (so > 20) tren20++;
     const k = chiPhuong ? "phuong" : "tieuChi";
-    const [a, b] = await Promise.all([truoc.getCanCungTieuChi(d.id, TS, chiPhuong), banSau.getCanCungTieuChi(d.id, TS, chiPhuong)]);
-    if (a!.rows.length !== Math.min(so, 20)) lech.truoc[k]++;
-    if (b!.rows.length !== Math.min(so, 20)) { lech.sau[k]++; if (viDu.length < 10) viDu.push(`${d.id} ${chiPhuong ? "chỉ phường" : "cùng tiêu chí"}: tab ${so}, dòng ${b!.rows.length}`); }
+    const cheDo = chiPhuong ? "chỉ phường" : "cùng tiêu chí";
+    const [a, b] = await Promise.all([truoc, banSau].map((lib) =>
+      xetCan(so, async () => (await lib.getCanCungTieuChi(d.id, TS, chiPhuong))!, () => docLaiSo(d.id, chiPhuong))));
+    if (a.ket === "lech") lech.truoc[k]++;
+    if (b.ket === "lech") { lech.sau[k]++; if (viDu.length < 10) viDu.push(`${d.id} ${cheDo}: ${b.chi}`); }
+    if (b.ket === "doi-tap" || b.ket === "roi-tap") doiTap.push(`${d.id} ${cheDo}: ${b.ket} (${b.chi})`);
   }
 };
 for (let i = 0; i < dong.length; i += 4) await Promise.all(dong.slice(i, i + 4).map(chay));
@@ -95,8 +115,10 @@ console.log(`| Căn suy ra trên danh sách · đếm độc lập | ${coSuy.siz
 console.log(`| Lượt tab có số > 20 (căn × chế độ) | ${tren20} |`);
 console.log(`| Căn lệch trước hàng · cùng tiêu chí / chỉ phường | ${lech.truoc.tieuChi} / ${lech.truoc.phuong} |`);
 console.log(`| Căn lệch sau hàng${doiChung ? " (đối chứng: bản trước hàng)" : ""} · cùng tiêu chí / chỉ phường | ${lech.sau.tieuChi} / ${lech.sau.phuong} |`);
+console.log(`| Căn × chế độ tập đổi giữa lượt (đọc lại số trên dòng rồi khớp) | ${doiTap.length} |`);
 console.log(`| Thời gian | ${Math.round((Date.now() - bdPha) / 1000)} s |`);
 if (viDu.length) console.log(`Ví dụ lệch: ${viDu.join(" · ")}`);
+if (doiTap.length) console.log(`Tập đổi giữa lượt: ${doiTap.join(" · ")}`);
 // Thoát khác 0 khi còn căn lệch hay đếm độc lập lệch. Với --truoc-hang, pha có căn suy ra phải lệch: thoát 0 ở đó nghĩa là phép đo mù.
 return lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
 }

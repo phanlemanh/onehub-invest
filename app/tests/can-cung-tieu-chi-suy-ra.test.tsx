@@ -191,6 +191,38 @@ test("CG22-AC-1 số trên dòng = tong = số dòng (trần 20) = tập viết 
   await kiemAc1(m.deals);
 });
 
+// Tập đổi giữa lượt đọc trang và lượt mở tab (E6 trên M5 01/12: tin qua mốc 45 ngày trong lượt 3 giờ): tab tự nhất quán với số trên
+// dòng đọc lại — dạng (a) tin cùng tiêu chí rời tập, dạng (b) chính căn rời tập. Số trên dòng cũ là số cũ, không phải lỗi của hàm.
+test("CG22-AC-1 tập đổi giữa lượt: tab khớp số trên dòng đọc lại — (a) tin cùng tiêu chí rời, (b) chính căn rời", async () => {
+  await chuanBi();
+  const cu = await cacDong(m.deals);
+  const moi = async () => new Map((await cacDong(m.deals)).map((d) => [d.offerId, d.cung]));
+  const roi = (ma: string) => c.query(`UPDATE sale_offer_records SET last_seen = now() - interval '46 days' WHERE offer_id = $1`, [ma]);
+  // Dạng (a): căn có 2–20 căn chỉ phường; cho tin đầu danh sách của nó qua mốc 45 ngày.
+  // Căn một tin (không phải h-that: căn hai tin rời một tin thì h-suy thay làm đại diện, căn không rời tập).
+  const goc = cu.find((d) => d.offerId !== "h-that" && d.cung.phuong >= 2 && d.cung.phuong <= 20);
+  assert.ok(goc, "CG22-AC-1 tập đổi: fixture thiếu căn có 2–20 căn chỉ phường");
+  const truocRoi = (await qua(() => m.deals.getCanCungTieuChi(goc.offerId, TS(), true)))!;
+  const lang = truocRoi.rows.find((d) => d.offerId !== "h-that")!.offerId;
+  await c.query("BEGIN");
+  try {
+    await roi(lang);
+    const kq = (await qua(() => m.deals.getCanCungTieuChi(goc.offerId, TS(), true)))!;
+    const soMoi = (await qua(moi)).get(goc.offerId)!.phuong;
+    assert.equal(kq.tong, goc.cung.phuong - 1, `CG22-AC-1 (a) ${goc.offerId}: tong ${kq.tong} ≠ số cũ ${goc.cung.phuong} − 1`);
+    assert.equal(soMoi, kq.tong, `CG22-AC-1 (a) ${goc.offerId}: số trên dòng đọc lại ${soMoi} ≠ tong ${kq.tong}`);
+    assert.equal(kq.rows.length, Math.min(kq.tong, 20), `CG22-AC-1 (a) ${goc.offerId}: tab ${kq.tong} ≠ số dòng ${kq.rows.length}`);
+    assert.ok(!kq.rows.some((d) => d.offerId === lang), `CG22-AC-1 (a): tin rời tập ${lang} vẫn trong danh sách`);
+    // Dạng (b): chính căn đang xem qua mốc — tab trả tong 0, 0 dòng ở cả hai chế độ, căn không còn trên danh sách.
+    await roi(goc.offerId);
+    for (const chiPhuong of CHE_DO) {
+      const ket: { tong: number; rows: unknown[] } = (await qua(() => m.deals.getCanCungTieuChi(goc.offerId, TS(), chiPhuong)))!;
+      assert.deepEqual({ tong: ket.tong, dong: ket.rows.length }, { tong: 0, dong: 0 }, `CG22-AC-1 (b) ${goc.offerId} ${ten(chiPhuong)}`);
+    }
+    assert.equal((await qua(moi)).has(goc.offerId), false, `CG22-AC-1 (b): ${goc.offerId} rời tập mà còn trên danh sách`);
+  } finally { await c.query("ROLLBACK"); }
+});
+
 test("CG22-AC-1 đột biến bỏ cờ suyRa trong getCanCungTieuChi — đỏ", async () => {
   await chuanBi();
   const lib = await banChep([SUA_TAP]);
