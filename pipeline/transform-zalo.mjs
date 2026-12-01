@@ -353,6 +353,52 @@ function tangTuMa(m) {
 const DONG_CAN = /^[ \t]*(?:[-–•*+✅🔸🔹▪️]|\d{1,2}[.)])[ \t]*.*?(?<![\p{L}\d])(?:\d\s*(?:pn|n\+?|ng)|studio|stu|căn\s*hộ|duplex|penthouse)(?![\p{L}])/gimu;
 const laRoHang = (so) => (so.match(DONG_CAN) ?? []).length >= 2;
 
+// GT8 (ro-quang-cao-ngoai-so-tin): nhãn bài S03 TRƯỚC khi gom. Luật xác định (luật 7); ba model audit 10/11 chỉ là thước (AC-2).
+// Cụm giá: số + tỷ/triệu, chuẩn hoá về tỷ; «3 tỷ 250» đọc là 3,25 tỷ. Đếm cụm KHÁC nhau.
+const KHUON_GIA_BAI = /(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|ty|triệu|trieu|tr)(?![\p{L}])(?:\s*(\d{1,3})(?!\s*(?:m|tr|triệu|pn|n\b)))?/giu;
+function demCumGia(so) {
+  const s = new Set();
+  for (const m of so.matchAll(KHUON_GIA_BAI)) {
+    let v = Number(m[1].replace(",", "."));
+    if (!Number.isFinite(v) || v <= 0) continue;
+    if (/^t(ỷ|ỉ|y)$/iu.test(m[2])) { if (m[3]) v += Number(m[3]) / 10 ** m[3].length; }
+    else v /= 1000;
+    s.add(v.toFixed(3));
+  }
+  return s.size;
+}
+// Tín hiệu bảng giá quảng cáo (giá khoảng/sàn, quỹ căn chủ đầu tư, chính sách); cần từ hai tín hiệu khác nhau.
+const TIN_HIEU_QC = /(chỉ\s*từ|giá\s*từ|chỉ\s*tt|từ\s*\d+(?:[.,]\d+)?\s*(?:tỷ|tỉ)|quỹ\s*căn|chiết\s*khấu|chính\s*sách|booking|cđt|chủ\s*đầu\s*tư|bảng\s*giá)/giu;
+// Một căn nhiều giá: giá cũ → mới, giá/m² cạnh tổng giá, cọc, trả trước.
+const MOT_CAN_NHIEU_GIA = /(giảm|hạ|còn|chốt|thương\s*lượng|cọc|cắt\s*lỗ|về\s*giá|đã\s*vào)|\/\s*m2|\/\s*m²|tr\s*\/\s*m/iu;
+// Bài rao mở đầu bằng «cho thuê / bán / chuyển nhượng»: chữ «khách …» trong thân là lời dặn, không phải bài tìm.
+const MO_DAU_RAO = /^[^\p{L}\d]*(?:cho\s*thuê|cần\s*bán|bán|chuyển\s*nhượng)(?![\p{L}])/iu;
+const LUAT_NHAN_BAI = {
+  "quang-cao": (so) => new Set([...so.matchAll(TIN_HIEU_QC)].map((m) => m[1].replace(/\s+/gu, " "))).size >= 2 && demCumGia(so) >= 2,
+  ro: (so) => {
+    if (laRoHang(so)) return true;
+    const n = demCumGia(so);
+    return n >= 3 && !(n <= 5 && MOT_CAN_NHIEU_GIA.test(so));
+  },
+  tim: (so, chu) => laYeuCau(chu, LUAT_PL44) && !MO_DAU_RAO.test(so.trimStart()),
+};
+
+/**
+ * Nhãn bài S03 trước khi gom (GT8): `tim` (bên mua, kể cả có chữ «bán/thuê») · `ro` (rổ hàng nhiều căn) · `quang-cao` (bảng giá theo
+ * khoảng) · null (rao một căn hay chưa biết). Thứ tự quảng cáo → rổ → tìm. Nhận chữ đọc (`chuDocS03`, NFKC).
+ * `_thuTu`, `_boLuat` chỉ để test đột biến (AC-1).
+ * @param {string} chu
+ * @returns {"tim"|"ro"|"quang-cao"|null}
+ */
+export function nhanBaiS03(chu, { _thuTu = ["quang-cao", "ro", "tim"], _boLuat = [] } = {}) {
+  const so = gatSo(chu ?? "").toLowerCase();
+  for (const nhan of _thuTu) {
+    if (_boLuat.includes(nhan)) continue;
+    if (LUAT_NHAN_BAI[nhan](so, chu ?? "")) return nhan;
+  }
+  return null;
+}
+
 /** Số tầng hợp lệ (1–999, không đệm) hay null. */
 const soTang = (s) => (s && /^\d+$/.test(s) && Number(s) >= 1 && Number(s) <= 999 ? String(Number(s)) : null);
 

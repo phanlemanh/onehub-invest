@@ -57,7 +57,49 @@ export function kiemBam(goc, tepBam = TEP_BAM) {
   return nay;
 }
 
-const laChinh = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+export const NGUONG_KHOP = 0.95;
+export const TRAN_MOT_CAN_SAI = 0.03;
+const LOP = (n) => (n === "ro" || n === "quang-cao" ? "khong-thanh-tin" : n === "tim" ? "tim" : "mot_can");
+
+/**
+ * Đo hàm nhãn trên 198 bản đồng thuận (ba model cùng nhãn) và tập quảng cáo. Chỉ trả số đếm, không chữ bài.
+ * @param {string} goc research-local
+ * @param {(chu: string) => string|null} ham hàm nhãn trên chữ đọc
+ * @param {(t: string) => string} chuDoc
+ */
+export function doNhan(goc, ham, chuDoc) {
+  const doc = (t) => JSON.parse(fs.readFileSync(path.join(goc, t), "utf8"));
+  const mau = doc(TEP_VAO[0]);
+  const ba = [1, 2, 3].map((i) => doc(TEP_VAO[i]).loai);
+  const nham = {};
+  let tong = 0, khop = 0, motCan = 0, motCanSai = 0;
+  for (const it of mau) {
+    const ls = ba.map((g) => g[it.id]?.loai);
+    if (!ls[0] || !ls.every((l) => l === ls[0])) continue;
+    const vang = ls[0] === "ro" ? "khong-thanh-tin" : ls[0];
+    const ra = LOP(ham(chuDoc(it.chu ?? "")));
+    tong++;
+    if (ra === vang) khop++;
+    if (vang === "mot_can") { motCan++; if (ra !== "mot_can") motCanSai++; }
+    nham[`${vang}→${ra}`] = (nham[`${vang}→${ra}`] ?? 0) + 1;
+  }
+  const qc = doc(TEP_VAO[4]).tap;
+  let qcKhop = 0;
+  const qcNham = {};
+  for (const it of qc) {
+    const vang = LOP(it.nhan === "mot_can" ? null : it.nhan), ra = LOP(ham(chuDoc(it.chu ?? "")));
+    if (ra === vang) qcKhop++;
+    qcNham[`${vang}→${ra}`] = (qcNham[`${vang}→${ra}`] ?? 0) + 1;
+  }
+  const tiLe = tong ? khop / tong : 0, tiLeMotCanSai = motCan ? motCanSai / motCan : 1;
+  return {
+    dong_thuan: { tong, khop, ti_le: tiLe, mot_can: motCan, mot_can_sai: motCanSai, ti_le_mot_can_sai: tiLeMotCanSai, nham },
+    quang_cao: { tong: qc.length, khop: qcKhop, ti_le: qc.length ? qcKhop / qc.length : 0, nham: qcNham },
+    dat: tiLe >= NGUONG_KHOP && tiLeMotCanSai <= TRAN_MOT_CAN_SAI,
+  };
+}
+
+const laChinh =process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (laChinh) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
   const goc = arg("--goc") ?? gocMacDinh();
@@ -69,8 +111,13 @@ if (laChinh) {
       for (const [t, v] of Object.entries(tep)) console.log(`ghim ${t} ${v.sha256.slice(0, 12)} · ${v.dong} dòng`);
     } else if (process.argv.includes("--kiem")) {
       kiemBam(goc);
-      console.error("do-nhan-bai-audit: --kiem chưa có phần đo (Task 3)");
-      process.exit(3);
+      const { nhanBaiS03, chuDocS03 } = await import("../transform-zalo.mjs");
+      const kq = doNhan(goc, nhanBaiS03, chuDocS03);
+      const d = kq.dong_thuan, q = kq.quang_cao;
+      console.log(`đồng thuận: khớp ${d.khop}/${d.tong} = ${(d.ti_le * 100).toFixed(1)}% (ngưỡng ≥ ${NGUONG_KHOP * 100}%) · mot_can gắn nhãn khác ${d.mot_can_sai}/${d.mot_can} = ${(d.ti_le_mot_can_sai * 100).toFixed(2)}% (trần ≤ ${TRAN_MOT_CAN_SAI * 100}%)`);
+      console.log(`bảng nhầm (đồng thuận): ${JSON.stringify(d.nham)}`);
+      console.log(`tập quảng cáo (báo riêng, không gộp ngưỡng): khớp ${q.khop}/${q.tong} = ${(q.ti_le * 100).toFixed(1)}% · ${JSON.stringify(q.nham)}`);
+      if (!kq.dat) { console.error(`DUOI NGUONG: ${d.ti_le < NGUONG_KHOP ? `khớp < ${NGUONG_KHOP * 100}%` : `mot_can sai > ${TRAN_MOT_CAN_SAI * 100}%`}`); process.exit(1); }
     } else {
       console.error("dùng: do-nhan-bai-audit.mjs --ghim | --kiem [--goc <research-local>]");
       process.exit(3);
