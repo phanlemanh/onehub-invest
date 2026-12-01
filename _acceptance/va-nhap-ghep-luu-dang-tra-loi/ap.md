@@ -18,12 +18,14 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinv
   "SELECT coalesce(max(id),0) FROM ai_calls" > ~/onehub-backups/db/truoc-va-nhap-ghep-$TS.ai-calls-max-id
 ```
 
-Kiểm tệp: 375 dòng dữ liệu (+1 dòng đầu), 117 dòng `trong = t` (số đo 01/12).
+Kiểm tệp: 375 dòng dữ liệu (+1 dòng đầu), 143 dòng `trong = t` (117 thẻ gắn được + 26 thẻ trùng, số đo 01/12; thẻ trùng không được
+gọi nên không đổi).
 
 ## 2. Số chạy thử (lượt `--thu` của S3, chỉ đọc)
 
-Lấy từ `evidence/chan-doan.md` — mục «Sau sửa (trần 8000)»: «SAU_TONG» lời gọi, «SAU_OBJECT» dạng `object`, «SAU_LOI» lỗi.
-Kỳ vọng lượt áp: ghi ≈ SAU_OBJECT thẻ (model không tất định — lệch vài thẻ là bình thường, lệch quá 10 thì dừng và báo).
+Lấy từ `evidence/chan-doan.md`, cột «Sau (trần 8000)», lệnh đã vá sha 9602a33a2, 01/12: **117 lời gọi, 117 dạng `object`, 0 lỗi**
+(trước, trần 600: 34 object, 82 cắt ở max_tokens, 1 không ngoặc). Kỳ vọng lượt áp: «gọi 117 · ghi 117» (model không tất định —
+lệch vài thẻ là bình thường; ghi dưới 108 thì ô màn dưới 340/349: dừng và báo).
 
 ## 3. Lệnh áp
 
@@ -33,7 +35,7 @@ cd pipeline && node --env-file=../.env label-nhap-ghep.mjs --lat hai-khu-ghep \
   --ghi-dang ~/onehub-backups/db/dang-va-nhap-ghep-$TS.jsonl
 ```
 
-Lệnh in «gọi N · ghi M» và dòng «dạng trả lời: …». Chi phí ước: khoảng CHI_PHI_UOC (Haiku 5.5, đo ở lượt thử).
+Lệnh in «gọi N · ghi M» và dòng «dạng trả lời: …». Chi phí ước: khoảng 0,08 USD (Haiku 5.5; lượt thử 362.946 token vào, 85.282 ra).
 
 ## 4. Lệnh kiểm sau
 
