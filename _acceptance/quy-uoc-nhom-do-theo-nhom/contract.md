@@ -18,14 +18,16 @@ Hàng GCQ1 (`docs/plan/lo-trinh.json`), mốc MS3, vai nền — con số trên 
 phân khu thuộc thẻ địa chỉ nhóm (TG1, migration 108–109); hàng này chỉ giữ quy ước viết. Lộ trình ghi T2; hợp đồng là T3 vì
 lối lưu khuyến nghị cần một migration mới (design §3 D1, Hỏi-1). Số migration `NNN` do giám sát cấp ở S3. Bảng phủ ca: design §2.
 
-Từ ngữ: **bài chữ nêu** (một trường) = bộ đọc hiện tại, không quy ước, đọc ra giá trị trường đó từ chữ bài; **bài chữ im** =
-bộ đọc trả rỗng. **Bài quy ước đổi** = bài mà kết quả có quy ước khác kết quả không quy ước ở trường đó.
+Từ ngữ, theo từng trường (design §3 D5): **chữ nêu** = bộ đọc hiện tại, không quy ước, đọc ra giá trị; **chữ viết riêng** =
+bộ đọc rỗng nhưng giá trị nhãn có trong chữ bài; **chữ im** = bộ đọc rỗng, giá trị nhãn không có trong chữ. «Bài chữ nêu» của
+điều kiện xong = chữ nêu + chữ viết riêng. **Bài quy ước đổi** = bài mà kết quả có quy ước khác kết quả không quy ước ở trường đó.
 
 ## Criteria
 
 - AC-1: Given ma trận tệp viết trước, mỗi ô một tệp: hợp lệ; `card_code` không có thẻ đã duyệt; `bi_danh_toa.toa` không phải
   toà danh bạ thuộc dự án của thẻ; `gia.ban_so_tron` ngoài {`ty`, `trieu`, null}; `che_tang.dai` ngoài {`thap`, `trung`,
-  `cao`}; `ngoai_le.mau` không biên dịch được; khoá ngoài khuôn; một `card_code` khai hai lần,
+  `cao`}; `ngoai_le.mau` không biên dịch được; khoá ngoài khuôn; một `card_code` khai hai lần; thẻ đã duyệt có 0 dự án mà khai
+  `bi_danh_toa` (thẻ 0 dự án chỉ khai giá thì hợp lệ); thẻ hai dự án với toà đích thuộc dự án thứ hai (hợp lệ),
   When chạy `node pipeline/khai-so-nhom.mjs --quy-uoc <tệp> --ghi`,
   Then tệp hợp lệ thoát 0; mỗi tệp sai thoát khác 0 với dòng lỗi gọi tên ô (mã thẻ + khoá) và số dòng bảng quy ước trước
   bằng sau. Stdout và dòng lỗi không chứa khoá nhóm, tên nhóm (đối chiếu chuỗi khoá nhóm của fixture). Đột biến bỏ kiểm toà
@@ -38,7 +40,7 @@ bộ đọc trả rỗng. **Bài quy ước đổi** = bài mà kết quả có 
   «chưa áp NNN», thoát 0; có `--ghi` thì thoát 2, không ghi.
 - AC-3: Given ma trận bài viết trước cho hàm thuần `apQuyUoc`, mỗi ô một bài:
   - bí danh toà xuất hiện, bộ đọc rỗng → toà danh bạ, lý do `bi-danh`;
-  - chữ bài nêu toà khác bí danh → giữ toà của chữ bài;
+  - chữ bài nêu toà khác bí danh → theo lối chốt ở Hỏi-3 (khuyến nghị: giữ toà của chữ bài, lý do `chu-bai-thang`);
   - bộ đọc đọc ra cùng toà dạng viết khác → chuẩn hoá về mã danh bạ;
   - giá số trơn ở bài bán với `ban_so_tron = ty`;
   - giá số trơn ở bài thuê với `thue_so_tron = trieu`;
@@ -52,15 +54,17 @@ bộ đọc trả rỗng. **Bài quy ước đổi** = bài mà kết quả có 
 - AC-4: Given DB của riêng lượt có nhãn người cho hai nhóm (fixture: bài chữ nêu đúng, chữ nêu mà quy ước làm sai, chữ im quy
   ước đúng, chữ im quy ước sai, bài không nhãn trường) và quy ước đã nạp,
   When chạy `node pipeline/scripts/do-quy-uoc-nhom.mjs`,
-  Then in một dòng mỗi (nhóm × trường × chữ nêu|chữ im): số bài nhãn, bài quy ước đổi, đúng, sai, cận dưới Wilson; số khớp
+  Then in một dòng mỗi (nhóm × trường × chữ nêu|chữ viết riêng|chữ im): số bài nhãn, bài quy ước đổi, đúng, sai, cận dưới Wilson; số khớp
   đếm độc lập của test. Băm nội dung `sale_offer_records`, `field_assertions`, `eval_labels`, `eval_label_items`,
   `group_address_cards` trước bằng sau; bảng được ghi chỉ là `dq_check_results` và trạng thái quy ước. Chạy hai lần cho cùng
   số. Đột biến ghi một phát biểu vào `field_assertions` → ca đỏ với thông điệp ghim «chạy thử đã ghi dữ liệu».
-- AC-5: Given ma trận biên viết trước trên một (nhóm × trường) — 30 bài quy ước đổi với 29 đúng; 28 đúng; 12 bài (dưới cỡ
-  mẫu); 30 bài 30 đúng nhưng làm sai một bài chữ nêu bộ đọc đã đúng; 0 bài quy ước đổi —
-  When đo,
-  Then trạng thái lần lượt `dat`, `duoi_nguong`, `thieu_mau` (kèm số bài còn thiếu), `duoi_nguong` (lý do `lam-sai-chu-neu`),
-  `thieu_mau`; chỉ ô `dat` là bật. Ngưỡng và cỡ mẫu đọc từ một hằng duy nhất trong `pipeline/lib/quy-uoc-nhom.mjs` mang giá
+- AC-5: Given ma trận biên viết trước trên một (nhóm × trường), mỗi ô một số bài quy ước đổi / đúng: 29/30; 28/30; 16/16;
+  15/15; 30/30 nhưng làm sai một bài chữ nêu bộ đọc đã đúng; 0 bài đổi —
+  When đo với ngưỡng cận dưới Wilson 0,80 (lối khuyến nghị Hỏi-2),
+  Then trạng thái lần lượt `dat`, `duoi_nguong`, `dat`, `thieu_mau` (kèm «cần thêm 1 bài đúng»), `duoi_nguong` (lý do
+  `lam-sai-chu-neu`), `thieu_mau`; chỉ ô `dat` là bật. Nếu Cổng Phạm vi chọn 0,95: ma trận đổi thành 73/73 `dat`, 72/72
+  `thieu_mau`, 75/76 `duoi_nguong`, 74/74 làm sai một bài chữ nêu `duoi_nguong`, 0 bài `thieu_mau`. Trạng thái `thieu_mau`
+  nghĩa là đúng hết cũng chưa qua ngưỡng; `duoi_nguong` là đã đủ bài mà chưa đạt. Ngưỡng và cỡ mẫu đọc từ một hằng duy nhất trong `pipeline/lib/quy-uoc-nhom.mjs` mang giá
   trị chốt ở Cổng Phạm vi (Hỏi-2). Đột biến bỏ rào làm-sai-chữ-nêu đỏ với thông điệp nêu ô.
 - AC-6: Given nhóm A phiên bản 1 đã đo, trường toà `dat`,
   When nạp phiên bản 2 rồi đọc trạng thái trước khi đo; rồi đo phiên bản 2,
@@ -69,19 +73,21 @@ bộ đọc trả rỗng. **Bài quy ước đổi** = bài mà kết quả có 
   phiên bản» đỏ với thông điệp ghim «phiên bản mới chưa đo mà đã bật».
 - AC-7: Given DB của riêng lượt có hai nhóm có thẻ địa chỉ đã duyệt, bài của nhóm chứa mã toà danh bạ viết tắt và giá số trơn,
   When chạy `do-quy-uoc-nhom.mjs --nhap --out <tệp>` và `label-sample.mjs --lat quy-uoc-nhom --the <mã thẻ> --thu`,
-  Then tệp nháp qua kiểm của AC-1, chứa bí danh toà khớp danh bạ đếm độc lập trên fixture, đánh dấu `nhap: true`; `--out` trỏ
+  Then tệp nháp qua kiểm của AC-1, chứa bí danh toà khớp danh bạ đếm độc lập trên fixture, đánh dấu `nhap: true`; thẻ 0 dự án
+  có mặt trong tệp không mang bí danh toà, lệnh in số thẻ bị bỏ bí danh toà; `--out` trỏ
   vào trong cây kho ngoài `research-local/` thì thoát 2; lệnh nháp không ghi DB (băm như AC-4). Lệnh rút mẫu in số bài theo
-  tầng chữ nêu / chữ im của trường toà và giá, không ghi khi có `--thu`.
+  tầng ba lớp của trường toà và giá, không ghi khi có `--thu`; không `--thu` thì ghi đúng số dòng đã in qua câu chèn sẵn có
+  của `label-sample.mjs` (design §3 D12).
 - AC-8: Sẽ KHÔNG ghi tin, phát biểu, nhãn, thẻ địa chỉ, và transform không đọc quy ước ở vòng này. Given diff của nhánh so với
-  `origin/main`, When chạy bộ rà ranh giới `pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs`, Then đỏ khi mã của vòng chứa câu ghi
+  `origin/main`, When chạy bộ rà ranh giới `pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs`, Then đỏ khi diff của vòng thêm câu ghi
   (INSERT, UPDATE, DELETE) nhắm `sale_offer_records`, `field_assertions`, `eval_labels`, `eval_label_items`,
-  `group_address_cards`, khi `transform-zalo.mjs` hay `sync-cloud.mjs` đổi, hoặc khi tệp kho của vòng chứa tên nguồn thật; có
+  `group_address_cards` — không có ngoại lệ: lát mới đi qua câu chèn `eval_label_items` đã có trên `origin/main`, khi `transform-zalo.mjs` hay `sync-cloud.mjs` đổi, hoặc khi tệp kho của vòng chứa tên nguồn thật; có
   đối chứng: mỗi luật một bản phá trong cây tạm phải đỏ đúng tên luật.
 - AC-9: Given bản chép DB máy thu (DB thử `oneinvest_<…>` trên M5) và tệp quy ước do lệnh nháp dựng cho mọi nhóm có thẻ đã
   duyệt,
   When chạy `bash pipeline/scripts/quy-uoc-nhom-db.sh do` (áp migration, nạp nháp, đo hai lần),
   Then in bảng mỗi (thẻ × trường × chữ nêu|chữ im) có số bài nhãn, bài quy ước đổi, đúng, sai, cận dưới, trạng thái; số nhóm
-  có thẻ đã duyệt trong bảng bằng đếm độc lập; hai lượt đo cùng số; băm năm bảng của AC-4 trước bằng sau; dòng cuối in số
+  có thẻ đã duyệt trong bảng bằng đếm độc lập, số thẻ 0 dự án bị bỏ bí danh toà bằng đếm độc lập; hai lượt đo cùng số; băm năm bảng của AC-4 trước bằng sau; dòng cuối in số
   (nhóm × trường) `dat`, `duoi_nguong`, `thieu_mau`. Số ấy là kết quả đo, không có ngưỡng đạt cho hàng này.
 
 ## Coverage
@@ -92,8 +98,9 @@ Không gian quét bằng morphological-scan (preset entity-feature + test-matrix
 |---|---|---|
 | Khuôn tệp | hợp lệ · 7 lớp sai | AC-1 |
 | Phiên bản | nạp đầu · y nguyên · đổi thứ tự · sửa một nhóm · lịch sử | AC-2, AC-6 |
-| Trường × cách bộ đọc thấy | toà · giá · tầng × chữ nêu · chữ im · ngoại lệ · quy ước rỗng | AC-3, AC-4 |
-| Ngưỡng | đạt · dưới · thiếu mẫu · làm sai chữ nêu · 0 bài đổi | AC-5 |
+| Trường × cách bộ đọc thấy | toà · giá · tầng × chữ nêu · chữ viết riêng · chữ im · ngoại lệ · quy ước rỗng | AC-3, AC-4 |
+| Thẻ theo số dự án | 0 · 1 · nhiều (5 · 32 · 6 thẻ đã duyệt) | AC-1, AC-7, AC-9 |
+| Ngưỡng | đạt · dưới · biên tối thiểu (16/16 · 15/15) · làm sai chữ nêu · 0 bài đổi · lối 0,95 | AC-5 |
 | Ghi dữ liệu | năm bảng không đổi · chỉ ghi đo + trạng thái · chạy lại | AC-4, AC-7, AC-8 |
 | Nguồn nháp | bài của nhóm + danh bạ toà của dự án thẻ · thiếu mẫu → lát mới | AC-7 |
 | Môi trường | chưa áp migration · đã áp · dữ liệu thật | AC-2, AC-9 |
@@ -116,4 +123,6 @@ bật trên dữ liệu thật; GCQ2 dùng nó làm đầu vào. Hàng nền: mi
 
 ## Notes
 
-- Ngưỡng (Hỏi-2) và lối lưu (Hỏi-1) chốt ở Cổng Phạm vi. Mã chờ PL18 gộp.
+- Lối lưu (Hỏi-1), ngưỡng (Hỏi-2), thứ tự chữ bài và quy ước (Hỏi-3) chốt ở Cổng Phạm vi. Mã chờ PL18 gộp.
+- Cận trên số bài quy ước có thể đổi (design §2): toà TN-012 39, TN-011 33, TN-026 26; giá TN-007 19, TN-001 17 — ngưỡng 0,95
+  không nhóm nào chạm.

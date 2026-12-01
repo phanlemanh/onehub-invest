@@ -32,12 +32,35 @@ Câu SQL: `eval_label_items` (source_code S03) → `eval_labels` → `stg_zalo_p
 | Trường giá | bài nhãn có giá bán thấp | 297/420, 27 thẻ | đo + GCQ2 |
 | | nhóm có ≥ 30 nhãn giá | 4 (TN-011 69 · TN-026 44 · TN-007 43 · TN-001 31) | |
 | Trường tầng | bài nhãn có tầng | 20/420, 14 thẻ, nhóm nhiều nhất 2 | che tầng không đo được → luôn «thiếu mẫu» tới khi gắn thêm |
+| Thẻ đã duyệt theo số dự án | 0 / 1 / 2 / 3 dự án | 5 / 32 / 4 / 2 | kiểm toà đích AC-1: thẻ 0 dự án không nhận bí danh toà |
 | Mã căn | bài nhãn có mã căn | 8/370 | ngoài phạm vi, vì mã căn không có trong khuôn quy ước |
 | Lý do người gắn (GC0) | `eval_label_cases.note` có chữ | 0 | nháp không lấy được từ lý do → §3 D7 |
 | Phiên bản | nạp đầu · nạp y nguyên · sửa một nhóm · sửa nhiều nhóm | ma trận viết trước | AC-2, AC-6 |
 | Ngưỡng | đạt · dưới ngưỡng · thiếu mẫu · làm sai bài chữ nêu | ma trận biên viết trước | AC-5 |
 | Tệp sai | nhóm lạ · toà đích ngoài danh bạ dự án của thẻ · đơn vị giá lạ · mẫu ngoại lệ không biên dịch · khoá lạ · thiếu thẻ đã duyệt | ma trận viết trước | AC-1 |
 | Môi trường | DB chưa áp migration · đã áp · chạy lại | ca test | AC-2, AC-4 |
+
+Lớp bài theo bộ đọc hiện tại (`CACH_DOC.parser` của `pipeline/lib/eval-classify.mjs` chạy trên chữ bài của mỗi nhãn, chỉ đọc,
+01/12). «Rỗng, có trong chữ» = bộ đọc trả rỗng mà giá trị nhãn (bỏ dấu, chỉ chữ số) có mặt trong chữ bài — lớp bí danh. Cận
+trên số bài quy ước có thể đổi = đọc sai + rỗng có trong chữ + rỗng im.
+
+| Trường · thẻ | nhãn | đọc đúng | đọc sai | rỗng, có trong chữ | rỗng, im | cận trên bài đổi |
+|---|---|---|---|---|---|---|
+| toà · tổng | 402 | 196 | 42 | 76 | 88 | 206 |
+| toà · TN-012 | 86 | 47 | 5 | 25 | 9 | 39 |
+| toà · TN-011 | 48 | 15 | 9 | 11 | 13 | 33 |
+| toà · TN-026 | 35 | 9 | 5 | 10 | 11 | 26 |
+| toà · TN-008 | 25 | 10 | 5 | 4 | 6 | 15 |
+| toà · TN-007 | 24 | 3 | 4 | 5 | 12 | 21 |
+| toà · TN-001 | 21 | 4 | 3 | 4 | 10 | 17 |
+| toà · TN-010 | 58 | 48 | 1 | 2 | 7 | 10 |
+| giá · tổng | 297 | 200 | 13 | 0 | 84 | 97 |
+| giá · TN-007 | 43 | 24 | 5 | 0 | 14 | 19 |
+| giá · TN-001 | 31 | 14 | 0 | 0 | 17 | 17 |
+| giá · TN-011 | 69 | 54 | 2 | 0 | 13 | 15 |
+
+Hệ quả: cỡ mẫu 30 bài đổi chỉ TN-012 (toà) có thể chạm; không nhóm nào chạm ở trường giá. Ngưỡng ở D6 vì thế không đặt cỡ mẫu
+riêng: cận dưới Wilson tự đòi tối thiểu 16/16 đúng ở mức 0,80.
 
 Ô bỏ: mã căn (ngoài phạm vi, vì khuôn câu giao không có); dự án, phân khu, phường (thẻ địa chỉ nhóm đã lo); bài S05, S06 (không
 có nhóm).
@@ -58,19 +81,30 @@ có nhóm).
 - **D4 — Bật theo (nhóm × trường).** Mỗi trường toà, giá, tầng có trạng thái riêng: `chua_do` → `dat` | `duoi_nguong` |
   `thieu_mau`. Chỉ phiên bản mới nhất của nhóm có hiệu lực; phiên bản mới thì mọi trường về `chua_do` (không bật) tới khi đo
   lại. Bật theo nhóm nguyên khối là lối chết: nhãn tầng 20/420 nên không nhóm nào bật được nếu đòi đủ ba trường.
-- **D5 — Chữ nêu / chữ im theo máy, không theo căn cứ nhãn.** Một bài là «chữ nêu» với một trường khi bộ đọc hiện tại (không
-  quy ước) tự đọc ra giá trị trường đó; «chữ im» khi bộ đọc trả rỗng. Căn cứ nhãn không dùng được: 306/402 nhãn toà có căn cứ
-  khác chữ bài hoặc để trống. Chữ bài thắng quy ước (ROADMAP §3 mục 51): ở bài chữ nêu, quy ước chỉ chuẩn hoá cách viết (bí
-  danh → mã danh bạ, số trơn → đơn vị), không đè giá trị khác.
-- **D6 — Ngưỡng (Hỏi-2).** Khuyến nghị: mỗi (nhóm × trường) bật khi cận dưới Wilson 95% của tỉ lệ đúng trên các bài nhãn mà
-  quy ước đổi kết quả của bộ đọc ≥ 0,80 (cần ≥ 29/30 đúng), VÀ quy ước không làm sai bài chữ nêu nào bộ đọc đã đúng. Lối khác:
-  ≥ 0,95 (cần ≥ 73 bài đúng hết) — chỉ TN-012 có đủ mẫu toà, giá không nhóm nào.
+- **D5 — Ba lớp bài theo bộ đọc, báo cả ba.** Với một trường: **chữ nêu** = bộ đọc hiện tại (không quy ước) đọc ra giá trị;
+  **chữ viết riêng** = bộ đọc rỗng nhưng giá trị nhãn có trong chữ bài (lớp bí danh); **chữ im** = bộ đọc rỗng và giá trị nhãn
+  không có trong chữ. «Bài chữ nêu» của điều kiện xong = chữ nêu + chữ viết riêng; «bài chữ im» = chữ im. Báo ba lớp nên cả hai
+  cách hiểu đều đọc được từ cùng bảng. Căn cứ nhãn không dùng: 306/402 nhãn toà có căn cứ khác chữ bài hoặc để trống. Ở bài chữ
+  nêu, thứ tự giữa chữ bài và quy ước là câu hỏi cho người (Hỏi-3, D10).
+- **D6 — Ngưỡng (Hỏi-2).** Khuyến nghị: mỗi (nhóm × trường) bật khi cận dưới Wilson 95% của tỉ lệ đúng trên bài quy ước đổi
+  ≥ 0,80, không đặt cỡ mẫu riêng (tối thiểu ngầm 16/16; 29/30 đạt, 28/30 không), VÀ quy ước không làm sai bài chữ nêu nào bộ đọc
+  đã đúng. Trên số §2, toà có thể bật ở TN-012, TN-011, TN-026 nếu gần như đúng hết; giá ở TN-007, TN-001 nếu 16+ bài đổi đúng
+  hết. Lối khác: ≥ 0,95 (tối thiểu 73/73) — không nhóm nào đủ bài đổi, GCQ2 không có đầu vào tới khi gắn thêm vài trăm nhãn.
 - **D7 — Nháp do máy dựng, không gọi model.** Lý do người gắn ở GC0 trống (0 dòng), nên nháp dựng từ bài của nhóm: chuỗi giống
   mã toà khớp được (sau chuẩn hoá) với toà danh bạ của dự án thẻ, tần suất số trơn trong vùng giá. Tệp ghi `research-local/`,
   người duyệt rồi nạp. Model gợi ý gom để sau (lộ trình cho phép model gợi ý, không bắt buộc).
 - **D8 — Thiếu mẫu thì rút thêm bài.** `label-sample.mjs --lat quy-uoc-nhom --the <card_code>` rút bài của một nhóm vào lát
   gắn nhãn, phân tầng chữ nêu / chữ im theo trường toà và giá; người gắn trên màn gắn nhãn sẵn có.
 - **D9 — Không màn.** Kết quả đo in ra dòng lệnh và ghi `dq_check_results` (mã `gcq1-quy-uoc`); màn sửa quy ước là ON20.
+
+- **D10 — Chữ bài hay quy ước thắng ở bài chữ nêu (Hỏi-3).** Khuyến nghị: chữ bài thắng — quy ước chỉ chuẩn hoá cách viết
+  (bí danh → mã danh bạ, số trơn → đơn vị), không đè giá trị bộ đọc đọc ra; cùng tinh thần ROADMAP §3 mục 51 (câu đó nói về dự
+  án, không quyết cho toà, giá). Lối khác: quy ước thắng khi khớp — sửa được 42 bài toà bộ đọc đọc sai (§2), nhưng một bí danh
+  trùng chữ của toà khác sẽ đè giá trị đúng; rào làm-sai-chữ-nêu (D6) khi ấy là chốt duy nhất.
+- **D11 — Thẻ 0 hay nhiều dự án.** Toà đích phải thuộc hợp các dự án của thẻ; thẻ 0 dự án (5 thẻ) không nhận bí danh toà — lỗi
+  gọi tên ô ở lệnh nạp, lệnh nháp bỏ bí danh toà của thẻ ấy và in số thẻ bị bỏ; giá, tầng, ngoại lệ vẫn nhận.
+- **D12 — Lát gắn nhãn đi qua câu chèn sẵn có.** `label-sample.mjs` đã ghi `eval_label_items` cho mọi lát; lát `quy-uoc-nhom`
+  chỉ thêm bộ chọn bài, không thêm câu ghi mới. «Không ghi nhãn» nghĩa là `eval_labels` và các dòng `eval_label_items` đã có.
 
 ## 4. Thành phần
 
