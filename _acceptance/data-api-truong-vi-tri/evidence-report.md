@@ -1,19 +1,17 @@
 ---
 schema_version: 2
 feature_slug: data-api-truong-vi-tri
-verdict: REJECT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 110cc5d3d24c03fdbf9756d3a8fb1acb2801c69d
+verified_commit: 1e42a5c3dd50ed3196a1ae72bc86a4115873e239
 human_signoff:
 ---
 
 # Evidence Report: data-api-truong-vi-tri
-
-Round 1. Tám eval của hợp đồng đều xanh, nhưng một lệnh suite hồi quy không gắn eval (pipeline_b) đỏ nên verdict tổng là REJECT. Lệnh đỏ: `node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'`. Ca đỏ là VL-AC-5 trong `pipeline/scripts/vocab-lint.test.mjs`: bộ kiểm kê chỉ ra một chỗ viết tay ngoài sổ ở `data-api/src/routes/listings.ts:51` (assertion_field với các khoá latitude, longitude, block_raw, floor_raw, street_raw, stories, frontage_length). Cây này đã thêm cột mới vào route nhưng không đăng ký vào sổ ngoại lệ mà vocab-lint ghim.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -29,122 +27,125 @@ Round 1. Tám eval của hợp đồng đều xanh, nhưng một lệnh suite h�
 ## Evidence
 
 - eval: E1
-  run_id: minted-data-api-truong-vi-tri-E1-r1
+  run_id: minted-data-api-truong-vi-tri-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 1434.966042
+    bash db/db-thu.sh oneinvest_suite_dapi_tvt --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/truong-vi-tri.test.ts'
+    ℹ duration_ms 1472.79375
 
 - eval: E2
-  run_id: minted-data-api-truong-vi-tri-E2-r1
+  run_id: minted-data-api-truong-vi-tri-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 1434.966042
+    cùng lệnh với E1 (một lần chạy phủ E1-E5)
+    ℹ duration_ms 1472.79375
 
 - eval: E3
-  run_id: minted-data-api-truong-vi-tri-E3-r1
+  run_id: minted-data-api-truong-vi-tri-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 1434.966042
+    cùng lệnh với E1 (một lần chạy phủ E1-E5)
+    ℹ duration_ms 1472.79375
 
 - eval: E4
-  run_id: minted-data-api-truong-vi-tri-E4-r1
+  run_id: minted-data-api-truong-vi-tri-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 1434.966042
+    cùng lệnh với E1 (một lần chạy phủ E1-E5)
+    ℹ duration_ms 1472.79375
 
 - eval: E5
-  run_id: minted-data-api-truong-vi-tri-E5-r1
+  run_id: minted-data-api-truong-vi-tri-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 1434.966042
+    cùng lệnh với E1 (một lần chạy phủ E1-E5)
+    ℹ duration_ms 1472.79375
 
 - eval: E6
-  run_id: minted-data-api-truong-vi-tri-E6-r1
+  run_id: minted-data-api-truong-vi-tri-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.dapi_tvt_so_that
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    SO THAT PASS
+    DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts
+    (phần đuôi đầu ra không mang dòng tóm tắt; lệnh kết thúc thành công)
 
 - eval: E7
-  run_id: minted-data-api-truong-vi-tri-E7-r1
+  run_id: minted-data-api-truong-vi-tri-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dapi_tvt_all
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
-    ℹ duration_ms 599573.145125
+    bash db/db-thu.sh oneinvest_suite_dapi_tvtall --chay sh -c 'cd data-api && npm run typecheck && node --import tsx --test ... test/*.test.ts'
+    ℹ duration_ms 568094.493875
 
 - eval: E8
-  run_id: minted-data-api-truong-vi-tri-E8-r1
+  run_id: minted-data-api-truong-vi-tri-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.dapi_tvt_pham_vi
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
   output: |
     PHAM VI PASS
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-data-api-truong-vi-tri-SUITE-lint-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-data-api-truong-vi-tri-SUITE-test_a-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-data-api-truong-vi-tri-SUITE-test_b-r1
-  exit_code: 1
-  verified_at: 2026-12-01T20:50:39Z
-  output: |
-    ℹ tests 911 · pass 908 · fail 1 · skipped 2
-    ✖ VL-AC-5 ma trận kiểm kê: sáu tệp đọc hằng sinh, tập ngoại lệ đúng bản ghim
-    cây thật còn chỗ viết tay ngoài sổ: data-api/src/routes/listings.ts:51 · assertion_field · latitude,longitude,block_raw,floor_raw,street_raw,stories,frontage_length
+  run_id: minted-data-api-truong-vi-tri-SUITE-test_b-r2
+  exit_code: 0
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-data-api-truong-vi-tri-SUITE-test_that-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-data-api-truong-vi-tri-SUITE-test_lint_rules-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-data-api-truong-vi-tri-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-01T20:50:39Z
+  verified_at: 2026-12-01T21:17:04Z
 
 ## Known limits
 
@@ -152,11 +153,11 @@ Round 1. Tám eval của hợp đồng đều xanh, nhưng một lệnh suite h�
 
 ## Analyst
 
-none — mọi eval feature đo được đều đỏ trên baseline (có phân biệt); bốn eval không đo được baseline nêu dưới đây.
+none — moi eval feature deu red tren baseline (co phan biet)
 
-Lệnh suite pipeline_b đỏ nhưng không gắn eval nào: nguyên nhân là mã mới ở `data-api/src/routes/listings.ts:51` chưa vào sổ ngoại lệ của vocab-lint (VL-AC-5). Cần sửa mã hoặc sổ ghim rồi chạy lại vòng sau.
+Ghi chú: mọi eval ở round này có baseline n-a (không đo được trên diffBase), nên không có căn cứ red hay green.
 
-Baseline không đo
+Baseline khong do:
 - bash db/db-thu.sh oneinvest_suite_dapi_tvt --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/truong-vi-tri.test.ts': bo qua baseline: tep data-api/test/truong-vi-tri.test.ts co o cay dang kiem nhung chua co o merge-base e3c375bc752c366723d049c58f5af2adea17023a — eval moi, chay tren code cu khong phan biet gi
 - DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu TSX_TSCONFIG_PATH=data-api/tsconfig.json node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts: bo qua baseline: tep _acceptance/data-api-truong-vi-tri/probes/so-that.mts co o cay dang kiem nhung chua co o merge-base e3c375bc752c366723d049c58f5af2adea17023a — eval moi, chay tren code cu khong phan biet gi
 - bash db/db-thu.sh oneinvest_suite_dapi_tvtall --chay sh -c 'cd data-api && npm run typecheck && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts': baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
@@ -164,8 +165,9 @@ Baseline không đo
 
 ## Variance
 
-none — mọi eval chạy một lần, xác định, không có phương sai.
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: tám eval E1–E8 xanh; lệnh suite pipeline_b đỏ ở ca VL-AC-5 của vocab-lint (data-api/src/routes/listings.ts:51 chưa vào sổ ngoại lệ), không gắn eval. Trả về triển khai.
+Round 1: chi tiết không có trong dữ liệu round này, xem run-log.jsonl.
+Round 2: E1-E8 xanh, toàn bộ lệnh suite xanh. Verdict PASS.
