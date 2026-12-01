@@ -1,20 +1,20 @@
 {
- "luc": "2026-12-01T06:58:42.060Z",
+ "luc": "2026-12-01T21:20:37.238Z",
  "ra": [
   {
    "kind": "sale",
    "cau": "nhe",
    "cu": {
-    "ms": 134.2,
-    "dong": 8342,
-    "can": 8342,
-    "bam": "48affda0ae832d5a"
+    "ms": 112.3,
+    "dong": 8379,
+    "can": 8379,
+    "bam": "0b5bf00fc471361d"
    },
    "moi": {
-    "ms": 134,
-    "dong": 8342,
-    "can": 8342,
-    "bam": "48affda0ae832d5a"
+    "ms": 124,
+    "dong": 8379,
+    "can": 8379,
+    "bam": "0b5bf00fc471361d"
    },
    "khop": true,
    "nhanh": true
@@ -23,16 +23,16 @@
    "kind": "sale",
    "cau": "cay",
    "cu": {
-    "ms": 85.1,
-    "dong": 8347,
-    "can": 8342,
-    "bam": "eb5cfce3f00f5cb7"
+    "ms": 61.3,
+    "dong": 8384,
+    "can": 8379,
+    "bam": "a308e15caca4bc1c"
    },
    "moi": {
-    "ms": 95.2,
-    "dong": 8347,
-    "can": 8342,
-    "bam": "eb5cfce3f00f5cb7"
+    "ms": 74.3,
+    "dong": 8384,
+    "can": 8379,
+    "bam": "a308e15caca4bc1c"
    },
    "khop": true,
    "nhanh": true
@@ -41,16 +41,16 @@
    "kind": "rent_lt",
    "cau": "nhe",
    "cu": {
-    "ms": 209.9,
-    "dong": 12452,
-    "can": 12452,
-    "bam": "b41cef61df62b3c5"
+    "ms": 192.7,
+    "dong": 12589,
+    "can": 12589,
+    "bam": "82a51593572967a5"
    },
    "moi": {
-    "ms": 198.2,
-    "dong": 12452,
-    "can": 12452,
-    "bam": "b41cef61df62b3c5"
+    "ms": 173.8,
+    "dong": 12589,
+    "can": 12589,
+    "bam": "82a51593572967a5"
    },
    "khop": true,
    "nhanh": true
@@ -59,30 +59,30 @@
    "kind": "rent_lt",
    "cau": "cay",
    "cu": {
-    "ms": 169.5,
-    "dong": 12513,
-    "can": 12452,
-    "bam": "9498ddd433100dc2"
+    "ms": 121.4,
+    "dong": 12650,
+    "can": 12589,
+    "bam": "dd5342f2648acc6e"
    },
    "moi": {
-    "ms": 154.4,
-    "dong": 12513,
-    "can": 12452,
-    "bam": "9498ddd433100dc2"
+    "ms": 101.9,
+    "dong": 12650,
+    "can": 12589,
+    "bam": "dd5342f2648acc6e"
    },
    "khop": true,
    "nhanh": true
   },
   {
    "cau": "dealsSql-coBang",
-   "cu_ms": 1482.4,
-   "moi_ms": 1426.4,
+   "cu_ms": 1156.6,
+   "moi_ms": 1275.6,
    "nhanh": true
   },
   {
    "cau": "crumb",
    "tin": "0dcac23646",
-   "cu_ms": 0.1,
+   "cu_ms": 0,
    "moi_ms": 0,
    "nhanh": true,
    "property_offers": [

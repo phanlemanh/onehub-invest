@@ -5,7 +5,7 @@ slug: deals-cloud-tai-cham
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-deals-cloud-tai-cham-design.md
@@ -87,3 +87,9 @@ Bỏ quét morphological — không gian liệt kê trực tiếp được từ 
 
 - Câu cũ giữ nguyên văn trong `probes/khop-khoa-can.ts` làm thước so (AC-3); probe từ chối chạy khi câu trong `deals.ts` không
   còn khớp khuôn nó thay.
+- Ngoài-1 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Khi chạy cả bộ kiểm thử, bài kiểm tra của tính năng này có thể ghi dữ liệu thử vào cơ sở dữ liệu dùng chung và làm các bài kiểm tra khác chạy song song đọc nhầm hoặc bị chặn. Người dùng cuối không bị ảnh hưởng, chỉ có thể làm bộ kiểm thử đôi khi đỏ thất thường. — `app/tests/deals-cloud-tai-cham.test.tsx`
+- Ngoài-3 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Trang một căn khi tin thuộc nhánh «Giá tốt · suy ra» chưa có số đo tốc độ riêng, nên chưa chắc chắn nó nhanh như nhánh còn lại. Máy thu hiện chưa có dữ liệu cho nhánh này. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+- Ngoài-4 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép thử cố ý làm sai để kiểm tra bộ kiểm có phát hiện được hay không lại không tác động tới các câu quan trọng nhất, nên bằng chứng «đã thử phá» yếu hơn lời mô tả. Người dùng cuối không bị ảnh hưởng. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+- Ngoài-6 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phần đo tốc độ trang một căn bao phủ ít hơn mô tả trong tài liệu kiểm: một trong hai câu tra chưa được đo. Người dùng chỉ có thể gặp trang một căn chậm ở nhánh chưa đo. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+- Ngoài-7 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phép kiểm «không đổi cấu trúc dữ liệu» có thể báo xanh vô điều kiện sau khi thay đổi đã vào nhánh chính, nên chạy lại về sau không còn giá trị. Người dùng không bị ảnh hưởng. — `_acceptance/config.yaml`
+- Ngoài-8 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép thử cố ý làm sai không có tác dụng với hai câu chính, nên chưa chứng minh được bộ kiểm bắt được lỗi ở đó. Người dùng cuối không bị ảnh hưởng. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`

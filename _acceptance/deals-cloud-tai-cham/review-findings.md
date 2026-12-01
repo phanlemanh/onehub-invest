@@ -1,49 +1,67 @@
+# Review findings: deals-cloud-tai-cham (round 2)
+
 ## Trong hợp đồng
 
-- **Thẻ ký và evals hứa phủ ca «tin gắn hai căn», nhưng test lại chứng ca đó không thể tồn tại**
-  file: `_acceptance/deals-cloud-tai-cham/card-plain.json:4`
-  severity: medium
-  AC: AC-2
-  source: conventions
-  detail: card-plain.json (will_do AC-2, coverage_plain i=1 và i=3) và card.html dòng 33/39 nói với Mạnh: «tin gắn một căn, gắn hai căn hay chưa gắn căn đều rơi vào đúng căn» và «Tin gắn hai căn … chỉ thử bằng dữ liệu dựng sẵn». evals.yaml E3 cũng viết rằng đột biến min sang max «đo ở E2 trên fixture». Nhưng app/tests/deals-cloud-tai-cham.test.tsx (before) lại assert lược đồ TỪ CHỐI tin gắn căn thứ hai (property_offers_offer_id_key, UNIQUE 098), và E2 expected cũng ghi «ca tin gắn hai căn không tồn tại». Hệ quả: không bằng chứng nào thử ca từ 2 căn trở lên hay đột biến min sang max, trong khi thẻ Mạnh ký (Cổng Bằng chứng) vẫn khẳng định có thử. Thẻ người ký phải khớp với cái evals thật sự đo. Cần sửa chữ trên thẻ, card.html, contract trục B và E3 cho khớp (ca từ 2 căn loại khỏi phạm vi vì 098), hoặc dựng ca này trên lược đồ đã gỡ 098.
-
-- **Ca E2 bỏ qua crumb mà không báo, và không assert page, so_tin, thứ tự như evals.yaml đã khai**
-  file: `app/tests/deals-cloud-tai-cham.test.tsx:186`
-  severity: medium
-  AC: AC-2
-  source: bugs
-  detail: Trong test 'CG19-AC-2 danh sách, số tin của căn và crumb…', vòng crumb chạy `for (const id of ["s-0","s-1","sr-1"]) { if (!coNhan.some((r) => r.offer_id === id)) continue; ... }`. Nếu fixture hay ngưỡng đổi làm các tin này mất nhãn, ca vẫn xanh mà không kiểm crumb nào, và không có assert nào chặn trường hợp cả ba lần đều bị bỏ qua. Ca chỉ so `ky.get(t.can)` với `ky.get(id)`; không kiểm `kind`, `page` của trangCuaCan, không kiểm so_tin (comment ghi 'so_tin = 2' cho căn s-1+s-2 nhưng không có assert), không kiểm thứ tự mã đại diện. Trong khi đó expected của E2 trong evals.yaml khai 'getDealsTrang hai tab: số căn, so_tin, thứ tự mã đại diện… khớp mảng viết trước; trangCuaCan của từng tin ra đúng {kind, page, can}'. Test cũng chỉ gọi getDealsTrang cho tab Bán. Bằng chứng E2 có thể xanh mà không chứng được các vế đã khai.
-
-- **Hình dạng 5 (tuyên quét lớp nhưng chỉ có điểm-case): E2 tuyên getDealsTrang HAI tab + so_tin + thứ tự + cây vị trí khớp mảng viết trước, test chỉ đo tab Bán, số căn và tính duy nhất**
-  file: `app/tests/deals-cloud-tai-cham.test.tsx:418`
-  severity: medium
-  AC: AC-2
-  source: measurement
-  detail: Theo evals.yaml E2: «getDealsTrang hai tab: số căn, so_tin, thứ tự mã đại diện, cây vị trí khớp mảng viết trước; trangCuaCan của từng tin ra đúng {kind, page, can}». Ca 'CG19-AC-2 danh sách, số tin của căn và crumb…' chỉ gọi getDealsTrang với kind:'sale' (dòng 420), không có lời gọi tab Cho thuê. Chỉ có hai assert: `trang.tong === canKy.size` và `new Set(canCuaDong).size === canCuaDong.length` (dòng 426–428). Không assert nào trên so_tin (comment dòng 422 ghi «so_tin = 2» nhưng không ghim), thứ tự mã đại diện, hay trang.cay so với mảng viết trước. Không có ma trận viết trước, nên số assert ít hơn số phần tử eval kê.
-
-- **Hình dạng 4 (âm-tính-một-mình, có thể rỗng): vòng crumb `continue` lặng lẽ khi tin không có nhãn, không đối chứng rằng đã kiểm ít nhất một tin**
-  file: `app/tests/deals-cloud-tai-cham.test.tsx:429`
-  severity: medium
-  AC: AC-2
-  source: measurement
-  detail: `for (const id of ["s-0", "s-1", "sr-1"]) { if (!coNhan.some((r) => r.offer_id === id)) continue; ... }`: tin nào không nằm trong coNhan thì bị bỏ, không có assert. Nếu cả ba không có nhãn trong khoảng 5–50 thì ca vẫn xanh mà không kiểm crumb nào, và không có assert đếm số tin đã kiểm. Lời hứa {kind, page, can} chỉ đo phần `can` qua `ky.get(t.can) === ky.get(id)`; t.kind và t.page không được assert. Tin thuê (r-0) cũng không có trong danh sách crumb, dù eval ghi «của từng tin».
-
-- **Hình dạng 3 (lời hứa là quan hệ «căn nhỏ nhất» nhưng không fixture nào phân biệt được): min property_id không bao giờ bị đo, nhưng E3 khai chiều min sang max «đo ở E2 trên fixture»**
-  file: `_acceptance/deals-cloud-tai-cham/evals.yaml:66`
-  severity: medium
-  AC: AC-2
-  source: measurement
-  detail: Ca 'CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin' so can_key với khoaKyVong(). Cả hai đều lấy min(property_id), nhưng before() khẳng định lược đồ TỪ CHỐI tin gắn căn thứ hai (`assert.rejects(... /property_offers_offer_id_key/)`, test dòng 360). Vì vậy mọi tin có tối đa một căn, và min/max/any cho cùng kết quả. Expected của E3 lại ghi «Đổi min thành max KHÔNG đỏ được ở đây … chiều đó đo ở E2 trên fixture». E2 không có đột biến min sang max nào, và fixture của nó không thể làm đột biến đó đỏ. Quan hệ «nhỏ nhất» trong tên ca và trong lời E3 không có phép đo nào chống lưng.
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Probe E3/E4 lấy «câu cũ» từ merge-base, nên sau khi gộp main thì thước so tự hỏng hoặc so câu mới với chính nó**
-  Người dùng thấy gì: Nếu sau này chấm lại bằng chứng sau khi nhánh đã gộp, phép so số căn cũ với mới có thể xanh rỗng và báo đúng khi thực tế chưa được kiểm. Trang Căn giá tốt vẫn chạy bình thường.
-  Căn cứ: Chỉ ảnh hưởng độ tin cậy của lần chấm lại về sau, không làm sai dữ liệu người dùng thấy, và có thể sửa rẻ khi cần chấm lại.
+- **Test CG19 ghi fixture và chạy xepHangGia thẳng vào DB chung của bộ `npm test` app, lệch khuôn dbCa của các tệp CG10/CG16**
+  Người dùng thấy gì: Khi chạy cả bộ kiểm thử, bài kiểm tra của tính năng này có thể ghi dữ liệu thử vào cơ sở dữ liệu dùng chung và làm các bài kiểm tra khác chạy song song đọc nhầm hoặc bị chặn. Người dùng cuối không bị ảnh hưởng, chỉ có thể làm bộ kiểm thử đôi khi đỏ thất thường.
+  Căn cứ: Chỉ ảnh hưởng môi trường kiểm thử của đội, không chạm dữ liệu hay màn hình của người dùng, và chạy lại là hết; sửa sau vẫn rẻ.
+  file: `app/tests/deals-cloud-tai-cham.test.tsx`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Probe ghi tạm bản deals.ts cũ vào app/src/lib (cây mã nguồn của app)**
+  Người dùng thấy gì: Nếu công cụ đo bị ngắt giữa chừng, một tệp tạm có thể nằm lại trong mã nguồn và bị commit nhầm. Người dùng cuối không thấy gì.
+  Căn cứ: Hiếm xảy ra, chỉ ảnh hưởng người phát triển, thấy ngay khi xem thay đổi và xoá tay được trong vài giây.
   file: `_acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Probe E3: crumb chỉ đo khoaCanTinSql, bỏ câu tra tin «Giá tốt · suy ra» mà evals E3 hứa đo**
+  Người dùng thấy gì: Trang một căn khi tin thuộc nhánh «Giá tốt · suy ra» chưa có số đo tốc độ riêng, nên chưa chắc chắn nó nhanh như nhánh còn lại. Máy thu hiện chưa có dữ liệu cho nhánh này.
+  Căn cứ: Nhánh này chưa có dữ liệu thật nên người dùng chưa gặp, và nếu chậm chỉ làm một trang tải lâu, tải lại được; ghi là giới hạn đã biết là đủ.
+  file: `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+  severity: medium
+  Đề xuất: known-limits
+
+- **--pha-thu min-max của khop-khoa-can không chạm được câu đọc nhẹ và cây vị trí**
+  Người dùng thấy gì: Một phép thử cố ý làm sai để kiểm tra bộ kiểm có phát hiện được hay không lại không tác động tới các câu quan trọng nhất, nên bằng chứng «đã thử phá» yếu hơn lời mô tả. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Không đụng dữ liệu hay màn hình người dùng, chỉ làm bằng chứng kiểm thử kém thuyết phục hơn; ghi lại là đủ.
+  file: `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
   severity: low
   Đề xuất: known-limits
 
-⚠ Cụm ngoài vùng phủ: 2/6 lỗi rơi vào file không bộ đo nào phủ (_acceptance/deals-cloud-tai-cham/card-plain.json, _acceptance/deals-cloud-tai-cham/evals.yaml) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+- **do-cloud-sau --pha-thu chỉ đo câu cũ một lượt, trong khi E4 hứa ba lượt**
+  Người dùng thấy gì: Phép thử cố ý làm chậm chỉ đo một lần thay vì ba như mô tả, nhưng kết luận vẫn đúng. Người dùng không bị ảnh hưởng.
+  Căn cứ: Kết quả không sai, chỉ lệch lời mô tả; sửa tốn công mà không đổi gì cho người dùng.
+  file: `_acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 5, tuyên ma trận nhưng thiếu phần tử: E3 hứa đo 'hai câu tra một tin của trangCuaCan', probe chỉ đo một câu**
+  Người dùng thấy gì: Phần đo tốc độ trang một căn bao phủ ít hơn mô tả trong tài liệu kiểm: một trong hai câu tra chưa được đo. Người dùng chỉ có thể gặp trang một căn chậm ở nhánh chưa đo.
+  Căn cứ: Hợp đồng đã ký chỉ đòi một câu, nhánh còn lại chưa có dữ liệu thật; hậu quả nếu có chỉ là một trang chậm, tải lại được.
+  file: `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 4, assertion âm tính đứng một mình: E5 kiểm 'diff không có db/migrations' bằng test -z, không có đối chứng dương và mất tác dụng sau khi gộp**
+  Người dùng thấy gì: Phép kiểm «không đổi cấu trúc dữ liệu» có thể báo xanh vô điều kiện sau khi thay đổi đã vào nhánh chính, nên chạy lại về sau không còn giá trị. Người dùng không bị ảnh hưởng.
+  Căn cứ: Chỉ ảnh hưởng độ tin cậy của lần kiểm lại sau này, không làm mất dữ liệu hay hỏng màn hình; lúc soát trước khi gộp vẫn đúng.
+  file: `_acceptance/config.yaml`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 4, chiều đỏ không bắn được: cờ --pha-thu min-max của khop-khoa-can.ts không chạm câu đọc nhẹ và cây vị trí**
+  Người dùng thấy gì: Một phép thử cố ý làm sai không có tác dụng với hai câu chính, nên chưa chứng minh được bộ kiểm bắt được lỗi ở đó. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Chỉ làm bằng chứng kiểm thử yếu hơn quảng cáo, không đụng dữ liệu hay màn hình người dùng; ghi lại là đủ.
+  file: `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+  severity: low
+  Đề xuất: known-limits
+
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
