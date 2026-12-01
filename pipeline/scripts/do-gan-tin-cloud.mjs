@@ -131,8 +131,64 @@ export async function chayDoiChieu({ client, out = console.log, err = console.er
   }
 }
 
+/** Năm quan hệ không được có dòng trên cloud (AC-6, AC-9). */
+export const BANG_CAM_CLOUD = ["field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit"];
+
+/** Bọc một câu SELECT cho Management API: một lời gọi, giao dịch chỉ đọc; kết quả là của câu cuối. */
+export const cloudQuery = (exec) => async (sql) => exec(`BEGIN READ ONLY; ${sql}`);
+
+/**
+ * --hai-phia: cùng hàm đếm ở máy thu và cloud. Dung sai = chênh số tin sống hai phía (tin mới hay nghỉ giữa hai lần đọc).
+ * Cloud không có view tin ảnh (tin ảnh không lên cloud), nên coAnh cloud = false là cùng tập với máy thu coAnh = true.
+ */
+export async function chayHaiPhia({ client, cloud, out = console.log, err = console.error }) {
+  const local = async (sql) => (await client.query(sql)).rows;
+  await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+  try {
+    const coAnh = await coTinAnh(local);
+    const may = await demTheoMuc(local, { coAnh });
+    const [{ n: tinMay }] = await local(`SELECT count(*)::int AS n FROM (${tapSql({ coAnh })}) t`);
+    const cl = await demTheoMuc(cloud, { coAnh: false });
+    const [{ n: tinCloud }] = await cloud(`SELECT count(*)::int AS n FROM sale_offers`);
+    const cam = [];
+    for (const t of BANG_CAM_CLOUD) {
+      const [r] = await cloud(`SELECT CASE WHEN to_regclass('public.${t}') IS NULL THEN 0
+        ELSE (xpath('/row/n/text()', query_to_xml('SELECT count(*) AS n FROM public.${t}', false, true, '')))[1]::text::int END AS n`);
+      if (r.n > 0) cam.push(`${t}=${r.n}`);
+    }
+    const dungSai = Math.abs(tinMay - tinCloud);
+    inDem(out, "máy thu", may);
+    inDem(out, "cloud", cl);
+    out(`tin sống: máy thu ${tinMay} · cloud ${tinCloud} · dung sai ${dungSai}`);
+    const lech = soLech(may, cl, { dungSai, nhan: ["máy thu", "cloud"] });
+    if (cl.moCoi.upi || cl.moCoi.nut) lech.push(`mồ côi trên cloud: UPI ${cl.moCoi.upi}, nút ${cl.moCoi.nut}`);
+    if (cam.length) lech.push(`bảng cấm có dòng trên cloud: ${cam.join(", ")}`);
+    for (const l of lech) err(`LỆCH ${l}`);
+    if (!lech.length) out("khớp: cloud = máy thu cùng giờ; năm bảng cấm vắng hay 0 dòng");
+    return lech.length ? 1 : 0;
+  } finally {
+    await client.query("ROLLBACK");
+  }
+}
+
 async function main() {
   const a = process.argv.slice(2);
+  if (a.includes("--hai-phia")) {
+    const { mgmtExec } = await import("../sync-cloud.mjs");
+    const { readFile } = await import("node:fs/promises");
+    const { homedir } = await import("node:os");
+    const env = await readFile(`${homedir()}/.oneinvest/cloud.env`, "utf8");
+    const token = process.env.SUPABASE_MGMT_TOKEN ?? env.match(/SUPABASE_MGMT_TOKEN=(\S+)/)?.[1];
+    if (!token) throw new Error("thiếu SUPABASE_MGMT_TOKEN trong ~/.oneinvest/cloud.env");
+    const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+    await client.connect();
+    try {
+      process.exitCode = await chayHaiPhia({ client, cloud: cloudQuery(mgmtExec(token)) });
+    } finally {
+      await client.end();
+    }
+    return;
+  }
   if (a.includes("--chi-may-thu") && a.includes("--doi-chieu")) {
     const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
     await client.connect();
@@ -146,7 +202,7 @@ async function main() {
     }
     return;
   }
-  console.error("dùng: do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu [--chua-ap] [--thu-pha]");
+  console.error("dùng: do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu [--chua-ap] [--thu-pha] | --hai-phia");
   process.exitCode = 2;
 }
 
