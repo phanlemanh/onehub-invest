@@ -1,0 +1,73 @@
+{
+ "luc": "2026-12-01T05:30:22.526Z",
+ "ra": [
+  {
+   "kind": "sale",
+   "cau": "nhe",
+   "cu": {
+    "ms": 288,
+    "dong": 8354,
+    "bam": "7d6563decb8c9a21",
+    "can": 8354
+   },
+   "moi": {
+    "ms": 226,
+    "dong": 8354,
+    "bam": "7d6563decb8c9a21",
+    "can": 8354
+   },
+   "khop": true
+  },
+  {
+   "kind": "sale",
+   "cau": "cay",
+   "cu": {
+    "ms": 102,
+    "dong": 8359,
+    "bam": "aff14718b272fbf5",
+    "can": 8354
+   },
+   "moi": {
+    "ms": 114,
+    "dong": 8359,
+    "bam": "aff14718b272fbf5",
+    "can": 8354
+   },
+   "khop": true
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "nhe",
+   "cu": {
+    "ms": 274,
+    "dong": 12452,
+    "bam": "2e89e092b7f6a929",
+    "can": 12452
+   },
+   "moi": {
+    "ms": 293,
+    "dong": 12452,
+    "bam": "2e89e092b7f6a929",
+    "can": 12452
+   },
+   "khop": true
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "cay",
+   "cu": {
+    "ms": 127,
+    "dong": 12513,
+    "bam": "22ce98794d68f43e",
+    "can": 12452
+   },
+   "moi": {
+    "ms": 163,
+    "dong": 12513,
+    "bam": "22ce98794d68f43e",
+    "can": 12452
+   },
+   "khop": true
+  }
+ ]
+}

@@ -1,17 +1,17 @@
 {
- "luc": "2026-11-20T21:49:55.893Z",
+ "luc": "2026-12-01T05:29:58.083Z",
  "ra": [
   {
    "kind": "sale",
-   "wall_ms": 1484,
-   "exec_ms": 385,
-   "dong": 7688
+   "wall_ms": 4603,
+   "exec_ms": 3465,
+   "dong": 8353
   },
   {
    "kind": "rent_lt",
-   "wall_ms": 1495,
-   "exec_ms": 454,
-   "dong": 10051
+   "wall_ms": 2741,
+   "exec_ms": 1457,
+   "dong": 12447
   }
  ]
 }
