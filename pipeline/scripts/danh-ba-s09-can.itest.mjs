@@ -429,6 +429,54 @@ test("AC-8 bước đêm — chỉ có toà S09 mới (không bản thu mới): 
   } finally { await db.query("ROLLBACK"); }
 });
 
+// S4-r1 (AC-8, migration 150): rào theo dấu vân tay nội dung — bản thu cũ nạp muộn và căn nguồn khác mới vào toà S09 đều làm bước đêm chạy.
+const treMuon = async (buoc) => {
+  await db.query("BEGIN");
+  try {
+    // bản thu mới trong sổ bản thu (khoá ngoại của stg), chép từ bản đã nạp, rồi một dòng căn cao tầng giờ thu 30 ngày trước
+    await db.query(`INSERT INTO airbnb_snapshots SELECT (jsonb_populate_record(NULL::airbnb_snapshots,
+        to_jsonb(s) || jsonb_build_object('snapshot_id', 'q43__s09-danh-ba__nap-muon'))).*
+      FROM airbnb_snapshots s WHERE s.snapshot_id = (SELECT snapshot_id FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang' ORDER BY 1 LIMIT 1)`);
+    await db.query(`INSERT INTO stg_s09_danh_ba (snapshot_id, dong, kind, source_id, payload, meta, fetched_at)
+      SELECT 'q43__s09-danh-ba__nap-muon', dong, kind, source_id, payload, meta, fetched_at - interval '30 days'
+        FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang' ORDER BY snapshot_id, dong LIMIT 1`);
+    const goc = db.query.bind(db); let n = 0;
+    db.query = (sql, ...r) => { if (typeof sql === "string" && /FROM v_s09_db_can_cao_tang/.test(sql)) n++; return goc(sql, ...r); };
+    try { await buoc(db, { log: () => {}, dem: true }); } finally { db.query = goc; }
+    return n;
+  } finally { await db.query("ROLLBACK"); }
+};
+
+test("AC-8 bước đêm — bản thu cũ (giờ thu trước mốc) nạp muộn: có đọc view căn", async () => {
+  assert.ok((await treMuon(dungS09.buocS09Can)) > 0, "bản thu nạp muộn: phải đọc view căn");
+});
+
+test("AC-8 bước đêm — chiều đỏ: đột biến rào theo giờ thu thì bỏ qua bản thu nạp muộn", async () => {
+  const ten = `.dot-bien-${process.pid}-moc-gio.mjs`;
+  const ma = readFileSync(join(LIB, "s09-can-dung.mjs"), "utf8");
+  const cho = "coDau ? Boolean(cu?.dau) && cu.dau === dau :";
+  assert.ok(ma.includes(cho), "không thấy chỗ rào theo dấu vân tay");
+  writeFileSync(join(LIB, ten), ma.replace(cho, "false ? false :"));
+  let hong;
+  try { hong = (await import(pathToFileURL(join(LIB, ten)).href)).buocS09Can; } finally { rmSync(join(LIB, ten), { force: true }); }
+  assert.equal(await treMuon(hong), 0, "rào theo giờ thu: đột biến vẫn đọc view — phép đo không phân biệt hai rào");
+});
+
+test("AC-8 bước đêm — căn S16 mới vào toà S09 (không bản thu mới): có đọc view, căn S09 chờ thẻ nhận bí danh", async () => {
+  await db.query("BEGIN");
+  try {
+    const u = moiKhoa("unt");
+    await db.query(`INSERT INTO units (unit_key, building_key, stack_key, floor, sub_id, catalog_tier) VALUES ($1,$2,$3,'9',$4,'xac_minh')`,
+      [u, K.coS16, K.truc5, `${K.truc5}:9`]);
+    await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1,'ma_nguon','q43-da16/B-0905','S16')`, [u]);
+    const { n, kq } = await docView(dem1)();
+    assert.ok(n > 0, "căn S16 mới: phải đọc view căn");
+    const bd = (await db.query(`SELECT value FROM registry_aliases WHERE object_key = $1 AND source = 'S09' AND retired_at IS NULL`, [u])).rows;
+    assert.deepEqual(bd.map((r) => r.value), ["danh-ba-can/q43-c5-b5"], "B.09.05 (chờ thẻ lệch tầng) nhận bí danh trên căn S16 mới");
+    assert.ok(kq.bi_danh >= 1);
+  } finally { await db.query("ROLLBACK"); }
+});
+
 // GS phán 01/12: một toà danh bạ mang HAI mã toà S09 (DB máy thu: một toà, 464 căn rơi «toà chưa nối» vì mã sau đè mã trước). Hai toà ma trận
 // AC-1 «q43-t-a», «q43-t-b» (trọn, chưa nối, cùng tầng 01, số 01 và 02 trùng nhau) cùng trỏ một toà chỉ có S09: căn của CẢ HAI mã vào toà
 // ấy. S4-r1 (AC-5, ô «trùng khoá ở toà chỉ S09»): căn mã trước (a01, a02) được đúc, căn mã sau cùng tầng/số (b01, b02) đi phần «trùng

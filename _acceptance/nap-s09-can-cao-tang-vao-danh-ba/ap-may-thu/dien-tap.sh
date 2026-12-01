@@ -31,9 +31,10 @@ bash $A/dau-van-tay.sh "$DB" > "$OUT/van-tay-truoc.txt"
 DX pg_dump -U oneinvest -h localhost -Fc --table=units --table=stacks --table=registry_aliases --table=review_queue "$DB" > "$OUT/truoc-4-bang.dump"
 [ -s "$OUT/truoc-4-bang.dump" ] || loi "bản dump bốn bảng rỗng"; echo "dump bốn bảng: $(du -h "$OUT/truoc-4-bang.dump" | cut -f1)"
 
-buoc "1. áp 144 hai lần"
-P < db/migrations/144_danh_ba_moc.sql; l1=$(bash $A/dau-van-tay.sh "$DB" | head -1)
-P < db/migrations/144_danh_ba_moc.sql; l2=$(bash $A/dau-van-tay.sh "$DB" | head -1)
+buoc "1. áp 144 rồi 150, mỗi tệp hai lần"
+P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l1=$(bash $A/dau-van-tay.sh "$DB" | head -1)
+P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l2=$(bash $A/dau-van-tay.sh "$DB" | head -1)
+[ "$(Q "SELECT count(*) FROM information_schema.columns WHERE table_name = 'danh_ba_moc' AND column_name = 'dau'")" = 1 ] || loi "150 chưa thêm cột dau"
 [ "$l1" = "$l2" ] || loi "lược đồ đổi giữa lần áp một và hai"; echo "lược đồ lần một = lần hai: $l1"
 
 buoc "2. lượt dựng đầu căn S09 — lệnh tay --s09-can-lan-dau"
@@ -71,5 +72,5 @@ set +e; bash $A/lui-dung.sh "$OUT/khoa-sai-db.tsv" "$DB" 2>&1; rc=$?; set -e
 [ "$rc" = 4 ] || loi "ca DB khác thoát $rc (mong đợi 4)"; echo "ca DB khác: thoát 4"
 
 buoc "6. áp lại sau lùi"
-P < db/migrations/144_danh_ba_moc.sql; echo "áp lại 144 sạch"
+P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; echo "áp lại 144 + 150 sạch"
 echo; echo "dien-tap: ĐẠT"

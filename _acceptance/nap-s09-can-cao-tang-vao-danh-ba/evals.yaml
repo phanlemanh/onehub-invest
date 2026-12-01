@@ -83,3 +83,10 @@ evals:
       - "Mở /ops/review, lọc thẻ ghép toà của S09, mở một thẻ, chụp → evidence/E12-the.png."
     expected: "Thẻ hiện tên toà và số căn lệch theo loại, bằng SELECT trên cùng DB; không hiện tên thật của nguồn"
     evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E13
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/lib/s16-dung.mjs", "pipeline/danh-ba-vat-the.mjs", "db/migrations/144_danh_ba_moc.sql", "db/migrations/150_*"]
+    expected: "Bộ test pipeline_that (30 ca dữ liệu thật trên bản chép) xanh: bước dựng danh bạ có bước căn S09 không làm đỏ ca nào sẵn có. Lệnh trùng suite của lượt chấm, khai long_running để lượt chạy nền không bị chặn ở trần 30 phút (S4 round 1: BLOCKED vì quá 30 phút)."

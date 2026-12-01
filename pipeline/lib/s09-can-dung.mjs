@@ -153,6 +153,17 @@ export const SQL_VAO_MOI_NHAT = `SELECT greatest(
   (SELECT max(fetched_at) FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang'),
   (SELECT max(first_seen) FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-toa/%' AND retired_at IS NULL)) AS t`;
 
+// S4-r1 (AC-8, migration 150): dấu vân tay NỘI DUNG của dữ liệu vào — đếm, không theo giờ. Bản thu cũ nạp muộn (fetched_at trước mốc) vẫn
+// đổi số dòng; căn S16/S08 mới vào toà S09 (bước S16 chạy ngay trước, cùng giao dịch) đổi số bí danh nguồn khác. Bước đêm bỏ qua chỉ khi
+// dấu bằng dấu lượt trước. Retire rồi thêm cùng số được max(first_seen) bắt.
+const TOA_S09 = `SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND value LIKE 'danh-ba-toa/%' AND retired_at IS NULL`;
+export const SQL_DAU_VAO = `SELECT concat_ws('|',
+  (SELECT count(*) FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang'),
+  (SELECT count(*) || ':' || COALESCE(max(first_seen)::text, '') FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon'
+     AND value LIKE 'danh-ba-toa/%' AND retired_at IS NULL),
+  (SELECT count(*) || ':' || COALESCE(max(a.first_seen)::text, '') FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key
+     WHERE a.kind = 'ma_nguon' AND a.source <> 'S09' AND a.retired_at IS NULL AND u.status = 'active' AND u.building_key IN (${TOA_S09}))) AS dau`;
+
 export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKhoa(t), lanDau = false, dem = false } = {}) {
   if (!(await c.query("SELECT to_regclass('public.v_s09_db_can_cao_tang') AS t")).rows[0].t) {
     log("danh-ba-vat-the: S09 căn bỏ qua — DB chưa áp 130");
@@ -168,10 +179,15 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
   // AC-8 bước đêm: không có bản thu mới và không có toà S09 mới hơn mốc → không đọc view căn. Chưa áp 144 thì chạy như lệnh tay.
   const coMoc = (await c.query("SELECT to_regclass('public.danh_ba_moc') AS t")).rows[0].t;
   const vao = coMoc ? (await c.query(SQL_VAO_MOI_NHAT)).rows[0].t : null;
+  // 150 đã áp → rào theo dấu vân tay; chưa áp → rào theo mốc giờ của 144 như trước.
+  const coDau = coMoc ? (await c.query(`SELECT 1 FROM information_schema.columns WHERE table_name = 'danh_ba_moc' AND column_name = 'dau'
+                                         AND table_schema = ANY (current_schemas(false))`)).rowCount > 0 : false;
+  const dau = coDau ? (await c.query(SQL_DAU_VAO)).rows[0].dau : null;
   if (dem && coMoc) {
-    const moc = (await c.query("SELECT moc FROM danh_ba_moc WHERE buoc = $1", [BUOC_MOC])).rows[0]?.moc ?? null;
-    if (/* DOT-BIEN:bo-moc */ moc && vao && vao <= moc) {
-      log("danh-ba-vat-the: S09 căn bỏ qua — không có bản thu hay toà mới từ lượt trước");
+    const cu = (await c.query(`SELECT moc${coDau ? ", dau" : ""} FROM danh_ba_moc WHERE buoc = $1`, [BUOC_MOC])).rows[0] ?? null;
+    const khongMoi = coDau ? Boolean(cu?.dau) && cu.dau === dau : Boolean(cu?.moc && vao && vao <= cu.moc);
+    if (/* DOT-BIEN:bo-moc */ khongMoi) {
+      log("danh-ba-vat-the: S09 căn bỏ qua — không có bản thu, toà hay căn nguồn khác mới từ lượt trước");
       return { bo_qua: "khong-co-gi-moi" };
     }
   }
@@ -230,9 +246,11 @@ export async function buocS09Can(c, { log = console.log, taoKhoa = (t) => moiKho
       [lo.map((u) => u.key), lo.map((u) => u.b), lo.map((u) => u.s), lo.map((u) => u.f), TIER]);
   }
   await chenBiDanh(c, biDanh);
-  if (coMoc && vao) {
-    await c.query(`INSERT INTO danh_ba_moc (buoc, moc) VALUES ($1, $2)
-                   ON CONFLICT (buoc) DO UPDATE SET moc = greatest(danh_ba_moc.moc, EXCLUDED.moc), cap_nhat = now()`, [BUOC_MOC, vao]);
+  if (coMoc && (vao || coDau)) {
+    // dấu ghi lại SAU khi ghi căn và bí danh của chính lượt (không đổi các số đếm: bí danh S09 cao tầng không vào dấu).
+    await c.query(`INSERT INTO danh_ba_moc (buoc, moc${coDau ? ", dau" : ""}) VALUES ($1, COALESCE($2::timestamptz, now())${coDau ? ", $3" : ""})
+                   ON CONFLICT (buoc) DO UPDATE SET moc = greatest(danh_ba_moc.moc, EXCLUDED.moc), cap_nhat = now()${coDau ? ", dau = EXCLUDED.dau" : ""}`,
+      coDau ? [BUOC_MOC, vao, dau] : [BUOC_MOC, vao]);
   }
   ra.truc_moi = trucMoi.length;
   ra.khoa_moi = trucMoi.length + canMoi.length;

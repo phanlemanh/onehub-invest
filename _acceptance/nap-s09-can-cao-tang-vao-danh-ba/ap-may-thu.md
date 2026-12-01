@@ -3,6 +3,7 @@
 Chữ ký Cổng Bằng chứng của hồ sơ này kèm lời áp những gì dưới đây lên **DB máy thu** (`oneinvest` :5433, Mac mini):
 
 - migration **144** (bảng mốc `danh_ba_moc` của bước dựng đêm; số do Phiên giám sát cấp 30/11);
+- migration **150** (cột `dau` của `danh_ba_moc` — rào bước đêm theo dấu vân tay nội dung, S4 round 1; số GS cấp 01/12);
 - **lượt dựng đầu căn cao tầng S09**: lệnh tay `--s09-can-lan-dau`. Lệnh đưa căn của view `v_s09_db_can_cao_tang` (130, DA56) vào
   `units` dưới toà DA42 đã có bí danh. Căn trùng căn S16, S08 có sẵn thành bí danh; căn không khớp ở toà có nguồn khác lên một thẻ
   mỗi toà; toà chỉ có S09 thì đúc trục và căn `mot_loi_khai`.
@@ -45,11 +46,13 @@ bash $A/dau-van-tay.sh oneinvest > $H/van-tay-truoc-da43-$G.txt
 Bản dump trọn là tệp `--sao-luu` của mục 2 và lối cuối của mục 3. Bản bốn bảng (`units`, `stacks`, `registry_aliases`, `review_queue`)
 là bốn bảng lượt dựng ghi; nhỏ hơn, khôi phục riêng được.
 
-## 1. Lệnh áp — 144 hai lần
+## 1. Lệnh áp — 144 rồi 150, mỗi tệp hai lần
 
 ```bash
 P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/144_danh_ba_moc.sql
+P < db/migrations/150_danh_ba_moc_dau.sql; P < db/migrations/150_danh_ba_moc_dau.sql
 Q "SELECT count(*) FROM danh_ba_moc"                                                               # 0
+Q "SELECT count(*) FROM information_schema.columns WHERE table_name = 'danh_ba_moc' AND column_name = 'dau'"   # 1
 ```
 
 Lần hai không đổi lược đồ (diễn tập so băm lược đồ `public` giữa hai lần). Từ đây tới mục 2 bước đêm vẫn bỏ qua (chưa dựng lần đầu).
@@ -95,7 +98,7 @@ Từ chối, thoát 4 và không mở giao dịch, khi tệp khoá của DB khá
 
 ```bash
 bash $A/lui-dung.sh $H/khoa-da43-<G>.tsv oneinvest                                           # gỡ lượt dựng
-P < $A/lui-luoc-do.sql                                                                       # bỏ bảng mốc 144
+P < $A/lui-luoc-do.sql                                                                       # bỏ cột 150 rồi bảng mốc 144 (lùi ngược)
 bash $A/dau-van-tay.sh oneinvest | diff $H/van-tay-truoc-da43-<G>.txt -                       # phải không in gì
 ```
 
