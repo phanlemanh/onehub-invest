@@ -8,6 +8,8 @@
 //     ngoai_o1 = tin được đếm ở ô 2 mà không thuộc ô 1 (phải 0); o2_duoi_50 khi ô 2 < 50% ô 1.
 // In bảng đếm cấp × kind × thước × ô và mẫu số; ghi .acceptance-runs/gia-tot-cap-toa/do-may-thu.md. DB phải là oneinvest_<…> (thoát 2).
 // Đối chứng (thoát 0 khi đỏ đúng): --doi-chung-khoa «mọi tin một toà» → sai_khoa > 0; --doi-chung-phieu «mỗi tin một phiếu» → lech > 0.
+// Dữ liệu thật không có căn S03 gắn toà nào nhiều tin (M5 02/12, F1: 0/5198 tin có property_offers), nên đối chứng phiếu CẤY một căn
+// hai tin vào DB thử (hai tin gia-m2 cùng toà × loại × bán/thuê của nhóm đông nhất) trước khi chấm — không thì đột biến mù.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -92,6 +94,22 @@ async function main() {
   await c.connect();
   try {
     await c.query(readFileSync(MIG_147, "utf8"));
+    if (hong) {
+      const { rows: cap } = await c.query(`
+        WITH ung AS (
+          SELECT o.offer_id, b.building_key, o.property_type, o.kind
+            FROM sale_offers o JOIN offer_building b ON b.offer_id = o.offer_id AND b.status = 'gan' AND b.muc = 'toa'
+           WHERE o.area_m2 > 0 AND o.price_perm2 > 0 AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
+             AND NOT EXISTS (SELECT 1 FROM property_offers po WHERE po.offer_id = o.offer_id)
+        ), nhom AS (
+          SELECT building_key, property_type, kind FROM ung GROUP BY 1, 2, 3 HAVING count(*) >= 12 ORDER BY count(*) DESC, 1, 2, 3 LIMIT 1
+        )
+        SELECT u.offer_id FROM ung u JOIN nhom USING (building_key, property_type, kind) ORDER BY u.offer_id LIMIT 2`);
+      if (cap.length !== 2) throw new Error("đối chứng phiếu: không tìm được hai tin cùng toà để cấy một căn hai tin");
+      const { rows: [p] } = await c.query(`INSERT INTO properties DEFAULT VALUES RETURNING id`);
+      for (const r of cap) await c.query(`INSERT INTO property_offers (property_id, offer_id) VALUES ($1, $2)`, [p.id, r.offer_id]);
+      console.log("đối chứng phiếu: cấy một căn hai tin cùng toà vào DB thử");
+    }
     const dot = hong ? DOT_HONG : khoa ? DOT_KHOA : null;
     const sql424 = dot ? SQL_424.split(dot[0]).join(dot[1]) : SQL_424;
     if (dot && sql424 === SQL_424) throw new Error("đột biến rỗng — không thấy chuỗi cần thay trong 424");
