@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 13b8d3b41ebd23c3c20e57985da88be59a43d012
+verified_commit: 727f850c98de440b78f2721649ac38d502d11f9e
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -262,3 +262,7 @@ none — mọi eval chạy một lần, xác định, không có pass_rate hỗn
 ## Iterations
 
 Round 1: mọi eval xanh (17 eval chạy, E16 không chạy theo hồ sơ), verdict PASS.
+
+### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp origin/main vào nhánh (727f850c9)
+run_id: repin-20261201T060546Z-10173
+sha: 727f850c98de440b78f2721649ac38d502d11f9e · suites: 8 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E16 · ngoài làn máy: E11
