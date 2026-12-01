@@ -5,7 +5,7 @@ slug: va-nhap-ghep-luu-dang-tra-loi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: approved
+status: implemented
 veto_state: mo
 veto_opened_at: 2026-12-01T04:03:25Z
 design_doc: docs/superpowers/specs/2026-12-01-va-nhap-ghep-luu-dang-tra-loi-design.md
