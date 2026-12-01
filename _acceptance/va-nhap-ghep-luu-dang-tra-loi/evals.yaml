@@ -1,0 +1,57 @@
+schema_version: 1
+slug: va-nhap-ghep-luu-dang-tra-loi
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vng_ham
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs", "agent/src/enrich/doc-gop-s03/doc.ts"]
+    expected: "Ca «trần 8000 hai đường»: client giả nhận max_tokens 8000, không thinking/temperature; fetch giả nhận max_tokens 8000; hằng khớp MAX_TOKEN_RA của doc-gop-s03/doc.ts. Chiều đỏ cùng fixture: đột biến trần 600 (tham số tiêm) thì ca đỏ với thông điệp gọi tên đường «anthropic»/«gateway»."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vng_ham
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
+    expected: "Ma trận viết trước 9 ca = 7 dạng + 2 ca ưu tiên, mỗi ca đúng một dạng; assert số ca = DANG.length + 2 và DANG đúng bảy phần tử theo thứ tự. Chiều đỏ: ca ưu tiên «object đủ mà stop max_tokens» ghim dạng object, ca «stop length» ghim cat-max-tokens — đổi thứ tự ưu tiên thì ca đỏ gọi tên ca."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vng_ham
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
+    expected: "nhapLat trên client giả bốn bài: kq.dang deepEqual {object:1,'cat-max-tokens':1,mang:1,'loi-goi':1}, kq.loi = 3; thông điệp lỗi khớp /không phải object JSON \\(dạng: cat-max-tokens\\)/; hàm in dòng dạng trả về đúng chuỗi ghim. Đối chứng dương: lát toàn object thì kq.dang {object:N}, kq.loi 0."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vng_ham
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
+    expected: "Không --thu: đúng 3 INSERT INTO ai_calls, từng cột như hợp đồng, không tham số nào chứa chữ bài hay chữ trả lời (so từng chuỗi). --thu cùng fixture: 0 INSERT. Client giả ném lỗi ở INSERT ai_calls: đúng một dòng JOB WARN [label-nhap-ghep] ai_calls, kq.goi = 3 (lát chạy hết). Chiều đỏ: bỏ cờ thu khỏi điều kiện ghi thì ca --thu đỏ gọi tên «--thu ghi ai_calls»."
+  - id: E4b
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vng_ai_calls
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs", "db/migrations/052_ai_calls.sql"]
+    expected: "Trên cụm dùng một lần: lược đồ tạm chạy 052 thật; nhapLat ba lời gọi (đạt · cắt · lỗi gọi) để lại đúng ba dòng ai_calls, cột khớp hợp đồng, 0 dòng WARN, không chữ bài; đối chứng cùng fixture trên lược đồ không có bảng → đúng một WARN gọi 42P01, lát chạy hết. Phá thử: đổi tên cột trong SQL_AI_CALL thì ca đỏ «CAU GHI ai_calls LOI TREN BANG THAT … 42703»."
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vng_ham
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
+    expected: "Tệp tạm: 3 dòng JSON, đủ khoá item_id, dang, stop, in, out, ky_tu; dòng không phải object có dau/cuoi ≤ 160 ký tự, dòng object không có khoá dau/cuoi; chạy không cờ thì thư mục tạm rỗng. Đối chứng: --thu vẫn ghi tệp."
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.vng_chan_doan
+    paths: ["pipeline/scripts/label-nhap-ghep-chan-doan.mjs", "_acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence/**"]
+    expected: "Đếm lại dang-sau.jsonl: tổng = số trong bảng chan-doan.md, từng dạng khớp, object ≥ 95%, cat-max-tokens = 0, không dòng nào có khoá dau/cuoi/text (không chữ bài); thoát 0. Chiều đỏ trong label-nhap-ghep-dang.test: bản sao fixture lệch một số, thêm một dòng cat-max-tokens, hay thêm khoá dau thì kiểm thoát 1 gọi tên ngưỡng."
+  - id: E7
+    criterion: AC-7
+    executor: judgment
+    inputs: ["_acceptance/va-nhap-ghep-luu-dang-tra-loi/ap.md", "_acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence/chan-doan.md"]
+    question: "Tệp ap.md có đủ năm thứ (lệnh áp chạy từ main, số chạy thử khớp với chan-doan.md, sao lưu trước, cách lùi chỉ chạm thẻ trống trước áp và không chạm thẻ có nhãn người, lệnh kiểm sau) và nêu ô màn /ops/labels 232/349 → ≥ 340/349 cùng chi phí ước không?"
+    expected: "PASS khi đủ năm thứ và các số khớp chan-doan.md; thiếu một thứ là FAIL."
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.vng_hoi_quy
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/tap-nhan-hai-khu.test.mjs", "pipeline/scripts/goi-thang-anthropic.test.mjs", "pipeline/scripts/label-nhap-ghep-dang.test.mjs"]
+    expected: "git diff 8d5b77da5 trên hai tệp test cũ: dòng '-' duy nhất là «assert.equal(sv.ghi[0].body.max_tokens, 600);» (so nguyên văn sau khi bỏ khoảng trắng đầu); node --test ba tệp thoát 0. Chiều đỏ: xoá thêm một dòng test cũ thì lệnh thoát 1 và in dòng bị xoá."
