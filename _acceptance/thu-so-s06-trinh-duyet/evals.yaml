@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: thu-so-s06-trinh-duyet
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; ca '0112-7 chonBinary' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; ca '0112-7 truyViec' và '0112-7 tuoiTinToiDa' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/thu-so-s06-trinh-duyet/probes/duong-cu-giu-nguyen.mjs
+    paths: ["pipeline/thu-so-s06.mjs"]
+    expected: "exit 0; 7 dòng ĐẠT, 'DUONG CU GIU NGUYEN'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/thu-so-s06-trinh-duyet/probes/soat-ten.sh
+    paths: ["pipeline/**"]
+    expected: "exit 0; '0 trúng', 'SOAT TEN OK'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
