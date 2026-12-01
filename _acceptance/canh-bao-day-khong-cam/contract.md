@@ -48,11 +48,13 @@ When chạy một lượt,
 Then lượt chạy trọn (đúng một lời gọi mở khoá s03) và sau lượt không còn tệp khoá nào (kể cả bản dời `.cu-*`); khoá tuổi
 14′59″ thì nhường như AC-3 (ô biên hai phía).
 
-### AC-5 — Hai lượt giành khoá: đúng một lượt giữ
-Given (a) xen kẽ tất định: lượt A đã thấy khoá cũ, và trước khi A chiếm, lượt B chiếm xong khoá đó và giữ khoá mới;
-(b) hai tiến trình thật khởi động cùng lúc, không có khoá sẵn, lặp 20 cặp,
-When cả hai đi qua bước lấy khoá,
-Then (a) A nhường và khoá của B còn nguyên cùng inode; (b) mỗi cặp có đúng một lời gọi mở khoá s03 trong sổ `gh` giả.
+### AC-5 — Lượt giành khoá: đúng một lượt giữ
+Given (a) xen kẽ tất định hai bên: lượt A đã thấy khoá cũ, và trước khi A chiếm, lượt B chiếm xong và giữ khoá mới;
+(b) xen kẽ tất định ba bên: A và B cùng thấy khoá cũ, B chiếm xong, và trong lúc A đang ở bước chiếm thì lượt C mở khoá;
+(c) hai tiến trình thật khởi động cùng lúc, không có khoá sẵn, `gh` giả chậm để hai lượt chắc chắn chồng nhau, lặp 20 cặp,
+When các lượt đi qua bước lấy khoá,
+Then (a) A nhường và khoá của B còn nguyên cùng inode; (b) tối đa một trong B, C giữ khoá và sau cùng không còn tệp
+`*.chiem` hay tệp khoá mồ côi; (c) mỗi cặp đúng một tiến trình in «lượt trước còn chạy» và đúng một lời gọi mở khoá s03.
 
 ### AC-6 — Lượt chỉ trả khoá của chính nó
 Given lượt A đang giữ khoá, rồi khoá bị lượt B chiếm lại (thay bằng tệp khoá mới khác inode) trước khi A xong,
@@ -69,7 +71,7 @@ Then mọi ca xanh; chú thích mã thoát đầu `scripts/canh-bao-day.mjs` kha
 Ba trục, liệt trực tiếp (không gian nhỏ, đếm được từ đoạn khoá lượt của `chayLuot`):
 
 - Trục A — thư mục trạng thái: có [AC-3, AC-4, AC-5, AC-6] · thiếu, tạo được [AC-1] · không tạo / không ghi được [AC-2]
-- Trục B — tệp khoá lúc vào lượt: không có [AC-1, AC-5b] · có, dưới 15′ [AC-3, AC-4 biên 14′59″] · có, từ 15′ [AC-4, AC-5a]
+- Trục B — tệp khoá lúc vào lượt: không có [AC-1, AC-5c] · có, dưới 15′ [AC-3, AC-4 biên 14′59″] · có, từ 15′ [AC-4, AC-5a, AC-5b]
 - Trục C — lỗi mở khoá: EEXIST [AC-3, AC-5] · ENOENT (thiếu thư mục) [AC-1] · ENOTDIR, EACCES [AC-2]
 - Trục E — điều kiện `khoa-luot-hong`: mở [AC-2] · lặp không mở trùng [AC-2] · hồi đóng [AC-2] · không đỏ khi nhường [AC-2]
 - Trục D — vòng đời khoá: lấy [AC-1, AC-4] · nhường [AC-3, AC-5] · trả của mình [AC-4] · không trả của người [AC-6]

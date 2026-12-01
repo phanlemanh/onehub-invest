@@ -9,7 +9,7 @@ evals:
     executor: test
     cmd: config:executors.test.vh1c_thu_muc
     paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
-    expected: "Gốc tạm KHÔNG có thư mục state, điều kiện s03 đỏ → thư mục được tạo, sổ gh giả đúng 1 lời gọi mở khoá s03, tệp trạng thái tồn tại và đọc lại được, thoát 0, không dòng 'lượt trước còn chạy'. Đối chứng dương cùng fixture: thư mục state có sẵn → cùng kết quả. Chiều đỏ: bỏ bước tạo thư mục trong bản sao khoa-luot.mjs → ca đỏ với thông điệp 'thiếu thư mục state: 0 lời gọi mở s03'."
+    expected: "Gốc tạm KHÔNG có thư mục state, điều kiện s03 đỏ → thư mục được tạo, tệp trạng thái tồn tại và đọc lại được, thoát 0 và không dòng 'LỖI KHOÁ' (hai assert này đứng TRƯỚC assert đếm), sổ gh giả đúng 1 lời gọi mở s03, không dòng 'lượt trước còn chạy'. Đối chứng dương cùng fixture: thư mục state có sẵn → cùng kết quả. Chiều đỏ: bỏ bước tạo thư mục trong bản sao khoa-luot.mjs → ca đỏ với 'thiếu thư mục state: LỖI KHOÁ ENOENT, mã 5 thay vì tự tạo, mã 0'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -33,7 +33,7 @@ evals:
     executor: test
     cmd: config:executors.test.vh1c_khoa_cu
     paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
-    expected: "Hai ô biên viết trước: mtime = bây giờ − 15′00″ → lượt chạy trọn, đúng 1 lời gọi mở s03, sau lượt thư mục state không còn tệp '*.lock' hay '*.lock.cu-*'; mtime = bây giờ − 14′59″ → nhường như E3. Chiều đỏ: ngưỡng so '>' 15′ thay vì '>=' trong bản sao → ô 15′00″ đỏ với tên ô."
+    expected: "Hai ô biên viết trước, gọi thẳng layKhoa với bayMs tiêm và mtime đặt bằng utimesSync: tuổi đúng 900000 ms → giu:true; tuổi 899000 ms → dang-chay, khoá giữ nguyên ino. Đầu-cuối qua chayLuot với khoá tuổi 20′ → đúng 1 lời gọi mở s03, sau lượt thư mục state không còn '*.lock' hay '*.chiem'. Chiều đỏ: ngưỡng so '>' thay '>=' trong bản sao → ô 900000 ms đỏ với tên ô '15′00″'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -41,7 +41,7 @@ evals:
     executor: test
     cmd: config:executors.test.vh1c_gianh_khoa
     paths: [scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
-    expected: "(a) Xen kẽ tất định qua móc sauXetCu của layKhoa: A thấy khoá cũ; trong móc, B gọi layKhoa và giữ khoá mới; A tiếp → A trả {giu:false, ly_do:'dang-chay'}, tệp khoá có ino của B. (b) 20 cặp tiến trình thật (spawn node scripts/canh-bao-day.mjs cùng thư mục tạm, cùng gh giả, khởi động sau một rào tệp chung) → mỗi cặp đúng 1 lời gọi mở s03. Chiều đỏ: thêm rmSync(tep) trước openSync('wx') trong bản sao khoa-luot.mjs → ca (a) đỏ với 'hai lượt cùng giữ khoá' (tất định, không dựa vào may rủi của (b))."
+    expected: "(a) Móc sauXetCu: A thấy khoá cũ; trong móc, B gọi layKhoa và giữ khoá mới; A tiếp → {giu:false, ly_do:'dang-chay'}, tệp khoá có ino của B. (b) Ba bên: A, B cùng xét thấy khoá cũ; B chiếm xong; trong móc trongChiem của A, C gọi layKhoa → số lượt giu:true trong {B, C} ≤ 1, sau cùng không còn '*.chiem' và tệp khoá thuộc đúng lượt đang giữ. (c) 20 cặp tiến trình thật (spawn node scripts/canh-bao-day.mjs cùng hộp cát, gh giả treoMs 400 cho mọi lời gọi, rào tệp chung) → mỗi cặp đúng 1 tiến trình in 'lượt trước còn chạy' và đúng 1 lời gọi mở s03. Chiều đỏ, tất định: thêm rmSync(tep) trước openSync('wx') trong bản sao → (a) đỏ với 'hai lượt cùng giữ khoá'; bản sao bỏ khoá chiếm, chiếm bằng dời tệp → (b) đỏ với 'ba lượt: hai lượt cùng giữ khoá'; đối chứng cho (c): bản sao không khoá → ít nhất một cặp đỏ với 'cặp <n>: 2 lời gọi mở s03'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6
