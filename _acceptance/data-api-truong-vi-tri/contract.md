@@ -5,7 +5,10 @@ slug: data-api-truong-vi-tri
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: approved
+approved_by:
+veto_state: mo
+veto_opened_at: 2026-12-01T18:08:37Z
 design_doc: docs/superpowers/specs/2026-12-01-data-api-truong-vi-tri-design.md
 ---
 
