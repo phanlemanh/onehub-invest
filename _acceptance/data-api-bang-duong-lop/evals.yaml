@@ -1,0 +1,45 @@
+schema_version: 1
+feature_slug: data-api-bang-duong-lop
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dapi_bdl
+    paths: [data-api/src/contract/route-layers.ts, data-api/src/app.ts, data-api/src/routes/**, data-api/test/bang-duong-lop.test.ts]
+    expected: "exit 0; ca «PB12-AC-1 mỗi route xử lý có đúng một lớp» xanh: 16 khoá route xử lý (handler.length < 2) khớp hai chiều với ROUTE_LAYERS, giá trị thuộc L0|L1|L2|none, đúng bảng Hỏi-1 viết trước; số ô assert = 16; thông điệp ghim khi đỏ «PB12 đường chưa khai lớp: <khoá>» / «PB12 bảng có đường không mount: <khoá>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dapi_bdl
+    paths: [data-api/src/middleware/**, data-api/src/contract/route-layers.ts, data-api/src/app.ts, data-api/src/index.ts, data-api/api/**, data-api/test/bang-duong-lop.test.ts]
+    expected: "exit 0; ca «PB12-AC-2 đường chưa khai lớp thì đóng» xanh: GET /v1/pb12-cay và ALL /v1/pb12-cay-all/* cấy trong test trả 503 thân đúng {error:{code:ROUTE_LAYER_NOT_DECLARED, message ghim}}, bộ đếm handler = 0; đo trên default của src/app.ts (hai lối vào server dùng nó — soát lệnh nhập) và trên taoApp(SOURCE_HIDDEN) khi có; khoá sai trên đường cấy → 401 UNAUTHORIZED; đối chứng: 16 đường đã khai không trả ROUTE_LAYER_NOT_DECLARED, /v1/khong-co vẫn 404 NOT_FOUND; thông điệp ghim khi đỏ «PB12 đường lạ không đóng: <đường>» / «PB12 đường đã khai bị đóng: <khoá>» / «PB12 khoá sai không bị chặn trước bảng lớp: <đường>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dapi_bdl
+    paths: [data-api/src/app.ts, data-api/src/contract/route-layers.ts, data-api/test/bang-duong-lop.test.ts]
+    expected: "exit 0; ca «PB12-AC-3 openapi in lớp từ bảng» xanh: mọi path của /openapi.json (12) mang x-data-layer bằng lớp dòng bảng ứng với nó (khớp không theo tên tham số), mọi dòng lớp ≠ none có path, x-data-layers mô tả L0–L3; app.ts không gán chuỗi lớp viết tay; thông điệp ghim khi đỏ «PB12 openapi thiếu lớp: <path>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.dapi_bdl_pha
+    paths: [data-api/src/contract/route-layers.ts, data-api/src/middleware/**, data-api/src/app.ts, data-api/test/bang-duong-lop.test.ts, _acceptance/data-api-bang-duong-lop/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn data-api/ không đổi»; goc xanh; bo-dong: PB12-AC-1 đỏ «PB12 đường chưa khai lớp: GET /v1/coverage» và đối chứng AC-2 đỏ «PB12 đường đã khai bị đóng: GET /v1/coverage»; thua: PB12-AC-1 đỏ «PB12 bảng có đường không mount: GET /v1/khong-mount»; doi-lop: PB12-AC-1 đỏ «PB12 lớp sai: GET /v1/listings L0 ≠ L2» và PB12-AC-3 đỏ «PB12 openapi lớp sai: /v1/listings»; bo-chot và bo-gan: PB12-AC-2 đỏ «PB12 đường lạ không đóng: …» ở cả hai đường cấy; dao-thu-tu: PB12-AC-2 đỏ «PB12 khoá sai không bị chặn trước bảng lớp: …»; bo-in: PB12-AC-3 đỏ «PB12 openapi thiếu lớp: <path>» đủ 12 path"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.dapi_bdl_all
+    paths: [data-api/src/**, data-api/test/**]
+    expected: "exit 0; «ℹ fail 0» trên mọi test data-api (test/*.test.ts) gồm markets-khong-s02 (HT20), dong-ba-route, auth PB3; ca «PB12-AC-5 mã 16 đường không đổi» xanh: 16 đường trả đúng mã viết trước (đo trên main 6da78b9f6)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.dapi_bdl_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi, đều trong ranh giới; lớp chỉ khai ở route-layers.ts; README + CLAUDE.md ghi bảng lớp và ROUTE_LAYER_NOT_DECLARED; typecheck data-api thoát 0»; chiều đỏ cùng lượt: cấy pipeline/lib/x.mjs vào danh sách tệp → «PB12 NGOÀI PHẠM VI: pipeline/lib/x.mjs»; cấy gán lớp \"L2\" vào bản chép routes/listings.ts → «PB12 lớp khai ngoài bảng: data-api/src/routes/listings.ts»; bỏ dòng ROUTE_LAYER_NOT_DECLARED khỏi bản chép README → «PB12 tài liệu thiếu mã đóng: data-api/README.md»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

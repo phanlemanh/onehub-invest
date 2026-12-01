@@ -27,6 +27,7 @@ const TEN_KIEM: Record<string, string> = {
   "data-level:distribution": "Phân bố bậc", // pipeline/bac-du-lieu.mjs (PL16)
   "so-chua-xac-minh": "Nhãn số chưa xác minh", // pipeline/sql/450_dq_checks.sql (070)
   "s03-floor-fill": "Tầng của tin căn hộ S03", // pipeline/sql/450_dq_checks.sql (DV4, migration 095)
+  "s03-phuong-trai-du-an": "Phường S03 trái tỉnh dự án", // pipeline/sql/450_dq_checks.sql (DV5, migration 143)
   // pipeline/do-danh-ba-sdt.mjs (SD5) — trục SĐT của danh bạ Người
   "danh-ba-sdt:n1": "Danh bạ SĐT: cặp một–một chưa gộp",
   "danh-ba-sdt:n2": "Danh bạ SĐT: người không có tin",
@@ -261,6 +262,23 @@ export function dqDetail(check: string, detail: string | null): DqText {
       ...(matChu !== "0" ? [`${nguyen(matChu)} tin mất chữ`] : []),
     ]
     return { text: [dau, nguongChu, ...them].join(" · "), known: true }
+  }
+  // DV5 (450, migration 143): detail là JSON {con_trai_tinh, da_xu: {doi_phuong, ve_tinh, de_trong}}
+  if (check === "s03-phuong-trai-du-an" && d.startsWith("{")) {
+    try {
+      const j = JSON.parse(d) as { con_trai_tinh?: unknown; da_xu?: Record<string, unknown> }
+      const x = j.da_xu ?? {}
+      const vals = [j.con_trai_tinh, x.doi_phuong, x.ve_tinh, x.de_trong]
+      if (vals.every((v) => Number.isInteger(v)))
+        return {
+          text:
+            `${nguyen(String(vals[0]))} tin còn trái tỉnh · đã xử: ${nguyen(String(vals[1]))} đổi phường, ` +
+            `${nguyen(String(vals[2]))} về tỉnh dự án, ${nguyen(String(vals[3]))} để trống`,
+          known: true,
+        }
+    } catch {
+      // JSON hỏng → rơi xuống «chưa diễn giải» kèm mã thô
+    }
   }
   if (d === "samples=0") return { text: "Chưa có mẫu", known: true }
   if ((m = d.match(/^samples=(\d+) avgF1=([\d.]+)((?: \w+=[\d.]+)*)$/))) {

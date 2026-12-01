@@ -4,11 +4,13 @@ import {
   type DealChiTiet,
   type DealHang,
   type DongSo,
+  type KhoangSuyRa,
   type MatBang,
   type NutViTri,
   type TabTrang,
   type ThamSoDeal,
   type TrangDeal,
+  type TrangThaiSuyRa,
   cauChungMinh,
   locCungTieuChi,
   lyDoRoi,
@@ -23,6 +25,8 @@ import {
   tenCan,
   thieuGi,
   CO_TRANG_DEAL,
+  NHAN_SUY_RA,
+  THUOC_SUY_RA,
 } from "./deals-chi-tiet";
 import { maskSourceNames, type SourceNameEntry } from "./mask-source-names";
 import { fmtPhone, telHref } from "./ops/people";
@@ -364,11 +368,74 @@ async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
   return rows.map((d) => ({ ...d, matBang: mb[d.offerId] ?? null }));
 }
 
+/** Bảng khoảng giá/m² suy ra (CG16, migration 121 — chỉ máy thu) có mặt không. Dò theo search_path như `coBangHang`. */
+export async function coBangSuyRa(): Promise<boolean> {
+  // Bảng 121 dựng từ dải dự án × PN của bảng 106: thiếu 106 thì dòng 121 là số cũ, không đọc (ca CG10-AC-6 «không có bảng 106 thì không dải»).
+  const { rows } = await pool.query(
+    `SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AND to_regclass('project_area_band') IS NOT NULL AS co`);
+  return rows[0]?.co === true;
+}
+
+/**
+ * Khoảng giá/m² suy ra (CG16) của các tin trong `ids`. Bảng vắng (cloud, máy thu chưa áp 121) → `{}`, không lỗi; lỗi khác (khoá,
+ * deadlock, mất kết nối) ném tiếp cho khối lỗi có «Thử lại» — nuốt nó thì trang nói sai rằng căn không có khoảng.
+ */
+export async function khoangSuyRaCho(ids: string[]): Promise<Record<string, KhoangSuyRa>> {
+  if (ids.length === 0) return {};
+  let rows: DealSqlRow[];
+  try {
+    if (!(await coBangSuyRa())) return {};
+    ({ rows } = await pool.query(
+      `SELECT r.offer_id, r.kind, r.bedrooms, r.area_p10, r.area_p90, r.area_n, r.price_perm2_low, r.price_perm2_high, r.pn_nhom, r.n,
+              r.trung_vi, r.p20, r.duoi_trung_vi_pct, r.nhan, r.can_xac_minh, r.ly_do, pn.name AS ten_du_an
+         FROM offer_inferred_price_range r LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id AND pn.node_type = 'project'
+        WHERE r.offer_id = ANY($1::text[])`, [ids]));
+  } catch (e) {
+    if ((e as { code?: string }).code === "42P01") return {};
+    throw e;
+  }
+  const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return Object.fromEntries(rows.map((r) => [r.offer_id as string, {
+    low: Number(r.price_perm2_low), high: Number(r.price_perm2_high),
+    areaP10: Number(r.area_p10), areaP90: Number(r.area_p90), areaN: Number(r.area_n),
+    pnNhom: num(r.pn_nhom), n: num(r.n), trungVi: num(r.trung_vi), p20: num(r.p20), duoiPct: num(r.duoi_trung_vi_pct),
+    nhan: (r.nhan as string | null) ?? null, lyDo: (r.ly_do as string | null) ?? null, canXacMinh: r.can_xac_minh === true,
+    bedrooms: num(r.bedrooms), kind: (r.kind as string | null) ?? null, tenDuAn: (r.ten_du_an as string | null) ?? null,
+  } satisfies KhoangSuyRa]));
+}
+
+/** Dòng kiểm ngược mới nhất (CG16, inferred_label_backtest): bảng vắng hay chưa có lượt → null; lỗi khác ném tiếp. */
+export async function trangThaiSuyRa(): Promise<TrangThaiSuyRa | null> {
+  const { rows: co } = await pool.query(`SELECT to_regclass('inferred_label_backtest') IS NOT NULL AS co`);
+  if (!co[0]?.co) return null;
+  const { rows } = await pool.query(`SELECT bat, do_dung_pct, n_gan, at::text AS at FROM inferred_label_backtest ORDER BY at DESC, run_id DESC LIMIT 1`);
+  if (!rows[0]) return null;
+  return { bat: rows[0].bat === true, doDungPct: rows[0].do_dung_pct === null ? null : Number(rows[0].do_dung_pct), nGan: Number(rows[0].n_gan), at: rows[0].at as string };
+}
+
+/**
+ * Gắn `khoangSuyRa` vào từng dòng (CG16). Tin mang nhãn suy ra: số chứng minh của dòng là mức dưới trung vị ở ĐẦU ĐẮT của khoảng và cờ
+ * cần xác minh của bảng mới; hạng thật (tin thiếu m² không có) giữ nguyên. Tin có m² thật không bao giờ có dòng trong bảng mới.
+ */
+async function ganKhoangSuyRa(rows: DealRow[]): Promise<DealRow[]> {
+  const k = await khoangSuyRaCho(rows.filter((d) => !d.areaM2).map((d) => d.offerId));
+  return rows.map((d) => {
+    const x = k[d.offerId];
+    if (!x) return d;
+    return x.nhan === NHAN_SUY_RA
+      ? { ...d, khoangSuyRa: x, discountPct: x.duoiPct, suspect: x.canXacMinh === true, daiM2: d.daiM2 ?? { p10: x.areaP10, p90: x.areaP90 } }
+      : { ...d, khoangSuyRa: x, daiM2: d.daiM2 ?? { p10: x.areaP10, p90: x.areaP90 } };
+  });
+}
+
 /** Giới hạn danh sách khi lọc một dự án (CG10): không cắt 30 — Ocean Park 1 có 140 căn. */
 export const SO_CAN_DU_AN = 300;
 
-/** Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. */
-const tinNheSql = () => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
+/**
+ * Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. `suyRa` (CG16, chỉ máy thu
+ * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
+ */
+const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               h.thuoc, h.trung_vi, coalesce(h.can_xac_minh, false) AS suspect, h.cap, h.nut, h.hang_pct,
               h.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi, kv.parent_id AS cha,
               coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
@@ -380,18 +447,36 @@ const tinNheSql = () => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_ty
          AND o.last_seen >= now() - interval '${NGAY_TOI_DA} days'
          AND h.duoi_trung_vi_pct >= $2
          AND h.duoi_trung_vi_pct <= ${NGUONG_LOAI_PCT}
-         AND ($3::text IS NULL OR o.property_type = $3)`;
+         AND ($3::text IS NULL OR o.property_type = $3)${suyRa ? `
+       UNION ALL
+       SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
+              '${THUOC_SUY_RA}' AS thuoc, r.trung_vi, r.can_xac_minh AS suspect, 'du_an' AS cap, r.project_node_id::text AS nut,
+              NULL::numeric AS hang_pct, r.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi,
+              kv.parent_id AS cha,
+              coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
+       FROM offer_inferred_price_range r
+       JOIN sale_offers o ON o.offer_id = r.offer_id
+       LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id AND pn.node_type = 'project'
+       LEFT JOIN areas kv ON kv.id = o.area_id
+       WHERE r.kind = $1 AND r.nhan = '${NHAN_SUY_RA}'
+         AND o.last_seen >= now() - interval '${NGAY_TOI_DA} days'
+         AND r.duoi_trung_vi_pct >= $2
+         AND r.duoi_trung_vi_pct <= ${NGUONG_LOAI_PCT}
+         AND ($3::text IS NULL OR o.property_type = $3)` : ""}`;
 
 /**
  * Bước đọc nhẹ của danh sách theo trang (CG3): tập đã lọc vị trí, gộp mỗi căn một dòng, đã sắp thứ tự, mang đủ đầu vào của `thieuGi`.
  * Lọc vị trí chạy trước khi gộp: căn có một tin thuộc nút đang chọn vẫn hiện, dù tin thấy sau cùng của căn nằm ở nút khác.
  * Thứ tự: căn không cần xác minh trước, cấp dự án trước cấp phường, hạng phần trăm tăng dần, mức dưới trung vị giảm dần, mã tin.
+ * CG16 (`suyRa`, chỉ khi không `cloud`): căn chỉ có tin «Giá tốt · suy ra» đứng sau mọi căn có hạng thật; căn có cả tin hạng thật lẫn
+ * tin suy ra lấy tin hạng thật làm đại diện (tin suy ra không đẩy căn có hạng thật ra), `so_tin` đếm cả hai.
  */
-export function dealsNheSql({ cloud = false }: { cloud?: boolean; coBang?: boolean } = {}): string {
+export function dealsNheSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
   const coAnh = cloud ? "false" : `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`;
   const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
+  const coSuyRa = suyRa && !cloud;
   return `WITH tin AS (
-       ${tinNheSql()}
+       ${tinNheSql({ suyRa: coSuyRa })}
      ), dem AS (
        SELECT t.*, count(*) OVER (PARTITION BY t.can_key) AS so_tin FROM tin t
      ), loc AS (
@@ -401,19 +486,19 @@ export function dealsNheSql({ cloud = false }: { cloud?: boolean; coBang?: boole
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l
-       ORDER BY l.can_key, l.thay_cuoi DESC, l.offer_id
+       ORDER BY l.can_key, ${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id
      )
      SELECT g.*, a.name AS phuong, a.parent_id, pa.name AS ten_tinh, ${coAnh} AS co_anh, ${coChu} AS co_chu
      FROM gom g
      LEFT JOIN areas a ON a.id = g.area_id
      LEFT JOIN areas pa ON pa.id = a.parent_id
-     ORDER BY g.suspect, (g.cap = 'du_an') DESC, g.hang_pct ASC NULLS LAST, g.discount_pct DESC, g.offer_id`;
+     ORDER BY ${coSuyRa ? `(g.thuoc = '${THUOC_SUY_RA}'), ` : ""}g.suspect, (g.cap = 'du_an') DESC, g.hang_pct ASC NULLS LAST, g.discount_pct DESC, g.offer_id`;
 }
 
 /** Vị trí của từng căn cho cây vị trí: một dòng cho mỗi nơi căn có tin, theo `kind`, `type` đang chọn. */
-export function dealsCaySql(): string {
+export function dealsCaySql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
   return `WITH tin AS (
-       ${tinNheSql()}
+       ${tinNheSql({ suyRa: suyRa && !cloud })}
      )
      SELECT DISTINCT t.can_key, t.area_id, t.cha AS parent_id, a.name AS phuong, pa.name AS ten_tinh, t.cap, t.nut, t.ten_du_an
      FROM tin t
@@ -525,9 +610,17 @@ export async function trangCuaCan(offerId: string): Promise<{ kind: "sale" | "re
   const { rows: k } = await pool.query(
     `SELECT h.kind, coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = h.offer_id), h.offer_id) AS can_key
        FROM offer_price_rank h WHERE h.offer_id = $1 AND h.nhan IS NOT NULL`, [offerId]);
+  const suyRa = await coBangSuyRa();
+  if (!k[0] && suyRa) {
+    // CG16: tin thiếu m² mang «Giá tốt · suy ra» không có nhãn trong bảng hạng nhưng vẫn ở danh sách bán.
+    const { rows: s } = await pool.query(
+      `SELECT r.kind, coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = r.offer_id), r.offer_id) AS can_key
+         FROM offer_inferred_price_range r WHERE r.offer_id = $1 AND r.nhan = '${NHAN_SUY_RA}'`, [offerId]);
+    if (s[0]) k.push(s[0]);
+  }
   if (!k[0]) return null;
   const kind = k[0].kind === KIND.rent_lt ? "rent" : "sale";
-  const { rows: nhe } = await truyVan(dealsNheSql, [...dieuKienTap({ kind, type: null }), null, null]);
+  const { rows: nhe } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap({ kind, type: null }), null, null]);
   const i = nhe.findIndex((r) => r.can_key === k[0].can_key);
   if (i < 0) return null;
   return { kind, page: Math.floor(i / CO_TRANG_DEAL[0]) + 1, can: nhe[i].offer_id as string };
@@ -541,9 +634,12 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
   Promise<{ rows: DealRow[]; mayThu: boolean; trang: TrangDeal } | null> {
   if (!(await coBangHang())) return null;
   const dieuKien = dieuKienTap(thamSo, minPct);
-  const [{ rows: nhe, mayThu }, { rows: viTriCan }] = await Promise.all([
-    truyVan(dealsNheSql, [...dieuKien, thamSo.location, thamSo.project]),
-    truyVan(dealsCaySql, dieuKien),
+  // CG16: máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, máy thu chưa áp 121 → như cũ, không lỗi.
+  const suyRa = await coBangSuyRa();
+  const [{ rows: nhe, mayThu }, { rows: viTriCan }, trangThai] = await Promise.all([
+    truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKien, thamSo.location, thamSo.project]),
+    truyVan((o) => dealsCaySql({ ...o, suyRa }), dieuKien),
+    suyRa ? trangThaiSuyRa() : Promise.resolve(null),
   ]);
   const tabOf = (r: DongNhe) => tabCua({
     suspect: r.suspect === true,
@@ -573,12 +669,13 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
     const d = dongSo(r);
     return [d.offerId, { tieuChi: locCungTieuChi(d, tapSo).length, phuong: locCungTieuChi(d, tapSo, true).length }];
   }));
-  const trang: TrangDeal = { thamSo: { ...thamSo, page }, dem, tong: chon.length, page, cay: dungCayViTri(viTriCan), tabDong, cungTieuChi };
+  const trang: TrangDeal = { thamSo: { ...thamSo, page }, dem, tong: chon.length, page, cay: dungCayViTri(viTriCan), tabDong, cungTieuChi,
+    suyRa: trangThai };
   if (cua.length === 0) return { rows: [], mayThu, trang };
   const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offer_id)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offer_id as string); return d ? [toDealRow({ ...d, so_tin: r.so_tin })] : []; });
-  const xong = await hoanTat(await ganMatBang(rows), mayThu);
+  const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { ...xong, trang };
 }
 
@@ -651,11 +748,12 @@ async function daiM2Cua(d: DealRow): Promise<{ p10: number; p90: number } | null
 }
 
 /** Một căn theo mã; mã lạ hay tin không phải tin bán (không bảng hạng: không phải P1 bán) trả `deal: null`. */
-export async function getDeal(offerId: string): Promise<{ deal: DealRow | null; mayThu: boolean }> {
+export async function getDeal(offerId: string): Promise<{ deal: DealRow | null; mayThu: boolean; suyRa?: TrangThaiSuyRa | null }> {
   const { rows, mayThu } = await truyVan(dealSql, [offerId]);
   if (!rows[0]) return { deal: null, mayThu };
   const [d0] = await ganMatBang([toDealRow(rows[0])]);
-  const d = { ...d0, daiM2: await daiM2Cua(d0) };
+  const [d] = await ganKhoangSuyRa([{ ...d0, daiM2: await daiM2Cua(d0) }]);
+  // CG16: tin «Giá tốt · suy ra» trong ngưỡng ở lại danh sách — luật nằm trong lyDoRoi (đọc d.khoangSuyRa).
   const xong = await hoanTat([{ ...d, roiDanhSach: lyDoRoi(d, rows[0].qua_han === true) }], mayThu);
-  return { deal: xong.rows[0], mayThu: xong.mayThu };
+  return { deal: xong.rows[0], mayThu: xong.mayThu, suyRa: d.khoangSuyRa ? await trangThaiSuyRa() : null };
 }
