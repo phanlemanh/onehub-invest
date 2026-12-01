@@ -1,0 +1,66 @@
+schema_version: 1
+feature_slug: tong-hop-theo-nguoi
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-1/* trên DB của riêng lượt (db-thu --chay-trong): tin S03, S05, S06 cấy vào sale_offer_records (sống active, sống unknown, nghỉ, bán, thuê), người và vai do dungNguoi thật dựng (không viết tay party_roles); tin unknown có giá và phường tính vào bán/thuê, giá, khu nhưng không vào n_offers_active; tin first_seen đúng biên 30 ngày VN vào, quá một giây ra; mỗi người cuối đúng một dòng, người merged không dòng, người 0 tin có dòng với các đếm 0; tám cột đếm bằng số viết tay. Chiều đỏ: bỏ điều kiện retired_at ở n_offers_active thì ca «tin nghỉ» đỏ nêu cột"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/lib/tong-hop-nguoi.mjs, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-2/*: chuỗi C → B → A, tin của B và C đếm vào A, bí danh sdt sống của C cho A contact_level xac_minh; khoá tin hai người đếm cho cả hai. Chiều đỏ: chỉ nối bậc một thì ca «hai bậc» đỏ"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-3/*: luật hoà khu và dự án (số tin → last_seen → khoá nhỏ), n_areas, n_projects; người không khu/dự án ra NULL; tin offer_project khác mot_du_an không tính; kết quả không đổi khi đảo thứ tự chèn"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-4/*: p25/p50/p75 bán và thuê bằng số tính tay (percentile_cont) trên tin sống có giá; tin thiếu giá và tin nghỉ không tính; giá cực trị không kéo p25–p75 ra ngoài khoảng tay; người không tin loại ra NULL"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-5/*: as_of cố định, tin rải 14 tuần, tin 23:30 Chủ nhật giờ VN (16:30Z) vào tuần đó; tin trong tuần chứa as_of tính vào active_weeks_13; party_activity_weeks một dòng mỗi tuần có tin mới, đếm bán/thuê đúng; active_weeks_13 đúng; tuần ngoài 13 tuần không tính. Chiều đỏ: date_trunc theo UTC thì ca «nửa đêm VN» đỏ"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-6/*: bảng ba mức liên hệ × ba mức hoạt động ra đúng potential_score viết tay (tiem-nang-v1), trong [0,1]; potential_evidence có luat, evidence_tier=inferred, method=e1_rule và các thành phần; không khoá nào của potential_evidence hay cột nào của bảng chứa area/project ngoài main_area_id, main_project_node_id, n_areas, n_projects (danh sách cột ghim)"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-7/*: hai lượt cùng as_of → băm hai bảng (trừ run_id) bằng nhau; lượt ném lỗi giữa DELETE và INSERT (đường tiêm lỗi của test) → hai bảng giữ dòng của lượt trước; DB chưa áp migration → in CHUA-AP, thoát 0, không ghi; khoá tư vấn giữ trong giao dịch"
+    paths: [pipeline/lib/tong-hop-nguoi.mjs, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ng1_test
+    expected: "exit 0; ca NG1-AC-8/*: main() của refresh-bait-gap với bộ tổng hợp tiêm lỗi → exitCode khác 0, stderr nêu «tong-hop-nguoi», parties/party_roles của lượt vẫn commit; với bộ thật, bước chạy sau buocDem (thứ tự gọi ghi lại)"
+    paths: [pipeline/refresh-bait-gap.mjs, pipeline/lib/tong-hop-nguoi.mjs, pipeline/tests/tong-hop-nguoi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ng1_doi_chieu
+    expected: "exit 0 trên DB máy thu, BEGIN READ ONLY, một snapshot REPEATABLE READ: SELECT của 430 và probes/dem-doc-lap.sql FULL JOIN theo party_key cho 0 dòng thiếu hai phía và 0 ô lệch ở mọi cột (số so đúng, numeric so sau round 3); số dòng = số người cuối; phần theo (người, tuần) cũng 0 ô lệch; số dòng bằng count(parties status<>'merged') đếm thẳng; tỉ lệ khoá vai nối được tin ≥ 99,5 %; in bảng nguồn × contact_level × môi giới; thời gian ≤ 60 s. Sau khi áp (hai bảng có): --bang so hai bảng đã ghi với đếm độc lập, 0 ô lệch. Chiều đỏ trong cùng lệnh (--thu-pha): 430 bỏ chuỗi gộp thì thoát 1 nêu cột lệch"
+    paths: [pipeline/sql/430_party_activity_stats.sql, pipeline/lib/tong-hop-nguoi.mjs, _acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
