@@ -6,7 +6,9 @@
 //      (getPublicOffers, ranks, lọc đúng phường, limit 1) và đối chiếu marketName với tên đầy đủ của thị trường tổ tiên theo câu
 //      đếm độc lập; số thẻ có thị trường = tổng số tin của các phường mà loader trả đúng tên. So số tin hiện được ở khu dưới
 //      thị trường của câu đếm độc lập. (Duyệt mọi trang theo offset tốn hàng giờ trên bản chép — đo 01/12.)
-// Đối chứng đỏ trong cùng lệnh: câu đếm toà KHÔNG trim (block_raw <> '') phải lệch ít nhất một ô (có chữ toà toàn dấu cách).
+// Đối chứng đỏ trong cùng lệnh: câu đếm bỏ cửa sổ 30 ngày phải lệch ít nhất một ô (phép so phân biệt được tập hiện công khai).
+// Tin rời tập hiện giữa lúc đếm độc lập và lúc loader đọc (cửa sổ 30 ngày trôi) loại khỏi cả hai phía, in số; quá 1% thì đo lại.
+// (Trim của chữ toà đo ở test E1 — dữ liệu thật 01/12 không có chữ toà toàn dấu cách nên không làm đối chứng được.)
 // Thoát 0 chỉ khi lệch 0 mọi ô, tổng toà > 0 và tổng thẻ có thị trường > 0.
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -39,12 +41,14 @@ async function song<T>(xs: T[], n: number, f: (x: T) => Promise<void>) {
 }
 const coDong = async (id: string) => {
   const d = await offers.getPublicOffer(id)
+  if (!d) roi.add(id)
   return d !== null && body.offerFacts(d).some((f: { label: string }) => f.label === offers.OFFER_BLOCK_LABEL)
 }
-const khongTrim = new Set((await doc.query(`SELECT offer_id FROM sale_offers WHERE block_raw <> ''`)).rows.map((r) => r.offer_id as string))
+const khongCuaSo = (await doc.query(readFileSync(join(import.meta.dirname, "dem-toa.sql"), "utf8").replace("AND o.last_seen >= now() - interval '30 days'", ""))).rows as typeof tap
+const roi = new Set<string>()
 
 const loi: string[] = []
-let tongToa = 0, tongTT = 0, lechKhongTrim = 0
+let tongToa = 0, tongTT = 0, lechKhongCuaSo = 0
 console.log("thị trường | loại | dòng toà (Trang tin) | đếm độc lập | mẫu không toà có dòng | thẻ có thị trường (loader) | đếm độc lập")
 for (const m of THI_TRUONG) {
   for (const k of LOAI) {
@@ -66,11 +70,12 @@ for (const m of THI_TRUONG) {
       else if (rows[0]) loi.push(`${o}: phường ${ward} marketName «${rows[0].marketName}» ≠ «${tenTT.get(m)}»`)
     })
     const kvTT = cua.filter((r) => r.region_type !== "market").length
-    console.log(`${m} | ${k} | ${dongToa} | ${coToa.length} | ${mauSai}/${mau.length} | ${theTT} | ${kvTT}`)
-    if (dongToa !== coToa.length) loi.push(`${o}: dòng toà ${dongToa} ≠ đếm độc lập ${coToa.length}`)
+    const kvToa = coToa.filter((r) => !roi.has(r.offer_id)).length
+    console.log(`${m} | ${k} | ${dongToa} | ${kvToa} | ${mauSai}/${mau.length} | ${theTT} | ${kvTT}`)
+    if (dongToa !== kvToa) loi.push(`${o}: dòng toà ${dongToa} ≠ đếm độc lập ${kvToa}`)
     if (mauSai > 0) loi.push(`${o}: ${mauSai} tin không chữ toà vẫn có dòng toà`)
     if (theTT !== kvTT) loi.push(`${o}: thẻ có thị trường ${theTT} ≠ đếm độc lập ${kvTT}`)
-    if (cua.filter((r) => khongTrim.has(r.offer_id)).length !== coToa.length) lechKhongTrim++
+    if (khongCuaSo.filter((r) => r.market === m && r.kind === k && r.toa !== null).length !== coToa.length) lechKhongCuaSo++
     tongToa += dongToa
     tongTT += theTT
   }
@@ -78,8 +83,10 @@ for (const m of THI_TRUONG) {
 console.log(`TỔNG dòng toà ${tongToa} · thẻ có thị trường ${tongTT}`)
 if (tongToa === 0) loi.push("tổng dòng toà = 0")
 if (tongTT === 0) loi.push("tổng thẻ có thị trường = 0")
-if (lechKhongTrim === 0) loi.push("đối chứng: câu đếm không trim không lệch ô nào — phép so không phân biệt được trim")
-else console.log(`đối chứng đỏ: câu đếm không trim lệch ${lechKhongTrim} ô (đúng kỳ vọng)`)
+console.log(`tin rời tập hiện trong lúc đo: ${roi.size}`)
+if (roi.size > tap.length * 0.01) loi.push(`tin rời tập hiện ${roi.size} > 1% — đo lại`)
+if (lechKhongCuaSo === 0) loi.push("đối chứng: câu đếm bỏ cửa sổ 30 ngày không lệch ô nào — phép so không phân biệt được tập hiện")
+else console.log(`đối chứng đỏ: câu đếm bỏ cửa sổ 30 ngày lệch ${lechKhongCuaSo} ô (đúng kỳ vọng)`)
 
 await doc.end()
 await pool.end()

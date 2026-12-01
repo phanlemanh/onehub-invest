@@ -71,7 +71,7 @@ evals:
     cmd: config:executors.script.vt0_dem_may_thu
     long_running: 20
     paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, _acceptance/ten-du-an-tren-tin/probes/**]
-    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY): mười ô năm thị trường × Bán, Cho thuê, số tin có dòng toà do offerFacts trên dòng loader thật trả bằng câu đếm độc lập probes/dem-toa.sql; số thẻ có tên thị trường bằng số tin không ở cấp thị trường; in bảng và tổng; exit 0 chỉ khi lệch 0 mọi ô và tổng toà > 0. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ trim thì probe báo lệch, thông điệp nêu ô."
+    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY): mười ô năm thị trường × Bán, Cho thuê, số tin có dòng toà do offerFacts trên dòng loader thật trả bằng câu đếm độc lập probes/dem-toa.sql; số thẻ có tên thị trường bằng số tin không ở cấp thị trường; in bảng và tổng; exit 0 chỉ khi lệch 0 mọi ô và tổng toà > 0. Tin rời tập hiện trong lúc đo (cửa sổ 30 ngày trôi) loại khỏi cả hai phía, in số, quá 1% thì đỏ. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ cửa sổ 30 ngày phải lệch ít nhất một ô (dữ liệu thật không có chữ toà toàn dấu cách nên trim đo ở E1)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
