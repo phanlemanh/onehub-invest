@@ -96,6 +96,9 @@ export async function makeFlowSchema(
   // offer_project: bảng rỗng bốn cột trong lược đồ tạm để 600 không đọc view của public. Ca muốn tin khớp toà thì chèn dòng
   // (status = 'gan', muc = 'toa').
   await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_building (offer_id text PRIMARY KEY, status text, muc text, building_key text)`)
+  // ON26: «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 (view offer_unit của 131/138) — bảng rỗng bảy cột như view.
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_unit (offer_id text PRIMARY KEY, status text, muc text, building_key text,
+    stack_key text, floor text, unit_key text)`)
   if (tables.includes("stg_zalo_posts"))
     for (const [id, snap, agent, group, posted, media, files] of POSTS)
       await admin.query(

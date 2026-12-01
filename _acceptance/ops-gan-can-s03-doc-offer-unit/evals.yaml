@@ -1,0 +1,69 @@
+schema_version: 1
+slug: ops-gan-can-s03-doc-offer-unit
+# Lệnh chấm là probes trong hồ sơ (không thêm khoá vào _acceptance/config.yaml). moc.sh chạy pipeline/tests/so-moc-s03.itest.mjs trên cụm
+# dùng một lần (db/db-thu.sh oneinvest_suite_on26_moc --chay-trong), lọc theo mã ca ON26-AC-<n>, đòi đúng số ca đạt đã khai, 0 hỏng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/moc.sh ON26-AC-1
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/refresh-data-flow.mjs, pipeline/lib/than-600.mjs, pipeline/tests/so-moc-s03*]
+    expected: "Lược đồ tạm có BẢNG offer_unit (bảy cột như view 131/138); ma trận viết trước sáu ô, mỗi ô một tin và một lượt làm tươi thật: S03 sống gan/can → unitLinked 1 · gan/truc → 0 · gan/toa → 0 · không dòng → 0 · S03 đã nghỉ gan/can → 0 · S05 gan/can → S03.unitLinked 0. Đo cả sources[S03].unitLinked và sources[S03].deepest.unitLinked cửa sổ all, và chuỗi ngày: hai tin gan/can first_seen ở hai ngày VN khác nhau → days[ngày 1].unitLinked 1, days[ngày 2].unitLinked 1, ngày không tin 0 (giá trị viết trước). Chiều đỏ cùng fixture: đột biến gan_can_link về SELECT NULL … WHERE false → ô gan/can đỏ, thông điệp nêu unitLinked và tên ô; đột biến bỏ «AND muc = 'can'» → ô gan/truc đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/moc.sh ON26-AC-2
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/tests/so-moc-s03*]
+    expected: "Bốn ô viết trước, mỗi ô một tin: đủ định danh (block_raw A1, unit_number 1203) + gan/can → uniqueIdPending 0, deepest.unitLinked 1 · đủ định danh không dòng → uniqueIdPending 1 · định vị cấp dự án + gan/can → deepest.located 0, deepest.unitLinked 1 · định vị cấp dự án không dòng → deepest.located 1 · tin trong cụm hai tin (property_offers) chưa định vị + gan/can → deepest.clustered 0, deepest.unitLinked 1. Chiều đỏ: đột biến bỏ «AND NOT m.unit_linked» ở unique_id_pending → ô thứ nhất đỏ, thông điệp nêu uniqueIdPending; ở deep_located → ô thứ ba đỏ, thông điệp nêu deepest.located."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/moc.sh ON26-AC-3
+    paths: [pipeline/lib/than-600.mjs, pipeline/refresh-data-flow.mjs, pipeline/tests/so-moc-s03*]
+    expected: "Có bảng offer_unit: canKhiCoView trả nguyên văn 600. Đổi tên bảng đi: dòng nối thành CTE rỗng, lượt làm tươi thật xong không lỗi, unitLinked = 0, stderr có một dòng nêu offer_unit. Chiều đỏ: bộ chạy bỏ lời gọi canKhiCoView (đột biến trên văn bản refresh-data-flow nạp lại qua import tạm) → lượt làm tươi lỗi «offer_unit» không tồn tại, ca đỏ nêu canKhiCoView."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/moc.sh ON26-AC-4
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/tests/so-moc-s03*]
+    expected: "Dòng s03-moc-ngay đúng tám khoá (building_linked, building_ranked, ngay, offers_total, project_linked, project_ranked, stack_linked, unit_linked); ma trận AC-1: stack_linked (theo khuyến nghị Hỏi-2; Mạnh chọn lối khác thì ô gan/can đổi thành 0 ở Cổng Phạm vi) ô gan/can 1 · gan/truc 1 · gan/toa 0 · không dòng 0 · đã nghỉ 0 · S05 0; unit_linked chỉ ô gan/can = 1. Các ca SM1-AC-1 «sáu khoá» đổi thành tám khoá và vẫn xanh. Chiều đỏ: đột biến stack_linked chỉ muc = 'truc' → ô gan/can đỏ, thông điệp nêu stack_linked; thêm khoá lạ → ca tám khoá đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/app-moc.sh
+    paths: [app/src/components/ops/data-flow/milestone-trend-data.ts, app/src/components/ops/data-flow/milestone-trend.tsx, app/src/lib/data-flow-queries.ts, app/tests/so-moc-s03.test.tsx, app/tests/dong-chay-cloud.test.tsx, CONTEXT.md]
+    expected: "milestoneTiles trên chuỗi viết trước ba ngày (ngày 1, 2 thiếu stack_linked/unit_linked; ngày 3 có 550/57): sáu ô theo đúng thứ tự, ô Khớp trục value 550, ô Gắn căn value 57, series ngày 1–2 null, delta null, share đúng; bốn ô cũ giữ số. Ca bản tin cũ (ST-moc-khoi-cu): ngày mới nhất cũng thiếu hai khoá → hai ô mới value null và hàm định dạng ô in «—», không «NaN», không «0»; đối chứng dương: khối có khoá thì in số. CONTEXT.md mục Số mốc S03 có nhãn «Khớp trục», «Gắn căn» và hai khoá code. Chiều đỏ: bỏ kiểm khoá vắng ở delta → delta NaN, ca đỏ nêu delta và Khớp trục. Probe chạy test app tĩnh, không DB."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/may-thu.sh
+    paths: [pipeline/sql/600_data_flow.sql]
+    expected: "Trên bản chép dữ liệu thật của riêng lượt (probe dừng mã 2 nếu DATABASE_URL trỏ DB chung oneinvest): in «unitLinked S03 all = X (trước sửa X0) · offer_unit gan/can S03 sống = Y» với X = Y > 0 và X0 = 0; «stack_linked hôm nay = A · offer_unit (theo lựa chọn Hỏi-2) S03 sống = B» với A = B; «unitLinked S03 7d = X7 · offer_unit gan/can có first_seen trong 7 ngày = Y7» với X7 = Y7; khuôn view thật: count(*) = count(DISTINCT offer_id) trên offer_unit, tập status/muc ⊆ {gan/can, gan/truc, gan/toa}, và bảy cột của view (information_schema) trùng bảy cột bảng của fixture test (rút bằng regex từ so-moc-s03.itest.mjs) — lệch thì thoát khác 0 nêu tên cột; «uniqueIdPending S03 all = U (trước sửa U0)» với U < U0. Chiều đỏ: ON26_SQL_DO=1 (600 của merge-base cho cả hai lượt) → X = 0 ≠ Y, thoát khác 0 nêu unitLinked."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/ops/data-flow/**, app/src/lib/data-flow-queries.ts]
+    steps: "app dev chạy từ worktree đang kiểm ở cổng riêng của dãy U1 :3460 (npm --prefix app run dev -- -p 3460 từ gốc worktree; không dùng :3456) với DATABASE_URL trỏ DB của riêng lượt (bản chép dữ liệu thật của E6, tên oneinvest_suite_on26_*) đã chạy lượt làm tươi 600 của nhánh — KHÔNG chạy 600 của nhánh lên DB chung oneinvest; mọi URL là http://localhost:3460. Chạy 'node scripts/dev-ops-account.mjs' để có tài khoản ops thử (mật khẩu ở .claude/ops-test-account.json, không in ra), đăng nhập /login; mở /ops/data-flow, chụp Sankey, lưới mức nhận diện (cột Gắn căn của hàng S03) và biểu đồ số mốc S03. Che email ở thanh bên trên ảnh."
+    expected: "Sankey có nhánh «Gắn căn» với số khác 0 từ S03; cột «Gắn căn» hàng S03 có số khác 0; biểu đồ số mốc có sáu ô, hai ô mới «Khớp trục», «Gắn căn» có số và đúng dòng phụ «Chưa có số hôm trước» (mọi ngày trước ON26 thiếu khoá) — không dấu «+» hay «−», không «NaN»."
+    evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/refresh-data-flow.mjs, pipeline/lib/than-600.mjs]
+    expected: "exit 0; nhánh đổi pipeline/sql/600_data_flow.sql nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép máy thu (gồm ON22-AC-10 chạy push-ops-facts thật, gói khối dataFlow mang hai khoá số mốc mới), `ℹ fail 0`."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
