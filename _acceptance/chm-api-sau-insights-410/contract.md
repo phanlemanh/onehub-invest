@@ -24,8 +24,18 @@ Hàng HT44 (hợp đồng mới từ Cổng Bằng chứng HT20 Ngoài-1). HT20 
   vẫn bắt đột biến (assert.throws «mã dài khác mã ngắn»), ô insights không vào vòng đột biến; và When đổi `insights` trở lại 200
   trong bản chép route (đột biến thử của hàng, chạy trong chính itest ở cả hai trạng thái), Then phép đo ô insights đỏ
   «/v1/markets/:id/insights mã … HTTP 200» và itest in «HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ».
-- AC-3: Given cây sau hàng, When soát tệp đổi so với main, Then chỉ `app/tests/chuyen-huong-ma-thi-truong.itest.tsx` và tệp của hồ
-  sơ này đổi; không tệp nào dưới `_acceptance/chuyen-huong-ma-thi-truong/` và `scripts/chuyen-huong-ma-thi-truong/` đổi.
+- AC-3: Given cây sau hàng, When soát tệp đổi so với `merge-base HEAD origin/main`, Then chỉ các tệp sau đổi:
+  `app/tests/chuyen-huong-ma-thi-truong.itest.tsx`, `_acceptance/chm-api-sau-insights-410/**`, design doc của hàng, dòng
+  `ht44_pham_vi` của `_acceptance/config.yaml`, `PRODUCT-MAP.md`, `LO-TRINH.html`; không tệp nào dưới
+  `_acceptance/chuyen-huong-ma-thi-truong/` và `scripts/chuyen-huong-ma-thi-truong/` đổi.
+
+## Đối chiếu ngưỡng CHẾT («chiều đỏ bị gỡ để cho xanh»)
+
+- Còn nguyên: tám ô có dữ liệu bắt đột biến «bỏ đổi mã» ở trạng thái sau; ô insights vẫn so thân mã dài với mã ngắn
+  (`assert.equal(kD.json, kM.json)`).
+- Thay: đột biến «bỏ đổi mã» trên ô insights không còn nghĩa (đường không đọc mã, trả 410 cố định) → thay bằng đột biến «insights trả
+  khác 410»: ô so `status === 410` nên mọi mã khác (200, 404, 500) đều đỏ; bản chép trả 200 là ca đại diện chạy trong lượt.
+- Không bỏ chiều đỏ nào của tám ô còn lại; ngưỡng CHẾT không xảy ra.
 
 ## Coverage
 
@@ -45,4 +55,5 @@ Hàng HT44 (hợp đồng mới từ Cổng Bằng chứng HT20 Ngoài-1). HT20 
 
 ## Notes
 
-- Nhánh `fix/chm-api-sau-insights-410` cắt từ origin/main 90cb43827.
+- Nhánh `fix/chm-api-sau-insights-410` cắt từ origin/main 90cb43827. Bằng chứng đo trên nhánh; sau gộp, lượt ghim lại của GS chạy
+  `chm_api` trên main (ngưỡng «xanh trên main»).

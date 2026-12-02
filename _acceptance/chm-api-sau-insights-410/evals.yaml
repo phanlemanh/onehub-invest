@@ -7,7 +7,7 @@ evals:
     cmd: config:executors.script.chm_api
     long_running: 40
     paths: [app/tests/chuyen-huong-ma-thi-truong.itest.tsx, data-api/src/routes/**, scripts/chuyen-huong-ma-thi-truong/**]
-    expected: "exit 0; «CHM-AC-8 data-api — ma trận 9 ô (truoc)» và «CHM-AC-7 … (sau)» xanh, soO = 9, dòng «/v1/markets/:id/insights: 410 đã gỡ» ở cả hai trạng thái; đột biến từng tệp route ở trạng thái sau bị bắt"
+    expected: "exit 0; «CHM-AC-8 data-api — ma trận 9 ô (truoc)» và «CHM-AC-7 … (sau)» xanh, soO = 9, ô insights assert status 410 cho mã ngắn và assert thân mã dài bằng thân mã ngắn, dòng «/v1/markets/:id/insights: 410 đã gỡ» ở cả hai trạng thái; đột biến từng tệp route ở trạng thái sau bị bắt"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
