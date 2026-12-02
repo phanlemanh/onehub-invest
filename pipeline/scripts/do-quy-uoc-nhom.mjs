@@ -276,7 +276,7 @@ export function nhapMot(the, toa, chuBai) {
  */
 export async function dungNhap(client, { chiThe = null } = {}) {
   const ctx = await docNguCanh(client);
-  const { posts } = await loadStgPosts(client, "zalo");
+  const { posts } = await loadStgPosts(client, "S03");
   const chuCua = new Map();
   for (const p of posts) {
     if (p.conversation_id == null) continue;
