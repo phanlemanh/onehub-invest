@@ -35,7 +35,7 @@ async function luot(ten, tranS, so, kieu) {
   const t0 = Date.now();
   const taiDau = tai();
   try {
-    const r = await SC.syncOnce({ local: c, exec: SC.execKho, log: () => {}, kho: true, kieu, so });
+    const r = await SC.syncOnce({ local: c, exec: SC.execKho, log: () => {}, kho: true, kieu, so, tranGiay: tranS });   // trần 100 s của lượt thật không cắt phép đo
     const s = (Date.now() - t0) / 1000;
     if (cloudSync() > 0) chong = true;
     const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ");
