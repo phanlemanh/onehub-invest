@@ -28,6 +28,16 @@ async function quaClient<T>(c: pg.Client, fn: () => Promise<T>): Promise<T> {
   m.pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof m.pool.query;
   try { return await fn(); } finally { m.pool.query = goc; }
 }
+/**
+ * Câu cấp dự án/phường (CG10) của một tin phải CÓ — thước đỏ khi tin không có hạng nào (review vòng 1: «khác toa» đúng cả với
+ * undefined). Cấp hợp lệ là du_an hoặc phuong (tin fixture chung phường cg11-a1, nhóm ≥ 10); không bao giờ là toa.
+ */
+type RankDuAn = { level?: string | null; n?: number | null } | null | undefined;
+function kiemCapDuAn<R extends RankDuAn>(rank: R, id: string): asserts rank is NonNullable<R> {
+  assert.ok(rank, `${id}: không có hạng cấp dự án/phường — câu CG10 biến mất`);
+  assert.ok(rank.level === "du_an" || rank.level === "phuong", `${id}: cấp hạng «${rank.level}» không phải du_an/phuong`);
+  assert.ok((rank.n ?? 0) >= 5, `${id}: nhóm so sánh ${rank.n} < 5`);
+}
 const tenToa = (c: pg.Client, bk: string, ten: string) =>
   c.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ten', $2, 'S08', now())`, [bk, ten]);
 
@@ -78,13 +88,28 @@ test("CG11-AC-6 câu hạng cấp toà/phân khu trên trang một căn: năm ti
     assert.equal(cauHangToa(h3, { propertyType: "apartment" }), "Toà và phân khu chưa đủ 10 căn — xem hạng cấp dự án");
     assert.equal(await hang("X-0"), null, "tin không có dòng toà → không có khối toà");
     const duAn = (await m.deals.getDeal("T-0")).deal?.rank;
-    assert.notEqual(duAn?.level, "toa", "câu cấp dự án đọc offer_price_rank, không đọc bảng toà");
+    kiemCapDuAn(duAn, "T-0");
   });
   await m.xep(c, { ...im, tenViewToa: "khong_co_view" });
   const truoc = await quaClient(c, async () => (await m.deals.getDeal("T-0")).deal?.rank);
+  kiemCapDuAn(truoc, "T-0 (không bước 424)");
   await m.xep(c, im);
   const sau = await quaClient(c, async () => (await m.deals.getDeal("T-0")).deal?.rank);
+  kiemCapDuAn(sau, "T-0 (có bước 424)");
   assert.deepEqual(sau, truoc, "câu cấp dự án CG10 của cùng tin không đổi khi có bước 424");
+});
+
+test("CG11-AC-6 đột biến: tin mất hạng cấp dự án thì ca so cấp dự án đỏ", async () => {
+  await c.query("BEGIN");
+  try {
+    const { rowCount } = await c.query(`DELETE FROM offer_price_rank WHERE offer_id = 'T-0'`);
+    assert.equal(rowCount, 1, "fixture phải có đúng một dòng hạng dự án/phường cho T-0");
+    const mat = await quaClient(c, async () => (await m.deals.getDeal("T-0")).deal?.rank);
+    assert.throws(() => kiemCapDuAn(mat, "T-0 (đột biến)"), /không có hạng cấp dự án/, "thước phải đỏ khi tin không có hạng");
+    assert.throws(() => kiemCapDuAn({ level: "toa", n: 14 }, "T-0 (đột biến cấp)"), /không phải du_an\/phuong/);
+  } finally {
+    await c.query("ROLLBACK");
+  }
 });
 
 test("CG11-AC-7 danh sách theo toà, phân khu, dải tầng: mỗi căn một dòng, đếm căn ẩn, khoá lạ, toà chưa có hạng; đột biến lọc tầng đỏ", async () => {
