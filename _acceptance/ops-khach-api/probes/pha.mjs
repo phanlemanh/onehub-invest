@@ -18,7 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const VUNG = ["app/src", "app/tests", "app/package.json", "app/tsconfig.json", "app/eslint-plugin-onehub-ui", "data-api/src", "data-api/package.json", "CONTEXT.md", "pipeline/scripts"];
+const VUNG = ["app/src", "app/tests", "app/package.json", "app/tsconfig.json", "app/next.config.ts", "app/eslint-plugin-onehub-ui", "data-api/src", "data-api/package.json", "CONTEXT.md", "pipeline/scripts"];
 const trangThai = () => execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--untracked-files=all", "--", ...VUNG], { encoding: "utf8" });
 const truoc = trangThai();
 const KH = "app/src/lib/khach-api.ts";

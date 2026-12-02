@@ -28,7 +28,7 @@ export type ApiClientsProps = { mode: "chua-dung" } | { mode: "co"; ds: DanhSach
 const XAC_NHAN: Record<"thu-hoi" | "xoay" | "tat" | "bat", { title: string; mo: string; nut: string }> = {
   "thu-hoi": { title: "Thu hồi khoá?", mo: "Khoá hết tác dụng trong 30 giây; không bật lại được — khách cần khoá mới.", nut: "Thu hồi" },
   xoay: { title: "Xoay khoá?", mo: "Cấp khoá mới ngay; khoá cũ còn dùng 24 giờ rồi hết hạn. Muốn cắt ngay thì thu hồi khoá cũ sau khi xoay.", nut: "Xoay khoá" },
-  tat: { title: "Tắt khách?", mo: "Mọi khoá của khách hết tác dụng trong 30 giây. Bật lại cần owner.", nut: "Tắt khách" },
+  tat: { title: "Tắt khách?", mo: "Mọi khoá của khách hết tác dụng trong 30 giây. Chỉ Chủ sở hữu bật lại được.", nut: "Tắt khách" },
   bat: { title: "Bật lại khách?", mo: "Các khoá còn hạn của khách dùng lại được.", nut: "Bật lại" },
 }
 
@@ -113,7 +113,7 @@ export function ApiClientsView(props: ApiClientsProps) {
             <EmptyMedia variant="icon"><KeyRoundIcon aria-hidden="true" /></EmptyMedia>
             <EmptyTitle>Chưa có khách API nào</EmptyTitle>
             <EmptyDescription>
-              {quyen.capKhoa ? "Thêm khách đầu tiên để cấp khoá gọi API dữ liệu." : "Chỉ owner thêm khách và cấp khoá."}
+              {quyen.capKhoa ? "Thêm khách đầu tiên để cấp khoá gọi API dữ liệu." : "Chỉ Chủ sở hữu thêm khách và cấp khoá."}
             </EmptyDescription>
           </EmptyHeader>
           {nutThem ? <EmptyContent>{nutThem}</EmptyContent> : null}

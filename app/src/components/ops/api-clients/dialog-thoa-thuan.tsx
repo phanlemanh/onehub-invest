@@ -43,7 +43,7 @@ function Form({ khach, pending, onClose, onSubmit }: { khach: KhachHang; pending
     <>
       <DialogHeader>
         <DialogTitle>Sửa thoả thuận</DialogTitle>
-        <DialogDescription>{khach.orgName}: thoả thuận đang hiệu lực đóng lại, dòng mới có hiệu lực ngay; data-api áp trong 30 giây.</DialogDescription>
+        <DialogDescription>{khach.orgName}: thoả thuận đang hiệu lực đóng lại, dòng mới có hiệu lực ngay; API dữ liệu áp dụng trong 30 giây.</DialogDescription>
       </DialogHeader>
       <form
         className="flex flex-col gap-4"

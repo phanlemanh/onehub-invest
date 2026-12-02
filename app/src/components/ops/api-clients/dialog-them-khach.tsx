@@ -63,7 +63,7 @@ export function DialogThemKhach({ open, pending, onClose, onSubmit }: {
               <Input id="ac-ten" value={v.contactName} onChange={(e) => setV({ ...v, contactName: e.target.value })} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="ac-email">Email liên hệ</FieldLabel>
+              <FieldLabel htmlFor="ac-email">Thư điện tử liên hệ</FieldLabel>
               <Input id="ac-email" type="email" value={v.contactEmail} onChange={(e) => setV({ ...v, contactEmail: e.target.value })} />
             </Field>
           </FieldGroup>

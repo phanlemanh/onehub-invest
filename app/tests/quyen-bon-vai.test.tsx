@@ -174,10 +174,12 @@ test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở o
     if (luat.bearer) assert.ok(b.ok && b.actor === "machine:cloud-sync", `${hd} × bearer: phải qua`)
     else assert.ok(!b.ok && b.res.status === 403, `${hd} × bearer: hành động cấm bearer phải 403`)
     const bp = await kiemQuyen(req({ authorization: `Bearer ${TOKEN}`, cookie: nguoi.admin }), hd)
-    if (!CHI_OWNER.includes(hd)) assert.ok(bp.ok && bp.actor.startsWith("user:usr_"), `${hd} × bearer + phiên admin: phải qua bằng phiên`)
+    // Thao tác nhận bearer (ops.read, ingest.push): kiemQuyen xét bearer trước nên người làm ghi là máy, kể cả khi kèm phiên.
+    const aiLam = (a: string) => (luat.bearer ? a === "machine:cloud-sync" : a.startsWith("user:usr_"))
+    if (!CHI_OWNER.includes(hd)) assert.ok(bp.ok && aiLam(bp.actor), `${hd} × bearer + phiên admin: phải qua, đúng người làm`)
     else assert.ok(!bp.ok && bp.res.status === 403, `${hd} × bearer + phiên admin: bearer không được nâng admin thành owner`)
     const bo = await kiemQuyen(req({ authorization: `Bearer ${TOKEN}`, cookie: nguoi.owner }), hd)
-    assert.ok(bo.ok && bo.actor.startsWith("user:usr_"), `${hd} × bearer + phiên owner: phải qua bằng phiên`)
+    assert.ok(bo.ok && aiLam(bo.actor), `${hd} × bearer + phiên owner: phải qua, đúng người làm`)
   }
   }
   await doHet()
