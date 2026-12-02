@@ -8,8 +8,9 @@
 //   xoay-hai-giao-dich — khoá mới của rotate ghi ngoài giao dịch: AC-4 đỏ «PB16 xoay sai».
 //   dem-ca-hom-qua     — lượt dùng không lọc ngày: AC-6 đỏ «PB16 lượt dùng sai».
 //   bearer-mo          — bearer chung nhận issue_key và bỏ chốt «cần một người»: AC-3 đỏ «PB16 quyền sai: bearer issue_key».
+//   trang-mo           — bỏ cổng vai của trang: AC-3 đỏ «PB16 quyền sai: viewer read 200».
 //   bo-thuat-ngu       — bỏ Slug URL `api-clients` khỏi CONTEXT.md: test slug route đỏ gọi tên api-clients.
-// Mỗi ô một dòng JSON; cuối «pha: đủ 7 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp
+// Mỗi ô một dòng JSON; cuối «pha: đủ 8 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp
 // đúng một chỗ → thoát 2.
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -41,6 +42,8 @@ const O = [
   { o: "bearer-mo", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "owner", bearer: true },'],
       [RT, '  if (!q.nguoi) return NextResponse.json({ error: "forbidden" }, { status: 403 });\n', ""]],
     ca: ["PB16-AC-3"], mong: ["PB16 quyền sai: bearer issue_key"] },
+  { o: "trang-mo", sua: [["app/src/app/ops/api-clients/page.tsx", 'if (!user || !coQuyen(user, "api_client.read")) notFound()', 'if (!user) notFound()']],
+    ca: ["PB16-AC-3"], mong: ["PB16 quyền sai: viewer read 200", "PB16 quyền sai: ops read 200"] },
   { o: "bo-thuat-ngu", sua: [["CONTEXT.md", "- Slug URL: `api-clients`\n", ""]], slug: true, mong: ["api-clients"] },
 ];
 

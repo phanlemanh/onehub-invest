@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import pg from "pg"
 
 import { taoNguoi } from "./helpers/phien-thu"
+import { moTrang } from "./helpers/trang-that"
 
 const DB = process.env.DATABASE_URL ?? ""
 if (!/oneinvest_suite_/.test(DB)) throw new Error(`PB16 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${DB.split("/").pop()}»)`)
@@ -22,7 +23,8 @@ delete process.env.VERCEL
 let POST: (typeof import("../src/app/api/v1/ops/api-clients/route"))["POST"]
 let getSourceGroups: (typeof import("../src/app/api/v1/ops/source-groups/route"))["GET"]
 let kh: typeof import("../src/lib/khach-api")
-let coQuyen: (typeof import("../src/lib/ops-access"))["coQuyen"]
+let OpsLayout: (typeof import("../src/app/ops/layout"))["default"]
+let ApiClientsPage: (typeof import("../src/app/ops/api-clients/page"))["default"]
 let pool: (typeof import("../src/lib/db"))["pool"]
 let appKhoa: typeof import("../src/lib/khoa-khach")
 let daKhoa: typeof import("../../data-api/src/lib/khoa-khach")
@@ -47,7 +49,8 @@ before(async () => {
   ;({ POST } = await import("../src/app/api/v1/ops/api-clients/route"))
   ;({ GET: getSourceGroups } = await import("../src/app/api/v1/ops/source-groups/route"))
   kh = await import("../src/lib/khach-api")
-  ;({ coQuyen } = await import("../src/lib/ops-access"))
+  ;({ default: OpsLayout } = await import("../src/app/ops/layout"))
+  ;({ default: ApiClientsPage } = await import("../src/app/ops/api-clients/page"))
   ;({ pool } = await import("../src/lib/db"))
   appKhoa = await import("../src/lib/khoa-khach")
   daKhoa = await import("../../data-api/src/lib/khoa-khach")
@@ -192,8 +195,10 @@ ca("PB16-AC-3 vai × hành động 5 × 8", async () => {
       soO += 1
       const duoc = BAC[vai] >= BAC[TOI_THIEU[hd]]
       if (hd === "read") {
-        const r = coQuyen(vai ? user(vai) : null, "api_client.read")
-        if (r !== duoc) loi.push(`PB16 quyền sai: ${vai || "khong-dang-nhap"} read ${r ? 200 : 404}`)
+        // Layout rồi trang thật, phiên thật: không phiên → sang đăng nhập; viewer, ops qua layout nhưng trang 404; admin, owner 200.
+        const r = await moTrang("/ops/api-clients", vai ? N[vai].cookie : undefined, [async () => OpsLayout({ children: null }), async () => ApiClientsPage()])
+        const mong = duoc ? 200 : vai ? 404 : "đăng nhập"
+        if (r !== mong) loi.push(`PB16 quyền sai: ${vai || "khong-dang-nhap"} read ${r}`)
         continue
       }
       const k = await taoKhach()
