@@ -462,6 +462,8 @@ executors:
     pl43_ac4: "set -o pipefail; cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl43 --chay node --test --test-name-pattern 'PL43-AC-4' scripts/s03-thu-lai-tin-roi-oan.itest.mjs 2>&1 | awk '{print > \"/dev/stderr\"} /^ℹ pass /{p=$3} /^ℹ fail /{f=$3} /^ℹ skipped /{s=$3} END{exit !(p>=1 && f==0 && s==0)}'"
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
+    cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
+    cg19_ac2: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-2 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E2
     # ro-quang-cao-ngoai-so-tin (GT8) — chỉ thêm
     gt8_nhan: "node --test pipeline/scripts/nhan-bai-s03.test.mjs"   # ro-quang-cao-ngoai-so-tin E1, E3
     gt8_nhanh: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_nhanh --chay-trong node --test scripts/nhanh-ro-quang-cao.itest.mjs"   # ro-quang-cao-ngoai-so-tin E6
@@ -1344,6 +1346,9 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    cg19_khop_khoa: "app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts --sau"   # deals-cloud-tai-cham E3 (DB máy thu, chỉ đọc)
+    cg19_do_cloud: "app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts"   # deals-cloud-tai-cham E4 (cloud chỉ đọc)
+    cg19_chi_doc: "test -z \"$(git diff --name-only $(git merge-base HEAD origin/main) -- db/migrations)\" && app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/deals-cloud-tai-cham/probes/do-cloud-sau.ts --chi-doc"   # deals-cloud-tai-cham E5
     # ro-quang-cao-ngoai-so-tin (GT8) — chỉ thêm
     gt8_audit: "node pipeline/scripts/do-nhan-bai-audit.mjs --kiem"   # ro-quang-cao-ngoai-so-tin E2 — tập audit 10/11 ở research-local của máy thu
     gt8_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_db --chay node scripts/do-ro-quang-cao-db.mjs --kiem --ghi-evidence"   # ro-quang-cao-ngoai-so-tin E4, E5
