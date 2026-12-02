@@ -106,7 +106,10 @@ async function gieo(c) {
 async function themTin(c, id) {
   await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, area_id, price_vnd, source)
     VALUES ($1, 'sale', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'vn-a', 1000000000, 'S06')`, [id]);
-  await c.query(`INSERT INTO offer_price_rank (offer_id, kind, run_id) VALUES ($1, 'sale', 'r0')`, [id]);
+  // computed_at cố định: lượt hạng giá thật tính lại trọn bảng một lần nên cả bảng mang MỘT giờ (COT_GIO_CHUNG). Để mặc định now()
+  // thì mỗi INSERT một giờ → lượt tăng dần dừng «cột giờ chung mang hơn một giá trị» (M5 vòng 1: 6/14 ca đỏ cùng lỗi này).
+  await c.query(`INSERT INTO offer_price_rank (offer_id, kind, run_id, computed_at)
+    VALUES ($1, 'sale', 'r0', coalesce((SELECT max(computed_at) FROM offer_price_rank), '2026-12-01T00:00:00Z'))`, [id]);
 }
 
 let GOC = null; // ảnh chụp DB lượt sau khi gieo (template) — mỗi ca dựng lại máy thu từ đây
