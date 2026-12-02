@@ -32,11 +32,7 @@ const DO1 = `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (
 
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
-// Vòng 2 (GS phán 02/12): giữ khoá tư vấn 1460146 để E7 (chép DB) đợi; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo.
-// Khoá nằm ở kết nối riêng, không mở giao dịch nào trong lúc chờ; đo một lần, không chạy lại.
-const khoa = new pg.Client({ connectionString: URL_, application_name: "b1-khoa" });
-await khoa.connect();
-await khoa.query("SELECT pg_advisory_lock(1460146)");
+// Vòng 2: E6 ở model_evals nên chạy sau mọi lệnh khác; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo, đo một lần.
 const batDauCho = Date.now(), taiDau = loadavg()[0];
 while (loadavg()[0] >= 5 && Date.now() - batDauCho < 30 * 60_000) await new Promise((r) => setTimeout(r, 15_000));
 const taiDo = loadavg()[0];
@@ -97,7 +93,6 @@ try {
   if (v.provolatile !== "i" || (hTruoc && sr.h !== hTruoc)) lech.push(`sau ROLLBACK DB máy thu đổi: provolatile '${v.provolatile}', băm ${sr.h} ≠ ${hTruoc}`);
   ra.push(`Sau ROLLBACK, offer_core_complete trên DB máy thu: provolatile '${v.provolatile}'`);
   await c.end().catch(() => {});
-  await khoa.end().catch(() => {});
 }
 const bao = ["# Số chạy thử — áp 146 + 610 + tệp lùi trong một giao dịch lùi trên DB máy thu", "",
   "Lệnh `node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu` (E6).", "", ...ra, "",

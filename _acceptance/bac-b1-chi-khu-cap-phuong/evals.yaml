@@ -54,7 +54,7 @@ evals:
     criterion: AC-7
     executor: script
     layer: backend-effect
-    long_running: 75
+    long_running: 45
     cmd: bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.sh
     paths: [db/migrations/146_*, pipeline/sql/600_data_flow.sql, app/src/lib/data-level.ts, app/src/lib/data-flow-queries.ts, _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben*]
     expected: "Trên bản chép DB máy thu của riêng lượt đã áp 146: với mọi tin S03/S05/S06, offer_core_complete = đoạn COMPLETE của 600 = (levelOf trên phiếu tin ≠ B0); in số tin so và số lệch = 0; tin chỉ tới tỉnh KHÔNG được bên nào tính đủ lõi. Đối chứng: thân 056 cho lệch > 0 ở tin chỉ tới tỉnh."
