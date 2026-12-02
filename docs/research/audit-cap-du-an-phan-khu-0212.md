@@ -547,7 +547,7 @@ Bốn trục, mỗi trục một chiều độc lập:
 - **Trục D, mức sâu nhất biết được** [thước: B1]: xã · dự án · phân khu · toà hay nhà · trục · căn. Đã đo ở B1.
 
 Hình cây hôm nay: 655 dự án b1 (157 có toà, đều là toà S09 chưa có căn), 3 dự án b2 (Ocean Park 2, 3, Smart City), 2 dự án b3
-(Ocean Park 1, Grand Park), 0 dự án b4. Dự án vắt hai xã: 1. Dự án chưa có xã: 170 (nút đề cử S09).
+(Ocean Park 1, Grand Park), 0 dự án b4. Dự án vắt hai xã: 1. Dự án chưa có xã: 170 (nút ứng viên S09).
 
 | # | Ô (A × B) | Đếm hôm nay | Luật phủ | Xếp |
 |---|---|---|---|---|
@@ -609,7 +609,7 @@ Loại căn thấp tầng ở S16 và ứng viên field DD (chốt ở DA12, ch�
 | L5 phân khu trùng tên | Không trái; `ComplexId` là khoá nút | ô 1 | **Giữ** |
 | L6 toà dưới phân khu | Không trái | ô 1 | **Giữ** |
 | L7 phát biểu trỏ đúng nút | Khớp (F3) | ô 1, 16 | **Sửa:** thêm kiểm «phân khu của bài phải thuộc dự án của tin». Hôm nay 7 trong 1.964 tin lệch |
-| L8 nút đề cử không nhận tin | Không liên quan | ô 4, 5 | **Giữ** |
+| L8 nút ứng viên không nhận tin | Không liên quan | ô 4, 5 | **Giữ** |
 | L9 một định nghĩa đếm | Không liên quan | mọi ô | **Giữ** |
 | L10 bản khai ánh xạ cấp | Khớp tinh thần `Lookup`, `RelatedLookup` của DD | trục C | **Sửa:** không lập cơ chế mới; thêm khối «cấp» vào `sources.<S0x>` của `mappings.yaml`, theo bảng 6.4 |
 | **L11 (mới)** gập cây về hai tên của DD | F2 | ô 1, 3 | `SubdivisionName` = dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId` = phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension, khai đủ sáu điều kiện ADR-0011 khi có chỗ xuất. Sửa ADR-0013 §2 |
@@ -634,6 +634,19 @@ Mỗi câu có khuyến nghị điền sẵn. Chốt xong, giám sát ghi ROADMA
    «Ocean Park» thì gắn dự án cha và chỉ có hạng khi cha đủ 10 phiếu.
 
 Không cần Mạnh chốt: L1, L5, L6, L7, L8, L9, L10, L12 và phần sửa L2 về tỉnh. Các luật này đã có căn cứ hoặc chỉ là cách đọc.
+
+### 6.7 Đã chốt
+
+**Mạnh chốt 02/12 lúc 04:26Z, nguyên văn «Theo khuyến nghị»**, cho cả bốn câu ở 6.6. Đã ghi:
+
+- ROADMAP §3 mục 71 (lời, căn cứ, bốn câu, phần không phủ, hàng đề xuất);
+- bảng luật L1–L12 bản đã sửa: `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất;
+- ADR-0013 §2 (gập cây về hai tên của DD), §3 (ghi chú tra `UniversalParcelId`), §9 (cấp vùng ngoài DD);
+- ADR-0016 §2 (thấp tầng), §3 (loại hình, dự án cha), câu 12 của «Luật cho mọi việc sau»;
+- `CONTEXT.md` (Dự án, Phân khu, Tòa nhà) và `AGENTS.md` luật 3.
+
+Lời này **không phủ**: việc tách 25 «toà» trên DB máy thu (Cổng Bằng chứng của DA12), field cho dãy và lô (Cổng Phạm vi của
+DA12), tách `house` thành hai loại (Q7), và mọi ghi trên cloud. Cắt hàng và xếp thứ tự là việc của giám sát.
 
 ## 7. Ngoài phạm vi
 
