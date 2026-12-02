@@ -42,7 +42,7 @@ evals:
     executor: script
     cmd: config:executors.script.gc2_thu_nguoc
     long_running: 30
-    expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu in bảng loại × mức (số thử, tỉ lệ trúng, độ rộng trung vị) và thoát theo ngưỡng chốt ở Cổng Phạm vi, phán theo loại và theo mỗi mức ≥ 30 tin thử, tin có nhóm dưới 5 sau khi giấu lên mức trên, hết mức thì không vào tập thử; ca thuần GC2-AC-6/nguong trong gc2_test: dữ liệu cấy trúng 9/10 → thoát 0 ở ngưỡng 80 %, 7/10 → thoát 1 nêu loại dưới ngưỡng (hai chiều cùng fixture)"
+    expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu in bảng loại × mức (số thử, tỉ lệ trúng, độ rộng trung vị) và thoát theo ngưỡng chốt ở Cổng Phạm vi, phán theo loại và theo mỗi mức ≥ 30 tin thử, tin có nhóm dưới 5 sau khi giấu lên mức trên, hết mức thì không vào tập thử; ca thuần GC2-AC-6/nguong trong gc2_test: dữ liệu cấy trúng 9/10 → thoát 0 ở ngưỡng 80 %, 7/10 → thoát 1 nêu loại dưới ngưỡng (hai chiều cùng fixture) Vế thêm (GS phán (A) 02/12, dòng sổ treo chờ Mạnh phê ở Cổng Bằng chứng): bảng thử ngược in để đọc; lượt ghi chặn ô loại × mức dưới ngưỡng (tin lùi lên mức kế còn đủ mẫu, hết mức thì không dải) và in «ô bị chặn: … trúng/thử»; `--kiem-phat` thoát 0 — mọi ô đang phát đều đạt ngưỡng. Chiều đỏ: ghi `--khong-chan` trên bản chép → `--kiem-phat` thoát 1 nêu ô dưới ngưỡng đang phát."
     paths: [pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/scripts/dien-tich-suy-ra-db.sh]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7

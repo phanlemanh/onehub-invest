@@ -341,3 +341,24 @@ t("GC2-rao-rong: câu dải trả 0 dòng mà còn phát biểu sống → ghiDa
   await assert.rejects(ghiDai(c, { write: true, nMin: 100000 }), /tập dải rỗng mà còn \d+ phát biểu sống/);
   assert.equal(await dem(), truoc, "rào tập rỗng mà vẫn rút");
 });
+
+t("GC2-AC-6/lui-muc: ô sale:toa bị chặn → tin bán mức toà lùi lên phân khu; chặn thêm sale:phan_khu → không dải; tin thuê không đổi", async () => {
+  await ghiDai(c, { write: true });
+  const theo = async () => new Map((await c.query(`SELECT o.offer_id, o.kind, f.rule_id FROM field_assertions f JOIN sale_offers o ON o.offer_id = f.evidence ->> 'offer_id'
+     WHERE f.retracted_at IS NULL AND f.rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows.map((r) => [r.offer_id, r]));
+  const goc = await theo();
+  const banToa = [...goc.values()].filter((r) => r.kind === "sale" && r.rule_id === "dtsr-toa").map((r) => r.offer_id);
+  const thue = [...goc.values()].filter((r) => r.kind === "rent_lt");
+  assert.ok(banToa.length > 0, "tiền đề: cần tin bán có dải mức toà");
+  const r = await ghiDai(c, { write: true, chan: ["sale:toa"] });
+  assert.deepEqual(r.chan.map((x) => x.o), ["sale:toa"]);
+  const a = await theo();
+  assert.equal([...a.values()].filter((x) => x.kind === "sale" && x.rule_id === "dtsr-toa").length, 0, "ô bị chặn mà vẫn phát");
+  assert.ok(banToa.some((id) => a.get(id)?.rule_id === "dtsr-phan-khu"), "không tin bán nào lùi lên phân khu");
+  for (const x of thue) assert.equal(a.get(x.offer_id)?.rule_id, x.rule_id, "tin thuê đổi theo ô bán");
+  await ghiDai(c, { write: true, chan: ["sale:toa", "sale:phan_khu"] });   // rào tập rỗng không bắn vì có ô chặn
+  const b = await theo();
+  assert.ok(banToa.every((id) => !b.has(id) || b.get(id).rule_id === "dtsr-truc"), "chặn cả hai mức mà tin bán vẫn có dải toà/phân khu");
+  await ghiDai(c, { write: true });
+  assert.deepEqual([...(await theo()).keys()].sort(), [...goc.keys()].sort(), "bỏ chặn mà không về như cũ");
+});
