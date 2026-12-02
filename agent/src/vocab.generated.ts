@@ -26,6 +26,7 @@ export const VOCAB = {
   direction_faces: ["east", "west", "south", "north", "northeast", "southeast", "northwest", "southwest"],
   floor_band: ["lower", "middle", "upper"],
   view: ["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"],
+  media_check_result: ["cong_khai", "giay_to", "lo_nguon", "loi_doc", "loi_model", "qua_nho"],
   rent_includes: ["management", "electricity", "water", "internet", "none", "other"],
   price_basis: ["net", "gom_phi", "chua_gom_phi"],
 } as const;
@@ -55,6 +56,7 @@ export type Furnished = (typeof VOCAB.furnished)[number];
 export type DirectionFaces = (typeof VOCAB.direction_faces)[number];
 export type FloorBand = (typeof VOCAB.floor_band)[number];
 export type View = (typeof VOCAB.view)[number];
+export type MediaCheckResult = (typeof VOCAB.media_check_result)[number];
 export type RentIncludes = (typeof VOCAB.rent_includes)[number];
 export type PriceBasis = (typeof VOCAB.price_basis)[number];
 
@@ -82,6 +84,7 @@ export const FURNISHED = { furnished: "furnished", partially: "partially", unfur
 export const DIRECTION_FACES = { east: "east", west: "west", south: "south", north: "north", northeast: "northeast", southeast: "southeast", northwest: "northwest", southwest: "southwest" } as const;
 export const FLOOR_BAND = { lower: "lower", middle: "middle", upper: "upper" } as const;
 export const VIEW = { city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" } as const;
+export const MEDIA_CHECK_RESULT = { cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho" } as const;
 export const RENT_INCLUDES = { management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" } as const;
 export const PRICE_BASIS = { net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" } as const;
 

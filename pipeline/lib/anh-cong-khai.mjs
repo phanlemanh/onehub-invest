@@ -1,0 +1,88 @@
+// anh-cong-khai.mjs — AC1 anh-tin-cong-khai vòng 1: phần thuần của ảnh đầu công khai — ảnh thu nhỏ không siêu dữ liệu, tên tệp và
+// khoá công khai ngẫu nhiên, cổng ảnh bằng model (CHỈ LOẠI — luật 7: model gate kèm audit; đóng khi lỗi).
+// Không đọc DB, không gọi mạng: lời gọi model tiêm vào qua `goiModel` (bản chạy thật: pipeline/anh-cong-khai.mjs → agent).
+import { createHash, randomBytes } from "node:crypto";
+
+import sharp from "sharp";
+
+/** Cạnh dài của ảnh thu nhỏ; ảnh có cạnh ngắn dưới CANH_NGAN_MIN px là `qua_nho`. */
+export const CANH_DAI = 480;
+export const CANH_NGAN_MIN = 200;
+/** Ba model được phép nhận ảnh (Mạnh chốt 06/11, ADR-0007 sửa đổi): Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash. */
+export const MODEL_DUOC_PHEP = Object.freeze(["haiku", "deepseek", "glm"]);
+/** Kết quả của cổng (trục media_check_result). */
+export const KET_QUA = Object.freeze({
+  cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho",
+});
+/** Kết luận không xét lại ở lượt sau; `loi_model` là lỗi tạm nên xét lại. */
+export const KET_LUAN = Object.freeze([KET_QUA.giay_to, KET_QUA.lo_nguon, KET_QUA.qua_nho, KET_QUA.loi_doc]);
+/** Câu hỏi cố định của cổng — thân gửi model chỉ có câu này và ảnh thu nhỏ. */
+export const CAU_HOI_CONG = `Ảnh này sẽ hiện công khai trên thẻ một tin rao bất động sản. Chỉ nhìn ảnh, không đoán. Trả đúng một object JSON trên một dòng:
+{"giay_to": true|false, "lo_nguon": true|false, "quote": "<chữ hay vật nhìn thấy làm căn cứ, ≤ 80 ký tự>"}
+giay_to = ảnh là giấy tờ: sổ đỏ, sổ hồng, hợp đồng, giấy tờ tuỳ thân, giấy có chữ ký hay con dấu, ảnh chụp màn hình tin nhắn.
+lo_nguon = ảnh có logo, tên ứng dụng chat, mạng xã hội hay trang rao, hay đường dẫn web.`;
+
+/** 16 byte ngẫu nhiên base64url (22 ký tự) — không suy được từ tin, nội dung hay URL. */
+export const khoaCongKhai = () => randomBytes(16).toString("base64url");
+/** Tên tệp trong thùng: khoá ngẫu nhiên riêng + «.webp». */
+export const tenTep = () => `${randomBytes(16).toString("base64url")}.webp`;
+export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
+
+/**
+ * Ảnh thu nhỏ WebP, cạnh dài CANH_DAI, giữ tỉ lệ, xoay theo EXIF Orientation rồi bỏ TOÀN BỘ siêu dữ liệu (EXIF, GPS, XMP, ICC —
+ * sharp chỉ giữ khi gọi withMetadata/keepExif/keepIccProfile, ở đây không gọi). Ảnh không đọc được → `loi_doc`; cạnh ngắn dưới
+ * CANH_NGAN_MIN → `qua_nho`.
+ * @param {Buffer} buf
+ * @returns {Promise<{webp: Buffer, width: number, height: number} | {loi: "qua_nho"|"loi_doc"}>}
+ */
+export async function thuNho(buf) {
+  let meta;
+  try {
+    meta = await sharp(buf, { failOn: "error" }).metadata();
+  } catch {
+    return { loi: KET_QUA.loi_doc };
+  }
+  const xoay = (meta.orientation ?? 1) >= 5; // 5–8: ảnh đứng xoay 90°, cạnh đổi chỗ
+  const rong = xoay ? meta.height : meta.width, cao = xoay ? meta.width : meta.height;
+  if (!rong || !cao) return { loi: KET_QUA.loi_doc };
+  if (Math.min(rong, cao) < CANH_NGAN_MIN) return { loi: KET_QUA.qua_nho };
+  try {
+    const { data, info } = await sharp(buf, { failOn: "error" })
+      .rotate()
+      .resize({ width: CANH_DAI, height: CANH_DAI, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 75 })
+      .toBuffer({ resolveWithObject: true });
+    return { webp: data, width: info.width, height: info.height };
+  } catch {
+    return { loi: KET_QUA.loi_doc };
+  }
+}
+
+/** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi; mọi khoá lạ hay kiểu khác → sai khuôn. */
+function dungKhuon(t) {
+  return t !== null && typeof t === "object" && !Array.isArray(t)
+    && Object.keys(t).every((k) => ["giay_to", "lo_nguon", "quote"].includes(k))
+    && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && (t.quote === undefined || typeof t.quote === "string");
+}
+
+/**
+ * Cổng ảnh: hỏi model một câu cố định trên ảnh thu nhỏ. Chỉ «không giấy tờ, không lộ nguồn» ra `cong_khai`; lỗi gọi hay trả sai
+ * khuôn → `loi_model` (đóng khi lỗi, không công khai). Model ngoài ba model được phép bị từ chối TRƯỚC khi gọi.
+ * @param {Buffer} webp ảnh thu nhỏ
+ * @param {{ goiModel: (than: {model: string, cau_hoi: string, anh_webp_base64: string}) => Promise<unknown>, model: string, runId: string }} o
+ * @returns {Promise<{ket_qua: string, lo_nguon: boolean|null, quote: string|null, model: string, run_id: string}>}
+ */
+export async function kiemCong(webp, { goiModel, model, runId }) {
+  if (!MODEL_DUOC_PHEP.includes(model)) throw new Error(`cổng ảnh: model «${model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
+  const dong = (ket_qua, tra = null) => ({ ket_qua, lo_nguon: tra ? tra.lo_nguon : null, quote: tra?.quote ? String(tra.quote).slice(0, 200) : null, model, run_id: runId });
+  let tra;
+  try {
+    tra = await goiModel({ model, cau_hoi: CAU_HOI_CONG, anh_webp_base64: webp.toString("base64") });
+  } catch {
+    return dong(KET_QUA.loi_model);
+  }
+  if (!dungKhuon(tra)) return dong(KET_QUA.loi_model);
+  if (tra.giay_to) return dong(KET_QUA.giay_to, tra);
+  if (tra.lo_nguon) return dong(KET_QUA.lo_nguon, tra);
+  return dong(KET_QUA.cong_khai, tra);
+}

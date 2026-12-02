@@ -26,6 +26,7 @@ export const VOCAB = Object.freeze({
   direction_faces: Object.freeze(["east", "west", "south", "north", "northeast", "southeast", "northwest", "southwest"]),
   floor_band: Object.freeze(["lower", "middle", "upper"]),
   view: Object.freeze(["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"]),
+  media_check_result: Object.freeze(["cong_khai", "giay_to", "lo_nguon", "loi_doc", "loi_model", "qua_nho"]),
   rent_includes: Object.freeze(["management", "electricity", "water", "internet", "none", "other"]),
   price_basis: Object.freeze(["net", "gom_phi", "chua_gom_phi"]),
 });
@@ -54,6 +55,7 @@ export const FURNISHED = Object.freeze({ furnished: "furnished", partially: "par
 export const DIRECTION_FACES = Object.freeze({ east: "east", west: "west", south: "south", north: "north", northeast: "northeast", southeast: "southeast", northwest: "northwest", southwest: "southwest" });
 export const FLOOR_BAND = Object.freeze({ lower: "lower", middle: "middle", upper: "upper" });
 export const VIEW = Object.freeze({ city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" });
+export const MEDIA_CHECK_RESULT = Object.freeze({ cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho" });
 export const RENT_INCLUDES = Object.freeze({ management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" });
 export const PRICE_BASIS = Object.freeze({ net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" });
 
