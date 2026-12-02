@@ -26,6 +26,16 @@ const chay = (k) => new Promise((ok) => {
 // Trạng thái role trên cụm dùng chung (chỉ đọc): role có không, và tập DB còn grant cho nó (bảng, schema, quyền DB).
 const psqlChung = (db, sql) => spawnSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", "-e", "PGOPTIONS=-c default_transaction_read_only=on",
   "one-invest-db", "psql", "-h", "127.0.0.1", "-U", "oneinvest", "-d", db, "-Atc", sql], { encoding: "utf8" });
+// DB của chính lượt: tên DB thử rút từ ba lệnh (db-thu.sh có thể nối hậu tố) — grant ở DB khác trên cụm dùng chung là của lượt
+// khác chạy cùng lúc, không tính (ghim 02/12: E9 đỏ oan vì oneinvest_suite_pipeline_that_<pid> của phiên khác).
+const tenDb = (k) => {
+  const l = lenh(k);
+  // Lệnh gọi thẳng một probe (`node <tệp>.mjs`) thì tên DB thử nằm trong tệp ấy.
+  const tep = l.match(/\b(_acceptance\/[\w./-]+\.mjs)\b/g) ?? [];
+  return [l, ...tep.map((t) => readFileSync(path.join(ROOT, t), "utf8"))].flatMap((x) => x.match(/oneinvest_suite_[a-z0-9_]+/g) ?? []);
+};
+const TIEN_TO = [...new Set(KHOA.flatMap(tenDb))];
+const cuaLuot = (db) => TIEN_TO.some((t) => db === t || db.startsWith(`${t}_`));
 const trangThai = () => {
   const r = psqlChung("postgres", "SELECT count(*) FROM pg_roles WHERE rolname = 'onehub_data_api'");
   if (r.status !== 0) return null;
@@ -34,7 +44,7 @@ const trangThai = () => {
   if (coRole) {
     const ds = psqlChung("postgres", "SELECT datname FROM pg_database WHERE NOT datistemplate AND datallowconn");
     if (ds.status !== 0) return null;
-    for (const db of ds.stdout.split("\n").filter(Boolean)) {
+    for (const db of ds.stdout.split("\n").filter(Boolean).filter(cuaLuot)) {
       const g = psqlChung(db, `SELECT (SELECT count(*) FROM information_schema.role_table_grants WHERE grantee = 'onehub_data_api')
         + (SELECT count(*) FROM pg_namespace n WHERE has_schema_privilege('onehub_data_api', n.oid, 'USAGE') AND n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname <> 'public')
         + (SELECT count(*) FROM pg_policies WHERE 'onehub_data_api' = ANY(roles))`);
@@ -58,10 +68,13 @@ const soSanh = (truoc, sau) => {
   const a = soSanh({ coRole: false, grant: new Set() }, { coRole: true, grant: new Set() });
   const b = soSanh({ coRole: true, grant: new Set(["x"]) }, { coRole: true, grant: new Set(["x", "y"]) });
   const c = soSanh({ coRole: true, grant: new Set(["x"]) }, { coRole: true, grant: new Set(["x"]) });
+  if (!TIEN_TO.length || !cuaLuot(`${TIEN_TO[0]}_123`) || cuaLuot("oneinvest_suite_pipeline_that_85490")) {
+    console.log(`PB13 dong-thoi: lọc DB của lượt sai (tiền tố ${TIEN_TO.join(", ") || "rỗng"})`); process.exit(2);
+  }
   if (a.length !== 1 || !a[0].includes("lượt này tạo") || b.length !== 1 || !b[0].includes(" y") || c.length !== 0) {
     console.log("PB13 dong-thoi: chiều đỏ của phép so trước/sau sai"); process.exit(2);
   }
-  console.log("# chiều đỏ: role mới → đỏ; grant mới ở DB y → đỏ; giữ nguyên → không đỏ");
+  console.log(`# chiều đỏ: role mới → đỏ; grant mới ở DB y → đỏ; giữ nguyên → không đỏ; DB của lượt: ${TIEN_TO.join(", ")}`);
 }
 
 const truoc = trangThai();
