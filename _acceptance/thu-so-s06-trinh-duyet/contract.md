@@ -5,7 +5,7 @@ slug: thu-so-s06-trinh-duyet
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-01T20:21:58Z
 approved_by:

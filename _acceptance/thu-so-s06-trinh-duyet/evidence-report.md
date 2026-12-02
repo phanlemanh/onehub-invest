@@ -8,7 +8,7 @@ verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 895ca45a2d8c9af77d6217c9efd6865574a4d8c9
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: thu-so-s06-trinh-duyet
@@ -37,7 +37,7 @@ riêng. Output thô nằm ở `.acceptance-runs/thu-so-s06-trinh-duyet/r1-202612
 - eval: E1
   run_id: r1-20261202T001907Z
   exit_code: 0
-  verifier: config:executors.test.tss06_test
+  verifier: pipeline/scripts/thu-so-s06.test.mjs
   verified_at: 2026-12-02T00:19:09Z
   output: |
     ✔ 0112-7 chonBinary: mặc định đúng đường cũ; cft/beta theo env; thiếu đường hoặc giá trị sai thì ném
@@ -50,7 +50,7 @@ riêng. Output thô nằm ở `.acceptance-runs/thu-so-s06-trinh-duyet/r1-202612
 - eval: E2
   run_id: r1-20261202T001907Z
   exit_code: 0
-  verifier: config:executors.test.tss06_test
+  verifier: pipeline/scripts/thu-so-s06.test.mjs
   verified_at: 2026-12-02T00:19:09Z
   output: |
     ✔ 0112-7 truyViec: 0 → không HAVING; N → HAVING đúng chỗ, tham số qua $1
@@ -88,7 +88,7 @@ riêng. Output thô nằm ở `.acceptance-runs/thu-so-s06-trinh-duyet/r1-202612
 - eval: E5
   run_id: r1-20261202T001907Z
   exit_code: 0
-  verifier: config:executors.test.tss06_test
+  verifier: pipeline/scripts/thu-so-s06.test.mjs
   verified_at: 2026-12-02T00:19:09Z
   output: |
     ✔ 0112-7 MỞ LẠI soTrinhDuyetCdp: cùng đường (kể cả qua liên kết mềm) → khớp; lệch → không khớp, nêu cả hai đường và bảo đóng instance cũ; không đọc được → không khớp
@@ -110,7 +110,7 @@ riêng. Output thô nằm ở `.acceptance-runs/thu-so-s06-trinh-duyet/r1-202612
 - eval: E6
   run_id: r1-20261202T001907Z
   exit_code: 0
-  verifier: config:executors.test.tss06_test
+  verifier: pipeline/scripts/thu-so-s06.test.mjs
   verified_at: 2026-12-02T00:19:09Z
   output: |
     ✔ 0112-7 MỞ LẠI duongProfile: mặc định <state>/chrome-profile (mọi trình chung như trước); S06_PROFILE_DIR đè; rỗng → mặc định
