@@ -1,0 +1,60 @@
+schema_version: 1
+feature_slug: data-api-truong-vi-tri
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dapi_tvt
+    expected: "exit 0; ca 'API1-AC-1 sáu khoá vị trí theo DD 2.1' ok: kỳ vọng ddField đọc từ pipeline/mappings.yaml lúc chạy cho block_raw, floor_raw, street_raw, stories, frontage_length, project_node_id (6 ô ddField + 6 ô resource + 6 ô type = 18 assert), openapi Listing có đủ sáu khoá. Chiều đỏ trong cùng ca (bản chép mảng khoá): bỏ buildingName → 'API1 hợp đồng thiếu khoá: buildingName'; đổi ddField stories → 'API1 sai ddField: stories (mappings Stories)'"
+    paths: ["data-api/src/contract/listing.ts", "data-api/src/app.ts", "pipeline/mappings.yaml", "data-api/test/truong-vi-tri.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dapi_tvt
+    expected: "exit 0; ca 'API1-AC-2 giá trị sáu trường theo dạng tin' ok: bảng 5 tin (A đủ · B rỗng · C hạng cấp phường · D tên dự án rỗng · E thuê ngắn hạn) × 6 khoá = 30 ô assert viết trước; A subdivisionName 'Dự án Thử API1', stories kiểu integer, frontageLength kiểu number. Chiều đỏ ghim 'API1 sai giá trị <khoá> ở tin <nhãn>' (ca đối chứng: bản phanTu bỏ NULLIF tên rỗng → D đỏ 'API1 sai giá trị subdivisionName ở tin D')"
+    paths: ["data-api/src/routes/listings.ts", "data-api/src/contract/listing.ts", "data-api/test/truong-vi-tri.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dapi_tvt
+    expected: "exit 0; ca 'API1-AC-3 sáu trường ở chi tiết, căn giá tốt, theo dự án' ok: phần tử A ở /v1/listings/<khoá A>, ?minBelowMedianPct=0, ?project=<nút> mang đúng sáu giá trị của AC-2 (18 ô assert)"
+    paths: ["data-api/src/routes/listings.ts", "data-api/test/truong-vi-tri.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.dapi_tvt
+    expected: "exit 0; ca 'API1-AC-4 lược đồ vai cloud' ok: lược đồ chép sale_offers chỉ giữ cột CLOUD_ALLOW.sale_offers (đọc từ pipeline/sync-cloud.mjs, in danh sách cột bị bỏ có latitude, longitude); bốn đường (danh sách, chi tiết, minBelowMedianPct=0, project) 200, bảng 4 × 8 = 32 ô assert (toạ độ null + sáu trường A); ô (i) thiếu offer_price_rank → subdivisionName null; ô (ii) bỏ block_raw → buildingName null; ô (iii) đầy đủ → cloud → đầy đủ trong một tiến trình, toạ độ 21.03 → null → 21.03; đối chứng câu đọc thẳng o.latitude ném 'column … does not exist'; đường ≠ 200 → 'API1 lược đồ cloud gãy: <đường>'"
+    paths: ["data-api/src/routes/listings.ts", "pipeline/sync-cloud.mjs", "data-api/test/truong-vi-tri.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.dapi_tvt
+    expected: "exit 0; ca 'API1-AC-5 lớp L2' ok: lopCuaRoute GET /v1/listings và GET /v1/listings/:listingKey = L2, openapi x-data-layer L2 cho /v1/listings và /v1/listings/{listingKey}, không khoá mới nào khớp /seller|agent|phone|contact|listAgent/i; probe phạm vi (E8) soát route-layers.ts không đổi"
+    paths: ["data-api/src/contract/route-layers.ts", "data-api/src/contract/listing.ts", "data-api/test/truong-vi-tri.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.dapi_tvt_so_that
+    expected: "exit 0; DB oneinvest_may_thu, phiên chỉ đọc; câu P0 VISIBLE và P2-kiểu chép nguyên văn phụ lục audit (không dùng điều kiện của route); dòng '# VISIBLE <n> · API trả <m> · rơi 0'; sáu dòng 'ok <trường>: API∩VISIBLE <n> = audit <n> (cloud 30/11 <số>, hiệu <±d>)'; 'SO THAT PASS'. Chiều đỏ trong cùng probe: phép so lệch một đơn vị → 'API1 đếm lệch buildingName'; bỏ một tin VISIBLE khỏi tập API → 'API1 rơi tin VISIBLE: 1'"
+    paths: ["data-api/src/routes/listings.ts", "_acceptance/data-api-truong-vi-tri/probes/so-that.mts"]
+    long_running: 30
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.dapi_tvt_all
+    expected: "exit 0; mọi tệp test/*.test.ts của data-api xanh trên DB thử, không SKIP; typecheck của data-api exit 0 (suite data_api)"
+    paths: ["data-api/src/routes/**", "data-api/src/contract/**", "data-api/test/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.dapi_tvt_pham_vi
+    expected: "exit 0; 'PHAM VI PASS': tệp đổi chỉ thuộc vùng khai (routes, contract, lib, db, app.ts, test, README, CLAUDE.md của data-api; hồ sơ; khoá dapi_tvt*; design, plan; bản đồ), không db/migrations/**, pipeline/**; route-layers.ts không đổi; mọi paths của evals.yaml thuộc vùng hoặc danh sách chỉ-đọc (pipeline/sync-cloud.mjs, pipeline/mappings.yaml); README liệt sáu khoá mới. Chiều đỏ: cấy db/migrations/x.sql → 'CHIEU DO VUNG'; README bản chép xoá buildingName → 'CHIEU DO README'"
+    paths: ["data-api/src/routes/**", "data-api/src/contract/**", "data-api/README.md", "_acceptance/data-api-truong-vi-tri/probes/pham-vi.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
