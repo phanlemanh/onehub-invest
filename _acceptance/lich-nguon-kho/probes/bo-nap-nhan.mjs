@@ -37,7 +37,7 @@ try {
   // S16
   const gia = join(thu, "ego-gia.sh");
   writeFileSync(gia, '#!/bin/sh\nprintf \'%s\\n\' \'{"source":"s16-mngt","sourceId":"p|u1","kind":"mngt-can-chi-tiet","fetchedAt":"2026-12-01T02:00:00Z","meta":{},"payload":{}}\' \'{"xong":true}\' > "$S16_OUT_JSONL"\nexit 0\n', { mode: 0o755 });
-  Object.assign(process.env, { S16_THU_MUC: thu, S16_EGO_CMD: gia, S16_BASE: "https://base-fake" });
+  Object.assign(process.env, { S16_THU_MUC: thu, S16_EGO_CMD: gia, S16_BASE: "https://base-fake", S16_COOKIE_NAME: "ck-gia" });
   const { s16ThuocTinh } = await import(pathToFileURL(join(GOC, "collector/dist/collectors/s16-thuoc-tinh.js")).href);
   await runCollector({ city, collector: s16ThuocTinh, snapshotRoot: thu, stateDir: thu });
   const d16 = readdirSync(join(thu, "vn")).find((n) => n.startsWith("vn__s16-thuoc-tinh__"));

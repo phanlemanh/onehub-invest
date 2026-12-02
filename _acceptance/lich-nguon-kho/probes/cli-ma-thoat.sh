@@ -12,7 +12,7 @@ printf '#!/bin/sh\nprintf %%s\\\\n %s > "$S16_OUT_JSONL"\nexit $FAKE\n' "'{\"dun
 chmod +x "$F"/*.sh
 chay() { # $1 nguồn, $2 FAKE
   env CONDUCT_WINDOW=off FAKE="$2" S07_STATE_DIR="$F" S07_EGO_CMD="$F/s07.sh" \
-      S16_THU_MUC="$F" S16_BASE=https://base-fake S16_EGO_CMD="$F/s16.sh" \
+      S16_THU_MUC="$F" S16_BASE=https://base-fake S16_COOKIE_NAME=ck-gia S16_EGO_CMD="$F/s16.sh" \
       node "$T/dist/cli.js" collect --city hanoi --source "$1" >/dev/null 2>&1; echo $?; }
 fail=0
 kiem() { local got; got=$(chay "$1" "$2"); if [ "$got" = "$3" ]; then echo "OK $1 FAKE=$2 → $got"; else echo "SAI $1 FAKE=$2 → $got (đòi $3)"; fail=1; fi; }
