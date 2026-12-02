@@ -268,8 +268,9 @@ short_by_win AS (
   GROUP BY w.time_window, w.since_day
 ),
 enrich AS (SELECT /*<<<ENRICH*/count(*) AS n FROM enrichment_proposals WHERE status = 'queued'/*ENRICH>>>*/),
--- SM1: bốn số mốc của S03 trên tin đang rao. Mỗi tin chỉ giữ một dòng hạng ở cấp mịn nhất, nên «hạng cấp dự án» gồm cả phân khu và toà:
--- đếm đúng cap = 'du_an' thì số sẽ tụt đúng ngày hạng cấp toà ra đời.
+-- SM1: bốn số mốc của S03 trên tin đang rao. «Có hạng cấp dự án» đọc offer_price_rank; 420 chỉ ghi cấp du_an và phuong, hạng
+-- cấp toà và phân khu ở bảng riêng 147 (CG11), nên hai vế phan_khu, toa của câu dưới không khớp dòng nào và số không đổi khi CG11
+-- ra đời. Câu đếm giữ như lời AC-2 SM1 đã ký; đổi thành cap = 'du_an' là hàng sau, cần chữ Mạnh (audit 02/12 Đ2).
 moc_hom_nay AS (
   SELECT jsonb_build_object(
            'ngay', (SELECT d FROM today)::text,
