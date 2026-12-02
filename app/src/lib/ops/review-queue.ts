@@ -119,6 +119,7 @@ export const REVIEW_TYPE_LABEL: Record<Exclude<ReviewKind, "other">, string> = {
   entity_match: "Ghép căn",
   agent_output: "Bổ sung tin",
   nguoi: "Người",
+  gom: "Gom tin",
 };
 
 /** Nhãn loại của một thẻ; loại chưa có giao diện → null (badge hiện mã nguyên văn). */
@@ -138,6 +139,7 @@ export const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
   { value: "entity_match", label: "Ghép căn" },
   { value: "agent_output", label: "Bổ sung tin" },
   { value: "nguoi", label: "Người" },
+  { value: "gom", label: "Gom tin" },
   { value: "other", label: "Loại khác" },
 ];
 

@@ -25,6 +25,7 @@ import { ReviewCompare } from "./review/review-compare";
 import { ReviewFullText } from "./review/review-full-text";
 import { ReviewReason } from "./review/review-reason";
 import { ReviewPhotos } from "./review-photos";
+import { GomCard } from "./review-card-gom";
 import { NguoiCard } from "./review-card-nguoi";
 
 export type { ReviewItem } from "@/lib/ops/review-queue";
@@ -200,6 +201,8 @@ export function ReviewCard({ item, media, context, children = stacked }: {
   if (item.item_type === "agent_output") return <AgentOutputCard item={item} media={media} context={context} render={children} />;
   // HD17: thẻ Người dùng loại data_quality + mã `nguoi:` (theo tiền lệ agent_output + `enrich:`).
   if (item.item_type === "data_quality" && item.item_id?.startsWith("nguoi:")) return <NguoiCard item={item} render={children} />;
+  // GT4: thẻ cặp Gom tin — loại data_quality + mã `gom:` (cùng tiền lệ).
+  if (item.item_type === "data_quality" && item.item_id?.startsWith("gom:")) return <GomCard item={item} render={children} />;
   return children({
     body: (
       <p className="text-muted-foreground text-xs">

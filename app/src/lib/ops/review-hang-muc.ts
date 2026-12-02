@@ -42,6 +42,9 @@ const DOI_CHIEU_THU_TU = [
 /** Thẻ Người (HD17): loại `data_quality` mang mã dòng nguồn tiền tố `nguoi:`. */
 export const laTheNguoi = (t: CategoryInput) => t.item_type === "data_quality" && Boolean(t.item_id?.startsWith("nguoi:"));
 
+/** Thẻ cặp Gom tin (GT4 kiem-dinh-gop-trung): loại `data_quality` mang mã `gom:<tuần>:<bài A>|<bài B>`. */
+export const laTheGom = (t: CategoryInput) => t.item_type === "data_quality" && Boolean(t.item_id?.startsWith("gom:"));
+
 /** Một hạng mục cho một thẻ — điều kiện đầu khớp thắng (bảng §3.1 của thiết kế OD1). */
 export function reviewCategory(t: CategoryInput): ReviewCategory {
   if (t.item_type === "entity_match") return "unit_match";
@@ -57,10 +60,11 @@ export function reviewCategory(t: CategoryInput): ReviewCategory {
 }
 
 /** Loại thẻ để hiện nhãn và lọc: như `item_type` nhưng thẻ Người tách riêng. */
-export type ReviewKind = "entity_match" | "agent_output" | "nguoi" | "other";
+export type ReviewKind = "entity_match" | "agent_output" | "nguoi" | "gom" | "other";
 
 export function reviewKind(t: CategoryInput): ReviewKind {
   if (t.item_type === "entity_match" || t.item_type === "agent_output") return t.item_type;
+  if (laTheGom(t)) return "gom";
   return laTheNguoi(t) ? "nguoi" : "other";
 }
 
@@ -79,6 +83,7 @@ const NHAN_DAP_AN: Record<ReviewKind | "doi_chieu", Record<string, string>> = {
   agent_output: { approved: "Đã áp", rejected: "Đã bỏ", deferred: "Để sau" },
   doi_chieu: { approved: "Đã ghi", rejected: "Đã bỏ", deferred: "Để sau" },
   nguoi: { approved: "Đã gộp", rejected: "Giữ tách", deferred: "Hoãn" },
+  gom: { approved: "Cùng căn", rejected: "Khác căn", deferred: "Không biết" },
   other: { approved: "Đã duyệt", rejected: "Từ chối", deferred: "Hoãn" },
 };
 
