@@ -145,11 +145,11 @@ export type HangGia = {
   bedroomsGroup: number | null;
   reason: string | null;
   metric: string | null; // gia-m2 | gia-thang-pn
-  /** Cấp của nhóm so sánh (CG10): phuong | du_an; null ở dữ liệu CG9 cũ không mang cột. */
+  /** Cấp của nhóm so sánh: phuong | du_an (CG10) | toa | phan_khu (CG11); null ở dữ liệu CG9 cũ không mang cột. */
   level?: string | null;
   /** Nút của nhóm: area_id (phường) hay asset_nodes.id (dự án). */
   node?: string | null;
-  /** Tên dự án khi level = du_an (asset_nodes.name). */
+  /** Tên nút: dự án khi level = du_an (asset_nodes.name); toà, phân khu do `getDealsToa` gắn (CG11). */
   nodeName?: string | null;
 };
 
@@ -244,12 +244,21 @@ export function thuocCua(t: string | null | undefined): string {
   return nhan ? `thước ${nhan.toLowerCase()} cùng phường` : "thước phường";
 }
 
+/** Cụm «cùng …» của nhóm so sánh theo cấp: dự án (CG10), toà hay phân khu (CG11, tên do bên đọc gắn vào `nodeName`), còn lại phường. */
+function noiNhom(r: Pick<HangGia, "level" | "nodeName">): string {
+  const ten = r.nodeName?.trim();
+  if (r.level === "du_an") return `cùng dự án ${ten || "này"}`;
+  if (r.level === "toa") return `cùng toà ${ten || "này"}`;
+  if (r.level === "phan_khu") return `cùng phân khu ${ten || "này"}`;
+  return "cùng phường";
+}
+
 /** Câu chứng minh của hạng giá (CG9): so với bao nhiêu căn, cùng nhóm nào, thấp hơn trung vị bao nhiêu, nhãn gì. */
 export function cauHang(d: Pick<DealChiTiet, "propertyType"> & { rank?: HangGia | null }): string | null {
   const r = d.rank;
   if (!r || r.n === null || r.below === null) return null;
   const loai = loaiHinh(d.propertyType ?? null);
-  const noi = r.level === "du_an" ? `cùng dự án ${r.nodeName?.trim() || "này"}` : "cùng phường";
+  const noi = noiNhom(r);
   const nhom = `So với ${fmtInt(r.n)} căn ${noi}, cùng loại${loai ? ` (${loai.toLowerCase()})` : ""}${r.bedroomsGroup !== null ? `, cùng ${r.bedroomsGroup}PN` : ""}`;
   const theo = r.metric === "gia-thang-pn" ? ", theo giá thuê tháng" : "";
   if (r.below < 0) return `${nhom}${theo}: đắt hơn trung vị ${soPct(r.below)}%.`;
@@ -284,8 +293,9 @@ export function chuNhanTat(t: Pick<TrangThaiSuyRa, "doDungPct">): string {
 /** Dải m² suy ra (CG10): «≈ a–b m² · suy ra», a, b = p10, p90 làm tròn. */
 export const chuDaiM2 = (d: { p10: number; p90: number }): string => `≈ ${Math.round(d.p10)}–${Math.round(d.p90)} m² · suy ra`;
 
-/** Nhãn dòng thước trên trang: thước dự án khi nhóm so sánh là dự án (CG10), không thì thước phường. */
-export const nhanThuoc = (d: Pick<DealChiTiet, "rank">): string => (d.rank?.level === "du_an" ? "Thước dự án" : "Thước phường");
+/** Nhãn dòng thước trên trang theo cấp nhóm so sánh: dự án (CG10), toà, phân khu (CG11), còn lại phường. */
+const NHAN_THUOC: Record<string, string> = { du_an: "Thước dự án", toa: "Thước toà", phan_khu: "Thước phân khu" };
+export const nhanThuoc = (d: Pick<DealChiTiet, "rank">): string => NHAN_THUOC[d.rank?.level ?? ""] ?? "Thước phường";
 
 /** Câu chứng minh: rẻ hơn thước bao nhiêu và đứng đâu so với ngưỡng. */
 export function cauChungMinh(d: DealChiTiet): string | null {

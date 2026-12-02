@@ -107,7 +107,9 @@ export async function getDealsToa({ building = null, subzone = null, floor = nul
   const ten = (bk ? t?.ten_toa : t?.ten_pk) ?? (bk ?? pk);
   const { rows, mayThu } = await truyVan(dealsToaSql,
     [bk ? "toa" : "phan_khu", bk ?? pk, floor?.tu ?? null, floor?.den ?? null, SO_CAN_DU_AN]);
-  const xong = await hoanTat(await ganMatBang(rows.map(toDealRow)), mayThu);
+  // Tên nút của nhóm so sánh cho câu «So với N căn cùng toà/phân khu …» và nhãn thước (AC-6): danh sách chỉ có một nút.
+  const tenNut = String(ten);
+  const xong = await hoanTat(await ganMatBang(rows.map(toDealRow).map((d) => (d.rank ? { ...d, rank: { ...d.rank, nodeName: tenNut } } : d))), mayThu);
   let anVi = 0;
   if (floor) {
     // Đếm căn ẩn vì chưa rõ tầng trên cùng tập gom như danh sách — cả khi dải tầng không còn căn nào.

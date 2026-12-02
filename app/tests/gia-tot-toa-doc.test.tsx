@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type pg from "pg";
 
-import { cauHangToa, parseFloor } from "../src/lib/deals-chi-tiet";
+import { cauChungMinh, cauHangToa, nhanThuoc, parseFloor } from "../src/lib/deals-chi-tiet";
 
 const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href);
 process.env.DATABASE_URL ??= process.env.CI ? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" : "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_cg11_doc_khong_dung";
@@ -120,6 +120,11 @@ test("CG11-AC-7 danh sách theo toà, phân khu, dải tầng: mỗi căn một 
     assert.equal(toa.rows.length, 14 + 10, "13 căn bán + căn hai tin + 10 căn thuê, mỗi căn một dòng");
     assert.ok(toa.rows.every((r) => r.rank?.level === "toa" && r.rank?.node === T.bk), "chỉ dòng cap = toa của toà ấy");
     assert.equal(toa.rows.find((r) => r.offerId === "T-4" || r.offerId === "T-4b")?.soTin, 2, "căn hai tin ra soTin = 2");
+    // AC-6 trên danh sách: câu và nhãn thước của hàng cấp toà nêu toà, không nêu phường (S4 r2 M5 chấm-1).
+    const cauToa = toa.rows.map((r) => cauChungMinh(r) ?? "");
+    assert.ok(cauToa.every((x) => x.startsWith("So với ") && x.includes("căn cùng toà S1.05")), "hàng cấp toà: «So với N căn cùng toà S1.05»");
+    assert.ok(cauToa.every((x) => !x.includes("cùng phường")), "hàng cấp toà không còn «cùng phường»");
+    assert.ok(toa.rows.every((r) => nhanThuoc(r) === "Thước toà"), "hàng cấp toà: nhãn «Thước toà», không «Thước phường»");
     const pct = toa.rows.map((r) => r.rank?.pct ?? 0);
     assert.deepEqual(pct, [...pct].sort((a, b) => a - b), "xếp theo hạng phần trăm tăng dần");
     const tang = await m.deals.getDealsToa({ building: T.bk, floor: { tu: 10, den: 20 } });
@@ -128,6 +133,8 @@ test("CG11-AC-7 danh sách theo toà, phân khu, dải tầng: mỗi căn một 
     const pk = await m.deals.getDealsToa({ subzone: String(K) });
     assert.equal(pk.ten, "Phân khu Sáu");
     assert.deepEqual(pk.rows.map((r) => r.offerId).sort(), ["T2-0", "T2-1", "T2-2"], "chỉ dòng cap = phan_khu của phân khu");
+    assert.ok(pk.rows.every((r) => (cauChungMinh(r) ?? "").includes("căn cùng phân khu Phân khu Sáu")), "hàng cấp phân khu: «cùng phân khu <tên>»");
+    assert.ok(pk.rows.every((r) => nhanThuoc(r) === "Thước phân khu"), "hàng cấp phân khu: nhãn «Thước phân khu»");
     const chuaCo = await m.deals.getDealsToa({ building: T0.bk });
     assert.equal(chuaCo.ten, "S1.09");
     assert.equal(chuaCo.rows.length, 0, "toà có thật chưa có hạng → rỗng mang tên toà");

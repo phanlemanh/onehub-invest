@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 476368999de2a4b4fad307ffa9c40918a2c2f699
-human_signoff: Mạnh 2026-12-02
+human_signoff:
 ---
 
 # Evidence Report: gia-tot-cap-toa
