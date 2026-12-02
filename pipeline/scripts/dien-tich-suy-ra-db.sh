@@ -59,9 +59,18 @@ fi
 # Băm theo khoá: mỗi dòng một khoá → md5 của chuỗi xếp theo khoá. Cột giờ chung của offer_price_rank bỏ ra.
 BAM="SELECT 'sale_offers.area_m2,price_perm2', md5(coalesce(string_agg(offer_id || ':' || coalesce(area_m2::text,'-') || ':' || coalesce(price_perm2::text,'-'), ',' ORDER BY offer_id), '')) FROM sale_offers
 UNION ALL SELECT 'offer_price_rank', md5(coalesce(string_agg((to_jsonb(r) - 'computed_at' - 'run_id')::text, ',' ORDER BY (to_jsonb(r) - 'computed_at' - 'run_id')::text), '')) FROM offer_price_rank r
-UNION ALL SELECT 'project_area_band', CASE WHEN to_regclass('project_area_band') IS NULL THEN 'vang' ELSE (SELECT md5(coalesce(string_agg(to_jsonb(x)::text, ',' ORDER BY to_jsonb(x)::text), '')) FROM project_area_band x) END
-UNION ALL SELECT 'offer_inferred_price_range', CASE WHEN to_regclass('offer_inferred_price_range') IS NULL THEN 'vang' ELSE (SELECT md5(coalesce(string_agg(to_jsonb(x)::text, ',' ORDER BY to_jsonb(x)::text), '')) FROM offer_inferred_price_range x) END
 UNION ALL SELECT 'sale_offer_records (trừ field_provenance)', md5(coalesce(string_agg((to_jsonb(r) - 'field_provenance')::text, ',' ORDER BY r.offer_id), '')) FROM sale_offer_records r"
+# Bảng/view của CG16 (121) có thể vắng trên bản chép (DB chưa áp 121): Postgres parse cả nhánh CASE nên không chặn được trong một
+# câu — dò to_regclass trước, bảng vắng thì nhóm mang chữ «vang» (vòng 1 GC2, E3/E6 đỏ trên M5).
+for bang in project_area_band offer_inferred_price_range; do
+  if [ "$(sql "SELECT to_regclass('$bang') IS NOT NULL")" = t ]; then
+    BAM="$BAM
+UNION ALL SELECT '$bang', md5(coalesce(string_agg(to_jsonb(x)::text, ',' ORDER BY to_jsonb(x)::text), '')) FROM $bang x"
+  else
+    BAM="$BAM
+UNION ALL SELECT '$bang', 'vang'"
+  fi
+done
 TRUOC=$(sql "$BAM")
 (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --write)
 DUOC=$(sql "SELECT count(DISTINCT evidence ->> 'offer_id') FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%'")

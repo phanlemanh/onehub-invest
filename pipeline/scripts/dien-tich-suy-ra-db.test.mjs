@@ -23,3 +23,10 @@ test("GC2-db/che-do-la: chế độ lạ thoát 2", () => {
   assert.equal(r.status, 2);
   assert.match(r.stdout, /chế độ lạ «la»/);
 });
+
+test("GC2-db/bang-vang: phép băm không đặt bảng có thể vắng (121) trong nhánh CASE — Postgres parse cả nhánh, bản chép chưa áp 121 thì lỗi", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sh = readFileSync(SH, "utf8");
+  assert.doesNotMatch(sh, /CASE WHEN to_regclass/, "còn chặn bảng vắng bằng CASE trong một câu");
+  for (const b of ["project_area_band", "offer_inferred_price_range"]) assert.match(sh, new RegExp(`for bang in [^\\n]*${b}`), `${b} chưa dò riêng`);
+});
