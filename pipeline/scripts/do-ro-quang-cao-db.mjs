@@ -25,7 +25,9 @@ const HERE = import.meta.dirname;
 const GOC = join(HERE, "../..");
 export const GOC_CAT = "2fedfce9e";
 const DB_URL = process.env.DATABASE_URL ?? "";
-const TEP_CHAY_THU = join(GOC, "_acceptance/ro-quang-cao-ngoai-so-tin/evidence/chay-thu.md");
+// Số chạy thử ghi ra thư mục chạy, KHÔNG vào evidence/ của hồ sơ đã ký (Mạnh 02/12: «Đồng ý cho E4 ghi ra .acceptance-runs»):
+// evidence/chay-thu.md là bản đã ký ở Cổng Bằng chứng, giữ nguyên; lượt ghim lại không được chạm cây hồ sơ đã ký.
+const TEP_CHAY_THU = join(GOC, ".acceptance-runs/ro-quang-cao-ngoai-so-tin/chay-thu.md");
 const TEP_MAU = join(GOC, ".acceptance-runs/ro-quang-cao-ngoai-so-tin/mau-roi-kho.md");
 const in_ = (...a) => process.stdout.write(`${a.join(" ")}\n`);
 const loi = (ma, m) => Object.assign(new Error(m), { maThoat: ma });

@@ -25,7 +25,7 @@ evals:
     cmd: config:executors.script.gt8_db
     long_running: 120
     paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-ro-quang-cao-db.mjs", "app/src/lib/offers-public.ts", "pipeline/sql/420_price_rank.sql"]
-    expected: "Hai bản chép giống nhau của DB máy thu (db-thu --chay, chỉ DB oneinvest_*; DB chung thoát 2): nền chạy transform-zalo + 420 của main (mã main tiêm qua git show vào thư mục tạm), nhánh chạy của nhánh. Đối chứng trên nền: tin mang nhãn ro/quang-cao > 0 và tin mang nhãn tim > 0. Trên nhánh: tin S03 sống mang nhãn ro/quang-cao = 0, qua VISIBLE = 0, trong offer_price_rank = 0. In và ghi evidence/chay-thu.md (--ghi-evidence) số chạy thử = hiệu nhánh trừ nền, tách theo ro, quang-cao, tim. Chiều đỏ: --doi-chung bỏ bước nhãn ở bản nhánh thì thước thoát 1 «CON TIN RO»."
+    expected: "Hai bản chép giống nhau của DB máy thu (db-thu --chay, chỉ DB oneinvest_*; DB chung thoát 2): nền chạy transform-zalo + 420 của main (mã main tiêm qua git show vào thư mục tạm), nhánh chạy của nhánh. Đối chứng trên nền: tin mang nhãn ro/quang-cao > 0 và tin mang nhãn tim > 0. Trên nhánh: tin S03 sống mang nhãn ro/quang-cao = 0, qua VISIBLE = 0, trong offer_price_rank = 0. In và ghi .acceptance-runs/ro-quang-cao-ngoai-so-tin/chay-thu.md (--ghi-evidence; evidence/chay-thu.md đã ký giữ nguyên — Mạnh 02/12) số chạy thử = hiệu nhánh trừ nền, tách theo ro, quang-cao, tim. Chiều đỏ: --doi-chung bỏ bước nhãn ở bản nhánh thì thước thoát 1 «CON TIN RO»."
   - id: E5
     criterion: AC-5
     executor: script
