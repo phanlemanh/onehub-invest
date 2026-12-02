@@ -7,7 +7,7 @@ reason:
 verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 895ca45a2d8c9af77d6217c9efd6865574a4d8c9
+verified_commit: 1c477038926f6e30b235f911a100e61bf860381e
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -153,3 +153,7 @@ none — eval tất định, mỗi lệnh chạy một lần trên HEAD (và m�
 ## Iterations
 
 Round 1: 6/6 eval đạt trên `895ca45a2`. Hai phản chứng của AC-5 bị bắt. Ngoài hợp đồng có 1 mục tài liệu nhỏ. PASS.
+
+### Re-pin lần 1 — 2026-12-02, do gộp main mới vào nhánh #650; E4 soát tệp máy sinh theo mảnh
+run_id: repin-20261202T191608Z-12818
+sha: 1c477038926f6e30b235f911a100e61bf860381e · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
