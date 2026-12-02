@@ -15,6 +15,7 @@ import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./contrac
 import { auth } from "./middleware/auth.js";
 import { routeLayer } from "./middleware/route-layer.js";
 import { layerGrant } from "./middleware/layer-grant.js";
+import { quota } from "./middleware/quota.js";
 import { DATA_LAYERS, lopCuaPathOpenapi } from "./contract/route-layers.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -35,6 +36,8 @@ app.use("*", auth);
 app.use("*", routeLayer);
 // PB14: lớp của đường không nằm trong thoả thuận của khoá → 403 LAYER_NOT_GRANTED. Sau routeLayer.
 app.use("*", layerGrant);
+// PB15: hạn mức lượt gọi mỗi ngày của khách (429 + Retry-After tới 0h giờ VN). Sau layerGrant — chỉ đếm lời gọi được phục vụ.
+app.use("*", quota);
 
 app.onError(errorHandler);
 
