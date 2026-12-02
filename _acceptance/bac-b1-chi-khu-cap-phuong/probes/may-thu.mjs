@@ -33,13 +33,14 @@ const DO1 = `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
 const ra = [], lech = [];
+let hTruoc;
 const gio = async (sql) => { const t = performance.now(); await c.query(sql); return performance.now() - t; };
 const trungVi = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 try {
   await c.query("BEGIN");
   await c.query("SET LOCAL lock_timeout = '5s'");
   await c.query("SET LOCAL statement_timeout = '10min'");
-  const hTruoc = (await c.query(DINH)).rows[0].h;
+  hTruoc = (await c.query(DINH)).rows[0].h;
   const bang = (await c.query(DOC_LAP)).rows;
   const duCu = Object.fromEntries((await c.query(DU_LOI)).rows.map((r) => [r.source, r.n]));
   const bacCu = Object.fromEntries((await c.query(BAC)).rows.map((r) => [r.data_level, r.n]));
@@ -60,6 +61,9 @@ try {
   for (const s of Object.keys(duCu)) if ((duMoi[s] ?? 0) !== (mong[s] ?? 0)) lech.push(`đủ lõi ${s}: hàm ${duMoi[s]} · đếm độc lập ${mong[s] ?? 0}`);
   const veB0 = (bacMoi.B0 ?? 0) - (bacCu.B0 ?? 0);
   const roi = Object.entries(duCu).reduce((s, [k, v]) => s + v - (duMoi[k] ?? 0), 0);
+  const roiDocLap = Object.entries(duCu).reduce((s, [k, v]) => s + v - (mong[k] ?? 0), 0);
+  if (veB0 !== roiDocLap) lech.push(`đơn vị về B0 ${veB0} khác đếm độc lập ${roiDocLap}`);
+  for (const s of ["S05", "S06"]) if ((duMoi[s] ?? 0) !== (duCu[s] ?? 0)) lech.push(`${s} đổi số: ${duCu[s]} → ${duMoi[s]}`);
   await c.query(LUI);
   const hSau = (await c.query(DINH)).rows[0].h;
   if (hSau !== hTruoc) lech.push(`định nghĩa sau tệp lùi khác trước khi áp (${hTruoc} → ${hSau})`);
@@ -80,6 +84,8 @@ try {
 } finally {
   await c.query("ROLLBACK").catch(() => {});
   const { rows: [v] } = await c.query("SELECT provolatile FROM pg_proc WHERE proname = 'offer_core_complete'");
+  const { rows: [sr] } = await c.query(DINH);
+  if (v.provolatile !== "i" || (hTruoc && sr.h !== hTruoc)) lech.push(`sau ROLLBACK DB máy thu đổi: provolatile '${v.provolatile}', băm ${sr.h} ≠ ${hTruoc}`);
   ra.push(`Sau ROLLBACK, offer_core_complete trên DB máy thu: provolatile '${v.provolatile}'`);
   await c.end().catch(() => {});
 }
