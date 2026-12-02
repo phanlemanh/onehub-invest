@@ -223,6 +223,11 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   ảnh, chữ bài, tên, nhóm, số, toà, tầng, số căn, số nhà. Ngưỡng 5, 35, 50 và 45 ngày ở `lib/deals-chi-tiet.ts`, dùng chung cho SQL và chữ trên trang. Không migration, không thu thêm.
 - Sửa ba lỗi của Căn giá tốt (`_acceptance/can-gia-tot-sua-ba-loi`, Mạnh ký 04/11): chữ giữ chỗ `unknown` không còn hiện như tên ở `/ops/deals` và ở trang Bán, Cho thuê công khai (`lib/ten-tin.ts`, thẻ hiện «Chưa có tên», `unknown` không tính khi đếm tài khoản nhiều tên); căn đắt hơn thước ghi đúng lý do «Đắt hơn thước phường <số>%, không phải căn giá tốt»; crumb «Căn giá tốt» chỉ mang `?can=` khi căn còn trong kết quả `getDeals()`, nên không quay lại chính trang. Không migration, không đổi bố cục.
 - Bảng hạng giá (CG9, `_acceptance/bang-hang-gia-m2`, 14/11): migration 104 `offer_price_rank` — một dòng mỗi tin đang rao, bán và thuê, P1 và P2; `pipeline/xep-hang-gia.mjs` chạy `sql/420_price_rank.sql` sau bước định vị ở ba job đêm (mỗi căn một phiếu; phường × loại × bán/thuê, ± số phòng ngủ khi đủ 10; thuê thiếu m² so giá tháng cùng PN; ≥10 phiếu nhãn «Rẻ trong phường», 5–9 chỉ số, <5 không chấm; rẻ quá 35% mang «Cần xác minh», vẫn hiện). `/ops/deals` (cả S06), `/api/v1/deals`, `/v1/deals` (tham số `kind`, khối `rank`) đọc bảng; bảng chưa có hay rỗng thì lùi về thước CG8. Sync cloud chép bảng, cloud chưa áp DDL (`docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql`) thì bỏ qua một dòng. Áp 104 lên máy thu và cloud là lời riêng của Mạnh.
+- Khu vực S03 không trái tỉnh dự án (DV5, `_acceptance/phuong-khong-trai-du-an`, 30/11, chờ Cổng Bằng chứng): migration 143
+  thêm `resolve_offer_area_trai_tinh`, chèn trước lời gọi 099/102 trong `resolve_offer_fields` — tin S03 một dự án mà tỉnh của khu
+  vực ngoài tỉnh dự án nhận phường kế thừa (đúng một), hay tỉnh dự án (dự án trọn một tỉnh), hay trống; nhãn `nguon
+  du-an-trai-tinh`, `ly_do trai-tinh-du-an`, `goc` giữ G. Kiểm `s03-phuong-trai-du-an` ở 450. Chạy thử trên bản chép máy thu:
+  28 → 0 (20 đổi phường, 8 về tỉnh). Áp máy thu sau gộp theo `ap-may-thu/` (chưa áp).
 - DATA-CONTRACT v1–2: importer nhận cả hai; ảnh Zalo N1 (`meta.mediaFiles`) →
   `stg_zalo_posts.media_files` (migration 035, PII tầng A — chỉ local, test
   `pipeline/sync-pii.test.mjs` gác FILL).
@@ -874,6 +879,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     «Gộp nhanh #457 và #456». Đường găng nhịp 1 (MN1): nguồn «dự án của tin» mọi nguồn + ô Định vị (hàng `du-an-cua-tin-len-dinh-vi`,
     migration 105) → CG10 xếp hạng cấp dự án + lọc dự án trên `/ops/deals` (một lát). Hàng ngoài đường găng tạm dừng tới khi MN1
     xong, trừ cảnh báo vận hành (VH1).
+    **Sửa 19/11 (CG16, Mạnh «Duyệt cả hai», «Tính, có nhãn riêng», Cổng Phạm vi 19/11):** nhãn «Giá tốt · suy ra» là **ngoại lệ có
+    tên** của câu «không dùng để chia giá khi chấm giá tốt». Tin thiếu m² (căn hộ, một dự án, có PN) có «Khoảng giá/m²» = giá ÷
+    [p90, p10] của dải dự án × PN, ghi riêng ở bảng `offer_inferred_price_range` (migration 121, bước `pipeline/sql/425`, chỉ máy
+    thu); tin bán mang nhãn khi đầu đắt của khoảng đạt ngưỡng Căn giá tốt của nhóm dự án × PN dựng từ m² thật, tự tắt khi kiểm
+    ngược mỗi lượt dưới 90% hay dưới 30 tin gắn (sổ `inferred_label_backtest`). Dải **vẫn không** vào thước, hạng phần trăm,
+    `offer_price_rank`, `area_m2`, lọc diện tích hay API `/v1/deals`. Cổng Invest và đồng bộ dải lên cloud đi theo hàng GC3.
 51. **S03 là nguồn lõi; bối cảnh nhóm là mặc định cho địa chỉ của tin** (15/11, Mạnh gõ ở phiên rà soát lộ trình, rồi «Tôi đồng ý
     duyệt cả hai»). S03 là tin của cộng đồng môi giới, đúng cách họ làm việc và tức thời; S06 là kênh quảng cáo nên giá có thể
     lệch. Vì thế **thước chính đếm trên S03**, S06 là mặt bằng so sánh; không đặt đích bằng tổng số tin.
@@ -1418,6 +1429,70 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Không đổi — vẫn cần lời riêng của Mạnh:** tiền; DDL và ghi dữ liệu trên cloud (DN4, NG5, DDL của MSA); xoá dữ liệu.
     - **Ghi ở đâu:** khối `moc` và các hàng của `docs/plan/lo-trinh.json` (đợt `chin-moc-3011`, bản phạm vi
       `docs/plan/pham-vi-chin-moc-3011.md`); thứ tự hàng trong mốc là thứ tự làm.
+
+70. **Xếp tám hàng của audit trường tin vào lộ trình; vị trí của tin kế thừa từ danh bạ** (30/11). Bổ sung mục 69.
+    - **Lời Mạnh, nguyên văn** (30/11, phiên audit trường tin KT.TT): 11:34:30Z «Báo GS xếp các hàng đề xuất vào lộ trình»;
+      12:53:59Z «Đồng ý», trả lời bản báo có danh sách hàng và chỗ chèn.
+    - **Căn cứ:** `docs/research/audit-truong-tin-invest-3011.md` (PR #620), số đo chỉ đọc trên DB máy thu và cloud 30/11. Tập
+      tin hiện được 98.700 ở máy thu, 98.693 trên cloud. Cloud có dự án cho 10.645 tin và hạng giá cho mọi tin, nhưng Invest
+      không hiện hai thứ ấy ở tin nào. Kế thừa danh bạ → tin mới chạy cho `area_id`.
+    - **Nguyên tắc vị trí** (Mạnh 30/11, audit mục 3c): căn gắn toà, toà gắn dự án. Địa chỉ và toạ độ đi theo danh bạ dự án,
+      không theo thông tin S03; khi hiển thị thì ghép. Theo RESO DD 2.1 (audit mục 3d), tin và toà gặp nhau qua UPI; địa chỉ, toạ
+      độ là field của `Building`; dự án, phân khu không có resource nên khai là extension.
+    - **Tám hàng (đợt `audit-truong-tin-3011`):**
+      - MS5a theo thứ tự VT0 → CG7 → HG1 → VT1 → PL37 → CG16, CG19 (PL37 dựng thêm trên VT1; VT1 đề xuất gộp với DN4 quanh UPI);
+      - TS1 vào MS5c trước CG12;
+      - API1 vào MSA, dựng trên PB12;
+      - S3D1 vào MS3 cạnh PL13;
+      - KT1 rồi VT2 vào MS5b.
+      Chỉnh DA15 (khai Subdivision, Complex là extension; thêm địa chỉ, toạ độ dự án) ghi ở `ghi_chu`, hợp đồng chưa đổi.
+    - **Không phủ — vẫn cần lời riêng của Mạnh:** DDL và ghi trên cloud của VT1 và TS1; đưa toạ độ tin rao lên cloud; chữ ký
+      Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
+    - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
+
+71. **Luật cấu trúc danh bạ: mười hai luật; thấp tầng mỗi nhà một toà; cây gập về hai tên của DD 2.1** (02/12). Bổ sung mục 22,
+    39, 54, 56; sửa ADR-0013 §2, §9 và ADR-0016 §2, §3.
+    - **Lời Mạnh, nguyên văn** (02/12, phiên audit cấp dự án):
+      - «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự án Vinhomes Ocean Park
+        là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? […] bảng này nó đang đại diện cho dự án nó
+        chưa phản ánh được cấu trúc mô hình dữ liệu chung cho cả cao tầng và thấp tầng?»
+      - «Phần này đã thảo luận nhiều và xem các quyết định của nó để chuẩn hoá tránh thu dữ liệu sai lệch?»
+      - «Thực hiện kiểm tra lại xem đã đúng với reso dd 2.1 phủ hết các tình huống hiện nay trước khi thành một quyết định chuẩn
+        hoá và đưa thành luật.»
+      - 04:26Z «Theo khuyến nghị», trả lời bốn câu ở §6.6 của bản audit.
+    - **Căn cứ:** `docs/research/audit-cap-du-an-phan-khu-0212.md` (§5 sổ quyết định, §6 kiểm DD 2.1 và bảng phủ ca). Số đo chỉ
+      đọc trên DB máy thu 02/12. DD 2.1 tra trên tệp máy đọc chính thức (`generatedOn 2026-10-07`).
+      - Cây: 0/660 dự án có cha; còn 3 nút loại `building`; 5 ca phân khu trùng tên còn sống.
+      - Thấp tầng: nguồn S16 nạp mỗi khu thành một «toà» (25 «toà», 15.187 căn không trục); nguồn S09 đúc mỗi dãy thành một toà
+        rỗng (64 toà ở Ocean Park 1). Nguồn kho có nhiều thấp tầng: S10 khoảng 111 nghìn dòng, S16 30.221 căn, S08 9.353 căn.
+      - DD 2.1: không có resource cho dự án, phân khu, căn, thửa; trên toà chỉ có hai tên phẳng `SubdivisionName` và
+        `Building.ComplexName`; SubId dành cho phần con của một bất động sản, nhà trên lô riêng dùng UPI.
+    - **Bốn câu đã chốt:**
+      1. **Loại hình không phải một cấp của cây.** Nguồn tách phần cao tầng, thấp tầng, shophouse thành «dự án» riêng thì nối
+         về một dự án; tên nguồn thành bí danh.
+      2. **Mô hình thấp tầng.** Khu chủ đầu tư công bố là phân khu. Mỗi nhà nguyên căn là một toà, UPI không SubId, không trục.
+         Dãy, lô là thuộc tính của nhà. Shophouse chân đế là căn trong toà; shophouse thấp tầng là toà. Bộ nạp dừng đúc toà cho
+         dòng thấp tầng tới khi 25 «toà» hiện có được tách. DA12 mở từ mục chờ, ngay sau MS3.
+      3. **Gập cây về hai tên của DD.** `SubdivisionName` là dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId`
+         là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.
+      4. **Tin và nhóm so giá theo dự án con.** Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha
+         đủ 10 phiếu.
+    - **Bảng luật L1–L12:** `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất. ADR-0016 thêm câu 12 vào
+      «Luật cho mọi việc sau». Tám luật không cần câu hỏi mới vì đã có căn cứ ở mục 22, 39, 40, 44, 54, 56.
+    - **Không phủ — vẫn đi cổng hoặc cần lời riêng của Mạnh:**
+      - tách 25 «toà» (15.187 căn) trên DB máy thu: hồ sơ áp và Cổng Bằng chứng của DA12, có sao lưu và cách lùi;
+      - dãy, lô dùng `TaxBlock`, `TaxLot` của DD hay khai extension: Cổng Phạm vi của DA12;
+      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7;
+      - mọi DDL hay ghi dữ liệu trên cloud;
+      - nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin): ngoài bộ luật, vẫn theo mục 22, chờ ADR-0016 Đợt 2.
+    - **Hàng (giám sát cắt và xếp, chưa vào `lo-trinh.json`):**
+      - bộ nạp S16, S09, S10 không đúc toà cho dòng thấp tầng (làm trước);
+      - DA12 mở lại, đứng trên việc đó;
+      - kiểm hằng đêm L1–L8 vào `dq_check_results`;
+      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4;
+      - DA19 lát năm cặp phân khu trùng tên;
+      - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 

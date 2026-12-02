@@ -16,6 +16,7 @@
     "scripts/dong-dau-dia-chi.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
+    "scripts/khoang-gia-suy-ra.test.mjs",
     "scripts/goi-thang-anthropic.test.mjs",
     "scripts/hang-gia.test.mjs",
     "scripts/importer-schema-v5.test.mjs",
@@ -31,6 +32,7 @@
     "scripts/ops-facts-so-tong-hop.test.mjs",
     "scripts/phat-bieu.test.mjs",
     "scripts/phuong-tu-du-an.test.mjs",
+    "scripts/phuong-khong-trai-du-an.test.mjs",
     "scripts/push-ops-facts-import.test.mjs",
     "scripts/quet-doc-stg.test.mjs",
     "scripts/refresh-bait-gap-goi.test.mjs",
@@ -49,7 +51,9 @@
     "tests/s08-danh-muc-nap.test.mjs",
     "scripts/khop-tron.test.mjs",
     "scripts/thay-nguon-hook.test.mjs",
-    "scripts/noi-du-an-s08-lop.test.mjs"
+    "scripts/noi-du-an-s08-lop.test.mjs",
+    "scripts/nhan-bai-s03.test.mjs",
+    "scripts/gan-tin-db.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
@@ -127,6 +131,8 @@
     "scripts/s03-thu-lai-tin-roi-oan.test.mjs",
     "scripts/do-tin-roi-oan.test.mjs",
     "scripts/s03-loc-gia-thue-sai.test.mjs",
+    "scripts/s03-chu-in-dam-unicode.test.mjs",
+    "scripts/do-chu-in-dam.test.mjs",
     "scripts/do-gia-thue-sai.test.mjs",
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",

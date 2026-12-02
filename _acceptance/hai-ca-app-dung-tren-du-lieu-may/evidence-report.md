@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 077d5d9d6e056dd7bc37e987e20d284e2f375698
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: hai-ca-app-dung-tren-du-lieu-may
@@ -145,3 +145,7 @@ none — every multi-run eval is uniform
 
 Round 1: các phát hiện của S4 r1 (finding t1) được sửa ở commit 1cde44464, trả về triển khai.
 Round 2: E1–E7 đạt, các lệnh suite đạt, verdict PASS.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng

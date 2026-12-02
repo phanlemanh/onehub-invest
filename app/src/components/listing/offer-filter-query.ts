@@ -72,3 +72,17 @@ export function paramsFromOfferQuery(query: FilterQuery, kind: OfferFilters["kin
   }
   return out
 }
+
+/**
+ * Bật, tắt «Chỉ căn giá tốt» và «Ẩn tin cần xác minh» trên query (CG7): luôn về trang 1; tắt chế độ giá tốt thì bỏ cả ẩn tin
+ * và kiểu sắp «Giá tốt nhất» (kiểu sắp khác giữ nguyên).
+ */
+export function toggleDealQuery(q: URLSearchParams, key: "deal" | "hide_suspect", on: boolean): URLSearchParams {
+  const r = new URLSearchParams(q)
+  r.delete("page")
+  if (on) r.set(key, "1")
+  else if (key === "deal") for (const k of ["deal", "hide_suspect"]) r.delete(k)
+  else r.delete(key)
+  if (!r.has("deal") && r.get("sort") === "best-deal") r.delete("sort")
+  return r
+}
