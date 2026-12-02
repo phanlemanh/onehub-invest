@@ -323,3 +323,11 @@ ghi «trợ lý gắn nhãn trong phiên» vào ADR này. Thực tế đã có t
 Không đổi: bốn thứ tầng A ở sửa đổi 26/10; danh sách ba model đọc tin của đường ống ở sửa đổi 06/11 (model khác cho đường
 ống vẫn cần lời mới của Mạnh); luật 7. Trợ lý không ghi dữ liệu canonical. Ai bấm Lưu nhãn, lưu vào đâu, ghi lại thế nào:
 ROADMAP §3 mục 61 (nấc tự chủ, lớp chờ) và hàng NB2.
+
+## Sửa đổi 2026-12-02 — ảnh thu nhỏ qua mặt API (AC1)
+
+Lời Mạnh ở Cổng Phạm vi của hàng AC1 (`anh-tin-cong-khai`), Hỏi-4, nguyên văn: «có, sửa luật 6 cho mặt API».
+
+- Mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như cổng Invest.
+
+Không đổi: mọi chữ khác của luật 6 (AGENTS.md) và các sửa đổi trước của ADR này. Ghi ở ROADMAP §3 mục 73.

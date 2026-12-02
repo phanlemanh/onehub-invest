@@ -184,6 +184,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khoá. Cổng Invest giữ nút «Xem số».
    Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
    triển khai và cấp khoá thật đầu tiên.
+   **Ảnh thu nhỏ qua mặt API** (Mạnh chốt 2026-12-02 ở Cổng Phạm vi AC1, nguyên văn «có, sửa luật 6 cho mặt API», sửa đổi lời
+   02/11 và ADR-0007; ROADMAP §3 mục 73): mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như
+   cổng Invest.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
    **Thang tự chủ nấc 0–4** (Mạnh chốt 2026-11-21, ROADMAP §3 mục 61): mỗi loại việc gắn hay duyệt một nấc, lên nấc là chữ ký
