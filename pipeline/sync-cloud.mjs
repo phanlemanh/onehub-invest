@@ -371,14 +371,11 @@ export function buildSwapSql({ runId, readAt, plan, counts, columns, pause = 0, 
   IF n <> ${Number(counts[t] ?? 0)} THEN RAISE EXCEPTION 'staging lệch ${t}: % ≠ ${Number(counts[t] ?? 0)}', n; END IF;`,
     )
     .join("\n");
-  lines.push(`DO $chk$ DECLARE n bigint; BEGIN
-  IF EXISTS (SELECT 1 FROM sync_stage.swaps WHERE read_at > ${lit(readAt)}::timestamptz) THEN
-    RAISE EXCEPTION 'lượt ${runId} cũ hơn lượt đã tráo — bỏ';
-  END IF;
-${checks}
-END $chk$;`);
-  for (const t of plan.deleteOrder) if (!plan.keep[t]) lines.push(`DELETE FROM public.${q(t)};`);
-  if (pause > 0) lines.push(`SELECT pg_sleep(${Number(pause)});`);
+  // HT10 AC-6 (M5.MSA S4 vòng 1 #2): kiểm, xoá, chèn, xoá bù nằm trong MỘT khối DO để `statement_timeout` (trần còn lại) tính
+  // trên cả thân — câu rời thì trần tính từng câu và tổng vượt trần vẫn COMMIT. Chữ từng câu giữ nguyên, chỉ thụt vào khối.
+  const than = [];
+  for (const t of plan.deleteOrder) if (!plan.keep[t]) than.push(`DELETE FROM public.${q(t)};`);
+  if (pause > 0) than.push(`PERFORM pg_sleep(${Number(pause)});`);
   for (const t of plan.insertOrder) {
     const cols = columns[t];
     if (!cols?.length) continue;
@@ -392,14 +389,21 @@ END $chk$;`);
         rest.length ? `UPDATE SET ${rest.map((c) => `${q(c)} = EXCLUDED.${q(c)}`).join(", ")}` : "NOTHING"
       }`;
     }
-    lines.push(`${stmt};`);
+    than.push(`${stmt};`);
   }
   for (const t of plan.insertOrder) {
     const pk = plan.keep[t];
     if (!pk) continue;
     const match = pk.map((c) => `r.${q(c)} = d.${q(c)}`).join(" AND ");
-    lines.push(`DELETE FROM public.${q(t)} d WHERE NOT EXISTS (SELECT 1 ${src(t)} AND ${match});`);
+    than.push(`DELETE FROM public.${q(t)} d WHERE NOT EXISTS (SELECT 1 ${src(t)} AND ${match});`);
   }
+  lines.push(`DO $chk$ DECLARE n bigint; BEGIN
+  IF EXISTS (SELECT 1 FROM sync_stage.swaps WHERE read_at > ${lit(readAt)}::timestamptz) THEN
+    RAISE EXCEPTION 'lượt ${runId} cũ hơn lượt đã tráo — bỏ';
+  END IF;
+${checks}
+${than.map((x) => `  ${x}`).join("\n")}
+END $chk$;`);
   lines.push(
     `INSERT INTO sync_stage.swaps (run_id, read_at) VALUES (${lit(runId)}, ${lit(readAt)}::timestamptz);`,
     "DELETE FROM sync_stage.swaps WHERE swapped_at < now() - interval '7 days';",
@@ -442,25 +446,37 @@ export function keoCon({ bangSo, day, so, fkCot, thuTu }) {
     const coSo = so.bang.get(cha) ?? new Map();
     const doi = new Set(bc.guiPk.filter((pk) => coSo.has(pk)));
     if (!doi.size) continue;
-    for (const f of fkCot) {
-      if (f.dst !== cha || f.src === cha || !bangSo.has(f.src)) continue;
+    // Tự trỏ chạy trước: con thêm vào `doi` qua nó cũng kéo dòng con ở bảng khác.
+    for (const f of [...fkCot].sort((x, y) => Number(y.src === cha) - Number(x.src === cha))) {
+      if (f.dst !== cha || !bangSo.has(f.src)) continue;
       if (f.cotCha.join("\u0000") !== bc.pkCols.join("\u0000")) {
         throw new PhaseError("read", `khoá ngoại ${f.src} → ${cha} không trỏ đúng khoá chính — không gửi lại dòng con được`);
       }
       const b = bangSo.get(f.src);
       const da = new Set(b.guiPk);
-      for (const j of day.get(f.src) ?? []) {
-        const o = {};
-        for (const { k, a, b: e } of tachDong(j)) o[k] = j.slice(a, e);
-        if (f.cotCon.some((c) => o[c] === undefined || o[c] === "null")) continue;
-        const khoa = `{${f.cotCha.map((c, i) => `${JSON.stringify(c)}:${o[f.cotCon[i]]}`).join(",")}}`;
-        if (!doi.has(khoa)) continue;
-        const { pk } = khoaVaBam(j, b.pkCols, COT_GIO_CHUNG[f.src] ?? []);
-        if (da.has(pk)) continue;
-        b.gui.push(j);
-        b.guiPk.push(pk);
-        da.add(pk);
-        them++;
+      // Khoá ngoại tự trỏ (asset_nodes.parent_id, NO ACTION): con của nút đổi cũng gửi lại, và con của con — lặp tới khi không
+      // thêm. Cha, con, cháu cùng bị xoá trong MỘT câu DELETE và chèn lại trong MỘT câu INSERT, nên kiểm khoá ngoại cuối câu qua
+      // (M5.MSA, HT10 S4 vòng 1 #1: bỏ tự trỏ thì sửa một nút cha có con → 23503, mọi lượt sau lặp lỗi).
+      const tuTro = f.src === cha;
+      for (let lap = true; lap; ) {
+        lap = false;
+        for (const j of day.get(f.src) ?? []) {
+          const o = {};
+          for (const { k, a, b: e } of tachDong(j)) o[k] = j.slice(a, e);
+          if (f.cotCon.some((c) => o[c] === undefined || o[c] === "null")) continue;
+          const khoa = `{${f.cotCha.map((c, i) => `${JSON.stringify(c)}:${o[f.cotCon[i]]}`).join(",")}}`;
+          if (!doi.has(khoa)) continue;
+          const { pk } = khoaVaBam(j, b.pkCols, COT_GIO_CHUNG[f.src] ?? []);
+          if (da.has(pk)) continue;
+          b.gui.push(j);
+          b.guiPk.push(pk);
+          da.add(pk);
+          them++;
+          if (tuTro) {
+            doi.add(pk);
+            lap = true;
+          }
+        }
       }
     }
   }

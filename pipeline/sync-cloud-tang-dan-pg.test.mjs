@@ -310,6 +310,34 @@ t("HT10-AC-1/tu-dien: đổi từ điển che → lượt kế trọn", async ()
   assert.match(b.log, /kiểu lượt: tron \(từ điển che đổi\)/);
 });
 
+t("HT10-AC-2/tu-tro: sửa nút cha có con, cháu (asset_nodes.parent_id NO ACTION) → lượt tăng dần xong, hai phía khớp; chiều đỏ bỏ tự trỏ → 23503", async () => {
+  const nut = async (lc) => {
+    const cha = (await lc.query("INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', 'ht10-cha', 'ht10-cha') RETURNING id")).rows[0].id;
+    const con = (await lc.query("INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ('subzone', 'ht10-con', 'ht10-con', $1) RETURNING id", [cha])).rows[0].id;
+    await lc.query("INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ('building', 'ht10-chau', 'ht10-chau', $1)", [con]);
+    return cha;
+  };
+  const cap = await moCap();
+  const cha = await nut(cap.lc);
+  assert.equal((await chay(cap)).code, 0);
+  await cap.lc.query("UPDATE asset_nodes SET name = 'ht10-cha-moi' WHERE id = $1", [cha]);
+  const b = await chay(cap);
+  assert.equal(b.code, 0, b.log.slice(-800));
+  assert.equal(b.kq.kieu, "tang-dan");
+  assert.equal((await cap.admin.query("SELECT name FROM asset_nodes WHERE id = $1", [cha])).rows[0].name, "ht10-cha-moi");
+  assert.equal((await cap.admin.query("SELECT count(*)::int n FROM asset_nodes WHERE slug LIKE 'ht10-%'")).rows[0].n, 3, "con, cháu còn trên cloud");
+  assert.deepEqual(await lechHaiPhia(cap), []);
+  // Chiều đỏ: mã vòng 1 bỏ khoá ngoại tự trỏ trong keoCon → DELETE nút cha khi con trên cloud còn trỏ → 23503, lượt lùi.
+  const cap2 = await moCap();
+  const cha2 = await nut(cap2.lc);
+  assert.equal((await chay(cap2)).code, 0);
+  await cap2.lc.query("UPDATE asset_nodes SET name = 'ht10-cha-moi' WHERE id = $1", [cha2]);
+  const mut = await dotBien([["      if (f.dst !== cha || !bangSo.has(f.src)) continue;", "      if (f.dst !== cha || f.src === cha || !bangSo.has(f.src)) continue;"]]);
+  const m = await chay(cap2, { mod: mut });
+  assert.equal(m.code, 1, "đối chứng: bỏ tự trỏ mà lượt vẫn xong — ca không phân biệt");
+  assert.match(m.log, /foreign key|23503|asset_nodes/i);
+});
+
 t("HT10-AC-2/con-cha: tin nghỉ kéo con; căn đổi gửi lại căn ↔ tin (CASCADE); giữ-chỗ ON CONFLICT không xoá dòng được tham chiếu; chiều đỏ đảo thứ tự xoá", async () => {
   const cap = await moCap();
   assert.equal((await chay(cap)).code, 0);
@@ -423,17 +451,19 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   // (b) móc giữ giao dịch tráo lâu hơn phần trần còn lại → Postgres lùi, cloud và sổ không đổi.
   const truoc = await dau(cap);
   const so = await dauSo(cap);
-  const b = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, swapPause: 40 });
+  const b = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, swapPause: 40, runId: "ht10tranb" });
   assert.equal(b.code, 1, b.log.slice(-500));
   assert.match(b.log, /SYNC FAIL \[tran\] .*trong tráo/);
+  assert.equal(await stageCon(cap, "ht10tranb"), 0, "(b) staging của lượt quá trần phải được dọn");
   assert.deepEqual(await dau(cap), truoc);
   assert.deepEqual(await dauSo(cap), so);
   assert.equal(JSON.parse(readFileSync(cap.stateFile, "utf8")).ket_cuc, "qua-tran");
   // (c) K câu ngắn trong khối: 6 × 4 s > phần còn lại (~< 20 s) → lùi; 2 × 4 s → COMMIT.
   const ngu = (k) => (s) => s.replace("\nEND $tang$;", `\n${"  PERFORM pg_sleep(4);\n".repeat(k)}END $tang$;`);
-  const c = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngu(6) } });
+  const c = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngu(6) }, runId: "ht10tranc" });
   assert.equal(c.code, 1, c.log.slice(-500));
   assert.match(c.log, /SYNC FAIL \[tran\]/);
+  assert.equal(await stageCon(cap, "ht10tranc"), 0, "(c) staging của lượt quá trần phải được dọn");
   assert.deepEqual(await dau(cap), truoc);
   const ngoai = (k) => (s) => s.replace("\nINSERT INTO sync_stage.swaps", `\n${"SELECT pg_sleep(4);\n".repeat(k)}INSERT INTO sync_stage.swaps`);
   // Chiều đỏ: cùng 6 câu nhưng nằm NGOÀI khối (mỗi câu dưới trần) → giao dịch COMMIT dù tổng vượt trần.
@@ -442,7 +472,28 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   await doiN2(cap.lc);
   const ok = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngu(2) } });
   assert.equal(ok.code, 0, ok.log.slice(-500));
+  // (d) Lượt TRỌN (M5.MSA S4 vòng 1 #2): thân tráo trọn cũng trong một khối DO — K câu ngắn trong khối vượt trần trọn → lùi;
+  // cùng K câu ngoài khối (dạng câu rời của mã vòng 1) → COMMIT; 2 câu → COMMIT.
+  const TRON = { ...BAT, CLOUD_SYNC_KIEU: "tron", CLOUD_SYNC_TRAN_TRON_GIAY: "20" };
+  const nguTron = (k) => (s) => s.replace("\nEND $chk$;", `\n${"  PERFORM pg_sleep(4);\n".repeat(k)}END $chk$;`);
+  await doiN2b(cap.lc);
+  const truocD = await dau(cap);
+  const d = await chay(cap, { env: TRON, moc: { suaTrao: nguTron(6) }, runId: "ht10trand" });
+  assert.equal(d.code, 1, d.log.slice(-500));
+  assert.equal(d.kq?.kieu ?? "tron", "tron");
+  assert.match(d.log, /SYNC FAIL \[tran\] .*trong tráo/);
+  assert.equal(await stageCon(cap, "ht10trand"), 0, "(d) staging của lượt trọn quá trần phải được dọn");
+  assert.deepEqual(await dau(cap), truocD, "(d) lượt trọn quá trần mà cloud đổi");
+  const rd = await chay(cap, { env: TRON, moc: { suaTrao: ngoai(6) } });
+  assert.equal(rd.code, 0, `đối chứng (d): câu rời ngoài khối DO của lượt trọn COMMIT dù tổng vượt trần — ${rd.log.slice(-300)}`);
+  await doiN2(cap.lc);
+  const okd = await chay(cap, { env: TRON, moc: { suaTrao: nguTron(2) } });
+  assert.equal(okd.code, 0, okd.log.slice(-500));
 });
+const stageCon = async (cap, runId) => (await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = $1", [runId])).rows[0].n;
+async function doiN2b(lc) {
+  await lc.query("UPDATE sale_offer_records SET last_seen = '2026-12-08T00:00:00Z' WHERE offer_id = 'o4'");
+}
 async function doiN2(lc) {
   await lc.query("UPDATE sale_offer_records SET last_seen = '2026-12-07T00:00:00Z' WHERE offer_id = 'o5'");
 }

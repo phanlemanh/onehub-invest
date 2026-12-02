@@ -85,6 +85,35 @@ test("HT10-AC-2/keo-con: cha đổi kéo dòng con trỏ vào nó (cả cháu); 
   assert.throws(() => keoCon({ bangSo, day, so, fkCot: [{ ...fkCot[0], cotCha: ["khac"] }], thuTu: ["listings"] }), /không trỏ đúng khoá chính/);
 });
 
+test("HT10-AC-2/tu-tro: nút cha đổi kéo con và cháu (asset_nodes.parent_id); nút không dính dáng không kéo; con kéo theo kéo cả bảng con khác", () => {
+  const day = new Map([
+    ["asset_nodes", [dong({ id: 1, ten: "cha-moi" }), dong({ id: 2, ten: "con", parent_id: 1 }), dong({ id: 3, ten: "chau", parent_id: 2 }),
+      dong({ id: 4, ten: "le" }), dong({ id: 5, ten: "con-le", parent_id: 4 })]],
+    ["buildings", [dong({ k: "b1", node: 3 }), dong({ k: "b2", node: 5 })]],
+  ]);
+  const cu = [dong({ id: 1, ten: "cha" }), ...day.get("asset_nodes").slice(1)];
+  const soCu = new Map([["asset_nodes", soSanh(cu, ["id"]).moi], ["buildings", soSanh(day.get("buildings"), ["k"]).moi]]);
+  const so = { bang: soCu };
+  const dung = () => new Map([
+    ["asset_nodes", { pkCols: ["id"], ...soSanh(day.get("asset_nodes"), ["id"], soCu.get("asset_nodes")) }],
+    ["buildings", { pkCols: ["k"], ...soSanh(day.get("buildings"), ["k"], soCu.get("buildings")) }],
+  ]);
+  const fkCot = [
+    { src: "buildings", dst: "asset_nodes", cotCon: ["node"], cotCha: ["id"] },
+    { src: "asset_nodes", dst: "asset_nodes", cotCon: ["parent_id"], cotCha: ["id"] },
+  ];
+  const bangSo = dung();
+  assert.deepEqual(bangSo.get("asset_nodes").guiPk, ['{"id":1}'], "trước khi kéo: chỉ nút cha đổi");
+  assert.equal(keoCon({ bangSo, day, so, fkCot, thuTu: ["asset_nodes", "buildings"] }), 3);
+  assert.deepEqual(bangSo.get("asset_nodes").guiPk.sort(), ['{"id":1}', '{"id":2}', '{"id":3}'], "con và cháu của nút đổi phải gửi lại");
+  assert.deepEqual(bangSo.get("buildings").guiPk, ['{"k":"b1"}'], "toà trỏ vào cháu (bị xoá, chèn lại) phải gửi lại; toà của nhánh khác thì không");
+  // Chiều đỏ: bỏ khoá tự trỏ (như mã vòng 1) → con, cháu và toà của cháu không được kéo — DELETE nút cha gặp 23503 trên cloud.
+  const b2 = dung();
+  keoCon({ bangSo: b2, day, so, fkCot: fkCot.filter((f) => f.src !== f.dst), thuTu: ["asset_nodes", "buildings"] });
+  assert.deepEqual(b2.get("asset_nodes").guiPk, ['{"id":1}']);
+  assert.deepEqual(b2.get("buildings").guiPk, []);
+});
+
 test("HT10-AC-6/delta-sql: một khối DO chứa kiểm, xoá (con trước cha), chèn (cha trước con); giữ-chỗ ON CONFLICT, không xoá dòng gửi", () => {
   const plan = { insertOrder: ["areas", "listings", "nights"], deleteOrder: ["nights", "listings", "areas"], keep: { areas: ["id"] } };
   const sql = buildDeltaSwapSql({
