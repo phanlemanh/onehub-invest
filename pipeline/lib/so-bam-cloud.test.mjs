@@ -1,0 +1,114 @@
+// HT10 cloud-sync-tang-dan-va-tran — phần thuần (không DB) của sổ băm, chọn kiểu lượt, kéo dòng con và câu tráo theo khoá.
+// Phần chạy trên Postgres (tráo thật bằng role sync_swap) ở pipeline/sync-cloud-tang-dan-pg.test.mjs.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { bamTuDien, chonKieu, COT_GIO_CHUNG, gioVn, khoaVaBam, soSanh } from "./so-bam-cloud.mjs";
+import { buildDeltaSwapSql, keoCon } from "../sync-cloud.mjs";
+
+const dong = (o) => JSON.stringify(o);
+
+test("HT10-AC-1/bam: khoá giữ nguyên chữ của dòng; cột giờ chung không vào băm; đổi một ô thì băm đổi", () => {
+  const a = khoaVaBam('{"offer_id":"x1","price":1.50,"computed_at":"2026-12-01T10:00:00","run_id":"r1"}', ["offer_id"], COT_GIO_CHUNG.offer_price_rank);
+  const b = khoaVaBam('{"offer_id":"x1","price":1.50,"computed_at":"2026-12-02T10:00:00","run_id":"r2"}', ["offer_id"], COT_GIO_CHUNG.offer_price_rank);
+  const c = khoaVaBam('{"offer_id":"x1","price":1.5,"computed_at":"2026-12-01T10:00:00","run_id":"r1"}', ["offer_id"], COT_GIO_CHUNG.offer_price_rank);
+  assert.equal(a.pk, '{"offer_id":"x1"}');
+  assert.equal(a.h, b.h, "tính lại trọn chỉ đổi cột giờ chung thì băm không đổi");
+  assert.notEqual(a.h, c.h, "chữ số khác (1.50 → 1.5) là dòng đổi");
+  assert.equal(khoaVaBam('{"listing_id":7,"night":"2026-12-03","p":1}', ["listing_id", "night"]).pk, '{"listing_id":7,"night":"2026-12-03"}');
+  assert.throws(() => khoaVaBam('{"a":1}', ["offer_id"]), /thiếu cột khoá offer_id/);
+});
+
+test("HT10-AC-1/so-sanh: 3 thêm, 2 sửa, 1 nghỉ → 5 dòng gửi, 1 khoá xoá; lặp lại 0 dòng", () => {
+  const cu = [1, 2, 3, 4, 5, 6].map((i) => dong({ id: `t${i}`, v: i }));
+  const so = soSanh(cu, ["id"]).moi;
+  const moi = [
+    ...[1, 2, 3, 4].map((i) => dong({ id: `t${i}`, v: i })),
+    dong({ id: "t5", v: 50 }),
+    dong({ id: "t6", v: 60 }),
+    ...[7, 8, 9].map((i) => dong({ id: `t${i}`, v: i })),
+  ].filter((r) => !r.includes('"t4"'));
+  const r = soSanh(moi, ["id"], so);
+  assert.deepEqual(r.guiPk.sort(), ['{"id":"t5"}', '{"id":"t6"}', '{"id":"t7"}', '{"id":"t8"}', '{"id":"t9"}']);
+  assert.deepEqual(r.xoa, ['{"id":"t4"}']);
+  assert.equal(r.soGiu, 3);
+  const lap = soSanh(moi, ["id"], r.moi);
+  assert.equal(lap.gui.length, 0);
+  assert.equal(lap.xoa.length, 0);
+  assert.throws(() => soSanh([dong({ id: "a" }), dong({ id: "a" })], ["id"]), /khoá trùng/);
+});
+
+test("HT10-AC-1/gio-chung: cột giờ chung mang hơn một giá trị thì soSanh nêu cột", () => {
+  const rows = [dong({ offer_id: "a", computed_at: "1" }), dong({ offer_id: "b", computed_at: "2" })];
+  assert.deepEqual(soSanh(rows, ["offer_id"], new Map(), COT_GIO_CHUNG.offer_price_rank).gioKhac, ["computed_at"]);
+  assert.deepEqual(soSanh(rows.slice(0, 1), ["offer_id"], new Map(), COT_GIO_CHUNG.offer_price_rank).gioKhac, []);
+});
+
+test("HT10-AC-5/chon-kieu: công tắc, --tron, sổ, từ điển, giờ đối soát 03:00 VN", () => {
+  const tot = { trangThai: "tot", tuDien: "d1", tronNgay: "2026-12-02" };
+  const bat = { CLOUD_SYNC_KIEU: "tang-dan" };
+  const luc = (iso) => new Date(iso);
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T05:00:00Z"), env: {} }).kieu, "tron", "vắng công tắc = trọn");
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T05:00:00Z"), env: { CLOUD_SYNC_KIEU: "tron" } }).kieu, "tron");
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T05:00:00Z"), env: bat }).kieu, "tang-dan");
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T05:00:00Z"), env: bat, co: { tron: true } }).lyDo, "--tron");
+  assert.match(chonKieu({ so: { ...tot, trangThai: "hong", lyDo: "đứt" }, tuDien: "d1", env: bat }).lyDo, /sổ hong: đứt/);
+  assert.equal(chonKieu({ so: { ...tot, trangThai: "rong" }, tuDien: "d1", env: bat }).kieu, "tron");
+  assert.equal(chonKieu({ so: tot, tuDien: "d2", now: luc("2026-12-02T05:00:00Z"), env: bat }).lyDo, "từ điển che đổi");
+  // 02:59 VN ngày 03/12 (19:59Z 02/12): chưa tới giờ → tăng dần; 03:00 VN (20:00Z) → trọn đối soát; đã đối soát ngày ấy → tăng dần.
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T19:59:00Z"), env: bat }).kieu, "tang-dan");
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T20:00:00Z"), env: bat }).lyDo, "đối soát ngày 2026-12-03");
+  assert.equal(chonKieu({ so: { ...tot, tronNgay: "2026-12-03" }, tuDien: "d1", now: luc("2026-12-02T20:30:00Z"), env: bat }).kieu, "tang-dan");
+  assert.equal(chonKieu({ so: tot, tuDien: "d1", now: luc("2026-12-02T20:00:00Z"), env: { ...bat, CLOUD_SYNC_TRON_GIO: "05" } }).kieu, "tang-dan");
+  assert.deepEqual(gioVn(luc("2026-12-02T17:00:00Z")), { ngay: "2026-12-03", gio: 0 });
+  assert.notEqual(bamTuDien([{ code: "S01", realName: "A", wholeOnly: false }]), bamTuDien([{ code: "S01", realName: "A", wholeOnly: true }]));
+});
+
+test("HT10-AC-2/keo-con: cha đổi kéo dòng con trỏ vào nó (cả cháu); cha mới không kéo", () => {
+  const day = new Map([
+    ["listings", [dong({ id: 1, n: "a2" }), dong({ id: 2, n: "b" }), dong({ id: 3, n: "c" })]],
+    ["nights", [dong({ listing_id: 1, night: "d1" }), dong({ listing_id: 1, night: "d2" }), dong({ listing_id: 2, night: "d1" }), dong({ listing_id: 3, night: "d1" })]],
+  ]);
+  const soCu = new Map([
+    ["listings", soSanh([dong({ id: 1, n: "a" }), dong({ id: 2, n: "b" })], ["id"]).moi],
+    ["nights", soSanh(day.get("nights").slice(0, 3), ["listing_id", "night"]).moi],
+  ]);
+  const so = { bang: soCu };
+  const bangSo = new Map([
+    ["listings", { pkCols: ["id"], ...soSanh(day.get("listings"), ["id"], soCu.get("listings")) }],
+    ["nights", { pkCols: ["listing_id", "night"], ...soSanh(day.get("nights"), ["listing_id", "night"], soCu.get("nights")) }],
+  ]);
+  assert.deepEqual(bangSo.get("nights").guiPk, ['{"listing_id":3,"night":"d1"}'], "trước khi kéo: chỉ đêm của tin mới");
+  const fkCot = [{ src: "nights", dst: "listings", cotCon: ["listing_id"], cotCha: ["id"] }];
+  const them = keoCon({ bangSo, day, so, fkCot, thuTu: ["listings", "nights"] });
+  assert.equal(them, 2);
+  assert.deepEqual(bangSo.get("nights").guiPk.sort(), ['{"listing_id":1,"night":"d1"}', '{"listing_id":1,"night":"d2"}', '{"listing_id":3,"night":"d1"}']);
+  assert.throws(() => keoCon({ bangSo, day, so, fkCot: [{ ...fkCot[0], cotCha: ["khac"] }], thuTu: ["listings"] }), /không trỏ đúng khoá chính/);
+});
+
+test("HT10-AC-6/delta-sql: một khối DO chứa kiểm, xoá (con trước cha), chèn (cha trước con); giữ-chỗ ON CONFLICT, không xoá dòng gửi", () => {
+  const plan = { insertOrder: ["areas", "listings", "nights"], deleteOrder: ["nights", "listings", "areas"], keep: { areas: ["id"] } };
+  const sql = buildDeltaSwapSql({
+    runId: "20261202000000-abcd",
+    readAt: "2026-12-02 00:00:00+00",
+    plan,
+    columns: { areas: ["id", "name"], listings: ["id", "n"], nights: ["listing_id", "night"] },
+    pks: { areas: ["id"], listings: ["id"], nights: ["listing_id", "night"] },
+    gui: { areas: 1, listings: 2, nights: 0 },
+    xoa: { areas: 1, listings: 1, nights: 3 },
+    timeoutS: 42,
+  });
+  assert.equal((sql.match(/^BEGIN;$/gm) ?? []).length, 1);
+  assert.equal((sql.match(/^COMMIT;$/gm) ?? []).length, 1);
+  assert.ok(sql.includes("SET LOCAL statement_timeout = '42s';"));
+  const than = sql.match(/DO \$tang\$[\s\S]*END \$tang\$;/)[0];
+  assert.ok(/DELETE FROM public\."nights"[\s\S]*DELETE FROM public\."listings"[\s\S]*DELETE FROM public\."areas"/.test(than), "xoá con trước cha, trong khối");
+  assert.ok(/INSERT INTO public\."areas"[\s\S]*INSERT INTO public\."listings"/.test(than), "chèn cha trước con, trong khối");
+  assert.ok(!than.includes('INSERT INTO public."nights"'), "bảng không có dòng gửi thì không chèn");
+  assert.match(than, /DELETE FROM public\."areas"[^;]*s\.tbl = '-areas'/, "giữ-chỗ chỉ xoá khoá vắng");
+  assert.match(than, /DELETE FROM public\."listings"[^;]*s\.tbl IN \('listings', '-listings'\)/, "bảng thường xoá khoá vắng và khoá gửi");
+  assert.match(than, /INSERT INTO public\."areas"[^;]*ON CONFLICT \("id"\) DO UPDATE SET "name" = EXCLUDED\."name"/);
+  assert.match(than, /staging lệch -nights: % ≠ 3/);
+  // Ngoài khối chỉ còn câu ngắn cố định — thân không rơi ra ngoài.
+  const ngoai = sql.replace(than, "");
+  assert.ok(!/DELETE FROM public\.|INSERT INTO public\./.test(ngoai), "không câu tráo nào ngoài khối DO");
+});
