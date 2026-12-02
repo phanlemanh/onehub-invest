@@ -47,23 +47,61 @@ const KHOA_NGAN_HAN = (cot: string, p: number) => `substr(encode(hmac('S01|' || 
 /** Nguồn không bao giờ hiển thị công khai (PB7): điều kiện dựng từ danh sách ĐÃ KIỂM của sổ (PB10), không viết tay mã nào. */
 const dieuKienNguon = (ds: readonly string[]) => `o.source <> ALL(ARRAY[${ds.map((s) => `'${s}'`).join(", ")}]::text[])`;
 
+type LopCot = { cot: ReadonlySet<string>; duAn: boolean };
+
+/**
+ * Tập cột của `sale_offers` trong lược đồ mà `search_path` hiện hành giải ra (to_regclass), và bảng nối tên dự án có không.
+ * Đọc mỗi lượt gọi, không bộ đệm: đổi lược đồ (hay search_path) không giữ tập cũ.
+ */
+export async function docLopCot(): Promise<LopCot> {
+  const { rows } = await pool.query(
+    `SELECT COALESCE((SELECT array_agg(c.column_name::text) FROM information_schema.columns c
+                       WHERE c.table_name = 'sale_offers'
+                         AND c.table_schema = (SELECT n.nspname FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
+                                                WHERE k.oid = to_regclass('sale_offers'))), '{}') AS cot,
+            to_regclass('offer_price_rank') IS NOT NULL AND to_regclass('asset_nodes') IS NOT NULL AS du_an`,
+  );
+  return { cot: new Set<string>(rows[0]?.cot ?? []), duAn: rows[0]?.du_an === true };
+}
+
+/** Cột tuỳ lược đồ của `sale_offers` (API1): trên cloud không có latitude/longitude; năm cột vị trí có thể vắng ở lược đồ
+ *  cũ. Vắng → NULL đúng kiểu để hai nhánh UNION ALL cùng kiểu. Tên cột ghi tại từng chỗ gọi, mỗi chỗ một dòng. */
+const cotTuy = (lc: LopCot, cot: string, kieu: "numeric" | "text" | "int") => (lc.cot.has(cot) ? `o.${cot}` : `NULL::${kieu}`);
+
 /** Hai nhánh của tập ghép, cùng tập cột. `dieuKien*` thêm điều kiện riêng từng bảng (vd tra theo khoá). */
-function tapGhep(kinds: Kind[], pKhoa: number, NGUON_HIEN: string, dieuKienBan = "", dieuKienNgan = ""): string {
+function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, NGUON_HIEN: string, dieuKienBan = "", dieuKienNgan = ""): string {
   const nhanh: string[] = [];
   const banThue = kinds.filter((k) => k !== "rent_st");
   if (banThue.length) {
     nhanh.push(`SELECT o.offer_id AS k, o.kind, o.source, o.property_type, o.price_vnd::numeric AS gia, o.area_m2, o.price_perm2,
-              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id, o.latitude, o.longitude, o.first_seen, o.last_seen,
+              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id,
+              ${cotTuy(lc, "latitude", "numeric")} AS latitude,
+              ${cotTuy(lc, "longitude", "numeric")} AS longitude,
+              o.first_seen, o.last_seen,
               o.confidence, o.n_reposts, NULL::text AS ten, NULL::text AS loai_cho, NULL::int AS so_khach,
-              NULL::int AS dem_toi_thieu, NULL::int AS so_danh_gia, NULL::text AS lid
-         FROM sale_offers o WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${NGUON_HIEN}${dieuKienBan}`);
+              NULL::int AS dem_toi_thieu, NULL::int AS so_danh_gia, NULL::text AS lid,
+              ${cotTuy(lc, "block_raw", "text")} AS toa,
+              ${cotTuy(lc, "floor_raw", "text")} AS tang,
+              ${cotTuy(lc, "street_raw", "text")} AS duong,
+              ${cotTuy(lc, "stories", "int")}::int AS so_tang,
+              ${cotTuy(lc, "frontage_length", "numeric")}::numeric AS mat_tien,
+              ${lc.duAn ? "NULLIF(btrim(hpn.name), '')" : "NULL::text"} AS du_an
+         FROM sale_offers o${
+           // Tên dự án: đúng câu nối CG7 (app/src/lib/offers-public.ts PROJECT_JOIN) — offer_id là khoá chính của bảng hạng.
+           lc.duAn
+             ? ` LEFT JOIN offer_price_rank hp ON hp.offer_id = o.offer_id AND hp.cap = 'du_an'
+                 LEFT JOIN asset_nodes hpn ON hpn.id::text = hp.nut`
+             : ""
+         } WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${NGUON_HIEN}${dieuKienBan}`);
   }
   if (kinds.includes("rent_st")) {
     nhanh.push(`SELECT ${KHOA_NGAN_HAN("l.id", pKhoa)} AS k, 'rent_st'::text AS kind, 'S01'::text AS source, l.property_type,
               l.price_listed::numeric AS gia, NULL::numeric AS area_m2, NULL::numeric AS price_perm2, l.bedrooms,
               l.bathrooms::numeric AS wc, l.area_id, l.latitude, l.longitude, NULL::timestamptz AS first_seen, l.last_seen,
               NULL::text AS confidence, NULL::int AS n_reposts, l.name AS ten, l.room_type AS loai_cho, l.accommodates AS so_khach,
-              l.minimum_nights AS dem_toi_thieu, l.review_count AS so_danh_gia, l.id AS lid
+              l.minimum_nights AS dem_toi_thieu, l.review_count AS so_danh_gia, l.id AS lid,
+              NULL::text AS toa, NULL::text AS tang, NULL::text AS duong, NULL::int AS so_tang, NULL::numeric AS mat_tien,
+              NULL::text AS du_an
          FROM listings l WHERE TRUE${dieuKienNgan}`);
   }
   return nhanh.join("\n UNION ALL \n");
@@ -102,6 +140,12 @@ export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong, anh?: AnhTin[]): Rec
     mlsAreaMajor: (r.ma_thi_truong as string | null) ?? null,
     latitude: so(r.latitude),
     longitude: so(r.longitude),
+    buildingName: (r.toa as string | null) ?? null,
+    unitFloorLocation: (r.tang as string | null) ?? null,
+    streetName: (r.duong as string | null) ?? null,
+    stories: so(r.so_tang),
+    frontageLength: so(r.mat_tien),
+    subdivisionName: (r.du_an as string | null) ?? null,
     onMarketTimestamp: chuoiNgay(r.first_seen),
     // Không ảnh kho riêng → null, không phải [] (phạm vi GS phán 30/11 ghi ở ô cơ hội).
     media: anh && anh.length ? anh : null,
@@ -285,7 +329,7 @@ r.get("/", async (c) => {
     params.push(limit, offset);
     const xep = coBang ? "h.duoi_trung_vi_pct" : "ROUND((1 - t.price_perm2::numeric / s.m) * 100, 1)";
     const { rows } = await pool.query(
-      `WITH t AS (${tapGhep(kinds, 0, NGUON_HIEN)})
+      `WITH t AS (${tapGhep(await docLopCot(), kinds, 0, NGUON_HIEN)})
        SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id ${noi}
         WHERE ${[dk, ...loc].join(" AND ")}
         ORDER BY ${xep} DESC, t.k
@@ -297,7 +341,7 @@ r.get("/", async (c) => {
 
   params.push(limit, offset);
   const { rows } = await pool.query(
-    `WITH t AS (${tapGhep(kindsXem, 1, NGUON_HIEN)})
+    `WITH t AS (${tapGhep(await docLopCot(), kindsXem, 1, NGUON_HIEN)})
      SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id
       ${loc.length ? `WHERE ${loc.join(" AND ")}` : ""}
       ORDER BY t.k
@@ -312,7 +356,7 @@ r.get("/:listingKey", async (c) => {
   if (!secret) return loi(c, 503, "LISTING_KEY_NOT_CONFIGURED", "listingKey secret is not configured");
   const key = c.req.param("listingKey");
   const { rows } = await pool.query(
-    `WITH t AS (${tapGhep([...KIND], 1, NGUON_HIEN, " AND o.offer_id = $2", ` AND ${KHOA_NGAN_HAN("l.id", 1)} = $2`)})
+    `WITH t AS (${tapGhep(await docLopCot(), [...KIND], 1, NGUON_HIEN, " AND o.offer_id = $2", ` AND ${KHOA_NGAN_HAN("l.id", 1)} = $2`)})
      SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id LIMIT 1`,
     [secret, key],
   );
