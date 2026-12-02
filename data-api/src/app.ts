@@ -30,7 +30,7 @@ export function taoApp(dsNguonAn: unknown): Hono {
 const app = new Hono();
 
 app.use("*", logger());
-app.use("*", cors({ origin: "*" }));
+app.use("*", cors({ origin: "*", exposeHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"] }));
 app.use("*", auth);
 // PB12: route xử lý chưa khai lớp trong data-api/src/contract/route-layers.ts → 503 (đóng mặc định). Sau auth.
 app.use("*", routeLayer);

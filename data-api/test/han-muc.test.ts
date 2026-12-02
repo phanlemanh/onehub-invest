@@ -282,3 +282,10 @@ test("PB15-N1 chờ khoá quá trần thì 503, không giữ kết nối mãi", 
   if (z.status !== 200) loi.push(`PB15 chờ khoá sai: nhả khoá rồi vẫn ${z.status}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
+
+test("PB15-N2 trình duyệt đọc được header hạn mức", async () => {
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  const r = await app.request("/v1/markets", { headers: { authorization: `Bearer ${k.khoa}`, origin: "https://khach.test" } });
+  const mo = (r.headers.get("access-control-expose-headers") ?? "").toLowerCase();
+  for (const h of ["x-ratelimit-limit", "x-ratelimit-remaining", "retry-after"]) assert.ok(mo.includes(h), `PB15 CORS thiếu ${h}: «${mo}»`);
+});
