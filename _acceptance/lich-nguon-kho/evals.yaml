@@ -49,3 +49,9 @@ evals:
     cmd: cd collector && npm run check && npm test
     expected: "exit 0; 0 fail"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: cd collector && npm run build >/dev/null && cd .. && node _acceptance/lich-nguon-kho/probes/s16-script-con-cach-ly.mjs
+    expected: "exit 0; 5 dòng ĐẠT, 'S16 CACH LY OK'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

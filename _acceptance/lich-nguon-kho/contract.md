@@ -19,8 +19,8 @@ approved_at:
 Mạnh 01/12 07:10 VN: «Lập lịch cho các nguồn chưa có lịch». LL giao zk (claudedp-0112-2): GĐ1 chạy tay theo khung, GĐ2 đưa
 bốn bộ thu S07, S09, S10, S16 từ thư mục nghiên cứu vào khuôn `Collector` của `collector/` trên một nhánh, để ZV cài plist sau.
 Nhánh `zcode/zk-lich-nguon-kho` qua ba vòng soát: vòng 1 lộ tên nguồn thật (viết lại lịch sử), vòng 2 bản thu S09/S16 không
-nạp được (sai nguồn, sai `schemaVersion`) và S07 sinh bản thu rỗng, vòng 3 sửa mã thoát và khoá. Hồ sơ dựng trên đỉnh vòng 3
-`d941e2f12`.
+nạp được (sai nguồn, sai `schemaVersion`) và S07 sinh bản thu rỗng, vòng 3 sửa mã thoát và khoá. Vòng 4–7 sửa script con S16 (biến ngoài và hàm
+ngoài dùng trong callback `page.evaluate`, cookie cắt sai). Hồ sơ dựng trên đỉnh vòng 7 `cf6b12d4a`.
 
 Source input: GIAO claudedp-0112-2, hai MỞ LẠI 01/12, XONG vòng 3 của zk.
 
@@ -38,11 +38,15 @@ Source input: GIAO claudedp-0112-2, hai MỞ LẠI 01/12, XONG vòng 3 của zk.
 - AC-6: Given bộ thu S09, When lượt gặp 403, Then ném tiền tố `CHAN-403` và khoá đã trả; lượt trơn quét trang từ 0 tới đủ total.
 - AC-7: Given mọi tệp nhánh đổi so với `origin/main`, When chạy lưới soát tên nguồn, Then 0 trúng.
 - AC-8: Given `collector/`, When typecheck và toàn bộ test, Then xanh.
+- AC-9: Given script con S16 do `sinhScriptTrong()` sinh ra, When mỗi callback `page.evaluate` chạy trong ngữ cảnh cách ly như
+  trình duyệt (chỉ `document`, `fetch`, `AbortSignal`, `setTimeout`), Then script thoát 0, ghi đúng 1 item và server nhận
+  `X-XSRF-TOKEN` giải mã nguyên chuỗi (`a%2Bb` → `a+b`, cookie đứng sau cookie khác) ở cả ba đường users/me, aggregate-fields,
+  property-prepare.
 
 ## Coverage
 
 - Bỏ coverage-scan: việc hẹp, trục rủi ro liệt kê thẳng — ghép bộ nạp (AC-1, AC-2), bản thu rỗng (AC-3), tín hiệu cho lịch
-  (AC-3, AC-4), một-bộ-một-lúc (AC-5, AC-6), tầng A (AC-7), hồi quy collector (AC-8).
+  (AC-3, AC-4), callback trình duyệt cách ly (AC-9), một-bộ-một-lúc (AC-5, AC-6), tầng A (AC-7), hồi quy collector (AC-8).
 
 ## Out of scope
 
