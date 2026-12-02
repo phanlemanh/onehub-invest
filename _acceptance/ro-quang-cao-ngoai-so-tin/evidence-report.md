@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 69dfa3de7694c55b3bfc97e3ab6165f84a946f7c
+verified_commit: 74d41724130bca26dec258f9633f3a6c95970d26
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -201,3 +201,7 @@ none — every multi-run eval is uniform
 Round 1: S4 vòng 1 BLOCKED — suite đối chiếu SLT-DC vượt trần 30′ của lượt chấm; GS phán 01/12 chuyển E11 sang long_running 90 và cho gt8-hoi-quy chỉ chạy năm tệp thuần.
 Round 2: toàn bộ eval PASS ở commit 69dfa3de7; E6, E7, E8 mang từ round 1 (delta không chạm paths).
 
+
+### Re-pin lần 1 — 2026-12-02, do hoá cũ do gộp main + E4 ghi ra .acceptance-runs (lời Mạnh 02/12)
+run_id: repin-20261202T074250Z-46992
+sha: 74d41724130bca26dec258f9633f3a6c95970d26 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8, E9 (E9 không khai paths) · AC không có chốt máy: AC-7, AC-8 · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/8
