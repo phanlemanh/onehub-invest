@@ -6,7 +6,7 @@ import { ApiClientsContent } from "@/components/ops/api-clients/api-clients-cont
 import { ApiClientsSkeleton } from "@/components/ops/api-clients/api-clients-skeleton"
 import { RegionError } from "@/components/states/region-error"
 import { getSessionUser } from "@/lib/auth"
-import { BAC_VAI, QUYEN_OPS, vaiHieuLuc } from "@/lib/ops-access"
+import { coQuyen } from "@/lib/ops-access"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Khách API" }
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Khách API" }
  */
 export default async function ApiClientsPage() {
   const user = await getSessionUser()
-  if (!user || BAC_VAI[vaiHieuLuc(user)] < BAC_VAI[QUYEN_OPS["api_client.read"].vai]) notFound()
+  if (!user || !coQuyen(user, "api_client.read")) notFound()
   return (
     <RegionError what="danh sách khách API">
       <Suspense fallback={<ApiClientsSkeleton />}>

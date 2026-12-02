@@ -88,6 +88,11 @@ export function vaiHieuLuc(user: User | null): Vai {
   return user.role;
 }
 
+/** Người có đủ vai cho một hành động của bảng QUYEN_OPS (dùng cho trang và nút; route đi qua `kiemQuyen`). */
+export function coQuyen(user: User | null, hd: HanhDong): boolean {
+  return BAC_VAI[vaiHieuLuc(user)] >= BAC_VAI[QUYEN_OPS[hd].vai];
+}
+
 /** Quyền vào Ops Portal (portals.md luật 3): từ vai viewer trở lên. */
 export function canAccessOps(user: User | null): boolean {
   return BAC_VAI[vaiHieuLuc(user)] >= BAC_VAI.viewer;

@@ -47,7 +47,7 @@ PB14. Không migration mới; không áp cloud, không cấp khoá thật trên 
 - AC-5: Given khách có thoả thuận L0–L3, When owner gọi `agreement` với lớp {L0, L1} và hạn mức 1.000 / 0, rồi gọi với đầu vào
   sai (lớp rỗng, lớp «L4», hạn mức 0, khách không có), Then lần đúng: dòng cũ có `valid_to`, dòng mới hiệu lực đúng giá trị, đúng
   một dòng hiệu lực; `traKhoa` của data-api đọc lớp mới; một dòng `ops_audit` `api_client.agreement` mang lớp và hạn mức trước/sau;
-  bốn lần sai trả 400 có mã, không đổi DB, không ghi audit; thông điệp ghim «PB16 thoả thuận sai: <ô>».
+  bốn lần sai trả 400 (khách không có: 404) có mã, không đổi DB, không ghi audit; thông điệp ghim «PB16 thoả thuận sai: <ô>».
 - AC-6: Given khách có hai khoá và `api_usage_daily` hôm nay (giờ VN) có 7 + 5 lượt, 3 tin có liên hệ, cộng một dòng ngày hôm qua
   (100 lượt), When owner mở trang, Then hàng của khách hiện lượt hôm nay 12 / trần 50.000 và tin có liên hệ 3 (dòng hôm qua không
   tính); `disable` đưa ô «đang hoạt động» về 0 và `traKhoa` trả `null` cho mọi khoá của khách; `enable` (owner) đưa lại 1; thông

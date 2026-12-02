@@ -1,6 +1,6 @@
 import type { User } from "@/lib/auth"
 import { docKhachApi } from "@/lib/khach-api"
-import { BAC_VAI, QUYEN_OPS, vaiHieuLuc } from "@/lib/ops-access"
+import { coQuyen } from "@/lib/ops-access"
 
 import { ApiClientsView } from "./api-clients-view"
 
@@ -12,10 +12,6 @@ import { ApiClientsView } from "./api-clients-view"
 export async function ApiClientsContent({ user }: { user: User }) {
   const ds = await docKhachApi()
   if (ds === null) return <ApiClientsView mode="chua-dung" />
-  const bac = BAC_VAI[vaiHieuLuc(user)]
-  const quyen = {
-    capKhoa: bac >= BAC_VAI[QUYEN_OPS["api_client.issue_key"].vai],
-    thuHoi: bac >= BAC_VAI[QUYEN_OPS["api_client.revoke_key"].vai],
-  }
+  const quyen = { capKhoa: coQuyen(user, "api_client.issue_key"), thuHoi: coQuyen(user, "api_client.revoke_key") }
   return <ApiClientsView mode="co" ds={ds} quyen={quyen} />
 }
