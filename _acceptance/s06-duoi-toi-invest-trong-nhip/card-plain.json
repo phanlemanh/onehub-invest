@@ -24,6 +24,10 @@
   {
    "id": "AC-10",
    "p": "Sẽ đo sau khi bật: không còn tin chờ quá 15 phút (hiện 859), và 9 trong 10 tin xong trong 10 phút."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ giữ nguyên cách chạy của lượt đầy đủ, ngoài việc chờ lượt nhỏ xong."
   }
  ],
  "wont_do": [
@@ -38,10 +42,6 @@
   {
    "id": "AC-7",
    "p": "Sẽ KHÔNG ghi dở khi gặp lỗi; lượt sau tự làm lại."
-  },
-  {
-   "id": "AC-9",
-   "p": "Sẽ KHÔNG đổi cách chạy của lượt đầy đủ."
   },
   {
    "id": "OOS-1",

@@ -4,7 +4,7 @@ feature: Tin S06 vừa thu đuôi thành tin trong vài phút, đúng như lư�
 slug: s06-duoi-toi-invest-trong-nhip
 owner: phanlemanh@gmail.com
 risk_tier: T2
-surfaces: [cli, db]
+surfaces: [cli]
 status: draft
 approved_by:
 approved_at:
