@@ -24,6 +24,8 @@ Tin vừa nạp vào stg_* được transform thành tin, căn, giá theo lô 2�
 
 Vì sao: Hôm nay transform chạy sau lượt nạp (40–55′) và S03 chỉ nạp 07–22h. Bước nạp là của làn thu (ZV).
 
+**Phạm vi: chỉ S03** (GS phán 03/12). S06 thuộc PL38 (P2); câu giao và `bat_khi` của hàng TT3 trong lộ trình còn nêu S06, chưa sửa.
+
 ## Số đo (máy thu, chỉ đọc, 03/12 khoảng 05:30 VN)
 
 Đơn vị là phút. «Đăng → đủ trường» là lúc tin có đủ loại nhà và khu vực để hiện. Chưa tính bước đẩy lên cloud.
@@ -33,11 +35,8 @@ Vì sao: Hôm nay transform chạy sau lượt nạp (40–55′) và S03 chỉ 
 | S03, thu → thành tin (02/12) | 4.846 | 29 | 50 | giờ thu và giờ ghi phát biểu đầu |
 | S03, vào bảng nạp → thành tin (02/12) | 4.846 | 19 | 32 | ước: bảng nạp không ghi giờ vào, suy từ số thứ tự giao dịch |
 | S03, thu ngoài 07–22h → thành tin (02/12) | 423 | 92 | 330 | như dòng đầu; đêm không có lượt nạp 15 phút |
-| S06, tin thu đuôi, thu xong → thành tin (01/12) | 1.747 | 383 | 854 | giờ xong của bản thu gốc và giờ ghi phát biểu đầu |
-| S06, tin thu đủ, thu xong → thành tin (01/12) | 1.527 | 15 | 36 | như dòng trên |
 | S03, đăng → đủ trường (tin đăng 01–02/12) | 181 | 27 | 50 | dữ kiện loại nhà và khu vực |
 
-- S06 của 02/12 không ghi ở bảng: tin thu sau 14:00 chưa được xử lý lúc đo, nên số đẹp giả.
 - **Thước TT1 có thể báo S03 chậm hơn thật.** TT1 in 739 phút cho 02/12 vì đợi thêm nhãn của lượt đọc gộp đêm (nhãn có sau 651 phút).
   Điều kiện hiện của Invest không đòi nhãn ấy. Bỏ nhãn thì tin đủ trường sau 27 phút. Cần kiểm lại trước khi dùng TT1 chấm TT3.
 - TT1 cũng không đo chặng «vào bảng nạp → thành tin». TT3 phải làm thêm lệnh đo này.
@@ -58,7 +57,6 @@ Vì sao: Hôm nay transform chạy sau lượt nạp (40–55′) và S03 chỉ 
 | Chạy lại | cùng lô hai lần; lô và lượt đầy đủ cùng lúc | — | khoá một người ghi; kết quả không đổi | mọi màn |
 | Ngữ cảnh nhóm | mục đích, loại hình suy từ cả nhóm | 68 nhóm trong bảng nạp | đọc cả nhóm, không chỉ lô | loại tin, loại nhà |
 | Giờ | ngày 07–22h / đêm | 4.423 / 423 tin thu 02/12 | lô chạy 24 giờ; đêm cần làn thu nạp | Invest |
-| S06 | 161.660 tin đủ giá và diện tích | — | ngoài phạm vi: PL38 | — |
 
 ## Cách chạy lô mà không nhân đôi
 
@@ -79,7 +77,7 @@ P2 trả lời 03/12, hai bên cùng ghi bảng này.
 |---|---|
 | `pipeline/transform-zalo.mjs`, `pipeline/lib/transform-lo-nho*` (mới), phần dưới ranh giới làn của `scripts/zalo-import-daily.sh` | TT3 (P4) |
 | `matchPhuong` trong `transform-zalo.mjs` | P4 giữ; không đổi kết quả mà không hỏi P2 (`transform-chotot` gọi hàm này) |
-| lệnh đo «vào bảng nạp → thành tin», S03 và S06 (tệp mới) | TT3 (P4); PL38 dùng lại |
+| lệnh đo «vào bảng nạp → thành tin» của S03 (tệp mới) | TT3 (P4) |
 | `pipeline/transform-chotot*`, `pipeline/gan-sdt-s06.mjs`, phần transform của `scripts/chotot-daily.sh` | PL38 (P2) |
 | `write-offers`, `offer-key`, `assert` | không bên nào sửa; cần thì hỏi trước |
 | `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 |
@@ -97,13 +95,13 @@ bản ghi không cho nghỉ, đặt ở `pipeline/lib/transform-lo-nho*`; không
 
 ## Hỏi ở Cổng Đáng
 
-- Hỏi-1: làm TT3 không? Khuyến nghị **làm, chỉ phần S03**; S06 để PL38. Lối khác: xếp lại.
+- Hỏi-1: làm TT3 không? Khuyến nghị **làm**. Lối khác: xếp lại.
 - Hỏi-2: có cho dịch vụ nền mới không? Khuyến nghị **chưa quyết ở cổng này**; hỏi ở Cổng Phạm vi khi đã có số của bước đo.
 
 ## Ngưỡng chết / ngưỡng UAT
 
 - Câu hỏi phép đo trả lời: bài S03 vừa vào bảng nạp có thành tin trong 10 phút không, và có đúng như lượt đầy đủ không?
 - Kết quả nào là SỐNG: [đề xuất] S03 «vào bảng nạp → thành tin» p90 ≤ 10 phút trong một ngày trọn (nền 02/12: 32 phút, ước); chạy lại lô
-  không thêm bản ghi; không tin nào nghỉ vì lô. Phần S06 chuyển sang PL38: chờ GS và Mạnh phán.
+  không thêm bản ghi; không tin nào nghỉ vì lô.
 - Kết quả nào là CHẾT: [đề xuất] hết timebox mà p90 vẫn trên 10 phút, hay lô cho kết quả khác lượt đầy đủ.
 - Timebox: [đề xuất] 2026-12-07 (MSV2). Chỉ một mình TT3 chưa đưa S03 lên màn dưới 15 phút: còn bước nạp (gần 10 phút) và đẩy cloud (HT10).
