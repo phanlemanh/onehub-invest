@@ -5,15 +5,15 @@ import { createHash, randomBytes } from "node:crypto";
 
 import sharp from "sharp";
 
+import { MEDIA_CHECK_RESULT } from "./vocab.generated.mjs";
+
 /** Cạnh dài của ảnh thu nhỏ; ảnh có cạnh ngắn dưới CANH_NGAN_MIN px là `qua_nho`. */
 export const CANH_DAI = 480;
 export const CANH_NGAN_MIN = 200;
 /** Ba model được phép nhận ảnh (Mạnh chốt 06/11, ADR-0007 sửa đổi): Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash. */
 export const MODEL_DUOC_PHEP = Object.freeze(["haiku", "deepseek", "glm"]);
-/** Kết quả của cổng (trục media_check_result). */
-export const KET_QUA = Object.freeze({
-  cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho",
-});
+/** Kết quả của cổng (trục media_check_result) — hằng sinh từ sổ pipeline/mappings.yaml, không viết tay. */
+export const KET_QUA = MEDIA_CHECK_RESULT;
 /** Kết luận không xét lại ở lượt sau; `loi_model` là lỗi tạm nên xét lại. */
 export const KET_LUAN = Object.freeze([KET_QUA.giay_to, KET_QUA.lo_nguon, KET_QUA.qua_nho, KET_QUA.loi_doc]);
 /** Câu hỏi cố định của cổng — thân gửi model chỉ có câu này và ảnh thu nhỏ. */
@@ -61,7 +61,7 @@ export async function thuNho(buf) {
 /** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi; mọi khoá lạ hay kiểu khác → sai khuôn. */
 function dungKhuon(t) {
   return t !== null && typeof t === "object" && !Array.isArray(t)
-    && Object.keys(t).every((k) => ["giay_to", "lo_nguon", "quote"].includes(k))
+    && Object.keys(t).every((k) => [KET_QUA.giay_to, KET_QUA.lo_nguon, "quote"].includes(k))
     && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && (t.quote === undefined || typeof t.quote === "string");
 }
 

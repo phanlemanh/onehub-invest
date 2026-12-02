@@ -76,6 +76,8 @@ test("ACT-AC-3 chiều đỏ: bỏ xoá siêu dữ liệu thì nêu GPS còn", a
     assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy bước dựng WebP để phá");
     const f = join(tam, "anh-cong-khai.mjs");
     writeFileSync(f, pha);
+    // bản phá import hằng sinh cùng thư mục — chép kèm để chỉ bước WebP khác bản gốc
+    writeFileSync(join(tam, "vocab.generated.mjs"), readFileSync(new URL("./vocab.generated.mjs", import.meta.url), "utf8"));
     const { thuNho } = await import(pathToFileURL(f).href);
     const sai = await maTranThuNho(thuNho);
     assert.ok(sai.some((s) => s.includes("GPS còn")), `ACT-AC-3 chiều đỏ: không nêu GPS còn — ${sai.join(" · ")}`);
