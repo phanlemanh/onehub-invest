@@ -45,6 +45,8 @@ const LOI_PIPELINE = [
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
   "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
+  // pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ catalog cloud ghim băm của HT47.
+  "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
