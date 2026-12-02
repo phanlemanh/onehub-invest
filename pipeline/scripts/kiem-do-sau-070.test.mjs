@@ -227,7 +227,9 @@ test("KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không
     await viewCu(c, sc);
     await nap070(c);
     await c.query("SAVEPOINT thang");
-    await assert.rejects(c.query(CAU_VIEW_SONG), /cannot drop columns from view/, "KD-AC-3 đối chứng: câu thẳng phải lỗi view");
+    // Bảng có bốn cột của 156 (CG12) nên SELECT * khác view sau 070 ở vị trí cột: Postgres từ chối bằng thông điệp «đổi tên cột»
+    // thay cho «bỏ cột» — cả hai đều là câu view thẳng bị từ chối, đúng điều đối chứng cần.
+    await assert.rejects(c.query(CAU_VIEW_SONG), /cannot drop columns from view|cannot change name of view column/, "KD-AC-3 đối chứng: câu thẳng phải lỗi view");
     await c.query("ROLLBACK TO SAVEPOINT thang");
     await c.query(await sqlNapLai(c, CAU_VIEW_SONG));
     assert.equal(await coCot(c), true, "KD-AC-3 view phải còn cột sau khi nạp");
