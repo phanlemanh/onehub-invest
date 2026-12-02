@@ -489,3 +489,12 @@ test("HT10 daLuiChac: mã SQLSTATE thường = đã lùi; 08xxx, 57P0x, XXxxx v�
   for (const c of ["22012", "23503", "57014", "40001", "P0001"]) assert.equal(daLuiChac(c), true, c);
   for (const c of ["08006", "08003", "57P01", "57P02", "57P03", "XX000", "XX001", undefined, "", "ECONNRESET"]) assert.equal(daLuiChac(c), false, String(c));
 });
+
+test("HT10 E10 runDoToc: DB đích thiếu bảng/view của FILL → thoát 2 nêu tên, không chạy lượt khô", async () => {
+  const { runDoToc } = await import("./sync-cloud.mjs");
+  const loi = [];
+  const local = { query: async (sql, v) => (/to_regclass/.test(sql) ? { rows: v[0].filter((t) => t === "offer_registry_link" || t === "registry_buildings").map((t) => ({ t })) } : assert.fail("không được đọc gì khác")) };
+  const ma = await runDoToc({ local, err: (s) => loi.push(s), out: () => {}, fill: ["sale_offers", "offer_registry_link", "registry_buildings"] });
+  assert.equal(ma, 2);
+  assert.match(loi.join("\n"), /thiếu 2 bảng\/view của FILL: offer_registry_link, registry_buildings — áp migration/);
+});

@@ -86,6 +86,14 @@ async function nanCloud(c) {
     if ((await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) await c.query(`TRUNCATE public.${q(t)} CASCADE`);
   await c.query("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC");
   await c.query(readFileSync(MIG139, "utf8"));
+  // Bảng FILL thêm sau 139 (VT1 offer_registry_link, registry_buildings; GC3 offer_area_band…) được cấp quyền ở tệp
+  // docs/ops/cloud-grant-* riêng trên cloud thật: SELECT, INSERT, DELETE cho sync_swap. Cấp theo chính danh sách FILL, không viết tay
+  // (S4 vòng 3: VT1 vào main làm mọi ca gãy «permission denied for table offer_registry_link»).
+  for (const t of FILL_CLOUD) {
+    if (!(await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) continue;
+    if ((await c.query("SELECT has_table_privilege('sync_swap', $1, 'INSERT') co", [`public.${t}`])).rows[0].co) continue;
+    await c.query(`GRANT SELECT, INSERT, DELETE ON public.${q(t)} TO sync_swap`);
+  }
   for (const b of catalog.bang) if (b.rls) await c.query(`ALTER TABLE ${q(b.schema)}.${q(b.bang)} ENABLE ROW LEVEL SECURITY`);
   // Một bảng ngoài FILL trỏ vào areas (như saved_markets trên cloud): xoá vn-a sẽ vỡ khoá ngoại; sửa thì không.
   await c.query("CREATE TABLE public.ref_thu (area_id text NOT NULL REFERENCES public.areas(id))");

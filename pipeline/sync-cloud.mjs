@@ -1402,6 +1402,13 @@ export const execKho = async () => {
  *  nhớ, rồi lượt tăng dần trên sổ ấy (snapshot mới — dòng đổi là dòng đổi thật giữa hai lần đọc). In số dòng gửi/xoá theo bảng và
  *  thời lượng từng pha. Mã 0 khi lượt trọn ≤ `nguongTron` s và lượt tăng dần ≤ `nguongTang` s. Không in giá trị. */
 export async function runDoToc({ local, out = console.log, err = console.error, sourceEntries, fill = FILL, nguongTron = 120, nguongTang = 60 } = {}) {
+  // DB đích thiếu bảng/view của FILL (bản chép chưa áp migration mới, vd 148 của VT1) → thoát 2 nêu tên, không gãy giữa pha đọc
+  // (S4 vòng 3: E10 đỏ vì bản chép trên M5 chưa có 148 trong khi DB máy thu thật đã có).
+  const { rows: thieu } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL`, [fill]);
+  if (thieu.length) {
+    err(`do-toc: DB đích thiếu ${thieu.length} bảng/view của FILL: ${thieu.map((r) => r.t).join(", ")} — áp migration còn thiếu trên DB này (vd 148_gan_tin_len_cloud) rồi chạy lại`);
+    return 2;
+  }
   try {
     const t0 = Date.now();
     const a = await syncOnce({ local, exec: execKho, log: out, kho: true, sourceEntries, fill, kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
