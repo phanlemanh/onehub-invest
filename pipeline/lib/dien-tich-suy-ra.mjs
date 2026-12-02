@@ -1,0 +1,193 @@
+// dien-tich-suy-ra.mjs — GC2 dien-tich-suy-ra-toa-truc: phát biểu diện tích suy ra dạng dải cho tin căn hộ S03 thiếu m².
+// Tập dải mong muốn do pipeline/sql/430_dien_tich_suy_ra.sql dựng (chỉ đọc); tệp này so với phát biểu sống `dtsr-*`, rút dòng
+// không còn đúng và chèn dòng thiếu trong một giao dịch. Không đụng area_m2, price_perm2, thước giá: bộ phân xử chỉ đưa phát biểu
+// lớp inferred vào field_provenance dạng gợi ý (061). Thiết kế: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-toa-truc-design.md.
+
+import { readFileSync } from "node:fs";
+
+export const RULE = Object.freeze({ truc: "dtsr-truc", toa: "dtsr-toa", phan_khu: "dtsr-phan-khu" });
+export const TAT_CA_RULE = Object.freeze(Object.values(RULE));
+export const METHOD_VERSION = "dien-tich-suy-ra@154";
+export const N_MIN = 5;
+export const LY_DO = Object.freeze({ daiDoi: "dtsr: dải đổi", tinCoSo: "dtsr: tin có số", hetNhom: "dtsr: hết nhóm" });
+/** Ngưỡng thử ngược (Cổng Phạm vi 02/12, Hỏi-1): theo loại và theo mỗi mức có ≥ 30 tin thử. */
+export const NGUONG = Object.freeze({ trung: 0.8, toiThieuMuc: 30 });
+/** Đối chiếu danh mục (Hỏi-4): toà × PN có ≥ 3 căn danh bạ mang diện tích. */
+export const DANH_MUC_TOI_THIEU = 3;
+
+const SQL_DAI = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
+
+/** Tập dải mong muốn: [{ offer_id, kind, post_ids, muc, nhom, pn, wc, n, p10, p90 }] (p10, p90 là chuỗi số 0,1 m²). */
+export async function dungDai(client, { nMin = N_MIN } = {}) {
+  return (await client.query(SQL_DAI, [nMin])).rows;
+}
+
+/** Từ dải theo tin → dòng phát biểu theo post. Post chung của nhiều tin đích: giữ tin có offer_id nhỏ nhất (mỗi post ≤ 1 dòng). */
+export function dongPhatBieu(dai) {
+  const theoPost = new Map();
+  for (const d of [...dai].sort((x, y) => String(x.offer_id).localeCompare(String(y.offer_id)))) {
+    for (const p of d.post_ids ?? []) {
+      const sk = `S03:${p}`;
+      if (theoPost.has(sk)) continue;
+      theoPost.set(sk, {
+        subject_key: sk,
+        value: d.p90,
+        value_low: d.p10,
+        rule_id: RULE[d.muc],
+        evidence: { muc: d.muc, nhom: d.nhom, pn: d.pn, wc: d.wc ?? null, n: d.n, p10: Number(d.p10), p90: Number(d.p90), living_area_source: "Estimated", co_so: "tin-rao", offer_id: d.offer_id },
+      });
+    }
+  }
+  return [...theoPost.values()];
+}
+
+const khoa = (r) => `${r.subject_key}\u0001${r.value}\u0001${r.value_low}\u0001${r.rule_id}`;
+
+/**
+ * So dòng mong muốn với phát biểu sống `dtsr-*`, rút dòng không còn đúng, chèn dòng thiếu. `write: false` chỉ đếm. Trả
+ * { chen, rut, rut_theo_ly_do: { [lý do]: n }, theo_muc: { truc, toa, phan_khu } } — theo_muc đếm dòng sống mong muốn.
+ * `boRut` chỉ cho lối thử chiều đỏ của E4 (bỏ bước rút) — đường chạy thật không bao giờ đặt.
+ */
+export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN, boRut = false } = {}) {
+  const mong = dongPhatBieu(await dungDai(client, { nMin }));
+  const { rows: song } = await client.query(
+    `SELECT id, subject_key, value, value_low, rule_id FROM field_assertions
+      WHERE retracted_at IS NULL AND field = 'living_area' AND rule_id = ANY ($1::text[])`, [TAT_CA_RULE]);
+  const coSo = new Set((await client.query(
+    `SELECT 'S03:' || p AS sk FROM sale_offers o, unnest(o.post_ids) p WHERE o.source = 'S03' AND o.area_m2 > 0`)).rows.map((r) => r.sk));
+  const mongKhoa = new Map(mong.map((r) => [khoa(r), r]));
+  const mongSk = new Set(mong.map((r) => r.subject_key));
+  const songKhoa = new Set(song.map(khoa));
+  const rut = song.filter((r) => !mongKhoa.has(khoa(r))).map((r) => ({
+    id: r.id,
+    ly_do: mongSk.has(r.subject_key) ? LY_DO.daiDoi : coSo.has(r.subject_key) ? LY_DO.tinCoSo : LY_DO.hetNhom,
+  }));
+  const chen = mong.filter((r) => !songKhoa.has(khoa(r)));
+  const rutTheoLyDo = {};
+  for (const r of rut) rutTheoLyDo[r.ly_do] = (rutTheoLyDo[r.ly_do] ?? 0) + 1;
+  const theoMuc = { truc: 0, toa: 0, phan_khu: 0 };
+  for (const r of mong) theoMuc[r.evidence.muc]++;
+  if (write && (rut.length || chen.length)) {
+    await client.query("BEGIN");
+    try {
+      for (const [lyDo, ids] of Object.entries(Object.groupBy(boRut ? [] : rut, (r) => r.ly_do))) {
+        await client.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $2 WHERE id = ANY ($1::bigint[])`,
+          [ids.map((r) => r.id), lyDo]);
+      }
+      if (chen.length) {
+        await client.query(
+          `INSERT INTO field_assertions (resource_name, subject_key, field, value, value_low, evidence_tier, method, method_version,
+                                         rule_id, evidence, observed_at, run_id)
+           SELECT 'Property', sk, 'living_area', v, vl, 'inferred', 'e1_rule', $5, r, e, clock_timestamp(), $6
+             FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $7::jsonb[]) AS x(sk, v, vl, r, e)`,
+          [chen.map((r) => r.subject_key), chen.map((r) => r.value), chen.map((r) => r.value_low), chen.map((r) => r.rule_id),
+            METHOD_VERSION, runId, chen.map((r) => JSON.stringify(r.evidence))],
+        );
+      }
+      await client.query("COMMIT");
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw e;
+    }
+  }
+  return { chen: chen.length, rut: rut.length, rut_theo_ly_do: rutTheoLyDo, theo_muc: theoMuc };
+}
+
+/** Câu thử ngược: giấu từng số, mức sâu nhất còn ≥ nMin mẫu sau khi giấu, dải p10–p90 làm tròn 0,1; một dòng mỗi tin thử. */
+export function sqlThuNguoc() {
+  const nen = SQL_DAI.slice(SQL_DAI.indexOf("WITH tin AS"), SQL_DAI.indexOf("), dich AS"));
+  return `${nen}), dem AS (
+  SELECT muc, k, pn, count(*) AS n FROM mau GROUP BY 1, 2, 3
+), thu AS (
+  SELECT DISTINCT ON (g.offer_id) g.offer_id, g.kind, g.a::float8 AS a, g.pn, m.muc, m.k
+    FROM gan g JOIN muc m USING (offer_id) JOIN dem d ON d.muc = m.muc AND d.k = m.k AND d.pn = g.pn
+   WHERE g.a IS NOT NULL AND d.n - 1 >= $1
+   ORDER BY g.offer_id, m.tt
+), kq AS (
+  SELECT t.offer_id, t.kind, t.muc, t.a,
+         round((percentile_cont(0.1) WITHIN GROUP (ORDER BY y.a))::numeric, 1) AS p10,
+         round((percentile_cont(0.9) WITHIN GROUP (ORDER BY y.a))::numeric, 1) AS p90
+    FROM thu t
+    JOIN muc mx ON mx.muc = t.muc AND mx.k = t.k AND mx.offer_id <> t.offer_id
+    JOIN gan y ON y.offer_id = mx.offer_id AND y.a IS NOT NULL AND y.pn = t.pn
+   GROUP BY 1, 2, 3, 4
+)
+SELECT kind, muc, count(*)::int AS n_thu, sum((a BETWEEN p10 AND p90)::int)::int AS trung,
+       round(percentile_cont(0.5) WITHIN GROUP (ORDER BY p90 - p10)::numeric, 1)::float8 AS rong_tv
+  FROM kq GROUP BY 1, 2 ORDER BY 1, 2`;
+}
+
+/** Phán ngưỡng trên bảng thử ngược [{ kind, muc, n_thu, trung }]: theo loại (gộp mức) và theo mỗi mức có ≥ toiThieuMuc tin thử. */
+export function phanNguong(bang, { nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
+  const duoi = [];
+  const loai = {};
+  for (const r of bang) {
+    const l = (loai[r.kind] ??= { n: 0, t: 0 });
+    l.n += r.n_thu;
+    l.t += r.trung;
+    if (r.n_thu >= toiThieuMuc && r.trung / r.n_thu < nguong) duoi.push(`${r.kind} · ${r.muc}: ${r.trung}/${r.n_thu}`);
+  }
+  for (const [k, l] of Object.entries(loai)) if (l.n > 0 && l.t / l.n < nguong) duoi.unshift(`${k}: ${l.t}/${l.n}`);
+  return { ma: duoi.length ? 1 : 0, duoi };
+}
+
+/** Thử ngược trên DB (chỉ đọc). Trả { bang, ma, duoi }. */
+export async function thuNguoc(client, { nMin = N_MIN, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
+  const bang = (await client.query(sqlThuNguoc(), [nMin])).rows;
+  return { bang, ...phanNguong(bang, { nguong, toiThieuMuc }) };
+}
+
+/**
+ * Đối chiếu danh mục (Hỏi-4): toà × PN có dải mức toà và ≥ DANH_MUC_TOI_THIEU căn danh bạ mang diện tích (phát biểu Unit
+ * living_area + bedrooms sống, căn thuộc toà qua units.building_key) mà trung vị nằm ngoài dải → một thẻ review_queue data_quality
+ * `dtsr-danh-muc:<building_key>:<pn>` (không chèn khi đã có thẻ mở cùng mã). Trả { nhom_lech, the_moi }.
+ */
+export async function doiChieuDanhMuc(client, { write = false, nMin = N_MIN } = {}) {
+  const nen = SQL_DAI.slice(SQL_DAI.indexOf("WITH tin AS"), SQL_DAI.indexOf("), dich AS"));
+  const { rows } = await client.query(`${nen}), dai AS (
+  SELECT k AS toa, pn, count(*) AS n_mau,
+         round((percentile_cont(0.1) WITHIN GROUP (ORDER BY a))::numeric, 1) AS p10,
+         round((percentile_cont(0.9) WITHIN GROUP (ORDER BY a))::numeric, 1) AS p90
+    FROM mau WHERE muc = 'toa' GROUP BY 1, 2 HAVING count(*) >= $1
+), can AS (
+  SELECT u.building_key AS toa, b.value::int AS pn, a.value::numeric AS dt,
+         coalesce(a.evidence ->> 'nguon', a.evidence ->> 'source', 'danh-ba') AS nguon
+    FROM units u
+    JOIN field_assertions a ON a.resource_name = 'Unit' AND a.subject_key = u.unit_key AND a.field = 'living_area' AND a.retracted_at IS NULL
+    JOIN field_assertions b ON b.resource_name = 'Unit' AND b.subject_key = u.unit_key AND b.field = 'bedrooms' AND b.retracted_at IS NULL
+   WHERE b.value ~ '^[0-9]+$'
+), dm AS (
+  SELECT toa, pn, count(*) AS n_dm, percentile_cont(0.5) WITHIN GROUP (ORDER BY dt) AS tv, min(nguon) AS nguon FROM can GROUP BY 1, 2
+)
+SELECT d.toa, d.pn, d.n_mau::int, d.p10::float8, d.p90::float8, m.n_dm::int, round(m.tv::numeric, 1)::float8 AS tv, m.nguon
+  FROM dai d JOIN dm m USING (toa, pn)
+ WHERE m.n_dm >= ${DANH_MUC_TOI_THIEU} AND (m.tv < d.p10 OR m.tv > d.p90)
+ ORDER BY 1, 2`, [nMin]);
+  let theMoi = 0;
+  if (write) {
+    for (const r of rows) {
+      const id = `dtsr-danh-muc:${r.toa}:${r.pn}`;
+      const { rowCount } = await client.query(
+        `INSERT INTO review_queue (item_type, item_id, title, evidence, status)
+         SELECT 'data_quality', $1, $2, $3::jsonb, 'pending'
+          WHERE NOT EXISTS (SELECT 1 FROM review_queue WHERE item_type = 'data_quality' AND item_id = $1 AND status = 'pending')`,
+        [id, `Diện tích danh mục lệch dải suy ra: toà ${r.toa}, ${r.pn} PN`,
+          JSON.stringify({ dai: [r.p10, r.p90], danh_muc_trung_vi: r.tv, n_danh_muc: r.n_dm, nguon: r.nguon, n_mau: r.n_mau })],
+      );
+      theMoi += rowCount;
+    }
+  }
+  return { nhom_lech: rows.length, the_moi: theMoi, nhom: rows };
+}
+
+/** Bước cuối lượt nạp S03 (sau buocGhepCan): ghi dải trong giao dịch riêng; lỗi chỉ là một dòng cảnh báo, không ném. */
+export async function buocDienTichSuyRa(client, { log = console.warn, runId = null } = {}) {
+  try {
+    const r = await ghiDai(client, { write: true, runId });
+    log(`dien-tich-suy-ra: chèn ${r.chen}, rút ${r.rut} (trục ${r.theo_muc.truc}, toà ${r.theo_muc.toa}, phân khu ${r.theo_muc.phan_khu})`);
+    return r;
+  } catch (e) {
+    log(`JOB WARN [dien-tich-suy-ra] ${e.message}`);
+    return null;
+  }
+}

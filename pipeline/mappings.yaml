@@ -561,6 +561,15 @@ enums:
       - { code: e2_llm, label_vi: LLM E2 }
       - { code: legacy, label_vi: Giá trị có trước }
       - { code: registry_inherit, label_vi: Kế thừa từ danh bạ }   # DB1 (082): lớp suy luận, ADR-0016 §7, §11
+  area_source:
+    term_vi: Nguồn diện tích
+    dd_field: LivingAreaSource
+    note: "GC2 (154): nguồn của số diện tích trong phát biểu; lookup RESO AreaSource (DD 2.0, có sẵn — không extension). Dải suy ra từ tin có số cùng trục/toà/phân khu × PN ghi Estimated trong evidence.living_area_source của phát biểu living_area (rule dtsr-*); không có cột"
+    checked_on: "2026-12-02"
+    columns: []
+    nullable: true
+    values:
+      - { code: estimated, label_vi: Ước tính (máy suy), dd_lookup: Estimated }
   registry_status:
     term_vi: Trạng thái danh bạ
     dd_field: null
