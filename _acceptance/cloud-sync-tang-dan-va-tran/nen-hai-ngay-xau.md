@@ -14,3 +14,6 @@ Nguyên nhân: lượt đồng bộ cloud hỏng liên tiếp. Bước dựng ti
 
 Không do bước dựng tin nên không phải số nền của TT3. Ngoại lệ nhỏ: 25/11 tin đăng 00–04h chờ dữ kiện 167–422 phút (3 tin), và 21h một tin
 7.200 phút; chưa tra.
+
+Lý do hỏng trong nhật ký: 25/11 cả 18 lượt scan dừng vì bộ chặn tầng A trúng ở `sale_offers.street_raw`; 29/11 cả 25 lượt swap bị cổng quản
+trị cắt (524).
