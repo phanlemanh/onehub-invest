@@ -25,3 +25,22 @@ phản bác. Mục đánh ✔ là M5.MSA đọc lại mã và xác nhận.
 - (low) sync-cloud.mjs:1118 dừng mọi lượt tăng dần khi một cột giờ chung có > 1 giá trị (vd `500_asset_stats.sql` chạy tay không BEGIN/COMMIT).
 
 Đã soát không thấy lỗi: che người bán JS khớp SQL; sổ chỉ ghi sau tráo; rào anon/PII/kiemBangDay/S16 chạy ở lượt tăng dần; AC-2 chiều đỏ đảo thứ tự có thật; AC-4 ca đứt sau gửi; AC-5, AC-8, AC-9 có chiều đỏ; E11 dùng log thật.
+
+---
+
+# Vòng 2 — dd3fb5565
+
+## Trong hợp đồng
+
+| # | AC | Mức | Chỗ | Lỗi |
+|---|---|---|---|---|
+| 1 | AC-5 | high (suite) | pipeline/sync-cloud.mjs:1137 | Lượt trọn ném «bảng … không có khoá chính — không so được với sổ» khi một bảng cloud thiếu khoá chính; suite app_ui đỏ hai ca E4c (`app/tests/tin-rao-cong-khai.test.tsx`, cloud giả dựng `LIKE … INCLUDING DEFAULTS`). Trước HT10 lượt trọn không cần khoá. |
+| 2 | AC-6 | medium (đo) | sync-cloud-tang-dan-pg.test.mjs ca (d) | Giờ ngủ cấy trước `END $chk$;` — khối có từ vòng 1 — nên mã vòng 1 (tráo trọn nhiều câu rời) vẫn xanh; thiếu chiều đỏ cho lượt trọn. |
+| 3 | AC-6 | low | sync-cloud.mjs:1231, `buildSwapSql` | Thân tráo trọn một câu nên chặn ở 300 s (`SWAP_TIMEOUT_S`) dù trần trọn 1.500 s; thông điệp nêu sai nguyên nhân. |
+
+## Ngoài hợp đồng
+
+- (low) Chặn tụt theo sổ không có sàn bảng nhỏ, không lối audit.
+- (low) Đổi nút gốc kéo cả cây con và bảng con; khối gửi có thể vượt trần 100 s.
+
+Mục vòng 1: #1, #3–#8 đã sửa có chiều đỏ; #2 sửa trong mã, thiếu chiều đỏ (mục 2 trên); #9 để Cổng Bằng chứng; #10 sửa một phần.
