@@ -303,7 +303,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
   const phu = dacDiem.phu
   return (
     <>
-      <div className="grid w-full grid-cols-2 gap-2 sm:contents">
+      <div className="grid w-full grid-cols-2 gap-x-1 gap-y-2 sm:contents">
         {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
           const items = [
             { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
@@ -313,7 +313,10 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
           return (
             <Field key={k} className="gap-1 sm:w-auto" data-deals-o={k}>
               <Select value={thamSo[k] ?? TAT_CA} items={items} onValueChange={(v) => onDoi({ [k]: v === TAT_CA ? null : String(v), page: 1 })}>
-                <SelectTrigger size="sm" aria-label={nhan} aria-describedby={phu ? moTa : undefined}><SelectValue /></SelectTrigger>
+                <SelectTrigger size="sm" aria-label={nhan} aria-describedby={phu ? moTa : undefined}>
+                  {/* Ô chỉ hiện nhãn: nhãn kèm số căn bị cắt ở màn 390 px; số căn nằm ở từng lựa chọn. */}
+                  <SelectValue>{(v: string) => v === TAT_CA ? `Mọi ${chuThuong(nhan)}` : NHAN_DAC_DIEM[truc][v] ?? v}</SelectValue>
+                </SelectTrigger>
                 <SelectContent align="start" alignItemWithTrigger={false}>
                   <SelectGroup>
                     {items.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}

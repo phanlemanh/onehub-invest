@@ -41,3 +41,11 @@ test("HVN-AC-8 chiều đỏ: dời bốn số ra một dòng chung thì cả b�
   dom.querySelector("[data-deals-bo-loc]")!.append(chung);
   assert.deepEqual(oSai(dom), LOC_DAC_DIEM.map((o) => o.nhan));
 });
+
+test("HVN-AC-8 ô đang chọn chỉ hiện nhãn, không kèm số căn (nhãn kèm số bị cắt ở 390 px)", () => {
+  const t = { ...thamSo, legal: "hdmb" } as unknown as ThamSoDeal;
+  const dom = new JSDOM(renderToStaticMarkup(<DealsBoLocKhiLoi thamSo={t} dacDiem={dacDiem} />)).window.document;
+  const chu = dom.querySelector('[aria-label="Pháp lý"]')?.textContent ?? "";
+  assert.match(chu, /Hợp đồng mua bán/);
+  assert.doesNotMatch(chu, /\(\d/, "HVN-AC-8: ô đang chọn còn kèm số căn");
+});
