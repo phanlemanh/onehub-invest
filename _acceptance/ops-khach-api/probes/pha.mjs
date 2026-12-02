@@ -5,7 +5,9 @@
 //   goc                — không đổi: bảy ca PB16 xanh.
 //   lo-khoa-audit      — ghi khoá thô vào chi tiết audit của create: AC-2 đỏ «PB16 lộ khoá: ops_audit».
 //   admin-cap          — hạ quyền issue_key xuống admin: AC-3 đỏ «PB16 quyền sai: admin issue_key 200».
-//   xoay-hai-giao-dich — khoá mới của rotate ghi ngoài giao dịch: AC-4 đỏ «PB16 xoay sai».
+//   xoay-hai-giao-dich — cấp khoá mới và COMMIT, rồi mới đặt hạn khoá cũ ở giao dịch hai; ca AC-4 cấy lỗi ở bước hai: còn khoá mới mà
+//                        khoá cũ chưa có hạn → AC-4 đỏ «PB16 xoay sai: hai giao dịch (500, khoá 1→2, hạn khoá cũ chưa đặt)», không
+//                        phải vì lock_timeout. Ô goc chạy cùng lỗi cấy: lùi cả hai bước, xanh.
 //   dem-ca-hom-qua     — lượt dùng không lọc ngày: AC-6 đỏ «PB16 lượt dùng sai».
 //   bearer-mo          — bearer chung nhận issue_key và bỏ chốt «cần một người»: AC-3 đỏ «PB16 quyền sai: bearer issue_key».
 //   trang-mo           — bỏ cổng vai của trang: AC-3 đỏ «PB16 quyền sai: viewer read 200».
@@ -33,11 +35,8 @@ const O = [
     ca: ["PB16-AC-2"], mong: ["PB16 lộ khoá: ops_audit"] },
   { o: "admin-cap", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "admin", bearer: false },']],
     ca: ["PB16-AC-3"], mong: ["PB16 quyền sai: admin issue_key 200"] },
-  { o: "xoay-hai-giao-dich", sua: [[KH, "      const k = await khoaMoi(c, clientId, email, null);\n      const h = await c.query(", "      const k = await khoaMoi(pool as unknown as PoolClient, clientId, email, null);\n      const h = await c.query("],
-      // Khoá mới ghi bằng kết nối khác chỉ đi được khi khoá dòng khách không chặn khoá ngoại: FOR UPDATE thì hai kết nối chờ nhau mãi
-      // (vòng 1 treo 120 phút). pool.query tự trả kết nối — pool.connect() không trả thì pool.end() cuối tệp cũng treo.
-      [KH, "SELECT id, status FROM api_clients WHERE id = $1 FOR UPDATE", "SELECT id, status FROM api_clients WHERE id = $1 FOR NO KEY UPDATE"]],
-    ca: ["PB16-AC-4"], mong: ["PB16 xoay sai"] },
+  { o: "xoay-hai-giao-dich", sua: [[KH, "      const k = await khoaMoi(c, clientId, email, null);\n      const h = await c.query(", "      const k = await khoaMoi(c, clientId, email, null);\n      await c.query(\"COMMIT\");\n      await c.query(\"BEGIN\");\n      const h = await c.query("]],
+    ca: ["PB16-AC-4"], mong: ["PB16 xoay sai: hai giao dịch (500, khoá 1→2, hạn khoá cũ chưa đặt)"], cam: ["lock timeout", "statement timeout"] },
   { o: "dem-ca-hom-qua", sua: [[KH, " AND d.day = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", ""]], ca: ["PB16-AC-6"], mong: ["PB16 lượt dùng sai"] },
   { o: "bearer-mo", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "owner", bearer: true },'],
       [RT, '  if (!q.nguoi) return NextResponse.json({ error: "forbidden" }, { status: 403 });\n', ""]],
@@ -87,7 +86,8 @@ for (const o of O) {
     else {
       dong.ca_do = (o.ca ?? []).every((c) => coCa("✖", c));
       dong.thieu = o.mong.filter((m) => !ra.includes(m));
-      dat = r.status !== 0 && dong.ca_do && dong.thieu.length === 0;
+      dong.cam = (o.cam ?? []).filter((m) => ra.includes(m));
+      dat = r.status !== 0 && dong.ca_do && dong.thieu.length === 0 && dong.cam.length === 0;
     }
     dong.dat = dat;
     console.log(JSON.stringify(dong));

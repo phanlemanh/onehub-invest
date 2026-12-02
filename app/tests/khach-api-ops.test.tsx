@@ -248,7 +248,9 @@ ca("PB16-AC-4 thu hồi, xoay, khoá của khách khác", async () => {
     const a0 = await demAudit("api_client.rotate_key")
     const r = await goi({ action: "rotate_key", clientId: d.clientId, keyId: d.keyId }, owner())
     const n1 = (await q1("SELECT count(*)::int n FROM api_keys WHERE client_id = $1", [d.clientId]))[0].n
-    if (r.status !== 500 || n1 !== n0 || (await demAudit("api_client.rotate_key")) !== a0) loi.push(`PB16 xoay sai: hai giao dịch (${r.status}, khoá ${n0}→${n1})`)
+    const [hc] = await q1("SELECT expires_at FROM api_keys WHERE id = $1", [d.keyId])
+    if (r.status !== 500 || n1 !== n0 || hc.expires_at !== null || (await demAudit("api_client.rotate_key")) !== a0)
+      loi.push(`PB16 xoay sai: hai giao dịch (${r.status}, khoá ${n0}→${n1}, hạn khoá cũ ${hc.expires_at === null ? "chưa đặt" : "đã đặt"})`)
   } finally {
     await c.query("DROP TRIGGER IF EXISTS pb16_chan ON api_keys")
   }
