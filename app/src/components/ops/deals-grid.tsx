@@ -4,7 +4,7 @@ import { useId, useMemo, useState, useSyncExternalStore, useTransition } from "r
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTable, type ColumnDef, type PaginationState, type SortingState } from "@tanstack/react-table"
-import { HouseIcon, ImageIcon, MapPinIcon, PhoneIcon, RadioTowerIcon } from "lucide-react"
+import { HouseIcon, ImageIcon, MapPinIcon, PhoneIcon, RadioTowerIcon, XIcon } from "lucide-react"
 
 import { DATA_GRID_VI } from "@/components/insight/insight-grid"
 import { FILTER_LABELS_VI, FILTER_OPERATORS_VI } from "@/components/listing/listings-filter-bar"
@@ -398,7 +398,10 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
         </SelectContent>
       </Select>
       {coLoc && (
-        <Button variant="ghost" size="sm" onClick={() => onDoi(XOA_LOC)}>Xoá bộ lọc</Button>
+        <Button variant="ghost" size="sm" onClick={() => onDoi(XOA_LOC)}>
+          <XIcon className="sm:hidden" aria-hidden="true" />
+          <span className="max-sm:sr-only">Xoá bộ lọc</span>
+        </Button>
       )}
       <DealsBoLocDacDiem thamSo={thamSo} dacDiem={dacDiem} onDoi={onDoi} />
     </div>
