@@ -124,7 +124,7 @@ t("GC2-AC-1/muc-va-dai: toà 7 mẫu, trục 5 mẫu, trục 4 lên toà, toà 4
   const sql = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
   const dot = sql.replace("coalesce(b.subzone_node_id, pk.region_node_id)::text AS phan_khu", "b.subzone_node_id::text AS phan_khu");
   assert.notEqual(dot, sql, "đột biến không áp được");
-  const ids = (await c.query(dot, [5])).rows.map((x) => x.offer_id);
+  const ids = (await c.query(dot, [5, []])).rows.map((x) => x.offer_id);   // $2 = ô bị chặn (vòng 3): rỗng
   assert.ok(!ids.includes(N.X4.offer_id), "đối chứng: mẫu chỉ đúng mức mà X4 vẫn có dải");
   assert.ok((await dungDai(c)).some((x) => x.offer_id === N.X4.offer_id));
 });
@@ -247,12 +247,19 @@ t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy
   for (const dt of [80, 82, 85]) await can(N.T1, 2, dt);   // ngoài dải toà T1 2 PN
   for (const dt of [81, 82, 83]) await can(N.T1, 3, dt);   // trong dải toà T1 3 PN [80,4; 83,6]
   for (const dt of [70, 71]) await can(N.T1, 1, dt);       // ngoài dải nhưng chỉ 2 căn
+  // Một căn 2 PN mang HAI phát biểu diện tích sống (hai lượt thu S16): đếm là MỘT căn (vòng 3: mã cũ đếm tích chéo → 2).
+  const hai = khoa("unt");
+  await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [hai, N.T1]);
+  for (const [f, v, ng] of [["living_area", "82", "S16"], ["living_area", "82.0", "S16"], ["bedrooms", "2", "S16"]]) {
+    await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, evidence, observed_at)
+                   VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', jsonb_build_object('nguon', $4::text), now())`, [hai, f, v, ng]);
+  }
   const r = await doiChieuDanhMuc(c, { write: true });
   const the = async (pn) => (await c.query(`SELECT evidence FROM review_queue WHERE item_type = 'data_quality' AND item_id = $1`, [`dtsr-danh-muc:${N.T1}:${pn}`])).rows;
   const t2 = await the(2);
   assert.equal(t2.length, 1, `thẻ 2 PN: ${t2.length}`);
   assert.equal(t2[0].evidence.danh_muc_trung_vi, 82);
-  assert.equal(t2[0].evidence.n_danh_muc, 4, "3 căn của ca này + 1 căn cấy ở AC-2");
+  assert.equal(t2[0].evidence.n_danh_muc, 5, "3 căn + 1 căn hai phát biểu của ca này + 1 căn cấy ở AC-2 — mỗi căn đếm một lần");
   assert.equal(t2[0].evidence.nguon, "S16");
   // Dải ghi trên thẻ = dải toà T1 2 PN đang sống — đọc thẳng phát biểu sống của nhóm (AC-4 đã cho X1 số nên không dựa vào X1).
   const { rows: [x1] } = await c.query(`SELECT value, value_low FROM field_assertions WHERE retracted_at IS NULL AND rule_id = 'dtsr-toa'

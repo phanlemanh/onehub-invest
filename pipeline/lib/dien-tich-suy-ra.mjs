@@ -105,6 +105,10 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
   if (write && (rut.length || chen.length)) {
     await client.query("BEGIN");
     try {
+      // Một lượt ghi dải tại một thời điểm (lượt nạp S03 và lệnh tay), trần 60 s — vòng 3, mục máy đề xuất Known limits, sửa rẻ.
+      await client.query("SET LOCAL statement_timeout = '60s'");
+      const { rows: [{ duoc }] } = await client.query("SELECT pg_try_advisory_xact_lock(hashtext('dien-tich-suy-ra')) AS duoc");
+      if (!duoc) throw new Error("lượt ghi dải khác đang chạy — bỏ lượt này");
       for (const [lyDo, ids] of Object.entries(Object.groupBy(boRut ? [] : rut, (r) => r.ly_do))) {
         await client.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $2 WHERE id = ANY ($1::bigint[])`,
           [ids.map((r) => r.id), lyDo]);
@@ -201,12 +205,14 @@ export async function doiChieuDanhMuc(client, { write = false, nMin = N_MIN } = 
          round((percentile_cont(0.9) WITHIN GROUP (ORDER BY a))::numeric, 1) AS p90
     FROM mau WHERE muc = 'toa' GROUP BY 1, 2 HAVING count(*) >= $1
 ), can AS (
-  SELECT u.building_key AS toa, b.value::int AS pn, a.value::numeric AS dt,
+  -- Mỗi căn MỘT giá trị (vòng 3: căn nhiều phát biểu sống — nhiều nguồn — bị đếm nhiều lần trên tích chéo): phát biểu mới nhất.
+  SELECT DISTINCT ON (u.unit_key) u.unit_key, u.building_key AS toa, b.value::int AS pn, a.value::numeric AS dt,
          coalesce(a.evidence ->> 'nguon', a.evidence ->> 'source', 'danh-ba') AS nguon
     FROM units u
     JOIN field_assertions a ON a.resource_name = 'Unit' AND a.subject_key = u.unit_key AND a.field = 'living_area' AND a.retracted_at IS NULL
     JOIN field_assertions b ON b.resource_name = 'Unit' AND b.subject_key = u.unit_key AND b.field = 'bedrooms' AND b.retracted_at IS NULL
    WHERE b.value ~ '^[0-9]+$'
+   ORDER BY u.unit_key, a.id DESC, b.id DESC
 ), dm AS (
   SELECT toa, pn, count(*) AS n_dm, percentile_cont(0.5) WITHIN GROUP (ORDER BY dt) AS tv, min(nguon) AS nguon FROM can GROUP BY 1, 2
 )

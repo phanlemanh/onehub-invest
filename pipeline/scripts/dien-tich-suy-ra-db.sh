@@ -137,8 +137,9 @@ ra=$(NHAN="[chiều đỏ, cố ý] " so_bam "$TRUOC" "$PHA")
 ma=$?
 set -e
 echo "$ra"
-if [ "$ma" -ne 1 ] || ! echo "$ra" | grep -q "area_m2 lệch" || ! echo "$ra" | grep -q "LỆCH: offer_price_rank"; then
+# Thước nào lệch tuỳ tin bị cấy (vòng 3 trên M5: project_area_band lệch, offer_price_rank không) — đòi ít nhất MỘT bảng thước.
+if [ "$ma" -ne 1 ] || ! echo "$ra" | grep -q "area_m2 lệch" || ! echo "$ra" | grep -qE "LỆCH: (offer_price_rank|project_area_band|offer_inferred_price_range)"; then
   echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha KHÔNG đỏ (mã $ma) — phép băm không phân biệt được area_m2 bị đổi" >&2
   exit 1
 fi
-echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha đỏ đúng (area_m2 và thước offer_price_rank lệch)"
+echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha đỏ đúng (area_m2 và ít nhất một bảng thước lệch)"
