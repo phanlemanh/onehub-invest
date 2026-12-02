@@ -1,8 +1,9 @@
 // do-may-thu.mts — hien-toa-phan-khu-nguyen-van E9 (AC-9): trên bản chép DB máy thu ở M5, mọi thay đổi trong MỘT giao dịch và
 // ROLLBACK ở cuối (không lượt nào ghi lại được bản chép). Trong giao dịch: áp migration 159 và view VT1 (148) khi vắng, chạy bước
 // điền của PL37 (docDauVao + tinhNguyenVan thật, cập nhật sale_offer_records), rồi:
-//  (1) đếm tin S03 căn hộ hiện toà hoặc phân khu trước (chỉ block_raw — VT0) và sau, theo Bán/Cho thuê, qua toaPhanKhuRows thật của
-//      Trang tin trên từng tin, so câu đếm độc lập probes/dem.sql; tách phần đọc bài (toà, phân khu) và phần tên Danh bạ;
+//  (1) đếm tin S03 căn hộ hiện công khai có dòng toà hoặc phân khu trước (dòng VT0) và sau, theo Bán/Cho thuê, qua loader thật
+//      (getPublicOffer + offerFacts; pool của app trỏ vào giao dịch này), so từng tin với câu tính độc lập probes/dem.sql; tách phần
+//      toà đọc bài, phân khu và tên Danh bạ;
 //  (2) số tin đã gắn nút còn mang nhãn «theo tin đăng» (phải 0);
 //  (3) 20 giá trị điền mẫu mỗi cột: kiểm bằng SQL độc lập giá trị ⊂ câu trích ⊂ chữ bài;
 //  (4) dải ngưỡng của ô cơ hội (sống ≥ 1.000 · iterate · chết < 500) — chỉ báo, không quyết mã thoát.
@@ -17,7 +18,9 @@ const pg = createRequire(join(GOC, "app/package.json"))("pg") as typeof import("
 const COSO = process.env.PL37_DB_URL ?? process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu"
 const ghi = await import(join(GOC, "pipeline/lib/nguyen-van-theo-tin-ghi.mjs"))
 const luat = await import(join(GOC, "pipeline/lib/nguyen-van-theo-tin.mjs"))
+const offers = await import(join(GOC, "app/src/lib/offers-public.ts"))
 const body = await import(join(GOC, "app/src/components/listing/offer-body.tsx"))
+const { pool } = await import(join(GOC, "app/src/lib/db.ts"))
 const OFFER_BLOCK_LABEL: string = (await import(join(GOC, "app/src/lib/offers-filters.ts"))).OFFER_BLOCK_LABEL
 const OFFER_SUBZONE_LABEL: string = (await import(join(GOC, "app/src/lib/offers-filters.ts"))).OFFER_SUBZONE_LABEL
 
@@ -50,46 +53,38 @@ try {
   const daDien = ra.filter((x) => x.toa).length
   console.log(`điền: toà ${daDien} · phân khu ${ra.filter((x) => x.pk).length} · luật hỏng (bỏ giá-trị-trong-trích) toà ≥ ${hong}`)
 
-  // (1) đếm qua toaPhanKhuRows thật trên từng tin
-  const { rows: tin } = await c.query(
-    `SELECT o.offer_id, o.kind, nullif(btrim(o.block_raw), '') AS block, o.building_name_post, o.subdivision_name_post,
-            l.muc, rb.building_name, n.name AS subzone_name
-       FROM sale_offers o LEFT JOIN offer_registry_link l ON l.offer_id = o.offer_id
-       LEFT JOIN registry_buildings rb ON rb.building_key = l.building_key LEFT JOIN asset_nodes n ON n.id = l.subzone_node_id
-      WHERE o.source = 'S03' AND o.property_type = 'apartment'`)
-  const GAN = ["toa", "truc", "can", "phan_khu"]
-  const dem: Record<string, { tong: number; truoc: number; sau: number; sauBai: number; ganConNhan: number }> = {}
-  let tangToa = 0, tangPk = 0
-  for (const r of tin) {
-    const d = (dem[r.kind] ??= { tong: 0, truoc: 0, sau: 0, sauBai: 0, ganConNhan: 0 })
-    const linked = GAN.includes(r.muc ?? "")
-    const o = { block: r.block, blockPost: r.building_name_post, subzonePost: r.subdivision_name_post,
-      registry: { linked, block: r.building_name, subzone: r.subzone_name } }
-    const dong = (body.toaPhanKhuRows(o) as [string, string | null][]).filter(([, v]) => v)
-    const dongBai = (body.toaPhanKhuRows({ ...o, registry: { linked: false, block: null, subzone: null } }) as [string, string | null][]).filter(([, v]) => v)
-    d.tong++
-    if (r.block) d.truoc++
-    if (dong.length) d.sau++
-    if (dongBai.length) d.sauBai++
-    if (linked && dong.some(([k]) => k === OFFER_BLOCK_LABEL || k === OFFER_SUBZONE_LABEL)) d.ganConNhan++
-    if (!r.block && !linked && r.building_name_post) tangToa++
-    if (!r.block && !linked && !r.building_name_post && r.subdivision_name_post) tangPk++
+  // (1) đếm qua loader thật: getPublicOffer + offerFacts của Trang tin, mọi câu của loader chạy trong chính giao dịch này (pool.query
+  // trỏ vào client của probe — thấy được bước điền chưa commit). Tin loader trả null (không hiện công khai) không tính.
+  pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof pool.query
+  const doc = new Map((await c.query(readFileSync(join(import.meta.dirname, "dem.sql"), "utf8"))).rows.map((r) => [r.offer_id as string, r]))
+  const NHAN_THEO_TIN = new Set([OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL])
+  const dem: Record<string, { tong: number; truoc: number; sau: number; ganConNhan: number; ganGiuTheoTin: number }> = {}
+  let khongHien = 0, lech = 0, tangToa = 0, tangPk = 0, tangDanhBa = 0
+  for (const [id, x] of doc) {
+    const d = await offers.getPublicOffer(id)
+    if (!d) { khongHien++; continue }
+    const dong = (body.offerFacts(d) as { label: string; value: string }[]).filter((f) => f.label === "Toà" || f.label === "Phân khu" || NHAN_THEO_TIN.has(f.label))
+    const k = (dem[x.kind] ??= { tong: 0, truoc: 0, sau: 0, ganConNhan: 0, ganGiuTheoTin: 0 })
+    k.tong++
+    const truoc = d.block != null, sau = dong.length > 0
+    if (truoc) k.truoc++
+    if (sau) k.sau++
+    if (truoc !== x.truoc || sau !== x.sau) { lech++; if (lech <= 5) console.log(`lệch ${id}: loader ${truoc}/${sau} · độc lập ${x.truoc}/${x.sau}`) }
+    const linked = d.registry?.linked === true
+    // Tin gắn mang nhãn theo tin đăng ở dòng mà Danh bạ CÓ tên = vi phạm; Danh bạ chưa có tên thì giữ theo tin đăng (GS 02/12) — đếm riêng.
+    if (linked && dong.some((f) => f.label === OFFER_BLOCK_LABEL && d.registry!.block)) k.ganConNhan++
+    if (linked && dong.some((f) => f.label === OFFER_BLOCK_LABEL && !d.registry!.block)) k.ganGiuTheoTin++
+    if (!truoc && sau) {
+      if (linked && dong.some((f) => !NHAN_THEO_TIN.has(f.label))) tangDanhBa++
+      else if (d.blockPost) tangToa++
+      else if (d.subzonePost) tangPk++
+    }
   }
-  const sql = readFileSync(join(import.meta.dirname, "dem.sql"), "utf8")
-  const doc = Object.fromEntries((await c.query(sql, [false])).rows.map((r) => [r.kind, r]))
-  const docBai = Object.fromEntries((await c.query(sql, [true])).rows.map((r) => [r.kind, r]))
-  let lech = 0
-  for (const [k, d] of Object.entries(dem)) {
-    const x = doc[k], y = docBai[k]
-    const l = [d.tong - x.tong, d.truoc - x.truoc, d.sau - x.sau, d.sauBai - y.sau].filter((v) => v !== 0).length
-    lech += l
-    console.log(`${k}: tổng ${d.tong} · trước ${d.truoc} · sau ${d.sau} (đọc bài ${d.sauBai}) · độc lập ${x.truoc}/${x.sau}/${y.sau} · gắn còn nhãn ${d.ganConNhan} · lệch ${l}`)
-  }
+  for (const [k, d] of Object.entries(dem)) console.log(`${k}: tổng hiện ${d.tong} · trước ${d.truoc} · sau ${d.sau} · gắn còn nhãn ${d.ganConNhan} · gắn giữ theo tin (Danh bạ chưa tên) ${d.ganGiuTheoTin}`)
   const truoc = Object.values(dem).reduce((a, d) => a + d.truoc, 0)
   const sau = Object.values(dem).reduce((a, d) => a + d.sau, 0)
-  const sauBai = Object.values(dem).reduce((a, d) => a + d.sauBai, 0)
   const ganConNhan = Object.values(dem).reduce((a, d) => a + d.ganConNhan, 0)
-  console.log(`TỔNG trước ${truoc} · sau ${sau} (+${sau - truoc}) · phần đọc bài +${sauBai - truoc} (toà +${tangToa}, phân khu +${tangPk}) · phần tên Danh bạ +${sau - sauBai}`)
+  console.log(`TỔNG trước ${truoc} · sau ${sau} (+${sau - truoc}) · toà đọc bài +${tangToa} · phân khu +${tangPk} · tên Danh bạ +${tangDanhBa} · không hiện ${khongHien} · lệch ${lech}`)
 
   // (3) 20 mẫu mỗi cột: SQL độc lập giá trị ⊂ trích ⊂ chữ bài (chuẩn khoảng trắng, không phân biệt hoa thường)
   let mauHong = 0, mauSo = 0

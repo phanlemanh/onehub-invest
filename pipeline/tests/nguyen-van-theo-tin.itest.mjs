@@ -125,16 +125,24 @@ async function tinTheoMuc(status, muc) {
         AND EXISTS (SELECT 1 FROM stg_zalo_posts z WHERE z.post_id = ANY (o.post_ids) AND length(z.text) > 80)
       ORDER BY o.offer_id LIMIT 1`, [status, muc]);
   assert.ok(rows[0], `không có tin mẫu ${status}/${muc ?? "-"} trên bản chép`);
-  const { rows: bai } = await c.query(
-    `SELECT DISTINCT ON (post_id) post_id, text FROM stg_zalo_posts WHERE post_id = ANY ($1) AND length(text) > 80 ORDER BY post_id, captured_at DESC`, [rows[0].post_ids]);
-  return { ...rows[0], bai };
+  return { ...rows[0], bai: await moiBai(rows[0].post_ids) };
 }
-/** Ô toà đạt chuẩn cấy qua bên ghi thật cho mọi bài của tin (giá trị là một từ có thật trong chữ bài). */
+/** MỌI bài của tin có dòng stg (bản mới nhất) — bước điền đọc tất cả, nên ô cấy phải phủ tất cả. */
+async function moiBai(postIds) {
+  const { rows } = await c.query(
+    `SELECT DISTINCT ON (post_id) post_id, text FROM stg_zalo_posts WHERE post_id = ANY ($1) ORDER BY post_id, captured_at DESC`, [postIds]);
+  return rows;
+}
+/**
+ * Cấy cùng một toà đạt chuẩn vào MỌI bài của tin: nối «toà S7.77 bán» vào chữ bài (trong giao dịch) rồi ghi ô qua bên ghi thật.
+ * Tin xung đột có các bài nêu toà khác nhau, và bản đọc thật của chúng mâu thuẫn — cấy một bài thì luật AC-2 đúng là trả NULL
+ * (lỗi vòng 2 nằm ở ca test, không ở bước điền); phủ mọi bài thì tin có đúng một toà đạt chuẩn.
+ */
 async function cayDat(t) {
-  for (const p of t.bai) {
-    const tu = tuTrongBai(p.text);
-    const i = p.text.indexOf(tu);
-    await ghiDoc(p, { building: { v: tu, cc: "chu_bai", trich: p.text.slice(i, i + tu.length + 5) } });
+  for (const p of await moiBai(t.post_ids)) {
+    const chu = `${p.text ?? ""} toà S7.77 bán`;
+    await c.query(`UPDATE stg_zalo_posts SET text = $2 WHERE post_id = $1`, [p.post_id, chu]);
+    await ghiDoc({ ...p, text: chu }, { building: { v: "S7.77", cc: "chu_bai", trich: "toà S7.77" } });
   }
 }
 

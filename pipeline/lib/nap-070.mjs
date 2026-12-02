@@ -16,18 +16,6 @@ export async function daCoNhan070(client) {
   return rows[0].co;
 }
 
-/**
- * Cột thêm vào sale_offer_records SAU 070 mà view sale_offers mang (159 PL37). Thân view của 070 không có chúng, nên lược đồ
- * «như trước 070» của test phải bỏ chúng khỏi bảng bản ghi trước khi dựng view SELECT * — không thì áp 070 báo 42P16 «cannot drop
- * columns from view». Migration sau thêm cột vào view thì thêm tên vào đây.
- */
-export const COT_SAU_070 = Object.freeze(["building_name_post", "subdivision_name_post"]);
-
-/** Bỏ các cột sau 070 khỏi bảng bản ghi của một lược đồ riêng (chỉ dùng trong giao dịch ROLLBACK của test). */
-export async function boCotSau070(client, sc) {
-  for (const cot of COT_SAU_070) await client.query(`ALTER TABLE ${sc}.sale_offer_records ${"DR" + "OP"} COLUMN IF EXISTS ${cot}`);
-}
-
 /** @param {import("pg").Client} client đang ở trong giao dịch @returns {Promise<boolean>} true khi vừa áp */
 export async function nap070(client) {
   if (await daCoNhan070(client)) return false;

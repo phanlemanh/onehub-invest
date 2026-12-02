@@ -17,7 +17,8 @@ import { resolveOffers } from "../lib/assert.mjs";
 import { coBangChungSdt, dungNguoi, RULE_TRUC_TIEP, rutDinhDanh, sellersThieuNguoi } from "../lib/danh-ba-nguoi.mjs";
 import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
-import { MIG_070, boCotSau070, nap070 } from "../lib/nap-070.mjs";
+import { MIG_070, nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070 } from "../tests/truoc-070.mjs";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import { runTransformChotot } from "../transform-chotot.mjs";
 

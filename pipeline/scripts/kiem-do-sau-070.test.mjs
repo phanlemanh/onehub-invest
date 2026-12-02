@@ -15,7 +15,8 @@ import { ganSdtS06 } from "../gan-sdt-s06.mjs";
 import { dungNguoi, RULE_TRUC_TIEP, TIN_VAO_DANH_BA } from "../lib/danh-ba-nguoi.mjs";
 import { khoaNgoaiDanhSach, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
-import { boCotSau070, nap070 } from "../lib/nap-070.mjs";
+import { nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070 } from "../tests/truoc-070.mjs";
 import { CAU_VIEW_SONG, sqlNapLai } from "../lib/nap-view-song.mjs";
 
 const DB_URL =

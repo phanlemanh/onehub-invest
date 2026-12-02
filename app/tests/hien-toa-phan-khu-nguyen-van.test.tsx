@@ -82,7 +82,8 @@ before(async () => {
   await admin.query(`INSERT INTO "${S}".source_registry (code, real_name, label_vi) VALUES ('S07', $1, 'Nguồn thử')`, [TEN_NGUON])
   await nap([...SAU_TIN, { id: "offer_pl37_nguon", over: { building_name_post: `toà ${TEN_NGUON} S2` } },
     { id: "offer_pl37_g_toa", over: { block_raw: "S1.01", building_name_post: "S2.05" } },
-    { id: "offer_pl37_g_vung", over: { subdivision_name_post: "The Rainbow" } }])
+    { id: "offer_pl37_g_vung", over: { subdivision_name_post: "The Rainbow" } },
+    { id: "offer_pl37_g_khong_ten", over: { block_raw: "S3.03" } }])
   offers = await import("../src/lib/offers-public")
   body = await import("../src/components/listing/offer-body")
   pool = (await import("../src/lib/db")).pool
@@ -93,6 +94,19 @@ after(async () => {
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.end()
 })
+
+/** DDL trên lược đồ thử, thử lại khi gặp deadlock 40P01 (suite app chạy 8 tệp song song trên cùng DB). */
+async function ddl(sql: string) {
+  for (let lan = 1; ; lan++) {
+    try {
+      await admin.query("SET lock_timeout = '20s'")
+      return await admin.query(sql)
+    } catch (e) {
+      if ((e as { code?: string }).code !== "40P01" || lan >= 5) throw e
+      await new Promise((r) => setTimeout(r, 500 * lan))
+    }
+  }
+}
 
 /** HTML Trang tin ở trạng thái có cột, chưa có bảng gắn — AC-7 so trọn trang với chính nó sau khi bỏ cột. */
 const htmlTruoc = new Map<string, string>()
@@ -140,20 +154,23 @@ test("PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (
 })
 
 test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơn, không dòng «theo tin đăng»; tin chưa gắn như AC-5", async () => {
-  await admin.query(`CREATE TABLE "${S}".offer_registry_link (offer_id text, muc text, building_key text, subzone_node_id bigint)`)
-  await admin.query(`CREATE TABLE "${S}".registry_buildings (building_key text, building_name text)`)
+  await ddl(`CREATE TABLE "${S}".offer_registry_link (offer_id text, muc text, building_key text, subzone_node_id bigint)`)
+  await ddl(`CREATE TABLE "${S}".registry_buildings (building_key text, building_name text)`)
   const pk = (await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('subzone', 'Phân khu Danh bạ', $1) RETURNING id`,
     [`pl37-${process.pid}`])).rows[0].id
   await admin.query(`INSERT INTO "${S}".registry_buildings VALUES ('bld_thu', 'Toà Danh bạ')`)
-  await admin.query(`INSERT INTO "${S}".offer_registry_link VALUES ('offer_pl37_g_toa', 'toa', 'bld_thu', NULL), ('offer_pl37_g_vung', 'phan_khu', NULL, $1)`, [pk])
+  await admin.query(`INSERT INTO "${S}".offer_registry_link VALUES ('offer_pl37_g_toa', 'toa', 'bld_thu', NULL), ('offer_pl37_g_vung', 'phan_khu', NULL, $1),
+    ('offer_pl37_g_khong_ten', 'toa', 'bld_chua_ten', NULL)`, [pk])
   assert.deepEqual(dongToaPk(await trangTin("offer_pl37_g_toa")), [["Toà", "Toà Danh bạ"]], "tin gắn mức toà")
   assert.deepEqual(dongToaPk(await trangTin("offer_pl37_g_vung")), [["Phân khu", "Phân khu Danh bạ"]], "tin gắn mức vùng")
   assert.deepEqual(dongToaPk(await trangTin("offer_pl37_toa_doc")), [[OFFER_BLOCK_LABEL, "S2.05"]], "tin chưa gắn trong lược đồ có bảng")
+  // GS phán 02/12: tin đã gắn mà Danh bạ chưa có tên toà giữ dòng theo tin đăng đang hiện, không mất thông tin.
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_g_khong_ten")), [[OFFER_BLOCK_LABEL, "S3.03"]], "tin gắn, Danh bạ chưa có tên toà")
 })
 
 test("PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột", async () => {
-  await admin.query(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
-  await admin.query(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
+  await ddl(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
+  await ddl(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
   // So trọn trang: HTML Trang tin sau khi bỏ cột bằng đúng HTML trước đó (trạng thái có cột) cho tin không dùng cột mới.
   for (const id of ["offer_pl37_co_br", "offer_pl37_khong"]) {
     assert.equal(await trangTin(id), htmlTruoc.get(id), `Trang tin ${id} đổi khi cloud chưa có cột`)

@@ -22,12 +22,16 @@ const listHrefOf = (o: PublicOfferDetail) =>
   o.market ? `${o.market.path}/listings/${o.kind === KIND.rent_lt ? "rent" : "sale"}` : "/vn";
 
 /**
- * Dòng toà, phân khu (PL37): mỗi tin tối đa một dòng toà, một dòng phân khu. Tin đã gắn nút Danh bạ → tên Danh bạ dưới nhãn trơn, không
- * dòng «theo tin đăng»; tin chưa gắn → toà theo tin đăng lấy `block_raw` (VT0) trước, chữ đọc từ bài sau; phân khu theo tin đăng.
+ * Dòng toà, phân khu (PL37): mỗi tin tối đa một dòng toà, một dòng phân khu. Toà theo tin đăng lấy `block_raw` (VT0) trước, chữ đọc
+ * từ bài sau. Tin đã gắn nút Danh bạ → dòng có tên Danh bạ dùng nhãn trơn «Toà»/«Phân khu»; Danh bạ chưa có tên ở dòng nào thì dòng
+ * ấy giữ giá trị theo tin đăng như trước hàng (GS phán 02/12: không làm mất thông tin đang hiện).
  */
 export function toaPhanKhuRows(o: PublicOfferDetail): [string, string | null][] {
-  if (o.registry?.linked) return [["Toà", o.registry.block], ["Phân khu", o.registry.subzone]];
-  return [[OFFER_BLOCK_LABEL, o.block ?? o.blockPost ?? null], [OFFER_SUBZONE_LABEL, o.subzonePost ?? null]];
+  const toaTheoTin: [string, string | null] = [OFFER_BLOCK_LABEL, o.block ?? o.blockPost ?? null];
+  const pkTheoTin: [string, string | null] = [OFFER_SUBZONE_LABEL, o.subzonePost ?? null];
+  const r = o.registry;
+  if (!r?.linked) return [toaTheoTin, pkTheoTin];
+  return [r.block ? ["Toà", r.block] : toaTheoTin, r.subzone ? ["Phân khu", r.subzone] : pkTheoTin];
 }
 
 /** Các dòng thông số, theo thứ tự hiện; trường thiếu thì bỏ, không in chữ «chưa có». */
