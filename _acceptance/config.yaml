@@ -620,7 +620,7 @@ executors:
     pb13_pha: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pha.mjs"   # khach-api-bon-bang-va-quyen E6 — chiều đỏ tám ô trên bản chép tạm
     pb13_pham_vi: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pham-vi.mjs"   # khach-api-bon-bang-va-quyen E7 — ranh giới, không gọi Supabase, đầu migration, lùi
     pb13_dong_thoi: "node _acceptance/khach-api-bon-bang-va-quyen/probes/dong-thoi.mjs"   # khach-api-bon-bang-va-quyen E9 — ba lệnh đo chạy đồng thời trên cụm riêng, không role sót (GS phán 30/11)
-    pb14_all: "bash db/db-thu.sh oneinvest_suite_pb14all --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-kiem-khoa-khach-tu-db E8 — mọi test data-api trên cụm dùng một lần có 141
+    pb14_all: "bash _acceptance/data-api-kiem-khoa-khach-tu-db/probes/cum-co-du-lieu.sh oneinvest_suite_pb14all sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-kiem-khoa-khach-tu-db E8 — mọi test data-api trên cụm dùng một lần có 141
     pb14_tai_lieu: "node _acceptance/data-api-kiem-khoa-khach-tu-db/probes/tai-lieu.mjs"   # data-api-kiem-khoa-khach-tu-db E8d — tài liệu bỏ DATA_API_KEYS, không sửa probe hồ sơ khác
     pb14_pha: "node _acceptance/data-api-kiem-khoa-khach-tu-db/probes/pha.mjs"   # data-api-kiem-khoa-khach-tu-db E9 — chiều đỏ tám ô trên bản chép tạm
     pb15_all: "bash db/db-thu.sh oneinvest_suite_pb15all --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-han-muc-ngay E6 — mọi test data-api
