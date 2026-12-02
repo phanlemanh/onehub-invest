@@ -39,7 +39,8 @@ cloud, không cấp khoá thật (lời riêng của Mạnh). Phương án: desi
   (`valid_from` tương lai) → 403 `LAYER_NOT_GRANTED` ở đường có lớp; khi khách có thoả thuận đóng trong tương lai và dòng mới đã
   hiệu lực thì lớp lấy theo dòng có `valid_from` muộn nhất; thông điệp ghim «PB14 khoá không dùng được vẫn qua: <ô>».
 - AC-4: Given cùng DB, khoá hợp lệ vừa gọi thành công (mục đệm đã có), When ghi `revoked_at` cho khoá rồi gọi lại mỗi 1 s bằng
-  đồng hồ thật, Then lời gọi 401 đầu tiên tới trong ≤ 60 s kể từ lúc ghi (in số giây đo được); hằng `KHOA_DEM_MS` ≤ 60.000; cùng
+  đồng hồ thật, Then lời gọi 401 đầu tiên tới trong ≤ 60 s kể từ lúc ghi (in số giây đo được); dưới ngưỡng: lời gọi ngay sau khi
+  ghi (trong hạn đệm) vẫn qua — chứng đệm thật có chạy, không phải tra DB mỗi lời gọi; hằng `KHOA_DEM_MS` ≤ 60.000; cùng
   phép đo cho khách chuyển `disabled` và thoả thuận đóng (`valid_to = now()`) — mỗi ô đổi kết quả trong ≤ 60 s; thông điệp ghim
   «PB14 thu hồi quá 60 s: <ô> <giây>».
 - AC-5: Given DB thử, When (a) đổi tên bảng `api_keys` (đổi lại cuối ca) rồi gọi bằng khoá chưa đệm, (b) chạy app trong tiến trình con với `DATABASE_URL` trỏ cổng
@@ -72,8 +73,8 @@ cloud, không cấp khoá thật (lời riêng của Mạnh). Phương án: desi
   thành 403; (nuot-loi) lỗi tra khoá rơi về cho qua; (dem-lau) hằng đệm = 120.000; (so-chuoi) nhánh so `DATA_API_KEYS` chạy trước
   kiểm cấu hình; (bo-khach-tat) bỏ điều kiện `c.status = 'active'`; (in-khoa) middleware `console.log` khoá — Then goc xanh;
   bo-thu-hoi: AC-3 đỏ «PB14 khoá không dùng được vẫn qua: thu-hoi»; bo-het-han: AC-3 đỏ «PB14 khoá không dùng được vẫn qua:
-  qua-han»; bo-hieu-luc: AC-3 đỏ «PB14 thoả thuận sai: dong»; bo-lop: AC-2 đỏ «PB14 lớp sai: L0 GET /v1/listings 200»; chan-sau:
-  AC-2 đỏ «PB14 handler chạy khi 403»; nuot-loi: AC-5 đỏ «PB14 kho khoá hỏng mà mở: thieu-bang 200»; dem-lau: AC-4 đỏ «PB14 thu
+  qua-han»; bo-hieu-luc: AC-3 đỏ «PB14 thoả thuận sai: dong»; bo-lop: AC-2 đỏ «PB14 lớp sai: L0 GET /v1/listings 200»;
+  chan-sau: AC-2 đỏ «PB14 handler chạy khi 403»; nuot-loi: AC-5 đỏ «PB14 kho khoá hỏng mà mở: thieu-bang 200»; dem-lau: AC-4 đỏ «PB14 thu
   hồi quá 60 s»; so-chuoi: AC-6 đỏ «PB14 môi trường sai: production/VERCEL-vắng/AUTH-vắng/KEYS=có Bearer 200»; bo-khach-tat: AC-3
   đỏ «PB14 khoá không dùng được vẫn qua: khach-disabled»; in-khoa: AC-7 đỏ «PB14 lộ khoá: console.log trong tiến trình».
 
