@@ -5,7 +5,11 @@ slug: chm-api-sau-insights-410
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: implemented
+approved_by:
+approved_at: 2026-12-02T04:38:46Z
+veto_state: mo
+veto_opened_at: 2026-12-02T04:38:46Z
 design_doc: docs/superpowers/specs/2026-12-02-chm-api-sau-insights-410-design.md
 ---
 
