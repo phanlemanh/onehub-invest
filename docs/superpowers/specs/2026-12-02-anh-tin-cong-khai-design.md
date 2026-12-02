@@ -87,6 +87,13 @@ lúc chạy từ `media.media_url`, không in host) — phải 0.
 
 ## 4. Câu hỏi ở Cổng Phạm vi
 
+Hỏi-1, Hỏi-2, Hỏi-3 và Hỏi-4 đều là việc chờ lời riêng của Mạnh trước khi chạy lượt thật lên cloud: không câu nào được máy hay
+phiên tự quyết. Hỏi-1 là tiền và DDL cloud; Hỏi-2 giao việc cho làn ZCode; Hỏi-3 quyết ảnh nào được công khai; Hỏi-4 sửa luật
+an toàn tầng A. Mạnh đã trả lời ở Cổng Phạm vi 02/12: Hỏi-1 «có, Supabase Storage thùng công khai, lượt đầu chỉ S03, sau Cổng
+Bằng chứng» · Hỏi-2 «có, giao ZCode tải ảnh đầu S06 theo nấc 1.000» · Hỏi-3 «loại, đo trên mẫu S06» · Hỏi-4 «có, sửa luật 6
+cho mặt API» · Hỏi-5 «chỉ máy thu ở vòng 1». Lượt thật lên cloud (đặt thùng, áp DDL, tải ảnh lên) vẫn chỉ chạy sau Cổng Bằng
+chứng, theo hồ sơ áp.
+
 - **Hỏi-1** (khó đảo — tiền, cloud) Thùng ảnh: Supabase Storage thùng công khai trong project hiện có; áp DDL `media_public` lên
   cloud. Cỡ: ô cơ hội đo 02/11 ảnh đầu ≈ 0,7 GB cho 39.920 tin (≈ 18 KB/ảnh) — ảnh thu nhỏ 480 px không lớn hơn bậc đó, nên
   166 nghìn tin cỡ vài GB; số thật đo ở lượt thử đầu (AC-8 in cỡ trung bình). Khuyến nghị: có, sau Cổng Bằng chứng, lượt đầu
