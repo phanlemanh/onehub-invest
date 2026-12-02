@@ -130,6 +130,18 @@ const mangDinhDanh = (v: string, entries: SourceNameEntry[] | null) =>
 /** Bỏ số nhà ở đầu chuỗi đường: người đăng có thể đã giấu ở nơi khác (FRAMING §3.3). */
 const streetOf = (raw: string | null) => raw?.replace(/^[\d\s/.,-]+/, "").trim() || null;
 
+/**
+ * Tên thị trường của khu tin (VT0): đi lên cây khu tới tổ tiên `region_type = market` — không chỉ cha trực tiếp; NULL khi khu là
+ * chính thị trường hay không có thị trường tổ tiên. Chỉ trang Invest đọc.
+ */
+const MARKET_COLUMN = `CASE WHEN a.region_type = 'market' THEN NULL ELSE (
+         WITH RECURSIVE len (id, parent_id, region_type, name, sau) AS (
+           SELECT x.id, x.parent_id, x.region_type, x.name, 1 FROM areas x WHERE x.id = a.parent_id
+           UNION ALL
+           SELECT x.id, x.parent_id, x.region_type, x.name, len.sau + 1 FROM areas x JOIN len ON x.id = len.parent_id
+           WHERE len.region_type <> 'market' AND len.sau < 8)
+         SELECT name FROM len WHERE region_type = 'market' ORDER BY sau LIMIT 1) END AS ward_market_name`;
+
 const frontage = (raw: string | null) => {
   const m = raw === null ? null : Number(raw);
   return m !== null && m > 0 && m <= OFFER_MAX_FRONTAGE_M ? m : null;
@@ -286,7 +298,7 @@ export async function getPublicOffers(
     sourceEntries(),
     pool.query(
       `WITH ${khoa}, ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
-       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}` : ""}${similar}
+       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${MARKET_COLUMN}` : ""}${similar}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
          ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
@@ -308,7 +320,11 @@ export async function getPublicOffers(
     total = counts[0].total;
     withPhone = counts[0].with_phone;
   }
-  return { total, withPhone, rows: rows.map((r) => (ranks ? { ...toPublicOffer(r, entries), ...rankFields(r) } : toPublicOffer(r, entries))) };
+  return {
+    total,
+    withPhone,
+    rows: rows.map((r) => (ranks ? { ...toPublicOffer(r, entries), ...rankFields(r), marketName: r.ward_market_name ?? null } : toPublicOffer(r, entries))),
+  };
 }
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
@@ -430,14 +446,14 @@ export async function getOfferComps(o: PublicOfferDetail): Promise<PublicOffer[]
          ORDER BY o.last_seen DESC, o.offer_id
          LIMIT ${OFFER_COMPS_MAX}
        ), ${nhieuTen(" AND seller_ref = ANY (ARRAY(SELECT seller_ref FROM khoa))")}
-       SELECT ${OFFER_COLUMNS}
+       SELECT ${OFFER_COLUMNS}, ${MARKET_COLUMN}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
        ORDER BY o.last_seen DESC, o.offer_id`,
       [o.offerId, o.ward.id, o.kind, o.propertyType, o.areaM2],
     ),
   ]);
-  return rows.map((r) => toPublicOffer(r, entries));
+  return rows.map((r) => ({ ...toPublicOffer(r, entries), marketName: r.ward_market_name ?? null }));
 }
 
 /** Mã thị trường đọc từ query (`market`), mã dài cũ đổi sang mã ngắn. */
