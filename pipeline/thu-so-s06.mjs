@@ -82,6 +82,79 @@ export const canDungNgay = (status) => /^chan-4(03|29)/.test(String(status));
  * Export cho test. */
 export const laChromeBoThuCuaLenh = (cmdline, profileDir) =>
   Boolean(profileDir) && String(cmdline ?? "").includes(profileDir);
+
+/** 0112-7 (mục 60 — trình duyệt chuyên dụng): chọn binary của bộ thu qua env, cùng
+ * khuôn lớp 2011-5: chrome (mặc định — giữ đúng đường cũ, không đổi hành vi khi không
+ * đặt env) | cft | beta. Thiếu đường ứng viên thì NÉM rõ, không lặng lẽ về chrome.
+ * Export cho test. */
+export function chonBinary(env = process.env) {
+  // 0112-7 MỞ LẠI (3): đặt biến nhưng rỗng (hoặc toàn khoảng trắng) = VANG, không phải giá trị lạ
+  const uv = (env.ONEHUB_TRINH_DUYET ?? "").trim() || "chrome";
+  if (uv === "chrome") return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  const khoa = uv === "cft" ? "ONEHUB_BROWSER_CFT" : uv === "beta" ? "ONEHUB_BROWSER_BETA" : null;
+  if (!khoa) throw new Error(`ONEHUB_TRINH_DUYET sai: '${uv}' — chỉ chrome | cft | beta`);
+  const duong = env[khoa];
+  if (!duong || !String(duong).trim()) throw new Error(`chọn ONEHUB_TRINH_DUYET=${uv} mà thiếu ${khoa}`);
+  return String(duong).trim();
+}
+
+/** 0112-7 MỞ LẠI (1): so binary của tiến trình ĐANG NGHE cổng CDP với binary đã chọn — bộ thu
+ *  nối cổng TRƯỚC, nên khi instance cũ (mở bằng trình khác) còn sống thì đổi biến chọn trình
+ *  chỉ là trên giấy. Hai đường chuẩn hoá (realpath khi đường tồn tại — tránh lệch do liên kết
+ *  mềm) rồi so nguyên chuỗi. Thuần; `realpath` truyền vào để test. Export cho test. */
+export function soTrinhDuyetCdp({ duongDangNghe, duongChon, realpath = (p) => realpathSync(p) }) {
+  const chuan = (p) => {
+    const s = String(p ?? "").trim();
+    if (!s) return "";
+    try {
+      return realpath(s);
+    } catch {
+      return s;
+    }
+  };
+  const a = chuan(duongDangNghe);
+  const b = chuan(duongChon);
+  if (!a) return { khop: false, lyDo: "không đọc được đường binary của tiến trình đang nghe cổng CDP — dừng lượt" };
+  if (a === b) return { khop: true, lyDo: null, duong: a };
+  return {
+    khop: false,
+    lyDo: `cổng CDP đang là trình «${a}», lượt này đã chọn «${b}» — đóng instance cũ rồi chạy lại (bộ thu không tự tắt trình không phải của mình)`,
+    duong: a,
+  };
+}
+
+/** 0112-7 MỞ LẠI (2): thư mục profile. Mặc định MỘT profile chung cho mọi trình (như trước);
+ *  S06_PROFILE_DIR tách riêng khi cần (vd mỗi ứng viên một profile — mục 60). Thuần. Export cho test. */
+export const duongProfile = (stateDir, env = process.env) => {
+  const rieng = (env.S06_PROFILE_DIR ?? "").trim();
+  return rieng || join(stateDir, "chrome-profile");
+};
+
+/** 0112-7: tuổi tối đa (ngày) của tin MỚI NHẤT trong tài khoản để tài khoản vào hàng
+ * việc — chỉ định hàng «tin trong N ngày». 0 = không lọc (hành vi cũ). Export cho test. */
+export const tuoiTinToiDa = (env = process.env) => {
+  const n = Number(env.S06_TIN_TRONG_NGAY ?? 0);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+};
+
+/** Truy vấn việc của pha 1; có lọc tuổi thì thêm HAVING theo tin mới nhất của tài khoản
+ * (sau GROUP BY, trước ORDER BY). Tham số đi qua $1 — không nối chuỗi. Export cho test. */
+export function truyViec(ngay = 0) {
+  const having = ngay > 0 ? "\n    HAVING max(list_time) >= now() - ($1 * interval '1 day')" : "";
+  return {
+    text: `
+    SELECT (payload->>'account_id') AS account_id, count(*)::int AS so_tin,
+      (array_agg(list_id ORDER BY list_time DESC))[1]   AS list_id1,
+      (array_agg(list_id ORDER BY list_time DESC))[2]   AS list_id2,
+      (array_agg(area_name ORDER BY list_time DESC))[1] AS area,
+      (array_agg(payload->>'region_name' ORDER BY list_time DESC))[1] AS region,
+      (array_agg(ad_type ORDER BY list_time DESC))[1]   AS st
+    FROM stg_chotot_ads
+    WHERE (payload->>'phone_hidden') IS DISTINCT FROM 'true'
+    GROUP BY 1${having} ORDER BY so_tin DESC`,
+    values: ngay > 0 ? [ngay] : [],
+  };
+}
 let dungNgay403429 = false;
 
 async function docState() {
@@ -101,17 +174,11 @@ async function ghiState(state) {
 
 /** Việc cần làm — pha 1: mỗi tài khoản một tin (nhiều tin trước) + mẫu; pha 2: còn lại. */
 async function docViec(client, state) {
-  const q = `
-    SELECT (payload->>'account_id') AS account_id, count(*)::int AS so_tin,
-      (array_agg(list_id ORDER BY list_time DESC))[1]   AS list_id1,
-      (array_agg(list_id ORDER BY list_time DESC))[2]   AS list_id2,
-      (array_agg(area_name ORDER BY list_time DESC))[1] AS area,
-      (array_agg(payload->>'region_name' ORDER BY list_time DESC))[1] AS region,
-      (array_agg(ad_type ORDER BY list_time DESC))[1]   AS st
-    FROM stg_chotot_ads
-    WHERE (payload->>'phone_hidden') IS DISTINCT FROM 'true'
-    GROUP BY 1 ORDER BY so_tin DESC`;
-  const rows = (await client.query(q)).rows;
+  // 0112-7: S06_TIN_TRONG_NGAY=N → chỉ tài khoản có tin trong N ngày (hàng tin mới)
+  const ngay = tuoiTinToiDa();
+  if (ngay > 0) console.log(`[hàng] chỉ tài khoản có tin mới nhất trong ≤ ${ngay} ngày (S06_TIN_TRONG_NGAY)`);
+  const q = truyViec(ngay);
+  const rows = (await client.query(q.text, q.values)).rows;
   // 0211-9 (2): chỉ tin CÓ SỐ hoặc trạng thái CHỐT (het-han) tính là đã xử lý —
   // loi-trang/chan/timeout/khong-nut/khong-ra-so/so-khong-hop-le/trang-khac được
   // thử lại ở lượt sau (trước đây phone null cũng coi là xong → 175+19 tin lỗi
@@ -281,7 +348,12 @@ async function main() {
   // cùng đường mạng, không đổi IP/proxy, không giả fingerprint (luật 0211-6).
   const CDP_PORT = Number(process.env.S06_CDP_PORT ?? 9230);
   const { spawn } = await import("node:child_process");
-  const profileDir = join(STATE_DIR, "chrome-profile");
+  // 0112-7 MỞ LẠI (2): profile. Mặc định MỌI trình dùng chung <STATE_DIR>/chrome-profile (như
+  // trước) — chuyển sang cft/beta là dùng lại profile của Chrome thường: cookie của nguồn vẫn
+  // nằm trong đó nhưng profile có thể bị nâng cấp một chiều (cft/beta thường mới hơn Chrome
+  // thường). Muốn tách thì đặt S06_PROFILE_DIR (profile trống; S06 không đăng nhập nên chỉ mất
+  // cookie clearance, lượt đầu sẽ đi qua thử thách của nguồn lại).
+  const profileDir = duongProfile(STATE_DIR, process.env);
   await mkdir(profileDir, { recursive: true });
   // open -hna (-h = ẩn): cửa sổ không nhảy đè màn hình Mạnh (phàn nàn 2/11);
   // window-position ngoài màn hình + thu về Dock sau khi connect (tab CDP vẫn
@@ -290,7 +362,8 @@ async function main() {
   // KHÔNG spawn (spawn khi instance cũ còn sống làm Chrome mới nhường chỗ và
   // KÍCH HOẠT cửa sổ cũ — bộ thu chiếm trước màn hình từ 17:26 tới 17:4x VN).
   // Chỉ khi cổng chết mới spawn binary (không qua open — đỡ giật tiêu điểm).
-  const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  // 0112-7 (mục 60): binary chọn qua env — mặc định vẫn là đường cũ (Chrome thường)
+  const CHROME_BIN = chonBinary(process.env);
   let chromeProc = null;
   const requireCollector = createRequire(join(ROOT, "collector", "package.json"));
   const { chromium } = requireCollector("playwright-core");
@@ -377,6 +450,27 @@ async function main() {
         process.exit(1);
       }
     }
+  }
+
+  // 0112-7 MỞ LẠI (1): trình ĐANG NGHE cổng CDP phải đúng trình đã chọn — bộ thu nối cổng trước,
+  // instance cũ mở bằng trình khác còn sống thì biến chọn trình không có tác dụng gì. Lệch → dừng
+  // lượt, mã thoát 6, KHÔNG tự tắt tiến trình (laChromeBoThu chỉ tắt Chrome của bộ thu; instance
+  // của Mạnh không đụng). Khớp → in một dòng để nhật ký nói rõ đang chạy trình nào.
+  {
+    const { execFile } = await import("node:child_process");
+    const chay = (cmd, args) =>
+      new Promise((res) => execFile(cmd, args, { timeout: 10_000 }, (e, out) => res(e ? null : String(out).trim())));
+    const pidNghe = await chay("lsof", ["-nP", `-iTCP:${CDP_PORT}`, "-sTCP:LISTEN", "-t"]).then((s) => (s ? Number(s.split(/\s+/)[0]) : null));
+    const duongNghe = pidNghe ? await chay("ps", ["-o", "comm=", "-p", String(pidNghe)]) : null;
+    const kq = soTrinhDuyetCdp({ duongDangNghe: duongNghe, duongChon: CHROME_BIN });
+    if (!kq.khop) {
+      if (chromeProc) await tatChrome(); // Chrome lượt này tự mở mà lệch → tắt của mình trước khi dừng
+      console.error(`❌ trình duyệt lệch: ${kq.lyDo}`);
+      await client.end().catch(() => {});
+      process.exit(6);
+    }
+    const phienBan = await chay(CHROME_BIN, ["--version"]).catch(() => null);
+    console.log(`trình duyệt: ${(process.env.ONEHUB_TRINH_DUYET ?? "").trim() || "chrome"} · ${phienBan || "(không đọc được phiên bản)"} · ${kq.duong}`);
   }
 
   const contexts = [browser.contexts()[0]]; // mọi luồng dùng chung context (cookie CF dùng chung)
