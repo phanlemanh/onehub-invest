@@ -9,10 +9,11 @@
 //                        khoá cũ chưa có hạn → AC-4 đỏ «PB16 xoay sai: hai giao dịch (500, khoá 1→2, hạn khoá cũ chưa đặt)», không
 //                        phải vì lock_timeout. Ô goc chạy cùng lỗi cấy: lùi cả hai bước, xanh.
 //   dem-ca-hom-qua     — lượt dùng không lọc ngày: AC-6 đỏ «PB16 lượt dùng sai».
+//   ngay-utc, ngay-may — lấy ngày theo UTC hay theo máy chủ DB: AC-6 đỏ ở giờ đóng băng, mọi giờ chạy.
 //   bearer-mo          — bearer chung nhận issue_key và bỏ chốt «cần một người»: AC-3 đỏ «PB16 quyền sai: bearer issue_key».
 //   trang-mo           — bỏ cổng vai của trang: AC-3 đỏ «PB16 quyền sai: viewer read 200».
 //   bo-thuat-ngu       — bỏ Slug URL `api-clients` khỏi CONTEXT.md: test slug route đỏ gọi tên api-clients.
-// Mỗi ô một dòng JSON; cuối «pha: đủ 8 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp
+// Mỗi ô một dòng JSON; cuối «pha: đủ 10 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp
 // đúng một chỗ → thoát 2.
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -38,6 +39,9 @@ const O = [
   { o: "xoay-hai-giao-dich", sua: [[KH, "      const k = await khoaMoi(c, clientId, email, null);\n      const h = await c.query(", "      const k = await khoaMoi(c, clientId, email, null);\n      await c.query(\"COMMIT\");\n      await c.query(\"BEGIN\");\n      const h = await c.query("]],
     ca: ["PB16-AC-4"], mong: ["PB16 xoay sai: hai giao dịch (500, khoá 1→2, hạn khoá cũ chưa đặt)"], cam: ["lock timeout", "statement timeout"] },
   { o: "dem-ca-hom-qua", sua: [[KH, " AND d.day = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", ""]], ca: ["PB16-AC-6"], mong: ["PB16 lượt dùng sai"] },
+  // Phép đo thêm: lấy ngày theo UTC, và lấy ngày của máy chủ DB — đỏ ở mọi giờ chạy nhờ giờ đóng băng.
+  { o: "ngay-utc", sua: [[KH, "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", "(now() AT TIME ZONE 'UTC')::date"]], ca: ["PB16-AC-6"], mong: ["PB16 lượt dùng sai: giờ đóng băng 17:00Z 7 ≠ 5", "PB16 lượt dùng sai: giờ đóng băng 23:59Z 7 ≠ 5"] },
+  { o: "ngay-may", sua: [[KH, "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", "CURRENT_DATE"]], ca: ["PB16-AC-6"], mong: ["PB16 lượt dùng sai: giờ đóng băng 16:59Z 0 ≠ 7"] },
   { o: "bearer-mo", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "owner", bearer: true },'],
       [RT, '  if (!q.nguoi) return NextResponse.json({ error: "forbidden" }, { status: 403 });\n', ""]],
     ca: ["PB16-AC-3"], mong: ["PB16 quyền sai: bearer issue_key"] },

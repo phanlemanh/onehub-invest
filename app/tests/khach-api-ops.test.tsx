@@ -308,6 +308,16 @@ ca("PB16-AC-6 lượt dùng hôm nay, tắt và bật khách", async () => {
   if (Number((await q1("SELECT count(*)::int n FROM api_usage_daily WHERE key_id = $1", [k.keyId]))[0].n) !== 2) loi.push("PB16 lượt dùng sai: đối chứng dòng hôm qua vắng")
   const row = (await dsKhach()).khach.find((x) => x.id === k.clientId)!
   if (row.callsToday !== 12 || row.dailyCallQuota !== 50000 || row.contactToday !== 3) loi.push(`PB16 lượt dùng sai: ${row.callsToday}/${row.dailyCallQuota} lh ${row.contactToday}`)
+  // Giờ đóng băng quanh ranh giới ngày VN: thay now() trong câu của docKhachApi bằng một giờ cố định, nên đỏ hay xanh không tuỳ lúc chạy.
+  const bang = await taoKhach()
+  await q1("INSERT INTO api_usage_daily (key_id, day, calls) VALUES ($1, '2031-06-15', 7), ($1, '2031-06-16', 5)", [bang.keyId])
+  for (const [gio, mong] of [["2031-06-15T16:59:00Z", 7], ["2031-06-15T17:00:00Z", 5], ["2031-06-15T23:59:00Z", 5], ["2031-06-16T00:00:00Z", 5]] as const) {
+    let thay = 0
+    const db = { query: (sql: string, p?: unknown[]) => c.query(sql.replaceAll("now()", () => ((thay += 1), `'${gio}'::timestamptz`)), p) }
+    const r = (await kh.docKhachApi(db as never))!.khach.find((x) => x.id === bang.clientId)!
+    if (r.callsToday !== mong) loi.push(`PB16 lượt dùng sai: giờ đóng băng ${gio.slice(11, 16)}Z ${r.callsToday} ≠ ${mong}`)
+    if (thay === 0) loi.push("PB16 lượt dùng sai: giờ đóng băng không thay được now() nào")
+  }
   const d0 = (await dsKhach()).dangHoatDong
   await goi({ action: "disable", clientId: k.clientId }, { cookie: N.admin.cookie })
   if ((await dsKhach()).dangHoatDong !== d0 - 1) loi.push("PB16 tắt khách sai: ô đếm")

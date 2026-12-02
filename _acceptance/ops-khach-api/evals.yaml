@@ -83,5 +83,5 @@ evals:
     executor: script
     cmd: config:executors.script.pb16_pha
     paths: [app/src/**, app/tests/khach-api-ops.test.tsx, CONTEXT.md, _acceptance/ops-khach-api/probes/**]
-    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi» (bảy ô AC-9 liệt, cộng ô trang-mo là phép đo thêm: bỏ cổng vai của trang thì AC-3 đỏ «PB16 quyền sai: viewer read 200»); goc xanh; lo-khoa-audit: AC-2 đỏ «PB16 lộ khoá: ops_audit»; admin-cap: AC-3 đỏ «PB16 quyền sai: admin issue_key 200»; xoay-hai-giao-dich: AC-4 đỏ «PB16 xoay sai»; bearer-mo (bật bearer: true cho issue_key): AC-3 đỏ «PB16 quyền sai: bearer issue_key»; dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bo-thuat-ngu: route-slugs đỏ gọi tên api-clients"
+    expected: "exit 0; «pha: đủ 10 ô; cây nguồn không đổi» (bảy ô AC-9 liệt, cộng ba ô là phép đo thêm: trang-mo bỏ cổng vai của trang thì AC-3 đỏ «PB16 quyền sai: viewer read 200»; ngay-utc và ngay-may đổi cách lấy ngày thì AC-6 đỏ «giờ đóng băng»); goc xanh; lo-khoa-audit: AC-2 đỏ «PB16 lộ khoá: ops_audit»; admin-cap: AC-3 đỏ «PB16 quyền sai: admin issue_key 200»; xoay-hai-giao-dich: AC-4 đỏ «PB16 xoay sai»; bearer-mo (bật bearer: true cho issue_key): AC-3 đỏ «PB16 quyền sai: bearer issue_key»; dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bo-thuat-ngu: route-slugs đỏ gọi tên api-clients"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
