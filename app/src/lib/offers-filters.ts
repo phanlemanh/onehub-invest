@@ -46,7 +46,7 @@ export const OFFER_DEAL_SUSPECT_PCT = 35;
 export const OFFER_SIMILAR_MAX = 10;
 
 /** Một tin khác trong nhóm gom (cùng người bán, dự án, loại tin, số phòng ngủ, m² làm tròn). */
-export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number; firstSeenDays: number };
+export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number | null; firstSeenDays: number };
 
 /** Lý do «Giá tốt» của một tin: so với bao nhiêu căn của dự án nào, thấp hơn trung vị bao nhiêu. */
 export type OfferDeal = {
@@ -85,12 +85,18 @@ export type OfferFilters = {
   offset: number;
 };
 
+/** Dải diện tích suy ra (GC2/GC3) của tin S03 thiếu m²: p10–p90 tin có số cùng trục, toà hay phân khu × số phòng ngủ. */
+export type OfferAreaBand = { low: number; high: number; muc: "truc" | "toa" | "phan_khu" };
+
 export type PublicOffer = {
   offerId: string;
   kind: string;
   propertyType: string;
   priceVnd: number;
-  areaM2: number;
+  /** null khi tin chỉ có dải suy ra (GC3) — không bao giờ đổi thành 0. */
+  areaM2: number | null;
+  /** Dải diện tích suy ra; null/vắng khi tin có m² hay không có dải. */
+  areaBand?: OfferAreaBand | null;
   pricePerm2: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
