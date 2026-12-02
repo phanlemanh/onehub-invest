@@ -65,42 +65,57 @@ UNION ALL SELECT 'sale_offer_records (trừ field_provenance)', md5(coalesce(str
 for bang in project_area_band offer_inferred_price_range; do
   if [ "$(sql "SELECT to_regclass('$bang') IS NOT NULL")" = t ]; then
     BAM="$BAM
-UNION ALL SELECT '$bang', md5(coalesce(string_agg(to_jsonb(x)::text, ',' ORDER BY to_jsonb(x)::text), '')) FROM $bang x"
+UNION ALL SELECT '$bang', md5(coalesce(string_agg((to_jsonb(x) - 'computed_at' - 'run_id')::text, ',' ORDER BY (to_jsonb(x) - 'computed_at' - 'run_id')::text), '')) FROM $bang x"
   else
     BAM="$BAM
 UNION ALL SELECT '$bang', 'vang'"
   fi
 done
+# Thước giá (420, 421, 422, 425) là BẢNG do lượt xếp hạng dựng: dựng lại trước và sau lượt ghi trên bản chép — không dựng thì băm
+# ba bảng thước không bao giờ đổi và phép so không đỏ được (GC2 S4 vòng 2, review AC-3).
+xep_hang() { (cd "$ROOT/pipeline" && node xep-hang-gia.mjs >/dev/null) || { echo "dien-tich-suy-ra-db: xếp hạng giá lỗi" >&2; exit 1; }; }
+xep_hang
 TRUOC=$(sql "$BAM")
 (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --write)
 DUOC=$(sql "SELECT count(DISTINCT evidence ->> 'offer_id') FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%'")
 sql "SELECT resolve_offer_fields(ARRAY(SELECT DISTINCT evidence ->> 'offer_id' FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%'))" >/dev/null
-GOI_Y=$(sql "SELECT count(*) FROM sale_offer_records WHERE field_provenance -> 'living_area' ? 'goi_y'")
-echo "dien-tich-suy-ra-db: $DUOC tin có dải; phân xử chạy lại; field_provenance mang gợi ý living_area: $GOI_Y tin"
+xep_hang
+# Phát biểu dải chỉ được là GỢI Ý trong field_provenance: mọi tin có dải mang living_area.goi_y, không tin nào mang giá trị thắng
+# (khoá tier) cho living_area. Kiểm, không chỉ in (review AC-3).
+DAI="(SELECT DISTINCT evidence ->> 'offer_id' FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%')"
+GOI_Y=$(sql "SELECT count(*) FROM sale_offer_records WHERE offer_id IN $DAI AND field_provenance -> 'living_area' ? 'goi_y'")
+THANG=$(sql "SELECT count(*) FROM sale_offer_records WHERE offer_id IN $DAI AND field_provenance -> 'living_area' ? 'tier'")
+echo "dien-tich-suy-ra-db: $DUOC tin có dải; phân xử chạy lại; gợi ý living_area: $GOI_Y tin; giá trị thắng living_area: $THANG tin"
+if [ "$DUOC" -eq 0 ] || [ "$GOI_Y" -ne "$DUOC" ] || [ "$THANG" -ne 0 ]; then
+  echo "dien-tich-suy-ra-db: KHÔNG ĐẠT — dải phải chỉ là gợi ý (tin có dải $DUOC, gợi ý $GOI_Y, thắng $THANG)" >&2
+  exit 1
+fi
 
 so_bam() {
   local truoc="$1" sau="$2" lech=0
   while IFS='|' read -r ten h; do
     local h2; h2=$(echo "$sau" | awk -F'|' -v t="$ten" '$1==t{print $2}')
-    if [ "$h" != "$h2" ]; then echo "  LỆCH: $ten"; lech=1; [[ "$ten" == sale_offers.* ]] && echo "  area_m2 lệch"; fi
+    if [ "$h" != "$h2" ]; then echo "  ${NHAN:-}LỆCH: $ten"; lech=1; [[ "$ten" == sale_offers.* ]] && echo "  ${NHAN:-}area_m2 lệch"; fi
   done <<< "$truoc"
   return $lech
 }
 SAU=$(sql "$BAM")
 if ! so_bam "$TRUOC" "$SAU"; then echo "dien-tich-suy-ra-db: KHÔNG ĐẠT — băm trước/sau lệch" >&2; exit 1; fi
-echo "dien-tich-suy-ra-db: băm trước/sau bằng nhau (5 nhóm)"
+echo "dien-tich-suy-ra-db: băm trước/sau bằng nhau (5 nhóm, thước dựng lại hai lần)"
 
 # Chiều đỏ trong cùng lệnh: ghi cận dưới vào area_m2 của một tin được suy trên bản chép → phép so phải nêu «area_m2 lệch».
 sql "UPDATE sale_offer_records r SET area_m2 = f.value_low::numeric FROM (SELECT evidence ->> 'offer_id' AS o, value_low FROM field_assertions
      WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%' ORDER BY id LIMIT 1) f WHERE r.offer_id = f.o" >/dev/null
+xep_hang
 PHA=$(sql "$BAM")
 set +e
-ra=$(so_bam "$TRUOC" "$PHA")
+# Đầu ra chiều đỏ mang nhãn để không đọc nhầm thành lệch của phép so thật (vòng 2: hai dòng LỆCH này bị đọc là «dải lan vào số»).
+ra=$(NHAN="[chiều đỏ, cố ý] " so_bam "$TRUOC" "$PHA")
 ma=$?
 set -e
 echo "$ra"
-if [ "$ma" -ne 1 ] || ! echo "$ra" | grep -q "area_m2 lệch"; then
+if [ "$ma" -ne 1 ] || ! echo "$ra" | grep -q "area_m2 lệch" || ! echo "$ra" | grep -q "LỆCH: offer_price_rank"; then
   echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha KHÔNG đỏ (mã $ma) — phép băm không phân biệt được area_m2 bị đổi" >&2
   exit 1
 fi
-echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha đỏ đúng (area_m2 lệch)"
+echo "dien-tich-suy-ra-db: chiều đỏ --thu-pha đỏ đúng (area_m2 và thước offer_price_rank lệch)"
