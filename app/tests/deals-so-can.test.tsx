@@ -98,7 +98,7 @@ test("HVN-SO-1 số cạnh lựa chọn bằng số căn danh sách hiện: 12 t
 });
 
 test("HVN-SO-1 chiều đỏ: đếm theo tin đại diện của căn thì lệch", { timeout: 900_000 }, async () => {
-  await phaiDo("SELECT v.truc, v.ma, count(DISTINCT l.can_key)::int AS n", "SELECT v.truc, v.ma, count(DISTINCT l.can_key) FILTER (WHERE l.offer_id = (SELECT x.offer_id FROM loc x WHERE x.can_key = l.can_key ORDER BY x.thay_cuoi DESC, x.offer_id LIMIT 1))::int AS n",
+  await phaiDo("SELECT l.truc, l.ma, count(DISTINCT l.can_key)::int AS n", "SELECT l.truc, l.ma, count(DISTINCT l.can_key) FILTER (WHERE l.offer_id = (SELECT x.offer_id FROM loc x WHERE x.can_key = l.can_key ORDER BY x.thay_cuoi DESC, x.offer_id LIMIT 1))::int AS n",
     async () => { const r = await so(); assert.deepEqual(r.lech.slice(0, 3), [], `HVN-SO-1 lệch ${r.lech.length}`); }, /HVN-SO-1 lệch/);
 });
 

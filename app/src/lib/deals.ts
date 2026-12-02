@@ -634,12 +634,11 @@ export function dealsSoCanSql({ cloud = false, suyRa = false }: { cloud?: boolea
        ${tinNheSql({ suyRa: suyRa && !cloud })}
      ), loc AS (
        ${locDacDiemSql()}
-     )
-     SELECT v.truc, v.ma, count(DISTINCT l.can_key)::int AS n
-     FROM loc l CROSS JOIN LATERAL (
+     ), v AS (
        ${chonSql()}
-     ) v
-     WHERE v.ma IS NOT NULL
+     )
+     SELECT l.truc, l.ma, count(DISTINCT l.can_key)::int AS n
+     FROM v l
      GROUP BY 1, 2`;
 }
 
@@ -650,9 +649,13 @@ const locDacDiemSql = () => `SELECT d.*${COT_DAC_DIEM_SQL.replace(/,$/, "")},
        JOIN sale_offers dd ON dd.offer_id = d.offer_id
        WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
          AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))`;
-/** Mỗi tin ra một dòng cho mỗi giá trị của mỗi ô; ô đang xét bỏ điều kiện của chính nó, ba ô kia giữ. */
-const chonSql = () => LOC_DAC_DIEM.map((o) => `SELECT '${o.truc}' AS truc, ${o.truc === "view" ? `unnest(l."view")` : `l.${o.truc}`} AS ma
-         WHERE ${LOC_DAC_DIEM.filter((k) => k.truc !== o.truc).map((k) => `l.ok_${k.truc}`).join(" AND ")}`).join("\n       UNION ALL ");
+/**
+ * Mỗi tin ra một dòng cho mỗi giá trị của mỗi ô; ô đang xét bỏ điều kiện của chính nó, ba ô kia giữ. Bốn nhánh đọc thẳng `loc` thay cho
+ * một phép nối LATERAL: cùng kết quả, nhưng bộ lập kế hoạch ước chi phí thấp hơn nên không bật biên dịch JIT đắt (thuê: thêm ~0,4 s).
+ */
+const chonSql = () => LOC_DAC_DIEM.map((o) => `SELECT '${o.truc}' AS truc, ${o.truc === "view" ? "x.ma" : `k.${o.truc}`} AS ma, k.*
+       FROM loc k${o.truc === "view" ? ` CROSS JOIN LATERAL unnest(k."view") AS x(ma)` : ""}
+       WHERE ${[...LOC_DAC_DIEM.filter((q) => q.truc !== o.truc).map((q) => `k.ok_${q.truc}`), `${o.truc === "view" ? "x.ma" : `k.${o.truc}`} IS NOT NULL`].join(" AND ")}`).join("\n       UNION ALL ");
 
 /** Số căn của từng lựa chọn khi mở tab khác «Tất cả»: mỗi dòng là một căn đại diện của một lựa chọn (cùng thứ tự đại diện với danh sách),
  * gộp theo tin; mã nguồn xếp tab bằng đúng `tabCuaDong` của danh sách. `chon` là các «ô:mã» mà tin này đại diện. */
@@ -663,14 +666,13 @@ export function dealsSoCanTabSql({ cloud = false, suyRa = false }: { cloud?: boo
        ${tinNheSql({ suyRa: coSuyRa })}
      ), loc AS (
        ${locDacDiemSql()}
+     ), v AS (
+       ${chonSql()}
      ), rep AS (
-       SELECT DISTINCT ON (v.truc, v.ma, l.can_key) v.truc, v.ma, l.offer_id, l.suspect, l.property_type, l.area_m2, l.block_raw, l.street_raw,
+       SELECT DISTINCT ON (l.truc, l.ma, l.can_key) l.truc, l.ma, l.offer_id, l.suspect, l.property_type, l.area_m2, l.block_raw, l.street_raw,
               l.thuoc, l.trung_vi, l.seller_phone, l.post_ids
-       FROM loc l CROSS JOIN LATERAL (
-         ${chonSql()}
-       ) v
-       WHERE v.ma IS NOT NULL
-       ORDER BY v.truc, v.ma, l.can_key, ${daiDienSql(coSuyRa)}
+       FROM v l
+       ORDER BY l.truc, l.ma, l.can_key, ${daiDienSql(coSuyRa)}
      ), g AS (
        SELECT offer_id, suspect, property_type, area_m2, block_raw, street_raw, thuoc, trung_vi, seller_phone, post_ids,
               array_agg(truc || ':' || ma) AS chon
