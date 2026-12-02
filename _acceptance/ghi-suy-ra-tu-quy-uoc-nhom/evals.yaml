@@ -1,0 +1,76 @@
+schema_version: 1
+slug: ghi-suy-ra-tu-quy-uoc-nhom
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_test
+    paths: [pipeline/lib/toa-quy-uoc-nhom.mjs, pipeline/tests/toa-quy-uoc-nhom.test.mjs]
+    expected: "Ca GCQ2-AC-1: ma trận viết trước cho toaTuQuyUoc — ghi (dat, khớp một, không ghép toà); chu-bai-thang (ghép toà cùng toà, khác toà); chỉ vùng trong vùng → ghi, ngoài vùng → trai-vung; chua_do, duoi_nguong, thieu_mau → tat-quy-uoc; dat dưới 95% điểm → duoi-95; mo-ho; khong-khop; ngoai-le; toa-nghi; ngoai-du-an — số assert = số ô. Bốn đột biến (bỏ kiểm ghép toà, bỏ kiểm dat, bỏ kiểm vùng, bỏ kiểm dự án của thẻ) mỗi cái đỏ đúng ô với thông điệp nêu tên ô; đối chứng dương cùng ma trận xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [pipeline/lib/toa-quy-uoc-nhom.mjs, db/migrations/*offer_building_quy_uoc*, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-2 trên DB của riêng lượt, quy ước nạp và đo bằng khaiQuyUoc + doQuyUoc thật của GCQ1 (không INSERT tay vào group_writing_conventions/_status — ca dò câu SQL của fixture đỏ nếu có): lần một mỗi tin hợp lệ nhóm A đúng một phát biểu universal_property_id rule quy-uoc-nhom-toa, inferred, method_version quy-uoc-nhom-toa@1, evidence the/version/content_hash/viet khớp quy ước; nhóm B 0 dòng; lần hai 0 dòng mới, 0 dòng rút; evidence + stdout + stderr không chứa chuỗi khoá nhóm, tên nhóm của fixture. Đối chứng: cấy khoá nhóm vào evidence → ca đỏ với thông điệp ghim «lộ khoá nhóm»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [pipeline/lib/toa-quy-uoc-nhom.mjs, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-3: tắt A → mọi phát biểu quy ước của A rút lý do tat-quy-uoc, phát biểu khác của tin không đổi (băm); bật lại → tập (tin, UPI) bằng lần một; nạp v2 → 0 phát biểu sống của A, v1 rút lý do doi-phien-ban; đo đạt → phát biểu version 2; thẻ bác và thẻ nghỉ → rút lý do tat-quy-uoc. Đột biến «không rút khi tắt» đỏ với thông điệp ghim «tắt quy ước mà phát biểu còn sống»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [pipeline/lib/toa-quy-uoc-nhom.mjs, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-4: nhóm C (chua_do) và D (không quy ước) — băm field_assertions của tin C, D trước = sau; số dòng offer_project và offer_building của tin C, D trước = sau. Đối chứng dương: cùng fixture đổi C sang dat → băm khác (thước nhạy)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [pipeline/lib/toa-quy-uoc-nhom.mjs, db/migrations/*offer_building_quy_uoc*, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-5: ghép toà đến muộn → phát biểu quy ước của X rút lý do chu-bai-thang, offer_building X = T2 gan; tin Y cấy cả hai → offer_building Y = T2 gan, không xung_dot. Đột biến bỏ rào trong view → Y xung_dot, ca đỏ với thông điệp ghim «quy ước đè chữ bài»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [db/migrations/*offer_building_quy_uoc*, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-6: tin chỉ phát biểu quy ước → offer_building gan/toa/upi đúng; toà nghỉ → không toa; áp migration hai lần không lỗi; DB không áp migration → tin không gắn (đối chứng chiều đỏ của view)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_db
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/toa-quy-uoc-nhom.mjs, pipeline/tests/toa-quy-uoc-nhom*]
+    expected: "Ca GCQ2-AC-7: transform-zalo trên DB thiếu bảng GCQ1 và DB thiếu migration vòng này → đúng một dòng «bỏ qua» có lý do, thoát 0, 0 phát biểu quy ước; lỗi giả lập → một dòng JOB WARN [quy-uoc-nhom-toa], bước trước đã COMMIT, thoát 0; dò lời gọi: bước chạy sau buocGhepToa. Đối chứng: đảo thứ tự gọi → ca đỏ với thông điệp ghim «chạy trước ghép toà»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_ranh
+    paths: [pipeline/scripts/toa-quy-uoc-ranh-gioi.mjs]
+    expected: "Bộ rà ranh giới: --doi-chung mỗi luật (ghi bảng cấm, đổi sync-cloud, tên nguồn thật, field khác universal_property_id) một bản phá trong cây tạm đỏ đúng tên luật; --base origin/main trên diff thật xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq2_do
+    paths: [pipeline/scripts/toa-quy-uoc-db.sh, pipeline/scripts/toa-quy-uoc-do.mjs, pipeline/lib/toa-quy-uoc-nhom.mjs, db/migrations/*offer_building_quy_uoc*]
+    long_running: true
+    expected: "Trên bản chép DB máy thu (M5): in số tin S03 căn hộ muc=toa trước / sau lần một / sau lần hai (= lần một) / sau tắt (= trước); số nhóm toà dat; tin quy ước đè ghép toà = 0 theo SQL độc lập của thước; băm phát biểu tin nhóm chưa bật trước = sau; ≥1 nhóm dat mà số toà không tăng → đỏ «bật mà không tin nào lên toà»; 0 nhóm dat → thoát khác 0 «0 nhóm bật toà — con số trên màn không đổi»; in số tin nhóm chưa bật có dự án rule dia-chi-the-nhom. Đối chứng: cấy một phát biểu quy ước cho tin đã ghép toà khác → đếm đè = 1, thước thoát khác 0 với thông điệp ghim «quy ước đè chữ bài»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
