@@ -91,15 +91,16 @@ chay lan-1 || fail "gateway thử lần 1 không qua startup phases"
 echo "ok   E9 lần 1 (cài bản mới): qua startup phases"
 
 # validate trên cấu hình THỬ
-# validate chỉ ĐỌC tệp cấu hình (env thường + OPENCLAW_CONFIG_PATH trỏ bản
-# thử — cùng cách an toàn đã dùng cho việc đóng tin riêng 0511-17)
-OPENCLAW_CONFIG_PATH="$T/home/.openclaw/openclaw.json" "$HOME/.openclaw/bin/openclaw" config validate >/dev/null 2>&1 || fail "validate trên cấu hình thử đỏ"
-echo "ok   E9 validate đạt (HOME thử)"
+# env sạch: HOME, state và tệp cấu hình đều trỏ thư mục thử (GS 03/12 — bản trước chạy với HOME thật)
+env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
+  OPENCLAW_CONFIG_PATH="$T/home/.openclaw/openclaw.json" "$HOME/.openclaw/bin/openclaw" config validate >/dev/null 2>&1 || fail "validate trên cấu hình thử đỏ"
+echo "ok   E9 validate đạt (env sạch, HOME thử, cấu hình thử)"
 
 # monitor mới import động được từ chỗ cài thử — đúng tệp có albumMeta
 MON=$(ls "$CHO/dist/.setup/" | grep '^monitor-.*\.mjs$' | head -1)
 grep -q albumMeta "$CHO/dist/.setup/$MON" || fail "monitor ở chỗ thử không phải bản mới (thiếu albumMeta)"
-node -e "import('file://$CHO/dist/.setup/$MON').then(()=>console.log('import ok $MON')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
+env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
+  "$(command -v node)" -e "import('file://$CHO/dist/.setup/$MON').then(()=>console.log('import ok $MON')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
   || fail "monitor mới không import động được"
 echo "ok   E9 monitor mới import động"
 BAT_LUI=$(date +%s)

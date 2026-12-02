@@ -13,12 +13,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
+import { RUNTIME_DIR } from "./home-thu.mjs"; // đặt HOME thử trước khi nạp mô-đun runtime
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../../../..");                        // gốc kho (worktree)
 const HANDLER = join(REPO, "collector/openclaw/handler.js");    // handler THẬT
 const RUNNER = join(HERE, "handler-runner.mjs");
-const RUNTIME_DIR = `${process.env.HOME}/.openclaw/runtime/current`;
 
 // — đầu ra thật của E2: đúng mapper runtime phát hành —
 const distDir = join(RUNTIME_DIR, "lib/node_modules/openclaw/dist");

@@ -11,9 +11,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { RUNTIME_DIR } from "./home-thu.mjs"; // đặt HOME thử trước khi nạp mô-đun runtime
 
-const RUNTIME_DIR = process.env.OPENCLAW_RUNTIME_DIR
-  ?? `${process.env.HOME}/.openclaw/runtime/current`;
 const MAPPER_GLOB = "message-hook-mappers-*.mjs";
 
 // tìm mapper trong dist runtime phát hành
