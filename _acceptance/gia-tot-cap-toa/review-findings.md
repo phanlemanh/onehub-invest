@@ -1,45 +1,36 @@
-# Review findings: gia-tot-cap-toa (round 1)
-
 ## Trong hợp đồng
 
-- **Hình dạng 4 — assertion âm tính một mình: câu cấp dự án CG10 «không đổi» không có đối chứng dương rằng tin có hạng dự án**
-  AC: AC-6
-  file: `app/tests/gia-tot-toa-doc.test.tsx:186`
+- **Hàng hạng cấp toà/phân khu trong /ops/deals?building=|?subzone= hiện nhóm so sánh là «phường»**
+  file: `app/src/lib/deals-toa.ts:58`
   severity: medium
-  source: measurement
-  detail: Dòng 186–187: `const duAn = (await m.deals.getDeal("T-0")).deal?.rank; assert.notEqual(duAn?.level, "toa", …)` chỉ là phép âm. Nó vẫn xanh khi `deal` là null hoặc `rank` là undefined (undefined khác "toa"). Phép so ở dòng 190–193 `assert.deepEqual(sau, truoc, …)` cũng xanh khi cả hai là undefined. Cả ca không có dòng nào kiểm `duAn`/`truoc` khác null hay có `level` mong đợi (vd phường/dự án), cũng không so với một số viết trước. Vậy lời hứa E6 «câu cấp dự án CG10 của cùng tin không đổi» không phân biệt được với trường hợp getDeal không trả hạng nào. Nếu bước 424 làm mất hạng cấp dự án ở cả hai lần chạy, ca vẫn xanh.
-  rationale: AC-6 đòi câu cấp dự án CG10 của cùng tin không đổi và mỗi câu có cặp dương/âm; ca kiểm hiện xanh được cả khi không có hạng dự án nào.
+  AC: AC-6
+  source: bugs
+  detail: dealsToaSql dùng cotTin(cloud, true) nên rank_level = h.cap, tức 'toa' hoặc 'phan_khu'. Các bộ hiển thị dùng chung chỉ hiểu hai cấp du_an và phường, nên rơi vào nhánh phường: (1) cauHang trong deals-chi-tiet.ts:252 chạy qua dealHang→cauChungMinh và in «So với N căn cùng phường», hiện ở DealBody trong DealSheet; (2) nhanThuoc (deals-chi-tiet.ts:288) in «Thước phường»; (3) ô hạng ở deals-cells.tsx:41 in tên phường của tin (d.phuong) làm tên nhóm. Thực tế N là số căn cùng toà hay cùng phân khu, nên chính màn của CG11 hiện câu chứng minh sai nhóm. Ngoài ra dòng cấp phan_khu có ly_do 'toa-duoi-10' vẫn được đưa qua chuLyDo, hàm này chỉ viết cho lý do cấp phường. Cần nhánh riêng cho level 'toa' và 'phan_khu' (tên toà, phân khu lấy từ getDealsToa) ở cả ba chỗ.
+  rationale: AC-6 đòi câu «So với N căn cùng toà <tên toà> …» và câu lùi nêu phân khu; finding nói câu chứng minh hạng cấp toà/phân khu in «cùng phường», làm AC-6 (và nhãn «Hạng cấp toà» của AC-10) không đạt ở đường hiển thị này.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Danh sách theo toà/phân khu dùng lại ô hạng của DealsGrid, nhưng ô này chỉ hiểu cấp du_an/phường: nhóm so sánh ra tên phường và lý do «toa-duoi-10» ra «Chưa chấm được hạng giá»**
-  Người dùng thấy gì: Ở danh sách căn theo phân khu, nhóm so sánh ghi là phường và có thể hiện thêm dòng «Chưa chấm được hạng giá» ngay cạnh hạng đã có, nên người xem có thể hiểu nhầm. Số hạng và nhãn vẫn đúng.
-  Căn cứ: Chỉ sai chữ giải thích ở màn nội bộ của đội vận hành, số liệu không sai và không mất dữ liệu, sửa sau không đắt.
-  file: `app/src/app/ops/deals/hang-toa.tsx`
+- **Lỗi DB khi đọc tên toà/phân khu nằm ngoài RegionError: cả trang lỗi thay vì khối lỗi có Thử lại**
+  Người dùng thấy gì: Khi cơ sở dữ liệu gặp sự cố thoáng qua, cả trang danh sách căn theo toà báo lỗi thay vì chỉ một khối lỗi có nút Thử lại. Người dùng tải lại trang là xem được.
+  Căn cứ: Chỉ xảy ra khi hạ tầng trục trặc, không mất hay sai dữ liệu, và tải lại trang là khắc phục được.
+  file: `app/src/app/ops/deals/page.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 4 — assertion âm tính một mình: đột biến «chia nhóm theo tầng» (CG11-AC-3) không ghim thông điệp hay mã tin**
+  Người dùng thấy gì: Phép kiểm xác nhận tầng không làm đổi nhóm so sánh còn lỏng. Nếu có lệch khác trong nhóm thì ca vẫn xanh, nhưng người dùng không thấy gì khác đi.
+  Căn cứ: Chỉ là phép kiểm chưa chặt, không ảnh hưởng số liệu người dùng thấy, sửa sau vẫn rẻ.
+  file: `pipeline/scripts/gia-tot-toa.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Component Ops đặt trong cây route app/src/app/ops/deals thay vì app/src/components/ops**
-  Người dùng thấy gì: Không ảnh hưởng người dùng; chỉ là một tệp giao diện nằm khác chỗ so với các tệp cùng loại, gây bất tiện nhỏ cho người bảo trì.
-  Căn cứ: Người dùng không thấy khác biệt nào và chức năng chạy đúng, nên chi phí dời tệp không đáng so với lợi ích.
-  file: `app/src/app/ops/deals/hang-toa.tsx`
-  severity: low
-  Đề xuất: wont-fix
-
-- **?subzone= có số 0 đứng đầu qua được bước kiểm nút có thật nhưng không khớp nut, nên trang báo sai «Phân khu chưa đủ căn để xếp hạng»**
-  Người dùng thấy gì: Nếu ai đó gõ tay số phân khu có thêm số 0 ở đầu, trang báo phân khu chưa đủ căn dù thực tế đã có hạng. Đường dẫn bình thường do hệ thống sinh ra không bị ảnh hưởng.
-  Căn cứ: Chỉ xảy ra khi gõ tay địa chỉ bất thường, người dùng bỏ số 0 là xem được ngay và không mất dữ liệu.
-  file: `app/src/lib/deals-toa.ts`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 2 — fixture viết tay đúng khuôn bên đọc: bảng offer_price_rank_toa ba cột và các dòng hạng toà tự chèn thay vì lấy từ 424/147**
-  Người dùng thấy gì: Ca kiểm số mốc dùng dữ liệu mẫu viết tay nên chưa tự chứng minh dòng do bước chấm thật tạo ra khớp. Việc đó đã được kiểm riêng trên bản chép dữ liệu thật.
-  Căn cứ: Rủi ro đã có lớp kiểm khác trên dữ liệu thật che, thêm một ca nữa tốn công mà người dùng không được lợi thêm.
+- **Hình dạng 2 — fixture viết tay đúng khuôn bên đọc: bảng offer_price_rank_toa ba cột và dòng hạng chèn tay cho ô building_ranked (CG11-AC-5)**
+  Người dùng thấy gì: Ca kiểm số «có hạng cấp toà» dùng dữ liệu mẫu viết tay nên chưa chứng minh riêng nó khớp dòng do bộ chấm thật tạo ra. Con số thật chỉ được kiểm khi đo trên máy thu.
+  Căn cứ: Vòng ghi rồi đọc trên dữ liệu thật đã được kiểm ở bước đo máy thu, nên rủi ro con số sai trên màn thấp.
   file: `pipeline/tests/so-moc-s03.itest.mjs`
-  severity: medium
-  Đề xuất: wont-fix
+  severity: low
+  Đề xuất: known-limits
 
-⚠ Cụm ngoài vùng phủ: 3/5 lỗi rơi vào file không bộ đo nào phủ (app/src/app/ops/deals/hang-toa.tsx, app/src/lib/deals-toa.ts) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+⚠ Cụm ngoài vùng phủ: 2/4 lỗi rơi vào file không bộ đo nào phủ (app/src/lib/deals-toa.ts, app/src/app/ops/deals/page.tsx) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
