@@ -25,7 +25,7 @@ design doc §1. Khuôn cột `media_public` khớp PB4 (đã ký).
 
 ## Acceptance Criteria
 
-- **AC-1** Given DB của riêng lượt đã áp mọi migration trước, When áp migration của vòng (số GS cấp) hai lần, Then có
+- **AC-1** Given DB của riêng lượt đã áp mọi migration trước, When áp `db/migrations/157_*.sql` hai lần, Then có
   `media_public` đúng bảy cột của PB4 (+ `created_at`) với CHECK mã nguồn `^S[0-9]{2}$`, `object_key` `^[A-Za-z0-9_-]{8,128}\.webp$`,
   UNIQUE (nguồn, tin, thứ tự) và `media_anh_kiem` với CHECK `ket_qua` sáu giá trị; chèn `object_key` mang `/`, `:`, `..`, `?`,
   đuôi `.jpg` hay mã nguồn `chotot` bị từ chối, thông điệp nêu ràng buộc; lần áp hai không đổi gì; tệp lùi về đúng schema trước.
@@ -100,4 +100,4 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
 ## Notes
 
 - PB4 dựng mặt API trên bảng giả lập cùng khuôn; khi `media_public` thật có dòng, PB4 chấm lại trên bảng thật (ngoài vòng).
-- Số migration xin GS (trống kế 157).
+- Migration 157 (GS cấp 02/12; sổ số: 154 GC2, 155 GCQ2, 156 CG12, 157 AC1).

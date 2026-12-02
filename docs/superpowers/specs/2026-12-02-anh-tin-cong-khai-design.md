@@ -37,7 +37,7 @@ Hệ quả cho ngưỡng SỐNG «≥ 80% tin hiện công khai có ảnh đầu
 
 ## 3. Thiết kế
 
-### 3.1 Migration (số xin GS — trống kế 157)
+### 3.1 Migration 157 (GS cấp 02/12)
 
 - `media_public` (lên cloud) — đúng khuôn PB4 §2.1: `media_key text PK` (khoá mờ, 16 byte ngẫu nhiên base64url, KHÔNG băm từ URL nguồn, nội dung hay `media.media_key`) ·
   `originating_system_name text` (mã `S0x`, CHECK `^S[0-9]{2}$`) · `resource_record_key text` (`offer_id`) · `media_order int` ·

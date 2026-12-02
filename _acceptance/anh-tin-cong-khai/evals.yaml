@@ -9,7 +9,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.act_db
-    paths: [db/migrations/*media_public*.sql, db/migrations/lui/*media_public*.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
+    paths: [db/migrations/157_*.sql, db/migrations/lui/157_*.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
     expected: "exit 0; ca 'ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau' ok; ma trận 'ACT-AC-1 CHECK từ chối' viết trước (object_key có /, :, .., ?, đuôi .jpg; mã nguồn chotot) mỗi ô một assert, thông điệp nêu tên ràng buộc; 'ACT-AC-1 tệp lùi về đúng schema trước' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
