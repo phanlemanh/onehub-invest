@@ -23,18 +23,25 @@ PB14. Không migration mới; không áp cloud, không cấp khoá thật trên 
   `{action:"create", orgName, kind:"internal"}`, Then trước khi tạo ô «Khách API đang hoạt động» = 0, sau khi tạo = 1 (đọc lại trang,
   không khởi động lại máy chủ); thân trả về có `key` đúng khuôn `^ohk_[A-Za-z0-9_-]{43}$`; DB có một khách `internal`, một thoả
   thuận L0–L3 hạn mức 50.000 / 20.000, một khoá có `key_hash` = sha256 của `key` tính bằng `bamKhoa` của data-api (khuôn app và
-  data-api là một); thông điệp ghim «PB16 tạo khách sai: <gì>».
-- AC-2: Given khách vừa tạo, When đọc trang (HTML), gọi GET mọi đường đọc của trang, đọc `ops_audit`, log máy chủ trong lượt, Then
-  khoá thô không xuất hiện ở đâu ngoài đúng một thân trả về của lời gọi tạo; trang chỉ hiện `key_prefix`; không đường đọc nào trả
-  `key_hash`; đối chứng dương: chuỗi khoá có mặt đúng một lần trong thân trả về của `create`; thông điệp ghim «PB16 lộ khoá: <nơi>».
+  data-api là một); `create` khách `partner` nhận 5.000 / 2.000; ô đếm = 0 với khách chỉ có khoá quá hạn và với khách đã thu hồi hết
+  khoá (đối chứng: khách có khoá còn dùng = 1); `orgName` rỗng hay `kind` lạ → 400 có mã, DB và `ops_audit` không đổi; thông điệp
+  ghim «PB16 tạo khách sai: <gì>» / «PB16 ô đếm sai: <ca>».
+- AC-2: Given ba khoá sinh bởi `create`, `issue_key`, `rotate_key`, When đọc trang (HTML), đọc `ops_audit` (mọi cột), console
+  trong tiến trình, Then mỗi khoá thô có mặt đúng một lần — trong thân trả về của chính lời gọi sinh ra nó — và 0 lần ở HTML,
+  audit, console; trang chỉ hiện `key_prefix`; trang không chứa `key_hash`; và mỗi thao tác ghi thành công trong bảy hành động
+  (create, issue_key, rotate_key, revoke_key, agreement, disable, enable) thêm đúng một dòng `ops_audit` `api_client.<action>`
+  (7 ô); thông điệp ghim «PB16 lộ khoá: <nơi>» / «PB16 audit sai: <action> <số dòng>».
 - AC-3: Given ma trận vai {không đăng nhập, viewer, ops, admin, owner} × tám hành động {read, create, issue_key, rotate_key,
   revoke_key, agreement, disable, enable} (40 ô, bảng kỳ vọng viết tay theo design §2.1), When gọi trang (read) và route (bảy
   hành động ghi), Then mỗi ô khớp: không đăng nhập 401 / chuyển đăng nhập; viewer, ops 404 trang và 403 route; admin đọc, thu
   hồi, tắt được, bốn hành động còn lại 403; owner cả tám; ô bị từ chối không ghi DB, không ghi `ops_audit`; bearer `OPS_API_TOKEN`
-  bị từ chối ở mọi hành động ghi; thông điệp ghim «PB16 quyền sai: <vai> <hành động> <mã>».
-- AC-4: Given khách có khoá, When admin gọi `revoke_key` rồi owner gọi `rotate_key` trên khoá còn lại, Then khoá thứ nhất có
-  `revoked_at`, `revoked_by` = email admin; xoay tạo khoá mới (trả một lần) và thu hồi khoá cũ trong CÙNG giao dịch (cắt lỗi giữa
-  hai câu → không câu nào còn lại); khoá đã thu hồi bị `traKhoa` của data-api (PB14) trả `null`; mỗi thao tác đúng một dòng
+  bị từ chối ở bảy hành động ghi, đối chứng dương: cùng header ấy gọi một route Ops khai `bearer: true` được 2xx; thông điệp ghim
+  «PB16 quyền sai: <vai> <hành động> <mã>».
+- AC-4: Given khách có khoá, When admin gọi `revoke_key` rồi owner gọi `rotate_key` trên khoá còn lại, rồi gọi `revoke_key` với
+  `clientId` của khách A và `keyId` của khách B, Then khoá thứ nhất có `revoked_at`, `revoked_by` = email admin và `traKhoa` của
+  data-api (PB14) trả `null`; xoay tạo khoá mới (trả một lần) và đặt hạn khoá cũ theo Hỏi-1 trong CÙNG giao dịch (khuyến nghị ân
+  hạn: `expires_at` cách lúc xoay 24 giờ ± 1 phút, `traKhoa` còn trả khoá cũ; cắt ngay: `traKhoa` trả `null`; cắt lỗi giữa hai câu
+  → DB không đổi); khoá của khách khác → 404 `KEY_NOT_FOUND`, DB của B không đổi; mỗi thao tác đúng một dòng
   `ops_audit` (`api_client.revoke_key`, `api_client.rotate_key`) có mã khoá và `key_prefix`, không khoá thô; thông điệp ghim
   «PB16 thu hồi sai: <gì>» / «PB16 xoay sai: <gì>».
 - AC-5: Given khách có thoả thuận L0–L3, When owner gọi `agreement` với lớp {L0, L1} và hạn mức 1.000 / 0, rồi gọi với đầu vào
@@ -48,25 +55,26 @@ PB14. Không migration mới; không áp cloud, không cấp khoá thật trên 
 - AC-7: Given DB không có bốn bảng khách (cloud chưa áp 141), When owner mở trang và gọi route ghi, Then trang trả 200 với thông
   báo «Kho khách API chưa dựng ở đây» và không nút ghi nào; route ghi trả 503 `API_CLIENTS_NOT_SET_UP`, không ghi `ops_audit`;
   thông điệp ghim «PB16 kho chưa dựng sai: <gì>».
-- AC-8 (ui-observed): Given dev server với tài khoản owner thử và DB thử, When chụp màn `/ops/api-clients` ở các trạng thái rỗng,
-  có khách, Dialog thêm khách, Dialog khoá mới, Sheet chi tiết, AlertDialog thu hồi, khổ 1440 và 390, và đăng nhập admin, Then ảnh
-  cho thấy: rỗng có lời và nút «Thêm khách»; Dialog khoá mới có khoá, nút Chép, câu «Khoá chỉ hiện lần này»; admin không thấy nút
+- AC-8 (ui-observed): Given dev server với tài khoản owner thử và DB thử, When chụp màn `/ops/api-clients` ở các trạng thái đang
+  tải, lỗi đọc, kho chưa dựng, rỗng, có khách, Dialog thêm khách, Dialog thêm khách sau lỗi ghi, Dialog khoá mới, Sheet chi tiết,
+  AlertDialog thu hồi, khổ 1440 và 390, và đăng nhập admin, Then ảnh cho thấy: đang tải là Skeleton theo bố cục; lỗi đọc có
+  «Thử lại»; kho chưa dựng có thông báo, không nút ghi; lỗi ghi giữ chữ đã nhập trong Dialog; rỗng có lời và nút «Thêm khách»; Dialog khoá mới có khoá, nút Chép, câu «Khoá chỉ hiện lần này»; admin không thấy nút
   thêm khách, cấp, xoay, sửa thoả thuận; trang theo luật ReUI (token màu, badge mặc định cỡ, không kích thước tự đặt trên component).
 - AC-9: Given cây sau hàng, When chạy test slug route (`route-slugs.test.mjs`), bộ soát bề mặt API (`check-api-surface.mjs`),
-  typecheck app, và chạy phép đo trên bản chép tạm qua sáu ô phá — (goc) · (lo-khoa-audit) ghi khoá thô vào audit · (admin-cap)
+  typecheck app, và chạy phép đo trên bản chép tạm qua bảy ô phá — (goc) · (lo-khoa-audit) ghi khoá thô vào audit · (admin-cap)
   hạ quyền `issue_key` xuống admin · (xoay-hai-giao-dich) thu hồi khoá cũ ngoài giao dịch cấp khoá mới · (dem-ca-hom-qua) lượt
-  dùng không lọc ngày · (bo-thuat-ngu) bỏ «Khách API» khỏi CONTEXT.md — Then ba lệnh xanh; goc xanh; lo-khoa-audit: AC-2 đỏ «PB16
+  dùng không lọc ngày · (bo-thuat-ngu) bỏ «Khách API» khỏi CONTEXT.md · (bearer-mo) bật `bearer: true` cho `issue_key` — Then ba lệnh xanh; goc xanh; lo-khoa-audit: AC-2 đỏ «PB16
   lộ khoá: ops_audit»; admin-cap: AC-3 đỏ «PB16 quyền sai: admin issue_key 200»; xoay-hai-giao-dich: AC-4 đỏ «PB16 xoay sai»;
-  dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bo-thuat-ngu: test slug đỏ gọi tên `api-clients`.
+  dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bearer-mo: AC-3 đỏ «PB16 quyền sai: bearer issue_key»; bo-thuat-ngu: test slug đỏ gọi tên `api-clients`.
 
 ## Coverage
 
 - Bỏ quét hình thái: không gian liệt trọn ở design §3 — vai, hành động, trạng thái khách, khoá, thoả thuận, nơi chạy, đầu vào
   sai (sổ: `bỏ coverage-scan`).
-- Trục A — tạo khách và ô đếm [AC-1]
-- Trục B — khoá hiện một lần [AC-2]
+- Trục A — tạo khách (nội bộ, đối tác, đầu vào sai) và ô đếm (khoá quá hạn, thu hồi hết) [AC-1]
+- Trục B — khoá hiện một lần (ba lời gọi trả khoá), audit bảy hành động [AC-2]
 - Trục C — vai × hành động 5 × 8 [AC-3]
-- Trục D — thu hồi, xoay [AC-4]
+- Trục D — thu hồi, xoay (Hỏi-1), khoá của khách khác [AC-4]
 - Trục E — thoả thuận và đầu vào sai [AC-5]
 - Trục F — lượt dùng, tắt/bật khách [AC-6]
 - Trục G — nơi chạy chưa dựng kho [AC-7]
@@ -75,7 +83,9 @@ PB14. Không migration mới; không áp cloud, không cấp khoá thật trên 
 
 ## Đường đo
 
-- «Ô Khách API đang hoạt động 0 → 1 không triển khai lại»: ca AC-1 trên DB thử; trên máy thu đo lại sau khi 141 áp (hồ sơ PB13).
+- «Ô Khách API đang hoạt động 0 → 1 không triển khai lại»: ca AC-1 trên DB thử. Ngưỡng chốt nói «ở dev với DB máy thu»: đo trên
+  máy thu sau khi 141 áp (hồ sơ PB13, áp sau gộp); 141 chưa áp trước Cổng Bằng chứng thì ngưỡng này ghi «chưa đo», không ghi
+  «sống».
 - «Thu hồi, xoay, sửa thoả thuận ghi ops_audit»: AC-4, AC-5.
 - «Admin xem và thu hồi, chỉ owner cấp và mở lớp»: ma trận AC-3.
 

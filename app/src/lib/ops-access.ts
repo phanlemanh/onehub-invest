@@ -22,7 +22,15 @@ export type HanhDong =
   | "zalo.admin"
   | "lenh.xem"
   | "lenh.gui"
-  | "lenh.duyet";
+  | "lenh.duyet"
+  | "api_client.read"
+  | "api_client.revoke_key"
+  | "api_client.disable"
+  | "api_client.create"
+  | "api_client.issue_key"
+  | "api_client.rotate_key"
+  | "api_client.agreement"
+  | "api_client.enable";
 
 /**
  * Bảng quyền: hành động → vai tối thiểu, và bearer chung (`OPS_API_TOKEN`) có được dùng không. Bearer chỉ đọc số và nạp
@@ -50,6 +58,16 @@ export const QUYEN_OPS: Record<HanhDong, { vai: Exclude<Vai, "user">; bearer: bo
   "lenh.xem": { vai: "viewer", bearer: false },
   "lenh.gui": { vai: "ops", bearer: false },
   "lenh.duyet": { vai: "admin", bearer: false },
+  // Khách API (PB16 ops-khach-api, ROADMAP §3 mục 65 câu 3): admin xem và thu hồi (tắt khách = thu hồi mọi khoá một lần);
+  // chỉ owner tạo khách, cấp, xoay khoá, sửa thoả thuận (mở lớp), bật lại khách. Không hành động nào nhận bearer chung.
+  "api_client.read": { vai: "admin", bearer: false },
+  "api_client.revoke_key": { vai: "admin", bearer: false },
+  "api_client.disable": { vai: "admin", bearer: false },
+  "api_client.create": { vai: "owner", bearer: false },
+  "api_client.issue_key": { vai: "owner", bearer: false },
+  "api_client.rotate_key": { vai: "owner", bearer: false },
+  "api_client.agreement": { vai: "owner", bearer: false },
+  "api_client.enable": { vai: "owner", bearer: false },
 };
 
 /** Actor của máy dùng bearer chung (chỉ ingest ghi audit bằng nó). */

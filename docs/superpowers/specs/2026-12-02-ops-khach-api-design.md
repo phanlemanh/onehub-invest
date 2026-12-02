@@ -41,7 +41,7 @@ audit chỉ có mã khách, mã khoá, `key_prefix`, lớp, hạn mức — khô
 |---|---|---|
 | `create` | khách (`org_name`, `kind`, liên hệ) + thoả thuận mặc định theo loại (nội bộ 50.000/20.000, đối tác 5.000/2.000, L0–L3) + một khoá | khoá thô MỘT lần |
 | `issue_key` | thêm một khoá cho khách | khoá thô MỘT lần |
-| `rotate_key` | cấp khoá mới và thu hồi khoá cũ trong cùng giao dịch | khoá thô mới MỘT lần |
+| `rotate_key` | cấp khoá mới; khoá cũ hết hạn sau 24 giờ (`expires_at = least(expires_at, now() + 24h)`) trong cùng giao dịch — Hỏi-1 | khoá thô mới MỘT lần |
 | `revoke_key` | `revoked_at = now()`, `revoked_by = <email>` | — |
 | `agreement` | đóng thoả thuận đang hiệu lực (`valid_to = now()`) và chèn dòng mới (lớp ⊆ L0–L3, không rỗng; hạn mức > 0 / ≥ 0) | — |
 | `disable` / `enable` | `api_clients.status` | — |
@@ -59,6 +59,14 @@ audit chỉ có mã khách, mã khoá, `key_prefix`, lớp, hạn mức — khô
   hồi, chưa quá hạn).
 - Bảng chưa có ở nơi đang chạy (cloud chưa áp 141 — áp cần lời riêng của Mạnh) → trang hiện thông báo «Kho khách API chưa dựng ở
   đây», không nút ghi; route ghi trả 503 `API_CLIENTS_NOT_SET_UP`.
+
+### 2.3b Hỏi-1 — xoay khoá cắt ngay hay có ân hạn? (chỉ người có)
+
+Khuyến nghị: **ân hạn 24 giờ** — xoay cấp khoá mới và đặt `expires_at` của khoá cũ thành `now() + 24h` (hay giữ hạn cũ nếu sớm
+hơn); PB14 đã coi khoá quá hạn như khoá thu hồi, nên không cần cột mới. Khách đang chạy có một ngày đổi khoá, không bị 401 lúc
+owner bấm; muốn cắt ngay thì bấm «Thu hồi» khoá cũ. Lối khác: **cắt ngay** — khoá cũ thu hồi cùng giao dịch; an toàn hơn khi khoá
+lộ, nhưng khách đang chạy nhận 401 ngay. AC-4 đo theo lối chọn: ân hạn → `traKhoa` của khoá cũ còn trả khoá và `expires_at` cách
+lúc xoay 24 giờ ± 1 phút; cắt ngay → `traKhoa` trả `null` ngay.
 
 ### 2.4 Khoá hiện một lần
 
