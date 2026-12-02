@@ -50,7 +50,7 @@ từ bài thì rơi vào khoảng iterate (500–1.000).
 
 ## 4. Thiết kế
 
-1. **Máy thu, migration mới** (số xin giám sát): hai cột `sale_offers.building_name_post` và `subdivision_name_post` (text, rỗng
+1. **Máy thu, migration `159_nguyen_van_theo_tin.sql`** (số giám sát cấp 02/12): hai cột `sale_offers.building_name_post` và `subdivision_name_post` (text, rỗng
    được; RESO `BuildingName`, `SubdivisionName` biến thể «theo tin đăng» — khai ở `pipeline/mappings.yaml`).
 2. **Bước điền** trong transform S03 (sau bước gắn PL20): hàm thuần `nguyenVanTheoTin(baiDoc[], chuBai[])` trả
    `{toa, phanKhu}` theo luật: lấy ô của mọi bài của tin; ô đạt khi `cc = 'chu_bai'`, `trich_ok`, câu trích là chuỗi con của chữ
