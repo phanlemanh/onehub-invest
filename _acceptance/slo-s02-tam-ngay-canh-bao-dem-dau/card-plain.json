@@ -1,0 +1,115 @@
+{
+  "feature_plain": "Bộ thu S02 lỡ một đêm thì sáng hôm sau ô S02 trên Ops và lệnh kiểm độ tươi đã đỏ; cả vòng 43 thị trường cũ quá 8 ngày cũng đỏ.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ thêm vào sổ nguồn một ô «SLO» riêng, đặt S02 nhịp 24 giờ và SLO 8 ngày; các nguồn khác giữ nguyên, chạy lại không đổi gì."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ báo đỏ S02 khi thị trường thu gần nhất đã quá 36 giờ (một đêm lỡ cộng 12 giờ ân hạn), và báo đúng tuổi đó trên ô."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ báo đỏ S02 khi thị trường cũ nhất trong vòng quay quá 8 ngày, và ô hiện đúng tuổi thị trường cũ nhất cạnh SLO 192 giờ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ giữ nguyên số của mọi nguồn khác (S01, S03, S06, S08, S09, S10, S16), so từng ô với bản trước vòng."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ giữ bản đo của Ops và bản đo của lệnh kiểm ra cùng một số, cùng lý do."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ báo rõ «áp migration 140» khi sổ chưa có ô SLO, không lặng lẽ dùng số cũ."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ đo trên bản chép dữ liệu thật của máy thu: trước áp S02 «tươi», sau áp S02 đỏ đúng theo hai tuổi đo độc lập."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ sửa tài liệu cho người vận hành: S02 có hai ngưỡng, ô SLO để trống nghĩa là bằng nhịp."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ báo rõ lý do khi lệnh kiểm không tới được DB, thay vì một dòng trống (gom ý của PR #528)."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-7",
+      "p": "Chặn lộ tên nguồn thật: lệnh kiểm in dòng lỡ nhịp của S02 và gửi webhook, nhưng không chữ nào mang tên nguồn."
+    },
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG làm phần đẩy tin tới anh theo lịch (chạy lệnh kiểm mỗi sáng, mở issue) — để cho VH1 hay một bước cuối lượt thu S02 của làn ZCode."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG sửa S09, S10 đang đỏ 16–18 ngày — đỏ thật, ghi vào mô tả PR."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG đặt hai ngưỡng cho nguồn nào khác S02 trong vòng này."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG sửa bộ thu S02 hay bộ xoay thị trường (làn ZCode)."
+    }
+  ],
+  "scope_plain": "Vòng này làm cho phép đo đỏ đúng lúc; việc ai được báo và lúc nào để cho bên gọi phép đo.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Theo nguồn: S02 có hai ngưỡng (AC-2, AC-3, AC-7, AC-8); bảy nguồn đang chạy giữ một ngưỡng như cũ (AC-4); nguồn tạm dừng, đã xong, nháp không đo."
+    },
+    {
+      "i": 1,
+      "p": "Theo tuổi so với ngưỡng: dưới, đúng biên, trên — cho cả 35/36/37 giờ (AC-2) và 191/192/193 giờ (AC-3)."
+    },
+    {
+      "i": 2,
+      "p": "Theo kiểu hỏng: thiếu ô SLO (AC-6), ô SLO sai (AC-1), đo nhầm thị trường mới nhất (AC-3), quên ân hạn (AC-2), hai bản đo lệch (AC-5), kéo theo nguồn khác (AC-4)."
+    },
+    {
+      "i": 3,
+      "p": "Theo bề mặt: migration, hàm đo, lệnh kiểm có webhook, dữ liệu thật, tài liệu, và ca không tới được DB — mỗi bề mặt một tiêu chí."
+    },
+    {
+      "i": 4,
+      "p": "Theo người đọc phía sau: lệnh kiểm và báo cáo ngày, Ops, số đẩy lên cloud — riêng khối độ tươi trên cloud chỉ kiểm lại sau áp."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Lưới Ops chỉ vẽ tuổi và SLO, không vẽ lý do — đã sửa: ô S02 mang đúng cặp tuổi/ngưỡng bị vượt, nên lưới hiện «929 giờ · SLO 192» mà không đổi mã giao diện."
+    },
+    {
+      "i": 1,
+      "p": "Máy ghi «chỉ một lối» cho cách tách hai ngưỡng trong khi còn hai lối khác sống — đã sửa: thành Hỏi-3 cho anh chọn."
+    },
+    {
+      "i": 2,
+      "p": "Thiếu thứ tự áp lên máy thu và năm mục hồ sơ áp — đã thêm hồ sơ áp: áp 140 trước rồi mới kéo mã."
+    },
+    {
+      "i": 3,
+      "p": "Chưa nói khi cả hai ngưỡng cùng đỏ thì báo gì, và phép đo dữ liệu thật ghim cứng một lý do sẽ tự hết — đã thêm ô cả hai đỏ và đổi phép đo thành tính kỳ vọng từ số thật."
+    },
+    {
+      "i": 4,
+      "p": "Ngưỡng «sống» của ô cơ hội đòi «có cảnh báo trong đêm» mà vòng này không làm — đã sửa ngưỡng cho khớp, phần đẩy tin ghi chờ VH1."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "E9",
+      "q": "Ba tài liệu vận hành đã nói đúng hai ngưỡng mới của S02 chưa?",
+      "why": "Hội đồng ba người chấm đề xuất ĐẠT: cả ba tệp nêu nhịp 24 giờ + 12 giờ ân hạn và SLO 8 ngày, không còn câu «35 ngày»."
+    }
+  ]
+}

@@ -19,7 +19,15 @@
  *
  * Nhịp (SLO) đọc từ `source_registry.cadence_hours` (migration 122, NK1 so-nguon-kho-khai-bao) — không còn hằng trong mã;
  * NULL = «chưa khai SLO». Sổ chưa có cột (chưa áp 122) → ném lỗi gọi tên migration, không rơi về số cũ.
+ *
+ * Hai ngưỡng (migration 140, HT48): mã có `slo_hours` khác NULL đo hai câu hỏi — nhịp: lần thu MỚI NHẤT quá
+ * `cadence_hours` + AN_HAN_GIO thì đỏ «lỡ nhịp»; SLO: lần thu CŨ NHẤT (probe trả `first`, vd thị trường cũ nhất của vòng
+ * quay S02) quá `slo_hours` thì đỏ «vòng quay cũ». `ageHours`/`sloHours` của hàng mang đúng cặp đang quyết trạng thái
+ * (lưới /ops chỉ đọc hai số đó). `slo_hours` NULL → một ngưỡng như trước 140, đầu ra không đổi.
  */
+
+/** Ân hạn (giờ) cộng vào nhịp khi mã có hai ngưỡng — lượt chạy khung tối, lần đọc 07:00 sáng sau vẫn trong ân hạn. */
+export const AN_HAN_GIO = 12;
 
 /** Cột thời gian (giờ thu) mà probe của từng mã lấy max — phép đo đối chiếu khai báo này với SQL thật. */
 export const TIME_SOURCE = {
@@ -51,7 +59,7 @@ export const PROBES = {
     args: (ids) => [ids],
   },
   S02: {
-    sql: `SELECT country_code AS city, max(captured_at) AS last FROM airdna_markets
+    sql: `SELECT country_code AS city, max(captured_at) AS last, min(captured_at) AS first FROM airdna_markets
           GROUP BY country_code`,
     args: () => [],
   },
@@ -99,21 +107,37 @@ export function gopThanhPho(rows) {
 }
 
 export const LOI_122 = "source_registry chưa có cột cadence_hours — áp migration 122";
-export const REGISTRY_SQL = `SELECT code, source_ids, cadence_hours, stg_tables, measured_markets
+export const LOI_140 = "source_registry chưa có cột slo_hours — áp migration 140";
+export const REGISTRY_SQL = `SELECT code, source_ids, cadence_hours, slo_hours, stg_tables, measured_markets
     FROM source_registry WHERE status = 'active' ORDER BY code`;
 
-/** Đọc các dòng `active` của sổ kèm cột của 122. Thiếu cột → lỗi gọi tên 122 (cả với client trả dòng thiếu khoá). */
+/** Đọc các dòng `active` của sổ kèm cột của 122 và 140. Thiếu cột → lỗi gọi tên migration (cả với client trả dòng thiếu
+ *  khoá); thiếu cột của 122 xét trước. */
 async function docSo(client) {
   let rows;
   try {
     ({ rows } = await client.query(REGISTRY_SQL));
   } catch (e) {
-    if (e?.code === "42703") throw new Error(LOI_122);
+    if (e?.code === "42703") throw new Error(/slo_hours/.test(e.message ?? "") ? LOI_140 : LOI_122);
     throw e;
   }
   for (const r of rows)
     if (!("cadence_hours" in r) || !("stg_tables" in r) || !("measured_markets" in r)) throw new Error(LOI_122);
+  for (const r of rows) if (!("slo_hours" in r)) throw new Error(LOI_140);
   return rows;
+}
+
+/**
+ * Luật hai ngưỡng (HT48) — hàm thuần. Lỡ nhịp thắng khi cả hai cùng đỏ (bộ thu chết là tin gấp hơn); `reason` nêu cả hai.
+ * @returns {{ageHours: number, sloHours: number, status: "fresh"|"stale", reason?: string}}
+ */
+export function haiNguong({ newestAge, oldestAge, cadence, slo }) {
+  const nguongNhip = cadence + AN_HAN_GIO;
+  const lo = newestAge > nguongNhip ? `lỡ nhịp: thị trường mới nhất ${newestAge} giờ (nhịp ${cadence} + ${AN_HAN_GIO})` : null;
+  const cu = oldestAge > slo ? `vòng quay cũ: thị trường cũ nhất ${oldestAge} giờ (SLO ${slo})` : null;
+  if (lo) return { ageHours: newestAge, sloHours: nguongNhip, status: "stale", reason: cu ? `${lo}; ${cu}` : lo };
+  if (cu) return { ageHours: oldestAge, sloHours: slo, status: "stale", reason: cu };
+  return { ageHours: oldestAge, sloHours: slo, status: "fresh" };
 }
 
 /** Khuôn tên bảng nạp: chỉ tên này mới được ghép vào câu SQL (sau khi đã chắc bảng có thật và có cột snapshot_id). */
@@ -142,12 +166,13 @@ export async function probeStg(client, tables) {
 
 /**
  * @returns {Promise<Array<{code: string, city: string|null, last: string|null, ageHours: number|null,
- *   sloHours: number|null, status: "fresh"|"stale"|"none"|"no-slo", reason?: string}>>}
+ *   sloHours: number|null, status: "fresh"|"stale"|"none"|"no-slo", reason?: string,
+ *   newestAgeHours?: number, oldestAgeHours?: number, cadenceHours?: number}>>}  (ba khoá cuối chỉ ở mã hai ngưỡng)
  */
 export async function readFreshness(client, { now = new Date() } = {}) {
   const reg = await docSo(client);
   const out = [];
-  for (const { code, source_ids: ids, cadence_hours: cadence, stg_tables: stg, measured_markets: markets } of reg) {
+  for (const { code, source_ids: ids, cadence_hours: cadence, slo_hours: slo, stg_tables: stg, measured_markets: markets } of reg) {
     const sloHours = cadence ?? null;
     if (sloHours === null) {
       out.push({ code, city: null, last: null, ageHours: null, sloHours: null, status: "no-slo" });
@@ -167,6 +192,25 @@ export async function readFreshness(client, { now = new Date() } = {}) {
     for (const r of seen) {
       const last = new Date(r.last);
       const ageHours = Math.floor((now.getTime() - last.getTime()) / 3.6e6);
+      if (slo != null) {
+        // Hai ngưỡng: cũ nhất = `first` của probe (không có thì bằng mới nhất).
+        const first = r.first != null ? new Date(r.first) : last;
+        const oldestAge = Math.floor((now.getTime() - first.getTime()) / 3.6e6);
+        const k = haiNguong({ newestAge: ageHours, oldestAge, cadence: sloHours, slo });
+        out.push({
+          code,
+          city: r.city,
+          last: last.toISOString(),
+          ageHours: k.ageHours,
+          sloHours: k.sloHours,
+          status: k.status,
+          newestAgeHours: ageHours,
+          oldestAgeHours: oldestAge,
+          cadenceHours: sloHours,
+          ...(k.reason ? { reason: k.reason } : {}),
+        });
+        continue;
+      }
       out.push({
         code,
         city: r.city,
@@ -183,6 +227,8 @@ export async function readFreshness(client, { now = new Date() } = {}) {
 /** Một dòng chữ cho hàng lỗi — chỉ mã S0x, thành phố, tuổi, SLO của CHÍNH hàng. */
 export function describe(row) {
   const where = row.city ? `${row.code}/${row.city}` : row.code;
+  // HT48: lỡ nhịp nói rõ lý do (nhịp + ân hạn); quá hạn vòng quay giữ câu cũ — cùng cặp số lưới /ops hiện.
+  if (row.status === "stale" && row.reason?.startsWith("lỡ nhịp")) return `${where}: quá hạn — ${row.reason}`;
   if (row.status === "stale") return `${where}: quá hạn — ${row.ageHours} giờ (SLO ${row.sloHours} giờ)`;
   if (row.status === "none") return `${where}: chưa có dữ liệu ở bảng nạp của nguồn${row.reason ? ` — ${row.reason}` : ""}`;
   if (row.status === "no-slo") return `${where}: nguồn active chưa khai SLO`;
