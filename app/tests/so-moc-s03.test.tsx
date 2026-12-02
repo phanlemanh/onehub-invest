@@ -419,7 +419,7 @@ test("SM1-AC-7 đầu-cuối bốn ngày: mức đổi từng ô, cờ đúng ô
     "Khớp trục": { doi: "Không đổi so với hôm trước", dungYen: true },
     "Gắn căn": { doi: "Không đổi so với hôm trước", dungYen: true },
     "Có hạng cấp dự án": { doi: "+1 so với hôm trước", dungYen: true },
-    "Có hạng cấp toà": { doi: "Không đổi so với hôm trước", dungYen: false },
+    "Có hạng cấp phân khu, toà": { doi: "Không đổi so với hôm trước", dungYen: false },
   })
 })
 
@@ -433,7 +433,7 @@ const DF_MOT_NGAY = df([m("2026-11-18", 6890, 5432)])
 const DF_DU_NGAY = df([m("2026-11-16", 6800, 5400), m("2026-11-17", 6880, 5422), m("2026-11-18", 6890, 5432)])
 const DF_DUNG_YEN = df([m("2026-11-15", 6800, 5432), m("2026-11-16", 6850, 5432), m("2026-11-17", 6880, 5432), m("2026-11-18", 6890, 5440)])
 // ON26: sáu ô — Khớp trục, Gắn căn đứng sau Khớp toà.
-const NHAN_O = ["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp toà"]
+const NHAN_O = ["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"]
 
 type Vung = VungMod["MilestoneTrend"]
 async function dung(flow: DataFlow, Comp?: Vung, windowDays = 7) {
@@ -545,7 +545,7 @@ function loiO26(mod: TileMod): string[] {
   const out: string[] = []
   const o = mod.milestoneTiles(CHUOI26, 3)
   const nhan = o.map((t) => t.label)
-  if (JSON.stringify(nhan) !== JSON.stringify(["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp toà"])) out.push(`thứ tự ô: ${nhan.join(", ")}`)
+  if (JSON.stringify(nhan) !== JSON.stringify(["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"])) out.push(`thứ tự ô: ${nhan.join(", ")}`)
   for (const [key, ten, mong] of [["stack_linked", "Khớp trục", 550], ["unit_linked", "Gắn căn", 57]] as const) {
     const t = o.find((x) => x.key === key)
     if (!t) { out.push(`${ten}: vắng ô`); continue }
