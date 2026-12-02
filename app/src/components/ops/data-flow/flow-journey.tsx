@@ -57,6 +57,7 @@ const CHART_CONFIG = {
   dropped: { label: STAGE_LABEL.dropped, color: STAGE_COLOR.dropped },
   merged: { label: STAGE_LABEL.merged, color: STAGE_COLOR.merged },
   inquiry: { label: STAGE_LABEL.inquiry, color: STAGE_COLOR.inquiry },
+  basket: { label: STAGE_LABEL.basket, color: STAGE_COLOR.basket },
 } satisfies ChartConfig
 
 const MARGIN = { top: 64, right: 150, bottom: 8, left: 170 }
