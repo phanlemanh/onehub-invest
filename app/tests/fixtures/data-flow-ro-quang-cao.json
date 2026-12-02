@@ -1,0 +1,147 @@
+{
+  "mix": {
+    "sale": 0,
+    "rentLt": 0,
+    "shortStay": 0
+  },
+  "days": [
+    {
+      "ad": 1,
+      "day": "2026-11-30",
+      "basket": 2,
+      "offers": 0,
+      "source": "S03",
+      "inquiry": 1,
+      "readable": 0,
+      "received": 5,
+      "unitLinked": 0,
+      "imageMerged": 0,
+      "imageUnmerged": 0
+    }
+  ],
+  "groups": [
+    {
+      "ad": 1,
+      "group": "Nhóm GT8",
+      "basket": 2,
+      "offers": 0,
+      "source": "S03",
+      "inquiry": 1,
+      "latestAt": "2026-11-30 02:00:00+00",
+      "readable": 0,
+      "received": 5,
+      "imageMerged": 0,
+      "imageUnmerged": 0
+    }
+  ],
+  "sources": [
+    {
+      "ad": 1,
+      "approx": false,
+      "basket": 2,
+      "offers": 0,
+      "source": "S03",
+      "deepest": {
+        "located": 0,
+        "clustered": 0,
+        "unitLinked": 0
+      },
+      "inquiry": 1,
+      "located": 0,
+      "complete": 0,
+      "latestAt": "2026-11-30 02:00:00+00",
+      "readable": 0,
+      "received": 5,
+      "withType": 0,
+      "withWard": 0,
+      "clustered": 0,
+      "unitLinked": 0,
+      "imageMerged": 0,
+      "testRejected": 0,
+      "imageUnmerged": 0,
+      "withPriceArea": 0,
+      "highConfidence": 0,
+      "locatedPending": 0,
+      "uniqueIdPending": 0
+    },
+    {
+      "ad": 0,
+      "approx": false,
+      "basket": 0,
+      "offers": 0,
+      "source": "S05",
+      "deepest": {
+        "located": 0,
+        "clustered": 0,
+        "unitLinked": 0
+      },
+      "inquiry": 0,
+      "located": 0,
+      "complete": 0,
+      "latestAt": null,
+      "readable": 0,
+      "received": 0,
+      "withType": 0,
+      "withWard": 0,
+      "clustered": 0,
+      "unitLinked": 0,
+      "imageMerged": 0,
+      "testRejected": 0,
+      "imageUnmerged": 0,
+      "withPriceArea": 0,
+      "highConfidence": 0,
+      "locatedPending": 0,
+      "uniqueIdPending": 0
+    },
+    {
+      "ad": 0,
+      "approx": true,
+      "basket": 0,
+      "offers": 0,
+      "source": "S06",
+      "deepest": {
+        "located": 0,
+        "clustered": 0,
+        "unitLinked": 0
+      },
+      "inquiry": 0,
+      "located": 0,
+      "complete": 0,
+      "latestAt": null,
+      "readable": 0,
+      "received": 0,
+      "withType": 0,
+      "withWard": 0,
+      "clustered": 0,
+      "unitLinked": 0,
+      "imageMerged": 0,
+      "testRejected": 0,
+      "imageUnmerged": 0,
+      "withPriceArea": 0,
+      "highConfidence": 0,
+      "locatedPending": 0,
+      "uniqueIdPending": 0
+    }
+  ],
+  "shortStay": {
+    "stored": 0,
+    "latestAt": null,
+    "received": 0,
+    "withWard": 0
+  },
+  "milestones": [
+    {
+      "ad": 0,
+      "ngay": "2026-12-01",
+      "basket": 0,
+      "unit_linked": 0,
+      "offers_total": 0,
+      "stack_linked": 0,
+      "project_linked": 0,
+      "project_ranked": 0,
+      "building_linked": 0,
+      "building_ranked": 0
+    }
+  ],
+  "enrichPending": 0
+}
