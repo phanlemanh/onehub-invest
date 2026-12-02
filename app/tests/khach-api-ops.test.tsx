@@ -18,17 +18,18 @@ const TOKEN = "pb16-thu-token"
 process.env.OPS_API_TOKEN = TOKEN
 delete process.env.VERCEL
 
-const { POST } = await import("../src/app/api/v1/ops/api-clients/route")
-const { GET: getSourceGroups } = await import("../src/app/api/v1/ops/source-groups/route")
-const kh = await import("../src/lib/khach-api")
-const { coQuyen } = await import("../src/lib/ops-access")
-const { pool } = await import("../src/lib/db")
-const appKhoa = await import("../src/lib/khoa-khach")
-const daKhoa = await import("../../data-api/src/lib/khoa-khach")
-const daAuth = await import("../../data-api/src/middleware/auth")
-const { ApiClientsContent } = await import("../src/components/ops/api-clients/api-clients-content")
-const { ApiClientsView } = await import("../src/components/ops/api-clients/api-clients-view")
-const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+// Nạp sau khi đặt env (gói app chạy CJS: không await ở mức đầu tệp — nạp trong before()).
+let POST: (typeof import("../src/app/api/v1/ops/api-clients/route"))["POST"]
+let getSourceGroups: (typeof import("../src/app/api/v1/ops/source-groups/route"))["GET"]
+let kh: typeof import("../src/lib/khach-api")
+let coQuyen: (typeof import("../src/lib/ops-access"))["coQuyen"]
+let pool: (typeof import("../src/lib/db"))["pool"]
+let appKhoa: typeof import("../src/lib/khoa-khach")
+let daKhoa: typeof import("../../data-api/src/lib/khoa-khach")
+let daAuth: typeof import("../../data-api/src/middleware/auth")
+let ApiClientsContent: (typeof import("../src/components/ops/api-clients/api-clients-content"))["ApiClientsContent"]
+let ApiClientsView: (typeof import("../src/components/ops/api-clients/api-clients-view"))["ApiClientsView"]
+let AppRouterContext: (typeof import("next/dist/shared/lib/app-router-context.shared-runtime"))["AppRouterContext"]
 
 const c = new pg.Client({ connectionString: DB })
 type Nguoi = { id: string; email: string; cookie: string; role: string }
@@ -43,6 +44,17 @@ for (const ten of ["log", "info", "warn", "error", "debug"] as const) {
 }
 
 before(async () => {
+  ;({ POST } = await import("../src/app/api/v1/ops/api-clients/route"))
+  ;({ GET: getSourceGroups } = await import("../src/app/api/v1/ops/source-groups/route"))
+  kh = await import("../src/lib/khach-api")
+  ;({ coQuyen } = await import("../src/lib/ops-access"))
+  ;({ pool } = await import("../src/lib/db"))
+  appKhoa = await import("../src/lib/khoa-khach")
+  daKhoa = await import("../../data-api/src/lib/khoa-khach")
+  daAuth = await import("../../data-api/src/middleware/auth")
+  ;({ ApiClientsContent } = await import("../src/components/ops/api-clients/api-clients-content"))
+  ;({ ApiClientsView } = await import("../src/components/ops/api-clients/api-clients-view"))
+  ;({ AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime"))
   await c.connect()
   for (const vai of ["viewer", "ops", "admin", "owner"]) N[vai] = { ...(await taoNguoi(c, vai)), role: vai }
 })
