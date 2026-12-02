@@ -1,0 +1,21 @@
+{
+  "feature_plain": "Mỗi tuần máy cho Haiku tự gom một mẫu bài S03 mà không thấy luật, so với cách luật đang gom, rồi báo trên Ops tỉ lệ gộp nhầm và tách nhầm kèm khoảng tin cậy; cặp nào hai bên lệch thành thẻ cho người duyệt. Tin rao không bị đổi gì.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ giữ bộ nhãn tay của audit 09–10/11 (chỉ nhãn, không chữ bài) và tính lại đúng số cũ: gộp nhầm 25%, tách nhầm 15%."},
+    {"id": "AC-2", "p": "Sẽ chọn mẫu mỗi tuần như audit: 4 người đăng ở mỗi mức (nhiều, vừa, ít bài), tối đa 30 bản chữ mỗi người, chỉ bài đã thành tin; chạy lại cùng tuần ra cùng mẫu."},
+    {"id": "AC-3", "p": "Sẽ gửi Haiku chỉ chữ bài với mã giả, không kèm mã tin hay cách luật gom; mỗi lời gọi ghi vào sổ gọi model."},
+    {"id": "AC-4", "p": "Sẽ dừng khi tiền của tuần chạm trần, tính cả những đêm chạy lại sau lượt hỏng."},
+    {"id": "AC-5", "p": "Sẽ ghi hai con số mỗi tuần (gộp nhầm, tách nhầm) và tạo tối đa 30 thẻ cặp lệch, chữ đã che số điện thoại; chạy lại cùng tuần không gọi model, không thêm thẻ."},
+    {"id": "AC-6", "p": "Sẽ KHÔNG đổi tin, bài hay nhãn đọc tin nào; bấm quyết trên thẻ chỉ đổi chính thẻ."},
+    {"id": "AC-7", "p": "Sẽ chạy tự động mỗi đêm sau bước đọc gộp, chỉ gọi model một lần mỗi tuần, và không chạy khi đêm đó hết tiền, thiếu khoá hay hết giờ."},
+    {"id": "AC-8", "p": "Sẽ có khối «Gom tin S03 — thước tuần» trên trang Chất lượng của Ops: tám tuần gần nhất, tỉ lệ và khoảng tin cậy, số thẻ, số đã duyệt «cùng căn»."},
+    {"id": "AC-9", "p": "Sẽ có thẻ cặp trên trang Duyệt: hai bản chữ cạnh nhau, phía nào gộp phía nào tách, ba nút Cùng căn, Khác căn, Không biết."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG sửa cách gom tin — đó là GT5 và GT6, dùng số của thước này làm mốc trước và sau."},
+    {"id": "OOS-2", "p": "KHÔNG đo Haiku trên chính 120 nhãn người của audit — một lượt hiệu chuẩn có tiền, làm hàng riêng sau khi thước chạy."},
+    {"id": "OOS-3", "p": "KHÔNG gom toàn bộ bài trong tuần hay gom chéo người đăng — hai môi giới cùng căn là việc của Gắn căn."},
+    {"id": "OOS-4", "p": "KHÔNG đưa Opus hay Sonnet vào đường ống."},
+    {"id": "OOS-5", "p": "KHÔNG hiện số thước trên cổng Invest."}
+  ]
+}

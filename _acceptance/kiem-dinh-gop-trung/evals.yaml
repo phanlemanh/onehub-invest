@@ -1,0 +1,91 @@
+schema_version: 1
+slug: kiem-dinh-gop-trung
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.gt4_agent
+    paths: ["agent/src/enrich/gom-mu-s03/**", "agent/tests/gom-mu-s03*.test.ts", "agent/tests/fixtures/gt4-nhan-nen.json", "pipeline/lib/do-hang-ngay.mjs", "_acceptance/kiem-dinh-gop-trung/evidence/nhan-nen-bam.json"]
+    expected: "Hàm chấm nền trên tệp nhãn thật ra 20/80 = 25% [17, 35] và 6/40 = 15% [7, 29]; wilson TS và wilson của pipeline/lib/do-hang-ngay.mjs khớp trên ma trận sáu cặp (k, n) viết trước (assert số ca = 6). Chiều đỏ cùng tệp: bản chép đổi một nhãn 'khac' → 'cung' thì số lệch, thông điệp gọi tên ô «gop-nham»; bản chép sửa một byte thì thoát 2 «BAM LECH gt4-nhan-nen.json»."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.gt4_agent
+    paths: ["agent/src/enrich/gom-mu-s03/mau.ts", "agent/tests/gom-mu-s03*.test.ts"]
+    expected: "Ma trận bài giả viết trước (ba tầng, tầng thiếu người, bài thiếu sender, bài testMarker, bài không thuộc tin sống, chữ khác URL/khoảng trắng/hoa thường): ≤4 người mỗi tầng, ≤30 bản chữ mỗi người, bài thiếu sender, bài thử, bài không tin đều vắng và số loại ghi đúng, tầng thiếu lấy hết và detail ghi số thật; cùng tuần hai lần ra mẫu bằng nhau (so sâu), tuần khác ra mẫu khác. Chiều đỏ: bộ lấy mẫu tiêm hạt giống theo giờ chạy thì ca tái lập đỏ với thông điệp «MAU KHONG TAI LAP»."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.gt4_agent
+    paths: ["agent/src/enrich/gom-mu-s03/gom.ts", "agent/src/enrich/gom-mu-s03/prompt.ts", "agent/src/enrich/doc-gop-s03/cau-hinh.ts", "agent/tests/gom-mu-s03*.test.ts"]
+    expected: "Model giả ghi yêu cầu: một lời mỗi người; chuỗi yêu cầu không chứa offer_id, chuỗi khoá luật, tên nhóm hay sender_id thật của fixture (assert từng giá trị cấm); model ngoài bảng chọn bị từ chối trước lời gọi đầu (0 lời giả); mỗi lời một dòng recordCall viec 'gom-mu-s03'; JSON hỏng và thiếu mã tính hỏng; 3/5 lời hỏng → không ghi, thoát 1. Chiều đỏ: tiêm offer_id vào yêu cầu → ca 'mù' đỏ gọi tên giá trị lọt."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.gt4_agent
+    paths: ["agent/src/enrich/gom-mu-s03/**", "agent/tests/gom-mu-s03*.test.ts"]
+    expected: "Ba ca viết trước (assert số ca = 3): ước cộng đã chi vượt trần tuần → 0 lời gọi; giữa lượt vượt → dừng trước lời vượt; lượt thoát 1 đã chi 0,7 trần rồi chạy lại cùng tuần → chỉ gọi tới phần còn lại, tổng tiền tuần ≤ trần. Ca (a), (b): không lời ghi dq hay thẻ (client giả đếm câu INSERT = 0), dòng «CHAM TRAN GOM MU», mã 3. Chiều đỏ cùng fixture: bỏ cộng tiền đã chi của tuần → ca thử lại đỏ «VUOT TRAN TUAN»; bỏ kiểm trước mỗi lời → ca giữa lượt đỏ «GOI VUOT TRAN»."
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.gt4_agent
+    paths: ["agent/src/enrich/gom-mu-s03/so-sanh.ts", "agent/src/enrich/gom-mu-s03/ghi.ts", "agent/tests/gom-mu-s03*.test.ts"]
+    expected: "Ma trận năm ca cặp viết trước (assert số ca = 5) ra đúng k/n ghim cho gộp nhầm và tách nhầm; rổ/tìm không vào cặp; thẻ mang chữ đã che SĐT (không dãy số dạng SĐT nào còn) và URL; >30 cặp lệch → đúng 30 thẻ, xếp theo số bài tin giảm dần. Chiều đỏ: đảo phía lệch trong hàm so → ca 'luật gộp – model tách' đỏ gọi tên ca."
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.gt4_db
+    layer: backend-effect
+    paths: ["agent/src/enrich/gom-mu-s03/**", "agent/scripts/gom-mu-s03.ts", "agent/tests/gom-mu-s03-db.itest.ts"]
+    expected: "DB thử trống (db-thu --chay-trong, chỉ DB oneinvest_*): nạp bài, tin giả; lượt tuần với model giả ghi đúng hai dòng dq_check_results 'gt4-gom-mu' và đúng số thẻ 'gom:'; chạy lại cùng tuần: 0 lời gọi model, số dòng và thẻ không đổi; --lap-tuan: vẫn hai dòng của tuần, thẻ không nhân đôi. Chiều đỏ: tắt kiểm 'tuần đã có' → ca chạy lại đỏ «GOI LAI TUAN DA CO»."
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.gt4_db
+    layer: backend-effect
+    paths: ["agent/src/enrich/gom-mu-s03/**", "agent/scripts/gom-mu-s03.ts", "agent/tests/gom-mu-s03-db.itest.ts"]
+    expected: "Cùng DB thử: băm md5 của string_agg toàn bảng sale_offer_records, stg_zalo_posts, silver_labels trước = sau lượt; chỉ ai_calls, dq_check_results, review_queue có dòng mới. Chiều đỏ: bản lượt tiêm một UPDATE sale_offer_records → ca đỏ «TIN BI GHI sale_offer_records»."
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.gt4_app
+    layer: backend-effect
+    paths: ["app/src/app/api/v1/ops/review/**", "app/tests/gom-mu-s03-the.test.tsx"]
+    expected: "Route decide trên DB thử, ba thẻ 'gom:' chờ, một ca mỗi trạng thái (approved, rejected, deferred; assert số ca = 3): thẻ đổi status và có dòng audit; băm toàn bảng sale_offer_records, stg_zalo_posts, silver_labels, properties, property_candidates, enrichment_proposals trước = sau. Đối chứng dương cùng fixture: bản route tiêm một INSERT silver_labels khi approved → ca đỏ «BANG BI GHI silver_labels»; thẻ entity_match vẫn đòi chạm ứng viên (422 khi không có)."
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.gt4_lich
+    paths: ["pipeline/doc-gop-hang-ngay.sh", "pipeline/scripts/doc-gop-gom-mu-tuan.test.mjs"]
+    expected: "Node giả ghi thứ tự lệnh. Ma trận viết trước sáu mã thoát của bước PL34 (0, 1, 3, 4, 5, 75; assert số ca = 6), mỗi mã một cột «gom chạy»: 0/1/3 → gom chạy SAU hom-qua và hom-kia; 4/5/75 → gom không chạy; mã tệp luôn bằng mã PL34. Gom thoát 1 khi PL34 thoát 0 → dòng «JOB WARN [doc-gop-hang-ngay] gom-mu-tuan», mã tệp 0. Chiều đỏ: bản chép đặt gom trước hom-qua → ca thứ tự đỏ; bản chép cho gom chạy sau 75 → ca 75 đỏ gọi tên mã."
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.gt4_app
+    paths: ["app/src/lib/ops/quality-gom-mu.ts", "app/src/components/ops/quality/gom-mu.tsx", "app/tests/gom-mu-s03-khoi.test.tsx"]
+    expected: "Bộ đọc trên dòng dq giả của 10 tuần trả 8 dòng mới nhất trước; khối render đủ cột và cận dạng [a–b]; không dòng → trạng thái trống có lệnh chạy tay; bộ đọc ném lỗi → dòng lỗi có nút Thử lại."
+  - id: E11
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: ["app/src/components/ops/quality/gom-mu.tsx", "app/src/lib/ops/quality-gom-mu.ts", "app/src/app/ops/quality/**", "agent/scripts/gt4-ui-seed.mjs"]
+    steps:
+      - "Bản chạy (nền, giữ tới khi chấm xong): bash db/db-thu.sh oneinvest_suite_gt4_ui --chay-trong bash -c 'node agent/scripts/gt4-ui-seed.mjs && node scripts/dev-ops-account.mjs && cd app && npm run dev -- -p 3460' — seed ghi ba tuần dòng gt4-gom-mu và năm thẻ gom: (hai đã quyết)"
+      - "1280 px sáng, đăng nhập tài khoản ops thử, mở /ops/quality → evidence/E11-step1.png; ghi tiêu đề khối «Gom tin S03 — thước tuần», ba dòng tuần và số của dòng mới nhất, so với seed"
+      - "1280 px tối (prefers-color-scheme: dark) cùng trang → evidence/E11-step2.png; ghi khối đọc được"
+    expected: "Khối hiện ba tuần, mới nhất trên đầu, số và cận khớp seed, cột đã duyệt «cùng căn» khớp hai thẻ đã quyết; đọc được ở sáng và tối."
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.gt4_app
+    paths: ["app/src/components/ops/review-card-gom.tsx", "app/src/components/ops/review-card.tsx", "app/tests/gom-mu-s03-the.test.tsx"]
+    expected: "Thẻ 'gom:' render hai cột Bản A/Bản B, dòng phía lệch đúng chữ cho cả hai phía, ba nút đúng nhãn gọi decide với approved/rejected/deferred; thẻ thiếu chữ → cảnh báo, 0 nút; regex SĐT không khớp chữ nào trong HTML render. Chiều đỏ: thẻ mang chữ chưa che → ca SĐT đỏ."
+  - id: E13
+    criterion: AC-9
+    executor: ui-check
+    layer: ui-observed
+    paths: ["app/src/components/ops/review-card-gom.tsx", "app/src/components/ops/review-card.tsx", "agent/scripts/gt4-ui-seed.mjs"]
+    steps:
+      - "Cùng bản chạy E11: mở /ops/review → evidence/E13-step1.png (1280 px sáng); ghi hai cột chữ, dòng phía lệch, ba nút của một thẻ gom:"
+      - "Bấm «Khác căn» trên một thẻ, điền lý do → evidence/E13-step2.png; ghi thẻ rời hàng chờ"
+    expected: "Thẻ cặp hiện đủ hai bản chữ (không SĐT), phía lệch bằng chữ thường, ba nút; bấm Khác căn thì thẻ rời hàng chờ."
