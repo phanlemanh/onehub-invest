@@ -14,7 +14,7 @@ WITH tin AS (
   SELECT t.*,
          CASE WHEN u.muc IN ('truc', 'can') THEN u.stack_key END AS truc,
          coalesce(u.building_key, b.building_key) AS toa,
-         b.subzone_node_id::text AS phan_khu
+         coalesce(b.subzone_node_id, pk.region_node_id)::text AS phan_khu
     FROM tin t
     LEFT JOIN LATERAL (SELECT x.muc, x.stack_key, x.building_key FROM offer_unit x
                         WHERE x.offer_id = t.offer_id AND x.status = 'gan'
@@ -22,6 +22,11 @@ WITH tin AS (
     LEFT JOIN LATERAL (SELECT y.building_key, y.subzone_node_id FROM offer_building y
                         WHERE y.offer_id = t.offer_id AND y.status = 'gan'
                         ORDER BY y.building_key NULLS LAST LIMIT 1) b ON true
+    -- tin gắn toà (hay trục) thuộc phân khu chứa toà: nút vùng của toà khi nút ấy là phân khu (subzone, hay nút building
+    -- làm phân khu của Grand Park — ADR-0016 §3); toà nằm thẳng dưới dự án thì không có phân khu.
+    LEFT JOIN LATERAL (SELECT v.region_node_id FROM v_toa_nut_vung v JOIN asset_nodes n ON n.id = v.region_node_id
+                        WHERE v.building_key = coalesce(u.building_key, b.building_key) AND n.node_type IN ('subzone', 'building')
+                        LIMIT 1) pk ON true
 ), muc AS (
   SELECT offer_id, 'truc' AS muc, truc AS k, 1 AS tt FROM gan WHERE truc IS NOT NULL
   UNION ALL SELECT offer_id, 'toa', toa, 2 FROM gan WHERE toa IS NOT NULL
