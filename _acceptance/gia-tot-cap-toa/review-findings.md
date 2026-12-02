@@ -1,12 +1,14 @@
-# Review findings: gia-tot-cap-toa (round 3)
+# Review findings: gia-tot-cap-toa (round 4)
 
 ## Trong hợp đồng
+
+Không có finding.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Cột hạng/nhóm của lưới vẫn ghi phường cho hàng cấp toà và phân khu (lần sửa AC-6 chưa phủ)**
+- **Cột hạng/nhóm của lưới vẫn ghi phường cho hàng cấp toà và phân khu (lần sửa AC-6 chưa phủ) (r3)**
   Người dùng thấy gì: Trên danh sách căn theo toà hay phân khu, cột nhóm so sánh vẫn ghi tên phường và dòng lý do vẫn đọc «trong phường», dù giá thực ra được so trong toà hay phân khu. Số liệu và hạng đúng, chỉ có chữ nhãn dễ làm người xem hiểu sai phạm vi so sánh.
   Căn cứ: Chỉ sai chữ nhãn ở một cột, không mất hay lộ dữ liệu, trang một căn bên trong vẫn nói đúng; sửa sau không tốn nhiều và người dùng không bị thiệt hại về tiền hay dữ liệu.
   file: `app/src/components/ops/deals-cells.tsx`
