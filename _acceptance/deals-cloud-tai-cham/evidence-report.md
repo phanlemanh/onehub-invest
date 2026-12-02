@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b83c5b2c4df233a526fd80de5ff17233c59ab646
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: deals-cloud-tai-cham

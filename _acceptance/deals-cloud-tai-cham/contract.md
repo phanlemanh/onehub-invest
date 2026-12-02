@@ -5,7 +5,7 @@ slug: deals-cloud-tai-cham
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-deals-cloud-tai-cham-design.md
@@ -93,3 +93,10 @@ Bỏ quét morphological — không gian liệt kê trực tiếp được từ 
 - Ngoài-6 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phần đo tốc độ trang một căn bao phủ ít hơn mô tả trong tài liệu kiểm: một trong hai câu tra chưa được đo. Người dùng chỉ có thể gặp trang một căn chậm ở nhánh chưa đo. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
 - Ngoài-7 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Phép kiểm «không đổi cấu trúc dữ liệu» có thể báo xanh vô điều kiện sau khi thay đổi đã vào nhánh chính, nên chạy lại về sau không còn giá trị. Người dùng không bị ảnh hưởng. — `_acceptance/config.yaml`
 - Ngoài-8 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép thử cố ý làm sai không có tác dụng với hai câu chính, nên chưa chứng minh được bộ kiểm bắt được lỗi ở đó. Người dùng cuối không bị ảnh hưởng. — `_acceptance/deals-cloud-tai-cham/probes/khop-khoa-can.ts`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-02:
+  - Ngoài-1: Khi chạy cả bộ kiểm thử, bài kiểm tra của tính năng này ghi dữ liệu thử vào cơ sở dữ liệu dùng chung, có thể làm bộ kiểm thử đôi khi đỏ thất thường; người dùng không bị ảnh hưởng.
+  - Ngoài-3: Trang một căn với tin «Giá tốt · suy ra» chưa có số đo tốc độ riêng vì máy thu chưa có dữ liệu cho nhánh này.
+  - Ngoài-4: Phép thử cố ý làm sai không chạm câu đọc nhẹ và cây vị trí, nên bằng chứng «đã thử phá» yếu hơn lời mô tả.
+  - Ngoài-6: Phần đo trang một căn mới đo một trong hai câu tra; câu còn lại chưa có số đo.
+  - Ngoài-7: Phép kiểm «không đổi cấu trúc dữ liệu» báo xanh vô điều kiện sau khi gộp, nên chạy lại về sau không còn giá trị.
+  - Ngoài-8: Chưa chứng minh được bộ kiểm bắt lỗi ở hai câu chính (đọc nhẹ, cây vị trí) bằng phép thử cố ý làm sai.
