@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c89104e0526146ef034d534dbd0a9d467064b03a
+verified_commit: 12b4aec66f330369ad80b2f8f807c3be6d291fdd
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -161,3 +161,7 @@ sha: 51300e52936732fac6c28ffea1f8bf7b27200c21 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-02, do hoá cũ do sửa test bỏ qua khi không có DB (CI) và lấy main
 run_id: repin-20261202T130449Z-69267
 sha: c89104e0526146ef034d534dbd0a9d467064b03a · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-02, do hoá cũ do lấy main sau #648 (GT8)
+run_id: repin-20261202T145810Z-30481
+sha: 12b4aec66f330369ad80b2f8f807c3be6d291fdd · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
