@@ -36,7 +36,9 @@ exit 0
   return { d, log };
 }
 const moiTruong = (d, them = {}) => {
-  const env = { ...process.env, PATH: `${d}:${process.env.PATH}`, DB_THU_KHOA: path.join(d, "khoa"), ...them };
+  // Tệp vai máy của máy thật có thể khai DB_THU_NGUON: test trỏ HAI_MAY_ENV vào thư mục tạm, bỏ biến nguồn của phiên.
+  const env = { ...process.env, PATH: `${d}:${process.env.PATH}`, DB_THU_KHOA: path.join(d, "khoa"), HAI_MAY_ENV: path.join(d, "hai-may.env"), ...them };
+  if (!("DB_THU_NGUON" in them)) delete env.DB_THU_NGUON;
   if (!("DATABASE_URL" in them)) delete env.DATABASE_URL;
   if (!("CI" in them)) delete env.CI;
   delete env.TEST_DATABASE_URL_ADMIN;
@@ -586,4 +588,44 @@ test("DL-AC-8 đối chứng: bản chép script bỏ cờ chỉ đọc thì th�
   copyFileSync(path.join(GOC, "db/dau-luoc-do.sql"), path.join(d, "dau-luoc-do.sql"));
   spawnSync("bash", [path.join(d, "db-thu.sh"), "--dau"], { env: moiTruong(d), encoding: "utf8" });
   assert.equal(loiChiDoc(log), "dấu không chạy chỉ đọc");
+});
+
+// Hồ sơ db-thu-nguon (nháp M5.chấm-1, 03/12): nguồn chép đổi được, mặc định vẫn oneinvest; nguồn chỉ được đọc.
+test("DN-AC-1 mặc định: dấu và pg_dump đọc oneinvest, dấu mẫu không tiền tố", () => {
+  const { d, log } = dung({ mau: "", dau: "moi" });
+  const r = chay(d);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const dump = dumpLenh(log);
+  assert.equal(dump.length, 1);
+  assert.match(dump[0], /stg_abnb_nights oneinvest\s+\|/);
+  assert.ok(dong(log).some((x) => /COMMENT ON DATABASE oneinvest_suite_mau_moi_\d+ IS 'moi \d+'/.test(x)), "dấu không tiền tố nguồn");
+});
+
+for (const [ten, them, viet] of [
+  ["biến môi trường", { DB_THU_NGUON: "oneinvest_may_thu" }, null],
+  ["tệp vai máy", {}, "VAI=may-phat-trien\nDB_THU_NGUON=oneinvest_may_thu\n"],
+]) {
+  test(`DN-AC-2 nguồn từ ${ten}: dấu và pg_dump đọc oneinvest_may_thu, dấu mẫu mang tiền tố, không lệnh ghi nào vào nguồn`, () => {
+    const { d, log } = dung({ mau: `d1 ${Math.floor(Date.now() / 1000)}`, dau: "d1" });
+    if (viet) writeFileSync(path.join(d, "hai-may.env"), viet);
+    const r = chay(d, them);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const l = dong(log);
+    assert.ok(l.some((x) => /-d oneinvest_may_thu\b/.test(x) && /md5/.test(x)), "dấu phải đọc từ nguồn");
+    const dump = dumpLenh(log);
+    assert.equal(dump.length, 1, "mẫu cũ dấu 'd1' của oneinvest phải dựng lại khi đổi nguồn");
+    assert.match(dump[0], /stg_abnb_nights oneinvest_may_thu\s+\|/);
+    assert.ok(l.some((x) => /COMMENT ON DATABASE oneinvest_suite_mau_moi_\d+ IS 'oneinvest_may_thu:d1 \d+'/.test(x)));
+    assert.deepEqual(l.filter((x) => /(createdb|dropdb)( .*)? oneinvest_may_thu$/.test(x)), [], "nguồn không nhận lệnh ghi");
+  });
+}
+
+test("DN-AC-3 nguồn sai dạng hoặc là DB thử: thoát 2 trước mọi lệnh docker", () => {
+  for (const nguon of ["postgres", "oneinvest_suite_mau", "oneinvest;drop"]) {
+    const { d, log } = dung();
+    const r = chay(d, { DB_THU_NGUON: nguon });
+    assert.equal(r.status, 2, `${nguon}: ${r.stdout}`);
+    assert.match(r.stdout, /nguồn chép phải là oneinvest/);
+    assert.deepEqual(dong(log), [], `${nguon}: không được gọi docker`);
+  }
 });

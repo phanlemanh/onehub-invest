@@ -15,10 +15,23 @@ set -euo pipefail
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
 # Dấu lược đồ của DB chung, câu ở db/dau-luoc-do.sql (test đọc cùng tệp). Cờ chỉ đọc phải nằm trong đối số docker exec: biến môi trường
 # của tiến trình gọi không vào container.
+# Nguồn chép (DB_THU_NGUON): mặc định oneinvest. Máy phát triển (M5) mà oneinvest tụt migration thì chép từ bản DB máy thu
+# (oneinvest_may_thu). Đọc theo thứ tự: biến môi trường → dòng DB_THU_NGUON= trong tệp vai máy (HAI_MAY_ENV, mặc định
+# ~/.config/onehub/hai-may.env; tác tử chấm không nhận biến môi trường của phiên) → oneinvest. Nguồn chỉ được đọc (dấu, pg_dump).
+NGUON="${DB_THU_NGUON:-}"
+if [ -z "$NGUON" ]; then
+  TEP_VAI="${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}"
+  [ -f "$TEP_VAI" ] && NGUON=$(sed -n 's/^DB_THU_NGUON=//p' "$TEP_VAI" | tail -1 | tr -d "\"' ")
+fi
+NGUON="${NGUON:-oneinvest}"
+[[ "$NGUON" =~ ^oneinvest(_[a-z0-9_]+)?$ ]] && [[ ! "$NGUON" =~ ^oneinvest_suite_ ]] \
+  || { echo "db-thu: nguồn chép phải là oneinvest hoặc oneinvest_<…> (không phải DB thử oneinvest_suite_*), có «$NGUON»"; exit 2; }
 DOC_CHUNG=(docker exec -i -e PGPASSWORD=oneinvest -e "PGOPTIONS=-c default_transaction_read_only=on" one-invest-db
-  psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d oneinvest)
+  psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$NGUON")
 DAU_TEP="$(dirname "$0")/dau-luoc-do.sql"
 dau_chung() { local q; q=$(cat "$DAU_TEP") || return 1; "${DOC_CHUNG[@]}" "$@" -c "$q"; }
+# Dấu ghi vào bản mẫu: nguồn khác oneinvest mang tiền tố tên nguồn, để đổi nguồn là dựng lại mẫu (dữ liệu khác dù lược đồ trùng).
+dau_mau() { local d; d=$(dau_chung) || return $?; if [ "$NGUON" = oneinvest ]; then echo "$d"; else echo "$NGUON:$d"; fi; }
 if [ "${1:-}" = "--dau" ]; then
   dau_chung -c "SELECT 'chi_doc=' || current_setting('default_transaction_read_only')"
   exit
@@ -139,11 +152,11 @@ if [ "${2:-}" = "--chay" ]; then
     local ghi dau luc
     ghi=$("${PSQL[@]}" -d postgres -c "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = '$MAU'")
     dau=${ghi%% *}; luc=${ghi##* }
-    [ -n "$ghi" ] && [ "$dau" = "$(dau_chung)" ] && [ $(( $(date +%s) - luc )) -lt "$TUOI_TOI_DA" ]
+    [ -n "$ghi" ] && [ "$dau" = "$(dau_mau)" ] && [ $(( $(date +%s) - luc )) -lt "$TUOI_TOI_DA" ]
   }
   dung_mau() {
     local moi="oneinvest_suite_mau_moi_$$" dau
-    dau=$(dau_chung) || return $?
+    dau=$(dau_mau) || return $?
     bash "$0" "$moi" || return $?
     # pg_dump không mang thống kê và visibility map, DB khoá kết nối thì autovacuum không tự làm: bản chép chọn kế hoạch tệ tới mức treo ca test.
     "${PSQL[@]}" -d "$moi" -c "VACUUM ANALYZE" || return $?
@@ -210,10 +223,10 @@ if [ "${2:-}" = "--xoa" ]; then echo "db-thu: đã xoá $TEN"; exit 0; fi
 for lan in 1 2 3; do
   "${DX[@]}" createdb -U oneinvest -h localhost "$TEN"
   "${DX[@]}" bash -c "set -o pipefail; pg_dump -U oneinvest -h localhost --no-owner --exclude-extension=pg_cron --exclude-schema=cron \
-    --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights oneinvest \
+    --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights $NGUON \
     | psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 $TEN" >/dev/null && break
   "${DX[@]}" dropdb -U oneinvest -h localhost --if-exists "$TEN"
-  [ "$lan" -lt 3 ] || { echo "db-thu: chép oneinvest sang $TEN lỗi ba lần"; exit 1; }
+  [ "$lan" -lt 3 ] || { echo "db-thu: chép $NGUON sang $TEN lỗi ba lần"; exit 1; }
   sleep 20
 done
 echo "db-thu: $TEN dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/$TEN"
