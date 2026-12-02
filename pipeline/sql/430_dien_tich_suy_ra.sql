@@ -1,5 +1,5 @@
 -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi do
--- pipeline/lib/dien-tich-suy-ra.mjs). Tham số: $1 = số mẫu tối thiểu (5, Cổng Phạm vi 02/12 Hỏi-1).
+-- pipeline/lib/dien-tich-suy-ra.mjs). Tham số: $1 = số mẫu tối thiểu (5, Cổng Phạm vi 02/12 Hỏi-1); $2 = ô «kind:muc» bị chặn.
 -- Tin đích: S03 sống, căn hộ, thiếu m², có số phòng ngủ, gắn trục / toà / phân khu (view offer_unit, offer_building, trạng thái
 -- «gan»). Mẫu của mức X: MỌI tin S03 sống, căn hộ, có m², thuộc X — kể cả tin gắn sâu hơn (tin gắn trục thuộc toà của trục) —,
 -- cùng số phòng ngủ, cùng số WC khi tin đích có WC. Gộp bán và thuê (Hỏi-3). Mức: sâu nhất đủ $1 mẫu (trục → toà → phân khu,
@@ -37,15 +37,19 @@ WITH tin AS (
   SELECT g.offer_id, g.kind, g.post_ids, g.pn, g.wc, m.muc, m.k, m.tt
     FROM gan g JOIN muc m USING (offer_id) WHERE g.a IS NULL
 ), thu AS (
-  SELECT d.offer_id, d.muc, d.k, d.tt, count(*) AS n,
+  SELECT d.offer_id, d.kind, d.muc, d.k, d.tt, count(*) AS n,
          percentile_cont(0.1) WITHIN GROUP (ORDER BY x.a) AS p10,
          percentile_cont(0.9) WITHIN GROUP (ORDER BY x.a) AS p90
     FROM dich d
     JOIN mau x ON x.muc = d.muc AND x.k = d.k AND x.pn = d.pn AND (d.wc IS NULL OR x.wc = d.wc)
-   GROUP BY d.offer_id, d.muc, d.k, d.tt
+   GROUP BY d.offer_id, d.kind, d.muc, d.k, d.tt
   HAVING count(*) >= $1
 ), chon AS (
-  SELECT DISTINCT ON (offer_id) * FROM thu ORDER BY offer_id, tt
+  -- Ô loại × mức bị chặn ($2, mảng «kind:muc» — thử ngược của chính lượt dưới ngưỡng, GS phán (A) 02/12): bỏ mức đó, lấy mức kế
+  -- còn đủ mẫu (trục → toà → phân khu); hết mức thì tin không có dải.
+  SELECT DISTINCT ON (offer_id) * FROM thu
+   WHERE NOT ((kind || ':' || muc) = ANY (coalesce($2::text[], '{}'::text[])))
+   ORDER BY offer_id, tt
 )
 SELECT d.offer_id, d.kind, d.post_ids, c.muc, c.k AS nhom, d.pn, d.wc, c.n::int AS n,
        round(c.p10::numeric, 1)::text AS p10, round(c.p90::numeric, 1)::text AS p90

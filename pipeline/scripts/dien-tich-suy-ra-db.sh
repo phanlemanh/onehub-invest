@@ -52,8 +52,31 @@ chep
 echo "dien-tich-suy-ra-db: áp 154 lên $TEN xong"
 
 if [ "$che_do" = thu-nguoc ]; then
-  (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --thu-nguoc)
-  exit $?
+  # AC-6 + vế GS phán (A) 02/12: bảng thử ngược in để đọc (ô dưới ngưỡng sẽ bị chặn khi ghi, không làm lệnh thoát 1); lượt ghi chặn ô
+  # dưới ngưỡng; rồi mọi ô ĐANG PHÁT phải đạt ngưỡng (--kiem-phat). Chiều đỏ: ghi không chặn → --kiem-phat phải đỏ nêu ô ấy.
+  (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --thu-nguoc) || echo "dien-tich-suy-ra-db: có ô dưới ngưỡng — lượt ghi sẽ chặn"
+  GHI=$(cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --write)
+  echo "$GHI"
+  if ! (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --kiem-phat); then
+    echo "dien-tich-suy-ra-db: KHÔNG ĐẠT — còn ô đang phát dải mà thử ngược dưới ngưỡng" >&2
+    exit 1
+  fi
+  if echo "$GHI" | grep -q "không ô nào bị chặn"; then
+    echo "dien-tich-suy-ra-db: dữ liệu này không có ô dưới ngưỡng — chiều đỏ chặn ô không áp dụng (test thuần oChan giữ chiều đỏ)"
+    exit 0
+  fi
+  (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --write --khong-chan) | sed 's/^/[chiều đỏ, cố ý] /'
+  set +e
+  DO=$(cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs --kiem-phat)
+  ma=$?
+  set -e
+  echo "$DO" | sed 's/^/[chiều đỏ, cố ý] /'
+  if [ "$ma" -ne 1 ] || ! echo "$DO" | grep -q "ô đang phát mà dưới ngưỡng"; then
+    echo "dien-tich-suy-ra-db: chiều đỏ KHÔNG đỏ (mã $ma) — ghi không chặn mà --kiem-phat vẫn qua" >&2
+    exit 1
+  fi
+  echo "dien-tich-suy-ra-db: chiều đỏ đỏ đúng (ghi không chặn → ô dưới ngưỡng bị nêu)"
+  exit 0
 fi
 
 # Băm theo khoá: mỗi dòng một khoá → md5 của chuỗi xếp theo khoá. Cột giờ chung của offer_price_rank bỏ ra.

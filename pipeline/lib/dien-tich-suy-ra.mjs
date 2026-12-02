@@ -17,10 +17,38 @@ export const DANH_MUC_TOI_THIEU = 3;
 
 const SQL_DAI = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
 
-/** Tập dải mong muốn: [{ offer_id, kind, post_ids, muc, nhom, pn, wc, n, p10, p90 }] (p10, p90 là chuỗi số 0,1 m²). */
-export async function dungDai(client, { nMin = N_MIN } = {}) {
-  return (await client.query(SQL_DAI, [nMin])).rows;
+/** Tập dải mong muốn: [{ offer_id, kind, post_ids, muc, nhom, pn, wc, n, p10, p90 }] (p10, p90 là chuỗi số 0,1 m²). `chan` = ô
+ *  «kind:muc» không phát (tin lùi lên mức kế còn đủ mẫu). */
+export async function dungDai(client, { nMin = N_MIN, chan = [] } = {}) {
+  return (await client.query(SQL_DAI, [nMin, chan])).rows;
 }
+
+const MUC = ["truc", "toa", "phan_khu"];
+/**
+ * Ô loại × mức bị chặn từ bảng thử ngược của chính lượt (GS phán (A) 02/12; ngưỡng Hỏi-1 giữ nguyên): ô có ≥ toiThieuMuc tin thử mà tỉ
+ * lệ trúng < ngưỡng; sau đó loại mà phần còn lại (các ô không bị chặn, ≥ toiThieuMuc tin thử) vẫn < ngưỡng thì chặn cả loại. Trả [{ o: "kind:muc", trung, n }].
+ */
+export function oChan(bang, { nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
+  const chan = [];
+  const conLai = {};
+  for (const r of bang) {
+    const n = Number(r.n_thu), t = Number(r.trung);
+    if (n >= toiThieuMuc && t / n < nguong) chan.push({ o: `${r.kind}:${r.muc}`, trung: t, n });
+    else {
+      const l = (conLai[r.kind] ??= { n: 0, t: 0 });
+      l.n += n;
+      l.t += t;
+    }
+  }
+  for (const [k, l] of Object.entries(conLai)) {
+    if (l.n >= toiThieuMuc && l.t / l.n < nguong) {
+      for (const m of MUC) if (!chan.some((c) => c.o === `${k}:${m}`)) chan.push({ o: `${k}:${m}`, trung: l.t, n: l.n, caLoai: true });
+    }
+  }
+  return chan;
+}
+/** Một dòng chữ cho nhật ký: «ô bị chặn: rent_lt:toa 92/116; …» (rỗng → «không ô nào bị chặn»). */
+export const chuChan = (chan) => (chan.length ? `ô bị chặn (dưới ngưỡng ${NGUONG.trung * 100} %): ${chan.map((c) => `${c.o} ${c.trung}/${c.n}${c.caLoai ? " (cả loại)" : ""}`).join("; ")}` : "không ô nào bị chặn");
 
 /** Từ dải theo tin → dòng phát biểu theo post. Post chung của nhiều tin đích: giữ tin có offer_id nhỏ nhất (mỗi post ≤ 1 dòng). */
 export function dongPhatBieu(dai) {
@@ -48,8 +76,10 @@ const khoa = (r) => `${r.subject_key}\u0001${r.value}\u0001${r.value_low}\u0001$
  * { chen, rut, rut_theo_ly_do: { [lý do]: n }, theo_muc: { truc, toa, phan_khu } } — theo_muc đếm dòng sống mong muốn.
  * `boRut` chỉ cho lối thử chiều đỏ của E4 (bỏ bước rút) — đường chạy thật không bao giờ đặt.
  */
-export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN, boRut = false } = {}) {
-  const mong = dongPhatBieu(await dungDai(client, { nMin }));
+export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN, boRut = false, chan = undefined, khongChan = false } = {}) {
+  // Ô bị chặn: tính từ thử ngược của chính lượt; `chan` truyền thẳng chỉ cho lối thử; `khongChan` chỉ cho chiều đỏ của E6.
+  const oBiChan = khongChan ? [] : chan ?? oChan((await thuNguoc(client, { nMin })).bang);
+  const mong = dongPhatBieu(await dungDai(client, { nMin, chan: oBiChan.map((c) => (typeof c === "string" ? c : c.o)) }));
   const { rows: song } = await client.query(
     `SELECT id, subject_key, value, value_low, rule_id FROM field_assertions
       WHERE retracted_at IS NULL AND field = 'living_area' AND rule_id = ANY ($1::text[])`, [TAT_CA_RULE]);
@@ -57,7 +87,7 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
     `SELECT 'S03:' || p AS sk FROM sale_offers o, unnest(o.post_ids) p WHERE o.source = 'S03' AND o.area_m2 > 0`)).rows.map((r) => r.sk));
   // Rào tập rỗng (review S4 vòng 2): câu dải trả 0 dòng mà còn phát biểu sống (view gắn hỏng, bản chép thiếu dữ liệu…) → dừng, không
   // rút sạch mọi dải. Lượt nạp bắt lỗi này thành JOB WARN, phát biểu cũ giữ nguyên.
-  if (write && !mong.length && song.length) {
+  if (write && !mong.length && song.length && !oBiChan.length) {
     throw new Error(`tập dải rỗng mà còn ${song.length} phát biểu sống — dừng, không rút (kiểm view gắn trước)`);
   }
   const mongKhoa = new Map(mong.map((r) => [khoa(r), r]));
@@ -95,7 +125,8 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
       throw e;
     }
   }
-  return { chen: chen.length, rut: rut.length, rut_theo_ly_do: rutTheoLyDo, theo_muc: theoMuc };
+  return { chen: chen.length, rut: rut.length, rut_theo_ly_do: rutTheoLyDo, theo_muc: theoMuc,
+    chan: oBiChan.map((c) => (typeof c === "string" ? { o: c, trung: null, n: null } : c)) };
 }
 
 /** Câu thử ngược: giấu từng số, mức sâu nhất còn ≥ nMin mẫu sau khi giấu, dải p10–p90 làm tròn 0,1; một dòng mỗi tin thử. */
@@ -134,6 +165,21 @@ export function phanNguong(bang, { nguong = NGUONG.trung, toiThieuMuc = NGUONG.t
   }
   for (const [k, l] of Object.entries(loai)) if (l.n > 0 && l.t / l.n < nguong) duoi.unshift(`${k}: ${l.t}/${l.n}`);
   return { ma: duoi.length ? 1 : 0, duoi };
+}
+
+/**
+ * Kiểm ô đang phát (E6, vế GS phán (A)): mọi ô loại × mức có phát biểu dải sống phải KHÔNG nằm trong ô bị chặn của thử ngược cùng giờ.
+ * Trả { phat: [{ o, n }], chan, xau: [ô đang phát mà bị chặn], ma }.
+ */
+export async function kiemPhat(client, { nMin = N_MIN, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
+  const chan = oChan((await thuNguoc(client, { nMin, nguong, toiThieuMuc })).bang, { nguong, toiThieuMuc });
+  const { rows } = await client.query(
+    `SELECT o.kind || ':' || (f.evidence ->> 'muc') AS o, count(DISTINCT o.offer_id)::int AS n
+       FROM field_assertions f JOIN sale_offers o ON o.offer_id = f.evidence ->> 'offer_id'
+      WHERE f.retracted_at IS NULL AND f.rule_id = ANY ($1::text[]) GROUP BY 1 ORDER BY 1`, [TAT_CA_RULE]);
+  const bi = new Set(chan.map((c) => c.o));
+  const xau = rows.filter((r) => bi.has(r.o));
+  return { phat: rows, chan, xau, ma: xau.length ? 1 : 0 };
 }
 
 /** Thử ngược trên DB (chỉ đọc). Trả { bang, ma, duoi }. */
@@ -189,6 +235,7 @@ SELECT d.toa, d.pn, d.n_mau::int, d.p10::float8, d.p90::float8, m.n_dm::int, rou
 export async function buocDienTichSuyRa(client, { log = console.warn, runId = null } = {}) {
   try {
     const r = await ghiDai(client, { write: true, runId });
+    if (r.chan.length) log(`dien-tich-suy-ra: ${chuChan(r.chan)}`);
     log(`dien-tich-suy-ra: chèn ${r.chen}, rút ${r.rut} (trục ${r.theo_muc.truc}, toà ${r.theo_muc.toa}, phân khu ${r.theo_muc.phan_khu})`);
     return r;
   } catch (e) {
