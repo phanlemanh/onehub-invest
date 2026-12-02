@@ -623,7 +623,7 @@ executors:
     pb14_all: "bash _acceptance/data-api-kiem-khoa-khach-tu-db/probes/cum-co-du-lieu.sh oneinvest_suite_pb14all sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-kiem-khoa-khach-tu-db E8 — mọi test data-api trên cụm dùng một lần có 141
     pb14_tai_lieu: "node _acceptance/data-api-kiem-khoa-khach-tu-db/probes/tai-lieu.mjs"   # data-api-kiem-khoa-khach-tu-db E8d — tài liệu bỏ DATA_API_KEYS, không sửa probe hồ sơ khác
     pb14_pha: "node _acceptance/data-api-kiem-khoa-khach-tu-db/probes/pha.mjs"   # data-api-kiem-khoa-khach-tu-db E9 — chiều đỏ tám ô trên bản chép tạm
-    pb15_all: "bash db/db-thu.sh oneinvest_suite_pb15all --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-han-muc-ngay E6 — mọi test data-api
+    pb15_all: "bash _acceptance/data-api-kiem-khoa-khach-tu-db/probes/cum-co-du-lieu.sh oneinvest_suite_pb15all sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-han-muc-ngay E6 — mọi test data-api
     pb15_pha: "node _acceptance/data-api-han-muc-ngay/probes/pha.mjs"   # data-api-han-muc-ngay E6c — chiều đỏ bảy ô trên bản chép tạm
     dapi_bdl_pha: "node _acceptance/data-api-bang-duong-lop/probes/pha.mjs"   # data-api-bang-duong-lop E4 — chiều đỏ năm ô trên bản chép tạm
     dapi_bdl_pham_vi: "node _acceptance/data-api-bang-duong-lop/probes/pham-vi.mjs"   # data-api-bang-duong-lop E6 — ranh giới, lớp một chỗ, tài liệu, typecheck

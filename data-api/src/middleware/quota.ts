@@ -18,6 +18,8 @@ export const DAILY_QUOTA_EXCEEDED = "DAILY_QUOTA_EXCEEDED";
 export const USAGE_UNAVAILABLE = "USAGE_UNAVAILABLE";
 const LECH_VN_MS = 7 * 3600_000;
 const NGAY_MS = 86_400_000;
+/** Trần chờ khoá của một lời gọi (ms). */
+export const CHO_KHOA_MS = 2000;
 
 /** Ngày giờ VN (YYYY-MM-DD) của một thời điểm. */
 export function ngayVN(ms: number): string {
@@ -49,7 +51,8 @@ type KetNoi = Pick<Pool, "connect">;
 export async function demLuot(db: KetNoi, keyId: string, clientId: string, ngay: string, tran: number): Promise<number | null> {
   const c = await db.connect();
   try {
-    await c.query("BEGIN");
+    // Chờ khoá quá trần thì lỗi → 503: lời gọi không giữ kết nối của pool vô hạn khi một giao dịch khác của cùng khách bị treo.
+    await c.query(`BEGIN; SET LOCAL lock_timeout = ${CHO_KHOA_MS}`);
     await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 15))", [clientId]);
     const r = await c.query(CAU_DEM, [keyId, clientId, ngay, tran]);
     await c.query("COMMIT");
