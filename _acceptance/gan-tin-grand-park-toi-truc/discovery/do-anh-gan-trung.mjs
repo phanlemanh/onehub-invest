@@ -28,6 +28,7 @@ function ranh() {
   if (Date.now() > HAN) return "quá giờ";
   if (co.includes("--thu") || Date.now() - lanKiem < 5000) return null;
   lanKiem = Date.now();
+  if (process.env.KHOA_CAM && existsSync(process.env.KHOA_CAM) && readFileSync(process.env.KHOA_CAM, "utf8").includes(process.env.SLUG_CAM ?? "\0")) return "khoá đang thuộc việc khác";
   if (os.loadavg()[0] > 8) return `tải ${os.loadavg()[0].toFixed(1)}`;
   return spawnSync("pgrep", ["-f", THU]).status === 0 ? "có lượt thu" : null;
 }

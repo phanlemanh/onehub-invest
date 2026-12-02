@@ -1,0 +1,9 @@
+chay luc 06:30:15 tai 5.78
+{"anh_da_xu":3227,"giay":12.2,"ms_moi_anh":3.8,"thieu_tep":0,"hong":0,"phang":0,"dung":null}
+{"tin":2140,"tin_co_toa":849,"tin_co_anh_dung_duoc":2140}
+{"nguong":"trùng hệt","them_dung_mot_toa":54,"bo_vi_nhieu_toa":4,"kiem_n":277,"kiem_dung":264,"khac_nguoi_n":246,"khac_nguoi_dung":236,"dung_pt":95.3,"dung_ktc95":[92.1,97.2],"khac_nguoi_pt":95.9,"khac_nguoi_ktc95":[92.7,97.8]}
+{"nguong":0,"them_dung_mot_toa":92,"bo_vi_nhieu_toa":9,"kiem_n":316,"kiem_dung":298,"khac_nguoi_n":277,"khac_nguoi_dung":264,"dung_pt":94.3,"dung_ktc95":[91.2,96.4],"khac_nguoi_pt":95.3,"khac_nguoi_ktc95":[92.1,97.2]}
+{"nguong":2,"them_dung_mot_toa":109,"bo_vi_nhieu_toa":11,"kiem_n":336,"kiem_dung":316,"khac_nguoi_n":295,"khac_nguoi_dung":280,"dung_pt":94,"dung_ktc95":[91,96.1],"khac_nguoi_pt":94.9,"khac_nguoi_ktc95":[91.8,96.9]}
+{"nguong":4,"them_dung_mot_toa":117,"bo_vi_nhieu_toa":11,"kiem_n":338,"kiem_dung":318,"khac_nguoi_n":297,"khac_nguoi_dung":282,"dung_pt":94.1,"dung_ktc95":[91,96.1],"khac_nguoi_pt":94.9,"khac_nguoi_ktc95":[91.8,96.9]}
+{"nguong":6,"them_dung_mot_toa":120,"bo_vi_nhieu_toa":11,"kiem_n":342,"kiem_dung":322,"khac_nguoi_n":301,"khac_nguoi_dung":286,"dung_pt":94.2,"dung_ktc95":[91.1,96.2],"khac_nguoi_pt":95,"khac_nguoi_ktc95":[91.9,97]}
+{"nguong":8,"them_dung_mot_toa":121,"bo_vi_nhieu_toa":11,"kiem_n":347,"kiem_dung":327,"khac_nguoi_n":306,"khac_nguoi_dung":291,"dung_pt":94.2,"dung_ktc95":[91.3,96.2],"khac_nguoi_pt":95.1,"khac_nguoi_ktc95":[92.1,97]}

@@ -50,3 +50,21 @@ thành ngưỡng chốt.
 Mạnh gõ nguyên văn trong phiên P3 lúc 2026-12-02T08:32:19Z: «GCH1: đổi ngưỡng — sống ≥ 35% gắn toà và sai toà ≤ 5%, chết < 33,5%; tín hiệu chính
 ảnh trùng + ảnh gần trùng, người đăng chỉ đi kèm ảnh». Căn cứ: số đo S1 trên bản chép M5 (`discovery/do-tin-hieu-m5.json`) — ảnh
 trùng sha256 thêm 54 tin, đúng 98,5%; cùng người đăng đúng 34%; hướng 0 phát biểu. Thay ngưỡng 40% / 36% chốt ở Cổng Đáng.
+
+## Đo ảnh gần giống (03/12) — câu cho Mạnh, chưa viết hợp đồng
+
+Danh sách từ bản chép M5 (28/11): 5.785 tin, 1.901 có toà (32,9 %). Ảnh đọc trên Mac mini, chỉ đọc: 3.227 ảnh của 2.140 tin, 12 giây, 0 lỗi.
+Đúng = mọi toà mà ảnh chỉ tới đều là toà đã biết của tin. KTC = khoảng tin cậy 95 %. Kết quả thô: `discovery/do-anh-gan-trung-0312.txt`.
+
+| Cách so | Thêm | Lên | Đúng (n) | KTC |
+|---|---|---|---|---|
+| Trùng hệt | 54 | 33,8 % | 95,3 % (277) | 92,1–97,2 % |
+| Gần giống, lệch 0 | 92 | 34,5 % | 94,3 % (316) | 91,2–96,4 % |
+| Gần giống, lệch ≤ 4 | 117 | 34,9 % | 94,1 % (338) | 91,0–96,1 % |
+| Gần giống, lệch ≤ 8 | 121 | 34,95 % | 94,2 % (347) | 91,3–96,2 % |
+
+Ngưỡng sống cần thêm 124 tin và đúng ≥ 95 %: không cách nào đạt cả hai. Không cách nào chạm ngưỡng chết trên bản 28/11.
+Nếu tỉ lệ giữ nguyên trên số 02/12 (2.122 / 6.534): trùng hệt lên khoảng 33,4 % (dưới ngưỡng chết 33,5 %), lệch ≤ 8 lên khoảng 34,6 %. Đây là ước.
+Giới hạn: đúng đo trên tin đã biết toà qua chữ bài, không phải mẫu chấm tay tin gắn mới. Số 98,5 % ở mục trước bỏ qua tin trỏ nhiều toà.
+
+Khuyến nghị: dừng GCH1 (xếp lại); mở lại khi nhiều tin có ảnh hơn (64 % tin chưa có toà không có ảnh).
