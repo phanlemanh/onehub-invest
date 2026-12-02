@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
   cauSuyRa, chuDaiM2, chuDaiSuyRa, chuKhoangGiaM2, chuMatBangChiTiet, chuNhanTat, type DealHang, loaiHinh, nhanThuoc, NGHI_NGO_PCT,
-  NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_SUY_RA, soPct, type TrangThaiSuyRa,
+  LOC_DAC_DIEM, NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_DAC_DIEM, NHAN_SUY_RA, soPct, type DacDiemTin, type TrangThaiSuyRa, type TrucDacDiem,
 } from "@/lib/deals-chi-tiet"
 import { fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
@@ -20,6 +20,13 @@ import { LABELS_VI } from "@/lib/vocab.generated"
 export type BeMat = "sheet" | "trang"
 
 const trM2 = (v: number | null) => (v ? `${fmtInt(v / 1e6)} tr/m²` : null)
+
+/** Nhãn của một đặc điểm (CG12); nhiều view nối bằng dấu phẩy. */
+function chuDacDiem(truc: TrucDacDiem, d: DacDiemTin): string | null {
+  const v = d[truc]
+  const ma = Array.isArray(v) ? v : v ? [v] : []
+  return ma.length ? ma.map((m) => NHAN_DAC_DIEM[truc][m] ?? m).join(", ") : null
+}
 
 /** Một dòng nhãn và giá trị: trong sheet mục trống ghi «chưa có» để thấy còn thiếu gì, trên trang thì không có dòng rỗng. */
 function Dong({ nhan, value, beMat, children }: { nhan: string; value: string | null; beMat: BeMat; children?: ReactNode }) {
@@ -176,6 +183,9 @@ export function DealBody({ d, xemNoiDung, mayThu, beMat, choGhep, suyRa }: {
           <Dong nhan="Loại hình" value={loaiHinh(d.propertyType)} beMat={beMat} />
           <Dong nhan="Diện tích" value={d.areaM2 ? `${fmtInt(d.areaM2)} m²` : d.daiM2 ? chuDaiM2(d.daiM2) : null} beMat={beMat} />
           <Dong nhan="Phòng ngủ" value={d.bedrooms ? fmtInt(d.bedrooms) : null} beMat={beMat} />
+          {d.dacDiem && LOC_DAC_DIEM.map(({ truc, nhan }) => (
+            <Dong key={truc} nhan={nhan} value={chuDacDiem(truc, d.dacDiem!)} beMat={beMat} />
+          ))}
           <Dong nhan="Nguồn" value={d.source} beMat={beMat} />
           <Dong nhan="Độ tin trích xuất" value={LABELS_VI.confidence[d.confidence as keyof typeof LABELS_VI.confidence] ?? d.confidence} beMat={beMat} />
           <Dong nhan="Thấy lần đầu" value={fmtVnDate(d.firstSeen)} beMat={beMat} />

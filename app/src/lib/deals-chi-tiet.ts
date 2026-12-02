@@ -20,6 +20,8 @@ export type DealChiTiet = {
   areaM2: number | null;
   pricePerm2: number | null;
   bedrooms: number | null;
+  /** CG12: vắng khi câu đọc không lấy bốn cột. */
+  dacDiem?: DacDiemTin;
   phuong: string | null;
   areaPath: string | null;
   medianPerm2: number | null; // thước P2 cùng phường
@@ -454,7 +456,10 @@ export type TrangDeal = {
 
 /** Số phủ của một ô: «Có giá trị x / y tin» và số tin theo từng mã, trong phạm vi kind + vị trí + loại hình đang chọn. */
 export type PhuDacDiem = { x: number; y: number; theoGiaTri: Record<string, number> };
-export type DacDiemTrang = { co: boolean; phu: Record<TrucDacDiem, PhuDacDiem> | null };
+/** `soCan`: số căn danh sách hiện khi chọn từng giá trị, cùng các ô khác đang lọc. */
+export type DacDiemTrang = { co: boolean; phu: Record<TrucDacDiem, PhuDacDiem> | null; soCan?: Record<TrucDacDiem, Record<string, number>> };
+/** Bốn đặc điểm của một tin (CG12). */
+export type DacDiemTin = { direction_faces: string | null; view: string[] | null; furnished: string | null; legal_status: string | null };
 
 /** Biên diện tích của «căn cùng tiêu chí»: ±25% quanh căn đang xem. */
 export const BIEN_DIEN_TICH = 0.25;

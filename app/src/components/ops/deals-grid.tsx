@@ -307,7 +307,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
         {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
           const items = [
             { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
-            ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(phu?.[truc].theoGiaTri[v] ?? 0)})` })),
+            ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(dacDiem.soCan?.[truc][v] ?? phu?.[truc].theoGiaTri[v] ?? 0)})` })),
           ]
           const moTa = `deals-phu-${k}`
           return (
