@@ -17,8 +17,9 @@ có bài gắn nhãn «đi tìm» (`silver_labels.listing_intent = 'inquiry'`); 
 
 Một dòng mỗi tin S03 sống có phát biểu dải sống: `offer_id`, `area_low` (= `value_low`), `area_high` (= `value`), `muc`
 (`truc|toa|phan_khu`), `n`, `rule_id`. Tin nhiều post: lấy dòng của post có `id` phát biểu nhỏ nhất (GC2 bảo đảm các post của một
-tin cùng dải). Loại tin có bất kỳ bài nào gắn nhãn `inquiry` trong `silver_labels` (lời hàng: «0 tin đi tìm mua lọt lên»; nhãn chỉ
-ở máy thu nên lọc ngay tại nguồn). Tin có `area_m2 > 0` không có dòng.
+tin cùng dải). Loại tin có bất kỳ bài nào gắn nhãn khác `offer` trong `silver_labels.listing_intent` (`inquiry`, `not_listing`,
+`unknown`) — lời hàng: «0 tin đi tìm mua hay không phải tin rao lọt lên»; nhãn chỉ ở máy thu nên lọc ngay tại nguồn. Đo 02/12
+trên tin có dải: bán offer 371 · không nhãn 17; thuê offer 1.932 · inquiry 4 · unknown 1 · không nhãn 129. Tin không nhãn đi qua. Tin có `area_m2 > 0` không có dòng.
 
 ### 2. Cloud — bảng `offer_area_band`
 

@@ -14,4 +14,3 @@ Pattern: none — sửa dòng Diện tích và Giá/m² của trang tin có sẵ
 |---|---|---|---|
 | dòng Diện tích | 3 | ui/card | dòng có sẵn; thêm mức «theo trục/toà/phân khu» trong cùng dòng |
 | Khoảng giá/m² | 3 | ui/card | dòng Giá/m² có sẵn đổi chữ cho tin dải bán |
-| chú giải suy ra | 3 | ui/tooltip | giải thích ngắn «dựng từ tin cùng chỗ, cùng số phòng ngủ có ghi số» |

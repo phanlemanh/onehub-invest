@@ -20,12 +20,13 @@ vì có migration và DDL cloud. Thiết kế: `design_doc`.
 
 - AC-1 (cross-layer): Given DB có phát biểu dải sống của GC2, When đọc view `offer_area_band` (migration 158), Then mỗi tin S03 sống
   thiếu m² có dải có đúng một dòng (`area_low`, `area_high`, `muc`, `n`) bằng phát biểu của nó; tin có m², tin nghỉ, tin có bài
-  gắn nhãn `inquiry` không có dòng; số dòng bằng đếm SQL độc lập trên `field_assertions`.
+  gắn nhãn ý định khác `offer` (`inquiry`, `not_listing`, `unknown`) không có dòng; số dòng bằng đếm SQL độc lập trên `field_assertions`.
 - AC-2 (cross-layer): Given cloud có bảng `offer_area_band`, When lượt sync chạy, Then bảng cloud bằng view máy thu (dòng, cột);
   dòng của tin nghỉ rời cùng tin; cloud chưa có bảng thì lượt sync bỏ qua có cảnh báo; anon/authenticated không đọc được bảng.
 - AC-3 (cross-layer): Given bảng dải có mặt, When gọi danh sách Bán, Cho thuê, Then tin hiện = tin có m² thoả `VISIBLE` cũ + tin thiếu
   m² có dải thoả các điều kiện còn lại của `VISIBLE`; số tin thêm bằng đếm SQL độc lập; bảng vắng → tập tin hiện bằng hôm nay.
-- AC-4: Given bản chép DB máy thu, Then tập tin thêm lên cổng giao với tin có bài nhãn `inquiry` là 0, và mọi tin thêm có `kind` bán
+- AC-4: Given bản chép DB máy thu, Then tập tin thêm lên cổng giao với tin có bài nhãn `inquiry`, `not_listing` hay `unknown` là 0
+  (mỗi giá trị một phép đếm), và mọi tin thêm có `kind` bán
   hay thuê, nguồn S03.
 - AC-5: Given cùng dữ liệu, When lọc theo diện tích (`area_min`, `area_max`) hay sắp `perm2-asc`, Then kết quả của tin có m² trước và
   sau bằng nhau (thứ tự, tập); tin chỉ có dải không xuất hiện khi lọc diện tích; khi sắp giá/m² tin dải đứng sau mọi tin có m².
@@ -47,7 +48,7 @@ Số đếm trên DB máy thu 02/12 (chỉ đọc). «Ai đọc phía sau»: ng�
 |---|---|---|---|---|
 | Tin S03 đủ điều kiện cổng trừ m² | có m² · thiếu m² | 2.986·1.182 · 1.197·5.153 | Invest | AC-3 |
 | Tin thiếu m² có dải | trục · toà · phân khu | 1·1 · 89·496 · 298·1.569 | Invest | AC-1, AC-3, AC-6 |
-| Ý định | có nhãn · nhãn inquiry | 371·1.937 · 0·4 | Invest | AC-1, AC-4 |
+| Ý định (nhãn xấu nhất của các bài) | offer · inquiry · not_listing · unknown · không nhãn | 371·1.932 · 0·4 · 0·0 · 0·1 · 17·129 | Invest | AC-1, AC-4 |
 | Lọc / sắp | lọc m² · sắp giá/m² · không lọc | — | người xem | AC-5 |
 | Hiện chữ | thẻ · trang tin · bán · thuê · có m² | — | người xem | AC-6 |
 | Bảng dải | có mặt · vắng | — | app, sync | AC-2, AC-3 |
@@ -61,7 +62,11 @@ Số đếm trên DB máy thu 02/12 (chỉ đọc). «Ai đọc phía sau»: ng�
 
 ## Đường đo
 
-- «Số tin thêm khớp đếm SQL độc lập» → AC-3 (đếm trên bản chép DB máy thu).
+- Số trên màn (đường găng MS5c): số tin S03 trên danh sách Bán, Cho thuê của Invest cloud đổi từ X (đo ngay trước áp) lên X + tin
+  dải thoả `VISIBLE` (dự kiến ≤ 388 bán, ≤ 2.066 thuê); lệnh đo trước và sau ở `ap.md` (câu đếm trên cloud qua mgmt, chỉ đọc).
+
+- «Số tin thêm khớp đếm SQL độc lập» → AC-3 (đếm trên bản chép DB máy thu, câu đếm viết thẳng trên `field_assertions` +
+  `silver_labels`, không đọc view).
 - «0 tin đi tìm mua hay không phải tin rao lọt lên» → AC-4.
 - «Lọc và sắp theo m² không đổi với tin có số» → AC-5.
 
