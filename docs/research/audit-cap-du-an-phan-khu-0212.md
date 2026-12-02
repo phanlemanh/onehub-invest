@@ -9,6 +9,10 @@ Bản 2 (02/12, chiều): sửa B5 và B9 theo view phân khu hiệu lực `v_to
 nên báo nhầm 58 toà Ocean Park 1 treo thẳng dưới dự án; qua view chỉ còn 7. Bản 1 cũng gọi năm nút S16 lồng dưới nút cũ là «trùng»,
 nhưng đó là nút đã nghỉ sau khi DA46 nối, 0 tin trỏ vào. Thêm §5: sổ quyết định và bộ luật chuẩn hoá cấu trúc danh bạ.
 
+Bản 3 (02/12, tối): thêm §6, kiểm mười luật với RESO DD 2.1 và bảng phủ ca đếm từ DB máy thu, theo lời Mạnh «kiểm tra lại
+xem đã đúng với reso dd 2.1 phủ hết các tình huống hiện nay trước khi thành một quyết định chuẩn hoá và đưa thành luật».
+Kết quả: không luật nào trái DD 2.1, nhưng bộ luật chưa đủ để thành luật; §6.5 sửa bốn luật và thêm hai luật.
+
 Câu hỏi của Mạnh, nguyên văn: «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự
 án Vinhomes Ocean Park là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? Vậy trong bảng thống kê đây
 nó được hiểu như thế nào? Và có hạng cấp toà đang bằng 0. Một điều nữa là bảng này nó đang đại diện cho dự án nó chưa phản ánh
@@ -451,6 +455,8 @@ Ghi chú: quyết định «Trong hệ VGP» (17/11) chỉ là cách chấm bài
 
 ### 5.3 Mười luật chuẩn hoá đề xuất
 
+> Bảng dưới là bản trước khi kiểm. §6.5 sửa L2, L4, L7, L10 và thêm L11, L12. Khi ghi thành luật, lấy bản đã sửa.
+
 Mỗi luật ghi: căn cứ, bộ đúc nào phải chặn, kiểm hằng đêm đỏ khi nào, số vi phạm hôm nay (DB máy thu, 02/12), và ai quyết.
 Luật nào có căn cứ đã chốt thì chỉ cần thi hành, không trình lại Mạnh.
 
@@ -489,7 +495,147 @@ Luật nào có căn cứ đã chốt thì chỉ cần thi hành, không trình 
 
 Không mục nào ở trên chặn MS3: CG11 chấm trên căn hộ đã gắn toà hay phân khu, và các lệch ở đây nằm ở thấp tầng và cấp dự án.
 
-## 6. Ngoài phạm vi
+## 6. Kiểm với RESO DD 2.1 và bảng phủ ca, trước khi thành luật
+
+### 6.1 Kết luận
+
+- **Đúng với DD 2.1:** không luật nào trong mười luật trái DD. DD 2.1 không có cây vùng, nên phần lớn luật cấu trúc là luật
+  của ta. DD chỉ ràng ở hai chỗ: hai tên phẳng đứng trên toà, và nghĩa của UPI với SubId.
+- **Chưa phủ hết, chưa nên thành luật nguyên bản 5.3.** Bảng phủ ca cho thấy sáu chỗ hở (6.5). Chỗ lớn nhất: bản 5.3 coi thấp
+  tầng là phần nhỏ vì chỉ nhìn 371 tin S03. Ở nguồn kho thì ngược lại: S10 có khoảng 111 nghìn dòng thấp tầng, S16 có 30.221
+  căn thấp tầng, S08 có 9.353. Ở tin rao, 114.497 trong 170.205 tin sống là nhà, đất, phòng, mặt bằng nằm ngoài cây dự án.
+- **Việc cần trước khi ghi luật:** Mạnh chốt bốn câu ở 6.6. Phần còn lại đã đủ căn cứ.
+
+### 6.2 DD 2.1 nói gì
+
+Cách tra: tệp máy đọc chính thức `dd-2.1.json` (bản local `research-local/reso/`, `generatedOn 2026-10-07`, băm khớp
+`SHA256SUMS`), đúng cách ADR-0013 và `reso-khung-phan-loai.md` đã dùng. Tra ngày 02/12. Định nghĩa dưới đây là diễn giải,
+không chép nguyên văn (tệp theo EULA của RESO, không phân phối lại).
+
+| # | Tra gì | Kết quả trong DD 2.1 | Hệ quả cho bộ luật |
+|---|---|---|---|
+| F1 | Resource nào mang cấu trúc | 43 resource. `Building` mới ở 2.1 (262 field). **Không có** resource cho dự án, phân khu, căn, thửa, trục | Cây vùng, căn, trục, thửa là cấu trúc local; ra DD chỉ là field. Khớp ADR-0016 và mục 70 |
+| F2 | Tầng tên đứng trên toà | Đúng **hai** tên phẳng: `SubdivisionName` (có ở `Property` và `Building`, nghĩa rộng: khu dân cư, cộng đồng, tổ hợp, lô của chủ đầu tư) và `ComplexName` + `ComplexId` (chỉ ở `Building`: tổ hợp mà toà thuộc về). Không có field cha–con, không có field giai đoạn | Cây của ta có tới bốn tầng (dự án cha, dự án con, phân khu, cụm). Phải có luật gập bốn tầng về hai tên. Bản 5.3 **thiếu** luật này → L11 |
+| F3 | Tin nối toà bằng gì | `Property` không có `BuildingKey`, không có `ComplexName`. Chỗ gặp nhau duy nhất là `UniversalPropertyId` (có ở cả hai) và tên | Khớp mục 70. Tin gắn tới phân khu mà chưa tới toà không có field DD: `subzone_node_id` là extension, đã khai trong `mappings.yaml` |
+| F4 | UPI | `UniversalPropertyId` được định nghĩa cho Mỹ và Canada. 2.1 thêm `UniversalParcelId` (chỉ ở `Property`) cho phạm vi quốc tế, dạng URN, kèm `CountrySubdivision` | Kho chưa nhắc `UniversalParcelId` ở đâu (tìm ra 0 chỗ). Sơ đồ `urn:onehub:upi` vẫn dùng được vì là của ta, nhưng ADR-0013 nên ghi đã tra field mới và vì sao giữ `UniversalPropertyId` (field duy nhất có ở cả tin lẫn toà) |
+| F5 | SubId dùng cho gì | `UniversalPropertySubId` dành cho phần con hay phần chia của một bất động sản; bất động sản trọn vẹn thì dùng UPI | Nhà thấp tầng trên lô riêng là bất động sản trọn vẹn: **UPI, không SubId**. Khớp ADR-0016 §4 và L4. 25 «toà» S16 đang cho nhà mang SubId là trái cả DD lẫn ADR |
+| F6 | Loại hình nằm ở đâu | Là field: `PropertyType` (10), `PropertySubType` (31), `StructureType` (17, chỉ ở `Property`); `Building` có `PropertySubtype` và `BuildingType` (danh sách mở) | Loại hình là thuộc tính, không phải cấp. Khớp L3 |
+| F7 | «Cao tầng», «thấp tầng» | `PropertySubcategory` có `HighRise`, `MidRise`, `LowRise`, nhưng cả ba đều tả **toà nhiều căn** theo số tầng (1–3, 4–7, từ 8). Nhà liền kề, biệt thự của ta không phải `LowRise`. Cách DD phân biệt là `CommonInterest`: `Condominium` (sở hữu căn và phần chung) so với `PlannedDevelopment` (sở hữu lô riêng gồm đất và nhà, dùng chung tiện ích) | **Bẫy:** không ánh xạ «thấp tầng» của nguồn sang `LowRise`. Bản 5.3 chưa nêu field DD nào cho thấp tầng → sửa L4 |
+| F8 | Liền kề, song lập, đơn lập | `PropertySubType`: `Townhouse`, `SingleFamilyResidence`, `Duplex`. `PropertyAttachedYN`. `CommonWalls`: `EndUnit`, `OneCommonWall`, `TwoOrMoreCommonWalls`, `NoCommonWalls` | Đủ field chuẩn để tách các kiểu nhà; không cần extension. Kho chưa dùng field nào trong số này |
+| F9 | Dãy, lô | `TaxBlock`, `TaxLot`, `ParcelNumber`, `LotSizeArea`, `LotSizeDimensions`, `FrontageLength` đều là **field** của `Property` và `Building`. Không có resource cho dãy hay lô | Dãy, lô là thuộc tính của nhà, không phải một cấp vật thể. Khớp khuyến nghị Đ6. `TaxBlock`, `TaxLot` là mô tả pháp lý theo bản đồ phân lô; dùng cho mã lô quy hoạch của chủ đầu tư hay khai extension thì chốt ở DA12 |
+| F10 | Shophouse chân đế | `Building.CommercialUnitsYN`, `NumberOfCommercialUnitsTotal`; `NumberOfUnitsTotal` đếm căn ở trong toà | Căn thương mại trong toà là căn của toà. Khớp ADR-0016 |
+| F11 | Một bản ghi `Building` có được đứng cho cả tổ hợp không | `Building.BuildingName` và `NumberOfBuildingsTotal` cho phép một bản ghi nói về tổ hợp nhiều toà | DD **không cấm** «khu = một bản ghi Building». Cái sai của 25 «toà» S16 nằm ở F5 (nhà mang SubId) và ở ADR-0016 (toà là công trình), không nằm ở định nghĩa `Building` |
+| F12 | Chỗ đỗ xe | `PropertySubType` có `DeededParking` | Từ vựng `property_type` của ta chưa có; khu «Parking zone» đang là phân khu có 4 toà. Để sau |
+
+Ghi chú: trong tệp, mọi field của `Building` và 91 field của `Property` chưa mang trạng thái `Active`; 651 field còn lại của
+`Property` thì có. Luật dựa vào `Building` nên ghi rõ bản DD đã tra, và tra lại khi RESO ra 2.2.
+
+### 6.3 Bảng phủ ca
+
+Ngữ cảnh: danh bạ dự án và vật thể của onehub-invest. Chân sản phẩm: `CONTEXT.md`, ADR-0016, DB máy thu [SUY-TỪ-REPO]. Chân
+ngành: [NGÀNH: RESO DD 2.1]. Số trong ô đếm trên DB máy thu ngày 02/12, chỉ đọc; không dùng fixture.
+
+Bốn trục, mỗi trục một chiều độc lập:
+
+- **Trục A, vật thể được bán hay thuê** [thước: loại căn ở S16 (15 giá trị), S08, S10; `property_type` của tin; lookup
+  `PropertySubType` của DD]: A1 căn hộ trong toà · A2 căn thương mại trong toà · A3 nhà thấp tầng trong dự án · A4 nhà riêng
+  ngoài dự án · A5 đất · A6 phòng, nhà trọ · A7 mặt bằng, chỗ đỗ xe.
+- **Trục B, hình cây vùng nơi vật thể nằm** [thước: hình thật của `asset_nodes`]: b0 không thuộc dự án · b1 dự án không phân
+  khu · b2 dự án có phân khu · b3 có phân khu và cụm · b4 dự án con trong dự án cha.
+- **Trục C, ai khai cấu trúc** [thước: `registry_aliases.source`, bảng `stg_*`]: danh mục chủ đầu tư (S16) · danh mục bên thứ
+  ba (S07, S08, S09, S10) · tin có mã dự án (S06) · tin chữ tự do (S03, S05). Trục này cắt ngang, xem 6.4.
+- **Trục D, mức sâu nhất biết được** [thước: B1]: xã · dự án · phân khu · toà hay nhà · trục · căn. Đã đo ở B1.
+
+Hình cây hôm nay: 655 dự án b1 (157 có toà, đều là toà S09 chưa có căn), 3 dự án b2 (Ocean Park 2, 3, Smart City), 2 dự án b3
+(Ocean Park 1, Grand Park), 0 dự án b4. Dự án vắt hai xã: 1. Dự án chưa có xã: 170 (nút đề cử S09).
+
+| # | Ô (A × B) | Đếm hôm nay | Luật phủ | Xếp |
+|---|---|---|---|---|
+| 1 | Căn hộ, dự án có phân khu hoặc cụm (A1 × b2, b3) | 5 dự án, 310 toà (kể cả 25 «toà» thấp tầng của ô 2); 293 toà dưới phân khu, trong đó 31 dưới cụm; 5.354 tin S03 có toà hay vùng | L1, L5, L6, L7, L11 | **Lõi** — đang chạy, giữ đúng |
+| 2 | Nhà thấp tầng trong dự án (A3 × b1, b2, b3) | Nguồn: S16 30.221 căn (90 «toà», trung bình 336 nhà mỗi «toà»); S10 khoảng 111 nghìn dòng, 1.308 dãy; S08 9.353 căn ở 72 dự án, 162 dãy; S09 221 khu. Danh bạ: 25 «toà», 15.187 căn không trục. Tin: S03 375, có dự án 309 | L3, L4, L10 | **Lõi** — dữ liệu đang sai mô hình, luật chưa chốt |
+| 3 | Dự án con trong dự án cha (A1, A3 × b4) | 0 nút. Ca đã biết: Ocean Park 1, 2, 3 (hai tỉnh: VN-HN và VN-66); Masteri Centre Point, Lumière Boulevard trong Grand Park | L2, L11 | **Lõi** — đã chốt ba lần, chưa làm |
+| 4 | Căn hộ, dự án không phân khu (A1 × b1) | 655 dự án; 13.596 tin S06 định vị vào 470 nút qua thẻ luật | L8 | Sau — đang đúng |
+| 5 | Căn hộ chưa có nút dự án (A1 × b0) | 29.281 tin S06, 277 tin S03 | L8, DA18 | Sau — chung cư lẻ là dự án một toà, không cần luật mới |
+| 6 | Căn thương mại trong toà (A2) | 36 toà có cả căn hộ lẫn thương mại (515 căn); S16 529 căn; S08 126 | ADR-0016, F10 | Sau — đang đúng; cần L4 tách khỏi shophouse thấp tầng |
+| 7 | Dự án thuần thấp tầng (A3 × b1) | S08: 72 dự án `low_rise`; S07: 60 dự án loại biệt thự, liền kề | L3, L4 | Sau — cùng luật với ô 2 |
+| 8 | Đất nền trong dự án (A5 × b1, b2) | S08: 154 lô «đất nền». Chưa có bảng thửa | ADR-0016 (thửa), F9 | Sau — chờ ADR-0016 Đợt 2 |
+| 9 | Khu thương mại, chỗ đỗ xe trong dự án (A7 × b2) | Phân khu TMDV 22 toà, Parking zone 4 toà, Technopark 1; 7 toà chỉ có căn thương mại | L3, F12 | Sau |
+| 10 | Nhà riêng ngoài dự án (A4 × b0) | 64.239 tin S06 (0 tin có dự án); 58.925 cụm trong `properties` | mục 22 (vật thể tạm mỗi tin) | **Ngoài bộ luật** — L12 |
+| 11 | Đất ngoài dự án (A5 × b0) | 12.240 tin S06; 11.766 cụm | mục 22 | Ngoài bộ luật — L12 |
+| 12 | Phòng, nhà trọ (A6 × b0) | 23.836 tin S06 | ADR-0016 (nhà trọ là một toà) | Ngoài bộ luật — L12 |
+| 13 | Mặt bằng ngoài dự án (A7 × b0) | 14.182 tin S06 | — | Ngoài bộ luật — L12 |
+| 14 | Dự án không phải nhà ở | S07: 16 khu công nghiệp, 25 cao ốc văn phòng. Chưa nối | — | Không làm tới khi có câu hỏi sản phẩm |
+| 15 | Tin thuê ngắn hạn | 1.093 dòng `listings`, chỉ gắn xã | — | Không làm trong bộ luật này |
+| 16 | Tin chưa rõ loại hình | 669 tin S03, 398 có dự án | L7 | Sau — không gắn vật thể tới khi rõ loại |
+
+Lõi là 3 trong 16 ô. Ô 10 tới 13 chiếm 114.497 tin sống; bộ luật này không nói gì về chúng và phải ghi rõ điều đó (L12).
+
+### 6.4 Mỗi nguồn gọi các cấp thế nào (thước cho L10)
+
+| Nguồn | Cao tầng | Thấp tầng | Trường tách cao, thấp ở nguồn |
+|---|---|---|---|
+| S16 | dự án → khu → toà → căn (119 toà, 70.946 căn) | dự án → khu → «toà» → căn (90 «toà», 30.221 căn). «Toà» ở đây là **tiểu khu** | `height_type`; `property_type` có 4 loại cao tầng và 11 loại thấp tầng |
+| S08 | dự án → phân khu → căn; tên toà lẫn trong tên phân khu (93 dự án, 15.205 căn) | dự án → phân khu → **dãy** (`row_code`) → căn (72 dự án, 162 dãy, 9.353 căn) | `project_type` |
+| S09 | dự án → toà → tầng → căn (221 toà, 928 tầng) | dự án → khu thấp tầng (221) → căn | `kind` của dòng |
+| S10 | — | dự án → phân khu → **dãy** (`block_raw`, 1.308 dãy) → căn | loại ghi trên dòng: liền kề, song lập, đơn lập, tứ lập, shophouse, TMDV |
+| S07 | dự án, 10 loại (401 dự án); danh sách dự án con trống ở cả 401 | cùng cấp dự án | `project_type_slug` |
+| S06 | mã dự án chỉ có ở tin căn hộ (15.357 tin) | 0 tin nhà có mã dự án | loại tin |
+| S03, S05 | chữ tự do: dự án, phân khu, cụm, toà, trục, căn | chữ tự do; 6 trong 375 tin nhà nêu phân khu | — |
+
+Bốn nguồn kho dùng chữ «toà», «khu», «dãy» cho bốn độ mịn khác nhau ở thấp tầng. Đây là gốc của lệch ở ô 2. Cả bốn nguồn đều
+tự khai cao tầng hay thấp tầng trên từng dòng, nên bộ nạp có sẵn khoá để chặn. Chỗ ghi ánh xạ đã có: mục `sources.<S0x>` của
+`pipeline/mappings.yaml` (S08, S16 đã khai field, chưa khai cấp).
+
+Loại căn thấp tầng ở S16 và ứng viên field DD (chốt ở DA12, chưa phải luật):
+
+| Loại ở nguồn | Căn S16 | Vật thể đề xuất | Ứng viên DD |
+|---|---:|---|---|
+| Liền kề (`ROW_HOUSE`) | 14.527 | mỗi nhà một toà | `Townhouse`; `CommonWalls` hai vách, căn góc `EndUnit` |
+| Song lập, tứ lập | 4.855 | mỗi nhà một toà | `SingleFamilyResidence` hay `Townhouse`; `CommonWalls` một hoặc nhiều vách |
+| Đơn lập | 2.455 | mỗi nhà một toà | `SingleFamilyResidence`; `NoCommonWalls` |
+| Shophouse thấp tầng (5 loại) | 7.005 | mỗi nhà một toà | `StructureType` `MixedUse` |
+| Thương mại dịch vụ thấp tầng | 765 | mỗi công trình một toà | `Retail` hoặc `Office` |
+| Shophouse chân đế (`HIGH_RISE`) | 529 | căn trong toà | `Retail`; `Building.CommercialUnitsYN` |
+| Chưa khai loại | 2.043 | giữ ở lớp nạp, không đúc | — |
+
+### 6.5 Từng luật sau kiểm
+
+| Luật | DD 2.1 | Phủ ca | Sau kiểm |
+|---|---|---|---|
+| L1 hai loại nút | Không trái (F1) | ô 1 | **Giữ** |
+| L2 dự án con có cha | Không trái; DD không có cha–con (F2) | ô 3 | **Sửa:** thêm «dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ suy từ dự án con trở xuống». Ocean Park 1 ở VN-HN, Ocean Park 2 và 3 ở VN-66, mà bộ dựng hiện dừng khi một khu ra hai tỉnh |
+| L3 loại hình không là cấp | Khớp (F6, F7) | ô 2, 7, 9 | **Giữ**, thêm bẫy `LowRise` |
+| L4 toà là một công trình | Khớp (F5, F9, F10) | ô 2, 6, 7 | **Sửa ba điểm:** (1) khoá chặn là trường cao, thấp của nguồn (6.4), không phải loại căn sau ánh xạ, vì shophouse thấp tầng đang được xếp «thương mại»; (2) phạm vi đúng là 25 «toà», **15.187 căn** (10.787 nhà, 3.550 shophouse và thương mại thấp tầng, 850 chưa rõ), không phải 10.787; (3) shophouse chân đế là căn trong toà, shophouse thấp tầng là toà |
+| L5 phân khu trùng tên | Không trái; `ComplexId` là khoá nút | ô 1 | **Giữ** |
+| L6 toà dưới phân khu | Không trái | ô 1 | **Giữ** |
+| L7 phát biểu trỏ đúng nút | Khớp (F3) | ô 1, 16 | **Sửa:** thêm kiểm «phân khu của bài phải thuộc dự án của tin». Hôm nay 7 trong 1.964 tin lệch |
+| L8 nút đề cử không nhận tin | Không liên quan | ô 4, 5 | **Giữ** |
+| L9 một định nghĩa đếm | Không liên quan | mọi ô | **Giữ** |
+| L10 bản khai ánh xạ cấp | Khớp tinh thần `Lookup`, `RelatedLookup` của DD | trục C | **Sửa:** không lập cơ chế mới; thêm khối «cấp» vào `sources.<S0x>` của `mappings.yaml`, theo bảng 6.4 |
+| **L11 (mới)** gập cây về hai tên của DD | F2 | ô 1, 3 | `SubdivisionName` = dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId` = phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension, khai đủ sáu điều kiện ADR-0011 khi có chỗ xuất. Sửa ADR-0013 §2 |
+| **L12 (mới)** phạm vi | F1 | ô 10–13 | Bộ luật chỉ phủ vật thể **trong dự án**. Nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin) vẫn theo mục 22: một vật thể tạm mỗi tin, gộp theo bằng chứng, chờ ADR-0016 Đợt 2. Khi Đợt 2 mở thì L4 áp nguyên: mỗi nhà một toà |
+
+Sửa một nhận định của bản 2: tôi viết thấp tầng «không chặn gì» vì chỉ có 371 tin S03. Với số ở ô 2 thì thấp tầng là phần
+lớn của nguồn kho. Mỗi lượt nạp S16, S09, S10 thấp tầng trước khi L4 chốt sẽ thêm toà sai độ mịn, và tách về sau đắt hơn chặn
+ngay. Thứ tự ở 5.5 vì vậy đổi: câu thấp tầng (6.6 câu 2) lên trước DA8.
+
+### 6.6 Bốn câu cần Mạnh chốt trước khi ghi thành luật
+
+Mỗi câu có khuyến nghị điền sẵn. Chốt xong, giám sát ghi ROADMAP §3, sửa ADR-0013 §2 và ADR-0016, đưa bảng luật vào
+`mo-hinh-danh-ba-du-an.md` §3.1, rồi cắt hàng.
+
+1. **Loại hình không phải một cấp của cây (L3).** Nguồn tách phần cao tầng, thấp tầng, shophouse thành «dự án» riêng thì nối
+   về một dự án; tên nguồn thành bí danh. Khuyến nghị: **đồng ý**.
+2. **Mô hình thấp tầng (L4, DA12).** Khu chủ đầu tư công bố là phân khu. Mỗi nhà là một toà, UPI không SubId. Dãy, lô là thuộc
+   tính của nhà. Shophouse chân đế là căn trong toà. Bộ nạp dừng đúc toà cho dòng thấp tầng cho tới khi 25 «toà» hiện có được
+   tách. Khuyến nghị: **đồng ý**, mở DA12 ngay sau MS3; việc tách 15.187 căn đi hồ sơ áp riêng có sao lưu.
+3. **Gập cây về hai tên của DD (L11).** Như dòng L11 ở 6.5. Khuyến nghị: **đồng ý**; đây là sửa ADR-0013 §2, không đổi dữ liệu.
+4. **Dự án con: tin và nhóm so giá theo dự án con hay dự án cha (L2, Đ3).** Khuyến nghị: **theo dự án con**. Tin chỉ nói
+   «Ocean Park» thì gắn dự án cha và chỉ có hạng khi cha đủ 10 phiếu.
+
+Không cần Mạnh chốt: L1, L5, L6, L7, L8, L9, L10, L12 và phần sửa L2 về tỉnh. Các luật này đã có căn cứ hoặc chỉ là cách đọc.
+
+## 7. Ngoài phạm vi
 
 - Thấp tầng của S06: không đo. Khối chỉ đếm S03.
 - Đúng sai của từng phát biểu dự án trên bài: không chấm. Bài nói «Ocean Park» không số được gán Ocean Park 1 hay nút khác là
