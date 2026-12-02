@@ -7,7 +7,7 @@ reason:
 verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7a701044da56c09eba7cfe1408ab26f17c320843
+verified_commit: 02b8131f2e2c623c5a6b4ea19c9522561959e253
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -271,3 +271,7 @@ Round 1 (M5, `14dbcaf1a`): suite 8/8, E1–E7, E9 xanh; E8 đỏ (`ten_nguon=18`
 
 Round 2 (M5, `7a701044da56c09eba7cfe1408ab26f17c320843`): P1 đổi `do-quy-uoc-nhom.mjs` sang mã S03, lấy main và sinh lại tệp sinh,
 bộ rà E8 đếm tên mới theo tệp (GS phán). Chạy trọn: suite 8/8 xanh, có chạy thật; E1–E9 xanh. PASS.
+
+### Re-pin lần 1 — 2026-12-02, do lấy main sau GT8 (#648) đổi pipeline/**
+run_id: repin-20261202T133128Z-23615
+sha: 02b8131f2e2c623c5a6b4ea19c9522561959e253 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
