@@ -88,3 +88,11 @@ evals:
     expected: "exit 0; CONTEXT.md có mục «Diện tích · suy ra» với code areaBand và _Avoid_; «Khoảng giá/m²» nêu nguồn dải của GC2; test slug route (app/eslint-plugin-onehub-ui/tests/route-slugs.test.mjs) xanh"
     paths: [CONTEXT.md]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/sync-cloud.mjs, pipeline/transform-zalo.mjs, pipeline/lib/dien-tich-suy-ra.mjs, pipeline/mappings.yaml]
+    expected: "exit 0; nhánh đổi tệp pipeline trong vùng nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — thêm offer_area_band vào FILL và bước dải của GC2 không làm đỏ ca nào dùng dữ liệu thật. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (GC2 vòng 1 BLOCKED vì suite quá 30′)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
