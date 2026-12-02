@@ -88,8 +88,9 @@ try {
   for (const [k, v] of Object.entries(t)) {
     const a = trungVi(v.cu), b = trungVi(v.moi), d = (b - a) / a;
     ra.push(`| ${k} | ${a.toFixed(0)} | ${b.toFixed(0)} | ${(d * 100).toFixed(1)}% |`);
-    // Trần lối A (Hỏi-2): chậm hơn 056 không quá 60% VÀ không quá 1,5 s mỗi câu.
-    if (d > 0.6 || b - a > 1500) lech.push(`${k} chậm ${(d * 100).toFixed(1)}%, +${(b - a).toFixed(0)} ms (trần 60% và 1500 ms)`);
+    // Trần lối A (Hỏi-2): chậm hơn 056 không quá 60% VÀ không quá 1,5 s mỗi câu, DO1 2,5 s.
+    const tran = k === "câu đơn vị DO1" ? 2500 : 1500;   // DO1: Mạnh duyệt 2,5 giây 03/12
+    if (d > 0.6 || b - a > tran) lech.push(`${k} chậm ${(d * 100).toFixed(1)}%, +${(b - a).toFixed(0)} ms (trần 60% và ${tran} ms)`);
   }
   ra.push("", `Băm định nghĩa trước áp ${hTruoc} · sau tệp lùi ${hSau}`);
 } finally {
