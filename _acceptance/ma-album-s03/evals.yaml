@@ -5,7 +5,15 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.mas3_ext
-    expected: "exit 0; canonical có một mục media có group_layout_id, id_in_group; chạy đủ các tập khoá đã thấy, thiếu khoá tuỳ chọn vẫn nhận; tin chữ và ảnh đơn giống hệt bản trước vá; should-NOT-fire: params hỏng không sinh albumMeta và tin vẫn đi tiếp; dist build không import gói @openclaw/* ra ngoài (runtime phát hành không có); album không mention có hook 1 lần, dispatch 0: monitor.group-gating.test.ts xanh — đỏ hoặc không chạy được thì in E1 FAIL và thoát 1"
+    expected: "exit 0; canonical có một mục media có group_layout_id, id_in_group; chạy đủ các tập khoá đã thấy, thiếu khoá tuỳ chọn vẫn nhận; tin chữ và ảnh đơn giống hệt bản trước vá; should-NOT-fire: params hỏng không sinh albumMeta và tin vẫn đi tiếp; dist build có albumMeta và không import gói @openclaw/* ra ngoài (runtime phát hành không có) — thiếu hay import ra ngoài thì in E1 FAIL, thoát 1 (đột biến trên bản chép dist qua E1_CHI_KIEM_DIST đã chứng). Vế group-gating tách thành E1b (khai không chạy), nên AC-1 ở S4 mới chứng một phần"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E1b
+    criterion: AC-1
+    executor: script
+    cmd: "cd ~/dev/openclaw/extensions/zalouser && npx vitest run --config <repo>/collector/openclaw/tests/ma-album/vitest.group-gating.config.mjs"
+    status: not-run
+    expected: "KHAI KHÔNG CHẠY (GS 02/12, thay dòng sổ d-…-20 ngày 01/12): vế «album không mention trong nhóm requireMention=true: hook đúng 1 lần, agent dispatch 0 lần» của AC-1 — monitor.group-gating.test.ts không chạy được ở bản checkout ~/dev/openclaw qua cả ba đường (vitest trong extension: thiếu exports plugin-sdk/channel-test-helpers; bộ chạy gốc test-projects.mts: tsgo panic; config alias về src: @openclaw/ai/diagnostics cũ trong node_modules gốc), dist openclaw build không trọn, không phải lỗi nhánh. Đo thay sau khởi động lại theo lời giao triển khai cho ZV (runbook-openclaw-hook mục Mã album): một album không mention tới hook đúng 1 lần, transcript_events mọi agent bằng mốc tiền kiểm, 0 dòng agent-turn."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2

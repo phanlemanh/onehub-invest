@@ -55,9 +55,17 @@ Trước khi cài, thêm vào năm bước ở trên:
    `node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs`. Đỏ thì DỪNG: mục `media` mang khoá album
    không còn tới handler.
 2. `bash collector/openclaw/tests/ma-album/kiem-patch.sh` xanh; build extension bằng
-   `bash collector/openclaw/tests/ma-album/chay-extension.sh` (dist mới phải có `albumMeta`).
+   `bash collector/openclaw/tests/ma-album/chay-extension.sh` (dist mới phải có `albumMeta`). **Trước khi build**: mọi gói
+   `@openclaw/*` mà mã nguồn import phải có trong `node_modules/@openclaw/` gốc của bản checkout openclaw — thiếu thì bộ
+   build để import trần, runtime phát hành không có gói đó, monitor không nạp (S4 vòng 2 đo: `normalization-core` thiếu link,
+   monitor mới lỗi «Cannot find package», monitor cũ nạp được). Cách làm: `ls node_modules/@openclaw/`; thiếu
+   `normalization-core` thì `(cd packages/normalization-core && npm run build)` rồi
+   `ln -s ../../packages/normalization-core node_modules/@openclaw/normalization-core`, xoá `extensions/zalouser/dist` rồi
+   build lại. Script tự đỏ («dist import gói @openclaw ra ngoài») khi còn import trần — đỏ thì KHÔNG cài.
 3. Sao lưu `dist/`, `openclaw.plugin.json` của extension và `handler.js` (cùng hậu tố `bak-<YYYYMMDD>`).
-4. Tiền kiểm `node --test collector/openclaw/tests/ma-album/tien-kiem.test.mjs`; ghi hai dòng `E7_MOC_*` làm mốc.
+4. Tiền kiểm trên máy thật `node collector/openclaw/tests/ma-album/tien-kiem.mjs` (đưa hai mốc `MAS3_CFG_SHA`, `MAS3_TR_MOC`
+   theo đầu tệp; lượt đầu in `E7_MOC_*`, chạy lại sau ≥ 60′ với mốc đó). Thoát khác 0 = KHÔNG khởi động lại.
+   (`tien-kiem.test.mjs` chỉ chứng minh lệnh trên cây fixture, không thay bước này.)
 
 Cài: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài), chép handler, `node --check handler.js`,
 `openclaw config validate`, rồi khởi động lại gateway đúng một lần nếu lời giao cho phép, ghi giờ làm `batLuc`.
@@ -65,7 +73,10 @@ Cài: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài)
 Sau khi bật: chạy `node collector/openclaw/tests/ma-album/phai-lui.mjs <mốc.json>` mỗi lượt canh trong 30 phút đầu.
 `dung-goi-Manh` → không bật lại, `KẸT`, gọi Mạnh. `lui-bat-lai` → khôi phục ba bản sao lưu, khởi động lại một lần, kiểm
 lại như mục «Kiểm hai phía». Không lùi 077, snapshot, bộ nạp hay API collector. Kiểm thêm: trong 1 giờ có ít nhất
-1 item snapshot mang `meta.albumMeta`.
+1 item snapshot mang `meta.albumMeta`. Kiểm thêm vế cuối AC-1 (S4 không đo được vì bản checkout openclaw không chạy được
+`monitor.group-gating.test.ts` — E1b khai không chạy): trong nhóm `requireMention=true`, một album không mention phải tới hook
+đúng 1 lần (một dòng `post 202` cho mỗi tin của album trong log hook) và agent dispatch 0 lần (`transcript_events` mọi agent
+bằng mốc tiền kiểm, 0 dòng `agent-turn` trong `gateway.log`) — ghi số vào XONG; lệch thì xử như `dung-goi-Manh`.
 
 ## L4d tắt gateway (lượt agent mới trên kho phiên)
 
