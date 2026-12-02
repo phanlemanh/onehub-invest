@@ -5,7 +5,7 @@ slug: gan-tin-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01T08:01:29Z
 design_doc: docs/superpowers/specs/2026-12-01-gan-tin-len-cloud-design.md
@@ -86,6 +86,8 @@ Trục (quét theo preset entity-feature, trên vật «một tin × một nơi 
 - Hỏi-4 (Mạnh): tin xung đột lên cloud thế nào — khuyến nghị chở cờ `xung_dot` + mức xung đột (một dòng, không phần gắn của mức ấy), để PL37
   hiện được «đang xung đột» mà không xin DDL lần hai; lối khác: không chở (AC-1, AC-2 bỏ vế xung đột, tin xung đột như tin chưa gắn).
 - Hỏi-3 (Mạnh): Cổng Đáng của VT1 chưa ký (lời 30/11 không phủ chữ ký Cổng Đáng từng hàng) — khuyến nghị build, ký cùng lượt.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-02:
+  - Ngoài-1: Tên toà lấy từ danh mục S16 lên cloud qua bảng registry_buildings (tên toà nhà công khai, không phải thông tin cá nhân), dù rào chặn S16 cũ không phủ bảng mang tên khác.
 - VT1 gộp trước GT9 (GS 01/12, Mạnh 01/12 17:3xZ «VT1: đồng ý tách khỏi GT9; cho cả (a) và (b).»): bên gộp sau giải xung đột
   `pipeline/sync-cloud.mjs` và thêm `offer_registry_link` vào `IMAGE_ONLY_ROWS`; test chốt giữ việc này.
 - Số migration: 148 (GS cấp 01/12; 147 thuộc CG11).

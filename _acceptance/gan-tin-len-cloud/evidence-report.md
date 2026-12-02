@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: db8e9b9e7ef5923bf93f4212ecb547b06a54284e
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: gan-tin-len-cloud
