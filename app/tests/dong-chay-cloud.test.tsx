@@ -331,23 +331,37 @@ describe("DC-AC-1 bảng tính sẵn", () => {
       const { canKhiCoView, dinhViKhiCoView, toaKhiCoView } = await import("../../pipeline/lib/than-600.mjs")
       const body = (await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, flowSql())))).replace(/^BEGIN;$/m, "").replace(/^COMMIT;$/m, "")
       assert.ok(!/^\s*(BEGIN|COMMIT);/m.test(body), "600 còn BEGIN/COMMIT — không chạy được trong giao dịch ROLLBACK")
-      await c.query("BEGIN")
-      await c.query(ddl)
-      const t0 = performance.now()
-      await c.query(body)
-      const giay = (performance.now() - t0) / 1000
-      const { rows } = await c.query(`SELECT time_window, jsonb_array_length(facts->'sources') AS n FROM data_flow_snapshot ORDER BY 1`)
-      const locks = (
-        await c.query(
-          `SELECT DISTINCT c.relname, l.mode FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
-           WHERE l.pid = pg_backend_pid() AND c.relnamespace = 'public'::regnamespace ORDER BY 1`,
-        )
-      ).rows as { relname: string; mode: string }[]
-      await c.query("ROLLBACK")
-      console.log(`# DC-AC-1 thời gian thật: ${giay.toFixed(3)} giây · ${rows.length} dòng · khoá trên ${locks.length} quan hệ public: ${[...new Set(locks.map((l) => l.mode))].join(", ")}`)
+      // Mạnh duyệt sửa 2026-12-01 (lối A): trung vị tối đa 3 lần đo, trần 45 giây — một lần đo đơn đỏ khi DB đang tải
+      // (30,6–37,2 s ở lượt ghim 01/12) dù 600 không đổi. Dừng sớm khi đã đủ 2 lần cùng phía trần (trung vị đã định).
+      const TRAN_GIAY = 45
+      const lanDo: number[] = []
+      let rows: { time_window: string; n: number }[] = []
+      let locks: { relname: string; mode: string }[] = []
+      while (lanDo.length < 3) {
+        await c.query("BEGIN")
+        await c.query(ddl)
+        const t0 = performance.now()
+        await c.query(body)
+        lanDo.push((performance.now() - t0) / 1000)
+        if (lanDo.length === 1) {
+          rows = (await c.query(`SELECT time_window, jsonb_array_length(facts->'sources') AS n FROM data_flow_snapshot ORDER BY 1`)).rows
+          locks = (
+            await c.query(
+              `SELECT DISTINCT c.relname, l.mode FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
+               WHERE l.pid = pg_backend_pid() AND c.relnamespace = 'public'::regnamespace ORDER BY 1`,
+            )
+          ).rows as { relname: string; mode: string }[]
+        }
+        await c.query("ROLLBACK")
+        const duoi = lanDo.filter((g) => g <= TRAN_GIAY).length
+        if (duoi >= 2 || lanDo.length - duoi >= 2) break
+      }
+      const xep = [...lanDo].sort((a, b) => a - b)
+      const giay = xep[Math.floor((xep.length - 1) / 2)]
+      console.log(`# DC-AC-1 thời gian thật: trung vị ${giay.toFixed(3)} giây (lần đo: ${lanDo.map((g) => g.toFixed(3)).join(", ")}) · ${rows.length} dòng · khoá trên ${locks.length} quan hệ public: ${[...new Set(locks.map((l) => l.mode))].join(", ")}`)
       assert.ok(locks.some((l) => l.relname === "stg_zalo_posts"), "đối chứng: phép đo khoá phải thấy bảng nạp 600 đọc")
       assert.deepEqual(rows.map((r) => r.time_window), ["30d", "7d", "all"])
-      assert.ok(giay <= 30, `600 chạy ${giay.toFixed(1)} giây > 30`)
+      assert.ok(giay <= TRAN_GIAY, `600 chạy trung vị ${giay.toFixed(1)} giây > ${TRAN_GIAY} (lần đo: ${lanDo.map((g) => g.toFixed(1)).join(", ")})`)
       const ghi = locks.filter((l) => l.mode !== "AccessShareLock" && !l.relname.startsWith("dq_check_results"))
       assert.deepEqual(ghi, [], `600 giữ khoá ghi trên bảng thật: ${JSON.stringify(ghi)}`)
     } finally {

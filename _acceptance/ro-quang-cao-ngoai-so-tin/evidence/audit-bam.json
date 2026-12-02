@@ -1,0 +1,26 @@
+{
+  "ghim_luc": "2026-12-01T13:56:01.026Z",
+  "ghi_chu": "Băm tập audit 10/11 và tập quảng cáo (Hỏi-1, d-11), ghim trước khi viết luật nhanBaiS03; chữ bài chỉ ở research-local của máy thu.",
+  "tep": {
+    "s03-gom-tin-audit-20261109/mau-gom.json": {
+      "sha256": "33e959a7ee995350fca2d1d651a6c708206c362118addcb6d276de665981509b",
+      "dong": 1602
+    },
+    "s03-gom-tin-audit-20261109/gom-opus.json": {
+      "sha256": "7f46c9bf22f0646439abbf2be6695d20647b1425523c0b783623d219e0ccfe62",
+      "dong": 1987
+    },
+    "s03-gom-tin-audit-20261109/gom-sonnet.json": {
+      "sha256": "13da3438e2b4e7adbb0fe48cb213154187814da416c05fbc9ffe5eb5a4871ec3",
+      "dong": 1
+    },
+    "s03-gom-tin-audit-20261109/gom-haiku.json": {
+      "sha256": "73accc49ed7a62a922a9ccd19a870c9f234a3baf7eba0e916020464dcfaebc52",
+      "dong": 197
+    },
+    "gt8-tap-quang-cao/tap.json": {
+      "sha256": "b932843cd3bab6e0ea9a28ff0e46104229470f71b8d2e30e0fc1eccccd18923a",
+      "dong": 188
+    }
+  }
+}
