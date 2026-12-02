@@ -5,7 +5,7 @@
 // Quy ước nạp bằng khaiQuyUoc, trạng thái bằng doQuyUoc của GCQ1 (fixture), không cấy tay bảng quy ước.
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { after, before, test } from "node:test";
+import { after, before, test as testGoc } from "node:test";
 
 import pg from "pg";
 
@@ -20,9 +20,15 @@ if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
   throw new Error("toa-quy-uoc-nhom.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*, không chạy trên oneinvest");
 }
 
+// Trần thời gian: 02/12 một ca chờ khoá mãi làm tệp treo 13 giờ trên M5. Chờ khoá quá 60 giây, một câu quá 5 phút hay một ca quá 15
+// phút thì ca ĐỎ có tên, không treo lượt chấm.
+const TRAN_CA_MS = 15 * 60_000;
+const TRAN_KET_NOI = { lock_timeout: 60_000, statement_timeout: 5 * 60_000 };
+const test = (ten, fn) => testGoc(ten, { timeout: TRAN_CA_MS }, fn);
+
 let c;
 before(async () => {
-  c = new pg.Client({ connectionString: DB_URL });
+  c = new pg.Client({ connectionString: DB_URL, ...TRAN_KET_NOI });
   await c.connect();
 });
 after(async () => { await c?.end(); });
@@ -345,24 +351,28 @@ test("GCQ2 Review Focus 2: tin hai bài thuộc thẻ A (bật) và B (không) �
   });
 });
 
-test("GCQ2 Review Focus 4: lượt khác giữ khoá tư vấn → bỏ lượt, không rút, không chèn", async () => {
+// Kết nối k phải lấy khoá TRƯỚC khi c chạy bước ghi lần nào: khoá của c là khoá giao dịch, RELEASE SAVEPOINT không nhả, nên c chạy
+// bước trước rồi k mới xin thì k chờ c mãi. Vì vậy dòng sống có sẵn được cấy bằng ghiPhatBieu (băm cũ → đáng lẽ bị rút và chèn lại).
+test("GCQ2 Review Focus 4: lượt khác giữ khoá tư vấn → bỏ lượt, không rút, không chèn; đối chứng nhả khoá → rút 1, chèn 1", async () => {
   await trongGiaoDich(async () => {
     await napMig(c);
     const f = await dungFixture(c);
     await dungQuyUoc(f);
     const p = await f.bai("a", "x1", chuIm("x1"));
     await f.tin(p);
-    await buoc();
-    await ganNhan(c, f, "a", 1, "r3", { tu: 17 });
-    await doThe(c, [f.cc.a]);
-    const k = new pg.Client({ connectionString: DB_URL });
+    await ghiPhatBieu(c, p, UPI, f.toa.R2.upi, { rule_id: RULE_QU, evidence: evidenceQu(f.cc.a) });
+    const truoc = await bamPhatBieu([p]);
+    const k = new pg.Client({ connectionString: DB_URL, ...TRAN_KET_NOI });
     await k.connect();
     try {
       await k.query(`SELECT pg_advisory_lock(hashtext($1))`, [RULE_ID]);
       const l = await buoc();
       assert.match(l.ra, /bỏ lượt/);
-      assert.equal((await songQu([p])).length, 1, "GCQ2 Review Focus 4: bỏ lượt mà vẫn rút");
+      assert.equal(await bamPhatBieu([p]), truoc, "GCQ2 Review Focus 4: bỏ lượt mà vẫn rút hay chèn");
+      await k.query(`SELECT pg_advisory_unlock(hashtext($1))`, [RULE_ID]);
     } finally { await k.end(); }
+    const sau = await buoc();
+    assert.deepEqual([sau.kq?.rut, sau.kq?.chen], [1, 1], `GCQ2 Review Focus 4 đối chứng: nhả khoá mà bước không ghi\n${sau.ra}`);
   });
 });
 
