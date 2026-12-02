@@ -95,7 +95,7 @@ không chạy theo hồ sơ: E11
 - eval: E7
   run_id: minted-hang-gia-tren-trang-tin-E7-r1
   exit_code: 0
-  verifier: config:executors.ui-check
+  verifier: config:dev_server.start   # tác tử chấm lái trình duyệt trên bản dev của worktree (:3456); bản tổng hợp ghi khoá ui-check không có trong config — sửa nhãn theo tiền lệ CG7, VT0
   verified_at: 2026-12-02T02:13:35Z
   carried_from_round: 1
   # carry-forward tu round 1 — delta khong cham paths cua eval
