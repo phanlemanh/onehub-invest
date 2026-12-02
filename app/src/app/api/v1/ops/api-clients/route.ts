@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { coKhoKhach, ghiKhachApi, HANH_DONG, LoiVao } from "@/lib/khach-api";
+import { coKhoKhach, ghiKhachApi, LoiVao } from "@/lib/khach-api";
 import { kiemQuyen } from "@/lib/ops-access";
 
 export const dynamic = "force-dynamic";
+
 
 /**
  * POST /api/v1/ops/api-clients — khách API (PB16 ops-khach-api): { action, … } với action ∈ create · issue_key · rotate_key ·
@@ -12,11 +13,21 @@ export const dynamic = "force-dynamic";
  * issue_key, rotate_key — không log, không audit. Nơi chưa có bốn bảng của 141 (cloud) → 503 API_CLIENTS_NOT_SET_UP.
  */
 export async function POST(req: Request) {
+  /** Cổng quyền của từng action — gọi `kiemQuyen` với tên hành động viết thẳng để sổ bề mặt API (check-api-surface) đọc được. */
+  const CONG: Record<string, (req: Request) => ReturnType<typeof kiemQuyen>> = {
+    create: (req: Request) => kiemQuyen(req, "api_client.create"),
+    issue_key: (req: Request) => kiemQuyen(req, "api_client.issue_key"),
+    rotate_key: (req: Request) => kiemQuyen(req, "api_client.rotate_key"),
+    revoke_key: (req: Request) => kiemQuyen(req, "api_client.revoke_key"),
+    agreement: (req: Request) => kiemQuyen(req, "api_client.agreement"),
+    disable: (req: Request) => kiemQuyen(req, "api_client.disable"),
+    enable: (req: Request) => kiemQuyen(req, "api_client.enable"),
+  };
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!b || typeof b.action !== "string") return NextResponse.json({ error: "BAD_REQUEST", message: "Cần thân JSON có action." }, { status: 400 });
-  const hd = HANH_DONG[b.action];
-  if (!hd) return NextResponse.json({ error: "UNKNOWN_ACTION", message: "Thao tác không có." }, { status: 400 });
-  const q = await kiemQuyen(req, hd);
+  const cong = Object.prototype.hasOwnProperty.call(CONG, b.action) ? CONG[b.action] : undefined;
+  if (!cong) return NextResponse.json({ error: "UNKNOWN_ACTION", message: "Thao tác không có." }, { status: 400 });
+  const q = await cong(req);
   if (!q.ok) return q.res;
   if (!q.nguoi) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   if (!(await coKhoKhach())) {
