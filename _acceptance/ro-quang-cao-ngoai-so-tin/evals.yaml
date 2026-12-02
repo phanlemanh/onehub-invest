@@ -1,0 +1,79 @@
+schema_version: 1
+slug: ro-quang-cao-ngoai-so-tin
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.gt8_nhan
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs"]
+    expected: "Ma trận viết trước (mỗi nhãn + bốn ca ưu tiên), assert số ca = số phần tử; mỗi ca đúng nhãn ghim, chữ NFKC. Chiều đỏ cùng fixture: hàm nhãn tiêm với thứ tự ưu tiên đảo hoặc bỏ luật quảng cáo thì ca đỏ gọi tên ca (vd «bai-tim-co-chu-ban»)."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.gt8_audit
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-nhan-bai-audit.mjs", "_acceptance/ro-quang-cao-ngoai-so-tin/evidence/**"]
+    expected: "Thước đọc mau-gom.json, ba tệp nhãn audit 10/11 và tập quảng cáo; băm sha256 khớp evidence/audit-bam.json (ghim trước khi viết luật), lệch hay vắng thoát 2 gọi tên tệp. Trên riêng 198 bản đồng thuận: khớp ≥ 95% (ro ∪ quang-cao một lớp), mot_can bị gắn nhãn khác ≤ 3%; tập quảng cáo báo tỉ lệ riêng, không gộp ngưỡng; in bảng nhầm lẫn chỉ số đếm; dưới ngưỡng thoát 1 gọi tên ngưỡng. Chiều đỏ trong E1: hàm nhãn trả null cho mọi bài thì thước thoát 1 «DUOI NGUONG»."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.gt8_nhan
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs"]
+    expected: "runTransformZalo trên client giả với lô năm bài: chỉ bài một căn thành tin; kq.bai_ro = 1, kq.bai_quang_cao = 1; bài tìm có chữ «bán» nằm trong bai_yeu_cau; log có dòng «rổ 1 · quảng cáo 1». Chiều đỏ: tiêm nhanBai trả null thì ca đỏ «rổ thành tin»."
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.gt8_db
+    long_running: 120
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-ro-quang-cao-db.mjs", "app/src/lib/offers-public.ts", "pipeline/sql/420_price_rank.sql"]
+    expected: "Hai bản chép giống nhau của DB máy thu (db-thu --chay, chỉ DB oneinvest_*; DB chung thoát 2): nền chạy transform-zalo + 420 của main (mã main tiêm qua git show vào thư mục tạm), nhánh chạy của nhánh. Đối chứng trên nền: tin mang nhãn ro/quang-cao > 0 và tin mang nhãn tim > 0. Trên nhánh: tin S03 sống mang nhãn ro/quang-cao = 0, qua VISIBLE = 0, trong offer_price_rank = 0. In và ghi .acceptance-runs/ro-quang-cao-ngoai-so-tin/chay-thu.md (--ghi-evidence; evidence/chay-thu.md đã ký giữ nguyên — Mạnh 02/12) số chạy thử = hiệu nhánh trừ nền, tách theo ro, quang-cao, tim. Chiều đỏ: --doi-chung bỏ bước nhãn ở bản nhánh thì thước thoát 1 «CON TIN RO»."
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.gt8_db
+    long_running: 120
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/do-ro-quang-cao-db.mjs"]
+    expected: "Cùng lượt E4: tin sống ở nền mà không sống ở nhánh đều có ≥ 1 bài nguồn mang nhãn; số tin rời không nhãn = 0, khác 0 thì thoát 1 «ROI KHONG NHAN» kèm số. 20 tin mẫu ghi ra .acceptance-runs/ro-quang-cao-ngoai-so-tin/mau-roi-kho.md, không vào kho."
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.gt8_nhanh
+    layer: backend-effect
+    paths: ["pipeline/lib/nhanh-bai-s03.mjs", "pipeline/sql/600_data_flow.sql", "pipeline/scripts/nhanh-ro-quang-cao.itest.mjs", "app/tests/fixtures/data-flow-ro-quang-cao.json"]
+    expected: "Cụm DB trống (--chay-trong): bài giả mỗi nhánh qua napNhanhBai + 600 cùng phiên → days_json và dòng mốc ngày S03 mang hai khoá rổ, quảng cáo đúng số theo ngày; cờ nhánh tắt → không khoá; khối 600 sinh ra deepEqual fixture app đã commit (lệch → đỏ «FIXTURE LECH 600»). Chiều đỏ: nhánh tính bằng hàm khác nhanBaiS03 (tiêm) thì ca đỏ «NHANH LECH NHAN»."
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.gt8_app
+    paths: ["app/src/lib/data-flow-queries.ts", "app/src/components/ops/data-flow/**", "app/tests/data-flow-ro-quang-cao.test.tsx", "app/tests/fixtures/data-flow-ro-quang-cao.json"]
+    expected: "Nạp fixture do 600 sinh qua bộ đọc data-flow-queries: hai khoá được đọc; flow-sankey-data dựng nút «Rổ hàng, quảng cáo» đúng số, cả ca số 0 vẫn có nút; «Đọc được» = tin rao + Yêu cầu không đổi; khối chưa tách nhánh → không nút. Chiều đỏ: bỏ khoá khỏi BRANCH_KEYS thì ca đỏ gọi tên khoá."
+  - id: E8
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    paths: ["app/src/components/ops/data-flow/**", "app/src/lib/data-flow-queries.ts", "app/tests/fixtures/data-flow-ro-quang-cao.json", "pipeline/scripts/gt8-ui-seed.mjs"]
+    steps:
+      - "Bản chạy (chạy nền, giữ tới khi chấm xong): bash db/db-thu.sh oneinvest_suite_gt8_ui --chay-trong bash -c 'node pipeline/scripts/gt8-ui-seed.mjs && node scripts/dev-ops-account.mjs && cd app && npm run dev -- -p 3460' — cụm PostGIS dùng một lần, khối data-flow là fixture do 600 sinh. Không lên thì FAIL «bản chạy :3460 không lên». Đăng nhập /login ở http://localhost:3460 bằng email, mật khẩu trong .claude/ops-test-account.json; không in mật khẩu"
+      - "1280 px sáng: /ops/data-flow?window=all, chọn nguồn S03 nếu trang có bộ chọn → evidence/E8-step1.png; ghi tên và số của nút «Rổ hàng, quảng cáo» và nút «Đọc thành Yêu cầu» trên Sankey (đọc từ chữ trang hay chú thích nút), so với basket + ad và inquiry của sources[S03] trong app/tests/fixtures/data-flow-ro-quang-cao.json"
+      - "Rê chuột lên nút «Rổ hàng, quảng cáo» → evidence/E8-step2.png, ghi chữ gợi ý; ghi số ô «Đọc được» và so với readable + inquiry của fixture (không cộng rổ, quảng cáo)"
+      - "Vùng «Chặng theo ngày»: rê chuột lên ngày có bài → evidence/E8-step3.png, ghi số «Rổ hàng, quảng cáo» của ngày ấy trong chú thích và so với basket + ad của days[S03] trong fixture"
+      - "1280 px tối (prefers-color-scheme: dark): /ops/data-flow?window=all → evidence/E8-step4.png; ghi nút và chú giải «Rổ hàng, quảng cáo» đọc được"
+    expected: "Mở /ops/data-flow (đăng nhập tài khoản ops thử) trên khối data-flow do 600 sinh (fixture AC-6 nạp vào bản chép DB thử hay chế độ fixture của trang): thấy nút «Rổ hàng, quảng cáo» cạnh «Đọc thành Yêu cầu» mang số khớp khối; số theo ngày hiện cùng chỗ Yêu cầu; ảnh chụp sáng/tối."
+  - id: E9
+    criterion: AC-8
+    executor: judgment
+    inputs: ["_acceptance/ro-quang-cao-ngoai-so-tin/ap.md", "_acceptance/ro-quang-cao-ngoai-so-tin/evidence/chay-thu.md"]
+    question: "Tệp ap.md có đủ năm thứ (lệnh áp từ main, số chạy thử khớp chay-thu.md, sao lưu trước, cách lùi làm tin nghỉ sống lại, lệnh kiểm sau) và nêu ô màn tin S03 công khai trước → sau cùng «Rổ hàng, quảng cáo» trên /ops/data-flow không?"
+    expected: "PASS khi đủ năm thứ và số khớp chay-thu.md; thiếu một thứ là FAIL."
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.gt8_hoi_quy
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/scripts/**", "pipeline/tests/**"]
+    expected: "git diff với gốc cắt nhánh trên các tệp test S03 cũ: không dòng assert cũ nào bị xoá; node --test các tệp ấy thoát 0. Chiều đỏ: xoá một dòng assert cũ thì lệnh thoát 1 in dòng."
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/nhanh-bai-s03.mjs", "pipeline/sql/600_data_flow.sql", "pipeline/test-nua.json", "scripts/ci-bo-qua.json"]
+    expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua (gồm tệp đối chiếu SLT-DC transform-zalo-loai-tin-doi-chieu.test.mjs) chạy trên bản chép DB máy thu, `ℹ fail 0`. Eval trùng lệnh suite để lượt chấm được chờ long_running (S4 r1 BLOCKED vì quá trần 30′; GS phán 01/12)."
