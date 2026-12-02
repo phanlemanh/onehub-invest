@@ -105,6 +105,9 @@ export const CLOUD_ALLOW = {
     "price_tier", "district_raw", "seller_phone_hash", "seller_ref", "bait_gap_pct",
     "property_type", "street_raw", "block_raw", "floor_raw", "bathrooms",
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
+    // CG12 huong-view-noi-that (156): bốn cột lọc /ops/deals — giá trị là mã trục, không mang tên nguồn; bằng chứng (field_provenance)
+    // ở lại máy. Cloud chưa có cột (chưa áp tệp catch-up 2026-12-02-huong-view) thì sync bỏ cột kèm một dòng «lệch schema».
+    "direction_faces", "furnished", "legal_status", "view",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -115,6 +118,13 @@ export const CLOUD_ALLOW = {
     "confidence", "n_sources", "stable_key",
   ],
 };
+// Cột KHÔNG BAO GIỜ lên cloud dù ai thêm vào CLOUD_ALLOW: xuất xứ phân xử trỏ phát biểu, trích chữ bài, quy tắc nguồn (CG12 AC-7).
+export const COT_CAM_CLOUD = { sale_offers: ["field_provenance"] };
+/** Cột cấm đang nằm trong danh sách cho phép, dạng «bảng.cột» — rỗng là sạch. */
+export function cotCamTrongAllow(allow = CLOUD_ALLOW) {
+  return Object.entries(COT_CAM_CLOUD).flatMap(([t, cam]) => cam.filter((c) => (allow[t] ?? []).includes(c)).map((c) => `${t}.${c}`));
+}
+if (cotCamTrongAllow().length) throw new Error(`CLOUD_ALLOW chứa cột cấm lên cloud: ${cotCamTrongAllow().join(",")}`);
 for (const [t, allow] of Object.entries(CLOUD_ALLOW)) {
   const both = allow.filter((c) => [...(PII_EXCLUDE[t] ?? []), ...(SOURCE_EXCLUDE[t] ?? [])].includes(c));
   if (both.length) throw new Error(`CLOUD_ALLOW giao danh sách loại ở ${t}: ${both.join(",")}`);
