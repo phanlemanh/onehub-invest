@@ -1,0 +1,184 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồ sơ · quy-uoc-nhom-do-theo-nhom</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--bd:#e6e4de;--ink:#1f1f1d;--mut:#6c6a64;--hint:#9a988f}
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:30px 0 10px;letter-spacing:.02em}
+.sub{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.pass{background:#E1F5EE;color:#085041}.pend{background:#FAEEDA;color:#633806}.rej{background:#FAECE7;color:#712B13}.neutral{background:#f1efe8;color:#444441}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.meta b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600;font-size:12px}
+td a{color:#185FA5;text-decoration:none}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.eval{scroll-margin-top:14px}.eval h3{font-size:14px;margin:0 0 4px}.eval .crit{font-size:13px;color:var(--mut);margin:0 0 8px}
+pre.out{background:#1f1f1d;color:#e8e6df;border-radius:8px;padding:11px 13px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0}
+.kv{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.kv b{color:var(--ink)}
+.shot img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}
+.slide{position:relative}.slide .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s}.slide .frame:first-child{position:relative}.slide .frame.on{opacity:1}
+.slidebar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.btn{font-size:12px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer}
+.ov{background:#FAEEDA;color:#633806;border-radius:7px;padding:6px 10px;font-size:12px;display:inline-block}
+.ovok{background:#E1F5EE;color:#085041}
+.note{font-size:13px;color:var(--mut)}.flag{font-size:13px;border-radius:8px;padding:8px 11px;margin:6px 0}
+.fred{background:#FAECE7;color:#712B13}.fok{background:#E1F5EE;color:#085041}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--bd);font-size:12px;color:var(--hint)}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0;font-size:14px}ul.ck input{margin-right:8px}
+.tl{border-left:2px solid var(--bd);padding-left:14px;margin:0}.tl li{font-size:13px;margin:0 0 6px;list-style:none}
+.dai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.o{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.o .hoi{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:.02em}
+.o .tra{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vang{color:var(--hint);font-style:italic}
+.chu-kho{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}.chu-kho b{color:var(--ink)}
+details.muc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:0 14px}
+details.muc>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+details.muc[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+details.muc .noi{padding:0 0 12px;font-size:13px}
+.loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
+.tl li[hidden]{display:none}
+@media (max-width:720px){.dai{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Mỗi nhóm S03 có một quy ước viết theo khuôn (bí danh toà, cách ghi giá số trơn, che tầng, ngoại lệ), có phiên bản, được chạy thử không ghi trên nhãn người tách bài chữ nêu và chữ im, và mỗi trường của nhóm chỉ bật khi đạt ngưỡng; sửa quy ước là phiên bản mới, phải đo lại mới bật</h1><div class="sub">Trang hồ sơ · <span class="mono">quy-uoc-nhom-do-theo-nhom</span> · tier T3</div>
+<section class="dai" aria-label="Hồ sơ trong một phút"><div class="o" data-o="da_giao" data-nguon="contract.md"><div class="hoi">Đã giao gì</div><div class="tra">Mỗi nhóm S03 có một quy ước viết theo khuôn (bí danh toà, cách ghi giá số trơn, che tầng, ngoại lệ), có phiên bản, được chạy thử không ghi trên nhãn người tách bài chữ nêu và chữ im, và mỗi trường của nhóm chỉ bật khi đạt ngưỡng; sửa quy ước là phiên bản mới, phải đo lại mới bật</div></div><div class="o" data-o="vi_sao" data-nguon="opportunity.md"><div class="hoi">Vì sao</div><div class="tra">Mỗi nhóm S03 có một quy ước chuẩn hoá theo khuôn (dự án mặc định, bí danh phân khu và toà, cách viết giá, che tầng, ngoại lệ), có phiên bản, được chạy thử không ghi trên nhãn người và chỉ bật khi đạt ngưỡng của nhóm đó</div></div><div class="o" data-o="trang_thai" data-nguon="contract.md"><div class="hoi">Trạng thái</div><div class="tra">Đang làm</div></div><div class="o" data-o="ngay" data-nguon="contract.md"><div class="hoi">Ngày</div><div class="tra">2026-12-01</div></div><div class="o" data-o="production" data-nguon="decisions.jsonl"><div class="hoi">Đã lên production chưa</div><div class="tra">chưa ghi quan sát production</div></div><div class="o" data-o="do_gi" data-nguon="opportunity.md"><div class="hoi">Sẽ đo gì, khi nào</div><div class="tra">[đề xuất] trên bản chép dữ liệu thật, quy ước viết của nhóm có làm đúng thêm toà hay giá ở đủ nhóm để GCQ2 có đầu vào không, mà không làm hỏng bài bộ đọc đã đọc đúng? — hạn [đề xuất] một vòng S1–S4 sau khi PL18 gộp; gắn thêm mẫu ngoài timebox, là việc của người gắn nhãn.</div></div><div class="o" data-o="ket_qua" data-nguon="uat-session.md"><div class="hoi">Kết quả</div><div class="tra">chưa đo</div></div><div class="o" data-o="chua_lam" data-nguon="contract.md"><div class="hoi">Chưa làm gì</div><div class="tra">6 mục để ngoài phạm vi · 7 giới hạn đã biết</div></div><div class="o" data-o="ai_quyet" data-nguon="contract.md"><div class="hoi">Ai quyết</div><div class="tra">Cổng Đáng: Mạnh · Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</div></div></section>
+<div class="chu-kho" data-chu-kho><span data-k="tieu_chi">Tiêu chí <b>9</b></span><span data-k="phep_do">Phép đo <b>9</b></span><span data-k="luot_cham">Lượt chấm <b>0</b></span><span data-k="token">Token <b>0</b></span><span data-k="quyet_dinh_may">Quyết định máy <b>18</b></span><span data-k="quyet_dinh_nguoi">người <b>5</b></span><span data-k="ma">Mã <b>7a70104</b></span></div>
+<details class="muc" id="vi-sao"><summary>Vì sao làm</summary><div class="noi"><p>Mỗi nhóm S03 có một quy ước chuẩn hoá theo khuôn (dự án mặc định, bí danh phân khu và toà, cách viết giá, che tầng, ngoại lệ), có phiên bản, được chạy thử không ghi trên nhãn người và chỉ bật khi đạt ngưỡng của nhóm đó</p></div></details>
+<details class="muc" id="da-hua"><summary>Đã hứa</summary><div class="noi"><ol class="hua"><li data-ac="AC-1"><b>AC-1</b> — Given ma trận tệp viết trước, mỗi ô một tệp: hợp lệ; `card_code` không có thẻ đã duyệt; `bi_danh_toa.toa` không phải</li><li data-ac="AC-2"><b>AC-2</b> — Given DB của riêng lượt áp chuỗi migration của nhánh và một tệp hai nhóm,</li><li data-ac="AC-3"><b>AC-3</b> — Given ma trận bài viết trước cho hàm thuần `apQuyUoc`, mỗi ô một bài:</li><li data-ac="AC-4"><b>AC-4</b> — Given DB của riêng lượt có nhãn người cho hai nhóm (fixture: bài chữ nêu đúng, chữ nêu mà quy ước làm sai, chữ im quy</li><li data-ac="AC-5"><b>AC-5</b> — Given ma trận biên viết trước trên một (nhóm × trường), mỗi ô một số bài quy ước đổi / đúng: 29/30; 28/30; 16/16;</li><li data-ac="AC-6"><b>AC-6</b> — Given nhóm A phiên bản 1 đã đo, trường toà `dat`,</li><li data-ac="AC-7"><b>AC-7</b> — Given DB của riêng lượt có hai nhóm có thẻ địa chỉ đã duyệt, bài của nhóm chứa mã toà danh bạ viết tắt và giá số trơn,</li><li data-ac="AC-8"><b>AC-8</b> — Sẽ KHÔNG ghi tin, phát biểu, nhãn, thẻ địa chỉ, và transform không đọc quy ước ở vòng này. Given diff của nhánh so với</li><li data-ac="AC-9"><b>AC-9</b> — Given bản chép DB máy thu (DB thử `oneinvest_&lt;…&gt;` trên M5) và tệp quy ước do lệnh nháp dựng cho mọi nhóm có thẻ đã</li></ol></div></details>
+<details class="muc" id="thiet-ke"><summary>Thiết kế</summary><div class="noi"><p class="mono" data-design-doc>_acceptance/quy-uoc-nhom-do-theo-nhom/design.md</p></div></details>
+<details class="muc" id="quyet-dinh"><summary>Quyết định</summary><div class="noi"><div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả 23</button><button class="btn" data-loc="may" aria-pressed="false">Máy 18</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người 5</button></div><ol class="tl" data-dong-thoi-gian><li data-loai="may" data-id="d-20261201T112455Z-1"><b>2026-12-01</b> · Máy · approach · S1 — Đã tra tri thức: Mỗi nhóm S03 có một quy ước chuẩn hoá theo khuôn (dự án mặc định, bí danh phân khu và toà, cách viết giá, che tầng, ngoại lệ), có phiên bản, được chạy thử không ghi trên nhãn người và chỉ bật khi đạt ngưỡng của nhóm đó<div class="note">Kho đã khai tri_thuc — bước thiết kế tra trang trước khi chọn.</div></li><li data-loai="may" data-id="d-20261201T112455Z-2"><b>2026-12-01</b> · Máy · approach · S1 — Hỏi-1: lưu quy ước ở bảng mới có phiên bản và lịch sử (khuôn thẻ địa chỉ nhóm 108), một migration mới nên hạng thành T3 thay vì T2 của lộ trình.<div class="note">GCQ2 cần đọc quy ước đã bật trong lượt đêm từ DB; bảng 108 đã chạy cùng khuôn version + lịch sử (design §3 D1).</div></li><li data-loai="may" data-id="d-20261201T112455Z-3"><b>2026-12-01</b> · Máy · approach · S1 — Hỏi-2: mỗi (nhóm × trường) bật khi cận dưới Wilson 95% trên bài quy ước đổi ≥ 0,80 (≥ 29/30 đúng) và không làm sai bài chữ nêu nào bộ đọc đã đúng.<div class="note">Lộ trình để ngưỡng chốt ở Cổng Phạm vi; đếm DB 01/12: chỉ 4 nhóm có ≥ 30 nhãn toà, 1 nhóm ≥ 73 (design §2).</div></li><li data-loai="may" data-id="d-20261201T112455Z-4"><b>2026-12-01</b> · Máy · approach · S1 — Bật theo từng (nhóm × trường) toà, giá, tầng, không bật cả nhóm một khối.<div class="note">Nhãn tầng chỉ 20/420 bài, nhóm nhiều nhất 2 — đòi đủ ba trường thì không nhóm nào bật (design §3 D4).</div></li><li data-loai="may" data-id="d-20261201T112455Z-5"><b>2026-12-01</b> · Máy · approach · S1 — Chữ nêu / chữ im xác định bằng bộ đọc (không quy ước) có đọc ra trường đó hay không, không bằng căn cứ của nhãn.<div class="note">306/402 nhãn toà có căn cứ khác chữ bài hoặc để trống, nên căn cứ nhãn không tách được hai lớp (design §3 D5).</div></li><li data-loai="may" data-id="d-20261201T112455Z-6"><b>2026-12-01</b> · Máy · approach · S1 — Chữ bài thắng quy ước: ở bài chữ nêu, quy ước chỉ chuẩn hoá cách viết, không đè giá trị khác.<div class="note">ROADMAP §3 mục 51 chốt thẻ nhóm là mặc định và chữ bài nêu rõ dự án khác thì chữ bài thắng; vòng này áp cùng thứ tự cho toà, giá, tầng.</div></li><li data-loai="may" data-id="d-20261201T112455Z-7"><b>2026-12-01</b> · Máy · approach · S1 — Nháp quy ước do máy đếm từ bài của nhóm và danh bạ toà của dự án thẻ, không gọi model ở vòng này; tệp ghi research-local, người duyệt.<div class="note">Lý do người gắn ở GC0 trống (eval_label_cases.note 0 dòng); lộ trình: «Nháp do máy viết, người duyệt; tệp ở research-local».</div></li><li data-loai="may" data-id="d-20261201T112455Z-8"><b>2026-12-01</b> · Máy · approach · S1 — Phiên bản mới đưa mọi trường của nhóm về chưa đo; không trường nào bật tới khi đo lại.<div class="note">Điều kiện xong của hàng: «sửa quy ước thành phiên bản mới, phải đo lại mới bật».</div></li><li data-loai="may" data-id="d-20261201T112455Z-9"><b>2026-12-01</b> · Máy · descope · S1 — bỏ đặc-tả-UX — hàng không chạm giao diện; màn quy ước là ON20.<div class="note">Surfaces của hợp đồng là db, pipeline; kết quả đo ở dòng lệnh và dq_check_results.</div></li><li data-loai="may" data-id="d-20261201T112455Z-10"><b>2026-12-01</b> · Máy · descope · S1 — KHÔNG làm mã căn theo nhóm và model gợi ý bí danh ở vòng này.<div class="note">Nhãn mã căn 8/370 — không đo được; model gợi ý không bắt buộc theo lộ trình.</div></li><li data-loai="may" data-id="d-20261201T112901Z-11"><b>2026-12-01</b> · Máy · approach · S1 — Hỏi-2 (sửa sau phản biện): mỗi (nhóm × trường) bật khi cận dưới Wilson 95% trên bài quy ước đổi ≥ 0,80, không đặt cỡ mẫu riêng (tối thiểu ngầm 16/16), và không làm sai bài chữ nêu nào bộ đọc đã đúng.<div class="note">Đếm trên nhãn thật 01/12 (design §2): cận trên bài quy ước có thể đổi chỉ TN-012 39 ở toà, không nhóm nào tới 30 ở giá — cỡ mẫu 30 làm GCQ2 gần như không có đầu vào.</div></li><li data-loai="may" data-id="d-20261201T112901Z-12"><b>2026-12-01</b> · Máy · approach · S1 — Báo ba lớp bài theo bộ đọc: chữ nêu (bộ đọc đọc ra), chữ viết riêng (bộ đọc rỗng, giá trị nhãn có trong chữ), chữ im (không có trong chữ); «bài chữ nêu» của điều kiện xong = hai lớp đầu.<div class="note">Điều kiện xong đòi «tách bài chữ nêu và bài chữ im»; báo ba lớp chứa cả hai cách hiểu mà phản biện nêu, không phải chọn (design §3 D5).</div></li><li data-loai="may" data-id="d-20261201T112901Z-13"><b>2026-12-01</b> · Máy · approach · S1 — Hỏi-3: ở bài chữ nêu, chữ bài thắng quy ước — quy ước chỉ chuẩn hoá cách viết (bí danh → mã danh bạ, số trơn → đơn vị), không đè giá trị bộ đọc đọc ra.<div class="note">ROADMAP §3 mục 51 chỉ quyết cho dự án («chữ bài nêu rõ dự án khác thì chữ bài thắng»); với toà và giá đây là đánh đổi chưa ai ký (phản biện P0).</div></li><li data-loai="may" data-id="d-20261201T112901Z-14"><b>2026-12-01</b> · Máy · approach · S1 — Thẻ địa chỉ 0 dự án không nhận bí danh toà; thẻ nhiều dự án kiểm toà đích trên hợp các dự án của thẻ.<div class="note">Đếm 01/12: thẻ đã duyệt 0/1/2/3 dự án = 5/32/4/2; toà đích không có dự án để kiểm thì không kiểm được (design §3 D11).</div></li><li data-loai="may" data-id="d-20261201T112901Z-15"><b>2026-12-01</b> · Máy · approach · S1 — Lát gắn nhãn quy-uoc-nhom đi qua câu chèn eval_label_items sẵn có của label-sample.mjs; diff của vòng không thêm câu ghi nào vào năm bảng.<div class="note">AC-7 rút mẫu mà AC-8 cấm ghi nhãn — hai lời hứa chỉ khớp khi lát mới không thêm câu ghi (phản biện P1, design §3 D12).</div></li><li data-loai="may" data-id="d-20261201T113051Z-16"><b>2026-12-01</b> · Máy · approach · S1 — Hỏi-1: lưu quy ước ở bảng mới có phiên bản và lịch sử (khuôn thẻ địa chỉ nhóm 108). Hạng đi theo câu trả lời: lối này là T3, thêm Cổng 1.5 và số migration giám sát cấp ở S3; lối tệp giữ T2.<div class="note">GCQ2 cần đọc quy ước đã bật trong lượt đêm từ DB; bảng 108 đã chạy cùng khuôn; giám sát phán 01/12 hạng theo lựa chọn của anh ở thẻ (design §3 D1).</div></li><li data-loai="nguoi" data-id="d-20261201T125013Z-17"><b>2026-12-01</b> · Người (Mạnh) · approach · gate1 — Mạnh duyệt Cổng Đáng (làm) và Cổng Phạm vi theo khuyến nghị cả ba câu: ngưỡng Wilson ≥ 0,80 không cỡ mẫu riêng kèm rào không làm sai chữ nêu; chữ bài thắng quy ước; lưu ở bảng mới nên hạng T3 (Cổng 1.5, migration giám sát cấp). Nhận ca đỏ nền chep-db-sang-m5 là lỗi có từ trước.<div class="note">người chọn ở Cổng Phạm vi: /acceptance-gate:approve quy-uoc-nhom-do-theo-nhom duyệt</div></li><li data-loai="nguoi" data-id="d-20261201T125013Z-18"><b>2026-12-01</b> · Người · seal · gate1 — </li><li data-loai="may" data-id="d-20261201T131741Z-19"><b>2026-12-01</b> · Máy · approach · S2 — Kế hoạch bảy task, migration 152 (giám sát cấp); trường tầng luôn «thiếu mẫu» ở vòng này vì nhãn tầng là số, không có nhãn dải và chưa có biên dải.<div class="note">Đếm 01/12: 20/420 nhãn tầng, toàn số; FLOOR_BAND (lower/middle/upper) không có biên số trong kho.</div></li><li data-loai="nguoi" data-id="d-20261201T132936Z-20"><b>2026-12-01</b> · Người (Mạnh) · approach · S2 — Mạnh duyệt Cổng 1.5: kế hoạch bảy task docs/superpowers/plans/2026-12-01-quy-uoc-nhom-do-theo-nhom.md, migration 152, chạy tuần tự; viết mã sau khi PL18 gộp.<div class="note">người duyệt ở Cổng 1.5: «duyệt kế hoạch» (01/12).</div></li><li data-loai="nguoi" data-id="d-20261202T032422Z-21"><b>2026-12-02</b> · Người (GS (giám sát đợt dot0-cam-mau)) · revisit · S3 — GS gỡ phụ thuộc PL18 cho mã GCQ1 (02/12), đo trên CACH_DOC.parser; PL18 đổi bộ đọc thì đo lại theo cơ chế phiên bản — đây là đổi thứ tự so với kế hoạch Mạnh duyệt ở Cổng 1.5 (dòng «Viết mã sau khi PL18 gộp»), không đổi tiêu chí hay lời AC.<div class="note">PL18 e1-e2-theo-lop không có mã và không phiên làm từ 05/11; giữ phụ thuộc thì MS3 (09/12) trượt chắc; phiên bản mới đưa mọi trường về chua_do nên bộ đọc đổi buộc đo lại (AC-6).</div></li><li data-loai="may" data-id="d-20261202T034643Z-22"><b>2026-12-02</b> · Máy · fix · S3 — Ba chỗ đổi so với kế hoạch khi viết mã, không đổi lời AC: toà đích của bí danh so theo tên toà danh bạ đã chuẩn hoá (không theo building_key); lát mẫu ghi mỗi thẻ một lát quy-uoc-nhom-&lt;mã thẻ&gt;; bộ rà ranh giới không quét tệp test và fixture (chúng chèn thẻ, nhãn trong ROLLBACK), mã chạy vẫn không ngoại lệ.<div class="note">Nhãn người lưu toà dạng chữ như «s1.05» chứ không khoá bld_ (AC-1, AC-4); layMauTheoNhom chỉ ghi khi lát rỗng nên lát chung chỉ nhận thẻ đầu (AC-7); fixture buộc ghi bảng cấm nên quét nó làm luật luôn đỏ (AC-8).</div></li><li data-loai="nguoi" data-id="d-20261202T083500Z-23"><b>2026-12-02</b> · Người (GS) · fix · S4-r1 — GS phán 02/12: E8 đếm tên mới theo tệp so với merge-base; tên có sẵn trên main là nợ riêng.<div class="note">S4 r1 @14dbcaf1a REJECT chỉ E8 (ten_nguon=18): 1 dòng mã viết tên kênh, đã sửa sang mã S03; 17 dòng ở LO-TRINH.html sinh lại từ lo-trinh.json của main, CI product-map --check buộc sinh lại nên không thể về 0. Bộ rà nay đếm số lần mỗi tên theo tệp (sau − trước, phần tăng); đối chứng: cấy tên mới đỏ, bản chép lại xanh.</div></li></ol></div></details>
+<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">
+<div class="card" style="margin-top:12px"><span class="badge pass">PASS</span>
+<div class="meta"><span>Verified by: <b>phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow)</b></span><span>Human signoff: <b>CHƯA ký</b></span><span>enforcement: <b>strict</b></span></div></div>
+<h2>Các eval</h2><div class="card" style="padding:4px 8px"><table><thead><tr><th>Eval</th><th>Tiêu chí</th><th>Loại</th><th>Verdict</th><th>run_id</th><th>verified_at</th></tr></thead><tbody>
+<tr><td><a href="#E1">E1</a></td><td>AC-1</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E1-r2</td><td class="mono">2026-12-02T10:28:20Z</td></tr>
+<tr><td><a href="#E2">E2</a></td><td>AC-2</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E2-r2</td><td class="mono">2026-12-02T10:28:20Z</td></tr>
+<tr><td><a href="#E3">E3</a></td><td>AC-3</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E3-r2</td><td class="mono">2026-12-02T10:41:13Z</td></tr>
+<tr><td><a href="#E4">E4</a></td><td>AC-4</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E4-r2</td><td class="mono">2026-12-02T10:28:20Z</td></tr>
+<tr><td><a href="#E5">E5</a></td><td>AC-5</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E5-r2</td><td class="mono">2026-12-02T10:41:13Z</td></tr>
+<tr><td><a href="#E6">E6</a></td><td>AC-6</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E6-r2</td><td class="mono">2026-12-02T10:28:20Z</td></tr>
+<tr><td><a href="#E7">E7</a></td><td>AC-7</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E7-r2</td><td class="mono">2026-12-02T10:28:20Z</td></tr>
+<tr><td><a href="#E8">E8</a></td><td>AC-8</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E8-r2</td><td class="mono">2026-12-02T10:41:13Z</td></tr>
+<tr><td><a href="#E9">E9</a></td><td>AC-9</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-quy-uoc-nhom-do-theo-nhom-E9-r2</td><td class="mono">2026-12-02T10:41:16Z</td></tr>
+</tbody></table></div>
+<h2>Chi tiết từng eval</h2>
+<div class="card eval" id="E1"><h3><span class="badge pass">PASS</span> &nbsp;E1 · script</h3><p class="crit">AC-1: Given ma trận tệp viết trước, mỗi ô một tệp: hợp lệ; `card_code` không có thẻ đã duyệt; `bi_danh_toa.toa` không phải</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E1-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_db</b></span><span>verified_at <b>2026-12-02T10:28:20Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76450.729459</pre>
+</div>
+<div class="card eval" id="E2"><h3><span class="badge pass">PASS</span> &nbsp;E2 · script</h3><p class="crit">AC-2: Given DB của riêng lượt áp chuỗi migration của nhánh và một tệp hai nhóm,</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E2-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_db</b></span><span>verified_at <b>2026-12-02T10:28:20Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76450.729459</pre>
+</div>
+<div class="card eval" id="E3"><h3><span class="badge pass">PASS</span> &nbsp;E3 · test</h3><p class="crit">AC-3: Given ma trận bài viết trước cho hàm thuần `apQuyUoc`, mỗi ô một bài:</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E3-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_test</b></span><span>verified_at <b>2026-12-02T10:41:13Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.222875</pre>
+</div>
+<div class="card eval" id="E4"><h3><span class="badge pass">PASS</span> &nbsp;E4 · script</h3><p class="crit">AC-4: Given DB của riêng lượt có nhãn người cho hai nhóm (fixture: bài chữ nêu đúng, chữ nêu mà quy ước làm sai, chữ im quy</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E4-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_db</b></span><span>verified_at <b>2026-12-02T10:28:20Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76450.729459</pre>
+</div>
+<div class="card eval" id="E5"><h3><span class="badge pass">PASS</span> &nbsp;E5 · test</h3><p class="crit">AC-5: Given ma trận biên viết trước trên một (nhóm × trường), mỗi ô một số bài quy ước đổi / đúng: 29/30; 28/30; 16/16;</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E5-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_test</b></span><span>verified_at <b>2026-12-02T10:41:13Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.222875</pre>
+</div>
+<div class="card eval" id="E6"><h3><span class="badge pass">PASS</span> &nbsp;E6 · script</h3><p class="crit">AC-6: Given nhóm A phiên bản 1 đã đo, trường toà `dat`,</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E6-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_db</b></span><span>verified_at <b>2026-12-02T10:28:20Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76450.729459</pre>
+</div>
+<div class="card eval" id="E7"><h3><span class="badge pass">PASS</span> &nbsp;E7 · script</h3><p class="crit">AC-7: Given DB của riêng lượt có hai nhóm có thẻ địa chỉ đã duyệt, bài của nhóm chứa mã toà danh bạ viết tắt và giá số trơn,</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E7-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_db</b></span><span>verified_at <b>2026-12-02T10:28:20Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76450.729459</pre>
+</div>
+<div class="card eval" id="E8"><h3><span class="badge pass">PASS</span> &nbsp;E8 · script</h3><p class="crit">AC-8: Sẽ KHÔNG ghi tin, phát biểu, nhãn, thẻ địa chỉ, và transform không đọc quy ước ở vòng này. Given diff của nhánh so với</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E8-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_ranh</b></span><span>verified_at <b>2026-12-02T10:41:13Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">doi-chung tep_cam: ghi_bang_cam=0 tep_cam=1 ten_nguon=0 → đỏ tep_cam
+doi-chung ten_nguon: ghi_bang_cam=0 tep_cam=0 ten_nguon=1 → đỏ ten_nguon
+doi-chung chep_lai: ghi_bang_cam=0 tep_cam=0 ten_nguon=0 → xanh
+KẾT: đối chứng đỏ đúng cả ba luật, bản chép lại xanh
+ghi_bang_cam=0
+tep_cam=0
+ten_nguon=0
+KẾT: trong ranh giới</pre>
+</div>
+<div class="card eval" id="E9"><h3><span class="badge pass">PASS</span> &nbsp;E9 · script</h3><p class="crit">AC-9: Given bản chép DB máy thu (DB thử `oneinvest_&lt;…&gt;` trên M5) và tệp quy ước do lệnh nháp dựng cho mọi nhóm có thẻ đã</p>
+<div class="kv"><span>run_id <b>m5-quy-uoc-nhom-do-theo-nhom-E9-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.gcq1_do</b></span><span>verified_at <b>2026-12-02T10:41:16Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">TN-046 v1 building thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
+TN-046 v1 price thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
+TN-046 v1 floor thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (chua-co-bien-dai)
+TN-048 v1 building thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
+TN-048 v1 price thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
+TN-048 v1 floor thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (chua-co-bien-dai)
+thẻ đã duyệt 43 (bằng đếm độc lập) · thẻ 0 dự án bỏ bí danh toà 5 · hai lượt cùng số · năm bảng không đổi
+o: dat=1 duoi_nguong=2 thieu_mau=126</pre>
+</div>
+<h2>Eval không phân biệt (Analyst)</h2><div class="flag fred">E8 (vòng 1 đỏ) nay xanh: `--doi-chung` đỏ đúng cả ba luật và bản «chép lại» xanh; `--base origin/main` cho `ghi_bang_cam=0 tep_cam=0
+ten_nguon=0`. Kiểm độc lập theo DÒNG (phép đếm của vòng 1, đọc `source_registry` của M5, không in tên; `11b-dem-doc-lap-theo-dong.log`)
+trên diff merge-base `eede2d776` → HEAD: chỉ còn 3 dòng khớp, cả ba ở tệp sinh `LO-TRINH.html` (S03 ×2, S02 ×1) — tên có sẵn trên main;
+0 dòng ở tệp mã. Dòng `loadStgPosts(client, &quot;&lt;tên kênh&gt;&quot;)` của `pipeline/scripts/do-quy-uoc-nhom.mjs` đã đổi sang gọi theo mã S03.
+E9 thêm một kiểm tay cho vế «DB đích không phải oneinvest_* → thoát 2» (log chính không in vế này): `GCQ1_DB=oneinvest` và
+`GCQ1_DB=khac_db` đều thoát 2 trước khi chạm DB (`12b-e9-rao-db-dich.log`). Số E9 bằng vòng 1: 43 thẻ, 5 thẻ 0 dự án bỏ bí danh toà,
+`dat=1 duoi_nguong=2 thieu_mau=126`.</div>
+<h2>Vòng verify</h2><ul class="tl"><li>Round 1 (M5, `14dbcaf1a`): suite 8/8, E1–E7, E9 xanh; E8 đỏ (`ten_nguon=18`: 1 dòng mã mới viết tên kênh S03, 17 dòng tệp sinh</li><li>`LO-TRINH.html` lệch base). REJECT, failed_evals [E8].</li><li>Round 2 (M5, `7a701044da56c09eba7cfe1408ab26f17c320843`): P1 đổi `do-quy-uoc-nhom.mjs` sang mã S03, lấy main và sinh lại tệp sinh,</li><li>bộ rà E8 đếm tên mới theo tệp (GS phán). Chạy trọn: suite 8/8 xanh, có chạy thật; E1–E9 xanh. PASS.</li></ul>
+</div></details>
+<details class="muc" id="tai-nguyen"><summary>Tài nguyên</summary><div class="noi"><table data-tai-nguyen><thead><tr><th>Khối</th><th>Tác tử</th><th>Token đầu ra</th></tr></thead><tbody></tbody></table><p class="note">0 lượt chấm · tổng 0 token</p></div></details>
+<details class="muc" id="gioi-han"><summary>Giới hạn và ngoài hợp đồng</summary><div class="noi"><ul data-gioi-han><li data-loai="ngoai">Ghi giá trị suy ra từ quy ước vào tin (phát biểu `inferred`, phân xử) — GCQ2.</li><li data-loai="ngoai">Màn xem và sửa quy ước trên Ops — ON20; vòng này chỉ dòng lệnh và `dq_check_results`.</li><li data-loai="ngoai">Dự án, phường, phân khu, bán/thuê theo nhóm — thẻ địa chỉ nhóm (TG1, TG2).</li><li data-loai="ngoai">Model gợi ý gom bí danh — nháp vòng này chỉ đếm từ bài và danh bạ.</li><li data-loai="ngoai">Mã căn theo nhóm; tầng số từ mã căn (PL36).</li><li data-loai="ngoai">Áp migration và nạp quy ước đã duyệt lên DB máy thu — sau khi gộp, theo lời áp ở Cổng Bằng chứng.</li><li data-loai="gioi-han">Lượt chấm chạy tuần tự trên M5 bằng script node (lời GS 02/12: không gọi s4-args hay Workflow từ Mac mini), nên KHÔNG có hội đồng judge và vòng soi lỗi của Workflow `acceptance-verify.js`; hồ sơ không có eval `judgment`/`ui-check`, mọi eval là `test`/`script`.</li><li data-loai="gioi-han">Vòng 2 chạy trọn (không carry-forward): vòng 1 REJECT nên không có mốc PASS để mang kết quả sang; nhánh cũng vừa lấy main vào.</li><li data-loai="gioi-han">E8 đo theo luật GS phán 02/12 (sổ quyết định GCQ1): `ten_nguon` = tên nguồn MỚI theo từng tệp so với merge-base (số lần sau − trước, phần tăng cộng dồn), nên tên có sẵn trên main mà tệp sinh chép lại không tính. Chữ `expected` của E8 trong `evals.yaml` vẫn ghi «tệp kho của vòng không chứa tên nguồn thật» — chưa sửa theo phép đo mới. Giới hạn của phép đo theo tệp: trong CÙNG một tệp, bớt một lần tên ở chỗ này và thêm một lần ở chỗ khác thì bù nhau. Kiểm độc lập ở Analyst khép lỗ đó cho lượt này.</li><li data-loai="gioi-han">Không đo baseline trên merge-base (eval của vòng là tệp mới, chạy trên code cũ không phân biệt gì).</li><li data-loai="gioi-han">Mỗi lệnh chờ tải M5 ≤ 10 trước khi chạy; tải lúc bắt đầu ghi ở từng lệnh suite.</li><li data-loai="gioi-han">(P1 thêm, theo lời GS gỡ phụ thuộc PL18 — sổ quyết định) Trạng thái quy ước (E9: `dat=1 duoi_nguong=2 thieu_mau=126`) đo trên bộ đọc `parser` TRƯỚC PL18. PL18 gộp thì bộ đọc đổi; quy ước đã bật không tự đổi, phải đo lại (`doQuyUoc`) mới bật hay tắt theo bộ đọc mới.</li><li data-loai="gioi-han">(P1 thêm) Ba chỗ lệch kế hoạch, đều đã ghi sổ ở S3: (1) `apQuyUoc` khớp toà theo TÊN chuẩn hoá, không theo `building_key` — đổi tên sang UPI là việc của GCQ2; (2) mỗi thẻ một lát mẫu (`label-sample` theo thẻ), không gom nhiều thẻ một lát; (3) bộ rà ranh giới không xét luật `ghi_bang_cam` trên tệp thước (tests/, *.test.mjs, *.itest.mjs, *-fixture.mjs) vì fixture phải chèn thẻ, nhãn trong BEGIN … ROLLBACK.</li></ul></div></details>
+<details class="muc" id="giao"><summary>Giao</summary><div class="noi"><div class="kv" data-giao><span>Mã đã chấm <b class="mono">7a701044da56c09eba7cfe1408ab26f17c320843</b></span><span>Ngày ký <b>—</b></span><span>Cổng Đáng: Mạnh · Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</span><span data-pr>chưa gộp</span></div><p class="note">chưa ghi quan sát production</p></div></details>
+<details class="muc" id="gia-tri"><summary>Giá trị</summary><div class="noi"><ul data-gia-tri-nguong><li data-nguong>Câu hỏi phép đo trả lời: [đề xuất] trên bản chép dữ liệu thật, quy ước viết của nhóm có làm đúng thêm toà hay giá ở đủ nhóm để GCQ2 có đầu vào không, mà không làm hỏng bài bộ đọc đã đọc đúng? — <b>chưa đo</b></li><li data-nguong>Kết quả nào là SỐNG: [đề xuất] chạy thử không đổi năm bảng dữ liệu; ít nhất 2 (nhóm × trường) đạt ngưỡng chốt ở Cổng Phạm vi trong 4 nhóm có ≥ 30 nhãn toà (TN-010, TN-011, TN-012, TN-026) hoặc 4 nhóm có ≥ 30 nhãn giá; 0 ô bật mà làm sai bài chữ nêu. — <b>chưa đo</b></li><li data-nguong>Kết quả nào là CHẾT: [đề xuất] sau khi gắn thêm mẫu cho các nhóm lớn mà vẫn 0 (nhóm × trường) đạt ngưỡng — quy ước viết không đáng làm GCQ2; hoặc chạy thử đổi dữ liệu. — <b>chưa đo</b></li><li data-nguong>Timebox: [đề xuất] một vòng S1–S4 sau khi PL18 gộp; gắn thêm mẫu ngoài timebox, là việc của người gắn nhãn. — <b>chưa đo</b></li></ul></div></details>
+<div class="foot">Trang trình bày · KHÔNG quyết — <span class="mono">evidence-report.md</span> + hook là nguồn-sự-thật. Sinh từ run đã verify; ảnh/output gắn run_id.</div>
+<script>
+document.querySelectorAll('[data-loc]').forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-loc');document.querySelectorAll('[data-loc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('[data-dong-thoi-gian] li').forEach(function(li){li.hidden=!(v==='tat-ca'||li.getAttribute('data-loai')===v);});});});
+document.querySelectorAll('.slide').forEach(function(s){var fr=s.querySelectorAll('.frame');if(fr.length<2)return;var i=0;fr[0].classList.add('on');var adv=function(){fr[i].classList.remove('on');i=(i+1)%fr.length;fr[i].classList.add('on');};s._t=setInterval(adv,1600);var bar=s.nextElementSibling,b=bar?bar.querySelector('[data-toggle]'):null;if(b)b.addEventListener('click',function(){if(s._t){clearInterval(s._t);s._t=null;b.textContent='▶ Chạy';}else{s._t=setInterval(adv,1600);b.textContent='⏸ Tạm dừng';}});});
+</script>
+</div></body></html>
