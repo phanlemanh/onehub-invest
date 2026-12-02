@@ -26,7 +26,16 @@ Vì sao: Mục 63 quyết định 2 (sửa hành vi dưới ngưỡng nhóm A c�
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên dữ liệu máy thu: số tin S03 đang hiển thị có toà hoặc phân khu trên trang tin tăng từ số tin đã gắn được nút lên thêm số tin có chữ toà đọc từ bài, báo số trước và sau; giá trị nguyên văn chỉ lấy từ ô đọc gộp có căn cứ là chữ bài, câu trích có thật trong bài và chữ toà hoặc phân khu nằm ngay trong câu trích; cấy một ô có trích thật mà giá trị khác câu trích thì không hiện; tin mang giá trị nguyên văn không vào nhóm so sánh giá theo toà và không tạo liên kết nút; tin đã gắn nút hiện tên Danh bạ, không hiện nhãn; nhãn mới có trong CONTEXT.md; chữ trên cổng không mang tên nguồn» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Trên dữ liệu máy thu: số tin S03 đang hiển thị có toà hoặc phân khu trên trang tin tăng từ số tin đã gắn được nút lên thêm số tin có chữ toà đọc từ bài, báo số trước và sau; giá trị nguyên văn chỉ lấy từ ô đọc gộp có căn cứ là chữ bài, câu trích có thật trong bài và chữ toà hoặc phân khu nằm ngay trong câu trích; cấy một ô có trích thật mà giá trị khác câu trích thì không hiện; tin mang giá trị nguyên văn không vào nhóm so sánh giá theo toà và không tạo liên kết nút; tin đã gắn nút hiện tên Danh bạ, không hiện nhãn; nhãn mới có trong CONTEXT.md; chữ trên cổng không mang tên nguồn
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên dữ liệu máy thu: số tin S03 đang hiển thị có toà hoặc phân khu trên trang tin tăng từ số tin đã gắn được nút lên thêm số tin có chữ toà đọc từ bài, báo số trước và sau; giá trị nguyên văn chỉ lấy từ ô đọc gộp có căn cứ là chữ bài, câu trích có thật trong bài và chữ toà hoặc phân khu nằm ngay trong câu trích; cấy một ô có trích thật mà giá trị khác câu trích thì không hiện; tin mang giá trị nguyên văn không vào nhóm so sánh giá theo toà và không tạo liên kết nút; tin đã gắn nút hiện tên Danh bạ, không hiện nhãn; nhãn mới có trong CONTEXT.md; chữ trên cổng không mang tên nguồn» khi hết timebox
-- Timebox: [đề xuất] 2026-12-05 (mốc Nhà đầu tư mở Invest thấy căn giá tốt cấp dự án của S03 và S06, kèm «so với N căn, thấp hơn trung vị X%» và dấu «chưa xác minh»)
+Số nền đo 02/12 trên bản chép DB máy thu ở M5 (dữ liệu tới 28/11, giao dịch chỉ đọc; `discovery/do-nen-m5.json`): 9.006 tin căn
+hộ S03; 4.906 tin đã gắn nút Danh bạ (54,5%: toà 3.337, phân khu hoặc cụm 1.569). Trong 4.100 tin chưa gắn nút, 1.508 tin có
+toà do đọc gộp ghi; 1.567 tin có toà hoặc phân khu đạt đủ ba điều kiện hiện nguyên văn (căn cứ là chữ bài, câu trích có thật
+trong bài, chữ toà hoặc phân khu nằm trong câu trích). Trần lý thuyết sau hàng: 6.473 / 9.006 = 71,9%.
+
+- Câu hỏi phép đo trả lời: trên dữ liệu máy thu, trang tin hiện toà hoặc phân khu cho thêm bao nhiêu tin S03 căn hộ, và có tin
+  nào hiện giá trị không nằm trong câu trích hay lọt vào so sánh giá theo toà không?
+- Kết quả nào là SỐNG: [đề xuất] ngày 05/12, số tin S03 căn hộ hiện toà hoặc phân khu tăng thêm ≥ 1.000 tin (từ 54,5% lên
+  ≥ 65,6% trên mẫu 28/11; đo lại trên dữ liệu ngày đo, báo số trước và sau), VÀ 0 tin hiện giá trị ngoài câu trích (ô cấy thử
+  bị chặn), 0 tin nguyên văn vào nhóm so giá theo toà hay tạo liên kết nút, 0 tin đã gắn nút mang nhãn «theo tin đăng».
+- Kết quả nào là CHẾT: [đề xuất] tăng dưới 500 tin, HOẶC có dù một tin vi phạm một trong ba điều «0 tin» ở trên.
+  Giữa hai ngưỡng thì iterate (soi vì sao ô đọc gộp không đạt điều kiện).
+- Timebox: [đề xuất] 2026-12-05 (mốc MS5a).
