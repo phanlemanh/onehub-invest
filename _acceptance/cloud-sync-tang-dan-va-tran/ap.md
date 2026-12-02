@@ -60,11 +60,12 @@ node pipeline/sync-cloud.mjs --kho --do-toc
 ```
 
 Ngưỡng: lượt trọn khô ≤ 120 s, lượt tăng dần khô ≤ 60 s. Đo trên M5 (M5.chấm-2, 02/12, sha `7264009dd`, bản chép `oneinvest_may_thu`);
-chưa đo trên Mac mini.
+Mac mini: đo một lần dưới s4, 02/12 22:20Z, sha `f7a939b7c` (mã như `7264009dd`), nhật ký `evidence/do-kho-mac-mini-0212.txt`.
 
 | Đo | Lượt trọn khô | Lượt tăng dần khô | Dòng gửi | Khoá xoá |
 |---|---:|---:|---:|---:|
 | M5, bản chép máy thu | 82,4 s | 25,4 s | 27.013 (offer_registry_link 26.076, registry_buildings 937) | 0 |
+| Mac mini, DB máy thu | 90,5 s | 28,0 s (27,0 · 28,0 · 28,4; ba lượt sạch, cloud-sync thật không chạy, tải khoảng 5) | 26.180 | 0 |
 
 Số S1 để so (01/12, thiết kế §«Nhịp đổi thật»): 16 dòng đổi trong 15′ trên ~1,15 triệu dòng; lượt hôm nay 1.069–1.694 s.
 
@@ -76,17 +77,17 @@ Trần 100 s tính từ đầu lượt tới COMMIT. Phần khô đo trên M5 kh
 | Pha | Nguồn | Ước |
 |---|---|---:|
 | catalog + gate-pre | trung vị 7,5 s + khoảng 4,6 s | 12 s |
-| read + so + che + scan | M5, đo khô | 25 s |
+| read + so + che + scan | Mac mini, đo khô, trung vị ba lượt | 28 s |
 | stage 27.013 dòng | trung vị 243,5 s chia theo số dòng | 6 s |
 | swap 27.013 dòng | khoảng 105 s chia theo số dòng | 2 s |
-| Cộng | | 45 s |
+| Cộng | | 48 s |
 
-Hai giả định chưa kiểm: thời gian gửi và tráo tỉ lệ với số dòng (dòng nhỏ hay lớn khác nhau; có phần cố định mỗi lời gọi); Mac mini đọc
-nhanh như M5 (đọc chậm gấp ba thì còn khoảng 5 s dư). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
+Hai điều chưa kiểm: thời gian gửi và tráo tỉ lệ với số dòng (dòng to nhỏ khác nhau; mỗi lời gọi có phần cố định); và thời lượng khi một
+việc nặng khác cùng đọc DB (cả ba lượt đo đều không chồng cloud-sync). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
 chứng thêm gì. Chỉ lượt thật đầu tiên trả lời được.
 
 Đo pha đọc trên Mac mini (giữ s4, phiên DB chỉ đọc, không gọi cloud; trọn một lượt, tăng dần ba lượt sạch): `node
-_acceptance/cloud-sync-tang-dan-va-tran/probes/do-kho-may-thu.mjs` — chưa chạy, số thật điền cạnh số M5 trước khi dựng thẻ.
+_acceptance/cloud-sync-tang-dan-va-tran/probes/do-kho-may-thu.mjs` — đã chạy một lần, số ở bảng trên.
 Đường lùi về lượt trọn (`CLOUD_SYNC_KIEU=tron`) đã thử trên cloud giả: ca `HT10-AC-5/doi-soat`, xanh ở vòng 5. Chưa thử trên cloud thật.
 
 ## Sao lưu trước
