@@ -9262,8 +9262,7 @@
         "DA37"
       ],
       "phu": [
-        "LC4",
-        "DA12"
+        "LC4"
       ],
       "cau_giao": "Nhà thấp tầng của S16 vào danh bạ đúng mô hình: khu chủ đầu tư công bố là phân khu, mỗi nhà nguyên căn là một toà có UPI không SubId và không trục, dãy và lô là thuộc tính của nhà; 25 «toà» cỡ khu hiện có được tách",
       "bat_khi": "Trên DB máy thu: số toà chứa căn mà nguồn khai thấp tầng từ 25 về 0; số nhà-toà thấp tầng từ 0 lên đúng lệnh đếm (trần 15.187); mọi mã căn S16 cũ còn tra được qua bí danh; 0 UPI trùng; toà và căn cao tầng không đổi; lùi được theo hồ sơ áp có sao lưu; kiểm L4 của LC3 về 0",

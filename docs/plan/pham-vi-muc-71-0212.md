@@ -88,7 +88,7 @@ Cột «Ai quyết»: GS là phiên giám sát (cắt, xếp, sửa lời). «C�
 
 | Mã | Mục chờ | Thay đổi | Hạng · cỡ | Mốc | Đứng trên | Ai quyết |
 |---|---|---|---|---|---|---|
-| `LC4` | **DA12** | Mở thành hàng mã `DA12`, đợt này, `phu: LC4, DA12`, với lời mới là dòng `LC4`. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Phần «lô S08» của lời cũ chuyển sang `LC6`. Slug đề xuất `thap-tang-moi-nha-mot-toa` | T3 · 11–12 (migration, ghi lớn trên DB máy thu; không tách vì toà mới và việc cho nghỉ 25 toà cũ phải cùng một lượt, nếu không sẽ có nhà trùng) | ngay sau MS3, theo câu 2 của mục 71 | LC1 + LC2, DA33, DA37 (đã giao) | GS mở. Cổng Phạm vi (Mạnh): field cho dãy, lô; cách tách. Cổng 1.5 vì T3. Cổng Bằng chứng kèm lời áp |
+| `LC4` | **DA12** | Mở thành hàng mã `DA12`, đợt này, `phu: LC4`, với lời mới là dòng `LC4`. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Phần «lô S08» của lời cũ chuyển sang `LC6`. Slug đề xuất `thap-tang-moi-nha-mot-toa` | T3 · 11–12 (migration, ghi lớn trên DB máy thu; không tách vì toà mới và việc cho nghỉ 25 toà cũ phải cùng một lượt, nếu không sẽ có nhà trùng) | ngay sau MS3, theo câu 2 của mục 71 | LC1 + LC2, DA33, DA37 (đã giao) | GS mở. Cổng Phạm vi (Mạnh): field cho dãy, lô; cách tách. Cổng 1.5 vì T3. Cổng Bằng chứng kèm lời áp |
 
 ### C. Sửa lời hàng đang có (mã tham chiếu, ngoài bảng phủ)
 
