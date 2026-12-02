@@ -47,6 +47,8 @@ const LOI_PIPELINE = [
   "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
   // pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ catalog cloud ghim băm của HT47.
   "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
+  // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
+  "_acceptance/gan-tin-len-cloud/ap.md",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
@@ -74,6 +76,10 @@ const VUNG_THAT = [
   "scripts/do-ten-nguon-cloud.mjs",
   // pipeline/sync-cloud.mjs (GC3) trỏ tệp DDL cloud của offer_area_band trong BANG_TUY_CHON.
   "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql",
+  // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
+  "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.
+  "pipeline/scripts/do-quy-uoc-nhom.mjs",
   "app/package.json", "package.json",
 ];
 

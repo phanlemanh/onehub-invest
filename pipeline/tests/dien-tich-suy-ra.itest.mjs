@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import pg from "pg";
 
-import { buocDienTichSuyRa, doiChieuDanhMuc, dungDai, ghiDai, LY_DO, phanNguong, TAT_CA_RULE, thuNguoc } from "../lib/dien-tich-suy-ra.mjs";
+import { buocDienTichSuyRa, doiChieuDanhMuc, dungDai, ghiDai, kiemPhat, LY_DO, phanNguong, TAT_CA_RULE, thuNguoc } from "../lib/dien-tich-suy-ra.mjs";
 import { ghiGan as ghiGanToa } from "../lib/ghep-tin-danh-muc-ghi.mjs";
 import { ghiGan as ghiGanCan } from "../lib/ghep-tin-truc-can-ghi.mjs";
 
@@ -235,6 +235,8 @@ test("GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng
 });
 
 t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy lại vẫn một; trong dải hay < 3 căn → không", async () => {
+  // Ca AC-5 chạy tệp lùi 154: mọi phát biểu dtsr đã bị rút. Dựng lại dải trước khi đọc dải sống (gốc của lỗi đỏ ở S4 vòng 4).
+  await ghiDai(c, { write: true });
   const can = async (toaKey, pn, dt) => {
     const k = khoa("unt");
     // units_sub_id_khop (082): căn không trục thì sub_id = unit_key.
@@ -368,4 +370,36 @@ t("GC2-AC-6/lui-muc: ô sale:toa bị chặn → tin bán mức toà lùi lên p
   assert.ok(banToa.every((id) => !b.has(id) || b.get(id).rule_id === "dtsr-truc"), "chặn cả hai mức mà tin bán vẫn có dải toà/phân khu");
   await ghiDai(c, { write: true });
   assert.deepEqual([...(await theo()).keys()].sort(), [...goc.keys()].sort(), "bỏ chặn mà không về như cũ");
+});
+
+t("GC2-AC-6/chan-that: ô thuê · toà dưới ngưỡng THẬT (24/36) → ghiDai tự chặn, tin lùi lên phân khu, kiemPhat 0; ghi không chặn → kiemPhat 1 nêu ô", async () => {
+  // Sáu toà một phân khu, 7 PN, mỗi toà sáu tin thuê 60…70 m²: giấu từng tin thì 60 và 70 trượt (4/6 mỗi toà → 24/36 = 66,7 %).
+  const P = await nut("project", "du-an-gc2-chan");
+  const Z = await nut("subzone", "phan-khu-gc2-chan", P);
+  const dich = [];
+  const o = async () => (await thuNguoc(c)).bang.find((b) => b.kind === "rent_lt" && b.muc === "toa") ?? { n_thu: 0, trung: 0 };
+  const truoc = await o();
+  for (let i = 0; i < 6; i++) {
+    const T = await toa(Z);
+    for (const a of [60, 62, 64, 66, 68, 70]) await ganToa(await tin({ pn: 7, a, kind: "rent_lt" }), T);
+    const x = await tin({ pn: 7, kind: "rent_lt" });
+    await ganToa(x, T);
+    dich.push(x);
+  }
+  const sau = await o();
+  assert.deepEqual([sau.n_thu - truoc.n_thu, sau.trung - truoc.trung], [36, 24], "phần tăng của ô thuê · toà khác tính tay");
+  const luat = async () => (await Promise.all(dich.map(async (x) => (await song(x)).map((r) => r.rule_id)))).flat();
+  const g = await ghiDai(c, { write: true });
+  assert.ok(g.chan.some((x) => x.o === "rent_lt:toa"), `lượt không chặn ô dưới ngưỡng: ${JSON.stringify(g.chan)}`);
+  assert.deepEqual(await luat(), Array(6).fill("dtsr-phan-khu"), "tin thuê không lùi lên phân khu");
+  const k = await kiemPhat(c);
+  assert.equal(k.ma, 0, JSON.stringify(k.xau));
+  // Chiều đỏ trên DB: ghi không chặn → sáu tin phát mức toà, kiemPhat phải đỏ và nêu đúng ô.
+  await ghiDai(c, { write: true, khongChan: true });
+  assert.deepEqual(await luat(), Array(6).fill("dtsr-toa"));
+  const d = await kiemPhat(c);
+  assert.equal(d.ma, 1, "ghi không chặn mà kiemPhat vẫn qua");
+  assert.ok(d.xau.some((x) => x.o === "rent_lt:toa"), JSON.stringify(d.xau));
+  await ghiDai(c, { write: true });
+  assert.equal((await kiemPhat(c)).ma, 0);
 });

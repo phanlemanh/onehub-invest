@@ -17,6 +17,12 @@ export function readOf(c: { readable: number } & Pick<Branches, "inquiry">): num
   return c.readable + (c.inquiry ?? 0)
 }
 
+/** GT8: bài rổ hàng + bảng giá quảng cáo — không thành tin rao một căn. Khối trước GT8 (vắng khoá) → null, không đọc thành 0. */
+export function basketAdOf(c: Pick<Branches, "basket" | "ad">): number | null {
+  const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
+  return isNum(c.basket) && isNum(c.ad) ? c.basket + c.ad : null
+}
+
 /** Khối có tách nhánh bài: mọi nguồn có bài nhận đều mang đủ ba khoá là số. */
 export function hasBranches(sources: SourceFlow[]): boolean {
   const live = sources.filter((s) => s.received > 0)
