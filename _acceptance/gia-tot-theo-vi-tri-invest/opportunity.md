@@ -3,10 +3,10 @@ schema_version: 1
 slug: gia-tot-theo-vi-tri-invest
 feature: Nhà đầu tư chọn một vị trí và thông số trên cổng Invest và thấy căn giá tốt đang rao xếp theo hạng, mỗi căn ghi so với bao nhiêu căn cùng nhóm, thấp hơn trung vị bao nhiêu, độ tin và dấu đã xác minh
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T03:40:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -43,3 +43,7 @@ CG14 còn trống (đo bản chép máy thu M5, 02/12, chỉ đọc):
   nghiệm thu, ≥ 3/5 người tìm ra căn giá tốt đầu danh sách của một dự án cho trước trong ≤ 2 phút và đọc đúng độ tin của nó.
 - Kết quả nào là CHẾT: < 100 dự án có căn giá tốt chọn được, hoặc ≤ 1/5 người tìm ra căn trong 2 phút.
 - Timebox: mốc MS5c, 10/12/2026.
+
+## Quyết định Cổng Đáng
+
+Mạnh gõ ở phiên GS khoảng 03:40Z 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
