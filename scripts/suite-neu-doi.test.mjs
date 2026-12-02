@@ -279,6 +279,8 @@ const NGOAI_LE = [
   { suite: "pipeline_a", duong: "_acceptance/danh-ba-s16-thang-cau-truc/lui", ly_do: "pipeline/scripts/danh-ba-s16-cau-truc-that.mjs: phép đo thật của eval, không phải tệp npm test chạy" },
   { suite: "pipeline_b", duong: "_acceptance/danh-ba-s16-thang-cau-truc/lui", ly_do: "pipeline/scripts/danh-ba-s16-cau-truc-that.mjs: phép đo thật của eval, không phải tệp npm test chạy" },
   { suite: "pipeline_b", duong: "_acceptance/ma-du-an-s06-thanh-nut/evidence", ly_do: "như pipeline_a" },
+  { suite: "pipeline_a", duong: "_acceptance/ro-quang-cao-ngoai-so-tin/evidence/chay-thu.md", ly_do: "pipeline/scripts/do-ro-quang-cao-db.mjs --ghi-evidence: tệp GHI số chạy thử của eval E4 (GT8), không phải đầu vào npm test" },
+  { suite: "pipeline_b", duong: "_acceptance/ro-quang-cao-ngoai-so-tin/evidence/chay-thu.md", ly_do: "như pipeline_a" },
   // pipeline_that (db-thu-tach-khoi-cum-that): phép quét đọc cả tệp test, nên thấy đường của các ca KHÔNG thuộc 30 ca dữ
   // liệu thật (chúng chạy ở pipeline_a/b), mảnh của path.join, và thư mục dựng trong gốc tạm của test.
   { suite: "pipeline_that", duong: "scripts", ly_do: "transform-zalo-loai-tin-doi-chieu.test.mjs: mkdtemp dưới path.join(PIPE, \"scripts\") = pipeline/scripts, không phải scripts/ gốc" },
