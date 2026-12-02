@@ -30,7 +30,16 @@ node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const t = (awai
 node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const t = (await import("node:fs")).readFileSync(process.env.HOME + "/.oneinvest/cloud.env", "utf8").match(/SUPABASE_MGMT_TOKEN=(.*)/)[1].trim(); const ex = m.mgmtExec(t); await ex((await import("node:fs")).readFileSync("docs/ops/cloud-grant-2026-12-01-gan-tin-sync-swap.sql", "utf8")); console.log("đã cấp"); })'
 ```
 
-1d. Lượt sync kế (launchd `cloud-sync` hay chạy tay `node pipeline/sync-cloud.mjs`) tự chép hai bảng; không cần lệnh riêng.
+1d. Lượt sync kế (launchd `cloud-sync` hay chạy tay `node pipeline/sync-cloud.mjs`) tự chép hai bảng, không cần lệnh riêng; ghi dữ
+liệu theo lời (a). Số dòng dự kiến (đo 01/12, xem «Số chạy thử»): khoảng **25.459** dòng `offer_registry_link` và **937** dòng
+`registry_buildings`. Nhật ký lượt (`pipeline/logs/cloud-sync.log`) in một dòng mỗi bảng (`  offer_registry_link: <n>`,
+`  registry_buildings: <n>`); lệch quá 5 % so với `--kho-doi-chieu` chạy cùng giờ (lệnh kiểm sau, dòng 1) thì dừng và báo.
+
+Trước 1b, chạy lượt khô trên máy thu (không gọi cloud), số payload phải bằng đếm thẳng:
+
+```bash
+node pipeline/scripts/do-gan-tin-cloud.mjs --kho-doi-chieu
+```
 
 ## Số chạy thử
 
@@ -55,6 +64,8 @@ Số lượt áp sẽ khác vì tin trượt theo ngày; so với `--doi-chieu` 
   `docker exec -i -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest --schema-only -t offer_registry_link -t registry_buildings > /tmp/vt1-truoc.sql` (rỗng là đúng — hai view chưa có).
 - Cloud: chụp danh sách bảng `public` trước khi áp (`SELECT table_name FROM information_schema.tables WHERE table_schema='public'`),
   lưu ở scratchpad của phiên áp; hai bảng mới phải chưa có.
+- Cloud, trước 1c: chụp quyền hiện có của `sync_swap` (`SELECT table_name, privilege_type FROM information_schema.role_table_grants
+  WHERE grantee = 'sync_swap' ORDER BY 1, 2`) cùng chỗ; hai bảng mới phải chưa có dòng nào.
 
 ## Cách lùi
 
@@ -69,5 +80,10 @@ node pipeline/scripts/do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu      # máy
 node pipeline/scripts/do-gan-tin-cloud.mjs --hai-phia                    # sau lượt sync kế: cloud = máy thu, năm bảng cấm 0 dòng (E9)
 node pipeline/sync-cloud.mjs --kiem-anon                                 # anon/authenticated không đọc được hai bảng
 ```
+
+Sau 1c, quyền của `sync_swap` trên hai bảng phải đúng SELECT, INSERT, DELETE, không UPDATE (chỉ đọc catalog cloud, cùng cách gọi 1b
+với câu `SELECT table_name, privilege_type FROM information_schema.role_table_grants WHERE grantee = 'sync_swap' AND table_name IN
+('offer_registry_link', 'registry_buildings') ORDER BY 1, 2` — đúng 6 dòng). Sau 1d, dòng hai bảng trong nhật ký lượt sync cạnh số
+dự kiến ở 1d.
 
 Báo số thật cạnh số chạy thử ở trên; `--hai-phia` thoát khác 0 thì dừng, báo GS.
