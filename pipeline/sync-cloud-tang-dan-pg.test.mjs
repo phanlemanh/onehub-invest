@@ -562,6 +562,18 @@ t("HT10-AC-7/chan: tên nguồn, S16 trong dòng đổi → dừng, 0 staging; c
   assert.equal(e.code, 1);
   assert.match(e.log, /SYNC FAIL \[shrink\]/);
   await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id IN ('o1', 'o2', 'o3', 'o4')");
+  // Xoá theo SỔ (M5.MSA #5): 4 tin nghỉ + 4 tin mới — tổng dòng không tụt mà xoá 4/6 khoá sổ (67 %) → vẫn chặn, thông điệp nêu sổ.
+  await cap.lc.query("UPDATE sale_offer_records SET retired_at = now(), retired_reason = 'het_trong_luot' WHERE offer_id IN ('o1', 'o2', 'o3', 'o4')");
+  for (const id of ["x1", "x2", "x3", "x4"]) await themTin(cap.lc, id);
+  const e2 = await chay(cap, { runId: "ht10chan5" });
+  assert.equal(e2.code, 1, e2.log.slice(-500));
+  assert.match(e2.log, /SYNC FAIL \[shrink\] xoá sale_offers: 4 khoá > 50% của \d+ dòng sổ/);
+  assert.equal((await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = 'ht10chan5'")).rows[0].n, 0);
+  // Đối chứng: xoá 1 khoá + 4 mới thì đi qua chặn tụt.
+  await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id IN ('o1', 'o2', 'o3')");
+  const e3 = await chay(cap);
+  assert.doesNotMatch(e3.log, /SYNC FAIL \[shrink\]/, "đối chứng: xoá 1 khoá mà vẫn bị chặn tụt");
+  await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id = 'o4'");
   // Leak gate chạy sau tráo tăng dần: đếm lời gọi leak gate (câu soát bảng stg_/airdna trên cloud) sau câu tráo.
   await doiN2(cap.lc);
   const truocMgmt = cap.ghiMgmt.length;

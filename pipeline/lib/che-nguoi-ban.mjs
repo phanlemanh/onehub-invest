@@ -139,6 +139,11 @@ async function main(argv) {
     const r = await doiChieu(c, entries);
     const giay = ((performance.now() - t0) / 1000).toFixed(1);
     console.log(`doi-chieu: ${r.tong} tin; bị che tên ${r.biChe.ten}, số ${r.biChe.so}; lệch tên ${r.lech.ten}, số ${r.lech.so}; ${giay}s`);
+    // DB rỗng (0 tin) thì «0 lệch» không chứng gì — đỏ (M5.MSA S4 vòng 1 #10).
+    if (!r.tong) {
+      console.error("doi-chieu: 0 tin — DB không có dữ liệu để đối chiếu");
+      return 1;
+    }
     return r.lech.ten || r.lech.so ? 1 : 0;
   } finally {
     await c.end();

@@ -1184,6 +1184,16 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     if (!v.ok) throw new PhaseError("shrink", v.reason);
     if (v.reason) warn(v.reason);
   }
+  // HT10 AC-7 (M5.MSA S4 vòng 1 #5): lượt tăng dần dừng khi số khoá XOÁ của một bảng vượt 50 % số dòng sổ của bảng đó — tổng dòng hai
+  // phía không thấy được (4 tin nghỉ + 4 tin mới: xoá 67 % mà tổng không tụt).
+  if (kieu === "tang-dan") {
+    for (const [t, b] of bangSo) {
+      const nSo = so.bang.get(t)?.size ?? 0;
+      if (nSo > 0 && b.xoa.length > SHRINK_MIN * nSo) {
+        throw new PhaseError("shrink", `xoá ${t}: ${b.xoa.length} khoá > ${SHRINK_MIN * 100}% của ${nSo} dòng sổ — không tráo (CLOUD_SYNC_KIEU=tron để chạy trọn có soát audit)`);
+      }
+    }
+  }
 
   // 4. nạp staging
   const tag = dollarTag(runId);

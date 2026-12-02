@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { docLuot, phanVi, tomTat } from "./do-nhip-cloud-sync.mjs";
+import { docLuot, NGUONG, phanVi, tomTat } from "./do-nhip-cloud-sync.mjs";
 import { dongXong } from "../pipeline/sync-cloud.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -26,7 +26,10 @@ function demDocLap(text) {
     if (m) {
       const t = Date.parse(m[1]);
       xong.push(t);
-      giay.push((t - Date.UTC(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], +m[7])) / 1000);
+      // tới COMMIT: trừ hai pha sau tráo, đọc bằng regex riêng
+      let sau = 0;
+      for (const x of d.matchAll(/(?:^|[;·] )(?:so-ghi|gate) ([\d.]+)s/g)) sau += Number(x[1]);
+      giay.push((t - Date.UTC(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], +m[7])) / 1000 - sau);
     }
     const f = d.match(/^SYNC FAIL \[(\w+)\]/);
     if (f) loi[f[1]] = (loi[f[1]] ?? 0) + 1;
@@ -38,14 +41,14 @@ function demDocLap(text) {
 }
 
 /** Một đoạn log tăng dần: n lượt, mỗi lượt `giay` s, lượt sau bắt đầu `cach` s sau lượt trước xong. Dòng sinh bằng dongXong. */
-function doanTangDan(n, { batDau = Date.parse("2026-12-03T00:00:00Z"), giay = 60, cach = 60 } = {}) {
+function doanTangDan(n, { batDau = Date.parse("2026-12-03T00:00:00Z"), giay = 60, cach = 60, timings = { read: 20 }, kieu = () => "tang-dan" } = {}) {
   const d = [];
   let t = batDau;
   for (let i = 0; i < n; i++) {
     const s = new Date(t);
     const id = `${s.toISOString().replace(/\D/g, "").slice(0, 14)}-a1b2c${i % 10}`;
     d.push(`sync bắt đầu ${s.toISOString()}`);
-    d.push(dongXong({ runId: id, total: 1150000, counts: { sale_offers: 168590 }, timings: { read: 20 }, kieu: "tang-dan" }, s, new Date(t + giay * 1000)));
+    d.push(dongXong({ runId: id, total: 1150000, counts: { sale_offers: 168590 }, timings, kieu: kieu(i) }, s, new Date(t + giay * 1000)));
     t += (giay + cach) * 1000;
   }
   return d.join("\n");
@@ -85,6 +88,22 @@ test("HT10-AC-11/tang-dan-2p: lượt tăng dần 60 s cách 2′ → thoát 0; 
   // dòng kieu tron do runMain in cũng được đọc đúng kiểu
   const tron = dongXong({ runId: "20261203030000-ffffff", total: 1, counts: {}, timings: {}, kieu: "tron" }, new Date("2026-12-03T03:00:00Z"), new Date("2026-12-03T03:06:40Z"));
   assert.deepEqual(docLuot(tron).map((l) => [l.kieu, l.giay]), [["tron", 400]]);
+});
+
+test("HT10-AC-11/toi-commit-va-khoang-tang-dan: thời lượng trừ so-ghi, gate; khoảng tới lượt trọn không tính vào ngưỡng 2′", () => {
+  // Lượt 130 s mà 45 s là ghi sổ + leak gate sau COMMIT → 85 s tới COMMIT, dưới trần 100 s (M5.MSA S4 vòng 1 #7).
+  // cach −10 s: lượt sau bắt đầu 120 s sau lượt trước bắt đầu, nên khoảng xong–xong 120 s, không vượt ngưỡng 2′.
+  const r = tomTat(doanTangDan(10, { giay: 130, cach: -10, timings: { read: 20, swap: 30, "so-ghi": 5, gate: 40 } }), { gio: 24, den: new Date(Date.parse("2026-12-03T01:00:00Z")) });
+  assert.equal(r.giay["tang-dan"].p90, 85);
+  assert.equal(r.vuot.length, 0, r.vuot.join("; "));
+  // Đối chứng: không trừ pha sau COMMIT thì cùng đoạn log vượt trần.
+  assert.ok(docLuot(doanTangDan(1, { giay: 130, timings: { "so-ghi": 5, gate: 40 } }))[0].giayToan > NGUONG.tranTangDan);
+  // Lượt trọn chen mỗi 10 lượt, cách 10′: khoảng tới lượt trọn không kéo p50 lượt tăng dần (60 s xong, 60 s nghỉ → 120 s).
+  const xen = doanTangDan(30, { kieu: (i) => (i % 10 === 9 ? "tron" : "tang-dan") });
+  const x = tomTat(xen, { gio: 24, den: new Date(Date.parse("2026-12-03T02:00:00Z")) });
+  assert.equal(x.soLuot.tron, 3);
+  assert.equal(x.khoangTangDan.p50, 120);
+  assert.equal(x.ma, 0, x.vuot.join("; "));
 });
 
 test("HT10-AC-11/cli: --log --den in bảng và thoát theo kết luận; cửa sổ rỗng thoát 2; cờ lạ thoát 2", () => {
