@@ -9,10 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 import { KHOA_MOT_LAN } from "./api-clients-text"
 
-/** Hộp «Khoá mới»: khoá thô hiện đúng một lần (chỉ sống trong state của trang tới khi đóng). Không đưa khoá vào toast. */
+/** Hộp «Khoá mới»: khoá thô hiện đúng một lần (chỉ sống trong state của trang tới khi đóng). Không đưa khoá vào toast. Esc và bấm ra ngoài không đóng: lỡ tay là mất khoá. */
 export function DialogKhoaMoi({ khoa, ten, onClose }: { khoa: string | null; ten: string; onClose: () => void }) {
   return (
-    <Dialog open={khoa !== null} onOpenChange={(o) => (o ? null : onClose())}>
+    <Dialog open={khoa !== null} disablePointerDismissal onOpenChange={(o, d) => (o || d.reason === "escape-key" ? null : onClose())}>
       <DialogContent className="sm:max-w-lg" data-api-clients-khoa-moi="">
         <DialogHeader>
           <DialogTitle>Khoá mới cho {ten}</DialogTitle>

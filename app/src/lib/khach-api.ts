@@ -135,7 +135,9 @@ export class LoiVao extends Error {
 }
 
 const chuoi = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-const soNguyen = (v: unknown) => (typeof v === "number" && Number.isInteger(v) ? v : NaN);
+/** Số nguyên vừa cột int4; ngoài khoảng → NaN, ô kiểm trả 400 thay vì để Postgres ném. */
+const soNguyen = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && Math.abs(v) <= 2_147_483_647 ? v : NaN);
+const KHUON_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function docLop(v: unknown): string[] {
   if (!Array.isArray(v) || v.length === 0) throw new LoiVao("LAYERS_EMPTY", "Chọn ít nhất một lớp dữ liệu.");
@@ -155,14 +157,14 @@ async function khoaMoi(c: PoolClient, clientId: string, nguoi: string, expiresAt
 }
 
 async function khachCo(c: PoolClient, clientId: string) {
-  if (!/^[0-9a-f-]{36}$/i.test(clientId)) throw new LoiVao("CLIENT_NOT_FOUND", "Không có khách này.");
+  if (!KHUON_UUID.test(clientId)) throw new LoiVao("CLIENT_NOT_FOUND", "Không có khách này.");
   const r = await c.query("SELECT id, status FROM api_clients WHERE id = $1 FOR UPDATE", [clientId]);
   if (!r.rows[0]) throw new LoiVao("CLIENT_NOT_FOUND", "Không có khách này.");
   return r.rows[0] as { id: string; status: string };
 }
 
 async function khoaCuaKhach(c: PoolClient, clientId: string, keyId: string) {
-  if (!/^[0-9a-f-]{36}$/i.test(keyId)) throw new LoiVao("KEY_NOT_FOUND", "Không có khoá này.");
+  if (!KHUON_UUID.test(keyId)) throw new LoiVao("KEY_NOT_FOUND", "Không có khoá này.");
   const r = await c.query("SELECT id, key_prefix, revoked_at FROM api_keys WHERE id = $1 AND client_id = $2 FOR UPDATE", [keyId, clientId]);
   if (!r.rows[0]) throw new LoiVao("KEY_NOT_FOUND", "Không có khoá này ở khách này.");
   return r.rows[0] as { id: string; key_prefix: string; revoked_at: string | null };
@@ -229,7 +231,8 @@ export async function ghiKhachApi(action: string, body: Record<string, unknown>,
       if (!(goi > 0)) throw new LoiVao("CALL_QUOTA_INVALID", "Hạn mức lượt gọi phải là số nguyên lớn hơn 0.");
       if (!(lienHe >= 0)) throw new LoiVao("CONTACT_QUOTA_INVALID", "Hạn mức tin có liên hệ phải là số nguyên không âm.");
       const cu = await c.query(
-        "UPDATE api_agreements SET valid_to = now() WHERE client_id = $1 AND valid_to IS NULL RETURNING id, layers, daily_call_quota, daily_contact_quota",
+        // clock_timestamp ở cả hai câu: now() là giờ mở giao dịch, hai lượt lưu cùng lúc thì lượt sau đóng dòng ở giờ sớm hơn giờ mở của nó.
+        "UPDATE api_agreements SET valid_to = clock_timestamp() WHERE client_id = $1 AND valid_to IS NULL RETURNING id, layers, daily_call_quota, daily_contact_quota",
         [clientId],
       );
       const moi = await c.query(

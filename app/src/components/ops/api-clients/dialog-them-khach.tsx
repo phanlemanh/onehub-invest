@@ -15,6 +15,8 @@ const O_LOAI = [
 ]
 export type KhachMoi = { orgName: string; kind: "internal" | "partner"; contactName: string; contactEmail: string }
 
+const TRONG: KhachMoi = { orgName: "", kind: "internal", contactName: "", contactEmail: "" }
+
 /**
  * Hộp «Thêm khách» (owner): tên tổ chức, loại, người liên hệ. Tạo khách kèm thoả thuận mặc định theo loại (L0–L3) và một khoá.
  * Lỗi ghi: hộp vẫn mở, chữ đã nhập giữ nguyên (state sống trong hộp, không reset khi lỗi).
@@ -25,7 +27,13 @@ export function DialogThemKhach({ open, pending, onClose, onSubmit }: {
   onClose: () => void
   onSubmit: (v: KhachMoi) => void
 }) {
-  const [v, setV] = useState<KhachMoi>({ orgName: "", kind: "internal", contactName: "", contactEmail: "" })
+  const [v, setV] = useState<KhachMoi>(TRONG)
+  // Mở lại thì form trắng — còn chữ cũ là bấm một cái ra khách trùng. Lỗi ghi không đóng hộp nên không mất chữ.
+  const [truoc, setTruoc] = useState(open)
+  if (open !== truoc) {
+    setTruoc(open)
+    if (open) setV(TRONG)
+  }
   const hopLe = v.orgName.trim().length > 0 && v.orgName.trim().length <= 200
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? null : onClose())}>

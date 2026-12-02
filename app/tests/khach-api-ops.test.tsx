@@ -160,6 +160,10 @@ ca("PB16-AC-2 khoá hiện một lần, audit bảy hành động", async () => 
     const n = (await demAudit(a)) - truoc[a]
     if (n !== 1) loi.push(`PB16 audit sai: ${a} ${n}`)
   }
+  for (const [a, ma, tt] of [["api_client.revoke_key", tao.json.keyId, tao.json.prefix], ["api_client.rotate_key", xoay.json.keyId, xoay.json.prefix]] as const) {
+    const [d] = await q1("SELECT detail FROM ops_audit WHERE action = $1 ORDER BY id DESC LIMIT 1", [a])
+    if (!ma || d?.detail?.keyId !== ma || d?.detail?.prefix !== tt) loi.push(`PB16 audit sai: ${a} thiếu mã khoá hay tiền tố`)
+  }
   const ds = await dsKhach()
   const html = renderToStaticMarkup(
     <AppRouterContext.Provider value={{ refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} } as never}>
@@ -279,12 +283,19 @@ ca("PB16-AC-5 sửa thoả thuận và đầu vào sai", async () => {
     ["lop-L4", { layers: ["L4"] }, "LAYERS_UNKNOWN", 400],
     ["han-muc-0", { dailyCallQuota: 0 }, "CALL_QUOTA_INVALID", 400],
     ["khach-khong-co", { clientId: randomUUID() }, "CLIENT_NOT_FOUND", 404],
+    ["ma-khach-sai-khuon", { clientId: "-".repeat(36) }, "CLIENT_NOT_FOUND", 404],
+    ["han-muc-qua-lon", { dailyCallQuota: 3_000_000_000 }, "CALL_QUOTA_INVALID", 400],
+    ["lien-he-qua-lon", { dailyContactQuota: 3_000_000_000 }, "CONTACT_QUOTA_INVALID", 400],
   ] as const) {
     const a0 = await demAudit()
     const b0 = await demBang()
     const x = await goi({ action: "agreement", clientId: k.clientId, layers: ["L0"], dailyCallQuota: 5, dailyContactQuota: 0, ...(body as Record<string, unknown>) }, owner())
     if (x.status !== st || x.json.error !== ma || (await demAudit()) !== a0 || (await demBang()) !== b0) loi.push(`PB16 thoả thuận sai: ${ten} ${x.status} ${x.json.error}`)
   }
+  // Hai tab cùng lưu: mọi lượt 200, đúng một thoả thuận đang hiệu lực.
+  const cungLuc = await Promise.all([11, 12, 13, 14, 15].map((n) => goi({ action: "agreement", clientId: k.clientId, layers: ["L0"], dailyCallQuota: n, dailyContactQuota: 0 }, owner())))
+  const [song] = await q1("SELECT count(*)::int n FROM api_agreements WHERE client_id = $1 AND valid_to IS NULL", [k.clientId])
+  if (cungLuc.some((x) => x.status !== 200) || song.n !== 1) loi.push(`PB16 thoả thuận sai: cùng lúc ${cungLuc.map((x) => x.status).join(",")} hiệu lực ${song.n}`)
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
