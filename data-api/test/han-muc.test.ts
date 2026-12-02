@@ -127,13 +127,30 @@ test("PB15-AC-2 header hạn mức", async () => {
   if ((await calls(k2.keyId)) !== truoc) loi.push("PB15 đếm lời gọi bị chặn: 403");
   const sau = await goi(app, "/v1/markets", k2.khoa);
   if ((await calls(k2.keyId)) !== truoc + 1 || sau.h.get("x-ratelimit-remaining") !== "4") loi.push("PB15 header sai: lượt đầu sau 403 không đếm 1");
+  // Hạn mức rỗng (không thoả thuận hiệu lực): đường lớp none (410) qua, không header, không đếm.
+  const r = await taoKhoa({ dailyCallQuota: 5 });
+  await queryGoc("UPDATE api_agreements SET valid_from = now() - interval '2 hours', valid_to = now() - interval '1 hour' WHERE id = $1", [r.agreementId]);
+  authMod.demKhoaMacDinh.xoa();
+  const g = await goi(app, "/v1/deals/x", r.khoa);
+  if (g.status !== 410) loi.push(`PB15 hạn mức rỗng sai: /v1/deals/x ${g.status}`);
+  if (g.h.has("x-ratelimit-limit")) loi.push("PB15 header sai: hạn mức rỗng có header");
+  if ((await calls(r.keyId)) !== 0) loi.push("PB15 hạn mức rỗng sai: có đếm");
+  // Hạ trần giữa ngày xuống dưới số đã dùng: lời gọi kế 429, Remaining 0.
+  const h = await taoKhoa({ dailyCallQuota: 5 });
+  for (let i = 0; i < 3; i += 1) await goi(app, "/v1/markets", h.khoa);
+  await queryGoc("UPDATE api_agreements SET daily_call_quota = 2 WHERE id = $1", [h.agreementId]);
+  authMod.demKhoaMacDinh.xoa();
+  const ha = await goi(app, "/v1/markets", h.khoa);
+  if (ha.status !== 429 || ha.h.get("x-ratelimit-remaining") !== "0" || ha.h.get("x-ratelimit-limit") !== "2") {
+    loi.push(`PB15 hạ trần sai: ${ha.status} Limit=${ha.h.get("x-ratelimit-limit")} Remaining=${ha.h.get("x-ratelimit-remaining")}`);
+  }
+  if ((await calls(h.keyId)) !== 3) loi.push(`PB15 hạ trần sai: calls=${await calls(h.keyId)}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
 test("PB15-AC-3 đồng thời và trần theo khách", async () => {
   const loi: string[] = [];
   const k = await taoKhoa({ dailyCallQuota: 10 });
-  await goi(app, "/health"); // nạp đệm khoá trước? không — lời gọi đầu tra khoá; cho cả 20 lời gọi cùng tra.
   const kq = await Promise.all(Array.from({ length: 20 }, () => goi(app, "/v1/markets", k.khoa)));
   const qua = kq.filter((x) => x.status !== 429).length;
   const bi = kq.filter((x) => x.status === 429).length;
@@ -149,6 +166,13 @@ test("PB15-AC-3 đồng thời và trần theo khách", async () => {
   }
   const tong = (await calls(a.keyId)) + (await calls(b.keyId));
   if (tong !== 5) loi.push(`PB15 trần theo khách sai: tổng calls=${tong}`);
+  // (c) hai khoá một khách, trần 10, 20 lời gọi đồng thời chia đều hai khoá: tổng đúng 10.
+  const c1 = await taoKhoa({ dailyCallQuota: 10 });
+  const c2 = await themKhoa(c1.clientId);
+  const kq2 = await Promise.all(Array.from({ length: 20 }, (_, i) => goi(app, "/v1/markets", i % 2 ? c1.khoa : c2.khoa)));
+  const qua2 = kq2.filter((x) => x.status !== 429).length;
+  const tong2 = (await calls(c1.keyId)) + (await calls(c2.keyId));
+  if (qua2 !== 10 || tong2 !== 10) loi.push(`PB15 vượt trần khác khoá: qua=${qua2} tong=${tong2}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 

@@ -13,14 +13,14 @@ evals:
     executor: test
     cmd: config:executors.test.pb15
     paths: [data-api/src/**, data-api/test/han-muc.test.ts]
-    expected: "exit 0; ca «PB15-AC-2 header hạn mức» xanh: lời gọi có khoá mang X-RateLimit-Limit 5 và Remaining 4,3,2,1,0 rồi 0 ở 429; lời gọi không khoá (chế độ mở, /health, /openapi.json) không mang hai header — đối chứng dương cùng lượt: lời gọi có khoá có header; 401 và 403 không đổi calls (đọc DB trước/sau); thông điệp ghim khi đỏ «PB15 header sai: <lời gọi> <header>» / «PB15 đếm lời gọi bị chặn: <mã>»"
+    expected: "exit 0; ca «PB15-AC-2 header hạn mức» xanh: lời gọi có khoá mang X-RateLimit-Limit 5 và Remaining 4,3,2,1,0 rồi 0 ở 429; lời gọi không khoá (chế độ mở, /health, /openapi.json) không mang hai header — đối chứng dương cùng lượt: lời gọi có khoá có header; 401 và 403 không đổi calls (đọc DB trước/sau); khoá không thoả thuận hiệu lực gọi /v1/deals/x → 410, không header, không đếm; hạ trần 5 → 2 sau ba lượt → 429, Limit 2, Remaining 0, calls 3; thông điệp ghim khi đỏ «PB15 header sai: <lời gọi> <header>» / «PB15 đếm lời gọi bị chặn: <mã>» / «PB15 hạn mức rỗng sai: <gì>» / «PB15 hạ trần sai: <gì>»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
     cmd: config:executors.test.pb15
     paths: [data-api/src/**, data-api/test/han-muc.test.ts]
-    expected: "exit 0; ca «PB15-AC-3 đồng thời và trần theo khách» xanh: 20 lời gọi đồng thời một khoá trần 10 → đúng 10 qua, 10 × 429, calls = 10; hai khoá một khách trần 5, 3 + 3 tuần tự → lượt 6 = 429, tổng calls = 5; thông điệp ghim khi đỏ «PB15 đồng thời vượt trần: qua=<n> calls=<n>» / «PB15 trần theo khách sai: lượt <n> <mã>»"
+    expected: "exit 0; ca «PB15-AC-3 đồng thời và trần theo khách» xanh: 20 lời gọi đồng thời một khoá trần 10 → đúng 10 qua, 10 × 429, calls = 10; hai khoá một khách trần 5, 3 + 3 tuần tự → lượt 6 = 429, tổng calls = 5; hai khoá một khách trần 10, 20 lời gọi đồng thời chia đều → đúng 10 qua, tổng calls = 10; thông điệp ghim khi đỏ «PB15 đồng thời vượt trần: qua=<n> calls=<n>» / «PB15 trần theo khách sai: lượt <n> <mã>» / «PB15 vượt trần khác khoá: qua=<n> tong=<n>»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -55,5 +55,5 @@ evals:
     executor: script
     cmd: config:executors.script.pb15_pha
     paths: [data-api/src/**, data-api/test/**, _acceptance/data-api-han-muc-ngay/probes/**]
-    expected: "exit 0; «pha: đủ 7 ô; cây nguồn không đổi»; goc xanh; bo-tran: AC-1 đỏ «PB15 trần sai: lượt 6 200»; doc-roi-ghi: AC-3 đỏ «PB15 đồng thời vượt trần»; mo-khi-loi: AC-5 đỏ «PB15 đếm hỏng mà mở: thieu-bang 200»; gio-utc: AC-4 đỏ «PB15 ngày sai»; bo-header: AC-2 đỏ «PB15 header sai»; dem-ca-429: AC-1 đỏ «PB15 đếm sai: calls=6»"
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi»; goc xanh; bo-tran: AC-1 đỏ «PB15 trần sai: lượt 6 200»; doc-roi-ghi: AC-3 đỏ «PB15 đồng thời vượt trần»; bo-khoa-khach: AC-3 đỏ «PB15 vượt trần khác khoá»; mo-khi-loi: AC-5 đỏ «PB15 đếm hỏng mà mở: thieu-bang 200»; gio-utc: AC-4 đỏ «PB15 ngày sai»; bo-header: AC-2 đỏ «PB15 header sai»; dem-ca-429: AC-1 đỏ «PB15 đếm sai: calls=6»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

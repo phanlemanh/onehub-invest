@@ -21,9 +21,13 @@ phải đếm ở Postgres, nguyên tử.
   nay của mọi khoá của khách — xoay khoá (hai khoá sống cùng lúc) không nhân đôi hạn mức.
 - Ngày = ngày lịch giờ Việt Nam (UTC+7, không đổi giờ mùa): `day = (now() + 7h)::date` tính ở Node, truyền vào câu.
 
-### 2.2 Một câu, nguyên tử theo khoá
+### 2.2 Khoá tư vấn theo khách, rồi một câu đếm
+
+Trong MỘT giao dịch trên một kết nối:
 
 ```sql
+BEGIN;
+SELECT pg_advisory_xact_lock(hashtextextended($2, 15));   -- $2 = client_id: mọi lời gọi của cùng khách xếp hàng ở đây
 WITH khac AS (
   SELECT coalesce(sum(u.calls), 0)::int AS n
     FROM api_usage_daily u JOIN api_keys k ON k.id = u.key_id
@@ -33,21 +37,27 @@ SELECT $1, $3, 1 FROM khac WHERE khac.n < $4
 ON CONFLICT (key_id, day) DO UPDATE
    SET calls = t.calls + 1, updated_at = now()
  WHERE t.calls + (SELECT n FROM khac) < $4
-RETURNING t.calls + (SELECT n FROM khac) AS tong
+RETURNING t.calls + (SELECT n FROM khac) AS tong;
+COMMIT;
 ```
 
-- Cùng một khoá: `ON CONFLICT DO UPDATE` khoá dòng `(key_id, day)` rồi đọc bản mới nhất của `t.calls` — 20 lời gọi đồng thời trên một
-  khoá trần 10 ra đúng 10 lượt qua, 10 lượt 429.
-- Khác khoá của cùng khách: phần `khac` đọc theo ảnh chụp đầu câu, nên khi hai khoá gọi cùng giây có thể vượt trần tối đa (số khoá
-  sống − 1) lượt. Chấp nhận: xoay khoá là lúc duy nhất có hai khoá, và mỗi khoá vẫn không vượt trần một mình.
-- Không dòng trả về → 429. Có → `tong` là số lượt đã phục vụ hôm nay kể cả lượt này.
+- Câu đếm chạy SAU khi giữ khoá tư vấn của khách; dưới READ COMMITTED mỗi câu lấy ảnh chụp mới, nên `khac` và `t.calls` đều thấy
+  mọi lượt đã commit của khách — trần chính xác cả khi nhiều khoá của một khách gọi đồng thời (không có biên vượt). Khoá nhả ở
+  COMMIT/ROLLBACK.
+- Không dòng trả về → 429. Có → `tong` là số lượt đã phục vụ hôm nay của khách kể cả lượt này.
+- Giá: một kết nối và bốn lượt khứ hồi mỗi lời gọi có khoá; lời gọi của các khách khác nhau không chờ nhau.
 
-### 2.3 Chỉ đếm lượt được phục vụ
+### 2.3 Lượt nào được đếm (Hỏi-1)
 
-- Middleware `quota` gắn SAU `layerGrant`: lời gọi 401, 403, 503 của xác thực không đếm; lời gọi 429 không tăng `calls`. Vì vậy
-  `calls` luôn ≤ trần, và «số trong `api_usage_daily` khớp số lời gọi» nghĩa là khớp số lời gọi nhận phản hồi khác 429.
+- Middleware `quota` gắn SAU `layerGrant`: lời gọi 401, 403, 503 của xác thực không đếm.
 - Không có `apiKey` (chế độ mở, `/health`, `/openapi.json`) → không đếm, không header.
-- Khoá không có thoả thuận hiệu lực (`dailyCallQuota` rỗng) → chỉ tới được đường lớp `none` (410); không đếm.
+- Khoá không có thoả thuận hiệu lực (`dailyCallQuota` rỗng) → chỉ tới được đường lớp `none` (410); không đếm, không header.
+- Trần bị hạ giữa ngày xuống dưới số đã dùng (PB16 sửa thoả thuận) → lời gọi kế 429, `X-RateLimit-Remaining: 0`.
+- **Hỏi-1 — lời gọi 429 có tăng `calls` không? (chỉ người có).** Khuyến nghị: **không** — `calls` là số lượt đã phục vụ, luôn ≤
+  trần; Ops (PB16) đọc «lượt dùng hôm nay» đúng nghĩa đã dùng. Lối khác: **có** — `calls` là số lời gọi tới (kể cả bị từ chối),
+  bám chữ «khớp số lời gọi» của bắt-khi và cho Ops thấy khách đang dội bao nhiêu lần vượt trần (dấu hiệu lấy số hàng loạt);
+  `X-RateLimit-Remaining` kẹp ở 0. Giá của lối khác: câu đếm tăng ở mọi nhánh, AC-1 đổi kỳ vọng `calls` sau sáu lời gọi từ 5 sang
+  6, ô phá `dem-ca-429` đổi thành `bo-dem-429`.
 
 ### 2.4 Header và 429
 
@@ -73,9 +83,10 @@ nội bộ 50.000, đối tác 5.000.
 |---|---|---|---|
 | Lượt so với trần | dưới trần · đúng trần · vượt trần | 3 | khách API |
 | Số khoá của khách | 1 · 2 (xoay khoá) | 2 | khách API, PB16 |
-| Đồng thời | tuần tự · 20 lời gọi cùng lúc trên một khoá | 2 | Vercel nhiều bản |
+| Đồng thời | tuần tự · 20 lời gọi cùng lúc trên một khoá · 20 lời gọi cùng lúc chia hai khoá một khách | 3 | Vercel nhiều bản |
 | Ngày | trong ngày · 23:59:59 → 00:00:00 giờ VN (ngày mới, đếm lại) | 2 | khách API (Retry-After) |
-| Kết cục lời gọi | 200/404/410 (đếm) · 401/403/503 xác thực (không đếm) · 429 (không tăng) | 3 | PB16 (lượt dùng) |
+| Kết cục lời gọi | 200/404/410 (đếm) · 401/403/503 xác thực (không đếm) · 429 (không tăng — Hỏi-1) | 3 | PB16 (lượt dùng) |
+| Trạng thái hạn mức | có trần · rỗng (không thoả thuận hiệu lực) · trần < số đã dùng (hạ giữa ngày) | 3 | PB16 (sửa thoả thuận) |
 | Kho đếm | đủ bảng · thiếu `api_usage_daily` · DB không tới | 3 | vận hành (503) |
 | Không khoá | chế độ mở · `/health` · `/openapi.json` | 3 | dev, giám sát |
 

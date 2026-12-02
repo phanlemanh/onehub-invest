@@ -9,8 +9,8 @@ import type { ApiKeyContext } from "./auth.js";
  * - Trần = `daily_call_quota` của thoả thuận đang hiệu lực của KHÁCH (PB13 Hỏi-3), áp lên tổng lượt hôm nay của mọi khoá của
  *   khách; ghi theo khoá vào `api_usage_daily` (PK key_id, day).
  * - Ngày = ngày lịch giờ Việt Nam (UTC+7, không đổi giờ mùa).
- * - Một câu nguyên tử: cùng khoá thì `ON CONFLICT DO UPDATE` khoá dòng và đọc bản mới nhất của `calls`; khác khoá của cùng khách
- *   đọc theo ảnh chụp đầu câu (có thể vượt trần tối đa số khoá − 1 lượt khi gọi cùng giây — design §2.2).
+ * - Mỗi lời gọi: một giao dịch giữ khoá tư vấn theo khách (`pg_advisory_xact_lock`), rồi một câu đếm. Câu đếm chạy sau khi giữ
+ *   khoá nên ảnh chụp của nó thấy mọi lượt đã commit của khách — trần chính xác cả khi nhiều khoá của khách gọi đồng thời.
  * - Chỉ đếm lượt được phục vụ: lời gọi vượt trần trả 429 và không tăng `calls`.
  * - Câu đếm lỗi → 503 USAGE_UNAVAILABLE (hạn mức là lớp chặn lấy số hàng loạt, ROADMAP §3 mục 65 — không mở cửa khi đếm hỏng).
  */
@@ -43,15 +43,26 @@ ON CONFLICT (key_id, day) DO UPDATE
  WHERE t.calls + (SELECT n FROM khac) < $4
 RETURNING t.calls + (SELECT n FROM khac) AS tong`;
 
-type Querier = Pick<Pool, "query">;
+type KetNoi = Pick<Pool, "connect">;
 
 /** Tăng đếm nếu còn dưới trần. Trả tổng lượt hôm nay của khách sau lượt này, hoặc `null` khi đã chạm trần. */
-export async function demLuot(db: Querier, keyId: string, clientId: string, ngay: string, tran: number): Promise<number | null> {
-  const r = await db.query(CAU_DEM, [keyId, clientId, ngay, tran]);
-  return r.rows[0] ? Number(r.rows[0].tong) : null;
+export async function demLuot(db: KetNoi, keyId: string, clientId: string, ngay: string, tran: number): Promise<number | null> {
+  const c = await db.connect();
+  try {
+    await c.query("BEGIN");
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 15))", [clientId]);
+    const r = await c.query(CAU_DEM, [keyId, clientId, ngay, tran]);
+    await c.query("COMMIT");
+    return r.rows[0] ? Number(r.rows[0].tong) : null;
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => undefined);
+    throw e;
+  } finally {
+    c.release();
+  }
 }
 
-export function taoQuota(layDb: () => Promise<Querier>, now: () => number = Date.now) {
+export function taoQuota(layDb: () => Promise<KetNoi>, now: () => number = Date.now) {
   return createMiddleware<{ Variables: { apiKey: ApiKeyContext } }>(async (c, next) => {
     const k = c.get("apiKey");
     if (!k || k.dailyCallQuota == null) return next();

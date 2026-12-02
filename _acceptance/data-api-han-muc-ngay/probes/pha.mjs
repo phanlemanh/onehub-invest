@@ -3,12 +3,13 @@
 // src/middleware/quota.ts, rồi chạy test/han-muc.test.ts của bản chép trên một cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong).
 //   goc         — không đổi: năm ca PB15 xanh.
 //   bo-tran     — luôn tăng đếm và cho qua: AC-1 đỏ «PB15 trần sai: lượt 6 200».
-//   doc-roi-ghi — đọc tổng rồi ghi ở hai câu riêng: AC-3 đỏ «PB15 đồng thời vượt trần».
+//   doc-roi-ghi — bỏ khoá khách, đọc tổng rồi ghi ở hai câu riêng: AC-3 đỏ «PB15 đồng thời vượt trần».
+//   bo-khoa-khach — bỏ khoá tư vấn theo khách: AC-3 đỏ «PB15 vượt trần khác khoá».
 //   mo-khi-loi  — lỗi đếm cho qua: AC-5 đỏ «PB15 đếm hỏng mà mở: thieu-bang 200».
 //   gio-utc     — ngày theo UTC: AC-4 đỏ «PB15 ngày sai».
 //   bo-header   — không gắn header hạn mức: AC-2 đỏ «PB15 header sai».
 //   dem-ca-429  — lời gọi 429 vẫn tăng calls: AC-1 đỏ «PB15 đếm sai: calls=6».
-// Mỗi ô một dòng JSON; cuối «pha: đủ 7 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp đúng
+// Mỗi ô một dòng JSON; cuối «pha: đủ 8 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp đúng
 // một chỗ → thoát 2.
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -23,23 +24,27 @@ const truoc = trangThai();
 const QT = "data-api/src/middleware/quota.ts";
 const CA_TEST = ["PB15-AC-1", "PB15-AC-2", "PB15-AC-3", "PB15-AC-4", "PB15-AC-5"];
 const DIEU_KIEN = [[QT, "SELECT $1, $3::date, 1 FROM khac WHERE khac.n < $4", "SELECT $1, $3::date, 1 FROM khac"], [QT, " WHERE t.calls + (SELECT n FROM khac) < $4\n", ""]];
-const DOC_GHI = `  const r0 = await db.query("SELECT coalesce(sum(u.calls),0)::int n FROM api_usage_daily u JOIN api_keys k ON k.id = u.key_id WHERE k.client_id = $1 AND u.day = $2::date", [clientId, ngay]);
-  const n = Number(r0.rows[0].n);
-  if (n >= tran) return null;
-  await new Promise((ok) => setTimeout(ok, 5));
-  await db.query("INSERT INTO api_usage_daily (key_id, day, calls) VALUES ($1, $2::date, 1) ON CONFLICT (key_id, day) DO UPDATE SET calls = api_usage_daily.calls + 1", [keyId, ngay]);
-  return n + 1;`;
+const KHOA = [QT, "    await c.query(\"SELECT pg_advisory_xact_lock(hashtextextended($1, 15))\", [clientId]);\n", ""];
+const DOC_GHI = `    const r0 = await c.query("SELECT coalesce(sum(u.calls),0)::int n FROM api_usage_daily u JOIN api_keys k ON k.id = u.key_id WHERE k.client_id = $1 AND u.day = $2::date", [clientId, ngay]);
+    const n = Number(r0.rows[0].n);
+    if (n >= tran) { await c.query("COMMIT"); return null; }
+    await new Promise((ok) => setTimeout(ok, 5));
+    await c.query("INSERT INTO api_usage_daily (key_id, day, calls) VALUES ($1, $2::date, 1) ON CONFLICT (key_id, day) DO UPDATE SET calls = api_usage_daily.calls + 1", [keyId, ngay]);
+    await c.query("COMMIT");
+    return n + 1;`;
 
 const O = [
   { o: "goc" },
   { o: "bo-tran", sua: DIEU_KIEN, ca: ["PB15-AC-1"], mong: ["PB15 trần sai: lượt 6 200"] },
-  { o: "doc-roi-ghi", sua: [[QT, "  const r = await db.query(CAU_DEM, [keyId, clientId, ngay, tran]);\n  return r.rows[0] ? Number(r.rows[0].tong) : null;", DOC_GHI]],
+  { o: "doc-roi-ghi", sua: [KHOA, [QT, "    const r = await c.query(CAU_DEM, [keyId, clientId, ngay, tran]);\n    await c.query(\"COMMIT\");\n    return r.rows[0] ? Number(r.rows[0].tong) : null;", DOC_GHI]],
     ca: ["PB15-AC-3"], mong: ["PB15 đồng thời vượt trần"] },
+  // Bỏ khoá + nới cửa sổ chạy đua trong câu (ảnh chụp lấy đầu câu, ngủ 50 ms rồi mới đếm) để ô đỏ ổn định, không tuỳ may rủi.
+  { o: "bo-khoa-khach", sua: [KHOA, [QT, "  SELECT coalesce(sum(u.calls), 0)::int AS n\n", "  SELECT coalesce(sum(u.calls), 0)::int + (SELECT 0 FROM pg_sleep(0.05)) AS n\n"]], ca: ["PB15-AC-3"], mong: ["PB15 vượt trần khác khoá"] },
   { o: "mo-khi-loi", sua: [[QT, "    } catch {\n      return c.json(", "    } catch {\n      if (tran) return next();\n      return c.json("]], ca: ["PB15-AC-5"], mong: ["PB15 đếm hỏng mà mở: thieu-bang 200"] },
   { o: "gio-utc", sua: [[QT, "const LECH_VN_MS = 7 * 3600_000;", "const LECH_VN_MS = 0;"]], ca: ["PB15-AC-4"], mong: ["PB15 ngày sai"] },
   { o: "bo-header", sua: [[QT, "    await next();\n    c.header(\"X-RateLimit-Limit\", String(tran));\n    c.header(\"X-RateLimit-Remaining\", String(Math.max(0, tran - tong)));\n", "    await next();\n"]],
     ca: ["PB15-AC-2"], mong: ["PB15 header sai"] },
-  { o: "dem-ca-429", sua: [...DIEU_KIEN, [QT, "  return r.rows[0] ? Number(r.rows[0].tong) : null;", "  return r.rows[0] && Number(r.rows[0].tong) <= tran ? Number(r.rows[0].tong) : null;"]],
+  { o: "dem-ca-429", sua: [...DIEU_KIEN, [QT, "    return r.rows[0] ? Number(r.rows[0].tong) : null;", "    return r.rows[0] && Number(r.rows[0].tong) <= tran ? Number(r.rows[0].tong) : null;"]],
     ca: ["PB15-AC-1"], mong: ["PB15 đếm sai: calls=6"] },
 ];
 
