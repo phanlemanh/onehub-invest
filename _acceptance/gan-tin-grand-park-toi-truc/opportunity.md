@@ -3,10 +3,10 @@ schema_version: 1
 slug: gan-tin-grand-park-toi-truc
 feature: "Tin Grand Park gắn tới trục bằng tín hiệu ngoài chữ bài: ảnh trùng, cùng người đăng, hướng, tầng cao hay thấp"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T07:22:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -34,9 +34,14 @@ người ấy cùng một toà (trần thô của tín hiệu «cùng người �
 
 - Câu hỏi phép đo trả lời: tỉ lệ tin căn hộ Grand Park gắn toà trên DB máy thu tăng bao nhiêu nhờ tín hiệu ngoài chữ bài, và
   bao nhiêu tin gắn mới bị gắn sai toà?
-- Kết quả nào là SỐNG: [đề xuất] ngày 09/12, tỉ lệ gắn toà ≥ 40% (≥ 2.614 / 6.534, tức khoảng +490 tin so với 02/12) VÀ gắn
+- Kết quả nào là SỐNG: ngày 09/12, tỉ lệ gắn toà ≥ 40% (≥ 2.614 / 6.534, tức khoảng +490 tin so với 02/12) VÀ gắn
   sai toà ≤ 5% trên mẫu chấm tay ≥ 100 tin gắn mới (lấy ngẫu nhiên, người chấm không thấy tín hiệu máy dùng).
-- Kết quả nào là CHẾT: [đề xuất] ngày 09/12, tỉ lệ gắn toà < 36% (dưới +3,5 điểm), HOẶC gắn sai toà > 10% trên mẫu ấy.
+- Kết quả nào là CHẾT: ngày 09/12, tỉ lệ gắn toà < 36% (dưới +3,5 điểm), HOẶC gắn sai toà > 10% trên mẫu ấy.
   Giữa hai ngưỡng thì iterate: giữ tín hiệu đạt chuẩn sai, bỏ tín hiệu kéo sai lên.
 - Số phụ, chỉ báo cáo, không quyết: số tin tới trục hoặc căn (02/12: 33).
-- Timebox: [đề xuất] 2026-12-09 (mốc MS3 «Tin căn hộ S03 gắn toà của danh bạ và có hạng cấp toà, lọc được theo tầng»).
+- Timebox: 2026-12-09 (mốc MS3 «Tin căn hộ S03 gắn toà của danh bạ và có hạng cấp toà, lọc được theo tầng»).
+
+## Quyết định Cổng Đáng
+
+Mạnh, nguyên văn «GCH1: build» (phiên giám sát GS.dot0-cam-mau chuyển lời, khoảng 07:22Z 02/12/2026). Ngưỡng đề xuất ở mục trên
+thành ngưỡng chốt.
