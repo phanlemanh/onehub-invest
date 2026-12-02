@@ -4,11 +4,15 @@
 // trong giao dịch (khoá 33033); bước ghi chạy ở chế độ `trongGiaoDich` (SAVEPOINT) nên fixture chưa COMMIT vẫn thấy được.
 // Quy ước nạp bằng khaiQuyUoc, trạng thái bằng doQuyUoc của GCQ1 (fixture), không cấy tay bảng quy ước.
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { dungFixture, ghiPhatBieu, MIG_155, MIG_155_BO_RAO, napMig, VIEW_131 } from "./toa-quy-uoc-nhom-fixture.mjs";
+import { buocToaQuyUoc, docDauVao, LY_DO_RUT, METHOD_VERSION, RULE_ID } from "../lib/toa-quy-uoc-nhom.mjs";
+import {
+  chuIm, doThe, dungFixture, ganNhan, ghiPhatBieu, MIG_155, MIG_155_BO_RAO, napMig, napQuyUoc, quyUoc, VIEW_131,
+} from "./toa-quy-uoc-nhom-fixture.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
@@ -99,5 +103,278 @@ test("GCQ2-AC-5 view: tin chỉ mức vùng V1 + quy ước toà trong V1 → to
     await c.query(`UPDATE field_assertions SET retracted_at = now(), retract_reason = 'thu-gcq2' WHERE subject_key = $1`, [`S03:${v2}`]);
     await ghiPhatBieu(c, v2, UPI, f.toa.R3.upi, { rule_id: RULE_QU, evidence: evidenceQu(f.cc.a) });
     assert.equal((await docToa(T))[0]?.status, "xung_dot", "toà quy ước ngoài vùng chữ bài phải ra xung_dot ở view");
+  });
+});
+
+// ---------------- bước ghi: khung chung ----------------
+
+/** Chạy bước ghi trong SAVEPOINT của ca; gom mọi dòng in ra. */
+async function buoc(opts = {}) {
+  const dong = [];
+  const kq = await buocToaQuyUoc(c, { log: (x) => dong.push(String(x)), out: (x) => dong.push(String(x)), trongGiaoDich: true, ...opts });
+  return { kq, ra: dong.join("\n"), dong };
+}
+const songQu = async (posts) => (await c.query(
+  `SELECT subject_key, value, evidence, evidence_tier, method, method_version FROM field_assertions
+    WHERE retracted_at IS NULL AND rule_id = $1 AND subject_key = ANY ($2::text[]) ORDER BY subject_key, id`,
+  [RULE_ID, posts.map((p) => `S03:${p}`)])).rows;
+const rutQu = async (posts) => (await c.query(
+  `SELECT subject_key, retract_reason FROM field_assertions
+    WHERE retracted_at IS NOT NULL AND rule_id = $1 AND subject_key = ANY ($2::text[]) ORDER BY subject_key, id`,
+  [RULE_ID, posts.map((p) => `S03:${p}`)])).rows;
+const tapTinUpi = async (posts) => (await songQu(posts)).map((r) => `${r.subject_key}|${r.value}`).sort();
+const bamPhatBieu = async (posts) => (await c.query(
+  `SELECT count(*)::text || ':' || coalesce(string_agg(md5(t::text), ',' ORDER BY t.id), '') AS h FROM field_assertions t
+    WHERE subject_key = ANY ($1::text[])`, [posts.map((p) => `S03:${p}`)])).rows[0].h;
+
+/** Quy ước A (toà dat, 16/16) và B (toà duoi_nguong, 0/16) nạp + đo bằng lệnh của GCQ1; C có quy ước chưa đo (chua_do). */
+async function dungQuyUoc(f) {
+  await napQuyUoc(c, [quyUoc(f.cc.a), quyUoc(f.cc.b), quyUoc(f.cc.c)]);
+  await ganNhan(c, f, "a", 16, "r2");
+  await ganNhan(c, f, "b", 16, "r3");
+  await doThe(c, [f.cc.a, f.cc.b]);
+  const bat = (await c.query(`SELECT card_code FROM v_quy_uoc_dang_bat WHERE truong = 'building' AND card_code = ANY ($1)`,
+    [[f.cc.a, f.cc.b, f.cc.c]])).rows.map((r) => r.card_code);
+  assert.deepEqual(bat, [f.cc.a], "fixture: chỉ A được bật toà sau lệnh đo GCQ1");
+}
+
+/** Thước «không lộ tầng A»: chuỗi không chứa khoá nhóm hay tên nhóm của fixture. */
+function kiemKhongLo(chu, f) {
+  if (chu.includes(f.tienToKhoa) || chu.includes(f.tienToTen)) throw new Error("lộ khoá nhóm: evidence/stdout/stderr chứa khoá hay tên nhóm fixture");
+}
+const evidenceTatCa = async () => (await c.query(`SELECT coalesce(string_agg(evidence::text, '|'), '') AS e FROM field_assertions WHERE rule_id = $1`,
+  [RULE_ID])).rows[0].e;
+
+// ---------------- dò mã fixture (E2) ----------------
+
+const MAU_CAY_TAY = /\b(?:INSERT\s+INTO|UPDATE)\s+group_writing_convention/i;
+/** Thước E2: nguồn fixture/itest không có câu ghi tay nhắm hai bảng quy ước GCQ1. */
+function doMaFixture(nguon) {
+  if (MAU_CAY_TAY.test(nguon)) throw new Error("fixture cấy tay bảng quy ước: có câu INSERT/UPDATE nhắm bảng quy ước GCQ1");
+}
+
+test("GCQ2 dò mã fixture: nguồn fixture + itest không ghi tay bảng quy ước; đối chứng cấy một câu INSERT thì đỏ", () => {
+  for (const t of ["toa-quy-uoc-nhom-fixture.mjs", "toa-quy-uoc-nhom.itest.mjs"]) doMaFixture(readFileSync(new URL(t, import.meta.url), "utf8"));
+  const cay = `await c.query("INSERT INTO ${"group_writing_convention"}_status (card_code) VALUES ('TN-001')")`;
+  assert.throws(() => doMaFixture(cay), /fixture cấy tay bảng quy ước/);
+});
+
+// ---------------- AC-2 ----------------
+
+test("GCQ2-AC-2 ghi hai lần: A mỗi tin một phát biểu đúng khuôn, B 0; lần hai 0 mới 0 rút; không lộ khoá/tên nhóm", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const a1 = await f.bai("a", "x1", chuIm("x1")), a2 = await f.bai("a", "x2", chuIm("x2")), b1 = await f.bai("b", "x3", chuIm("x3"));
+    await f.tin(a1); await f.tin(a2); await f.tin(b1);
+    const l1 = await buoc();
+    assert.ok(l1.kq, `GCQ2-AC-2: bước không chạy\n${l1.ra}`);
+    const { content_hash } = (await c.query(`SELECT content_hash FROM group_writing_conventions WHERE card_code = $1 AND version = 1`, [f.cc.a])).rows[0];
+    for (const p of [a1, a2]) {
+      const r = await songQu([p]);
+      assert.equal(r.length, 1, `GCQ2-AC-2: bài ${p} có ${r.length} phát biểu quy ước`);
+      assert.deepEqual([r[0].value, r[0].evidence_tier, r[0].method, r[0].method_version], [f.toa.R2.upi, "inferred", "e1_rule", METHOD_VERSION]);
+      assert.deepEqual(r[0].evidence, { the: f.cc.a, version: 1, content_hash, viet: "tòa R" }, "GCQ2-AC-2: evidence lệch quy ước");
+    }
+    assert.deepEqual(await songQu([b1]), [], "GCQ2-AC-2: nhóm B (duoi_nguong) có phát biểu");
+    const l2 = await buoc();
+    assert.deepEqual([l2.kq.chen, l2.kq.rut], [0, 0], "GCQ2-AC-2: lần hai sinh dòng mới hay rút");
+    kiemKhongLo([await evidenceTatCa(), l1.ra, l2.ra].join("\n"), f);
+  });
+});
+
+test("GCQ2-AC-2 đối chứng: cấy khoá nhóm vào evidence → thước đỏ «lộ khoá nhóm»", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    await f.tin(await f.bai("a", "x1", chuIm("x1")));
+    await buoc({ _dotBien: "cay-khoa-nhom" });
+    const e = await evidenceTatCa();
+    assert.throws(() => kiemKhongLo(e, f), /lộ khoá nhóm/);
+  });
+});
+
+// ---------------- AC-3 ----------------
+
+/** Thước AC-3: thẻ đã tắt thì không còn phát biểu quy ước sống nào mang thẻ ấy. */
+async function kiemDaRutHet(cc) {
+  const { rows: [{ n }] } = await c.query(
+    `SELECT count(*)::int AS n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = $1 AND evidence->>'the' = $2`, [RULE_ID, cc]);
+  if (n) throw new Error(`tắt quy ước mà phát biểu còn sống: ${cc} còn ${n} dòng`);
+}
+
+test("GCQ2-AC-3 (a) tắt → rút tat-quy-uoc, phát biểu khác không đổi · (b) bật lại = lần một · (c) v2 rút doi-phien-ban, đo → version 2", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const posts = [await f.bai("a", "x1", chuIm("x1")), await f.bai("a", "x2", chuIm("x2"))];
+    for (const p of posts) await f.tin(p);
+    // Một phát biểu khác trên bài (luật khác) — không được đổi khi tắt.
+    await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+                   VALUES ('Property', $1, 'block_raw', 'R', 'observed', 'parser', 'thu-gcq2', 'thu-gcq2', '{}', now())`, [`S03:${posts[0]}`]);
+    await buoc();
+    const lanMot = await tapTinUpi(posts);
+    assert.equal(lanMot.length, 2);
+    const khac = async () => (await c.query(`SELECT md5(string_agg(t::text, ',' ORDER BY id)) AS h FROM field_assertions t
+                                               WHERE subject_key = ANY ($1::text[]) AND rule_id IS DISTINCT FROM $2`, [posts.map((p) => `S03:${p}`), RULE_ID])).rows[0].h;
+    const khacTruoc = await khac();
+
+    // (a) một nhãn sai thêm → lệnh đo GCQ1 đưa toà của A về duoi_nguong.
+    const [sai] = await ganNhan(c, f, "a", 1, "r3", { tu: 17 });
+    await doThe(c, [f.cc.a]);
+    await buoc();
+    await kiemDaRutHet(f.cc.a);
+    assert.deepEqual([...new Set((await rutQu(posts)).map((r) => r.retract_reason))], [LY_DO_RUT.tatQuyUoc], "GCQ2-AC-3 (a): lý do rút");
+    assert.equal(await khac(), khacTruoc, "GCQ2-AC-3 (a): phát biểu khác của tin đổi");
+
+    // (b) bỏ nhãn sai, đo lại → bật lại.
+    await c.query(`DELETE FROM eval_labels WHERE item_id = $1`, [sai]);
+    await c.query(`DELETE FROM eval_label_items WHERE item_id = $1`, [sai]);
+    await doThe(c, [f.cc.a]);
+    await buoc();
+    assert.deepEqual(await tapTinUpi(posts), lanMot, "GCQ2-AC-3 (b): bật lại khác lần một");
+
+    // (c) nạp v2 (thêm bí danh) → trước khi đo: 0 sống, v1 rút doi-phien-ban; đo → version 2.
+    await napQuyUoc(c, [quyUoc(f.cc.a, [{ viet: "toà R2", toa: "R2" }])]);
+    await buoc();
+    assert.deepEqual(await songQu(posts), [], "GCQ2-AC-3 (c): còn phát biểu sống trước khi đo v2");
+    const rutV1 = (await rutQu(posts)).filter((r) => r.retract_reason === LY_DO_RUT.doiPhienBan);
+    assert.equal(rutV1.length, 2, "GCQ2-AC-3 (c): v1 không rút doi-phien-ban");
+    await doThe(c, [f.cc.a]);
+    await buoc();
+    const v2 = await songQu(posts);
+    assert.equal(v2.length, 2);
+    assert.ok(v2.every((r) => r.evidence.version === 2), "GCQ2-AC-3 (c): phát biểu sau đo không mang version 2");
+  });
+});
+
+for (const [ten, sql] of [
+  ["thẻ bị bác", `UPDATE group_address_cards SET status = 'bac' WHERE card_code = $1`],
+  ["thẻ nghỉ", `UPDATE group_address_cards SET status = 'nhap', retired_at = now(), retired_reason = 'nhom-roi-tap-nhap' WHERE card_code = $1`],
+]) {
+  test(`GCQ2-AC-3 (d) ${ten} → mọi phát biểu quy ước của A rút, lý do tat-quy-uoc`, async () => {
+    await trongGiaoDich(async () => {
+      await napMig(c);
+      const f = await dungFixture(c);
+      await dungQuyUoc(f);
+      const p = await f.bai("a", "x1", chuIm("x1"));
+      await f.tin(p);
+      await buoc();
+      assert.equal((await songQu([p])).length, 1);
+      await c.query(sql, [f.cc.a]);
+      await buoc();
+      await kiemDaRutHet(f.cc.a);
+      assert.deepEqual((await rutQu([p])).map((r) => r.retract_reason), [LY_DO_RUT.tatQuyUoc]);
+    });
+  });
+}
+
+test("GCQ2-AC-3 đột biến «không rút khi tắt» → thước đỏ «tắt quy ước mà phát biểu còn sống»", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    await f.tin(await f.bai("a", "x1", chuIm("x1")));
+    await buoc();
+    await ganNhan(c, f, "a", 1, "r3", { tu: 17 });
+    await doThe(c, [f.cc.a]);
+    await buoc({ _dotBien: "khong-rut-khi-tat" });
+    await assert.rejects(kiemDaRutHet(f.cc.a), /tắt quy ước mà phát biểu còn sống/);
+  });
+});
+
+// ---------------- AC-4 ----------------
+
+test("GCQ2-AC-4 nhóm C (chua_do) và D (không quy ước): băm phát biểu, số dòng offer_project/offer_building trước = sau; đối chứng C dat → băm khác", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const pc = await f.bai("c", "x1", chuIm("x1")), pd = await f.bai("d", "x2", chuIm("x2"));
+    const tc = await f.tin(pc), td = await f.tin(pd);
+    await f.tin(await f.bai("a", "x3", chuIm("x3")));
+    const soDong = async () => (await c.query(
+      `SELECT (SELECT count(*) FROM offer_project WHERE offer_id = ANY ($1))::int AS p, (SELECT count(*) FROM offer_building WHERE offer_id = ANY ($1))::int AS b`,
+      [[tc, td]])).rows[0];
+    const bamTruoc = await bamPhatBieu([pc, pd]), demTruoc = await soDong();
+    await buoc();
+    assert.equal(await bamPhatBieu([pc, pd]), bamTruoc, "GCQ2-AC-4: phát biểu của tin C, D đổi");
+    assert.deepEqual(await soDong(), demTruoc, "GCQ2-AC-4: offer_project/offer_building của tin C, D đổi");
+    // Đối chứng thước nhạy: C đạt (16 nhãn đúng, đo bằng lệnh GCQ1) → băm phải khác.
+    await ganNhan(c, f, "c", 16, "r2");
+    await doThe(c, [f.cc.c]);
+    await buoc();
+    assert.notEqual(await bamPhatBieu([pc, pd]), bamTruoc, "GCQ2-AC-4 đối chứng: C bật mà băm không đổi — thước không nhạy");
+  });
+});
+
+// ---------------- AC-5 (ghi) · Review Focus 2, 4, 5 ----------------
+
+test("GCQ2-AC-5 ghép toà đến muộn: phát biểu quy ước của X rút chu-bai-thang, offer_building X = T2 gan", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const x = await f.bai("a", "x1", chuIm("x1"));
+    const X = await f.tin(x);
+    await buoc();
+    assert.equal((await songQu([x])).length, 1);
+    await ghiPhatBieu(c, x, UPI, f.toa.R3.upi);
+    await buoc();
+    assert.deepEqual(await songQu([x]), []);
+    assert.deepEqual((await rutQu([x])).map((r) => r.retract_reason), [LY_DO_RUT.chuBaiThang]);
+    assert.deepEqual(await docToa(X), [{ status: "gan", muc: "toa", upi: f.toa.R3.upi }]);
+  });
+});
+
+test("GCQ2 Review Focus 2: tin hai bài thuộc thẻ A (bật) và B (không) → chỉ bài của A nhận phát biểu", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const pa = await f.bai("a", "x1", chuIm("x1")), pb = await f.bai("b", "x2", chuIm("x2"));
+    const T = await f.tin(pa, pb);
+    await buoc();
+    assert.equal((await songQu([pa])).length, 1);
+    assert.deepEqual(await songQu([pb]), []);
+    assert.deepEqual(await docToa(T), [{ status: "gan", muc: "toa", upi: f.toa.R2.upi }]);
+  });
+});
+
+test("GCQ2 Review Focus 4: lượt khác giữ khoá tư vấn → bỏ lượt, không rút, không chèn", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const p = await f.bai("a", "x1", chuIm("x1"));
+    await f.tin(p);
+    await buoc();
+    await ganNhan(c, f, "a", 1, "r3", { tu: 17 });
+    await doThe(c, [f.cc.a]);
+    const k = new pg.Client({ connectionString: DB_URL });
+    await k.connect();
+    try {
+      await k.query(`SELECT pg_advisory_lock(hashtext($1))`, [RULE_ID]);
+      const l = await buoc();
+      assert.match(l.ra, /bỏ lượt/);
+      assert.equal((await songQu([p])).length, 1, "GCQ2 Review Focus 4: bỏ lượt mà vẫn rút");
+    } finally { await k.end(); }
+  });
+});
+
+test("GCQ2 Review Focus 5: đọc lỗi (0 quy ước bật) khi bảng 152 còn trường toà bật → giữ nguyên, không rút trọn", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const p = await f.bai("a", "x1", chuIm("x1"));
+    await f.tin(p);
+    await buoc();
+    const l = await buoc({ _docDauVao: async (k) => ({ ...(await docDauVao(k)), quyUoc: new Map() }) });
+    assert.match(l.ra, /^JOB WARN \[quy-uoc-nhom-toa\] .*đọc lỗi/m);
+    assert.equal((await songQu([p])).length, 1, "GCQ2 Review Focus 5: đọc lỗi mà rút phát biểu");
   });
 });
