@@ -1450,6 +1450,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
     - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
 
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 12/12; MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
