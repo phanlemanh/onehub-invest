@@ -7,11 +7,11 @@ import { RegionError } from "@/components/states/region-error";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fmtCompact, fmtInt } from "@/lib/format";
+import { MUC_DAI_VI, fmtCompact, fmtInt } from "@/lib/format";
 import { OFFER_BLOCK_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
 import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
-import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
+import { OfferCard, dienTichVi, firstSeenVi, giaM2Vi, offerPrice, offerTitle } from "./offer-card";
 import { OfferContact } from "./offer-contact";
 import { OfferDealBlock } from "./offer-deal";
 
@@ -25,7 +25,8 @@ const listHrefOf = (o: PublicOfferDetail) =>
 export function offerFacts(o: PublicOfferDetail): { label: string; value: string }[] {
   const rows: [string, string | null][] = [
     ["Loại hình", LABELS_VI.property_type[o.propertyType as keyof typeof LABELS_VI.property_type] ?? o.propertyType],
-    ["Diện tích", `${fmtInt(o.areaM2)} m²`],
+    // GC3: tin dải nêu thêm mức của dải («theo toà»…) để người xem biết số dựng từ tin nào.
+    ["Diện tích", o.areaM2 === null && o.areaBand ? `${dienTichVi(o)} ${MUC_DAI_VI[o.areaBand.muc]}` : dienTichVi(o)],
     ["Phòng ngủ", o.bedrooms === null ? null : o.bedrooms === 0 ? "Studio" : fmtInt(o.bedrooms)],
     ["WC", o.bathrooms === null ? null : fmtInt(o.bathrooms)],
     ["Số tầng", o.stories === null ? null : fmtInt(o.stories)],
@@ -54,8 +55,10 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
           <FramePanel className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline gap-2">
               <p className="text-foreground text-xl font-semibold tracking-tight tabular-nums">{offerPrice(o)}</p>
-              {o.kind === KIND.sale && o.pricePerm2 !== null && (
-                <p className="text-muted-foreground text-sm tabular-nums">{fmtCompact(o.pricePerm2)}/m²</p>
+              {giaM2Vi(o) !== null && (
+                <p className="text-muted-foreground text-sm tabular-nums">
+                  {o.pricePerm2 === null ? `Khoảng giá/m² ${giaM2Vi(o)}` : giaM2Vi(o)}
+                </p>
               )}
             </div>
             <OfferDealBlock offer={o} />
