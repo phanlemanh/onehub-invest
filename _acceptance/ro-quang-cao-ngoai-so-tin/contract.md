@@ -5,7 +5,7 @@ slug: ro-quang-cao-ngoai-so-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-ro-quang-cao-ngoai-so-tin-design.md
@@ -114,3 +114,13 @@ Trục: nhãn (tim · ro · quang-cao · một căn) × đường (hàm · trans
 - Ngoài-6 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép kiểm tự động của trang Ops chưa bắt được trường hợp bộ đọc làm rơi số rổ hàng, quảng cáo. Trang hiện vẫn hiện đúng số. — `app/tests/data-flow-ro-quang-cao.test.tsx`
 - Ngoài-7 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép kiểm tự động có thể báo xanh dù không đo gì thật. Số liệu trên trang Ops không bị sai vì chuyện này. — `pipeline/scripts/nhanh-ro-quang-cao.itest.mjs`
 - Ngoài-8 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép kiểm tự động không phân biệt được lỗi nhãn với lỗi hỏng hẳn đường đếm. Người dùng không thấy ảnh hưởng. — `pipeline/scripts/nhanh-ro-quang-cao.itest.mjs`
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-02:
+  - Ngoài-1: Lời mô tả của bước kiểm hồi quy nói chạy đủ sáu tệp test cũ, nhưng thực tế chạy năm tệp, tệp còn lại chạy ở bước kiểm khác. Người chấm đọc có thể hiểu lệch, kết quả kiểm không sai.
+  - Ngoài-2: Bài kiểm mới chỉ chứng minh phần lẻ sau «tỷ» không nuốt diện tích hay số phòng, chưa chứng minh giá như «3 tỷ 250» vẫn đọc đúng. Nếu sau này ai làm hỏng việc đọc phần lẻ thì bài kiểm này vẫn xanh.
+  - Ngoài-3: Trên trang Ops, một số bài tìm nhà mở đầu bằng «cho thuê/bán» bị đếm vào «Không đọc được» thay vì «Yêu cầu». Tin trên cổng người dùng không đổi, chỉ số đếm ở Ops lệch nhẹ.
+  - Ngoài-4: Một phép đo nội bộ về luật nhận diện bài tìm nhà có thể báo xanh hoặc đỏ không đúng lý do. Người dùng cuối không thấy ảnh hưởng.
+  - Ngoài-5: Một số bài rao một căn có giá nhắc lại kèm diện tích có thể bị coi nhầm là rổ hàng hay quảng cáo, nên tin của căn đó biến mất khỏi cổng mà không có cảnh báo.
+  - Ngoài-6: Một phép kiểm tự động của trang Ops chưa bắt được trường hợp bộ đọc làm rơi số rổ hàng, quảng cáo. Trang hiện vẫn hiện đúng số.
+  - Ngoài-7: Một phép kiểm tự động có thể báo xanh dù không đo gì thật. Số liệu trên trang Ops không bị sai vì chuyện này.
+  - Ngoài-8: Một phép kiểm tự động không phân biệt được lỗi nhãn với lỗi hỏng hẳn đường đếm. Người dùng không thấy ảnh hưởng.

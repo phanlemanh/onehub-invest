@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 69dfa3de7694c55b3bfc97e3ab6165f84a946f7c
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: ro-quang-cao-ngoai-so-tin
@@ -99,7 +99,7 @@ human_signoff:
 - eval: E8
   run_id: minted-ro-quang-cao-ngoai-so-tin-E8-r1
   exit_code: 0
-  verifier: config:executors.ui-check.gt8_ui
+  verifier: db/db-thu.sh   # bản chạy E8 :3460 (db-thu --chay-trong + gt8-ui-seed + npm run dev); sửa nhãn lúc ký vì kho không có khoá executors.ui-check
   verified_at: 2026-12-01T16:09:30Z
   carried_from_round: 1
   screenshot: evidence/E8-step1.png
