@@ -133,3 +133,74 @@ describe("nen — thước nền đọc nhãn ở kho riêng (AC-1, E1b)", async
     assert.equal(thuMucNhanRieng(import.meta.dirname, { GT4_NHAN_DIR: "/x" }), "/x");
   });
 });
+
+describe("mau — mẫu tuần phân tầng, tái lập (AC-2, E2)", async () => {
+  const { layMau, chuanHoa } = await import("../src/enrich/gom-mu-s03/mau.js");
+  type BaiVao = import("../src/enrich/gom-mu-s03/mau.js").BaiVao;
+  const T0 = new Date("2026-11-30T03:00:00Z");
+  let seq = 0;
+  const bai = (sender: string | null, chu: string, o: Partial<BaiVao> = {}): BaiVao => ({
+    post_id: `zalo-${++seq}`, sender_id: sender, text: chu, posted_at: new Date(T0.getTime() + seq * 60e3),
+    offer_id: `offer_${sender}_${chu.length}`, n_reposts_tin: 3, snapshot_id: "s__zalo", agent_id: null, group_name: "nhom that", ...o,
+  });
+  /** Người có n bản chữ khác nhau, mỗi bản 1 bài. */
+  const nguoi = (s: string, n: number) => Array.from({ length: n }, (_, i) => bai(s, `${s} căn ${i} 2pn 10tr`));
+
+  // Ma trận viết trước — 7 ca.
+  const CA = [
+    "ba tầng đủ người (nặng 5, vừa 5, nhẹ 5 người)",
+    "người nặng 45 bản chữ bị cắt còn 30",
+    "bài thiếu người gửi bị loại và đếm",
+    "bài thử (testMarker) bị loại và đếm",
+    "bài không thuộc tin sống bị loại và đếm",
+    "chữ khác hoa thường/URL/khoảng trắng gộp một bản chữ",
+    "tầng nhẹ chỉ 2 người → lấy hết, ghi số thật",
+  ];
+  const tapBai = (): BaiVao[] => {
+    seq = 0;
+    const ds: BaiVao[] = [];
+    for (let i = 0; i < 5; i++) ds.push(...nguoi(`nang${i}`, i === 0 ? 45 : 31));
+    for (let i = 0; i < 5; i++) ds.push(...nguoi(`vua${i}`, 12));
+    for (let i = 0; i < 2; i++) ds.push(...nguoi(`nhe${i}`, 4));
+    ds.push(bai(null, "không người gửi"));
+    ds.push(bai("vua0", "bài thử", { group_name: "TEST-G1" }));
+    ds.push(bai("vua0", "không tin", { offer_id: null }));
+    ds.push(bai("vua1", "VUA1 căn 0  2PN 10tr https://x.example/a"));
+    return ds;
+  };
+
+  test("ma trận bảy ca", () => {
+    assert.equal(CA.length, 7);
+    const m = layMau(tapBai(), "2026-W49");
+    // ca 1, 7
+    assert.deepEqual(m.tang, { nang: { nguoi: 5, chon: 4 }, vua: { nguoi: 5, chon: 4 }, nhe: { nguoi: 2, chon: 2 } }, CA[0] + " / " + CA[6]);
+    // ca 2
+    const theo = new Map<string, number>();
+    for (const b of m.ban) theo.set(b.sender_id, (theo.get(b.sender_id) ?? 0) + 1);
+    for (const [s, n] of theo) assert.ok(n <= 30, `${CA[1]}: ${s} có ${n}`);
+    if (theo.has("nang0")) assert.equal(theo.get("nang0"), 30, CA[1]);
+    // ca 3, 4, 5
+    assert.equal(m.loai.thieu_sender, 1, CA[2]);
+    assert.equal(m.loai.bai_thu, 1, CA[3]);
+    assert.equal(m.loai.khong_tin, 1, CA[4]);
+    assert.ok(!m.ban.some((b) => b.chu.includes("không tin") || b.chu.includes("bài thử")), CA[4]);
+    // ca 6
+    const v1 = m.ban.filter((b) => b.sender_id === "vua1" && b.chu === chuanHoa("vua1 căn 0 2pn 10tr"));
+    if (theo.has("vua1")) assert.equal(v1.length <= 1, true, CA[5]);
+    assert.equal(chuanHoa("VUA1 căn 0  2PN 10tr https://x.example/a"), "vua1 căn 0 2pn 10tr", CA[5]);
+    // mã giả không lộ sender
+    assert.ok(m.ban.every((b) => /^N\d{2}-\d{2}$/.test(b.ma)));
+  });
+
+  test("cùng tuần hai lần ra cùng mẫu, khác tuần ra mẫu khác", () => {
+    const a = layMau(tapBai(), "2026-W49"), b = layMau(tapBai(), "2026-W49"), c = layMau(tapBai(), "2026-W50");
+    assert.deepEqual(a.ban.map((x) => [x.ma, x.sender_id, x.chu]), b.ban.map((x) => [x.ma, x.sender_id, x.chu]), "MAU KHONG TAI LAP");
+    assert.notDeepEqual(a.ban.map((x) => x.chu), c.ban.map((x) => x.chu));
+  });
+
+  test("chiều đỏ: hạt giống theo giờ chạy thì mẫu không tái lập", () => {
+    const a = layMau(tapBai(), "2026-W49", { hat: `x${process.hrtime.bigint()}` });
+    const b = layMau(tapBai(), "2026-W49", { hat: `y${process.hrtime.bigint()}` });
+    assert.notDeepEqual(a.ban.map((x) => x.chu), b.ban.map((x) => x.chu), "phép đo tái lập không phân biệt được hạt giống");
+  });
+});
