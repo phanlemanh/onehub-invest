@@ -1,0 +1,29 @@
+{
+ "feature_plain": "Khách API có lớp L3 nhận tên và số người bán ngay trong tin (khối listAgent theo RESO), kèm cho biết số in trên tin hay số ghép từ tin khác; mỗi khách có hạn mức tin có liên hệ mỗi ngày (nội bộ 20.000, đối tác 2.000), vượt thì tin vẫn trả nhưng không kèm liên hệ. Khoá thiếu L3 không bao giờ thấy liên hệ. Ngày sinh, giới tính, mã Zalo, tin S02/S08 không bao giờ ra.",
+ "will_do": [
+  {"id": "AC-1", "p": "Khoá L3 nhận đúng tên, số E.164, căn cứ của số cho mọi tin bán có liên hệ, ở cả danh sách lẫn trang một tin; tin thuê ngắn hạn không có khối."},
+  {"id": "AC-3", "p": "Hạn mức tin có liên hệ: trang vắt qua trần thì chỉ các tin đầu có khối; chạm trần thì tin vẫn trả không khối; đường một tin cũng bị chặn ở trần; trần 0 hay owner hạ trần giữa ngày thì không khối; hai lời gọi cùng lúc không vượt trần; hai khoá của một khách dùng chung trần (Hỏi-1)."},
+  {"id": "AC-4", "p": "«posted» cho số in trên tin, «linked» cho số ghép; số sai khuôn thì bỏ số giữ tên; tin không tên không số thì không khối và không tính hạn mức."},
+  {"id": "AC-5", "p": "Cấy ngày sinh, giới tính, mã Zalo vào bảng nguồn và cấy tin S02/S08 có số: không thứ nào lọt ra API."},
+  {"id": "AC-6", "p": "Bộ đếm liên hệ hỏng thì tin vẫn trả đủ, không kèm liên hệ nào."},
+  {"id": "AC-7", "p": "Hợp đồng API khai listAgent theo RESO (Property.ListAgent → Member), khoá tuỳ chọn trong tài liệu OpenAPI, extension phoneBasis khai đủ sáu điều kiện, README nói rõ chỉ khoá L3."},
+  {"id": "AC-8", "p": "Mọi test cũ của API dữ liệu vẫn xanh; lược đồ mẫu có cột người bán như cloud."},
+  {"id": "AC-9", "p": "Tám kiểu phá (bỏ kiểm L3, bỏ trần, đọc mọi cột, lọt tin ẩn, sai căn cứ số, bỏ khoá khách, bỏ trần ở trang một tin) đều đỏ đúng chỗ."}
+ ],
+ "wont_do": [
+  {"id": "AC-2", "p": "Khoá thiếu L3 và chế độ không khoá không bao giờ thấy khối liên hệ hay tên, số người bán; không bị tính hạn mức."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Không chạy quét hình thái: các chiều là tập đóng (lớp, nguồn, dạng liên hệ đếm trên DB máy thu, hạn mức, cột cấm)."},
+  {"i": 1, "p": "Khoá L3 nhận khối — AC-1."}, {"i": 2, "p": "Thiếu L3, chế độ mở — AC-2."}, {"i": 3, "p": "Hạn mức — AC-3."},
+  {"i": 4, "p": "Dạng liên hệ — AC-4."}, {"i": 5, "p": "Trường cấm, tin ẩn — AC-5."}, {"i": 6, "p": "Đếm lỗi — AC-6."},
+  {"i": 7, "p": "Hợp đồng RESO — AC-7."}, {"i": 8, "p": "Không gãy gì cũ — AC-8."}, {"i": 9, "p": "Kiểu phá — AC-9."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Đếm hạn mức liên hệ theo khách hay theo khoá: AGENTS.md ghi «theo khoá», ROADMAP và lược đồ theo khách — nay là Hỏi-1 cho anh."},
+  {"i": 1, "p": "Thiếu ca trần rỗng, trần 0, hạ trần giữa ngày — đã thêm, mã không bao giờ trừ ngược bộ đếm."},
+  {"i": 2, "p": "Căn cứ «lỗi đếm thì trả không khối» trích nhầm — đã đổi căn cứ, thêm điều kiện header."},
+  {"i": 3, "p": "Đường một tin chưa có ca vượt trần — đã thêm cùng kiểu phá."},
+  {"i": 4, "p": "Hai kiểu phá có thể xanh do may rủi — đã đổi cho chắc đỏ."}
+ ]
+}
