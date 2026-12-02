@@ -26,7 +26,17 @@ Vì sao: Mở lại từ chân trời 30/11: điều kiện «PL20 giao xong và
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Tỉ lệ tin căn hộ Grand Park gắn toà tăng từ 2.003 / 6.100 = 32,8% (30/11) mà tin gắn sai trục không quá ngưỡng chốt ở Cổng Phạm vi» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Tỉ lệ tin căn hộ Grand Park gắn toà tăng từ 2.003 / 6.100 = 32,8% (30/11) mà tin gắn sai trục không quá ngưỡng chốt ở Cổng Phạm vi
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Tỉ lệ tin căn hộ Grand Park gắn toà tăng từ 2.003 / 6.100 = 32,8% (30/11) mà tin gắn sai trục không quá ngưỡng chốt ở Cổng Phạm vi» khi hết timebox
-- Timebox: [đề xuất] 2026-12-09 (mốc Tin căn hộ S03 gắn toà của danh bạ và có hạng cấp toà, lọc được theo tầng)
+Số nền đo 02/12 trên DB máy thu (giao dịch chỉ đọc; view `offer_building`, `offer_unit`): Grand Park có 6.534 tin căn hộ S03,
+trong đó 2.122 tin gắn toà (32,5%; 30/11 là 2.003 / 6.100 = 32,8%), 1.433 tin chỉ gắn phân khu hoặc cụm (21,9%), 48 tin xung
+đột. Tới trục hoặc căn mới có 33 tin (0,5%). Trong 4.412 tin chưa gắn toà: 377 tin có người đăng mà mọi tin đã gắn toà của
+người ấy cùng một toà (trần thô của tín hiệu «cùng người đăng», +5,8 điểm, chưa trừ môi giới nhiều toà); 1.945 tin của người
+đăng ở nhiều toà; 1.229 tin không có SĐT. Tín hiệu ảnh trùng, hướng, tầng chưa đo, việc của S1.
+
+- Câu hỏi phép đo trả lời: tỉ lệ tin căn hộ Grand Park gắn toà trên DB máy thu tăng bao nhiêu nhờ tín hiệu ngoài chữ bài, và
+  bao nhiêu tin gắn mới bị gắn sai toà?
+- Kết quả nào là SỐNG: [đề xuất] ngày 09/12, tỉ lệ gắn toà ≥ 40% (≥ 2.614 / 6.534, tức khoảng +490 tin so với 02/12) VÀ gắn
+  sai toà ≤ 5% trên mẫu chấm tay ≥ 100 tin gắn mới (lấy ngẫu nhiên, người chấm không thấy tín hiệu máy dùng).
+- Kết quả nào là CHẾT: [đề xuất] ngày 09/12, tỉ lệ gắn toà < 36% (dưới +3,5 điểm), HOẶC gắn sai toà > 10% trên mẫu ấy.
+  Giữa hai ngưỡng thì iterate: giữ tín hiệu đạt chuẩn sai, bỏ tín hiệu kéo sai lên.
+- Số phụ, chỉ báo cáo, không quyết: số tin tới trục hoặc căn (02/12: 33).
+- Timebox: [đề xuất] 2026-12-09 (mốc MS3 «Tin căn hộ S03 gắn toà của danh bạ và có hạng cấp toà, lọc được theo tầng»).
