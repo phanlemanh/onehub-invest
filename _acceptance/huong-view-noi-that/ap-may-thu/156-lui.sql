@@ -14,7 +14,7 @@ UPDATE field_assertions
 
 DO $lui$
 DECLARE
-  r record;
+  v record;  -- không đặt tên «r»: trùng bí danh pg_rewrite trong câu dưới, PL/pgSQL thay nhầm
 BEGIN
   CREATE TEMP TABLE lui156_phu ON COMMIT DROP AS
   WITH RECURSIVE dep(oid, lvl) AS (
@@ -36,8 +36,8 @@ BEGIN
     RAISE EXCEPTION '156-lui: có đối tượng phụ thuộc sale_offers không phải view thường — lùi tay';
   END IF;
 
-  FOR r IN SELECT * FROM lui156_phu ORDER BY lvl DESC, ten LOOP
-    EXECUTE format('DROP VIEW %s', r.ten);
+  FOR v IN SELECT * FROM lui156_phu ORDER BY lvl DESC, ten LOOP
+    EXECUTE format('DROP VIEW %s', v.ten);
   END LOOP;
 
   DROP VIEW sale_offers;
@@ -53,8 +53,8 @@ BEGIN
     FROM sale_offer_records
    WHERE retired_at IS NULL;
 
-  FOR r IN SELECT * FROM lui156_phu ORDER BY lvl, ten LOOP
-    EXECUTE format('CREATE VIEW %s AS %s', r.ten, r.dinh_nghia);
+  FOR v IN SELECT * FROM lui156_phu ORDER BY lvl, ten LOOP
+    EXECUTE format('CREATE VIEW %s AS %s', v.ten, v.dinh_nghia);
   END LOOP;
 END $lui$;
 

@@ -52,9 +52,13 @@ const HUONG = [
 const RE_HUONG_BC = new RegExp(dd(
   `${truoc}(?:ban c[oô]ng(?:\\s+h[uư][oớ]ng)?|h[uư][oớ]ng ban c[oô]ng|bc)\\s*:?\\s*(${HUONG.map(([, m]) => m).join("|")})${sau}`), "giu");
 
+// Cắt theo chỉ số UTF-16 có thể chẻ đôi một emoji (cặp thay thế) → chuỗi mồ côi, Postgres từ chối khi ghi evidence jsonb (S4 r2,
+// bài S03 thật). Bỏ nửa cặp mồ côi ở hai mép, đếm trần theo ký tự trọn.
+const MO_COI = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 const trich = (goc, i, n) => {
   const bien = Math.max(0, Math.floor((TRAN_TRICH - n) / 2));
-  return goc.slice(Math.max(0, i - bien), i + n + bien).slice(0, TRAN_TRICH).replace(/\s+/g, " ").trim();
+  const doan = goc.slice(Math.max(0, i - bien), i + n + bien).replace(MO_COI, "").replace(/\s+/g, " ").trim();
+  return Array.from(doan).slice(0, TRAN_TRICH).join("");
 };
 /** Chữ thường NFC, đ giữ nguyên; «Đ» → «đ». Độ dài bằng chữ gốc NFC nên chỉ số dùng chung cho trích. */
 const thuong = (s) => s.normalize("NFC").toLowerCase();

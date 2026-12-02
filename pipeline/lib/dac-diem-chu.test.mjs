@@ -85,6 +85,16 @@ test("HVN-AC-3 trích chứa chỗ khớp, ≤ 120 ký tự, cắt từ chữ g�
   assert.ok(v.evidence.trich.includes("view hồ Tây"), `HVN-AC-3: trích không chứa chỗ khớp — «${v.evidence.trich}»`);
 });
 
+test("HVN-AC-3 trích không chẻ đôi emoji: không còn nửa cặp thay thế, ghi được JSON", () => {
+  for (let lech = 0; lech < 6; lech++) {
+    const dau = "🏠".repeat(30 + lech), cuoi = "🌳".repeat(30);
+    const [v] = docDacDiemChu(`${dau} view hồ Tây ${cuoi}`);
+    assert.equal(v?.value, "lake");
+    assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(v.evidence.trich), `HVN-AC-3: trích còn nửa emoji (lệch ${lech})`);
+    assert.ok(Array.from(v.evidence.trich).length <= 120, "HVN-AC-3: trích dài quá 120 ký tự");
+  }
+});
+
 test("HVN-AC-3 chiều đỏ: bản sao bỏ luật phủ định thì câu «không có view hồ, tầng thấp» đỏ", async () => {
   const tam = mkdtempSync(join(tmpdir(), "hvn-ac3-"));
   try {
