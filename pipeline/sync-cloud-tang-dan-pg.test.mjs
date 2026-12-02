@@ -570,7 +570,7 @@ t("HT10-AC-7/chan: tên nguồn, S16 trong dòng đổi → dừng, 0 staging; c
   const e2 = await chay(cap, { runId: "ht10chan5" });
   assert.equal(e2.code, 1, e2.log.slice(-500));
   assert.doesNotMatch(e2.log, /local tụt/, "lớp chặn tổng dòng bắn trước — fixture không tách được hai lớp");
-  assert.match(e2.log, /SYNC FAIL \[shrink\] xoá sale_offers: 4 khoá > 50% của \d+ dòng sổ/);
+  assert.match(e2.log, /SYNC FAIL \[shrink\] .*xoá sale_offers: 4 khoá > 50% của \d+ dòng sổ/);
   assert.equal((await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = 'ht10chan5'")).rows[0].n, 0);
   // Đối chứng: xoá 1 khoá + 4 mới thì đi qua cả hai lớp chặn tụt.
   await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id = ANY($1)", [["o3", "o4", "o5"]]);
