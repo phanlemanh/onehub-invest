@@ -5,7 +5,15 @@ import { Frame, FramePanel } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getOfferWards, getPublicOffers, hasPublicOffers, type ListingKind, type OfferFilters } from "@/lib/offers-public"
+import {
+  countDealOffers,
+  getOfferWards,
+  getPublicOffers,
+  hasDealRanks,
+  hasPublicOffers,
+  type ListingKind,
+  type OfferFilters,
+} from "@/lib/offers-public"
 import { slugifyName } from "@/lib/queries"
 import { OffersExplorer } from "./offers-explorer"
 
@@ -26,10 +34,13 @@ export async function OffersRegion({
   /** Ô đứng đầu hàng công cụ (thời hạn thuê). */
   toolbarStart?: ReactNode
 }) {
-  const [{ rows, total, withPhone }, wards, coTin] = await Promise.all([
-    getPublicOffers(marketId, filters),
+  // Bảng hạng vắng (lược đồ chưa áp 104) thì không có công tắc «Chỉ căn giá tốt», trang chạy như trước (ST-offers-no-rank).
+  const ranks = await hasDealRanks()
+  const [{ rows, total, withPhone }, wards, coTin, dealCount] = await Promise.all([
+    getPublicOffers(marketId, filters, ranks),
     getOfferWards(marketId, filters.kind),
     hasPublicOffers(marketId, filters.kind),
+    ranks ? countDealOffers(marketId, filters) : Promise.resolve(null),
   ])
   // Thị trường chưa có tin nào (không phải do bộ lọc) — khác «bộ lọc ra 0» (copy-vi.md).
   if (!coTin) {
@@ -49,7 +60,20 @@ export async function OffersRegion({
     )
   }
   const wardHrefs = Object.fromEntries(wards.map((w) => [w.id, `${marketPath}/${slugifyName(w.name)}`]))
-  return <OffersExplorer key={kind} rows={rows} total={total} withPhone={withPhone} filters={filters} wards={wards} wardHrefs={wardHrefs} toolbarStart={toolbarStart} />
+  return (
+    <OffersExplorer
+      key={kind}
+      rows={rows}
+      total={total}
+      withPhone={withPhone}
+      dealCount={dealCount}
+      filters={{ ...filters, deal: ranks && filters.deal, hideSuspect: ranks && filters.hideSuspect }}
+      wards={wards}
+      wardHrefs={wardHrefs}
+      marketName={marketName}
+      toolbarStart={toolbarStart}
+    />
+  )
 }
 
 /** Skeleton đúng bố cục: hàng công cụ · dòng đếm · lưới thẻ không ảnh. */
