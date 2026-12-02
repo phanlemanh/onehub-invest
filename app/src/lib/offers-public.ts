@@ -377,8 +377,9 @@ export type PublicOfferDetail = PublicOffer & {
 /** PL37: cloud có hai cột toà, phân khu theo tin đăng chưa (DDL theo ap.md sau lời Mạnh). Dò mỗi lượt như hasDealRanks. */
 async function hasPostNames(): Promise<boolean> {
   const { rows } = await pool.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM information_schema.columns
-      WHERE table_name = 'sale_offers' AND column_name IN ('building_name_post', 'subdivision_name_post')`,
+    // Dò đúng bảng mà truy vấn sẽ đọc (to_regclass theo search_path), không dò mọi lược đồ cùng tên.
+    `SELECT count(*)::int AS n FROM pg_attribute
+      WHERE attrelid = to_regclass('sale_offers') AND NOT attisdropped AND attname IN ('building_name_post', 'subdivision_name_post')`,
   );
   return rows[0]?.n === 2;
 }
