@@ -83,7 +83,8 @@ Trần 100 s tính từ đầu lượt tới COMMIT. Phần khô đo trên M5 kh
 | Cộng | | 48 s |
 
 Hai điều chưa kiểm: thời gian gửi và tráo tỉ lệ với số dòng (dòng to nhỏ khác nhau; mỗi lời gọi có phần cố định); và thời lượng khi một
-việc nặng khác cùng đọc DB (cả ba lượt đo đều không chồng cloud-sync). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
+việc nặng khác cùng đọc DB (CHƯA ĐO lúc chồng: P2 đợi 40 s cho lượt cloud-sync đang chạy
+xong rồi mới đo, tức chọn lúc rảnh). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
 chứng thêm gì. Chỉ lượt thật đầu tiên trả lời được.
 
 Đo pha đọc trên Mac mini (giữ s4, phiên DB chỉ đọc, không gọi cloud; trọn một lượt, tăng dần ba lượt sạch): `node
