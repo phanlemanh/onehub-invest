@@ -14,7 +14,8 @@ import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoPhuong, docThiTruongCoXa
 import { matchXaCuCoTienTo } from "./lib/dvhc.mjs";
 import { writeOffers } from "./lib/write-offers.mjs";
 import { ganSdtQuaNguoi } from "./lib/gan-sdt-qua-nguoi.mjs";
-import { co095, retractRule, subjectKey, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
+import { co095, co156, retractRule, subjectKey, phatBieuDacDiemChu, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
+import { docDacDiemChu } from "./lib/dac-diem-chu.mjs";
 import { assignStickyIds } from "./lib/offer-key.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
@@ -976,6 +977,8 @@ export async function docThiTruongNhom(client, khoaNhom = khoaNhomThat) {
 // không truyền, luôn dùng luật mới của mô-đun.
 /** Phiên bản bộ đọc tầng (DV4) — method_version của phát biểu tầng. */
 export const TANG_VERSION = "transform-zalo@dv4";
+/** CG12 (huong-view-noi-that): bản bộ luật chữ view, nội thất, pháp lý, hướng ban công. */
+export const DAC_DIEM_VERSION = "transform-zalo@cg12";
 
 /**
  * Chữ đọc của một bài S03 (PL46): NFKC đưa chữ kiểu Unicode («𝐁𝐀́𝐍», «𝟴𝘁𝗿», toàn khổ) về chữ thường để mọi luật đọc
@@ -1107,7 +1110,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
         priceVnd: pr.priceVnd, areaM2: pr.areaM2, pricePerm2: pr.pricePerm2Vnd,
         bedrooms: pr.bedrooms, phuongRaw: pr.phuong, confidence: pr.confidence,
         firstSeen: pr.post.posted_at, lastSeen: pr.post.posted_at, nReposts: 1,
-        postIds: [pr.post.post_id], posts: [{ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang }],
+        postIds: [pr.post.post_id], posts: [{ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang, dacDiem: docDacDiemChu(pr.post.text) }],
         phone: null, baiSdt: [], sellerName: null, sellerNameAt: null,
       };
       dedup.set(offerId, o);
@@ -1115,7 +1118,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       o.nReposts++;
       gopKhuVuc(o, pr.areaId ?? null);
       o.postIds.push(pr.post.post_id);
-      o.posts.push({ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang });
+      o.posts.push({ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang, dacDiem: docDacDiemChu(pr.post.text) });
       if (new Date(pr.post.posted_at) < new Date(o.firstSeen)) o.firstSeen = pr.post.posted_at;
       if (new Date(pr.post.posted_at) > new Date(o.lastSeen)) o.lastSeen = pr.post.posted_at;
     }
@@ -1245,9 +1248,13 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       `ghi lại ${theNhomDem.tra_lai_dv6} dòng DV6 theo ý định DV6 (${theNhomDem.dv6_khong_muon} bài DV6 không còn muốn), ` +
       `ô bỏ ${JSON.stringify(oBo)}`);
   }
+  // CG12: view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 156 (chưa áp thì CHECK chặn, lượt vẫn chạy như cũ).
+  const coDacDiem = await co156(client);
+  const dongDacDiem = coDacDiem ? phatBieuDacDiemChu("S03", baiDoc, DAC_DIEM_VERSION) : [];
+  console.log(coDacDiem ? `đặc điểm từ chữ: ${dongDacDiem.length} phát biểu` : "đặc điểm từ chữ: chưa áp 156 — bỏ qua");
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
   const { reconcile } = await writeOffers(client, "S03", rows, {
-    assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe],
+    assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe, ...dongDacDiem],
   });
   if (coTang) {
     const rutTang = await rutTangCu(client, baiDoc.map((p) => subjectKey("S03", p.post_id)), dongTang.map((d) => `${d.subject_key}|${d.field}`), TANG_VERSION);

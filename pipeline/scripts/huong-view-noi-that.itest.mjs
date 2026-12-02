@@ -9,7 +9,11 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
+import { napPhatBieu } from "../lib/nap-045.mjs";
+import { mintOfferId } from "../lib/offer-key.mjs";
 import { checkDb, readMappings } from "../lib/vocab-core.mjs";
+import { runTransformChotot } from "../transform-chotot.mjs";
+import { runTransformZalo } from "../transform-zalo.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
@@ -107,5 +111,100 @@ test("HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 156 trên
     assert.ok(truoc.length > 0, "HVN-AC-10: thước mù — trước 156 sổ đã khai cột mà DB chưa có, check-db phải lệch");
     await c.query(MIG);
     assert.deepEqual(cuaVong(await checkDb(c, reg)), [], "HVN-AC-10: check-db còn lệch ở trục của vòng sau khi áp 156");
+  });
+});
+
+// ---- E4 · AC-4: transform S06 + S03 + phân xử như đường đêm, trên tin mồi (số bịa). Khuôn stg như các itest transform có sẵn
+// (dac-trung-s06.itest, cam-mau-s03.itest): dòng stg_chotot_ads với payload khoá thật của nguồn, bài stg_zalo_posts.
+const LIST_ID = 9900015601;
+const SNAP06 = "hvn-s06-snap";
+const SNAP03 = "hanoi__zalo-agent__2099-01-04T000000";
+const tag = `hvn_${process.pid}`;
+
+async function voiTin(fn) {
+  await trongGiaoDich(async () => {
+    await c.query("SELECT pg_advisory_xact_lock(33033)");
+    await napPhatBieu(c);
+    await c.query(MIG);
+    await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'hanoi', 'chotot', '{}'), ($2, 'hanoi', 'zalo-agent', '{}')
+      ON CONFLICT (snapshot_id) DO NOTHING`, [SNAP06, SNAP03]);
+    await fn();
+  });
+}
+async function tinS06(payload) {
+  await c.query("DELETE FROM stg_chotot_ads"); // trong giao dịch — chỉ chạy tin mồi
+  await c.query(`INSERT INTO stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, subject, price, size_m2, rooms,
+    toilets, latitude, longitude, payload, snapshot_id, list_time)
+    VALUES ($1, 12000, 'vn-hanoi', 1010, 's', 'Bán căn hộ 2PN', 3200000000, 70, 2, 2, 21.0285, 105.8542, $2, $3, '2099-01-04T00:00:00Z')`,
+  [LIST_ID, JSON.stringify(payload), SNAP06]);
+}
+async function baiS03(text) {
+  const id = `t_${tag}_1`;
+  await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, agent_id, group_name, text, posted_at, sender_id, sender_name, conversation_id)
+    VALUES ($1, $2, 'openclaw-hook', 'Nhóm thử HVN', $3, '2099-01-04T01:00:00Z', $4, NULL, NULL)`, [id, SNAP03, text, `${tag}_s`]);
+  return id;
+}
+const cotTin = async (where, p) => (await c.query(
+  `SELECT offer_id, direction_faces, furnished, legal_status, "view", field_provenance FROM sale_offers WHERE ${where}`, p)).rows[0] ?? null;
+/** Ô lệch giữa cột tin và kỳ vọng — thông điệp gọi tên cột trống. */
+function lechCot(o, ky) {
+  if (!o) return ["không có tin"];
+  return Object.entries(ky).filter(([k, v]) => JSON.stringify(o[k]) !== JSON.stringify(v))
+    .map(([k, v]) => (o[k] === null ? `cột ${k} trống` : `cột ${k} = ${JSON.stringify(o[k])}, cần ${JSON.stringify(v)}`));
+}
+const S06_PAYLOAD = { balconydirection: 6, furnishing_sell: 2, property_legal_document: 5, subject: "Bán căn hộ 2PN",
+  body: "Căn góc view hồ Tây, sổ hồng chính chủ, sẵn sàng giao dịch." };
+const S03_TEXT = "Bán căn hộ 2PN 70m2 giá 3,2 tỷ, view sông Hồng, full nội thất, ban công hướng Tây Bắc, đang chờ sổ";
+const KY_S06 = { direction_faces: "southeast", furnished: "furnished", legal_status: "so_rieng", view: ["lake"] };
+const KY_S03 = { direction_faces: "northwest", furnished: "furnished", legal_status: "cho_so", view: ["river"] };
+
+async function chayHaiTransform() {
+  await runTransformChotot(c);
+  await runTransformZalo(c);
+}
+
+test("HVN-AC-4 transform S06 + S03 + phân xử: bốn cột đúng giá trị thắng", { timeout: 900_000 }, async () => {
+  await voiTin(async () => {
+    await tinS06(S06_PAYLOAD);
+    const bai = await baiS03(S03_TEXT);
+    await chayHaiTransform();
+    const s06 = await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]);
+    assert.deepEqual(lechCot(s06, KY_S06), [], "HVN-AC-4: tin S06");
+    const s03 = await cotTin("$1 = ANY(post_ids)", [bai]);
+    assert.deepEqual(lechCot(s03, KY_S03), [], "HVN-AC-4: tin S03");
+  });
+});
+
+test("HVN-AC-4 nguồn lệch chữ: cột theo trường nguồn, lower_disagree", { timeout: 900_000 }, async () => {
+  await voiTin(async () => {
+    await tinS06({ ...S06_PAYLOAD, furnishing_sell: 4, body: "full nội thất cao cấp, view hồ" });
+    await runTransformChotot(c);
+    const o = await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]);
+    assert.equal(o?.furnished, "unfurnished", "HVN-AC-4: cột furnished phải theo mã nguồn (fact) khi chữ nói khác");
+    assert.equal(o?.field_provenance?.furnished?.lower_disagree, true, "HVN-AC-4: field_provenance.furnished thiếu lower_disagree");
+  });
+});
+
+test("HVN-AC-4 chạy lại không thêm phát biểu", { timeout: 900_000 }, async () => {
+  await voiTin(async () => {
+    await tinS06(S06_PAYLOAD);
+    const bai = await baiS03(S03_TEXT);
+    const dem = async () => Number((await c.query(`SELECT count(*) n FROM field_assertions
+      WHERE subject_key IN ($1, $2) AND field IN ('direction_faces', 'furnished', 'legal_status', 'view')`, [`S06:${LIST_ID}`, `S03:${bai}`])).rows[0].n);
+    await chayHaiTransform();
+    const lan1 = await dem();
+    assert.ok(lan1 >= 8, `HVN-AC-4: lượt một chỉ ghi ${lan1} phát biểu bốn trường — thước mù`);
+    await chayHaiTransform();
+    assert.equal(await dem(), lan1, "HVN-AC-4: chạy lại thêm phát biểu");
+  });
+});
+
+test("HVN-AC-4 chiều đỏ: tắt trigger chiếu cột thì nêu cột furnished trống", { timeout: 900_000 }, async () => {
+  await voiTin(async () => {
+    await c.query("ALTER TABLE sale_offer_records DISABLE TRIGGER sale_offer_records_chieu_dac_diem_156");
+    await tinS06(S06_PAYLOAD);
+    await runTransformChotot(c);
+    const lech = lechCot(await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]), KY_S06);
+    assert.ok(lech.includes("cột furnished trống"), `HVN-AC-4 chiều đỏ: không nêu cột furnished trống — ${lech.join(" · ")}`);
   });
 });
