@@ -289,3 +289,19 @@ test("PB15-N2 trình duyệt đọc được header hạn mức", async () => {
   const mo = (r.headers.get("access-control-expose-headers") ?? "").toLowerCase();
   for (const h of ["x-ratelimit-limit", "x-ratelimit-remaining", "retry-after"]) assert.ok(mo.includes(h), `PB15 CORS thiếu ${h}: «${mo}»`);
 });
+
+test("PB15-N3 lời gọi 404, 410 được đếm đúng bảng của thiết kế", async () => {
+  const loi: string[] = [];
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  for (const [duong, ma, mong] of [["/v1/khong-co-duong-nay", 404, 1], ["/v1/deals/x", 410, 2]] as const) {
+    const x = await goi(app, duong, k.khoa);
+    const n = await calls(k.keyId);
+    if (x.status !== ma || n !== mong) loi.push(`PB15 đếm kết cục sai: ${duong} ${x.status} calls=${n} ≠ ${mong}`);
+  }
+  // Khoá không có thoả thuận hiệu lực: 410 và không đếm.
+  const k2 = await taoKhoa({ dailyCallQuota: 10 });
+  await queryGoc("UPDATE api_agreements SET valid_to = clock_timestamp() WHERE client_id = $1 AND valid_to IS NULL", [k2.clientId]);
+  const y = await goi(app, "/v1/deals/x", k2.khoa);
+  if (y.status !== 410 || (await calls(k2.keyId)) !== 0) loi.push(`PB15 đếm kết cục sai: khoá không thoả thuận ${y.status} calls=${await calls(k2.keyId)}`);
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
