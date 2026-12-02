@@ -4,13 +4,14 @@
 // In: tin đang chào · có ảnh đầu có tệp (khi có --goc hay kho thô ở máy) · đã xét · công khai · loại theo lý do · tỉ lệ tin có ảnh
 // công khai · cỡ trung bình ảnh thu nhỏ (khi có --thu-muc) · số object_key đúng khuôn · số chuỗi mang host nguồn trong media_public.
 // Tập host rút LÚC CHẠY từ media.media_url — lệnh không bao giờ in host.
-import { existsSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
 import { duongTep } from "../anh-cong-khai.mjs";
+import { bamMedia, DB_MAU, THU_MUC_MAU } from "../lib/anh-cong-khai-mau.mjs";
 import { gocAnh } from "../lib/vlm-anh.mjs";
 
 const KHUON = /^[A-Za-z0-9_-]{8,128}\.webp$/;
@@ -66,18 +67,26 @@ export async function doAnh(client, { goc = null, thuMuc = null } = {}) {
 async function main() {
   const a = process.argv.slice(2);
   const lay = (k) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : undefined; };
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  const banChep = a.includes("--ban-chep");
+  const c = new pg.Client({ connectionString: banChep ? `postgres://oneinvest:oneinvest@localhost:5433/${DB_MAU}`
+    : process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
   await c.connect();
   try {
     await c.query("SET default_transaction_read_only = on");
     const goc = lay("goc") ?? (existsSync(gocAnh()) ? gocAnh() : null);
-    const d = await doAnh(c, { goc, thuMuc: lay("thu-muc") ?? null });
+    const d = await doAnh(c, { goc, thuMuc: lay("thu-muc") ?? (banChep ? join(THU_MUC_MAU, "anh") : null) });
     console.log("nguồn | kind | tin đang chào | có ảnh đầu có tệp | đã xét | công khai | tỉ lệ | loại theo lý do");
     for (const r of d.bang) console.log(`${r.source} | ${r.kind} | ${r.tin} | ${r.co_tep ?? "—"} | ${r.da_xet} | ${r.cong_khai} | ${(100 * r.ti_le).toFixed(1)}% | ${JSON.stringify(r.ly_do)}`);
     console.log(`media_public: ${d.dong_public} dòng, object_key đúng khuôn ${d.dung_khuon}, chuỗi mang host nguồn ${d.co_host}`);
     console.log(`cỡ trung bình ảnh thu nhỏ: ${d.co_trung_binh_kb === null ? "—" : `${d.co_trung_binh_kb.toFixed(1)} KB`}`);
     if (d.co_host > 0 || d.dung_khuon !== d.dong_public) process.exitCode = 1;
   } finally { await c.end(); }
+  if (banChep) {
+    const truoc = readFileSync(join(THU_MUC_MAU, "bam-truoc.txt"), "utf8").trim();
+    const sau = await bamMedia("oneinvest");
+    console.log(sau === truoc ? "DB chung không đổi" : "DB chung ĐỔI trong lượt mẫu");
+    if (sau !== truoc) process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

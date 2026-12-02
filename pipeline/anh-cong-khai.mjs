@@ -15,6 +15,7 @@ import pg from "pg";
 
 import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, sha256, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
 import { taoDich } from "./lib/day-anh.mjs";
+import { chayMau } from "./lib/anh-cong-khai-mau.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
@@ -129,6 +130,12 @@ export function goiModelQuaAgent(than) {
 async function main() {
   const a = process.argv.slice(2);
   const lay = (k) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : undefined; };
+  if (a.includes("--ban-chep")) {
+    const ok = await chayMau({ n: Number(lay("mau") ?? 200), hat: lay("hat") ?? "20261202", goc: gocAnh(), dungAnh: dungAnhCongKhai,
+      taoDichThuMuc: (thuMuc) => taoDich({ loai: "thu-muc", thuMuc }), goiModel: async (t) => goiModelQuaAgent(t), model: lay("model") ?? "haiku" });
+    if (!ok) process.exitCode = 1;
+    return;
+  }
   const loai = lay("dich") ?? "thu-muc";
   const dich = taoDich(loai === "supabase" ? { loai } : { loai, thuMuc: lay("thu-muc") ?? join(process.env.HOME ?? ".", "onehub-anh-cong-khai") });
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });

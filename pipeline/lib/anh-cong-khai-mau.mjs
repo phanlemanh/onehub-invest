@@ -1,0 +1,85 @@
+// anh-cong-khai-mau.mjs — AC1 AC-8: lượt mẫu trên bản chép DB máy thu (CHỈ Mac mini, dưới khoá s4 — kho thô ở đó). Chép DB chung vào DB
+// của lượt, áp 157, rút mẫu N tin S03 có ảnh có tệp theo hạt cố định, chạy lệnh dựng với model thật vào đích thu-muc NGOÀI kho, sinh
+// trang soát mẫu (ngoài kho, chỉ máy thu) mỗi tin một mục nhóm theo kết quả, tự đếm mục trên trang so với số in. Băm media của DB chung
+// trước khi chạy ghi vào thư mục mẫu để do-anh-cong-khai.mjs --ban-chep so ở dòng cuối.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+import pg from "pg";
+
+export const DB_MAU = "oneinvest_suite_act_mau";
+export const THU_MUC_MAU = join(homedir(), "onehub-anh-cong-khai", "mau");
+const GOC_KHO = join(import.meta.dirname, "..", "..");
+const URL = (db) => `postgres://oneinvest:oneinvest@localhost:5433/${db}`;
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** Băm bảng media (và media_anh_kiem nếu có) của một DB — dấu «DB chung không đổi». */
+export async function bamMedia(db) {
+  const c = new pg.Client({ connectionString: URL(db) });
+  await c.connect();
+  try {
+    await c.query("SET default_transaction_read_only = on");
+    const a = (await c.query(`SELECT md5(coalesce(string_agg(media_key || ':' || coalesce(local_file, '') || ':' || media_order, ',' ORDER BY media_key), '')) b FROM media`)).rows[0].b;
+    const coK = (await c.query(`SELECT to_regclass('media_anh_kiem') IS NOT NULL AS co`)).rows[0].co;
+    const k = coK ? (await c.query(`SELECT md5(coalesce(string_agg(media_key || ':' || ket_qua, ',' ORDER BY media_key), '')) b FROM media_anh_kiem`)).rows[0].b : "-";
+    return `${a}|${k}`;
+  } finally { await c.end(); }
+}
+
+/**
+ * @param {{ n: number, hat: string, dungAnh: Function, goc: string, taoDichThuMuc: (d: string) => object, goiModel: Function, model: string }} o
+ */
+export async function chayMau(o) {
+  mkdirSync(THU_MUC_MAU, { recursive: true });
+  writeFileSync(join(THU_MUC_MAU, "bam-truoc.txt"), await bamMedia("oneinvest"));
+  execFileSync("bash", [join(GOC_KHO, "db/db-thu.sh"), DB_MAU], { stdio: "inherit" });
+  execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-U", "oneinvest", "-h", "localhost", "-q", "-v", "ON_ERROR_STOP=1", "-d", DB_MAU],
+    { input: readFileSync(join(GOC_KHO, "db/migrations/157_media_public.sql"), "utf8") });
+  const c = new pg.Client({ connectionString: URL(DB_MAU) });
+  await c.connect();
+  try {
+    const { rows: mau } = await c.query(`SELECT o.offer_id FROM sale_offers o WHERE o.source = 'S03'
+        AND EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = o.offer_id AND m.local_file IS NOT NULL)
+      ORDER BY md5(o.offer_id || $1) LIMIT $2`, [o.hat, o.n]);
+    const ids = mau.map((r) => r.offer_id);
+    const dich = o.taoDichThuMuc(join(THU_MUC_MAU, "anh"));
+    await c.query("BEGIN");
+    const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids });
+    await c.query("COMMIT");
+    // Mỗi tin một mục: nhóm = ảnh công khai, hay kết quả ảnh cuối đã xét, hay «không xét» (không tệp, ngoài gốc).
+    const { rows: muc } = await c.query(`
+      SELECT o.offer_id,
+             CASE WHEN p.media_key IS NOT NULL THEN 'cong_khai'
+                  ELSE coalesce((SELECT k.ket_qua FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id
+                                  ORDER BY m.media_order DESC LIMIT 1), 'khong_xet') END AS nhom,
+             (SELECT m.local_file FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id ORDER BY m.media_order DESC LIMIT 1) AS tep,
+             (SELECT k.quote FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id ORDER BY m.media_order DESC LIMIT 1) AS quote
+        FROM sale_offers o LEFT JOIN media_public p ON p.resource_record_key = o.offer_id
+       WHERE o.offer_id = ANY($1) ORDER BY 2, 1`, [ids]);
+    const theoNhom = {};
+    for (const m of muc) theoNhom[m.nhom] = (theoNhom[m.nhom] ?? 0) + 1;
+    const html = [`<!doctype html><meta charset="utf-8"><title>Soát mẫu ảnh công khai</title><h1>Soát mẫu ${muc.length} tin S03 (hạt ${escHtml(o.hat)})</h1>`];
+    for (const [nhom, n] of Object.entries(theoNhom)) {
+      html.push(`<h2>${escHtml(nhom)} (${n})</h2>`);
+      for (const m of muc.filter((x) => x.nhom === nhom)) {
+        const src = m.tep ? `file://${join(o.goc, m.tep.split("__")[0], m.tep)}` : "";
+        html.push(`<figure data-muc data-nhom="${escHtml(nhom)}">${src ? `<img src="${escHtml(src)}" width="240">` : ""}<figcaption>${escHtml(m.quote ?? "")}</figcaption></figure>`);
+      }
+    }
+    const trang = join(THU_MUC_MAU, `soat-mau-${o.hat}.html`);
+    writeFileSync(trang, html.join("\n"));
+    // Tự đếm mục trên trang vừa sinh (đọc lại tệp), so với số in.
+    const doc = readFileSync(trang, "utf8");
+    const demTrang = {};
+    for (const m of doc.matchAll(/data-muc data-nhom="([^"]+)"/g)) demTrang[m[1]] = (demTrang[m[1]] ?? 0) + 1;
+    const khop = JSON.stringify(Object.entries(demTrang).sort()) === JSON.stringify(Object.entries(theoNhom).sort());
+    console.log(`mẫu ${muc.length} tin S03 · hạt ${o.hat} · đếm lệnh dựng ${JSON.stringify(dem)}`);
+    console.log(`tỉ lệ công khai ${(100 * (theoNhom.cong_khai ?? 0) / Math.max(1, muc.length)).toFixed(1)}% · theo nhóm ${JSON.stringify(theoNhom)}`);
+    console.log(`model gắn: giay_to ${dem.giay_to} · lo_nguon ${dem.lo_nguon}`);
+    console.log(`trang soát mẫu: ${trang}`);
+    console.log(`ACT-AC-8 trang soát ${Object.values(demTrang).reduce((a, b) => a + b, 0)} mục, số mỗi nhóm ${khop ? "khớp" : "LỆCH"} số in`);
+    return khop && muc.length === o.n;
+  } finally { await c.end(); }
+}
