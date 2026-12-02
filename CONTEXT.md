@@ -195,6 +195,13 @@ _Avoid_: chỗ ở, phòng cho thuê, homestay
 - Code: `listing_intent = inquiry` · RESO: không có bản ghi ngang hàng `Property` — gần nhất SavedSearch (tiêu chí người mua); local extension dùng lại trường RESO phía bán
 _Avoid_: tin tìm mua, wanted
 
+**Rổ hàng, quảng cáo**: Bài S03 không phải tin rao một căn — **rổ hàng** liệt kê nhiều căn trong một bài, **bảng giá quảng cáo**
+nêu giá theo khoảng hay giá sàn của quỹ căn chủ đầu tư. Nhận nhãn trước khi gom (luật xác định `nhanBaiS03`), không thành tin, không
+tính vào số tin trên cổng; đếm riêng theo ngày trên `/ops/data-flow` (Mạnh chốt 10/11, ROADMAP §3 mục 41). Tách rổ thành từng căn là
+PL18 E2.
+- Code: `nhanBaiS03` → `ro` · `quang-cao`; khối data-flow `basket` · `ad` · không có slug riêng
+_Avoid_: giỏ hàng (trùng tên nhóm bán), tin rao nhiều căn, tin quảng cáo
+
 **Đối chiếu**: Khối trong thẻ duyệt nêu chỗ AI và bộ đọc khác nhau về ý định tin, giá rao, diện tích, kèm câu trích. Duyệt hay bỏ chỉ ghi nhật ký, không đổi tin.
 - Code: `evidence.doi_chieu` · không có slug riêng
 _Avoid_: so khớp, kiểm chéo
@@ -609,8 +616,9 @@ tin đã có» (gộp trùng, không phải mất) của mỗi chặng; trang
 vào tin» (tin nhắn chỉ có ảnh mà **Ghép suy ra** đã nối vào một tin — không cần đọc) và «Bài cần đọc» (mẫu số của «Đọc
 được»); «Bài cần đọc» chảy vào hai đầu ra ngang hàng «Đọc thành tin rao» và «Đọc thành Yêu cầu» (bài **Yêu cầu** — Mạnh
 chốt 09/11: Yêu cầu quan trọng song song với tin, «Đọc được» = tin rao + Yêu cầu), cùng «Ảnh chưa ghép» và «Không đọc
-được» (hai nhánh rơi).
-- Code: `data flow (getDataFlow, StageCounts: received · readable · offers; mức: clustered · located · unitLinked; nhánh bài: imageMerged · inquiry · imageUnmerged, bài cần đọc toReadOf)` · RESO: —
+được» (hai nhánh rơi). Từ GT8: thêm đầu ra «Rổ hàng, quảng cáo» ngang «Đọc thành Yêu cầu» (bài **Rổ hàng, quảng cáo** —
+không thành tin rao một căn, không tính vào «Đọc được»).
+- Code: `data flow (getDataFlow, StageCounts: received · readable · offers; mức: clustered · located · unitLinked; nhánh bài: imageMerged · inquiry · imageUnmerged · basket · ad, bài cần đọc toReadOf)` · RESO: —
 - Slug URL: `data-flow`
 _Avoid_: pipeline (trùng «Pipeline đầu tư»), funnel, phễu Kev
 
