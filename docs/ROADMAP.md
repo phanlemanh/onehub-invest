@@ -1493,6 +1493,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - DA19 lát năm cặp phân khu trùng tên;
       - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
 
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`

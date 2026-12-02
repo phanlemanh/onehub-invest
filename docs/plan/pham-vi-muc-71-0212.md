@@ -96,10 +96,10 @@ Cột «Ai quyết»: GS là phiên giám sát (cắt, xếp, sửa lời). «C�
 |---|---|---|---|---|---|
 | `LC7` | **DA8** `ba-nut-grand-park-q2` | mới có `opportunity.md` | Thêm vào `cau_giao`, `bat_khi`: dự án cha vắt nhiều tỉnh không mang tỉnh, xã, UPI (Ocean Park 1 ở VN-HN, 2 và 3 ở VN-66; bộ dựng hiện thoát 2 khi khu ra hai tỉnh); tin chỉ nêu tên dự án cha gắn dự án cha; nhóm so giá của `422` theo dự án con, bảng hạng trước sau bằng nhau; `subdivisionName` của data-api vẫn là dự án gần toà nhất (L11). Cỡ 6 → 10. Ghi mã LC7 ở `ghi_chu` | giữ ngoài mốc; trước DA13 (MS5b) | GS. Câu «theo dự án con» đã chốt ở mục 71 câu 4, không hỏi lại |
 | `LC8` | **DA62** (đợt `nap-bu-2911`) | chưa mở | Thêm: ca tên lồng và hậu tố loại hình ra thẻ hoặc nối về gốc; 4 gốc hậu tố loại hình và 12 cặp tên lồng hiện có được xử. `tenGoc` của `noi-du-an-s08-lop.mjs` hôm nay chỉ bỏ `_TT` và `TMDV`. Cỡ 8 → 10. Ghi mã LC8 ở `ghi_chu` | không gắn mốc; trước DA39 | GS |
-| `LC9` | **DA19** `sua-cay-danh-ba` | mới có `opportunity.md` | Thêm vào `bat_khi`: năm cặp phân khu trùng tên của mục 71 gộp hay ghi lý do giữ, kiểm L5 về 0. Cỡ giữ 10. Ghi mã LC9 ở `ghi_chu` | giữ MS5b | GS. Người vận hành quyết từng cặp trên Ops |
+| `LC9` | **DA19** `sua-cay-danh-ba` | mới có `opportunity.md` | Thêm vào `bat_khi`: năm cặp phân khu trùng tên của mục 71 gộp hay ghi lý do giữ, kiểm L5 về 0. Cỡ giữ 10. Ghi mã LC9 ở `ghi_chu` | MS5b-sau (mục 72 đưa khỏi hàng lõi của MS5b, 02/12) | GS. Người vận hành quyết từng cặp trên Ops |
 | `LC12` | **DA49** (đóng dấu bỏ nút phân khu nghỉ) | chưa mở | Thêm: lượt đóng dấu không ghi phân khu thuộc dự án khác dự án của tin; 7 tin hôm nay về 0. Cỡ 4 → 6 | không gắn mốc | GS |
 | `LC13` | **DN4** `danh-ba-len-cloud` | mới có `opportunity.md` | Thêm một tiêu chí: toà vi phạm L4 không lên cloud. Cỡ 9 → 10 | giữ MS5b | GS. DDL và ghi cloud vẫn cần lời riêng của Mạnh |
-| `LC18` | **KT1** (kế thừa danh bạ → tin) | chưa mở | Thêm một tiêu chí: kế thừa tỉnh, xã lấy từ dự án gần nhất có xã, không từ dự án cha. Cỡ 9 → 10 | giữ MS5b | GS |
+| `LC18` | **KT1** (kế thừa danh bạ → tin) | chưa mở | Thêm một tiêu chí: kế thừa tỉnh, xã lấy từ dự án gần nhất có xã, không từ dự án cha. Cỡ 9 → 10 | MS5b-sau (mục 72 đưa khỏi hàng lõi của MS5b, 02/12) | GS |
 | `LC5` | **DA50** (mục chờ) | chờ | Sửa lời thành dòng `LC5`; `mo_lai_khi` thành «làn thu báo xong bản thu bù thấp tầng S09 **và** hàng của LC4 đã giao» | — | GS |
 
 Sửa kèm, không thêm mã:
@@ -160,7 +160,7 @@ Các mã dưới đây chạm cấu trúc danh bạ nhưng mục 71 không đổ
 
 1. **LC1 + LC2** (chặn bộ đúc) và **LC3** (kiểm hằng đêm), song song. Cả hai là hàng nền, không buộc DB máy thu khi viết mã.
 2. **LC19** sau CG11 (LC10 đã nằm trong CG11).
-3. **DA12 = LC4** mở Cổng Phạm vi ngay sau MS3 (09/12).
+3. **DA12 = LC4** mở Cổng Phạm vi ngay sau MS3 (07/12, hạn theo mục 72).
 4. **DA8 (LC7)** rồi **DA38**, **DA62 (LC8)**, **DA39**.
 5. **DA19 (LC9)**, **DA49 (LC12)**, **LC11** (sau LC19), **DN4 (LC13)**, **KT1 (LC18)** theo mốc sẵn có của chúng.
 
