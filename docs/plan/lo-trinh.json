@@ -159,10 +159,11 @@
         "GC3",
         "TS1",
         "AC1",
-        "PB4"
+        "PB4",
+        "CG12"
       ],
-      "ghi_chu": "Tách từ MS5 ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Sau MS3, MS4. AC1 không nằm trên đường găng: thẻ tin hiện được khi chưa có ảnh. 02/12: hạn 12/12, chỉ giữ hàng lõi; CG12, SV2 chuyển sang mốc nối tiếp MS5c-sau. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9).",
-      "ngay": "2026-12-12"
+      "ghi_chu": "Tách từ MS5 ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Sau MS3, MS4. AC1 không nằm trên đường găng: thẻ tin hiện được khi chưa có ảnh. 02/12: chỉ giữ hàng lõi; SV2 chuyển sang mốc nối tiếp MS5c-sau. CG12 giữ lại vì Mạnh duyệt Cổng Phạm vi CG12 ngày 02/12 ở phiên M5.CG12; hạn 13/12 thay 12/12 (CG12 là T3 qua Cổng 1.5, chạy song song GC2 → GC3 nên không dài thêm đường găng, nhưng thêm một lượt chấm trên M5, chỗ đang nghẽn: +1 ngày). Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9).",
+      "ngay": "2026-12-13"
     },
     {
       "ma": "MS5c-sau",
@@ -171,7 +172,6 @@
       "loai": "phat-hanh",
       "dot": "moc-han-b-0212",
       "hang": [
-        "CG12",
         "SV2"
       ],
       "ghi_chu": "Tách từ MS5c ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5c khép."
