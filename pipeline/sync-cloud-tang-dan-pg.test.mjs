@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import * as SC from "./sync-cloud.mjs";
+import { khoaVaBam } from "./lib/so-bam-cloud.mjs";
 import { scramVerifier } from "../scripts/sync-swap-mat-khau.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -204,16 +205,25 @@ async function dauSo(cap) {
   return { ...a, meta: JSON.parse(m) };
 }
 
-/** So khoá từng bảng FILL hai phía + một cột kiểm của các khoá nêu trong `cot` ({ bảng: [cột, [khoá]] }). Trả danh sách lệch. */
+/** So từng bảng FILL hai phía THEO DÒNG: băm mỗi dòng cloud bằng chính khoaVaBam trên đúng các cột lượt gửi (cùng thứ tự, bỏ cột giờ
+ *  chung) rồi so với băm dòng máy thu của lượt khô — thiếu, thừa, lệch băm đều nêu bảng + khoá (M5.MSA S4 vòng 1 #3: trước chỉ so tập
+ *  khoá). `cot` ({ bảng: [cột, [khoá]] }) so thêm một cột đọc được để thông điệp dễ hiểu. Trả danh sách lệch. */
 async function lechHaiPhia(cap, cot = {}) {
   const r = await SC.syncOnce({ local: await moLocal(cap), exec: SC.execKho, log: () => {}, kho: true, sourceEntries: TU_DIEN, kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
   const lech = [];
   for (const [t, b] of r.bangSo) {
-    const pk = b.pkCols;
-    const cloud = new Set((await cap.admin.query(`SELECT row_to_json(x)::text j FROM (SELECT ${pk.map(q).join(", ")} FROM public.${q(t)}) x`)).rows.map((x) => x.j));
-    const may = new Set(b.moi.keys());
-    for (const k of may) if (!cloud.has(k)) lech.push(`${t} thiếu ${k}`);
-    for (const k of cloud) if (!may.has(k)) lech.push(`${t} thừa ${k}`);
+    const cols = r.columns[t];
+    assert.ok(cols?.length, `lượt khô không trả cột gửi của ${t}`);
+    const cloud = new Map();
+    for (const { j } of (await cap.admin.query(`SELECT row_to_json(x)::text j FROM (SELECT ${cols.map(q).join(", ")} FROM public.${q(t)}) x`)).rows) {
+      const { pk, h } = khoaVaBam(j, b.pkCols, SC.COT_GIO_CHUNG[t] ?? []);
+      cloud.set(pk, h);
+    }
+    for (const [k, h] of b.moi) {
+      if (!cloud.has(k)) lech.push(`${t} thiếu ${k}`);
+      else if (cloud.get(k) !== h) lech.push(`${t} lệch dòng ${k}`);
+    }
+    for (const k of cloud.keys()) if (!b.moi.has(k)) lech.push(`${t} thừa ${k}`);
   }
   for (const [t, [c, khoa]] of Object.entries(cot)) {
     const pk = r.bangSo.get(t).pkCols;
@@ -282,6 +292,18 @@ t("HT10-AC-1/doi-n: trọn rồi đổi 3 thêm, 2 sửa, 1 nghỉ → tin gửi
   assert.ok(b.kq.swapVao.gui && !("counts" in b.kq.swapVao), "lượt tăng dần dùng câu tráo theo khoá");
   assert.equal(cap.ghiPg.at(-1), SC.buildDeltaSwapSql(b.kq.swapVao), "câu gửi bằng nguyên văn buildDeltaSwapSql");
   assert.deepEqual(await lechHaiPhia(cap, { sale_offers: ["last_seen", [["o2"], ["o3"], ["o7"]]] }), []);
+  // Chiều đỏ của phép so (M5.MSA #3): sửa tay một ô trên cloud ở bảng KHÁC sale_offers (căn p1) và một cột không phải last_seen của
+  // tin o4 → phép so theo dòng phải nêu đúng hai dòng; trả lại thì sạch.
+  const v0 = (await cap.admin.query("SELECT verification FROM properties WHERE id = $1", [GOC.p1])).rows[0].verification;
+  const p0 = (await cap.admin.query("SELECT price_vnd FROM sale_offers WHERE offer_id = 'o4'")).rows[0].price_vnd;
+  await cap.admin.query("UPDATE properties SET verification = 'verified' WHERE id = $1", [GOC.p1]);
+  await cap.admin.query("UPDATE sale_offers SET price_vnd = price_vnd + 1 WHERE offer_id = 'o4'");
+  const sai = await lechHaiPhia(cap);
+  assert.ok(sai.some((x) => x.startsWith("properties lệch dòng")), `phép so không thấy ô sửa ở properties: ${sai.join("; ")}`);
+  assert.ok(sai.some((x) => /^sale_offers lệch dòng .*o4/.test(x)), `phép so không thấy price_vnd của o4: ${sai.join("; ")}`);
+  await cap.admin.query("UPDATE properties SET verification = $2 WHERE id = $1", [GOC.p1, v0]);
+  await cap.admin.query("UPDATE sale_offers SET price_vnd = $1 WHERE offer_id = 'o4'", [p0]);
+  assert.deepEqual(await lechHaiPhia(cap), [], "trả lại mà vẫn lệch");
   const c = await chay(cap);
   assert.equal(c.code, 0, c.log.slice(-500));
   assert.equal(Object.values(c.kq.soGui).reduce((x, y) => x + y, 0), 0, "lượt lặp không đổi gì thì 0 dòng gửi");
