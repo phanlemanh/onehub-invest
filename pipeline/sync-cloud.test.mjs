@@ -483,3 +483,9 @@ test("HT10 swapPgConn: lỗi pg qua kết nối tráo giữ mã SQLSTATE, mật 
   const d = await swapPgConn({ host: "h", port: 1, user: "u", password: MK }, { Client: Dut, ssl: false }).connect();
   await assert.rejects(d.query("SELECT 1"), (e) => e.code === undefined);
 });
+
+test("HT10 daLuiChac: mã SQLSTATE thường = đã lùi; 08xxx, 57P0x, XXxxx và không mã = không chắc", async () => {
+  const { daLuiChac } = await import("./sync-cloud.mjs");
+  for (const c of ["22012", "23503", "57014", "40001", "P0001"]) assert.equal(daLuiChac(c), true, c);
+  for (const c of ["08006", "08003", "57P01", "57P02", "57P03", "XX000", "XX001", undefined, "", "ECONNRESET"]) assert.equal(daLuiChac(c), false, String(c));
+});

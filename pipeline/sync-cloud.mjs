@@ -539,6 +539,16 @@ export function buildDeltaSwapSql({ runId, readAt, plan, columns, pks, gui, xoa,
   ].join("\n");
 }
 
+/**
+ * HT10 AC-4: lỗi của câu tráo chứng chắc Postgres đã LÙI giao dịch? Có mã SQLSTATE 5 ký tự thì thường là có — trừ ba lớp mà kết nối
+ * có thể đứt sau COMMIT: 08xxx (lỗi kết nối), 57P01/57P02/57P03 (máy chủ tắt, khởi động lại), XXxxx (lỗi nội bộ, kể cả của pooler).
+ * Không chắc → đánh dấu sổ hỏng để lượt kế chạy trọn (M5.MSA S4 vòng 1 #8). 57014 (statement_timeout) vẫn là đã lùi.
+ */
+export function daLuiChac(code) {
+  const c = String(code ?? "");
+  return /^[0-9A-Z]{5}$/.test(c) && !/^(08|57P|XX)/.test(c);
+}
+
 /** Thay mọi lần xuất hiện của mật khẩu bằng *** (thông điệp lỗi của pg có thể nhắc lại chuỗi đã nhận). */
 export function anMatKhau(s, matKhau) {
   const t = String(s ?? "");
@@ -1251,7 +1261,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     const giay = (Date.now() - tSwap) / 1000;
     // HT10 AC-4: lỗi có mã SQLSTATE = Postgres đã lùi giao dịch, sổ giữ nguyên. Không mã (đứt kết nối, cổng mgmt cắt) = không biết
     // đã COMMIT chưa → đánh dấu sổ hỏng, lượt kế chạy trọn.
-    const ro = /^[0-9A-Z]{5}$/.test(String(e.code ?? ""));
+    const ro = daLuiChac(e.code);
     if (!ro && so?.trangThai !== "vang") {
       await danhDauHong(local, `tráo ${runId} không rõ đã COMMIT: ${String(e.message).slice(0, 200)}`).catch((x) => warn(`không ghi được cờ sổ hỏng: ${x.message}`));
     }
