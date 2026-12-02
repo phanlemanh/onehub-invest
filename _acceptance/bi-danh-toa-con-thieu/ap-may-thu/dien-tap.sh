@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Diễn tập hồ sơ áp DA75 (AC-8) trên bản chép DB máy thu: kiểm hồ sơ đủ năm mục, sao lưu → áp (buocGhepToa) → đo → lùi → so tập.
-# DB của lượt: oneinvest_suite_bdtap (bản chép mới của oneinvest qua db/db-thu.sh), xoá khi xong. Không chạm DB `oneinvest`.
+# DB của lượt: oneinvest_suite_bdtap (bản chép mới của DB nguồn, xem pipeline/scripts/bi-danh-toa/nguon.sh), xoá khi xong. Không ghi DB nguồn.
 # Chạy nặng (bản chép ~4 GB): chỉ khi giữ khoá s4.
 #   bash _acceptance/bi-danh-toa-con-thieu/ap-may-thu/dien-tap.sh
 #   HO_SO=<tệp> … kiểm một bản sao hồ sơ (chiều đỏ: xoá mục «Cách lùi» thì thoát 1 «thieu muc: cach lui»)
@@ -17,13 +17,26 @@ for r in ghep-toa-cot ghep-toa-cot-chuan ghep-toa-chu-model ghep-toa-model; do g
 echo "hồ sơ: đủ năm mục, đủ bốn rule_id"
 [ "${CHI_HO_SO:-0}" = 1 ] && exit 0
 
-DB=oneinvest_suite_bdtap
 OUT=$(mktemp -d)
-bash db/db-thu.sh "$DB" >/dev/null
-trap 'docker exec -e PGPASSWORD=oneinvest one-invest-db dropdb -U oneinvest -h localhost --if-exists --force "$DB" >/dev/null 2>&1 || true' EXIT
+trap 'rm -rf "$OUT"' EXIT
+# Chiều đỏ hồ sơ: bản sao bỏ mục «Cách lùi» phải thoát 1 «thieu muc: cach lui».
+sed '/^## 4\. Cách lùi/d' "$HO_SO" > "$OUT/thieu.md"
+set +e; THIEU=$(CHI_HO_SO=1 HO_SO="$OUT/thieu.md" bash "$0" 2>&1); rc=$?; set -e
+[ "$rc" = 1 ] && grep -q 'thieu muc: cach lui' <<< "$THIEU" || loi "hồ sơ thiếu mục «Cách lùi» mà thoát $rc: $THIEU"
+echo "chiều đỏ hồ sơ: đỏ đúng «thieu muc: cach lui»"
+[ "${CHI_HO_SO:-0}" = 2 ] && exit 0
+
+. pipeline/scripts/bi-danh-toa/nguon.sh
+DB=oneinvest_suite_bdtap
+NGUON=$(chon_nguon); echo "nguồn chép: $NGUON"
+trap 'rm -rf "$OUT"; docker exec -e PGPASSWORD=oneinvest one-invest-db dropdb -U oneinvest -h localhost --if-exists --force "$DB" >/dev/null 2>&1 || true' EXIT
+chep_nguon "$NGUON" "$DB" || loi "không chép được $NGUON sang $DB"
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/$DB
 
 node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --sao-luu "$OUT/truoc.json"
+node -e 'const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const du = ["ghep-toa-cot", "ghep-toa-cot-chuan", "ghep-toa-chu-model", "ghep-toa-model"].every((r) => s.rule_id.includes(r));
+  process.exit(du && s.rule_id.length === 4 && s.dong.length > 0 ? 0 : 1)' "$OUT/truoc.json" || loi "bản sao lưu thiếu rule_id hoặc rỗng"
 # Bước áp không bao giờ ném (lỗi thành «JOB WARN [ghep-toa]»): bắt dòng in, đòi dòng «ghep-toa: … chèn N · rút M» với N + M > 0.
 AP=$(cd pipeline && node --input-type=module -e "
   import pg from 'pg'; import { buocGhepToa } from './lib/ghep-tin-danh-muc-ghi.mjs';
@@ -35,6 +48,9 @@ CHEN=$(echo "$AP" | sed -n 's/.*chèn \([0-9]*\) · rút \([0-9]*\).*/\1 \2/p')
 [ -n "$CHEN" ] || loi "bước áp không in dòng ghep-toa"
 read -r SO_CHEN SO_RUT <<< "$CHEN"; [ $(( SO_CHEN + SO_RUT )) -gt 0 ] || loi "bước áp chèn 0, rút 0"
 node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc | tail -4
+# Sau áp tập phải khác bản sao lưu, không thì «lùi về 0 lệch» không nói gì.
+set +e; node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --so "$OUT/truoc.json" >/dev/null 2>&1; rc=$?; set -e
+[ "$rc" = 1 ] || loi "sau áp mà so tập thoát $rc (mong đợi 1)"
 node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --lui "$OUT/truoc.json" || loi "lùi không về đúng tập sao lưu"
 
 # Chiều đỏ: cấy một dòng lạ sau lùi thì so tập phải thoát 1.

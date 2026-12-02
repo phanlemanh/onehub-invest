@@ -4,6 +4,8 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
+import { napDotBien } from "./dot-bien.mjs";
+
 import { KHU_SLUG } from "../../lib/mau-hai-khu.mjs";
 import { xetBai, xetTin } from "../../lib/ghep-tin-danh-muc.mjs";
 import { DU_AN_GAN, HE_DU_AN_CON, danhBaDuAn, docDauVao, tinhGan } from "../../lib/ghep-tin-danh-muc-doc.mjs";
@@ -58,14 +60,15 @@ test("BDT-1: Smart City nằm trong phạm vi luật gắn, gắn đúng toà c�
   });
   const { theoTin } = tinhGan(await docDauVao(g));
   const kqSc = theoTin.get("o-p1");
-  assert.ok(kqSc && kqSc.status === "gan", "Smart City ngoai-pham-vi");
+  const kiem = (kq) => assert.ok(kq && kq.status === "gan", "Smart City ngoai-pham-vi");
+  kiem(kqSc);
   assert.deepEqual({ status: kqSc.status, muc: kqSc.muc, k: kqSc.k }, { status: "gan", muc: "toa", k: "sc-s102" },
     "tin Smart City ghi S1.02 phải gắn toà S1.02 của Smart City, không gắn toà S1.02 của OP1");
   assert.equal(theoTin.get("o-p9")?.k, "op1-s102", "tin OP1 ghi S1.02 vẫn gắn toà S1.02 của OP1");
   // Đối chứng: phạm vi không có Smart City thì tin Smart City không được gắn — đúng lỗi 0/474 của câu giao.
   const khong = tinhGan(await docDauVao(g, { duAnGan: [KHU_SLUG.op1, KHU_SLUG.gp] })).theoTin.get("o-p1");
-  assert.notEqual(khong?.status, "gan", "bỏ Smart City khỏi phạm vi thì tin Smart City không gắn");
-  assert.equal(DU_AN_GAN.length, 3, "danh sách dự án của luật gắn có đúng ba slug");
+  assert.throws(() => kiem(khong), /Smart City ngoai-pham-vi/, "chiều đỏ: bỏ Smart City khỏi phạm vi");
+  assert.deepEqual([...DU_AN_GAN].sort(), [KHU_SLUG.op1, KHU_SLUG.gp, "vinhomes-smart-city"].sort(), "danh sách dự án của luật gắn có đúng ba slug");
 });
 
 test("BDT-2: dự án con của hệ thành vùng con của dự án cha", () => {
@@ -87,9 +90,29 @@ test("BDT-2: dự án con của hệ thành vùng con của dự án cha", () =>
   const khongHe = xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng], [OP1, dungOp1({ con: false })]]));
   assert.deepEqual(coHe, khongHe, "tin của chính dự án con phải ra cùng kết quả khi có và khi không có hệ");
   assert.deepEqual(coHe.gop, { status: "gan", muc: "toa", k: "mw-h2" });
-  // Chiều đỏ: bỏ dự án con khỏi danh bạ cha thì H2 ra ngoài danh bạ.
-  const khong = xetTin(tin(OP1, "p2"), doc, new Map([[OP1, dungOp1({ con: false })]]));
-  assert.equal([...khong.bai.values()][0].ly_do, "ngoai-danh-ba", "H2 ngoai-danh-ba khi không có hệ");
+});
+
+test("BDT-2: đường thật HE_DU_AN_CON → docDauVao → tinhGan: hằng, parent_id, cả hai; con không vào hai lần; bỏ hệ thì đỏ", async () => {
+  const cay = (cha) => clientGia({
+    duAn: [{ id: OP1, slug: KHU_SLUG.op1 }, { id: MW, slug: HE_DU_AN_CON[KHU_SLUG.op1][0] }],
+    nutCay: [nut("11", OP1, "S1"), { ...nutMw, parent_id: cha }],
+    toaCay: [toa("op1-s102", "11", "S1.02"), ...toaMw],
+    tinCay: [{ ...tin(OP1, "p2"), kind: "sale" }],
+    baiCay: [{ post_id: "p2", snapshot_id: "s", agent_id: "a", text: "Bán căn H2 tầng 12", group_name: "g", cot: ["H2"] }],
+  });
+  const chay = async (cha, opts) => { const vao = await docDauVao(cay(cha), opts); return { vao, kq: tinhGan(vao).theoTin.get("o-p2") }; };
+  const kiem = (kq) => assert.ok(kq?.status === "gan" && kq.muc === "toa" && kq.k === "mw-h2", "H2 ngoai-danh-ba");
+  for (const [ten, cha, opts] of [["hằng", null, {}], ["parent_id, không hằng", OP1, { heDuAn: {} }], ["hằng và parent_id", OP1, {}]]) {
+    const { vao, kq } = await chay(cha, opts);
+    kiem(kq);
+    const d = vao.danhBa.get(OP1);
+    assert.equal(d.mauVung.filter((v) => v.k === MW).length, 1, `${ten}: dự án con vào đúng một lần`);
+    assert.equal(d.mauToa.filter((b) => b.k === "mw-h2").length, 1, `${ten}: toà H2 vào đúng một lần`);
+    assert.equal(d.cha.get(MW), null, `${ten}: dự án con treo thẳng dưới dự án cha`);
+  }
+  const { kq } = await chay(null, { heDuAn: {} });
+  assert.throws(() => kiem(kq), /H2 ngoai-danh-ba/, "chiều đỏ: bỏ dự án con khỏi hệ");
+  assert.equal(kq.ly_do, "ngoai-danh-ba");
 });
 
 // Ma trận viết trước: mỗi phần tử một chữ bài, model đọc cùng tên toà; đơn vị không được ra toà, tên toà thật phải ra toà.
@@ -98,13 +121,18 @@ const MA_TRAN = Object.freeze([
   ["toà M2", "M2", true], ["M2-1508", "M2", true], ["M2 tầng 12", "M2", true], ["căn 1508 M2", "M2", true],
 ]);
 
-test("BDT-3: tên giống đơn vị diện tích, thể tích không tính là tên toà", () => {
-  const d = dungOp1();
+test("BDT-3: tên giống đơn vị diện tích, thể tích không tính là tên toà", async () => {
   assert.equal(MA_TRAN.length, 9);
-  for (const [chu, ten, laToa] of MA_TRAN) {
+  const kiem = (xet, d, [chu, ten, laToa]) => {
     const banDoc = { label_id: "1", model: "thu", building: { v: ten, cc: "chu_bai", trich_ok: true, trich: chu } };
-    const kq = xetBai({ cot: [], chu: `Bán căn ${chu} view hồ`, banDoc }, d);
+    const kq = xet({ cot: [], chu: `Bán căn ${chu} view hồ`, banDoc }, d);
     if (laToa) assert.equal(kq.k, `mw-${ten.toLowerCase()}`, `«${chu}» phải ra toà ${ten}`);
     else assert.notEqual(kq.muc, "toa", `${chu} la don vi, khong phai toa`);
-  }
+  };
+  for (const dong of MA_TRAN) kiem(xetBai, dungOp1(), dong);
+  // Chiều đỏ: chính mã luật, bỏ phần chặn đơn vị → «75 m2» ra toà M2.
+  const pha = await napDotBien("ghep-tin-danh-muc.mjs", [["export const boDonVi = (s) => s.replace(DON_VI, (m) => m.replace(/M[23]$/, \" \"));", "export const boDonVi = (s) => s;"]]);
+  const dPha = pha.dungDanhBa({ toa: toaMw.map((b) => ({ key: b.key, upi: b.upi, vung_id: null, ten: b.ten })), vung: [] });
+  kiem(pha.xetBai, dPha, ["toà M2", "M2", true]);
+  assert.throws(() => kiem(pha.xetBai, dPha, MA_TRAN[0]), /75 m2 la don vi, khong phai toa/);
 });

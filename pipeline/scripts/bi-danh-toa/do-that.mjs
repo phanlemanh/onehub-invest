@@ -92,6 +92,22 @@ async function main() {
       if (slug !== SLUG_SC && sauToa < truocToa) loi.push(`${slug} gắn toà giảm ${truocToa} → ${sauToa}`);
     }
 
+    // Trước–sau theo tên toà (AC-6): toà có số tin đổi in từng dòng, toà không đổi chỉ đếm.
+    for (const slug of DU_AN_GAN) {
+      const id = idTheoSlug.get(slug), d = vao.danhBa.get(id), so = new Map();
+      const cong = (k, i) => { if (!k) return; (so.get(k) ?? so.set(k, [0, 0]).get(k))[i]++; };
+      for (const t of vao.tin) {
+        if (t.du_an !== id) continue;
+        const a = cu.get(t.offer_id), m = theoTin.get(t.offer_id);
+        if (a?.muc === "toa") cong(a.building_key, 0);
+        if (m?.status === "gan" && m.muc === "toa") cong(m.k, 1);
+      }
+      const tenCua = (k) => [...d.tenToa].filter(([, ks]) => ks.has(k)).map(([x]) => x).sort((x, y) => x.length - y.length)[0] ?? "(không tên)";
+      const dong = [...so].map(([k, [x, y]]) => ({ ten: tenCua(k), x, y })).sort((p, q) => p.ten.localeCompare(q.ten));
+      for (const r of dong.filter((v) => v.x !== v.y)) console.log(`  ${slug} · toà ${r.ten}: ${r.x} → ${r.y}`);
+      console.log(`  ${slug}: ${dong.filter((v) => v.x === v.y).length} toà không đổi số tin`);
+    }
+
     // H2 ở OP1: tin có bài ghi H2 (chữ hay ô tên toà) → bao nhiêu gắn toà mang tên H2.
     const idOp1 = idTheoSlug.get(DU_AN_GAN[0]), dOp1 = vao.danhBa.get(idOp1);
     const toaH2 = dOp1?.tenToa.get("H2") ?? new Set();
