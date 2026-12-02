@@ -516,9 +516,15 @@ export function buildDeltaSwapSql({ runId, readAt, plan, columns, pks, gui, xoa,
   }
   for (const t of plan.deleteOrder) {
     const keep = !!plan.keep[t];
-    if (!(n(xoa, t) || (!keep && n(gui, t)))) continue;
     const pk = pks[t];
-    if (!pk?.length) throw new Error(`bảng ${t} không có khoá — không tráo theo khoá được`);
+    // HT10 vòng 4: bảng không khoá (không phải giữ-chỗ — giữ-chỗ luôn có khoá) tráo trọn riêng: xoá hết, rồi chèn mọi dòng đã nạp.
+    if (!pk?.length) {
+      if (keep) throw new Error(`bảng giữ-chỗ ${t} không có khoá — không tráo được`);
+      if (!Object.hasOwn(gui, t)) continue;   // lượt không đọc bảng này → không đụng
+      than.push(`  DELETE FROM public.${q(t)};`);
+      continue;
+    }
+    if (!(n(xoa, t) || (!keep && n(gui, t)))) continue;
     const dk = keep ? `= ${lit(`-${t}`)}` : `IN (${lit(t)}, ${lit(`-${t}`)})`;
     than.push(`  DELETE FROM public.${q(t)} d USING sync_stage.rows s, jsonb_populate_record(NULL::public.${q(t)}, s.payload) r
    WHERE s.run_id = ${lit(runId)} AND s.tbl ${dk} AND ${pk.map((c) => `d.${q(c)} = r.${q(c)}`).join(" AND ")};`);
@@ -1095,13 +1101,10 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     tuDien = bamTuDien(entries);
     so = soVao ?? (await docSo(local, { doc: false }));
     ({ kieu, lyDo: lyDoKieu } = kieuEp ? { kieu: kieuEp, lyDo: "ép" } : chonKieu({ so, tuDien, now: now(), env, co }));
-    // HT10 vòng 3 (GS phán 02/12): bảng FILL không có khoá chính trên cloud (và không có KHOA_VIEW) thì không tráo theo khoá được →
-    // lượt tăng dần chuyển trọn ngay, trước pha đọc; lượt trọn vẫn tráo trọn bảng đó, chỉ bỏ sổ của nó (cảnh báo ở bước so sổ).
+    // HT10 vòng 4 (GS phán (2) 02/12, đổi phán vòng 3): bảng FILL không có khoá chính trên cloud (và không có KHOA_VIEW) thì TRÁO
+    // TRỌN RIÊNG bảng đó trong cùng lượt (xoá hết, chèn hết), không ghi sổ băm; lượt tăng dần vẫn chạy theo khoá cho bảng khác.
     const khongKhoa = kho ? [] : cloudNames.filter((ct) => !(pks[ct]?.length || KHOA_VIEW[ct]?.length));
-    if (kieu === "tang-dan" && khongKhoa.length) {
-      kieu = "tron";
-      lyDoKieu = `bảng không có khoá chính: ${khongKhoa.join(", ")}`;
-    }
+    if (khongKhoa.length) log(`  bảng không có khoá chính — tráo trọn riêng, không ghi sổ: ${khongKhoa.join(", ")}`);
     if (kieu === "tang-dan" && !soVao) so = await docSo(local);
     tran = tranGiay ?? Number(kieu === "tron" ? env.CLOUD_SYNC_TRAN_TRON_GIAY ?? 1500 : env.CLOUD_SYNC_TRAN_GIAY ?? 100);
     log(`  kiểu lượt: ${kieu}${lyDoKieu ? ` (${lyDoKieu})` : ""}; trần ${tran} s`);
@@ -1151,11 +1154,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   const bangSo = new Map();
   for (const [ct, rows] of day) {
     const pkCols = pks[ct]?.length ? pks[ct] : KHOA_VIEW[ct];
-    if (!pkCols?.length) {
-      if (kieu === "tang-dan") throw new PhaseError("read", `bảng ${ct} không có khoá chính — lượt tăng dần không tráo theo khoá được`);
-      warn(`bảng ${ct} không có khoá chính — lượt trọn tráo trọn bảng, không ghi sổ băm cho bảng này`);
-      continue;
-    }
+    // Bảng không khoá: không vào sổ; dòng gửi giữ TRỌN (data không bị lọc theo sổ), câu tráo xoá trọn rồi chèn trọn bảng đó.
+    if (!pkCols?.length) continue;
     let r;
     try {
       r = soSanh(rows, pkCols, kieu === "tang-dan" ? (so.bang.get(ct) ?? new Map()) : new Map(), COT_GIO_CHUNG[ct] ?? []);

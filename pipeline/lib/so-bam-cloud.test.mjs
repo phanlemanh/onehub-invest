@@ -114,6 +114,20 @@ test("HT10-AC-2/tu-tro: nút cha đổi kéo con và cháu (asset_nodes.parent_i
   assert.deepEqual(b2.get("buildings").guiPk, []);
 });
 
+test("HT10-AC-5/khong-khoa-sql: bảng không khoá trong lượt tăng dần xoá trọn rồi chèn trọn; bảng có khoá vẫn xoá theo khoá; bảng không đọc thì không đụng", () => {
+  const plan = { insertOrder: ["listings", "market_metrics", "nights"], deleteOrder: ["nights", "market_metrics", "listings"], keep: {} };
+  const sql = buildDeltaSwapSql({
+    runId: "r1", readAt: "x", plan, columns: { listings: ["id"], market_metrics: ["m", "v"], nights: ["listing_id", "night"] },
+    pks: { listings: ["id"], nights: ["listing_id", "night"] }, gui: { listings: 1, market_metrics: 4, nights: 0 }, xoa: {}, timeoutS: 10,
+  });
+  assert.match(sql, /  DELETE FROM public\."market_metrics";\n/, "bảng không khoá phải xoá trọn");
+  assert.match(sql, /INSERT INTO public\."market_metrics" \("m", "v"\)/, "bảng không khoá phải chèn mọi dòng đã nạp");
+  assert.match(sql, /DELETE FROM public\."listings" d USING sync_stage\.rows s/, "bảng có khoá vẫn xoá theo khoá");
+  assert.doesNotMatch(sql, /DELETE FROM public\."nights";/, "bảng có khoá không bao giờ xoá trọn");
+  const vang = buildDeltaSwapSql({ runId: "r1", readAt: "x", plan, columns: { listings: ["id"] }, pks: { listings: ["id"] }, gui: { listings: 1 }, xoa: {}, timeoutS: 10 });
+  assert.doesNotMatch(vang, /(DELETE FROM|INSERT INTO) public\."market_metrics"/, "bảng không khoá mà lượt không đọc thì không đụng");
+});
+
 test("HT10-AC-6/delta-sql: một khối DO chứa kiểm, xoá (con trước cha), chèn (cha trước con); giữ-chỗ ON CONFLICT, không xoá dòng gửi", () => {
   const plan = { insertOrder: ["areas", "listings", "nights"], deleteOrder: ["nights", "listings", "areas"], keep: { areas: ["id"] } };
   const sql = buildDeltaSwapSql({

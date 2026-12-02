@@ -340,23 +340,36 @@ t("HT10-AC-1/tu-dien: đổi từ điển che → lượt kế trọn", async ()
   assert.match(b.log, /kiểu lượt: tron \(từ điển che đổi\)/);
 });
 
-t("HT10-AC-5/khong-khoa: bảng FILL không khoá chính trên cloud → lượt trọn vẫn tráo, cảnh báo, không ghi sổ bảng đó; lượt tăng dần tự chuyển trọn", async () => {
-  const cap = await moCap();
-  // Bảng lá (không bảng nào trỏ vào): bỏ khoá chính trên cloud giả — như cloud thật có thể thiếu khoá ở một bảng FILL (app_ui E4c).
+t("HT10-AC-5/khong-khoa: bảng không khoá chính trên cloud được tráo TRỌN RIÊNG trong lượt tăng dần, không ghi sổ; bảng khác vẫn tăng dần; chiều đỏ bỏ xoá trọn → nhân dòng", async () => {
+  // GS phán (2) 02/12 (đổi phán vòng 3): không đẩy cả lượt thành trọn. market_metrics là bảng lá: bỏ khoá chính trên cloud giả và cho
+  // máy thu hai dòng; không ghim danh sách bảng không khoá (cloud giả cũng có thể có bảng khác không khoá — VT1).
   const bang = "market_metrics";
+  const cap = await moCap();
+  await cap.lc.query(`INSERT INTO market_metrics (area_id, month, revenue) VALUES ('vn-a', '2026-11-01', 1), ('vn-b', '2026-11-01', 2)`);
   const { rows: [k] } = await cap.admin.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'public.${bang}'::regclass AND contype = 'p'`);
   assert.ok(k, `tiền đề: ${bang} trên cloud giả phải có khoá chính để bỏ`);
   await cap.admin.query(`ALTER TABLE public.${bang} DROP CONSTRAINT ${q(k.conname)}`);
-  const a = await chay(cap, { env: { ...BAT, CLOUD_SYNC_KIEU: "tron" } });
-  assert.equal(a.code, 0, a.log.slice(-800));
-  assert.match(a.log, new RegExp(`WARN bảng ${bang} không có khoá chính — lượt trọn tráo trọn bảng`));
-  const so = await dauSo(cap);
-  assert.ok(so.n > 0, "lượt trọn vẫn ghi sổ các bảng có khoá");
-  assert.equal((await cap.lc.query("SELECT count(*)::int n FROM cloud_sync_ledger WHERE tbl = $1", [bang])).rows[0].n, 0, "không ghi sổ bảng không khoá");
+  assert.equal((await chay(cap)).code, 0);
+  const demCloud = async () => (await cap.admin.query(`SELECT count(*)::int n FROM public.${bang}`)).rows[0].n;
+  assert.equal(await demCloud(), 2);
+  // Lượt tăng dần: đổi một tin (bảng có khoá) và một dòng market_metrics.
+  await cap.lc.query("UPDATE sale_offer_records SET last_seen = '2026-12-09T00:00:00Z' WHERE offer_id = 'o5'");
+  await cap.lc.query("UPDATE market_metrics SET revenue = 9 WHERE area_id = 'vn-a'");
   const b = await chay(cap);
   assert.equal(b.code, 0, b.log.slice(-800));
-  assert.equal(b.kq.kieu, "tron");
-  assert.match(b.log, new RegExp(`kiểu lượt: tron \\(bảng không có khoá chính: ${bang}\\)`));
+  assert.equal(b.kq.kieu, "tang-dan", "bảng không khoá không được đẩy cả lượt thành trọn");
+  assert.match(b.log, new RegExp(`bảng không có khoá chính — tráo trọn riêng, không ghi sổ: .*\\b${bang}\\b`));
+  assert.equal(b.kq.soGui[bang], 2, "bảng không khoá gửi mọi dòng");
+  assert.equal(b.kq.soGui.sale_offers, 1, "bảng có khoá vẫn chỉ gửi dòng đổi");
+  assert.equal(await demCloud(), 2, "xoá trọn rồi chèn trọn: không nhân dòng");
+  assert.equal((await cap.admin.query(`SELECT revenue::int r FROM public.${bang} WHERE area_id = 'vn-a'`)).rows[0].r, 9);
+  assert.equal((await cap.lc.query("SELECT count(*)::int n FROM cloud_sync_ledger WHERE tbl = $1", [bang])).rows[0].n, 0, "không ghi sổ bảng không khoá");
+  // Chiều đỏ: bỏ câu xoá trọn → lượt tăng dần kế chèn thêm → cloud nhân dòng.
+  const mut = await dotBien([["      than.push(`  DELETE FROM public.${q(t)};`);\n      continue;", "      continue;"]]);
+  await cap.lc.query("UPDATE sale_offer_records SET last_seen = '2026-12-10T00:00:00Z' WHERE offer_id = 'o5'");
+  const m = await chay(cap, { mod: mut });
+  assert.equal(m.code, 0, m.log.slice(-500));
+  assert.equal(await demCloud(), 4, "đối chứng: bỏ xoá trọn mà cloud không nhân dòng — ca không phân biệt");
 });
 
 t("HT10-AC-2/tu-tro: sửa nút cha có con, cháu (asset_nodes.parent_id NO ACTION) → lượt tăng dần xong, hai phía khớp; chiều đỏ bỏ tự trỏ → 23503", async () => {
