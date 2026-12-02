@@ -5,7 +5,9 @@ slug: kiem-dinh-gop-trung
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, ui]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-02
 design_doc: docs/superpowers/specs/2026-12-02-kiem-dinh-gop-trung-design.md
 ---
 
