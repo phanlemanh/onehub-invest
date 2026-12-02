@@ -1,0 +1,112 @@
+// gom-mu-s03-db.itest.ts — GT4 kiem-dinh-gop-trung E6, E7: lượt tuần trên DB (BEGIN…ROLLBACK), model giả.
+// Chạy qua `bash ../db/db-thu.sh oneinvest_suite_gt4 --chay-trong …` (executor gt4_db) — cụm dùng một lần, DB trống từ migration.
+// Tuần xa (2001-W10) để dữ liệu khác không chen vào.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MockLanguageModelV4 } from "ai/test";
+import pg from "pg";
+import type { AiCallRecord } from "../src/runtime/ai-call-log.js";
+import { chayTuan } from "../src/enrich/gom-mu-s03/luot.js";
+import { khungTuan } from "../src/enrich/gom-mu-s03/thuan.js";
+
+const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+const TUAN = "2001-W10";
+const CAU = { phien_ban: 1 as const, mac_dinh: "haiku", o: {}, model: { haiku: { gateway: "anthropic/claude-haiku-5.5", gia_vao: 0.1, gia_ra: 0.5 } } };
+
+async function withTx<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
+  const c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  try {
+    await c.query("BEGIN");
+    return await fn(c);
+  } finally {
+    await c.query("ROLLBACK").catch(() => {});
+    await c.end();
+  }
+}
+
+/** Người A ba bản chữ: «căn A1», «căn A2» chung tin o1 (luật gộp), «căn B» ở tin o2. Thêm bài không tin và bài thiếu người gửi. */
+async function nap(c: pg.Client) {
+  const { tu } = khungTuan(TUAN);
+  const t = (h: number) => new Date(tu.getTime() + h * 3600e3);
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('gt4_s', 'hanoi', 'zalo-agent', '{}') ON CONFLICT DO NOTHING`);
+  const bai = [
+    ["gt4-p1", "sA", "căn A1 s1.03 2pn 10tr gọi 0912345678", 1], ["gt4-p2", "sA", "căn A2 s1.03 2pn 9tr5", 2],
+    ["gt4-p3", "sA", "căn B be1 studio 6tr", 3], ["gt4-p4", "sA", "bài không tin", 4], ["gt4-p5", null, "bài thiếu người gửi", 5],
+  ] as const;
+  for (const [id, s, chu, h] of bai) {
+    await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, group_name, sender_id, posted_at, text) VALUES ($1, 'gt4_s', 'nhóm thật', $2, $3, $4)`,
+      [id, s, t(h), chu]);
+  }
+  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, n_reposts, post_ids, source) VALUES
+    ('offer_gt4_o1', 'rent_lt', now(), now(), 2, '{gt4-p1,gt4-p2}', 'S03'), ('offer_gt4_o2', 'rent_lt', now(), now(), 1, '{gt4-p3}', 'S03')`);
+}
+
+/** Model giả: «căn A1» một nhóm, «căn A2» + «căn B» một nhóm (đọc mã theo chữ trong yêu cầu). */
+function modelGia(goi: { n: number }) {
+  return (gateway: string) => new MockLanguageModelV4({
+    modelId: gateway,
+    doGenerate: async (o: { prompt: unknown }) => {
+      goi.n++;
+      const p = JSON.stringify(o.prompt);
+      const ma = new Map<string, string>();
+      for (const m of p.matchAll(/\[(N\d{2}-\d{2})\][^\\]*\\n(căn [AB]\d?)/g)) ma.set(m[2], m[1]);
+      const a1 = ma.get("căn A1")!, a2 = ma.get("căn A2")!, b = ma.get("căn B")!;
+      const text = JSON.stringify({ nhom: [{ ma: [a1] }, { ma: [a2, b] }], loai: { [a1]: "mot_can", [a2]: "mot_can", [b]: "mot_can" } });
+      return {
+        content: [{ type: "text", text }], finishReason: { unified: "stop", raw: "stop" },
+        usage: { inputTokens: { total: 800, noCache: 800, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 100, text: 100, reasoning: undefined } },
+        warnings: [],
+      };
+    },
+  } as never) as never;
+}
+
+const BANG_TIN = ["sale_offer_records", "stg_zalo_posts", "silver_labels"] as const;
+const bam = async (c: pg.Client, bang: string) =>
+  (await c.query(`SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) AS h FROM ${bang} t`)).rows[0].h as string;
+const dem = async (c: pg.Client, sql: string, v: unknown[] = []) => Number((await c.query(sql, v)).rows[0].n);
+
+test("E6: lượt tuần ghi hai dòng dq và thẻ cặp lệch; chạy lại không gọi model; --lap-tuan không nhân đôi", async () => {
+  await withTx(async (c) => {
+    await nap(c);
+    const goi = { n: 0 }, so: AiCallRecord[] = [];
+    const r = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia(goi), recordCall: async (x) => { so.push(x); } });
+    assert.equal(r.ma, 0, r.dong.join("\n"));
+    assert.equal(goi.n, 1);
+    assert.equal(so.length, 1);
+    const dq = (await c.query(`SELECT entity, detail FROM dq_check_results WHERE check_name = 'gt4-gom-mu' AND detail::jsonb->>'tuan' = $1 ORDER BY entity`, [TUAN])).rows;
+    assert.deepEqual(dq.map((x) => x.entity), ["gop-nham", "tach-nham"]);
+    const gop = JSON.parse(dq[0].detail), tach = JSON.parse(dq[1].detail);
+    assert.deepEqual([gop.k, gop.n, tach.k, tach.n], [1, 1, 2, 2]);
+    assert.equal(gop.mau.loai.khong_tin, 1);
+    assert.equal(gop.mau.loai.thieu_sender, 1);
+    const the = (await c.query(`SELECT item_id, evidence FROM review_queue WHERE item_type = 'data_quality' AND item_id LIKE $1 ORDER BY item_id`, [`gom:${TUAN}:%`])).rows;
+    assert.equal(the.length, 2);
+    assert.ok(!JSON.stringify(the).includes("0912345678"), "thẻ còn SĐT");
+    // chạy lại cùng tuần
+    const r2 = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia(goi), recordCall: async (x) => { so.push(x); } });
+    assert.equal(r2.ma, 0);
+    assert.equal(goi.n, 1, "GOI LAI TUAN DA CO");
+    assert.equal(await dem(c, `SELECT count(*) n FROM dq_check_results WHERE check_name = 'gt4-gom-mu' AND detail::jsonb->>'tuan' = $1`, [TUAN]), 2);
+    // --lap-tuan: đối chứng dương — lần này có gọi model, mà dòng vẫn hai, thẻ không nhân đôi
+    const r3 = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia(goi), recordCall: async (x) => { so.push(x); }, lapTuan: true });
+    assert.equal(r3.ma, 0);
+    assert.equal(goi.n, 2, "phép đếm lời gọi không phân biệt được lượt có gọi");
+    assert.equal(await dem(c, `SELECT count(*) n FROM dq_check_results WHERE check_name = 'gt4-gom-mu' AND detail::jsonb->>'tuan' = $1`, [TUAN]), 2);
+    assert.equal(await dem(c, `SELECT count(*) n FROM review_queue WHERE item_id LIKE $1`, [`gom:${TUAN}:%`]), 2);
+  });
+});
+
+test("E7: lượt tuần không ghi gì vào tin, bài, nhãn đọc gộp", async () => {
+  await withTx(async (c) => {
+    await nap(c);
+    const truoc = Object.fromEntries(await Promise.all(BANG_TIN.map(async (b) => [b, await bam(c, b)])));
+    const r = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia({ n: 0 }), recordCall: async () => {} });
+    assert.equal(r.ma, 0, r.dong.join("\n"));
+    for (const b of BANG_TIN) assert.equal(await bam(c, b), truoc[b], `TIN BI GHI ${b}`);
+    // Đối chứng dương cùng fixture: một câu ghi vào tin thì phép băm đổi.
+    await c.query(`UPDATE sale_offer_records SET n_reposts = n_reposts + 1 WHERE offer_id = 'offer_gt4_o1'`);
+    assert.notEqual(await bam(c, "sale_offer_records"), truoc.sale_offer_records, "phép băm không bắt được câu ghi vào tin");
+  });
+});
