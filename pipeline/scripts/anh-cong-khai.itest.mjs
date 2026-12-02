@@ -35,7 +35,8 @@ const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); 
 const dau = async () => (await c.query(DAU)).rows[0].md5;
 
 // ---- ảnh và tin mồi
-const MAU = { ok: 200, giay_to: 5, lo_nguon: 20, loi: 30 };
+// Bốn mức đỏ cách nhau xa: JPEG rồi WebP làm lệch vài đơn vị (mức 20 từng đọc lại thành 26, nhầm sang nhóm khác).
+const MAU = { ok: 220, giay_to: 5, lo_nguon: 75, loi: 145 };
 let nAnh = 0;
 async function tepAnh(loai, { ten, xanh } = {}) {
   const f = ten ?? `a${++nAnh}.jpg`;
@@ -59,9 +60,9 @@ function modelGia() {
     goi.push(than);
     const { data } = await sharp(Buffer.from(than.anh_webp_base64, "base64")).raw().toBuffer({ resolveWithObject: true });
     const r = data[0];
-    if (r < 15) return { giay_to: true, lo_nguon: false, quote: "sổ" };
-    if (r < 25) return { giay_to: false, lo_nguon: true, quote: "logo" };
-    if (r < 35) throw new Error("ECONNRESET");
+    if (r < 40) return { giay_to: true, lo_nguon: false, quote: "sổ" };
+    if (r < 110) return { giay_to: false, lo_nguon: true, quote: "logo" };
+    if (r < 180) throw new Error("ECONNRESET");
     return { giay_to: false, lo_nguon: false, quote: "phòng" };
   };
   return { fn, goi };
