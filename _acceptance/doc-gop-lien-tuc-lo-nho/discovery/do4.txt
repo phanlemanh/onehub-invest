@@ -1,0 +1,23 @@
+A tin S03 song moi 7 ngay du dieu kien hien (tru khung ngay): tong | co nhan doc gop | dung duoc TRUOC nhan (first fact < nhan) | chua co nhan
+544|536|534|8|660
+B luat dua phuong len tin hien duoc (rule_id|so tin)
+(khong ghi luat)|544
+C phat bieu S03 tao 7 ngay, theo truong va luat co goc doc gop
+area_id|dia-chi-the-nhom|e1_rule|36431
+bedrooms||parser|34765
+project_node_id|dia-chi-the-nhom|e1_rule|33212
+area_id|phuong-tu-du-an|registry_inherit|33178
+property_type|loai-hinh-nhom|e1_rule|26948
+block_raw||parser|21436
+universal_property_id|ghep-toa-cot|e1_rule|12911
+universal_property_sub_id|ghep-can-truc|e1_rule|11411
+unit_number||parser|5786
+property_type|loai-hinh-chu|e1_rule|3762
+subzone_node_id|ghep-toa-cot|e1_rule|3517
+floor_band||parser|2746
+floor_raw||parser|2389
+subzone_node_id|dia-chi-the-nhom|e1_rule|1948
+universal_property_sub_id|ghep-can-ma|e1_rule|1045
+subzone_node_id|ghep-toa-chu-model|e1_rule|254
+universal_property_id|ghep-toa-cot-chuan|e1_rule|218
+universal_property_id|ghep-toa-chu-model|e1_rule|91

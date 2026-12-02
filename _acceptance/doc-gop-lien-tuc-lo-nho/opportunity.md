@@ -56,6 +56,26 @@ thô/giờ và 429 bài thô/15 phút (8 ngày). Một lượt 4 lời đủ s�
 1.653 s (lớn nhất) rồi mới tới bước đọc. Riêng phần chờ nạp ước p90 khoảng 25 phút. Ban đêm 22:00–07:00 không có lượt nạp 15 phút:
 7,7–11,9 % số bài mỗi ngày rơi vào đó, sát hoặc hơn 10 % nên tự nó có thể làm p90 cả ngày hỏng. Nạp là làn ZCode (ZV).
 
+## Nhãn đọc gộp phục vụ ai, ngoài thước TT1 (03/12)
+
+**Điều kiện hiện của Invest không đòi nhãn đọc gộp** (`VISIBLE` chỉ đòi loại hình, giá, m², phường, hạn 30 ngày). Đo tin S03 mới trong bảy
+ngày đã đủ các trường ấy: 544 tin, 534 tin (98 %) có dữ kiện đầu tiên TRƯỚC nhãn, sớm hơn 660 phút (p50); 8 tin chưa có nhãn.
+Giới hạn: «dữ kiện đầu tiên» là trường bất kỳ, chưa chứng tin đủ mọi trường và đã hiện vào lúc đó. P2 kiểm phần này.
+
+| Ai dùng nhãn | Dùng để làm gì | Đo 7 ngày |
+|---|---|---|
+| PL20 gắn toà, phân khu | chữ bài cộng nhãn model | 345 phát biểu (91 toà, 254 phân khu), bên cạnh 16.646 phát biểu từ các luật gắn toà không dùng nhãn |
+| Dự án của tin (`du-an-ten-bai`) | tên dự án trong bài | 0 phát biểu còn sống được tạo |
+| Kiểm chéo thẻ địa chỉ nhóm | nhãn dự án dùng để đối chiếu, không phải nguồn địa chỉ | chưa đo |
+| PL37 (chưa gộp) | hiện toà, phân khu theo tin đăng trên Trang tin | +950 tin cộng dồn trên bản chép 28/11, không phải số mỗi ngày |
+| Ops: DO1, gắn nhãn, báo cáo ngày | đo độ đúng theo ngày | không cần nhanh |
+| Giá, m², phòng ngủ | không dùng | bộ đọc luật (parser) làm |
+
+**Nghĩa là:** TT2 chủ yếu làm toà, phân khu của một phần nhỏ tin có sớm hơn. Chưa có số nào cho thấy nó rút «đăng → hiện», giá hay m².
+Thước TT1 lấy mốc muộn hơn giữa nhãn và dữ kiện, nên TT2 có thể làm thước đẹp lên mà tin không hiện sớm hơn.
+
+**Khuyến nghị đổi (03/12):** xếp lại (park) tới khi P2 kiểm xong, thay cho «build» ở bản phiếu đầu. Sau khi PL37 gộp, đo lại phần nhãn giúp.
+
 ## Lối chạy
 
 | Lối | Làm gì | Giá |
