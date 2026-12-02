@@ -12,7 +12,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -119,7 +119,9 @@ async function main() {
     try { await c.query("ROLLBACK"); } catch { /* chưa mở giao dịch */ }
     await c.end().catch(() => {});
   }
-  if (!pha) writeFileSync(path.join(goc, "_acceptance/deals-cloud-tai-cham/evidence/khop-khoa-can-may-thu.json"), JSON.stringify({ luc: new Date().toISOString(), ra }, null, 1));
+  // Ghi ra .acceptance-runs, không vào evidence/ của hồ sơ đã ký: làn ghim dừng khi eval chạm hồ sơ đã thông.
+  const RA = path.join(goc, ".acceptance-runs/deals-cloud-tai-cham");
+  if (!pha) { mkdirSync(RA, { recursive: true }); writeFileSync(path.join(RA, "khop-khoa-can-may-thu.json"), JSON.stringify({ luc: new Date().toISOString(), ra }, null, 1)); }
   console.log(lech ? `KẾT: ${lech} chỗ lệch` : "KẾT: bốn cặp khớp, mọi câu không chậm quá 1,5 lần, crumb chỉ đọc dòng của tin");
   process.exit(lech ? 1 : 0);
 }

@@ -13,7 +13,7 @@
  * Thoát: 0 đạt · 1 không đạt (gọi tên câu, tab, ngưỡng) · 2 không chạy được.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -131,7 +131,10 @@ async function doTocDo(): Promise<number> {
       const d2 = { cau: "crumb", ...cr, dat: cr.exec_ms < NGUONG_MOT_MS };
       if (!d2.dat) { hong++; console.error(`QUÁ NGƯỠNG crumb: ${cr.exec_ms} ms, cần < ${NGUONG_MOT_MS} ms`); }
       ra.push(d2); console.log(JSON.stringify(d2));
-      writeFileSync(path.join(goc, "_acceptance/deals-cloud-tai-cham/evidence/do-cloud-sau.json"), JSON.stringify({ luc: new Date().toISOString(), base, ra }, null, 1));
+      // Ghi ra .acceptance-runs, không vào evidence/ của hồ sơ đã ký: làn ghim dừng khi eval chạm hồ sơ đã thông.
+      const ra_ = path.join(goc, ".acceptance-runs/deals-cloud-tai-cham");
+      mkdirSync(ra_, { recursive: true });
+      writeFileSync(path.join(ra_, "do-cloud-sau.json"), JSON.stringify({ luc: new Date().toISOString(), base, ra }, null, 1));
     }
     return hong;
   } finally { rmSync(TEP_CU, { force: true }); }
