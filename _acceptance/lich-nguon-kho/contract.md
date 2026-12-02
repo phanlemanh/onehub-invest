@@ -36,7 +36,8 @@ Source input: GIAO claudedp-0112-2, hai MỞ LẠI 01/12, XONG vòng 3 của zk.
   đúng bảng: S07 0→0, 3→0, 5→45; S16 5→45, 4→40.
 - AC-5: Given bộ thu S10, When chạy test, Then khoá một-bộ-một-lúc chặn khi tươi, trả khi xong; thiếu `S10_BANG_HANG_BASE` thì ném rõ.
 - AC-6: Given bộ thu S09, When lượt gặp 403, Then ném tiền tố `CHAN-403` và khoá đã trả; lượt trơn quét trang từ 0 tới đủ total.
-- AC-7: Given mọi tệp nhánh đổi so với `origin/main`, When chạy lưới soát tên nguồn, Then 0 trúng.
+- AC-7: Given phần nhánh thêm so với `origin/main` (dòng thêm của mọi tệp đổi, tên tệp, lời commit), When chạy lưới soát tên
+  nguồn, Then 0 trúng. (Mạnh «Đồng ý» 03/12; trước đó «mọi tệp nhánh đổi», tức cả tệp.)
 - AC-8: Given `collector/`, When typecheck và toàn bộ test, Then xanh.
 - AC-9: Given script con S16 do `sinhScriptTrong()` sinh ra, When mỗi callback `page.evaluate` chạy trong ngữ cảnh cách ly như
   trình duyệt (chỉ `document`, `fetch`, `AbortSignal`, `setTimeout`), Then script thoát 0, ghi đúng 1 item và server nhận
