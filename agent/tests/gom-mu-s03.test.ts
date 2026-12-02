@@ -72,3 +72,64 @@ describe("thuan — wilson, đếm nhãn, che SĐT, tuần ISO", () => {
     assert.equal(tuanIso(k.den), "2026-W50");
   });
 });
+
+describe("nen — thước nền đọc nhãn ở kho riêng (AC-1, E1b)", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { createHash } = await import("node:crypto");
+  const { kiemNen, thuMucNhanRieng } = await import("../src/enrich/gom-mu-s03/nen.js");
+
+  /** Thư mục tạm có hai CSV giả dựng từ số đếm + tệp băm tạm tính lại (không dùng nhãn thật). */
+  function dung(sua?: (gop: string[]) => void) {
+    const dir = mkdtempSync(join(tmpdir(), "gt4-nen-"));
+    const csv = (dem: Record<string, number>, cot: string[], viet: (x: string, i: number) => string) => {
+      const ds = tuDem(dem) as string[];
+      return { ds, chu: [cot.join(","), ...ds.map(viet)].join("\n") + "\n" };
+    };
+    const g = csv(BAM.tep["nhan-gop-80.csv"].dem, ["stt", "tang", "nhan", "ly_do"], (x, i) => `${i},2-3,${x},ly do ${i}, có phẩy`);
+    if (sua) { sua(g.ds); g.chu = ["stt,tang,nhan,ly_do", ...g.ds.map((x, i) => `${i},2-3,${x},ly do ${i}`)].join("\n") + "\n"; }
+    const t = csv(BAM.tep["nhan-tach-40.csv"].dem, ["stt", "tang", "nhan", "ly_do"], (x, i) => `${i},gia,${x},lý do`);
+    writeFileSync(join(dir, "nhan-gop-80.csv"), g.chu);
+    writeFileSync(join(dir, "nhan-tach-40.csv"), t.chu);
+    const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+    const bam = structuredClone(BAM);
+    bam.tep["nhan-gop-80.csv"].sha256 = sha(sua ? ["stt,tang,nhan,ly_do", ...tuDem(BAM.tep["nhan-gop-80.csv"].dem).map((x, i) => `${i},2-3,${x},ly do ${i}`)].join("\n") + "\n" : g.chu);
+    bam.tep["nhan-tach-40.csv"].sha256 = sha(t.chu);
+    if (sua) bam.tep["nhan-gop-80.csv"].sha256 = sha(g.chu); // băm lại tệp băm tạm theo tệp đã đổi nhãn
+    return { dir, bam };
+  }
+
+  test("khớp băm và số đếm → mã 0, in số audit", () => {
+    const { dir, bam } = dung();
+    const r = kiemNen(dir, bam);
+    assert.equal(r.ma, 0, r.dong.join("\n"));
+    assert.equal(r.dong[0], "gop-nham 20/80 25% [17–35] · tach-nham 6/40 15% [7–29]");
+  });
+
+  test("thiếu tệp riêng → mã 2 BLOCKED có lý do", () => {
+    const r = kiemNen(mkdtempSync(join(tmpdir(), "gt4-rong-")), BAM);
+    assert.equal(r.ma, 2);
+    assert.match(r.dong[0], /^BLOCKED thiếu nhãn riêng .*nhan-gop-80\.csv$/);
+  });
+
+  test("chiều đỏ: sửa một byte → BAM LECH gọi tên tệp", () => {
+    const { dir, bam } = dung();
+    const p = join(dir, "nhan-gop-80.csv");
+    writeFileSync(p, readFileSync(p, "utf8").replace("ly do 3", "ly do X"));
+    const r = kiemNen(dir, bam);
+    assert.equal(r.ma, 1);
+    assert.equal(r.dong[0], "BAM LECH nhan-gop-80.csv");
+  });
+
+  test("chiều đỏ: đổi một nhãn (băm khớp tệp mới) → DEM LECH gọi tên nhãn", () => {
+    const { dir, bam } = dung((ds) => { ds[ds.indexOf("khac")] = "cung"; });
+    const r = kiemNen(dir, bam);
+    assert.equal(r.ma, 1);
+    assert.ok(r.dong.includes("DEM LECH nhan-gop-80.csv: khac 19 ≠ 20"), r.dong.join("\n"));
+  });
+
+  test("thuMucNhanRieng suy từ checkout chính, biến môi trường thắng", () => {
+    assert.match(thuMucNhanRieng(import.meta.dirname, {}), /research-local\/s03-gom-tin-audit-20261109$/);
+    assert.equal(thuMucNhanRieng(import.meta.dirname, { GT4_NHAN_DIR: "/x" }), "/x");
+  });
+});

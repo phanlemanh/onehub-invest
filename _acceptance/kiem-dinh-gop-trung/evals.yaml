@@ -12,7 +12,7 @@ evals:
     executor: script
     cmd: config:executors.script.gt4_nen
     paths: ["agent/scripts/gt4-nhan-nen.ts", "agent/src/enrich/gom-mu-s03/nen.ts", "agent/tests/fixtures/gt4-nhan-nen-bam.json"]
-    expected: "Trên máy thu: đọc hai tệp nhãn riêng ở research-local/s03-gom-tin-audit-20261109/ của checkout chính (đường suy từ git worktree list, không hardcode), băm khớp gt4-nhan-nen-bam.json, số đếm từng nhãn khớp, in «gop-nham 20/80 25% [17–35] · tach-nham 6/40 15% [7–29]» và thoát 0. Tệp vắng → thoát 2 «BLOCKED thiếu nhãn riêng»; chiều đỏ trên bản chép tạm: sửa một byte → thoát 1 «BAM LECH nhan-gop-80.csv»; đổi một nhãn và băm lại tệp băm tạm → thoát 1 gọi tên nhãn lệch. Kho không chứa chữ nhãn: grep lý do nhãn mẫu («PR5xx04 73.7m²») trong cây git = 0 dòng."
+    expected: "Trên máy thu: đọc hai tệp nhãn riêng ở research-local/s03-gom-tin-audit-20261109/ của checkout chính (đường suy từ git worktree list, không hardcode), băm khớp gt4-nhan-nen-bam.json, số đếm từng nhãn khớp, in «gop-nham 20/80 25% [17–35] · tach-nham 6/40 15% [7–29]» và thoát 0. Tệp vắng → thoát 2 «BLOCKED thiếu nhãn riêng»; chiều đỏ trên bản chép tạm: sửa một byte → thoát 1 «BAM LECH nhan-gop-80.csv»; đổi một nhãn và băm lại tệp băm tạm → thoát 1 gọi tên nhãn lệch. Kho không chứa chữ nhãn: git grep một lý do nhãn mẫu trong agent/, pipeline/, app/ = 0 dòng (chuỗi dò chỉ được nhắc trong hồ sơ và kế hoạch)."
   - id: E2
     criterion: AC-2
     executor: test
