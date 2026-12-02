@@ -12,6 +12,7 @@ export const STAGE_COLOR: Record<Stage, string> = {
   dropped: "var(--destructive)",
   merged: "var(--muted-foreground)",
   inquiry: "var(--color-cyan-500)",
+  basket: "var(--chart-4)",
 }
 
 export const STAGE_LABEL: Record<Stage, string> = {
@@ -23,6 +24,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
   dropped: "Rơi khỏi ống",
   merged: "Gộp trùng",
   inquiry: "Yêu cầu",
+  basket: "Rổ hàng, quảng cáo",
 }
 
 const STAGE_DOT: Record<Stage, string> = {
@@ -34,6 +36,7 @@ const STAGE_DOT: Record<Stage, string> = {
   dropped: "bg-destructive",
   merged: "bg-muted-foreground",
   inquiry: "bg-cyan-500 dark:bg-cyan-400",
+  basket: "bg-chart-4",
 }
 
 export function StageFace({ stage }: { stage: Stage }) {

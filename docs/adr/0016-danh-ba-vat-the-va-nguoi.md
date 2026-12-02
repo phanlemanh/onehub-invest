@@ -1,7 +1,7 @@
 # ADR-0016: Danh bạ vật thể và người — căn là nút vật thể, listing gắn ở mức sâu nhất biết được
 
 Ngày: 2026-10-27 · Trạng thái: **accepted** (Mạnh duyệt 27/10: «Duyệt khung đã sửa ba điểm, theo các mặc định của em»)
-· Sửa đổi 03/11: §9 (điều kiện ra khỏi máy thu) · Sửa đổi 08/11: §9 (thông tin dự án công khai) · Sửa đổi 06/11: §8 (liên lạc của Người) · Sửa đổi: ADR-0013 §1 (lớp căn), §3 (UPI), §9 (sổ extension) · Liên quan: ADR-0007 (SPL), ADR-0011 (RESO-first),
+· Sửa đổi 03/11: §9 (điều kiện ra khỏi máy thu) · Sửa đổi 08/11: §9 (thông tin dự án công khai) · Sửa đổi 06/11: §8 (liên lạc của Người) · Sửa đổi 02/12: §2 (thấp tầng: mỗi nhà một toà), §3 (loại hình không là cấp; dự án cha), luật câu 12 (ROADMAP §3 mục 71) · Sửa đổi: ADR-0013 §1 (lớp căn), §3 (UPI), §9 (sổ extension) · Liên quan: ADR-0007 (SPL), ADR-0011 (RESO-first),
 `docs/product/FRAMING.md`, `CONTEXT.md`, ROADMAP §3 mục 22
 
 > Câu hỏi của Mạnh (27/10): «Mô hình của chúng ta là một bất động sản duy nhất và nhiều listing. Có nên tạo một bảng
@@ -71,6 +71,18 @@ và phát biểu theo vật thể.
   nguyên căn — UPI không SubId, đúng nghĩa RESO), thửa (đất).
 - Ca biên đã xét: shophouse chân đế = căn loại thương mại trong toà · nhà trọ/CHDV = một toà, phòng gắn mức toà tới khi
   có cấp phòng · thông căn / tách thửa = sự kiện gộp/tách (§3) · toà trên nhiều thửa = `AdditionalParcelsYN`, chưa dựng.
+- **Sửa đổi 2026-12-02 (ROADMAP §3 mục 71, Mạnh «Theo khuyến nghị»)** — thấp tầng trong dự án:
+  - Toà là **một công trình**. Khu thấp tầng do chủ đầu tư công bố là phân khu (`subzone`, họ Vùng), không phải toà.
+  - Mỗi nhà nguyên căn (liền kề, biệt thự, shophouse thấp tầng) là một toà: UPI không SubId, không trục, không căn con.
+  - Dãy, lô là thuộc tính của nhà, không phải một cấp vật thể. Field cho chúng (`TaxBlock`, `TaxLot` của DD 2.1 hay
+    extension) chốt ở Cổng Phạm vi của DA12.
+  - Shophouse chân đế vẫn là căn loại thương mại trong toà. Phân biệt với shophouse thấp tầng bằng trường cao tầng, thấp
+    tầng của chính nguồn, không bằng loại căn sau ánh xạ.
+  - Bộ nạp không đúc toà cho dòng thấp tầng cho tới khi DA12 áp. 25 «toà» cỡ cả khu đang có (15.187 căn, đo 02/12) tách
+    bằng sự kiện `tach` ở DA12, theo hồ sơ áp riêng có sao lưu và cách lùi; lời 02/12 không phủ việc ghi đó.
+  - Bẫy từ vựng: «thấp tầng» ở đây không phải `PropertySubcategory` `LowRise` của DD (toà nhiều căn cao 1–3 tầng).
+  - Nhà, đất ngoài dự án không đổi: vẫn một vật thể tạm mỗi tin (§6), chờ Đợt 2.
+  Bảng luật cấu trúc đầy đủ L1–L12: `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2.
 
 ### 3. Khung chung của mọi danh bạ vật thể và người
 
@@ -89,6 +101,9 @@ và phát biểu theo vật thể.
 - **Sửa đổi 2026-11-11 (ROADMAP §3 mục 39)** (Hỏi-2): phần khác chủ đầu tư hoặc mở bán riêng là dự án con — `asset_nodes` `project` trỏ dự án cha qua
   `parent_id`; cùng chủ đầu tư là phân khu `subzone`. Nguồn vạch khác chỉ là bí danh, luật là của mình. Ba nút Grand Park
   ở trên đổi loại theo luật này ở hàng DA1, không chặn DB1: toà vẫn trỏ cùng nút vùng.
+- **Sửa đổi 2026-12-02 (ROADMAP §3 mục 71)**: loại hình (cao tầng, thấp tầng, shophouse) không phải một cấp của cây vùng;
+  nguồn tách theo loại hình thì nối về một dự án, tên nguồn là bí danh. Dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ
+  suy từ dự án con trở xuống. Tin và nhóm so giá theo dự án con; tin chỉ nêu tên dự án cha thì gắn dự án cha.
 
 ### 4. UPI (sửa ADR-0013 §3)
 
@@ -201,6 +216,9 @@ Mỗi extension khai đủ sáu điều kiện ADR-0011 Qđ 3 trong PR có migra
 10. **Kế thừa có tự nuôi không?** Phát biểu `registry_inherit` không quay về làm bằng chứng cho vật thể; trường thuộc listing
     không kế thừa từ vật thể.
 11. **Được lên đâu?** Vai suy luận và hồ sơ người đã gộp chỉ ở `/ops`. (Vế cũ «vật thể/giá trị chỉ từ S08 không lên Invest» bỏ từ 08/11, §9.)
+12. **Đúng cấp chưa?** (thêm 02/12, ROADMAP §3 mục 71) Việc đúc hay nối dự án, phân khu, toà, nhà thấp tầng đối chiếu bảng luật
+    cấu trúc L1–L12 ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2: cấp của nguồn đã khai ánh xạ chưa, dòng là cao tầng hay
+    thấp tầng, và có đúc nhầm khu hay dãy thành toà không.
 
 ## Hệ quả
 
