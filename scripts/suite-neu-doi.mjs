@@ -70,6 +70,8 @@ const VUNG_THAT = [
   "scripts/fixtures/launchctl-list-2026-10-23.txt", "docs/ops/runtime-map.md",
   // pipeline/sync-cloud.mjs (HT26) nạp động phép đếm thô độc lập của bộ soát tên nguồn trên cloud.
   "scripts/do-ten-nguon-cloud.mjs",
+  // pipeline/sync-cloud.mjs (GC3) trỏ tệp DDL cloud của offer_area_band trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql",
   "app/package.json", "package.json",
 ];
 
