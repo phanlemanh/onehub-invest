@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 65995764e618e3318d3e881aaaffbcd0c2fe0561
+verified_commit: db8e9b9e7ef5923bf93f4212ecb547b06a54284e
 human_signoff:
 ---
 
@@ -169,3 +169,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: tất cả eval máy đạt (E9 không chạy theo hồ sơ); không có judgment item, không có panel judge nào được đề xuất.
+
+### Re-pin lần 1 — 2026-12-02, do hoá cũ do gộp main 6502136 + sửa bảng vùng suite 4d6fbf1, sau S4 vòng 1 lượt b PASS
+run_id: repin-20261202T054343Z-87691
+sha: db8e9b9e7ef5923bf93f4212ecb547b06a54284e · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9
