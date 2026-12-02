@@ -5,7 +5,7 @@ slug: gan-tin-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-01T08:01:29Z
 design_doc: docs/superpowers/specs/2026-12-01-gan-tin-len-cloud-design.md
