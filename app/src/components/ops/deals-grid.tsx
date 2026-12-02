@@ -459,7 +459,11 @@ export function DealsGridTrang(props: DealsGridProps) {
 }
 
 export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, mayThu, choGhep = KHONG_CHO_GHEP, xacMinh, trang, onDoi, dangChuyen = false, taiCung, onMoNgoai }: DealsGridProps) {
-  const rows = useMemo<DealHangGhep[]>(() => tho.map((d) => (choGhep[d.offerId] ? { ...d, choGhep: choGhep[d.offerId] } : d)), [tho, choGhep])
+  const dacDiemTin = trang?.dacDiemTin
+  const rows = useMemo<DealHangGhep[]>(() => tho.map((d) => {
+    const ghep = choGhep[d.offerId], dacDiem = dacDiemTin?.[d.offerId]
+    return ghep || dacDiem ? { ...d, ...(ghep ? { choGhep: ghep } : {}), ...(dacDiem ? { dacDiem } : {}) } : d
+  }), [tho, choGhep, dacDiemTin])
   // Căn của tab «Cần xác minh» khi đếm trên toàn tập; sheet mở được cả căn chỉ có ở tab này.
   const xmRows = useMemo<DealHangGhep[] | null>(() => xacMinh?.rows ?? null, [xacMinh])
   const moDuoc = useMemo(() => (xmRows ? [...rows, ...xmRows.filter((x) => !rows.some((d) => d.offerId === x.offerId))] : rows), [rows, xmRows])

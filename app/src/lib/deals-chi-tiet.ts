@@ -452,6 +452,8 @@ export type TrangDeal = {
   suyRa?: TrangThaiSuyRa | null;
   /** CG12: bốn ô lọc đặc điểm — `co` false khi DB đang đọc chưa có bốn cột (cloud trước khi áp DDL). */
   dacDiem?: DacDiemTrang;
+  /** CG12: bốn đặc điểm của từng tin trên trang; vắng khi DB chưa có bốn cột. */
+  dacDiemTin?: Record<string, DacDiemTin>;
 };
 
 /** Số phủ của một ô: «Có giá trị x / y tin» và số tin theo từng mã, trong phạm vi kind + vị trí + loại hình đang chọn. */

@@ -248,11 +248,6 @@ export function toDealRow(r: DealSqlRow): DealRow {
     areaM2: num(r.area_m2),
     pricePerm2: num(r.price_perm2),
     bedrooms: (r.bedrooms as number | null) ?? null,
-    // CG12: vắng (undefined) khi câu đọc không lấy bốn cột — màn không vẽ dòng; null là tin chưa có giá trị.
-    ...("direction_faces" in r ? {
-      dacDiem: { direction_faces: (r.direction_faces as string | null) ?? null, view: (r.view as string[] | null) ?? null,
-        furnished: (r.furnished as string | null) ?? null, legal_status: (r.legal_status as string | null) ?? null },
-    } : {}),
     phuong: (r.phuong as string | null) ?? null,
     areaPath: areaId ? `/${areaId.split("-")[0]}/${areaId.split("-").slice(1).join("-")}` : null,
     medianPerm2: num(r.median_perm2),
@@ -864,6 +859,11 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
   const { rows: day } = await truyVan((o) => dealsTheoMaSql({ ...o, dacDiem }), [cua.map((r) => r.offer_id)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offer_id as string); return d ? [toDealRow({ ...d, so_tin: r.so_tin })] : []; });
+  // CG12: bốn đặc điểm của tin trên trang đi riêng, dòng danh sách giữ nguyên hình dạng (CG19 so từng dòng với bản trước).
+  if (dacDiem) trang.dacDiemTin = Object.fromEntries(day.map((r) => [r.offer_id as string, {
+    direction_faces: (r.direction_faces as string | null) ?? null, view: (r.view as string[] | null) ?? null,
+    furnished: (r.furnished as string | null) ?? null, legal_status: (r.legal_status as string | null) ?? null,
+  }]));
   const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { ...xong, trang };
 }
