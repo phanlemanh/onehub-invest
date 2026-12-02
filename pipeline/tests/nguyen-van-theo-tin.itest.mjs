@@ -134,15 +134,15 @@ async function moiBai(postIds) {
   return rows;
 }
 /**
- * Cấy cùng một toà đạt chuẩn vào MỌI bài của tin: nối «toà S7.77 bán» vào chữ bài (trong giao dịch) rồi ghi ô qua bên ghi thật.
+ * Cấy cùng một toà, một phân khu đạt chuẩn vào MỌI bài của tin: nối «toà S7.77 phân khu Khu Cam bán» vào chữ bài (trong giao dịch) rồi ghi ô qua bên ghi thật.
  * Tin xung đột có các bài nêu toà khác nhau, và bản đọc thật của chúng mâu thuẫn — cấy một bài thì luật AC-2 đúng là trả NULL
  * (lỗi vòng 2 nằm ở ca test, không ở bước điền); phủ mọi bài thì tin có đúng một toà đạt chuẩn.
  */
 async function cayDat(t) {
   for (const p of await moiBai(t.post_ids)) {
-    const chu = `${p.text ?? ""} toà S7.77 bán`;
+    const chu = `${p.text ?? ""} toà S7.77 phân khu Khu Cam bán`;
     await c.query(`UPDATE stg_zalo_posts SET text = $2 WHERE post_id = $1`, [p.post_id, chu]);
-    await ghiDoc({ ...p, text: chu }, { building: { v: "S7.77", cc: "chu_bai", trich: "toà S7.77" } });
+    await ghiDoc({ ...p, text: chu }, { building: { v: "S7.77", cc: "chu_bai", trich: "toà S7.77" }, subzone: { v: "Khu Cam", cc: "chu_bai", trich: "phân khu Khu Cam" } });
   }
 }
 
@@ -166,13 +166,13 @@ test("PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và ch
     // Bước điền thật, trong giao dịch của ca (không tự COMMIT) — để SAVEPOINT và ROLLBACK của ca còn hiệu lực.
     await buocNguyenVan(c, { tuGiaoDich: false });
     for (const [k, [s, p]] of Object.entries(BANG)) assert.equal(await bam(s, p), truoc[k], `bảng ${k} đổi sau bước điền`);
-    const { rows } = await c.query(`SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1)`,
+    const { rows } = await c.query(`SELECT offer_id, building_name_post, subdivision_name_post FROM sale_offers WHERE offer_id = ANY ($1)`,
       [[toa.offer_id, vung.offer_id, xd.offer_id, chua.offer_id]]);
-    const theo = Object.fromEntries(rows.map((r) => [r.offer_id, r.building_name_post]));
-    assert.equal(theo[toa.offer_id], null, `tin gắn mức toà ${toa.offer_id} mang giá trị nguyên văn`);
-    assert.equal(theo[vung.offer_id], null, `tin gắn mức vùng ${vung.offer_id} mang giá trị nguyên văn`);
-    assert.notEqual(theo[xd.offer_id], null, `tin xung đột ${xd.offer_id} không được điền (xét như tin chưa gắn)`);
-    assert.notEqual(theo[chua.offer_id], null, `tin chưa gắn ${chua.offer_id} không được điền (đối chứng dương)`);
+    const theo = Object.fromEntries(rows.map((r) => [r.offer_id, [r.building_name_post, r.subdivision_name_post]]));
+    assert.deepEqual(theo[toa.offer_id], [null, null], `tin gắn mức toà ${toa.offer_id} mang giá trị nguyên văn`);
+    assert.deepEqual(theo[vung.offer_id], [null, null], `tin gắn mức vùng ${vung.offer_id} mang giá trị nguyên văn`);
+    assert.deepEqual(theo[xd.offer_id], ["S7.77", "Khu Cam"], `tin xung đột ${xd.offer_id} không được điền đúng (xét như tin chưa gắn)`);
+    assert.deepEqual(theo[chua.offer_id], ["S7.77", "Khu Cam"], `tin chưa gắn ${chua.offer_id} không được điền đúng (đối chứng dương)`);
     // Đối chứng đỏ của phép so giá: một câu danh sách đọc cột mới phải đổi băm sau bước điền.
     const hong = `SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1) ORDER BY offer_id`;
     const ids = [[xd.offer_id, chua.offer_id]];

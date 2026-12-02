@@ -71,12 +71,13 @@ const SAU_TIN = [
 // Một lược đồ, ba trạng thái theo thứ tự ca: (1) có hai cột, chưa có bảng gắn VT1 → (2) thêm bảng gắn → (3) bỏ hai cột (cloud chưa DDL).
 before(async () => {
   await admin.connect()
-  // DB của riêng lượt chép từ DB máy thu, chưa có migration chưa gộp: áp 159 (chạy lại an toàn) để public.sale_offers có hai cột PL37.
-  await admin.query(readFileSync(new URL("../../db/migrations/159_nguyen_van_theo_tin.sql", import.meta.url), "utf8"))
+  // KHÔNG áp 159 vào public: suite app chạy 8 tệp song song trên một DB. 159 khoá sale_offer_records rồi tới view sale_offers, còn câu
+  // đọc của tệp khác (600_data_flow) khoá view rồi tới bảng — hai bên chờ nhau, 40P01 (nhật ký Postgres M5 02/12). Bản thân 159 đo ở itest.
   await admin.query(`CREATE SCHEMA "${S}"`)
   for (const t of ["areas", "asset_nodes", "source_registry"]) await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING DEFAULTS)`)
-  // sale_offers của máy thu là view: LIKE nhận view, bảng tạm có đủ cột kể cả hai cột PL37.
+  // sale_offers của máy thu là view: LIKE nhận view, hai cột PL37 thêm riêng ở lược đồ thử.
   await admin.query(`CREATE TABLE "${S}".sale_offers (LIKE public.sale_offers INCLUDING DEFAULTS)`)
+  await admin.query(`ALTER TABLE "${S}".sale_offers ADD COLUMN IF NOT EXISTS building_name_post text, ADD COLUMN IF NOT EXISTS subdivision_name_post text`)
   await admin.query(`INSERT INTO "${S}".areas (id, region_type, name, country_code, parent_id) VALUES
     ('vn-plx', 'market', 'Thành phố X', 'vn', NULL), ('${PH}', 'submarket', 'Phường Một', 'vn', 'vn-plx')`)
   await admin.query(`INSERT INTO "${S}".source_registry (code, real_name, label_vi) VALUES ('S07', $1, 'Nguồn thử')`, [TEN_NGUON])
@@ -94,19 +95,6 @@ after(async () => {
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.end()
 })
-
-/** DDL trên lược đồ thử, thử lại khi gặp deadlock 40P01 (suite app chạy 8 tệp song song trên cùng DB). */
-async function ddl(sql: string) {
-  for (let lan = 1; ; lan++) {
-    try {
-      await admin.query("SET lock_timeout = '20s'")
-      return await admin.query(sql)
-    } catch (e) {
-      if ((e as { code?: string }).code !== "40P01" || lan >= 5) throw e
-      await new Promise((r) => setTimeout(r, 500 * lan))
-    }
-  }
-}
 
 /** HTML Trang tin ở trạng thái có cột, chưa có bảng gắn — AC-7 so trọn trang với chính nó sau khi bỏ cột. */
 const htmlTruoc = new Map<string, string>()
@@ -154,8 +142,8 @@ test("PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (
 })
 
 test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơn, không dòng «theo tin đăng»; tin chưa gắn như AC-5", async () => {
-  await ddl(`CREATE TABLE "${S}".offer_registry_link (offer_id text, muc text, building_key text, subzone_node_id bigint)`)
-  await ddl(`CREATE TABLE "${S}".registry_buildings (building_key text, building_name text)`)
+  await admin.query(`CREATE TABLE "${S}".offer_registry_link (offer_id text, muc text, building_key text, subzone_node_id bigint)`)
+  await admin.query(`CREATE TABLE "${S}".registry_buildings (building_key text, building_name text)`)
   const pk = (await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('subzone', 'Phân khu Danh bạ', $1) RETURNING id`,
     [`pl37-${process.pid}`])).rows[0].id
   await admin.query(`INSERT INTO "${S}".registry_buildings VALUES ('bld_thu', 'Toà Danh bạ')`)
@@ -169,8 +157,8 @@ test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơ
 })
 
 test("PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột", async () => {
-  await ddl(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
-  await ddl(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
+  await admin.query(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
+  await admin.query(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
   // So trọn trang: HTML Trang tin sau khi bỏ cột bằng đúng HTML trước đó (trạng thái có cột) cho tin không dùng cột mới.
   for (const id of ["offer_pl37_co_br", "offer_pl37_khong"]) {
     assert.equal(await trangTin(id), htmlTruoc.get(id), `Trang tin ${id} đổi khi cloud chưa có cột`)

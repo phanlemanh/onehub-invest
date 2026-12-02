@@ -12,6 +12,9 @@ docker exec -i one-invest-db psql -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 <
 node -e 'import("./pipeline/lib/nguyen-van-theo-tin-ghi.mjs").then(async (m) => { const pg = (await import("./app/node_modules/pg/lib/index.js")).default; const c = new pg.Client({ connectionString: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" }); await c.connect(); console.log(await m.buocNguyenVan(c)); await c.end(); })'
 ```
 
+Không thêm `-1` hay BEGIN/COMMIT quanh tệp 159: gộp một giao dịch thì khoá bảng gốc rồi tới view, ngược thứ tự với câu đọc view
+(600_data_flow của cloud-sync) và có thể deadlock 40P01 — đã gặp ba lần trên M5 02/12. Áp lúc không có lượt nạp hay cloud-sync.
+
 Cloud (sau lời riêng của Mạnh), qua Management API, một lời gọi:
 
 ```sql

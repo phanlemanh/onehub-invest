@@ -64,6 +64,12 @@ try {
   const doc = new Map((await c.query(readFileSync(join(import.meta.dirname, "dem.sql"), "utf8"))).rows.map((r) => [r.offer_id as string, r]))
   const NHAN_THEO_TIN = new Set([OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL])
   const dem: Record<string, { tong: number; truoc: number; sau: number; ganConNhan: number; ganGiuTheoTin: number }> = {}
+  type Dong = { label: string; value: string }
+  // Vi phạm: tin đã gắn, Danh bạ CÓ tên ở dòng nào mà dòng ấy vẫn mang nhãn theo tin đăng — toà hay phân khu.
+  const conNhan = (dong: Dong[], r: { linked: boolean; block: string | null; subzone: string | null } | undefined) =>
+    r?.linked === true && dong.some((f) => (f.label === OFFER_BLOCK_LABEL && !!r.block) || (f.label === OFFER_SUBZONE_LABEL && !!r.subzone))
+  // Đối chứng dương: bản hỏng của Trang tin bỏ qua việc tin đã gắn; tin thật có tên Danh bạ phải bị bộ đếm bắt, riêng từng dòng.
+  let dcToa = 0, dcPk = 0, dcSotToa = 0, dcSotPk = 0
   let khongHien = 0, lech = 0, tangToa = 0, tangPk = 0, tangDanhBa = 0
   for (const [id, x] of doc) {
     const d = await offers.getPublicOffer(id)
@@ -76,9 +82,14 @@ try {
     if (sau) k.sau++
     if (truoc !== x.truoc || sau !== x.sau) { lech++; if (lech <= 5) console.log(`lệch ${id}: loader ${truoc}/${sau} · độc lập ${x.truoc}/${x.sau}`) }
     const linked = d.registry?.linked === true
-    // Tin gắn mang nhãn theo tin đăng ở dòng mà Danh bạ CÓ tên = vi phạm; Danh bạ chưa có tên thì giữ theo tin đăng (GS 02/12) — đếm riêng.
-    if (linked && dong.some((f) => f.label === OFFER_BLOCK_LABEL && d.registry!.block)) k.ganConNhan++
-    if (linked && dong.some((f) => f.label === OFFER_BLOCK_LABEL && !d.registry!.block)) k.ganGiuTheoTin++
+    if (conNhan(dong, d.registry)) k.ganConNhan++
+    if (linked) {
+      const hongBo = { ...d, registry: undefined }
+      if (d.registry!.block) { if (conNhan(body.offerFacts({ ...hongBo, block: d.block ?? "THỬ" }), { ...d.registry!, subzone: null })) dcToa++; else dcSotToa++ }
+      if (d.registry!.subzone) { if (conNhan(body.offerFacts({ ...hongBo, subzonePost: "THỬ" }), { ...d.registry!, block: null })) dcPk++; else dcSotPk++ }
+    }
+    // Danh bạ chưa có tên ở dòng nào thì dòng ấy giữ theo tin đăng (GS 02/12) — đếm riêng, không phải vi phạm.
+    if (linked && dong.some((f) => (f.label === OFFER_BLOCK_LABEL && !d.registry!.block) || (f.label === OFFER_SUBZONE_LABEL && !d.registry!.subzone))) k.ganGiuTheoTin++
     if (!truoc && sau) {
       if (linked && dong.some((f) => !NHAN_THEO_TIN.has(f.label))) tangDanhBa++
       else if (d.blockPost) tangToa++
@@ -90,6 +101,9 @@ try {
   const sau = Object.values(dem).reduce((a, d) => a + d.sau, 0)
   const ganConNhan = Object.values(dem).reduce((a, d) => a + d.ganConNhan, 0)
   console.log(`TỔNG trước ${truoc} · sau ${sau} (+${sau - truoc}) · toà đọc bài +${tangToa} · phân khu +${tangPk} · tên Danh bạ +${tangDanhBa} · không hiện ${khongHien} · lệch ${lech}`)
+
+  const dcDat = dcToa > 0 && dcPk > 0 && dcSotToa === 0 && dcSotPk === 0
+  console.log(`đối chứng dương «còn nhãn»: bắt toà ${dcToa} (sót ${dcSotToa}) · phân khu ${dcPk} (sót ${dcSotPk}) · ${dcDat ? "đạt" : "KHÔNG đạt"}`)
 
   // (3) 20 mẫu mỗi cột: SQL độc lập giá trị ⊂ trích ⊂ chữ bài (chuẩn khoảng trắng, không phân biệt hoa thường)
   let mauHong = 0, mauSo = 0
@@ -107,7 +121,7 @@ try {
   const tang = sau - truoc
   const dai = tang >= 1000 ? "SỐNG (≥ 1.000)" : tang < 500 ? "CHẾT (< 500)" : "ITERATE (500–999)"
   console.log(`mẫu ${mauSo - mauHong}/${mauSo} đạt · dải ngưỡng: ${dai} · đối chứng đỏ ${hong > daDien ? "lệch (đúng)" : "KHÔNG lệch"}`)
-  ma = lech === 0 && tangToa > 0 && tangPk > 0 && ganConNhan === 0 && mauSo === 40 && mauHong === 0 && hong > daDien ? 0 : 1
+  ma = lech === 0 && tangToa > 0 && tangPk > 0 && ganConNhan === 0 && dcDat && mauSo === 40 && mauHong === 0 && hong > daDien ? 0 : 1
   void luat
 } finally {
   await c.query("ROLLBACK").catch(() => {})
