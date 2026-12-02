@@ -58,7 +58,7 @@ async function cayTin(k: string, source: string, ten: string | null, so: string 
     `INSERT INTO sale_offer_records (offer_id, kind, area_id, price_vnd, area_m2, price_perm2, bedrooms, confidence, first_seen, last_seen,
        n_reposts, source, property_type, offer_status, seller_name, seller_phone, field_provenance)
      VALUES ($1, 'sale', $2, 5000000000, 70, 71428571, 2, 'high', '2026-11-01T00:00:00Z', now(), 1, $3, 'apartment', 'active', $4, $5, $6)`,
-    [k, PH, source, ten, so, prov ? JSON.stringify(prov) : null],
+    [k, PH, source, ten, so, JSON.stringify(prov ?? {})],
   );
 }
 
