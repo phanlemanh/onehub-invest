@@ -13,7 +13,8 @@ import pg from "pg";
 
 import { chayCli, docNguCanh, docTrangThai, khaiQuyUoc } from "../khai-so-nhom.mjs";
 import { kiemTep } from "../lib/quy-uoc-nhom.mjs";
-import { dungFixture, napMig152, quyUocA, quyUocB } from "./quy-uoc-nhom-fixture.mjs";
+import { bamNamBang, chayCli as chayDo, doQuyUoc } from "../scripts/do-quy-uoc-nhom.mjs";
+import { dungFixture, GOC, napMig152, quyUocA, quyUocB, quyUocC } from "./quy-uoc-nhom-fixture.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
@@ -212,5 +213,144 @@ test("GCQ1 ngữ cảnh: tệp hợp lệ qua kiemTep với ngữ cảnh đọc 
     assert.deepEqual(kiemTep({ quy_uoc: [quyUocA(f.cc.a), quyUocB(f.cc.b)] }, ctx), []);
     assert.deepEqual([...ctx.toaCuaDuAn.get(String(f.P1))].sort(), ["s1.05", "s2.03"]);
     assert.ok(![...ctx.theDaDuyet.keys()].includes(f.cc.n), "thẻ nháp lọt vào thẻ đã duyệt");
+  });
+});
+
+// ---------------- AC-4 ----------------
+
+/** Đếm độc lập trên fixture (đọc tay chữ bài a1–a6, b1–b4 với bộ đọc hiện tại): thẻ · trường · lớp → nhãn, đổi, đúng, sai. */
+const KY_VONG_AC4 = (a, b) => [
+  [a, "building", "chu-neu", 2, 1, 0, 1], [a, "building", "chu-rieng", 1, 1, 1, 0], [a, "building", "chu-im", 2, 2, 1, 1],
+  [a, "price", "chu-neu", 3, 0, 0, 0], [a, "price", "chu-rieng", 0, 0, 0, 0], [a, "price", "chu-im", 0, 0, 0, 0],
+  [b, "building", "chu-neu", 2, 0, 0, 0], [b, "building", "chu-rieng", 0, 0, 0, 0], [b, "building", "chu-im", 2, 2, 2, 0],
+  [b, "price", "chu-neu", 1, 0, 0, 0], [b, "price", "chu-rieng", 0, 0, 0, 0], [b, "price", "chu-im", 3, 3, 2, 1],
+];
+const TRANG_THAI_AC4 = (a, b) => [
+  [a, "building", "duoi_nguong", "lam-sai-chu-neu"], [a, "price", "thieu_mau", "khong-bai-doi"], [a, "floor", "thieu_mau", "chua-co-bien-dai"],
+  [b, "building", "thieu_mau", "dung-het-chua-qua"], [b, "price", "thieu_mau", "dung-het-chua-qua"], [b, "floor", "thieu_mau", "chua-co-bien-dai"],
+];
+const rutDong = (kq, the) => kq.dong.filter((d) => the.includes(d.card_code) && d.truong !== "floor")
+  .map((d) => [d.card_code, d.truong, d.lop, d.n_nhan, d.n_doi, d.n_dung, d.n_sai]);
+const rutTrangThai = (kq, the) => kq.trang_thai.filter((t) => the.includes(t.card_code)).map((t) => [t.card_code, t.truong, t.trang_thai, t.ly_do]);
+/** Thước «không ghi»: băm năm bảng trước = sau. */
+const kiemKhongGhi = (truoc, sau) => assert.deepEqual(sau, truoc, "chạy thử đã ghi dữ liệu");
+
+test("GCQ1-AC-4 chạy thử: dòng (thẻ × trường × lớp) bằng đếm độc lập, năm bảng không đổi, chỉ ghi đo + trạng thái, hai lần cùng số", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    const { a, b } = f.cc;
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocA(a), quyUocB(b)] }), { ghi: true, out: () => {} });
+    const truoc = await bamNamBang(c);
+    const dq0 = (await mot("SELECT count(*)::int AS n FROM dq_check_results WHERE check_name = 'gcq1-quy-uoc'")).n;
+    const ra = [];
+    const k1 = await doQuyUoc(c, { log: (s) => ra.push(s), chiThe: [a, b], runId: "gcq1-itest-1" });
+    assert.deepEqual(rutDong(k1, [a, b]), KY_VONG_AC4(a, b), "GCQ1-AC-4: dòng đo lệch đếm độc lập");
+    assert.deepEqual(rutTrangThai(k1, [a, b]), TRANG_THAI_AC4(a, b), "GCQ1-AC-4: trạng thái lệch");
+    assert.ok(ra.includes(`${a} building chu-neu nhan=2 doi=1 dung=0 sai=1 can_duoi=0.0000`), `GCQ1-AC-4: dòng in lệch\n${ra.join("\n")}`);
+    assert.ok(!ra.join("\n").includes(f.tienToKhoa), "GCQ1-AC-4: stdout lộ khoá nhóm");
+    kiemKhongGhi(truoc, await bamNamBang(c));
+    const dq1 = (await mot("SELECT count(*)::int AS n FROM dq_check_results WHERE check_name = 'gcq1-quy-uoc'")).n;
+    assert.equal(dq1, dq0 + 1, "GCQ1-AC-4: một lượt phải ghi đúng một dòng dq_check_results");
+    const k2 = await doQuyUoc(c, { log: () => {}, chiThe: [a, b], runId: "gcq1-itest-2" });
+    assert.deepEqual(rutDong(k2, [a, b]), rutDong(k1, [a, b]), "GCQ1-AC-4: chạy hai lần khác số");
+    assert.deepEqual(rutTrangThai(k2, [a, b]), rutTrangThai(k1, [a, b]));
+    kiemKhongGhi(truoc, await bamNamBang(c));
+    // Review Focus 5: đo hai lần, trạng thái giữ một dòng mỗi (phiên bản × trường).
+    const n = await mot("SELECT count(*)::int AS n, count(DISTINCT (card_code, version, truong))::int AS k FROM group_writing_convention_status WHERE card_code = ANY ($1)", [[a, b]]);
+    assert.deepEqual([n.n, n.k], [6, 6], "GCQ1 Review Focus 5: trạng thái nhân đôi");
+    const tt = await docTrangThai(c, a);
+    assert.equal(tt.truong.building, "duoi_nguong");
+  });
+});
+
+test("GCQ1-AC-4 đột biến ghi một phát biểu field_assertions → «chạy thử đã ghi dữ liệu»", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocA(f.cc.a)] }), { ghi: true, out: () => {} });
+    const truoc = await bamNamBang(c);
+    await doQuyUoc(c, {
+      log: () => {}, chiThe: [f.cc.a],
+      _dotBien: (k) => k.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+        SELECT subject_key, field, value, evidence_tier, method, method_version, 'gcq1-dot-bien', evidence, observed_at FROM field_assertions LIMIT 1`),
+    });
+    const sau = await bamNamBang(c);
+    assert.notEqual(sau.field_assertions, truoc.field_assertions, "fixture đột biến: DB của lượt không có phát biểu nào để chép");
+    assert.throws(() => kiemKhongGhi(truoc, sau), /chạy thử đã ghi dữ liệu/);
+  });
+});
+
+// ---------------- AC-6 ----------------
+
+/** Thước AC-6: phiên bản mới chưa đo thì mọi trường chua_do và không trường nào bật. */
+async function kiemChuaBat(cc) {
+  const t = await docTrangThai(c, cc);
+  assert.deepEqual([t.truong, t.dangBat], [{ building: "chua_do", price: "chua_do", floor: "chua_do" }, []], "phiên bản mới chưa đo mà đã bật");
+}
+
+test("GCQ1-AC-6 v1 toà dat → nạp v2: mọi trường chua_do, không trường nào bật → đo v2: theo kết quả v2", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    const C = f.cc.c;
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocC(C)] }), { ghi: true, out: () => {} });
+    await doQuyUoc(c, { log: () => {}, chiThe: [C] });
+    let t = await docTrangThai(c, C);
+    assert.equal(t.truong.building, "dat", "fixture AC-6: v1 toà chưa đạt (16/16 phải đạt ở 0,80)");
+    assert.deepEqual(t.dangBat, ["building"]);
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocC(C, "S1.05")] }), { ghi: true, out: () => {} });
+    assert.equal((await docTrangThai(c, C)).version, 2);
+    await kiemChuaBat(C);
+    const v1 = await mot("SELECT trang_thai FROM group_writing_convention_status WHERE card_code = $1 AND version = 1 AND truong = 'building'", [C]);
+    assert.equal(v1.trang_thai, "dat", "GCQ1-AC-6: kết quả đo v1 bị xoá khỏi lịch sử");
+    await doQuyUoc(c, { log: () => {}, chiThe: [C] });
+    t = await docTrangThai(c, C);
+    assert.equal(t.truong.building, "duoi_nguong", "GCQ1-AC-6: sau đo v2 trạng thái không theo kết quả v2 (16 bài đổi sai)");
+    assert.deepEqual(t.dangBat, []);
+  });
+});
+
+test("GCQ1-AC-6 đột biến giữ trạng thái khi lên phiên bản → «phiên bản mới chưa đo mà đã bật»", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    const C = f.cc.c;
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocC(C)] }), { ghi: true, out: () => {} });
+    await doQuyUoc(c, { log: () => {}, chiThe: [C] });
+    await khaiQuyUoc(c, tep({ quy_uoc: [quyUocC(C, "S1.05")] }), { ghi: true, out: () => {}, _dotBien: "giu-trang-thai" });
+    await assert.rejects(kiemChuaBat(C), /phiên bản mới chưa đo mà đã bật/);
+  });
+});
+
+// ---------------- AC-7 (nháp) ----------------
+
+test("GCQ1-AC-7 nháp: qua kiểm AC-1, bí danh bằng đếm độc lập, thẻ 0 dự án không bí danh, --out trong kho thoát 2, không ghi DB", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    const { a, b, z } = f.cc;
+    const truoc = await bamNamBang(c);
+    const ra = [];
+    const out = join(tam, "nhap.json");
+    const code = await chayDo(["--nhap", "--out", out], { client: c, trongGiaoDich: true, out: (s) => ra.push(s), err: (s) => ra.push(s) });
+    assert.equal(code, 0, ra.join("\n"));
+    kiemKhongGhi(truoc, await bamNamBang(c));
+    const nhap = JSON.parse(readFileSync(out, "utf8"));
+    assert.equal(nhap.nhap, true);
+    assert.deepEqual(kiemTep(nhap, await docNguCanh(c)), [], "GCQ1-AC-7: nháp không qua kiểm AC-1");
+    const muc = (cc) => nhap.quy_uoc.find((m) => m.card_code === cc);
+    // Đếm độc lập trên chữ fixture: A có «S1.05.08» (mã đủ S1.05), «S2.03.12» (S2.03), «s1.05», «S105»; B có «R2», «R2.10» không khớp tên.
+    assert.deepEqual(muc(a).bi_danh_toa, [{ viet: "s1.05", toa: "s1.05" }, { viet: "s105", toa: "s1.05" }, { viet: "s2.03", toa: "s2.03" }]);
+    assert.deepEqual(muc(b).bi_danh_toa, [{ viet: "r2", toa: "r2" }]);
+    assert.deepEqual(muc(b).gia, { thue_so_tron: "trieu" }, "GCQ1-AC-7: ba bài thuê số trơn mà không khai trieu");
+    assert.equal(muc(z).bi_danh_toa, undefined, "GCQ1-AC-7: thẻ 0 dự án mang bí danh toà");
+    const so0 = (await mot(`SELECT count(*)::int AS n FROM group_address_cards
+                             WHERE status = 'da_duyet' AND retired_at IS NULL AND cardinality(project_node_ids) = 0`)).n;
+    assert.ok(ra.includes(`thẻ 0 dự án bỏ bí danh toà: ${so0}`), `GCQ1-AC-7: số thẻ bị bỏ lệch đếm độc lập ${so0}\n${ra.join("\n")}`);
+    assert.ok(!readFileSync(out, "utf8").includes(f.tienToKhoa), "GCQ1-AC-7: tệp nháp lộ khoá nhóm");
+    assert.ok(!ra.join("\n").includes(f.tienToKhoa), "GCQ1-AC-7: stdout lộ khoá nhóm");
+    const trongKho = await chayDo(["--nhap", "--out", join(GOC, "pipeline", "nhap-gcq1.json")], { client: c, trongGiaoDich: true, out: () => {}, err: () => {} });
+    assert.equal(trongKho, 2, "GCQ1-AC-7: --out trong cây kho ngoài research-local/ không thoát 2");
   });
 });
