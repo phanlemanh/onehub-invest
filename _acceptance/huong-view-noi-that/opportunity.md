@@ -3,10 +3,10 @@ schema_version: 1
 slug: huong-view-noi-that
 feature: Người vận hành lọc Căn giá tốt theo hướng, view, nội thất, pháp lý; giá trị đến từ trường nguồn S06 và chữ bài S03 thành phát biểu có bằng chứng, và bộ lọc nói phủ bao nhiêu tin
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T03:40:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -49,3 +49,7 @@ Tin S06 mới nhất theo mã tin, đếm khoá trong payload nguồn:
   ≥ 40% tin S06 (hôm nay 57% và 46% có trong payload); số trên bộ lọc khớp câu đếm độc lập, lệch 0.
 - Kết quả nào là CHẾT: phát biểu không lên được (dưới 20% tin có giá trị sau transform), hoặc bộ lọc che phần tin thiếu giá trị.
 - Timebox: mốc MS5c, 10/12/2026. View từ S03 có thể tách vòng sau nếu vượt mốc.
+
+## Quyết định Cổng Đáng
+
+Mạnh gõ ở phiên GS khoảng 03:40Z 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
