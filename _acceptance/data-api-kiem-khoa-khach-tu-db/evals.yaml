@@ -1,0 +1,94 @@
+schema_version: 1
+feature_slug: data-api-kiem-khoa-khach-tu-db
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/scripts/tao-khoa.ts, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-1 khoá hợp lệ qua mọi đường» xanh: 16 đường đọc từ ROUTE_LAYERS × {Bearer, X-API-Key} = 32 ô, không ô nào 401/403/503 vì xác thực, mã mỗi ô bằng mã của cùng đường ở chế độ mở (đối chứng dương cùng lượt); khoá tạo bằng taoKhoa() và ghi qua khoa:tao (round-trip bên viết thật); DB chỉ có key_hash 64 hex + key_prefix 12 ký tự, soát mọi cột text của bốn bảng không chứa khoá thô; thông điệp ghim khi đỏ «PB14 khoá hợp lệ bị chặn: <đường> <lối> <mã>» / «PB14 khoá thô trong DB: <bảng>.<cột>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-2 ma trận lớp 6 × 16» xanh: sáu khoá {L0}, {L0,L1}, {L0,L1,L2}, {L2}, {L3}, {} × 16 đường = 96 ô khớp bảng viết trước (lớp none không xét; L0/L1/L2 ngoài thoả thuận → 403 LAYER_NOT_GRANTED, trong → không chặn); ô 403 có 0 truy vấn dữ liệu ngoài câu tra khoá (bộ đếm pool.query); đối chứng dương: mọi ô L0/L1/L2 được trao lớp có bộ đếm > 0 (không thì «PB14 bộ đếm truy vấn chết: <đường>»); ô {L0} × GET /v1/listings = 403 LAYER_NOT_GRANTED; số ô assert = 96; thông điệp ghim khi đỏ «PB14 lớp sai: <khoá> <đường> <mã>» / «PB14 handler chạy khi 403: <đường>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-3 khoá không dùng được» xanh: bảy ô (lạ, thu hồi, quá hạn, khách disabled, không header, Bearer rỗng, Basic) → 401 UNAUTHORIZED, thân đúng một thông điệp chung «Invalid or missing API key» ở cả bảy; đối chứng dương: expires_at tương lai qua; thoả thuận đóng và chưa hiệu lực → 403 LAYER_NOT_GRANTED; hai thoả thuận chồng → lớp theo valid_from muộn nhất; thông điệp ghim khi đỏ «PB14 khoá không dùng được vẫn qua: <ô>» / «PB14 thông điệp 401 lộ lý do: <ô>» / «PB14 thoả thuận sai: <ô>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-4 thu hồi trong 60 s» xanh: đồng hồ thật, gọi mỗi 1 s; ba ô (thu hồi khoá, khách disabled, đóng thoả thuận) mỗi ô in số giây tới lời gọi đổi kết quả đầu tiên, mọi số ≤ 60; KHOA_DEM_MS ≤ 60000; đối chứng: lời gọi ngay sau khi ghi (trong hạn đệm) vẫn đọc mục đệm — chứng đệm thật có chạy; thông điệp ghim khi đỏ «PB14 thu hồi quá 60 s: <ô> <giây>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-5 kho khoá hỏng thì đóng» xanh: (a) đổi tên api_keys (đổi lại cuối ca) + khoá chưa đệm → 503 AUTH_NOT_CONFIGURED; (b) tiến trình con DATABASE_URL trỏ cổng chết → 503 AUTH_UNAVAILABLE; cả hai: 0 handler chạy, thân không chứa «relation», «api_keys», «ECONNREFUSED», không ô nào 200; thông điệp ghim khi đỏ «PB14 kho khoá hỏng mà mở: <ô> <mã>» / «PB14 thân lộ lỗi pg: <ô>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/auth-dong.test.ts]
+    expected: "exit 0; ca «PB14-AC-6 ma trận môi trường 64 ô» trong test/auth-dong.test.ts xanh: mỗi ô (NODE_ENV × VERCEL × DATA_API_AUTH × DATA_API_KEYS) khớp bảng viết trước, kỳ vọng viết tay không gọi authMode() — mở / đòi khoá (401, /health 200) / cấu hình sai (503 AUTH_NOT_CONFIGURED gọi tên biến, kể cả lời gọi mang đúng giá trị DATA_API_KEYS làm Bearer; /health 503 misconfigured; 0 truy vấn DB); số ô assert = 64; ca «PB14-AC-6d» khởi động src/index.ts ở sáu ô: ba cấu hình sai và DB thiếu api_keys thoát ≠ 0 kèm đúng thông điệp ghim, không nhận kết nối; hai đối chứng trả /health 200; thông điệp ghim khi đỏ «PB14 môi trường sai: <ô> <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/scripts/tao-khoa.ts, data-api/test/khoa-khach.test.ts, data-api/test/auth-dong.test.ts]
+    expected: "exit 0; ca «PB14-AC-7 không lộ khoá» xanh: chuỗi canh (khoá thật và khoá sai) không có trong mọi thân trả về, console.* trong tiến trình, stdout/stderr của src/index.ts và của khoa:tao ngoài đúng một dòng in khoá; taoKhoa() khớp ^ohk_[A-Za-z0-9_-]{43}$, 1000 khoá không trùng, bamKhoa() = sha256 hex của node:crypto; đối chứng dương: chuỗi canh có mặt đúng một lần ở dòng in khoá; thông điệp ghim khi đỏ «PB14 lộ khoá: <nơi>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pb14_all
+    paths: [data-api/**]
+    expected: "exit 0; mọi test data-api (test/*.test.ts) trên cụm dùng một lần dựng từ migration (có 141) xanh — gồm test cũ của PB2–PB12, PB17, PB20 không sửa dòng nào ngoài ba tệp khai ở design §2.6"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8b
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.dapi_smp_route
+    paths: [data-api/db/**, data-api/src/**]
+    expected: "exit 0; probe PB8 (không sửa): mọi đường khai trong /openapi.json trên DB dựng từ lược đồ mẫu — 0 đường trả 500"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8c
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.data_api
+    paths: [data-api/**]
+    expected: "exit 0; typecheck data-api xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8d
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pb14_tai_lieu
+    paths: [data-api/README.md, data-api/.env.example, data-api/docker-compose.yml, data-api/CLAUDE.md, data-api/package.json, _acceptance/*/probes/**]
+    expected: "exit 0; «tai-lieu: 4 tệp không còn DATA_API_KEYS ngoài dòng báo đã bỏ; có DATA_API_AUTH và khoa:tao; 0 tệp probe của hồ sơ khác đổi;»; chiều đỏ cùng lượt: cấy «DATA_API_KEYS=» vào bản chép README → «PB14 tài liệu còn DATA_API_KEYS: data-api/README.md»; cấy một dòng vào bản chép probe moi-route.mjs → «PB14 sửa probe hồ sơ khác: _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8e
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb14
+    paths: [data-api/src/**, data-api/test/khoa-khach.test.ts]
+    expected: "exit 0; ca «PB14-AC-8 ngữ cảnh apiKey» xanh (không skip, không todo): handler dò gắn sau middleware thật đọc c.get('apiKey'), năm trường keyId, clientId, layers, dailyCallQuota, dailyContactQuota bằng dòng DB; đối chứng: đổi daily_call_quota trên DB, xoá đệm (giả hết hạn) → giá trị trong ngữ cảnh đổi theo; thông điệp ghim khi đỏ «PB14 ngữ cảnh sai: <trường>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb14_pha
+    paths: [data-api/src/**, data-api/test/**, data-api/scripts/**, _acceptance/data-api-kiem-khoa-khach-tu-db/probes/**]
+    expected: "exit 0; «pha: đủ 11 ô; cây nguồn không đổi»; goc xanh; bo-thu-hoi: AC-3 đỏ «PB14 khoá không dùng được vẫn qua: thu-hoi»; bo-het-han: AC-3 đỏ «PB14 khoá không dùng được vẫn qua: qua-han»; bo-hieu-luc: AC-3 đỏ «PB14 thoả thuận sai: dong»; bo-lop: AC-2 đỏ «PB14 lớp sai: L0 GET /v1/listings 200»; chan-sau: AC-2 đỏ «PB14 handler chạy khi 403»; nuot-loi: AC-5 đỏ «PB14 kho khoá hỏng mà mở: thieu-bang 200»; dem-lau: AC-4 đỏ «PB14 thu hồi quá 60 s»; so-chuoi: AC-6 đỏ «PB14 môi trường sai: production/VERCEL-vắng/AUTH-vắng/KEYS=có Bearer 200»; bo-khach-tat: AC-3 đỏ «PB14 khoá không dùng được vẫn qua: khach-disabled»; in-khoa: AC-7 đỏ «PB14 lộ khoá: console.log trong tiến trình»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
