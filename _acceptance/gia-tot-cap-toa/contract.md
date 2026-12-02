@@ -5,7 +5,7 @@ slug: gia-tot-cap-toa
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: _acceptance/gia-tot-cap-toa/design.md
@@ -169,3 +169,7 @@ Trục từ bảng phủ ca đo chỉ đọc 01/12 (design §2), quét bằng kh
 - Lựa chọn lối B là quyết định của GS (vai giám sát, ROADMAP §3 mục 62), nêu ở Cổng Phạm vi cùng giá «mỗi tin hai hạng»; Mạnh
   muốn lối A thì sửa ở cổng.
 - Migration 147 theo sổ số của GS.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-02:
+  - Ngoài-1: Khi DB trục trặc thoáng qua lúc đọc tên toà hay phân khu, cả trang danh sách theo toà báo lỗi thay vì một khối lỗi có nút Thử lại; tải lại trang là xem được.
+  - Ngoài-2: Ca kiểm «lọc tầng không chia nhóm so sánh» chỉ khẳng định âm tính, không ghim thông điệp hay mã tin, nên một lệch khác trong nhóm có thể lọt.
+  - Ngoài-3: Ca kiểm ô «Có hạng cấp toà» dùng dòng hạng viết tay; khớp với dòng bộ chấm thật chỉ được chứng ở bước đo máy thu.

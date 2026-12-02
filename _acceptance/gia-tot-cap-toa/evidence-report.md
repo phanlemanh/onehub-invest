@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 476368999de2a4b4fad307ffa9c40918a2c2f699
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: gia-tot-cap-toa
@@ -123,7 +123,7 @@ human_signoff:
   run_id: minted-gia-tot-cap-toa-E10-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-02T07:32:39Z
   screenshot: evidence/E10-step1.png
   observed: |
