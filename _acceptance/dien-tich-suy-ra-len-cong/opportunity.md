@@ -3,10 +3,10 @@ schema_version: 1
 slug: dien-tich-suy-ra-len-cong
 feature: Người xem mở danh sách Bán, Cho thuê trên cổng Invest và thấy tin S03 chưa ghi số m² hiện dải kèm nhãn «suy ra», tin này không vào lọc diện tích và hiện Khoảng giá/m² có nhãn suy ra
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build   # Mạnh «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build» (~03:40Z 02/12, GS chuyển nguyên văn)
+decided_by: Mạnh
+decided_at: 2026-12-02
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
