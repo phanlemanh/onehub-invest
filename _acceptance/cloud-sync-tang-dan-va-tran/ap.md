@@ -85,8 +85,8 @@ Hai giả định chưa kiểm: thời gian gửi và tráo tỉ lệ với số
 nhanh như M5 (đọc chậm gấp ba thì còn khoảng 5 s dư). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
 chứng thêm gì. Chỉ lượt thật đầu tiên trả lời được.
 
-Đo pha đọc trên Mac mini (giữ s4, phiên DB chỉ đọc, không gọi cloud, ba lượt): `bash
-_acceptance/cloud-sync-tang-dan-va-tran/probes/do-kho-may-thu.sh` — chưa chạy, số thật điền cạnh số M5 trước khi dựng thẻ.
+Đo pha đọc trên Mac mini (giữ s4, phiên DB chỉ đọc, không gọi cloud; trọn một lượt, tăng dần ba lượt sạch): `node
+_acceptance/cloud-sync-tang-dan-va-tran/probes/do-kho-may-thu.mjs` — chưa chạy, số thật điền cạnh số M5 trước khi dựng thẻ.
 Đường lùi về lượt trọn (`CLOUD_SYNC_KIEU=tron`) đã thử trên cloud giả: ca `HT10-AC-5/doi-soat`, xanh ở vòng 5. Chưa thử trên cloud thật.
 
 ## Sao lưu trước
