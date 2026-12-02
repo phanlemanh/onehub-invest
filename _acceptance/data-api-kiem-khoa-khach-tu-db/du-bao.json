@@ -1,0 +1,34 @@
+{
+  "ngay_tinh": "2026-12-02",
+  "hang": {
+    "ma": "PB14",
+    "gio_may": [
+      1.56,
+      11.26
+    ],
+    "phan_tram": 3.2
+  },
+  "moc": {
+    "ten": "MSA — khách API thật",
+    "bat_dau": "2026-12-23",
+    "hoan_tat": "2026-12-24",
+    "gio_may": [
+      13.42,
+      56.08
+    ],
+    "gio_cho": 7.38,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "PB17",
+      "PB12",
+      "API1",
+      "PB13",
+      "PB14",
+      "PB15",
+      "PB16",
+      "PB18",
+      "HT44"
+    ]
+  }
+}
