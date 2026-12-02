@@ -6,11 +6,17 @@
 set -uo pipefail
 S="${TIN_SOAT:-$HOME/dev/onehub-coord/bin/tin-soat.mjs}"
 [ -f "$S" ] || { echo "THIEU LUOI SOAT: $S"; exit 2; }
+P="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/soat-ten.sh"
 cd "$(git rev-parse --show-toplevel)"
 BASE=$(git merge-base HEAD origin/main)
 n=0; trung=0
 while IFS= read -r f; do
   n=$((n+1))
+  case "$f" in LO-TRINH.html|PRODUCT-MAP.md)   # máy sinh, dòng rất dài: soát theo mảnh (GS phán 03/12)
+    if ! printf '%s\0' "$f" | node "$S" >/dev/null 2>&1 || ! node "$(dirname "$P")/soat-manh.mjs" "$S" "$BASE" "$f"; then
+      echo "TRUNG (phần thêm, theo mảnh) $f"; trung=$((trung+1)); fi
+    continue;;
+  esac
   if ! { printf '%s\0' "$f"; git diff -U0 "$BASE" HEAD -- "$f" | grep '^+' | grep -v '^+++' | tr '\0' ' '; printf '\0'; } | node "$S" >/dev/null 2>&1; then
     echo "TRUNG (phần thêm) $f"; trung=$((trung+1)); fi
 done < <(git diff --name-only "$BASE" HEAD -- . ':(exclude)_acceptance')
