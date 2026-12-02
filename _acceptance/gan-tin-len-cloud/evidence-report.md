@@ -7,7 +7,7 @@ reason: "Lệnh pipeline_that (node scripts/suite-neu-doi.mjs pipeline_that -- '
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f81be0b62445cca9a6358ddc123a11c963f7e9fb
+verified_commit: a949a1d3330a07a86add95922ac2f69b40f53d10
 human_signoff:
 ---
 
@@ -167,3 +167,7 @@ none — mọi eval chạy một lần, đều xác định.
 ## Iterations
 
 Round 1: BLOCKED — lệnh suite pipeline_that chuyển nền sau 600 giây và chưa xong khi hết thời gian chờ (cần chạy lại với thời gian chờ dài hơn, khai long_running trong evals.yaml); ngoài ra suite pipeline_a có một ca đỏ CN-1 (tệp scripts/gan-tin-db.test.mjs chưa xếp vào test-nua.json). Tám eval E1 đến E8 đều qua; E9 không chạy theo hồ sơ.
+
+### Re-pin lần 1 — 2026-12-02, do VT1 vòng 2 ghim trên M5 ở a949a1d (GS 02/12)
+run_id: repin-20261202T010558Z-93167
+sha: a949a1d3330a07a86add95922ac2f69b40f53d10 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9
