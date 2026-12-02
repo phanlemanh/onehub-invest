@@ -5,7 +5,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +20,6 @@ const ROOT = path.resolve(HERE, "../..");
 const CATALOG = path.join(ROOT, "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json");
 const MIG139 = path.join(ROOT, "db/migrations/139_sync_swap_role.sql");
 const DDL = path.join(ROOT, "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql");
-const GRANT = path.join(ROOT, "docs/ops/cloud-grant-2026-12-02-offer-area-band-sync-swap.sql");
 const MK = `gc3-thu-${randomBytes(12).toString("hex")}`;
 const q = (id) => `"${String(id).replace(/"/g, '""')}"`;
 const FILL_CLOUD = SC.FILL.map(SC.RENAME);
@@ -80,7 +79,9 @@ async function nanCloud(c) {
   // offer_area_band: bảng đích dựng đúng theo tệp DDL cloud (không phải bảng nắn từ view).
   await c.query("DROP TABLE IF EXISTS public.offer_area_band");
   await c.query(readFileSync(DDL, "utf8"));
-  await c.query(readFileSync(GRANT, "utf8"));
+  // Mọi tệp cấp quyền thật của bảng FILL thêm sau 139 (VT1, GC3…), như trên cloud — chỉ áp tệp của GC3 thì bảng VT1 «permission denied».
+  const opsDir = path.join(ROOT, "docs/ops");
+  for (const f of readdirSync(opsDir).filter((x) => /^cloud-grant-.*\.sql$/.test(x)).sort()) await c.query(readFileSync(path.join(opsDir, f), "utf8"));
   // Một bảng ngoài FILL trỏ vào areas (như saved_markets trên cloud): xoá vn-a sẽ vỡ khoá ngoại; sửa thì không.
   await c.query("CREATE TABLE public.ref_thu (area_id text NOT NULL REFERENCES public.areas(id))");
   await c.query("INSERT INTO public.ref_thu VALUES ('vn-a')");
