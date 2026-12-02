@@ -1270,6 +1270,13 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
 
 /** Đường chạy của tiến trình sync: in như log launchd đọc, trả mã thoát (0 xong, 1 gãy). main() chỉ dựng
  * deps thật rồi gọi hàm này — thước đo đúng dòng SYNC FAIL mà không cần đổi đích cloud. */
+/** Dòng lượt xong của nhật ký sync. Phần đầu «sync xong <ISO> (run <id>)» là khuôn TT1 (scripts/thuoc-dang-den-invest.mjs) và lệnh đo
+ *  nhịp (scripts/do-nhip-cloud-sync.mjs) đọc; HT10 nối «; kieu <tron|tang-dan>» ở cuối. Đổi phần đầu là vỡ hai bên đọc. */
+export function dongXong(r, started, xong = new Date()) {
+  const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
+  return `sync xong ${xong.toISOString()} (run ${r.runId}): ${r.total} dòng, ${Object.keys(r.counts).length} bảng; ${tm}; tổng ${((xong - started) / 1000).toFixed(1)}s; leak gate PASS; kieu ${r.kieu}`;
+}
+
 export async function runMain({ local, exec, swapConn = null, swapStateFile = null, out = console.log, err = console.error, onKetQua = null, ...thu }) {
   const started = new Date();
   out(`sync bắt đầu ${started.toISOString()}`);
@@ -1283,10 +1290,7 @@ export async function runMain({ local, exec, swapConn = null, swapStateFile = nu
     onKetQua?.(r); // lối thử: đầu vào của buildSwapSql để so nguyên văn câu đã gửi
     await ghiSwap({ ket_cuc: "xong", run: r.runId, ...r.swap, warn: r.warnings.filter((w) => /^swap /.test(w)) });
     for (const [t, n] of Object.entries(r.counts)) out(`  ${t}: ${n}`);
-    const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
-    out(
-      `sync xong ${new Date().toISOString()} (run ${r.runId}): ${r.total} dòng, ${Object.keys(r.counts).length} bảng; ${tm}; tổng ${((Date.now() - started) / 1000).toFixed(1)}s; leak gate PASS; kieu ${r.kieu}`,
-    );
+    out(dongXong(r, started));
     return 0;
   } catch (e) {
     err(`SYNC FAIL [${e.phase ?? "?"}] ${new Date().toISOString()}: ${e.message}`);

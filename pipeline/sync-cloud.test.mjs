@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import * as SC_HT10 from "./sync-cloud.mjs";
 
 import {
   ADVISORY_KEY,
@@ -455,4 +456,11 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
   assert.ok(localReadSql("dq_check_results", `"id"`).includes(`FROM "dq_check_results"${loc}) x`), "câu đọc thật phải mang bộ lọc");
   assert.equal(childFilterSql("areas"), "", "bảng không khai lọc giữ nguyên");
   assert.equal(childFilterSql("offer_price_rank"), ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`, "lọc cha sống giữ nguyên");
+});
+
+test("HT10-AC-8 dongXong: khuôn dòng lượt xong của runMain giữ phần đầu TT1 và nối «; kieu <kiểu>»", () => {
+  const d = SC_HT10.dongXong({ runId: "20261203030000-0a1b2c", total: 7, counts: { a: 3, b: 4 }, timings: { read: 1.25, swap: 2 } , kieu: "tang-dan" },
+    new Date("2026-12-03T03:00:00Z"), new Date("2026-12-03T03:01:00.500Z"));
+  assert.equal(d, "sync xong 2026-12-03T03:01:00.500Z (run 20261203030000-0a1b2c): 7 dòng, 2 bảng; read 1.3s · swap 2.0s; tổng 60.5s; leak gate PASS; kieu tang-dan");
+  assert.match(d, /^sync xong (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) \(run (\d{14})-[0-9a-f]+\)/, "phần đầu khớp khuôn TT1");
 });

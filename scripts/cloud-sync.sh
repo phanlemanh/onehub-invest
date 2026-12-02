@@ -1,5 +1,5 @@
 #!/bin/bash
-# cloud-sync.sh — C4: đẩy dữ liệu local → Supabase mỗi 15' (launchd).
+# cloud-sync.sh — C4: đẩy dữ liệu local → Supabase (launchd; nhịp 15′, HT10 cho phép 2′ khi có lời Hỏi-2).
 # Outbound-only qua HTTPS (mạng này chặn TLS Postgres thẳng — xem sync-cloud.mjs).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,19 +11,33 @@ export PATH="$NODE_BIN:$PATH"
 # Bước đầu: máy hạ chế độ thu Bùng quá hạn → Duy trì kèm ops_audit (C7 che-do-thu-tren-ops). Chỉ ghi DB local:
 # source_groups là tầng A, KHÔNG lên cloud — đứng đầu chỉ để lượt 15′ nào cũng hạ trước khi làm việc khác.
 . "$ROOT/scripts/lib/job-step.sh"
-job_run cloud-sync ha-bung-het-han node "$ROOT/pipeline/ha-bung-het-han.mjs"
+LOGS="$ROOT/pipeline/logs"
+mkdir -p "$LOGS"
+# HT10 `cloud-sync-tang-dan-va-tran`: sync-cloud chạy MỖI lượt; bốn bước phụ (ha-bung-het-han, refresh-data-flow, push-ops-facts,
+# khối bước đo) giữ nhịp 15′ bằng dấu pipeline/logs/cloud-sync-phu.last (giờ lần chạy bước phụ gần nhất). Dấu dưới
+# CLOUD_SYNC_PHU_TUOI_GIAY (mặc định 900) → chỉ sync-cloud; dấu vắng, cũ hay không phải số → chạy đủ như trước rồi ghi dấu. Nhịp
+# launchd 15′ (hôm nay) thì mọi lượt đều chạy đủ.
+DAU_PHU="$LOGS/cloud-sync-phu.last"
+luc_phu=""; [ -f "$DAU_PHU" ] && read -r luc_phu < "$DAU_PHU"
+phu=1
+if [[ "$luc_phu" =~ ^[0-9]+$ ]] && [ $(( $(date +%s) - luc_phu )) -lt "${CLOUD_SYNC_PHU_TUOI_GIAY:-900}" ]; then
+  phu=0
+  echo "bước phụ: chạy lúc $(date -r "$luc_phu" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$luc_phu"), bỏ trong lượt này"
+fi
+[ "$phu" = 1 ] && job_run cloud-sync ha-bung-het-han node "$ROOT/pipeline/ha-bung-het-han.mjs"
 job_run cloud-sync sync-cloud node "$ROOT/pipeline/sync-cloud.mjs"
+if [ "$phu" = 0 ]; then exit "$JOB_RC"; fi
 # DF1 `dong-chay-len-cloud`: làm tươi bảng số «Dòng chảy dữ liệu» (data_flow_snapshot, chỉ ở máy thu) TRƯỚC khi
 # push-ops-facts chở nó lên thành khối `dataFlow`. Hỏng thì khối mang computed_at cũ → trang cloud báo số cũ (ADR-0014).
 job_run cloud-sync refresh-data-flow node "$ROOT/pipeline/refresh-data-flow.mjs" "$ROOT/pipeline/sql/600_data_flow.sql"
 job_run cloud-sync push-ops-facts node "$ROOT/pipeline/push-ops-facts.mjs"
+# Ghi dấu sau khi bước phụ đã chạy (hỏng hay không — lỗi đã in JOB FAIL; lượt 15′ sau thử lại).
+date +%s > "$DAU_PHU"
 # s03-len-nhanh-nac-1 (nấc 1, Mạnh 10/11): bảy bước đo dưới đây đã có job riêng mỗi giờ (scripts/cloud-sync-do.sh). Cờ tự
 # nhận: dấu pipeline/logs/cloud-sync-do.last (job giờ ghi khi chạy TRỌN) dưới CLOUD_SYNC_DO_TUOI_GIAY (mặc định 7200) → bỏ
 # bảy bước trong lượt này; dấu vắng, cũ hay không phải số → chạy như trước, dưới CÙNG khoá với job giờ (khoá đang giữ bởi
 # PID sống → bỏ, lượt sau chạy). Không ai phải bật tay: job giờ chạy trọn lần đầu là cờ đổi; job giờ chết hơn 2 giờ thì
 # cloud-sync tự chạy lại bước đo.
-LOGS="$ROOT/pipeline/logs"
-mkdir -p "$LOGS"
 DAU_DO="$LOGS/cloud-sync-do.last"
 KHOA_DO="$LOGS/cloud-sync-do.lock"
 luc_do=""; [ -f "$DAU_DO" ] && read -r luc_do < "$DAU_DO"

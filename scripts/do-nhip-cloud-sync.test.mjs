@@ -1,0 +1,103 @@
+// node --test scripts/do-nhip-cloud-sync.test.mjs
+// HT10 cloud-sync-tang-dan-va-tran E11: lệnh đo nhịp trên đoạn log THẬT đã ghim của TT1 (scripts/fixtures/thuoc-dang-den/
+// cloud-sync-trich.txt, cắt từ pipeline/logs/cloud-sync.log 30/11, không soạn tay) và trên dòng «kieu tang-dan» sinh bằng chính hàm
+// runMain in (dongXong). Số đối chiếu bằng bộ đếm độc lập (regex riêng, không dùng hàm của lệnh).
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { docLuot, phanVi, tomTat } from "./do-nhip-cloud-sync.mjs";
+import { dongXong } from "../pipeline/sync-cloud.mjs";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const LOG = path.join(DIR, "fixtures/thuoc-dang-den/cloud-sync-trich.txt");
+const SCRIPT = path.join(DIR, "do-nhip-cloud-sync.mjs");
+
+/** Bộ đếm độc lập: giờ xong, giờ bắt đầu (từ mã run) và pha lỗi, bằng regex riêng. */
+function demDocLap(text) {
+  const xong = [];
+  const giay = [];
+  const loi = {};
+  for (const d of text.split("\n")) {
+    const m = d.match(/^sync xong (\S+Z) \(run (\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)-/);
+    if (m) {
+      const t = Date.parse(m[1]);
+      xong.push(t);
+      giay.push((t - Date.UTC(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], +m[7])) / 1000);
+    }
+    const f = d.match(/^SYNC FAIL \[(\w+)\]/);
+    if (f) loi[f[1]] = (loi[f[1]] ?? 0) + 1;
+  }
+  xong.sort((a, b) => a - b);
+  const kc = xong.slice(1).map((t, i) => (t - xong[i]) / 1000).sort((a, b) => a - b);
+  const p50 = kc.length ? kc[Math.ceil(kc.length / 2) - 1] : null;
+  return { so: xong.length, loi, p50, cuoi: new Date(xong.at(-1)), giay };
+}
+
+/** Một đoạn log tăng dần: n lượt, mỗi lượt `giay` s, lượt sau bắt đầu `cach` s sau lượt trước xong. Dòng sinh bằng dongXong. */
+function doanTangDan(n, { batDau = Date.parse("2026-12-03T00:00:00Z"), giay = 60, cach = 60 } = {}) {
+  const d = [];
+  let t = batDau;
+  for (let i = 0; i < n; i++) {
+    const s = new Date(t);
+    const id = `${s.toISOString().replace(/\D/g, "").slice(0, 14)}-a1b2c${i % 10}`;
+    d.push(`sync bắt đầu ${s.toISOString()}`);
+    d.push(dongXong({ runId: id, total: 1150000, counts: { sale_offers: 168590 }, timings: { read: 20 }, kieu: "tang-dan" }, s, new Date(t + giay * 1000)));
+    t += (giay + cach) * 1000;
+  }
+  return d.join("\n");
+}
+
+test("HT10-AC-11/log-that: số lượt, SYNC FAIL theo pha, p50 khoảng cách khớp bộ đếm độc lập; lượt trọn ~37′ → thoát 1 nêu p50 khoảng cách", () => {
+  const text = readFileSync(LOG, "utf8");
+  const dl = demDocLap(text);
+  assert.ok(dl.so >= 50, "đoạn log thật phải có ≥ 50 lượt");
+  const r = tomTat(text, { gio: 24 * 60, den: dl.cuoi });
+  assert.equal(r.soLuot.tron, dl.so, "dòng đời trước HT10 tính là trọn");
+  assert.equal(r.soLuot["tang-dan"], 0);
+  assert.deepEqual(r.loi, dl.loi);
+  assert.equal(r.khoang.p50, dl.p50);
+  assert.equal(r.giay.tron.p50, phanVi(dl.giay, 50));
+  assert.equal(r.ma, 1);
+  assert.match(r.vuot.join("; "), /p50 khoảng cách \d+ s > 120 s/);
+  console.log(`log thật: ${dl.so} lượt, p50 khoảng cách ${dl.p50} s, lỗi ${JSON.stringify(dl.loi)}`);
+});
+
+test("HT10-AC-11/tang-dan-2p: lượt tăng dần 60 s cách 2′ → thoát 0; đối chứng: cùng bộ đếm, cách 5′ → thoát 1", () => {
+  const nhanh = doanTangDan(30);
+  const r = tomTat(nhanh, { gio: 24, den: new Date(Date.parse("2026-12-03T02:00:00Z")) });
+  assert.equal(r.soLuot["tang-dan"], 30);
+  assert.equal(r.soLuot.tron, 0);
+  assert.equal(r.khoang.p50, 120);
+  assert.equal(r.giay["tang-dan"].p90, 60);
+  assert.equal(r.ma, 0, r.vuot.join("; "));
+  assert.equal(demDocLap(nhanh).p50, 120, "bộ đếm độc lập cùng số");
+  const cham = doanTangDan(30, { cach: 240 });
+  const c = tomTat(cham, { gio: 24, den: new Date(Date.parse("2026-12-03T03:00:00Z")) });
+  assert.equal(c.ma, 1);
+  assert.equal(c.khoang.p50, demDocLap(cham).p50);
+  // lượt tăng dần dài quá trần 100 s → thoát 1 nêu trần
+  const dai = tomTat(doanTangDan(10, { giay: 130, cach: 0 }), { gio: 24, den: new Date(Date.parse("2026-12-03T01:00:00Z")) });
+  assert.match(dai.vuot.join("; "), /p90 lượt tăng dần 130 s > trần 100 s/);
+  // dòng kieu tron do runMain in cũng được đọc đúng kiểu
+  const tron = dongXong({ runId: "20261203030000-ffffff", total: 1, counts: {}, timings: {}, kieu: "tron" }, new Date("2026-12-03T03:00:00Z"), new Date("2026-12-03T03:06:40Z"));
+  assert.deepEqual(docLuot(tron).map((l) => [l.kieu, l.giay]), [["tron", 400]]);
+});
+
+test("HT10-AC-11/cli: --log --den in bảng và thoát theo kết luận; cửa sổ rỗng thoát 2; cờ lạ thoát 2", () => {
+  const dl = demDocLap(readFileSync(LOG, "utf8"));
+  const a = spawnSync(process.execPath, [SCRIPT, "--log", LOG, "--gio", "48", "--den", dl.cuoi.toISOString()], { encoding: "utf8" });
+  assert.equal(a.status, 1, a.stderr);
+  assert.match(a.stdout, /kết luận: vượt — p50 khoảng cách/);
+  const tep = path.join(mkdtempSync(path.join(tmpdir(), "do-nhip-")), "log.txt");
+  writeFileSync(tep, doanTangDan(20));
+  const b = spawnSync(process.execPath, [SCRIPT, "--log", tep, "--den", "2026-12-03T01:00:00Z", "--json"], { encoding: "utf8" });
+  assert.equal(b.status, 0, b.stdout + b.stderr);
+  assert.equal(JSON.parse(b.stdout).soLuot["tang-dan"], 20);
+  const c = spawnSync(process.execPath, [SCRIPT, "--log", tep, "--den", "2020-01-01T00:00:00Z"], { encoding: "utf8" });
+  assert.equal(c.status, 2);
+  assert.equal(spawnSync(process.execPath, [SCRIPT, "--la"], { encoding: "utf8" }).status, 2);
+});
