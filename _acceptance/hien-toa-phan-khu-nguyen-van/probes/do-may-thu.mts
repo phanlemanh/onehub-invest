@@ -36,7 +36,12 @@ try {
   if (!(await co(`SELECT to_regclass('offer_registry_link') IS NOT NULL AND to_regclass('registry_buildings') IS NOT NULL AS co`)))
     await c.query(readFileSync(join(GOC, "db/migrations/148_gan_tin_len_cloud.sql"), "utf8"))
 
-  // Bước điền thật (không gọi buocNguyenVan vì nó tự COMMIT): đọc, tính, cập nhật trong giao dịch này.
+  // Chụp hai view gắn của VT1 thành bảng tạm cùng tên một lần (pg_temp đứng trước public trong search_path): view đệ quy tính lại
+  // cho mỗi câu, và loader hỏi nó cho từng tin — vòng 3 quá trần 20′ vì đây. Bước điền không đổi dữ liệu gắn nên bản chụp đúng.
+  await c.query(`CREATE TEMP TABLE offer_registry_link ON COMMIT DROP AS SELECT * FROM public.offer_registry_link`)
+  await c.query(`CREATE INDEX ON offer_registry_link (offer_id)`)
+  await c.query(`CREATE TEMP TABLE registry_buildings ON COMMIT DROP AS SELECT * FROM public.registry_buildings`)
+  // Bước điền thật (không gọi buocNguyenVan vì cần cả kết quả tính cho đối chứng): đọc, tính, cập nhật trong giao dịch này.
   const vao = await ghi.docDauVao(c)
   const ra = ghi.tinhNguyenVan(vao) as { offer_id: string; toa: string | null; pk: string | null }[]
   await c.query(`UPDATE sale_offer_records o SET building_name_post = x.toa, subdivision_name_post = x.pk

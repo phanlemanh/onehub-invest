@@ -72,7 +72,9 @@ evals:
     executor: script
     layer: backend-effect
     cmd: config:executors.script.pl37_dem_may_thu
-    long_running: 20
+    # Vòng 3 (02/12): đo qua loader thật quá trần 20′ (chưa xong, đã in dòng điền toà 1.375, phân khu 458) vì loader hỏi view gắn
+    # đệ quy cho từng tin; vòng 4 chụp view thành bảng tạm một lần. Chưa có số đo trọn lượt nên đặt 40′ (gấp đôi mức đã vượt) thay cho số đo + 25%.
+    long_running: 40
     paths: [pipeline/lib/nguyen-van-theo-tin*, app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, _acceptance/hien-toa-phan-khu-nguyen-van/probes/**]
     expected: "Trên bản chép DB máy thu ở M5 (READ ONLY; bước điền chạy trên bản sao lược đồ trong giao dịch ROLLBACK): in số tin căn hộ S03 có dòng toà hoặc phân khu trước và sau, theo Bán/Cho thuê, tách phần đọc bài (toà, phân khu) và phần tên Danh bạ (offer_registry_link, registry_buildings dựng trong cùng giao dịch ROLLBACK từ migration VT1 khi vắng), số tin đã gắn nút còn nhãn «theo tin đăng», và dải ngưỡng của ô (sống ≥ 1.000 · iterate · chết < 500 — chỉ báo, không quyết exit); số qua offerFacts trên dòng loader thật bằng câu đếm độc lập probes/dem.sql; 20 giá trị điền mẫu mỗi cột kiểm bằng SQL độc lập: giá trị ⊂ câu trích ⊂ chữ bài; exit 0 chỉ khi lệch 0, tăng toà > 0, tăng phân khu > 0, tin gắn nút còn nhãn = 0 và 40 mẫu đều đạt. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ điều kiện giá-trị-trong-trích phải lệch."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -47,24 +47,32 @@ export function tinhNguyenVan({ tin, bai }) {
  * về NULL. Chỉ cập nhật dòng có giá trị khác, nên lượt lặp lại không ghi gì.
  * @returns {Promise<{dien: number, xoa: number}>}
  */
-export async function buocNguyenVan(c) {
+export async function buocNguyenVan(c, { tuGiaoDich = true } = {}) {
+  // tuGiaoDich=false: người gọi đã mở giao dịch (test, phép đo ROLLBACK) — bước không BEGIN/COMMIT, lỗi thì để người gọi lùi.
+  if (!tuGiaoDich) return ghi(c);
   await c.query("BEGIN");
   try {
-    const ra = tinhNguyenVan(await docDauVao(c));
-    const { rowCount: dien } = await c.query(
-      `UPDATE sale_offer_records o SET building_name_post = x.toa, subdivision_name_post = x.pk
-         FROM jsonb_to_recordset($1::jsonb) AS x(offer_id text, toa text, pk text)
-        WHERE o.offer_id = x.offer_id
-          AND (o.building_name_post IS DISTINCT FROM x.toa OR o.subdivision_name_post IS DISTINCT FROM x.pk)`,
-      [JSON.stringify(ra)]);
-    const { rowCount: xoa } = await c.query(
-      `UPDATE sale_offer_records SET building_name_post = NULL, subdivision_name_post = NULL
-        WHERE (building_name_post IS NOT NULL OR subdivision_name_post IS NOT NULL) AND NOT (offer_id = ANY ($1))`,
-      [ra.map((x) => x.offer_id)]);
+    const kq = await ghi(c);
     await c.query("COMMIT");
-    return { dien, xoa };
+    return kq;
   } catch (e) {
     await c.query("ROLLBACK").catch(() => {});
     throw e;
   }
+}
+
+/** Phần ghi của bước điền, không mở giao dịch. */
+async function ghi(c) {
+  const ra = tinhNguyenVan(await docDauVao(c));
+  const { rowCount: dien } = await c.query(
+    `UPDATE sale_offer_records o SET building_name_post = x.toa, subdivision_name_post = x.pk
+       FROM jsonb_to_recordset($1::jsonb) AS x(offer_id text, toa text, pk text)
+      WHERE o.offer_id = x.offer_id
+        AND (o.building_name_post IS DISTINCT FROM x.toa OR o.subdivision_name_post IS DISTINCT FROM x.pk)`,
+    [JSON.stringify(ra)]);
+  const { rowCount: xoa } = await c.query(
+    `UPDATE sale_offer_records SET building_name_post = NULL, subdivision_name_post = NULL
+      WHERE (building_name_post IS NOT NULL OR subdivision_name_post IS NOT NULL) AND NOT (offer_id = ANY ($1))`,
+    [ra.map((x) => x.offer_id)]);
+  return { dien, xoa };
 }

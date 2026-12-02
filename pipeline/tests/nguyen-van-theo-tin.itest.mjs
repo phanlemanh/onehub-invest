@@ -163,7 +163,8 @@ test("PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và ch
   await ca(async () => {
     for (const t of [toa, vung, xd, chua]) await cayDat(t);
     const truoc = {}; for (const [k, [s, p]] of Object.entries(BANG)) truoc[k] = await bam(s, p);
-    await buocNguyenVan(c);
+    // Bước điền thật, trong giao dịch của ca (không tự COMMIT) — để SAVEPOINT và ROLLBACK của ca còn hiệu lực.
+    await buocNguyenVan(c, { tuGiaoDich: false });
     for (const [k, [s, p]] of Object.entries(BANG)) assert.equal(await bam(s, p), truoc[k], `bảng ${k} đổi sau bước điền`);
     const { rows } = await c.query(`SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1)`,
       [[toa.offer_id, vung.offer_id, xd.offer_id, chua.offer_id]]);
