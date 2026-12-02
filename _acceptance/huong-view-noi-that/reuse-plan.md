@@ -8,7 +8,7 @@ Pattern: none — màn có sẵn (bảng `data-grid` + sheet), vòng này chỉ 
 | Slot | Rung | Use | Reason |
 |---|---|---|---|
 | bốn ô lọc Hướng, View, Nội thất, Pháp lý | 4 | ui/select (size=sm) | cùng khuôn ô «Loại hình» đang có cạnh đó |
-| dòng «có giá trị x / y tin» | 6 | color.muted-foreground | một dòng text-xs dưới thanh lọc, không component mới |
+| «Có giá trị x / y tin» trong mỗi ô | 5 | ui/field + ui/select | số phủ nằm trong từng ô theo design §7 (ST-deals-loc-phu) |
 | dòng «Đang ẩn N tin chưa có …» | 6 | color.muted-foreground | như trên |
 | báo «chỉ có ở máy thu» khi cloud thiếu cột | 4 | reui/alert (variant=info) | trạng thái thông tin, không phải lỗi |
 | nút «Xoá bộ lọc» | 4 | ui/button (variant=ghost) | nút có sẵn, chỉ xoá thêm bốn tham số |

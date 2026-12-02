@@ -230,10 +230,12 @@ test("HVN-AC-6 thanh lọc dựng thật hiện «Có giá trị x / y tin» và
   const t = TS({ furnished: "furnished" });
   const { dacDiem } = (await doc(t)).trang;
   const html = renderToStaticMarkup(<DealsBoLocKhiLoi thamSo={t} dacDiem={dacDiem} />);
-  const chu = new JSDOM(html).window.document.body.textContent ?? "";
+  const dom = new JSDOM(html).window.document;
+  const chu = dom.body.textContent ?? "";
   for (const { truc, nhan } of LOC_DAC_DIEM) {
     const p = dacDiem!.phu![truc];
-    assert.ok(chu.includes(`${nhan}: có giá trị ${p.x} / ${p.y} tin`), `HVN-AC-6: thanh lọc thiếu «${nhan}: có giá trị ${p.x} / ${p.y} tin»`);
+    const o = dom.querySelector(`[data-slot="field"]:has([aria-label="${nhan}"])`)?.textContent ?? "";
+    assert.ok(o.includes(`Có giá trị ${p.x} / ${p.y} tin`), `HVN-AC-6: ô ${nhan} thiếu «Có giá trị ${p.x} / ${p.y} tin»`);
   }
   const an = dacDiem!.phu!.furnished.y - dacDiem!.phu!.furnished.x;
   assert.ok(chu.includes(`Đang ẩn ${an} tin chưa có nội thất`), `HVN-AC-6: thiếu dòng «Đang ẩn ${an} tin chưa có nội thất»`);

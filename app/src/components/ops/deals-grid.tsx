@@ -32,6 +32,7 @@ import { createFilterQuery, flattenFilterConditions } from "@/components/reui/fi
 import type { FilterField, FilterQuery } from "@/components/reui/filters/filters-types"
 import { Frame, FrameFooter, FrameHeader, FramePanel } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
+import { Field, FieldDescription } from "@/components/ui/field"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { chuGiaM2, chuKhoangGiaM2, CO_TRANG_DEAL, type DacDiemTrang, type DealHang, type KindDeal, LOAI_LOC, LOC_DAC_DIEM, MA_DAC_DIEM, NHAN_DAC_DIEM, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
@@ -285,7 +286,7 @@ const chuThuong = (nhan: string) => (nhan === "View" ? nhan : nhan.toLowerCase()
 const XOA_LOC: Partial<ThamSoDeal> = { location: null, project: null, type: null, direction: null, view: null, furnished: null, legal: null, page: 1 }
 
 /**
- * Bốn ô lọc đặc điểm (CG12) và dòng số phủ dưới thanh lọc. `dacDiem` vắng (khung lỗi chưa đọc được trang) → không vẽ ô, tham số vẫn
+ * Bốn ô lọc đặc điểm (CG12), số phủ nằm trong từng ô (design §7, ST-deals-loc-phu). `dacDiem` vắng (khung lỗi chưa đọc được trang) → không vẽ ô, tham số vẫn
  * giữ trên URL; `co` false (DB chưa có bốn cột — cloud trước khi áp DDL) → một dòng báo thay cho bốn ô.
  */
 function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dacDiem?: DacDiemTrang; onDoi: (p: Partial<ThamSoDeal>) => void }) {
@@ -302,27 +303,32 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
   const phu = dacDiem.phu
   return (
     <>
-      {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
-        const items = [
-          { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
-          ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(phu?.[truc].theoGiaTri[v] ?? 0)})` })),
-        ]
-        return (
-          <Select key={k} value={thamSo[k] ?? TAT_CA} items={items} onValueChange={(v) => onDoi({ [k]: v === TAT_CA ? null : String(v), page: 1 })}>
-            <SelectTrigger size="sm" aria-label={nhan}><SelectValue /></SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              <SelectGroup>
-                {items.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        )
-      })}
-      {phu && (
-        <p className="w-full text-xs text-muted-foreground tabular-nums" data-deals-phu="">
-          {LOC_DAC_DIEM.map(({ truc, nhan }) => `${nhan}: có giá trị ${fmtInt(phu[truc].x)} / ${fmtInt(phu[truc].y)} tin`).join(" · ")}
-        </p>
-      )}
+      <div className="grid w-full grid-cols-2 gap-2 sm:contents">
+        {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
+          const items = [
+            { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
+            ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(phu?.[truc].theoGiaTri[v] ?? 0)})` })),
+          ]
+          const moTa = `deals-phu-${k}`
+          return (
+            <Field key={k} className="gap-1 sm:w-auto" data-deals-o={k}>
+              <Select value={thamSo[k] ?? TAT_CA} items={items} onValueChange={(v) => onDoi({ [k]: v === TAT_CA ? null : String(v), page: 1 })}>
+                <SelectTrigger size="sm" aria-label={nhan} aria-describedby={phu ? moTa : undefined}><SelectValue /></SelectTrigger>
+                <SelectContent align="start" alignItemWithTrigger={false}>
+                  <SelectGroup>
+                    {items.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              {phu && (
+                <FieldDescription id={moTa} className="text-xs tabular-nums">
+                  {`Có giá trị ${fmtInt(phu[truc].x)} / ${fmtInt(phu[truc].y)} tin`}
+                </FieldDescription>
+              )}
+            </Field>
+          )
+        })}
+      </div>
       {phu && LOC_DAC_DIEM.filter(({ thamSo: k }) => thamSo[k]).map(({ thamSo: k, truc, nhan }) => (
         <p key={k} className="w-full text-xs text-muted-foreground tabular-nums">
           {`Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${chuThuong(nhan)}`}
@@ -342,7 +348,7 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
     onDoi({ location: loai === "area" ? ma : null, project: loai === "project" ? ma : null, page: 1 })
   }
   return (
-    <div className="flex flex-wrap items-center gap-2" data-deals-bo-loc="">
+    <div className="flex flex-wrap items-start gap-2" data-deals-bo-loc="">
       <Tabs value={thamSo.kind} onValueChange={(v) => onDoi({ kind: v as KindDeal, location: null, project: null, page: 1 })}>
         <TabsList>
           <TabsTrigger value="sale">Bán</TabsTrigger>
