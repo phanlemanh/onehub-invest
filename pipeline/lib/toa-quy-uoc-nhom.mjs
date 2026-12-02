@@ -186,13 +186,14 @@ export async function docDauVao(client) {
   // Phát biểu ghép toà sống trên mọi bài của tin giữ: toà → tin đã có toà từ chữ bài; vùng → vùng đã gắn của tin.
   const { rows: ghep } = baiTin.length ? await client.query(
     `SELECT split_part(subject_key, ':', 2) AS post_id, field, value FROM field_assertions
-      WHERE retracted_at IS NULL AND rule_id = ANY ($2::text[]) AND field IN ('universal_property_id', 'subzone_node_id')
-        AND subject_key = ANY ($1::text[])`, [baiTin.map((r) => subjectKey("S03", r.post_id)), [...RULE_GHEP_TOA]]) : { rows: [] };
+      WHERE retracted_at IS NULL AND rule_id = ANY ($2::text[]) AND subject_key = ANY ($1::text[])`,
+    // Bốn rule ghép toà chỉ ghi hai field: toà (UPI) và vùng (nút) — lọc theo rule là đủ.
+    [baiTin.map((r) => subjectKey("S03", r.post_id)), [...RULE_GHEP_TOA]]) : { rows: [] };
   const tinCuaBai = new Map(baiTin.map((r) => [r.post_id, r.offer_id]));
   const coToa = new Set(), vung = new Map();
   for (const g of ghep) {
     const t = tinCuaBai.get(g.post_id);
-    if (g.field === "universal_property_id") coToa.add(t);
+    if (g.field === ASSERTION_FIELD.universal_property_id) coToa.add(t);
     else vung.set(t, [...new Set([...(vung.get(t) ?? []), g.value])]);
   }
   const bai = baiTin.filter((r) => theCuaBai.has(r.post_id)).map((r) => ({
