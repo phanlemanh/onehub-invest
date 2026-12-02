@@ -40,11 +40,11 @@
 - `export function oDat(o, chuBai): boolean` — `o = {v, cc, trich, trich_ok}`; đúng khi `v` khác rỗng, `cc === 'chu_bai'`, `trich_ok === true`, `chuanKt(chuBai).includes(chuanKt(trich))`, `boDau(trich).toUpperCase().includes(boDau(v).toUpperCase())`.
 - `export function nguyenVanTheoTin(bai: {chu: string, o: {building?, subzone?}, luc: string}[]): {toa: string|null, phanKhu: string|null}` — mỗi trường: lọc ô đạt; rỗng → null; mọi giá trị cùng `chuanHoaTenToa` → `v` (trim) của bài có `luc` mới nhất; khác → null.
 
-- [ ] Step 1: viết test ma trận 4 căn cứ × 2 trich_ok × 2 trích-trong-bài × 2 giá-trị-trong-trích (32 ô `oDat`, đúng 1 ô true) + ô khoảng trắng/NFC + ba ca gộp (cùng toà khác hoa/dấu chấm, hai toà, một đạt một trượt) cho cả toà và phân khu; đối chứng đỏ: bản sao `oDat` bỏ điều kiện giá-trị-trong-trích → assert ô «giá trị khác trích» đổi, thông điệp ghim tên ô.
-- [ ] Step 2: `node --test pipeline/lib/nguyen-van-theo-tin.test.mjs` → FAIL (chưa có mô-đun).
-- [ ] Step 3: viết mô-đun (dùng `chuanHoaTenToa` từ `danh-ba-vat-the.mjs`).
-- [ ] Step 4: chạy lại → PASS.
-- [ ] Step 5: commit.
+- [x] Step 1: viết test ma trận 4 căn cứ × 2 trich_ok × 2 trích-trong-bài × 2 giá-trị-trong-trích (32 ô `oDat`, đúng 1 ô true) + ô khoảng trắng/NFC + ba ca gộp (cùng toà khác hoa/dấu chấm, hai toà, một đạt một trượt) cho cả toà và phân khu; đối chứng đỏ: bản sao `oDat` bỏ điều kiện giá-trị-trong-trích → assert ô «giá trị khác trích» đổi, thông điệp ghim tên ô.
+- [x] Step 2: `node --test pipeline/lib/nguyen-van-theo-tin.test.mjs` → FAIL (chưa có mô-đun).
+- [x] Step 3: viết mô-đun (dùng `chuanHoaTenToa` từ `danh-ba-vat-the.mjs`).
+- [x] Step 4: chạy lại → PASS.
+- [x] Step 5: commit.
 
 ### Task 2: Migration 159 + bước ghi + itest
 
@@ -57,19 +57,19 @@
 - Ghi: một `UPDATE sale_offers SET building_name_post = x.toa, subdivision_name_post = x.pk FROM (VALUES …)` chỉ dòng có giá trị khác; tin trước có giá trị nay không còn → NULL.
 - transform-zalo: giao dịch riêng, lỗi là `JOB WARN [nguyen-van]`.
 
-- [ ] Step 1: itest PL37-AC-1..3: dòng `silver_labels` dựng qua `SQL_GHI_DOC` và `gop`/`kiemTrich` của `agent/src/enrich/doc-gop-s03` (bên ghi thật, không viết tay khuôn `o`); ma trận E1; ca E2; E3 băm `offer_building`, `offer_registry_link`, `field_assertions`, đầu ra `dealsSql` trước/sau bằng nhau, `block_raw` không đổi, tin xung đột được điền; đối chứng đỏ: bản sao điền cả tin đã gắn → đỏ nêu mã tin.
-- [ ] Step 2: `bash db/db-thu.sh oneinvest_suite_pl37 --chay node --test --test-concurrency=1 pipeline/tests/nguyen-van-theo-tin.itest.mjs` → FAIL.
-- [ ] Step 3: migration (ADD COLUMN IF NOT EXISTS ×2; Lùi: DROP COLUMN IF EXISTS ×2), bước ghi, nối transform-zalo.
-- [ ] Step 4: chạy lại → PASS; `node --test pipeline/scripts/chia-nua.test.mjs` xanh.
-- [ ] Step 5: commit.
+- [x] Step 1: itest PL37-AC-1..3: dòng `silver_labels` dựng qua `SQL_GHI_DOC` và `gop`/`kiemTrich` của `agent/src/enrich/doc-gop-s03` (bên ghi thật, không viết tay khuôn `o`); ma trận E1; ca E2; E3 băm `offer_building`, `offer_registry_link`, `field_assertions`, đầu ra `dealsSql` trước/sau bằng nhau, `block_raw` không đổi, tin xung đột được điền; đối chứng đỏ: bản sao điền cả tin đã gắn → đỏ nêu mã tin.
+- [x] Step 2: `bash db/db-thu.sh oneinvest_suite_pl37 --chay node --test --test-concurrency=1 pipeline/tests/nguyen-van-theo-tin.itest.mjs` → FAIL.
+- [x] Step 3: migration (ADD COLUMN IF NOT EXISTS ×2; Lùi: DROP COLUMN IF EXISTS ×2), bước ghi, nối transform-zalo.
+- [x] Step 4: chạy lại → PASS; `node --test pipeline/scripts/chia-nua.test.mjs` xanh.
+- [x] Step 5: commit.
 
 ### Task 3: Sync lên cloud + ap.md
 
 **Files:** Modify `pipeline/sync-cloud.mjs` (CLOUD_ALLOW.sale_offers thêm hai cột; bộ che tên nguồn áp cho hai cột) · Create `pipeline/sync-cloud-nguyen-van.test.mjs`, `_acceptance/hien-toa-phan-khu-nguyen-van/ap.md`
 **Phục vụ:** E4 · **independent:** true (so với Task 4)
 
-- [ ] Step 1: test: mẻ chạy khô có hai cột; giá trị chứa tên nguồn của `source_registry` thử → NULL (mỗi cột một assert); quét diff nhánh so merge-base không có gọi Management API/DDL ngoài `ap.md`; `ap.md` có năm mục + câu chờ lời Mạnh; đối chứng đỏ: bỏ cột khỏi bộ che → đỏ nêu cột.
-- [ ] Step 2: FAIL → Step 3: sửa sync, viết `ap.md` (DDL `ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS …` ×2 trên cloud, số chạy thử, sao lưu, lùi, lệnh kiểm) → Step 4: PASS → Step 5: commit.
+- [x] Step 1: test: mẻ chạy khô có hai cột; giá trị chứa tên nguồn của `source_registry` thử → NULL (mỗi cột một assert); quét diff nhánh so merge-base không có gọi Management API/DDL ngoài `ap.md`; `ap.md` có năm mục + câu chờ lời Mạnh; đối chứng đỏ: bỏ cột khỏi bộ che → đỏ nêu cột.
+- [x] Step 2: FAIL → Step 3: sửa sync, viết `ap.md` (DDL `ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS …` ×2 trên cloud, số chạy thử, sao lưu, lùi, lệnh kiểm) → Step 4: PASS → Step 5: commit.
 
 ### Task 4: App — loader, Thông số, CONTEXT.md
 
@@ -79,11 +79,11 @@
 **Interfaces — Produces:** `PublicOfferDetail` thêm `blockPost: string|null`, `subzonePost: string|null`, `registryBlock: string|null`, `registrySubzone: string|null`; `export const OFFER_SUBZONE_LABEL`.
 Luật `offerFacts`: có `registryBlock|registrySubzone` → dòng «Toà»/«Phân khu» tên Danh bạ, không dòng «theo tin đăng»; ngược lại dòng `OFFER_BLOCK_LABEL` = `block ?? blockPost`, dòng `OFFER_SUBZONE_LABEL` = `subzonePost`.
 
-- [ ] Step 1: test sáu tin AC-5, hai lược đồ AC-6, lược đồ thiếu cột AC-7, CONTEXT/nhãn/tên nguồn AC-8; đối chứng đỏ như evals.
-- [ ] Step 2: `cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx` → FAIL.
-- [ ] Step 3: sửa loader, `offerFacts`, CONTEXT.md (thuật ngữ «Phân khu · theo tin đăng», code `subdivision_name_post`; dòng toà thêm `building_name_post`).
-- [ ] Step 4: PASS; `cd app && npx tsc --noEmit && npm run lint` xanh; test VT0 `tests/ten-du-an-tren-tin.test.tsx` vẫn xanh.
-- [ ] Step 5: commit.
+- [x] Step 1: test sáu tin AC-5, hai lược đồ AC-6, lược đồ thiếu cột AC-7, CONTEXT/nhãn/tên nguồn AC-8; đối chứng đỏ như evals.
+- [x] Step 2: `cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx` → FAIL.
+- [x] Step 3: sửa loader, `offerFacts`, CONTEXT.md (thuật ngữ «Phân khu · theo tin đăng», code `subdivision_name_post`; dòng toà thêm `building_name_post`).
+- [x] Step 4: PASS; `cd app && npx tsc --noEmit && npm run lint` xanh; test VT0 `tests/ten-du-an-tren-tin.test.tsx` vẫn xanh.
+- [x] Step 5: commit.
 
 ### Task 5: Probe đo máy thu E9
 
@@ -91,8 +91,8 @@ Luật `offerFacts`: có `registryBlock|registrySubzone` → dòng «Toà»/«Ph
 **Phục vụ:** E9 · **independent:** false (cần Task 2, 4)
 
 - Trên M5 (bản chép, READ ONLY): trong giao dịch ROLLBACK áp migration 159 + VT1 view nếu vắng, chạy `buocNguyenVan`, đếm qua `getPublicOffer`-dòng + `offerFacts` so `dem.sql`; in trước/sau, tách đọc bài (toà, phân khu), tên Danh bạ, tin gắn nút còn nhãn, dải ngưỡng; 20 mẫu mỗi cột kiểm SQL độc lập; đối chứng đỏ: câu đếm bỏ điều kiện giá-trị-trong-trích phải lệch.
-- [ ] Step 1: viết probe → Step 2: chạy trên M5 → Step 3: commit số đo vào `discovery/`.
+- [x] Step 1: viết probe → Step 2: chạy trên M5 → Step 3: commit số đo vào `discovery/`.
 
 ### Task 6: Sàn thiết kế + chuyển `implemented`
 
-- [ ] Chạy `design-floor-s3.mjs`; set contract `status: implemented`; vào S4 trên M5.
+- [x] Chạy `design-floor-s3.mjs`; set contract `status: implemented`; vào S4 trên M5.
