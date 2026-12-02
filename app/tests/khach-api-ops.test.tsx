@@ -164,7 +164,9 @@ test("PB16-AC-2 khoá hiện một lần, audit bảy hành động", async () =
     for (const [noi, s] of [["html", html], ["ops_audit", audit], ["đường đọc", dsJson], ["console", gom.join("\n")]] as const) if (s.includes(khoa)) loi.push(`PB16 lộ khoá: ${noi}`)
   }
   if (dsJson.includes("key_hash") || /[0-9a-f]{64}/.test(html)) loi.push("PB16 lộ khoá: key_hash trên trang")
-  if (!html.includes(tao.json.prefix)) loi.push("PB16 lộ khoá: trang không có tiền tố (đối chứng)")
+  // Đối chứng dương: trang có khách vừa tạo (bảng), và đường đọc của trang mang tiền tố khoá (Sheet hiện tiền tố khi mở).
+  if (!html.includes("PB16 AC-2")) loi.push("PB16 lộ khoá: trang không có khách vừa tạo (đối chứng)")
+  if (!dsJson.includes(tao.json.prefix)) loi.push("PB16 lộ khoá: đường đọc không có tiền tố (đối chứng)")
   assert.equal(loi.length, 0, [...new Set(loi)].join(" | "))
 })
 
@@ -292,7 +294,11 @@ test("PB16-AC-7 kho chưa dựng", async () => {
   try {
     const el = (await ApiClientsContent({ user: user("owner") })) as React.ReactElement<any>
     if (el.props.mode !== "chua-dung") loi.push("PB16 kho chưa dựng sai: trang không báo")
-    const html = renderToStaticMarkup(<ApiClientsView mode="chua-dung" />)
+    const html = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} } as never}>
+        <ApiClientsView mode="chua-dung" />
+      </AppRouterContext.Provider>,
+    )
     if (!html.includes("Kho khách API chưa dựng ở đây") || html.includes("Thêm khách")) loi.push("PB16 kho chưa dựng sai: chữ hay nút")
     const a0 = await demAudit()
     const r = await goi({ action: "create", orgName: "X", kind: "internal" }, owner())
