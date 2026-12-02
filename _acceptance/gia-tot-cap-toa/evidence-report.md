@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f865f532022ba5cfccfbae447445c0e6d4b4492e
+verified_commit: d4c2be5ba731621ca86e8f45fcb11ce998f4476c
 human_signoff:
 ---
 
@@ -198,3 +198,7 @@ none — mọi eval chạy một lần, xác định, không có phương sai.
 Round 2: E1–E5, E8, E9 chạy và đạt; đây là lượt gốc của các eval được mang sang.
 Round 3: BLOCKED — suite pipeline_that (E11) vượt trần chờ 30 phút trên M5.
 Round 4: E6, E7, E10, E11 chạy lại và đạt; E1–E5, E8, E9 mang sang từ round 2 (delta không chạm paths của chúng). Toàn bộ suite hồi quy xanh.
+
+### Re-pin lần 1 — 2026-12-02, do ghim sau S4 vòng 4 PASS (sửa AC-6), theo lời GS
+run_id: repin-20261202T130835Z-92733
+sha: d4c2be5ba731621ca86e8f45fcb11ce998f4476c · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E10 · AC không có chốt máy: AC-10
