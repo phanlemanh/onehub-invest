@@ -112,3 +112,11 @@ evals:
     paths: [app/src/components/ops/quality/muc-gan*]
     expected: "design-gate của kit (jsdom) trên từng tệp giao diện của khung «Mức gắn» thoát 0: không hex thô, không lỗi a11y P0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/do-hang-ngay.mjs, pipeline/lib/muc-gan.mjs]
+    expected: "Bộ pipeline trên dữ liệu thật xanh trên bản chép của riêng lượt. Eval này trỏ đúng lệnh suite để lượt chấm nhận long_running."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
