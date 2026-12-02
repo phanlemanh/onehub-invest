@@ -137,7 +137,11 @@ async function dungCloud(c: pg.Client, sc: string) {
   const cl = `${sc}_cloud`
   await c.query(`CREATE SCHEMA ${cl}`)
   const allow = CLOUD_ALLOW as Record<string, string[]>
-  for (const t of ["sale_offers", "sellers", "properties"]) await c.query(`CREATE TABLE ${cl}.${t} AS SELECT ${allow[t].map((x) => `"${x}"`).join(", ")} FROM ${sc}.${t}`)
+  // Như sync thật (selectList): chỉ cột cho phép CÓ ở máy thu — DB chưa áp 156 (CG12) không có bốn cột đặc điểm mà CLOUD_ALLOW đã khai.
+  for (const t of ["sale_offers", "sellers", "properties"]) {
+    const co = new Set((await c.query(`SELECT attname FROM pg_attribute WHERE attrelid = $1::regclass AND attnum > 0 AND NOT attisdropped`, [`${sc}.${t}`])).rows.map((r) => r.attname as string))
+    await c.query(`CREATE TABLE ${cl}.${t} AS SELECT ${allow[t].filter((x) => co.has(x)).map((x) => `"${x}"`).join(", ")} FROM ${sc}.${t}`)
+  }
   for (const t of ["areas", "property_offers"]) await c.query(`CREATE TABLE ${cl}.${t} AS SELECT * FROM ${sc}.${t}`)
   await c.query(`SET LOCAL search_path = ${cl}`)
   await c.query(SQL_034)

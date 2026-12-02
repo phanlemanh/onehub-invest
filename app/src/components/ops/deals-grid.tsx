@@ -294,7 +294,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
     return (
       <div className="w-full">
         <Alert variant="info">
-          <AlertDescription>Lọc theo hướng, View, nội thất, pháp lý chỉ có ở máy thu cho tới khi máy chủ có cột.</AlertDescription>
+          <AlertDescription>Lọc theo hướng, tầm nhìn, nội thất, pháp lý chỉ có ở máy thu cho tới khi máy chủ có cột.</AlertDescription>
         </Alert>
       </div>
     )
@@ -539,7 +539,7 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
                 </>
               ) : coLocMay ? (
                 <>
-                  <span>{LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k]) ? "Không căn nào khớp hướng, View, nội thất, pháp lý đã chọn." : "Không có căn nào khớp bộ lọc."}</span>
+                  <span>{LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k]) ? "Không căn nào khớp hướng, tầm nhìn, nội thất, pháp lý đã chọn." : "Không có căn nào khớp bộ lọc."}</span>
                   <Button variant="outline" size="sm" onClick={() => onDoi?.(XOA_LOC)}>Xoá bộ lọc</Button>
                 </>
               ) : (
