@@ -43,6 +43,8 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
+  // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
+  "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
