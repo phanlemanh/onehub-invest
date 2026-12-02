@@ -5,19 +5,22 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
 
+// Chỉ chạy dưới lệnh đo E9 (HVN_DB do do-phu-dac-diem.mjs --giu-db dựng). Trong suite app_ui (glob tests/*.test.tsx) không có DB ấy:
+// bỏ qua có tên, không đỏ. Lệnh E9 luôn đặt HVN_DB nên ở đó không bao giờ bỏ qua.
 const DB = process.env.HVN_DB ?? "";
-if (!/^oneinvest_suite_[a-z0-9_]+$/.test(DB)) throw new Error("deals-dac-diem-that: cần HVN_DB = DB của lượt oneinvest_suite_* (do-phu-dac-diem.mjs --giu-db)");
-process.env.DATABASE_URL = `postgres://oneinvest:oneinvest@localhost:5433/${DB}`;
+const coDb = /^oneinvest_suite_[a-z0-9_]+$/.test(DB);
+if (coDb) process.env.DATABASE_URL = `postgres://oneinvest:oneinvest@localhost:5433/${DB}`;
 
 let c: pg.Client;
 let m: { deals: typeof import("../src/lib/deals"); ct: typeof import("../src/lib/deals-chi-tiet"); pool: typeof import("../src/lib/db").pool };
 before(async () => {
+  if (!coDb) return;
   m = { deals: await import("../src/lib/deals"), ct: await import("../src/lib/deals-chi-tiet"), pool: (await import("../src/lib/db")).pool };
   c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
   await c.query("SET default_transaction_read_only = on");
 });
-after(async () => { await c?.end(); await m?.pool.end().catch(() => {}); });
+after(async () => { if (!coDb) return; await c?.end(); await m?.pool.end().catch(() => {}); });
 
 type Dong = { direction_faces: string | null; view: string[] | null; furnished: string | null; legal_status: string | null };
 /** Phạm vi viết lại độc lập: tin có hạng (và tin «Giá tốt · suy ra» khi có bảng 121), mỗi căn một tin như danh sách. */
@@ -55,7 +58,7 @@ function dem(rows: Dong[]) {
   return ra;
 }
 
-test("HVN-AC-9 số phủ bộ lọc thật: soPhuDacDiem bằng câu đếm độc lập ở mọi tổ hợp kind × loại hình", { timeout: 900_000 }, async () => {
+test("HVN-AC-9 số phủ bộ lọc thật: soPhuDacDiem bằng câu đếm độc lập ở mọi tổ hợp kind × loại hình", { timeout: 900_000, skip: coDb ? false : "chỉ chạy dưới lệnh đo E9 (thiếu HVN_DB)" }, async () => {
   assert.equal(await m.deals.coCotDacDiem(), true, "HVN-AC-9: DB của lượt chưa có bốn cột (chưa áp 156)");
   const sai: string[] = [];
   let tong = 0;

@@ -321,9 +321,10 @@ export async function coBangHang(): Promise<boolean> {
  * bốn cột, trang ẩn bốn ô và hiện dòng «chỉ ở máy thu». Dò theo search_path như coBangHang.
  */
 export async function coCotDacDiem(): Promise<boolean> {
+  // Đúng quan hệ mà tên `sale_offers` trỏ tới theo search_path (lược đồ giả lập cloud đứng trước public trong test).
   const { rows } = await pool.query(
-    `SELECT count(*)::int AS n FROM information_schema.columns
-      WHERE table_name = 'sale_offers' AND column_name = ANY ($1::text[]) AND table_schema = ANY (current_schemas(false))`,
+    `SELECT count(*)::int AS n FROM pg_attribute
+      WHERE attrelid = to_regclass('sale_offers') AND attname = ANY ($1::text[]) AND NOT attisdropped`,
     [[...COT_DAC_DIEM]]);
   return rows[0]?.n === COT_DAC_DIEM.length;
 }
@@ -485,9 +486,9 @@ export const SO_CAN_DU_AN = 300;
  */
 /** CG12: bốn cột đặc điểm của tin (migration 156) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
 const COT_DAC_DIEM = ["direction_faces", "furnished", "legal_status", "view"] as const;
-const COT_DAC_DIEM_SQL = ` o.direction_faces, o.furnished, o.legal_status, o."view",`;
+const COT_DAC_DIEM_SQL = `, dd.direction_faces, dd.furnished, dd.legal_status, dd."view",`;
 
-const tinNheSql = ({ suyRa = false, dacDiem = false }: { suyRa?: boolean; dacDiem?: boolean } = {}) => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,${dacDiem ? COT_DAC_DIEM_SQL : ""}
+const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               h.thuoc, h.trung_vi, coalesce(h.can_xac_minh, false) AS suspect, h.cap, h.nut, h.hang_pct,
               h.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi, kv.parent_id AS cha,
               coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
@@ -501,7 +502,7 @@ const tinNheSql = ({ suyRa = false, dacDiem = false }: { suyRa?: boolean; dacDie
          AND h.duoi_trung_vi_pct <= ${NGUONG_LOAI_PCT}
          AND ($3::text IS NULL OR o.property_type = $3)${suyRa ? `
        UNION ALL
-       SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,${dacDiem ? COT_DAC_DIEM_SQL : ""}
+       SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               '${THUOC_SUY_RA}' AS thuoc, r.trung_vi, r.can_xac_minh AS suspect, 'du_an' AS cap, r.project_node_id::text AS nut,
               NULL::numeric AS hang_pct, r.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi,
               kv.parent_id AS cha,
@@ -528,17 +529,18 @@ export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: {
   const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
   const coSuyRa = suyRa && !cloud;
   return `WITH tin AS (
-       ${tinNheSql({ suyRa: coSuyRa, dacDiem })}
+       ${tinNheSql({ suyRa: coSuyRa })}
      ), dem AS (
        SELECT t.*, count(*) OVER (PARTITION BY t.can_key) AS so_tin FROM tin t
      ), loc AS (
-       SELECT d.* FROM dem d
+       SELECT d.*${dacDiem ? COT_DAC_DIEM_SQL.replace(/,$/, "") : ""} FROM dem d${dacDiem ? `
+       LEFT JOIN sale_offers dd ON dd.offer_id = d.offer_id` : ""}
        WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
          AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))${dacDiem ? `
-         AND ($6::text IS NULL OR d.direction_faces = $6)
-         AND ($7::text IS NULL OR $7 = ANY (d."view"))
-         AND ($8::text IS NULL OR d.furnished = $8)
-         AND ($9::text IS NULL OR d.legal_status = $9)` : ""}
+         AND ($6::text IS NULL OR dd.direction_faces = $6)
+         AND ($7::text IS NULL OR $7 = ANY (dd."view"))
+         AND ($8::text IS NULL OR dd.furnished = $8)
+         AND ($9::text IS NULL OR dd.legal_status = $9)` : ""}
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l

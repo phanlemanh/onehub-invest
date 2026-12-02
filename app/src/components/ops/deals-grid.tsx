@@ -278,6 +278,9 @@ const sangNut = (n: NutViTri): CascaderNode => ({
  * Thanh lọc của danh sách đọc ở máy chủ: Bán hay Cho thuê, vị trí trên cây, loại hình. Mọi điều kiện nằm trên URL.
  * `cay` null khi truy vấn danh sách lỗi: cây đọc cùng lượt nên ô vị trí tắt, các điều kiện còn lại vẫn đổi được.
  */
+/** Nhãn giữa câu: chữ thường, trừ «View» (thuật ngữ giữ nguyên trong CONTEXT.md). */
+const chuThuong = (nhan: string) => (nhan === "View" ? nhan : nhan.toLowerCase())
+
 /** CG12: «Xoá bộ lọc» trả mọi ô về rỗng, gồm bốn ô đặc điểm. */
 const XOA_LOC: Partial<ThamSoDeal> = { location: null, project: null, type: null, direction: null, view: null, furnished: null, legal: null, page: 1 }
 
@@ -291,7 +294,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
     return (
       <div className="w-full">
         <Alert variant="info">
-          <AlertDescription>Lọc theo hướng, view, nội thất, pháp lý chỉ có ở máy thu cho tới khi cloud có cột.</AlertDescription>
+          <AlertDescription>Lọc theo hướng, View, nội thất, pháp lý chỉ có ở máy thu cho tới khi máy chủ có cột.</AlertDescription>
         </Alert>
       </div>
     )
@@ -301,7 +304,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
     <>
       {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
         const items = [
-          { value: TAT_CA, label: `Mọi ${nhan.toLowerCase()}` },
+          { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
           ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(phu?.[truc].theoGiaTri[v] ?? 0)})` })),
         ]
         return (
@@ -322,7 +325,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
       )}
       {phu && LOC_DAC_DIEM.filter(({ thamSo: k }) => thamSo[k]).map(({ thamSo: k, truc, nhan }) => (
         <p key={k} className="w-full text-xs text-muted-foreground tabular-nums">
-          {`Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${nhan.toLowerCase()}`}
+          {`Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${chuThuong(nhan)}`}
         </p>
       ))}
     </>
@@ -536,7 +539,7 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
                 </>
               ) : coLocMay ? (
                 <>
-                  <span>{LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k]) ? "Không căn nào khớp hướng, view, nội thất, pháp lý đã chọn." : "Không có căn nào khớp bộ lọc."}</span>
+                  <span>{LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k]) ? "Không căn nào khớp hướng, View, nội thất, pháp lý đã chọn." : "Không có căn nào khớp bộ lọc."}</span>
                   <Button variant="outline" size="sm" onClick={() => onDoi?.(XOA_LOC)}>Xoá bộ lọc</Button>
                 </>
               ) : (

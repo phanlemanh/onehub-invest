@@ -83,7 +83,7 @@ before(async () => {
     await c.query(`UPDATE sale_offer_records SET direction_faces = $2, "view" = $3, furnished = $4, legal_status = $5 WHERE offer_id = $1`,
       [id, HUONG[k % HUONG.length], VIEW[k % VIEW.length], NOI_THAT[k % NOI_THAT.length], PHAP_LY[k % PHAP_LY.length]]);
   };
-  for (let j = 0; j < 60; j++) { await m.fx.tin(c, { id: `h-a-${j}`, phuong: P(j % 2 ? "a1" : "a2"), m2: 60, perm2: (40 + 0.3 * j) * M }); await gan(`h-a-${j}`); }
+  for (let j = 0; j < 60; j++) { await m.fx.tin(c, { id: `h-a-${j}`, phuong: P(j % 2 ? "a1" : "a2"), m2: 60, perm2: Math.round((40 + 0.3 * j) * M) }); await gan(`h-a-${j}`); }
   for (let j = 0; j < 30; j++) { await m.fx.tin(c, { id: `h-n-${j}`, loai: "house", phuong: P("a1"), m2: 80, perm2: (60 + j) * M }); await gan(`h-n-${j}`); }
   for (let j = 0; j < 30; j++) { await m.fx.tin(c, { id: `h-r-${j}`, kind: "rent_lt", phuong: P("a2"), m2: 60, perm2: (200 + 10 * j) * 1000 }); await gan(`h-r-${j}`); }
   await m.xep(c, { log: () => {} });
@@ -129,7 +129,7 @@ test("HVN-AC-5 lọc theo trang: bốn tham số × có/thiếu × kind, vị tr
 
 test("HVN-AC-5 mã sai bị bỏ qua", { timeout: 300_000 }, async () => {
   const t = docThamSoDeal({ direction: "east-ish", view: "sea", furnished: "full", legal: "so_do" });
-  for (const { thamSo } of LOC_DAC_DIEM) assert.equal(t[thamSo], null, `HVN-AC-5: mã sai của ${thamSo} không bị bỏ`);
+  for (const { thamSo } of LOC_DAC_DIEM) assert.equal(t[thamSo] ?? null, null, `HVN-AC-5: mã sai của ${thamSo} không bị bỏ`);
   const a = await hetTrang({ ...t, page: 1 });
   const b = await hetTrang(TS());
   assert.deepEqual(a.ma, b.ma, "HVN-AC-5: tham số sai mã làm đổi danh sách");
@@ -145,7 +145,7 @@ test("HVN-AC-5 round-trip urlThamSoDeal", () => {
 });
 
 test("HVN-AC-5 chiều đỏ: bỏ điều kiện view thì nêu tham số view", { timeout: 600_000 }, async () => {
-  await phaiDo(`AND ($7::text IS NULL OR $7 = ANY (d."view"))`, "", async () => {
+  await phaiDo(`AND ($7::text IS NULL OR $7 = ANY (dd."view"))`, "", async () => {
     const sai = await maTranLoc();
     assert.deepEqual(sai, [], `HVN-AC-5: ô sai — ${sai.join(" · ")}`);
   }, /view=/);

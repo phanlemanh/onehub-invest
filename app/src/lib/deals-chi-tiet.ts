@@ -403,9 +403,10 @@ export function docThamSoDeal(sp: Record<string, string | string[] | undefined>)
     location: location && /^vn(-[a-z0-9]+)*$/.test(location) ? location : null,
     project: project && /^[0-9]{1,18}$/.test(project) ? project.replace(/^0+(?=\d)/, "") : null,
     type: type && LOAI_LOC.includes(type) ? type : null,
-    ...Object.fromEntries(LOC_DAC_DIEM.map(({ thamSo, truc }) => {
+    // Chỉ thêm khoá khi mã hợp lệ: vắng khoá = không lọc (đường dẫn cũ đọc lại bằng nhau từng khoá, CG3-AC-5).
+    ...Object.fromEntries(LOC_DAC_DIEM.flatMap(({ thamSo, truc }) => {
       const v = mot(thamSo);
-      return [thamSo, v && MA_DAC_DIEM[truc].includes(v) ? v : null];
+      return v && MA_DAC_DIEM[truc].includes(v) ? [[thamSo, v]] : [];
     })),
     kind: mot("kind") === "rent" ? "rent" : "sale",
     tab: tab === "du" || tab === "xac-minh" || tab === "thieu" ? tab : "all",
