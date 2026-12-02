@@ -5,7 +5,7 @@ slug: anh-tin-cong-khai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-02-anh-tin-cong-khai-design.md
 lo_trinh_ma: AC1
 veto_state:
