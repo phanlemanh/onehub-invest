@@ -205,14 +205,11 @@ export async function doiChieuDanhMuc(client, { write = false, nMin = N_MIN } = 
          round((percentile_cont(0.9) WITHIN GROUP (ORDER BY a))::numeric, 1) AS p90
     FROM mau WHERE muc = 'toa' GROUP BY 1, 2 HAVING count(*) >= $1
 ), can AS (
-  -- Mỗi căn MỘT giá trị (vòng 3: căn nhiều phát biểu sống — nhiều nguồn — bị đếm nhiều lần trên tích chéo): phát biểu mới nhất.
-  SELECT DISTINCT ON (u.unit_key) u.unit_key, u.building_key AS toa, b.value::int AS pn, a.value::numeric AS dt,
-         coalesce(a.evidence ->> 'nguon', a.evidence ->> 'source', 'danh-ba') AS nguon
-    FROM units u
-    JOIN field_assertions a ON a.resource_name = 'Unit' AND a.subject_key = u.unit_key AND a.field = 'living_area' AND a.retracted_at IS NULL
-    JOIN field_assertions b ON b.resource_name = 'Unit' AND b.subject_key = u.unit_key AND b.field = 'bedrooms' AND b.retracted_at IS NULL
-   WHERE b.value ~ '^[0-9]+$'
-   ORDER BY u.unit_key, a.id DESC, b.id DESC
+  -- Mỗi căn một dòng, giá trị theo luật chung của danh bạ (113): bậc cao nhất, mới nhất; bỏ giá trị kế thừa.
+  SELECT u.building_key AS toa, v.bedrooms_total AS pn, v.living_area AS dt,
+         coalesce(nullif(array_to_string(v.nguon, ','), ''), 'danh-ba') AS nguon
+    FROM units u JOIN v_unit_thuoc_tinh v ON v.unit_key = u.unit_key
+   WHERE v.living_area IS NOT NULL AND v.bedrooms_total IS NOT NULL
 ), dm AS (
   SELECT toa, pn, count(*) AS n_dm, percentile_cont(0.5) WITHIN GROUP (ORDER BY dt) AS tv, min(nguon) AS nguon FROM can GROUP BY 1, 2
 )

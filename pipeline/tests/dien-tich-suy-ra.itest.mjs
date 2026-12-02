@@ -235,6 +235,8 @@ test("GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng
 });
 
 t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy lại vẫn một; trong dải hay < 3 căn → không", async () => {
+  // Ca AC-5 chạy tệp lùi 154: mọi phát biểu dtsr đã bị rút. Dựng lại dải trước khi đọc dải sống (gốc của lỗi đỏ ở S4 vòng 4).
+  await ghiDai(c, { write: true });
   const can = async (toaKey, pn, dt) => {
     const k = khoa("unt");
     // units_sub_id_khop (082): căn không trục thì sub_id = unit_key.
