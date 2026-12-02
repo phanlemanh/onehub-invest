@@ -472,6 +472,7 @@ executors:
     ht10_nhip: "node --test scripts/cloud-sync-nhip.test.mjs scripts/job-exit.test.mjs scripts/cloud-sync-do.test.mjs"   # HT10 E9
     ht10_do_nhip: "node --test scripts/do-nhip-cloud-sync.test.mjs"   # HT10 E11 — lệnh đo nhịp, log thật cắt sẵn
     ht10_kho: "node pipeline/sync-cloud.mjs --kho --do-toc"   # HT10 E10 — DB máy thu chỉ đọc, không gọi cloud
+    cg7b_khong_ghi_src: "node _acceptance/cg7-dot-bien-ngoai-src/probes/khong-ghi-src.mjs"   # cg7-dot-bien-ngoai-src E1 — chạy test CG7 khi quét app/src mỗi 20 ms; đối chứng bản d8cd6079d phải bị bắt
     vt0_dem_may_thu: "cd app && node --import tsx ../_acceptance/ten-du-an-tren-tin/probes/do-may-thu.mts"   # ten-du-an-tren-tin E8 — bản chép DB máy thu trên M5, READ ONLY: số dòng toà và thẻ có thị trường qua loader thật so câu đếm độc lập
     vt0_dem_cloud: "node _acceptance/ten-du-an-tren-tin/probes/do-cloud.mjs"   # ten-du-an-tren-tin E12 — sau triển khai, chỉ đọc (status: not-run trong lượt chấm)
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
