@@ -147,6 +147,21 @@ async function kiemCore(opts) {
   }
 }
 test("DA14B-AC-4 CORE_SQL của DO1: cờ area_id chỉ đúng với khu cấp phường", () => kiemCore());
+test("DA14B-AC-4 tin không khu vực (area_id NULL và rỗng): cờ area_id sai", async () => {
+  await c.query("BEGIN");
+  try {
+    for (const [id, kv] of [["b1-khong-khu", null], ["b1-khu-rong", ""]])
+      await c.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, confidence, first_seen, last_seen,
+          n_reposts, post_ids, source, field_provenance, offer_status) VALUES ($1, 'sale', 'apartment', 3e9, 70, $2, 'medium', now(), now(), 1,
+          '{}', 'S03', '{}', 'active')`, [id, kv]);
+    const dv = await donViHienTai(c);
+    for (const id of ["b1-khong-khu", "b1-khu-rong"]) {
+      assert.ok(dv.get(`tin:${id}`), `thiếu đơn vị tin:${id}`);
+      assert.equal(dv.get(`tin:${id}`).core.area_id, false, `core.area_id của ${id} phải false`);
+    }
+    await kiemCore();
+  } finally { await c.query("ROLLBACK"); }
+});
 test("DA14B-AC-4 đột biến core-luat-cu đỏ, thông điệp nêu core.area_id", async () => {
   await assert.rejects(() => kiemCore({ dotBien: "core-luat-cu" }), /core\.area_id của b1-tinh/);
 });

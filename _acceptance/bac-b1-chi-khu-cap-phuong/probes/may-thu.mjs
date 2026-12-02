@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
 import pg from "../../../pipeline/node_modules/pg/lib/index.js";
+import { donViHienTai } from "../../../pipeline/do-hang-ngay.mjs";
 
 if (!process.argv.includes("--chay-thu")) { console.error("cách dùng: node may-thu.mjs --chay-thu"); process.exit(2); }
 const GOC = join(import.meta.dirname, "..", "..", "..");
@@ -27,9 +28,6 @@ const DU_LOI = `SELECT source, count(*) FILTER (WHERE offer_core_complete(kind, 
 const BAC = `SELECT data_level, count(*)::int n FROM data_level_units() GROUP BY 1 ORDER BY 1`;
 const SQL610_CHON = readFileSync(join(GOC, "pipeline/sql/610_data_level.sql"), "utf8")
   .split(/INSERT INTO data_level_snapshot[^\n]*\n/)[1].replace(/;\s*$/, "");
-const DO1 = `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (SELECT 1 FROM areas ka WHERE ka.id = d.area_id
-  AND ka.region_type = 'submarket')) x`;
-
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
 // Vòng 2: E6 ở model_evals nên chạy sau mọi lệnh khác; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo, đo một lần.
@@ -55,7 +53,10 @@ try {
       if (ban === "moi") await c.query(MIG); else await c.query(LUI);
       t["610"][ban].push(await gio(SQL610_CHON));
       t.data_level_units[ban].push(await gio("SELECT count(*) FROM data_level_units()"));
-      t["câu đơn vị DO1"][ban].push(await gio(DO1));
+      const t0 = performance.now();   // câu DO1 thật (donViHienTai), kèm CORE_SQL cũ hay mới, không phải câu thay thế
+      const dv = await donViHienTai(c, ban === "cu" ? { dotBien: "core-luat-cu" } : {});
+      t["câu đơn vị DO1"][ban].push(performance.now() - t0);
+      if (!dv.size) lech.push("donViHienTai không trả đơn vị nào");
     }
   }
   // Lượt cuối của vòng là thân 146.
