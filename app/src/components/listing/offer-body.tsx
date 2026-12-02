@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmtCompact, fmtInt } from "@/lib/format";
-import { getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
+import { OFFER_BLOCK_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
 import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
@@ -30,7 +30,7 @@ export function offerFacts(o: PublicOfferDetail): { label: string; value: string
     ["WC", o.bathrooms === null ? null : fmtInt(o.bathrooms)],
     ["Số tầng", o.stories === null ? null : fmtInt(o.stories)],
     ["Mặt tiền", o.frontageLength === null ? null : `${fmtCompact(o.frontageLength)} m`],
-    ["Block", o.block],
+    [OFFER_BLOCK_LABEL, o.block],
     ["Tầng", o.floor],
     ["Đường", o.street],
   ];
@@ -104,6 +104,12 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                   )}
                 </dd>
               </div>
+              {wardHref && o.market && (
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-muted-foreground text-xs">Thị trường</dt>
+                  <dd className="break-words">{o.market.name}</dd>
+                </div>
+              )}
             </dl>
           </FramePanel>
         </Frame>
