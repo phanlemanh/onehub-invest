@@ -1,6 +1,6 @@
 // may-thu.mjs --chay-thu — E6 (AC-6) của hồ sơ bac-b1-chi-khu-cap-phuong: trên DB máy thu (oneinvest :5433) trong MỘT giao dịch rồi
 // ROLLBACK: bảng region_type × số tin đủ bốn vế còn lại (đếm độc lập, không gọi offer_core_complete); băm định nghĩa trước; ba lần đo
-// xen kẽ thân 056 / 146 của 610 (phần SELECT), data_level_units() và câu đơn vị DO1; số đơn vị về B0 và tin đủ lõi theo luật mới so
+// xen kẽ thân 056 / 146 của 610 (trọn tệp, DELETE + INSERT), data_level_units() và câu đơn vị DO1; số đơn vị về B0 và tin đủ lõi theo luật mới so
 // với đếm độc lập; áp tệp lùi, băm định nghĩa sau = trước. Chỉ chạy dưới khoá s4 của đợt. Ghi ap-may-thu/so-chay-thu.md.
 // Thoát 0 khớp hết · 1 lệch · 2 sai cách gọi.
 import { createHash } from "node:crypto";
@@ -26,8 +26,8 @@ const DOC_LAP = `SELECT o.source, coalesce(a.region_type, '(không khu)') AS loa
 const DU_LOI = `SELECT source, count(*) FILTER (WHERE offer_core_complete(kind, property_type, price_vnd, area_m2, area_id))::int AS n
   FROM sale_offers GROUP BY 1 ORDER BY 1`;
 const BAC = `SELECT data_level, count(*)::int n FROM data_level_units() GROUP BY 1 ORDER BY 1`;
-const SQL610_CHON = readFileSync(join(GOC, "pipeline/sql/610_data_level.sql"), "utf8")
-  .split(/INSERT INTO data_level_snapshot[^\n]*\n/)[1].replace(/;\s*$/, "");
+const SQL610 = readFileSync(join(GOC, "pipeline/sql/610_data_level.sql"), "utf8");   // trọn tệp: DELETE + INSERT, hoàn tác theo giao dịch
+
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
 // Vòng 2: E6 ở model_evals nên chạy sau mọi lệnh khác; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo, đo một lần.
@@ -43,6 +43,7 @@ try {
   await c.query("BEGIN");
   await c.query("SET LOCAL lock_timeout = '5s'");
   await c.query("SET LOCAL statement_timeout = '10min'");
+  await c.query("SELECT pg_advisory_xact_lock(56056)");   // cùng khoá với bac-du-lieu.mjs --write; chờ quá lock_timeout thì dừng
   hTruoc = (await c.query(DINH)).rows[0].h;
   const bang = (await c.query(DOC_LAP)).rows;
   const duCu = Object.fromEntries((await c.query(DU_LOI)).rows.map((r) => [r.source, r.n]));
@@ -51,7 +52,7 @@ try {
   for (let i = 0; i < 3; i++) {
     for (const ban of ["cu", "moi"]) {
       if (ban === "moi") await c.query(MIG); else await c.query(LUI);
-      t["610"][ban].push(await gio(SQL610_CHON));
+      t["610"][ban].push(await gio(SQL610));
       t.data_level_units[ban].push(await gio("SELECT count(*) FROM data_level_units()"));
       const t0 = performance.now();   // câu DO1 thật (donViHienTai), kèm CORE_SQL cũ hay mới, không phải câu thay thế
       const dv = await donViHienTai(c, ban === "cu" ? { dotBien: "core-luat-cu" } : {});
@@ -62,6 +63,10 @@ try {
   // Lượt cuối của vòng là thân 146.
   const duMoi = Object.fromEntries((await c.query(DU_LOI)).rows.map((r) => [r.source, r.n]));
   const bacMoi = Object.fromEntries((await c.query(BAC)).rows.map((r) => [r.data_level, r.n]));
+  const { rows: anh } = await c.query("SELECT data_level, sum(n)::int AS n FROM data_level_snapshot WHERE snap_date = current_date GROUP BY 1");
+  const anhMoi = Object.fromEntries(anh.map((r) => [r.data_level, r.n]));
+  for (const b of new Set([...Object.keys(bacMoi), ...Object.keys(anhMoi)]))
+    if ((anhMoi[b] ?? 0) !== (bacMoi[b] ?? 0)) lech.push(`610 đã ghi ${b}: ảnh chụp ${anhMoi[b] ?? 0} · data_level_units ${bacMoi[b] ?? 0}`);
   const mong = {};
   for (const r of bang) if (r.loai_khu === "submarket") mong[r.source] = (mong[r.source] ?? 0) + r.n;
   for (const s of Object.keys(duCu)) if ((duMoi[s] ?? 0) !== (mong[s] ?? 0)) lech.push(`đủ lõi ${s}: hàm ${duMoi[s]} · đếm độc lập ${mong[s] ?? 0}`);

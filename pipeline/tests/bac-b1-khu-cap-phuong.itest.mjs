@@ -169,6 +169,15 @@ test("DA14B-AC-4 đột biến core-luat-cu đỏ, thông điệp nêu core.area
 // ---------- AC-5 ----------
 const dinhNghia = async () => (await c.query(`SELECT pg_get_functiondef('offer_core_complete(text,text,numeric,numeric,text)'::regprocedure) AS a,
   pg_get_functiondef('offer_data_level(text,text,numeric,numeric,text,boolean)'::regprocedure) AS b`)).rows[0];
+const demPhuThuoc = async () => {
+  const { rows: [d] } = await c.query(`SELECT
+      (SELECT count(*) FROM pg_indexes WHERE indexdef ~ '(offer_core_complete|offer_data_level)')::int AS chi_muc,
+      (SELECT count(*) FROM pg_views WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_,
+      (SELECT count(*) FROM pg_matviews WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_vat,
+      (SELECT count(*) FROM pg_attrdef ad JOIN pg_attribute at ON at.attrelid = ad.adrelid AND at.attnum = ad.adnum
+        WHERE at.attgenerated <> '' AND pg_get_expr(ad.adbin, ad.adrelid) ~ '(offer_core_complete|offer_data_level)')::int AS cot_sinh`);
+  return d;
+};
 test("DA14B-AC-5 áp 146 hai lần không đổi; STABLE cả hai; 0 đối tượng phụ thuộc", async () => {
   const truoc = await dinhNghia();
   await c.query("BEGIN");
@@ -180,13 +189,19 @@ test("DA14B-AC-5 áp 146 hai lần không đổi; STABLE cả hai; 0 đối tư�
     WHERE p.proname IN ('offer_core_complete', 'offer_data_level') AND ns.nspname <> 'public'`);
   assert.equal(l.n, 0, "146 chỉ thay hàm của public, không sinh bản ở lược đồ khác");
   assert.deepEqual(await vol(), { offer_core_complete: "s", offer_data_level: "s" });
-  const { rows: [d] } = await c.query(`SELECT
-      (SELECT count(*) FROM pg_indexes WHERE indexdef ~ '(offer_core_complete|offer_data_level)')::int AS chi_muc,
-      (SELECT count(*) FROM pg_views WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_,
-      (SELECT count(*) FROM pg_matviews WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_vat,
-      (SELECT count(*) FROM pg_attrdef ad JOIN pg_attribute at ON at.attrelid = ad.adrelid AND at.attnum = ad.adnum
-        WHERE at.attgenerated <> '' AND pg_get_expr(ad.adbin, ad.adrelid) ~ '(offer_core_complete|offer_data_level)')::int AS cot_sinh`);
+  const d = await demPhuThuoc();
   assert.deepEqual(d, { chi_muc: 0, view_: 0, view_vat: 0, cot_sinh: 0 }, "không chỉ mục, view, view vật hoá, cột sinh nào dùng hàm bậc");
+});
+test("DA14B-AC-5 đối chứng dương: phép đếm phụ thuộc thấy được chỉ mục, view, view vật hoá, cột sinh", async () => {
+  await voiLuatCu(async () => {   // luật cũ IMMUTABLE nên dựng được chỉ mục biểu thức và cột sinh
+    const g = "offer_core_complete('sale', 'apartment', 1, 1, k)";
+    await c.query(`CREATE TABLE ${S}.pt (k text)`);
+    await c.query(`CREATE INDEX ON ${S}.pt ((${g}))`);
+    await c.query(`CREATE VIEW ${S}.pt_v AS SELECT ${g} AS x FROM ${S}.pt`);
+    await c.query(`CREATE MATERIALIZED VIEW ${S}.pt_m AS SELECT ${g} AS x FROM ${S}.pt`);
+    await c.query(`ALTER TABLE ${S}.pt ADD COLUMN gs boolean GENERATED ALWAYS AS (${g}) STORED`);
+    assert.deepEqual(await demPhuThuoc(), { chi_muc: 1, view_: 1, view_vat: 1, cot_sinh: 1 });
+  });
 });
 test("DA14B-AC-5 tệp lùi: cả hai về IMMUTABLE, thân 056, luật cũ; nhánh chỉ thêm 146_* dưới db/migrations", async () => {
   await voiLuatCu(async () => {
@@ -204,6 +219,8 @@ test("DA14B-AC-8 năm tệp hồ sơ áp; sao-luu.sh ra dump không rỗng; kiem
   for (const t of ["README.md", "sao-luu.sh", "so-chay-thu.md", "146-lui.sql", "kiem-sau.sql"])
     assert.ok(existsSync(join(HS, "ap-may-thu", t)), `thiếu ap-may-thu/${t}`);
   assert.match(readFileSync(join(HS, "ap-may-thu/README.md"), "utf8"), /db\/migrations\/146_bac_b1_chi_khu_cap_phuong\.sql/);
+  assert.ok(readFileSync(join(HS, "ap-may-thu/README.md"), "utf8").includes(
+    "psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -1 < db/migrations/146_bac_b1_chi_khu_cap_phuong.sql"), "README thiếu đúng lệnh áp");
   const ct = process.env.DB_THU_CONTAINER;
   assert.ok(ct, "cần DB_THU_CONTAINER (chạy qua db-thu.sh --chay-trong)");
   const dich = mkdtempSync(join(tmpdir(), "b1-sao-luu-"));
