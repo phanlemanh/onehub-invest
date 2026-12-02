@@ -461,10 +461,10 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
 });
 
 // bai-anh-thanh-tin-s03 (_acceptance/bai-anh-thanh-tin-s03) — GT9-AC-8: tin S03 đọc từ ảnh ở lại máy thu khi DB đã áp 119.
-test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì năm bảng loại tin đọc từ ảnh, bảng con giữ lọc cha sống", () => {
+test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì sáu bảng loại tin đọc từ ảnh, bảng con giữ lọc cha sống", () => {
   for (const t of ["sale_offers", "sellers", "properties", "areas"]) assert.equal(childFilterSql(t), childFilterSql(t, { coAnh: false }), t);
   assert.equal(childFilterSql("sale_offers"), "", "chưa áp 119: sale_offers lên đủ như cũ");
-  for (const t of ["sale_offers", "property_offers", "offer_price_rank", "properties", "sellers"]) {
+  for (const t of ["sale_offers", "property_offers", "offer_price_rank", "offer_registry_link", "properties", "sellers"]) {
     assert.ok(childFilterSql(t, { coAnh: true }).includes('"s03_image_offer_ids"'), `${t} phải lọc tin đọc từ ảnh`);
     assert.ok(localReadSql(t, '"x"', { coAnh: true }).includes(childFilterSql(t, { coAnh: true })), `câu đọc thật của ${t} mang bộ lọc`);
   }
@@ -472,7 +472,7 @@ test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì
     "bảng con giữ lọc cha sống");
   assert.equal(childFilterSql("areas", { coAnh: true }), "", "bảng khác không đổi");
   assert.equal(childFilterSql("dq_check_results", { coAnh: true }), ` WHERE "check_name" IS DISTINCT FROM 's03-moc-ngay'`);
-  assert.deepEqual(Object.keys(IMAGE_ONLY_ROWS).sort(), ["offer_price_rank", "properties", "property_offers", "sale_offers", "sellers"]);
+  assert.deepEqual(Object.keys(IMAGE_ONLY_ROWS).sort(), ["offer_price_rank", "offer_registry_link", "properties", "property_offers", "sale_offers", "sellers"]);
   for (const t of ["s03_image_read_switch", "s03_image_post_reads", "s03_image_offer_ids"]) assert.ok(!FILL_CG9.includes(t), `${t} không đồng bộ`);
 });
 

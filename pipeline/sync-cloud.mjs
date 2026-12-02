@@ -293,6 +293,8 @@ export const IMAGE_ONLY_ROWS = {
   sale_offers: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   property_offers: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   offer_price_rank: `${q("offer_id")} NOT IN (${TIN_ANH})`,
+  // VT1 (offer_registry_link, con của tin sống): dòng gắn căn của tin đọc từ ảnh ở lại máy thu cùng tin (d-…-45).
+  offer_registry_link: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   // Nhà ở lại khi gắn ít nhất một tin đọc từ ảnh mà không gắn tin SỐNG nào khác. Vế «tin khác» chỉ đếm tin sống: dòng
   // property_offers trỏ tin đã nghỉ không kéo nhà lên cloud (S4 vòng 1, rò nhà chỉ có tin ảnh + tin nghỉ). Nhà không gắn tin ảnh
   // nào giữ nguyên đường cũ, kể cả nhà chỉ còn tin nghỉ.
