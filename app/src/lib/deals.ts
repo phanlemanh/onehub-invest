@@ -31,8 +31,7 @@ import {
   thieuGi,
   CO_TRANG_DEAL,
   NHAN_SUY_RA,
-  THUOC_SUY_RA,
-} from "./deals-chi-tiet";
+  THUOC_SUY_RA, type TabDeal } from "./deals-chi-tiet";
 import { maskSourceNames, type SourceNameEntry } from "./mask-source-names";
 import { fmtPhone, telHref } from "./ops/people";
 import { tenTin } from "./ten-tin";
@@ -364,12 +363,41 @@ export function demPhuDacDiem(rows: Record<string, unknown>[]): Record<TrucDacDi
   return phu;
 }
 
+/** Tab của một dòng đọc nhẹ, theo `thieuGi`, `tabCua` của danh sách — cùng hàm cho danh sách và số căn theo tab. */
+const tabCuaDong = (r: Record<string, unknown>, mayThu: boolean): TabDeal => tabCua({
+  suspect: r.suspect === true,
+  thieu: thieuGi({
+    propertyType: (r.property_type as string | null) ?? null,
+    areaM2: r.area_m2 === null ? null : Number(r.area_m2),
+    block: (r.block_raw as string | null) ?? null,
+    street: (r.street_raw as string | null) ?? null,
+    medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
+    rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
+    postTextFull: r.co_chu === true ? "co" : null,
+    sellerPhone: (r.seller_phone as string | null) ?? null,
+    images: r.co_anh === true ? [1] : [],
+  }, { xemNoiDung: true, mayThu }),
+});
+
 /** Dòng của `dealsSoCanSql` → số căn theo ô, theo mã; mã không có dòng là 0. Hàm thuần. */
 export function gomSoCan(rows: Record<string, unknown>[]): Record<TrucDacDiem, Record<string, number>> {
   const ra = Object.fromEntries(LOC_DAC_DIEM.map(({ truc }) => [truc, Object.fromEntries(MA_DAC_DIEM[truc].map((m) => [m, 0]))])) as Record<TrucDacDiem, Record<string, number>>;
   for (const r of rows) {
     const o = ra[r.truc as TrucDacDiem];
     if (o && (r.ma as string) in o) o[r.ma as string] = Number(r.n);
+  }
+  return ra;
+}
+
+/** Dòng của `dealsSoCanTabSql` → số căn của từng lựa chọn rơi vào đúng tab `tab`. Hàm thuần. */
+export function gomSoCanTab(rows: Record<string, unknown>[], tab: TabDeal, mayThu: boolean): Record<TrucDacDiem, Record<string, number>> {
+  const ra = gomSoCan([]);
+  for (const r of rows) {
+    if (tabCuaDong(r, mayThu) !== tab) continue;
+    for (const k of r.chon as string[]) {
+      const [truc, ma] = k.split(":") as [TrucDacDiem, string];
+      if (ma in ra[truc]) ra[truc][ma] += 1;
+    }
   }
   return ra;
 }
@@ -517,6 +545,13 @@ export const SO_CAN_DU_AN = 300;
 /** CG12: bốn cột đặc điểm của tin (migration 156) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
 const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.legal_status, ASSERTION_FIELD.view] as const;
 /** Điều kiện của từng ô lọc đặc điểm: MỘT nguồn cho danh sách (`dealsNheSql`) và cho số căn cạnh lựa chọn (`dealsSoCanSql`). */
+/** Có ảnh, có chữ bài của dòng `g` (hai đầu vào của `thieuGi`). */
+const coAnhChuSql = (cloud: boolean) => cloud ? { coAnh: "false", coChu: "false" } : {
+  coAnh: `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`,
+  coChu: `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`,
+};
+/** Thứ tự chọn tin đại diện của một căn (dòng `l`): tin có hạng thật trước tin suy ra, thấy sau cùng trước. */
+const daiDienSql = (coSuyRa: boolean) => `${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id`;
 const DK_DAC_DIEM: Record<TrucDacDiem, string> = {
   direction_faces: `($6::text IS NULL OR dd.direction_faces = $6)`,
   view: `($7::text IS NULL OR $7 = ANY (dd."view"))`,
@@ -565,8 +600,7 @@ const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH t0 AS (
  * tin suy ra lấy tin hạng thật làm đại diện (tin suy ra không đẩy căn có hạng thật ra), `so_tin` đếm cả hai.
  */
 export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean; dacDiem?: boolean } = {}): string {
-  const coAnh = cloud ? "false" : `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`;
-  const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
+  const { coAnh, coChu } = coAnhChuSql(cloud);
   const coSuyRa = suyRa && !cloud;
   return `WITH tin AS (
        ${tinNheSql({ suyRa: coSuyRa })}
@@ -584,7 +618,7 @@ export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: {
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l
-       ORDER BY l.can_key, ${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id
+       ORDER BY l.can_key, ${daiDienSql(coSuyRa)}
      )
      SELECT g.*, a.name AS phuong, a.parent_id, pa.name AS ten_tinh, ${coAnh} AS co_anh, ${coChu} AS co_chu
      FROM gom g
@@ -598,24 +632,53 @@ export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: {
  * điều kiện của chính nó, ba ô kia giữ. Một câu gộp cho mọi lựa chọn. Cùng chín tham số với danh sách.
  */
 export function dealsSoCanSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
-  const kiem = (truc: TrucDacDiem) => LOC_DAC_DIEM.filter((o) => o.truc !== truc).map((o) => `l.ok_${o.truc}`).join(" AND ");
-  const cot = (truc: TrucDacDiem) => (truc === "view" ? `unnest(l."view")` : `l.${truc}`);
   return `WITH tin AS (
        ${tinNheSql({ suyRa: suyRa && !cloud })}
      ), loc AS (
-       SELECT d.can_key${COT_DAC_DIEM_SQL.replace(/,$/, "")},
+       ${locDacDiemSql()}
+     )
+     SELECT v.truc, v.ma, count(DISTINCT l.can_key)::int AS n
+     FROM loc l CROSS JOIN LATERAL (
+       ${chonSql()}
+     ) v
+     WHERE v.ma IS NOT NULL
+     GROUP BY 1, 2`;
+}
+
+/** Tin trong phạm vi vị trí, kèm bốn cột và cờ khớp từng ô (`ok_<ô>`); bảng `tin` đứng trước trong cùng câu. */
+const locDacDiemSql = () => `SELECT d.*${COT_DAC_DIEM_SQL.replace(/,$/, "")},
               ${LOC_DAC_DIEM.map((o) => `${DK_DAC_DIEM[o.truc]} AS ok_${o.truc}`).join(",\n              ")}
        FROM tin d
        JOIN sale_offers dd ON dd.offer_id = d.offer_id
        WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
-         AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))
+         AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))`;
+/** Mỗi tin ra một dòng cho mỗi giá trị của mỗi ô; ô đang xét bỏ điều kiện của chính nó, ba ô kia giữ. */
+const chonSql = () => LOC_DAC_DIEM.map((o) => `SELECT '${o.truc}' AS truc, ${o.truc === "view" ? `unnest(l."view")` : `l.${o.truc}`} AS ma
+         WHERE ${LOC_DAC_DIEM.filter((k) => k.truc !== o.truc).map((k) => `l.ok_${k.truc}`).join(" AND ")}`).join("\n       UNION ALL ");
+
+/** Số căn của từng lựa chọn khi mở tab khác «Tất cả»: mỗi dòng là một căn đại diện của một lựa chọn (cùng thứ tự đại diện với danh sách),
+ * gộp theo tin; mã nguồn xếp tab bằng đúng `tabCuaDong` của danh sách. `chon` là các «ô:mã» mà tin này đại diện. */
+export function dealsSoCanTabSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
+  const coSuyRa = suyRa && !cloud;
+  const { coAnh, coChu } = coAnhChuSql(cloud);
+  return `WITH tin AS (
+       ${tinNheSql({ suyRa: coSuyRa })}
+     ), loc AS (
+       ${locDacDiemSql()}
+     ), rep AS (
+       SELECT DISTINCT ON (v.truc, v.ma, l.can_key) v.truc, v.ma, l.offer_id, l.suspect, l.property_type, l.area_m2, l.block_raw, l.street_raw,
+              l.thuoc, l.trung_vi, l.seller_phone, l.post_ids
+       FROM loc l CROSS JOIN LATERAL (
+         ${chonSql()}
+       ) v
+       WHERE v.ma IS NOT NULL
+       ORDER BY v.truc, v.ma, l.can_key, ${daiDienSql(coSuyRa)}
+     ), g AS (
+       SELECT offer_id, suspect, property_type, area_m2, block_raw, street_raw, thuoc, trung_vi, seller_phone, post_ids,
+              array_agg(truc || ':' || ma) AS chon
+       FROM rep GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
      )
-     SELECT v.truc, v.ma, count(DISTINCT l.can_key)::int AS n
-     FROM loc l CROSS JOIN LATERAL (
-       ${LOC_DAC_DIEM.map((o) => `SELECT '${o.truc}' AS truc, ${cot(o.truc)} AS ma WHERE ${kiem(o.truc)}`).join("\n       UNION ALL ")}
-     ) v
-     WHERE v.ma IS NOT NULL
-     GROUP BY 1, 2`;
+     SELECT g.*, ${coAnh} AS co_anh, ${coChu} AS co_chu FROM g`;
 }
 
 /** Vị trí của từng căn cho cây vị trí: một dòng cho mỗi nơi căn có tin, theo `kind`, `type` đang chọn. */
@@ -774,24 +837,13 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
     dacDiem && coLocDacDiem(thamSo)
       ? truyVan((o) => dealsNheSql({ ...o, suyRa, dacDiem }), [...dieuKien, ...viTri, null, null, null, null])
       : Promise.resolve(null),
-    dacDiem ? truyVan((o) => dealsSoCanSql({ ...o, suyRa }), [...dieuKien, ...viTri, ...thamSoDacDiem(thamSo)]) : Promise.resolve(null),
+    dacDiem
+      ? truyVan((o) => (thamSo.tab === "all" ? dealsSoCanSql : dealsSoCanTabSql)({ ...o, suyRa }), [...dieuKien, ...viTri, ...thamSoDacDiem(thamSo)])
+      : Promise.resolve(null),
   ]);
   const dacDiemTrang: DacDiemTrang = { co: dacDiem, phu: dacDiem ? demPhuDacDiem((phamVi ?? { rows: nhe }).rows) : null,
-    ...(soCan ? { soCan: gomSoCan(soCan.rows) } : {}) };
-  const tabOf = (r: DongNhe) => tabCua({
-    suspect: r.suspect === true,
-    thieu: thieuGi({
-      propertyType: (r.property_type as string | null) ?? null,
-      areaM2: r.area_m2 === null ? null : Number(r.area_m2),
-      block: (r.block_raw as string | null) ?? null,
-      street: (r.street_raw as string | null) ?? null,
-      medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
-      rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
-      postTextFull: r.co_chu === true ? "co" : null,
-      sellerPhone: (r.seller_phone as string | null) ?? null,
-      images: r.co_anh === true ? [1] : [],
-    }, { xemNoiDung: true, mayThu }),
-  });
+    ...(soCan ? { soCan: thamSo.tab === "all" ? gomSoCan(soCan.rows) : gomSoCanTab(soCan.rows, thamSo.tab, mayThu) } : {}) };
+  const tabOf = (r: DongNhe) => tabCuaDong(r, mayThu);
   const dem: Record<TabTrang, number> = { all: nhe.length, du: 0, "xac-minh": 0, thieu: 0 };
   const theoTab = nhe.map((r) => ({ r, tab: tabOf(r) }));
   for (const { tab } of theoTab) dem[tab] += 1;
