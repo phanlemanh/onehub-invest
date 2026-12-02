@@ -11,7 +11,7 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>285 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>156 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
@@ -73,6 +73,7 @@ flowchart TD
 ## Đang làm
 
 - Người xem mở danh sách Bán, Cho thuê trên Invest và thấy tin S03 chưa ghi m² hiện dải diện tích có nhãn «suy ra» (tin bán kèm Khoảng giá/m² suy ra); tin này không vào lọc diện tích; dải lên cloud (`dien-tich-suy-ra-len-cong`)
+- Tin căn hộ S03 thiếu m² mà gắn được trục, toà hoặc phân khu nhận một phát biểu diện tích suy ra dạng dải, dựng từ tin có ghi số cùng chỗ và cùng số phòng ngủ; không đổi diện tích, giá/m² và thước giá của tin (`dien-tich-suy-ra-toa-truc`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
