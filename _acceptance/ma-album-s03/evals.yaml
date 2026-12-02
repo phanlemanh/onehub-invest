@@ -5,7 +5,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.mas3_ext
-    expected: "exit 0; canonical có một mục media có group_layout_id, id_in_group; chạy đủ các tập khoá đã thấy, thiếu khoá tuỳ chọn vẫn nhận; tin chữ và ảnh đơn giống hệt bản trước vá; should-NOT-fire: params hỏng không sinh albumMeta và tin vẫn đi tiếp; album không mention có hook 1 lần, dispatch 0; monitor.group-gating.test.ts xanh"
+    expected: "exit 0; canonical có một mục media có group_layout_id, id_in_group; chạy đủ các tập khoá đã thấy, thiếu khoá tuỳ chọn vẫn nhận; tin chữ và ảnh đơn giống hệt bản trước vá; should-NOT-fire: params hỏng không sinh albumMeta và tin vẫn đi tiếp; dist build không import gói @openclaw/* ra ngoài (runtime phát hành không có); album không mention có hook 1 lần, dispatch 0: monitor.group-gating.test.ts xanh — đỏ hoặc không chạy được thì in E1 FAIL và thoát 1"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -19,14 +19,14 @@ evals:
     criterion: AC-3
     executor: script
     cmd: config:executors.script.mas3_handler
-    expected: "exit 0; đầu vào là đầu ra thật của E2; body có albumMeta, mục đó không thành ảnh; should-NOT-fire: sự kiện không có thì body giống hệt bản trước vá; albumMeta sai kiểu hoặc ev.media không phải mảng không làm mất tin; không thêm dòng dbg-media"
+    expected: "exit 0; đầu vào là đầu ra thật của E2; body có albumMeta nguyên vẹn và, bỏ khoá đó ra, y hệt body của handler TRƯỚC vá (điểm rẽ nhánh với main) trên cùng sự kiện — mục albumMeta không thành ảnh; should-NOT-fire: sự kiện không có albumMeta, và tin ảnh thường, cho body y hệt handler trước vá; albumMeta sai kiểu hoặc ev.media không phải mảng không làm mất tin; không thêm dòng dbg-media"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E4
     criterion: AC-4
     executor: script
     cmd: config:executors.script.mas3_api
-    expected: "exit 0; tệp test album chạy và xanh; RawItem.meta.albumMeta giữ nguyên; kênh S03 ghi schemaVersion số kế tiếp, kênh khác giữ số cũ; should-NOT-fire: albumMeta sai dạng không làm mất bài"
+    expected: "exit 0; tệp test album chạy và xanh; RawItem.meta.albumMeta giữ nguyên; kênh S03 ghi schemaVersion số kế tiếp; kênh khác (SnapshotWriter mặc định) giữ SNAPSHOT_SCHEMA_VERSION, khác số kênh S03, không sinh albumMeta; should-NOT-fire: albumMeta sai dạng không làm mất bài"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -49,21 +49,21 @@ evals:
     criterion: AC-7
     executor: script
     cmd: config:executors.script.mas3_tien_kiem
-    expected: "exit 0; bản đúng qua tiền kiểm; tám ca hỏng (validate đỏ, thiếu marker, bộ canh chưa vá đếm transcript_events hoặc lần chạy gần nhất không đạt, cấu hình đổi băm, mã có lấy tin cũ hoặc đường gửi mới, có phiên agent dở, transcript_events tăng trong 60 phút, build chưa vá lệch dist đang chạy) đều thoát khác 0 và in không được khởi động lại"
+    expected: "exit 0; lệnh tiền kiểm tien-kiem.mjs chạy trên cây fixture (không đọc ~/.openclaw, gateway, launchd hay dist đang chạy): bản đúng qua (thoát 0, 8/8 xanh, in mốc transcript và băm cấu hình); tám điều kiện, mười hai ca hỏng (validate đỏ, thiếu marker, bộ canh chưa vá đếm transcript_events, lần chạy gần nhất không đạt hoặc quá 10 phút, cấu hình đổi băm, mã có lấy tin cũ, bản vá thêm đường gửi mới, build chưa vá lệch dist đang chạy, có phiên agent dở trong log gateway 60 phút, transcript_events tăng trong 60 phút, thiếu mốc 60 phút) mỗi ca thoát khác 0, in không được khởi động lại và đỏ đúng điều kiện của nó. Chạy tiền kiểm trên trạng thái thật là bước của lời giao triển khai cho ZV sau gộp (Notes)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E8
     criterion: AC-8
     executor: script
     cmd: config:executors.script.mas3_lui
-    expected: "exit 0; lệnh đọc đúng hai định dạng log và lệch múi giờ không làm phán sai; transcript_events tăng dù không có dòng timing trả dung-goi-Manh; bộ canh kill kèm có lượt trả dung-goi-Manh; chỉ mất marker và các điều kiện kênh trả lui-bat-lai; log đổi inode vẫn đọc đủ; should-NOT-fire: dạng log 26/10, 27/10 và 29 phút không có post 202 đều không lùi; mẫu log 0 tên, ID tài khoản thu"
+    expected: "exit 0; lệnh đọc đúng hai định dạng log và lệch múi giờ không làm phán sai; transcript_events tăng dù không có dòng timing trả dung-goi-Manh; bộ canh kill kèm có lượt trả dung-goi-Manh; chỉ mất marker và các điều kiện kênh trả lui-bat-lai; log gateway xoay inode (mv rồi tạo tệp mới) thì CLI đọc tệp mới và phán đổi theo dòng mới; log hook khoảng 300 nghìn dòng post 202 không làm hàm hay CLI sập; should-NOT-fire: dạng log 26/10, 27/10 và 29 phút không có post 202 đều không lùi; mẫu log 0 tên, ID tài khoản thu"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E9
     criterion: AC-9
     executor: script
     cmd: config:executors.script.mas3_dien_tap
-    expected: "exit 0; gateway thử qua startup phases ở cả hai lần; validate đạt; monitor mới import động được; diff -r gồm dist, handler, openclaw.plugin.json rỗng sau khôi phục; ghi thời gian lùi; should-NOT-fire: PID gateway thật không đổi, log thật không có dòng listener đóng mới, độ dài log runtime thật không có dòng từ gateway thử, thư mục thử không có khoá phiên"
+    expected: "exit 0; bản cũ (handler trước vá thật, dist và plugin.json mang dấu bản cũ) được sao lưu TRƯỚC khi cài bản mới; đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json; gateway thử qua startup phases ở cả hai lần; validate đạt; monitor mới (có albumMeta) import động được từ chỗ cài thử; diff -r dist, handler, openclaw.plugin.json với sao lưu rỗng sau khôi phục và chỗ thử về bản cũ; ghi thời gian lùi (khôi phục tới khi lần 2 qua startup phases); should-NOT-fire: PID gateway thật không đổi, log thật không có dòng listener đóng mới, độ dài log runtime thật không có dòng từ gateway thử, thư mục thử không có khoá phiên"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E10

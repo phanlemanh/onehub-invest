@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,11 +74,6 @@ test("E8g: 29′ không post 202 → KHÔNG lùi; 31′ → lui-bat-lai (log hoo
   assert.notEqual(phanLui(moc, lanh("2026-11-05T20:29:30Z", { hook })).phan, "lui-bat-lai", "29′ không lùi");
   assert.equal(phanLui(moc, lanh("2026-11-05T20:31:00Z", { hook })).phan, "lui-bat-lai", "31′ lùi");
 });
-test("E8h: đọc theo đường dẫn mỗi lượt — nội dung đổi giữa hai lần (mô phỏng xoay inode) vẫn phán nhất quán", () => {
-  const a = phanLui(MOC, lanh("2026-11-06T03:06:00+07:00", { gateway: "2026-11-06T03:05:00.000+07:00 listener closed (3003)" }));
-  const b = phanLui(MOC, lanh("2026-11-06T03:06:00+07:00", { gateway: "2026-11-06T03:05:00.000+07:00 listener closed (3003)\n2026-11-06T03:05:30.000+07:00 dòng thêm sau xoay" }));
-  assert.equal(a.phan, b.phan);
-});
 test("E8i: cảnh báo/đóng TRƯỚC batLuc không tính; SAU batLuc mới tính", () => {
   const cu = "2026-11-06T02:00:00+07:00 KILL: agent-turn MỚI trong gateway.log";
   assert.notEqual(phanLui(MOC, lanh("2026-11-06T03:05:00+07:00", { canh: cu })).phan, "dung-goi-Manh");
@@ -140,4 +135,34 @@ test("E8m: CLI thật — PID đúng, số khớp → chua-ro; launchctl giả k
 test("E8n: CLI thật — sqlite đọc lỗi → dung-goi-Manh; biến E7_MOC_TRANSCRIPT_JSON KHÔNG đè số đếm thật", () => {
   assert.equal(chayCli(cayCli({ sqliteHong: true })), "dung-goi-Manh");
   assert.equal(chayCli(cayCli({ sqliteHong: true, envDe: true })), "dung-goi-Manh", "biến môi trường đè được số đếm");
+});
+
+test("E8h: log gateway xoay inode giữa hai lượt (mv rồi tạo tệp mới) — CLI đọc tệp MỚI theo đường dẫn, phán đổi theo dòng mới", () => {
+  const cay = cayCli();
+  const gw = join(cay.env.HOME, "Library/Logs/openclaw/gateway.log");
+  writeFileSync(gw, `${new Date(Date.now() - 4.5 * 60_000).toISOString()} [gateway] startup phase: runtime.early\n`);
+  assert.equal(chayCli(cay), "chua-ro", "trước khi xoay: không dấu hiệu");
+  renameSync(gw, `${gw}.1`); // xoay: tệp cũ đổi tên, inode cũ giữ nội dung cũ
+  writeFileSync(gw, `${new Date(Date.now() - 4 * 60_000).toISOString()} [{S03}user] {S03} listener closed (3003)\n`);
+  assert.equal(chayCli(cay), "lui-bat-lai", "sau khi xoay: CLI phải đọc tệp mới (đóng trong 15′ đầu)");
+});
+test("E8o: log hook ~300k dòng post 202 (như máy thật) — hàm và CLI không sập, vẫn phán theo dòng mới nhất", () => {
+  const bat = Date.parse("2026-11-05T20:00:00Z");
+  const moc = { ...MOC, batLuc: "2026-11-05T20:00:00Z" };
+  const dong = new Array(300_000);
+  for (let i = 0; i < dong.length; i++) dong[i] = `${new Date(bat - 86_400_000 + i * 100).toISOString()} post 202 {"accepted":1}`;
+  const cu = dong.join("\n");
+  // mọi dòng trước lúc bật → 31′ sau bật phải lùi
+  assert.equal(phanLui(moc, lanh("2026-11-05T20:31:00Z", { hook: cu })).phan, "lui-bat-lai");
+  // thêm một dòng 2′ trước lúc phán → không lùi
+  const moi = `${cu}\n2026-11-05T20:29:00.000Z post 202 {"accepted":1}`;
+  assert.equal(phanLui(moc, lanh("2026-11-05T20:31:00Z", { hook: moi })).phan, "chua-ro");
+  // CLI thật đọc tệp log hook 300k dòng
+  const cay = cayCli();
+  const nay = Date.now();
+  const lon = new Array(300_000);
+  for (let i = 0; i < lon.length; i++) lon[i] = `${new Date(nay - 86_400_000 + i * 100).toISOString()} post 202 {"accepted":1}`;
+  lon.push(`${new Date(nay - 60_000).toISOString()} post 202 {"accepted":1}`);
+  writeFileSync(cay.env.MAS3_HOOK_LOG, lon.join("\n") + "\n");
+  assert.equal(chayCli(cay), "chua-ro", "CLI sập hoặc phán sai trên log 300k dòng");
 });

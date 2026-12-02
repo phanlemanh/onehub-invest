@@ -78,8 +78,13 @@ export function phanLui(moc, logs) {
     if (!coKhoi) return { phan: "lui-bat-lai", vi: "bộ nghe tin đóng mà 2′ sau chưa có starting … provider" };
   }
   // 6) 30′ không có post 202 (log hook, mốc UTC) — 29′ KHÔNG lùi
-  const bai = (logs.hook ?? "").split("\n").filter((l) => l.includes("post 202"));
-  const moiNhat = Math.max(0, ...bai.map(tachT).filter(Number.isFinite));
+  // Duyệt từng dòng, không trải mảng vào Math.max: log hook thật ~300k dòng «post 202» làm trải mảng ném RangeError (S4 vòng 1).
+  let moiNhat = 0;
+  for (const l of (logs.hook ?? "").split("\n")) {
+    if (!l.includes("post 202")) continue;
+    const t = tachT(l);
+    if (Number.isFinite(t) && t > moiNhat) moiNhat = t;
+  }
   if (hienTai - Math.max(bat, moiNhat) >= 30 * 60_000) return { phan: "lui-bat-lai", vi: "30 phút không có post 202" };
   // 7) chỉ mất marker → lui-bat-lai
   if (matMarker) return { phan: "lui-bat-lai", vi: "bộ canh báo mất marker" };

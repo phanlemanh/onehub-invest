@@ -1,140 +1,108 @@
-// E7/AC-7 (ma-album-s03) — TIỀN KIỂM trước khi khởi động lại gateway.
-// Tám kiểm; thiếu BẤT KỲ điều nào → thoát ≠ 0 và in rõ «KHÔNG ĐƯỢC KHỞI ĐỘNG
-// LẠI». Đọc máy thật nhưng TOÀN BỘ CHỈ ĐỌC; bản build mới lấy từ
-// OPENCLAW_SRC (mặc định ~/dev/openclaw — dist build của nhánh ext).
-// NOTE THIẾT KẾ (contract): bộ canh đã-vá đang chạy là ĐIỀU KIỆN — hiện
-// CHƯA gộp nên tiền kiểm phải ĐỎ đúng ở kiểm đó cho tới khi gộp.
+// E7/AC-7 (ma-album-s03) — chứng minh LỆNH TIỀN KIỂM tien-kiem.mjs trên cây fixture (không đọc ~/.openclaw, không chạm gateway,
+// launchd hay dist đang chạy — GS phán vòng 2). Bản đúng qua (thoát 0); tám ca hỏng mỗi ca thoát ≠ 0, in «KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI»
+// và đỏ ĐÚNG điều kiện của nó (các điều kiện khác vẫn xanh — chứng minh ca hỏng chạm đúng chỗ, không đỏ vì fixture vỡ).
+// Chạy tiền kiểm trên trạng thái thật là bước của lời giao triển khai cho ZV sau gộp (Notes hợp đồng) — ghi Known limits.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { appendFileSync, chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const HOME = homedir();
-const OC = `${HOME}/.openclaw`;
-const SRC = process.env.OPENCLAW_SRC ?? `${HOME}/dev/openclaw`;
-// bản launchd đang chạy — có thể trỏ bản thử qua env (ca mô phỏng 8/8)
-const WD_THAT = process.env.MAS3_WD_THAT ?? `/Users/manhphan/dev/onehub-invest/pipeline/logs/zalo-watchdog.log`;
-const WD_SCRIPT = process.env.MAS3_WD_SCRIPT ?? `/Users/manhphan/dev/onehub-invest/scripts/zalo-watchdog.sh`;
-const CANH_VA = process.env.MAS3_CANH_DA_VA === "1"; // bật khi bộ canh đã vá được gộp
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CLI = join(HERE, "tien-kiem.mjs");
+const NOW = Date.parse("2026-12-02T03:00:00Z");
+const iso = (phutTruoc) => new Date(NOW - phutTruoc * 60_000).toISOString();
+const DEM = "754|1793328829957";
 
-function doc(f, ...args) {
-  try { return execFileSync(f, args, { encoding: "utf8" }); } catch { return ""; }
-}
-const sha = (p) => (existsSync(p) ? createHash("sha256").update(readFileSync(p)).digest("hex") : "(không)");
-
-// mốc đếm transcript_events để lệnh phán lùi (E8) dùng — ghi stdout ở cuối
-function demTranscript() {
-  // MỌI agent trong ~/.openclaw/agents (review 10/11: bản trước chỉ main + watcher; AC-7 đòi mọi agent)
-  const out = {};
-  const dir = `${OC}/agents`;
-  const ags = existsSync(dir) ? readdirSync(dir) : [];
-  for (const ag of ags) {
-    const db = `${dir}/${ag}/agent/openclaw-agent.sqlite`;
-    if (!existsSync(db)) continue;
-    const mode = existsSync(`${db}-wal`) || existsSync(`${db}-journal`) ? "mode=ro" : "immutable=1";
-    let r = "";
-    try { r = execFileSync("/usr/bin/sqlite3", [`file:${db}?${mode}`, "SELECT COUNT(*) || '|' || COALESCE(MAX(created_at),0) FROM transcript_events;"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); }
-    catch { r = "(lỗi đọc)"; }
-    out[ag] = r || "(lỗi đọc)";
-  }
-  return out;
-}
-
-test("E7 tiền kiểm trước khởi động lại gateway (8 điều kiện)", () => {
-  const loi = [];
-  const inRa = (ok, ten, chiTiet = "") => {
-    console.log(`${ok ? "ok  " : "ĐỎ  "} E7 ${ten}${chiTiet ? " — " + chiTiet : ""}`);
-    if (!ok) loi.push(ten);
+// cây fixture «đúng»: mọi điều kiện xanh
+function dung() {
+  const g = mkdtempSync(join(tmpdir(), "mas3-e7-"));
+  const oc = join(g, "oc");
+  // (1) openclaw giả: valid khi cấu hình không chứa «HONG»
+  mkdirSync(join(oc, "bin"), { recursive: true });
+  writeFileSync(join(oc, "openclaw.json"), JSON.stringify({ channels: { zalouser: { requireMention: true } } }));
+  writeFileSync(join(oc, "bin/openclaw"), '#!/bin/bash\nif grep -q HONG "$OPENCLAW_CONFIG_PATH"; then echo \'{"valid":false}\'; else echo \'{"valid":true}\'; fi\n');
+  chmodSync(join(oc, "bin/openclaw"), 0o755);
+  // (2) monitor đang cài có marker; (6) dist gốc = dist đang chạy
+  const setup = join(oc, "extensions/zalouser/dist/.setup");
+  mkdirSync(setup, { recursive: true });
+  writeFileSync(join(setup, "monitor-abc.mjs"), "const pluginHooks = 1; const SuppressMessageReceivedHooks = true;\n");
+  writeFileSync(join(oc, "extensions/zalouser/dist/index.mjs"), "export {};\n");
+  const distGoc = join(g, "dist-goc");
+  cpSync(join(oc, "extensions/zalouser/dist"), distGoc, { recursive: true });
+  // (3) bộ canh đã vá + lần chạy gần nhất 3′ trước đạt
+  writeFileSync(join(g, "watchdog.sh"), "l4d_read_db() { sqlite3 \"SELECT COUNT(*) FROM transcript_events\"; }\n");
+  writeFileSync(join(g, "watchdog.log"), `${iso(8)} ok — L1..L6\n${iso(3)} ok — L1..L6\n`);
+  // (5) nguồn extension sạch + bản vá chỉ thêm albumMeta
+  mkdirSync(join(g, "src/extensions/zalouser/src"), { recursive: true });
+  writeFileSync(join(g, "src/extensions/zalouser/src/monitor.ts"), "export function monitor() { return 1; }\n");
+  writeFileSync(join(g, "src/extensions/zalouser/src/send.ts"), "export function sendMessage() {}\n");
+  writeFileSync(join(g, "patch.patch"), "--- a/x\n+++ b/x\n@@\n+  const albumMeta = extractAlbumMeta(params);\n");
+  // (7) log gateway 60′ không lượt agent
+  writeFileSync(join(g, "gateway.log"), `${iso(30)} [gateway] startup phase: runtime.early starting provider\n`);
+  // (8) agent sqlite + sqlite3 giả trả số đếm trong tệp đếm
+  mkdirSync(join(oc, "agents/main/agent"), { recursive: true });
+  writeFileSync(join(oc, "agents/main/agent/openclaw-agent.sqlite"), "");
+  writeFileSync(join(g, "dem.txt"), DEM);
+  writeFileSync(join(g, "sqlite3"), `#!/bin/bash\ncat "${join(g, "dem.txt")}"\n`);
+  chmodSync(join(g, "sqlite3"), 0o755);
+  const env = {
+    MAS3_OC_DIR: oc, MAS3_SRC: join(g, "src"), MAS3_WD_SCRIPT: join(g, "watchdog.sh"), MAS3_WD_LOG: join(g, "watchdog.log"),
+    MAS3_GW_LOG: join(g, "gateway.log"), MAS3_DIST_GOC: distGoc, MAS3_PATCH: join(g, "patch.patch"), MAS3_SQLITE: join(g, "sqlite3"),
+    MAS3_NOW: String(NOW), MAS3_TR_MOC: JSON.stringify({ main: DEM }),
+    MAS3_CFG_SHA: createHash("sha256").update(readFileSync(join(oc, "openclaw.json"))).digest("hex"),
   };
+  return { g, oc, env };
+}
 
-  // (1) openclaw config validate trên BẢN CHÉP cấu hình thật (không đụng bản thật). Bản chép nằm trong thư mục tạm riêng
-  //     quyền 0700, tệp 0600, xoá ngay sau khi validate (review 10/11: bản trước để lại /tmp/…json quyền 0644).
-  const tmpDir = mkdtempSync(join(tmpdir(), "mas3-tien-kiem-"));
-  try {
-    const tmp = join(tmpDir, "openclaw.json");
-    writeFileSync(tmp, readFileSync(`${OC}/openclaw.json`, "utf8"), { mode: 0o600 });
-    const r = execFileSync(`${OC}/bin/openclaw`, ["config", "validate", "--json"], { encoding: "utf8", env: { ...process.env, OPENCLAW_CONFIG_PATH: tmp }, stdio: ["ignore", "pipe", "ignore"] });
-    inRa(JSON.parse(r).valid === true, "1. validate bản chép cấu hình thật");
-  } catch (e) { inRa(false, "1. validate bản chép cấu hình thật", String(e.message).slice(0, 80)); }
-  finally { rmSync(tmpDir, { recursive: true, force: true }); }
+function chay(env) {
+  const e = { PATH: "/usr/bin:/bin", HOME: "/nonexistent-e7", ...env };
+  try { return { rc: 0, out: execFileSync(process.execPath, [CLI], { encoding: "utf8", env: e, stdio: ["ignore", "pipe", "pipe"] }) }; }
+  catch (err) { return { rc: err.status ?? 1, out: String(err.stdout) }; }
+}
+const doCa = (out) => out.split("\n").filter((l) => l.startsWith("ĐỎ")).map((l) => l.match(/E7 (\d)\./)?.[1]);
 
-  // (2) marker bộ canh trong monitor ĐANG CHẠY
-  const monDangChay = existsSync(`${OC}/extensions/zalouser/dist/.setup`)
-    ? (doc("/bin/ls", `${OC}/extensions/zalouser/dist/.setup/`).split("\n").find((f) => f.startsWith("monitor-")) ?? "")
-    : "";
-  const noiMon = monDangChay ? readFileSync(`${OC}/extensions/zalouser/dist/.setup/${monDangChay}`, "utf8") : "";
-  inRa(monDangChay && noiMon.includes("pluginHooks") && noiMon.includes("SuppressMessageReceivedHooks"),
-    "2. marker bộ canh trong monitor đang chạy", monDangChay || "không thấy monitor");
+test("E7: bản đúng qua tiền kiểm (thoát 0, 8/8 xanh, in mốc cho phán lùi)", () => {
+  const { rc, out } = chay(dung().env);
+  assert.equal(rc, 0, out);
+  assert.deepEqual(doCa(out), [], out);
+  assert.match(out, /E7_MOC_TRANSCRIPT=\{"main":"754\|1793328829957"\}/);
+  assert.match(out, /E7_MOC_CFG_SHA=[0-9a-f]{64}/);
+  assert.doesNotMatch(out, /KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI/);
+});
 
-  // (3) script bộ canh launchd đang chạy là BẢN ĐÃ VÁ đếm transcript_events
-  //     + lần chạy gần nhất ≤10′ đạt
-  const wdNoiDung = existsSync(WD_SCRIPT) ? readFileSync(WD_SCRIPT, "utf8") : "";
-  const daVa = wdNoiDung.includes("l4d_read_db") && wdNoiDung.includes(".first-done");
-  let chayGanNhat = "";
-  if (existsSync(WD_THAT)) {
-    const dong = readFileSync(WD_THAT, "utf8").trim().split("\n");
-    chayGanNhat = dong[dong.length - 1] ?? "";
-  }
-  const m = chayGanNhat.match(/^(\S+)/);
-  const tuoiPhut = m ? (Date.now() - Date.parse(m[1])) / 60000 : 1e9;
-  if (!CANH_VA) {
-    // CHƯA gộp: kiểm này PHẢI ĐỎ đúng chỗ (thiết kế hợp đồng) — vẫn chạy 2 nửa
-    inRa(false, "3. bộ canh đã vá đang chạy + tick ≤10′", `chưa gộp (script có L4d: ${daVa}; tick ${Math.round(tuoiPhut)}′ trước) — điều kiện của hợp đồng, đỏ cho tới khi gộp`);
-  } else {
-    inRa(daVa && chayGanNhat.includes("ok —") && tuoiPhut <= 10, "3. bộ canh đã vá đang chạy + tick ≤10′",
-      `L4d=${daVa} · tick ${Math.round(tuoiPhut)}′ · ${chayGanNhat.slice(0, 40)}`);
-  }
+// mỗi ca: [tên, điều kiện phải đỏ, hàm làm hỏng cây]
+const CA = [
+  // cấu hình hỏng ghi lại mốc băm cho khớp — để chỉ validate đỏ, không lẫn với điều kiện 4
+  ["validate đỏ", "1", (f) => { writeFileSync(join(f.oc, "openclaw.json"), JSON.stringify({ HONG: 1 })); f.env.MAS3_CFG_SHA = createHash("sha256").update(readFileSync(join(f.oc, "openclaw.json"))).digest("hex"); }],
+  // dist gốc cũng thiếu marker (bản chưa vá khớp dist đang chạy) — để chỉ điều kiện 2 đỏ
+  ["thiếu marker bộ canh trong monitor", "2", (f) => { for (const d of [join(f.oc, "extensions/zalouser/dist"), f.env.MAS3_DIST_GOC]) writeFileSync(join(d, ".setup/monitor-abc.mjs"), "const pluginHooks = 1;\n"); }],
+  ["bộ canh chưa vá (không đếm transcript_events)", "3", (f) => writeFileSync(f.env.MAS3_WD_SCRIPT, "check_timing_lines() { grep agent-turn-timing; }\n")],
+  ["bộ canh: lần chạy gần nhất không đạt", "3", (f) => appendFileSync(f.env.MAS3_WD_LOG, `${iso(1)} KILL: L4b marker hỏng\n`)],
+  ["bộ canh: lần chạy gần nhất quá 10′", "3", (f) => writeFileSync(f.env.MAS3_WD_LOG, `${iso(25)} ok — L1..L6\n`)],
+  ["cấu hình đổi băm", "4", (f) => { f.env.MAS3_CFG_SHA = "0".repeat(64); }],
+  ["mã có lấy tin cũ", "5", (f) => writeFileSync(join(f.env.MAS3_SRC, "extensions/zalouser/src/monitor.ts"), "api.requestOldMessages(threadId);\n")],
+  ["bản vá thêm đường gửi mới", "5", (f) => appendFileSync(f.env.MAS3_PATCH, "+  await sendGroupText(threadId, body);\n")],
+  ["build chưa vá lệch dist đang chạy", "6", (f) => writeFileSync(join(f.env.MAS3_DIST_GOC, "index.mjs"), "export const khac = 1;\n")],
+  ["có phiên agent dở (lượt agent trong 60′)", "7", (f) => appendFileSync(f.env.MAS3_GW_LOG, `${iso(12)} [agent] auto-reply/agent-turn-timing total=12000ms\n`)],
+  ["transcript_events tăng trong 60′", "8", (f) => writeFileSync(join(f.g, "dem.txt"), "755|1793328829999")],
+  ["thiếu mốc 60′", "8", (f) => { delete f.env.MAS3_TR_MOC; }],
+];
 
-  // (4) băm cấu hình OpenClaw không đổi so mốc (env MAS3_CFG_SHA; không có = ghi mốc mới)
-  const bamHienTai = sha(`${OC}/openclaw.json`);
-  const bamMoc = process.env.MAS3_CFG_SHA;
-  // thiếu mốc = CHƯA kiểm được → ĐỎ (review 10/11: bản trước cho «ok»). Lần đầu đọc E7_MOC_CFG_SHA in cuối, chạy lại với MAS3_CFG_SHA.
-  inRa(Boolean(bamMoc) && bamMoc === bamHienTai, "4. băm cấu hình OpenClaw không đổi", bamMoc ? (bamMoc === bamHienTai ? "" : "băm đã đổi") : "chưa có mốc — chạy lại với MAS3_CFG_SHA=<E7_MOC_CFG_SHA>");
-
-  // (5) mã mới (src extension trên nhánh vá) không có requestOldMessages/old_messages/đường gửi mới
-  const srcFiles = ["src/monitor.ts", "src/zalo-js.ts", "src/types.ts", "src/channel.runtime.ts", "src/send.ts"]
-    .map((f) => `${SRC}/extensions/zalouser/${f}`).filter(existsSync);
-  const noiDung = srcFiles.map((f) => readFileSync(f, "utf8")).join("\n");
-  const khongLayTinCu = !noiDung.includes("requestOldMessages") && !noiDung.includes("old_messages");
-  // đường gửi mới: hàm gửi của extension giữ nguyên khuôn — kiểm diff vùng send*
-  const khongDuongGuiMoi = srcFiles.filter((f) => f.endsWith("send.ts")).every((f) => {
-    const s = readFileSync(f, "utf8");
-    return s.includes("sendMessage") === s.includes("sendZalo"); // không thêm hàm gửi lạ
+for (const [ten, dieu, hong] of CA) {
+  test(`E7 ca hỏng «${ten}» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện ${dieu}`, () => {
+    const f = dung();
+    hong(f);
+    const { rc, out } = chay(f.env);
+    assert.notEqual(rc, 0, out);
+    assert.match(out, /KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI GATEWAY/, out);
+    assert.deepEqual(doCa(out), [dieu], `chỉ điều kiện ${dieu} được đỏ:\n${out}`);
   });
-  // không đọc được tệp nguồn nào = CHƯA kiểm được → ĐỎ
-  inRa(srcFiles.length > 0 && khongLayTinCu && khongDuongGuiMoi, "5. mã mới không có lấy-tin-cũ / đường gửi mới", srcFiles.length ? "" : `không thấy mã nguồn extension ở ${SRC}`);
+}
 
-  // (6) bản build CHƯA vá khớp dist ĐANG CHẠY: build 568ed825b (bản sạch) diff
-  //     dist đang chạy phải rỗng — chứng minh dist chạy = base + chỉ .patch của ta
-  const distChay = `${OC}/extensions/zalouser/dist`;
-  const distGoc = `${SRC}/dist/extensions/zalouser`; // dist build từ 568ed825b sạch (bo-canh đã build sẵn ở ~/dev/openclaw/dist? — nếu không có, bỏ qua an toàn)
-  const khop = !existsSync(distGoc) ? false : (() => {
-    try {
-      return execFileSync("/usr/bin/diff", ["-r", "-q", distGoc, distChay], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }) === "";
-    } catch { return false; }
-  })();
-  // không có dist gốc để so = CHƯA kiểm được → ĐỎ (review 10/11: bản trước cho «ok»)
-  inRa(khop, "6. build chưa vá khớp dist đang chạy", existsSync(distGoc) ? "" : `không có dist gốc ở ${distGoc} — build bản chưa vá trước`);
-
-  // (7) không phiên agent dở: transcript không đổi trong 60′ (so mốc env MAS3_TR_MOC; không có mốc = ghi)
-  const dem = demTranscript();
-  const mocTr = process.env.MAS3_TR_MOC;
-  // thiếu mốc 60′ = CHƯA kiểm được → ĐỎ. Lần đầu đọc E7_MOC_TRANSCRIPT, đợi 60′, chạy lại với MAS3_TR_MOC.
-  const khongLuuMoI = Boolean(mocTr) && mocTr === JSON.stringify(dem);
-  inRa(khongLuuMoI, "7. không phiên agent dở (transcript_events bằng mốc 60′)", mocTr ? JSON.stringify(dem) : "chưa có mốc 60′ — chạy lại sau 60′ với MAS3_TR_MOC=<E7_MOC_TRANSCRIPT>");
-
-  // (8) mốc đếm đã ghi để phán lùi dùng
-  inRa(Object.keys(dem).length > 0 && Object.values(dem).every((v) => /^\d+\|\d+$/.test(v)), "8. mốc đếm transcript_events ghi được", JSON.stringify(dem));
-
-  console.log(`E7_MOC_TRANSCRIPT=${JSON.stringify(dem)}`);
-  console.log(`E7_MOC_CFG_SHA=${bamHienTai}`);
-  if (loi.length) {
-    console.error(`\nE7 TIỀN KIỂM THẤT BẠI (${loi.length}/8 đỏ): ${loi.join(" · ")}`);
-    console.error("→ KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI GATEWAY cho tới khi mọi điều kiện xanh.");
-    assert.fail(`tiền kiểm đỏ: ${loi.join(" · ")}`);
-  }
-  console.log("\nE7 ĐẠT — đủ điều kiện tiến hành theo hồ sơ (sau khi bộ canh đã vá được gộp).");
+test("E7: phủ đủ tám điều kiện của AC-7 bằng ca hỏng", () => {
+  assert.deepEqual([...new Set(CA.map((c) => c[1]))].sort(), ["1", "2", "3", "4", "5", "6", "7", "8"]);
 });

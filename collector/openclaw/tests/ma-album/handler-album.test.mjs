@@ -12,7 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../../../..");                        // gốc kho (worktree)
@@ -52,7 +52,16 @@ function startApiGia() {
   return new Promise((res) => srv.listen(0, "127.0.0.1", () => res({ srv, nhan, port: srv.address().port })));
 }
 
-async function chayHandler(ev) {
+// Handler TRƯỚC vá = bản ở điểm rẽ nhánh với main (S4 vòng 1: «giống hệt bản trước vá» phải so với bản trước vá thật, không chỉ
+// kiểm vắng khoá). Chép ra tệp tạm — handler không import tương đối.
+const BASE = execFileSync("git", ["-C", REPO, "merge-base", "HEAD", "origin/main"], { encoding: "utf8" }).trim();
+const HANDLER_TRUOC = join(mkdtempSync(join(tmpdir(), "e3-truoc-")), "handler.js");
+writeFileSync(HANDLER_TRUOC, execFileSync("git", ["-C", REPO, "show", `${BASE}:collector/openclaw/handler.js`], { encoding: "utf8" }));
+// Bỏ trường đổi theo lần chạy (giờ chấm) để so hai body.
+const chuan = (body) => { const b = structuredClone(body); for (const m of b.messages ?? []) if (m.kev) delete m.kev.at; return b; };
+const bodyCua = (r) => { const p = r.nhan.find((x) => x.url.includes("agent-report")); assert.ok(p, `handler phải POST agent-report (log=${r.log.slice(0, 160)})`); return JSON.parse(p.body); };
+
+async function chayHandler(ev, handler = HANDLER) {
   const S = mkdtempSync(join(tmpdir(), "e3-home-"));
   mkdirSync(join(S, ".openclaw/credentials"), { recursive: true });
   mkdirSync(join(S, ".openclaw/logs"), { recursive: true });
@@ -65,7 +74,7 @@ async function chayHandler(ev) {
   // cùng tiến trình) không respond được → handler timeout 8s vào spool oan
   // (bẫy đã trả giá khi viết ca).
   const r = await new Promise((resolve) => {
-    const c = spawn(process.execPath, [RUNNER, HANDLER, evF], {
+    const c = spawn(process.execPath, [RUNNER, handler, evF], {
       env: {
         ...process.env,
         HOME: S,
@@ -90,29 +99,29 @@ async function chayHandler(ev) {
   return { nhan, log, spool, rc: r.status, err: (r.stderr || "").slice(0, 300) };
 }
 
-test("E3a: đầu ra E2 (internal thật) → handler thật + API giả: body CÓ albumMeta, mục KHÔNG thành ảnh", async () => {
+test("E3a: đầu ra E2 (internal thật) → handler thật + API giả: body CÓ albumMeta, mục KHÔNG thành ảnh (media y hệt bản trước vá)", async () => {
   const ev = toInternal(canonicalAlbum);
-  const { nhan, log } = await chayHandler(ev);
-  const post = nhan.find((x) => x.url.includes("agent-report"));
-  assert.ok(post, `handler phải POST agent-report (spool/log="${log.slice(0, 200)}")`);
-  const body = JSON.parse(post.body);
-  const msg = body.messages[0];
+  const moi = await chayHandler(ev);
+  const truoc = await chayHandler(ev, HANDLER_TRUOC);
+  const msg = bodyCua(moi).messages[0];
   assert.deepEqual(msg.albumMeta, ALBUM_META, "body gửi đi giữ albumMeta nguyên vẹn (cấp message)");
-  // mục albumMeta KHÔNG lọt vào media ảnh: mọi mục media đều có url (ảnh từ
-  // text), không mục nào mang albumMeta
-  assert.ok(msg.media.every((m) => !m.albumMeta), "mục albumMeta KHÔNG thành ảnh trong media");
-  assert.ok(log.includes("post 202"), "log ghi 'post 202' như khuôn cũ");
+  // Quan hệ: bỏ khoá albumMeta thì body mới phải y hệt body của bản trước vá trên CÙNG sự kiện — nếu mục albumMeta bị tính
+  // thành ảnh (media dài thêm, đổi số ảnh) hay đổi bất cứ trường nào khác thì đỏ.
+  const { albumMeta: _bo, ...conLai } = msg;
+  assert.deepEqual(chuan({ messages: [conLai] }), chuan({ messages: [bodyCua(truoc).messages[0]] }), "ngoài albumMeta, body phải y hệt bản trước vá");
+  assert.ok(moi.log.includes("post 202"), "log ghi 'post 202' như khuôn cũ");
 });
 
-test("E3b: sự kiện KHÔNG albumMeta → body không sinh media (giống hệt bản trước vá)", async () => {
+test("E3b: sự kiện KHÔNG albumMeta → body giống hệt bản trước vá (so với handler trước vá trên cùng sự kiện)", async () => {
   const c = { ...canonicalAlbum, messageId: `k-${Date.now()}` };
   delete c.media;
-  const { nhan } = await chayHandler(toInternal(c));
-  const post = nhan.find((x) => x.url.includes("agent-report"));
-  assert.ok(post, "handler vẫn POST");
-  const msg = JSON.parse(post.body).messages[0];
-  assert.equal("albumMeta" in msg, false, "không albumMeta → body KHÔNG có khoá albumMeta (giống hệt bản trước vá — review 10/11)");
-  assert.ok(msg.media.every((m) => !m.albumMeta), "media không mang albumMeta");
+  const ev = toInternal(c);
+  const moi = bodyCua(await chayHandler(ev));
+  const truoc = bodyCua(await chayHandler(ev, HANDLER_TRUOC));
+  assert.deepEqual(chuan(moi), chuan(truoc), "body khác bản trước vá");
+  // ảnh thường (mediaPath) cũng phải y hệt bản trước vá
+  const evAnh = toInternal({ ...c, media: [{ mediaPath: "/tmp/anh-thu.jpg", mediaType: "image/jpeg" }] });
+  assert.deepEqual(chuan(bodyCua(await chayHandler(evAnh))), chuan(bodyCua(await chayHandler(evAnh, HANDLER_TRUOC))), "tin ảnh thường khác bản trước vá");
 });
 
 test("E3c: ev.media KHÔNG mảng / albumMeta SAI KIỂU → tin KHÔNG MẤT, không dbg-media", async () => {

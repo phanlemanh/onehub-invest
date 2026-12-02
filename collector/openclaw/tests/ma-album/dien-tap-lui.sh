@@ -30,24 +30,45 @@ cat > "$T/home/.openclaw/openclaw.json" <<'EOF'
 { "bindings": [], "channels": {} }
 EOF
 
-# — cài bản mới vào chỗ thử: dist build + handler + plugin.json —
+# — chỗ cài thử: node_modules dựng bằng link tuyệt đối tới runtime phát hành (openclaw) + gói nguồn; cài thật giữ node_modules
+#   ngoài, chỉ thay dist (runbook) —
 CHO="$T/home/.openclaw/extensions/zalouser"
-mkdir -p "$CHO"
-cp -R "$SRC/extensions/zalouser/dist" "$CHO/dist"
-cp "$SRC/extensions/zalouser/openclaw.plugin.json" "$CHO/" 2>/dev/null || true
-# node_modules của extension chứa symlink tương đối — dựng lại bằng link
-# tuyệt đối tới runtime phát hành (openclaw) + các gói từ nguồn
-mkdir -p "$CHO/node_modules"
+HOOK="$T/home/.openclaw/hooks/oneinvest-zalo-pipe"
+mkdir -p "$CHO/node_modules" "$HOOK"
 ln -sfn "$RUNTIME/lib/node_modules/openclaw" "$CHO/node_modules/openclaw"
 for pkg in zod typebox zca-js; do
   [ -e "$SRC/extensions/zalouser/node_modules/$pkg" ] && ln -sfn "$SRC/extensions/zalouser/node_modules/$pkg" "$CHO/node_modules/$pkg"
 done
-mkdir -p "$T/home/.openclaw/hooks/oneinvest-zalo-pipe"
-cp "$HERE/handler.js" "$T/home/.openclaw/hooks/oneinvest-zalo-pipe/handler.js"
 
-# — SAO LƯU (để khôi phục + diff) —
-cp -R "$CHO" "$T/sao-luu-extension"
-cp "$T/home/.openclaw/hooks/oneinvest-zalo-pipe/handler.js" "$T/sao-luu-handler.js"
+# — BẢN CŨ (đang cài trước lượt): handler trước vá thật (điểm rẽ nhánh với main) + dist, plugin.json mang dấu «bản cũ» —
+#   (S4 vòng 1: sao lưu phải chụp TRƯỚC khi cài bản mới; bản trước chụp sau khi cài nên diff so bản mới với chính nó.)
+#   Không đọc dist đang chạy trên máy thật: dist cũ giả lập bằng bản mới + một tệp dấu và monitor có dòng dấu.
+REPO="$(cd "$HERE/../.." && pwd)"
+BASE=$(git -C "$REPO" merge-base HEAD origin/main) || fail "không tìm được điểm rẽ nhánh với main"
+cp -R "$SRC/extensions/zalouser/dist" "$CHO/dist"
+echo "ban-cu $BASE" > "$CHO/dist/.ban-cu"
+for f in "$CHO"/dist/.setup/monitor-*.mjs; do echo "// ban-cu" >> "$f"; done
+node -e "const f=process.argv[1];const j=JSON.parse(require('fs').readFileSync(f,'utf8'));j.banCu=true;require('fs').writeFileSync(f,JSON.stringify(j,null,2))" \
+  "$(cp "$SRC/extensions/zalouser/openclaw.plugin.json" "$CHO/openclaw.plugin.json" && echo "$CHO/openclaw.plugin.json")" || fail "không dựng được plugin.json bản cũ"
+git -C "$REPO" show "$BASE:collector/openclaw/handler.js" > "$HOOK/handler.js" || fail "không lấy được handler trước vá"
+
+# — SAO LƯU bản cũ TRƯỚC khi cài (đúng thứ tự runbook: sao lưu dist, openclaw.plugin.json, handler) —
+SL="$T/sao-luu"
+mkdir -p "$SL"
+cp -R "$CHO/dist" "$SL/dist"
+cp "$CHO/openclaw.plugin.json" "$SL/openclaw.plugin.json"
+cp "$HOOK/handler.js" "$SL/handler.js"
+
+# — CÀI BẢN MỚI: thay cả dist, plugin.json, handler —
+rm -rf "$CHO/dist"
+cp -R "$SRC/extensions/zalouser/dist" "$CHO/dist"
+cp "$SRC/extensions/zalouser/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
+cp "$HERE/handler.js" "$HOOK/handler.js"
+# đối chứng dương: bản mới PHẢI khác sao lưu ở cả ba phần — không thì phép diff sau khôi phục không phân biệt được gì
+diff -rq "$CHO/dist" "$SL/dist" >/dev/null && fail "phép đo mù: dist mới giống hệt sao lưu"
+cmp -s "$HOOK/handler.js" "$SL/handler.js" && fail "phép đo mù: handler mới giống hệt sao lưu"
+cmp -s "$CHO/openclaw.plugin.json" "$SL/openclaw.plugin.json" && fail "phép đo mù: plugin.json mới giống hệt sao lưu"
+echo "ok   E9 đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json"
 
 chay() { # $1 = nhãn
   env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
@@ -75,20 +96,28 @@ echo "ok   E9 lần 1 (cài bản mới): qua startup phases"
 OPENCLAW_CONFIG_PATH="$T/home/.openclaw/openclaw.json" "$HOME/.openclaw/bin/openclaw" config validate >/dev/null 2>&1 || fail "validate trên cấu hình thử đỏ"
 echo "ok   E9 validate đạt (HOME thử)"
 
-# monitor mới import động được từ chỗ cài thử
-node -e "import('file://$CHO/dist/.setup/' + require('fs').readdirSync('$CHO/dist/.setup').find(f=>f.startsWith('monitor-'))).then(()=>console.log('ok')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
+# monitor mới import động được từ chỗ cài thử — đúng tệp có albumMeta
+MON=$(ls "$CHO/dist/.setup/" | grep '^monitor-.*\.mjs$' | head -1)
+grep -q albumMeta "$CHO/dist/.setup/$MON" || fail "monitor ở chỗ thử không phải bản mới (thiếu albumMeta)"
+node -e "import('file://$CHO/dist/.setup/$MON').then(()=>console.log('import ok $MON')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
   || fail "monitor mới không import động được"
 echo "ok   E9 monitor mới import động"
+BAT_LUI=$(date +%s)
 
-# — KHÔI PHỤC: đặt lại bản sao lưu —
-rm -rf "$CHO"
-cp -R "$T/sao-luu-extension" "$CHO"
-cp "$T/sao-luu-handler.js" "$T/home/.openclaw/hooks/oneinvest-zalo-pipe/handler.js"
+# — KHÔI PHỤC: đặt lại bản sao lưu (dist, plugin.json, handler) —
+rm -rf "$CHO/dist"
+cp -R "$SL/dist" "$CHO/dist"
+cp "$SL/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
+cp "$SL/handler.js" "$HOOK/handler.js"
 chay lan-2 || fail "gateway thử lần 2 (sau khôi phục) không qua startup phases"
+LUI=$(( $(date +%s) - BAT_LUI ))   # thời gian lùi = từ lúc bắt đầu khôi phục tới khi gateway thử qua startup phases lần 2
 echo "ok   E9 lần 2 (sau khôi phục): qua startup phases"
 
-diff -r "$CHO" "$T/sao-luu-extension" >/dev/null || fail "diff -r sau khôi phục không rỗng"
-echo "ok   E9 diff -r rỗng sau khôi phục"
+diff -r "$CHO/dist" "$SL/dist" >/dev/null || fail "diff -r dist sau khôi phục không rỗng"
+diff "$HOOK/handler.js" "$SL/handler.js" >/dev/null || fail "diff handler sau khôi phục không rỗng"
+diff "$CHO/openclaw.plugin.json" "$SL/openclaw.plugin.json" >/dev/null || fail "diff openclaw.plugin.json sau khôi phục không rỗng"
+grep -q "ban-cu" "$CHO/dist/.ban-cu" 2>/dev/null || fail "sau khôi phục không về bản cũ"
+echo "ok   E9 diff -r rỗng sau khôi phục (dist, handler, openclaw.plugin.json) — đã về bản cũ"
 
 # — máy THẬT không đổi —
 PID_SAU=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
@@ -103,6 +132,5 @@ echo "ok   E9 máy thật không đổi (PID $PID_SAU · log gateway +$((LEN_GW_
 find "$T/home" -iname "*credential*" -o -iname "*.key" 2>/dev/null | grep -q . && fail "thư mục thử có khoá phiên"
 echo "ok   E9 thư mục thử không có khoá phiên"
 
-LUI=$(( $(date +%s) - BAT ))
 echo "{\"thoi_gian_lui_giay\": $LUI, \"khi\": \"$(date -Iseconds)\"}" > "$TRANG_THAI/dien-tap-lui.json"
 echo "E9 PASS — thời gian lùi ${LUI}s ghi $TRANG_THAI/dien-tap-lui.json"

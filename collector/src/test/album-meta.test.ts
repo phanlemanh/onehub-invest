@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 
 import { createAgentServer } from "../api/server.js";
-import { KENH_TIN_SCHEMA_VERSION } from "../core/storage.js";
+import { KENH_TIN_SCHEMA_VERSION, SNAPSHOT_SCHEMA_VERSION, SnapshotWriter } from "../core/storage.js";
 
 /**
  * ma-album-s03 (E4/AC-4): RawItem.meta.albumMeta giữ nguyên khi hợp lệ; sai
@@ -76,4 +76,18 @@ test("album-meta: không có albumMeta → item như cũ (meta không có khoá 
   const snap = await s.flush();
   const { out } = snapshotItems(root, snap!.snapshotId);
   assert.ok(!("albumMeta" in (out[0].meta ?? {})), "không sinh albumMeta");
+});
+
+test("album-meta: kênh KHÁC S03 (SnapshotWriter mặc định) giữ SNAPSHOT_SCHEMA_VERSION cũ, khác số của kênh S03", async () => {
+  // S4 vòng 1: AC-4 hứa hai phía — kênh S03 ghi số kế tiếp, kênh khác giữ số cũ; bản trước chỉ kiểm phía S03.
+  const root = fresh();
+  const w = new SnapshotWriter(root, "hanoi", "s06-thu");
+  await w.write([{ sourceId: "x1", payload: { text: "khác kênh" } } as unknown as Parameters<SnapshotWriter["write"]>[0][number]]);
+  const m = await w.finalize({ discovered: 1, captured: 1, failed: 0, methods: {} });
+  assert.equal(m.schemaVersion, SNAPSHOT_SCHEMA_VERSION, "kênh khác phải giữ SNAPSHOT_SCHEMA_VERSION");
+  assert.equal(m.schemaVersion, 4, "SNAPSHOT_SCHEMA_VERSION đổi theo bản vá album");
+  assert.notEqual(m.schemaVersion, KENH_TIN_SCHEMA_VERSION, "kênh khác không được nhận số của kênh S03");
+  // item ngoài kênh S03 không mang albumMeta dù RawItem có trường meta
+  const { out } = snapshotItems(root, m.snapshotId);
+  assert.ok(!("albumMeta" in (out[0].meta ?? {})), "kênh khác không sinh albumMeta");
 });
