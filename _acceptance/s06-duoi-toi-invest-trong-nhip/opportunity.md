@@ -3,10 +3,10 @@ schema_version: 1
 slug: s06-duoi-toi-invest-trong-nhip
 feature: Tin S06 vừa đăng hiện trên Invest trong một nhịp, không chờ hai lượt mỗi ngày
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:
-decided_by:
-decided_at:
+stage: decided              # discovery | decided | archived
+decision: build         # Mạnh gõ «Làm PL38» ở phiên P2 (Hỏi-1, Hỏi-2 theo khuyến nghị của phiếu chưa hỏi riêng)
+decided_by: Mạnh
+decided_at: 2026-12-02T23:01:04Z
 prototype:
   base_commit:
   disposition:
