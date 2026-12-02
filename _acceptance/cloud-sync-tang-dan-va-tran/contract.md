@@ -5,7 +5,7 @@ slug: cloud-sync-tang-dan-va-tran
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01T17:27:30Z
 design_doc: docs/superpowers/specs/2026-12-01-cloud-sync-tang-dan-va-tran-design.md

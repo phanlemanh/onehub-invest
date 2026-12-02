@@ -5,6 +5,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.ht10_test
+    long_running: 40
     expected: "exit 0; ca HT10-AC-1/* trong cụm PostGIS dùng một lần (bộ đồ thử HT47: DB lượt = máy thu, DB «cloud» nắn theo catalog ghim): lượt trọn rồi đổi đúng N dòng (thêm, sửa, cho nghỉ) → staging nhận đúng N dòng và đúng số khoá xoá, sau tráo băm theo khoá của mọi bảng FILL hai phía bằng nhau; lượt tăng dần thứ hai trên dữ liệu không đổi nạp 0 dòng. Chiều đỏ: bỏ dòng sửa khỏi tập đổi (đột biến so băm) thì ca «sửa» đỏ nêu bảng và khoá lệch"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs, db/migrations/*cloud_sync_ledger*]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -77,4 +78,12 @@ evals:
     cmd: config:executors.script.ht10_do_nhip
     expected: "exit 0; node --test scripts/do-nhip-cloud-sync.test.mjs trên đoạn log THẬT cắt từ pipeline/logs/cloud-sync.log (không soạn tay, như ca của TT1) cộng dòng kieu tang-dan sinh bằng runMain thật: số lượt, p50/p90 thời lượng và khoảng cách, SYNC FAIL theo pha khớp đếm grep độc lập; đoạn log hôm nay (lượt trọn ~37′ một lượt) → thoát 1 nêu p50 khoảng cách; đoạn lượt tăng dần cách 2′ → thoát 0. Đối chứng hai chiều trên cùng bộ đếm"
     paths: [scripts/do-nhip-cloud-sync.mjs, scripts/do-nhip-cloud-sync.test.mjs, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/lib/che-nguoi-ban.mjs, pipeline/lib/dong-json.mjs]
+    expected: "exit 0; nhánh đổi tệp pipeline trong vùng nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — lượt tăng dần, sổ băm và che JS không làm đỏ ca nào dùng dữ liệu thật. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (suite 49–59′ quá trần chờ 30′ của tác tử chấm)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
