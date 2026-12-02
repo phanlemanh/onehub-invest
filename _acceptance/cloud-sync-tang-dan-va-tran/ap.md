@@ -37,6 +37,16 @@ ghi sổ băm vào máy thu khi đã có 153.
    **Đo lượt thật đầu tiên trước khi để chạy tiếp**: đọc dòng `sync xong … kieu tang-dan` (thời lượng từng pha) và số `soGui` của
    `offer_registry_link`. Tới COMMIT ≤ 70 s thì để chạy. Trên 70 s, hay `SYNC FAIL [tran]` dù một lần, thì lùi bậc 3 ngay (mục Cách
    lùi) và báo GS kèm thời lượng từng pha; lượt quá trần lùi trọn trên cloud, dữ liệu cũ giữ nguyên.
+   Ngưỡng 70 s là lời Mạnh (gõ ở phiên M5.CG7, GS chuyển 03/12): «HT10: ngưỡng lùi 70 giây, đo lại lúc chồng cloud-sync».
+
+   **Việc phải làm sau khi bật: đo lại lúc chồng cloud-sync.** Làm trong ngày bật, trước bậc 4; chưa đo thì không sang bậc 4.
+   1. Xin s4. Chờ tới khi có lượt cloud-sync thật đang chạy (`pgrep -f 'node .*sync-cloud.mjs'` có kết quả và
+      `cloud-sync.log` đã in dòng mở lượt mà chưa có `sync xong` hay `SYNC FAIL`).
+   2. Trong lúc ấy chạy lệnh đo ở mục «Số chạy thử» (`probes/do-kho-may-thu.mjs`, chỉ đọc, không gọi cloud). Lượt cloud-sync
+      xong trước lượt đo thì bỏ số đó, đo lại. Lấy ba số chồng thật, ghi trung vị và lớn nhất, kèm tải máy.
+   3. Đọc lượt cloud-sync thật bị chồng: thời lượng từ mở lượt tới COMMIT.
+   4. Phép quyết: số ở bước 3 trên 70 s thì lùi bậc 3 ngay và báo GS. Cộng bước 2 với các pha nói chuyện với cloud của lượt thật
+      (stage, swap) mà trên 70 s thì cũng báo GS trước khi sang bậc 4. Không lấy được ba số chồng thật thì nói chưa đo được, không ước.
 
    Lượt kế in `kiểu lượt: tang-dan`; lượt đầu sau 03:00 giờ VN mỗi ngày tự chạy trọn để đối soát.
 
