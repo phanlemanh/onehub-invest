@@ -189,7 +189,15 @@ const MIG = ["044_nap_lai_khong_xoa", "045_phat_bieu_va_phan_xu", "059_thoi_gian
 const tepMig = (ten) => readFileSync(join(GOC, "db/migrations", `${ten}.sql`), "utf8");
 
 /** View như trước 070: bảng bản ghi không có cột nhãn, nên SELECT * không mang nó. */
-const viewCu = async (c, sc) => c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+// «View cũ» = view trước 070. Bốn cột bảng của 156 (CG12) ra đời sau 070/079 nên view thời đó không có — liệt cột tường minh bỏ
+// chúng, như lịch sử; SELECT * sẽ kéo chúng vào và câu view tường minh của 070 báo «cannot drop columns from view».
+const COT_SAU_156 = ["direction_faces", "furnished", "legal_status", "view"];
+const viewCu = async (c, sc) => {
+  const { rows } = await c.query(`SELECT attname FROM pg_attribute WHERE attrelid = $1::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum`,
+    [`${sc}.sale_offer_records`]);
+  const cot = rows.map((r) => r.attname).filter((x) => !COT_SAU_156.includes(x)).map((x) => `"${x}"`).join(", ");
+  return c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT ${cot} FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+};
 const coCot = async (c) => (await c.query(
   `SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = to_regclass('sale_offers') AND attname = 'seller_phone_inferred' AND NOT attisdropped`)).rows[0].n === 1;
 
