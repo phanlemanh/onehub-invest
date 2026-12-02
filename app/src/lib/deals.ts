@@ -359,20 +359,22 @@ export function demPhuDacDiem(rows: Record<string, unknown>[]): Record<TrucDacDi
 }
 
 /** Tab của một dòng đọc nhẹ, theo `thieuGi`, `tabCua` của danh sách — cùng hàm cho danh sách và số căn theo tab. */
-const tabCuaDong = (r: Record<string, unknown>, mayThu: boolean): TabDeal => tabCua({
-  suspect: r.suspect === true,
-  thieu: thieuGi({
-    propertyType: (r.property_type as string | null) ?? null,
-    areaM2: r.area_m2 === null ? null : Number(r.area_m2),
-    block: (r.block_raw as string | null) ?? null,
-    street: (r.street_raw as string | null) ?? null,
-    medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
-    rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
-    postTextFull: r.co_chu === true ? "co" : null,
-    sellerPhone: (r.seller_phone as string | null) ?? null,
-    images: r.co_anh === true ? [1] : [],
-  }, { xemNoiDung: true, mayThu }),
-});
+function tabCuaDong(r: Record<string, unknown>, mayThu: boolean): TabDeal {
+  return tabCua({
+    suspect: r.suspect === true,
+    thieu: thieuGi({
+      propertyType: (r.property_type as string | null) ?? null,
+      areaM2: r.area_m2 === null ? null : Number(r.area_m2),
+      block: (r.block_raw as string | null) ?? null,
+      street: (r.street_raw as string | null) ?? null,
+      medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
+      rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
+      postTextFull: r.co_chu === true ? "co" : null,
+      sellerPhone: (r.seller_phone as string | null) ?? null,
+      images: r.co_anh === true ? [1] : [],
+    }, { xemNoiDung: true, mayThu }),
+  });
+}
 
 /** Dòng của `dealsSoCanSql` → số căn theo ô, theo mã; mã không có dòng là 0. Hàm thuần. */
 export function gomSoCan(rows: Record<string, unknown>[]): Record<TrucDacDiem, Record<string, number>> {
@@ -541,10 +543,11 @@ export const SO_CAN_DU_AN = 300;
 const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.legal_status, ASSERTION_FIELD.view] as const;
 /** Điều kiện của từng ô lọc đặc điểm: MỘT nguồn cho danh sách (`dealsNheSql`) và cho số căn cạnh lựa chọn (`dealsSoCanSql`). */
 /** Có ảnh, có chữ bài của dòng `g` (hai đầu vào của `thieuGi`). */
-const coAnhChuSql = (cloud: boolean) => cloud ? { coAnh: "false", coChu: "false" } : {
-  coAnh: `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`,
-  coChu: `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`,
-};
+function coAnhChuSql(cloud: boolean): { coAnh: string; coChu: string } {
+  const coAnh = cloud ? "false" : `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`;
+  const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
+  return { coAnh, coChu };
+}
 /** Thứ tự chọn tin đại diện của một căn (dòng `l`): tin có hạng thật trước tin suy ra, thấy sau cùng trước. */
 const daiDienSql = (coSuyRa: boolean) => `${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id`;
 const DK_DAC_DIEM: Record<TrucDacDiem, string> = {
