@@ -50,5 +50,25 @@ if [ "$JOB_RC" -eq 75 ]; then
   echo "JOB WARN [doc-gop-hang-ngay] het-gio: bo buoc hom-kia $HOM_KIA con lai ${CON:-?}" >&2
   exit 75
 fi
-job_run doc-gop-hang-ngay hom-kia doc "$HOM_KIA"
+RC_KIA=0
+doc_kia() { doc "$1"; RC_KIA=$?; return "$RC_KIA"; }
+job_run doc-gop-hang-ngay hom-kia doc_kia "$HOM_KIA"
+
+# GT4 kiem-dinh-gop-trung: thước gom tuần (Haiku gom mù mẫu bản chữ, so với khoá gom) — SAU hai bước PL34, chỉ khi bước hôm kia
+# thoát 0, 1 hay 3 (hôm qua 4, 5, 75 đã thoát ở trên; hôm kia 4 hết tiền, 5 thiếu khoá, 75 hết giờ thì không gom). Lệnh tự bỏ qua
+# khi tuần ISO vừa xong đã có dòng, nên chỉ gọi model một lần mỗi tuần. Mã của bước gom KHÔNG vào mã thoát của tệp: hỏng thì in
+# `JOB WARN [doc-gop-hang-ngay] gom-mu-tuan ma <n>` (6 = đang có lượt khác, im). Chạy bằng node thật; test chỉ chạy bước này khi
+# khai node giả riêng DOC_GOP_GOM_NODE (node giả DOC_GOP_NODE của các test PL34 không làm bước này chạy).
+case "$RC_KIA" in
+  0|1|3) ;;
+  *) exit "$JOB_RC" ;;
+esac
+if [ -z "${DOC_GOP_NODE:-}" ] || [ -n "${DOC_GOP_GOM_NODE:-}" ]; then
+  GOM_NODE="${DOC_GOP_GOM_NODE:-node}"
+  (cd "$ROOT/agent" && "$GOM_NODE" ${ENV_FILE[@]+"${ENV_FILE[@]}"} --import tsx scripts/gom-mu-s03.ts)
+  RC_GOM=$?
+  if [ "$RC_GOM" -ne 0 ] && [ "$RC_GOM" -ne 6 ]; then
+    echo "JOB WARN [doc-gop-hang-ngay] gom-mu-tuan ma $RC_GOM" >&2
+  fi
+fi
 exit "$JOB_RC"
