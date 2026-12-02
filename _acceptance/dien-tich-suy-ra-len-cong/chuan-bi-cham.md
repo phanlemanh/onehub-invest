@@ -9,8 +9,8 @@ Căn cứ: main `b23448799`. Nhánh sau main đúng một commit (#650); #660 đ
 | #650 | LO-TRINH.html, PRODUCT-MAP.md | bản đồ máy sinh, sinh lại sau khi gộp; không chung tệp mã |
 | #660 | hai bản đồ trên, `_acceptance/config.yaml`, `scripts/suite-neu-doi.mjs` | hai bên thêm dòng, đã giải khi gộp main |
 
-HT10 (chưa gộp) cùng sửa `pipeline/sync-cloud.mjs`: hàng gộp sau phải giải xung đột và chạy lại E2, E2b, E11. Khi HT10 vào trước, bảng
-`offer_area_band` không có khoá chính trên cloud thì thành bảng tráo trọn riêng: cần xem tệp DDL trước.
+HT10 (chưa gộp) cùng sửa `pipeline/sync-cloud.mjs`: hàng gộp sau phải giải xung đột và chạy lại E2, E2b, E11. Tệp DDL
+khai `offer_id` là khoá chính, nên theo HT10 bảng `offer_area_band` đi đường tăng dần, không phải tráo trọn riêng.
 
 ## Điều kiện trước khi chạy
 
