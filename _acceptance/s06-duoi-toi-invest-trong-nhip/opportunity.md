@@ -54,11 +54,12 @@ Ngoài phạm vi: bật thêm vùng thu đuôi (làn thu, cần lời riêng); �
 | `pipeline/transform-zalo.mjs`, `pipeline/lib/transform-lo-nho*`, phần dưới ranh giới làn của `scripts/zalo-import-daily.sh` | TT3 (P4) | phần S03 |
 | `matchPhuong` trong `transform-zalo.mjs` | P4 giữ tệp; không đổi kết quả hàm mà không hỏi P2 | `transform-chotot.mjs` gọi hàm này |
 | Hàm chung: ghi tin, khoá tin (`offer-key`), `assert` | không bên nào sửa; cần thì hỏi bên kia trước | hai bên cùng dùng |
-| Lệnh đo «vào bảng nạp → thành tin», S03 và S06 | TT3 (P4) | PL38 dùng lại, không viết riêng |
+| Lệnh đo «vào bảng nạp → thành tin» | TT3 đo S03; PL38 tự đo S06 | P4 báo GS phán TT3 chỉ còn S03 |
 | `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 | PL38 không sửa; đã gỡ khỏi vùng PL38 (GS nhận 03/12) |
 | `scripts/thu-duoi-s06.sh` | làn thu (ZCode) | một dòng gọi, giao qua LL sau khi PL38 gộp |
 
-Đề xuất của P4, P2 trả lời 03/12; hai bên cùng ghi. Ngưỡng p90 ≤ 10 phút của TT3 cho S06 chuyển sang PL38 hay bỏ: chờ GS phán.
+Đề xuất của P4, P2 trả lời 03/12; hai bên cùng ghi. Ngưỡng p90 ≤ 10 phút của TT3 cho S06 chuyển sang PL38 hay bỏ: chờ GS phán
+(TT3 nay chỉ còn S03).
 
 ## Ngưỡng chết / ngưỡng UAT
 
