@@ -32,8 +32,10 @@ const NGAY_D1 = "2026-11-19";
 const LUC_D = "2026-11-18T05:00:00Z"; // 12:00 giờ VN ngày 18/11
 const LUC_D1 = "2026-11-19T05:00:00Z";
 const COT = ["offers_total", "project_linked", "building_linked", "project_ranked", "building_ranked"];
-// ON26: hai khoá mới stack_linked, unit_linked — dòng số mốc có tám khoá.
-const SAU_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
+// ON26: hai khoá mới stack_linked, unit_linked — cờ nhánh tắt thì dòng số mốc có tám khoá.
+const TAM_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
+// GT8: cờ nhánh bật (lượt làm tươi thật) thì thêm basket, ad — mười khoá.
+const MUOI_KHOA = [...TAM_KHOA, "ad", "basket"].sort();
 const BANG_LIKE = ["stg_zalo_posts", "stg_chotot_ads", "stg_abnb_listings", "listings", "areas", "property_offers", "enrichment_proposals"];
 
 /** Đột biến văn bản; khuôn lệch mã nguồn thì ném để phép đo không xanh oan. */
@@ -114,12 +116,13 @@ async function tin({ nguon = "S03", kind = "sale", duAn = false, cap, diem = 50,
   return id;
 }
 
-/** Lượt làm tươi thật trên kết nối riêng, ngày ghim qua `oneinvest.flow_now`. */
-async function lamTuoi({ sql = SQL600, luc = LUC_D, tenUngDung = "sm1-lam-tuoi" } = {}) {
+/** Lượt làm tươi thật trên kết nối riêng, ngày ghim qua `oneinvest.flow_now`. `co: false` = 600 chạy trần, cờ nhánh tắt. */
+async function lamTuoi({ sql = SQL600, luc = LUC_D, tenUngDung = "sm1-lam-tuoi", co = true } = {}) {
   const c = await noi(tenUngDung);
   try {
     await c.query(`SELECT set_config('oneinvest.flow_now', $1, false)`, [luc]);
-    await chayLamTuoi(c, sql);
+    if (co) await chayLamTuoi(c, sql);
+    else await c.query(sql);
   } finally {
     await c.end().catch(() => {});
   }
@@ -138,18 +141,18 @@ const lui = (ngay, n) => new Date(Date.parse(`${ngay}T00:00:00Z`) - n * 86400000
 
 // ---------- AC-1: dòng ghi, bảng chung, nhãn, không migration ----------
 
-async function kiemDongMoc(sql) {
+async function kiemDongMoc(sql, { co = true } = {}) {
   await donSach();
   await tin({ duAn: true, cap: "du_an" });
-  await lamTuoi({ sql });
+  await lamTuoi({ sql, co });
   const r = await dongMoc();
   assert.equal(r.length, 1, `${KIEM}: phải đúng một dòng, thấy ${r.length}`);
   assert.equal(r[0].entity, "S03", `${KIEM}: entity lệch`);
   assert.equal(r[0].status, "pass", `${KIEM}: status lệch`);
   const d = JSON.parse(r[0].detail);
-  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng tám khoá`);
+  assert.deepEqual(Object.keys(d).sort(), co ? MUOI_KHOA : TAM_KHOA, `${KIEM}: cờ nhánh ${co ? "bật: detail phải đúng mười" : "tắt: detail phải đúng tám"} khoá`);
   assert.equal(d.ngay, NGAY_D, `${KIEM}: ngay lệch`);
-  for (const k of COT) assert.equal(typeof d[k], "number", `${KIEM}: ${k} phải là số`);
+  for (const k of co ? [...COT, "basket", "ad"] : COT) assert.equal(typeof d[k], "number", `${KIEM}: ${k} phải là số`);
 }
 
 /** Đọc hàm của app qua tsx ở tiến trình con: pipeline không có bộ nạp TypeScript cho import không đuôi của dq-labels. */
@@ -177,12 +180,33 @@ function kiemNhan(nhan) {
   assert.equal(nhan.text, "Số mốc S03 theo ngày", `${KIEM}: nhãn lệch`);
 }
 
-test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng tám khoá", { timeout: 120_000 }, async () => {
-  await kiemDongMoc(SQL600);
+// Hai chiều của cờ nhánh; mỗi chiều một ca xanh và các đột biến thêm, bớt khoá trên cùng ô.
+const HAI_CO = [
+  { co: true, ten: "cờ nhánh bật", so: "mười" },
+  { co: false, ten: "cờ nhánh tắt", so: "tám" },
+];
+const THEM_KHOA = (s) => doi(s, `'ngay', (SELECT d FROM today)::text,`, `'ngay', (SELECT d FROM today)::text, 'khoa_la', 1,`);
+const BOT_KHOA = (s) => doi(s, `'stack_linked', count(*) FILTER (WHERE m.truc_khop),`, "");
+const BOT_AD = (s) => doi(s, /,\n\s+'ad', \(SELECT coalesce\(sum\(p\.ad\), 0\)[^\n]*?= \(SELECT d FROM today\)\)\) ELSE/, ") ELSE");
+const CO_LUON_BAT = (s) => doi(s, "|| CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(\n           -- GT8: bài rổ hàng",
+  "|| CASE WHEN true THEN jsonb_build_object(\n           -- GT8: bài rổ hàng");
+for (const { co, ten, so } of HAI_CO) {
+  const mau = new RegExp(`s03-moc-ngay: ${ten}: detail phải đúng ${so} khoá`);
+  test(`SM1-AC-1 ${ten}: lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng ${so} khoá`, { timeout: 120_000 }, async () => {
+    await kiemDongMoc(SQL600, { co });
+  });
+  test(`SM1-AC-1 ${ten}: đột biến thêm khoá lạ vào detail thì đỏ, thông điệp nêu s03-moc-ngay`, { timeout: 120_000 }, async () => {
+    await assert.rejects(() => kiemDongMoc(THEM_KHOA(SQL600), { co }), mau);
+  });
+  test(`SM1-AC-1 ${ten}: đột biến thiếu khoá stack_linked thì đỏ, thông điệp nêu s03-moc-ngay`, { timeout: 120_000 }, async () => {
+    await assert.rejects(() => kiemDongMoc(BOT_KHOA(SQL600), { co }), mau);
+  });
+}
+test("SM1-AC-1 cờ nhánh bật: đột biến thiếu khoá ad thì đỏ", { timeout: 120_000 }, async () => {
+  await assert.rejects(() => kiemDongMoc(BOT_AD(SQL600), { co: true }), /cờ nhánh bật: detail phải đúng mười khoá/);
 });
-test("SM1-AC-1 đột biến thêm khoá lạ vào detail thì đỏ, thông điệp nêu s03-moc-ngay", { timeout: 120_000 }, async () => {
-  const pha = doi(SQL600, `'ngay', (SELECT d FROM today)::text,`, `'ngay', (SELECT d FROM today)::text, 'khoa_la', 1,`);
-  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng tám khoá/);
+test("SM1-AC-1 cờ nhánh tắt: đột biến bỏ điều kiện cờ thì đỏ", { timeout: 120_000 }, async () => {
+  await assert.rejects(() => kiemDongMoc(CO_LUON_BAT(SQL600), { co: false }), /cờ nhánh tắt: detail phải đúng tám khoá/);
 });
 test("SM1-AC-1 bảng chung /ops/quality không hiện dòng số mốc", { timeout: 120_000 }, async () => {
   await kiemBangChung(docApp(TEP_NHAN, TEP_KIEM).sql);
