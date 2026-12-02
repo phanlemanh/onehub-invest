@@ -197,6 +197,10 @@ async function moiGioiBoDung(c, L) {
   return kq;
 }
 
+/** Bật công tắc S06 bằng mã THẬT: dòng công tắc là tiền đề của ca, không phải thứ được đo. Đột biến bỏ S06 khỏi NGUON_GOP cũng làm
+ * ghiCongTac của bản chép từ chối mã S06, nên nếu gọi bản chép thì ca đỏ ngay ở tiền đề, không tới phép kiểm cần đỏ (M5 03/12). */
+const batCongTacS06 = (c) => LIB_THAT.ghiCongTac(c, { bat: true, lyDo: LY_DO, nguon: ["S06"] });
+
 // ---- AC-1 (E1) ----
 async function caAC1(c, L) {
   await dungE1(c);
@@ -204,7 +208,7 @@ async function caAC1(c, L) {
   const ng = {};
   for (const m of E1) ng[m.tk] = { dang: await dang(c, m.tk), mang: await mang(c, m.so), vai: null };
   for (const m of E1) ng[m.tk].vai = await vaiCua(c, ng[m.tk].dang);
-  await L.ghiCongTac(c, { bat: true, lyDo: LY_DO, nguon: ["S06"] });
+  await batCongTacS06(c);
   const k1 = await L.dungNguoi(c, yen);
   let soAssert = 0;
   for (const m of E1) {
@@ -504,7 +508,7 @@ async function caAC7(c, L) {
   const n1Truoc = await soN1(c, { boQuaGop: true });
   const dlTruoc = await demDocLap(c);
   const moc = await mocSuKien(c);
-  await L.ghiCongTac(c, { bat: true, lyDo: LY_DO, nguon: ["S06"] });
+  await batCongTacS06(c);
   const k = await L.dungNguoi(c, yen);
   const gop = k.theo_nguon.S06?.gop ?? 0;
   const n1Sau = await soN1(c);
