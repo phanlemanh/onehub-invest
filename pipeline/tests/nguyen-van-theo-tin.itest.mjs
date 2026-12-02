@@ -1,5 +1,5 @@
 // nguyen-van-theo-tin.itest.mjs — PL37 E1–E3 trên DB của riêng lượt (bản chép máy thu + migration 159). Mỗi ca trong BEGIN … ROLLBACK.
-// Chạy: bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --test --test-concurrency=1 pipeline/tests/nguyen-van-theo-tin.itest.mjs
+// Chạy: bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/tests/nguyen-van-theo-tin.itest.mjs
 // Dòng đọc gộp dựng bằng bên ghi thật của agent (dongNhan + SQL_GHI_DOC, kiemTrich tính trich_ok); ô writer không tự sinh
 // (trich_ok trái với câu trích) cấy bằng jsonb_set sau khi ghi và ghi rõ trong tên ô.
 import { strict as assert } from "node:assert";
@@ -11,6 +11,8 @@ import pg from "pg";
 
 import { SQL_GHI_DOC } from "../../agent/src/enrich/doc-toan-bo.ts";
 import { dongNhan } from "../../agent/src/enrich/doc-gop-s03/chay.ts";
+import { pool as poolApp } from "../../app/src/lib/db.ts";
+import { dealsSql } from "../../app/src/lib/deals.ts";
 import { buocNguyenVan, docDauVao, tinhNguyenVan } from "../lib/nguyen-van-theo-tin-ghi.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
@@ -26,7 +28,7 @@ before(async () => {
   if (!(await c.query(`SELECT to_regclass('offer_registry_link') IS NOT NULL AS co`)).rows[0].co) await c.query(MIG("148_gan_tin_len_cloud.sql"));
   await c.query(MIG("159_nguyen_van_theo_tin.sql"));
 });
-after(async () => { await c?.end(); });
+after(async () => { await c?.end(); await poolApp.end().catch(() => {}); });
 async function ca(fn) { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } }
 
 /** Tin S03 căn hộ theo trạng thái gắn, đúng `n` bài có chữ trong stg (lấy chữ bài mới nhất). */
@@ -115,37 +117,62 @@ test("PL37-AC-2 tin hai bài: cùng toà một giá trị, hai toà NULL, một 
   }
 });
 
-test("PL37-AC-3 tin đã gắn nút giữ NULL, xung đột được điền; không bảng gắn, phát biểu, block_raw nào đổi", async () => {
-  const gan = await tinMau("gan");
+/** Tin S03 căn hộ theo trạng thái và mức gắn của offer_building, có ít nhất một bài có chữ. */
+async function tinTheoMuc(status, muc) {
+  const { rows } = await c.query(
+    `SELECT o.offer_id, o.post_ids FROM sale_offers o JOIN offer_building ob USING (offer_id)
+      WHERE o.source = 'S03' AND o.property_type = 'apartment' AND ob.status = $1 AND ($2::text IS NULL OR ob.muc = $2)
+        AND EXISTS (SELECT 1 FROM stg_zalo_posts z WHERE z.post_id = ANY (o.post_ids) AND length(z.text) > 80)
+      ORDER BY o.offer_id LIMIT 1`, [status, muc]);
+  assert.ok(rows[0], `không có tin mẫu ${status}/${muc ?? "-"} trên bản chép`);
+  const { rows: bai } = await c.query(
+    `SELECT DISTINCT ON (post_id) post_id, text FROM stg_zalo_posts WHERE post_id = ANY ($1) AND length(text) > 80 ORDER BY post_id, captured_at DESC`, [rows[0].post_ids]);
+  return { ...rows[0], bai };
+}
+/** Ô toà đạt chuẩn cấy qua bên ghi thật cho mọi bài của tin (giá trị là một từ có thật trong chữ bài). */
+async function cayDat(t) {
+  for (const p of t.bai) {
+    const tu = tuTrongBai(p.text);
+    const i = p.text.indexOf(tu);
+    await ghiDoc(p, { building: { v: tu, cc: "chu_bai", trich: p.text.slice(i, i + tu.length + 5) } });
+  }
+}
+
+test("PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và chưa gắn được điền; không bảng gắn, phát biểu, block_raw, so giá nào đổi", async () => {
+  const toa = await tinTheoMuc("gan", "toa");
+  const vung = await tinTheoMuc("gan", "vung");
+  const xd = await tinTheoMuc("xung_dot", null);
   const chua = await tinMau(null);
-  const { rows: xd } = await c.query(`SELECT offer_id FROM offer_building WHERE status = 'xung_dot' LIMIT 1`);
-  const bam = async (sql) => createHash("sha256").update(JSON.stringify((await c.query(sql)).rows)).digest("hex");
+  const bam = async (sql, p = []) => createHash("sha256").update(JSON.stringify((await c.query(sql, p)).rows)).digest("hex");
   const BANG = {
-    offer_building: "SELECT * FROM offer_building ORDER BY offer_id",
-    offer_registry_link: "SELECT * FROM offer_registry_link ORDER BY offer_id",
-    field_assertions: "SELECT subject_key, field, value, rule_id, retracted_at FROM field_assertions ORDER BY 1, 2, 3, 4",
-    sale_offers_tru_hai_cot: "SELECT to_jsonb(o) - 'building_name_post' - 'subdivision_name_post' AS r FROM sale_offers o ORDER BY offer_id",
+    offer_building: ["SELECT * FROM offer_building ORDER BY offer_id"],
+    offer_registry_link: ["SELECT * FROM offer_registry_link ORDER BY offer_id"],
+    field_assertions: ["SELECT subject_key, field, value, rule_id, retracted_at FROM field_assertions ORDER BY 1, 2, 3, 4"],
+    sale_offers_tru_hai_cot: ["SELECT to_jsonb(o) - 'building_name_post' - 'subdivision_name_post' AS r FROM sale_offers o ORDER BY offer_id"],
+    // So giá theo toà: chạy đúng câu danh sách của app (dealsSql thật), không dò chữ trong mã.
+    so_gia_deals: [dealsSql(), [0, 2000]],
   };
   await ca(async () => {
-    for (const t of [gan, chua]) {
-      const p = t.bai[0];
-      const tu = tuTrongBai(p.text);
-      await ghiDoc(p, { building: { v: tu, cc: "chu_bai", trich: p.text.slice(p.text.indexOf(tu), p.text.indexOf(tu) + tu.length + 5) } });
-    }
-    const truoc = {}; for (const [k, s] of Object.entries(BANG)) truoc[k] = await bam(s);
+    for (const t of [toa, vung, xd, chua]) await cayDat(t);
+    const truoc = {}; for (const [k, [s, p]] of Object.entries(BANG)) truoc[k] = await bam(s, p);
     await buocNguyenVan(c);
-    for (const [k, s] of Object.entries(BANG)) assert.equal(await bam(s), truoc[k], `bảng ${k} đổi sau bước điền`);
-    const { rows } = await c.query(`SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1)`, [[gan.offer_id, chua.offer_id]]);
+    for (const [k, [s, p]] of Object.entries(BANG)) assert.equal(await bam(s, p), truoc[k], `bảng ${k} đổi sau bước điền`);
+    const { rows } = await c.query(`SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1)`,
+      [[toa.offer_id, vung.offer_id, xd.offer_id, chua.offer_id]]);
     const theo = Object.fromEntries(rows.map((r) => [r.offer_id, r.building_name_post]));
-    assert.equal(theo[gan.offer_id], null, `tin đã gắn nút ${gan.offer_id} mang giá trị nguyên văn`);
+    assert.equal(theo[toa.offer_id], null, `tin gắn mức toà ${toa.offer_id} mang giá trị nguyên văn`);
+    assert.equal(theo[vung.offer_id], null, `tin gắn mức vùng ${vung.offer_id} mang giá trị nguyên văn`);
+    assert.notEqual(theo[xd.offer_id], null, `tin xung đột ${xd.offer_id} không được điền (xét như tin chưa gắn)`);
     assert.notEqual(theo[chua.offer_id], null, `tin chưa gắn ${chua.offer_id} không được điền (đối chứng dương)`);
-    if (xd[0]) {
-      const { rows: x } = await c.query(`SELECT 1 FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.offer_id = $1 AND ob.status = 'xung_dot'`, [xd[0].offer_id]);
-      assert.ok(x[0], "tin xung đột phải nằm trong tập xét (status khác gan)");
-    }
+    // Đối chứng đỏ của phép so giá: một câu danh sách đọc cột mới phải đổi băm sau bước điền.
+    const hong = `SELECT offer_id, building_name_post FROM sale_offers WHERE offer_id = ANY ($1) ORDER BY offer_id`;
+    const ids = [[xd.offer_id, chua.offer_id]];
+    await c.query("SAVEPOINT dc");
+    await c.query(`UPDATE sale_offer_records SET building_name_post = NULL WHERE offer_id = ANY ($1)`, ids);
+    const bamTruoc = await bam(hong, ids);
+    await c.query("ROLLBACK TO SAVEPOINT dc");
+    assert.notEqual(await bam(hong, ids), bamTruoc, "đối chứng: câu đọc cột nguyên văn phải thấy bước điền");
   });
-  assert.ok(!/building_name_post|subdivision_name_post/.test(readFileSync(new URL("../../app/src/lib/deals.ts", import.meta.url), "utf8")),
-    "so giá theo toà (deals.ts) đọc cột nguyên văn");
 });
 
 test("PL37-AC-3 đối chứng đỏ: bản sao điền cả tin đã gắn bị bắt", async () => {

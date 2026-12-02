@@ -94,9 +94,13 @@ after(async () => {
   await admin.end()
 })
 
+/** HTML Trang tin ở trạng thái có cột, chưa có bảng gắn — AC-7 so trọn trang với chính nó sau khi bỏ cột. */
+const htmlTruoc = new Map<string, string>()
+
 test("PL37-AC-5 sáu tin: đúng dòng toà, phân khu như bảng viết tay; không tin nào hai dòng toà; tin không gì không dòng nào", async () => {
   for (const t of SAU_TIN) {
     const html = await trangTin(t.id)
+    htmlTruoc.set(t.id, html)
     assert.deepEqual(dongToaPk(html), t.mong.map(([a, b]) => [a, b]), `tin ${t.id}`)
     assert.ok(thongSo(html).filter(([k]) => k === OFFER_BLOCK_LABEL).length <= 1, `tin ${t.id} có hai dòng toà`)
     assert.ok(!/chưa biết/i.test(chu(html)), `tin ${t.id} có chữ «chưa biết»`)
@@ -117,8 +121,18 @@ test("PL37-AC-8 nhãn từ hằng dùng chung, CONTEXT.md có thuật ngữ, HTM
   assert.equal(OFFER_SUBZONE_LABEL, "Phân khu · theo tin đăng")
   const src = readFileSync(new URL("../src/components/listing/offer-body.tsx", import.meta.url), "utf8")
   assert.ok(!/"(Toà|Phân khu) · theo tin đăng"/.test(src), "offer-body.tsx viết tay nhãn thay vì dùng hằng")
+  // Nhãn trên HTML dựng thật là đúng hằng (không chỉ dò mã nguồn).
+  const toaPk = await trangTin("offer_pl37_toa_pk")
+  assert.deepEqual(dongToaPk(toaPk).map(([k]) => k), [OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL], "nhãn HTML khác hằng dùng chung")
+  // Tên nguồn: tiền đề — giá trị thô trong DB mang tên nguồn; HTML dựng thật không mang; đối chứng ngược — cùng tin dựng với giá
+  // trị chưa che thì HTML mang tên nguồn (phép dò bắt được chỗ lộ).
+  const tho = (await admin.query(`SELECT building_name_post FROM "${S}".sale_offers WHERE offer_id = 'offer_pl37_nguon'`)).rows[0].building_name_post
+  assert.ok(String(tho).toLowerCase().includes(TEN_NGUON), "tiền đề: giá trị thô phải mang tên nguồn thử")
   const html = await trangTin("offer_pl37_nguon")
   assert.ok(!html.toLowerCase().includes(TEN_NGUON), "HTML mang tên nguồn thử")
+  const d = await offers.getPublicOffer("offer_pl37_nguon")
+  const lo = ve(createElement(body.OfferBody, { offer: { ...d!, blockPost: tho } }))
+  assert.ok(lo.toLowerCase().includes(TEN_NGUON), "đối chứng ngược: giá trị chưa che phải lộ trên HTML")
 })
 
 test("PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (dòng VT0)", async () => {
@@ -140,6 +154,10 @@ test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơ
 test("PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột", async () => {
   await admin.query(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
   await admin.query(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
+  // So trọn trang: HTML Trang tin sau khi bỏ cột bằng đúng HTML trước đó (trạng thái có cột) cho tin không dùng cột mới.
+  for (const id of ["offer_pl37_co_br", "offer_pl37_khong"]) {
+    assert.equal(await trangTin(id), htmlTruoc.get(id), `Trang tin ${id} đổi khi cloud chưa có cột`)
+  }
   assert.deepEqual(dongToaPk(await trangTin("offer_pl37_co_br")), [[OFFER_BLOCK_LABEL, "S1.01"]], "tin có block_raw")
   assert.deepEqual(dongToaPk(await trangTin("offer_pl37_toa_doc")), [], "tin chỉ có toà đọc từ bài: cột vắng nên không dòng")
   // Đối chứng đỏ: đọc thẳng cột vắng thì lỗi — bước dò cột là thứ giữ trang sống.
