@@ -43,13 +43,29 @@ test("PL37-AC-4 không từ điển tên nguồn thì hai cột đi NULL (đóng
   for (const c of COT) assert.match(sql, new RegExp(`NULL::text AS "${c}"`), `${c} không đóng chặt khi thiếu từ điển`);
 });
 
+/** Tệp mã thật để rà: bỏ tệp test, fixture và hồ sơ (cùng luật với GCQ1 — fixture của test được dựng bảng tạm). */
+export const laTepMaRa = (f) => /\.(mjs|cjs|js|ts|tsx|sh)$/.test(f) && !f.startsWith("_acceptance/")
+  && !/(^|\/)(tests?|__tests__|fixtures?)\//.test(f) && !/\.(test|itest|spec)\.[a-z]+$/.test(f);
+/** Dòng thêm mang lời gọi DDL hay Management API. */
+export const laDongDdl = (l) => l.startsWith("+") && /api\.supabase\.com|ALTER TABLE|CREATE TABLE|DROP TABLE/i.test(l);
+
+test("PL37-AC-4 bộ rà: bỏ tệp test, fixture; tệp mã thật cấy DDL vẫn đỏ (đối chứng)", () => {
+  assert.equal(laTepMaRa("app/tests/hien-toa-phan-khu-nguyen-van.test.tsx"), false, "tệp test app phải bỏ qua");
+  assert.equal(laTepMaRa("pipeline/tests/nguyen-van-theo-tin.itest.mjs"), false, "itest phải bỏ qua");
+  assert.equal(laTepMaRa("pipeline/lib/nguyen-van-theo-tin.test.mjs"), false, "test cạnh mã phải bỏ qua");
+  assert.equal(laTepMaRa("pipeline/lib/nguyen-van-theo-tin-ghi.mjs"), true, "tệp mã thật phải rà");
+  assert.equal(laTepMaRa("app/src/lib/offers-public.ts"), true, "tệp app thật phải rà");
+  assert.equal(laDongDdl("+  await c.query(`ALTER TABLE public.sale_offers ADD COLUMN x text`)"), true, "cấy DDL vào mã thật phải đỏ");
+  assert.equal(laDongDdl("+  await fetch(\"https://api.supabase.com/v1/projects/x/database/query\")"), true, "cấy Management API phải đỏ");
+  assert.equal(laDongDdl("+  const x = 1"), false);
+});
+
 test("PL37-AC-4 diff nhánh không gọi DDL hay Management API ngoài ap.md; ap.md đủ năm mục và chờ lời Mạnh", () => {
   const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: goc, encoding: "utf8" }).trim();
-  const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: goc, encoding: "utf8" }).split("\n").filter(Boolean)
-    .filter((f) => /\.(mjs|cjs|js|ts|tsx|sh)$/.test(f) && !f.startsWith("_acceptance/") && f !== "pipeline/sync-cloud-nguyen-van.test.mjs");
+  const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: goc, encoding: "utf8" }).split("\n").filter(Boolean).filter(laTepMaRa);
   for (const f of tep) {
-    const d = execFileSync("git", ["diff", base, "HEAD", "--", f], { cwd: goc, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).split("\n").filter((l) => l.startsWith("+"));
-    const hit = d.find((l) => /api\.supabase\.com|ALTER TABLE|CREATE TABLE|DROP TABLE/i.test(l));
+    const d = execFileSync("git", ["diff", base, "HEAD", "--", f], { cwd: goc, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).split("\n");
+    const hit = d.find(laDongDdl);
     assert.equal(hit, undefined, `${f} thêm lời gọi DDL hay Management API: ${hit}`);
   }
   const ap = readFileSync(new URL("../_acceptance/hien-toa-phan-khu-nguyen-van/ap.md", import.meta.url), "utf8");

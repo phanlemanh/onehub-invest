@@ -70,6 +70,8 @@ const SAU_TIN = [
 // Một lược đồ, ba trạng thái theo thứ tự ca: (1) có hai cột, chưa có bảng gắn VT1 → (2) thêm bảng gắn → (3) bỏ hai cột (cloud chưa DDL).
 before(async () => {
   await admin.connect()
+  // DB của riêng lượt chép từ DB máy thu, chưa có migration chưa gộp: áp 159 (chạy lại an toàn) để public.sale_offers có hai cột PL37.
+  await admin.query(readFileSync(new URL("../../db/migrations/159_nguyen_van_theo_tin.sql", import.meta.url), "utf8"))
   await admin.query(`CREATE SCHEMA "${S}"`)
   for (const t of ["areas", "asset_nodes", "source_registry"]) await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING DEFAULTS)`)
   // sale_offers của máy thu là view: LIKE nhận view, bảng tạm có đủ cột kể cả hai cột PL37.

@@ -17,7 +17,15 @@ const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("nguyen-van-theo-tin.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 
 let c;
-before(async () => { c = new pg.Client({ connectionString: DB_URL }); await c.connect(); });
+// DB của riêng lượt chép từ DB máy thu, chưa có migration chưa gộp: tự áp 148 (view gắn VT1, khi vắng) và 159 (hai cột PL37). Cả hai
+// chạy lại an toàn (CREATE OR REPLACE VIEW, ADD COLUMN IF NOT EXISTS).
+const MIG = (f) => readFileSync(new URL(`../../db/migrations/${f}`, import.meta.url), "utf8");
+before(async () => {
+  c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  if (!(await c.query(`SELECT to_regclass('offer_registry_link') IS NOT NULL AS co`)).rows[0].co) await c.query(MIG("148_gan_tin_len_cloud.sql"));
+  await c.query(MIG("159_nguyen_van_theo_tin.sql"));
+});
 after(async () => { await c?.end(); });
 async function ca(fn) { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } }
 
