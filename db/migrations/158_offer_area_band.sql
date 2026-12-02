@@ -12,7 +12,7 @@ SELECT DISTINCT ON (o.offer_id)
        f.value::numeric     AS area_high,
        f.evidence ->> 'muc' AS muc,
        (f.evidence ->> 'n')::int AS n,
-       f.rule_id
+       f.rule_id AS rule_id
   FROM sale_offers o
  CROSS JOIN LATERAL unnest(o.post_ids) AS p(post_id)
   JOIN field_assertions f

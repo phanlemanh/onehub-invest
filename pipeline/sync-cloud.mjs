@@ -72,6 +72,7 @@ export const FILL = [
   "area_sources",
   "dq_check_results",
   "offer_price_rank",
+  "offer_area_band",   // GC3 (158): dải diện tích suy ra theo tin — máy thu là view, cloud là bảng
   "airdna_markets",
   "airdna_scores",
   "airdna_market_metrics",
@@ -263,6 +264,7 @@ export const CHILD_OF_LIVE = {
   listing_stats: ["listing_id", "listings", "id"],
   property_offers: ["offer_id", "sale_offers", "offer_id"],
   offer_price_rank: ["offer_id", "sale_offers", "offer_id"],
+  offer_area_band: ["offer_id", "sale_offers", "offer_id"],
 };
 
 /**
@@ -271,6 +273,7 @@ export const CHILD_OF_LIVE = {
  */
 export const BANG_TUY_CHON = new Map([
   ["offer_price_rank", "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql"],
+  ["offer_area_band", "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql"],
 ]);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
