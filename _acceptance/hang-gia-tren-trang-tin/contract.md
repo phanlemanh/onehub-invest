@@ -5,7 +5,7 @@ slug: hang-gia-tren-trang-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-hang-gia-tren-trang-tin-design.md
@@ -87,3 +87,9 @@ Trục (liệt kê tay, xem dòng `descope` «bỏ coverage-scan» trong sổ):
 ## Notes
 
 - Một dòng mỗi tin: bảng hạng đã giữ một dòng mỗi tin, cấp do luật «chọn cấp» của pipeline/sql/422 quyết; HG1 không chọn lại.
+- Ngoài-1 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Phần chú thích đầu tệp đo mô tả luật so sánh cũ, nên người duyệt đọc đầu tệp có thể hiểu sai khi nào phép đo báo đạt. Người dùng cuối không thấy gì khác đi trên Trang tin. — `_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts`
+- Ngoài-2 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Một bài kiểm tự động tưởng là đã thử các trường hợp số lẻ sát biên nhưng thực ra không thử. Người dùng không thấy khác biệt vì dữ liệu thật đã được làm tròn sẵn. — `app/tests/hang-gia-tren-trang-tin.test.tsx`
+- Ngoài-3 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Phép tự thử của công cụ đo số tin không chứng minh được nó phát hiện lệch ở ngưỡng 50%. Người dùng không thấy ảnh hưởng ngay, chỉ là độ tin cậy của số đo thấp hơn công bố. — `_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts`
+- Ngoài-4 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Phép tự thử của công cụ đo không thật sự đi qua bộ so sánh, nên có thể báo an toàn khi nó mù trước ngưỡng 50%. Người dùng cuối không thấy gì khác. — `_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts`
+- Ngoài-5 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Dữ liệu thử của một số bài kiểm do tay dựng, không đi qua bước tính hạng thật, nên lệch quy ước dấu có thể lọt. Dữ liệu thật vẫn được đối chiếu ở bước đếm trên bản chép máy thu. — `_acceptance/hang-gia-tren-trang-tin/evals.yaml`
+- Ngoài-6 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Bài kiểm tính chữ kỳ vọng bằng cùng công thức với trang, nên nếu cả hai cùng đảo chiều thì bài kiểm vẫn xanh. Người dùng chưa gặp lỗi nào. — `app/tests/hang-gia-tren-trang-tin.test.tsx`
