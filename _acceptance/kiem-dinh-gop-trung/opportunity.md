@@ -6,7 +6,7 @@ owner: phanlemanh@gmail.com
 stage: decided              # discovery | decided | archived
 decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
 decided_by: Mạnh
-decided_at: 2026-12-02T03:40:00Z     # ISO UTC
+decided_at: 2026-12-02T03:34:30Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -33,5 +33,5 @@ Vì sao: Audit 09–10/11 đã đo: gộp nhầm 25% [17–35%] ở tin nhiều 
 
 ## Quyết định Cổng Đáng
 
-Mạnh gõ ở phiên GS khoảng 03:40Z 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
+Mạnh gõ ở phiên GS (GS ghi «khoảng 03:40Z»; máy nhận lúc 03:34Z) 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
 Ngưỡng trên là ngưỡng chốt, sửa theo lời Mạnh ở Cổng Phạm vi (Hỏi-1: nhãn ở kho riêng, kho chỉ giữ băm).
