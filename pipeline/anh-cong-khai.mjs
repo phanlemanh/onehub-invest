@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// anh-cong-khai.mjs — AC1 anh-tin-cong-khai vòng 1: lệnh dựng ảnh đầu công khai của tin (S03, S06).
+// Mỗi tin đang chào chưa có dòng media_public: xét lần lượt ảnh theo media_order có tệp đọc được dưới gốc kho thô, tối đa 3 ảnh mỗi
+// tin; ảnh đầu tiên qua cổng (`cong_khai`) là ảnh của tin. Ảnh cùng nội dung (sha256) chỉ gọi model một lần. Đẩy thành công → ghi
+// media_public + public_media_key trong MỘT giao dịch; đẩy lỗi → không ghi. Lượt sau xét lại `loi_model` và ảnh `cong_khai` chưa có
+// khoá công khai; `giay_to`, `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Không in URL, host, chữ bài.
+//   node pipeline/anh-cong-khai.mjs --dich thu-muc --thu-muc <dir> [--nguon S03] [--model haiku] [--gioi-han N]
+//   node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc   (E8, chỉ Mac mini dưới s4)
+import { execFileSync } from "node:child_process";
+import { readFileSync, realpathSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import pg from "pg";
+
+import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, sha256, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
+import { taoDich } from "./lib/day-anh.mjs";
+import { gocAnh } from "./lib/vlm-anh.mjs";
+
+export const TRAN_ANH_MOI_TIN = 3;
+
+/** Đường tệp của một `local_file` dưới gốc kho thô (khuôn của vlm-anh: thư mục thị trường = phần trước «__»). Ra ngoài gốc → null. */
+export function duongTep(goc, local) {
+  if (typeof local !== "string" || local.includes("..") || local.startsWith("/")) return null;
+  const tep = resolve(goc, local.split("__")[0], local);
+  let that;
+  try { that = realpathSync(tep); } catch { return { tep, coTep: false }; }
+  let gocThat;
+  try { gocThat = realpathSync(goc); } catch { return null; }
+  if (that !== gocThat && !that.startsWith(gocThat + sep)) return null;
+  return { tep: that, coTep: true };
+}
+
+/**
+ * Một lượt dựng.
+ * @param {import("pg").Client} client
+ * @param {{ goc?: string, nguon?: string[], dich: {loai: string, day: Function}, goiModel: Function, model: string, runId: string,
+ *   offerIds?: string[]|null }} o
+ */
+export async function dungAnhCongKhai(client, o) {
+  const goc = o.goc ?? gocAnh();
+  const nguon = o.nguon ?? ["S03", "S06"];
+  const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0, dung_lai: 0,
+    giay_to: 0, lo_nguon: 0, qua_nho: 0, loi_doc: 0, loi_model: 0 };
+  const { rows } = await client.query(
+    `SELECT o.offer_id, o.source, m.media_key, m.media_order, m.local_file, k.ket_qua, k.noi_dung_sha256, k.public_media_key
+       FROM sale_offers o
+       JOIN media m ON m.resource_record_key = o.offer_id
+       LEFT JOIN media_anh_kiem k ON k.media_key = m.media_key
+      WHERE o.source = ANY ($1::text[]) AND ($2::text[] IS NULL OR o.offer_id = ANY ($2::text[]))
+        AND NOT EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id)
+      ORDER BY o.offer_id, m.media_order, m.media_key`, [nguon, o.offerIds ?? null]);
+  const theoTin = new Map();
+  for (const r of rows) { if (!theoTin.has(r.offer_id)) theoTin.set(r.offer_id, []); theoTin.get(r.offer_id).push(r); }
+  // Kết quả đã có theo nội dung: lượt này và các lượt trước (trừ lỗi tạm) — ảnh trùng nội dung không gọi model lại.
+  const theoSha = new Map((await client.query(
+    `SELECT k.noi_dung_sha256 AS sha, k.ket_qua, k.quote, k.lo_nguon, k.model, k.run_id, p.object_key, p.image_width, p.image_height
+       FROM media_anh_kiem k LEFT JOIN media_public p ON p.media_key = k.public_media_key
+      WHERE k.noi_dung_sha256 IS NOT NULL AND k.ket_qua <> 'loi_model'`)).rows.map((r) => [r.sha, r]));
+  const ghiKiem = (mediaKey, sha, d) => client.query(
+    `INSERT INTO media_anh_kiem (media_key, noi_dung_sha256, ket_qua, lo_nguon, quote, model, run_id, checked_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+     ON CONFLICT (media_key) DO UPDATE SET noi_dung_sha256 = EXCLUDED.noi_dung_sha256, ket_qua = EXCLUDED.ket_qua, lo_nguon = EXCLUDED.lo_nguon,
+       quote = EXCLUDED.quote, model = EXCLUDED.model, run_id = EXCLUDED.run_id, checked_at = now()`,
+    [mediaKey, sha, d.ket_qua, d.lo_nguon ?? null, d.quote ?? null, d.model ?? null, d.run_id ?? o.runId]);
+
+  for (const [offerId, anh] of theoTin) {
+    dem.tin++;
+    let daXet = 0, xong = false;
+    for (const a of anh) {
+      if (daXet >= TRAN_ANH_MOI_TIN) break;
+      const duong = a.local_file ? duongTep(goc, a.local_file) : { coTep: false };
+      if (duong === null) { dem.ngoai_goc++; continue; }
+      if (!duong.coTep) { dem.khong_tep++; continue; }
+      daXet++;
+      if (a.ket_qua && KET_LUAN.includes(a.ket_qua)) { dem[a.ket_qua]++; continue; }
+      const buf = readFileSync(duong.tep);
+      const sha = sha256(buf);
+      const nho = await thuNho(buf);
+      if (nho.loi) { await ghiKiem(a.media_key, sha, { ket_qua: nho.loi }); dem[nho.loi]++; continue; }
+      let d = theoSha.get(sha);
+      if (d) dem.dung_lai++;
+      else {
+        d = await kiemCong(nho.webp, { goiModel: o.goiModel, model: o.model, runId: o.runId });
+        dem.goi_model++;
+        if (d.ket_qua !== KET_QUA.loi_model) theoSha.set(sha, d);
+      }
+      await ghiKiem(a.media_key, sha, d);
+      if (d.ket_qua !== KET_QUA.cong_khai) { dem[d.ket_qua]++; continue; }
+      // Hai tin chung một ảnh → hai dòng, khoá riêng, cùng một tệp trong thùng (đẩy một lần).
+      let objectKey = d.object_key ?? null;
+      if (!objectKey) {
+        objectKey = tenTep();
+        try { await o.dich.day(objectKey, nho.webp); } catch { dem.day_loi++; continue; }
+        d.object_key = objectKey; d.image_width = nho.width; d.image_height = nho.height;
+        theoSha.set(sha, d);
+      }
+      const khoa = khoaCongKhai();
+      await client.query("SAVEPOINT anh_cong_khai");
+      try {
+        await client.query(`INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
+          VALUES ($1, $2, $3, $4, $5, $6, $7)`, [khoa, a.source, offerId, a.media_order, objectKey, d.image_width ?? nho.width, d.image_height ?? nho.height]);
+        await client.query(`UPDATE media_anh_kiem SET public_media_key = $2 WHERE media_key = $1`, [a.media_key, khoa]);
+        await client.query("RELEASE SAVEPOINT anh_cong_khai");
+      } catch (e) {
+        await client.query("ROLLBACK TO SAVEPOINT anh_cong_khai");
+        throw e;
+      }
+      dem.cong_khai++;
+      xong = true;
+      break;
+    }
+    if (!xong && daXet >= TRAN_ANH_MOI_TIN) dem.het_ba_luot++;
+  }
+  return dem;
+}
+
+/** Lời gọi model thật: một lần chạy runner của agent cho một ảnh (thân đã dựng ở lib). */
+export function goiModelQuaAgent(than) {
+  const ra = execFileSync("npx", ["tsx", "scripts/cong-anh-run.ts"], {
+    cwd: join(fileURLToPath(new URL(".", import.meta.url)), "..", "agent"),
+    input: `${JSON.stringify({ id: "1", ...than })}\n`, encoding: "utf8", maxBuffer: 1 << 24, timeout: 180_000,
+  });
+  const dong = JSON.parse(ra.trim().split("\n").pop());
+  if (dong.loi) throw new Error(dong.loi);
+  return dong.tra;
+}
+
+async function main() {
+  const a = process.argv.slice(2);
+  const lay = (k) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : undefined; };
+  const loai = lay("dich") ?? "thu-muc";
+  const dich = taoDich(loai === "supabase" ? { loai } : { loai, thuMuc: lay("thu-muc") ?? join(process.env.HOME ?? ".", "onehub-anh-cong-khai") });
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    const dem = await dungAnhCongKhai(client, {
+      nguon: (lay("nguon") ?? "S03,S06").split(","), dich, goiModel: async (t) => goiModelQuaAgent(t),
+      model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
+    });
+    await client.query("COMMIT");
+    console.log(`anh-cong-khai: ${JSON.stringify(dem)}`);
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    await client.end();
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(`anh-cong-khai: ${e.message}`); process.exit(e.message.includes("thiếu biến") ? 2 : 1); });
+}

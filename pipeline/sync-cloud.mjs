@@ -72,6 +72,7 @@ export const FILL = [
   "area_sources",
   "dq_check_results",
   "offer_price_rank",
+  "media_public", // AC1 (157): ảnh đầu công khai — khoá mờ, mã S0x, object_key .webp; không cột nào mang URL hay tên nguồn
   "airdna_markets",
   "airdna_scores",
   "airdna_market_metrics",
@@ -271,7 +272,15 @@ export const CHILD_OF_LIVE = {
  */
 export const BANG_TUY_CHON = new Map([
   ["offer_price_rank", "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql"],
+  ["media_public", "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql"],
 ]);
+
+// Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
+// của cổng ảnh, chỉ máy thu (Hỏi-5 Mạnh 02/12). Chặn lúc nạp mô-đun.
+export const BANG_CAM_FILL = Object.freeze(["media", "media_anh_kiem"]);
+/** Bảng cấm đang nằm trong FILL — rỗng là sạch. */
+export const bangCamTrongFill = (fill = FILL) => BANG_CAM_FILL.filter((t) => fill.includes(t));
+if (bangCamTrongFill().length) throw new Error(`FILL chứa bảng cấm lên cloud: ${bangCamTrongFill().join(",")}`);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
 export const LOCAL_ONLY_ROWS = { dq_check_results: `${q("check_name")} IS DISTINCT FROM 's03-moc-ngay'` };
@@ -740,7 +749,7 @@ export async function leakGate(exec) {
   const leaks = [];
   // data_flow_snapshot (DF1, migration 051): số tổng hợp chỉ ở máy thu — lên cloud bằng khối bản tin, không bằng bảng.
   // media (NH1, migration 053): URL ảnh S06 mang tên miền nguồn, local_file trỏ kho thô — chỉ máy thu, không vào FILL.
-  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media"];
+  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", "media_anh_kiem"];
   const stg = await exec(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'stg_%'`,
   );

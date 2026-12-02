@@ -1,10 +1,13 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
   ADVISORY_KEY,
   CATCHUP_060,
   CLOUD_ALLOW,
+  BANG_CAM_FILL,
+  bangCamTrongFill,
   KIEU_DICH_CHO_QUA,
   RENAME,
   SHRINK_AUDIT,
@@ -455,4 +458,29 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
   assert.ok(localReadSql("dq_check_results", `"id"`).includes(`FROM "dq_check_results"${loc}) x`), "câu đọc thật phải mang bộ lọc");
   assert.equal(childFilterSql("areas"), "", "bảng không khai lọc giữ nguyên");
   assert.equal(childFilterSql("offer_price_rank"), ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`, "lọc cha sống giữ nguyên");
+});
+
+// ---- AC1 anh-tin-cong-khai E6 · AC-6: media_public lên cloud đủ cột, media và media_anh_kiem không lên.
+test("ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không lên", () => {
+  assert.ok(FILL_CG9.includes("media_public"), "ACT-AC-6: FILL thiếu media_public");
+  for (const t of ["media", "media_anh_kiem"]) assert.ok(!FILL_CG9.includes(t), `ACT-AC-6: ${t} trong FILL`);
+  assert.ok(BANG_TUY_CHON.has("media_public"), "ACT-AC-6: media_public chưa được phép vắng trên cloud trước khi áp DDL");
+  const ddl = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
+  const cot = [...ddl.matchAll(/^\s+([a-z_]+)\s+(text|integer|timestamptz)\b/gm)].map((m) => m[1]);
+  assert.deepEqual(cot, ["media_key", "originating_system_name", "resource_record_key", "media_order", "object_key", "image_width", "image_height", "created_at"],
+    "ACT-AC-6: cột media_public trên cloud khác bảy cột PB4 + created_at");
+  assert.ok(!/url|host|local_file/i.test(ddl), "ACT-AC-6: DDL cloud nhắc URL hay đường kho thô");
+});
+
+test("ACT-AC-6 catch-up chỉ tạo media_public", () => {
+  const ddl = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
+  const cau = ddl.split(";").map((x) => x.trim()).filter(Boolean);
+  assert.equal(cau.length, 1, "ACT-AC-6: tệp catch-up có hơn một câu");
+  assert.match(cau[0], /^CREATE TABLE IF NOT EXISTS media_public \(/, "ACT-AC-6: câu duy nhất phải tạo media_public");
+});
+
+test("ACT-AC-6 chiều đỏ: media_anh_kiem trong FILL thì nêu tên bảng", () => {
+  assert.deepEqual(bangCamTrongFill(), [], "ACT-AC-6: FILL hiện tại phải sạch");
+  assert.deepEqual(bangCamTrongFill([...FILL_CG9, "media_anh_kiem"]), ["media_anh_kiem"], "ACT-AC-6: ca bảng cấm không đỏ");
+  assert.deepEqual([...BANG_CAM_FILL], ["media", "media_anh_kiem"]);
 });
