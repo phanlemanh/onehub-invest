@@ -34,6 +34,10 @@ ghi sổ băm vào máy thu khi đã có 153.
    grep -q '^CLOUD_SYNC_KIEU=' ~/.oneinvest/cloud.env || echo 'CLOUD_SYNC_KIEU=tang-dan' >> ~/.oneinvest/cloud.env
    ```
 
+   **Đo lượt thật đầu tiên trước khi để chạy tiếp**: đọc dòng `sync xong … kieu tang-dan` (thời lượng từng pha) và số `soGui` của
+   `offer_registry_link`. Tới COMMIT ≤ 70 s thì để chạy. Trên 70 s, hay `SYNC FAIL [tran]` dù một lần, thì lùi bậc 3 ngay (mục Cách
+   lùi) và báo GS kèm thời lượng từng pha; lượt quá trần lùi trọn trên cloud, dữ liệu cũ giữ nguyên.
+
    Lượt kế in `kiểu lượt: tang-dan`; lượt đầu sau 03:00 giờ VN mỗi ngày tự chạy trọn để đối soát.
 
 4. **Đổi nhịp 2′ — cần câu rõ của Mạnh trước khi chạy (Hỏi-2), chỉ sau khi bậc 3 chạy xanh ít nhất 3 lượt.** Đổi `StartInterval` của
@@ -55,14 +59,31 @@ ghi sổ băm vào máy thu khi đã có 153.
 node pipeline/sync-cloud.mjs --kho --do-toc
 ```
 
-Ngưỡng: lượt trọn khô ≤ 120 s, lượt tăng dần khô ≤ 60 s. Số đo điền ở đây khi lượt chấm S4 chạy lệnh trên bản chép DB máy thu (M5)
-hay dưới khoá s4 — chưa đo trên DB máy thu tính tới commit này.
+Ngưỡng: lượt trọn khô ≤ 120 s, lượt tăng dần khô ≤ 60 s. Đo trên M5 (M5.chấm-2, 02/12, sha `7264009dd`, bản chép `oneinvest_may_thu`);
+chưa đo trên Mac mini.
 
 | Đo | Lượt trọn khô | Lượt tăng dần khô | Dòng gửi | Khoá xoá |
 |---|---:|---:|---:|---:|
-| (chưa đo) | — | — | — | — |
+| M5, bản chép máy thu | 82,4 s | 25,4 s | 27.013 (offer_registry_link 26.076, registry_buildings 937) | 0 |
 
 Số S1 để so (01/12, thiết kế §«Nhịp đổi thật»): 16 dòng đổi trong 15′ trên ~1,15 triệu dòng; lượt hôm nay 1.069–1.694 s.
+
+### Ước thời lượng lượt tăng dần thật (KHÔNG phải số đo)
+
+Trần 100 s tính từ đầu lượt tới COMMIT. Phần khô đo trên M5 không có ba pha nói chuyện với cloud; ghép với nhật ký thật
+(`cloud-sync.log`, 40 lượt trọn gần nhất tới 02/12 20:23Z, khoảng 1,19 triệu dòng một lượt):
+
+| Pha | Nguồn | Ước |
+|---|---|---:|
+| catalog + gate-pre | trung vị 7,5 s + khoảng 4,6 s | 12 s |
+| read + so + che + scan | M5, đo khô | 25 s |
+| stage 27.013 dòng | trung vị 243,5 s chia theo số dòng | 6 s |
+| swap 27.013 dòng | khoảng 105 s chia theo số dòng | 2 s |
+| Cộng | | 45 s |
+
+Hai giả định chưa kiểm: thời gian gửi và tráo tỉ lệ với số dòng (dòng nhỏ hay lớn khác nhau; có phần cố định mỗi lời gọi); Mac mini đọc
+nhanh như M5 (đọc chậm gấp ba thì còn khoảng 5 s dư). Không dựng cloud giả có độ trễ: độ trễ ấy sẽ lấy từ chính các số này nên không
+chứng thêm gì. Chỉ lượt thật đầu tiên trả lời được.
 
 ## Sao lưu trước
 
@@ -90,7 +111,8 @@ node scripts/thuoc-dang-den-invest.mjs --so-ngay 1           # TT1 vẫn đọc 
 node pipeline/sync-cloud.mjs --kiem-anon                     # anon/authenticated không đọc được bảng nào
 ```
 
-- Sau bậc 2: sổ có số dòng bằng tổng dòng của lượt trọn (dòng `sync xong … N dòng`), meta có `tu_dien`, không có `hong`.
+- Sau bậc 2: sổ có số dòng bằng tổng dòng của lượt trọn (dòng `sync xong … N dòng`) trừ dòng các bảng không khoá chính (nhật ký in tên ở
+  dòng «tráo trọn riêng, không ghi sổ»), meta có `tu_dien`, không có `hong`.
 - Sau bậc 3: ba lượt liền `kieu tang-dan`, mỗi lượt ≤ 100 s tới COMMIT, `cloud-sync-swap.json` `ket_cuc: "xong"`.
 - Sau bậc 4: `do-nhip-cloud-sync.mjs --gio 24` thoát 0 (p50 khoảng cách ≤ 2′).
 
