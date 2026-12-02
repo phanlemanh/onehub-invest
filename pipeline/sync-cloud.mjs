@@ -43,7 +43,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
-import { fold, nameVariants } from "./lib/mask-source-names.mjs";
+import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
+import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
 import { kiemBangDay, soatDuLieu, thongDiepS16, tokenS16 } from "./lib/s16-soat.mjs";
@@ -189,44 +190,36 @@ const SAFE = /^[A-Za-z0-9_-]+$/;
 // Cột được che theo token nguồn trong câu đọc (tin-rao-tren-invest AC-2).
 const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone"] };
 
-// Bảng gập dấu cho translate(), sinh từ chính fold() để câu đọc và bộ soát không lệch nhau.
-const FOLD_FROM = [];
-const FOLD_TO = [];
-for (const [lo, hi] of [[0xc0, 0x24f], [0x1e00, 0x1eff]]) {
-  for (let cp = lo; cp <= hi; cp++) {
-    const ch = String.fromCodePoint(cp);
-    const b = fold(ch);
-    if (b !== ch && b.length === 1) {
-      FOLD_FROM.push(ch);
-      FOLD_TO.push(b);
-    }
-  }
-}
-const foldSql = (expr) => `translate(lower(normalize(${expr}, NFC)), ${lit(FOLD_FROM.join(""))}, ${lit(FOLD_TO.join(""))})`;
-
-/** Biểu thức SQL trả giá trị cột, hoặc NULL khi mang định danh nguồn. Khớp theo lõi của bộ soát: biến thể ≥ 4 ký tự trúng
- * ở mọi chỗ, ngắn hơn phải đứng riêng một từ. Thiếu token thì NULL hết (đóng chặt): không soát được thì không gửi. */
-export function maskedSourceExpr(col, tokens) {
-  // Token trần (cũ) hoặc { token, wholeOnly } (cờ match_whole, migration 112): dòng khai cờ không sinh biến thể từ đầu.
-  const entries = entriesFromTokens(tokens);
-  const variants = [...new Set(entries.flatMap((e) => nameVariants(e.realName, { wholeOnly: e.wholeOnly })))];
-  if (!variants.length) return "NULL::text";
-  // Dòng khớp nguyên cụm, tên nhiều từ: so trên bản đã bỏ dấu phân tách để bắt «ten-hai», «ten_hai», «ten  hai». Sai thì che thừa.
-  const lien = [...new Set(entries.filter((e) => e.wholeOnly && /[\s.\-_/]/.test(e.realName.trim())).map((e) => fold(e.realName.trim()).replace(/[\s.\-_/]+/g, "")))].filter((v) => v.length >= 4);
-  const boDau = `regexp_replace(f, '(%[0-9a-f]{2}|[^[:alnum:]])+', '', 'g')`;
-  const whole = `' ' || regexp_replace(f, '[^[:alnum:]]', ' ', 'g') || ' '`;
-  const hit = variants
-    .map((v) => (v.length >= 4 ? `position(${lit(v)} in f) > 0` : `position(${lit(` ${v.replace(/[^\p{L}\p{N}]+/gu, " ")} `)} in ${whole}) > 0`))
-    .concat(lien.map((v) => `position(${lit(v)} in ${boDau}) > 0`))
-    .join(" OR ");
-  return `(SELECT CASE WHEN ${hit} THEN NULL ELSE ${q(col)} END FROM (SELECT ${foldSql(q(col))} AS f) m)`;
-}
+// Bản SQL của bộ che người bán và bảng gập nằm ở pipeline/lib/che-nguoi-ban.mjs, cạnh bản JS (HT10 AC-3), để hai bản không lệch.
+export { maskedSourceExpr };
 
 /** Số giá trị bị che ở sale_offers, chỉ đếm, không đọc giá trị. */
 export async function countMaskedSeller(local, sourceTokens) {
   const n = (c) => `count(*) FILTER (WHERE ${q(c)} IS NOT NULL AND ${maskedSourceExpr(c, sourceTokens)} IS NULL)::int`;
   const { rows } = await local.query(`SELECT ${n("seller_name")} AS name, ${n("seller_phone")} AS phone FROM sale_offers`);
   return rows[0];
+}
+
+/** HT10 AC-3: che tại chỗ hai cột người bán của các dòng JSON (row_to_json) bằng cheNguoiBan — cùng luật maskedSourceExpr,
+ *  không tốn câu SQL che (401 s) và câu đếm (360 s). Ô trúng thành `null`, ô khác giữ nguyên từng byte. Trả { name, phone } số ô
+ *  đã che. Từ điển rỗng → che hết (đóng chặt, như maskedSourceExpr). */
+export function cheCotNguoiBan(rows, entries) {
+  const dem = { name: 0, phone: 0 };
+  const ten = { seller_name: "name", seller_phone: "phone" };
+  for (let i = 0; i < rows.length; i++) {
+    const j = rows[i];
+    let out = null;
+    let at = 0;
+    for (const { k, a, b } of tachDong(j)) {
+      if (!ten[k] || j.charCodeAt(a) !== 34) continue;
+      if (cheNguoiBan(JSON.parse(j.slice(a, b)), entries) !== null) continue;
+      out = (out ?? "") + j.slice(at, a) + "null";
+      at = b;
+      dem[ten[k]]++;
+    }
+    if (out !== null) rows[i] = out + j.slice(at);
+  }
+  return dem;
 }
 
 /** Cảnh báo một dòng cho lượt sync; null khi không che gì. Không bao giờ chứa giá trị. */
@@ -236,8 +229,9 @@ export function maskedSellerWarning({ name, phone }) {
 
 /** Danh sách biểu thức SELECT cho một bảng local: loại PII_EXCLUDE/SOURCE_EXCLUDE, chỉ
  * CLOUD_ALLOW với bảng người bán, chuẩn hoá seller_ref, cột geometry/geography → hex EWKB
- * (`geoCols`), che cột người bán theo `sourceTokens`. `unapproved` = cột local chưa duyệt lên cloud. */
-export function selectList(table, localCols, geoCols = [], sourceTokens = []) {
+ * (`geoCols`), che cột người bán theo `sourceTokens`. `unapproved` = cột local chưa duyệt lên cloud. `cheJs` (HT10 AC-3): đọc hai cột
+ * người bán nguyên văn để cheCotNguoiBan che bằng JS sau khi đọc — chỉ syncOnce đặt, và nó luôn che trước khi gửi. */
+export function selectList(table, localCols, geoCols = [], sourceTokens = [], { cheJs = false } = {}) {
   const exclude = [...(PII_EXCLUDE[table] ?? []), ...(SOURCE_EXCLUDE[table] ?? [])];
   const allow = CLOUD_ALLOW[table];
   const cols = localCols.filter((c) => !exclude.includes(c) && (!allow || allow.includes(c)));
@@ -246,7 +240,7 @@ export function selectList(table, localCols, geoCols = [], sourceTokens = []) {
     .map((c) =>
       table === "sale_offers" && c === "seller_ref"
         ? SELLER_REF_EXPR
-        : MASKED_COLS[table]?.includes(c)
+        : MASKED_COLS[table]?.includes(c) && !cheJs
           ? `${maskedSourceExpr(c, sourceTokens)} AS ${q(c)}`
           : geoCols.includes(c)
             ? `${q(c)}::text AS ${q(c)}`
@@ -494,7 +488,6 @@ const khoaLong = (v) =>
 // chặn soát MỌI bảng (fail-closed giữ nguyên). Khoá cấp dòng là TÊN CỘT lấy từ catalog — không che, không tính (airdna_id… ngoài phạm
 // vi đổi tên, AC-8); khoá json lồng vẫn che và vẫn soát.
 
-const FOLD_MAP = new Map(FOLD_FROM.map((ch, i) => [ch, FOLD_TO[i]]));
 const NGOAI_ASCII = /[^\x00-\x7f]/;
 const DAU_TACH_LOC = /(%[0-9a-f]{2}|[^\p{L}\p{N}])+/gu;
 
@@ -1000,18 +993,20 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       columns[ct] = send;
       // Dòng dạng JSON do Postgres sinh: số thập phân trong jsonb, micro-giây, ngày giữ
       // nguyên (JSON.parse của node-pg làm tròn số jsonb về double).
-      const list = selectList(t, send, geo.get(t) ?? [], tokens).sql;
+      const list = selectList(t, send, geo.get(t) ?? [], tokens, { cheJs: true }).sql;
       const { rows } = await local.query(localReadSql(t, list));
       data.set(ct, send.length ? rows.map((r) => r.j) : []);
+    }
+    // HT10 AC-3: che hai cột người bán bằng JS trên dòng đã đọc (trước soát S16, che HT26 và bộ chặn), đếm từ chính lần che. Cùng
+    // nguồn luật với bản SQL cũ: token truyền vào thì theo token, không thì theo từ điển của sổ.
+    if (fill.includes("sale_offers")) {
+      const masked = maskedSellerWarning(cheCotNguoiBan(data.get(cloudOf.get("sale_offers")) ?? [], sourceTokens ? entriesFromTokens(tokens) : entries));
+      if (masked) warn(masked);
     }
     // DA33 AC-9: mã căn, khu_id, toa_id S16 (đăng nhập) không có trong bất kỳ giá trị nào sắp gửi.
     const hitS16 = soatDuLieu(data, await tokenS16(local));
     if (hitS16) {
       throw new PhaseError("scan", thongDiepS16(hitS16));
-    }
-    if (fill.includes("sale_offers")) {
-      const masked = maskedSellerWarning(await countMaskedSeller(local, tokens));
-      if (masked) warn(masked);
     }
     await local.query("COMMIT");
   } catch (e) {
