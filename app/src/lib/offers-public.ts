@@ -364,10 +364,62 @@ export async function getOfferPhone(offerId: string): Promise<{ phone: string; i
 export type PublicOfferDetail = PublicOffer & {
   block: string | null;
   floor: string | null;
+  /** PL37: toà, phân khu đọc từ chữ bài (có câu trích thật), chưa đối chiếu Danh bạ; null khi tin đã gắn nút hay cloud chưa có cột. */
+  blockPost?: string | null;
+  subzonePost?: string | null;
+  /** PL37 (Hỏi-2): tin đã gắn nút Danh bạ — tên toà, phân khu của Danh bạ; `linked` đúng khi tin có nơi gắn (kể cả chưa có tên). */
+  registry?: { linked: boolean; block: string | null; subzone: string | null };
   market: { id: string; name: string; path: string } | null;
   /** Tin chỉ biết tới cấp thị trường: không liên kết phường, không có tin cùng tiêu chí. */
   atMarketLevel: boolean;
 };
+
+/** PL37: cloud có hai cột toà, phân khu theo tin đăng chưa (DDL theo ap.md sau lời Mạnh). Dò mỗi lượt như hasDealRanks. */
+async function hasPostNames(): Promise<boolean> {
+  const { rows } = await pool.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM information_schema.columns
+      WHERE table_name = 'sale_offers' AND column_name IN ('building_name_post', 'subdivision_name_post')`,
+  );
+  return rows[0]?.n === 2;
+}
+
+/** PL37: cloud có bảng gắn của VT1 (offer_registry_link, registry_buildings) chưa. */
+async function hasRegistryLink(): Promise<boolean> {
+  const { rows } = await pool.query<{ co: boolean }>(
+    `SELECT to_regclass('offer_registry_link') IS NOT NULL AND to_regclass('registry_buildings') IS NOT NULL AS co`,
+  );
+  return rows[0]?.co === true;
+}
+
+const MUC_GAN_NUT = ["toa", "truc", "can", "phan_khu"];
+
+/** PL37: tên theo tin đăng và tên Danh bạ của một tin; mỗi phần chỉ đọc khi cloud có cột, bảng tương ứng. */
+async function postAndRegistryNames(offerId: string, entries: SourceNameEntry[] | null) {
+  const [coCot, coGan] = await Promise.all([hasPostNames(), hasRegistryLink()]);
+  const [cot, gan] = await Promise.all([
+    coCot
+      ? pool.query(`SELECT building_name_post, subdivision_name_post FROM sale_offers WHERE offer_id = $1`, [offerId])
+      : Promise.resolve({ rows: [] as Record<string, string | null>[] }),
+    coGan
+      ? pool.query(
+          `SELECT l.muc, rb.building_name, n.name AS subzone_name
+             FROM offer_registry_link l
+             LEFT JOIN registry_buildings rb ON rb.building_key = l.building_key
+             LEFT JOIN asset_nodes n ON n.id = l.subzone_node_id
+            WHERE l.offer_id = $1`,
+          [offerId],
+        )
+      : Promise.resolve({ rows: [] as Record<string, string | null>[] }),
+  ]);
+  const c = cot.rows[0] ?? {};
+  const g = gan.rows[0] ?? {};
+  const sach = (v: unknown) => cheDinhDanh(typeof v === "string" ? v.trim() || null : null, entries);
+  return {
+    blockPost: sach(c.building_name_post),
+    subzonePost: sach(c.subdivision_name_post),
+    registry: { linked: MUC_GAN_NUT.includes(String(g.muc ?? "")), block: sach(g.building_name), subzone: sach(g.subzone_name) },
+  };
+}
 
 /** Đường dẫn của thị trường từ mã: `vn-hanoi` → `/vn/hanoi`. */
 const marketPathOf = (id: string) => `/${id.replace("-", "/")}`;
@@ -399,6 +451,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   return {
     ...toPublicOffer(r, entries),
     ...(ranks ? rankFields(r) : {}),
+    ...(await postAndRegistryNames(offerId, entries)),
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
     market: marketId && marketName ? { id: marketId, name: marketName, path: marketPathOf(marketId) } : null,

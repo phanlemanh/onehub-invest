@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmtCompact, fmtInt } from "@/lib/format";
-import { OFFER_BLOCK_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
+import { OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
 import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
@@ -21,6 +21,15 @@ const wardHrefOf = (o: PublicOfferDetail) =>
 const listHrefOf = (o: PublicOfferDetail) =>
   o.market ? `${o.market.path}/listings/${o.kind === KIND.rent_lt ? "rent" : "sale"}` : "/vn";
 
+/**
+ * Dòng toà, phân khu (PL37): mỗi tin tối đa một dòng toà, một dòng phân khu. Tin đã gắn nút Danh bạ → tên Danh bạ dưới nhãn trơn, không
+ * dòng «theo tin đăng»; tin chưa gắn → toà theo tin đăng lấy `block_raw` (VT0) trước, chữ đọc từ bài sau; phân khu theo tin đăng.
+ */
+export function toaPhanKhuRows(o: PublicOfferDetail): [string, string | null][] {
+  if (o.registry?.linked) return [["Toà", o.registry.block], ["Phân khu", o.registry.subzone]];
+  return [[OFFER_BLOCK_LABEL, o.block ?? o.blockPost ?? null], [OFFER_SUBZONE_LABEL, o.subzonePost ?? null]];
+}
+
 /** Các dòng thông số, theo thứ tự hiện; trường thiếu thì bỏ, không in chữ «chưa có». */
 export function offerFacts(o: PublicOfferDetail): { label: string; value: string }[] {
   const rows: [string, string | null][] = [
@@ -30,7 +39,7 @@ export function offerFacts(o: PublicOfferDetail): { label: string; value: string
     ["WC", o.bathrooms === null ? null : fmtInt(o.bathrooms)],
     ["Số tầng", o.stories === null ? null : fmtInt(o.stories)],
     ["Mặt tiền", o.frontageLength === null ? null : `${fmtCompact(o.frontageLength)} m`],
-    [OFFER_BLOCK_LABEL, o.block],
+    ...toaPhanKhuRows(o),
     ["Tầng", o.floor],
     ["Đường", o.street],
   ];
