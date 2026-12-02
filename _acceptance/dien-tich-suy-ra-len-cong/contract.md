@@ -1,0 +1,84 @@
+---
+schema_version: 1
+feature: "Người xem mở danh sách Bán, Cho thuê trên Invest và thấy tin S03 chưa ghi m² hiện dải diện tích có nhãn «suy ra» (tin bán kèm Khoảng giá/m² suy ra); tin này không vào lọc diện tích; dải lên cloud"
+slug: dien-tich-suy-ra-len-cong
+owner: phanlemanh@gmail.com
+risk_tier: T3
+surfaces: [ui, db, pipeline]
+status: draft
+design_doc: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-len-cong-design.md
+---
+
+# Acceptance Contract: dien-tich-suy-ra-len-cong
+
+## Context
+
+Hàng GC3, mốc MS5c (10/12), Cổng Đáng «GC3 build» (Mạnh 02/12). Đứng trên GC2 (phát biểu dải `dtsr-*`, migration 154). Hạng T3
+vì có migration và DDL cloud. Thiết kế: `design_doc`.
+
+## Criteria
+
+- AC-1 (cross-layer): Given DB có phát biểu dải sống của GC2, When đọc view `offer_area_band` (migration NNN), Then mỗi tin S03 sống
+  thiếu m² có dải có đúng một dòng (`area_low`, `area_high`, `muc`, `n`) bằng phát biểu của nó; tin có m², tin nghỉ, tin có bài
+  gắn nhãn `inquiry` không có dòng; số dòng bằng đếm SQL độc lập trên `field_assertions`.
+- AC-2 (cross-layer): Given cloud có bảng `offer_area_band`, When lượt sync chạy, Then bảng cloud bằng view máy thu (dòng, cột);
+  dòng của tin nghỉ rời cùng tin; cloud chưa có bảng thì lượt sync bỏ qua có cảnh báo; anon/authenticated không đọc được bảng.
+- AC-3 (cross-layer): Given bảng dải có mặt, When gọi danh sách Bán, Cho thuê, Then tin hiện = tin có m² thoả `VISIBLE` cũ + tin thiếu
+  m² có dải thoả các điều kiện còn lại của `VISIBLE`; số tin thêm bằng đếm SQL độc lập; bảng vắng → tập tin hiện bằng hôm nay.
+- AC-4: Given bản chép DB máy thu, Then tập tin thêm lên cổng giao với tin có bài nhãn `inquiry` là 0, và mọi tin thêm có `kind` bán
+  hay thuê, nguồn S03.
+- AC-5: Given cùng dữ liệu, When lọc theo diện tích (`area_min`, `area_max`) hay sắp `perm2-asc`, Then kết quả của tin có m² trước và
+  sau bằng nhau (thứ tự, tập); tin chỉ có dải không xuất hiện khi lọc diện tích; khi sắp giá/m² tin dải đứng sau mọi tin có m².
+- AC-6 (judgment): Given một tin bán và một tin thuê có dải, When mở danh sách và trang tin, Then thẻ hiện «≈ <thấp>–<cao> m² · suy ra»
+  thay cho «— m²», trang tin nêu mức («theo trục/toà/phân khu»), tin bán hiện «Khoảng giá/m² <a>–<b> tr/m² · suy ra», tin thuê
+  không hiện giá/m²; tin có m² hiện y như hôm nay.
+- AC-7: Given tin dải, Then `toPublicOffer` giữ `areaM2 = null` và có `areaBand`; khoá gom giá tốt (`DEAL_GROUP`) của hai tin dải khác
+  nhau khác nhau; tin tương tự của tin dải rỗng, không lỗi.
+- AC-8: Given Hỏi-2 chốt, Then bậc dữ liệu của tin dải và câu `complete` của «Dòng chảy dữ liệu» theo đúng lời chốt (khuyến nghị:
+  không đổi — tin dải là B0), hai bên đếm khớp nhau.
+- AC-9: Given `CONTEXT.md`, Then có thuật ngữ «Diện tích · suy ra» (nhãn · code `areaBand` · `_Avoid_`) và «Khoảng giá/m²» nêu nguồn
+  dải của GC2 trên Invest; test slug route xanh (không route mới).
+
+## Coverage
+
+Số đếm trên DB máy thu 02/12 (chỉ đọc). «Ai đọc phía sau»: người xem Invest; cloud.
+
+| Trục | Giá trị | Số (bán · thuê) | Ai đọc phía sau | AC |
+|---|---|---|---|---|
+| Tin S03 đủ điều kiện cổng trừ m² | có m² · thiếu m² | 2.986·1.182 · 1.197·5.153 | Invest | AC-3 |
+| Tin thiếu m² có dải | trục · toà · phân khu | 1·1 · 89·496 · 298·1.569 | Invest | AC-1, AC-3, AC-6 |
+| Ý định | có nhãn · nhãn inquiry | 371·1.937 · 0·4 | Invest | AC-1, AC-4 |
+| Lọc / sắp | lọc m² · sắp giá/m² · không lọc | — | người xem | AC-5 |
+| Hiện chữ | thẻ · trang tin · bán · thuê · có m² | — | người xem | AC-6 |
+| Bảng dải | có mặt · vắng | — | app, sync | AC-2, AC-3 |
+| Bậc dữ liệu | B0 · B1 | — | Ops, «Dòng chảy dữ liệu» | AC-8 |
+
+## Out of scope
+
+- Lọc hay sắp theo dải; suy diện tích để tìm tin tương tự.
+- Nguồn khác S03, nhà, đất; data-api.
+- Nhãn «Giá tốt · suy ra» trên Invest.
+
+## Đường đo
+
+- «Số tin thêm khớp đếm SQL độc lập» → AC-3 (đếm trên bản chép DB máy thu).
+- «0 tin đi tìm mua hay không phải tin rao lọt lên» → AC-4.
+- «Lọc và sắp theo m² không đổi với tin có số» → AC-5.
+
+## Hỏi ở Cổng Phạm vi
+
+- Hỏi-1 (khó đảo: ra người dùng thật) — hiện tin có dải trên Invest? Khuyến nghị có (tới 388 bán, 2.066 thuê).
+- Hỏi-2 — bậc B1 nhận dải là có diện tích? Khuyến nghị không (tin dải là B0 có nhãn).
+- Hỏi-3 — hiện tin thuê có dải (thử ngược trúng 82,6 %, bán 88,6 %)? Khuyến nghị có.
+- Hỏi-4 — hiện dải mức phân khu với nhãn «theo phân khu»? Khuyến nghị có.
+- Hỏi-5 (khó đảo: ghi ra cloud) — lời riêng: tạo bảng cloud `offer_area_band`, cấp `sync_swap` SELECT/INSERT/DELETE, cho sync ghi.
+  Khuyến nghị có, áp sau gộp theo `ap.md`; lùi REVOKE, DROP TABLE.
+
+## Known limits
+
+- Dải là số môi giới ghi (thông thuỷ / tim tường lẫn nhau); nhãn «suy ra» nói điều đó, không chia cơ sở đo.
+- Lọc ý định dựa trên nhãn `silver_labels` (2.308/2.454 tin có nhãn); tin chưa có nhãn đi qua như tin rao.
+
+## Notes
+
+- Số migration local NNN chờ GS cấp. Phụ thuộc GC2 gộp trước (cột `value_low`, rule `dtsr-*`).
