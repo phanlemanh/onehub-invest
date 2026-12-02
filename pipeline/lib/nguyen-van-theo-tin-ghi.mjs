@@ -52,13 +52,13 @@ export async function buocNguyenVan(c) {
   try {
     const ra = tinhNguyenVan(await docDauVao(c));
     const { rowCount: dien } = await c.query(
-      `UPDATE sale_offers o SET building_name_post = x.toa, subdivision_name_post = x.pk
+      `UPDATE sale_offer_records o SET building_name_post = x.toa, subdivision_name_post = x.pk
          FROM jsonb_to_recordset($1::jsonb) AS x(offer_id text, toa text, pk text)
         WHERE o.offer_id = x.offer_id
           AND (o.building_name_post IS DISTINCT FROM x.toa OR o.subdivision_name_post IS DISTINCT FROM x.pk)`,
       [JSON.stringify(ra)]);
     const { rowCount: xoa } = await c.query(
-      `UPDATE sale_offers SET building_name_post = NULL, subdivision_name_post = NULL
+      `UPDATE sale_offer_records SET building_name_post = NULL, subdivision_name_post = NULL
         WHERE (building_name_post IS NOT NULL OR subdivision_name_post IS NOT NULL) AND NOT (offer_id = ANY ($1))`,
       [ra.map((x) => x.offer_id)]);
     await c.query("COMMIT");
