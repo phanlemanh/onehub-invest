@@ -42,9 +42,6 @@ async function chuanBi() {
     const fx = m.fx;
     await fx.dungMau();
     c = (await fx.dbCa()) as pg.Client;
-    // S4 vòng 2 (E3): bản chép deals.ts nạp lib/ops/review-media qua URL tệp, kéo theo một bản db.ts riêng mà `qua` không vá — pool đó
-    // đọc DATABASE_URL lúc nạp. Trỏ biến về chính DB của lượt (sau khi `m.pool` đã dựng), không về DB «khong_dung».
-    { const p = c as unknown as { user: string; password: string; host: string; port: number; database: string }; process.env.DATABASE_URL = `postgres://${p.user}:${p.password}@${p.host}:${p.port}/${p.database}`; }
     const tin = (o: object) => fx.tin(c, o);
     const P = (await fx.duAn(c, { ten: "Khu thử CG22" })) as number;
     const a2 = fx.A("a2");
@@ -80,10 +77,17 @@ after(async () => {
   await m?.pool?.end().catch(() => {});
 });
 
+// S4 vòng 3 (E3, M5): kiemAc3 gọi hai `qua` song song (Promise.all). Bản cũ mỗi lời tự chụp/trả `pool.query` — lời xong trước trả
+// query thật về khi lời kia còn chạy, loadOfferMedia rơi vào pool thật (DB «khong_dung» của doc.sh) → 3D000, tuỳ thời điểm.
+// Nay đếm lớp: chỉ lớp đầu chụp bản gốc, chỉ lớp cuối thoát mới trả lại.
+let quaLop = 0;
+let quaGoc: typeof m.pool.query | null = null;
 async function qua<T>(fn: () => Promise<T>): Promise<T> {
-  const goc = m.pool.query;
-  m.pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof m.pool.query;
-  try { return await fn(); } finally { m.pool.query = goc; }
+  if (quaLop++ === 0) {
+    quaGoc = m.pool.query;
+    m.pool.query = ((...a: unknown[]) => (c.query as (...x: unknown[]) => unknown)(...a)) as typeof m.pool.query;
+  }
+  try { return await fn(); } finally { if (--quaLop === 0) { m.pool.query = quaGoc!; quaGoc = null; } }
 }
 
 /** Phần sửa của CG22 trong getCanCungTieuChi — đảo hai đoạn này là bản trước hàng. */
