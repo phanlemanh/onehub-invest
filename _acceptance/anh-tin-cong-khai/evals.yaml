@@ -1,0 +1,95 @@
+schema_version: 1
+feature_slug: anh-tin-cong-khai
+# Mỗi eval test đọc ca mang tiền tố «ACT-AC-n» của nó trong TAP; ca skip là chưa đạt. Executor khai ở _acceptance/config.yaml
+# (khối act_*): act_thuan hàm thuần + ảnh dựng giả, không DB · act_db DB của riêng lượt (db-thu.sh, áp mọi migration kể cả
+# migration của vòng) · act_sync ma trận cột lên cloud không DB · act_mau chạy trên Mac mini dưới khoá s4 (bản chép máy thu,
+# ảnh S03 thật, Haiku thật) — không chạy trên M5 (M5 không có kho thô).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.act_db
+    paths: [db/migrations/*media_public*.sql, db/migrations/lui/*media_public*.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; ca 'ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau' ok; ma trận 'ACT-AC-1 CHECK từ chối' viết trước (object_key có /, :, .., ?, đuôi .jpg; mã nguồn chotot) mỗi ô một assert, thông điệp nêu tên ràng buộc; 'ACT-AC-1 tệp lùi về đúng schema trước' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.act_db
+    layer: backend-effect
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; ma trận 'ACT-AC-2 chọn ảnh' viết trước (ảnh đầu có tệp, ảnh đầu không tệp ảnh hai có tệp, tin bốn ảnh ba ảnh đầu bị loại → hết ba lượt, tin nghỉ, hai tin chung ảnh cùng nội dung, đường ../) mỗi ô một assert ok; đếm theo lý do bỏ đúng; ảnh trùng nội dung một lần gọi model; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.test.mjs]
+    expected: "exit 0; ma trận 'ACT-AC-3 ảnh thu nhỏ' năm ảnh dựng giả, mỗi ảnh một assert (480 px cạnh dài ±1, WebP, không EXIF/XMP/ICC, qua_nho, loi_doc) ok; 'ACT-AC-3 tên tệp 1.000 lần không trùng, không chứa khoá tin/sha/URL' ok; 'ACT-AC-3 chiều đỏ: bỏ xoá siêu dữ liệu thì nêu GPS còn' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.test.mjs]
+    expected: "exit 0; ma trận 'ACT-AC-4 cổng ảnh' sáu ô model giả (giay_to, lo_nguon, cả hai, không cái nào, sai khuôn, lỗi mạng) mỗi ô một assert — chỉ 'không cái nào' ra cong_khai; dòng kiểm có model, run_id, quote; 'ACT-AC-4 thân gửi model chỉ có ảnh + câu cố định' ok (assert không chứa chữ bài, khoá tin, URL cấy sẵn); 'ACT-AC-4 model ngoài ba model bị từ chối trước khi gọi' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.act_db
+    layer: backend-effect
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.mjs, pipeline/lib/day-anh.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; ca 'ACT-AC-5 năm ảnh, đích lỗi lần ba: mỗi ảnh công khai một tệp + một dòng, ảnh lỗi không dòng' ok; ma trận 'ACT-AC-5 xét lại' viết trước (đẩy lỗi → đẩy lại lượt hai; loi_model → xét lại; giay_to, lo_nguon, qua_nho → không) mỗi ô một assert ok; 'ACT-AC-5 hai tin chung ảnh: hai dòng, một tệp, một lần gọi model' ok; ma trận 'ACT-AC-5 khoá công khai' (khuôn 22 ký tự, khác media.media_key, sha256/md5 media_url, noi_dung_sha256) ok và chiều đỏ gán bằng media.media_key nêu tên cột; 'ACT-AC-5 chạy lại lần ba không đẩy, không thêm dòng' ok; 'ACT-AC-5 đích supabase thiếu biến: thoát khác 0, nêu tên biến, không in giá trị' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.act_sync
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, docs/ops/cloud-schema-catchup-*-media-public.sql]
+    expected: "exit 0; ca 'ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không lên' ok; 'ACT-AC-6 catch-up chỉ tạo media_public' ok; 'ACT-AC-6 chiều đỏ: media_anh_kiem trong FILL thì nêu tên bảng' ok; các ca sync-cloud cũ vẫn ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.act_db
+    paths: [pipeline/scripts/do-anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; ca 'ACT-AC-7 số đo bằng câu đếm độc lập, lệch 0' ok; 'ACT-AC-7 dòng cấy host bị CHECK chặn' ok; 'ACT-AC-7 đối chứng dương bộ quét host 3/3' ok; 'ACT-AC-7 host nguồn trong media_public = 0, đầu ra không chứa host' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.act_mau
+    layer: backend-effect
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.mjs, agent/src/agents/cong-anh.ts, pipeline/scripts/do-anh-cong-khai.mjs]
+    expected: "exit 0 (chạy trên Mac mini dưới khoá s4); đầu ra in mẫu 200 tin S03 hạt cố định: tỉ lệ công khai, số loại theo lý do, cỡ trung bình KB, số giay_to và lo_nguon model gắn, đường trang soát mẫu ngoài kho; dòng 'ACT-AC-8 trang soát 200 mục, số mỗi nhóm khớp số in' (lệnh tự đếm mục trên trang vừa sinh); dòng cuối 'DB chung không đổi' (băm field media/media_anh_kiem của DB chung trước/sau bằng nhau)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8b
+    criterion: AC-8
+    executor: judgment
+    inputs: [_acceptance/anh-tin-cong-khai/evidence/soat-mau.md]
+    question: "Tệp soát mẫu người soát ghi có nêu đủ ba số trên mẫu 200 tin S03 (ảnh công khai có giấy tờ, ảnh công khai lộ dấu nguồn, ảnh bị loại oan), hai số đầu có bằng 0 không, và tệp có chứa ảnh, tên người, SĐT hay tên nguồn thật nào không (phải không)?"
+    evidence_required: [run_id, verdict, verifier, verified_at]
+
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [pipeline/mappings.yaml, docs/superpowers/specs/2026-12-02-anh-tin-cong-khai-design.md]
+    question: "Trong pipeline/mappings.yaml, ket_qua của media_anh_kiem có đủ sáu mã (cong_khai, giay_to, lo_nguon, loi_doc, loi_model, qua_nho) kèm nhãn tiếng Việt, và media_public được khai là bảng lên cloud không mang URL nguồn? Design doc có nêu rõ Hỏi-1..4 là việc chờ lời riêng của Mạnh trước khi chạy lượt thật lên cloud không?"
+    evidence_required: [run_id, verdict, verifier, verified_at]
+
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.vocab_check
+    paths: [pipeline/mappings.yaml, pipeline/lib/vocab.generated.mjs, app/src/lib/vocab.generated.ts, agent/src/vocab.generated.ts]
+    expected: "exit 0 — tệp sinh khớp sổ mappings.yaml sau khi thêm ket_qua"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
