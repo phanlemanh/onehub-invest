@@ -17,7 +17,7 @@ import { dqSection, loadDqChecks } from "@/lib/dq-checks";
 import { getAreaNames, getRulerHealth } from "@/lib/ops-queries";
 import { shortAreaName } from "@/lib/market-names";
 import { pool } from "@/lib/db";
-import { docGomTin } from "@/lib/data-flow-queries";
+import { docGomTin } from "@/lib/ops/gom-tin";
 import { loadLamGiau } from "@/lib/ops/quality-lam-giau";
 import { getAirdnaComparison, getAirdnaMarkets, getTruthfulCoverage } from "@/lib/queries";
 import { sourceLabel } from "@/lib/source-labels";

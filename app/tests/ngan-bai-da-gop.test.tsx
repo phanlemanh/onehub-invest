@@ -13,7 +13,7 @@ import { NOW, flowSql, inSchema, makeFlowSchema } from "./ops-dong-chay-fixture"
 
 import { BaiDaGopView, CAU_CLOUD, CAU_KHONG_QUYEN } from "../src/components/ops/data-flow/bai-da-gop-view"
 import { CAU_CHUA_TINH, GomTinBang } from "../src/components/ops/quality/gom-tin"
-import { docGomTin, type GomTin } from "../src/lib/data-flow-queries"
+import { docGomTin, type GomTin } from "../src/lib/ops/gom-tin"
 import { DAU_CHE, cheSdt } from "../src/lib/ops/che-sdt"
 import { SO_BAN_CHU_TOI_DA, docBaiDaGop, gomBanChu, khoaGom, normText, type BaiTho, type TruyVan } from "../src/lib/ops/bai-da-gop"
 

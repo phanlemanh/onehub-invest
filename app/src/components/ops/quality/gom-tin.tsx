@@ -4,7 +4,7 @@ import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@/
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import type { GomTin, GomTinDong } from "@/lib/data-flow-queries"
+import type { GomTin, GomTinDong } from "@/lib/ops/gom-tin"
 import { fmtInt, fmtVnDate, vnDayStart } from "@/lib/format"
 
 /** Câu khi khối chưa tính (GT7 AC-7) — test ghim nguyên văn. */

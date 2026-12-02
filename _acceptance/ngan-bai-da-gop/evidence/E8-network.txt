@@ -1,0 +1,13 @@
+== requests (playwright-cli requests) ==
+### Result
+
+Note: 35 static requests not shown, run with --static option to see them.
+--- dev server log: non-2xx/3xx (app origin :3464) ---
+  22 POST /ops/data-flow 200
+  19 GET /login 200
+  18 GET /ops/quality 200
+  18 GET /ops/data-flow 200
+  17 POST /login 303
+   2 GET /login?next=%2Fops%2Fquality 200
+   1 GET /login?next=%2Fops%2Fdata-flow 200
+--- 4xx/5xx ---
