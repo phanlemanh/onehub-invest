@@ -32,6 +32,9 @@ Người xem Invest không thấy tin S06 mới trong ngày. Bộ thu đuôi l�
 | Vùng có thu đuôi | đang chạy · đang tắt | 1 (TP.HCM) · 5 | làn thu |
 | Nhịp đồng bộ cloud | hôm nay | khoảng 39 phút một lượt | Invest |
 
+Số P4 đo (phiên TT3, chỉ đọc, ba ngày, P2 chưa đo lại): tin đuôi vào bảng nạp → thành tin trung vị 338 phút, p90 852 phút (4.244 tin); tin
+của lượt thu đủ trung vị 14 phút, p90 35 phút; transform một lượt 264–614 s.
+
 Chưa đo: độ trễ đăng → Invest của S06 sau khi thu đuôi chạy (lệnh TT1 nặng). Bản chép M5 chép 02/12 12:41Z, sau
 lúc bật thu đuôi (nhật ký từ 28/11), nên dùng được; P2 không chạy được lệnh trên M5, chờ một phiên M5 chạy. Số cũ 26/11: trung vị 514 phút.
 
@@ -47,10 +50,15 @@ Ngoài phạm vi: bật thêm vùng thu đuôi (làn thu, cần lời riêng); �
 
 | Tệp | Ai sửa | Vì |
 |---|---|---|
-| `pipeline/transform-chotot.mjs` | PL38 (GS nhận 03/12) | TT3 (P4) chỉ làm S03 |
-| `pipeline/transform-zalo.mjs`, `pipeline/lib/transform-lo-nho*` | TT3 | phần S03 |
-| `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 | PL38 không sửa; đã gỡ khỏi vùng PL38 ở lộ trình (GS nhận 03/12) |
+| `pipeline/transform-chotot*`, `pipeline/gan-sdt-s06.mjs`, phần transform của `scripts/chotot-daily.sh` | PL38 (P2) | GS nhận 03/12 |
+| `pipeline/transform-zalo.mjs`, `pipeline/lib/transform-lo-nho*`, phần dưới ranh giới làn của `scripts/zalo-import-daily.sh` | TT3 (P4) | phần S03 |
+| `matchPhuong` trong `transform-zalo.mjs` | P4 giữ tệp; không đổi kết quả hàm mà không hỏi P2 | `transform-chotot.mjs` gọi hàm này |
+| Hàm chung: ghi tin, khoá tin (`offer-key`), `assert` | không bên nào sửa; cần thì hỏi bên kia trước | hai bên cùng dùng |
+| Lệnh đo «vào bảng nạp → thành tin», S03 và S06 | TT3 (P4) | PL38 dùng lại, không viết riêng |
+| `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 | PL38 không sửa; đã gỡ khỏi vùng PL38 (GS nhận 03/12) |
 | `scripts/thu-duoi-s06.sh` | làn thu (ZCode) | một dòng gọi, giao qua LL sau khi PL38 gộp |
+
+Đề xuất của P4, P2 trả lời 03/12; hai bên cùng ghi. Ngưỡng p90 ≤ 10 phút của TT3 cho S06 chuyển sang PL38 hay bỏ: chờ GS phán.
 
 ## Ngưỡng chết / ngưỡng UAT
 
