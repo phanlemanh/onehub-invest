@@ -1,13 +1,13 @@
 ---
 schema_version: 2
 feature_slug: quy-uoc-nhom-do-theo-nhom
-verdict: REJECT
-failed_evals: [E8]
-reason: "E8 thoát 1: bộ rà ranh giới đếm ten_nguon=18 dòng thêm mang tên nguồn thật (1 dòng mã mới ở pipeline/scripts/do-quy-uoc-nhom.mjs viết thẳng tên kênh S03; 17 dòng ở tệp sinh LO-TRINH.html lệch base). Suite 8/8 và E1–E7, E9 xanh. Xem Analyst."
+verdict: PASS
+failed_evals: []
+reason:
 verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 14dbcaf1a8806570f367b4feaa6702bec8bbcfcb
+verified_commit: 7a701044da56c09eba7cfe1408ab26f17c320843
 human_signoff:
 ---
 
@@ -22,17 +22,17 @@ human_signoff:
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | script | PASS |
 | E7 | AC-7 | script | PASS |
-| E8 | AC-8 | script | FAIL |
+| E8 | AC-8 | script | PASS |
 | E9 | AC-9 | script | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E1-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_db
-  verified_at: 2026-12-02T08:28:03Z
+  verified_at: 2026-12-02T10:28:20Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -41,14 +41,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 50239.042458
+    ℹ duration_ms 76450.729459
 
 - eval: E2
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E2-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_db
-  verified_at: 2026-12-02T08:28:03Z
+  verified_at: 2026-12-02T10:28:20Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -57,14 +57,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 50239.042458
+    ℹ duration_ms 76450.729459
 
 - eval: E3
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E3-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_test
-  verified_at: 2026-12-02T08:29:10Z
+  verified_at: 2026-12-02T10:41:13Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -73,14 +73,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 105.429292
+    ℹ duration_ms 127.222875
 
 - eval: E4
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E4-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_db
-  verified_at: 2026-12-02T08:28:03Z
+  verified_at: 2026-12-02T10:28:20Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -89,14 +89,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 50239.042458
+    ℹ duration_ms 76450.729459
 
 - eval: E5
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E5-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_test
-  verified_at: 2026-12-02T08:29:10Z
+  verified_at: 2026-12-02T10:41:13Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -105,14 +105,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 105.429292
+    ℹ duration_ms 127.222875
 
 - eval: E6
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E6-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_db
-  verified_at: 2026-12-02T08:28:03Z
+  verified_at: 2026-12-02T10:28:20Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -121,14 +121,14 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 50239.042458
+    ℹ duration_ms 76450.729459
 
 - eval: E7
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E7-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_db
-  verified_at: 2026-12-02T08:28:03Z
+  verified_at: 2026-12-02T10:28:20Z
   output: |
     ℹ tests 12
     ℹ suites 0
@@ -137,30 +137,30 @@ human_signoff:
     ℹ cancelled 0
     ℹ skipped 0
     ℹ todo 0
-    ℹ duration_ms 50239.042458
+    ℹ duration_ms 76450.729459
 
 - eval: E8
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E8-r1
-  exit_code: 1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E8-r2
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_ranh
-  verified_at: 2026-12-02T08:29:10Z
+  verified_at: 2026-12-02T10:41:13Z
   output: |
-    doi-chung ghi_bang_cam: ghi_bang_cam=1 tep_cam=0 ten_nguon=0 → đỏ ghi_bang_cam
     doi-chung tep_cam: ghi_bang_cam=0 tep_cam=1 ten_nguon=0 → đỏ tep_cam
     doi-chung ten_nguon: ghi_bang_cam=0 tep_cam=0 ten_nguon=1 → đỏ ten_nguon
-    KẾT: đối chứng đỏ đúng cả ba luật
+    doi-chung chep_lai: ghi_bang_cam=0 tep_cam=0 ten_nguon=0 → xanh
+    KẾT: đối chứng đỏ đúng cả ba luật, bản chép lại xanh
     ghi_bang_cam=0
     tep_cam=0
-    ten_nguon=18
-    KẾT: vượt ranh giới
+    ten_nguon=0
+    KẾT: trong ranh giới
 
 - eval: E9
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-E9-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-E9-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gcq1_do
-  verified_at: 2026-12-02T08:29:11Z
+  verified_at: 2026-12-02T10:41:16Z
   output: |
     TN-046 v1 building thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
     TN-046 v1 price thieu_mau doi=0 dung=0 lam_sai=0 can_duoi=- (khong-bai-doi · cần thêm 16 bài đúng)
@@ -174,65 +174,70 @@ human_signoff:
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-agent-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-agent-r2
   exit_code: 0
-  verified_at: 2026-12-02T06:51:00Z
-  so_ca: 432 ca, qua 431, đỏ 0, bỏ qua 1 · 5.7′ · tải lúc bắt đầu 9.26
-  chon: chạy agent — đổi db/migrations/152_group_writing_conventions.sql (+12 tệp trong vùng)
+  verified_at: 2026-12-02T08:52:41Z
+  so_ca: 432 ca, qua 431, đỏ 0, bỏ qua 1 · 5.3′ · tải lúc bắt đầu 8.05
+  chon: chạy agent — đổi db/migrations/152_group_writing_conventions.sql (+13 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-app-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-app-r2
   exit_code: 0
-  verified_at: 2026-12-02T06:56:41Z
-  so_ca: không in số ca node:test (xem log) · 0.4′ · tải lúc bắt đầu 8.85
-  chon: chạy app — đổi db/migrations/152_group_writing_conventions.sql (+11 tệp trong vùng)
+  verified_at: 2026-12-02T08:57:59Z
+  so_ca: không in số ca node:test (xem log) · 0.3′ · tải lúc bắt đầu 9.55
+  chon: chạy app — đổi db/migrations/152_group_writing_conventions.sql (+12 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-app_ui-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-app_ui-r2
   exit_code: 0
-  verified_at: 2026-12-02T06:57:06Z
-  so_ca: 1389 ca, qua 1377, đỏ 0, bỏ qua 12 · 11.0′ · tải lúc bắt đầu 9.82
-  chon: chạy app_ui — đổi db/migrations/152_group_writing_conventions.sql (+11 tệp trong vùng)
+  verified_at: 2026-12-02T08:58:16Z
+  so_ca: 1389 ca, qua 1377, đỏ 0, bỏ qua 12 · 10.9′ · tải lúc bắt đầu 9.57
+  chon: chạy app_ui — đổi db/migrations/152_group_writing_conventions.sql (+12 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_a-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_a-r2
   exit_code: 0
-  verified_at: 2026-12-02T07:12:05Z
-  so_ca: 463 ca, qua 445, đỏ 0, bỏ qua 18 · 6.1′ · tải lúc bắt đầu 8.97
-  chon: chạy pipeline_a — đổi LO-TRINH.html (+12 tệp trong vùng)
+  verified_at: 2026-12-02T09:10:10Z
+  so_ca: 468 ca, qua 450, đỏ 0, bỏ qua 18 · 6.1′ · tải lúc bắt đầu 9.27
+  chon: chạy pipeline_a — đổi LO-TRINH.html (+13 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_b-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_b-r2
   exit_code: 0
-  verified_at: 2026-12-02T07:22:11Z
-  so_ca: 911 ca, qua 909, đỏ 0, bỏ qua 2 · 2.4′ · tải lúc bắt đầu 9.85
-  chon: chạy pipeline_b — đổi LO-TRINH.html (+12 tệp trong vùng)
+  verified_at: 2026-12-02T09:16:19Z
+  so_ca: 911 ca, qua 909, đỏ 0, bỏ qua 2 · 2.3′ · tải lúc bắt đầu 8.22
+  chon: chạy pipeline_b — đổi LO-TRINH.html (+13 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_that-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-pipeline_that-r2
   exit_code: 0
-  verified_at: 2026-12-02T07:24:33Z
-  so_ca: 37 ca, qua 37, đỏ 0, bỏ qua 0 · 60.5′ · tải lúc bắt đầu 9.87
-  chon: chạy pipeline_that — đổi db/migrations/152_group_writing_conventions.sql (+4 tệp trong vùng)
+  verified_at: 2026-12-02T09:22:34Z
+  so_ca: 37 ca, qua 37, đỏ 0, bỏ qua 0 · 65.8′ · tải lúc bắt đầu 8.48
+  chon: chạy pipeline_that — đổi db/migrations/152_group_writing_conventions.sql (+5 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-ui_lint_rules-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-ui_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-02T08:28:02Z
-  so_ca: 165 ca, qua 165, đỏ 0, bỏ qua 0 · 0.0′ · tải lúc bắt đầu 7.32
+  verified_at: 2026-12-02T10:28:19Z
+  so_ca: 165 ca, qua 165, đỏ 0, bỏ qua 0 · 0.0′ · tải lúc bắt đầu 7.46
   chon: chạy ui_lint_rules — đổi db/migrations/152_group_writing_conventions.sql
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-portal_static-r1
+  run_id: m5-quy-uoc-nhom-do-theo-nhom-SUITE-portal_static-r2
   exit_code: 0
-  verified_at: 2026-12-02T08:28:03Z
-  so_ca: không in số ca node:test (xem log) · 0.0′ · tải lúc bắt đầu 7.32
+  verified_at: 2026-12-02T10:28:19Z
+  so_ca: không in số ca node:test (xem log) · 0.0′ · tải lúc bắt đầu 7.46
   chon: chạy portal_static — đổi db/migrations/152_group_writing_conventions.sql
 
 ## Known limits
 
 - Lượt chấm chạy tuần tự trên M5 bằng script node (lời GS 02/12: không gọi s4-args hay Workflow từ Mac mini), nên KHÔNG có hội đồng
   judge và vòng soi lỗi của Workflow `acceptance-verify.js`; hồ sơ không có eval `judgment`/`ui-check`, mọi eval là `test`/`script`.
+- Vòng 2 chạy trọn (không carry-forward): vòng 1 REJECT nên không có mốc PASS để mang kết quả sang; nhánh cũng vừa lấy main vào.
+- E8 đo theo luật GS phán 02/12 (sổ quyết định GCQ1): `ten_nguon` = tên nguồn MỚI theo từng tệp so với merge-base (số lần sau − trước,
+  phần tăng cộng dồn), nên tên có sẵn trên main mà tệp sinh chép lại không tính. Chữ `expected` của E8 trong `evals.yaml` vẫn ghi
+  «tệp kho của vòng không chứa tên nguồn thật» — chưa sửa theo phép đo mới. Giới hạn của phép đo theo tệp: trong CÙNG một tệp, bớt một
+  lần tên ở chỗ này và thêm một lần ở chỗ khác thì bù nhau. Kiểm độc lập ở Analyst khép lỗ đó cho lượt này.
 - Không đo baseline trên merge-base (eval của vòng là tệp mới, chạy trên code cũ không phân biệt gì).
 - Mỗi lệnh chờ tải M5 ≤ 10 trước khi chạy; tải lúc bắt đầu ghi ở từng lệnh suite.
 
@@ -240,27 +245,23 @@ human_signoff:
 
 ## Analyst
 
-E8 đỏ đúng theo chữ của tiêu chí («tệp kho của vòng không chứa tên nguồn thật → thoát 0»): bộ rà đếm `ten_nguon=18` trên diff
-`merge-base(HEAD, origin/main)` = `90cb43827` → HEAD. Đếm theo tệp (tên nguồn che, đọc `source_registry` của M5, chỉ đọc):
-
-| Tệp | Dòng thêm khớp | Mã nguồn | Bản chất |
-|---|---:|---|---|
-| `pipeline/scripts/do-quy-uoc-nhom.mjs` | 1 | S03 | mã mới của vòng: `loadStgPosts(client, "«tên kênh S03»")` — chuỗi kênh viết thẳng. Cùng lối gọi đã có 9 chỗ trên base (`label-sample.mjs`, `transform-zalo.mjs`, `lib/vlm-anh.mjs`…), nhưng luật E8 không có ngoại lệ cho mã của vòng |
-| `LO-TRINH.html` | 17 (khớp S03 15 lần, S02 3 lần; một dòng mang cả hai) | S03, S02 | tệp sinh: nhánh mang bản `LO-TRINH.html` sinh ở `7e527146d`, lệch base 859 dòng; số lần khớp trong cả tệp ở base, HEAD, origin/main đều bằng nhau (S02: 6, S03: 69) → không phải nội dung mới, chỉ là dòng bị diff coi là «thêm» do sinh lại lệch |
-
-Hai lối sửa (thuộc P1, không phải phiên chấm): (1) trong `do-quy-uoc-nhom.mjs` lấy tên kênh từ hằng/đối số đã có thay vì viết chuỗi;
-(2) sinh lại `LO-TRINH.html`/`PRODUCT-MAP.md` từ `main` (bản kho, `scripts/product-map.mjs`) để tệp sinh không lệch base — hoặc bộ rà loại
-tệp sinh khỏi luật `ten_nguon` (đổi phép đo: cần ghi sổ + GS phán). Đối chứng `--doi-chung` của E8 đỏ đúng cả ba luật, nên bộ rà
-phân biệt được.
+E8 (vòng 1 đỏ) nay xanh: `--doi-chung` đỏ đúng cả ba luật và bản «chép lại» xanh; `--base origin/main` cho `ghi_bang_cam=0 tep_cam=0
+ten_nguon=0`. Kiểm độc lập theo DÒNG (phép đếm của vòng 1, đọc `source_registry` của M5, không in tên; `11b-dem-doc-lap-theo-dong.log`)
+trên diff merge-base `eede2d776` → HEAD: chỉ còn 3 dòng khớp, cả ba ở tệp sinh `LO-TRINH.html` (S03 ×2, S02 ×1) — tên có sẵn trên main;
+0 dòng ở tệp mã. Dòng `loadStgPosts(client, "<tên kênh>")` của `pipeline/scripts/do-quy-uoc-nhom.mjs` đã đổi sang gọi theo mã S03.
 
 E9 thêm một kiểm tay cho vế «DB đích không phải oneinvest_* → thoát 2» (log chính không in vế này): `GCQ1_DB=oneinvest` và
-`GCQ1_DB=khac_db` đều thoát 2 trước khi chạm DB (`12b-e9-rao-db-dich.log`).
+`GCQ1_DB=khac_db` đều thoát 2 trước khi chạm DB (`12b-e9-rao-db-dich.log`). Số E9 bằng vòng 1: 43 thẻ, 5 thẻ 0 dự án bỏ bí danh toà,
+`dat=1 duoi_nguong=2 thieu_mau=126`.
 
 ## Variance
 
-none — mỗi lệnh chạy một lần.
+none — mỗi lệnh chạy một lần trong vòng; E1–E7, E9 cho cùng số với vòng 1 (12/12 itest, 12/12 test thuần, cùng bảng E9).
 
 ## Iterations
 
-Round 1 (M5, sha `14dbcaf1a8806570f367b4feaa6702bec8bbcfcb`): 8/8 suite xanh, có chạy thật (suite-neu-doi chọn cả tám); E1–E7, E9
-xanh; E8 đỏ (`ten_nguon=18`: 1 dòng mã mới mang tên kênh S03, 17 dòng tệp sinh `LO-TRINH.html` lệch base). Verdict REJECT, failed_evals [E8].
+Round 1 (M5, `14dbcaf1a`): suite 8/8, E1–E7, E9 xanh; E8 đỏ (`ten_nguon=18`: 1 dòng mã mới viết tên kênh S03, 17 dòng tệp sinh
+`LO-TRINH.html` lệch base). REJECT, failed_evals [E8].
+
+Round 2 (M5, `7a701044da56c09eba7cfe1408ab26f17c320843`): P1 đổi `do-quy-uoc-nhom.mjs` sang mã S03, lấy main và sinh lại tệp sinh,
+bộ rà E8 đếm tên mới theo tệp (GS phán). Chạy trọn: suite 8/8 xanh, có chạy thật; E1–E9 xanh. PASS.
