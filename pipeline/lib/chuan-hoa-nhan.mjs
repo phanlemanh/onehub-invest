@@ -3,9 +3,10 @@
 // chữ tự do NFC + gộp khoảng trắng + chữ thường, mã căn giữ hoa thường, diện tích thập phân bỏ số 0 thừa, phòng số nguyên,
 // giá VND nguyên, SĐT E.164, ô nhiều giá trị sắp xếp nối phẩy. Test DO1-CHUAN-HOA đối chiếu bảng vào/ra.
 
-import { ENRICH_FIELD } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD, ENRICH_FIELD } from "./vocab.generated.mjs";
 
-const O_CHON = new Set(["listing_intent", "kind", "property_type", "furnished", "direction_faces", "price_basis"]);
+// Tên ô nhãn trùng tên trường phát biểu (CG12 thêm furnished): lấy từ hằng sinh để bộ lint từ vựng không coi là enum viết tay.
+const O_CHON = new Set(["listing_intent", "kind", ASSERTION_FIELD.property_type, ASSERTION_FIELD.furnished, ASSERTION_FIELD.direction_faces, "price_basis"]);
 const O_NHIEU = new Set(["view", "rent_includes"]);
 const O_CO_KHONG = new Set(["multi_unit", "bedrooms_plus"]);
 const O_CHU = new Set(["project", "building", "subzone", "stack", "floor", "seller_name"]);
