@@ -2,15 +2,17 @@
  * so-nguon-122.mjs — bộ đọc migration 122 (NK1 so-nguon-kho-khai-bao) cho TEST: nhịp đo của từng mã chỉ ghi ở tệp migration,
  * test cần nhịp (lược đồ cấy, client giả) đọc nó ở đây thay vì chép số tay — chép tay là tạo lại chỗ ghi nhịp thứ hai.
  * Mã chạy thật (scripts/lib/freshness.mjs, app/src/lib/freshness.ts) KHÔNG import tệp này: chúng đọc nhịp từ sổ trong DB.
+ * HT48: migration 140 thêm `slo_hours` và đặt lại S02 — bộ đọc 140 ở cuối tệp; các hàm cấy (themCot122, ap122NeuThieu,
+ * ap122VaoSchema) đưa sổ tới bản 140 luôn (GS phán lối A 29/11), để test đang gọi chúng không đỏ «áp migration 140».
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const TEP_122 = fileURLToPath(new URL("../../db/migrations/122_source_registry_family_cadence.sql", import.meta.url));
 
-const khoi = (sql, ten) => {
+const khoi = (sql, ten, so = "122") => {
   const m = sql.match(new RegExp(`-- <<<${ten}\\n([\\s\\S]*?)-- ${ten}>>>`));
-  if (!m) throw new Error(`so-nguon-122: không thấy khối ${ten} trong migration 122`);
+  if (!m) throw new Error(`so-nguon-122: không thấy khối ${ten} trong migration ${so}`);
   return m[1];
 };
 
@@ -39,6 +41,10 @@ export async function themCot122(c, schema, sql) {
   const ddl = khoiCot122(sql).replaceAll("ALTER TABLE source_registry", `ALTER TABLE "${schema}".source_registry`);
   if (/ALTER TABLE source_registry/.test(ddl)) throw new Error("so-nguon-122: còn ALTER chưa gắn schema");
   await c.query(ddl);
+  // HT48: cột của 140 (slo_hours) — lược đồ cấy chưa có thì bản độ tươi mới ném «áp migration 140».
+  const ddl140 = khoiCot140().replaceAll("ALTER TABLE source_registry", `ALTER TABLE "${schema}".source_registry`);
+  if (/ALTER TABLE source_registry/.test(ddl140)) throw new Error("so-nguon-122: còn ALTER 140 chưa gắn schema");
+  await c.query(ddl140);
 }
 
 /** Tên DB thử được phép nhận 122 qua ap122NeuThieu (bản chép của db/db-thu.sh). */
@@ -52,15 +58,19 @@ export async function ap122NeuThieu(c) {
   const { rows: [r] } = await c.query(
     `SELECT current_database() AS db,
             EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.source_registry') AND attname = 'cadence_hours'
-                    AND NOT attisdropped) AS co`,
+                    AND NOT attisdropped) AS co,
+            EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.source_registry') AND attname = 'slo_hours'
+                    AND NOT attisdropped) AS co140`,
   );
-  if (r.co) return false;
+  // HT48: sổ đủ cả hai cột → phép không. Thiếu 122 hay 140 thì áp tệp còn thiếu (chỉ DB thử).
+  if (r.co && r.co140) return false;
   if (!DB_THU.test(r.db))
-    throw new Error(`ap122NeuThieu: từ chối áp 122 vào DB «${r.db}» — chỉ bản chép DB thử (oneinvest_suite_*, oneinvest_dbv_*)`);
-  // Nhiều tệp test cùng bản chép (app chạy song song) → một bên áp, bên kia chờ rồi gặp 122 idempotent.
+    throw new Error(`ap122NeuThieu: từ chối áp ${r.co ? "140" : "122"} vào DB «${r.db}» — chỉ bản chép DB thử (oneinvest_suite_*, oneinvest_dbv_*)`);
+  // Nhiều tệp test cùng bản chép (app chạy song song) → một bên áp, bên kia chờ rồi gặp 122/140 idempotent.
   await c.query("SELECT pg_advisory_lock(122122)");
   try {
-    await c.query(`SET search_path TO public; ${doc122()}; RESET search_path`);
+    if (!r.co) await c.query(`SET search_path TO public; ${doc122()}; RESET search_path`);
+    if (!r.co140) await c.query(`SET search_path TO public; ${doc140()}; RESET search_path`);
   } finally {
     await c.query("SELECT pg_advisory_unlock(122122)");
   }
@@ -73,4 +83,32 @@ export async function ap122NeuThieu(c) {
 export async function ap122VaoSchema(c, schema) {
   if (!schema || schema === "public") throw new Error("ap122VaoSchema: chỉ lược đồ tạm, không public");
   await c.query(`SET search_path TO "${schema}"; ${doc122()}; RESET search_path`);
+  await c.query(`SET search_path TO "${schema}"; ${doc140()}; RESET search_path`); // HT48: sổ tới bản 140
+}
+
+// ---- HT48: migration 140 (slo_hours) ----
+
+export const TEP_140 = fileURLToPath(new URL("../../db/migrations/140_source_registry_slo_hours.sql", import.meta.url));
+
+/** Toàn văn migration 140 (`sql` để test truyền bản đột biến ở các hàm dưới). */
+export const doc140 = () => readFileSync(TEP_140, "utf8");
+
+/** Khối thêm cột slo_hours của 140. */
+export const khoiCot140 = (sql = doc140()) => khoi(sql, "COT-140", "140");
+
+/** { mã: { cadence_hours, slo_hours } } từ bảng VALUES của khối NHIP-140. Rỗng thì ném. */
+export function nhip140(sql = doc140()) {
+  const out = {};
+  const rows = [...khoi(sql, "NHIP-140", "140").matchAll(/\('(S\d{2})',\s*(\d+),\s*(\d+)\)/g)];
+  for (const [, code, c, s] of rows) out[code] = { cadence_hours: Number(c), slo_hours: Number(s) };
+  if (rows.length === 0) throw new Error("so-nguon-122: bảng nhịp của migration 140 rỗng");
+  return out;
+}
+
+/** Sổ sau 140: { mã: { cadence_hours, slo_hours } } = nhịp của 122 phủ bằng 140; mã 140 không chạm có slo_hours NULL. */
+export function nhipHienHanh(sql122, sql140) {
+  const out = {};
+  for (const [k, v] of Object.entries(nhip122(sql122))) out[k] = { cadence_hours: v.cadence_hours, slo_hours: null };
+  for (const [k, v] of Object.entries(nhip140(sql140))) out[k] = { ...v };
+  return out;
 }
