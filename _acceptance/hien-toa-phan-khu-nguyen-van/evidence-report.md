@@ -1,190 +1,183 @@
 ---
 schema_version: 2
 feature_slug: hien-toa-phan-khu-nguyen-van
-verdict: BLOCKED
-failed_evals: ["E1","E2","E3"]
-reason: "E9 (probes/do-may-thu.mts) vượt thời lượng khai (long_running): lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT. Bộ pipeline_that (node scripts/suite-neu-doi.mjs pipeline_that) chạy quá 30 phút chưa xong (bắt đầu khoảng 20:15, hết mốc 20:45 giờ VN, pid 61074), chưa có dòng __EXIT nên không kết luận được; evals.yaml chỉ khai long_running: 20 cho E9, bộ pipeline_that chịu trần mặc định 30 phút, cần khai long_running cho eval chạy pipeline_that. Cách gỡ là chạy lại với thời lượng dài hơn, không phải sửa mã."
+verdict: REJECT
+failed_evals: []
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c39e751b040cc992d6b06917f51b22d0f49d632e
+verified_commit: cc80683c16841bb6c13b75d95fd36bdb9db69cb1
 human_signoff:
 ---
 
 # Evidence Report: hien-toa-phan-khu-nguyen-van
 
-Round 3. Nội dung thay trọn round cũ; lịch sử round nằm ở mục Iterations.
+Round 4. Mọi eval của feature (E1–E11) đều xanh, nhưng một lệnh suite hồi quy không gắn eval (app_ui, `cd app && npm test`) đỏ do deadlock Postgres, nên kết luận chung là REJECT.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | FAIL |
-| E2 | AC-2 | test | FAIL |
-| E3 | AC-3 | test | FAIL |
+| E1 | AC-1 | test | PASS |
+| E2 | AC-2 | test | PASS |
+| E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | test | PASS |
 | E7 | AC-7 | test | PASS |
 | E8 | AC-8 | test | PASS |
-| E9 | AC-9 | script | BLOCKED |
+| E9 | AC-9 | script | PASS |
 | E10 | AC-10 | ui-check | PASS |
 | E11 | AC-5 | script | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E1-r3
-  exit_code: 1
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E1-r4
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_db
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Lệnh chung E1, E2, E3: bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/lib/nguyen-van-theo-tin.test.mjs pipeline/tests/nguyen-van-theo-tin.itest.mjs
-    tests 11, pass 10, fail 1.
-    Ca đỏ: PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và chưa gắn được điền (pipeline/tests/nguyen-van-theo-tin.itest.mjs:149).
-    Lỗi: SAVEPOINT can only be used in transaction blocks (mã 25P01, tại itest.mjs:178).
-    Ca đối chứng đỏ PL37-AC-3 (bản sao điền cả tin đã gắn bị bắt) xanh.
+    cmd: bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/lib/nguyen-van-theo-tin.test.mjs pipeline/tests/nguyen-van-theo-tin.itest.mjs
+    ℹ duration_ms 203208.368084
 
 - eval: E2
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E2-r3
-  exit_code: 1
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E2-r4
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_db
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Cùng lệnh với E1 (một lệnh phủ E1, E2, E3). Lệnh trả mã lỗi vì ca AC-3 đỏ, nên cả ba eval của lệnh bị tính đỏ.
+    cùng lệnh với E1 (một lần chạy phủ E1, E2, E3)
+    ℹ duration_ms 203208.368084
 
 - eval: E3
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E3-r3
-  exit_code: 1
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E3-r4
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_db
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Cùng lệnh với E1. Ca AC-3 đỏ do SAVEPOINT ngoài khối giao dịch (25P01) ở itest.mjs:178 sau 152 giây; phần băm trước và sau và block_raw của ca chưa được kết luận.
+    cùng lệnh với E1 (một lần chạy phủ E1, E2, E3)
+    ℹ duration_ms 203208.368084
 
 - eval: E4
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E4-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E4-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_sync
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    bash db/db-thu.sh oneinvest_suite_pl37s --chay-trong node --test pipeline/sync-cloud-nguyen-van.test.mjs
-    duration_ms 294.174292
-    __EXIT=0
+    cmd: bash db/db-thu.sh oneinvest_suite_pl37s --chay-trong node --test pipeline/sync-cloud-nguyen-van.test.mjs
+    ℹ duration_ms 248.586084
 
 - eval: E5
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E5-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E5-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_app
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Lệnh chung E5 đến E8: cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx
-    duration_ms 2058.10925
-    __EXIT=0
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx
+    ℹ duration_ms 1106.294333
 
 - eval: E6
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E6-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E6-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_app
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Cùng lệnh với E5, __EXIT=0.
+    cùng lệnh với E5 (một lần chạy phủ E5–E8)
+    ℹ duration_ms 1106.294333
 
 - eval: E7
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E7-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E7-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_app
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Cùng lệnh với E5, __EXIT=0.
+    cùng lệnh với E5 (một lần chạy phủ E5–E8)
+    ℹ duration_ms 1106.294333
 
 - eval: E8
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E8-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E8-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pl37_app
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    Cùng lệnh với E5, __EXIT=0.
+    cùng lệnh với E5 (một lần chạy phủ E5–E8)
+    ℹ duration_ms 1106.294333
 
 - eval: E9
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E9-r3
-  exit_code: 1
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E9-r4
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pl37_dem_may_thu
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    cd app && node --import tsx ../_acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts
-    Lệnh vượt thời lượng khai (long_running), chờ trả __QUA_HAN, chưa có dòng __EXIT; không kết luận PASS hay FAIL.
-    Dòng cuối thấy được: điền: toà 1375 · phân khu 458 · luật hỏng (bỏ giá-trị-trong-trích) toà ≥ 1480
+    cmd: cd app && node --import tsx ../_acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts
+    mẫu 40/40 đạt · dải ngưỡng: ITERATE (500–999) · đối chứng đỏ lệch (đúng)
 
 - eval: E10
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E10-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E10-r4
   exit_code: 0
   baseline: n-a
   verifier: scripts/ui-capture.sh
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   screenshot: evidence/E10-step1.png
   observed: |
-    step1 (1280 sáng, offer_4d29...): Thông số có "Toà · theo tin đăng" = S1, không dòng Phân khu, Dự án Vinhomes Smart City, Phường Tây Mỗ; đúng. step2 (1280, offer_073c...): "Phân khu · theo tin đăng" = Sapphire 3, không dòng Toà; đúng. step3 (390 tối, offer_403d...): cả "Toà · theo tin đăng" L311 và "Phân khu · theo tin đăng" Lumiere Orient Pearl, mỗi dòng một lần, một cột, không tràn ngang (390/390); đúng. step4 (1280, offer_c810...): Thông số chỉ Loại hình, Diện tích, Phòng ngủ, Thị trường; không dòng Toà hay Phân khu; đúng. step5 (1280, offer_324b...): dòng "Toà" = ZR1 (tên Danh bạ, không hậu tố "theo tin đăng"), Dự án Vinhomes Ocean Park 1, Phường Gia Lâm; đúng. Chip "1 Insight" của dev overlay hiện trên ảnh, không thuộc app.
+    step1 (1280 sáng): Thông số có «Toà · theo tin đăng: S1», rồi Dự án Vinhomes Smart City, Phường Tây Mỗ. Chỉ một dòng toà, không có dòng Phân khu. Khớp.
+    step2 (1280 sáng): có «Phân khu · theo tin đăng: Sapphire 3», không có dòng Toà. Khớp.
+    step3 (390 tối): một cột, có «Toà · theo tin đăng: L311» và «Phân khu · theo tin đăng: Lumiere Orient Pearl», mỗi dòng một lần, không cuộn ngang (scrollWidth 390 = clientWidth 390). Khớp.
+    step4 (1280 sáng): chỉ Loại hình, Diện tích, Phòng ngủ, Thị trường; không có dòng Toà, Phân khu, Dự án. Khớp.
+    step5 (1280 sáng): có «Toà: ZR1» (tên Danh bạ), không chữ «theo tin đăng», không dòng toà thứ hai. Khớp.
   network_observed: n-a (driver)
 
 - eval: E11
-  run_id: minted-hien-toa-phan-khu-nguyen-van-E11-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-E11-r4
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.suite.app
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
   output: |
-    node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-    __EXIT=0
+    cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
+    typecheck và lint xanh
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r4
   exit_code: 0
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r4
   exit_code: 1
-  verified_at: 2026-12-02T12:48:43Z
-  # Lệnh không gắn eval nào. Ca đỏ: CGB-AC-3 (tests/can-gia-tot-biet-can.test.tsx), lỗi cột building_name_post không tồn tại (mã 42703) ở dungCloud, dòng 140.
+  verified_at: 2026-12-02T16:50:34Z
+  note: lệnh này không gắn eval nào và ĐỎ. Lỗi Postgres 40P01 (deadlock detected, deadlock.c, DeadLockReport) ở ca «PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột», tests/hien-toa-phan-khu-nguyen-van.test.tsx dòng 75. Hai tiến trình giữ khoá chéo nhau (AccessExclusiveLock và AccessShareLock trên hai bảng trong cùng DB suite). Cùng tệp test này xanh khi chạy riêng ở E5–E8 trên DB riêng, nên nghi tranh khoá khi chạy chung trong `npm test` của app. Cần người nhìn nguyên nhân gốc trước khi chấp nhận.
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_a-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_a-r4
   exit_code: 0
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_b-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_b-r4
   exit_code: 0
-  verified_at: 2026-12-02T12:48:43Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_that-r3
-  exit_code: 1
-  verified_at: 2026-12-02T12:48:43Z
-  # Chưa có dòng __EXIT; lệnh chạy quá 30 phút, không kết luận PASS hay FAIL (xem reason ở frontmatter).
+  verified_at: 2026-12-02T16:50:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_lint_rules-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-test_lint_rules-r4
   exit_code: 0
-  verified_at: 2026-12-02T12:48:43Z
+  verified_at: 2026-12-02T16:50:34Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
+  run_id: minted-hien-toa-phan-khu-nguyen-van-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r4
   exit_code: 0
-  verified_at: 2026-12-02T12:48:43Z
-
-## Judge panels
-
-Không có panel đề xuất cho round này.
+  verified_at: 2026-12-02T16:50:34Z
 
 ## Known limits
 
@@ -192,18 +185,25 @@ Không có panel đề xuất cho round này.
 
 ## Analyst
 
-carried từ round 1 — baseline không đo lại round này. Mọi block eval ghi baseline: n-a (round này không đo).
+Eval không phân biệt (xanh cả trên HEAD lẫn baseline): E11 (typecheck + lint của app) — là regression-guard có chủ ý, không đo hành vi mới.
 
-Eval không phân biệt (xanh cả trên HEAD lẫn baseline, chứng minh harness chứ không chứng minh feature): E11 (lệnh typecheck và lint của app). Viết lại để assert hành vi mới, hoặc xác nhận là regression-guard có chủ ý.
-
-Baseline không đo: toàn bộ round 3 (evals.yaml không đổi từ lần đo baseline cuối ở round 1).
+Baseline không đo:
+- bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/lib/nguyen-van-theo-tin.test.mjs pipeline/tests/nguyen-van-theo-tin.itest.mjs: bo qua baseline: tep pipeline/lib/nguyen-van-theo-tin.test.mjs co o cay dang kiem nhung chua co o merge-base 640d2f66a5bdb861fbd6c976f983cb7bb28bc9a6 — eval moi, chay tren code cu khong phan biet gi
+- bash db/db-thu.sh oneinvest_suite_pl37s --chay-trong node --test pipeline/sync-cloud-nguyen-van.test.mjs: bo qua baseline: tep pipeline/sync-cloud-nguyen-van.test.mjs co o cay dang kiem nhung chua co o merge-base 640d2f66a5bdb861fbd6c976f983cb7bb28bc9a6 — eval moi, chay tren code cu khong phan biet gi
+- cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx: bo qua baseline: tep app/tests/hien-toa-phan-khu-nguyen-van.test.tsx co o cay dang kiem nhung chua co o merge-base 640d2f66a5bdb861fbd6c976f983cb7bb28bc9a6 — eval moi, chay tren code cu khong phan biet gi
+- cd app && node --import tsx ../_acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts: bo qua baseline: tep _acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts co o cay dang kiem nhung chua co o merge-base 640d2f66a5bdb861fbd6c976f983cb7bb28bc9a6 — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval chạy một lần, deterministic.
+none — mọi eval chạy một lần (deterministic), không có pass_rate hỗn hợp.
 
 ## Iterations
 
-Round 1: BLOCKED. E1 đến E11 xanh; pipeline_a và pipeline_b đỏ lỗi 42P16 trên view sale_offers; app_ui và pipeline_that chưa xong.
-Round 2: BLOCKED. E1 đến E4 đỏ (AC-3 tin xung đột không được điền; AC-4 bắt DROP trong nap-070); app_ui đỏ; pipeline_that chưa xong. Trả về triển khai (commit c39e751b0).
-Round 3: BLOCKED. E4 đến E8, E10, E11 xanh. E1, E2, E3 đỏ chung một lệnh (ca AC-3 lỗi SAVEPOINT ngoài giao dịch, 25P01). E9 vượt thời lượng khai. pipeline_that chạy quá 30 phút chưa xong. app_ui đỏ ở CGB-AC-3 (thiếu cột building_name_post trên lược đồ test cũ).
+Round 4: mọi eval E1–E11 xanh; lệnh suite app_ui (không gắn eval) đỏ do deadlock Postgres ở ca PL37-AC-7. Trả về triển khai để tách tranh khoá giữa các ca/DB suite, rồi chạy lại. Các round trước xem run-log.jsonl.
+
+## Ghi chú người chạy lượt (vòng 4, M5)
+
+- **pipeline_that chạy riêng ngoài Workflow** theo lời giám sát (trần 90′; kit không khai được long_running cho suite): `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` trên cc80683c1, 17:19:59Z → 18:12:25Z (52 phút), 37/37 ca qua, exit 0. Nhật ký: `nhat-ky/r4-pipeline-that-chay-rieng.log`. Lệnh này không nằm trong suiteCommands của Workflow vòng 4.
+- **app_ui đỏ.** Tác tử chỉ giữ 40 dòng cuối nên không biết bốn ca CG19 trong Workflow; đuôi log chỉ thấy ca PL37-AC-7 đỏ với deadlock 40P01. Chạy lẻ `tests/deals-cloud-tai-cham.test.tsx` + `tests/sellers-chip.test.tsx` (db-thu oneinvest_suite_cg19x): 6/7 đỏ, toàn bộ CG19-AC-1/AC-2, lỗi «cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range» — `nhat-ky/r4-cg19-chay-le.log`. Verdict giữ REJECT như máy ghi.
+- **Chạy lẻ trước khi khởi vòng** (tải ≤ 8): itest E1–E3 11/11 (170 giây), can-gia-tot-biet-can 18/18 (34 giây), E9 196 giây — lệch 0, 40/40 mẫu, dải ITERATE (+517). Nhật ký trong `nhat-ky/`.
+- **E10** chạy trên `oneinvest_pl37_e10`: bản sao của bản chép máy thu, áp 159 và chạy bước điền thật; bản chép máy thu không bị ghi.
