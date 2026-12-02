@@ -84,3 +84,64 @@ export function docDacTrungS06(ad) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// CG12 (huong-view-noi-that, migration 156): hướng, nội thất, pháp lý từ mã payload S06. Bảng mã đo trên bản chép 02/12
+// (design doc §2): hướng 1 Đông … 8 Tây Nam; nội thất 1 cao cấp, 2 đầy đủ, 3 cơ bản, 4 bàn giao thô.
+// Pháp lý: năm mã (1, 2, 4, 5, 6) chưa có nhãn — Hỏi-1 Mạnh 02/12 «ZT đọc nhãn 5 mã pháp lý S06, chưa có nhãn thì chỉ lấy
+// từ chữ». Có nhãn thì chỉ điền MA_PHAP_LY_S06 (và mappings.yaml), không đổi gì khác.
+
+/** Mã hướng của S06 → trục direction_faces. */
+export const MA_HUONG_S06 = Object.freeze({
+  1: "east", 2: "west", 3: "south", 4: "north", 5: "northeast", 6: "southeast", 7: "northwest", 8: "southwest",
+});
+/** Mã nội thất của S06 → trục furnished (nhãn nguồn giữ ở evidence.nhan). */
+export const MA_NOI_THAT_S06 = Object.freeze({
+  1: { value: "furnished", nhan: "cao cấp" }, 2: { value: "furnished", nhan: "đầy đủ" },
+  3: { value: "partially", nhan: "cơ bản" }, 4: { value: "unfurnished", nhan: "bàn giao thô" },
+});
+/** Mã pháp lý S06 đã biết có trên nguồn (đo 02/12) — chưa có nhãn nên không mã nào thành phát biểu. */
+export const MA_PHAP_LY_S06_BIET = Object.freeze([1, 2, 4, 5, 6]);
+/** Mã pháp lý S06 → trục legal_status. Rỗng tới khi có nhãn (Hỏi-1). */
+export const MA_PHAP_LY_S06 = Object.freeze({});
+
+/** Mã nguồn: số nguyên dương hay chuỗi chữ số. Khoá vắng → undefined; chuỗi rỗng → ""; còn lại → số hoặc null (mã lạ). */
+function docMa(v) {
+  if (v === undefined || v === null) return undefined;
+  const s = String(v).trim();
+  if (s === "") return "";
+  return /^[0-9]{1,3}$/.test(s) ? Number(s) : null;
+}
+
+/**
+ * Phát biểu hướng, nội thất, pháp lý của một tin S06. Hàm thuần.
+ * Hướng: căn hộ chỉ đọc `balconydirection` (hướng ban công — luật GN1 của trục), loại khác đọc `direction` (hướng cửa);
+ * căn hộ chỉ có `direction` thì không phát biểu hướng.
+ * @param {{payload?: object}} ad dòng stg_chotot_ads
+ * @param {string|null} propertyType loại hình đã suy từ category (PROPERTY_TYPE)
+ * @returns {{phat: {field: string, value: string, rule_id: string, evidence: object}[], bo: {khoa: string, ma: unknown, ly_do: "ma-la"|"trong"|"chua-nhan"}[]}}
+ */
+export function docDacDiemS06(ad, propertyType) {
+  const p = ad?.payload ?? {};
+  const phat = [];
+  const bo = [];
+  const doc = (khoa, bang, field, nhan) => {
+    const ma = docMa(p[khoa]);
+    if (ma === undefined) return;
+    if (ma === "") { bo.push({ khoa, ma: p[khoa], ly_do: "trong" }); return; }
+    const muc = ma === null ? undefined : bang[ma];
+    if (muc === undefined) {
+      bo.push({ khoa, ma: p[khoa], ly_do: nhan && ma !== null && nhan.includes(ma) ? "chua-nhan" : "ma-la" });
+      return;
+    }
+    const value = typeof muc === "string" ? muc : muc.value;
+    const evidence = { khoa, ma };
+    if (typeof muc === "object") evidence.nhan = muc.nhan;
+    phat.push({ field, value, rule_id: `payload.${khoa}`, evidence });
+  };
+  doc(propertyType === "apartment" ? "balconydirection" : "direction", MA_HUONG_S06, ASSERTION_FIELD.direction_faces);
+  doc("furnishing_sell", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
+  doc("furnishing_rent", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
+  doc("property_legal_document", MA_PHAP_LY_S06, ASSERTION_FIELD.legal_status, MA_PHAP_LY_S06_BIET);
+  return { phat, bo };
+}
