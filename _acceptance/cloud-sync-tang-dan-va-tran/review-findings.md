@@ -44,3 +44,15 @@ phản bác. Mục đánh ✔ là M5.MSA đọc lại mã và xác nhận.
 - (low) Đổi nút gốc kéo cả cây con và bảng con; khối gửi có thể vượt trần 100 s.
 
 Mục vòng 1: #1, #3–#8 đã sửa có chiều đỏ; #2 sửa trong mã, thiếu chiều đỏ (mục 2 trên); #9 để Cổng Bằng chứng; #10 sửa một phần.
+
+---
+
+# Đính chính của M5.MSA (2026-12-02T17:15:38Z) — không đổi verdict hai vòng
+
+- Giờ `ts` của mọi dòng finding và round-tally trong run-log.jsonl (vòng 1: 08:05:00Z, vòng 2: 10:05:00Z; 17 dòng) do M5.MSA tự đặt, không
+  lấy từ đồng hồ. Vòng 2 còn ghi muộn hơn chính commit của nó (09:57:29Z). Giờ đúng: theo giờ commit 8ae3e689e và a8cdc9774.
+- `ts` của các dòng lệnh và `verified_at` trong báo cáo là giờ BẮT ĐẦU lệnh, không phải giờ xong.
+- `verified_by: fresh-context verification subagent` là chữ của khuôn. Thực tế: lệnh máy chạy bằng script trên M5, phiên M5.MSA đọc
+  kết quả và viết báo cáo; chỉ phần soát mã là tác tử con.
+- Vòng 1: failed_evals liệt năm eval chưa hề chạy (kết luận từ soát mã, đã nêu trong báo cáo).
+- Chưa chạy E4c trên cây nền; «hồi quy của HT10» suy từ câu ném lỗi không có ở 2ec3d4db9.
