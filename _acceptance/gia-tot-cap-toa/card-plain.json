@@ -125,5 +125,5 @@
       "p": "Cách lấy tầng và việc ẩn tin chưa rõ tầng là máy tự chọn → đã chuyển thành câu hỏi Hỏi-3 cho anh."
     }
   ],
-  "analyst_plain": "Không eval nào xanh trên cả bản trước và bản sau; E11 (bộ test pipeline chạy trên dữ liệu thật) đỏ trên bản trước nên có phân biệt, các eval khác không đo được ở bản trước vì bảng và trang mới chưa có."
+  "analyst_plain": "Vòng 4 không đo lại bản trước; mức phân biệt lấy từ vòng 2 (E11 đỏ trên bản trước, các eval khác không đo được ở bản trước vì bảng và trang mới chưa có)."
 }

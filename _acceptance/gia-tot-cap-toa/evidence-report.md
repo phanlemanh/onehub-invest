@@ -125,7 +125,7 @@ Round 4. Nội dung thay trọn báo cáo các round cũ; lịch sử round nằ
   run_id: minted-gia-tot-cap-toa-E10-r4
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-02T11:22:49Z
   screenshot: evidence/E10-step1.png
   observed: |
