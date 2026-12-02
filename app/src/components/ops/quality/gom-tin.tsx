@@ -29,7 +29,8 @@ function BangTen({ ten, dong }: { ten: string; dong: GomTinDong[] }) {
       <TableBody>
         {dong.map((d, i) => (
           <TableRow key={`${d.ten ?? "?"}-${i}`} data-gom-dong={ten}>
-            <TableCell className={d.ten ? "" : "text-muted-foreground"}>{d.ten ?? "(tên đã che)"}</TableCell>
+            {/* Tên nhóm/người dài thì xuống dòng thay vì đẩy cột số ra ngoài khung (vòng 2 E8: cột «Bản chữ» bị cắt ở 1440 và 390 px). */}
+            <TableCell className={`whitespace-normal break-words ${d.ten ? "" : "text-muted-foreground"}`}>{d.ten ?? "(tên đã che)"}</TableCell>
             <TableCell className="text-end tabular-nums">{fmtInt(d.bai)}</TableCell>
             <TableCell className="text-end tabular-nums">{fmtInt(d.tin)}</TableCell>
             <TableCell className="text-end tabular-nums">{fmtInt(d.banChu)}</TableCell>
@@ -93,8 +94,8 @@ export function GomTinBang({ gom }: { gom: GomTin | null }) {
               </TableBody>
             </Table>
             <div className="grid gap-6 lg:grid-cols-2">
-              <BangTen ten="Nhóm" dong={gom.nhom} />
-              <BangTen ten="Người đăng" dong={gom.nguoi} />
+              <div className="min-w-0"><BangTen ten="Nhóm" dong={gom.nhom} /></div>
+              <div className="min-w-0"><BangTen ten="Người đăng" dong={gom.nguoi} /></div>
             </div>
           </>
         )}

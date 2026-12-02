@@ -14,6 +14,7 @@ import { NOW, flowSql, inSchema, makeFlowSchema } from "./ops-dong-chay-fixture"
 import { BaiDaGopView, CAU_CLOUD, CAU_KHONG_QUYEN } from "../src/components/ops/data-flow/bai-da-gop-view"
 import { CAU_CHUA_TINH, GomTinBang } from "../src/components/ops/quality/gom-tin"
 import { docGomTin, type GomTin } from "../src/lib/ops/gom-tin"
+import { fmtVnDate, vnDayStart } from "../src/lib/format"
 import { DAU_CHE, cheSdt } from "../src/lib/ops/che-sdt"
 import { SO_BAN_CHU_TOI_DA, docBaiDaGop, gomBanChu, khoaGom, normText, type BaiTho, type TruyVan } from "../src/lib/ops/bai-da-gop"
 
@@ -341,6 +342,22 @@ describe("GT7-AC-7 trang chất lượng", () => {
     assert.equal((html.match(/data-gom-dong="Nhóm"/g) ?? []).length, 2)
     assert.equal((html.match(/data-gom-dong="Người đăng"/g) ?? []).length, 1)
     for (const so of ["120", "40", "Nhóm Mỹ Đình", "Anh Tuấn", "(tên đã che)"]) assert.ok(html.includes(so), `thiếu «${so}»`)
+    // Ma trận viết trước, từng dòng từng ô (vòng 2: chuỗi có mặt không chứng minh số đứng đúng ô). Bảng ngày mới nhất trước;
+    // tỉ lệ theo vi-VN một chữ số lẻ: 90/30 = 3, 33/30 = 1,1, 120/40 = 3, 50/40 = 1,3.
+    const o = (loai: string) =>
+      [...html.matchAll(new RegExp(`<tr[^>]*data-gom-dong="${loai}"[^>]*>(.*?)</tr>`, "g"))].map((m) =>
+        [...m[1].matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => c[1].replace(/<[^>]+>/g, "").trim()),
+      )
+    const ngay = (d: string) => fmtVnDate(vnDayStart(d))
+    assert.deepEqual(o("ngay"), [
+      [ngay("2026-12-01"), "90", "30", "3", "1,1"],
+      [ngay("2026-11-30"), "120", "40", "3", "1,3"],
+    ])
+    assert.deepEqual(o("Nhóm"), [
+      ["Nhóm Mỹ Đình", "70", "21", "25"],
+      ["(tên đã che)", "5", "2", "2"],
+    ])
+    assert.deepEqual(o("Người đăng"), [["Anh Tuấn", "44", "4", "5"]])
   })
   test("GT7-AC-7 khối vắng → «Chưa tính — chờ lượt làm tươi dòng chảy»", async () => {
     const g = await docGomTin({ mode: "local", query: async () => ({ rows: [{ g: null }] }) })

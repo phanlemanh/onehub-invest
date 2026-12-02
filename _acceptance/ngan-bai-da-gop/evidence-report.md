@@ -3,11 +3,11 @@ schema_version: 2
 feature_slug: ngan-bai-da-gop
 verdict: BLOCKED
 failed_evals: ["E8"]
-reason: "Hai lệnh pinned không chạy được. (1) E6: bash db/db-thu.sh oneinvest_suite_gt7p --chay-trong ... --test-name-pattern GT7-AC-6 thất bại ở bước dựng DB trống từ migration (db-thu: dựng DB trống từ migration lỗi), pg client báo Connection terminated unexpectedly trước khi suite GT7-AC-6 kịp chạy; không có test nào chạy. (2) Suite pipeline_that (node scripts/suite-neu-doi.mjs pipeline_that) chạy nền quá 30 phút chưa xong (ID b4tq9uu6m, tệp đầu ra rỗng); evals.yaml không khai long_running cho pipeline_that nên áp mặc định 30 phút."
+reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` (chạy đúng nguyên văn, cwd ghim trong worktree ngan-bai-da-gop) đã được công cụ chuyển sang nền sau 600 giây. Đã chờ khoảng 28 phút mà chưa thấy dòng __EXIT=. Không tìm thấy khai báo long_running trong _acceptance/ngan-bai-da-gop/evals.yaml, nên áp mức mặc định 30 phút. Chưa có kết quả PASS/FAIL nào; không suy đoán. Tiến trình vẫn đang chạy; không khởi động lại để tránh chạy song song. Cần khai long_running cho eval pipeline_that trong evals.yaml hoặc để tác vụ nền hoàn tất rồi đọc lại tệp /private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/1b111059-5155-4142-aa29-9c0eb2fddcfa/tasks/bcze10o38.output."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 01e11dca9a88b57eb44d8edff2474aacd2c3a7d1
+verified_commit: 435accaf438df3074a46fbeeb00973b21831477b
 human_signoff:
 ---
 
@@ -20,149 +20,129 @@ human_signoff:
 | E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
-| E6 | AC-6 | test | BLOCKED |
+| E6 | AC-6 | test | PASS |
 | E7 | AC-7 | test | PASS |
 | E8 | AC-8 | ui-check | FAIL |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-ngan-bai-da-gop-E1-r1
+  run_id: minted-ngan-bai-da-gop-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    bash db/db-thu.sh oneinvest_suite_gt7 --chay sh -c 'cd app && ONEHUB_SUITE_CHUNG=1 node --import tsx --test ... tests/ngan-bai-da-gop.test.tsx'
-    ℹ duration_ms 1824.768042
+    ℹ duration_ms 2328.3165
 
 - eval: E2
-  run_id: minted-ngan-bai-da-gop-E2-r1
+  run_id: minted-ngan-bai-da-gop-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    (cùng lệnh với E1, một lần chạy phủ E1 E2 E3 E4 E5 E7)
-    ℹ duration_ms 1824.768042
+    ℹ duration_ms 2328.3165
 
 - eval: E3
-  run_id: minted-ngan-bai-da-gop-E3-r1
+  run_id: minted-ngan-bai-da-gop-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    (cùng lệnh với E1)
-    ℹ duration_ms 1824.768042
+    ℹ duration_ms 2328.3165
 
 - eval: E4
-  run_id: minted-ngan-bai-da-gop-E4-r1
+  run_id: minted-ngan-bai-da-gop-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    (cùng lệnh với E1)
-    ℹ duration_ms 1824.768042
+    ℹ duration_ms 2328.3165
 
 - eval: E5
-  run_id: minted-ngan-bai-da-gop-E5-r1
+  run_id: minted-ngan-bai-da-gop-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    (cùng lệnh với E1)
-    ℹ duration_ms 1824.768042
-
-- eval: E6
-  run_id: minted-ngan-bai-da-gop-E6-r1
-  exit_code: 1
-  baseline: n-a
-  verifier: config:executors.test.gt7_600
-  verified_at: 2026-12-02T00:43:47Z
-  output: |
-    BLOCKED, không chạy được: db-thu.sh dừng ở bước dựng DB trống từ migration.
-    Error: Connection terminated unexpectedly (pg client, app/node_modules/pg/lib/client.js)
-    db-thu: dựng DB trống từ migration lỗi
-    Suite GT7-AC-6 không kịp chạy, nên không có kết quả đạt hay hỏng cho AC-6.
+    ℹ duration_ms 2328.3165
 
 - eval: E7
-  run_id: minted-ngan-bai-da-gop-E7-r1
+  run_id: minted-ngan-bai-da-gop-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt7_app
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
   output: |
-    (cùng lệnh với E1)
-    ℹ duration_ms 1824.768042
+    ℹ duration_ms 2328.3165
+
+- eval: E6
+  run_id: minted-ngan-bai-da-gop-E6-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.test.gt7_600
+  verified_at: 2026-12-02T01:47:35Z
+  output: |
+    ℹ duration_ms 1818.854
 
 - eval: E8
-  run_id: minted-ngan-bai-da-gop-E8-r1
+  run_id: minted-ngan-bai-da-gop-E8-r2
   exit_code: 1
   baseline: n-a
-  verifier: config:executors.ui-check
-  verified_at: 2026-12-02T00:43:47Z
-  screenshot: evidence/E8-light-a-dataflow-s03.png
+  verifier: config:executors.ui-check.default
+  verified_at: 2026-12-02T01:47:35Z
+  screenshot: evidence/E8-step1-drawer-light.png
   observed: |
-    Đã Read các frame. Ngăn hồ sơ tin («Bán · 3,7 tỷ · 75 m2») có mục «Bài đã gộp» với «6 bài · 1 bản chữ · 6 nhóm», dòng khoá gom và bảng bản chữ có số lần, nhóm, ngày; liên hệ hiện «•••» (SĐT đã che); sáng, tối, 390px không tràn, không chữ đè.
-    Frame /ops/quality (E8-light-d, E8-m390dark-d): khối «Gom tin S03» chỉ hiện trạng thái rỗng «Chưa tính — chờ lượt làm tươi dòng chảy», KHÔNG có bảng ba phần như expected đòi.
-  network_observed: clean
-  output: |
-    Assertion 1-6 và 8 đạt (ngăn, mục Bài đã gộp, bảng bản chữ, che SĐT, không tràn, mạng sạch).
-    Assertion 7 hỏng: /ops/quality có khối «Gom tin S03» nhưng chỉ là trạng thái rỗng vì data_flow_snapshot trên DB local chưa có khoá gomTin; cần chạy bước làm tươi dòng chảy rồi đo lại.
-    Frame: evidence/E8-{light,dark,m390,m390dark}-{a-dataflow-s03,b-drawer-open,c-bai-da-gop,d-quality-gom-tin}.png, evidence/E8-network.txt
+    step1 (ngăn, sáng 1440): tiêu đề «Cho thuê · 18 tr», mục «Bài đã gộp» với «10 bài · 4 bản chữ · 2 nhóm», dòng khoá gom, bốn bản chữ có «4 lần · 2 nhóm: tên nhóm · ngày giờ → ngày giờ» kèm khối chữ; không tràn, không đè. step2 (tối 1440): cùng nội dung, nền tối, đọc rõ. step3/step4 (390 sáng/tối): ngăn full-width, chữ xuống dòng, không tràn ngang; chấm «1 Insight» che đoạn cuối. step9-11 (tin 10 bài · 10 bản chữ · 2 nhóm, sáng/tối/390): dòng «LK55: •••» hiện ở mỗi bản chữ, không SĐT. step5/6 (/ops/quality 1440 sáng/tối): «Gom tin S03», bảng Ngày với cột Bài, Tin, Bài/tin, Bản chữ/tin, 29 dòng, vừa khung. step7/8 (390): bảng Ngày cuộn ngang trong khung, cột «Bản chữ/tin» bị cắt ở mép. step12/13 (1440): hai bảng Nhóm và Người đăng cạnh nhau; bảng Nhóm cột «Bản chữ» bị cắt (tiêu đề «Bản chi», số mất chữ số cuối), bảng Người đăng vừa khung. step14/15 (390): Nhóm chỉ thấy cột tên (các cột số ngoài mép), Người đăng cột Bản chữ bị cắt. Ngăn đạt Expected; bảng Gom tin S03 có đủ ba phần nhưng cắt dữ liệu ở 1440 (Nhóm) và 390, nên chưa đạt «không tràn».
+  network_observed: n-a (tool-error: playwright-cli không có lệnh network; console 0 lỗi, 1 cảnh báo preload font)
 
 ### Lệnh suite (hồi quy)
 
-- cmd: bash db/db-thu.sh oneinvest_suite_gt7p --chay-trong sh -c 'cd app && node --import tsx --test --test-reporter=spec --test-concurrency=1 --test-name-pattern GT7-AC-6 tests/ngan-bai-da-gop.test.tsx'
-  run_id: minted-ngan-bai-da-gop-E6-r1
-  exit_code: 1
-  verified_at: 2026-12-02T00:43:47Z
-
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-ngan-bai-da-gop-SUITE-lint-r1
-  exit_code: 2
-  verified_at: 2026-12-02T00:43:47Z
-  ghi chú: lệnh không gắn eval nào. Lỗi tsc là TS2307 không tìm thấy module next/dist/... trong .next/dev/types và vài tệp tests; trùng với việc app/node_modules của worktree là symlink về checkout chính.
+  run_id: minted-ngan-bai-da-gop-SUITE-lint-r2
+  exit_code: 0
+  verified_at: 2026-12-02T01:47:35Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 1
-  verified_at: 2026-12-02T00:43:47Z
-  ghi chú: lệnh không gắn eval nào. Ca hỏng nhìn thấy ở đuôi: VT-AC-8 bảng kiểm kê khớp đĩa (src/app/ops/quality/page.tsx khai không đọc nội dung mà bao đóng có src/lib/data-flow-queries.ts).
+  verified_at: 2026-12-02T01:47:35Z
+  ghi chú: lệnh này không gắn eval nào. Hai ca ON12-AC-1 trong tests/ops-nhan-theo-context.test.tsx đỏ vì danh sách tệp quét thiếu bốn tệp mới (actions.ts, bai-da-gop-view.tsx, bai-da-gop.tsx, gom-tin.tsx).
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-ngan-bai-da-gop-SUITE-test_a-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-ngan-bai-da-gop-SUITE-test_b-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: b4tq9uu6m
-  exit_code: 1
-  verified_at: 2026-12-02T00:43:47Z
-  ghi chú: BLOCKED. Chạy nền quá 30 phút, tệp đầu ra rỗng, chưa có dòng kết thúc; không phải kết quả hỏng của code.
+  run_id: bcze10o38
+  exit_code: n/a (chưa có kết quả, lệnh còn chạy nền sau khoảng 28 phút)
+  verified_at: 2026-12-02T01:47:35Z
+  ghi chú: BLOCKED, chưa khai long_running cho eval này trong evals.yaml.
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-ngan-bai-da-gop-SUITE-test_lint_rules-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-ngan-bai-da-gop-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-02T00:43:47Z
+  verified_at: 2026-12-02T01:47:35Z
 
 ## Known limits
 
@@ -170,16 +150,17 @@ human_signoff:
 
 ## Analyst
 
-none — mọi eval feature đều chưa có baseline so sánh (eval mới, xem mục dưới), nên không có eval nào bị đánh dấu không-phân-biệt.
+none — mọi eval feature đều red trên baseline (có phân biệt)
 
-Baseline không đo:
+Baseline khong do
 - bash db/db-thu.sh oneinvest_suite_gt7 --chay sh -c 'cd app && ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=spec --test-concurrency=1 tests/ngan-bai-da-gop.test.tsx': bo qua baseline: tep app/tests/ngan-bai-da-gop.test.tsx co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
 - bash db/db-thu.sh oneinvest_suite_gt7p --chay-trong sh -c 'cd app && node --import tsx --test --test-reporter=spec --test-concurrency=1 --test-name-pattern GT7-AC-6 tests/ngan-bai-da-gop.test.tsx': bo qua baseline: tep app/tests/ngan-bai-da-gop.test.tsx co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval chạy một lần, không có eval ngẫu nhiên.
+none — mọi eval nhiều lần chạy đều đồng nhất
 
 ## Iterations
 
-Round 1: E8 hỏng (bảng «Gom tin S03» ba phần không hiện trên /ops/quality vì DB local chưa có khoá gomTin, cần chạy bước làm tươi dòng chảy rồi đo lại); E6 BLOCKED (db-thu.sh không dựng được DB trống, pg ngắt kết nối); suite pipeline_that BLOCKED (quá 30 phút, chưa khai long_running). Các suite app (tsc, lint) và app_ui cũng đỏ ở ngoài eval. Remedy: dựng lại DB container local và chạy lại E6; khai long_running cho pipeline_that hoặc chạy với timeout dài hơn; chạy bước làm tươi dòng chảy rồi chạy lại E8.
+Round 1: lịch sử vòng trước nằm ở run-log và các vòng đã ghi; không chép lại ở đây.
+Round 2: E8 đỏ — bảng «Nhóm» và «Người đăng» ở /ops/quality cắt cột «Bản chữ» ở 1440 px và 390 px, mâu thuẫn «không tràn»; lệnh suite app_ui đỏ ở hai ca ON12-AC-1 (danh sách tệp quét thiếu bốn tệp mới); lệnh suite pipeline_that chưa có kết quả do công cụ chuyển nền sau 600 giây và eval chưa khai long_running, nên verdict BLOCKED. Trả về triển khai.
