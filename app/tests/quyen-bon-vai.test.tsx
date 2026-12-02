@@ -146,8 +146,8 @@ test("QV-AC-8 canAccessOps / isAdmin theo bậc vai; OPS_EMAILS tính như ops; 
   assert.equal(await nguoiTuRequest(req()), null)
 })
 
-// ---- kiemQuyen mức hàm: 11 hành động × 7 người gọi (ma trận route thật ở QV-AC-2) ----
-test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push; bearer + phiên admin dùng phiên", async () => {
+// ---- kiemQuyen mức hàm: 23 hành động × 8 cách gọi (ma trận route thật ở QV-AC-2) ----
+test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push (người làm là máy); thao tác khác đi bằng phiên, bearer không nâng admin thành owner", async () => {
   const { kiemQuyen, QUYEN_OPS, BAC_VAI } = await import("../src/lib/ops-access")
   const hds = Object.keys(QUYEN_OPS) as (keyof typeof QUYEN_OPS)[]
   // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11);
