@@ -3,10 +3,10 @@ schema_version: 1
 slug: dien-tich-suy-ra-toa-truc
 feature: Tin căn hộ S03 thiếu số m² mà gắn được toà, trục hoặc phân khu nhận một phát biểu diện tích suy ra dạng dải, dựng từ tin có ghi số cùng chỗ và cùng loại căn, không đổi area_m2, giá/m² và thước giá
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build   # Mạnh «GC2: build» (02/12, GS chuyển nguyên văn)
+decided_by: Mạnh
+decided_at: 2026-12-02
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
