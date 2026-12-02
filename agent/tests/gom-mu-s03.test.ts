@@ -15,6 +15,7 @@ const tuDem = (dem: Record<string, number>): Nhan[] => Object.entries(dem).flatM
 
 describe("thuan — wilson, đếm nhãn, che SĐT, tuần ISO", () => {
   test("wilson TS khớp bản pipeline/lib/do-hang-ngay.mjs trên ma trận viết trước", async () => {
+    // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
     const goc = (await import("../../pipeline/lib/do-hang-ngay.mjs")) as { wilson: (k: number, n: number) => { thap: number; cao: number } | null };
     const ma: [number, number][] = [[0, 0], [0, 5], [5, 5], [20, 80], [6, 40], [1, 200]];
     assert.equal(ma.length, 6);
@@ -316,5 +317,47 @@ describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3,
       assert.ok(0.7 + r.usd <= 1 + 1e-9, "VUOT TRAN TUAN");
       assert.equal(ghi.length, 1, CA_TRAN[2]);
     }
+  });
+});
+
+describe("so-sanh — luật so model, chọn thẻ (AC-5, E5)", async () => {
+  const { soSanh, chonThe } = await import("../src/enrich/gom-mu-s03/so-sanh.js");
+  type BanChu = import("../src/enrich/gom-mu-s03/mau.js").BanChu;
+  type KetQuaNguoi = import("../src/enrich/gom-mu-s03/gom.js").KetQuaNguoi;
+  const b = (ma: string, offer: string, bai = 3): BanChu => ({
+    ma, nguoi: ma.slice(0, 3), sender_id: "s", chu: `${ma} gọi 0912345678`, so_lan: 1, dau: new Date(0), cuoi: new Date(0),
+    post_ids: [`zalo-${ma}`], offer_ids: [offer], bai_tin_max: bai,
+  });
+  const mau = (ban: BanChu[]) => ({ tuan: "2026-W49", ban, tang: {} as never, loai: { thieu_sender: 0, bai_thu: 0, khong_tin: 0 } });
+  const kq = (nguoi: string, nhom: string[][], loai: Record<string, string> = {}): KetQuaNguoi => ({
+    nguoi, ok: true, nhom, loai: Object.fromEntries(nhom.flat().map((m) => [m, loai[m] ?? "mot_can"])) as never, vao: 1, ra: 1, usd: 0,
+  });
+  // Ma trận năm ca viết trước.
+  const CA = [
+    { ten: "luật gộp – model gộp", ban: [b("N01-01", "o1"), b("N01-02", "o1")], nhom: [["N01-01", "N01-02"]], gop: [0, 1], tach: [0, 1], lech: [] as string[] },
+    { ten: "luật gộp – model tách", ban: [b("N01-01", "o1"), b("N01-02", "o1")], nhom: [["N01-01"], ["N01-02"]], gop: [1, 1], tach: [0, 1], lech: ["luat-gop-model-tach"] },
+    { ten: "luật tách – model gộp", ban: [b("N01-01", "o1"), b("N01-02", "o2")], nhom: [["N01-01", "N01-02"]], gop: [0, 0], tach: [2, 2], lech: ["model-gop-luat-tach"] },
+    { ten: "luật tách – model tách", ban: [b("N01-01", "o1"), b("N01-02", "o2")], nhom: [["N01-01"], ["N01-02"]], gop: [0, 0], tach: [0, 2], lech: [] },
+    { ten: "bản rổ trong tin luật không vào cặp", ban: [b("N01-01", "o1"), b("N01-02", "o1")], nhom: [["N01-01"], ["N01-02"]], loai: { "N01-02": "ro" }, gop: [0, 0], tach: [0, 1], lech: [] },
+  ];
+  test("ma trận năm ca", () => {
+    assert.equal(CA.length, 5);
+    for (const c of CA) {
+      const r = soSanh(mau(c.ban), [kq("N01", c.nhom, (c as { loai?: Record<string, string> }).loai)]);
+      assert.deepEqual([r.gopNham.k, r.gopNham.n], c.gop, `${c.ten}: gộp nhầm`);
+      assert.deepEqual([r.tachNham.k, r.tachNham.n], c.tach, `${c.ten}: tách nhầm`);
+      assert.deepEqual(r.lech.map((x) => x.phia), c.lech, `${c.ten}: phía lệch`);
+    }
+  });
+  test("lời hỏng không vào số", () => {
+    const r = soSanh(mau(CA[1].ban), [{ ...kq("N01", CA[1].nhom), ok: false }]);
+    assert.deepEqual([r.gopNham.n, r.tachNham.n, r.lech.length], [0, 0, 0]);
+  });
+  test("chonThe: 35 cặp → 30, tin nhiều bài trước", () => {
+    const lech = Array.from({ length: 35 }, (_, i) => ({ a: b(`N01-${i}`, "o", i), b: b(`N02-${i}`, "p", 1), phia: "luat-gop-model-tach" as const, bai_tin: i }));
+    const c = chonThe(lech);
+    assert.equal(c.length, 30);
+    assert.equal(c[0].bai_tin, 34);
+    assert.ok(c.every((x, i) => i === 0 || c[i - 1].bai_tin >= x.bai_tin));
   });
 });
