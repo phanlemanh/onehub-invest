@@ -64,6 +64,13 @@ evals:
     cmd: config:executors.test.gt4_lich
     paths: ["pipeline/doc-gop-hang-ngay.sh", "pipeline/scripts/doc-gop-gom-mu-tuan.test.mjs"]
     expected: "Node giả ghi thứ tự lệnh. Ma trận viết trước sáu mã thoát của bước PL34 (0, 1, 3, 4, 5, 75; assert số ca = 6), mỗi mã một cột «gom chạy»: 0/1/3 → gom chạy SAU hom-qua và hom-kia; 4/5/75 → gom không chạy; mã tệp luôn bằng mã PL34. Gom thoát 1 khi PL34 thoát 0 → dòng «JOB WARN [doc-gop-hang-ngay] gom-mu-tuan», mã tệp 0. Chiều đỏ: bản chép đặt gom trước hom-qua → ca thứ tự đỏ; bản chép cho gom chạy sau 75 → ca 75 đỏ gọi tên mã."
+  - id: E14
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/doc-gop-hang-ngay.sh", "pipeline/test-nua.json"]
+    expected: "exit 0; nhánh đổi pipeline/doc-gop-hang-ngay.sh (vùng pipeline/*.sh) nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép DB máy thu, `ℹ fail 0`. Eval trùng lệnh suite để lượt chấm được chờ long_running (luật soát lệnh dài, tiền lệ GT8 E11)."
   - id: E10
     criterion: AC-8
     executor: test
