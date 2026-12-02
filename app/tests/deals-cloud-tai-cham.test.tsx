@@ -119,8 +119,14 @@ async function khoaKyVong(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.offer_id as string, (r.pid as string | null) ?? (r.offer_id as string)]));
 }
 
+// Job app của CI không có Postgres và không đặt DATABASE_URL (db-thu --chay chạy thẳng lệnh): bốn ca cần cụm DB bỏ qua có lý do.
+// Lượt chấm và suite chạy qua db-thu (--chay-trong hay --chay) luôn có DATABASE_URL nên các ca vẫn chạy thật ở đó.
+const KHONG_DB = process.env.DATABASE_URL ? false : "không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)";
+const CO_DB = { skip: KHONG_DB };
+
 let canMot: string;
 before(async () => {
+  if (KHONG_DB) return;
   m = await nap();
   c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
@@ -152,7 +158,7 @@ before(async () => {
 });
 after(async () => { await c?.end().catch(() => {}); await m?.pool.end().catch(() => {}); });
 
-test("CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược đồ không chỉ mục, giống cloud)", async () => {
+test("CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược đồ không chỉ mục, giống cloud)", CO_DB, async () => {
   await c.query("BEGIN");
   try {
     await khongChiMuc();
@@ -167,7 +173,7 @@ test("CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược
   } finally { await c.query("ROLLBACK"); }
 });
 
-test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu", async () => {
+test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu", CO_DB, async () => {
   const { mod, don } = await banChep("${COT_KHOA_CAN('h')}", CAU_CON_CU("h"));
   try {
     await c.query("BEGIN");
@@ -180,7 +186,7 @@ test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ g
   } finally { don(); }
 });
 
-test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin", async () => {
+test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin", CO_DB, async () => {
   const ky = await khoaKyVong();
   assert.equal(ky.get("s-0"), canMot, "đối chứng dương: tin gắn căn có khoá là căn của nó");
   assert.equal(ky.get("s-3"), "s-3", "đối chứng dương: tin chưa gắn căn có khoá là chính mã tin");
@@ -198,7 +204,7 @@ test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã ti
 
 // Hai ca dưới giả định DB của lượt CHỈ có fixture (cụm dùng một lần, executor cg19_ac2). Bộ chung `npm test` chạy trên bản chép
 // dữ liệu thật — số căn, thứ tự, mã tin lạ chen vào — nên bỏ qua ở đó và chạy riêng qua executor (hồ sơ app-test-chap-chon-e4b-sap).
-const RIENG = { skip: boQuaTrongSuiteChung("cg19_ac2") };
+const RIENG = { skip: KHONG_DB || boQuaTrongSuiteChung("cg19_ac2") };
 
 test("CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước", RIENG, async () => {
   const ky = await khoaKyVong();
@@ -241,7 +247,7 @@ test("CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giố
   } finally { don(); }
 });
 
-test("CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ", async () => {
+test("CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ", CO_DB, async () => {
   // Cả hai lối gom khoá căn: NOI_KHOA_CAN (theo bảng) và NOI_KHOA_CAN_TAP (theo tập tin của đọc nhẹ).
   const MIN = "min(property_id)::text AS pid FROM property_offers GROUP BY offer_id";
   const MIN_TAP = "min(po.property_id)::text AS pid FROM property_offers po";
