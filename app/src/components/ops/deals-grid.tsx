@@ -303,7 +303,7 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
   const phu = dacDiem.phu
   return (
     <>
-      <div className="grid w-full grid-cols-2 gap-x-1 gap-y-2 sm:contents">
+      <div className="grid w-full grid-cols-[minmax(0,0.975fr)_minmax(0,1.025fr)] gap-x-1 gap-y-2 sm:contents">
         {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
           const items = [
             { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
