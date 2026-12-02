@@ -25,3 +25,12 @@ phản bác. Mục đánh ✔ là M5.MSA đọc lại mã và xác nhận.
 - (low) sync-cloud.mjs:1118 dừng mọi lượt tăng dần khi một cột giờ chung có > 1 giá trị (vd `500_asset_stats.sql` chạy tay không BEGIN/COMMIT).
 
 Đã soát không thấy lỗi: che người bán JS khớp SQL; sổ chỉ ghi sau tráo; rào anon/PII/kiemBangDay/S16 chạy ở lượt tăng dần; AC-2 chiều đỏ đảo thứ tự có thật; AC-4 ca đứt sau gửi; AC-5, AC-8, AC-9 có chiều đỏ; E11 dùng log thật.
+
+---
+
+# Đính chính của M5.MSA (2026-12-02T17:17:25Z) — verdict vòng 1 không đổi
+
+- Giờ 08:05:00Z ở các dòng finding và round-tally của run-log.jsonl do M5.MSA tự đặt. Giờ đúng của từng dòng: không ghi được; commit 8ae3e689e lúc 2026-12-02T15:04:32+07:00.
+- `verified_at` là giờ BẮT ĐẦU lệnh, không phải giờ xong.
+- `verified_by: fresh-context verification subagent` là chữ của khuôn. Thực tế: script chạy hai suite trên M5, phiên M5.MSA viết báo cáo, hai tác tử con soát mã, không hội đồng.
+- failed_evals liệt năm eval chưa hề chạy; kết luận lấy từ soát mã.
