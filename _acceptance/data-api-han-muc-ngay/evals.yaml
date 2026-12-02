@@ -1,0 +1,59 @@
+schema_version: 1
+feature_slug: data-api-han-muc-ngay
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb15
+    paths: [data-api/src/**, data-api/test/han-muc.test.ts]
+    expected: "exit 0; ca «PB15-AC-1 trần 5, lượt 6 → 429» xanh: lượt 1–5 mã handler (bằng mã chế độ mở), lượt 6 = 429 DAILY_QUOTA_EXCEEDED, Retry-After = giây tới 00:00 giờ VN kế (lệch ≤ 2, ≥ 1); lượt 6 có 0 truy vấn dữ liệu, đối chứng dương: lượt 1–5 > 0; calls hôm nay = 5; thông điệp ghim khi đỏ «PB15 trần sai: lượt <n> <mã>» / «PB15 Retry-After sai: <giây>» / «PB15 đếm sai: calls=<n>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb15
+    paths: [data-api/src/**, data-api/test/han-muc.test.ts]
+    expected: "exit 0; ca «PB15-AC-2 header hạn mức» xanh: lời gọi có khoá mang X-RateLimit-Limit 5 và Remaining 4,3,2,1,0 rồi 0 ở 429; lời gọi không khoá (chế độ mở, /health, /openapi.json) không mang hai header — đối chứng dương cùng lượt: lời gọi có khoá có header; 401 và 403 không đổi calls (đọc DB trước/sau); thông điệp ghim khi đỏ «PB15 header sai: <lời gọi> <header>» / «PB15 đếm lời gọi bị chặn: <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb15
+    paths: [data-api/src/**, data-api/test/han-muc.test.ts]
+    expected: "exit 0; ca «PB15-AC-3 đồng thời và trần theo khách» xanh: 20 lời gọi đồng thời một khoá trần 10 → đúng 10 qua, 10 × 429, calls = 10; hai khoá một khách trần 5, 3 + 3 tuần tự → lượt 6 = 429, tổng calls = 5; thông điệp ghim khi đỏ «PB15 đồng thời vượt trần: qua=<n> calls=<n>» / «PB15 trần theo khách sai: lượt <n> <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb15
+    paths: [data-api/src/**, data-api/test/han-muc.test.ts]
+    expected: "exit 0; ca «PB15-AC-4 ranh ngày giờ VN» xanh: đồng hồ giả 23:59:59 giờ VN tới trần → 429 Retry-After 1; 00:00:00 ngày kế → qua, Remaining = trần − 1, dòng ngày mới, ngày cũ giữ số; đối chứng 06:30 và 07:30 giờ VN ghi đúng ngày VN; thông điệp ghim khi đỏ «PB15 ngày sai: <giờ VN> <ngày ghi>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb15
+    paths: [data-api/src/**, data-api/test/han-muc.test.ts]
+    expected: "exit 0; ca «PB15-AC-5 đếm hỏng thì đóng» xanh: (a) đổi tên api_usage_daily (đổi lại trong finally) → 503 USAGE_UNAVAILABLE, 0 truy vấn dữ liệu; (b) middleware hạn mức với pool trỏ cổng chết, khoá đã qua xác thực → 503 USAGE_UNAVAILABLE; thân không chứa «relation», «api_usage_daily», «ECONNREFUSED»; thông điệp ghim khi đỏ «PB15 đếm hỏng mà mở: <ô> <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pb15_all
+    paths: [data-api/**]
+    expected: "exit 0; mọi test data-api (test/*.test.ts) trên cụm dùng một lần có 141 xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6b
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.data_api
+    paths: [data-api/**]
+    expected: "exit 0; typecheck data-api xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6c
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pb15_pha
+    paths: [data-api/src/**, data-api/test/**, _acceptance/data-api-han-muc-ngay/probes/**]
+    expected: "exit 0; «pha: đủ 7 ô; cây nguồn không đổi»; goc xanh; bo-tran: AC-1 đỏ «PB15 trần sai: lượt 6 200»; doc-roi-ghi: AC-3 đỏ «PB15 đồng thời vượt trần»; mo-khi-loi: AC-5 đỏ «PB15 đếm hỏng mà mở: thieu-bang 200»; gio-utc: AC-4 đỏ «PB15 ngày sai»; bo-header: AC-2 đỏ «PB15 header sai»; dem-ca-429: AC-1 đỏ «PB15 đếm sai: calls=6»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
