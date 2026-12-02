@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import pg from "pg";
 
-import { buocDienTichSuyRa, doiChieuDanhMuc, dungDai, ghiDai, LY_DO, phanNguong, TAT_CA_RULE } from "../lib/dien-tich-suy-ra.mjs";
+import { buocDienTichSuyRa, doiChieuDanhMuc, dungDai, ghiDai, LY_DO, phanNguong, TAT_CA_RULE, thuNguoc } from "../lib/dien-tich-suy-ra.mjs";
 import { ghiGan as ghiGanToa } from "../lib/ghep-tin-danh-muc-ghi.mjs";
 import { ghiGan as ghiGanCan } from "../lib/ghep-tin-truc-can-ghi.mjs";
 
@@ -254,9 +254,10 @@ t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy
   assert.equal(t2[0].evidence.danh_muc_trung_vi, 82);
   assert.equal(t2[0].evidence.n_danh_muc, 4, "3 căn của ca này + 1 căn cấy ở AC-2");
   assert.equal(t2[0].evidence.nguon, "S16");
-  // Dải ghi trên thẻ = dải toà T1 2 PN đang sống (phát biểu của tin đích X1, mức toà) — vòng 2, review S4.
-  const [x1] = await song(N.X1);
-  assert.equal(x1.rule_id, "dtsr-toa");
+  // Dải ghi trên thẻ = dải toà T1 2 PN đang sống — đọc thẳng phát biểu sống của nhóm (AC-4 đã cho X1 số nên không dựa vào X1).
+  const { rows: [x1] } = await c.query(`SELECT value, value_low FROM field_assertions WHERE retracted_at IS NULL AND rule_id = 'dtsr-toa'
+     AND evidence ->> 'nhom' = $1 AND evidence ->> 'pn' = '2' ORDER BY id LIMIT 1`, [N.T1]);
+  assert.ok(x1, "không còn dải sống nào của toà T1 × 2 PN — ca không đo được thẻ");
   assert.deepEqual(t2[0].evidence.dai, [Number(x1.value_low), Number(x1.value)], "dải trên thẻ khác dải của toà");
   assert.ok(t2[0].evidence.danh_muc_trung_vi > t2[0].evidence.dai[1], "trung vị danh mục phải nằm ngoài dải ghi trên thẻ");
   assert.deepEqual(await the(3), [], "trung vị trong dải mà có thẻ");
@@ -276,7 +277,13 @@ t("GC2-AC-8/luot-nap: bước ghi một dòng số đếm; lỗi chỉ JOB WARN,
   // sống giữ nguyên từng id, kết nối còn dùng được.
   const songIds = async () => (await c.query(`SELECT id FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]) ORDER BY id`, [[...TAT_CA_RULE]])).rows.map((x) => x.id);
   const truoc = await songIds();
-  await c.query("UPDATE sale_offer_records SET area_m2 = 61 WHERE offer_id = $1", [N.X1.offer_id]);
+  // Việc ghi chắc chắn có rút và chèn: một tin đang có dải toà T1 × 2 PN nhận số (→ rút; mẫu nhóm đổi → rút + chèn ở tin cùng nhóm),
+  // và một tin đích mới cùng nhóm (→ chèn). Không dựa vào X1 (AC-4 đã cho X1 số).
+  const { rows: [co] } = await c.query(`SELECT evidence ->> 'offer_id' AS o FROM field_assertions WHERE retracted_at IS NULL AND rule_id = 'dtsr-toa'
+     AND evidence ->> 'nhom' = $1 AND evidence ->> 'pn' = '2' ORDER BY id LIMIT 1`, [N.T1]);
+  assert.ok(co, "không còn tin có dải toà T1 × 2 PN để tạo việc rút");
+  await c.query("UPDATE sale_offer_records SET area_m2 = 62 WHERE offer_id = $1", [co.o]);
+  const moi = await tin({ pn: 2 }); await ganToa(moi, N.T1);
   const cau = [];
   const hong = { query: async (q, v) => {
     cau.push(String(q).trim().split(/\s+/)[0].toUpperCase());
@@ -290,7 +297,47 @@ t("GC2-AC-8/luot-nap: bước ghi một dòng số đếm; lỗi chỉ JOB WARN,
   assert.ok(cau.indexOf("UPDATE") < cau.indexOf("INSERT"), "lỗi phải rơi sau câu rút");
   assert.deepEqual(await songIds(), truoc, "phát biểu sống đổi sau lượt lỗi — rút không được hoàn");
   assert.equal((await c.query("SELECT 1 AS ok")).rows[0].ok, 1, "kết nối kẹt trong giao dịch hỏng");
-  await c.query("UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id = $1", [N.X1.offer_id]);
+  await c.query("UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id = $1", [co.o]);
   const tz = readFileSync(new URL("../transform-zalo.mjs", import.meta.url), "utf8");
   assert.ok(tz.indexOf("buocGhepCan(client)") > 0 && tz.indexOf("buocDienTichSuyRa(client)") > tz.indexOf("buocGhepCan(client)"), "bước phải đứng sau buocGhepCan");
+});
+
+t("GC2-AC-6/thu-nguoc-db: sqlThuNguoc chạy trên DB — nhóm toà mới 6 tin cộng đúng 6 tin thử, số trúng bằng tính độc lập; chiều đỏ ngưỡng 6 → 0", async () => {
+  // Vòng 3 (review S4 vòng 2): AC-6 trước chỉ đo phanNguong trên bảng viết tay. Toà T9 nằm thẳng dưới dự án mới (không phân khu, không
+  // trục) nên chỉ góp vào ô sale · toa; đo phần TĂNG của ô đó trước/sau khi cấy để không phụ thuộc dữ liệu các ca khác.
+  const o = async (nMin) => {
+    const r = await thuNguoc(c, { nMin });
+    const x = r.bang.find((b) => b.kind === "sale" && b.muc === "toa") ?? { n_thu: 0, trung: 0 };
+    return { n: Number(x.n_thu), t: Number(x.trung) };
+  };
+  const truoc5 = await o(5);
+  const truoc6 = await o(6);
+  const P9 = await nut("project", "du-an-gc2-thu-nguoc");
+  const T9 = await toa(P9);
+  const A = [60, 61, 62, 63, 64, 90];
+  for (const a of A) await ganToa(await tin({ pn: 3, a, kind: "sale" }), T9);
+  const sau5 = await o(5);
+  // Độc lập: giấu từng tin, 5 tin còn lại → p10/p90 nội suy tuyến tính (như percentile_cont), làm tròn 0,1; trúng khi số thật nằm trong.
+  const pv = (s, p) => { const k = p * (s.length - 1); const lo = Math.floor(k); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (k - lo); };
+  const r1 = (v) => Math.round(v * 10) / 10;
+  let trung = 0;
+  for (let i = 0; i < A.length; i++) {
+    const con = A.filter((_, j) => j !== i).sort((x, y) => x - y);
+    if (A[i] >= r1(pv(con, 0.1)) && A[i] <= r1(pv(con, 0.9))) trung++;
+  }
+  assert.equal(sau5.n - truoc5.n, 6, "nhóm 6 tin phải góp đúng 6 tin thử ở ô sale · toa");
+  assert.equal(sau5.t - truoc5.t, trung, `số trúng khác tính độc lập (${trung}/6)`);
+  assert.ok(trung < 6, "tin 90 m² lệch xa phải trượt — ca không phân biệt");
+  // Chiều đỏ: ngưỡng mẫu 6 → giấu một tin còn 5 < 6, nhóm không vào tập thử.
+  const sau6 = await o(6);
+  assert.equal(sau6.n - truoc6.n, 0, "ngưỡng 6 mà nhóm 6 tin vẫn vào tập thử");
+});
+
+t("GC2-rao-rong: câu dải trả 0 dòng mà còn phát biểu sống → ghiDai dừng, không rút; lượt nạp chỉ JOB WARN", async () => {
+  const dem = async () => Number((await c.query(`SELECT count(*) n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows[0].n);
+  const truoc = await dem();
+  assert.ok(truoc > 0, "tiền đề: phải có phát biểu sống");
+  // nMin rất lớn → không nhóm nào đủ mẫu → tập mong muốn rỗng, giống view gắn hỏng.
+  await assert.rejects(ghiDai(c, { write: true, nMin: 100000 }), /tập dải rỗng mà còn \d+ phát biểu sống/);
+  assert.equal(await dem(), truoc, "rào tập rỗng mà vẫn rút");
 });

@@ -59,6 +59,7 @@ cùng giờ, không so với bảng này. Lệch quá 10 % so với lượt khô
 ```bash
 node pipeline/scripts/dien-tich-suy-ra.mjs            # khô: chèn 0, rút 0 ngay sau lượt ghi
 node pipeline/scripts/dien-tich-suy-ra.mjs --thu-nguoc
+(cd pipeline && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node vocab.mjs --check-db)   # ref_lookup living_area_source khớp sổ
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c "SELECT rule_id, count(*) FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%' GROUP BY 1 ORDER BY 1"
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c "SELECT count(*) FROM sale_offers WHERE area_m2 IS NULL AND offer_id IN (SELECT evidence->>'offer_id' FROM field_assertions WHERE retracted_at IS NULL AND rule_id LIKE 'dtsr-%')"
 ```

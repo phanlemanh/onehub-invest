@@ -55,6 +55,11 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
       WHERE retracted_at IS NULL AND field = 'living_area' AND rule_id = ANY ($1::text[])`, [TAT_CA_RULE]);
   const coSo = new Set((await client.query(
     `SELECT 'S03:' || p AS sk FROM sale_offers o, unnest(o.post_ids) p WHERE o.source = 'S03' AND o.area_m2 > 0`)).rows.map((r) => r.sk));
+  // Rào tập rỗng (review S4 vòng 2): câu dải trả 0 dòng mà còn phát biểu sống (view gắn hỏng, bản chép thiếu dữ liệu…) → dừng, không
+  // rút sạch mọi dải. Lượt nạp bắt lỗi này thành JOB WARN, phát biểu cũ giữ nguyên.
+  if (write && !mong.length && song.length) {
+    throw new Error(`tập dải rỗng mà còn ${song.length} phát biểu sống — dừng, không rút (kiểm view gắn trước)`);
+  }
   const mongKhoa = new Map(mong.map((r) => [khoa(r), r]));
   const mongSk = new Set(mong.map((r) => r.subject_key));
   const songKhoa = new Set(song.map(khoa));

@@ -18,8 +18,8 @@ evals:
   - id: E3
     criterion: AC-3
     executor: script
-    cmd: config:executors.script.gc2_that
-    long_running: 30
+    cmd: config:executors.script.gc2_khong_doi
+    long_running: 45
     expected: "exit 0; dien-tich-suy-ra-db.sh khong-doi: chép DB máy thu vào DB dùng một lần, áp 154, chạy --write rồi resolve_offer_fields cho mọi tin được suy, băm (md5 theo khoá) sale_offers.area_m2, price_perm2, offer_price_rank bỏ computed_at/run_id, project_area_band, offer_inferred_price_range, các cột sale_offer_records trừ field_provenance — trước và sau --write bằng nhau; in số phát biểu chèn theo mức; field_provenance của tin được suy chỉ thêm khoá living_area dạng goi_y. Chiều đỏ trong cùng lệnh: ghi cận dưới của một dải vào area_m2 của tin ấy trên bản chép thì phép so băm nêu «area_m2 lệch» (lệnh thoát 1 nếu chiều đỏ không đỏ)"
     paths: [pipeline/scripts/dien-tich-suy-ra-db.sh, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/lib/dien-tich-suy-ra.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -40,7 +40,7 @@ evals:
   - id: E6
     criterion: AC-6
     executor: script
-    cmd: config:executors.script.gc2_that
+    cmd: config:executors.script.gc2_thu_nguoc
     long_running: 30
     expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu in bảng loại × mức (số thử, tỉ lệ trúng, độ rộng trung vị) và thoát theo ngưỡng chốt ở Cổng Phạm vi, phán theo loại và theo mỗi mức ≥ 30 tin thử, tin có nhóm dưới 5 sau khi giấu lên mức trên, hết mức thì không vào tập thử; ca thuần GC2-AC-6/nguong trong gc2_test: dữ liệu cấy trúng 9/10 → thoát 0 ở ngưỡng 80 %, 7/10 → thoát 1 nêu loại dưới ngưỡng (hai chiều cùng fixture)"
     paths: [pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/scripts/dien-tich-suy-ra-db.sh]
