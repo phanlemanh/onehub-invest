@@ -126,6 +126,8 @@ export type MucGan = {
   o: OMucGan[]
   gop: OMucGan[]
   canh_bao: CanhBaoMucGan[]
+  /** Dòng có nhưng chi tiết bị ẩn hay hỏng: không có số để hiện, khác với «không có tin». */
+  khong_doc_duoc?: boolean
   bo_qua?: Record<string, number>
   so_ngay_ls?: number
   nguong?: { diem: number; tin_toi_thieu: number; ngay_toi_thieu: number; cua_so: number }
@@ -142,8 +144,11 @@ export function gomMucGan(rows: Raw[]): MucGan | null {
   if (!r) return null
   const d = docJson(r.detail) as Partial<MucGan>
   return { status: r.status, checkedAt: r.checked_at, ngay: d.ngay ?? "", o: d.o ?? [], gop: d.gop ?? [], canh_bao: d.canh_bao ?? [],
-    bo_qua: d.bo_qua, so_ngay_ls: d.so_ngay_ls, nguong: d.nguong }
+    bo_qua: d.bo_qua, so_ngay_ls: d.so_ngay_ls, nguong: d.nguong, khong_doc_duoc: !Array.isArray(d.gop) || !Array.isArray(d.o) }
 }
+
+/** Số ô (nguồn × vùng × loại) có cảnh báo: một ô tụt nhiều mức vẫn là một ô. */
+export const demOTut = (canhBao: CanhBaoMucGan[]): number => new Set(canhBao.map((c) => `${c.nguon}|${c.vung}|${c.loai}`)).size
 
 export async function loadMucGan(db: Queryable): Promise<MucGan | null> {
   return gomMucGan(await cheDetail(db, (await db.query(mucGanSql())).rows as Raw[]))

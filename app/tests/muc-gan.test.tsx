@@ -13,7 +13,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 
 import { MucGan, MucGanSkeleton, thamSoMucGan } from "../src/components/ops/quality/muc-gan"
 import { tyLeO } from "../src/components/ops/quality/muc-gan-bang"
-import { gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData } from "../src/lib/do-hang-ngay"
+import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData } from "../src/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "../src/lib/format"
 // Lõi tính số của pipeline: đi đúng bên ghi thật thay vì fixture viết tay.
 import { mucGan, luiNgay } from "../../pipeline/lib/muc-gan.mjs"
@@ -142,6 +142,37 @@ test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
   // dòng của loại đã chọn là ô nhỏ nhất
   const ch = ve(data, "S06", "apartment")
   assert.ok(ch.includes('data-muc-gan-dong="vn-hn"') && !ch.includes('data-muc-gan-dong="vn-hcm"'), "lọc loại: chỉ vùng có căn hộ")
+})
+
+test("DA14-AC-6 một ô tụt ở nhiều mức vẫn đếm một ô, trên Alert lẫn huy hiệu; đếm theo mục thì ra bốn", coDb, async () => {
+  const data = await dungDong()
+  await admin!.query(`TRUNCATE sale_offer_records, offer_project`)
+  // Lịch sử cấy bốn mức ở mức toà; hôm nay mọi tin chỉ tới tỉnh → bốn mức cùng tụt ở một ô.
+  await admin!.query(`TRUNCATE dq_check_results`)
+  for (let k = 1; k <= 7; k++)
+    await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ('do1-muc-gan', 'tat-ca', 'pass', $1)`,
+      [JSON.stringify({ ngay: luiNgay(D, k), o: [{ nguon: "S06", vung: "vn-hn", loai: "apartment", tong: 100, n: [0, 0, 100, 0, 0, 0, 0, 0] }], gop: [] })])
+  for (let i = 0; i < 40; i++) await tin("S06", "vn-hn", "apartment")
+  const r = await mucGan(c, D)
+  const cb = r.detail.canh_bao as CanhBaoMucGan[]
+  assert.ok(cb.length >= 4, `cần một ô tụt ở nhiều mức, thấy ${cb.length}`)
+  assert.equal(demOTut(cb), 1)
+  const html = ve({ ...data, gop: r.detail.gop, o: r.detail.o, canh_bao: cb }, "S06")
+  const t = chu(html)
+  assert.ok(t.includes("1 ô tụt so với trung bình 7 ngày"), t.slice(0, 300))
+  assert.equal((t.match(/(\d+) ô tụt(?! so)/g) ?? []).filter((x) => x !== "1 ô tụt").length, 0, "huy hiệu chỉ được ghi 1 ô tụt")
+})
+
+test("DA14-AC-6 chi tiết bị ẩn hay hỏng: báo không đọc được kèm Thử lại, không báo «không có tin»", () => {
+  for (const detail of [null, "{hỏng", "{}"]) {
+    const data = gomMucGan([{ check_name: "do1-muc-gan", entity: "tat-ca", status: "warn", detail, checked_at: "2026-11-20" } as never])
+    const html = ve(data, "S03")
+    assert.ok(html.includes("data-muc-gan-khong-doc-duoc") && chu(html).includes("Thử lại"), `detail ${detail}: phải báo không đọc được`)
+    assert.ok(!html.includes("data-muc-gan-loai-trong") && !/không có tin/.test(chu(html)), `detail ${detail}: không được báo không có tin`)
+  }
+  const rong = gomMucGan([{ check_name: "do1-muc-gan", entity: "tat-ca", status: "pass", detail: JSON.stringify({ ngay: D, o: [], gop: [] }), checked_at: "2026-11-20" } as never])
+  const html = ve(rong, "S05")
+  assert.ok(html.includes("data-muc-gan-loai-trong") && chu(html).includes("S05 không có tin") && !html.includes("data-muc-gan-khong-doc-duoc"), "đọc được mà không có tin thì báo không có tin")
 })
 
 test("DA14-AC-6 tham số URL của hai hàng chọn", () => {

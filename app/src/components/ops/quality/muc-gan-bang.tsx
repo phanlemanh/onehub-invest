@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/reui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { type CanhBaoMucGan, MUC_GAN, NHAN_MUC_GAN, type OMucGan } from "@/lib/do-hang-ngay"
+import { type CanhBaoMucGan, demOTut, MUC_GAN, NHAN_MUC_GAN, type OMucGan } from "@/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "@/lib/format"
 import { shortAreaName } from "@/lib/market-names"
 
@@ -44,7 +44,7 @@ export function BangMucGan({ ca, vung, canhBao, areaNames }: {
   canhBao: CanhBaoMucGan[]
   areaNames: Record<string, string>
 }) {
-  const demCanhBao = (v: string) => canhBao.filter((c) => c.vung === v).length
+  const demCanhBao = (v: string) => demOTut(canhBao.filter((c) => c.vung === v))
   return (
     <div className="w-full overflow-x-auto" data-muc-gan-cuon="">
       <Table data-bang="muc-gan">
@@ -56,7 +56,7 @@ export function BangMucGan({ ca, vung, canhBao, areaNames }: {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {ca ? <Dong c={ca} ten="Mọi vùng" canhBao={canhBao.length} dam /> : null}
+          {ca ? <Dong c={ca} ten="Mọi vùng" canhBao={demOTut(canhBao)} dam /> : null}
           {vung.map((c) => <Dong key={c.vung} c={c} ten={tenVung(c.vung, areaNames)} canhBao={demCanhBao(c.vung)} />)}
         </TableBody>
       </Table>

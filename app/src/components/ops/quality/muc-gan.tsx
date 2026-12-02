@@ -3,13 +3,13 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { InfoIcon, LayersIcon, TriangleAlertIcon } from "lucide-react"
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert"
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { dongMucGan, loaiCoTin, type MucGan as MucGanData, NGUON_MUC_GAN, NHAN_MUC_GAN, TAT } from "@/lib/do-hang-ngay"
+import { demOTut, dongMucGan, loaiCoTin, type MucGan as MucGanData, NGUON_MUC_GAN, NHAN_MUC_GAN, TAT } from "@/lib/do-hang-ngay"
 import { fmtInt, fmtPct, fmtVnDate, vnDayStart } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -73,7 +73,7 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
   const bang = data ? dongMucGan(data, nguon, loai) : null
   const canhBao = (data?.canh_bao ?? []).filter((c) => c.nguon === nguon && (loai === TAT || c.loai === loai))
   const nguong = data?.nguong
-  const chuaDuNgay = data && nguong && (data.so_ngay_ls ?? 0) < nguong.ngay_toi_thieu
+  const chuaDuNgay = data && !data.khong_doc_duoc && nguong && (data.so_ngay_ls ?? 0) < nguong.ngay_toi_thieu
   return (
     <Frame variant="default" spacing="sm" className="w-full" data-muc-gan="">
       <FrameHeader className="flex flex-col gap-3">
@@ -105,7 +105,7 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
         <FramePanel>
           <Alert variant="warning" data-muc-gan-canh-bao="">
             <TriangleAlertIcon aria-hidden="true" />
-            <AlertTitle>{fmtInt(canhBao.length)} ô tụt so với trung bình 7 ngày</AlertTitle>
+            <AlertTitle>{fmtInt(demOTut(canhBao))} ô tụt so với trung bình 7 ngày</AlertTitle>
             <AlertDescription>
               <ul className="flex flex-col gap-1">
                 {canhBao.slice(0, 8).map((c) => (
@@ -113,7 +113,7 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
                     {c.nguon} · {tenVung(c.vung, areaNames)} · {tenLoai(c.loai)} — {NHAN_MUC_GAN[c.muc]} trở xuống {fmtPct(c.hom_nay / 100)} (trung bình 7 ngày {fmtPct(c.tb7 / 100)}, −{diem(c.giam)} điểm)
                   </li>
                 ))}
-                {canhBao.length > 8 ? <li>và {fmtInt(canhBao.length - 8)} ô khác</li> : null}
+                {canhBao.length > 8 ? <li>và {fmtInt(canhBao.length - 8)} mức tụt khác</li> : null}
               </ul>
             </AlertDescription>
           </Alert>
@@ -127,21 +127,35 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
           </Alert>
         </FramePanel>
       ) : null}
+      {data?.khong_doc_duoc ? (
+        <FramePanel>
+          <Alert variant="destructive" data-muc-gan-khong-doc-duoc="">
+            <TriangleAlertIcon aria-hidden="true" />
+            <AlertTitle>Không đọc được chi tiết mức gắn</AlertTitle>
+            <AlertDescription>Có dòng đo nhưng chi tiết bị ẩn hoặc hỏng. Đây không phải số tin bằng không.</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm" onClick={() => router.refresh()}>Thử lại</Button>
+            </AlertAction>
+          </Alert>
+        </FramePanel>
+      ) : null}
       {data && bang?.ca ? (
         <FramePanel className="flex flex-col gap-2">
           <BangMucGan ca={bang.ca} vung={bang.vung} canhBao={canhBao} areaNames={areaNames} />
           {nguong ? <p className="text-muted-foreground text-xs">Ô dưới {fmtInt(nguong.tin_toi_thieu)} tin không cảnh báo.</p> : null}
         </FramePanel>
       ) : null}
-      {data && !bang?.ca ? (
+      {data && !data.khong_doc_duoc && !bang?.ca ? (
         <FramePanel>
           <Empty data-muc-gan-loai-trong="">
             <EmptyHeader>
-              <EmptyTitle>{nguon} không có tin loại «{tenLoai(loai)}»</EmptyTitle>
-              <EmptyDescription>Chọn loại khác, hoặc xem mọi loại.</EmptyDescription>
+              <EmptyTitle>{loai === TAT ? `${nguon} không có tin` : `${nguon} không có tin loại «${tenLoai(loai)}»`}</EmptyTitle>
+              <EmptyDescription>{loai === TAT ? "Chọn nguồn khác." : "Chọn loại khác, hoặc xem mọi loại."}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button variant="outline" size="sm" onClick={() => chon("muc-gan-loai", TAT, TAT)}>Tất cả loại</Button>
+              {loai === TAT
+                ? <Button variant="outline" size="sm" onClick={() => chon("muc-gan", "S03", "S03")}>Về S03</Button>
+                : <Button variant="outline" size="sm" onClick={() => chon("muc-gan-loai", TAT, TAT)}>Tất cả loại</Button>}
             </EmptyContent>
           </Empty>
         </FramePanel>
