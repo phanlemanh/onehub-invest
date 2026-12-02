@@ -10,7 +10,7 @@ evals:
     layer: backend-effect
     cmd: config:executors.test.pl37_db
     paths: [pipeline/lib/nguyen-van-theo-tin*, pipeline/transform-zalo.mjs, db/migrations/*nguyen_van*, pipeline/tests/nguyen-van-theo-tin*]
-    expected: "Ma trận 4 căn cứ × 2 trich_ok × 2 trích-trong-bài × 2 giá-trị-trong-trích × {toà, phân khu} = 64 ô viết tay: chỉ 2 ô (chu_bai · đúng · có · trong, cho toà và cho phân khu) mang giá trị nguyên văn, 62 ô NULL; ô cấy câu trích thật mà giá trị khác trích là NULL. Đối chứng đỏ: bản sao luật bỏ điều kiện giá-trị-trong-trích thì ca đỏ, thông điệp nêu ô lệch."
+    expected: "Dòng silver_labels của ma trận dựng bằng hàm ghi thật của đọc gộp (agent/src/enrich/doc-gop-s03, không viết tay khuôn o.building/o.subzone); ma trận 4 căn cứ × 2 trich_ok × 2 trích-trong-bài × 2 giá-trị-trong-trích × {toà, phân khu} = 64 ô viết tay: chỉ 2 ô (chu_bai · đúng · có · trong, cho toà và cho phân khu) mang giá trị nguyên văn, 62 ô NULL; ô cấy câu trích thật mà giá trị khác trích là NULL. Đối chứng đỏ: bản sao luật bỏ điều kiện giá-trị-trong-trích thì ca đỏ, thông điệp nêu ô lệch."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -26,7 +26,7 @@ evals:
     layer: backend-effect
     cmd: config:executors.test.pl37_db
     paths: [pipeline/lib/nguyen-van-theo-tin*, pipeline/transform-zalo.mjs, app/src/lib/deals.ts, pipeline/tests/nguyen-van-theo-tin*]
-    expected: "Tin gắn mức toà, gắn mức vùng (có đọc gộp đạt) → hai cột NULL; băm sắp thứ tự của offer_building, offer_registry_link, field_assertions và đầu ra dealsSql nhóm theo toà trước và sau bước điền bằng nhau; block_raw mọi tin không đổi. Đối chứng đỏ: bản sao điền cả tin đã gắn thì ca đỏ nêu mã tin."
+    expected: "Tin gắn mức toà, gắn mức vùng (có đọc gộp đạt) → hai cột NULL; tin xung đột có đọc gộp đạt → được điền như tin chưa gắn; băm sắp thứ tự của offer_building, offer_registry_link, field_assertions và đầu ra dealsSql nhóm theo toà trước và sau bước điền bằng nhau; block_raw mọi tin không đổi. Đối chứng đỏ: bản sao điền cả tin đã gắn thì ca đỏ nêu mã tin."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -74,7 +74,7 @@ evals:
     cmd: config:executors.script.pl37_dem_may_thu
     long_running: 20
     paths: [pipeline/lib/nguyen-van-theo-tin*, app/src/lib/offers-public.ts, app/src/components/listing/offer-body.tsx, _acceptance/hien-toa-phan-khu-nguyen-van/probes/**]
-    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY; bước điền chạy trên bản sao lược đồ trong giao dịch ROLLBACK): in số tin căn hộ S03 có dòng toà hoặc phân khu trước và sau, theo Bán/Cho thuê; số qua offerFacts trên dòng loader thật bằng câu đếm độc lập probes/dem.sql; exit 0 chỉ khi lệch 0 và phần tăng > 0. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ điều kiện giá-trị-trong-trích phải lệch."
+    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY; bước điền chạy trên bản sao lược đồ trong giao dịch ROLLBACK): in số tin căn hộ S03 có dòng toà hoặc phân khu trước và sau, theo Bán/Cho thuê, tách phần đọc bài (toà, phân khu) và phần tên Danh bạ (offer_registry_link, registry_buildings dựng trong cùng giao dịch ROLLBACK từ migration VT1 khi vắng), số tin đã gắn nút còn nhãn «theo tin đăng», và dải ngưỡng của ô (sống ≥ 1.000 · iterate · chết < 500 — chỉ báo, không quyết exit); số qua offerFacts trên dòng loader thật bằng câu đếm độc lập probes/dem.sql; 20 giá trị điền mẫu mỗi cột kiểm bằng SQL độc lập: giá trị ⊂ câu trích ⊂ chữ bài; exit 0 chỉ khi lệch 0, tăng toà > 0, tăng phân khu > 0, tin gắn nút còn nhãn = 0 và 40 mẫu đều đạt. Đối chứng đỏ trong cùng lệnh: câu đếm bỏ điều kiện giá-trị-trong-trích phải lệch."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10
@@ -87,6 +87,7 @@ evals:
       - "Trang tin của một tin chỉ phân khu theo tin ở 1280 px sáng → evidence/E10-step2.png"
       - "Trang tin của một tin có cả toà và phân khu ở 390 px tối → evidence/E10-step3.png; ghi scrollWidth và clientWidth"
       - "Trang tin của một tin không gì → evidence/E10-step4.png"
+      - "Trang tin của một tin đã gắn nút mức toà (DB có offer_registry_link, registry_buildings) → evidence/E10-step5.png: dòng «Toà» mang tên Danh bạ, không dòng «theo tin đăng»"
     expected: "Mỗi ảnh đúng dòng của bảng trạng thái design doc; không tin nào hai dòng toà; 390 px không cuộn ngang."
     evidence_required: [run_id, verifier, verified_at, observed, screenshot]
   - id: E11

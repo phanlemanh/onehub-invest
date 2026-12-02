@@ -38,7 +38,7 @@ Then cùng một toà → một giá trị (nguyên văn của bài mới nhất
 ### AC-3 — Tin đã gắn nút không mang giá trị nguyên văn, không gắn thêm, không vào so giá
 Given tin đã gắn nút (offer_building status gan, mức toà và mức vùng), tin xung đột, tin chưa gắn,
 When chạy bước điền rồi đọc `offer_building`, `offer_registry_link`, `field_assertions` và danh sách so giá theo toà,
-Then tin đã gắn nút có hai cột NULL; băm của `offer_building`, `offer_registry_link`, `field_assertions` và nhóm so giá theo toà
+Then tin đã gắn nút có hai cột NULL; tin xung đột được xét như tin chưa gắn (điền khi đạt AC-1, AC-2); băm của `offer_building`, `offer_registry_link`, `field_assertions` và nhóm so giá theo toà
 trước và sau bước điền bằng nhau; `block_raw` không đổi trên mọi tin.
 
 ### AC-4 — Lên cloud không mang tên nguồn, không tự áp DDL
@@ -75,11 +75,15 @@ Then CONTEXT.md có «Phân khu · theo tin đăng» (code `subdivision_name_pos
 ### AC-9 — Số tin hiện toà hoặc phân khu trên dữ liệu máy thu tăng, báo trước và sau
 Given bản chép DB máy thu ở M5, chỉ đọc, sau khi chạy bước điền trên một bản sao lược đồ,
 When đếm qua loader và `offerFacts` thật, so câu đếm độc lập,
-Then in số tin căn hộ S03 có dòng toà hoặc phân khu trước và sau; lệch 0 giữa hai cách đếm; phần tăng từ đọc gộp > 0.
+Then in số tin căn hộ S03 có dòng toà hoặc phân khu trước và sau, tách phần tăng từ đọc bài (toà, phân khu riêng) và phần tên Danh
+bạ (khi `offer_registry_link`, `registry_buildings` có mặt — thiếu thì dựng trong cùng giao dịch ROLLBACK từ migration VT1), số tin
+đã gắn nút còn mang nhãn «theo tin đăng», và dải ngưỡng của ô (sống ≥ 1.000 · iterate · chết < 500); lệch 0 giữa hai cách đếm;
+phần tăng toà > 0 và phần tăng phân khu > 0; tin đã gắn nút còn nhãn = 0 khi hai bảng có mặt; 20 giá trị điền mẫu mỗi cột qua
+câu SQL độc lập đều nằm trong câu trích và câu trích nằm trong chữ bài.
 
 ### AC-10 — Màn nhìn thấy (ui-observed)
 Given dev server của worktree trên bản chép DB máy thu,
-When mở Trang tin của một tin mỗi ca (toà theo tin, phân khu theo tin, cả hai, không gì) ở 1280 px sáng và 390 px tối,
+When mở Trang tin của một tin mỗi ca (toà theo tin, phân khu theo tin, cả hai, không gì, đã gắn nút có tên Danh bạ) ở 1280 px sáng và 390 px tối,
 Then thấy đúng dòng như bảng trạng thái của design doc; 390 px không cuộn ngang.
 
 ## Coverage
@@ -107,3 +111,5 @@ Thước CE: mỗi ô có ≥ 1 AC. `[CE chưa kiểm chứng]` ô «bảng VT1 
 ## Notes
 
 - Hỏi-1 (DDL cloud) và Hỏi-2 (tên Danh bạ ở PL37 hay VT2): sổ quyết định.
+- Ngưỡng «0 tin đã gắn nút mang nhãn theo tin đăng» trên cloud chỉ đạt được khi bảng VT1 đã áp trên cloud: thiếu bảng, trang giữ
+  dòng VT0 cho tin đã gắn (AC-6 nhánh dự phòng). Câu này đi cùng Hỏi-2 ở Cổng Phạm vi.
