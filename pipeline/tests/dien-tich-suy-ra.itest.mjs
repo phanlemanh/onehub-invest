@@ -143,11 +143,18 @@ t("GC2-AC-2/loai-tru: năm lớp không có dải, mỗi lớp bỏ lý do thì 
   ca.push(["nhóm 4 mẫu", it, async () => ganToa(await tin({ pn: 5, a: 154 }), N.T3)]);
   await ghiDai(c, { write: true });
   for (const [ten, x] of ca) assert.deepEqual(await song(x), [], `lớp «${ten}» vẫn có dải`);
-  // Mẫu không đổi khi cấy danh mục (phát biểu Unit) và tin S06 có m² cùng toà.
-  await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
-                 VALUES ('Unit', 'unt_GC2DANHMUC0000000000000001', 'living_area', '99', 'fact', 'source_field', now())`).catch(() => {});
+  // Mẫu không đổi khi cấy danh mục (căn danh bạ của toà T1 có phát biểu Unit 2 PN) và tin S06 có m² 2 PN: đo n trước, cấy, dựng
+  // lại, so. (Tin «có m²» của ca trên là mẫu S03 thật của toà T1 nên n đã gồm nó.)
+  const n0 = (await song(N.X1))[0].evidence.n;
+  const kDm = khoa("unt");
+  await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [kDm, N.T1]);
+  for (const [f, v] of [["living_area", "82"], ["bedrooms", "2"]]) {   // căn này cũng vào thẻ của AC-7 (4 căn, trung vị 82)
+    await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
+                   VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', now())`, [kDm, f, v]);
+  }
   await tin({ pn: 2, a: 99, source: "S06" });
-  assert.equal((await song(N.X1))[0].evidence.n, 7, "mẫu toà T1 2 PN đổi khi cấy danh mục / tin S06");
+  await ghiDai(c, { write: true });
+  assert.equal((await song(N.X1))[0].evidence.n, n0, "mẫu toà T1 2 PN đổi khi cấy danh mục / tin S06");
   for (const [, , bo] of ca) await bo();
   await ghiDai(c, { write: true });
   for (const [ten, x] of ca) assert.equal((await song(x)).length, 1, `đối chứng dương «${ten}»: bỏ lý do loại mà không có dải`);
@@ -221,7 +228,8 @@ test("GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng
 t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy lại vẫn một; trong dải hay < 3 căn → không", async () => {
   const can = async (toaKey, pn, dt) => {
     const k = khoa("unt");
-    await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $3, 'xac_minh')`, [k, toaKey, `${k}-sub`]);
+    // units_sub_id_khop (082): căn không trục thì sub_id = unit_key.
+    await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [k, toaKey]);
     for (const [f, v] of [["living_area", String(dt)], ["bedrooms", String(pn)]]) {
       await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, evidence, observed_at)
                      VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', '{"nguon":"S16"}', now())`, [k, f, v]);
@@ -235,7 +243,7 @@ t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy
   const t2 = await the(2);
   assert.equal(t2.length, 1, `thẻ 2 PN: ${t2.length}`);
   assert.equal(t2[0].evidence.danh_muc_trung_vi, 82);
-  assert.equal(t2[0].evidence.n_danh_muc, 3);
+  assert.equal(t2[0].evidence.n_danh_muc, 4, "3 căn của ca này + 1 căn cấy ở AC-2");
   assert.equal(t2[0].evidence.nguon, "S16");
   assert.deepEqual(await the(3), [], "trung vị trong dải mà có thẻ");
   assert.deepEqual(await the(1), [], "2 căn mà có thẻ");
