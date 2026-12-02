@@ -32,6 +32,15 @@ const DO1 = `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (
 
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
+// Vòng 2 (GS phán 02/12): giữ khoá tư vấn 1460146 để E7 (chép DB) đợi; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo.
+// Khoá nằm ở kết nối riêng, không mở giao dịch nào trong lúc chờ; đo một lần, không chạy lại.
+const khoa = new pg.Client({ connectionString: URL_, application_name: "b1-khoa" });
+await khoa.connect();
+await khoa.query("SELECT pg_advisory_lock(1460146)");
+const batDauCho = Date.now(), taiDau = loadavg()[0];
+while (loadavg()[0] >= 5 && Date.now() - batDauCho < 30 * 60_000) await new Promise((r) => setTimeout(r, 15_000));
+const taiDo = loadavg()[0];
+const phutCho = ((Date.now() - batDauCho) / 60_000).toFixed(1);
 const ra = [], lech = [];
 let hTruoc;
 const gio = async (sql) => { const t = performance.now(); await c.query(sql); return performance.now() - t; };
@@ -67,7 +76,7 @@ try {
   await c.query(LUI);
   const hSau = (await c.query(DINH)).rows[0].h;
   if (hSau !== hTruoc) lech.push(`định nghĩa sau tệp lùi khác trước khi áp (${hTruoc} → ${hSau})`);
-  ra.push(`Đo lúc ${new Date().toISOString()} · tải 1 phút ${loadavg()[0].toFixed(1)} · giao dịch ROLLBACK, lock_timeout 5s, statement_timeout 10 phút`, "",
+  ra.push(`Chờ máy yên ${phutCho} phút (tải lúc vào ${taiDau.toFixed(1)}, lúc đo ${taiDo.toFixed(1)}, ngưỡng 5, trần chờ 30 phút)`, `Đo lúc ${new Date().toISOString()} · tải 1 phút ${loadavg()[0].toFixed(1)} · giao dịch ROLLBACK, lock_timeout 5s, statement_timeout 10 phút`, "",
     "## Loại khu × tin đủ bốn vế còn lại (đếm độc lập)", "", "| Nguồn | Loại khu | Tin |", "|---|---|---|",
     ...bang.map((r) => `| ${r.source} | ${r.loai_khu} | ${r.n} |`), "",
     "## Tin đủ lõi theo nguồn", "", "| Nguồn | Luật cũ | Luật 146 | Đếm độc lập (khu cấp phường) |", "|---|---|---|---|",
@@ -88,6 +97,7 @@ try {
   if (v.provolatile !== "i" || (hTruoc && sr.h !== hTruoc)) lech.push(`sau ROLLBACK DB máy thu đổi: provolatile '${v.provolatile}', băm ${sr.h} ≠ ${hTruoc}`);
   ra.push(`Sau ROLLBACK, offer_core_complete trên DB máy thu: provolatile '${v.provolatile}'`);
   await c.end().catch(() => {});
+  await khoa.end().catch(() => {});
 }
 const bao = ["# Số chạy thử — áp 146 + 610 + tệp lùi trong một giao dịch lùi trên DB máy thu", "",
   "Lệnh `node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu` (E6).", "", ...ra, "",
