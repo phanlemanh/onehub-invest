@@ -4,7 +4,7 @@ import { useId, useMemo, useState, useSyncExternalStore, useTransition } from "r
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTable, type ColumnDef, type PaginationState, type SortingState } from "@tanstack/react-table"
-import { HouseIcon, ImageIcon, MapPinIcon, PhoneIcon, RadioTowerIcon, XIcon } from "lucide-react"
+import { HouseIcon, ImageIcon, MapPinIcon, PhoneIcon, RadioTowerIcon } from "lucide-react"
 
 import { DATA_GRID_VI } from "@/components/insight/insight-grid"
 import { FILTER_LABELS_VI, FILTER_OPERATORS_VI } from "@/components/listing/listings-filter-bar"
@@ -329,13 +329,16 @@ function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dac
           )
         })}
       </div>
-      {phu && LOC_DAC_DIEM.filter(({ thamSo: k }) => thamSo[k]).map(({ thamSo: k, truc, nhan }) => (
-        <p key={k} className="w-full text-xs text-muted-foreground tabular-nums">
-          {`Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${chuThuong(nhan)}`}
-        </p>
-      ))}
     </>
   )
+}
+
+/** Các dòng «Đang ẩn N tin chưa có <đặc điểm>» của những ô đang lọc. */
+function dongDangAn(thamSo: ThamSoDeal, dacDiem?: DacDiemTrang): { k: string; chu: string }[] {
+  const phu = dacDiem?.co ? dacDiem.phu : null
+  if (!phu) return []
+  return LOC_DAC_DIEM.filter(({ thamSo: k }) => thamSo[k])
+    .map(({ thamSo: k, truc, nhan }) => ({ k, chu: `Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${chuThuong(nhan)}` }))
 }
 
 function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[] | null; dacDiem?: DacDiemTrang; onDoi: (p: Partial<ThamSoDeal>) => void }) {
@@ -343,6 +346,7 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
   const moTaViTri = useId()
   const viTri = thamSo.project ? `project:${thamSo.project}` : thamSo.location ? `area:${thamSo.location}` : ""
   const coLoc = Boolean(viTri || thamSo.type || LOC_DAC_DIEM.some(({ thamSo: k }) => thamSo[k]))
+  const dangAn = dongDangAn(thamSo, dacDiem)
   const chonViTri = (v: string) => {
     const [loai, ma] = v.split(":")
     onDoi({ location: loai === "area" ? ma : null, project: loai === "project" ? ma : null, page: 1 })
@@ -390,20 +394,26 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
         items={O_LOAI}
         onValueChange={(v) => onDoi({ type: v === TAT_CA ? null : String(v), page: 1 })}
       >
-        <SelectTrigger size="sm" aria-label="Loại hình"><SelectValue /></SelectTrigger>
+        <SelectTrigger size="sm" aria-label="Loại hình">
+          <SelectValue>
+            {(v: string) => v === TAT_CA
+              ? <><span className="sm:hidden">Mọi loại</span><span className="max-sm:hidden">Mọi loại hình</span></>
+              : O_LOAI.find((o) => o.value === v)?.label ?? v}
+          </SelectValue>
+        </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>
           <SelectGroup>
             {O_LOAI.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectGroup>
         </SelectContent>
       </Select>
-      {coLoc && (
-        <Button variant="ghost" size="sm" onClick={() => onDoi(XOA_LOC)}>
-          <XIcon className="sm:hidden" aria-hidden="true" />
-          <span className="max-sm:sr-only">Xoá bộ lọc</span>
-        </Button>
-      )}
       <DealsBoLocDacDiem thamSo={thamSo} dacDiem={dacDiem} onDoi={onDoi} />
+      {coLoc && (
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+          <Button variant="ghost" size="sm" onClick={() => onDoi(XOA_LOC)}>Xoá bộ lọc</Button>
+          {dangAn.map(({ k, chu }) => <p key={k} className="text-muted-foreground text-xs tabular-nums">{chu}</p>)}
+        </div>
+      )}
     </div>
   )
 }
