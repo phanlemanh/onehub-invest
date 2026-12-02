@@ -179,6 +179,36 @@ export function chonMauTheoNhom(posts, { seed, moiNhomLon, moiNhomNho, soNhomLon
   return { chon, moiNhom, bo_khong_don_vi: boKhongDonVi, bo_su_kien: boSuKien, bo_vi_trung: moiNhom.reduce((a, x) => a + x.bo_vi_trung, 0) };
 }
 
+/** Sáu tầng của lát quy ước nhóm (GCQ1, design §3 D8): ba lớp bài (chữ nêu · chữ viết riêng · chữ im) của trường toà và giá. */
+export const TANG_QUY_UOC = Object.freeze([
+  "toa:chu-neu", "toa:chu-rieng", "toa:chu-im", "gia:chu-neu", "gia:chu-rieng", "gia:chu-im",
+]);
+
+/**
+ * Mẫu phân tầng cho lát quy ước của MỘT nhóm: khử trùng trên cả lô, rồi lần lượt từng tầng chọn tối đa `co` bài chưa chọn ở tầng
+ * trước (một bài thuộc hai tầng — một của toà, một của giá — chỉ vào lát một lần, mang tầng chọn nó). `moiTang[t].co` đếm mọi bài
+ * của tầng (trước khi loại bài đã chọn), `chon` số bài tầng ấy chọn. Cùng đầu vào + seed → cùng kết quả.
+ * @param {{ post_id: string, text: string }[]} posts bài của nhóm, đã gạt bài thử
+ * @param {Map<string, string[]>} tangCua post_id → các tầng của bài (TANG_QUY_UOC)
+ * @param {{ seed: string, co: number, tinCua?: Map<string, string> }} opts
+ */
+export function chonMauQuyUoc(posts, tangCua, { seed, co, tinCua = new Map() }) {
+  const { dai, bo_su_kien, bo_vi_trung } = khuTrung(posts, tinCua);
+  const daChon = new Set();
+  const chon = [];
+  const moiTang = {};
+  for (const t of TANG_QUY_UOC) {
+    const cua = dai.filter((p) => (tangCua.get(p.post_id) ?? []).includes(t));
+    const r = chonMau(cua.filter((p) => !daChon.has(p.post_id)), { n: co, seed: `${seed}:${t}`, tinCua });
+    for (const x of r.chon) {
+      daChon.add(x.ref_id);
+      chon.push({ ...x, stratum: t });
+    }
+    moiTang[t] = { co: cua.length, chon: r.chon.length };
+  }
+  return { chon, moiTang, moiNhom: [], bo_khong_don_vi: 0, bo_su_kien, bo_vi_trung, khac_nhau: dai.length };
+}
+
 /**
  * Phút công theo người gắn: cộng khoảng giữa hai lượt lưu liên tiếp (mỗi lượt lưu là một mốc `labeled_at`), bỏ khoảng
  * nghỉ quá NGHI_PHUT phút.

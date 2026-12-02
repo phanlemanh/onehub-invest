@@ -1,0 +1,30 @@
+{
+  "feature_plain": "Bài trong nhóm chat mà thực ra là khách đi tìm nhà, rổ hàng liệt kê nhiều căn, hay bảng giá quảng cáo theo khoảng sẽ thôi hiện thành tin rao một căn trên cổng Invest; người vận hành thấy riêng số rổ, quảng cáo mỗi ngày trên trang Dòng chảy dữ liệu.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ gắn cho mỗi bài một trong bốn nhãn: khách tìm, rổ hàng, quảng cáo, hay rao một căn — bằng luật cố định, không dùng model."},
+    {"id": "AC-2", "p": "Sẽ khớp nhãn của ba model trong đợt kiểm 10/11 ở ít nhất 95% số bài cả ba cùng đồng ý (198 bài), và gắn nhầm bài rao một căn không quá 3%."},
+    {"id": "AC-3", "p": "Sẽ không dựng tin rao từ rổ hàng và quảng cáo; bài khách tìm đi về nhóm Yêu cầu."},
+    {"id": "AC-4", "p": "Sẽ để 0 tin rổ, quảng cáo trong danh sách Bán, Cho thuê, số tin công khai và Căn giá tốt — đo trên bản sao dữ liệu máy thu, kèm số tin rời cổng tách theo từng nhãn."},
+    {"id": "AC-5", "p": "Sẽ không làm rơi tin rao một căn nào mà không có lý do: mọi tin rời cổng đều có bài nguồn mang nhãn."},
+    {"id": "AC-6", "p": "Sẽ đếm số rổ, quảng cáo theo từng ngày trong số liệu Dòng chảy dữ liệu, cùng đường với số Yêu cầu."},
+    {"id": "AC-7", "p": "Sẽ hiện ô «Rổ hàng, quảng cáo» trên trang Dòng chảy dữ liệu của Ops, cạnh ô «Đọc thành Yêu cầu», kèm số theo ngày."},
+    {"id": "AC-8", "p": "Sẽ có sẵn hướng dẫn áp lên máy thu: số chạy thử, sao lưu, cách lùi, và các ô màn để kiểm sau."},
+    {"id": "AC-9", "p": "Sẽ giữ nguyên các kiểm tra cũ về đọc tin nhóm chat — không xoá dòng kiểm nào."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG tách rổ hàng thành từng căn — việc của hàng PL18 E2."},
+    {"id": "OOS-2", "p": "KHÔNG dựng bảng Yêu cầu riêng — việc của hồ sơ bảng Yêu cầu."},
+    {"id": "OOS-3", "p": "KHÔNG đổi bộ lọc tin công khai, vì tin rổ, quảng cáo không còn được tạo."},
+    {"id": "OOS-4", "p": "KHÔNG dùng model gắn nhãn trên đường dữ liệu."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Đã soi bốn nhãn trên mọi chặng — hàm gắn nhãn, bước dựng tin, dữ liệu thật, cổng Invest, số Ops, màn Ops — bằng ba nguồn: bộ ca viết trước, 198 bài đồng thuận của đợt kiểm 10/11, và bản sao dữ liệu máy thu."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bỏ sót: bài khách tìm có chữ «bán» cũng sẽ rời cổng, và việc tin rời cổng thật là việc anh phải quyết — đã sửa: câu hỏi cho anh nay gồm cả nhãn khách tìm, số rời cổng tách theo từng nhãn."},
+    {"i": 1, "p": "Căn giá tốt đọc bảng xếp hạng giá riêng nên có thể còn tin rổ — đã sửa: phép đo đếm thêm bảng xếp hạng giá, phần kiểm sau có ô Căn giá tốt và API."},
+    {"i": 2, "p": "Bộ bài quảng cáo do chính luật chọn sẽ thổi phồng tỉ lệ khớp — đã sửa: ngưỡng 95% chỉ tính trên 198 bài đồng thuận, bộ quảng cáo rút độc lập, khoá trước khi viết luật, báo riêng."},
+    {"i": 3, "p": "So trước/sau trên một bản sao lẫn biến động dữ liệu với tác động của mã — đã sửa: so hai bản sao giống nhau, một chạy mã cũ, một chạy mã mới."},
+    {"i": 4, "p": "Không có phép thử đi trọn từ số liệu tới màn Ops — đã sửa: dữ liệu mẫu cho màn sinh từ chính đầu ra số liệu, và bị kiểm lệch."}
+  ]
+}
