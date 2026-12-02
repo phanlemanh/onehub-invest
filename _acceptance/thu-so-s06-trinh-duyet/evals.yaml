@@ -6,7 +6,7 @@ evals:
     executor: test
     cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
     paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
-    expected: "exit 0; ca '0112-7 chonBinary' pass; 0 fail"
+    expected: "exit 0; ca '0112-7 chonBinary' và '0112-7 MỞ LẠI chonBinary' pass; 0 fail"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -28,4 +28,18 @@ evals:
     cmd: bash _acceptance/thu-so-s06-trinh-duyet/probes/soat-ten.sh
     paths: ["pipeline/**"]
     expected: "exit 0; '0 trúng', 'SOAT TEN OK'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; ca '0112-7 MỞ LẠI soTrinhDuyetCdp', 'soTrinhDuyetCdp-đỏ' và 'MỞ LẠI tĩnh' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; ca '0112-7 MỞ LẠI duongProfile' pass; 0 fail"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
