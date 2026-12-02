@@ -1,0 +1,102 @@
+---
+schema_version: 1
+slug: doc-gop-lien-tuc-lo-nho
+feature: Bài S03 mới được đọc gộp theo lô nhỏ, chạy liên tục 24/7 thay cho lượt đêm
+owner: phanlemanh@gmail.com
+stage: discovery              # discovery | decided | archived
+decision:         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: 
+decided_at:     # ISO UTC
+prototype:
+  base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
+  disposition:     # keep | archive
+lo_trinh_ma: TT2
+lo_trinh_tep: docs/plan/lo-trinh.json
+---
+
+## Vấn đề & ai gặp
+
+Mở từ hàng TT2 của «Lộ trình onehub-invest» (`docs/plan/lo-trinh.json`).
+Nguồn: `onehub-invest-tri-thuc:wiki/nen/nen-chung.md#a29a37b46e61d73aa661ebee868f6a753e1d8d52` · `onehub-invest-tri-thuc:wiki/nen/quyet-dinh.md#484c7d45fd05b60e832fdfec32e37e900c5a83b9` · `onehub-invest-tri-thuc:wiki/dot/tin-tuc-thoi-2411.md#3914441459c65e017c20bd1167635e62db3d2bb8` — chưa có trang: mã TT2
+Mốc: Tin S03, S06 lên màn trong vài phút: S03 trung vị ≤ 15′, S06 ≤ 30′ — 07/12/2026.
+
+Bài S03 mới được đọc gộp theo lô nhỏ, chạy liên tục 24/7 thay cho lượt đêm
+
+Vì sao: Đọc gộp ở lượt đêm làm S03 mất 1–3 ngày mới thành căn/giá. Đỉnh ~800 bài/giờ × 7,2 s/bài cần ~2 luồng.
+
+## Số đo S0–S1 (03/12, đọc nhẹ chỉ đọc trên DB máy thu; không gọi model; `discovery/`)
+
+**Độ trễ «bài vào máy → đọc gộp xong»**, theo ngày bài vào máy (giờ VN), chỉ tính bài đã đọc. Mốc vào máy = `captured_at` nhỏ nhất.
+
+| Ngày | Bài vào | Đã đọc | p50 | p90 |
+|---|---|---|---|---|
+| 29/11 | 9.404 | 3.216 | 676′ | 995′ |
+| 30/11 | 9.581 | 3.513 | 690′ | 1.006′ |
+| 01/12 | 9.950 | 3.786 | 701′ | 1.007′ |
+| 02/12 | 10.261 | 3.548 | 662′ | 959′ |
+
+Bài chưa đọc phần lớn là bài trùng: lượt đêm đọc một bài đại diện cho mỗi nhóm trùng trong ngày.
+**Lệnh TT1 không in chặng này** (nó in «đăng → hiện»; `460_thuoc-do-tre.sql`), và chưa chạy ở lượt đo này. Hàng phải thêm một câu đo chặng.
+
+**HT6** (#539, đã ký) có trong checkout chính và đang chạy thật: 4 lời cùng lúc. Bước đọc của 8 đêm gần nhất mất 5.754–7.811 giây.
+Đích của HT6 là ≤ 7.200 giây (2 giờ): 6 đêm gần nhất đạt, 2 đêm trước đó vượt (7.811 s và 7.626 s).
+
+**Sức đọc:** 7,1 s mỗi lời (p50), 4 lời cùng lúc; đêm 02→03/12 đọc 3.528 bài trong 6.424 s, tức khoảng 1.980 bài/giờ. Đỉnh 1.210 bài
+thô/giờ và 429 bài thô/15 phút (8 ngày). Một lượt 4 lời đủ sức, kể cả khi đọc mọi bài thô.
+
+**Tiền.** Trần 20 USD/ngày: Mạnh 07/11 «Đồng ý trần 20 usd/ngày. Còn lại theo khuyến nghị» (ROADMAP §3 mục 34).
+
+| Cách tính | USD/ngày |
+|---|---|
+| Đang chi (27/11–03/12) | 4,66–6,36 |
+| Ước nếu đọc mỗi chữ bài khác nhau một lần (≤ 5.333 bài) | ≤ 7,8 |
+| Ước xấu nhất, đọc mọi bài thô, không khử trùng (≤ 11.435 bài × 0,00147) | ≤ 16,8 |
+
+**Chỗ hàng này một mình khó đạt 30 phút (ước, chưa đo):** bài phải chờ lượt nạp 15 phút một lần, mỗi lượt nạp 580 s (p50), 851 s (p90),
+1.653 s (lớn nhất) rồi mới tới bước đọc. Riêng phần chờ nạp ước p90 khoảng 25 phút. Ban đêm 22:00–07:00 không có lượt nạp 15 phút:
+7,7–11,9 % số bài mỗi ngày rơi vào đó, sát hoặc hơn 10 % nên tự nó có thể làm p90 cả ngày hỏng. Nạp là làn ZCode (ZV).
+
+## Lối chạy
+
+| Lối | Làm gì | Giá |
+|---|---|---|
+| A | Gắn bước đọc vào cuối lượt nạp 15 phút | Không cần plist. Nhưng nạp 851 s cộng transform 177 s đã quá 900 s; thêm bước đọc làm lượt nạp kế trễ theo. |
+| **B (khuyên)** | Job riêng 5 phút một lần, đọc bài mới của hôm nay và hôm qua, khoá một lượt của HT6 | **Cần plist mới: lời riêng của Mạnh.** ZCode cài. |
+| C | Dịch vụ chạy mãi | Cần plist và giữ tiến trình sống; thêm chỗ hỏng mà B không có. |
+
+Mã ước nhỏ: lệnh `hang-ngay --ngay <hôm nay>` đã có cờ song song, hết giờ, trần ngày, khoá.
+
+## Bảng phủ ca
+
+| Trục | Giá trị | Số hôm nay | Phải ra gì | Ai đọc phía sau |
+|---|---|---|---|---|
+| Bài | chữ mới | ≤ 5.333 chữ khác nhau/ngày | gọi một lần | PL18, PL20, PL37 |
+| | trùng, đại diện đã đọc | phần lớn bài chưa đọc | không gọi lại | như trên |
+| | trùng, bài tới sau có mã nhỏ hơn | chưa đo | không gọi lại chỉ vì đại diện đổi | sổ tiền |
+| | sự kiện, bài thử, bài rỗng | 25–29 sự kiện, 23–24 bài rỗng (26–27/11) | không gọi | — |
+| | nạp muộn qua nửa đêm | 1–12 bài/đêm | vớt bằng ngày hôm qua | như trên |
+| Lượt | lượt trước còn chạy | có | lui, không báo lỗi giả (nay thoát 6 kèm JOB FAIL) | cảnh báo VH1 |
+| | chồng lượt đêm 00:00 | có | một lượt một lúc | như trên |
+| | một lời JSON hỏng khi lô chỉ có 1 bài | đã gặp 28/11, thành JOB FAIL | không báo hỏng cả bước | cảnh báo VH1 |
+| | hết giờ, chạm trần, hết tiền, khoá sai | có mã riêng của HT6 | giữ nguyên mã | như trên |
+| Giờ | 07–22h | 88–92 % số bài | theo thước 30 phút | nhà đầu tư |
+| | 22–07h | 7,7–11,9 % | cần nạp đêm; ngoài phạm vi TT2 | nhà đầu tư |
+
+Ngoài phạm vi: lịch nạp (làn ZV), transform lô nhỏ (TT3), đọc lại kho cũ, đổi model.
+
+## Cần lời riêng của Mạnh
+
+- Cài plist mới cho lối B (hoặc C). Viết mã và chạy thử tay không cần.
+- Không khởi động lại dịch vụ nào ở lối B. Trần 20 USD/ngày không đổi.
+
+## Ngưỡng chết / ngưỡng UAT
+
+- Câu hỏi phép đo trả lời: trong một ngày thường, từ lúc bài vào máy tới lúc đọc gộp xong mất bao lâu, và tốn bao nhiêu tiền?
+- Kết quả nào là SỐNG: [đề xuất] bài vào 07–22h có p90 ≤ 30 phút (đếm bài đại diện), chi ≤ 20 USD trong ngày, và 0 lần báo hỏng giả.
+  Bài 22–07h báo riêng.
+- Kết quả nào là CHẾT: [đề xuất] p90 bài 07–22h > 60 phút, HOẶC chi vượt 20 USD trong ngày. Ở giữa thì làm tiếp: tách phần chờ nạp và phần
+  chờ đọc rồi quyết ai sửa.
+- Timebox: [đề xuất] 2026-12-07 (mốc MSV2).
+- Điều kiện kết luận (GS 03/12): một mình TT2 khó đạt 30 phút vì phần chờ nạp. Chừng nào TT3 hay lượt nạp 15 phút chưa nhanh hơn thì
+  không kết luận SỐNG. Số «chờ nạp p90 khoảng 25 phút» là ước, chưa đo.
+- Khác câu bat_khi của hàng: hàng ghi cả ngày, không tách giờ. Giữ cả ngày thì cần thêm lượt nạp đêm của ZV.
