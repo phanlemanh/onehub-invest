@@ -1,6 +1,7 @@
 // hien-toa-phan-khu-nguyen-van.test.tsx — hồ sơ hien-toa-phan-khu-nguyen-van (PL37). Mỗi ca mang tiền tố «PL37-AC-<n> ».
 // Chạy trên lược đồ tạm của DB riêng lượt (db/db-thu.sh oneinvest_suite_pl37a --chay): bảng dựng bằng LIKE từ lược đồ thật, tin nạp
-// qua bảng thật rồi đọc bằng loader thật (offers-public.ts) và dựng HTML thật. Kỳ vọng viết tay từ fixture. Tên, số đều giả.
+// qua bảng thật rồi đọc bằng loader thật (offers-public.ts) và dựng HTML thật. Kỳ vọng viết tay từ fixture. Tên, số đều giả. Mã tin mang
+// tiền tố offer_ (loader trả null cho mã khác khuôn OFFER_ID).
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { after, before, test } from "node:test"
@@ -59,12 +60,12 @@ const trangTin = async (id: string) => {
 
 // Sáu tin viết trước của AC-5 và kỳ vọng viết tay.
 const SAU_TIN = [
-  { id: "pl37_co_br", over: { block_raw: "S1.01" }, mong: [[OFFER_BLOCK_LABEL, "S1.01"]] },
-  { id: "pl37_toa_doc", over: { building_name_post: "S2.05" }, mong: [[OFFER_BLOCK_LABEL, "S2.05"]] },
-  { id: "pl37_ca_hai", over: { block_raw: "S1.01", building_name_post: "S2.05" }, mong: [[OFFER_BLOCK_LABEL, "S1.01"]] },
-  { id: "pl37_chi_pk", over: { subdivision_name_post: "The Rainbow" }, mong: [[OFFER_SUBZONE_LABEL, "The Rainbow"]] },
-  { id: "pl37_toa_pk", over: { building_name_post: "S2.05", subdivision_name_post: "The Rainbow" }, mong: [[OFFER_BLOCK_LABEL, "S2.05"], [OFFER_SUBZONE_LABEL, "The Rainbow"]] },
-  { id: "pl37_khong", over: {}, mong: [] },
+  { id: "offer_pl37_co_br", over: { block_raw: "S1.01" }, mong: [[OFFER_BLOCK_LABEL, "S1.01"]] },
+  { id: "offer_pl37_toa_doc", over: { building_name_post: "S2.05" }, mong: [[OFFER_BLOCK_LABEL, "S2.05"]] },
+  { id: "offer_pl37_ca_hai", over: { block_raw: "S1.01", building_name_post: "S2.05" }, mong: [[OFFER_BLOCK_LABEL, "S1.01"]] },
+  { id: "offer_pl37_chi_pk", over: { subdivision_name_post: "The Rainbow" }, mong: [[OFFER_SUBZONE_LABEL, "The Rainbow"]] },
+  { id: "offer_pl37_toa_pk", over: { building_name_post: "S2.05", subdivision_name_post: "The Rainbow" }, mong: [[OFFER_BLOCK_LABEL, "S2.05"], [OFFER_SUBZONE_LABEL, "The Rainbow"]] },
+  { id: "offer_pl37_khong", over: {}, mong: [] },
 ] as const
 
 // Một lược đồ, ba trạng thái theo thứ tự ca: (1) có hai cột, chưa có bảng gắn VT1 → (2) thêm bảng gắn → (3) bỏ hai cột (cloud chưa DDL).
@@ -79,9 +80,9 @@ before(async () => {
   await admin.query(`INSERT INTO "${S}".areas (id, region_type, name, country_code, parent_id) VALUES
     ('vn-plx', 'market', 'Thành phố X', 'vn', NULL), ('${PH}', 'submarket', 'Phường Một', 'vn', 'vn-plx')`)
   await admin.query(`INSERT INTO "${S}".source_registry (code, real_name, label_vi) VALUES ('S07', $1, 'Nguồn thử')`, [TEN_NGUON])
-  await nap([...SAU_TIN, { id: "pl37_nguon", over: { building_name_post: `toà ${TEN_NGUON} S2` } },
-    { id: "pl37_g_toa", over: { block_raw: "S1.01", building_name_post: "S2.05" } },
-    { id: "pl37_g_vung", over: { subdivision_name_post: "The Rainbow" } }])
+  await nap([...SAU_TIN, { id: "offer_pl37_nguon", over: { building_name_post: `toà ${TEN_NGUON} S2` } },
+    { id: "offer_pl37_g_toa", over: { block_raw: "S1.01", building_name_post: "S2.05" } },
+    { id: "offer_pl37_g_vung", over: { subdivision_name_post: "The Rainbow" } }])
   offers = await import("../src/lib/offers-public")
   body = await import("../src/components/listing/offer-body")
   pool = (await import("../src/lib/db")).pool
@@ -103,10 +104,10 @@ test("PL37-AC-5 sáu tin: đúng dòng toà, phân khu như bảng viết tay; k
 })
 
 test("PL37-AC-5 đối chứng đỏ: bản sao offerFacts nối cả block_raw lẫn nguyên văn ra hai dòng toà", async () => {
-  const d = await offers.getPublicOffer("pl37_ca_hai")
+  const d = await offers.getPublicOffer("offer_pl37_ca_hai")
   const hong = [[OFFER_BLOCK_LABEL, d!.block], [OFFER_BLOCK_LABEL, d!.blockPost]].filter(([, v]) => v)
   assert.equal(hong.length, 2, "bản hỏng phải ra hai dòng toà (đối chứng)")
-  assert.equal(body.offerFacts(d!).filter((f) => f.label === OFFER_BLOCK_LABEL).length, 1, "pl37_ca_hai có hai dòng toà")
+  assert.equal(body.offerFacts(d!).filter((f) => f.label === OFFER_BLOCK_LABEL).length, 1, "offer_pl37_ca_hai có hai dòng toà")
 })
 
 test("PL37-AC-8 nhãn từ hằng dùng chung, CONTEXT.md có thuật ngữ, HTML không mang tên nguồn", async () => {
@@ -116,12 +117,12 @@ test("PL37-AC-8 nhãn từ hằng dùng chung, CONTEXT.md có thuật ngữ, HTM
   assert.equal(OFFER_SUBZONE_LABEL, "Phân khu · theo tin đăng")
   const src = readFileSync(new URL("../src/components/listing/offer-body.tsx", import.meta.url), "utf8")
   assert.ok(!/"(Toà|Phân khu) · theo tin đăng"/.test(src), "offer-body.tsx viết tay nhãn thay vì dùng hằng")
-  const html = await trangTin("pl37_nguon")
+  const html = await trangTin("offer_pl37_nguon")
   assert.ok(!html.toLowerCase().includes(TEN_NGUON), "HTML mang tên nguồn thử")
 })
 
 test("PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (dòng VT0)", async () => {
-  assert.deepEqual(dongToaPk(await trangTin("pl37_co_br")), [[OFFER_BLOCK_LABEL, "S1.01"]])
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_co_br")), [[OFFER_BLOCK_LABEL, "S1.01"]])
 })
 
 test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơn, không dòng «theo tin đăng»; tin chưa gắn như AC-5", async () => {
@@ -130,17 +131,17 @@ test("PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơ
   const pk = (await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('subzone', 'Phân khu Danh bạ', $1) RETURNING id`,
     [`pl37-${process.pid}`])).rows[0].id
   await admin.query(`INSERT INTO "${S}".registry_buildings VALUES ('bld_thu', 'Toà Danh bạ')`)
-  await admin.query(`INSERT INTO "${S}".offer_registry_link VALUES ('pl37_g_toa', 'toa', 'bld_thu', NULL), ('pl37_g_vung', 'phan_khu', NULL, $1)`, [pk])
-  assert.deepEqual(dongToaPk(await trangTin("pl37_g_toa")), [["Toà", "Toà Danh bạ"]], "tin gắn mức toà")
-  assert.deepEqual(dongToaPk(await trangTin("pl37_g_vung")), [["Phân khu", "Phân khu Danh bạ"]], "tin gắn mức vùng")
-  assert.deepEqual(dongToaPk(await trangTin("pl37_toa_doc")), [[OFFER_BLOCK_LABEL, "S2.05"]], "tin chưa gắn trong lược đồ có bảng")
+  await admin.query(`INSERT INTO "${S}".offer_registry_link VALUES ('offer_pl37_g_toa', 'toa', 'bld_thu', NULL), ('offer_pl37_g_vung', 'phan_khu', NULL, $1)`, [pk])
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_g_toa")), [["Toà", "Toà Danh bạ"]], "tin gắn mức toà")
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_g_vung")), [["Phân khu", "Phân khu Danh bạ"]], "tin gắn mức vùng")
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_toa_doc")), [[OFFER_BLOCK_LABEL, "S2.05"]], "tin chưa gắn trong lược đồ có bảng")
 })
 
 test("PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột", async () => {
   await admin.query(`DROP TABLE "${S}".offer_registry_link, "${S}".registry_buildings`)
   await admin.query(`ALTER TABLE "${S}".sale_offers DROP COLUMN building_name_post, DROP COLUMN subdivision_name_post`)
-  assert.deepEqual(dongToaPk(await trangTin("pl37_co_br")), [[OFFER_BLOCK_LABEL, "S1.01"]], "tin có block_raw")
-  assert.deepEqual(dongToaPk(await trangTin("pl37_toa_doc")), [], "tin chỉ có toà đọc từ bài: cột vắng nên không dòng")
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_co_br")), [[OFFER_BLOCK_LABEL, "S1.01"]], "tin có block_raw")
+  assert.deepEqual(dongToaPk(await trangTin("offer_pl37_toa_doc")), [], "tin chỉ có toà đọc từ bài: cột vắng nên không dòng")
   // Đối chứng đỏ: đọc thẳng cột vắng thì lỗi — bước dò cột là thứ giữ trang sống.
   await assert.rejects(admin.query(`SELECT building_name_post FROM "${S}".sale_offers`), /building_name_post/)
 })
