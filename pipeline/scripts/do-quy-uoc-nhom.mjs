@@ -22,6 +22,7 @@ import {
   apQuyUoc, chuanChu, chuanSo, chuThieu, kiemTep, LOP, lopBai as lopCua, NGUONG_QUY_UOC, soTronTrongChu, wilsonDuoi, xetNguong,
 } from "../lib/quy-uoc-nhom.mjs";
 import { loadStgPosts } from "../lib/test-posts.mjs";
+import { KIND } from "../lib/vocab.generated.mjs";
 import { docTang, maToaCan } from "../transform-zalo.mjs";
 
 export const CHECK_NAME = "gcq1-quy-uoc";
@@ -32,7 +33,7 @@ const TRUONG_NHAN = Object.freeze({ building: "building", price: "price_min_vnd"
 const LOP_THU_TU = Object.freeze([LOP.neu, LOP.rieng, LOP.im]);
 /** Nháp: số bài tối thiểu có số trơn trong khoảng giá để khai đơn vị số trơn. */
 export const NHAP_SO_TRON_TOI_THIEU = 3;
-const MUC_DICH = Object.freeze({ ban: "sale", thue: "rent_lt", ca_hai: null });
+const MUC_DICH = Object.freeze({ ban: KIND.sale, thue: KIND.rent_lt, ca_hai: null });
 const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** Băm nội dung năm bảng: số dòng + tổng băm từng dòng (không phụ thuộc thứ tự, không dựng chuỗi lớn). */
