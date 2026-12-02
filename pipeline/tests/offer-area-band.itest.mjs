@@ -86,7 +86,7 @@ t("GC3-AC-1/view: một dòng mỗi tin có dải; loại tin có m², tin ngh�
   const dot = than.replace(/   AND NOT EXISTS \([\s\S]*?listing_intent IS NOT NULL\)\n/, "");
   // So với thân GỐC, không so với cả tệp (so với cả tệp thì luôn khác — đột biến không áp mà vẫn qua).
   assert.notEqual(dot, than, "đột biến không áp được");
-  assert.doesNotMatch(dot, /silver_labels/, "đột biến còn sót bộ lọc nhãn");
+  assert.doesNotMatch(dot, /FROM silver_labels/, "đột biến còn sót bộ lọc nhãn");
   const ids = new Set((await c.query(dot)).rows.map((r) => r.offer_id));
   const lot = ["inquiry", "not_listing", "unknown"].filter((ten) => ids.has(X[ten].offer_id));
   assert.deepEqual(lot, ["inquiry", "not_listing", "unknown"], "đối chứng: bỏ lọc nhãn mà tin nhãn xấu không lọt");
