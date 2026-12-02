@@ -5,7 +5,9 @@ slug: dien-tich-suy-ra-len-cong
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, db, pipeline]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-02T04:22:50Z
 design_doc: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-len-cong-design.md
 ---
 
