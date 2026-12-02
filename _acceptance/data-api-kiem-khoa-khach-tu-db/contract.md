@@ -65,8 +65,8 @@ cloud, không cấp khoá thật (lời riêng của Mạnh). Phương án: desi
   `/openapi.json` trên DB dựng từ lược đồ mẫu `data-api/db/schema.sql`, probe của hồ sơ đã ký không sửa), Then tất cả xanh, PB8 0 đường
   trả 500; không tệp nào dưới `_acceptance/*/probes` của hồ sơ khác đổi; ngữ cảnh Hono của lời gọi hợp lệ (đọc qua một handler dò gắn sau middleware thật) mang `apiKey` với `keyId`,
   `clientId`, `layers`, `dailyCallQuota`, `dailyContactQuota` bằng dòng DB, và đổi `daily_call_quota` trên DB thì sau hạn đệm
-  giá trị trong ngữ cảnh đổi theo (PB15, PB18 đọc); README, `.env.example`, `docker-compose.yml`, `data-api/CLAUDE.md` không còn
-  `DATA_API_KEYS` ngoài một dòng nói biến đã bỏ, có `DATA_API_AUTH` và `npm run khoa:tao`.
+  giá trị trong ngữ cảnh đổi theo (PB15, PB18 đọc); README, `.env.example`, `docker-compose.yml`, `data-api/CLAUDE.md` có mọi dòng
+  còn nhắc `DATA_API_KEYS` đều nói biến đã bỏ, có `DATA_API_AUTH` và `npm run khoa:tao`.
 - AC-9: Given bản chép cây ở thư mục tạm (không ghi cây nguồn), When chạy cùng phép đo ở mười một ô phá — (goc) không đổi;
   (bo-thu-hoi) bỏ điều kiện `revoked_at IS NULL`; (bo-het-han) bỏ điều kiện `expires_at`; (bo-hieu-luc) bỏ điều kiện `valid_from`,
   `valid_to` của thoả thuận; (bo-lop) `layerGrant` luôn cho qua; (chan-sau) `layerGrant` gọi `next()` trước rồi mới đổi phản hồi
