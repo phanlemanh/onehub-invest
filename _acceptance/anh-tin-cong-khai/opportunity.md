@@ -3,10 +3,10 @@ schema_version: 1
 slug: anh-tin-cong-khai
 feature: Nhà đầu tư thấy ảnh đầu của tin rao trên thẻ tin ở cổng Invest
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T03:40:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -43,3 +43,8 @@ Vì sao: Đo 02/11: 39.920/39.965 tin có ảnh; ảnh đầu khoảng 0,7 GB th
   ảnh S06 người xem không thấy dấu tên nguồn (hoặc dấu đã che); ảnh giấy tờ trong mẫu bị lọc hết.
 - Kết quả nào là CHẾT: mẫu S06 mang dấu tên nguồn mà không che được, hoặc chi phí thùng vượt mức Mạnh chốt.
 - Timebox: vòng nền (1) trong mốc MS5c 10/12; vòng mặt Invest (2) theo khi có ảnh thật trên cloud.
+
+## Quyết định Cổng Đáng
+
+Mạnh gõ ở phiên GS khoảng 03:40Z 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
+Phạm vi: chỉ vòng 1 — phần nền (thùng ảnh, ảnh thu nhỏ, bảng ánh xạ, lọc giấy tờ, mẫu S06); vòng 2 mặt Invest mở khi có ảnh thật trên cloud.
