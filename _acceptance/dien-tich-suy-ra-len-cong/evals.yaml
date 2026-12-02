@@ -5,14 +5,14 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.gc3_test
-    expected: "exit 0; ca GC3-AC-1/* trong cụm dùng một lần (154 của GC2 + NNN): dải cấy bằng ghiDai thật của GC2 trên dữ liệu cấy; view offer_area_band có đúng một dòng mỗi tin có dải (area_low, area_high, muc, n bằng phát biểu), 0 dòng cho tin có m², tin nghỉ, tin có bài nhãn inquiry (silver_labels); số dòng bằng câu đếm độc lập trên field_assertions. Chiều đỏ: bỏ điều kiện inquiry khỏi view (bản đột biến) thì ca «inquiry» đỏ nêu offer_id"
-    paths: [db/migrations/NNN_*.sql, pipeline/tests/offer-area-band.itest.mjs]
+    expected: "exit 0; ca GC3-AC-1/* trong cụm dùng một lần (154 của GC2 + 158): dải cấy bằng ghiDai thật của GC2 trên dữ liệu cấy; view offer_area_band có đúng một dòng mỗi tin có dải (area_low, area_high, muc, n bằng phát biểu), 0 dòng cho tin có m², tin nghỉ, tin có bài nhãn inquiry (silver_labels); số dòng bằng câu đếm độc lập trên field_assertions. Chiều đỏ: bỏ điều kiện inquiry khỏi view (bản đột biến) thì ca «inquiry» đỏ nêu offer_id"
+    paths: [db/migrations/158_*.sql, pipeline/tests/offer-area-band.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: script
     cmd: config:executors.script.gc3_sync
-    expected: "exit 0; node --test pipeline/sync-cloud.test.mjs pipeline/sync-cloud-dai.test.mjs: offer_area_band trong FILL sau offer_price_rank, CHILD_OF_LIVE trỏ sale_offers.offer_id, BANG_TUY_CHON trỏ tệp DDL có thật; tệp DDL tạo đúng cột của view (so cột với tệp NNN), REVOKE anon/authenticated, không GRANT sync_swap (GRANT ở tệp riêng, chỉ SELECT/INSERT/DELETE); bỏ dòng CHILD_OF_LIVE thì ca chốt đỏ nêu offer_area_band"
+    expected: "exit 0; node --test pipeline/sync-cloud.test.mjs pipeline/sync-cloud-dai.test.mjs: offer_area_band trong FILL sau offer_price_rank, CHILD_OF_LIVE trỏ sale_offers.offer_id, BANG_TUY_CHON trỏ tệp DDL có thật; tệp DDL tạo đúng cột của view (so cột với tệp 158), REVOKE anon/authenticated, không GRANT sync_swap (GRANT ở tệp riêng, chỉ SELECT/INSERT/DELETE); bỏ dòng CHILD_OF_LIVE thì ca chốt đỏ nêu offer_area_band"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-dai.test.mjs, docs/ops/cloud-*offer-area-band*.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -20,7 +20,7 @@ evals:
     executor: script
     cmd: config:executors.script.gc3_app
     long_running: 30
-    expected: "exit 0; app/tests/dien-tich-suy-ra-cong.test.tsx trên bản chép DB máy thu (db-thu --chay) có áp 154 + ghiDai + NNN: số tin danh sách Bán, Cho thuê sau − trước = đếm SQL độc lập (tin thiếu m² có dòng offer_area_band thoả các điều kiện VISIBLE còn lại); tạm đổi tên bảng offer_area_band → danh sách bằng trước từng offer_id. Chiều đỏ: VISIBLE đột biến bỏ hẳn điều kiện m² thì số thêm khác đếm độc lập"
+    expected: "exit 0; app/tests/dien-tich-suy-ra-cong.test.tsx trên bản chép DB máy thu (db-thu --chay) có áp 154 + ghiDai + 158: số tin danh sách Bán, Cho thuê sau − trước = đếm SQL độc lập (tin thiếu m² có dòng offer_area_band thoả các điều kiện VISIBLE còn lại); tạm đổi tên bảng offer_area_band → danh sách bằng trước từng offer_id. Chiều đỏ: VISIBLE đột biến bỏ hẳn điều kiện m² thì số thêm khác đếm độc lập"
     paths: [app/src/lib/offers-public.ts, app/tests/dien-tich-suy-ra-cong.test.tsx]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -29,7 +29,7 @@ evals:
     cmd: config:executors.script.gc3_app
     long_running: 30
     expected: "exit 0; cùng tệp test: tập offer_id thêm lên cổng ∩ tin có bài silver_labels.listing_intent = 'inquiry' = ∅ (đếm SQL độc lập), mọi tin thêm kind ∈ {sale, rent_lt}, source = S03; đối chứng dương: cấy nhãn inquiry cho một tin thêm trong bản chép → tin đó rời danh sách"
-    paths: [db/migrations/NNN_*.sql, app/src/lib/offers-public.ts, app/tests/dien-tich-suy-ra-cong.test.tsx]
+    paths: [db/migrations/158_*.sql, app/src/lib/offers-public.ts, app/tests/dien-tich-suy-ra-cong.test.tsx]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -45,7 +45,7 @@ evals:
     layer: ui-observed
     paths: ["app/src/components/listing/**", "app/src/app/(app)/[country]/[market]/listings/**", app/src/lib/format.ts]
     steps:
-      - "Bản chạy: dev server :3456 của worktree GC3 trên DB có dải (154 + ghiDai + NNN). KHÔNG sửa tệp nào trong cây."
+      - "Bản chạy: dev server :3456 của worktree GC3 trên DB có dải (154 + ghiDai + 158). KHÔNG sửa tệp nào trong cây."
       - "/vn/<thị trường có tin dải>/listings/sale ở 1280 px sáng: chụp thẻ một tin dải và một tin có m² cạnh nhau → evidence/E6-step1.png"
       - "Mở trang tin dải bán → evidence/E6-step2.png (dòng Diện tích «≈ a–b m² · suy ra», mức, Khoảng giá/m² · suy ra)"
       - "/listings/rent, mở trang tin dải thuê → evidence/E6-step3.png (không có giá/m²)"

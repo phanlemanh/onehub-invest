@@ -13,7 +13,7 @@ có bài gắn nhãn «đi tìm» (`silver_labels.listing_intent = 'inquiry'`); 
 
 ## Thiết kế
 
-### 1. Máy thu — view `offer_area_band` (migration NNN, số GS cấp)
+### 1. Máy thu — view `offer_area_band` (migration 158, GS cấp 02/12)
 
 Một dòng mỗi tin S03 sống có phát biểu dải sống: `offer_id`, `area_low` (= `value_low`), `area_high` (= `value`), `muc`
 (`truc|toa|phan_khu`), `n`, `rule_id`. Tin nhiều post: lấy dòng của post có `id` phát biểu nhỏ nhất (GC2 bảo đảm các post của một

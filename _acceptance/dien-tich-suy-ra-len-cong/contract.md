@@ -18,7 +18,7 @@ vì có migration và DDL cloud. Thiết kế: `design_doc`.
 
 ## Criteria
 
-- AC-1 (cross-layer): Given DB có phát biểu dải sống của GC2, When đọc view `offer_area_band` (migration NNN), Then mỗi tin S03 sống
+- AC-1 (cross-layer): Given DB có phát biểu dải sống của GC2, When đọc view `offer_area_band` (migration 158), Then mỗi tin S03 sống
   thiếu m² có dải có đúng một dòng (`area_low`, `area_high`, `muc`, `n`) bằng phát biểu của nó; tin có m², tin nghỉ, tin có bài
   gắn nhãn `inquiry` không có dòng; số dòng bằng đếm SQL độc lập trên `field_assertions`.
 - AC-2 (cross-layer): Given cloud có bảng `offer_area_band`, When lượt sync chạy, Then bảng cloud bằng view máy thu (dòng, cột);
@@ -81,4 +81,4 @@ Số đếm trên DB máy thu 02/12 (chỉ đọc). «Ai đọc phía sau»: ng�
 
 ## Notes
 
-- Số migration local NNN chờ GS cấp. Phụ thuộc GC2 gộp trước (cột `value_low`, rule `dtsr-*`).
+- Migration local 158 do GS cấp (02/12). Phụ thuộc GC2 gộp trước (cột `value_low`, rule `dtsr-*`).
