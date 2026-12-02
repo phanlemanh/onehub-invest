@@ -3,10 +3,10 @@ schema_version: 1
 slug: hien-toa-phan-khu-nguyen-van
 feature: Nhà đầu tư mở một tin căn hộ mà toà hoặc phân khu chưa đối chiếu được với Danh bạ và thấy tên toà, phân khu đúng như bài viết kèm nhãn «theo tin đăng, chưa đối chiếu», thay cho «chưa biết»
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T08:31:39Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -33,9 +33,13 @@ trong bài, chữ toà hoặc phân khu nằm trong câu trích). Trần lý thu
 
 - Câu hỏi phép đo trả lời: trên dữ liệu máy thu, trang tin hiện toà hoặc phân khu cho thêm bao nhiêu tin S03 căn hộ, và có tin
   nào hiện giá trị không nằm trong câu trích hay lọt vào so sánh giá theo toà không?
-- Kết quả nào là SỐNG: [đề xuất] ngày 05/12, số tin S03 căn hộ hiện toà hoặc phân khu tăng thêm ≥ 1.000 tin (từ 54,5% lên
+- Kết quả nào là SỐNG: ngày 05/12, số tin S03 căn hộ hiện toà hoặc phân khu tăng thêm ≥ 1.000 tin (từ 54,5% lên
   ≥ 65,6% trên mẫu 28/11; đo lại trên dữ liệu ngày đo, báo số trước và sau), VÀ 0 tin hiện giá trị ngoài câu trích (ô cấy thử
   bị chặn), 0 tin nguyên văn vào nhóm so giá theo toà hay tạo liên kết nút, 0 tin đã gắn nút mang nhãn «theo tin đăng».
-- Kết quả nào là CHẾT: [đề xuất] tăng dưới 500 tin, HOẶC có dù một tin vi phạm một trong ba điều «0 tin» ở trên.
+- Kết quả nào là CHẾT: tăng dưới 500 tin, HOẶC có dù một tin vi phạm một trong ba điều «0 tin» ở trên.
   Giữa hai ngưỡng thì iterate (soi vì sao ô đọc gộp không đạt điều kiện).
-- Timebox: [đề xuất] 2026-12-05 (mốc MS5a).
+- Timebox: 2026-12-05 (mốc MS5a).
+
+## Quyết định Cổng Đáng
+
+Mạnh gõ nguyên văn «PL37: build» trong phiên P3 lúc 2026-12-02T08:31:39Z. Ngưỡng đề xuất ở mục trên thành ngưỡng chốt.
