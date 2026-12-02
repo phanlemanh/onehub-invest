@@ -1,7 +1,7 @@
 // dac-trung-s06.mjs — HD5: đọc đặc trưng nhà của một tin S06 (stg_chotot_ads) thành phát biểu trường. Hàm thuần.
 // Mỗi phần tử {field, value, rule_id}: rule_id = khoá nguồn đã đọc (căn cứ của phát biểu). Giá trị rác không thành phát
 // biểu: số ≤ 0, chữ rỗng, chữ ở trường số, mặt tiền/chiều dài > 200 m, số tầng > 100, WC > 50, toạ độ ngoài khung Việt Nam.
-import { ASSERTION_FIELD, DIRECTION_FACES as H } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD, DIRECTION_FACES as H, LEGAL_STATUS as L } from "./vocab.generated.mjs";
 import { chuaDaySo } from "./sdt-trong-chuoi.mjs";
 
 /** Khung toạ độ Việt Nam (gồm đảo): vĩ 8–24, kinh 102–110. */
@@ -88,8 +88,9 @@ export function docDacTrungS06(ad) {
 // ---------------------------------------------------------------------------------------------------------------------
 // CG12 (huong-view-noi-that, migration 156): hướng, nội thất, pháp lý từ mã payload S06. Bảng mã đo trên bản chép 02/12
 // (design doc §2): hướng 1 Đông … 8 Tây Nam; nội thất 1 cao cấp, 2 đầy đủ, 3 cơ bản, 4 bàn giao thô.
-// Pháp lý: năm mã (1, 2, 4, 5, 6) chưa có nhãn — Hỏi-1 Mạnh 02/12 «ZT đọc nhãn 5 mã pháp lý S06, chưa có nhãn thì chỉ lấy
-// từ chữ». Có nhãn thì chỉ điền MA_PHAP_LY_S06 (và mappings.yaml), không đổi gì khác.
+// Pháp lý: Hỏi-1 Mạnh 02/12 «ZT đọc nhãn 5 mã pháp lý S06, chưa có nhãn thì chỉ lấy từ chữ». Nhãn đọc trên trang nguồn 03/12,
+// ba tin mỗi mã: 2 Đang chờ sổ, 4 Hợp đồng đặt cọc, 5 Hợp đồng mua bán, 6 Sổ hồng riêng; mã 1 không có nhãn (chỉ lấy từ chữ);
+// mã 4 có nhãn mà trục legal_status không có mã nào nghĩa là đặt cọc nên không map (GS phán 03/12).
 
 /** Mã hướng của S06 → trục direction_faces. */
 export const MA_HUONG_S06 = Object.freeze({
@@ -100,10 +101,13 @@ export const MA_NOI_THAT_S06 = Object.freeze({
   1: { value: "furnished", nhan: "cao cấp" }, 2: { value: "furnished", nhan: "đầy đủ" },
   3: { value: "partially", nhan: "cơ bản" }, 4: { value: "unfurnished", nhan: "bàn giao thô" },
 });
-/** Mã pháp lý S06 đã biết có trên nguồn (đo 02/12) — chưa có nhãn nên không mã nào thành phát biểu. */
-export const MA_PHAP_LY_S06_BIET = Object.freeze([1, 2, 4, 5, 6]);
-/** Mã pháp lý S06 → trục legal_status. Rỗng tới khi có nhãn (Hỏi-1). */
-export const MA_PHAP_LY_S06 = Object.freeze({});
+/** Mã pháp lý S06 có trên nguồn mà trang không hiện nhãn (đọc 03/12) — không thành phát biểu. */
+export const MA_PHAP_LY_S06_BIET = Object.freeze([1]);
+/** Mã pháp lý S06 → trục legal_status (nhãn nguồn giữ ở evidence.nhan). */
+export const MA_PHAP_LY_S06 = Object.freeze({
+  2: { value: L.cho_so, nhan: "Đang chờ sổ" }, 5: { value: L.hdmb, nhan: "Hợp đồng mua bán" },
+  6: { value: L.so_rieng, nhan: "Sổ hồng riêng" },
+});
 
 /** Mã nguồn: số nguyên dương hay chuỗi chữ số. Khoá vắng → undefined; chuỗi rỗng → ""; còn lại → số hoặc null (mã lạ). */
 function docMa(v) {

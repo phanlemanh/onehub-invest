@@ -551,10 +551,10 @@ function coAnhChuSql(cloud: boolean): { coAnh: string; coChu: string } {
 /** Thứ tự chọn tin đại diện của một căn (dòng `l`): tin có hạng thật trước tin suy ra, thấy sau cùng trước. */
 const daiDienSql = (coSuyRa: boolean) => `${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id`;
 const DK_DAC_DIEM: Record<TrucDacDiem, string> = {
-  direction_faces: `($6::text IS NULL OR dd.direction_faces = $6)`,
-  view: `($7::text IS NULL OR $7 = ANY (dd."view"))`,
-  furnished: `($8::text IS NULL OR dd.furnished = $8)`,
-  legal_status: `($9::text IS NULL OR dd.legal_status = $9)`,
+  [ASSERTION_FIELD.direction_faces]: `($6::text IS NULL OR dd.direction_faces = $6)`,
+  [ASSERTION_FIELD.view]: `($7::text IS NULL OR $7 = ANY (dd."view"))`,
+  [ASSERTION_FIELD.furnished]: `($8::text IS NULL OR dd.furnished = $8)`,
+  [ASSERTION_FIELD.legal_status]: `($9::text IS NULL OR dd.legal_status = $9)`,
 };
 const COT_DAC_DIEM_SQL = `, dd.direction_faces, dd.furnished, dd.legal_status, dd."view",`;
 
@@ -609,10 +609,10 @@ export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: {
        LEFT JOIN sale_offers dd ON dd.offer_id = d.offer_id` : ""}
        WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
          AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))${dacDiem ? `
-         AND ${DK_DAC_DIEM.direction_faces}
-         AND ${DK_DAC_DIEM.view}
-         AND ${DK_DAC_DIEM.furnished}
-         AND ${DK_DAC_DIEM.legal_status}` : ""}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.direction_faces]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.view]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.furnished]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.legal_status]}` : ""}
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l

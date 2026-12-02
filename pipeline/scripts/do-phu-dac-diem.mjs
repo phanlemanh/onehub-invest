@@ -67,6 +67,28 @@ async function doPhu(db) {
   } finally { await c.end(); }
 }
 
+/** Pháp lý theo nguồn của phát biểu: từ chữ (trước map), từ mã nguồn, sau map; chữ lệch mã. Chỉ đếm, không in chữ bài. */
+async function doPhapLy(db) {
+  const c = new pg.Client({ connectionString: URL(db) });
+  await c.connect();
+  try {
+    const { rows } = await c.query(`WITH t AS (
+        SELECT o.offer_id, o.source, o.kind, coalesce(o.property_type, 'unknown') AS loai, (o."${F.legal_status}" IS NOT NULL) AS co,
+               bool_or(f.rule_id LIKE 'chu-%') AS chu, bool_or(f.rule_id = 'payload.property_legal_document') AS ma,
+               array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id LIKE 'chu-%') AS vchu,
+               array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id = 'payload.property_legal_document') AS vma
+          FROM sale_offers o
+          LEFT JOIN field_assertions f ON f.subject_key = ANY (offer_subject_keys(o.source, o.originating_system_key, o.post_ids))
+               AND f.field = '${F.legal_status}' AND f.retracted_at IS NULL AND f.evidence_tier <> 'inferred'
+         WHERE o.source IN ('S03', 'S06') GROUP BY o.offer_id, o.source, o.kind, o.property_type, o."${F.legal_status}")
+      SELECT source, kind, loai, count(*)::int y, count(*) FILTER (WHERE chu)::int chu, count(*) FILTER (WHERE ma)::int ma,
+             count(*) FILTER (WHERE chu AND ma)::int hai, count(*) FILTER (WHERE chu AND ma AND NOT (vchu && vma))::int lech, count(*) FILTER (WHERE co)::int sau
+        FROM t GROUP BY GROUPING SETS ((source, kind, loai), (source)) ORDER BY source, kind NULLS FIRST, loai`);
+    return ["pháp lý theo nguồn phát biểu: nguồn | kind | loại | tin | từ chữ (trước map) | từ mã | cả hai | chữ lệch mã | có cột (sau map)",
+      ...rows.filter((r) => r.y).map((r) => `  ${r.source} | ${r.kind ?? "gộp"} | ${r.loai ?? "gộp"} | ${r.y} | ${r.chu} ${f1(pct(r.chu, r.y))}% | ${r.ma} ${f1(pct(r.ma, r.y))}% | ${r.hai} | ${r.lech} | ${r.sau} ${f1(pct(r.sau, r.y))}%`)];
+  } finally { await c.end(); }
+}
+
 const pct = (x, y) => (y ? (100 * x) / y : 0);
 const f1 = (v) => v.toFixed(1).replace(".", ",");
 
@@ -111,6 +133,7 @@ async function main() {
   for (const k of COT) if (S03_GIOI_HAN.has(k)) console.log(`HVN-AC-9 tin bán S03: ${NHAN[k]} ${f1(pct(banS03[k] ?? 0, banS03.y))}% — giới hạn đã biết, không xét ngưỡng`);
   for (const [d, ok] of dong) console.log(`${d}${ok ? "" : " — ĐỎ"}`);
   console.log(`lệch cột so phát biểu: ${lech}`);
+  for (const d of await doPhapLy(TEN)) console.log(d);
   let ok = dong.every(([, x]) => x) && lech === 0;
   if (banChep) {
     const sau = await bamChung(nguon);

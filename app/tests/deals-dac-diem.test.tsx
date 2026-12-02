@@ -146,7 +146,7 @@ test("HVN-AC-5 round-trip urlThamSoDeal", () => {
 
 test("HVN-AC-5 chiều đỏ: bỏ điều kiện view thì nêu tham số view", { timeout: 600_000 }, async () => {
   // Giữ tham số $7 trong bản phá: bỏ hẳn cả vế thì Postgres không suy được kiểu của $7 và lỗi trước khi so danh sách.
-  await phaiDo(`view: \`($7::text IS NULL OR $7 = ANY (dd."view"))\`,`, `view: \`($7::text IS NULL OR true)\`,`, async () => {
+  await phaiDo(`[ASSERTION_FIELD.view]: \`($7::text IS NULL OR $7 = ANY (dd."view"))\`,`, `[ASSERTION_FIELD.view]: \`($7::text IS NULL OR true)\`,`, async () => {
     const sai = await maTranLoc();
     assert.deepEqual(sai, [], `HVN-AC-5: ô sai — ${sai.join(" · ")}`);
   }, /view=/);
