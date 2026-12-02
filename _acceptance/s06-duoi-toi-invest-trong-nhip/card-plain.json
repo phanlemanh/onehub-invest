@@ -23,7 +23,7 @@
   },
   {
    "id": "AC-10",
-   "p": "Sẽ đo sau khi bật: không còn tin chờ quá 15 phút (hiện 859), và 9 trong 10 tin xong trong 10 phút."
+   "p": "Sẽ đo sau khi bật: không còn tin chờ quá 15 phút (hiện 859), và 9 trong 10 tin thành tin trong 10 phút (ngưỡng 10 phút do phiên P2 đề xuất, giám sát nhận)."
   },
   {
    "id": "AC-9",
@@ -49,7 +49,7 @@
   },
   {
    "id": "OOS-2",
-   "p": "Không thu thêm tin bán hay vùng khác; hiện bộ thu đuôi chỉ lấy tin thuê TP.HCM."
+   "p": "Không làm nhanh tin BÁN và không làm nhanh vùng ngoài TP.HCM: bộ thu đuôi chỉ lấy tin THUÊ TP.HCM (883 tin, 0 tin bán)."
   },
   {
    "id": "OOS-3",

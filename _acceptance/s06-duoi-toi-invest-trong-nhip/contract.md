@@ -62,7 +62,7 @@ Trục (một tin thô × một lượt nhỏ):
 ## Out of scope
 
 - Sửa `scripts/thu-duoi-s06.sh`: một dòng gọi, làn thu làm sau khi PL38 gộp, giao qua LL.
-- Thu thêm tin bán hay thêm vùng (bộ thu đuôi nay chỉ lấy tin thuê TP.HCM): làn thu, cần lời riêng.
+- Tin BÁN và mọi vùng ngoài TP.HCM: bộ thu đuôi chỉ lấy tin THUÊ TP.HCM (883 tin, 0 tin bán, tới 02/12). Thu thêm là việc làn thu, cần lời riêng.
 - Đồng bộ cloud nhanh hơn (HT10); tin S03 (TT3).
 - Tin cũ đổi giá: bộ thu đuôi bỏ tin đã có, giá mới về ở lượt thu đủ.
 - Căn, ảnh, hạng giá, giá ảo của tin mới (Hỏi-2): vẫn do lượt 05:30 và 14:00.
@@ -74,5 +74,6 @@ Trục (một tin thô × một lượt nhỏ):
 - Hỏi-2 (Mạnh): tin mới hiện ngay, còn ảnh, căn, hạng giá chờ lượt 05:30 hay 14:00 (tối đa 15,5 giờ: lịch cộng giờ chạy chưa tính)?
   Khuyến nghị: hiện ngay. Lối khác: chạy thêm bước ảnh mỗi lượt nhỏ, thêm việc và thêm giờ máy.
 - Đường nền hạ tầng (`duong-nen.mjs`) chưa chạy: chạm DB :5433, trên Mac mini chỉ chạy khi giữ s4. Chạy trên M5 trước S2.
+- Ngưỡng p90 thu → thành tin ≤ 10 phút (AC-10): P2 đề xuất, GS nhận 03/12.
 - Không migration, không ghi cloud, không plist mới. Áp = kéo main rồi làn thu thêm dòng gọi; lượt ghi đầu vào DB máy thu theo `ap.md`
   (viết ở S3, đủ năm thứ, trình ở Cổng Bằng chứng).
