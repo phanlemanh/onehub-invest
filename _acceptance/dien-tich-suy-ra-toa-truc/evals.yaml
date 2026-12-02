@@ -34,8 +34,8 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.script.gc2_test
-    expected: "exit 0; ca GC2-AC-5/*: cột value_low có; năm lời chèn sai (trường bedrooms, lớp fact, method e2_llm, value_low «abc», value_low 70 > value 60, value_low 100 > value 64 — so theo số) mỗi lời bị từ chối với thông điệp ghim nêu luật, lời đúng được nhận (đối chứng dương: 95/105 và 9.5/12.0 — bắt so theo chữ); áp 154 lần hai không lỗi; áp tệp lùi db/migrations/lui/154 bỏ cột và trigger"
-    paths: [db/migrations/154_*.sql, db/migrations/lui/154_*.sql, pipeline/tests/dien-tich-suy-ra.itest.mjs]
+    expected: "exit 0; ca GC2-AC-5/*: cột value_low có; năm lời chèn sai (trường bedrooms, lớp fact, method e2_llm, value_low «abc», value_low 70 > value 60, value_low 100 > value 64 — so theo số) mỗi lời bị từ chối với thông điệp ghim nêu luật, lời đúng được nhận (đối chứng dương: 95/105 và 9.5/12.0 — bắt so theo chữ); áp 154 lần hai không lỗi; áp tệp lùi _acceptance/dien-tich-suy-ra-toa-truc/lui/lui-154.sql bỏ cột và trigger"
+    paths: [db/migrations/154_*.sql, _acceptance/dien-tich-suy-ra-toa-truc/lui/lui-154.sql, pipeline/tests/dien-tich-suy-ra.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
