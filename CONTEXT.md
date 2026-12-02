@@ -146,6 +146,11 @@ _Avoid_: gắn cụm, linked (trên UI)
 - Slug URL: — (không có trang riêng; số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: gắn toà, căn suy ra
 
+**Toà · theo tin đăng**: Chữ toà người đăng viết trong tin (mã tòa thô), hiện nguyên văn trên Trang tin, chưa đối chiếu Danh bạ — khác toà «theo danh bạ» của tin đã định vị (VT0; PL37 dùng cùng nhãn cho chữ toà đọc từ bài).
+- Code: `block_raw` · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: Block
+
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
 - Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
@@ -735,6 +740,7 @@ máy thu.
 _Avoid_: nhãn tiếng Việt (`label_vi` — chữ hiển thị của sổ từ vựng, khái niệm khác), ground truth
 
 **Độ tươi**: Thời gian từ lần thu gần nhất của một nguồn; vượt SLO thì `check-freshness.mjs` exit 1.
+- Ghi chú: Ngưỡng đọc từ sổ nguồn: nhịp `cadence_hours`, SLO `slo_hours`; `slo_hours` để trống nghĩa là SLO bằng nhịp (một ngưỡng). S02 có hai ngưỡng (HT48): nhịp 24 giờ đo thị trường mới nhất, cộng 12 giờ ân hạn — quá 36 giờ là «lỡ nhịp»; SLO 8 ngày (192 giờ) đo thị trường cũ nhất của vòng quay — quá là «vòng quay cũ».
 - Code: `freshness (SLO)` · RESO: ≈ ModificationTimestamp
 _Avoid_: freshness
 
