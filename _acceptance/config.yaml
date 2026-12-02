@@ -54,10 +54,6 @@ executors:
     nb9_db: "bash db/db-thu.sh oneinvest_suite_nb9 --chay-trong node --test --test-concurrency=1 pipeline/scripts/dong-the-bo-sung-tin.test.mjs"   # dong-the-bo-sung-tin-theo-luat E1–E9 — cả tệp 9 ca trên cụm dùng một lần, DB trống từ migration (khuôn HT9 db-thu-tach-khoi-cum-that); không ca nào trong ci-bo-qua.json, eval đòi đủ 9 ca chạy
     dv7_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_dv7a --chay node --import tsx --test --test-concurrency=1 tests/offer-project-app.itest.tsx tests/thang-bac-db.itest.tsx"   # du-an-cua-tin-len-dinh-vi E11 — bên đọc bản ghi, bậc của app
     collector: "cd collector && npm test"            # suy từ: collector/package.json — 13/13 xanh
-    lnk_sched: "cd collector && npm run build >/dev/null && node --test dist/test/lich-nguon-kho-scheduler.test.js dist/test/s07-danh-muc.test.js"   # lich-nguon-kho E3 — S07 qua scheduler mã 0/3/5, không để thư mục bản thu
-    lnk_s10: "cd collector && npm run build >/dev/null && node --test dist/test/s10-bang-hang.test.js"   # lich-nguon-kho E5 — khoá một-bộ-một-lúc S10
-    lnk_s09: "cd collector && npm run build >/dev/null && node --test dist/test/s09-quy-can.test.js dist/test/lich-nguon-kho-scheduler.test.js"   # lich-nguon-kho E6 — S09 403 ném CHAN-403, khoá đã trả
-    lnk_check: "cd collector && npm run check && npm test"   # lich-nguon-kho E8 — typecheck + toàn bộ test collector
     pipeline: "cd pipeline && npm test"              # suy từ: pipeline/package.json; npm test tự chạy trên DB của riêng lượt (db/db-thu.sh --chay)
     pipeline_a: "cd pipeline && npm run test:a"     # tach-suite-pipeline — nửa A của npm test (pipeline/test-nua.json), DB thử oneinvest_suite_pipeline_a
     pipeline_b: "cd pipeline && npm run test:b"     # tach-suite-pipeline — nửa B, DB thử oneinvest_suite_pipeline_b; hợp hai nửa = npm test (scripts/chia-nua.test.mjs canh)
