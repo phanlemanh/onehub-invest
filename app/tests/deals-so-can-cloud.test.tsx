@@ -45,7 +45,10 @@ function loiKeHoach(goc: Nut, xetLap: boolean): string[] {
   let lan = 0;
   const duyet = (n: Nut) => {
     const rel = String(n["Parent Relationship"] ?? "");
-    if ((rel === "SubPlan" || rel === "InitPlan" || n["Subplan Name"]) && co(n)) loi.push("SubPlan property_offers");
+    // Bảng trung gian (CTE) hiện ở kế hoạch như InitPlan tên «CTE …», dựng một lần — không phải câu con theo từng tin. Câu con thật nằm
+    // trong CTE vẫn bị thấy vì hàm đi tiếp xuống dưới; chiều đỏ ở dưới giữ điều đó.
+    const laCte = rel === "InitPlan" && String(n["Subplan Name"] ?? "").startsWith("CTE ");
+    if ((rel === "SubPlan" || rel === "InitPlan" || n["Subplan Name"]) && !laCte && co(n)) loi.push("SubPlan property_offers");
     if (n["Relation Name"] === "property_offers") { lan++; if (xetLap && Number(n["Actual Loops"] ?? 1) > 1) loi.push(`property_offers quét ${n["Actual Loops"]} lượt`); }
     (n.Plans ?? []).forEach(duyet);
   };
