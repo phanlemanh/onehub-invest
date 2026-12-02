@@ -204,3 +204,117 @@ describe("mau — mẫu tuần phân tầng, tái lập (AC-2, E2)", async () =>
     assert.notDeepEqual(a.ban.map((x) => x.chu), b.ban.map((x) => x.chu), "phép đo tái lập không phân biệt được hạt giống");
   });
 });
+
+describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3, E4)", async () => {
+  const { MockLanguageModelV4 } = await import("ai/test");
+  const { gomMu, nhomGoi, kiemDauRa, DONG_CHAM_TRAN, VIEC, uocLoi } = await import("../src/enrich/gom-mu-s03/gom.js");
+  type Mau = import("../src/enrich/gom-mu-s03/mau.js").Mau;
+  type BanChu = import("../src/enrich/gom-mu-s03/mau.js").BanChu;
+  type AiCallRecord = import("../src/runtime/ai-call-log.js").AiCallRecord;
+
+  const CAU = {
+    phien_ban: 1 as const, mac_dinh: "haiku", o: {},
+    model: { haiku: { gateway: "anthropic/claude-haiku-5.5", gia_vao: 0.1, gia_ra: 0.5 }, la: { gateway: "openai/gpt-9", gia_vao: 1, gia_ra: 1 } },
+  };
+  const SENDER_THAT = "7354009768210001", OFFER = "offer_abc123def4567890", NHOM_THAT = "Hội cho thuê Ocean Park";
+  const ban = (nguoi: string, i: number, chu: string): BanChu => ({
+    ma: `${nguoi}-${String(i).padStart(2, "0")}`, nguoi, sender_id: SENDER_THAT + nguoi, chu, so_lan: 3,
+    dau: new Date("2026-11-30T03:00:00Z"), cuoi: new Date("2026-12-01T03:00:00Z"), post_ids: [`zalo-${nguoi}${i}`], offer_ids: [OFFER], bai_tin_max: 4,
+  });
+  const mau = (soNguoi: number): Mau => ({
+    tuan: "2026-W49", tang: { nang: { nguoi: 0, chon: 0 }, vua: { nguoi: 0, chon: 0 }, nhe: { nguoi: 0, chon: 0 } },
+    loai: { thieu_sender: 0, bai_thu: 0, khong_tin: 0 },
+    ban: Array.from({ length: soNguoi }, (_, k) => `N0${k + 1}`).flatMap((n) => [ban(n, 1, `${n} s1.03 2pn 10tr`), ban(n, 2, `${n} s1.03 2pn 9tr5`)]),
+  });
+  const jsonDung = (prompt: string) => {
+    const ma = [...prompt.matchAll(/\[(N\d{2}-\d{2})\]/g)].map((m) => m[1]);
+    return JSON.stringify({ nhom: [{ ma }], loai: Object.fromEntries(ma.map((x) => [x, "mot_can"])) });
+  };
+  function modelGia(ghi: string[], tra: (p: string) => string = jsonDung, tok = { vao: 5000, ra: 900 }) {
+    return (gateway: string) => new MockLanguageModelV4({
+      modelId: gateway,
+      doGenerate: async (o: { prompt: unknown }) => {
+        const p = JSON.stringify(o.prompt); ghi.push(p);
+        return {
+          content: [{ type: "text", text: tra(p) }], finishReason: { unified: "stop", raw: "stop" },
+          usage: { inputTokens: { total: tok.vao, noCache: tok.vao, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: tok.ra, text: tok.ra, reasoning: undefined } },
+          warnings: [],
+        };
+      },
+    } as never) as never;
+  }
+  const so = () => { const r: AiCallRecord[] = []; return { r, ghi: async (x: AiCallRecord) => { r.push(x); } }; };
+
+  test("model chỉ thấy chữ: yêu cầu không chứa offer_id, sender_id thật, tên nhóm, khoá luật", async () => {
+    const ghi: string[] = [], s = so();
+    const m = mau(1);
+    const r = await gomMu({ mau: m, n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi) });
+    assert.equal(r.ma, 0, r.dong.join());
+    assert.equal(ghi.length, 1);
+    for (const cam of [OFFER, SENDER_THAT, NHOM_THAT, "zalo-N011", "|sender:", "rent_lt|"]) assert.ok(!ghi[0].includes(cam), `lọt vào yêu cầu: ${cam}`);
+    assert.ok(ghi[0].includes("N01-01") && ghi[0].includes("s1.03 2pn 9tr5"));
+  });
+
+  test("chiều đỏ: tiêm offer_id vào chữ thì phép dò «mù» bắt được", async () => {
+    const ghi: string[] = [], s = so();
+    const m = mau(1); m.ban[0] = { ...m.ban[0], chu: `${m.ban[0].chu} ${OFFER}` };
+    await gomMu({ mau: m, n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi) });
+    assert.ok(ghi[0].includes(OFFER), "phép dò không phân biệt được yêu cầu có mã tin");
+  });
+
+  test("model ngoài ba model duyệt bị từ chối trước lời gọi đầu", () => {
+    assert.throws(() => nhomGoi(CAU, "la"), /không nằm trong ba model đã duyệt/);
+  });
+
+  test("mỗi lời một dòng sổ viec gom-mu-s03; quá nửa lời hỏng → mã 1", async () => {
+    const ghi: string[] = [], s = so();
+    let i = 0;
+    const tra = (p: string) => (++i <= 3 ? (i === 1 ? "không phải json" : JSON.stringify({ nhom: [{ ma: ["N99-01"] }], loai: {} })) : jsonDung(p));
+    const r = await gomMu({ mau: mau(5), n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi, tra) });
+    assert.equal(ghi.length, 5);
+    assert.equal(s.r.length, 5);
+    assert.ok(s.r.every((x) => x.viec === VIEC && x.trace === "gom-mu:2026-W49"));
+    assert.equal(s.r.filter((x) => !x.ok).length, 3);
+    assert.equal(r.ma, 1);
+  });
+
+  test("kiemDauRa: mã thiếu, mã lạ, mã ở hai nhóm, loại lạ → null", () => {
+    const ma = ["N01-01", "N01-02"];
+    assert.ok(kiemDauRa(JSON.stringify({ nhom: [{ ma }], loai: { "N01-01": "mot_can", "N01-02": "ro" } }), ma));
+    assert.equal(kiemDauRa(JSON.stringify({ nhom: [{ ma: ["N01-01"] }], loai: { "N01-01": "mot_can", "N01-02": "ro" } }), ma), null);
+    assert.equal(kiemDauRa(JSON.stringify({ nhom: [{ ma: [...ma, "N01-09"] }], loai: { "N01-01": "mot_can", "N01-02": "ro" } }), ma), null);
+    assert.equal(kiemDauRa(JSON.stringify({ nhom: [{ ma }, { ma: ["N01-01"] }], loai: { "N01-01": "mot_can", "N01-02": "ro" } }), ma), null);
+    assert.equal(kiemDauRa(JSON.stringify({ nhom: [{ ma }], loai: { "N01-01": "mot_can", "N01-02": "can_ho" } }), ma), null);
+  });
+
+  // Trần tuần — ma trận ba ca viết trước.
+  const CA_TRAN = ["ước cộng đã chi vượt trần → 0 lời", "giữa lượt vượt → dừng trước lời vượt", "thử lại sau lượt hỏng cộng tiền đã chi của tuần"];
+  test("trần tuần: ba ca", async () => {
+    assert.equal(CA_TRAN.length, 3);
+    const n = nhomGoi(CAU), m = mau(4);
+    const uocMot = uocLoi(m.ban.slice(0, 2), n.gia);
+    // (a)
+    {
+      const ghi: string[] = [], s = so();
+      const r = await gomMu({ mau: m, n, tuLui: false, tranTuanUsd: 1, daChi: 1 - uocMot, recordCall: s.ghi, taoModel: modelGia(ghi) });
+      assert.equal(ghi.length, 0, CA_TRAN[0]); assert.equal(r.ma, 3); assert.match(r.dong[0], new RegExp(DONG_CHAM_TRAN));
+    }
+    // (b) mỗi lời tốn đúng 0,3 USD (token lớn) → lời 4 vượt trần 1 USD
+    {
+      const ghi: string[] = [], s = so();
+      const tok = { vao: 2_000_000, ra: 200_000 }; // 0,2 + 0,1 = 0,3 USD
+      const r = await gomMu({ mau: m, n, tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi, jsonDung, tok) });
+      assert.equal(r.ma, 3, CA_TRAN[1]);
+      assert.ok(r.usd <= 1, "GOI VUOT TRAN");
+      assert.equal(ghi.length, 3, CA_TRAN[1]);
+    }
+    // (c) lượt trước hỏng đã chi 0,7 → lượt này chỉ đi tới phần còn lại
+    {
+      const ghi: string[] = [], s = so();
+      const tok = { vao: 2_000_000, ra: 200_000 };
+      const r = await gomMu({ mau: m, n, tuLui: false, tranTuanUsd: 1, daChi: 0.7, recordCall: s.ghi, taoModel: modelGia(ghi, jsonDung, tok) });
+      assert.ok(0.7 + r.usd <= 1 + 1e-9, "VUOT TRAN TUAN");
+      assert.equal(ghi.length, 1, CA_TRAN[2]);
+    }
+  });
+});
