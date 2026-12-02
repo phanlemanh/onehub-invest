@@ -89,7 +89,7 @@ Ngưỡng ô cơ hội (căn hộ bán: nội thất ≥ 50%, pháp lý ≥ 40%)
 ### 1. Luồng
 
 - Suôn sẻ: `/ops/deals` → thanh lọc (Bán/Thuê, Vị trí, Loại hình, **Hướng · View · Nội thất · Pháp lý**) → chọn một giá trị →
-  bảng tải lại theo trang ở máy chủ, URL mang tham số (`huong`, `view`, `noi-that`, `phap-ly`) → mở căn như cũ.
+  bảng tải lại theo trang ở máy chủ, URL mang tham số (`direction`, `view`, `furnished`, `legal` — tiếng Anh như `location`, `type`) → mở căn như cũ.
 - Biên: ô lọc hiện «Có giá trị x / y tin» của phạm vi đang chọn (kind + vị trí + loại hình); khi đang lọc, dưới thanh có dòng
   «Đang ẩn N tin chưa có <trường>» — không che phần thiếu (ngưỡng CHẾT của ô cơ hội). Giá trị có 0 tin vẫn hiện, mờ, đếm 0.
 - Lỗi & quay lại: lỗi đọc → khung lỗi có sẵn của trang (`DealsBoLocKhiLoi`) giữ bốn tham số mới; «Xoá bộ lọc» xoá cả bốn.

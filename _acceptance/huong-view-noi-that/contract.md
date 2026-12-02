@@ -45,7 +45,7 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
   thắng; tin có cả trường nguồn và chữ khác giá trị → cột theo trường nguồn, `field_provenance` ghi `lower_disagree`; chạy lại
   lần hai không thêm phát biểu nào (đếm bằng nhau); chiều đỏ: tắt trigger chiếu cột thì ca nêu «cột furnished trống».
 - **AC-5** Given lược đồ tạm có tin với đủ tổ hợp bốn cột (có/thiếu từng cột, view hai mã), When gọi đọc danh sách theo trang
-  của `/ops/deals` với từng tham số `huong`, `view`, `noi-that`, `phap-ly` và tổ hợp với kind, vị trí, loại hình, Then danh sách
+  của `/ops/deals` với từng tham số `direction`, `view`, `furnished`, `legal` và tổ hợp với kind, vị trí, loại hình, Then danh sách
   chỉ chứa tin khớp mọi điều kiện, tổng và phân trang đúng; tham số sai mã bị bỏ qua (như `type` sai hôm nay); URL đọc ra viết
   lại bằng nhau (round-trip `urlThamSoDeal`); chiều đỏ: bỏ điều kiện view trong SQL thì ca nêu tham số `view`.
 - **AC-6** Given cùng lược đồ tạm, When đọc số phủ cho thanh lọc, Then mỗi trường trả «có giá trị x / y tin» và số theo từng

@@ -78,10 +78,10 @@ evals:
     steps:
       - "Bản chạy: dev server cổng riêng (3462) chạy mã app đúng HEAD của worktree đang chấm trên M5, DATABASE_URL trỏ DB của lượt oneinvest_suite_hvndo mà E9 dựng (bản chép máy thu + 156 + transform + phân xử). Kiểm trước: sale_offers có bốn cột direction_faces, furnished, legal_status, view — thiếu thì E8 BLOCKED (không tính FAIL); ghi tên DB, sha, số cột vào observed. Đăng nhập tài khoản ops thử. Ghi sha và cổng vào observed. KHÔNG tạo hay sửa tệp nào ngoài _acceptance/huong-view-noi-that/evidence/. Trước khi chụp che ảnh tin, tiêu đề, chữ bài, tên người bán, SĐT, email đăng nhập."
       - "Mở /ops/deals?kind=sale ở 1280 px sáng, chọn Loại hình «Căn hộ» → evidence/E8-step1.png (bốn ô Hướng, View, Nội thất, Pháp lý cạnh Loại hình, mỗi ô có «Có giá trị x / y tin»)"
-      - "Chọn Nội thất «Đủ nội thất» → evidence/E8-step2.png (URL có noi-that=furnished; dòng «Đang ẩn N tin chưa có nội thất»; số tổng đổi)"
+      - "Chọn Nội thất «Đủ nội thất» → evidence/E8-step2.png (URL có furnished=furnished; dòng «Đang ẩn N tin chưa có nội thất»; số tổng đổi)"
       - "Thêm View «Hồ» → evidence/E8-step3.png (URL có view=lake; mỗi dòng mở ra có view chứa hồ — mở sheet một dòng kiểm)"
       - "Cùng màn chế độ tối → evidence/E8-step4.png; khổ 390 px → evidence/E8-step5.png (không cuộn ngang: scrollWidth ≤ clientWidth; thanh lọc [data-deals-bo-loc] cao tối đa ba dòng ô; chữ «Có giá trị x / y tin» trong mỗi ô đọc đủ, không bị cắt)"
-      - "Bấm «Xoá bộ lọc» → evidence/E8-step6.png (URL không còn huong, view, noi-that, phap-ly)"
+      - "Bấm «Xoá bộ lọc» → evidence/E8-step6.png (URL không còn direction, view, furnished, legal)"
     expected: "Sáu khung: bốn ô có số phủ, lọc thu hẹp đúng, dòng «Đang ẩn» hiện khi lọc, đọc được ở sáng, tối, 390 px (thanh lọc ≤ 3 dòng, chữ ô không cắt), Xoá bộ lọc xoá cả bốn; khung còn đọc được ảnh tin, tên, SĐT hay chữ bài thì E8 FAIL."
     evidence_required: [run_id, exit_code, verifier, verified_at, screenshot]
 
