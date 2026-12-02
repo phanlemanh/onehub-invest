@@ -1,0 +1,37 @@
+{
+  "feature_plain": "Người vận hành lọc được danh sách Căn giá tốt theo hướng, view, nội thất, pháp lý, và mỗi ô lọc nói rõ bao nhiêu tin có dữ liệu.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ mở chỗ chứa ba thông số mới (nội thất, view, pháp lý) và bốn cột trên tin, chặn giá trị lạ, áp lại không đổi gì, lùi được."},
+    {"id":"AC-2","p":"Sẽ đọc hướng, nội thất, pháp lý từ trường của tin S06 theo bảng mã viết trước; căn hộ lấy hướng ban công, nhà đất lấy hướng cửa."},
+    {"id":"AC-3","p":"Sẽ đọc view, nội thất, pháp lý, hướng ban công từ chữ bài bằng luật cố định, giữ câu trích làm bằng chứng, bỏ câu phủ định."},
+    {"id":"AC-4","p":"Sẽ đưa giá trị thắng vào tin sau đường chạy đêm; khi trường nguồn và chữ bài khác nhau thì trường nguồn thắng và ghi lại chỗ lệch."},
+    {"id":"AC-5","p":"Sẽ lọc danh sách theo trang ở máy chủ theo bốn thông số, kết hợp được với Bán/Thuê, vị trí, loại hình; đường dẫn giữ điều kiện lọc."},
+    {"id":"AC-6","p":"Sẽ hiện trong mỗi ô «Có giá trị x / y tin» và «Đang ẩn N tin chưa có …» khi lọc, số khớp câu đếm độc lập."},
+    {"id":"AC-8","p":"Sẽ được chấm trên màn chạy thật: bốn ô có số phủ, lọc thu hẹp đúng, đọc được ở sáng, tối và điện thoại 390 px."},
+    {"id":"AC-9","p":"Sẽ đo trên bản chép dữ liệu máy thu: căn hộ bán có nội thất ≥ 50%, pháp lý ≥ 40%, mỗi thông số ≥ 20%, số trên ô lọc lệch 0."},
+    {"id":"AC-10","p":"Sẽ khai thông số «Pháp lý» vào từ điển dữ liệu và từ vựng sản phẩm, khớp với ràng buộc trong DB."}
+  ],
+  "wont_do": [
+    {"id":"AC-7","p":"Sẽ KHÔNG làm vỡ /ops/deals trên cloud khi cloud chưa có cột: bốn ô ẩn đi, kèm dòng «chỉ có ở máy thu»; không đưa bằng chứng gốc lên cloud."},
+    {"id":"OOS-1","p":"KHÔNG đọc bằng model ở vòng này — chỉ mở nếu luật cố định phủ dưới ngưỡng (xem Hỏi-3)."},
+    {"id":"OOS-2","p":"KHÔNG hiện bốn thông số trên cổng Invest — đó là hàng khác của cùng mốc."},
+    {"id":"OOS-3","p":"KHÔNG sửa chế độ lọc cũ phía trình duyệt (chỉ chạy khi thiếu bảng xếp hạng)."},
+    {"id":"OOS-4","p":"KHÔNG tự áp lên máy thu hay cloud — việc áp đi theo hồ sơ áp sau Cổng Bằng chứng (Hỏi-2)."},
+    {"id":"OOS-5","p":"KHÔNG phủ các nguồn S05, S01, S02, S08, S16 (S16 đã có hướng ở căn, không phải tin)."}
+  ],
+  "scope_plain": "Vòng này dừng ở bộ lọc trên Ops và số đo; hiển thị cho nhà đầu tư và đọc bằng model để vòng sau.",
+  "coverage_plain": [
+    {"i":0,"p":"Bốn thông số đều có tiêu chí đo: hướng, nội thất, pháp lý, view (AC-2, AC-3)."},
+    {"i":1,"p":"Ba nguồn giá trị đều đo, kể cả khi hai nguồn nói khác nhau (AC-2 trường S06, AC-3 chữ bài, AC-4 lệch)."},
+    {"i":2,"p":"Mọi loại nhà × Bán/Thuê đã đếm trên dữ liệu thật trong bảng phủ ca; đủ là ma trận AC-2 và số đo AC-9."},
+    {"i":3,"p":"Mọi dạng giá trị: có, vắng, mã lạ, câu phủ định, nhiều view (AC-1, AC-2, AC-3)."},
+    {"i":4,"p":"Mọi lớp từ DB tới màn thật và cloud thiếu cột; cloud SAU khi áp chỉ kiểm được sau Hỏi-2."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"Bước chụp màn trỏ vào dữ liệu máy thu chưa có cột mới nên sẽ hỏng oan — đã chuyển sang dữ liệu thử đã dựng đủ, thiếu cột thì báo chặn chứ không tính trượt."},
+    {"i":1,"p":"Ngưỡng pháp lý ≥ 40% từng có lối «chưa đo» — đã bỏ lối đó; dưới 40% là đỏ, mã pháp lý chưa có nhãn thì không ghi."},
+    {"i":2,"p":"Máy tự chọn đọc view bằng luật cố định thay vì model như ô cơ hội đã ký — chuyển thành Hỏi-3 cho anh chọn, kèm số phủ ước lượng."},
+    {"i":3,"p":"Máy tự bỏ bản bấm được trước khi duyệt — chuyển thành Hỏi-4; nếu bỏ thì bước chấm màn đã ghi sẵn tiêu chí bố cục trên điện thoại."},
+    {"i":4,"p":"Số đo chưa canh ngưỡng chết 20% cho hướng và view, chưa đối chiếu số trên ô lọc với dữ liệu thật — đã thêm cả hai."}
+  ]
+}
