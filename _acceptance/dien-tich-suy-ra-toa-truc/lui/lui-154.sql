@@ -9,5 +9,5 @@ UPDATE field_assertions
 DROP TRIGGER IF EXISTS field_assertions_dai_154 ON field_assertions;
 DROP FUNCTION IF EXISTS field_assertions_dai_154();
 ALTER TABLE field_assertions DROP COLUMN IF EXISTS value_low;
-DELETE FROM ref_lookup WHERE lookup_name = 'area_source';
+DELETE FROM ref_lookup WHERE lookup_name IN ('living_area_source', 'area_source');
 COMMIT;

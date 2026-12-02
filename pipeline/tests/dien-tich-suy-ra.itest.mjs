@@ -152,9 +152,18 @@ t("GC2-AC-2/loai-tru: năm lớp không có dải, mỗi lớp bỏ lý do thì 
     await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
                    VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', now())`, [kDm, f, v]);
   }
-  await tin({ pn: 2, a: 99, source: "S06" });
+  // Tin S06 có m² 2 PN, mang dòng ghép toà T1 như tin S03 — chỉ nguồn khác.
+  const s06 = await tin({ pn: 2, a: 99, source: "S06" });
+  await ganToa(s06, N.T1);
   await ghiDai(c, { write: true });
   assert.equal((await song(N.X1))[0].evidence.n, n0, "mẫu toà T1 2 PN đổi khi cấy danh mục / tin S06");
+  // Đối chứng dương (vòng 2, review S4): cùng tin đổi sang S03 thì vào mẫu (n0 + 1) — phép kiểm trên đỏ được khi lọc nguồn hỏng.
+  await c.query("UPDATE sale_offer_records SET source = 'S03' WHERE offer_id = $1", [s06.offer_id]);
+  await ghiDai(c, { write: true });
+  assert.equal((await song(N.X1))[0].evidence.n, n0 + 1, "đối chứng: tin cùng dòng ghép mà nguồn S03 không vào mẫu — ca S06 không phân biệt");
+  await c.query("UPDATE sale_offer_records SET source = 'S06' WHERE offer_id = $1", [s06.offer_id]);
+  await ghiDai(c, { write: true });
+  assert.equal((await song(N.X1))[0].evidence.n, n0, "trả về S06 mà mẫu không về n0");
   for (const [, , bo] of ca) await bo();
   await ghiDai(c, { write: true });
   for (const [ten, x] of ca) assert.equal((await song(x)).length, 1, `đối chứng dương «${ten}»: bỏ lý do loại mà không có dải`);
@@ -245,6 +254,11 @@ t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy
   assert.equal(t2[0].evidence.danh_muc_trung_vi, 82);
   assert.equal(t2[0].evidence.n_danh_muc, 4, "3 căn của ca này + 1 căn cấy ở AC-2");
   assert.equal(t2[0].evidence.nguon, "S16");
+  // Dải ghi trên thẻ = dải toà T1 2 PN đang sống (phát biểu của tin đích X1, mức toà) — vòng 2, review S4.
+  const [x1] = await song(N.X1);
+  assert.equal(x1.rule_id, "dtsr-toa");
+  assert.deepEqual(t2[0].evidence.dai, [Number(x1.value_low), Number(x1.value)], "dải trên thẻ khác dải của toà");
+  assert.ok(t2[0].evidence.danh_muc_trung_vi > t2[0].evidence.dai[1], "trung vị danh mục phải nằm ngoài dải ghi trên thẻ");
   assert.deepEqual(await the(3), [], "trung vị trong dải mà có thẻ");
   assert.deepEqual(await the(1), [], "2 căn mà có thẻ");
   await doiChieuDanhMuc(c, { write: true });
@@ -257,13 +271,26 @@ t("GC2-AC-8/luot-nap: bước ghi một dòng số đếm; lỗi chỉ JOB WARN,
   const r = await buocDienTichSuyRa(c, { log: (s) => log.push(s) });
   assert.ok(r);
   assert.match(log.at(-1), /^dien-tich-suy-ra: chèn \d+, rút \d+ \(trục \d+, toà \d+, phân khu \d+\)$/);
-  const truoc = Number((await c.query(`SELECT count(*) n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows[0].n);
-  const hong = { query: async () => { throw new Error("relation \"offer_unit\" does not exist"); } };
+  // Lỗi giữa giao dịch (vòng 2, review S4): tạo việc ghi thật (một tin đích có số → rút; dải toà T1 2 PN đổi → rút + chèn), client
+  // bọc c chuyển mọi câu sang c nhưng ném ở câu INSERT phát biểu — sau BEGIN và sau UPDATE rút. ROLLBACK phải chạy, tập phát biểu
+  // sống giữ nguyên từng id, kết nối còn dùng được.
+  const songIds = async () => (await c.query(`SELECT id FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]) ORDER BY id`, [[...TAT_CA_RULE]])).rows.map((x) => x.id);
+  const truoc = await songIds();
+  await c.query("UPDATE sale_offer_records SET area_m2 = 61 WHERE offer_id = $1", [N.X1.offer_id]);
+  const cau = [];
+  const hong = { query: async (q, v) => {
+    cau.push(String(q).trim().split(/\s+/)[0].toUpperCase());
+    if (/^\s*INSERT INTO field_assertions/.test(q)) throw new Error("relation \"offer_unit\" does not exist");
+    return c.query(q, v);
+  } };
   const log2 = [];
   assert.equal(await buocDienTichSuyRa(hong, { log: (s) => log2.push(s) }), null);
   assert.match(log2.at(-1), /^JOB WARN \[dien-tich-suy-ra\] relation "offer_unit" does not exist$/);
-  const sau = Number((await c.query(`SELECT count(*) n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows[0].n);
-  assert.equal(sau, truoc);
+  assert.ok(cau.includes("BEGIN") && cau.includes("UPDATE") && cau.includes("ROLLBACK"), `nhánh ROLLBACK không chạy: ${cau.join(",")}`);
+  assert.ok(cau.indexOf("UPDATE") < cau.indexOf("INSERT"), "lỗi phải rơi sau câu rút");
+  assert.deepEqual(await songIds(), truoc, "phát biểu sống đổi sau lượt lỗi — rút không được hoàn");
+  assert.equal((await c.query("SELECT 1 AS ok")).rows[0].ok, 1, "kết nối kẹt trong giao dịch hỏng");
+  await c.query("UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id = $1", [N.X1.offer_id]);
   const tz = readFileSync(new URL("../transform-zalo.mjs", import.meta.url), "utf8");
   assert.ok(tz.indexOf("buocGhepCan(client)") > 0 && tz.indexOf("buocDienTichSuyRa(client)") > tz.indexOf("buocGhepCan(client)"), "bước phải đứng sau buocGhepCan");
 });

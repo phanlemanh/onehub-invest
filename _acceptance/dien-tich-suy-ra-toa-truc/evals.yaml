@@ -66,3 +66,11 @@ evals:
     expected: "exit 0; vocab.test.mjs xanh với mục living_area_source mới (bản sinh khớp mappings.yaml); ca mới GC2-AC-9 đọc mappings.yaml: living_area_source.dd = LivingAreaSource, lookup AreaSource chứa Estimated, không cờ extension"
     paths: [pipeline/mappings.yaml, pipeline/lib/vocab.generated.mjs, app/src/lib/vocab.generated.ts, agent/src/vocab.generated.ts, pipeline/scripts/vocab.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/mappings.yaml]
+    expected: "exit 0; nhánh đổi tệp pipeline trong vùng nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — bước diện tích suy ra trong lượt nạp và trục từ vựng mới không làm đỏ ca nào dùng dữ liệu thật. Eval này trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (vòng 1 BLOCKED vì suite quá 30′)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

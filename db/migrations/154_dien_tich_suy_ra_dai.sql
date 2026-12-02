@@ -34,7 +34,8 @@ DROP TRIGGER IF EXISTS field_assertions_dai_154 ON field_assertions;
 CREATE TRIGGER field_assertions_dai_154 BEFORE INSERT ON field_assertions
   FOR EACH ROW EXECUTE FUNCTION field_assertions_dai_154();
 
--- Sổ từ vựng (khớp trục area_source của pipeline/mappings.yaml): RESO AreaSource, giá trị dùng ở đây là Estimated.
+-- Sổ từ vựng (khớp trục living_area_source của pipeline/mappings.yaml, field DD LivingAreaSource): RESO AreaSource, giá trị dùng
+-- ở đây là Estimated.
 INSERT INTO ref_lookup (lookup_name, lookup_value, standard_lookup_value, label_vi, is_local, sort_order) VALUES
-  ('area_source', 'estimated', 'Estimated', 'Ước tính (máy suy)', false, 1)
+  ('living_area_source', 'estimated', 'Estimated', 'Ước tính (máy suy)', false, 1)
 ON CONFLICT DO NOTHING;
