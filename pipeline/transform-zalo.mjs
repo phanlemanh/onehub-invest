@@ -1270,6 +1270,28 @@ export async function docDanhSachPhuong(client) {
   return { moiThiTruong, phuong: areas.map((a) => ({ id: a.id, name: a.name, market: a.parent_id })) };
 }
 
+/**
+ * Các bước sau khi lượt nạp đã COMMIT, mỗi bước giao dịch riêng; lỗi của một bước, kể cả lỗi nạp mã (mô-đun nạp tại đây), chỉ là
+ * một dòng `JOB WARN [<bước>]`, bước sau vẫn chạy:
+ *   PL20 ghép toà (`buocGhepToa`) → GCQ2 toà từ quy ước nhóm (`buocToaQuyUoc`, phải SAU ghép toà: chữ bài thắng) → PL36 ghép trục,
+ *   căn (`buocGhepCan`, đọc toà đã gắn nên đứng cuối).
+ * `thay`, `trongGiaoDich`, `_dotBien: "dao-thu-tu"` chỉ cho thước itest (thay bước bằng hàm giả ghi thứ tự gọi; SAVEPOINT; đảo thứ tự).
+ */
+export async function buocSauNap(client, { log = console.warn, thay = {}, trongGiaoDich = false, _dotBien } = {}) {
+  const buoc = (ten, tep, ham, them = {}) => async () => {
+    try {
+      const fn = thay[ham] ?? (await import(tep))[ham];
+      await fn(client, { log, ...them });
+    } catch (e) {
+      log(`JOB WARN [${ten}] ${e.message}`);
+    }
+  };
+  const ghepToa = buoc("ghep-toa", "./lib/ghep-tin-danh-muc-ghi.mjs", "buocGhepToa");
+  const toaQuyUoc = buoc("quy-uoc-nhom-toa", "./lib/toa-quy-uoc-nhom.mjs", "buocToaQuyUoc", { trongGiaoDich });
+  const ghepCan = buoc("ghep-can", "./lib/ghep-tin-truc-can-ghi.mjs", "buocGhepCan");
+  for (const b of _dotBien === "dao-thu-tu" ? [toaQuyUoc, ghepToa, ghepCan] : [ghepToa, toaQuyUoc, ghepCan]) await b();
+}
+
 async function main() {
   const client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
@@ -1282,21 +1304,7 @@ async function main() {
       await client.query("ROLLBACK").catch(() => {});
       throw e;
     }
-    // PL20: gắn tin vào toà, vùng của danh bạ trong giao dịch riêng, sau khi lượt nạp đã ghi. Nạp mô-đun tại đây để lỗi của bước
-    // này, kể cả lỗi nạp mã, chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepToa } = await import("./lib/ghep-tin-danh-muc-ghi.mjs");
-      await buocGhepToa(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-toa] ${e.message}`);
-    }
-    // PL36: gắn tin đã có toà xuống trục, căn, ngay sau bước gắn toà, trong giao dịch riêng; lỗi chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepCan } = await import("./lib/ghep-tin-truc-can-ghi.mjs");
-      await buocGhepCan(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-can] ${e.message}`);
-    }
+    await buocSauNap(client);
   } finally {
     await client.end();
   }

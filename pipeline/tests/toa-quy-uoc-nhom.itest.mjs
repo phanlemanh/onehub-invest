@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 import { buocToaQuyUoc, docDauVao, LY_DO_RUT, METHOD_VERSION, RULE_ID } from "../lib/toa-quy-uoc-nhom.mjs";
+import { buocSauNap } from "../transform-zalo.mjs";
 import {
   chuIm, doThe, dungFixture, ganNhan, ghiPhatBieu, MIG_155, MIG_155_BO_RAO, napMig, napQuyUoc, quyUoc, VIEW_131,
 } from "./toa-quy-uoc-nhom-fixture.mjs";
@@ -377,4 +378,83 @@ test("GCQ2 Review Focus 5: đọc lỗi (0 quy ước bật) khi bảng 152 còn
     assert.match(l.ra, /^JOB WARN \[quy-uoc-nhom-toa\] .*đọc lỗi/m);
     assert.equal((await songQu([p])).length, 1, "GCQ2 Review Focus 5: đọc lỗi mà rút phát biểu");
   });
+});
+
+// ---------------- AC-7 · lượt nạp ----------------
+
+const demSongQu = async () => (await c.query(`SELECT count(*)::int AS n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = $1`, [RULE_ID])).rows[0].n;
+/** Ghép toà, ghép căn giả: ghi thứ tự gọi, không chạy bước thật (lượt nạp đầy đủ nằm ngoài ca này). */
+const gia = (thuTu, ten) => async () => { thuTu.push(ten); };
+
+/** Gọi các bước sau nạp như main() của transform-zalo; trả dòng in ra và thứ tự gọi. */
+async function sauNap({ thayToa, _dotBien } = {}) {
+  const dong = [], thuTu = [];
+  const thay = { buocGhepToa: gia(thuTu, "ghep-toa"), buocGhepCan: gia(thuTu, "ghep-can") };
+  thay.buocToaQuyUoc = async (k, o) => { thuTu.push("quy-uoc-nhom-toa"); return (thayToa ?? buocToaQuyUoc)(k, o); };
+  await buocSauNap(c, { log: (x) => dong.push(String(x)), thay, trongGiaoDich: true, _dotBien });
+  return { dong, thuTu };
+}
+
+test("GCQ2-AC-7 (a) DB thiếu bảng quy ước GCQ1 → đúng một dòng «bỏ qua» có lý do, không ném, 0 phát biểu quy ước", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    await c.query(`DROP VIEW IF EXISTS v_quy_uoc_dang_bat; DROP TABLE IF EXISTS group_writing_convention_status;
+                   DROP TABLE IF EXISTS group_writing_conventions CASCADE`);
+    const truoc = await demSongQu();
+    const { dong } = await sauNap();
+    assert.equal(dong.length, 1, dong.join("\n"));
+    assert.match(dong[0], /bỏ qua — chưa áp migration 152/);
+    assert.equal(await demSongQu(), truoc);
+  });
+});
+
+test("GCQ2-AC-7 (b) DB thiếu migration 155 (view 131) → đúng một dòng «bỏ qua» có lý do, 0 phát biểu quy ước", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c, { co155: false });
+    await c.query(VIEW_131);
+    const f = await dungFixture(c);
+    await dungQuyUoc(f);
+    const p = await f.bai("a", "x1", chuIm("x1"));
+    await f.tin(p);
+    const { dong } = await sauNap();
+    assert.equal(dong.length, 1, dong.join("\n"));
+    assert.match(dong[0], /bỏ qua — chưa áp migration 155/);
+    assert.deepEqual(await songQu([p]), []);
+  });
+});
+
+test("GCQ2-AC-7 (c) bước ghi ném lỗi giả lập → một dòng JOB WARN [quy-uoc-nhom-toa], bước trước vẫn giữ, không ném", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const f = await dungFixture(c);
+    const p = await f.bai("a", "x1", chuIm("x1"));
+    await f.tin(p);
+    // Bước trước (giả) ghi một dòng — phải còn sau khi bước quy ước hỏng.
+    await ghiPhatBieu(c, p, VUNG, f.V1);
+    const hong = { query: (sql, v) => (/pg_try_advisory_xact_lock/.test(String(sql)) ? Promise.reject(new Error("cay-loi-gcq2")) : c.query(sql, v)) };
+    const { dong } = await sauNap({ thayToa: (k, o) => buocToaQuyUoc(hong, o) });
+    assert.deepEqual(dong.filter((d) => d.startsWith("JOB WARN")), ["JOB WARN [quy-uoc-nhom-toa] cay-loi-gcq2"]);
+    const { rows } = await c.query(`SELECT 1 FROM field_assertions WHERE retracted_at IS NULL AND subject_key = $1 AND field = $2`, [`S03:${p}`, VUNG]);
+    assert.equal(rows.length, 1, "GCQ2-AC-7 (c): bước trước bị lùi theo lỗi của bước quy ước");
+  });
+});
+
+/** Thước thứ tự: bước toà quy ước phải chạy SAU ghép toà và TRƯỚC ghép căn. */
+function kiemThuTu(thuTu) {
+  const i = thuTu.indexOf("ghep-toa"), j = thuTu.indexOf("quy-uoc-nhom-toa"), k = thuTu.indexOf("ghep-can");
+  if (!(i >= 0 && j > i)) throw new Error(`chạy trước ghép toà: thứ tự ${thuTu.join(" → ")}`);
+  if (!(k > j)) throw new Error(`ghép căn chạy trước toà quy ước: thứ tự ${thuTu.join(" → ")}`);
+}
+
+test("GCQ2-AC-7 thứ tự gọi: ghép toà → toà quy ước → ghép căn; main() gọi buocSauNap; đột biến đảo thứ tự đỏ «chạy trước ghép toà»", async () => {
+  await trongGiaoDich(async () => {
+    await napMig(c);
+    const lanh = await sauNap();
+    kiemThuTu(lanh.thuTu);
+    const dao = await sauNap({ _dotBien: "dao-thu-tu" });
+    assert.throws(() => kiemThuTu(dao.thuTu), /chạy trước ghép toà/);
+  });
+  const nguon = readFileSync(new URL("../transform-zalo.mjs", import.meta.url), "utf8");
+  const than = nguon.slice(nguon.indexOf("async function main()"));
+  assert.match(than, /await buocSauNap\(client\)/, "main() của transform-zalo không gọi buocSauNap");
 });
