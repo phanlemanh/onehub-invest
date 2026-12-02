@@ -5,7 +5,9 @@ slug: ghi-suy-ra-tu-quy-uoc-nhom
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm db/migrations (t3_paths); lộ trình ghi T3
 surfaces: [db, pipeline]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-02
 design_doc: _acceptance/ghi-suy-ra-tu-quy-uoc-nhom/design.md
 ---
 

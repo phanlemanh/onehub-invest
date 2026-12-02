@@ -3,10 +3,10 @@ schema_version: 1
 slug: ghi-suy-ra-tu-quy-uoc-nhom
 feature: Tin S03 của nhóm có quy ước đã bật nhận dự án, phân khu, toà từ quy ước thành phát biểu suy ra kèm trích quy ước và phiên bản; chữ bài nói khác thì chữ bài thắng; tắt quy ước thì giá trị rút theo
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build        # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T04:40:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
