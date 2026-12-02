@@ -20,7 +20,7 @@ evals:
     executor: script
     cmd: config:executors.script.gc2_that
     long_running: 30
-    expected: "exit 0; dien-tich-suy-ra-db.sh khong-doi: chép DB máy thu vào DB dùng một lần, áp 154, chạy --write rồi resolve_offer_fields cho mọi tin được suy, băm (md5 theo khoá) sale_offers.area_m2, price_perm2, offer_price_rank bỏ computed_at/run_id, project_area_band, offer_inferred_price_range, các cột sale_offer_records trừ field_provenance — trước và sau --write bằng nhau; in số phát biểu chèn theo mức; field_provenance của tin được suy chỉ thêm khoá living_area dạng goi_y. Chiều đỏ: --thu-pha (bộ phân xử của bản chép nhận lớp inferred cho living_area vào area_m2) thì lệnh thoát 1 nêu «area_m2 lệch»"
+    expected: "exit 0; dien-tich-suy-ra-db.sh khong-doi: chép DB máy thu vào DB dùng một lần, áp 154, chạy --write rồi resolve_offer_fields cho mọi tin được suy, băm (md5 theo khoá) sale_offers.area_m2, price_perm2, offer_price_rank bỏ computed_at/run_id, project_area_band, offer_inferred_price_range, các cột sale_offer_records trừ field_provenance — trước và sau --write bằng nhau; in số phát biểu chèn theo mức; field_provenance của tin được suy chỉ thêm khoá living_area dạng goi_y. Chiều đỏ trong cùng lệnh: ghi cận dưới của một dải vào area_m2 của tin ấy trên bản chép thì phép so băm nêu «area_m2 lệch» (lệnh thoát 1 nếu chiều đỏ không đỏ)"
     paths: [pipeline/scripts/dien-tich-suy-ra-db.sh, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/lib/dien-tich-suy-ra.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4

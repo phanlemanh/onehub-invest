@@ -1,0 +1,261 @@
+// dien-tich-suy-ra.itest.mjs — GC2 dien-tich-suy-ra-toa-truc (E1, E2, E4, E5, E6 phần thuần, E7, E8).
+// Chạy trong cụm PostGIS dùng một lần, DB trống từ migration (có 154):
+//   bash db/db-thu.sh oneinvest_suite_gc2 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra.itest.mjs
+// Dữ liệu cấy: nút dự án/phân khu, toà, trục, căn của danh bạ; tin qua bảng bản ghi sale_offer_records; phát biểu ghép toà, trục
+// bằng chính bộ ghi của PL20/PL36 (ghiGan). Phát biểu dải đích KHÔNG viết tay — chỉ do ghiDai sinh.
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { after, before, test } from "node:test";
+import pg from "pg";
+
+import { buocDienTichSuyRa, doiChieuDanhMuc, dungDai, ghiDai, LY_DO, phanNguong, TAT_CA_RULE } from "../lib/dien-tich-suy-ra.mjs";
+import { ghiGan as ghiGanToa } from "../lib/ghep-tin-danh-muc-ghi.mjs";
+import { ghiGan as ghiGanCan } from "../lib/ghep-tin-truc-can-ghi.mjs";
+
+const DB_URL = process.env.DATABASE_URL ?? "";
+const TRONG_CUM = !!process.env.DB_THU_CONTAINER && /\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL);
+const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới db/db-thu.sh oneinvest_suite_gc2 --chay-trong" }, fn);
+
+let c;
+const CROCK = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+let dem = 0;
+/** Khoá danh bạ đúng khuôn: tiền tố + 26 ký tự Crockford, xác định theo số đếm. */
+const khoa = (tien) => `${tien}_${String(++dem).padStart(26, "0").split("").map((d) => CROCK[Number(d)]).join("")}`;
+const N = {};
+const toaRows = new Map(); // post → dòng ghép toà
+const canRows = new Map(); // post → dòng ghép trục
+let soTin = 0;
+
+async function nut(loai, ten, cha = null) {
+  const { rows: [r] } = await c.query(`INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ($1, $2, $3, $4) RETURNING id`,
+    [loai, ten, `${ten}-${dem++}`, cha]);
+  return r.id;
+}
+async function toa(vung) {
+  const k = khoa("bld");
+  await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
+    [k, vung, `urn:onehub:upi:1:VN:VN-HN:${k}`]);
+  return k;
+}
+async function truc(toaKey) {
+  const k = khoa("stk");
+  await c.query(`INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')`, [k, toaKey]);
+  return k;
+}
+/** Một tin S03: trả { offer_id, post }. */
+async function tin({ pn = 2, a = null, kind = "sale", loai = "apartment", source = "S03" } = {}) {
+  const i = ++soTin;
+  const offer_id = `gc2-${i}`;
+  const post = `gc2p${i}`;
+  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, source, property_type, bedrooms, area_m2, post_ids)
+                 VALUES ($1, $2, now(), now(), $3, $4, $5, $6, ARRAY[$7])`, [offer_id, kind, source, loai, pn, a, post]);
+  return { offer_id, post };
+}
+const dongToa = (post, toaKey) => ({ subject_key: `S03:${post}`, field: "universal_property_id", value: `urn:onehub:upi:1:VN:VN-HN:${toaKey}`,
+  evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-toa@1", rule_id: "ghep-toa-cot", evidence: {} });
+const dongTruc = (post, stack) => ({ subject_key: `S03:${post}`, field: "universal_property_sub_id", value: `${stack}:*`,
+  evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-can@1", rule_id: "ghep-can-truc", evidence: {} });
+async function ganToa(x, toaKey) { toaRows.set(x.post, dongToa(x.post, toaKey)); await ghiGanToa(c, [...toaRows.values()]); }
+async function ganTruc(x, toaKey, stack) {
+  toaRows.set(x.post, dongToa(x.post, toaKey));
+  canRows.set(x.post, dongTruc(x.post, stack));
+  await ghiGanToa(c, [...toaRows.values()]);
+  await ghiGanCan(c, [...canRows.values()]);
+}
+async function boGan(x) {
+  toaRows.delete(x.post); canRows.delete(x.post);
+  await ghiGanCan(c, [...canRows.values()]);
+  await ghiGanToa(c, [...toaRows.values()]);
+}
+const song = async (x) => (await c.query(
+  `SELECT value, value_low, rule_id, evidence FROM field_assertions WHERE retracted_at IS NULL AND subject_key = $1 AND rule_id = ANY ($2::text[])`,
+  [`S03:${x.post}`, [...TAT_CA_RULE]])).rows;
+
+before(async () => {
+  if (!TRONG_CUM) return;
+  c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  N.P = await nut("project", "du-an-gc2");
+  N.Z = await nut("subzone", "phan-khu-gc2", N.P);
+  N.T1 = await toa(N.Z);
+  N.T2 = await toa(N.Z);
+  N.T3 = await toa(N.P);
+  N.S1 = await truc(N.T1);
+  N.S2 = await truc(N.T1);
+  // Toà T1, 2 PN: 7 tin có số → dải [51,2; 64,0].
+  for (const a of [50, 52, 55, 56, 58, 60, 70]) await ganToa(await tin({ pn: 2, a, kind: a % 2 ? "rent_lt" : "sale" }), N.T1);
+  // Trục S1, 3 PN: 5 tin có số.
+  for (const a of [80, 81, 82, 83, 84]) await ganTruc(await tin({ pn: 3, a }), N.T1, N.S1);
+  // Trục S2, 1 PN: 4 tin có số (thiếu) + 1 tin chỉ gắn toà T1 → toà T1 1 PN đủ 5.
+  for (const a of [40, 41, 42, 43]) await ganTruc(await tin({ pn: 1, a }), N.T1, N.S2);
+  await ganToa(await tin({ pn: 1, a: 45 }), N.T1);
+  // Phân khu Z, 4 PN: T2 có 4, T1 có 2 → toà T2 thiếu, phân khu đủ 6.
+  for (const a of [100, 102, 104, 106]) await ganToa(await tin({ pn: 4, a }), N.T2);
+  for (const a of [110, 112]) await ganToa(await tin({ pn: 4, a }), N.T1);
+  // Toà T3 (thẳng dưới dự án), 5 PN: 4 tin có số.
+  for (const a of [150, 151, 152, 153]) await ganToa(await tin({ pn: 5, a }), N.T3);
+  // Đích.
+  N.X1 = await tin({ pn: 2 }); await ganToa(N.X1, N.T1);
+  N.X2 = await tin({ pn: 3 }); await ganTruc(N.X2, N.T1, N.S1);
+  N.X3 = await tin({ pn: 1 }); await ganTruc(N.X3, N.T1, N.S2);
+  N.X4 = await tin({ pn: 4 }); await ganToa(N.X4, N.T2);
+});
+after(async () => { await c?.end(); });
+
+test("GC2-AC-0 chạy trong cụm dùng một lần", () => {
+  assert.ok(TRONG_CUM, "chạy bằng bash db/db-thu.sh oneinvest_suite_gc2 --chay-trong …");
+});
+
+t("GC2-AC-1/muc-va-dai: toà 7 mẫu, trục 5 mẫu, trục 4 lên toà, toà 4 lên phân khu; chiều đỏ mẫu chỉ đúng mức", async () => {
+  const r = await ghiDai(c, { write: true, runId: "gc2-e1" });
+  assert.ok(r.chen >= 4, `chèn ${r.chen}`);
+  const x1 = await song(N.X1);
+  assert.equal(x1.length, 1);
+  assert.deepEqual([x1[0].rule_id, x1[0].value_low, x1[0].value], ["dtsr-toa", "51.2", "64.0"]);
+  assert.equal(x1[0].evidence.living_area_source, "Estimated");
+  assert.equal(x1[0].evidence.n, 7);
+  assert.equal(x1[0].evidence.muc, "toa");
+  assert.deepEqual((await song(N.X2)).map((x) => [x.rule_id, x.value_low, x.value]), [["dtsr-truc", "80.4", "83.6"]]);
+  const x3 = await song(N.X3);
+  assert.deepEqual(x3.map((x) => [x.rule_id, x.evidence.n]), [["dtsr-toa", 5]], "trục 4 mẫu lên toà (mẫu toà gồm tin gắn trục)");
+  const x4 = await song(N.X4);
+  assert.deepEqual(x4.map((x) => [x.rule_id, x.evidence.n]), [["dtsr-phan-khu", 6]], "toà 4 mẫu lên phân khu");
+  // Chiều đỏ: mẫu phân khu chỉ lấy tin gắn đúng mức (bỏ nối toà → phân khu) thì X4 không có dải.
+  const sql = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
+  const dot = sql.replace("coalesce(b.subzone_node_id, pk.region_node_id)::text AS phan_khu", "b.subzone_node_id::text AS phan_khu");
+  assert.notEqual(dot, sql, "đột biến không áp được");
+  const ids = (await c.query(dot, [5])).rows.map((x) => x.offer_id);
+  assert.ok(!ids.includes(N.X4.offer_id), "đối chứng: mẫu chỉ đúng mức mà X4 vẫn có dải");
+  assert.ok((await dungDai(c)).some((x) => x.offer_id === N.X4.offer_id));
+});
+
+t("GC2-AC-2/loai-tru: năm lớp không có dải, mỗi lớp bỏ lý do thì có; mẫu không lấy danh mục hay nguồn khác", async () => {
+  const ca = [];
+  const coSo = await tin({ pn: 2, a: 57 }); await ganToa(coSo, N.T1);
+  ca.push(["có m²", coSo, () => c.query("UPDATE sale_offer_records SET area_m2 = NULL WHERE offer_id = $1", [coSo.offer_id])]);
+  const nha = await tin({ pn: 2, loai: "house" }); await ganToa(nha, N.T1);
+  ca.push(["không phải căn hộ", nha, () => c.query("UPDATE sale_offer_records SET property_type = 'apartment' WHERE offer_id = $1", [nha.offer_id])]);
+  const khongGan = await tin({ pn: 2 });
+  ca.push(["không gắn", khongGan, () => ganToa(khongGan, N.T1)]);
+  const thieuPn = await tin({ pn: null }); await ganToa(thieuPn, N.T1);
+  ca.push(["thiếu PN", thieuPn, () => c.query("UPDATE sale_offer_records SET bedrooms = 2 WHERE offer_id = $1", [thieuPn.offer_id])]);
+  const it = await tin({ pn: 5 }); await ganToa(it, N.T3);
+  ca.push(["nhóm 4 mẫu", it, async () => ganToa(await tin({ pn: 5, a: 154 }), N.T3)]);
+  await ghiDai(c, { write: true });
+  for (const [ten, x] of ca) assert.deepEqual(await song(x), [], `lớp «${ten}» vẫn có dải`);
+  // Mẫu không đổi khi cấy danh mục (phát biểu Unit) và tin S06 có m² cùng toà.
+  await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
+                 VALUES ('Unit', 'unt_GC2DANHMUC0000000000000001', 'living_area', '99', 'fact', 'source_field', now())`).catch(() => {});
+  await tin({ pn: 2, a: 99, source: "S06" });
+  assert.equal((await song(N.X1))[0].evidence.n, 7, "mẫu toà T1 2 PN đổi khi cấy danh mục / tin S06");
+  for (const [, , bo] of ca) await bo();
+  await ghiDai(c, { write: true });
+  for (const [ten, x] of ca) assert.equal((await song(x)).length, 1, `đối chứng dương «${ten}»: bỏ lý do loại mà không có dải`);
+});
+
+t("GC2-AC-4/vong-doi: lượt lặp 0/0; dải đổi, tin có số, rời gắn, tin nghỉ → rút có lý do; ≤ 1 sống mỗi post; chiều đỏ bỏ rút", async () => {
+  await ghiDai(c, { write: true });
+  const lap = await ghiDai(c, { write: true });
+  assert.deepEqual([lap.chen, lap.rut], [0, 0]);
+  const lyDo = async (x) => (await c.query(
+    `SELECT retract_reason FROM field_assertions WHERE subject_key = $1 AND rule_id = ANY ($2::text[]) AND retracted_at IS NOT NULL ORDER BY retracted_at DESC LIMIT 1`,
+    [`S03:${x.post}`, [...TAT_CA_RULE]])).rows[0]?.retract_reason;
+  // Chiều đỏ trước (để không đổi các ca sau): bỏ bước rút → hai dòng sống cho cùng post khi dải đổi.
+  const mau = await tin({ pn: 2, a: 95 }); await ganToa(mau, N.T1);
+  await ghiDai(c, { write: true, boRut: true });
+  assert.equal((await song(N.X1)).length, 2, "đối chứng: bỏ rút mà không thấy hai dòng sống");
+  await ghiDai(c, { write: true });
+  assert.equal((await song(N.X1)).length, 1);
+  assert.equal(await lyDo(N.X1), LY_DO.daiDoi);
+  await c.query("UPDATE sale_offer_records SET area_m2 = 61 WHERE offer_id = $1", [N.X1.offer_id]);
+  await boGan(N.X2);
+  await c.query("UPDATE sale_offer_records SET retired_at = now(), retired_reason = 'het_trong_luot' WHERE offer_id = $1", [N.X3.offer_id]);
+  const r = await ghiDai(c, { write: true });
+  assert.ok(r.rut >= 3);
+  assert.equal(await lyDo(N.X1), LY_DO.tinCoSo);
+  assert.equal(await lyDo(N.X2), LY_DO.hetNhom);
+  assert.equal(await lyDo(N.X3), LY_DO.hetNhom);
+  const { rows } = await c.query(`SELECT subject_key FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])
+                                   GROUP BY 1 HAVING count(*) > 1`, [[...TAT_CA_RULE]]);
+  assert.deepEqual(rows, [], "post có hơn một dòng dtsr sống");
+});
+
+t("GC2-AC-5/trigger: value_low chỉ cho living_area inferred e1_rule, số dương, ≤ value theo số; áp lại 154 không lỗi; lùi bỏ cột", async () => {
+  const chen = (o) => c.query(`INSERT INTO field_assertions (subject_key, field, value, value_low, evidence_tier, method, rule_id, observed_at)
+    VALUES ($1, $2, $3, $4, $5, $6, 'dtsr-thu', now())`, [`S03:gc2-trig-${++dem}`, o.field ?? "living_area", o.value ?? "60",
+    o.low, o.tier ?? "inferred", o.method ?? "e1_rule"]);
+  const sai = [
+    [{ field: "bedrooms", value: "2", low: "1" }, /value_low chỉ cho living_area/],
+    [{ tier: "fact", method: "source_field", low: "50" }, /value_low chỉ cho living_area/],
+    [{ method: "e2_llm", low: "50" }, /value_low chỉ cho living_area/],
+    [{ low: "abc" }, /value_low phải là số m² dương/],
+    [{ low: "70", value: "60" }, /value_low phải ≤ value/],
+    [{ low: "100", value: "64" }, /value_low phải ≤ value/],
+  ];
+  for (const [o, re] of sai) await assert.rejects(chen(o), re, JSON.stringify(o));
+  await chen({ low: "95", value: "105" });
+  await chen({ low: "9.5", value: "12.0" });
+  await c.query(readFileSync(new URL("../../db/migrations/154_dien_tich_suy_ra_dai.sql", import.meta.url), "utf8"));
+  await c.query(readFileSync(new URL("../../_acceptance/dien-tich-suy-ra-toa-truc/lui/lui-154.sql", import.meta.url), "utf8"));
+  const co = (await c.query(`SELECT count(*)::int n FROM information_schema.columns WHERE table_name = 'field_assertions' AND column_name = 'value_low'`)).rows[0].n;
+  assert.equal(co, 0, "lùi mà cột còn");
+  await c.query(readFileSync(new URL("../../db/migrations/154_dien_tich_suy_ra_dai.sql", import.meta.url), "utf8"));
+});
+
+test("GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng bảng", () => {
+  const bang = (trungBan, trungThue) => [
+    { kind: "sale", muc: "toa", n_thu: 40, trung: trungBan * 4 },
+    { kind: "sale", muc: "truc", n_thu: 10, trung: 10 },
+    { kind: "rent_lt", muc: "toa", n_thu: 30, trung: trungThue * 3 },
+    { kind: "rent_lt", muc: "truc", n_thu: 29, trung: 0 },
+  ];
+  assert.deepEqual(phanNguong(bang(9, 10)).ma, 1, "thuê gộp 30/59 dưới ngưỡng");
+  const tot = [{ kind: "sale", muc: "toa", n_thu: 40, trung: 36 }, { kind: "rent_lt", muc: "toa", n_thu: 30, trung: 27 }, { kind: "rent_lt", muc: "truc", n_thu: 5, trung: 4 }];   // mức dưới 30 tin không phán riêng, vẫn tính vào gộp loại
+  assert.equal(phanNguong(tot).ma, 0, phanNguong(tot).duoi.join("; "));
+  const xau = [{ kind: "sale", muc: "toa", n_thu: 40, trung: 28 }, { kind: "rent_lt", muc: "toa", n_thu: 30, trung: 27 }];
+  const r = phanNguong(xau);
+  assert.equal(r.ma, 1);
+  assert.ok(r.duoi.some((x) => x.startsWith("sale")), r.duoi.join("; "));
+});
+
+t("GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy lại vẫn một; trong dải hay < 3 căn → không", async () => {
+  const can = async (toaKey, pn, dt) => {
+    const k = khoa("unt");
+    await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $3, 'xac_minh')`, [k, toaKey, `${k}-sub`]);
+    for (const [f, v] of [["living_area", String(dt)], ["bedrooms", String(pn)]]) {
+      await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, evidence, observed_at)
+                     VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', '{"nguon":"S16"}', now())`, [k, f, v]);
+    }
+  };
+  for (const dt of [80, 82, 85]) await can(N.T1, 2, dt);   // ngoài dải toà T1 2 PN
+  for (const dt of [81, 82, 83]) await can(N.T1, 3, dt);   // trong dải toà T1 3 PN [80,4; 83,6]
+  for (const dt of [70, 71]) await can(N.T1, 1, dt);       // ngoài dải nhưng chỉ 2 căn
+  const r = await doiChieuDanhMuc(c, { write: true });
+  const the = async (pn) => (await c.query(`SELECT evidence FROM review_queue WHERE item_type = 'data_quality' AND item_id = $1`, [`dtsr-danh-muc:${N.T1}:${pn}`])).rows;
+  const t2 = await the(2);
+  assert.equal(t2.length, 1, `thẻ 2 PN: ${t2.length}`);
+  assert.equal(t2[0].evidence.danh_muc_trung_vi, 82);
+  assert.equal(t2[0].evidence.n_danh_muc, 3);
+  assert.equal(t2[0].evidence.nguon, "S16");
+  assert.deepEqual(await the(3), [], "trung vị trong dải mà có thẻ");
+  assert.deepEqual(await the(1), [], "2 căn mà có thẻ");
+  await doiChieuDanhMuc(c, { write: true });
+  assert.equal((await the(2)).length, 1, "chạy lại thêm thẻ");
+  assert.ok(r.the_moi >= 1);
+});
+
+t("GC2-AC-8/luot-nap: bước ghi một dòng số đếm; lỗi chỉ JOB WARN, không ném, phát biểu cũ còn; thứ tự sau buocGhepCan", async () => {
+  const log = [];
+  const r = await buocDienTichSuyRa(c, { log: (s) => log.push(s) });
+  assert.ok(r);
+  assert.match(log.at(-1), /^dien-tich-suy-ra: chèn \d+, rút \d+ \(trục \d+, toà \d+, phân khu \d+\)$/);
+  const truoc = Number((await c.query(`SELECT count(*) n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows[0].n);
+  const hong = { query: async () => { throw new Error("relation \"offer_unit\" does not exist"); } };
+  const log2 = [];
+  assert.equal(await buocDienTichSuyRa(hong, { log: (s) => log2.push(s) }), null);
+  assert.match(log2.at(-1), /^JOB WARN \[dien-tich-suy-ra\] relation "offer_unit" does not exist$/);
+  const sau = Number((await c.query(`SELECT count(*) n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [[...TAT_CA_RULE]])).rows[0].n);
+  assert.equal(sau, truoc);
+  const tz = readFileSync(new URL("../transform-zalo.mjs", import.meta.url), "utf8");
+  assert.ok(tz.indexOf("buocGhepCan(client)") > 0 && tz.indexOf("buocDienTichSuyRa(client)") > tz.indexOf("buocGhepCan(client)"), "bước phải đứng sau buocGhepCan");
+});

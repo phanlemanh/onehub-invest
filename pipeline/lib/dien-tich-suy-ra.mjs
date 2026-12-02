@@ -46,8 +46,9 @@ const khoa = (r) => `${r.subject_key}\u0001${r.value}\u0001${r.value_low}\u0001$
 /**
  * So dòng mong muốn với phát biểu sống `dtsr-*`, rút dòng không còn đúng, chèn dòng thiếu. `write: false` chỉ đếm. Trả
  * { chen, rut, rut_theo_ly_do: { [lý do]: n }, theo_muc: { truc, toa, phan_khu } } — theo_muc đếm dòng sống mong muốn.
+ * `boRut` chỉ cho lối thử chiều đỏ của E4 (bỏ bước rút) — đường chạy thật không bao giờ đặt.
  */
-export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN } = {}) {
+export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN, boRut = false } = {}) {
   const mong = dongPhatBieu(await dungDai(client, { nMin }));
   const { rows: song } = await client.query(
     `SELECT id, subject_key, value, value_low, rule_id FROM field_assertions
@@ -69,7 +70,7 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
   if (write && (rut.length || chen.length)) {
     await client.query("BEGIN");
     try {
-      for (const [lyDo, ids] of Object.entries(Object.groupBy(rut, (r) => r.ly_do))) {
+      for (const [lyDo, ids] of Object.entries(Object.groupBy(boRut ? [] : rut, (r) => r.ly_do))) {
         await client.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $2 WHERE id = ANY ($1::bigint[])`,
           [ids.map((r) => r.id), lyDo]);
       }
