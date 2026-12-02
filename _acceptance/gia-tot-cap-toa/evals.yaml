@@ -92,3 +92,11 @@ evals:
       - "Mở trang một căn của một tin ly_do=toa-pk-duoi-10 ở 1280 sáng → evidence/E10-step10.png (câu «Toà và phân khu chưa đủ 10 căn — xem hạng cấp dự án»)"
     expected: "Mười khung trên bản chạy trỏ DB thử của AC-9, CSS thật: danh sách toà, lọc tầng có số căn ẩn, câu cấp toà + «Giá tốt», câu lùi phân khu, trạng thái trống khoá lạ, toà chưa đủ căn có link lên, lọc tầng rỗng có «Bỏ lọc tầng», dải tầng sai có dòng báo, danh sách phân khu, câu lùi về dự án; con số khớp dòng offer_price_rank_toa; đọc được ở sáng và tối."
     evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/xep-hang-gia.mjs, pipeline/scripts/gia-tot-toa*, db/migrations/147_*]
+    expected: "exit 0; 30 ca dữ liệu thật của bộ pipeline xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ — S4 vòng 2 không chạy được vì suite pipeline_that vượt trần chờ 30 phút mặc định của tác tử chấm (khuôn E9 của api-markets-khong-tra-so-s02)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
