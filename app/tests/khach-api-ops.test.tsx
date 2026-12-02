@@ -63,6 +63,17 @@ after(async () => {
   await pool.end()
 })
 
+// Suite chung của app chạy trên bản chép DB chung, nơi 141 chưa áp (141 tạo role cấp cụm nên không nạp vào cụm chung). Ở đó, và CHỈ
+// ở đó, bảy ca nhường cho eval E1–E7 (executors.test.pb16, cụm dùng một lần có 141). Chạy ngoài suite chung mà thiếu bảng thì đỏ.
+const ca = (ten: string, fn: () => Promise<void>) =>
+  test(ten, async (t) => {
+    if (process.env.ONEHUB_SUITE_CHUNG === "1") {
+      const r = await c.query("SELECT to_regclass('public.api_clients') IS NOT NULL AS co")
+      if (!r.rows[0].co) return t.skip("chưa có 141 ở DB này — chạy riêng qua executor pb16")
+    }
+    await fn()
+  })
+
 async function goi(body: Record<string, unknown>, auth?: { cookie?: string; bearer?: string }) {
   const headers: Record<string, string> = { "content-type": "application/json" }
   if (auth?.cookie) headers.cookie = auth.cookie
@@ -90,7 +101,7 @@ async function taoKhach(kind = "internal") {
 const dsKhach = async () => (await kh.docKhachApi())!
 const traKhoa = (khoa: string) => daAuth.traKhoa(pool, daKhoa.bamKhoa(khoa))
 
-test("PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đầu vào sai", async () => {
+ca("PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đầu vào sai", async () => {
   const loi: string[] = []
   const el0 = (await ApiClientsContent({ user: user("owner") })) as React.ReactElement<any>
   if (el0.props.mode !== "co" || el0.props.ds.dangHoatDong !== 0) loi.push(`PB16 tạo khách sai: ô đếm trước = ${el0.props.ds?.dangHoatDong}`)
@@ -131,7 +142,7 @@ test("PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, 
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
-test("PB16-AC-2 khoá hiện một lần, audit bảy hành động", async () => {
+ca("PB16-AC-2 khoá hiện một lần, audit bảy hành động", async () => {
   const loi: string[] = []
   const truoc: Record<string, number> = {}
   for (const a of Object.values(kh.HANH_DONG)) truoc[a] = await demAudit(a)
@@ -170,7 +181,7 @@ test("PB16-AC-2 khoá hiện một lần, audit bảy hành động", async () =
   assert.equal(loi.length, 0, [...new Set(loi)].join(" | "))
 })
 
-test("PB16-AC-3 vai × hành động 5 × 8", async () => {
+ca("PB16-AC-3 vai × hành động 5 × 8", async () => {
   const loi: string[] = []
   // Bảng viết tay theo design §2.1: vai tối thiểu của từng hành động.
   const TOI_THIEU: Record<string, string> = { read: "admin", revoke_key: "admin", disable: "admin", create: "owner", issue_key: "owner", rotate_key: "owner", agreement: "owner", enable: "owner" }
@@ -208,7 +219,7 @@ test("PB16-AC-3 vai × hành động 5 × 8", async () => {
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
-test("PB16-AC-4 thu hồi, xoay, khoá của khách khác", async () => {
+ca("PB16-AC-4 thu hồi, xoay, khoá của khách khác", async () => {
   const loi: string[] = []
   const a = await taoKhach()
   const r1 = await goi({ action: "revoke_key", clientId: a.clientId, keyId: a.keyId }, { cookie: N.admin.cookie })
@@ -245,7 +256,7 @@ test("PB16-AC-4 thu hồi, xoay, khoá của khách khác", async () => {
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
-test("PB16-AC-5 sửa thoả thuận và đầu vào sai", async () => {
+ca("PB16-AC-5 sửa thoả thuận và đầu vào sai", async () => {
   const loi: string[] = []
   const k = await taoKhach()
   const r = await goi({ action: "agreement", clientId: k.clientId, layers: ["L1", "L0"], dailyCallQuota: 1000, dailyContactQuota: 0 }, owner())
@@ -270,7 +281,7 @@ test("PB16-AC-5 sửa thoả thuận và đầu vào sai", async () => {
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
-test("PB16-AC-6 lượt dùng hôm nay, tắt và bật khách", async () => {
+ca("PB16-AC-6 lượt dùng hôm nay, tắt và bật khách", async () => {
   const loi: string[] = []
   const k = await taoKhach()
   const k2 = (await goi({ action: "issue_key", clientId: k.clientId }, owner())).json
@@ -288,7 +299,7 @@ test("PB16-AC-6 lượt dùng hôm nay, tắt và bật khách", async () => {
   assert.equal(loi.length, 0, loi.join(" | "))
 })
 
-test("PB16-AC-7 kho chưa dựng", async () => {
+ca("PB16-AC-7 kho chưa dựng", async () => {
   const loi: string[] = []
   await c.query("ALTER TABLE api_clients RENAME TO api_clients_pb16_tam")
   try {

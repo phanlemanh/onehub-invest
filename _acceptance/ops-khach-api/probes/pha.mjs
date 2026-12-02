@@ -32,7 +32,10 @@ const O = [
     ca: ["PB16-AC-2"], mong: ["PB16 lộ khoá: ops_audit"] },
   { o: "admin-cap", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "admin", bearer: false },']],
     ca: ["PB16-AC-3"], mong: ["PB16 quyền sai: admin issue_key 200"] },
-  { o: "xoay-hai-giao-dich", sua: [[KH, "      const k = await khoaMoi(c, clientId, email, null);\n      const h = await c.query(", "      const k = await khoaMoi((await pool.connect()) as PoolClient, clientId, email, null);\n      const h = await c.query("]],
+  { o: "xoay-hai-giao-dich", sua: [[KH, "      const k = await khoaMoi(c, clientId, email, null);\n      const h = await c.query(", "      const k = await khoaMoi(pool as unknown as PoolClient, clientId, email, null);\n      const h = await c.query("],
+      // Khoá mới ghi bằng kết nối khác chỉ đi được khi khoá dòng khách không chặn khoá ngoại: FOR UPDATE thì hai kết nối chờ nhau mãi
+      // (vòng 1 treo 120 phút). pool.query tự trả kết nối — pool.connect() không trả thì pool.end() cuối tệp cũng treo.
+      [KH, "SELECT id, status FROM api_clients WHERE id = $1 FOR UPDATE", "SELECT id, status FROM api_clients WHERE id = $1 FOR NO KEY UPDATE"]],
     ca: ["PB16-AC-4"], mong: ["PB16 xoay sai"] },
   { o: "dem-ca-hom-qua", sua: [[KH, " AND d.day = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", ""]], ca: ["PB16-AC-6"], mong: ["PB16 lượt dùng sai"] },
   { o: "bearer-mo", sua: [[OA, '"api_client.issue_key": { vai: "owner", bearer: false },', '"api_client.issue_key": { vai: "owner", bearer: true },'],
@@ -47,6 +50,9 @@ function thayMot(s, a, b) {
 
 const env = { ...process.env };
 delete env.DATABASE_URL;
+// Trần của từng ô: câu SQL chờ khoá quá 10 s hay chạy quá 60 s thì lỗi; cả ô quá 5 phút thì dừng (db-thu nhận TERM, tự gỡ cụm).
+env.PGOPTIONS = "-c lock_timeout=10s -c statement_timeout=60s";
+const TRAN_O_MS = 300_000;
 let sai = "";
 let ma = 0;
 for (const o of O) {
@@ -65,13 +71,14 @@ for (const o of O) {
     }
     if (ma === 2) break;
     const r = o.slug
-      ? spawnSync("node", ["--test", path.join(tam, "app/eslint-plugin-onehub-ui/tests/route-slugs.test.mjs")], { cwd: tam, encoding: "utf8", maxBuffer: 64 << 20 })
+      ? spawnSync("node", ["--test", path.join(tam, "app/eslint-plugin-onehub-ui/tests/route-slugs.test.mjs")], { cwd: tam, encoding: "utf8", maxBuffer: 64 << 20, timeout: TRAN_O_MS, killSignal: "SIGTERM" })
       : spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), `oneinvest_suite_pb16pha${o.o.replace(/-/g, "")}`, "--chay-trong", "sh", "-c",
           `cd '${path.join(tam, "app")}' && node --import tsx --test --test-reporter=spec --test-concurrency=1 tests/khach-api-ops.test.tsx`],
-          { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
+          { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20, timeout: TRAN_O_MS, killSignal: "SIGTERM" });
     const ra = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
     const coCa = (dau, c) => new RegExp(`^\\s*${dau} ${c.replace(/-/g, "\\-")} `, "m").test(ra);
     const dong = { o: o.o, rc: r.status };
+    if (r.error?.code === "ETIMEDOUT" || r.signal) { console.log(JSON.stringify({ ...dong, qua_tran: true, dat: false })); sai = o.o; ma = 1; break; }
     let dat;
     if (!o.sua) dat = r.status === 0 && CA_TEST.every((c) => coCa("✔", c));
     else {
