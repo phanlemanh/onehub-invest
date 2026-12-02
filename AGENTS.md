@@ -178,7 +178,7 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    khai và cấp khoá thật đầu tiên: mỗi việc cần lời riêng.
    **Số người bán trong tin của data-api** (Mạnh chốt 2026-11-28 06:51Z, câu 7 sửa 06:53Z, sửa đổi lời 02/11 và ADR-0007; ROADMAP
    §3 mục 65): khoá API có lớp L3 nhận tên, SĐT người bán và hồ sơ Zalo (có Zalo, tên hiển thị, ảnh đại diện) ngay trong tin. L2
-   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khoá. Cổng Invest giữ nút «Xem số».
+   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khách (tổng mọi khoá của khách; Mạnh duyệt PB18 02/12). Cổng Invest giữ nút «Xem số».
    Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
    triển khai và cấp khoá thật đầu tiên.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
