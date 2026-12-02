@@ -550,7 +550,13 @@ export function swapKhoa(envText = "", envProc = {}) {
  *  SYNC_SWAP_CA nếu có); `ssl: false` chỉ cho DB thử ở máy. `ghi(sql)` (thử) nhận đúng câu đã gửi phía kết nối. */
 export function swapPgConn(khoa, { Client = pg.Client, ssl, readCa = (f) => readFile(f, "utf8"), connectTimeoutMs = 15000, ghi = null } = {}) {
   const pw = khoa.password;
-  const an = (e) => new Error(anMatKhau(e?.message ?? e, pw));
+  // Che mật khẩu trong thông điệp nhưng GIỮ mã SQLSTATE: nhánh tráo phân biệt «Postgres đã lùi» (có mã) với «không rõ đã COMMIT»
+  // (không mã), và nhận 57014 là quá trần — mất mã thì lỗi SQL thường cũng đánh sổ hỏng (HT10 M5 vòng 1: AC-4, AC-6 đỏ).
+  const an = (e) => {
+    const x = new Error(anMatKhau(e?.message ?? e, pw));
+    if (e?.code) x.code = e.code;
+    return x;
+  };
   return {
     async connect() {
       const tls = ssl !== undefined ? ssl : { rejectUnauthorized: true, ...(khoa.ca ? { ca: await readCa(khoa.ca) } : {}) };

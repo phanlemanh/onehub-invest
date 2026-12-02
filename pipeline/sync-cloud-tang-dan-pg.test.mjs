@@ -458,7 +458,10 @@ t("HT10-AC-7/chan: tên nguồn, S16 trong dòng đổi → dừng, 0 staging; c
   assert.equal((await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = 'ht10chan1'")).rows[0].n, 0);
   await cap.lc.query("UPDATE sale_offer_records SET street_raw = NULL WHERE offer_id = 'o1'");
   // Mã S16 trong dòng đổi.
-  await cap.lc.query("INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id) VALUES (1, 'x', 'KHUS16X9')").catch(async () => {
+  // snapshot_id là khoá ngoại tới airbnb_snapshots (103): gieo một snapshot GIẢ mang mã S16 — không dùng snapshot_id thật (tầng A).
+  await cap.lc.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('ht10-thu-s16', 'vn', 'S16', '{}')
+    ON CONFLICT DO NOTHING`);
+  await cap.lc.query("INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id) VALUES ('ht10-thu-s16', 'x', 'KHUS16X9')").catch(async () => {
     const cot = (await cap.lc.query(`SELECT column_name c, udt_name u FROM information_schema.columns WHERE table_name = 'stg_s16_khu' AND is_nullable = 'NO' AND column_default IS NULL`)).rows;
     throw new Error(`không gieo được stg_s16_khu: cột bắt buộc ${cot.map((x) => `${x.c}:${x.u}`).join(", ")}`);
   });

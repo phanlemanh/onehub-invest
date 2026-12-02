@@ -464,3 +464,22 @@ test("HT10-AC-8 dongXong: khuôn dòng lượt xong của runMain giữ phần �
   assert.equal(d, "sync xong 2026-12-03T03:01:00.500Z (run 20261203030000-0a1b2c): 7 dòng, 2 bảng; read 1.3s · swap 2.0s; tổng 60.5s; leak gate PASS; kieu tang-dan");
   assert.match(d, /^sync xong (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) \(run (\d{14})-[0-9a-f]+\)/, "phần đầu khớp khuôn TT1");
 });
+
+test("HT10 swapPgConn: lỗi pg qua kết nối tráo giữ mã SQLSTATE, mật khẩu vẫn bị che", async () => {
+  const { swapPgConn } = await import("./sync-cloud.mjs");
+  const MK = "mk-bi-mat-123";
+  for (const code of ["22012", "57014"]) {
+    class Client {
+      on() {}
+      async connect() {}
+      async end() {}
+      async query() { const e = new Error(`lỗi với ${MK}`); e.code = code; throw e; }
+    }
+    const c = await swapPgConn({ host: "h", port: 1, user: "u", password: MK }, { Client, ssl: false }).connect();
+    await assert.rejects(c.query("SELECT 1"), (e) => e.code === code && !e.message.includes(MK) && e.message.includes("***"));
+  }
+  // Lỗi không mã (đứt kết nối) vẫn không mã — nhánh tráo coi là «không rõ đã COMMIT».
+  class Dut { on() {} async connect() {} async end() {} async query() { throw new Error("Connection terminated unexpectedly"); } }
+  const d = await swapPgConn({ host: "h", port: 1, user: "u", password: MK }, { Client: Dut, ssl: false }).connect();
+  await assert.rejects(d.query("SELECT 1"), (e) => e.code === undefined);
+});
