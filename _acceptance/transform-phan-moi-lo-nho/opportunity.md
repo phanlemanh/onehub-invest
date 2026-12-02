@@ -38,7 +38,8 @@ Vì sao: Hôm nay transform chạy sau lượt nạp (40–55′) và S03 chỉ 
 | S03, đăng → đủ trường (tin đăng 01–02/12) | 181 | 27 | 50 | dữ kiện loại nhà và khu vực |
 
 - **Thước TT1 có thể báo S03 chậm hơn thật.** TT1 in 739 phút cho 02/12 vì đợi thêm nhãn của lượt đọc gộp đêm (nhãn có sau 651 phút).
-  Điều kiện hiện của Invest không đòi nhãn ấy. Bỏ nhãn thì tin đủ trường sau 27 phút. Cần kiểm lại trước khi dùng TT1 chấm TT3.
+  Điều kiện hiện của Invest không đòi nhãn ấy. Bỏ nhãn thì trung vị «đăng → đủ trường» là 27 phút, đo trên 181 tin,
+  chưa tính đẩy cloud. GS đã kiểm: SQL 460 và hợp đồng TT1 đúng là lấy mốc muộn hơn giữa nhãn và dữ kiện; GS giao P2 kiểm tiếp, TT1 không đổi.
 - TT1 cũng không đo chặng «vào bảng nạp → thành tin». TT3 phải làm thêm lệnh đo này.
 - Một lượt nạp nhanh S03: phần trước làn Claude (nạp) 575 giây, rồi transform 181 giây (trung vị, 213 lượt); p90 là 851 và 280 giây. Tin nạp
   đầu lượt phải chờ nạp hết mới được transform. Đây là chỗ chậm chính.
@@ -85,7 +86,8 @@ P2 trả lời 03/12, hai bên cùng ghi bảng này.
 
 Điểm vướng: bước cho tin nghỉ nằm trong `writeOffers`, tệp dùng chung. Lối ra là `runTransformZalo` đã nhận `ghiTin` từ ngoài, nên lô truyền
 bản ghi không cho nghỉ, đặt ở `pipeline/lib/transform-lo-nho*`; không sửa `write-offers`.
-`scripts/zalo-import-daily.sh` và tệp lệnh đo chưa có trong `ranh_gioi` của TT3: cần GS mở.
+GS đã mở `ranh_gioi` (03/12): `scripts/zalo-import-daily.sh` (chỉ phần dưới ranh giới làn; bước thu, nạp là của ZCode) và
+`scripts/do-nap-thanh-tin*` (lệnh đo). Ngưỡng p90 ≤ 10 phút của S06 đã chuyển sang PL38.
 
 ## Cần lời riêng của Mạnh
 
