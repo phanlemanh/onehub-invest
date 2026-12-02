@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { pool } from "../db/client.js";
+import { CAU_TEN_TOA, chonTenToa } from "../lib/ten-toa.js";
 import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
 
 /**
@@ -21,8 +22,6 @@ import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_
  */
 export const propertiesRoute = new Hono();
 
-/** Thứ tự nguồn khi chọn tên toà (bí danh `ten`). */
-const THU_TU_TEN = ["S09", "S08", "S16", "S03"];
 const LAM_TUOI_MS = 10 * 60 * 1000;
 const TRAN_LIMIT = 100;
 
@@ -131,12 +130,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
         WHERE b.building_key = ANY($1) AND b.status = 'active'`,
       [keys],
     ),
-    pool.query(
-      `SELECT object_key, source, value FROM registry_aliases
-        WHERE kind = 'ten' AND retired_at IS NULL AND object_key = ANY($1)
-        ORDER BY object_key, first_seen, id`,
-      [keys],
-    ),
+    pool.query(CAU_TEN_TOA, [keys]),
     pool.query(
       `SELECT building_key, count(*)::int AS n FROM units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
       [keys],
@@ -165,14 +159,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   for (const r of toa.rows) {
     const k = String(r.building_key);
     const tens = tenCua.get(k) ?? [];
-    let buildingName: string | null = null;
-    for (const nguon of THU_TU_TEN) {
-      const t = tens.find((x) => x.source === nguon);
-      if (t) {
-        buildingName = String(t.value);
-        break;
-      }
-    }
+    const buildingName = chonTenToa(tens);
     // Dự án / phân khu theo ADR-0013 §2: dự án → SubdivisionName, phân khu → ComplexName.
     let du_an: { id: number; name: string } | null = null;
     let complexName: string | null = null;
