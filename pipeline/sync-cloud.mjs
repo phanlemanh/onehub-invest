@@ -1085,6 +1085,13 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     tuDien = bamTuDien(entries);
     so = soVao ?? (await docSo(local, { doc: false }));
     ({ kieu, lyDo: lyDoKieu } = kieuEp ? { kieu: kieuEp, lyDo: "ép" } : chonKieu({ so, tuDien, now: now(), env, co }));
+    // HT10 vòng 3 (GS phán 02/12): bảng FILL không có khoá chính trên cloud (và không có KHOA_VIEW) thì không tráo theo khoá được →
+    // lượt tăng dần chuyển trọn ngay, trước pha đọc; lượt trọn vẫn tráo trọn bảng đó, chỉ bỏ sổ của nó (cảnh báo ở bước so sổ).
+    const khongKhoa = kho ? [] : cloudNames.filter((ct) => !(pks[ct]?.length || KHOA_VIEW[ct]?.length));
+    if (kieu === "tang-dan" && khongKhoa.length) {
+      kieu = "tron";
+      lyDoKieu = `bảng không có khoá chính: ${khongKhoa.join(", ")}`;
+    }
     if (kieu === "tang-dan" && !soVao) so = await docSo(local);
     tran = tranGiay ?? Number(kieu === "tron" ? env.CLOUD_SYNC_TRAN_TRON_GIAY ?? 1500 : env.CLOUD_SYNC_TRAN_GIAY ?? 100);
     log(`  kiểu lượt: ${kieu}${lyDoKieu ? ` (${lyDoKieu})` : ""}; trần ${tran} s`);
@@ -1134,7 +1141,11 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   const bangSo = new Map();
   for (const [ct, rows] of day) {
     const pkCols = pks[ct]?.length ? pks[ct] : KHOA_VIEW[ct];
-    if (!pkCols?.length) throw new PhaseError("read", `bảng ${ct} không có khoá chính — không so được với sổ`);
+    if (!pkCols?.length) {
+      if (kieu === "tang-dan") throw new PhaseError("read", `bảng ${ct} không có khoá chính — lượt tăng dần không tráo theo khoá được`);
+      warn(`bảng ${ct} không có khoá chính — lượt trọn tráo trọn bảng, không ghi sổ băm cho bảng này`);
+      continue;
+    }
     let r;
     try {
       r = soSanh(rows, pkCols, kieu === "tang-dan" ? (so.bang.get(ct) ?? new Map()) : new Map(), COT_GIO_CHUNG[ct] ?? []);

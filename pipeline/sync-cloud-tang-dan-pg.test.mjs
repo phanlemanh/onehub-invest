@@ -332,6 +332,25 @@ t("HT10-AC-1/tu-dien: đổi từ điển che → lượt kế trọn", async ()
   assert.match(b.log, /kiểu lượt: tron \(từ điển che đổi\)/);
 });
 
+t("HT10-AC-5/khong-khoa: bảng FILL không khoá chính trên cloud → lượt trọn vẫn tráo, cảnh báo, không ghi sổ bảng đó; lượt tăng dần tự chuyển trọn", async () => {
+  const cap = await moCap();
+  // Bảng lá (không bảng nào trỏ vào): bỏ khoá chính trên cloud giả — như cloud thật có thể thiếu khoá ở một bảng FILL (app_ui E4c).
+  const bang = "market_metrics";
+  const { rows: [k] } = await cap.admin.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'public.${bang}'::regclass AND contype = 'p'`);
+  assert.ok(k, `tiền đề: ${bang} trên cloud giả phải có khoá chính để bỏ`);
+  await cap.admin.query(`ALTER TABLE public.${bang} DROP CONSTRAINT ${q(k.conname)}`);
+  const a = await chay(cap, { env: { ...BAT, CLOUD_SYNC_KIEU: "tron" } });
+  assert.equal(a.code, 0, a.log.slice(-800));
+  assert.match(a.log, new RegExp(`WARN bảng ${bang} không có khoá chính — lượt trọn tráo trọn bảng`));
+  const so = await dauSo(cap);
+  assert.ok(so.n > 0, "lượt trọn vẫn ghi sổ các bảng có khoá");
+  assert.equal((await cap.lc.query("SELECT count(*)::int n FROM cloud_sync_ledger WHERE tbl = $1", [bang])).rows[0].n, 0, "không ghi sổ bảng không khoá");
+  const b = await chay(cap);
+  assert.equal(b.code, 0, b.log.slice(-800));
+  assert.equal(b.kq.kieu, "tron");
+  assert.match(b.log, new RegExp(`kiểu lượt: tron \\(bảng không có khoá chính: ${bang}\\)`));
+});
+
 t("HT10-AC-2/tu-tro: sửa nút cha có con, cháu (asset_nodes.parent_id NO ACTION) → lượt tăng dần xong, hai phía khớp; chiều đỏ bỏ tự trỏ → 23503", async () => {
   const nut = async (lc) => {
     const cha = (await lc.query("INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', 'ht10-cha', 'ht10-cha') RETURNING id")).rows[0].id;
@@ -506,8 +525,13 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.match(d.log, /SYNC FAIL \[tran\] .*trong tráo/);
   assert.equal(await stageCon(cap, "ht10trand"), 0, "(d) staging của lượt trọn quá trần phải được dọn");
   assert.deepEqual(await dau(cap), truocD, "(d) lượt trọn quá trần mà cloud đổi");
-  const rd = await chay(cap, { env: TRON, moc: { suaTrao: ngoai(6) } });
-  assert.equal(rd.code, 0, `đối chứng (d): câu rời ngoài khối DO của lượt trọn COMMIT dù tổng vượt trần — ${rd.log.slice(-300)}`);
+  // Chiều đỏ (M5.MSA vòng 2): đột biến buildSwapSql về dạng câu rời của mã vòng 1 (thân ra ngoài khối DO) và cấy 6 câu ngủ RỜI giữa
+  // thân → mỗi câu dưới trần nên giao dịch COMMIT dù tổng vượt trần. Cùng 6 câu ngủ trong khối (mã thật, ngay trên) thì lùi.
+  const cauRoi = await dotBien([["${than.map((x) => `  ${x}`).join(\"\\n\")}\nEND $chk$;`);", "END $chk$;`);\n  lines.push(...than.map((x) => x.replace(/^PERFORM /, \"SELECT \")));"]]);
+  const nguRoi = (k) => (s) => s.replace("\nDELETE FROM public.", `\n${"SELECT pg_sleep(4);\n".repeat(k)}DELETE FROM public.`);
+  await doiN2b(cap.lc);
+  const rd = await chay(cap, { mod: cauRoi, env: TRON, moc: { suaTrao: nguRoi(6) } });
+  assert.equal(rd.code, 0, `đối chứng (d): câu rời của lượt trọn COMMIT dù tổng vượt trần — ${rd.log.slice(-300)}`);
   await doiN2(cap.lc);
   const okd = await chay(cap, { env: TRON, moc: { suaTrao: nguTron(2) } });
   assert.equal(okd.code, 0, okd.log.slice(-500));
