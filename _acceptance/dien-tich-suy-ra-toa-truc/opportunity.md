@@ -26,7 +26,7 @@ Vì sao: Đo 04/11: chỉ 45/2.175 tin thiếu m² có trục. Dải từ tin c�
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; S08 lệch dải thì có thẻ ở /ops» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; S08 lệch dải thì có thẻ ở /ops
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; S08 lệch dải thì có thẻ ở /ops» khi hết timebox
+- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; danh mục (diện tích căn danh bạ, thay S08 theo Hỏi-4 Cổng Phạm vi 02/12) lệch dải thì có thẻ ở /ops» chưa?
+- Kết quả nào là SỐNG: [đề xuất] Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; danh mục (diện tích căn danh bạ, thay S08 theo Hỏi-4 Cổng Phạm vi 02/12) lệch dải thì có thẻ ở /ops
+- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Thử ngược giấu số, tách bán và thuê, đạt ngưỡng chốt ở Cổng Phạm vi; băm area_m2, price_perm2 và thước trước sau bằng nhau; danh mục (diện tích căn danh bạ, thay S08 theo Hỏi-4 Cổng Phạm vi 02/12) lệch dải thì có thẻ ở /ops» khi hết timebox
 - Timebox: [đề xuất] 2026-12-10 (mốc Căn giá tốt theo vị trí và thông số trên Invest: tầng, diện tích suy ra, hướng, view, nội thất, ảnh)
