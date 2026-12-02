@@ -1,0 +1,87 @@
+schema_version: 1
+feature_slug: ops-khach-api
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/ops/api-clients/**, app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/src/lib/khoa-khach.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-1 tạo khách nội bộ đầu tiên» xanh: ô đếm trên trang 0 trước, 1 sau (đọc lại trang, cùng tiến trình); key khớp ^ohk_[A-Za-z0-9_-]{43}$; DB một khách internal, thoả thuận L0–L3 50000/20000, key_hash = bamKhoa của data-api/src/lib/khoa-khach.ts (đối chứng chéo khuôn app ↔ data-api: khuôn, băm, tiền tố trên 100 khoá); thông điệp ghim khi đỏ «PB16 tạo khách sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/ops/api-clients/**, app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-2 khoá hiện một lần» xanh: khoá thô không có trong HTML trang, đường đọc, ops_audit (mọi cột), console trong tiến trình; chỉ key_prefix hiện; không đường đọc nào có key_hash; đối chứng dương: khoá có đúng một lần ở thân trả về của create; thông điệp ghim khi đỏ «PB16 lộ khoá: <nơi>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/lib/ops-access.ts, app/src/app/ops/api-clients/**, app/src/app/api/v1/ops/api-clients/**, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-3 vai × hành động» xanh: 5 vai × 8 hành động = 40 ô khớp bảng viết tay (design §2.1); ô từ chối không đổi DB, không thêm ops_audit (đếm trước/sau); bearer OPS_API_TOKEN bị từ chối ở bảy hành động ghi; số ô assert = 40; thông điệp ghim khi đỏ «PB16 quyền sai: <vai> <hành động> <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-4 thu hồi và xoay» xanh: revoke ghi revoked_at, revoked_by = email admin; rotate trả khoá mới, thu hồi khoá cũ cùng giao dịch (lỗi cấy giữa hai câu → DB không đổi); traKhoa của data-api trả null cho khoá đã thu hồi; mỗi thao tác đúng một dòng ops_audit có mã khoá, key_prefix, không khoá thô; thông điệp ghim khi đỏ «PB16 thu hồi sai: <gì>» / «PB16 xoay sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-5 sửa thoả thuận» xanh: dòng cũ có valid_to, dòng mới {L0,L1} 1000/0, đúng một dòng hiệu lực, traKhoa của data-api đọc lớp mới, một dòng ops_audit api_client.agreement có trước/sau; bốn đầu vào sai → 400 có mã, DB và ops_audit không đổi; thông điệp ghim khi đỏ «PB16 thoả thuận sai: <ô>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/ops/api-clients/**, app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-6 lượt dùng và tắt khách» xanh: hàng khách hiện 12 / 50.000 lượt và 3 tin có liên hệ hôm nay giờ VN (dòng hôm qua 100 lượt không tính — đối chứng: dòng ấy có trong DB); disable → ô đang hoạt động 0, traKhoa null cho cả hai khoá; enable → 1; thông điệp ghim khi đỏ «PB16 lượt dùng sai: <gì>» / «PB16 tắt khách sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/src/app/ops/api-clients/**, app/src/app/api/v1/ops/api-clients/**, app/src/lib/khach-api*.ts, app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; ca «PB16-AC-7 kho chưa dựng» xanh: lược đồ không có bốn bảng → trang 200 có «Kho khách API chưa dựng ở đây», không nút ghi; route ghi 503 API_CLIENTS_NOT_SET_UP, không thêm ops_audit; thông điệp ghim khi đỏ «PB16 kho chưa dựng sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/app/ops/api-clients/**, app/src/components/ops/api-clients/**]
+    expected: "Ảnh chụp /ops/api-clients ở dev server (cổng riêng) với owner thử: rỗng (lời + nút «Thêm khách»), có khách (ô đếm, bảng, badge), Dialog thêm khách, Dialog khoá mới (khoá, nút Chép, «Khoá chỉ hiện lần này»), Sheet chi tiết, AlertDialog thu hồi; khổ 1440 và 390; đăng nhập admin: không nút thêm khách, cấp, xoay, sửa thoả thuận; màu token, badge mặc định cỡ"
+    evidence_required: [run_id, screenshot, observed, verified_at]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.ui_lint_rules
+    paths: [CONTEXT.md, app/src/app/ops/api-clients/**]
+    expected: "exit 0; route-slugs.test.mjs xanh với /ops/api-clients (api-clients có trong Slug URL của CONTEXT.md)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb16_be_mat
+    paths: [app/src/lib/api-surface.ts, app/src/app/api/v1/ops/api-clients/**]
+    expected: "exit 0; check-api-surface.mjs không lệch: /api/v1/ops/api-clients khai trong api-surface.ts"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9c
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.app
+    paths: [app/**]
+    expected: "exit 0; typecheck app và lint app xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9d
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb16_pha
+    paths: [app/src/**, app/tests/khach-api-ops.test.tsx, CONTEXT.md, _acceptance/ops-khach-api/probes/**]
+    expected: "exit 0; «pha: đủ 6 ô; cây nguồn không đổi»; goc xanh; lo-khoa-audit: AC-2 đỏ «PB16 lộ khoá: ops_audit»; admin-cap: AC-3 đỏ «PB16 quyền sai: admin issue_key 200»; xoay-hai-giao-dich: AC-4 đỏ «PB16 xoay sai»; dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bo-thuat-ngu: route-slugs đỏ gọi tên api-clients"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

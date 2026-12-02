@@ -1,0 +1,92 @@
+---
+schema_version: 1
+feature: Trang /ops/api-clients cho owner tạo khách API, cấp khoá (hiện đúng một lần), xoay, thu hồi khoá, sửa thoả thuận (lớp L0–L3, hai hạn mức) và xem lượt dùng hôm nay; admin xem và thu hồi; mọi thao tác ghi ops_audit (PB16)
+slug: ops-khach-api
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [ui, api]
+status: draft
+design_doc: docs/superpowers/specs/2026-12-02-ops-khach-api-design.md
+---
+
+# Acceptance Contract: ops-khach-api
+
+## Context
+
+Hàng PB16 của lộ trình (đợt quản lý khách API, ROADMAP §3 mục 65 câu 3, 4; mốc MSA hạn 09/12). Sau PB14 khoá chỉ tạo được bằng
+lệnh. Hàng này thêm trang Ops `/ops/api-clients` và route ghi `POST /api/v1/ops/api-clients` trên bốn bảng của PB13, khuôn khoá của
+PB14. Không migration mới; không áp cloud, không cấp khoá thật trên cloud (lời riêng của Mạnh). Phương án: design §2, đặc tả UX.
+
+## Criteria
+
+- AC-1: Given DB thử có 141 (bảng khách rỗng) và phiên owner, When mở `/ops/api-clients` rồi gọi `POST /api/v1/ops/api-clients`
+  `{action:"create", orgName, kind:"internal"}`, Then trước khi tạo ô «Khách API đang hoạt động» = 0, sau khi tạo = 1 (đọc lại trang,
+  không khởi động lại máy chủ); thân trả về có `key` đúng khuôn `^ohk_[A-Za-z0-9_-]{43}$`; DB có một khách `internal`, một thoả
+  thuận L0–L3 hạn mức 50.000 / 20.000, một khoá có `key_hash` = sha256 của `key` tính bằng `bamKhoa` của data-api (khuôn app và
+  data-api là một); thông điệp ghim «PB16 tạo khách sai: <gì>».
+- AC-2: Given khách vừa tạo, When đọc trang (HTML), gọi GET mọi đường đọc của trang, đọc `ops_audit`, log máy chủ trong lượt, Then
+  khoá thô không xuất hiện ở đâu ngoài đúng một thân trả về của lời gọi tạo; trang chỉ hiện `key_prefix`; không đường đọc nào trả
+  `key_hash`; đối chứng dương: chuỗi khoá có mặt đúng một lần trong thân trả về của `create`; thông điệp ghim «PB16 lộ khoá: <nơi>».
+- AC-3: Given ma trận vai {không đăng nhập, viewer, ops, admin, owner} × tám hành động {read, create, issue_key, rotate_key,
+  revoke_key, agreement, disable, enable} (40 ô, bảng kỳ vọng viết tay theo design §2.1), When gọi trang (read) và route (bảy
+  hành động ghi), Then mỗi ô khớp: không đăng nhập 401 / chuyển đăng nhập; viewer, ops 404 trang và 403 route; admin đọc, thu
+  hồi, tắt được, bốn hành động còn lại 403; owner cả tám; ô bị từ chối không ghi DB, không ghi `ops_audit`; bearer `OPS_API_TOKEN`
+  bị từ chối ở mọi hành động ghi; thông điệp ghim «PB16 quyền sai: <vai> <hành động> <mã>».
+- AC-4: Given khách có khoá, When admin gọi `revoke_key` rồi owner gọi `rotate_key` trên khoá còn lại, Then khoá thứ nhất có
+  `revoked_at`, `revoked_by` = email admin; xoay tạo khoá mới (trả một lần) và thu hồi khoá cũ trong CÙNG giao dịch (cắt lỗi giữa
+  hai câu → không câu nào còn lại); khoá đã thu hồi bị `traKhoa` của data-api (PB14) trả `null`; mỗi thao tác đúng một dòng
+  `ops_audit` (`api_client.revoke_key`, `api_client.rotate_key`) có mã khoá và `key_prefix`, không khoá thô; thông điệp ghim
+  «PB16 thu hồi sai: <gì>» / «PB16 xoay sai: <gì>».
+- AC-5: Given khách có thoả thuận L0–L3, When owner gọi `agreement` với lớp {L0, L1} và hạn mức 1.000 / 0, rồi gọi với đầu vào
+  sai (lớp rỗng, lớp «L4», hạn mức 0, khách không có), Then lần đúng: dòng cũ có `valid_to`, dòng mới hiệu lực đúng giá trị, đúng
+  một dòng hiệu lực; `traKhoa` của data-api đọc lớp mới; một dòng `ops_audit` `api_client.agreement` mang lớp và hạn mức trước/sau;
+  bốn lần sai trả 400 có mã, không đổi DB, không ghi audit; thông điệp ghim «PB16 thoả thuận sai: <ô>».
+- AC-6: Given khách có hai khoá và `api_usage_daily` hôm nay (giờ VN) có 7 + 5 lượt, 3 tin có liên hệ, cộng một dòng ngày hôm qua
+  (100 lượt), When owner mở trang, Then hàng của khách hiện lượt hôm nay 12 / trần 50.000 và tin có liên hệ 3 (dòng hôm qua không
+  tính); `disable` đưa ô «đang hoạt động» về 0 và `traKhoa` trả `null` cho mọi khoá của khách; `enable` (owner) đưa lại 1; thông
+  điệp ghim «PB16 lượt dùng sai: <gì>» / «PB16 tắt khách sai: <gì>».
+- AC-7: Given DB không có bốn bảng khách (cloud chưa áp 141), When owner mở trang và gọi route ghi, Then trang trả 200 với thông
+  báo «Kho khách API chưa dựng ở đây» và không nút ghi nào; route ghi trả 503 `API_CLIENTS_NOT_SET_UP`, không ghi `ops_audit`;
+  thông điệp ghim «PB16 kho chưa dựng sai: <gì>».
+- AC-8 (ui-observed): Given dev server với tài khoản owner thử và DB thử, When chụp màn `/ops/api-clients` ở các trạng thái rỗng,
+  có khách, Dialog thêm khách, Dialog khoá mới, Sheet chi tiết, AlertDialog thu hồi, khổ 1440 và 390, và đăng nhập admin, Then ảnh
+  cho thấy: rỗng có lời và nút «Thêm khách»; Dialog khoá mới có khoá, nút Chép, câu «Khoá chỉ hiện lần này»; admin không thấy nút
+  thêm khách, cấp, xoay, sửa thoả thuận; trang theo luật ReUI (token màu, badge mặc định cỡ, không kích thước tự đặt trên component).
+- AC-9: Given cây sau hàng, When chạy test slug route (`route-slugs.test.mjs`), bộ soát bề mặt API (`check-api-surface.mjs`),
+  typecheck app, và chạy phép đo trên bản chép tạm qua sáu ô phá — (goc) · (lo-khoa-audit) ghi khoá thô vào audit · (admin-cap)
+  hạ quyền `issue_key` xuống admin · (xoay-hai-giao-dich) thu hồi khoá cũ ngoài giao dịch cấp khoá mới · (dem-ca-hom-qua) lượt
+  dùng không lọc ngày · (bo-thuat-ngu) bỏ «Khách API» khỏi CONTEXT.md — Then ba lệnh xanh; goc xanh; lo-khoa-audit: AC-2 đỏ «PB16
+  lộ khoá: ops_audit»; admin-cap: AC-3 đỏ «PB16 quyền sai: admin issue_key 200»; xoay-hai-giao-dich: AC-4 đỏ «PB16 xoay sai»;
+  dem-ca-hom-qua: AC-6 đỏ «PB16 lượt dùng sai»; bo-thuat-ngu: test slug đỏ gọi tên `api-clients`.
+
+## Coverage
+
+- Bỏ quét hình thái: không gian liệt trọn ở design §3 — vai, hành động, trạng thái khách, khoá, thoả thuận, nơi chạy, đầu vào
+  sai (sổ: `bỏ coverage-scan`).
+- Trục A — tạo khách và ô đếm [AC-1]
+- Trục B — khoá hiện một lần [AC-2]
+- Trục C — vai × hành động 5 × 8 [AC-3]
+- Trục D — thu hồi, xoay [AC-4]
+- Trục E — thoả thuận và đầu vào sai [AC-5]
+- Trục F — lượt dùng, tắt/bật khách [AC-6]
+- Trục G — nơi chạy chưa dựng kho [AC-7]
+- Trục H — màn nhìn thấy [AC-8]
+- Trục I — từ vựng, slug, bề mặt API, chiều đỏ [AC-9]
+
+## Đường đo
+
+- «Ô Khách API đang hoạt động 0 → 1 không triển khai lại»: ca AC-1 trên DB thử; trên máy thu đo lại sau khi 141 áp (hồ sơ PB13).
+- «Thu hồi, xoay, sửa thoả thuận ghi ops_audit»: AC-4, AC-5.
+- «Admin xem và thu hồi, chỉ owner cấp và mở lớp»: ma trận AC-3.
+
+## Out of scope
+
+- Áp 141 lên Supabase, cấp khoá thật đầu tiên trên cloud — cần lời riêng của Mạnh.
+- Lịch sử lượt dùng nhiều ngày, biểu đồ — sau một tuần đo.
+- Gửi khoá cho khách (người làm ngoài hệ thống; không qua kênh điều phối hay issue).
+- Hạn mức tin có liên hệ khi trả tin (PB18) — trang chỉ hiện số đã ghi.
+- Cập nhật `docs/ROADMAP.md` §2, §4 — GS làm lúc gộp.
+
+## Notes
+
+- Nhánh `feat/ops-khach-api` cắt từ `feat/data-api-kiem-khoa-khach-tu-db` (PB14, chưa gộp) để dùng chung khuôn khoá.
