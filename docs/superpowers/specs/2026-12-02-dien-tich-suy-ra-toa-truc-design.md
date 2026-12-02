@@ -22,8 +22,20 @@ Tin thiếu m² theo mức gắn (view `offer_unit`, `offer_building`, trạng t
 
 Tin thiếu m² CÓ số phòng ngủ: 6.050/6.180; có số WC: 0 (cột `bathrooms` của tin thiếu m² trống hết).
 
-Thử nhóm «cùng chỗ × cùng số PN, ≥ 5 tin có số (gộp bán và thuê)»: bán 206 tin có nhóm ở chính mức của nó + 15 lên mức toà;
-thuê 869 + 77. Còn lại thiếu mẫu (bán 310, thuê 1.876) hay không gắn (bán 554, thuê 2.143).
+Theo luật §3 (mẫu mức X gồm cả tin gắn sâu hơn, ≥ 5 tin có số, gộp bán và thuê), tin thiếu m² nhận dải: bán 221 (trục 1 · toà
+89 · phân khu 131), thuê 946 (trục 1 · toà 496 · phân khu 449). Hôm nay không tin gắn toà nào lên được phân khu (tin gắn toà không
+mang phân khu). Còn lại thiếu mẫu (bán 310, thuê 1.876) hay không gắn (bán 554, thuê 2.143).
+
+Thử ngược đo trước thẻ (02/12, chỉ đọc; giấu từng số, dựng lại dải theo luật §3):
+
+| Loại · mức | Tin thử | p10–p90 trúng | p5–p95 | min–max | Rộng p10–p90 (trung vị) |
+|---|---:|---:|---:|---:|---:|
+| Bán · cả | 1.256 | 88 % | 91 % | 96 % | 5,0 m² |
+| Bán · trục / toà / phân khu | 249 / 798 / 209 | 91 / 89 / 85 % | 91 / 92 / 91 % | 93 / 97 / 94 % | 0,0 / 7,2 / 8,4 |
+| Thuê · cả | 211 | 82 % | 87 % | 92 % | 8,0 m² |
+| Thuê · toà / phân khu | 122 / 88 | 80 / 84 % | 87 / 89 % | 93 / 92 % | 7,6 / 8,3 |
+
+Số tròn môi giới hay ghi làm dải p10–p90 trúng cao hơn kỳ vọng lý thuyết của dữ liệu liên tục.
 
 ## Nguyên tắc (từ trang tri thức «Gắn tin S03 vào căn và diện tích suy ra», chốt 04/11)
 
@@ -45,7 +57,7 @@ co_so: "tin-rao", offer_id }`.
 Migration 154 (số GS cấp):
 - `ALTER TABLE field_assertions ADD COLUMN IF NOT EXISTS value_low text` — văn bản như `value` (cùng khuôn số).
 - Trigger mới `field_assertions_dai_154` BEFORE INSERT: `value_low` khác NULL chỉ khi `field='living_area'`, `evidence_tier=
-  'inferred'`, `method='e1_rule'`; là số dương và ≤ `value`. Trigger 113 (số m² dương ≤ 100.000) giữ cho `value`.
+  'inferred'`, `method='e1_rule'`; là số dương và `value_low::numeric ≤ value::numeric` (so theo SỐ, không theo chữ). Trigger 113 (số m² dương ≤ 100.000) giữ cho `value`.
 - Không đổi khoá duy nhất `(subject_key, field, value_key, method, rule_id)`: dải đổi thì rút dòng cũ trước khi chèn (mục 4).
 
 Vì sao một cột và không phải bảng riêng: phát biểu là nơi mọi giá trị máy tạo ra sống (ADR-0013 §6); GC3 đọc phát biểu như PL18.
@@ -63,7 +75,8 @@ ADR-0013 §9, `AssertedValueLow` khai ở §6) — không thêm dòng sổ mới
 
 - Tập suy: tin S03 sống, `property_type='apartment'`, `area_m2` NULL hay 0, có `bedrooms`, gắn `gan` ở trục (`offer_unit.muc` ∈
   {truc, can}), toà (`building_key` của `offer_unit` hay `offer_building`) hoặc phân khu (`offer_building.subzone_node_id`).
-- Tập mẫu: tin S03 sống, căn hộ, `area_m2` > 0, gắn cùng cách, cùng `bedrooms`; cùng `bathrooms` khi tin suy có WC (hôm nay 0
+- Tập mẫu của mức X (trục, toà, phân khu): MỌI tin S03 sống, căn hộ, `area_m2` > 0 thuộc X, kể cả tin gắn sâu hơn (tin gắn trục
+  thuộc toà của trục, tin gắn toà có phân khu thuộc phân khu ấy), cùng `bedrooms`; cùng `bathrooms` khi tin suy có WC (hôm nay 0
   tin). Gộp bán và thuê (Hỏi-3). Mẫu đếm theo tin, mỗi tin một số.
 - Mức: lấy mức sâu nhất của tin (trục → toà → phân khu) mà nhóm × PN có ≥ `n_min` mẫu (Hỏi-4, khuyến nghị 5); không đủ thì lên
   mức trên; hết mức thì không suy.
@@ -102,19 +115,21 @@ nạp vẫn xong — như hai bước ghép trước nó. Lệnh tay: `node pipe
 
 ### 8. Thử ngược (ngưỡng sống của ô cơ hội)
 
-`--thu-nguoc`: với mỗi tin có số thuộc một nhóm đủ mẫu, giấu số của nó (bỏ khỏi mẫu), dựng dải từ phần còn lại theo đúng luật mục
-3, kiểm số thật có nằm trong dải. In theo loại (bán, thuê) × mức: số tin thử, tỉ lệ trúng, độ rộng dải trung vị. Thoát 1 khi tỉ lệ
-trúng của bán hay thuê dưới ngưỡng (Hỏi-1, khuyến nghị 80 %). Chỉ đọc.
+`--thu-nguoc`: với mỗi tin có số, giấu số của nó (bỏ khỏi mẫu), chọn mức sâu nhất còn ≥ 5 mẫu sau khi giấu (không đủ thì lên mức,
+hết mức thì tin không vào tập thử — không tính trượt), dựng dải theo đúng luật mục 3, kiểm số thật có nằm trong dải. In theo loại
+(bán, thuê) × mức: số tin thử, tỉ lệ trúng, độ rộng dải trung vị. Thoát 1 khi tỉ lệ trúng của một loại, hay của một mức có ≥ 30
+tin thử, dưới ngưỡng (Hỏi-1, khuyến nghị 80 %). Chỉ đọc.
 
 ## Hỏi ở Cổng Phạm vi (chỉ người có)
 
-- Hỏi-1 — ngưỡng thử ngược: tỉ lệ số thật nằm trong dải ≥ 80 % cho bán và cho thuê, đo riêng. Lối khác 70 % (phủ rộng hơn, dải
-  hẹp sai nhiều hơn) hay 90 % (dải phải rộng ra).
-- Hỏi-2 — nhận dải mức phân khu (thống kê theo nhóm, họ Vùng, rule riêng `dtsr-phan-khu`)? Khuyến nghị có. Không nhận thì tin
-  chỉ gắn phân khu (bán 276, thuê 1.002) không có dải.
+- Hỏi-1 — cặp dải × ngưỡng: dải p10–p90 từ nhóm ≥ 5 tin có số, ngưỡng thử ngược ≥ 80 % cho từng loại và từng mức có ≥ 30 tin thử
+  (đo 02/12: bán 88 %, thuê 82 %). Lối khác: p5–p95 (91/87 %, rộng hơn ~1,4 m²) hay min–max (96/92 %, rộng ~9 m²).
+- Hỏi-2 — nhận dải mức phân khu (thống kê theo nhóm, rule `dtsr-phan-khu`)? Khuyến nghị có. Không nhận thì 131 tin bán, 449 tin
+  thuê mất dải.
 - Hỏi-3 — dải dựng từ tin có số của cả bán và thuê (diện tích căn không phụ thuộc loại tin; đo trúng riêng)? Khuyến nghị có. Lối
   khác: tách theo loại — ít mẫu hơn, nhất là bán.
-- Hỏi-4 — nhóm tối thiểu 5 tin có số, dải p10–p90? Lối khác: 3 tin và min–max (phủ nhiều tin hơn, dải kém tin cậy).
+- Hỏi-4 — đối chiếu lệch dùng diện tích căn danh bạ (S16 chủ yếu) thay cho S08 của lời hàng? Khuyến nghị có (S08 không có diện
+  tích theo toà × PN). Lối khác: hoãn đối chiếu tới khi S08 có diện tích theo căn — AC-7 ra ngoài phạm vi.
 
 ## Ngoài phạm vi
 

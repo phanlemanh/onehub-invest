@@ -5,7 +5,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.gc2_test
-    expected: "exit 0; ca GC2-AC-1/* trong cụm dùng một lần: cấy tin S03 căn hộ qua bảng bản ghi + phát biểu ghép trục/toà/phân khu thật của PL20/PL36 (câu ghi của pipeline, không viết tay dòng phát biểu đích); toà T có 7 tin 2PN có số [50, 52, 55, 56, 58, 60, 70] → tin thiếu m² 2PN ở T nhận đúng một phát biểu living_area inferred/e1_rule rule_id dtsr-toa, value_low = 51,2, value = 64,0 (percentile_cont 0,1/0,9 tính tay), evidence.living_area_source = Estimated, n = 7; trục S có 5 mẫu → dtsr-truc; trục 4 mẫu, toà đủ → lên dtsr-toa. Chiều đỏ: đổi luật chọn mức (lấy mức nông nhất) thì ca «trục 5 mẫu» đỏ nêu rule_id nhận được"
+    expected: "exit 0; ca GC2-AC-1/* trong cụm dùng một lần: cấy tin S03 căn hộ qua bảng bản ghi + phát biểu ghép trục/toà/phân khu thật của PL20/PL36 (câu ghi của pipeline, không viết tay dòng phát biểu đích); toà T có 7 tin 2PN có số [50, 52, 55, 56, 58, 60, 70] → tin thiếu m² 2PN ở T nhận đúng một phát biểu living_area inferred/e1_rule rule_id dtsr-toa, value_low = 51,2, value = 64,0 (percentile_cont 0,1/0,9 tính tay), evidence.living_area_source = Estimated, n = 7; trục S có 5 mẫu → dtsr-truc; trục 4 mẫu, toà đủ → lên dtsr-toa (mẫu toà gồm cả tin gắn trục của toà); toà 4 mẫu + phân khu 6 mẫu → dtsr-phan-khu. Chiều đỏ: mẫu chỉ lấy tin gắn đúng mức thì ca «toà lên phân khu» đỏ; đổi luật chọn mức (lấy mức nông nhất) thì ca «trục 5 mẫu» đỏ nêu rule_id nhận được"
     paths: [pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/lib/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/tests/dien-tich-suy-ra.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -20,21 +20,21 @@ evals:
     executor: script
     cmd: config:executors.script.gc2_that
     long_running: 30
-    expected: "exit 0; dien-tich-suy-ra-db.sh khong-doi: chép DB máy thu vào DB dùng một lần, áp 154, băm (md5 theo khoá) sale_offers.area_m2, price_perm2, offer_price_rank bỏ computed_at/run_id, project_area_band, offer_inferred_price_range, các cột sale_offer_records trừ field_provenance — trước và sau --write bằng nhau; in số phát biểu chèn theo mức; field_provenance của tin được suy chỉ thêm khoá living_area dạng goi_y. Chiều đỏ: --thu-pha ghi cận dưới vào area_m2 của một tin thì lệnh thoát 1 nêu «area_m2 lệch»"
+    expected: "exit 0; dien-tich-suy-ra-db.sh khong-doi: chép DB máy thu vào DB dùng một lần, áp 154, chạy --write rồi resolve_offer_fields cho mọi tin được suy, băm (md5 theo khoá) sale_offers.area_m2, price_perm2, offer_price_rank bỏ computed_at/run_id, project_area_band, offer_inferred_price_range, các cột sale_offer_records trừ field_provenance — trước và sau --write bằng nhau; in số phát biểu chèn theo mức; field_provenance của tin được suy chỉ thêm khoá living_area dạng goi_y. Chiều đỏ: --thu-pha (bộ phân xử của bản chép nhận lớp inferred cho living_area vào area_m2) thì lệnh thoát 1 nêu «area_m2 lệch»"
     paths: [pipeline/scripts/dien-tich-suy-ra-db.sh, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/lib/dien-tich-suy-ra.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: script
     cmd: config:executors.script.gc2_test
-    expected: "exit 0; ca GC2-AC-4/*: lượt hai trên dữ liệu không đổi chèn 0, rút 0; thêm một mẫu đổi p90 → dòng cũ rút với retract_reason «dtsr: dải đổi», dòng mới chèn; tin nhận area_m2 → rút «dtsr: tin có số»; tin rời gắn → rút «dtsr: hết nhóm»; sau mọi bước, mỗi post ≤ 1 phát biểu dtsr-* sống (đếm SQL độc lập). Chiều đỏ: bỏ bước rút thì ca «dải đổi» đỏ vì hai dòng sống"
+    expected: "exit 0; ca GC2-AC-4/*: lượt hai trên dữ liệu không đổi chèn 0, rút 0; thêm một mẫu đổi p90 → dòng cũ rút với retract_reason «dtsr: dải đổi», dòng mới chèn; tin nhận area_m2 → rút «dtsr: tin có số»; tin rời gắn → rút «dtsr: hết nhóm»; tin nghỉ → rút «dtsr: hết nhóm»; sau mọi bước, mỗi post ≤ 1 phát biểu dtsr-* sống (đếm SQL độc lập). Chiều đỏ: bỏ bước rút thì ca «dải đổi» đỏ vì hai dòng sống"
     paths: [pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/lib/dien-tich-suy-ra.mjs, pipeline/tests/dien-tich-suy-ra.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: script
     cmd: config:executors.script.gc2_test
-    expected: "exit 0; ca GC2-AC-5/*: cột value_low có; năm lời chèn sai (trường bedrooms, lớp fact, method e2_llm, value_low «abc», value_low 70 > value 60) mỗi lời bị từ chối với thông điệp ghim nêu luật, lời đúng được nhận (đối chứng dương); áp 154 lần hai không lỗi; áp tệp lùi db/migrations/lui/154 bỏ cột và trigger"
+    expected: "exit 0; ca GC2-AC-5/*: cột value_low có; năm lời chèn sai (trường bedrooms, lớp fact, method e2_llm, value_low «abc», value_low 70 > value 60, value_low 100 > value 64 — so theo số) mỗi lời bị từ chối với thông điệp ghim nêu luật, lời đúng được nhận (đối chứng dương: 95/105 và 9.5/12.0 — bắt so theo chữ); áp 154 lần hai không lỗi; áp tệp lùi db/migrations/lui/154 bỏ cột và trigger"
     paths: [db/migrations/154_*.sql, db/migrations/lui/154_*.sql, pipeline/tests/dien-tich-suy-ra.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -42,7 +42,7 @@ evals:
     executor: script
     cmd: config:executors.script.gc2_that
     long_running: 30
-    expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu in bảng loại × mức (số thử, tỉ lệ trúng, độ rộng trung vị) và thoát theo ngưỡng chốt ở Cổng Phạm vi; ca thuần GC2-AC-6/nguong trong gc2_test: dữ liệu cấy trúng 9/10 → thoát 0 ở ngưỡng 80 %, 7/10 → thoát 1 nêu loại dưới ngưỡng (hai chiều cùng fixture)"
+    expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu in bảng loại × mức (số thử, tỉ lệ trúng, độ rộng trung vị) và thoát theo ngưỡng chốt ở Cổng Phạm vi, phán theo loại và theo mỗi mức ≥ 30 tin thử, tin có nhóm dưới 5 sau khi giấu lên mức trên, hết mức thì không vào tập thử; ca thuần GC2-AC-6/nguong trong gc2_test: dữ liệu cấy trúng 9/10 → thoát 0 ở ngưỡng 80 %, 7/10 → thoát 1 nêu loại dưới ngưỡng (hai chiều cùng fixture)"
     paths: [pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/scripts/dien-tich-suy-ra-db.sh]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
