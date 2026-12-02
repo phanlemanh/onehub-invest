@@ -3,10 +3,10 @@ schema_version: 1
 slug: kiem-dinh-gop-trung
 feature: Mỗi tuần Haiku gom mù một mẫu bản chữ S03, kết quả so với khoá gom đang chạy; tỉ lệ gộp nhầm, tách nhầm kèm cận Wilson hiện trên Ops, cặp lệch lên thẻ duyệt
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-02T03:40:00Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -26,7 +26,12 @@ Vì sao: Audit 09–10/11 đã đo: gộp nhầm 25% [17–35%] ở tin nhiều 
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền PL34 và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền PL34 và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền PL34 và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)» khi hết timebox
-- Timebox: [đề xuất] 2026-12-10 (mốc Một căn là một dòng: bài đăng lại và đổi giá của cùng người bán không thành dòng mới trên Căn giá tốt)
+- Câu hỏi phép đo trả lời: đã đạt «Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách; nhãn ở kho riêng, kho chỉ giữ băm và số đếm) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền đã chốt ở Cổng Phạm vi và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)» chưa?
+- Kết quả nào là SỐNG: Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách; nhãn ở kho riêng, kho chỉ giữ băm và số đếm) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền đã chốt ở Cổng Phạm vi và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)
+- Kết quả nào là CHẾT: chưa đạt «Thước nền 120 nhãn audit 09–10/11 (80 tin nhiều bản chữ, 40 cặp tách; nhãn ở kho riêng, kho chỉ giữ băm và số đếm) cho ra lại số gộp nhầm, tách nhầm của audit; lượt tuần chạy trong trần tiền đã chốt ở Cổng Phạm vi và ghi sổ cuộc gọi; cặp lệch thành thẻ mang hai bản chữ; không ghi gì vào tin (luật 7)» khi hết timebox
+- Timebox: 2026-12-10 (mốc Một căn là một dòng: bài đăng lại và đổi giá của cùng người bán không thành dòng mới trên Căn giá tốt)
+
+## Quyết định Cổng Đáng
+
+Mạnh gõ ở phiên GS khoảng 03:40Z 02/12, GS chuyển nguyên văn: «Cổng Đáng: CG14 build · CG12 build · AC1 build vòng 1 · GC3 build · GT4 build».
+Ngưỡng trên là ngưỡng chốt, sửa theo lời Mạnh ở Cổng Phạm vi (Hỏi-1: nhãn ở kho riêng, kho chỉ giữ băm).
