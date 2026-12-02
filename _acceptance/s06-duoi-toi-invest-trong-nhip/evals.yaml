@@ -1,0 +1,90 @@
+schema_version: 1
+feature_slug: s06-duoi-toi-invest-trong-nhip
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.pl38_nho
+    expected: "exit 0; bảy ca viết trước, mỗi ca một assert tên PL38-AC-1/<ca>: hai ca được ghi, năm ca giữ nguyên từng cột. Chiều đỏ: bản sao bỏ điều kiện giá > 0 và bản sao bỏ vế «chưa có bản ghi» đều làm ít nhất một assert đỏ."
+    paths: [pipeline/transform-chotot.mjs, pipeline/tests/transform-chotot-phan-moi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.pl38_nho
+    expected: "exit 0; trong một giao dịch dùng SAVEPOINT: lượt nhỏ → chụp, quay lại, lượt đầy đủ → chụp, so từng cột của mọi tin trong tập (danh sách cột đọc từ information_schema, chỉ trừ cột thời điểm ghi khai tên) và mọi phát biểu sống; in số cột so và số tin so, cả hai > 0. Mười một ca của AC-2 có mặt. Chiều đỏ: bản sao bỏ bước ganSdtS06 ở lượt nhỏ, bản sao chỉ gán số trong tin của tập, và bản sao chỉ lọc theo tài khoản, đều lệch."
+    paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs, pipeline/tests/transform-chotot-phan-moi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.pl38_nho
+    expected: "exit 0; vân tay từng dòng tin ngoài tập và phát biểu của chúng bằng nhau trước và sau; bộ mồi có tin ngoài tập mang đường có số và tên nguồn (lượt đầy đủ sẽ sửa, lượt nhỏ phải để yên), và tin ngoài tập cùng tài khoản đổi số đúng như lượt đầy đủ. Chiều đỏ: bản sao rút đường toàn bảng làm ca đầu đỏ."
+    paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs, pipeline/tests/transform-chotot-phan-moi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.pl38_nho
+    expected: "exit 0; lượt hai: 0 dòng đổi ở hai bảng (so vân tay và xmin), in «0 tin», thoát 0."
+    paths: [pipeline/transform-chotot.mjs, pipeline/tests/transform-chotot-phan-moi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.pl38_nho
+    expected: "exit 0; 2.001 tin cấy: lượt một đúng 2.000 tin cũ nhất, lượt hai một tin, lượt ba 0."
+    paths: [pipeline/transform-chotot.mjs, pipeline/tests/transform-chotot-phan-moi.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pl38_tien_trinh
+    expected: "exit 0; hai tiến trình thật trên cụm dùng một lần: khoá đang bị giữ → lượt nhỏ in «nhường lượt đầy đủ», thoát 0, 0 dòng đổi; lượt đầy đủ gọi lúc lượt nhỏ giữ khoá thì chờ rồi xong, thoát 0; SIGKILL tiến trình giữ khoá → lượt kế lấy được khoá. Chiều đỏ: bản sao không xin khoá làm ca đầu đỏ."
+    paths: [pipeline/transform-chotot.mjs, pipeline/tests/transform-chotot-khoa.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.pl38_tien_trinh
+    expected: "exit 0; ba lỗi cấy (phân xử ném qua trigger, phiên khác giữ khoá dòng quá 10 giây, 51 ô tên nguồn): mỗi lỗi thoát khác 0, vân tay hai bảng không đổi, gỡ lỗi rồi chạy lại ghi đủ. Chiều đỏ: bản sao bỏ BEGIN làm ca phân xử đỏ."
+    paths: [pipeline/transform-chotot.mjs, pipeline/tests/transform-chotot-khoa.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pl38_that
+    long_running: 40
+    expected: "exit 0 trên bản chép DB máy thu ở M5 (bản chép dùng một lần): in số tin chờ trước (phải > 0; bằng 0 thì cấy lại bằng cách xoá bản ghi của 500 tin ngẫu nhiên có hạt giống, in rõ là cấy), số tin chờ sau mỗi lượt về 0, giây mỗi lượt ≤ 60; rồi chạy lượt đầy đủ trên cùng bản chép và so từng cột tin của tập: 0 lệch. Vân tay tin ngoài tập trước lượt đầy đủ không đổi trừ cột số của AC-3."
+    paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs, pipeline/scripts/pl38-that.sh, pipeline/scripts/so-luot-nho-s06.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pl38_day_du
+    expected: "exit 0; các ca test hiện có gọi runTransformChotot và ganSdtS06 xanh; ghi lại mọi câu SQL của lượt không cờ qua client bọc và so với bản main cùng bộ tin: cùng câu, cùng thứ tự (khoá ở main() không nằm trong thân nên không tính)."
+    paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs, pipeline/tests/transform-chotot-day-du.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.pl38_do
+    status: not-run
+    expected: "Chạy sau khi dòng gọi đã lên máy thu, chỉ đọc, dưới 5 giây: in số tin của lượt thu đuôi quá 15 phút chưa thành tin (= 0), số nền 859; ít nhất 20 tin đuôi thu sau mốc áp, đo cách lượt đầy đủ hơn 1 giờ, p90 thu → thành tin ≤ 10 phút; nhật ký có dòng lượt nhỏ trong khung. Không đủ mẫu thì thoát khác 0."
+    paths: [pipeline/scripts/do-s06-cho-thanh-tin.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.pl38_do_test
+    expected: "exit 0; lệnh đo trên bộ mồi: đếm đúng tin kẹt của lượt đuôi, không đếm tin dưới 15 phút, tin thiếu giá, tin của lượt quét đủ; 0 tin đuôi sau mốc, hay có lượt đầy đủ trong 1 giờ, thì thoát khác 0 kèm «chưa đủ mẫu»; phiên chỉ đọc. Chiều đỏ: bản sao bỏ mốc 15 phút đỏ."
+    paths: [pipeline/scripts/do-s06-cho-thanh-tin.mjs, pipeline/tests/do-s06-cho-thanh-tin.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    expected: "Bộ ca pipeline trên bản chép dữ liệu thật xanh. Eval trùng lệnh suite để lượt chấm khai trần."
+    paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
