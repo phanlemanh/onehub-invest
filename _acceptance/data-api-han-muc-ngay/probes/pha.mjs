@@ -23,7 +23,8 @@ const trangThai = () => execFileSync("git", ["-C", ROOT, "status", "--porcelain"
 const truoc = trangThai();
 const QT = "data-api/src/middleware/quota.ts";
 const CA_TEST = ["PB15-AC-1", "PB15-AC-2", "PB15-AC-3", "PB15-AC-4", "PB15-AC-5"];
-const DIEU_KIEN = [[QT, "SELECT $1, $3::date, 1 FROM khac WHERE khac.n < $4", "SELECT $1, $3::date, 1 FROM khac"], [QT, " WHERE t.calls + (SELECT n FROM khac) < $4\n", ""]];
+// Bỏ trần mà giữ tham số $4 trong câu (xoá hẳn $4 làm Postgres không suy được kiểu tham số → 503, ô đỏ sai lý do).
+const DIEU_KIEN = [[QT, "SELECT $1, $3::date, 1 FROM khac WHERE khac.n < $4", "SELECT $1, $3::date, 1 FROM khac WHERE khac.n < $4 + 1000000000"], [QT, " WHERE t.calls + (SELECT n FROM khac) < $4\n", " WHERE t.calls + (SELECT n FROM khac) < $4 + 1000000000\n"]];
 const KHOA = [QT, "    await c.query(\"SELECT pg_advisory_xact_lock(hashtextextended($1, 15))\", [clientId]);\n", ""];
 const DOC_GHI = `    const r0 = await c.query("SELECT coalesce(sum(u.calls),0)::int n FROM api_usage_daily u JOIN api_keys k ON k.id = u.key_id WHERE k.client_id = $1 AND u.day = $2::date", [clientId, ngay]);
     const n = Number(r0.rows[0].n);
