@@ -16,6 +16,8 @@ import { join } from "node:path";
 
 import pg from "pg";
 
+import { ASSERTION_FIELD as F } from "../lib/vocab.generated.mjs";
+
 const GOC = join(import.meta.dirname, "..", "..");
 const a = process.argv.slice(2);
 const banChep = a.includes("--ban-chep");
@@ -28,8 +30,8 @@ if (!/^oneinvest_suite_[a-z0-9_]+$/.test(TEN ?? "")) { console.error(`do-phu-dac
 const DX = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db"];
 const docker = (args, opts = {}) => execFileSync("docker", [...DX, ...args], { encoding: "utf8", maxBuffer: 1 << 26, ...opts });
 const URL = (db) => `postgres://oneinvest:oneinvest@localhost:5433/${db}`;
-const COT = ["direction_faces", "view", "furnished", "legal_status"];
-const NHAN = { direction_faces: "hướng", view: "view", furnished: "nội thất", legal_status: "pháp lý" };
+const COT = [F.direction_faces, F.view, F.furnished, F.legal_status];
+const NHAN = Object.fromEntries([[F.direction_faces, "hướng"], [F.view, "view"], [F.furnished, "nội thất"], [F.legal_status, "pháp lý"]]);
 
 function chonNguon() {
   if (process.env.HVN_NGUON) return process.env.HVN_NGUON;

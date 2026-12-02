@@ -286,7 +286,12 @@ test("SG-AC-3 sellers và sellersThieuNguoi: số có tin trực tiếp hiện, 
 /** View về bản SELECT * trước 070, trong lược đồ riêng; đúng cả khi public đã áp 070. */
 async function veTruoc070(c, sc) {
   await c.query(`DROP VIEW ${sc}.sale_offers CASCADE`);
-  await c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+  // Bốn cột bảng của 156 (CG12) ra đời sau 070 nên view trước 070 không có — liệt cột tường minh bỏ chúng (SELECT * kéo chúng vào
+  // và câu view tường minh của 070 báo «cannot drop columns from view»).
+  const { rows } = await c.query(`SELECT attname FROM pg_attribute WHERE attrelid = $1::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum`,
+    [`${sc}.sale_offer_records`]);
+  const cot = rows.map((r) => r.attname).filter((x) => !["direction_faces", "furnished", "legal_status", "view"].includes(x)).map((x) => `"${x}"`).join(", ");
+  await c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT ${cot} FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
 }
 
 const NAM_O = [

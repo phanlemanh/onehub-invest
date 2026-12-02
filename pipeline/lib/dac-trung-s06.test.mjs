@@ -75,7 +75,7 @@ test("HVN-AC-2 chiều đỏ: bản sao tráo mã hướng 6 ↔ 7 thì ô «că
     const goc = dirname(new URL(import.meta.url).pathname);
     for (const t of ["dac-trung-s06.mjs", "vocab.generated.mjs", "sdt-trong-chuoi.mjs"]) cpSync(join(goc, t), join(tam, t));
     const nguon = readFileSync(join(tam, "dac-trung-s06.mjs"), "utf8");
-    const pha = nguon.replace('6: "southeast", 7: "northwest"', '6: "northwest", 7: "southeast"');
+    const pha = nguon.replace("6: H.southeast, 7: H.northwest", "6: H.northwest, 7: H.southeast");
     assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy bảng mã hướng để phá — thước không chạm vật");
     writeFileSync(join(tam, "dac-trung-s06.mjs"), pha);
     const { docDacDiemS06: docPha } = await import(pathToFileURL(join(tam, "dac-trung-s06.mjs")).href);

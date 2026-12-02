@@ -38,7 +38,7 @@ import { fmtPhone, telHref } from "./ops/people";
 import { tenTin } from "./ten-tin";
 import { buildMediaImages, loadOfferMedia } from "./ops/review-media";
 import { docSourceNameEntries } from "./source-roles";
-import { KIND } from "./vocab.generated";
+import { ASSERTION_FIELD, KIND } from "./vocab.generated";
 
 export { NGHI_NGO_PCT, repostLabel };
 
@@ -485,7 +485,7 @@ export const SO_CAN_DU_AN = 300;
  * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
  */
 /** CG12: bốn cột đặc điểm của tin (migration 156) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
-const COT_DAC_DIEM = ["direction_faces", "furnished", "legal_status", "view"] as const;
+const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.legal_status, ASSERTION_FIELD.view] as const;
 const COT_DAC_DIEM_SQL = `, dd.direction_faces, dd.furnished, dd.legal_status, dd."view",`;
 
 const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,

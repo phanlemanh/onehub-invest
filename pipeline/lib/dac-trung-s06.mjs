@@ -1,7 +1,7 @@
 // dac-trung-s06.mjs — HD5: đọc đặc trưng nhà của một tin S06 (stg_chotot_ads) thành phát biểu trường. Hàm thuần.
 // Mỗi phần tử {field, value, rule_id}: rule_id = khoá nguồn đã đọc (căn cứ của phát biểu). Giá trị rác không thành phát
 // biểu: số ≤ 0, chữ rỗng, chữ ở trường số, mặt tiền/chiều dài > 200 m, số tầng > 100, WC > 50, toạ độ ngoài khung Việt Nam.
-import { ASSERTION_FIELD } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD, DIRECTION_FACES as H } from "./vocab.generated.mjs";
 import { chuaDaySo } from "./sdt-trong-chuoi.mjs";
 
 /** Khung toạ độ Việt Nam (gồm đảo): vĩ 8–24, kinh 102–110. */
@@ -93,7 +93,7 @@ export function docDacTrungS06(ad) {
 
 /** Mã hướng của S06 → trục direction_faces. */
 export const MA_HUONG_S06 = Object.freeze({
-  1: "east", 2: "west", 3: "south", 4: "north", 5: "northeast", 6: "southeast", 7: "northwest", 8: "southwest",
+  1: H.east, 2: H.west, 3: H.south, 4: H.north, 5: H.northeast, 6: H.southeast, 7: H.northwest, 8: H.southwest,
 });
 /** Mã nội thất của S06 → trục furnished (nhãn nguồn giữ ở evidence.nhan). */
 export const MA_NOI_THAT_S06 = Object.freeze({

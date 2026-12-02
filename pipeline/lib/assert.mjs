@@ -210,7 +210,7 @@ export async function co156(client) {
   const { rows } = await client.query(
     `SELECT coalesce(bool_or(pg_get_constraintdef(oid) LIKE '%legal_status%'), false) AS co FROM pg_constraint
       WHERE conname = 'field_assertions_field_chk'`);
-  return rows[0].co;
+  return rows?.[0]?.co === true; // client giả của test trả rỗng → coi như chưa áp
 }
 
 /**
