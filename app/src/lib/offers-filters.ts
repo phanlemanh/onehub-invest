@@ -117,7 +117,18 @@ export type PublicOffer = {
    * trên trang Invest (chỗ gọi có bảng hạng), không có trong API danh sách.
    */
   projectName?: string | null;
+  /**
+   * Tên đầy đủ của thị trường (tổ tiên `region_type = market` của khu tin) khi tin gắn dưới cấp thị trường (VT0); null khi tin gắn ở
+   * chính thị trường hay khu không có thị trường tổ tiên. Chỉ có trên trang Invest, không có trong API danh sách.
+   */
+  marketName?: string | null;
 };
+
+/** Nhãn ô chữ toà của tin (`block_raw`, RESO `BuildingName`) trên Trang tin — chữ người đăng viết, chưa đối chiếu Danh bạ (VT0). */
+export const OFFER_BLOCK_LABEL = "Toà · theo tin đăng";
+
+/** Tên thị trường dạng ngắn cho dòng vị trí của thẻ: bỏ tiền tố hành chính «Thành phố »/«Tỉnh ». */
+export const marketShortName = (name: string): string => name.replace(/^(Thành phố|Tỉnh)\s+/u, "");
 
 export type OfferWard = { id: string; name: string; n: number };
 
