@@ -24,7 +24,18 @@ Không lượt đêm nào đọc quy ước ở vòng này (GCQ2 mới đọc `v
 
 Điền sau lượt S4 trên M5: `bash pipeline/scripts/quy-uoc-nhom-db.sh do` trên bản chép `oneinvest_may_thu`, bản in ở
 `.acceptance-runs/quy-uoc-nhom-do-theo-nhom/do-may-thu.md` của lượt chấm. Chép ở đây: số thẻ đã duyệt, số thẻ 0 dự án bỏ bí danh toà,
-bảng (thẻ × trường × lớp), dòng cuối `o: dat=… duoi_nguong=… thieu_mau=…` — CHỜ lượt S4.
+bảng (thẻ × trường × lớp), dòng cuối `o: dat=… duoi_nguong=… thieu_mau=…`.
+
+Lượt S4 vòng 2 trên M5 (@7a701044d, E9, `evidence-report.md`; vòng 1 cùng số):
+
+| Số | Giá trị |
+|---|---|
+| thẻ địa chỉ đã duyệt (bằng đếm độc lập) | 43 |
+| thẻ 0 dự án, bỏ bí danh toà | 5 |
+| ô thẻ × trường (toà, giá, tầng) | 129 = `dat` 1 · `duoi_nguong` 2 · `thieu_mau` 126 |
+| hai lượt khai + đo | cùng số; năm bảng ngoài vùng không đổi |
+
+Bảng đủ từng thẻ × trường ở bản in `do-may-thu.md` của lượt chấm (M5).
 
 Số chạy thử là số trên NHÁP máy dựng; số thật sau bước áp là số trên tệp người đã duyệt, nên được phép khác. Lệch phải giải thích
 được bằng phần người sửa trong tệp; không giải thích được thì dừng và báo.

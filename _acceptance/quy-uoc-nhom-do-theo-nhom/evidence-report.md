@@ -240,6 +240,12 @@ human_signoff:
   lần tên ở chỗ này và thêm một lần ở chỗ khác thì bù nhau. Kiểm độc lập ở Analyst khép lỗ đó cho lượt này.
 - Không đo baseline trên merge-base (eval của vòng là tệp mới, chạy trên code cũ không phân biệt gì).
 - Mỗi lệnh chờ tải M5 ≤ 10 trước khi chạy; tải lúc bắt đầu ghi ở từng lệnh suite.
+- (P1 thêm, theo lời GS gỡ phụ thuộc PL18 — sổ quyết định) Trạng thái quy ước (E9: `dat=1 duoi_nguong=2 thieu_mau=126`) đo trên bộ
+  đọc `parser` TRƯỚC PL18. PL18 gộp thì bộ đọc đổi; quy ước đã bật không tự đổi, phải đo lại (`doQuyUoc`) mới bật hay tắt theo bộ đọc mới.
+- (P1 thêm) Ba chỗ lệch kế hoạch, đều đã ghi sổ ở S3: (1) `apQuyUoc` khớp toà theo TÊN chuẩn hoá, không theo `building_key` —
+  đổi tên sang UPI là việc của GCQ2; (2) mỗi thẻ một lát mẫu (`label-sample` theo thẻ), không gom nhiều thẻ một lát; (3) bộ rà ranh
+  giới không xét luật `ghi_bang_cam` trên tệp thước (tests/, *.test.mjs, *.itest.mjs, *-fixture.mjs) vì fixture phải chèn thẻ, nhãn
+  trong BEGIN … ROLLBACK.
 
 ## Ngoài hợp đồng
 
