@@ -1,0 +1,51 @@
+{"may":"M5 (bản chép DB máy thu, dữ liệu tới 2026-11-28)","luc":"2026-12-02","ket_qua":
+{
+    "nen": {
+        "toa": 1901,
+        "tong": 5785,
+        "vung": 1320
+    },
+    "anh_phu": {
+        "tin_co_anh": 2140,
+        "chua_toa_co_anh": 1291
+    },
+    "anh_sha": {
+        "sha_toa": 1106,
+        "sha_nhieu_tin": 171,
+        "sha_nhieu_toa": 4
+    },
+    "huong_tang": {
+        "floor_raw": {
+            "tin": 114,
+            "chua_toa": 59
+        },
+        "floor_band": {
+            "tin": 328,
+            "chua_toa": 233
+        },
+        "unit_number": {
+            "tin": 62,
+            "chua_toa": 30
+        }
+    },
+    "anh_ung_vien": {
+        "lech": 4,
+        "dung_mot_toa": 54,
+        "trung_bat_ky": 58
+    },
+    "anh_kiem_cheo": {
+        "dung": 264,
+        "mot_toa": 268,
+        "nhieu_toa": 9
+    },
+    "nguoi_ung_vien": {
+        "co_sdt": 2782,
+        "mot_toa": 337,
+        "nhieu_toa": 1715
+    },
+    "nguoi_kiem_cheo": {
+        "dung": 27,
+        "mot_toa": 80
+    }
+}
+}
