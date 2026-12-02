@@ -5,7 +5,8 @@
 //                 của lượt, áp 156, chạy transform S06 + S03 (gồm phân xử) trên DB của lượt rồi đo. Không cờ này: chỉ đo DB của lượt
 //                 có sẵn (--giu-db), chỉ đọc.
 //     --giu-db    tên DB của lượt (oneinvest_suite_*), giữ lại sau lệnh (E8 dựng màn trên nó). Vắng → oneinvest_suite_hvndo, xoá khi xong.
-//     --kiem      so ngưỡng: căn hộ bán S06 nội thất ≥ 50%, pháp lý ≥ 40%; mỗi trường của căn hộ bán S06 và tin bán S03 ≥ 20%; lệch ≠ 0 đỏ.
+//     --kiem      so ngưỡng: căn hộ bán S06 nội thất ≥ 50%, pháp lý ≥ 40%; mỗi trường của căn hộ bán S06 ≥ 20%; view, nội thất của
+//                 tin bán S03 ≥ 20% (hướng, pháp lý S03 chỉ in — giới hạn đã biết, lối (a) 02/12); lệch ≠ 0 đỏ.
 // Lệch = số tin có cột − số tin có ít nhất một phát biểu sống (lớp sự thật hay quan sát) của trường trên chủ thể của tin — câu đếm
 // độc lập với trigger chiếu cột. DB chung (nguồn chép) không bị ghi: băm field_assertions + sale_offer_records trước/sau phải bằng.
 // Không in tên nguồn thật, không in chữ bài.
@@ -103,7 +104,11 @@ async function main() {
   xet("căn hộ bán S06", canHoS06, "furnished", 50);
   xet("căn hộ bán S06", canHoS06, "legal_status", 40);
   for (const k of COT) xet("căn hộ bán S06", canHoS06, k, 20);
-  for (const k of COT) xet("tin bán S03", banS03, k, 20);
+  // Hướng và pháp lý của tin bán S03: giới hạn đã biết (Mạnh chọn lối (a) 02/12 — luật chữ không phủ được, vòng đọc bằng model
+  // là hàng riêng theo Hỏi-3). Vẫn in tỉ lệ, không xét ngưỡng.
+  const S03_GIOI_HAN = new Set([F.direction_faces, F.legal_status]);
+  for (const k of COT) if (!S03_GIOI_HAN.has(k)) xet("tin bán S03", banS03, k, 20);
+  for (const k of COT) if (S03_GIOI_HAN.has(k)) console.log(`HVN-AC-9 tin bán S03: ${NHAN[k]} ${f1(pct(banS03[k] ?? 0, banS03.y))}% — giới hạn đã biết, không xét ngưỡng`);
   for (const [d, ok] of dong) console.log(`${d}${ok ? "" : " — ĐỎ"}`);
   console.log(`lệch cột so phát biểu: ${lech}`);
   let ok = dong.every(([, x]) => x) && lech === 0;

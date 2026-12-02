@@ -63,7 +63,8 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
 - **AC-9** Given bản chép DB máy thu vào DB của riêng lượt, áp 156 rồi chạy transform S06 + S03 + phân xử trên bản chép, When
   chạy `pipeline/scripts/do-phu-dac-diem.mjs`, Then căn hộ bán S06 có nội thất ≥ 50% và pháp lý ≥ 40% số tin (ngưỡng ô cơ hội;
   pháp lý đếm mọi phát biểu đã có — từ chữ, và từ mã S06 khi Hỏi-1 đã có nhãn; không có lối «chưa đo»); mỗi trường (hướng,
-  view, nội thất, pháp lý) của căn hộ bán S06 và tin bán S03 in tỉ lệ, dưới 20% là đỏ (ngưỡng CHẾT); số theo nguồn × loại ×
+  view, nội thất, pháp lý) của căn hộ bán S06 và tin bán S03 in tỉ lệ, dưới 20% là đỏ (ngưỡng CHẾT) — trừ hướng và pháp lý của
+  tin bán S03: chỉ in tỉ lệ, không xét ngưỡng (Known limits, Mạnh chọn lối (a) 02/12); số theo nguồn × loại ×
   kind ở cột mới bằng câu đếm độc lập từ payload/chữ (lệch 0); hàm đếm phủ thật của `deals.ts` trên cùng DB cho từng tổ hợp
   kind × loại hình bằng số của lệnh đo (lệch 0); lệnh không ghi DB chung của máy thu.
 - **AC-10** Given `pipeline/mappings.yaml`, `CONTEXT.md` và `db/migrations/156_*.sql`, When người đọc, Then trục `legal_status`
@@ -95,6 +96,8 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
 
 - View, nội thất, pháp lý đọc bằng model (ba model được phép) — vòng sau nếu luật xác định phủ dưới ngưỡng (Hỏi-3; nếu Mạnh
   chọn model ngay thì AC-3 đổi thành đọc bằng model kèm audit và hợp đồng duyệt lại).
+- Hướng và pháp lý của tin bán S03 đạt ngưỡng 20%: luật chữ đo trên bản chép máy thu 02/12 chỉ phủ hướng 3,6%, pháp lý 13,0%.
+  Mạnh chọn lối (a) 02/12 («Đồng ý theo khuyến nghị»): vế này sang Known limits, đọc bằng model cho S03 là hàng riêng (Hỏi-3).
 - Hiện bốn thông số trên cổng Invest (thẻ tin, trang tin) — hàng khác của MS5c.
 - Chế độ lọc phía trình duyệt cũ `DealsGrid` (chỉ chạy khi thiếu bảng xếp hạng).
 - Áp DDL lên Supabase và áp 156 lên máy thu: việc của hồ sơ áp sau Cổng Bằng chứng (Hỏi-2), không phải AC.

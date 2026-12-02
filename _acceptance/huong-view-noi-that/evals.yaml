@@ -91,7 +91,7 @@ evals:
     cmd: config:executors.test.hvn_do
     layer: backend-effect
     paths: [pipeline/scripts/do-phu-dac-diem.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/156_*.sql, app/src/lib/deals.ts, app/tests/deals-dac-diem-that.test.tsx]
-    expected: "exit 0; dòng 'HVN-AC-9 căn hộ bán S06: nội thất <x>% ≥ 50' và 'pháp lý <y>% ≥ 40' (không có lối chưa đo); bốn dòng 'HVN-AC-9 <trường> <x>% ≥ 20' cho căn hộ bán S06 và bốn dòng cho tin bán S03 — dưới ngưỡng thì lệnh thoát 1; bảng nguồn × loại × kind với cột 'lệch' toàn 0; ca 'HVN-AC-9 số phủ bộ lọc thật' (tests/deals-dac-diem-that.test.tsx, hàm đếm phủ của deals.ts trên DB của lượt, mọi tổ hợp kind × loại hình) lệch 0; dòng cuối 'DB chung không đổi' (băm field_assertions của oneinvest_may_thu trước/sau bằng nhau); DB của lượt oneinvest_suite_hvndo giữ lại cho E8"
+    expected: "exit 0; dòng 'HVN-AC-9 căn hộ bán S06: nội thất <x>% ≥ 50' và 'pháp lý <y>% ≥ 40' (không có lối chưa đo); bốn dòng 'HVN-AC-9 <trường> <x>% ≥ 20' cho căn hộ bán S06, hai dòng (view, nội thất) cho tin bán S03 — dưới ngưỡng thì lệnh thoát 1; hai dòng 'HVN-AC-9 tin bán S03: hướng|pháp lý <x>% — giới hạn đã biết, không xét ngưỡng' (lối (a) Mạnh 02/12); bảng nguồn × loại × kind với cột 'lệch' toàn 0; ca 'HVN-AC-9 số phủ bộ lọc thật' (tests/deals-dac-diem-that.test.tsx, hàm đếm phủ của deals.ts trên DB của lượt, mọi tổ hợp kind × loại hình) lệch 0; dòng cuối 'DB chung không đổi' (băm field_assertions của oneinvest_may_thu trước/sau bằng nhau); DB của lượt oneinvest_suite_hvndo giữ lại cho E8"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E10
