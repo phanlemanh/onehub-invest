@@ -40,10 +40,13 @@ Một lượt tuần, chỉ đọc dữ liệu tin, ghi ba chỗ đã có sẵn:
      lệch một thẻ, mang hai bản chữ đã che SĐT và URL, kèm phía lệch (`luat-gop-model-tach` hoặc `model-gop-luat-tach`).
      Mỗi tuần tối đa 30 thẻ (Hỏi-3), ưu tiên cặp ở tin nhiều bài. Mã thẻ cố định nên chạy lại không thêm thẻ.
    - Không ghi gì vào `sale_offer_records`, `stg_*`, `silver_labels` (luật 7).
-5. **Thước nền** (`nen.ts` + `agent/tests/fixtures/gt4-nhan-nen.json`). Bộ nhãn audit gồm 80 tin và 40 cặp, CHỈ có nhãn và lý
-   do ngắn, không có chữ bài, SĐT hay tên. Chép từ `research-local/s03-gom-tin-audit-20261109/nhan-*.csv`, có băm ghim. Hàm
-   chấm đọc nhãn và phải ra lại đúng 20/80 = 25% [17–35%] và 6/40 = 15% [7–29%]. Thước nền chỉ chứng hàm đếm nhãn và
-   Wilson; nó không hiệu chuẩn bộ so luật–model (đo Haiku trên 120 nhãn người là hàng riêng).
+5. **Thước nền** (`nen.ts`, `agent/scripts/gt4-nhan-nen.ts`). Lời Mạnh 02/12 (Cổng Phạm vi, «sửa: Hỏi-1 = chỉ băm và số đếm vào
+   kho, nhãn giữ ở kho riêng»): hai tệp nhãn audit (80 tin, 40 cặp) ở lại `research-local/s03-gom-tin-audit-20261109/` của
+   checkout chính (gitignored, chỉ máy thu); kho chỉ có `agent/tests/fixtures/gt4-nhan-nen-bam.json` với băm sha256 và số đếm
+   từng nhãn. Thước đọc tệp riêng, kiểm băm, kiểm số đếm, rồi hàm đếm phải ra lại 20/80 = 25% [17–35%] và 6/40 = 15% [7–29%].
+   Tệp vắng (CI, M5) → BLOCKED có lý do, không đỏ. Phần chạy được ở CI: Wilson và hàm đếm trên bảng nhãn giả dựng từ số đếm.
+   Thước nền chỉ chứng hàm đếm nhãn và Wilson; nó không hiệu chuẩn bộ so luật–model (đo Haiku trên 120 nhãn người là hàng
+   riêng).
 6. **Lịch**: thêm một bước vào `pipeline/doc-gop-hang-ngay.sh`, chạy sau hai bước PL34 mỗi đêm. Bước này bỏ qua nếu tuần ISO
    trước đã có dòng, nên thực tế chỉ gọi model một lần mỗi tuần. Bước gom chỉ chạy khi hai bước PL34 thoát 0, 1 hay 3; không chạy khi 4, 5, 75. Bước gom hỏng chỉ in JOB WARN, không đổi mã thoát. Không cần plist mới.
 7. **Ops**:
@@ -88,8 +91,8 @@ một lời gọi vượt khung ngữ cảnh.
 
 ## Đã loại
 
-- **Bảng nhãn mới (migration)**: nhãn nền chỉ có 120 dòng, không chữ bài, và tệp có băm là đủ. Migration đẩy hàng lên T3 mà
-  không thêm phép đo nào (Hỏi-1).
+- **Bảng nhãn mới (migration)**: migration đẩy hàng lên T3 mà không thêm phép đo nào.
+- **Chép nhãn vào kho công khai**: Mạnh chọn 02/12 giữ nhãn ở kho riêng, kho chỉ băm và số đếm.
 - **Gửi khoá luật cho model**: không còn mù, thước tự xác nhận luật.
 - **Opus, Sonnet trên đường ống**: trái quyết 10/11.
 - **Gom mù toàn bộ tuần**: mẫu 12 người đã đủ để có cận ±10 điểm; gom toàn bộ thì tiền tăng gấp chục lần.

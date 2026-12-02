@@ -20,15 +20,17 @@ và không ghi gì vào tin (luật 7). Phương án: design doc.
 
 ## Criteria
 
-### AC-1 — Thước nền tái lập số audit
-Given tệp `agent/tests/fixtures/gt4-nhan-nen.json` (80 nhãn tin, 40 nhãn cặp của audit 09–10/11, chỉ nhãn và lý do ngắn —
-không chữ bài, không SĐT) có băm sha256 ghim trong `_acceptance/kiem-dinh-gop-trung/evidence/nhan-nen-bam.json`,
-When gọi hàm chấm nền,
-Then ra gộp nhầm 20/80 = 25% cận [17, 35] và tách nhầm 6/40 = 15% cận [7, 29] (làm tròn phần trăm như audit); hàm `wilson`
-bản TS và bản `pipeline/lib/do-hang-ngay.mjs` cho cùng cận trên ma trận viết trước (k, n) gồm (0, 0), (0, 5), (5, 5),
-(20, 80), (6, 40), (1, 200). Đổi một nhãn trong bản chép của tệp → số lệch và thông điệp gọi tên ô; băm lệch → thoát 2 gọi
-tên tệp. AC-1 chỉ chứng hàm đếm nhãn và hàm Wilson dùng chung với Ops; nó không hiệu chuẩn bộ so luật–model của lượt
-tuần (mẫu số khác: 40 cặp nền so với tin trong mẫu tuần) — bộ so được ghim bằng ma trận của AC-5.
+### AC-1 — Thước nền tái lập số audit, nhãn ở kho riêng
+Given hai tệp nhãn audit 09–10/11 (80 nhãn tin, 40 nhãn cặp) nằm NGOÀI kho, ở
+`research-local/s03-gom-tin-audit-20261109/` của checkout chính (gitignored, chỉ máy thu), và trong kho CHỈ có tệp
+`agent/tests/fixtures/gt4-nhan-nen-bam.json` ghi băm sha256 và số đếm từng nhãn của hai tệp (không chữ, không lý do),
+When chạy thước nền,
+Then băm khớp; số đếm từng nhãn khớp tệp băm; hàm đếm ra gộp nhầm 20/80 = 25% cận [17, 35] và tách nhầm 6/40 = 15% cận
+[7, 29] (làm tròn phần trăm như audit). Tệp nhãn vắng → thoát 2, dòng «BLOCKED thiếu nhãn riêng <đường>» (không phải đỏ);
+băm lệch → thoát 1 «BAM LECH <tệp>»; đếm lệch → thoát 1 gọi tên nhãn. Hàm đếm và `wilson` bản TS khớp bản
+`pipeline/lib/do-hang-ngay.mjs` trên ma trận viết trước (k, n) gồm (0, 0), (0, 5), (5, 5), (20, 80), (6, 40), (1, 200), chạy
+được ở CI không cần tệp riêng. AC-1 chỉ chứng hàm đếm nhãn và Wilson; nó không hiệu chuẩn bộ so luật–model của lượt tuần
+(mẫu số khác) — bộ so được ghim bằng ma trận của AC-5.
 
 ### AC-2 — Mẫu tuần phân tầng, tái lập
 Given bài S03 giả của một tuần ISO gồm người gửi ở ba tầng (nặng ≥30, vừa 10–29, nhẹ 3–9 bản chữ), bài thiếu người gửi, bài
@@ -119,7 +121,8 @@ Trục (quét không gian trong lúc thiết kế; số trong bảng phủ ca c�
 
 ## Đường đo
 
-- Ngưỡng «thước nền cho ra lại số audit»: AC-1 (hàm đếm nhãn + Wilson trên tệp nhãn có băm). Giới hạn: không hiệu chuẩn
+- Ngưỡng «thước nền cho ra lại số audit»: AC-1 (hàm đếm nhãn + Wilson trên tệp nhãn riêng, kho chỉ giữ băm và số đếm —
+  lời Mạnh 02/12). Giới hạn: không hiệu chuẩn
   bộ so tuần trên nhãn người — đo Haiku trên 120 nhãn là hàng riêng (Out of scope).
 - «Lượt tuần chạy trong trần tiền và ghi sổ cuộc gọi»: AC-3, AC-4 (dòng `ai_calls` `gom-mu-s03`). Lộ trình ghi «trong trần
   tiền PL34»; thiết kế đề xuất trần tuần riêng (Hỏi-2) — người chọn ở Cổng Phạm vi.

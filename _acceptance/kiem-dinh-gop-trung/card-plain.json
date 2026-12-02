@@ -1,7 +1,7 @@
 {
   "feature_plain": "Mỗi tuần máy cho Haiku tự gom một mẫu bài S03 mà không thấy luật, so với cách luật đang gom, rồi báo trên Ops tỉ lệ gộp nhầm và tách nhầm kèm khoảng tin cậy; cặp nào hai bên lệch thành thẻ cho người duyệt. Tin rao không bị đổi gì.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ giữ bộ nhãn tay của audit 09–10/11 (chỉ nhãn, không chữ bài) và tính lại đúng số cũ: gộp nhầm 25%, tách nhầm 15%."},
+    {"id": "AC-1", "p": "Sẽ để bộ nhãn tay của audit 09–10/11 ở kho riêng trên máy thu, kho công khai chỉ giữ mã băm và số đếm; thước kiểm băm rồi tính lại đúng số cũ: gộp nhầm 25%, tách nhầm 15%."},
     {"id": "AC-2", "p": "Sẽ chọn mẫu mỗi tuần như audit: 4 người đăng ở mỗi mức (nhiều, vừa, ít bài), tối đa 30 bản chữ mỗi người, chỉ bài đã thành tin; chạy lại cùng tuần ra cùng mẫu."},
     {"id": "AC-3", "p": "Sẽ gửi Haiku chỉ chữ bài với mã giả, không kèm mã tin hay cách luật gom; mỗi lời gọi ghi vào sổ gọi model."},
     {"id": "AC-4", "p": "Sẽ dừng khi tiền của tuần chạm trần, tính cả những đêm chạy lại sau lượt hỏng."},
