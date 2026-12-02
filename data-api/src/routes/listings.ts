@@ -7,6 +7,7 @@ import { LISTING_KEY_NAMES, loaiHinh } from "../contract/listing.js";
 import { SOURCE_HIDDEN } from "../contract/vocab.generated.js";
 import { kiemNguonAn, LOI_NGUON_AN } from "../lib/nguon-an.js";
 import { khoaNoi, soAnh, type AnhTin } from "../lib/anh-kho-rieng.js";
+import { ganLienHe } from "../lib/lien-he.js";
 
 /**
  * /v1/listings — Listing (tin rao) theo RESO DD 2.1 (PB2, `_acceptance/data-api-hop-dong-reso-dd-2-1`): MỘT tài nguyên có
@@ -292,7 +293,9 @@ r.get("/", async (c) => {
         LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params,
     );
-    return c.json({ data: await dungTrang(rows), meta: { total: rows.length, limit, offset } });
+    const data = await dungTrang(rows);
+    await ganLienHe(c, rows, data, NGUON_HIEN);
+    return c.json({ data, meta: { total: rows.length, limit, offset } });
   }
 
   params.push(limit, offset);
@@ -304,7 +307,10 @@ r.get("/", async (c) => {
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );
-  return c.json({ data: await dungTrang(rows), meta: { total: rows.length, limit, offset } });
+  const data = await dungTrang(rows);
+  // PB18: khối liên hệ người bán cho khoá L3, trong hạn mức tin có liên hệ (vượt hay lỗi → tin vẫn trả, không khối).
+  await ganLienHe(c, rows, data, NGUON_HIEN);
+  return c.json({ data, meta: { total: rows.length, limit, offset } });
 });
 
 r.get("/:listingKey", async (c) => {
@@ -317,7 +323,9 @@ r.get("/:listingKey", async (c) => {
     [secret, key],
   );
   if (!rows[0]) return loi(c, 404, "NOT_FOUND", "Listing not found");
-  return c.json({ data: (await dungTrang(rows))[0] });
+  const data = await dungTrang(rows);
+  await ganLienHe(c, rows, data, NGUON_HIEN);
+  return c.json({ data: data[0] });
 });
 
   return r;

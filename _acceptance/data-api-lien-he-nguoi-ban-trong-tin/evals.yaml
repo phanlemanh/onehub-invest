@@ -20,7 +20,7 @@ evals:
     executor: test
     cmd: config:executors.test.pb18
     paths: [data-api/src/**, data-api/test/lien-he-nguoi-ban.test.ts]
-    expected: "exit 0; ca «PB18-AC-3 hạn mức tin có liên hệ» xanh: trần 3, trang 5 → 3 tin đầu có khối, 2 không, 5 tin 200; lần hai 0 khối; contact_listings 3; đồng thời hai lời (trần 4) và hai khoá một khách (trần 4) → tổng khối 4, contact_listings 4; header X-Contact-Limit/Remaining đúng; thông điệp ghim khi đỏ «PB18 hạn mức liên hệ sai: <ca> <số khối> <contact_listings>»"
+    expected: "exit 0; ca «PB18-AC-3 hạn mức tin có liên hệ» xanh: trần 3, trang 5 → 3 tin đầu có khối, 2 không, 5 tin 200; lần hai 0 khối; contact_listings 3; chi tiết trần 2 → lần 3 không khối, 200, contact_listings 2; trần 0 và trần hạ 5 → 2 khi đã dùng 3 → 0 khối, contact_listings không đổi, Remaining 0; đồng thời hai lời một khách (trần 4, pg_sleep trong vùng giành) → tổng khối 4; hai khoá một khách theo Hỏi-1 (khuyến nghị: tổng 4); header X-Contact-Limit/Remaining đúng; thông điệp ghim khi đỏ «PB18 hạn mức liên hệ sai: <ca> <số khối> <contact_listings>»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -41,14 +41,14 @@ evals:
     executor: test
     cmd: config:executors.test.pb18
     paths: [data-api/src/**, data-api/test/lien-he-nguoi-ban.test.ts]
-    expected: "exit 0; ca «PB18-AC-6 lỗi đếm thì không lộ» xanh: trigger hỏng mọi câu đổi contact_listings — hai đường 200 đủ tin, 0 khối, calls vẫn tăng, thân không chữ lỗi pg; gỡ trigger → có khối (đối chứng); thông điệp ghim khi đỏ «PB18 lỗi đếm mà lộ liên hệ: <đường>»"
+    expected: "exit 0; ca «PB18-AC-6 lỗi đếm thì không lộ» xanh: trigger hỏng mọi câu đổi contact_listings — hai đường 200 đủ tin, 0 khối, calls vẫn tăng, thân không chữ lỗi pg, không header X-Contact-Remaining; gỡ trigger → có khối (đối chứng); thông điệp ghim khi đỏ «PB18 lỗi đếm mà lộ liên hệ: <đường>»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: test
     cmd: config:executors.test.pb18
     paths: [data-api/src/contract/**, data-api/src/app.ts, pipeline/mappings.yaml, data-api/README.md, data-api/test/lien-he-nguoi-ban.test.ts]
-    expected: "exit 0; ca «PB18-AC-7 hợp đồng» xanh: LISTING_KEYS có listAgent (Property, ListAgent, object); LIST_AGENT_KEYS = memberFullName, memberPreferredPhone, phoneBasis; /openapi.json Listing.listAgent → ListAgent ba thuộc tính; mappings.yaml api_extensions.listing có phoneBasis đủ sáu điều kiện; README mục Listing có listAgent; thông điệp ghim khi đỏ «PB18 hợp đồng thiếu: <nơi>»"
+    expected: "exit 0; ca «PB18-AC-7 hợp đồng» xanh: LISTING_KEYS không đổi; LISTING_OPTIONAL_KEYS có listAgent (Property, ListAgent, object); LIST_AGENT_KEYS = memberFullName, memberPreferredPhone, phoneBasis; /openapi.json Listing.properties.listAgent có ba thuộc tính, listAgent không trong required; mappings.yaml api_extensions.listing có phoneBasis đủ sáu điều kiện; README mục Listing có listAgent; thông điệp ghim khi đỏ «PB18 hợp đồng thiếu: <nơi>»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -76,5 +76,5 @@ evals:
     executor: script
     cmd: config:executors.script.pb18_pha
     paths: [data-api/src/**, data-api/test/**, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/**]
-    expected: "exit 0; «pha: đủ 7 ô; cây nguồn không đổi»; goc xanh; bo-l3: AC-2 đỏ «PB18 lộ liên hệ khi thiếu L3»; bo-tran: AC-3 đỏ «PB18 hạn mức liên hệ sai»; doc-sao: AC-5 đỏ «PB18 lộ trường cấm»; s02-lot: AC-5 đỏ «PB18 lộ trường cấm»; sai-can-cu: AC-4 đỏ «PB18 phoneBasis sai: linked»; khong-khoa-khach: AC-3 đỏ «PB18 hạn mức liên hệ sai: hai-khoa»"
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi»; goc xanh; bo-l3: AC-2 đỏ «PB18 lộ liên hệ khi thiếu L3»; bo-tran: AC-3 đỏ «PB18 hạn mức liên hệ sai»; doc-sao: AC-5 đỏ «PB18 lộ trường cấm»; s02-lot: AC-5 đỏ «PB18 lộ trường cấm»; sai-can-cu: AC-4 đỏ «PB18 phoneBasis sai: linked»; khong-khoa-khach: AC-3 đỏ «PB18 hạn mức liên hệ sai: dong-thoi»; bo-tran-chi-tiet: AC-3 đỏ «PB18 hạn mức liên hệ sai: chi-tiet»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

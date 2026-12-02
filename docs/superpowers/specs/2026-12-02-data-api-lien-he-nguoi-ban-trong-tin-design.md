@@ -46,9 +46,21 @@ RESO DD 2.1: `Property.ListAgent` là đường dẫn sang resource `Member`. Kh
   PB15: giao dịch giữ `pg_advisory_xact_lock(hashtextextended('lh:' || client_id, 15))`, rồi giành `n = min(số tin có liên hệ trong
   trang, trần − đã dùng)` bằng một câu `INSERT … ON CONFLICT (key_id, day) DO UPDATE SET contact_listings = t.contact_listings + n`.
 - `n` tin đầu theo thứ tự trang nhận khối, phần còn lại không. Vượt trần → tin vẫn trả 200, không khối (mục 65 câu 8).
-- Câu giành lỗi → trang trả bình thường, không khối nào (đóng ở phía liên hệ: không lộ số khi không đếm được), một dòng log không
-  mang số hay tên.
 - Header `X-Contact-Limit`, `X-Contact-Remaining` trên lời gọi có L3.
+
+### 2.3b Hỏi-1 — hạn mức tin có liên hệ đếm theo khách hay theo khoá? (chỉ người có)
+
+AGENTS.md luật 6 (tóm lời 28/11) ghi «hạn mức tin có liên hệ mỗi ngày theo khoá»; ROADMAP §3 mục 65 câu 8 ghi «nội bộ 20.000 tin/ngày,
+đối tác 2.000 tin/ngày» và PB13 đặt cột `daily_contact_quota` ở thoả thuận của khách. Khuyến nghị: **theo khách** — cùng đơn vị với
+hạn mức lượt gọi (PB15), xin thêm khoá không nhân được trần, owner sửa một chỗ. Lối khác: **theo khoá** — mỗi khoá nhận trọn
+`daily_contact_quota` của thoả thuận; đơn giản hơn (không cần khoá tư vấn), giá là khách có N khoá lấy được N lần số tin có liên
+hệ. AC-3 đo theo lối chọn: theo khách → hai khoá một khách tổng 4; theo khoá → mỗi khoá 4.
+
+### 2.3c Đếm lỗi
+
+Câu giành lỗi → trang vẫn trả đủ tin, không khối nào, không header `X-Contact-Remaining` (chỉ `X-Contact-Limit`). Lối mở (trả khối
+khi không đếm được) bỏ trần đúng lúc không ai đếm, trái rào mục 65; lối 503 chặn cả dữ liệu L2 khách vẫn được hưởng vì lỗi riêng
+của L3.
 
 ### 2.4 Không làm
 
@@ -65,7 +77,8 @@ E.164); S03 10.656 tin, 10.583 có tên, 8.181 có số (2.161 ghép); S05 30 ti
 | Lớp của khoá | có L3 · thiếu L3 · không khoá (mở) | 3 | khách API |
 | Nguồn tin | S06 · S03 · S05 · S01 (thuê ngắn hạn) · S02/S08 (không hiển thị) | 5 | khách API |
 | Liên hệ của tin | tên + số đăng · tên + số ghép · chỉ tên · không gì · số lệch E.164 | 5 | khách API |
-| Hạn mức | dưới trần · trang vắt qua trần · đã chạm trần · hai lời gọi đồng thời · hai khoá một khách | 5 | Ops (PB16), khách |
+| Hạn mức | dưới trần · trang vắt qua trần · đã chạm trần · hai lời gọi đồng thời · hai khoá một khách (Hỏi-1) · đường chi tiết vượt trần | 6 | Ops (PB16), khách |
+| Trạng thái trần | có trần · rỗng (không thoả thuận) · 0 · trần < số đã dùng (hạ giữa ngày) | 4 | Ops (PB16) |
 | Đường | `/v1/listings` · `/v1/listings/:listingKey` | 2 | khách API |
 | Cột cấm cấy vào bảng | ngày sinh · giới tính · mã Zalo | 3 | rào mục 65 |
 | Kho đếm | đủ · câu giành lỗi | 2 | vận hành |
