@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1e42a5c3dd50ed3196a1ae72bc86a4115873e239
+verified_commit: 3c65e1384c13f224d0cdd37116b2c747fbb55508
 human_signoff:
 ---
 
@@ -171,3 +171,7 @@ none — every multi-run eval is uniform
 
 Round 1: chi tiết không có trong dữ liệu round này, xem run-log.jsonl.
 Round 2: E1-E8 xanh, toàn bộ lệnh suite xanh. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-02, do lấy main sau VT1 (eede2d776) vào nhánh API1, đầu 3c65e138
+run_id: repin-20261202T075941Z-41457
+sha: 3c65e1384c13f224d0cdd37116b2c747fbb55508 · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
