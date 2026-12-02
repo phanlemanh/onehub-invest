@@ -1,0 +1,43 @@
+{
+  "feature_plain": "Mỗi nhóm S03 có một bản quy ước viết của riêng nhóm (gọi toà tắt thế nào, giá số trơn là tỷ hay triệu, che tầng ra sao, bài nào bỏ qua). Máy chạy thử quy ước trên các bài người đã gắn nhãn mà không đổi dữ liệu, báo đúng sai theo từng nhóm, và chỉ bật từng phần đạt ngưỡng; sửa quy ước thì phải đo lại mới bật.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ kiểm tệp quy ước trước khi nạp: thẻ nhóm chưa duyệt, toà không thuộc dự án của nhóm, đơn vị giá hay dải tầng lạ, mẫu ngoại lệ hỏng, nhóm khai hai lần, nhóm chưa có dự án mà khai toà — mỗi lỗi gọi tên chỗ sai và không ghi gì."},
+    {"id": "AC-2", "p": "Sẽ nạp quy ước có phiên bản: nạp lại y nguyên không sinh gì mới, đổi thứ tự không sinh phiên bản, sửa một nhóm thì chỉ nhóm đó lên phiên bản mới và bản cũ vẫn giữ trong lịch sử."},
+    {"id": "AC-3", "p": "Sẽ áp quy ước lên một bài đúng chín ca viết trước: toà gọi tắt, toà viết khác, giá số trơn bài bán và bài thuê, giá đã có đơn vị, che tầng, bài ngoại lệ, quy ước rỗng, và bài chữ đã nêu toà khác (theo lựa chọn ở Hỏi-3)."},
+    {"id": "AC-4", "p": "Sẽ chạy thử trên bài có nhãn người và in số đúng sai theo nhóm × trường × ba lớp bài (bộ đọc đã đọc được, chữ có mà bộ đọc không hiểu, chữ không nêu), không đổi tin, phát biểu, nhãn hay thẻ nhóm."},
+    {"id": "AC-5", "p": "Sẽ bật từng (nhóm × trường) chỉ khi đạt ngưỡng chốt ở Hỏi-2, và không bao giờ bật khi quy ước làm sai một bài mà bộ đọc vốn đọc đúng; nhóm ít bài thì ghi «thiếu mẫu» kèm số bài còn cần."},
+    {"id": "AC-6", "p": "Sẽ tắt mọi trường của nhóm ngay khi có phiên bản mới, và kết quả đo của bản cũ không được tính cho bản mới."},
+    {"id": "AC-7", "p": "Sẽ dựng nháp quy ước từ bài của nhóm và danh bạ toà, ghi ra thư mục riêng ngoài kho để người duyệt; và rút thêm bài của nhóm thiếu mẫu vào một lát gắn nhãn."},
+    {"id": "AC-9", "p": "Sẽ đo trên bản chép dữ liệu thật ở máy M5: nháp cho mọi nhóm có thẻ đã duyệt, đo hai lần cùng số, dữ liệu không đổi, và in số phần đạt, dưới ngưỡng, thiếu mẫu."}
+  ],
+  "wont_do": [
+    {"id": "AC-8", "p": "Sẽ KHÔNG thêm câu ghi nào vào tin, phát biểu, nhãn, thẻ nhóm, không đổi bước nạp tin hay đường lên cloud, không để tên nguồn thật vào kho; máy rà và đỏ nếu bị chạm."},
+    {"id": "OOS-1", "p": "Chưa ghi giá trị suy ra từ quy ước vào tin — việc của GCQ2."},
+    {"id": "OOS-2", "p": "Chưa có màn xem, sửa quy ước trên Ops — việc của ON20."},
+    {"id": "OOS-3", "p": "Không làm lại dự án, phường, phân khu, bán hay thuê của nhóm — thẻ địa chỉ nhóm đã lo."},
+    {"id": "OOS-4", "p": "Chưa dùng model gợi ý bí danh; nháp chỉ đếm từ bài và danh bạ."},
+    {"id": "OOS-5", "p": "Chưa làm mã căn theo nhóm và suy tầng từ mã căn."},
+    {"id": "OOS-6", "p": "Áp lên dữ liệu máy thu chỉ làm sau khi gộp, theo lời áp ở Cổng Bằng chứng."}
+  ],
+  "scope_plain": "Những phần cố ý để sau, mỗi phần có hàng riêng:",
+  "coverage_plain": [
+    {"i": 0, "p": "Không gian ca quét theo bảng trục, số trong ô đếm từ dữ liệu máy thu ngày 01/12."},
+    {"i": 2, "p": "Tệp quy ước: hợp lệ và bảy lớp sai — AC-1, mỗi lớp một ca, lỗi gọi đúng chỗ."},
+    {"i": 3, "p": "Phiên bản: nạp đầu, nạp y nguyên, đổi thứ tự, sửa một nhóm, lịch sử còn bản cũ — AC-2, AC-6."},
+    {"i": 4, "p": "Toà, giá, tầng × ba lớp bài, ngoại lệ, quy ước rỗng — AC-3, AC-4."},
+    {"i": 5, "p": "Thẻ nhóm có 0, 1 hay nhiều dự án (5 · 32 · 6 thẻ) — AC-1, AC-7, AC-9."},
+    {"i": 6, "p": "Ngưỡng: đạt, dưới, đúng ở biên tối thiểu, làm sai bài đã đọc đúng, không bài nào đổi, và ma trận cho lối 0,95 — AC-5."},
+    {"i": 7, "p": "Năm bảng dữ liệu không đổi khi chạy thử và khi dựng nháp; chạy lại cùng số — AC-4, AC-7, AC-8."},
+    {"i": 8, "p": "Nháp lấy từ bài của nhóm và danh bạ toà; nhóm thiếu mẫu thì rút lát mới — AC-7."},
+    {"i": 9, "p": "Máy chưa có bảng mới, đã có, và dữ liệu thật — AC-2, AC-9."},
+    {"i": 10, "p": "Khoá nhóm, tên nhóm, tên nguồn thật không ra màn lệnh hay tệp trong kho — AC-1, AC-8."},
+    {"i": 11, "p": "Ô bỏ có lý do: mã căn (8 nhãn), dự án và phường (thẻ nhóm lo), che tầng chưa đo được vì chỉ có 20 nhãn tầng — luôn «thiếu mẫu» tới khi gắn thêm."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Máy đã tự quyết «chữ bài thắng quy ước» cho toà và giá với căn cứ chỉ nói về dự án → đã chuyển thành câu hỏi Hỏi-3 cho anh."},
+    {"i": 1, "p": "Cách chia bài «chữ nêu / chữ im» có hai cách hiểu → nay báo ba lớp để đọc được theo cả hai cách; đã đếm trên 402 nhãn toà."},
+    {"i": 2, "p": "Rút mẫu gắn nhãn mâu thuẫn với lời «không ghi nhãn» → đã chốt: lát mới đi qua câu chèn sẵn có, vòng không thêm câu ghi nào."},
+    {"i": 3, "p": "Cỡ mẫu tính trên số nhãn chứ không trên số bài quy ước thực sự đổi → đã đếm lại trên nhãn thật (toà nhiều nhất 39 bài, giá nhiều nhất 19), đổi khuyến nghị Hỏi-2, thêm ô biên và ma trận lối 0,95."},
+    {"i": 4, "p": "Nhóm chưa có dự án hoặc nhiều dự án làm luật kiểm toà không xác định → đã đếm (5 thẻ 0 dự án) và chốt: thẻ 0 dự án không nhận bí danh toà."}
+  ]
+}
