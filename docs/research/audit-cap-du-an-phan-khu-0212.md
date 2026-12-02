@@ -5,6 +5,10 @@ Phiên chỉ đọc theo lời Mạnh 02/12. Không sửa mã, không ghi DB. S�
 của ngày 02/12 đã được lượt làm tươi sau ảnh chụp ghi lại, nên số dưới đây lệch vài chục tin so với ảnh (VD «Có dự án» 10.402
 so với 10.384 trên ảnh).
 
+Bản 2 (02/12, chiều): sửa B5 và B9 theo view phân khu hiệu lực `v_toa_nut_vung`. Bản 1 đọc cột gốc `buildings.region_node_id`
+nên báo nhầm 58 toà Ocean Park 1 treo thẳng dưới dự án; qua view chỉ còn 7. Bản 1 cũng gọi năm nút S16 lồng dưới nút cũ là «trùng»,
+nhưng đó là nút đã nghỉ sau khi DA46 nối, 0 tin trỏ vào. Thêm §5: sổ quyết định và bộ luật chuẩn hoá cấu trúc danh bạ.
+
 Câu hỏi của Mạnh, nguyên văn: «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự
 án Vinhomes Ocean Park là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? Vậy trong bảng thống kê đây
 nó được hiểu như thế nào? Và có hạng cấp toà đang bằng 0. Một điều nữa là bảng này nó đang đại diện cho dự án nó chưa phản ánh
@@ -37,10 +41,15 @@ qua Cổng Bằng chứng, gộp, áp migration 147 lên DB máy thu và chạy 
   dự án» (308/371) và hạng cấp dự án (236).
 - Mô hình đã chốt cho thấp tầng (ADR-0016 §2, §4): nhà phố, biệt thự nguyên căn là **một toà** (UPI không SubId), không có trục.
   Lô, dãy chưa chốt (DA12: «lô là toà nguyên căn hay căn dưới dãy», chờ ADR-0016 Đợt 2).
-- Dữ liệu đang làm khác mô hình: S16 nạp **cả một khu thấp tầng thành một «toà»** treo thẳng dưới dự án, mỗi nhà là một căn của
-  toà. Ví dụ toà COXANH (Ocean Park 2) có 2.110 nhà, SANHO 1.650 nhà. Tổng cộng 25 «toà» chứa 10.787 căn loại nhà riêng. Nút
-  phân khu cùng tên (Ocean Park 2 › Cọ Xanh) vẫn có 0 toà. Ở Ocean Park 1, phân khu Ngọc Trai, San Hô, Sao Biển còn có 57 «toà»
-  dạng «Ngọc Trai 01» với 0 căn, song song với toà S16 NGOCTRAI1… dưới gốc dự án.
+- Dữ liệu đang làm khác mô hình: S16 nạp **cả một khu thấp tầng thành một «toà»**, mỗi nhà là một căn của toà. Ví dụ toà
+  COXANH (Ocean Park 2) có 2.110 nhà, SANHO có 1.650 nhà. Tổng cộng 25 «toà» chứa 10.787 căn loại nhà riêng; riêng 14 «toà» đã
+  chứa trên 100 nhà mỗi toà. Qua view phân khu hiệu lực, các «toà» này nằm đúng dưới phân khu cùng tên (Cọ Xanh, San Hô…), nên
+  một phân khu thấp tầng hiện là đúng **một** «toà». Ở Ocean Park 1, các phân khu thấp tầng còn có 64 «toà» S09 dạng «Ngọc Trai
+  01» (dãy hoặc lô), 0 căn, đứng song song với «toà» S16 NGOCTRAI1 chứa nhà. Một khu vì vậy có hai biểu diễn ở hai độ mịn khác
+  nhau, và không biểu diễn nào là «một nhà = một toà».
+
+Phần trả lời câu hỏi tiếp theo của Mạnh («xem các quyết định để chuẩn hoá, tránh thu dữ liệu sai lệch») nằm ở **§5**: sổ quyết
+định đã chốt, chỗ nào đã vào mã, chỗ nào chưa, và mười luật chuẩn hoá kèm số vi phạm hôm nay.
 
 Đề xuất bộ ô chung: giữ một thang bảy mức dự án → phân khu → vật thể → trục → căn → hạng dự án → hạng phân khu/toà, thêm bộ chọn
 **Căn hộ · Thấp tầng · Tất cả**. Ô «Khớp toà» đổi thành «Khớp toà, nhà» (vật thể ADR-0016), ô «Khớp trục» chỉ hiện cho căn hộ.
@@ -160,38 +169,44 @@ Ocean Park 2 và 3 chỉ có 32 tin cộng lại. Grand Park và Ocean Park 1 ch
 
 ### B5. Cây Ocean Park 1, 2, 3 (ba gốc rời, không có cha chung)
 
-Ocean Park 1 (nút 1). Toà và tin là số treo **trực tiếp** ở nút.
+Toà đọc theo **phân khu hiệu lực** (view `v_toa_nut_vung`, cùng view mà `/ops/registry`, bộ ghép toà và CG11 đọc). Cột gốc
+`buildings.region_node_id` không đổi được (rào chỉ-thêm 082), nên khác view: ở cột gốc 793/937 toà treo thẳng dưới dự án, qua
+view còn 644, trong đó 630 là toà S09 chưa có căn. «Nghỉ» là nút đã được DA46 nối về nút cũ (`meta.nghi = true`, giữ làm lịch
+sử, 0 tin và 0 phát biểu trỏ vào).
 
-| Đường trong cây | Toà | Tin gắn toà | Tin gắn vùng |
+Ocean Park 1 (nút 1):
+
+| Đường trong cây | Toà (có căn) | Tin gắn toà | Tin gắn vùng |
 |---|---:|---:|---:|
-| Ocean Park 1 (gốc dự án) | 58 | 940 | 0 |
-| › The Sapphire › S1 (cụm) | 11 | 106 | 83 |
-| › The Sapphire › S2 (cụm) | 15 | 181 | 135 |
-| › The Zenpark › R1 (cụm) | 4 | 57 | 24 |
-| › The Zurich | 3 | 110 | 0 |
-| › The Pavilion | 4 | 81 | 7 |
-| › The Paris | 1 | 62 | 3 |
-| › The Beverly | 0 | 0 | 13 |
-| › The London | 0 | 0 | 8 |
-| › Ngọc Trai / San Hô / Sao Biển / Hải Âu / Biển Hồ / Hải Đăng | 19 / 14 / 24 / 5 / 1 / 1 | 0 | 0 |
-| › The Sapphire, The Zenpark (chỉ có cụm con) | 0 | 0 | 0 |
-| › TMDV, Parking zone, Technopark, Sapphire 2 | 0 | 0 | 0 |
-| › The Paris › Paris · › The London › London | 0 | 0 | 0 |
-| › S1 › The Sapphire 1 · › S2 › The Sapphire 2 · › R1 › Ruby 1 | 0 | 0 | 0 |
+| Ocean Park 1 (gốc dự án) | 7 (6) | 17 | 0 |
+| › The Paris | 5 (5) | 403 | 3 |
+| › The London | 3 (3) | 326 | 8 |
+| › The Beverly | 4 (4) | 251 | 13 |
+| › The Sapphire › S2 (cụm) | 16 (16) | 186 | 135 |
+| › The Sapphire › S1 (cụm) | 11 (11) | 106 | 83 |
+| › The Zurich | 3 (3) | 110 | 0 |
+| › The Pavilion | 4 (4) | 81 | 7 |
+| › The Zenpark › R1 (cụm) | 4 (4) | 57 | 24 |
+| › TMDV · Parking zone · Technopark | 22 · 4 · 1 | 0 | 0 |
+| › Sao Biển · Ngọc Trai · San Hô · Hải Âu · Biển Hồ · Hải Đăng (thấp tầng) | 29 (5) · 21 (2) · 16 (2) · 8 (3) · 1 · 1 | 0 | 0 |
+| › Sapphire 2 (tầng 1, S16, không toà) | 0 | 0 | 0 |
+| Năm nút nghỉ: The Paris › Paris · The London › London · S1 › The Sapphire 1 · S2 › The Sapphire 2 · R1 › Ruby 1 | 0 | 0 | 0 |
 
-Ocean Park 2 (nút 2): 13 phân khu tầng 1, gồm hai nút «Little HongKong» trùng tên và cặp «Ktown» / «The K-town». 14 toà treo ở
-gốc, 0 tin. Ocean Park 3 (nút 3): 9 phân khu, gồm hai nút «The Venice». 7 toà ở gốc, 0 tin.
+Ocean Park 2 (nút 2): 13 phân khu, phần lớn có đúng một «toà» S16 (thấp tầng cả khu, B9); hai nút «Little HongKong» và cặp
+«Ktown» / «The K-town» là các khu S16 khác mã nhưng trùng tên. 0 tin gắn toà. Ocean Park 3 (nút 3): 9 phân khu, hai nút «The
+Venice» (hai khu S16 khác mã). 0 tin gắn toà.
 
 Lệch so với quyết định đã chốt:
 
 - **Không có dự án cha Ocean Park.** DA8 ghi rõ «Ocean Park 1, 2, 3 có parent_id trỏ nút Ocean Park» (sửa 09/11, mục 40:
   «nhóm S03 chỉ nói tới mức đại đô thị»). Hàng chưa mở vòng (`_acceptance/ba-nut-grand-park-q2/` chỉ có `opportunity.md`).
-- **Phân khu trùng lặp do hai nguồn đúc.** Nút S16 (`slug …-pk-…`) lồng dưới nút cũ cùng tên: The Paris › Paris, The London ›
-  London, S1 › The Sapphire 1, S2 › The Sapphire 2, R1 › Ruby 1. Có nút treo song song cùng tên: Sapphire 2 (tầng 1) và
-  The Sapphire 2 (tầng 3). Ocean Park 2 có Little HongKong ×2, Ktown / The K-town. Ocean Park 3 có The Venice ×2. Luật 19/11
-  (DA46) chỉ cho tự nhận khi khớp trọn 1–1 từ ba toà chung. Các khu này không có toà chung nên thành nút mới.
-- **58 toà Ocean Park 1 treo thẳng dưới gốc dự án** (940 tin), không qua phân khu. Với các toà này, cấp phân khu của CG11 không
-  có chỗ lùi.
+- **Phân khu trùng còn sống: năm ca, đều do S16 đúc.** «Sapphire 2» (tầng 1) song song với cụm S2 của The Sapphire; Grand Park
+  «Rainbow» song song «The Rainbow»; Ocean Park 2 «Little HongKong» ×2 và «Ktown» / «The K-town»; Ocean Park 3 «The Venice» ×2.
+  Luật 19/11 (DA46) chỉ tự nhận khi khớp trọn 1–1 từ ba toà chung. Các khu này có 0–1 toà nên không vào luật và thành nút mới.
+  Năm nút lồng ở bảng trên không phải trùng: DA46 đã nối chúng về nút cũ (nghỉ). Cách nối là cho nút mới nghỉ và treo dưới nút cũ,
+  không xoá. Bộ đọc nào duyệt cây mà không lọc `meta.nghi` sẽ thấy chúng như phân khu con.
+- **Toà treo thẳng dưới dự án đã có phân khu: 17 toà, 14 toà có căn** (toàn danh bạ, qua view). Ocean Park 1 có 7 toà như vậy
+  với 17 tin. Mục tiêu «→ 0» của mô hình 17/11 §1.3a gần đạt.
 - **Grand Park**: ba nút loại `building` (Lumiere Boulevard có 10 toà, Lumiere Riverside, The Beverly). Lumière Boulevard còn
   có một nút `project` gốc riêng (nút 310, 0 toà). Masteri Centre Point là gốc riêng (nút 304, 7 toà), không có cha Grand
   Park. Đây đúng là ca DA38 nêu: «hai dự án con Grand Park đang thiếu cha».
@@ -200,10 +215,11 @@ Lệch so với quyết định đã chốt:
 WITH RECURSIVE t AS (SELECT id, parent_id, node_type, name, 0 d, id root, name::text AS duong FROM asset_nodes WHERE id IN (1,2,3)
   UNION ALL SELECT n.id, n.parent_id, n.node_type, n.name, t.d+1, t.root, t.duong||' › '||n.name FROM asset_nodes n JOIN t ON n.parent_id=t.id),
 ob AS MATERIALIZED (SELECT b.offer_id, b.muc, b.building_key, b.subzone_node_id FROM offer_building b JOIN sale_offers o USING (offer_id)
-                    WHERE b.status='gan' AND o.source='S03')
-SELECT t.root, t.d, t.node_type, t.duong,
-  (SELECT count(*) FROM buildings b WHERE b.region_node_id=t.id AND b.status='active') toa,
-  (SELECT count(*) FROM ob JOIN buildings b ON b.building_key=ob.building_key WHERE ob.muc='toa' AND b.region_node_id=t.id) tin_toa,
+                    WHERE b.status='gan' AND o.source='S03'),
+v AS MATERIALIZED (SELECT v.*, EXISTS (SELECT 1 FROM units u WHERE u.building_key=v.building_key) co_can FROM v_toa_nut_vung v)
+SELECT t.duong, (SELECT meta->>'nghi' FROM asset_nodes x WHERE x.id=t.id) nghi,
+  (SELECT count(*) FROM v WHERE v.region_node_id=t.id) toa, (SELECT count(*) FROM v WHERE v.region_node_id=t.id AND co_can) toa_co_can,
+  (SELECT count(*) FROM ob JOIN v USING (building_key) WHERE ob.muc='toa' AND v.region_node_id=t.id) tin_toa,
   (SELECT count(*) FROM ob WHERE ob.muc='vung' AND ob.subzone_node_id=t.id) tin_vung
 FROM t ORDER BY t.root, t.duong;
 ```
@@ -272,7 +288,10 @@ Danh bạ có 937 toà, 3.471 trục, 111.695 căn. Xếp toà theo loại căn 
 | Có căn hộ | 114 | 69.850 | 0 | 67.759 | 515 | 64.384 |
 | Căn chưa rõ loại | 104 | 26.658 | 0 | 0 | 371 | 19.050 |
 
-25 «toà» thấp tầng đều do S16 đúc và **đều treo thẳng dưới gốc dự án**. Mỗi toà là cả một khu chủ đầu tư công bố:
+25 «toà» thấp tầng đều do S16 đúc. Cột gốc của chúng là dự án; qua view hiệu lực, cả 25 nằm dưới phân khu cùng tên (Cọ Xanh,
+San Hô, The Manhattan…). Mỗi «toà» là cả một khu chủ đầu tư công bố; 14 toà chứa trên 100 nhà (cộng 10.159 nhà). Bộ đúc S16
+(`pipeline/lib/s16-dung.mjs`) đúc một toà cho mỗi `toa_id` của nguồn có ít nhất một căn, không xét loại hình; ở S16 một khu thấp
+tầng mang một `toa_id`, nên khu thành toà.
 
 | Dự án | «Toà» S16 (số căn) |
 |---|---|
@@ -281,9 +300,9 @@ Danh bạ có 937 toà, 3.471 trục, 111.695 căn. Xếp toà theo loại căn 
 | Ocean Park 1 | SAOBIEN1–4 · HAIAU1–3 · SANHO1–2 · NGOCTRAI1, NGOCTRAI4 (137–251 căn mỗi toà) |
 | Grand Park | PL03, PL05, PL07, PL08, PL09 (18–285 căn) |
 
-Cùng lúc đó, nút phân khu cùng tên (Ocean Park 2 › Cọ Xanh, San Hô…) có 0 toà. Phân khu Ocean Park 1 Ngọc Trai, San Hô, Sao
-Biển có 57 «toà» dạng «Ngọc Trai 01», «Sao Biển 02» (dãy hoặc lô), 0 căn. Một khu thấp tầng vì vậy có hai biểu diễn rời nhau:
-nút phân khu kèm các «toà» rỗng, và một «toà» S16 ở gốc dự án chứa toàn bộ nhà.
+Ở Ocean Park 1, các phân khu thấp tầng (Ngọc Trai, San Hô, Sao Biển, Hải Âu, Biển Hồ, Hải Đăng) còn có 64 «toà» do S09 đúc
+(`mot_loi_khai`), tên dạng «Ngọc Trai 01», «Sao Biển 02» (dãy hoặc lô), 0 căn. Một khu thấp tầng vì vậy có hai biểu diễn ở hai
+độ mịn: các «toà» S09 cỡ dãy, rỗng; và một «toà» S16 cỡ cả khu, chứa mọi nhà. Không biểu diễn nào là «một nhà = một toà».
 
 Lệch so với ADR-0016 §2, §4: nhà phố, biệt thự nguyên căn là **một toà** (UPI không SubId), không có trục. Mô hình hiện tại
 biến nhà thành căn của một toà cỡ cả khu. Một liền kề vì thế có SubId, và UPI của «toà» COXANH đứng cho 2.110 nhà. Lô, dãy chưa
@@ -309,8 +328,8 @@ SELECT CASE WHEN n=0 THEN '0 chua co can' WHEN h>0 AND a=0 THEN '1 co house, kho
 | Mục 39 Hỏi-2 (08/11) | Khác chủ đầu tư hay mở bán riêng là dự án con có cha; cùng chủ đầu tư là phân khu; ba nút Grand Park đổi loại | 0/660 dự án có cha; ba nút `building` vẫn còn | DA8 (chưa mở) |
 | Mục 40 (09/11), DA8 | Ocean Park 1, 2, 3 có dự án cha Ocean Park | Không có nút cha | DA8 (chưa mở) |
 | 17/11 Q-A (mục 54) | Đúc dự án con từ hậu tố khu S08 (OCP1, OCP2…) | Chưa; Masteri Centre Point và Lumière Boulevard là gốc riêng | DA38 (chưa mở, đứng sau DA8) |
-| 17/11 Q-C | S16 đúc nút phân khu từ danh sách khu chủ đầu tư | Có đúc (`…-pk-…`) nhưng lồng dưới hay song song với nút cũ cùng tên | DA19 sửa cây (chưa mở); DA46 chỉ phủ ca có toà chung |
-| CONTEXT «Cụm» (24/11) | Dự án → Phân khu → Cụm → Toà; cụm là `subzone` con của phân khu | Khớp với S1, S2, R1; nhưng phân khu S16 cũng lồng ở tầng 2–3 nên «tầng 2» không có nghĩa là cụm | DA19 |
+| 17/11 Q-C | S16 đúc nút phân khu từ danh sách khu chủ đầu tư | Có đúc (51 nút); 7 nút trùng đã nối về nút cũ (DA46); 5 ca trùng tên còn sống vì không có toà chung | DA19 sửa cây (chưa mở) |
+| CONTEXT «Cụm» (24/11) | Dự án → Phân khu → Cụm → Toà; cụm là `subzone` con của phân khu | Khớp với S1, S2, R1; nút nghỉ của DA46 cũng nằm ở tầng 2–3 nên «tầng 2» không tự nghĩa là cụm | — (bộ đọc lọc `meta.nghi`) |
 | ADR-0016 §2, §4 | Nhà phố nguyên căn = toà, không trục; thấp tầng gắn mức toà | Khu S16 = một toà, nhà = căn; tin `house` 0 dòng toà | DA12 (mục chờ), DA50 (mục chờ) |
 | Mục 69 câu 3 (30/11) | MS3: ô 1 = căn hộ có toà **hoặc phân khu**; ô 2 = hạng cấp toà **hoặc phân khu** | Ô trên màn tên «Khớp toà», «Có hạng cấp toà»; CG11 đổi câu đếm ô 2 sang toà + phân khu mà không đổi tên ô | CG11 (đang chấm) |
 
@@ -341,13 +360,11 @@ chỉ nói «Ocean Park» (không số) gắn dự án cha, chỉ có hạng n�
 **Ai quyết:** thứ tự DA8, DA38 thuộc **giám sát** (Mạnh đã chốt luật ở mục 39, 40, 54). Chọn (a) hay (b) thuộc **Mạnh** ở Cổng
 Phạm vi DA8, vì nó đổi nhóm so giá cấp dự án đang chạy trên 8.695 tin.
 
-**Đ4. Dọn phân khu trùng (Ocean Park 1, 2, 3) bằng DA19 `sua-cay-danh-ba`.** Chín ca trùng hay lồng cùng tên nêu ở B5. Thêm
-luật: phân khu S16 cùng tên đã chuẩn hoá với phân khu cũ, trong cùng dự án, khi không có toà chung, thì thành bí danh, không
-thành nút con.
-Khuyến nghị: cắt một lát nhỏ của DA19 cho Ocean Park 1, 2, 3 và Grand Park, đứng trước lát phân khu của CG11 nếu kịp. Nếu không
-kịp thì nối ngay sau. Ô hạng phân khu đếm đúng nút chỉ khi nút không trùng.
-**Ai quyết: giám sát** (cắt hàng, thứ tự). Luật bí danh cho phân khu thuộc **Mạnh** ở Cổng Phạm vi, vì nó mở rộng luật tự nhận
-19/11 (DA46).
+**Đ4. Năm ca phân khu trùng tên còn sống đi thẻ từng cặp (DA19 `sua-cay-danh-ba`), không nới luật tự nhận.** Năm ca ở B5 có
+0–1 toà, không có bằng chứng tập toà. Hai khu S16 khác mã mà trùng tên (Little HongKong, The Venice) có thể là hai khu thật,
+nên không tự gộp theo tên (mô hình §3.1: «0 gộp tự động theo tên»).
+Khuyến nghị: năm thẻ cặp cho người duyệt, cắt thành lát nhỏ của DA19, đứng sau CG11.
+**Ai quyết: giám sát** (cắt hàng, thứ tự). Người vận hành duyệt từng thẻ. Không cần lời Mạnh vì luật không đổi.
 
 **Đ5. Bộ ô chung cho cao tầng và thấp tầng.** Giữ một thang, thêm chiều loại hình:
 
@@ -379,7 +396,100 @@ Khuyến nghị điền sẵn:
 Việc này đổi khoá UPI của khoảng 10.787 nhà và là lần ghi lớn trên DB máy thu.
 **Ai quyết: Mạnh** ở Cổng Phạm vi của DA12 (đổi mô hình vật thể, mở ADR-0016 Đợt 2). Thứ tự so với DA50 do giám sát quyết.
 
-## 5. Ngoài phạm vi
+## 5. Chuẩn hoá cấu trúc danh bạ: sổ quyết định và bộ luật
+
+Câu hỏi tiếp của Mạnh (02/12): «Phần này đã thảo luận nhiều và xem các quyết định của nó để chuẩn hoá tránh thu dữ liệu sai
+lệch?»
+
+### 5.1 Trả lời ngắn
+
+Quyết định về cấu trúc đã đủ cho cao tầng và rải ở chín chỗ (bảng 5.2). Dữ liệu lệch ở ba điểm, và cả ba có cùng một gốc:
+**luật có trên giấy nhưng bộ đúc từng nguồn không chặn, và không phép soát nào đỏ khi luật bị phá.**
+
+1. **Dự án con chưa có.** Luật đã chốt ba lần (08/11, 09/11, 17/11), nhưng hai hàng làm (DA8, DA38) chưa mở vòng. Trong lúc chờ,
+   bộ nối dự án của S06, S08, S09 vẫn đúc mỗi «dự án» của nguồn thành một gốc riêng. Hôm nay có:
+   - BLANCA CITY THẤP TẦNG, CHARMORA CITY_CT, WATERPOINT_CT, Ruby City CT2;
+   - «Khu đô thị Lakeview City» cạnh «Lakeview City»;
+   - ít nhất 12 cặp gốc mà tên một bên chứa tên bên kia.
+2. **Thấp tầng không có mô hình chốt.** ADR-0016 nói «nhà nguyên căn = toà», nhưng DA12 (lô, dãy) còn ở mục chờ, và lời 19/11
+   «cao tầng trước, thấp tầng sau» chỉ chặn đường S09. Trong khoảng trống đó:
+   - S16 đúc mỗi khu thấp tầng thành một toà (25 toà, 10.787 nhà);
+   - S09 đúc mỗi dãy thành một toà rỗng (64 toà ở Ocean Park 1).
+   Mỗi nguồn dịch «toà» của mình thẳng sang toà của ta.
+3. **Phân khu trùng tên khi không có toà chung.** Luật 19/11 chỉ phủ ca có tập toà chung, nên năm ca còn sống.
+
+Những gì đã có thước thì đang đúng. Bảy nút trùng đã được nối. Nút ứng viên chưa qua thẻ luật nhận 0 tin. 0 tin trỏ nút nghỉ.
+
+Khuyến nghị:
+- Gom các quyết định về **một bảng luật cấu trúc** trong `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.1, theo mười luật ở
+  5.3.
+- Biến mỗi luật thành một kiểm hằng đêm trong `dq_check_results`, cơ chế đã có, hiện trên Ops.
+- Cho bộ đúc của từng nguồn dừng trước khi ghi ca luật chưa chốt. Việc gấp nhất là thấp tầng: không đúc thêm toà thấp tầng tới
+  khi DA12 chốt.
+
+### 5.2 Sổ quyết định về cấu trúc
+
+| Ngày · nơi ghi | Lời Mạnh | Nội dung | Đã vào mã, dữ liệu? |
+|---|---|---|---|
+| 27/10 · mục 22, ADR-0016 §2–§4 | «khung đã sửa ba điểm, theo các mặc định» | Hai họ: Vùng (dự án, phân khu) và Vật thể (thửa, toà, trục, căn). Nhà phố nguyên căn = toà, không trục, UPI không SubId. Tin gắn ở mức sâu nhất biết được | Cao tầng: có. Thấp tầng: **không** (khu = toà, nhà = căn) |
+| 07/11 · ADR-0016 §3 (sửa) | duyệt Hỏi-1 của DB1 | Ba nút `asset_nodes` loại `building` ở Grand Park là phân khu, ở lại họ Vùng | Nút còn loại `building` (đổi loại ở DA8) |
+| 08/11 · mục 39 Hỏi-1 | «Đồng ý với các khuyến nghị» | Nhãn «Dự án», mã `project` giữ | Có |
+| 08/11 · mục 39 Hỏi-2 | như trên | Khác CĐT hay mở bán riêng → dự án con có cha; cùng CĐT → phân khu | **Không**: 0/660 dự án có cha (DA8 chưa mở) |
+| 09/11 · mục 40, lời DA8 | «Theo khuyến nghị» | Thêm dự án cha Ocean Park cho Ocean Park 1, 2, 3 | **Không** |
+| 11/11 · mục 44 Hỏi-1, Hỏi-5 | «Theo khuyến nghị» | Nút ứng viên chỉ nhận tin sau thẻ luật hay người duyệt; khuôn chung bản ghi nguồn có trường «loại hình, cao/thấp tầng» | Ứng viên: có (170 nút S09, 0 tin). Khuôn chung: trường loại hình chưa dùng để chặn |
+| 17/11 · mục 54 Q-A | «Theo khuyến nghị cả ba câu» | Đúc dự án con từ hậu tố khu S08 (OCP1, OCP2) qua thẻ luật | **Không** (DA38 chưa mở) |
+| 17/11 · mục 54 Q-B | như trên | Dự án có S16: S16 thắng về toà, căn thuộc toà, toà thuộc phân khu | Có (DA37); nhưng S16 thắng cả ở thấp tầng, nơi «toà» S16 là khu |
+| 17/11 · mục 54 Q-C | như trên | S16 đúc phân khu từ danh sách khu CĐT | Có (51 nút) |
+| 19/11 · mục 56 QĐ1 | «Theo khuyến nghị» | Khu S16 tự nhận phân khu cũ chỉ khi khớp trọn 1–1 từ 3 toà chung; trùng thì giữ nút cũ, tên S16 thành bí danh | Có (DA46: 7 nút nghỉ). Ca không toà chung: chưa có luật, còn 5 |
+| 19/11 02:38Z · lời DA42/DA50 | «Cao tầng trước, thấp tầng nhà phố sau» | Nạp thấp tầng S09 sang mục chờ | Chỉ chặn S09 căn; S09 vẫn đúc toà dãy rỗng, S16 vẫn nạp khu thấp tầng |
+| 24/11 · CONTEXT «Cụm» | «Mạnh chốt 24/11» | Dự án → Phân khu → Cụm → Toà → Trục → Căn; bài chỉ nêu cụm thì gắn mức cụm | Có (S1, S2, R1) |
+| 24/11 · mục 63 QĐ2 | «Chốt cả ba» | Toà, phân khu chưa đối chiếu: hiện như bài viết, không dùng so giá, không gắn nút | PL37 (trong MS5a) |
+| 30/11 · mục 69 câu 3 | «Theo khuyến nghị», câu 3 = A | MS3 đếm toà **hoặc** phân khu | CG11 đổi câu đếm; tên ô chưa đổi (Đ1) |
+| 30/11 · mục 70 | «Đồng ý» | Căn gắn toà, toà gắn dự án; địa chỉ, toạ độ đi theo danh bạ | VT1 (trong MS5a) |
+
+Ghi chú: quyết định «Trong hệ VGP» (17/11) chỉ là cách chấm bài lạc nhóm, không gộp nút. Nó không thuộc bảng luật cấu trúc.
+
+### 5.3 Mười luật chuẩn hoá đề xuất
+
+Mỗi luật ghi: căn cứ, bộ đúc nào phải chặn, kiểm hằng đêm đỏ khi nào, số vi phạm hôm nay (DB máy thu, 02/12), và ai quyết.
+Luật nào có căn cứ đã chốt thì chỉ cần thi hành, không trình lại Mạnh.
+
+| # | Luật | Căn cứ | Chặn ở | Kiểm đỏ khi | Hôm nay | Ai quyết |
+|---|---|---|---|---|---|---|
+| L1 | Cây Vùng chỉ có hai loại nút: `project` (dự án, dự án con) và `subzone` (phân khu, cụm). Không nút `building` trong `asset_nodes` | mục 39 Hỏi-2, ADR-0016 §3 | DA8 đổi loại | `count(node_type='building') > 0` | 3 nút; 340 tin vùng trỏ vào | đã chốt, GS xếp DA8 |
+| L2 | Phần khác CĐT hay mở bán riêng là dự án con có cha; cùng CĐT là phân khu. Nguồn đặt tên kiểu hậu tố khu, «A (B)», «Khu đô thị A» không thành gốc mới khi đã có gốc tên chứa nó: đi thẻ «dự án con hay bí danh» | mục 39 Hỏi-2, mục 54 Q-A, mục 44 Hỏi-1 | `noi-du-an-s06.mjs`, `noi-du-an-s08-luat.mjs`, bước S09 | gốc mới có tên chứa tên một gốc khác mà không có cha, không có thẻ | 0/660 có cha; ≥ 12 cặp tên lồng | đã chốt, GS xếp DA8 → DA38 |
+| L3 | **Loại hình không phải một cấp của cây.** Phần cao tầng, thấp tầng, shophouse của một dự án không thành dự án hay phân khu riêng chỉ vì loại hình; loại hình là thuộc tính của toà, căn. Nguồn tách theo loại hình thì nối về dự án chung làm bí danh | mới; khuôn chung (mục 44) đã có trường loại hình | bộ nối dự án của S08, S09 | tên gốc mới mang hậu tố loại hình (`_CT`, «THẤP TẦNG», «CT2», «Shophouse») | ít nhất 4 gốc rõ (BLANCA CITY THẤP TẦNG, CHARMORA CITY_CT, WATERPOINT_CT, Ruby City CT2) và 3 ứng viên cần xét (hai gốc «Vincom Shophouse…», «Chung cư cao tầng Marina») | **Mạnh** |
+| L4 | **Toà là một công trình.** Cao tầng: một toà chung cư. Thấp tầng: một nhà nguyên căn là một toà (UPI không SubId, không trục). Khu, dãy, lô không phải toà; khu là phân khu | ADR-0016 §2, §4 cho nhà; dãy, lô chưa chốt (DA12) | `s16-dung.mjs`, `s09-dung.mjs`: không đúc toà cho bản ghi thấp tầng tới khi DA12 chốt | toà có trên N căn loại nhà riêng (đề xuất N = 1: toà thấp tầng không có căn con) | 25 toà · 10.787 nhà (14 toà trên 100 nhà); 64 toà dãy S09 rỗng | phần nhà = toà: đã chốt. Phần dãy, lô và việc tách 25 toà: **Mạnh** ở Cổng Phạm vi DA12 (Đ6) |
+| L5 | Phân khu trùng tên trong cùng dự án: giữ nút cũ, tên mới là bí danh. Có tập toà chung thì máy tự nhận (1–1, từ 3 toà); không có thì **thẻ từng cặp**, không tự gộp theo tên | mục 56 QĐ1; mô hình §3.1 «0 gộp tự động theo tên» | `phan-khu-s16.mjs` | hai phân khu sống, cùng tên chuẩn hoá, cùng dự án, không có thẻ | 5 ca | GS (luật không đổi; Đ4) |
+| L6 | Dự án đã có phân khu thì mọi toà nằm dưới một phân khu (đo trên view hiệu lực) | mô hình 17/11 §1.3a | bộ đúc toà của mọi nguồn | toà qua view treo thẳng dưới dự án có phân khu | 17 toà (14 có căn) | đã chốt |
+| L7 | Phát biểu của tin trỏ đúng loại nút: `project_node_id` → `project`; `subzone_node_id` → `subzone`; không trỏ nút nghỉ | ADR-0016 §5; mục 56 | bộ đọc tin, bộ ghép toà | phát biểu trỏ sai loại hay trỏ nút nghỉ | 364 tin trỏ phân khu loại `building` (hết khi L1 xong); 0 trỏ nút nghỉ | đã chốt |
+| L8 | Nút ứng viên (`mot_loi_khai`, chưa thẻ luật) không nhận tin, không lên Invest | mục 44 Hỏi-1, mục 63 | `offer_project`, bộ ghép | tin định vị vào nút không `rule_id`, không `xac_minh` | 0 tin (170 nút S09) — đạt | đã chốt |
+| L9 | Mọi số đếm cấu trúc đọc **một** định nghĩa: toà theo phân khu hiệu lực (`v_toa_nut_vung`), bỏ nút nghỉ, mức gắn cộng dồn, tách theo loại hình | mô hình §1.3a; mục 69 câu 3 | Ops, 600, DA14 | (luật đọc, không có kiểm dữ liệu) | Bản 1 của tài liệu này đọc cột gốc và báo nhầm 58 toà treo dự án; qua view là 7 | GS |
+| L10 | Mỗi nguồn danh mục có **bản khai ánh xạ cấp**: nguồn gọi «dự án», «khu», «toà», «dãy», «căn» là cấp nào của ta, theo từng loại hình. Bộ đúc đọc bản khai, không dịch thẳng tên cấp của nguồn | mục 44 Hỏi-5 (khuôn chung), mục 56 QĐ2 (duyệt theo loại căn cứ) | khuôn chung D2 | nguồn có bản ghi mà chưa có bản khai cho loại hình đó | S16: «toà» thấp tầng = khu; S09: «toà» thấp tầng = dãy; S08: «dự án» có khi là phần loại hình. Chưa nguồn nào có bản khai | GS dựng khuôn; ánh xạ thấp tầng: **Mạnh** cùng DA12 |
+
+### 5.4 Giữ luật bằng cơ chế đã có, không thêm cơ chế mới
+
+- **Một chỗ ghi luật**: bảng 5.3 vào `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.1 «Bất biến». Các chỗ khác (CONTEXT,
+  ADR-0016, ROADMAP) trỏ về đó, không chép lại.
+- **Kiểm hằng đêm**: L1, L2, L3, L4, L5, L6, L7, L8 thành các dòng `dq_check_results` (`check_name` dạng `danh-ba-cau-truc-Lx`),
+  chạy cùng `pipeline/sql/450_dq_checks.sql`, hiện trên Ops. Số vi phạm ở 5.3 là mốc ngày đầu. Kiểm chỉ báo, không tự sửa
+  (luật 7).
+- **Chặn ở bộ đúc**: bộ đúc của S16 và S09 trả «bỏ qua, chờ DA12» cho bản ghi thấp tầng, đếm số bỏ, không đúc toà. Bộ nối dự án
+  của S06, S08, S09 ra thẻ thay vì đúc gốc mới khi gặp ca của L2, L3.
+
+### 5.5 Thứ tự khuyến nghị
+
+1. **Ngay**: giám sát xem lượt đêm `buocVatTheDem` (giữ tươi khu đã có toà) có đang thêm căn nhà riêng vào 25 «toà» S16 không.
+   Nếu có, tạm dừng phần thấp tầng của lượt. Không xoá gì; việc tách là của DA12. **Ai quyết: GS.**
+2. **Cổng Phạm vi gộp một lần với Mạnh**: L3 (loại hình không là cấp cây), L4 phần dãy, lô và tách 25 toà (DA12, Đ6), L10 ánh xạ
+   thấp tầng. Ba câu cùng một chủ đề, trình một lần, khuyến nghị điền sẵn như 5.3 và Đ6. **Ai quyết: Mạnh.**
+3. **DA8 rồi DA38** (L1, L2, Ocean Park cha), kèm câu (a)/(b) của Đ3. **Ai xếp: GS; câu (a)/(b): Mạnh.**
+4. **Kiểm hằng đêm** L1–L8 (một hàng T2, pipeline + Ops). Đặt trước DA8 để DA8 có thước đo «trước, sau». **Ai quyết: GS.**
+5. **DA19 lát năm cặp phân khu** (L5, Đ4). **Ai quyết: GS.**
+
+Không mục nào ở trên chặn MS3: CG11 chấm trên căn hộ đã gắn toà hay phân khu, và các lệch ở đây nằm ở thấp tầng và cấp dự án.
+
+## 6. Ngoài phạm vi
 
 - Thấp tầng của S06: không đo. Khối chỉ đếm S03.
 - Đúng sai của từng phát biểu dự án trên bài: không chấm. Bài nói «Ocean Park» không số được gán Ocean Park 1 hay nút khác là
