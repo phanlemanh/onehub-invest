@@ -352,7 +352,7 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
     onDoi({ location: loai === "area" ? ma : null, project: loai === "project" ? ma : null, page: 1 })
   }
   return (
-    <div className="flex flex-wrap items-start gap-x-1.5 gap-y-2 sm:gap-x-2" data-deals-bo-loc="">
+    <div className="flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-x-2" data-deals-bo-loc="">
       <Tabs value={thamSo.kind} onValueChange={(v) => onDoi({ kind: v as KindDeal, location: null, project: null, page: 1 })}>
         <TabsList>
           <TabsTrigger value="sale">Bán</TabsTrigger>
