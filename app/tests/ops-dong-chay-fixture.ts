@@ -131,10 +131,30 @@ export async function makeFlowSchema(
   if (migrate) await inSchema(schema, (c) => c.query(migration051()))
 }
 
-/** Chạy 600 (hay bản đột biến `sql`) trên lược đồ, mốc ngày `now`. */
-export async function refreshFlow(schema: string, { now = NOW, sql = flowSql() }: { now?: number; sql?: string } = {}) {
+/** Chạy 600 (hay bản đột biến `sql`) trên lược đồ, mốc ngày `now`. `co: true` đi qua bộ chạy thật `chayLamTuoi` (cờ nhánh bật, như
+ * cloud-sync); mặc định chạy 600 trần (cờ tắt). */
+export async function refreshFlow(schema: string, { now = NOW, sql = flowSql(), co = false }: { now?: number; sql?: string; co?: boolean } = {}) {
   await inSchema(schema, async (c) => {
     await c.query(`SELECT set_config('oneinvest.flow_now', $1, false)`, [new Date(now).toISOString()])
-    await c.query(sql)
+    if (co) {
+      const mod = (await import("../../pipeline/refresh-data-flow.mjs")) as unknown as { chayLamTuoi: (c: pg.Client, s: string) => Promise<unknown> }
+      await mod.chayLamTuoi(c, sql)
+    } else await c.query(sql)
   })
+}
+
+/** Hai bài rổ hàng, một bài quảng cáo S03 trong ngày `NOW` (chữ của ca GT8 AC-6). Số mong đợi khi cờ nhánh bật: RO_QC. */
+export const RO_QC = { basket: 2, ad: 1 }
+export async function chenRoQuangCao(admin: Q, schema: string) {
+  const bai: [string, string][] = [
+    ["ro1", "Em sẵn hàng:\n- 1PN 45m2 giá 2,4 tỷ\n- 2PN 65m2 giá 3,3 tỷ\n- 3PN 80m2 giá 4,5 tỷ"],
+    ["ro2", "sẵn pass 2pn1wc bếp rèm 6tr5\n1pn+ gần full 6tr\nStudio trống 5tr\n2pn2wc full gỗ 7tr5"],
+    ["qc1", "Quỹ căn chủ đầu tư mở bán, giá chỉ từ 2,5 tỷ đến 4,2 tỷ, chiết khấu 10%, booking ngay hôm nay"],
+  ]
+  for (const [id, text] of bai)
+    await admin.query(
+      `INSERT INTO "${schema}".stg_zalo_posts (post_id, snapshot_id, agent_id, group_name, text, posted_at, captured_at, sender_id, conversation_id)
+       VALUES ($1, $2, 'openclaw-hook', 'Nhóm A', $3, $4, $4, $5, 'g1')`,
+      [id, SNAP, text, vn("2026-10-26T09:00:00"), `u-${id}`],
+    )
 }

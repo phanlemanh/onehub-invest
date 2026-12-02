@@ -16,7 +16,7 @@ import { captureOpsFacts, localDbUrl } from "../../pipeline/scripts/capture-ops-
 import { makeOpsSchema, schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import { localReadSql } from "../../pipeline/sync-cloud.mjs"
 import type { DataFlow, FlowFacts, Milestone } from "../src/lib/data-flow-queries"
-import { IN, NOW, OFFERS, ROOT, makeFlowSchema, refreshFlow, type Offer } from "./ops-dong-chay-fixture"
+import { IN, NOW, OFFERS, RO_QC, ROOT, chenRoQuangCao, makeFlowSchema, refreshFlow, type Offer } from "./ops-dong-chay-fixture"
 
 const P = process.pid
 const S_LOCAL = `sm_local_${P}`
@@ -143,7 +143,7 @@ const CU: Milestone[] = [
   { ngay: lui(2), offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 0, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
   { ngay: lui(1), offers_total: 5, project_linked: 2, building_linked: 0, project_ranked: 1, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
 ]
-const HOM_NAY: Milestone = { ngay: NGAY, offers_total: 2, project_linked: 1, building_linked: 0, project_ranked: 1, building_ranked: 1, stack_linked: 0, unit_linked: 0 }
+const HOM_NAY: Milestone = { ngay: NGAY, offers_total: 2, project_linked: 1, building_linked: 0, project_ranked: 1, building_ranked: 1, stack_linked: 0, unit_linked: 0, ...RO_QC }
 const MONG = [...CU, HOM_NAY]
 
 const admin = new pg.Client({ connectionString: localDbUrl() })
@@ -162,8 +162,9 @@ async function dungMayThu(schema: string, extra: () => Promise<void> = async () 
   await admin.query(`INSERT INTO "${schema}".offer_project (offer_id, source, project_node_id, status) VALUES ('o1', 'S03', 1, 'mot_du_an')`)
   await admin.query(`INSERT INTO "${schema}".offer_price_rank (offer_id, kind, cap, hang_pct, run_id) VALUES ('o1', 'sale', 'toa', 40, 'sm')`)
   for (const m of CU) await chenMoc(schema, m)
+  await chenRoQuangCao(admin, schema)
   await extra()
-  await refreshFlow(schema)
+  await refreshFlow(schema, { co: true }) // đường thật: cờ nhánh bật
 }
 let sanSang: Promise<Payload> | null = null
 function chuanBi() {
@@ -359,10 +360,10 @@ const TIN_THEM: Offer[] = [
   ["o5", "S03", "rent_lt", "apartment", 9_000_000, 60, "vn-hanoi-a", IN, [], false],
 ]
 const BON_NGAY: Milestone[] = [
-  { ngay: "2026-10-23", offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 2, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
-  { ngay: "2026-10-24", offers_total: 4, project_linked: 2, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
-  { ngay: "2026-10-25", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
-  { ngay: "2026-10-26", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 3, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
+  { ngay: "2026-10-23", offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 2, building_ranked: 0, stack_linked: 0, unit_linked: 0, basket: 0, ad: 0 },
+  { ngay: "2026-10-24", offers_total: 4, project_linked: 2, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0, basket: 0, ad: 0 },
+  { ngay: "2026-10-25", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0, basket: 0, ad: 0 },
+  { ngay: "2026-10-26", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 3, building_ranked: 1, stack_linked: 0, unit_linked: 0, basket: 0, ad: 0 },
 ]
 /** Làm tươi bốn ngày, trả DataFlow đọc qua getDataFlow ở chế độ máy thu. */
 async function dungBonNgay(): Promise<DataFlow> {
@@ -386,7 +387,7 @@ async function dungBonNgay(): Promise<DataFlow> {
   ]
   for (const [i, lam] of buoc.entries()) {
     await lam()
-    await refreshFlow(S_BON_NGAY, { now: NOW - (3 - i) * NGAY_MS })
+    await refreshFlow(S_BON_NGAY, { now: NOW - (3 - i) * NGAY_MS, co: true })
   }
   const c = new pg.Client({ connectionString: schemaUrl(S_BON_NGAY) })
   await c.connect()

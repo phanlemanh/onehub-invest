@@ -111,6 +111,10 @@ export type Milestone = {
   stack_linked?: number;
   /** ON26: tin S03 gắn căn (offer_unit muc can) — vắng ở dòng trước ON26. */
   unit_linked?: number;
+  /** GT8: bài rổ hàng S03 nhận trong ngày — vắng ở dòng trước GT8 và khi cờ nhánh tắt. */
+  basket?: number;
+  /** GT8: bài quảng cáo S03 nhận trong ngày — vắng ở dòng trước GT8 và khi cờ nhánh tắt. */
+  ad?: number;
 };
 
 export type ShortStay = { received: number; stored: number; withWard: number; latestAt: string | null };
