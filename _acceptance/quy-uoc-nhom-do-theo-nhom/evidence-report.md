@@ -8,7 +8,7 @@ verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7a701044da56c09eba7cfe1408ab26f17c320843
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: quy-uoc-nhom-do-theo-nhom
