@@ -5,7 +5,7 @@ slug: lich-nguon-kho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-01T14:21:26Z
 approved_by:

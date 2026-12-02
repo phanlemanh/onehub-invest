@@ -8,7 +8,7 @@ verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2204a61d477c3fa492f2289c33d9f21351c8333b
-human_signoff:
+human_signoff: Mạnh 2026-12-02
 ---
 
 # Evidence Report: lich-nguon-kho
@@ -63,7 +63,7 @@ E1 và E2 cùng lệnh, chạy một lần (E2.log là bản chép E1.log). Mỗ
 - eval: E3
   run_id: r2-20261202T002230Z
   exit_code: 0
-  verifier: config:executors.test.lnk_sched
+  verifier: config:executors.test.collector
   verified_at: 2026-12-02T00:22:57Z
   output: |
     ✔ S07 mã 0 qua scheduler — KHÔNG để thư mục nào, thoát 0
@@ -92,7 +92,7 @@ E1 và E2 cùng lệnh, chạy một lần (E2.log là bản chép E1.log). Mỗ
 - eval: E5
   run_id: r2-20261202T002230Z
   exit_code: 0
-  verifier: config:executors.test.lnk_s10
+  verifier: config:executors.test.collector
   verified_at: 2026-12-02T00:23:01Z
   output: |
     ✔ khoá một-bộ-một-lúc: tươi chặn, thoát trả
@@ -104,7 +104,7 @@ E1 và E2 cùng lệnh, chạy một lần (E2.log là bản chép E1.log). Mỗ
 - eval: E6
   run_id: r2-20261202T002230Z
   exit_code: 0
-  verifier: config:executors.test.lnk_s09
+  verifier: config:executors.test.collector
   verified_at: 2026-12-02T00:23:14Z
   output: |
     ✔ S09 403 → ném CHAN-403 VÀ khoá đã trả
@@ -126,7 +126,7 @@ E1 và E2 cùng lệnh, chạy một lần (E2.log là bản chép E1.log). Mỗ
 - eval: E8
   run_id: r2-20261202T002230Z
   exit_code: 0
-  verifier: config:executors.test.lnk_check
+  verifier: config:executors.test.collector
   verified_at: 2026-12-02T00:24:48Z
   output: |
     > tsc -p tsconfig.json --noEmit
