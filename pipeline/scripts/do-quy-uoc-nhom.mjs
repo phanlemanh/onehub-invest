@@ -218,6 +218,21 @@ export function ungVienToa(chu) {
 }
 
 /**
+ * Lớp bài khi CHƯA có nhãn (lát mẫu, design §3 D8): chữ nêu nếu bộ đọc đọc ra; chữ viết riêng nếu chữ có ứng viên toà khớp tên toà danh
+ * bạ của thẻ (toà) hay có số trơn (giá); còn lại chữ im.
+ * @param {string} chu
+ * @param {Set<string>} toa tên toà danh bạ (chuanChu) của dự án thẻ
+ * @returns {{ building: string, price: string }}
+ */
+export function lopMau(chu, toa) {
+  const bd = docBoDoc(chu);
+  const so = new Set([...toa].map(chuanSo));
+  const building = bd.building != null ? LOP.neu : ungVienToa(chu).some((v) => so.has(chuanSo(v))) ? LOP.rieng : LOP.im;
+  const price = bd.price != null ? LOP.neu : soTronTrongChu(chu).length ? LOP.rieng : LOP.im;
+  return { building, price };
+}
+
+/**
  * Nháp thuần cho một thẻ. Bí danh: ứng viên trong bài của nhóm có chuanSo bằng chuanSo của ĐÚNG một tên toà danh bạ của dự án thẻ.
  * Giá: số bài bộ đọc không ra giá mà có số trơn trong khoảng, theo loại tin (bộ đọc, rồi bán/thuê của thẻ).
  * @param {{ card_code: string, duAn: string[], purpose: string|null }} the

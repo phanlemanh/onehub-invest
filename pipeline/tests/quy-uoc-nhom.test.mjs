@@ -176,3 +176,26 @@ test("GCQ1 kiemMuc: lỗi gọi tên ô, ô hợp lệ không lỗi, thẻ khai 
   assert.deepEqual(kiemTep({ quy_uoc: [] }, ctx), [], "GCQ1 Review Focus 3: tệp rỗng mảng phải hợp lệ");
   assert.deepEqual([...TRUONG], ["building", "price", "floor"]);
 });
+
+// ---- Phần thuần của AC-7: lớp mẫu, chọn sáu tầng, chỗ ghi nháp ----
+test("GCQ1-AC-7 thuần: sáu tầng của nhóm A bằng đếm độc lập; mỗi bài vào lát một lần; --out chỉ ngoài kho hay research-local/", async () => {
+  const { lopMau, outHopLe } = await import("../scripts/do-quy-uoc-nhom.mjs");
+  const { chonMauQuyUoc, TANG_QUY_UOC } = await import("../lib/eval-labels.mjs");
+  const { BAI } = await import("./quy-uoc-nhom-fixture.mjs");
+  const posts = BAI.a.map((b) => ({ post_id: b.ma, text: b.chu }));
+  const tang = new Map(posts.map((p) => {
+    const l = lopMau(p.text, new Set(["s1.05", "s2.03"]));
+    return [p.post_id, [`toa:${l.building}`, `gia:${l.price}`]];
+  }));
+  const kq = chonMauQuyUoc(posts, tang, { seed: "gcq1", co: 10 });
+  assert.deepEqual(Object.fromEntries(TANG_QUY_UOC.map((t) => [t, kq.moiTang[t].co])),
+    { "toa:chu-neu": 2, "toa:chu-rieng": 2, "toa:chu-im": 3, "gia:chu-neu": 5, "gia:chu-rieng": 0, "gia:chu-im": 2 });
+  assert.equal(kq.chon.length, 7);
+  assert.equal(new Set(kq.chon.map((x) => x.ref_id)).size, 7, "một bài vào lát hai lần");
+  assert.deepEqual(chonMauQuyUoc(posts, tang, { seed: "gcq1", co: 10 }).chon, kq.chon, "cùng seed khác kết quả");
+  const goc = "/kho";
+  assert.equal(outHopLe("/kho/pipeline/nhap.json", goc), false);
+  assert.equal(outHopLe("/kho/research-local/nhap.json", goc), true);
+  assert.equal(outHopLe("/tmp/nhap.json", goc), true);
+  assert.equal(outHopLe("/kho", goc), false);
+});

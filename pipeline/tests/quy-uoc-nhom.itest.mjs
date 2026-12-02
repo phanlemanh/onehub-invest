@@ -13,6 +13,8 @@ import pg from "pg";
 
 import { chayCli, docNguCanh, docTrangThai, khaiQuyUoc } from "../khai-so-nhom.mjs";
 import { kiemTep } from "../lib/quy-uoc-nhom.mjs";
+import { docCo, layMau } from "../label-sample.mjs";
+import { TANG_QUY_UOC } from "../lib/eval-labels.mjs";
 import { bamNamBang, chayCli as chayDo, doQuyUoc } from "../scripts/do-quy-uoc-nhom.mjs";
 import { dungFixture, GOC, napMig152, quyUocA, quyUocB, quyUocC } from "./quy-uoc-nhom-fixture.mjs";
 
@@ -352,5 +354,36 @@ test("GCQ1-AC-7 nháp: qua kiểm AC-1, bí danh bằng đếm độc lập, th�
     assert.ok(!ra.join("\n").includes(f.tienToKhoa), "GCQ1-AC-7: stdout lộ khoá nhóm");
     const trongKho = await chayDo(["--nhap", "--out", join(GOC, "pipeline", "nhap-gcq1.json")], { client: c, trongGiaoDich: true, out: () => {}, err: () => {} });
     assert.equal(trongKho, 2, "GCQ1-AC-7: --out trong cây kho ngoài research-local/ không thoát 2");
+  });
+});
+
+// ---------------- AC-7 (lát mẫu) ----------------
+
+/** Đếm độc lập tầng của bảy bài nhóm A (a1–a7) theo bộ đọc hiện tại, đọc tay: toà nêu a1 a2 · riêng a3 a7 · im a4 a5 a6;
+ *  giá nêu a1 a2 a4 a5 a7 · riêng — · im a3 a6. */
+const TANG_A = { "toa:chu-neu": 2, "toa:chu-rieng": 2, "toa:chu-im": 3, "gia:chu-neu": 5, "gia:chu-rieng": 0, "gia:chu-im": 2 };
+
+test("GCQ1-AC-7 lát quy-uoc-nhom: --thu in số bài theo sáu tầng, 0 dòng mới; bỏ --thu ghi đúng số đã in qua câu chèn sẵn có", async () => {
+  await trongGiaoDich(async () => {
+    await napMig152(c);
+    const f = await dungFixture(c);
+    const co = docCo(["--lat", "quy-uoc-nhom", "--the", f.cc.a, "--seed", "gcq1-itest", "--thu"]);
+    assert.equal(co.lat, `quy-uoc-nhom-${f.cc.a.toLowerCase()}`);
+    const soDongLat = async () => (await mot("SELECT count(*)::int AS n FROM eval_label_items WHERE lat = $1", [co.lat])).n;
+    const truoc = await bamNamBang(c);
+    const thu = await layMau(c, { ...co, trongGiaoDich: true });
+    assert.deepEqual(Object.fromEntries(Object.entries(thu.moiTang).map(([t, x]) => [t, x.co])), TANG_A, "GCQ1-AC-7: số bài theo tầng lệch đếm độc lập");
+    assert.equal(thu.them, 0);
+    kiemKhongGhi(truoc, await bamNamBang(c));
+    assert.equal(await soDongLat(), 0, "GCQ1-AC-7: --thu mà có dòng mới");
+    const ghi = await layMau(c, { ...co, thu: false, trongGiaoDich: true });
+    assert.equal(ghi.chon, thu.chon, "GCQ1-AC-7: hai lượt cùng seed chọn khác số");
+    assert.equal(ghi.them, ghi.chon, "GCQ1-AC-7: số dòng ghi khác số đã in");
+    assert.equal(await soDongLat(), ghi.chon);
+    const { rows } = await c.query("SELECT DISTINCT stratum FROM eval_label_items WHERE lat = $1", [co.lat]);
+    assert.ok(rows.every((r) => TANG_QUY_UOC.includes(r.stratum)), "GCQ1-AC-7: tầng lạ trong lát");
+    assert.throws(() => docCo(["--lat", "quy-uoc-nhom", "--seed", "s"]), /cần --the/);
+    await assert.rejects(layMau(c, { ...docCo(["--lat", "quy-uoc-nhom", "--the", f.cc.n, "--seed", "s", "--thu"]), trongGiaoDich: true }),
+      new RegExp(`${f.cc.n} không có thẻ địa chỉ đã duyệt`));
   });
 });
