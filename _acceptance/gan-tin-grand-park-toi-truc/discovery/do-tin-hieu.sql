@@ -4,10 +4,10 @@ WITH t AS MATERIALIZED (
 SELECT o.offer_id, o.post_ids, o.seller_phone_hash h, ob.muc, ob.building_key
   FROM sale_offers o JOIN offer_project p USING (offer_id) JOIN asset_nodes n ON n.id = p.project_node_id
   LEFT JOIN offer_building ob USING (offer_id)
- WHERE o.source = 'S03' AND o.property_type = 'apartment' AND n.slug = 'vinhomes-grand-park'),
+ WHERE o.source = 'S03' AND o.property_type = 'apartment' AND n.slug = :'slug_du_an'),
 a AS MATERIALIZED (
 SELECT DISTINCT t.offer_id, mf->>'sha256' sha
-  FROM t CROSS JOIN LATERAL unnest(t.post_ids) pid JOIN stg_zalo_posts z ON z.post_id = pid
+  FROM t CROSS JOIN LATERAL unnest(t.post_ids) pid JOIN :bang_bai z ON z.post_id = pid
   CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(z.media_files)='array' THEN z.media_files ELSE '[]'::jsonb END) mf
  WHERE mf->>'sha256' IS NOT NULL AND (mf->>'error') IS NULL),
 at AS MATERIALIZED (SELECT a.*, t.muc, t.building_key FROM a JOIN t USING (offer_id)),

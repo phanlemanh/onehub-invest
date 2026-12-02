@@ -1,0 +1,37 @@
+{
+    "toa": 1901,
+    "tong": 5785,
+    "phu_anh": {
+        "co_tep|toa": 849,
+        "co_tep|chua_toa": 1291,
+        "khong_media|toa": 947,
+        "khong_media|chua_toa": 2479,
+        "co_media_chua_tai|toa": 105,
+        "co_media_chua_tai|chua_toa": 114
+    },
+    "ung_vien": {
+        "ban": 1,
+        "tong": 54,
+        "vung": 31,
+        "chua_gan": 20,
+        "xung_dot": 3
+    },
+    "sha_dung_chung": {
+        "1": 2913,
+        "2": 246,
+        "3_5": 67,
+        "tren5": 1
+    },
+    "anh_moi_tin_p50": 1,
+    "kiem_cheo_khac_chu": {
+        "tin": 242,
+        "dung": 232
+    },
+    "cung_nguoi_cung_pn_mot_toa": {
+        "tin_chua": 381
+    },
+    "toa_truc_kiem_cheo_mot_anh": {
+        "tin": 277,
+        "dung": 264
+    }
+}
