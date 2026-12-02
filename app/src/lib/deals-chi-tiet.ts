@@ -360,10 +360,35 @@ export const CO_TRANG_DEAL = [15, 25, 50] as const;
 export const LOAI_LOC: readonly string[] = VOCAB.property_type.filter((v) => v !== PROPERTY_TYPE.unknown);
 
 /** Điều kiện của danh sách, đọc từ URL. Giá trị sai khuôn bị bỏ qua, không làm hỏng trang. */
+/**
+ * Bốn ô lọc đặc điểm (CG12): tham số URL → trục từ vựng của cột tin. Tham số tiếng Anh như `location`, `type`.
+ * `view` lọc tin có mã trong danh sách view của tin.
+ */
+export const LOC_DAC_DIEM = [
+  { thamSo: "direction", truc: "direction_faces", nhan: "Hướng" },
+  { thamSo: "view", truc: "view", nhan: "View" },
+  { thamSo: "furnished", truc: "furnished", nhan: "Nội thất" },
+  { thamSo: "legal", truc: "legal_status", nhan: "Pháp lý" },
+] as const;
+export type ThamSoDacDiem = (typeof LOC_DAC_DIEM)[number]["thamSo"];
+export type TrucDacDiem = (typeof LOC_DAC_DIEM)[number]["truc"];
+/** Mã hợp lệ của từng ô và nhãn tiếng Việt, từ sổ từ vựng. */
+export const MA_DAC_DIEM: Record<TrucDacDiem, readonly string[]> = {
+  direction_faces: VOCAB.direction_faces, view: VOCAB.view, furnished: VOCAB.furnished, legal_status: VOCAB.legal_status,
+};
+export const NHAN_DAC_DIEM: Record<TrucDacDiem, Record<string, string>> = {
+  direction_faces: LABELS_VI.direction_faces, view: LABELS_VI.view, furnished: LABELS_VI.furnished, legal_status: LABELS_VI.legal_status,
+};
+
 export type ThamSoDeal = {
   location: string | null;
   project: string | null;
   type: string | null;
+  /** CG12: bốn ô đặc điểm — vắng tương đương null (không lọc). */
+  direction?: string | null;
+  view?: string | null;
+  furnished?: string | null;
+  legal?: string | null;
   kind: KindDeal;
   tab: TabTrang;
   page: number;
@@ -378,6 +403,10 @@ export function docThamSoDeal(sp: Record<string, string | string[] | undefined>)
     location: location && /^vn(-[a-z0-9]+)*$/.test(location) ? location : null,
     project: project && /^[0-9]{1,18}$/.test(project) ? project.replace(/^0+(?=\d)/, "") : null,
     type: type && LOAI_LOC.includes(type) ? type : null,
+    ...Object.fromEntries(LOC_DAC_DIEM.map(({ thamSo, truc }) => {
+      const v = mot(thamSo);
+      return [thamSo, v && MA_DAC_DIEM[truc].includes(v) ? v : null];
+    })),
     kind: mot("kind") === "rent" ? "rent" : "sale",
     tab: tab === "du" || tab === "xac-minh" || tab === "thieu" ? tab : "all",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
@@ -391,6 +420,7 @@ export function urlThamSoDeal(p: ThamSoDeal): string {
   if (p.location) q.set("location", p.location);
   if (p.project) q.set("project", p.project);
   if (p.type) q.set("type", p.type);
+  for (const { thamSo } of LOC_DAC_DIEM) { const v = p[thamSo]; if (v) q.set(thamSo, v); }
   if (p.kind !== "sale") q.set("kind", p.kind);
   if (p.tab !== "all") q.set("tab", p.tab);
   if (p.page > 1) q.set("page", String(p.page));
@@ -417,7 +447,13 @@ export type TrangDeal = {
   cungTieuChi?: Record<string, CungTieuChi>;
   /** Dòng kiểm ngược mới nhất của nhãn suy ra (CG16); null ở cloud hay khi chưa có lượt. */
   suyRa?: TrangThaiSuyRa | null;
+  /** CG12: bốn ô lọc đặc điểm — `co` false khi DB đang đọc chưa có bốn cột (cloud trước khi áp DDL). */
+  dacDiem?: DacDiemTrang;
 };
+
+/** Số phủ của một ô: «Có giá trị x / y tin» và số tin theo từng mã, trong phạm vi kind + vị trí + loại hình đang chọn. */
+export type PhuDacDiem = { x: number; y: number; theoGiaTri: Record<string, number> };
+export type DacDiemTrang = { co: boolean; phu: Record<TrucDacDiem, PhuDacDiem> | null };
 
 /** Biên diện tích của «căn cùng tiêu chí»: ±25% quanh căn đang xem. */
 export const BIEN_DIEN_TICH = 0.25;
