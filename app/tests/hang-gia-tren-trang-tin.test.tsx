@@ -97,10 +97,6 @@ async function trangTin(id: string, mod: typeof body = body, mo: typeof offers =
 }
 /** Mọi câu «So với …» trong HTML (chữ đã bỏ thẻ), cắt tới hết phần trăm hay «ngang trung vị». */
 const cauSoVoi = (html: string) => [...chu(html).matchAll(/So với [^·]+· (?:thấp hơn trung vị [\d,]+ ?%|cao hơn trung vị [\d,]+ ?%|ngang trung vị)/g)].map((m) => m[0].replace(/\s+%/, "%"))
-async function trang(qs: string) {
-  const el = await region.OffersRegion({ marketId: TT, marketName: "Thành phố X", marketPath: `/vn/${TT}`, kind: KIND.sale, filters: parseOfferFilters(new URLSearchParams(qs)) })
-  return ve(el, qs)
-}
 
 // ---- bản sao đột biến ----
 const DIR_SRC = join(import.meta.dirname, "../src")
@@ -244,12 +240,96 @@ test("HG1-AC-5 câu ở ba chiều là chữ trung tính: không nằm trong Bad
 
 // ---- AC-6: thẻ không đổi ----
 // Danh sách viết tay: thứ tự chế độ thường = thứ tự chèn (last_seen giảm dần); thẻ không mang câu HG1.
-test("HG1-AC-6 thẻ danh sách không đổi: thứ tự, tổng, công tắc, không câu HG1 trên thẻ; khoá dòng danh sách không đổi", async () => {
-  await nap([{ id: "offer_t1", hang: { cap: "du_an", pct: 12, nhan: "gia-tot" } }, { id: "offer_t2", hang: { cap: "du_an", pct: -8.4 } }, { id: "offer_t3", hang: { cap: "phuong", pct: 3 } }])
-  const html = await trang("kind=sale")
-  assert.deepEqual([...html.matchAll(/data-listing-id="([^"]+)"/g)].map((m) => m[1]), ["offer_t1", "offer_t2", "offer_t3"], "thứ tự chế độ thường")
-  assert.match(chu(html), /Chỉ căn giá tốt \(1\)/, "số trên công tắc")
-  assert.equal((chu(html).match(/So với /g) ?? []).length, 1, "thẻ mang câu HG1 (chỉ tin giá tốt được có câu CG7)")
-  const { rows } = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale")), true)
-  for (const r of rows) assert.ok(!("rank" in r), `${r.offerId}: dòng danh sách mang rank`)
+// ---- AC-6: thẻ không đổi ở ba chế độ (thường, deal=1, Tin cùng tiêu chí) ----
+// Ảnh chụp mỗi thẻ: mã, tập Badge, dòng vị trí, có câu «So với» hay không; kèm thứ tự, tổng, số trên công tắc.
+type AnhThe = { id: string; badge: string[]; viTri: string; soVoi: boolean }
+function anhThe(html: string): AnhThe[] {
+  return html.split(/(?=data-listing-id=")/).slice(1).map((k) => ({
+    id: /^data-listing-id="([^"]+)"/.exec(k)![1],
+    badge: [...k.matchAll(/data-slot="badge"[^>]*>(.*?)<\/span>/g)].map((m) => chu(m[1])).sort(),
+    viTri: chu(/<p class="line-clamp-2">([\s\S]*?)<\/p>/.exec(k)?.[1] ?? ""),
+    soVoi: /So với /.test(chu(k)),
+  }))
+}
+const TAP_AC6: Tin[] = [
+  { id: "offer_t1", hang: { cap: "du_an", pct: 12, nhan: "gia-tot" } },
+  { id: "offer_t2", hang: { cap: "du_an", pct: -8.4 } },
+  { id: "offer_t3", hang: { cap: "phuong", pct: 3 } },
+  { id: "offer_t4" },
+]
+// Danh sách viết tay: chụp trên main 90cb43827 (trước HG1) bằng cùng fixture — HG1 không được đổi ô nào.
+const KY_VONG_AC6 = {
+  thuong: { tong: "4", congTac: "1", the: [
+    { id: "offer_t1", badge: ["Chưa có số", "Chưa xác minh", "Giá tốt"], viTri: "Dự án Thử · Phường Một , X", soVoi: true },
+    { id: "offer_t2", badge: ["Chưa có số"], viTri: "Dự án Thử · Phường Một , X", soVoi: false },
+    { id: "offer_t3", badge: ["Chưa có số"], viTri: "Phường Một , X", soVoi: false },
+    { id: "offer_t4", badge: ["Chưa có số"], viTri: "Phường Một , X", soVoi: false },
+  ] },
+  deal: { tong: "1", congTac: "1", the: [
+    { id: "offer_t1", badge: ["Chưa có số", "Chưa xác minh", "Giá tốt"], viTri: "Dự án Thử · Phường Một , X", soVoi: true },
+  ] },
+  cungTieuChi: { the: [
+    { id: "offer_t1", badge: ["Chưa có số"], viTri: "Phường Một , X", soVoi: false },
+    { id: "offer_t3", badge: ["Chưa có số"], viTri: "Phường Một , X", soVoi: false },
+    { id: "offer_t4", badge: ["Chưa có số"], viTri: "Phường Một , X", soVoi: false },
+  ] },
+}
+async function chupAC6(reg: typeof region = region) {
+  const trangVoi = async (qs: string) => {
+    const el = await reg.OffersRegion({ marketId: TT, marketName: "Thành phố X", marketPath: `/vn/${TT}`, kind: KIND.sale, filters: parseOfferFilters(new URLSearchParams(qs)) })
+    return ve(el, qs)
+  }
+  const thuong = await trangVoi("kind=sale")
+  const deal = await trangVoi("kind=sale&deal=1")
+  const d = await offers.getPublicOffer("offer_t2")
+  const comps = ve(await body.OfferComps({ offer: d! }))
+  const tong = (h: string) => /(\d+) (?:tin bán|căn giá tốt cấp dự án)/.exec(chu(h))?.[1] ?? null
+  const congTac = (h: string) => /Chỉ căn giá tốt \((\d+)\)/.exec(chu(h))?.[1] ?? null
+  return {
+    thuong: { tong: tong(thuong), congTac: congTac(thuong), the: anhThe(thuong) },
+    deal: { tong: tong(deal), congTac: congTac(deal), the: anhThe(deal) },
+    cungTieuChi: { the: anhThe(comps) },
+  }
+}
+const lechAC6 = (thuc: unknown) => {
+  const loi: string[] = []
+  const tk = thuc as typeof KY_VONG_AC6, kv = KY_VONG_AC6
+  for (const che of ["thuong", "deal", "cungTieuChi"] as const) {
+    type Che = { tong?: string | null; congTac?: string | null; the: AnhThe[] }
+    const a = (tk as Record<string, Che>)[che], b = (kv as Record<string, Che>)[che]
+    for (const k of ["tong", "congTac"] as const) if (k in b && a[k] !== b[k]) loi.push(`${che}: ${k} ${a[k]} ≠ ${b[k]}`)
+    const ia = a.the.map((x: AnhThe) => x.id), ib = b.the.map((x: AnhThe) => x.id)
+    if (JSON.stringify(ia) !== JSON.stringify(ib)) loi.push(`${che}: thứ tự ${ia} ≠ ${ib}`)
+    for (const x of a.the as AnhThe[]) {
+      const y = (b.the as AnhThe[]).find((t) => t.id === x.id)
+      if (y && JSON.stringify(x) !== JSON.stringify(y)) loi.push(`${che}: thẻ ${x.id} ${JSON.stringify(x)} ≠ ${JSON.stringify(y)}`)
+    }
+  }
+  return loi
+}
+
+test("HG1-AC-6 thẻ không đổi ở chế độ thường, deal=1, Tin cùng tiêu chí; dòng danh sách không mang rank", async () => {
+  await nap(TAP_AC6)
+  const thuc = await chupAC6()
+  if (process.env.HG1_IN_AC6) console.log(JSON.stringify(thuc))
+  assert.deepEqual(lechAC6(thuc), [], "thẻ đổi so với danh sách viết tay")
+  // Khoá dòng danh sách: không có rank; đối chứng dương — cùng phép kiểm thấy rank trên Trang tin.
+  for (const [qs, deal] of [["kind=sale", false], ["kind=sale&deal=1", true]] as const) {
+    const { rows } = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams(qs)), true)
+    assert.ok(rows.length > 0, `${qs}: danh sách rỗng`)
+    for (const r of rows) assert.ok(!("rank" in r), `${qs}: ${r.offerId} mang rank (deal=${deal})`)
+  }
+  const d = await offers.getPublicOffer("offer_t2")
+  for (const r of await offers.getOfferComps(d!)) assert.ok(!("rank" in r), `Tin cùng tiêu chí: ${r.offerId} mang rank`)
+  assert.ok("rank" in d! && d!.rank, "đối chứng dương: Trang tin offer_t2 phải có rank")
+})
+
+test("HG1-AC-6 đối chứng đỏ: thẻ thêm câu HG1 thì phép so nêu mã tin", async () => {
+  await nap(TAP_AC6)
+  const the = await napBanSao<unknown>("components/listing/offer-card.tsx",
+    (s) => s.replace(`<p className="line-clamp-2">`, `<p className="line-clamp-2">{"So với 9 căn ở Phường Một · thấp hơn trung vị 1,0% · "}`))
+  const exp = await napBanSao<unknown>("components/listing/offers-explorer.tsx", (s) => s, { "./offer-card": the.tep })
+  const reg = await napBanSao<typeof region>("components/listing/offers-region.tsx", (s) => s, { "./offers-explorer": exp.tep })
+  const loi = lechAC6(await chupAC6(reg.mod))
+  assert.ok(loi.some((l) => /thuong: thẻ offer_t2 /.test(l)), `đột biến không bị bắt: ${loi.join(" | ")}`)
 })
