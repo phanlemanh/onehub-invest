@@ -694,6 +694,18 @@ nhiều, nên so ngưỡng và so tuần bằng cận dưới chứ không bằn
 - Code: `wilson` (`pipeline/lib/do-hang-ngay.mjs`), `wilson.thap` trong detail `do3-kiem-nguoc` · RESO: —
 _Avoid_: cận Wilson, Wilson thấp
 
+**Thước gom tuần**: mỗi tuần ISO, Haiku gom mù một mẫu bản chữ S03 (4 người mỗi tầng nặng, vừa, nhẹ; tối đa 30 bản chữ mỗi
+người; chỉ bản chữ đã thành tin), không thấy cách luật gom; so với khoá gom ra tỉ lệ gộp nhầm (tin luật nhiều bản chữ bị model
+chia) và tách nhầm (tin luật bị model nối với tin khác cùng người) kèm cận Wilson. Không ghi gì vào tin. Khối «Gom tin S03 —
+thước tuần» của «Chất lượng dữ liệu».
+- Code: `agent/src/enrich/gom-mu-s03/`, `dq_check_results` `gt4-gom-mu`, `ai_calls.viec = 'gom-mu-s03'`, `app/src/lib/ops/quality-gom-mu.ts` · RESO: —
+_Avoid_: audit gom (khi nói thước chạy lại mỗi tuần), độ chính xác của luật
+
+**Thẻ Gom tin**: thẻ duyệt hai cột «Bản A», «Bản B» cho một cặp bản chữ cùng người mà luật và Haiku gom khác nhau («Luật gộp,
+model tách» hay «Model gộp, luật tách»); người duyệt chọn «Cùng căn», «Khác căn» hay «Không biết». Quyết chỉ ghi vào thẻ.
+- Code: `review_queue` loại `data_quality` mã `gom:<tuần>:<bài A>|<bài B>`, `GomCard` (`app/src/components/ops/review-card-gom.tsx`) · RESO: —
+_Avoid_: thẻ gộp (dễ lẫn với Gộp Người)
+
 **Chưa chạy**: đường làm giàu chưa ghi giá trị nào lên tin; khối hiện «Chưa chạy», không hiện số 0 (đường đã lập mốc mà mất hết
 giá trị thì không phải chưa chạy: các giá trị mất đếm là máy rút).
 - Code: `status = 'skip'`, `ly_do = 'chua-chay'` của `do3-thay-doi` · RESO: —
