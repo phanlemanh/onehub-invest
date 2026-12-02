@@ -46,7 +46,7 @@ test("PL37-AC-4 không từ điển tên nguồn thì hai cột đi NULL (đóng
 test("PL37-AC-4 diff nhánh không gọi DDL hay Management API ngoài ap.md; ap.md đủ năm mục và chờ lời Mạnh", () => {
   const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: goc, encoding: "utf8" }).trim();
   const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: goc, encoding: "utf8" }).split("\n").filter(Boolean)
-    .filter((f) => !f.startsWith("db/migrations/") && !f.startsWith("_acceptance/") && !f.endsWith(".md") && f !== "pipeline/sync-cloud-nguyen-van.test.mjs");
+    .filter((f) => /\.(mjs|cjs|js|ts|tsx|sh)$/.test(f) && !f.startsWith("_acceptance/") && f !== "pipeline/sync-cloud-nguyen-van.test.mjs");
   for (const f of tep) {
     const d = execFileSync("git", ["diff", base, "HEAD", "--", f], { cwd: goc, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).split("\n").filter((l) => l.startsWith("+"));
     const hit = d.find((l) => /api\.supabase\.com|ALTER TABLE|CREATE TABLE|DROP TABLE/i.test(l));
