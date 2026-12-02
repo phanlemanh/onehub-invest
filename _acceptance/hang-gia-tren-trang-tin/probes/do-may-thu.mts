@@ -29,15 +29,23 @@ await doc.connect()
 const THI_TRUONG = ["vn-hanoi", "vn-hcmc", "vn-da-nang", "vn-hai-phong", "vn-hung-yen"]
 const LOAI = ["sale", "rent_lt"]
 const GHIM: Record<string, number> = { "du_an|thap": 2993, "du_an|ngang": 364, "du_an|cao": 4817, "phuong|thap": 37429, "phuong|ngang": 1959, "phuong|cao": 31214 }
+// Tổng của loader đo HAI lần, trước và sau câu đếm: bản chép tĩnh nên tập hiện chỉ co lại (cửa sổ 30 ngày trôi); hai lần bằng nhau
+// thì câu đếm phải bằng đúng, khác nhau thì câu đếm phải nằm giữa (đo 02/12: một tin thuê rời tập đúng trong khoảng ấy).
+const tongLoaderLuc = async () => {
+  const t: Record<string, number> = {}
+  for (const k of LOAI) t[k] = (await offers.getPublicOffers(null, parseOfferFilters(new URLSearchParams(`kind=${k}&limit=1`)), false)).total
+  return t
+}
+const tongTruoc = await tongLoaderLuc()
 const tap = (await doc.query(readFileSync(join(import.meta.dirname, "dem-hang.sql"), "utf8"))).rows as
   { offer_id: string; kind: string; market: string | null; cap: string | null; chieu: string | null; chieu_khong_tran: string | null }[]
 
-// Tổng của loader ngay sau câu đếm (vài giây — cửa sổ 30 ngày không kịp trôi).
-const tongLoader: Record<string, number> = {}
-for (const k of LOAI) {
-  const { total } = await offers.getPublicOffers(null, parseOfferFilters(new URLSearchParams(`kind=${k}&limit=1`)), false)
-  tongLoader[k] = total
-}
+const tongSau = await tongLoaderLuc()
+// Đối chứng đỏ của phép so tập: câu đếm bỏ cửa sổ 30 ngày (tập rộng hơn tập hiện thật) phải bị phép so tập bắt.
+const SQL_DEM = readFileSync(join(import.meta.dirname, "dem-hang.sql"), "utf8")
+const BO_NGUON = "AND o.last_seen >= now() - interval '30 days'"
+if (!SQL_DEM.includes(BO_NGUON)) throw new Error("dem-hang.sql không còn cửa sổ 30 ngày — đối chứng tập không áp được")
+const tapRong = (await doc.query(`SELECT kind, count(*)::int AS n FROM (${SQL_DEM.replace(BO_NGUON, "").replace(/;\s*$/, "")}) x GROUP BY kind`)).rows as { kind: string; n: number }[]
 const chieuCua = (cau: string) => (/thấp hơn/.test(cau) ? "thap" : /cao hơn/.test(cau) ? "cao" : "ngang")
 async function song<T>(xs: T[], n: number, f: (x: T) => Promise<void>) {
   let i = 0
@@ -92,15 +100,24 @@ for (const [m, k] of nhom) {
 const tongAll = Object.values(tong).reduce((a, b) => a + b, 0)
 console.log(`TỔNG ${tongAll} · ${Object.entries(tong).map(([x, n]) => `${x} ${n}`).join(" · ")}`)
 if (tongAll === 0) loi.push("tổng = 0")
+let tapDoiChung = 0
 for (const k of LOAI) {
   const n = tap.filter((r) => r.kind === k).length
-  console.log(`tập ${k}: loader ${tongLoader[k]} · câu đếm ${n}`)
-  if (tongLoader[k] !== n) loi.push(`tập ${k}: loader trả ${tongLoader[k]} tin hiện công khai ≠ câu đếm ${n} — một bên sót tin`)
+  const [a, b] = [tongTruoc[k], tongSau[k]]
+  console.log(`tập ${k}: loader ${a} (trước) / ${b} (sau) · câu đếm ${n}`)
+  const lechTap = (x: number) => (a === b ? x !== a : !(a >= x && x >= b))
+  if (lechTap(n)) loi.push(`tập ${k}: loader trả ${a}/${b} tin hiện công khai, câu đếm ${n} — một bên sót tin`)
+  const r = tapRong.find((t) => t.kind === k)?.n ?? 0
+  if (r > n) {
+    if (lechTap(r)) { console.log(`  đối chứng tập ${k}: câu đếm bỏ cửa sổ 30 ngày (${r}) bị bắt (đúng kỳ vọng)`); tapDoiChung++ }
+    else loi.push(`đối chứng tập ${k}: câu đếm bỏ cửa sổ 30 ngày (${r}) không bị phép so tập bắt`)
+  }
 }
 for (const [x, g] of Object.entries(GHIM)) {
   const n = tong[x] ?? 0
   if (Math.abs(n - g) > g * 0.03) loi.push(`${x}: ${n} lệch quá 3% số ghim 01/12 (${g}) — xét bản chép mới`)
 }
+if (tapDoiChung === 0) loi.push("đối chứng tập: bỏ cửa sổ 30 ngày không rộng thêm loại tin nào — phép so tập chưa từng đỏ")
 if (lechKhongTran === 0) loi.push("đối chứng: kỳ vọng bỏ trần 50 không lệch ô nào qua bộ so — phép so không phân biệt được trần")
 else console.log(`đối chứng đỏ: kỳ vọng bỏ trần lệch ${lechKhongTran} ô qua cùng bộ so (đúng kỳ vọng)`)
 
