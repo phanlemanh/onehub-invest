@@ -564,10 +564,12 @@ if (PHAN === "api") {
     }
     return 0
   }
-  const O_API: { ten: string; r: keyof typeof R; url: (m: string) => string }[] = [
+  // HT44 (chm-api-sau-insights-410): HT20 gỡ /v1/markets/:id/insights — đường trả 410 cho mọi mã, không truy vấn. Ô ấy giữ chỗ
+  // trong ma trận 9 ô nhưng đo 410 cho cả mã ngắn lẫn mã dài (thân giống hệt); không có dữ liệu để đột biến bắt.
+  const O_API: { ten: string; r: keyof typeof R; url: (m: string) => string; go?: true }[] = [
     { ten: "/v1/markets/:id", r: "markets", url: (m) => `/v1/markets/${m}` },
     { ten: "/v1/markets/:id/submarkets", r: "markets", url: (m) => `/v1/markets/${m}/submarkets` },
-    { ten: "/v1/markets/:id/insights", r: "markets", url: (m) => `/v1/markets/${m}/insights` },
+    { ten: "/v1/markets/:id/insights", r: "markets", url: (m) => `/v1/markets/${m}/insights`, go: true },
     { ten: "/v1/listings?market", r: "listings", url: (m) => `/v1/listings?market=${m}&limit=200` },
     { ten: "/v1/listings?area", r: "listings", url: (m) => `/v1/listings?area=${m}&limit=200` },
     { ten: "/v1/price-stats?market", r: "priceStats", url: (m) => `/v1/price-stats?market=${m}` },
@@ -586,14 +588,14 @@ if (PHAN === "api") {
     for (const o of O_API) {
       const app = await appTu(abs(R[o.r].tep), R[o.r].ten, R[o.r].goc)
       const kM = await goi(app, o.url(M))
-      assert.equal(kM.status, 200, `${o.ten} mã ${M}: HTTP ${kM.status} ${kM.json.slice(0, 120)}`)
-      assert.ok(coDuLieu(kM.body) >= 1, `${o.ten} mã ${M} phải có dữ liệu (${coDuLieu(kM.body)})`)
+      assert.equal(kM.status, o.go ? 410 : 200, `${o.ten} mã ${M}: HTTP ${kM.status} ${kM.json.slice(0, 120)}`)
+      if (!o.go) assert.ok(coDuLieu(kM.body) >= 1, `${o.ten} mã ${M} phải có dữ liệu (${coDuLieu(kM.body)})`)
       const kD = await goi(app, o.url(DAI))
       assert.equal(kD.status, kM.status, `${o.ten} mã dài khác mã ngắn (HTTP)`)
       assert.equal(kD.json, kM.json, `${o.ten} mã dài khác mã ngắn`)
       soO++
-      console.log(`     ${o.ten}: ${coDuLieu(kM.body)} phần tử`)
-      if (TT === "sau") {
+      console.log(`     ${o.ten}: ${o.go ? "410 đã gỡ" : `${coDuLieu(kM.body)} phần tử`}`)
+      if (TT === "sau" && !o.go) {
         dotBien[o.r] ??= await appTu(chep(R[o.r].tep, `bo-doi-${o.r}`, boDoiApi(docTep(R[o.r].tep))), R[o.r].ten, R[o.r].goc)
         const dM = await goi(dotBien[o.r]!, o.url(M))
         const dD = await goi(dotBien[o.r]!, o.url(DAI))
@@ -601,6 +603,13 @@ if (PHAN === "api") {
       }
     }
     assert.equal(soO, 9, "số ô đã assert phải = 9")
+    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → ô insights phải đỏ (thước không xanh mù với đường đã gỡ).
+    const goc410 = 'c.json({ error: { code: "GONE", message: THONG_DIEP_INSIGHTS_GO } }, 410)'
+    assert.ok(docTep(R.markets.tep).includes(goc410), "HT44: không thấy câu 410 của insights để đột biến")
+    const m200 = await appTu(chep(R.markets.tep, "insights-200", docTep(R.markets.tep).replace(goc410, 'c.json({ data: { id: c.req.param("id") } }, 200)')), R.markets.ten, R.markets.goc)
+    const k200 = await goi(m200, `/v1/markets/${M}/insights`)
+    assert.throws(() => assert.equal(k200.status, 410, `/v1/markets/:id/insights mã ${M}: HTTP ${k200.status}`), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
+    console.log(`     HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ`)
     const markets = await appTu(abs(R.markets.tep), R.markets.ten, R.markets.goc)
     const chiTiet = await goi(markets, `/v1/markets/${DAI}`)
     assert.equal((chiTiet.body.data as { id: string }).id, M, `/v1/markets/${DAI} phải trả data.id = ${M}`)
@@ -644,6 +653,13 @@ if (PHAN === "api") {
       soO++
     }
     assert.equal(soO, 9, "số ô đã assert phải = 9")
+    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → ô insights phải đỏ (thước không xanh mù với đường đã gỡ).
+    const goc410 = 'c.json({ error: { code: "GONE", message: THONG_DIEP_INSIGHTS_GO } }, 410)'
+    assert.ok(docTep(R.markets.tep).includes(goc410), "HT44: không thấy câu 410 của insights để đột biến")
+    const m200 = await appTu(chep(R.markets.tep, "insights-200", docTep(R.markets.tep).replace(goc410, 'c.json({ data: { id: c.req.param("id") } }, 200)')), R.markets.ten, R.markets.goc)
+    const k200 = await goi(m200, `/v1/markets/${M}/insights`)
+    assert.throws(() => assert.equal(k200.status, 410, `/v1/markets/:id/insights mã ${M}: HTTP ${k200.status}`), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
+    console.log(`     HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ`)
     console.log(`ok   ${TT}: 404 nêu nguyên mã, listings rỗng; 9/9 ô mã không đích trùng gốc, vn-hanoi đếm = mốc gốc; luôn-tra bị bắt`)
   })
 }

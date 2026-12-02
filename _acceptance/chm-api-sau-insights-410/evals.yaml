@@ -1,0 +1,26 @@
+schema_version: 1
+feature_slug: chm-api-sau-insights-410
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.chm_api
+    long_running: 40
+    paths: [app/tests/chuyen-huong-ma-thi-truong.itest.tsx, data-api/src/routes/**, scripts/chuyen-huong-ma-thi-truong/**]
+    expected: "exit 0; «CHM-AC-8 data-api — ma trận 9 ô (truoc)» và «CHM-AC-7 … (sau)» xanh, soO = 9, dòng «/v1/markets/:id/insights: 410 đã gỡ» ở cả hai trạng thái; đột biến từng tệp route ở trạng thái sau bị bắt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.chm_api
+    long_running: 40
+    paths: [app/tests/chuyen-huong-ma-thi-truong.itest.tsx]
+    expected: "exit 0; cùng lượt: dòng «HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ» ở cả hai trạng thái (assert.throws ghim «/v1/markets/:id/insights mã … HTTP 200»); tám ô có dữ liệu bắt đột biến bỏ đổi mã ở trạng thái sau"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht44_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: <n> tệp đổi, đều trong ranh giới»; chiều đỏ cùng lượt: cấy _acceptance/chuyen-huong-ma-thi-truong/contract.md vào danh sách → «HT44 NGOÀI PHẠM VI: _acceptance/chuyen-huong-ma-thi-truong/contract.md»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
