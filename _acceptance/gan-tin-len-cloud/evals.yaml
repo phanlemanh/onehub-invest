@@ -1,0 +1,75 @@
+schema_version: 1
+feature_slug: gan-tin-len-cloud
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.vt1_dem
+    expected: "exit 0 trên DB máy thu (chỉ đọc, BEGIN READ ONLY): trong MỘT snapshot REPEATABLE READ, trên tập đếm chung (tin sống theo CHILD_OF_LIVE, trừ tin ảnh khi có view GT9) số tin theo hai kiểu đếm (cộng dồn «có ≥ mức X» và loại trừ theo muc) của offer_registry_link bằng đếm thẳng từ offer_project (mot_du_an), offer_building (gan/toa, gan/vung), offer_unit (truc, can); số tin xung đột bằng đếm thẳng; 0 offer_id trùng; in bảng nguồn × loại × mức, hai kiểu đếm cạnh nhau. Hàm đếm là MỘT hàm xuất của do-gan-tin-cloud.mjs, dùng chung với E8, E9. Chiều đỏ (ca cấy trong cùng lệnh, cờ --thu-pha): view thả điều kiện status='gan' thì phần gắn của tin xung đột lọt vào, lệnh thoát 1 nêu «xung_dot lọt: offer_building»"
+    paths: [db/migrations/148_*, pipeline/scripts/do-gan-tin-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.vt1_view
+    expected: "exit 0; ma trận viết trước 9 ô trên lược đồ cấy của lượt (db-thu), mỗi ô một assert tên VT1-AC-2/<ô>: dự án theo bài, dự án theo mã S06, phân khu, toà, trục, căn, xung đột dự án, xung đột toà, toà nghỉ; kiểm muc, universal_property_id = buildings.upi, universal_property_sub_id = units.sub_id (căn) / stack_key (trục), cột mức chưa tới NULL, ca xung đột có cờ xung_dot và không có phần gắn của mức xung đột; tin trỏ toà đã nghỉ không có UPI; đếm mồ côi (UPI không có ở registry_buildings, nút không có ở asset_nodes) = 0. Fixture rút từ writer thật: phát biểu ghi qua field_assertions với rule_id thật của bộ ghép, không chèn thẳng vào view. Chiều đỏ: bản view lấy upi từ phát biểu thay vì buildings.upi (toà active) thì ô «toà nghỉ» đỏ và đếm mồ côi đỏ nêu UPI"
+    paths: [db/migrations/148_*, pipeline/tests/gan-tin-len-cloud.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.vt1_view
+    expected: "exit 0; ca VT1-AC-3/*: một dòng mỗi toà active (toà merged/retired không có dòng); toà ba tên S03, S16, S08 ra tên S08; toà chỉ có tên S03 ra tên S03; toà có hai bí danh S08 ra bí danh cũ nhất (first_seen, rồi id) và kết quả không đổi khi đảo thứ tự chèn; toà không tên ra NULL; region_node_id = v_toa_nut_vung.region_node_id. Đối chứng quan hệ: trên cùng bộ toà cấy, tên view ra bằng tên do hàm chọn tên của data-api (properties.ts) ra cho các toà mỗi nguồn một tên; đảo thứ tự nguồn ở view thì ca đỏ nêu «tên toà lệch data-api: <khoá>»"
+    paths: [db/migrations/148_*, pipeline/tests/gan-tin-len-cloud.itest.mjs, data-api/src/routes/properties.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.vt1_sync
+    expected: "exit 0; với cloud giả ghi lại câu SQL: FILL chứa registry_buildings và offer_registry_link; câu đọc local của offer_registry_link có mệnh đề con-của-tin-sống (localReadSql thật); tin nghỉ trên lược đồ cấy không có dòng trong payload; chốt VT1-AC-4/chot-tin-anh: có IMAGE_ONLY_ROWS mà thiếu mục của một bảng con của sale_offers thì đỏ nêu tên bảng, đối chứng hai chiều trên module giả (thiếu → nêu tên, đủ → rỗng, chưa có → bỏ qua); ca tin ảnh thật (cấy view s03_image_offer_ids) chạy khi export có mặt, bỏ qua có lý do khi chưa. Cloud giả thiếu hai bảng → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-gan-tin.sql, các bảng khác vẫn có câu stage. Chiều đỏ: bỏ mục CHILD_OF_LIVE thì ca «tin nghỉ» đỏ; gỡ mục offer_registry_link khỏi IMAGE_ONLY_ROWS (sau GT9) thì chốt đỏ nêu offer_registry_link"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.vt1_sync
+    expected: "exit 0; token tên nguồn đọc từ source_registry của lượt cấy vào building_name: payload gửi mã S0x, không chứa token (findSourceNames trên payload = 0); lối thử tắt che → PhaseError pha scan nêu «registry_buildings.building_name», exec cloud giả không nhận câu stage nào"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.vt1_sync
+    expected: "exit 0; ma trận 5 bảng × {vắng, có 0 dòng, có dòng}: chỉ ô «có dòng» ra vi phạm, mỗi vi phạm nêu tên bảng và số dòng (leakGate thật với exec giả). Chiều đỏ: gỡ một bảng khỏi danh sách soát thì ô «có dòng» của bảng đó đỏ nêu tên bảng"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.vt1_ddl
+    expected: "exit 0; tệp catchup áp hai lần liền lên lược đồ trống của lượt (db-thu) không lỗi; cột và kiểu của hai bảng bằng cột của hai view máy thu (đọc information_schema hai phía); không ràng buộc FOREIGN KEY; có REVOKE cho anon, authenticated; tệp không tạo quan hệ nào ngoài hai bảng (đếm pg_class trước/sau). ap.md có năm mục có tên: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Chiều đỏ: thêm một cột vào view mà không vào catchup thì ca nêu tên cột lệch"
+    paths: [docs/ops/cloud-schema-catchup-*-gan-tin.sql, db/migrations/148_*, _acceptance/gan-tin-len-cloud/ap.md, pipeline/tests/gan-tin-ddl.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.vt1_kho
+    long_running: 20
+    expected: "exit 0 trên DB máy thu thật, lượt khô --kho (mọi biến đường cloud trỏ 127.0.0.1:1): số dòng hai bảng trong payload = đếm thẳng cùng giờ bằng hàm đếm chung của E1 (in hai số cạnh nhau); đếm mồ côi UPI và nút trên dữ liệu thật = 0; bộ soát tên nguồn 0 vi phạm; thời gian pha đọc của hai bảng mới in riêng và ≤ 30 s. Ngoài CI"
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-gan-tin-cloud.mjs, db/migrations/148_*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.vt1_cloud
+    status: not-run
+    expected: "Chạy trong lượt áp sau lời riêng của Mạnh (ap.md mục «lệnh kiểm sau»), không chạy trong S4 vì cloud chưa có hai bảng. exit 0: số tin theo hai kiểu đếm của E1 trên cloud = máy thu cùng giờ (cùng hàm đếm), lệch ≤ số tin mới giữa hai lần đọc; 0 dòng ở field_assertions, registry_aliases, offer_project, offer_building, offer_unit trên cloud; mọi câu cloud là SELECT trong BEGIN READ ONLY"
+    paths: [pipeline/scripts/do-gan-tin-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-gan-tin-cloud.mjs, db/migrations/148_*]
+    expected: "Bộ 30 ca pipeline trên bản chép dữ liệu thật (pipeline_that) xanh: sync-cloud chở thêm hai bảng không làm đỏ ca dữ liệu thật nào. Eval trùng lệnh suite để lượt chấm khai trần 90′ (suite quá 30′ ở vòng 1)."

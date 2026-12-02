@@ -134,6 +134,7 @@ export function FlowSankey({ sources, roles }: { sources: SourceFlow[]; roles: S
           <StageFace stage="clustered" />
           <StageFace stage="merged" />
           {branched ? <StageFace stage="inquiry" /> : null}
+          {nodes.some((n) => n.id === "basketAd") ? <StageFace stage="basket" /> : null}
           <StageFace stage="dropped" />
         </span>
         <span className="text-muted-foreground">
