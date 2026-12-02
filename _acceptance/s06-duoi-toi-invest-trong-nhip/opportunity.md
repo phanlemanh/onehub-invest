@@ -32,7 +32,8 @@ Người xem Invest không thấy tin S06 mới trong ngày. Bộ thu đuôi l�
 | Vùng có thu đuôi | đang chạy · đang tắt | 1 (TP.HCM) · 5 | làn thu |
 | Nhịp đồng bộ cloud | hôm nay | khoảng 39 phút một lượt | Invest |
 
-Chưa đo: độ trễ đăng → Invest của S06 sau khi thu đuôi chạy (lệnh TT1 nặng, chờ bản chép M5). Số cũ 26/11: trung vị 514 phút.
+Chưa đo: độ trễ đăng → Invest của S06 sau khi thu đuôi chạy (lệnh TT1 nặng). Bản chép M5 chép 02/12 12:41Z, sau
+lúc bật thu đuôi (nhật ký từ 28/11), nên dùng được; P2 không chạy được lệnh trên M5, chờ một phiên M5 chạy. Số cũ 26/11: trung vị 514 phút.
 
 ## Phạm vi đề nghị
 
@@ -46,21 +47,23 @@ Ngoài phạm vi: bật thêm vùng thu đuôi (làn thu, cần lời riêng); �
 
 | Tệp | Ai sửa | Vì |
 |---|---|---|
-| `pipeline/transform-chotot.mjs` | PL38 (đề nghị) | TT3 (P4) cũng hứa phần S06; chưa có nhánh hay hồ sơ |
+| `pipeline/transform-chotot.mjs` | PL38 (GS nhận 03/12) | TT3 (P4) chỉ làm S03 |
 | `pipeline/transform-zalo.mjs`, `pipeline/lib/transform-lo-nho*` | TT3 | phần S03 |
-| `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 | PL38 không cần sửa; gỡ khỏi vùng của PL38 |
-| `scripts/thu-duoi-s06.sh` | làn thu (ZCode) | chỉ giao việc qua LL |
+| `pipeline/sync-cloud.mjs`, `scripts/cloud-sync.sh` | HT10 | PL38 không sửa; đã gỡ khỏi vùng PL38 ở lộ trình (GS nhận 03/12) |
+| `scripts/thu-duoi-s06.sh` | làn thu (ZCode) | một dòng gọi, giao qua LL sau khi PL38 gộp |
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: tin S06 mới ở vùng có thu đuôi có hiện trên Invest đúng thước không?
-- Kết quả nào là SỐNG: trên lệnh TT1, tin S06 TP.HCM đăng → Invest trung vị ≤ 30 phút, p90 ≤ 2 giờ, đo trọn một ngày; và số tin đã thu quá
-  15 phút mà chưa thành tin là 0 (hôm nay 859).
-- Kết quả nào là CHẾT: HT10 đã bật mà trung vị vẫn trên 30 phút; hay lượt nhỏ cho ra tin khác lượt đầy đủ.
+- Câu hỏi phép đo trả lời: tin S06 vừa thu đuôi có thành tin ngay, và đúng như lượt đầy đủ không?
+- Kết quả nào là SỐNG (PL38 tự chịu): số tin đã thu quá 15 phút, đủ giá và m², mà chưa thành tin là 0 (02/12: 859); và tin do lượt nhỏ ghi
+  bằng tin do lượt đầy đủ ghi, từng cột.
+- Kết quả nào là CHẾT: hết timebox mà số ấy vẫn trên 0; hay lượt nhỏ cho ra tin khác lượt đầy đủ.
+- Chỉ xét khi HT10 đã bật lượt nhanh: đăng → Invest của S06 TP.HCM trung vị ≤ 30 phút, p90 ≤ 2 giờ (lệnh TT1). HT10 chưa bật thì không
+  kết luận ô này.
 - Timebox: tới 07/12 (MSV2).
 
-Điều kiện: chỉ riêng PL38 không đạt 30 phút. Ước 15 phút thu + tới 5 phút chờ + lượt nhỏ + khoảng 40 phút cloud hôm nay ≈ hơn 60 phút. Đạt
-được chỉ khi HT10 đã bật lượt nhanh. Ước, chưa đo.
+Vì sao tách: chỉ riêng PL38 không đạt 30 phút. Ước 15 phút thu + tới 5 phút chờ + lượt nhỏ + khoảng 40 phút cloud hôm nay ≈ hơn 60 phút.
+Ước, chưa đo.
 
 ## Hỏi ở Cổng Đáng
 
