@@ -1297,6 +1297,14 @@ async function main() {
     } catch (e) {
       console.warn(`JOB WARN [ghep-can] ${e.message}`);
     }
+    // GC2: diện tích suy ra dạng dải cho tin căn hộ thiếu m², ngay sau bước gắn trục, giao dịch riêng; lỗi chỉ là một dòng cảnh báo
+    // (hàm tự bắt lỗi của bước; lỗi nạp mô-đun bắt ở đây).
+    try {
+      const { buocDienTichSuyRa } = await import("./lib/dien-tich-suy-ra.mjs");
+      await buocDienTichSuyRa(client);
+    } catch (e) {
+      console.warn(`JOB WARN [dien-tich-suy-ra] ${e.message}`);
+    }
   } finally {
     await client.end();
   }

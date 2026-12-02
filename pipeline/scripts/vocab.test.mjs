@@ -14,7 +14,7 @@ const SO_THAT = readFileSync(join(PIPE, "mappings.yaml"), "utf8");
 
 const AXES = [
   "kind", "property_type", "confidence", "price_tier", "enrich_field", "assertion_field", "evidence_tier", "assertion_method",
-  "registry_status", "alias_kind", "catalog_tier", "registry_event_kind", "party_role", "contact_kind", "contact_rule",
+  "area_source", "registry_status", "alias_kind", "catalog_tier", "registry_event_kind", "party_role", "contact_kind", "contact_rule",
   "listing_intent", "offer_status", "change_type", "data_level", "capability_level",
   "furnished", "direction_faces", "floor_band", "view", "rent_includes", "price_basis",
 ];
@@ -51,6 +51,7 @@ const NHAN = [
   ["assertion_method", "parser", "Bộ đọc tin"], ["assertion_method", "e1_rule", "Luật E1"],
   ["assertion_method", "e2_llm", "LLM E2"], ["assertion_method", "legacy", "Giá trị có trước"],
   ["assertion_method", "registry_inherit", "Kế thừa từ danh bạ"],
+  ["area_source", "estimated", "Ước tính (máy suy)"],   // GC2 (154): RESO AreaSource
   ["registry_status", "active", "Đang dùng"], ["registry_status", "merged", "Đã gộp"],
   ["registry_status", "split", "Đã tách"], ["registry_status", "retired", "Đã nghỉ"],
   ["alias_kind", "tai_khoan_nguon", "Tài khoản tại nguồn"], ["alias_kind", "sdt_bam", "SĐT băm"], ["alias_kind", "ten", "Tên hiển thị"], ["alias_kind", "sdt", "SĐT số gốc"], ["alias_kind", "ma_nguon", "Mã tại nguồn"],
@@ -95,11 +96,11 @@ function dotBien(fn) {
   return YAML.stringify(doc);
 }
 
-test("VB-AC-1 sổ thật: đủ 26 trục, đúng code + nhãn từng byte", () => {
+test("VB-AC-1 sổ thật: đủ 27 trục, đúng code + nhãn từng byte", () => {
   const reg = loadRegister(SO_THAT);
   validateRegister(reg); // đối chứng dương: sổ thật không ném
   assert.deepEqual(reg.axes.map((a) => a.name), AXES);
-  assert.equal(NHAN.length, 133); // ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
+  assert.equal(NHAN.length, 134); // dien-tich-suy-ra-toa-truc (154): +1 trục area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
   // wanted-thanh-inquiry AC-1: yêu cầu là bên mua, đối xứng với listing bên bán.
   const li = reg.axes.find((a) => a.name === "listing_intent");
   assert.deepEqual(li.values.map((v) => v.code), ["offer", "inquiry", "not_listing", "unknown"]);
@@ -386,4 +387,15 @@ test("TN081-AC-8 năm trục nhãn mới khớp RESO DD 2.1 và nhánh Hỏi-2",
   const thieu = structuredClone(doc);
   delete thieu.enums.price_basis.alias;
   assert.ok(kiemTrucNhan(thieu, nhanh).includes("PRICE BASIS THIEU DIEU KIEN EXTENSION"), "PRICE BASIS THIEU DIEU KIEN EXTENSION");
+});
+
+test("GC2-AC-9 trục area_source: field DD LivingAreaSource, lookup Estimated, không extension", async () => {
+  const { readFileSync } = await import("node:fs");
+  const yaml = (await import("yaml")).default;
+  const so = yaml.parse(readFileSync(new URL("../mappings.yaml", import.meta.url), "utf8"));
+  const a = so.enums.area_source;
+  assert.ok(a, "sổ thiếu trục area_source");
+  assert.equal(a.dd_field, "LivingAreaSource");
+  assert.ok(!a.local, "area_source không được khai local (DD có sẵn)");
+  assert.deepEqual(a.values.map((v) => [v.code, v.dd_lookup, v.local ?? false]), [["estimated", "Estimated", false]]);
 });
