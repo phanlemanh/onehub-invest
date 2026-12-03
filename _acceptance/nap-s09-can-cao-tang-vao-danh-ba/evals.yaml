@@ -70,7 +70,7 @@ evals:
     layer: ui-observed
     paths: ["app/src/app/ops/registry/**", "app/src/lib/ops/registry/**"]
     steps:
-      - "Chạy app ở cổng riêng, trỏ vào DB thử đã dựng của E10, đăng nhập bằng tài khoản ops thử của máy."
+      - "Chạy app ở cổng riêng, trỏ vào DB thử oneinvest_s09canui (dựng sẵn bằng danh-ba-s09-can-that --giu-db, cùng bước dựng của E10; không phải oneinvest_s09ui cũ), đăng nhập bằng tài khoản ops thử của máy."
       - "Mở /ops/registry, chụp ô tổng «Căn» → evidence/E11-tong.png."
       - "Mở một dự án có căn S09 đúc mới, chụp số căn của dự án → evidence/E11-du-an.png."
     expected: "Ô «Căn» trên trang bằng số căn trước khi dựng cộng số căn đúc mới mà E10 in; số căn của dự án đã mở bằng SELECT đếm căn của dự án đó trên cùng DB"
@@ -81,7 +81,7 @@ evals:
     layer: ui-observed
     paths: ["app/src/app/ops/review/**", "pipeline/lib/s09-can-dung.mjs"]
     steps:
-      - "Chạy app ở cổng riêng, trỏ vào DB thử đã dựng của E10, đăng nhập bằng tài khoản ops thử của máy."
+      - "Chạy app ở cổng riêng, trỏ vào DB thử oneinvest_s09canui (dựng sẵn bằng danh-ba-s09-can-that --giu-db, cùng bước dựng của E10; không phải oneinvest_s09ui cũ), đăng nhập bằng tài khoản ops thử của máy."
       - "Mở /ops/review, lọc thẻ ghép toà của S09, mở một thẻ, chụp → evidence/E12-the.png."
     expected: "Thẻ hiện tên toà và số căn lệch theo loại, bằng SELECT trên cùng DB; không hiện tên thật của nguồn"
     evidence_required: [screenshot, observed, verifier, verified_at]
