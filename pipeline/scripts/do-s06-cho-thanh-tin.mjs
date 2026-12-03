@@ -1,10 +1,14 @@
 // do-s06-cho-thanh-tin.mjs — PL38 AC-10: tin của lượt thu đuôi S06 đã thu quá 15 phút mà chưa thành tin, và thu → thành tin.
 // Chỉ đọc DB và nhật ký lượt (transform-chotot.mjs `soLuot`). Chạy: node pipeline/scripts/do-s06-cho-thanh-tin.mjs [--tu <mốc, ISO>]
-// Mốc bắt đầu: --tu; không có thì lượt nhỏ đầu tiên trong nhật ký. Mẫu chỉ gồm tin có tên trong một dòng lượt nhỏ của nhật ký.
-// Thoát 0 đạt · 1 không đạt · 3 chưa đủ mẫu (chưa có lượt nhỏ, dưới 20 tin, hay lượt đầy đủ trong 1 giờ) · 2 gọi sai.
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+// Mốc bắt đầu: --tu; không có thì lượt nhỏ đầu tiên trong nhật ký.
+// Mẫu: tin có mặt trong một snapshot thu đuôi trên đĩa (THU_DUOI_S06_GOC) thu từ mốc, nay đã là tin. Không dựa snapshot_id của stg: lượt thu
+// đủ ghi đè nó. Giờ thành tin: dòng lượt nhỏ của nhật ký; tin không có tên ở đó là tin lượt đầy đủ VỚT, lấy giờ phát biểu đầu tiên.
+// Thoát 0 đạt · 1 không đạt (nói rõ vì sao) · 3 chưa đủ mẫu · 2 gọi sai · 4 lệnh hỏng.
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { readSnapshot } from "../import-chotot.mjs";
 import { soLuot } from "../transform-chotot.mjs";
 
 export const NEN = 859; // 02/12 22:29Z
@@ -28,33 +32,65 @@ export function docSoLuot(tep = soLuot()) {
   });
 }
 
+export const gocThuDuoi = () => process.env.THU_DUOI_S06_GOC ?? fileURLToPath(new URL("../../state/thu-duoi-s06", import.meta.url));
+/** Tin của các snapshot thu đuôi thu từ `tuMs`: list_id → giờ thu đầu tiên. Snapshot hỏng thì ném (không đo trên mẫu thiếu). */
+export async function docThuDuoi(tuMs, goc = gocThuDuoi()) {
+  const ra = new Map();
+  const muc = join(goc, "snapshots");
+  if (!existsSync(muc)) return ra;
+  for (const vung of readdirSync(muc)) for (const ten of readdirSync(join(muc, vung)).filter((n) => n.includes("__chotot-ads__")).sort()) {
+    const dir = join(muc, vung, ten);
+    const ms = Date.parse(JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")).finishedAt);
+    if (!(ms >= tuMs)) continue;
+    const { items } = await readSnapshot(dir);
+    for (const it of items) {
+      const id = String(it.payload.list_id);
+      if (!ra.has(id) || ms < ra.get(id)) ra.set(id, ms);
+    }
+  }
+  return ra;
+}
+
 /**
  * Đo trên một phiên chỉ đọc.
- * @returns {Promise<{ ket: number, mau: number, p50: number|null, p90: number|null, gioDayDu: number|null, tu: Date|null, lyDo: string|null, ma: 0|1|3 }>}
+ * @returns {Promise<{ ket: number, mau: number, nho: number, vot: number, votTre: number, p50: number|null, p90: number|null, gioDayDu: number|null,
+ *   tu: Date|null, lyDo: string|null, hong: string[], ma: 0|1|3 }>}
  */
-export async function do_(client, { tu = null, so = docSoLuot(), bayGio = Date.now() } = {}) {
+export async function do_(client, { tu = null, so = docSoLuot(), goc = gocThuDuoi(), bayGio = Date.now() } = {}) {
   await client.query("BEGIN READ ONLY");
   try {
     const ket = (await client.query(SQL_KET)).rows[0].n;
     const nho = so.filter((d) => d.loai === "nho");
     const moc = tu ?? (nho.length ? new Date(Math.min(...nho.map((d) => d.ms))) : null);
     const gioThanh = new Map();
-    for (const d of nho) if (moc && d.ms >= moc.getTime()) for (const id of d.list_ids ?? []) if (!gioThanh.has(String(id))) gioThanh.set(String(id), d.ms);
-    // Mốc mặc định là lượt nhỏ đầu tiên: tin tồn của nó thu trước mốc, nên điều kiện «thu từ mốc» bỏ chúng khỏi mẫu.
-    const { rows } = gioThanh.size ? await client.query(`
-      SELECT s.list_id::text AS id, s.captured_at FROM stg_chotot_ads s JOIN airbnb_snapshots a USING (snapshot_id)
-       WHERE a.manifest -> 'coverage' -> 'notes' ->> 0 LIKE 'thu-duoi %' AND s.captured_at >= $1 AND s.list_id = ANY($2::bigint[])`,
-    [moc, [...gioThanh.keys()]]) : { rows: [] };
-    const d = rows.map((r) => (gioThanh.get(r.id) - r.captured_at.getTime()) / 60000).sort((a, b) => a - b);
-    const day = so.filter((x) => x.loai === "day-du").map((x) => x.ms);
-    const gioDayDu = day.length ? (bayGio - Math.max(...day)) / 3_600_000 : null;
-    const pc = (p) => (d.length ? d[Math.min(d.length - 1, Math.ceil(p * d.length) - 1)] : null);
+    for (const d of nho) for (const id of d.list_ids ?? []) if (!gioThanh.has(String(id))) gioThanh.set(String(id), d.ms);
+    const duoi = moc ? await docThuDuoi(moc.getTime(), goc) : new Map();
+    const { rows } = duoi.size ? await client.query(`
+      SELECT r.originating_system_key AS id, (SELECT min(f.created_at) FROM field_assertions f WHERE f.subject_key = 'S06:' || r.originating_system_key) AS dau
+        FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = ANY($1::text[])`, [[...duoi.keys()]]) : { rows: [] };
+    // Tin đã có từ trước khi thu đuôi gặp lần đầu (thu lại) không phải việc của lượt nhỏ.
+    const d = rows.map(({ id, dau }) => ({ id, vot: !gioThanh.has(id), ms: gioThanh.get(id) ?? (dau ? dau.getTime() : bayGio) }))
+      .filter((x) => x.ms >= duoi.get(x.id)).map((x) => ({ ...x, phut: (x.ms - duoi.get(x.id)) / 60000 }));
+    const phut = d.map((x) => x.phut).sort((a, b) => a - b);
+    const pc = (p) => (phut.length ? phut[Math.min(phut.length - 1, Math.ceil(p * phut.length) - 1)] : null);
     const p90 = pc(0.9);
+    const soNho = d.filter((x) => !x.vot).length;
+    const cacVot = d.filter((x) => x.vot);
+    const votTre = cacVot.filter((x) => x.phut > PHUT_KET).length;
+    // Dấu lượt đầy đủ: nhật ký, cộng giờ của tin được vớt (lượt đầy đủ chạy ngoài main() không có dòng nhật ký).
+    const day = so.filter((x) => x.loai === "day-du");
+    const cacGio = [...day.map((x) => x.ms), ...cacVot.map((x) => x.ms)];
+    const gioDayDu = cacGio.length ? (bayGio - Math.max(...cacGio)) / 3_600_000 : null;
+    const cuoi = day.reduce((a, x) => (!a || x.ms >= a.ms ? x : a), null);
     const lyDo = !moc || !nho.length ? "nhật ký chưa có lượt nhỏ nào"
-      : d.length < MAU_IT_NHAT ? `cần ít nhất ${MAU_IT_NHAT} tin, mới có ${d.length}`
-        : gioDayDu !== null && gioDayDu < GIO_CACH ? "lượt đầy đủ chạy trong 1 giờ qua" : null;
-    const ma = lyDo ? 3 : ket === 0 && p90 <= TRAN_P90_PHUT ? 0 : 1;
-    return { ket, mau: d.length, p50: pc(0.5), p90, gioDayDu, tu: moc, lyDo, ma };
+      : soNho < MAU_IT_NHAT ? `cần ít nhất ${MAU_IT_NHAT} tin do lượt nhỏ ghi, mới có ${soNho}`
+        : cuoi?.moc === "bat-dau" ? "lượt đầy đủ gần nhất đã bắt đầu mà chưa có dòng xong"
+          : gioDayDu !== null && gioDayDu < GIO_CACH ? "lượt đầy đủ chạy trong 1 giờ qua" : null;
+    const hong = [];
+    if (ket > 0) hong.push(`${ket} tin kẹt quá ${PHUT_KET}′`);
+    if (votTre > 0) hong.push(`${votTre} tin chờ quá ${PHUT_KET}′ rồi lượt đầy đủ mới vớt`);
+    if (p90 !== null && p90 > TRAN_P90_PHUT) hong.push(`p90 ${p90.toFixed(1)}′ vượt trần ${TRAN_P90_PHUT}′`);
+    return { ket, mau: d.length, nho: soNho, vot: cacVot.length, votTre, p50: pc(0.5), p90, gioDayDu, tu: moc, lyDo, hong, ma: lyDo ? 3 : hong.length ? 1 : 0 };
   } finally {
     await client.query("ROLLBACK");
   }
@@ -71,9 +107,10 @@ async function main() {
   const ph = (x) => (x === null ? "không có" : `${x.toFixed(1)}′`);
   console.log(`mốc bắt đầu: ${k.tu ? k.tu.toISOString() : "không có"}`);
   console.log(`tin thu đuôi quá ${PHUT_KET}′ chưa thành tin: ${k.ket} (nền ${NEN})`);
-  console.log(`thu → thành tin qua lượt nhỏ: ${k.mau} tin, trung vị ${ph(k.p50)}, p90 ${ph(k.p90)} (trần ${TRAN_P90_PHUT}′)`);
-  console.log(`lượt đầy đủ gần nhất trong nhật ký: ${k.gioDayDu === null ? "không thấy" : `${k.gioDayDu.toFixed(1)} giờ trước`}`);
+  console.log(`thu → thành tin: ${k.mau} tin (lượt nhỏ ${k.nho}, lượt đầy đủ vớt ${k.vot}), trung vị ${ph(k.p50)}, p90 ${ph(k.p90)} (trần ${TRAN_P90_PHUT}′)`);
+  console.log(`lượt đầy đủ gần nhất: ${k.gioDayDu === null ? "không thấy" : `${k.gioDayDu.toFixed(1)} giờ trước`}`);
   if (k.lyDo) console.log(`chưa đủ mẫu: ${k.lyDo}`);
+  else console.log(k.hong.length ? `không đạt: ${k.hong.join("; ")}` : "đạt");
   process.exit(k.ma);
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error("lệnh hỏng:", e); process.exit(4); });

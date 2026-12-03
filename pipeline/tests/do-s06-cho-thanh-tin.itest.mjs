@@ -2,7 +2,9 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { do_, docSoLuot, MAU_IT_NHAT } from "../scripts/do-s06-cho-thanh-tin.mjs";
@@ -16,23 +18,43 @@ const PHUT = 60_000;
 const thu = (id, phut) => c.query("UPDATE stg_chotot_ads SET captured_at = now() - make_interval(mins => $2) WHERE list_id = $1", [id, phut]);
 const dong = (phutTruoc, d) => JSON.stringify({ luc: new Date(Date.now() - phutTruoc * PHUT).toISOString(), ...d });
 const tep = () => join(mkdtempSync(join(tmpdir(), "pl38-so-")), "so.jsonl");
-/** Bộ mồi: `n` tin đuôi thu 120′ trước, lượt nhỏ ghi sau `sau` phút; một lượt nhỏ mở đầu 300′ trước làm mốc. Trả các dòng nhật ký. */
-async function mau({ n = MAU_IT_NHAT, sau = 5 } = {}) {
-  const ids = [];
-  for (let i = 0; i < n; i++) {
-    const id = 1000 + i;
-    await tin(c, id); await thu(id, 120);
-    await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, source, originating_system_key) VALUES ($1, 'rent_lt', now(), now(), 'S06', $2)`, [`pl38-${id}`, String(id)]);
-    ids.push(String(id));
-  }
-  return [dong(300, { loai: "nho", list_ids: ["1"] }), dong(120 - sau, { loai: "nho", list_ids: ids })];
+let goc;
+let demSnap = 0;
+/** Một snapshot thu đuôi thật trên đĩa (đúng hình bộ thu ghi), thu `phut` phút trước. */
+function snap(ids, phut) {
+  const luc = new Date(Date.now() - phut * PHUT);
+  const ten = `hcmc__chotot-ads__${luc.toISOString().slice(0, 19).replaceAll(":", "").replace("T", "T")}-${++demSnap}`;
+  const dir = join(goc, "snapshots/hcmc", ten);
+  mkdirSync(dir, { recursive: true });
+  const buf = gzipSync(JSON.stringify(ids.map((id) => ({ source: "chotot-ads", payload: { list_id: Number(id) } }))));
+  writeFileSync(join(dir, "items-0001.json.gz"), buf);
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify({ schemaVersion: 1, snapshotId: ten, city: "hcmc", source: "chotot-ads", startedAt: luc.toISOString(),
+    finishedAt: luc.toISOString(), counts: { items: ids.length, failed: 0 }, coverage: { notes: ["thu-duoi 1000/u"] },
+    files: [{ name: "items-0001.json.gz", sha256: createHash("sha256").update(buf).digest("hex") }] }));
+}
+/** Nền của một ca: DB mới, kho thu đuôi mới. */
+async function nen() { c = await gieoNen(c); goc = mkdtempSync(join(tmpdir(), "pl38-goc-")); }
+/** Tin đã thành tin; `gio` = phút trước lúc có phát biểu đầu tiên (giờ vớt). */
+async function coTin(id, gio) {
+  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, source, originating_system_key) VALUES ($1, 'rent_lt', now(), now(), 'S06', $2)`, [`pl38-${id}`, String(id)]);
+  await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at, created_at)
+    VALUES ($1, 'bedrooms', '2', 'fact', 'source_field', 'thử', 'rooms', '{}', now(), now() - make_interval(mins => $2))`, [`S06:${id}`, gio]);
+}
+let dauId;
+/** `n` tin đuôi thu 120′ trước, lượt nhỏ ghi sau `tre[i]` phút. Trả dòng nhật ký, gồm một lượt nhỏ 300′ trước làm mốc. */
+async function mau({ n = MAU_IT_NHAT, sau = 5, tre = Array(n).fill(sau) } = {}) {
+  dauId = 1000;
+  const ids = tre.map((_, i) => String(dauId + i));
+  snap(ids, 120);
+  for (const [i, id] of ids.entries()) await coTin(id, 120 - tre[i]);
+  return [dong(300, { loai: "nho", list_ids: ["1"] }), ...ids.map((id, i) => dong(120 - tre[i], { loai: "nho", list_ids: [id] }))];
 }
 const DAY = (phut) => dong(phut, { loai: "day-du", moc: "xong" });
 /** Chạy CLI thật. */
 function cli(dongs, { args = [], tepLenh = join(PIPE, "scripts/do-s06-cho-thanh-tin.mjs") } = {}) {
   const f = tep();
   if (dongs) writeFileSync(f, dongs.map((d) => d + "\n").join(""));
-  const r = spawnSync(process.execPath, [tepLenh, ...args], { env: { ...process.env, S06_SO_LUOT: f }, encoding: "utf8" });
+  const r = spawnSync(process.execPath, [tepLenh, ...args], { env: { ...process.env, S06_SO_LUOT: f, THU_DUOI_S06_GOC: goc }, encoding: "utf8" });
   return { ma: r.status, ra: r.stdout + r.stderr };
 }
 /** Bản sao CLI đột biến trên đĩa trong lúc chạy `fn`. */
@@ -45,53 +67,98 @@ async function voiCli(thay, fn) {
   try { return await fn(sao); } finally { unlinkSync(sao); }
 }
 
-t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
-  c = await gieoNen(c); const so = await mau();
+/** Đòi đúng mã thoát VÀ đúng câu: lệnh hỏng (thoát 4) hay thoát vì lý do khác thì đỏ. */
+function doi(r, ma, ...cau) {
+  assert.equal(r.ma, ma, `mã thoát: ${r.ra}`);
+  for (const x of cau) assert.match(r.ra, x);
+}
+async function gieoKet() {
+  const so = await mau();
   await tin(c, 1); await thu(1, 16);          // kẹt
   await tin(c, 2); await thu(2, 14);          // chưa quá 15 phút
   await tin(c, 3, { gia: 0 }); await thu(3, 60);
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl38-du', 'hcmc', 'chotot', '{"coverage":{"notes":["hcmc"]}}')`);
   await tin(c, 5); await thu(5, 60);
   await c.query("UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du' WHERE list_id = 5"); // lượt quét đủ
-  const r = cli(so);
-  assert.equal(r.ma, 1, r.ra);
-  assert.match(r.ra, /chưa thành tin: 1 \(nền 859\)/);
+  return so;
+}
+t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
+  await nen();
+  doi(cli(await gieoKet()), 1, /chưa thành tin: 1 \(nền 859\)/, /^không đạt: 1 tin kẹt quá 15′$/m);
 });
 t("PL38-AC-10 lệnh không tham số: mốc là lượt nhỏ đầu tiên, đạt thì thoát 0", async () => {
-  c = await gieoNen(c);
-  const r = cli(await mau());
-  assert.equal(r.ma, 0, r.ra);
-  assert.match(r.ra, /mốc bắt đầu: \d{4}-/);
-  assert.match(r.ra, /qua lượt nhỏ: 20 tin, trung vị 5\.0′, p90 5\.0′/);
-  assert.doesNotMatch(r.ra, /chưa đủ mẫu/);
+  await nen();
+  doi(cli(await mau()), 0, /mốc bắt đầu: \d{4}-/, /20 tin \(lượt nhỏ 20, lượt đầy đủ vớt 0\), trung vị 5\.0′, p90 5\.0′/, /^đạt$/m);
 });
-t("PL38-AC-10 quá trần p90 thì thoát 1", async () => {
-  c = await gieoNen(c);
-  const r = cli(await mau({ sau: 40 }));
-  assert.equal(r.ma, 1, r.ra);
+// Mẫu lệch: trung vị, trung bình, p90, lớn nhất là bốn số khác nhau.
+const LECH = [...Array(10).fill(3), ...Array(7).fill(5)];
+t("PL38-AC-10 p90 trên mẫu lệch: 3 trong 20 tin trễ 40′ thì không đạt vì p90", async () => {
+  await nen();
+  doi(cli(await mau({ tre: [40, ...LECH, 40, 40] })), 1, /trung vị 3\.0′, p90 40\.0′/, /^không đạt: p90 40\.0′ vượt trần 10′$/m);
+});
+t("PL38-AC-10 p90 trên mẫu lệch: 2 trong 20 tin trễ 40′ thì đạt", async () => {
+  await nen();
+  doi(cli(await mau({ tre: [40, ...LECH, 8, 40] })), 0, /trung vị 3\.0′, p90 8\.0′/, /^đạt$/m);
+});
+/** Lượt nhỏ hỏng rồi lượt đầy đủ vớt: `k` tin thu 290′ trước, thành tin 180′ trước, không có tên ở dòng lượt nhỏ. */
+async function vot(k) {
+  const ids = Array.from({ length: k }, (_, i) => String(5000 + i));
+  snap(ids, 290);
+  for (const id of ids) {
+    await tin(c, Number(id));
+    await coTin(id, 180);
+  }
+  // Lượt thu đủ đã ghi đè dấu của stg: snapshot khác, giờ thu mới. Lệnh đo không được dựa vào hai cột ấy.
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl38-du', 'hcmc', 'chotot', '{"coverage":{"notes":["hcmc"]}}') ON CONFLICT DO NOTHING`);
+  await c.query("UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du', captured_at = now() - interval '181 minutes' WHERE list_id >= 5000");
+}
+t("PL38-AC-10 ca trộn: một tin lượt nhỏ làm lỡ, lượt đầy đủ vớt thì không đạt dù p90 và tin kẹt đều đẹp", async () => {
+  await nen();
+  const so = await mau(); await vot(1);
+  doi(cli([...so, DAY(180)]), 1, /chưa thành tin: 0/, /21 tin \(lượt nhỏ 20, lượt đầy đủ vớt 1\), trung vị 5\.0′, p90 5\.0′/, /^không đạt: 1 tin chờ quá 15′ rồi lượt đầy đủ mới vớt$/m);
+});
+t("PL38-AC-10 ca trộn: nhiều tin được vớt kéo p90 lên", async () => {
+  await nen();
+  const so = await mau(); await vot(5);
+  doi(cli([...so, DAY(180)]), 1, /25 tin \(lượt nhỏ 20, lượt đầy đủ vớt 5\), trung vị 5\.0′, p90 110\.0′/, /5 tin chờ quá 15′ rồi lượt đầy đủ mới vớt; p90 110\.0′ vượt trần 10′/);
+});
+t("PL38-AC-10 lượt đầy đủ vớt kịp trong 15′ thì vẫn tính vào mẫu và đạt", async () => {
+  await nen();
+  const so = await mau();
+  snap(["6000"], 190); await coTin("6000", 182);
+  doi(cli([...so, DAY(182)]), 0, /21 tin \(lượt nhỏ 20, lượt đầy đủ vớt 1\)/, /^đạt$/m);
+});
+t("PL38-AC-10 tin đã có từ trước khi thu đuôi gặp thì không tính", async () => {
+  await nen();
+  const so = await mau();
+  snap(["6001"], 100); await coTin("6001", 5000);
+  doi(cli(so), 0, /20 tin \(lượt nhỏ 20, lượt đầy đủ vớt 0\)/);
 });
 const THIEU = [
-  ["chưa có lượt nhỏ", async () => { await mau(); return [DAY(180)]; }, /chưa đủ mẫu: nhật ký chưa có lượt nhỏ nào/],
-  ["nhật ký vắng", async () => { await mau(); return null; }, /chưa đủ mẫu: nhật ký chưa có lượt nhỏ nào/],
-  ["19 tin", () => mau({ n: MAU_IT_NHAT - 1 }), /chưa đủ mẫu: cần ít nhất 20 tin, mới có 19/],
-  ["tin do lượt đầy đủ ghi, không có tên trong dòng lượt nhỏ", async () => { const s = await mau(); return [s[0], DAY(115)]; }, /chưa đủ mẫu: cần ít nhất 20 tin, mới có 0/],
-  ["lượt đầy đủ vừa bắt đầu, không gặp tin mới nào", async () => [...await mau(), dong(30, { loai: "day-du", moc: "bat-dau" })], /chưa đủ mẫu: lượt đầy đủ chạy trong 1 giờ qua/],
+  ["chưa có lượt nhỏ", async () => { await mau(); return [DAY(180)]; }, /^chưa đủ mẫu: nhật ký chưa có lượt nhỏ nào$/m],
+  ["nhật ký vắng", async () => { await mau(); return null; }, /^chưa đủ mẫu: nhật ký chưa có lượt nhỏ nào$/m],
+  ["19 tin", () => mau({ n: MAU_IT_NHAT - 1 }), /^chưa đủ mẫu: cần ít nhất 20 tin do lượt nhỏ ghi, mới có 19$/m],
+  ["mọi tin do lượt đầy đủ ghi", async () => { const s = await mau(); return [s[0], DAY(115)]; }, /^chưa đủ mẫu: cần ít nhất 20 tin do lượt nhỏ ghi, mới có 0$/m],
+  ["lượt đầy đủ xong 30′ trước, không gặp tin mới nào", async () => [...await mau(), DAY(30)], /^chưa đủ mẫu: lượt đầy đủ chạy trong 1 giờ qua$/m],
+  ["lượt đầy đủ bắt đầu 90′ trước, chưa có dòng xong", async () => [...await mau(), dong(90, { loai: "day-du", moc: "bat-dau" })], /^chưa đủ mẫu: lượt đầy đủ gần nhất đã bắt đầu mà chưa có dòng xong$/m],
+  ["lượt đầy đủ chạy ngoài main(), chỉ thấy qua tin vớt 30′ trước", async () => { const s = await mau(); snap(["6002"], 35); await coTin("6002", 30); return s; }, /^chưa đủ mẫu: lượt đầy đủ chạy trong 1 giờ qua$/m],
 ];
 for (const [ten, gieo, mauCau] of THIEU) t(`PL38-AC-10 chưa đủ mẫu: ${ten}`, async () => {
-  c = await gieoNen(c);
-  const r = cli(await gieo());
-  assert.equal(r.ma, 3, r.ra);
-  assert.match(r.ra, mauCau);
+  await nen();
+  doi(cli(await gieo()), 3, mauCau);
 });
-t("PL38-AC-10 lượt đầy đủ cách hơn 1 giờ không chặn; --tu lấy mốc muộn hơn bỏ tin thu trước mốc; --tu sai thoát 2", async () => {
-  c = await gieoNen(c);
+t("PL38-AC-10 lượt đầy đủ cách hơn 1 giờ không chặn; --tu bỏ tin thu trước mốc; --tu sai thoát 2; lệnh hỏng thoát 4", async () => {
+  await nen();
   const so = await mau();
-  assert.equal(cli([...so, DAY(70)]).ma, 0);
-  assert.equal(cli(so, { args: ["--tu", new Date(Date.now() - 60 * PHUT).toISOString()] }).ma, 3);
-  assert.equal(cli(so, { args: ["--tu", "hôm qua"] }).ma, 2);
+  doi(cli([...so, dong(75, { loai: "day-du", moc: "bat-dau" }), DAY(70)]), 0, /^đạt$/m);
+  doi(cli(so, { args: ["--tu", new Date(Date.now() - 60 * PHUT).toISOString()] }), 3, /mới có 0$/m);
+  doi(cli(so, { args: ["--tu", "hôm qua"] }), 2, /dùng: do-s06/);
+  const [x] = readdirSync(join(goc, "snapshots/hcmc"));
+  writeFileSync(join(goc, "snapshots/hcmc", x, "items-0001.json.gz"), "hỏng");
+  doi(cli(so), 4, /lệnh hỏng:.*checksum sai/s);
 });
 t("PL38-AC-10 dòng lượt thật: lượt nhỏ ghi tên tin, lượt đầy đủ ghi bắt đầu và xong, lượt rỗng không ghi", async () => {
-  c = await gieoNen(c); await tin(c, 1);
+  await nen(); await tin(c, 1);
   const f = tep();
   const chay = (...a) => assert.equal(spawnSync(process.execPath, [join(PIPE, "transform-chotot.mjs"), ...a], { env: { ...process.env, S06_SO_LUOT: f } }).status, 0);
   chay("--phan-moi"); chay("--phan-moi"); chay();
@@ -99,27 +166,30 @@ t("PL38-AC-10 dòng lượt thật: lượt nhỏ ghi tên tin, lượt đầy �
     { loai: "nho", moc: undefined, list_ids: ["1"] }, { loai: "day-du", moc: "bat-dau", list_ids: undefined }, { loai: "day-du", moc: "xong", list_ids: undefined }]);
 });
 t("PL38-AC-10 phiên chỉ đọc", async () => {
-  c = await gieoNen(c);
+  await nen();
   const cau = [];
-  await do_({ query: (q, ...a) => { cau.push(String(q)); return c.query(q, ...a); } }, { so: [] });
+  await do_({ query: (q, ...a) => { cau.push(String(q)); return c.query(q, ...a); } }, { so: [], goc });
   assert.equal(cau[0], "BEGIN READ ONLY");
 });
+// [tên, thay, gieo, bản thật: mã + câu, bản sao: mã + câu]. Bản sao phải SAI đúng kiểu đã cấy, không phải hỏng (thoát 4).
+const votMot = async () => { const s = await mau(); await vot(1); return [...s, DAY(180)]; };
 const DO = [
-  ["bỏ mốc 15 phút", [["AND s.captured_at < now() - interval '${PHUT_KET} minutes'", ""]], async () => { const s = await mau(); await tin(c, 2); await thu(2, 14); return s; }, 0],
-  ["không phân biệt lượt đầy đủ", [["gioDayDu !== null && gioDayDu < GIO_CACH", "false"]], async () => [...await mau(), DAY(30)], 3],
-  ["tính cả tin không có tên trong lượt nhỏ", [[" AND s.list_id = ANY($2::bigint[])", " AND cardinality($2::bigint[]) >= 0"], ["(gioThanh.get(r.id) - r.captured_at.getTime())", "((gioThanh.get(r.id) ?? r.captured_at.getTime()) - r.captured_at.getTime())"]],
-    async () => { const s = await mau(); return [s[0], DAY(115)]; }, 3],
-  ["thoát 0 khi chưa đủ mẫu", [["process.exit(k.ma);", "process.exit(0);"]], () => mau({ n: 3 }), 3],
+  ["bỏ mốc 15 phút của tin kẹt", [["AND s.captured_at < now() - interval '${PHUT_KET} minutes'", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
+  ["bỏ tin vớt khỏi mẫu", [[".filter((x) => x.ms >= duoi.get(x.id))", ".filter((x) => !x.vot && x.ms >= duoi.get(x.id))"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
+  ["không chặn theo tin vớt", [["if (votTre > 0)", "if (false)"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
+  ["lấy trung vị thay p90", [["const p90 = pc(0.9);", "const p90 = pc(0.5);"]], () => mau({ tre: [40, ...LECH, 40, 40] }), [1, /p90 40\.0′ vượt trần/], [0, /p90 3\.0′/]],
+  ["lấy lớn nhất thay p90", [["const p90 = pc(0.9);", "const p90 = pc(1);"]], () => mau({ tre: [40, ...LECH, 8, 40] }), [0, /p90 8\.0′/], [1, /p90 40\.0′ vượt trần/]],
+  ["lấy trung bình thay p90", [["const p90 = pc(0.9);", "const p90 = phut.length ? phut.reduce((a, b) => a + b, 0) / phut.length : null;"]], () => mau({ tre: [40, ...LECH, 40, 40] }), [1, /p90 40\.0′ vượt trần/], [0, /p90 9\.[23]′/]],
+  ["không sắp xếp", [["const phut = d.map((x) => x.phut).sort((a, b) => a - b);", "const phut = d.sort((a, b) => a.id - b.id).map((x) => x.phut);"]], () => mau({ tre: [40, 40, 40, ...LECH] }), [1, /p90 40\.0′ vượt trần/], [0, /p90 5\.0′/]],
+  ["bỏ chặn lượt đầy đủ trong 1 giờ", [["gioDayDu !== null && gioDayDu < GIO_CACH", "false"]], async () => [...await mau(), DAY(30)], [3, /trong 1 giờ qua$/m], [0, /^đạt$/m]],
+  ["bỏ chặn lượt đầy đủ chưa xong", [['cuoi?.moc === "bat-dau"', "false"]], async () => [...await mau(), dong(90, { loai: "day-du", moc: "bat-dau" })], [3, /chưa có dòng xong$/m], [0, /^đạt$/m]],
+  ["không nhận lượt đầy đủ qua tin vớt", [["...day.map((x) => x.ms), ...cacVot.map((x) => x.ms)", "...day.map((x) => x.ms)"]], async () => { const s = await mau(); snap(["6002"], 35); await coTin("6002", 30); return s; }, [3, /trong 1 giờ qua$/m], [0, /^đạt$/m]],
+  ["thoát 0 khi chưa đủ mẫu", [["process.exit(k.ma);", "process.exit(0);"]], () => mau({ n: 3 }), [3, /mới có 3$/m], [0, /mới có 3$/m]],
+  ["bỏ câu «chưa đủ mẫu»", [["console.log(`chưa đủ mẫu: ${k.lyDo}`);", "{}"]], () => mau({ n: 3 }), [3, /chưa đủ mẫu/], [3, /^(?![\s\S]*chưa đủ mẫu)[\s\S]*lượt nhỏ 3,/]],
 ];
-for (const [ten, thay, gieo, dung] of DO) t(`PL38-AC-10 đỏ: bản sao ${ten}`, async () => {
-  c = await gieoNen(c);
+for (const [ten, thay, gieo, that, sai] of DO) t(`PL38-AC-10 đỏ: bản sao ${ten}`, async () => {
+  await nen();
   const so = await gieo();
-  assert.equal(cli(so).ma, dung, "bản thật phải đúng");
-  await voiCli(thay, (sao) => assert.notEqual(cli(so, { tepLenh: sao }).ma, dung, "bản sao phải cho kết quả khác"));
-});
-t("PL38-AC-10 đỏ: bản sao bỏ câu «chưa đủ mẫu»", async () => {
-  c = await gieoNen(c);
-  const so = await mau({ n: 3 });
-  assert.match(cli(so).ra, /chưa đủ mẫu/);
-  await voiCli([["if (k.lyDo) console.log(`chưa đủ mẫu: ${k.lyDo}`);", ""]], (sao) => assert.doesNotMatch(cli(so, { tepLenh: sao }).ra, /chưa đủ mẫu/));
+  doi(cli(so), ...that);
+  await voiCli(thay, (sao) => doi(cli(so, { tepLenh: sao }), ...sai));
 });

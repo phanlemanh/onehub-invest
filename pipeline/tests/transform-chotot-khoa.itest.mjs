@@ -96,9 +96,9 @@ t("PL38-AC-6 đỏ: lượt nhỏ không xin khoá", () => voiBanSao([[XIN_NHO, 
 t("PL38-AC-6 đỏ: lượt nhỏ xin khoá rồi nhả trước khi ghi", () => voiBanSao([["await client.query(\"SET lock_timeout = '10s'\");", "await client.query(\"SET lock_timeout = '10s'\"); await client.query('SELECT pg_advisory_unlock($1)', [KHOA_S06]);"]],
   (sao) => assert.rejects(nhoGiuDayDuCho(sao), /PL38-AC-6 không thấy: lượt nhỏ giữ khoá/)));
 t("PL38-AC-6 đỏ: lượt đầy đủ không xin khoá", () => voiBanSao([['await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]);', ""]],
-  (sao) => assert.rejects(dayDuGiuNhoNhuong(sao), /PL38-AC-6/)));
+  (sao) => assert.rejects(dayDuGiuNhoNhuong(sao), /PL38-AC-6 lượt nhỏ không trả lời trong 9 giây/)));
 t("PL38-AC-6 đỏ: lượt đầy đủ xin khoá rồi nhả trước khi ghi", () => voiBanSao([['await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]);', 'await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]); await client.query("SELECT pg_advisory_unlock($1)", [KHOA_S06]);']],
-  (sao) => assert.rejects(dayDuGiuNhoNhuong(sao), /PL38-AC-6/)));
+  (sao) => assert.rejects(dayDuGiuNhoNhuong(sao), /PL38-AC-6 lượt nhỏ không trả lời trong 9 giây/)));
 t("PL38-AC-6 lượt đầy đủ thật bị giết khi đang giữ khoá thì lượt kế lấy được khoá", async () => {
   await gieoTranh();
   const nhaDong = await giuDong();

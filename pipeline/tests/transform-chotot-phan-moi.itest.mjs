@@ -61,8 +61,9 @@ t("PL38-AC-1 đỏ: bản sao bỏ vế chưa có bản ghi", async () => {
 // ── AC-2, AC-3 ──
 const MOI = { phuong: 101, khongPhuong: 102, vungLa: 103, duongCoSo: 104, duongTrong: 105, tenNguon: 106, coSo: 107, anSo: 108,
   ghep: 109, haiSo: 110, khongTk: 111 };
-const CU = { nguoiGhep: 201, haiSoCu: 202, ngoai: 203, soCu: 204 };
-const NGOAI = Object.values(CU); // bốn tin ngoài tập; chỉ 203 khác tài khoản với mọi tin mới
+const CU = { nguoiGhep: 201, haiSoCu: 202, ngoai: 203, soCu: 204, ngoaiDoiSo: 205, ngoaiGhep: 206 };
+const NGOAI = Object.values(CU); // sáu tin ngoài tập; 203, 205, 206 khác tài khoản với mọi tin mới
+const KHAC_TK = [CU.ngoai, CU.ngoaiDoiSo, CU.ngoaiGhep];
 async function gieo2() {
   c = await gieoNen(c);
   // nền: tin cũ đi qua lượt đầy đủ
@@ -70,7 +71,11 @@ async function gieo2() {
   await tin(c, CU.haiSoCu, { tk: "B" });
   await tin(c, 204, { tk: "B", so: SO(2) });
   await tin(c, CU.ngoai, { tk: "Z", duong: "Đường Sạch" });
+  await tin(c, CU.ngoaiDoiSo, { tk: "Y" });
+  await tin(c, CU.ngoaiGhep, { tk: "Y" });
   await dayDu();
+  // sau lượt nền, tin 205 có số: lượt gán số cả bảng sẽ ghi cho 205 (trực tiếp) và 206 (ghép); lượt nhỏ phải để yên cả hai
+  await tin(c, CU.ngoaiDoiSo, { tk: "Y", so: SO(8) });
   // tin ngoài tập mang thứ lượt đầy đủ sẽ sửa mà lượt nhỏ phải để yên
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
     SELECT 'S06:' || k, x.f, x.v, 'observed', 'legacy', 'thử', 'thử', '{}', now() FROM unnest($1::text[]) k,
@@ -133,7 +138,7 @@ t("PL38-AC-3 tin ngoài tập giữ nguyên, trừ số của tin cùng tài kho
 });
 const pbCua = (x, id) => x.phatBieu.filter((p) => p.subject_key === `S06:${id}`);
 function kiem3({ truoc, a, b }) {
-  assert.equal(NGOAI.length, 4);
+  assert.equal(NGOAI.length, 6);
   for (const id of NGOAI) {
     const [t0, ta, tb] = [truoc, a, b].map((x) => x.tin[offer(id)]);
     assert.ok(t0 && ta && tb);
@@ -142,11 +147,17 @@ function kiem3({ truoc, a, b }) {
     assert.deepEqual(pbCua(a, id), pbCua(truoc, id), `PL38-AC-3 phát biểu của tin ${id} bị đổi`);
     assert.deepEqual(bo(ta), bo(t0), `PL38-AC-3 tin ${id} đổi ngoài số người bán`);
     const so = (o) => [o.seller_phone, o.seller_phone_hash, o.field_provenance.seller_phone];
-    assert.deepEqual(so(ta), so(tb), `PL38-AC-3 số của tin ${id} khác lượt đầy đủ`);
+    if (KHAC_TK.includes(id)) assert.deepEqual(so(ta), so(t0), `PL38-AC-3 số của tin khác tài khoản ${id} bị đổi`);
+    else assert.deepEqual(so(ta), so(tb), `PL38-AC-3 số của tin ${id} khác lượt đầy đủ`);
     assert.notDeepEqual(pbCua(b, id), pbCua(truoc, id), `đối chứng: lượt đầy đủ phải rút phát biểu bẩn của tin ${id}`);
   }
-  assert.deepEqual(a.tin[offer(CU.ngoai)], truoc.tin[offer(CU.ngoai)], "PL38-AC-3 tin khác tài khoản bị đổi");
+  for (const id of KHAC_TK) assert.deepEqual(a.tin[offer(id)], truoc.tin[offer(id)], `PL38-AC-3 tin khác tài khoản ${id} bị đổi`);
+  for (const id of [CU.ngoaiDoiSo, CU.ngoaiGhep]) assert.deepEqual([truoc, b].map((x) => x.tin[offer(id)].seller_phone), [null, SO(8)], "đối chứng: lượt đầy đủ phải ghi số cho tin này");
 }
+t("PL38-AC-3 đỏ: bản sao gán số cho cả bảng", async () => {
+  const M = await banSao("transform-chotot.mjs", [["await ganSdtS06(client, { listIds });", "await ganSdtS06(client);"]]);
+  await assert.rejects(async () => kiem3(await haiNhanh(M)), /PL38-AC-3 số của tin khác tài khoản 205 bị đổi/);
+});
 const DO = {
   "bỏ gán số": ["transform-chotot.mjs", [["await ganSdtS06(client, { listIds });", "listIds ? { bo_qua: 'x' } : await ganSdtS06(client);"]]],
   "rút đường cả bảng": ["transform-chotot.mjs", [["rutDuongCoSoGoc(cl, { subjects })", "rutDuongCoSoGoc(cl)"]]],
