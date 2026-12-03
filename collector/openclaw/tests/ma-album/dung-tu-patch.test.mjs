@@ -96,7 +96,7 @@ function dung(t) {
   mkdirSync(join(g, "tam")); symlinkSync(join(g, "tam"), join(g, "tam-tat"));
   // máy giả cho E9
   const home = join(g, "home"), rt = join(home, ".openclaw/runtime/current"), logRt = join(g, "rt");
-  ghi(join(rt, "bin/bun"), `#!/bin/bash\n${ghiLog(logRt, "Gateway start blocked")}echo "startup phase ready"\n`, true);
+  ghi(join(rt, "bin/bun"), `#!/bin/bash\n${ghiLog(logRt, "Gateway up")}echo "startup phase ready"\ncase "$(cat "${logRt}.gw" 2>/dev/null)" in thoat) exit 1;; chan) echo "Gateway start blocked: x";; esac\nexec sleep 20\n`, true);
   mkdirSync(join(rt, "lib/node_modules/openclaw/dist"), { recursive: true });
   ghi(join(home, ".openclaw/bin/openclaw"), `#!/bin/bash\n[[ "$HOME" == */home && "$HOME" != "$GIA_HOME" ]] || exit 1\n${ghiLog(logRt, "Config valid")}exit 0\n`, true);
   ghi(join(home, "Library/Logs/openclaw/gateway.log"), "x\n");
@@ -184,7 +184,7 @@ test("E9: dòng log chung mang đường thư mục thử → đỏ", (t) => {
 });
 test("E9: câu báo cũ của lượt trước nằm sẵn trong log chung → không tính vào lượt này", (t) => {
   const f = dung(t);
-  ghi(join(f.logRt, "hom-nay.log"), '{"message":"Gateway start blocked"}\n{"message":"Config valid"}\n');
+  ghi(join(f.logRt, "hom-nay.log"), '{"message":"Gateway up"}\n{"message":"Config valid"}\n');
   dat(f.chay("dien-tap-lui.sh"));
 });
 test("E9: không thấy tệp log chung nào (0 tệp, hay thiếu thư mục) → đỏ, không coi là sạch", (t) => {
@@ -199,5 +199,12 @@ test("E9: phép dò bị làm mù → đỏ ngay ở đối chứng của chính
     const f = dung(t);
     f.suaTep("dien-tap-lui.sh", sua);
     hong(f.chay("dien-tap-lui.sh"), /phép đo mù: đối chứng/);
+  }
+});
+test("E9: gateway thử bị chặn lúc mở, hay tự thoát, dù có chữ startup phase ready → đỏ", (t) => {
+  for (const [k, mau] of [["chan", /không qua startup phases \(Gateway start blocked\)/], ["thoat", /không qua startup phases \(gateway thử tự thoát/]]) {
+    const f = dung(t);
+    ghi(`${f.logRt}.gw`, k);
+    hong(f.chay("dien-tap-lui.sh"), mau);
   }
 });

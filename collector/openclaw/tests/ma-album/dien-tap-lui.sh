@@ -128,19 +128,27 @@ chay() { # $1 = nhãn
     "$BUN" "$RUNTIME/lib/node_modules/openclaw/dist/index.js" gateway --port 0 \
     > "$T/home/gateway-thu-$1.log" 2>&1 &
   local pid=$!
-  local i
+  local i san=0 song=1
   for i in $(seq 1 60); do
-    grep -q "ready\|listening\|started" "$T/home/gateway-thu-$1.log" 2>/dev/null && break
+    grep -q "ready\|listening\|started" "$T/home/gateway-thu-$1.log" 2>/dev/null && { san=1; break; }
+    kill -0 "$pid" 2>/dev/null || break
     sleep 1
   done
+  kill -0 "$pid" 2>/dev/null || song=0
   kill "$pid" 2>/dev/null
   wait "$pid" 2>/dev/null
-  grep -q "startup phase" "$T/home/gateway-thu-$1.log" || return 1
+  # Chữ «startup phase» có cả khi gateway bị chặn ngay lúc mở (B v4 03/12: E9 báo qua mà gateway chưa chạy). Bị chặn, tự thoát hay
+  # không tới «ready» đều là CHƯA qua startup phases.
+  cat "$T/home/gateway-thu-$1.log" "$LOG_RIENG" 2>/dev/null | grep -q "Gateway start blocked" && { LY_DO="Gateway start blocked"; return 1; }
+  grep -q "startup phase" "$T/home/gateway-thu-$1.log" || { LY_DO="không có dòng startup phase"; return 1; }
+  [ "$song" = 1 ] || { LY_DO="gateway thử tự thoát trước khi bị tắt"; return 1; }
+  [ "$san" = 1 ] || { LY_DO="60 giây không thấy ready"; return 1; }
   return 0
 }
 
+LY_DO=""
 BAT=$(date +%s)
-chay lan-1 || fail "gateway thử lần 1 không qua startup phases"
+chay lan-1 || fail "gateway thử lần 1 không qua startup phases ($LY_DO)"
 log_rieng_tang "lần 1"
 echo "ok   E9 lần 1 (cài bản mới): qua startup phases"
 
@@ -165,7 +173,7 @@ rm -rf "$CHO/dist"
 cp -R "$SL/dist" "$CHO/dist"
 cp "$SL/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
 cp "$SL/handler.js" "$HOOK/handler.js"
-chay lan-2 || fail "gateway thử lần 2 (sau khôi phục) không qua startup phases"
+chay lan-2 || fail "gateway thử lần 2 (sau khôi phục) không qua startup phases ($LY_DO)"
 log_rieng_tang "lần 2"
 LUI=$(( $(date +%s) - BAT_LUI ))   # thời gian lùi = từ lúc bắt đầu khôi phục tới khi gateway thử qua startup phases lần 2
 echo "ok   E9 lần 2 (sau khôi phục): qua startup phases"
