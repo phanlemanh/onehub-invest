@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d15841a5156eff4fe9d95b4d26fd83690b3c5dac
+verified_commit: bafe2e76bb4a11c67f9641ba1f5122bf20731ecb
 human_signoff: Mạnh 2026-10-27
 ---
 
@@ -202,3 +202,7 @@ sha: e8fd57f092e993bab5d3e43181ba9b7d7f77bc9c · suites: 6 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-10-31, do test tự dọn lược đồ (hàng phat-bieu-db-do-tren-main) chạm dong-chay-cloud.test.tsx
 run_id: repin-20261031T064017Z-20321
 sha: d15841a5156eff4fe9d95b4d26fd83690b3c5dac · suites: 6 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-01, do DC-AC-1 trung vị 3 lần đo, trần 45 giây (Mạnh duyệt 01/12)
+run_id: repin-20261201T151446Z-94964
+sha: bafe2e76bb4a11c67f9641ba1f5122bf20731ecb · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng

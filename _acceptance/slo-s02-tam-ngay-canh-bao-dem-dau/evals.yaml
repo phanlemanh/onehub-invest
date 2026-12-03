@@ -1,0 +1,94 @@
+schema_version: 1
+feature_slug: slo-s02-tam-ngay-canh-bao-dem-dau
+# E1–E7 chạy chung một lệnh (nk_db: so-nguon-kho.test + check-freshness.test + freshness-parity.test trên DB của riêng lượt,
+# db-thu.sh áp mọi migration kể cả 140). Mỗi eval đọc ca mang tiền tố «HT48-AC-n» của nó trong TAP; ca skip là chưa đạt.
+# E8 chạy executor ht48_may_thu (_acceptance/config.yaml, GS mở vùng 29/11) — ở S4 trên Mac mini, dưới khoá s4 (lời GS 29/11).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [db/migrations/140_source_registry_slo_hours.sql, scripts/so-nguon-kho.test.mjs]
+    expected: "exit 0; ca 'HT48-AC-1 áp 140 hai lần: S02 24/192, dòng khác giữ nguyên, lần hai không đổi băm' ok và 'HT48-AC-1 chiều đỏ: slo_hours = 0 bị ràng buộc từ chối' ok (thông điệp nêu tên ràng buộc); không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; ma trận 'HT48-AC-2 nhịp S02' bốn ô viết trước, mỗi ô một assert ok — 35 fresh (age 100/slo 192) · 36 fresh · 37 stale (age 37/slo 36, lỡ nhịp) · cả hai đỏ (age 37/slo 36, reason lỡ nhịp; vòng quay); khoá newestAgeHours/oldestAgeHours/cadenceHours đúng; 'HT48-AC-2 chiều đỏ: bỏ ân hạn thì ô 35 đỏ' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; ma trận 'HT48-AC-3 SLO vòng quay S02' ba ô viết trước ok — 191 fresh · 192 fresh · 193 stale (age 193/slo 192, vòng quay); describe in đúng «S02/vn: quá hạn — 193 giờ (SLO 192 giờ)»; 'HT48-AC-3 chiều đỏ: câu đo chỉ max() thì ô 193 đỏ, thông điệp nêu oldestAgeHours' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs, scripts/lib/so-nguon-122.mjs]
+    expected: "exit 0; ca 'HT48-AC-4 mã một ngưỡng: bản mới bằng bản merge-base từng hàng' ok và 'HT48-AC-4 chiều đỏ: S06 slo_hours = 1 thì lệch, ca nêu S06' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/freshness-parity.test.mjs]
+    expected: "exit 0; ca 'HT48-AC-5 hai bản cùng hàng, cùng reason, cùng hằng SQL S02 và REGISTRY_SQL' ok và 'HT48-AC-5 chiều đỏ: ân hạn lệch một bản thì parity đỏ, nêu tên hằng' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs, scripts/freshness-parity.test.mjs]
+    expected: "exit 0; ca 'HT48-AC-6 thiếu slo_hours (42703 và dòng thiếu khoá) → lỗi nêu migration 140, hai bản' ok và 'HT48-AC-6 thiếu cadence_hours vẫn ra lỗi 122' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/check-freshness.mjs, scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; ca 'HT48-AC-7 CLI thật S02 37 giờ: thoát 1, dòng lỡ nhịp, --json stale cùng reason, webhook một body, chuỗi canh vắng' ok và 'HT48-AC-7 chiều đỏ: 36 giờ thoát 0, webhook không nhận' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht48_may_thu
+    paths: [db/migrations/140_source_registry_slo_hours.sql, scripts/lib/freshness.mjs, _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs]
+    expected: "exit 0; dòng 'TRUOC S02/vn fresh slo=840'; dòng 'KY-VONG' suy từ max()/min() đo độc lập theo luật 36/192 và dòng 'SAU' của CLI bằng nhau từng trường (status, ageHours, sloHours, ly_do); dòng 'KHAC 0' (mọi hàng mã khác bằng nhau trước/sau); chiều đỏ trong cùng lệnh: probe đổi slo_hours S02 về 10000 trên bản chép thì kỳ vọng và CLI cùng đổi và probe in 'DO-CHUNG ok'; DB chung không bị ghi (băm source_registry DB chung trước/sau bằng nhau)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.nk_db
+    paths: [scripts/check-freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; ca 'HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống' ok và 'HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con»' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [db/migrations/140_source_registry_slo_hours.sql]
+    expected: "exit 0; nhánh thêm db/migrations/140 nên suite-neu-doi kích pipeline_that (dòng «ca dữ liệu thật: chạy trong lượt này»); mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép có 140, `ℹ fail 0` — thêm cột slo_hours không làm đỏ ca nào dùng dữ liệu thật."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [scripts/check-freshness.mjs, CONTEXT.md, .claude/skills/ops-check/SKILL.md]
+    question: "Người vận hành đọc ba tệp này có biết S02 có hai ngưỡng (nhịp 24 giờ đo thị trường mới nhất cộng 12 giờ ân hạn; SLO 8 ngày đo thị trường cũ nhất), biết slo_hours để trống nghĩa là SLO bằng nhịp, và không còn câu nào nói S02 ≤ 35 ngày không?"
+    expected: "PASS khi cả ba ý có mặt và không câu nào trái; FAIL nêu tệp và câu sai"
+    evidence_required: [panel_votes, verdict]
