@@ -73,6 +73,12 @@ async function nanCloud(c) {
     AND table_type = 'BASE TABLE' AND (table_name LIKE 'stg\\_%' OR table_name LIKE 'airdna%' OR table_name LIKE 'cloud\\_sync\\_ledger%')`)).rows) await c.query(`DROP TABLE public.${q(t)} CASCADE`);
   for (const t of ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", ...SC.TIER_A_TABLES])
     if ((await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) await c.query(`TRUNCATE public.${q(t)} CASCADE`);
+  // Cloud thật không có các bảng chỉ-ở-máy-thu này (leakGate, VT1). Bản chép mang chúng kèm phát biểu đã gieo; 045 cấm TRUNCATE nên xoá bảng.
+  // Chỉ ở DB cloud_mau của cụm dùng một lần. View trước, bảng sau.
+  for (const ten of ["offer_unit", "offer_building", "offer_project", "field_assertions", "registry_aliases"]) {
+    const { rows: [k] } = await c.query("SELECT relkind::text k FROM pg_class WHERE oid = to_regclass($1)", [`public.${ten}`]);
+    if (k) await c.query(`DROP ${k.k === "m" ? "MATERIALIZED VIEW" : k.k === "v" ? "VIEW" : "TABLE"} public.${q(ten)} CASCADE`);
+  }
   await c.query("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC");
   await c.query(readFileSync(MIG139, "utf8"));
   for (const b of catalog.bang) if (b.rls) await c.query(`ALTER TABLE ${q(b.schema)}.${q(b.bang)} ENABLE ROW LEVEL SECURITY`);
