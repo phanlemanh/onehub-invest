@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gomDauVaoCan, tachMaCanS09, khoaCan } from "./s09-can-cao-tang.mjs";
-import { chonMau, chuanTang, oMau, soS16Tho, xetCap } from "./s09-can-cao-tang-mau.mjs";
+import { bangCon, chonMau, chuanTang, dangMa, khuon, oMau, soS09Tho, soS16Tho, xetCap } from "./s09-can-cao-tang-mau.mjs";
 
 const TEP = fileURLToPath(new URL("./s09-can-cao-tang.mjs", import.meta.url));
 
@@ -182,4 +182,46 @@ test("AC-10 chiều đỏ: bỏ đòi có khuôn được xét thì mẫu rỗng
     const m = await import(pathToFileURL(join(dir, "m.mjs")).href);
     assert.deepEqual(m.oMau(mauCua([]), NG).filter((o) => !o.ok), [], "đột biến phải cho mẫu rỗng đạt");
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- Hai thước sửa theo lời GS 03/12: tên toà có dấu chấm, mã không dấu tách ----
+test("AC-10 khuôn: tên toà có dấu chấm vẫn là ba đoạn; tên khác là toà viết tắt; mã không dấu tách là «khác»", () => {
+  for (const [ma, toa, mong] of [
+    ["S2.17.05.12A", "S2.17", "ba_doan"], ["S2.17.05A.02", "S2.17", "ba_doan"], ["SA1.12.05", "SA1", "ba_doan"], ["S2.17.05.12", "S2.18", "toa_viet_tat"],
+    ["A.12.05", "Toà A", "toa_viet_tat"], ["S2.1701S12", "S2.17", "khac"], ["12.05", "B1", "hai_doan_tran"], ["B1-12.05", "B1", "hai_doan_gach"], ["B1_12_05", "B1", "gach_duoi"],
+  ]) assert.equal(khuon(ma, toa), mong, `${ma} · ${toa}`);
+});
+
+test("AC-10 số căn S09 của mã không dấu tách: trừ tên toà và tầng; không trừ được thì giữ cách cũ", () => {
+  for (const [ma, toa_ten, tang_ten, mong] of [
+    ["S2.1701S12", "S2.17", "1", "S12"], ["S2.170105", "S2.17", "01", "5"], ["S2.1712S5A", "S2.17", "12", "S5A"],
+    ["S2.17.05.12A", "S2.17", "5", "12A"], ["SA1.12.05", "SA1", "12", "5"], ["S2.1701S12", "S2.18", "1", "1701S12"], ["S2.1701S12", "S2.17", "3", "1701S12"],
+  ]) assert.equal(soS09Tho({ ma, toa_ten, tang_ten }), mong, `${ma} · ${toa_ten} · ${tang_ten}`);
+  const r = { ma: "S2.1701S12", toa_ten: "S2.17", tang_ten: "1", ma16: "d/S2.1701S12", toa16: "S2.17", tang16: "1" };
+  assert.equal(xetCap(r).sai, false, "mã hai bên giống hệt");
+  assert.equal(xetCap({ ...r, ma16: "d/S2.1701S13" }).sai, true, "số khác nhau vẫn phải sai");
+});
+
+test("AC-10 bảng con đếm trên toàn cặp của từng dạng mã: 9 cặp chữ A sai không bị 300 cặp đúng che", () => {
+  const dung = { ...CAP("S2.17.05.12", "S2.170512", "S2.17", "5"), toa_ten: "S2.17" };
+  const saiA = { ...CAP("S2.17.05A.12", "S2.1705A12", "S2.17", "5A", "5"), toa_ten: "S2.17" };
+  const b = bangCon([...lap(300, dung), ...lap(9, saiA)]);
+  assert.deepEqual(b.map((d) => [d.dang, d.cap, d.so_duoc, d.sai]), [["ba_doan · A9.9.9.9", 300, 300, 0], ["ba_doan · A9.9.9A.9", 9, 9, 9]]);
+  assert.equal(dangMa("S2.17.05.12A"), "A9.9.9.9A");
+});
+
+const voiDotBien = async (tim, thay, f) => {
+  const tep = fileURLToPath(new URL("./s09-can-cao-tang-mau.mjs", import.meta.url));
+  const goc = readFileSync(tep, "utf8");
+  assert.ok(goc.includes(tim), tim);
+  const dir = mkdtempSync(join(tmpdir(), "s09-mau-"));
+  try { writeFileSync(join(dir, "m.mjs"), goc.replace(tim, thay)); await f(await import(pathToFileURL(join(dir, "m.mjs")).href)); } finally { rmSync(dir, { recursive: true, force: true }); }
+};
+test("AC-10 chiều đỏ: bỏ dấu chấm trong tên toà thì cặp ấy ra ngoài năm khuôn", async () => {
+  await voiDotBien("/* DOT-BIEN:khuon-dau-cham */ /^([^-]+)", "/* DOT-BIEN:khuon-dau-cham */ /^([^.\\-]+)", (m) =>
+    assert.equal(m.khuon("S2.17.05.12A", "S2.17"), "khac"));
+});
+test("AC-10 chiều đỏ: bỏ trừ tên toà thì mã giống hệt hai bên thành sai khớp", async () => {
+  await voiDotBien("/* DOT-BIEN:so-khong-dau */ toa && s.startsWith(toa)", "false", (m) =>
+    assert.equal(m.xetCap({ ma: "S2.1701S12", toa_ten: "S2.17", tang_ten: "1", ma16: "d/S2.1701S12", toa16: "S2.17", tang16: "1" }).sai, true));
 });

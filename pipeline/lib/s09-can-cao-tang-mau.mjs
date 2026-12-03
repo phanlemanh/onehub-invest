@@ -33,13 +33,59 @@ export function soS16Tho({ ma16, toa16, tang16 }) {
 }
 
 /**
+ * Số căn của một mã S09 (GS 03/12): đoạn sau dấu tách cuối. Mã không dấu tách sau tên toà («S2.1701S12»: toà S2.17, tầng 1, số S12) thì trừ
+ * tên toà và tầng của item như `soS16Tho`; không trừ được thì giữ cách cũ (cặp ấy vẫn sai khớp, không bị loại).
+ */
+export function soS09Tho({ ma, toa_ten, tang_ten }) {
+  const s = String(ma ?? "").trim().toUpperCase(), toa = chuanToa(toa_ten), t = b0(tang_ten);
+  const sau = /* DOT-BIEN:so-khong-dau */ toa && s.startsWith(toa) ? s.slice(toa.length) : "";
+  if (sau && !/[._-]/.test(sau) && t) {
+    const tang = [t.replace(/^\d(?!\d)/, "0$&"), t].find((x) => sau.startsWith(x));
+    if (tang !== undefined && sau.length > tang.length) return b0(sau.slice(tang.length));
+  }
+  return b0(s.split(/[._]/).at(-1));
+}
+
+export const chuanToa = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
+
+/** Khuôn của một mã S09. Tên toà được phép có dấu chấm («S2.17»): đoạn toà là mọi thứ trước `.<tầng>.<số>` (GS 03/12). */
+export function khuon(ma, toaTen) {
+  const s = String(ma ?? "").trim().toUpperCase();
+  if (s.includes("_")) return "gach_duoi";
+  if (/^[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_tran";
+  if (/^[^.]+-[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_gach";
+  const m = /* DOT-BIEN:khuon-dau-cham */ /^([^-]+)\.[0-9]+[A-Z]?\.[^.]+$/.exec(s);
+  if (m) return m[1] === chuanToa(toaTen) ? "ba_doan" : "toa_viet_tat";
+  return "khac";
+}
+
+/** Dạng mã đã che: số → 9, chữ → A, lặp gom một («S2.17.05.12A» → «A9.9.9.9A»). */
+export const dangMa = (ma) => String(ma ?? "∅").trim().toUpperCase().replace(/[0-9]+/g, "9").replace(/[A-ZÀ-Ỹ]+/g, "A");
+
+/** Bảng con theo từng dạng mã, trên TOÀN khuôn (không phải mẫu 40): mẫu không được che dạng ít cặp. */
+export function bangCon(rows) {
+  const ra = new Map();
+  for (const r of rows) {
+    const k = `${khuon(r.ma, r.toa_ten)} · ${dangMa(r.ma)}`, x = xetCap(r);
+    const d = ra.get(k) ?? ra.set(k, { dang: k, cap: 0, so_duoc: 0, sai: 0, lech_tang: 0, lech_so: 0 }).get(k);
+    d.cap++;
+    if (!x.du) continue;
+    d.so_duoc++;
+    if (x.sai) d.sai++;
+    if (x.tangDung === false) d.lech_tang++;
+    if (x.soDung === false) d.lech_so++;
+  }
+  return [...ra.values()].sort((a, b) => b.cap - a.cap || (a.dang < b.dang ? -1 : 1));
+}
+
+/**
  * Một cặp: đủ để so hay bị loại. Thiếu tầng S16 thì loại. Có tầng mà lệch thì SAI dù không suy được số căn (tầng lệch làm mã S16 hết tách
  * được — loại cặp ấy là giấu lỗi). Tầng khớp mà không suy được số thì loại. Cặp bị loại không bao giờ tính là đúng.
  */
 export function xetCap(r) {
   const so16 = soS16Tho(r);
   const thieuTang = r.tang16 == null || String(r.tang16).trim() === "";
-  const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
+  const so09 = soS09Tho(r);
   const soDung = so16 === null ? null : so09 === so16;
   const tangDung = thieuTang ? null : /* DOT-BIEN:so-tang */ chuanTang(r.tang_ten) === chuanTang(r.tang16);
   return { du: !thieuTang && (tangDung === false || so16 !== null), thieuSo: !thieuTang && tangDung === true && so16 === null, thieuTang, soDung, tangDung, sai: soDung === false || tangDung === false };

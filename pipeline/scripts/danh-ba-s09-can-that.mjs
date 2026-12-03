@@ -10,6 +10,7 @@
 //     --tach-loai-het xoá mọi dấu tách «.» «_» trong mã căn của stg bản chép trước khi dựng → ngưỡng «mã hỏng»
 //     --lech-tang     sau khi dựng, dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 → «sai khớp»
 //     --lech-tang16   sau khi dựng, đổi tầng gốc S16 (bản chép) của 1/10 cặp mẫu sang tầng +1 → «sai khớp» (GS 03/12)
+//     --lech-so-cham  sau khi dựng, dời bí danh S09 của 1/4 cặp mẫu ở toà có dấu chấm sang căn khác số cùng tầng → «sai khớp» (GS 03/12)
 //     --mau-qua-tran  coi câu mau_cap như quá trần → ô «mẫu năm khuôn đo được» phải đỏ, KẾT không đạt (GS 02/12)
 //     --xoa-mot-the   sau khi dựng, xoá một thẻ căn lệch trong bản chép → ô «thẻ căn lệch (một thẻ mỗi toà)»
 //   --giu-db          E11: dựng DB GIỮ LẠI oneinvest_s09canui từ bản mẫu, chạy trọn lượt trên đó, không xoá — để mở app ở cổng riêng
@@ -29,7 +30,7 @@ import { GOC, MAY_CHU, apTep } from "./db-thu-dbv.mjs";
 import { dung, KHU_MAC_DINH } from "../danh-ba-vat-the.mjs";
 import { docDauVaoCan } from "../lib/s09-can-cao-tang.mjs";
 // Mẫu năm khuôn: số căn phía S16 suy từ trường thô, không qua tachMa; các ô của mẫu là hàm thuần có test riêng (vòng 2 t12, t13).
-import { chonMau, oMau } from "../lib/s09-can-cao-tang-mau.mjs";
+import { bangCon, chonMau, khuon, oMau } from "../lib/s09-can-cao-tang-mau.mjs";
 
 const arg = (t, m = null) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : m; };
 const co = (t) => process.argv.includes(t);
@@ -40,7 +41,7 @@ const PHAN = ["ma_hong", "toa_chua_noi", "toa_chua_tron", "trung_khoa", "bi_danh
 // Dải và ngưỡng NGUYÊN VĂN hợp đồng AC-10 (Cổng Phạm vi 26/11, sửa đổi «Đếm riêng» 30/11) — không nới ở đây.
 const DAI = { san: 250000, tran: 349493 };
 const NGUONG = { ma_hong: 0.015, trung_khoa: 0.015, tang_ma_khac_item: 0.08, chua_tron_chua_noi: 0.05, vao: 0.90, khop: 0.90, sai_khop: 0.01 };
-const MAU = { toi_da: 40, toi_thieu: 20, hat: "da43-mau-1" };
+const MAU = { toi_da: 40, toi_thieu: 20, hat: ["da43-mau-1", "da43-mau-2"] };
 
 const loi = [];
 const o = (ten, thuc, ok, ghi = "") => { console.log(`${ok ? "  " : "✗ "}${ten}: ${thuc}${ghi ? ` (${ghi})` : ""}`); if (!ok) loi.push(ten); };
@@ -50,9 +51,9 @@ const pt = (x) => `${(x * 100).toFixed(2)}%`;
 const DB_GIU = "oneinvest_s09canui";
 const DEM = co("--dem");
 const DO_CHAM = co("--do-cham");
-const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--lech-tang16", "--xoa-mot-the", "--mau-qua-tran"].filter(co);
+const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--lech-tang16", "--lech-so-cham", "--xoa-mot-the", "--mau-qua-tran"].filter(co);
 if (DEM && (co("--giu-db") || DOT_BIEN.length || arg("--bo-phan"))) {
-  console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --lech-tang16, --bo-phan"); process.exit(2);
+  console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --lech-tang16, --lech-so-cham, --bo-phan"); process.exit(2);
 }
 if (arg("--bo-phan") && !PHAN.includes(arg("--bo-phan"))) { console.error(`từ chối: --bo-phan nhận ${PHAN.join("|")}`); process.exit(2); }
 if (!TRONG && !DEM) {
@@ -476,21 +477,11 @@ const SQL_CAP = `
                            AND NOT COALESCE(v16.mo_ho, false)
     LEFT JOIN ct ON ct.du_an = split_part(cap.ma16, '/', 1) AND ct.ma_can = upper(btrim(substring(cap.ma16 FROM position('/' IN cap.ma16) + 1)))
    ORDER BY cap.thu_tu`;
-const chuanToa = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
-function khuon(ma, toaTen) {
-  const s = String(ma ?? "").trim().toUpperCase();
-  if (s.includes("_")) return "gach_duoi";
-  if (/^[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_tran";
-  if (/^[^.]+-[0-9]+[A-Z]?\.[^.]+$/.test(s)) return "hai_doan_gach";
-  const m = /^([^.\-]+)\.[0-9]+[A-Z]?\.[^.]+$/.exec(s);
-  if (m) return m[1] === chuanToa(toaTen) ? "ba_doan" : "toa_viet_tat";
-  return "khac";
-}
 const khuonChe = (s) => String(s ?? "").trim().toUpperCase().replace(/[0-9]/g, "9").replace(/[A-ZÀ-Ỹ]/g, "A");
-async function doMau() {
-  const rows = co("--mau-qua-tran") ? null : await chay("mau_cap", SQL_CAP, [MAU.hat], { bam: true });
+async function doMau(hat) {
+  const rows = co("--mau-qua-tran") ? null : await chay("mau_cap", SQL_CAP, [hat], { bam: true });
   // Câu quá trần là «không đo được», KHÔNG phải «không có ca» (GS 02/12): trả cờ để bàn đo ghi ô đỏ, chặn ĐẠT.
-  if (rows === null) return { tong_cap: null, kq: {}, qua_tran: true };
+  if (rows === null) return { tong_cap: null, kq: {}, con: [], qua_tran: true };
   const kq = chonMau(rows, (r) => khuon(r.ma, r.toa_ten), MAU.toi_da);
   // Bảng cặp sai: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
   {
@@ -500,7 +491,7 @@ async function doMau() {
       }
     }
   }
-  return { tong_cap: rows.length, kq };
+  return { tong_cap: rows.length, kq, con: bangCon(rows) };
 }
 
 try {
@@ -552,7 +543,7 @@ try {
 
   // ---- 3. Đột biến --lech-tang: dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 ----
   if (co("--lech-tang")) {
-    const { kq } = await doMau();
+    const { kq } = await doMau(MAU.hat[0]);
     let doi = 0;
     for (const k of Object.keys(kq)) {
       for (const r of kq[k].cap_mau) {
@@ -570,7 +561,7 @@ try {
   }
 
   if (co("--lech-tang16")) {
-    const { kq } = await doMau();
+    const { kq } = await doMau(MAU.hat[0]);
     let doi = 0;
     for (const k of Object.keys(kq)) {
       for (const [i, r] of kq[k].cap_mau.entries()) {
@@ -582,6 +573,27 @@ try {
       }
     }
     console.log(`  (đột biến lệch tầng gốc S16: đổi ${doi} cặp mẫu)`);
+  }
+
+  // ---- 3c. Đột biến --lech-so-cham: cặp mẫu ở toà có dấu chấm trong tên trỏ sang căn khác số, cùng toà cùng tầng ----
+  if (co("--lech-so-cham")) {
+    const { kq } = await doMau(MAU.hat[0]);
+    let doi = 0;
+    for (const k of Object.keys(kq)) {
+      for (const [i, r] of kq[k].cap_mau.filter((x) => String(x.toa_ten).includes(".")).entries()) {
+        if (i % 4) continue;
+        const dich = (await q(`SELECT u2.unit_key FROM units u JOIN units u2 ON u2.building_key = u.building_key AND u2.floor = u.floor AND u2.stack_key <> u.stack_key
+                                 AND u2.status = 'active' AND EXISTS (SELECT 1 FROM registry_aliases z WHERE z.object_key = u2.unit_key AND z.source = 'S16'
+                                   AND z.kind = 'ma_nguon' AND z.retired_at IS NULL)
+                                WHERE u.unit_key = $1 ORDER BY u2.unit_key LIMIT 1`, [r.unit_key]))[0];
+        if (!dich) continue;
+        await c.query(`UPDATE registry_aliases SET retired_at = now() WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value = $1`,
+          [`danh-ba-can/${r.can_id}`]);
+        await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S09')`, [dich.unit_key, `danh-ba-can/${r.can_id}`]);
+        doi++;
+      }
+    }
+    console.log(`  (đột biến lệch số ở toà có dấu chấm: dời ${doi} cặp mẫu)`);
   }
 
   // ---- 4. Bảy phần: mỗi phần một câu, tổng = số căn bản thu ----
@@ -623,12 +635,19 @@ try {
     `≥ ${pt(NGUONG.khop)}; ${p.khop_tu_so}/${p.khop_mau_so} căn tách được không trùng ở ${p.toa_co_nguon_khac} toà`);
 
   // ---- 6. Mẫu năm khuôn ----
-  const mau = await doMau();
-  console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${MAU.hat}», trên ${mau.tong_cap ?? ">300 s"} cặp S09 → căn có S16):`);
-  for (const x of oMau({ tong: mau.tong_cap, kq: mau.kq, quaTran: mau.qua_tran }, { toiThieu: MAU.toi_thieu, saiKhop: NGUONG.sai_khop })) o(x.ten, x.thuc, x.ok, x.ghi);
+  for (const hat of MAU.hat) {
+    const mau = await doMau(hat);
+    console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${hat}», trên ${mau.tong_cap ?? ">300 s"} cặp S09 → căn có S16):`);
+    for (const x of oMau({ tong: mau.tong_cap, kq: mau.kq, quaTran: mau.qua_tran }, { toiThieu: MAU.toi_thieu, saiKhop: NGUONG.sai_khop })) {
+      o(`${x.ten} [${hat}]`, x.thuc, x.ok, x.ghi);
+    }
+    // Bảng con: số trên TOÀN cặp của mỗi dạng mã (chỉ in, không phải ô) — mẫu 40 của ba_doan không được che dạng ít cặp (GS 03/12).
+    console.log(`  bảng con theo dạng mã [${hat}] (khuôn · dạng | cặp | so được | sai | lệch tầng | lệch số):`);
+    for (const d of mau.con) console.log(`    ${d.dang} | ${d.cap} | ${d.so_duoc} | ${d.sai} | ${d.lech_tang} | ${d.lech_so}`);
+  }
 
   // ---- 7. Chạy lại cùng số, 0 khoá mới ----
-  if (!DEM && !DO_CHAM && !co("--lech-tang") && !co("--lech-tang16")) {
+  if (!DEM && !DO_CHAM && !co("--lech-tang") && !co("--lech-tang16") && !co("--lech-so-cham")) {
     const kq2 = (await dung(c, { khuSlugs: [...KHU_MAC_DINH], log: () => {}, s09CanLanDau: true })).s09_can;
     const p2 = await doPhan();
     const khac = Object.keys(p).filter((k) => p[k] !== p2[k]);

@@ -34,8 +34,8 @@ DX pg_dump -U oneinvest -h localhost -Fc --table=units --table=stacks --table=re
 [ -s "$OUT/truoc-4-bang.dump" ] || loi "bản dump bốn bảng rỗng"; echo "dump bốn bảng: $(du -h "$OUT/truoc-4-bang.dump" | cut -f1)"
 
 buoc "1. áp 144 rồi 150, mỗi tệp hai lần"
-P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l1=$(bash $A/dau-van-tay.sh "$DB" | head -1)
-P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l2=$(bash $A/dau-van-tay.sh "$DB" | head -1)
+P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l1=$(bash $A/dau-van-tay.sh "$DB" | sed -n 1p)
+P < db/migrations/144_danh_ba_moc.sql; P < db/migrations/150_danh_ba_moc_dau.sql; l2=$(bash $A/dau-van-tay.sh "$DB" | sed -n 1p)
 [ "$(Q "SELECT count(*) FROM information_schema.columns WHERE table_name = 'danh_ba_moc' AND column_name = 'dau'")" = 1 ] || loi "150 chưa thêm cột dau"
 [ "$l1" = "$l2" ] || loi "lược đồ đổi giữa lần áp một và hai"; echo "lược đồ lần một = lần hai: $l1"
 
