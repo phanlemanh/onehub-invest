@@ -15,7 +15,7 @@ import { chuanTen } from "./lib/dvhc.mjs";
 import { thiTruongCua } from "./lib/thi-truong.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, EVIDENCE_TIER, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
 import { kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
-import { rutDuongCoSo } from "./lib/sdt-trong-chuoi.mjs";
+import { rutDuongCoSo as rutDuongCoSoGoc } from "./lib/sdt-trong-chuoi.mjs";
 import { docDacTrungS06 } from "./lib/dac-trung-s06.mjs";
 import { ganSdtS06 } from "./gan-sdt-s06.mjs";
 import { findSourceNames } from "./lib/mask-source-names.mjs";
@@ -88,11 +88,12 @@ export function demTenNguonLuot(tin, { tinCu, nPhatBieuSong, entries }) {
 }
 
 /** Phát biểu sống của S06 ở đường, toà mà giá trị mang tên nguồn: [{ id, subject_key }]. Chỉ đọc. */
-export async function docPhatBieuTenNguonS06(client, entries) {
+export async function docPhatBieuTenNguonS06(client, entries, { subjects = null } = {}) {
   if (!entries.length) return [];
   const { rows } = await client.query(
     `SELECT id, subject_key, value FROM field_assertions
-      WHERE retracted_at IS NULL AND field = ANY($1::text[]) AND subject_key LIKE 'S06:%'`, [O_CHU_PHAT_BIEU]);
+      WHERE retracted_at IS NULL AND field = ANY($1::text[]) AND subject_key LIKE 'S06:%'${subjects ? " AND subject_key = ANY($2::text[])" : ""}`,
+    subjects ? [O_CHU_PHAT_BIEU, subjects] : [O_CHU_PHAT_BIEU]);
   return rows.filter((r) => mangTenNguon(r.value, entries)).map(({ id, subject_key }) => ({ id, subject_key }));
 }
 
@@ -112,9 +113,11 @@ export function mangTenNguon(v, entries) {
 
 /**
  * Thân transform S06 — main chạy không bọc transaction như trước; test và phép đo (thước nap-lai-ba-luot) bọc BEGIN…ROLLBACK.
+ * `listIds` (PL38, lượt nhỏ): chỉ xử các tin này, bốn bước quét cả bảng thu về tập ấy; vắng thì y như trước.
  * @param {import("pg").Client} client
+ * @param {{ listIds?: string[]|null }} [o]
  */
-export async function runTransformChotot(client) {
+export async function runTransformChotot(client, { listIds = null } = {}) {
   await kiemCatChuyen(client);   // PL15: chưa cắt chuyển thì dừng trước mọi lần ghi (job đỏ có tên, không mất ô)
   // Phường hợp lệ của MỌI thị trường có phường (OSM đã migrate sáp nhập 2025) — bộ đọc chung với S03, bỏ khu vực lạc;
   // city_code của tin đi qua MỘT chỗ ánh xạ (lib/thi-truong.mjs: tỉnh cũ đã sáp nhập → thị trường mới).
@@ -129,8 +132,11 @@ export async function runTransformChotot(client) {
   const maLa = new Map();
 
   const { rows: ads } = await client.query(
-    `SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0`,
+    `SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0${listIds ? " AND list_id = ANY($1::bigint[])" : ""}`,
+    ...(listIds ? [[listIds]] : []),
   );
+  const subjects = listIds ? listIds.map((id) => subjectKey("S06", String(id))) : null;
+  const rutDuongCoSo = (cl) => rutDuongCoSoGoc(cl, { subjects }); // câu gọi bên dưới giữ nguyên chữ: sdt-trong-duong.itest đột biến đúng câu ấy
   console.log(`stg có giá+DT: ${ads.length}`);
   const tenNguon = await docSourceNameEntries(client);
   if (!tenNguon.length) console.log("sổ nguồn rỗng — không lọc ô chữ mang tên nguồn (sync-cloud vẫn chặn khi gửi)");
@@ -150,7 +156,7 @@ export async function runTransformChotot(client) {
       ...dacTrung.filter((d) => O_CHU_PHAT_BIEU.includes(d.field)).map((d) => [d.field, d.value])] });
     tinhSan.set(ad, { mk, g, dacTrung });
   }
-  const phatBieuTenNguon = await docPhatBieuTenNguonS06(client, tenNguon);
+  const phatBieuTenNguon = await docPhatBieuTenNguonS06(client, tenNguon, { subjects });
   const demLuot = demTenNguonLuot(cacO, { tinCu, nPhatBieuSong: phatBieuTenNguon.length, entries: tenNguon });
   const boTen = demLuot.boTen;
   kiemTranTenNguon(demLuot.tran, "ô chữ mới (tin mới + phát biểu sống)");
@@ -240,7 +246,7 @@ export async function runTransformChotot(client) {
   const pxu = offerIds.length ? await resolveOffers(client, [...new Set(offerIds)]) : { offers: 0, offers_changed: 0 };
   console.log(`phát biểu S06: +${ghi.inserted} (rút ${ghi.retracted}) · phân xử ${pxu.offers} tin, đổi ${pxu.offers_changed}`);
   // SĐT đi sau phân xử: câu upsert phía trên không đụng cột số, nên chạy lại không mất số đã ghi.
-  const sdt = await ganSdtS06(client);
+  const sdt = await ganSdtS06(client, { listIds });
   if (!sdt.bo_qua) {
     console.log(`SĐT S06: đổi ${sdt.doi} tin (trực tiếp ${sdt.truc_tiep}, ghép ${sdt.ghep}, rút ${sdt.rut}) · khôi phục ${sdt.khoi_phuc} · không rõ gốc ${sdt.khong_ro} · tài khoản từ 2 số ${sdt.tai_khoan_hai_so} · số sai dạng ${sdt.sai_e164}`);
   }
@@ -256,10 +262,66 @@ export async function runTransformChotot(client) {
   };
 }
 
+/** PL38: khoá tư vấn chung của lượt đầy đủ và lượt nhỏ; theo phiên DB, nên tiến trình chết thì tự nhả. */
+export const KHOA_S06 = 33806;
+export const TRAN_LUOT_NHO = 2000;
+
+/** Tin thô đủ giá, m², loại bán hay thuê, chưa có bản ghi tin; cũ trước, tối đa `tran`. Chỉ đọc. */
+export async function chonTinMoi(client, { tran = TRAN_LUOT_NHO } = {}) {
+  const { rows } = await client.query(
+    `SELECT s.list_id FROM stg_chotot_ads s
+      WHERE s.price > 0 AND s.size_m2 > 0 AND s.ad_type IN ('s', 'u')
+        AND NOT EXISTS (SELECT 1 FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = s.list_id::text)
+      ORDER BY coalesce(s.list_time, s.captured_at), s.list_id
+      LIMIT $1`, [tran]);
+  return rows.map((r) => r.list_id);
+}
+
+/**
+ * Lượt nhỏ: chỉ tin mới, một giao dịch. Lượt đầy đủ (hay lượt nhỏ khác) đang giữ khoá thì nhường, không chờ.
+ * @param {import("pg").Client} client kết nối riêng, chưa mở giao dịch
+ * @returns {Promise<{ ket: "nhuong"|"trong"|"xong", tin: number }>}
+ */
+export async function chayLuotNho(client, { tran = TRAN_LUOT_NHO, ghi = console.log } = {}) {
+  const { rows: [{ co }] } = await client.query("SELECT pg_try_advisory_lock($1) AS co", [KHOA_S06]);
+  if (!co) {
+    ghi("lượt nhỏ S06: nhường lượt đầy đủ (khoá đang bị giữ)");
+    return { ket: "nhuong", tin: 0 };
+  }
+  try {
+    await client.query("SET lock_timeout = '10s'");
+    await client.query("SET statement_timeout = '60s'");
+    const listIds = await chonTinMoi(client, { tran });
+    if (!listIds.length) {
+      ghi("lượt nhỏ S06: 0 tin");
+      return { ket: "trong", tin: 0 };
+    }
+    await client.query("BEGIN");
+    try {
+      await runTransformChotot(client, { listIds });
+      await client.query("COMMIT");
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw e;
+    }
+    ghi(`lượt nhỏ S06: ${listIds.length} tin`);
+    return { ket: "xong", tin: listIds.length };
+  } finally {
+    await client.query("SELECT pg_advisory_unlock($1)", [KHOA_S06]).catch(() => {});
+  }
+}
+
 async function main() {
+  const la = process.argv.slice(2).filter((a) => a !== "--phan-moi");
+  if (la.length) throw new Error(`transform-chotot: cờ lạ ${la.join(" ")} (chỉ nhận --phan-moi)`);
   const client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
   try {
+    if (process.argv.includes("--phan-moi")) {
+      await chayLuotNho(client);
+      return;
+    }
+    await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]); // PL38: chờ lượt nhỏ xong; đóng kết nối là nhả
     // Giữ như trước khi tách hàm: mỗi câu upsert tự commit (không bọc transaction)
     await runTransformChotot(client);
   } finally {
