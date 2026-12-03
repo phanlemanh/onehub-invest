@@ -19,9 +19,9 @@ while IFS= read -r f; do
   esac
   if ! { printf '%s\0' "$f"; git diff -U0 "$BASE" HEAD -- "$f" | grep '^+' | grep -v '^+++' | tr '\0' ' '; printf '\0'; } | node "$S" >/dev/null 2>&1; then
     echo "TRUNG (phần thêm) $f"; trung=$((trung+1)); fi
-done < <(git diff --name-only "$BASE" HEAD -- . ':(exclude)_acceptance')
+done < <(git diff --name-only "$BASE" HEAD)
 if ! { git log --format=%B "$BASE"..HEAD | tr '\0' ' '; printf '\0'; } | node "$S" >/dev/null 2>&1; then echo "TRUNG lời commit"; trung=$((trung+1)); fi
-for f in $(git diff --name-only "$BASE" HEAD -- . ':(exclude)_acceptance'); do
+for f in $(git diff --name-only "$BASE" HEAD); do
   if git cat-file -e "origin/main:$f" 2>/dev/null && ! { git show "origin/main:$f" | tr '\0' ' '; printf '\0'; } | node "$S" >/dev/null 2>&1; then
     echo "đối chứng: $f đã trúng lưới ngay trên origin/main (nợ cũ)"; fi
 done
