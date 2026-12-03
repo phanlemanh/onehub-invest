@@ -3,10 +3,10 @@ schema_version: 1
 slug: doc-gop-lien-tuc-lo-nho
 feature: Bài S03 mới được đọc gộp theo lô nhỏ, chạy liên tục 24/7 thay cho lượt đêm
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: park         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh gõ «TT2: xếp lại» ở phiên giám sát; giám sát đợt dot0-cam-mau chuyển lời, P3 ghi
+decided_at: 2026-12-03T19:26:38Z     # giờ P3 ghi; giờ Mạnh gõ không ghi được · ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -121,3 +121,11 @@ Ngoài phạm vi: lịch nạp (làn ZV), transform lô nhỏ (TT3), đọc lạ
   không kết luận SỐNG. Số «chờ nạp p90 khoảng 25 phút» là ước, chưa đo.
 - PL37 đã gộp (#666, 798a7c734): điều kiện «đo lại sau khi PL37 gộp» đã mở; số chưa đo lại.
 - Khác câu bat_khi của hàng: hàng ghi cả ngày, không tách giờ. Giữ cả ngày thì cần thêm lượt nạp đêm của ZV.
+
+## Quyết định: xếp lại (04/12)
+
+Mạnh gõ nguyên văn «TT2: xếp lại» ở phiên giám sát (giám sát chuyển lời). Chưa viết mã.
+
+Mở lại khi có đủ hai điều:
+1. P2 kiểm xong.
+2. Có số cho thấy nhãn đọc gộp làm tin hiện sớm hơn.
