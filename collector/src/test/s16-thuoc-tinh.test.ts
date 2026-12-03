@@ -122,3 +122,34 @@ test("bộ thu trong exit 1 → ném LOI (không trả im lặng)", async () => 
   delete process.env.S16_COOKIE_NAME;
   delete process.env.S16_EGO_CMD;
 });
+
+// 0312-23 mở lại điểm (5): S16 cùng lớp lỗi mất item với S10 — collect() ném
+// (mã 4/5/mã lạ) phải ĐÍNH items + coverage để scheduler ghi phần đã thu.
+test("collect() thật: ego giả thoát 4 → ném MAT-PHIEN kèm phần đã thu", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s16-collect-"));
+  process.env.S16_THU_MUC = thu;
+  process.env.S16_BASE = "https://base-fake";
+  process.env.S16_COOKIE_NAME = "ck-gia";
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, `#!/bin/sh
+cat >> "$S16_OUT_JSONL" <<'J'
+{"source":"s16-mngt","kind":"mngt-can-chi-tiet","sourceId":"da|ma1","fetchedAt":"2026-12-03T00:00:00Z","meta":{"duAn":"da"},"payload":{"a":1}}
+J
+exit 4
+`, { mode: 0o755 });
+  process.env.S16_EGO_CMD = gia;
+  const { s16ThuocTinh } = await import(GOC.href);
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  try {
+    await assert.rejects(() => s16ThuocTinh.collect(ctx), (e: any) =>
+      e?.MAT_PHIEN === true && Array.isArray(e?.items) && e.items.length === 1 && e?.coverage && e.coverage.methods["property-prepare"] === 1,
+      "thoát 4 phải ném MAT-PHIEN kèm 1 item đã thu + coverage",
+    );
+  } finally {
+    await rm(thu, { recursive: true, force: true });
+    delete process.env.S16_THU_MUC;
+    delete process.env.S16_BASE;
+    delete process.env.S16_COOKIE_NAME;
+    delete process.env.S16_EGO_CMD;
+  }
+});

@@ -15,7 +15,8 @@
  *   S16_THU_MUC      — thư mục state của S16 (unit-details.ndjson, da-lap-db.jsonl,
  *                      so-khu-chan.jsonl, mã-kích ket-qua.jsonl, todo-9-du-an.json)
  *   S16_BANG_HANG…   — không dùng; trang qua phiên ego (market đã đăng nhập)
- * Trần: S16_GIOI_HAN (số mã/lượt; không đặt = quét hết hàng đợi).
+ * Trần: S16_GIOI_HAN — TỔNG LỜI GỌI HTTP thật/lượt (0312-24: kiểm phiên + aggregate
+ * loại hình + property-prepare đều đếm; đề xuất 600). Không đặt = hết hàng đợi hoặc hết timeout.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
@@ -67,6 +68,7 @@ const THU = ${JSON.stringify(thuMuc)};
 const OUT = ${JSON.stringify(outJsonl)};
 const GIOI_HAN = ${gioiHan === null ? "null" : gioiHan};
 const NHAP = 2500;
+let soLoiGui = 0; // tổng lời gọi HTTP thật (0312-24: trần S16 đếm theo LỜI, không theo mã)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = async (m) => { console.log(m); await fs.appendFile(THU + "/tien-trinh.log", new Date().toISOString().slice(11, 19) + " " + m + "\\n"); };
 const boDau = (s) => String(s).replace(/Đ/g, "D").replace(/đ/g, "d").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/ /g, "");
@@ -102,6 +104,7 @@ const phien = await page.evaluate(async ({ tenCookie }) => {
   let j = null; try { j = await r.json(); } catch {}
   return { status: r.status, code: j && j.code };
 }, { tenCookie: CK });
+soLoiGui++; // lời kiểm phiên
 if (phien.status !== 200 || phien.code !== 0) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-phien", status: phien.status }) + "\\n"); process.exit(4); }
 
 // loại hình theo cặp (dự án, khu) — tối đa 15 cặp/lượt để trần lời
@@ -113,15 +116,19 @@ for (const k of cap) {
     const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
     const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {}) };
     const ra = {};
+    let daGui = 0;
     for (const f of ["heightType", "propertyType"]) {
       const res = await fetch("/api/v2/properties-mngt/aggregate-fields", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ fields: [f], maxBuckets: 10, addresses: [{ projectAlias: proj, areaClusterAlias: khu }] }) });
+      daGui++;
       if (res.status === 403 || res.status === 429) { ra.chan = res.status; break; }
       const j = await res.json().catch(() => null);
       ra[f] = ((j && j.data && j.data[f]) || []).map((x) => x.value);
       await new Promise((r) => setTimeout(r, 600));
     }
+    ra.soGui = daGui;
     return ra;
   }, { proj, khu, tenCookie: CK });
+  soLoiGui += r.soGui ?? 0;
   if (r.chan) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.chan, khu: k }) + "\\n"); process.exit(5); }
   kieu[k] = { ht: r.heightType?.[0] || "HIGH_RISE", pts: r.propertyType?.length ? r.propertyType : ["APARTMENT", "ROW_HOUSE", "SHOP_HOUSE", "UNDEF"] };
   await sleep(NHAP);
@@ -130,9 +137,9 @@ for (const k of cap) {
 const patternOf = (u) => (/SH\\d/.test(u) ? "sh" : /S\\d{2}$/.test(u) ? "sS" : "plain");
 const hoc = {};
 let okN = 0, hongN = 0, so403 = 0;
-let i = 0; let cam = null;
-for (const u of lam) {
-  if (GIOI_HAN && okN + hongN >= GIOI_HAN) break;
+let i = 0; let cam = null; let hetTran = false;
+vongMa: for (const u of lam) {
+  if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break; } // trần theo TỔNG lời gọi thật
   const k = u.proj + "|" + u.khuAlias;
   if (khuChan.has(u.khuAlias)) continue;
   const kk = kieu[k] ?? { ht: "HIGH_RISE", pts: ["APARTMENT", "ROW_HOUSE", "SHOP_HOUSE", "UNDEF"] };
@@ -145,6 +152,7 @@ for (const u of lam) {
   const unitGui = boDau(u.unit);
   let ok = null, rl = false, camMoi = null, khongHopLe = false;
   for (const [ht, pt] of cands) {
+    if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break vongMa; }
     let r;
     try {
       r = await page.evaluate(async ({ proj, khu, unit, ht, pt, tenCookie }) => {
@@ -154,6 +162,7 @@ for (const u of lam) {
         let j = null; try { j = await res.json().catch(() => null); } catch {}
         return { status: res.status, j };
       }, { proj: u.proj, khu: u.khuAlias, unit: unitGui, ht, pt, tenCookie: CK });
+      soLoiGui++; // mỗi evaluate prepare = đúng 1 lời gọi thật (CHUNK=1)
     } catch { rl = true; break; }
     if (r.status === 429 || r.status >= 500) { rl = true; break; }
     if (r.status === 403 || r.status === 401) { camMoi = r.status; break; }
@@ -178,17 +187,17 @@ for (const u of lam) {
   else { hongN++; await fs.appendFile(THU + "/unit-fails.ndjson", u.proj + "|" + u.unit + "\\n"); }
   await sleep(NHAP);
 }
-await fs.appendFile(OUT, JSON.stringify({ xong: true, ok: okN, hong: hongN, so403 }) + "\\n");
+await fs.appendFile(OUT, JSON.stringify({ xong: true, ok: okN, hong: hongN, so403, soLoiGui, hetTran }) + "\\n");
 await task.finish({ keep: [] });
 process.exit(0);
 `;
 }
 
-/** Đọc JSONL kết quả: items + trạng thái dừng. */
-export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; hetViec: boolean; xong: boolean; hangDoi?: number } {
+/** Đọc JSONL kết quả: items + trạng thái dừng + số mã hỏng + tổng lời gọi thật. */
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; hetViec: boolean; xong: boolean; hangDoi?: number; hong?: number; soLoiGui?: number } {
   const raw = readFileSync(jsonlPath, "utf8");
   const items: RawItem[] = [];
-  let dung: string | undefined, hetViec = false, xong = false, hangDoi: number | undefined;
+  let dung: string | undefined, hetViec = false, xong = false, hangDoi: number | undefined, hong: number | undefined, soLoiGui: number | undefined;
   for (const l of raw.split("\n")) {
     if (!l.trim()) continue;
     let x: any; try { x = JSON.parse(l); } catch { continue; }
@@ -196,9 +205,9 @@ export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string;
     else if (x.dung) dung = String(x.dung);
     else if (x.hetViec) hetViec = true;
     else if (x.hangDoi !== undefined) hangDoi = Number(x.hangDoi);
-    else if (x.xong) xong = true;
+    else if (x.xong) { xong = true; hong = Number(x.hong ?? 0); soLoiGui = Number(x.soLoiGui ?? 0); }
   }
-  return { items, dung, hetViec, xong, hangDoi };
+  return { items, dung, hetViec, xong, hangDoi, hong, soLoiGui };
 }
 
 
@@ -226,17 +235,28 @@ export const s16ThuocTinh: Collector = {
       });
       const ma = kq.status ?? 1;
       ctx.log(`bộ thu trong thoát ${ma}`);
-      const { items, dung, hetViec } = docKetQua(outJsonl);
-      const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : []), ...(hetViec ? ["hàng đợi rỗng"] : [])];
-      if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? ""} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
+      const { items, dung, hetViec, hong, soLoiGui } = docKetQua(outJsonl);
+      const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : []), ...(hetViec ? ["hàng đợi rỗng"] : []),
+        ...(soLoiGui !== undefined ? [`tổng lời gọi thật ${soLoiGui}`] : [])];
+      // 0312-23 mở lại (điểm 5): S16 CÙNG lớp lỗi mất item với S10 — mọi nhánh ném
+      // ĐÍNH items + coverage để scheduler ghi phần đã thu.
+      const coverage = {
+        discovered: items.length, captured: items.length, failed: hong ?? 0,
+        methods: { "property-prepare": items.length } as Record<string, number>,
+        notes,
+      };
+      const nem = (cờ: Record<string, unknown>, tin: string): never => {
+        throw Object.assign(new Error(tin), { items, coverage, ...cờ });
+      };
+      if (ma === 4) nem({ MAT_PHIEN: true }, `MAT-PHIEN: ${dung ?? ""} — KẸT, cần Mạnh đăng nhập lại`);
       if (ma === 5) {
         const c = (/(\d{3})/.exec(String(dung ?? "")) || ["", "000"])[1];
-        throw new Error(`CHAN-${c}: bộ thu trong dừng (${dung ?? ""})`);
+        nem({}, `CHAN-${c}: bộ thu trong dừng (${dung ?? ""})`);
       }
       if (ma !== 0 && ma !== 4 && ma !== 5) {
-        throw new Error(`LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
+        nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
       }
-      return { items, coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { "property-prepare": items.length }, notes } };
+      return { items, coverage };
     } finally {
       try { unlinkSync(tep); } catch {}
       try { unlinkSync(outJsonl); } catch {}
