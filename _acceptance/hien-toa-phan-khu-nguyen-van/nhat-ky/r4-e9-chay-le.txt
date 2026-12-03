@@ -1,0 +1,7 @@
+Wed Dec  2 23:45:12 +07 2026
+điền: toà 1375 · phân khu 458 · luật hỏng (bỏ giá-trị-trong-trích) toà ≥ 1480
+sale: tổng hiện 2133 · trước 1548 · sau 1849 · gắn còn nhãn 0 · gắn giữ theo tin (Danh bạ chưa tên) 201
+rent_lt: tổng hiện 765 · trước 309 · sau 525 · gắn còn nhãn 0 · gắn giữ theo tin (Danh bạ chưa tên) 56
+TỔNG trước 1857 · sau 2374 (+517) · toà đọc bài +270 · phân khu +93 · tên Danh bạ +154 · không hiện 7251 · lệch 0
+mẫu 40/40 đạt · dải ngưỡng: ITERATE (500–999) · đối chứng đỏ lệch (đúng)
+__EXIT=0 196s

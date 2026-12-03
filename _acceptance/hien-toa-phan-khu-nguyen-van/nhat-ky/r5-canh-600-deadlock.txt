@@ -1,0 +1,513 @@
+bat-dau 2026-12-03T03:22:12Z tai { 6.52 8.46 10.71 }
+== lượt 1
+▶ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy
+  ✔ DF6-AC-1 khớp fixture ở ba cửa sổ và khớp hàm của transform gọi thẳng (11.341667ms)
+# DF6-AC-1 đỏ: ANH GHEP SAI TIN,ANH CHUA GHEP LECH | YEU CAU NUOT TIN RAO | NHANH VANG KHI QUA BO CHAY
+  ✔ DF6-AC-1 chiều đỏ: ghép theo bài chữ gần nhất bất kể tin · Yêu cầu bỏ điều kiện parsePost · bộ chạy bỏ bước nạp (257.884583ms)
+✔ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy (443.867625ms)
+▶ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn
+  ✔ DF6-AC-2 bất biến xanh; bài thành tin không vào nhánh mới (0.170167ms)
+# DF6-AC-2 đỏ: NHANH CHONG TIN,NHOM LECH NGUON | NGAY LECH CUA SO
+  ✔ DF6-AC-2 chiều đỏ: bỏ ưu tiên đọc được · nhánh ngày lệch ngày đăng (199.669334ms)
+✔ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn (199.991625ms)
+▶ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base
+  ✔ DF6-AC-3 chỉ thêm ba khoá; S05, S06 nhánh = 0 (123.397ms)
+# DF6-AC-3 đỏ: S05 DOI SO | KHOA CU DOI NGHIA
+  ✔ DF6-AC-3 chiều đỏ: tính nhánh cả cho S05 · đổi nghĩa khoá readable (233.162042ms)
+✔ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base (356.842084ms)
+▶ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6
+  ✔ DF6-AC-4 chạy trần: null ở mọi nơi, số khác như qua bộ chạy; trang vẽ cây cũ kèm dòng báo (601.09025ms)
+# DF6-AC-4 đỏ: KHOI CU THANH SO 0 | BANG TAM KHONG CO | LOI GOI 600 TRAN scripts/.df6-tmp-80603-cloud-sync.sh
+  ✔ DF6-AC-4 chiều đỏ: null đọc thành 0 · cờ tắt vẫn đếm bảng · lối gọi 600 trần (43701.010333ms)
+✔ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6 (44302.340417ms)
+# DF6-AC-5 đỏ MAU SO CU: MAU SO CU
+# DF6-AC-5 đỏ YEU CAU KHONG TINH DOC DUOC: YEU CAU KHONG TINH DOC DUOC
+# DF6-AC-5 đỏ DONG CHAY KHONG BAO TOAN: DONG CHAY KHONG BAO TOAN
+# DF6-AC-5 đỏ YEU CAU TO MAU ROI: YEU CAU TO MAU ROI
+▶ DF6-AC-5 Sankey hai đầu ra ngang hàng
+  ✔ DF6-AC-5 nút, cạnh, bảo toàn, chú thích, bảng đọc, nhãn, loại nút (36.675875ms)
+  ✔ DF6-AC-5 chiều đỏ: chia bài nhận · bỏ Yêu cầu khỏi tử số · cạnh sai gốc · Yêu cầu màu rơi (22.184ms)
+✔ DF6-AC-5 Sankey hai đầu ra ngang hàng (58.96625ms)
+# DF6-AC-6 đỏ NHAN SUC KHOE MAU SO CU: NHAN SUC KHOE MAU SO CU,NHOM THU MAU SO CU,NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ YEU CAU KHONG TINH DOC DUOC: NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM THU MAU SO CU: NHOM THU MAU SO CU,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM DOC NHANH NGUON: NHOM THU MAU SO CU,NHOM DOC NHANH NGUON
+▶ DF6-AC-6 lưới chất lượng chia cho bài cần đọc
+  ✔ DF6-AC-6 ma trận bốn ô × nguồn, nhóm; khối thật; ô lưới; S05 S06 S01 không đổi (205.454708ms)
+  ✔ DF6-AC-6 chiều đỏ: kiểm đọc chia bài nhận · bỏ Yêu cầu · nhóm thu sót · nhóm đọc nhánh nguồn (13.117875ms)
+✔ DF6-AC-6 lưới chất lượng chia cho bài cần đọc (218.657958ms)
+▶ DF6-AC-7 Chặng theo ngày
+  ✔ DF6-AC-7 ô và đường «Đọc được» = tin rao + Yêu cầu trên bài cần đọc; khối chưa tách như cũ (65.999125ms)
+# DF6-AC-7 đỏ: O TI LE MAU SO CU | DUONG NGAY THIEU YEU CAU
+  ✔ DF6-AC-7 chiều đỏ: ô chia bài nhận · đường ngày bỏ Yêu cầu (58.69325ms)
+✔ DF6-AC-7 Chặng theo ngày (124.828583ms)
+▶ DF6-AC-8 cloud thấy cùng nhánh
+  ✔ DF6-AC-8 khối dataFlow do push-ops-facts thật chở lên mang ba khoá; Sankey, nhãn như máy thu; khối đời trước → null (1085.90775ms)
+# DF6-AC-8 đỏ: CLOUD MAT NHANH,CLOUD SANKEY LECH,CLOUD NHAN LECH
+  ✔ DF6-AC-8 chiều đỏ: normalizeFacts bỏ khoá nhánh (24.889417ms)
+✔ DF6-AC-8 cloud thấy cùng nhánh (1110.921917ms)
+# DD-AC-1 trạng thái (CHECK): queued, applied, rejected, superseded, skipped, reverted · tuyến (CHECK): direct, corroborated, review, superseded
+# DD-AC-1 bảng: queued=128 · applied=4 · rejected=8 · superseded=16 · skipped=32 · reverted=64 · queued 128 · tổng 252
+# DD-AC-1 chiều đỏ bỏ tuyến review: 96
+▶ DD-AC-1 đếm queued
+  ✔ DD-AC-1 đếm queued — mọi cặp trạng thái × tuyến, tập trạng thái khớp bảng phân loại ghim (296.926916ms)
+✔ DD-AC-1 đếm queued (321.451334ms)
+# DD-AC-2 gốc 128 · câu cũ 0
+▶ DD-AC-2 đột biến pending
+  ✔ DD-AC-2 đột biến pending — câu cũ lọc pending đếm 0 (264.405583ms)
+✔ DD-AC-2 đột biến pending (264.554542ms)
+# DD-AC-3 chỉ đã xử lý 0 · thêm một queued 1
+▶ DD-AC-3 không có queued
+  ✔ DD-AC-3 không có queued — chỉ trạng thái đã xử lý ra 0; thêm một queued ra 1 (110.739375ms)
+✔ DD-AC-3 không có queued (110.881ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-4 đầu trang có «128 đề xuất làm giàu»: true
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-5 trạng thái thẻ (CHECK): pending, approved, rejected, deferred
+▶ DD-AC-4 đầu trang
+  ✔ DD-AC-4 đầu trang — DataFlowView ghi «N đề xuất làm giàu» (1079.907292ms)
+✔ DD-AC-4 đầu trang (1080.063625ms)
+# DD-AC-5 thẻ chờ 2 · đột biến approved 1
+▶ DD-AC-5 thẻ chờ duyệt giữ nguyên
+  ✔ DD-AC-5 thẻ chờ duyệt giữ nguyên — câu review_queue lọc pending (43435.7545ms)
+✔ DD-AC-5 thẻ chờ duyệt giữ nguyên (43436.012542ms)
+# DC-AC-1 cột: time_window text · computed_at timestamp with time zone · facts jsonb · ràng buộc 2
+# DC-AC-1 câu ghi của 600: data_flow_snapshot, dq_check_results, dq_check_results, data_flow_snapshot
+# DC-AC-1 chiều đỏ bỏ DELETE: làm tươi không idempotent: lần 1 lỗi «duplicate key value violates unique constraint "data_flow_snapshot_pkey"»
+▶ DC-AC-1 bảng tính sẵn
+  ✔ DC-AC-1 bảng tính sẵn — 051 hai lần, 600 hai lần, chỉ ghi data_flow_snapshot và dòng số mốc S03 (135.635792ms)
+# DC-AC-1 thời gian thật: trung vị 21.835 giây (lần đo: 22.135, 21.835) · 3 dòng · khoá trên 90 quan hệ public: AccessShareLock, RowExclusiveLock
+  ✔ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (44015.255167ms)
+✔ DC-AC-1 bảng tính sẵn (45222.936042ms)
+# DC-AC-2 chiều đỏ bỏ NOT is_test: S03 received 9 ≠ 6 | days[2] received 6 ≠ 3 | enrichPending 0 ≠ 2
+▶ DC-AC-2 số khớp DF0
+  ✔ DC-AC-2 số khớp DF0 — facts mọi cửa sổ = bảng mong đợi viết trước (68.712709ms)
+✔ DC-AC-2 số khớp DF0 (68.927666ms)
+# DC-AC-3 4 câu · đọc stg_*: 1 · đọc data_flow_snapshot: 1
+# DC-AC-3 dấu: «Số tính lúc 2026-12-03 08:22 (GMT+7)» · giờ VN của computed_at cũ nhất 08:22
+▶ DC-AC-3 chỉ đọc bảng
+  ✔ DC-AC-3 chỉ đọc bảng — câu tổng hợp chạm data_flow_snapshot, đầu trang «Số tính lúc» (878.726584ms)
+✔ DC-AC-3 chỉ đọc bảng (878.869833ms)
+# DC-AC-4 measured_at 2026-12-03T01:22:23.922Z · computed_at cũ nhất 2026-12-03T01:22:23.922Z · mới nhất 2026-12-03T03:22:23.922Z · pushedAt 2026-12-03T03:22:24.470Z
+▶ DC-AC-4 khối dataFlow
+  ✔ DC-AC-4 khối dataFlow — ba cửa sổ, measured_at = computed_at cũ nhất, ma trận khoá (3.400291ms)
+# DC-AC-4 bảng vắng: ["measured_at","error"] · không đo được: relation "data_flow_snapshot" does not exist
+  ✔ DC-AC-4 bảng vắng — khối chỉ có measured_at và error (898.786291ms)
+✔ DC-AC-4 khối dataFlow (902.446416ms)
+# DC-AC-5 bản tin thường: mã 0 · ops-facts khô: sạch, 0 chỗ chặn
+# DC-AC-5 tên nhóm mang tên nguồn: mã 1 · FACTS CHẶN [tầng A] blocks.dataFlow.windows.all.groups[2].group S01
+▶ DC-AC-5 soát tầng A
+  ✔ DC-AC-5 soát tầng A — tên nhóm thường qua, tên nhóm mang tên nguồn thật bị chặn (1840.024667ms)
+✔ DC-AC-5 soát tầng A (1840.308042ms)
+# DC-AC-6 7d: khớp khối
+# DC-AC-6 7d điểm ngày: 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 30d: khớp khối
+# DC-AC-6 30d điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 all: khớp khối
+# DC-AC-6 all điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 nhóm all: Nhóm A=4/3/2 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 nhóm 7d: Nhóm A=2/2/1 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 cloud có stg_zalo_posts rỗng: nhánh cloud · khớp khối
+# DC-AC-6 chiều đỏ dò bảng: lỗi 42P01
+# DC-AC-6 chiều đỏ giữ cổng stg_*: trang cloud vẫn vẽ khung chỉ-máy-thu
+▶ DC-AC-6 route trên cloud
+  ✔ DC-AC-6 route trên cloud — DataFlowContent ba cửa sổ trên lược đồ không stg_* (2996.778375ms)
+✔ DC-AC-6 route trên cloud (2996.920792ms)
+# DC-AC-7 cũ: «Máy thu không đẩy số từ 2026-12-03 07:23 (GMT+7)Số dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.»
+# DC-AC-7 vắng: Vận hànhDòng chảy dữ liệuDòng chảy dữ liệu3 thẻ chờ duyệtMột tin đi từ bài nhận tới căn: chặng nào đang chảy, chặng nào rơi, vì sao.7 ngày30 ngàyToàn khoChỉ đo 
+# DC-AC-7 lỗi: Số dòng chảy không đo đượckhông đo được: data_flow_snapshot thiếu cửa sổ 7dThử lại
+▶ DC-AC-7 bốn trạng thái
+  ✔ DC-AC-7 bốn trạng thái — tươi, cũ, vắng, lỗi theo computed_at (250.961125ms)
+✔ DC-AC-7 bốn trạng thái (251.05275ms)
+# DC-AC-8 bậc trên lưới {"B0 · Có lời khai":2,"B1 · Tin":4}
+# DC-AC-8 hồ sơ cloud: true
+# DC-AC-9 sync-pii: code thật 0 · cấy bảng vào FILL 1 · not ok 4 - FILL không chứa data_flow_snapshot (DF1 — số tổng hợp chỉ ở máy thu, lên cloud qua khối dataFlow của push-ops-facts)
+# DC-AC-9 leakGate: 3 dòng → data_flow_snapshot=3 · 0 dòng → 0 · vắng → 0
+▶ DC-AC-8 tin mới nhất trên cloud
+  ✔ DC-AC-8 tin mới nhất trên cloud — sale_offers cloud, bậc levelOf, «Bài gốc chỉ xem ở máy thu» (74.983708ms)
+✔ DC-AC-8 tin mới nhất trên cloud (75.095125ms)
+▶ DC-AC-9 lịch, FILL, leak gate
+  ✔ DC-AC-9 lịch, FILL, leak gate — 600 trước push-ops-facts, bảng chỉ ở máy thu (230.476208ms)
+✔ DC-AC-9 lịch, FILL, leak gate (230.538375ms)
+# DC-AC-10 chiều đỏ dời days[0]: cloud ≠ máy thu: days
+▶ DC-AC-10 một định nghĩa
+  ✔ DC-AC-10 một định nghĩa — nhánh máy thu = nhánh cloud ở ba cửa sổ (44.699875ms)
+✔ DC-AC-10 một định nghĩa (44.82ms)
+✔ PL37-AC-5 sáu tin: đúng dòng toà, phân khu như bảng viết tay; không tin nào hai dòng toà; tin không gì không dòng nào (452.222791ms)
+✔ PL37-AC-5 đối chứng đỏ: bản sao offerFacts nối cả block_raw lẫn nguyên văn ra hai dòng toà (5.735208ms)
+✔ PL37-AC-8 nhãn từ hằng dùng chung, CONTEXT.md có thuật ngữ, HTML không mang tên nguồn (24.147458ms)
+✔ PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (dòng VT0) (7.862708ms)
+✔ PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơn, không dòng «theo tin đăng»; tin chưa gắn như AC-5 (35.218792ms)
+✔ PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột (30.776708ms)
+▶ DF-AC-1 bảo toàn
+  ✔ DF-AC-1 bảo toàn — ma trận bốn bộ số viết trước (17.184333ms)
+  ✔ DF-AC-1 chiều đỏ — cạnh Bài nhận → Đọc được mang số của Bài nhận (0.367958ms)
+✔ DF-AC-1 bảo toàn (102.432ms)
+▶ DF-AC-2 số chặng theo nguồn
+  ✔ DF-AC-2 số chặng theo nguồn — lược đồ tạm, Toàn kho và 7 ngày (27.778583ms)
+  ✔ DF-AC-2 chiều đỏ — bỏ điều kiện bài thử (1.610166ms)
+  ✔ DF-AC-2 S06 min — tin S06 nhiều hơn quảng cáo (90.850583ms)
+✔ DF-AC-2 số chặng theo nguồn (120.514375ms)
+▶ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại
+  ✔ DND-AC-3 600 thật — received giữ 6, testRejected lên 5 (71.650375ms)
+  ✔ DND-AC-3 chiều đỏ — 600 bỏ vế nội dung khỏi IS_TEST (69.790166ms)
+✔ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại (141.646375ms)
+▶ DF-AC-3 SQL khớp levelOf
+  ✔ DF-AC-3 SQL khớp levelOf — ma trận ô thiếu trên lược đồ tạm (62.577458ms)
+# DF-AC-3 DB thật {"S06":{"sql":146723,"ts":146723},"S03":{"sql":3486,"ts":3486},"S05":{"sql":5,"ts":5}}
+  ✔ DF-AC-3 DB thật — đủ trường lõi theo nguồn = levelOf (245.46425ms)
+✔ DF-AC-3 SQL khớp levelOf (308.304042ms)
+▶ DF-AC-5 nút thắt
+  ✔ DF-AC-5 nút thắt — ma trận chín hàng (2.377917ms)
+  ✔ DF-AC-5 chiều đỏ — đổi thứ tự luật (phường trước đọc) (0.185792ms)
+✔ DF-AC-5 nút thắt (2.641792ms)
+▶ DF-AC-6 bộ lọc và hồ sơ tin
+  ✔ DF-AC-6 bộ lọc — 6 tin × 8 câu lọc (488.436417ms)
+  ✔ DF-AC-6 chiều đỏ — bộ lọc bỏ đảo is_none_of (0.349875ms)
+  ✔ DF-AC-6 hàng bảng — bậc và x/5 trường lõi (220.041875ms)
+  ✔ DF-AC-6 hồ sơ tin — điều kiện lên bậc kế (60.128875ms)
+  ✔ DF-AC-6 bấm nút tiêu đề — hồ sơ mở và ở lại (346.655083ms)
+✔ DF-AC-6 bộ lọc và hồ sơ tin (1115.901833ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+▶ DF-AC-8 trống
+  ✔ DF-AC-8 trống — đường ống, bảng tin, lưới (138.634792ms)
+✔ DF-AC-8 trống (138.750041ms)
+ℹ tests 56
+ℹ suites 30
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54191.842792
+__EXIT_LUOT_1=0
+== lượt 2
+▶ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy
+  ✔ DF6-AC-1 khớp fixture ở ba cửa sổ và khớp hàm của transform gọi thẳng (11.167417ms)
+# DF6-AC-1 đỏ: ANH GHEP SAI TIN,ANH CHUA GHEP LECH | YEU CAU NUOT TIN RAO | NHANH VANG KHI QUA BO CHAY
+  ✔ DF6-AC-1 chiều đỏ: ghép theo bài chữ gần nhất bất kể tin · Yêu cầu bỏ điều kiện parsePost · bộ chạy bỏ bước nạp (259.757292ms)
+✔ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy (438.113958ms)
+▶ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn
+  ✔ DF6-AC-2 bất biến xanh; bài thành tin không vào nhánh mới (0.346292ms)
+# DF6-AC-2 đỏ: NHANH CHONG TIN,NHOM LECH NGUON | NGAY LECH CUA SO
+  ✔ DF6-AC-2 chiều đỏ: bỏ ưu tiên đọc được · nhánh ngày lệch ngày đăng (181.483ms)
+✔ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn (182.002792ms)
+▶ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base
+  ✔ DF6-AC-3 chỉ thêm ba khoá; S05, S06 nhánh = 0 (103.252958ms)
+# DF6-AC-3 đỏ: S05 DOI SO | KHOA CU DOI NGHIA
+  ✔ DF6-AC-3 chiều đỏ: tính nhánh cả cho S05 · đổi nghĩa khoá readable (255.009708ms)
+✔ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base (358.450417ms)
+▶ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6
+  ✔ DF6-AC-4 chạy trần: null ở mọi nơi, số khác như qua bộ chạy; trang vẽ cây cũ kèm dòng báo (882.312209ms)
+# DF6-AC-4 đỏ: KHOI CU THANH SO 0 | BANG TAM KHONG CO | LOI GOI 600 TRAN scripts/.df6-tmp-80938-cloud-sync.sh
+  ✔ DF6-AC-4 chiều đỏ: null đọc thành 0 · cờ tắt vẫn đếm bảng · lối gọi 600 trần (43261.509541ms)
+✔ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6 (44144.078666ms)
+# DF6-AC-5 đỏ MAU SO CU: MAU SO CU
+# DF6-AC-5 đỏ YEU CAU KHONG TINH DOC DUOC: YEU CAU KHONG TINH DOC DUOC
+# DF6-AC-5 đỏ DONG CHAY KHONG BAO TOAN: DONG CHAY KHONG BAO TOAN
+# DF6-AC-5 đỏ YEU CAU TO MAU ROI: YEU CAU TO MAU ROI
+▶ DF6-AC-5 Sankey hai đầu ra ngang hàng
+  ✔ DF6-AC-5 nút, cạnh, bảo toàn, chú thích, bảng đọc, nhãn, loại nút (37.421708ms)
+  ✔ DF6-AC-5 chiều đỏ: chia bài nhận · bỏ Yêu cầu khỏi tử số · cạnh sai gốc · Yêu cầu màu rơi (22.285834ms)
+✔ DF6-AC-5 Sankey hai đầu ra ngang hàng (59.826041ms)
+# DF6-AC-6 đỏ NHAN SUC KHOE MAU SO CU: NHAN SUC KHOE MAU SO CU,NHOM THU MAU SO CU,NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ YEU CAU KHONG TINH DOC DUOC: NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM THU MAU SO CU: NHOM THU MAU SO CU,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM DOC NHANH NGUON: NHOM THU MAU SO CU,NHOM DOC NHANH NGUON
+▶ DF6-AC-6 lưới chất lượng chia cho bài cần đọc
+  ✔ DF6-AC-6 ma trận bốn ô × nguồn, nhóm; khối thật; ô lưới; S05 S06 S01 không đổi (202.290167ms)
+  ✔ DF6-AC-6 chiều đỏ: kiểm đọc chia bài nhận · bỏ Yêu cầu · nhóm thu sót · nhóm đọc nhánh nguồn (14.356084ms)
+✔ DF6-AC-6 lưới chất lượng chia cho bài cần đọc (216.736167ms)
+▶ DF6-AC-7 Chặng theo ngày
+  ✔ DF6-AC-7 ô và đường «Đọc được» = tin rao + Yêu cầu trên bài cần đọc; khối chưa tách như cũ (68.306625ms)
+# DF6-AC-7 đỏ: O TI LE MAU SO CU | DUONG NGAY THIEU YEU CAU
+  ✔ DF6-AC-7 chiều đỏ: ô chia bài nhận · đường ngày bỏ Yêu cầu (57.376917ms)
+✔ DF6-AC-7 Chặng theo ngày (125.837209ms)
+▶ DF6-AC-8 cloud thấy cùng nhánh
+  ✔ DF6-AC-8 khối dataFlow do push-ops-facts thật chở lên mang ba khoá; Sankey, nhãn như máy thu; khối đời trước → null (1080.921541ms)
+# DF6-AC-8 đỏ: CLOUD MAT NHANH,CLOUD SANKEY LECH,CLOUD NHAN LECH
+  ✔ DF6-AC-8 chiều đỏ: normalizeFacts bỏ khoá nhánh (28.634292ms)
+✔ DF6-AC-8 cloud thấy cùng nhánh (1109.6875ms)
+# DD-AC-1 trạng thái (CHECK): queued, applied, rejected, superseded, skipped, reverted · tuyến (CHECK): direct, corroborated, review, superseded
+# DD-AC-1 bảng: queued=128 · applied=4 · rejected=8 · superseded=16 · skipped=32 · reverted=64 · queued 128 · tổng 252
+# DD-AC-1 chiều đỏ bỏ tuyến review: 96
+▶ DD-AC-1 đếm queued
+  ✔ DD-AC-1 đếm queued — mọi cặp trạng thái × tuyến, tập trạng thái khớp bảng phân loại ghim (297.354292ms)
+✔ DD-AC-1 đếm queued (323.497333ms)
+# DD-AC-2 gốc 128 · câu cũ 0
+▶ DD-AC-2 đột biến pending
+  ✔ DD-AC-2 đột biến pending — câu cũ lọc pending đếm 0 (268.561208ms)
+✔ DD-AC-2 đột biến pending (268.745875ms)
+# DD-AC-3 chỉ đã xử lý 0 · thêm một queued 1
+▶ DD-AC-3 không có queued
+  ✔ DD-AC-3 không có queued — chỉ trạng thái đã xử lý ra 0; thêm một queued ra 1 (87.756334ms)
+✔ DD-AC-3 không có queued (87.914333ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-4 đầu trang có «128 đề xuất làm giàu»: true
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-5 trạng thái thẻ (CHECK): pending, approved, rejected, deferred
+▶ DD-AC-4 đầu trang
+  ✔ DD-AC-4 đầu trang — DataFlowView ghi «N đề xuất làm giàu» (1366.624625ms)
+✔ DD-AC-4 đầu trang (1366.775083ms)
+# DD-AC-5 thẻ chờ 2 · đột biến approved 1
+▶ DD-AC-5 thẻ chờ duyệt giữ nguyên
+  ✔ DD-AC-5 thẻ chờ duyệt giữ nguyên — câu review_queue lọc pending (42989.306334ms)
+✔ DD-AC-5 thẻ chờ duyệt giữ nguyên (42989.602417ms)
+# DC-AC-1 cột: time_window text · computed_at timestamp with time zone · facts jsonb · ràng buộc 2
+# DC-AC-1 câu ghi của 600: data_flow_snapshot, dq_check_results, dq_check_results, data_flow_snapshot
+# DC-AC-1 chiều đỏ bỏ DELETE: làm tươi không idempotent: lần 1 lỗi «duplicate key value violates unique constraint "data_flow_snapshot_pkey"»
+▶ DC-AC-1 bảng tính sẵn
+  ✔ DC-AC-1 bảng tính sẵn — 051 hai lần, 600 hai lần, chỉ ghi data_flow_snapshot và dòng số mốc S03 (141.932334ms)
+# DC-AC-1 thời gian thật: trung vị 21.467 giây (lần đo: 22.322, 21.467) · 3 dòng · khoá trên 90 quan hệ public: AccessShareLock, RowExclusiveLock
+  ✔ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (43841.321ms)
+✔ DC-AC-1 bảng tính sẵn (45053.838666ms)
+# DC-AC-2 chiều đỏ bỏ NOT is_test: S03 received 9 ≠ 6 | days[2] received 6 ≠ 3 | enrichPending 0 ≠ 2
+▶ DC-AC-2 số khớp DF0
+  ✔ DC-AC-2 số khớp DF0 — facts mọi cửa sổ = bảng mong đợi viết trước (65.708167ms)
+✔ DC-AC-2 số khớp DF0 (65.893625ms)
+# DC-AC-3 4 câu · đọc stg_*: 1 · đọc data_flow_snapshot: 1
+# DC-AC-3 dấu: «Số tính lúc 2026-12-03 08:23 (GMT+7)» · giờ VN của computed_at cũ nhất 08:23
+▶ DC-AC-3 chỉ đọc bảng
+  ✔ DC-AC-3 chỉ đọc bảng — câu tổng hợp chạm data_flow_snapshot, đầu trang «Số tính lúc» (871.3335ms)
+✔ DC-AC-3 chỉ đọc bảng (871.49125ms)
+# DC-AC-4 measured_at 2026-12-03T01:23:26.970Z · computed_at cũ nhất 2026-12-03T01:23:26.970Z · mới nhất 2026-12-03T03:23:26.970Z · pushedAt 2026-12-03T03:23:27.527Z
+▶ DC-AC-4 khối dataFlow
+  ✔ DC-AC-4 khối dataFlow — ba cửa sổ, measured_at = computed_at cũ nhất, ma trận khoá (3.850792ms)
+# DC-AC-4 bảng vắng: ["measured_at","error"] · không đo được: relation "data_flow_snapshot" does not exist
+  ✔ DC-AC-4 bảng vắng — khối chỉ có measured_at và error (896.204458ms)
+✔ DC-AC-4 khối dataFlow (900.318334ms)
+# DC-AC-5 bản tin thường: mã 0 · ops-facts khô: sạch, 0 chỗ chặn
+# DC-AC-5 tên nhóm mang tên nguồn: mã 1 · FACTS CHẶN [tầng A] blocks.dataFlow.windows.all.groups[2].group S01
+▶ DC-AC-5 soát tầng A
+  ✔ DC-AC-5 soát tầng A — tên nhóm thường qua, tên nhóm mang tên nguồn thật bị chặn (1819.364083ms)
+✔ DC-AC-5 soát tầng A (1819.59875ms)
+# DC-AC-6 7d: khớp khối
+# DC-AC-6 7d điểm ngày: 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 30d: khớp khối
+# DC-AC-6 30d điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 all: khớp khối
+# DC-AC-6 all điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 nhóm all: Nhóm A=4/3/2 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 nhóm 7d: Nhóm A=2/2/1 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 cloud có stg_zalo_posts rỗng: nhánh cloud · khớp khối
+# DC-AC-6 chiều đỏ dò bảng: lỗi 42P01
+# DC-AC-6 chiều đỏ giữ cổng stg_*: trang cloud vẫn vẽ khung chỉ-máy-thu
+▶ DC-AC-6 route trên cloud
+  ✔ DC-AC-6 route trên cloud — DataFlowContent ba cửa sổ trên lược đồ không stg_* (3009.331959ms)
+✔ DC-AC-6 route trên cloud (3009.455917ms)
+# DC-AC-7 cũ: «Máy thu không đẩy số từ 2026-12-03 07:24 (GMT+7)Số dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.»
+# DC-AC-7 vắng: Vận hànhDòng chảy dữ liệuDòng chảy dữ liệu3 thẻ chờ duyệtMột tin đi từ bài nhận tới căn: chặng nào đang chảy, chặng nào rơi, vì sao.7 ngày30 ngàyToàn khoChỉ đo 
+# DC-AC-7 lỗi: Số dòng chảy không đo đượckhông đo được: data_flow_snapshot thiếu cửa sổ 7dThử lại
+▶ DC-AC-7 bốn trạng thái
+  ✔ DC-AC-7 bốn trạng thái — tươi, cũ, vắng, lỗi theo computed_at (242.45025ms)
+✔ DC-AC-7 bốn trạng thái (242.545083ms)
+# DC-AC-8 bậc trên lưới {"B0 · Có lời khai":2,"B1 · Tin":4}
+# DC-AC-8 hồ sơ cloud: true
+# DC-AC-9 sync-pii: code thật 0 · cấy bảng vào FILL 1 · not ok 4 - FILL không chứa data_flow_snapshot (DF1 — số tổng hợp chỉ ở máy thu, lên cloud qua khối dataFlow của push-ops-facts)
+# DC-AC-9 leakGate: 3 dòng → data_flow_snapshot=3 · 0 dòng → 0 · vắng → 0
+▶ DC-AC-8 tin mới nhất trên cloud
+  ✔ DC-AC-8 tin mới nhất trên cloud — sale_offers cloud, bậc levelOf, «Bài gốc chỉ xem ở máy thu» (79.3145ms)
+✔ DC-AC-8 tin mới nhất trên cloud (79.434209ms)
+▶ DC-AC-9 lịch, FILL, leak gate
+  ✔ DC-AC-9 lịch, FILL, leak gate — 600 trước push-ops-facts, bảng chỉ ở máy thu (234.234125ms)
+✔ DC-AC-9 lịch, FILL, leak gate (234.295167ms)
+# DC-AC-10 chiều đỏ dời days[0]: cloud ≠ máy thu: days
+▶ DC-AC-10 một định nghĩa
+  ✔ DC-AC-10 một định nghĩa — nhánh máy thu = nhánh cloud ở ba cửa sổ (44.580709ms)
+✔ DC-AC-10 một định nghĩa (44.699459ms)
+✔ PL37-AC-5 sáu tin: đúng dòng toà, phân khu như bảng viết tay; không tin nào hai dòng toà; tin không gì không dòng nào (302.913625ms)
+✔ PL37-AC-5 đối chứng đỏ: bản sao offerFacts nối cả block_raw lẫn nguyên văn ra hai dòng toà (3.93ms)
+✔ PL37-AC-8 nhãn từ hằng dùng chung, CONTEXT.md có thuật ngữ, HTML không mang tên nguồn (26.098542ms)
+✔ PL37-AC-6 không bảng gắn VT1: tin có block_raw như trước hàng (dòng VT0) (7.988625ms)
+✔ PL37-AC-6 có bảng gắn VT1: tin gắn hiện tên Danh bạ nhãn trơn, không dòng «theo tin đăng»; tin chưa gắn như AC-5 (33.5815ms)
+✔ PL37-AC-7 cloud chưa có hai cột: Trang tin đọc được, Thông số như VT0, không lỗi cột (28.31475ms)
+▶ DF-AC-1 bảo toàn
+  ✔ DF-AC-1 bảo toàn — ma trận bốn bộ số viết trước (14.385542ms)
+  ✔ DF-AC-1 chiều đỏ — cạnh Bài nhận → Đọc được mang số của Bài nhận (0.3405ms)
+✔ DF-AC-1 bảo toàn (105.990417ms)
+▶ DF-AC-2 số chặng theo nguồn
+  ✔ DF-AC-2 số chặng theo nguồn — lược đồ tạm, Toàn kho và 7 ngày (22.717333ms)
+  ✔ DF-AC-2 chiều đỏ — bỏ điều kiện bài thử (1.655708ms)
+  ✔ DF-AC-2 S06 min — tin S06 nhiều hơn quảng cáo (87.894417ms)
+✔ DF-AC-2 số chặng theo nguồn (112.476583ms)
+▶ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại
+  ✔ DND-AC-3 600 thật — received giữ 6, testRejected lên 5 (66.387458ms)
+  ✔ DND-AC-3 chiều đỏ — 600 bỏ vế nội dung khỏi IS_TEST (70.834083ms)
+✔ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại (137.418959ms)
+▶ DF-AC-3 SQL khớp levelOf
+  ✔ DF-AC-3 SQL khớp levelOf — ma trận ô thiếu trên lược đồ tạm (64.174291ms)
+# DF-AC-3 DB thật {"S06":{"sql":146723,"ts":146723},"S03":{"sql":3486,"ts":3486},"S05":{"sql":5,"ts":5}}
+  ✔ DF-AC-3 DB thật — đủ trường lõi theo nguồn = levelOf (181.238208ms)
+✔ DF-AC-3 SQL khớp levelOf (245.6155ms)
+▶ DF-AC-5 nút thắt
+  ✔ DF-AC-5 nút thắt — ma trận chín hàng (1.488958ms)
+  ✔ DF-AC-5 chiều đỏ — đổi thứ tự luật (phường trước đọc) (0.166ms)
+✔ DF-AC-5 nút thắt (1.721042ms)
+▶ DF-AC-6 bộ lọc và hồ sơ tin
+  ✔ DF-AC-6 bộ lọc — 6 tin × 8 câu lọc (309.622625ms)
+  ✔ DF-AC-6 chiều đỏ — bộ lọc bỏ đảo is_none_of (0.214958ms)
+  ✔ DF-AC-6 hàng bảng — bậc và x/5 trường lõi (169.589583ms)
+  ✔ DF-AC-6 hồ sơ tin — điều kiện lên bậc kế (74.605709ms)
+  ✔ DF-AC-6 bấm nút tiêu đề — hồ sơ mở và ở lại (371.771583ms)
+✔ DF-AC-6 bộ lọc và hồ sơ tin (926.110541ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+▶ DF-AC-8 trống
+  ✔ DF-AC-8 trống — đường ống, bảng tin, lưới (309.183959ms)
+✔ DF-AC-8 trống (309.330333ms)
+ℹ tests 56
+ℹ suites 30
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53891.703083
+__EXIT_LUOT_2=0
+== nhật ký Postgres từ 2026-12-03T03:22:12Z (grep deadlock|40P01)
+so-dong-deadlock=0

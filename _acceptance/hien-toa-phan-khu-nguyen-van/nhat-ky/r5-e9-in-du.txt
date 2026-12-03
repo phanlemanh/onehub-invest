@@ -1,0 +1,8 @@
+bat-dau 2026-12-03T03:18:56Z tai { 5.40 10.26 11.80 }
+điền: toà 1375 · phân khu 458 · luật hỏng (bỏ giá-trị-trong-trích) toà ≥ 1480
+sale: tổng hiện 2119 · trước 1537 · sau 1837 · gắn còn nhãn 0 · gắn giữ theo tin (Danh bạ chưa tên) 200
+rent_lt: tổng hiện 758 · trước 306 · sau 522 · gắn còn nhãn 0 · gắn giữ theo tin (Danh bạ chưa tên) 54
+TỔNG trước 1843 · sau 2359 (+516) · toà đọc bài +270 · phân khu +93 · tên Danh bạ +153 · không hiện 7272 · lệch 0
+đối chứng dương «còn nhãn»: bắt toà 1222 (sót 0) · phân khu 347 (sót 0) · đạt
+mẫu 40/40 đạt · dải ngưỡng: ITERATE (500–999) · đối chứng đỏ lệch (đúng)
+__EXIT=0 196s

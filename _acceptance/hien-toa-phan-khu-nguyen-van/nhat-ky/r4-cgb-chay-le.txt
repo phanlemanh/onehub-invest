@@ -1,0 +1,26 @@
+✔ CGT-AC-1 hàng bảng đúng dữ liệu của chính căn đó, thứ tự dealsSql, căn cần xác minh cuối (1732.1675ms)
+✔ CGT-AC-2 đủ cột ở đâu, gọi ai, tin; mỗi giá trị đúng dòng nhãn ở sheet và trang (588.958875ms)
+✔ CGT-AC-3 13 dòng media ra 12 ảnh qua khoá, chữ bài đủ, không URL gốc (463.70125ms)
+✔ CGT-AC-4 bảy mức qua dealsSql thật, ba ngưỡng một nguồn, số chứng minh theo thước (483.384917ms)
+✔ CGT-AC-4 căn ngoài khoảng ngưỡng: câu chứng minh đúng, không dấu trừ ghép số âm (386.236834ms)
+✔ CGT-AC-5 ma trận bảy trường: một nhãn trong thân, hàng «Thiếu 1», tab Còn thiếu; căn đủ thuộc Đủ để gọi (582.224583ms)
+✔ CGT-AC-6 ma trận vai qua page thật bảng, sheet hai tab và trang (914.310209ms)
+✔ CGT-AC-7 mã lạ, căn rời danh sách, trạng thái trống và lỗi (452.870875ms)
+✔ CGT-AC-7 mất bảng media khi còn stg_zalo_posts: căn vẫn hiện, coi như bản cloud (192.491125ms)
+✔ CGT-AC-7 lỗi đọc source_registry ra khối lỗi, không thành căn thiếu (167.120041ms)
+✔ CGT-AC-7 lược đồ cloud từ CLOUD_ALLOW: ma trận vai, không ảnh, không lộ (505.050459ms)
+✔ CGT-AC-11 mỗi căn một tab, lọc đúng tập, J K theo thứ tự đang thấy, ?can= mở đúng căn (960.813709ms)
+✔ CGT-AC-12 căn cùng tiêu chí: ma trận lọc, biên, chênh, hàng đầu, nới (63.257375ms)
+✔ CGB-AC-1 chữ giữ chỗ không hiện như tên, tên trong bài gốc thế chỗ, Na và tên thật giữ nguyên (1234.707625ms)
+✔ CGB-AC-1 tên trong bài gốc qua bộ che tên nguồn; trên cloud chữ giữ chỗ không hiện (250.381625ms)
+✔ CGB-AC-1 trên cloud đủ ma trận tên qua hàng, sheet và trang (801.405709ms)
+✔ CGB-AC-2 lý do rời danh sách đúng nghĩa với căn đắt hơn thước (301.354458ms)
+✔ CGB-AC-3 crumb về danh sách không quay lại chính trang, trên cả 33 căn (9489.01175ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20438.494792

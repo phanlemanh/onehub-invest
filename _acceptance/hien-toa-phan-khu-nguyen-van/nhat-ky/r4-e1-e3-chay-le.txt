@@ -1,0 +1,19 @@
+✔ PL37-AC-1 ma trận 32 ô: chỉ ô chu_bai·true·trong-bai·trong-trich đạt (0.547291ms)
+✔ PL37-AC-1 trích khác khoảng trắng, xuống dòng, dạng Unicode vẫn đạt; giá trị rỗng không đạt (0.079167ms)
+✔ PL37-AC-1 đối chứng đỏ: bỏ điều kiện giá-trị-trong-trích thì ô cấy lệch bị bắt (0.054375ms)
+✔ PL37-AC-2 gộp nhiều bài: cùng toà một giá trị, hai toà NULL, bài trượt không ảnh hưởng (0.404333ms)
+✔ PL37-AC-2 phân khu: cùng giá trị, hai giá trị, một trượt (0.091792ms)
+✔ PL37-AC-2 đối chứng đỏ: lấy bài đầu thay vì NULL khi mâu thuẫn bị bắt (0.050958ms)
+✔ PL37-AC-1 ma trận 64 ô qua bên ghi thật: chỉ ô chu_bai·trich_ok·trong-bai·trong-trich đạt, cho toà và phân khu (28102.941209ms)
+✔ PL37-AC-1 đối chứng đỏ: ô cấy có câu trích thật mà giá trị khác câu trích không được điền (1557.107125ms)
+✔ PL37-AC-2 tin hai bài: cùng toà một giá trị, hai toà NULL, một bài trượt không ảnh hưởng (2131.1945ms)
+✔ PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và chưa gắn được điền; không bảng gắn, phát biểu, block_raw, so giá nào đổi (121247.492916ms)
+✔ PL37-AC-3 đối chứng đỏ: bản sao điền cả tin đã gắn bị bắt (908.304583ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154597.7885

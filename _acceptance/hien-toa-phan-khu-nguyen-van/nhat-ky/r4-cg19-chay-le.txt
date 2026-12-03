@@ -1,0 +1,114 @@
+✖ CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược đồ không chỉ mục, giống cloud) (77.068083ms)
+✖ CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu (0.261292ms)
+✖ CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin (0.069333ms)
+✖ CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước (0.020084ms)
+✖ CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ (0.0425ms)
+✖ CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận (0.026292ms)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2427 offers P1
+không chấm: chua-ro-loai=311 thieu-thuoc-cung-loai=261
+sellers (view): 13886 người bán
+loại tin phi lý: 13 tin {"phong-qua-nho":3,"thieu-dien-tich":5,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: Thảo Vương — 3 tin, gap giữa 99.7%, đa kênh=false
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+danh-ba-nguoi: +1 người · +1 bí danh · nghỉ 0 sdt_bam · +1 vai · rút 0 · gộp 0 · công tắc gộp tắt (chờ 581) · nhiều–nhiều (SĐT nhiều người gửi/người gửi nhiều SĐT) S03=32/35 S05=1/0 · không định danh S03=6 · thẻ Người +0 mới, 0 đóng, 0 gộp theo thẻ
+lien-lac-nguoi: +0 liên lạc (0) · rút 0 số chung · số chung 120 · người gửi chưa có Người 247
+lien-lac-ho-so: +0 hồ sơ chat · rút 0 đổi username, 0 bỏ username · giữ 0 · không khớp Người 0 · không rõ 0 · không username 0 · không tìm thấy 0 · sai khuôn 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+SD-AC-6 số thật 671, số suy có số tin 91, số suy null 28
+✔ SD-AC-6 chip Căn giá tốt có số tin người bán (72168.424792ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72525.088541
+
+✖ failing tests:
+
+test at tests/deals-cloud-tai-cham.test.tsx:2:9647
+✖ CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược đồ không chỉ mục, giống cloud) (77.068083ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/deals-cloud-tai-cham.test.tsx:4:472
+✖ CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu (0.261292ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/deals-cloud-tai-cham.test.tsx:4:1129
+✖ CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin (0.069333ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/deals-cloud-tai-cham.test.tsx:4:2720
+✖ CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước (0.020084ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/deals-cloud-tai-cham.test.tsx:5:1805
+✖ CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ (0.0425ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/deals-cloud-tai-cham.test.tsx:5:3942
+✖ CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận (0.026292ms)
+  AssertionError [ERR_ASSERTION]: cụm không dựng từ migration của nhánh: thiếu offer_inferred_price_range
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-pl37/app/tests/deals-cloud-tai-cham.test.tsx:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1409:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
