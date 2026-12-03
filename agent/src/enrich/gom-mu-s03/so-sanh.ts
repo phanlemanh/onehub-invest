@@ -20,9 +20,9 @@ export function soSanh(mau: Mau, kq: readonly KetQuaNguoi[]): SoSanh {
     r.nhom.forEach((g, i) => g.forEach((ma) => nhomCua.set(ma, i)));
     const ban = [...nhomCua.keys()].filter((ma) => r.loai[ma] === "mot_can").map((ma) => theoMa.get(ma)!).filter(Boolean)
       .sort((x, y) => (x.ma < y.ma ? -1 : 1));
-    const tinCua = (b: BanChu) => b.offer_ids[0];
+    // Một bản chữ có thể nằm trong nhiều tin: kể vào mọi tin của nó; hai bản «luật gộp» khi chung ít nhất một tin.
     const theoTin = new Map<string, BanChu[]>();
-    for (const b of ban) theoTin.set(tinCua(b), [...(theoTin.get(tinCua(b)) ?? []), b]);
+    for (const b of ban) for (const t of b.offer_ids) theoTin.set(t, [...(theoTin.get(t) ?? []), b]);
     for (const ds of theoTin.values()) {
       if (ds.length < 2) continue;
       gopN++;
@@ -32,9 +32,9 @@ export function soSanh(mau: Mau, kq: readonly KetQuaNguoi[]): SoSanh {
     for (let i = 0; i < ban.length; i++) {
       for (let j = i + 1; j < ban.length; j++) {
         const a = ban[i], b = ban[j];
-        const luat = tinCua(a) === tinCua(b), model = nhomCua.get(a.ma) === nhomCua.get(b.ma);
+        const luat = a.offer_ids.some((t) => b.offer_ids.includes(t)), model = nhomCua.get(a.ma) === nhomCua.get(b.ma);
         if (luat === model) continue;
-        if (model) { tinNoi.add(tinCua(a)); tinNoi.add(tinCua(b)); }
+        if (model) for (const t of [...a.offer_ids, ...b.offer_ids]) tinNoi.add(t);
         lech.push({ a, b, phia: luat ? "luat-gop-model-tach" : "model-gop-luat-tach", bai_tin: Math.max(a.bai_tin_max, b.bai_tin_max) });
       }
     }

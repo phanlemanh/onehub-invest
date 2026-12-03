@@ -60,12 +60,34 @@ export function kiemDauRa(raw: string, ma: readonly string[]): { nhom: string[][
   return { nhom, loai };
 }
 
-/** Tiền đã chi của tuần: token của mọi lời gom-mu-s03 mang trace tuần đó × giá model đang chọn. */
-export async function tienTuanDaChi(q: Q, tuan: string, g: Gia): Promise<number> {
-  const { rows: [r] } = await q.query(
-    `SELECT coalesce(sum(input_tokens), 0)::float8 AS vao, coalesce(sum(output_tokens), 0)::float8 AS ra
-       FROM ai_calls WHERE viec = $1 AND trace = $2`, [VIEC, traceTuan(tuan)]);
-  return tienLoi(Number(r.vao), Number(r.ra), g);
+/** Lời lỗi không báo token vẫn có thể bị tính tiền: tính mức cao nhất của một lời (30 bản chữ × 3.000 ký tự, đầu ra kịch trần).
+ * Đường anthropic tự gửi lại tối đa hai lần trong một lời, nên nhân ba. */
+export const tienMatToken = (model: string, g: Gia): number =>
+  (model.startsWith("anthropic:") ? 3 : 1) * tienLoi((HUONG_DAN.length + 30 * 3000) / 3.2, MAX_TOKEN_RA, g);
+
+/** Giá của từng model trong bảng chọn, tra theo tên model ghi ở ai_calls; model lạ → giá cao nhất bảng (không tính thiếu). */
+export function bangGia(c: CauHinh): (model: string) => Gia {
+  const m = new Map<string, Gia>();
+  let cao: Gia = { vao: 0, ra: 0 };
+  for (const x of Object.values(c.model)) {
+    const g = { vao: x.gia_vao, ra: x.gia_ra };
+    cao = { vao: Math.max(cao.vao, g.vao), ra: Math.max(cao.ra, g.ra) };
+    if (!(MODEL_DUYET as readonly string[]).includes(x.gateway)) continue;
+    for (const d of dsDuong(x.duong)) m.set(modelSo(x.gateway, d), g);
+  }
+  return (model) => m.get(model) ?? cao;
+}
+
+/** Tiền đã chi của tuần: token từng model × giá model đó, cộng lời không có token ở mức cao nhất của một lời. */
+export async function tienTuanDaChi(q: Q, tuan: string, giaCua: (model: string) => Gia): Promise<number> {
+  const { rows } = await q.query(
+    `SELECT model, coalesce(sum(input_tokens), 0)::float8 AS vao, coalesce(sum(output_tokens), 0)::float8 AS ra,
+            (count(*) FILTER (WHERE input_tokens IS NULL OR output_tokens IS NULL))::int AS mat
+       FROM ai_calls WHERE viec = $1 AND trace = $2 GROUP BY model`, [VIEC, traceTuan(tuan)]);
+  return rows.reduce((s: number, r) => {
+    const g = giaCua(String(r.model));
+    return s + tienLoi(Number(r.vao), Number(r.ra), g) + Number(r.mat) * tienMatToken(String(r.model), g);
+  }, 0);
 }
 
 async function goiMot(o: { n: NhomGoi; duong: Duong; ban: BanChu[]; taoModel?: TaoModel; taoAnthropic?: TaoAnthropic }): Promise<{ text: string; vao: number | null; ra: number | null }> {
@@ -118,10 +140,12 @@ export async function gomMu(o: {
     }
     const ra = r ? kiemDauRa(r.text, ds.map((b) => b.ma)) : null;
     if (r && !ra) loi = "json-hong";
-    const tien = tienLoi(r?.vao ?? null, r?.ra ?? null, o.n.gia);
+    const ten = modelSo(o.n.gateway, duong[0]);
+    const matToken = r?.vao == null || r?.ra == null;
+    const tien = tienLoi(r?.vao ?? null, r?.ra ?? null, o.n.gia) + (matToken ? tienMatToken(ten, o.n.gia) : 0);
     usd += tien;
     await o.recordCall({
-      viec: VIEC, model: modelSo(o.n.gateway, duong[0]), inputTokens: r?.vao ?? null, outputTokens: r?.ra ?? null,
+      viec: VIEC, model: ten, inputTokens: r?.vao ?? null, outputTokens: r?.ra ?? null,
       latencyMs: Date.now() - t0, ok: loi === null, loi, trace: traceTuan(o.mau.tuan), khach: "pipeline",
     });
     kq.push({ nguoi, ok: !!ra, nhom: ra?.nhom ?? [], loai: ra?.loai ?? {}, vao: r?.vao ?? null, ra: r?.ra ?? null, usd: tien });

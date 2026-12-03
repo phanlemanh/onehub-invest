@@ -27,7 +27,7 @@ export async function tuanDaCo(q: Q, tuan: string): Promise<boolean> {
 }
 
 export async function ghiTuan(q: Q, o: {
-  tuan: string; so: SoSanh; the: CapLech[]; model: string; soLoi: number; usd: number; lapTuan: boolean; mau: Record<string, unknown>;
+  tuan: string; so: SoSanh; the: CapLech[]; model: string; soLoi: number; usd: number; lapTuan: boolean; tranThe: number; mau: Record<string, unknown>;
 }): Promise<{ dong: number; the: number }> {
   if (o.lapTuan) await q.query(`DELETE FROM dq_check_results WHERE check_name = $1 AND detail::jsonb ->> 'tuan' = $2`, [CHECK, o.tuan]);
   const chung = { tuan: o.tuan, model: o.model, so_loi: o.soLoi, usd: Number(o.usd.toFixed(6)), so_the: o.the.length, mau: o.mau };
@@ -35,8 +35,12 @@ export async function ghiTuan(q: Q, o: {
     await q.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES (clock_timestamp(), $1, $2, 'pass', $3)`,
       [CHECK, entity, JSON.stringify({ ...chung, k: x.k, n: x.n, ti_le: x.n ? x.k / x.n : null, thap: x.thap, cao: x.cao })]);
   }
+  // Trần thẻ tính cho cả tuần: thẻ của lượt trước (--lap-tuan giữ lại) trừ vào trần.
+  const { rows: [co] } = await q.query(`SELECT count(*)::int AS n FROM review_queue WHERE item_type = 'data_quality' AND item_id LIKE $1`, [`gom:${o.tuan}:%`]);
+  const con = o.tranThe - Number(co.n);
   let the = 0;
   for (const c of o.the) {
+    if (the >= con) break;
     const ev: GomEvidence = { tuan: o.tuan, phia: c.phia, a: evBan(c.a), b: evBan(c.b) };
     const tieuDe = c.phia === "luat-gop-model-tach" ? "Gom tin S03: luật gộp, model tách" : "Gom tin S03: model gộp, luật tách";
     const { rowCount } = await q.query(

@@ -7,7 +7,7 @@ import { ghiAiCallQua } from "../doc-gop-s03/chay.js";
 import type { TaoAnthropic, TaoModel } from "../doc-gop-s03/doc.js";
 import type { Q } from "../doc-gop-s03/the.js";
 import { ghiTuan, tuanDaCo } from "./ghi.js";
-import { gomMu, nhomGoi, tienTuanDaChi, uocLoi } from "./gom.js";
+import { bangGia, gomMu, nhomGoi, tienTuanDaChi, uocLoi } from "./gom.js";
 import { docBaiTuan, layMau } from "./mau.js";
 import { chonThe, soSanh } from "./so-sanh.js";
 import { tuanTruoc } from "./thuan.js";
@@ -36,7 +36,7 @@ export async function chayTuan(o: CoTuan): Promise<{ ma: 0 | 1 | 3 | 6; dong: st
       return { ma: 0, dong: [`thu ${tuan}: ${mau.ban.length} bản chữ · ${JSON.stringify(mau.tang)} · loại ${JSON.stringify(mau.loai)} · ước ${uoc.toFixed(4)} USD`] };
     }
     const tran = o.tranTuanUsd ?? TRAN_TUAN_MAC_DINH;
-    const daChi = await tienTuanDaChi(o.q, tuan, n.gia);
+    const daChi = await tienTuanDaChi(o.q, tuan, bangGia(cau));
     const g = await gomMu({
       mau, n, tuLui: cau.tu_lui === true, tranTuanUsd: tran, daChi, recordCall: o.recordCall ?? ghiAiCallQua(o.q),
       taoModel: o.taoModel, taoAnthropic: o.taoAnthropic, env: o.env,
@@ -45,7 +45,7 @@ export async function chayTuan(o: CoTuan): Promise<{ ma: 0 | 1 | 3 | 6; dong: st
     const so = soSanh(mau, g.kq);
     const the = chonThe(so.lech, TRAN_THE);
     const w = await ghiTuan(o.q, {
-      tuan, so, the, model: modelSo(n.gateway, n.duong[0]), soLoi: g.kq.length, usd: g.usd, lapTuan: !!o.lapTuan, mau: tomMau,
+      tuan, so, the, model: modelSo(n.gateway, n.duong[0]), soLoi: g.kq.length, usd: g.usd, lapTuan: !!o.lapTuan, tranThe: TRAN_THE, mau: tomMau,
     });
     const pct = (x: { k: number; n: number }) => (x.n ? `${Math.round((100 * x.k) / x.n)}%` : "—");
     return {

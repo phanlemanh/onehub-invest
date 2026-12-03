@@ -36,11 +36,20 @@ export function tiLeNen(gop: readonly Nhan[], tach: readonly Nhan[]): { gopNham:
   return { gopNham: khoang(demNhan(gop).khac, gop.length), tachNham: khoang(demNhan(tach).cung, tach.length) };
 }
 
-const SDT_RE = /(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){7,9}/g;
-const URL_RE = /https?:\/\/\S+/g;
+const TACH = "[\\s.,\\-/()•·]{0,3}";
+/** SĐT viết liền hay tách (cách, chấm, phẩy, gạch, «/», ngoặc): đầu +84 · 84 viết liền · 0, rồi 8–10 chữ số; không cắt giữa dãy số. */
+const SDT_RE = new RegExp(`(?<!\\d)(?:\\+84(?:${TACH}\\d){8,10}|84\\d{9}|0(?:${TACH}\\d){8,10})(?!\\d)`, "g");
+/** Chín chữ số liền thiếu số 0 đầu («973034567»); tròn nghìn là giá, không phải SĐT. */
+const SDT_THIEU_0 = /(?<![\d.,])[35789]\d{8}(?!\d)/g;
+const URL_RE = /(?:https?:\/\/|www\.)\S+/gi;
+const NHOM_NGHIN = /^\d{3}(?:[.,]\d{3})+/;
+const NGAY = /^\d{1,2}\/\d{1,2}\/\d{4}/;
 
-/** Che SĐT (khuôn của audit 09/11) và URL trước khi chữ bài vào thẻ. */
-export const cheSdt = (chu: string): string => chu.replace(URL_RE, "[URL]").replace(SDT_RE, "[SĐT]");
+/** Che SĐT và URL trước khi chữ bài vào thẻ; giữ giá tiền («10.500.000.000») và ngày («02/12/2026»). */
+export const cheSdt = (chu: string): string =>
+  chu.replace(URL_RE, "[URL]")
+    .replace(SDT_RE, (m, i: number, t: string) => (NGAY.test(m) || (/\d[.,]$/.test(t.slice(0, i)) && NHOM_NGHIN.test(m)) ? m : "[SĐT]"))
+    .replace(SDT_THIEU_0, (m) => (m.endsWith("000") ? m : "[SĐT]"));
 
 /** Tuần ISO (giờ VN) của một mốc thời gian, dạng 2026-W49. */
 export function tuanIso(t: Date): string {

@@ -71,3 +71,41 @@ test("E10 bộ đọc chạy câu thật trên DB thử: bản mới nhất mỗ
     await c.end()
   }
 })
+
+test("E10 bộ đọc ném lỗi → vùng hiện Alert và nút «Thử lại», trang khác vẫn còn; trang thật bọc khối bằng RegionError", async () => {
+  const { JSDOM } = await import("jsdom")
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3460/ops/quality" })
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true })
+  Object.defineProperty(globalThis, "navigator", { value: dom.window.navigator, configurable: true })
+  const React = await import("react")
+  Object.assign(globalThis, { React })
+  const { createRoot } = await import("react-dom/client")
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+  const { RegionError } = await import("../src/components/states/region-error")
+  const router = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
+  const loiDoc = await loadGomMu({ query: async () => { throw new Error("đọc hỏng") } }).then(() => null, (e: Error) => e)
+  assert.ok(loiDoc, "bộ đọc phải ném lỗi lên, không nuốt thành trạng thái trống")
+  const Khoi = ({ hong }: { hong: boolean }) => { if (hong) throw loiDoc; return <GomMu data={[]} /> }
+  const im = console.error
+  console.error = () => {}
+  const ve = async (hong: boolean) => {
+    document.body.innerHTML = "<div id=root></div>"
+    const root = createRoot(document.getElementById("root")!)
+    await React.act(async () => root.render(
+      <AppRouterContext.Provider value={router as never}><p>phần khác</p><RegionError what="thước gom tuần"><Khoi hong={hong} /></RegionError></AppRouterContext.Provider>))
+    const t = document.body.textContent ?? "", alert = document.querySelectorAll("[role=alert]").length
+    await React.act(async () => root.unmount())
+    return { t, alert }
+  }
+  try {
+    const hong = await ve(true)
+    assert.ok(hong.alert >= 1 && hong.t.includes("Thử lại") && hong.t.includes("phần khác"), hong.t)
+    const lanh = await ve(false)
+    assert.ok(!lanh.t.includes("Thử lại"), "đối chứng: khối lành không có nút Thử lại")
+  } finally {
+    console.error = im
+  }
+  const { readFileSync } = await import("node:fs")
+  const trang = readFileSync(new URL("../src/app/ops/quality/page.tsx", import.meta.url), "utf8")
+  assert.match(trang, /<RegionError what="thước gom tuần">\s*<Suspense fallback={<GomMuSkeleton \/>}>\s*<GomMuKhoi \/>/)
+})

@@ -61,6 +61,17 @@ describe("thuan — wilson, đếm nhãn, che SĐT, tuần ISO", () => {
     assert.match(cheSdt(ma[3]), /\[URL\]/);
   });
 
+  test("cheSdt: cách viết SĐT thường gặp thì che, giá và ngày thì giữ", () => {
+    const che = ["(097)3034567", "0973/034/567", "0973 - 034 - 567", "0973..034..567", "973034567", "(+84) 912 345 678", "+84 (0)912345678", "0912,345,678", "84912345678"];
+    const giu = ["giá 10.500.000.000", "gia 4.084.500.000", "5.000.000.000", "30.000.000.000", "3.000.000.000\n50m2", "950000000", "02/12/2026 10:30", "84 3.500.000.000"];
+    assert.deepEqual([che.length, giu.length], [9, 8]);
+    for (const s of che) {
+      assert.match(cheSdt(s), /\[SĐT\]/, `để lọt: ${s}`);
+      assert.ok(!/\d{3}/.test(cheSdt(s)), `còn số: ${s} → ${cheSdt(s)}`);
+    }
+    for (const s of giu) assert.equal(cheSdt(s), s, `che nhầm: ${s}`);
+  });
+
   test("tuanIso theo giờ VN và khungTuan bao đúng bảy ngày", () => {
     assert.equal(tuanIso(new Date("2026-12-01T17:30:00Z")), "2026-W49"); // 00:30 thứ Tư 02/12 VN
     assert.equal(tuanIso(new Date("2026-11-29T16:59:00Z")), "2026-W48"); // 23:59 CN 29/11 VN
@@ -179,15 +190,18 @@ describe("mau — mẫu tuần phân tầng, tái lập (AC-2, E2)", async () =>
     const theo = new Map<string, number>();
     for (const b of m.ban) theo.set(b.sender_id, (theo.get(b.sender_id) ?? 0) + 1);
     for (const [s, n] of theo) assert.ok(n <= 30, `${CA[1]}: ${s} có ${n}`);
-    if (theo.has("nang0")) assert.equal(theo.get("nang0"), 30, CA[1]);
+    const du = layMau(tapBai(), "2026-W49", { moiTang: 99 }); // mọi người vào mẫu: hai ca dưới không phụ thuộc lượt rút
+    const cua = (s: string) => du.ban.filter((b) => b.sender_id === s);
+    assert.equal(cua("nang0").length, 30, CA[1]);
     // ca 3, 4, 5
     assert.equal(m.loai.thieu_sender, 1, CA[2]);
     assert.equal(m.loai.bai_thu, 1, CA[3]);
     assert.equal(m.loai.khong_tin, 1, CA[4]);
     assert.ok(!m.ban.some((b) => b.chu.includes("không tin") || b.chu.includes("bài thử")), CA[4]);
     // ca 6
-    const v1 = m.ban.filter((b) => b.sender_id === "vua1" && b.chu === chuanHoa("vua1 căn 0 2pn 10tr"));
-    if (theo.has("vua1")) assert.equal(v1.length <= 1, true, CA[5]);
+    assert.equal(cua("vua1").length, 12, CA[5]);
+    const v1 = cua("vua1").filter((b) => b.chu === "vua1 căn 0 2pn 10tr");
+    assert.deepEqual(v1.map((b) => [b.so_lan, b.post_ids.length]), [[2, 2]], CA[5]);
     assert.equal(chuanHoa("VUA1 căn 0  2PN 10tr https://x.example/a"), "vua1 căn 0 2pn 10tr", CA[5]);
     // mã giả không lộ sender
     assert.ok(m.ban.every((b) => /^N\d{2}-\d{2}$/.test(b.ma)));
@@ -208,7 +222,7 @@ describe("mau — mẫu tuần phân tầng, tái lập (AC-2, E2)", async () =>
 
 describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3, E4)", async () => {
   const { MockLanguageModelV4 } = await import("ai/test");
-  const { gomMu, nhomGoi, kiemDauRa, DONG_CHAM_TRAN, VIEC, uocLoi } = await import("../src/enrich/gom-mu-s03/gom.js");
+  const { bangGia, gomMu, nhomGoi, kiemDauRa, DONG_CHAM_TRAN, tienMatToken, tienTuanDaChi, VIEC, uocLoi } = await import("../src/enrich/gom-mu-s03/gom.js");
   type Mau = import("../src/enrich/gom-mu-s03/mau.js").Mau;
   type BanChu = import("../src/enrich/gom-mu-s03/mau.js").BanChu;
   type AiCallRecord = import("../src/runtime/ai-call-log.js").AiCallRecord;
@@ -217,11 +231,12 @@ describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3,
     phien_ban: 1 as const, mac_dinh: "haiku", o: {},
     model: { haiku: { gateway: "anthropic/claude-haiku-5.5", gia_vao: 0.1, gia_ra: 0.5 }, la: { gateway: "openai/gpt-9", gia_vao: 1, gia_ra: 1 } },
   };
-  const SENDER_THAT = "7354009768210001", OFFER = "offer_abc123def4567890", NHOM_THAT = "Hội cho thuê Ocean Park";
+  const SENDER_THAT = "7354009768210001", OFFER = "offer_abc123def4567890", NHOM_THAT = "Hội cho thuê Ocean Park", KHOA_LUAT = "rent_lt|s1.03|sender:7354009768210001";
+  const CAM = [OFFER, SENDER_THAT, NHOM_THAT, "zalo-N011", KHOA_LUAT];
   const ban = (nguoi: string, i: number, chu: string): BanChu => ({
     ma: `${nguoi}-${String(i).padStart(2, "0")}`, nguoi, sender_id: SENDER_THAT + nguoi, chu, so_lan: 3,
-    dau: new Date("2026-11-30T03:00:00Z"), cuoi: new Date("2026-12-01T03:00:00Z"), post_ids: [`zalo-${nguoi}${i}`], offer_ids: [OFFER], bai_tin_max: 4,
-  });
+    dau: new Date("2026-11-30T03:00:00Z"), cuoi: new Date("2026-12-01T03:00:00Z"), post_ids: [`zalo-${nguoi}${i}`], offer_ids: [OFFER], bai_tin_max: 4, nhom_that: NHOM_THAT, khoa_luat: KHOA_LUAT,
+  } as BanChu);
   const mau = (soNguoi: number): Mau => ({
     tuan: "2026-W49", tang: { nang: { nguoi: 0, chon: 0 }, vua: { nguoi: 0, chon: 0 }, nhe: { nguoi: 0, chon: 0 } },
     loai: { thieu_sender: 0, bai_thu: 0, khong_tin: 0 },
@@ -252,15 +267,20 @@ describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3,
     const r = await gomMu({ mau: m, n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi) });
     assert.equal(r.ma, 0, r.dong.join());
     assert.equal(ghi.length, 1);
-    for (const cam of [OFFER, SENDER_THAT, NHOM_THAT, "zalo-N011", "|sender:", "rent_lt|"]) assert.ok(!ghi[0].includes(cam), `lọt vào yêu cầu: ${cam}`);
+    for (const cam of CAM) {
+      assert.ok(JSON.stringify(m.ban).includes(cam), `fixture không mang giá trị cấm ${cam} — phép dò rỗng`);
+      assert.ok(!ghi[0].includes(cam), `lọt vào yêu cầu: ${cam}`);
+    }
     assert.ok(ghi[0].includes("N01-01") && ghi[0].includes("s1.03 2pn 9tr5"));
   });
 
-  test("chiều đỏ: tiêm offer_id vào chữ thì phép dò «mù» bắt được", async () => {
-    const ghi: string[] = [], s = so();
-    const m = mau(1); m.ban[0] = { ...m.ban[0], chu: `${m.ban[0].chu} ${OFFER}` };
-    await gomMu({ mau: m, n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi) });
-    assert.ok(ghi[0].includes(OFFER), "phép dò không phân biệt được yêu cầu có mã tin");
+  test("chiều đỏ: tiêm từng giá trị cấm vào chữ thì phép dò «mù» bắt được", async () => {
+    for (const cam of CAM) {
+      const ghi: string[] = [], s = so();
+      const m = mau(1); m.ban[0] = { ...m.ban[0], chu: `${m.ban[0].chu} ${cam}` };
+      await gomMu({ mau: m, n: nhomGoi(CAU), tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: modelGia(ghi) });
+      assert.ok(ghi[0].includes(cam), `phép dò không phân biệt được yêu cầu có ${cam}`);
+    }
   });
 
   test("model ngoài ba model duyệt bị từ chối trước lời gọi đầu", () => {
@@ -318,6 +338,20 @@ describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3,
       assert.equal(ghi.length, 1, CA_TRAN[2]);
     }
   });
+
+  test("lời lỗi không có token tính tiền mức cao nhất, cả trong lượt lẫn khi đọc lại sổ", async () => {
+    const n = nhomGoi(CAU), s = so();
+    const nem = () => new MockLanguageModelV4({ modelId: "x", doGenerate: async () => { throw new Error("hết giờ"); } } as never) as never;
+    const r = await gomMu({ mau: mau(2), n, tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: nem });
+    assert.equal(r.ma, 1);
+    const mot = tienMatToken(s.r[0].model, n.gia);
+    assert.ok(mot > 0 && Math.abs(r.usd - 2 * mot) < 1e-12, "LOI MAT TOKEN TINH 0");
+    assert.equal(tienMatToken("anthropic:x", n.gia), 3 * tienMatToken("gateway:x", n.gia), "đường anthropic tự gửi lại hai lần");
+    // Sổ giả theo model: mỗi model nhân giá của chính nó, model lạ lấy giá cao nhất bảng.
+    const ten = s.r[0].model;
+    const q = { query: async () => ({ rows: [{ model: ten, vao: 1e6, ra: 0, mat: 2 }, { model: "gateway:la", vao: 1e6, ra: 0, mat: 0 }] }) } as never;
+    assert.ok(Math.abs((await tienTuanDaChi(q, "2026-W49", bangGia(CAU))) - (0.1 + 2 * mot + 1)) < 1e-9);
+  });
 });
 
 describe("so-sanh — luật so model, chọn thẻ (AC-5, E5)", async () => {
@@ -348,6 +382,13 @@ describe("so-sanh — luật so model, chọn thẻ (AC-5, E5)", async () => {
       assert.deepEqual([r.tachNham.k, r.tachNham.n], c.tach, `${c.ten}: tách nhầm`);
       assert.deepEqual(r.lech.map((x) => x.phia), c.lech, `${c.ten}: phía lệch`);
     }
+  });
+  test("bản chữ thuộc nhiều tin: chung một tin là luật gộp, không thành «luật tách»", () => {
+    const a = { ...b("N01-01", "o1"), offer_ids: ["o1", "o2"] }, x = b("N01-02", "o2");
+    const g = soSanh(mau([a, x]), [kq("N01", [["N01-01", "N01-02"]])]);
+    assert.deepEqual([g.gopNham.k, g.gopNham.n, g.tachNham.k, g.tachNham.n, g.lech.length], [0, 1, 0, 2, 0]);
+    const t = soSanh(mau([a, x]), [kq("N01", [["N01-01"], ["N01-02"]])]);
+    assert.deepEqual([t.gopNham.k, t.gopNham.n, t.lech.map((y) => y.phia)], [1, 1, ["luat-gop-model-tach"]]);
   });
   test("lời hỏng không vào số", () => {
     const r = soSanh(mau(CA[1].ban), [{ ...kq("N01", CA[1].nhom), ok: false }]);

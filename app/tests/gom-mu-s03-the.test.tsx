@@ -3,13 +3,14 @@
 // audit. Ca jsdom chạy cả khi thiếu DATABASE_URL.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { JSDOM } from "jsdom"
 import pg from "pg"
 
 const DB = process.env.DATABASE_URL
-const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua lệnh executor gt4_app (cụm DB dùng một lần)" }
+// E8 chèn dòng và gỡ ràng buộc: chỉ chạy trên cụm dùng một lần của executor gt4_app, không chạm DB chung hay DB của bộ khác.
+const cumRieng = { skip: /\/oneinvest_suite_gt4_app(\?|$)/.test(DB ?? "") ? false : "chỉ chạy trên cụm oneinvest_suite_gt4_app (--chay-trong)" }
 const SDT = /(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){7,9}/
 
 const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3460/ops/review" })
@@ -98,7 +99,31 @@ test("E12 thẻ data_quality khác mã vẫn là «chưa có giao diện»", asy
 // ---------- E8: route decide trên DB thử ----------
 const BANG = ["sale_offer_records", "stg_zalo_posts", "silver_labels", "properties", "property_candidates", "enrichment_proposals"]
 
-test("E8 quyết thẻ gom: ba trạng thái chỉ đổi thẻ và audit, không bảng dữ liệu nào đổi", coDb, async () => {
+const TEP_TIEM = join(import.meta.dirname, `.gt4-tiem-${process.pid}.ts`)
+const CHEN_NHAN = "INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, listing_intent, json_ok, run_id) VALUES ('S03', 'gt4-x', 'h', 'm', 'v', 'offer', true,"
+const yeuCau = (id: number, cookie: string, status: string) => new Request(`http://localhost:3460/api/v1/ops/review/${id}/decide`, {
+  method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ status, reason: "gt4 thử" }),
+})
+/** Một dòng ở mỗi bảng được băm (cụm dùng một lần nên không dọn). */
+async function napDong(c: pg.Client) {
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('gt4_s', 'hanoi', 'zalo-agent', '{}') ON CONFLICT DO NOTHING`)
+  await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, group_name, posted_at, text) VALUES ('gt4-a0', 'gt4_s', 'n', now(), 'chữ')`)
+  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, n_reposts, post_ids, source) VALUES ('offer_gt4_o1', 'rent_lt', now(), now(), 1, '{gt4-a0}', 'S03')`)
+  await c.query(CHEN_NHAN.replace("'gt4-x'", "'gt4-a0'") + " 'gt4-nen')")
+  for (const b of ["properties", "property_candidates", "enrichment_proposals"]) await napMotDong(c, b)
+}
+/** Chèn một dòng tối thiểu: chỉ cột NOT NULL không mặc định, giá trị theo kiểu; khoá ngoại và CHECK tắt trong phiên chèn. */
+async function napMotDong(c: pg.Client, bang: string) {
+  const { rows } = await c.query(
+    `SELECT column_name AS cot, data_type AS kieu FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = $1 AND is_nullable = 'NO' AND column_default IS NULL AND is_identity = 'NO'`, [bang])
+  const mau = (k: string) => k === "ARRAY" ? "'{}'" : k.startsWith("json") ? "'{}'" : k.startsWith("timestamp") || k === "date" ? "now()" : k === "boolean" ? "false" : /int|numeric|double|real/.test(k) ? "1" : "'gt4'"
+  const { rows: ck } = await c.query(`SELECT conname FROM pg_constraint WHERE conrelid = $1::regclass AND contype IN ('c', 'f')`, [bang])
+  for (const x of ck) await c.query(`ALTER TABLE ${bang} DROP CONSTRAINT "${x.conname}"`)
+  await c.query(rows.length ? `INSERT INTO ${bang} (${rows.map((r) => `"${r.cot}"`).join(", ")}) VALUES (${rows.map((r) => mau(r.kieu)).join(", ")})` : `INSERT INTO ${bang} DEFAULT VALUES`)
+}
+
+test("E8 quyết thẻ gom: ba trạng thái chỉ đổi thẻ và audit, không bảng dữ liệu nào đổi", cumRieng, async () => {
   const { taoNguoi } = await import("./helpers/phien-thu")
   const c = new pg.Client({ connectionString: DB })
   await c.connect()
@@ -106,6 +131,9 @@ test("E8 quyết thẻ gom: ba trạng thái chỉ đổi thẻ và audit, khôn
   const ids: number[] = []
   try {
     const { cookie } = await taoNguoi(c, "ops")
+    // Mỗi bảng phải có dòng, nếu không câu UPDATE, DELETE của route không đổi băm.
+    await napDong(c)
+    for (const b of BANG) assert.ok(Number((await c.query(`SELECT count(*)::int n FROM ${b}`)).rows[0].n) > 0, `bảng ${b} rỗng — phép băm không thấy UPDATE, DELETE`)
     const mod = await import("../src/app/api/v1/ops/review/[id]/decide/route")
     const truoc = Object.fromEntries(await Promise.all(BANG.map(async (b) => [b, await bam(b)])))
     for (const [i, [, status]] of NUT.entries()) {
@@ -123,11 +151,24 @@ test("E8 quyết thẻ gom: ba trạng thái chỉ đổi thẻ và audit, khôn
       assert.ok(a.n >= 1, `${status}: thiếu dòng audit`)
     }
     for (const b of BANG) assert.equal(await bam(b), truoc[b], `BANG BI GHI ${b}`)
-    // Đối chứng dương cùng fixture: một câu ghi vào silver_labels thì phép băm đổi.
-    await c.query(`INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, json_ok, run_id) VALUES ('S03', 'gt4-x', 'h', 'm', 'v', true, 'gt4-doi-chung')`)
-    assert.notEqual(await bam("silver_labels"), truoc.silver_labels, "phép băm không bắt được câu ghi vào silver_labels")
+    // Chiều đỏ cùng fixture: bản sao route tiêm một INSERT silver_labels khi approved → phép băm bắt được.
+    const goc = readFileSync(join(import.meta.dirname, "../src/app/api/v1/ops/review/[id]/decide/route.ts"), "utf8")
+    const tiem = goc.replace('    await client.query("BEGIN");', `    await client.query("BEGIN");\n    if (status === "approved") await client.query("${CHEN_NHAN} 'gt4-tiem')");`)
+    assert.notEqual(tiem, goc, "khuôn tiêm không khớp route")
+    writeFileSync(TEP_TIEM, tiem)
+    const modTiem = (await import(TEP_TIEM)) as typeof mod
+    const { rows: [rt] } = await c.query(`INSERT INTO review_queue (item_type, item_id, title, evidence) VALUES ('data_quality', 'gom:2001-W10:gt4-t|gt4-u', 'gt4', $1) RETURNING id`, [JSON.stringify(EV)])
+    ids.push(Number(rt.id))
+    assert.equal((await modTiem.POST(yeuCau(rt.id, cookie, "approved"), { params: Promise.resolve({ id: String(rt.id) }) })).status, 200)
+    assert.notEqual(await bam("silver_labels"), truoc.silver_labels, "BANG BI GHI silver_labels không bị phép băm bắt")
+    // Thẻ entity_match vẫn đòi chạm đúng một ứng viên.
+    const { rows: [em] } = await c.query(`INSERT INTO review_queue (item_type, item_id, title, evidence) VALUES ('entity_match', 'pair:900000001|900000002', 'gt4', '{}') RETURNING id`)
+    ids.push(Number(em.id))
+    const rEm = await mod.POST(yeuCau(em.id, cookie, "approved"), { params: Promise.resolve({ id: String(em.id) }) })
+    assert.equal(rEm.status, 422)
+    assert.equal((await c.query(`SELECT status FROM review_queue WHERE id = $1`, [em.id])).rows[0].status, "pending")
   } finally {
-    await c.query(`DELETE FROM silver_labels WHERE run_id = 'gt4-doi-chung'`).catch(() => {})
+    rmSync(TEP_TIEM, { force: true })
     if (ids.length) await c.query(`DELETE FROM review_queue WHERE id = ANY($1)`, [ids]).catch(() => {})
     await c.end()
   }

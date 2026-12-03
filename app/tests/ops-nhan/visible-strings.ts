@@ -141,6 +141,8 @@ export const SCAN_FILES = [
   "src/components/ops/raw-label.tsx",
   "src/components/ops/review-card.tsx",
   "src/components/ops/review-card-nguoi.tsx",
+  "src/components/ops/quality/gom-mu.tsx",
+  "src/components/ops/review-card-gom.tsx",
   "src/components/ops/review-content.tsx",
   "src/components/ops/review-photos.tsx",
   "src/components/ops/review/review-badges.tsx",
