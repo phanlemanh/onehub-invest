@@ -30,7 +30,7 @@ khung đổi đúng ở 06:59:59/07:00:00 và 21:59:59/22:00:00 giờ VN dù má
 ### AC-2 — Đỏ ban ngày không tự xanh lúc 22:00
 Given lúc 22:00 gần nhất tuổi đã từ 1.800 giây trở lên và từ đó chưa có bản thu mới,
 When xét trong đêm, trước khi tuổi đủ 3 giờ, kể cả sau 0 giờ,
-Then vẫn `dut`; có bản thu mới (dù sau 22:00) thì `song`; tuổi lúc 22:00 là 1.799 giây thì không giữ đỏ; lúc 07:00 luật ban ngày áp ngay.
+Then vẫn `dut`; có bản thu mới (dù sau 22:00) thì `song`; tuổi lúc 22:00 là 1.799 giây thì không giữ đỏ, 1.800 giây thì giữ; `status` là `dut` khi và chỉ khi tuổi ≥ `thresholdSeconds` của chính mục đó; lúc 07:00 luật ban ngày áp ngay.
 
 ### AC-3 — Cùng kết luận với L6(a) của làn thu
 Given cùng một mốc giờ và cùng một cây thư mục,
@@ -41,8 +41,8 @@ bằng nhau ở mọi ô của ma trận; không sửa scripts/lib/s03-song.sh h
 ### AC-4 — check-freshness in một dòng, SLO không đổi
 Given một DB và một thư mục bản thu,
 When chạy `check-freshness` ở ba trạng thái,
-Then `song`: một dòng ra stdout; `dut`: một dòng ra stderr, thoát 1, có trong tin WEBHOOK; `khong-do-duoc`: một dòng thông báo, mã thoát do các hàng
-SLO quyết. Ở cả ba, mảng `--json` và kết luận 72 giờ của S03 giống hệt lượt không có nhịp sống; `--json` ở stdout vẫn đọc được bằng JSON.parse.
+Then `dut` thoát 1 và có trong tin WEBHOOK (Hỏi-2). Ở cả ba trạng thái, mảng `--json` và kết luận 72 giờ của S03 giống hệt lượt không có nhịp sống. Chế độ chữ: `song` và `khong-do-duoc` ra stdout, `dut` ra stderr. Chế độ `--json`: cả ba ra stderr, stdout giống từng byte
+lượt không có nhịp sống. Mã thoát: `dut` là 1; hai trạng thái kia theo hàng SLO. Mỗi ô đúng một dòng nhịp.
 
 ### AC-5 — Không đo được thì không bao giờ là «sống»
 Given thư mục bản thu không có, không đọc được, hay không có bản thu S03 nào,
@@ -52,7 +52,7 @@ Then trạng thái là `khong-do-duoc` kèm lý do; khối facts có `error` và
 ### AC-6 — Facts mang khối `liveness`, bên đọc nhận được
 Given bản tin do bên ghi thật dựng (không gửi lên cloud),
 When đọc bằng `readOpsFacts` của app,
-Then khối `liveness` có `measured_at`, một mục `code` là `S03` với trạng thái, tuổi, ngưỡng, khung giờ, giờ bản thu; bên đọc trả đúng từng giá trị;
+Then khối `liveness` có `measured_at`, một mục `code` là `S03` với trạng thái, tuổi, ngưỡng, cờ giữ đỏ, khung giờ, giờ bản thu; bên đọc trả đúng từng giá trị;
 khối cũ quá 45 phút thì trạng thái khối là `stale`.
 
 ### AC-7 — Không lộ tầng A
@@ -93,5 +93,8 @@ Số trong ngoặc đếm từ thư mục bản thu thật 30 ngày trên máy t
 
 ## Notes
 
-- Nhịp sống `dut` làm `check-freshness` thoát 1, và luật giữ đỏ qua 22:00, là hai lựa chọn máy thêm ngoài câu giao; sổ quyết định.
+- **Hỏi-1** (ngoài câu giao) — kênh đã đỏ ban ngày có giữ đỏ qua 22:00 không? Khuyên: giữ. Bỏ: kênh đứt 20:00 đỏ 20:30, tự xanh 22:00–23:00, đỏ lại; AC-2 rút.
+- **Hỏi-2** (ngoài câu giao) — kênh đứt có làm `check-freshness` thoát 1 và vào WEBHOOK không? Khuyên: có. Bỏ: chỉ in dòng, mã thoát như cũ; AC-4 và E4 sửa.
+  Bên gọi hiện có trong kho: người và skill ops-check chạy tay; không lịch launchd nào gọi; `bao-cao-ngay` dùng `readFreshness`, không dùng mã thoát.
+- «Một định nghĩa» ở ngưỡng đọc là: hai bản được máy đo là bằng nhau (AC-3), vì s03-song.sh thuộc làn thu, câu giao cấm sửa. Dùng chung một tệp là việc sau.
 - Chung push-ops-facts.mjs với VH8: không chạy song song.
