@@ -15,7 +15,9 @@ after(() => donBo(c));
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 120_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
 const PHUT = 60_000;
-const thu = (id, phut) => c.query("UPDATE stg_chotot_ads SET captured_at = now() - make_interval(mins => $2) WHERE list_id = $1", [id, phut]);
+const thu = (id, phut) => { snap([String(id)], phut); return c.query("UPDATE stg_chotot_ads SET captured_at = now() - make_interval(mins => $2) WHERE list_id = $1", [id, phut]); };
+const THU_DU = (dk) => c.query(`UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du', captured_at = now() - interval '5 minutes' WHERE ${dk}`);
+const snapDu = () => c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl38-du', 'hcmc', 'chotot', '{"coverage":{"notes":["hcmc"]}}') ON CONFLICT DO NOTHING`);
 const dong = (phutTruoc, d) => JSON.stringify({ luc: new Date(Date.now() - phutTruoc * PHUT).toISOString(), ...d });
 const tep = () => join(mkdtempSync(join(tmpdir(), "pl38-so-")), "so.jsonl");
 let goc;
@@ -78,10 +80,33 @@ async function gieoKet() {
   await tin(c, 2); await thu(2, 14);          // chưa quá 15 phút
   await tin(c, 3, { gia: 0 }); await thu(3, 60);
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl38-du', 'hcmc', 'chotot', '{"coverage":{"notes":["hcmc"]}}')`);
-  await tin(c, 5); await thu(5, 60);
-  await c.query("UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du' WHERE list_id = 5"); // lượt quét đủ
+  await tin(c, 5); await c.query("UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du', captured_at = now() - interval '60 minutes' WHERE list_id = 5"); // chỉ lượt quét đủ thấy
   return so;
 }
+/** Tin đuôi thu 290′ trước, chưa thành tin, lượt thu đủ 5′ trước đã ghi đè snapshot_id và captured_at của stg. */
+async function ketBiGhiDe() {
+  const so = await mau();
+  await tin(c, 7); await thu(7, 290); await snapDu(); await THU_DU("list_id = 7");
+  return [...so, DAY(180)];
+}
+t("PL38-AC-10 tin kẹt bị lượt thu đủ ghi đè dấu thu vẫn là tin kẹt", async () => {
+  await nen();
+  doi(cli(await ketBiGhiDe()), 1, /chưa thành tin: 1 /, /^không đạt: 1 tin kẹt quá 15′$/m);
+});
+t("PL38-AC-10 tin kẹt thu trước mốc, thu lại sau mốc: vẫn kẹt, giờ thu là lần đầu", async () => {
+  await nen();
+  const so = await mau();
+  await tin(c, 8); await thu(8, 400); snap(["8"], 5);
+  doi(cli(so), 1, /^không đạt: 1 tin kẹt quá 15′$/m);
+});
+t("PL38-AC-10 snapshot mang source lạ thì lệnh hỏng, không thoát 0", async () => {
+  await nen();
+  const so = await mau();
+  const [x] = readdirSync(join(goc, "snapshots/hcmc"));
+  const f = join(goc, "snapshots/hcmc", x, "manifest.json");
+  writeFileSync(f, readFileSync(f, "utf8").replace('"chotot-ads"', '"khac"'));
+  doi(cli(so), 4, /lệnh hỏng:.*manifest\.source lạ/s);
+});
 t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
   await nen();
   doi(cli(await gieoKet()), 1, /chưa thành tin: 1 \(nền 859\)/, /^không đạt: 1 tin kẹt quá 15′$/m);
@@ -174,7 +199,8 @@ t("PL38-AC-10 phiên chỉ đọc", async () => {
 // [tên, thay, gieo, bản thật: mã + câu, bản sao: mã + câu]. Bản sao phải SAI đúng kiểu đã cấy, không phải hỏng (thoát 4).
 const votMot = async () => { const s = await mau(); await vot(1); return [...s, DAY(180)]; };
 const DO = [
-  ["bỏ mốc 15 phút của tin kẹt", [["AND s.captured_at < now() - interval '${PHUT_KET} minutes'", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
+  ["đếm kẹt theo dấu thu của stg (lỗi vòng 2)", [["s.list_id = ANY($1::bigint[])", "s.list_id = ANY($1::bigint[]) AND s.captured_at < now() - interval '15 minutes'"]], ketBiGhiDe, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
+  ["bỏ mốc 15 phút của tin kẹt", [[".filter(([, ms]) => bayGio - ms > PHUT_KET * 60_000)", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
   ["bỏ tin vớt khỏi mẫu", [[".filter((x) => x.ms >= duoi.get(x.id))", ".filter((x) => !x.vot && x.ms >= duoi.get(x.id))"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
   ["không chặn theo tin vớt", [["if (votTre > 0)", "if (false)"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
   ["lấy trung vị thay p90", [["const p90 = pc(0.9);", "const p90 = pc(0.5);"]], () => mau({ tre: [40, ...LECH, 40, 40] }), [1, /p90 40\.0′ vượt trần/], [0, /p90 3\.0′/]],

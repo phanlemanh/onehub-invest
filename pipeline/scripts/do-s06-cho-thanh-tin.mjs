@@ -1,8 +1,8 @@
 // do-s06-cho-thanh-tin.mjs — PL38 AC-10: tin của lượt thu đuôi S06 đã thu quá 15 phút mà chưa thành tin, và thu → thành tin.
 // Chỉ đọc DB và nhật ký lượt (transform-chotot.mjs `soLuot`). Chạy: node pipeline/scripts/do-s06-cho-thanh-tin.mjs [--tu <mốc, ISO>]
 // Mốc bắt đầu: --tu; không có thì lượt nhỏ đầu tiên trong nhật ký.
-// Mẫu: tin có mặt trong một snapshot thu đuôi trên đĩa (THU_DUOI_S06_GOC) thu từ mốc, nay đã là tin. Không dựa snapshot_id của stg: lượt thu
-// đủ ghi đè nó. Giờ thành tin: dòng lượt nhỏ của nhật ký; tin không có tên ở đó là tin lượt đầy đủ VỚT, lấy giờ phát biểu đầu tiên.
+// Kẹt và mẫu đều theo giờ thu ĐẦU TIÊN trong các snapshot thu đuôi trên đĩa (THU_DUOI_S06_GOC); không dựa snapshot_id, captured_at của stg:
+// lượt thu đủ ghi đè cả hai. Kẹt: mọi tin đuôi, không theo mốc. Mẫu: tin gặp lần đầu từ mốc, nay đã là tin. Giờ thành tin: dòng lượt nhỏ của nhật ký; tin không có tên ở đó là tin lượt đầy đủ VỚT, lấy giờ phát biểu đầu tiên.
 // Thoát 0 đạt · 1 không đạt (nói rõ vì sao) · 3 chưa đủ mẫu · 2 gọi sai · 4 lệnh hỏng.
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -18,10 +18,9 @@ export const PHUT_KET = 15;
 export const GIO_CACH = 1;
 
 export const SQL_KET = `
-  SELECT count(*)::int AS n FROM stg_chotot_ads s JOIN airbnb_snapshots a USING (snapshot_id)
-   WHERE a.manifest -> 'coverage' -> 'notes' ->> 0 LIKE 'thu-duoi %'
+  SELECT count(*)::int AS n FROM stg_chotot_ads s
+   WHERE s.list_id = ANY($1::bigint[])
      AND s.price > 0 AND s.size_m2 > 0 AND s.ad_type IN ('s', 'u')
-     AND s.captured_at < now() - interval '${PHUT_KET} minutes'
      AND NOT EXISTS (SELECT 1 FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = s.list_id::text)`;
 
 /** Đọc nhật ký lượt; dòng hỏng thì bỏ. Tệp vắng → rỗng. */
@@ -33,15 +32,17 @@ export function docSoLuot(tep = soLuot()) {
 }
 
 export const gocThuDuoi = () => process.env.THU_DUOI_S06_GOC ?? fileURLToPath(new URL("../../state/thu-duoi-s06", import.meta.url));
-/** Tin của các snapshot thu đuôi thu từ `tuMs`: list_id → giờ thu đầu tiên. Snapshot hỏng thì ném (không đo trên mẫu thiếu). */
-export async function docThuDuoi(tuMs, goc = gocThuDuoi()) {
+/** Tin của mọi snapshot thu đuôi: list_id → giờ thu đầu tiên. Snapshot hỏng thì ném (không đo trên mẫu thiếu). */
+export async function docThuDuoi(goc = gocThuDuoi()) {
   const ra = new Map();
   const muc = join(goc, "snapshots");
   if (!existsSync(muc)) return ra;
   for (const vung of readdirSync(muc)) for (const ten of readdirSync(join(muc, vung)).filter((n) => n.includes("__chotot-ads__")).sort()) {
     const dir = join(muc, vung, ten);
-    const ms = Date.parse(JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")).finishedAt);
-    if (!(ms >= tuMs)) continue;
+    const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+    if (m.source !== "chotot-ads") throw new Error(`manifest.source lạ: ${dir}`); // readSnapshot thoát 0 ở nhánh này, lệnh đo sẽ trông như đạt
+    const ms = Date.parse(m.finishedAt);
+    if (Number.isNaN(ms)) throw new Error(`manifest thiếu finishedAt: ${dir}`);
     const { items } = await readSnapshot(dir);
     for (const it of items) {
       const id = String(it.payload.list_id);
@@ -59,12 +60,14 @@ export async function docThuDuoi(tuMs, goc = gocThuDuoi()) {
 export async function do_(client, { tu = null, so = docSoLuot(), goc = gocThuDuoi(), bayGio = Date.now() } = {}) {
   await client.query("BEGIN READ ONLY");
   try {
-    const ket = (await client.query(SQL_KET)).rows[0].n;
+    const thuDau = await docThuDuoi(goc);
+    const quaHan = [...thuDau].filter(([, ms]) => bayGio - ms > PHUT_KET * 60_000).map(([id]) => id);
+    const ket = (await client.query(SQL_KET, [quaHan])).rows[0].n;
     const nho = so.filter((d) => d.loai === "nho");
     const moc = tu ?? (nho.length ? new Date(Math.min(...nho.map((d) => d.ms))) : null);
     const gioThanh = new Map();
     for (const d of nho) for (const id of d.list_ids ?? []) if (!gioThanh.has(String(id))) gioThanh.set(String(id), d.ms);
-    const duoi = moc ? await docThuDuoi(moc.getTime(), goc) : new Map();
+    const duoi = new Map(moc ? [...thuDau].filter(([, ms]) => ms >= moc.getTime()) : []);
     const { rows } = duoi.size ? await client.query(`
       SELECT r.originating_system_key AS id, (SELECT min(f.created_at) FROM field_assertions f WHERE f.subject_key = 'S06:' || r.originating_system_key) AS dau
         FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = ANY($1::text[])`, [[...duoi.keys()]]) : { rows: [] };
