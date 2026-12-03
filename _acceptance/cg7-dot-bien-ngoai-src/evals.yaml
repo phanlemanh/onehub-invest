@@ -1,0 +1,26 @@
+schema_version: 1
+slug: cg7-dot-bien-ngoai-src
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.cg7b_khong_ghi_src
+    long_running: 5
+    paths: [app/tests/can-gia-tot-invest.test.tsx, _acceptance/cg7-dot-bien-ngoai-src/probes/**]
+    expected: "In «bản hiện tại: test exit 0 · đường lạ không ẩn dưới app/src, app/tests: 0» (đường ẩn của test khác chạy song song không tính) và «đối chứng d8cd6079d: đường lạ N, trong đó cg7-mut-* M» với M ≥ 1; exit 0 chỉ khi cả hai đúng. Đối chứng đỏ nằm trong cùng lệnh: bản test trước sửa phải bị bắt, không thì thông điệp «đối chứng … không bị bắt»; thiếu commit đối chứng thì thông điệp riêng «không có commit đối chứng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.cg7_app
+    paths: [app/tests/can-gia-tot-invest.test.tsx]
+    expected: "22 ca, 22 pass, 0 fail; các ca «đột biến» xanh nghĩa là bản sao áp được (assert notEqual) và làm ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [app/tests/**, app/src/**]
+    expected: "Bộ test app xanh, gồm compare-saved và can-gia-tot-invest (hồi quy; chiều đỏ ở E1)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
