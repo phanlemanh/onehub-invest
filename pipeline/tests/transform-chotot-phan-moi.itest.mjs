@@ -4,10 +4,10 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import * as T from "../transform-chotot.mjs";
-import { banSao, chup, gieoNen, im, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { banSao, chup, donBo, gieoNen, im, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-after(async () => { await c?.end(); });
+after(() => donBo(c));
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
 

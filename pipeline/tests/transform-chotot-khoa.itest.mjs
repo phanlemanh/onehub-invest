@@ -6,10 +6,10 @@ import { spawn } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { KHOA_S06 } from "../transform-chotot.mjs";
-import { chup, gieoNen, moClient, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { chup, donBo, gieoNen, moClient, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-after(async () => { await c?.end(); });
+after(() => donBo(c));
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
 

@@ -7,13 +7,13 @@ import { unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as T from "../transform-chotot.mjs";
-import { chup, gieoNen, im, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { chup, donBo, gieoNen, im, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 const git = (...a) => execFileSync("git", ["-C", PIPE, ...a], { encoding: "utf8" });
 /** PL38_GOC: sha gốc; vắng thì cha của commit đầu tiên thêm KHOA_S06 (còn đúng sau khi gộp main). */
 const goc = () => process.env.PL38_GOC ?? `${git("log", "--reverse", "--format=%H", "-S", "export const KHOA_S06", "--", "transform-chotot.mjs").split("\n")[0]}^`;
 let c;
-after(async () => { await c?.end(); });
+after(() => donBo(c));
 
 /** Nạp ba tệp của bản gốc dưới tên khác, đổi import trỏ sang nhau. */
 async function banGoc() {

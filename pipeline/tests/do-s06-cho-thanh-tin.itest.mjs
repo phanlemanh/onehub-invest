@@ -2,10 +2,10 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { do_, MAU_IT_NHAT } from "../scripts/do-s06-cho-thanh-tin.mjs";
-import { banSao, gieoNen, tin, TRONG_CUM } from "./pl38-gieo.mjs";
+import { banSao, donBo, gieoNen, tin, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-after(async () => { await c?.end(); });
+after(() => donBo(c));
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 120_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
 const TU = new Date(Date.now() - 6 * 3_600_000);

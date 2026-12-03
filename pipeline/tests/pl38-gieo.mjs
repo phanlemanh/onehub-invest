@@ -1,4 +1,5 @@
 // pl38-gieo.mjs — mồi chung của bài kiểm PL38 (s06-duoi-toi-invest-trong-nhip). Số điện thoại, tên đường, tên nguồn đều bịa.
+import { spawnSync } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,25 +17,55 @@ export async function moClient() {
   return c;
 }
 
-const URL_MAU = process.env.DATABASE_URL; // DB của cụm, dựng từ migration; không ai nối vào, chỉ làm khuôn
-const urlDb = (ten) => { const u = new URL(URL_MAU); u.pathname = `/${ten}`; return u.toString(); };
-let demDb = 0;
-let dbTruoc = null;
-/** Một DB mới tinh chép từ khuôn cho mỗi ca: field_assertions chỉ thêm (trigger 045), không dọn bảng được. Đặt DATABASE_URL về DB ấy. */
-async function dbMoi(cu) {
-  assert.ok(TRONG_CUM, "chỉ chạy dưới db/db-thu.sh … --chay-trong");
-  await cu?.end().catch(() => {});
+const URL_LUOT = process.env.DATABASE_URL; // DB của lượt; bộ kiểm này không nối vào nó và không chép từ nó
+const urlDb = (ten) => { const u = new URL(URL_LUOT); u.pathname = `/${ten}`; return u.toString(); };
+async function quanTri(fn) {
   const sys = new pg.Client({ connectionString: urlDb("postgres") });
   await sys.connect();
-  try {
-    if (dbTruoc) await sys.query(`DROP DATABASE IF EXISTS ${dbTruoc} WITH (FORCE)`);
-    dbTruoc = `pl38_${process.pid}_${++demDb}`;
-    await sys.query(`CREATE DATABASE ${dbTruoc} TEMPLATE "${new URL(URL_MAU).pathname.slice(1)}"`);
-  } finally {
-    await sys.end();
-  }
-  process.env.DATABASE_URL = urlDb(dbTruoc);
+  try { return await fn(sys); } finally { await sys.end(); }
+}
+let khuon = null;
+/**
+ * Khuôn riêng của bộ: DB mới dựng từ migration bằng ci-db-init (như DB của lượt), rồi khoá kết nối. Không chép từ DB của lượt:
+ * lượt 03/12 trên M5 có một kết nối khác nằm sẵn ở đó (chưa biết của ai), CREATE DATABASE … TEMPLATE từ chối.
+ */
+async function dungKhuon() {
+  if (khuon) return;
+  const ten = `oneinvest_suite_pl38_khuon_${process.pid}`;
+  await quanTri(async (sys) => {
+    await sys.query(`DROP DATABASE IF EXISTS ${ten}`);
+    await sys.query(`CREATE DATABASE ${ten} TEMPLATE template0`);
+  });
+  khuon = ten;
+  const r = spawnSync(process.execPath, [join(PIPE, "../scripts/ci-db-init.mjs")], { env: { ...process.env, DATABASE_URL: urlDb(ten) }, encoding: "utf8" });
+  assert.equal(r.status, 0, `dựng khuôn từ migration lỗi: ${(r.stdout + r.stderr).slice(-600)}`);
+  await quanTri((sys) => sys.query(`ALTER DATABASE ${ten} ALLOW_CONNECTIONS false`));
+}
+let demDb = 0;
+let dbCa = null;
+/** Một DB mới tinh chép từ khuôn cho mỗi ca (field_assertions chỉ thêm, trigger 045: không dọn bảng được). Đặt DATABASE_URL về DB ấy. */
+async function dbMoi(cu) {
+  assert.ok(TRONG_CUM, "chỉ chạy dưới db/db-thu.sh … --chay-trong");
+  await dungKhuon();
+  await cu?.end().catch(() => {});
+  const moi = `oneinvest_suite_pl38_${process.pid}_${++demDb}`;
+  await quanTri(async (sys) => {
+    if (dbCa) await sys.query(`DROP DATABASE IF EXISTS ${dbCa} WITH (FORCE)`); // DB của ca trước, chỉ bộ này dùng
+    dbCa = null;
+    await sys.query(`CREATE DATABASE ${moi} TEMPLATE ${khuon}`);
+    dbCa = moi;
+  });
+  process.env.DATABASE_URL = urlDb(moi);
   return moClient();
+}
+/** Cuối bộ: đóng kết nối của ca cuối, xoá DB ca cuối và khuôn. */
+export async function donBo(c) {
+  await c?.end().catch(() => {});
+  if (!TRONG_CUM || !khuon) return;
+  await quanTri(async (sys) => {
+    if (dbCa) await sys.query(`DROP DATABASE IF EXISTS ${dbCa} WITH (FORCE)`);
+    await sys.query(`DROP DATABASE IF EXISTS ${khuon}`);
+  });
 }
 
 /** Nền của một ca trên DB mới: thị trường, một phường, sổ nguồn giả, cổng cắt chuyển. Đóng `cu`, trả kết nối mới. */
