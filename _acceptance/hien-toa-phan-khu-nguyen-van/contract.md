@@ -5,7 +5,7 @@ slug: hien-toa-phan-khu-nguyen-van
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T08:32:00Z
 design_doc: docs/superpowers/specs/2026-12-02-hien-toa-phan-khu-nguyen-van-design.md
