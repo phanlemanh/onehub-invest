@@ -43,7 +43,8 @@ before(async () => {
   const { rows: [v] } = await admin.query(`SELECT pg_get_viewdef('public.sale_offers'::regclass, true) AS def`);
   await admin.query(`DROP SCHEMA IF EXISTS ${S} CASCADE`);
   await admin.query(`CREATE SCHEMA ${S}`);
-  for (const t of BANG_LIKE) await admin.query(`CREATE TABLE ${S}.${t} (LIKE public.${t} INCLUDING DEFAULTS)`);
+  // areas chép cả khoá chính: gieo trùng mã thì lỗi ngay, không nhân đôi dòng khi nối.
+  for (const t of BANG_LIKE) await admin.query(`CREATE TABLE ${S}.${t} (LIKE public.${t} ${t === "areas" ? "INCLUDING ALL" : "INCLUDING DEFAULTS"})`);
   await admin.query(`CREATE TABLE ${S}.offer_price_rank (LIKE public.offer_price_rank INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
   await admin.query(`CREATE TABLE ${S}.dq_check_results (LIKE public.dq_check_results INCLUDING ALL)`);
   await admin.query(`CREATE TABLE ${S}.data_flow_snapshot (LIKE public.data_flow_snapshot INCLUDING ALL)`);
@@ -106,8 +107,8 @@ async function ghiGanHet() {
     await ghiCan(k, dongCan(canMuon));
   });
 }
-async function khuVuc(them = []) {
-  for (const [id, parent, type, name] of [["vn-hn", null, "market", "Hà Nội"], ["vn-hn-p", "vn-hn", "submarket", "Phường P"], ...them]) {
+async function khuVuc(ds = [["vn-hn", null, "market", "Hà Nội"], ["vn-hn-p", "vn-hn", "submarket", "Phường P"]]) {
+  for (const [id, parent, type, name] of ds) {
     await admin.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, $2, $3, $4, 'VN')`, [id, parent, type, name]);
   }
 }
