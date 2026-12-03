@@ -41,3 +41,21 @@ Bài S03 14 ngày: 141.236. Bài thiếu giá được điền: A1 111, A2 93, B
 | B | 20 | 0 | 0 | 0 |
 
 Nền 10.228 tin. Tối đa 66 tin mới trên toàn kho, chưa đo chung một lượt. Lượt đo không in chữ bài, nên chưa biết đọc sai bao nhiêu.
+
+## Đọc mẫu 03/12 (theo bài, KHÔNG theo 66 tin)
+Lấy một lần trên DB máy thu, 17:14 VN, sha a841c565d, 0,53 giây, READ ONLY, không lỗi. Phiên P3 (máy) đọc, chưa có người đọc lại. A1, A2: tối đa 700 ký tự
+đầu mỗi bài. B: 60 ký tự đầu và đoạn quanh «TTS»; bài nhiều căn đếm bằng mã. Mẫu bỏ trùng chữ, phủ mọi ngày trong kho, kể cả bài
+không thành tin, nên lớn hơn 66.
+| Phần | Bài | Một căn, đọc đúng số viết | Nhiều căn, giá gán nhầm chung |
+|---|---|---|---|
+| A1 «3.5xx» | 34 | 33 | 1 |
+| A2 «9.xx tỷ» | 31 | 30 | 1 |
+| B «TTS: 9,382 tỷ» | 125 | 92 | 33 |
+
+- A2: số sàn thấp hơn giá thật tới gần 1 tỷ. 13 trong 31 bài có sàn từ 5 tỷ trở xuống, nên lệch có thể vượt 16%; «1.x tỷ» có thể lệch
+  gần một nửa giá thật. Sai kiểu này có thể làm tin trông rẻ giả trong xếp «giá tốt».
+- A1: lệch dưới 0,1 tỷ.
+- B: 124 trong 125 bài thuộc một cụm dự án, lặp lại nhiều. Chặn bài có hơn một «TTS:» hay hơn một mã căn thì bỏ được 33 bài sai.
+- A1 + B tối đa 44 tin (24 + 20), chưa trừ phần bị chặn và phần trùng; nền 10.228 tin.
+
+Khuyến nghị: không làm GT10 trọn gói. Nếu làm, chỉ làm A1 và chặn bài nhiều căn.
