@@ -31,3 +31,13 @@ Ai đọc đầu ra: gom tin (khoá có giá), `suyLoai`, `chinhLoaiThueTy`, `ly
 ## Đo lại
 `do-lai-0312.mjs`: một lượt chuẩn và mỗi phần một lượt (bốn lượt), trong BEGIN … ROLLBACK; từ chối DB tên `oneinvest`.
 Đã thử ba hàm trên mười câu mẫu, chưa chạy trên DB nào. Hợp đồng và ngưỡng viết sau khi có số.
+
+## Số đo 03/12 (chấm-2 chạy ở 17e6b7e4a, GS chuyển; bản chép máy thu 12:41Z 02/12)
+Bài S03 14 ngày: 141.236. Bài thiếu giá được điền: A1 111, A2 93, B 87 (có thể trùng nhau).
+| Phần | Tin mới | Tin mất | Đổi giá | Đổi loại |
+|---|---|---|---|---|
+| A1 | 24 | 0 | 0 | 0 |
+| A2 | 22 | 0 | 0 | 0 |
+| B | 20 | 0 | 0 | 0 |
+
+Nền 10.228 tin. Tối đa 66 tin mới trên toàn kho, chưa đo chung một lượt. Lượt đo không in chữ bài, nên chưa biết đọc sai bao nhiêu.
