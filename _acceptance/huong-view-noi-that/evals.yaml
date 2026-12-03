@@ -1,15 +1,15 @@
 schema_version: 1
 feature_slug: huong-view-noi-that
 # Mỗi eval test đọc ca mang tiền tố «HVN-AC-n» của nó trong TAP; ca skip là chưa đạt. Executor khai ở _acceptance/config.yaml
-# (khối hvn_*): hvn_thuan hàm thuần không DB · hvn_db DB của riêng lượt (db-thu.sh, áp mọi migration kể cả 156) · hvn_app
+# (khối hvn_*): hvn_thuan hàm thuần không DB · hvn_db DB của riêng lượt (db-thu.sh, áp mọi migration kể cả 161) · hvn_app
 # route và thanh lọc thật trên lược đồ tạm · hvn_sync ma trận CLOUD_ALLOW không DB · hvn_do bản chép máy thu vào DB của lượt.
 evals:
   - id: E1
     criterion: AC-1
     executor: test
     cmd: config:executors.test.hvn_db
-    paths: [db/migrations/156_*.sql, db/migrations/lui/156_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
-    expected: "exit 0; ca 'HVN-AC-1 áp 156 hai lần: ba trường mở, bốn cột, sale_offers mang bốn cột cuối, băm định nghĩa bằng nhau' ok; 'HVN-AC-1 trigger miền từ chối furnished=full, view=lake,sea, view=river,lake, legal_status lạ — thông điệp nêu trường và giá trị' ok; 'HVN-AC-1 nhận view=lake,river' ok; 'HVN-AC-1 tệp lùi về đúng schema trước 156' ok; không skip"
+    paths: [db/migrations/161_*.sql, db/migrations/lui/161_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    expected: "exit 0; ca 'HVN-AC-1 áp 161 hai lần: ba trường mở, bốn cột, sale_offers mang bốn cột cuối, băm định nghĩa bằng nhau' ok; 'HVN-AC-1 trigger miền từ chối furnished=full, view=lake,sea, view=river,lake, legal_status lạ — thông điệp nêu trường và giá trị' ok; 'HVN-AC-1 nhận view=lake,river' ok; 'HVN-AC-1 tệp lùi về đúng schema trước 161' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -33,7 +33,7 @@ evals:
     executor: test
     cmd: config:executors.test.hvn_db
     layer: backend-effect
-    paths: [pipeline/transform-chotot.mjs, pipeline/transform-zalo.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/156_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    paths: [pipeline/transform-chotot.mjs, pipeline/transform-zalo.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/161_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
     expected: "exit 0; ca 'HVN-AC-4 transform S06 + S03 + phân xử: bốn cột đúng giá trị thắng' ok (payload mẫu rút từ khuôn bên ghi thật, không viết tay); 'HVN-AC-4 nguồn lệch chữ: cột theo trường nguồn, lower_disagree' ok; 'HVN-AC-4 chạy lại không thêm phát biểu' ok; 'HVN-AC-4 chiều đỏ: tắt trigger chiếu cột thì nêu cột furnished trống' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -84,7 +84,7 @@ evals:
     layer: ui-observed
     paths: [app/src/components/ops/deals-grid.tsx, app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, "app/src/app/ops/deals/**"]
     steps:
-      - "Bản chạy: dev server cổng riêng (3462) chạy mã app đúng HEAD của worktree đang chấm trên M5, DATABASE_URL trỏ DB của lượt oneinvest_suite_hvndo mà E9 dựng (bản chép máy thu + 156 + transform + phân xử). Kiểm trước: sale_offers có bốn cột direction_faces, furnished, legal_status, view — thiếu thì E8 BLOCKED (không tính FAIL); ghi tên DB, sha, số cột vào observed. Đăng nhập tài khoản ops thử. Ghi sha và cổng vào observed. KHÔNG tạo hay sửa tệp nào ngoài _acceptance/huong-view-noi-that/evidence/. Trước khi chụp che ảnh tin, tiêu đề, chữ bài, tên người bán, SĐT, email đăng nhập."
+      - "Bản chạy: dev server cổng riêng (3462) chạy mã app đúng HEAD của worktree đang chấm trên M5, DATABASE_URL trỏ DB của lượt oneinvest_suite_hvndo mà E9 dựng (bản chép máy thu + 161 + transform + phân xử). Kiểm trước: sale_offers có bốn cột direction_faces, furnished, legal_status, view — thiếu thì E8 BLOCKED (không tính FAIL); ghi tên DB, sha, số cột vào observed. Đăng nhập tài khoản ops thử. Ghi sha và cổng vào observed. KHÔNG tạo hay sửa tệp nào ngoài _acceptance/huong-view-noi-that/evidence/. Trước khi chụp che ảnh tin, tiêu đề, chữ bài, tên người bán, SĐT, email đăng nhập."
       - "Mở /ops/deals?kind=sale ở 1280 px sáng, chọn Loại hình «Căn hộ» → evidence/E8-step1.png (bốn ô Hướng, View, Nội thất, Pháp lý cạnh Loại hình, mỗi ô có «Có giá trị x / y tin»)"
       - "Chọn Nội thất «Đủ nội thất» → evidence/E8-step2.png (URL có furnished=furnished; dòng «Đang ẩn N tin chưa có nội thất»; số tổng đổi)"
       - "Thêm View «Hồ» → evidence/E8-step3.png (URL có view=lake; mỗi dòng mở ra có view chứa hồ — mở sheet một dòng kiểm; sheet có đủ bốn dòng Hướng, View, Nội thất, Pháp lý, chưa có giá trị thì hiện «chưa có»). Ở bước 2 và 3 ghi vào observed: số cạnh lựa chọn vừa chọn trước khi chọn, và số căn danh sách hiện sau khi chọn (hai số phải bằng nhau); làm thêm một lần ở tab «Đủ để gọi»"
@@ -98,7 +98,7 @@ evals:
     executor: test
     cmd: config:executors.test.hvn_do
     layer: backend-effect
-    paths: [pipeline/scripts/do-phu-dac-diem.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/156_*.sql, app/src/lib/deals.ts, app/tests/deals-dac-diem-that.test.tsx]
+    paths: [pipeline/scripts/do-phu-dac-diem.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/161_*.sql, app/src/lib/deals.ts, app/tests/deals-dac-diem-that.test.tsx]
     expected: "exit 0; dòng 'HVN-AC-9 căn hộ bán S06: nội thất <x>% ≥ 50' và 'pháp lý <y>% ≥ 40' (không có lối chưa đo); bốn dòng 'HVN-AC-9 <trường> <x>% ≥ 20' cho căn hộ bán S06, hai dòng (view, nội thất) cho tin bán S03 — dưới ngưỡng thì lệnh thoát 1; hai dòng 'HVN-AC-9 tin bán S03: hướng|pháp lý <x>% — giới hạn đã biết, không xét ngưỡng' (lối (a) Mạnh 02/12); bảng nguồn × loại × kind với cột 'lệch' toàn 0; ca 'HVN-AC-9 số phủ bộ lọc thật' (tests/deals-dac-diem-that.test.tsx, hàm đếm phủ của deals.ts trên DB của lượt, mọi tổ hợp kind × loại hình) lệch 0; dòng cuối 'DB chung không đổi' (băm field_assertions của oneinvest_may_thu trước/sau bằng nhau); DB của lượt oneinvest_suite_hvndo giữ lại cho E8"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -121,6 +121,6 @@ evals:
     criterion: AC-10
     executor: test
     cmd: config:executors.test.hvn_db
-    paths: [db/migrations/156_*.sql, pipeline/mappings.yaml, pipeline/scripts/huong-view-noi-that.itest.mjs]
-    expected: "exit 0; ca 'HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 156 trên DB của lượt' ok; không skip"
+    paths: [db/migrations/161_*.sql, pipeline/mappings.yaml, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    expected: "exit 0; ca 'HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 161 trên DB của lượt' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
