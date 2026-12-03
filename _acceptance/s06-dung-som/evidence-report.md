@@ -8,7 +8,7 @@ verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 81110883cd3fa22a581b290268f28cfedff79507
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: s06-dung-som

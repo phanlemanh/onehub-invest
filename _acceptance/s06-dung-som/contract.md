@@ -5,7 +5,7 @@ slug: s06-dung-som
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-03T10:20:57Z
 approved_by:
