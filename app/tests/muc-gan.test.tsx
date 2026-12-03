@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 
 import { MucGan, MucGanSkeleton, thamSoMucGan } from "../src/components/ops/quality/muc-gan"
-import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData, NHAN_MUC_GAN } from "../src/lib/do-hang-ngay"
+import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, loaiMucGan, MUC_GAN, type MucGan as MucGanData, NHAN_MUC_GAN, nguonMucGan } from "../src/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "../src/lib/format"
 // Lõi tính số của pipeline: đi đúng bên ghi thật thay vì fixture viết tay.
 import { mucGan, luiNgay } from "../../pipeline/lib/muc-gan.mjs"
@@ -232,9 +232,12 @@ test("DA14-AC-6 một ô tụt ở nhiều mức vẫn đếm một ô, trên Al
   const cb = r.detail.canh_bao as CanhBaoMucGan[]
   assert.ok(cb.length >= 4, `cần một ô tụt ở nhiều mức, thấy ${cb.length}`)
   assert.equal(demOTut(cb), 1)
+  assert.deepEqual(cb.map((x) => x.muc), ["toa", "phan_khu", "du_an", "phuong"], "bốn mức tụt")
   const html = ve({ ...data, gop: r.detail.gop, o: r.detail.o, canh_bao: cb }, "S06")
   const t = chu(html)
   assert.ok(t.includes("1 ô tụt So với trung bình 7 ngày."), t.slice(0, 300))
+  const dongCb = [...JSDOM.fragment(html).querySelectorAll("[data-muc-gan-canh-bao] li")].map((x) => x.textContent!)
+  assert.deepEqual(dongCb.map((x) => x.match(/— (.+) trở xuống/)?.[1]), ["Toà", "Phân khu", "Dự án", "Phường"], "mỗi mức tụt một dòng")
   assert.equal((t.match(/(\d+) ô tụt(?! so)/g) ?? []).filter((x) => x !== "1 ô tụt").length, 0, "huy hiệu chỉ được ghi 1 ô tụt")
 })
 
@@ -275,8 +278,8 @@ test("DA14-AC-6 lỗi đọc: ranh giới lỗi thật hiện «Không tải đ�
   assert.ok(xanh.includes("có số") && !xanh.includes("Thử lại"), xanh)
 })
 
-test("DA14-AC-6 bấm Tabs thật: ghi ?muc-gan= và ?muc-gan-loai= qua router, giữ tham số khác", coDb, async () => {
-  const data = await dungDong()
+/** Dựng khung trong jsdom với router ghi lại mọi lời gọi replace. */
+async function veDom(data: MucGanData, nguon: string, loai: string, truyVan: string) {
   const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3462/ops/quality", pretendToBeVisual: true })
   Object.assign(globalThis, { window: dom.window, self: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
     Element: dom.window.Element, Node: dom.window.Node, getComputedStyle: dom.window.getComputedStyle.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true })
@@ -287,21 +290,60 @@ test("DA14-AC-6 bấm Tabs thật: ghi ?muc-gan= và ?muc-gan-loai= qua router, 
   const { createRoot } = await import("react-dom/client")
   const { PathnameContext, SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime")
   const goi: string[] = []
-  const root = createRoot(dom.window.document.getElementById("root")!)
+  const goc = dom.window.document.getElementById("root")!
+  const root = createRoot(goc)
   await React.act(async () => root.render(
     <AppRouterContext.Provider value={{ ...ROUTER, replace: (u: string) => goi.push(u) } as never}>
-      <PathnameContext.Provider value="/ops/quality"><SearchParamsContext.Provider value={new URLSearchParams("lat-do=toa&muc-gan=S06") as never}>
-        <MucGan data={data} nguon="S06" loai="*" areaNames={TEN} />
+      <PathnameContext.Provider value="/ops/quality"><SearchParamsContext.Provider value={new URLSearchParams(truyVan) as never}>
+        <MucGan data={data} nguon={nguon} loai={loai} areaNames={TEN} />
       </SearchParamsContext.Provider></PathnameContext.Provider></AppRouterContext.Provider>))
-  const bam = async (chuTab: string) => {
-    const el = [...dom.window.document.querySelectorAll('[role="tab"]')].find((x) => x.textContent === chuTab)
+  return { goi, goc, dong: () => React.act(async () => root.unmount()) }
+}
+
+test("DA14-AC-6 bấm Tabs thật: ghi ?muc-gan= và ?muc-gan-loai= qua router, giữ tham số khác", coDb, async () => {
+  const { goi, goc, dong } = await veDom(await dungDong(), "S06", "*", "lat-do=toa&muc-gan=S06")
+  const { act } = await import("react")
+  for (const chuTab of ["Căn hộ", "S05"]) {
+    const el = [...goc.querySelectorAll('[role="tab"]')].find((x) => x.textContent === chuTab)
     assert.ok(el, `không thấy tab ${chuTab}`)
-    await React.act(async () => { (el as HTMLElement).click() })
+    await act(async () => { (el as HTMLElement).click() })
   }
-  await bam("Căn hộ")
-  await bam("S05")
   assert.deepEqual(goi, ["/ops/quality?lat-do=toa&muc-gan=S06&muc-gan-loai=apartment", "/ops/quality?lat-do=toa&muc-gan=S05"])
-  await React.act(async () => root.unmount())
+  await dong()
+})
+
+test("DA14-AC-6 nhãn tám mức viết cứng; mặc định nguồn S03, loại tất cả", () => {
+  assert.deepEqual(MUC_GAN.map((m) => NHAN_MUC_GAN[m]), ["Căn", "Trục", "Toà", "Phân khu", "Dự án", "Phường", "Chỉ tới tỉnh", "Chưa có khu vực"])
+  assert.deepEqual([nguonMucGan(undefined), nguonMucGan("S99"), nguonMucGan("S05"), nguonMucGan("S06")], ["S03", "S03", "S05", "S06"])
+  assert.deepEqual([loaiMucGan(undefined), loaiMucGan("apartment"), loaiMucGan("A;B")], ["*", "apartment", "*"])
+})
+
+test("DA14-AC-6 báo chưa đủ ngày: 2 ngày hiện, 3 ngày và 7 ngày không; dòng thật có 7 ngày", coDb, async () => {
+  const data = await dungDong()
+  assert.equal(data.so_ngay_ls, 7)
+  const co = (n: number) => ve({ ...data, canh_bao: [], so_ngay_ls: n }, "S06").includes("data-muc-gan-chua-du-ngay")
+  assert.deepEqual([0, 2, 3, 6, 7].map(co), [true, true, false, false, false])
+})
+
+test("DA14-AC-6 cảnh báo của S06 căn hộ không lọt sang nguồn S03 hay loại Nhà riêng", coDb, async () => {
+  const data = await dungDong()
+  for (const [n, l] of [["S03", "*"], ["S05", "*"], ["S06", "house"]]) {
+    const h = ve(data, n, l)
+    assert.ok(!h.includes("data-muc-gan-canh-bao") && !h.includes("data-muc-gan-badge"), `${n} ${l}: không được có cảnh báo`)
+  }
+  for (const l of ["*", "apartment"]) assert.ok(ve(data, "S06", l).includes("data-muc-gan-canh-bao"), `S06 ${l}: phải có cảnh báo`)
+})
+
+test("DA14-AC-6 nút trong trạng thái trống bấm được: loại trống về Tất cả loại, nguồn trống về S03", coDb, async () => {
+  const data = await dungDong()
+  for (const [n, l, chuNut, mong] of [["S03", "house", "Tất cả loại", "/ops/quality"], ["S05", "*", "Về S03", "/ops/quality"]] as const) {
+    const { goi, goc, dong } = await veDom(data, n, l, `${n === "S03" ? "" : `muc-gan=${n}`}${l === "*" ? "" : "&muc-gan-loai=" + l}`)
+    const nut = [...goc.querySelectorAll("[data-muc-gan-loai-trong] button")].find((x) => x.textContent === chuNut)
+    assert.ok(nut, `${n} ${l}: thiếu nút ${chuNut} trong trạng thái trống`)
+    await (await import("react")).act(async () => { (nut as HTMLElement).click() })
+    assert.deepEqual(goi, [mong])
+    await dong()
+  }
 })
 
 test("DA14-AC-6 tham số URL của hai hàng chọn", () => {

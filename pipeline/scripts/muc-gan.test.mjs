@@ -2,9 +2,11 @@
 // Mỗi ca dựng ô từ dòng đếm (nguon, vung, loai, muc, n) qua chính dungO của bên ghi, rồi chạy canhBao — fixture không viết tay khuôn
 // bên đọc. Chiều đỏ: cùng fixture qua đột biến của chính lib (dotBien), thông điệp ghim tên đột biến.
 import { strict as assert } from "node:assert";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { canhBao, congDon, dungO, luiNgay, MUC, NGUONG } from "../lib/muc-gan.mjs";
+import { sqlXoaNgay } from "../do-hang-ngay.mjs";
+import { canhBao, congDon, dungO, luiNgay, MUC, NGUON, NGUONG, sqlDem } from "../lib/muc-gan.mjs";
 
 const D = "2026-11-20";
 
@@ -90,4 +92,43 @@ test("DA14-AC-1 dungO: tổng tám ô bằng số tin của ô, dòng gộp bằ
   const ca = b.gop.find((c) => c.vung === "*" && c.loai === "*");
   assert.deepEqual(ca.n, MUC.map((_, i) => b.o.reduce((s, c) => s + c.n[i], 0)));
   assert.throws(() => dungO([{ nguon: "S03", vung: "x", loai: "y", muc: "la", n: 1 }]), /mức lạ la/);
+});
+
+const bam = (x) => createHash("sha256").update(x).digest("hex");
+test("DA14-AC-1 chữ câu đếm không đột biến đúng bản chụp dc83ba6f0 (đủ bảng và thiếu từng bảng)", () => {
+  const chup = [[undefined, "0aeb79038dbc1754d2c8495563cc50ea5005197bb9abcb25aa0521c933e9a881"],
+    [{ p: true, b: true, u: false }, "20819a32166944b29a1c689d49e4864c726597a8a03b763ffae2964b782bc11b"],
+    [{ p: true, b: false, u: true }, "e8bab628f4891df850b45e5b843482c0d4da496b62a0edad6c168afffaa1025e"],
+    [{ p: false, b: true, u: true }, "efd91b138d9c79fe47f9207bc5bceaa353fe7107450abf5edef26f8b9724a91e"]];
+  for (const [co, h] of chup) assert.equal(bam(sqlDem(co ? { co } : {})), h, `câu đếm ${JSON.stringify(co)} đổi chữ`);
+  assert.notEqual(bam(sqlDem({ dotBien: "dem-xung-dot" })), chup[0][1], "đối chứng: đột biến phải đổi chữ");
+});
+test("DA14-AC-1 ba nguồn viết cứng", () => assert.deepEqual(NGUON, ["S03", "S05", "S06"]));
+test("DA14-AC-1 mọi dòng gộp bằng tổng ô nhỏ nhất khớp khoá, kể cả vùng chua-ro và loại unknown", () => {
+  const b = dungO([...dong("S03", "vn-hanoi", "apartment", { can: 1, toa: 2 }), ...dong("S03", "chua-ro", "unknown", { khong_kv: 4 }),
+    ...dong("S03", "vn-hanoi", "unknown", { phuong: 5 }), ...dong("S05", "vn-hanoi", "house", { du_an: 3 })]);
+  const khoaMong = new Set(b.o.flatMap((c) => [`${c.nguon}|*|*`, `${c.nguon}|${c.vung}|*`, `${c.nguon}|*|${c.loai}`]));
+  assert.deepEqual(b.gop.map((c) => `${c.nguon}|${c.vung}|${c.loai}`).sort(), [...khoaMong].sort(), "tập dòng gộp");
+  for (const g of b.gop) {
+    const con = b.o.filter((c) => c.nguon === g.nguon && (g.vung === "*" || c.vung === g.vung) && (g.loai === "*" || c.loai === g.loai));
+    assert.deepEqual(g.n, MUC.map((_, i) => con.reduce((t, c) => t + c.n[i], 0)), `gộp ${g.nguon}|${g.vung}|${g.loai}`);
+  }
+});
+test("DA14-AC-5 chữ câu xoá không đột biến đúng bản chụp dc83ba6f0", () => {
+  assert.equal(bam(sqlXoaNgay()), "8671cc20c0cab0e70fb2b922e7333f64dc3b34bf9b923c59836922a010baa974");
+  assert.match(sqlXoaNgay({ dotBien: "xoa-moi-ngay:do1-bo-sot" }), /OR check_name = 'do1-bo-sot'\)$/);
+});
+test("DA14-AC-5 mỗi ô chỉ mang mã: đúng năm khoá", () => {
+  for (const c of [...dungO(oDuAn(50)).o, ...dungO(oDuAn(50)).gop]) assert.deepEqual(Object.keys(c).sort(), ["loai", "n", "nguon", "tong", "vung"]);
+});
+for (let k = 0; k < 6; k++) test(`DA14-AC-2 mức ${MUC[k]} tụt 6 điểm thì cảnh báo đúng mức ấy`, () => {
+  // Tin rời mức k xuống mức kế: chỉ tỉ lệ cộng dồn của mức k đổi.
+  const o = (p) => dungO(dong("S03", "vn-hanoi", "apartment", { [MUC[k]]: p, [MUC[k + 1]]: 100 - p }));
+  const kq = canhBao(o(44), Array.from({ length: 7 }, (_, i) => ({ ngay: luiNgay(D, i + 1), ...o(50) })), D);
+  assert.deepEqual(kq.canh_bao.map((c) => [c.muc, c.giam]), [[MUC[k], 6]]);
+});
+test("DA14-AC-4 trung bình là trung bình tỉ lệ từng ngày, không gộp theo số tin", () => {
+  // Ba ngày 100 tin 80%, bốn ngày 1.000 tin 20%: trung bình tỉ lệ 45,7; gộp theo số tin ra 24,2.
+  const ls = [1, 2, 3, 4, 5, 6, 7].map((k) => ({ ngay: luiNgay(D, k), ...dungO(k <= 3 ? oDuAn(80, 100) : oDuAn(20, 1000)) }));
+  assert.equal(canhBao(dungO(oDuAn(30)), ls, D).canh_bao[0]?.tb7, 45.7);
 });

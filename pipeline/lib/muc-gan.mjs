@@ -29,16 +29,15 @@ export async function bangCo(client) {
  * `tinh-la-phuong` coi khu cấp tỉnh là phường, `dem-tin-nghi` đếm cả tin đã nghỉ.
  */
 export function sqlDem({ co = { p: true, b: true, u: true }, dotBien } = {}) {
-  const xd = dotBien === "dem-xung-dot";
   const tin = dotBien === "dem-tin-nghi" ? "sale_offer_records" : "sale_offers";
   const laPhuong = dotBien === "tinh-la-phuong" ? "a.id IS NOT NULL" : "a.region_type = 'submarket'";
   const u = co.u
-    ? `SELECT offer_id, max(CASE muc WHEN 'can' THEN 5 WHEN 'truc' THEN 4 ELSE 0 END) AS m FROM offer_unit WHERE status = 'gan' GROUP BY 1`
+    ? "SELECT offer_id, max(CASE muc WHEN 'can' THEN 5 WHEN 'truc' THEN 4 ELSE 0 END) AS m FROM offer_unit WHERE status = 'gan' GROUP BY 1"
     : "SELECT NULL::text AS offer_id, 0 AS m WHERE false";
-  const b = co.b
-    ? `SELECT offer_id, max(CASE ${xd ? "WHEN status = 'xung_dot' THEN 3 " : ""}WHEN muc = 'toa' THEN 3 WHEN muc = 'vung' THEN 2 ELSE 0 END) AS m
-         FROM offer_building WHERE ${xd ? "status IN ('gan', 'xung_dot')" : "status = 'gan'"} GROUP BY 1`
-    : "SELECT NULL::text AS offer_id, 0 AS m WHERE false";
+  const b = !co.b ? "SELECT NULL::text AS offer_id, 0 AS m WHERE false"
+    : dotBien === "dem-xung-dot"
+      ? "SELECT offer_id, max(CASE WHEN status = 'xung_dot' THEN 3 WHEN muc = 'toa' THEN 3 WHEN muc = 'vung' THEN 2 ELSE 0 END) AS m FROM offer_building WHERE status IN ('gan', 'xung_dot') GROUP BY 1"
+      : "SELECT offer_id, max(CASE muc WHEN 'toa' THEN 3 WHEN 'vung' THEN 2 ELSE 0 END) AS m FROM offer_building WHERE status = 'gan' GROUP BY 1";
   const p = co.p
     ? "SELECT DISTINCT offer_id FROM offer_project WHERE status = 'mot_du_an'"
     : "SELECT NULL::text AS offer_id WHERE false";

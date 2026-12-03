@@ -227,6 +227,13 @@ function latThe(the, ngay) {
   return ra;
 }
 
+/** Câu xoá dòng do1-* của ngày. Đột biến DA14-AC-5 `xoa-moi-ngay:<kiểm>` nối thêm vế; không đột biến thì chữ câu không đổi. */
+export function sqlXoaNgay({ dotBien } = {}) {
+  const sql = `DELETE FROM dq_check_results WHERE check_name IN ('do1-chuyen-bac', 'do1-giu-nhap', 'do1-bo-sot', 'do1-tin-hieu', 'do1-muc-gan')
+         AND (detail::jsonb ->> 'ngay' = $1 OR (checked_at >= $2 AND checked_at < $3))`;
+  return dotBien?.startsWith("xoa-moi-ngay:") ? `${sql.slice(0, -1)} OR check_name = '${dotBien.slice("xoa-moi-ngay:".length)}')` : sql;
+}
+
 /** Bốn nhóm số + dòng chuyển bậc của một ngày. Trả dòng dq (chưa ghi) và số đếm. */
 export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = false, dotBien, hoi1 = HOI1 } = {}) {
   const ra = [];
@@ -327,11 +334,7 @@ export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = fa
   if (write) {
     // Một dòng mỗi (kiểm, đối tượng, ngày đo): xoá theo ngày đo ghi trong detail (không theo giờ chạy), đóng dấu clock_timestamp()
     // để các lần chạy trong cùng giao dịch vẫn xếp được trước sau.
-    // Đột biến DA14-AC-5: `xoa-moi-ngay:<kiểm>` bỏ điều kiện ngày của đúng một kiểm, `khong-xoa` bỏ bước xoá.
-    const xoaNham = dotBien?.startsWith("xoa-moi-ngay:") ? dotBien.slice("xoa-moi-ngay:".length) : null;
-    if (dotBien !== "khong-xoa") await client.query(
-      `DELETE FROM dq_check_results WHERE check_name IN ('do1-chuyen-bac', 'do1-giu-nhap', 'do1-bo-sot', 'do1-tin-hieu', 'do1-muc-gan')
-         AND (detail::jsonb ->> 'ngay' = $1 OR (checked_at >= $2 AND checked_at < $3) OR check_name = $4)`, [ngay, tu, den, xoaNham]);
+    if (dotBien !== "khong-xoa") await client.query(sqlXoaNgay({ dotBien }), [ngay, tu, den]);
     for (const r of ra) {
       await client.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES (clock_timestamp(), $1, $2, $3, $4)`,
         [r.check_name, r.entity, r.status, JSON.stringify({ ngay, ...r.detail })]);

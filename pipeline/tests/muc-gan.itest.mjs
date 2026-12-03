@@ -241,6 +241,31 @@ for (const [ten, co, mong] of [
   assert.deepEqual(Object.fromEntries(MUC.map((m) => [m, rows.filter((x) => x.muc === m).reduce((n, x) => n + x.n, 0)])), mong);
 });
 
+/** Tổng tám mức của một nguồn trong dòng ngày D. */
+const ngayD = async () => JSON.parse((await dongKiem(D))[0].detail);
+test("DA14-AC-1 tin S05 có ô của nguồn S05", async () => {
+  await donSach();
+  await tin({ nguon: "S05" });
+  await chay(D);
+  assert.deepEqual((await ngayD()).o.map((c) => [c.nguon, c.vung, c.loai, c.tong]), [["S05", "vn-hn", "apartment", 1]]);
+});
+test("DA14-AC-1 tin hai dự án (xung đột) không tính là mức dự án; tin vừa gắn toà vừa có dự án ở mức toà; loại rỗng thành unknown", async () => {
+  await donSach();
+  await admin.query(`INSERT INTO asset_nodes (id, node_type, name, slug, catalog_tier) OVERRIDING SYSTEM VALUE VALUES (900003, 'project', 'Dự án hai', 'dg14-da2', 'mot_loi_khai')`);
+  const hai = await tin({ duAn: true, bai: [{}, {}] });
+  await writeAssertions(admin, [{ subject_key: `S03:${hai}-b1`, field: "project_node_id", value: "900003", evidence_tier: "inferred",
+    method: "e1_rule", method_version: "thu@1", rule_id: "du-an-thu", evidence: {} }]);
+  assert.deepEqual((await admin.query(`SELECT status FROM offer_project WHERE offer_id = $1`, [hai])).rows, [{ status: "xung_dot" }]);
+  await tin({ duAn: true, bai: [{ toa: TOA1 }] });
+  await tin({ loai: "" });
+  await ghiGanHet();
+  await chay(D);
+  const d = await ngayD();
+  const co = (c) => Object.fromEntries(Object.entries(theoMuc(c)).filter(([, n]) => n));
+  assert.deepEqual(co(oCua(d, "S03", "vn-hn", "apartment")), { toa: 1, phuong: 1 });
+  assert.deepEqual(co(oCua(d, "S03", "vn-hn", "unknown")), { phuong: 1 });
+});
+
 // ---------- AC-2 (đường thật: lịch sử cấy, ngày VN) ----------
 /** Ô (S06, vn-hn, apartment) 50 tin: `p` tin ở mức dự án, phần còn lại ở phường. */
 async function o50(duAn) {
@@ -274,6 +299,8 @@ async function kiemCanhBao(dotBien) {
   const cb = d.canh_bao.filter((c) => c.nguon === "S06" && c.vung === "vn-hn" && c.loai === "apartment" && c.muc === "du_an");
   assert.equal(cb.length, 1, `tb7: phải một cảnh báo mức du_an cho ô S06 · vn-hn · căn hộ, thấy ${JSON.stringify(d.canh_bao)}`);
   assert.deepEqual([cb[0].hom_nay, cb[0].tb7, cb[0].giam, cb[0].so_ngay], [44, 50, 6, 7], "tb7, so_ngay");
+  assert.equal(d.so_ngay_ls, 7, "so_ngay_ls: bảy ngày trong cửa sổ, D−8 không tính");
+  assert.deepEqual(Object.keys(d.bo_qua).sort(), ["chua-du-ngay", "o-nho"], "bo_qua phải nằm trong detail");
   assert.equal(r[0].status, "warn", "status phải warn khi có cảnh báo");
   return ids;
 }
@@ -306,6 +333,19 @@ test("DA14-AC-2 lượt 17:30Z ngày D−1 ghi vào ngày VN D; dòng D−1 gi�
   assert.equal((await dongKiem(D)).length, 1);
 });
 
+test("DA14-AC-2 lệnh thật `do-hang-ngay.mjs --write` lúc 17:30Z ghi vào ngày VN kế tiếp", async () => {
+  await donSach();
+  await tin({});
+  const u = new URL(DB_URL);
+  u.searchParams.set("options", `-c search_path=${S},public`);
+  const gio = Date.parse(`${luiNgay(D, 1)}T17:30:00Z`);
+  // Lệnh chạy trong tiến trình riêng, chỉ giả đồng hồ Date.now.
+  execFileSync(process.execPath, ["--import", `data:text/javascript,Date.now=()=>${gio}`, join(GOC, "pipeline/do-hang-ngay.mjs"), "--write"],
+    { env: { ...process.env, DATABASE_URL: u.toString() }, encoding: "utf8" });
+  assert.equal((await dongKiem(D)).length, 1, "phải ghi vào ngày VN D");
+  assert.equal((await dongKiem(luiNgay(D, 1))).length, 0, "không ghi vào ngày UTC");
+});
+
 // ---------- AC-5 ----------
 const BON_LOAI = ["do1-chuyen-bac", "do1-giu-nhap", "do1-bo-sot", "do1-tin-hieu"];
 async function kiemGhiLai(dotBien) {
@@ -315,6 +355,8 @@ async function kiemGhiLai(dotBien) {
   const khac = (await admin.query(`SELECT id, check_name, status, detail FROM dq_check_results WHERE detail::jsonb ->> 'ngay' = $1`, [luiNgay(D, 3)])).rows;
   assert.deepEqual(khac.map((x) => x.check_name).sort(), [...BON_LOAI, KIEM].sort(), "lượt ngày khác phải ghi đủ năm loại");
   await admin.query(`UPDATE dq_check_results SET checked_at = $1`, [`${luiNgay(D, 3)}T05:00:00Z`]);
+  const { rows: [ss] } = await admin.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail)
+    VALUES ($1, 'do1-so-sanh', 'thu', 'skip', $2) RETURNING id, status, detail`, [`${D}T05:00:00Z`, JSON.stringify({ ngay: D })]);
   await chay(D, { dotBien });
   await tin({ kv: "vn-hn" });                 // dữ liệu đổi trong ngày
   await chay(D, { dotBien });
@@ -322,6 +364,7 @@ async function kiemGhiLai(dotBien) {
     const { rows } = await admin.query(`SELECT status, detail FROM dq_check_results WHERE id = $1`, [x.id]);
     assert.deepEqual(rows[0], { status: x.status, detail: x.detail }, `bước xoá đụng dòng ngày khác của ${x.check_name}`);
   }
+  assert.deepEqual((await admin.query(`SELECT id, status, detail FROM dq_check_results WHERE id = $1`, [ss.id])).rows, [ss], "do1-so-sanh của ngày không thuộc năm loại, phải giữ nguyên");
   for (const k of [...BON_LOAI, KIEM]) {
     const { rows } = await admin.query(`SELECT count(*)::int AS n FROM dq_check_results WHERE check_name = $1 AND detail::jsonb ->> 'ngay' = $2`, [k, D]);
     assert.equal(rows[0].n, 1, `${k}: chạy lại cùng ngày vẫn một dòng`);
@@ -400,4 +443,14 @@ test("DA14-AC-7 đột biến complete trả area_id IS NOT NULL đỏ, thông �
   const dot = SQL600.replace("AND o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket')/*COMPLETE>>>*/", "AND o.area_id IS NOT NULL/*COMPLETE>>>*/");
   assert.notEqual(dot, SQL600, "khuôn đột biến không khớp 600");
   await assert.rejects(() => kiem600(dot), /complete: chỉ đếm/);
+});
+test("DA14-AC-7 600: khu cấp quốc gia không phải phường; tin phường thiếu giá có phường mà không đủ trường lõi", async () => {
+  await donSach();
+  await khuVuc([["vn-qg", null, "country", "Quốc gia thử"]]);
+  await tin({});
+  await tin({ kv: "vn-qg" });
+  await tin({ gia: null });
+  await tin({ dt: null });
+  const f = nguonFacts(await lamTuoi(SQL600), "S03");
+  assert.deepEqual([f.withWard, f.complete], [3, 1]);
 });
