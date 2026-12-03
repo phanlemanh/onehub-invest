@@ -1,6 +1,6 @@
 // PL38 AC-6, AC-7 — khoá giữa lượt nhỏ và lượt đầy đủ, lỗi giữa chừng. Tiến trình thật, CHỈ trong cụm dùng một lần:
 //   bash db/db-thu.sh oneinvest_suite_pl38k --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-khoa.itest.mjs
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -9,7 +9,6 @@ import { KHOA_S06 } from "../transform-chotot.mjs";
 import { chup, gieoNen, moClient, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-before(async () => { if (TRONG_CUM) c = await moClient(); });
 after(async () => { await c?.end(); });
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
@@ -25,7 +24,7 @@ function mo(args, tep = TEP) {
 }
 const nho = (tep) => mo(["--phan-moi"], tep).xong;
 const cho = (ms) => new Promise((r) => setTimeout(r, ms));
-async function gieo() { await gieoNen(c); await tin(c, 1); await tin(c, 2, { loai: "s", gia: 3e9 }); }
+async function gieo() { c = await gieoNen(c); await tin(c, 1); await tin(c, 2, { loai: "s", gia: 3e9 }); }
 /** Một phiên giữ khoá tư vấn, trả hàm nhả. */
 async function giuKhoa() {
   const g = await moClient();
@@ -125,7 +124,7 @@ t("PL38-AC-7 khoá dòng quá 10 giây", async () => {
   assert.equal(Object.keys((await chup(c)).tin).length, 2);
 });
 t("PL38-AC-7 quá trần 50 ô mang tên nguồn", async () => {
-  await gieoNen(c);
+  c = await gieoNen(c);
   for (let i = 0; i < 51; i++) await tin(c, 500 + i, { payload: { block: `Toà ${TEN_NGUON_GIA}` } });
   const r = await kiemLoi(async () => async () => {}, async () => {
     for (let i = 0; i < 51; i++) await tin(c, 500 + i, { payload: {} });

@@ -1,11 +1,10 @@
 // PL38 AC-10 — lệnh đo trên bộ mồi. bash db/db-thu.sh oneinvest_suite_pl38o --chay-trong node --test … pipeline/tests/do-s06-cho-thanh-tin.itest.mjs
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { do_, MAU_IT_NHAT } from "../scripts/do-s06-cho-thanh-tin.mjs";
-import { banSao, gieoNen, moClient, tin, TRONG_CUM } from "./pl38-gieo.mjs";
+import { banSao, gieoNen, tin, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-before(async () => { if (TRONG_CUM) c = await moClient(); });
 after(async () => { await c?.end(); });
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 120_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
@@ -26,7 +25,7 @@ async function luotDu(id, phut) {
   await c.query("UPDATE stg_chotot_ads SET snapshot_id = 'pl38-du' WHERE list_id = $1", [id]);
 }
 t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
-  await gieoNen(c); await mau();
+  c = await gieoNen(c); await mau();
   await tin(c, 1); await thu(1, 16);          // kẹt
   await tin(c, 2); await thu(2, 14);          // chưa quá 15 phút
   await tin(c, 3, { gia: 0 }); await thu(3, 60);
@@ -37,23 +36,23 @@ t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
   assert.deepEqual([k.ket, k.mau, k.ma], [1, MAU_IT_NHAT, 1], JSON.stringify(k));
 });
 t("PL38-AC-10 đạt, quá trần p90, chưa đủ mẫu, lượt đầy đủ vừa chạy", async () => {
-  await gieoNen(c); await mau();
+  c = await gieoNen(c); await mau();
   assert.equal((await do_(c, { tu: TU })).ma, 0);
   await luotDu(4, 30);
   assert.equal((await do_(c, { tu: TU })).ma, 3, "lượt đầy đủ trong 1 giờ");
-  await gieoNen(c); await mau(40);
+  c = await gieoNen(c); await mau(40);
   assert.equal((await do_(c, { tu: TU })).ma, 1, "p90 quá 10 phút");
-  await gieoNen(c);
+  c = await gieoNen(c);
   assert.equal((await do_(c, { tu: TU })).ma, 3, "0 tin đuôi sau mốc");
 });
 t("PL38-AC-10 phiên chỉ đọc", async () => {
-  await gieoNen(c);
+  c = await gieoNen(c);
   const cau = [];
   await do_({ query: (q, ...a) => { cau.push(String(q)); return c.query(q, ...a); } }, { tu: TU });
   assert.equal(cau[0], "BEGIN READ ONLY");
 });
 t("PL38-AC-10 đỏ: bản sao bỏ mốc 15 phút", async () => {
-  await gieoNen(c); await mau();
+  c = await gieoNen(c); await mau();
   await tin(c, 2); await thu(2, 14);
   const M = await banSao("scripts/do-s06-cho-thanh-tin.mjs", [["AND s.captured_at < now() - interval '${PHUT_KET} minutes'", ""]]);
   assert.equal((await do_(c, { tu: TU })).ket, 0);

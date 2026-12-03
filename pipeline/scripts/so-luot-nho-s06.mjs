@@ -25,11 +25,13 @@ const giay = async (fn) => { const t = Date.now(); const kq = await fn(); return
 
 let cho = (await chonTinMoi(c, { tran: 10_000_000 })).map(String);
 if (!cho.length) {
+  // Chép tin thô sang khoá mới: không xoá bản ghi tin nào (nhiều bảng trỏ vào), không đụng field_assertions.
+  const { rows: cot } = await c.query(`SELECT string_agg(quote_ident(column_name), ', ') AS c FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'stg_chotot_ads' AND column_name <> 'list_id'`);
   await c.query("SELECT setseed(0.38)");
-  const { rows } = await c.query(`SELECT r.offer_id, r.originating_system_key k FROM sale_offer_records r JOIN stg_chotot_ads s ON s.list_id::text = r.originating_system_key
-     WHERE r.source = 'S06' AND s.price > 0 AND s.size_m2 > 0 ORDER BY random() LIMIT ${CAY}`);
-  await c.query("DELETE FROM sale_offer_records WHERE offer_id = ANY($1)", [rows.map((r) => r.offer_id)]);
-  console.log(`CẤY: 0 tin chờ, xoá bản ghi của ${rows.length} tin trên bản chép`);
+  const { rowCount } = await c.query(`INSERT INTO stg_chotot_ads (list_id, ${cot[0].c})
+     SELECT 900000000000 + list_id, ${cot[0].c} FROM (SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0 AND ad_type IN ('s', 'u') ORDER BY random() LIMIT ${CAY}) x`);
+  console.log(`CẤY: 0 tin chờ, chép ${rowCount} tin thô sang khoá mới trên bản chép`);
   cho = (await chonTinMoi(c, { tran: 10_000_000 })).map(String);
 }
 dat(cho.length > 0, `${cho.length} tin chờ trước khi chạy`);

@@ -1,19 +1,18 @@
 // PL38 AC-9 — lượt không cờ: cùng câu SQL, cùng thứ tự, cùng kết quả với bản gốc (merge-base với origin/main).
 //   bash db/db-thu.sh oneinvest_suite_pl38d --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-day-du.itest.mjs …
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as T from "../transform-chotot.mjs";
-import { chup, gieoNen, im, moClient, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { chup, gieoNen, im, PIPE, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 const git = (...a) => execFileSync("git", ["-C", PIPE, ...a], { encoding: "utf8" });
 /** PL38_GOC: sha gốc; vắng thì cha của commit đầu tiên thêm KHOA_S06 (còn đúng sau khi gộp main). */
 const goc = () => process.env.PL38_GOC ?? `${git("log", "--reverse", "--format=%H", "-S", "export const KHOA_S06", "--", "transform-chotot.mjs").split("\n")[0]}^`;
 let c;
-before(async () => { if (TRONG_CUM) c = await moClient(); });
 after(async () => { await c?.end(); });
 
 /** Nạp ba tệp của bản gốc dưới tên khác, đổi import trỏ sang nhau. */
@@ -38,7 +37,7 @@ async function chay(M) {
   return { cau, kq, anh };
 }
 test("PL38-AC-9 lượt đầy đủ không đổi", { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, async () => {
-  await gieoNen(c);
+  c = await gieoNen(c);
   await tin(c, 1, { so: "+84900000001", tk: "A" });
   await tin(c, 2, { tk: "A" });
   await tin(c, 3, { duong: "Hẻm 0900 000 002" });

@@ -16,10 +16,30 @@ export async function moClient() {
   return c;
 }
 
-/** Nền của cụm dùng một lần: thị trường, một phường, sổ nguồn giả, cổng cắt chuyển. */
-export async function gieoNen(c) {
-  assert.ok(TRONG_CUM, "chỉ chạy dưới db/db-thu.sh … --chay-trong (bài kiểm xoá bảng)");
-  await c.query("TRUNCATE stg_chotot_ads, field_assertions, sale_offer_records CASCADE");
+const URL_MAU = process.env.DATABASE_URL; // DB của cụm, dựng từ migration; không ai nối vào, chỉ làm khuôn
+const urlDb = (ten) => { const u = new URL(URL_MAU); u.pathname = `/${ten}`; return u.toString(); };
+let demDb = 0;
+let dbTruoc = null;
+/** Một DB mới tinh chép từ khuôn cho mỗi ca: field_assertions chỉ thêm (trigger 045), không dọn bảng được. Đặt DATABASE_URL về DB ấy. */
+async function dbMoi(cu) {
+  assert.ok(TRONG_CUM, "chỉ chạy dưới db/db-thu.sh … --chay-trong");
+  await cu?.end().catch(() => {});
+  const sys = new pg.Client({ connectionString: urlDb("postgres") });
+  await sys.connect();
+  try {
+    if (dbTruoc) await sys.query(`DROP DATABASE IF EXISTS ${dbTruoc} WITH (FORCE)`);
+    dbTruoc = `pl38_${process.pid}_${++demDb}`;
+    await sys.query(`CREATE DATABASE ${dbTruoc} TEMPLATE "${new URL(URL_MAU).pathname.slice(1)}"`);
+  } finally {
+    await sys.end();
+  }
+  process.env.DATABASE_URL = urlDb(dbTruoc);
+  return moClient();
+}
+
+/** Nền của một ca trên DB mới: thị trường, một phường, sổ nguồn giả, cổng cắt chuyển. Đóng `cu`, trả kết nối mới. */
+export async function gieoNen(cu) {
+  const c = await dbMoi(cu);
   await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-hcmc', 'market', 'TP. Hồ Chí Minh', 'vn') ON CONFLICT (id) DO NOTHING`);
   await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code, meta)
     VALUES ('vn-hcmc-phuong-thu', 'vn-hcmc', 'submarket', 'Phường Thử', 'vn', '{"source":"osm-phuong"}') ON CONFLICT (id) DO NOTHING`);
@@ -28,6 +48,7 @@ export async function gieoNen(c) {
   await c.query(`INSERT INTO ops_audit (actor, action, detail) VALUES ('test:pl38', 'phat-bieu:cat-chuyen', '{}')`);
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'hcmc', 'chotot',
     '{"coverage":{"notes":["thu-duoi 1000/u"]}}') ON CONFLICT (snapshot_id) DO NOTHING`, [SNAP]);
+  return c;
 }
 
 /** Một tin thô S06. */

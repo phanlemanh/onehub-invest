@@ -1,13 +1,12 @@
 // PL38 AC-1…AC-5 — lượt nhỏ S06. CHỈ chạy trong cụm dùng một lần:
 //   bash db/db-thu.sh oneinvest_suite_pl38 --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-phan-moi.itest.mjs
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import * as T from "../transform-chotot.mjs";
-import { banSao, chup, gieoNen, im, moClient, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { banSao, chup, gieoNen, im, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
 
 let c;
-before(async () => { if (TRONG_CUM) c = await moClient(); });
 after(async () => { await c?.end(); });
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, fn);
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
@@ -20,7 +19,7 @@ const dayDu = () => im(() => T.runTransformChotot(c));
 // ── AC-1 ──
 const CA1 = { moiBan: 1, moiThue: 2, daCo: 3, doiGia: 4, thieuGia: 5, thieuM2: 6, loaiKhac: 7 };
 async function gieo1() {
-  await gieoNen(c);
+  c = await gieoNen(c);
   await tin(c, 3); await tin(c, 4);
   await dayDu();
   await tin(c, 4, { gia: 9_999_000 });
@@ -53,7 +52,7 @@ const MOI = { phuong: 101, khongPhuong: 102, vungLa: 103, duongCoSo: 104, duongT
   ghep: 109, haiSo: 110, khongTk: 111 };
 const CU = { nguoiGhep: 201, haiSoCu: 202, ngoai: 203 };
 async function gieo2() {
-  await gieoNen(c);
+  c = await gieoNen(c);
   // nền: tin cũ đi qua lượt đầy đủ
   await tin(c, CU.nguoiGhep, { tk: "A", so: SO(1) });
   await tin(c, CU.haiSoCu, { tk: "B" });
@@ -62,8 +61,8 @@ async function gieo2() {
   await dayDu();
   // tin ngoài tập mang thứ lượt đầy đủ sẽ sửa mà lượt nhỏ phải để yên
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
-    VALUES ('S06:${CU.ngoai}', 'street_raw', 'Đường 0900 000 009', 'fact', 'legacy', 'thử', 'thử', '{}', now()),
-           ('S06:${CU.ngoai}', 'block_raw', 'Toà ${TEN_NGUON_GIA}', 'fact', 'legacy', 'thử', 'thử', '{}', now())`);
+    VALUES ('S06:${CU.ngoai}', 'street_raw', 'Đường 0900 000 009', 'observed', 'legacy', 'thử', 'thử', '{}', now()),
+           ('S06:${CU.ngoai}', 'block_raw', 'Toà ${TEN_NGUON_GIA}', 'observed', 'legacy', 'thử', 'thử', '{}', now())`);
   // tin mới
   await tin(c, MOI.phuong);
   await tin(c, MOI.khongPhuong, { phuong: "Phường Không Có" });
@@ -72,7 +71,7 @@ async function gieo2() {
   await tin(c, MOI.duongTrong);
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
     VALUES ('S06:${MOI.duongTrong}', 'street_raw', 'Đường Cũ', 'fact', 'source_field', 'transform-chotot@045', 'payload.street_name', '{}', now()),
-           ('S06:${MOI.duongCoSo}', 'street_raw', 'Đường 0900.000.004', 'fact', 'legacy', 'thử', 'thử', '{}', now())`);
+           ('S06:${MOI.duongCoSo}', 'street_raw', 'Đường 0900.000.004', 'observed', 'legacy', 'thử', 'thử', '{}', now())`);
   await tin(c, MOI.tenNguon, { payload: { block: `Toà ${TEN_NGUON_GIA}` } });
   await tin(c, MOI.coSo, { so: SO(5) });
   await tin(c, MOI.anSo, { tk: "A", an: true });
@@ -174,7 +173,7 @@ t("PL38-AC-4 chạy lại không ghi dòng nào", async () => {
   assert.deepEqual([await xmin(), await chup(c)], truoc);
 });
 t("PL38-AC-5 2.001 tin: 2.000 tin cũ nhất, rồi một tin, rồi không", async () => {
-  await gieoNen(c);
+  c = await gieoNen(c);
   await c.query("BEGIN");
   for (let i = 0; i < 2001; i++) await tin(c, 10_000 + i, { tk: null, luc: new Date(Date.UTC(2026, 10, 1) + i * 60_000).toISOString() });
   await c.query("COMMIT");
