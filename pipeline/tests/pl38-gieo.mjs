@@ -43,12 +43,14 @@ export async function tin(c, id, o = {}) {
   [id, vung, loai, gia, m2, phuong, JSON.stringify({ full_name: "Người Thử", ...(so ? { phone: so } : {}) }), JSON.stringify(p), SNAP, luc]);
 }
 
+/** `ids` là khoá tự tăng của phát biểu (dãy số không lùi theo ROLLBACK): so số lượng, không so giá trị. */
+const boIds = (fp) => Object.fromEntries(Object.entries(fp ?? {}).map(([k, v]) => [k, v && Array.isArray(v.ids) ? { ...v, ids: v.ids.length } : v]));
 const COT_GIO = /^(created_at|updated_at|resolved_at)$/;
 /** Ảnh hai bảng: mọi cột của tin trừ cột giờ ghi; mọi phát biểu sống trừ id và giờ ghi. Trả { tin, phatBieu, soCot }. */
 export async function chup(c) {
   const r = (await c.query("SELECT offer_id, to_jsonb(r) j FROM sale_offer_records r ORDER BY offer_id")).rows;
   const tinMap = Object.fromEntries(r.map(({ offer_id, j }) => [offer_id,
-    Object.fromEntries(Object.entries(j).filter(([k]) => !COT_GIO.test(k)))]));
+    Object.fromEntries(Object.entries(j).filter(([k]) => !COT_GIO.test(k)).map(([k, v]) => [k, k === "field_provenance" ? boIds(v) : v]))]));
   const phatBieu = (await c.query(`SELECT subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at
       FROM field_assertions WHERE retracted_at IS NULL ORDER BY subject_key, field, method, value, rule_id`)).rows;
   return { tin: tinMap, phatBieu, soCot: r.length ? Object.keys(tinMap[r[0].offer_id]).length : 0 };
