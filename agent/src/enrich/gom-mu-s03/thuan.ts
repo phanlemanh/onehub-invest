@@ -37,19 +37,23 @@ export function tiLeNen(gop: readonly Nhan[], tach: readonly Nhan[]): { gopNham:
 }
 
 const TACH = "[\\s.,\\-/()•·]{0,3}";
-/** SĐT viết liền hay tách (cách, chấm, phẩy, gạch, «/», ngoặc): đầu +84 · 84 viết liền · 0, rồi 8–10 chữ số; không cắt giữa dãy số. */
-const SDT_RE = new RegExp(`(?<!\\d)(?:\\+84(?:${TACH}\\d){8,10}|84\\d{9}|0(?:${TACH}\\d){8,10})(?!\\d)`, "g");
+/** SĐT viết liền hay tách (cách, chấm, phẩy, gạch, «/», ngoặc): đầu +84 · 84 · 0; không cắt giữa dãy số. */
+const SDT_RE = new RegExp(`(?<!\\d)(?:\\+84(?:${TACH}\\d){8,10}|84${TACH}[35789](?:${TACH}\\d){8}|0(?:${TACH}\\d){8,10})(?!\\d)`, "g");
 /** Chín chữ số liền thiếu số 0 đầu («973034567»); tròn nghìn là giá, không phải SĐT. */
 const SDT_THIEU_0 = /(?<![\d.,])[35789]\d{8}(?!\d)/g;
 const URL_RE = /(?:https?:\/\/|www\.)\S+/gi;
 const NHOM_NGHIN = /^\d{3}(?:[.,]\d{3})+/;
-const NGAY = /^\d{1,2}\/\d{1,2}\/\d{4}/;
+/** Ngày có năm («02/12/2026»): tách ra TRƯỚC khi dò, để ngày không nuốt mấy số đầu của SĐT đứng sau. */
+const NGAY = /((?<!\d)\d{1,2}[/-]\d{1,2}[/-]20\d{2}(?!\d))/;
+
+const cheDoan = (chu: string): string =>
+  chu.replace(SDT_RE, (m, i: number, t: string) =>
+    (/\d[.,]$/.test(t.slice(0, i)) && NHOM_NGHIN.test(m)) || (m.startsWith("84") && m.endsWith("000")) ? m : "[SĐT]")
+    .replace(SDT_THIEU_0, (m) => (m.endsWith("000") ? m : "[SĐT]"));
 
 /** Che SĐT và URL trước khi chữ bài vào thẻ; giữ giá tiền («10.500.000.000») và ngày («02/12/2026»). */
 export const cheSdt = (chu: string): string =>
-  chu.replace(URL_RE, "[URL]")
-    .replace(SDT_RE, (m, i: number, t: string) => (NGAY.test(m) || (/\d[.,]$/.test(t.slice(0, i)) && NHOM_NGHIN.test(m)) ? m : "[SĐT]"))
-    .replace(SDT_THIEU_0, (m) => (m.endsWith("000") ? m : "[SĐT]"));
+  chu.replace(URL_RE, "[URL]").split(NGAY).map((x, i) => (i % 2 ? x : cheDoan(x))).join("");
 
 /** Tuần ISO (giờ VN) của một mốc thời gian, dạng 2026-W49. */
 export function tuanIso(t: Date): string {

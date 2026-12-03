@@ -62,14 +62,17 @@ describe("thuan — wilson, đếm nhãn, che SĐT, tuần ISO", () => {
   });
 
   test("cheSdt: cách viết SĐT thường gặp thì che, giá và ngày thì giữ", () => {
-    const che = ["(097)3034567", "0973/034/567", "0973 - 034 - 567", "0973..034..567", "973034567", "(+84) 912 345 678", "+84 (0)912345678", "0912,345,678", "84912345678"];
-    const giu = ["giá 10.500.000.000", "gia 4.084.500.000", "5.000.000.000", "30.000.000.000", "3.000.000.000\n50m2", "950000000", "02/12/2026 10:30", "84 3.500.000.000"];
-    assert.deepEqual([che.length, giu.length], [9, 8]);
+    const che = ["(097)3034567", "0973/034/567", "0973 - 034 - 567", "0973..034..567", "973034567", "(+84) 912 345 678", "+84 (0)912345678", "0912,345,678", "84912345678",
+      "84 973 034 567", "84.973.034.567"];
+    const giu = ["giá 10.500.000.000", "gia 4.084.500.000", "5.000.000.000", "30.000.000.000", "3.000.000.000\n50m2", "950000000", "02/12/2026 10:30", "84 3.500.000.000", "84 950.000.000"];
+    assert.deepEqual([che.length, giu.length], [11, 9]);
     for (const s of che) {
       assert.match(cheSdt(s), /\[SĐT\]/, `để lọt: ${s}`);
       assert.ok(!/\d{3}/.test(cheSdt(s)), `còn số: ${s} → ${cheSdt(s)}`);
     }
     for (const s of giu) assert.equal(cheSdt(s), s, `che nhầm: ${s}`);
+    assert.equal(cheSdt("nhận nhà 02/12/2026 097 303 4567"), "nhận nhà 02/12/2026 [SĐT]");
+    assert.equal(cheSdt("lh 02/12/2026, 091.234.5678"), "lh 02/12/2026, [SĐT]");
   });
 
   test("tuanIso theo giờ VN và khungTuan bao đúng bảy ngày", () => {
@@ -381,6 +384,16 @@ describe("so-sanh — luật so model, chọn thẻ (AC-5, E5)", async () => {
       assert.deepEqual([r.gopNham.k, r.gopNham.n], c.gop, `${c.ten}: gộp nhầm`);
       assert.deepEqual([r.tachNham.k, r.tachNham.n], c.tach, `${c.ten}: tách nhầm`);
       assert.deepEqual(r.lech.map((x) => x.phia), c.lech, `${c.ten}: phía lệch`);
+    }
+  });
+  test("chỉ bản «một căn» vào cặp: rổ, tìm, khác đều bị loại ở cả hai phía", () => {
+    const ba = ["ro", "tim", "khac"];
+    assert.equal(ba.length, 3);
+    for (const l of ba) {
+      const tach = soSanh(mau([b("N01-01", "o1"), b("N01-02", "o1")]), [kq("N01", [["N01-01"], ["N01-02"]], { "N01-02": l })]);
+      assert.deepEqual([tach.gopNham.n, tach.tachNham.n, tach.lech.length], [0, 1, 0], `${l}: lọt vào cặp luật gộp`);
+      const gop = soSanh(mau([b("N01-01", "o1"), b("N01-02", "o2")]), [kq("N01", [["N01-01", "N01-02"]], { "N01-02": l })]);
+      assert.deepEqual([gop.tachNham.k, gop.tachNham.n, gop.lech.length], [0, 1, 0], `${l}: lọt vào cặp model gộp`);
     }
   });
   test("bản chữ thuộc nhiều tin: chung một tin là luật gộp, không thành «luật tách»", () => {

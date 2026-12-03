@@ -108,16 +108,36 @@ test("E6: lượt tuần ghi hai dòng dq và thẻ cặp lệch; chạy lại k
   });
 });
 
-test("E7: lượt tuần không ghi gì vào tin, bài, nhãn đọc gộp", async () => {
+/** Băm nội dung mọi bảng public (bảng ngoài của PostGIS không tính). */
+async function bamMoiBang(c: pg.Client): Promise<Record<string, string>> {
+  const { rows } = await c.query(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'spatial_ref_sys' ORDER BY 1`);
+  const out: Record<string, string> = {};
+  for (const r of rows) out[r.tablename] = await bam(c, `"${r.tablename}"`);
+  return out;
+}
+const CHEN_NHAN = `INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, listing_intent, json_ok, run_id) VALUES ('S03', $1, 'h', 'm', 'v', 'offer', true, 'gt4-nen')`;
+
+test("E7: lượt tuần chỉ ghi ba bảng được phép; tin, bài, nhãn và mọi bảng khác giữ nguyên", async () => {
   await withTx(async (c) => {
     await nap(c);
-    const truoc = Object.fromEntries(await Promise.all(BANG_TIN.map(async (b) => [b, await bam(c, b)])));
-    const r = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia({ n: 0 }), recordCall: async () => {} });
+    await c.query(CHEN_NHAN, ["gt4-p1"]);
+    for (const b of BANG_TIN) assert.ok((await dem(c, `SELECT count(*) n FROM ${b}`)) > 0, `bảng ${b} rỗng — phép băm không thấy UPDATE, DELETE`);
+    const truoc = await bamMoiBang(c);
+    assert.ok(Object.keys(truoc).length > 30, `chỉ thấy ${Object.keys(truoc).length} bảng`);
+    const r = await chayTuan({ q: c, tuan: TUAN, cauHinh: CAU, taoModel: modelGia({ n: 0 }) }); // bộ ghi ai_calls thật
     assert.equal(r.ma, 0, r.dong.join("\n"));
-    for (const b of BANG_TIN) assert.equal(await bam(c, b), truoc[b], `TIN BI GHI ${b}`);
-    // Đối chứng dương cùng fixture: một câu ghi vào tin thì phép băm đổi.
-    await c.query(`UPDATE sale_offer_records SET n_reposts = n_reposts + 1 WHERE offer_id = 'offer_gt4_o1'`);
-    assert.notEqual(await bam(c, "sale_offer_records"), truoc.sale_offer_records, "phép băm không bắt được câu ghi vào tin");
+    const sau = await bamMoiBang(c);
+    for (const b of BANG_TIN) assert.equal(sau[b], truoc[b], `TIN BI GHI ${b}`);
+    assert.deepEqual(Object.keys(sau).filter((b) => sau[b] !== truoc[b]).sort(), ["ai_calls", "dq_check_results", "review_queue"]);
+    // Đối chứng dương từng bảng: một câu UPDATE thì phép băm của bảng đó đổi.
+    for (const [b, sql] of [
+      ["sale_offer_records", `UPDATE sale_offer_records SET n_reposts = n_reposts + 1 WHERE offer_id = 'offer_gt4_o1'`],
+      ["stg_zalo_posts", `UPDATE stg_zalo_posts SET text = text || ' x' WHERE post_id = 'gt4-p1'`],
+      ["silver_labels", `UPDATE silver_labels SET model = 'm2' WHERE run_id = 'gt4-nen'`],
+    ] as const) {
+      await c.query(sql);
+      assert.notEqual(await bam(c, b), truoc[b], `phép băm không bắt được câu ghi vào ${b}`);
+    }
   });
 });
 
