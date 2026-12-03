@@ -360,6 +360,18 @@ export const SWAP_TIMEOUT_S = 300;
 /** HT47 AC-6: tráo quá ngưỡng này (giây) thì WARN và ghi vào trạng thái tráo cho ops_heartbeat. */
 export const SWAP_CHAM_S = 75;
 
+/**
+ * HT10 AC-6: câu cuối trước COMMIT. `statement_timeout` tính lại ở từng câu, nên câu chờ khoá và các câu dọn ngoài khối DO không cộng
+ * vào nhau; câu này đo từ đầu giao dịch tới đây và ném 57014 khi tổng vượt hạn — cả giao dịch lùi.
+ */
+export function kiemHanSql(timeoutS) {
+  return `DO $han$ BEGIN
+  IF clock_timestamp() - transaction_timestamp() > interval '${Number(timeoutS)} seconds' THEN
+    RAISE EXCEPTION 'tổng thời gian tráo vượt ${Number(timeoutS)} s' USING ERRCODE = '57014';
+  END IF;
+END $han$;`;
+}
+
 /** MỘT chuỗi BEGIN … COMMIT tráo toàn bộ bảng sync (tên cloud). `columns[t]` = cột chung
  * local∩cloud đã gửi; `counts[t]` = số dòng đã nạp; `pause` > 0 = móc thử giữ giao dịch mở;
  * `timeoutS` chỉ cho lối thử (ca quá hạn của AC-6) — đường chạy thật dùng SWAP_TIMEOUT_S. */
@@ -416,6 +428,7 @@ END $chk$;`);
     `INSERT INTO sync_stage.swaps (run_id, read_at) VALUES (${lit(runId)}, ${lit(readAt)}::timestamptz);`,
     "DELETE FROM sync_stage.swaps WHERE swapped_at < now() - interval '7 days';",
     `DELETE FROM sync_stage.rows WHERE run_id = ${lit(runId)};`,
+    kiemHanSql(timeoutS),
     "COMMIT;",
   );
   return lines.join("\n");
@@ -549,6 +562,7 @@ export function buildDeltaSwapSql({ runId, readAt, plan, columns, pks, gui, xoa,
     `INSERT INTO sync_stage.swaps (run_id, read_at) VALUES (${lit(runId)}, ${lit(readAt)}::timestamptz);`,
     "DELETE FROM sync_stage.swaps WHERE swapped_at < now() - interval '7 days';",
     `DELETE FROM sync_stage.rows WHERE run_id = ${lit(runId)};`,
+    kiemHanSql(timeoutS),
     "COMMIT;",
   ].join("\n");
 }
@@ -1144,6 +1158,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   } catch (e) {
     await local.query("ROLLBACK").catch(() => {});
     if (e instanceof PhaseError) throw e;
+    // HT10 AC-6: câu đọc bị chính trần của lượt huỷ là quá trần; 57014 khi trần còn hơn 1 s là người huỷ câu, vẫn là lỗi đọc.
+    if (e.code === "57014" && conLai() <= 1) throw new PhaseError("tran", `quá trần ${tran} s (lượt ${kieu}) ở pha read: ${daChay().toFixed(1)} s — ${e.message}`);
     throw new PhaseError("read", e.message);
   }
   lap("read");
@@ -1248,14 +1264,6 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 5. tráo — một giao dịch. HT47: có khoá `swapConn` thì chạy trên MỘT kết nối Postgres (pooler) bằng role sync_swap, không
   // còn trần ~100 s của cổng mgmt; cùng nguyên văn buildSwapSql. Nối/xác thực hỏng TRƯỚC BEGIN → WARN rồi đi mgmt như cũ. Hỏng SAU
   // BEGIN (câu đã gửi) → ROLLBACK + đóng, dọn stage, SYNC FAIL — KHÔNG thử lại bằng mgmt trong lượt (không bao giờ hai bước tráo chồng).
-  // HT10 AC-6: hạn của giao dịch tráo = phần trần còn lại (không quá hạn tráo cũ).
-  const timeoutS = Math.max(1, Math.min(swapTimeoutS, Math.floor(conLai())));
-  const swapVao =
-    kieu === "tang-dan"
-      ? { runId, readAt, plan, columns, pks: khoaBang, gui: soGui, xoa: soXoa, pause: swapPause, timeoutS }
-      : { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS };
-  let swapSql = kieu === "tang-dan" ? buildDeltaSwapSql(swapVao) : buildSwapSql(swapVao);
-  if (moc.suaTrao) swapSql = moc.suaTrao(swapSql); // lối thử: cấy lỗi/đột biến vào câu tráo
   let conn = null;
   if (swapConn?.vang) warn(`swap qua mgmt: ${swapConn.vang}`);
   else if (swapConn) {
@@ -1265,6 +1273,20 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       warn(`swap qua mgmt: ${e.message}`);
     }
   }
+  if (conLai() < 1) {
+    await conn?.dong();
+    await cleanup();
+    kiemTran("swap");
+    throw new PhaseError("tran", `quá trần ${tran} s (lượt ${kieu}) ở pha swap: còn chưa tới 1 s để tráo`);
+  }
+  // HT10 AC-6: hạn của giao dịch tráo = phần trần còn lại (không quá hạn tráo cũ), tính SAU khi nối để giờ nối cũng trừ vào trần.
+  const timeoutS = Math.max(1, Math.min(swapTimeoutS, Math.floor(conLai())));
+  const swapVao =
+    kieu === "tang-dan"
+      ? { runId, readAt, plan, columns, pks: khoaBang, gui: soGui, xoa: soXoa, pause: swapPause, timeoutS }
+      : { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS };
+  let swapSql = kieu === "tang-dan" ? buildDeltaSwapSql(swapVao) : buildSwapSql(swapVao);
+  if (moc.suaTrao) swapSql = moc.suaTrao(swapSql); // lối thử: cấy lỗi/đột biến vào câu tráo
   const duong = conn ? "pooler" : "mgmt";
   const tSwap = Date.now();
   try {
@@ -1286,7 +1308,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     if (!ro && so?.trangThai !== "vang") {
       await danhDauHong(local, `tráo ${runId} không rõ đã COMMIT: ${String(e.message).slice(0, 200)}`).catch((x) => warn(`không ghi được cờ sổ hỏng: ${x.message}`));
     }
-    if (e.code === "57014") throw new PhaseError("tran", `quá trần ${tran} s trong tráo (lượt ${kieu}): ${e.message}`, { duong, giay, quaTran: true });
+    // Chỉ là quá trần khi hạn của giao dịch lấy từ phần trần còn lại; hạn tráo riêng của HT47 ngắn hơn thì vẫn là lỗi tráo.
+    if (e.code === "57014" && timeoutS < swapTimeoutS) throw new PhaseError("tran", `quá trần ${tran} s trong tráo (lượt ${kieu}): ${e.message}`, { duong, giay, quaTran: true });
     throw new PhaseError("swap", e.message, { duong, giay });
   }
   const swapGiay = (Date.now() - tSwap) / 1000;

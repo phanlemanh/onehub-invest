@@ -198,6 +198,7 @@ test("buildSwapSql: một giao dịch, DELETE trước INSERT, upsert giữ-ch�
   const sql = buildSwapSql({ runId: "r1", readAt: "2026-10-23 01:00:00+00", plan, counts, columns, pause: 2 });
   assert.match(sql, /^BEGIN;/);
   assert.match(sql, /COMMIT;$/);
+  assert.match(sql, /> interval '300 seconds' THEN[^;]*ERRCODE = '57014';\s+END IF;\s+END \$han\$;\nCOMMIT;$/, "câu kiểm tổng đứng ngay trước COMMIT");
   assert.equal(sql.match(/BEGIN;/g).length, 1);
   assert.equal(sql.match(/COMMIT;/g).length, 1);
   assert.ok(sql.includes(`pg_advisory_xact_lock(${ADVISORY_KEY})`));

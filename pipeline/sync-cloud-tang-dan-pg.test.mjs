@@ -528,8 +528,15 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.equal(await stageCon(cap, "ht10tranc"), 0, "(c) staging của lượt quá trần phải được dọn");
   assert.deepEqual(await dau(cap), truoc);
   const ngoai = (k) => (s) => s.replace("\nINSERT INTO sync_stage.swaps", `\n${"SELECT pg_sleep(4);\n".repeat(k)}INSERT INTO sync_stage.swaps`);
-  // Chiều đỏ: cùng 6 câu nhưng nằm NGOÀI khối (mỗi câu dưới trần) → giao dịch COMMIT dù tổng vượt trần.
-  const r = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngoai(6) } });
+  // Cùng 6 câu nhưng nằm NGOÀI khối (mỗi câu dưới trần) → câu kiểm tổng trước COMMIT vẫn lùi (soát mã vòng 5, F1).
+  const n = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngoai(6) }, runId: "ht10trann" });
+  assert.equal(n.code, 1, n.log.slice(-500));
+  assert.match(n.log, /SYNC FAIL \[tran\] .*trong tráo.*tổng thời gian tráo vượt/);
+  assert.equal(await stageCon(cap, "ht10trann"), 0, "(c) staging của lượt có câu ngoài khối phải được dọn");
+  assert.deepEqual(await dau(cap), truoc);
+  assert.deepEqual(await dauSo(cap), so);
+  // Chiều đỏ: bỏ câu kiểm tổng (mã vòng 5) → giao dịch COMMIT dù tổng vượt trần.
+  const r = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: (s) => boHan(ngoai(6)(s)) } });
   assert.equal(r.code, 0, `đối chứng: câu rời ngoài khối DO phải COMMIT (trần tính từng câu) — ${r.log.slice(-300)}`);
   await doiN2(cap.lc);
   const ok = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: ngu(2) } });
@@ -548,14 +555,61 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.deepEqual(await dau(cap), truocD, "(d) lượt trọn quá trần mà cloud đổi");
   // Chiều đỏ (M5.MSA vòng 2): đột biến buildSwapSql về dạng câu rời của mã vòng 1 (thân ra ngoài khối DO) và cấy 6 câu ngủ RỜI giữa
   // thân → mỗi câu dưới trần nên giao dịch COMMIT dù tổng vượt trần. Cùng 6 câu ngủ trong khối (mã thật, ngay trên) thì lùi.
+  const roiCoHan = (s) => s.replace("\nINSERT INTO sync_stage.swaps", `\n${"SELECT pg_sleep(4);\n".repeat(6)}INSERT INTO sync_stage.swaps`);
+  const dn = await chay(cap, { env: TRON, moc: { suaTrao: roiCoHan }, runId: "ht10trandn" });
+  assert.equal(dn.code, 1, dn.log.slice(-500));
+  assert.match(dn.log, /SYNC FAIL \[tran\] .*trong tráo.*tổng thời gian tráo vượt/);
+  assert.deepEqual(await dau(cap), truocD, "(d) câu ngoài khối của lượt trọn vượt tổng mà cloud đổi");
   const cauRoi = await dotBien([["${than.map((x) => `  ${x}`).join(\"\\n\")}\nEND $chk$;`);", "END $chk$;`);\n  lines.push(...than.map((x) => x.replace(/^PERFORM /, \"SELECT \")));"]]);
   const nguRoi = (k) => (s) => s.replace("\nDELETE FROM public.", `\n${"SELECT pg_sleep(4);\n".repeat(k)}DELETE FROM public.`);
   await doiN2b(cap.lc);
-  const rd = await chay(cap, { mod: cauRoi, env: TRON, moc: { suaTrao: nguRoi(6) } });
+  const rd = await chay(cap, { mod: cauRoi, env: TRON, moc: { suaTrao: (s) => boHan(nguRoi(6)(s)) } });
   assert.equal(rd.code, 0, `đối chứng (d): câu rời của lượt trọn COMMIT dù tổng vượt trần — ${rd.log.slice(-300)}`);
   await doiN2(cap.lc);
   const okd = await chay(cap, { env: TRON, moc: { suaTrao: nguTron(2) } });
   assert.equal(okd.code, 0, okd.log.slice(-500));
+});
+/** Đột biến về mã vòng 5: bỏ câu kiểm tổng thời gian trước COMMIT. */
+function boHan(s) {
+  const x = s.replace(/\nDO \$han\$[\s\S]*?END \$han\$;/, "");
+  assert.notEqual(x, s, "đột biến: không thấy câu kiểm tổng");
+  return x;
+}
+const TRAN_DOC = 6;
+t("HT10-AC-6/doc: câu đọc bị trần huỷ → SYNC FAIL [tran], trạng thái qua-tran; chiều đỏ mã vòng 5 → [read]; câu đọc bị người huỷ → [read]", async () => {
+  const cap = await moCap();
+  assert.equal((await chay(cap)).code, 0);
+  const truoc = await dau(cap);
+  const so = await dauSo(cap);
+  const env = { ...BAT, CLOUD_SYNC_TRAN_GIAY: String(TRAN_DOC) };
+  /** Giữ khoá một bảng trong lúc chạy `fn`: câu đọc bảng ấy đứng tới khi bị huỷ. */
+  const khoa = async (fn) => {
+    await cap.lc.query("BEGIN");
+    await cap.lc.query("LOCK TABLE sale_offer_records IN ACCESS EXCLUSIVE MODE");
+    try { return await fn(); } finally { await cap.lc.query("ROLLBACK"); }
+  };
+  const a = await khoa(() => chay(cap, { env, runId: "ht10doc" }));
+  assert.equal(a.code, 1, a.log.slice(-500));
+  assert.match(a.log, /SYNC FAIL \[tran\] .*ở pha read: .*statement timeout/);
+  assert.equal(JSON.parse(readFileSync(cap.stateFile, "utf8")).ket_cuc, "qua-tran");
+  assert.equal(await stageCon(cap, "ht10doc"), 0);
+  assert.deepEqual(await dau(cap), truoc);
+  assert.deepEqual(await dauSo(cap), so);
+  const cu = await dotBien([['if (e.code === "57014" && conLai() <= 1)', "if (false)"]]);
+  const r = await khoa(() => chay(cap, { env, mod: cu }));
+  assert.match(r.log, /SYNC FAIL \[read\] /, "đối chứng: mã vòng 5 báo [read]");
+  // Người huỷ câu khi trần còn nhiều: vẫn là lỗi đọc.
+  const h = await khoa(async () => {
+    const luot = chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "90" } });
+    for (let i = 0; i < 60; i++) {
+      const { rowCount } = await cap.admin.query("SELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND wait_event_type = 'Lock'", [cap.may]);
+      if (rowCount) break;
+      await new Promise((x) => setTimeout(x, 500));
+    }
+    return luot;
+  });
+  assert.equal(h.code, 1);
+  assert.match(h.log, /SYNC FAIL \[read\] /);
 });
 const stageCon = async (cap, runId) => (await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = $1", [runId])).rows[0].n;
 async function doiN2b(lc) {
