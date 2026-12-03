@@ -1,0 +1,1 @@
+{"id":"d-20261203T102057Z-1","type":"approach","stage":"S1","at":"2026-12-03T10:20:57Z","decision":"Ngưỡng và cờ dừng chứng bằng trang giả hai luồng, kèm bản hỏng đúng logic vòng 1; không chạy nguồn thật.","why":"Lượt thật phải qua triển khai riêng; GS cấm chạy tay.","cost_if_wrong":"Lượt thử đầu gặp tình huống trang giả không dựng; LL canh và dừng tay."}
