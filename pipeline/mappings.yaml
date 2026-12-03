@@ -228,7 +228,7 @@ canonical:
         trường phát biểu + cột sale_offer_records.legal_status; (4) trigger miền 156 + CHECK cột theo trục enums.legal_status;
         (5) khai ở mappings này (canonical.fields + enums.legal_status + trục assertion_field); (6) DQ: miền giá trị qua
         pipeline/dq-enum-vocab.mjs, độ phủ trên tin bằng pipeline/scripts/do-phu-dac-diem.mjs. Mã S06 property_legal_document
-        (Hỏi-1 Mạnh 02/12; nhãn đọc trên trang 03/12, ba tin mỗi mã): 2 → cho_so, 5 → hdmb, 6 → so_rieng; mã 4 «Hợp đồng đặt
+        (Hỏi-1 Mạnh 02/12; nhãn đọc trên trang 03/12, ba tin mỗi mã): chỉ tin căn hộ, 2 → cho_so, 5 → hdmb, 6 → so_rieng (loại khác cùng mã nghĩa khác, chưa có nhãn); mã 4 «Hợp đồng đặt
         cọc» không có mã trong trục nên không map; mã 1 trang không hiện nhãn, chỉ ghi từ chữ bài.
       checked_on: "2026-12-02"
     area_id:

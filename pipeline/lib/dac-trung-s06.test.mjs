@@ -48,6 +48,10 @@ function chayMaTran(doc) {
     o(`pháp lý ${ma}`, f.length === 1 && f[0].value === value && f[0].rule_id === "payload.property_legal_document"
       && f[0].evidence.khoa === "property_legal_document" && f[0].evidence.ma === ma && f[0].evidence.nhan && kq.bo.length === 0, kq);
   }
+  for (const loai of ["house", "land", "commercial", "room", null]) for (const ma of [1, 2, 5, 6]) {
+    const kq = doc({ payload: { property_legal_document: ma } }, loai);
+    o(`pháp lý ${loai} ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === "chua-nhan", kq);
+  }
   for (const [ma, lyDo] of [[1, "chua-nhan"], [3, "ma-la"], [4, "ma-la"]]) {
     const kq = doc({ payload: { property_legal_document: ma } }, "apartment");
     o(`pháp lý ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === lyDo, kq);

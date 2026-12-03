@@ -103,6 +103,11 @@ export const MA_NOI_THAT_S06 = Object.freeze({
 });
 /** Mã pháp lý S06 có trên nguồn mà trang không hiện nhãn (đọc 03/12) — không thành phát biểu. */
 export const MA_PHAP_LY_S06_BIET = Object.freeze([1]);
+/**
+ * Mọi nhãn đọc 03/12 đều là tin CĂN HỘ. Loại khác dùng cùng mã với nghĩa khác: đo trên bản chép, nhà riêng mã 5 đi với chữ «sổ chung,
+ * vi bằng» ở 618 tin, lệch chữ 865/871 — nên loại khác chưa có nhãn, chỉ lấy từ chữ bài.
+ */
+const MA_PHAP_LY_CHUA_NHAN_LOAI_KHAC = Object.freeze([1, 2, 5, 6]);
 /** Mã pháp lý S06 → trục legal_status (nhãn nguồn giữ ở evidence.nhan). */
 export const MA_PHAP_LY_S06 = Object.freeze({
   2: { value: L.cho_so, nhan: "Đang chờ sổ" }, 5: { value: L.hdmb, nhan: "Hợp đồng mua bán" },
@@ -146,6 +151,7 @@ export function docDacDiemS06(ad, propertyType) {
   doc(propertyType === "apartment" ? "balconydirection" : "direction", MA_HUONG_S06, ASSERTION_FIELD.direction_faces);
   doc("furnishing_sell", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
   doc("furnishing_rent", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
-  doc("property_legal_document", MA_PHAP_LY_S06, ASSERTION_FIELD.legal_status, MA_PHAP_LY_S06_BIET);
+  const canHo = propertyType === "apartment";
+  doc("property_legal_document", canHo ? MA_PHAP_LY_S06 : {}, ASSERTION_FIELD.legal_status, canHo ? MA_PHAP_LY_S06_BIET : MA_PHAP_LY_CHUA_NHAN_LOAI_KHAC);
   return { phat, bo };
 }
