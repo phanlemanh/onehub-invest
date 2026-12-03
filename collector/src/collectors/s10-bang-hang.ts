@@ -63,19 +63,23 @@ for (const p of ds) {
   }
   dem++;
   const items = []; let rows = 0; const notes = []; let failed = 0;
+  // tổng kết dự án ghi TRƯỚC khi thoát giữa chừng (0312-38 a: chặn tại bt sau thì
+  // dự án đang dở vẫn có dòng tổng kết → vào soDuAnHong, không mất dấu)
+  const tongKet = async () => { await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows, failed, notes }) + "\\n"); };
   for (const bt of ["177", "178"]) {
     const params = { project_id: p.id, block_type: bt, block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" };
     let r;
     try { r = await page.fetch("/index.php?mod=home&sub=project&act=load_stock", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "x-requested-with": "XMLHttpRequest" }, body: new URLSearchParams(params).toString(), timeout: 180000 }); }
     catch (e) { failed++; notes.push("bt=" + bt + " lỗi " + String(e).slice(0, 80)); await nghi(); continue; }
-    if (r.status === 403 || r.status === 429) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.status, id: p.id, bt }) + "\\n"); process.exit(5); }
+    if (r.status === 403 || r.status === 429) { await tongKet(); await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.status, id: p.id, bt }) + "\\n"); process.exit(5); }
     let j = null; try { j = JSON.parse(r.body); } catch {}
     if (!j) {
-      if (/captcha|xác minh|verify/i.test(r.body)) { await fs.appendFile(OUT, JSON.stringify({ dung: "xac-minh", id: p.id, bt }) + "\\n"); process.exit(6); }
+      if (/captcha|xác minh|verify/i.test(r.body)) { await tongKet(); await fs.appendFile(OUT, JSON.stringify({ dung: "xac-minh", id: p.id, bt }) + "\\n"); process.exit(6); }
       failed++; notes.push("bt=" + bt + " status=" + r.status + " không phải JSON"); await nghi(); continue;
     }
     const html = j.html || "";
     const n = (html.match(/class="p_row/g) || []).length;
+    rows += n; // 0312-38 b: rows tổng kết = tổng số hàng các bt thành công (trước đây luôn 0)
     const item = { source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } };
     items.push(item);
     // 0312-23: GHI TỪNG item ra JSONL ngay — outer docKetQua đọc được cả khi dừng giữa chừng

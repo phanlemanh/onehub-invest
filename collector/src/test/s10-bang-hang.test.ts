@@ -283,3 +283,57 @@ test("s10 một dự án hỏng (fetch ném cả 2 khối) — lượt thoát 0 
     await rm(thu, { recursive: true, force: true });
   }
 });
+
+// claudedp-0312-38 hai điểm nhỏ: (a) dự án hỏng bt 177 rồi bt 178 gặp chặn — thoát
+// trước dòng tổng kết → dự án không vào failed; (b) rows trong dòng tổng kết luôn 0.
+test("s10 chặn tại bt sau: dự án dở vẫn có dòng tổng kết trước dung; rows tổng = tổng bt thành công", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-chan-sau-"));
+  const outJsonl = join(thu, "kq.jsonl");
+  const { sinhScriptTrong, docKetQua } = await import(GOC.href);
+  const script = sinhScriptTrong("https://base-fake", null, outJsonl);
+  const demSoGui = { n: 0 };
+  const page = {
+    async goto() { return null; },
+    async waitForLoadState() { return null; },
+    async evaluate(fnOrSrc: any) {
+      const src = typeof fnOrSrc === "function" ? fnOrSrc.toString() : String(fnOrSrc);
+      if (src.includes("querySelectorAll")) {
+        return [{ id: "11", t: "A" }, { id: "22", t: "B" }, { id: "33", t: "C" }];
+      }
+      if (src.includes("Đăng xuất")) return true;
+      return null;
+    },
+    async fetch(duong: string) {
+      void duong;
+      demSoGui.n++;
+      // dự án 11: 2 lời 200 (mỗi html 2 p_row) → rows tổng 4
+      // dự án 22: bt 177 ném (hỏng), bt 178 → 403 (chặn tại bt sau)
+      if (demSoGui.n === 3) throw new Error("mạng lỗi bt 177");
+      if (demSoGui.n === 4) return { status: 403, body: "blocked" };
+      return { status: 200, body: JSON.stringify({ html: '<div class="p_row"></div>'.repeat(2), total_record: 2 }) };
+    },
+  };
+  const taskSpace = async () => ({ page: () => page, finish: async () => {} });
+  const fsGia: any = await import("node:fs/promises");
+  const vm = require2("node:vm");
+  const ctxGia: any = {
+    taskSpace, console, fsGia, setTimeout, clearTimeout, URLSearchParams,
+    process: { exit: (ma: number) => { throw Object.assign(new Error("EXIT:" + ma), { EXIT: ma }); } },
+  };
+  ctxGia.globalThis = ctxGia;
+  const scriptChay = script.replace('await import("node:fs/promises")', "fsGia").replaceAll('import("node:fs")', 'fsGia');
+  const obj = new vm.Script("(async () => {\n" + scriptChay + "\n})()", { filename: "s10-chan-sau.js" });
+  const ma = await (async () => { try { return await obj.runInContext(vm.createContext(ctxGia)); } catch (e: any) { if (e?.EXIT !== undefined) return e.EXIT; throw e; } })();
+  assert.equal(ma, 5, "403 tại bt sau → thoát 5");
+  const raw = readFileSync(outJsonl, "utf8");
+  const dongDung = raw.split("\n").findIndex((l) => l.includes('"http-403"'));
+  const dongTongKet22 = raw.split("\n").find((l) => l.includes('"id":"22"') && l.includes('"failed"'));
+  assert.ok(dongTongKet22, "dự án 22 phải có dòng tổng kết TRƯỚC dòng dung");
+  assert.ok(dongDung > raw.split("\n").indexOf(dongTongKet22), "tổng kết đứng trước dung");
+  const kq = docKetQua(outJsonl);
+  assert.equal(kq.soDuAnHong, 1, "dự án 22 dở vào soDuAnHong (failed=1)");
+  assert.equal(kq.dung, "http-403");
+  const dongTongKet11 = JSON.parse(raw.split("\n").find((l) => l.includes('"id":"11"') && l.includes('"failed"'))!);
+  assert.equal(dongTongKet11.rows, 4, "rows tổng kết = tổng số hàng các bt thành công (2+2)");
+  await rm(thu, { recursive: true, force: true });
+});
