@@ -52,3 +52,8 @@ Source input: GIAO claudedp-0312-19, hai lần MỞ LẠI, phán của GS 03/12.
   - Ngoài-2: luồng đang dở một tin khi cờ bật vẫn làm nốt tin ấy, nên sau captcha đạt ngưỡng có thể có thêm tối đa một tin đang dở.
   - Ngoài-3: lỗi trang và timeout tính chung với captcha, nên mạng chậm cũng có thể dừng lượt và ghi dấu dừng ngày.
   - Ngoài-4: `pipeline/thu-so-s06.mjs` đã trúng lưới ngay trên main (nợ cũ); AC-6 chỉ soát phần nhánh thêm.
+  - Ngoài-5: captcha xen kẽ với tin lành không bao giờ đủ «liên tiếp» ở ngưỡng 2; ngưỡng 1 thì dừng ngay.
+  - Ngoài-6: kill -9 script rồi lượt sau có thể chạy chồng; TERM đến trước khi gắn bẫy thì không có dấu dừng; hai lượt cùng gỡ khoá
+    sót có thể cùng vào; lượt qua nửa đêm ghi dấu cho ngày bắt đầu.
+  - Ngoài-7: script chờ bộ thu tới 75 giây, dài hơn hạn mặc định 20 giây của launchd khi gỡ job: plist phải đặt ExitTimeOut lớn hơn
+    75 trước khi nạp.
