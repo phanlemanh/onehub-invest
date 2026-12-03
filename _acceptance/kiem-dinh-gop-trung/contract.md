@@ -53,7 +53,8 @@ bản chữ thì lời đó tính hỏng; quá một nửa số lời hỏng th�
 
 ### AC-4 — Trần tiền theo tuần, kể cả lượt thử lại
 Given trần tiền TUẦN (mặc định theo Hỏi-2) tính bằng token của các dòng `ai_calls` `viec = 'gom-mu-s03'` mang tuần ISO đang
-chạy nhân bảng giá `ai_model_prices`, và model giả có giá mỗi lời,
+chạy nhân giá đô-la của chính model ấy trong bảng chọn model
+(`agent/config/doc-gop-s03.json`), và model giả có giá mỗi lời,
 When (a) ước trước khi gọi cộng tiền đã chi của tuần vượt trần; (b) tiền đã chi cộng ước lời kế vượt trần giữa lượt; (c) một
 lượt thoát 1 rồi lượt đêm sau chạy lại cùng tuần,
 Then (a) không gọi model; (b) dừng trước lời vượt; (a), (b) không ghi dòng `dq_check_results` hay thẻ nào của tuần, in dòng
