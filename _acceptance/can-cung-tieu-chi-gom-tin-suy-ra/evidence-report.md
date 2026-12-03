@@ -108,7 +108,7 @@ human_signoff:
   run_id: design-gate-172d54cdcf
   exit_code: 0
   baseline: red
-  verifier: scripts/design-gate.mjs
+  verifier: config:executors.design.gate
   verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: design-gate.mjs --jsdom app app/src/components/ops/deal-similar.tsx
