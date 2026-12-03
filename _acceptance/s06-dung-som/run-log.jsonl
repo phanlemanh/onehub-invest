@@ -1,0 +1,13 @@
+{"ts": "2026-12-03T10:21:35Z", "round": 1, "evalId": "E1", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T10:21:35Z", "round": 1, "evalId": "E2", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T10:21:35Z", "round": 1, "evalId": "E3", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T10:21:35Z", "round": 1, "evalId": "E4", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T10:22:48Z", "round": 1, "evalId": "E5", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06-run.test.mjs"}
+{"ts": "2026-12-03T10:22:53Z", "round": 1, "evalId": "E6", "run_id": "r1-20261203T102135Z", "exit_code": 0, "cmd": "bash _acceptance/s06-dung-som/probes/soat-ten.sh"}
+{"ts": "2026-12-03T12:17:52Z", "round": 2, "evalId": "E1", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T12:17:52Z", "round": 2, "evalId": "E2", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T12:17:52Z", "round": 2, "evalId": "E3", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T12:17:52Z", "round": 2, "evalId": "E4", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "cd pipeline && HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06.test.mjs"}
+{"ts": "2026-12-03T12:19:09Z", "round": 2, "evalId": "E5", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06-run.test.mjs"}
+{"ts": "2026-12-03T12:19:14Z", "round": 2, "evalId": "E6", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "bash _acceptance/s06-dung-som/probes/soat-ten.sh"}
+{"ts": "2026-12-03T12:23:14Z", "round": 2, "evalId": "E6", "run_id": "r2b-20261203T122308Z", "exit_code": 0, "cmd": "bash _acceptance/s06-dung-som/probes/soat-ten.sh"}
