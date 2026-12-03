@@ -22,6 +22,7 @@ import { napDanhBaThuMuc } from "../import-s09-danh-ba.mjs";
 import { moiKhoa, upiToa } from "../lib/danh-ba-vat-the.mjs";
 import { execFileSync } from "node:child_process";
 import { FILL } from "../sync-cloud.mjs";
+import { tenNguonTang } from "../lib/ten-nguon-tang.mjs";
 import { guardValues } from "../lib/tier-a-guard.mjs";
 import { docSourceNameEntries } from "../lib/source-name-entries.mjs";
 
@@ -400,21 +401,22 @@ test("chạy lại — 0 khoá mới, 0 bí danh mới, mọi căn đã đặt n
 // ---- AC-9: mọi thứ rời máy chỉ mang mã S09 ----------------------------------------------------------------------------------
 const BANG_CAM = [/^stg_/, "buildings", "stacks", "units", "registry_aliases"];
 const bangCamTrongDay = (fill) => fill.filter((t) => BANG_CAM.some((m) => (m instanceof RegExp ? m.test(t) : m === t)));
-// Tệp của hàng lấy từ diff với main (vòng 2 t20), chỉ soát DÒNG THÊM: tệp chung (LO-TRINH.html, config.yaml) có dòng của hàng khác. Sau
-// khi gộp, diff rỗng → soát trọn các tệp riêng của hàng theo VUNG.
+// Tệp của hàng lấy từ diff với main (vòng 2 t20), đếm PHẦN TĂNG của từng tên so với merge-base (GS phán 04/12): tệp máy sinh
+// (LO-TRINH.html) vẽ lại thì chép cả tên đã có trên main. Sau khi gộp, diff rỗng → soát trọn các tệp riêng của hàng theo VUNG, trước rỗng.
 const VUNG = [/^pipeline\/lib\/s09-can-/, /^pipeline\/scripts\/danh-ba-s09-can/, /^db\/migrations\/(144|150)_/, /^app\/.*review-.*can-lech/,
   /^docs\/superpowers\/(plans|specs)\/2026-11-(18|26)-nap-s09-can-cao-tang/, /^_acceptance\/nap-s09-can-cao-tang-vao-danh-ba\//];
 const ANH = /\.(png|jpe?g|webp|gif)$/i;
 const git = (...a) => execFileSync("git", ["-C", GOC, ...a], { encoding: "utf8", maxBuffer: 64 << 20 });
-/** { tệp: chữ } của hàng; tệp không đọc được hay không có main để so thì ném — không tính là sạch. */
+/** { tệp: { truoc, sau } } của hàng; tệp không đọc được hay không có main để so thì ném — không tính là sạch. Tệp mới: trước rỗng. */
 function tepCuaHang(doc = (f) => readFileSync(join(GOC, f), "utf8")) {
   const goc = git("merge-base", "HEAD", "origin/main").trim();
-  const ds = git("diff", "--name-only", "--diff-filter=d", goc).split("\n").filter((f) => f && !ANH.test(f));
-  if (!ds.length) return Object.fromEntries(git("ls-files").split("\n").filter((f) => VUNG.some((re) => re.test(f)) && !ANH.test(f)).map((f) => [f, doc(f)]));
-  return Object.fromEntries(ds.map((f) => {
-    doc(f);
-    return [f, git("diff", "-U0", goc, "--", f).split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++")).map((l) => l.slice(1)).join("\n")];
-  }));
+  const ds = git("diff", "--name-only", "--no-renames", "--diff-filter=d", goc).split("\n").filter((f) => f && !ANH.test(f));
+  if (!ds.length) {
+    return Object.fromEntries(git("ls-files").split("\n").filter((f) => VUNG.some((re) => re.test(f)) && !ANH.test(f))
+      .map((f) => [f, { truoc: "", sau: doc(f) }]));
+  }
+  const moi = new Set(git("diff", "--name-only", "--no-renames", "--diff-filter=A", goc).split("\n"));
+  return Object.fromEntries(ds.map((f) => [f, { truoc: moi.has(f) ? "" : git("show", `${goc}:${f}`), sau: doc(f) }]));
 }
 const noiTrung = (h) => h.path.replace(/\[\d+\]/g, "").split(".").slice(0, 2).join(".");
 
@@ -442,13 +444,17 @@ test("AC-9 danh sách đẩy không có stg và ba bảng vật thể; thẻ, lo
     const tho = tepCuaHang();
     assert.ok(Object.keys(tho).length >= 4, `tiền đề: phải có tệp của hàng để soát, thấy ${Object.keys(tho).length}`);
     for (const f of ["pipeline/lib/s09-can-dung.mjs", "db/migrations/144_danh_ba_moc.sql"]) assert.ok(f in tho, `danh sách tệp của hàng thiếu ${f}`);
-    const noiDung = Object.fromEntries(Object.entries(tho).map(([f, t]) => [f, boDinhDanh(t)]));
-    assert.deepEqual(guardValues({ review_queue: the, log: log.map(boDinhDanh), tep: noiDung }, entries).map(noiTrung), [],
-      "thẻ, log hay tệp của hàng mang tên nguồn thật");
+    const noiDung = Object.fromEntries(Object.entries(tho).map(([f, t]) => [f, { truoc: boDinhDanh(t.truoc), sau: boDinhDanh(t.sau) }]));
+    assert.deepEqual(guardValues({ review_queue: the, log: log.map(boDinhDanh) }, entries).map(noiTrung), [], "thẻ hay log mang tên nguồn thật");
+    assert.deepEqual(tenNguonTang(noiDung, entries), [], "tệp của hàng thêm tên nguồn thật so với merge-base");
     const GIA = "zz-nguon-gia-lap-s43", coGia = [...entries, { code: "S99", realName: GIA, wholeOnly: false }];
     // Chiều đỏ ở tệp và log: cấy tên giả vào một tệp của diff, vào log; tệp không đọc được thì ném.
-    const tepDau = Object.keys(noiDung)[0];
-    assert.equal(guardValues({ tep: { ...noiDung, [tepDau]: `${noiDung[tepDau]}\ntừ ${GIA}` } }, coGia).length >= 1, true, "chiều đỏ: cấy tên giả vào tệp của diff phải bị bắt");
+    const tepDau = Object.keys(noiDung)[0], goc1 = noiDung[tepDau], voi = (truoc, sau) => tenNguonTang({ ...noiDung, [tepDau]: { truoc, sau } }, coGia);
+    const DO = [{ path: tepDau, code: "S99", them: 1 }];
+    assert.deepEqual(voi(goc1.truoc, `${goc1.sau}\ntừ ${GIA}`), DO, "chiều đỏ: cấy tên giả vào tệp của diff phải bị bắt");
+    assert.deepEqual(voi(`${goc1.truoc}\ntừ ${GIA} 4`, `${goc1.sau}\ntừ ${GIA} 5`), [], "chiều xanh «chép lại»: tên có sẵn ở merge-base, giữ số lần, không tính");
+    assert.deepEqual(voi(`${goc1.truoc}\ntừ ${GIA}`, `${goc1.sau}\ntừ ${GIA} và ${GIA}`), DO, "chiều đỏ «thêm một lần»: tên có sẵn mà thêm một lần phải bị bắt");
+    assert.ok(!JSON.stringify(voi(goc1.truoc, `${goc1.sau}\ntừ ${GIA}`)).includes(GIA), "bộ đếm phần tăng in giá trị trúng");
     assert.equal(guardValues({ log: [...log, `từ ${GIA}`] }, coGia).length >= 1, true, "chiều đỏ: cấy tên giả vào log phải bị bắt");
     assert.throws(() => tepCuaHang(() => { throw new Error("không đọc được tệp"); }), /không đọc được tệp/);
     await db.query("UPDATE review_queue SET evidence = evidence || jsonb_build_object('ghi', $1::text) WHERE item_id LIKE 's09-can-lech:%'", [`từ ${GIA}`]);

@@ -54,8 +54,8 @@ evals:
     criterion: AC-9
     executor: script
     cmd: config:executors.script.s09_can_db
-    expected: "Danh sách đẩy của sync-cloud không có bảng stg căn S09, buildings, stacks, units; soát thẻ, log và tệp của hàng ra 0 tên thật. Chiều đỏ: cấy một chuỗi tên thật giả lập vào thẻ fixture thì bộ soát thoát khác 0, nêu bảng và cột, không in giá trị"
-    paths: ["pipeline/sync-cloud.mjs", "pipeline/lib/s09-can-dung.mjs"]
+    expected: "Danh sách đẩy của sync-cloud không có bảng stg căn S09, buildings, stacks, units; thẻ, log 0 tên thật; tệp của hàng không thêm tên nào so với gốc (merge-base với main). Chiều đỏ: cấy một chuỗi tên thật giả lập vào thẻ fixture thì bộ soát thoát khác 0, nêu bảng và cột, không in giá trị"
+    paths: ["pipeline/sync-cloud.mjs", "pipeline/lib/s09-can-dung.mjs", "pipeline/lib/ten-nguon-tang.mjs", "pipeline/lib/ten-nguon-tang.test.mjs"]
   - id: E10
     criterion: AC-10
     executor: script
