@@ -75,3 +75,33 @@ test("s09-quy-can: 403 → ném tiền tố CHAN-403 (CLI ánh xạ mã thoát)"
     await rm(thu, { recursive: true, force: true });
   }
 });
+
+test("s09-quy-can: trần lời đếm CẢ lần thử lại (0312-24) — 1 lời chính với 1 lần mạng lỗi = 2 lần gửi, dừng ở trần 1", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s09-quy-can-test3-"));
+  const tsv = join(thu, "du-an.tsv");
+  await writeFile(tsv, "id\tten\nid-A\tA\nid-B\tB\n", "utf8");
+  process.env.S09_CHANNEL_BASE = "https://channel-fake";
+  process.env.S09_QUY_CAN_DU_AN = tsv;
+  process.env.S09_EP_INVENTORIES = "/fake-ep";
+  process.env.S09_EP_BODY_MAU = '{"pid":[<id>],"loai":"G"}';
+  process.env.S09_QUY_CAN_GIOI_HAN = "1";
+  const { s09QuyCan } = await import(GOC.href);
+  const origFetch = globalThis.fetch;
+  let soGui = 0;
+  globalThis.fetch = (async () => {
+    soGui++;
+    if (soGui === 1) throw new TypeError("fetch failed (mạng)"); // thử lại 1 lần sau 5s
+    return new Response(JSON.stringify({ code: 200, data: [{ ma: 1 }], meta: { total: 1 } }), { status: 200 });
+  }) as typeof fetch;
+  const ctx = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  try {
+    const { items, coverage } = await s09QuyCan.collect(ctx as never);
+    assert.equal(soGui, 2, "1 lời chính tiêu 2 lần gửi HTTP (1 thử lại)");
+    assert.equal(coverage.methods["ep-danh-muc-can"], 2, "trần đếm tổng lần gửi (soGui)");
+    assert.equal(items.length, 1, "trần 1 lời → chỉ dự án A, không qua dự án B");
+  } finally {
+    globalThis.fetch = origFetch;
+    delete process.env.S09_QUY_CAN_GIOI_HAN;
+    await rm(thu, { recursive: true, force: true });
+  }
+});

@@ -32,9 +32,10 @@ const TRA_LAI = [5000, 15000, 30000];
 
 const ngu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type KetQua = { j: Record<string, unknown> | null; status: number; loi?: string };
+type KetQua = { j: Record<string, unknown> | null; status: number; loi?: string; soGui: number };
 
-/** GỌI MỘT LỜI — ném {CHAN} khi 403/429; thử lại 3 lần cho mạng/5xx rồi trả loi. */
+/** GỌI MỘT LỜI — ném {CHAN} khi 403/429; thử lại 3 lần cho mạng/5xx rồi trả loi.
+ *  soGui = số lần gửi HTTP thật (0312-24: trần S09 đếm CẢ lời thử lại). */
 async function goiMotLan(
   ch: string, duong: string, than: string, signal: AbortSignal,
   ctx: CollectContext,
@@ -53,13 +54,13 @@ async function goiMotLan(
       }
       let j: Record<string, unknown> | null = null;
       try { j = JSON.parse(text) as Record<string, unknown>; } catch { /* payload lạ → j null */ }
-      return { j, status: r.status };
+      return { j, status: r.status, soGui: lucThu + 1 };
     } catch (e) {
       const chan = (e as { CHAN?: number })?.CHAN;
       if (chan) throw e;
       if (lucThu < TRA_LAI.length) { await ngu(TRA_LAI[lucThu]); continue; }
       ctx.log(`endpoint kênh S09 lỗi mạng: ${String((e as Error)?.message ?? e)}`);
-      return { j: null, status: 0, loi: String((e as Error)?.message ?? e) };
+      return { j: null, status: 0, loi: String((e as Error)?.message ?? e), soGui: lucThu + 1 };
     }
   }
 }
@@ -131,7 +132,7 @@ export const s09QuyCan: Collector = {
         await ctx.rateLimit.take();
         const r = await goiMotLan(ch, `${ep}?page=${trang}&size=${SIZE}`,
           mau.replace("<id>", JSON.stringify(d.id)), AbortSignal.timeout(20_000), ctx);
-        soLuoc++;
+        soLuoc += r.soGui; // 0312-24: trần đếm cả lời thử lại (tổng lần gửi HTTP)
         const ds = hom(r.j);
         tong = Number((r.j?.meta as { total?: number } | undefined)?.total ?? 0);
         items.push({
