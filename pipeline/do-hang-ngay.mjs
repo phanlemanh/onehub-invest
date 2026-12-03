@@ -327,10 +327,11 @@ export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = fa
   if (write) {
     // Một dòng mỗi (kiểm, đối tượng, ngày đo): xoá theo ngày đo ghi trong detail (không theo giờ chạy), đóng dấu clock_timestamp()
     // để các lần chạy trong cùng giao dịch vẫn xếp được trước sau.
-    await client.query(
+    // Đột biến DA14-AC-5: `xoa-moi-ngay:<kiểm>` bỏ điều kiện ngày của đúng một kiểm, `khong-xoa` bỏ bước xoá.
+    const xoaNham = dotBien?.startsWith("xoa-moi-ngay:") ? dotBien.slice("xoa-moi-ngay:".length) : null;
+    if (dotBien !== "khong-xoa") await client.query(
       `DELETE FROM dq_check_results WHERE check_name IN ('do1-chuyen-bac', 'do1-giu-nhap', 'do1-bo-sot', 'do1-tin-hieu', 'do1-muc-gan')
-         AND ${dotBien === "xoa-moi-ngay" ? "$1::text IS NOT NULL AND $2::timestamptz IS NOT NULL AND $3::timestamptz IS NOT NULL"   // đột biến DA14-AC-5: bỏ điều kiện ngày
-           : "(detail::jsonb ->> 'ngay' = $1 OR (checked_at >= $2 AND checked_at < $3))"}`, [ngay, tu, den]);
+         AND (detail::jsonb ->> 'ngay' = $1 OR (checked_at >= $2 AND checked_at < $3) OR check_name = $4)`, [ngay, tu, den, xoaNham]);
     for (const r of ra) {
       await client.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES (clock_timestamp(), $1, $2, $3, $4)`,
         [r.check_name, r.entity, r.status, JSON.stringify({ ngay, ...r.detail })]);

@@ -105,8 +105,9 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
         <FramePanel>
           <Alert variant="warning" data-muc-gan-canh-bao="">
             <TriangleAlertIcon aria-hidden="true" />
-            <AlertTitle>{fmtInt(demOTut(canhBao))} ô tụt so với trung bình 7 ngày</AlertTitle>
+            <AlertTitle>{fmtInt(demOTut(canhBao))} ô tụt</AlertTitle>
             <AlertDescription>
+              <p>So với trung bình 7 ngày.</p>
               <ul className="flex flex-col gap-1">
                 {canhBao.slice(0, 8).map((c) => (
                   <li key={`${c.vung}|${c.loai}|${c.muc}`} className="tabular-nums">
@@ -123,7 +124,8 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
         <FramePanel>
           <Alert variant="info" data-muc-gan-chua-du-ngay="">
             <InfoIcon aria-hidden="true" />
-            <AlertTitle>Cảnh báo bật khi có đủ {fmtInt(nguong.ngay_toi_thieu)} ngày số (đang có {fmtInt(data.so_ngay_ls ?? 0)})</AlertTitle>
+            <AlertTitle>Chưa đủ ngày để cảnh báo</AlertTitle>
+            <AlertDescription>Cảnh báo bật khi có đủ {fmtInt(nguong.ngay_toi_thieu)} ngày số (đang có {fmtInt(data.so_ngay_ls ?? 0)}).</AlertDescription>
           </Alert>
         </FramePanel>
       ) : null}
@@ -131,8 +133,8 @@ export function MucGan({ data, nguon, loai, areaNames = {} }: { data: MucGanData
         <FramePanel>
           <Alert variant="destructive" data-muc-gan-khong-doc-duoc="">
             <TriangleAlertIcon aria-hidden="true" />
-            <AlertTitle>Không đọc được chi tiết mức gắn</AlertTitle>
-            <AlertDescription>Có dòng đo nhưng chi tiết bị ẩn hoặc hỏng. Đây không phải số tin bằng không.</AlertDescription>
+            <AlertTitle>Không đọc được chi tiết</AlertTitle>
+            <AlertDescription>Có dòng đo mức gắn nhưng chi tiết bị ẩn hoặc hỏng. Đây không phải số tin bằng không.</AlertDescription>
             <AlertAction>
               <Button variant="outline" size="sm" onClick={() => router.refresh()}>Thử lại</Button>
             </AlertAction>

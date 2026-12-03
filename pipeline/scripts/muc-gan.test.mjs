@@ -79,7 +79,7 @@ test("DA14-AC-4 ngày D−8 ngoài cửa sổ không vào trung bình; đột bi
   assert.equal(kq.canh_bao[0]?.tb7, 50, "D−8 không vào trung bình");
   assert.equal(kq.canh_bao[0]?.so_ngay, 7);
   const dot = canhBao(dungO(oDuAn(44)), ls, D, { dotBien: "bo-cua-so" });
-  assert.notEqual(dot.canh_bao[0]?.tb7, 50, "đột biến bo-cua-so: trung bình kéo cả D−8 — thước bắt được cửa sổ sai");
+  assert.equal(dot.canh_bao[0]?.tb7, 56.3, "đột biến bo-cua-so: trung bình kéo cả D−8 (56,3) — thước bắt được cửa sổ sai");
   assert.ok(ls.some((d) => d.ngay < luiNgay(D, NGUONG.cua_so)));
 });
 

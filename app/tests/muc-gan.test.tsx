@@ -7,12 +7,13 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { JSDOM } from "jsdom"
 import pg from "pg"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 
 import { MucGan, MucGanSkeleton, thamSoMucGan } from "../src/components/ops/quality/muc-gan"
-import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData } from "../src/lib/do-hang-ngay"
+import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData, NHAN_MUC_GAN } from "../src/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "../src/lib/format"
 // Lõi tính số của pipeline: đi đúng bên ghi thật thay vì fixture viết tay.
 import { mucGan, luiNgay } from "../../pipeline/lib/muc-gan.mjs"
@@ -68,17 +69,25 @@ async function tin(nguon: string, kv: string | null, loai = "apartment", duAn = 
   [id, loai, kv, nguon])
   if (duAn) await admin!.query(`INSERT INTO offer_project (offer_id, source, project_node_id, status) VALUES ($1, $2, 1, 'mot_du_an')`, [id, nguon])
 }
-const chiTietLs = (ngay: string) => JSON.stringify({ ngay, o: [{ nguon: "S06", vung: "vn-hn", loai: "apartment", tong: 100, n: [0, 0, 0, 0, 50, 50, 0, 0] }], gop: [] })
+/** Bảy ngày lịch sử qua bên ghi thật: mỗi ngày dựng tin bằng `dung`, chạy mucGan của pipeline, ghi đúng dòng nó trả. */
+async function lichSu(dung: () => Promise<void>) {
+  for (let k = 7; k >= 1; k--) {
+    await admin!.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit`)
+    await dung()
+    const r = await mucGan(c, luiNgay(D, k))
+    await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ($1, $2, $3, $4)`, [r.check_name, r.entity, r.status, JSON.stringify(r.detail)])
+  }
+  await admin!.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit`)
+}
 
 /** Ma trận AC-2 qua bên ghi thật: ô S06 · Hà Nội · căn hộ 50 tin, 22 ở mức dự án (44%) trên lịch sử bảy ngày 50% → một cảnh báo;
  * ô S06 · HCM · nhà riêng 40 tin; ô S03 · HCM · căn hộ 5 tin (ô nhỏ). Trả dòng như loadMucGan đọc. */
 async function dungDong(): Promise<MucGanData> {
   await admin!.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit, dq_check_results`)
+  await lichSu(async () => { for (let i = 0; i < 50; i++) await tin("S06", "vn-hn-p", "apartment", i < 25) })
   for (let i = 0; i < 50; i++) await tin("S06", "vn-hn-p", "apartment", i < 22)
-  for (let i = 0; i < 40; i++) await tin("S06", "vn-hcm-p", "house")
+  for (let i = 0; i < 40; i++) await tin("S06", "vn-hcm-p", "house", i < 7)
   for (let i = 0; i < 5; i++) await tin("S03", "vn-hcm", "apartment")
-  for (let k = 1; k <= 7; k++)
-    await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ('do1-muc-gan', 'tat-ca', 'pass', $1)`, [chiTietLs(luiNgay(D, k))])
   const r = await mucGan(c, D)
   await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ($1, $2, $3, $4)`,
     [r.check_name, r.entity, r.status, JSON.stringify(r.detail)])
@@ -87,19 +96,52 @@ async function dungDong(): Promise<MucGanData> {
   return data!
 }
 
-/** Mọi ô hiện trên bảng phải đúng phần trăm theo mức sâu nhất và số tin. Kỳ vọng tính ở đây từ tám số (mẫu số là tổng tám ô),
- * không mượn hàm của component: component sai mẫu số thì ca này đỏ. */
-function kiemPhanTram(html: string, data: MucGanData, nguon: string) {
-  const t = chu(html)
-  const dong = data.gop.filter((x) => x.nguon === nguon && x.loai === "*")
-  assert.ok(dong.length >= 2, "phải có dòng Mọi vùng và ít nhất một vùng")
-  for (const x of dong)
-    MUC_GAN.forEach((_, i) => {
-      if (!x.n[i]) return
-      const can = `${fmtPct(x.n[i] / x.n.reduce((s, k) => s + k, 0))} ${fmtInt(x.n[i])}`
-      if (!t.includes(can)) throw new Error(`MAU SO: ô ${x.vung}·${MUC_GAN[i]} thiếu «${can}» trên màn`)
+/** Bảng trên màn → Map «vùng|mức» → chữ của đúng ô đó; kèm thứ tự nhãn cột. */
+function docBang(html: string) {
+  const doc = JSDOM.fragment(html)
+  const cot = [...doc.querySelectorAll('[data-bang="muc-gan"] thead th')].map((x) => x.textContent?.trim())
+  const o = new Map<string, { pt: string; n: string }>()
+  const tong = new Map<string, string>()
+  for (const tr of doc.querySelectorAll("[data-muc-gan-dong]")) {
+    const v = tr.getAttribute("data-muc-gan-dong")!
+    assert.ok(!tong.has(v), `dòng ${v} lặp`)
+    const tds = [...tr.querySelectorAll("td")]
+    tong.set(v, tds[1].textContent!.trim())
+    MUC_GAN.forEach((m, i) => {
+      const td = tr.querySelector(`[data-muc="${m}"]`)
+      assert.ok(td, `thiếu ô ${v}·${m}`)
+      assert.equal(tds.indexOf(td as never), i + 2, `ô ${v}·${m} phải đứng dưới cột ${NHAN_MUC_GAN[m]}`)
+      const so = [...td!.querySelectorAll("span span")].map((x) => x.textContent!.trim())
+      o.set(`${v}|${m}`, so.length ? { pt: so[0], n: so[1] } : { pt: td!.textContent!.trim(), n: "" })
     })
+  }
+  return { cot, o, tong }
 }
+/** Mỗi ô (vùng × mức) hiện đúng phần trăm VÀ số tin của chính ô ấy; nhãn cột đúng thứ tự. Kỳ vọng tính ở đây từ tám số của bên ghi
+ * (mẫu số là tổng tám ô), không mượn hàm của component. */
+function kiemPhanTram(html: string, data: MucGanData, nguon: string) {
+  const b = docBang(html)
+  assert.deepEqual(b.cot, ["Vùng", "Tin", ...MUC_GAN.map((m) => NHAN_MUC_GAN[m])], "COT: thứ tự nhãn cột")
+  const dong = data.gop.filter((x) => x.nguon === nguon && x.loai === "*")
+  assert.ok(dong.length >= 3, "phải có dòng Mọi vùng và ít nhất hai vùng")
+  assert.deepEqual([...b.tong.keys()].sort(), dong.map((x) => x.vung).sort(), "tập dòng vùng")
+  for (const x of dong) {
+    const tong = x.n.reduce((s, k) => s + k, 0)
+    if (b.tong.get(x.vung) !== fmtInt(tong)) throw new Error(`MAU SO: cột Tin của ${x.vung} là ${b.tong.get(x.vung)}, phải ${fmtInt(tong)}`)
+    MUC_GAN.forEach((m, i) => {
+      const mong = x.n[i] ? { pt: fmtPct(x.n[i] / tong), n: fmtInt(x.n[i]) } : { pt: "—", n: "" }
+      const thay = b.o.get(`${x.vung}|${m}`)!
+      if (thay.pt !== mong.pt || thay.n !== mong.n) throw new Error(`MAU SO: ô ${x.vung}·${m} phải «${mong.pt} ${mong.n}», thấy «${thay.pt} ${thay.n}»`)
+    })
+  }
+}
+
+test("DA14-AC-6 tám mức của app đúng thứ tự bên ghi ghi trong detail.muc, mỗi mức một nhãn", coDb, async () => {
+  await dungDong()
+  const { rows: [x] } = await admin!.query(`SELECT detail::jsonb -> 'muc' AS muc FROM dq_check_results WHERE check_name = 'do1-muc-gan' AND detail::jsonb ->> 'ngay' = $1`, [D])
+  assert.deepEqual([...MUC_GAN], x.muc, "MUC_GAN của app phải trùng thứ tự MUC của bên ghi")
+  assert.equal(new Set(MUC_GAN.map((m) => NHAN_MUC_GAN[m])).size, MUC_GAN.length)
+})
 
 test("DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần trăm, số tin, cảnh báo đúng ô, một huy hiệu", coDb, async () => {
   const data = await dungDong()
@@ -107,7 +149,7 @@ test("DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần 
   const html = ve(data, "S06")
   kiemPhanTram(html, data, "S06")
   const t = chu(html)
-  assert.ok(t.includes("1 ô tụt so với trung bình 7 ngày"), t.slice(0, 400))
+  assert.ok(t.includes("1 ô tụt So với trung bình 7 ngày."), t.slice(0, 400))
   assert.ok(t.includes("S06 · Hà Nội · Căn hộ — Dự án trở xuống 44,0% (trung bình 7 ngày 50,0%, −6,0 điểm)"), `chữ cảnh báo: ${t.slice(0, 600)}`)
   assert.equal((html.match(/data-muc-gan-badge/g) ?? []).length, 2, "huy hiệu ở dòng Mọi vùng và đúng một dòng vùng (Hà Nội)")
   assert.match(html, /data-muc-gan-dong="vn-hn"[^]*?data-muc-gan-badge/, "huy hiệu nằm ở dòng Hà Nội")
@@ -119,6 +161,37 @@ test("DA14-AC-6 đột biến đổi mẫu số phần trăm làm ca đỏ", coD
   // Component chia cho `tong`: đưa `tong` sai vào bên dựng thì màn ra phần trăm sai, phép kiểm phải bắt được.
   const sai = ve({ ...data, gop: data.gop.map((x) => ({ ...x, tong: x.tong + 7 })) }, "S06")
   assert.throws(() => kiemPhanTram(sai, data, "S06"), /MAU SO/)
+  // Chỉ phần trăm sai mẫu số, cột Tin vẫn đúng: phép kiểm từng ô phải đỏ chứ không nhờ cột Tin.
+  const chiPt = html0(data).replace(new RegExp(`>${fmtPct(0.44)}<`), `>${fmtPct(22 / 57)}<`)
+  assert.throws(() => kiemPhanTram(chiPt, data, "S06"), /MAU SO: ô vn-hn·du_an/)
+})
+
+const html0 = (data: MucGanData) => ve(data, "S06")
+/** Đổi DOM của bảng thật rồi trả HTML: đột biến trên đầu ra của component. */
+function doiBang(html: string, fn: (d: DocumentFragment) => void) {
+  const dom = new JSDOM(`<body>${html}</body>`)
+  fn(dom.window.document.body as never)
+  return dom.window.document.body.innerHTML
+}
+test("DA14-AC-6 đột biến đổi nội dung hai cột, đổi hai dòng vùng, đổi nhãn cột đều đỏ", coDb, async () => {
+  const data = await dungDong()
+  const html = html0(data)
+  kiemPhanTram(doiBang(html, () => {}), data, "S06")                     // đối chứng: đi qua doiBang mà không đổi gì thì xanh
+  const doiCot = doiBang(html, (d) => {
+    const [a, b] = ["du_an", "phuong"].map((m) => d.querySelector(`[data-muc-gan-dong="vn-hn"] [data-muc="${m}"]`)!)
+    const t = a.innerHTML; a.innerHTML = b.innerHTML; b.innerHTML = t
+  })
+  assert.throws(() => kiemPhanTram(doiCot, data, "S06"), /MAU SO: ô vn-hn·du_an/)
+  const doiDong = doiBang(html, (d) => {
+    const [a, b] = ["vn-hn", "vn-hcm"].map((v) => [...d.querySelectorAll(`[data-muc-gan-dong="${v}"] [data-muc]`)])
+    a.forEach((x, i) => { const t = x.innerHTML; x.innerHTML = b[i].innerHTML; b[i].innerHTML = t })
+  })
+  assert.throws(() => kiemPhanTram(doiDong, data, "S06"), /MAU SO: ô vn-(hn|hcm)·/)
+  const doiNhan = doiBang(html, (d) => {
+    const th = [...d.querySelectorAll('[data-bang="muc-gan"] thead th')]
+    const t = th[6].textContent; th[6].textContent = th[7].textContent; th[7].textContent = t
+  })
+  assert.throws(() => kiemPhanTram(doiNhan, data, "S06"), /COT/)
 })
 
 test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
@@ -148,12 +221,12 @@ test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
 
 test("DA14-AC-6 một ô tụt ở nhiều mức vẫn đếm một ô, trên Alert lẫn huy hiệu; đếm theo mục thì ra bốn", coDb, async () => {
   const data = await dungDong()
-  await admin!.query(`TRUNCATE sale_offer_records, offer_project`)
-  // Lịch sử cấy bốn mức ở mức toà; hôm nay mọi tin chỉ tới tỉnh → bốn mức cùng tụt ở một ô.
+  // Lịch sử: mọi tin ở mức toà; hôm nay mọi tin chỉ tới tỉnh → bốn mức (toà, phân khu, dự án, phường) cùng tụt ở một ô.
   await admin!.query(`TRUNCATE dq_check_results`)
-  for (let k = 1; k <= 7; k++)
-    await admin!.query(`INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ('do1-muc-gan', 'tat-ca', 'pass', $1)`,
-      [JSON.stringify({ ngay: luiNgay(D, k), o: [{ nguon: "S06", vung: "vn-hn", loai: "apartment", tong: 100, n: [0, 0, 100, 0, 0, 0, 0, 0] }], gop: [] })])
+  await lichSu(async () => {
+    for (let i = 0; i < 40; i++) await tin("S06", "vn-hn", "apartment")
+    await admin!.query(`INSERT INTO offer_building (offer_id, status, muc) SELECT offer_id, 'gan', 'toa' FROM sale_offer_records`)
+  })
   for (let i = 0; i < 40; i++) await tin("S06", "vn-hn", "apartment")
   const r = await mucGan(c, D)
   const cb = r.detail.canh_bao as CanhBaoMucGan[]
@@ -161,7 +234,7 @@ test("DA14-AC-6 một ô tụt ở nhiều mức vẫn đếm một ô, trên Al
   assert.equal(demOTut(cb), 1)
   const html = ve({ ...data, gop: r.detail.gop, o: r.detail.o, canh_bao: cb }, "S06")
   const t = chu(html)
-  assert.ok(t.includes("1 ô tụt so với trung bình 7 ngày"), t.slice(0, 300))
+  assert.ok(t.includes("1 ô tụt So với trung bình 7 ngày."), t.slice(0, 300))
   assert.equal((t.match(/(\d+) ô tụt(?! so)/g) ?? []).filter((x) => x !== "1 ô tụt").length, 0, "huy hiệu chỉ được ghi 1 ô tụt")
 })
 
@@ -178,7 +251,6 @@ test("DA14-AC-6 chi tiết bị ẩn hay hỏng: báo không đọc được kè
 })
 
 test("DA14-AC-6 lỗi đọc: ranh giới lỗi thật hiện «Không tải được số mức gắn» và nút Thử lại, phần khác của trang còn; đọc được thì không hiện", async () => {
-  const { JSDOM } = await import("jsdom")
   const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3462/ops/quality", pretendToBeVisual: true })
   Object.assign(globalThis, { window: dom.window, self: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
     Element: dom.window.Element, Node: dom.window.Node, getComputedStyle: dom.window.getComputedStyle.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true })
@@ -201,6 +273,35 @@ test("DA14-AC-6 lỗi đọc: ranh giới lỗi thật hiện «Không tải đ�
   assert.ok(do_.includes("Không tải được số mức gắn") && do_.includes("Thử lại") && do_.includes("phần khác"), do_)
   const xanh = await dung(false)
   assert.ok(xanh.includes("có số") && !xanh.includes("Thử lại"), xanh)
+})
+
+test("DA14-AC-6 bấm Tabs thật: ghi ?muc-gan= và ?muc-gan-loai= qua router, giữ tham số khác", coDb, async () => {
+  const data = await dungDong()
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3462/ops/quality", pretendToBeVisual: true })
+  Object.assign(globalThis, { window: dom.window, self: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
+    Element: dom.window.Element, Node: dom.window.Node, getComputedStyle: dom.window.getComputedStyle.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true })
+  if (!("ResizeObserver" in globalThis)) Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } })
+  Object.assign(dom.window, { ResizeObserver: (globalThis as Record<string, unknown>).ResizeObserver })
+  Object.assign(dom.window.Element.prototype, { getAnimations: () => [] })
+  const React = await import("react")
+  const { createRoot } = await import("react-dom/client")
+  const { PathnameContext, SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime")
+  const goi: string[] = []
+  const root = createRoot(dom.window.document.getElementById("root")!)
+  await React.act(async () => root.render(
+    <AppRouterContext.Provider value={{ ...ROUTER, replace: (u: string) => goi.push(u) } as never}>
+      <PathnameContext.Provider value="/ops/quality"><SearchParamsContext.Provider value={new URLSearchParams("lat-do=toa&muc-gan=S06") as never}>
+        <MucGan data={data} nguon="S06" loai="*" areaNames={TEN} />
+      </SearchParamsContext.Provider></PathnameContext.Provider></AppRouterContext.Provider>))
+  const bam = async (chuTab: string) => {
+    const el = [...dom.window.document.querySelectorAll('[role="tab"]')].find((x) => x.textContent === chuTab)
+    assert.ok(el, `không thấy tab ${chuTab}`)
+    await React.act(async () => { (el as HTMLElement).click() })
+  }
+  await bam("Căn hộ")
+  await bam("S05")
+  assert.deepEqual(goi, ["/ops/quality?lat-do=toa&muc-gan=S06&muc-gan-loai=apartment", "/ops/quality?lat-do=toa&muc-gan=S05"])
+  await React.act(async () => root.unmount())
 })
 
 test("DA14-AC-6 tham số URL của hai hàng chọn", () => {
