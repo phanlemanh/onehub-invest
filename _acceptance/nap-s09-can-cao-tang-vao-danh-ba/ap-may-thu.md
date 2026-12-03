@@ -40,10 +40,11 @@ Q "SELECT coalesce(to_regclass('public.danh_ba_moc')::text, 'vang')"            
 pg_dump -U oneinvest -h localhost -p 5433 -Fc oneinvest > $H/truoc-da43-$G.dump && ls -la $H/truoc-da43-$G.dump   # khác 0 byte
 pg_dump -U oneinvest -h localhost -p 5433 -Fc --table=units --table=stacks --table=registry_aliases --table=review_queue oneinvest \
   > $H/truoc-da43-4-bang-$G.dump && ls -la $H/truoc-da43-4-bang-$G.dump                          # khác 0 byte
+Q "COPY (SELECT * FROM project_links WHERE source = 'S09' ORDER BY source_project_id) TO STDOUT" > $H/project-links-s09-truoc-da43-$G.tsv
 bash $A/dau-van-tay.sh oneinvest > $H/van-tay-truoc-da43-$G.txt
 ```
 
-Bản dump trọn là tệp `--sao-luu` của mục 2 và lối cuối của mục 3. Bản bốn bảng (`units`, `stacks`, `registry_aliases`, `review_queue`)
+Tệp `project-links` là đầu vào của đường lùi mục 3b: bước DA42 chạy cùng giao dịch với lượt dựng có thể ghi `project_links`. Bản dump trọn là tệp `--sao-luu` của mục 2 và lối cuối của mục 3. Bản bốn bảng (`units`, `stacks`, `registry_aliases`, `review_queue`)
 là bốn bảng lượt dựng ghi; nhỏ hơn, khôi phục riêng được.
 
 ## 1. Lệnh áp — 144 rồi 150, mỗi tệp hai lần
@@ -75,9 +76,9 @@ là điều kiện của đường lùi có đích (mục 3b).
 
 ## 3. Cách tắt và cách lùi
 
-**3a. Tắt bước căn S09 của lượt đêm, không xoá gì.** Bước đêm chỉ đọc view căn khi có bản thu `can-cao-tang` hay bí danh toà S09 mới
-hơn mốc. Đẩy mốc tới tương lai xa thì lượt đêm bỏ qua mà dữ liệu đã dựng giữ nguyên; bật lại bằng cách đặt mốc về giờ hiện tại rồi để
-lượt đêm kế chạy (hoặc chạy ngay `node pipeline/danh-ba-vat-the.mjs --db $URL --db-that` — không cờ `--s09-can-lan-dau`, không
+**3a. Tắt bước căn S09 của lượt đêm, không xoá gì.** Đặt mốc vào tương lai xa (quá một năm) thì lượt đêm in «bước đêm đang tắt» và bỏ qua,
+kể cả khi có bản thu mới (dấu vân tay của 150 đổi cũng không bật lại); dữ liệu đã dựng giữ nguyên. Lệnh tay vẫn chạy được khi đang tắt
+và không bật lại bước đêm. Bật lại bằng cách đặt mốc về giờ hiện tại: lượt đêm kế chạy nếu dữ liệu vào đã đổi từ lượt trước (hoặc chạy ngay `node pipeline/danh-ba-vat-the.mjs --db $URL --db-that` — không cờ `--s09-can-lan-dau`, không
 `--sao-luu`: khi danh bạ đã có căn S09, lệnh tay bỏ qua mốc và dựng như lượt thường):
 
 ```bash
@@ -88,24 +89,27 @@ Q "UPDATE danh_ba_moc SET moc = now(), cap_nhat = now() WHERE buoc = 's09-can'" 
 **3b. Lùi trọn — CẦN lời Mạnh lúc đó** (tắt rào chỉ-thêm là sửa luật an toàn danh bạ). Chữ ký phủ việc ÁP; CHẠY đường lùi chỉ khi Mạnh
 gõ lời lùi. `lui-dung.sh` chạy MỘT giao dịch:
 
-1. tắt rào hàng của `buildings`, `stacks`, `units`, `registry_aliases`;
-2. gỡ đúng các khoá trong tệp khoá theo thứ tự thẻ → bí danh → căn → trục → toà → nút; mỗi bảng số xoá phải bằng số khoá, lệch thì
+1. đếm bí danh không có trong tệp khoá mà trỏ vào vật thể sắp xoá; có một cái thì DỪNG, không xoá gì (xem dưới);
+2. đưa `project_links` nguồn S09 về bản chụp mục 0;
+3. tắt rào hàng của `buildings`, `stacks`, `units`, `registry_aliases`;
+4. gỡ đúng các khoá trong tệp khoá theo thứ tự thẻ → bí danh → căn → trục → toà → nút; mỗi bảng số xoá phải bằng số khoá, lệch thì
    lùi trọn;
-3. xoá dòng mốc `s09-can`;
-4. bật rào lại rồi mới COMMIT.
+5. xoá dòng mốc `s09-can`;
+6. bật rào lại rồi mới COMMIT.
 
 Từ chối, thoát 4 và không mở giao dịch, khi tệp khoá của DB khác. Có khẳng định (`field_assertions`) thì thoát 5 — khi đó dùng lối cuối.
 
 ```bash
-bash $A/lui-dung.sh $H/khoa-da43-<G>.tsv oneinvest                                           # gỡ lượt dựng
+bash $A/lui-dung.sh $H/khoa-da43-<G>.tsv $H/project-links-s09-truoc-da43-<G>.tsv oneinvest                                           # gỡ lượt dựng
 P < $A/lui-luoc-do.sql                                                                       # bỏ cột 150 rồi bảng mốc 144 (lùi ngược)
 bash $A/dau-van-tay.sh oneinvest | diff $H/van-tay-truoc-da43-<G>.txt -                       # phải không in gì
 ```
 
-Dấu vân tay trùng chỉ khi không lượt nào khác ghi vào tám bảng ấy giữa lúc áp và lúc lùi; trên máy thu thật thường có (thẻ duyệt,
+Dấu vân tay trùng chỉ khi không lượt nào khác ghi vào chín bảng ấy giữa lúc áp và lúc lùi; trên máy thu thật thường có (thẻ duyệt,
 lượt đêm DA42) — khi đó `diff` lệch đúng ở các bảng ấy, đối chiếu tay với GS. Thẻ căn lệch đã có người duyệt giữa áp và lùi thì quyết
-định mất cùng thẻ. Căn S16 về sau lượt áp mà khớp căn S09 (AC-8) mang bí danh S16 trên căn S09: `lui-dung.sh` thấy bí danh không có
-trong tệp khoá trên căn sắp xoá thì khoá ngoại chặn, giao dịch lùi trọn — dùng lối cuối.
+định mất cùng thẻ. Căn S16 về sau lượt áp mà khớp căn S09 (AC-8) mang bí danh S16 trên căn S09: `lui-dung.sh` thấy
+bí danh không có trong tệp khoá trên căn sắp xoá thì dừng và không xoá gì — dùng lối cuối. (Bảng bí danh không có khoá ngoại, nên DB
+không tự chặn; phép đếm ở bước 1 là rào duy nhất.) Cặp dự án được nối sau lúc áp (thẻ duyệt, lượt đêm DA42) cũng về bản chụp.
 
 **Lối cuối** — khôi phục bản dump mục 0: `pg_restore -U oneinvest -h localhost -p 5433 -d oneinvest --clean --if-exists
 $H/truoc-da43-<G>.dump` (hoặc chỉ bốn bảng từ `truoc-da43-4-bang-<G>.dump`). Giá: mất mọi dòng ghi sau lúc dump vào các bảng ấy (S03 15
@@ -148,9 +152,8 @@ phải bằng số của lượt ấy (trừ phần lượt đêm đã đổi gi
 
 **Giới hạn đã biết.**
 
-- **Bản thu nạp muộn.** Bản thu `can-cao-tang` nạp muộn mà `fetched_at` cũ hơn mốc thì không kích lượt đêm, kể cả khi nó có tầng
-  chưa từng thấy. Lượt dựng sau chỉ nhận nó nhờ một bản thu mới khác hay một toà mới; muốn nhận ngay thì chạy lệnh tay của mục 3a (không cờ lần đầu).
-  Điều này đã ghi ở sổ quyết định d-20261129T223141Z-29.
+- **Bản thu nạp muộn.** Từ 150, bản thu nạp muộn vẫn kích lượt đêm vì dấu vân tay đếm số dòng, không so giờ thu. Chỉ khi 150 chưa áp thì
+  giới hạn cũ (sổ quyết định d-20261129T223141Z-29) mới còn.
 - **Dự án chưa nối.** Căn ở toà của 30 dự án còn thẻ cặp (`/ops/review`) chưa vào danh bạ. Phần này đếm riêng, ngoài ngưỡng 5% theo
   lời Mạnh «Đếm riêng» 30/11, và tự vào ở lượt đêm sau khi thẻ được duyệt và DA42 đúc toà.
 - **Căn ngoài phạm vi.** Căn thấp tầng, thuộc tính căn (S16, S08, S03, S02) và căn S09 trên cloud, cổng Invest nằm ngoài phạm vi.

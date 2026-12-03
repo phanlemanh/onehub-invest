@@ -36,7 +36,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.s09_can_db
-    expected: "Theo lời Hỏi-2 đã ghi trong sổ: với khuyến nghị thì 0 căn mới, mỗi toà đúng một thẻ entity_match có số lệch theo loại, evidence không chứa mã căn hay tên toà của fixture (đối chứng dương: hàm soát bắt được khi cấy), chạy lại 0 thẻ mới. Chiều đỏ: đột biến đúc căn khi không khớp thì ca đỏ nêu «căn lệch»"
+    expected: "Theo lời Hỏi-2 đã ghi trong sổ: với khuyến nghị thì 0 căn mới, mỗi toà đúng một thẻ data_quality có số lệch theo loại, evidence không chứa mã căn hay tên toà của fixture (đối chứng dương: hàm soát bắt được khi cấy), chạy lại 0 thẻ mới. Chiều đỏ: đột biến đúc căn khi không khớp thì ca đỏ nêu «căn lệch»"
     paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/danh-ba-vat-the.mjs"]
   - id: E7
     criterion: AC-7
@@ -82,7 +82,7 @@ evals:
     paths: ["app/src/app/ops/review/**", "pipeline/lib/s09-can-dung.mjs"]
     steps:
       - "Chạy app ở cổng riêng, trỏ vào DB thử oneinvest_s09canui (dựng sẵn bằng danh-ba-s09-can-that --giu-db, cùng bước dựng của E10; không phải oneinvest_s09ui cũ), đăng nhập bằng tài khoản ops thử của máy."
-      - "Mở /ops/review, lọc thẻ ghép toà của S09, mở một thẻ, chụp → evidence/E12-the.png."
+      - "Mở /ops/review, lọc thẻ căn lệch (data_quality) của S09, mở một thẻ, chụp → evidence/E12-the.png."
     expected: "Thẻ hiện tên toà và số căn lệch theo loại, bằng SELECT trên cùng DB; không hiện tên thật của nguồn"
     evidence_required: [screenshot, observed, verifier, verified_at]
   - id: E13
