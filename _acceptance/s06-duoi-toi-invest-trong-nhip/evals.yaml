@@ -55,7 +55,7 @@ evals:
     executor: script
     cmd: config:executors.script.pl38_that
     long_running: 40
-    expected: "exit 0 trên bản chép DB máy thu ở M5 (bản chép dùng một lần): in số tin chờ trước (phải > 0; bằng 0 thì cấy lại bằng cách xoá bản ghi của 500 tin ngẫu nhiên có hạt giống, in rõ là cấy), số tin chờ sau mỗi lượt về 0, giây mỗi lượt ≤ 60; rồi chạy lượt đầy đủ trên cùng bản chép và so từng cột tin của tập: 0 lệch. Vân tay tin ngoài tập trước lượt đầy đủ không đổi trừ cột số của AC-3."
+    expected: "exit 0 trên bản chép DB máy thu ở M5 (bản chép dùng một lần): in số tin chờ trước (phải > 0; bằng 0 thì cấy: chép 500 tin thô ngẫu nhiên có hạt giống sang khoá mới không trùng khoá nào, đi cùng nhánh tin mới như tin thật); đầu ra nêu nhánh đã chạy (tin chờ thật hay cấy) và số tin, số tin chờ sau mỗi lượt về 0, giây mỗi lượt ≤ 60; rồi chạy lượt đầy đủ trên cùng bản chép và so từng cột tin của tập: 0 lệch. Vân tay tin ngoài tập trước lượt đầy đủ không đổi trừ cột số của AC-3."
     paths: [pipeline/transform-chotot.mjs, pipeline/gan-sdt-s06.mjs, pipeline/lib/sdt-trong-chuoi.mjs, pipeline/scripts/pl38-that.sh, pipeline/scripts/so-luot-nho-s06.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9

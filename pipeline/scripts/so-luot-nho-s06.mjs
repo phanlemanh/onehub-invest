@@ -24,16 +24,26 @@ const lech = (a, b) => dem(`SELECT count(*)::int n FROM ${a} a FULL JOIN ${b} b 
 const giay = async (fn) => { const t = Date.now(); const kq = await fn(); return [(Date.now() - t) / 1000, kq]; };
 
 let cho = (await chonTinMoi(c, { tran: 10_000_000 })).map(String);
-if (!cho.length) {
+const cay = cho.length === 0;
+let soCay = 0;
+if (cay) {
   // Chép tin thô sang khoá mới: không xoá bản ghi tin nào (nhiều bảng trỏ vào), không đụng field_assertions.
   const { rows: cot } = await c.query(`SELECT string_agg(quote_ident(column_name), ', ') AS c FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = 'stg_chotot_ads' AND column_name <> 'list_id'`);
+  // Chốt: khoá chép = khoá lớn nhất ở cả tin thô lẫn bản ghi tin + thứ tự, nên không trùng khoá nào có sẵn.
+  const { rows: [{ goc }] } = await c.query(`SELECT greatest(
+      (SELECT coalesce(max(list_id), 0) FROM stg_chotot_ads),
+      (SELECT coalesce(max(originating_system_key::bigint), 0) FROM sale_offer_records WHERE source = 'S06' AND originating_system_key ~ '^[0-9]{1,18}$'))::text AS goc`);
   await c.query("SELECT setseed(0.38)");
   const { rowCount } = await c.query(`INSERT INTO stg_chotot_ads (list_id, ${cot[0].c})
-     SELECT 900000000000 + list_id, ${cot[0].c} FROM (SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0 AND ad_type IN ('s', 'u') ORDER BY random() LIMIT ${CAY}) x`);
-  console.log(`CẤY: 0 tin chờ, chép ${rowCount} tin thô sang khoá mới trên bản chép`);
+     SELECT $1::bigint + row_number() OVER (ORDER BY list_id), ${cot[0].c} FROM (SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0 AND ad_type IN ('s', 'u') ORDER BY random() LIMIT ${CAY}) x`, [goc]);
+  soCay = rowCount;
+  const trung = await dem(`SELECT count(*)::int n FROM sale_offer_records WHERE source = 'S06' AND originating_system_key ~ '^[0-9]{1,18}$' AND originating_system_key::bigint > $1`, [goc]);
+  dat(trung === 0, `khoá chép không trùng khoá có sẵn (${trung} trùng)`);
   cho = (await chonTinMoi(c, { tran: 10_000_000 })).map(String);
 }
+console.log(cay ? `NHÁNH CẤY: bản chép có 0 tin chờ, đã chép ${soCay} tin thô sang khoá mới` : `NHÁNH TIN CHỜ THẬT: ${cho.length} tin, không cấy`);
+if (cay) dat(cho.length === soCay, `tin chờ sau cấy ${cho.length} bằng số tin chép ${soCay}`);
 dat(cho.length > 0, `${cho.length} tin chờ trước khi chạy`);
 await c.query("CREATE TEMP TABLE tap AS SELECT unnest($1::text[]) AS k", [cho]);
 const NGOAI = "NOT EXISTS (SELECT 1 FROM tap WHERE tap.k = r.originating_system_key)";
