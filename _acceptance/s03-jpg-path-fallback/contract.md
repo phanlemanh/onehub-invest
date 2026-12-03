@@ -5,7 +5,7 @@ slug: s03-jpg-path-fallback
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: machine-cleared
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-11-25T01:57:41Z
 design_doc: docs/superpowers/specs/2026-11-25-s03-jpg-path-fallback-design.md

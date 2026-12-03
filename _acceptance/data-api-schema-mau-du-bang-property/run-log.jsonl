@@ -38,3 +38,4 @@
 {"ts":"2026-11-28T04:20:53Z","sha":"cb243b9558535a610bf8c8a623f8c9f29a513f55","round":2,"kind":"baseline","evals_hash":"c2b6c69e47a5382b4f02c0c287b5a0b61e0653534bf45a552d5bf5ca4720871b","non_discriminating":[]}
 {"ts":"2026-11-28T04:20:53Z","sha":"cb243b9558535a610bf8c8a623f8c9f29a513f55","round":2,"kind":"round-tally","verdict":"PASS","expected":13,"returned":13,"blocked":0}
 {"ts":"2026-11-28T04:20:53Z","sha":"cb243b9558535a610bf8c8a623f8c9f29a513f55","round":2,"kind":"chot-truong-nguoi","human_signoff":0,"human_override":0,"bypass_ack":0,"verified_at":14}
+{"ts":"2026-12-01T00:33:00Z","kind":"repin","run_id":"repin-20261130T223405Z-79883","sha":"18829fd911be5fdb7d5f5b4bb5f8342af85911ce","suites_exit":[0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0,"E3":0,"E4":0,"E5":0,"E6":0},"wall_s":7135.3,"so_lenh":94,"tong_ket":{"ket_cuc":"mot-phan","phut":119,"so_lenh":94,"model_goi":0,"model_carry":0,"chap_chon":0}}

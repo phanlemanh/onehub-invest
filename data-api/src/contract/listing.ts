@@ -39,8 +39,15 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
   { key: "mlsAreaMajor", resource: "Property", ddField: "MLSAreaMajor", type: "string", why: "mã thị trường của cây khu vực" },
   { key: "latitude", resource: "Property", ddField: "Latitude", type: "number", why: "vĩ độ" },
   { key: "longitude", resource: "Property", ddField: "Longitude", type: "number", why: "kinh độ" },
+  // API1 (data-api-truong-vi-tri): sáu trường vị trí, ddField khớp `dd` của pipeline/mappings.yaml.
+  { key: "buildingName", resource: "Property", ddField: "BuildingName", type: "string", why: "chữ toà trên tin (block_raw); null khi tin không nêu hoặc lược đồ không có cột" },
+  { key: "unitFloorLocation", resource: "Property", ddField: "UnitFloorLocation", type: "string", why: "chữ tầng của căn trên tin (floor_raw)" },
+  { key: "streetName", resource: "Property", ddField: "StreetName", type: "string", why: "tên đường trên tin (street_raw)" },
+  { key: "stories", resource: "Property", ddField: "Stories", type: "integer", why: "số tầng của nhà (stories)" },
+  { key: "frontageLength", resource: "Property", ddField: "FrontageLength", type: "number", why: "mặt tiền, mét (frontage_length)" },
+  { key: "subdivisionName", resource: "Property", ddField: "SubdivisionName", type: "string", why: "tên dự án: nút cấp du_an của bảng hạng giá → asset_nodes.name (câu nối CG7); null khi không có" },
   { key: "onMarketTimestamp", resource: "Property", ddField: "OnMarketTimestamp", type: "string", why: "lần đầu thấy tin (first_seen → OnMarketTimestamp, ADR-0013)" },
-  { key: "media", resource: "Property", ddField: "Media", type: "array", why: "luôn null: ảnh tin bán/thuê mang tên nguồn, URL ảnh ngắn hạn có thể mang số phòng nguồn (PB4)" },
+  { key: "media", resource: "Property", ddField: "Media", type: "array", why: "ảnh kho riêng đọc từ bảng ánh xạ kho riêng (URL = gốc thùng công khai + tên tệp), không bao giờ URL ảnh của nguồn; null khi tin không có ảnh kho riêng, hoặc kho riêng chưa bật (PB4)" },
   { key: "lastSeenTimestamp", resource: "extension", type: "string", why: "lần cuối thấy tin — không cùng nghĩa ModificationTimestamp" },
   { key: "confidence", resource: "extension", type: "string", why: "độ tin của tin (high · medium · low)" },
   { key: "repostCount", resource: "extension", type: "integer", why: "số lần đăng lại" },
@@ -57,6 +64,18 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
 ];
 
 export const LISTING_KEY_NAMES = LISTING_KEYS.map((k) => k.key);
+
+/** Khoá của một phần tử ảnh trong `media` (PB4) — tra DD 2.1 resource `Media`: MediaKey, Order, MediaURL, MediaCategory,
+ *  ImageWidth, ImageHeight. `MediaType` không trả: webp chỉ có trong DD 2.2 bản nháp. */
+export const MEDIA_KEYS = ["mediaKey", "order", "mediaUrl", "mediaCategory", "imageWidth", "imageHeight"] as const;
+const MEDIA_SCHEMA: Record<(typeof MEDIA_KEYS)[number], { type: string[]; description: string }> = {
+  mediaKey: { type: ["string", "null"], description: "MediaKey — khoá mờ của ảnh công khai" },
+  order: { type: ["integer", "null"], description: "Order — thứ tự ảnh trong tin" },
+  mediaUrl: { type: ["string"], description: "MediaURL — gốc thùng công khai + tên tệp; không bao giờ URL của nguồn" },
+  mediaCategory: { type: ["string"], description: "MediaCategory — luôn Photo" },
+  imageWidth: { type: ["integer", "null"], description: "ImageWidth — cỡ ảnh thu nhỏ" },
+  imageHeight: { type: ["integer", "null"], description: "ImageHeight — cỡ ảnh thu nhỏ" },
+};
 
 /** Khoá của khối priceRank (giữ nguyên các khoá con của khối rank cũ). */
 export const PRICE_RANK_KEYS = ["level", "node", "n", "median", "p20", "percentile", "label", "needsVerification", "metric", "bedroomsGroup", "reason"] as const;
@@ -87,6 +106,13 @@ export function schemaListing() {
   return {
     type: "object",
     required: LISTING_KEY_NAMES,
-    properties: Object.fromEntries(LISTING_KEYS.map((k) => [k.key, { type: [k.type, "null"], description: k.why }])),
+    properties: Object.fromEntries(
+      LISTING_KEYS.map((k) => [
+        k.key,
+        k.key === "media"
+          ? { type: [k.type, "null"], description: k.why, items: { type: "object", required: [...MEDIA_KEYS], properties: MEDIA_SCHEMA } }
+          : { type: [k.type, "null"], description: k.why },
+      ]),
+    ),
   };
 }

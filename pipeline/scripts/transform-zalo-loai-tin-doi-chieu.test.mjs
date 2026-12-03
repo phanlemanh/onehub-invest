@@ -15,6 +15,7 @@ import { chonMauPhanTang, layMau, LAT_PHAN_TANG } from "../label-sample.mjs";
 import { moGiaoDichGiuKhoa, napPhatBieu } from "../lib/nap-045.mjs";
 import { loadStgPosts } from "../lib/test-posts.mjs";
 import { parsePost, runTransformZalo, tangLoai } from "../transform-zalo.mjs";
+import { chuDocS03 } from "../transform-zalo.mjs"; // PL46: bộ đếm SLT-DC-7 đọc cùng chữ NFKC với transform
 
 const PIPE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -324,6 +325,8 @@ describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {
 
       await t.test("SLT-DC-7 nhóm gộp không lẫn bài khác PN hay khác DT", async () => {
         const chuCua = new Map(posts.map((p) => [p.post_id, p.text]));
+        // PL46: transform gom theo chữ đọc NFKC — bộ đếm đọc lại PN/DT trên cùng chữ ấy, kẻo bài «𝟐𝐏𝐍» chung tin với «2PN» bị đếm lệch.
+        for (const [id, t] of chuCua) chuCua.set(id, chuDocS03(t));
         const { rows } = await c.query(
           `SELECT post_ids FROM sale_offers WHERE source = 'S03' AND cardinality(post_ids) >= 2`);
         const lech = demNhomLech(rows.map((r) => r.post_ids), chuCua);

@@ -11,6 +11,7 @@ evals:
     criterion: AC-2
     executor: script
     cmd: config:executors.script.s09_can_that
+    long_running: 50
     expected: "Trên DB thử chép máy thu đã nạp bản thu gói 2 qua DA56, bộ đếm độc lập không import pipeline/lib/s09* in bảng hai cột (bước căn · đếm thẳng snapshot) cho mười ô: dự án, toà, tầng có bản tốt, tầng rỗng, tầng chưa gọi, căn, căn tách được, mã hỏng, khoá duy nhất, căn trùng khoá; hai cột bằng nhau từng ô (bốn bản thu 24–25/11: 196 · 902 · 23.541 · 2 · 165 · 358.032 · 353.386 · 4.646 · 349.493 · 3.893). Chiều đỏ: bớt một căn trong bản chép snapshot thì thoát 1 nêu đúng ô «căn». Chỉ in số"
     paths: ["pipeline/lib/s09-can-cao-tang.mjs", "pipeline/scripts/danh-ba-s09-can*"]
   - id: E3
@@ -60,6 +61,7 @@ evals:
     executor: script
     layer: backend-effect
     cmd: config:executors.script.s09_can_that
+    long_running: 50
     expected: "Trên DB thử chép máy thu: tổng căn của bản thu bằng tổng bảy phần (thêm «trùng khoá»), mỗi căn đúng một phần theo thứ tự khai trong AC-10; số căn S09 trong danh bạ nằm trong dải 250.000–349.493; toà chưa trọn + toà chưa nối ở dự án đã nối ≤5%, mỗi phần một SELECT riêng; «toà chưa nối» in tách ba nhóm (DA42 chưa dựng lại · dự án đã nối toà chưa có bí danh · dự án chưa nối), nhóm dự án chưa nối không vào ngưỡng 5% (Mạnh «Đếm riêng» 30/11); số căn cao tầng S09 trong danh bạ bằng số lệnh --dem in; căn hai khoá bằng 0; mã S09 trỏ hai căn bằng 0; chạy lại cùng số và 0 khoá mới; năm ngưỡng của AC-10 (mã hỏng ≤1,5%, trùng khoá ≤1,5%, ≥90% căn vào ở toà đã nối và trọn, ≥90% căn S09 khớp ở toà trùng S16 S08, sai khớp ≤1%) in cạnh số đo; mẫu chia năm khuôn mã, mỗi khuôn ≤40 cặp hạt giống cố định, đối chiếu mã gốc S16 chuẩn hoá với mã S09 và tầng item S09 với tầng gốc S16, sai ≤1% mỗi khuôn có ≥20 cặp; tỉ lệ tầng mã ≠ tầng item ≤8%. Chiều đỏ, mỗi đột biến thoát 1 nêu đúng tên: bỏ một phần khỏi phép cộng → phần thiếu; bộ tách loại mọi mã → «mã hỏng»; lệch tầng thêm 1 khi khớp → «sai khớp». Chỉ in số"
     paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/danh-ba-vat-the.mjs", "pipeline/scripts/danh-ba-s09-can*"]
   - id: E11

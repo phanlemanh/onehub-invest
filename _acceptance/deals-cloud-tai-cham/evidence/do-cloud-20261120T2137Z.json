@@ -1,0 +1,889 @@
+{
+ "dich": "cloud",
+ "may": {
+  "load": "{ 10.55 8.51 8.08 }",
+  "luc": "2026-11-20T21:37:42.113Z"
+ },
+ "ketQua": [
+  {
+   "kind": "sale",
+   "cau": "nhe",
+   "lan": 1,
+   "wall_ms": 33954,
+   "exec_ms": 33002,
+   "plan_ms": 3,
+   "dong": 7688,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32998
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32929
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32924
+    },
+    {
+     "loai": "Unique",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32899
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32897
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32886
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "nhe",
+   "lan": 2,
+   "wall_ms": 33179,
+   "exec_ms": 32215,
+   "plan_ms": 3,
+   "dong": 7688,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32211
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32143
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32137
+    },
+    {
+     "loai": "Unique",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32113
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32110
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32100
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "nhe",
+   "lan": 3,
+   "wall_ms": 33455,
+   "exec_ms": 32468,
+   "plan_ms": 3,
+   "dong": 7688,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32465
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32395
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32390
+    },
+    {
+     "loai": "Unique",
+     "dong": 7688,
+     "lan": 1,
+     "ms": 32365
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32362
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32352
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "cay",
+   "lan": 1,
+   "wall_ms": 33688,
+   "exec_ms": 32725,
+   "plan_ms": 3,
+   "dong": 7693,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 7693,
+     "lan": 1,
+     "ms": 32724
+    },
+    {
+     "loai": "Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32706
+    },
+    {
+     "loai": "Gather",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32616
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32456
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32406
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32389
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "cay",
+   "lan": 2,
+   "wall_ms": 33711,
+   "exec_ms": 32723,
+   "plan_ms": 3,
+   "dong": 7693,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 7693,
+     "lan": 1,
+     "ms": 32721
+    },
+    {
+     "loai": "Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32704
+    },
+    {
+     "loai": "Gather",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32612
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32448
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32406
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32389
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "cay",
+   "lan": 3,
+   "wall_ms": 33343,
+   "exec_ms": 32426,
+   "plan_ms": 9,
+   "dong": 7693,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 7693,
+     "lan": 1,
+     "ms": 32424
+    },
+    {
+     "loai": "Sort",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32407
+    },
+    {
+     "loai": "Gather",
+     "dong": 8404,
+     "lan": 1,
+     "ms": 32324
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32162
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32120
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 8404,
+     "ms": 32103
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "theo_ma",
+   "lan": 1,
+   "wall_ms": 867,
+   "exec_ms": 22,
+   "plan_ms": 6,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 22
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 12
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 12
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 12
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 12
+    },
+    {
+     "loai": "Index Scan",
+     "bang": "offer_price_rank",
+     "chi_muc": "offer_price_rank_pkey",
+     "dong": 1,
+     "lan": 15,
+     "ms": 11
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "theo_ma",
+   "lan": 2,
+   "wall_ms": 790,
+   "exec_ms": 1,
+   "plan_ms": 3,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Seq Scan",
+     "bang": "asset_nodes",
+     "dong": 429,
+     "lan": 1,
+     "ms": 0
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "theo_ma",
+   "lan": 3,
+   "wall_ms": 937,
+   "exec_ms": 2,
+   "plan_ms": 3,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Seq Scan",
+     "bang": "asset_nodes",
+     "dong": 429,
+     "lan": 1,
+     "ms": 0
+    }
+   ]
+  },
+  {
+   "kind": "sale",
+   "cau": "dem_nhe",
+   "lan": 1,
+   "wall_ms": 33404,
+   "so_can": 7688
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "nhe",
+   "lan": 1,
+   "wall_ms": 50823,
+   "exec_ms": 49826,
+   "plan_ms": 3,
+   "dong": 10051,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 49822
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 49726
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 49719
+    },
+    {
+     "loai": "Unique",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 49687
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 49683
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 49667
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "nhe",
+   "lan": 2,
+   "wall_ms": 53810,
+   "exec_ms": 52815,
+   "plan_ms": 4,
+   "dong": 10051,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 52810
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 52701
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 52693
+    },
+    {
+     "loai": "Unique",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 52653
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 52649
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 52631
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "nhe",
+   "lan": 3,
+   "wall_ms": 55747,
+   "exec_ms": 54359,
+   "plan_ms": 4,
+   "dong": 10051,
+   "nut_nang": [
+    {
+     "loai": "Sort",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 54354
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 54253
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 54246
+    },
+    {
+     "loai": "Unique",
+     "dong": 10051,
+     "lan": 1,
+     "ms": 54209
+    },
+    {
+     "loai": "Incremental Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 54205
+    },
+    {
+     "loai": "WindowAgg",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 54188
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "cay",
+   "lan": 1,
+   "wall_ms": 50165,
+   "exec_ms": 49111,
+   "plan_ms": 3,
+   "dong": 10103,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 10103,
+     "lan": 1,
+     "ms": 49109
+    },
+    {
+     "loai": "Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 49079
+    },
+    {
+     "loai": "Gather",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 48951
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 48748
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 48687
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 48674
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "cay",
+   "lan": 2,
+   "wall_ms": 50376,
+   "exec_ms": 49508,
+   "plan_ms": 3,
+   "dong": 10103,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 10103,
+     "lan": 1,
+     "ms": 49507
+    },
+    {
+     "loai": "Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 49476
+    },
+    {
+     "loai": "Gather",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 49347
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 49126
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 49077
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 49052
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "cay",
+   "lan": 3,
+   "wall_ms": 51401,
+   "exec_ms": 50515,
+   "plan_ms": 4,
+   "dong": 10103,
+   "nut_nang": [
+    {
+     "loai": "Unique",
+     "dong": 10103,
+     "lan": 1,
+     "ms": 50514
+    },
+    {
+     "loai": "Sort",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 50482
+    },
+    {
+     "loai": "Gather",
+     "dong": 12193,
+     "lan": 1,
+     "ms": 50408
+    },
+    {
+     "loai": "Result",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 50199
+    },
+    {
+     "loai": "Limit",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 50138
+    },
+    {
+     "loai": "Index Only Scan",
+     "bang": "property_offers",
+     "chi_muc": "property_offers_pkey",
+     "dong": 1,
+     "lan": 12193,
+     "ms": 50113
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "theo_ma",
+   "lan": 1,
+   "wall_ms": 878,
+   "exec_ms": 13,
+   "plan_ms": 3,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 12
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 8
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 8
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 8
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 8
+    },
+    {
+     "loai": "Index Scan",
+     "bang": "offer_price_rank",
+     "chi_muc": "offer_price_rank_pkey",
+     "dong": 1,
+     "lan": 15,
+     "ms": 7
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "theo_ma",
+   "lan": 2,
+   "wall_ms": 1316,
+   "exec_ms": 2,
+   "plan_ms": 4,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 2
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Seq Scan",
+     "bang": "asset_nodes",
+     "dong": 429,
+     "lan": 1,
+     "ms": 0
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "theo_ma",
+   "lan": 3,
+   "wall_ms": 691,
+   "exec_ms": 2,
+   "plan_ms": 3,
+   "dong": 15,
+   "nut_nang": [
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash Join",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Hash",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Nested Loop",
+     "dong": 15,
+     "lan": 1,
+     "ms": 1
+    },
+    {
+     "loai": "Seq Scan",
+     "bang": "asset_nodes",
+     "dong": 429,
+     "lan": 1,
+     "ms": 0
+    }
+   ]
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "dem_nhe",
+   "lan": 1,
+   "wall_ms": 51331,
+   "so_can": 10051
+  }
+ ]
+}
