@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: de1179c04dd69d1d550a66f350833d906760116c
+verified_commit: 0085a7b64f6f80d7b9c4490c045f389913b7a006
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -205,3 +205,7 @@ none — moi eval chay mot lan, deterministic, ket qua dong nhat.
 
 Round 1: da chay, findings ngoai hop dong duoc ghi o review-findings.md; chi tiet xem round cu.
 Round 2: E1–E11 va bay lenh suite deu xanh tren verified_commit; evals.yaml khong doi nen baseline carried tu round 1.
+
+### Re-pin lần 1 — 2026-12-03, do hoá cũ do lấy main tới 9757f811d
+run_id: repin-20261203T001114Z-54906
+sha: 0085a7b64f6f80d7b9c4490c045f389913b7a006 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
