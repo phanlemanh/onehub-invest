@@ -140,12 +140,22 @@ export const s10BangHang: Collector = {
       const kq = spawnSync(EGO_CMD(), ["nodejs"], { input: script, timeout: TIMEOUT_MS(), encoding: "utf8", env: { ...process.env, S10_OUT_JSONL: outJsonl } });
       const ma = kq.status ?? 1;
       ctx.log(`bộ thu trong thoát ${ma}`);
-      const { items, dung } = docKetQua(outJsonl);
+      const { items, dung, soDuAnHong } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : [])];
-      if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
-      if (ma === 5) throw new Error(`CHAN-403/429: ${dung ?? ""}`);
-      if (ma === 6) throw new Error(`CAPTCHA: ${dung ?? ""}`);
-      if (ma !== 0) notes.push("lỗi bộ thu trong");
+      // 0312-23 mở lại: lượt dừng giữa chừng KHÔNG phải thành công — mọi nhánh ném
+      // ĐÍNH items + coverage (soDuAnHong vào failed) để scheduler ghi phần đã thu.
+      const coverage = {
+        discovered: items.length, captured: items.length, failed: soDuAnHong,
+        methods: { load_stock: items.length } as Record<string, number>,
+        notes: [...notes, `số dự án hỏng ${soDuAnHong}`],
+      };
+      const nem = (cờ: Record<string, unknown>, tin: string): never => {
+        throw Object.assign(new Error(tin), { items, coverage, ...cờ });
+      };
+      if (ma === 4) nem({ MAT_PHIEN: true }, `MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`);
+      if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
+      if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);
+      if (ma !== 0) nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
       return {
         items,
         coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { load_stock: items.length }, notes },

@@ -159,3 +159,66 @@ test("S10 script con thật: 403 giữa chừng → giữ 2 item đã thu, notes
   delete process.env.S10_BANG_HANG_BASE;
   delete process.env.S10_OUT_JSONL;
 });
+
+// 0312-23 MỞ LẠI: collect() THẬT với EGO giả thoát 4/5/6/mã lạ — phần đã thu phải đính
+// trên lỗi (err.items) và scheduler ghi vào snapshot; đỏ trên f8cbea54f (ném không đính
+// items, mã lạ trả như lượt lành, snapshot giuTam 0 items).
+process.env.CONDUCT_WINDOW = "off"; // test scheduler chạy tay ngoài cửa sổ giờ hoạt động
+// BẪY: scheduler đọc WINDOW lúc load module — import scheduler ĐỘNG bên trong test sau khi env đặt.
+
+const EGO_THOAT = (ma: number) => `#!/bin/sh
+cat >> "$S10_OUT_JSONL" <<'J'
+{"source":"s10-bang-hang","sourceId":"p1-bt177","kind":"stock_table","fetchedAt":"2026-12-03T00:00:00Z","payload":{"a":1}}
+{"source":"s10-bang-hang","sourceId":"p1-bt178","kind":"stock_table","fetchedAt":"2026-12-03T00:00:01Z","payload":{"a":2}}
+J
+exit ${ma}
+`;
+
+for (const [ma, moTa] of [[4, "MAT-PHIEN"], [5, "CHAN-403"], [6, "CAPTCHA"], [7, "LOI (mã lạ)"]] as const) {
+  test(`collect() thật: ego giả thoát ${ma} → ném ${moTa} kèm phần đã thu`, async () => {
+    const thu = await mkdtemp(join(tmpdir(), "s10-collect-"));
+    process.env.S10_BANG_HANG_BASE = "https://base-fake";
+    const gia = join(thu, "ego-gia.sh");
+    await writeFile(gia, EGO_THOAT(ma), { mode: 0o755 });
+    process.env.S10_EGO_CMD = gia;
+    const { s10BangHang } = await import(GOC.href);
+    const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) => {
+      if (ma === 4 && e?.MAT_PHIEN !== true) return false;
+      if (ma === 5 && !/^CHAN-403/.test(String(e?.message))) return false;
+      if (ma === 6 && !/^CAPTCHA/.test(String(e?.message))) return false;
+      if (ma === 7 && !/^LOI/.test(String(e?.message))) return false;
+      return Array.isArray(e?.items) && e.items.length === 2 && e?.coverage && typeof e.coverage === "object";
+    }, `thoát ${ma} phải ném ${moTa} kèm 2 item đã thu trên lỗi`);
+    await rm(thu, { recursive: true, force: true });
+    delete process.env.S10_BANG_HANG_BASE;
+    delete process.env.S10_EGO_CMD;
+  });
+}
+
+test("scheduler giữ phần đã thu khi ego giả thoát 5 — snapshot có 2 item, không giuTam", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-sched-"));
+  process.env.S10_BANG_HANG_BASE = "https://base-fake";
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, EGO_THOAT(5), { mode: 0o755 });
+  process.env.S10_EGO_CMD = gia;
+  const { s10BangHang } = await import(GOC.href);
+  const { runCollector: chayThuc } = await import("../core/scheduler.js"); // import động sau khi env đã đặt
+  await assert.rejects(
+    () => chayThuc({ city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, collector: s10BangHang, snapshotRoot: thu, stateDir: thu }),
+    /CHAN-403/,
+    "scheduler phải ném lại CHAN-403 cho cli ánh xạ 45",
+  );
+  // snapshot đã finalize (không .partial ẩn), manifest error, và CÓ 2 item đã thu
+  const ds = readdirSync(join(thu, "vn")).filter((d) => !d.startsWith("."));
+  assert.equal(ds.length, 1, "một thư mục snapshot đã finalize");
+  const manifest = JSON.parse(readFileSync(join(thu, "vn", ds[0], "manifest.json"), "utf8"));
+  assert.ok(manifest.error, "manifest phải khai error (lượt hỏng khai trong tệp kê)");
+  const tepItems = readdirSync(join(thu, "vn", ds[0])).filter((f) => /^items-\d+\.json\.gz$/.test(f));
+  assert.equal(tepItems.length, 1, "có tệp items");
+  const n = JSON.parse((await import("node:zlib")).gunzipSync(readFileSync(join(thu, "vn", ds[0], tepItems[0]))).toString()).length;
+  assert.equal(n, 2, "2 item đã thu nằm trong snapshot");
+  await rm(thu, { recursive: true, force: true });
+  delete process.env.S10_BANG_HANG_BASE;
+  delete process.env.S10_EGO_CMD;
+});
