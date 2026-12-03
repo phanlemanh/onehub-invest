@@ -17,6 +17,10 @@ export type DonViRow = {
   project_node_ids: number[]
   status: string
   reason: string | null
+  // ON19 (migration 142): tiêu đề chuẩn hoá, mô tả đặc trưng và phiên bản của chúng — ghi qua set-title (so-nhom-tieu-de.ts).
+  title: string | null
+  description: string | null
+  meta_version: number
 }
 export type DanhMuc = { markets: { id: string; name: string }[]; projects: { id: number; name: string }[] }
 type Ket = { status: number; body: Record<string, unknown> }
@@ -24,11 +28,17 @@ type Ket = { status: number; body: Record<string, unknown> }
 /** Mọi đơn vị của sổ, theo nguồn rồi mã; null khi chưa có bảng sổ. Ném khi DB lỗi — bên gọi hiện vùng lỗi. */
 export async function docSoDonVi(db: Pick<Pool, "query"> = pool): Promise<DonViRow[] | null> {
   // Chưa có sổ (máy chưa áp 048, hay cloud — sổ là tầng A): null = không vẽ khu sổ, như các vùng chỉ có ở máy thu khác.
-  const { rows: co } = await db.query<{ co: boolean }>(`SELECT to_regclass('collection_units') IS NOT NULL AS co`)
+  // Máy chưa áp 142 (khoảng giữa gộp và áp): ba cột ON19 đọc ra NULL, NULL, 0 thay vì làm hỏng cả khu sổ.
+  const { rows: co } = await db.query<{ co: boolean; co_142?: boolean }>(
+    `SELECT to_regclass('collection_units') IS NOT NULL AS co,
+            EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('collection_units') AND attname = 'meta_version'
+                       AND NOT attisdropped) AS co_142`,
+  )
   if (!co[0]?.co) return null
+  const cot142 = co[0].co_142 ? "title, description, meta_version" : "NULL::text AS title, NULL::text AS description, 0 AS meta_version"
   const { rows } = await db.query<DonViRow>(
     `SELECT unit_code, source_code, unit_type, original_name, market_codes, project_node_ids::int[] AS project_node_ids,
-            status, reason
+            status, reason, ${cot142}
        FROM collection_units ORDER BY source_code, unit_code`,
   )
   return rows
