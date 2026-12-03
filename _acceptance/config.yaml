@@ -107,6 +107,7 @@ executors:
     dapi_pb4_all: "bash db/db-thu.sh oneinvest_suite_dapi_pb4all --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # anh-tin-qua-api-kho-rieng E6 — mọi test data-api
     dapi_nad: "bash db/db-thu.sh oneinvest_suite_dapi_nad --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-nguon-an-dong-khi-so-rong E1, E2, E4, E5 — mọi test data-api, gồm nguon-an-dong và tin-hien-thi
     pb22: "bash db/db-thu.sh oneinvest_suite_pb22 --chay sh -c 'cd app && ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=spec --test-concurrency=1 tests/trang-tin-nhieu-ten.test.tsx'"   # trang-tin-nhieu-ten-quet-toan-bang E2 — nhiều tên không đổi kết quả, 8 ô trên bản chép
+    pb13: "bash db/db-thu.sh oneinvest_suite_pb13 --chay-trong node --test --test-reporter=spec --test-concurrency=1 _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs"   # khach-api-bon-bang-va-quyen E1–E4 — bốn bảng, ràng buộc, quyền role, RLS (DB thử áp 141 trong lượt)
     cg7_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg7 --chay node --import tsx --test --test-concurrency=1 tests/can-gia-tot-invest.test.tsx"   # can-gia-tot-tren-invest E1–E9 — trang Bán, Cho thuê, Trang tin dựng thật trên lược đồ tạm, ma trận viết trước, đột biến trên bản sao câu truy vấn
     vt0_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_vt0 --chay node --import tsx --test --test-concurrency=1 tests/ten-du-an-tren-tin.test.tsx"   # ten-du-an-tren-tin E1–E6 — thẻ và Trang tin dựng thật trên lược đồ tạm, ma trận viết trước
     dapi_bdl: "bash db/db-thu.sh oneinvest_suite_dapi_bdl --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/bang-duong-lop.test.ts'"   # data-api-bang-duong-lop E1, E2, E3 — bảng đường → lớp
@@ -648,6 +649,10 @@ executors:
     pb22_khop: "bash db/db-thu.sh oneinvest_suite_pb22khop --chay node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/khop-nen.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E2b — đầu ra khớp cây nền
     pb22_pha: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E3 — thu hẹp sai thì đỏ
     pb22_pham_vi: "node _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pham-vi.mjs"   # trang-tin-nhieu-ten-quet-toan-bang E4 — ranh giới, không còn nhieu_ten toàn bảng
+    pb13_mau: "bash db/db-thu.sh oneinvest_suite_pb13mau --chay-trong node _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs"   # khach-api-bon-bang-va-quyen E5 — áp hai lần, lược đồ mẫu data-api khớp migration
+    pb13_pha: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pha.mjs"   # khach-api-bon-bang-va-quyen E6 — chiều đỏ tám ô trên bản chép tạm
+    pb13_pham_vi: "node _acceptance/khach-api-bon-bang-va-quyen/probes/pham-vi.mjs"   # khach-api-bon-bang-va-quyen E7 — ranh giới, không gọi Supabase, đầu migration, lùi
+    pb13_dong_thoi: "node _acceptance/khach-api-bon-bang-va-quyen/probes/dong-thoi.mjs"   # khach-api-bon-bang-va-quyen E9 — ba lệnh đo chạy đồng thời trên cụm riêng, không role sót (GS phán 30/11)
     dapi_bdl_pha: "node _acceptance/data-api-bang-duong-lop/probes/pha.mjs"   # data-api-bang-duong-lop E4 — chiều đỏ năm ô trên bản chép tạm
     dapi_bdl_pham_vi: "node _acceptance/data-api-bang-duong-lop/probes/pham-vi.mjs"   # data-api-bang-duong-lop E6 — ranh giới, lớp một chỗ, tài liệu, typecheck
     dapi_smp_route: "bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs"   # data-api-schema-mau-du-bang-property E1, E2 — mọi đường openapi trên DB mẫu
