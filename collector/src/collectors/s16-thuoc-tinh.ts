@@ -108,16 +108,22 @@ soLoiGui++; // lời kiểm phiên
 if (phien.status !== 200 || phien.code !== 0) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-phien", status: phien.status }) + "\\n"); process.exit(4); }
 
 // loại hình theo cặp (dự án, khu) — tối đa 15 cặp/lượt để trần lời
+let hetTran = false;
 const cap = [...new Set(lam.slice(0, 400).map((u) => u.proj + "|" + u.khuAlias))].slice(0, 15);
 const kieu = {};
 for (const k of cap) {
+  // 0312-23 lần 2: trần kiểm TRƯỚC TỪNG lời — aggregate chứa 1–2 fetch nên ngân
+  // sách còn lại phải truyền VÀO callback, fetch thứ hai chỉ gửi khi còn vừa
+  if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break; }
   const [proj, khu] = k.split("|");
-  const r = await page.evaluate(async ({ proj, khu, tenCookie }) => {
+  const nganSachAgg = GIOI_HAN ? GIOI_HAN - soLoiGui : 1000000000;
+  const r = await page.evaluate(async ({ proj, khu, tenCookie, nganSach }) => {
     const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
     const h = { "Content-Type": "application/json", ...(ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {}) };
     const ra = {};
     let daGui = 0;
     for (const f of ["heightType", "propertyType"]) {
+      if (daGui + 1 > nganSach) { ra.daCat = true; break; } // hết ngân sách — không gửi lời kế
       const res = await fetch("/api/v2/properties-mngt/aggregate-fields", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ fields: [f], maxBuckets: 10, addresses: [{ projectAlias: proj, areaClusterAlias: khu }] }) });
       daGui++;
       if (res.status === 403 || res.status === 429) { ra.chan = res.status; break; }
@@ -127,7 +133,7 @@ for (const k of cap) {
     }
     ra.soGui = daGui;
     return ra;
-  }, { proj, khu, tenCookie: CK });
+  }, { proj, khu, tenCookie: CK, nganSach: nganSachAgg });
   soLoiGui += r.soGui ?? 0;
   if (r.chan) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.chan, khu: k }) + "\\n"); process.exit(5); }
   kieu[k] = { ht: r.heightType?.[0] || "HIGH_RISE", pts: r.propertyType?.length ? r.propertyType : ["APARTMENT", "ROW_HOUSE", "SHOP_HOUSE", "UNDEF"] };
@@ -137,7 +143,7 @@ for (const k of cap) {
 const patternOf = (u) => (/SH\\d/.test(u) ? "sh" : /S\\d{2}$/.test(u) ? "sS" : "plain");
 const hoc = {};
 let okN = 0, hongN = 0, so403 = 0;
-let i = 0; let cam = null; let hetTran = false;
+let i = 0; let cam = null;
 vongMa: for (const u of lam) {
   if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break; } // trần theo TỔNG lời gọi thật
   const k = u.proj + "|" + u.khuAlias;
@@ -193,11 +199,11 @@ process.exit(0);
 `;
 }
 
-/** Đọc JSONL kết quả: items + trạng thái dừng + số mã hỏng + tổng lời gọi thật. */
-export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; hetViec: boolean; xong: boolean; hangDoi?: number; hong?: number; soLoiGui?: number } {
+/** Đọc JSONL kết quả: items + trạng thái dừng + số mã hỏng + tổng lời gọi thật + dấu chạm trần. */
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; hetViec: boolean; xong: boolean; hangDoi?: number; hong?: number; soLoiGui?: number; chamTran?: boolean } {
   const raw = readFileSync(jsonlPath, "utf8");
   const items: RawItem[] = [];
-  let dung: string | undefined, hetViec = false, xong = false, hangDoi: number | undefined, hong: number | undefined, soLoiGui: number | undefined;
+  let dung: string | undefined, hetViec = false, xong = false, hangDoi: number | undefined, hong: number | undefined, soLoiGui: number | undefined, chamTran: boolean | undefined;
   for (const l of raw.split("\n")) {
     if (!l.trim()) continue;
     let x: any; try { x = JSON.parse(l); } catch { continue; }
@@ -205,9 +211,9 @@ export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string;
     else if (x.dung) dung = String(x.dung);
     else if (x.hetViec) hetViec = true;
     else if (x.hangDoi !== undefined) hangDoi = Number(x.hangDoi);
-    else if (x.xong) { xong = true; hong = Number(x.hong ?? 0); soLoiGui = Number(x.soLoiGui ?? 0); }
+    else if (x.xong) { xong = true; hong = Number(x.hong ?? 0); soLoiGui = Number(x.soLoiGui ?? 0); chamTran = Boolean(x.hetTran); }
   }
-  return { items, dung, hetViec, xong, hangDoi, hong, soLoiGui };
+  return { items, dung, hetViec, xong, hangDoi, hong, soLoiGui, chamTran };
 }
 
 
@@ -235,9 +241,11 @@ export const s16ThuocTinh: Collector = {
       });
       const ma = kq.status ?? 1;
       ctx.log(`bộ thu trong thoát ${ma}`);
-      const { items, dung, hetViec, hong, soLoiGui } = docKetQua(outJsonl);
+      const { items, dung, hetViec, hong, soLoiGui, chamTran } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : []), ...(hetViec ? ["hàng đợi rỗng"] : []),
-        ...(soLoiGui !== undefined ? [`tổng lời gọi thật ${soLoiGui}`] : [])];
+        ...(soLoiGui !== undefined ? [`tổng lời gọi thật ${soLoiGui}`] : []),
+        // 0312-23 lần 2: lượt chạm trần phải có dấu trong manifest (notes coverage)
+        ...(chamTran ? [`CẮT vì chạm trần S16_GIOI_HAN (tổng lời gọi ${soLoiGui ?? "?"})`] : [])];
       // 0312-23 mở lại (điểm 5): S16 CÙNG lớp lỗi mất item với S10 — mọi nhánh ném
       // ĐÍNH items + coverage để scheduler ghi phần đã thu.
       const coverage = {
