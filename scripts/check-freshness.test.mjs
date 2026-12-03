@@ -1064,23 +1064,22 @@ describe("HT48-AC-3 SLO vòng quay S02", () => {
   });
 });
 
-// AC-4: bản trước vòng (merge-base) làm thước cho mọi mã một ngưỡng.
+// AC-4: bản NGAY TRƯỚC HT48 (cha của commit gộp #642) làm thước cho mọi mã một ngưỡng. Sha cố định: merge-base sau khi HT48 vào
+// main là chính bản mới, phép so thành so với chính nó.
+const SHA_TRUOC_HT48 = "e3c375bc752c366723d049c58f5af2adea17023a";
 const MA_MOT_NGUONG = ["S01", "S03", "S06", "S08", "S09", "S10", "S16"];
 async function banTruoc() {
   const { execFileSync } = await import("node:child_process");
   const git = (...a) => execFileSync("git", a, { cwd: HERE, encoding: "utf8" }).trim();
-  let base = null;
-  for (const ref of ["origin/main", "main"]) {
-    try { base = git("merge-base", "HEAD", ref); break; } catch { /* thử ref sau */ }
-  }
-  assert.ok(base, "không tìm được merge-base với nhánh chính");
-  const f = path.join(SCRATCH, `freshness-truoc-${base.slice(0, 8)}.mjs`);
-  writeFileSync(f, git("show", `${base}:scripts/lib/freshness.mjs`));
+  const ma = git("show", `${SHA_TRUOC_HT48}:scripts/lib/freshness.mjs`);
+  assert.ok(!ma.includes("slo_hours"), "bản làm thước đã mang slo_hours — không phải bản trước HT48");
+  const f = path.join(SCRATCH, `freshness-truoc-${SHA_TRUOC_HT48.slice(0, 8)}.mjs`);
+  writeFileSync(f, ma);
   return import(pathToFileURL(f).href);
 }
 /** So từng hàng của mã một ngưỡng giữa bản trước vòng và bản mới; mỗi mục lệch gọi tên mã. */
-async function motNguongLoi(sua) {
-  const kq = await nkOf(nkFixture(), { ban: [["truoc", await banTruoc()], ["moi", { readFreshness }]], sua });
+async function motNguongLoi(sua, { truoc, moi = { readFreshness } } = {}) {
+  const kq = await nkOf(nkFixture(), { ban: [["truoc", truoc ?? (await banTruoc())], ["moi", moi]], sua });
   const out = [];
   for (const ma of MA_MOT_NGUONG) {
     const a = kq.truoc.filter((r) => r.code === ma);
@@ -1100,6 +1099,18 @@ describe("HT48-AC-4 mã một ngưỡng", () => {
     if (needDb(t)) return;
     const loi = await motNguongLoi((q) => q("UPDATE source_registry SET slo_hours = 1 WHERE code = 'S06'"));
     assert.deepEqual(loi.map((x) => x.split(":")[0]), ["S06", "S06"], loi.join(" | "));
+    // Dựng lại lỗi cũ: thước là chính bản mới (merge-base sau khi HT48 vào main) thì mất mục so «khác bản trước vòng».
+    const lapLai = await motNguongLoi((q) => q("UPDATE source_registry SET slo_hours = 1 WHERE code = 'S06'"), { truoc: { readFreshness } });
+    assert.deepEqual(lapLai, ["S06: mang khoá của mã hai ngưỡng"], "thước bằng chính bản mới không được ra đủ hai mục");
+  });
+});
+
+// Bản mới đổi tuổi của mã một ngưỡng thì ca «bằng bản trước vòng» phải bắt.
+describe("HT48-AC-4 đối chứng bản mới hỏng", () => {
+  test("HT48-AC-4 chiều đỏ: bản mới đổi tuổi S06 thì ca nêu S06", async (t) => {
+    if (needDb(t)) return;
+    const moi = { readFreshness: async (...a) => (await readFreshness(...a)).map((r) => (r.code === "S06" ? { ...r, ageHours: r.ageHours + 1 } : r)) };
+    assert.deepEqual(await motNguongLoi(undefined, { moi }), ["S06: bản mới khác bản trước vòng"]);
   });
 });
 
