@@ -241,6 +241,7 @@ executors:
     design_floor_gen: "node --test scripts/design-floor/*.test.mjs"   # dung-m2-song-song: hai lệnh sinh tokens/registry + reuse-plan check của kit — không cần DB
     ci_test_module: "node --test scripts/ci-test-module.test.mjs"   # AU11 AC-3/AC-4 — DB CI dựng từ migration (docker tạm) + helper bỏ qua ca cần dữ liệu thật
     ui_capture_login: "node --test scripts/ui-capture-login.test.mjs"   # ON10 — bước chụp /ops có phiên (máy chủ giả, không cần DB/app)
+    ui_capture_rao_db: "node --test scripts/ui-capture-rao-db.test.mjs"   # ui-capture-thieu-database-url E1–E4 — không DB, không app
     ui_capture_browser: "node --test scripts/ui-capture-browser.test.mjs"   # bước chụp trên trình duyệt thật (playwright-cli), máy chủ giả — không DB, không app
     zalo_import_job: "node --test scripts/zalo-import-job.test.mjs"
     s05_slo: "node --test scripts/s05-slo.test.mjs"

@@ -15,7 +15,6 @@ const OPS = "http://localhost:3999/ops/review";
 function chay({ url, dbUrl, sua = (s) => s, suaRao = (s) => s }) {
   const d = mkdtempSync(path.join(tmpdir(), "rao-db-"));
   try {
-
     for (const [ten, f] of [["ui-capture.sh", sua], ["ui-capture-rao-db.mjs", suaRao]]) {
       writeFileSync(path.join(d, ten), f(readFileSync(path.join(SCRIPTS, ten), "utf8")));
     }

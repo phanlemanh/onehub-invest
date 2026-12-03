@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: ui-capture-thieu-database-url
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ui_capture_rao_db
+    expected: "exit 0; RD-1: 12 ca thoát 8, đúng lời lỗi, bước chụp không bị gọi, không tạo thư mục; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-rao-db.mjs, scripts/ui-capture-rao-db.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ui_capture_rao_db
+    expected: "exit 0; RD-2: bước chụp nhận đúng URL và đúng DATABASE_URL; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-rao-db.mjs, scripts/ui-capture-rao-db.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ui_capture_rao_db
+    expected: "exit 0; RD-3, RD-4: trang ngoài /ops được chụp; URL hỏng thoát 2, không gọi bước chụp; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-rao-db.mjs, scripts/ui-capture-rao-db.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ui_capture_rao_db
+    expected: "exit 0; RD-5: mỗi bản cấy lỗi đều làm bước chụp bị gọi; cấy không trúng chữ nào thì ca đỏ; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-rao-db.mjs, scripts/ui-capture-rao-db.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
