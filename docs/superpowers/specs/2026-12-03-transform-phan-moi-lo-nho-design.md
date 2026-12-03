@@ -72,7 +72,7 @@ Bản chép `oneinvest_suite_tt3`, trong `BEGIN … ROLLBACK`, script `probes/do
 | **Tổng** | **154,2** | **142,4** |
 
 - Chỗ tốn nhất là tính trong bộ nhớ, hơn 60%. Phần ghi và phân xử chừng 51–52 giây.
-- Bản chép không có bài mới so với lượt cuối, nên hầu hết câu ghi không đổi dòng nào mà vẫn tốn chừng đó.
+- Câu ghi phát biểu nặng nhất (14,4–14,5 giây) thêm 0 dòng: tốn giờ mà không đổi gì. Số tin thật sự đổi trong lượt thì chưa đếm.
 - SUY, chưa đo: chỉ ghi phần đổi bỏ được gần hết 51–52 giây, còn 91–102 giây một lô. Dưới mốc 2 phút ở mục 3, nên hướng này giữ.
 - SUY, chưa đo: lịch 3 phút, lô 100 giây thì bài chờ nhiều nhất chừng 5 phút. Máy bận thì lâu hơn: trên máy thu cả bước transform là
   181 giây (trung vị) và 280 giây (p90).
