@@ -7,3 +7,4 @@
 {"ts":"2026-12-02T00:23:20Z","round":2,"evalId":"E7","run_id":"r2-20261202T002230Z","exit_code":0,"cmd":"bash _acceptance/lich-nguon-kho/probes/soat-ten.sh"}
 {"ts":"2026-12-02T00:24:48Z","round":2,"evalId":"E8","run_id":"r2-20261202T002230Z","exit_code":0,"cmd":"cd collector && npm run check && npm test"}
 {"ts":"2026-12-02T00:23:27Z","round":2,"evalId":"E9","run_id":"r2-20261202T002230Z","exit_code":0,"cmd":"cd collector && npm run build >/dev/null && cd .. && node _acceptance/lich-nguon-kho/probes/s16-script-con-cach-ly.mjs"}
+{"ts":"2026-12-03T00:10:45Z","kind":"repin","run_id":"repin-20261203T000124Z-40381","sha":"16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9","suites_exit":[0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0,"E3":0,"E4":0,"E5":0,"E6":0,"E7":0,"E8":0,"E9":0},"wall_s":561,"so_lenh":16,"tong_ket":{"ket_cuc":"xanh","phut":9.4,"so_lenh":16,"model_goi":0,"model_carry":0,"chap_chon":0}}

@@ -7,7 +7,7 @@ reason:
 verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2204a61d477c3fa492f2289c33d9f21351c8333b
+verified_commit: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -197,3 +197,7 @@ Round 1: HỎNG. Probe `bo-nap-nhan.mjs` chưa đặt `S16_COOKIE_NAME`, biến 
 nên vế S16 ném «thiếu env» trước khi sinh bản thu. Lỗi ở probe, không ở code; sửa ở `2204a61d4`.
 
 Round 2: 9/9 eval đạt trên `2204a61d4` (code `cf6b12d4a`). Phản chứng E9 đỏ đúng lý do, xanh lại sau build. PASS.
+
+### Re-pin lần 1 — 2026-12-03, do gộp main mới vào nhánh #649; AC-7 dò phần nhánh thêm (Mạnh đồng ý 03/12)
+run_id: repin-20261203T000124Z-40381
+sha: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
