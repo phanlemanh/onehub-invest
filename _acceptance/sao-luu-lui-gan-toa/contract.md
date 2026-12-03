@@ -5,8 +5,10 @@ slug: sao-luu-lui-gan-toa
 owner: Mạnh
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 approved_by:
+veto_state: mo
+veto_opened_at: 2026-12-03T19:36:26Z
 approved_at:
 ---
 
@@ -26,12 +28,21 @@ chạy gì: không bước tự động nào gọi công cụ, không migration,
 - AC-2: Given lệnh `--sao-luu`, `--so` hoặc `--lui`, When chạy, Then mã thoát phân biệt được các ca: 0 xong, 1 tập lệch, 2 sai đối
   số, 3 lượt gắn khác giữ khoá, 4 tệp không dùng được (DB khác, rỗng, thiếu hay lạ `rule_id`), 5 lỗi khác. `--sao-luu` không ghi đè
   tệp có sẵn; `--sao-luu` và `--so` chạy trong phiên chỉ đọc.
-- AC-3: Given DB của riêng lượt chép từ dữ liệu thật, When sao lưu, rồi cấy một dòng lạ và rút hai dòng, rồi `--lui`, Then `--so`
-  báo lệch 3 trước khi lùi, `--lui` chèn 2 và rút 1, sau đó lệch 0. Khoá đang bị giữ hoặc tệp của DB khác thì không dòng nào đổi.
+- AC-3: Given DB của riêng lượt chép từ dữ liệu thật, When sao lưu, rồi cấy một dòng lạ trong tập, rút hai dòng và thêm hai dòng ngoài
+  tập (một không `rule_id`, một `rule_id` khác), rồi `--lui`, Then `--so` báo lệch 3 trước khi lùi; `--lui` chèn 2 và rút 1; tập về đúng
+  từng dòng ở mọi cột nghiệp vụ; hai dòng ngoài tập còn nguyên. Khoá đang bị giữ, tệp của DB khác, hay câu chèn vỡ giữa chừng thì không
+  dòng nào đổi. `--sao-luu` và `--so` chạy trong phiên mà DB từ chối ghi.
+- AC-4: Given cây không có mã DA75, When chạy đúng dòng lệnh của hồ sơ áp ở gốc cây cho cả ba lệnh, Then cả ba chạy được, kể cả khi tập
+  sống có dòng do luật mới ghi; công cụ chỉ nhập hai mô-đun đã có ở main trước DA75.
+
+**Tập gắn toà** là các dòng `field_assertions` chưa rút (`retracted_at` trống) của đúng bốn `rule_id`: `ghep-toa-cot`,
+`ghep-toa-cot-chuan`, `ghep-toa-chu-model`, `ghep-toa-model`. Cột được phép khác sau khi lùi: `id`, `created_at`, `observed_at`,
+`changed_by`, `run_id`. Dòng do lượt gắn khác ghi SAU lúc sao lưu thuộc tập, nên `--lui` cũng rút; hồ sơ áp DA75 nói rõ điều này.
 
 ## Coverage
 
-- Trục: so tập (AC-1), mã thoát và tệp hỏng (AC-2), ghi thật trên DB lượt và hai ca từ chối (AC-3).
+- Trục: so tập (AC-1), mã thoát và tệp hỏng (AC-2), ghi thật trên DB lượt, ngoài tập và bốn ca không được đổi dòng nào (AC-3), chạy
+  trên cây không có DA75 (AC-4).
 
 ## Out of scope
 

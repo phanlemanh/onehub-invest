@@ -20,6 +20,21 @@ evals:
     executor: script
     cmd: config:executors.script.sll_db
     long_running: 45
-    expected: "exit 0; ba ca SLL-DB: sao lưu bằng số dòng sống; so 0; sau khi cấy một và rút hai dòng «lech tap sau lui: 3» thoát 1; lùi «chèn 2 · rút 1» rồi lệch 0; khoá bị giữ thoát 3 và DB khác thoát 4, số dòng sống không đổi"
+    expected: "exit 0; sáu ca SLL-DB, phép so là băm SQL độc lập với công cụ: sao lưu bằng số dòng sống; so 0; sau khi cấy một và rút hai dòng «lech tap sau lui: 3» thoát 1; lùi «chèn 2 · rút 1», băm mọi cột nghiệp vụ về đúng lúc đầu, hai dòng ngoài tập còn nguyên; băm thấy một cột đổi (đối chứng); phiên --sao-luu và --so chỉ đọc, ghi bị từ chối mã 25006, phiên --lui thì không; khoá bị giữ thoát 3, DB khác thoát 4, chèn vỡ thoát 5: băm mọi cột kể cả id không đổi"
+    paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs", "pipeline/tests/sao-luu-lui.itest.mjs", "pipeline/lib/ghep-tin-danh-muc-ghi.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.sll_ham
+    expected: "exit 0; ca SLL-6: công cụ chỉ nhập ghep-tin-danh-muc.mjs và ghep-tin-danh-muc-ghi.mjs; bốn rule_id đúng thứ tự"
+    paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.sll_db
+    long_running: 45
+    expected: "exit 0; trên cây của nhánh này (không có DA75) ba lệnh chạy bằng tiến trình con, đường tương đối từ gốc cây như hồ sơ áp, không «Cannot find module»; tập có một dòng lạ của luật khác lúc sao lưu vẫn lùi được"
     paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs", "pipeline/tests/sao-luu-lui.itest.mjs", "pipeline/lib/ghep-tin-danh-muc-ghi.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -102,3 +102,10 @@ test("SLL-5: lệnh thật — «hỏng» thoát 5 chứ không thoát 1, sai đ
   assert.equal(r.status, 5, r.stderr);
   assert.match(r.stderr, /^sao-luu-lui: lỗi — /m);
 });
+
+test("SLL-6: công cụ chỉ nhập hai mô-đun có ở main trước DA75, nên chạy được trước khi gộp và sau khi hoàn lại DA75", () => {
+  const s = readFileSync(fileURLToPath(new URL("./sao-luu-lui.mjs", import.meta.url)), "utf8");
+  const nhap = [...s.matchAll(/from "(\.[^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(nhap, ["../../lib/ghep-tin-danh-muc-ghi.mjs", "../../lib/ghep-tin-danh-muc.mjs"]);
+  assert.deepEqual([...TAT_CA_NGUON], ["ghep-toa-cot", "ghep-toa-cot-chuan", "ghep-toa-chu-model", "ghep-toa-model"], "bốn rule_id của tập");
+});
