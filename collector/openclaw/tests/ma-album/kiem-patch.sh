@@ -9,7 +9,8 @@ SRC="${OPENCLAW_SRC:-$HOME/dev/openclaw}"
 BASE="568ed825b"
 [ -f "$PATCH" ] || { echo "E10 FAIL: thiếu $PATCH"; exit 1; }
 
-T=$(mktemp -d /tmp/mas3-patch-XXXX)
+. "$(dirname "$0")/dung-tu-patch.sh"
+T=$(tam_that mas3-patch)
 trap 'rm -rf "$T"' EXIT
 git clone -q --no-hardlinks "$SRC" "$T/repo"
 cd "$T/repo"

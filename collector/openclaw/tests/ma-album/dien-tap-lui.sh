@@ -14,7 +14,7 @@ BUN="$RUNTIME/bin/bun"
 GW_LOG_THAT="$HOME/Library/Logs/openclaw/gateway.log"
 RT_LOG_DIR="/tmp/openclaw"
 . "$(dirname "$0")/dung-tu-patch.sh"
-T="$(mktemp -d /tmp/mas3-dien-tap-XXXX)"
+T="$(tam_that mas3-dien-tap)" || { echo "E9 FAIL: không tạo được thư mục tạm"; exit 1; }
 TRANG_THAI="${MAS3_DIEN_TAP_DIR:-$HERE/../../.acceptance-runs/ma-album-s03-dien-tap}"
 mkdir -p "$TRANG_THAI"
 fail() { echo "E9 FAIL: $1"; exit 1; }

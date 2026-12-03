@@ -23,15 +23,14 @@ kiem_dist() { # $1 = thư mục dist
   echo "dist OK: $(basename "$MON") · không import @openclaw/* ra ngoài"
 }
 if [ -n "${E1_CHI_KIEM_DIST:-}" ]; then kiem_dist "$E1_CHI_KIEM_DIST" || exit 1; echo "E1 PASS (chỉ kiểm dist)"; exit 0; fi
-T="$(mktemp -d /tmp/mas3-e1-XXXX)"
+T="$(tam_that mas3-e1)" || { echo "E1 FAIL: không tạo được thư mục tạm"; exit 1; }
 trap 'rm -rf "$T"' EXIT
 echo "== E1.0 dựng từ .patch"
 dung_tu_patch "$T/repo" || { echo "E1 FAIL: không dựng được từ .patch"; exit 1; }
 cd "$T/repo/extensions/zalouser" || { echo "E1 FAIL: thiếu extensions/zalouser"; exit 1; }
 
 echo "== E1.1 test album (vitest)"
-npx vitest run src/zalo-js.album.test.ts 2>&1 | tail -3
-[ "${PIPESTATUS[0]}" -ne 0 ] && { echo "E1 FAIL: test album đỏ"; exit 1; }
+chay_vitest "$T/repo" src/zalo-js.album.test.ts "$T/vitest.json" || { echo "E1 FAIL: test album đỏ"; exit 1; }
 
 echo "== E1.2 build plugin zalouser (buildPluginNpmRuntime)"
 build_tu_patch "$T/repo" || { echo "E1 FAIL: build plugin"; exit 1; }
