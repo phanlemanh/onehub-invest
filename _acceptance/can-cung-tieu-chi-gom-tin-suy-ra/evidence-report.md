@@ -1,198 +1,220 @@
 ---
 schema_version: 2
 feature_slug: can-cung-tieu-chi-gom-tin-suy-ra
-verdict: BLOCKED
-failed_evals: ["E3","E4","E9"]
-reason: "E6 (bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh) vuot thoi luong khai (long_running) — lenh cho tra __QUA_HAN, chua co dong __EXIT="
+verdict: PASS
+failed_evals: []
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6a149f26c35f56d499bf044a9614218298a4dc39
+verified_commit: 8c404f7df6d53ae6ac54213df8d2d5056866bd52
 human_signoff:
 ---
 
 # Evidence Report: can-cung-tieu-chi-gom-tin-suy-ra
 
-Round 2. Nội dung thay toàn bộ round cũ; lịch sử round ở mục Iterations.
-
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
 | E1 | AC-1 | script | PASS |
 | E2 | AC-2 | script | PASS |
-| E3 | AC-3 | script | FAIL |
-| E4 | AC-4 | script | FAIL |
+| E3 | AC-3 | script | PASS |
+| E4 | AC-4 | script | PASS |
 | E5 | AC-5 | script | PASS |
-| E6 | AC-6 | script | BLOCKED |
+| E6 | AC-6 | script | PASS |
 | E7 | AC-4 | script | PASS |
 | E8 | AC-4 | script | PASS |
-| E9 | AC-4 | test | FAIL |
+| E9 | AC-4 | test | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E1-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E1-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-1
-    ℹ duration_ms 16742.021833
-    __EXIT=0
+    duration_ms 9259.92225
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E2
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E2-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E2-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-2
-    ℹ duration_ms 16564.043916
-    __EXIT=0
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E3
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E3-r2
-  exit_code: 1
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E3-r5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-3
-    ℹ pass 1
-    ℹ fail 1
-    ✖ CG22-AC-3 căn không có căn suy ra cùng tiêu chí giữ nguyên số và danh sách trước hàng
-      error: database "oneinvest_suite_cg22_khong_dung" does not exist (code 3D000)
-      tại loadOfferMedia (app/src/lib/ops/review-media.ts:158) <- hoanTat (app/src/lib/deals.ts:326) <- getCanCungTieuChi (deals.ts:603)
-    Ghi chú: lỗi nằm ở việc kết nối tới DB thử không tồn tại trong ca bản trước hàng, chưa phải lệch số liệu.
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E4
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E4-r2
-  exit_code: 1
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E4-r5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4
-    ✖ CG22-AC-4 dòng suy ra trong tab mang khoảng như dòng của bảng
-      AssertionError: CG22-AC-4 s-b-0 không có ở tab Còn thiếu của bảng (tests/can-cung-tieu-chi-suy-ra.test.tsx:311)
-    ✔ CG22-AC-4 đột biến bỏ ganKhoangSuyRa — đỏ
-    ℹ tests 2, pass 1, fail 1
+    duration_ms 2025.12775
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E5
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E5-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E5-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-5
-    ℹ duration_ms 16619.598083
-    __EXIT=0
+    duration_ms 10304.578375
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E6
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E6-r2
-  exit_code: 1
+  run_id: xhg-ffe7b546-ef91-4f5f-923c-3bba6da61cf5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh
-    Giả lập nhãn bật trên DB thử: gắn 101 tin bán đạt ngưỡng
-    tiến trình bị Terminated khi quá hạn; lệnh trả __QUA_HAN, chưa có dòng __EXIT=
-    BLOCKED: vượt thời lượng khai (long_running), không phải lỗi mã.
+    nguồn chép: oneinvest_may_thu (từ vai-may); kiểm ngược suy ra 88,5% nên nhãn tắt; mốc giờ cố định 2026-12-03 19:42:39Z
+    pha 1 (nhãn tắt): 8296 căn · căn suy ra 0 · đếm độc lập 0 · lệch trước hàng 0 / 0 · lệch sau hàng 0 / 0 · tập đổi giữa lượt 0 · 3904 s
+    pha 2 (giả lập nhãn bật, 104 tin): 8396 căn · căn suy ra 100 · đếm độc lập 100 · lệch trước hàng 100 / 822 · lệch sau hàng 0 / 0 · tập đổi giữa lượt 0 · 3964 s
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E7
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E7-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E7-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4-ve
-    ℹ duration_ms 2442.092667
-    __EXIT=0
+    duration_ms 3231.318333
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E8
-  run_id: design-gate-daec9ac44a
+  run_id: design-gate-172d54cdcf
   exit_code: 0
-  baseline: n-a
+  baseline: red
   verifier: scripts/design-gate.mjs
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
-    cmd: design-gate --jsdom app app/src/components/ops/deal-similar.tsx
-    __EXIT=0
+    cmd: design-gate.mjs --jsdom app app/src/components/ops/deal-similar.tsx
+    findings: []
+    kết thúc thoát 0 (runs 1, passes 1)
 
 - eval: E9
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E9-r2
-  exit_code: 1
-  baseline: n-a
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-E9-r5
+  exit_code: 0
+  baseline: red
   verifier: config:executors.suite.app_ui
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
   output: |
     cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-    ✖ CG22-AC-4 dòng suy ra trong tab mang khoảng như dòng của bảng
-      AssertionError: CG22-AC-4 s-b-0 không có ở tab Còn thiếu của bảng
-    ✖ CG17-AC-5 số và danh sách theo bộ lọc bán hay thuê, loại hình, vị trí; đổi tab không đổi số
-      AssertionError: đột biến không áp được (tests/can-cung-tieu-chi.test.tsx:107, phaiDo)
-    ℹ skipped 12
+    duration_ms 529694.267334
+    kết thúc thoát 0 (runs 1, passes 1)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-lint-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-lint-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_a-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_a-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_b-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_b-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_that-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_that-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_lint_rules-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-test_lint_rules-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-can-cung-tieu-chi-gom-tin-suy-ra-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r5
   exit_code: 0
-  verified_at: 2026-12-01T17:58:15Z
+  verified_at: 2026-12-03T19:13:47Z
+
+## Suite: đã chạy hay bị bỏ qua (ghi-chu-cham.md)
+
+Mã thoát 0 ở khối trên là mã của lệnh bọc `suite-neu-doi`; bảng này mới nói suite có chạy thật không.
+
+| Suite | Trạng thái | Số ca |
+|---|---|---|
+| agent | BỎ QUA: nhánh không đổi tệp trong vùng của suite | không có |
+| app | chạy, đạt (tsc và lint: 0 lỗi, 5 cảnh báo) | không đếm ca |
+| app_ui | chạy, đạt (cũng là E9) | 1421: 1407 đạt, 14 bỏ qua, 0 đỏ |
+| pipeline_a | chạy, đạt | 495: 474 đạt, 21 bỏ qua, 0 đỏ |
+| pipeline_b | chạy, đạt | 919: 917 đạt, 2 bỏ qua, 0 đỏ |
+| pipeline_that | BỎ QUA: không đổi tệp trong vùng; lệnh bọc in thêm «chưa có lần xanh nào trên main» | không có |
+| ui_lint_rules | chạy, đạt | 165: 165 đạt |
+| portal_static | chạy, đạt | không đếm ca |
+
+## Giờ chạy thật và cách chạy
+
+Máy chấm: M5. Người chấm: M5.chấm-1 gọi Workflow `wf_ce956412-b4d`, 23 tác tử, 0 lỗi. Giờ lấy từ nhật ký của tác tử.
+Các dòng `verified_at: 2026-12-03T19:13:47Z` là giờ dựng đề bài, không phải giờ chạy.
+
+- Gọi 19:22:07Z, tải 4,96. Bản chấm `8c404f7df`, so với merge-base `798a7c734`.
+- E1–E5, E7, E8: 19:23:18Z–19:23:42Z, chạy chung lúc với app_ui (E9): 19:23:17Z–19:32:43Z.
+- Các suite còn lại chạy lần lượt: 19:32:43Z–19:41:16Z.
+- E6 chạy một mình, sau mọi lệnh trên: 19:41:16Z–21:53:57Z (132 phút, trần khai 240).
+- `evalsChayRieng=["E6"]` được thêm tay vào đề bài để E6 tách khỏi app_ui. Điều kiện của GS được nối vào cuối khối luật lệnh bị ngắt, chữ gốc giữ nguyên. Lệnh dài bọc `giu-nhip`.
+- DB `oneinvest_cg22_do_18967` được giữ, còn nguyên sau lượt. DB thử của E6 đã tự xoá.
 
 ## Known limits
 
+- E5: test ghim mã lỗi 25P02 chứ không phải mã gốc 42P01 (thiếu bảng). App chạy thêm một câu ngay sau lỗi, trong cùng giao dịch của ca, nên mã gốc bị che. Ca kiểm riêng rằng bảng offer_inferred_price_range vắng trong DB của ca.
+
 ## Ngoài hợp đồng
+
+Hai mục mức thấp, đều đề xuất ghi Known limits, người quyết: xem `review-findings.md`.
 
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay. Field baseline cua tung eval ghi n-a (evals.yaml khong doi tu lan baseline cuoi).
+none — mọi eval feature đã đo baseline đều red trên baseline (có phân biệt).
 
-Eval không-phân-biệt (xanh cả trên HEAD lẫn baseline): không có.
-
-Lệnh fail không gắn riêng cho eval nào khác: không có; ba lệnh fail đều gắn E3, E4, E9.
-
-Judge panels: không có judgment item nào, không có panel nào để chấm.
+Baseline không đo:
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-1: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-2: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-3: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-5: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/do-may-thu.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh AC-4-ve: bo qua baseline: tep _acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doc.sh co o cay dang kiem nhung chua co o merge-base 798a7c7344b9432d0799c001b77b32c7e15128cf — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval chạy một lần (deterministic), không có pass_rate lẫn.
+none — mọi eval chạy một lần, xác định; không eval nào có pass_rate lẫn lộn.
 
 ## Iterations
 
-Round 1: BLOCKED — thiếu node_modules trong worktree, lượt chấm không chạy được (theo commit 6a149f26c).
-Round 2: E3, E4, E9 không đạt (E3: DB thử oneinvest_suite_cg22_khong_dung không tồn tại; E4 và E9: s-b-0 thiếu ở tab Còn thiếu của bảng, E9 còn thêm CG17-AC-5 đột biến không áp được); E6 BLOCKED vì vượt thời lượng long_running. Trả về triển khai.
+Round 5: E1–E9 đều đạt, sáu suite chạy thật và đạt, hai suite bị bỏ qua (agent, pipeline_that); không eval judgment nên không có panel judge và không mục nào cần human_override.
