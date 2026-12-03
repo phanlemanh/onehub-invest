@@ -74,6 +74,7 @@ async function chayLuat(ht, args, tinHieu) {
       S06_STATE_DIR: ht.stateDir,
       S06_SNAP_ROOT: ht.snapRoot,
       S06_CDP_PORT: String(ht.cdp),
+      S06_TU_WRAPPER: "1", // 0312-19: lượt thu thật chỉ chạy qua wrapper — itest đóng vai wrapper
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
