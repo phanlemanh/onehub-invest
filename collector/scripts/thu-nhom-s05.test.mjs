@@ -712,14 +712,13 @@ test("h/4-nhom-tay-đỏ: bỏ so gốc → URL ở miền lạ vẫn được n
   );
 });
 
-// h5 — bộ thu số S06 trong nhánh này: đặt ONEHUB_PROFILE_GOC là profile CHUYỂN đi, chú thích phải nói đúng
-test("h/5-chú-thích-profile-S06: không còn câu «Profile vẫn theo STATE_DIR»; nói rõ profile chuyển sang <gốc>/s06 và ghi bước chép", async () => {
+// h5 — bộ thu số S06 trong nhánh này là BẢN MAIN (#650): theo claudedp-0212-16 nhánh giữ nguyên
+// phần chọn trình duyệt của main, không mang công tắc profile riêng của 2011-5. Profile tách bằng S06_PROFILE_DIR.
+test("h/5-bộ-thu-số-S06-là-bản-main: không mang công tắc ONEHUB_PROFILE_GOC của 2011-5; profile tách bằng S06_PROFILE_DIR", async () => {
   const ma = await readFile(new URL("../../pipeline/thu-so-s06.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(ma, /Profile vẫn theo STATE_DIR/, "chú thích cũ nói sai: đặt biến thì profile không còn theo STATE_DIR");
-  assert.match(ma, /profile CHUYỂN sang <gốc>\/s06/);
-  assert.match(ma, /cp -R <STATE_DIR>\/chrome-profile\/\. <ONEHUB_PROFILE_GOC>\/s06\//, "ghi bước chép profile cho người triển khai");
-  assert.match(ma, /lúc Chrome bộ thu đang TẮT/, "chép khi trình đã tắt");
-  assert.match(ma, /process\.env\.ONEHUB_PROFILE_GOC \? join\(process\.env\.ONEHUB_PROFILE_GOC, "s06"\) : join\(STATE_DIR, "chrome-profile"\)/, "hành vi mã giữ nguyên, chỉ chú thích đổi");
+  assert.doesNotMatch(ma, /ONEHUB_PROFILE_GOC/, "nhánh này không tự đổi profile của bộ thu số S06 — việc đó do main quyết");
+  assert.match(ma, /S06_PROFILE_DIR/, "bản main tách profile bằng S06_PROFILE_DIR (duongProfile)");
+  assert.doesNotMatch(ma, /Profile vẫn theo STATE_DIR/, "chú thích cũ nói sai đã hết");
 });
 
 // h6 — rào nấc 0: có gốc URL thôi chưa đủ để đi nguồn thật
