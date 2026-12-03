@@ -7,7 +7,7 @@ reason:
 verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9
+verified_commit: c8c4314f6b4871715c9ca672467ed8d0c9732b77
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -201,3 +201,7 @@ Round 2: 9/9 eval đạt trên `2204a61d4` (code `cf6b12d4a`). Phản chứng E9
 ### Re-pin lần 1 — 2026-12-03, do gộp main mới vào nhánh #649; AC-7 dò phần nhánh thêm (Mạnh đồng ý 03/12)
 run_id: repin-20261203T000124Z-40381
 sha: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-03, do gộp main fb0f05c73 vào nhánh #649
+run_id: repin-20261203T015529Z-35361
+sha: c8c4314f6b4871715c9ca672467ed8d0c9732b77 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
