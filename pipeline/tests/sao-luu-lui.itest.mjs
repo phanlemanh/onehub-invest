@@ -26,11 +26,11 @@ const test = (ten, fn) => testGoc(ten, { timeout: 10 * 60_000 }, fn);
 // Đúng dòng lệnh của hồ sơ áp: chạy ở gốc cây, đường tương đối.
 const chay = (...a) => { const r = spawnSync(process.execPath, ["pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs", ...a], { cwd: ROOT, encoding: "utf8", timeout: 5 * 60_000, env: { ...process.env, DATABASE_URL: DB_URL } }); return { ma: r.status, ra: `${r.stdout}${r.stderr}` }; };
 const dem = async () => (await c.query(`SELECT count(*)::int AS n FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])`, [BON_RULE])).rows[0].n;
-const NGHIEP_VU = "subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence::text";
-/** Băm tập sống bằng SQL. `ca` = true: mọi cột kể cả id và giờ ghi (không dòng nào được đổi). */
-const bam = async (ca = false) => (await c.query(
+const NGHIEP_VU = ["subject_key", "field", "value", "evidence_tier", "method", "method_version", "rule_id", "evidence::text"];
+/** Băm tập sống bằng SQL. `ca` = true: mọi cột kể cả id và giờ ghi (không dòng nào được đổi). `cot`: các cột đem băm. */
+const bam = async (ca = false, cot = NGHIEP_VU) => (await c.query(
   `SELECT count(*)::int AS n, md5(COALESCE(string_agg(h, '|' ORDER BY h), '')) AS h FROM (
-     SELECT md5((${ca ? "f.*" : `ROW(${NGHIEP_VU})`})::text) AS h FROM field_assertions f WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])) x`, [BON_RULE])).rows[0];
+     SELECT md5((${ca ? "f.*" : `ROW(${cot.join(", ")})`})::text) AS h FROM field_assertions f WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[])) x`, [BON_RULE])).rows[0];
 const ngoai = async () => (await c.query(`SELECT id, value, rule_id, retracted_at, evidence::text FROM field_assertions WHERE subject_key = ANY ($1::text[]) ORDER BY id`, [NGOAI])).rows;
 let c, dau;
 
@@ -77,12 +77,40 @@ test("SLL-DB: sao lưu → so bằng 0 → cấy một dòng lạ, rút hai dòn
   assert.deepEqual(await ngoai(), ngoaiTruoc, "dòng ngoài tập phải còn nguyên");
 });
 
-test("SLL-DB: băm của thước thấy một cột đổi", async () => {
+test("SLL-DB: băm của thước thấy một cột đổi, từng cột trong tám cột", async () => {
   const truoc = await bam();
   await c.query("BEGIN");
   try {
-    await c.query(`UPDATE field_assertions SET method_version = 'thu-doi' WHERE id = (SELECT min(id) FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]))`, [BON_RULE]);
-    assert.notEqual((await bam()).h, truoc.h);
+    // Phát biểu chỉ được rút và thêm (059), nên mỗi ca: rút dòng thử đang sống, thêm dòng mới khác đúng một cột.
+    const { rows: vung } = await c.query(`SELECT id::text AS id FROM asset_nodes WHERE node_type = 'subzone' ORDER BY id LIMIT 2`);
+    assert.equal(vung.length, 2, "cần hai phân khu để đổi giá trị");
+    const goc = { subject_key: "S03:thu-sll-bam", field: "subzone_node_id", value: vung[0].id, evidence_tier: "inferred", method: "e1_rule", method_version: "thu", rule_id: "ghep-toa-cot", "evidence::text": '{"thu": 1}' };
+    const doi = { subject_key: "S03:thu-sll-bam-2", field: "block_raw", value: vung[1].id, evidence_tier: "observed", method: "e2_llm", method_version: "thu-doi", rule_id: "ghep-toa-cot-chuan", "evidence::text": '{"thu": 2}' };
+    const them = async (d) => (await c.query(
+      `INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, now()) RETURNING id`, Object.keys(goc).map((k) => d[k]))).rows[0].id;
+    const rut = async (id) => c.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thu-sll-bam' WHERE id = $1`, [id]);
+
+    let song = await them(goc);
+    const nen = await bam(), nenCa = await bam(true);
+    assert.equal(nen.n, truoc.n + 1);
+    await rut(song);
+    song = await them(goc);
+    assert.deepEqual(await bam(), nen, "đối chứng: rút rồi thêm đúng dòng cũ thì băm nghiệp vụ không đổi");
+    assert.notEqual((await bam(true)).h, nenCa.h, "băm mọi cột phải thấy id và giờ ghi đổi");
+
+    for (const [cot, moi] of Object.entries(doi)) {
+      const boCot = NGHIEP_VU.filter((x) => x !== cot), nenBoCot = await bam(false, boCot);
+      await rut(song);
+      song = await them({ ...goc, [cot]: moi });
+      const sau = await bam();
+      assert.equal(sau.n, nen.n, cot);
+      assert.notEqual(sau.h, nen.h, `${cot}: băm phải thấy cột đổi`);
+      // Chỉ cột này đổi: bỏ nó khỏi băm thì băm hết thấy, tức câu trên đỏ khi NGHIEP_VU thiếu cột.
+      assert.deepEqual(await bam(false, boCot), nenBoCot, `${cot}: bỏ cột khỏi băm thì không còn thấy`);
+      await rut(song);
+      song = await them(goc);
+    }
   } finally { await c.query("ROLLBACK"); }
   assert.deepEqual(await bam(), truoc);
 });
