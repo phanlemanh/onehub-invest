@@ -191,17 +191,10 @@
     },
     {
       "name": "app-3456-gc3ui",
-      "runtimeExecutable": "env",
+      "runtimeExecutable": "bash",
       "runtimeArgs": [
-        "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_gc3ui_e6",
-        "npm",
-        "--prefix",
-        "app",
-        "run",
-        "dev",
-        "--",
-        "-p",
-        "3456"
+        "pipeline/scripts/gc3-ui-db.sh",
+        "dev"
       ],
       "port": 3456
     }

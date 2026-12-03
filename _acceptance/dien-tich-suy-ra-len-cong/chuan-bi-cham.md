@@ -50,6 +50,10 @@ Phần trên soát theo main `b23448799`; main nay ở `be9fc94cd` (có migratio
 3. Không có cờ env: GC3 bật khi bảng `offer_area_band` có mặt, tắt khi vắng. App nhớ kết quả dò 5 phút, nên dựng DB trước rồi mới mở server.
 4. Chụp xong: `preview_stop`, rồi `bash pipeline/scripts/gc3-ui-db.sh don`.
 
+Trước khi ghi dải và trước khi mở server, lệnh nối bằng đúng DATABASE_URL sẽ dùng và đòi `current_database()` = `oneinvest_suite_gc3ui_e6`;
+sai hay không nối được thì thoát 5. `app-3456-gc3ui` gọi chế độ `dev` nên cũng qua bước này. GS phán: bộ thử chạy trên M5 cùng lượt lẻ
+sau gộp main; s4-args do phiên chấm sinh ngay sau gộp; không gọi script này trên Mac mini.
+
 Đã thử: trên máy thu lệnh dừng ở mã 3, trước mọi lời gọi docker. Chưa chạy: `dung` và `don` trên M5, `gc3-ui-db.test.mjs`.
 
 ### s4-args (sinh lại sau khi gộp main, vì mang sha và giờ; chưa chạy)
