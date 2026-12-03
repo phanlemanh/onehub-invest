@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { bangSo, chayManh, chiaViTri, gopPhan, khacNhau } from "./chia-manh.mjs";
+import { bangSo, chayManh, chiaViTri, gopPhan, khacNhau, lyDoHong } from "./chia-manh.mjs";
 
 const dong = (n) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, so: i % 37 }));
 const r = (d, idx, o = {}) => ({ idx, id: d[idx].id, kq: ["tieuChi", "phuong"].map((cheDo) => ({ cheDo, so: d[idx].so, truoc: "khop", sau: "khop", ...o })) });
@@ -48,6 +48,42 @@ test("bảng số: tính từ kết quả chia 1 và chia 4 ra y hệt; hai ch�
   assert.deepEqual(khacNhau(mot, bon), []);
   const doi = structuredClone(bon); doi[5].kq[1].sau = "lech";
   assert.deepEqual(khacNhau(mot, doi), ["c5"]);
+});
+
+const DAT = () => ({ ma: ["a", "b", "c"], tongTrang: [3, 3], lechDem: 0, phaiCo: true, coSuy: 1,
+  bang: { lech: { truoc: { tieuChi: 1, phuong: 0 }, sau: { tieuChi: 0, phuong: 0 } }, doiTap: [] } });
+/** Mỗi ca hỏng: [tên, sửa đầu vào, lý do phải nêu, mẫu vế luật bị gỡ ở bản đột biến]. */
+const CA_HONG = [
+  ["tập căn đổi giữa chừng", (x) => { x.bang.doiTap = ["a cùng tiêu chí: doi-tap"]; }, /tập căn đổi giữa chừng: 1 căn/, /if \(doiTap\.length\)/],
+  ["căn trùng", (x) => { x.ma = ["a", "b", "b"]; }, /1 căn trùng/, /if \(new Set\(ma\)\.size !== ma\.length\)/],
+  ["đi trang thiếu căn", (x) => { x.ma = ["a", "b"]; }, /đi trang được 2 căn, các trang ghi 3/, /if \(new Set\(tongTrang\)[^)]*\) /],
+  ["các trang ghi số khác nhau", (x) => { x.tongTrang = [3, 2]; }, /các trang ghi 3, 2/, /if \(new Set\(tongTrang\)[^)]*\) /],
+  ["lệch sau hàng", (x) => { x.bang.lech.sau.phuong = 2; }, /lệch sau hàng 0\/2/, /if \(lech\.sau[^)]*\)/],
+  ["đếm độc lập lệch", (x) => { x.lechDem = 1; }, /đếm độc lập lệch 1/, /if \(lechDem > 0\)/],
+  ["đo mù: không căn suy ra", (x) => { x.coSuy = 0; }, /đo mù: 0 căn suy ra/, /if \(phaiCo && .*\) \{/],
+  ["đo mù: bản trước không lệch", (x) => { x.bang.lech.truoc.tieuChi = 0; }, /đo mù: 1 căn suy ra, 0 căn lệch/, /if \(phaiCo && .*\) \{/],
+];
+test("luật hỏng của một pha: đầu vào đạt thì rỗng; mỗi ca hỏng nêu đúng một lý do", () => {
+  assert.deepEqual(lyDoHong(DAT()), []);
+  for (const [ten, sua, mau] of CA_HONG) {
+    const x = DAT(); sua(x);
+    const ly = lyDoHong(x);
+    assert.equal(ly.length, 1, `${ten}: ${ly.join(" | ")}`);
+    assert.match(ly[0], mau, ten);
+  }
+});
+test("đột biến: gỡ từng vế của luật thì ca hỏng ấy lọt (mỗi vế đều có tác dụng)", async (t) => {
+  const x = tam(t);
+  const ma = readFileSync(new URL("./chia-manh.mjs", import.meta.url), "utf8");
+  for (const [i, [ten, sua, , ve]] of CA_HONG.entries()) {
+    const dau = ma.match(ve)?.[0];
+    assert.ok(dau && ma.split(dau).length === 2, `${ten}: không tìm thấy đúng một vế để gỡ (${dau})`);
+    const tep = join(x, `dot-bien-${i}.mjs`);
+    writeFileSync(tep, ma.replace(dau, () => (dau.endsWith("{") ? "if (false) {" : "if (false) ")));
+    const { lyDoHong: hong } = await import(tep);
+    const y = DAT(); sua(y);
+    assert.deepEqual(hong(y), [], `${ten}: gỡ vế mà vẫn đỏ`);
+  }
 });
 
 const CON = (than) => `import { readFileSync, writeFileSync } from "node:fs"; const v = JSON.parse(readFileSync(process.argv[2], "utf8"));

@@ -169,10 +169,12 @@ async function kiemAc1(lib: Deals) {
   const tap = await tapDocLap();
   const theoMa = new Map(tap.map((r) => [r.offer, r]));
   const phu = { suyRa: false, hThat: false, tren20: false, thuongCoSuy: false };
+  const daXet = new Map<string, number>(); // mã căn → số chế độ đã xét
   for (const { offerId, cung } of await cacDong(lib)) {
     const goc = theoMa.get(offerId);
     if (!goc) throw new Error(`CG22-AC-1 ${offerId}: căn trên danh sách mà không có trong tập độc lập`);
     for (const chiPhuong of CHE_DO) {
+      daXet.set(offerId, (daXet.get(offerId) ?? 0) + 1);
       const ky = cungDocLap(goc, tap, chiPhuong);
       const so = chiPhuong ? cung.phuong : cung.tieuChi;
       const kq = (await qua(() => lib.getCanCungTieuChi(offerId, TS(), chiPhuong)))!;
@@ -188,6 +190,12 @@ async function kiemAc1(lib: Deals) {
       if (!goc.suy && ky.some((r) => r.suy)) phu.thuongCoSuy = true;
     }
   }
+  // Đã xét đủ mọi căn chưa (S4 vòng 4): đúng tập độc lập, mỗi căn đúng hai chế độ — danh sách sót hay lặp căn thì đỏ.
+  const sot = tap.filter((r) => !daXet.has(r.offer)).map((r) => r.offer);
+  if (sot.length) throw new Error(`CG22-AC-1 sót ${sot.length}/${tap.length} căn chưa xét: ${sot.slice(0, 5).join(", ")}`);
+  const thua = [...daXet].filter(([, n]) => n !== CHE_DO.length).map(([ma]) => ma);
+  if (thua.length) throw new Error(`CG22-AC-1 căn xét không đúng hai chế độ: ${thua.slice(0, 5).join(", ")}`);
+  assert.ok(tap.length > 0, "CG22-AC-1 phép đo mù: tập độc lập rỗng");
   assert.deepEqual(phu, { suyRa: true, hThat: true, tren20: true, thuongCoSuy: true }, "CG22-AC-1 ma trận thiếu ô phủ");
 }
 
@@ -228,6 +236,19 @@ test("CG22-AC-1 tập đổi giữa lượt: tab khớp số trên dòng đọc 
     }
     assert.equal((await qua(moi)).has(goc.offerId), false, `CG22-AC-1 (b): ${goc.offerId} rời tập mà còn trên danh sách`);
   } finally { await c.query("ROLLBACK"); }
+});
+
+test("CG22-AC-1 đột biến danh sách bỏ một căn, và lặp một căn — phép đếm đủ căn đỏ", async () => {
+  await chuanBi();
+  const doi = (sua: (rows: unknown[], trang: number) => unknown[]): Deals => ({ ...m.deals,
+    getDealsTrang: (async (ts: Parameters<Deals["getDealsTrang"]>[0]) => {
+      const t = await m.deals.getDealsTrang(ts);
+      return t && { ...t, rows: sua(t.rows, ts.page) };
+    }) as Deals["getDealsTrang"] });
+  const boCan = (await cacDong(m.deals)).at(-1)!.offerId;
+  await assert.rejects(kiemAc1(doi((rows) => rows.filter((d) => (d as { offerId: string }).offerId !== boCan))),
+    new RegExp(`CG22-AC-1 sót 1/\\d+ căn chưa xét: ${boCan}$`));
+  await assert.rejects(kiemAc1(doi((rows, trang) => (trang === 1 ? [...rows, rows[0]] : rows))), /CG22-AC-1 căn xét không đúng hai chế độ/);
 });
 
 test("CG22-AC-1 đột biến bỏ cờ suyRa trong getCanCungTieuChi — đỏ", async () => {

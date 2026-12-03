@@ -29,7 +29,7 @@ if (thamSo("--so-sanh") !== null && !(Number.isInteger(soSanh) && soSanh >= 2 &&
 if (!soSanh && process.argv.includes("--mau")) { console.error("do-may-thu: --mau chỉ đi cùng --so-sanh (không có lượt chấm trên mẫu)"); process.exit(2); }
 const demMoc = thamSo("--dem-moc")?.split(",") ?? null;
 const { PGOPTIONS, datMoc, kiemMa, kiemMoc, kiemView } = await import(pathToFileURL(join(import.meta.dirname, "moc-gio.mjs")).href);
-const { SO_TIEN_TRINH, bangSo, chayManh, gopPhan, khacNhau, theoCha } = await import(pathToFileURL(join(import.meta.dirname, "chia-manh.mjs")).href);
+const { SO_TIEN_TRINH, bangSo, chayManh, gopPhan, khacNhau, lyDoHong, theoCha } = await import(pathToFileURL(join(import.meta.dirname, "chia-manh.mjs")).href);
 const SO_TT = Number(process.env.CG22_SO_TIEN_TRINH ?? SO_TIEN_TRINH);
 if (!Number.isInteger(SO_TT) || SO_TT < 1 || SO_TT > 8) { console.error(`do-may-thu: CG22_SO_TIEN_TRINH phải từ 1 tới 8, có «${process.env.CG22_SO_TIEN_TRINH}»`); process.exit(2); }
 if (tepManh) theoCha();
@@ -122,16 +122,18 @@ async function docDanhSach() {
   const dau = (await sau.getDealsTrang(TS))!;
   const soTrang = Math.max(1, Math.ceil(dau.trang.tong / 50));
   const dong: { id: string; suy: boolean; cung: { tieuChi: number; phuong: number } }[] = [];
+  const tongTrang: number[] = []; // số căn từng trang ghi — mọi trang phải ghi cùng một số
   for (let p = 1; p <= soTrang; p++) {
     const t = p === 1 ? dau : (await sau.getDealsTrang({ ...TS, page: p }))!;
+    tongTrang.push(t.trang.tong);
     for (const d of t.rows) dong.push({ id: d.offerId, suy: d.khoangSuyRa?.nhan === "gia-tot-suy-ra" && !d.areaM2, cung: t.trang.cungTieuChi![d.offerId] });
   }
-  return dong;
+  return { dong, tongTrang };
 }
 /** Một pha đo: đi hết danh sách, đếm căn lệch trước/sau hàng; trả true khi pha hỏng. */
 async function pha(ten: string, phaiCo = false): Promise<boolean> {
 const bdPha = Date.now();
-const dong = await docDanhSach();
+const { dong, tongTrang } = await docDanhSach();
 // Đếm độc lập: căn của danh sách mà đại diện là tin suy ra (căn có tin hạng thật lấy tin hạng thật làm đại diện).
 const { rows: docLap } = await c.query(`
   WITH tin AS (
@@ -150,7 +152,8 @@ const lechDem = [...kySuy].filter((x) => !coSuy.has(x)).concat([...coSuy].filter
 
 // Mốc giờ đã cố định nên tập không đổi theo giờ; phép đọc lại số trên dòng (doi-chieu.mjs) vẫn giữ và đếm riêng, mong 0.
 const { ketQua, soCan } = await chayManh(dong, SO_TT, nha, lenhCon);
-const { lech, viDu, doiTap, tren20 } = bangSo(ketQua);
+const bang = bangSo(ketQua);
+const { lech, viDu, doiTap, tren20 } = bang;
 
 console.log(`\n### Pha: ${ten}\n\n| Ô | Số |\n|---|---:|`);
 console.log(`| Căn trên danh sách bán không lọc | ${dong.length} |`);
@@ -163,12 +166,11 @@ console.log(`| Căn × chế độ tập đổi giữa lượt (đọc lại s�
 console.log(`| Thời gian | ${Math.round((Date.now() - bdPha) / 1000)} s |`);
 if (viDu.length) console.log(`Ví dụ lệch: ${viDu.join(" · ")}`);
 if (doiTap.length) console.log(`Tập đổi giữa lượt DÙ MỐC CỐ ĐỊNH (phải xem lại): ${doiTap.join(" · ")}`);
-// Thoát khác 0 khi còn căn lệch hay đếm độc lập lệch. Với --truoc-hang, pha có căn suy ra phải lệch: thoát 0 ở đó nghĩa là phép đo mù.
-// Đối chứng dương trong chính lượt chấm (S4 vòng 1, finding AC-6): pha có nhãn bật mà không căn suy ra nào lên danh sách, hay bản
-// trước hàng không lệch căn nào, thì phép đo mù — «0 lệch sau hàng» khi ấy không chứng gì.
-const mu = phaiCo && (coSuy.size === 0 || lech.truoc.tieuChi + lech.truoc.phuong === 0);
-if (mu) console.error(`do-may-thu: ĐỎ — pha «${ten}» đo mù: ${coSuy.size} căn suy ra, ${lech.truoc.tieuChi + lech.truoc.phuong} căn lệch trước hàng (cần > 0)`);
-return mu || lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
+// Thoát khác 0 khi còn căn lệch, đếm độc lập lệch, danh sách đi trang không trọn, tập căn đổi giữa chừng, hay phép đo mù (pha có nhãn bật
+// mà không căn suy ra nào lên danh sách, hoặc bản trước hàng không lệch căn nào — S4 vòng 1). Với --truoc-hang, pha có căn suy ra phải lệch.
+const ly = lyDoHong({ ma: dong.map((d) => d.id), tongTrang, bang, lechDem: lechDem.length, phaiCo, coSuy: coSuy.size }) as string[];
+if (ly.length) console.error(`do-may-thu: ĐỎ — pha «${ten}»: ${ly.join("; ")}`);
+return ly.length > 0;
 }
 if (demMoc) {
   for (const m of demMoc) {
@@ -182,7 +184,7 @@ if (demMoc) {
 if (soSanh) {
   const tai = () => loadavg()[0].toFixed(1);
   if (loadavg()[0] >= 10) { console.error(`do-may-thu: tải ${tai()} ≥ 10, không đo`); process.exit(3); }
-  const ds = await docDanhSach();
+  const { dong: ds } = await docDanhSach();
   // Mẫu: tối đa 1/4 là căn suy ra (chúng đứng cuối danh sách), phần còn lại lấy cách đều; giữ thứ tự danh sách.
   const suy = ds.filter((d) => d.suy).slice(0, Math.floor(mau / 4));
   const thuong = ds.filter((d) => !d.suy);
@@ -203,10 +205,19 @@ if (soSanh) {
   if (lan.some((l) => bangSo(l.ketQua).doiTap.length)) { hongNho = true; console.error("do-may-thu: ĐỎ — còn căn đổi tập dù mốc giờ cố định"); }
   // Đối chứng của mốc: đọc lại cùng mốc phải ra đúng danh sách ấy; dời mốc một ngày phải ra danh sách khác.
   const dauDs = (x: typeof ds) => JSON.stringify(x);
-  const lai = await docDanhSach();
-  await datMoc(c, (await c.query("SELECT ($1::timestamptz + interval '1 day')::text AS m", [MOC])).rows[0].m as string);
-  const sau1Ngay = await docDanhSach();
+  const { dong: lai } = await docDanhSach();
+  const moc1 = (await c.query("SELECT ($1::timestamptz + interval '1 day')::text AS m", [MOC])).rows[0].m as string;
+  await datMoc(c, moc1);
+  const { dong: sau1Ngay } = await docDanhSach();
+  // Chiều đỏ của «tập căn đổi giữa chừng»: danh sách đọc ở mốc cũ, mở tab ở mốc sau một ngày — luật hỏng phải bắt được.
+  process.env.CG22_MOC = moc1;
+  const doiGio = bangSo((await chayManh(dsMau, soSanh, nha, lenhCon)).ketQua);
+  process.env.CG22_MOC = MOC;
   await datMoc(c, MOC);
+  const lyDoi = lyDoHong({ ma: dsMau.map((d) => d.id), tongTrang: [dsMau.length], bang: doiGio, lechDem: 0, phaiCo: false, coSuy: 0 }) as string[];
+  const batDoi = lyDoi.some((x) => x.startsWith("tập căn đổi giữa chừng"));
+  console.log(`Chiều đỏ (dời giờ giữa lượt): ${doiGio.doiTap.length} căn × chế độ đổi tập — ${batDoi ? "luật hỏng bắt được, đúng" : "KHÔNG bắt được"}`);
+  if (!batDoi) hongNho = true;
   console.log(`Đối chứng mốc giờ: cùng mốc ${dauDs(lai) === dauDs(ds) ? "y hệt" : "KHÁC"} (${lai.length} căn) · dời một ngày ${dauDs(sau1Ngay) === dauDs(ds) ? "KHÔNG ĐỔI" : "khác"} (${sau1Ngay.length} căn)`);
   if (dauDs(lai) !== dauDs(ds) || dauDs(sau1Ngay) === dauDs(ds)) { hongNho = true; console.error("do-may-thu: ĐỎ — đối chứng mốc giờ không đạt"); }
   for (const l of lan.slice(1)) {

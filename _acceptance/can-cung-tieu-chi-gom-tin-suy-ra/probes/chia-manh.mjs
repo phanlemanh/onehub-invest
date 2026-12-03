@@ -57,6 +57,24 @@ export function bangSo(ketQua) {
   return { lech, viDu, doiTap, tren20 };
 }
 
+/**
+ * Lý do một pha hỏng (rỗng = đạt). Danh sách đi trang phải trọn: không căn trùng, đủ đúng số căn trang ghi, mọi trang ghi cùng một số;
+ * mốc giờ đã cố định nên căn nào đổi hay rời tập giữa lượt cũng là hỏng (S4 vòng 4: trước đây chỉ in ra rồi vẫn báo đạt).
+ */
+export function lyDoHong({ ma, tongTrang, bang, lechDem, phaiCo, coSuy }) {
+  const ly = [];
+  const { lech, doiTap } = bang;
+  if (new Set(ma).size !== ma.length) ly.push(`danh sách có ${ma.length - new Set(ma).size} căn trùng`);
+  if (new Set(tongTrang).size !== 1 || tongTrang[0] !== ma.length) ly.push(`đi trang được ${ma.length} căn, các trang ghi ${[...new Set(tongTrang)].join(", ")}`);
+  if (doiTap.length) ly.push(`tập căn đổi giữa chừng: ${doiTap.length} căn × chế độ`);
+  if (lech.sau.tieuChi + lech.sau.phuong > 0) ly.push(`căn lệch sau hàng ${lech.sau.tieuChi}/${lech.sau.phuong}`);
+  if (lechDem > 0) ly.push(`đếm độc lập lệch ${lechDem} mã`);
+  if (phaiCo && (coSuy === 0 || lech.truoc.tieuChi + lech.truoc.phuong === 0)) {
+    ly.push(`đo mù: ${coSuy} căn suy ra, ${lech.truoc.tieuChi + lech.truoc.phuong} căn lệch trước hàng (cần > 0)`);
+  }
+  return ly;
+}
+
 /** Căn có kết quả khác nhau giữa hai lượt đo trên cùng danh sách (số trên dòng, kết quả trước, kết quả sau, từng chế độ). */
 export function khacNhau(a, b) {
   const dau = (r) => r.kq.map((k) => `${k.cheDo}:${k.so}:${k.truoc}:${k.sau}`).join("|");
