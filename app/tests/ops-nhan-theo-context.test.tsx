@@ -240,6 +240,11 @@ const MA_TRAN_CHI_TIET: [string, string, string, string?][] = [
     "420 mẫu · F1 trung bình 0,966 · loại tin 1,00 · giá 0,99 · giá/m² 1,00 · diện tích 0,98 · phòng ngủ 1,00 · phường 0,82",
   ],
   ["extraction-quality", "samples=0", "Chưa có mẫu"],
+  [
+    "gcq1-quy-uoc",
+    '{"run":"gcq1-2026-12-03T05:28:37.018Z","nguong":0.8,"the":43,"bai":743,"dat":1,"duoi_nguong":1,"thieu_mau":127}',
+    "43 thẻ quy ước · 743 bài có nhãn người · 1 ô đạt ngưỡng 0,8 · 1 ô dưới ngưỡng · 127 ô thiếu mẫu",
+  ],
 ]
 
 test("ON12-AC-4 dqDetail ma trận khuôn bên ghi", async () => {
