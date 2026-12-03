@@ -64,14 +64,20 @@ for (const vao of LOI_VAO) {
     const r = chay({ url: OPS, dbUrl: DB_THU, vao });
     assert.notEqual(r.ma, 8);
     assert.equal(r.taiKhoan?.db, DB_THU);
+    // Đối chứng dương cho «không bước nào được gọi» của RD-1: cùng bộ ghi dấu, cả ba dấu phải có.
+    assert.ok(r.tenThat, "bước đọc tên");
+    assert.match(r.trinhDuyet ?? "", /open/);
   });
 
   test(`RD-3 ${vao} trang ngoài /ops không đòi DATABASE_URL và không tạo tài khoản`, () => {
     for (const url of ["http://localhost:3999/vn/hanoi", "http://localhost:3999/opsx"]) {
-      const r = chay({ url, vao });
-      assert.notEqual(r.ma, 8, url);
-      assert.match(r.trinhDuyet ?? "", new RegExp(`goto ${url}`), url);
-      assert.equal(r.taiKhoan, null, url);
+      for (const dbUrl of [undefined, "", "  ", DB_THU]) {
+        const ca = `${url} · ${JSON.stringify(dbUrl)}`;
+        const r = chay({ url, dbUrl, vao });
+        assert.notEqual(r.ma, 8, ca);
+        assert.match(r.trinhDuyet ?? "", new RegExp(`goto ${url}`), ca);
+        assert.equal(r.taiKhoan, null, ca);
+      }
     }
   });
 
@@ -94,6 +100,8 @@ for (const [ten, sua] of [
       const r = chay({ url: OPS, vao, sua });
       assert.notEqual(r.ma, 8);
       assert.deepEqual(r.taiKhoan, { db: null });
+      assert.ok(r.tenThat, "bước đọc tên");
+      assert.match(r.trinhDuyet ?? "", /open/);
     }
   });
 }

@@ -5,7 +5,9 @@ slug: ui-capture-thieu-database-url
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-03T19:28:43Z
 approved_by:
 approved_at:
 ---
@@ -20,13 +22,13 @@ Script đó đọc DATABASE_URL, thiếu thì rơi về DB chung :5433, đã x�
 
 ## Criteria
 
-Mỗi tiêu chí chạy ở cả hai lối vào: `ui-capture.sh` và gọi thẳng `ui-capture-login.mjs`.
+Bốn tiêu chí đầu chạy ở cả hai lối vào: `ui-capture.sh` và gọi thẳng `ui-capture-login.mjs`.
 
 - AC-1: Given URL có đường `/ops` hoặc `/ops/**` (kể cả `?tab=1`, `/vn/../ops/x`) và DATABASE_URL vắng, rỗng hay chỉ khoảng trắng, When chụp, Then thoát 8, lời lỗi nêu «thiếu DATABASE_URL — dừng», và không bước nào được gọi: tạo tài khoản, đọc danh sách tên, trình duyệt.
-- AC-2: Given URL `/ops/**` và DATABASE_URL có giá trị, When chụp, Then bước tạo tài khoản chạy với đúng DATABASE_URL đó.
-- AC-3: Given URL ngoài `/ops` (kể cả `/opsx`) và không có DATABASE_URL, When chụp, Then trình duyệt mở đúng URL và không tạo tài khoản; Given URL không đọc được, Then thoát khác 0 và không bước nào được gọi.
-- AC-4: Given bản chép bỏ xét rào, rào không nhận `/ops`, hay rào luôn cho đi khi biến vắng, When chạy ca thiếu DATABASE_URL, Then bước tạo tài khoản bị gọi — phép đo của AC-1 thấy được lỗi.
-- AC-5: Given các ca chụp đã ký ở `scripts/ui-capture-login.test.mjs`, When chạy lại, Then xanh hết, tệp test không đổi.
+- AC-2: Given URL `/ops/**` và DATABASE_URL có giá trị, When chụp, Then bước tạo tài khoản chạy với đúng DATABASE_URL đó; bước đọc tên và trình duyệt cũng được gọi (đối chứng dương của AC-1).
+- AC-3: Given URL ngoài `/ops` (`/vn/hanoi`, `/opsx`) và DATABASE_URL vắng, rỗng, khoảng trắng hay có giá trị, When chụp, Then trình duyệt mở đúng URL và không tạo tài khoản; Given URL không đọc được, Then thoát khác 0 và không bước nào được gọi.
+- AC-4: Given bản chép bỏ xét rào, rào không nhận `/ops`, hay rào luôn cho đi khi biến vắng, When chạy ca thiếu DATABASE_URL, Then cả ba bước bị gọi — phép đo của AC-1 thấy được lỗi.
+- AC-5: Given các ca chụp đã ký ở `scripts/ui-capture-login.test.mjs`, When chạy lại, Then cả 15 ca xanh.
 
 ## Coverage
 
@@ -40,4 +42,5 @@ Mỗi tiêu chí chạy ở cả hai lối vào: `ui-capture.sh` và gọi thẳ
 
 ## Notes
 
+- PR này không sửa `scripts/ui-capture-login.test.mjs` (đọc ở diff PR). Không đặt thành phép đo vì lượt sửa hợp lệ sau này sẽ làm phép đo đỏ oan.
 - Ca kiểm kín: chép hai tệp thật vào thư mục tạm; trình duyệt, bước tạo tài khoản, bước đọc tên là tệp giả. Không DB, không app.
