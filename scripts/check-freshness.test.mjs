@@ -1339,13 +1339,18 @@ async function ac1Loi(sql149) {
   return loi;
 }
 
+/** Các nguồn của S07/S09/S16 mà sổ ghi ở hơn một mã (đếm trên MỌI mã của sổ); mỗi phần tử là danh sách mã, không giá trị. */
+function nguonHaiMa(so) {
+  const cua = [...new Set(so.filter((r) => NK5_MA.includes(r.code)).flatMap((r) => r.source_ids ?? []))];
+  return cua.map((x) => so.filter((r) => (r.source_ids ?? []).includes(x)).map((r) => r.code)).filter((m) => m.length > 1);
+}
+
 /** Lỗi AC-3 của một bản 149: chỉ mã và số đếm, không giá trị id. */
 async function ac3Loi(sql149) {
   const { so, soTruoc } = await nk5Of(nk5Fixture(), { sql149 });
   // Mong viết trước: id cũ ∪ nguồn cấy của chính bảng nạp; canary-bay, canary-chung, NULL không vào mã nào.
   const THEM = { S07: ["canary-s07"], S09: ["canary-s09-danh", "canary-s09-thu"], S16: ["canary-s16-thu-khac"] };
   const loi = [];
-  const dem = new Map();
   for (const ma of NK5_MA) {
     const cu = dongSo(soTruoc, ma).source_ids;
     const moi = dongSo(so, ma).source_ids;
@@ -1354,9 +1359,8 @@ async function ac3Loi(sql149) {
     const la = moi.filter((x) => !mong.includes(x)).length;
     if (thieu || la || moi.length !== new Set(moi).size || moi.includes(null))
       loi.push(`${ma}: thiếu ${thieu}, thừa ${la}, ${moi.length} id (${new Set(moi).size} khác nhau)`);
-    for (const x of moi) dem.set(x, [...(dem.get(x) ?? []), ma]);
   }
-  const hai = [...dem.values()].filter((m) => m.length > 1);
+  const hai = nguonHaiMa(so);
   if (hai.length) loi.push(`${hai.length} nguồn ở hai mã: ${[...new Set(hai.flat())].join(", ")}`);
   for (const r of soTruoc.filter((x) => !NK5_MA.includes(x.code)))
     if (JSON.stringify(dongSo(so, r.code).source_ids) !== JSON.stringify(r.source_ids)) loi.push(`${r.code}: source_ids đổi`);
@@ -1423,6 +1427,18 @@ describe("NK5-AC-3 source_ids khớp bản thu", () => {
     assert.equal(nk5.length, 1, `cần đúng một NOTICE NK5, thấy ${nk5.length}`);
     assert.match(nk5[0], /^NK5: nguồn dùng chung ở S09, S16 — bỏ qua 1$/);
   });
+  for (const [o, cay] of [
+    ["source_ids của S08", "UPDATE source_registry SET source_ids = source_ids || 'canary-s09-danh'::text WHERE code = 'S08'"],
+    ["bảng nạp của S10", "UPDATE source_registry SET stg_tables = ARRAY['stg_s09_danh_ba'] WHERE code = 'S10'"],
+  ])
+    test(`NK5-AC-3 mã ngoài ba mã đã có nguồn (${o}) thì S09 không nhận`, async (t) => {
+      if (needDb(t)) return;
+      const { so, notices } = await nk5Of(nk5Fixture(), { truocSua: (q) => q(cay) });
+      assert.ok(dongSo(so, "S09").source_ids.includes("canary-s09-thu"), "đối chứng: nguồn không trùng vẫn được cộng");
+      assert.ok(!dongSo(so, "S09").source_ids.includes("canary-s09-danh"), "S09 nhận nguồn của mã khác");
+      assert.deepEqual(nguonHaiMa(so), []);
+      assert.ok(notices.some((n) => n === `NK5: nguồn dùng chung ở ${o.includes("S08") ? "S08, S09" : "S09, S10"} — bỏ qua 1`), notices.filter((n) => n.startsWith("NK5:")).join(" | "));
+    });
   test("chiều đỏ NK5-AC-3: bỏ lọc stg_tables thì ca gọi S16 và số đếm", async (t) => {
     if (needDb(t)) return;
     const loi = await ac3Loi(pha149(" AND EXISTS (SELECT 1 FROM $q$ || quote_ident(bang) || $q$ t WHERE t.snapshot_id = s.snapshot_id)$q$", "$q$"));
@@ -1431,7 +1447,7 @@ describe("NK5-AC-3 source_ids khớp bản thu", () => {
   });
   test("chiều đỏ NK5-AC-3: bỏ chặn dùng chung thì ca gọi hai mã", async (t) => {
     if (needDb(t)) return;
-    const loi = await ac3Loi(pha149("  DELETE FROM nk5_nguon n\n   WHERE n.source IN (SELECT source FROM nk5_nguon GROUP BY source HAVING count(DISTINCT code) > 1);", ""));
+    const loi = await ac3Loi(pha149("  DELETE FROM nk5_nguon n\n   WHERE n.source IN (SELECT source FROM nk5_giu GROUP BY source HAVING count(DISTINCT code) > 1);", ""));
     assert.ok(loi.some((x) => /^1 nguồn ở hai mã: S09, S16$/.test(x)), `bản phá phải bị bắt ở «hai mã»: ${loi.join(" | ")}`);
     assert.ok(!loi.some((x) => x.includes("canary")), "thông điệp mang giá trị id");
   });
@@ -1481,6 +1497,8 @@ describe("NK5-AC-5 S07 vào đo, nhịp 48", () => {
 describe("NK5-AC-6 chặn đúng chỗ", () => {
   test("NK5-AC-6 S07 paused hay active giữ nguyên trạng thái, lý do, nhịp", async (t) => {
     if (needDb(t)) return;
+    const giu = await nk5Of(nk5Fixture(), { truocSua: (q) => q("UPDATE source_registry SET cadence_hours = 72 WHERE code = 'S07'") });
+    assert.deepEqual([dongSo(giu.so, "S07").status, dongSo(giu.so, "S07").cadence_hours], ["active", 72], "nháp đã có nhịp thì giữ nhịp");
     for (const [o, sql] of [
       ["paused", "UPDATE source_registry SET status = 'paused', reason = 'x', cadence_hours = NULL WHERE code = 'S07'"],
       ["active 72", "UPDATE source_registry SET status = 'active', reason = NULL, cadence_hours = 72 WHERE code = 'S07'"],
@@ -1506,9 +1524,8 @@ describe("NK5-AC-6 chặn đúng chỗ", () => {
   });
 });
 
-describe("NK5-AC-7 dữ liệu thật", () => {
-  test("NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi", async (t) => {
-    if (needDb(t)) return;
+/** Thân ca AC-7 với một bản 149; trả lý do bỏ qua khi DB không có bản thu S09, lỗi thì ném. */
+async function ac7(sql149) {
     const coBang = async (b) => (await client.query("SELECT to_regclass($1) IS NOT NULL AS c", [`public.${b}`])).rows[0].c;
     const s09Bang = [];
     for (const b of ["stg_s09_item", "stg_s09_danh_ba"]) if (await coBang(b)) s09Bang.push(b);
@@ -1516,7 +1533,7 @@ describe("NK5-AC-7 dữ liệu thật", () => {
       ? (await client.query(`SELECT EXISTS (SELECT 1 FROM public.airbnb_snapshots s WHERE ${s09Bang
           .map((b) => `EXISTS (SELECT 1 FROM public.${b} t WHERE t.snapshot_id = s.snapshot_id)`).join(" OR ")}) AS c`)).rows[0].c
       : false;
-    if (!coS09) return t.skip("NK5-AC-7: DB không có bản thu S09");
+    if (!coS09) return "NK5-AC-7: DB không có bản thu S09";
 
     const now = new Date();
     const tuoi = async (bangs) => {
@@ -1539,9 +1556,14 @@ describe("NK5-AC-7 dữ liệu thật", () => {
       await client.query(`CREATE SCHEMA "${schema}"`);
       await client.query(`CREATE TABLE "${schema}".source_registry AS SELECT * FROM public.source_registry`);
       await client.query(`SET LOCAL search_path TO "${schema}", public`);
+      // Dựng lại sổ TRƯỚC 149 trên bản chép — máy thu đã áp 149 thì ca vẫn đo đúng lượt áp.
+      await client.query("UPDATE source_registry SET stg_tables = array_remove(stg_tables, 'stg_s09_danh_ba') WHERE code = 'S09'");
+      await client.query("UPDATE source_registry SET status = 'draft', cadence_hours = NULL WHERE code = 'S07'");
       const doc = async () => Object.fromEntries(await Promise.all(HAI_BAN.map(async ([ten, mod]) => [ten, await mod.readFreshness(client, { now })])));
       const truoc = await doc();
-      await client.query(doc149());
+      await client.query(sql149);
+      // Đo TRƯỚC ROLLBACK: sau ROLLBACK vết ghi nhầm đã mất.
+      assert.equal(await bamPublic(), bamTruoc, "sổ public bị ghi");
       const so = (await client.query(`SELECT code, status, cadence_hours, source_ids, stg_tables FROM "${schema}".source_registry`)).rows;
       const sau = await doc();
       for (const [ten] of HAI_BAN) {
@@ -1552,10 +1574,12 @@ describe("NK5-AC-7 dữ liệu thật", () => {
         assert.equal(s09[0].ageHours, s09Sau, `${ten}: S09 sau áp lệch đo độc lập trên hai bảng`);
         assert.equal(s09[0].status, s09[0].ageHours <= s09[0].sloHours ? "fresh" : "stale", `${ten}: S09 trạng thái lệch quan hệ`);
         const s07So = so.find((r) => r.code === "S07");
-        if (s07So?.status === "active" && s07Sau !== null) {
+        assert.ok(s07So, `${ten}: sổ không có dòng S07`);
+        assert.deepEqual([s07So.status, s07So.cadence_hours], ["active", 48], `${ten}: S07 sau áp phải đang thu, nhịp 48`);
+        if (s07Sau !== null) {
           const s07 = sau[ten].filter((r) => r.code === "S07" && r.city === "vn");
           assert.equal(s07.length, 1, `${ten}: S07/vn có ${s07.length} hàng`);
-          assert.deepEqual([s07[0].ageHours, s07[0].sloHours], [s07Sau, s07So.cadence_hours], `${ten}: S07 lệch đo độc lập`);
+          assert.deepEqual([s07[0].ageHours, s07[0].sloHours], [s07Sau, 48], `${ten}: S07 lệch đo độc lập`);
           assert.equal(s07[0].status, s07[0].ageHours <= s07[0].sloHours ? "fresh" : "stale", `${ten}: S07 trạng thái lệch quan hệ`);
         }
         const khac = (rows) => JSON.stringify(rows.filter((r) => !NK5_MA.includes(r.code)));
@@ -1563,7 +1587,6 @@ describe("NK5-AC-7 dữ liệu thật", () => {
       }
       // source_ids: mọi nguồn trên bản thu có dòng ở bảng nạp của mã nằm trong source_ids đúng mã; không nguồn nào ở hai mã.
       const loi = [];
-      const dem = new Map();
       for (const ma of NK5_MA) {
         const r = so.find((x) => x.code === ma);
         if (!r) continue;
@@ -1575,14 +1598,33 @@ describe("NK5-AC-7 dữ liệu thật", () => {
           : [];
         const ngoai = nguon.filter((x) => !(r.source_ids ?? []).includes(x)).length;
         if (ngoai) loi.push(`${ma}: ${ngoai}/${nguon.length} nguồn bản thu ngoài source_ids`);
-        for (const x of r.source_ids ?? []) dem.set(x, [...(dem.get(x) ?? []), ma]);
       }
-      const hai = [...dem.values()].filter((m) => m.length > 1);
+      const hai = nguonHaiMa(so);
       if (hai.length) loi.push(`${hai.length} nguồn ở hai mã: ${[...new Set(hai.flat())].join(", ")}`);
       assert.deepEqual(loi, []);
     } finally {
       await client.query("ROLLBACK");
     }
-    assert.equal(await bamPublic(), bamTruoc, "sổ public bị ghi");
+  return null;
+}
+describe("NK5-AC-7 dữ liệu thật", () => {
+  test("NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi", async (t) => {
+    if (needDb(t)) return;
+    const boQua = await ac7(doc149());
+    if (boQua) t.skip(boQua);
+  });
+  test("chiều đỏ NK5-AC-7: bản 149 ghi nhầm vào public thì ca gọi «sổ public bị ghi»", async (t) => {
+    if (needDb(t)) return;
+    let boQua = null;
+    const chay = async () => { boQua = await ac7(`${doc149()}\nUPDATE public.source_registry SET label_vi = label_vi || ' x' WHERE code = 'S09';`); if (boQua) throw new Error("bỏ qua"); };
+    await assert.rejects(chay, /sổ public bị ghi|bỏ qua/);
+    if (boQua) t.skip(boQua);
+  });
+  test("chiều đỏ NK5-AC-7: bản 149 không đưa S07 vào thu thì ca gọi S07", async (t) => {
+    if (needDb(t)) return;
+    let boQua = null;
+    const chay = async () => { boQua = await ac7(pha149("     AND status = 'draft';", "     AND status = 'paused';")); if (boQua) throw new Error("bỏ qua"); };
+    await assert.rejects(chay, /S07 sau áp phải đang thu|bỏ qua/);
+    if (boQua) t.skip(boQua);
   });
 });

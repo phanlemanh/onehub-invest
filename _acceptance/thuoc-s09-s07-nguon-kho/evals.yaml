@@ -9,7 +9,7 @@ evals:
     cmd: config:executors.test.nk_db
     long_running: 40
     paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
-    expected: "exit 0; '✔ NK5-AC-1 S09 stg_tables thêm stg_s09_danh_ba, áp lần hai không đổi ô nào, mã khác giữ nguyên'; '✔ chiều đỏ NK5-AC-1: bản chép 149 chèn lặp bảng thì ca đỏ gọi «lặp»'; should-NOT-fire: '✖ NK5-AC-1'"
+    expected: "exit 0; '✔ NK5-AC-1 S09 stg_tables thêm stg_s09_danh_ba, áp lần hai không đổi ô nào, mã khác giữ nguyên'; '✔ chiều đỏ NK5-AC-1: bỏ điều kiện chưa có bảng thì áp hai lần lặp'; should-NOT-fire: '✖ NK5-AC-1'"
   - id: E2
     criterion: AC-2
     executor: test
@@ -23,21 +23,21 @@ evals:
     cmd: config:executors.test.nk_db
     long_running: 40
     paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
-    expected: "exit 0; '✔ NK5-AC-3 source_ids cộng nguồn bản thu của chính bảng nạp, giữ id cũ, không lặp, mã khác không đổi'; '✔ NK5-AC-3 nguồn có ở bảng nạp của hai mã không được cộng, NOTICE chỉ nêu mã'; '✔ chiều đỏ NK5-AC-3: bản chép 149 bỏ lọc stg_tables thì nguồn bẫy lọt vào, ca đỏ gọi tên mã (không giá trị id)'; '✔ chiều đỏ NK5-AC-3: bản chép 149 bỏ chặn dùng chung thì ca đỏ gọi «hai mã»'; should-NOT-fire: '✖ NK5-AC-3'"
+    expected: "exit 0; '✔ NK5-AC-3 source_ids cộng nguồn bản thu của chính bảng nạp, giữ id cũ, không lặp, mã khác không đổi'; '✔ NK5-AC-3 nguồn có ở bảng nạp của hai mã không được cộng, NOTICE chỉ nêu mã'; hai ca '✔ NK5-AC-3 mã ngoài ba mã đã có nguồn (…) thì S09 không nhận'; '✔ chiều đỏ NK5-AC-3: bỏ lọc stg_tables thì ca gọi S16 và số đếm'; '✔ chiều đỏ NK5-AC-3: bỏ chặn dùng chung thì ca gọi hai mã'; should-NOT-fire: '✖ NK5-AC-3'"
   - id: E4
     criterion: AC-4
     executor: test
     cmd: config:executors.test.nk_db
     long_running: 40
     paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
-    expected: "exit 0; '✔ NK5-AC-4 149 chỉ có chuỗi trong danh sách cho phép'; '✔ NK5-AC-4 toàn văn 149 (kể cả chú thích) không chứa giá trị nào của sổ'; '✔ chiều đỏ NK5-AC-4: cấy chuỗi lạ thì ca đỏ gọi tên chuỗi'; '✔ chiều đỏ NK5-AC-4: cấy chú thích mang giá trị của sổ thì ca đỏ gọi số dòng, không in giá trị'; should-NOT-fire: '✖ NK5-AC-4'"
+    expected: "exit 0; '✔ NK5-AC-4 149 chỉ có chuỗi trong danh sách cho phép'; '✔ NK5-AC-4 toàn văn 149 (kể cả chú thích) không chứa giá trị nào của sổ'; '✔ chiều đỏ NK5-AC-4: cấy chuỗi lạ thì ca gọi tên chuỗi'; '✔ chiều đỏ NK5-AC-4: chú thích mang một giá trị sổ thì ca gọi số dòng, không in giá trị'; should-NOT-fire: '✖ NK5-AC-4'"
   - id: E5
     criterion: AC-5
     executor: test
     cmd: config:executors.test.nk_db
     long_running: 40
     paths: [db/migrations/149_*, scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
-    expected: "exit 0; '✔ NK5-AC-5 S07 active nhịp 48: 47 giờ fresh, 49 giờ stale, chữ CLI đúng — CLI và app; trước 149 không có hàng S07'; should-NOT-fire: '✖ NK5-AC-5'"
+    expected: "exit 0; '✔ NK5-AC-5 S07 active nhịp 48: 47 giờ fresh, 49 giờ stale kèm dòng CLI, trước 149 không có hàng — CLI và app'; should-NOT-fire: '✖ NK5-AC-5'"
   - id: E6
     criterion: AC-6
     executor: test
@@ -51,7 +51,7 @@ evals:
     cmd: config:executors.test.nk_db
     long_running: 40
     paths: [db/migrations/149_*, scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
-    expected: "exit 0; '✔ NK5-AC-7 dữ liệu thật: S09 trước/sau áp bằng tuổi đo độc lập, trạng thái theo quan hệ tuổi ≤ SLO; S07 có hàng SLO 48 theo tuổi đo độc lập; mọi nguồn bản thu nằm trong source_ids đúng mã, không nguồn nào ở hai mã; mã khác không đổi; public không bị ghi' — KHÔNG có dòng bỏ qua «NK5-AC-7: DB không có bản thu S09» (DB lượt mang dữ liệu máy thu); should-NOT-fire: '✖ NK5-AC-7'"
+    expected: "exit 0; '✔ NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi'; hai ca '✔ chiều đỏ NK5-AC-7: …' — KHÔNG có dòng bỏ qua «NK5-AC-7: DB không có bản thu S09» (DB lượt mang dữ liệu máy thu); should-NOT-fire: '✖ NK5-AC-7'"
   - id: E8
     criterion: AC-7
     executor: test

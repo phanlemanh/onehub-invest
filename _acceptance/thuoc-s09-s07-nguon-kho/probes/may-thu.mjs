@@ -71,7 +71,8 @@ const docSau = await readFreshness(c, { now });
 for (const d of dem(soSau)) console.log(`SAU-SO ${d}`);
 for (const d of hang(docSau)) console.log(`SAU ${d}`);
 const khac = (rows) => JSON.stringify(rows.filter((r) => !MA.includes(r.code)));
-console.log(`KHAC ${khac(docSau) === khac(docTruoc) ? 0 : 1}`);
+const khacDoi = khac(docSau) !== khac(docTruoc);
+console.log(`KHAC ${khacDoi ? 1 : 0}`);
 
 await c.query(lui);
 const sauLui = (await c.query(BAM)).rows[0];
@@ -82,4 +83,4 @@ console.log(`LUI-KHOP so=${sauLui.h === truoc.h} dong=${sauLui.n}=${truoc.n}`);
 const chungSau = await bamChung();
 console.log(`DB-CHUNG ${chungSau.h === chungTruoc.h ? "khong doi" : "DOI"}`);
 await c.end();
-process.exit(lan1 === lan2 && sauLui.h === truoc.h && chungSau.h === chungTruoc.h ? 0 : 1);
+process.exit(!khacDoi && lan1 === lan2 && sauLui.h === truoc.h && chungSau.h === chungTruoc.h ? 0 : 1);
