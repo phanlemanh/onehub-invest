@@ -91,7 +91,7 @@ try {
   const md = [
     "# Đo tách thời gian câu 600",
     "",
-    `- Thời điểm: ${new Date().toISOString()} · ${LUOT} lượt mỗi bản, xen kẽ, sau một lượt làm ấm · ${kh.bai} dòng bài, ${kh.tin} tin · ${kh.v.split(" ").slice(0, 2).join(" ")}`,
+    `- Thời điểm: ${new Date().toISOString()} · nguồn chép ${process.env.DO_TACH_NGUON ?? "không ghi"} · ${LUOT} lượt mỗi bản, xen kẽ, sau một lượt làm ấm · ${kh.bai} dòng bài, ${kh.tin} tin · ${kh.v.split(" ").slice(0, 2).join(" ")}`,
     "",
     "| Mốc | Trung vị (giây) | Bỏ số mốc (giây) | Phần số mốc (giây) | Tỉ lệ |",
     "|---|---:|---:|---:|---:|",
