@@ -80,9 +80,12 @@ for (const p of ds) {
     items.push(item);
     // 0312-23: GHI TỪNG item ra JSONL ngay — outer docKetQua đọc được cả khi dừng giữa chừng
     await fs.appendFile(OUT, JSON.stringify(item) + "\\n");
-    await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows: n, failed, notes }) + "\\n");
     await nghi();
   }
+  // 0312-23 lần 3: dòng tổng kết dự án ghi SAU vòng bt, LUÔN GHI (kể cả dự án hỏng
+  // cả hai bt — trước đây nằm trong vòng nên dự án hỏng trơn không có dòng,
+  // soDuAnHong không thấy, coverage.failed = 0 như lượt lành)
+  await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows, failed, notes }) + "\\n");
 }
 await fs.appendFile(OUT, JSON.stringify({ xong: true, dem }) + "\\n");
 await task.finish({ keep: [] });
@@ -156,10 +159,9 @@ export const s10BangHang: Collector = {
       if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
       if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);
       if (ma !== 0) nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
-      return {
-        items,
-        coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { load_stock: items.length }, notes },
-      };
+      // 0312-23 lần 3 điểm (4): nhánh thoát 0 cũng dùng coverage có failed = soDuAnHong —
+      // lượt có dự án hỏng không được ghi failed 0 như lượt lành
+      return { items, coverage };
     } finally {
       try { unlinkSync(tep); } catch {}
       try { unlinkSync(outJsonl); } catch {}

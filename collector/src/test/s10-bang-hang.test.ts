@@ -222,3 +222,64 @@ test("scheduler giữ phần đã thu khi ego giả thoát 5 — snapshot có 2 
   delete process.env.S10_BANG_HANG_BASE;
   delete process.env.S10_EGO_CMD;
 });
+
+// 0312-23 LẦN 3 điểm (4): S10 nhánh thoát 0 phải dùng soDuAnHong cho coverage.failed —
+// một dự án hỏng (bỏ qua, không dừng lượt) không được làm lượt giống lượt lành.
+test("s10 một dự án hỏng (fetch ném cả 2 khối) — lượt thoát 0 nhưng failed = 1", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-hong-"));
+  const outJsonl = join(thu, "kq.jsonl");
+  const { sinhScriptTrong, docKetQua } = await import(GOC.href);
+  const script = sinhScriptTrong("https://base-fake", null, outJsonl);
+  const demSoGui = { n: 0 };
+  const page = {
+    async goto() { return null; },
+    async waitForLoadState() { return null; },
+    async evaluate(fnOrSrc: any) {
+      const src = typeof fnOrSrc === "function" ? fnOrSrc.toString() : String(fnOrSrc);
+      if (src.includes("querySelectorAll")) {
+        return [{ id: "11", t: "A" }, { id: "22", t: "B (hỏng)" }];
+      }
+      if (src.includes("Đăng xuất")) return true;
+      return null;
+    },
+    async fetch(duong: string) {
+      void duong;
+      demSoGui.n++;
+      // dự án 11 (lời 1,2) 200; dự án 22 (lời 3,4) NÉM — catch nuốt thành failed của dự án
+      if (demSoGui.n >= 3) throw new Error("quá giờ/mất mạng (mô phỏng)");
+      return { status: 200, body: JSON.stringify({ html: '<div class="p_row"></div>', total_record: 1 }) };
+    },
+  };
+  const taskSpace = async () => ({ page: () => page, finish: async () => {} });
+  const fsGia: any = await import("node:fs/promises");
+  const vm = require2("node:vm");
+  const ctxGia: any = {
+    taskSpace, console, fsGia, setTimeout, clearTimeout, URLSearchParams,
+    process: { exit: (ma: number) => { throw Object.assign(new Error("EXIT:" + ma), { EXIT: ma }); } },
+  };
+  ctxGia.globalThis = ctxGia;
+  const scriptChay = script.replace('await import("node:fs/promises")', "fsGia").replaceAll('import("node:fs")', 'fsGia');
+  const obj = new vm.Script("(async () => {\n" + scriptChay + "\n})()", { filename: "s10-hong.js" });
+  const ma = await (async () => { try { return await obj.runInContext(vm.createContext(ctxGia)); } catch (e: any) { if (e?.EXIT !== undefined) return e.EXIT; throw e; } })();
+  assert.equal(ma, 0, "lượt thoát 0 (dự án hỏng không dừng lượt)");
+  const { items, soDuAnHong } = docKetQua(outJsonl);
+  assert.equal(items.length, 2, "dự án 11 đủ 2 item");
+  assert.equal(soDuAnHong, 1, "soDuAnHong = 1 (dự án 22 hỏng)");
+  // collect thật với EGO giả in đúng JSONL đó → coverage.failed phải là soDuAnHong
+  process.env.S10_BANG_HANG_BASE = "https://base-fake";
+  const gia = join(thu, "ego-gia.sh");
+  await writeFile(gia, `#!/bin/sh\ncp "$1" /dev/null 2>/dev/null || true\nawk '{print}' /dev/null\nexit 0\n`, { mode: 0o755 });
+  process.env.S10_EGO_CMD = gia;
+  const { s10BangHang } = await import(GOC.href);
+  // ego giả đơn giản: thoát 0 với JSONL đã chép sẵn từ outJsonl (ghi trước bằng env)
+  await writeFile(gia, `#!/bin/sh\ncat "${outJsonl}" > "$S10_OUT_JSONL"\nexit 0\n`, { mode: 0o755 });
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  try {
+    const { coverage } = await s10BangHang.collect(ctx);
+    assert.equal(coverage.failed, 1, "coverage.failed = soDuAnHong (1 dự án hỏng) trên nhánh thoát 0");
+  } finally {
+    delete process.env.S10_BANG_HANG_BASE;
+    delete process.env.S10_EGO_CMD;
+    await rm(thu, { recursive: true, force: true });
+  }
+});
