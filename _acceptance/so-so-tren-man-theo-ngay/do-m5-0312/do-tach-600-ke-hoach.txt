@@ -1,0 +1,1323 @@
+Insert on data_flow_snapshot  (cost=9461070960.02..9461072154.47 rows=0 width=0) (actual time=28742.816..28742.967 rows=0 loops=1)
+  Buffers: shared hit=5077753 read=330047 dirtied=8 written=9, local read=6268, temp read=24536 written=16946
+  CTE today
+    ->  Result  (cost=0.00..0.03 rows=1 width=4) (actual time=0.039..0.039 rows=1 loops=1)
+  CTE win
+    ->  Values Scan on "*VALUES*_1"  (cost=0.02..0.07 rows=3 width=40) (actual time=3461.778..3461.781 rows=3 loops=1)
+          InitPlan 2
+            ->  CTE Scan on today  (cost=0.00..0.02 rows=1 width=4) (actual time=0.041..0.042 rows=1 loops=1)
+  CTE flag
+    ->  Result  (cost=0.00..0.01 rows=1 width=1) (actual time=0.003..0.004 rows=1 loops=1)
+  CTE t
+    ->  Subquery Scan on p  (cost=0.62..85786.81 rows=313540 width=109) (actual time=0.160..2582.676 rows=313540 loops=1)
+          Buffers: shared hit=282631 read=33353 written=9
+          ->  Unique  (cost=0.62..74812.91 rows=313540 width=305) (actual time=0.143..385.254 rows=313540 loops=1)
+                Buffers: shared hit=282386 read=33296 written=9
+                ->  Incremental Sort  (cost=0.62..74029.06 rows=313540 width=305) (actual time=0.142..362.438 rows=313540 loops=1)
+                      Sort Key: stg_zalo_posts.post_id, stg_zalo_posts.captured_at DESC
+                      Presorted Key: stg_zalo_posts.post_id
+                      Full-sort Groups: 9799  Sort Method: quicksort  Average Memory: 35kB  Peak Memory: 35kB
+                      Buffers: shared hit=282386 read=33296 written=9
+                      ->  Index Scan using stg_zalo_posts_pkey on stg_zalo_posts  (cost=0.42..59919.76 rows=313540 width=305) (actual time=0.038..323.401 rows=313540 loops=1)
+                            Buffers: shared hit=282386 read=33296 written=9
+  CTE posts_daily
+    ->  HashAggregate  (cost=40040.11..40667.19 rows=31354 width=132) (actual time=3038.041..3038.182 rows=47 loops=1)
+          Group Key: t_1.src, ((t_1.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh'::text))::date
+          Batches: 1  Memory Usage: 1569kB
+          Buffers: shared hit=297610 read=33353 written=9, local read=1567, temp written=3796
+          InitPlan 6
+            ->  CTE Scan on flag  (cost=0.00..0.02 rows=1 width=1) (actual time=0.005..0.005 rows=1 loops=1)
+          ->  Hash Left Join  (cost=17190.86..27498.49 rows=313540 width=87) (actual time=73.039..3003.731 rows=313540 loops=1)
+                Hash Cond: (t_1.post_id = b_1.post_id)
+                Join Filter: ((InitPlan 6).col1 AND (t_1.src = 'S03'::text))
+                Buffers: shared hit=297610 read=33353 written=9, local read=1567, temp written=3796
+                ->  Hash Left Join  (cost=11811.06..19727.94 rows=313540 width=105) (actual time=53.425..2835.993 rows=313540 loops=1)
+                      Hash Cond: ((t_1.post_id = (unnest(sale_offer_records_1.post_ids))) AND (t_1.src = sale_offer_records_1.source))
+                      Buffers: shared hit=297610 read=33353 written=9, temp written=3796
+                      ->  CTE Scan on t t_1  (cost=0.00..6270.80 rows=313540 width=73) (actual time=0.161..2633.484 rows=313540 loops=1)
+                            Buffers: shared hit=282631 read=33353 written=9, temp written=3796
+                      ->  Hash  (cost=11726.46..11726.46 rows=5640 width=36) (actual time=53.237..53.239 rows=144295 loops=1)
+                            Buckets: 262144 (originally 8192)  Batches: 1 (originally 1)  Memory Usage: 11772kB
+                            Buffers: shared hit=14979
+                            ->  HashAggregate  (cost=11655.96..11726.46 rows=5640 width=36) (actual time=32.379..43.760 rows=144295 loops=1)
+                                  Group Key: unnest(sale_offer_records_1.post_ids), sale_offer_records_1.source
+                                  Batches: 1  Memory Usage: 16401kB
+                                  Buffers: shared hit=14979
+                                  ->  ProjectSet  (cost=0.42..11595.84 rows=12024 width=36) (actual time=0.017..15.916 rows=144295 loops=1)
+                                        Buffers: shared hit=14979
+                                        ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_1  (cost=0.42..11445.54 rows=12024 width=30) (actual time=0.013..8.049 rows=11250 loops=1)
+                                              Index Cond: (source = ANY ('{S03,S05}'::text[]))
+                                              Filter: (retired_at IS NULL)
+                                              Rows Removed by Filter: 699
+                                              Buffers: shared hit=11926
+                ->  Hash  (cost=3261.58..3261.58 rows=169458 width=43) (actual time=19.544..19.544 rows=169458 loops=1)
+                      Buckets: 262144  Batches: 1  Memory Usage: 14604kB
+                      Buffers: local read=1567
+                      ->  Seq Scan on flow_s03_branch b_1  (cost=0.00..3261.58 rows=169458 width=43) (actual time=0.017..8.218 rows=169458 loops=1)
+                            Buffers: local read=1567
+  CTE ads_daily
+    ->  HashAggregate  (cost=38034.76..41358.80 rows=166202 width=76) (actual time=100.185..100.775 rows=91 loops=1)
+          Group Key: ((stg_chotot_ads.list_time AT TIME ZONE 'Asia/Ho_Chi_Minh'::text))::date
+          Batches: 1  Memory Usage: 6169kB
+          Buffers: shared read=34240
+          ->  Seq Scan on stg_chotot_ads  (cost=0.00..36769.84 rows=168656 width=12) (actual time=0.015..91.129 rows=168656 loops=1)
+                Buffers: shared read=34240
+  CTE dinh_vi_link
+    ->  Subquery Scan on offer_project  (cost=16510.27..74558.28 rows=33 width=23) (actual time=466.177..1587.804 rows=26076 loops=1)
+          Buffers: shared hit=1365733 read=159378
+          ->  Result  (cost=16510.27..74557.95 rows=33 width=167) (actual time=466.175..1586.726 rows=26076 loops=1)
+                Buffers: shared hit=1365733 read=159378
+                CTE goc
+                  ->  Recursive Union  (cost=0.00..2947.10 rows=25455 width=36) (actual time=0.012..0.339 rows=852 loops=1)
+                        Buffers: shared hit=50 read=46
+                        ->  Seq Scan on asset_nodes  (cost=0.00..55.45 rows=745 width=36) (actual time=0.011..0.171 rows=745 loops=1)
+                              Buffers: shared hit=2 read=46
+                        ->  Hash Join  (cost=64.76..263.71 rows=2471 width=36) (actual time=0.021..0.028 rows=27 loops=4)
+                              Hash Cond: (g.parent_id = n_1.id)
+                              Buffers: shared hit=48
+                              ->  WorkTable Scan on goc g  (cost=0.00..186.25 rows=2471 width=20) (actual time=0.001..0.006 rows=27 loops=4)
+                                    Filter: ((node_type <> 'project'::text) AND (sau < 16))
+                                    Rows Removed by Filter: 186
+                              ->  Hash  (cost=55.45..55.45 rows=745 width=24) (actual time=0.075..0.076 rows=745 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 44kB
+                                    Buffers: shared hit=48
+                                    ->  Seq Scan on asset_nodes n_1  (cost=0.00..55.45 rows=745 width=24) (actual time=0.002..0.040 rows=745 loops=1)
+                                          Buffers: shared hit=48
+                CTE du_an_goc
+                  ->  CTE Scan on goc  (cost=0.00..572.74 rows=127 width=16) (actual time=0.015..0.426 rows=745 loops=1)
+                        Filter: (node_type = 'project'::text)
+                        Rows Removed by Filter: 107
+                        Buffers: shared hit=50 read=46
+                ->  Append  (cost=12990.43..71037.79 rows=33 width=39) (actual time=466.172..1585.572 rows=26076 loops=1)
+                      Buffers: shared hit=1365733 read=159378
+                      ->  Subquery Scan on "*SELECT* 1_1"  (cost=12990.43..13321.73 rows=32 width=39) (actual time=466.171..478.987 rows=10588 loops=1)
+                            Buffers: shared hit=703090 read=25647
+                            ->  Subquery Scan on theo_bai  (cost=12990.43..13321.41 rows=32 width=119) (actual time=466.169..478.545 rows=10588 loops=1)
+                                  Buffers: shared hit=703090 read=25647
+                                  ->  GroupAggregate  (cost=12990.43..13321.09 rows=32 width=91) (actual time=466.168..478.083 rows=10588 loops=1)
+                                        Group Key: sale_offer_records_2.offer_id
+                                        Filter: ((count(DISTINCT d.root_id) >= 1) AND (CASE WHEN (count(DISTINCT d.root_id) = 1) THEN 'mot_du_an'::text ELSE 'xung_dot'::text END = 'mot_du_an'::text))
+                                        Rows Removed by Filter: 662
+                                        Buffers: shared hit=703090 read=25647
+                                        ->  Sort  (cost=12990.43..13020.49 rows=12024 width=35) (actual time=466.138..470.232 rows=144295 loops=1)
+                                              Sort Key: sale_offer_records_2.offer_id, d.root_id
+                                              Sort Method: quicksort  Memory: 12772kB
+                                              Buffers: shared hit=703090 read=25647
+                                              ->  Hash Left Join  (cost=5.12..12175.59 rows=12024 width=35) (actual time=10.128..438.273 rows=144295 loops=1)
+                                                    Hash Cond: (CASE WHEN (f_1.value ~ '^[0-9]+$'::text) THEN (f_1.value)::bigint ELSE NULL::bigint END = d.node_id)
+                                                    Buffers: shared hit=703090 read=25647
+                                                    ->  Nested Loop Left Join  (cost=0.99..12004.93 rows=12024 width=36) (actual time=9.597..403.274 rows=144295 loops=1)
+                                                          Buffers: shared hit=703040 read=25601
+                                                          ->  Nested Loop  (cost=0.42..11686.02 rows=12024 width=59) (actual time=9.559..53.321 rows=144295 loops=1)
+                                                                Buffers: shared hit=6588 read=8391
+                                                                ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_2  (cost=0.42..11445.54 rows=12024 width=53) (actual time=9.548..29.253 rows=11250 loops=1)
+                                                                      Index Cond: (source = ANY ('{S03,S05}'::text[]))
+                                                                      Filter: (retired_at IS NULL)
+                                                                      Rows Removed by Filter: 699
+                                                                      Buffers: shared hit=4237 read=7689
+                                                                ->  Function Scan on unnest p_1  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=13 loops=11250)
+                                                                      Buffers: shared hit=2351 read=702
+                                                          ->  Memoize  (cost=0.57..4.59 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=144295)
+                                                                Cache Key: ((sale_offer_records_2.source || ':'::text) || p_1.post_id)
+                                                                Cache Mode: logical
+                                                                Hits: 0  Misses: 144295  Evictions: 0  Overflows: 0  Memory Usage: 23769kB
+                                                                Buffers: shared hit=696452 read=17210
+                                                                ->  Index Scan using field_assertions_subject_idx on field_assertions f_1  (cost=0.56..4.58 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=144295)
+                                                                      Index Cond: ((subject_key = ((sale_offer_records_2.source || ':'::text) || p_1.post_id)) AND (field = 'project_node_id'::text))
+                                                                      Buffers: shared hit=696452 read=17210
+                                                    ->  Hash  (cost=2.54..2.54 rows=127 width=16) (actual time=0.519..0.519 rows=745 loops=1)
+                                                          Buckets: 1024  Batches: 1  Memory Usage: 43kB
+                                                          Buffers: shared hit=50 read=46
+                                                          ->  CTE Scan on du_an_goc d  (cost=0.00..2.54 rows=127 width=16) (actual time=0.017..0.484 rows=745 loops=1)
+                                                                Buffers: shared hit=50 read=46
+                      ->  Subquery Scan on theo_ma  (cost=57713.43..57715.89 rows=1 width=39) (actual time=1102.375..1105.622 rows=15488 loops=1)
+                            Buffers: shared hit=662643 read=133731
+                            ->  GroupAggregate  (cost=57713.43..57715.88 rows=1 width=119) (actual time=1102.373..1104.973 rows=15488 loops=1)
+                                  Group Key: r_1.offer_id
+                                  Filter: (CASE WHEN (count(DISTINCT d_1.root_id) = 1) THEN 'mot_du_an'::text ELSE 'xung_dot'::text END = 'mot_du_an'::text)
+                                  Buffers: shared hit=662643 read=133731
+                                  ->  Sort  (cost=57713.43..57713.67 rows=98 width=31) (actual time=1102.343..1102.829 rows=15488 loops=1)
+                                        Sort Key: r_1.offer_id, d_1.root_id
+                                        Sort Method: quicksort  Memory: 1111kB
+                                        Buffers: shared hit=662643 read=133731
+                                        ->  Nested Loop  (cost=55739.16..57710.19 rows=98 width=31) (actual time=1046.653..1098.462 rows=15488 loops=1)
+                                              Buffers: shared hit=662643 read=133731
+                                              ->  Merge Join  (cost=55738.74..57431.78 rows=323 width=16) (actual time=1046.618..1049.244 rows=16149 loops=1)
+                                                    Merge Cond: (a.value = (('du_an/'::text || (c.payload ->> 'projectid'::text))))
+                                                    Buffers: shared hit=611318 read=120517
+                                                    ->  Sort  (cost=5169.70..5170.51 rows=325 width=29) (actual time=0.224..0.249 rows=341 loops=1)
+                                                          Sort Key: a.value
+                                                          Sort Method: quicksort  Memory: 38kB
+                                                          Buffers: shared read=8
+                                                          ->  Hash Join  (cost=1237.19..5156.14 rows=325 width=29) (actual time=0.134..0.204 rows=341 loops=1)
+                                                                Hash Cond: ((SUBSTRING(a.object_key FROM 6))::bigint = d_1.node_id)
+                                                                Buffers: shared read=8
+                                                                ->  Bitmap Heap Scan on registry_aliases a  (cost=1233.06..5144.92 rows=512 width=51) (actual time=0.040..0.064 rows=341 loops=1)
+                                                                      Recheck Cond: ((source = 'S06'::text) AND (retired_at IS NULL) AND (kind = 'ma_nguon'::text))
+                                                                      Filter: (object_key ~~ 'node:%'::text)
+                                                                      Heap Blocks: exact=4
+                                                                      Buffers: shared read=8
+                                                                      ->  Bitmap Index Scan on registry_aliases_ma_nguon_uq  (cost=0.00..1232.93 rows=50735 width=0) (actual time=0.027..0.027 rows=341 loops=1)
+                                                                            Index Cond: (source = 'S06'::text)
+                                                                            Buffers: shared read=4
+                                                                ->  Hash  (cost=2.54..2.54 rows=127 width=16) (actual time=0.082..0.082 rows=745 loops=1)
+                                                                      Buckets: 1024  Batches: 1  Memory Usage: 43kB
+                                                                      ->  CTE Scan on du_an_goc d_1  (cost=0.00..2.54 rows=127 width=16) (actual time=0.014..0.042 rows=745 loops=1)
+                                                    ->  Sort  (cost=50569.04..50990.68 rows=168656 width=26) (actual time=1046.192..1047.543 rows=24453 loops=1)
+                                                          Sort Key: (('du_an/'::text || (c.payload ->> 'projectid'::text)))
+                                                          Sort Method: quicksort  Memory: 13484kB
+                                                          Buffers: shared hit=611318 read=120509
+                                                          ->  Seq Scan on stg_chotot_ads c  (cost=0.00..35926.56 rows=168656 width=26) (actual time=0.042..1031.616 rows=168656 loops=1)
+                                                                Buffers: shared hit=611318 read=120509
+                                              ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records r_1  (cost=0.42..0.85 rows=1 width=34) (actual time=0.003..0.003 rows=1 loops=16149)
+                                                    Index Cond: ((source = 'S06'::text) AND (originating_system_key = (c.list_id)::text))
+                                                    Filter: ((retired_at IS NULL) AND (superseded_by IS NULL) AND (property_type = 'apartment'::text))
+                                                    Rows Removed by Filter: 0
+                                                    Buffers: shared hit=51325 read=13214
+  CTE toa_link
+    ->  Subquery Scan on offer_building  (cost=95847.60..95855.13 rows=1 width=32) (actual time=505.881..506.866 rows=3698 loops=1)
+          Buffers: shared hit=910915 read=21838
+          ->  Hash Left Join  (cost=95847.60..95855.12 rows=1 width=172) (actual time=505.879..506.713 rows=3698 loops=1)
+                Hash Cond: (g_1.offer_id = s.offer_id)
+                Filter: ((CASE WHEN (COALESCE(((cardinality(g_1.upis) = 1) AND ((g_1.vungs IS NULL) OR COALESCE((g_1.vungs <@ c_1.ds), false))), false) OR ((g_1.upis IS NULL) AND (s.node_id IS NOT NULL))) THEN 'gan'::text ELSE 'xung_dot'::text END = 'gan'::text) AND (CASE WHEN COALESCE(((cardinality(g_1.upis) = 1) AND ((g_1.vungs IS NULL) OR COALESCE((g_1.vungs <@ c_1.ds), false))), false) THEN 'toa'::text WHEN ((g_1.upis IS NULL) AND (s.node_id IS NOT NULL)) THEN 'vung'::text ELSE NULL::text END = 'toa'::text))
+                Rows Removed by Filter: 1769
+                Buffers: shared hit=910915 read=21838
+                CTE to_tien
+                  ->  Recursive Union  (cost=0.00..2762.66 rows=25575 width=28) (actual time=0.014..0.251 rows=852 loops=1)
+                        Buffers: shared hit=96
+                        ->  Seq Scan on asset_nodes asset_nodes_1  (cost=0.00..55.45 rows=745 width=28) (actual time=0.013..0.057 rows=745 loops=1)
+                              Buffers: shared hit=48
+                        ->  Hash Join  (cost=64.76..245.15 rows=2483 width=28) (actual time=0.023..0.035 rows=27 loops=4)
+                              Hash Cond: (t_2.parent_id = n.id)
+                              Buffers: shared hit=48
+                              ->  WorkTable Scan on to_tien t_2  (cost=0.00..167.62 rows=2483 width=20) (actual time=0.001..0.007 rows=213 loops=4)
+                                    Filter: (sau < 16)
+                              ->  Hash  (cost=55.45..55.45 rows=745 width=16) (actual time=0.070..0.070 rows=745 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 38kB
+                                    Buffers: shared hit=48
+                                    ->  Seq Scan on asset_nodes n  (cost=0.00..55.45 rows=745 width=16) (actual time=0.002..0.035 rows=745 loops=1)
+                                          Buffers: shared hit=48
+                CTE chuoi
+                  ->  HashAggregate  (cost=639.38..641.88 rows=200 width=40) (actual time=0.426..0.475 rows=745 loops=1)
+                        Group Key: to_tien.node_id
+                        Batches: 1  Memory Usage: 313kB
+                        Buffers: shared hit=96
+                        ->  CTE Scan on to_tien  (cost=0.00..511.50 rows=25575 width=16) (actual time=0.015..0.321 rows=852 loops=1)
+                              Buffers: shared hit=96
+                CTE toa_vung
+                  ->  Subquery Scan on v_toa_nut_vung  (cost=10778.28..80342.72 rows=937 width=39) (actual time=34.404..39.376 rows=937 loops=1)
+                        Buffers: shared hit=70999 read=3065
+                        ->  Nested Loop Left Join  (cost=10778.28..80333.35 rows=937 width=79) (actual time=34.403..39.331 rows=937 loops=1)
+                              Buffers: shared hit=70999 read=3065
+                              ->  Nested Loop Left Join  (cost=10715.37..21372.62 rows=937 width=119) (actual time=34.394..36.972 rows=937 loops=1)
+                                    Buffers: shared hit=67721 read=3031
+                                    ->  Nested Loop Left Join  (cost=10715.09..10857.20 rows=937 width=111) (actual time=34.388..36.043 rows=937 loops=1)
+                                          Buffers: shared hit=65985 read=3031
+                                          ->  Merge Left Join  (cost=10714.81..10792.18 rows=937 width=135) (actual time=34.380..34.832 rows=937 loops=1)
+                                                Merge Cond: (b_2.building_key = a_2.object_key)
+                                                Buffers: shared hit=64381 read=3014
+                                                ->  Merge Left Join  (cost=4903.14..4978.10 rows=937 width=103) (actual time=5.381..5.572 rows=937 loops=1)
+                                                      Merge Cond: (b_2.building_key = a_1.object_key)
+                                                      Buffers: shared hit=1794 read=304
+                                                      ->  Index Scan using buildings_pkey on buildings b_2  (cost=0.28..67.34 rows=937 width=39) (actual time=0.009..0.100 rows=937 loops=1)
+                                                            Buffers: shared hit=37 read=7
+                                                      ->  Unique  (cost=4902.86..4903.87 rows=202 width=95) (actual time=5.363..5.388 rows=175 loops=1)
+                                                            Buffers: shared hit=1757 read=297
+                                                            ->  Sort  (cost=4902.86..4903.37 rows=202 width=95) (actual time=5.362..5.373 rows=176 loops=1)
+                                                                  Sort Key: a_1.object_key, ((NULLIF(btrim((b_3.value ->> 'sector_uuid'::text)), ''::text) IS NULL)), (NULLIF(btrim((b_3.value ->> 'sector_uuid'::text)), ''::text))
+                                                                  Sort Method: quicksort  Memory: 40kB
+                                                                  Buffers: shared hit=1757 read=297
+                                                                  ->  Merge Join  (cost=3283.27..4895.13 rows=202 width=95) (actual time=4.922..5.329 rows=176 loops=1)
+                                                                        Merge Cond: ((((stg_s09_item.project_id || '/'::text) || (b_3.value ->> 'id'::text))) = a_1.value)
+                                                                        Buffers: shared hit=1757 read=297
+                                                                        ->  Sort  (cost=3282.85..3368.10 rows=34100 width=69) (actual time=4.826..4.860 rows=1416 loops=1)
+                                                                              Sort Key: (((stg_s09_item.project_id || '/'::text) || (b_3.value ->> 'id'::text)))
+                                                                              Sort Method: quicksort  Memory: 598kB
+                                                                              Buffers: shared hit=929 read=251
+                                                                              ->  Nested Loop  (cost=28.43..715.55 rows=34100 width=69) (actual time=3.869..4.451 rows=1665 loops=1)
+                                                                                    Buffers: shared hit=929 read=251
+                                                                                    ->  Unique  (cost=28.42..30.13 rows=341 width=145) (actual time=3.851..4.049 rows=344 loops=1)
+                                                                                          Buffers: shared hit=929 read=251
+                                                                                          ->  Sort  (cost=28.42..29.27 rows=342 width=145) (actual time=3.850..3.862 rows=344 loops=1)
+                                                                                                Sort Key: stg_s09_item.project_id, stg_s09_item.fetched_at DESC NULLS LAST, stg_s09_item.snapshot_id DESC
+                                                                                                Sort Method: quicksort  Memory: 4497kB
+                                                                                                Buffers: shared hit=929 read=251
+                                                                                                ->  Seq Scan on stg_s09_item  (cost=0.00..14.02 rows=342 width=145) (actual time=0.039..3.507 rows=344 loops=1)
+                                                                                                      Filter: (detail_ok AND (project_id IS NOT NULL) AND (kind = 'du-an'::text))
+                                                                                                      Rows Removed by Filter: 1
+                                                                                                      Buffers: shared hit=929 read=251
+                                                                                    ->  Function Scan on jsonb_array_elements b_3  (cost=0.01..1.01 rows=100 width=32) (actual time=0.001..0.001 rows=5 loops=344)
+                                                                        ->  Index Scan using registry_aliases_ma_nguon_uq on registry_aliases a_1  (cost=0.42..1167.90 rows=1005 width=51) (actual time=0.017..0.211 rows=1116 loops=1)
+                                                                              Index Cond: (source = 'S09'::text)
+                                                                              Buffers: shared hit=828 read=46
+                                                ->  GroupAggregate  (cost=5811.67..5811.72 rows=1 width=62) (actual time=28.993..29.182 rows=218 loops=1)
+                                                      Group Key: a_2.object_key
+                                                      Filter: (count(DISTINCT (((t_3.du_an || '/'::text) || t_3.khu_id))) = 1)
+                                                      Buffers: shared hit=62587 read=2710
+                                                      ->  Sort  (cost=5811.67..5811.67 rows=1 width=70) (actual time=28.973..28.983 rows=218 loops=1)
+                                                            Sort Key: a_2.object_key, (((t_3.du_an || '/'::text) || t_3.khu_id))
+                                                            Sort Method: quicksort  Memory: 52kB
+                                                            Buffers: shared hit=62587 read=2710
+                                                            ->  Nested Loop  (cost=1511.97..5811.66 rows=1 width=70) (actual time=10.134..28.924 rows=218 loops=1)
+                                                                  Join Filter: (t_3.toa_id = split_part(a_2.value, '/'::text, 2))
+                                                                  Rows Removed by Join Filter: 14256
+                                                                  Buffers: shared hit=62587 read=2710
+                                                                  ->  Nested Loop  (cost=1511.70..5808.85 rows=3 width=137) (actual time=10.089..12.589 rows=3809 loops=1)
+                                                                        Join Filter: (k.du_an = split_part(a_2.value, '/'::text, 1))
+                                                                        Rows Removed by Join Filter: 33251
+                                                                        Buffers: shared hit=20 read=2695
+                                                                        ->  Index Only Scan using stg_s16_khu_pkey on stg_s16_khu k  (cost=0.27..19.13 rows=170 width=86) (actual time=0.013..0.055 rows=170 loops=1)
+                                                                              Heap Fetches: 170
+                                                                              Buffers: shared hit=17 read=8
+                                                                        ->  Materialize  (cost=1511.43..5780.80 rows=3 width=51) (actual time=0.020..0.063 rows=218 loops=170)
+                                                                              Buffers: shared hit=3 read=2687
+                                                                              ->  Bitmap Heap Scan on registry_aliases a_2  (cost=1511.43..5780.79 rows=3 width=51) (actual time=3.334..9.856 rows=218 loops=1)
+                                                                                    Recheck Cond: ((source = 'S16'::text) AND (retired_at IS NULL) AND (kind = 'ma_nguon'::text))
+                                                                                    Filter: ((object_key ~~ 'bld\_%'::text) AND (value ~ '^[^/]+/[^/]+$'::text))
+                                                                                    Rows Removed by Filter: 114382
+                                                                                    Heap Blocks: exact=1744
+                                                                                    Buffers: shared hit=3 read=2687
+                                                                                    ->  Bitmap Index Scan on registry_aliases_ma_nguon_uq  (cost=0.00..1511.43 rows=62268 width=0) (actual time=3.197..3.197 rows=114600 loops=1)
+                                                                                          Index Cond: (source = 'S16'::text)
+                                                                                          Buffers: shared hit=3 read=943
+                                                                  ->  Index Scan using stg_s16_toa_pkey on stg_s16_toa t_3  (cost=0.28..0.92 rows=1 width=104) (actual time=0.003..0.004 rows=4 loops=3809)
+                                                                        Index Cond: ((snapshot_id = k.snapshot_id) AND (du_an = k.du_an))
+                                                                        Filter: (k.khu_id = khu_id)
+                                                                        Rows Removed by Filter: 42
+                                                                        Buffers: shared hit=62567 read=15
+                                          ->  Memoize  (cost=0.29..20.82 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                Cache Key: ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_3.du_an)) || '|'::text) || min(t_3.khu_id)), 'UTF8'::name)), 'hex'::text), 16))
+                                                Cache Mode: binary
+                                                Hits: 882  Misses: 55  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                                                Buffers: shared hit=1604 read=17
+                                                ->  Limit  (cost=0.28..20.81 rows=1 width=8) (actual time=0.019..0.019 rows=1 loops=55)
+                                                      Buffers: shared hit=1604 read=17
+                                                      ->  Result  (cost=0.28..82.42 rows=4 width=8) (actual time=0.019..0.019 rows=1 loops=55)
+                                                            One-Time Filter: (("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_3.du_an)) || '|'::text) || min(t_3.khu_id)), 'UTF8'::name)), 'hex'::text), 16)) IS NOT NULL)
+                                                            Buffers: shared hit=1604 read=17
+                                                            ->  Index Scan using asset_nodes_pkey on asset_nodes n_2  (cost=0.28..82.42 rows=4 width=8) (actual time=0.019..0.019 rows=1 loops=54)
+                                                                  Filter: (((meta -> 's16_khu_ids'::text) ? ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_3.du_an)) || '|'::text) || min(t_3.khu_id)), 'UTF8'::name)), 'hex'::text), 16))) AND (NOT COALESCE(((meta ->> 'nghi'::text))::boolean, false)))
+                                                                  Rows Removed by Filter: 289
+                                                                  Buffers: shared hit=1604 read=17
+                                    ->  Limit  (cost=0.28..11.21 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                          Buffers: shared hit=1736
+                                          ->  Result  (cost=0.28..76.84 rows=7 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                One-Time Filter: ((NULLIF(btrim((b_3.value ->> 'sector_uuid'::text)), ''::text)) IS NOT NULL)
+                                                Buffers: shared hit=1736
+                                                ->  Index Scan using asset_nodes_pkey on asset_nodes n_3  (cost=0.28..76.84 rows=7 width=8) (actual time=0.004..0.004 rows=1 loops=174)
+                                                      Filter: ((meta -> 's09_sector_ids'::text) ? (NULLIF(btrim((b_3.value ->> 'sector_uuid'::text)), ''::text)))
+                                                      Rows Removed by Filter: 33
+                                                      Buffers: shared hit=1736
+                              ->  Limit  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                    Buffers: shared hit=3278 read=34
+                                    ->  Sort  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                          Sort Key: n_4.id
+                                          Sort Method: quicksort  Memory: 25kB
+                                          Buffers: shared hit=3278 read=34
+                                          ->  Result  (cost=0.00..62.90 rows=1 width=8) (actual time=0.000..0.002 rows=0 loops=937)
+                                                One-Time Filter: ((upper((regexp_match(btrim(COALESCE(NULLIF((b_3.value ->> 'block_code'::text), ''::text), (b_3.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1])) IS NOT NULL)
+                                                Buffers: shared hit=3278 read=34
+                                                ->  Seq Scan on asset_nodes n_4  (cost=0.00..62.90 rows=1 width=8) (actual time=0.002..0.028 rows=1 loops=69)
+                                                      Filter: (((meta ->> 's09_cum'::text) = (upper((regexp_match(btrim(COALESCE(NULLIF((b_3.value ->> 'block_code'::text), ''::text), (b_3.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1]))) AND ((meta ->> 's09_sector_id'::text) = (NULLIF(btrim((b_3.value ->> 'sector_uuid'::text)), ''::text))))
+                                                      Rows Removed by Filter: 744
+                                                      Buffers: shared hit=3278 read=34
+                CTE gom
+                  ->  GroupAggregate  (cost=11964.63..11967.75 rows=78 width=91) (actual time=449.872..461.244 rows=5467 loops=1)
+                        Group Key: sale_offer_records_3.offer_id
+                        Buffers: shared hit=839816 read=18741
+                        ->  Sort  (cost=11964.63..11964.83 rows=78 width=76) (actual time=449.831..451.544 rows=69577 loops=1)
+                              Sort Key: sale_offer_records_3.offer_id, p_2.post_id
+                              Sort Method: quicksort  Memory: 11831kB
+                              Buffers: shared hit=839816 read=18741
+                              ->  Nested Loop Left Join  (cost=1.27..11962.18 rows=78 width=76) (actual time=9.875..423.728 rows=69577 loops=1)
+                                    Join Filter: (f_2.field = 'universal_property_id'::text)
+                                    Filter: ((f_2.field <> 'universal_property_id'::text) OR (b_4.status = 'active'::text))
+                                    Buffers: shared hit=839816 read=18741
+                                    ->  Nested Loop  (cost=0.99..11933.38 rows=78 width=76) (actual time=9.860..383.538 rows=69577 loops=1)
+                                          Buffers: shared hit=647931 read=18731
+                                          ->  Nested Loop  (cost=0.42..11620.52 rows=11943 width=55) (actual time=9.792..50.956 rows=144238 loops=1)
+                                                Buffers: shared hit=8465 read=6456
+                                                ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_3  (cost=0.42..11381.66 rows=11943 width=49) (actual time=9.781..27.166 rows=11220 loops=1)
+                                                      Index Cond: (source = 'S03'::text)
+                                                      Filter: (retired_at IS NULL)
+                                                      Rows Removed by Filter: 671
+                                                      Buffers: shared hit=6083 read=5785
+                                                ->  Function Scan on unnest p_2  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=13 loops=11220)
+                                                      Buffers: shared hit=2382 read=671
+                                          ->  Memoize  (cost=0.57..7.16 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                Cache Key: ('S03:'::text || p_2.post_id)
+                                                Cache Mode: logical
+                                                Hits: 0  Misses: 144238  Evictions: 0  Overflows: 0  Memory Usage: 23297kB
+                                                Buffers: shared hit=639466 read=12275
+                                                ->  Index Scan using field_assertions_subject_idx on field_assertions f_2  (cost=0.56..7.15 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                      Index Cond: ((subject_key = ('S03:'::text || p_2.post_id)) AND (field = ANY ('{universal_property_id,subzone_node_id}'::text[])))
+                                                      Filter: (rule_id = ANY ('{ghep-toa-cot,ghep-toa-cot-chuan,ghep-toa-chu-model,ghep-toa-model}'::text[]))
+                                                      Rows Removed by Filter: 0
+                                                      Buffers: shared hit=639466 read=12275
+                                    ->  Index Scan using buildings_upi_key on buildings b_4  (cost=0.28..0.35 rows=1 width=64) (actual time=0.000..0.000 rows=1 loops=69577)
+                                          Index Cond: (upi = f_2.value)
+                                          Buffers: shared hit=191885 read=10
+                ->  Hash Right Join  (cost=77.57..84.85 rows=78 width=128) (actual time=503.887..504.155 rows=5467 loops=1)
+                      Hash Cond: (c_1.node_id = v.region_node_id)
+                      Buffers: shared hit=910915 read=21838
+                      ->  CTE Scan on chuoi c_1  (cost=0.00..4.00 rows=200 width=40) (actual time=0.426..0.458 rows=745 loops=1)
+                            Buffers: shared hit=96
+                      ->  Hash  (cost=76.60..76.60 rows=78 width=104) (actual time=503.437..503.440 rows=5467 loops=1)
+                            Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 733kB
+                            Buffers: shared hit=910819 read=21838
+                            ->  Hash Right Join  (cost=53.56..76.60 rows=78 width=104) (actual time=497.704..503.119 rows=5467 loops=1)
+                                  Hash Cond: (v.building_key = b_5.building_key)
+                                  Buffers: shared hit=910819 read=21838
+                                  ->  CTE Scan on toa_vung v  (cost=0.00..18.74 rows=937 width=40) (actual time=34.405..39.456 rows=937 loops=1)
+                                        Buffers: shared hit=70999 read=3065
+                                  ->  Hash  (cost=52.59..52.59 rows=78 width=127) (actual time=463.289..463.291 rows=5467 loops=1)
+                                        Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 817kB
+                                        Buffers: shared hit=839820 read=18773
+                                        ->  Hash Right Join  (cost=2.54..52.59 rows=78 width=127) (actual time=462.388..462.934 rows=5467 loops=1)
+                                              Hash Cond: (b_5.upi = g_1.upis[1])
+                                              Join Filter: (cardinality(g_1.upis) = 1)
+                                              Rows Removed by Join Filter: 22
+                                              Buffers: shared hit=839820 read=18773
+                                              ->  Seq Scan on buildings b_5  (cost=0.00..45.37 rows=937 width=88) (actual time=0.011..0.131 rows=937 loops=1)
+                                                    Buffers: shared hit=4 read=32
+                                              ->  Hash  (cost=1.56..1.56 rows=78 width=96) (actual time=462.353..462.353 rows=5467 loops=1)
+                                                    Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 704kB
+                                                    Buffers: shared hit=839816 read=18741
+                                                    ->  CTE Scan on gom g_1  (cost=0.00..1.56 rows=78 width=96) (actual time=449.880..461.870 rows=5467 loops=1)
+                                                          Buffers: shared hit=839816 read=18741
+                ->  Hash  (cost=54.97..54.97 rows=4 width=40) (actual time=1.984..1.987 rows=1729 loops=1)
+                      Buckets: 2048 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 123kB
+                      ->  Subquery Scan on s  (cost=54.91..54.97 rows=4 width=40) (actual time=1.676..1.895 rows=1729 loops=1)
+                            ->  Unique  (cost=54.91..54.93 rows=4 width=44) (actual time=1.673..1.816 rows=1729 loops=1)
+                                  ->  Sort  (cost=54.91..54.92 rows=4 width=44) (actual time=1.673..1.714 rows=1729 loops=1)
+                                        Sort Key: g_2.offer_id, (cardinality(c_2.ds)) DESC, c_2.node_id
+                                        Sort Method: quicksort  Memory: 143kB
+                                        ->  Hash Join  (cost=6.50..54.87 rows=4 width=44) (actual time=0.146..1.567 rows=1729 loops=1)
+                                              Hash Cond: (u.id = c_2.node_id)
+                                              Join Filter: (g_2.vungs <@ c_2.ds)
+                                              Rows Removed by Join Filter: 46
+                                              ->  Nested Loop  (cost=0.00..17.16 rows=780 width=72) (actual time=0.010..1.232 rows=1775 loops=1)
+                                                    ->  CTE Scan on gom g_2  (cost=0.00..1.56 rows=78 width=64) (actual time=0.001..0.208 rows=5467 loops=1)
+                                                    ->  Function Scan on unnest u  (cost=0.00..0.10 rows=10 width=8) (actual time=0.000..0.000 rows=0 loops=5467)
+                                              ->  Hash  (cost=4.00..4.00 rows=200 width=40) (actual time=0.128..0.128 rows=745 loops=1)
+                                                    Buckets: 1024  Batches: 1  Memory Usage: 60kB
+                                                    ->  CTE Scan on chuoi c_2  (cost=0.00..4.00 rows=200 width=40) (actual time=0.000..0.097 rows=745 loops=1)
+  CTE gan_can_link
+    ->  Subquery Scan on offer_unit  (cost=95866.38..95878.67 rows=1 width=32) (actual time=870.693..8981.350 rows=66 loops=1)
+          Buffers: shared hit=1223643 read=1515
+          ->  Nested Loop Left Join  (cost=95866.38..95878.66 rows=1 width=224) (actual time=870.691..8981.324 rows=66 loops=1)
+                Join Filter: (t_6.offer_id = t_7.offer_id)
+                Rows Removed by Join Filter: 2252875
+                Filter: ((CASE WHEN (((array_agg(DISTINCT s_2.stack_key)) IS NOT NULL) AND ((NOT (bool_and((s_2.building_key = t_7.building_key)))) OR (cardinality((array_agg(DISTINCT s_2.stack_key))) > 1))) THEN 'xung_dot'::text ELSE 'gan'::text END = 'gan'::text) AND (CASE WHEN (((array_agg(DISTINCT s_2.stack_key)) IS NULL) OR (NOT (bool_and((s_2.building_key = t_7.building_key)))) OR (cardinality((array_agg(DISTINCT s_2.stack_key))) > 1)) THEN 'toa'::text WHEN (CASE WHEN ((t_7.offer_id IS NOT NULL) AND (bool_and((s_2.building_key = t_7.building_key))) AND (cardinality((array_agg(DISTINCT s_2.stack_key))) = 1) AND (cardinality((array_agg(DISTINCT NULLIF(split_part(f_4.value, ':'::text, 2), '*'::text)) FILTER (WHERE (NULLIF(split_part(f_4.value, ':'::text, 2), '*'::text) IS NOT NULL)))) = 1)) THEN CASE WHEN (cardinality((array_agg(DISTINCT CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL)))) > 1) THEN NULL::text WHEN (cardinality((array_agg(DISTINCT CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL)))) = 1) THEN (SubPlan 22) ELSE (SubPlan 23) END ELSE NULL::text END IS NOT NULL) THEN 'can'::text ELSE 'truc'::text END = 'can'::text))
+                Rows Removed by Filter: 3632
+                Buffers: shared hit=1223643 read=1515
+                CTE toa
+                  ->  Subquery Scan on offer_building_1  (cost=95847.60..95855.14 rows=1 width=64) (actual time=471.512..473.207 rows=3698 loops=1)
+                        Buffers: shared hit=932751 read=2
+                        ->  Hash Left Join  (cost=95847.60..95855.13 rows=1 width=172) (actual time=471.510..473.015 rows=3698 loops=1)
+                              Hash Cond: (g_3.offer_id = s_1.offer_id)
+                              Filter: ((CASE WHEN (COALESCE(((cardinality(g_3.upis) = 1) AND ((g_3.vungs IS NULL) OR COALESCE((g_3.vungs <@ c_3.ds), false))), false) OR ((g_3.upis IS NULL) AND (s_1.node_id IS NOT NULL))) THEN 'gan'::text ELSE 'xung_dot'::text END = 'gan'::text) AND (CASE WHEN COALESCE(((cardinality(g_3.upis) = 1) AND ((g_3.vungs IS NULL) OR COALESCE((g_3.vungs <@ c_3.ds), false))), false) THEN 'toa'::text WHEN ((g_3.upis IS NULL) AND (s_1.node_id IS NOT NULL)) THEN 'vung'::text ELSE NULL::text END = 'toa'::text))
+                              Rows Removed by Filter: 1769
+                              Buffers: shared hit=932751 read=2
+                              CTE to_tien
+                                ->  Recursive Union  (cost=0.00..2762.66 rows=25575 width=28) (actual time=0.010..0.254 rows=852 loops=1)
+                                      Buffers: shared hit=96
+                                      ->  Seq Scan on asset_nodes asset_nodes_2  (cost=0.00..55.45 rows=745 width=28) (actual time=0.009..0.060 rows=745 loops=1)
+                                            Buffers: shared hit=48
+                                      ->  Hash Join  (cost=64.76..245.15 rows=2483 width=28) (actual time=0.022..0.035 rows=27 loops=4)
+                                            Hash Cond: (t_4.parent_id = n_5.id)
+                                            Buffers: shared hit=48
+                                            ->  WorkTable Scan on to_tien t_4  (cost=0.00..167.62 rows=2483 width=20) (actual time=0.001..0.007 rows=213 loops=4)
+                                                  Filter: (sau < 16)
+                                            ->  Hash  (cost=55.45..55.45 rows=745 width=16) (actual time=0.076..0.076 rows=745 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 38kB
+                                                  Buffers: shared hit=48
+                                                  ->  Seq Scan on asset_nodes n_5  (cost=0.00..55.45 rows=745 width=16) (actual time=0.011..0.043 rows=745 loops=1)
+                                                        Buffers: shared hit=48
+                              CTE chuoi
+                                ->  HashAggregate  (cost=639.38..641.88 rows=200 width=40) (actual time=0.425..0.475 rows=745 loops=1)
+                                      Group Key: to_tien_1.node_id
+                                      Batches: 1  Memory Usage: 313kB
+                                      Buffers: shared hit=96
+                                      ->  CTE Scan on to_tien to_tien_1  (cost=0.00..511.50 rows=25575 width=16) (actual time=0.011..0.323 rows=852 loops=1)
+                                            Buffers: shared hit=96
+                              CTE toa_vung
+                                ->  Subquery Scan on v_toa_nut_vung_1  (cost=10778.28..80342.72 rows=937 width=39) (actual time=31.302..36.472 rows=937 loops=1)
+                                      Buffers: shared hit=74064
+                                      ->  Nested Loop Left Join  (cost=10778.28..80333.35 rows=937 width=79) (actual time=31.301..36.423 rows=937 loops=1)
+                                            Buffers: shared hit=74064
+                                            ->  Nested Loop Left Join  (cost=10715.37..21372.62 rows=937 width=119) (actual time=31.289..34.038 rows=937 loops=1)
+                                                  Buffers: shared hit=70752
+                                                  ->  Nested Loop Left Join  (cost=10715.09..10857.20 rows=937 width=111) (actual time=31.283..33.082 rows=937 loops=1)
+                                                        Buffers: shared hit=69016
+                                                        ->  Merge Left Join  (cost=10714.81..10792.18 rows=937 width=135) (actual time=31.273..31.727 rows=937 loops=1)
+                                                              Merge Cond: (b_6.building_key = a_4.object_key)
+                                                              Buffers: shared hit=67395
+                                                              ->  Merge Left Join  (cost=4903.14..4978.10 rows=937 width=103) (actual time=4.915..5.121 rows=937 loops=1)
+                                                                    Merge Cond: (b_6.building_key = a_3.object_key)
+                                                                    Buffers: shared hit=2098
+                                                                    ->  Index Scan using buildings_pkey on buildings b_6  (cost=0.28..67.34 rows=937 width=39) (actual time=0.005..0.103 rows=937 loops=1)
+                                                                          Buffers: shared hit=44
+                                                                    ->  Unique  (cost=4902.86..4903.87 rows=202 width=95) (actual time=4.901..4.928 rows=175 loops=1)
+                                                                          Buffers: shared hit=2054
+                                                                          ->  Sort  (cost=4902.86..4903.37 rows=202 width=95) (actual time=4.901..4.911 rows=176 loops=1)
+                                                                                Sort Key: a_3.object_key, ((NULLIF(btrim((b_7.value ->> 'sector_uuid'::text)), ''::text) IS NULL)), (NULLIF(btrim((b_7.value ->> 'sector_uuid'::text)), ''::text))
+                                                                                Sort Method: quicksort  Memory: 40kB
+                                                                                Buffers: shared hit=2054
+                                                                                ->  Merge Join  (cost=3283.27..4895.13 rows=202 width=95) (actual time=4.498..4.868 rows=176 loops=1)
+                                                                                      Merge Cond: ((((stg_s09_item_1.project_id || '/'::text) || (b_7.value ->> 'id'::text))) = a_3.value)
+                                                                                      Buffers: shared hit=2054
+                                                                                      ->  Sort  (cost=3282.85..3368.10 rows=34100 width=69) (actual time=4.410..4.443 rows=1416 loops=1)
+                                                                                            Sort Key: (((stg_s09_item_1.project_id || '/'::text) || (b_7.value ->> 'id'::text)))
+                                                                                            Sort Method: quicksort  Memory: 598kB
+                                                                                            Buffers: shared hit=1180
+                                                                                            ->  Nested Loop  (cost=28.43..715.55 rows=34100 width=69) (actual time=3.463..4.037 rows=1665 loops=1)
+                                                                                                  Buffers: shared hit=1180
+                                                                                                  ->  Unique  (cost=28.42..30.13 rows=341 width=145) (actual time=3.446..3.619 rows=344 loops=1)
+                                                                                                        Buffers: shared hit=1180
+                                                                                                        ->  Sort  (cost=28.42..29.27 rows=342 width=145) (actual time=3.444..3.457 rows=344 loops=1)
+                                                                                                              Sort Key: stg_s09_item_1.project_id, stg_s09_item_1.fetched_at DESC NULLS LAST, stg_s09_item_1.snapshot_id DESC
+                                                                                                              Sort Method: quicksort  Memory: 4497kB
+                                                                                                              Buffers: shared hit=1180
+                                                                                                              ->  Seq Scan on stg_s09_item stg_s09_item_1  (cost=0.00..14.02 rows=342 width=145) (actual time=0.028..3.111 rows=344 loops=1)
+                                                                                                                    Filter: (detail_ok AND (project_id IS NOT NULL) AND (kind = 'du-an'::text))
+                                                                                                                    Rows Removed by Filter: 1
+                                                                                                                    Buffers: shared hit=1180
+                                                                                                  ->  Function Scan on jsonb_array_elements b_7  (cost=0.01..1.01 rows=100 width=32) (actual time=0.001..0.001 rows=5 loops=344)
+                                                                                      ->  Index Scan using registry_aliases_ma_nguon_uq on registry_aliases a_3  (cost=0.42..1167.90 rows=1005 width=51) (actual time=0.007..0.159 rows=1116 loops=1)
+                                                                                            Index Cond: (source = 'S09'::text)
+                                                                                            Buffers: shared hit=874
+                                                              ->  GroupAggregate  (cost=5811.67..5811.72 rows=1 width=62) (actual time=26.351..26.526 rows=218 loops=1)
+                                                                    Group Key: a_4.object_key
+                                                                    Filter: (count(DISTINCT (((t_5.du_an || '/'::text) || t_5.khu_id))) = 1)
+                                                                    Buffers: shared hit=65297
+                                                                    ->  Sort  (cost=5811.67..5811.67 rows=1 width=70) (actual time=26.316..26.327 rows=218 loops=1)
+                                                                          Sort Key: a_4.object_key, (((t_5.du_an || '/'::text) || t_5.khu_id))
+                                                                          Sort Method: quicksort  Memory: 52kB
+                                                                          Buffers: shared hit=65297
+                                                                          ->  Nested Loop  (cost=1511.97..5811.66 rows=1 width=70) (actual time=6.839..26.259 rows=218 loops=1)
+                                                                                Join Filter: (t_5.toa_id = split_part(a_4.value, '/'::text, 2))
+                                                                                Rows Removed by Join Filter: 14256
+                                                                                Buffers: shared hit=65297
+                                                                                ->  Nested Loop  (cost=1511.70..5808.85 rows=3 width=137) (actual time=6.807..9.375 rows=3809 loops=1)
+                                                                                      Join Filter: (k_1.du_an = split_part(a_4.value, '/'::text, 1))
+                                                                                      Rows Removed by Join Filter: 33251
+                                                                                      Buffers: shared hit=2715
+                                                                                      ->  Index Only Scan using stg_s16_khu_pkey on stg_s16_khu k_1  (cost=0.27..19.13 rows=170 width=86) (actual time=0.005..0.046 rows=170 loops=1)
+                                                                                            Heap Fetches: 170
+                                                                                            Buffers: shared hit=25
+                                                                                      ->  Materialize  (cost=1511.43..5780.80 rows=3 width=51) (actual time=0.014..0.044 rows=218 loops=170)
+                                                                                            Buffers: shared hit=2690
+                                                                                            ->  Bitmap Heap Scan on registry_aliases a_4  (cost=1511.43..5780.79 rows=3 width=51) (actual time=2.432..6.586 rows=218 loops=1)
+                                                                                                  Recheck Cond: ((source = 'S16'::text) AND (retired_at IS NULL) AND (kind = 'ma_nguon'::text))
+                                                                                                  Filter: ((object_key ~~ 'bld\_%'::text) AND (value ~ '^[^/]+/[^/]+$'::text))
+                                                                                                  Rows Removed by Filter: 114382
+                                                                                                  Heap Blocks: exact=1744
+                                                                                                  Buffers: shared hit=2690
+                                                                                                  ->  Bitmap Index Scan on registry_aliases_ma_nguon_uq  (cost=0.00..1511.43 rows=62268 width=0) (actual time=2.315..2.315 rows=114600 loops=1)
+                                                                                                        Index Cond: (source = 'S16'::text)
+                                                                                                        Buffers: shared hit=946
+                                                                                ->  Index Scan using stg_s16_toa_pkey on stg_s16_toa t_5  (cost=0.28..0.92 rows=1 width=104) (actual time=0.003..0.004 rows=4 loops=3809)
+                                                                                      Index Cond: ((snapshot_id = k_1.snapshot_id) AND (du_an = k_1.du_an))
+                                                                                      Filter: (k_1.khu_id = khu_id)
+                                                                                      Rows Removed by Filter: 42
+                                                                                      Buffers: shared hit=62582
+                                                        ->  Memoize  (cost=0.29..20.82 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                              Cache Key: ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_5.du_an)) || '|'::text) || min(t_5.khu_id)), 'UTF8'::name)), 'hex'::text), 16))
+                                                              Cache Mode: binary
+                                                              Hits: 882  Misses: 55  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                                                              Buffers: shared hit=1621
+                                                              ->  Limit  (cost=0.28..20.81 rows=1 width=8) (actual time=0.021..0.021 rows=1 loops=55)
+                                                                    Buffers: shared hit=1621
+                                                                    ->  Result  (cost=0.28..82.42 rows=4 width=8) (actual time=0.021..0.021 rows=1 loops=55)
+                                                                          One-Time Filter: (("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_5.du_an)) || '|'::text) || min(t_5.khu_id)), 'UTF8'::name)), 'hex'::text), 16)) IS NOT NULL)
+                                                                          Buffers: shared hit=1621
+                                                                          ->  Index Scan using asset_nodes_pkey on asset_nodes n_6  (cost=0.28..82.42 rows=4 width=8) (actual time=0.021..0.021 rows=1 loops=54)
+                                                                                Filter: (((meta -> 's16_khu_ids'::text) ? ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_5.du_an)) || '|'::text) || min(t_5.khu_id)), 'UTF8'::name)), 'hex'::text), 16))) AND (NOT COALESCE(((meta ->> 'nghi'::text))::boolean, false)))
+                                                                                Rows Removed by Filter: 289
+                                                                                Buffers: shared hit=1621
+                                                  ->  Limit  (cost=0.28..11.21 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                        Buffers: shared hit=1736
+                                                        ->  Result  (cost=0.28..76.84 rows=7 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                              One-Time Filter: ((NULLIF(btrim((b_7.value ->> 'sector_uuid'::text)), ''::text)) IS NOT NULL)
+                                                              Buffers: shared hit=1736
+                                                              ->  Index Scan using asset_nodes_pkey on asset_nodes n_7  (cost=0.28..76.84 rows=7 width=8) (actual time=0.004..0.004 rows=1 loops=174)
+                                                                    Filter: ((meta -> 's09_sector_ids'::text) ? (NULLIF(btrim((b_7.value ->> 'sector_uuid'::text)), ''::text)))
+                                                                    Rows Removed by Filter: 33
+                                                                    Buffers: shared hit=1736
+                                            ->  Limit  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                                  Buffers: shared hit=3312
+                                                  ->  Sort  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                                        Sort Key: n_8.id
+                                                        Sort Method: quicksort  Memory: 25kB
+                                                        Buffers: shared hit=3312
+                                                        ->  Result  (cost=0.00..62.90 rows=1 width=8) (actual time=0.000..0.002 rows=0 loops=937)
+                                                              One-Time Filter: ((upper((regexp_match(btrim(COALESCE(NULLIF((b_7.value ->> 'block_code'::text), ''::text), (b_7.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1])) IS NOT NULL)
+                                                              Buffers: shared hit=3312
+                                                              ->  Seq Scan on asset_nodes n_8  (cost=0.00..62.90 rows=1 width=8) (actual time=0.002..0.028 rows=1 loops=69)
+                                                                    Filter: (((meta ->> 's09_cum'::text) = (upper((regexp_match(btrim(COALESCE(NULLIF((b_7.value ->> 'block_code'::text), ''::text), (b_7.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1]))) AND ((meta ->> 's09_sector_id'::text) = (NULLIF(btrim((b_7.value ->> 'sector_uuid'::text)), ''::text))))
+                                                                    Rows Removed by Filter: 744
+                                                                    Buffers: shared hit=3312
+                              CTE gom
+                                ->  GroupAggregate  (cost=11964.63..11967.75 rows=78 width=91) (actual time=418.086..429.795 rows=5467 loops=1)
+                                      Group Key: sale_offer_records_4.offer_id
+                                      Buffers: shared hit=858555 read=2
+                                      ->  Sort  (cost=11964.63..11964.83 rows=78 width=76) (actual time=418.040..419.760 rows=69577 loops=1)
+                                            Sort Key: sale_offer_records_4.offer_id, p_3.post_id
+                                            Sort Method: quicksort  Memory: 11831kB
+                                            Buffers: shared hit=858555 read=2
+                                            ->  Nested Loop Left Join  (cost=1.27..11962.18 rows=78 width=76) (actual time=9.711..392.478 rows=69577 loops=1)
+                                                  Join Filter: (f_3.field = 'universal_property_id'::text)
+                                                  Filter: ((f_3.field <> 'universal_property_id'::text) OR (b_8.status = 'active'::text))
+                                                  Buffers: shared hit=858555 read=2
+                                                  ->  Nested Loop  (cost=0.99..11933.38 rows=78 width=76) (actual time=9.702..352.516 rows=69577 loops=1)
+                                                        Buffers: shared hit=666660 read=2
+                                                        ->  Nested Loop  (cost=0.42..11620.52 rows=11943 width=55) (actual time=9.662..39.194 rows=144238 loops=1)
+                                                              Buffers: shared hit=14919 read=2
+                                                              ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_4  (cost=0.42..11381.66 rows=11943 width=49) (actual time=9.652..17.796 rows=11220 loops=1)
+                                                                    Index Cond: (source = 'S03'::text)
+                                                                    Filter: (retired_at IS NULL)
+                                                                    Rows Removed by Filter: 671
+                                                                    Buffers: shared hit=11866 read=2
+                                                              ->  Function Scan on unnest p_3  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=13 loops=11220)
+                                                                    Buffers: shared hit=3053
+                                                        ->  Memoize  (cost=0.57..7.16 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                              Cache Key: ('S03:'::text || p_3.post_id)
+                                                              Cache Mode: logical
+                                                              Hits: 0  Misses: 144238  Evictions: 0  Overflows: 0  Memory Usage: 23297kB
+                                                              Buffers: shared hit=651741
+                                                              ->  Index Scan using field_assertions_subject_idx on field_assertions f_3  (cost=0.56..7.15 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                                    Index Cond: ((subject_key = ('S03:'::text || p_3.post_id)) AND (field = ANY ('{universal_property_id,subzone_node_id}'::text[])))
+                                                                    Filter: (rule_id = ANY ('{ghep-toa-cot,ghep-toa-cot-chuan,ghep-toa-chu-model,ghep-toa-model}'::text[]))
+                                                                    Rows Removed by Filter: 0
+                                                                    Buffers: shared hit=651741
+                                                  ->  Index Scan using buildings_upi_key on buildings b_8  (cost=0.28..0.35 rows=1 width=64) (actual time=0.000..0.000 rows=1 loops=69577)
+                                                        Index Cond: (upi = f_3.value)
+                                                        Buffers: shared hit=191895
+                              ->  Hash Right Join  (cost=77.57..84.85 rows=78 width=159) (actual time=469.556..470.044 rows=5467 loops=1)
+                                    Hash Cond: (c_3.node_id = v_1.region_node_id)
+                                    Buffers: shared hit=932751 read=2
+                                    ->  CTE Scan on chuoi c_3  (cost=0.00..4.00 rows=200 width=40) (actual time=0.426..0.469 rows=745 loops=1)
+                                          Buffers: shared hit=96
+                                    ->  Hash  (cost=76.60..76.60 rows=78 width=135) (actual time=469.105..469.108 rows=5467 loops=1)
+                                          Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 849kB
+                                          Buffers: shared hit=932655 read=2
+                                          ->  Hash Right Join  (cost=53.56..76.60 rows=78 width=135) (actual time=463.110..468.756 rows=5467 loops=1)
+                                                Hash Cond: (v_1.building_key = b_9.building_key)
+                                                Buffers: shared hit=932655 read=2
+                                                ->  CTE Scan on toa_vung v_1  (cost=0.00..18.74 rows=937 width=40) (actual time=31.304..36.562 rows=937 loops=1)
+                                                      Buffers: shared hit=74064
+                                                ->  Hash  (cost=52.59..52.59 rows=78 width=127) (actual time=431.796..431.798 rows=5467 loops=1)
+                                                      Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 817kB
+                                                      Buffers: shared hit=858591 read=2
+                                                      ->  Hash Right Join  (cost=2.54..52.59 rows=78 width=127) (actual time=430.948..431.427 rows=5467 loops=1)
+                                                            Hash Cond: (b_9.upi = g_3.upis[1])
+                                                            Join Filter: (cardinality(g_3.upis) = 1)
+                                                            Rows Removed by Join Filter: 22
+                                                            Buffers: shared hit=858591 read=2
+                                                            ->  Seq Scan on buildings b_9  (cost=0.00..45.37 rows=937 width=88) (actual time=0.010..0.066 rows=937 loops=1)
+                                                                  Buffers: shared hit=36
+                                                            ->  Hash  (cost=1.56..1.56 rows=78 width=96) (actual time=430.912..430.912 rows=5467 loops=1)
+                                                                  Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 704kB
+                                                                  Buffers: shared hit=858555 read=2
+                                                                  ->  CTE Scan on gom g_3  (cost=0.00..1.56 rows=78 width=96) (actual time=418.096..430.424 rows=5467 loops=1)
+                                                                        Buffers: shared hit=858555 read=2
+                              ->  Hash  (cost=54.97..54.97 rows=4 width=40) (actual time=1.945..1.948 rows=1729 loops=1)
+                                    Buckets: 2048 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 123kB
+                                    ->  Subquery Scan on s_1  (cost=54.91..54.97 rows=4 width=40) (actual time=1.633..1.855 rows=1729 loops=1)
+                                          ->  Unique  (cost=54.91..54.93 rows=4 width=44) (actual time=1.630..1.777 rows=1729 loops=1)
+                                                ->  Sort  (cost=54.91..54.92 rows=4 width=44) (actual time=1.630..1.670 rows=1729 loops=1)
+                                                      Sort Key: g_4.offer_id, (cardinality(c_4.ds)) DESC, c_4.node_id
+                                                      Sort Method: quicksort  Memory: 143kB
+                                                      ->  Hash Join  (cost=6.50..54.87 rows=4 width=44) (actual time=0.143..1.529 rows=1729 loops=1)
+                                                            Hash Cond: (u_1.id = c_4.node_id)
+                                                            Join Filter: (g_4.vungs <@ c_4.ds)
+                                                            Rows Removed by Join Filter: 46
+                                                            ->  Nested Loop  (cost=0.00..17.16 rows=780 width=72) (actual time=0.009..1.202 rows=1775 loops=1)
+                                                                  ->  CTE Scan on gom g_4  (cost=0.00..1.56 rows=78 width=64) (actual time=0.001..0.208 rows=5467 loops=1)
+                                                                  ->  Function Scan on unnest u_1  (cost=0.00..0.10 rows=10 width=8) (actual time=0.000..0.000 rows=0 loops=5467)
+                                                            ->  Hash  (cost=4.00..4.00 rows=200 width=40) (actual time=0.124..0.124 rows=745 loops=1)
+                                                                  Buckets: 1024  Batches: 1  Memory Usage: 60kB
+                                                                  ->  CTE Scan on chuoi c_4  (cost=0.00..4.00 rows=200 width=40) (actual time=0.000..0.096 rows=745 loops=1)
+                ->  CTE Scan on toa t_6  (cost=0.00..0.02 rows=1 width=32) (actual time=471.513..472.828 rows=3698 loops=1)
+                      Buffers: shared hit=932751 read=2
+                ->  GroupAggregate  (cost=11.24..11.30 rows=1 width=129) (actual time=0.038..2.278 rows=609 loops=3698)
+                      Group Key: t_7.offer_id
+                      Buffers: shared hit=290720 read=1421
+                      ->  Sort  (cost=11.24..11.24 rows=1 width=171) (actual time=0.035..0.314 rows=11569 loops=3698)
+                            Sort Key: t_7.offer_id, s_2.stack_key
+                            Sort Method: quicksort  Memory: 3207kB
+                            Buffers: shared hit=290720 read=1421
+                            ->  Nested Loop  (cost=1.26..11.23 rows=1 width=171) (actual time=6.227..127.297 rows=12843 loops=1)
+                                  Buffers: shared hit=290720 read=1421
+                                  ->  Nested Loop  (cost=0.98..9.07 rows=1 width=109) (actual time=6.208..119.036 rows=12843 loops=1)
+                                        Buffers: shared hit=252227 read=1385
+                                        ->  Nested Loop  (cost=0.42..4.48 rows=1 width=96) (actual time=0.026..20.814 rows=56245 loops=1)
+                                              Buffers: shared hit=14940 read=849
+                                              ->  Nested Loop  (cost=0.42..4.46 rows=1 width=90) (actual time=0.022..12.575 rows=3698 loops=1)
+                                                    Buffers: shared hit=13943 read=849
+                                                    ->  CTE Scan on toa t_7  (cost=0.00..0.02 rows=1 width=64) (actual time=0.000..2.122 rows=3698 loops=1)
+                                                    ->  Index Scan using sale_offers_pkey on sale_offer_records sale_offer_records_5  (cost=0.42..4.44 rows=1 width=49) (actual time=0.003..0.003 rows=1 loops=3698)
+                                                          Index Cond: (offer_id = t_7.offer_id)
+                                                          Filter: (retired_at IS NULL)
+                                                          Buffers: shared hit=13943 read=849
+                                              ->  Function Scan on unnest p_4  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=15 loops=3698)
+                                                    Buffers: shared hit=997
+                                        ->  Index Scan using field_assertions_subject_idx on field_assertions f_4  (cost=0.56..4.58 rows=1 width=70) (actual time=0.002..0.002 rows=0 loops=56245)
+                                              Index Cond: ((subject_key = ('S03:'::text || p_4.post_id)) AND (field = 'universal_property_sub_id'::text))
+                                              Filter: (rule_id = ANY ('{ghep-can-truc,ghep-can-ma,ghep-can-truc-tang}'::text[]))
+                                              Buffers: shared hit=237287 read=536
+                                  ->  Index Scan using stacks_pkey on stacks s_2  (cost=0.28..2.16 rows=1 width=62) (actual time=0.001..0.001 rows=1 loops=12843)
+                                        Index Cond: (stack_key = split_part(f_4.value, ':'::text, 1))
+                                        Filter: (status = 'active'::text)
+                                        Buffers: shared hit=38493 read=36
+                SubPlan 22
+                  ->  Index Scan using units_pkey on units u_2  (cost=0.42..4.44 rows=1 width=31) (actual time=0.017..0.017 rows=1 loops=66)
+                        Index Cond: (unit_key = ((array_agg(DISTINCT CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_4.value, ':'::text, 2) <> '*'::text) THEN (f_4.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL))))[1])
+                        Filter: (status = 'active'::text)
+                        Buffers: shared hit=172 read=92
+                SubPlan 23
+                  ->  Aggregate  (cost=7.70..7.71 rows=1 width=32) (never executed)
+                        Filter: (count(*) = 1)
+                        ->  Index Scan using units_stack_idx on units u_3  (cost=0.29..7.69 rows=1 width=31) (never executed)
+                              Index Cond: (stack_key = ((array_agg(DISTINCT s_2.stack_key)))[1])
+                              Filter: ((status = 'active'::text) AND (regexp_replace(floor, '^0+(?=[0-9])'::text, ''::text) = ((array_agg(DISTINCT NULLIF(split_part(f_4.value, ':'::text, 2), '*'::text)) FILTER (WHERE (NULLIF(split_part(f_4.value, ':'::text, 2), '*'::text) IS NOT NULL))))[1]))
+  CTE truc_link
+    ->  Subquery Scan on offer_unit_1  (cost=95866.38..95878.67 rows=1 width=32) (actual time=857.714..8805.402 rows=670 loops=1)
+          Buffers: shared hit=1225158
+          ->  Nested Loop Left Join  (cost=95866.38..95878.66 rows=1 width=224) (actual time=857.712..8805.264 rows=670 loops=1)
+                Join Filter: (t_10.offer_id = t_11.offer_id)
+                Rows Removed by Join Filter: 2252875
+                Filter: ((CASE WHEN (((array_agg(DISTINCT s_4.stack_key)) IS NOT NULL) AND ((NOT (bool_and((s_4.building_key = t_11.building_key)))) OR (cardinality((array_agg(DISTINCT s_4.stack_key))) > 1))) THEN 'xung_dot'::text ELSE 'gan'::text END = 'gan'::text) AND (CASE WHEN (((array_agg(DISTINCT s_4.stack_key)) IS NULL) OR (NOT (bool_and((s_4.building_key = t_11.building_key)))) OR (cardinality((array_agg(DISTINCT s_4.stack_key))) > 1)) THEN 'toa'::text WHEN (CASE WHEN ((t_11.offer_id IS NOT NULL) AND (bool_and((s_4.building_key = t_11.building_key))) AND (cardinality((array_agg(DISTINCT s_4.stack_key))) = 1) AND (cardinality((array_agg(DISTINCT NULLIF(split_part(f_6.value, ':'::text, 2), '*'::text)) FILTER (WHERE (NULLIF(split_part(f_6.value, ':'::text, 2), '*'::text) IS NOT NULL)))) = 1)) THEN CASE WHEN (cardinality((array_agg(DISTINCT CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL)))) > 1) THEN NULL::text WHEN (cardinality((array_agg(DISTINCT CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL)))) = 1) THEN (SubPlan 30) ELSE (SubPlan 31) END ELSE NULL::text END IS NOT NULL) THEN 'can'::text ELSE 'truc'::text END = ANY ('{truc,can}'::text[])))
+                Rows Removed by Filter: 3028
+                Buffers: shared hit=1225158
+                CTE toa
+                  ->  Subquery Scan on offer_building_2  (cost=95847.60..95855.14 rows=1 width=64) (actual time=480.756..482.322 rows=3698 loops=1)
+                        Buffers: shared hit=932753
+                        ->  Hash Left Join  (cost=95847.60..95855.13 rows=1 width=172) (actual time=480.755..482.131 rows=3698 loops=1)
+                              Hash Cond: (g_5.offer_id = s_3.offer_id)
+                              Filter: ((CASE WHEN (COALESCE(((cardinality(g_5.upis) = 1) AND ((g_5.vungs IS NULL) OR COALESCE((g_5.vungs <@ c_5.ds), false))), false) OR ((g_5.upis IS NULL) AND (s_3.node_id IS NOT NULL))) THEN 'gan'::text ELSE 'xung_dot'::text END = 'gan'::text) AND (CASE WHEN COALESCE(((cardinality(g_5.upis) = 1) AND ((g_5.vungs IS NULL) OR COALESCE((g_5.vungs <@ c_5.ds), false))), false) THEN 'toa'::text WHEN ((g_5.upis IS NULL) AND (s_3.node_id IS NOT NULL)) THEN 'vung'::text ELSE NULL::text END = 'toa'::text))
+                              Rows Removed by Filter: 1769
+                              Buffers: shared hit=932753
+                              CTE to_tien
+                                ->  Recursive Union  (cost=0.00..2762.66 rows=25575 width=28) (actual time=0.009..0.240 rows=852 loops=1)
+                                      Buffers: shared hit=96
+                                      ->  Seq Scan on asset_nodes asset_nodes_3  (cost=0.00..55.45 rows=745 width=28) (actual time=0.009..0.046 rows=745 loops=1)
+                                            Buffers: shared hit=48
+                                      ->  Hash Join  (cost=64.76..245.15 rows=2483 width=28) (actual time=0.023..0.036 rows=27 loops=4)
+                                            Hash Cond: (t_8.parent_id = n_9.id)
+                                            Buffers: shared hit=48
+                                            ->  WorkTable Scan on to_tien t_8  (cost=0.00..167.62 rows=2483 width=20) (actual time=0.001..0.008 rows=213 loops=4)
+                                                  Filter: (sau < 16)
+                                            ->  Hash  (cost=55.45..55.45 rows=745 width=16) (actual time=0.070..0.070 rows=745 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 38kB
+                                                  Buffers: shared hit=48
+                                                  ->  Seq Scan on asset_nodes n_9  (cost=0.00..55.45 rows=745 width=16) (actual time=0.002..0.035 rows=745 loops=1)
+                                                        Buffers: shared hit=48
+                              CTE chuoi
+                                ->  HashAggregate  (cost=639.38..641.88 rows=200 width=40) (actual time=0.408..0.457 rows=745 loops=1)
+                                      Group Key: to_tien_2.node_id
+                                      Batches: 1  Memory Usage: 313kB
+                                      Buffers: shared hit=96
+                                      ->  CTE Scan on to_tien to_tien_2  (cost=0.00..511.50 rows=25575 width=16) (actual time=0.010..0.312 rows=852 loops=1)
+                                            Buffers: shared hit=96
+                              CTE toa_vung
+                                ->  Subquery Scan on v_toa_nut_vung_2  (cost=10778.28..80342.72 rows=937 width=39) (actual time=31.414..36.305 rows=937 loops=1)
+                                      Buffers: shared hit=74064
+                                      ->  Nested Loop Left Join  (cost=10778.28..80333.35 rows=937 width=79) (actual time=31.412..36.259 rows=937 loops=1)
+                                            Buffers: shared hit=74064
+                                            ->  Nested Loop Left Join  (cost=10715.37..21372.62 rows=937 width=119) (actual time=31.401..33.953 rows=937 loops=1)
+                                                  Buffers: shared hit=70752
+                                                  ->  Nested Loop Left Join  (cost=10715.09..10857.20 rows=937 width=111) (actual time=31.396..33.006 rows=937 loops=1)
+                                                        Buffers: shared hit=69016
+                                                        ->  Merge Left Join  (cost=10714.81..10792.18 rows=937 width=135) (actual time=31.387..31.826 rows=937 loops=1)
+                                                              Merge Cond: (b_10.building_key = a_6.object_key)
+                                                              Buffers: shared hit=67395
+                                                              ->  Merge Left Join  (cost=4903.14..4978.10 rows=937 width=103) (actual time=5.449..5.631 rows=937 loops=1)
+                                                                    Merge Cond: (b_10.building_key = a_5.object_key)
+                                                                    Buffers: shared hit=2098
+                                                                    ->  Index Scan using buildings_pkey on buildings b_10  (cost=0.28..67.34 rows=937 width=39) (actual time=0.004..0.084 rows=937 loops=1)
+                                                                          Buffers: shared hit=44
+                                                                    ->  Unique  (cost=4902.86..4903.87 rows=202 width=95) (actual time=5.432..5.458 rows=175 loops=1)
+                                                                          Buffers: shared hit=2054
+                                                                          ->  Sort  (cost=4902.86..4903.37 rows=202 width=95) (actual time=5.431..5.442 rows=176 loops=1)
+                                                                                Sort Key: a_5.object_key, ((NULLIF(btrim((b_11.value ->> 'sector_uuid'::text)), ''::text) IS NULL)), (NULLIF(btrim((b_11.value ->> 'sector_uuid'::text)), ''::text))
+                                                                                Sort Method: quicksort  Memory: 40kB
+                                                                                Buffers: shared hit=2054
+                                                                                ->  Merge Join  (cost=3283.27..4895.13 rows=202 width=95) (actual time=5.010..5.400 rows=176 loops=1)
+                                                                                      Merge Cond: ((((stg_s09_item_2.project_id || '/'::text) || (b_11.value ->> 'id'::text))) = a_5.value)
+                                                                                      Buffers: shared hit=2054
+                                                                                      ->  Sort  (cost=3282.85..3368.10 rows=34100 width=69) (actual time=4.922..4.955 rows=1416 loops=1)
+                                                                                            Sort Key: (((stg_s09_item_2.project_id || '/'::text) || (b_11.value ->> 'id'::text)))
+                                                                                            Sort Method: quicksort  Memory: 598kB
+                                                                                            Buffers: shared hit=1180
+                                                                                            ->  Nested Loop  (cost=28.43..715.55 rows=34100 width=69) (actual time=3.924..4.541 rows=1665 loops=1)
+                                                                                                  Buffers: shared hit=1180
+                                                                                                  ->  Unique  (cost=28.42..30.13 rows=341 width=145) (actual time=3.907..4.092 rows=344 loops=1)
+                                                                                                        Buffers: shared hit=1180
+                                                                                                        ->  Sort  (cost=28.42..29.27 rows=342 width=145) (actual time=3.905..3.918 rows=344 loops=1)
+                                                                                                              Sort Key: stg_s09_item_2.project_id, stg_s09_item_2.fetched_at DESC NULLS LAST, stg_s09_item_2.snapshot_id DESC
+                                                                                                              Sort Method: quicksort  Memory: 4497kB
+                                                                                                              Buffers: shared hit=1180
+                                                                                                              ->  Seq Scan on stg_s09_item stg_s09_item_2  (cost=0.00..14.02 rows=342 width=145) (actual time=0.036..3.201 rows=344 loops=1)
+                                                                                                                    Filter: (detail_ok AND (project_id IS NOT NULL) AND (kind = 'du-an'::text))
+                                                                                                                    Rows Removed by Filter: 1
+                                                                                                                    Buffers: shared hit=1180
+                                                                                                  ->  Function Scan on jsonb_array_elements b_11  (cost=0.01..1.01 rows=100 width=32) (actual time=0.001..0.001 rows=5 loops=344)
+                                                                                      ->  Index Scan using registry_aliases_ma_nguon_uq on registry_aliases a_5  (cost=0.42..1167.90 rows=1005 width=51) (actual time=0.007..0.162 rows=1116 loops=1)
+                                                                                            Index Cond: (source = 'S09'::text)
+                                                                                            Buffers: shared hit=874
+                                                              ->  GroupAggregate  (cost=5811.67..5811.72 rows=1 width=62) (actual time=25.932..26.118 rows=218 loops=1)
+                                                                    Group Key: a_6.object_key
+                                                                    Filter: (count(DISTINCT (((t_9.du_an || '/'::text) || t_9.khu_id))) = 1)
+                                                                    Buffers: shared hit=65297
+                                                                    ->  Sort  (cost=5811.67..5811.67 rows=1 width=70) (actual time=25.900..25.912 rows=218 loops=1)
+                                                                          Sort Key: a_6.object_key, (((t_9.du_an || '/'::text) || t_9.khu_id))
+                                                                          Sort Method: quicksort  Memory: 52kB
+                                                                          Buffers: shared hit=65297
+                                                                          ->  Nested Loop  (cost=1511.97..5811.66 rows=1 width=70) (actual time=6.638..25.855 rows=218 loops=1)
+                                                                                Join Filter: (t_9.toa_id = split_part(a_6.value, '/'::text, 2))
+                                                                                Rows Removed by Join Filter: 14256
+                                                                                Buffers: shared hit=65297
+                                                                                ->  Nested Loop  (cost=1511.70..5808.85 rows=3 width=137) (actual time=6.603..9.135 rows=3809 loops=1)
+                                                                                      Join Filter: (k_2.du_an = split_part(a_6.value, '/'::text, 1))
+                                                                                      Rows Removed by Join Filter: 33251
+                                                                                      Buffers: shared hit=2715
+                                                                                      ->  Index Only Scan using stg_s16_khu_pkey on stg_s16_khu k_2  (cost=0.27..19.13 rows=170 width=86) (actual time=0.005..0.044 rows=170 loops=1)
+                                                                                            Heap Fetches: 170
+                                                                                            Buffers: shared hit=25
+                                                                                      ->  Materialize  (cost=1511.43..5780.80 rows=3 width=51) (actual time=0.014..0.042 rows=218 loops=170)
+                                                                                            Buffers: shared hit=2690
+                                                                                            ->  Bitmap Heap Scan on registry_aliases a_6  (cost=1511.43..5780.79 rows=3 width=51) (actual time=2.388..6.391 rows=218 loops=1)
+                                                                                                  Recheck Cond: ((source = 'S16'::text) AND (retired_at IS NULL) AND (kind = 'ma_nguon'::text))
+                                                                                                  Filter: ((object_key ~~ 'bld\_%'::text) AND (value ~ '^[^/]+/[^/]+$'::text))
+                                                                                                  Rows Removed by Filter: 114382
+                                                                                                  Heap Blocks: exact=1744
+                                                                                                  Buffers: shared hit=2690
+                                                                                                  ->  Bitmap Index Scan on registry_aliases_ma_nguon_uq  (cost=0.00..1511.43 rows=62268 width=0) (actual time=2.282..2.282 rows=114600 loops=1)
+                                                                                                        Index Cond: (source = 'S16'::text)
+                                                                                                        Buffers: shared hit=946
+                                                                                ->  Index Scan using stg_s16_toa_pkey on stg_s16_toa t_9  (cost=0.28..0.92 rows=1 width=104) (actual time=0.003..0.004 rows=4 loops=3809)
+                                                                                      Index Cond: ((snapshot_id = k_2.snapshot_id) AND (du_an = k_2.du_an))
+                                                                                      Filter: (k_2.khu_id = khu_id)
+                                                                                      Rows Removed by Filter: 42
+                                                                                      Buffers: shared hit=62582
+                                                        ->  Memoize  (cost=0.29..20.82 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                              Cache Key: ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_9.du_an)) || '|'::text) || min(t_9.khu_id)), 'UTF8'::name)), 'hex'::text), 16))
+                                                              Cache Mode: binary
+                                                              Hits: 882  Misses: 55  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                                                              Buffers: shared hit=1621
+                                                              ->  Limit  (cost=0.28..20.81 rows=1 width=8) (actual time=0.019..0.019 rows=1 loops=55)
+                                                                    Buffers: shared hit=1621
+                                                                    ->  Result  (cost=0.28..82.42 rows=4 width=8) (actual time=0.019..0.019 rows=1 loops=55)
+                                                                          One-Time Filter: (("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_9.du_an)) || '|'::text) || min(t_9.khu_id)), 'UTF8'::name)), 'hex'::text), 16)) IS NOT NULL)
+                                                                          Buffers: shared hit=1621
+                                                                          ->  Index Scan using asset_nodes_pkey on asset_nodes n_10  (cost=0.28..82.42 rows=4 width=8) (actual time=0.019..0.019 rows=1 loops=54)
+                                                                                Filter: (((meta -> 's16_khu_ids'::text) ? ("left"(encode(sha256(convert_to(((('S16|khu|'::text || min(t_9.du_an)) || '|'::text) || min(t_9.khu_id)), 'UTF8'::name)), 'hex'::text), 16))) AND (NOT COALESCE(((meta ->> 'nghi'::text))::boolean, false)))
+                                                                                Rows Removed by Filter: 289
+                                                                                Buffers: shared hit=1621
+                                                  ->  Limit  (cost=0.28..11.21 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                        Buffers: shared hit=1736
+                                                        ->  Result  (cost=0.28..76.84 rows=7 width=8) (actual time=0.001..0.001 rows=0 loops=937)
+                                                              One-Time Filter: ((NULLIF(btrim((b_11.value ->> 'sector_uuid'::text)), ''::text)) IS NOT NULL)
+                                                              Buffers: shared hit=1736
+                                                              ->  Index Scan using asset_nodes_pkey on asset_nodes n_11  (cost=0.28..76.84 rows=7 width=8) (actual time=0.004..0.004 rows=1 loops=174)
+                                                                    Filter: ((meta -> 's09_sector_ids'::text) ? (NULLIF(btrim((b_11.value ->> 'sector_uuid'::text)), ''::text)))
+                                                                    Rows Removed by Filter: 33
+                                                                    Buffers: shared hit=1736
+                                            ->  Limit  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                                  Buffers: shared hit=3312
+                                                  ->  Sort  (cost=62.91..62.91 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=937)
+                                                        Sort Key: n_12.id
+                                                        Sort Method: quicksort  Memory: 25kB
+                                                        Buffers: shared hit=3312
+                                                        ->  Result  (cost=0.00..62.90 rows=1 width=8) (actual time=0.000..0.002 rows=0 loops=937)
+                                                              One-Time Filter: ((upper((regexp_match(btrim(COALESCE(NULLIF((b_11.value ->> 'block_code'::text), ''::text), (b_11.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1])) IS NOT NULL)
+                                                              Buffers: shared hit=3312
+                                                              ->  Seq Scan on asset_nodes n_12  (cost=0.00..62.90 rows=1 width=8) (actual time=0.002..0.028 rows=1 loops=69)
+                                                                    Filter: (((meta ->> 's09_cum'::text) = (upper((regexp_match(btrim(COALESCE(NULLIF((b_11.value ->> 'block_code'::text), ''::text), (b_11.value ->> 'block_name'::text))), '^([A-Za-z]+[0-9]+)\.[0-9]+$'::text))[1]))) AND ((meta ->> 's09_sector_id'::text) = (NULLIF(btrim((b_11.value ->> 'sector_uuid'::text)), ''::text))))
+                                                                    Rows Removed by Filter: 744
+                                                                    Buffers: shared hit=3312
+                              CTE gom
+                                ->  GroupAggregate  (cost=11964.63..11967.75 rows=78 width=91) (actual time=428.259..439.341 rows=5467 loops=1)
+                                      Group Key: sale_offer_records_6.offer_id
+                                      Buffers: shared hit=858557
+                                      ->  Sort  (cost=11964.63..11964.83 rows=78 width=76) (actual time=428.216..429.951 rows=69577 loops=1)
+                                            Sort Key: sale_offer_records_6.offer_id, p_5.post_id
+                                            Sort Method: quicksort  Memory: 11831kB
+                                            Buffers: shared hit=858557
+                                            ->  Nested Loop Left Join  (cost=1.27..11962.18 rows=78 width=76) (actual time=10.020..401.983 rows=69577 loops=1)
+                                                  Join Filter: (f_5.field = 'universal_property_id'::text)
+                                                  Filter: ((f_5.field <> 'universal_property_id'::text) OR (b_12.status = 'active'::text))
+                                                  Buffers: shared hit=858557
+                                                  ->  Nested Loop  (cost=0.99..11933.38 rows=78 width=76) (actual time=10.010..361.939 rows=69577 loops=1)
+                                                        Buffers: shared hit=666662
+                                                        ->  Nested Loop  (cost=0.42..11620.52 rows=11943 width=55) (actual time=9.966..39.716 rows=144238 loops=1)
+                                                              Buffers: shared hit=14921
+                                                              ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_6  (cost=0.42..11381.66 rows=11943 width=49) (actual time=9.955..18.087 rows=11220 loops=1)
+                                                                    Index Cond: (source = 'S03'::text)
+                                                                    Filter: (retired_at IS NULL)
+                                                                    Rows Removed by Filter: 671
+                                                                    Buffers: shared hit=11868
+                                                              ->  Function Scan on unnest p_5  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=13 loops=11220)
+                                                                    Buffers: shared hit=3053
+                                                        ->  Memoize  (cost=0.57..7.16 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                              Cache Key: ('S03:'::text || p_5.post_id)
+                                                              Cache Mode: logical
+                                                              Hits: 0  Misses: 144238  Evictions: 0  Overflows: 0  Memory Usage: 23297kB
+                                                              Buffers: shared hit=651741
+                                                              ->  Index Scan using field_assertions_subject_idx on field_assertions f_5  (cost=0.56..7.15 rows=1 width=46) (actual time=0.002..0.002 rows=0 loops=144238)
+                                                                    Index Cond: ((subject_key = ('S03:'::text || p_5.post_id)) AND (field = ANY ('{universal_property_id,subzone_node_id}'::text[])))
+                                                                    Filter: (rule_id = ANY ('{ghep-toa-cot,ghep-toa-cot-chuan,ghep-toa-chu-model,ghep-toa-model}'::text[]))
+                                                                    Rows Removed by Filter: 0
+                                                                    Buffers: shared hit=651741
+                                                  ->  Index Scan using buildings_upi_key on buildings b_12  (cost=0.28..0.35 rows=1 width=64) (actual time=0.000..0.000 rows=1 loops=69577)
+                                                        Index Cond: (upi = f_5.value)
+                                                        Buffers: shared hit=191895
+                              ->  Hash Right Join  (cost=77.57..84.85 rows=78 width=159) (actual time=478.796..479.248 rows=5467 loops=1)
+                                    Hash Cond: (c_5.node_id = v_2.region_node_id)
+                                    Buffers: shared hit=932753
+                                    ->  CTE Scan on chuoi c_5  (cost=0.00..4.00 rows=200 width=40) (actual time=0.409..0.458 rows=745 loops=1)
+                                          Buffers: shared hit=96
+                                    ->  Hash  (cost=76.60..76.60 rows=78 width=135) (actual time=478.368..478.371 rows=5467 loops=1)
+                                          Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 849kB
+                                          Buffers: shared hit=932657
+                                          ->  Hash Right Join  (cost=53.56..76.60 rows=78 width=135) (actual time=472.700..478.023 rows=5467 loops=1)
+                                                Hash Cond: (v_2.building_key = b_13.building_key)
+                                                Buffers: shared hit=932657
+                                                ->  CTE Scan on toa_vung v_2  (cost=0.00..18.74 rows=937 width=40) (actual time=31.416..36.385 rows=937 loops=1)
+                                                      Buffers: shared hit=74064
+                                                ->  Hash  (cost=52.59..52.59 rows=78 width=127) (actual time=441.274..441.276 rows=5467 loops=1)
+                                                      Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 817kB
+                                                      Buffers: shared hit=858593
+                                                      ->  Hash Right Join  (cost=2.54..52.59 rows=78 width=127) (actual time=440.481..440.939 rows=5467 loops=1)
+                                                            Hash Cond: (b_13.upi = g_5.upis[1])
+                                                            Join Filter: (cardinality(g_5.upis) = 1)
+                                                            Rows Removed by Join Filter: 22
+                                                            Buffers: shared hit=858593
+                                                            ->  Seq Scan on buildings b_13  (cost=0.00..45.37 rows=937 width=88) (actual time=0.011..0.063 rows=937 loops=1)
+                                                                  Buffers: shared hit=36
+                                                            ->  Hash  (cost=1.56..1.56 rows=78 width=96) (actual time=440.446..440.447 rows=5467 loops=1)
+                                                                  Buckets: 8192 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 704kB
+                                                                  Buffers: shared hit=858557
+                                                                  ->  CTE Scan on gom g_5  (cost=0.00..1.56 rows=78 width=96) (actual time=428.265..439.955 rows=5467 loops=1)
+                                                                        Buffers: shared hit=858557
+                              ->  Hash  (cost=54.97..54.97 rows=4 width=40) (actual time=1.950..1.953 rows=1729 loops=1)
+                                    Buckets: 2048 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 123kB
+                                    ->  Subquery Scan on s_3  (cost=54.91..54.97 rows=4 width=40) (actual time=1.637..1.858 rows=1729 loops=1)
+                                          ->  Unique  (cost=54.91..54.93 rows=4 width=44) (actual time=1.634..1.780 rows=1729 loops=1)
+                                                ->  Sort  (cost=54.91..54.92 rows=4 width=44) (actual time=1.634..1.674 rows=1729 loops=1)
+                                                      Sort Key: g_6.offer_id, (cardinality(c_6.ds)) DESC, c_6.node_id
+                                                      Sort Method: quicksort  Memory: 143kB
+                                                      ->  Hash Join  (cost=6.50..54.87 rows=4 width=44) (actual time=0.149..1.536 rows=1729 loops=1)
+                                                            Hash Cond: (u_4.id = c_6.node_id)
+                                                            Join Filter: (g_6.vungs <@ c_6.ds)
+                                                            Rows Removed by Join Filter: 46
+                                                            ->  Nested Loop  (cost=0.00..17.16 rows=780 width=72) (actual time=0.008..1.200 rows=1775 loops=1)
+                                                                  ->  CTE Scan on gom g_6  (cost=0.00..1.56 rows=78 width=64) (actual time=0.001..0.204 rows=5467 loops=1)
+                                                                  ->  Function Scan on unnest u_4  (cost=0.00..0.10 rows=10 width=8) (actual time=0.000..0.000 rows=0 loops=5467)
+                                                            ->  Hash  (cost=4.00..4.00 rows=200 width=40) (actual time=0.128..0.129 rows=745 loops=1)
+                                                                  Buckets: 1024  Batches: 1  Memory Usage: 60kB
+                                                                  ->  CTE Scan on chuoi c_6  (cost=0.00..4.00 rows=200 width=40) (actual time=0.000..0.099 rows=745 loops=1)
+                ->  CTE Scan on toa t_10  (cost=0.00..0.02 rows=1 width=32) (actual time=480.757..481.934 rows=3698 loops=1)
+                      Buffers: shared hit=932753
+                ->  GroupAggregate  (cost=11.24..11.30 rows=1 width=129) (actual time=0.035..2.230 rows=609 loops=3698)
+                      Group Key: t_11.offer_id
+                      Buffers: shared hit=292141
+                      ->  Sort  (cost=11.24..11.24 rows=1 width=171) (actual time=0.032..0.309 rows=11569 loops=3698)
+                            Sort Key: t_11.offer_id, s_4.stack_key
+                            Sort Method: quicksort  Memory: 3207kB
+                            Buffers: shared hit=292141
+                            ->  Nested Loop  (cost=1.26..11.23 rows=1 width=171) (actual time=5.827..116.878 rows=12843 loops=1)
+                                  Buffers: shared hit=292141
+                                  ->  Nested Loop  (cost=0.98..9.07 rows=1 width=109) (actual time=5.817..108.794 rows=12843 loops=1)
+                                        Buffers: shared hit=253612
+                                        ->  Nested Loop  (cost=0.42..4.48 rows=1 width=96) (actual time=0.016..18.185 rows=56245 loops=1)
+                                              Buffers: shared hit=15789
+                                              ->  Nested Loop  (cost=0.42..4.46 rows=1 width=90) (actual time=0.013..10.510 rows=3698 loops=1)
+                                                    Buffers: shared hit=14792
+                                                    ->  CTE Scan on toa t_11  (cost=0.00..0.02 rows=1 width=64) (actual time=0.000..1.956 rows=3698 loops=1)
+                                                    ->  Index Scan using sale_offers_pkey on sale_offer_records sale_offer_records_7  (cost=0.42..4.44 rows=1 width=49) (actual time=0.002..0.002 rows=1 loops=3698)
+                                                          Index Cond: (offer_id = t_11.offer_id)
+                                                          Filter: (retired_at IS NULL)
+                                                          Buffers: shared hit=14792
+                                              ->  Function Scan on unnest p_6  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=15 loops=3698)
+                                                    Buffers: shared hit=997
+                                        ->  Index Scan using field_assertions_subject_idx on field_assertions f_6  (cost=0.56..4.58 rows=1 width=70) (actual time=0.002..0.002 rows=0 loops=56245)
+                                              Index Cond: ((subject_key = ('S03:'::text || p_6.post_id)) AND (field = 'universal_property_sub_id'::text))
+                                              Filter: (rule_id = ANY ('{ghep-can-truc,ghep-can-ma,ghep-can-truc-tang}'::text[]))
+                                              Buffers: shared hit=237823
+                                  ->  Index Scan using stacks_pkey on stacks s_4  (cost=0.28..2.16 rows=1 width=62) (actual time=0.000..0.000 rows=1 loops=12843)
+                                        Index Cond: (stack_key = split_part(f_6.value, ':'::text, 1))
+                                        Filter: (status = 'active'::text)
+                                        Buffers: shared hit=38529
+                SubPlan 30
+                  ->  Index Scan using units_pkey on units u_5  (cost=0.42..4.44 rows=1 width=31) (actual time=0.010..0.010 rows=1 loops=66)
+                        Index Cond: (unit_key = ((array_agg(DISTINCT CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END) FILTER (WHERE (CASE WHEN (split_part(f_6.value, ':'::text, 2) <> '*'::text) THEN (f_6.evidence ->> 'unit'::text) ELSE NULL::text END IS NOT NULL))))[1])
+                        Filter: (status = 'active'::text)
+                        Buffers: shared hit=264
+                SubPlan 31
+                  ->  Aggregate  (cost=7.70..7.71 rows=1 width=32) (never executed)
+                        Filter: (count(*) = 1)
+                        ->  Index Scan using units_stack_idx on units u_6  (cost=0.29..7.69 rows=1 width=31) (never executed)
+                              Index Cond: (stack_key = ((array_agg(DISTINCT s_4.stack_key)))[1])
+                              Filter: ((status = 'active'::text) AND (regexp_replace(floor, '^0+(?=[0-9])'::text, ''::text) = ((array_agg(DISTINCT NULLIF(split_part(f_6.value, ':'::text, 2), '*'::text)) FILTER (WHERE (NULLIF(split_part(f_6.value, ':'::text, 2), '*'::text) IS NOT NULL))))[1]))
+  CTE muc
+    ->  Hash Left Join  (cost=314.49..9460262894.57 rows=160829 width=30) (actual time=20084.231..20251.996 rows=172051 loops=1)
+          Hash Cond: (sale_offer_records_9.area_id = a_7.id)
+          Buffers: shared hit=4741609 read=235704
+          ->  Seq Scan on sale_offer_records sale_offer_records_9  (cost=0.00..35775.31 rows=160829 width=82) (actual time=0.017..74.165 rows=172051 loops=1)
+                Filter: ((retired_at IS NULL) AND (source = ANY ('{S03,S05,S06}'::text[])))
+                Rows Removed by Filter: 699
+                Buffers: shared hit=11640 read=21760
+          ->  Hash  (cost=272.55..272.55 rows=3355 width=30) (actual time=0.889..0.889 rows=3355 loops=1)
+                Buckets: 4096  Batches: 1  Memory Usage: 239kB
+                Buffers: shared hit=43 read=259
+                ->  Seq Scan on areas a_7  (cost=0.00..272.55 rows=3355 width=30) (actual time=0.009..0.603 rows=3355 loops=1)
+                      Buffers: shared read=239
+          SubPlan 34
+            ->  Merge Join  (cost=55822.28..64150.11 rows=53587 width=23) (actual time=153.610..186.828 rows=41378 loops=1)
+                  Merge Cond: (po.property_id = po_1.property_id)
+                  Buffers: shared hit=4398 read=30946
+                  ->  Index Only Scan using property_offers_pkey on property_offers po  (cost=0.42..4396.00 rows=160762 width=31) (actual time=0.013..6.901 rows=160740 loops=1)
+                        Heap Fetches: 0
+                        Buffers: shared hit=969 read=3
+                  ->  GroupAggregate  (cost=55821.86..58367.86 rows=35878 width=16) (actual time=143.120..163.585 rows=14803 loops=1)
+                        Group Key: po_1.property_id
+                        Filter: (count(DISTINCT po_1.offer_id) >= 2)
+                        Rows Removed by Filter: 119384
+                        Buffers: shared hit=3429 read=30943
+                        ->  Sort  (cost=55821.86..56222.05 rows=160076 width=31) (actual time=143.081..150.539 rows=160762 loops=1)
+                              Sort Key: po_1.property_id, po_1.offer_id
+                              Sort Method: quicksort  Memory: 12998kB
+                              Buffers: shared hit=3429 read=30943
+                              ->  Hash Join  (cost=6405.52..41984.57 rows=160076 width=31) (actual time=18.170..125.197 rows=160762 loops=1)
+                                    Hash Cond: (sale_offer_records_8.offer_id = po_1.offer_id)
+                                    Buffers: shared hit=3429 read=30943
+                                    ->  Seq Scan on sale_offer_records sale_offer_records_8  (cost=0.00..35127.50 rows=172013 width=23) (actual time=0.010..67.320 rows=172051 loops=1)
+                                          Filter: (retired_at IS NULL)
+                                          Rows Removed by Filter: 699
+                                          Buffers: shared hit=3425 read=29975
+                                    ->  Hash  (cost=4396.00..4396.00 rows=160762 width=31) (actual time=18.107..18.108 rows=160762 loops=1)
+                                          Buckets: 262144  Batches: 1  Memory Usage: 11939kB
+                                          Buffers: shared hit=4 read=968
+                                          ->  Index Only Scan using property_offers_pkey on property_offers po_1  (cost=0.42..4396.00 rows=160762 width=31) (actual time=0.008..7.826 rows=160762 loops=1)
+                                                Heap Fetches: 0
+                                                Buffers: shared hit=4 read=968
+          SubPlan 36
+            ->  CTE Scan on dinh_vi_link l  (cost=0.00..0.66 rows=33 width=32) (actual time=466.179..1589.646 rows=26076 loops=1)
+                  Buffers: shared hit=1365733 read=159378
+          SubPlan 38
+            ->  CTE Scan on toa_link l_1  (cost=0.00..0.02 rows=1 width=32) (actual time=505.882..507.088 rows=3698 loops=1)
+                  Buffers: shared hit=910915 read=21838
+          SubPlan 40
+            ->  CTE Scan on gan_can_link l_2  (cost=0.00..0.02 rows=1 width=32) (actual time=870.694..8981.385 rows=66 loops=1)
+                  Buffers: shared hit=1223643 read=1515
+          SubPlan 42
+            ->  CTE Scan on truc_link l_3  (cost=0.00..0.02 rows=1 width=32) (actual time=857.715..8805.604 rows=670 loops=1)
+                  Buffers: shared hit=1225158
+  CTE offers_daily
+    ->  HashAggregate  (cost=61409.73..67252.45 rows=160143 width=128) (actual time=20450.326..20450.856 rows=137 loops=1)
+          Group Key: sale_offer_records_10.source, ((sale_offer_records_10.first_seen AT TIME ZONE 'Asia/Ho_Chi_Minh'::text))::date
+          Batches: 1  Memory Usage: 6225kB
+          Buffers: shared hit=4753218 read=257495
+          ->  Hash Join  (cost=37277.66..41717.14 rows=160143 width=63) (actual time=20173.788..20427.314 rows=172051 loops=1)
+                Hash Cond: (m.offer_id = sale_offer_records_10.offer_id)
+                Buffers: shared hit=4753218 read=257495
+                ->  CTE Scan on muc m  (cost=0.00..3216.58 rows=160829 width=38) (actual time=20084.232..20273.040 rows=172051 loops=1)
+                      Buffers: shared hit=4741609 read=235704
+                ->  Hash  (cost=35127.50..35127.50 rows=172013 width=84) (actual time=89.191..89.192 rows=172051 loops=1)
+                      Buckets: 262144  Batches: 1  Memory Usage: 23104kB
+                      Buffers: shared hit=11609 read=21791
+                      ->  Seq Scan on sale_offer_records sale_offer_records_10  (cost=0.00..35127.50 rows=172013 width=84) (actual time=0.016..65.468 rows=172051 loops=1)
+                            Filter: (retired_at IS NULL)
+                            Rows Removed by Filter: 699
+                            Buffers: shared hit=11609 read=21791
+  CTE moc_hom_nay
+    ->  Aggregate  (cost=24169.03..24169.05 rows=1 width=32) (actual time=46.865..46.870 rows=1 loops=1)
+          Buffers: shared hit=11868 read=4552
+          InitPlan 45
+            ->  CTE Scan on today today_1  (cost=0.00..0.02 rows=1 width=4) (actual time=0.002..0.003 rows=1 loops=1)
+          InitPlan 46
+            ->  CTE Scan on flag flag_1  (cost=0.00..0.02 rows=1 width=1) (actual time=0.001..0.001 rows=1 loops=1)
+          InitPlan 48
+            ->  Aggregate  (cost=783.88..783.89 rows=1 width=32) (actual time=0.008..0.009 rows=1 loops=1)
+                  InitPlan 47
+                    ->  CTE Scan on today today_2  (cost=0.00..0.02 rows=1 width=4) (actual time=0.000..0.000 rows=1 loops=1)
+                  ->  CTE Scan on posts_daily p_7  (cost=0.00..783.85 rows=1 width=8) (actual time=0.006..0.006 rows=0 loops=1)
+                        Filter: ((source = 'S03'::text) AND (d = (InitPlan 47).col1))
+                        Rows Removed by Filter: 47
+          InitPlan 50
+            ->  Aggregate  (cost=783.88..783.89 rows=1 width=32) (actual time=0.005..0.006 rows=1 loops=1)
+                  InitPlan 49
+                    ->  CTE Scan on today today_3  (cost=0.00..0.02 rows=1 width=4) (actual time=0.000..0.000 rows=1 loops=1)
+                  ->  CTE Scan on posts_daily p_8  (cost=0.00..783.85 rows=1 width=8) (actual time=0.004..0.004 rows=0 loops=1)
+                        Filter: ((source = 'S03'::text) AND (d = (InitPlan 49).col1))
+                        Rows Removed by Filter: 47
+          ->  Hash Right Join  (cost=15308.70..22337.14 rows=11119 width=16) (actual time=22.655..46.315 rows=11220 loops=1)
+                Hash Cond: (r_2.offer_id = sale_offer_records_11.offer_id)
+                Buffers: shared hit=11868 read=4552
+                ->  Seq Scan on offer_price_rank r_2  (cost=0.00..6272.51 rows=172051 width=35) (actual time=0.015..13.744 rows=172051 loops=1)
+                      Buffers: shared read=4552
+                ->  Hash  (cost=15169.71..15169.71 rows=11119 width=27) (actual time=22.613..22.615 rows=11220 loops=1)
+                      Buckets: 16384  Batches: 1  Memory Usage: 775kB
+                      Buffers: shared hit=11868
+                      ->  Hash Join  (cost=11530.94..15169.71 rows=11119 width=27) (actual time=7.827..21.687 rows=11220 loops=1)
+                            Hash Cond: (m_1.offer_id = sale_offer_records_11.offer_id)
+                            Buffers: shared hit=11868
+                            ->  CTE Scan on muc m_1  (cost=0.00..3216.58 rows=160829 width=36) (actual time=0.001..4.939 rows=172051 loops=1)
+                            ->  Hash  (cost=11381.66..11381.66 rows=11943 width=23) (actual time=7.811..7.812 rows=11220 loops=1)
+                                  Buckets: 16384  Batches: 1  Memory Usage: 731kB
+                                  Buffers: shared hit=11868
+                                  ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records sale_offer_records_11  (cost=0.42..11381.66 rows=11943 width=23) (actual time=0.017..7.192 rows=11220 loops=1)
+                                        Index Cond: (source = 'S03'::text)
+                                        Filter: (retired_at IS NULL)
+                                        Rows Removed by Filter: 671
+                                        Buffers: shared hit=11868
+  CTE moc_da_ghi
+    ->  Seq Scan on dq_check_results  (cost=0.00..221.57 rows=14 width=36) (actual time=0.161..0.420 rows=14 loops=1)
+          Filter: (check_name = 's03-moc-ngay'::text)
+          Rows Removed by Filter: 7143
+          Buffers: shared read=132
+  CTE moc_xoa
+    ->  Delete on dq_check_results x_1  (cost=0.30..4.74 rows=0 width=0) (actual time=0.005..0.005 rows=0 loops=1)
+          InitPlan 53
+            ->  CTE Scan on today today_4  (cost=0.00..0.02 rows=1 width=4) (actual time=0.000..0.000 rows=1 loops=1)
+          ->  Nested Loop  (cost=0.28..4.72 rows=1 width=34) (actual time=0.004..0.004 rows=0 loops=1)
+                ->  CTE Scan on moc_da_ghi c_7  (cost=0.00..0.42 rows=1 width=32) (actual time=0.004..0.004 rows=0 loops=1)
+                      Filter: ((j ->> 'ngay'::text) = ((InitPlan 53).col1)::text)
+                      Rows Removed by Filter: 14
+                ->  Index Scan using dq_check_results_pkey on dq_check_results x_1  (cost=0.28..4.30 rows=1 width=10) (never executed)
+                      Index Cond: (id = c_7.id)
+  CTE moc_ghi
+    ->  Insert on dq_check_results dq_check_results_1  (cost=0.00..0.03 rows=0 width=0) (actual time=0.038..0.038 rows=0 loops=1)
+          Buffers: shared hit=2 read=7 dirtied=6
+          ->  CTE Scan on moc_hom_nay  (cost=0.00..0.03 rows=1 width=140) (actual time=0.014..0.014 rows=1 loops=1)
+                Buffers: shared read=1 dirtied=1
+  InitPlan 59
+    ->  Aggregate  (cost=17675.67..17675.68 rows=1 width=32) (actual time=0.371..0.376 rows=1 loops=1)
+          InitPlan 56
+            ->  CTE Scan on flag flag_2  (cost=0.00..0.02 rows=1 width=1) (actual time=0.000..0.001 rows=1 loops=1)
+          ->  Sort  (cost=17407.38..17437.18 rows=11923 width=324) (actual time=0.140..0.146 rows=58 loops=1)
+                Sort Key: days_raw.d, days_raw.source
+                Sort Method: quicksort  Memory: 28kB
+                ->  Subquery Scan on days_raw  (cost=16093.38..16600.10 rows=11923 width=324) (actual time=0.083..0.132 rows=58 loops=1)
+                      ->  HashAggregate  (cost=16093.38..16480.87 rows=11923 width=324) (actual time=0.082..0.129 rows=58 loops=1)
+                            Group Key: posts_daily_1.source, posts_daily_1.d
+                            Batches: 1  Memory Usage: 465kB
+                            InitPlan 58
+                              ->  Result  (cost=0.02..0.03 rows=1 width=4) (actual time=0.002..0.003 rows=1 loops=1)
+                                    InitPlan 57
+                                      ->  CTE Scan on today today_5  (cost=0.00..0.02 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=1)
+                            ->  Append  (cost=0.00..12814.44 rows=119233 width=108) (actual time=0.010..0.051 rows=116 loops=1)
+                                  ->  Result  (cost=0.00..7147.07 rows=65852 width=108) (actual time=0.009..0.027 rows=58 loops=1)
+                                        ->  Append  (cost=0.00..6159.30 rows=65852 width=100) (actual time=0.008..0.022 rows=58 loops=1)
+                                              ->  CTE Scan on posts_daily posts_daily_1  (cost=0.00..705.46 rows=10451 width=100) (actual time=0.007..0.010 rows=29 loops=1)
+                                                    Filter: (d >= (InitPlan 58).col1)
+                                                    Rows Removed by Filter: 18
+                                              ->  Subquery Scan on "*SELECT* 2_1"  (cost=0.00..5124.57 rows=55401 width=100) (actual time=0.004..0.009 rows=29 loops=1)
+                                                    ->  CTE Scan on ads_daily ads_daily_1  (cost=0.00..3739.55 rows=55401 width=76) (actual time=0.003..0.006 rows=29 loops=1)
+                                                          Filter: (d >= (InitPlan 58).col1)
+                                                          Rows Removed by Filter: 62
+                                  ->  Subquery Scan on "*SELECT* 3"  (cost=0.00..5071.19 rows=53381 width=108) (actual time=0.005..0.018 rows=58 loops=1)
+                                        ->  CTE Scan on offers_daily  (cost=0.00..3603.22 rows=53381 width=80) (actual time=0.003..0.013 rows=58 loops=1)
+                                              Filter: (d >= (InitPlan 58).col1)
+                                              Rows Removed by Filter: 79
+  InitPlan 60
+    ->  Aggregate  (cost=61.85..61.86 rows=1 width=8) (actual time=0.091..0.091 rows=1 loops=1)
+          Buffers: shared read=5
+          ->  Index Only Scan using enrichment_proposals_review_idx on enrichment_proposals  (cost=0.28..59.02 rows=1132 width=0) (actual time=0.018..0.062 rows=1132 loops=1)
+                Heap Fetches: 0
+                Buffers: shared read=5
+  InitPlan 62
+    ->  Aggregate  (cost=0.75..0.76 rows=1 width=32) (actual time=47.357..47.358 rows=1 loops=1)
+          Buffers: shared hit=11868 read=4684
+          ->  Sort  (cost=0.70..0.72 rows=6 width=32) (actual time=47.332..47.334 rows=15 loops=1)
+                Sort Key: ((moc_hom_nay_1.j ->> 'ngay'::text))
+                Sort Method: quicksort  Memory: 28kB
+                Buffers: shared hit=11868 read=4684
+                ->  Result  (cost=0.00..0.62 rows=6 width=32) (actual time=46.871..47.326 rows=15 loops=1)
+                      Buffers: shared hit=11868 read=4684
+                      ->  Append  (cost=0.00..0.62 rows=6 width=32) (actual time=46.867..47.321 rows=15 loops=1)
+                            Buffers: shared hit=11868 read=4684
+                            ->  CTE Scan on moc_hom_nay moc_hom_nay_1  (cost=0.00..0.02 rows=1 width=32) (actual time=46.867..46.867 rows=1 loops=1)
+                                  Buffers: shared hit=11868 read=4552
+                            ->  Subquery Scan on "*SELECT* 2_2"  (cost=0.51..0.57 rows=5 width=32) (actual time=0.450..0.452 rows=14 loops=1)
+                                  Buffers: shared read=132
+                                  ->  Limit  (cost=0.51..0.52 rows=5 width=64) (actual time=0.447..0.448 rows=14 loops=1)
+                                        Buffers: shared read=132
+                                        InitPlan 61
+                                          ->  CTE Scan on today today_6  (cost=0.00..0.02 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=1)
+                                        ->  Sort  (cost=0.49..0.50 rows=5 width=64) (actual time=0.445..0.445 rows=14 loops=1)
+                                              Sort Key: ((moc_da_ghi.j ->> 'ngay'::text)) DESC
+                                              Sort Method: quicksort  Memory: 29kB
+                                              Buffers: shared read=132
+                                              ->  CTE Scan on moc_da_ghi  (cost=0.00..0.43 rows=5 width=64) (actual time=0.167..0.431 rows=14 loops=1)
+                                                    Filter: ((j ->> 'ngay'::text) < ((InitPlan 61).col1)::text)
+                                                    Buffers: shared read=132
+  ->  Merge Join  (cost=168695.64..169890.09 rows=3 width=72) (actual time=28741.141..28741.860 rows=3 loops=1)
+        Merge Cond: (w.time_window = ss.time_window)
+        Buffers: shared hit=5077714 read=330038 written=9, local read=6268, temp read=24536 written=16946
+        ->  Merge Join  (cost=168171.95..169366.31 rows=3 width=192) (actual time=28691.449..28692.055 rows=3 loops=1)
+              Merge Cond: (w.time_window = w_4.time_window)
+              Buffers: shared hit=5065782 read=325113 written=9, local read=6268, temp read=24536 written=16946
+              ->  Merge Join  (cost=51311.27..51317.97 rows=3 width=128) (actual time=27052.042..27052.137 rows=3 loops=1)
+                    Merge Cond: (w.time_window = w_1.time_window)
+                    Buffers: shared hit=5050828 read=325088 written=9, local read=1567, temp written=3796
+                    ->  Sort  (cost=0.08..0.09 rows=3 width=32) (actual time=3461.789..3461.790 rows=3 loops=1)
+                          Sort Key: w.time_window
+                          Sort Method: quicksort  Memory: 25kB
+                          ->  CTE Scan on win w  (cost=0.00..0.06 rows=3 width=32) (actual time=3461.781..3461.784 rows=3 loops=1)
+                    ->  GroupAggregate  (cost=51311.19..51317.80 rows=3 width=96) (actual time=23590.248..23590.340 rows=3 loops=1)
+                          Group Key: w_1.time_window
+                          Buffers: shared hit=5050828 read=325088 written=9, local read=1567, temp written=3796
+                          InitPlan 63
+                            ->  CTE Scan on flag flag_3  (cost=0.00..0.02 rows=1 width=1) (actual time=0.001..0.001 rows=1 loops=1)
+                          ->  Incremental Sort  (cost=51311.17..51317.48 rows=9 width=836) (actual time=23590.181..23590.189 rows=9 loops=1)
+                                Sort Key: w_1.time_window, "*VALUES*".column2
+                                Presorted Key: w_1.time_window
+                                Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+                                Buffers: shared hit=5050828 read=325088 written=9, local read=1567, temp written=3796
+                                ->  Merge Left Join  (cost=51308.10..51317.23 rows=9 width=836) (actual time=23590.159..23590.175 rows=9 loops=1)
+                                      Merge Cond: ((w_1.time_window = f.time_window) AND ("*VALUES*".column1 = f.source))
+                                      Buffers: shared hit=5050828 read=325088 written=9, local read=1567, temp written=3796
+                                      ->  Merge Left Join  (cost=30359.25..30363.83 rows=9 width=356) (actual time=3139.153..3139.163 rows=9 loops=1)
+                                            Merge Cond: ((w_1.time_window = r.time_window) AND ("*VALUES*".column1 = r.source))
+                                            Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                            ->  Sort  (cost=0.36..0.38 rows=9 width=68) (actual time=0.010..0.011 rows=9 loops=1)
+                                                  Sort Key: w_1.time_window, "*VALUES*".column1
+                                                  Sort Method: quicksort  Memory: 25kB
+                                                  ->  Nested Loop  (cost=0.00..0.22 rows=9 width=68) (actual time=0.004..0.006 rows=9 loops=1)
+                                                        ->  CTE Scan on win w_1  (cost=0.00..0.06 rows=3 width=32) (actual time=0.000..0.001 rows=3 loops=1)
+                                                        ->  Materialize  (cost=0.00..0.05 rows=3 width=36) (actual time=0.000..0.001 rows=3 loops=3)
+                                                              ->  Values Scan on "*VALUES*"  (cost=0.00..0.04 rows=3 width=36) (actual time=0.001..0.001 rows=3 loops=1)
+                                            ->  Sort  (cost=30358.89..30360.39 rows=600 width=352) (actual time=3139.134..3139.137 rows=7 loops=1)
+                                                  Sort Key: r.time_window, r.source
+                                                  Sort Method: quicksort  Memory: 25kB
+                                                  Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                                  ->  Subquery Scan on r  (cost=30307.21..30331.21 rows=600 width=352) (actual time=3139.124..3139.130 rows=7 loops=1)
+                                                        Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                                        ->  HashAggregate  (cost=30307.21..30325.21 rows=600 width=352) (actual time=3139.122..3139.127 rows=7 loops=1)
+                                                              Group Key: w_2.time_window, posts_daily.source
+                                                              Batches: 1  Memory Usage: 49kB
+                                                              Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                                              ->  Nested Loop  (cost=0.00..24820.08 rows=199532 width=160) (actual time=3038.053..3139.071 rows=208 loops=1)
+                                                                    Join Filter: ((w_2.since_day IS NULL) OR (posts_daily.d >= w_2.since_day))
+                                                                    Rows Removed by Join Filter: 206
+                                                                    Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                                                    ->  Append  (cost=0.00..9509.46 rows=197556 width=132) (actual time=3038.048..3139.009 rows=138 loops=1)
+                                                                          Buffers: shared hit=297610 read=67593 written=9, local read=1567, temp written=3796
+                                                                          ->  CTE Scan on posts_daily  (cost=0.00..627.08 rows=31354 width=132) (actual time=3038.046..3038.192 rows=47 loops=1)
+                                                                                Buffers: shared hit=297610 read=33353 written=9, local read=1567, temp written=3796
+                                                                          ->  Subquery Scan on "*SELECT* 2"  (cost=0.00..7894.60 rows=166202 width=132) (actual time=100.193..100.807 rows=91 loops=1)
+                                                                                Buffers: shared read=34240
+                                                                                ->  CTE Scan on ads_daily  (cost=0.00..3324.04 rows=166202 width=104) (actual time=100.191..100.798 rows=91 loops=1)
+                                                                                      Buffers: shared read=34240
+                                                                    ->  CTE Scan on win w_2  (cost=0.00..0.06 rows=3 width=36) (actual time=0.000..0.000 rows=3 loops=138)
+                                      ->  Sort  (cost=20948.85..20950.35 rows=600 width=544) (actual time=20450.995..20450.997 rows=7 loops=1)
+                                            Sort Key: f.time_window, f.source
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=4753218 read=257495
+                                            ->  Subquery Scan on f  (cost=20886.66..20921.16 rows=600 width=544) (actual time=20450.976..20450.983 rows=7 loops=1)
+                                                  Buffers: shared hit=4753218 read=257495
+                                                  ->  HashAggregate  (cost=20886.66..20915.16 rows=600 width=544) (actual time=20450.975..20450.980 rows=7 loops=1)
+                                                        Group Key: w_3.time_window, o.source
+                                                        Batches: 1  Memory Usage: 57kB
+                                                        Buffers: shared hit=4753218 read=257495
+                                                        ->  Nested Loop  (cost=0.00..14012.54 rows=161744 width=184) (actual time=20450.337..20450.936 rows=207 loops=1)
+                                                              Join Filter: ((w_3.since_day IS NULL) OR (o.d >= w_3.since_day))
+                                                              Rows Removed by Join Filter: 204
+                                                              Buffers: shared hit=4753218 read=257495
+                                                              ->  CTE Scan on offers_daily o  (cost=0.00..3202.86 rows=160143 width=156) (actual time=20450.328..20450.884 rows=137 loops=1)
+                                                                    Buffers: shared hit=4753218 read=257495
+                                                              ->  CTE Scan on win w_3  (cost=0.00..0.06 rows=3 width=36) (actual time=0.000..0.000 rows=3 loops=137)
+              ->  GroupAggregate  (cost=116860.68..118048.26 rows=3 width=64) (actual time=1639.389..1639.896 rows=3 loops=1)
+                    Group Key: w_4.time_window
+                    Buffers: shared hit=14954 read=25, local read=4701, temp read=24536 written=13150
+                    InitPlan 64
+                      ->  CTE Scan on flag flag_4  (cost=0.00..0.02 rows=1 width=1) (actual time=0.001..0.002 rows=1 loops=1)
+                    ->  Sort  (cost=116860.66..117058.58 rows=79170 width=192) (actual time=1639.079..1639.088 rows=190 loops=1)
+                          Sort Key: w_4.time_window
+                          Sort Method: quicksort  Memory: 54kB
+                          Buffers: shared hit=14954 read=25, local read=4701, temp read=24536 written=13150
+                          ->  Nested Loop Left Join  (cost=31437.77..105199.12 rows=79170 width=192) (actual time=228.782..1639.030 rows=190 loops=1)
+                                Buffers: shared hit=14954 read=25, local read=4701, temp read=24536 written=13150
+                                ->  CTE Scan on win w_4  (cost=0.00..0.06 rows=3 width=36) (actual time=0.000..0.005 rows=3 loops=1)
+                                ->  GroupAggregate  (cost=31437.77..34538.55 rows=26390 width=160) (actual time=485.952..546.331 rows=63 loops=3)
+                                      Group Key: t.src, (CASE WHEN ((btrim(COALESCE(t.group_name, ''::text)) = ''::text) OR (btrim(t.group_name) ~ '^[0-9]{15,}$'::text) OR (btrim(t.group_name) ~~ 'group:%'::text)) THEN 'Nhóm chưa có tên'::text ELSE btrim(t.group_name) END)
+                                      Buffers: shared hit=14954 read=25, local read=4701, temp read=24536 written=13150
+                                      InitPlan 65
+                                        ->  CTE Scan on flag flag_5  (cost=0.00..0.02 rows=1 width=1) (actual time=0.002..0.002 rows=1 loops=1)
+                                      ->  Sort  (cost=31437.75..31569.70 rows=52779 width=137) (actual time=485.219..512.518 rows=204901 loops=3)
+                                            Sort Key: t.src, (CASE WHEN ((btrim(COALESCE(t.group_name, ''::text)) = ''::text) OR (btrim(t.group_name) ~ '^[0-9]{15,}$'::text) OR (btrim(t.group_name) ~~ 'group:%'::text)) THEN 'Nhóm chưa có tên'::text ELSE btrim(t.group_name) END), t.post_id
+                                            Sort Method: external merge  Disk: 33936kB
+                                            Buffers: shared hit=14954 read=25, local read=4701, temp read=24536 written=13150
+                                            ->  Hash Right Join  (cost=22120.61..27297.85 rows=52779 width=137) (actual time=152.960..290.871 rows=204901 loops=3)
+                                                  Hash Cond: (b.post_id = t.post_id)
+                                                  Join Filter: ((InitPlan 65).col1 AND (t.src = 'S03'::text))
+                                                  Buffers: shared hit=14954 read=25, local read=4701, temp read=16969 written=5579
+                                                  ->  Seq Scan on flow_s03_branch b  (cost=0.00..3261.58 rows=169458 width=43) (actual time=0.013..7.863 rows=169458 loops=3)
+                                                        Buffers: local read=4701
+                                                  ->  Hash  (cost=21460.87..21460.87 rows=52779 width=127) (actual time=152.924..152.924 rows=204901 loops=3)
+                                                        Buckets: 262144 (originally 65536)  Batches: 2 (originally 1)  Memory Usage: 32573kB
+                                                        Buffers: shared hit=14954 read=25, temp read=14106 written=4918
+                                                        ->  Hash Right Join  (cost=21100.05..21460.87 rows=52779 width=127) (actual time=69.895..131.020 rows=204901 loops=3)
+                                                              Hash Cond: (((unnest(sale_offer_records.post_ids)) = t.post_id) AND (sale_offer_records.source = t.src))
+                                                              Buffers: shared hit=14954 read=25, temp read=14106 written=2716
+                                                              ->  HashAggregate  (cost=11686.02..11836.32 rows=12024 width=59) (actual time=13.261..25.510 rows=144295 loops=3)
+                                                                    Group Key: unnest(sale_offer_records.post_ids), sale_offer_records.offer_id, sale_offer_records.source
+                                                                    Batches: 1  Memory Usage: 25617kB
+                                                                    Buffers: shared hit=14954 read=25
+                                                                    ->  ProjectSet  (cost=0.42..11595.84 rows=12024 width=59) (actual time=0.051..17.222 rows=144295 loops=1)
+                                                                          Buffers: shared hit=14954 read=25
+                                                                          ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records  (cost=0.42..11445.54 rows=12024 width=53) (actual time=0.043..8.687 rows=11250 loops=1)
+                                                                                Index Cond: (source = ANY ('{S03,S05}'::text[]))
+                                                                                Filter: (retired_at IS NULL)
+                                                                                Rows Removed by Filter: 699
+                                                                                Buffers: shared hit=11901 read=25
+                                                              ->  Hash  (cost=8622.35..8622.35 rows=52779 width=104) (actual time=56.595..56.596 rows=204901 loops=3)
+                                                                    Buckets: 524288 (originally 65536)  Batches: 2 (originally 1)  Memory Usage: 30011kB
+                                                                    Buffers: temp read=11391 written=2009
+                                                                    ->  CTE Scan on t  (cost=0.00..8622.35 rows=52779 width=104) (actual time=0.015..35.131 rows=204901 loops=3)
+                                                                          Filter: ((NOT is_test) AND ((w_4.since_day IS NULL) OR (posted_at >= ((w_4.since_day)::timestamp without time zone AT TIME ZONE 'Asia/Ho_Chi_Minh'::text))))
+                                                                          Rows Removed by Filter: 108639
+                                                                          Buffers: temp read=11391 written=1
+        ->  Sort  (cost=523.69..523.70 rows=3 width=64) (actual time=1.806..1.809 rows=3 loops=1)
+              Sort Key: ss.time_window
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=64 read=236
+              ->  Subquery Scan on ss  (cost=280.71..523.67 rows=3 width=64) (actual time=1.412..1.806 rows=3 loops=1)
+                    Buffers: shared hit=64 read=236
+                    ->  HashAggregate  (cost=280.71..523.64 rows=3 width=68) (actual time=1.410..1.804 rows=3 loops=1)
+                          Group Key: w_5.time_window, w_5.since_day
+                          Batches: 1  Memory Usage: 24kB
+                          Buffers: shared hit=64 read=236
+                          ->  Nested Loop Left Join  (cost=0.00..266.91 rows=1104 width=82) (actual time=0.294..0.844 rows=1452 loops=1)
+                                Join Filter: ((w_5.since_day IS NULL) OR (listing_records.last_seen >= w_5.since_day))
+                                Rows Removed by Join Filter: 1827
+                                Buffers: shared read=204
+                                ->  CTE Scan on win w_5  (cost=0.00..0.06 rows=3 width=36) (actual time=0.000..0.001 rows=3 loops=1)
+                                ->  Materialize  (cost=0.00..220.40 rows=1093 width=46) (actual time=0.009..0.238 rows=1093 loops=3)
+                                      Buffers: shared read=204
+                                      ->  Seq Scan on listing_records  (cost=0.00..214.93 rows=1093 width=46) (actual time=0.027..0.561 rows=1093 loops=1)
+                                            Filter: (retired_at IS NULL)
+                                            Buffers: shared read=204
+                          SubPlan 66
+                            ->  Aggregate  (cost=80.95..80.96 rows=1 width=8) (actual time=0.285..0.285 rows=1 loops=3)
+                                  Buffers: shared hit=64 read=32
+                                  ->  Sort  (cost=78.54..79.75 rows=482 width=19) (actual time=0.246..0.261 rows=646 loops=3)
+                                        Sort Key: stg_abnb_listings.listing_id
+                                        Sort Method: quicksort  Memory: 25kB
+                                        Buffers: shared hit=64 read=32
+                                        ->  Seq Scan on stg_abnb_listings  (cost=0.00..57.06 rows=482 width=19) (actual time=0.079..0.141 rows=646 loops=3)
+                                              Filter: ((w_5.since_day IS NULL) OR (fetched_at >= ((w_5.since_day)::timestamp without time zone AT TIME ZONE 'Asia/Ho_Chi_Minh'::text)))
+                                              Rows Removed by Filter: 786
+                                              Buffers: shared hit=64 read=32
+Planning:
+  Buffers: shared hit=104 read=20
+Planning Time: 5.800 ms
+JIT:
+  Functions: 1130
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 25.144 ms (Deform 11.877 ms), Inlining 50.561 ms, Optimization 1884.156 ms, Emission 1581.268 ms, Total 3541.129 ms
+Execution Time: 28775.311 ms
