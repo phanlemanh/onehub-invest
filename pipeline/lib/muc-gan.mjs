@@ -24,19 +24,20 @@ export async function bangCo(client) {
 }
 
 /**
- * Câu đếm: (nguồn, vùng, loại, mức) → số tin. Đột biến cho chiều đỏ của thước (AC-1): `dem-xung-dot` nhận cả dòng xung đột là gắn,
+ * Câu đếm: (nguồn, vùng, loại, mức) → số tin. Đột biến cho chiều đỏ của thước (AC-1): `dem-xung-dot` coi dòng xung đột là gắn toà
+ * (view offer_building để muc NULL ở dòng ấy, nên chỉ nới status thì không đổi số nào),
  * `tinh-la-phuong` coi khu cấp tỉnh là phường, `dem-tin-nghi` đếm cả tin đã nghỉ.
  */
 export function sqlDem({ co = { p: true, b: true, u: true }, dotBien } = {}) {
-  const trangThai = dotBien === "dem-xung-dot" ? "status IN ('gan', 'xung_dot')" : "status = 'gan'";
   const tin = dotBien === "dem-tin-nghi" ? "sale_offer_records" : "sale_offers";
   const laPhuong = dotBien === "tinh-la-phuong" ? "a.id IS NOT NULL" : "a.region_type = 'submarket'";
   const u = co.u
-    ? `SELECT offer_id, max(CASE muc WHEN 'can' THEN 5 WHEN 'truc' THEN 4 ELSE 0 END) AS m FROM offer_unit WHERE ${trangThai} GROUP BY 1`
+    ? "SELECT offer_id, max(CASE muc WHEN 'can' THEN 5 WHEN 'truc' THEN 4 ELSE 0 END) AS m FROM offer_unit WHERE status = 'gan' GROUP BY 1"
     : "SELECT NULL::text AS offer_id, 0 AS m WHERE false";
-  const b = co.b
-    ? `SELECT offer_id, max(CASE muc WHEN 'toa' THEN 3 WHEN 'vung' THEN 2 ELSE 0 END) AS m FROM offer_building WHERE ${trangThai} GROUP BY 1`
-    : "SELECT NULL::text AS offer_id, 0 AS m WHERE false";
+  const b = !co.b ? "SELECT NULL::text AS offer_id, 0 AS m WHERE false"
+    : dotBien === "dem-xung-dot"
+      ? "SELECT offer_id, max(CASE WHEN status = 'xung_dot' THEN 3 WHEN muc = 'toa' THEN 3 WHEN muc = 'vung' THEN 2 ELSE 0 END) AS m FROM offer_building WHERE status IN ('gan', 'xung_dot') GROUP BY 1"
+      : "SELECT offer_id, max(CASE muc WHEN 'toa' THEN 3 WHEN 'vung' THEN 2 ELSE 0 END) AS m FROM offer_building WHERE status = 'gan' GROUP BY 1";
   const p = co.p
     ? "SELECT DISTINCT offer_id FROM offer_project WHERE status = 'mot_du_an'"
     : "SELECT NULL::text AS offer_id WHERE false";
@@ -151,7 +152,7 @@ export async function mucGan(client, ngay, { dotBien } = {}) {
   const { canh_bao, bo_qua } = canhBao(bang, lich, ngay, { dotBien });
   const thieu = Object.entries(co).filter(([, v]) => !v).map(([k]) => ({ p: "offer_project", b: "offer_building", u: "offer_unit" })[k]);
   return {
-    check_name: "do1-muc-gan", entity: "tat-ca", status: canh_bao.length ? "warn" : "pass",
+    check_name: "do1-muc-gan", entity: "tat-ca", status: dotBien === "luon-warn" ? "warn" : dotBien === "luon-pass" ? "pass" : canh_bao.length ? "warn" : "pass",
     detail: { ngay, muc: MUC, o: bang.o, gop: bang.gop, canh_bao, bo_qua, so_ngay_ls: lich.filter((d) => d.ngay >= luiNgay(ngay, NGUONG.cua_so)).length, nguong: NGUONG,
       ...(thieu.length ? { thieu_bang: thieu } : {}) },
   };

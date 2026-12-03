@@ -6,10 +6,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "../../../pipeline/node_modules/pg/lib/index.js";
 
-import { MUC, mucGan, NGUON } from "../../../pipeline/lib/muc-gan.mjs";
+import { MUC, mucGan } from "../../../pipeline/lib/muc-gan.mjs";
 import { ngayVn } from "../../../pipeline/lib/do-hang-ngay.mjs";
 import { chayLamTuoi } from "../../../pipeline/refresh-data-flow.mjs";
 
+const NGUON = ["S03", "S05", "S06"];   // viết cứng: không mượn hằng của mã đang đo
 const GOC = join(import.meta.dirname, "..", "..", "..");
 const URL_ = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(URL_)) { console.error("may-thu: DATABASE_URL phải là bản chép oneinvest_suite_*"); process.exit(2); }
@@ -53,6 +54,14 @@ try {
   for (const k of new Set([...doc.keys(), ...may.keys()])) {
     const a = may.get(k)?.join(",") ?? "vắng", b = doc.get(k)?.join(",") ?? "vắng";
     if (a !== b) { lech++; ra.push(`- LỆCH ô ${k}: máy ${a} · đếm độc lập ${b}`); }
+  }
+  const coNguon = new Set(r.detail.o.map((x) => x.nguon));
+  const { rows: ng } = await c.query("SELECT DISTINCT source AS s FROM sale_offers WHERE source = ANY ($1)", [NGUON]);
+  for (const { s } of ng) if (!coNguon.has(s)) { lech++; ra.push(`- LỆCH thiếu nguồn ${s}`); }
+  for (const g of r.detail.gop) {   // mọi dòng gộp bằng tổng các ô ĐẾM ĐỘC LẬP khớp khoá
+    const con = [...doc].filter(([k]) => { const [n, v, l] = k.split("|"); return n === g.nguon && (g.vung === "*" || v === g.vung) && (g.loai === "*" || l === g.loai); });
+    const t = MUC.map((_, i) => con.reduce((s, [, x]) => s + x[i], 0)).join(",");
+    if (t !== g.n.join(",")) { lech++; ra.push(`- LỆCH dòng gộp ${g.nguon}|${g.vung}|${g.loai}: máy ${g.n.join(",")} · đếm độc lập ${t}`); }
   }
   const vungs = [...new Set(r.detail.o.map((x) => x.vung).filter((v) => v !== "chua-ro"))];
   const { rows: kv } = await c.query("SELECT id, region_type FROM areas WHERE id = ANY ($1)", [vungs]);

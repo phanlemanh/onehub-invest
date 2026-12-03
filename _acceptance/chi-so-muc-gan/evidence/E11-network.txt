@@ -1,0 +1,14 @@
+# E11 network (app-scope, trừ /_next và favicon) — Playwright headless, 3462
+["S06","Căn hộ"] http://localhost:3462/ops/quality?muc-gan=S06&muc-gan-loai=apartment
+200 GET http://localhost:3462/ops/quality?muc-gan=S06&muc-gan-loai=apartment
+200 GET http://localhost:3462/__nextjs_font/geist-latin.woff2
+200 GET http://localhost:3462/ops/quality?muc-gan=S06&muc-gan-loai=apartment
+200 GET http://localhost:3462/__nextjs_font/geist-latin.woff2
+# lượt 1-4:
+200 GET http://localhost:3462/ops/quality?muc-gan=S03
+200 GET http://localhost:3462/__nextjs_font/geist-latin.woff2
+200 GET http://localhost:3462/ops/quality?muc-gan=S03
+200 GET http://localhost:3462/__nextjs_font/geist-latin.woff2
+200 GET http://localhost:3462/ops/quality?muc-gan=S06&_rsc=3a1g8Jfpc_ayQdH2
+200 GET http://localhost:3462/ops/quality?muc-gan=S03
+200 GET http://localhost:3462/__nextjs_font/geist-latin.woff2
