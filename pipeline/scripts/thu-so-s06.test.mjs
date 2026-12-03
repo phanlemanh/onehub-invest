@@ -272,9 +272,20 @@ function kiemTinhVong2(ma) {
   assert.doesNotMatch(ma, /chanLienTiep [<>]=? 5\b/, "không còn ngưỡng 5 viết tay");
   assert.equal((ma.match(/S06_DUNG_CAPTCHA=/g) ?? []).length, 1, "đúng một dấu máy đọc được");
   assert.match(ma, /S06_DUNG_CAPTCHA=\$\{NGUONG\}/);
+  // GS (MỞ LẠI lần 2, 03/12): dòng `source:` của bản ghi snapshot có sẵn trên main phải giữ nguyên lề — dời chỗ
+  // hay đổi lề là «dòng thêm» so với main, và lưới soát tên bắt. Ở đây chỉ so lề, không viết tên nguồn.
+  assert.match(ma, /^ {10}source: "[a-z]+-ads",$/m, "dòng source của bản ghi snapshot giữ lề 10 như trên main");
 }
 test("0312-19 vòng 2 tĩnh: điều kiện vòng và mã thoát đọc cờ dừng một chiều; phép mở trang không hỏi lại hàng; main đi qua chayNhieuLuong; phép «còn được mở» tới tận hàm mở trang", () => {
   kiemTinhVong2(readFileSync(MA_NGUON, "utf8"));
+});
+
+test("0312-19 vòng 3 tĩnh-đỏ: bản dời lề dòng source có sẵn trên main (dòng thêm) → ca tĩnh phải đỏ", async () => {
+  await banChep0319([["\n          source: \"", "\n            source: \""]], async (_mo, ban) => {
+    let loi = null;
+    try { kiemTinhVong2(readFileSync(ban, "utf8")); } catch (e) { loi = e; }
+    assert.equal(loi?.code, "ERR_ASSERTION", loi ? `lệch kiểu khác (${loi.code ?? loi.name}): ${loi.message}` : "bản hỏng vẫn qua — ca tĩnh không bắt được dòng source bị dời lề");
+  });
 });
 
 test("0312-19 vòng 2 tĩnh-đỏ: bản để điều kiện vòng đọc bộ đếm như vòng 1 → ca tĩnh phải đỏ", async () => {

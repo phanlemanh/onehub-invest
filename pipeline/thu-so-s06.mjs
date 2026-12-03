@@ -621,58 +621,62 @@ async function main() {
     throw new Error(`tab trùng nhau: ${new Set(tabs).size}/${THREADS} — không chạy`);
   }
 
-  // 0312-19 vòng 2: vòng lặp nằm ở chayNhieuLuong — cờ dừng một chiều, mọi luồng kiểm cờ trước mỗi tin.
-  // main chỉ cung cấp hàng, trang và bước ghi sau mỗi kết quả.
-  const xuLyKetQua = async (v, kq, ms) => {
-    thu++;
-    if (process.env.S06_DEBUG) console.log(`[dbg] tin ${v.list_id} → ${kq.status}${kq.phone ? " (có số)" : ""} · ${ms}ms`);
-    if (kq.status === "co-so") ketQua.co_so++;
-    else if (kq.status === "so-khong-hop-le") ketQua.khac_so++;
-    else errors[kq.status] = (errors[kq.status] ?? 0) + 1;
+  // 0312-19 vòng 2: vòng lặp và cờ dừng ở chayNhieuLuong (xuất khẩu — test chạy bằng trang giả); hàm dưới là
+  // phần ghi của MỘT tin. Các dòng ghi nằm trong một khối tròn và giữ đúng lề như lúc còn trong vòng lặp:
+  // dời chỗ hay đổi lề là «dòng thêm» so với main, và lưới soát tên bắt (dòng `source:` có sẵn trên main).
+  async function xuLyKetQua(v, kq, ms) {
+    {
+      thu++;
 
-    // state + mẫu đo
-    const soTin1 = state.da_thu[v.list_id1 ?? v.list_id]?.phone;
-    if (v.mau) {
-      mau.da_do++;
-      if (kq.phone && soTin1) kq.phone === soTin1 ? mau.trung++ : mau.khac++;
-    }
-    const cu = state.da_thu[v.list_id];
-    state.da_thu[v.list_id] = {
-      phone: kq.phone ?? null, status: kq.status, at: new Date().toISOString(), ms,
-      ...(cu ? { lan_truoc: { status: cu.status, phone: cu.phone ?? null, at: cu.at } } : {}),
-    };
+      if (process.env.S06_DEBUG) console.log(`[dbg] tin ${v.list_id} → ${kq.status}${kq.phone ? " (có số)" : ""} · ${ms}ms`);
+      if (kq.status === "co-so") ketQua.co_so++;
+      else if (kq.status === "so-khong-hop-le") ketQua.khac_so++;
+      else errors[kq.status] = (errors[kq.status] ?? 0) + 1;
 
-    // item v5 MỎNG (MỞ LẠI 0211-7 đB): lượt lấy số chỉ mang list_id + seller —
-    // importer đường seller-only KHÔNG đụng captured_at/payload/cột khác.
-    // Lỗi trang (het-han/khong-nut) là `error` theo hợp đồng, không phải hidden_by_source.
-    if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac") {
-      batch.push({
-        source: "chotot-ads",
-        sourceId: `ct-${v.list_id}`,
-        kind: "ad",
-        fetchedAt: new Date().toISOString(),
-        payload: { list_id: v.list_id },
-        seller: {
-          accountRef: v.account_id ? `S06:${v.account_id}` : null,
-          displayName: null,
-          phone: kq.phone ?? null,
-          phoneStatus: kq.phone ? "available" : "error",
-          seenAt: new Date().toISOString(),
-        },
-      });
-      if (batch.length >= 500) {
-        const sid = await ghiSnapshot(batch.splice(0, 500), v.city_code ?? "vn");
-        console.log(`flush 500 → ${sid}`);
+      // state + mẫu đo
+      const soTin1 = state.da_thu[v.list_id1 ?? v.list_id]?.phone;
+      if (v.mau) {
+        mau.da_do++;
+        if (kq.phone && soTin1) kq.phone === soTin1 ? mau.trung++ : mau.khac++;
+      }
+      const cu = state.da_thu[v.list_id];
+      state.da_thu[v.list_id] = {
+        phone: kq.phone ?? null, status: kq.status, at: new Date().toISOString(), ms,
+        ...(cu ? { lan_truoc: { status: cu.status, phone: cu.phone ?? null, at: cu.at } } : {}),
+      };
+
+      // item v5 MỎNG (MỞ LẠI 0211-7 đB): lượt lấy số chỉ mang list_id + seller —
+      // importer đường seller-only KHÔNG đụng captured_at/payload/cột khác.
+      // Lỗi trang (het-han/khong-nut) là `error` theo hợp đồng, không phải hidden_by_source.
+      if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac") {
+        batch.push({
+          source: "chotot-ads",
+          sourceId: `ct-${v.list_id}`,
+          kind: "ad",
+          fetchedAt: new Date().toISOString(),
+          payload: { list_id: v.list_id },
+          seller: {
+            accountRef: v.account_id ? `S06:${v.account_id}` : null,
+            displayName: null,
+            phone: kq.phone ?? null,
+            phoneStatus: kq.phone ? "available" : "error",
+            seenAt: new Date().toISOString(),
+          },
+        });
+        if (batch.length >= 500) {
+          const sid = await ghiSnapshot(batch.splice(0, 500), v.city_code ?? "vn");
+          console.log(`flush 500 → ${sid}`);
+        }
+      }
+      // 0311-3 MỞ LẠI (3): ghi state sau MỖI tin có kết quả — dừng giữa lượt
+      // không còn mất kết quả đã thu (trước đây tới 24 tin)
+      await ghiState(state);
+      if (thu % 25 === 0) {
+        const giay = ((Date.now() - t0) / 1000 / thu).toFixed(1);
+        console.log(`tiến độ ${thu}/${viec.length} · ${giay}s/tin · có số ${ketQua.co_so} · lỗi ${JSON.stringify(errors)}`);
       }
     }
-    // 0311-3 MỞ LẠI (3): ghi state sau MỖI tin có kết quả — dừng giữa lượt
-    // không còn mất kết quả đã thu (trước đây tới 24 tin)
-    await ghiState(state);
-    if (thu % 25 === 0) {
-      const giay = ((Date.now() - t0) / 1000 / thu).toFixed(1);
-      console.log(`tiến độ ${thu}/${viec.length} · ${giay}s/tin · có số ${ketQua.co_so} · lỗi ${JSON.stringify(errors)}`);
-    }
-  };
+  }
   // 0311-3 vòng 3 (b): vòng lặp nằm trong try đã mở trước tabs — không mở try kép
   const dungLuong = await chayNhieuLuong({
     soLuong: THREADS,
