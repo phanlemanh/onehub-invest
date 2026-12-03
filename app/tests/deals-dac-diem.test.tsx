@@ -146,7 +146,7 @@ test("HVN-AC-5 round-trip urlThamSoDeal", () => {
 
 test("HVN-AC-5 chiều đỏ: bỏ điều kiện view thì nêu tham số view", { timeout: 600_000 }, async () => {
   // Giữ tham số $7 trong bản phá: bỏ hẳn cả vế thì Postgres không suy được kiểu của $7 và lỗi trước khi so danh sách.
-  await phaiDo(`AND ($7::text IS NULL OR $7 = ANY (dd."view"))`, `AND ($7::text IS NULL OR true)`, async () => {
+  await phaiDo(`[ASSERTION_FIELD.view]: \`($7::text IS NULL OR $7 = ANY (dd."view"))\`,`, `[ASSERTION_FIELD.view]: \`($7::text IS NULL OR true)\`,`, async () => {
     const sai = await maTranLoc();
     assert.deepEqual(sai, [], `HVN-AC-5: ô sai — ${sai.join(" · ")}`);
   }, /view=/);
@@ -230,10 +230,12 @@ test("HVN-AC-6 thanh lọc dựng thật hiện «Có giá trị x / y tin» và
   const t = TS({ furnished: "furnished" });
   const { dacDiem } = (await doc(t)).trang;
   const html = renderToStaticMarkup(<DealsBoLocKhiLoi thamSo={t} dacDiem={dacDiem} />);
-  const chu = new JSDOM(html).window.document.body.textContent ?? "";
+  const dom = new JSDOM(html).window.document;
+  const chu = dom.body.textContent ?? "";
   for (const { truc, nhan } of LOC_DAC_DIEM) {
     const p = dacDiem!.phu![truc];
-    assert.ok(chu.includes(`${nhan}: có giá trị ${p.x} / ${p.y} tin`), `HVN-AC-6: thanh lọc thiếu «${nhan}: có giá trị ${p.x} / ${p.y} tin»`);
+    const o = dom.querySelector(`[data-slot="field"]:has([aria-label="${nhan}"])`)?.textContent ?? "";
+    assert.ok(o.includes(`Có giá trị ${p.x} / ${p.y} tin`), `HVN-AC-6: ô ${nhan} thiếu «Có giá trị ${p.x} / ${p.y} tin»`);
   }
   const an = dacDiem!.phu!.furnished.y - dacDiem!.phu!.furnished.x;
   assert.ok(chu.includes(`Đang ẩn ${an} tin chưa có nội thất`), `HVN-AC-6: thiếu dòng «Đang ẩn ${an} tin chưa có nội thất»`);

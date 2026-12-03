@@ -67,6 +67,35 @@ async function doPhu(db) {
   } finally { await c.end(); }
 }
 
+/** Pháp lý theo nguồn của phát biểu: từ chữ (trước map), từ mã nguồn, sau map; chữ lệch mã. Chỉ đếm, không in chữ bài. */
+async function doPhapLy(db) {
+  const c = new pg.Client({ connectionString: URL(db) });
+  await c.connect();
+  try {
+    // Gom phát biểu pháp lý trước rồi nối bằng khoá chủ thể — nối thẳng bằng = ANY(hàm) lặp cả bảng phát biểu theo từng tin (đo 03/12: > 15 phút).
+    const { rows } = await c.query(`WITH f AS MATERIALIZED (
+        SELECT subject_key, rule_id, value FROM field_assertions
+         WHERE field = '${F.legal_status}' AND retracted_at IS NULL AND evidence_tier <> 'inferred'
+      ), o AS MATERIALIZED (
+        SELECT offer_id, source, kind, coalesce(property_type, 'unknown') AS loai, ("${F.legal_status}" IS NOT NULL) AS co,
+               offer_subject_keys(source, originating_system_key, post_ids) AS khoa
+          FROM sale_offers WHERE source IN ('S03', 'S06')
+      ), g AS (
+        SELECT k.offer_id, bool_or(f.rule_id LIKE 'chu-%') AS chu, bool_or(f.rule_id = 'payload.property_legal_document') AS ma,
+               array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id LIKE 'chu-%') AS vchu,
+               array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id = 'payload.property_legal_document') AS vma
+          FROM (SELECT offer_id, unnest(khoa) AS khoa FROM o) k JOIN f ON f.subject_key = k.khoa GROUP BY k.offer_id
+      ), t AS (
+        SELECT o.source, o.kind, o.loai, o.co, coalesce(g.chu, false) AS chu, coalesce(g.ma, false) AS ma, g.vchu, g.vma
+          FROM o LEFT JOIN g USING (offer_id))
+      SELECT source, kind, loai, count(*)::int y, count(*) FILTER (WHERE chu)::int chu, count(*) FILTER (WHERE ma)::int ma,
+             count(*) FILTER (WHERE chu AND ma)::int hai, count(*) FILTER (WHERE chu AND ma AND NOT (vchu && vma))::int lech, count(*) FILTER (WHERE co)::int sau
+        FROM t GROUP BY GROUPING SETS ((source, kind, loai), (source)) ORDER BY source, kind NULLS FIRST, loai`);
+    return ["pháp lý theo nguồn phát biểu: nguồn | kind | loại | tin | từ chữ (trước map) | từ mã | cả hai | chữ lệch mã | có cột (sau map)",
+      ...rows.filter((r) => r.y).map((r) => `  ${r.source} | ${r.kind ?? "gộp"} | ${r.loai ?? "gộp"} | ${r.y} | ${r.chu} ${f1(pct(r.chu, r.y))}% | ${r.ma} ${f1(pct(r.ma, r.y))}% | ${r.hai} | ${r.lech} | ${r.sau} ${f1(pct(r.sau, r.y))}%`)];
+  } finally { await c.end(); }
+}
+
 const pct = (x, y) => (y ? (100 * x) / y : 0);
 const f1 = (v) => v.toFixed(1).replace(".", ",");
 
@@ -111,6 +140,7 @@ async function main() {
   for (const k of COT) if (S03_GIOI_HAN.has(k)) console.log(`HVN-AC-9 tin bán S03: ${NHAN[k]} ${f1(pct(banS03[k] ?? 0, banS03.y))}% — giới hạn đã biết, không xét ngưỡng`);
   for (const [d, ok] of dong) console.log(`${d}${ok ? "" : " — ĐỎ"}`);
   console.log(`lệch cột so phát biểu: ${lech}`);
+  for (const d of await doPhapLy(TEN)) console.log(d);
   let ok = dong.every(([, x]) => x) && lech === 0;
   if (banChep) {
     const sau = await bamChung(nguon);

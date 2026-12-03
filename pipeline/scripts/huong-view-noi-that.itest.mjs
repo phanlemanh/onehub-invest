@@ -155,6 +155,7 @@ function lechCot(o, ky) {
 const S06_PAYLOAD = { balconydirection: 6, furnishing_sell: 2, property_legal_document: 5, subject: "Bán căn hộ 2PN",
   body: "Căn góc view hồ Tây, sổ hồng chính chủ, sẵn sàng giao dịch." };
 const S03_TEXT = "Bán căn hộ 2PN 70m2 giá 3,2 tỷ, view sông Hồng, full nội thất, ban công hướng Tây Bắc, đang chờ sổ";
+// Pháp lý: mã 5 chưa dùng (khớp chữ thấp, 03/12) nên chữ «sổ hồng chính chủ» quyết; mã 6 thắng chữ ở ca «nguồn lệch chữ».
 const KY_S06 = { direction_faces: "southeast", furnished: "furnished", legal_status: "so_rieng", view: ["lake"] };
 const KY_S03 = { direction_faces: "northwest", furnished: "furnished", legal_status: "cho_so", view: ["river"] };
 
@@ -182,6 +183,11 @@ test("HVN-AC-4 nguồn lệch chữ: cột theo trường nguồn, lower_disagre
     const o = await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]);
     assert.equal(o?.furnished, "unfurnished", "HVN-AC-4: cột furnished phải theo mã nguồn (fact) khi chữ nói khác");
     assert.equal(o?.field_provenance?.furnished?.lower_disagree, true, "HVN-AC-4: field_provenance.furnished thiếu lower_disagree");
+    await tinS06({ ...S06_PAYLOAD, property_legal_document: 6, body: "full nội thất, đang chờ sổ" });
+    await runTransformChotot(c);
+    const p = await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]);
+    assert.equal(p?.legal_status, "so_rieng", "HVN-AC-4: pháp lý mã 6 (trường nguồn) phải thắng chữ «đang chờ sổ»");
+    assert.equal(p?.field_provenance?.legal_status?.lower_disagree, true, "HVN-AC-4: field_provenance.legal_status thiếu lower_disagree");
   });
 });
 
