@@ -32,6 +32,8 @@ type W = (typeof WINDOWS)[number]
 const APP = path.join(ROOT, "app")
 const PIPE = path.join(ROOT, "pipeline")
 const NHANH = ["imageMerged", "inquiry", "imageUnmerged"] as const
+// GT8 (ro-quang-cao-ngoai-so-tin): hai khoá nhánh rổ hàng, quảng cáo thêm sau DF6 — không thuộc ba khoá DF6 đo, bỏ khi so số cũ.
+const NHANH_GT8 = ["basket", "ad"] as const
 
 // ---------- jsdom (cùng khuôn ops-dong-chay.test.tsx) ----------
 const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3465/ops/data-flow" })
@@ -133,7 +135,8 @@ const BAI: Bai[] = [
   ["d_chat", "chào cả nhà", "u3", "2026-10-24T10:00:00"], // chat → còn lại
   ["d_anh_chat", URL1, "u3", "2026-10-24T10:01:00"], // gần bài chữ không thành tin → ảnh chưa ghép
   ["d_yc", "Cần thuê căn 2pn khu này", "u4", "2026-10-24T11:00:00"], // Yêu cầu
-  ["d_ai_co", "Ai có căn bán 2pn 3 tỷ", "u5", "2026-10-24T11:30:00"], // khớp Yêu cầu nhưng parsePost ra loại → KHÔNG Yêu cầu
+  // GT8 (ro-quang-cao-ngoai-so-tin, Hỏi-2 Mạnh duyệt 01/12): bài tìm có loại cũng là Yêu cầu — trước GT8 ca này ghim «KHÔNG Yêu cầu».
+  ["d_ai_co", "Ai có căn bán 2pn 3 tỷ", "u5", "2026-10-24T11:30:00"], // bài tìm có chữ «bán» → Yêu cầu
   ["d_yc_tin", "Cần tìm căn 2pn ngân sách 3 tỷ", "u6", "2026-10-24T12:00:00"], // Yêu cầu nhưng nằm trong tin od2 → đọc được
   ["d_anh_tin", URL1, "u6", "2026-10-24T12:30:00"], // chỉ-ảnh nhưng nằm trong tin od2 → đọc được
   ["d_tin_cu", "Bán căn 3PN 90m2 giá 5 tỷ", "u7", "2026-10-10T09:00:00"], // tin cũ (ngoài 7 ngày)
@@ -148,9 +151,9 @@ const DF6_OFFERS: Offer[] = [
 ]
 /** Số nhánh S03 mà fixture dựng, theo cửa sổ (NOW = 26/10 12:00 VN; 7 ngày = 20…26/10). */
 const KY_VONG: Record<W, { imageMerged: number; inquiry: number; imageUnmerged: number }> = {
-  "7d": { imageMerged: 1, inquiry: 1, imageUnmerged: 3 },
-  "30d": { imageMerged: 2, inquiry: 1, imageUnmerged: 3 },
-  all: { imageMerged: 2, inquiry: 1, imageUnmerged: 3 },
+  "7d": { imageMerged: 1, inquiry: 2, imageUnmerged: 3 },
+  "30d": { imageMerged: 2, inquiry: 2, imageUnmerged: 3 },
+  all: { imageMerged: 2, inquiry: 2, imageUnmerged: 3 },
 }
 
 const admin = new pg.Client({ connectionString: localDbUrl() })
@@ -262,7 +265,7 @@ describe("DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy", () => {
     assert.equal(n, WINDOWS.length * NHANH.length, "số assert = cửa sổ × nhánh")
     // Nguồn độc lập thứ hai: gọi thẳng hàm của transform trên cùng lược đồ (cửa sổ toàn kho).
     const { baiAnhCuaTin } = await import("../../pipeline/transform-media.mjs")
-    const { parsePost, laYeuCau } = await import("../../pipeline/transform-zalo.mjs")
+    const { nhanBaiS03, chuDocS03 } = await import("../../pipeline/transform-zalo.mjs")
     const { laChiAnh } = await import("../../pipeline/lib/gop-anh.mjs")
     const { loadStgPosts } = await import("../../pipeline/lib/test-posts.mjs")
     const dem = await inSchema(S, async (c) => {
@@ -274,7 +277,7 @@ describe("DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy", () => {
       for (const p of posts as { post_id: string; text: string }[]) {
         if (daDoc.has(p.post_id)) continue
         if (laChiAnh(p.text)) d[daGhep.has(p.post_id) ? "imageMerged" : "imageUnmerged"]++
-        else if (!parsePost(p.text).kind && laYeuCau(p.text)) d.inquiry++
+        else if (nhanBaiS03(chuDocS03(p.text)) === "tim") d.inquiry++
       }
       return d
     })
@@ -292,7 +295,8 @@ describe("DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy", () => {
            for (const id of ganBaiAnh(tat.filter((p) => !laChiAnh(p.text)), tat.filter((p) => laChiAnh(p.text))).keys()) daGhep.add(id); }`,
       ),
     )
-    const libYc = chep("pipeline/lib/nhanh-bai-s03.mjs", mot(`if (!parsePost(bai.text ?? "").kind && laYeuCau(bai.text))`, `if (laYeuCau(bai.text))`))
+    // GT8: đột biến trả nhánh Yêu cầu về luật cũ (bỏ bài tìm có loại) — số Yêu cầu phải lệch.
+    const libYc = chep("pipeline/lib/nhanh-bai-s03.mjs", mot(`if (nhan === "tim")`, `if (!parsePost(bai.text ?? "").kind && laYeuCau(bai.text))`))
     const boChay = chep("pipeline/refresh-data-flow.mjs", mot("  const dem = await napNhanhBai(c);", "  const dem = {};"))
     await makeDf6(S_MUT)
     const f1 = await lamTuoi(S_MUT, { cach: "nap", nap: async (c) => (await import(libGhep)).napNhanhBai(c) })
@@ -334,18 +338,20 @@ describe("DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp ngu�
     ready()
     assert.deepEqual(vanDeAC2(FACTS), [])
     // Đối chứng dương: bài d_yc_tin (chữ Yêu cầu) và d_anh_tin (chỉ-ảnh) nằm trong tin → đọc được, không vào nhánh.
-    assert.equal(s03(FACTS.all).inquiry, 1, "d_yc_tin thành tin nên không là Yêu cầu")
+    // GT8 (Hỏi-2): d_ai_co nay là Yêu cầu; d_yc_tin thành tin nên vẫn không là Yêu cầu.
+    assert.equal(s03(FACTS.all).inquiry, 2, "d_yc_tin thành tin nên không là Yêu cầu")
     assert.equal(s03(FACTS.all).imageUnmerged, 3, "d_anh_tin thành tin nên không là ảnh chưa ghép")
   })
   test("DF6-AC-2 chiều đỏ: bỏ ưu tiên đọc được · nhánh ngày lệch ngày đăng", async () => {
     ready()
     await makeDf6(S_MUT)
-    const chong = await lamTuoi(S_MUT, { sql: mot("AND u.post_id IS NULL AND b.branch", "AND b.branch", 3)(flowSql()) })
+    // GT8: 600 thêm hai cột nhánh (basket, ad) cùng khuôn — năm chỗ.
+    const chong = await lamTuoi(S_MUT, { sql: mot("AND u.post_id IS NULL AND b.branch", "AND b.branch", 5)(flowSql()) })
     await makeDf6(S_MUT)
     const lech = await lamTuoi(S_MUT, {
       sql: mot(
-        "SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, image_merged, inquiry, image_unmerged FROM posts_daily",
-        "SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, 0 AS image_merged, 0 AS inquiry, 0 AS image_unmerged FROM posts_daily UNION ALL SELECT source, d - 40, 0, 0, 0, 0, image_merged, inquiry, image_unmerged FROM posts_daily",
+        "SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, image_merged, inquiry, image_unmerged, basket, ad FROM posts_daily",
+        "SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, 0 AS image_merged, 0 AS inquiry, 0 AS image_unmerged, 0 AS basket, 0 AS ad FROM posts_daily UNION ALL SELECT source, d - 40, 0, 0, 0, 0, image_merged, inquiry, image_unmerged, basket, ad FROM posts_daily",
       )(flowSql()),
     })
     console.log(`# DF6-AC-2 đỏ: ${vanDeAC2(chong)} | ${vanDeAC2(lech)}`)
@@ -355,7 +361,8 @@ describe("DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp ngu�
 })
 
 // ---------- AC-3: số cũ không đổi so với bản merge-base ----------
-const boNhanh = <T extends object>(x: T) => Object.fromEntries(Object.entries(x).filter(([k]) => !(NHANH as readonly string[]).includes(k)))
+const boNhanh = <T extends object>(x: T) =>
+  Object.fromEntries(Object.entries(x).filter(([k]) => !([...NHANH, ...NHANH_GT8] as readonly string[]).includes(k)))
 function banNen(): string | null {
   try {
     const mb = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: ROOT, encoding: "utf8" }).trim()

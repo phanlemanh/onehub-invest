@@ -137,7 +137,12 @@ async function dungCloud(c: pg.Client, sc: string) {
   const cl = `${sc}_cloud`
   await c.query(`CREATE SCHEMA ${cl}`)
   const allow = CLOUD_ALLOW as Record<string, string[]>
-  for (const t of ["sale_offers", "sellers", "properties"]) await c.query(`CREATE TABLE ${cl}.${t} AS SELECT ${allow[t].map((x) => `"${x}"`).join(", ")} FROM ${sc}.${t}`)
+  // Như sync thật: chỉ chép cột vừa được duyệt (CLOUD_ALLOW) vừa có ở bảng nguồn — view sale_offers của lược đồ thử dựng bằng 070
+  // nên không có cột thêm sau 070 (159 PL37), mà CLOUD_ALLOW đã có.
+  for (const t of ["sale_offers", "sellers", "properties"]) {
+    const co = new Set((await c.query(`SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2`, [sc, t])).rows.map((r) => r.column_name as string))
+    await c.query(`CREATE TABLE ${cl}.${t} AS SELECT ${allow[t].filter((x) => co.has(x)).map((x) => `"${x}"`).join(", ")} FROM ${sc}.${t}`)
+  }
   for (const t of ["areas", "property_offers"]) await c.query(`CREATE TABLE ${cl}.${t} AS SELECT * FROM ${sc}.${t}`)
   await c.query(`SET LOCAL search_path = ${cl}`)
   await c.query(SQL_034)
