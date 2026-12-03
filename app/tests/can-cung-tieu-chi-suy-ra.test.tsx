@@ -103,17 +103,23 @@ const SUA_KHOANG: [string, string] = [
 
 const chepDa: (() => void)[] = [];
 after(() => { for (const d of chepDa.splice(0)) d(); });
-/** Chép lib/deals.ts, thay các đoạn đã cho (mỗi đoạn có đúng một chỗ), nạp bản chép. */
-async function banChep(thay: [string, string][]): Promise<Deals> {
-  let goc = readFileSync(join(import.meta.dirname, "../src/lib/deals.ts"), "utf8");
-  for (const [tu, thanh] of thay) {
-    assert.equal(goc.split(tu).length, 2, `bản chép không áp được (phải đúng một chỗ): ${tu.slice(0, 80)}`);
-    goc = goc.replace(tu, thanh);
-  }
+/** Chép lib/deals.ts (và lib/deals-chi-tiet.ts khi có `thayChiTiet`), thay các đoạn đã cho (mỗi đoạn có đúng một chỗ), nạp bản chép. */
+async function banChep(thay: [string, string][], thayChiTiet: [string, string][] = []): Promise<Deals> {
   const lib = join(import.meta.dirname, "../src/lib");
+  const doc = (tenTep: string, ds: [string, string][]) => {
+    let goc = readFileSync(join(lib, tenTep), "utf8");
+    for (const [tu, thanh] of ds) {
+      assert.equal(goc.split(tu).length, 2, `bản chép không áp được (phải đúng một chỗ): ${tu.slice(0, 80)}`);
+      goc = goc.replace(tu, thanh);
+    }
+    return goc;
+  };
   const nha = mkdtempSync(join(tmpdir(), "cg22-ban-chep-"));
   const tep = join(nha, "deals.ts");
-  writeFileSync(tep, goc.replace(/from "\.\/([\w./-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(lib, `${ten}.ts`)).href}"`));
+  const troTuyetDoi = (ma: string) => ma.replace(/from "\.\/([\w./-]+)"/g, (_m, ten: string) =>
+    `from "${pathToFileURL(join(thayChiTiet.length && ten === "deals-chi-tiet" ? nha : lib, `${ten}.ts`)).href}"`);
+  if (thayChiTiet.length) writeFileSync(join(nha, "deals-chi-tiet.ts"), troTuyetDoi(doc("deals-chi-tiet.ts", thayChiTiet)));
+  writeFileSync(tep, troTuyetDoi(doc("deals.ts", thay)));
   chepDa.push(() => rmSync(nha, { recursive: true, force: true }));
   return import(pathToFileURL(tep).href);
 }
@@ -320,6 +326,24 @@ test("CG22-AC-3 đột biến bỏ diện tích của căn đang xem — đỏ",
   const lib = await banChep([[`  const can = locCungTieuChi(dongSo(goc), nhe.map(dongSo), chiPhuong);`,
     `  const can = locCungTieuChi({ ...dongSo(goc), areaM2: null }, nhe.map(dongSo), chiPhuong);`]]);
   await assert.rejects(() => kiemAc3(lib), /CG22-AC-3 \S+ cùng tiêu chí: (tong|ma) /, "CG22-AC-3 đột biến không đỏ đúng thông điệp");
+});
+
+// evals E3 khai đột biến «đổi thứ tự sắp (bỏ khoá mã căn)» (S4 vòng 4 góp ý 1 và 3: tệp test thiếu). Hai căn bằng nhau ở cờ cần xác minh và
+// mức giảm thì chỉ khoá mã căn quyết thứ tự; trong giao dịch, căn mã lớn được hạng phần trăm nhỏ hơn để bước đọc nhẹ đưa nó lên trước.
+test("CG22-AC-3 đột biến đổi thứ tự sắp (bỏ khoá mã căn) — đỏ", async () => {
+  await chuanBi();
+  const [nho, lon] = ["a-10", "a-11"];
+  await c.query("BEGIN");
+  try {
+    await c.query("UPDATE offer_price_rank SET hang_pct = CASE offer_id WHEN $1 THEN 50 ELSE 0.1 END WHERE offer_id = ANY($2::text[])", [nho, [nho, lon]]);
+    const tap = new Map((await tapDocLap()).map((r) => [r.offer, r]));
+    const [x, y] = [tap.get(nho), tap.get(lon)];
+    assert.ok(x && y && x.can === nho && y.can === lon && x.can < y.can && x.suspect === y.suspect && x.duoi === y.duoi && x.area === y.area,
+      "CG22-AC-3 tiền đề: hai căn phải cùng phường, cùng cờ, cùng mức giảm — chỉ khác mã");
+    await kiemAc3(m.deals); // đối chứng dương trên đúng dữ liệu này: bản thật vẫn giữ thứ tự
+    const lib = await banChep([], [[" || (a.canKey < b.canKey ? -1 : a.canKey > b.canKey ? 1 : 0));", ");"]]);
+    await assert.rejects(() => kiemAc3(lib), /CG22-AC-3 \S+ cùng tiêu chí: ma /, "CG22-AC-3 đột biến thứ tự không đỏ đúng thông điệp");
+  } finally { await c.query("ROLLBACK"); }
 });
 
 // ---------- AC-4 ----------
