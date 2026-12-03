@@ -67,7 +67,7 @@ Giới hạn: «dữ kiện đầu tiên» là trường bất kỳ, chưa chứ
 | PL20 gắn toà, phân khu | chữ bài cộng nhãn model | 345 phát biểu (91 toà, 254 phân khu), bên cạnh 16.646 phát biểu từ các luật gắn toà không dùng nhãn |
 | Dự án của tin (`du-an-ten-bai`) | tên dự án trong bài | 0 phát biểu còn sống được tạo |
 | Kiểm chéo thẻ địa chỉ nhóm | nhãn dự án dùng để đối chiếu, không phải nguồn địa chỉ | chưa đo |
-| PL37 (chưa gộp) | hiện toà, phân khu theo tin đăng trên Trang tin | +950 tin cộng dồn trên bản chép 28/11, không phải số mỗi ngày |
+| PL37 (đã gộp #666) | hiện toà, phân khu theo tin đăng trên Trang tin | +950 tin cộng dồn trên bản chép 28/11, không phải số mỗi ngày |
 | Ops: DO1, gắn nhãn, báo cáo ngày | đo độ đúng theo ngày | không cần nhanh |
 | Giá, m², phòng ngủ | không dùng | bộ đọc luật (parser) làm |
 
@@ -119,4 +119,5 @@ Ngoài phạm vi: lịch nạp (làn ZV), transform lô nhỏ (TT3), đọc lạ
 - Timebox: [đề xuất] 2026-12-07 (mốc MSV2).
 - Điều kiện kết luận (GS 03/12): một mình TT2 khó đạt 30 phút vì phần chờ nạp. Chừng nào TT3 hay lượt nạp 15 phút chưa nhanh hơn thì
   không kết luận SỐNG. Số «chờ nạp p90 khoảng 25 phút» là ước, chưa đo.
+- PL37 đã gộp (#666, 798a7c734): điều kiện «đo lại sau khi PL37 gộp» đã mở; số chưa đo lại.
 - Khác câu bat_khi của hàng: hàng ghi cả ngày, không tách giờ. Giữ cả ngày thì cần thêm lượt nạp đêm của ZV.
