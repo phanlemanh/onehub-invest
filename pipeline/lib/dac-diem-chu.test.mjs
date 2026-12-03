@@ -49,6 +49,22 @@ const MA_TRAN = [
   ["nhà không sổ giá rẻ", { legal_status: "khong_so" }],
   ["HĐMB, chờ sổ", { legal_status: "cho_so" }],
   ["so do mat bang can ho", {}],
+  // chưa có sổ, hay sổ chỉ là chuyện sau này → không phát biểu, không đoán «không sổ» (lấy từ 20 tin đọc tay, bỏ tên riêng và số)
+  ["đang chờ cấp sổ hồng", { legal_status: "cho_so" }],
+  ["nhà ở ngay và chờ nhận sổ", { legal_status: "cho_so" }],
+  ["đang làm sổ hồng riêng", { legal_status: "cho_so" }],
+  ["chưa có sổ hồng", {}],
+  ["hiện chưa có sổ đỏ, gọi để xem nhà", {}],
+  ["chưa ra được sổ hồng", {}],
+  ["thanh toán nốt khi nhận sổ hồng", {}],
+  ["người mua chịu phí lấy sổ hồng", {}],
+  ["đã nhận thông báo cấp sổ hồng", {}],
+  ["Chua co so hong", {}],
+  ["sổ hồng chưa có. Hợp đồng mua bán thì có", { legal_status: "hdmb" }],
+  ["hiện chưa có sổ hồng, chuyển nhượng HĐMB", { legal_status: "hdmb" }],
+  // phủ định ở mệnh đề khác không nuốt lời sổ thật
+  ["không cần chờ, sổ hồng riêng", { legal_status: "so_rieng" }],
+  ["đã có sổ hồng, sang tên ngay", { legal_status: "so_rieng" }],
   // hướng ban công
   ["ban công hướng Đông Nam", { direction_faces: "southeast" }],
   ["ban cong huong tay bac", { direction_faces: "northwest" }],
@@ -107,6 +123,23 @@ test("HVN-AC-3 chiều đỏ: bản sao bỏ luật phủ định thì câu «kh
     const { docDacDiemChu: docPha } = await import(pathToFileURL(join(tam, "dac-diem-chu.mjs")).href);
     const sai = chay(docPha);
     assert.ok(sai.some((s) => s.startsWith("«không có view hồ, tầng thấp»")), `HVN-AC-3 chiều đỏ: câu phủ định không đỏ — ${sai.join(" · ")}`);
+  } finally {
+    rmSync(tam, { recursive: true, force: true });
+  }
+});
+
+test("HVN-AC-3 chiều đỏ: bỏ luật «chưa có sổ» thì câu «chưa có sổ hồng» và «khi nhận sổ hồng» đọc nhầm thành sổ riêng", async () => {
+  const tam = mkdtempSync(join(tmpdir(), "hvn-ac3-"));
+  try {
+    const goc = dirname(new URL(import.meta.url).pathname);
+    for (const t of ["dac-diem-chu.mjs", "vocab.generated.mjs"]) cpSync(join(goc, t), join(tam, t));
+    const nguon = readFileSync(join(tam, "dac-diem-chu.mjs"), "utf8");
+    const pha = nguon.replace('if (code === "so_rieng" && (SO_CHUA_CO_TRUOC', 'if (code === "so_rieng" && false && (SO_CHUA_CO_TRUOC');
+    assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy luật chưa có sổ để phá — thước không chạm vật");
+    writeFileSync(join(tam, "dac-diem-chu.mjs"), pha);
+    const { docDacDiemChu: docPha } = await import(pathToFileURL(join(tam, "dac-diem-chu.mjs")).href);
+    const sai = chay(docPha);
+    for (const cau of ["«chưa có sổ hồng»", "«thanh toán nốt khi nhận sổ hồng»"]) assert.ok(sai.some((x) => x.startsWith(cau)), `HVN-AC-3 chiều đỏ: ${cau} không đỏ — ${sai.join(" · ")}`);
   } finally {
     rmSync(tam, { recursive: true, force: true });
   }

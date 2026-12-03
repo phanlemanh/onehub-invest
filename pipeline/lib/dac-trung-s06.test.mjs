@@ -42,7 +42,7 @@ function chayMaTran(doc) {
         && f[0].evidence.khoa === khoa && f[0].evidence.ma === Number(ma) && f[0].evidence.nhan === nhan, kq);
     }
   }
-  for (const [ma, value] of [[2, "cho_so"], [5, "hdmb"], [6, "so_rieng"]]) {
+  for (const [ma, value] of [[6, "so_rieng"]]) {
     const kq = doc({ payload: { property_legal_document: ma } }, "apartment");
     const f = kq.phat.filter((x) => x.field === "legal_status");
     o(`pháp lý ${ma}`, f.length === 1 && f[0].value === value && f[0].rule_id === "payload.property_legal_document"
@@ -52,7 +52,7 @@ function chayMaTran(doc) {
     const kq = doc({ payload: { property_legal_document: ma } }, loai);
     o(`pháp lý ${loai} ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === "chua-nhan", kq);
   }
-  for (const [ma, lyDo] of [[1, "chua-nhan"], [3, "ma-la"], [4, "ma-la"]]) {
+  for (const [ma, lyDo] of [[1, "chua-nhan"], [2, "chua-nhan"], [5, "chua-nhan"], [3, "ma-la"], [4, "ma-la"]]) {
     const kq = doc({ payload: { property_legal_document: ma } }, "apartment");
     o(`pháp lý ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === lyDo, kq);
   }
@@ -96,18 +96,18 @@ test("HVN-AC-2 chiều đỏ: bản sao tráo mã hướng 6 ↔ 7 thì ô «că
   }
 });
 
-test("HVN-AC-2 chiều đỏ: bản sao tráo mã pháp lý 2 ↔ 6 thì ô «pháp lý 2» và «pháp lý 6» đỏ", async () => {
+test("HVN-AC-2 chiều đỏ: bản sao đổi mã pháp lý 6 sang chờ sổ thì ô «pháp lý 6» đỏ", async () => {
   const tam = mkdtempSync(join(tmpdir(), "hvn-ac2-"));
   try {
     const goc = dirname(new URL(import.meta.url).pathname);
     for (const t of ["dac-trung-s06.mjs", "vocab.generated.mjs", "sdt-trong-chuoi.mjs"]) cpSync(join(goc, t), join(tam, t));
     const nguon = readFileSync(join(tam, "dac-trung-s06.mjs"), "utf8");
-    const pha = nguon.replace("2: { value: L.cho_so", "2: { value: L.so_rieng").replace("6: { value: L.so_rieng, nhan", "6: { value: L.cho_so, nhan");
+    const pha = nguon.replace("6: { value: L.so_rieng, nhan", "6: { value: L.cho_so, nhan");
     assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy bảng mã pháp lý để phá — thước không chạm vật");
     writeFileSync(join(tam, "dac-trung-s06.mjs"), pha);
     const { docDacDiemS06: docPha } = await import(pathToFileURL(join(tam, "dac-trung-s06.mjs")).href);
     const sai = chayMaTran(docPha);
-    for (const ten of ["pháp lý 2:", "pháp lý 6:"]) assert.ok(sai.some((x) => x.startsWith(ten)), `HVN-AC-2 chiều đỏ: ô «${ten}» không đỏ — sai: ${sai.join(" · ")}`);
+    for (const ten of ["pháp lý 6:"]) assert.ok(sai.some((x) => x.startsWith(ten)), `HVN-AC-2 chiều đỏ: ô «${ten}» không đỏ — sai: ${sai.join(" · ")}`);
   } finally {
     rmSync(tam, { recursive: true, force: true });
   }

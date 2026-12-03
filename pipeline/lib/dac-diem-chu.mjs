@@ -38,12 +38,25 @@ const NOI_THAT = [
 // Thứ tự ưu tiên khi một bài nêu nhiều tình trạng sổ: chờ sổ và sổ chung là tình trạng hiện tại của căn, thắng lời «sổ hồng»
 // chung chung; sổ riêng thắng hợp đồng mua bán (căn đã có sổ thì HĐMB chỉ là giấy tờ kèm).
 const PHAP_LY = [
-  ["cho_so", `(?:ch[oờ] s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
+  ["cho_so", `(?:ch[oờ]\\s+(?:(?:c[aấ]p|nh[aậ]n|ra|l[aấ]y)\\s+)?s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
   ["so_chung_vi_bang", `(?:s[oổ] chung|vi b[aằ]ng|gi[aấ]y tay)`],
   ["khong_so", `(?:kh[oô]ng s[oổ]|ko s[oổ])`],
   ["so_rieng", `(?:s[oổ] (?:h[oồ]ng|đỏ)|shr|sđcc)`],  // «so do» không dấu bỏ: trùng «sơ đồ»
   ["hdmb", `(?:hđmb|hdmb|h[oợ]p đ[oồ]ng mua b[aá]n)`],
 ];
+
+/**
+ * Chữ quanh «sổ hồng», «sổ đỏ», «SHR» cho thấy căn CHƯA có sổ riêng hoặc câu chỉ nhắc sổ như chuyện sau này («chưa có sổ», «khi nhận sổ»,
+ * «phí lấy sổ», «chưa ra được sổ», «thông báo cấp sổ»): chỗ khớp ấy không thành phát biểu nào — không đoán ra không sổ (GS phán 03/12).
+ */
+const SO_CHUA_CO_TRUOC = new RegExp(dd([
+  "ch[uư]a(?:\\s+(?:c[oó]|ra|nh[aậ]n|l[aà]m|l[aấ]y|c[aấ]p|đ[uư][oợ]c)){0,3}",
+  "(?:kh[oô]ng|ko)\\s+(?:c[oó]|ra|nh[aậ]n|đ[uư][oợ]c)",
+  "(?:khi|l[uú]c|đ[eể]|ch[oờ]|đ[oợ]i)\\s+(?:nh[aậ]n|ra|c[oó]|l[aấ]y|c[aấ]p|l[aà]m)",
+  "(?:ph[ií]|ti[eề]n)\\s+(?:l[aấ]y|l[aà]m|ra|c[aấ]p|nh[aậ]n)",
+  "th[oô]ng b[aá]o\\s+(?:c[aấ]p|c[aá]p|ra)",
+].map((x) => `(?:${truoc}${x})`).join("|").replace(/^/, "(?:").concat(")\\s*$")), "iu");
+const SO_CHUA_CO_SAU = new RegExp(dd("^\\s*(?:ri[eê]ng\\s*)?(?:hi[eệ]n\\s*)?(?:ch[uư]a\\s+(?:c[oó]|ra|l[aà]m)|đang\\s+(?:ch[oờ]|l[aà]m))"), "iu");
 
 const HUONG = [
   ["southeast", "đ[oô]ng nam"], ["northeast", "đ[oô]ng b[aắ]c"], ["southwest", "t[aâ]y nam"], ["northwest", "t[aâ]y b[aắ]c"],
@@ -81,10 +94,13 @@ function docView(goc, t) {
     evidence: { trich: trich(goc, dau.index, dau[0].length) } }];
 }
 
-function docTheoBang(goc, t, bang, field, tienTo) {
-  for (const [code, mau] of bang) {
-    const m = new RegExp(dd(`${truoc}${mau}${sau}`), "iu").exec(t);
-    if (m) return [{ field, value: code, rule_id: `${tienTo}-${code}`, evidence: { trich: trich(goc, m.index, m[0].length) } }];
+/** Pháp lý theo thứ tự ưu tiên của PHAP_LY; riêng «sổ riêng» bỏ các chỗ khớp mà chữ quanh nói chưa có sổ. */
+function docPhapLy(goc, t) {
+  for (const [code, mau] of PHAP_LY) {
+    for (const m of t.matchAll(new RegExp(dd(`${truoc}${mau}${sau}`), "giu"))) {
+      if (code === "so_rieng" && (SO_CHUA_CO_TRUOC.test(t.slice(Math.max(0, m.index - 30), m.index)) || SO_CHUA_CO_SAU.test(t.slice(m.index + m[0].length, m.index + m[0].length + 30)))) continue;
+      return [{ field: ASSERTION_FIELD.legal_status, value: code, rule_id: `chu-phap-ly-${code}`, evidence: { trich: trich(goc, m.index, m[0].length) } }];
+    }
   }
   return [];
 }
@@ -117,7 +133,7 @@ export function docDacDiemChu(text) {
   return [
     ...docView(goc, t),
     ...docNoiThat(goc, t),
-    ...docTheoBang(goc, t, PHAP_LY, ASSERTION_FIELD.legal_status, "chu-phap-ly"),
+    ...docPhapLy(goc, t),
     ...docHuongBanCong(goc, t),
   ];
 }
