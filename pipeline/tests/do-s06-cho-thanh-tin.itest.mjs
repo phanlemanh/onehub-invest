@@ -23,12 +23,12 @@ const tep = () => join(mkdtempSync(join(tmpdir(), "pl38-so-")), "so.jsonl");
 let goc;
 let demSnap = 0;
 /** Một snapshot thu đuôi thật trên đĩa (đúng hình bộ thu ghi), thu `phut` phút trước. */
-function snap(ids, phut) {
+function snap(ids, phut, them = {}) {
   const luc = new Date(Date.now() - phut * PHUT);
   const ten = `hcmc__chotot-ads__${luc.toISOString().slice(0, 19).replaceAll(":", "").replace("T", "T")}-${++demSnap}`;
   const dir = join(goc, "snapshots/hcmc", ten);
   mkdirSync(dir, { recursive: true });
-  const buf = gzipSync(JSON.stringify(ids.map((id) => ({ source: "chotot-ads", payload: { list_id: Number(id) } }))));
+  const buf = gzipSync(JSON.stringify(ids.map((id) => ({ source: "chotot-ads", payload: { list_id: Number(id), ...them } }))));
   writeFileSync(join(dir, "items-0001.json.gz"), buf);
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ schemaVersion: 1, snapshotId: ten, city: "hcmc", source: "chotot-ads", startedAt: luc.toISOString(),
     finishedAt: luc.toISOString(), counts: { items: ids.length, failed: 0 }, coverage: { notes: ["thu-duoi 1000/u"] },
@@ -92,6 +92,32 @@ async function ketBiGhiDe() {
 t("PL38-AC-10 tin kẹt bị lượt thu đủ ghi đè dấu thu vẫn là tin kẹt", async () => {
   await nen();
   doi(cli(await ketBiGhiDe()), 1, /chưa thành tin: 1 /, /^không đạt: 1 tin kẹt quá 15′$/m);
+});
+const DU = { price: 8_000_000, size: 40, type: "u" };
+/** Bước nạp hỏng: tin 9 đã thu về đĩa 60′ trước mà stg không có. Ba tin cạnh nó không đáng tính. */
+async function chuaNap() {
+  const so = await mau();
+  snap(["9"], 60, DU);
+  snap(["10"], 60, { ...DU, price: 0 }); snap(["11"], 60, { ...DU, size: null }); snap(["12"], 60, { ...DU, type: "k" });
+  snap(["13"], 14, DU); // chưa quá 15 phút
+  return so;
+}
+t("PL38-AC-10 tin đã thu mà chưa nạp vào stg vẫn là tin kẹt; thiếu giá, thiếu m², loại khác, dưới 15′ thì không", async () => {
+  await nen();
+  doi(cli(await chuaNap()), 1, /chưa thành tin: 1 /, /^không đạt: 1 tin kẹt quá 15′$/m);
+});
+t("PL38-AC-10 tin đã nạp thì xét giá của stg, không xét đĩa", async () => {
+  await nen();
+  const so = await mau();
+  await tin(c, 14, { gia: 0 }); snap(["14"], 60, DU);
+  doi(cli(so), 0, /chưa thành tin: 0 /, /^đạt$/m);
+});
+t("PL38-AC-10 tin chưa nạp thu nhiều lần: xét bản thu mới nhất", async () => {
+  await nen();
+  const so = await mau();
+  snap(["15"], 60, DU); snap(["15"], 30, { ...DU, price: 0 });
+  snap(["16"], 60, { ...DU, price: 0 }); snap(["16"], 30, DU);
+  doi(cli(so), 1, /chưa thành tin: 1 /);
 });
 t("PL38-AC-10 tin kẹt thu trước mốc, thu lại sau mốc: vẫn kẹt, giờ thu là lần đầu", async () => {
   await nen();
@@ -199,8 +225,9 @@ t("PL38-AC-10 phiên chỉ đọc", async () => {
 // [tên, thay, gieo, bản thật: mã + câu, bản sao: mã + câu]. Bản sao phải SAI đúng kiểu đã cấy, không phải hỏng (thoát 4).
 const votMot = async () => { const s = await mau(); await vot(1); return [...s, DAY(180)]; };
 const DO = [
-  ["đếm kẹt theo dấu thu của stg (lỗi vòng 2)", [["s.list_id = ANY($1::bigint[])", "s.list_id = ANY($1::bigint[]) AND s.captured_at < now() - interval '15 minutes'"]], ketBiGhiDe, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
-  ["bỏ mốc 15 phút của tin kẹt", [[".filter(([, ms]) => bayGio - ms > PHUT_KET * 60_000)", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
+  ["bỏ tin chưa nạp vào stg", [["THEN t.id = ANY($2::bigint[])", "THEN false AND t.id = ANY($2::bigint[])"]], chuaNap, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
+  ["đếm kẹt theo dấu thu của stg (lỗi vòng 2)", [["ELSE s.price > 0", "ELSE s.captured_at < now() - interval '15 minutes' AND s.price > 0"]], ketBiGhiDe, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
+  ["bỏ mốc 15 phút của tin kẹt", [[".filter(([, x]) => bayGio - x.ms > PHUT_KET * 60_000)", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
   ["bỏ tin vớt khỏi mẫu", [[".filter((x) => x.ms >= duoi.get(x.id))", ".filter((x) => !x.vot && x.ms >= duoi.get(x.id))"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
   ["không chặn theo tin vớt", [["if (votTre > 0)", "if (false)"]], votMot, [1, /rồi lượt đầy đủ mới vớt$/m], [0, /^đạt$/m]],
   ["lấy trung vị thay p90", [["const p90 = pc(0.9);", "const p90 = pc(0.5);"]], () => mau({ tre: [40, ...LECH, 40, 40] }), [1, /p90 40\.0′ vượt trần/], [0, /p90 3\.0′/]],
