@@ -24,6 +24,21 @@ async function quanTri(fn) {
   await sys.connect();
   try { return await fn(sys); } finally { await sys.end(); }
 }
+const daTao = new Set(); // DB do chính bộ này vừa tạo
+/** Tên được phép xoá: đúng khuôn tên và do chính bộ này tạo; khác thì ném trước khi gửi câu nào. */
+export function kiemTenXoa(ten, tao = daTao) {
+  if (typeof ten !== "string" || !/^oneinvest_suite_pl38_[a-z0-9_]+$/.test(ten)) throw new Error(`pl38-gieo: từ chối xoá DB «${ten}» (sai khuôn tên)`);
+  if (!tao.has(ten)) throw new Error(`pl38-gieo: từ chối xoá DB «${ten}» (bộ này không tạo)`);
+  return ten;
+}
+async function taoDb(sys, ten, mau) {
+  await sys.query(`CREATE DATABASE ${ten} TEMPLATE ${mau}`);
+  daTao.add(ten);
+}
+export async function xoaDb(sys, ten, tao = daTao) {
+  await sys.query(`DROP DATABASE IF EXISTS ${kiemTenXoa(ten, tao)} WITH (FORCE)`);
+  tao.delete(ten);
+}
 let khuon = null;
 /**
  * Khuôn riêng của bộ: DB mới dựng từ migration bằng ci-db-init (như DB của lượt), rồi khoá kết nối. Không chép từ DB của lượt:
@@ -32,10 +47,7 @@ let khuon = null;
 async function dungKhuon() {
   if (khuon) return;
   const ten = `oneinvest_suite_pl38_khuon_${process.pid}`;
-  await quanTri(async (sys) => {
-    await sys.query(`DROP DATABASE IF EXISTS ${ten}`);
-    await sys.query(`CREATE DATABASE ${ten} TEMPLATE template0`);
-  });
+  await quanTri((sys) => taoDb(sys, ten, "template0"));
   khuon = ten;
   const r = spawnSync(process.execPath, [join(PIPE, "../scripts/ci-db-init.mjs")], { env: { ...process.env, DATABASE_URL: urlDb(ten) }, encoding: "utf8" });
   assert.equal(r.status, 0, `dựng khuôn từ migration lỗi: ${(r.stdout + r.stderr).slice(-600)}`);
@@ -50,9 +62,9 @@ async function dbMoi(cu) {
   await cu?.end().catch(() => {});
   const moi = `oneinvest_suite_pl38_${process.pid}_${++demDb}`;
   await quanTri(async (sys) => {
-    if (dbCa) await sys.query(`DROP DATABASE IF EXISTS ${dbCa} WITH (FORCE)`); // DB của ca trước, chỉ bộ này dùng
+    if (dbCa) await xoaDb(sys, dbCa); // DB của ca trước
     dbCa = null;
-    await sys.query(`CREATE DATABASE ${moi} TEMPLATE ${khuon}`);
+    await taoDb(sys, moi, khuon);
     dbCa = moi;
   });
   process.env.DATABASE_URL = urlDb(moi);
@@ -63,8 +75,8 @@ export async function donBo(c) {
   await c?.end().catch(() => {});
   if (!TRONG_CUM || !khuon) return;
   await quanTri(async (sys) => {
-    if (dbCa) await sys.query(`DROP DATABASE IF EXISTS ${dbCa} WITH (FORCE)`);
-    await sys.query(`DROP DATABASE IF EXISTS ${khuon}`);
+    if (dbCa) await xoaDb(sys, dbCa);
+    await xoaDb(sys, khuon);
   });
 }
 

@@ -4,11 +4,22 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import * as T from "../transform-chotot.mjs";
-import { banSao, chup, donBo, gieoNen, im, tin, TEN_NGUON_GIA, TRONG_CUM } from "./pl38-gieo.mjs";
+import { banSao, chup, donBo, gieoNen, im, tin, TEN_NGUON_GIA, TRONG_CUM, xoaDb } from "./pl38-gieo.mjs";
 
 let c;
 after(() => donBo(c));
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới --chay-trong", timeout: 300_000 }, fn);
+test("PL38 rào xoá DB thử: tên lạ hay DB không do bộ này tạo thì ném, không gửi câu nào", async () => {
+  const gui = [];
+  const sys = { query: async (q) => { gui.push(q); } };
+  for (const ten of ["oneinvest", "oneinvest_may_thu", "postgres", "oneinvest_suite_pl38", "oneinvest_suite_pl380_1", "xoneinvest_suite_pl38_1",
+    "oneinvest_suite_pl38_1; DROP DATABASE oneinvest", "oneinvest_suite_pl38_1\n", "", undefined])
+    await assert.rejects(xoaDb(sys, ten, new Set([ten])), /sai khuôn tên/, `phải từ chối «${ten}»`);
+  await assert.rejects(xoaDb(sys, "oneinvest_suite_pl38_1_1", new Set()), /bộ này không tạo/);
+  assert.deepEqual(gui, []);
+  await xoaDb(sys, "oneinvest_suite_pl38_1_1", new Set(["oneinvest_suite_pl38_1_1"]));
+  assert.deepEqual(gui, ["DROP DATABASE IF EXISTS oneinvest_suite_pl38_1_1 WITH (FORCE)"], "đối chứng: tên hợp lệ thì xoá");
+});
 test("PL38 chạy trong cụm dùng một lần", () => assert.ok(TRONG_CUM));
 
 const offer = (id) => mintOfferId("S06", String(id));
