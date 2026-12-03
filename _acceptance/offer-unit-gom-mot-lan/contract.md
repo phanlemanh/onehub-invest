@@ -21,6 +21,10 @@ số mốc chậm thêm 9 giây, vượt ngưỡng đã ký (2 giây, 20%). Hàn
 
 ## Criteria
 
+Cách đo chung cho AC-1 (b), AC-2, AC-3, AC-4: bản chép DB máy thu tên `oneinvest_suite_*`, đã `ANALYZE`, đã áp 138 và 148, đã nạp
+`flow_s03_branch` và bật cờ nhánh; thiếu một điều kiện thì phép đo dừng mã 2 và nêu tên. Đổi giữa hai bản bằng `CREATE OR REPLACE VIEW
+public.offer_unit` trong chính phiên đo; ngay trước mỗi lượt in và kiểm `pg_get_viewdef` có hay không có `MATERIALIZED` ở `gom`.
+
 ### AC-1 — View trả đúng như trước
 Given (a) DB trống có tin giả phủ mọi ô của bảng phủ ca (toà, trục, căn, xung đột toà khác, hai trục; căn từ mã trong phát biểu, tra
 theo tầng, nhiều căn) và (b) bản chép DB máy thu,
@@ -32,37 +36,42 @@ thì chiều ngược ra đúng 1 dòng.
 Given bản chép DB máy thu và một mốc ngày ghim cố định (`oneinvest.flow_now`), cờ nhánh nạp một lần,
 When chạy 600 với view 138 rồi với view 160 trong hai giao dịch `ROLLBACK`,
 Then `facts` của cả ba cửa sổ (`7d`, `30d`, `all`) và `detail` của dòng `s03-moc-ngay` bằng nhau (bỏ `computed_at`, `checked_at`);
-đối chứng: cùng phép so với view bị sửa một điều kiện thì lệch.
+`unit_linked`, `stack_linked` và `days[].unitLinked` của S03 đều trên 0. Đối chứng: hạ đúng một tin mức căn xuống mức trục trong view
+thì `unit_linked` của `detail` giảm đúng 1 và `facts` lệch đúng ở các khoá của gắn căn.
 
 ### AC-3 — Nhanh lên, gom chạy một lần
-Given bản chép DB máy thu đã `ANALYZE`, trên cùng phiên, ba vòng xen kẽ,
-When chạy 600 với view 138 và view 160, và `EXPLAIN (ANALYZE)` của `offer_unit` view 160,
-Then trung vị với 160 ≤ 70% trung vị với 138; phần số mốc của 160 chậm thêm ≤ 2 giây và ≤ 20%; nút gom của view 160 có `loops=1`
-còn của 138 có `loops` trên 1.000.
+Given bản chép, một lượt làm nóng không tính, rồi năm vòng, thứ tự bản 138 và 160 đảo qua từng vòng,
+When chạy 600 đủ và 600 nền (600 của cây này bỏ khoá advisory, các CTE `moc_*` và khoá `milestones`, đúng ba khuôn của
+`so-so-tren-man-theo-ngay/probes/do-may-thu.mjs`) với từng bản view, và `EXPLAIN (ANALYZE)` hai câu `gan_can_link`, `truc_link`,
+Then trung vị 600 đủ với 160 ≤ 70% trung vị 600 đủ với 138; trung vị (600 đủ − 600 nền), đều với 160, ≤ 2 giây và ≤ 20% của 600 nền;
+nút Aggregate dưới CTE `gom` có `loops=1` ở cả hai câu với 160, trên 1.000 với 138. Vòng có tải máy trước lượt trên 8 (một phút) bị bỏ
+và chạy lại; không đủ năm vòng hợp lệ thì phép đo dừng mã 2. Báo cáo ghi số thô và tải từng vòng.
 
 ### AC-4 — Nơi khác đọc view không đổi
 Given bản chép DB máy thu,
 When so view `offer_registry_link` (148) và các cột, kiểu, quyền của `offer_unit` trước và sau khi áp 160,
-Then `offer_registry_link` bằng nhau hai chiều; tên, kiểu, thứ tự cột và quyền của `offer_unit` giữ nguyên.
+Then `offer_registry_link` bằng nhau hai chiều và khác rỗng (đối chứng: hạ một tin mức căn trong view thì phải lệch); tên, kiểu, thứ tự cột và quyền của `offer_unit` giữ nguyên.
 
 ### AC-5 — Áp được, chạy lại được, lùi được
-Given DB có 138 và DB chưa có `offer_unit`,
-When áp 160 hai lần, áp 160 ở DB chưa có view, rồi áp lại khối view của 138,
-Then lần hai không đổi gì; DB thiếu view thì dừng với thông điệp nêu 160 cần 138 áp trước; sau khi lùi, view trùng hệt 138;
-so văn bản 160 với 138 chỉ khác chữ `MATERIALIZED` và phần chú thích, chốt đầu tệp.
+Given DB có 138, DB chỉ có 131, và DB chưa có `offer_unit`,
+When áp 160 hai lần, áp 160 ở hai DB còn lại, rồi áp lại khối view của 138,
+Then lần hai không đổi gì; DB chỉ có 131 (view không có `can_pb`) và DB thiếu view đều dừng với thông điệp «160: cần áp 138 trước»; sau khi lùi, view trùng hệt 138;
+so văn bản 160 với 138 chỉ khác chữ `MATERIALIZED` và phần chú thích, chốt đầu tệp. Bộ test ghép trục, căn (`pipeline/tests/ghep-tin-truc-can-131.itest.mjs`) xanh khi áp thêm 160 sau 138.
 
 ### AC-6 — Lời áp máy thu đủ năm thứ
 Given `_acceptance/offer-unit-gom-mot-lan/ap-may-thu.md`,
 When người vận hành đọc,
 Then có lệnh áp, số chạy thử, sao lưu (bản định nghĩa view cũ), cách lùi (áp lại khối view 138), lệnh kiểm sau gồm
-`EXPLAIN` gom `loops=1` và thời gian bước làm tươi trong `cloud-sync.log` trước và sau.
+`EXPLAIN` gom `loops=1` và thời gian bước làm tươi trong `cloud-sync.log` trước và sau; mức đạt (`loops=1` và bước làm tươi không chậm hơn trước), mức phải lùi (số mốc S03
+của hôm nay khác trước áp, hoặc bước làm tươi lỗi), và khung giờ áp tránh lúc cloud-sync chạy.
 
 ## Coverage
 
 - Loại tin gắn: toà · trục · căn · xung đột toà khác · hai trục — AC-1.
 - Nguồn căn: mã trong phát biểu · tra theo tầng · nhiều căn — AC-1.
-- Đường đọc: 600 · view 148 — AC-2, AC-4. Cloud: view không lên cloud.
-- Trạng thái DB: trống · bản chép máy thu · thiếu 138 · áp lại · lùi — AC-1, AC-3, AC-5.
+- Nơi đọc view: 600 (hai câu) — AC-2; view 148 — AC-4; `pipeline/lib/ghep-tin-truc-can-ghi.mjs` và bộ test 131 — AC-5; hai script đo
+  (`do-gan-tin-cloud.mjs`, `ghep-tin-truc-can-*`) chỉ đọc, cùng kết quả theo AC-1. Cloud: view không lên cloud.
+- Trạng thái DB: trống · bản chép máy thu · chỉ có 131 · thiếu view · áp lại · lùi — AC-1, AC-3, AC-5.
 
 ## Out of scope
 
