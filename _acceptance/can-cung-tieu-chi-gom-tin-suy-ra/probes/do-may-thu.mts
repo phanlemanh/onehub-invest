@@ -6,6 +6,8 @@
 // Việc mở tab từng căn chia cho CG22_SO_TIEN_TRINH (mặc định 4) tiến trình con cùng đọc một DB (chia-manh.mjs); cộng thiếu, trùng hay
 // lệch một căn thì đỏ. `--so-sanh <K> --mau <N>`: ĐO NHỎ, không phải lượt chấm — không chấm lại, đo N căn bằng 1 rồi K tiến trình
 // trên cùng danh sách, so từng căn, in thời gian và tải. `--manh <tệp>`: tiến trình con, không gọi tay.
+// Mốc giờ: cả lượt (cha, con, đếm độc lập) đọc một mốc cố định lấy ngay sau bước chấm (moc-gio.mjs) — hết chuyện tin qua mốc 45 ngày
+// rời tập giữa lượt. `--dem-moc <giờ>,<giờ>…`: không phải lượt chấm — chỉ in số căn của danh sách tại từng mốc rồi thoát.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,6 +27,8 @@ const soSanh = thamSo("--so-sanh") === null ? 0 : Number(thamSo("--so-sanh"));
 const mau = Number(thamSo("--mau") ?? 0);
 if (thamSo("--so-sanh") !== null && !(Number.isInteger(soSanh) && soSanh >= 2 && Number.isInteger(mau) && mau > 0)) { console.error("do-may-thu: --so-sanh <K ≥ 2> cần --mau <N>"); process.exit(2); }
 if (!soSanh && process.argv.includes("--mau")) { console.error("do-may-thu: --mau chỉ đi cùng --so-sanh (không có lượt chấm trên mẫu)"); process.exit(2); }
+const demMoc = thamSo("--dem-moc")?.split(",") ?? null;
+const { PGOPTIONS, datMoc, kiemMa, kiemMoc, kiemView } = await import(pathToFileURL(join(import.meta.dirname, "moc-gio.mjs")).href);
 const { SO_TIEN_TRINH, bangSo, chayManh, gopPhan, khacNhau, theoCha } = await import(pathToFileURL(join(import.meta.dirname, "chia-manh.mjs")).href);
 const SO_TT = Number(process.env.CG22_SO_TIEN_TRINH ?? SO_TIEN_TRINH);
 if (!Number.isInteger(SO_TT) || SO_TT < 1 || SO_TT > 8) { console.error(`do-may-thu: CG22_SO_TIEN_TRINH phải từ 1 tới 8, có «${process.env.CG22_SO_TIEN_TRINH}»`); process.exit(2); }
@@ -46,7 +50,21 @@ const { xetCan } = (await import(pathToFileURL(join(import.meta.dirname, "doi-ch
 const { CO_TRANG_DEAL } = await import(pathToFileURL(join(GOC, "app/src/lib/deals-chi-tiet.ts")).href);
 const CO_TRANG = CO_TRANG_DEAL[0] as number;
 const { xepHangGia } = await import(pathToFileURL(join(GOC, "pipeline/xep-hang-gia.mjs")).href);
-if (!tepManh && !soSanh) await xepHangGia(c, { log: (s: string) => { if (/suy ra/.test(s)) console.log(`chấm: ${s}`); } });
+if (!tepManh && !soSanh && !demMoc) await xepHangGia(c, { log: (s: string) => { if (/suy ra/.test(s)) console.log(`chấm: ${s}`); } });
+
+let MOC = process.env.CG22_MOC ?? "";
+if (!tepManh) {
+  kiemMa(GOC);
+  await kiemView(c);
+  MOC = (await c.query("SELECT pg_catalog.now()::text AS m")).rows[0].m as string;
+  await datMoc(c, MOC);
+  process.env.PGOPTIONS = PGOPTIONS; // mọi kết nối của pool app mở sau dòng này, và của tiến trình con
+  process.env.CG22_MOC = MOC;
+  console.log(`Mốc giờ cố định của lượt: ${MOC}`);
+} else if (!MOC || process.env.PGOPTIONS !== PGOPTIONS) { console.error("do-may-thu: tiến trình con thiếu mốc giờ"); process.exit(2); }
+const appPool = (await import(pathToFileURL(join(GOC, "app/src/lib/db.ts")).href)).pool as { query: (s: string, v?: unknown[]) => Promise<unknown>; end: () => Promise<void> };
+await kiemMoc((q: string, v: unknown[]) => appPool.query(q, v), MOC);
+if (!tepManh) await kiemMoc((q: string, v: unknown[]) => c.query(q, v), MOC);
 
 type Deals = typeof import("../../../app/src/lib/deals.ts");
 const sau: Deals = await import(pathToFileURL(join(GOC, "app/src/lib/deals.ts")).href);
@@ -130,8 +148,7 @@ const kySuy = new Set(docLap.map((r) => r.offer_id as string));
 const coSuy = new Set(dong.filter((d) => d.suy).map((d) => d.id));
 const lechDem = [...kySuy].filter((x) => !coSuy.has(x)).concat([...coSuy].filter((x) => !kySuy.has(x)));
 
-// Tập đổi giữa lượt đi trang và lượt mở tab (tin qua mốc 45 ngày theo now(), lượt dài cỡ 3 giờ): đọc lại số trên dòng rồi mới xét
-// (doi-chieu.mjs). Đếm riêng để không nuốt im.
+// Mốc giờ đã cố định nên tập không đổi theo giờ; phép đọc lại số trên dòng (doi-chieu.mjs) vẫn giữ và đếm riêng, mong 0.
 const { ketQua, soCan } = await chayManh(dong, SO_TT, nha, lenhCon);
 const { lech, viDu, doiTap, tren20 } = bangSo(ketQua);
 
@@ -145,13 +162,21 @@ console.log(`| Căn lệch sau hàng${doiChung ? " (đối chứng: bản trư�
 console.log(`| Căn × chế độ tập đổi giữa lượt (đọc lại số trên dòng rồi khớp) | ${doiTap.length} |`);
 console.log(`| Thời gian | ${Math.round((Date.now() - bdPha) / 1000)} s |`);
 if (viDu.length) console.log(`Ví dụ lệch: ${viDu.join(" · ")}`);
-if (doiTap.length) console.log(`Tập đổi giữa lượt: ${doiTap.join(" · ")}`);
+if (doiTap.length) console.log(`Tập đổi giữa lượt DÙ MỐC CỐ ĐỊNH (phải xem lại): ${doiTap.join(" · ")}`);
 // Thoát khác 0 khi còn căn lệch hay đếm độc lập lệch. Với --truoc-hang, pha có căn suy ra phải lệch: thoát 0 ở đó nghĩa là phép đo mù.
 // Đối chứng dương trong chính lượt chấm (S4 vòng 1, finding AC-6): pha có nhãn bật mà không căn suy ra nào lên danh sách, hay bản
 // trước hàng không lệch căn nào, thì phép đo mù — «0 lệch sau hàng» khi ấy không chứng gì.
 const mu = phaiCo && (coSuy.size === 0 || lech.truoc.tieuChi + lech.truoc.phuong === 0);
 if (mu) console.error(`do-may-thu: ĐỎ — pha «${ten}» đo mù: ${coSuy.size} căn suy ra, ${lech.truoc.tieuChi + lech.truoc.phuong} căn lệch trước hàng (cần > 0)`);
 return mu || lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
+}
+if (demMoc) {
+  for (const m of demMoc) {
+    await datMoc(c, m);
+    console.log(`mốc ${m}: ${(await sau.getDealsTrang(TS))!.trang.tong} căn`);
+  }
+  rmSync(nha, { recursive: true, force: true });
+  process.exit(0);
 }
 // ĐO NHỎ (không phải lượt chấm): cùng một danh sách mẫu, 1 tiến trình rồi K tiến trình, hai lần mỗi loại; so từng căn.
 if (soSanh) {
@@ -175,6 +200,15 @@ if (soSanh) {
     console.log(`${K} tiến trình: ${giay.toFixed(1)} s · căn ${soCan.join("+")}=${ketQua.length} · tải ${taiDau}→${tai()} · lệch trước ${b.lech.truoc.tieuChi}/${b.lech.truoc.phuong} · lệch sau ${b.lech.sau.tieuChi}/${b.lech.sau.phuong} · đổi tập ${b.doiTap.length} · >20 ${b.tren20}`);
   }
   let hongNho = dsMau.length === 0;
+  if (lan.some((l) => bangSo(l.ketQua).doiTap.length)) { hongNho = true; console.error("do-may-thu: ĐỎ — còn căn đổi tập dù mốc giờ cố định"); }
+  // Đối chứng của mốc: đọc lại cùng mốc phải ra đúng danh sách ấy; dời mốc một ngày phải ra danh sách khác.
+  const dauDs = (x: typeof ds) => JSON.stringify(x);
+  const lai = await docDanhSach();
+  await datMoc(c, (await c.query("SELECT ($1::timestamptz + interval '1 day')::text AS m", [MOC])).rows[0].m as string);
+  const sau1Ngay = await docDanhSach();
+  await datMoc(c, MOC);
+  console.log(`Đối chứng mốc giờ: cùng mốc ${dauDs(lai) === dauDs(ds) ? "y hệt" : "KHÁC"} (${lai.length} căn) · dời một ngày ${dauDs(sau1Ngay) === dauDs(ds) ? "KHÔNG ĐỔI" : "khác"} (${sau1Ngay.length} căn)`);
+  if (dauDs(lai) !== dauDs(ds) || dauDs(sau1Ngay) === dauDs(ds)) { hongNho = true; console.error("do-may-thu: ĐỎ — đối chứng mốc giờ không đạt"); }
   for (const l of lan.slice(1)) {
     const khac = khacNhau(lan[0].ketQua, l.ketQua);
     if (khac.length) { hongNho = true; console.error(`do-may-thu: ĐỎ — ${l.K} tiến trình khác lượt đầu ở ${khac.length} căn`); }
@@ -201,5 +235,5 @@ if (!n1.n) {
 }
 rmSync(nha, { recursive: true, force: true });
 await c.end();
-await (await import(pathToFileURL(join(GOC, "app/src/lib/db.ts")).href)).pool.end().catch(() => {});
+await appPool.end().catch(() => {});
 process.exit(hong ? 1 : 0);
