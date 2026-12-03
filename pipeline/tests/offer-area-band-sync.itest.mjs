@@ -75,6 +75,10 @@ async function nanCloud(c) {
     if ((await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) await c.query(`TRUNCATE public.${q(t)} CASCADE`);
   // Cloud thật không có các bảng chỉ-ở-máy-thu này (leakGate, VT1). Bản chép mang chúng kèm phát biểu đã gieo; 045 cấm TRUNCATE nên xoá bảng.
   // Chỉ ở DB cloud_mau của cụm dùng một lần. View trước, bảng sau.
+  // Trước khi xoá, đòi mọi phát biểu là của bộ gieo: 9 dòng gắn toà + 2 dòng dải. Có dòng lạ thì dừng, không xoá che đi.
+  const { rows: fa } = await c.query("SELECT rule_id LIKE 'dtsr-%' AS dai, count(*)::int n FROM public.field_assertions WHERE rule_id LIKE 'dtsr-%' OR rule_id = 'ghep-toa-cot' GROUP BY 1 ORDER BY 1");
+  assert.deepEqual(fa, [{ dai: false, n: 9 }, { dai: true, n: 2 }], "phát biểu trên cloud thử khác bộ gieo");
+  assert.equal((await c.query("SELECT count(*)::int n FROM public.field_assertions")).rows[0].n, 11, "cloud thử có phát biểu không do bộ gieo");
   for (const ten of ["offer_unit", "offer_building", "offer_project", "field_assertions", "registry_aliases"]) {
     const { rows: [k] } = await c.query("SELECT relkind::text k FROM pg_class WHERE oid = to_regclass($1)", [`public.${ten}`]);
     if (k) await c.query(`DROP ${k.k === "m" ? "MATERIALIZED VIEW" : k.k === "v" ? "VIEW" : "TABLE"} public.${q(ten)} CASCADE`);
@@ -218,4 +222,10 @@ t("GC3-AC-2/sync: cloud bằng view; tin nghỉ rời; bảng vắng bỏ qua c�
   const v = await chay(cap);
   assert.equal(v.code, 0, v.log.slice(-800));
   assert.match(v.log, /bỏ qua offer_area_band — cloud chưa có bảng/);
+  // Lượt sync không tự dựng bảng phát biểu; chốt rò rỉ vẫn cắn khi cloud có một dòng.
+  assert.equal((await cap.admin.query("SELECT to_regclass('public.field_assertions')::text r")).rows[0].r, null);
+  await cap.admin.query("CREATE TABLE public.field_assertions (x int); INSERT INTO public.field_assertions VALUES (1)");
+  const ro = await chay(cap);
+  assert.notEqual(ro.code, 0, "cloud có phát biểu mà lượt sync vẫn đạt");
+  assert.match(ro.log, /LEAK GATE FAIL \(sau tráo\): field_assertions=1/);
 });

@@ -26,7 +26,7 @@ import {
 
 const DB_URL = process.env.DATABASE_URL ?? ""
 // db-thu đặt tên DB là <tên>_<pid>. Executor gc3_app đặt GC3_APP=1: lúc đó không được bỏ qua ca nào.
-const skip = /\/oneinvest_suite_gc3a_\d+(\?|$)/.test(DB_URL) ? false : "chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)"
+const skip = /\/oneinvest_suite_gc3a(_\d+)?(\?|$)/.test(DB_URL) ? false : "chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)"
 if (process.env.GC3_APP === "1" && skip) throw new Error(`gc3_app: tên DB không khớp, mọi ca sẽ bị bỏ qua`)
 const GOC = join(import.meta.dirname, "../..")
 const KINDS = ["sale", "rent_lt"] as const
