@@ -43,6 +43,8 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
   "_acceptance/gan-tin-len-cloud/ap.md",
+  // pipeline/sync-cloud-nguyen-van.test.mjs (PL37 E4) đọc tờ áp của hồ sơ: đủ năm mục, chờ lời riêng cho phần cloud.
+  "_acceptance/hien-toa-phan-khu-nguyen-van/ap.md",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
