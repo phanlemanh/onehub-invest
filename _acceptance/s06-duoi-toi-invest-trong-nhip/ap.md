@@ -14,7 +14,8 @@
 
 E8 trên M5, 03/12, sha `9b44c6d77`, bản chép `oneinvest_may_thu` lúc 2026-12-02T12:41:05Z (`cham-m5-0312.md`): 558 tin chờ thật,
 không cấy, một lượt, 8,5 s; so với lượt đầy đủ: 0 lệch. Lượt lẻ cùng sha: 3,2 s. Số nền máy thu 02/12 23:02Z: 859 tin chờ (trần một lượt 2.000).
-Ngưỡng dừng ở bước 2: lượt quá 60 giây (lệnh tự dừng, không ghi dòng nào), hay số tin ghi lệch số chờ đọc ngay trước quá 5 %.
+Ngưỡng dừng ở bước 2, người xem đồng hồ: lượt quá 60 giây. Lệnh KHÔNG tự dừng khi cả lượt quá 60 giây; nó chỉ tự dừng khi một câu
+SQL quá 60 giây hay chờ khoá quá 10 giây, và khi ấy không ghi dòng nào. Dừng nữa khi số tin ghi lệch số chờ đọc ngay trước quá 5 %.
 
 ## Sao lưu trước
 
@@ -29,5 +30,5 @@ ghi vào `~/backup/pl38-truoc-ap.dump` trước bước 2. Số người bán c�
 ## Lệnh kiểm sau
 
 Ngoài một giờ sau lượt đầy đủ, khi có ít nhất 20 tin đuôi thu sau mốc áp:
-`node ~/dev/onehub-invest/pipeline/scripts/do-s06-cho-thanh-tin.mjs --tu <mốc áp>` — thoát 0: tin kẹt 0, p90 ≤ 10′; thoát 3: chưa đủ mẫu,
+`node ~/dev/onehub-invest/pipeline/scripts/do-s06-cho-thanh-tin.mjs [--tu <mốc áp>]` (bỏ `--tu` thì mốc là lượt nhỏ đầu tiên trong `pipeline/logs/s06-luot.jsonl`) — thoát 0: tin kẹt 0, p90 ≤ 10′; thoát 3: chưa đủ mẫu,
 đo lại sau, không coi là đạt. Lệch thì bỏ dòng gọi, báo GS, không tự sửa cho khớp.

@@ -61,7 +61,8 @@ t("PL38-AC-1 đỏ: bản sao bỏ vế chưa có bản ghi", async () => {
 // ── AC-2, AC-3 ──
 const MOI = { phuong: 101, khongPhuong: 102, vungLa: 103, duongCoSo: 104, duongTrong: 105, tenNguon: 106, coSo: 107, anSo: 108,
   ghep: 109, haiSo: 110, khongTk: 111 };
-const CU = { nguoiGhep: 201, haiSoCu: 202, ngoai: 203 };
+const CU = { nguoiGhep: 201, haiSoCu: 202, ngoai: 203, soCu: 204 };
+const NGOAI = Object.values(CU); // bốn tin ngoài tập; chỉ 203 khác tài khoản với mọi tin mới
 async function gieo2() {
   c = await gieoNen(c);
   // nền: tin cũ đi qua lượt đầy đủ
@@ -72,8 +73,8 @@ async function gieo2() {
   await dayDu();
   // tin ngoài tập mang thứ lượt đầy đủ sẽ sửa mà lượt nhỏ phải để yên
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
-    VALUES ('S06:${CU.ngoai}', 'street_raw', 'Đường 0900 000 009', 'observed', 'legacy', 'thử', 'thử', '{}', now()),
-           ('S06:${CU.ngoai}', 'block_raw', 'Toà ${TEN_NGUON_GIA}', 'observed', 'legacy', 'thử', 'thử', '{}', now())`);
+    SELECT 'S06:' || k, x.f, x.v, 'observed', 'legacy', 'thử', 'thử', '{}', now() FROM unnest($1::text[]) k,
+      (VALUES ('street_raw', 'Đường 0900 000 009'), ('block_raw', $2)) x(f, v)`, [NGOAI.map(String), `Toà ${TEN_NGUON_GIA}`]);
   // tin mới
   await tin(c, MOI.phuong);
   await tin(c, MOI.khongPhuong, { phuong: "Phường Không Có" });
@@ -90,7 +91,6 @@ async function gieo2() {
   await tin(c, MOI.haiSo, { tk: "B", so: SO(6) });
   await tin(c, MOI.khongTk, { tk: null, so: SO(7) });
 }
-const COT_SO = ["seller_phone", "seller_phone_hash", "field_provenance"];
 const moiIds = Object.values(MOI).map(offer);
 const subMoi = new Set(Object.values(MOI).map((i) => `S06:${i}`));
 
@@ -128,17 +128,25 @@ t("PL38-AC-2 lượt nhỏ bằng lượt đầy đủ từng cột", async () =
 });
 t("PL38-AC-3 tin ngoài tập giữ nguyên, trừ số của tin cùng tài khoản", async () => {
   const { truoc, a, b } = await haiNhanh();
-  assert.deepEqual(a.tin[offer(CU.ngoai)], truoc.tin[offer(CU.ngoai)], "PL38-AC-3 tin ngoài tập bị đổi");
-  const ngoai = (x) => x.phatBieu.filter((p) => p.subject_key === `S06:${CU.ngoai}`);
-  assert.deepEqual(ngoai(a), ngoai(truoc), "PL38-AC-3 phát biểu ngoài tập bị đổi");
-  assert.notDeepEqual(ngoai(b), ngoai(truoc), "đối chứng: lượt đầy đủ phải rút hai phát biểu này");
-  for (const id of [CU.haiSoCu, CU.nguoiGhep, 204]) {
-    const bo = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !COT_SO.includes(k)));
-    assert.deepEqual(bo(a.tin[offer(id)]), bo(truoc.tin[offer(id)]), `PL38-AC-3 tin ${id} đổi ngoài cột số`);
-    for (const k of COT_SO) assert.deepEqual(a.tin[offer(id)][k], b.tin[offer(id)][k], `PL38-AC-3 tin ${id} cột ${k} khác lượt đầy đủ`);
-  }
-  assert.ok(truoc.tin[offer(CU.haiSoCu)].seller_phone && !a.tin[offer(CU.haiSoCu)].seller_phone, "PL38-AC-3 số ghép phải bị rút khi tài khoản có số thứ hai");
+  kiem3({ truoc, a, b });
+  assert.ok(truoc.tin[offer(CU.haiSoCu)].seller_phone && !a.tin[offer(CU.haiSoCu)].seller_phone, "nền: số ghép phải bị rút khi tài khoản có số thứ hai");
 });
+const pbCua = (x, id) => x.phatBieu.filter((p) => p.subject_key === `S06:${id}`);
+function kiem3({ truoc, a, b }) {
+  assert.equal(NGOAI.length, 4);
+  for (const id of NGOAI) {
+    const [t0, ta, tb] = [truoc, a, b].map((x) => x.tin[offer(id)]);
+    assert.ok(t0 && ta && tb);
+    const bo = ({ seller_phone: _p, seller_phone_hash: _h, field_provenance: { seller_phone: _s, ...fp }, ...o }) => ({ ...o, fp });
+    assert.ok(pbCua(truoc, id).length > 2, "nền: tin ngoài tập phải có phát biểu");
+    assert.deepEqual(pbCua(a, id), pbCua(truoc, id), `PL38-AC-3 phát biểu của tin ${id} bị đổi`);
+    assert.deepEqual(bo(ta), bo(t0), `PL38-AC-3 tin ${id} đổi ngoài số người bán`);
+    const so = (o) => [o.seller_phone, o.seller_phone_hash, o.field_provenance.seller_phone];
+    assert.deepEqual(so(ta), so(tb), `PL38-AC-3 số của tin ${id} khác lượt đầy đủ`);
+    assert.notDeepEqual(pbCua(b, id), pbCua(truoc, id), `đối chứng: lượt đầy đủ phải rút phát biểu bẩn của tin ${id}`);
+  }
+  assert.deepEqual(a.tin[offer(CU.ngoai)], truoc.tin[offer(CU.ngoai)], "PL38-AC-3 tin khác tài khoản bị đổi");
+}
 const DO = {
   "bỏ gán số": ["transform-chotot.mjs", [["await ganSdtS06(client, { listIds });", "listIds ? { bo_qua: 'x' } : await ganSdtS06(client);"]]],
   "rút đường cả bảng": ["transform-chotot.mjs", [["rutDuongCoSoGoc(cl, { subjects })", "rutDuongCoSoGoc(cl)"]]],
@@ -147,11 +155,13 @@ t("PL38-AC-2 đỏ: bản sao bỏ bước gán số", async () => {
   const M = await banSao(...DO["bỏ gán số"]);
   await assert.rejects(async () => soSanh(await haiNhanh(M)), /PL38-AC-2\//);
 });
-t("PL38-AC-3 đỏ: bản sao rút đường cả bảng", async () => {
-  const M = await banSao(...DO["rút đường cả bảng"]);
-  const { truoc, a } = await haiNhanh(M);
-  const ngoai = (x) => x.phatBieu.filter((p) => p.subject_key === `S06:${CU.ngoai}`);
-  assert.notDeepEqual(ngoai(a), ngoai(truoc));
+for (const [ten, thay] of [
+  ["rút đường cả bảng", DO["rút đường cả bảng"][1]],
+  ["rút tên nguồn cả bảng", [["docPhatBieuTenNguonS06(client, tenNguon, { subjects });", "docPhatBieuTenNguonS06(client, tenNguon);"]]],
+  ["rút đường chỉ ở một tin cùng tài khoản", [["rutDuongCoSoGoc(cl, { subjects })", "rutDuongCoSoGoc(cl, { subjects: subjects && [...subjects, 'S06:204'] })"]]],
+]) t(`PL38-AC-3 đỏ: bản sao ${ten}`, async () => {
+  const M = await banSao("transform-chotot.mjs", thay);
+  await assert.rejects(async () => kiem3(await haiNhanh(M)), /PL38-AC-3 phát biểu của tin/);
 });
 for (const [ten, cu, moi] of [
   ["chỉ gán số trong tin của tập", "OR nullif(btrim(s.payload ->> 'account_id'), '') IN (", "OR false AND nullif(btrim(s.payload ->> 'account_id'), '') IN ("],
@@ -171,25 +181,67 @@ function soSanhVaCu(k) {
   for (const id of [CU.haiSoCu]) assert.deepEqual(k.a.tin[offer(id)].seller_phone, k.b.tin[offer(id)].seller_phone, "PL38-AC-3 số tin cũ lệch");
 }
 
-// ── AC-4, AC-5 ──
-t("PL38-AC-4 chạy lại không ghi dòng nào", async () => {
-  await gieo1();
-  const a = await nho();
-  assert.equal(a.kq.ket, "xong");
-  const xmin = async () => (await c.query(`SELECT md5(string_agg(offer_id || xmin::text, ',' ORDER BY offer_id)) m FROM sale_offer_records`)).rows[0].m;
-  const truoc = [await xmin(), await chup(c)];
-  const b = await nho();
+// ── AC-4 ──
+/** Dấu mọi dòng của hai bảng, kể cả phát biểu đã rút: khoá + xmin. Bất cứ lần ghi nào, kể cả ghi lại y hệt, đều đổi dấu. */
+const dau = async () => Promise.all([["sale_offer_records", "offer_id"], ["field_assertions", "id"]].map(async ([b, k]) =>
+  (await c.query(`SELECT count(*)::int n, md5(string_agg(${k}::text || ':' || xmin::text, ',' ORDER BY ${k})) m FROM ${b}`)).rows[0]));
+async function kiem4(M = T) {
+  const truoc = [await dau(), await chup(c)];
+  const b = await nho(M);
+  assert.deepEqual((await dau()), truoc[0], "PL38-AC-4 có dòng bị ghi");
+  assert.deepEqual(await chup(c), truoc[1], "PL38-AC-4 nội dung đổi");
   assert.deepEqual([b.kq.ket, b.kq.tin], ["trong", 0]);
   assert.ok(b.log.some((l) => /0 tin/.test(l)), b.log.join("\n"));
-  assert.deepEqual([await xmin(), await chup(c)], truoc);
+}
+t("PL38-AC-4 chạy lại không ghi dòng nào ở cả hai bảng", async () => {
+  await gieo1();
+  assert.equal((await nho()).kq.ket, "xong");
+  for (const x of await dau()) assert.ok(x.n > 0);
+  await kiem4();
 });
-t("PL38-AC-5 2.001 tin: 2.000 tin cũ nhất, rồi một tin, rồi không", async () => {
+t("PL38-AC-4 đỏ: bản sao lấy cả tin đã có thì ghi lại", async () => {
+  await gieo1(); await nho();
+  const M = await banSao("transform-chotot.mjs", [["AND NOT EXISTS (SELECT 1 FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = s.list_id::text)", ""]]);
+  await assert.rejects(kiem4(M), /PL38-AC-4 có dòng bị ghi/);
+});
+t("PL38-AC-4 đỏ: rút một phát biểu rồi ghi lại y hệt thì dấu phải đổi, dù nội dung sống không đổi", async () => {
+  await gieo1(); await nho();
+  const M = { chayLuotNho: async (cl, o) => {
+    await cl.query(`WITH r AS (SELECT id FROM field_assertions WHERE retracted_at IS NULL ORDER BY id LIMIT 1)
+      UPDATE field_assertions f SET retracted_at = clock_timestamp(), retract_reason = 'thử' FROM r WHERE f.id = r.id`);
+    await cl.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+      SELECT subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at FROM field_assertions WHERE retract_reason = 'thử'`);
+    return T.chayLuotNho(cl, o);
+  } };
+  const noi = await chup(c);
+  await assert.rejects(kiem4(M), /PL38-AC-4 có dòng bị ghi/);
+  assert.deepEqual(await chup(c), noi, "đối chứng: riêng nội dung sống không thấy được lần ghi này");
+});
+
+// ── AC-5 ──
+/** 2.001 tin: khoá càng lớn càng cũ, trừ một tin khoá giữa là mới nhất. Vậy «cũ nhất» khác cả «khoá nhỏ nhất» lẫn «khoá lớn nhất». */
+const MOI_NHAT = 11_000;
+async function gieo5() {
   c = await gieoNen(c);
   await c.query("BEGIN");
-  for (let i = 0; i < 2001; i++) await tin(c, 10_000 + i, { tk: null, luc: new Date(Date.UTC(2026, 10, 1) + i * 60_000).toISOString() });
+  for (let i = 0; i < 2001; i++) {
+    const id = 10_000 + i;
+    await tin(c, id, { tk: null, luc: new Date(Date.UTC(2026, 10, 1) + (id === MOI_NHAT ? 5000 : 2001 - i) * 60_000).toISOString() });
+  }
   await c.query("COMMIT");
-  assert.equal((await nho()).kq.tin, 2000);
-  assert.equal((await c.query("SELECT count(*)::int n FROM sale_offer_records WHERE originating_system_key = '12000'")).rows[0].n, 0, "tin mới nhất phải ở lượt hai");
-  assert.equal((await nho()).kq.tin, 1);
-  assert.equal((await nho()).kq.ket, "trong");
-});
+}
+const daGhi = async () => (await c.query("SELECT originating_system_key::int k FROM sale_offer_records ORDER BY 1")).rows.map((r) => r.k);
+async function kiem5(M = T) {
+  assert.equal((await nho(M)).kq.tin, 2000, "PL38-AC-5 lượt một");
+  assert.deepEqual(await daGhi(), Array.from({ length: 2001 }, (_, i) => 10_000 + i).filter((k) => k !== MOI_NHAT), "PL38-AC-5 phải là đúng 2.000 tin cũ nhất");
+  assert.equal((await nho(M)).kq.tin, 1, "PL38-AC-5 lượt hai");
+  assert.equal((await daGhi()).length, 2001);
+  assert.equal((await nho(M)).kq.ket, "trong");
+}
+t("PL38-AC-5 2.001 tin: đúng 2.000 tin cũ nhất, rồi một tin, rồi không", async () => { await gieo5(); await kiem5(); });
+for (const [ten, moi] of [["theo khoá tăng", "ORDER BY s.list_id"], ["theo khoá giảm", "ORDER BY s.list_id DESC"], ["mới nhất trước", "ORDER BY coalesce(s.list_time, s.captured_at) DESC, s.list_id"]])
+  t(`PL38-AC-5 đỏ: bản sao chọn ${ten}`, async () => {
+    await gieo5();
+    const M = await banSao("transform-chotot.mjs", [["ORDER BY coalesce(s.list_time, s.captured_at), s.list_id", moi]]);
+    await assert.rejects(kiem5(M), /PL38-AC-5 phải là đúng 2\.000 tin cũ nhất/);
+  });

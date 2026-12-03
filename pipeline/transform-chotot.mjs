@@ -5,7 +5,8 @@
 // tiên ward_name_v3 (tên phường mới 2025, khớp OSM đã migrate), fallback
 // match tên từ subject như transform-zalo. Upsert KHÔNG xóa cũ — fabric
 // tích luỹ theo thời gian phục vụ trend.
-import { realpathSync } from "node:fs";
+import { appendFileSync, mkdirSync, realpathSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { mintOfferId } from "./lib/offer-key.mjs";
@@ -266,6 +267,18 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
 export const KHOA_S06 = 33806;
 export const TRAN_LUOT_NHO = 2000;
 
+/** Nhật ký lượt (mỗi dòng một JSON, chỉ ở máy): lệnh đo AC-10 đọc để biết tin nào do lượt nhỏ ghi và lượt đầy đủ chạy lúc nào. */
+export const soLuot = () => process.env.S06_SO_LUOT ?? fileURLToPath(new URL("./logs/s06-luot.jsonl", import.meta.url));
+/** Ghi một dòng; ghi hỏng thì báo stderr, không làm hỏng lượt. */
+export function ghiSoLuot(dong) {
+  try {
+    mkdirSync(dirname(soLuot()), { recursive: true });
+    appendFileSync(soLuot(), JSON.stringify({ luc: new Date().toISOString(), ...dong }) + "\n");
+  } catch (e) {
+    console.error(`transform-chotot: không ghi được nhật ký lượt: ${e.message}`);
+  }
+}
+
 /** Tin thô đủ giá, m², loại bán hay thuê, chưa có bản ghi tin; cũ trước, tối đa `tran`. Chỉ đọc. */
 export async function chonTinMoi(client, { tran = TRAN_LUOT_NHO } = {}) {
   const { rows } = await client.query(
@@ -280,7 +293,7 @@ export async function chonTinMoi(client, { tran = TRAN_LUOT_NHO } = {}) {
 /**
  * Lượt nhỏ: chỉ tin mới, một giao dịch. Lượt đầy đủ (hay lượt nhỏ khác) đang giữ khoá thì nhường, không chờ.
  * @param {import("pg").Client} client kết nối riêng, chưa mở giao dịch
- * @returns {Promise<{ ket: "nhuong"|"trong"|"xong", tin: number }>}
+ * @returns {Promise<{ ket: "nhuong"|"trong"|"xong", tin: number, listIds?: string[] }>}
  */
 export async function chayLuotNho(client, { tran = TRAN_LUOT_NHO, ghi = console.log } = {}) {
   const { rows: [{ co }] } = await client.query("SELECT pg_try_advisory_lock($1) AS co", [KHOA_S06]);
@@ -305,7 +318,7 @@ export async function chayLuotNho(client, { tran = TRAN_LUOT_NHO, ghi = console.
       throw e;
     }
     ghi(`lượt nhỏ S06: ${listIds.length} tin`);
-    return { ket: "xong", tin: listIds.length };
+    return { ket: "xong", tin: listIds.length, listIds };
   } finally {
     await client.query("SELECT pg_advisory_unlock($1)", [KHOA_S06]).catch(() => {});
   }
@@ -318,12 +331,15 @@ async function main() {
   await client.connect();
   try {
     if (process.argv.includes("--phan-moi")) {
-      await chayLuotNho(client);
+      const kq = await chayLuotNho(client);
+      if (kq.ket === "xong") ghiSoLuot({ loai: "nho", list_ids: kq.listIds.map(String) });
       return;
     }
     await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]); // PL38: chờ lượt nhỏ xong; đóng kết nối là nhả
     // Giữ như trước khi tách hàm: mỗi câu upsert tự commit (không bọc transaction)
+    ghiSoLuot({ loai: "day-du", moc: "bat-dau" });
     await runTransformChotot(client);
+    ghiSoLuot({ loai: "day-du", moc: "xong" });
   } finally {
     await client.end();
   }

@@ -1,6 +1,7 @@
 // pl38-gieo.mjs — mồi chung của bài kiểm PL38 (s06-duoi-toi-invest-trong-nhip). Số điện thoại, tên đường, tên nguồn đều bịa.
 import { spawnSync } from "node:child_process";
-import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -8,6 +9,7 @@ import pg from "pg";
 
 export const PIPE = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const TRONG_CUM = !!process.env.DB_THU_CONTAINER && !!process.env.DATABASE_URL;
+process.env.S06_SO_LUOT ??= join(mkdtempSync(join(tmpdir(), "pl38-so-")), "so.jsonl"); // nhật ký lượt của bài kiểm không rơi vào pipeline/logs
 export const TEN_NGUON_GIA = "Nguonthugia";
 const SNAP = "pl38-snap";
 

@@ -71,14 +71,14 @@ evals:
     cmd: config:executors.script.pl38_do
     status: not-run
     expected: "Chạy sau khi dòng gọi đã lên máy thu, chỉ đọc, dưới 5 giây: in số tin của lượt thu đuôi quá 15 phút chưa thành tin (= 0), số nền 859; ít nhất 20 tin đuôi thu sau mốc áp, đo cách lượt đầy đủ hơn 1 giờ, p90 thu → thành tin ≤ 10 phút; nhật ký có dòng lượt nhỏ trong khung. Không đủ mẫu thì thoát khác 0."
-    paths: [pipeline/scripts/do-s06-cho-thanh-tin.mjs]
+    paths: [pipeline/transform-chotot.mjs, pipeline/scripts/do-s06-cho-thanh-tin.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-10
     executor: script
     cmd: config:executors.script.pl38_do_test
     expected: "exit 0; lệnh đo trên bộ mồi: đếm đúng tin kẹt của lượt đuôi, không đếm tin dưới 15 phút, tin thiếu giá, tin của lượt quét đủ; 0 tin đuôi sau mốc, hay có lượt đầy đủ trong 1 giờ, thì thoát khác 0 kèm «chưa đủ mẫu»; phiên chỉ đọc. Chiều đỏ: bản sao bỏ mốc 15 phút đỏ."
-    paths: [pipeline/scripts/do-s06-cho-thanh-tin.mjs, pipeline/tests/do-s06-cho-thanh-tin.itest.mjs]
+    paths: [pipeline/transform-chotot.mjs, pipeline/scripts/do-s06-cho-thanh-tin.mjs, pipeline/tests/do-s06-cho-thanh-tin.itest.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-9
