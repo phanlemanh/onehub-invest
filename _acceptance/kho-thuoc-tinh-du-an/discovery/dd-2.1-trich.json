@@ -1,0 +1,140 @@
+{
+ "nguon": "dd-2.1.json",
+ "generatedOn": "2026-10-07T14:55:22.000Z",
+ "sha256": "ff2ba0eea7c1812edec5f360afb643b4a8dfcfcf9c3b6ca2c0fbf675df2b2559",
+ "building_fields": [
+  {
+   "resource": "Building",
+   "field": "AssociationName",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "BuilderName",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "BuildingId",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "CertificateOfOccupancyYN",
+   "type": "Boolean"
+  },
+  {
+   "resource": "Building",
+   "field": "CommonInterest",
+   "type": "CommonInterest"
+  },
+  {
+   "resource": "Building",
+   "field": "DevelopmentStatus",
+   "type": "DevelopmentStatus"
+  },
+  {
+   "resource": "Building",
+   "field": "DocumentsAvailable",
+   "type": "DocumentsAvailable"
+  },
+  {
+   "resource": "Building",
+   "field": "Latitude",
+   "type": "Decimal"
+  },
+  {
+   "resource": "Building",
+   "field": "LeaseRestrictionsYN",
+   "type": "Boolean"
+  },
+  {
+   "resource": "Building",
+   "field": "Longitude",
+   "type": "Decimal"
+  },
+  {
+   "resource": "Building",
+   "field": "LotSizeArea",
+   "type": "Decimal"
+  },
+  {
+   "resource": "Building",
+   "field": "NumberOfBuildingsTotal",
+   "type": "Decimal"
+  },
+  {
+   "resource": "Building",
+   "field": "NumberOfUnitsTotal",
+   "type": "Decimal"
+  },
+  {
+   "resource": "Building",
+   "field": "ParcelNumber",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "ShortTermRentalAllowedYN",
+   "type": "Boolean"
+  },
+  {
+   "resource": "Building",
+   "field": "StreetName",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "StreetNumber",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "UnparsedAddress",
+   "type": "String"
+  },
+  {
+   "resource": "Building",
+   "field": "Zoning",
+   "type": "String"
+  }
+ ],
+ "lookups": {
+  "CommonInterest": [
+   "CommunityApartment",
+   "Condominium",
+   "None",
+   "PlannedDevelopment",
+   "StockCooperative",
+   "Timeshare"
+  ],
+  "DevelopmentStatus": [
+   "Completed",
+   "FinishedLots",
+   "Other",
+   "Proposed",
+   "RawLand",
+   "RoughGrade",
+   "SeeRemarks",
+   "SitePlanApproved",
+   "SitePlanFiled",
+   "UnderConstruction"
+  ]
+ },
+ "khong_co": {
+  "resource": [
+   "Subdivision",
+   "Complex"
+  ],
+  "field": [
+   "ProjectScale",
+   "SalesStatus",
+   "HandoverDate",
+   "ConstructionStartDate",
+   "LandUseTerm",
+   "LandUseExpirationDate",
+   "DeliveryStandard",
+   "BuildingCoverageRatio"
+  ]
+ }
+}
