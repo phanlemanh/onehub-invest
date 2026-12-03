@@ -1,0 +1,25 @@
+schema_version: 1
+feature_slug: sao-luu-lui-gan-toa
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.sll_ham
+    expected: "exit 0; hai ca SLL-1: khoá dòng không đổi khi đổi thứ tự khoá căn cứ và đổi khi đổi từng thành phần; lệch đếm cả dòng thừa lẫn dòng thiếu"
+    paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.sll_ham
+    expected: "exit 0; ca SLL-2..SLL-5: sao lưu đủ tập và không ghi đè tệp cũ, tập rỗng thoát 4, so khác thoát 1 «lech tap sau lui: 1» không câu ghi nào, bốn loại tệp hỏng thoát 4 trước khi chạy câu SQL nào, tệp không có thoát 5, sai đối số thoát 2"
+    paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.sll_db
+    long_running: 45
+    expected: "exit 0; ba ca SLL-DB: sao lưu bằng số dòng sống; so 0; sau khi cấy một và rút hai dòng «lech tap sau lui: 3» thoát 1; lùi «chèn 2 · rút 1» rồi lệch 0; khoá bị giữ thoát 3 và DB khác thoát 4, số dòng sống không đổi"
+    paths: ["pipeline/scripts/bi-danh-toa/sao-luu-lui*.mjs", "pipeline/tests/sao-luu-lui.itest.mjs", "pipeline/lib/ghep-tin-danh-muc-ghi.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
