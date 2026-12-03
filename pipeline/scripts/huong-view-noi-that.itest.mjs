@@ -155,7 +155,8 @@ function lechCot(o, ky) {
 const S06_PAYLOAD = { balconydirection: 6, furnishing_sell: 2, property_legal_document: 5, subject: "Bán căn hộ 2PN",
   body: "Căn góc view hồ Tây, sổ hồng chính chủ, sẵn sàng giao dịch." };
 const S03_TEXT = "Bán căn hộ 2PN 70m2 giá 3,2 tỷ, view sông Hồng, full nội thất, ban công hướng Tây Bắc, đang chờ sổ";
-const KY_S06 = { direction_faces: "southeast", furnished: "furnished", legal_status: "so_rieng", view: ["lake"] };
+// Pháp lý: mã nguồn 5 (hợp đồng mua bán, Hỏi-1 có nhãn 03/12) khác chữ «sổ hồng chính chủ» — AC-4: cột theo trường nguồn.
+const KY_S06 = { direction_faces: "southeast", furnished: "furnished", legal_status: "hdmb", view: ["lake"] };
 const KY_S03 = { direction_faces: "northwest", furnished: "furnished", legal_status: "cho_so", view: ["river"] };
 
 async function chayHaiTransform() {
@@ -170,6 +171,7 @@ test("HVN-AC-4 transform S06 + S03 + phân xử: bốn cột đúng giá trị t
     await chayHaiTransform();
     const s06 = await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]);
     assert.deepEqual(lechCot(s06, KY_S06), [], "HVN-AC-4: tin S06");
+    assert.equal(s06?.field_provenance?.legal_status?.lower_disagree, true, "HVN-AC-4: pháp lý mã khác chữ mà field_provenance.legal_status thiếu lower_disagree");
     const s03 = await cotTin("$1 = ANY(post_ids)", [bai]);
     assert.deepEqual(lechCot(s03, KY_S03), [], "HVN-AC-4: tin S03");
   });
