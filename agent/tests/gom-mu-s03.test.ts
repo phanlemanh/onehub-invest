@@ -75,6 +75,32 @@ describe("thuan — wilson, đếm nhãn, che SĐT, tuần ISO", () => {
     assert.equal(cheSdt("lh 02/12/2026, 091.234.5678"), "lh 02/12/2026, [SĐT]");
   });
 
+  test("cheSdt: 84 viết liền hay tách cách thì che, đúng dạng giá mới giữ", () => {
+    for (const x of ["84912345000", "84 912 345 000", "84 912.345.678"]) assert.ok(!/\d{3}/.test(cheSdt(`lh ${x}`)), `để lọt: ${x}`);
+    for (const x of ["84 950.000.000", "84 950,000,000", "84 3.500.000.000"]) assert.equal(cheSdt(x), x, `che nhầm: ${x}`);
+  });
+
+  test("cheSdt: ngày đứng một mình giữ, SĐT viết từng cặp số không bị cắt thành ngày", () => {
+    for (const x of ["02/12/2026", "02.12.2026", "02-12-26", "nhận nhà 2/12/26 nhé", "02.12.26, full đồ"]) assert.equal(cheSdt(x), x, `che nhầm: ${x}`);
+    for (const x of ["09.12.25.56.78", "09-12-25-56-78", "09.12.25 56 78", "09 12 25 56 78"]) assert.equal(cheSdt(x), "[SĐT]", `để lọt: ${x}`);
+  });
+
+  test("cheSdt: quét mọi cách viết ngày × cách viết SĐT × dấu nối × thứ tự, không còn dãy từ ba số ngoài ngày", () => {
+    const ngay = ["02/12/2026", "02-12-2026", "02.12.2026", "2/12/2026", "02/12/26", "02-12-26", "02.12.26", "2.12.26", "31/1/26"];
+    const sdt = ["0973034567", "097 303 4567", "097.303.4567", "0973-034-567", "0973/034/567", "(097)3034567", "0973 - 034 - 567", "09 73 03 45 67",
+      "09.73.03.45.67", "+84 973 034 567", "(+84) 973034567", "+84 (0)973034567", "84 973 034 567", "84.973.034.567", "84912345000", "973034567"];
+    const noi = [" ", ", ", " - ", ": ", "\n", " lh "];
+    let dem = 0;
+    const lot: string[] = [];
+    for (const n of ngay) for (const p of sdt) for (const k of noi) for (const x of [`${n}${k}${p}`, `${p}${k}${n}`]) {
+      dem++;
+      const c = cheSdt(x);
+      if (!c.includes("[SĐT]") || !c.includes(n) || /\d{3}/.test(c.replace(n, ""))) lot.push(`${JSON.stringify(x)} → ${JSON.stringify(c)}`);
+    }
+    assert.equal(dem, 9 * 16 * 6 * 2);
+    assert.deepEqual(lot.slice(0, 5), [], `${lot.length}/${dem} cách viết sai`);
+  });
+
   test("tuanIso theo giờ VN và khungTuan bao đúng bảy ngày", () => {
     assert.equal(tuanIso(new Date("2026-12-01T17:30:00Z")), "2026-W49"); // 00:30 thứ Tư 02/12 VN
     assert.equal(tuanIso(new Date("2026-11-29T16:59:00Z")), "2026-W48"); // 23:59 CN 29/11 VN

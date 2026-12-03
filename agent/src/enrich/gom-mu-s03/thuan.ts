@@ -43,17 +43,34 @@ const SDT_RE = new RegExp(`(?<!\\d)(?:\\+84(?:${TACH}\\d){8,10}|84${TACH}[35789]
 const SDT_THIEU_0 = /(?<![\d.,])[35789]\d{8}(?!\d)/g;
 const URL_RE = /(?:https?:\/\/|www\.)\S+/gi;
 const NHOM_NGHIN = /^\d{3}(?:[.,]\d{3})+/;
-/** Ngày có năm («02/12/2026»): tách ra TRƯỚC khi dò, để ngày không nuốt mấy số đầu của SĐT đứng sau. */
-const NGAY = /((?<!\d)\d{1,2}[/-]\d{1,2}[/-]20\d{2}(?!\d))/;
+/** Ngày có năm, dấu / . hay - («02/12/2026», «02.12.26»): tách ra TRƯỚC khi dò, để ngày không nuốt mấy số đầu của SĐT đứng sau. */
+const NGAY = /(?<![\d./-])(\d{1,2})([/.-])(\d{1,2})\2(20\d{2}|\d{2})(?!\d|[/.-]\d)/g;
+/** «84 950.000.000»: diện tích hay số đếm rồi tới giá — chỉ đúng dạng này mới không phải SĐT. */
+const GIA_SAU_84 = /^84 \d{1,3}(?:[.,]\d{3})*[.,]000$/;
+const DAU_SDT = new RegExp(`^[\\s.,\\-/()•·]{0,4}(?:\\+84|84${TACH}[35789]|0${TACH}\\d|[35789]\\d{8}(?!\\d))`);
 
 const cheDoan = (chu: string): string =>
-  chu.replace(SDT_RE, (m, i: number, t: string) =>
-    (/\d[.,]$/.test(t.slice(0, i)) && NHOM_NGHIN.test(m)) || (m.startsWith("84") && m.endsWith("000")) ? m : "[SĐT]")
+  chu.replace(SDT_RE, (m, i: number, t: string) => ((/\d[.,]$/.test(t.slice(0, i)) && NHOM_NGHIN.test(m)) || GIA_SAU_84.test(m) ? m : "[SĐT]"))
     .replace(SDT_THIEU_0, (m) => (m.endsWith("000") ? m : "[SĐT]"));
 
+/** Khớp NGAY có thật là ngày không: ngày tháng hợp lệ; năm hai chữ số mà số đứng ngay sau không mở đầu một SĐT thì là SĐT viết từng cặp. */
+function laNgay(m: RegExpMatchArray, sau: string): boolean {
+  if (+m[1] < 1 || +m[1] > 31 || +m[3] < 1 || +m[3] > 12) return false;
+  return m[4].length === 4 || !/^[\s.,\-/()•·]{0,3}\d/.test(sau) || DAU_SDT.test(sau);
+}
+
 /** Che SĐT và URL trước khi chữ bài vào thẻ; giữ giá tiền («10.500.000.000») và ngày («02/12/2026»). */
-export const cheSdt = (chu: string): string =>
-  chu.replace(URL_RE, "[URL]").split(NGAY).map((x, i) => (i % 2 ? x : cheDoan(x))).join("");
+export function cheSdt(chu: string): string {
+  const t = chu.replace(URL_RE, "[URL]");
+  let ra = "", tu = 0;
+  for (const m of t.matchAll(NGAY)) {
+    const den = m.index + m[0].length;
+    if (!laNgay(m, t.slice(den))) continue;
+    ra += cheDoan(t.slice(tu, m.index)) + m[0];
+    tu = den;
+  }
+  return ra + cheDoan(t.slice(tu));
+}
 
 /** Tuần ISO (giờ VN) của một mốc thời gian, dạng 2026-W49. */
 export function tuanIso(t: Date): string {
