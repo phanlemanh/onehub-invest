@@ -13,6 +13,7 @@ RUNTIME="$HOME/.openclaw/runtime/current"
 BUN="$RUNTIME/bin/bun"
 GW_LOG_THAT="$HOME/Library/Logs/openclaw/gateway.log"
 RT_LOG_DIR="/tmp/openclaw"
+. "$(dirname "$0")/dung-tu-patch.sh"
 T="$(mktemp -d /tmp/mas3-dien-tap-XXXX)"
 TRANG_THAI="${MAS3_DIEN_TAP_DIR:-$HERE/../../.acceptance-runs/ma-album-s03-dien-tap}"
 mkdir -p "$TRANG_THAI"
@@ -22,7 +23,16 @@ trap 'rm -rf "$T"' EXIT
 # — chụp máy THẬT trước —
 PID_TRUOC=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
 LEN_GW_TRUOC=$( [ -f "$GW_LOG_THAT" ] && wc -l < "$GW_LOG_THAT" || echo 0)
-LEN_RT_TRUOC=$(ls "$RT_LOG_DIR" 2>/dev/null | wc -l | tr -d ' ')
+# số dòng của TỪNG tệp log runtime thật (chỉ đếm, không đọc nội dung) — đếm số tệp thì không thấy dòng ghi thêm vào log trong ngày
+dem_rt() { local f; for f in "$RT_LOG_DIR"/*; do [ -f "$f" ] && echo "$(basename "$f") $(wc -l < "$f" | tr -d ' ')"; done; return 0; }
+
+# — bản mới dựng từ TỆP .patch của kho, không từ checkout ~/dev/openclaw —
+dung_tu_patch "$T/repo" || fail "không dựng được từ .patch"
+build_tu_patch "$T/repo" || fail "build từ .patch"
+MOI="$T/repo/extensions/zalouser"
+
+# — chụp log runtime thật ngay trước khi gateway thử chạy (sau bước dựng, để cửa sổ đo ngắn) —
+RT_TRUOC=$(dem_rt)
 
 # — dựng HOME thử: cấu hình tối giản (không kênh S03 → không nối), không khoá phiên —
 mkdir -p "$T/home/.openclaw" "$T/home/Library/Logs/openclaw"
@@ -45,11 +55,11 @@ done
 #   Không đọc dist đang chạy trên máy thật: dist cũ giả lập bằng bản mới + một tệp dấu và monitor có dòng dấu.
 REPO="$(cd "$HERE/../.." && pwd)"
 BASE=$(git -C "$REPO" merge-base HEAD origin/main) || fail "không tìm được điểm rẽ nhánh với main"
-cp -R "$SRC/extensions/zalouser/dist" "$CHO/dist"
+cp -R "$MOI/dist" "$CHO/dist"
 echo "ban-cu $BASE" > "$CHO/dist/.ban-cu"
 for f in "$CHO"/dist/.setup/monitor-*.mjs; do echo "// ban-cu" >> "$f"; done
 node -e "const f=process.argv[1];const j=JSON.parse(require('fs').readFileSync(f,'utf8'));j.banCu=true;require('fs').writeFileSync(f,JSON.stringify(j,null,2))" \
-  "$(cp "$SRC/extensions/zalouser/openclaw.plugin.json" "$CHO/openclaw.plugin.json" && echo "$CHO/openclaw.plugin.json")" || fail "không dựng được plugin.json bản cũ"
+  "$(cp "$MOI/openclaw.plugin.json" "$CHO/openclaw.plugin.json" && echo "$CHO/openclaw.plugin.json")" || fail "không dựng được plugin.json bản cũ"
 git -C "$REPO" show "$BASE:collector/openclaw/handler.js" > "$HOOK/handler.js" || fail "không lấy được handler trước vá"
 
 # — SAO LƯU bản cũ TRƯỚC khi cài (đúng thứ tự runbook: sao lưu dist, openclaw.plugin.json, handler) —
@@ -61,8 +71,8 @@ cp "$HOOK/handler.js" "$SL/handler.js"
 
 # — CÀI BẢN MỚI: thay cả dist, plugin.json, handler —
 rm -rf "$CHO/dist"
-cp -R "$SRC/extensions/zalouser/dist" "$CHO/dist"
-cp "$SRC/extensions/zalouser/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
+cp -R "$MOI/dist" "$CHO/dist"
+cp "$MOI/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
 cp "$HERE/handler.js" "$HOOK/handler.js"
 # đối chứng dương: bản mới PHẢI khác sao lưu ở cả ba phần — không thì phép diff sau khôi phục không phân biệt được gì
 diff -rq "$CHO/dist" "$SL/dist" >/dev/null && fail "phép đo mù: dist mới giống hệt sao lưu"
@@ -123,11 +133,12 @@ echo "ok   E9 diff -r rỗng sau khôi phục (dist, handler, openclaw.plugin.js
 # — máy THẬT không đổi —
 PID_SAU=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
 LEN_GW_SAU=$( [ -f "$GW_LOG_THAT" ] && wc -l < "$GW_LOG_THAT" || echo 0)
-LEN_RT_SAU=$(ls "$RT_LOG_DIR" 2>/dev/null | wc -l | tr -d ' ')
 [ "$PID_TRUOC" = "$PID_SAU" ] || fail "PID gateway thật đổi ($PID_TRUOC → $PID_SAU)"
 tail -n +"$((LEN_GW_TRUOC + 1))" "$GW_LOG_THAT" 2>/dev/null | grep -q "listener" && fail "log gateway thật có dòng listener mới"
-[ "$LEN_RT_TRUOC" = "$LEN_RT_SAU" ] || { ls -t "$RT_LOG_DIR" | head -1 | xargs -I{} test "$(wc -l < "$RT_LOG_DIR/{}")" -gt 0 && grep -q "dien-tap\|mas3" "$RT_LOG_DIR/$(ls -t "$RT_LOG_DIR" | head -1)" 2>/dev/null && fail "log runtime thật có dòng từ gateway thử"; }
-echo "ok   E9 máy thật không đổi (PID $PID_SAU · log gateway +$((LEN_GW_SAU - LEN_GW_TRUOC)) dòng thường lệ · runtime log $LEN_RT_TRUOC=$LEN_RT_SAU tệp)"
+RT_SAU=$(dem_rt)
+# chặt: mọi dòng thêm trong lúc gateway thử chạy đều đỏ — chỉ đếm nên không phân biệt được dòng của gateway thật với gateway thử
+[ "$RT_TRUOC" = "$RT_SAU" ] || fail "log runtime thật có dòng mới: $(diff <(echo "$RT_TRUOC") <(echo "$RT_SAU") | grep '^[<>]' | tr '\n' ' ')"
+echo "ok   E9 máy thật không đổi (PID $PID_SAU · log gateway +$((LEN_GW_SAU - LEN_GW_TRUOC)) dòng thường lệ · runtime log 0 dòng mới, $(echo "$RT_SAU" | grep -c .) tệp)"
 
 # — thư mục thử KHÔNG có khoá phiên —
 find "$T/home" -iname "*credential*" -o -iname "*.key" 2>/dev/null | grep -q . && fail "thư mục thử có khoá phiên"

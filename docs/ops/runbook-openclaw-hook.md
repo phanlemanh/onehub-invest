@@ -49,26 +49,37 @@ Lần cài này đổi CẢ extension kênh S03 lẫn handler — ngoại lệ c
 lời giao triển khai của hồ sơ này. Thứ tự đầy đủ, điều kiện lùi và người canh: `docs/ops/runtime-map.md` mục
 «Mã album S03». Tin tới theo kết nối dài, không theo nhịp đều, nên bước khởi động lại phải nằm trong khung 2–4 giờ.
 
-Trước khi cài, thêm vào năm bước ở trên:
+Sáu bước, đúng thứ tự này: thử bộ chiếu → build → sao lưu → **tiền kiểm** → **cài** → khởi động lại. Bước 1–4 thêm vào năm bước
+«Trước khi cài» ở trên:
 
 1. Đã nâng runtime OpenClaw kể từ lần chạy trước? Chạy lại phép thử bộ chiếu
    `node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs`. Đỏ thì DỪNG: mục `media` mang khoá album
    không còn tới handler.
-2. `bash collector/openclaw/tests/ma-album/kiem-patch.sh` xanh; build extension bằng
-   `bash collector/openclaw/tests/ma-album/chay-extension.sh` (dist mới phải có `albumMeta`). **Trước khi build**: mọi gói
+2. `bash collector/openclaw/tests/ma-album/kiem-patch.sh` xanh và `bash collector/openclaw/tests/ma-album/chay-extension.sh` xanh
+   (dựng từ tệp `.patch` trong thư mục tạm, xoá khi xong — không để lại dist để cài). Rồi build dist để cài ở bản checkout openclaw
+   nhánh `feat/s03-ma-album-ext` theo khuôn 22/10 (`runtime-map.md` mục «Fix ĐÃ LÀM» bước 2). **Trước khi build**: mọi gói
    `@openclaw/*` mà mã nguồn import phải có trong `node_modules/@openclaw/` gốc của bản checkout openclaw — thiếu thì bộ
    build để import trần, runtime phát hành không có gói đó, monitor không nạp (S4 vòng 2 đo: `normalization-core` thiếu link,
    monitor mới lỗi «Cannot find package», monitor cũ nạp được). Cách làm: `ls node_modules/@openclaw/`; thiếu
    `normalization-core` thì `(cd packages/normalization-core && npm run build)` rồi
    `ln -s ../../packages/normalization-core node_modules/@openclaw/normalization-core`, xoá `extensions/zalouser/dist` rồi
-   build lại. Script tự đỏ («dist import gói @openclaw ra ngoài») khi còn import trần — đỏ thì KHÔNG cài.
+   build lại. Build xong chạy `E1_CHI_KIEM_DIST=<dist vừa build> bash collector/openclaw/tests/ma-album/chay-extension.sh`: đỏ
+   («dist import gói @openclaw ra ngoài», thiếu `albumMeta`) thì KHÔNG cài.
 3. Sao lưu `dist/`, `openclaw.plugin.json` của extension và `handler.js` (cùng hậu tố `bak-<YYYYMMDD>`).
-4. Tiền kiểm trên máy thật `node collector/openclaw/tests/ma-album/tien-kiem.mjs` (đưa hai mốc `MAS3_CFG_SHA`, `MAS3_TR_MOC`
-   theo đầu tệp; lượt đầu in `E7_MOC_*`, chạy lại sau ≥ 60′ với mốc đó). Thoát khác 0 = KHÔNG khởi động lại.
+4. **Tiền kiểm, TRƯỚC khi cài**, trên máy thật, hai lượt cách nhau ≥ 60′. Cần bản build CHƯA vá của `568ed825b`; nằm chỗ khác
+   mặc định thì đưa đường qua `MAS3_DIST_GOC`.
+   - Lượt một: `MAS3_CFG_SHA=<băm mốc của lời giao> node collector/openclaw/tests/ma-album/tien-kiem.mjs` — đỏ ở điều kiện 8 vì
+     chưa có mốc là đúng; chép giá trị `MAS3_TR_MOC` nó in ra.
+   - Lượt hai: `MAS3_CFG_SHA=<băm mốc> MAS3_TR_MOC='<giá trị lượt một>' node collector/openclaw/tests/ma-album/tien-kiem.mjs`. Phải
+     thoát 0. Thoát khác 0 = KHÔNG cài, KHÔNG khởi động lại.
+   - Chạy sau khi cài thì điều kiện 6 luôn đỏ (dist đang cài không còn là bản chưa vá).
    (`tien-kiem.test.mjs` chỉ chứng minh lệnh trên cây fixture, không thay bước này.)
-
-Cài: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài), chép handler, `node --check handler.js`,
-`openclaw config validate`, rồi khởi động lại gateway đúng một lần nếu lời giao cho phép, ghi giờ làm `batLuc`.
+5. **Cài**: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài), chép handler, `node --check handler.js`,
+   `openclaw config validate`. Monitor vừa cài (`dist/.setup/monitor-*.mjs`) phải có `albumMeta`, `pluginHooks` và
+   `SuppressMessageReceivedHooks`; thiếu một chữ thì khôi phục ba bản sao lưu, KHÔNG khởi động lại.
+6. **Khởi động lại** gateway đúng một lần nếu lời giao cho phép. Viết tệp mốc cho lệnh phán lùi:
+   `{"transcript": <MAS3_TR_MOC>, "cfgSha": "<MAS3_CFG_SHA>", "batLuc": "<giờ bật, ISO>", "pidSauBat": "<PID sau khi bật>"}` — hai
+   giá trị đầu lấy từ lượt hai của tiền kiểm.
 
 Sau khi bật: chạy `node collector/openclaw/tests/ma-album/phai-lui.mjs <mốc.json>` mỗi lượt canh trong 30 phút đầu.
 `dung-goi-Manh` → không bật lại, `KẸT`, gọi Mạnh. `lui-bat-lai` → khôi phục ba bản sao lưu, khởi động lại một lần, kiểm

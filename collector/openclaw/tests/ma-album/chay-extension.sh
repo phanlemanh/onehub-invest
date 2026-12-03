@@ -1,17 +1,16 @@
 #!/bin/bash
-# E1/AC-1 (ma-album-s03): bản build mới từ ~/dev/openclaw —
+# E1/AC-1 (ma-album-s03): dựng extension từ TỆP .patch của kho (dung-tu-patch.sh: 568ed825b + .patch trong thư mục tạm), rồi
 #   1) test album (extractAlbumMeta các tập khoá + normalize) qua vitest;
-#   2) build plugin zalouser đơn lẻ (khuôn 22/10: buildPluginNpmRuntime) — CHỈ khi nguồn extension mới hơn dist đã có
-#      (GS 02/12: không build thêm ở ~/dev/openclaw ngoài lần đã làm; dist hiện có là bản build sau khi link
-#      @openclaw/normalization-core, xem runbook-openclaw-hook mục build);
-#   3) dist build mới chứa albumMeta (monitor) + extractAlbumMeta (zalo-js);
-#   3b) dist không import gói @openclaw/* nào ra ngoài (runtime phát hành không có các gói đó — S4 vòng 2: dist build khi
-#       node_modules gốc của ~/dev/openclaw thiếu link @openclaw/normalization-core import trần, monitor không nạp được).
+#   2) build plugin zalouser đơn lẻ (khuôn 22/10: buildPluginNpmRuntime) trong bản chép, không ghi vào ~/dev/openclaw;
+#   3) dist build ra chứa albumMeta (monitor) + extractAlbumMeta (zalo-js);
+#   3b) dist không import gói @openclaw/* nào ra ngoài (runtime phát hành không có các gói đó — S4 vòng 2).
+# Sửa .patch hỏng hay gỡ mã album khỏi .patch thì đỏ, dù checkout ~/dev/openclaw vẫn còn mã đó (S4 vòng 2, finding AC-10).
 # Vế «album không mention: hook 1 lần, dispatch 0» (monitor.group-gating.test.ts) là E1b, khai không chạy (GS 02/12):
 # bản checkout ~/dev/openclaw không chạy được test đó; đo sau khởi động lại theo lời giao triển khai cho ZV.
-# Chế độ chỉ kiểm dist (để chứng minh bước 3/3b đỏ được, không đụng ~/dev/openclaw): E1_CHI_KIEM_DIST=<thư mục dist>.
+# Chế độ chỉ kiểm dist (để chứng minh bước 3/3b đỏ được): E1_CHI_KIEM_DIST=<thư mục dist>.
 set -uo pipefail
-OC="${OPENCLAW_SRC:-$HOME/dev/openclaw}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/dung-tu-patch.sh"
 kiem_dist() { # $1 = thư mục dist
   local D="$1" MON ZJS NGOAI
   echo "== E1.3 dist mới chứa mã album"
@@ -24,22 +23,18 @@ kiem_dist() { # $1 = thư mục dist
   echo "dist OK: $(basename "$MON") · không import @openclaw/* ra ngoài"
 }
 if [ -n "${E1_CHI_KIEM_DIST:-}" ]; then kiem_dist "$E1_CHI_KIEM_DIST" || exit 1; echo "E1 PASS (chỉ kiểm dist)"; exit 0; fi
-cd "$OC/extensions/zalouser" || exit 2
+T="$(mktemp -d /tmp/mas3-e1-XXXX)"
+trap 'rm -rf "$T"' EXIT
+echo "== E1.0 dựng từ .patch"
+dung_tu_patch "$T/repo" || { echo "E1 FAIL: không dựng được từ .patch"; exit 1; }
+cd "$T/repo/extensions/zalouser" || { echo "E1 FAIL: thiếu extensions/zalouser"; exit 1; }
 
 echo "== E1.1 test album (vitest)"
 npx vitest run src/zalo-js.album.test.ts 2>&1 | tail -3
 [ "${PIPESTATUS[0]}" -ne 0 ] && { echo "E1 FAIL: test album đỏ"; exit 1; }
 
 echo "== E1.2 build plugin zalouser (buildPluginNpmRuntime)"
-MOI=$( [ -d dist ] && find src package.json openclaw.plugin.json -newer dist/.setup -type f 2>/dev/null | head -1 )
-if [ -d dist/.setup ] && [ -z "$MOI" ]; then echo "dist đã có, nguồn không mới hơn — không build lại"; else
-node --import ../../scripts/tsx.mjs -e "
-import { buildPluginNpmRuntime } from '$OC/scripts/lib/plugin-npm-runtime-build.mts';
-const r = await buildPluginNpmRuntime({ repoRoot: '$OC', packageDir: 'extensions/zalouser', logLevel: 'error' });
-if (!r) process.exit(1);
-console.log('dist:', 'extensions/zalouser/dist');
-" || { echo "E1 FAIL: build plugin"; exit 1; }
-fi
+build_tu_patch "$T/repo" || { echo "E1 FAIL: build plugin"; exit 1; }
 
 kiem_dist dist || exit 1
 echo "E1 PASS (vế group-gating là E1b, khai không chạy)"

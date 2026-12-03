@@ -69,8 +69,8 @@ test("E7: bản đúng qua tiền kiểm (thoát 0, 8/8 xanh, in mốc cho phán
   const { rc, out } = chay(dung().env);
   assert.equal(rc, 0, out);
   assert.deepEqual(doCa(out), [], out);
-  assert.match(out, /E7_MOC_TRANSCRIPT=\{"main":"754\|1793328829957"\}/);
-  assert.match(out, /E7_MOC_CFG_SHA=[0-9a-f]{64}/);
+  assert.match(out, /MAS3_TR_MOC=\{"main":"754\|1793328829957"\}/);
+  assert.match(out, /MAS3_CFG_SHA=[0-9a-f]{64}/);
   assert.doesNotMatch(out, /KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI/);
 });
 

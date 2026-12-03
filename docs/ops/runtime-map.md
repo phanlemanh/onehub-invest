@@ -92,26 +92,28 @@ Mục `media` là mượn trường có nghĩa khác. **Mỗi lần nâng runtim
 `node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs` (AC-2) trước khi khởi động lại gateway.
 
 **Vết bản vá.** `collector/openclaw/ma-album-s03-extension.patch` áp lên `568ed825b` ra đúng mã đã build; kiểm bằng
-`bash collector/openclaw/tests/ma-album/kiem-patch.sh`. Build extension theo khuôn 22/10 ở mục «Fix ĐÃ LÀM» bước 2;
-script `collector/openclaw/tests/ma-album/chay-extension.sh` chạy test album, build và soát dist có `albumMeta`.
+`bash collector/openclaw/tests/ma-album/kiem-patch.sh`. Script `collector/openclaw/tests/ma-album/chay-extension.sh` dựng từ
+tệp `.patch` trong thư mục tạm, chạy test album, build thử và soát dist có `albumMeta`. Build để cài: runbook mục «Mã album» bước 2.
 
 **Thứ tự triển khai** — chỉ sau khi Mạnh ký hai cổng, PR đã gộp, bộ canh đã vá (đếm `transcript_events`) đang chạy:
 
 1. Sao lưu DB, áp 077 theo lời duyệt riêng của Mạnh. Bộ nạp mới chịu được DB chưa có 077 (in `WARN … album_meta`),
    nên gộp mã không phải chờ bước này.
 2. Build và khởi động lại API collector (:9210).
-3. Sao lưu rồi cài handler, extension theo `docs/ops/runbook-openclaw-hook.md` mục «Mã album».
-4. Tiền kiểm `node --test collector/openclaw/tests/ma-album/tien-kiem.test.mjs`: đỏ là không được khởi động lại.
-   Ghi hai dòng `E7_MOC_TRANSCRIPT`, `E7_MOC_CFG_SHA` nó in ra làm mốc cho lệnh phán lùi.
-5. Khởi động lại gateway trong khung 2–4 giờ của đêm đã sẵn sàng, bằng lời giao triển khai riêng (merge ≠ đang chạy).
+3. Làm bước 1–3 của `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: thử bộ chiếu, build, sao lưu.
+4. Tiền kiểm TRƯỚC khi cài: `node collector/openclaw/tests/ma-album/tien-kiem.mjs` (runbook bước 4: hai lượt cách nhau ≥ 60′, hai
+   biến `MAS3_CFG_SHA`, `MAS3_TR_MOC`). Thoát khác 0 thì không cài, không khởi động lại. Ghi `MAS3_TR_MOC`, `MAS3_CFG_SHA` lượt
+   cuối in ra làm mốc cho lệnh phán lùi. Phải chạy trước vì lệnh so dist gốc chưa vá với dist đang cài; cài rồi thì luôn đỏ.
+5. Cài handler, extension (runbook bước 5).
+6. Khởi động lại gateway trong khung 2–4 giờ của đêm đã sẵn sàng, bằng lời giao triển khai riêng (merge ≠ đang chạy).
 
 **Kiểm hai phía sau khởi động lại** (ghi vào XONG của lời giao triển khai): `transcript_events` mọi agent không tăng
 so với mốc tiền kiểm (dòng timing chỉ in với lượt chậm nên không đủ); có `starting … provider` rồi tin chảy tới hook
 (`post 202`) sau mốc khởi động; trong 1 giờ có ít nhất 1 item snapshot mang `meta.albumMeta`; bộ canh `ok`. Bộ nạp
 chạy lúc 00:00 nên chưa kiểm được ở stg trong khung đó.
 
-**Phán lùi.** `node collector/openclaw/tests/ma-album/phai-lui.mjs <mốc.json>` (mốc từ tiền kiểm cộng `batLuc` =
-giờ bật gateway). Kết quả:
+**Phán lùi.** `node collector/openclaw/tests/ma-album/phai-lui.mjs <mốc.json>` (khuôn tệp mốc: runbook
+mục «Mã album» bước 6). Kết quả:
 
 - `dung-goi-Manh` (thoát 3, ưu tiên cao nhất): `transcript_events` tăng, kể cả lượt nhanh không có dòng timing;
   hoặc bộ canh báo bất cứ gì ngoài mất marker. Dừng, **không bật lại**, gọi Mạnh.

@@ -1,12 +1,13 @@
 // E7/AC-7 (ma-album-s03) — LỆNH TIỀN KIỂM trước khi khởi động lại gateway.
 //   node tien-kiem.mjs          (chạy thật: ZV chạy theo lời giao triển khai, sau gộp — đọc ~/.openclaw, CHỈ ĐỌC)
 // Tám điều kiện; thiếu BẤT KỲ điều nào → in rõ «KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI GATEWAY» và thoát 1. Đủ cả → thoát 0.
-// Cuối lượt luôn in mốc cho lệnh phán lùi (E8): E7_MOC_TRANSCRIPT=<json>, E7_MOC_CFG_SHA=<sha256>.
+// Cuối lượt luôn in mốc cho lệnh phán lùi (E8): MAS3_TR_MOC=<json>, MAS3_CFG_SHA=<sha256> — đúng hai biến lượt sau nhận lại.
+// Chạy TRƯỚC khi cài: điều kiện 6 so dist gốc chưa vá với dist đang cài, cài bản mới rồi thì điều kiện này đỏ.
 // Mọi đường dẫn đổi được qua env CHỈ để test chạy trên cây fixture (S4 không đọc máy thật — GS phán vòng 2):
 //   MAS3_OC_DIR (mặc định ~/.openclaw) · MAS3_SRC (mặc định ~/dev/openclaw) · MAS3_WD_SCRIPT · MAS3_WD_LOG · MAS3_GW_LOG ·
 //   MAS3_DIST_GOC (dist build từ 568ed825b chưa vá) · MAS3_PATCH · MAS3_SQLITE · MAS3_NOW (ms, giờ phán).
 // Hai mốc người chạy đưa vào: MAS3_CFG_SHA (băm cấu hình ghi sau việc đóng tin riêng, Notes hợp đồng) và MAS3_TR_MOC
-// (E7_MOC_TRANSCRIPT của lượt chạy cách đây ≥ 60′). Thiếu mốc = chưa kiểm được = ĐỎ.
+// (giá trị MAS3_TR_MOC lượt trước in ra, cách đây ≥ 60′). Thiếu mốc = chưa kiểm được = ĐỎ.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -122,8 +123,8 @@ export function tienKiem(c) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { ket, moc } = tienKiem(cauHinh());
   for (const k of ket) console.log(`${k.ok ? "ok  " : "ĐỎ  "} E7 ${k.ten}${k.chiTiet ? " — " + k.chiTiet : ""}`);
-  console.log(`E7_MOC_TRANSCRIPT=${JSON.stringify(moc.transcript)}`);
-  console.log(`E7_MOC_CFG_SHA=${moc.cfgSha}`);
+  console.log(`MAS3_TR_MOC=${JSON.stringify(moc.transcript)}`);
+  console.log(`MAS3_CFG_SHA=${moc.cfgSha}`);
   const do_ = ket.filter((k) => !k.ok);
   if (do_.length) {
     console.log(`E7 TIỀN KIỂM THẤT BẠI (${do_.length}/${ket.length} đỏ): ${do_.map((k) => k.ten.split(".")[0]).join(" · ")}`);
