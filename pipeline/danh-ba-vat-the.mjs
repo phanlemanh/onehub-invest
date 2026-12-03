@@ -23,7 +23,7 @@ import { basename } from "node:path";
 import { khoaNhomThat } from "./lib/eval-labels.mjs";
 import { NOI_KHU_S09 } from "./lib/s09-du-an.mjs";
 import { buocS09, buocS09DanhBa } from "./lib/s09-dung.mjs";
-import { buocS09Can } from "./lib/s09-can-dung.mjs";
+import { buocS09Can, napS09TheoKhu } from "./lib/s09-can-dung.mjs";
 import { NOI_DU_AN_S16 } from "./lib/s16-danh-muc.mjs";
 import { buocS16, ganLechS16, napS16TheoKhu } from "./lib/s16-dung.mjs";
 
@@ -134,7 +134,9 @@ export async function dung(c, {
     // DA33 §5.5: toà, trục, căn S16 đã có của khu — bước S08 gắn bí danh vào chúng thay vì đúc; lệch toà → căn S08 gộp vào căn
     // S16 sau khi ghi (DA37 Q-B).
     const s16TheoKhu = await napS16TheoKhu(c, khuIds);
-    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu, s16TheoKhu });
+    // DA43 AC-8: S08 đến sau toà chỉ có S09 → dùng lại toà, trục, căn S09 (không đọc view căn).
+    const s09TheoKhu = await napS09TheoKhu(c, khuIds);
+    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu, s16TheoKhu, s09TheoKhu });
 
     // Ghi: toà → trục → căn → bí danh.
     const toaMoi = kh.toa.filter((t) => t.moi);
