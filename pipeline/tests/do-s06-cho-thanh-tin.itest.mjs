@@ -23,17 +23,27 @@ const tep = () => join(mkdtempSync(join(tmpdir(), "pl38-so-")), "so.jsonl");
 let goc;
 let demSnap = 0;
 /** Một snapshot thu đuôi thật trên đĩa (đúng hình bộ thu ghi), thu `phut` phút trước. */
-function snap(ids, phut, them = {}) {
+function snap(ids, phut, them = {}, meta = { region_v2: 13000 }) {
   const luc = new Date(Date.now() - phut * PHUT);
   const ten = `hcmc__chotot-ads__${luc.toISOString().slice(0, 19).replaceAll(":", "").replace("T", "T")}-${++demSnap}`;
   const dir = join(goc, "snapshots/hcmc", ten);
   mkdirSync(dir, { recursive: true });
-  const buf = gzipSync(JSON.stringify(ids.map((id) => ({ source: "chotot-ads", payload: { list_id: Number(id), ...them } }))));
+  const buf = gzipSync(JSON.stringify(ids.map((id) => ({ source: "chotot-ads", meta, payload: { list_id: Number(id), ...them } }))));
   writeFileSync(join(dir, "items-0001.json.gz"), buf);
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ schemaVersion: 1, snapshotId: ten, city: "hcmc", source: "chotot-ads", startedAt: luc.toISOString(),
     finishedAt: luc.toISOString(), counts: { items: ids.length, failed: 0 }, coverage: { notes: ["thu-duoi 1000/u"] },
     files: [{ name: "items-0001.json.gz", sha256: createHash("sha256").update(buf).digest("hex") }] }));
+  return ten;
 }
+/** Làm hỏng một bản thu; `dau`: bộ thu đã ghi dấu bản ấy. */
+function lamHong(ten, dau) {
+  writeFileSync(join(goc, "snapshots/hcmc", ten, "items-0001.json.gz"), "hỏng");
+  if (dau) writeFileSync(join(goc, "bo-qua-hong.json"), JSON.stringify({ [ten]: { lyDo: "checksum sai", luc: new Date().toISOString() } }));
+}
+/** Bản hỏng đã có dấu, thu 400′ trước (trước mốc 300′). */
+const hongCu = async () => { const so = await mau(); lamHong(snap(["20"], 400, DU), true); return so; };
+/** Một tin đủ giá, m², loại mà cả payload lẫn meta thiếu region_v2. */
+const thieuVung = async () => { const so = await mau(); snap(["30"], 60, DU, {}); return so; };
 /** Nền của một ca: DB mới, kho thu đuôi mới. */
 async function nen() { c = await gieoNen(c); goc = mkdtempSync(join(tmpdir(), "pl38-goc-")); }
 /** Tin đã thành tin; `gio` = phút trước lúc có phát biểu đầu tiên (giờ vớt). */
@@ -133,6 +143,29 @@ t("PL38-AC-10 snapshot mang source lạ thì lệnh hỏng, không thoát 0", as
   writeFileSync(f, readFileSync(f, "utf8").replace('"chotot-ads"', '"khac"'));
   doi(cli(so), 4, /lệnh hỏng:.*manifest\.source lạ/s);
 });
+t("PL38-AC-10 bản thu hỏng đã có dấu, trước mốc: đếm và in riêng, không làm lệnh hỏng mãi", async () => {
+  await nen();
+  doi(cli(await hongCu()), 0, /^bản thu hỏng đã có dấu: 1 \(sau mốc 0\)$/m, /checksum sai/, /^đạt$/m);
+});
+t("PL38-AC-10 bản thu hỏng đã có dấu, sau mốc: không đạt vì mẫu thiếu", async () => {
+  await nen();
+  const so = await mau(); lamHong(snap(["21"], 60, DU), true);
+  doi(cli(so), 1, /\(sau mốc 1\)/, /^không đạt: 1 bản thu hỏng sau mốc, mẫu thiếu tin của nó$/m);
+});
+t("PL38-AC-10 bản thu hỏng chưa có dấu: lệnh hỏng, kể cả khi bản khác đã có dấu", async () => {
+  await nen();
+  const so = await hongCu(); lamHong(snap(["22"], 500, DU), false);
+  doi(cli(so), 4, /lệnh hỏng:.*checksum sai/s);
+});
+t("PL38-AC-10 tin bộ nạp cố ý bỏ vì thiếu region_v2 không phải tin kẹt, in riêng", async () => {
+  await nen();
+  doi(cli(await thieuVung()), 0, /chưa thành tin: 0 /, /^tin bộ nạp cố ý bỏ \(thiếu region_v2\), không tính kẹt: 1$/m, /^đạt$/m);
+});
+t("PL38-AC-10 tin có bản thu bị bỏ và bản thu được nạp: vẫn là tin kẹt", async () => {
+  await nen();
+  const so = await mau(); snap(["31"], 90, DU); snap(["31"], 60, DU, {});
+  doi(cli(so), 1, /^tin bộ nạp cố ý bỏ .*: 0$/m, /^không đạt: 1 tin kẹt quá 15′$/m);
+});
 t("PL38-AC-10 đếm đúng tin kẹt của lượt đuôi", async () => {
   await nen();
   doi(cli(await gieoKet()), 1, /chưa thành tin: 1 \(nền 859\)/, /^không đạt: 1 tin kẹt quá 15′$/m);
@@ -225,6 +258,10 @@ t("PL38-AC-10 phiên chỉ đọc", async () => {
 // [tên, thay, gieo, bản thật: mã + câu, bản sao: mã + câu]. Bản sao phải SAI đúng kiểu đã cấy, không phải hỏng (thoát 4).
 const votMot = async () => { const s = await mau(); await vot(1); return [...s, DAY(180)]; };
 const DO = [
+  ["bản hỏng có dấu vẫn ném (lỗi vòng 3)", [["if (!dau.has(ten)) throw e;", "throw e;"]], hongCu, [0, /^đạt$/m], [4, /lệnh hỏng:.*checksum sai/s]],
+  ["nuốt bản hỏng chưa có dấu", [["if (!dau.has(ten)) throw e;", ""]], async () => { const so = await mau(); lamHong(snap(["23"], 400, DU), false); return so; }, [4, /lệnh hỏng:.*checksum sai/s], [0, /^đạt$/m]],
+  ["không chặn bản hỏng sau mốc", [["if (hongSauMoc.length)", "if (false)"]], async () => { const so = await mau(); lamHong(snap(["24"], 60, DU), true); return so; }, [1, /bản thu hỏng sau mốc/], [0, /^đạt$/m]],
+  ["đếm tin bộ nạp bỏ là kẹt (lỗi vòng 3)", [["ban.nap.has(id) && ", ""]], thieuVung, [0, /^đạt$/m], [1, /^không đạt: 1 tin kẹt quá 15′$/m]],
   ["bỏ tin chưa nạp vào stg", [["THEN t.id = ANY($2::bigint[])", "THEN false AND t.id = ANY($2::bigint[])"]], chuaNap, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
   ["đếm kẹt theo dấu thu của stg (lỗi vòng 2)", [["ELSE s.price > 0", "ELSE s.captured_at < now() - interval '15 minutes' AND s.price > 0"]], ketBiGhiDe, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [0, /^đạt$/m]],
   ["bỏ mốc 15 phút của tin kẹt", [[".filter(([, x]) => bayGio - x.ms > PHUT_KET * 60_000)", ""]], gieoKet, [1, /^không đạt: 1 tin kẹt quá 15′$/m], [1, /^không đạt: 2 tin kẹt quá 15′$/m]],
