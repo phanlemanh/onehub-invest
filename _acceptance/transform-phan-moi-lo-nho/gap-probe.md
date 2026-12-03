@@ -1,23 +1,21 @@
 ---
 slug: transform-phan-moi-lo-nho
-at: 2026-12-03T14:38:18Z
+at: 2026-12-03T14:42:03Z
 verdict: findings
-p0: 1
-p1: 7
-p2: 0
+p0: 0
+p1: 5
+p2: 1
 ---
 
 ## Findings
 
-Bản thiết kế «đọc hết, chỉ ghi phần đổi» (lối B). Cột Xử lý: `chờ` = đợi GS phán lối A hay B; lối A không có đường ghi riêng nên phần lớn không còn.
+Vòng 2 soát lối A, chỉ phần đổi. Vòng 1 (lối B: 1 P0, 7 P1) ở commit c6ecaaa62; lối B đã bỏ nên P0 và bốn P1 hết, ba P1 còn lại đổi dạng thành các dòng dưới.
 
 | Sev | Artifact | Thiếu gì | Kịch bản fail | Thước đo | Xử lý |
 |---|---|---|---|---|---|
-| P0 | contract, design | Không nói so dòng thế nào khi SĐT và năm cột do bước khác dựng (write-offers.mjs:48, gan-sdt-qua-nguoi.mjs:44) | Tin mất số riêng giữ số cũ, hoặc mọi tin luôn bị coi là đổi | Ca số suy thành số riêng và ngược lại, so `seller_phone`, `field_provenance` với lượt đầy đủ | chờ |
-| P1 | design §3.4 | «Tin có thay đổi» không định nghĩa, trong khi lượt đầy đủ phân xử mọi tin (write-offers.mjs:69) | Bộ khác ghi phát biểu ở tin không có bài mới thì năm cột cũ | Chèn, rút phát biểu và thẻ trên tin ngoài lô rồi so | chờ |
-| P1 | AC-7 | Không định nghĩa «bài mới» và mốc lưu ở đâu | Giao dịch commit trễ hay bài sửa tại chỗ bị sót | Ca commit đảo thứ tự, bài sửa, lô lỗi giữa chừng | chờ |
-| P1 | AC-6 | Không ghi khoá lấy lúc nào; lượt đầy đủ gặp lô thì bỏ lượt | Lượt 00:00 thoát 0, mất lưới an toàn | Lượt đầy đủ chờ có trần; ca kill | chờ |
-| P1 | AC-1, AC-9 | Không AC cho gắn toà, căn, phường từ dự án, ảnh, hạng giá | Tin có trong `sale_offers` nhưng thiếu phường hay ảnh tới lượt sau | So kết quả các bước sau với chuỗi đầy đủ, đo cả giây | chờ |
-| P1 | AC-4, AC-5 | Không có ca tin nghỉ sống lại; không liệt cột băm loại trừ | Tin nghỉ bị sót hay AC-4 đỏ oan | Ca nghỉ rồi sống lại; liệt cứng cột loại trừ; chiều đỏ | chờ |
-| P1 | AC-8 | Đo trong ROLLBACK, chưa gồm COMMIT, bước sau, lúc đang nạp; ngưỡng phụ thuộc máy | Đạt lúc máy rỗi, trễ lịch khi máy nạp | So tỉ lệ từng cặp, thêm trần khi nạp giả | chờ |
-| P1 | contract | Khai T2 dù ghi đường tin lõi; không sửa `write-offers` buộc chép lại bộ ghi, mà chỗ tiêm `ghiTin` chỉ cho test (transform-zalo.mjs:1062) | Bản chép lệch khi `write-offers` đổi, không test nào đỏ | Nâng T3 hay xin sửa `write-offers`; test tương đương | chờ |
+| P1 | AC-3, AC-4 | Không phân biệt lô «xong» với «bị bận» | Lô lưu mốc dù transform bị bỏ, bài chờ tới lượt 15 phút | Mã thoát riêng; ca bận và từng bước hỏng giữ mốc cũ | fixed: AC-3 (e), (f) |
+| P1 | AC-4, design §4 | Khoá không bao bước phường và ảnh; lượt nhanh bỏ transform vẫn chạy bước sau | Bước phường chạy chồng lô, tăng sổ 8 lượt | Một khoá bọc cả ba bước; ca chồng thật | fixed: AC-4, design §4 |
+| P1 | AC-7 | Mô phỏng chưa đối chiếu thực tế | Lịch cũ luôn đỏ nên không chứng minh mô hình | Lịch cũ phải ra gần 19 và 32 phút ±20% | fixed: AC-7; đo transform lúc đang nạp còn để sau áp |
+| P1 | contract, design | Giờ s4 bị giữ chưa đo; tệp hỏng coi là trống | Lượt chấm dài làm p90 vượt, gỡ nhầm dịch vụ; hay chạy chồng lượt chấm | Tách phần không bị s4 chặn; tệp hỏng thì nhường | fixed: AC-1, AC-6, Notes; tỉ lệ không đo được |
+| P1 | AC-3, AC-8 | Đếm thay đổi gồm ghi lại, S05; lỗi lặp ăn hết trần rồi im | Chạy thừa; im tới 00:00 | Lỗi 3 lần liền thì giãn nhịp và báo lỗi | fixed: AC-8; chạy thừa chấp nhận, sổ đếm |
+| P2 | AC-6 | «Không ngắn hơn thật» sai khi bài bị sửa | Số chờ ngắn hay âm | Loại bài sửa, đếm riêng | fixed: AC-6 |

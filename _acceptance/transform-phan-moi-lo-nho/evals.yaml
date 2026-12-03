@@ -20,14 +20,14 @@ evals:
     executor: test
     cmd: config:executors.test.tt3_db
     paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-3 năm ca biết bài mới'; should-NOT-fire: '✖ TT3-AC-3'"
+    expected: "exit 0; '✔ TT3-AC-3 sáu ca biết bài mới, bận hay hỏng thì mốc không tiến'; should-NOT-fire: '✖ TT3-AC-3'"
   - id: E4
     criterion: AC-4
     executor: test
     cmd: config:executors.test.tt3_db
     long_running: 45
     paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs, scripts/zalo-import-daily.sh]
-    expected: "exit 0; '✔ TT3-AC-4 lô, lượt nhanh, lượt 00:00, tiến trình chết'; '✔ chiều đỏ TT3-AC-4: bỏ câu xin khoá thì ca đỏ gọi «hai lượt cùng lúc»'; should-NOT-fire: '✖ TT3-AC-4'"
+    expected: "exit 0; '✔ TT3-AC-4 lô, lượt nhanh, lượt 00:00, tiến trình chết, chạy chồng bước phường'; '✔ chiều đỏ TT3-AC-4: bỏ câu xin khoá thì ca đỏ gọi «hai lượt cùng lúc»'; should-NOT-fire: '✖ TT3-AC-4'"
   - id: E5
     criterion: AC-5
     executor: test
@@ -40,19 +40,19 @@ evals:
     executor: test
     cmd: config:executors.test.tt3_do
     paths: [scripts/do-nap-thanh-tin.mjs]
-    expected: "exit 0; '✔ TT3-AC-6 bằng đáp án tính tay'; '✔ TT3-AC-6 không ngắn hơn thật'; '✔ TT3-AC-6 chưa có sổ thì «ước», không bài thì «không có số»'; should-NOT-fire: '✖ TT3-AC-6'"
+    expected: "exit 0; '✔ TT3-AC-6 bằng đáp án tính tay'; '✔ TT3-AC-6 không ngắn hơn thật, bài sửa thì loại và đếm'; '✔ TT3-AC-6 chưa có sổ thì «ước», không bài thì «không có số»'; should-NOT-fire: '✖ TT3-AC-6'"
   - id: E7
     criterion: AC-7
     executor: test
     cmd: config:executors.test.tt3_do
     paths: [scripts/do-nap-thanh-tin.mjs]
-    expected: "exit 0; '✔ TT3-AC-7 lịch mới p90 ≤ 10 phút, lịch hôm nay p90 > 10 phút' (in hai số); should-NOT-fire: '✖ TT3-AC-7'"
+    expected: "exit 0; '✔ TT3-AC-7 lịch hôm nay khớp 19 và 32 phút ±20%, lịch mới p90 ≤ 10 phút' (in số); should-NOT-fire: '✖ TT3-AC-7'"
   - id: E8
     criterion: AC-8
     executor: test
     cmd: config:executors.test.tt3_thuan
     paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-8 trần 200 lượt, 6 giờ CPU, sang ngày đặt lại, sổ hỏng thì dừng'; should-NOT-fire: '✖ TT3-AC-8'"
+    expected: "exit 0; '✔ TT3-AC-8 trần 200 lượt, 6 giờ CPU, sang ngày đặt lại, sổ hỏng thì dừng, lỗi 3 lần giãn nhịp'; should-NOT-fire: '✖ TT3-AC-8'"
   - id: E9
     criterion: AC-9
     executor: test

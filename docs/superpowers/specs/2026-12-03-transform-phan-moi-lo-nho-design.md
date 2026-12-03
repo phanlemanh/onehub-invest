@@ -29,21 +29,22 @@ Tệp mới `pipeline/lib/transform-lo-nho.mjs`, gọi là **lô**. Dịch vụ 
 
 1. Chưa đủ 3 phút từ lúc lượt trước KẾT THÚC → thoát 0.
 2. Đã đủ số lượt hay số giờ tính của ngày (mục 5) → thoát 0, ghi sổ «chạm trần».
-3. Khoá s4 đang có lượt chấm (đọc `chu.json`, còn hạn thuê) → thoát 0, ghi sổ «nhường s4». Không đọc được tệp → coi như không có khoá. Giá: những
+3. Khoá s4 đang có lượt chấm (đọc `chu.json`, còn hạn thuê) → thoát 0, ghi sổ «nhường s4». Vắng tệp → coi như trống; tệp hỏng → nhường và cảnh báo. Giá: những
    lúc s4 bị giữ dài, bài chờ lượt 15 phút như hôm nay.
 4. Không có bài mới → thoát 0, không mở giao dịch ghi. Cách biết: tổng `n_tup_ins + n_tup_upd + n_tup_del` của `stg_zalo_posts` trong
-   `pg_stat_user_tables`, đọc TRƯỚC lượt, chỉ lưu sau khi lượt xong. Giao dịch commit trễ làm số đổi sau, nên lượt kế thấy. Thống kê bị đặt lại
-   làm số khác đi, nên chạy thừa một lượt, không bỏ sót.
+   `pg_stat_user_tables`, đọc TRƯỚC lượt, chỉ lưu sau khi cả ba bước xong (bận hay hỏng thì không lưu). Giao dịch commit trễ làm số đổi sau, nên lượt kế thấy. Thống kê bị đặt lại
+   làm số khác đi, nên chạy thừa một lượt, không bỏ sót. Ghi lại không đổi gì, hay bài S05, cũng làm chạy thừa; sổ đếm số lượt.
 5. Chạy ba bước nối nhau như chuỗi hiện có (không chen gì giữa): `transform-zalo.mjs` (trong đó có gắn toà, gắn căn), `phuong-tu-du-an.mjs --ghi
    --noi-tiep`, `transform-media.mjs S03 S05`. `refresh-bait-gap` và `xep-hang-gia` để lượt 15 phút. `lock_timeout` 10 giây như lượt nhanh.
 
 **Một lượt transform tại một thời điểm.** Khoá có sẵn của bộ nạp (`apify-daily.state.lock`) được giữ suốt lúc nạp, dùng nó thì lô lại phải chờ nạp. Nên
-thêm khoá DB kiểu `pg_try_advisory_lock` (kiểu kho đã dùng) ngay đầu `main()` của `transform-zalo.mjs`, trước BEGIN, giữ tới sau gắn căn:
+thêm khoá DB kiểu `pg_try_advisory_lock` (kiểu kho đã dùng) ngay đầu `main()` của `transform-zalo.mjs`, trước BEGIN, giữ tới sau gắn căn. Lô giữ chính khoá ấy suốt cả ba bước; transform con chạy với biến
+môi trường báo khoá đã có, gặp khoá lạ thì thoát mã 76:
 
 | Ai gặp khoá | Làm gì |
 |---|---|
 | lô | thoát 0, ghi sổ «bỏ lượt» |
-| lượt nhanh (`S03_LUOT_NHANH=1`) | thoát 0, in «bỏ lượt: lô đang chạy»; không tính vào sổ 8 lượt đụng khoá |
+| lượt nhanh (`S03_LUOT_NHANH=1`) | thoát 0, in «bỏ lượt: lô đang chạy», bỏ luôn bước phường và ảnh; không tính vào sổ 8 lượt đụng khoá |
 | lượt 00:00 | chờ tối đa 10 phút, rồi thoát khác 0 (JOB FAIL). Không bao giờ bỏ |
 | chạy tay | như lượt 00:00 |
 
