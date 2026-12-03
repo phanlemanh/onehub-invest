@@ -133,6 +133,10 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 
 - Bốn cột giờ chung (`offer_price_rank.computed_at`, `.run_id`, `listing_stats.computed_at`, `market_asset_stats.updated_at`) trên
   cloud mang giá trị lần dòng được gửi gần nhất, làm mới trọn ở lượt đối soát; không bên đọc nào trên cloud đọc chúng (tra 01/12).
+- G1 (soát mã vòng 5, đọc mã, chưa đo): khi nhịp launchd còn 15′, bước phụ giãn thành khoảng 30′; hết khi đổi nhịp 2′.
+- G2 (soát mã vòng 5, đọc mã, chưa thử): tiến trình bị giết giữa COMMIT và ghi sổ thì sổ không có cờ hỏng; dòng vừa lên cloud rồi nghỉ
+  ở máy thu có thể nằm lại tới lượt trọn 03:00, trong mức lệch 24 giờ đã chọn (Hỏi-4).
+- Ca E6 của HT47 (đã ký) đòi `[swap]` khi hết hạn tráo riêng; mã HT10 tới vòng 5 báo `[tran]`, đã sửa ở b512344e4. Lời E6 không đổi.
 
 ## Notes
 

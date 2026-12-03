@@ -45,7 +45,7 @@ import pg from "pg";
 import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
 import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
 import { tachDong } from "./lib/dong-json.mjs";
-import { bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docSo, ghiSo, gioVn, khoaVaBam, soSanh } from "./lib/so-bam-cloud.mjs";
+import { bienSo, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docSo, ghiSo, gioVn, khoaVaBam, soSanh } from "./lib/so-bam-cloud.mjs";
 import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
@@ -992,6 +992,13 @@ async function gateAnon(exec) {
  * `che: false` chỉ cho lối thử (đối chứng «bỏ bước che» của AC-2/AC-3) — đường chạy thật không bao giờ đặt. */
 export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true, co = {}, now = () => new Date(), env = process.env, tranGiay = null, kieu: kieuEp = null, so: soVao = null, ghiSoBat = !kho, moc = {} } = {}) {
   const timings = {};
+  // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
+  let bien;
+  try {
+    bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienSo(env, "CLOUD_SYNC_TRON_GIO", 3) };
+  } catch (e) {
+    throw new PhaseError("env", e.message);
+  }
   // HT10: trần thời gian của lượt (tính từ đầu lượt tới COMMIT), đặt khi biết kiểu lượt.
   const batDau = Date.now();
   let kieu = null;
@@ -1120,7 +1127,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     const khongKhoa = kho ? [] : cloudNames.filter((ct) => !(pks[ct]?.length || KHOA_VIEW[ct]?.length));
     if (khongKhoa.length) log(`  bảng không có khoá chính — tráo trọn riêng, không ghi sổ: ${khongKhoa.join(", ")}`);
     if (kieu === "tang-dan" && !soVao) so = await docSo(local);
-    tran = tranGiay ?? Number(kieu === "tron" ? env.CLOUD_SYNC_TRAN_TRON_GIAY ?? 1500 : env.CLOUD_SYNC_TRAN_GIAY ?? 100);
+    tran = tranGiay ?? (kieu === "tron" ? bien.tranTron : bien.tranDan);
     log(`  kiểu lượt: ${kieu}${lyDoKieu ? ` (${lyDoKieu})` : ""}; trần ${tran} s`);
     kiemTran("read");
     if (!kho) await local.query(`SET LOCAL statement_timeout = ${Math.max(1, Math.floor(conLai() * 1000))}`);
@@ -1321,7 +1328,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 5b. HT10: ghi sổ ngay sau COMMIT (cloud đã giữ dòng). Hỏng ghi → cờ sổ hỏng, lượt kế trọn.
   if (ghiSoBat && so?.trangThai !== "vang") {
     const vn = gioVn(now());
-    const tronNgay = kieu === "tron" && vn.gio >= Number(env.CLOUD_SYNC_TRON_GIO ?? "03") ? vn.ngay : null;
+    const tronNgay = kieu === "tron" && vn.gio >= bien.tronGio ? vn.ngay : null;
     const bang = new Map([...bangSo].map(([t, b]) => [t, { moi: b.moi, gui: b.guiPk, xoa: b.xoa }]));
     try {
       await ghiSo(local, { runId, bang, tuDien, tron: kieu === "tron", tronNgay });

@@ -13,6 +13,7 @@ import {
   SOURCE_EXCLUDE,
   assertNoTag,
   buildSwapSql,
+  runMain,
   chunkRows,
   dichKhongPhaiBang,
   dollarTag,
@@ -499,3 +500,16 @@ test("HT10 E10 runDoToc: DB đích thiếu bảng/view của FILL → thoát 2 n
   assert.equal(ma, 2);
   assert.match(loi.join("\n"), /thiếu 2 bảng\/view của FILL: offer_registry_link, registry_buildings — áp migration/);
 });
+
+// HT10 AC-6 (soát mã vòng 5, G3): mã cũ để NaN lọt, trần và lượt đối soát mất mà không báo.
+for (const ten of ["CLOUD_SYNC_TRAN_GIAY", "CLOUD_SYNC_TRAN_TRON_GIAY", "CLOUD_SYNC_TRON_GIO"]) for (const v of ["", "abc", "0", "-5", "10s", "NaN"]) {
+  test(`HT10-AC-6/bien: ${ten}=${JSON.stringify(v)} → dừng ngay, nêu tên và giá trị, không lời gọi nào`, async () => {
+    let goi = 0;
+    const dem = async () => { goi++; throw new Error("không được gọi"); };
+    const loi = [];
+    const ma = await runMain({ local: { query: dem }, exec: dem, sourceEntries: [], env: { [ten]: v }, out: () => {}, err: (x) => loi.push(x) });
+    assert.equal(ma, 1);
+    assert.match(loi.join("\n"), new RegExp(`SYNC FAIL \\[env\\] .*${ten}=${JSON.stringify(v)} không hợp lệ`));
+    assert.equal(goi, 0);
+  });
+}

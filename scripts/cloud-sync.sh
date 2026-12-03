@@ -15,8 +15,8 @@ LOGS="$ROOT/pipeline/logs"
 mkdir -p "$LOGS"
 # HT10 `cloud-sync-tang-dan-va-tran`: sync-cloud chạy MỖI lượt; bốn bước phụ (ha-bung-het-han, refresh-data-flow, push-ops-facts,
 # khối bước đo) giữ nhịp 15′ bằng dấu pipeline/logs/cloud-sync-phu.last (giờ lần chạy bước phụ gần nhất). Dấu dưới
-# CLOUD_SYNC_PHU_TUOI_GIAY (mặc định 900) → chỉ sync-cloud; dấu vắng, cũ hay không phải số → chạy đủ như trước rồi ghi dấu. Nhịp
-# launchd 15′ (hôm nay) thì mọi lượt đều chạy đủ.
+# CLOUD_SYNC_PHU_TUOI_GIAY (mặc định 900) → chỉ sync-cloud; dấu vắng, cũ hay không phải số → chạy đủ như trước rồi ghi dấu. Dấu ghi
+# sau khi lượt chạy xong, nên khi nhịp launchd còn 15′ lượt kế thấy dấu chưa đủ tuổi và bước phụ giãn thành khoảng 30′.
 DAU_PHU="$LOGS/cloud-sync-phu.last"
 luc_phu=""; [ -f "$DAU_PHU" ] && read -r luc_phu < "$DAU_PHU"
 phu=1
