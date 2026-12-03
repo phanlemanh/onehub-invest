@@ -1,8 +1,9 @@
-// node --test scripts/ui-capture-rao-db.test.mjs — ui-capture.sh thiếu DATABASE_URL thì dừng trước khi chạm DB.
-// Kín: chép ui-capture.sh + rào sang thư mục tạm, thân chụp là tệp giả chỉ ghi dấu. Không DB, không app, không trình duyệt.
+// node --test scripts/ui-capture-rao-db.test.mjs — chụp /ops thiếu DATABASE_URL thì dừng trước khi chạm DB.
+// Kín: chép ui-capture.sh và ui-capture-login.mjs THẬT sang thư mục tạm; playwright-cli, bước tạo tài khoản và bước đọc tên
+// là tệp giả chỉ ghi dấu. Không DB, không app, không trình duyệt.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -11,75 +12,88 @@ import { fileURLToPath } from "node:url";
 const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
 const DB_THU = "postgres://u:p@127.0.0.1:59999/oneinvest_suite_x";
 const OPS = "http://localhost:3999/ops/review";
+const LOI_VAO = ["ui-capture.sh", "ui-capture-login.mjs"];
+const doc = (ten) => readFileSync(path.join(SCRIPTS, ten), "utf8");
 
-function chay({ url, dbUrl, sua = (s) => s, suaRao = (s) => s }) {
+/** Chạy một lối vào trong bản chép; `sua` cấy lỗi vào ui-capture-login.mjs. */
+function chay({ url, dbUrl, vao = "ui-capture.sh", sua = (s) => s }) {
   const d = mkdtempSync(path.join(tmpdir(), "rao-db-"));
   try {
-    for (const [ten, f] of [["ui-capture.sh", sua], ["ui-capture-rao-db.mjs", suaRao]]) {
-      writeFileSync(path.join(d, ten), f(readFileSync(path.join(SCRIPTS, ten), "utf8")));
-    }
-    const dau = path.join(d, "da-goi.json");
+    const s = path.join(d, "scripts");
+    const bin = path.join(d, "bin");
+    for (const t of [bin, path.join(s, "ui-standards")]) mkdirSync(t, { recursive: true });
+    writeFileSync(path.join(s, "ui-capture.sh"), doc("ui-capture.sh"));
+    writeFileSync(path.join(s, "ui-capture-login.mjs"), sua(doc("ui-capture-login.mjs")));
+    const ghi = (ten) => path.join(d, ten);
+    const dauTep = (ten) =>
+      `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(ghi(ten))}, JSON.stringify({ db: process.env.DATABASE_URL ?? null }));`;
+    writeFileSync(path.join(s, "dev-ops-account.mjs"), dauTep("tai-khoan"));
     writeFileSync(
-      path.join(d, "ui-capture-login.mjs"),
-      `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(dau)}, JSON.stringify({ a: process.argv.slice(2), db: process.env.DATABASE_URL ?? null }));`,
+      path.join(s, "ui-standards/tier-a-names.mjs"),
+      `${dauTep("ten-that")} writeFileSync(process.argv[process.argv.indexOf("--out") + 1], "[]");`,
     );
-    const env = { ...process.env };
+    writeFileSync(path.join(bin, "playwright-cli"), `#!/bin/bash\necho "$*" >> '${ghi("trinh-duyet")}'\n`);
+    chmodSync(path.join(bin, "playwright-cli"), 0o755);
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
     delete env.DATABASE_URL;
     if (dbUrl !== undefined) env.DATABASE_URL = dbUrl;
-    const out = path.join(d, "anh", "x.png");
-    const r = spawnSync("bash", [path.join(d, "ui-capture.sh"), url, out], { env, encoding: "utf8" });
-    return { ma: r.status, loi: r.stderr, goi: existsSync(dau) ? JSON.parse(readFileSync(dau, "utf8")) : null, taoThuMuc: existsSync(path.dirname(out)) };
+    const f = path.join(s, vao);
+    const lenh = vao.endsWith(".sh") ? ["bash", f] : [process.execPath, f];
+    const r = spawnSync(lenh[0], [lenh[1], url, path.join(d, "x.png")], { env, encoding: "utf8" });
+    const tep = (ten) => (existsSync(ghi(ten)) ? readFileSync(ghi(ten), "utf8") : null);
+    const taiKhoan = tep("tai-khoan");
+    return { ma: r.status, loi: r.stderr, taiKhoan: taiKhoan && JSON.parse(taiKhoan), tenThat: tep("ten-that"), trinhDuyet: tep("trinh-duyet") };
   } finally {
     rmSync(d, { recursive: true, force: true });
   }
 }
 
-for (const [ten, url] of [["/ops/review", OPS], ["/ops", "http://localhost:3999/ops"], ["/ops?x", "http://localhost:3999/ops?tab=1"], ["/vn/../ops", "http://localhost:3999/vn/../ops/x"]]) {
-  for (const [kieu, dbUrl] of [["vắng", undefined], ["rỗng", ""], ["khoảng trắng", "  "]]) {
-    test(`RD-1 ${ten}, DATABASE_URL ${kieu}: thoát 8, lời rõ, không gọi bước chụp`, () => {
-      const r = chay({ url, dbUrl });
-      assert.equal(r.ma, 8);
-      assert.match(r.loi, /thiếu DATABASE_URL — dừng/);
-      assert.equal(r.goi, null);
-      assert.equal(r.taoThuMuc, false);
-    });
+for (const vao of LOI_VAO) {
+  for (const url of [OPS, "http://localhost:3999/ops", "http://localhost:3999/ops?tab=1", "http://localhost:3999/vn/../ops/x"]) {
+    for (const [kieu, dbUrl] of [["vắng", undefined], ["rỗng", ""], ["khoảng trắng", "  "]]) {
+      test(`RD-1 ${vao} ${new URL(url).pathname} (${url}), DATABASE_URL ${kieu}: thoát 8, lời rõ, không gọi bước nào`, () => {
+        const r = chay({ url, dbUrl, vao });
+        assert.equal(r.ma, 8);
+        assert.match(r.loi, /thiếu DATABASE_URL — dừng/);
+        assert.deepEqual([r.taiKhoan, r.tenThat, r.trinhDuyet], [null, null, null]);
+      });
+    }
   }
+
+  test(`RD-2 ${vao} có DATABASE_URL: bước tạo tài khoản chạy trên đúng DB đó`, () => {
+    const r = chay({ url: OPS, dbUrl: DB_THU, vao });
+    assert.notEqual(r.ma, 8);
+    assert.equal(r.taiKhoan?.db, DB_THU);
+  });
+
+  test(`RD-3 ${vao} trang ngoài /ops không đòi DATABASE_URL và không tạo tài khoản`, () => {
+    for (const url of ["http://localhost:3999/vn/hanoi", "http://localhost:3999/opsx"]) {
+      const r = chay({ url, vao });
+      assert.notEqual(r.ma, 8, url);
+      assert.match(r.trinhDuyet ?? "", new RegExp(`goto ${url}`), url);
+      assert.equal(r.taiKhoan, null, url);
+    }
+  });
+
+  test(`RD-4 ${vao} URL không đọc được: thoát khác 0, không gọi bước nào`, () => {
+    const r = chay({ url: "khong-phai-url", vao });
+    assert.notEqual(r.ma, 0);
+    assert.deepEqual([r.taiKhoan, r.tenThat, r.trinhDuyet], [null, null, null]);
+  });
 }
 
-test("RD-2 có DATABASE_URL: bước chụp chạy, nhận đúng URL và đúng DB", () => {
-  const r = chay({ url: OPS, dbUrl: DB_THU });
-  assert.equal(r.ma, 0);
-  assert.equal(r.goi.a[0], OPS);
-  assert.equal(r.goi.db, DB_THU);
-});
-
-test("RD-3 trang ngoài /ops không đòi DATABASE_URL", () => {
-  for (const url of ["http://localhost:3999/vn/hanoi", "http://localhost:3999/opsx"]) {
-    const r = chay({ url });
-    assert.equal(r.ma, 0, url);
-    assert.ok(r.goi, url);
-  }
-});
-
-test("RD-4 URL không đọc được: thoát 2, không gọi bước chụp", () => {
-  const r = chay({ url: "khong-phai-url" });
-  assert.equal(r.ma, 2);
-  assert.equal(r.goi, null);
-});
-
-// Cấy lỗi: bỏ rào thì chính lượt thiếu biến phải lọt tới bước chụp — chứng tỏ RD-1 thấy được lỗi.
-test("RD-5 cấy lỗi: bỏ lời gọi rào, bỏ mã thoát 8, hay bỏ xét /ops đều làm bước chụp bị gọi", () => {
-  const caySua = [
-    ["bỏ lời gọi rào", { sua: (s) => s.replace(/^node .*ui-capture-rao-db\.mjs.*$/m, "") }],
-    ["bỏ mã thoát 8", { suaRao: (s) => s.replace("process.exit(8)", "process.exit(0)") }],
-    ["rào không nhận /ops", { suaRao: (s) => s.replace(/^const ops = .*$/m, "const ops = false;") }],
-  ];
-  for (const [ten, cay] of caySua) {
-    const [khoa, f] = Object.entries(cay)[0];
-    const goc = readFileSync(path.join(SCRIPTS, khoa === "sua" ? "ui-capture.sh" : "ui-capture-rao-db.mjs"), "utf8");
-    assert.notEqual(f(goc), goc, `${ten}: cấy không trúng chữ nào`);
-    const r = chay({ url: OPS, ...cay });
-    assert.equal(r.ma, 0, ten);
-    assert.ok(r.goi, ten);
-  }
-});
+// Cấy lỗi: hỏng rào thì chính lượt thiếu biến phải lọt tới bước tạo tài khoản — chứng tỏ RD-1 thấy được lỗi.
+for (const [ten, sua] of [
+  ["bỏ xét rào", (s) => s.replace("if (loiDb) {", "if (false) {")],
+  ["rào không nhận /ops", (s) => s.replace("if (!laTrangOps(url) || ", "if (true || ")],
+  ["rào luôn cho đi khi biến vắng", (s) => s.replace('(env.DATABASE_URL ?? "").trim()', "true")],
+]) {
+  test(`RD-5 cấy lỗi «${ten}»: bước tạo tài khoản bị gọi khi thiếu DATABASE_URL`, () => {
+    assert.notEqual(sua(doc("ui-capture-login.mjs")), doc("ui-capture-login.mjs"), "cấy không trúng chữ nào");
+    for (const vao of LOI_VAO) {
+      const r = chay({ url: OPS, vao, sua });
+      assert.notEqual(r.ma, 8);
+      assert.deepEqual(r.taiKhoan, { db: null });
+    }
+  });
+}
