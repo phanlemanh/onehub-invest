@@ -51,12 +51,30 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
 | **ZCode — thu thập** (nguồn → raw snapshot → `stg_*`) | `collector/` (kể cả `openclaw/`) · trong `pipeline/`: `collect-*`, `import-*`, `apify-*`, `airdna-rotate.mjs`, `fetch-data.sh`, `import.sh`, `cron/*.plist` · trong `scripts/`: `*-daily.sh` (bước thu/nạp), `install-*`, `zalo-*.sh` · `collector/docs/DATA-CONTRACT.md` |
 | **Claude Code — phần còn lại** (`stg_*` → canonical → sản phẩm) | `transform-*` trở đi trong `pipeline/` (`sql/`, `mappings.yaml`, `resolve-properties`, `reassign-areas`, `sync-cloud`, `push-ops-facts`…) · `db/` · `agent/` · `app/` · `data-api/` · `tools/` · `scripts/` còn lại · `docs/` nền · `_acceptance/` |
 
+- **Ba phiên ZCode** (Mạnh chốt 2026-11-24, `docs/research/tach-zcode-nhieu-phien-2411.md`): **ZV** vận hành (tên kênh `zcode`,
+  `~/dev/onehub-invest-zcode` — DUY NHẤT chạm gateway, `~/.openclaw`, launchd, collector API, `scripts/zalo-*.sh`) · **ZT** tin
+  rao S01/S02/S05/S06 (`zt`, `~/dev/onehub-zt`) · **ZK** nguồn kho S07–S17 (`zk`, `~/dev/onehub-zk`). Một kênh, ba tên nhận;
+  nhánh `zcode/zv-…|zt-…|zk-…`; LL vẫn là đầu mối duy nhất với cả ba.
+  **Từ 2026-11-29** (Mạnh chốt, ROADMAP §3 mục 68): S01 và S02 tạm tách khỏi ZT sang phiên ZCode thứ tư, tên kênh `s02`,
+  `~/dev/onehub-s02`; ZT giữ S05, S06. Phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc, không đổi launchd; nhập lại ZT khi thu ổn định.
+
+- **Máy M5** (Mạnh chốt 2026-11-24; sửa 25/11 «M5 hoạt động lâu dài và ở nhà và xem nó như máy bàn» và 26/11; ROADMAP §3
+  mục 64): MacBook M5 là máy mở rộng tính toán của Mac mini, máy thực thi của làn Claude cho cổng
+  Invest và API — `app/src/app/(app)/**`, `(marketing)/**`, `app/src/components/**` trừ `ops/`, `ui/`, `reui/`, `app/src/app/api/v1/**`
+  trừ `ops/`, `data-api/**`; tệp ngoài vùng (kể cả `app/src/lib/**`) chỉ khi lời giao khai. Mac mini giữ kế hoạch, hàng gộp và sổ
+  số migration: M5 không gộp vào `main`, báo xong trên kênh `phanlemanh/onehub-coord#4`. M5 không chạy bộ thu,
+  gateway, `sync-cloud`; chấm bằng `scripts/ci-test-local.mjs`.
+  **M5 giữ nguyên DB máy thu, kể cả tầng A** (Mạnh gõ 2026-11-26 khoảng 05:45Z, nguyên văn «Bỏ luật đó với máy M5 nhé»; sửa đổi
+  luật 6 cho riêng đường Mac mini → M5): DB máy thu được chép nguyên sang M5 để chấm suite cần dữ liệu, không qua bộ lọc. Tầng A
+  vẫn không lên cloud, GitHub, kênh tin hay chat; M5 không có khoá vào Mac mini.
 - **Git**: checkout chính `~/dev/onehub-invest` luôn đứng ở `main` — launchd chạy code
   từ đây (qua symlink `~/dev/one-invest`). Không agent nào checkout nhánh khác trong đó.
-  ZCode làm ở worktree `~/dev/onehub-invest-zcode`, nhánh `zcode/<việc>`; Claude ở
+  ZCode làm ở worktree của từng phiên (`~/dev/onehub-invest-zcode`, `~/dev/onehub-zt`, `~/dev/onehub-zk`), nhánh `zcode/<việc>`; Claude ở
   `.claude/worktrees/`, nhánh `feat|fix|…/<việc>`. Worktree mới thiếu file gitignored:
-  chép `.env` theo `.worktreeinclude`. Hook git (`core.hooksPath` = `.git/hooks-onehub`,
-  chuyển tiếp git-secrets) chặn mọi commit/merge-commit trong checkout chính.
+  chép `.env` theo `.worktreeinclude`. Hook git (`core.hooksPath` = `.git/hooks-onehub`)
+  chặn mọi commit/merge-commit trong checkout chính. Mac mini là máy cá nhân, không còn git-secrets của công ty
+  (gỡ 26/11); lớp chặn khoá là GitHub secret scanning + push protection. M5 là máy công ty: hook git-secrets ở đó
+  giữ nguyên, không sửa, không `--no-verify`.
 - **Ba vai, không chồng nhau** (chốt 2026-10-23):
   - *Mạnh* — quyết định, ký cổng; bảo ZCode «đọc tin» khi có việc.
   - *Điều phối liên làn* (phiên Claude «Phân chia công việc Claude/Zcode») — đầu mối DUY
@@ -107,6 +125,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    mới khi là đặc trưng VN và khai đủ 6 điều kiện trong `pipeline/mappings.yaml`.
    **Kiến trúc dữ liệu tin → căn (ADR-0013)**: căn = UPI + `Building`, tin = `Property`, tra **DD 2.1**; việc chạm
    dữ liệu tin/căn kiểm 8 câu «Luật cho mọi việc sau» của ADR-0013; khung mục đích ở `docs/product/FRAMING.md`.
+   **Cấu trúc danh bạ** (Mạnh chốt 2026-12-02, «Theo khuyến nghị», ROADMAP §3 mục 71): việc đúc hay nối dự án, phân khu, toà,
+   nhà thấp tầng theo bảng luật L1–L12 ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2. Loại hình không là cấp của cây; khu
+   thấp tầng là phân khu, mỗi nhà nguyên căn là một toà (UPI không SubId); bộ nạp không đúc toà cho dòng thấp tầng tới khi DA12 áp.
 4. **DATA-CONTRACT** (`collector/docs/DATA-CONTRACT.md`) là giao diện collector↔pipeline;
    thêm field phải tăng `schemaVersion`.
 5. **AirDNA chỉ để hiệu chuẩn** (ToS) — không đưa số AirDNA lên Invest Portal; chỉ ở `/ops/quality`.
@@ -146,12 +167,28 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Bản sao lưu mã hoá** (Mạnh chốt 2026-11-11, sửa đổi ADR-0007; ROADMAP §3 mục 46 QĐ3): tầng A được rời máy CHỈ trong bản
    sao lưu đã mã hoá ngay trên máy thu; khoá chỉ ở máy thu và một bản Mạnh giữ riêng, không lên cloud, kho git hay kênh nào.
    Phạm vi: raw snapshot, kho gốc ảnh và tư liệu, bản dump DB. Mọi chỗ khác tầng A giữ nguyên.
+   **Máy M5 là phần mở rộng của máy local** (Mạnh gõ 2026-11-26 khoảng 05:45Z: «Trước đây dữ liệu nó nằm trên M5 bạn đang làm
+   quá» · «Đã quyết định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé»; ROADMAP §3 mục 64, sửa đổi 25–26/11):
+   DB máy thu, kể cả tầng A, được chép nguyên sang M5 qua đường nội bộ Mac mini → M5. Mọi chỗ khác tầng A giữ nguyên: không
+   cloud, GitHub, kênh tin hay chat.
    **Ngày sinh, giới tính người bán từ tra hồ sơ** (Mạnh chốt 2026-11-18 04:11Z, sửa đổi ADR-0007; ROADMAP §3 mục 55): lưu
    đầy đủ ở máy thu, KHÔNG lên cloud — cùng chế độ đường đi với tầng A; bộ soát đường cloud đỏ khi cấy một dòng.
    **Giấy tờ người mua** (Mạnh chốt 2026-11-18 09:34Z, «Có, thêm vào» 09:53Z; ROADMAP §3 mục 46 QĐ1, hàng ZC12): hợp đồng đã ký và
    giấy tờ người mua chỉ ở kho riêng mã hoá trên máy thu; không cloud, không model, không cổng, không kênh.
+   **Tài khoản khách API không thuộc tầng A** (Mạnh chốt 2026-11-28 06:00Z, «Đồng ý», sửa đổi ADR-0007; ROADMAP §3 mục 65): tài
+   khoản khách API (tên tổ chức, người liên hệ, thoả thuận, khoá đã băm, lượt dùng) là dữ liệu của mặt điều khiển data-api, sống
+   trên cloud. Hồ sơ người dùng app (`user_events/user_profile`) vẫn tầng A. Lời này chưa phủ DDL, quyền role trên cloud, triển
+   khai và cấp khoá thật đầu tiên: mỗi việc cần lời riêng.
+   **Số người bán trong tin của data-api** (Mạnh chốt 2026-11-28 06:51Z, câu 7 sửa 06:53Z, sửa đổi lời 02/11 và ADR-0007; ROADMAP
+   §3 mục 65): khoá API có lớp L3 nhận tên, SĐT người bán và hồ sơ Zalo (có Zalo, tên hiển thị, ảnh đại diện) ngay trong tin. L2
+   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khoá. Cổng Invest giữ nút «Xem số».
+   Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
+   triển khai và cấp khoá thật đầu tiên.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
+   **Thang tự chủ nấc 0–4** (Mạnh chốt 2026-11-21, ROADMAP §3 mục 61): mỗi loại việc gắn hay duyệt một nấc, lên nấc là chữ ký
+   của Mạnh cho từng ô; từ nấc 2 máy chỉ bấm Lưu vào lớp chờ và DB ghi ai lưu, model, nấc, giờ người duyệt. Không bao giờ quá
+   nấc 1: ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội.
 8. **An toàn Zalo**: agent KHÔNG BAO GIỜ gửi tin vào nhóm xã hội (lockdown 7 lớp + watchdog;
    đã có 2 sự cố). Đừng đụng cấu hình OpenClaw khi chưa đọc `docs/ops/runtime-map.md`.
 9. **Cổng (portals.md)**: mọi trang thuộc Invest (`/vn/**`, công khai) hoặc Ops (`/ops/**`,
@@ -196,6 +233,17 @@ không sửa tay, cập nhật bằng cách chép lại từ plugin. `PRODUCT-MA
   agent không đem câu hỏi tới Mạnh; câu về cách làm thì gửi phiên giám sát.
 - **Phiên giám sát chịu hiệu quả lộ trình**: chọn việc theo đường găng của nhịp đang làm, cắt và gom hàng, thứ tự gộp, số dãy,
   mở và dọn phiên. Báo tiến độ bằng con số trên màn, không bằng số PR đã gộp.
+- **Phiên giám sát toàn quyền điều phối và gộp, và phải tham gia quyết định cùng các phiên** (Mạnh chốt 2026-11-24, ROADMAP §3
+  mục 62; quyền đi theo vai, không theo phiên hay tài khoản): xếp, cắt, chuyển hàng; mở, thay và dọn phiên; thứ tự gộp và quyết
+  định gộp PR đủ điều kiện; áp lên DB máy thu đúng hồ sơ đã ký. Phiên hỏi cách làm, kẹt, lệch số hay tranh tài nguyên thì giám
+  sát phán ngay kèm lý do và ghi sổ, không chuyển câu đó lên Mạnh và không để phiên tự chờ. Hiệu quả của mốc và lộ trình là
+  trách nhiệm của giám sát. Danh sách «vẫn cần lời riêng của Mạnh» bên dưới không đổi.
+- **Giám sát là vai điều phối và chịu tải của cả hai máy** (Mạnh chốt 2026-11-29, ROADMAP §3 mục 67): gỡ vấn đề phát sinh ở mọi
+  phiên, mở phiên mới (không hỏi, không để thẻ chờ bấm), sắp lượt gộp và gộp. Không máy nào đứng không khi còn hàng chạy được:
+  mỗi lần thức lập bảng tải (khoá `s4` Mac mini, khe soát và phiên chấm M5, phiên đứng chờ cổng). Phiên chờ cổng nhận hàng kế
+  của dãy tới sát cổng kế; hàng đã viết mã chưa chấm sang phiên chấm M5 khi M5 rỗi; hàng buộc DB máy thu hay làn `s4` xếp nối
+  đuôi trên Mac mini, tránh khung có giờ; hai dãy không cùng sửa một tệp. Cân hạn mức tuần trước khi mở thêm. Báo Mạnh bằng kết
+  quả và con số kèm bảng việc ở cổng.
 - **Hàng trên đường găng xong khi con số trên màn đổi trên dữ liệu thật**, không xong ở «gộp». Hợp đồng ghi ô nào đổi, từ bao
   nhiêu lên bao nhiêu, kèm lệnh đo. Hàng nền (test, CI, tài liệu) ghi rõ là miễn.
 - **Chữ ký Cổng Bằng chứng kèm luôn lời áp lên DB máy thu** đúng những gì hồ sơ đã ghi (migration, lượt ghi dữ liệu, thẻ luật).

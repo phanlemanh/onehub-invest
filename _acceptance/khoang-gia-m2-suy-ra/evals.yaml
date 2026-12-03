@@ -1,0 +1,117 @@
+schema_version: 1
+slug: khoang-gia-m2-suy-ra
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-1
+    paths: [pipeline/sql/425_*.sql, pipeline/xep-hang-gia.mjs, db/migrations/*offer_inferred_price_range*.sql, pipeline/scripts/khoang-gia-suy-ra*]
+    expected: "Trên DB của riêng lượt, tập viết trước 17 tin (bán đầu đắt = p20, bán đầu đắt = p20 + 1 đồng, dưới trung vị 5,0% và 4,9%, nhóm × PN 10 căn, nhóm × PN 9 căn trong dự án có nhóm cả dự án 30 căn, đầu rẻ 4,9 tr/m², đầu đắt 501 tr/m², thuê thiếu m² có dải, nhà phố thiếu m², dự án xung_dot, căn hộ thiếu PN, tin có m² thật, tin phi lý, tin không có dải, tin thieu-phuong và tin chua-ro-loai — hai tin cuối có dự án, PN, dải và giá đủ đạt ngưỡng) chạy qua xepHangGia thật: ma trận viết tay mỗi tin một assert về (có dòng hay không, price_perm2_low, price_perm2_high, dat_nguong, nhan, ly_do); tin nhóm 9 căn có dòng, dat_nguong false, ly_do nhom-pn-duoi-10; tin thieu-phuong, chua-ro-loai không có dòng. Đối chứng dương cùng fixture: tin đầu đắt = p20 và 5,0% có nhãn. Năm đột biến trong bản sao SQL 425 phải đỏ, thông điệp ghim mã tin lệch và giá trị mong đợi: (a) dùng điểm giữa dải thay p10; (b) so p20 bằng đầu rẻ (giá ÷ p90); (c) bỏ điều kiện m² thật để tin có m² cũng có dòng; (d) bỏ điều kiện ly_do = thieu-gia (tin thieu-phuong, chua-ro-loai có dòng và nhãn); (e) lùi về nhóm cả dự án khi thiếu nhóm × PN."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-2
+    paths: [pipeline/sql/42*.sql, pipeline/xep-hang-gia.mjs, db/migrations/*offer_inferred_price_range*.sql, pipeline/scripts/khoang-gia-suy-ra*]
+    expected: "Cùng fixture AC-1: chấm một lần không có bảng mới (bước 425 bị dò vắng) và một lần có; md5 của offer_price_rank sắp theo offer_id (bỏ cột run_id, computed_at) bằng nhau, project_area_band và sale_offer_records.area_m2 bằng nhau; n, trung_vi, p20 của từng dòng suy ra bằng đúng giá trị của nhóm m² thật viết tay. Chấm lại lần hai ra cùng md5 bảng mới. Đột biến 425 ghi area_m2 = p50 vào sale_offer_records đỏ, thông điệp nêu số dòng area_m2 đổi; đột biến 422 đọc dải để chia giá đỏ, thông điệp nêu md5 lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-3
+    paths: [pipeline/sql/425_*.sql, pipeline/xep-hang-gia.mjs, db/migrations/*offer_inferred_price_range*.sql, pipeline/scripts/khoang-gia-suy-ra*]
+    expected: "Ba mẫu kiểm ngược viết tay: 50 gắn 46 đúng (92%), 100 gắn 89 đúng (89%), 29 gắn 29 đúng. Mỗi mẫu một assert: dòng inferred_label_backtest có đúng n_gan, n_dung, do_dung_pct, bat; 92% → các tin bán đạt có nhan; 89% và 29 gắn → 0 dòng có nhan, mọi dòng bán đạt ghi ly_do nhan-tat-kiem-nguoc, price_perm2_low/high vẫn có. Đối chứng dương: 92% có nhãn. Đột biến so >= 0.89 thay >= 0.90 đỏ với mẫu 89%, thông điệp nêu độ đúng và số nhãn lọt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/do-may-thu.sh
+    paths: [pipeline/sql/42*.sql, pipeline/xep-hang-gia.mjs, db/migrations/*offer_inferred_price_range*.sql, pipeline/scripts/khoang-gia-suy-ra-do.mjs, _acceptance/khoang-gia-m2-suy-ra/probes/*]
+    expected: "Trên DB thử chép từ DB máy thu (không ghi oneinvest): áp migration của hàng, chấm bằng xepHangGia; in bảng đếm và giá trị bat của dòng kiểm ngược. (1) Số tin bán S03 dat_nguong = true bằng lệnh đếm độc lập viết riêng «đạt ngưỡng trước công tắc» (SQL đọc offer_price_rank + project_area_band + sale_offers, không dùng 425) — 19/11 là 58, so từng mã tin, in mã lệch; (2) số tin nhan = gia-tot-suy-ra bằng số (1) khi bat = true, bằng 0 khi bat = false — cả hai nhánh có assert, nhánh không chạy in rõ «nhánh bat=<giá trị> không chạy lượt này»; (3) dòng kiểm ngược in n_mau, n_gan, n_dung, độ đúng, bat (19/11: 1.480, 93, 85, 91,4%) và bat bằng (độ đúng ≥ 90% và n_gan ≥ 30) tính lại độc lập; (4) md5 offer_price_rank chấm có và không có 425 bằng nhau; số «Giá tốt» bán S03 in kèm; (5) thời gian 425 so 422 dưới 20%. Đối chứng --doi-chung-diem-giua (lệnh đếm theo điểm giữa dải) ra số khác cột dat_nguong và thoát khác 0, thông điệp nêu hai số."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-5
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/**, app/tests/khoang-gia-m2-suy-ra*]
+    expected: "Tập viết trước 40 căn bán (27 có hạng thật, 8 suy ra có nhãn, 3 suy ra không nhãn, 2 có m² thật đứng sau ngưỡng), dựng thật getDealsTrang và HTML trang ở cỡ 15 nên ranh giới căn có hạng thật / căn suy ra rơi giữa trang 2 và tin suy ra vắt sang trang 3: ma trận tab × lọc (không lọc, phường, dự án) mỗi ô một assert về số tab, tập mã, và đi hết mọi trang thì hợp các trang bằng tập của tab, các trang giao nhau rỗng, số trang = ⌈N/15⌉; 5 tin suy ra nằm ở Tất cả và Còn thiếu, không ở Đủ để gọi, vị trí sau căn có hạng thật cuối cùng; HTML dòng suy ra có badge «Giá tốt · suy ra» và «tr/m² · suy ra», dòng có m² thật có một giá/m² và không có chữ «suy ra». Đối chứng: tin suy ra không nhãn không có trong danh sách. Đột biến bỏ phần hợp dòng suy ra trong tinNheSql đỏ, thông điệp nêu mã căn thiếu; đột biến cắt trang trên tập căn có hạng rồi mới nối dòng suy ra đỏ, thông điệp nêu trang và mã thiếu hay lặp; đột biến xếp theo đầu rẻ đỏ, thông điệp nêu vị trí lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-6
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deal-body.tsx, app/src/app/ops/deals/**, app/tests/khoang-gia-m2-suy-ra*]
+    expected: "Bốn tin viết trước (bán có nhãn, bán không đạt, thuê thiếu m² có dải, bán có m² thật), dựng thật trang một căn và sheet: mỗi tin một assert về chữ khối «Vì sao giá tốt» (dòng Khoảng giá/m², dải kèm «dự án × n PN, k căn», thước dự án, mức ở đầu đắt, câu chứng minh) và có hay không badge. Tin có m² thật: HTML khối bằng bản chụp viết tay trước khi sửa. Đột biến hiện mức dưới trung vị ở đầu rẻ đỏ, thông điệp nêu số hiện và số mong đợi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-7
+    paths: [app/src/lib/deals.ts, app/src/app/ops/deals/**, pipeline/sync-cloud.mjs, app/tests/khoang-gia-m2-suy-ra*, pipeline/scripts/khoang-gia-suy-ra*]
+    expected: "Bốn ca: lược đồ cloud (không có bảng mới) dựng danh sách và trang một căn không lỗi, không chữ «suy ra»; bảng rỗng như cloud; lượt nhãn tắt (dòng backtest bat=false, 87%) ghi đúng câu «Nhãn suy ra đang tắt: kiểm ngược 87% < 90%»; lỗi 40001 khi đọc bảng mới lên khối lỗi có «Thử lại». Assert FILL của sync-cloud không chứa bảng mới và inferred_label_backtest. Đối chứng dương: máy thu có bảng thì có chữ «suy ra». Đột biến nuốt mọi lỗi đọc bảng đỏ, thông điệp nêu mã lỗi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals/**, app/src/components/ops/deal-body.tsx]
+    steps:
+      - "Bản chạy: dev server http://localhost:3461 do giám sát dựng từ mã nhánh này, trỏ DB thử chép từ máy thu đã áp migration của hàng và chấm, đăng nhập vai quản trị. Ghi sha, thư mục chạy và giá trị bat của dòng inferred_label_backtest mới nhất vào observed. Nếu bat = false, giám sát đặt bat = true trên DB thử (chỉ DB thử, ghi lệnh vào observed) để chụp khung có nhãn, rồi đặt lại giá trị thật cho khung nhãn tắt. KHÔNG sửa tệp nào ngoài evidence/. Che SĐT, tên người bán, ảnh tin, email đăng nhập trước khi chụp. Tổng 10 khung, khai trước."
+      - "[bat = true] Mở /ops/deals?kind=sale&tab=thieu ở 1280 px sáng, trang chứa tin suy ra đầu tiên → evidence/E8-step1.png (badge «Giá tốt · suy ra» khác «Giá tốt», cột giá/m² ghi khoảng «· suy ra»)"
+      - "[bat = true] Mở /ops/deals?kind=sale (Tất cả) trang 1 → evidence/E8-step2.png (15 dòng đầu là «Giá tốt» thật, không dòng suy ra)"
+      - "[bat = true] Bấm dòng suy ra → evidence/E8-step3.png (sheet, khối «Vì sao giá tốt»: Khoảng giá/m², dải có số mẫu, thước dự án, mức ở đầu đắt)"
+      - "Mở trang một căn của một tin thuê thiếu m² có dải → evidence/E8-step4.png (khoảng có, không badge)"
+      - "[bat = true] Khung bước 1 ở chế độ tối → evidence/E8-step5.png (badge đọc được trên nền tối)"
+      - "[bat = true] Bước 1 ở khổ 390 px → evidence/E8-step6.png; ghi document.documentElement.scrollWidth và clientWidth vào observed (scrollWidth ≤ clientWidth)"
+      - "[bat = true] Sheet dòng suy ra ở khổ 390 px → evidence/E8-step7.png; ghi scrollWidth, clientWidth của trang và của thân sheet vào observed (không cuộn ngang)"
+      - "[bat = false] Trang một căn của tin đạt ngưỡng ở chế độ sáng → evidence/E8-step8.png (câu «Nhãn suy ra đang tắt: kiểm ngược x% < 90%», khoảng vẫn có, không badge); cùng trang chế độ tối → evidence/E8-step9.png"
+      - "Trạng thái lỗi: dev server chạy kèm PGOPTIONS='-c lock_timeout=2000'; ở một phiên psql khác trên DB thử giữ BEGIN; LOCK TABLE <bảng mới> IN ACCESS EXCLUSIVE MODE (ghi lệnh vào observed), mở trang một căn của tin suy ra → evidence/E8-step10.png (khối lỗi có «Thử lại», không phải trang như cloud); ROLLBACK phiên khoá"
+    expected: "Mười khung trên bản chạy: tin suy ra có nhãn riêng nhìn khác «Giá tốt», đứng sau căn có hạng thật, khối giải thích đủ năm ý, tin thuê chỉ có khoảng, nhãn tắt ghi đúng câu ở sáng và tối, lỗi có Thử lại, bảng và sheet không cuộn ngang ở 390 px (số scrollWidth trong observed)."
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/doc.sh AC-8
+    paths: [app/src/app/ops/deals/**, app/src/components/ops/deal-body.tsx, app/tests/khoang-gia-m2-suy-ra*]
+    expected: "Mỗi trạng thái ST-khoang-gia-* một ca trên HTML dựng thật: đúng chữ, đúng badge (success-outline cho suy ra, success-light cho Giá tốt), Skeleton lúc tải, lỗi có «Thử lại». Đối chứng: ST-khoang-gia-m2-that không có chữ «suy ra»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.suite.app
+    paths: [app/src/**]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/app/ops/deals/**, app/src/components/ops/deal-*.tsx]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: judgment
+    inputs: [CONTEXT.md, docs/ROADMAP.md, docs/plan/lo-trinh.json, app/src/lib/deals-chi-tiet.ts]
+    question: "Trong bốn tệp: (1) CONTEXT.md có mục «Khoảng giá/m²» và «Giá tốt · suy ra», mỗi mục đủ nhãn, tên code, slug (hay ghi không có slug), định nghĩa nêu dải dự án × PN, đầu đắt của khoảng, thước chỉ từ m² thật, kiểm ngược dưới 90% thì tắt, và dòng _Avoid_? (2) ROADMAP §3 mục 50 ghi nhãn riêng là ngoại lệ có tên của luật «dải không dùng để chia giá khi chấm» và vẫn cấm dải vào thước, hạng phần trăm, area_m2? (3) hàng GC3 trong lo-trinh.json nhắc khoảng giá/m² suy ra thay câu «không có giá/m²»? (4) chữ nhãn và chữ định nghĩa trong deals-chi-tiet.ts khớp CONTEXT.md? Trả lời từng ý có/không kèm trích."
+    expected: "Cả bốn ý có, kèm trích đúng chỗ."
+  - id: E13
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/khoang-gia-m2-suy-ra/probes/test-hang.sh
+    paths: [pipeline/**]
+    expected: "Lệnh hẹp probes/test-hang.sh xanh trên DB của riêng lượt, gồm ca cũ của CG9, CG10, CG15 đọc offer_price_rank và project_area_band (hạng hiện có không đổi)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/**]
+    expected: "Suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh. Eval trỏ đúng lệnh suite để khai long_running (GS phán 30/11; suite không có khoá long_running)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

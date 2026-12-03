@@ -1,0 +1,2 @@
+{"feature_plain":"Lượt chấm và làn ghim trên Mac mini không còn đỏ oan khi lượt nạp ngày thật của máy thu đang chạy: ca test thu đuôi S06 dùng pgrep giả, còn nhánh nhường lượt có test riêng trên tiến trình thật. Wrapper chạy ở máy thu không đổi.",
+"analyst_plain":"Một vài phép đo xanh cả trước lẫn sau thay đổi (test cũ của wrapper, bảng soát): chúng chứng không phá gì, không đo tính năng mới."}

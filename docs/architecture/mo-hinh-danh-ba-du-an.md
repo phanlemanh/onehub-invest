@@ -2,7 +2,9 @@
 
 Ngày: 2026-11-11 · Người soạn: Claude (phiên Liên làn, theo lời Mạnh 11/11) · **Bản 2** (sau một lượt đọc độc lập: 20 phát hiện, 5
 chặn, đã sửa hết) · Trạng thái: **Mạnh duyệt Hỏi-1..5 «Theo khuyến nghị» 11/11** (ROADMAP §3 mục 44) · **Sửa 17/11**: thang
-tin cậy theo thuộc tính ở dự án có S16 (§1.3), cây dự án con và phân khu (§1.3a) — Mạnh «Theo khuyến nghị cả ba câu» (mục 54)
+tin cậy theo thuộc tính ở dự án có S16 (§1.3), cây dự án con và phân khu (§1.3a) — Mạnh «Theo khuyến nghị cả ba câu» (mục 54) ·
+**Sửa 19/11**: duyệt theo loại căn cứ thay vì theo nguồn (§1.2, Hỏi-1), luật tự nhận phân khu (§1.3a) — Mạnh «Theo khuyến nghị» (mục 56) ·
+**Sửa 02/12**: bảng luật cấu trúc L1–L12, gồm thấp tầng và dự án cha (§3.2) — Mạnh «Theo khuyến nghị» (mục 71)
 
 > Lời giao (Mạnh, 11/11): «Để hoạt động hiệu quả tôi nghĩ cần mô hình hoá, như cách chúng ta đã mô hình cho một ngôi nhà và
 > gộp, làm giàu… Hãy framing lại phân tích → hoàn chỉnh → đề xuất.»
@@ -138,6 +140,9 @@ toạ độ của tin, mà xã của tin có thể đã kế thừa từ chính 
 
 Mỗi thẻ luật Mạnh xem mẫu, đúng như đã chốt. Mẫu soát 20 cặp mỗi tuần cho mỗi căn cứ chỉ để thấy trôi.
 
+**Sửa 19/11** (ROADMAP §3 mục 56): Mạnh duyệt mỗi loại căn cứ một lần, không duyệt lại cho từng nguồn. Nguồn mới đạt ngưỡng ở lượt chạy
+bóng thì được áp theo căn cứ đã duyệt. Chưa có hiệu lực vận hành: cho tới khi Mạnh chốt ngưỡng, nguồn mới vẫn đi thẻ luật như cũ.
+
 **Không bao giờ:**
 - nối khi lệch tỉnh;
 - nối chỉ theo điểm;
@@ -170,10 +175,12 @@ Mỗi thẻ luật Mạnh xem mẫu, đúng như đã chốt. Mẫu soát 20 c�
 ### 1.3a Cây Dự án → Dự án con → Phân khu → Toà (sửa 17/11, ROADMAP §3 mục 54)
 
 - **Dự án con từ hậu tố khu (Q-A).** Dự án S08 có hậu tố khu (vd «… (OCP1)», «… (OCP2)») mà không khớp nút nào → máy đúc nút
-  dự án con, `parent_id` là dự án mà hậu tố trỏ tới. Đi qua **thẻ luật theo nguồn** (Hỏi-1), Mạnh xem mẫu; chưa qua thẻ luật thì
+  dự án con, `parent_id` là dự án mà hậu tố trỏ tới. Đi qua **thẻ luật** (Hỏi-1; từ 19/11 duyệt theo loại căn cứ, mục 56), Mạnh xem mẫu; chưa qua thẻ luật thì
   nút chưa nối tin, chưa lên Invest. Cùng việc: hai dự án con đang thiếu cha và ba nút `building` cũ ở Grand Park (mục 39 Hỏi-2).
 - **Phân khu từ danh sách khu S16 (Q-C).** Dự án có S16: máy đúc nút phân khu (`subzone`) từ danh sách khu chủ đầu tư công bố,
-  qua thẻ luật. Phân khu S09 trùng thì thành bí danh của nút S16.
+  qua thẻ luật. ~~Phân khu S09 trùng thì thành bí danh của nút S16.~~ **Sửa 19/11** (mục 56): phân khu trùng giữ nút đã có, tên S16 thành bí
+  danh của nút đó. Máy chỉ tự nhận khi khớp trọn 1–1: mọi toà có S09 của khu về một nút, nút đó không nhận toà từ khu S16 khác, có ít nhất
+  3 toà chung và ít nhất một nửa số toà của khu có S09. Ca khác chỉ cảnh báo trên thẻ luật.
 - **Toà thuộc phân khu theo thang §1.3**, không theo một lần khớp tên lúc đúc. Cột `buildings.region_node_id` giữ nguyên (rào
   chỉ-thêm của 082 chỉ cho đổi `status`, `merged_into`); **nút vùng hiệu lực** tính ở view `v_toa_nut_vung` (097), mở rộng để S16
   xếp trên S09 và toà vào phân khu qua khu S16 của nó. Không nới rào, không đúc lại toà hay căn. Mục tiêu đo trên view: số toà treo
@@ -181,6 +188,8 @@ Mỗi thẻ luật Mạnh xem mẫu, đúng như đã chốt. Mẫu soát 20 c�
   danh bạ vật thể, cần lời riêng của Mạnh, và view đã là nếp có sẵn.)
 - Trang `/ops/registry` đọc phân khu hiệu lực (view `v_toa_nut_vung`), không đọc cột gốc.
 - Hàng: xem ROADMAP §3 mục 54.
+- **Sửa 02/12** (mục 71): luật đầy đủ của cây, gồm dự án cha vắt nhiều tỉnh, loại hình không là cấp, và thấp tầng mỗi nhà một
+  toà, ở §3.2.
 
 ### 1.4 Không gian
 
@@ -233,6 +242,40 @@ North star vẫn là phân bố căn B0–B5 (FRAMING §5). Danh bạ phục v�
 - 0 tên nguồn thật ở cloud.
 - Gỡ một cặp nối thì rút dây chuyền thuộc tính và kế thừa đi theo.
 
+### 3.2 Luật cấu trúc (Mạnh chốt 02/12, ROADMAP §3 mục 71)
+
+Đây là **nơi ghi duy nhất** của luật cấu trúc danh bạ. `CONTEXT.md`, ADR-0013, ADR-0016 và ROADMAP trỏ về đây, không chép lại.
+Căn cứ đầy đủ, số đo và phần tra RESO DD 2.1: `docs/research/audit-cap-du-an-phan-khu-0212.md` §5, §6.
+
+Phạm vi: vật thể **trong dự án**. Thứ bậc: Dự án cha (khi có) → Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn. Ở thấp
+tầng: Dự án → Phân khu → Toà (mỗi nhà một toà), không có trục và căn.
+
+| # | Luật | Căn cứ | Kiểm đỏ khi | Mốc 02/12 |
+|---|---|---|---|---|
+| L1 | Cây Vùng chỉ có hai loại nút: `project` (dự án, dự án con) và `subzone` (phân khu, cụm). Không nút `building` trong `asset_nodes` | mục 39 Hỏi-2; ADR-0016 §3 | còn nút loại `building` | 3 nút; 340 tin vùng trỏ vào |
+| L2 | Phần khác chủ đầu tư hay mở bán riêng là dự án con có cha; cùng chủ đầu tư là phân khu. Nguồn đặt tên kiểu hậu tố khu, «A (B)», «Khu đô thị A» không thành gốc mới khi đã có gốc tên chứa nó: ra thẻ «dự án con hay bí danh». Dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ suy từ dự án con trở xuống. Tin và nhóm so giá theo dự án con; tin chỉ nêu tên dự án cha thì gắn dự án cha | mục 39 Hỏi-2, mục 40, mục 54 Q-A; mục 71 câu 4 | gốc mới có tên chứa tên một gốc khác mà không có cha, không có thẻ | 0/660 dự án có cha; ít nhất 12 cặp tên lồng |
+| L3 | Loại hình không phải một cấp của cây. Phần cao tầng, thấp tầng, shophouse của một dự án không thành dự án hay phân khu riêng chỉ vì loại hình; nguồn tách như vậy thì nối về dự án chung, tên nguồn là bí danh. Loại hình là thuộc tính của toà, căn | mục 71 câu 1; DD 2.1: loại hình là field | gốc hay phân khu mới mang hậu tố loại hình (`_CT`, «THẤP TẦNG», «CT2») | 4 gốc rõ, 3 gốc cần xét |
+| L4 | Toà là **một công trình**. Cao tầng: một toà chung cư; căn thương mại chân đế là căn của toà. Thấp tầng: khu chủ đầu tư công bố là phân khu; mỗi nhà nguyên căn (liền kề, biệt thự, shophouse thấp tầng) là một toà, UPI không SubId, không trục; dãy, lô là thuộc tính của nhà. Bộ nạp tách cao tầng, thấp tầng theo trường của chính nguồn, và không đúc toà cho dòng thấp tầng tới khi DA12 áp | ADR-0016 §2, §4; mục 71 câu 2; DD 2.1: SubId chỉ cho phần con của một bất động sản | toà chứa căn mà dòng nguồn khai thấp tầng | 25 toà, 15.187 căn; 64 toà cỡ dãy của S09, 0 căn |
+| L5 | Phân khu trùng tên trong cùng dự án: giữ nút cũ, tên mới là bí danh. Có tập toà chung thì máy tự nhận (khớp trọn 1–1, từ 3 toà); không có thì thẻ từng cặp, không tự gộp theo tên | mục 56 QĐ1; §3.1 | hai phân khu sống, cùng tên chuẩn hoá, cùng dự án, không có thẻ | 5 ca |
+| L6 | Dự án đã có phân khu thì mọi toà nằm dưới một phân khu, đo trên view hiệu lực `v_toa_nut_vung` | §1.3a | toà qua view treo thẳng dưới dự án có phân khu | 17 toà, 14 có căn |
+| L7 | Phát biểu của tin trỏ đúng loại nút: `project_node_id` tới `project`, `subzone_node_id` tới `subzone`; không trỏ nút nghỉ; phân khu của bài thuộc dự án của tin | ADR-0016 §5; mục 56 | phát biểu trỏ sai loại, trỏ nút nghỉ, hay phân khu khác dự án | 364 tin trỏ phân khu loại `building`; 0 trỏ nút nghỉ; 7 tin lệch dự án |
+| L8 | Nút ứng viên (`mot_loi_khai`, chưa qua thẻ luật) không nhận tin, không lên Invest | mục 44 Hỏi-1, mục 63 | tin định vị vào nút chưa qua thẻ luật | 0 tin (170 nút) |
+| L9 | Mọi số đếm cấu trúc đọc một định nghĩa: toà theo phân khu hiệu lực, bỏ nút nghỉ (`meta.nghi`), mức gắn cộng dồn, tách theo loại hình | §1.3a; mục 69 câu 3 | luật đọc, không có kiểm dữ liệu | — |
+| L10 | Mỗi nguồn danh mục khai ánh xạ cấp theo từng loại hình: nguồn gọi «dự án», «khu», «toà», «dãy», «căn» là cấp nào của ta. Khai ở `sources.<S0x>` của `pipeline/mappings.yaml`; bộ nạp đọc bản khai, không dịch thẳng tên cấp của nguồn | mục 44 Hỏi-5, mục 56 QĐ2 | nguồn có dòng mà chưa khai cấp cho loại hình đó | chưa nguồn nào khai |
+| L11 | Ra RESO, cây gập về hai tên của DD 2.1: `SubdivisionName` là dự án gần toà nhất (dự án con nếu có); `ComplexName`, `ComplexId` là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension, khai đủ sáu điều kiện ADR-0011 khi có chỗ xuất | mục 71 câu 3; ADR-0013 §2 | luật xuất | — |
+| L12 | Nhà, đất, phòng, mặt bằng **ngoài dự án** nằm ngoài bảng này: vẫn theo ADR-0016 (một vật thể tạm mỗi tin, gộp theo bằng chứng), chờ Đợt 2. Khi Đợt 2 mở, L4 áp nguyên: mỗi nhà một toà | mục 22 | — | 114.497 tin ngoài cây |
+
+Giữ luật bằng cơ chế đã có:
+
+- **Kiểm hằng đêm:** L1–L8 thành dòng `dq_check_results`, hiện trên Ops. Kiểm chỉ báo, không tự sửa (luật 7). Cột «Mốc 02/12»
+  là số của ngày đầu.
+- **Chặn ở bộ nạp:** bộ đúc toà của S16, S09, S10 bỏ qua dòng thấp tầng và đếm số bỏ. Bộ nối dự án ra thẻ thay vì đúc gốc mới
+  khi gặp ca của L2, L3.
+- **Bẫy từ vựng:** «thấp tầng» của ta không phải `PropertySubcategory` `LowRise` của DD (toà nhiều căn cao 1–3 tầng). DD tách
+  thấp tầng bằng `CommonInterest` (`Condominium` so với `PlannedDevelopment`), `PropertySubType` và `CommonWalls`.
+- **Chưa chốt, không được coi là luật:** field cho dãy, lô (`TaxBlock`, `TaxLot` hay extension) và việc tách 25 toà hiện có
+  thuộc Cổng Phạm vi và Cổng Bằng chứng của DA12; tách `house` thành `Townhouse`, `SingleFamilyResidence` vẫn chờ Q7.
+
 ## 4. Định vị tin nhờ danh bạ
 
 | Bậc gắn tin (kế hoạch §4) | Danh bạ cấp gì |
@@ -277,7 +320,7 @@ nhiều nhất.
 
 | # | Câu | Khuyến nghị | Đụng gì |
 |---|---|---|---|
-| Hỏi-1 | Bản ghi danh mục không khớp nút nào: máy **đúc nút ứng viên** hàng loạt. Nút chỉ được nối tin và lên Invest sau khi qua **thẻ luật theo nguồn** («mọi dự án S07 có xã, không khớp nút nào → nhận làm dự án», Mạnh xem mẫu) hoặc người duyệt. | Có. 5.843 thẻ từng cái không duyệt nổi; thẻ luật giữ người trong vòng | Thêm vào DA18 (nay chỉ người tạo nút từ tin). **Siết** điều kiện Invest mục 39: «có nguồn danh mục» đổi thành «có nguồn danh mục đã qua thẻ luật» |
+| Hỏi-1 | Bản ghi danh mục không khớp nút nào: máy **đúc nút ứng viên** hàng loạt. Nút chỉ được nối tin và lên Invest sau khi qua **thẻ luật theo nguồn** («mọi dự án S07 có xã, không khớp nút nào → nhận làm dự án», Mạnh xem mẫu) hoặc người duyệt. **Sửa 19/11** (mục 56): thẻ luật duyệt theo loại căn cứ một lần, không theo từng nguồn. | Có. 5.843 thẻ từng cái không duyệt nổi; thẻ luật giữ người trong vòng | Thêm vào DA18 (nay chỉ người tạo nút từ tin). **Siết** điều kiện Invest mục 39: «có nguồn danh mục» đổi thành «có nguồn danh mục đã qua thẻ luật» |
 | Hỏi-2 | Điểm do nguồn danh mục công bố (S07 trong trang, S08 trong bản đồ nhúng) dùng làm điểm dự án, ghi nguồn S0x? | Có. Không gọi dịch vụ định vị; rủi ro điều khoản Mạnh chốt | DA16 đã có toạ độ toà S09; mở thêm điểm dự án |
 | Hỏi-3 | Thêm **mức hồ sơ dự án** (thang tổng, cạnh độ đủ DA20): Có tên → Có nguồn → Có xã → Đối chiếu (≥ 2 nguồn khớp) → Có pháp lý (nguồn nhà nước) → Đang bán. Mã M0–M5, khác nhãn B0–B5. | Có, như thước phụ ở Ops; không thành north star | Thêm vào DA20; CONTEXT thêm thuật ngữ |
 | Hỏi-4 | Thu S07 (DAZ3) **trước** DA3, ưu tiên Hà Nội + HCM thay cho «dự án có tin mà chưa nối» (cần DA3)? | Có. Thu chậm (≥ 10 s/trang, ~16 giờ); xong thì DA3 có dữ liệu ngay | Đổi `dung_tren` của DAZ3 |

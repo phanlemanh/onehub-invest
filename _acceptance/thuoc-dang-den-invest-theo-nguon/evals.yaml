@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: thuoc-dang-den-invest-theo-nguon
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.tt1_e1
+    expected: "exit 0; DB thử dựng từ migration (db-thu --chay-trong), cấy tin S03 (2 bài, nhãn offer, dữ kiện trường) và S06 (stg_chotot_ads + dữ kiện trường) qua hai ngày đăng, một tin S03 gộp từ hai bài; nhật ký sync là đoạn cắt từ log thật đã ghim rồi dời giờ (không soạn tay); số tin, p50, p90 «đăng → hiện» và p50 «đăng → đủ trường hiện» của từng nguồn × ngày bằng đáp án tính tay ghi trong test. Chiều đỏ: cùng bộ đồ thử, dời giờ đăng một tin 10 phút → ca đỏ ghim tên «S06 2026-11-26 p50»"
+    paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.tt1_e2
+    expected: "exit 0; trên toàn bộ đoạn log thật đã ghim (≥ 50 lượt), mọi lượt có 0 ≤ xong − bat_dau ≤ 60 phút (mã run đọc là UTC); bộ đọc nhật ký lấy đúng các lượt từ đoạn log ấy (dòng sync xong có giờ, SYNC FAIL, dòng 'sync xong:' đời cũ, dòng rác); chọn lượt hiện = lượt đầu có bat_dau ≥ san_sang, kể cả ca bằng giây. Chiều đỏ: cùng đoạn log, bộ đọc nhận dòng SYNC FAIL → ca đỏ ghim «SYNC FAIL không được tính»; đọc mã run theo giờ VN → ca đỏ ghim «mã run là UTC»"
+    paths: [scripts/thuoc-dang-den-invest*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.tt1_e3
+    expected: "exit 0; trên DB thử, cấy mỗi điều kiện của VISIBLE một tin vi phạm đúng điều kiện ấy cộng một tin đạt; tập mã tin lệnh đo bằng đúng tập mã tin mà chuỗi VISIBLE rút từ app/src/lib/offers-public.ts (hằng số từ offers-filters.ts) trả về trên cùng DB (so tập); hằng số lệnh dùng bằng giá trị trong offers-filters.ts. Chiều đỏ: bản SQL bỏ điều kiện area_id → ca đỏ ghim «area_id»; bản sao offers-filters.ts đổi OFFER_SALE_MIN_VND → ca đỏ ghim tên hằng số"
+    paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql, app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.tt1_e4
+    expected: "exit 0; ma trận phán viết trước (2 nguồn × {p50 đạt/vượt} × {p90 đạt/vượt} × {trọn ngày, hôm nay, rỗng}) = 24 ca, mỗi ca một assert nhãn + mã thoát gộp; biên đúng bằng thước là xanh. Chiều đỏ: ô hôm nay vượt thước mà mã thoát ra 1 → ca đỏ ghim «dở ngày không tính»"
+    paths: [scripts/thuoc-dang-den-invest*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.tt1_e5
+    expected: "exit 0; trên DB thử, cấy một tin đạt điều kiện hiện nhưng mốc đủ trường hiện sau lượt sync cuối (chờ sync) và một tin không có dữ kiện trường (thiếu mốc): hai tin không vào n và phân vị, dòng ngày in chờ sync = 1, thiếu mốc = 1. Chiều đỏ: bỏ lọc → n tăng 2, ca đỏ ghim «chờ sync»"
+    paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.tt1_e6
+    expected: "exit 0; chạy CLI với --json trên DB thử: JSON.parse được, mỗi phần tử có nguon, ngay, n, p50, p90, p50_san_sang, cho_sync, thieu_moc, phan; mã thoát bằng mã của lần chạy không --json trên cùng dữ liệu (thử cả ca đỏ). Chiều đỏ: ca đỏ mà --json thoát 0 → ca đỏ"
+    paths: [scripts/thuoc-dang-den-invest*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.tt1_e7
+    expected: "exit 0; bộ đồ thử cấy offer_id, tên, SĐT người bán và chữ bài có dấu; stdout + stderr của bảng và JSON không chứa chuỗi nào trong số đó, chỉ có mã S03, S06; trong giao dịch đo, SHOW transaction_read_only = on và một câu INSERT qua cùng hàm chạy báo lỗi read-only. Chiều đỏ: in thêm offer_id → ca đỏ ghim «lộ mã tin»"
+    paths: [scripts/thuoc-dang-den-invest*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.tt1_e8
+    expected: "exit 0; bốn ca CLI: DATABASE_URL trỏ cổng chết, CLOUD_SYNC_LOG trỏ tệp vắng, log chỉ có SYNC FAIL, cờ lạ → mỗi ca thoát 2 và đúng một dòng lý do trên stderr, stdout rỗng. Chiều đỏ: log rỗng mà thoát 0 → ca đỏ"
+    paths: [scripts/thuoc-dang-den-invest*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.tt1_e9
+    expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc: có số S03 và S06 ở ≥ 5 ngày trọn, xong dưới 120 s; lượt hai --ngay 2026-11-26: p50 và n của S03 trong 796′/111 ± 10%, S06 trong 514′/3.452 ± 10%, thiếu mốc ≤ 1% n (số nền hiệu lực tới 07/12; quá hạn thì so với câu nền chạy lại lúc chấm). Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»"
+    paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    expected: "exit 0; 0 fail — suite pipeline_that (30 ca dữ liệu thật, 49–59′ trên Mac mini) không hồi quy khi thêm pipeline/sql/460_thuoc-do-tre.sql. Khai riêng để lệnh trùng chuỗi suite nhận long_running: không khai thì tác tử chấm giết suite sau 30′ (CG16 vòng 1, HT48 vòng 1)"
+    paths: [pipeline/sql/460_thuoc-do-tre.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
