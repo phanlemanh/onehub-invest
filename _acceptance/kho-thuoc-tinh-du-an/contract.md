@@ -78,3 +78,5 @@ thái (AC-1, AC-2); kiểu lệch nguồn (AC-4); đường từ toà lên nút 
 - Test cũ được sửa: chỉ danh sách chép cứng từ vựng trong `pipeline/scripts/vocab.test.mjs` (AXES, NHAN, số đếm) và `pipeline/test-nua.json`.
 - Hỏi-1 ở Cổng Phạm vi: toạ độ `diem` để DA16 chuyển (khuyên) hay chuyển ngay.
 - Chữ ký Cổng Bằng chứng chỉ phủ việc áp lên DB máy thu khi hồ sơ áp đủ năm thứ. Không DDL cloud.
+- Thứ tự gộp (GS phán 04/12): trùng tệp với DA14 (`pipeline/lib/**`), phanlemanh/onehub-invest#665 (`CONTEXT.md`) và CG11 (`than-600.mjs`);
+  DA15 gộp sau ba PR đó. Đường nền hỏi GS khi sắp viết mã.
