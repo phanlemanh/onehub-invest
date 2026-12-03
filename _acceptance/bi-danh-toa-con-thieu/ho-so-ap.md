@@ -50,6 +50,10 @@ Chạy lại 03/12 trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`, ch
 **Đo trên DB máy thu 03/12, sau GT8, chỉ đọc: CHƯA ĐẠT AC-6.** Smart City 0 → 119 trên 352 tin (cần ≥ 130; bản chép 02/12 là 137 trên
 502). OP1 1.548 → 1.746, GP 2.103 → 2.107, đổi toà 0, rời toà 3 (chạm trần 3), rời vùng 0, mới gắn toà 324. Ngưỡng 130 chờ Mạnh quyết.
 
+Vì sao Smart City còn 352 tin: dựng lại tập lúc 02/12 12:10Z trên DB máy thu ra đúng 502 tin. 150 tin rời nhóm, cả 150 nghỉ ở lượt
+nạp 02/12 17:10Z và mọi bài của tin mang nhãn GT8: rổ hàng 147, quảng cáo 2, bài tìm 1; không rõ 0; tin mới vào 0.
+Gốc ngưỡng: 130 = khoảng 2% dưới 133 của lượt chạy khô 30/11 trên 478 tin (130/478 = 27,2%); 70/77 đặt dưới 74/77 của cùng lượt.
+
 Ô H2 đổi mẫu số theo thời điểm đo. Hai số đứng cạnh nhau, chưa nói AC-6 «≥ 70/77» là số đếm hay tỉ lệ (hỏi ở Cổng Bằng chứng):
 
 | Lúc đo | Gắn H2 / tin ghi H2 | Tỉ lệ | Không gắn |
