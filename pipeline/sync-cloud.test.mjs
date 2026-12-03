@@ -502,7 +502,12 @@ test("HT10 E10 runDoToc: DB đích thiếu bảng/view của FILL → thoát 2 n
 });
 
 // HT10 AC-6 (soát mã vòng 5, G3): mã cũ để NaN lọt, trần và lượt đối soát mất mà không báo.
-for (const ten of ["CLOUD_SYNC_TRAN_GIAY", "CLOUD_SYNC_TRAN_TRON_GIAY", "CLOUD_SYNC_TRON_GIO"]) for (const v of ["", "abc", "0", "-5", "10s", "NaN"]) {
+const BIEN_SAI = {
+  CLOUD_SYNC_TRAN_GIAY: ["", "abc", "0", "-5", "10s", "NaN"],
+  CLOUD_SYNC_TRAN_TRON_GIAY: ["", "abc", "0", "-5", "10s", "NaN"],
+  CLOUD_SYNC_TRON_GIO: ["", "abc", "24", "-1", "1.5", "10s", "NaN"],
+};
+for (const [ten, sai] of Object.entries(BIEN_SAI)) for (const v of sai) {
   test(`HT10-AC-6/bien: ${ten}=${JSON.stringify(v)} → dừng ngay, nêu tên và giá trị, không lời gọi nào`, async () => {
     let goi = 0;
     const dem = async () => { goi++; throw new Error("không được gọi"); };
@@ -513,3 +518,13 @@ for (const ten of ["CLOUD_SYNC_TRAN_GIAY", "CLOUD_SYNC_TRAN_TRON_GIAY", "CLOUD_S
     assert.equal(goi, 0);
   });
 }
+test("HT10-AC-6/bien: giờ đối soát 0, 23, 03 được nhận — qua bước kiểm biến, tới lời gọi catalog", async () => {
+  for (const v of ["0", "23", "03"]) {
+    let goi = 0;
+    const loi = [];
+    const dem = async () => { goi++; throw new Error("cloud giả"); };
+    assert.equal(await runMain({ local: { query: dem }, exec: dem, sourceEntries: [], env: { CLOUD_SYNC_TRON_GIO: v }, out: () => {}, err: (x) => loi.push(x) }), 1);
+    assert.match(loi.join("\n"), /SYNC FAIL \[catalog\] /, v);
+    assert.ok(goi > 0, v);
+  }
+});

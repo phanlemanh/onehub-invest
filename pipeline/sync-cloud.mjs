@@ -45,7 +45,7 @@ import pg from "pg";
 import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
 import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
 import { tachDong } from "./lib/dong-json.mjs";
-import { bienSo, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docSo, ghiSo, gioVn, khoaVaBam, soSanh } from "./lib/so-bam-cloud.mjs";
+import { bienGio, bienSo, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docSo, ghiSo, gioVn, khoaVaBam, soSanh } from "./lib/so-bam-cloud.mjs";
 import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
@@ -995,7 +995,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
   let bien;
   try {
-    bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienSo(env, "CLOUD_SYNC_TRON_GIO", 3) };
+    bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienGio(env, "CLOUD_SYNC_TRON_GIO", 3) };
   } catch (e) {
     throw new PhaseError("env", e.message);
   }

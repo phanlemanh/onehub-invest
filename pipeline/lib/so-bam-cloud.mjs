@@ -164,6 +164,13 @@ export function bienSo(env, ten, macDinh) {
   if (!(n > 0)) throw new Error(`biến ${ten}=${JSON.stringify(v)} không hợp lệ — cần một số lớn hơn 0`);
   return n;
 }
+/** Biến giờ trong ngày: vắng → mặc định; chỉ nhận số nguyên 0–23, ngoài ra ném. */
+export function bienGio(env, ten, macDinh) {
+  const v = env[ten];
+  if (v === undefined) return macDinh;
+  if (!/^\d{1,2}$/.test(v) || Number(v) > 23) throw new Error(`biến ${ten}=${JSON.stringify(v)} không hợp lệ — cần giờ nguyên từ 0 tới 23`);
+  return Number(v);
+}
 
 /**
  * Chọn kiểu lượt. Thứ tự: công tắc CLOUD_SYNC_KIEU khác `tang-dan` (vắng = tron: đường tăng dần chỉ bật khi có lời Hỏi-3, hồ sơ
@@ -175,7 +182,7 @@ export function chonKieu({ so, tuDien, now = new Date(), env = process.env, co =
   if (co.tron) return { kieu: "tron", lyDo: "--tron" };
   if (so.trangThai !== "tot") return { kieu: "tron", lyDo: `sổ ${so.trangThai}${so.lyDo ? `: ${so.lyDo}` : ""}` };
   if (so.tuDien !== tuDien) return { kieu: "tron", lyDo: "từ điển che đổi" };
-  const gioDs = bienSo(env, "CLOUD_SYNC_TRON_GIO", 3);
+  const gioDs = bienGio(env, "CLOUD_SYNC_TRON_GIO", 3);
   const { ngay, gio } = gioVn(now);
   if (gio >= gioDs && so.tronNgay !== ngay) return { kieu: "tron", lyDo: `đối soát ngày ${ngay}` };
   return { kieu: "tang-dan", lyDo: null };
