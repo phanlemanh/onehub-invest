@@ -131,14 +131,17 @@ export async function makeFlowSchema(
   if (migrate) await inSchema(schema, (c) => c.query(migration051()))
 }
 
-/** Chạy 600 (hay bản đột biến `sql`) trên lược đồ, mốc ngày `now`. `co: true` đi qua bộ chạy thật `chayLamTuoi` (cờ nhánh bật, như
- * cloud-sync); mặc định chạy 600 trần (cờ tắt). */
+/** Chạy 600 (hay bản đột biến `sql`) trên lược đồ, mốc ngày `now`. `co: true` làm đúng các bước của bộ chạy thật `chayLamTuoi` (cờ nhánh bật,
+ * như cloud-sync); mặc định chạy 600 trần (cờ tắt). */
 export async function refreshFlow(schema: string, { now = NOW, sql = flowSql(), co = false }: { now?: number; sql?: string; co?: boolean } = {}) {
   await inSchema(schema, async (c) => {
     await c.query(`SELECT set_config('oneinvest.flow_now', $1, false)`, [new Date(now).toISOString()])
     if (co) {
-      const mod = (await import("../../pipeline/refresh-data-flow.mjs")) as unknown as { chayLamTuoi: (c: pg.Client, s: string) => Promise<unknown> }
-      await mod.chayLamTuoi(c, sql)
+      // Đúng hai bước của chayLamTuoi (refresh-data-flow.mjs), nhập từ lib: tệp kia mang địa chỉ DB chung, test không được kéo theo (DT-AC-7).
+      const { napNhanhBai } = await import("../../pipeline/lib/nhanh-bai-s03.mjs")
+      const { canKhiCoView, dinhViKhiCoView, toaKhiCoView } = await import("../../pipeline/lib/than-600.mjs")
+      await napNhanhBai(c)
+      await c.query(await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, sql))))
     } else await c.query(sql)
   })
 }
