@@ -1,6 +1,6 @@
 import { fmtInt, fmtPct } from "@/lib/format"
 import type { SourceFlow } from "@/lib/data-flow-queries"
-import { hasBranches, toReadOf } from "./flow-branches"
+import { basketAdOf, hasBranches, toReadOf } from "./flow-branches"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 
 /**
@@ -15,10 +15,10 @@ import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 
 /** channel = nguồn · journey = đang chảy · linked = Gắn căn (đích) · located = Định vị · clustered = Gom cụm ·
  * dropped = rơi · merged = gộp trùng hay chờ số (không phải mất) · inquiry = đọc thành Yêu cầu (đầu ra ngang tin rao). */
-export type Stage = "channel" | "journey" | "linked" | "located" | "clustered" | "dropped" | "merged" | "inquiry"
+export type Stage = "channel" | "journey" | "linked" | "located" | "clustered" | "dropped" | "merged" | "inquiry" | "basket"
 
 /** `labeled` = nút giữa vẫn ghi tên cạnh thanh (mặc định chỉ nút đầu và nút cuối có nhãn). */
-export type FlowNode = { id: string; name: string; stage: Stage; amount: number; hint?: string; labeled?: boolean }
+export type FlowNode = { id: string; name: string; stage: Stage; amount: number; hint?: string; labeled?: boolean; keepZero?: boolean }
 export type FlowLink = { source: number; target: number; value: number }
 /** `focal` = số đích của cả ống; `weak` = đích dưới 80% (tô đỏ thay vì xanh). */
 export type ColumnHeader = { title: string; value: string; note?: string; focal?: boolean; weak?: boolean }
@@ -35,6 +35,10 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
   const imageMerged = branched ? sum((s) => s.imageMerged ?? 0) : 0
   const inquiry = branched ? sum((s) => s.inquiry ?? 0) : 0
   const imageUnmerged = branched ? sum((s) => s.imageUnmerged ?? 0) : 0
+  // GT8: nhánh rổ hàng, quảng cáo — chỉ khi mọi nguồn có bài đều mang hai khoá (khối trước GT8 → không nút, không đoán 0).
+  const live = sources.filter((s) => s.received > 0)
+  const basketShown = branched && live.every((s) => basketAdOf(s) !== null)
+  const basketAd = basketShown ? sum((s) => basketAdOf(s) ?? 0) : 0
   const toRead = sum((s) => toReadOf(branched ? s : { received: s.received }))
   // Mức nhận diện (gan-can-dinh-danh-duy-nhat): chia Tin rao theo mức SÂU NHẤT, loại trừ nhau, để dòng bảo toàn — ba
   // cột độc lập nằm ở lưới. Khối tính sẵn đời trước (nguồn có tin mà thiếu `deepest`) không có số: một nút chờ, không
@@ -89,6 +93,18 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
             amount: inquiry,
             hint: "Bài tìm mua hoặc tìm thuê của bên mua — đầu ra ngang tin rao; chưa đi tiếp vì bảng Yêu cầu chưa có ở máy thu",
           },
+          ...(basketShown
+            ? ([
+                {
+                  id: "basketAd",
+                  name: "Rổ hàng, quảng cáo",
+                  stage: "basket",
+                  amount: basketAd,
+                  keepZero: true,
+                  hint: "Bài liệt kê nhiều căn hay bảng giá theo khoảng — không thành tin rao một căn, chưa tách (PL18 E2)",
+                },
+              ] satisfies Draft[])
+            : []),
           {
             id: "imageUnmerged",
             name: "Ảnh chưa ghép",
@@ -102,7 +118,7 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
       id: "unreadable",
       name: "Không đọc được",
       stage: "dropped",
-      amount: toRead - readable - inquiry - imageUnmerged,
+      amount: toRead - readable - inquiry - basketAd - imageUnmerged,
       hint: "Không ra loại tin hoặc giá — bài chat, tin thiếu giá, giá phi lý",
     },
     { id: "offers", name: "Tin rao mới", stage: "journey", amount: offers },
@@ -123,6 +139,7 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
           ["received", "toRead"],
           ["toRead", "readable"],
           ["toRead", "inquiry"],
+          ["toRead", "basketAd"],
           ["toRead", "imageUnmerged"],
           ["toRead", "unreadable"],
         ] satisfies [string, string][])
@@ -135,8 +152,8 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
     ...levels.map((l): [string, string] => ["offers", l.id]),
   ]
 
-  // Sankey không vẽ được nút 0: bỏ nút rỗng và cạnh dẫn tới nó.
-  const nodes: FlowNode[] = drafts.filter((d) => d.amount > 0).map((d) => ({ ...d, amount: Math.max(0, d.amount) }))
+  // Sankey không vẽ được nút 0: bỏ nút rỗng và cạnh dẫn tới nó — trừ nút giữ cả khi 0 («Rổ hàng, quảng cáo», GT8 AC-7).
+  const nodes: FlowNode[] = drafts.filter((d) => d.amount > 0 || d.keepZero).map((d) => ({ ...d, amount: Math.max(0, d.amount) }))
   const index = new Map(nodes.map((n, i) => [n.id, i]))
   const links: FlowLink[] = edges
     .filter(([a, b]) => index.has(a) && index.has(b))
@@ -162,7 +179,7 @@ export function buildFlow(sources: SourceFlow[], roles: SourceRoles) {
       focal: true,
       weak: known && offers > 0 && unit / offers < 0.8,
     }
-  return { nodes, links, headers, totals: { received, toRead, readable, inquiry, offers, unitLinked: known ? unit : null }, branched }
+  return { nodes, links, headers, totals: { received, toRead, readable, inquiry, basketAd: basketShown ? basketAd : null, offers, unitLinked: known ? unit : null }, branched }
 }
 
 /** Nút phía trên `upFrom` và phía dưới `downFrom`, gồm cả hai. */
