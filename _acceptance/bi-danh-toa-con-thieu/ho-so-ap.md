@@ -86,7 +86,7 @@ Số dòng chèn và rút của lượt áp: lấy từ diễn tập trên bản
 
 ## 3. Sao lưu trước
 
-Chạy TRƯỚC khi gộp, chỉ đọc. Bản sao lưu là tập dòng sống của bốn `rule_id`, ghi kèm tên DB:
+Chạy TRƯỚC khi gộp, sát lúc gộp, chỉ đọc. Bản sao lưu là tập dòng sống của bốn `rule_id`, ghi kèm tên DB:
 
 ```bash
 cd ~/dev/onehub-invest && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --sao-luu ~/onehub-backups/truoc-da75.json
@@ -113,6 +113,9 @@ Ngày 03/12 lúc diễn tập: 69.577 dòng (`ghep-toa-cot` 66.319 · `ghep-toa-
    ```
 
    Chỉ chạy bước 2 sau khi bước 1 in «mã đã hoàn lại», không thì lượt nạp kế áp lại luật mới.
+
+   `--lui` trả về đúng tập trong bản sao lưu, nên dòng do lượt gắn khác ghi SAU lúc sao lưu cũng bị rút. Vì vậy sao lưu phải làm sát
+   lúc áp, và sau khi lùi phải chạy lại lượt gắn (lệnh mục 1) để ghi lại các dòng ấy theo luật cũ.
 
 ## 5. Lệnh kiểm sau
 
