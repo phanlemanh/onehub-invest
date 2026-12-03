@@ -1,21 +1,84 @@
-{"feature_plain":"Bài rao từ nhóm Zalo (S03) thành tin nhanh hơn: mục tiêu 90% bài chờ không quá 10 phút, thay vì khoảng 32 phút.",
-"scope_plain":"Chỉ làm tin S03. Không có chương trình chạy nền thì không con số nào đổi; việc cài nó cần lời riêng của anh.",
-"will_do":[
-{"id":"AC-1","p":"Sẽ chỉ chạy khi đã nghỉ đủ, có bài mới, máy không bận kiểm thử và chưa chạm trần trong ngày."},
-{"id":"AC-2","p":"Sẽ nghỉ 3 phút, tính từ lúc lượt trước xong."},
-{"id":"AC-3","p":"Sẽ nhận ra bài mới và bài vừa sửa; lượt bị hỏng thì lần sau làm lại."},
-{"id":"AC-4","p":"Sẽ không để hai lượt xử lý chạy cùng lúc; lượt lúc nửa đêm không bao giờ bị bỏ."},
-{"id":"AC-5","p":"Sẽ cho ra đúng kết quả như cách xử lý hôm nay, chạy lại không tạo tin trùng."},
-{"id":"AC-6","p":"Sẽ có lệnh đo bài chờ bao lâu, không báo số đẹp hơn thật."},
-{"id":"AC-7","p":"Sẽ chạy thử trên giấy: lịch cũ phải ra gần số thật, lịch mới phải dưới 10 phút."},
-{"id":"AC-8","p":"Sẽ dừng khi một ngày đạt 200 lượt hay 6 giờ tính toán; lỗi 3 lần liền thì báo."},
-{"id":"AC-9","p":"Sẽ không đổi phần việc của phiên khác."}],
-"wont_do":[{"id":"OOS-1","p":"Sẽ không làm tin Chợ Tốt, bước đẩy lên Invest, nạp ban đêm hay sửa thước TT1."},{"id":"OOS-2","p":"Sẽ không tự cài chương trình chạy nền."}],
-"coverage_plain":[{"i":0,"p":"Đã xét lúc nào chạy, hai lượt gặp nhau, kết quả, cách đo và ranh giới; mỗi phần có tiêu chí riêng (AC-1 tới AC-9)."}],
-"gap_probe_plain":[
-{"i":0,"p":"Máy có thể tưởng đã xong dù thật ra bị bận. Đã thêm tiêu chí: chưa xong thì làm lại."},
-{"i":1,"p":"Hai chuỗi việc có thể chạy chồng nhau. Đã bắt lô giữ chỗ suốt cả ba bước."},
-{"i":2,"p":"Bài thử trên giấy có thể tự lừa mình. Đã bắt lịch cũ ra gần số thật. Tốc độ lúc đang nạp thì sau khi cài mới đo."},
-{"i":3,"p":"Không rõ máy bận kiểm thử bao nhiêu thời gian, vì sổ không ghi lúc trả máy. Đã tách số không bị chặn để không gỡ nhầm."},
-{"i":4,"p":"Lỗi lặp lại có thể ăn hết lượt trong ngày rồi im. Đã bắt báo sau 3 lần lỗi. Chạy thừa thì chấp nhận và đếm."},
-{"i":5,"p":"Bài bị sửa có thể làm số chờ ngắn giả. Đã loại các bài đó và đếm riêng."}]}
+{
+ "feature_plain": "Bài rao từ nhóm Zalo (S03) thành tin nhanh hơn: mục tiêu 90% bài chờ không quá 10 phút, thay vì khoảng 32 phút.",
+ "scope_plain": "Chỉ làm tin S03. Không có chương trình chạy nền thì không con số nào đổi; việc cài nó cần lời riêng của anh.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ chạy khi đã nghỉ đủ, có bài mới, máy không bận kiểm thử và chưa chạm trần trong ngày."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ nhận ra bài mới và bài vừa sửa; lượt bị hỏng thì lần sau làm lại."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ không để hai lượt xử lý chạy cùng lúc; lượt lúc nửa đêm không bao giờ bị bỏ."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ cho ra đúng kết quả như cách xử lý hôm nay, chạy lại không tạo tin trùng."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có lệnh đo bài chờ bao lâu, không báo số đẹp hơn thật."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ chạy thử trên giấy: lịch cũ phải ra gần số thật, lịch mới phải dưới 10 phút."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ không đổi phần việc của phiên khác."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG chạy lại trước khi nghỉ đủ 3 phút, tính từ lúc lượt trước xong."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG chạy quá 200 lượt hay 6 giờ tính toán mỗi ngày; lỗi 3 lần liền thì báo."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ không làm tin Chợ Tốt, bước đẩy lên Invest, nạp ban đêm hay sửa thước TT1."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ không tự cài chương trình chạy nền."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét lúc nào chạy, hai lượt gặp nhau, kết quả, cách đo và ranh giới; mỗi phần có tiêu chí riêng (AC-1 tới AC-9)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Máy có thể tưởng đã xong dù thật ra bị bận. Đã thêm tiêu chí: chưa xong thì làm lại."
+  },
+  {
+   "i": 1,
+   "p": "Hai chuỗi việc có thể chạy chồng nhau. Đã bắt lô giữ chỗ suốt cả ba bước."
+  },
+  {
+   "i": 2,
+   "p": "Bài thử trên giấy có thể tự lừa mình. Đã bắt lịch cũ ra gần số thật. Tốc độ lúc đang nạp thì sau khi cài mới đo."
+  },
+  {
+   "i": 3,
+   "p": "Không rõ máy bận kiểm thử bao nhiêu thời gian, vì sổ không ghi lúc trả máy. Đã tách số không bị chặn để không gỡ nhầm."
+  },
+  {
+   "i": 4,
+   "p": "Lỗi lặp lại có thể ăn hết lượt trong ngày rồi im. Đã bắt báo sau 3 lần lỗi. Chạy thừa thì chấp nhận và đếm."
+  },
+  {
+   "i": 5,
+   "p": "Bài bị sửa có thể làm số chờ ngắn giả. Đã loại các bài đó và đếm riêng."
+  }
+ ]
+}
