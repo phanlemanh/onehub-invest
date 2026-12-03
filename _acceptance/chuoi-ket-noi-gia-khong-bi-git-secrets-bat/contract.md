@@ -74,7 +74,8 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 
 ## Out of scope
 
-- Lịch sử git: không viết lại. Nhánh M5 chứa commit cũ vẫn do Mac mini đẩy hộ.
+- Lịch sử git: không viết lại. Commit cũ trên nhánh M5 vẫn có thể bị chặn; cách xử là việc riêng của Mạnh.
+  Dọn xong thì nhánh PB13 (7dd8e03ae) chưa chắc đẩy được, vì hook quét cả cây của chính commit ấy.
 - Hook, mẫu quét và danh sách cho phép của M5: không sửa.
 - Các dòng khác có tài khoản giả mà M5 không báo (biến ở mật khẩu hoặc cổng, máy `localhost`): không sửa.
 - Các chuỗi kết nối của loại DB khác (mysql, redis…): không có dòng nào bị M5 báo.

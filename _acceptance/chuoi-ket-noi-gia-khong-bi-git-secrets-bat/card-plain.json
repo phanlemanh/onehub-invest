@@ -8,7 +8,7 @@
 {"id":"AC-6","p":"Sẽ nhờ M5 quét cả kho bằng bộ quét thật: trước ra 13, sau ra 0."},
 {"id":"AC-7","p":"Sẽ thêm một bài kiểm trong CI: dòng loại này quay lại thì CI đỏ. Đây là lựa chọn A của câu rào; B và C không thêm."}],
 "wont_do":[
-{"id":"OOS-1","p":"Sẽ KHÔNG viết lại lịch sử cũ; nhánh M5 chứa dòng cũ vẫn do Mac mini đẩy hộ."},
+{"id":"OOS-1","p":"Sẽ KHÔNG viết lại lịch sử cũ; commit cũ trên nhánh M5 vẫn có thể bị chặn, cách xử là việc riêng của anh. Dọn xong thì nhánh PB13 (7dd8e03ae) chưa chắc đẩy được, vì hook quét cả cây của chính commit ấy."},
 {"id":"OOS-2","p":"Sẽ KHÔNG sửa bộ quét của M5 hay thêm dòng vào danh sách được bỏ qua."},
 {"id":"OOS-3","p":"Sẽ KHÔNG sửa những dòng giả mà M5 không báo."},
 {"id":"OOS-4","p":"Sẽ KHÔNG dọn địa chỉ giả của loại kho dữ liệu khác, vì M5 không báo dòng nào."}],
