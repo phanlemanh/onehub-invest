@@ -65,6 +65,9 @@ const MA_TRAN = [
   // phủ định ở mệnh đề khác không nuốt lời sổ thật
   ["không cần chờ, sổ hồng riêng", { legal_status: "so_rieng" }],
   ["đã có sổ hồng, sang tên ngay", { legal_status: "so_rieng" }],
+  // «cho thuê» không phải «chờ»
+  ["Sổ hồng. Đang cho thuê giá tốt", { legal_status: "so_rieng" }],
+  ["chủ cho nhận sổ hồng ngay khi ký", { legal_status: "so_rieng" }],
   // hướng ban công
   ["ban công hướng Đông Nam", { direction_faces: "southeast" }],
   ["ban cong huong tay bac", { direction_faces: "northwest" }],

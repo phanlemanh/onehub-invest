@@ -38,7 +38,7 @@ const NOI_THAT = [
 // Thứ tự ưu tiên khi một bài nêu nhiều tình trạng sổ: chờ sổ và sổ chung là tình trạng hiện tại của căn, thắng lời «sổ hồng»
 // chung chung; sổ riêng thắng hợp đồng mua bán (căn đã có sổ thì HĐMB chỉ là giấy tờ kèm).
 const PHAP_LY = [
-  ["cho_so", `(?:ch[oờ]\\s+(?:(?:c[aấ]p|nh[aậ]n|ra|l[aấ]y)\\s+)?s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
+  ["cho_so", `(?:(?:ch[oờ]|chờ\\s+(?:c[aấ]p|nh[aậ]n|ra|l[aấ]y))\\s+s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
   ["so_chung_vi_bang", `(?:s[oổ] chung|vi b[aằ]ng|gi[aấ]y tay)`],
   ["khong_so", `(?:kh[oô]ng s[oổ]|ko s[oổ])`],
   ["so_rieng", `(?:s[oổ] (?:h[oồ]ng|đỏ)|shr|sđcc)`],  // «so do» không dấu bỏ: trùng «sơ đồ»
@@ -52,11 +52,11 @@ const PHAP_LY = [
 const SO_CHUA_CO_TRUOC = new RegExp(dd([
   "ch[uư]a(?:\\s+(?:c[oó]|ra|nh[aậ]n|l[aà]m|l[aấ]y|c[aấ]p|đ[uư][oợ]c)){0,3}",
   "(?:kh[oô]ng|ko)\\s+(?:c[oó]|ra|nh[aậ]n|đ[uư][oợ]c)",
-  "(?:khi|l[uú]c|đ[eể]|ch[oờ]|đ[oợ]i)\\s+(?:nh[aậ]n|ra|c[oó]|l[aấ]y|c[aấ]p|l[aà]m)",
+  "(?:khi|l[uú]c|đ[eể]|chờ|đ[oợ]i)\\s+(?:nh[aậ]n|ra|c[oó]|l[aấ]y|c[aấ]p|l[aà]m)",
   "(?:ph[ií]|ti[eề]n)\\s+(?:l[aấ]y|l[aà]m|ra|c[aấ]p|nh[aậ]n)",
   "th[oô]ng b[aá]o\\s+(?:c[aấ]p|c[aá]p|ra)",
 ].map((x) => `(?:${truoc}${x})`).join("|").replace(/^/, "(?:").concat(")\\s*$")), "iu");
-const SO_CHUA_CO_SAU = new RegExp(dd("^\\s*(?:ri[eê]ng\\s*)?(?:hi[eệ]n\\s*)?(?:ch[uư]a\\s+(?:c[oó]|ra|l[aà]m)|đang\\s+(?:ch[oờ]|l[aà]m))"), "iu");
+const SO_CHUA_CO_SAU = new RegExp(dd("^\\s*(?:ri[eê]ng\\s*)?(?:hi[eệ]n\\s*)?(?:ch[uư]a\\s+(?:c[oó]|ra|l[aà]m)|đang\\s+(?:chờ|l[aà]m))"), "iu");
 
 const HUONG = [
   ["southeast", "đ[oô]ng nam"], ["northeast", "đ[oô]ng b[aắ]c"], ["southwest", "t[aâ]y nam"], ["northwest", "t[aâ]y b[aắ]c"],
