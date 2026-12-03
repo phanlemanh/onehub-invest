@@ -65,6 +65,8 @@ export type Collector = {
   description: string;
   /** Tốc độ mặc định (request/giây) — tôn trọng nguồn, tránh bị chặn. */
   requestsPerSecond: number;
+  /** schemaVersion của snapshot nguồn này (0112-2); không khai = 4 mặc định. */
+  schemaVersion?: number;
   collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: CoverageReport }>;
 };
 
