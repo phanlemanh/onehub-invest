@@ -348,29 +348,46 @@ test("DA14-AC-2 lệnh thật `do-hang-ngay.mjs --write` lúc 17:30Z ghi vào ng
 
 // ---------- AC-5 ----------
 const BON_LOAI = ["do1-chuyen-bac", "do1-giu-nhap", "do1-bo-sot", "do1-tin-hieu"];
+/** Ngày D là NGÀY VN HÔM NAY: lượt bù D−3 ghi với giờ thật trong ngày D (không lùi checked_at), rồi D chạy hai lần. */
 async function kiemGhiLai(dotBien) {
   await donSach();
   await maTran();
-  await chay(luiNgay(D, 3));                  // lượt thật của ngày khác: ghi đủ năm dòng do1-*
-  const khac = (await admin.query(`SELECT id, check_name, status, detail FROM dq_check_results WHERE detail::jsonb ->> 'ngay' = $1`, [luiNgay(D, 3)])).rows;
-  assert.deepEqual(khac.map((x) => x.check_name).sort(), [...BON_LOAI, KIEM].sort(), "lượt ngày khác phải ghi đủ năm loại");
-  await admin.query(`UPDATE dq_check_results SET checked_at = $1`, [`${luiNgay(D, 3)}T05:00:00Z`]);
-  const { rows: [ss] } = await admin.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail)
-    VALUES ($1, 'do1-so-sanh', 'thu', 'skip', $2) RETURNING id, status, detail`, [`${D}T05:00:00Z`, JSON.stringify({ ngay: D })]);
-  await chay(D, { dotBien });
+  const ngay = ngayVn(Date.now()), cu = luiNgay(ngay, 3);
+  await chay(cu);                             // chạy bù ngày cũ: ghi đủ năm dòng do1-*
+  const khac = (await admin.query(`SELECT id, check_name, status, detail, checked_at FROM dq_check_results WHERE detail::jsonb ->> 'ngay' = $1`, [cu])).rows;
+  assert.deepEqual(khac.map((x) => x.check_name).sort(), [...BON_LOAI, KIEM].sort(), "lượt bù phải ghi đủ năm loại");
+  for (const x of khac) assert.equal(ngayVn(x.checked_at.getTime()), ngay, "dòng bù phải mang giờ ghi trong ngày D");
+  const { rows: [ss] } = await admin.query(`INSERT INTO dq_check_results (check_name, entity, status, detail)
+    VALUES ('do1-so-sanh', 'thu', 'skip', $1) RETURNING id, status, detail`, [JSON.stringify({ ngay })]);
+  await chay(ngay, { dotBien });
   await tin({ kv: "vn-hn" });                 // dữ liệu đổi trong ngày
-  await chay(D, { dotBien });
+  await chay(ngay, { dotBien });
   for (const x of khac) {
     const { rows } = await admin.query(`SELECT status, detail FROM dq_check_results WHERE id = $1`, [x.id]);
     assert.deepEqual(rows[0], { status: x.status, detail: x.detail }, `bước xoá đụng dòng ngày khác của ${x.check_name}`);
   }
   assert.deepEqual((await admin.query(`SELECT id, status, detail FROM dq_check_results WHERE id = $1`, [ss.id])).rows, [ss], "do1-so-sanh của ngày không thuộc năm loại, phải giữ nguyên");
   for (const k of [...BON_LOAI, KIEM]) {
-    const { rows } = await admin.query(`SELECT count(*)::int AS n FROM dq_check_results WHERE check_name = $1 AND detail::jsonb ->> 'ngay' = $2`, [k, D]);
+    const { rows } = await admin.query(`SELECT count(*)::int AS n FROM dq_check_results WHERE check_name = $1 AND detail::jsonb ->> 'ngay' = $2`, [k, ngay]);
     assert.equal(rows[0].n, 1, `${k}: chạy lại cùng ngày vẫn một dòng`);
   }
-  assert.equal(theoMuc(oCua(JSON.parse((await dongKiem(D))[0].detail), "S03", "vn-hn", "apartment")).chi_tinh, 2, "số mới sau khi dữ liệu đổi");
+  assert.equal(theoMuc(oCua(JSON.parse((await dongKiem(ngay))[0].detail), "S03", "vn-hn", "apartment")).chi_tinh, 2, "số mới sau khi dữ liệu đổi");
 }
+test("DA14-AC-5 đột biến xoa-theo-gio (câu trước 03/12) đỏ: lượt D xoá dòng chạy bù D−3", async () => {
+  await assert.rejects(() => kiemGhiLai("xoa-theo-gio"), /bước xoá đụng dòng ngày khác/);
+});
+test("DA14-AC-5 dòng cũ thiếu ngay: trong ngày D bị thay, ngoài ngày D giữ nguyên; cả năm loại", async () => {
+  await donSach();
+  await maTran();
+  const ngay = ngayVn(Date.now());
+  const cay = async (k, luc) => (await admin.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail)
+    VALUES (${luc}, $1, 'tat-ca', 'skip', '{"ly_do":"dong-cu"}') RETURNING id`, [k])).rows[0].id;
+  const trong = [], ngoai = [];
+  for (const k of [...BON_LOAI, KIEM]) { trong.push(await cay(k, "clock_timestamp()")); ngoai.push(await cay(k, "clock_timestamp() - interval '3 days'")); }
+  await chay(ngay);
+  const con = async (ids) => (await admin.query(`SELECT count(*)::int AS n FROM dq_check_results WHERE id = ANY ($1)`, [ids])).rows[0].n;
+  assert.deepEqual([await con(trong), await con(ngoai)], [0, 5]);
+});
 test("DA14-AC-5 chạy lại cùng ngày: một dòng, số mới; dòng ngày khác của cả năm loại do1-* giữ nguyên id và detail", () => kiemGhiLai());
 for (const k of [...BON_LOAI, KIEM]) test(`DA14-AC-5 đột biến xoá nhầm ${k} đỏ đúng ở ${k}`, async () => {
   await assert.rejects(() => kiemGhiLai(`xoa-moi-ngay:${k}`), new RegExp(`bước xoá đụng dòng ngày khác của ${k}`));

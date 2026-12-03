@@ -227,10 +227,11 @@ function latThe(the, ngay) {
   return ra;
 }
 
-/** Câu xoá dòng do1-* của ngày. Đột biến DA14-AC-5 `xoa-moi-ngay:<kiểm>` nối thêm vế; không đột biến thì chữ câu không đổi. */
+/** Câu xoá dòng do1-* của ngày: theo ngày đo trong detail; giờ ghi chỉ dùng cho dòng cũ thiếu `ngay` (lượt bù `--ngay` ghi dòng ngày cũ
+ * với giờ hôm nay, không được xoá theo giờ). Đột biến DA14-AC-5: `xoa-moi-ngay:<kiểm>` nối thêm vế, `xoa-theo-gio` là câu trước 03/12. */
 export function sqlXoaNgay({ dotBien } = {}) {
   const sql = `DELETE FROM dq_check_results WHERE check_name IN ('do1-chuyen-bac', 'do1-giu-nhap', 'do1-bo-sot', 'do1-tin-hieu', 'do1-muc-gan')
-         AND (detail::jsonb ->> 'ngay' = $1 OR (checked_at >= $2 AND checked_at < $3))`;
+         AND (detail::jsonb ->> 'ngay' = $1 OR (${dotBien === "xoa-theo-gio" ? "" : "detail::jsonb ->> 'ngay' IS NULL AND "}checked_at >= $2 AND checked_at < $3))`;
   return dotBien?.startsWith("xoa-moi-ngay:") ? `${sql.slice(0, -1)} OR check_name = '${dotBien.slice("xoa-moi-ngay:".length)}')` : sql;
 }
 

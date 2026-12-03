@@ -114,8 +114,10 @@ test("DA14-AC-1 mọi dòng gộp bằng tổng ô nhỏ nhất khớp khoá, k�
     assert.deepEqual(g.n, MUC.map((_, i) => con.reduce((t, c) => t + c.n[i], 0)), `gộp ${g.nguon}|${g.vung}|${g.loai}`);
   }
 });
-test("DA14-AC-5 chữ câu xoá không đột biến đúng bản chụp dc83ba6f0", () => {
-  assert.equal(bam(sqlXoaNgay()), "8671cc20c0cab0e70fb2b922e7333f64dc3b34bf9b923c59836922a010baa974");
+test("DA14-AC-5 chữ câu xoá: bản 03/12 xoá theo ngày đo; đột biến xoa-theo-gio là đúng câu của dc83ba6f0", () => {
+  assert.equal(bam(sqlXoaNgay()), "87e13d962d944555cc31855022f58a80da9b68dfda3f062be88d2f3eeb38cb2f");
+  assert.match(sqlXoaNgay(), /detail::jsonb ->> 'ngay' = \$1 OR \(detail::jsonb ->> 'ngay' IS NULL AND checked_at >= \$2 AND checked_at < \$3\)/);
+  assert.equal(bam(sqlXoaNgay({ dotBien: "xoa-theo-gio" })), "8671cc20c0cab0e70fb2b922e7333f64dc3b34bf9b923c59836922a010baa974");
   assert.match(sqlXoaNgay({ dotBien: "xoa-moi-ngay:do1-bo-sot" }), /OR check_name = 'do1-bo-sot'\)$/);
 });
 test("DA14-AC-5 mỗi ô chỉ mang mã: đúng năm khoá", () => {
