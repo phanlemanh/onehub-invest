@@ -27,8 +27,8 @@ import pg from "pg";
 import { GOC, MAY_CHU, apTep } from "./db-thu-dbv.mjs";
 import { dung, KHU_MAC_DINH } from "../danh-ba-vat-the.mjs";
 import { docDauVaoCan } from "../lib/s09-can-cao-tang.mjs";
-// Số căn phía S16 của mẫu năm khuôn — bộ tách riêng của bàn đo, bước căn không dùng nó (lượt dò M5 01/12, ba_doan).
-import { soS16 } from "../lib/s09-can-cao-tang-mau.mjs";
+// Mẫu năm khuôn: số căn phía S16 suy từ trường thô, không qua tachMa; các ô của mẫu là hàm thuần có test riêng (vòng 2 t12, t13).
+import { chonMau, oMau } from "../lib/s09-can-cao-tang-mau.mjs";
 
 const arg = (t, m = null) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : m; };
 const co = (t) => process.argv.includes(t);
@@ -210,7 +210,8 @@ const sqlTrungVeMotCanCu = (loc, bi = BI_S09) => `
                       (u.stack_key IS NOT NULL AND ${B0("u.floor")} = x.tang AND EXISTS (SELECT 1 FROM registry_aliases sa WHERE sa.object_key = u.stack_key
                          AND sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND ${B0("regexp_replace(sa.value, '^.*/', '')")} = x.so))
                       OR (u.stack_key IS NULL AND EXISTS (SELECT 1 FROM registry_aliases oa WHERE oa.object_key = u.unit_key AND oa.kind = 'ma_nguon'
-                         AND oa.retired_at IS NULL AND oa.source <> 'S09' AND upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) = upper(btrim(x.ma))))))`;
+                         AND oa.retired_at IS NULL AND oa.source <> 'S09' AND upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) = upper(btrim(x.ma))))
+                      OR (u.stack_key IS NULL AND EXISTS (SELECT 1 FROM ${CAN} y WHERE y.can_id = b2.can_id AND upper(btrim(y.ma)) = upper(btrim(x.ma))))))`;
 // Câu theo tập (cùng luật): tính trước bí danh S09, căn có bí danh S09, số trục chuẩn hoá và mã nguồn khác của căn không trục, rồi nối
 // bằng phép bằng (hash join) thay vì EXISTS lồng từng dòng. `rid` giữ bội số dòng như câu cũ. Không DDL — chạy được cả ở --dem chỉ đọc.
 const sqlTrungVeMotCan = (loc) => `
@@ -224,7 +225,9 @@ const sqlTrungVeMotCan = (loc) => `
                            WHERE sa.kind = 'ma_nguon' AND sa.retired_at IS NULL AND sa.object_key IN (SELECT stack_key FROM uu WHERE stack_key IS NOT NULL)),
     khac AS MATERIALIZED (SELECT DISTINCT oa.object_key, upper(btrim(substring(oa.value FROM position('/' IN oa.value) + 1))) AS ma_u FROM registry_aliases oa
                            WHERE oa.kind = 'ma_nguon' AND oa.retired_at IS NULL AND oa.source <> 'S09'
-                             AND oa.object_key IN (SELECT unit_key FROM uu WHERE stack_key IS NULL)),
+                             AND oa.object_key IN (SELECT unit_key FROM uu WHERE stack_key IS NULL)
+                           UNION
+                           SELECT uu.unit_key, upper(btrim(y.ma)) FROM uu JOIN ${CAN} y ON y.can_id = uu.can_b2 WHERE uu.stack_key IS NULL),
     -- Khoá đích tính trước (toà, tầng, số) và (toà, mã) rồi mới nối với căn chưa có bí danh — nối theo toà trước làm mỗi toà nhân chéo mọi
     -- căn (lượt dò M5 01/12: câu toàn tập quá 300 s, tập con 0,2 s).
     dich_truc AS MATERIALIZED (SELECT DISTINCT uu.building_key, uu.tang, t.so, uu.can_b2 FROM uu JOIN truc t ON t.stack_key = uu.stack_key
@@ -409,17 +412,28 @@ async function doPhan() {
   p.trung_khoa = p.trung_trong_toa + p.trung_ve_mot_can;
   p.bi_danh = await demTap("bi_danh");
   p.duc_moi = await demTap("duc_moi");
-  p.cho_the = await dem("cho_the", `SELECT COALESCE(sum((evidence ->> 'so_lech_tang')::int + (evidence ->> 'so_khong_co')::int + (evidence ->> 'so_khop_nhieu')::int
-                                + (evidence ->> 'so_tang_ngoai_khuon')::int), 0)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
-  p.the_toa = await dem("the_toa", `SELECT count(*)::int FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE 's09-can-lech:%'`);
-  p.the_trung = await dem("the_trung", `SELECT count(*)::int FROM (SELECT item_id FROM review_queue WHERE item_type = 'entity_match'
-                                          AND item_id LIKE 's09-can-lech:%' GROUP BY 1 HAVING count(*) > 1) z`);
-  // S4-r1 (AC-6): số toà có căn chờ thẻ, đếm độc lập với thẻ — căn vào (nối, trọn, đi tiếp trong toà) chưa mang bí danh S09, không trùng
-  // về một căn có sẵn, ở toà có căn nguồn khác (toà chỉ S09 thì đúc, không lên thẻ). Một thẻ mỗi mã toà S09 có căn như thế.
-  p.toa_cho_the = ((await chay("toa_cho_the", `WITH ${W_BI}, ${W_TK}, tr AS MATERIALIZED (${sqlTrungVeMotCan("")})
-    SELECT count(DISTINCT x.toa_id)::int AS n FROM ${CAN} x
-     WHERE ${VAO} AND NOT EXISTS (SELECT 1 FROM bi b WHERE b.can_id = x.can_id) AND ${TK_CO} AND x.can_id NOT IN (SELECT can_id FROM tr)`,
-    [], { bam: true })) ?? [{ n: null }])[0].n;
+  // Căn chờ thẻ đếm từ stg và danh bạ, KHÔNG đọc thẻ (vòng 2 t8: số trên thẻ đã quyết đứng yên, cộng nó vào thì tổng bảy phần lệch): căn
+  // vào (nối, trọn, đi tiếp trong toà) chưa mang bí danh S09, không trùng về một căn có sẵn, ở toà có căn nguồn khác.
+  const choThe = (cot) => `WITH ${W_BI}, ${W_TK}, tr AS MATERIALIZED (${sqlTrungVeMotCan("")})
+    SELECT ${cot} FROM ${CAN} x
+     WHERE ${VAO} AND NOT EXISTS (SELECT 1 FROM bi b WHERE b.can_id = x.can_id) AND ${TK_CO} AND x.can_id NOT IN (SELECT can_id FROM tr)`;
+  p.cho_the = ((await chay("cho_the", choThe("count(*)::int AS n"), [], { bam: true })) ?? [{ n: null }])[0].n;
+  // Căn chỉ có S09 ở toà có nguồn khác (S16, S08 đến sau): cũng lên thẻ của toà, nhưng thuộc phần «đúc mới».
+  const conLai = `WITH ${W_BI}, ${W_KH}, ${W_TK} SELECT x.toa_id, count(*)::int AS n FROM ${CAN} x JOIN bi a USING (can_id)
+    WHERE x.noi AND x.tron AND NOT x.ma_hong AND NOT ${KH_CO} AND ${TK_CO} GROUP BY 1`;
+  const toaCho = await chay("toa_cho_the", `${choThe("x.toa_id, count(*)::int AS n")} GROUP BY 1`, [], { bam: true });
+  const toaCon = await chay("toa_con_lai", conLai, [], { bam: true });
+  const the = await q(`SELECT substring(item_id FROM 14) AS toa_id, status, evidence FROM review_queue WHERE item_type = 'data_quality' AND item_id LIKE 's09-can-lech:%'`);
+  const so = (e, ...ks) => ks.reduce((a, k) => a + Number(e?.[k] ?? 0), 0);
+  p.the_toa = the.length;
+  p.the_trung = the.length - new Set(the.map((t) => t.toa_id)).size;
+  p.toa_cho_the = toaCho && toaCon ? new Set([...toaCho, ...toaCon].map((r) => r.toa_id)).size : null;
+  // Toà có căn lệch mà không thẻ nào; thẻ ĐANG CHỜ có số khác số đếm độc lập (thẻ đã quyết giữ số lúc quyết).
+  const cho = new Map((toaCho ?? []).map((r) => [r.toa_id, r.n])), con = new Map((toaCon ?? []).map((r) => [r.toa_id, r.n]));
+  const coThe = new Set(the.map((t) => t.toa_id));
+  p.toa_thieu_the = [...new Set([...cho.keys(), ...con.keys()])].filter((t) => !coThe.has(t)).length;
+  p.the_so_cu = the.filter((t) => t.status === "pending" && (so(t.evidence, "so_lech_tang", "so_khong_co", "so_khop_nhieu", "so_tang_ngoai_khuon") !== (cho.get(t.toa_id) ?? 0)
+    || so(t.evidence, "so_chi_s09_con_lai") !== (con.get(t.toa_id) ?? 0))).length;
   p.can_s09_danh_ba = await dem("can_s09_danh_ba", `SELECT count(DISTINCT a.object_key)::int FROM ${BI_S09} a JOIN units u ON u.unit_key = a.object_key WHERE u.status = 'active'`);
   p.can_hai_ma_s09 = await dem("can_hai_ma_s09", `SELECT count(*)::int FROM (SELECT object_key FROM ${BI_S09} a GROUP BY 1 HAVING count(*) > 1) z`);
   p.ma_s09_hai_can = await dem("ma_s09_hai_can", `SELECT count(*)::int FROM (SELECT can_id FROM ${BI_S09} a GROUP BY 1 HAVING count(DISTINCT object_key) > 1) z`);
@@ -449,7 +463,7 @@ const SQL_CAP = `
       JOIN s16 ON s16.object_key = a.object_key
      ORDER BY md5(x.can_id || $1) LIMIT ${TRAN_CAP}
   )
-  SELECT cap.can_id, cap.ma, cap.tang_ten, cap.toa_ten, cap.unit_key, cap.ma16, v16.tang AS tang16
+  SELECT cap.can_id, cap.ma, cap.tang_ten, cap.toa_ten, cap.unit_key, cap.ma16, v16.tang AS tang16, v16.toa_ten AS toa16
     FROM cap
     LEFT JOIN v_s16_can v16 ON v16.du_an = split_part(cap.ma16, '/', 1) AND v16.ma_can = substring(cap.ma16 FROM position('/' IN cap.ma16) + 1)
                            AND NOT COALESCE(v16.mo_ho, false)
@@ -469,27 +483,14 @@ async function doMau() {
   const rows = co("--mau-qua-tran") ? null : await chay("mau_cap", SQL_CAP, [MAU.hat], { bam: true });
   // Câu quá trần là «không đo được», KHÔNG phải «không có ca» (GS 02/12): trả cờ để bàn đo ghi ô đỏ, chặn ĐẠT.
   if (rows === null) return { tong_cap: null, kq: {}, qua_tran: true };
-  const lop = new Map();
-  for (const r of rows) {
-    const k = khuon(r.ma, r.toa_ten);
-    if (k === "khac") continue;
-    const l = lop.get(k) ?? []; if (l.length < MAU.toi_da) l.push(r); lop.set(k, l);
-  }
-  const kq = {};
-  for (const k of ["ba_doan", "hai_doan_gach", "hai_doan_tran", "gach_duoi", "toa_viet_tat"]) {
-    const l = lop.get(k) ?? [];
-    let sai = 0;
-    for (const r of l) {
-      const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
-      const so16 = soS16(r.ma16);
-      const tangDung = r.tang16 == null || b0(r.tang_ten) === b0(r.tang16);
-      if (so09 !== so16 || !tangDung) {
-        sai++;
-        // Lượt dò: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
-        if (DO_CHAM) console.log(`  do-cham sai ${k}: ${khuonChe(r.ma)} ↔ ${khuonChe(r.ma16?.slice(String(r.ma16).indexOf("/") + 1))} · số ${so09 === so16 ? "=" : "≠"} · tầng ${tangDung ? "=" : `${khuonChe(r.tang_ten)}≠${khuonChe(r.tang16)}`}`);
+  const kq = chonMau(rows, (r) => khuon(r.ma, r.toa_ten), MAU.toi_da);
+  // Lượt dò: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
+  if (DO_CHAM) {
+    for (const [k, v] of Object.entries(kq)) {
+      for (const { r, x } of v.mau.filter((c) => c.x.sai)) {
+        console.log(`  do-cham sai ${k}: ${khuonChe(r.ma)} ↔ ${khuonChe(r.ma16?.slice(String(r.ma16).indexOf("/") + 1))} · số ${x.soDung ? "=" : "≠"} · tầng ${x.tangDung ? "=" : `${khuonChe(r.tang_ten)}≠${khuonChe(r.tang16)}`}`);
       }
     }
-    kq[k] = { cap: l.length, sai, cap_mau: l };
   }
   return { tong_cap: rows.length, kq };
 }
@@ -536,7 +537,7 @@ try {
 
   // ---- 3a. Đột biến --xoa-mot-the: xoá một thẻ căn lệch → số thẻ thiếu một so với số toà có căn chờ thẻ ----
   if (co("--xoa-mot-the")) {
-    const r = await c.query(`DELETE FROM review_queue WHERE ctid = (SELECT ctid FROM review_queue WHERE item_type = 'entity_match'
+    const r = await c.query(`DELETE FROM review_queue WHERE ctid = (SELECT ctid FROM review_queue WHERE item_type = 'data_quality'
                                AND item_id LIKE 's09-can-lech:%' ORDER BY item_id LIMIT 1)`);
     console.log(`  (đột biến xoá một thẻ: ${r.rowCount} thẻ)`);
   }
@@ -583,8 +584,9 @@ try {
   o("căn hai khoá", p.can_hai_khoa, p.can_hai_khoa === 0, "phải 0");
   o("căn mang hai mã S09", p.can_hai_ma_s09, p.can_hai_ma_s09 === 0, "phải 0");
   o("mã S09 trỏ hai căn", p.ma_s09_hai_can, p.ma_s09_hai_can === 0, "phải 0");
-  o("thẻ căn lệch (một thẻ mỗi toà)", `${p.the_toa} thẻ · ${p.toa_cho_the ?? ">300 s"} toà có căn chờ thẻ · ${p.the_trung} toà hai thẻ`,
-    p.toa_cho_the !== null && p.the_toa === p.toa_cho_the && p.the_trung === 0, "số thẻ = số toà có căn chờ thẻ, không toà nào hai thẻ");
+  o("thẻ căn lệch (một thẻ mỗi toà)", `${p.the_toa} thẻ · ${p.toa_cho_the ?? ">300 s"} toà có căn lệch · ${p.toa_thieu_the} toà thiếu thẻ · ${p.the_trung} toà hai thẻ`,
+    p.toa_cho_the !== null && p.toa_thieu_the === 0 && p.the_trung === 0, "mọi toà có căn lệch có đúng một thẻ");
+  o("số trên thẻ đang chờ = số đếm độc lập", `${p.the_so_cu} thẻ giữ số cũ`, p.toa_cho_the !== null && p.the_so_cu === 0, "phải 0");
   console.log("E10 · ngưỡng (mẫu số: toàn bộ căn của bản thu, trừ chỗ ghi khác):");
   o("ma_hong", pt(tl(p.ma_hong, p.tong)), tl(p.ma_hong, p.tong) <= NGUONG.ma_hong, `≤ ${pt(NGUONG.ma_hong)}`);
   o("trung_khoa", pt(tl(p.trung_khoa, p.tong)), tl(p.trung_khoa, p.tong) <= NGUONG.trung_khoa, `≤ ${pt(NGUONG.trung_khoa)}`);
@@ -600,12 +602,7 @@ try {
   // ---- 6. Mẫu năm khuôn ----
   const mau = await doMau();
   console.log(`E10 · mẫu năm khuôn (≤${MAU.toi_da} cặp mỗi khuôn, hạt «${MAU.hat}», trên ${mau.tong_cap ?? ">300 s"} cặp S09 → căn có S16):`);
-  o("  mẫu năm khuôn đo được", mau.qua_tran ? "câu mau_cap >300 s" : `${mau.tong_cap} cặp`, !mau.qua_tran,
-    "câu quá trần thì không xét được — đỏ, không tính như không có ca");
-  for (const [k, v] of Object.entries(mau.kq)) {
-    const xet = v.cap >= MAU.toi_thieu;
-    o(`  sai khớp ${k}`, `${v.sai}/${v.cap}`, !xet || tl(v.sai, v.cap) <= NGUONG.sai_khop, xet ? `≤ ${pt(NGUONG.sai_khop)}` : `dưới ${MAU.toi_thieu} cặp, không xét`);
-  }
+  for (const x of oMau({ tong: mau.tong_cap, kq: mau.kq, quaTran: mau.qua_tran }, { toiThieu: MAU.toi_thieu, saiKhop: NGUONG.sai_khop })) o(x.ten, x.thuc, x.ok, x.ghi);
 
   // ---- 7. Chạy lại cùng số, 0 khoá mới ----
   if (!DEM && !DO_CHAM && !co("--lech-tang")) {

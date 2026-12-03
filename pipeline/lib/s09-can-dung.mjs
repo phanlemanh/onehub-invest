@@ -267,7 +267,7 @@ const TOA_S09 = `SELECT object_key FROM registry_aliases WHERE source = 'S09' AN
 export const SQL_DAU_VAO = `SELECT concat_ws('|',
   (SELECT count(*) FROM stg_s09_danh_ba WHERE kind = 'can-cao-tang'),
   /* DOT-BIEN:bo-dau-tang */ (SELECT count(*) FROM stg_s09_danh_ba WHERE kind = 'tang'),
-  (SELECT count(*) || ':' || COALESCE(max(first_seen)::text, '') FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon'
+  /* DOT-BIEN:bo-toa-moi */ (SELECT count(*) || ':' || COALESCE(max(first_seen)::text, '') FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon'
      AND value LIKE 'danh-ba-toa/%' AND retired_at IS NULL),
   (SELECT count(*) || ':' || COALESCE(max(a.first_seen)::text, '') FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key
      WHERE a.kind = 'ma_nguon' AND a.source <> 'S09' AND a.retired_at IS NULL AND u.status = 'active' AND u.building_key IN (${TOA_S09}))) AS dau`;
