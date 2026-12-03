@@ -52,7 +52,7 @@ evals:
     cmd: config:executors.test.tt3_db
     long_running: 60
     paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-8 mười lô trên bản chép: p90 trong ngưỡng' (in p50, p90); should-NOT-fire: '✖ TT3-AC-8'"
+    expected: "exit 0; '✔ TT3-AC-8 năm cặp: lô ≤ 120 giây, mã cũ > 120 giây' (in số từng lượt và tải); '✔ chiều đỏ TT3-AC-8: mã cũ ở vai lô thì ca đỏ'; should-NOT-fire: '✖ TT3-AC-8', 'không kết luận'"
   - id: E9
     criterion: AC-9
     executor: test

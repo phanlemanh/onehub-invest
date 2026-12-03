@@ -34,11 +34,24 @@ Nền 02/12 (ước): vào bảng nạp → thành tin p50 19 phút, p90 32 phú
 - AC-6 (một người ghi): Given lượt đầy đủ đang giữ khoá, When chạy lô, Then lô thoát 0, in một dòng «bỏ lượt», không ghi dòng nào; và
   ngược lại; hai lô cùng lúc thì một lô bỏ lượt.
 - AC-7 (không có bài mới): Given không bài nào mới từ lượt trước, When chạy lô, Then thoát 0 trong 5 giây, không mở giao dịch ghi.
-- AC-8 (đủ nhanh): Given bản chép DB máy thu, When chạy lô với bài mới, Then thời gian một lô p90 ≤ 180 giây qua 10 lượt trên bản chép. [đề xuất: suy 91–102 giây, cộng dư cho máy bận]
+- AC-8 (nhanh hơn mã cũ): Given một bản chép DB máy thu thêm 20 bài mới, When chạy xen kẽ 5 cặp «lượt đầy đủ của mã cũ, rồi lô» trong cùng một lần
+  đo (mỗi lượt đặt lại cùng dữ liệu bằng ROLLBACK), Then cả 5 lô ≤ 120 giây và cả 5 lượt mã cũ > 120 giây (đối chứng: mã cũ phải đỏ ở ngưỡng
+  này). Có lượt mã cũ ≤ 120 giây thì ca báo «không kết luận» và hỏng, không được xanh. In tải máy và số từng lượt.
 - AC-9 (thước): Given DB máy thu, When chạy `scripts/do-nap-thanh-tin.mjs` (chỉ đọc), Then in theo ngày số bài, p50 và p90 của «vào bảng nạp → có
   trong `sale_offers`» cho S03; không bài thì nói «không có số», không in 0; đầu ra chỉ mang mã nguồn và số.
 - AC-10 (không đổi phần của bên khác): Given nhánh, When so với main, Then `matchPhuong` cho cùng kết quả trên 5.000 bài thật; `write-offers`,
   `offer-key`, `assert`, `transform-chotot` và phần trên ranh giới làn của `zalo-import-daily.sh` không đổi byte nào.
+
+## Con số trên màn
+
+| Số | Hôm nay | Sau TT3, có dịch vụ nền | Sau TT3, không có dịch vụ nền | Lệnh |
+|---|---|---|---|---|
+| S03, vào bảng nạp → thành tin, 07–22h, p90 | 32 phút (02/12 cả ngày; ước) | đích ≤ 10 phút; chưa đo | gần như không đổi: chỉ bớt phần ghi của lượt 15 phút, chưa đo | AC-9 (lệnh mới) |
+| S03, đăng → đủ trường để hiện, p50 và p90 | 27 và 50 phút (181 tin, 01–02/12, chưa tính đẩy cloud) | chưa đo | chưa đo | câu đo trong phiếu cơ hội |
+| S03, đăng → hiện trên Invest, p50 | 739 phút (02/12, lệnh TT1) | TT1 sẽ KHÔNG đổi, vì nó đợi nhãn đọc gộp đêm | không đổi | `scripts/thuoc-dang-den-invest.mjs` |
+| Một lượt transform trên bản chép | 142–154 giây | lô 91–102 giây: SUY, chưa đo | như bên trái | `probes/do-transform.mjs` |
+
+Phần chỉ đạt khi có dịch vụ nền `com.oneinvest.transform-lo-nho`: dòng đầu. Cần lời riêng của Mạnh (Hỏi-1).
 
 ## Câu hỏi
 
