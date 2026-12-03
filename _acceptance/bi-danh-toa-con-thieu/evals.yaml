@@ -60,7 +60,7 @@ evals:
     cmd: config:executors.script.bdt_ap
     expected: "exit 0; hồ sơ ho-so-ap.md đủ năm mục, thân có lệnh và số, đủ bốn rule_id; diễn tập LẤY lệnh từ hồ sơ và chạy ở ba cây (main trước gộp: sao lưu; main sau gộp: áp, kiểm sau; main sau hoàn lại: lùi) trên bản chép oneinvest_suite_bdtap; số chạy thử trong hồ sơ khớp số vừa đo (lệch ≤ 2%); sau áp «lech tap sau lui: N» với N > 0, sau lùi N = 0; in «dien-tap: ĐẠT». Chiều đỏ, ghim câu: mất mục «thieu muc: cach lui»; còn tiêu đề mất thân «muc rong: cach lui»; sửa một số «so chay thu lech: h2.gan»; tệp sao lưu không có «khong phai tap da khac»; dòng lạ sau lùi «lech tap sau lui: 1»; công cụ vắng ở main «Cannot find module»"
     long_running: 45
-    paths: ["_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", "_acceptance/bi-danh-toa-con-thieu/ap-may-thu/**", "pipeline/lib/ghep-tin-danh-muc*.mjs"]
+    paths: ["_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", "_acceptance/bi-danh-toa-con-thieu/ap-may-thu/**", "pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-5
