@@ -44,7 +44,7 @@ async function nanCloud(c) {
   for (const { relname: t, k } of xem) await c.query(`DROP ${k === "m" ? "MATERIALIZED VIEW" : "VIEW"} IF EXISTS public.${q(t)} CASCADE`);
   for (const { relname: t } of xem) {
     await c.query(`ALTER TABLE public.${q(`${t}__bang`)} RENAME TO ${q(t)}`);
-    const k = SC.KHOA_VIEW[t];
+    const k = SC.KHOA_VIEW?.[t]; // HT10 (chưa gộp) mới xuất KHOA_VIEW; vắng thì bảng không khoá, như main hôm nay
     if (k) await c.query(`ALTER TABLE public.${q(t)} ADD PRIMARY KEY (${k.map(q).join(", ")})`);
   }
   for (const t of SC.FILL) if (SC.RENAME(t) !== t) await c.query(`ALTER TABLE IF EXISTS public.${q(t)} RENAME TO ${q(SC.RENAME(t))}`);
@@ -164,6 +164,7 @@ before(async () => {
   await sys.query("CREATE DATABASE cloud_mau TEMPLATE may_goc");
   const c = new pg.Client({ connectionString: urlDb("cloud_mau") });
   await c.connect();
+  moDb.push(c); // before ném giữa chừng thì after vẫn đóng — kết nối mở giữ tiến trình không thoát
   await nanCloud(c);
   await c.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
   await c.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
