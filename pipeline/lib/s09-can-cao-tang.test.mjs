@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { gomDauVaoCan, tachMaCanS09, khoaCan } from "./s09-can-cao-tang.mjs";
-import { chonMau, oMau, soS16Tho, xetCap } from "./s09-can-cao-tang-mau.mjs";
+import { chonMau, chuanTang, oMau, soS16Tho, xetCap } from "./s09-can-cao-tang-mau.mjs";
 
 const TEP = fileURLToPath(new URL("./s09-can-cao-tang.mjs", import.meta.url));
 
@@ -118,6 +118,45 @@ test("AC-10 lệch tầng là sai khớp; thiếu tầng S16 không tính là đ
   assert.equal(xetCap(CAP("SA1.12.05", "SA11205", "SA1", "12", "13")).sai, true);
   const x = xetCap(CAP("SA1.12.05", "SA1.12.05", "SA1", null, "12"));
   assert.deepEqual([x.du, x.thieuTang, x.tangDung], [false, true, null]);
+});
+
+test("AC-10 chuẩn hoá tầng: bỏ số 0 đầu, chữ hoa, khoảng trắng; không quy đổi gì khác", () => {
+  for (const [a, b] of [["05", "5"], [" 5 ", "5"], ["12a", "12A"], ["08A", "8A"], ["10", "10"], ["k2", "K2"], ["g", "G"]]) assert.equal(chuanTang(a), chuanTang(b), `${a} = ${b}`);
+  for (const [a, b] of [["12A", "12"], ["12A", "12B"], ["12A", "13"], ["G", "1"], ["G", "0"], ["9+10", "9"], ["K2", "2"], ["10", "1"]]) {
+    assert.notEqual(chuanTang(a), chuanTang(b), `${a} ≠ ${b}`);
+  }
+});
+
+test("AC-10 tầng S16 lệch là sai kể cả khi mã S16 hết tách được; tầng khớp mà không suy được số thì loại, không tính đúng", () => {
+  const lech = xetCap(CAP("SA1.12.05", "SA11205", "SA1", "13", "12"));
+  assert.deepEqual([lech.du, lech.sai], [true, true], "lệch tầng bị loại khỏi mẫu là giấu lỗi");
+  const khongSo = xetCap(CAP("SA1.12.05", "B11205", "SA1", "12"));
+  assert.deepEqual([khongSo.du, khongSo.thieuSo], [false, true]);
+  assert.equal(xetCap(CAP("A.8A.03", "A08A03", "A", "8A")).sai, false);
+});
+
+test("AC-10 mẫu chỉ lấy cặp so được, đếm cặp bị loại trên toàn khuôn; khuôn thiếu in «không đủ cặp»", () => {
+  const tot = CAP("SA1.12.05", "SA11205", "SA1", "12"), thieu = CAP("SA1.12.05", "SA1.12.05", "SA1", null, "12");
+  const m = mauCua([...lap(50, thieu), ...lap(45, tot)]);
+  assert.deepEqual([m.kq.ba_doan.tong, m.kq.ba_doan.so_duoc, m.kq.ba_doan.du, m.kq.ba_doan.thieu_tang], [95, 45, 40, 50]);
+  const oIt = oMau(mauCua(lap(7, tot)), NG).find((o) => o.ten.includes("ba_doan"));
+  assert.equal(oIt.thuc, "không đủ cặp (7 < 20)");
+});
+
+test("AC-10 chiều đỏ: 1/10 mẫu lệch tầng thì đỏ «sai khớp»; bỏ so tầng thì không bắt được", async () => {
+  const tot = CAP("SA1.12.05", "SA11205", "SA1", "12"), lech = CAP("SA1.12.05", "SA11205", "SA1", "13", "12");
+  const rows = Array.from({ length: 40 }, (_, i) => (i % 10 ? tot : lech));
+  assert.deepEqual(doO(mauCua(rows)), ["sai khớp ba_doan"]);
+  const tep = fileURLToPath(new URL("./s09-can-cao-tang-mau.mjs", import.meta.url));
+  const goc = readFileSync(tep, "utf8"), tim = "/* DOT-BIEN:so-tang */ chuanTang(r.tang_ten) === chuanTang(r.tang16)";
+  assert.ok(goc.includes(tim));
+  const dir = mkdtempSync(join(tmpdir(), "s09-mau-"));
+  try {
+    writeFileSync(join(dir, "m.mjs"), goc.replace(tim, "true"));
+    const m = await import(pathToFileURL(join(dir, "m.mjs")).href);
+    const xau = m.oMau({ tong: 40, kq: m.chonMau(rows, () => "ba_doan", 40), quaTran: false }, NG).filter((o) => !o.ok).map((o) => o.ten.trim());
+    assert.ok(!xau.includes("sai khớp ba_doan"), "đột biến phải làm thước mù");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 const NG = { toiThieu: 20, saiKhop: 0.01 };

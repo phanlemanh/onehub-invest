@@ -4,6 +4,12 @@
 // Bảng thô S16 không có trường số căn, nên suy từ ba trường thô: mã căn, trừ tên toà ở đầu, trừ tầng liền sau → phần còn lại là số căn.
 
 const b0 = (s) => String(s ?? "").trim().toUpperCase().replace(/^0+(?=[0-9A-Z])/, "");
+
+/**
+ * Chuẩn hoá tầng để so (khai trước khi chạy, GS 03/12): bỏ khoảng trắng hai đầu, chữ hoa, bỏ số 0 đầu. KHÔNG quy đổi gì khác — «12A» khác
+ * «12», «12B» và «13»; «G» khác «0», «1»; «K2», «9+10» giữ nguyên chữ. Hai bên viết khác nhau là sai khớp, không phải cùng tầng.
+ */
+export const chuanTang = (s) => /* DOT-BIEN:chuan-tang */ b0(s);
 const tron = (s) => String(s ?? "").toUpperCase().replace(/[\s._-]+/g, "");
 
 /**
@@ -26,31 +32,33 @@ export function soS16Tho({ ma16, toa16, tang16 }) {
   return doan.length >= 3 ? b0(doan.at(-1)) : null; // <toà><dấu><tầng><dấu><số>: dấu tách chỉ rõ số căn
 }
 
-/** Một cặp: thiếu tầng, thiếu số, hay đủ để so; đủ thì đúng hay sai. */
+/**
+ * Một cặp: đủ để so hay bị loại. Thiếu tầng S16 thì loại. Có tầng mà lệch thì SAI dù không suy được số căn (tầng lệch làm mã S16 hết tách
+ * được — loại cặp ấy là giấu lỗi). Tầng khớp mà không suy được số thì loại. Cặp bị loại không bao giờ tính là đúng.
+ */
 export function xetCap(r) {
   const so16 = soS16Tho(r);
   const thieuTang = r.tang16 == null || String(r.tang16).trim() === "";
   const so09 = b0(String(r.ma).trim().split(/[._]/).at(-1));
   const soDung = so16 === null ? null : so09 === so16;
-  const tangDung = thieuTang ? null : b0(r.tang_ten) === b0(r.tang16);
-  return { du: so16 !== null && !thieuTang, thieuSo: so16 === null, thieuTang, soDung, tangDung, sai: soDung === false || tangDung === false };
+  const tangDung = thieuTang ? null : /* DOT-BIEN:so-tang */ chuanTang(r.tang_ten) === chuanTang(r.tang16);
+  return { du: !thieuTang && (tangDung === false || so16 !== null), thieuSo: !thieuTang && tangDung === true && so16 === null, thieuTang, soDung, tangDung, sai: soDung === false || tangDung === false };
 }
 
 export const NAM_KHUON = Object.freeze(["ba_doan", "hai_doan_gach", "hai_doan_tran", "gach_duoi", "toa_viet_tat"]);
 
 /**
- * Mẫu của từng khuôn: tối đa `toiDa` cặp, cặp đủ để so đi trước (thứ tự vào giữ nguyên). Cặp thiếu tầng hay thiếu số được đếm riêng và
- * không tính là đúng (vòng 2 t13).
+ * Mẫu của từng khuôn: tối đa `toiDa` cặp ĐỦ để so (thứ tự vào giữ nguyên). Cặp thiếu tầng hay thiếu số không vào mẫu, đếm trên toàn khuôn.
  * @param {Array<object>} rows đã xếp theo hạt giống; @param {(r:object)=>string} khuon
  */
 export function chonMau(rows, khuon, toiDa) {
   const ra = {};
   for (const k of NAM_KHUON) {
     const cua = rows.filter((r) => khuon(r) === k).map((r) => ({ r, x: xetCap(r) }));
-    const mau = [...cua.filter((c) => c.x.du), ...cua.filter((c) => !c.x.du)].slice(0, toiDa);
-    const du = mau.filter((c) => c.x.du);
-    ra[k] = { cap: mau.length, du: du.length, sai: du.filter((c) => c.x.sai).length, thieu_tang: mau.filter((c) => c.x.thieuTang).length,
-      thieu_so: mau.filter((c) => c.x.thieuSo).length, cap_mau: mau.map((c) => c.r), mau };
+    const soDuoc = cua.filter((c) => c.x.du);
+    const mau = soDuoc.slice(0, toiDa);
+    ra[k] = { tong: cua.length, so_duoc: soDuoc.length, du: mau.length, sai: mau.filter((c) => c.x.sai).length,
+      thieu_tang: cua.filter((c) => c.x.thieuTang).length, thieu_so: cua.filter((c) => c.x.thieuSo).length, cap_mau: mau.map((c) => c.r), mau };
   }
   return ra;
 }
@@ -69,8 +77,8 @@ export function oMau({ tong, kq, quaTran }, { toiThieu, saiKhop }) {
     const v = kq[k];
     if (!v) continue;
     const duoc = v.du >= toiThieu;
-    ra.push({ ten: `  sai khớp ${k}`, thuc: `${v.sai}/${v.du}`, ok: !duoc || v.sai / v.du <= saiKhop,
-      ghi: `${duoc ? `≤ ${(saiKhop * 100).toFixed(2)}%` : `dưới ${toiThieu} cặp đủ, không xét`}; thiếu tầng S16 ${v.thieu_tang}, thiếu số S16 ${v.thieu_so}, trong ${v.cap} cặp` });
+    ra.push({ ten: `  sai khớp ${k}`, thuc: duoc ? `${v.sai}/${v.du}` : `không đủ cặp (${v.du} < ${toiThieu})`, ok: !duoc || v.sai / v.du <= saiKhop,
+      ghi: `${duoc ? `≤ ${(saiKhop * 100).toFixed(2)}%; ` : ""}so được ${v.so_duoc}/${v.tong} cặp của khuôn; loại ${v.thieu_tang} thiếu tầng S16, ${v.thieu_so} thiếu số S16` });
   }
   return ra;
 }

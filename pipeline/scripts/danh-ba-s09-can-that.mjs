@@ -9,6 +9,7 @@
 //     --bo-phan <p>   bỏ một phần khỏi phép cộng (ma_hong|toa_chua_noi|toa_chua_tron|trung_khoa|bi_danh|duc_moi|cho_the) → nêu phần thiếu
 //     --tach-loai-het xoá mọi dấu tách «.» «_» trong mã căn của stg bản chép trước khi dựng → ngưỡng «mã hỏng»
 //     --lech-tang     sau khi dựng, dời bí danh S09 của cặp mẫu sang căn cùng trục tầng +1 → «sai khớp»
+//     --lech-tang16   sau khi dựng, đổi tầng gốc S16 (bản chép) của 1/10 cặp mẫu sang tầng +1 → «sai khớp» (GS 03/12)
 //     --mau-qua-tran  coi câu mau_cap như quá trần → ô «mẫu năm khuôn đo được» phải đỏ, KẾT không đạt (GS 02/12)
 //     --xoa-mot-the   sau khi dựng, xoá một thẻ căn lệch trong bản chép → ô «thẻ căn lệch (một thẻ mỗi toà)»
 //   --giu-db          E11: dựng DB GIỮ LẠI oneinvest_s09canui từ bản mẫu, chạy trọn lượt trên đó, không xoá — để mở app ở cổng riêng
@@ -49,9 +50,9 @@ const pt = (x) => `${(x * 100).toFixed(2)}%`;
 const DB_GIU = "oneinvest_s09canui";
 const DEM = co("--dem");
 const DO_CHAM = co("--do-cham");
-const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--xoa-mot-the", "--mau-qua-tran"].filter(co);
+const DOT_BIEN = ["--xoa-mot-can", "--tach-loai-het", "--lech-tang", "--lech-tang16", "--xoa-mot-the", "--mau-qua-tran"].filter(co);
 if (DEM && (co("--giu-db") || DOT_BIEN.length || arg("--bo-phan"))) {
-  console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --bo-phan"); process.exit(2);
+  console.error("từ chối: --dem chỉ đọc, không đi cùng --giu-db, --xoa-mot-can, --tach-loai-het, --lech-tang, --lech-tang16, --bo-phan"); process.exit(2);
 }
 if (arg("--bo-phan") && !PHAN.includes(arg("--bo-phan"))) { console.error(`từ chối: --bo-phan nhận ${PHAN.join("|")}`); process.exit(2); }
 if (!TRONG && !DEM) {
@@ -462,11 +463,18 @@ const SQL_CAP = `
       JOIN ${BI_S09} a USING (can_id)
       JOIN s16 ON s16.object_key = a.object_key
      ORDER BY md5(x.can_id || $1) LIMIT ${TRAN_CAP}
+  ), ct AS MATERIALIZED (
+    -- Tầng gốc S16: trường floor_number của bảng chi tiết, bản thu mới nhất CÓ giá trị (GS 03/12); cột tang của danh mục trống ở hầu hết dòng.
+    SELECT DISTINCT ON (d.du_an, upper(btrim(d.ma_can))) d.du_an, upper(btrim(d.ma_can)) AS ma_can, btrim(d.floor_number) AS tang
+      FROM stg_s16_can_chi_tiet d JOIN airbnb_snapshots s ON s.snapshot_id = d.snapshot_id
+     WHERE btrim(d.floor_number) <> ''
+     ORDER BY d.du_an, upper(btrim(d.ma_can)), s.collected_at DESC, d.snapshot_id DESC, d.toa, d.dong
   )
-  SELECT cap.can_id, cap.ma, cap.tang_ten, cap.toa_ten, cap.unit_key, cap.ma16, v16.tang AS tang16, v16.toa_ten AS toa16
+  SELECT cap.can_id, cap.ma, cap.tang_ten, cap.toa_ten, cap.unit_key, cap.ma16, COALESCE(ct.tang, NULLIF(btrim(v16.tang), '')) AS tang16, v16.toa_ten AS toa16
     FROM cap
     LEFT JOIN v_s16_can v16 ON v16.du_an = split_part(cap.ma16, '/', 1) AND v16.ma_can = substring(cap.ma16 FROM position('/' IN cap.ma16) + 1)
                            AND NOT COALESCE(v16.mo_ho, false)
+    LEFT JOIN ct ON ct.du_an = split_part(cap.ma16, '/', 1) AND ct.ma_can = upper(btrim(substring(cap.ma16 FROM position('/' IN cap.ma16) + 1)))
    ORDER BY cap.thu_tu`;
 const chuanToa = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
 function khuon(ma, toaTen) {
@@ -484,11 +492,11 @@ async function doMau() {
   // Câu quá trần là «không đo được», KHÔNG phải «không có ca» (GS 02/12): trả cờ để bàn đo ghi ô đỏ, chặn ĐẠT.
   if (rows === null) return { tong_cap: null, kq: {}, qua_tran: true };
   const kq = chonMau(rows, (r) => khuon(r.ma, r.toa_ten), MAU.toi_da);
-  // Lượt dò: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
-  if (DO_CHAM) {
+  // Bảng cặp sai: in khuôn (chữ → A, số → 9) để chẩn ô sai khớp mà không in mã căn.
+  {
     for (const [k, v] of Object.entries(kq)) {
       for (const { r, x } of v.mau.filter((c) => c.x.sai)) {
-        console.log(`  do-cham sai ${k}: ${khuonChe(r.ma)} ↔ ${khuonChe(r.ma16?.slice(String(r.ma16).indexOf("/") + 1))} · số ${x.soDung ? "=" : "≠"} · tầng ${x.tangDung ? "=" : `${khuonChe(r.tang_ten)}≠${khuonChe(r.tang16)}`}`);
+        console.log(`  cặp sai ${k}: ${khuonChe(r.ma)} ↔ ${khuonChe(r.ma16?.slice(String(r.ma16).indexOf("/") + 1))} · số ${x.soDung ? "=" : "≠"} · tầng ${x.tangDung ? "=" : `${khuonChe(r.tang_ten)}≠${khuonChe(r.tang16)}`}`);
       }
     }
   }
@@ -561,6 +569,21 @@ try {
     console.log(`  (đột biến lệch tầng: dời ${doi} cặp mẫu)`);
   }
 
+  if (co("--lech-tang16")) {
+    const { kq } = await doMau();
+    let doi = 0;
+    for (const k of Object.keys(kq)) {
+      for (const [i, r] of kq[k].cap_mau.entries()) {
+        if (i % 10) continue;
+        const m = /^([0-9]+)(.*)$/.exec(String(r.tang16).trim());
+        if (!m) continue;
+        doi += (await c.query(`UPDATE stg_s16_can_chi_tiet SET floor_number = $3 WHERE du_an = $1 AND upper(btrim(ma_can)) = upper(btrim($2))`,
+          [r.ma16.slice(0, r.ma16.indexOf("/")), r.ma16.slice(r.ma16.indexOf("/") + 1), `${Number(m[1]) + 1}${m[2]}`])).rowCount > 0 ? 1 : 0;
+      }
+    }
+    console.log(`  (đột biến lệch tầng gốc S16: đổi ${doi} cặp mẫu)`);
+  }
+
   // ---- 4. Bảy phần: mỗi phần một câu, tổng = số căn bản thu ----
   const p = await doPhan();
   const bo = arg("--bo-phan");
@@ -605,7 +628,7 @@ try {
   for (const x of oMau({ tong: mau.tong_cap, kq: mau.kq, quaTran: mau.qua_tran }, { toiThieu: MAU.toi_thieu, saiKhop: NGUONG.sai_khop })) o(x.ten, x.thuc, x.ok, x.ghi);
 
   // ---- 7. Chạy lại cùng số, 0 khoá mới ----
-  if (!DEM && !DO_CHAM && !co("--lech-tang")) {
+  if (!DEM && !DO_CHAM && !co("--lech-tang") && !co("--lech-tang16")) {
     const kq2 = (await dung(c, { khuSlugs: [...KHU_MAC_DINH], log: () => {}, s09CanLanDau: true })).s09_can;
     const p2 = await doPhan();
     const khac = Object.keys(p).filter((k) => p[k] !== p2[k]);
