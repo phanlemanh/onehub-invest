@@ -3,11 +3,15 @@
 // dòng của tab với min(số trên dòng, 20) ở bản trước hàng (bản chép lib/deals.ts đảo phần sửa) và bản sau hàng. Đếm độc lập tin suy
 // ra của danh sách bằng SQL viết riêng. Thoát 0 khi sau hàng 0 căn lệch và đếm độc lập khớp. `--truoc-hang`: đối chứng, dùng bản trước
 // hàng làm bản «sau» — phải thoát khác 0 khi danh sách có căn suy ra.
+// Việc mở tab từng căn chia cho CG22_SO_TIEN_TRINH (mặc định 4) tiến trình con cùng đọc một DB (chia-manh.mjs); cộng thiếu, trùng hay
+// lệch một căn thì đỏ. `--so-sanh <K> --mau <N>`: ĐO NHỎ, không phải lượt chấm — không chấm lại, đo N căn bằng 1 rồi K tiến trình
+// trên cùng danh sách, so từng căn, in thời gian và tải. `--manh <tệp>`: tiến trình con, không gọi tay.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
+import { loadavg } from "node:os";
 
 const GOC = join(import.meta.dirname, "../../..");
 // pg mượn từ app/ (thư mục hồ sơ không có node_modules).
@@ -15,15 +19,26 @@ const pg = createRequire(join(GOC, "app/package.json"))("pg") as typeof import("
 const url = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_cg22_do_\d+$/.test(url)) { console.error(`do-may-thu: DATABASE_URL phải là DB thử oneinvest_cg22_do_<pid>, có «${url}»`); process.exit(2); }
 const doiChung = process.argv.includes("--truoc-hang");
-const bd = Date.now();
+const thamSo = (ten: string) => { const i = process.argv.indexOf(ten); return i < 0 ? null : process.argv[i + 1]; };
+const tepManh = thamSo("--manh");
+const soSanh = thamSo("--so-sanh") === null ? 0 : Number(thamSo("--so-sanh"));
+const mau = Number(thamSo("--mau") ?? 0);
+if (thamSo("--so-sanh") !== null && !(Number.isInteger(soSanh) && soSanh >= 2 && Number.isInteger(mau) && mau > 0)) { console.error("do-may-thu: --so-sanh <K ≥ 2> cần --mau <N>"); process.exit(2); }
+if (!soSanh && process.argv.includes("--mau")) { console.error("do-may-thu: --mau chỉ đi cùng --so-sanh (không có lượt chấm trên mẫu)"); process.exit(2); }
+const { SO_TIEN_TRINH, bangSo, chayManh, gopPhan, khacNhau, theoCha } = await import(pathToFileURL(join(import.meta.dirname, "chia-manh.mjs")).href);
+const SO_TT = Number(process.env.CG22_SO_TIEN_TRINH ?? SO_TIEN_TRINH);
+if (!Number.isInteger(SO_TT) || SO_TT < 1 || SO_TT > 8) { console.error(`do-may-thu: CG22_SO_TIEN_TRINH phải từ 1 tới 8, có «${process.env.CG22_SO_TIEN_TRINH}»`); process.exit(2); }
+if (tepManh) theoCha();
 
 const c = new pg.Client({ connectionString: url });
+if (!tepManh) {
 await c.connect();
 const { rows: [co] } = await c.query(`SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AS co`);
 if (!co.co) {
   await c.query(readFileSync(join(GOC, "db/migrations/121_offer_inferred_price_range.sql"), "utf8"));
   console.log("áp 121 trên bản chép: xong");
 } else console.log("bản chép đã có 121");
+}
 const { xetCan } = (await import(pathToFileURL(join(import.meta.dirname, "doi-chieu.mjs")).href)) as {
   xetCan: (so: number, moTab: () => Promise<{ tong: number; rows: unknown[] }>, docLaiSo: () => Promise<number | null>) =>
     Promise<{ ket: "khop" | "doi-tap" | "roi-tap" | "lech"; chi?: string }>;
@@ -31,7 +46,7 @@ const { xetCan } = (await import(pathToFileURL(join(import.meta.dirname, "doi-ch
 const { CO_TRANG_DEAL } = await import(pathToFileURL(join(GOC, "app/src/lib/deals-chi-tiet.ts")).href);
 const CO_TRANG = CO_TRANG_DEAL[0] as number;
 const { xepHangGia } = await import(pathToFileURL(join(GOC, "pipeline/xep-hang-gia.mjs")).href);
-await xepHangGia(c, { log: (s: string) => { if (/suy ra/.test(s)) console.log(`chấm: ${s}`); } });
+if (!tepManh && !soSanh) await xepHangGia(c, { log: (s: string) => { if (/suy ra/.test(s)) console.log(`chấm: ${s}`); } });
 
 type Deals = typeof import("../../../app/src/lib/deals.ts");
 const sau: Deals = await import(pathToFileURL(join(GOC, "app/src/lib/deals.ts")).href);
@@ -54,16 +69,51 @@ const truoc: Deals = await import(pathToFileURL(join(nha, "deals.ts")).href);
 const banSau = doiChung ? truoc : sau;
 
 const TS = { location: null, project: null, type: null, kind: "sale" as const, tab: "all" as const, page: 1, size: 50 };
+type DongManh = { idx: number; id: string; cung: { tieuChi: number; phuong: number } };
+type KetQua = { idx: number; id: string; kq: { cheDo: "tieuChi" | "phuong"; so: number; truoc: string; sau: string; chi?: string }[] };
+/** Số trên dòng của căn đọc lại lúc này (bản sau hàng — số trên dòng là đích của cả hai bản); null khi căn đã rời danh sách. */
+const docLaiSo = async (id: string, chiPhuong: boolean): Promise<number | null> => {
+  const tc = await sau.trangCuaCan(id);
+  if (!tc || tc.can !== id) return null;
+  const t = (await sau.getDealsTrang({ ...TS, size: CO_TRANG, page: tc.page }))!;
+  const cung = t.trang.cungTieuChi?.[id];
+  return cung ? (chiPhuong ? cung.phuong : cung.tieuChi) : null;
+};
+/** Mở tab một căn ở hai chế độ, bản trước và bản sau hàng. */
+const doCan = async (d: DongManh): Promise<KetQua> => {
+  const kq: KetQua["kq"] = [];
+  for (const chiPhuong of [false, true]) {
+    const so = chiPhuong ? d.cung.phuong : d.cung.tieuChi;
+    const [a, b] = await Promise.all([truoc, banSau].map((lib) =>
+      xetCan(so, async () => (await lib.getCanCungTieuChi(d.id, TS, chiPhuong))!, () => docLaiSo(d.id, chiPhuong))));
+    kq.push({ cheDo: chiPhuong ? "phuong" : "tieuChi", so, truoc: a.ket, sau: b.ket, ...(b.chi ? { chi: b.chi } : {}) });
+  }
+  return { idx: d.idx, id: d.id, kq };
+};
+if (tepManh) {
+  const v = JSON.parse(readFileSync(tepManh, "utf8")) as { ra: string; dong: DongManh[] };
+  const ra: KetQua[] = [];
+  for (let i = 0; i < v.dong.length; i += 4) ra.push(...await Promise.all(v.dong.slice(i, i + 4).map(doCan)));
+  writeFileSync(v.ra, JSON.stringify(ra));
+  rmSync(nha, { recursive: true, force: true });
+  process.exit(0);
+}
+const lenhCon = (tep: string): [string, string[]] => [process.execPath, [...process.execArgv, import.meta.filename, "--manh", tep, ...(doiChung ? ["--truoc-hang"] : [])]];
+/** Đi hết danh sách bán không lọc (cỡ 50), theo thứ tự trang. */
+async function docDanhSach() {
+  const dau = (await sau.getDealsTrang(TS))!;
+  const soTrang = Math.max(1, Math.ceil(dau.trang.tong / 50));
+  const dong: { id: string; suy: boolean; cung: { tieuChi: number; phuong: number } }[] = [];
+  for (let p = 1; p <= soTrang; p++) {
+    const t = p === 1 ? dau : (await sau.getDealsTrang({ ...TS, page: p }))!;
+    for (const d of t.rows) dong.push({ id: d.offerId, suy: d.khoangSuyRa?.nhan === "gia-tot-suy-ra" && !d.areaM2, cung: t.trang.cungTieuChi![d.offerId] });
+  }
+  return dong;
+}
 /** Một pha đo: đi hết danh sách, đếm căn lệch trước/sau hàng; trả true khi pha hỏng. */
 async function pha(ten: string, phaiCo = false): Promise<boolean> {
 const bdPha = Date.now();
-const dau = (await sau.getDealsTrang(TS))!;
-const soTrang = Math.max(1, Math.ceil(dau.trang.tong / 50));
-const dong: { id: string; suy: boolean; cung: { tieuChi: number; phuong: number } }[] = [];
-for (let p = 1; p <= soTrang; p++) {
-  const t = p === 1 ? dau : (await sau.getDealsTrang({ ...TS, page: p }))!;
-  for (const d of t.rows) dong.push({ id: d.offerId, suy: d.khoangSuyRa?.nhan === "gia-tot-suy-ra" && !d.areaM2, cung: t.trang.cungTieuChi![d.offerId] });
-}
+const dong = await docDanhSach();
 // Đếm độc lập: căn của danh sách mà đại diện là tin suy ra (căn có tin hạng thật lấy tin hạng thật làm đại diện).
 const { rows: docLap } = await c.query(`
   WITH tin AS (
@@ -80,37 +130,14 @@ const kySuy = new Set(docLap.map((r) => r.offer_id as string));
 const coSuy = new Set(dong.filter((d) => d.suy).map((d) => d.id));
 const lechDem = [...kySuy].filter((x) => !coSuy.has(x)).concat([...coSuy].filter((x) => !kySuy.has(x)));
 
-const lech = { truoc: { tieuChi: 0, phuong: 0 }, sau: { tieuChi: 0, phuong: 0 } };
-const viDu: string[] = [];
 // Tập đổi giữa lượt đi trang và lượt mở tab (tin qua mốc 45 ngày theo now(), lượt dài cỡ 3 giờ): đọc lại số trên dòng rồi mới xét
 // (doi-chieu.mjs). Đếm riêng để không nuốt im.
-const doiTap: string[] = [];
-let tren20 = 0;
-/** Số trên dòng của căn đọc lại lúc này (bản sau hàng — số trên dòng là đích của cả hai bản); null khi căn đã rời danh sách. */
-const docLaiSo = async (id: string, chiPhuong: boolean): Promise<number | null> => {
-  const tc = await sau.trangCuaCan(id);
-  if (!tc || tc.can !== id) return null;
-  const t = (await sau.getDealsTrang({ ...TS, size: CO_TRANG, page: tc.page }))!;
-  const cung = t.trang.cungTieuChi?.[id];
-  return cung ? (chiPhuong ? cung.phuong : cung.tieuChi) : null;
-};
-const chay = async (d: (typeof dong)[number]) => {
-  for (const chiPhuong of [false, true]) {
-    const so = chiPhuong ? d.cung.phuong : d.cung.tieuChi;
-    if (so > 20) tren20++;
-    const k = chiPhuong ? "phuong" : "tieuChi";
-    const cheDo = chiPhuong ? "chỉ phường" : "cùng tiêu chí";
-    const [a, b] = await Promise.all([truoc, banSau].map((lib) =>
-      xetCan(so, async () => (await lib.getCanCungTieuChi(d.id, TS, chiPhuong))!, () => docLaiSo(d.id, chiPhuong))));
-    if (a.ket === "lech") lech.truoc[k]++;
-    if (b.ket === "lech") { lech.sau[k]++; if (viDu.length < 10) viDu.push(`${d.id} ${cheDo}: ${b.chi}`); }
-    if (b.ket === "doi-tap" || b.ket === "roi-tap") doiTap.push(`${d.id} ${cheDo}: ${b.ket} (${b.chi})`);
-  }
-};
-for (let i = 0; i < dong.length; i += 4) await Promise.all(dong.slice(i, i + 4).map(chay));
+const { ketQua, soCan } = await chayManh(dong, SO_TT, nha, lenhCon);
+const { lech, viDu, doiTap, tren20 } = bangSo(ketQua);
 
 console.log(`\n### Pha: ${ten}\n\n| Ô | Số |\n|---|---:|`);
 console.log(`| Căn trên danh sách bán không lọc | ${dong.length} |`);
+console.log(`| Căn từng tiến trình · tổng | ${soCan.join(" · ")} · ${soCan.reduce((x: number, y: number) => x + y, 0)} |`);
 console.log(`| Căn suy ra trên danh sách · đếm độc lập | ${coSuy.size} · ${kySuy.size}${lechDem.length ? ` (lệch: ${lechDem.slice(0, 10).join(", ")})` : " (không mã lệch)"} |`);
 console.log(`| Lượt tab có số > 20 (căn × chế độ) | ${tren20} |`);
 console.log(`| Căn lệch trước hàng · cùng tiêu chí / chỉ phường | ${lech.truoc.tieuChi} / ${lech.truoc.phuong} |`);
@@ -125,6 +152,42 @@ if (doiTap.length) console.log(`Tập đổi giữa lượt: ${doiTap.join(" · 
 const mu = phaiCo && (coSuy.size === 0 || lech.truoc.tieuChi + lech.truoc.phuong === 0);
 if (mu) console.error(`do-may-thu: ĐỎ — pha «${ten}» đo mù: ${coSuy.size} căn suy ra, ${lech.truoc.tieuChi + lech.truoc.phuong} căn lệch trước hàng (cần > 0)`);
 return mu || lech.sau.tieuChi + lech.sau.phuong > 0 || lechDem.length > 0;
+}
+// ĐO NHỎ (không phải lượt chấm): cùng một danh sách mẫu, 1 tiến trình rồi K tiến trình, hai lần mỗi loại; so từng căn.
+if (soSanh) {
+  const tai = () => loadavg()[0].toFixed(1);
+  if (loadavg()[0] >= 10) { console.error(`do-may-thu: tải ${tai()} ≥ 10, không đo`); process.exit(3); }
+  const ds = await docDanhSach();
+  // Mẫu: tối đa 1/4 là căn suy ra (chúng đứng cuối danh sách), phần còn lại lấy cách đều; giữ thứ tự danh sách.
+  const suy = ds.filter((d) => d.suy).slice(0, Math.floor(mau / 4));
+  const thuong = ds.filter((d) => !d.suy);
+  const can = Math.min(mau - suy.length, thuong.length);
+  const chon = new Set([...suy, ...Array.from({ length: can }, (_, i) => thuong[Math.floor(i * thuong.length / can)])]);
+  const dsMau = ds.filter((d) => chon.has(d));
+  console.log(`ĐO NHỎ, KHÔNG PHẢI LƯỢT CHẤM: ${dsMau.length}/${ds.length} căn, trong đó ${dsMau.filter((d) => d.suy).length} căn suy ra`);
+  const lan: { K: number; giay: number; ketQua: KetQua[]; cacPhan: KetQua[][] }[] = [];
+  for (const K of [1, soSanh, 1, soSanh]) {
+    const t0 = Date.now(), taiDau = tai();
+    const { ketQua, cacPhan, soCan } = await chayManh(dsMau, K, nha, lenhCon);
+    const giay = (Date.now() - t0) / 1000;
+    lan.push({ K, giay, ketQua, cacPhan });
+    const b = bangSo(ketQua);
+    console.log(`${K} tiến trình: ${giay.toFixed(1)} s · căn ${soCan.join("+")}=${ketQua.length} · tải ${taiDau}→${tai()} · lệch trước ${b.lech.truoc.tieuChi}/${b.lech.truoc.phuong} · lệch sau ${b.lech.sau.tieuChi}/${b.lech.sau.phuong} · đổi tập ${b.doiTap.length} · >20 ${b.tren20}`);
+  }
+  let hongNho = dsMau.length === 0;
+  for (const l of lan.slice(1)) {
+    const khac = khacNhau(lan[0].ketQua, l.ketQua);
+    if (khac.length) { hongNho = true; console.error(`do-may-thu: ĐỎ — ${l.K} tiến trình khác lượt đầu ở ${khac.length} căn`); }
+  }
+  // Chiều đỏ: bỏ một phần của lượt K tiến trình thì phép cộng phải ném.
+  let batDuoc = false;
+  try { gopPhan(dsMau, lan[1].cacPhan.slice(1)); } catch { batDuoc = true; }
+  console.log(`Chiều đỏ (bỏ một phần): ${batDuoc ? "phép cộng báo lỗi, đúng" : "KHÔNG báo lỗi"}`);
+  const tb = (K: number) => { const x = lan.filter((l) => l.K === K); return x.reduce((t, l) => t + l.giay, 0) / x.length; };
+  console.log(`Nhanh hơn: ${(tb(1) / tb(soSanh)).toFixed(2)} lần · ước một pha ${ds.length} căn bằng ${soSanh} tiến trình: ${Math.round(tb(soSanh) / dsMau.length * ds.length / 60)} phút`);
+  console.log(hongNho || !batDuoc ? "ĐO NHỎ: KHÔNG KHỚP" : "ĐO NHỎ: khớp từng căn");
+  rmSync(nha, { recursive: true, force: true });
+  process.exit(hongNho || !batDuoc ? 1 : 0);
 }
 // Pha 1: nhãn suy ra như bước chấm vừa ghi (kiểm ngược quyết bật hay tắt). Pha 2 (chỉ khi pha 1 không có nhãn nào): giả lập nhãn bật
 // trên DB thử — gắn nhãn cho mọi tin bán đạt ngưỡng — để đo đường có căn suy ra (GS 01/12: ghi cả hai trạng thái).
