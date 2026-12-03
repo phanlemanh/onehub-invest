@@ -12,14 +12,14 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.bdt_ham
-    expected: "exit 0; ca BDT-2: hệ OP1 ← dự án con cấy (toà H2): tin OP1 ghi «H2 tầng 12» gắn toà H2 của dự án con, gộp tin ra mức toà; tin của chính dự án con ra cùng kết quả như khi không có hệ; dự án con có parent_id trỏ cha được nhận mà không cần hằng; hằng và parent_id cùng trỏ một con thì con không vào hai lần. Chiều đỏ: bỏ dự án con khỏi danh bạ cha thì ca H2 đỏ với thông điệp «H2 ngoai-danh-ba»"
+    expected: "exit 0; ca BDT-2: hệ OP1 ← dự án con cấy (toà H2): tin OP1 ghi «H2 tầng 12» gắn toà H2 của dự án con, gộp tin ra mức toà; dự án con có parent_id trỏ cha được nhận mà không cần hằng; ca BDT-5: bài chỉ nêu dự án con ra lý do du-an-con, toà của dự án con vẫn gắn. Vế «tin của chính dự án con không đổi» và «con không vào hai lần» đo trên câu SQL thật ở E10. Chiều đỏ: bỏ dự án con khỏi danh bạ cha thì ca H2 đỏ với thông điệp «H2 ngoai-danh-ba»"
     paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
     cmd: config:executors.test.bdt_ham
-    expected: "exit 0; ca BDT-3 ma trận viết trước, đủ 9 phần tử, mỗi phần tử một assert: «75 m2», «75m2», «50tr/m2», «3 m3», «43m m2» không ra toà M2/M3; «toà M2», «M2-1508», «M2 tầng 12», «căn 1508 M2» ra toà M2. Chiều đỏ: bỏ luật chặn thì phần tử «75 m2» đỏ với thông điệp «75 m2 la don vi, khong phai toa»"
+    expected: "exit 0; ca BDT-3 ma trận viết trước, đủ 9 phần tử, mỗi phần tử một assert: «75 m2», «75m2», «50tr/m2», «3 m3», «43m m2» không ra toà M2/M3; «toà M2», «M2-1508», «M2 tầng 12», «căn 1508 M2» ra toà M2. Chiều đỏ: bỏ luật chặn thì từng phần tử âm đỏ với thông điệp «<phần tử> la don vi, khong phai toa»; riêng «75m2» còn một lớp chặn thứ hai (mẫu tên không dính số đứng trước) nên chỉ đỏ khi bỏ cả hai lớp"
     paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -50,14 +50,15 @@ evals:
     criterion: AC-7
     executor: script
     cmd: config:executors.script.bdt_ghi
-    expected: "exit 0; ca BDT-7 trên DB lượt: buocGhepToa lần một ghi phát biểu toà cho tin của cha trỏ toà của dự án con, rule_id ghep-toa-chu-model hoặc ghep-toa-cot; lần hai 0 dòng thêm, 0 dòng rút; gỡ con khỏi hệ rồi chạy lần ba rút đúng số dòng trỏ toà của con, các dòng khác giữ. Chiều đỏ: bỏ rút dòng khi gỡ hệ thì ca lần ba đỏ với thông điệp «dong cua du an con con song»"
+    long_running: 45
+    expected: "exit 0; ca BDT-7 trên DB lượt, đếm dòng ĐÃ GHI trong field_assertions từng hệ một (Smart City, OP1 ← Masteri Waterfront, Smart City ← Lumière Evergreen), chỉ mức toà, rule_id có sẵn; bước ghi bỏ dòng Smart City thì đỏ «thiếu dòng Smart City»; lần hai 0 dòng thêm, 0 dòng rút; gỡ con khỏi hệ rồi chạy lần ba rút đúng số dòng trỏ toà của con, các dòng khác giữ. Chiều đỏ: bỏ rút dòng khi gỡ hệ thì ca lần ba đỏ với thông điệp «dong cua du an con con song»"
     paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/tests/bi-danh-toa*.itest.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: script
     cmd: config:executors.script.bdt_ap
-    expected: "exit 0; hồ sơ ho-so-ap.md có đủ năm mục (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau); bản sao lưu gồm đủ bốn rule_id ghep-toa-cot, ghep-toa-cot-chuan, ghep-toa-chu-model, ghep-toa-model; diễn tập trên bản chép oneinvest_suite_bdtap: sao lưu → áp bằng buocGhepToa → do-that in số → lùi bằng sao-luu-lui --lui → tập (mã bài, trường, giá trị, rule_id, căn cứ) đang sống trùng bản sao lưu, chênh 0 dòng; in «dien-tap: ĐẠT». Chiều đỏ: xoá mục «Cách lùi» khỏi bản sao hồ sơ thì lệnh thoát 1 với thông điệp «thieu muc: cach lui»; cấy một dòng lạ vào bản chép sau lùi thì lệnh thoát 1 với thông điệp «lech tap sau lui: 1»"
+    expected: "exit 0; hồ sơ ho-so-ap.md đủ năm mục, thân có lệnh và số, đủ bốn rule_id; diễn tập LẤY lệnh từ hồ sơ và chạy ở ba cây (main trước gộp: sao lưu; main sau gộp: áp, kiểm sau; main sau hoàn lại: lùi) trên bản chép oneinvest_suite_bdtap; số chạy thử trong hồ sơ khớp số vừa đo (lệch ≤ 2%); sau áp «lech tap sau lui: N» với N > 0, sau lùi N = 0; in «dien-tap: ĐẠT». Chiều đỏ, ghim câu: mất mục «thieu muc: cach lui»; còn tiêu đề mất thân «muc rong: cach lui»; sửa một số «so chay thu lech: h2.gan»; tệp sao lưu không có «khong phai tap da khac»; dòng lạ sau lùi «lech tap sau lui: 1»; công cụ vắng ở main «Cannot find module»"
     long_running: 45
     paths: ["_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", "_acceptance/bi-danh-toa-con-thieu/ap-may-thu/**", "pipeline/lib/ghep-tin-danh-muc*.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -68,4 +69,12 @@ evals:
     long_running: 90
     paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs"]
     expected: "exit 0; nhánh đổi pipeline/lib/ghep-tin-danh-muc*.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0` — luật gắn mới không làm đỏ ca dữ liệu thật nào. Khai ở đây để có long_running 90 theo khuôn HT9 E3a (luật GS 26/11)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.bdt_ghi
+    long_running: 45
+    expected: "exit 0; trên DB lượt, câu SQL thật: (a) con khai trong hằng VÀ nằm dưới một phân khu của cha vào danh bạ đúng một lần, bỏ DISTINCT thì đỏ «con vào hai lần»; (b) kết quả từng bài của tin thuộc chính dự án con không đổi khi bật và tắt hệ, hệ chạm mọi dự án thì đỏ «tin dự án con đổi kết quả»; (c) bài chỉ nêu dự án con không có dòng và bài bình thường vẫn ghi, bỏ chặn thì cả lượt lùi với «subzone_node_id phải là id nút phân khu»"
+    paths: ["pipeline/lib/ghep-tin-danh-muc*.mjs", "pipeline/tests/bi-danh-toa*.itest.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

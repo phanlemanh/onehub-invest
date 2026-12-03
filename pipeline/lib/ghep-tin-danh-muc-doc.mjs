@@ -10,7 +10,7 @@ export const PROMPT_VERSION_DOC = "dg3-s03-v3";
 export const THU_TU_NGUON = Object.freeze(["A", "B", "C", "F", "D", "G"]);
 /** Lý do của tin chưa gắn, lấy lý do đứng trước khi các bài khác nhau. */
 const THU_TU_LY_DO = Object.freeze(["mo-ho", "ngoai-danh-ba", "chu-model-khac", "bai-nhieu-can", "chu-nhieu-toa", "chu-nhieu-vung", "model-nhieu-toa",
-  "model-nhieu-vung", "trich-khong-co-ten", "chi-luat", "nguon-tat", "khong-neu"]);
+  "model-nhieu-vung", "du-an-con", "trich-khong-co-ten", "chi-luat", "nguon-tat", "khong-neu"]);
 
 /**
  * Dự án mà luật gắn xét tin (DA75): hai khu của mẫu nhãn PL35 cộng Smart City. KHU_SLUG giữ hai khu vì mẫu nhãn cần đúng hai.
@@ -29,7 +29,8 @@ export const HE_DU_AN_CON = Object.freeze({
 
 /**
  * Danh bạ một dự án từ dòng đã đọc (hàm thuần). Nút có `parent_id` trong `conIds` là dự án con khai trong hệ: treo thẳng dưới dự án.
- * @param {string} id @param {{id: string, parent_id: string|null, name: string, aliases: string[]|null, nghi: boolean}[]} nut
+ * Dự án con không là đích mức vùng: trigger của `field_assertions` chỉ nhận nút phân khu, một dòng sai làm lùi cả lượt gắn.
+ * @param {string} id @param {{id: string, parent_id: string|null, name: string, aliases: string[]|null, nghi: boolean, node_type?: string}[]} nut
  * @param {{key: string, upi: string, vung: string, ten: string[]|null}[]} toa @param {Set<string>} [conIds]
  */
 export function danhBaDuAn(id, nut, toa, conIds = new Set()) {
@@ -37,7 +38,8 @@ export function danhBaDuAn(id, nut, toa, conIds = new Set()) {
   return dungDanhBa({
     toa: toa.map((b) => ({ key: b.key, upi: b.upi, vung_id: b.vung === id ? null : b.vung, ten: b.ten ?? [] })),
     // Nút đã nghỉ không còn nhận tên nhưng vẫn ở trong cây, để toà và vùng con dưới nó đi lên được nút giữ lại.
-    vung: nut.map((n) => ({ id: n.id, cha_id: cha(n), ten: n.nghi ? [] : [n.name, ...(n.aliases ?? [])].filter(Boolean) })),
+    vung: nut.map((n) => ({ id: n.id, cha_id: cha(n), ten: n.nghi ? [] : [n.name, ...(n.aliases ?? [])].filter(Boolean),
+      dich: !(n.node_type === "project" || conIds.has(n.id)) })),
   });
 }
 
@@ -51,10 +53,10 @@ async function docDanhBa(c, { duAnGan = DU_AN_GAN, heDuAn = HE_DU_AN_CON } = {})
     const conIds = new Set(con.map((r) => r.id));
     const { rows: nut } = await c.query(
       `WITH RECURSIVE con AS (
-         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, 1 AS sau FROM asset_nodes n WHERE n.parent_id = $1::bigint OR n.id = ANY ($2::bigint[])
+         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, n.node_type, 1 AS sau FROM asset_nodes n WHERE n.parent_id = $1::bigint OR n.id = ANY ($2::bigint[])
          UNION ALL
-         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, con.sau + 1 FROM asset_nodes n JOIN con ON n.parent_id = con.id WHERE con.sau < 16)
-       SELECT DISTINCT id::text, parent_id::text, name, aliases, COALESCE((meta ->> 'nghi')::boolean, false) AS nghi FROM con`, [id, [...conIds]]);
+         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, n.node_type, con.sau + 1 FROM asset_nodes n JOIN con ON n.parent_id = con.id WHERE con.sau < 16)
+       SELECT DISTINCT id::text, parent_id::text, name, aliases, node_type::text AS node_type, COALESCE((meta ->> 'nghi')::boolean, false) AS nghi FROM con`, [id, [...conIds]]);
     const { rows: toa } = await c.query(
       // Nút vùng hiệu lực của toà lấy từ v_toa_nut_vung (DA36): nhiều toà có cột gốc gắn thẳng vào dự án nhưng thật ra thuộc một phân khu, cụm.
       `SELECT b.building_key AS key, b.upi, v.region_node_id::text AS vung,

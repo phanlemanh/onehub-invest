@@ -91,3 +91,10 @@ Bảng phủ ca đếm trên DB máy thu ở design doc §2. Trục và ca:
   cần luật khác; gộp toà trùng S08↔S09 (Masteri Centre Point) là DA19.
 - Đưa Masteri Centre Point vào hệ GP: ngoài phạm vi, vì chạy khô làm 283 tin đang gắn phân khu rơi về chưa gắn.
 - Gắn trục, căn: ngoài phạm vi, vì là PL36 và GCH1 (GCH1 sau DA75, cùng tệp).
+
+## Notes
+
+- Giới hạn đã biết, giữ nguyên lời AC-3 (GS phán 03/12, Mạnh «DA75: viết lại» 04/12): chữ sau «/» không tính là tên toà, nên bài viết
+  «M1/M2» hay «toà H2/M2» có thể bị hiểu là chỉ nói một toà. Số tin dính chưa đếm.
+- Bài chỉ nêu tên dự án con, không nêu toà, ra lý do `du-an-con` và không gắn mức vùng: DB chỉ nhận nút phân khu ở mức vùng.
+- Thẻ chấm 30 tin của AC-4 và băm nằm ở máy thu; người chấm máy không thấy, cần chữ Mạnh ở cổng.

@@ -79,7 +79,7 @@ async function main() {
     }
 
     const doi = soSanh(theoTin, cu, tinTheoId);
-    const loi = [];
+    const loi = [], soDo = {};
     console.log(`do-that DA75 · ${vao.tin.length} tin căn hộ S03 · ${((Date.now() - t0) / 1000).toFixed(1)} giây`);
     for (const slug of DU_AN_GAN) {
       const id = idTheoSlug.get(slug);
@@ -88,7 +88,9 @@ async function main() {
       const truocToa = dem((o) => cu.get(o)?.muc === "toa"), sauToa = dem((o) => theoTin.get(o)?.status === "gan" && theoTin.get(o).muc === "toa");
       const truocVung = dem((o) => cu.get(o)?.muc === "vung"), sauVung = dem((o) => theoTin.get(o)?.status === "gan" && theoTin.get(o).muc === "vung");
       console.log(`${slug}: tin ${tin.length} · toà ${truocToa} → ${sauToa} · vùng ${truocVung} → ${sauVung}`);
+      soDo[`${slug}.toa`] = sauToa;
       if (slug === SLUG_SC) {
+        soDo[`${slug}.tin`] = tin.length;
         // Dự án 0 tin là không đo được, không phải đạt.
         const tiLe = tin.length ? sauToa / tin.length : 0;
         console.log(`Smart City tỉ lệ gắn toà: ${(tiLe * 100).toFixed(1)}% (cần ≥ ${NGUONG.sc_ti_le * 100}%)`);
@@ -135,6 +137,8 @@ async function main() {
     console.log(`roi toa: ${doi.roi_toa.length}${doi.roi_toa.length ? ` (${doi.roi_toa.slice(0, 10).map((x) => `${x.o}: ${x.ly_do}`).join("; ")})` : ""}`);
     console.log(`roi vung: ${doi.roi_vung.length}${doi.roi_vung.length ? ` (${doi.roi_vung.slice(0, 10).map((x) => `${x.o}: ${x.ly_do}`).join("; ")})` : ""}`);
     console.log(`moi gan toa: ${doi.moi_toa.length}`);
+    // Dòng máy đọc: diễn tập so từng số với bảng «Số chạy thử» của hồ sơ áp.
+    console.log(`so-do: ${JSON.stringify({ ...soDo, "h2.gan": ganH2, doi_toa: doi.doi_toa.length, roi_toa: doi.roi_toa.length, roi_vung: doi.roi_vung.length, moi_toa: doi.moi_toa.length })}`);
     if (doi.doi_toa.length) loi.push(`doi toa: ${doi.doi_toa.length}`);
     if (doi.roi_toa.length > NGUONG.roi_toa) loi.push(`roi toa: ${doi.roi_toa.length} > ${NGUONG.roi_toa}`);
     if (doi.roi_vung.length) loi.push(`roi vung: ${doi.roi_vung.length}`);

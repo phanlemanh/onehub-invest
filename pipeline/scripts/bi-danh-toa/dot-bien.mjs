@@ -7,19 +7,25 @@ import { pathToFileURL } from "node:url";
 
 const LIB = new URL("../../lib/", import.meta.url);
 
-/** @param {string} tep tên tệp trong pipeline/lib @param {[string, string][]} thay @returns {Promise<object>} mô-đun đã phá */
-export async function napDotBien(tep, thay) {
-  let s = readFileSync(new URL(tep, LIB), "utf8");
-  for (const [a, b] of thay) {
-    if (s.split(a).length !== 2) throw new Error(`khuôn đột biến không khớp đúng một chỗ ở ${tep}: ${a.slice(0, 60)}`);
-    s = s.replace(a, () => b);
-  }
-  s = s.replace(/from "(\.\.?\/[^"]+)"/g, (_, p) => `from "${new URL(p, new URL(tep, LIB)).href}"`);
+/**
+ * @param {string} tep tên tệp trong pipeline/lib @param {[string, string][]} thay
+ * @param {Record<string, [string, string][]>} [kem] mô-đun khác trong pipeline/lib cũng phá: bản phá trỏ nhau, mô-đun còn lại là bản thật
+ * @returns {Promise<object>} mô-đun đã phá
+ */
+export async function napDotBien(tep, thay, kem = {}) {
+  const pha = { ...kem, [tep]: thay };
   const dir = mkdtempSync(join(tmpdir(), "da75-dot-bien-"));
   try {
-    const f = join(dir, tep);
-    writeFileSync(f, s);
-    return await import(pathToFileURL(f).href);
+    for (const [t, ds] of Object.entries(pha)) {
+      let s = readFileSync(new URL(t, LIB), "utf8");
+      for (const [a, b] of ds) {
+        if (s.split(a).length !== 2) throw new Error(`khuôn đột biến không khớp đúng một chỗ ở ${t}: ${a.slice(0, 60)}`);
+        s = s.replace(a, () => b);
+      }
+      s = s.replace(/from "(\.\.?\/[^"]+)"/g, (goc, q) => (q.startsWith("./") && q.slice(2) in pha ? goc : `from "${new URL(q, new URL(t, LIB)).href}"`));
+      writeFileSync(join(dir, t), s);
+    }
+    return await import(pathToFileURL(join(dir, tep)).href);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

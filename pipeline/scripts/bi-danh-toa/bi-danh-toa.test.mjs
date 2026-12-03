@@ -2,9 +2,11 @@
 // AC-3 chặn đơn vị giống tên toà). Danh bạ dựng bằng chính `danhBaDuAn` mà bộ đọc DB dùng, từ dòng có khuôn của câu SQL.
 //   node --test pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { napDotBien } from "./dot-bien.mjs";
+import { DB_THU, MUC, docHoSo, lechSo, lenhDienTap, loiHoSo } from "./ho-so-ap.mjs";
 
 import { KHU_SLUG } from "../../lib/mau-hai-khu.mjs";
 import { xetBai, xetTin } from "../../lib/ghep-tin-danh-muc.mjs";
@@ -84,15 +86,10 @@ test("BDT-2: dự án con của hệ thành vùng con của dự án cha", () =>
   // Dự án con khai trong hằng mà danh bạ đang treo dưới nút khác (cha lệch): trong hệ vẫn treo thẳng dưới dự án cha.
   const lech = danhBaDuAn(OP1, [nut("11", OP1, "S1"), { ...nutMw, parent_id: "999" }], [toa("op1-s102", "11", "S1.02"), ...toaMw], new Set([MW]));
   assert.equal(lech.cha.get(MW), null, "dự án con của hằng phải treo thẳng dưới dự án cha dù parent_id trỏ nút khác");
-  // Tin của chính dự án con: danh bạ của nó không đổi vì hệ của dự án cha.
-  const rieng = danhBaDuAn(MW, [], toaMw);
-  const coHe = xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng], [OP1, dungOp1()]]));
-  const khongHe = xetTin(tin(MW, "p2"), doc, new Map([[MW, rieng], [OP1, dungOp1({ con: false })]]));
-  assert.deepEqual(coHe, khongHe, "tin của chính dự án con phải ra cùng kết quả khi có và khi không có hệ");
-  assert.deepEqual(coHe.gop, { status: "gan", muc: "toa", k: "mw-h2" });
+  // Vế «tin của chính dự án con không đổi kết quả» đo trên câu SQL thật ở tests/bi-danh-toa.itest.mjs (BDT-2 trên DB, t8).
 });
 
-test("BDT-2: đường thật HE_DU_AN_CON → docDauVao → tinhGan: hằng, parent_id, cả hai; con không vào hai lần; bỏ hệ thì đỏ", async () => {
+test("BDT-2: đường thật HE_DU_AN_CON → docDauVao → tinhGan: hằng, parent_id, cả hai; bỏ hệ thì đỏ", async () => {
   const cay = (cha) => clientGia({
     duAn: [{ id: OP1, slug: KHU_SLUG.op1 }, { id: MW, slug: HE_DU_AN_CON[KHU_SLUG.op1][0] }],
     nutCay: [nut("11", OP1, "S1"), { ...nutMw, parent_id: cha }],
@@ -106,8 +103,6 @@ test("BDT-2: đường thật HE_DU_AN_CON → docDauVao → tinhGan: hằng, pa
     const { vao, kq } = await chay(cha, opts);
     kiem(kq);
     const d = vao.danhBa.get(OP1);
-    assert.equal(d.mauVung.filter((v) => v.k === MW).length, 1, `${ten}: dự án con vào đúng một lần`);
-    assert.equal(d.mauToa.filter((b) => b.k === "mw-h2").length, 1, `${ten}: toà H2 vào đúng một lần`);
     assert.equal(d.cha.get(MW), null, `${ten}: dự án con treo thẳng dưới dự án cha`);
   }
   const { kq } = await chay(null, { heDuAn: {} });
@@ -130,9 +125,57 @@ test("BDT-3: tên giống đơn vị diện tích, thể tích không tính là 
     else assert.notEqual(kq.muc, "toa", `${chu} la don vi, khong phai toa`);
   };
   for (const dong of MA_TRAN) kiem(xetBai, dungOp1(), dong);
-  // Chiều đỏ: chính mã luật, bỏ phần chặn đơn vị → «75 m2» ra toà M2.
-  const pha = await napDotBien("ghep-tin-danh-muc.mjs", [["export const boDonVi = (s) => s.replace(DON_VI, (m) => m.replace(/M[23]$/, \" \"));", "export const boDonVi = (s) => s;"]]);
-  const dPha = pha.dungDanhBa({ toa: toaMw.map((b) => ({ key: b.key, upi: b.upi, vung_id: null, ten: b.ten })), vung: [] });
-  kiem(pha.xetBai, dPha, ["toà M2", "M2", true]);
-  assert.throws(() => kiem(pha.xetBai, dPha, MA_TRAN[0]), /75 m2 la don vi, khong phai toa/);
+  // Chiều đỏ, từng phần tử âm: chính mã luật bỏ phần chặn đơn vị. «75m2» viết liền còn một lớp chặn thứ hai (mẫu tên đòi không dính
+  // chữ, số đứng trước), nên chỉ đỏ khi bỏ cả hai lớp; nó không đo riêng luật chặn đơn vị.
+  const BO_DON_VI = ["export const boDonVi = (s) => s.replace(DON_VI, (m) => m.replace(/M[23]$/, \" \"));", "export const boDonVi = (s) => s;"];
+  const BO_DINH = ["return new RegExp(`(?<![A-Z0-9.])${dau", "return new RegExp(`${dau"];
+  const dPhaCua = (m) => m.dungDanhBa({ toa: toaMw.map((b) => ({ key: b.key, upi: b.upi, vung_id: null, ten: b.ten })), vung: [] });
+  const motLop = await napDotBien("ghep-tin-danh-muc.mjs", [BO_DON_VI]);
+  const haiLop = await napDotBien("ghep-tin-danh-muc.mjs", [BO_DON_VI, BO_DINH]);
+  kiem(motLop.xetBai, dPhaCua(motLop), ["toà M2", "M2", true]);
+  const HAI_LOP = new Set(["75m2"]);
+  const am = MA_TRAN.filter(([, , laToa]) => !laToa);
+  assert.equal(am.length, 5);
+  for (const dong of am) {
+    const m = HAI_LOP.has(dong[0]) ? haiLop : motLop;
+    assert.throws(() => kiem(m.xetBai, dPhaCua(m), dong), new RegExp(`${dong[0].replace("/", "\\/")} la don vi, khong phai toa`), `phần tử «${dong[0]}» không đỏ được`);
+  }
+  for (const x of HAI_LOP) kiem(motLop.xetBai, dPhaCua(motLop), [x, "M2", false]);
+});
+
+test("BDT-5: dự án con ở trong cây nhưng không là đích mức vùng", async () => {
+  // Bài chỉ nêu tên dự án con: DB chỉ nhận nút phân khu, nên ghi nút dự án làm hỏng cả lượt (t1, t5).
+  const doc = { v: "Masteri Waterfront", cc: "chu_bai", trich_ok: true, trich: "Masteri Waterfront" };
+  const BAI = [
+    ["ô tên toà", { cot: ["Masteri Waterfront"], chu: "Bán căn đẹp", banDoc: null }],
+    ["chữ và model", { cot: [], chu: "Bán căn Masteri Waterfront", banDoc: { label_id: "1", subzone: doc } }],
+  ];
+  const kiem = (kq) => assert.equal(kq.ly_do, "du-an-con", `bai chi neu du an con ra ${kq.muc ?? kq.ly_do}`);
+  for (const [cach, d] of [["hằng", dungOp1()], ["parent_id", danhBaDuAn(OP1, [nut("11", OP1, "S1"), { ...nutMw, parent_id: OP1, node_type: "project" }], toaMw)]]) {
+    for (const [ten, b] of BAI) kiem(xetBai(b, d), `${cach} · ${ten}`);
+    // Toà dưới dự án con vẫn gắn, và đi lên được dự án con.
+    assert.equal(xetBai({ cot: ["H2"], chu: "Bán căn", banDoc: null }, d).k, "mw-h2", `${cach}: toà của dự án con phải gắn`);
+    assert.equal(d.vungCuaToa.get("mw-h2"), MW, `${cach}: toà đi lên dự án con`);
+    // Phân khu thật vẫn là đích.
+    if (d.cha.has("11")) assert.equal(xetBai({ cot: ["S1"], chu: "Bán căn", banDoc: null }, d).k, "11", `${cach}: phân khu vẫn gắn`);
+  }
+});
+
+test("BDT-8: đọc hồ sơ áp — mục rỗng, số sửa, lệnh còn trỏ máy thu đều đỏ đúng câu", () => {
+  const md = readFileSync(new URL("../../../_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", import.meta.url), "utf8");
+  assert.equal(loiHoSo(md), null);
+  for (const [k, ten] of Object.entries(MUC)) {
+    assert.equal(loiHoSo(md.replace(`## ${ten}\n`, "")), `thieu muc: ${k}`);
+    const i = md.indexOf(`\n## ${ten}\n`) + `\n## ${ten}\n`.length, j = md.indexOf("\n## ", i);
+    assert.match(String(loiHoSo(md.slice(0, i) + (j < 0 ? "" : md.slice(j)))), new RegExp(`^muc rong: ${k}`), `mất thân mục ${k}`);
+  }
+  const so = docHoSo(md)["so chay thu"].so;
+  assert.deepEqual(lechSo(so, so), []);
+  for (const k of Object.keys(so)) assert.equal(lechSo({ ...so, [k]: so[k] + 50 }, so).length, 1, `sửa ${k} phải đỏ`);
+  assert.equal(lechSo({ ...so, la: 1 }, so).length, 1, "khoá thừa phải đỏ");
+  const o = { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json" };
+  for (const l of Object.values(docHoSo(md)).flatMap((m) => m.lenh)) assert.ok(!/~\/|5433\/oneinvest(?!_suite_)/.test(lenhDienTap(l, o)));
+  assert.throws(() => lenhDienTap("cd ~/dev/onehub-invest && node x.mjs", o), /phải khai rõ DATABASE_URL/);
+  assert.throws(() => lenhDienTap(`cd ~/dev/onehub-invest && DATABASE_URL=${DB_THU} node x.mjs ${DB_THU}`, o), /còn trỏ máy thu/);
+  assert.throws(() => lenhDienTap(docHoSo(md)["cach lui"].lenh[1], { ...o, db: "oneinvest" }), /oneinvest_suite_/);
 });
