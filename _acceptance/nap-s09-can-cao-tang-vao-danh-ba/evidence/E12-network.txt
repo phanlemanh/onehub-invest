@@ -1,0 +1,1 @@
+driver: scripts/ui-capture.sh (playwright-cli) - khong doc duoc network/console; networkObserved = n-a (driver). Dev :3467 (next dev --webpack, DB oneinvest_s09canui): GET/POST /login, GET /ops/review cac lan 200/303, khong 5xx.
