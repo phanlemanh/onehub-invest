@@ -1,0 +1,85 @@
+// pl38-gieo.mjs — mồi chung của bài kiểm PL38 (s06-duoi-toi-invest-trong-nhip). Số điện thoại, tên đường, tên nguồn đều bịa.
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+import pg from "pg";
+
+export const PIPE = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const TRONG_CUM = !!process.env.DB_THU_CONTAINER && !!process.env.DATABASE_URL;
+export const TEN_NGUON_GIA = "Nguonthugia";
+const SNAP = "pl38-snap";
+
+export async function moClient() {
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  return c;
+}
+
+/** Nền của cụm dùng một lần: thị trường, một phường, sổ nguồn giả, cổng cắt chuyển. */
+export async function gieoNen(c) {
+  assert.ok(TRONG_CUM, "chỉ chạy dưới db/db-thu.sh … --chay-trong (bài kiểm xoá bảng)");
+  await c.query("TRUNCATE stg_chotot_ads, field_assertions, sale_offer_records CASCADE");
+  await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-hcmc', 'market', 'TP. Hồ Chí Minh', 'vn') ON CONFLICT (id) DO NOTHING`);
+  await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code, meta)
+    VALUES ('vn-hcmc-phuong-thu', 'vn-hcmc', 'submarket', 'Phường Thử', 'vn', '{"source":"osm-phuong"}') ON CONFLICT (id) DO NOTHING`);
+  await c.query(`INSERT INTO source_registry (code, real_name, label_vi) VALUES ('S99', $1, 'thử')
+    ON CONFLICT (code) DO UPDATE SET real_name = EXCLUDED.real_name`, [TEN_NGUON_GIA]);
+  await c.query(`INSERT INTO ops_audit (actor, action, detail) VALUES ('test:pl38', 'phat-bieu:cat-chuyen', '{}')`);
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'hcmc', 'chotot',
+    '{"coverage":{"notes":["thu-duoi 1000/u"]}}') ON CONFLICT (snapshot_id) DO NOTHING`, [SNAP]);
+}
+
+/** Một tin thô S06. */
+export async function tin(c, id, o = {}) {
+  const { loai = "u", gia = 8_000_000, m2 = 40, phuong = "Phường Thử", vung = "vn-hcmc", tk = `tk${id}`, so = null, an = false,
+    duong, payload = {}, luc = "2026-12-01T00:00:00Z" } = o;
+  const p = { ...(tk === null ? {} : { account_id: tk }), ...(an ? { phone_hidden: true } : {}),
+    ...(duong === undefined ? {} : { street_name: duong }), ...payload };
+  await c.query(`INSERT INTO stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, subject, price, size_m2, rooms,
+      area_name, ward_name_v3, seller, payload, snapshot_id, list_time)
+    VALUES ($1, 13000, $2, 1010, $3, 'Tin thử', $4, $5, 2, 'Quận Thử', $6, $7, $8, $9, $10)
+    ON CONFLICT (list_id) DO UPDATE SET price = EXCLUDED.price, seller = EXCLUDED.seller, payload = EXCLUDED.payload`,
+  [id, vung, loai, gia, m2, phuong, JSON.stringify({ full_name: "Người Thử", ...(so ? { phone: so } : {}) }), JSON.stringify(p), SNAP, luc]);
+}
+
+const COT_GIO = /^(created_at|updated_at|resolved_at)$/;
+/** Ảnh hai bảng: mọi cột của tin trừ cột giờ ghi; mọi phát biểu sống trừ id và giờ ghi. Trả { tin, phatBieu, soCot }. */
+export async function chup(c) {
+  const r = (await c.query("SELECT offer_id, to_jsonb(r) j FROM sale_offer_records r ORDER BY offer_id")).rows;
+  const tinMap = Object.fromEntries(r.map(({ offer_id, j }) => [offer_id,
+    Object.fromEntries(Object.entries(j).filter(([k]) => !COT_GIO.test(k)))]));
+  const phatBieu = (await c.query(`SELECT subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at
+      FROM field_assertions WHERE retracted_at IS NULL ORDER BY subject_key, field, method, value, rule_id`)).rows;
+  return { tin: tinMap, phatBieu, soCot: r.length ? Object.keys(tinMap[r[0].offer_id]).length : 0 };
+}
+
+let dem = 0;
+/** Nạp bản sao đột biến của một tệp pipeline, xoá tệp ngay sau khi nạp. `thay`: các cặp [cũ, mới]. */
+export async function banSao(tuongDoi, thay) {
+  const tep = join(PIPE, tuongDoi);
+  let ma = readFileSync(tep, "utf8");
+  for (const [cu, moi] of thay) {
+    assert.ok(ma.includes(cu), `đột biến không khớp mã nguồn: «${cu}»`);
+    ma = ma.replace(cu, () => moi);
+  }
+  const sao = tep.replace(/\.mjs$/, `.dotbien-${process.pid}-${++dem}.mjs`);
+  writeFileSync(sao, ma);
+  try {
+    return await import(pathToFileURL(sao).href);
+  } finally {
+    unlinkSync(sao);
+  }
+}
+
+/** Chạy `fn` với console.log tắt, trả { kq, log }. */
+export async function im(fn) {
+  const log = [];
+  const goc = console.log;
+  console.log = (...a) => log.push(a.join(" "));
+  try {
+    return { kq: await fn(), log };
+  } finally {
+    console.log = goc;
+  }
+}
