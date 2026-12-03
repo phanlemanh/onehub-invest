@@ -28,8 +28,7 @@ Bốn chỗ trong `runTransformZalo` cần thấy mọi bài, không chỉ bài 
 
 Bộ đọc không đổi nên không sinh kết quả khác lượt đầy đủ. Cái tiết kiệm là phần ghi.
 
-**Chưa biết:** 181 giây chia thế nào giữa đọc, gom và ghi. Đo trước khi chốt (mục 6). Nếu phần đọc và gom đã trên 2 phút thì hướng này
-không đủ nhanh; khi đó báo lại và dừng ở Cổng Phạm vi.
+Mốc tự đặt trước khi đo: phần đọc và gom trên 2 phút thì hướng này không đủ nhanh. Đo ra 91–102 giây (mục 6): đạt.
 
 Lối không chọn: chỉ xử lý bài mới cùng cụm liên quan. Nhanh hơn, nhưng phải viết lại bốn chỗ ở mục 2, dễ ẩn nhầm tin.
 
@@ -57,10 +56,28 @@ Số đếm và cột «ai đọc phía sau»: phiếu cơ hội, mục «Bảng
 | lô chạy khi lượt đầy đủ đang chạy | lô bỏ lượt |
 | không có bài mới | thoát ngay, không mở giao dịch ghi |
 
-## 6. Đo trước khi chốt
+## 6. Số đo (03/12, 14:30–14:36Z)
 
-Một lượt `runTransformZalo` trong giao dịch READ ONLY, câu ghi được thay bằng câu trả rỗng; ghi giờ từng bước. Chạy sau khi U1 nhả s4
-(GS cho phép, khoảng 23:53Z).
+Bản chép `oneinvest_suite_tt3`, trong `BEGIN … ROLLBACK`, script `probes/do-transform.mjs` ở commit 3b464d40b, dưới khoá s4 của lượt TT3
+(khoá mang slug cũ `ngan-bai-da-gop`; GS bảo giữ nguyên). Tải máy 6,3–6,4. Dữ liệu: 321.833 bài, 10.451 tin. Hai lượt, giây:
+
+| Phần | Lượt 1 | Lượt 2 |
+|---|---|---|
+| Tính trong bộ nhớ (đọc chữ bài, gom) | 97,6 | 88,5 |
+| Đọc DB | 4,3 | 2,9 |
+| Phân xử (`resolve_offer_fields`) | 26,5 | 26,7 |
+| Ghi phát biểu | 20,0 | 19,2 |
+| Ghi tin (10.451 câu) | 5,4 | 4,9 |
+| Cho nghỉ và ghi khác | 0,3 | 0,2 |
+| **Tổng** | **154,2** | **142,4** |
+
+- Chỗ tốn nhất là tính trong bộ nhớ, hơn 60%. Phần ghi và phân xử chừng 51–52 giây.
+- Bản chép không có bài mới so với lượt cuối, nên hầu hết câu ghi không đổi dòng nào mà vẫn tốn chừng đó.
+- SUY, chưa đo: chỉ ghi phần đổi bỏ được gần hết 51–52 giây, còn 91–102 giây một lô. Dưới mốc 2 phút ở mục 3, nên hướng này giữ.
+- SUY, chưa đo: lịch 3 phút, lô 100 giây thì bài chờ nhiều nhất chừng 5 phút. Máy bận thì lâu hơn: trên máy thu cả bước transform là
+  181 giây (trung vị) và 280 giây (p90).
+- Nhớ lại kết quả đọc của bài cũ có thể cắt tiếp phần 88–98 giây. Chưa đo, để ngoài phạm vi trừ khi AC-8 đỏ.
+- Không đo: COMMIT thật, gắn toà, gắn căn. Chỉ hai lượt, chưa đủ để nói p90.
 
 ## 7. Chưa tính tới
 

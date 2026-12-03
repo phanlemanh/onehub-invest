@@ -15,7 +15,7 @@ approved_at:
 
 ## Context
 
-Hàng TT3 (đợt tin-tuc-thoi-2411, mốc MSV2, hạn 07/12), chỉ S03 (GS phán 03/12). BẢN NHÁP: số ở AC-8 và AC-9 chờ phép đo ở design §6.
+Hàng TT3 (đợt tin-tuc-thoi-2411, mốc MSV2, hạn 07/12), chỉ S03 (GS phán 03/12). Đo 03/12 trên bản chép (design §6): một lượt đầy đủ 142–154 giây, trong đó tính trong bộ nhớ 88–98 giây, ghi và phân xử 51–52 giây.
 Nền 02/12 (ước): vào bảng nạp → thành tin p50 19 phút, p90 32 phút.
 
 ## Criteria
@@ -34,7 +34,7 @@ Nền 02/12 (ước): vào bảng nạp → thành tin p50 19 phút, p90 32 phú
 - AC-6 (một người ghi): Given lượt đầy đủ đang giữ khoá, When chạy lô, Then lô thoát 0, in một dòng «bỏ lượt», không ghi dòng nào; và
   ngược lại; hai lô cùng lúc thì một lô bỏ lượt.
 - AC-7 (không có bài mới): Given không bài nào mới từ lượt trước, When chạy lô, Then thoát 0 trong 5 giây, không mở giao dịch ghi.
-- AC-8 (đủ nhanh): Given DB máy thu, When chạy lô với bài mới, Then thời gian một lô p90 ≤ [chờ đo] giây qua 10 lượt.
+- AC-8 (đủ nhanh): Given bản chép DB máy thu, When chạy lô với bài mới, Then thời gian một lô p90 ≤ 180 giây qua 10 lượt trên bản chép. [đề xuất: suy 91–102 giây, cộng dư cho máy bận]
 - AC-9 (thước): Given DB máy thu, When chạy `scripts/do-nap-thanh-tin.mjs` (chỉ đọc), Then in theo ngày số bài, p50 và p90 của «vào bảng nạp → có
   trong `sale_offers`» cho S03; không bài thì nói «không có số», không in 0; đầu ra chỉ mang mã nguồn và số.
 - AC-10 (không đổi phần của bên khác): Given nhánh, When so với main, Then `matchPhuong` cho cùng kết quả trên 5.000 bài thật; `write-offers`,
