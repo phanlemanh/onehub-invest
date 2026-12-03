@@ -1,0 +1,32 @@
+# Tờ áp — PL38 (lượt nhỏ S06)
+
+Áp sau khi PR gộp, từ `main`. Không migration, không cloud, không plist. Gộp mà chưa có dòng gọi thì máy thu không đổi gì.
+
+## Lệnh áp
+
+1. `git -C ~/dev/onehub-invest pull --ff-only origin main` (điều phối làn merge).
+2. Chạy tay một lượt, ngoài giờ lượt 05:30 và 14:00 (`pgrep -f 'chotot-daily.sh'` rỗng):
+   `node ~/dev/onehub-invest/pipeline/transform-chotot.mjs --phan-moi`. Ghi giờ bắt đầu: đó là mốc áp.
+3. LL giao làn thu thêm một dòng ở cuối `scripts/thu-duoi-s06.sh`, trước `exit "$RC"`, gọi lệnh ở bước 2; lệnh hỏng thì giữ mã
+   thoát cũ khác 0, không thì đặt `RC=1`.
+
+## Số chạy thử
+
+Chưa đo. Điền từ E8 trên bản chép M5: số tin chờ, số lượt, giây mỗi lượt. Số nền máy thu 02/12 23:02Z: 859 tin chờ (trần một lượt 2.000).
+Ngưỡng dừng ở bước 2: lượt quá 60 giây (lệnh tự dừng, không ghi dòng nào), hay số tin ghi lệch số chờ đọc ngay trước quá 5 %.
+
+## Sao lưu trước
+
+`docker exec -i -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest -t sale_offer_records -t field_assertions -Fc`
+ghi vào `~/backup/pl38-truoc-ap.dump` trước bước 2. Số người bán của tin cũ cùng tài khoản có thể đổi, nên sao lưu cả hai bảng.
+
+## Cách lùi
+
+- Bỏ dòng gọi ở `thu-duoi-s06.sh` (làn thu): tin lại chờ lượt 05:30 và 14:00 như trước.
+- Tin lượt nhỏ đã ghi để nguyên: lượt đầy đủ kế ghi đè đúng giá trị của nó.
+
+## Lệnh kiểm sau
+
+Ngoài một giờ sau lượt đầy đủ, khi có ít nhất 20 tin đuôi thu sau mốc áp:
+`node ~/dev/onehub-invest/pipeline/scripts/do-s06-cho-thanh-tin.mjs --tu <mốc áp>` — thoát 0: tin kẹt 0, p90 ≤ 10′; thoát 3: chưa đủ mẫu,
+đo lại sau, không coi là đạt. Lệch thì bỏ dòng gọi, báo GS, không tự sửa cho khớp.
