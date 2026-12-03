@@ -12,8 +12,13 @@
 // một lần (không gọi lại tài khoản đã có số); không lấy mẫu mặc định (72/72
 // đã đo «một tài khoản một số» 100%).
 //
-// Dùng: node thu-so-s06.mjs --phase 1 [--threads 2] [--minutes 30] [--mau N] [--limit N]
-// Dừng an toàn: 5 lỗi chặn liên tiếp (captcha/403/429/nút không ra số) → thoát 2.
+// Dùng (claudedp-0312-19): lượt thật CHỈ qua wrapper ../scripts/thu-so-s06-run.sh — wrapper đặt dấu
+//   S06_TU_WRAPPER=1; gọi thẳng node với --minutes > 0 mà thiếu dấu → thoát 1, không mở trình duyệt.
+//     node thu-so-s06.mjs --minutes 0                       đo số việc rồi thoát (không cần wrapper)
+//     bash scripts/thu-so-s06-run.sh [--tran-tin N] [--nguong-captcha K]
+// Dừng an toàn: lỗi chặn liên tiếp (captcha/nút không ra số/lỗi trang/timeout) đạt ngưỡng
+// S06_NGUONG_CAPTCHA — mặc định 2, tối đa 2 (hạ từ 5, claudedp-0312-19) → thoát 2; 403/429
+// dừng ngay từ lần đầu.
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { existsSync, realpathSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
@@ -74,7 +79,7 @@ export function chuanHoa84(raw) {
 const jitter = () => 8000 + Math.floor(Math.random() * 7000); // nghỉ 8–15s (Mạnh duyệt 0211-16, thay 3–8s)
 
 /** 0311-3 MỞ LẠI (1): 403/429 dừng CẢ LƯỢT NGAY từ lần đầu (Mạnh chốt) —
- * captcha/khong-ra-so/timeout giữ luật 5 lần liền. Export cho test. */
+ * captcha/khong-ra-so/timeout đếm liên tiếp, dừng khi đạt ngưỡng S06_NGUONG_CAPTCHA (mặc định 2 — 0312-19). Export cho test. */
 export const canDungNgay = (status) => /^chan-4(03|29)/.test(String(status));
 
 /** 0311-3 MỞ LẠI vòng 3 (d): dòng lệnh tiến trình có chứa đúng đường profileDir
@@ -136,6 +141,24 @@ export const tuoiTinToiDa = (env = process.env) => {
   const n = Number(env.S06_TIN_TRONG_NGAY ?? 0);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 };
+
+/** 0312-19: ngưỡng «lỗi chặn liên tiếp» của lượt (captcha, không ra số, lỗi trang, timeout).
+ *  Mặc định 2 — hạ từ 5 sau lượt 03/12 11:30 (3 captcha/27 tin, hai cái liền, ngưỡng 5 không dừng).
+ *  env S06_NGUONG_CAPTCHA do wrapper truyền theo --nguong-captcha; ngoài 1..2 → ném, lượt không chạy. */
+export const NGUONG_CAPTCHA_MAC_DINH = 2;
+export function nguongCaptcha(env = process.env) {
+  const v = String(env.S06_NGUONG_CAPTCHA ?? "").trim();
+  if (v === "") return NGUONG_CAPTCHA_MAC_DINH;
+  if (v !== "1" && v !== "2") throw new Error(`S06_NGUONG_CAPTCHA ngoài khoảng cho phép (1..2): '${v}'`);
+  return Number(v);
+}
+
+/** 0312-19: một bước đếm lỗi chặn liên tiếp — trạng thái thuộc họ chặn thì cộng, không thì về 0;
+ *  đạt ngưỡng thì dừng lượt. Thuần; main dùng hàm này. Export cho test. */
+export function buocChanLienTiep(trangThai, hienTai = 0, nguong = NGUONG_CAPTCHA_MAC_DINH) {
+  const dem = /^(chan|khong-ra-so|loi-trang|timeout)/.test(String(trangThai ?? "")) ? hienTai + 1 : 0;
+  return { dem, dung: dem >= nguong };
+}
 
 /** Truy vấn việc của pha 1; có lọc tuổi thì thêm HAVING theo tin mới nhất của tài khoản
  * (sau GROUP BY, trước ORDER BY). Tham số đi qua $1 — không nối chuỗi. Export cho test. */
@@ -322,6 +345,15 @@ async function laySoTrang(page, viec) {
 }
 
 async function main() {
+  // 0312-19: lượt thu thật CHỈ đi qua wrapper scripts/thu-so-s06-run.sh — dấu S06_TU_WRAPPER=1 do
+  // wrapper đặt; thiếu → từ chối TRƯỚC khi nối DB hay mở trình duyệt (không có đường vòng qua
+  // wrapper). --minutes 0 (đo số việc, không trình duyệt) không cần dấu.
+  if (MINUTES > 0 && process.env.S06_TU_WRAPPER !== "1") {
+    console.error("❌ lượt thu thật chỉ chạy qua wrapper scripts/thu-so-s06-run.sh (thiếu S06_TU_WRAPPER=1) — không mở trình duyệt, không gọi nguồn");
+    process.exit(1);
+  }
+  // 0312-19: ngưỡng lỗi chặn liên tiếp — ngoài khoảng thì ném (main.catch → thoát 1), lượt không chạy
+  const NGUONG = nguongCaptcha();
   if (!WEB_BASE) {
     // tầng A — chỉ thoát khi CHẠY chính, không khi test import module
     console.error("thiếu env S06_WEB_BASE (tầng A — đặt trong .env local, không lên kho)");
@@ -527,7 +559,7 @@ async function main() {
 
   async function motLuong(idx) {
     const tab = tabs[idx % tabs.length];
-    while (iViec < viec.length && Date.now() < deadline && chanLienTiep < 5 && !dungNgay403429) {
+    while (iViec < viec.length && Date.now() < deadline && chanLienTiep < NGUONG && !dungNgay403429) {
       const v = viec[iViec++];
       const tBat = Date.now();
       let kq;
@@ -542,8 +574,10 @@ async function main() {
       if (process.env.S06_DEBUG) console.log(`[dbg] tin ${v.list_id} → ${kq.status}${kq.phone ? " (có số)" : ""} · ${ms}ms`);
       // 0211-9 (1): loi-trang/timeout cũng là dấu hiệu đường chết — đếm chung,
       // 5 lần LIỀN dừng lượt (trước đây 125 loi-trang liền không dừng được)
-      if (/^(chan|khong-ra-so|loi-trang|timeout)/.test(kq.status)) chanLienTiep++;
-      else chanLienTiep = 0;
+      const buoc = buocChanLienTiep(kq.status, chanLienTiep, NGUONG);
+      chanLienTiep = buoc.dem;
+      // 0312-19: đúng một dòng máy đọc được — wrapper dò cụm «DUNG_CAPTCHA» ở cuối dòng để ghi dấu dừng ngày
+      if (buoc.dung) console.log(`DỪNG — lỗi chặn liên tiếp đạt ngưỡng ${NGUONG} (${kq.status}) · S06_DUNG_CAPTCHA=${NGUONG}`);
       // 0311-3 MỞ LẠI (1): 403/429 → dừng CẢ LƯỢT NGAY từ lần đầu (Mạnh chốt)
       if (canDungNgay(kq.status)) {
         dungNgay403429 = true;
@@ -645,7 +679,7 @@ async function main() {
     const st = Object.values(state.da_thu).filter((x) => x.phone).length;
     console.log(`[đối chiếu] state ${st} số · stg ${stg} số · lệch ${st - stg}${st !== stg ? " — CHẠY: node bu-seller-v5.mjs" : ""}`);
   } catch (e) { console.log('[đối chiếu] lỗi:', e.message); }
-  process.exit(chanLienTiep >= 5 || dungNgay403429 ? 2 : 0); // 0311-3 MỞ LẠI (1): 403/429 cũng thoát 2
+  process.exit(chanLienTiep >= NGUONG || dungNgay403429 ? 2 : 0); // 0311-3 MỞ LẠI (1): 403/429 cũng thoát 2
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,6 +1,8 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { canDungNgay, chonBinary, chonTinChuaHetHan, duongProfile, laChromeBoThuCuaLenh, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } from "../thu-so-s06.mjs";
+import { buocChanLienTiep, canDungNgay, chonBinary, chonTinChuaHetHan, duongProfile, laChromeBoThuCuaLenh, nguongCaptcha, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } from "../thu-so-s06.mjs";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 // 0311-3 MỞ LẠI (1): 403/429 dừng cả lượt NGAY từ lần đầu — Mạnh chốt; nhãn
 // chan-429 kèm Retry-After (-ra-Ns) vẫn phải bắt được.
@@ -159,4 +161,136 @@ test("0112-7 MỞ LẠI tĩnh: sau khi nối/spawn phải so trình đang nghe c
   assert.doesNotMatch(nhanhLech, /browser\.close|browser\.contexts|\.kill\(/, "nhánh dừng không đóng, không tắt trình đang nghe — instance không phải của bộ thu phải còn nguyên");
   assert.match(nhanhLech, /if \(chromeProc\) await tatChrome\(\)/, "chỉ tắt Chrome mà CHÍNH lượt này đã tự mở");
   assert.match(ma, /trình duyệt: /, "khớp thì in một dòng nói rõ đang chạy trình nào");
+});
+
+// ─── 0312-19 (B) + 0312-21: ngưỡng lỗi chặn liên tiếp 5 → 2; lượt thu thật chỉ đi qua wrapper ───
+// Sau lượt 03/12 11:30: 27 tin, 3 captcha (hai cái liền), ngưỡng 5 không dừng — LL phải dừng tay.
+
+// bản đột biến ở thư mục TẠM; import tương đối và gói của script đổi thành URL tuyệt đối của bản thật
+async function banChep0319(doi, chay) {
+  const { writeFileSync, mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const goc = readFileSync(MA_NGUON, "utf8");
+  let moi = goc;
+  for (const [tim, thay] of doi) {
+    assert.ok(moi.includes(tim), `mốc đột biến phải còn trong mã: ${tim.slice(0, 50)}`);
+    moi = moi.replace(tim, thay);
+  }
+  assert.notEqual(moi, goc, "bản chép không đổi được");
+  const tam = mkdtempSync(join(tmpdir(), "s06-ban-"));
+  try {
+    const ban = join(tam, "thu-so-s06.ban.mjs");
+    writeFileSync(
+      ban,
+      moi
+        .replace('"./import-chotot.mjs"', JSON.stringify(pathToFileURL(join(dirname(MA_NGUON.pathname), "import-chotot.mjs")).href))
+        .replace('from "pg"', `from ${JSON.stringify(import.meta.resolve("pg"))}`),
+    );
+    return await chay(await import(ban), ban);
+  } finally {
+    rmSync(tam, { recursive: true, force: true });
+  }
+}
+
+test("0312-19 nguongCaptcha: vắng → 2 (hạ từ 5); chỉ nhận 1 hoặc 2; ngoài khoảng → ném", () => {
+  assert.equal(nguongCaptcha({}), 2, "mặc định 2");
+  assert.equal(nguongCaptcha({ S06_NGUONG_CAPTCHA: "" }), 2, "rỗng = vắng");
+  assert.equal(nguongCaptcha({ S06_NGUONG_CAPTCHA: " 2 " }), 2);
+  assert.equal(nguongCaptcha({ S06_NGUONG_CAPTCHA: "1" }), 1, "lượt 25 tin dừng ở 1 captcha (0312-21)");
+  for (const v of ["3", "5", "0", "-1", "2.5", "abc"]) {
+    assert.throws(() => nguongCaptcha({ S06_NGUONG_CAPTCHA: v }), /ngoài khoảng cho phép \(1\.\.2\)/, `giá trị '${v}'`);
+  }
+});
+
+test("0312-19 nguongCaptcha-đỏ: bản nhận mọi số → 5 vẫn được nhận", async () => {
+  await banChep0319([['if (v !== "1" && v !== "2") throw', "if (false) throw"]], async (mo) => {
+    assert.equal(mo.nguongCaptcha({ S06_NGUONG_CAPTCHA: "5" }), 5, "bản hỏng nhận 5 — ca nguongCaptcha phía trên phải đỏ khi áp");
+  });
+});
+
+test("0312-19 buocChanLienTiep: họ chặn cộng dồn, tin lành về 0, đạt ngưỡng thì dừng — phát lại đúng 27 trạng thái của lượt 03/12 11:30", () => {
+  const phat = (trangThai, nguong) => {
+    let d = 0;
+    let dungTai = null;
+    trangThai.forEach((s, i) => {
+      if (dungTai) return;
+      const b = buocChanLienTiep(s, d, nguong);
+      d = b.dem;
+      if (b.dung) dungTai = i + 1;
+    });
+    return { dem: d, dungTai };
+  };
+  // theo state của lượt: hết hạn, 11 có số, captcha, 3 có số, 2 captcha liền, 9 có số
+  const homNay = ["het-han", ...Array(11).fill("co-so"), "chan-captcha", ...Array(3).fill("co-so"), "chan-captcha", "chan-captcha", ...Array(9).fill("co-so")];
+  assert.equal(homNay.length, 27);
+  assert.deepEqual(phat(homNay, 5), { dem: 0, dungTai: null }, "ngưỡng cũ 5: không dừng — đúng việc đã xảy ra");
+  assert.deepEqual(phat(homNay, 2), { dem: 2, dungTai: 18 }, "ngưỡng 2: dừng ở tin 18 lúc 11:33:50");
+  assert.deepEqual(phat(homNay, 1), { dem: 1, dungTai: 13 }, "ngưỡng 1: dừng ở tin 13 lúc 11:33:00");
+  assert.deepEqual(buocChanLienTiep("chan-captcha", 0, 2), { dem: 1, dung: false });
+  assert.deepEqual(buocChanLienTiep("chan-captcha", 1, 2), { dem: 2, dung: true });
+  assert.deepEqual(buocChanLienTiep("chan-429-ra-69743s", 0, 2), { dem: 1, dung: false }, "vẫn vào bộ đếm; 403/429 dừng ngay ở canDungNgay");
+  assert.deepEqual(buocChanLienTiep("co-so", 1, 2), { dem: 0, dung: false }, "tin lành cắt chuỗi");
+  for (const s of ["het-han", "khong-nut", "trang-khac", "so-khong-hop-le", undefined]) {
+    assert.deepEqual(buocChanLienTiep(s, 1, 2), { dem: 0, dung: false }, `'${s}' không thuộc họ chặn`);
+  }
+  assert.deepEqual(buocChanLienTiep("timeout", 1, 2), { dem: 2, dung: true }, "timeout cùng họ chặn như trước");
+  assert.deepEqual(buocChanLienTiep("loi-trang", 1, 2), { dem: 2, dung: true });
+  assert.deepEqual(buocChanLienTiep("khong-ra-so", 1, 2), { dem: 2, dung: true });
+  assert.deepEqual(buocChanLienTiep("chan-captcha"), { dem: 1, dung: false }, "thiếu mọi tham số → đếm từ 0 với ngưỡng mặc định 2");
+});
+
+test("0312-19 buocChanLienTiep-đỏ: bản không cắt chuỗi khi gặp tin lành → captcha cách nhau vẫn tính liền", async () => {
+  const moc = 'const dem = /^(chan|khong-ra-so|loi-trang|timeout)/.test(String(trangThai ?? "")) ? hienTai + 1 : 0;';
+  await banChep0319([[moc, 'const dem = /^(chan|khong-ra-so|loi-trang|timeout)/.test(String(trangThai ?? "")) ? hienTai + 1 : hienTai;']], async (mo) => {
+    const mot = mo.buocChanLienTiep("chan-captcha", 0, 2).dem;
+    const sauLanh = mo.buocChanLienTiep("co-so", mot, 2).dem;
+    assert.equal(mo.buocChanLienTiep("chan-captcha", sauLanh, 2).dung, true, "bản hỏng dừng ở tin 14 — ca phát lại 27 trạng thái phía trên phải đỏ khi áp");
+  });
+});
+
+test("0312-19 tĩnh: vòng lượt và mã thoát theo NGUONG; đúng một dấu S06_DUNG_CAPTCHA cho wrapper; ngưỡng 5 đã bỏ", () => {
+  const ma = readFileSync(MA_NGUON, "utf8");
+  assert.match(ma, /const NGUONG = nguongCaptcha\(\);/);
+  assert.match(ma, /chanLienTiep < NGUONG && !dungNgay403429\)/, "vòng lượt theo ngưỡng mới");
+  assert.match(ma, /process\.exit\(chanLienTiep >= NGUONG \|\| dungNgay403429 \? 2 : 0\)/, "đạt ngưỡng → thoát 2");
+  assert.match(ma, /const buoc = buocChanLienTiep\(kq\.status, chanLienTiep, NGUONG\);/, "đếm qua hàm thuần");
+  assert.doesNotMatch(ma, /chanLienTiep [<>]=? 5\b/, "không còn ngưỡng 5 viết tay");
+  assert.equal((ma.match(/S06_DUNG_CAPTCHA=/g) ?? []).length, 1, "đúng một dấu máy đọc được");
+  assert.match(ma, /S06_DUNG_CAPTCHA=\$\{NGUONG\}/);
+});
+
+test("0312-19 tĩnh-đỏ: bản về ngưỡng 5 ở vòng lượt → ca tĩnh phải đỏ", async () => {
+  const moc = "Date.now() < deadline && chanLienTiep < NGUONG && !dungNgay403429) {";
+  await banChep0319([[moc, "Date.now() < deadline && chanLienTiep < 5 && !dungNgay403429) {"]], async (_mo, ban) => {
+    const ma = readFileSync(ban, "utf8");
+    assert.doesNotMatch(ma, /chanLienTiep < NGUONG && !dungNgay403429\)/, "bản hỏng không còn theo NGUONG — ca tĩnh phía trên phải đỏ khi áp");
+  });
+});
+
+test("0312-19 chỉ-chạy-qua-wrapper: thiếu S06_TU_WRAPPER → lượt thu thật thoát 1 ngay tại rào (chưa nối DB, chưa đụng trình duyệt)", () => {
+  const ma = readFileSync(MA_NGUON, "utf8");
+  const iRao = ma.indexOf('process.env.S06_TU_WRAPPER !== "1"');
+  assert.ok(iRao > 0, "có rào");
+  assert.ok(iRao < ma.indexOf("new pg.Client("), "rào đứng trước khi nối DB");
+  assert.ok(iRao < ma.indexOf("connectOverCDP"), "rào đứng trước khi đụng trình duyệt");
+  const env = { ...process.env };
+  delete env.S06_TU_WRAPPER;
+  delete env.S06_WEB_BASE;
+  const r = spawnSync(process.execPath, [fileURLToPath(MA_NGUON), "--phase", "1", "--minutes", "5"], { env, encoding: "utf8", timeout: 20_000 });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /chỉ chạy qua wrapper scripts\/thu-so-s06-run\.sh/);
+  assert.doesNotMatch(r.stdout + r.stderr, /thiếu env S06_WEB_BASE|connectOverCDP|việc cần thu/, "dừng ở rào, chưa đi tới bước kế");
+});
+
+test("0312-19 chỉ-chạy-qua-wrapper-đỏ: bản bỏ rào → chạy thẳng không có dấu vẫn đi qua", async () => {
+  const moc = 'if (MINUTES > 0 && process.env.S06_TU_WRAPPER !== "1") {';
+  await banChep0319([[moc, "if (false) {"]], async (_mo, ban) => {
+    const env = { ...process.env };
+    delete env.S06_TU_WRAPPER;
+    delete env.S06_WEB_BASE;
+    const r = spawnSync(process.execPath, [ban, "--phase", "1", "--minutes", "5"], { env, encoding: "utf8", timeout: 20_000 });
+    assert.doesNotMatch(r.stdout + r.stderr, /chỉ chạy qua wrapper/, "bản hỏng không rào — ca chỉ-chạy-qua-wrapper phía trên phải đỏ khi áp");
+  });
 });
