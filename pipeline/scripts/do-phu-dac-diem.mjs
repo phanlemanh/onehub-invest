@@ -72,15 +72,22 @@ async function doPhapLy(db) {
   const c = new pg.Client({ connectionString: URL(db) });
   await c.connect();
   try {
-    const { rows } = await c.query(`WITH t AS (
-        SELECT o.offer_id, o.source, o.kind, coalesce(o.property_type, 'unknown') AS loai, (o."${F.legal_status}" IS NOT NULL) AS co,
-               bool_or(f.rule_id LIKE 'chu-%') AS chu, bool_or(f.rule_id = 'payload.property_legal_document') AS ma,
+    // Gom phát biểu pháp lý trước rồi nối bằng khoá chủ thể — nối thẳng bằng = ANY(hàm) lặp cả bảng phát biểu theo từng tin (đo 03/12: > 15 phút).
+    const { rows } = await c.query(`WITH f AS MATERIALIZED (
+        SELECT subject_key, rule_id, value FROM field_assertions
+         WHERE field = '${F.legal_status}' AND retracted_at IS NULL AND evidence_tier <> 'inferred'
+      ), o AS MATERIALIZED (
+        SELECT offer_id, source, kind, coalesce(property_type, 'unknown') AS loai, ("${F.legal_status}" IS NOT NULL) AS co,
+               offer_subject_keys(source, originating_system_key, post_ids) AS khoa
+          FROM sale_offers WHERE source IN ('S03', 'S06')
+      ), g AS (
+        SELECT k.offer_id, bool_or(f.rule_id LIKE 'chu-%') AS chu, bool_or(f.rule_id = 'payload.property_legal_document') AS ma,
                array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id LIKE 'chu-%') AS vchu,
                array_agg(DISTINCT f.value) FILTER (WHERE f.rule_id = 'payload.property_legal_document') AS vma
-          FROM sale_offers o
-          LEFT JOIN field_assertions f ON f.subject_key = ANY (offer_subject_keys(o.source, o.originating_system_key, o.post_ids))
-               AND f.field = '${F.legal_status}' AND f.retracted_at IS NULL AND f.evidence_tier <> 'inferred'
-         WHERE o.source IN ('S03', 'S06') GROUP BY o.offer_id, o.source, o.kind, o.property_type, o."${F.legal_status}")
+          FROM (SELECT offer_id, unnest(khoa) AS khoa FROM o) k JOIN f ON f.subject_key = k.khoa GROUP BY k.offer_id
+      ), t AS (
+        SELECT o.source, o.kind, o.loai, o.co, coalesce(g.chu, false) AS chu, coalesce(g.ma, false) AS ma, g.vchu, g.vma
+          FROM o LEFT JOIN g USING (offer_id))
       SELECT source, kind, loai, count(*)::int y, count(*) FILTER (WHERE chu)::int chu, count(*) FILTER (WHERE ma)::int ma,
              count(*) FILTER (WHERE chu AND ma)::int hai, count(*) FILTER (WHERE chu AND ma AND NOT (vchu && vma))::int lech, count(*) FILTER (WHERE co)::int sau
         FROM t GROUP BY GROUPING SETS ((source, kind, loai), (source)) ORDER BY source, kind NULLS FIRST, loai`);
