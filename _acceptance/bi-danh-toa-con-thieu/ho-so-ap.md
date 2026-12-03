@@ -68,6 +68,7 @@ Số dòng chèn và rút của lượt áp: lấy từ diễn tập trên bản
 | Diễn tập | Chèn | Rút | Lệch tập sau lùi |
 |---|---:|---:|---:|
 | 03/12, M5, mã 80fe4081c (áp và lùi đạt; lệnh đỏ ở bước cấy dòng thử sau đó) | 5.096 | 2 | 0 |
+| 03/12, M5, mã 3ea5861db (ĐẠT trọn lệnh, 88 giây; GS chuyển, bản in chỉ ở M5; bản chép chụp 02/12 12:10Z, trước GT8) | 5.096 | 2 | 0 |
 
 ## 3. Sao lưu trước
 
