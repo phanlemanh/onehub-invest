@@ -32,7 +32,7 @@ const TIMEOUT_MS = () => {
 };
 
 /** Bản thân script trong (chạy trong ego) — Sinh bộ lọc rộng, hai loại khối, item JSONL. */
-function sinhScriptTrong(base: string, gioiHan: number | null, outJsonl: string): string {
+export function sinhScriptTrong(base: string, gioiHan: number | null, outJsonl: string): string {
   return `
 const fs = await import("node:fs/promises");
 const BASE = ${JSON.stringify(base)};
@@ -76,7 +76,10 @@ for (const p of ds) {
     }
     const html = j.html || "";
     const n = (html.match(/class="p_row/g) || []).length;
-    items.push({ source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } });
+    const item = { source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } };
+    items.push(item);
+    // 0312-23: GHI TỪNG item ra JSONL ngay — outer docKetQua đọc được cả khi dừng giữa chừng
+    await fs.appendFile(OUT, JSON.stringify(item) + "\\n");
     await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows: n, failed, notes }) + "\\n");
     await nghi();
   }
@@ -88,19 +91,20 @@ process.exit(0);
 }
 
 /** Đọc JSONL kết quả → items + trạng thái dừng. Dòng không JSON (html trang) bỏ qua. */
-export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean } {
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean; soDuAnHong: number } {
   const raw = readFileSync(jsonlPath, "utf8");
   const items: RawItem[] = [];
-  let dung: string | undefined, xong = false;
+  let dung: string | undefined, xong = false, soDuAnHong = 0;
   for (const l of raw.split("\n")) {
     if (!l.trim()) continue;
     let x: any; try { x = JSON.parse(l); } catch { continue; }
     if (x.project_tree) continue;
     if (x.xong) { xong = true; continue; }
     if (x.dung) { dung = String(x.dung); continue; }
-    if (x.source && x.kind) items.push(x as RawItem);
+    if (x.source && x.kind) { items.push(x as RawItem); continue; }
+    if (x.id !== undefined && x.failed > 0) soDuAnHong++;
   }
-  return { items, dung, xong };
+  return { items, dung, xong, soDuAnHong };
 }
 
 /** Khoá một-bộ-một-lúc trong stateDir — mtime < 30 phút = đang chạy. */
