@@ -37,6 +37,9 @@ echo "viec can thu: shim"
 if [ "\${SHIM_IN_DAU:-0}" = "1" ]; then
   echo "DUNG — loi chan lien tiep dat nguong \${S06_NGUONG_CAPTCHA} (chan-captcha) · S06_DUNG_CAPTCHA=\${S06_NGUONG_CAPTCHA}"
 fi
+if [ -n "\${SHIM_IN_NGAY:-}" ]; then
+  echo "DUNG NGAY — chan-\${SHIM_IN_NGAY} (Retry-After 69743 giay) · S06_DUNG_NGAY=\${SHIM_IN_NGAY}"
+fi
 case "\${SHIM_TREO:-0}" in
   1) echo "$$" > "${logGoi}.pid"; trap 'exit 143' TERM INT; sleep 60 >/dev/null 2>&1 & wait $!; exit 0 ;;
   2) echo "$$" > "${logGoi}.pid"; trap '' TERM INT; while :; do sleep 1; done ;;
@@ -230,7 +233,7 @@ const kiemW4 = (moi) => {
 test("W4 ghi dấu dừng ngày: bộ thu thoát 2, 130, 143 hoặc báo captcha đạt ngưỡng → ghi dấu (đúng ngày, quyền 600); thoát 0, 1, 3, 4, 137 → không ghi; mã thoát truyền nguyên", () => { kiemW4(moiTruong); });
 chungMinhDoi("W4", [["130) LY_DO=", "9130) LY_DO="]], kiemW4);
 chungMinhDoi("W4", [["143) LY_DO=", "9143) LY_DO="]], kiemW4);
-chungMinhDoi("W4", [[`if grep -q 'S06_DUNG_CAPTCHA=' "$XUAT"; then`, "if false; then"]], kiemW4);
+chungMinhDoi("W4", [[`if grep -Eq 'S06_DUNG_(CAPTCHA|NGAY)=' "$XUAT"; then`, "if false; then"]], kiemW4);
 chungMinhDoi("W4", [['exit "$CODE"', "exit 0"]], kiemW4);
 test("W4 không trực tiếp: TRUC_TIEN khác 1 thì chữ bộ thu không ra màn hình nhưng dấu captcha vẫn dò được, dấu ngày vẫn ghi", () => {
   const mt = moiTruong();
@@ -238,7 +241,7 @@ test("W4 không trực tiếp: TRUC_TIEN khác 1 thì chữ bộ thu không ra m
   assert.equal(r.status, 0);
   assert.doesNotMatch(r.stdout, /viec can thu/);
   assert.equal(existsSync(mt.mark), true);
-  assert.match(mt.log(), /báo captcha đạt ngưỡng/);
+  assert.match(mt.log(), /dấu dừng máy đọc được/);
 });
 
 // ─── W5 chống chạy chồng ───
@@ -427,6 +430,8 @@ test("W10 tĩnh: wrapper chỉ gọi bộ thu một lần với --minutes 60 --t
   assert.match(boThu, /process\.env\.S06_TU_WRAPPER !== "1"/, "bộ thu đòi đúng dấu wrapper đặt");
   assert.match(boThu, /env\.S06_NGUONG_CAPTCHA/, "bộ thu đọc đúng biến ngưỡng wrapper truyền");
   assert.match(boThu, /S06_DUNG_CAPTCHA=\$\{NGUONG\}/, "bộ thu in đúng cụm wrapper dò");
+  assert.match(ma, /grep -Eq 'S06_DUNG_\(CAPTCHA\|NGAY\)=' "\$XUAT"/, "wrapper dò cả dấu captcha lẫn dấu 403/429");
+  assert.match(boThu, /console\.log\(`DỪNG NGAY — [^\n]*S06_DUNG_NGAY=\$\{[^}]+\}\`\);/, "bộ thu in dấu 403/429 bằng một dòng máy đọc được");
 });
 
 // ─── W11 không chờ không đáy ───
@@ -463,3 +468,79 @@ const kiemW12 = (moi) => {
 test("W12 kiểu GNU: stat -f là trạng thái hệ tệp (thoát 0 với chữ không phải số) → wrapper vẫn đọc đúng quyền 600 và tuổi khoá", () => { kiemW12(() => moiTruong([], { gnuStat: true })); });
 chungMinhDoi("W12 quyền tệp", [[`kq="$(stat -c '%a' "$1" 2>/dev/null)" || kq="$(stat -f '%Lp' "$1" 2>/dev/null)"`, `kq="$(stat -f '%Lp' "$1" 2>/dev/null)" || kq="$(stat -c '%a' "$1" 2>/dev/null)"`]], kiemW12, { gnuStat: true, chiDarwin: true });
 chungMinhDoi("W12 tuổi khoá", [[`kq="$(stat -c %Y "$1" 2>/dev/null)" || kq="$(stat -f %m "$1" 2>/dev/null)"`, `kq="$(stat -f %m "$1" 2>/dev/null)" || kq="$(stat -c %Y "$1" 2>/dev/null)"`]], kiemW12, { gnuStat: true, chiDarwin: true });
+
+// ─── Vòng 4 (MỞ LẠI lần ba, 03/12) ───
+// ─── W13 · CHẶN của LL: số DÀI hơn chỗ cho phép → từ chối TRƯỚC khi so ───
+// bash so số 64-bit: số 20 chữ số làm tràn, cả hai phép so thành sai (mã 2), giá trị lọt qua rào tới bộ thu.
+const SO_LON = "99999999999999999999";
+const kiemW13 = (moi) => {
+  const mt = moi();
+  const cac = [
+    ["--tran-tin", SO_LON], ["--tran-tin", "9223372036854775808"], ["--tran-tin", "1000"], ["--tran-tin", "0460"],
+    ["--nguong-captcha", SO_LON], ["--nguong-captcha", "10"],
+    ["--tran-tin=" + SO_LON], ["--nguong-captcha=" + SO_LON],
+  ];
+  for (const t of cac) assert.equal(mt.chay(t).status, 64, t.join(" "));
+  for (const kich of [{ THU_SO_S06_CHO_THU: SO_LON }, { THU_SO_S06_CHO_THU: "601" }, { THU_SO_S06_CHO_THU: "0600" }, { THU_SO_S06_TREO_PHUT: SO_LON }, { THU_SO_S06_TREO_PHUT: "1000000" }]) {
+    assert.equal(mt.chay([], kich).status, 64, JSON.stringify(kich));
+  }
+  assert.equal(mt.soGoi(), 0, "không số quá dài nào tới tay bộ thu");
+  assert.equal(existsSync(mt.mark), false);
+  assert.equal(existsSync(mt.khoa), false);
+  // biên trong khoảng vẫn nhận
+  const r = mt.chay(["--tran-tin", "460", "--nguong-captcha", "2"], { THU_SO_S06_CHO_THU: "600", THU_SO_S06_TREO_PHUT: "100000" });
+  assert.equal(r.status, 0, "đúng biên trên của cả bốn vẫn chạy");
+  assert.equal(mt.argvCuoi(), `${DUONG_THU} --minutes 60 --threads 2 --limit 460`);
+};
+test("W13 số quá dài: trần tin, ngưỡng, hạn chờ, hạn treo nhiều chữ số hơn chỗ cho phép → thoát 64, bộ thu không được gọi", () => { kiemW13(moiTruong); });
+chungMinhDoi("W13 trần tin", [['if ! la_so_nho "$TRAN_TIN" 3 ||', 'if ! la_so_nguyen "$TRAN_TIN" ||']], kiemW13);
+chungMinhDoi("W13 ngưỡng", [['if ! la_so_nho "$NGUONG" 1 ||', 'if ! la_so_nguyen "$NGUONG" ||']], kiemW13);
+chungMinhDoi("W13 hạn chờ", [['if ! la_so_nho "$CHO_THU" 3 ||', 'if ! la_so_nguyen "$CHO_THU" ||']], kiemW13);
+chungMinhDoi("W13 hạn treo", [['if ! la_so_nho "$TREO_PHUT" 6 ||', 'if ! la_so_nguyen "$TREO_PHUT" ||']], kiemW13);
+
+// ─── W14 · hạn chờ mặc định của wrapper phải dài hơn TỔNG hạn chờ của bộ thu ───
+// bộ thu cần tới 25 s đợi main chạy xong phần kết + 20 s nạp + 10 s tắt trình duyệt; wrapper chờ 15 s là giết bộ thu giữa lúc nạp.
+const kiemW14 = (moi) => {
+  const ma = readFileSync(moi().wrapper, "utf8"); // bản trong môi trường: thật hoặc bản đột biến
+  const m = ma.match(/CHO_THU="\$\{THU_SO_S06_CHO_THU:-(\d+)\}"/);
+  assert.ok(m, "wrapper khai hạn chờ mặc định đúng một chỗ");
+  const boThu = readFileSync(join(REPO, "pipeline", "thu-so-s06.mjs"), "utf8");
+  const han = [...boThu.matchAll(/(?:voiHan\([^,\n]+,\s*|han(?:Cho|Flush|Tat)\s*=\s*)(\d+)/g)].map((x) => Number(x[1]));
+  assert.ok(han.length >= 2, `đọc được các hạn chờ của bộ thu trong mã (đọc ${han.length})`);
+  const tongGiay = han.reduce((a, b) => a + b, 0) / 1000;
+  assert.ok(Number(m[1]) > tongGiay, `hạn chờ mặc định ${m[1]} giây phải dài hơn tổng hạn của bộ thu ${tongGiay} giây`);
+};
+test("W14 hạn chờ: mặc định của wrapper dài hơn tổng hạn chờ của bộ thu (đợi main về đích + nạp + tắt trình duyệt)", () => { kiemW14(moiTruong); });
+chungMinhDoi("W14", [["THU_SO_S06_CHO_THU:-75}", "THU_SO_S06_CHO_THU:-15}"]], kiemW14);
+
+// ─── W15 · không ghi được dấu dừng ngày → log nói CHƯA ghi, thoát 5 ───
+const kiemW15 = (moi) => {
+  const mt = moi();
+  writeFileSync(join(mt.home, "tep-thuong"), "không phải thư mục"); // cha của thư mục dấu là một TỆP → mkdir thất bại (kể cả với root)
+  const r = mt.chay([], { SHIM_RC: "2", THU_SO_S06_MARK_DIR: join(mt.home, "tep-thuong", "dau") });
+  assert.equal(r.status, 5, "không ghi được dấu thì thoát khác 0");
+  assert.equal(existsSync(join(mt.home, "tep-thuong", "dau")), false);
+  assert.match(mt.log(), /KHÔNG ghi được dấu dừng ngày .*lượt sau VẪN SẼ CHẠY/, "log nói rõ là chưa ghi và hệ quả");
+  assert.doesNotMatch(mt.log(), /\[wrapper\] ghi dấu dừng ngày/, "log không được nói là đã ghi");
+  assert.equal(existsSync(mt.khoa), false, "khoá vẫn được nhả");
+};
+test("W15 không ghi được dấu: thư mục dấu không tạo được → log nói CHƯA ghi, thoát 5, nhả khoá", () => { kiemW15(moiTruong); });
+chungMinhDoi("W15", [['if [ "$DA_GHI" = 1 ]; then', "if true; then"]], kiemW15);
+
+// ─── W16 · dấu 403/429 của bộ thu → vẫn có dấu dừng ngày kể cả khi bộ thu thoát 1 (bước ghi ném lỗi) ───
+const kiemW16 = (moi) => {
+  for (const ma of ["403", "429"]) {
+    const mt = moi();
+    const r = mt.chay([], { SHIM_RC: "1", SHIM_IN_NGAY: ma }); // bộ thu in dấu rồi «chết» ở bước ghi → thoát 1
+    assert.equal(r.status, 1, `mã ${ma}: mã của bộ thu truyền nguyên`);
+    assert.equal(existsSync(mt.mark), true, `mã ${ma}: có dấu máy đọc được là phải có dấu dừng ngày`);
+    assert.equal(readFileSync(mt.mark, "utf8"), `${NGAY}\n`);
+    assert.match(mt.log(), /ghi dấu dừng ngày .*dấu dừng máy đọc được/);
+  }
+  const mt = moi();
+  const r = mt.chay([], { SHIM_RC: "1" }); // không dấu, thoát 1: lỗi thường, không ghi dấu
+  assert.equal(r.status, 1);
+  assert.equal(existsSync(mt.mark), false, "thoát 1 không dấu không phải là bị chặn");
+};
+test("W16 dấu 403/429: bộ thu in dấu máy đọc được rồi chết ở bước ghi (thoát 1) → wrapper vẫn ghi dấu dừng ngày", () => { kiemW16(moiTruong); });
+chungMinhDoi("W16", [[`grep -Eq 'S06_DUNG_(CAPTCHA|NGAY)='`, "grep -q 'S06_DUNG_CAPTCHA='"]], kiemW16);

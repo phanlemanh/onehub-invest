@@ -20,6 +20,10 @@
 // S06_NGUONG_CAPTCHA — mặc định 2, tối đa 2 (hạ từ 5, claudedp-0312-19) → thoát 2; 403/429
 // dừng ngay từ lần đầu. MỞ LẠI 03/12: đạt ngưỡng là CỜ DỪNG MỘT CHIỀU của cả lượt — tin lành của
 // luồng kia không gỡ được; mọi luồng kiểm cờ trước mỗi tin; mã thoát đọc cờ (chayNhieuLuong).
+// MỞ LẠI lần ba 03/12: 403/429 cũng in dấu máy đọc được (S06_DUNG_NGAY=) TRƯỚC bước ghi; nhận INT/TERM
+// là nhấn đèn dừng ngay (không tin mới trong lúc nạp); một luồng ném lỗi cũng nhấn đèn; --minutes, --limit
+// không phải số nguyên thì từ chối (thoát 64). Phần kết của lượt (nạp → tắt Chrome) có MỘT chủ là main:
+// handler tín hiệu chỉ nhấn đèn rồi đợi main về đích, main treo quá hạn mới tự làm (lamKhiNhanTinHieu).
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { existsSync, realpathSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
@@ -34,6 +38,9 @@ import { importDir } from "./import-chotot.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let _tatChrome = null; // 0211-14 (3a): handler tín hiệu gọi được — Chrome không ở lại khi Ctrl-C
 let _flushTruocThoat = null; // 0311-3 MỞ LẠI (3): tín hiệu/lỗi cũng flush + nạp trước khi thoát
+let _denDung = null; // 0312-19 vòng 4: đèn dừng của lượt — handler tín hiệu nhấn ngay, trước mọi việc
+let _veDichXong = () => {}; // 0312-19 vòng 4: main gọi ngay trước khi thoát
+const _veDich = new Promise((r) => { _veDichXong = r; }); // 0312-19 vòng 4: «main đã chạy xong phần kết» — handler tín hiệu CHỈ đợi, không nạp chùng
 // vòng 4 e2e: cho test chạy state riêng (env) — không đụng state thật
 const STATE_DIR = process.env.S06_STATE_DIR ?? join(ROOT, "state", "thu-so-s06");
 const SNAP_ROOT = process.env.S06_SNAP_ROOT ?? join(ROOT, "state", "seller-v5"); // vòng 4 e2e: snapshot riêng qua env
@@ -56,9 +63,20 @@ if (THREADS > 2) {
   console.error("--threads > 2 không được duyệt (Mạnh chốt 2 luồng, 0311-3 MỞ LẠI)");
   process.exit(1);
 }
-const MINUTES = Number(flag("minutes", 30));
+/** 0312-19 vòng 4: đối số phải là SỐ NGUYÊN không âm, tối đa `toiDa` — không phải số, thiếu giá trị hay số
+ *  quá lớn thì TỪ CHỐI (thoát 64) trước khi main làm gì. Trước đây `--minutes abc` thành NaN, mà NaN > 0 là
+ *  sai nên lọt qua rào «chỉ chạy qua wrapper»; `--limit` thì nhận nguyên số 20 chữ số lọt từ wrapper. */
+function soNguyenCoHopLe(giaTri, ten, toiDa) {
+  const chuoi = String(giaTri ?? "").trim();
+  if (!/^\d{1,9}$/.test(chuoi) || Number(chuoi) > toiDa) {
+    console.error(`❌ ${ten} phải là số nguyên không âm, tối đa ${toiDa} (nhận: '${chuoi.slice(0, 30)}') — không chạy`);
+    process.exit(64);
+  }
+  return Number(chuoi);
+}
+const MINUTES = soNguyenCoHopLe(flag("minutes", 30), "--minutes", 24 * 60);
 const MAU = Number(flag("mau", 0)); // 0311-3 đ2: mặc định 0 — mẫu 1tk-1số đã đo 72/72 (100%)
-const LIMIT = Number(flag("limit", 0));
+const LIMIT = soNguyenCoHopLe(flag("limit", 0), "--limit", 1_000_000);
 
 
 const slug = (s) =>
@@ -161,6 +179,21 @@ export function buocChanLienTiep(trangThai, hienTai = 0, nguong = NGUONG_CAPTCHA
   return { dem, dung: dem >= nguong };
 }
 
+/** 0312-19 vòng 4: đèn dừng MỘT CHIỀU dùng chung — vòng lặp và handler tín hiệu cùng nhìn một đèn. Nhấn
+ *  một lần, không bỏ; `nghe` là lời hứa resolve đúng khi đèn bật, để quãng nghỉ nghe thấy mà kết thúc ngay.
+ *  main tạo đèn TRƯỚC khi nối DB, để tín hiệu tới sớm hơn vòng lặp vẫn được nhớ. Export cho test. */
+export function taoDenDung() {
+  let bao;
+  const den = { daDung: false, lyDo: null, nghe: new Promise((r) => { bao = r; }) };
+  den.xinDung = (lyDo = "khong-ro") => {
+    if (den.daDung) return;
+    den.daDung = true;
+    den.lyDo = lyDo;
+    bao();
+  };
+  return den;
+}
+
 /** 0312-19 vòng 2: vòng lặp thu của TẤT CẢ luồng — tách khỏi main để test chạy được bằng trang giả.
  *  Mỗi luồng kiểm «còn chạy» (còn tin · chưa hết cửa sổ · chưa dừng) NGAY TRƯỚC KHI LẤY TIN — lần kiểm
  *  này cũng là lần kiểm sau quãng nghỉ — và từ lần kiểm tới lệnh mở trang không có await nào;
@@ -170,19 +203,21 @@ export function buocChanLienTiep(trangThai, hienTai = 0, nguong = NGUONG_CAPTCHA
  *  `dungNgay`, cũng một chiều. Luồng đang dở một tin khi cờ bật thì làm nốt tin ấy, rồi không lấy tin nào nữa.
  *  Vòng 1 (b9a2c5aab) đọc điều kiện vòng và mã thoát từ BỘ ĐẾM: captcha ở luồng A, rồi luồng B xong một
  *  tin có số → đếm về 0 → mọi luồng chạy tiếp, thoát 0 (LL bắt, MỞ LẠI 03/12).
+ *  Vòng 4 (MỞ LẠI lần ba): mọi lý do dừng cùng nhấn `denDung` — kể cả tín hiệu INT/TERM từ ngoài và một
+ *  luồng ném lỗi — nên luồng đang nghỉ kết thúc ngay, không đợi hết quãng nghỉ.
  *  @param {object} o  soLuong · conViec() còn tin? · layViec() lấy một tin · laySo(idx, v, duocMo) mở trang
  *    (duocMo = còn được mở trang: chưa dừng và còn trong cửa sổ)
  *    · khiCoKetQua(v, kq, ms) ghi state/snapshot/đếm · nghi() quãng nghỉ · duocChay() còn trong cửa sổ?
- *    · NGUONG */
+ *    · NGUONG · denDung (taoDenDung; handler tín hiệu giữ cùng một đèn) */
 export async function chayNhieuLuong({
-  soLuong, conViec, layViec, laySo, khiCoKetQua, nghi, duocChay = () => true, NGUONG = nguongCaptcha(),
+  soLuong, conViec, layViec, laySo, khiCoKetQua, nghi, duocChay = () => true, NGUONG = nguongCaptcha(), denDung = taoDenDung(),
 }) {
-  const dung = { chanLienTiep: 0, dungCaptcha: false, dungNgay: false };
+  const dung = { chanLienTiep: 0, dungCaptcha: false, dungNgay: false, dungTinHieu: false };
   // hai phép, KHÔNG gộp: điều kiện vòng còn hỏi «còn tin trong hàng?»; phép mở trang thì không — tin đã lấy
   // rồi, hỏi lại hàng sẽ làm tin CUỐI hàng (lấy xong là hàng rỗng) không bao giờ được mở
-  const duocMo = () => duocChay() && !dung.dungCaptcha && !dung.dungNgay;
+  const duocMo = () => duocChay() && !dung.dungCaptcha && !dung.dungNgay && !denDung.daDung;
   const conTiep = () => conViec() && duocMo();
-  async function motLuong(idx) {
+  async function vongCuaLuong(idx) {
     while (conTiep()) {
       const v = layViec();
       const tBat = Date.now();
@@ -200,25 +235,70 @@ export async function chayNhieuLuong({
       // 0312-19: đúng một dòng máy đọc được — wrapper dò cụm «DUNG_CAPTCHA» ở cuối dòng để ghi dấu dừng ngày
       if (buoc.dung && !dung.dungCaptcha) {
         dung.dungCaptcha = true;
+        denDung.xinDung("captcha");
         console.log(`DỪNG — lỗi chặn liên tiếp đạt ngưỡng ${NGUONG} (${kq.status}) · S06_DUNG_CAPTCHA=${NGUONG}`);
       }
       // 0311-3 MỞ LẠI (1): 403/429 → dừng CẢ LƯỢT NGAY từ lần đầu (Mạnh chốt)
       if (canDungNgay(kq.status)) {
         dung.dungNgay = true;
+        denDung.xinDung("chan-403-429");
         const ra = kq.status.match(/-ra-(\d+)s/);
-        console.log(`DỪNG NGAY — ${kq.status}${ra ? ` (Retry-After ${ra[1]} giây)` : ""}`);
+        // 03/12 vòng 4: cũng là dấu máy đọc được, in TRƯỚC bước ghi — wrapper vẫn ghi được dấu dừng
+        // ngày khi bước ghi sau đó ném lỗi và lượt thoát 1
+        console.log(`DỪNG NGAY — ${kq.status}${ra ? ` (Retry-After ${ra[1]} giây)` : ""} · S06_DUNG_NGAY=${kq.status.startsWith("chan-403") ? 403 : 429}`);
       }
       await khiCoKetQua(v, kq, Date.now() - tBat);
-      await nghi();
+      // quãng nghỉ nghe thấy đèn dừng: đã dừng thì không nằm nghỉ nữa
+      await Promise.race([nghi(), denDung.nghe]);
+    }
+  }
+  // 03/12 vòng 4: luồng nào ném lỗi (bước ghi, ghi state…) thì nhấn đèn dừng — luồng kia không mở tin mới
+  async function motLuong(idx) {
+    try {
+      await vongCuaLuong(idx);
+    } catch (e) {
+      denDung.xinDung("loi");
+      throw e;
     }
   }
   await Promise.all(Array.from({ length: soLuong }, (_, i) => motLuong(i)));
+  dung.dungTinHieu = denDung.lyDo === "tin-hieu";
   return dung;
 }
 
-/** 0312-19 vòng 2: mã thoát của lượt đọc CỜ DỪNG, không đọc bộ đếm — bộ đếm đã bị tin lành của
- *  luồng kia đưa về 0 ngay sau khi đạt ngưỡng. */
-export const maThoatLuot = ({ dungCaptcha, dungNgay }) => (dungCaptcha || dungNgay ? 2 : 0);
+/** 0312-19 vòng 2 + vòng 4: mã thoát của lượt đọc CỜ DỪNG, không đọc bộ đếm — bộ đếm đã bị tin lành của
+ *  luồng kia đưa về 0 ngay sau khi đạt ngưỡng. Bị chặn → 2; dừng vì tín hiệu → 130 (cùng mã như khi handler
+ *  tự thoát), kể cả khi luồng chính về đích trước handler. */
+export const maThoatLuot = ({ dungCaptcha, dungNgay, dungTinHieu }) => (dungCaptcha || dungNgay ? 2 : dungTinHieu ? 130 : 0);
+
+/** 0312-19 vòng 4: một việc chỉ chạy MỘT lượt tại mỗi thời điểm — hai bên gọi chùng thì cùng đợi đúng lượt đó.
+ *  main và handler tín hiệu cùng gọi bước nạp thì không nạp hai lần, không có bên nào đóng client giữa chừng.
+ *  Lượt xong — được hay lỗi — thì lời gọi sau chạy lượt mới. Export cho test. */
+export const motLan = (viec) => {
+  let dangChay = null;
+  return () => (dangChay ??= (async () => viec())().finally(() => { dangChay = null; })); // gọi là chạy ngay
+};
+
+/** 0312-19 vòng 4: việc làm khi nhận INT/TERM. (1) nhấn đèn dừng NGAY, trước mọi await — không luồng nào mở
+ *  tin mới sau đó. (2) Phần kết của lượt (nạp → tắt Chrome → thoát 130 theo cờ) có CHỦ DUY NHẤT là main: đèn
+ *  bật là vòng lặp kết thúc và main chạy nốt phần kết. Handler CHỈ ĐỢI main về đích, không tự nạp chùng — hai
+ *  bên nạp cùng lúc thì main đóng client giữa lúc kia còn đang nạp. (3) Quá hanCho mà main chưa về đích (treo)
+ *  thì mới tự làm, mỗi bước một hạn: nạp, rồi tắt Chrome; bước nào ném lỗi hay quá hạn thì sang bước kế.
+ *  Trả 130 khi tự kết thúc, null khi main đã tự kết thúc. Thuần với phần việc được truyền vào — export cho test. */
+export async function lamKhiNhanTinHieu({ xinDung, choVeDich, flush, tatChrome, hanCho = 25000, hanFlush = 20000, hanTat = 10000 }) {
+  // việc xong (được hay lỗi) thì trả kết quả; quá hạn thì trả `macDinh` — và xoá hẹn giờ, không để đồng hồ treo lại
+  const voiHan = (viec, ms, macDinh = undefined) =>
+    new Promise((res) => {
+      const h = setTimeout(() => res(macDinh), ms);
+      Promise.resolve().then(viec).then((kq) => res(kq), () => res(macDinh)).finally(() => clearTimeout(h));
+    });
+  xinDung(); // trước mọi await
+  const veDich = await voiHan(() => Promise.resolve().then(choVeDich).then(() => true, () => true), hanCho, false);
+  if (veDich) return null;
+  await voiHan(flush, hanFlush);
+  await voiHan(tatChrome, hanTat);
+  return 130;
+}
 
 /** Truy vấn việc của pha 1; có lọc tuổi thì thêm HAVING theo tin mới nhất của tài khoản
  * (sau GROUP BY, trước ORDER BY). Tham số đi qua $1 — không nối chuỗi. Export cho test. */
@@ -410,6 +490,8 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
 }
 
 async function main() {
+  // 0312-19 vòng 4: đèn dừng có từ dòng đầu của lượt — tín hiệu tới trước cả khi vòng lặp bắt đầu vẫn được nhớ
+  _denDung = taoDenDung();
   // 0312-19: lượt thu thật CHỈ đi qua wrapper scripts/thu-so-s06-run.sh — dấu S06_TU_WRAPPER=1 do
   // wrapper đặt; thiếu → từ chối TRƯỚC khi nối DB hay mở trình duyệt (không có đường vòng qua
   // wrapper). --minutes 0 (đo số việc, không trình duyệt) không cần dấu.
@@ -593,7 +675,8 @@ async function main() {
     }
     daFlush.length = 0;
   };
-  _flushTruocThoat = flushTruocThoat;
+  const napMotLan = motLan(flushTruocThoat); // 0312-19 vòng 4: handler tín hiệu gọi chùng với main thì cùng đợi MỘT lượt nạp
+  _flushTruocThoat = napMotLan;
   const mau = { da_do: 0, trung: 0, khac: 0 };
   const deadline = Date.now() + MINUTES * 60_000;
   const t0 = Date.now();
@@ -687,6 +770,7 @@ async function main() {
     nghi: () => sleep(jitter()),
     duocChay: () => Date.now() < deadline,
     NGUONG,
+    denDung: _denDung, // 0312-19 vòng 4: handler tín hiệu nhấn cùng đèn này
   });
   // 0211-12 (3): đóng tab đã cấp — browser.close qua CDP chỉ NGẮT KẾT NỐI,
   // tab tích lại sau mỗi lượt (10 tab cho 2 luồng sau vài lượt).
@@ -698,12 +782,12 @@ async function main() {
   }
   await browser.close().catch(() => {});
   // 0211-16: nạp NGAY mọi bản v5 của lượt vào stg — số không nằm chờ trong snapshot
-  await flushTruocThoat();
+  await napMotLan();
   await client.end().catch(() => {});
   } finally {
     // 0211-14 (3a) + 0311-3 MỞ LẠI (3): mọi đường ra (lỗi giữa lượt) đều
     // flush + nạp trước, rồi tắt Chrome — không mất số đã thu, không sót Chrome
-    try { await flushTruocThoat(); await client.end().catch(() => {}); } catch {}
+    try { await napMotLan(); await client.end().catch(() => {}); } catch {}
     await tatChrome();
   }
 
@@ -732,6 +816,7 @@ async function main() {
     console.log(`[đối chiếu] state ${st} số · stg ${stg} số · lệch ${st - stg}${st !== stg ? " — CHẠY: node bu-seller-v5.mjs" : ""}`);
   } catch (e) { console.log('[đối chiếu] lỗi:', e.message); }
   // 0311-3 MỞ LẠI (1): 403/429 cũng thoát 2 · 0312-19 vòng 2: đọc CỜ DỪNG, không đọc bộ đếm
+  _veDichXong(); // 0312-19 vòng 4: phần kết đã chạy xong — handler tín hiệu không tự nạp
   process.exit(maThoatLuot(dungLuong));
 }
 
@@ -748,11 +833,14 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     process.on(sig, () => {
       if (daNhanTinHieu) return; // tín hiệu lần 2 — đang thoát
       daNhanTinHieu = true;
-      console.log(`nhận ${sig} — flush + nạp rồi tắt Chrome`);
-      const voiHan = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
-      voiHan(_flushTruocThoat?.(), 20000)
-        .then(() => voiHan(_tatChrome?.(), 10000))
-        .finally(() => process.exit(130));
+      console.log(`nhận ${sig} — dừng lấy tin ngay, flush + nạp rồi tắt Chrome`);
+      // 0312-19 vòng 4: nhấn đèn dừng TRƯỚC — không tin mới nào mở sau tín hiệu; phần kết do main chạy
+      lamKhiNhanTinHieu({
+        xinDung: () => _denDung?.xinDung("tin-hieu"),
+        choVeDich: () => _veDich,
+        flush: () => _flushTruocThoat?.(),
+        tatChrome: () => _tatChrome?.(),
+      }).then((ma) => { if (ma !== null) process.exit(ma); }, () => process.exit(130));
     });
   }
 }
