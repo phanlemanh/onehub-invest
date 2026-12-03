@@ -51,7 +51,15 @@ evals:
     executor: test
     cmd: config:executors.test.hvn_app
     paths: [app/src/lib/deals.ts, app/src/components/ops/deals-grid.tsx, app/tests/deals-dac-diem.test.tsx]
-    expected: "exit 0; ca 'HVN-AC-6 số phủ x/y và theo giá trị bằng câu đếm độc lập trong phạm vi' ok; 'HVN-AC-6 đang ẩn N = y − x' ok; thanh lọc dựng thật trong jsdom hiện «Có giá trị x / y tin» đúng số; 'HVN-AC-6 chiều đỏ: đếm toàn bảng thì nêu phạm vi' ok; không skip"
+    expected: "exit 0; ca 'HVN-AC-6 số phủ x/y và theo giá trị bằng câu đếm độc lập trong phạm vi' ok (x/y: lệch 0); 'HVN-AC-6 đang ẩn N = y − x' ok; thanh lọc dựng thật trong jsdom hiện «Có giá trị x / y tin» đúng số; 'HVN-AC-6 chiều đỏ: đếm toàn bảng thì nêu phạm vi' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6b
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.hvn_so_can
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deals-grid.tsx, app/tests/deals-so-can.test.tsx, app/tests/deals-so-can-cloud.test.tsx]
+    expected: "exit 0; ca 'HVN-SO-1 số cạnh lựa chọn bằng số căn danh sách hiện: 12 tổ hợp × 4 tab × nền lọc, lệch 0' ok; 'HVN-SO-1 chiều đỏ: đếm theo tin đại diện của căn thì lệch' ok; 'HVN-SO-1 chiều đỏ: bỏ chiều tab thì lệch ở tab khác «Tất cả»' ok; 'HVN-SO-2 hai câu đếm số căn đọc property_offers đúng một lượt trên lược đồ giống cloud' ok; 'HVN-SO-2 chiều đỏ: chép lại câu con cũ vào tập tin thì cả bốn câu bị gọi tên' ok; tests 5, skipped 0"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
@@ -79,10 +87,10 @@ evals:
       - "Bản chạy: dev server cổng riêng (3462) chạy mã app đúng HEAD của worktree đang chấm trên M5, DATABASE_URL trỏ DB của lượt oneinvest_suite_hvndo mà E9 dựng (bản chép máy thu + 156 + transform + phân xử). Kiểm trước: sale_offers có bốn cột direction_faces, furnished, legal_status, view — thiếu thì E8 BLOCKED (không tính FAIL); ghi tên DB, sha, số cột vào observed. Đăng nhập tài khoản ops thử. Ghi sha và cổng vào observed. KHÔNG tạo hay sửa tệp nào ngoài _acceptance/huong-view-noi-that/evidence/. Trước khi chụp che ảnh tin, tiêu đề, chữ bài, tên người bán, SĐT, email đăng nhập."
       - "Mở /ops/deals?kind=sale ở 1280 px sáng, chọn Loại hình «Căn hộ» → evidence/E8-step1.png (bốn ô Hướng, View, Nội thất, Pháp lý cạnh Loại hình, mỗi ô có «Có giá trị x / y tin»)"
       - "Chọn Nội thất «Đủ nội thất» → evidence/E8-step2.png (URL có furnished=furnished; dòng «Đang ẩn N tin chưa có nội thất»; số tổng đổi)"
-      - "Thêm View «Hồ» → evidence/E8-step3.png (URL có view=lake; mỗi dòng mở ra có view chứa hồ — mở sheet một dòng kiểm)"
-      - "Cùng màn chế độ tối → evidence/E8-step4.png; khổ 390 px → evidence/E8-step5.png (không cuộn ngang: scrollWidth ≤ clientWidth; thanh lọc [data-deals-bo-loc] cao tối đa ba dòng ô; chữ «Có giá trị x / y tin» trong mỗi ô đọc đủ, không bị cắt)"
+      - "Thêm View «Hồ» → evidence/E8-step3.png (URL có view=lake; mỗi dòng mở ra có view chứa hồ — mở sheet một dòng kiểm; sheet có đủ bốn dòng Hướng, View, Nội thất, Pháp lý, chưa có giá trị thì hiện «chưa có»). Ở bước 2 và 3 ghi vào observed: số cạnh lựa chọn vừa chọn trước khi chọn, và số căn danh sách hiện sau khi chọn (hai số phải bằng nhau); làm thêm một lần ở tab «Đủ để gọi»"
+      - "Cùng màn chế độ tối → evidence/E8-step4.png; khổ 390 px → evidence/E8-step5.png (không cuộn ngang: scrollWidth ≤ clientWidth; trong [data-deals-bo-loc] đếm số toạ độ top khác nhau (làm tròn 4 px) của các ô chọn và bộ chọn tab: tối đa ba dòng — dòng chữ số phủ, «Đang ẩn», «Xoá bộ lọc» không đếm; chữ «Có giá trị x / y tin» trong mỗi ô và chữ trong ô chọn đọc đủ, scrollWidth ≤ clientWidth). Rồi chọn một vị trí có tên dài trên 20 ký tự: vẫn tối đa ba dòng, tên ở ô Vị trí cắt bằng «…», mở ô Vị trí thấy dòng «Đang chọn: <đủ tên>» → evidence/E8-step5b.png"
       - "Bấm «Xoá bộ lọc» → evidence/E8-step6.png (URL không còn direction, view, furnished, legal)"
-    expected: "Sáu khung: bốn ô có số phủ, lọc thu hẹp đúng, dòng «Đang ẩn» hiện khi lọc, đọc được ở sáng, tối, 390 px (thanh lọc ≤ 3 dòng, chữ ô không cắt), Xoá bộ lọc xoá cả bốn; khung còn đọc được ảnh tin, tên, SĐT hay chữ bài thì E8 FAIL."
+    expected: "Bảy khung: bốn ô có số phủ, lọc thu hẹp đúng, dòng «Đang ẩn» hiện khi lọc, đọc được ở sáng, tối, 390 px (thanh lọc ≤ 3 dòng ô chọn, chữ ô không cắt trừ tên vị trí dài có «…» và mở ra đủ tên), Xoá bộ lọc xoá cả bốn; khung còn đọc được ảnh tin, tên, SĐT hay chữ bài thì E8 FAIL."
     evidence_required: [run_id, exit_code, verifier, verified_at, screenshot]
 
   - id: E9

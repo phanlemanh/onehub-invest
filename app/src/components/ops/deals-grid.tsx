@@ -370,7 +370,8 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
         searchScope="global"
         labels={CHU_CAY}
       >
-        <CascaderTrigger aria-label="Chọn vị trí" render={<Button variant="outline" size="sm" />}>
+        {/* 390 px: tên dài cắt bằng «…» để hàng đầu giữ một dòng (AC-8); mở ô thấy đủ tên. */}
+        <CascaderTrigger aria-label="Chọn vị trí" className="max-sm:max-w-[5.9rem]" render={<Button variant="outline" size="sm" />}>
           <CascaderValue placeholder="Mọi vị trí" display="leaf" />
         </CascaderTrigger>
         <CascaderContent className="w-80">
@@ -378,6 +379,11 @@ function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: 
             <CascaderNav>
               <CascaderInput />
             </CascaderNav>
+            {viTri ? (
+              <p data-deals-vi-tri-du className="text-muted-foreground px-3 pt-2 text-xs">
+                Đang chọn: <CascaderValue className="text-foreground inline text-clip whitespace-normal">{(chon) => chon[0]?.label}</CascaderValue>
+              </p>
+            ) : null}
             <CascaderBreadcrumb />
             <CascaderEmpty />
             <CascaderList>

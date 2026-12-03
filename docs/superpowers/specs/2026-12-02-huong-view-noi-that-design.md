@@ -92,6 +92,7 @@ Ngưỡng ô cơ hội (căn hộ bán: nội thất ≥ 50%, pháp lý ≥ 40%)
   bảng tải lại theo trang ở máy chủ, URL mang tham số (`direction`, `view`, `furnished`, `legal` — tiếng Anh như `location`, `type`) → mở căn như cũ.
 - Biên: ô lọc hiện «Có giá trị x / y tin» của phạm vi đang chọn (kind + vị trí + loại hình); khi đang lọc, dưới thanh có dòng
   «Đang ẩn N tin chưa có <trường>» — không che phần thiếu (ngưỡng CHẾT của ô cơ hội). Giá trị có 0 tin vẫn hiện, mờ, đếm 0.
+  Số cạnh từng lựa chọn = số căn danh sách hiện khi chọn, theo tab đang mở và các ô lọc khác đang bật (Mạnh 03/12).
 - Lỗi & quay lại: lỗi đọc → khung lỗi có sẵn của trang (`DealsBoLocKhiLoi`) giữ bốn tham số mới; «Xoá bộ lọc» xoá cả bốn.
 
 ### 2. Kiểm kê màn
@@ -115,7 +116,9 @@ Ngưỡng ô cơ hội (căn hộ bán: nội thất ≥ 50%, pháp lý ≥ 40%)
 ### 4. Hành vi
 
 - Mỗi ô chọn một giá trị (View: một mã; tin có nhiều view khớp khi mảng chứa mã). Đổi kind (Bán/Thuê) giữ bốn ô; đổi trang về 1.
-- 390 px: thanh lọc xuống dòng (`flex-wrap` có sẵn), không cuộn ngang.
+- 390 px: thanh lọc tối đa ba dòng ô chọn (dòng chữ không đếm), không cuộn ngang; bốn ô đặc điểm xếp lưới hai cột. Tên vị trí
+  dài cắt bằng «…» trong nút, mở ô thấy «Đang chọn: <đủ tên>» (Mạnh 03/12).
+- Sheet căn có bốn dòng Hướng, View, Nội thất, Pháp lý (Mạnh 03/12).
 
 ### 5. Xuất xứ component
 

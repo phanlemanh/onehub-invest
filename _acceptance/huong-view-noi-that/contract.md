@@ -10,7 +10,7 @@ design_doc: docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md
 lo_trinh_ma: CG12
 veto_state:
 approved_by: Mạnh
-approved_at: 2026-12-02
+approved_at: 2026-12-03
 ---
 
 # Acceptance Contract: huong-view-noi-that
@@ -48,10 +48,12 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
   của `/ops/deals` với từng tham số `direction`, `view`, `furnished`, `legal` và tổ hợp với kind, vị trí, loại hình, Then danh sách
   chỉ chứa tin khớp mọi điều kiện, tổng và phân trang đúng; tham số sai mã bị bỏ qua (như `type` sai hôm nay); URL đọc ra viết
   lại bằng nhau (round-trip `urlThamSoDeal`); chiều đỏ: bỏ điều kiện view trong SQL thì ca nêu tham số `view`.
-- **AC-6** Given cùng lược đồ tạm, When đọc số phủ cho thanh lọc, Then mỗi trường trả «có giá trị x / y tin» và số theo từng
-  giá trị đúng bằng câu đếm độc lập viết trong test (lệch 0) trong phạm vi kind + vị trí + loại hình đang chọn; khi một ô đang
+- **AC-6** Given cùng lược đồ tạm, When đọc số cho thanh lọc, Then (a) mỗi trường trả «có giá trị x / y tin» đúng bằng câu đếm
+  độc lập viết trong test (lệch 0) trong phạm vi kind + vị trí + loại hình đang chọn; (b) số cạnh từng lựa chọn của Hướng, View,
+  Nội thất, Pháp lý = số căn danh sách hiện khi chọn lựa chọn đó, theo tab đang mở và cùng mọi ô lọc khác đang bật (lệch 0, mọi
+  tổ hợp của ma trận viết trước × bốn tab); (c) hai câu đếm đọc bảng tin một lượt trên lược đồ giống cloud; (d) khi một ô đang
   lọc, số «đang ẩn N tin chưa có <trường>» = y − x của trường đó; chiều đỏ: đếm trên toàn bảng thay vì phạm vi thì ca đỏ, nêu
-  phạm vi.
+  phạm vi; đếm theo tin đại diện của căn, hay bỏ chiều tab, thì ca (b) đỏ.
 - **AC-7** Given `deals.ts` và lược đồ tạm cloud thiếu bốn cột, When đọc `/ops/deals`, Then câu rơi về bản cloud không có bốn
   cột, trả `coDacDiem = false`, thanh lọc ẩn bốn ô và hiện dòng «chỉ có ở máy thu …»; `CLOUD_ALLOW.sale_offers` có đúng bốn
   cột mới; tệp DDL catch-up tồn tại, chỉ `ADD COLUMN IF NOT EXISTS` bốn cột; chiều đỏ: thêm `field_provenance` vào `CLOUD_ALLOW`
@@ -59,7 +61,9 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
 - **AC-8** Given bản chạy của chính nhánh trên DB của riêng lượt mà AC-9 dựng (bản chép máy thu, đã áp 156 và chạy transform + phân xử; kiểm trước `sale_offers` có bốn cột, thiếu thì BLOCKED), đăng nhập vai ops, When mở `/ops/deals` ở 1280 px sáng, tối
   và 390 px, chọn «Căn hộ», Nội thất «Đủ nội thất», rồi thêm View «Hồ», Then bốn ô hiện cạnh «Loại hình» với «Có giá trị x / y
   tin»; danh sách chỉ còn tin khớp; dòng «Đang ẩn N tin chưa có …» hiện; «Xoá bộ lọc» xoá cả bốn; 390 px không cuộn ngang,
-  thanh lọc tối đa ba dòng và chữ trong ô chọn không bị cắt; mọi khung che ảnh tin, tên, SĐT, chữ bài. (cross-layer)
+  thanh lọc tối đa ba dòng ô chọn (chỉ đếm dòng có ô chọn hay nút bộ chọn; dòng chữ số phủ, «Đang ẩn», «Xoá bộ lọc» không
+  đếm) và chữ trong ô chọn không bị cắt, trừ tên vị trí dài ở ô Vị trí được cắt bằng «…» và bấm vào thấy đủ tên; mở sheet một
+  căn thấy Hướng, View, Nội thất, Pháp lý; mọi khung che ảnh tin, tên, SĐT, chữ bài. (cross-layer)
 - **AC-9** Given bản chép DB máy thu vào DB của riêng lượt, áp 156 rồi chạy transform S06 + S03 + phân xử trên bản chép, When
   chạy `pipeline/scripts/do-phu-dac-diem.mjs`, Then căn hộ bán S06 có nội thất ≥ 50% và pháp lý ≥ 40% số tin (ngưỡng ô cơ hội;
   pháp lý đếm mọi phát biểu đã có — từ chữ, và từ mã S06 khi Hỏi-1 đã có nhãn; không có lối «chưa đo»); mỗi trường (hướng,
@@ -98,12 +102,19 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
   chọn model ngay thì AC-3 đổi thành đọc bằng model kèm audit và hợp đồng duyệt lại).
 - Hướng và pháp lý của tin bán S03 đạt ngưỡng 20%: luật chữ đo trên bản chép máy thu 02/12 chỉ phủ hướng 3,6%, pháp lý 13,0%.
   Mạnh chọn lối (a) 02/12 («Đồng ý theo khuyến nghị»): vế này sang Known limits, đọc bằng model cho S03 là hàng riêng (Hỏi-3).
+- Pháp lý từ mã nguồn S06 ngoài mã 6 của căn hộ: nhà, đất chưa có nhãn; mã 2, 5 trả `chua-nhan` (khớp chữ 26% và 62,8%), mã
+  4 trả `ma-la`, mã 1 chưa nhãn (48.644 tin thô) — nhãn mới là hàng riêng.
+- «area:…» hiện ở ô Vị trí khi phạm vi có 0 căn (tái hiện: Cầu Giấy + Đất) — lỗi có sẵn của ô Vị trí, hàng riêng.
 - Hiện bốn thông số trên cổng Invest (thẻ tin, trang tin) — hàng khác của MS5c.
 - Chế độ lọc phía trình duyệt cũ `DealsGrid` (chỉ chạy khi thiếu bảng xếp hạng).
 - Áp DDL lên Supabase và áp 156 lên máy thu: việc của hồ sơ áp sau Cổng Bằng chứng (Hỏi-2), không phải AC.
 - S05, S01, S02, S08, S16 (S16 đã có hướng ở căn, không phải tin).
 
 ## Notes
+
+- Duyệt lại 2026-12-03 (Mạnh gõ ở phiên M5.MS5c): «CG12: đồng ý cả bốn» — số cạnh lựa chọn theo tab (AC-6 b), sheet thêm bốn
+  trường (AC-8), đếm dòng ô chọn (AC-8), chạy vòng 4 sau khi chạy lẻ và làm thử E8 xanh; «CG12: chỉ đếm dòng ô chọn; tên vị trí
+  dài cắt bằng …» (AC-8); «CG12: đồng ý thêm hvn_so_can» (E6b). Căn cứ: vòng 3 REJECT ở 2de688079, E8 FAIL.
 
 - Ô cơ hội ghi «hướng đã thành phát biểu (85.042)»: đó là căn S16, không phải tin — design doc §1.
 - Migration 156 do GS cấp (02/12). Áp lên máy thu theo hồ sơ áp (lệnh áp, số chạy thử = AC-9, sao lưu, cách lùi, lệnh kiểm).
