@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>289 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>160 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>161 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -85,6 +85,7 @@ flowchart TD
 - Số giảm của Căn giá tốt ở /ops/deals và ở API /v1/deals chỉ so tin với thước cùng phường × loại hình × bán/thuê; tin chưa rõ loại hình không có số giảm và ghi lý do (`can-gia-tot-cung-loai`)
 - Người vận hành chọn một vị trí trên cây (tỉnh → phường → dự án), lọc loại hình, bán hay thuê và thấy danh sách Căn giá tốt xếp theo hạng giá trên toàn tập, mỗi dòng kèm nhãn hạng, nhóm so sánh, số căn trong nhóm, lý do lùi cấp và độ tin (`can-gia-tot-loc-xep-hang`)
 - Nhà đầu tư mở trang Bán hay Cho thuê của một thị trường trên cổng Invest và thấy các căn máy chấm «Giá tốt» cấp dự án của S03 và S06, mỗi căn kèm «so với N căn ở <dự án>, thấp hơn trung vị X%» và dấu «Chưa xác minh»; tin «Cần xác minh» xếp cuối và tắt được; tin cùng người bán, cùng dự án, cùng cỡ gom thành một dòng «+N tin tương tự» (`can-gia-tot-tren-invest`)
+- Khi một điều kiện vận hành có tên đỏ, một issue mở trong kho riêng tư trên GitHub — mỗi điều kiện đúng một issue, nhắc mỗi 6 giờ, tự đóng khi hồi; nội dung chỉ mã S0x, giờ và tên điều kiện, qua bộ soát tầng A (`canh-bao-day-toi-nguoi`)
 - Bảng canonical không còn tin sinh từ dữ liệu thử, và transform từ chối post thử nếu lọt vào (`canonical-khong-tin-gia`)
 - /ops/sources hiện và đổi chế độ thu (Chờ · Bùng · Duy trì) của từng điểm thu — bật Bùng chỉ admin và bắt buộc hạn ≤ 14 đêm; máy tự hạ bùng quá hạn về Duy trì; mọi lần đổi ghi ops_audit (`che-do-thu-tren-ops`)
 - Một lệnh trên máy thu chép nguyên DB máy thu sang M5 qua cầu Thunderbolt bằng khoá đẩy sẵn có — băm khớp hai đầu, nạp vào DB riêng tên cố định có giờ chép, không đè DB đang dùng (HT32) (`chep-nguyen-db-sang-m5`)
