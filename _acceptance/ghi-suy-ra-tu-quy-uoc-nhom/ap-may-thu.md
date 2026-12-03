@@ -2,7 +2,12 @@
 
 Áp SAU khi PR gộp (và SAU khi GCQ1 đã áp 152 và đo quy ước trên máy thu), từ checkout chính ở `main`, theo lời ký Cổng Bằng chứng.
 Bước áp dựng lại view `offer_building` (155) và chạy bước ghi toà quy ước một lần; từ lượt nạp S03 kế tiếp, `transform-zalo.mjs` tự
-chạy bước ấy sau ghép toà. Chỉ ghi `field_assertions` field `universal_property_id` rule `quy-uoc-nhom-toa`. Năm thứ:
+chạy bước ấy sau ghép toà. Chỉ ghi `field_assertions` field `universal_property_id` rule `quy-uoc-nhom-toa`.
+
+**Toà do GCQ2 suy ra sẽ lên cloud qua `offer_registry_link`** (view 148 của VT1, đọc `offer_building`) ở lượt `sync-cloud` sau bước
+áp. GCQ2 không đổi `sync-cloud`, không DDL, không chạy lệnh ghi cloud nào. Số dòng ước: tối đa bằng số tin lên `muc = 'toa'` ở mục 2
+(«sau lần một» trừ «trước») — CHỜ lượt đo trên M5. **Mạnh chưa nói được cho dòng này thì KHÔNG áp** (GS phán 04/12): chữ ký chung
+không tự phủ nó. Năm thứ:
 
 ## 1. Lệnh áp
 
@@ -57,6 +62,9 @@ sed -n '/^CREATE OR REPLACE VIEW offer_building AS/,/^  FROM xet;/p' db/migratio
 
 Rút là ghi `retracted_at` (không xoá dòng). Sau khi lùi, lượt nạp kế in một dòng «bỏ qua — chưa áp migration 155», không ghi gì. Mã
 lượt đêm không cần gỡ.
+
+Phần cloud: `offer_registry_link` trên cloud chép từ view, nên lùi ở máy thu chỉ tới cloud sau một lượt `sync-cloud`; trước lượt ấy cloud
+vẫn giữ toà suy ra. Chưa đo lượt lùi này trên cloud.
 
 ## 5. Lệnh kiểm sau
 

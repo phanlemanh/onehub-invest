@@ -1,12 +1,12 @@
 {
-  "feature_plain": "Tin căn hộ S03 của nhóm có quy ước toà đã đo đạt sẽ được gắn toà theo bí danh nhóm hay dùng, nên ô «Định vị toà» trên màn tăng; chữ bài luôn thắng, tắt quy ước thì toà rút theo.",
+  "feature_plain": "Tin căn hộ S03 của nhóm có quy ước toà đã đo đạt sẽ được gắn toà theo bí danh nhóm hay dùng, nên ô «Định vị toà» trên màn tăng; chữ bài luôn thắng, tắt quy ước thì toà rút theo. Toà do GCQ2 suy ra sẽ lên cloud qua offer_registry_link; số dòng ước chờ lượt đo trên M5, Mạnh chưa nói được thì không áp.",
   "will_do": [
     {"id": "AC-1", "p": "Sẽ quyết ghi hay không ghi toà cho từng bài theo một bảng ca viết trước: chỉ ghi khi quy ước toà của nhóm đã đạt, bài chưa tự nêu toà, toà còn hoạt động và thuộc dự án của nhóm; mỗi ca không ghi có lý do riêng."},
     {"id": "AC-2", "p": "Sẽ ghi mỗi tin hợp lệ đúng một dòng «toà suy ra từ quy ước» kèm mã thẻ, phiên bản, băm; chạy lại không sinh dòng mới, không lộ khoá hay tên nhóm."},
     {"id": "AC-3", "p": "Sẽ rút toà khi quy ước tắt, lên phiên bản mới chưa đo, hay thẻ nhóm bị bác/nghỉ; bật lại thì ra đúng như lần đầu."},
     {"id": "AC-5", "p": "Sẽ nhường chữ bài: bài nêu toà sau đó thì toà quy ước rút; nếu lỡ có cả hai, màn vẫn hiện toà của chữ bài, không báo xung đột."},
     {"id": "AC-7", "p": "Sẽ chạy trong lượt nạp đêm ngay sau bước ghép toà, máy thiếu bảng hay lỗi thì báo một dòng và không làm hỏng lượt."},
-    {"id": "AC-8", "p": "Sẽ có bộ rà chặn mọi thay đổi ra ngoài vùng: không ghi cột chuẩn, thẻ, quy ước, nhãn; không đổi đường lên cloud; không tên nguồn thật."},
+    {"id": "AC-8", "p": "Sẽ có bộ rà chặn mọi thay đổi ra ngoài vùng: không ghi cột chuẩn, thẻ, quy ước, nhãn; không đổi mã đường lên cloud (dữ liệu toà suy ra vẫn theo đường có sẵn lên cloud); không thêm tên nguồn thật."},
     {"id": "AC-9", "p": "Sẽ đo trên bản chép dữ liệu thật: số tin S03 gắn toà trước/sau (từ 3.648), chạy lại không đổi, tắt về số cũ, 0 ca quy ước đè chữ bài; có nhóm đạt mà số không tăng, hay 0 nhóm đạt, thì đỏ."}
   ],
   "wont_do": [

@@ -66,7 +66,8 @@ TN-012 (≈ 1.880 tin chưa toà/vùng + 720 chỉ vùng). Đó là con số tr�
   vấn `quy-uoc-nhom-toa`, không bao giờ ném (lỗi thành một dòng `JOB WARN`). DB thiếu bảng quy ước GCQ1 hay chưa áp migration vòng
   này → in một dòng «bỏ qua», không lỗi. Khuôn: bước ghép toà và đóng dấu thẻ.
 - **D8 — Migration.** Một migration: `offer_building` nhận rule `quy-uoc-nhom-toa` theo D3. Số do giám sát cấp ở S3 → hạng T3.
-  Không sync cloud (`field_assertions`, `offer_building` chỉ máy thu, như 117).
+  `field_assertions`, `offer_building` chỉ ở máy thu (như 117). Nhưng từ VT1 (148), `offer_registry_link` đọc `offer_building` và
+  `sync-cloud` chép nó lên cloud, nên **toà do GCQ2 suy ra sẽ lên cloud** ở lượt đồng bộ kế tiếp. GCQ2 không đổi đường ấy.
 - **D9 — Bậc B2.** Bậc Định vị (105 `offer_project`) đọc dự án, không đọc toà; vòng này không đổi nó. Nhóm chưa bật không có
   phát biểu nên không tự nhiên vào bậc nào — ca AC-4 khoá điều đó.
 - **D10 — Ngưỡng (Hỏi-2).** Khuyến nghị: `dat` của GCQ1 (cận dưới Wilson ≥ 0,80) VÀ tỉ lệ điểm `n_dung / n_doi` ≥ 0,95 — đúng chữ
@@ -93,7 +94,8 @@ Thứ tự gộp: GCQ1 → GCQ2.
 | `pipeline/tests/toa-quy-uoc-nhom*.test.mjs`, `*.itest.mjs` | thước |
 | `pipeline/mappings.yaml` | dòng rule mới (nếu sổ rule đòi) |
 
-Không chạm: cột chuẩn, `dia-chi-the-nhom` (TG2), đường cloud, app.
+Không chạm: cột chuẩn, `dia-chi-the-nhom` (TG2), mã và danh sách bảng của đường cloud, app. Dữ liệu suy ra vẫn theo đường có sẵn
+`offer_registry_link` lên cloud (D8).
 
 ## Đặc tả UX
 
