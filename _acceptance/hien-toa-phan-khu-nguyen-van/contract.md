@@ -5,7 +5,7 @@ slug: hien-toa-phan-khu-nguyen-van
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-02T08:32:00Z
 design_doc: docs/superpowers/specs/2026-12-02-hien-toa-phan-khu-nguyen-van-design.md
@@ -113,3 +113,6 @@ Thước CE: mỗi ô có ≥ 1 AC. `[CE chưa kiểm chứng]` ô «bảng VT1 
 - Hỏi-1 (DDL cloud) và Hỏi-2 (tên Danh bạ ở PL37 hay VT2): sổ quyết định.
 - Ngưỡng «0 tin đã gắn nút mang nhãn theo tin đăng» trên cloud chỉ đạt được khi bảng VT1 đã áp trên cloud: thiếu bảng, trang giữ
   dòng VT0 cho tin đã gắn (AC-6 nhánh dự phòng). Câu này đi cùng Hỏi-2 ở Cổng Phạm vi.
+- Ngoài-2 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Nếu mã lên trước khi cấu trúc dữ liệu được áp lên máy thu, mỗi đêm log sẽ in một cảnh báo lỗi giả thay vì dòng báo chưa áp. Dữ liệu không bị hỏng. — `pipeline/transform-zalo.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Người vận hành không thấy trong dòng cảnh báo của lượt đồng bộ có bao nhiêu tên toà hay phân khu bị che vì chứa tên nguồn. Việc che vẫn diễn ra đúng. — `pipeline/sync-cloud.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Phép thử đối chứng của số liệu trên máy thu có thể vẫn báo đạt dù luật kiểm giá trị trong câu trích bị bỏ, nên bằng chứng này yếu hơn vẻ ngoài. Các kiểm tra khác của hợp đồng vẫn chặn lỗi đó. — `_acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts`
