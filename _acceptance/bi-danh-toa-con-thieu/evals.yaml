@@ -41,7 +41,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.bdt_that
-    expected: "exit 0 khi: Smart City gắn toà ≥ 130 (từ 0), OP1 tin ghi H2 gắn toà ≥ 70/77, OP1 và GP gắn toà không giảm so với offer_building; in bảng trước–sau theo dự án và theo tên toà, không in chữ bài. Chiều đỏ: cờ --bo-he (chạy không hệ dự án con) làm lệnh thoát 1 với thông điệp nêu ô «H2» không đạt"
+    expected: "exit 0 khi: Smart City gắn toà ≥ 27% số tin của dự án (từ 0), OP1 tin ghi H2 gắn toà ≥ 70 tin (số đếm), OP1 và GP gắn toà không giảm so với offer_building; in bảng trước–sau theo dự án và theo tên toà, không in chữ bài. Chiều đỏ: cờ --bo-he (chạy không hệ dự án con) làm lệnh thoát 1 với thông điệp nêu ô «H2» không đạt"
     paths: ["pipeline/lib/ghep-tin-danh-muc.mjs", "pipeline/lib/ghep-tin-danh-muc-doc.mjs", "pipeline/scripts/bi-danh-toa/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7

@@ -43,8 +43,8 @@ thứ. Bảng phủ ca ở design doc §2.
   khác. Tin đang gắn toà rời toà ≤ 3, mỗi tin in mã tin và lý do. Tin đang gắn vùng rời vùng = 0 ở cả OP1, GP, Smart City
   (chạy khô r6: rời vùng 0 ở cả ba; rời toà 10, đều ở OP1, 8 tin do «m2» chưa chặn hết).
 - AC-6: Given DB máy thu, When chạy khô luật mới (chỉ đọc), Then:
-  - Smart City từ 0 lên ≥ 130 tin gắn toà (số chốt theo Hỏi-3; ≥ 95 nếu Hỏi-1 không nhận);
-  - tin ghi H2 ở OP1 gắn toà ≥ 70/77;
+  - Smart City từ 0 lên ≥ 27% số tin căn hộ S03 của dự án gắn toà (Mạnh 03/12, thay «≥ 130 tin» của Hỏi-3);
+  - tin ghi H2 ở OP1: ít nhất 70 tin gắn toà H2, là số đếm, không phải tỉ lệ (Mạnh 03/12, thay «≥ 70/77»);
   - OP1 và GP gắn toà không giảm.
 
   Lệnh in số trước–sau theo dự án và theo tên toà, không in chữ bài.

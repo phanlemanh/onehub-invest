@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // do-that.mjs — DA75 bi-danh-toa-con-thieu: chạy khô luật gắn PL20 trên DB (phiên chỉ đọc) và so với `offer_building` hiện tại.
-// AC-5: không tin nào đổi toà, rời toà ≤ 3 (in mã tin + lý do), rời vùng = 0 ở mọi dự án. AC-6: Smart City ≥ 130 tin gắn toà,
+// AC-5: không tin nào đổi toà, rời toà ≤ 3 (in mã tin + lý do), rời vùng = 0 ở mọi dự án. AC-6: Smart City ≥ 27% số tin gắn toà (Mạnh 03/12),
 // tin OP1 ghi H2 gắn toà ≥ 70, OP1 và GP gắn toà không giảm. Chỉ in số đếm và mã tin; không in chữ bài.
 //   node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-doc [--mau 30 [--ra <tệp>]] [--lech-toa] [--roi-vung] [--bo-he]
 // Chiều đỏ: --lech-toa đổi toà của một tin trong kết quả, --roi-vung bỏ vùng của một tin OP1, --bo-he chạy không hệ dự án con.
@@ -16,7 +16,7 @@ import { DU_AN_GAN, HE_DU_AN_CON, docDauVao, tinhGan } from "../../lib/ghep-tin-
 const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 // Bản mẫu có đoạn chữ bài S03: mặc định chỉ ghi vào .acceptance-runs/ (gitignored), không vào kho công khai (GS phán 30/11).
 const MAU_MAC_DINH = resolve(GOC, ".acceptance-runs/bi-danh-toa-con-thieu/mau-moi-gan.md");
-export const NGUONG = Object.freeze({ sc_toa: 130, h2_toa: 70, roi_toa: 3 });
+export const NGUONG = Object.freeze({ sc_ti_le: 0.27, h2_toa: 70, roi_toa: 3 });
 const HAT = "da75-mau-1";
 const SLUG_SC = "vinhomes-smart-city";
 
@@ -88,7 +88,12 @@ async function main() {
       const truocToa = dem((o) => cu.get(o)?.muc === "toa"), sauToa = dem((o) => theoTin.get(o)?.status === "gan" && theoTin.get(o).muc === "toa");
       const truocVung = dem((o) => cu.get(o)?.muc === "vung"), sauVung = dem((o) => theoTin.get(o)?.status === "gan" && theoTin.get(o).muc === "vung");
       console.log(`${slug}: tin ${tin.length} · toà ${truocToa} → ${sauToa} · vùng ${truocVung} → ${sauVung}`);
-      if (slug === SLUG_SC && sauToa < NGUONG.sc_toa) loi.push(`Smart City gắn toà ${sauToa} < ${NGUONG.sc_toa}`);
+      if (slug === SLUG_SC) {
+        // Dự án 0 tin là không đo được, không phải đạt.
+        const tiLe = tin.length ? sauToa / tin.length : 0;
+        console.log(`Smart City tỉ lệ gắn toà: ${(tiLe * 100).toFixed(1)}% (cần ≥ ${NGUONG.sc_ti_le * 100}%)`);
+        if (tiLe < NGUONG.sc_ti_le) loi.push(`Smart City gắn toà ${(tiLe * 100).toFixed(1)}% < ${NGUONG.sc_ti_le * 100}%`);
+      }
       if (slug !== SLUG_SC && sauToa < truocToa) loi.push(`${slug} gắn toà giảm ${truocToa} → ${sauToa}`);
     }
 
