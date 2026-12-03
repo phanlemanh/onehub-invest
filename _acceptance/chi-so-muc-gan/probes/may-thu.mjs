@@ -15,12 +15,13 @@ const URL_ = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(URL_)) { console.error("may-thu: DATABASE_URL phải là bản chép oneinvest_suite_*"); process.exit(2); }
 
 // Câu đếm độc lập: mỗi tin một mức theo thứ tự ưu tiên, viết bằng EXISTS từng bảng (khác khuôn max(CASE) của sqlDem).
+// `boXungDot` (đối chứng): bỏ luật «xung đột không tính là gắn». View offer_building để muc NULL ở dòng xung_dot, nên không lọc theo muc.
 const DOC_LAP = (boXungDot = false) => `
   SELECT o.source AS nguon, coalesce(CASE WHEN a.region_type = 'market' THEN a.id ELSE a.parent_id END, 'chua-ro') AS vung,
          coalesce(nullif(o.property_type, ''), 'unknown') AS loai,
          CASE WHEN EXISTS (SELECT 1 FROM offer_unit u WHERE u.offer_id = o.offer_id AND u.status = 'gan' AND u.muc = 'can') THEN 'can'
               WHEN EXISTS (SELECT 1 FROM offer_unit u WHERE u.offer_id = o.offer_id AND u.status = 'gan' AND u.muc = 'truc') THEN 'truc'
-              WHEN EXISTS (SELECT 1 FROM offer_building b WHERE b.offer_id = o.offer_id AND ${boXungDot ? "b.status IN ('gan','xung_dot')" : "b.status = 'gan'"} AND b.muc = 'toa') THEN 'toa'
+              WHEN EXISTS (SELECT 1 FROM offer_building b WHERE b.offer_id = o.offer_id AND ${boXungDot ? "(b.status = 'xung_dot' OR (b.status = 'gan' AND b.muc = 'toa'))" : "b.status = 'gan' AND b.muc = 'toa'"}) THEN 'toa'
               WHEN EXISTS (SELECT 1 FROM offer_building b WHERE b.offer_id = o.offer_id AND b.status = 'gan' AND b.muc = 'vung') THEN 'phan_khu'
               WHEN EXISTS (SELECT 1 FROM offer_project p WHERE p.offer_id = o.offer_id AND p.status = 'mot_du_an') THEN 'du_an'
               WHEN a.region_type = 'submarket' THEN 'phuong' WHEN a.id IS NOT NULL THEN 'chi_tinh' ELSE 'khong_kv' END AS muc,
@@ -58,10 +59,15 @@ try {
   const khongPhaiTT = vungs.filter((v) => kv.find((x) => x.id === v)?.region_type !== "market");
   if (khongPhaiTT.length) { lech++; ra.push(`- LỆCH vùng không phải thị trường: ${khongPhaiTT.length} vùng`); }
   const dc = oTu((await c.query(DOC_LAP(true), [NGUON])).rows);
-  const { rows: [xd] } = await c.query("SELECT count(*)::int n FROM offer_building WHERE status = 'xung_dot'");
+  // Số tin phải dời vào ô «toa» khi bỏ luật: tin đang rao của ba nguồn có dòng xung đột và chưa gắn tới căn hay trục.
+  const { rows: [xd] } = await c.query(`SELECT count(*)::int n, count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM offer_unit u
+      WHERE u.offer_id = o.offer_id AND u.status = 'gan' AND u.muc IN ('can', 'truc')))::int AS doi
+    FROM sale_offers o WHERE o.source = ANY ($1) AND EXISTS (SELECT 1 FROM offer_building b WHERE b.offer_id = o.offer_id AND b.status = 'xung_dot')`, [NGUON]);
+  const tongToa = (m) => [...m.values()].reduce((s, x) => s + x[MUC.indexOf("toa")], 0);
+  const doiThay = tongToa(dc) - tongToa(doc);
   const dcLech = [...dc.keys()].some((k) => dc.get(k).join(",") !== doc.get(k)?.join(","));
-  if (xd.n > 0 && !dcLech) { lech++; ra.push("- ĐỐI CHỨNG HỎNG: đếm cả xung đột mà không lệch dù có dòng xung đột"); }
-  ra.unshift(`Bước mức gắn ${giay} giây · ${r.detail.o.length} ô nhỏ nhất · ${xd.n} dòng gắn toà xung đột (đối chứng ${dcLech ? "lệch như mong" : "không lệch"})`, "",
+  if (doiThay !== xd.doi || (xd.doi > 0 && !dcLech)) { lech++; ra.push(`- ĐỐI CHỨNG HỎNG: bỏ luật xung đột phải dời ${xd.doi} tin vào ô toà, thấy ${doiThay}`); }
+  ra.unshift(`Bước mức gắn ${giay} giây · ${r.detail.o.length} ô nhỏ nhất · ${xd.n} tin đang rao có gắn toà xung đột, ${xd.doi} tin phải dời, đối chứng dời ${doiThay}${xd.doi ? "" : " (0 tin phải dời — đối chứng không phân biệt)"}`, "",
     "| Nguồn | " + MUC.join(" | ") + " | Tổng | Ô từ 30 tin |", "|---|" + MUC.map(() => "---|").join("") + "---|---|",
     ...r.detail.gop.filter((x) => x.vung === "*" && x.loai === "*").map((x) => {
       const o = r.detail.o.filter((y) => y.nguon === x.nguon);

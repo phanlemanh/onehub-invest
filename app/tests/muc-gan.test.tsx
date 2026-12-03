@@ -12,7 +12,6 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 
 import { MucGan, MucGanSkeleton, thamSoMucGan } from "../src/components/ops/quality/muc-gan"
-import { tyLeO } from "../src/components/ops/quality/muc-gan-bang"
 import { type CanhBaoMucGan, demOTut, gomMucGan, loadMucGan, MUC_GAN, type MucGan as MucGanData } from "../src/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "../src/lib/format"
 // Lõi tính số của pipeline: đi đúng bên ghi thật thay vì fixture viết tay.
@@ -88,15 +87,16 @@ async function dungDong(): Promise<MucGanData> {
   return data!
 }
 
-/** Mọi ô hiện trên bảng phải đúng phần trăm theo mức sâu nhất và số tin; `tyLe` thay được để thử chiều đỏ (đột biến mẫu số). */
-function kiemPhanTram(html: string, data: MucGanData, nguon: string, tyLe = tyLeO) {
+/** Mọi ô hiện trên bảng phải đúng phần trăm theo mức sâu nhất và số tin. Kỳ vọng tính ở đây từ tám số (mẫu số là tổng tám ô),
+ * không mượn hàm của component: component sai mẫu số thì ca này đỏ. */
+function kiemPhanTram(html: string, data: MucGanData, nguon: string) {
   const t = chu(html)
   const dong = data.gop.filter((x) => x.nguon === nguon && x.loai === "*")
   assert.ok(dong.length >= 2, "phải có dòng Mọi vùng và ít nhất một vùng")
   for (const x of dong)
     MUC_GAN.forEach((_, i) => {
       if (!x.n[i]) return
-      const can = `${fmtPct(tyLe(x, i))} ${fmtInt(x.n[i])}`
+      const can = `${fmtPct(x.n[i] / x.n.reduce((s, k) => s + k, 0))} ${fmtInt(x.n[i])}`
       if (!t.includes(can)) throw new Error(`MAU SO: ô ${x.vung}·${MUC_GAN[i]} thiếu «${can}» trên màn`)
     })
 }
@@ -116,8 +116,9 @@ test("DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần 
 
 test("DA14-AC-6 đột biến đổi mẫu số phần trăm làm ca đỏ", coDb, async () => {
   const data = await dungDong()
-  const html = ve(data, "S06")
-  assert.throws(() => kiemPhanTram(html, data, "S06", (x, i) => (x.n[i] / (x.tong + 7))), /MAU SO/)
+  // Component chia cho `tong`: đưa `tong` sai vào bên dựng thì màn ra phần trăm sai, phép kiểm phải bắt được.
+  const sai = ve({ ...data, gop: data.gop.map((x) => ({ ...x, tong: x.tong + 7 })) }, "S06")
+  assert.throws(() => kiemPhanTram(sai, data, "S06"), /MAU SO/)
 })
 
 test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
@@ -129,7 +130,8 @@ test("DA14-AC-6 bảy trạng thái của đặc tả UX", coDb, async () => {
   assert.ok(trong.includes("data-muc-gan-empty") && trong.includes("node pipeline/do-hang-ngay.mjs --write"), "trống có lệnh chạy")
   // lỗi: trang bọc khung trong RegionError có Thử lại; bộ đọc ném lỗi lên
   await assert.rejects(loadMucGan({ query: async () => { throw new Error("db hỏng") } }), /db hỏng/)
-  assert.match(readFileSync(join(GOC, "app/src/app/ops/quality/page.tsx"), "utf8"), /<RegionError what="số mức gắn">/)
+  assert.match(readFileSync(join(GOC, "app/src/app/ops/quality/page.tsx"), "utf8"),
+    /<RegionError what="số mức gắn">\s*<Suspense fallback=\{<MucGanSkeleton \/>\}>\s*<MucGanKhoi /, "trang bọc khung trong ranh giới lỗi (hành vi thật ở ca «lỗi đọc» dưới)")
   // chưa đủ ngày
   const it = ve({ ...data, canh_bao: [], so_ngay_ls: 1 })
   assert.ok(it.includes("data-muc-gan-chua-du-ngay") && chu(it).includes("Cảnh báo bật khi có đủ 3 ngày số (đang có 1)"))
@@ -173,6 +175,32 @@ test("DA14-AC-6 chi tiết bị ẩn hay hỏng: báo không đọc được kè
   const rong = gomMucGan([{ check_name: "do1-muc-gan", entity: "tat-ca", status: "pass", detail: JSON.stringify({ ngay: D, o: [], gop: [] }), checked_at: "2026-11-20" } as never])
   const html = ve(rong, "S05")
   assert.ok(html.includes("data-muc-gan-loai-trong") && chu(html).includes("S05 không có tin") && !html.includes("data-muc-gan-khong-doc-duoc"), "đọc được mà không có tin thì báo không có tin")
+})
+
+test("DA14-AC-6 lỗi đọc: ranh giới lỗi thật hiện «Không tải được số mức gắn» và nút Thử lại, phần khác của trang còn; đọc được thì không hiện", async () => {
+  const { JSDOM } = await import("jsdom")
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3462/ops/quality", pretendToBeVisual: true })
+  Object.assign(globalThis, { window: dom.window, self: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
+    Element: dom.window.Element, Node: dom.window.Node, getComputedStyle: dom.window.getComputedStyle.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true })
+  const React = await import("react")
+  const { createRoot } = await import("react-dom/client")
+  const { RegionError } = await import("../src/components/states/region-error")
+  // Lỗi là lỗi thật của bộ đọc loadMucGan, ném lại trong lúc dựng như server component của trang.
+  const loi = await loadMucGan({ query: async () => { throw new Error("db hỏng") } }).then(() => null, (e: Error) => e)
+  assert.ok(loi, "bộ đọc phải ném lỗi")
+  const Khoi = ({ hong }: { hong: boolean }) => { if (hong) throw loi; return <p>có số</p> }
+  const dung = async (hong: boolean) => {
+    const root = createRoot(dom.window.document.getElementById("root")!, { onCaughtError() {}, onUncaughtError() {} })
+    await React.act(async () => root.render(<AppRouterContext.Provider value={ROUTER as never}>
+      <RegionError what="số mức gắn"><Khoi hong={hong} /></RegionError><p>phần khác</p></AppRouterContext.Provider>))
+    const t = dom.window.document.getElementById("root")!.textContent ?? ""
+    await React.act(async () => root.unmount())
+    return t
+  }
+  const do_ = await dung(true)
+  assert.ok(do_.includes("Không tải được số mức gắn") && do_.includes("Thử lại") && do_.includes("phần khác"), do_)
+  const xanh = await dung(false)
+  assert.ok(xanh.includes("có số") && !xanh.includes("Thử lại"), xanh)
 })
 
 test("DA14-AC-6 tham số URL của hai hàng chọn", () => {
