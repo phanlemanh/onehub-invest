@@ -1,67 +1,61 @@
 schema_version: 1
 feature_slug: transform-phan-moi-lo-nho
-# BẢN NHÁP S1. Ca «TT3-AC-n»: pipeline/tests/transform-lo-nho.itest.mjs (DB của riêng lượt, bản chép dữ liệu thật) và
-# scripts/do-nap-thanh-tin.test.mjs. Hai khoá executor tt3_db, tt3_do thêm vào _acceptance/config.yaml ở S2.
+# BẢN NHÁP S1, lối A. Ca «TT3-AC-n»: pipeline/scripts/transform-lo-nho.test.mjs (hàm thuần, không DB), pipeline/tests/transform-lo-nho.itest.mjs (DB của
+# riêng lượt), scripts/do-nap-thanh-tin.test.mjs. Khoá tt3_thuan, tt3_db, tt3_do thêm vào _acceptance/config.yaml ở S2.
 evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: config:executors.test.tt3_db
-    paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs]
-    expected: "exit 0; '✔ TT3-AC-1 bài mới thành đúng một tin, mã bằng lượt đầy đủ'; should-NOT-fire: '✖ TT3-AC-1'"
+    cmd: config:executors.test.tt3_thuan
+    paths: [pipeline/lib/transform-lo-nho.mjs]
+    expected: "exit 0; '✔ TT3-AC-1 ma trận' mỗi ô một assert; should-NOT-fire: '✖ TT3-AC-1'"
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: config:executors.test.tt3_db
-    long_running: 60
-    paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs]
-    expected: "exit 0; '✔ TT3-AC-2 bảy loại bài: mọi cột và phát biểu bằng lượt đầy đủ'; '✔ chiều đỏ TT3-AC-2: chỉ đọc lô thì ca đỏ gọi «lệch»'; should-NOT-fire: '✖ TT3-AC-2'"
+    cmd: config:executors.test.tt3_thuan
+    paths: [pipeline/lib/transform-lo-nho.mjs]
+    expected: "exit 0; '✔ TT3-AC-2 179 giây không chạy, 180 giây chạy'; '✔ chiều đỏ TT3-AC-2: tính từ lúc bắt đầu thì ca đỏ'; should-NOT-fire: '✖ TT3-AC-2'"
   - id: E3
     criterion: AC-3
     executor: test
     cmd: config:executors.test.tt3_db
     paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-3 số tin nghỉ bằng lượt đầy đủ'; '✔ chiều đỏ TT3-AC-3: danh sách của riêng lô thì ca đỏ gọi số tin bị nghỉ'; should-NOT-fire: '✖ TT3-AC-3'"
+    expected: "exit 0; '✔ TT3-AC-3 năm ca biết bài mới'; should-NOT-fire: '✖ TT3-AC-3'"
   - id: E4
     criterion: AC-4
     executor: test
     cmd: config:executors.test.tt3_db
-    paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-4 chạy lại lô và chạy lượt đầy đủ sau lô: băm hai bảng không đổi'; should-NOT-fire: '✖ TT3-AC-4'"
+    long_running: 45
+    paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs, scripts/zalo-import-daily.sh]
+    expected: "exit 0; '✔ TT3-AC-4 lô, lượt nhanh, lượt 00:00, tiến trình chết'; '✔ chiều đỏ TT3-AC-4: bỏ câu xin khoá thì ca đỏ gọi «hai lượt cùng lúc»'; should-NOT-fire: '✖ TT3-AC-4'"
   - id: E5
     criterion: AC-5
     executor: test
     cmd: config:executors.test.tt3_db
-    paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-5 chỉ ghi tin đổi (đếm xmin)'; should-NOT-fire: '✖ TT3-AC-5'"
+    long_running: 45
+    paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs]
+    expected: "exit 0; '✔ TT3-AC-5 kết quả lô bằng ba bước lượt nhanh, chạy lại không đổi'; '✔ chiều đỏ TT3-AC-5: đổi một cột thì băm đỏ'; should-NOT-fire: '✖ TT3-AC-5'"
   - id: E6
     criterion: AC-6
     executor: test
-    cmd: config:executors.test.tt3_db
-    paths: [pipeline/lib/transform-lo-nho.mjs, pipeline/transform-zalo.mjs]
-    expected: "exit 0; '✔ TT3-AC-6 ba cặp tranh khoá: một bên bỏ lượt, không ghi'; should-NOT-fire: '✖ TT3-AC-6'"
+    cmd: config:executors.test.tt3_do
+    paths: [scripts/do-nap-thanh-tin.mjs]
+    expected: "exit 0; '✔ TT3-AC-6 bằng đáp án tính tay'; '✔ TT3-AC-6 không ngắn hơn thật'; '✔ TT3-AC-6 chưa có sổ thì «ước», không bài thì «không có số»'; should-NOT-fire: '✖ TT3-AC-6'"
   - id: E7
     criterion: AC-7
     executor: test
-    cmd: config:executors.test.tt3_db
-    paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-7 không bài mới: thoát 0 dưới 5 giây, không giao dịch ghi'; should-NOT-fire: '✖ TT3-AC-7'"
+    cmd: config:executors.test.tt3_do
+    paths: [scripts/do-nap-thanh-tin.mjs]
+    expected: "exit 0; '✔ TT3-AC-7 lịch mới p90 ≤ 10 phút, lịch hôm nay p90 > 10 phút' (in hai số); should-NOT-fire: '✖ TT3-AC-7'"
   - id: E8
     criterion: AC-8
     executor: test
-    cmd: config:executors.test.tt3_db
-    long_running: 60
+    cmd: config:executors.test.tt3_thuan
     paths: [pipeline/lib/transform-lo-nho.mjs]
-    expected: "exit 0; '✔ TT3-AC-8 năm cặp: lô ≤ 120 giây, mã cũ > 120 giây' (in số từng lượt và tải); '✔ chiều đỏ TT3-AC-8: mã cũ ở vai lô thì ca đỏ'; should-NOT-fire: '✖ TT3-AC-8', 'không kết luận'"
+    expected: "exit 0; '✔ TT3-AC-8 trần 200 lượt, 6 giờ CPU, sang ngày đặt lại, sổ hỏng thì dừng'; should-NOT-fire: '✖ TT3-AC-8'"
   - id: E9
     criterion: AC-9
     executor: test
-    cmd: config:executors.test.tt3_do
-    paths: [scripts/do-nap-thanh-tin.mjs]
-    expected: "exit 0; '✔ TT3-AC-9 số theo ngày bằng đếm độc lập'; '✔ TT3-AC-9 không bài thì nói «không có số»'; should-NOT-fire: '✖ TT3-AC-9'"
-  - id: E10
-    criterion: AC-10
-    executor: test
     cmd: config:executors.test.tt3_db
     paths: [pipeline/transform-zalo.mjs, scripts/zalo-import-daily.sh]
-    expected: "exit 0; '✔ TT3-AC-10 matchPhuong 5.000 bài như main; năm tệp bên khác không đổi byte'; should-NOT-fire: '✖ TT3-AC-10'"
+    expected: "exit 0; '✔ TT3-AC-9 matchPhuong 5.000 bài như cũ; tệp bên khác không đổi byte so merge-base'; should-NOT-fire: '✖ TT3-AC-9'"

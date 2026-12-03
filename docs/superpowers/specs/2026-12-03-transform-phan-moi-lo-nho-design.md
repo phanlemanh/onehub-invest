@@ -18,45 +18,61 @@ Bốn chỗ trong `runTransformZalo` cần thấy mọi bài, không chỉ bài 
 | `reconcile_stale_offers` (trong `writeOffers`) | gần hết 10.255 tin sống bị cho nghỉ |
 | `rutLoaiHinhCu` | rút loại nhà của mọi bài ngoài lô |
 
-## 3. Hướng chọn: đọc hết, chỉ ghi phần đổi
+## 3. Hướng chọn: lối A (GS phán 03/12)
 
-1. Đọc và gom mọi bài như lượt đầy đủ. Kết quả trong bộ nhớ bằng lượt đầy đủ.
-2. So từng tin với dòng đang có. Chỉ ghi tin mới, tin đổi cột, và tin cho nghỉ. Danh sách mã tin đưa cho bước cho nghỉ là danh sách đủ.
-3. Phát biểu: chỉ ghi dòng chưa có. Việc rút vẫn tính trên tập đủ bài.
-4. Chỉ phân xử lại tin có thay đổi.
-5. Không có bài mới từ lượt trước thì thoát ngay.
-
-Bộ đọc không đổi nên không sinh kết quả khác lượt đầy đủ. Cái tiết kiệm là phần ghi.
-
-Mốc tự đặt trước khi đo: phần đọc và gom trên 2 phút thì hướng này không đủ nhanh. Đo ra 91–102 giây (mục 6): đạt.
-
-Lối không chọn: chỉ xử lý bài mới cùng cụm liên quan. Nhanh hơn, nhưng phải viết lại bốn chỗ ở mục 2, dễ ẩn nhầm tin.
+Chạy NGUYÊN transform hiện có, theo lịch riêng, không chờ nạp xong. Không viết đường ghi tin mới. Lối B («chỉ ghi phần đổi») bị bỏ: phản biện
+ra 1 P0 và 7 P1, để bớt khoảng 50 giây chưa đo.
 
 ## 4. Cách chạy
 
-- Lệnh mới ở `pipeline/lib/transform-lo-nho.mjs`; khoá một người ghi dùng chung với `transform-zalo` (`pg_try_advisory_lock`). Bận thì bỏ
-  lượt, thoát 0, in một dòng.
-- `transform-zalo.mjs` chỉ thêm chỗ móc. Không đổi `matchPhuong` (PL38 gọi). Không sửa `write-offers`, `offer-key`, `assert`.
-- Lượt 00:00 và lượt nhanh vẫn chạy đầy đủ, làm lưới an toàn.
-- Lịch: lượt nạp đang giữ phần đầu của `zalo-import-daily.sh`, là phần của ZCode. Muốn transform chạy **trong lúc** nạp thì cần một dịch vụ
-  riêng (`com.oneinvest.transform-lo-nho`). Cần lời riêng của Mạnh. Không có thì TT3 chỉ rút phần transform của lượt 15 phút.
+Tệp mới `pipeline/lib/transform-lo-nho.mjs`, gọi là **lô**. Dịch vụ nền `com.oneinvest.transform-lo-nho` gọi nó mỗi 60 giây; lô tự quyết có chạy:
 
-## 5. Bảng phủ ca
+1. Chưa đủ 3 phút từ lúc lượt trước KẾT THÚC → thoát 0.
+2. Đã đủ số lượt hay số giờ tính của ngày (mục 5) → thoát 0, ghi sổ «chạm trần».
+3. Khoá s4 đang có lượt chấm (đọc `chu.json`, còn hạn thuê) → thoát 0, ghi sổ «nhường s4». Không đọc được tệp → coi như không có khoá. Giá: những
+   lúc s4 bị giữ dài, bài chờ lượt 15 phút như hôm nay.
+4. Không có bài mới → thoát 0, không mở giao dịch ghi. Cách biết: tổng `n_tup_ins + n_tup_upd + n_tup_del` của `stg_zalo_posts` trong
+   `pg_stat_user_tables`, đọc TRƯỚC lượt, chỉ lưu sau khi lượt xong. Giao dịch commit trễ làm số đổi sau, nên lượt kế thấy. Thống kê bị đặt lại
+   làm số khác đi, nên chạy thừa một lượt, không bỏ sót.
+5. Chạy ba bước nối nhau như chuỗi hiện có (không chen gì giữa): `transform-zalo.mjs` (trong đó có gắn toà, gắn căn), `phuong-tu-du-an.mjs --ghi
+   --noi-tiep`, `transform-media.mjs S03 S05`. `refresh-bait-gap` và `xep-hang-gia` để lượt 15 phút. `lock_timeout` 10 giây như lượt nhanh.
 
-Số đếm và cột «ai đọc phía sau»: phiếu cơ hội, mục «Bảng phủ ca». Bổ sung:
+**Một lượt transform tại một thời điểm.** Khoá có sẵn của bộ nạp (`apify-daily.state.lock`) được giữ suốt lúc nạp, dùng nó thì lô lại phải chờ nạp. Nên
+thêm khoá DB kiểu `pg_try_advisory_lock` (kiểu kho đã dùng) ngay đầu `main()` của `transform-zalo.mjs`, trước BEGIN, giữ tới sau gắn căn:
 
-| Ca | Phải ra |
+| Ai gặp khoá | Làm gì |
 |---|---|
-| bài mới trùng khoá gom của tin cũ | cùng mã tin, số bài tăng |
-| bài mới làm hai tin nhập lại | bằng lượt đầy đủ |
-| bài mới làm tin tách | bằng lượt đầy đủ |
-| tin không có bài mới | không dòng nào bị ghi |
-| bài tìm mua, rổ, quảng cáo | không thành tin |
-| chạy lô hai lần | lần hai không đổi dòng nào |
-| lô chạy khi lượt đầy đủ đang chạy | lô bỏ lượt |
-| không có bài mới | thoát ngay, không mở giao dịch ghi |
+| lô | thoát 0, ghi sổ «bỏ lượt» |
+| lượt nhanh (`S03_LUOT_NHANH=1`) | thoát 0, in «bỏ lượt: lô đang chạy»; không tính vào sổ 8 lượt đụng khoá |
+| lượt 00:00 | chờ tối đa 10 phút, rồi thoát khác 0 (JOB FAIL). Không bao giờ bỏ |
+| chạy tay | như lượt 00:00 |
 
-## 6. Số đo (03/12, 14:30–14:36Z)
+Khoá là khoá phiên: tiến trình chết thì DB tự nhả. Đối với `matchPhuong`, `write-offers`, `offer-key`, `assert`: không sửa.
+
+## 5. Trần tải (khai trước)
+
+Tối đa 200 lượt và 6 giờ CPU của tiến trình node mỗi ngày giờ VN; chạm trần thì ngừng tới 00:00. Căn cứ, SUY: ban ngày 15 giờ, mỗi vòng khoảng 6 phút là
+150 lượt; phần tính trong bộ nhớ đo 88–98 giây, 150 lượt là khoảng 4 giờ. Chưa đo CPU thật của DB.
+
+## 6. Bài chờ bao lâu (SUY, chưa đo)
+
+Bài tới ngẫu nhiên trong vòng «chạy R phút, nghỉ 3 phút». Chờ p90 = 0,9 × (R + 3) + R:
+
+| R | p90 | nhiều nhất |
+|---|---|---|
+| 2,5 phút (bản chép 142–154 giây) | 7,5 phút | 8 phút |
+| 3,0 phút (máy thu trung vị 181 giây) | 8,4 phút | 9 phút |
+| 4,7 phút (máy thu p90 280 giây) | 11,6 phút | 12,4 phút |
+
+Nhịp gọi 60 giây có thể thêm tới 1 phút. Lúc máy bận thì **vượt 10 phút**. Cả ngày có đạt không chỉ biết sau khi áp. Không tính lúc lô nhường s4.
+
+## 7. Thước
+
+`scripts/do-nap-thanh-tin.mjs` (chỉ đọc). Bảng nạp không ghi giờ vào, nên mỗi lần dịch vụ gọi lô, lô ghi một dòng mốc (giờ, mã giao dịch lớn nhất của DB)
+vào sổ ở `pipeline/logs/`. Giờ vào của bài lấy theo mốc TRƯỚC nó, nên số báo dài hơn thật tối đa một nhịp gọi; không bao giờ ngắn hơn thật. Trước khi có
+sổ: ước theo mã giao dịch như 02/12, in kèm chữ «ước».
+
+## 8. Số đo (03/12, 14:30–14:36Z)
 
 Bản chép `oneinvest_suite_tt3`, trong `BEGIN … ROLLBACK`, script `probes/do-transform.mjs` ở commit 3b464d40b, dưới khoá s4 của lượt TT3
 (khoá mang slug cũ `ngan-bai-da-gop`; GS bảo giữ nguyên). Tải máy 6,3–6,4. Dữ liệu: 321.833 bài, 10.451 tin. Hai lượt, giây:
@@ -73,12 +89,8 @@ Bản chép `oneinvest_suite_tt3`, trong `BEGIN … ROLLBACK`, script `probes/do
 
 - Chỗ tốn nhất là tính trong bộ nhớ, hơn 60%. Phần ghi và phân xử chừng 51–52 giây.
 - Câu ghi phát biểu nặng nhất (14,4–14,5 giây) thêm 0 dòng: tốn giờ mà không đổi gì. Số tin thật sự đổi trong lượt thì chưa đếm.
-- SUY, chưa đo: chỉ ghi phần đổi bỏ được gần hết 51–52 giây, còn 91–102 giây một lô. Dưới mốc 2 phút ở mục 3, nên hướng này giữ.
-- SUY, chưa đo: lịch 3 phút, lô 100 giây thì bài chờ nhiều nhất chừng 5 phút. Máy bận thì lâu hơn: trên máy thu cả bước transform là
-  181 giây (trung vị) và 280 giây (p90).
-- Nhớ lại kết quả đọc của bài cũ có thể cắt tiếp phần 88–98 giây. Chưa đo, để ngoài phạm vi trừ khi AC-8 đỏ.
 - Không đo: COMMIT thật, gắn toà, gắn căn. Chỉ hai lượt, chưa đủ để nói p90.
 
-## 7. Chưa tính tới
+## 9. Chưa tính tới
 
 Đẩy cloud (HT10), bước nạp S03 và nạp đêm (ZV), đọc gộp (TT2).

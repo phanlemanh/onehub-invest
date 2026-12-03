@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: "Bài S03 vừa vào bảng nạp được dựng thành tin trong vài phút, không chờ hết lượt nạp; chạy lại không nhân đôi, không cho nghỉ nhầm tin"
+feature: "Bài S03 vừa vào bảng nạp được dựng thành tin trong vài phút, không chờ hết lượt nạp, bằng đúng transform hiện có chạy theo lịch riêng"
 slug: transform-phan-moi-lo-nho
 owner: phanlemanh@gmail.com
 risk_tier: T2
@@ -15,66 +15,64 @@ approved_at:
 
 ## Context
 
-Hàng TT3 (đợt tin-tuc-thoi-2411, mốc MSV2, hạn 07/12), chỉ S03 (GS phán 03/12). Đo 03/12 trên bản chép (design §6): một lượt đầy đủ 142–154 giây, trong đó tính trong bộ nhớ 88–98 giây, ghi và phân xử 51–52 giây.
-Nền 02/12 (ước): vào bảng nạp → thành tin p50 19 phút, p90 32 phút.
-
-## Criteria
-
-- AC-1 (bài mới thành tin): Given một bản chép DB đã chạy lượt đầy đủ, rồi thêm một bài rao S03 đủ giá, diện tích, khu vực, When chạy lô,
-  Then có đúng một tin mới mang bài ấy, và mã tin bằng mã mà lượt đầy đủ cấp.
-- AC-2 (bằng lượt đầy đủ): Given hai bản chép giống nhau cùng thêm 200 bài mới (bài đơn, bài đăng lại, bài làm tin nhập lại, bài làm tin tách,
-  bài tìm mua, rổ, quảng cáo), When một bản chạy lô và bản kia chạy lượt đầy đủ, Then mọi cột của tin và mọi phát biểu còn sống bằng nhau
-  (trừ cột giờ và mã lượt); ca chép lô chỉ đọc 200 bài thì đỏ gọi «lệch».
-- AC-3 (không cho nghỉ nhầm): Given tập tin sống trước lô, When chạy lô với một bài mới, Then số tin chuyển sang nghỉ bằng đúng số mà lượt
-  đầy đủ cho nghỉ; chiều đỏ: bản chép đưa danh sách mã của riêng lô cho bước cho nghỉ thì ca đỏ và gọi số tin bị nghỉ.
-- AC-4 (chạy lại): Given lô vừa chạy xong, When chạy lại ngay, Then không dòng `sale_offer_records` hay `field_assertions` nào đổi (so băm toàn
-  bảng); và chạy lượt đầy đủ sau đó cũng không đổi dòng nào.
-- AC-5 (chỉ ghi phần đổi): Given lô có 3 bài mới, When chạy, Then số dòng tin bị ghi không quá số tin đổi (đếm bằng xmin), và tin không có bài
-  mới giữ nguyên xmin.
-- AC-6 (một người ghi): Given lượt đầy đủ đang giữ khoá, When chạy lô, Then lô thoát 0, in một dòng «bỏ lượt», không ghi dòng nào; và
-  ngược lại; hai lô cùng lúc thì một lô bỏ lượt.
-- AC-7 (không có bài mới): Given không bài nào mới từ lượt trước, When chạy lô, Then thoát 0 trong 5 giây, không mở giao dịch ghi.
-- AC-8 (nhanh hơn mã cũ): Given một bản chép DB máy thu thêm 20 bài mới, When chạy xen kẽ 5 cặp «lượt đầy đủ của mã cũ, rồi lô» trong cùng một lần
-  đo (mỗi lượt đặt lại cùng dữ liệu bằng ROLLBACK), Then cả 5 lô ≤ 120 giây và cả 5 lượt mã cũ > 120 giây (đối chứng: mã cũ phải đỏ ở ngưỡng
-  này). Có lượt mã cũ ≤ 120 giây thì ca báo «không kết luận» và hỏng, không được xanh. In tải máy và số từng lượt.
-- AC-9 (thước): Given DB máy thu, When chạy `scripts/do-nap-thanh-tin.mjs` (chỉ đọc), Then in theo ngày số bài, p50 và p90 của «vào bảng nạp → có
-  trong `sale_offers`» cho S03; không bài thì nói «không có số», không in 0; đầu ra chỉ mang mã nguồn và số.
-- AC-10 (không đổi phần của bên khác): Given nhánh, When so với main, Then `matchPhuong` cho cùng kết quả trên 5.000 bài thật; `write-offers`,
-  `offer-key`, `assert`, `transform-chotot` và phần trên ranh giới làn của `zalo-import-daily.sh` không đổi byte nào.
+Hàng TT3 (mốc MSV2, hạn 07/12), chỉ S03. Lối A (GS phán 03/12): giữ nguyên transform, chạy theo lịch riêng. Nền 02/12 (ước): vào bảng nạp → thành tin
+p50 19 phút, p90 32 phút. Một lượt transform: 142–154 giây trên bản chép; trên máy thu p50 181 giây, p90 280 giây.
+KHÔNG có dịch vụ nền `com.oneinvest.transform-lo-nho` thì hàng này không đổi số nào. Plist là lời riêng của Mạnh, chữ ký Cổng Bằng chứng không phủ.
 
 ## Con số trên màn
 
-| Số | Hôm nay | Sau TT3, có dịch vụ nền | Sau TT3, không có dịch vụ nền | Lệnh |
+| Số | Hôm nay | Sau TT3, có dịch vụ nền | Không có dịch vụ nền | Lệnh |
 |---|---|---|---|---|
-| S03, vào bảng nạp → thành tin, 07–22h, p90 | 32 phút (02/12 cả ngày; ước) | đích ≤ 10 phút; chưa đo | gần như không đổi: chỉ bớt phần ghi của lượt 15 phút, chưa đo | AC-9 (lệnh mới) |
-| S03, đăng → đủ trường để hiện, p50 và p90 | 27 và 50 phút (181 tin, 01–02/12, chưa tính đẩy cloud) | chưa đo | chưa đo | câu đo trong phiếu cơ hội |
-| S03, đăng → hiện trên Invest, p50 | 739 phút (02/12, lệnh TT1) | TT1 sẽ KHÔNG đổi, vì nó đợi nhãn đọc gộp đêm | không đổi | `scripts/thuoc-dang-den-invest.mjs` |
-| Một lượt transform trên bản chép | 142–154 giây | lô 91–102 giây: SUY, chưa đo | như bên trái | `probes/do-transform.mjs` |
+| S03, vào bảng nạp → thành tin, p90, 07–22h | 32 phút (02/12 cả ngày; ước) | đích ≤ 10 phút; SUY 7,5–8,4 phút, máy bận 11,6 phút; chưa đo | không đổi | `scripts/do-nap-thanh-tin.mjs` (AC-6) |
+| S03, đăng → đủ trường để hiện | p50 27, p90 50 phút (181 tin, chưa tính đẩy cloud) | chưa đo | không đổi | câu đo trong phiếu |
+| S03, đăng → hiện trên Invest | p50 739 phút (02/12, TT1) | TT1 KHÔNG đổi: nó đợi nhãn đọc gộp đêm | không đổi | `scripts/thuoc-dang-den-invest.mjs` |
 
-Phần chỉ đạt khi có dịch vụ nền `com.oneinvest.transform-lo-nho`: dòng đầu. Cần lời riêng của Mạnh (Hỏi-1).
+## Criteria
+
+- AC-1 (khi nào chạy): Given ma trận viết trước {đủ 3 phút · chưa đủ} × {có bài mới · không} × {s4 trống · có lượt chấm còn hạn · hết hạn · tệp hỏng} × {dưới trần ·
+  chạm trần}, When gọi lô với đồng hồ và DB giả, Then mỗi ô ra đúng một trong «chạy», «chưa đủ nghỉ», «không bài mới», «nhường s4», «chạm trần»; mọi ô
+  không chạy thoát 0, ghi đúng một dòng sổ (trừ «chưa đủ nghỉ» và «không bài mới»: không ghi), và không mở giao dịch ghi.
+- AC-2 (3 phút tính từ lúc xong): Given lượt trước kết thúc lúc T (chạy 280 giây), When gọi lô ở T + 179 giây và T + 180 giây, Then lần đầu không chạy, lần sau
+  chạy; chiều đỏ: tính từ lúc BẮT ĐẦU thì ca đỏ.
+- AC-3 (biết có bài mới): Given DB của lượt, When (a) không gì đổi, (b) chèn bài, (c) sửa chữ bài tại chỗ, (d) giao dịch chèn mở trước nhưng commit SAU khi lô đọc
+  mốc, (e) lượt hỏng giữa chừng, Then (a) không chạy; (b), (c), (d) chạy ở lượt này hay lượt kế; (e) mốc không tiến và lượt sau chạy lại.
+- AC-4 (không hai lượt cùng lúc): Given một transform đang giữ khoá, When lô, lượt nhanh, lượt 00:00 tới, Then lô và lượt nhanh thoát 0, in «bỏ lượt», 0 dòng ghi; lượt 00:00
+  chờ rồi chạy khi khoá nhả, quá 10 phút thì thoát khác 0. Giết tiến trình giữ khoá thì bên sau chạy được ngay. Lượt nhanh bỏ lượt KHÔNG tăng sổ 8 lượt. Chiều đỏ:
+  bỏ câu xin khoá thì ca đỏ gọi «hai lượt cùng lúc».
+- AC-5 (kết quả như chuỗi cũ): Given hai bản chép giống nhau cùng thêm bài mới (đơn, đăng lại, tìm mua, rổ), When một bản chạy lô, bản kia chạy ba bước của lượt nhanh, Then mọi cột
+  của tin, phát biểu sống, gắn toà, gắn căn, phường và ảnh bằng nhau (trừ cột giờ và mã lượt, liệt cứng trong test); đổi một cột thường thì băm đỏ; chạy lô lần hai sau
+  đó không đổi cột nào.
+- AC-6 (thước): Given sổ mốc và DB của lượt, When chạy `scripts/do-nap-thanh-tin.mjs` (giao dịch READ ONLY), Then in theo ngày số bài, p50, p90, có lọc 07–22h; bằng đáp án tính
+  tay; số báo không bao giờ ngắn hơn thật; chưa có sổ mốc thì in «ước»; không bài thì «không có số»; chỉ in mã nguồn và số.
+- AC-7 (chờ ≤ 10 phút, mô phỏng có đối chứng): Given giờ vào thật của bài S03 một ngày 07–22h và thời gian lượt lấy từ sổ bước thật (213 lượt), When mô phỏng lịch mới và lịch hôm nay
+  bằng CÙNG hàm mô phỏng, Then lịch hôm nay p90 > 10 phút (đối chứng phải đỏ) và lịch mới p90 ≤ 10 phút. Lịch mới không đạt thì ca ĐỎ và dừng ở cổng, không nới ngưỡng.
+- AC-8 (trần tải): Given sổ ngày, When lô chạm 200 lượt hay 6 giờ CPU node, Then không chạy nữa tới 00:00 giờ VN; mỗi dòng sổ có số lượt và CPU giây cộng dồn của ngày;
+  sổ hỏng thì không chạy (đóng mặc định) và thoát khác 0.
+- AC-9 (ranh giới): Given nhánh, When so với merge-base, Then `write-offers`, `offer-key`, `assert`, `transform-chotot` và phần trên ranh giới làn của `zalo-import-daily.sh` không
+  đổi byte; `matchPhuong` như cũ trên 5.000 bài thật; không plist nào được cài bởi nhánh.
 
 ## Câu hỏi
 
-- Hỏi-1: lô chạy theo lịch nào? Khuyến nghị **một dịch vụ nền riêng `com.oneinvest.transform-lo-nho`, mỗi 3 phút**, vì chỉ vậy lô mới chạy
-  trong lúc nạp. Cần lời riêng của Mạnh và là một bước áp sau khi gộp. Lối khác: chỉ chạy trong lượt 15 phút; rẻ hơn nhưng không đạt p90 ≤ 10 phút.
-- Hỏi-2: ngưỡng «p90 ≤ 10 phút» đo cả ngày hay 07–22h? Khuyến nghị **07–22h**, vì đêm chưa có lượt nạp. Lối khác: cả ngày, phải đợi ZV nạp đêm.
+- Hỏi-1 (lời riêng của Mạnh): có cho cài dịch vụ nền `com.oneinvest.transform-lo-nho`, gọi mỗi 60 giây, không? Khuyến nghị **cho**, áp SAU khi gộp và đo. Lối khác: không cho; khi đó
+  hàng không đổi số nào, nên xếp lại.
+- Hỏi-2: ngưỡng 10 phút đo 07–22h hay cả ngày? Khuyến nghị **07–22h**, vì đêm không có lượt nạp. Lối khác: cả ngày, phải đợi ZV nạp đêm.
 
 ## Coverage
 
-Trục: bài (mới đơn · đăng lại · nhập lại · tách · không thành tin) × lượt (lô · đầy đủ · hai lô) × trạng thái (có bài mới · không có · đang khoá).
-- Bài đơn → AC-1; năm loại bài → AC-2; tin nghỉ → AC-3; chạy lại → AC-4; phần ghi → AC-5; khoá → AC-6; rỗng → AC-7; tốc độ → AC-8; thước → AC-9;
-  ranh giới → AC-10.
+Trục: điều kiện chạy (nghỉ · bài mới · s4 · trần) → AC-1, AC-2, AC-3, AC-8; tranh khoá (lô · lượt nhanh · 00:00 · chết giữa chừng) → AC-4; kết quả → AC-5;
+đo → AC-6, AC-7; ranh giới → AC-9. Bỏ quét hình thái đầy đủ: xem sổ quyết định.
 
 ## Đường đo
 
-- `bat_khi` của hàng: «p90 ≤ 10 phút cho S03» → AC-9 (thước) + số sau áp; «chạy lại lô không nhân đôi bản ghi» → AC-4.
-- «Lệnh TT1» trong `bat_khi` không đo chặng này; AC-9 làm lệnh riêng.
+- «p90 ≤ 10 phút cho S03» → AC-7 trước áp (mô phỏng), AC-6 trên một ngày trọn sau áp. SAU ÁP mà p90 > 10 phút thì CHẾT, gỡ dịch vụ.
+- «Chạy lại không nhân đôi» → AC-5. «Lệnh TT1» trong `bat_khi` không đo chặng này.
 
 ## Out of scope
 
-- S06 (PL38); đẩy cloud (HT10); bước nạp và nạp đêm (ZV); đọc gộp (TT2); sửa TT1 (P2).
-- Cài dịch vụ nền: bước áp, cần lời riêng của Mạnh.
+- S06 (PL38); đẩy cloud (HT10); nạp và nạp đêm (ZV); đọc gộp (TT2); sửa TT1 (P2); viết lại đường ghi tin (lối B).
+- Cài plist: bước áp, lời riêng của Mạnh.
 
 ## Notes
 
-- Chưa khai hạng thật sự T3 hay T2: máy suy T2; chạm đường ghi tin lõi nên gap-probe xét lại.
+- Nhường s4 nghĩa là lúc s4 bị giữ dài, bài chờ như hôm nay. Tỉ lệ thời gian s4 bị giữ: chưa đo. AC-7 không tính phần này.
+- `t3_paths` không có transform-zalo, máy suy T2; phản biện từng đề nghị T3 vì chạm đường ghi tin. Lối A không đổi cách ghi.
