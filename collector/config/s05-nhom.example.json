@@ -1,0 +1,6 @@
+{
+  "_ghi_chu": "MẪU — danh sách nhóm nguồn S05 KHÔNG vào kho (kho công khai). Chép thành tệp local (mặc định ~/.oneinvest/s05-nhom.json, đè bằng env S05_CONFIG_TEP) rồi chmod 600: sai quyền hoặc thiếu tệp thì bộ thu dừng trước khi mở trình duyệt. id = định danh nhóm công khai trên nền tảng; đường nhóm dựng từ id, không ghi tay (ghi kèm duong thì phải khớp). Tên nhóm cộng đồng là tầng C — được ghi. Gốc URL nguồn lấy từ env S05_WEB_BASE lúc chạy (tầng A runtime). Chỉ nhận nhóm công khai hoặc tài khoản thu đã là thành viên do người phụ trách tự tham gia.",
+  "nhom": [
+    { "id": "<id-nhóm>", "ten": "<tên nhóm>" }
+  ]
+}

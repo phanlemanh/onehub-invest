@@ -43,13 +43,20 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const TAM_OUT = mkdtempSync(join(tmpdir(), "s05-thu-out-"));
 process.env.S05_OUT_DIR ??= TAM_OUT;
 process.on("exit", () => rmSync(TAM_OUT, { recursive: true, force: true }));
+// 0312-1: danh sách nhóm ở tệp LOCAL quyền 600 ngoài kho — script con dùng chung tệp fixture này
+// (mọi lượt, kể cả --dang-nhap, đọc tệp nhóm TRƯỚC khi mở trình duyệt)
+const TEP_NHOM_600 = join(TAM_OUT, "nhom-600.json");
+writeFileSync(TEP_NHOM_600, JSON.stringify({ nhom: [{ id: "a", ten: "Nhóm A" }] }), { mode: 0o600 });
 
 const DUONG_SCRIPT = fileURLToPath(new URL("./thu-nhom-s05.mjs", import.meta.url));
-const { parseArgs, docNhomTuCauHinh, nhanDienChan, hopNhat, khuonMessage } = await import(
+const { parseArgs, docNhomTuCauHinh, duongNhom, nhanDienChan, hopNhat, khuonMessage } = await import(
   `file://${DUONG_SCRIPT}`
 );
 
 const docTepGia = (noiDung) => async () => noiDung;
+// 0312-1: tệp nhóm local phải là tệp thường quyền 600 — stat giả theo cùng khuôn (bit loại tệp + quyền)
+const statCua = (mode) => async () => ({ isFile: () => true, mode: 0o100000 | mode });
+const stat600 = statCua(0o600);
 const docLoi = async () => {
   const e = new Error("ENOENT");
   e.code = "ENOENT";
@@ -122,14 +129,10 @@ test("b/parseArgs: flag đè env, env đè mặc định", () => {
 });
 test("b/trần-nhóm: cấu hình vượt trần → cắt đúng số", async () => {
   const tep = JSON.stringify({
-    nhom: [
-      { id: "a", duong: "/groups/a" },
-      { id: "b", duong: "/groups/b" },
-      { id: "c", duong: "/groups/c" },
-    ],
+    nhom: [{ id: "a" }, { id: "b" }, { id: "c" }],
   });
-  assert.equal((await docNhomTuCauHinh("t", docTepGia(tep), 2)).length, 2);
-  assert.equal((await docNhomTuCauHinh("t", docTepGia(tep))).length, 3);
+  assert.equal((await docNhomTuCauHinh("t", docTepGia(tep), 2, stat600)).length, 2);
+  assert.equal((await docNhomTuCauHinh("t", docTepGia(tep), Infinity, stat600)).length, 3);
 });
 test("b/trần-bài: hợp nhất graphql ưu tiên + cắt trần", () => {
   const g = Array.from({ length: 9 }, (_, i) => ({ post_id: `p${i}`, time_unix: 100 + i, text: `t${i}` }));
@@ -140,11 +143,11 @@ test("b/trần-bài: hợp nhất graphql ưu tiên + cắt trần", () => {
   assert.equal(r[4].post_id, "p4");
 });
 test("b/đọc-cấu-hình: sai khuôn đường/rỗng/thiếu tệp → lỗi rõ", async () => {
-  await assert.rejects(docNhomTuCauHinh("t", docLoi), /không đọc được/);
-  await assert.rejects(docNhomTuCauHinh("t", docTepGia("không phải json")), /JSON/);
-  await assert.rejects(docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [] }))), /thiếu mảng/);
+  await assert.rejects(docNhomTuCauHinh("t", docLoi, Infinity, docLoi), /không đọc được/);
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia("không phải json"), Infinity, stat600), /JSON/);
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [] })), Infinity, stat600), /thiếu mảng/);
   await assert.rejects(
-    docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "x", duong: "https://le/oo" }] }))),
+    docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "x", duong: "https://le/oo" }] })), Infinity, stat600),
     /\/groups\/<id>/,
   );
 });
@@ -221,7 +224,7 @@ function taoPageGia({ checkpointTuCuon = Infinity, baiMotLan = 1, baiCoDinh = nu
   };
   const page = {
     goto: async () => { truyen.soGoto++; },
-    url: () => "https://nguon/groups/g1",
+    url: () => `https://nguon-vi-du.invalid${duongNhom("g1")}`,
     textContent: async () => {
       truyen.soText++;
       return truyen.soWheel >= checkpointTuCuon
@@ -245,8 +248,8 @@ function taoPageGia({ checkpointTuCuon = Infinity, baiMotLan = 1, baiCoDinh = nu
   return { page, truyen };
 }
 const NHOM_GIA = [
-  { id: "g1", ten: "n1", url: "https://nguon/groups/g1" },
-  { id: "g2", ten: "n2", url: "https://nguon/groups/g2" },
+  { id: "g1", ten: "n1", url: `https://nguon-vi-du.invalid${duongNhom("g1")}` },
+  { id: "g2", ten: "n2", url: `https://nguon-vi-du.invalid${duongNhom("g2")}` },
 ];
 const GIA_DEPS = (page) => ({
   nhomCauHinh: NHOM_GIA,
@@ -676,26 +679,27 @@ test("h/3-giảm-đột-ngột-đỏ: so thẳng với lượt trước, bỏ mi
 // h4 — --nhom đưa tay: cùng khuôn và cùng gốc với đường đọc cấu hình
 test("h/4-nhom-tay: chỉ nhận <gốc>/groups/<id> công khai cùng gốc S05_WEB_BASE; trả id và đường chuẩn; miền lạ, query, hash, duyệt thư mục → ném", () => {
   const goc = "https://goc-vi-du.invalid";
-  assert.deepEqual(kiemNhomTay(`${goc}/groups/abc-123`, goc), { id: "abc-123", ten: "abc-123", duong: "/groups/abc-123", url: `${goc}/groups/abc-123` });
-  assert.deepEqual(kiemNhomTay(`  ${goc}/groups/x.yz_1  `, `${goc}/`), { id: "x.yz_1", ten: "x.yz_1", duong: "/groups/x.yz_1", url: `${goc}/groups/x.yz_1` }, "cắt khoảng trắng, gốc có dấu gạch cuối");
+  // 0312-1: fixture dựng đường nhóm qua duongNhom — không viết tay khuôn URL nhóm
+  assert.deepEqual(kiemNhomTay(`${goc}${duongNhom("abc-123")}`, goc), { id: "abc-123", ten: "abc-123", duong: duongNhom("abc-123"), url: `${goc}${duongNhom("abc-123")}` });
+  assert.deepEqual(kiemNhomTay(`  ${goc}${duongNhom("x.yz_1")}  `, `${goc}/`), { id: "x.yz_1", ten: "x.yz_1", duong: duongNhom("x.yz_1"), url: `${goc}${duongNhom("x.yz_1")}` }, "cắt khoảng trắng, gốc có dấu gạch cuối");
   const SAI = /--nhom chỉ nhận <gốc nguồn>\/groups\/<id> công khai, cùng gốc với S05_WEB_BASE/;
   const cacSai = [
-    ["gốc khác", `https://mien-khac.invalid/groups/abc`],
-    ["thêm đoạn trước", `https://${goc.slice(8)}.invalid/groups/a`],
-    ["query", `${goc}/groups/abc?x=1`],
-    ["hash", `${goc}/groups/abc#frag`],
-    ["duyệt thư mục", `${goc}/groups/./../x`],
+    ["gốc khác", `https://mien-khac.invalid${duongNhom("abc")}`],
+    ["thêm đoạn trước", `https://${goc.slice(8)}.invalid${duongNhom("a")}`],
+    ["query", `${goc}${duongNhom("abc")}?x=1`],
+    ["hash", `${goc}${duongNhom("abc")}#frag`],
+    ["duyệt thư mục", `${goc}${duongNhom(".")}/../x`],
     ["không phải /groups/", `${goc}/posts/abc`],
-    ["hai dấu gạch ở giữa", `${goc}//mien-khac.invalid/groups/a`],
-    ["ký tự mã hoá", `${goc}/groups/a%2Fb`],
-    ["khoảng trắng trong id", `${goc}/groups/a b`],
+    ["hai dấu gạch ở giữa", `${goc}//mien-khac.invalid${duongNhom("a")}`],
+    ["ký tự mã hoá", `${goc}${duongNhom("a")}%2Fb`],
+    ["khoảng trắng trong id", `${goc}${duongNhom("a")} b`],
     ["thiếu id", `${goc}/groups/`],
-    ["gốc rỗng", `${goc}/groups/a`].slice(0, 2),
+    ["gốc rỗng", `${goc}${duongNhom("a")}`].slice(0, 2),
   ];
   for (const [ten, url] of cacSai.slice(0, 9)) assert.throws(() => kiemNhomTay(url, goc), SAI, ten);
-  assert.throws(() => kiemNhomTay(`${goc}/groups/a`, ""), SAI, "thiếu gốc → ném");
+  assert.throws(() => kiemNhomTay(`${goc}${duongNhom("a")}`, ""), SAI, "thiếu gốc → ném");
   assert.throws(() => kiemNhomTay("", goc), SAI, "thiếu URL → ném");
-  assert.throws(() => kiemNhomTay(`${goc}/groups/a/groups/b`, goc), SAI, "hai tầng groups");
+  assert.throws(() => kiemNhomTay(`${goc}${duongNhom(`a${duongNhom("b")}`)}`, goc), SAI, "hai tầng groups");
   // main dùng hàm này và không còn lấy thẳng chuỗi argv làm id nhóm
   const ma = readFileSync(DUONG_SCRIPT, "utf8");
   assert.match(ma, /nhomCauHinh = \[kiemNhomTay\(ARGS\.nhomTay, webBase\)\]/);
@@ -706,7 +710,7 @@ test("h/4-nhom-tay-đỏ: bỏ so gốc → URL ở miền lạ vẫn được n
     "if (!goc || !m || m[1] !== goc) {",
     "if (!goc || !m) {",
     async (mo) => {
-      assert.equal(mo.kiemNhomTay("https://mien-khac.invalid/groups/abc", "https://goc-vi-du.invalid").id, "abc",
+      assert.equal(mo.kiemNhomTay(`https://mien-khac.invalid${duongNhom("abc")}`, "https://goc-vi-du.invalid").id, "abc",
         "bản hỏng nhận miền lạ — ca h/4-nhom-tay phía trên phải đỏ khi áp");
     },
   );
@@ -728,7 +732,7 @@ test("h/6-rào-nấc-0: thiếu S05_CHO_PHEP_THU → thoát 1 với dòng rào, 
     ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid",
     // bảo vệ kép: chọn ứng viên cft mà KHÔNG đặt đường — nếu mã lỡ vượt rào thì lớp trình duyệt
     // ném «thiếu ONEHUB_BROWSER_CFT» TRƯỚC khi mở gì; thông điệp khác dòng rào nên phân biệt được
-    ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT,
+    ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT, S05_CONFIG_TEP: TEP_NHOM_600,
   };
   const chay = (args, env) =>
     new Promise((resolve) => {
@@ -748,7 +752,7 @@ test("h/6-rào-nấc-0: thiếu S05_CHO_PHEP_THU → thoát 1 với dòng rào, 
   assert.doesNotMatch(r2.h, /nấc 0: chưa cho phép/, "có biến thì không in dòng rào");
   assert.match(r2.h + r2.e, /ONEHUB_BROWSER_CFT/, "đi tiếp tới lớp trình duyệt");
   // (3) --nhom đưa tay cũng bị rào
-  const r3 = await chay(["--nhom", "https://goc-vi-du.invalid/groups/a"], base);
+  const r3 = await chay(["--nhom", `https://goc-vi-du.invalid${duongNhom("a")}`], base);
   assert.match(r3.h, /nấc 0: chưa cho phép/);
   // (4) --dang-nhap là thao tác của người → không cần biến
   const r4 = await chay(["--dang-nhap"], base);
@@ -771,7 +775,7 @@ test("h/6-rào-nấc-0-đỏ: bỏ rào → thiếu biến vẫn đi thẳng t�
     const envSach = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(S05_|ONEHUB_)/.test(k)));
     const r = await new Promise((resolve) => {
       const p = spawn(process.execPath, [ban], {
-        env: { ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid", ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT },
+        env: { ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid", ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT, S05_CONFIG_TEP: TEP_NHOM_600 },
         stdio: ["ignore", "pipe", "pipe"], timeout: 20_000,
       });
       let h = "", e = "";
@@ -791,7 +795,8 @@ test("script-con/--tu-kho: đọc config fixture + khuôn mẫu, thoát 0", asyn
   const tep = join(tam, "nhom.json");
   await writeFile(
     tep,
-    JSON.stringify({ nhom: [{ id: "id1", ten: "Nhóm Một", duong: "/groups/id1" }] }),
+    JSON.stringify({ nhom: [{ id: "id1", ten: "Nhóm Một" }] }),
+    { mode: 0o600 },
   );
   try {
     const r = await new Promise((resolve) => {
@@ -815,4 +820,75 @@ test("script-con/--tu-kho: đọc config fixture + khuôn mẫu, thoát 0", asyn
   } finally {
     await rm(tam, { recursive: true, force: true });
   }
+});
+
+// script-con — 0312-1: thiếu tệp nhóm local hoặc sai quyền → DỪNG trước khi mở trình duyệt
+test("script-con/thiếu-tệp-nhóm-local: vượt rào nấc 0 mà thiếu tệp / sai quyền → thoát 1, in lý do, KHÔNG tới lớp trình duyệt; tệp đúng quyền thì đi tiếp", async () => {
+  const envSach = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(S05_|ONEHUB_)/.test(k)));
+  const base = {
+    ...envSach, S05_NODE_BIN: process.execPath, S05_WEB_BASE: "https://goc-vi-du.invalid",
+    ONEHUB_TRINH_DUYET: "cft", S05_OUT_DIR: TAM_OUT, S05_CHO_PHEP_THU: "1",
+  };
+  const chay = (env) =>
+    new Promise((resolve) => {
+      const p = spawn(process.execPath, [DUONG_SCRIPT], { env, stdio: ["ignore", "pipe", "pipe"], timeout: 20_000 });
+      let h = "", e = "";
+      p.stdout.on("data", (d) => (h += d));
+      p.stderr.on("data", (d) => (e += d));
+      p.on("close", (code) => resolve({ code, h, e }));
+    });
+  const tam = await mkdtemp(join(tmpdir(), "s05-nhom-loi-"));
+  try {
+    const tep644 = join(tam, "nhom-644.json");
+    await writeFile(tep644, JSON.stringify({ nhom: [{ id: "a" }] }), { mode: 0o644 });
+    const r1 = await chay({ ...base, S05_CONFIG_TEP: join(tam, "khong-ton-tai.json") });
+    assert.equal(r1.code, 1);
+    assert.match(r1.h, /không đọc được tệp nhóm local/);
+    assert.doesNotMatch(r1.h + r1.e, /ONEHUB_BROWSER_CFT/, "chưa mở trình duyệt");
+    const r2 = await chay({ ...base, S05_CONFIG_TEP: tep644 });
+    assert.equal(r2.code, 1);
+    assert.match(r2.h, /phải quyền 600/);
+    assert.doesNotMatch(r2.h + r2.e, /ONEHUB_BROWSER_CFT/, "chưa mở trình duyệt");
+    const r3 = await chay({ ...base, S05_CONFIG_TEP: TEP_NHOM_600 });
+    assert.match(r3.h + r3.e, /ONEHUB_BROWSER_CFT/, "đối chứng: tệp đúng quyền → đi tiếp tới lớp trình duyệt");
+  } finally {
+    await rm(tam, { recursive: true, force: true });
+  }
+});
+
+// h13 — 0312-1: danh sách nhóm ở tệp LOCAL quyền 600 ngoài kho
+test("h/13-tệp-nhóm-local: thiếu tệp / không phải tệp thường / quyền khác 600 → ném rõ; chỉ có id → đường dựng từ id; duong lệch hoặc id sai khuôn → ném", async () => {
+  await assert.rejects(docNhomTuCauHinh("/tmp/zt-khong-ton-tai-nhom.json", docTepGia("{}")), /không đọc được .*s05-nhom\.example\.json/);
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia("{}"), Infinity, async () => ({ isFile: () => false, mode: 0o040755 })), /không phải tệp thường/);
+  for (const mode of [0o644, 0o640, 0o604, 0o666, 0o700, 0o400, 0o770]) {
+    await assert.rejects(docNhomTuCauHinh("t", docTepGia("{}"), Infinity, statCua(mode)), /phải quyền 600/, `mode ${mode.toString(8)}`);
+  }
+  const ds = await docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "a", ten: "Nhóm A" }, { id: "b" }] })), Infinity, stat600);
+  assert.deepEqual(ds, [{ id: "a", ten: "Nhóm A", duong: duongNhom("a") }, { id: "b", ten: "b", duong: duongNhom("b") }], "thiếu duong → dựng từ id; thiếu ten → lấy id");
+  assert.deepEqual(await docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "a", duong: duongNhom("a") }] })), Infinity, stat600), [{ id: "a", ten: "a", duong: duongNhom("a") }], "duong khớp id → nhận");
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "a", duong: duongNhom("b") }] })), Infinity, stat600), /đường nhóm phải là/, "duong lệch id");
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "a b" }] })), Infinity, stat600), /id sai khuôn/);
+  await assert.rejects(docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ ten: "chưa có id" }] })), Infinity, stat600), /thiếu id/);
+});
+test("h/13-tệp-nhóm-local-đỏ: bỏ kiểm quyền → tệp 644 vẫn được nhận", async () => {
+  await banChep(
+    "if ((st.mode & 0o777) !== 0o600) {",
+    "if (false) {",
+    async (mo) => {
+      const kq = await mo.docNhomTuCauHinh("t", docTepGia(JSON.stringify({ nhom: [{ id: "a" }] })), Infinity, statCua(0o644));
+      assert.equal(kq.length, 1, "bản hỏng nhận tệp 644 — ca h/13-tệp-nhóm-local phía trên phải đỏ khi áp");
+    },
+  );
+});
+
+// h15 — 0312-1: khuôn URL nhóm kèm id không viết tay trong script lẫn test (bộ soát tên bắt khuôn đó);
+// đường nhóm chỉ dựng qua duongNhom
+test("h/15-khuôn-URL-nhóm-không-viết-tay: script và tệp test này không có khuôn đường dẫn nhóm kèm id; duongNhom dựng đúng", () => {
+  const reKhuon = /(?<!\\)\/groups\/[\w.-]+/;
+  for (const [ten, f] of [["script", DUONG_SCRIPT], ["test", fileURLToPath(import.meta.url)]]) {
+    assert.doesNotMatch(readFileSync(f, "utf8"), reKhuon, `${ten}: khuôn URL nhóm có id phải dựng qua duongNhom, không viết tay`);
+  }
+  assert.equal(duongNhom("abc-123"), ["", "groups", "abc-123"].join("/"));
+  assert.equal(duongNhom("a"), "/groups/" + "a");
+  assert.match(readFileSync(DUONG_SCRIPT, "utf8"), /export const duongNhom = \(id\) => TIEN_TO_NHOM \+ id;/, "khuôn chỉ ở một hằng TIEN_TO_NHOM");
 });

@@ -16,8 +16,9 @@
 //   (2) nhận chặn (đăng nhập lại/checkpoint/xác minh/CAPTCHA/cảnh báo hạn chế) →
 //       DỪNG lượt ngay, ghi lý do, thoát ≠0, KHÔNG thử lại trong lượt (nhanDienChan).
 //   (3) test (a) nhận chặn (b) trần lượt: nhóm/bài/cuộn/phút (c) khuôn khớp DC.
-//   (4) nhóm từ tệp cấu hình collector/config/s05-nhom.json (tên nhóm tầng C được
-//       ghi; định danh tài khoản/phiên/profile tầng A nằm ở profile ngoài kho).
+//   (4) nhóm từ tệp LOCAL ngoài kho, quyền 600 (mặc định ~/.oneinvest/s05-nhom.json — danh sách
+//       nhóm không vào kho; tên nhóm tầng C được ghi; định danh tài khoản/phiên/profile tầng A
+//       nằm ở profile ngoài kho).
 //   (5) chỉ người đăng nhập trong cửa sổ --dang-nhap; mã không giữ/gõ mật khẩu.
 //   (6) không gateway, không LLM, không plist mới — daily giữ lịch cũ, nhánh chọn
 //       bước qua S05_THU_LOCAL (bật thuộc bước triển khai sau gộp).
@@ -36,25 +37,36 @@
 //                  nguồn thật — chỉ đặt khi có GIAO lượt thật. --dang-nhap không cần.
 //   Mã thoát: 0 xong · 1 lỗi hệ thống/thiếu biến · 3 bị chặn (hoặc dấu hiệu suy ra) · 4 đang dừng
 //   hẳn (hai lượt chặn liên tiếp — gỡ dấu bằng tay) · 5 gửi /agent-report lỗi (không nạp được)
-//   S05_CONFIG_TEP đè đường tệp cấu hình nhóm (test dùng)
+//   S05_CONFIG_TEP đè đường tệp nhóm local (mặc định ~/.oneinvest/s05-nhom.json, quyền 600;
+//                  mẫu: collector/config/s05-nhom.example.json)
 //   S05_TRAN_BAI   đè trần bài mỗi nhóm (mặc định 50)
 //   S05_MAX_NHOM   đè trần nhóm mỗi lượt (mặc định 2)
 //   S05_AGENT_ID   giá trị agent_id khuôn cũ mà lớp lọc transform nhận (bắt buộc khi --gui)
 //   COLLECTOR_URL  collector API (mặc định http://localhost:9210)
 import { pathToFileURL } from "node:url";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm, stat } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { moTrinhDuyet } from "../src/core/trinh-duyet.ts";
 
 // Đầu ra của lượt thử (tệp .jsonl, mẫu graphql). Test trỏ sang thư mục tạm bằng S05_OUT_DIR
 // (0112-8) để lượt chạy bằng page giả không ghi vào research-local của kho.
 const OUT_DIR = process.env.S05_OUT_DIR ?? new URL("../../research-local/s05-thu-thu/", import.meta.url).pathname;
-const CONFIG_TEP = "config/s05-nhom.json";
+// 0312-1: danh sách nhóm KHÔNG vào kho (kho công khai) — ở tệp local quyền 600, cùng ngăn với
+// các bí mật local khác (~/.oneinvest). env S05_CONFIG_TEP đè đường (test dùng).
+const CONFIG_TEP_MAC_DINH = () => join(homedir(), ".oneinvest", "s05-nhom.json");
 const TRAN_BAI_MAC_DINH = 50;
 const MAX_SCROLL_MAC_DINH = 6;
 const TRAN_NHOM_MAC_DINH = 2;
 const TRAN_TONG_MS = 8 * 60_000;
 const TRAN_LO_TIN = 500; // dưới trần lô 1000 của /agent-report (2510-2)
+
+// 0312-1: khuôn đường dẫn nhóm của nền tảng chỉ viết ở MỘT chỗ — mã và test dựng đường qua hàm
+// này, không chép khuôn URL nhóm ra từng dòng (bộ soát tên bắt khuôn đó trong mã lẫn lời tin).
+const TIEN_TO_NHOM = "/groups/";
+/** Đường dẫn nhóm công khai từ id nhóm: <tiền tố nhóm><id>. */
+export const duongNhom = (id) => TIEN_TO_NHOM + id;
+const RE_ID_NHOM = /^[\w.-]+$/;
 
 // ─── Hàm thuần (export để test; đột biến đỏ từng ca theo allowlist ở tệp test) ───
 
@@ -79,31 +91,49 @@ export function parseArgs(argv, env = process.env) {
   };
 }
 
-/** (Điều 4) đọc tệp cấu hình nhóm; chỉ nhận nhóm công khai dạng <gốc>/groups/<id>.
- *  docTep: hàm đọc tệp (test inject fixture). Trần nhóm cắt tại đây (điều 3b). */
-export async function docNhomTuCauHinh(duongTep, docTep = readFile, maxNhom = Infinity) {
+/** (Điều 4; 0312-1) đọc danh sách nhóm từ tệp LOCAL ngoài kho — chỉ nhận nhóm công khai dạng
+ *  <gốc>/groups/<id>. Tệp phải là tệp THƯỜNG quyền 600 (chỉ người dùng đọc được); thiếu tệp, sai
+ *  quyền, hỏng khuôn → ném lỗi rõ, lượt dừng TRƯỚC khi mở trình duyệt. Mỗi nhóm cần id; đường nhóm
+ *  dựng từ id (duongNhom) — ghi kèm duong thì phải khớp.
+ *  docTep/thongTinTep: hàm đọc tệp / lấy stat (test inject fixture). Trần nhóm cắt tại đây (điều 3b). */
+export async function docNhomTuCauHinh(duongTep, docTep = readFile, maxNhom = Infinity, thongTinTep = stat) {
+  let st;
+  try {
+    st = await thongTinTep(duongTep);
+  } catch (e) {
+    throw new Error(
+      `không đọc được tệp nhóm local ${duongTep}: ${e.message} — tạo theo mẫu collector/config/s05-nhom.example.json rồi chmod 600`,
+    );
+  }
+  if (!st.isFile()) throw new Error(`tệp nhóm local ${duongTep} không phải tệp thường`);
+  // 0312-1: quyền đúng 600 — chủ sở hữu đọc/ghi, nhóm và người khác không có quyền nào
+  if ((st.mode & 0o777) !== 0o600) {
+    throw new Error(`tệp nhóm local ${duongTep} phải quyền 600 (chỉ người dùng đọc được) — hiện ${(st.mode & 0o777).toString(8)}; chạy chmod 600`);
+  }
   let raw;
   try {
     raw = await docTep(duongTep, "utf8");
   } catch (e) {
-    throw new Error(`không đọc được tệp cấu hình nhóm ${duongTep}: ${e.message}`);
+    throw new Error(`không đọc được tệp nhóm local ${duongTep}: ${e.message}`);
   }
   let j;
   try {
     j = JSON.parse(raw);
   } catch (e) {
-    throw new Error(`tệp cấu hình nhóm không phải JSON hợp lệ: ${e.message}`);
+    throw new Error(`tệp nhóm local không phải JSON hợp lệ: ${e.message}`);
   }
   if (!Array.isArray(j.nhom) || j.nhom.length === 0) {
-    throw new Error(`tệp cấu hình nhóm ${duongTep} thiếu mảng "nhom" hoặc rỗng`);
+    throw new Error(`tệp nhóm local ${duongTep} thiếu mảng "nhom" hoặc rỗng`);
   }
   const ketQua = [];
   for (const n of j.nhom) {
-    if (!n?.id || !n?.duong) throw new Error(`nhóm trong cấu hình thiếu id hoặc duong: ${JSON.stringify(n)}`);
-    if (!/^\/groups\/[\w.-]+$/.test(n.duong)) {
-      throw new Error(`đường nhóm sai khuôn /groups/<id>: '${n.duong}'`);
+    if (!n?.id || !RE_ID_NHOM.test(String(n.id))) {
+      throw new Error(`nhóm trong tệp local thiếu id hoặc id sai khuôn: ${JSON.stringify(n)}`);
     }
-    ketQua.push({ id: n.id, ten: n.ten ?? n.id, duong: n.duong });
+    if (n.duong !== undefined && n.duong !== duongNhom(n.id)) {
+      throw new Error(`đường nhóm phải là /groups/<id> dựng từ id (${duongNhom(n.id)}): '${n.duong}'`);
+    }
+    ketQua.push({ id: n.id, ten: n.ten ?? n.id, duong: duongNhom(n.id) });
   }
   return ketQua.slice(0, maxNhom);
 }
@@ -164,7 +194,7 @@ export function kiemNhomTay(url, webBase) {
   if (!goc || !m || m[1] !== goc) {
     throw new Error("--nhom chỉ nhận <gốc nguồn>/groups/<id> công khai, cùng gốc với S05_WEB_BASE");
   }
-  return { id: m[2], ten: m[2], duong: `/groups/${m[2]}`, url: `${goc}/groups/${m[2]}` };
+  return { id: m[2], ten: m[2], duong: duongNhom(m[2]), url: `${goc}${duongNhom(m[2])}` };
 }
 
 const KHOANG_CHAN_LIEN_TIEP = 24 * 3600_000; // hai lần chặn trong khoảng này, không có lượt lành ở giữa = «liên tiếp»
@@ -240,7 +270,7 @@ export function hopNhat(storyTuMang, tuDom, tranBai) {
 }
 
 /** (Điều 3c) bản ghi bài → khuôn message cũ của /agent-report KHÔNG đổi DC:
- *  đúng các trường server ingest giữ lại (text/ts/senderName/senderId/media),
+ *  đúng các trường server ingest giữ lại (text, ts, senderName, senderId, media),
  *  media là mảng {path,url,type}. ts từ time_unix (giây) khi có, không thì hiện tại. */
 export function khuonMessage(p, tenNhom, bayGio = new Date()) {
   const ts =
@@ -462,14 +492,18 @@ async function main() {
   const dauDir = process.env.S05_DAU_DIR ?? OUT_DIR;
   const tepMoc = join(dauDir, "chan-gan-nhat.json");
   const tepDau = join(dauDir, "dung-han.json");
+  const configTep = process.env.S05_CONFIG_TEP ?? CONFIG_TEP_MAC_DINH();
 
   if (ARGS.tuKho) {
-    // tự kiểm không trình duyệt: đọc config + in tổng hợp JSON (test gọi qua script con)
-    const nhom = await docNhomTuCauHinh(
-      process.env.S05_CONFIG_TEP ?? new URL(`../${CONFIG_TEP}`, import.meta.url).pathname,
-      readFile,
-      ARGS.tranNhom,
-    );
+    // tự kiểm không trình duyệt: đọc tệp nhóm local + in tổng hợp JSON (test gọi qua script con)
+    let nhom;
+    try {
+      nhom = await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
+    } catch (e) {
+      out("❌", e.message);
+      process.exitCode = 1;
+      return;
+    }
     const mau = khuonMessage(
       { text: "mẫu", author: "a", time_unix: 1700000000, images: ["https://scontent/x.jpg"] },
       nhom[0]?.ten ?? "n",
@@ -499,8 +533,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const configTep = process.env.S05_CONFIG_TEP ?? new URL(`../${CONFIG_TEP}`, import.meta.url).pathname;
-  // 0112-8 MỞ LẠI (4): --nhom phải cùng khuôn và cùng gốc với đường đọc cấu hình
+  // 0112-8 MỞ LẠI (4): --nhom phải cùng khuôn và cùng gốc với đường đọc từ tệp nhóm
   let nhomCauHinh;
   if (ARGS.nhomTay) {
     try {
@@ -511,7 +544,14 @@ async function main() {
       return;
     }
   } else {
-    nhomCauHinh = await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
+    // 0312-1: thiếu tệp nhóm local, sai quyền, hỏng khuôn → DỪNG có thông báo, chưa mở trình duyệt
+    try {
+      nhomCauHinh = await docNhomTuCauHinh(configTep, readFile, ARGS.tranNhom);
+    } catch (e) {
+      out("❌", e.message);
+      process.exitCode = 1;
+      return;
+    }
   }
 
   // 0112-8: còn dấu dừng hẳn thì KHÔNG mở trình duyệt (lệnh --dang-nhap là thao tác của người — vẫn cho)
