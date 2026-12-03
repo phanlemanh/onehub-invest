@@ -85,14 +85,21 @@ export function soatAc6(rows: DongDeal[], theo: TheoTin): { that: number; suyCoS
   return { that: that.length, suyCoSo: soSuy.filter((r) => r.broker_n_ads != null).length, suyNull: soSuy.filter((r) => r.broker_n_ads == null).length };
 }
 
-async function docAc6(c: pg.Client, mod: BuocDem): Promise<{ rows: DongDeal[]; theo: TheoTin; ids: { that: string; suyCoNguoi: string; suyMoi: string } }> {
+type Ids = { that: string; suyCoNguoi: string; suyMoi: string };
+
+/** Cấy ba tin rồi chạy bước đêm MỘT lần trong giao dịch của ca (bước đêm là phần chậm: dựng lại danh bạ Người trên toàn DB). */
+async function cayVaChayDem(c: pg.Client, mod: BuocDem): Promise<Ids> {
   const that = await tinMoi(c);
   await mod.buocDem(c, { savepoint: true, runId: "sellers-chip" });
   // Số suy cấy SAU bước đêm: bước gán số qua người đăng rút số suy không có Người làm căn cứ (gan-sdt-qua-nguoi «rut»), và
   // danh bạ không dựng người TỪ tin số suy (TIN_VAO_DANH_BA). Một dòng trùng số của tin thật (số đã có người → có số tin), một
   // dòng số mới (chưa có người → null).
   const soThat = (await c.query("SELECT seller_phone FROM sale_offer_records WHERE offer_id = $1", [that])).rows[0].seller_phone as string;
-  const ids = { that, suyCoNguoi: await tinMoi(c, true, soThat), suyMoi: await tinMoi(c, true) };
+  return { that, suyCoNguoi: await tinMoi(c, true, soThat), suyMoi: await tinMoi(c, true) };
+}
+
+/** Đọc dealsSql thật + cột số suy và số tin danh bạ — đọc `sellers` theo search_path hiện hành (chiều đỏ đặt view đột biến lên trước). */
+async function docAc6(c: pg.Client, ids: Ids): Promise<{ rows: DongDeal[]; theo: TheoTin; ids: Ids }> {
   // Không trần 500: tin tự cấy (giảm 20%) phải có mặt dù dữ liệu máy có nhiều tin giảm sâu hơn — trần 500 từng che mất 163 tin.
   const rows = (await c.query(dealsSql(), [0, 1_000_000])).rows as DongDeal[];
   const { rows: s } = await c.query(
@@ -104,8 +111,7 @@ async function docAc6(c: pg.Client, mod: BuocDem): Promise<{ rows: DongDeal[]; t
   return { rows, theo, ids };
 }
 
-async function kiemAc6(c: pg.Client, mod: BuocDem) {
-  const { rows, theo, ids } = await docAc6(c, mod);
+function kiemAc6({ rows, theo, ids }: { rows: DongDeal[]; theo: TheoTin; ids: Ids }) {
   assert.equal(theo.get(ids.that)?.suy, false, "SD-AC-6 tin tự cấy số thật bị đọc là số suy");
   assert.equal(theo.get(ids.suyCoNguoi)?.suy, true, "SD-AC-6 tin tự cấy số suy không mang seller_phone_inferred");
   const kq = soatAc6(rows, theo); // soát toàn dữ liệu trước — thông điệp của luật đứng trước thông điệp của dòng tự cấy
@@ -115,19 +121,29 @@ async function kiemAc6(c: pg.Client, mod: BuocDem) {
   return kq;
 }
 
+// Một giao dịch, một lượt bước đêm, ba phép đo trên cùng dữ liệu (fix/sd-ac-6-cham, GS 02/12): bản trước mở ba giao dịch và chạy
+// bước đêm ba lần (127–133 s một mình, quá trần 180 s khi app_ui chạy song song — đỏ CG7b, CG19). Bước đêm không đọc view `sellers`
+// (chỉ đếm để in), nên đặt view đột biến SAU bước đêm cho đúng kết quả như đặt trước; view đột biến nằm trong một savepoint lùi ngay.
 test("SD-AC-6 chip Căn giá tốt có số tin người bán", { timeout: 180_000 }, async (t) => {
   if (process.env.CI) return t.skip("cần DB máy thu có tin thật và thước phường — CI chỉ có lược đồ");
   const that = (await import(pathToFileURL(join(PIPE, "refresh-bait-gap.mjs")).href)) as BuocDem;
-  const n = await withTx(undefined, (c) => kiemAc6(c, that));
-  console.log(`SD-AC-6 số thật ${n.that}, số suy có số tin ${n.suyCoSo}, số suy null ${n.suyNull}`);
-  assert.ok(n.that > 0 && n.suyCoSo > 0 && n.suyNull > 0, `SD-AC-6 thiếu một nhóm (${JSON.stringify(n)}) — probe không đo được`);
-  // Chiều đỏ (số thật): view sellers nối theo khoá băm đời trước — SĐT mới mất dòng người bán.
   const sai = await banNoiKhoaBam();
-  await withTx(sai, (c) => assert.rejects(kiemAc6(c, that), /SD-AC-6 tin có SĐT thiếu số tin người bán/));
-  // Chiều đỏ (số suy): cùng dữ liệu thật, tin số suy mới được gán số tin như thể chip bịa con số cho số chưa có người.
   await withTx(undefined, async (c) => {
-    const { rows, theo, ids } = await docAc6(c, that);
-    const pha = rows.map((r) => (r.offer_id === ids.suyMoi ? { ...r, broker_n_ads: 3 } : r));
-    assert.throws(() => soatAc6(pha, theo), /SD-AC-6 số suy hiện số tin khác danh bạ của số: .*t_sd1_chip_suy_/);
+    const ids = await cayVaChayDem(c, that);
+    const doc = await docAc6(c, ids);
+    const n = kiemAc6(doc);
+    console.log(`SD-AC-6 số thật ${n.that}, số suy có số tin ${n.suyCoSo}, số suy null ${n.suyNull}`);
+    assert.ok(n.that > 0 && n.suyCoSo > 0 && n.suyNull > 0, `SD-AC-6 thiếu một nhóm (${JSON.stringify(n)}) — probe không đo được`);
+    // Chiều đỏ (số suy): cùng dữ liệu thật, tin số suy mới được gán số tin như thể chip bịa con số cho số chưa có người.
+    const pha = doc.rows.map((r) => (r.offer_id === ids.suyMoi ? { ...r, broker_n_ads: 3 } : r));
+    assert.throws(() => soatAc6(pha, doc.theo), /SD-AC-6 số suy hiện số tin khác danh bạ của số: .*t_sd1_chip_suy_/);
+    // Chiều đỏ (số thật): view sellers nối theo khoá băm đời trước — SĐT mới mất dòng người bán.
+    await c.query("SAVEPOINT sd6_do");
+    try {
+      await c.query(sai);
+      await assert.rejects(async () => kiemAc6(await docAc6(c, ids)), /SD-AC-6 tin có SĐT thiếu số tin người bán/);
+    } finally {
+      await c.query("ROLLBACK TO SAVEPOINT sd6_do");
+    }
   });
 });
