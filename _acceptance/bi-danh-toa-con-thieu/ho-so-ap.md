@@ -47,6 +47,15 @@ Chạy lại 03/12 trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`, ch
 | Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
 | Tin mới gắn toà | — | 336 |
 
+Ô H2 đổi mẫu số theo thời điểm đo. Hai số đứng cạnh nhau, chưa nói AC-6 «≥ 70/77» là số đếm hay tỉ lệ (hỏi ở Cổng Bằng chứng):
+
+| Lúc đo | Gắn H2 / tin ghi H2 | Tỉ lệ | Không gắn |
+|---|---:|---:|---|
+| Bản chép M5 02/12 12:10Z, trước khi luật GT8 (bỏ tin quảng cáo) chạy ở máy thu | 83/105 | 79% | 22, lý do chưa tách trên bản chép ấy |
+| DB máy thu 03/12, sau GT8, chỉ đọc | 81/92 | 88% | 11, cả 11 là `chu-nhieu-toa` (bài nêu H2 cùng toà khác) |
+
+Lượt nạp 02/12 17:10Z cho nghỉ 17 tin S03 căn hộ có chữ H2; 15 trong đó nêu từ hai toà H/M trở lên (đếm mọi dự án).
+
 Số dòng chèn và rút của lượt áp: lấy từ diễn tập trên bản chép (`ap-may-thu/dien-tap.sh`), ghi ở bảng dưới khi chạy dưới khoá s4.
 
 | Diễn tập | Chèn | Rút | Lệch tập sau lùi |

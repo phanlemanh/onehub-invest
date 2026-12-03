@@ -116,6 +116,14 @@ async function main() {
     }));
     const ganH2 = tinH2.filter((t) => { const m = theoTin.get(t.offer_id); return m?.status === "gan" && m.muc === "toa" && toaH2.has(m.k); }).length;
     console.log(`ô H2 (OP1): ${ganH2}/${tinH2.length} tin gắn toà H2`);
+    const lyDoH2 = {};
+    for (const t of tinH2) {
+      const m = theoTin.get(t.offer_id);
+      if (m?.status === "gan" && m.muc === "toa" && toaH2.has(m.k)) continue;
+      const k = m?.status === "gan" ? `gan-${m.muc}-khac` : m?.ly_do ?? m?.status ?? "khong-co";
+      lyDoH2[k] = (lyDoH2[k] ?? 0) + 1;
+    }
+    console.log(`ô H2 (OP1) không gắn, theo lý do: ${JSON.stringify(lyDoH2)}`);
     if (ganH2 < NGUONG.h2_toa) loi.push(`ô «H2» không đạt: ${ganH2} < ${NGUONG.h2_toa}`);
 
     console.log(`doi toa: ${doi.doi_toa.length}${doi.doi_toa.length ? ` (${doi.doi_toa.slice(0, 10).join(", ")})` : ""}`);
