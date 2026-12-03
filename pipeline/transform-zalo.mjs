@@ -1352,6 +1352,14 @@ async function main() {
     } catch (e) {
       console.warn(`JOB WARN [ghep-can] ${e.message}`);
     }
+    // PL37: toà, phân khu «theo tin đăng» đọc từ chữ bài cho tin chưa gắn nút, sau bước gắn; lỗi chỉ là một dòng cảnh báo.
+    try {
+      const { buocNguyenVan } = await import("./lib/nguyen-van-theo-tin-ghi.mjs");
+      const { dien, xoa } = await buocNguyenVan(client);
+      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
+    } catch (e) {
+      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
+    }
   } finally {
     await client.end();
   }

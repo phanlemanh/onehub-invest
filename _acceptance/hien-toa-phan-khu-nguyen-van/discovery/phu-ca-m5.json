@@ -1,0 +1,18 @@
+{"may":"M5 (bản chép DB máy thu, dữ liệu tới 2026-11-28)","luc":"2026-12-02","ket_qua":
+{
+    "thue": 5453,
+    "tong": 9006,
+    "xung_dot": 44,
+    "chua_gan__khong_gi": 2211,
+    "gan_nut__co_block_raw": 4184,
+    "chua_gan__co_block_raw": 880,
+    "chua_gan__toa_doc_truot": 191,
+    "gan_nut__khong_block_raw": 722,
+    "chua_gan__co_block_raw__toa_doc_dat": 559,
+    "chua_gan__khong_block_raw__chi_pk_dat": 254,
+    "chua_gan__khong_block_raw__pk_dat_nhieu": 2,
+    "chua_gan__khong_block_raw__toa_doc_dat_1": 691,
+    "chua_gan__khong_block_raw__toa_va_pk_dat": 31,
+    "chua_gan__khong_block_raw__toa_doc_dat_nhieu": 20
+}
+}
