@@ -19,3 +19,8 @@
 3. «Hình dạng 5 (chỉ có điểm-case): AC-3 hứa so cả thứ tự, nhưng đột biến thứ tự trong E3 không có trong tệp test» — medium — đã sửa cùng mục 1.
 4. «Hình dạng 4 (không ghim thông điệp): đột biến AC-5 nhận bất kỳ lỗi nào, không ghim mã lỗi thiếu bảng» — low — đã sửa một phần: ghim 25P02
    kèm phép kiểm bảng vắng; không ghim được 42P01, xem Known limits.
+
+## Thẻ vòng 5 phải nói về suite
+
+- Liệt kê từng suite: đã chạy hay bị bỏ qua, và vì sao bỏ qua. Không gộp «thoát 0» của lệnh bọc thành «đạt».
+- Vòng 3 ở 186744ce7 chỉ chạy 6/8 suite (`agent`, `pipeline_that` bị bỏ qua): xem mục Đính chính trong cham-m5-0212.md.
