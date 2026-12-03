@@ -7,7 +7,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs"]
-    expected: "exit 0; ca KTT-AC-1 chạy, không skip, trên DB thử riêng của lượt. Bảng kỳ vọng viết tay trong test (không đọc từ migration): mọi ô được phép của thiết kế §3; số ô ghi được = số ô kỳ vọng, đọc lại (resource, field, value) bằng đúng tập đã ghi; đủ ca nút building cũ và phân khu dưới phân khu. Chiều đỏ: bản migration đột biến bỏ builder_name khỏi Subdivision → đỏ ghim «KTT-AC-1 không ghi được builder_name ở Subdivision»."
+    expected: "exit 0; ca KTT-AC-1 chạy, không skip, trên DB thử riêng của lượt. Bảng kỳ vọng viết tay trong test (không đọc từ migration): mọi ô được phép của thiết kế §3; số ô ghi được = số ô kỳ vọng, đọc lại (resource, field, value) bằng đúng tập đã ghi; đủ 70 ô (D 26, P 24, T 20); đủ ca nút building cũ, phân khu dưới phân khu, dự án 4.200.000 m². Chiều đỏ: bản migration đột biến bỏ builder_name khỏi Subdivision → đỏ ghim «KTT-AC-1 không ghi được builder_name ở Subdivision»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -15,7 +15,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs"]
-    expected: "exit 0; ca KTT-AC-2 chạy: mọi ô còn lại của (27 trường × 6 loại đối tượng) bị từ chối, trừ ô cũ của luật 131; thêm trường lạ, source_system_name, originating_system_name; nút không có, nghỉ, sai loại (4 chiều), node:0, node:012, node:abc; với mỗi trường ít nhất một giá trị ngoài miền và hai biên (vĩ độ 8, 24, 7,99, 24,01; tỉ lệ 0, 100, 100,01; ngày 2026-02-30). Mỗi ca ghim thông báo có tên trường hay nút; tổng số dòng trước = sau. Chiều đỏ, mỗi đột biến một ca: bỏ kiểm nút nghỉ, bỏ kiểm loại nút, bỏ kiểm ngày, bỏ kiểm nơi ghi → ca đúng tên đỏ."
+    expected: "exit 0; ca KTT-AC-2 chạy: mọi ô còn lại của (27 trường × 6 loại đối tượng) bị từ chối, trừ ô cũ của luật 131; thêm trường lạ, source_system_name, originating_system_name; nút không có, nghỉ, sai loại (4 chiều), node:0, node:012, node:abc; với mỗi trường ít nhất một giá trị ngoài miền và hai biên (vĩ độ 8, 24, 7,99, 24,01; tỉ lệ 0, 100, 100,01; ngày 2026-02-30). Mỗi ca ghim thông báo có tên trường hay nút; tổng số dòng trước = sau. Chiều đỏ, mỗi đột biến một ca: bỏ kiểm nút nghỉ, bỏ kiểm loại nút, bỏ kiểm ngày, bỏ kiểm nơi ghi, bỏ đòi mã nguồn → ca đúng tên đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -23,7 +23,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs"]
-    expected: "exit 0; ca KTT-AC-3 chạy: danh sách ca cũ viết tay (đúng và sai) của Property, Building, Stack, Unit cho ra cùng kết quả trên DB dựng tới trước migration và sau migration; áp lần hai dấu lược đồ bằng nhau. Chiều đỏ: đột biến bỏ một trường cũ (floor_raw) khỏi CHECK và đột biến bỏ luật UPI đều làm ca đỏ."
+    expected: "exit 0; ca KTT-AC-3 chạy: danh sách ca cũ viết tay (đúng và sai) của Property, Building, Stack, Unit cho ra cùng kết quả trên DB dựng tới trước migration và sau migration, gồm 100.000 nhận và 100.001 từ chối ở tin, căn; áp lần hai dấu lược đồ bằng nhau. Chiều đỏ: đột biến bỏ một trường cũ (floor_raw) khỏi CHECK và đột biến bỏ luật UPI đều làm ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -31,7 +31,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs"]
-    expected: "exit 0; ca KTT-AC-4 chạy: tám ca viết trước và giấy tờ gom hợp, so từng ô; ghi lại ở mọi hoán vị thứ tự của ca nhiều lời, kết quả bằng nhau; tập cột của v_project_attributes bằng bảng §3; số dòng = số nút đang dùng của DB thử. Chiều đỏ: đột biến «lấy lời mới nhất khi lệch» → đỏ ghim «KTT-AC-4 nguồn tự thắng»; đột biến nhận lớp suy luận → đỏ."
+    expected: "exit 0; ca KTT-AC-4 chạy: tám ca viết trước, giấy tờ gom hợp và giấy tờ có người quyết, hai nguồn cùng giá trị (2 dòng sống, rút một còn giá trị), một nguồn ghi giá trị mới khi chưa rút (từ chối) và sau khi rút (không lệch), cặp so: 100/100.0, 4200000.2/4200000.4, 2026-05-03/2026-05-28, 2026-05-31/2026-06-01, cặp toạ độ lệch một bên và thiếu một bên; so từng ô; ghi lại ở mọi hoán vị thứ tự của ca nhiều lời, kết quả bằng nhau; tập cột của v_project_attributes bằng bảng §3; số dòng = số nút đang dùng của DB thử. Chiều đỏ: đột biến «lấy lời mới nhất khi lệch» → đỏ ghim «KTT-AC-4 nguồn tự thắng»; đột biến nhận lớp suy luận, đột biến gom hợp khi có người quyết, đột biến bỏ chỉ mục một-nguồn-một-giá-trị → mỗi cái đỏ đúng tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -47,7 +47,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["pipeline/ke-thua-chu-dau-tu.mjs", "pipeline/lib/ke-thua-chu-dau-tu.mjs", "db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs"]
-    expected: "exit 0; ca KTT-AC-6 chạy: lượt hai 0 dòng mới; bốn kiểu thay đổi, mỗi kiểu kiểm dòng rút có lý do và đếm dòng sống ≤ 1 mỗi toà; v_node_attributes trước và sau kế thừa bằng nhau. Chiều đỏ: đột biến bỏ bước rút → đỏ ghim «KTT-AC-6 còn dòng cũ»."
+    expected: "exit 0; ca KTT-AC-6 chạy: lượt hai 0 dòng mới; tám kiểu thay đổi (giá trị đổi, toà đổi nút, nút nghỉ, nút thành lệch, gốc rút, toà có chủ đầu tư riêng, toà gộp, toà nghỉ), mỗi kiểu kiểm dòng rút có lý do và đếm dòng sống ≤ 1 mỗi toà; v_node_attributes trước và sau kế thừa bằng nhau. Chiều đỏ: đột biến bỏ rút ở ba ca lệch, có riêng, gộp → mỗi cái đỏ; đột biến bỏ bước rút → đỏ ghim «KTT-AC-6 còn dòng cũ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -55,7 +55,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs", "pipeline/noi-du-an-s08-luat.mjs"]
-    expected: "exit 0; ca KTT-AC-7 chạy: Ecopark mất legal_note, ops_audit giữ giá trị cũ; Ecopark mang giá trị khác → migration dừng, giá trị còn nguyên; meta nút khác băm bằng nhau; ghi mới builder_name, legal_note vào meta bị từ chối (INSERT và UPDATE); ghi diem, city, và sửa khoá khác của một nút đang mang khoá cấm cũ vẫn được; đường đúc nút thật của bộ nối S08 chạy xanh. Chiều đỏ: đột biến bỏ rào → đỏ."
+    expected: "exit 0; ca KTT-AC-7 chạy: Ecopark mất legal_note, ops_audit giữ giá trị cũ; Ecopark mang giá trị khác → migration dừng, giá trị còn nguyên; meta nút khác băm bằng nhau; ghi mới builder_name, legal_note vào meta bị từ chối (INSERT và UPDATE); ghi diem, city, và sửa khoá khác của một nút đang mang khoá cấm cũ vẫn được; đường đúc nút thật của bốn bộ S06, S08, S09, S16 chạy xanh; chạy lại 026 không lỗi, Ecopark vẫn không có legal_note. Chiều đỏ: đột biến bỏ rào → đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -63,7 +63,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh"
     layer: backend-effect
     paths: ["pipeline/mappings.yaml", "pipeline/dq-enum-vocab.mjs", "db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs", "pipeline/lib/vocab.generated.mjs"]
-    expected: "exit 0; ca KTT-AC-8 chạy: đối chiếu từng trường với _acceptance/kho-thuoc-tinh-du-an/discovery/dd-2.1-trich.json (trích từ dd-2.1.json, có băm tệp gốc) cả tên field lẫn resource; sáu dấu bắt buộc cho từng extension; vocab --check và --check-db thoát 0; chèn thẳng (tắt trigger và CHECK trong DB thử) một trường ngoài sổ và một trường sai nơi → kiểm đêm ghi dòng fail. Chiều đỏ: đổi dd_lookup một trường thành tên không có trong DD → đỏ; bỏ dấu điều kiện thứ sáu → đỏ."
+    expected: "exit 0; ca KTT-AC-8 chạy: đối chiếu từng trường với _acceptance/kho-thuoc-tinh-du-an/discovery/dd-2.1-trich.json (trích từ dd-2.1.json, có băm tệp gốc) cả tên field lẫn resource; sáu dấu bắt buộc cho từng extension; vocab --check và --check-db thoát 0; chèn thẳng (tắt trigger và CHECK trong DB thử) một trường ngoài sổ, một trường sai nơi, một giá trị project_scale ngoài danh sách → kiểm đêm ghi dòng fail cho từng cái; mã trong trigger bằng mã trong sổ. Chiều đỏ: đổi dd_lookup một trường thành tên không có trong DD → đỏ; bỏ dấu điều kiện thứ sáu → đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
@@ -71,7 +71,7 @@ evals:
     cmd: "bash _acceptance/kho-thuoc-tinh-du-an/probes/ap-thu-ban-chep.sh"
     layer: backend-effect
     paths: ["db/migrations/*_kho_thuoc_tinh_du_an.sql", "pipeline/ke-thua-chu-dau-tu.mjs", "pipeline/lib/ke-thua-chu-dau-tu.mjs", "_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/*"]
-    expected: "exit 0; chạy trên bản chép DB máy thu (giữ s4, hoặc bản chép M5), không phải DB máy thu: băm mọi dòng phát biểu cũ trước = sau, 0 phát biểu nút, số dòng v_project_attributes = số nút đang dùng đếm độc lập, kế thừa 0; lùi xong dấu lược đồ và băm asset_nodes.meta bằng trước khi áp. In đủ các số. Tên DB không phải bản chép thì dừng trước khi ghi. Chiều đỏ: sửa một dòng phát biểu trên bản chép giữa hai lần băm → lệnh thoát khác 0."
+    expected: "exit 0; chạy trên bản chép DB máy thu (giữ s4, hoặc bản chép M5), không phải DB máy thu: băm mọi dòng phát biểu cũ trước = sau, 0 phát biểu nút, số dòng v_project_attributes = số nút đang dùng đếm độc lập, kế thừa 0; lùi xong dấu lược đồ, băm asset_nodes.meta và băm ref_lookup bằng trước khi áp; lùi lần hai khi đã có một dòng nút: dòng được rút, không lỗi. In đủ các số. Tên DB không phải bản chép thì dừng trước khi ghi. Chiều đỏ: sửa một dòng phát biểu trên bản chép giữa hai lần băm → lệnh thoát khác 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-3
@@ -79,5 +79,5 @@ evals:
     cmd: "cd pipeline && npm run test:a && npm run test:b"
     layer: backend-effect
     paths: ["pipeline/**", "db/migrations/**"]
-    expected: "exit 0 ở cả hai nửa; không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json (thêm tệp mới)."
+    expected: "exit 0 ở cả hai nửa; không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json (thêm tệp mới) và danh sách từ vựng chép cứng AXES, NHAN, số đếm trong pipeline/scripts/vocab.test.mjs."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
