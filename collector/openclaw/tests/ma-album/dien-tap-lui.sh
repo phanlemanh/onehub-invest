@@ -24,7 +24,12 @@ trap 'rm -rf "$T"' EXIT
 PID_TRUOC=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
 LEN_GW_TRUOC=$( [ -f "$GW_LOG_THAT" ] && wc -l < "$GW_LOG_THAT" || echo 0)
 # số dòng của TỪNG tệp log runtime thật (chỉ đếm, không đọc nội dung) — đếm số tệp thì không thấy dòng ghi thêm vào log trong ngày
-dem_rt() { local f; for f in "$RT_LOG_DIR"/*; do [ -f "$f" ] && echo "$(basename "$f") $(wc -l < "$f" | tr -d ' ')"; done; return 0; }
+dem_rt() { local f; for f in "${1:-$RT_LOG_DIR}"/*; do [ -f "$f" ] && echo "$(basename "$f") $(wc -l < "$f" | tr -d ' ')"; done; return 0; }
+
+# đối chứng của chính phép đếm (trên thư mục thử): thêm một dòng vào tệp có sẵn thì phép đếm phải đổi, dù số tệp không đổi
+mkdir -p "$T/dc" && echo a > "$T/dc/trong-ngay.log" && DC1=$(dem_rt "$T/dc") && echo b >> "$T/dc/trong-ngay.log" && DC2=$(dem_rt "$T/dc")
+[ -n "${DC1:-}" ] && [ "$DC1" != "${DC2:-}" ] || fail "phép đo mù: thêm dòng vào log trong ngày mà phép đếm không đổi"
+echo "ok   E9 đối chứng: phép đếm dòng log thấy một dòng thêm vào tệp trong ngày"
 
 # — bản mới dựng từ TỆP .patch của kho, không từ checkout ~/dev/openclaw —
 dung_tu_patch "$T/repo" || fail "không dựng được từ .patch"

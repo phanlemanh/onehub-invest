@@ -66,7 +66,8 @@ Sáu bước, đúng thứ tự này: thử bộ chiếu → build → sao lưu 
    build lại. Build xong chạy `E1_CHI_KIEM_DIST=<dist vừa build> bash collector/openclaw/tests/ma-album/chay-extension.sh`: đỏ
    («dist import gói @openclaw ra ngoài», thiếu `albumMeta`) thì KHÔNG cài.
 3. Sao lưu `dist/`, `openclaw.plugin.json` của extension và `handler.js` (cùng hậu tố `bak-<YYYYMMDD>`).
-4. **Tiền kiểm, TRƯỚC khi cài**, trên máy thật, hai lượt cách nhau ≥ 60′. Cần bản build CHƯA vá của `568ed825b`; nằm chỗ khác
+4. **Tiền kiểm, TRƯỚC khi cài**, trên máy thật: bản mới lúc này mới ở chỗ thử (dist vừa build ở bước 2), gateway thật còn chạy bản
+   cũ. Chạy hai lượt cách nhau ≥ 60′. Cần bản build CHƯA vá của `568ed825b`; nằm chỗ khác
    mặc định thì đưa đường qua `MAS3_DIST_GOC`.
    - Lượt một: `MAS3_CFG_SHA=<băm mốc của lời giao> node collector/openclaw/tests/ma-album/tien-kiem.mjs` — đỏ ở điều kiện 8 vì
      chưa có mốc là đúng; chép giá trị `MAS3_TR_MOC` nó in ra.
@@ -77,9 +78,22 @@ Sáu bước, đúng thứ tự này: thử bộ chiếu → build → sao lưu 
 5. **Cài**: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài), chép handler, `node --check handler.js`,
    `openclaw config validate`. Monitor vừa cài (`dist/.setup/monitor-*.mjs`) phải có `albumMeta`, `pluginHooks` và
    `SuppressMessageReceivedHooks`; thiếu một chữ thì khôi phục ba bản sao lưu, KHÔNG khởi động lại.
-6. **Khởi động lại** gateway đúng một lần nếu lời giao cho phép. Viết tệp mốc cho lệnh phán lùi:
-   `{"transcript": <MAS3_TR_MOC>, "cfgSha": "<MAS3_CFG_SHA>", "batLuc": "<giờ bật, ISO>", "pidSauBat": "<PID sau khi bật>"}` — hai
-   giá trị đầu lấy từ lượt hai của tiền kiểm.
+6. **Khởi động lại** gateway đúng một lần nếu lời giao cho phép. Ghi giờ ngay trước lệnh bật (`BAT=$(date -Iseconds)`) và PID ngay
+   sau khi bật (cột đầu của `launchctl list | grep ai.openclaw.gateway`). Rồi lập tệp mốc cho lệnh phán lùi:
+
+   ```bash
+   node -e 'const [t,s,b,p]=process.argv.slice(1);require("fs").writeFileSync("moc.json",JSON.stringify({transcript:JSON.parse(t),cfgSha:s,batLuc:b,pidSauBat:p}))' "$MAS3_TR_MOC" "$MAS3_CFG_SHA" "$BAT" "<PID>"
+   ```
+
+   | Khoá | Lấy từ đâu |
+   |---|---|
+   | `transcript` | `MAS3_TR_MOC` lượt hai của tiền kiểm in ra, giữ nguyên JSON |
+   | `cfgSha` | `MAS3_CFG_SHA` lượt hai in ra |
+   | `batLuc` | giờ bật, ISO có múi giờ, ví dụ `2026-12-10T02:30:00+07:00` |
+   | `pidSauBat` | PID gateway ngay sau khi bật, dạng chuỗi |
+
+   Ví dụ: `{"transcript":{"main":"754|1793328829957"},"cfgSha":"<64 ký tự>","batLuc":"2026-12-10T02:30:00+07:00","pidSauBat":"4242"}`.
+   Thiếu `batLuc` hay mốc sai khuôn thì lệnh phán lùi trả `dung-goi-Manh`.
 
 Sau khi bật: chạy `node collector/openclaw/tests/ma-album/phai-lui.mjs <mốc.json>` mỗi lượt canh trong 30 phút đầu.
 `dung-goi-Manh` → không bật lại, `KẸT`, gọi Mạnh. `lui-bat-lai` → khôi phục ba bản sao lưu, khởi động lại một lần, kiểm

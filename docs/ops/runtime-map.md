@@ -95,9 +95,12 @@ Mục `media` là mượn trường có nghĩa khác. **Mỗi lần nâng runtim
 `bash collector/openclaw/tests/ma-album/kiem-patch.sh`. Script `collector/openclaw/tests/ma-album/chay-extension.sh` dựng từ
 tệp `.patch` trong thư mục tạm, chạy test album, build thử và soát dist có `albumMeta`. Build để cài: runbook mục «Mã album» bước 2.
 
-**Thứ tự triển khai** — chỉ sau khi Mạnh ký hai cổng, PR đã gộp, bộ canh đã vá (đếm `transcript_events`) đang chạy:
+**Thứ tự triển khai** — chỉ sau khi Mạnh ký hai cổng, PR đã gộp, bộ canh đã vá (đếm `transcript_events`) đang chạy. Kiểm bộ
+canh ở checkout chính `~/dev/onehub-invest`: `grep -c l4d_read_db scripts/zalo-watchdog.sh` lớn hơn 0, và
+`tail -1 pipeline/logs/zalo-watchdog.log` có `ok —` trong 10 phút gần nhất (tiền kiểm cũng kiểm hai điều này ở điều kiện 3).
 
-1. Sao lưu DB, áp 077 theo lời duyệt riêng của Mạnh. Bộ nạp mới chịu được DB chưa có 077 (in `WARN … album_meta`),
+1. Sao lưu DB: `bash scripts/db-sao-luu.sh` (ghi ra `~/onehub-backups/db/<giờ UTC>/`, thoát 0 mới đi tiếp). Rồi áp 077 theo lời
+   duyệt riêng của Mạnh. Bộ nạp mới chịu được DB chưa có 077 (in `WARN … album_meta`),
    nên gộp mã không phải chờ bước này.
 2. Build và khởi động lại API collector (:9210).
 3. Làm bước 1–3 của `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: thử bộ chiếu, build, sao lưu.
@@ -124,8 +127,11 @@ mục «Mã album» bước 6). Kết quả:
   29 phút không có `post 202`.
 
 **Phạm vi lùi.** Chỉ extension và handler: chép bản sao lưu đè lại, khởi động lại một lần. 077, snapshot, `album_meta`
-đã ghi, bộ nạp, API collector KHÔNG lùi. Bộ nạp cũ từ chối `schemaVersion` 6, nên revert PR phải kèm cách xử snapshot
-đã ghi. Diễn tập lùi trên gateway thử tách biệt: `bash collector/openclaw/tests/ma-album/dien-tap-lui.sh` (06/11:
+đã ghi, bộ nạp, API collector KHÔNG lùi. **Revert PR** (việc khác với lùi gateway): hai bộ nạp trên `main` trước PR này đã nhận
+`schemaVersion` 6 (`SUPPORTED_SCHEMA_VERSIONS` của `pipeline/import-airbnb.mjs`, `pipeline/import-chotot.mjs`), nên snapshot đã ghi
+vẫn nạp, chỉ bỏ trường `albumMeta`; không sửa hay xoá snapshot nào (raw snapshot bất biến). Cột `album_meta` để nguyên. Kiểm sau
+revert: `grep -n "SUPPORTED_SCHEMA_VERSIONS =" pipeline/import-airbnb.mjs pipeline/import-chotot.mjs` phải còn số 6; mất số 6 thì
+KHÔNG revert, vì lượt nạp đêm sẽ dừng ở snapshot đầu tiên. Diễn tập lùi trên gateway thử tách biệt: `bash collector/openclaw/tests/ma-album/dien-tap-lui.sh` (06/11:
 lùi 9 giây, PID và log gateway thật không đổi).
 
 **Ai canh.** Phiên ZCode nhận lời giao triển khai chạy lệnh phán lùi và canh tới hết 30 phút đầu; bộ canh launchd
