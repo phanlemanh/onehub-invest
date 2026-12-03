@@ -55,8 +55,8 @@ node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --lui "$OUT/truoc.json" || loi
 
 # Chiều đỏ: cấy một dòng lạ sau lùi thì so tập phải thoát 1.
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d "$DB" -qAtc \
-  "INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence)
-   SELECT 'S03:dien-tap-da75', 'subzone_node_id', id::text, 'inferred', 'e1_rule', 'dien-tap', 'ghep-toa-cot', '{}'
+  "INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+   SELECT 'S03:dien-tap-da75', 'subzone_node_id', id::text, 'inferred', 'e1_rule', 'dien-tap', 'ghep-toa-cot', '{}', now()
      FROM asset_nodes WHERE node_type = 'subzone' ORDER BY id LIMIT 1"
 set +e; SO=$(node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --so "$OUT/truoc.json" 2>&1); rc=$?; set -e
 echo "$SO"

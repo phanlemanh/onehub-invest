@@ -36,11 +36,22 @@ Chạy khô trên DB máy thu 30/11 bằng `node pipeline/scripts/bi-danh-toa/do
 | Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
 | Tin mới gắn toà | — | 323 |
 
+Chạy lại 03/12 trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`, chụp 02/12 khoảng 12:10Z; mã 80fe4081c), đạt mọi ngưỡng:
+
+| Ô | Trước | Sau |
+|---|---:|---:|
+| Smart City gắn toà | 0 | 137 |
+| Ocean Park 1 gắn toà | 1.560 | 1.757 |
+| Grand Park gắn toà · gắn vùng | 2.138 · 1.439 | 2.138 · 1.439 |
+| Tin OP1 ghi H2 gắn toà H2 (trên tổng tin ghi H2) | 0 | 83/105 |
+| Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
+| Tin mới gắn toà | — | 336 |
+
 Số dòng chèn và rút của lượt áp: lấy từ diễn tập trên bản chép (`ap-may-thu/dien-tap.sh`), ghi ở bảng dưới khi chạy dưới khoá s4.
 
 | Diễn tập | Chèn | Rút | Lệch tập sau lùi |
 |---|---:|---:|---:|
-| (chưa chạy — cần khoá s4) | | | |
+| 03/12, M5, mã 80fe4081c (áp và lùi đạt; lệnh đỏ ở bước cấy dòng thử sau đó) | 5.096 | 2 | 0 |
 
 ## 3. Sao lưu trước
 
@@ -50,7 +61,8 @@ Chạy TRƯỚC khi gộp, chỉ đọc. Bản sao lưu là tập dòng sống c
 cd ~/dev/onehub-invest && node pipeline/scripts/bi-danh-toa/sao-luu-lui.mjs --sao-luu ~/onehub-backups/truoc-da75-$(date -u +%Y%m%dT%H%MZ).json
 ```
 
-Ngày 30/11 lúc chạy thử: 65.054 dòng (`ghep-toa-cot` 61.944 · `ghep-toa-cot-chuan` 1.742 · `ghep-toa-chu-model` 1.368 ·
+Ngày 03/12 lúc diễn tập: 69.577 dòng (`ghep-toa-cot` 66.319 · `ghep-toa-cot-chuan` 1.808 · `ghep-toa-chu-model` 1.450 ·
+`ghep-toa-model` 0). Ngày 30/11 lúc chạy thử: 65.054 dòng (`ghep-toa-cot` 61.944 · `ghep-toa-cot-chuan` 1.742 · `ghep-toa-chu-model` 1.368 ·
 `ghep-toa-model` 0).
 
 ## 4. Cách lùi
@@ -75,4 +87,4 @@ cd ~/dev/onehub-invest && node pipeline/scripts/bi-danh-toa/do-that.mjs --chi-do
 ```
 
 Sau khi áp, `offer_building` đã mang luật mới nên «trước» bằng «sau». Đọc dòng «toà … → …» của từng dự án cạnh bảng mục 2: Smart
-City ≥ 130, OP1 ≈ 1.671, H2 ≈ 79. Lệch quá 2% thì dừng và báo, không tự sửa cho khớp.
+City ≥ 130, OP1 ≈ 1.757, H2 ≈ 83 (số 03/12). Lệch quá 2% thì dừng và báo, không tự sửa cho khớp.
