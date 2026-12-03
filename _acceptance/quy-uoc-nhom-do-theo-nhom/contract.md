@@ -5,7 +5,7 @@ slug: quy-uoc-nhom-do-theo-nhom
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: approved
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: _acceptance/quy-uoc-nhom-do-theo-nhom/design.md

@@ -5,10 +5,13 @@
 //                  trên base. Tệp thước (tests/, *.test.mjs, *.itest.mjs, *-fixture.mjs) và chính tệp này không tính: fixture phải
 //                  chèn thẻ, nhãn để dựng ca, và chúng chạy trong BEGIN … ROLLBACK trên DB của riêng lượt.
 //   tep_cam      — pipeline/transform-zalo.mjs hay pipeline/sync-cloud.mjs đổi.
-//   ten_nguon    — dòng thêm ở bất kỳ tệp nào chứa tên nguồn thật (đọc source_registry local, chỉ đọc, không in tên). Danh sách rỗng → thoát 1.
+//   ten_nguon    — tên nguồn thật MỚI theo tệp: với mỗi tệp đổi và mỗi tên, số lần xuất hiện ở cây làm việc trừ số lần ở merge-base;
+//                  phần tăng cộng dồn (đọc source_registry local, chỉ đọc, không in tên; danh sách rỗng → thoát 1). Tên có sẵn trên
+//                  main mà tệp sinh chép lại (LO-TRINH.html) không tính — đó là nợ riêng (GS phán 02/12, sổ quyết định GCQ1).
 //   node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --base origin/main
 //   node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --doi-chung   ba cây tạm, mỗi luật một bản phá; mỗi bản phải đỏ đúng tên luật của nó
-//                                                                  và chỉ luật đó, thiếu một là cả lệnh đỏ
+//                                                                  và chỉ luật đó, thiếu một là cả lệnh đỏ; thêm bản xanh «chép lại»:
+//                                                                  tệp có sẵn tên, viết lại dòng giữ đúng số lần tên → 0 luật đỏ
 // Khuôn: gia-tot-toa-ranh-gioi.mjs (CG11).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -26,17 +29,26 @@ const CAU_GHI = new RegExp(`\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+(?:ON
 const TEP_THUOC = /(?:^|\/)tests\/|\.i?test\.mjs$|-fixture\.mjs$|^pipeline\/scripts\/quy-uoc-nhom-ranh-gioi\.mjs$/;
 export const LUAT = Object.freeze(["ghi_bang_cam", "tep_cam", "ten_nguon"]);
 
-/** Đếm thuần trên danh sách tệp đổi + dòng thêm theo tệp. */
-export function dem({ tep, themTheoTep, tenNguon }) {
-  const mau = tenNguon.map((t) => new RegExp(`(?<![a-z0-9_./-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9_./-])`));
+/** Số lần một mẫu tên khớp trong chữ (chữ thường). */
+const demLan = (m, chu) => (chu.toLowerCase().match(m) ?? []).length;
+
+/**
+ * Đếm thuần trên danh sách tệp đổi + dòng thêm theo tệp + nội dung trước/sau theo tệp.
+ * ten_nguon = Σ tệp Σ tên max(0, lần ở sau − lần ở trước): chỉ tên nhánh thêm vào, tên có sẵn ở merge-base không tính.
+ */
+export function dem({ tep, themTheoTep, noiDungTheoTep, tenNguon }) {
+  const mau = tenNguon.map((t) => new RegExp(`(?<![a-z0-9_./-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9_./-])`, "g"));
   const ghi = Object.entries(themTheoTep).filter(([f]) => !TEP_THUOC.test(f))
     .flatMap(([f, d]) => d.filter((l) => CAU_GHI.test(l)).map(() => f));
-  const ten = Object.values(themTheoTep).flatMap((d) => d).filter((l) => mau.some((m) => m.test(l.toLowerCase()))).length;
+  let ten = 0;
+  for (const { truoc, sau } of Object.values(noiDungTheoTep)) {
+    for (const m of mau) ten += Math.max(0, demLan(m, sau) - demLan(m, truoc));
+  }
   const cham = tep.filter((f) => TEP_CAM.some((m) => m.test(f)));
   return { ghi_bang_cam: ghi.length, tep_cam: cham.length, ten_nguon: ten, tep_ghi: [...new Set(ghi)], cham };
 }
 
-function docDiff(root, base) {
+export function docDiff(root, base) {
   const moi = git(root, "ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean);
   const tep = [...new Set([...git(root, "diff", "--name-only", base).split("\n"), ...moi].filter(Boolean))];
   const themTheoTep = {};
@@ -46,7 +58,16 @@ function docDiff(root, base) {
     else if (l.startsWith("+") && hien) (themTheoTep[hien] ??= []).push(l.slice(1));
   }
   for (const f of moi) themTheoTep[f] = readFileSync(join(root, f), "utf8").split("\n");
-  return { tep, themTheoTep };
+  const doc = (f) => { try { return readFileSync(join(root, f), "utf8"); } catch { return ""; } };
+  const docBase = (f) => {
+    try {
+      return execFileSync("git", ["-C", root, "show", `${base}:${f}`], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return ""; // tệp mới của nhánh: không có ở merge-base
+    }
+  };
+  const noiDungTheoTep = Object.fromEntries(tep.map((f) => [f, { truoc: docBase(f), sau: doc(f) }]));
+  return { tep, themTheoTep, noiDungTheoTep };
 }
 
 async function tenNguonLocal() {
@@ -61,13 +82,14 @@ async function tenNguonLocal() {
   }
 }
 
-function cayTam(fn) {
+function cayTam(fn, goc) {
   const tam = mkdtempSync(join(tmpdir(), "gcq1-ranh-gioi-"));
   try {
     git(tam, "init", "-q");
     const tz = join(tam, "pipeline/transform-zalo.mjs");
     mkdirSync(dirname(tz), { recursive: true });
     writeFileSync(tz, "// goc\n");
+    if (goc) goc(tam);
     git(tam, "add", ".");
     git(tam, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base");
     fn(tam, tz);
@@ -77,7 +99,10 @@ function cayTam(fn) {
   }
 }
 
-/** Ba bản phá, mỗi luật một bản; trả kết quả từng bản và cờ «đỏ đúng cả ba». Tên nguồn chỉ đi vào cây tạm, không in. */
+/**
+ * Ba bản phá, mỗi luật một bản, cộng một bản xanh «chép lại» (tệp sinh viết lại dòng có sẵn tên, số lần không đổi → 0 luật đỏ);
+ * trả kết quả từng bản và cờ «đúng cả bốn». Tên nguồn chỉ đi vào cây tạm, không in.
+ */
 export function doiChung(tenNguon) {
   const cauGhi = ["INSERT", "INTO", BANG_CAM[1]].join(" "); // dựng chuỗi để tệp này không tự mang câu ghi
   const ban = {
@@ -96,6 +121,12 @@ export function doiChung(tenNguon) {
     const dungTen = d[luat] > 0 && LUAT.filter((l) => l !== luat).every((l) => d[l] === 0);
     if (!dungTen) ok = false;
   }
+  const chepLai = cayTam(
+    (t) => writeFileSync(join(t, "sinh.html"), `<p>tien do 5</p><p>${tenNguon[0]} ${tenNguon[0]}</p>\n`),
+    (t) => writeFileSync(join(t, "sinh.html"), `<p>tien do 4</p><p>${tenNguon[0]} ${tenNguon[0]}</p>\n`),
+  );
+  kq.chep_lai = dem({ ...chepLai, tenNguon });
+  if (LUAT.some((l) => kq.chep_lai[l] !== 0)) ok = false;
   return { ok, kq };
 }
 
@@ -112,7 +143,9 @@ async function main() {
       const d = kq[luat];
       console.log(`doi-chung ${luat}: ghi_bang_cam=${d.ghi_bang_cam} tep_cam=${d.tep_cam} ten_nguon=${d.ten_nguon} → ${d[luat] > 0 ? `đỏ ${luat}` : "KHÔNG đỏ"}`);
     }
-    console.log(ok ? "KẾT: đối chứng đỏ đúng cả ba luật" : "KẾT: đối chứng hỏng — có luật không đỏ hay đỏ sai tên");
+    const x = kq.chep_lai;
+    console.log(`doi-chung chep_lai: ghi_bang_cam=${x.ghi_bang_cam} tep_cam=${x.tep_cam} ten_nguon=${x.ten_nguon} → ${LUAT.every((l) => x[l] === 0) ? "xanh" : "ĐỎ"}`);
+    console.log(ok ? "KẾT: đối chứng đỏ đúng cả ba luật, bản chép lại xanh" : "KẾT: đối chứng hỏng — có luật không đỏ, đỏ sai tên, hay bản chép lại đỏ");
     return ok ? 0 : 1;
   }
   const i = a.indexOf("--base");

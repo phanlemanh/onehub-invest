@@ -399,7 +399,8 @@ const gia = (thuTu, ten) => async () => { thuTu.push(ten); };
 /** Gọi các bước sau nạp như main() của transform-zalo; trả dòng in ra và thứ tự gọi. */
 async function sauNap({ thayToa, _dotBien } = {}) {
   const dong = [], thuTu = [];
-  const thay = { buocGhepToa: gia(thuTu, "ghep-toa"), buocGhepCan: gia(thuTu, "ghep-can") };
+  const thay = { buocGhepToa: gia(thuTu, "ghep-toa"), buocGhepCan: gia(thuTu, "ghep-can"),
+    buocNguyenVan: async () => { thuTu.push("nguyen-van"); return { dien: 0, xoa: 0 }; } };
   thay.buocToaQuyUoc = async (k, o) => { thuTu.push("quy-uoc-nhom-toa"); return (thayToa ?? buocToaQuyUoc)(k, o); };
   await buocSauNap(c, { log: (x) => dong.push(String(x)), thay, trongGiaoDich: true, _dotBien });
   return { dong, thuTu };
@@ -454,6 +455,7 @@ function kiemThuTu(thuTu) {
   const i = thuTu.indexOf("ghep-toa"), j = thuTu.indexOf("quy-uoc-nhom-toa"), k = thuTu.indexOf("ghep-can");
   if (!(i >= 0 && j > i)) throw new Error(`chạy trước ghép toà: thứ tự ${thuTu.join(" → ")}`);
   if (!(k > j)) throw new Error(`ghép căn chạy trước toà quy ước: thứ tự ${thuTu.join(" → ")}`);
+  if (!(thuTu.indexOf("nguyen-van") > k)) throw new Error(`nguyên văn chạy trước ghép căn: thứ tự ${thuTu.join(" → ")}`);
 }
 
 test("GCQ2-AC-7 thứ tự gọi: ghép toà → toà quy ước → ghép căn; main() gọi buocSauNap; đột biến đảo thứ tự đỏ «chạy trước ghép toà»", async () => {

@@ -66,6 +66,12 @@ if (command === "login") {
     stateDir: `${ROOT}state`,
   }).catch((err) => {
     console.error(err);
+    // 0112-2: mã thoát rõ cho lịch/watchdog — MAT-PHIEN 40 (KẸT, báo Mạnh
+    // đăng nhập), chặn nguồn 45, CAPTCHA 46; còn lại 1.
+    const e = err as Error & { MAT_PHIEN?: boolean };
+    if (e?.MAT_PHIEN) process.exit(40);
+    if (/^CHAN-\d{3}/.test(String(e?.message ?? ""))) process.exit(45);
+    if (/^CAPTCHA/.test(String(e?.message ?? ""))) process.exit(46);
     process.exit(1);
   });
 } else usage();
