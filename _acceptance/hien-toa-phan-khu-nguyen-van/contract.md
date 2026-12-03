@@ -110,6 +110,10 @@ Thước CE: mỗi ô có ≥ 1 AC. `[CE chưa kiểm chứng]` ô «bảng VT1 
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-03:
+  - Ngoài-2: Nếu mã lên trước khi 159 được áp lên máy thu, log mỗi đêm in một cảnh báo lỗi giả; dữ liệu không hỏng.
+  - Ngoài-3: Cảnh báo của lượt đồng bộ không đếm tên toà, phân khu bị che vì chứa tên nguồn; việc che vẫn đúng.
+  - Ngoài-5: Phép đối chứng của số đo E9 có thể báo đạt dù luật kiểm giá trị trong câu trích bị bỏ; các kiểm tra khác vẫn chặn.
 - Hỏi-1 (DDL cloud) và Hỏi-2 (tên Danh bạ ở PL37 hay VT2): sổ quyết định.
 - Ngưỡng «0 tin đã gắn nút mang nhãn theo tin đăng» trên cloud chỉ đạt được khi bảng VT1 đã áp trên cloud: thiếu bảng, trang giữ
   dòng VT0 cho tin đã gắn (AC-6 nhánh dự phòng). Câu này đi cùng Hỏi-2 ở Cổng Phạm vi.
