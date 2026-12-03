@@ -3,10 +3,10 @@ schema_version: 1
 slug: nhip-song-tach-slo
 feature: Mã chảy liên tục (S03) có khối liveness — tuổi bản thu mới nhất so ngưỡng 30′ ban ngày, 3 giờ đêm — đi cùng khối freshness trong facts và một dòng của check-freshness, còn SLO độ tươi 72 giờ của S03 giữ nguyên
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build           # Mạnh gõ nguyên văn «Làm VH2» ở phiên giám sát, trả lời câu h-20261203T095532Z-389; N1 nhận qua tin GS, không thấy trực tiếp. Giờ gõ không ghi được
+decided_by: Mạnh
+decided_at: 2026-12-03     # ngày của câu hỏi 389; giờ Mạnh gõ không ghi được
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

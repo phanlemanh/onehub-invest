@@ -1,0 +1,97 @@
+---
+schema_version: 1
+feature: Nhịp sống S03 là thước riêng — kênh còn gửi bản thu không, ngưỡng 30 phút ban ngày, 3 giờ ban đêm; đi cùng facts và một dòng của check-freshness; SLO 72 giờ giữ nguyên
+slug: nhip-song-tach-slo
+owner: phanlemanh@gmail.com
+risk_tier: T3
+surfaces: [cli]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-04-nhip-song-tach-slo-design.md
+---
+
+# Acceptance Contract: nhip-song-tach-slo
+
+## Context
+
+Hàng VH2 (mốc MSV1). 13/11 kênh S03 đứt 34,1 giờ mà `check-freshness` vẫn báo «tươi», vì SLO 72 giờ hỏi «dữ liệu có cũ không». Hàng này
+thêm thước «kênh còn chạy không». Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng lên 1 dòng nhịp sống S03; khối
+facts `liveness` từ không có lên có. Hàng nền: không màn nào đổi.
+
+## Criteria
+
+### AC-1 — Ngưỡng đúng ở biên
+Given tuổi bản thu mới nhất đặt ngay hai bên ngưỡng,
+When xét nhịp sống,
+Then ban ngày 1.799 giây là `song`, 1.800 giây là `dut`; ban đêm (bản thu cuối trong đêm) 10.799 giây là `song`, 10.800 giây là `dut`;
+khung đổi đúng ở 06:59:59/07:00:00 và 21:59:59/22:00:00 giờ VN dù máy chạy giờ UTC hay giờ khác; bản thu có giờ ở tương lai là `song`, tuổi 0.
+
+### AC-2 — Đỏ ban ngày không tự xanh lúc 22:00
+Given lúc 22:00 gần nhất tuổi đã từ 1.800 giây trở lên và từ đó chưa có bản thu mới,
+When xét trong đêm, trước khi tuổi đủ 3 giờ, kể cả sau 0 giờ,
+Then vẫn `dut`; có bản thu mới (dù sau 22:00) thì `song`; tuổi lúc 22:00 là 1.799 giây thì không giữ đỏ; lúc 07:00 luật ban ngày áp ngay.
+
+### AC-3 — Cùng kết luận với L6(a) của làn thu
+Given cùng một mốc giờ và cùng một cây thư mục,
+When chạy hàm thật `song_a_snapshot` và lệnh tìm thư mục thật của scripts/zalo-watchdog.sh, rồi chạy bản mới,
+Then giờ bản thu mới nhất bằng nhau (gồm thư mục ở tầng sâu, thư mục nguồn khác mới hơn bị bỏ, tệp cùng khuôn tên bị bỏ); kết luận ban ngày
+bằng nhau ở mọi ô của ma trận; không sửa scripts/lib/s03-song.sh hay scripts/zalo-*.
+
+### AC-4 — check-freshness in một dòng, SLO không đổi
+Given một DB và một thư mục bản thu,
+When chạy `check-freshness` ở ba trạng thái,
+Then `song`: một dòng ra stdout; `dut`: một dòng ra stderr, thoát 1, có trong tin WEBHOOK; `khong-do-duoc`: một dòng thông báo, mã thoát do các hàng
+SLO quyết. Ở cả ba, mảng `--json` và kết luận 72 giờ của S03 giống hệt lượt không có nhịp sống; `--json` ở stdout vẫn đọc được bằng JSON.parse.
+
+### AC-5 — Không đo được thì không bao giờ là «sống»
+Given thư mục bản thu không có, không đọc được, hay không có bản thu S03 nào,
+When xét, in dòng, dựng khối facts,
+Then trạng thái là `khong-do-duoc` kèm lý do; khối facts có `error` và `measured_at`; các khối khác vẫn đo; không lượt nào rơi về «sống».
+
+### AC-6 — Facts mang khối `liveness`, bên đọc nhận được
+Given bản tin do bên ghi thật dựng (không gửi lên cloud),
+When đọc bằng `readOpsFacts` của app,
+Then khối `liveness` có `measured_at`, một mục `code` là `S03` với trạng thái, tuổi, ngưỡng, khung giờ, giờ bản thu; bên đọc trả đúng từng giá trị;
+khối cũ quá 45 phút thì trạng thái khối là `stale`.
+
+### AC-7 — Không lộ tầng A
+Given bản tin có khối `liveness`,
+When qua bộ soát tầng A và so với danh sách tên nguồn,
+Then 0 chỗ chặn; khối không có tên nguồn thật, tên thư mục, đường dẫn máy hay định danh tài khoản; cấy một tên nguồn vào khối thì lượt dừng trước khi gửi.
+
+### AC-8 — Phát lại 30 ngày thật (cross-layer)
+Given danh sách giờ bản thu S03 thật của 30 ngày tới 04/12 (chỉ số giờ, không nội dung),
+When phát lại từng phút,
+Then đúng ba sự cố (09/11, 13/11, 23/11), mỗi sự cố bắt đầu đỏ khi tuổi không quá 31 phút, không lần đỏ nào khác; trên máy thu, lệnh thật in đúng
+một dòng nhịp sống, xong phần đọc thư mục trong 5 giây, không ghi gì vào thư mục bản thu.
+
+## Coverage
+
+Số trong ngoặc đếm từ thư mục bản thu thật 30 ngày trên máy thu (thước đọc thư mục, không đọc DB); ai đọc phía sau: dòng lệnh → ops-check, WEBHOOK; khối → `readOpsFacts`.
+
+| Trục | Giá trị (số thật) | Phủ ở | Ai đọc |
+|---|---|---|---|
+| Khung × tuổi | ngày < 30′ (23.507) · ngày ≥ 30′ (2) · đêm < 30′ (5.583) · đêm 30′–3 giờ (45) · đêm ≥ 3 giờ (1) | AC-1, AC-8 | cả hai |
+| Vắt qua mốc giờ | đang ≥ 30′ lúc 22:00 (3 tối) · đang ≥ 30′ lúc 07:00 (2 sáng trên 30) | AC-2, AC-8 | cả hai |
+| Nguồn tuổi | có bản thu · tầng sâu · nguồn khác · tệp trùng tên · trống · không có thư mục · không đọc được | AC-3, AC-5 | cả hai |
+| Đường ra | chữ · --json · WEBHOOK · facts | AC-4, AC-6, AC-7 | từng đường |
+| Múi giờ máy | +07 · UTC | AC-1 | cả hai |
+
+Ô bỏ: nhịp sống của nguồn khác S03 — ngoài phạm vi, vì chỉ S03 chảy liên tục. Trễ khối facts tới 15 phút — ngoài phạm vi, vì theo lịch cloud-sync.
+
+## Đường đo
+
+- «Ma trận biên»: E1, E2. «Parity với L6(a)»: E3. «check-freshness in dòng mà SLO không đổi»: E4. «facts có liveness kèm measured_at»: E5, E6. «tier-a-guard xanh»: E7. Dữ liệu thật: E8, E9.
+
+## Out of scope
+
+- ON17 (cách tính độ tươi S03, S05) và TV18 (màn lịch): hàng riêng (GS phán 03/12).
+- Đổi SLO 72 giờ; nhịp sống nguồn khác; vẽ khối lên màn (VH8, D4); đẩy cảnh báo tới người (VH1).
+- Sửa scripts/lib/s03-song.sh, scripts/zalo-*, launchd: làn thu; nếu muốn dùng chung một định nghĩa thì là việc triển khai riêng.
+- Đồng bộ với ngưỡng 60 phút đêm của VH1: hai tín hiệu khác nhau, giữ lệch (GS phán 03/12).
+
+## Notes
+
+- Nhịp sống `dut` làm `check-freshness` thoát 1, và luật giữ đỏ qua 22:00, là hai lựa chọn máy thêm ngoài câu giao; sổ quyết định.
+- Chung push-ops-facts.mjs với VH8: không chạy song song.

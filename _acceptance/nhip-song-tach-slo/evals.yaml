@@ -1,0 +1,70 @@
+schema_version: 1
+feature_slug: nhip-song-tach-slo
+# E1–E3, E8 không DB. E4–E7 chạy trên cụm PostGIS dùng một lần (db-thu.sh --chay-trong), bên nhận facts là máy chủ giả tại máy. E9 chỉ chạy ở máy thu, chỉ đọc.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: "node --test --test-name-pattern '^VH2-AC-1 ' scripts/nhip-song.test.mjs"
+    paths: [scripts/lib/nhip-song.mjs, scripts/nhip-song.test.mjs]
+    expected: "Ma trận viết trước, mỗi ô một assert: ngày 1799/1800, đêm 10799/10800, khung 06:59:59/07:00:00 và 21:59:59/22:00:00 +07 với now là mốc UTC; chạy lại cả ma trận trong tiến trình con TZ=UTC, TZ=America/New_York và TZ=Asia/Ho_Chi_Minh; bản thu tương lai song, tuổi 0. Chiều đỏ: so bằng > thay >=, khung tới 23h, ngưỡng đêm 60 phút, lấy giờ địa phương của máy — mỗi đột biến đỏ ở ca gọi tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: "node --test --test-name-pattern '^VH2-AC-2 ' scripts/nhip-song.test.mjs"
+    paths: [scripts/lib/nhip-song.mjs, scripts/nhip-song.test.mjs]
+    expected: "Bản thu cuối 20:00: dut lúc 20:30, 21:59:59, 22:00:00, 22:30, 00:10 (sau 0 giờ); bản thu 22:10 tới thì song lúc 22:11; bản thu cuối 21:30:01 (1799 giây lúc 22:00) song lúc 22:30 và dut đúng 00:30:01; bản thu cuối 06:20 đêm: song 06:59:59, dut 07:00:00. Chiều đỏ: bỏ luật giữ đỏ → ca 22:30 đỏ; tính 22:00 của ngày hôm nay khi đang sau 0 giờ → ca 00:10 đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: "node --test --test-name-pattern '^VH2-AC-3 ' scripts/nhip-song.test.mjs"
+    paths: [scripts/lib/nhip-song.mjs, scripts/lib/s03-song.sh, scripts/zalo-watchdog.sh, scripts/nhip-song.test.mjs]
+    expected: "Dòng SONG_MTIME= được RÚT từ scripts/zalo-watchdog.sh (không chép tay; không rút được thì đỏ) và chạy trên cây thư mục tạm có ROOT tạm: tầng 1, tầng 3, thư mục nguồn khác mới hơn, tệp trùng khuôn tên mới hơn — giờ mới nhất bằng docBanThuMoiNhat tới giây. song_a_snapshot thật (bash) và xetNhip cùng kết luận trên lưới 24 giờ × tuổi {0, 60, 1799, 1800, 1801, 3600, 7200} ở các giờ ban ngày; in số ô so, phải là 105. Ngoài macOS (stat -f) phần lệnh tìm ghi rõ BỎ QUA, phần song_a_snapshot vẫn chạy. Kiểm git diff không chạm scripts/lib/s03-song.sh, scripts/zalo-*. Chiều đỏ: đột biến 1801, đọc cả tệp, chỉ đọc tầng 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: "bash _acceptance/nhip-song-tach-slo/probes/db.sh VH2-AC-4"
+    paths: [scripts/check-freshness.mjs, scripts/lib/nhip-song.mjs, scripts/lib/freshness.mjs, scripts/nhip-song-db.test.mjs]
+    expected: "Lệnh thật check-freshness.mjs (tiến trình con) trên DB của riêng lượt, thư mục bản thu tạm, WEBHOOK máy chủ giả. Sáu lượt: {song, dut, khong-do-duoc} × {chữ, --json}, cộng đối chứng là bản check-freshness của merge-base chạy cùng DB và --now: hàng SLO giống từng byte, --json parse được và bằng đối chứng; đúng một dòng nhịp; S03 tuổi 34 giờ vẫn fresh SLO mà dòng nhịp dut, thoát 1, WEBHOOK có dòng; khong-do-duoc giữ mã thoát đối chứng ở cả chiều xanh và chiều có hàng quá hạn. Chiều đỏ: dut không đổi mã thoát; đẩy nhịp vào mảng --json; khong-do-duoc in như sống."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: "bash _acceptance/nhip-song-tach-slo/probes/db.sh VH2-AC-5"
+    paths: [scripts/lib/nhip-song.mjs, scripts/check-freshness.mjs, pipeline/push-ops-facts.mjs, scripts/nhip-song-db.test.mjs]
+    expected: "Bốn ca: không có thư mục, thư mục chmod 000, thư mục rỗng, chỉ có bản thu nguồn khác. Mỗi ca: trạng thái khong-do-duoc kèm lý do không mang đường dẫn; khối liveness có error và measured_at; mọi khối khác của bản tin vẫn như đối chứng có bản thu. Chiều đỏ: nuốt lỗi thành tuổi 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: "bash _acceptance/nhip-song-tach-slo/probes/app.sh VH2-AC-6"
+    paths: [pipeline/push-ops-facts.mjs, app/src/lib/ops-facts.ts, app/tests/nhip-song-facts.test.ts]
+    expected: "Bản tin do push-ops-facts thật dựng và POST về máy chủ giả, ghi vào ops_heartbeat của DB riêng lượt, đọc bằng readOpsFacts thật: khối liveness có ở song và dut, từng giá trị bằng bản tin; now lệch 45′ là fresh, 45′01″ là stale. Chiều đỏ: bỏ tên liveness khỏi danh sách khối của app → ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: "bash _acceptance/nhip-song-tach-slo/probes/db.sh VH2-AC-7"
+    paths: [pipeline/push-ops-facts.mjs, scripts/lib/nhip-song.mjs, scripts/nhip-song-db.test.mjs]
+    expected: "Bản tin thật có khối liveness: factsChan 0 chỗ; tập khoá của khối đúng danh sách đóng, giá trị chuỗi chỉ khớp khuôn mã S0x, trạng thái, khung, giờ ISO; thư mục fixture đặt tên có chuỗi đánh dấu thì chuỗi ấy không có trong bản tin. Cấy tên nguồn (tên giả khai trong source_registry của DB riêng lượt) vào khối qua cửa đột biến → lệnh thoát 1, máy chủ giả nhận 0 lời gọi; đối chứng không cấy nhận 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    layer: backend-effect
+    cmd: "node --test --test-name-pattern '^VH2-AC-8 ' scripts/nhip-song.test.mjs"
+    paths: [scripts/lib/nhip-song.mjs, scripts/nhip-song.test.mjs, _acceptance/nhip-song-tach-slo/fixtures/**]
+    expected: "Phát lại từng phút giờ bản thu thật 30 ngày (fixtures/moc-30-ngay.json, chỉ số giây, xuất bằng probes/xuat-moc.mjs): đúng ba khoảng đỏ bắt đầu 09/11 10:04, 13/11 08:26, 23/11 18:16 giờ VN (mỗi mốc ±1 phút), tuổi lúc đỏ ≤ 31 phút. Đối chứng: cấy một lỗ 35 phút ban ngày → bốn khoảng; ngưỡng 30 phút áp cho đêm → nhiều hơn ba."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: "bash _acceptance/nhip-song-tach-slo/probes/may-thu.sh"
+    paths: [scripts/lib/nhip-song.mjs, scripts/check-freshness.mjs, pipeline/push-ops-facts.mjs, _acceptance/nhip-song-tach-slo/probes/may-thu*]
+    expected: "Chỉ trên máy thu (VAI=may-thu, khác thì thoát 2), chỉ đọc: check-freshness thật trỏ thư mục bản thu thật in đúng một dòng nhịp; đọc thư mục ≤ 5 giây (ba lần, lấy trung vị); giờ mới nhất bằng lệnh find của zalo-watchdog đọc cùng lúc, lệch ≤ 1 bản thu; push-ops-facts --kho đo được liveness, 0 chỗ chặn, 0 lời gửi; số thư mục trong snapshots trước và sau không giảm và không có tệp nào do lượt này tạo."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
