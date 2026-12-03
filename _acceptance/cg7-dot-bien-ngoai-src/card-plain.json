@@ -1,0 +1,12 @@
+{
+  "feature_plain": "Bộ test của app không còn đỏ ngẫu nhiên vì một test tạo tệp tạm ngay trong mã nguồn trong lúc test khác đang quét.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ không để test CG7 tạo bất kỳ tệp nào trong mã nguồn app hay thư mục test khác; bản test cũ phải bị bắt."},
+    {"id": "AC-2", "p": "Sẽ giữ nguyên 22 ca của test CG7, gồm mọi ca phá thử."},
+    {"id": "AC-3", "p": "Sẽ chạy lại cả bộ test app song song và xanh (hồi quy)."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG sửa các test khác."},
+    {"id": "OOS-2", "p": "KHÔNG đổi tiêu chí hay ca của CG7."}
+  ]
+}

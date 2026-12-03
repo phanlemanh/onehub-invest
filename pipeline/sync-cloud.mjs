@@ -67,11 +67,13 @@ export const FILL = [
   "sale_offers",
   "sellers",
   "asset_nodes",
+  "registry_buildings",
   "properties",
   "property_offers",
   "area_sources",
   "dq_check_results",
   "offer_price_rank",
+  "offer_registry_link",
   "airdna_markets",
   "airdna_scores",
   "airdna_market_metrics",
@@ -105,6 +107,8 @@ export const CLOUD_ALLOW = {
     "price_tier", "district_raw", "seller_phone_hash", "seller_ref", "bait_gap_pct",
     "property_type", "street_raw", "block_raw", "floor_raw", "bathrooms",
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
+    // PL37 (hien-toa-phan-khu-nguyen-van): toà, phân khu theo tin đăng — chữ đọc từ bài nên che tên nguồn như tên người bán.
+    "building_name_post", "subdivision_name_post",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -187,7 +191,7 @@ const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const SAFE = /^[A-Za-z0-9_-]+$/;
 
 // Cột được che theo token nguồn trong câu đọc (tin-rao-tren-invest AC-2).
-const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone"] };
+const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone", "building_name_post", "subdivision_name_post"] };
 
 // Bảng gập dấu cho translate(), sinh từ chính fold() để câu đọc và bộ soát không lệch nhau.
 const FOLD_FROM = [];
@@ -263,6 +267,9 @@ export const CHILD_OF_LIVE = {
   listing_stats: ["listing_id", "listings", "id"],
   property_offers: ["offer_id", "sale_offers", "offer_id"],
   offer_price_rank: ["offer_id", "sale_offers", "offer_id"],
+  // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
+  // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
+  offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
 };
 
 /**
@@ -271,6 +278,9 @@ export const CHILD_OF_LIVE = {
  */
 export const BANG_TUY_CHON = new Map([
   ["offer_price_rank", "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql"],
+  // VT1: hai bảng chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
+  ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
+  ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
 ]);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
@@ -740,7 +750,9 @@ export async function leakGate(exec) {
   const leaks = [];
   // data_flow_snapshot (DF1, migration 051): số tổng hợp chỉ ở máy thu — lên cloud bằng khối bản tin, không bằng bảng.
   // media (NH1, migration 053): URL ảnh S06 mang tên miền nguồn, local_file trỏ kho thô — chỉ máy thu, không vào FILL.
-  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media"];
+  // VT1 (AC-6): dữ kiện trường, bí danh danh bạ và ba view gắn thô chỉ ở máy thu — cloud chỉ nhận hai bảng đã phân xử.
+  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media",
+    "field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit"];
   const stg = await exec(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'stg_%'`,
   );
