@@ -382,13 +382,16 @@ test("CG22-AC-4 đột biến bỏ ganKhoangSuyRa — đỏ", async () => {
 
 // ---------- AC-5 ----------
 const BA_CAN = ["h-that", "a-10", "s-a-0"];
+const coBang121 = async () => (await c.query("SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AS co")).rows[0].co as boolean;
 async function kiemAc5(lib: Deals, ca: "vang" | "rong") {
   const truoc = await banTruoc();
   await c.query("BEGIN");
   try {
+    assert.equal(await coBang121(), true, `CG22-AC-5 ${ca} tiền đề: bảng 121 phải có trước khi đổi`);
     if (ca === "vang") {
       await c.query("ALTER TABLE offer_inferred_price_range RENAME TO offer_inferred_price_range_tam");
       await c.query("ALTER TABLE inferred_label_backtest RENAME TO inferred_label_backtest_tam");
+      assert.equal(await coBang121(), false, "CG22-AC-5 vang tiền đề: bảng offer_inferred_price_range phải vắng trong DB của ca");
       assert.equal(await qua(() => lib.coBangSuyRa()), false, "CG22-AC-5 bảng vắng: coBangSuyRa phải false");
     } else {
       await c.query("DELETE FROM offer_inferred_price_range");
@@ -414,10 +417,12 @@ test("CG22-AC-5 cloud không bảng và bảng rỗng: như trước hàng", asy
   assert.ok(co.rows.some((d) => d.khoangSuyRa), "CG22-AC-5 đối chứng: bảng đầy đủ mà không có dòng suy ra");
 });
 
+// Mã lỗi ghim: 25P02. Lỗi gốc là 42P01 (thiếu bảng), nhưng ca chạy trong giao dịch: app thử lại câu cloud ngay sau lỗi nên test chỉ thấy
+// «giao dịch đã hỏng» (M5 đo ở 12ddd4251). Phép kiểm bảng vắng trong kiemAc5 giữ cho mã này chỉ có thể do thiếu bảng của ca.
 test("CG22-AC-5 đột biến luôn hợp tin suy ra — đỏ ở ca bảng vắng", async () => {
   await chuanBi();
   const lib = await banChep([[`  const suyRa = await coBangSuyRa();
   const { rows: nhe, mayThu }`, `  const suyRa = true;
   const { rows: nhe, mayThu }`]]);
-  await assert.rejects(() => kiemAc5(lib, "vang"), /CG22-AC-5 vang \S+ (cùng tiêu chí|chỉ phường): (lỗi \w+|.* ≠ trước hàng)/, "CG22-AC-5 đột biến không đỏ đúng thông điệp");
+  await assert.rejects(() => kiemAc5(lib, "vang"), /CG22-AC-5 vang h-that cùng tiêu chí: lỗi 25P02$/, "CG22-AC-5 đột biến không đỏ đúng thông điệp");
 });
