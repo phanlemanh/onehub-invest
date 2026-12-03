@@ -4,6 +4,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
+    layer: backend-effect
     cmd: config:executors.script.gc3_test
     expected: "exit 0; ca GC3-AC-1/* trong cụm dùng một lần (154 của GC2 + 158): dải cấy bằng ghiDai thật của GC2 trên dữ liệu cấy; view offer_area_band có đúng một dòng mỗi tin có dải (area_low, area_high, muc, n bằng phát biểu), 0 dòng cho tin có m², tin nghỉ, tin có bài nhãn inquiry (silver_labels); số dòng bằng câu đếm độc lập trên field_assertions. Chiều đỏ: bỏ điều kiện inquiry khỏi view (bản đột biến) thì ca «inquiry» đỏ nêu offer_id"
     paths: [db/migrations/158_*.sql, pipeline/tests/offer-area-band.itest.mjs]
@@ -18,6 +19,7 @@ evals:
   - id: E2b
     criterion: AC-2
     executor: script
+    layer: backend-effect
     cmd: config:executors.script.gc3_sync_pg
     expected: "exit 0; pipeline/tests/offer-area-band-sync.itest.mjs trong cụm dùng một lần (bộ đồ thử HT47: DB lượt có view 158, DB «cloud» có bảng theo tệp DDL): lượt runMain thật → bảng cloud bằng view máy thu (đếm + băm theo offer_id); cho một tin nghỉ, lượt kế → dòng của nó rời cloud; xoá bảng cloud → lượt sync thoát 0 với dòng cảnh báo ghim «bỏ qua offer_area_band — cloud chưa có bảng»; SET ROLE anon SELECT bảng → permission denied"
     paths: [pipeline/sync-cloud.mjs, db/migrations/158_*.sql, "docs/ops/cloud-*offer-area-band*.sql", pipeline/tests/offer-area-band-sync.itest.mjs]
@@ -25,6 +27,7 @@ evals:
   - id: E3
     criterion: AC-3
     executor: script
+    layer: backend-effect
     cmd: config:executors.script.gc3_app
     long_running: 30
     expected: "exit 0; app/tests/dien-tich-suy-ra-cong.test.tsx trên bản chép DB máy thu (db-thu --chay) có áp 154 + ghiDai + 158: số tin danh sách Bán, Cho thuê sau − trước = đếm SQL độc lập viết thẳng trên field_assertions (rule dtsr-* sống) + silver_labels (loại nhãn khác offer) + điều kiện VISIBLE còn lại, không đọc view offer_area_band; tạm đổi tên bảng offer_area_band → danh sách bằng trước từng offer_id. Chiều đỏ: VISIBLE đột biến bỏ hẳn điều kiện m² thì số thêm khác đếm độc lập"

@@ -30,3 +30,29 @@ khai `offer_id` là khoá chính, nên theo HT10 bảng `offer_area_band` đi đ
 ## Bằng chứng phải chạy lại
 
 GC3 chưa có vòng chấm nào nên không có bằng chứng cũ. Các lượt chạy lẻ của M5 chỉ để dò lỗi, không thay vòng chấm.
+
+## Bổ sung 2026-12-03T22:53Z
+
+Phần trên soát theo main `b23448799`; main nay ở `be9fc94cd` (có migration 159). Chỉ gộp main và GC2 một lần, ngay trước vòng chấm.
+
+### Cách giải hai xung đột khi gộp main
+
+- `app/src/components/listing/offer-body.tsx`, hai dòng import: `{ MUC_DAI_VI, fmtCompact, fmtInt }` từ `@/lib/format`;
+  `{ OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL, getOfferComps, type PublicOfferDetail }` từ `@/lib/offers-public`.
+- `pipeline/transform-zalo.mjs`: giữ cả hai khối try/catch độc lập, `buocDienTichSuyRa` (GC2) trước, `buocNguyenVan` (PL37) sau,
+  mỗi khối đủ dấu đóng của mình.
+- Sau đó gộp GC2, sinh lại hai bản đồ, chạy lại các bộ lẻ.
+
+### E6 trên M5
+
+1. `bash pipeline/scripts/gc3-ui-db.sh dung`: chép DB nguồn sang `oneinvest_suite_gc3ui_e6`, áp 154 và 158, ghi dải ở bản chép. DB nền không bị ghi.
+2. Cổng 3456 phải rảnh. Mở bằng `preview_start` tên `app-3456-gc3ui`, không chạy dev server bằng Bash.
+3. Không có cờ env: GC3 bật khi bảng `offer_area_band` có mặt, tắt khi vắng. App nhớ kết quả dò 5 phút, nên dựng DB trước rồi mới mở server.
+4. Chụp xong: `preview_stop`, rồi `bash pipeline/scripts/gc3-ui-db.sh don`.
+
+Đã thử: trên máy thu lệnh dừng ở mã 3, trước mọi lời gọi docker. Chưa chạy: `dung` và `don` trên M5, `gc3-ui-db.test.mjs`.
+
+### s4-args (sinh lại sau khi gộp main, vì mang sha và giờ; chưa chạy)
+
+`s4-args.mjs --slug dien-tich-suy-ra-len-cong --root "$PWD" --round 1 --no-carry --diff-base origin/main --out <tệp>`
+(tệp ở `feature-loop/2.37.0/scripts/`).
