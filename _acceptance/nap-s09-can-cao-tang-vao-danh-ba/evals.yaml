@@ -37,7 +37,7 @@ evals:
     executor: script
     cmd: config:executors.script.s09_can_db
     expected: "Theo lời Hỏi-2 đã ghi trong sổ: với khuyến nghị thì 0 căn mới, mỗi toà đúng một thẻ data_quality có số lệch theo loại, evidence không chứa mã căn hay tên toà của fixture (đối chứng dương: hàm soát bắt được khi cấy), chạy lại 0 thẻ mới. Chiều đỏ: đột biến đúc căn khi không khớp thì ca đỏ nêu «căn lệch»"
-    paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/danh-ba-vat-the.mjs"]
+    paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/lib/s09-can-dung.test.mjs", "pipeline/danh-ba-vat-the.mjs"]
   - id: E7
     criterion: AC-7
     executor: script
@@ -49,7 +49,7 @@ evals:
     executor: script
     cmd: config:executors.script.s09_can_db
     expected: "Hai DB riêng cùng fixture, hai thứ tự nạp: tập (mã nguồn, số căn, bí danh, số thẻ) bằng nhau; dựng thêm hai lần 0 khoá, 0 bí danh, 0 thẻ mới và băm tập căn bằng nhau; bước đêm không có bản thu mới không gửi câu đọc bảng căn S09. Chiều đỏ: đột biến bỏ tra căn S09 trong bước S16 thì DB hai có mã hai căn, ca đỏ nêu «thứ tự»"
-    paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/lib/s16-dung.mjs", "pipeline/lib/danh-ba-vat-the.mjs", "db/migrations/144_danh_ba_moc.sql", "pipeline/danh-ba-vat-the.mjs"]
+    paths: ["pipeline/lib/s09-can-dung.mjs", "pipeline/lib/s16-dung.mjs", "pipeline/lib/danh-ba-vat-the.mjs", "pipeline/lib/s09-can-s08-sau.test.mjs", "db/migrations/144_danh_ba_moc.sql", "pipeline/danh-ba-vat-the.mjs"]
   - id: E9
     criterion: AC-9
     executor: script
@@ -79,7 +79,7 @@ evals:
     criterion: AC-6
     executor: ui-check
     layer: ui-observed
-    paths: ["app/src/app/ops/review/**", "pipeline/lib/s09-can-dung.mjs"]
+    paths: ["app/src/app/ops/review/**", "app/src/components/ops/**", "app/src/lib/ops/review-*", "pipeline/lib/s09-can-dung.mjs"]
     steps:
       - "Chạy app ở cổng riêng, trỏ vào DB thử oneinvest_s09canui (dựng sẵn bằng danh-ba-s09-can-that --giu-db, cùng bước dựng của E10; không phải oneinvest_s09ui cũ), đăng nhập bằng tài khoản ops thử của máy."
       - "Mở /ops/review, lọc thẻ căn lệch (data_quality) của S09, mở một thẻ, chụp → evidence/E12-the.png."
