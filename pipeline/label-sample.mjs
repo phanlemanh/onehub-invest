@@ -4,6 +4,8 @@
 //   node pipeline/label-sample.mjs --lat s03-loai-tin --n 150 --seed <s>   (lát phân tầng loại tin, mọi nhóm — AC-10 RM1)
 //   node pipeline/label-sample.mjs --lat hai-khu-ghep --seed <s> [--co 75]   (PL35: phân tầng khu × mức gắn, mỗi tầng min(co, …))
 //   node pipeline/label-sample.mjs --lat s03-theo-nhom --seed <s> --theo-nhom --moi-nhom-lon 30 --moi-nhom-nho 5 --so-nhom-lon 10   (GC0)
+//   node pipeline/label-sample.mjs --lat quy-uoc-nhom --the <TN-xxx> --seed <s> [--co 10] [--thu]   (GCQ1: bài của một nhóm có thẻ đã
+//     duyệt, sáu tầng = ba lớp bài × toà, giá; lát ghi là `quy-uoc-nhom-<mã thẻ>`; ghi qua đúng câu chèn của lát theo nhóm)
 // Tin S03 ở stg_zalo_posts, gạt post thử bằng ĐÚNG bộ lọc của transform (lib/test-posts.mjs, L19), lọc nhóm theo mẫu tên
 // của lát, khử trùng theo nội dung, chọn tất định theo seed (lib/eval-labels.mjs). Chạy lại cùng tham số: 0 dòng thêm.
 // --thu: chỉ in, không ghi. Bảng chỉ ở máy thu (054_labels.sql).
@@ -13,7 +15,7 @@ import pg from "pg";
 
 import { loadStgPosts } from "./lib/test-posts.mjs";
 import { docTinCua, ghepLat } from "./label-ghep.mjs";
-import { chonMau, chonMauTheoNhom, donViCuaBai, donViTheoNhomThat, khoaNhomThat, khuTrung, LAT_NHOM } from "./lib/eval-labels.mjs";
+import { chonMau, chonMauQuyUoc, chonMauTheoNhom, donViCuaBai, donViTheoNhomThat, khoaNhomThat, khuTrung, LAT_NHOM } from "./lib/eval-labels.mjs";
 import { chonMauHaiKhu, docDanhBaKhu, KHU_SLUG, LAT_HAI_KHU } from "./lib/mau-hai-khu.mjs";
 import { CO_TANG } from "./lib/tang-ghep.mjs";
 
@@ -44,18 +46,47 @@ export function chonMauPhanTang(posts, tang, { n, seed, tangs, tinCua = new Map(
   return { chon, khac_nhau: dai.length, moiTang, bo_su_kien, bo_vi_trung };
 }
 
+/** Lát quy ước nhóm (GCQ1). */
+export const LAT_QUY_UOC = "quy-uoc-nhom";
+
+/**
+ * Bài của nhóm có thẻ `the` (đã duyệt, còn sống) và tầng của từng bài theo bộ đọc hiện tại (`lopMau` của do-quy-uoc-nhom).
+ * Thẻ không có hay chưa duyệt → ném, gọi tên mã thẻ (không bao giờ khoá nhóm).
+ */
+async function chonMauQuyUocCua(client, { the, co, seed, posts, tinCua }) {
+  const { docNguCanh } = await import("./khai-so-nhom.mjs");
+  const { lopMau } = await import("./scripts/do-quy-uoc-nhom.mjs");
+  const ctx = await docNguCanh(client);
+  const t = ctx.theDaDuyet.get(the);
+  if (!t) throw new Error(`label-sample: ${the} không có thẻ địa chỉ đã duyệt`);
+  const toa = new Set(t.duAn.flatMap((d) => [...(ctx.toaCuaDuAn.get(String(d)) ?? [])]));
+  const cua = posts.filter((p) => p.conversation_id != null && khoaNhomThat(p.conversation_id) === t.khoa);
+  const tang = new Map(cua.map((p) => {
+    const l = lopMau(p.text, toa);
+    return [p.post_id, [`toa:${l.building}`, `gia:${l.price}`]];
+  }));
+  return { posts: cua, chon: chonMauQuyUoc(cua, tang, { seed, co, tinCua }) };
+}
+
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
-function docCo(argv) {
+export function docCo(argv) {
   const co = { thu: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--thu") co.thu = true;
     else if (a === "--theo-nhom") co.theoNhom = true;
-    else if (["--lat", "--n", "--co", "--seed", "--nhom-khop", "--moi-nhom-lon", "--moi-nhom-nho", "--so-nhom-lon"].includes(a)) co[a.slice(2)] = argv[++i];
+    else if (["--lat", "--n", "--co", "--seed", "--nhom-khop", "--moi-nhom-lon", "--moi-nhom-nho", "--so-nhom-lon", "--the"].includes(a)) co[a.slice(2)] = argv[++i];
     else throw new Error(`label-sample: cờ lạ «${a}»`);
   }
   if (!co.lat || !/^[a-z0-9-]+$/.test(co.lat)) throw new Error("label-sample: thiếu --lat (chữ thường, số, gạch nối)");
+  if (co.lat === LAT_QUY_UOC) {
+    if (!co.the || !/^TN-\d{3,}$/.test(co.the)) throw new Error("label-sample: lát quy-uoc-nhom cần --the <TN-xxx>");
+    if (!co.seed) throw new Error("label-sample: thiếu --seed");
+    const c = co.co === undefined ? 10 : Number(co.co);
+    if (!Number.isInteger(c) || c <= 0) throw new Error("label-sample: --co phải là số nguyên dương");
+    return { lat: `${LAT_QUY_UOC}-${co.the.toLowerCase()}`, seed: co.seed, thu: co.thu, quyUoc: { the: co.the, co: c } };
+  }
   if (co.lat === LAT_HAI_KHU) {
     const c = co.co === undefined ? CO_TANG : Number(co.co);
     if (!Number.isInteger(c) || c <= 0) throw new Error("label-sample: --co phải là số nguyên dương");
@@ -85,7 +116,7 @@ function docCo(argv) {
  * @param {{ lat: string, n: number, seed: string, nhom: RegExp|null, thu: boolean, trongGiaoDich?: boolean }} co
  *   trongGiaoDich: người gọi đã mở transaction (test, thước) — ghi bằng SAVEPOINT thay cho BEGIN…COMMIT.
  */
-export async function layMau(client, { lat, n, seed, nhom, thu, trongGiaoDich = false, theoNhom = null, haiKhu = null }) {
+export async function layMau(client, { lat, n, seed, nhom, thu, trongGiaoDich = false, theoNhom = null, haiKhu = null, quyUoc = null }) {
   const { rows: cu } = await client.query(
     `SELECT count(*)::int AS so, array_agg(DISTINCT seed) AS seeds FROM eval_label_items WHERE lat = $1`, [lat]);
   if (cu[0].so > 0 && !(cu[0].seeds.length === 1 && cu[0].seeds[0] === seed)) {
@@ -93,6 +124,10 @@ export async function layMau(client, { lat, n, seed, nhom, thu, trongGiaoDich = 
   }
   const { posts, rejected } = await loadStgPosts(client, "zalo");
   const tinCua = await docTinCua(client);
+  if (quyUoc) {
+    const kq = await chonMauQuyUocCua(client, { ...quyUoc, seed, posts, tinCua });
+    return layMauTheoNhom(client, { lat, seed, thu, trongGiaoDich, theoNhom: null, daCo: cu[0].so, posts: kq.posts, rejected, tinCua, chonSan: kq.chon });
+  }
   if (haiKhu) return layMauHaiKhu(client, { lat, seed, thu, trongGiaoDich, co: haiKhu.co, daCo: cu[0].so, posts, rejected, tinCua });
   if (theoNhom) return layMauTheoNhom(client, { lat, seed, thu, trongGiaoDich, theoNhom, daCo: cu[0].so, posts: nhom ? posts.filter((p) => nhom.test(p.group_name ?? "")) : posts, rejected, tinCua });
   const cuaLat = nhom ? posts.filter((p) => nhom.test(p.group_name ?? "")) : posts;
@@ -167,10 +202,10 @@ async function layMauHaiKhu(client, { lat, seed, thu, trongGiaoDich, co, daCo, p
 
 /** Mẫu theo nhóm (GC0): đơn vị của bài đọc từ sổ collection_units. Lát đã có dòng thì giữ nguyên: bài mới có thể đẩy bài cũ ra
  * khỏi tập chọn, nên khoá (lat, text_hash), (lat, ref_id) một mình không chặn được lát nở quá hạn mức. */
-async function layMauTheoNhom(client, { lat, seed, thu, trongGiaoDich, theoNhom, daCo, posts, rejected, tinCua }) {
+async function layMauTheoNhom(client, { lat, seed, thu, trongGiaoDich, theoNhom, daCo, posts, rejected, tinCua, chonSan = null }) {
   const { rows: so } = await client.query("SELECT unit_code, group_key, note FROM collection_units WHERE source_code = 'S03'");
   const { donVi, gop } = donViTheoNhomThat(so);
-  const { chon, moiNhom, bo_khong_don_vi, bo_su_kien, bo_vi_trung } = chonMauTheoNhom(
+  const { chon, moiNhom, bo_khong_don_vi, bo_su_kien, bo_vi_trung } = chonSan ?? chonMauTheoNhom(
     posts.map((p) => ({ ...p, unit_code: donViCuaBai(donVi, p.conversation_id) })), { seed, ...theoNhom, tinCua });
   // Nhóm trùng mà lát không có bài thì không có gì để báo: --nhom-khop đã loại nó.
   const gop_trung = gop.flatMap(({ khoa, khoa_dai_dien, unit_code, gop_tu, the_lech }) => {
@@ -206,7 +241,7 @@ async function layMauTheoNhom(client, { lat, seed, thu, trongGiaoDich, theoNhom,
   return {
     lat, gat_post_thu: rejected.total, gat_theo_dau: rejected.by_marker, bo_su_kien, bo_vi_trung, tin_cua_lat: posts.length, khac_nhau: moiNhom.reduce((a, x) => a + x.khac_nhau, 0), chon: chon.length,
     trung: chon.filter((r) => r.double_label).length, dev: chon.filter((r) => r.split === "dev").length,
-    them, thieu: 0, thu, moiNhom, bo_khong_don_vi, gop_trung, tang_phu_da_co,
+    them, thieu: 0, thu, moiNhom, bo_khong_don_vi, gop_trung, tang_phu_da_co, ...(chonSan ? { moiTang: chonSan.moiTang } : {}),
   };
 }
 

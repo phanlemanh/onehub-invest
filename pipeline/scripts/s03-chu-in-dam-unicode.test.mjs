@@ -210,7 +210,8 @@ test("PL46-AC-9 dòng quyết nhánh của nhanh-bai-s03 giữ nguyên văn mố
   const nay = readFileSync(path.join(PIPE, "lib", "nhanh-bai-s03.mjs"), "utf8");
   const goc = git("show", `${GOC_PL46}:pipeline/lib/nhanh-bai-s03.mjs`);
   assert.ok(goc.includes(DONG_QUYET), "mốc không còn dòng quyết nhánh — sửa hằng DONG_QUYET của test");
-  assert.ok(nay.includes(DONG_QUYET), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");
+  // GT8 (ro-quang-cao-ngoai-so-tin, Hỏi-2 + phán GS 01/12): nhánh Yêu cầu nay theo nhanBaiS03 — đích đột biến DF6-AC-1 là dòng mới.
+  assert.ok(nay.includes('if (nhan === "tim") return NHANH.yeuCau;'), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");
 });
 
 // ---- tangLoai (lát nhãn s03-loai-tin, đối chiếu SLT-DC-9) cùng chữ đọc với transform ----

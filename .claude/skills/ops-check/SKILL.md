@@ -11,8 +11,11 @@ allowed-tools: Bash(node scripts/check-freshness.mjs) Bash(bash scripts/audit-al
    bảng nạp thật của nó, chỉ ở thành phố nó có dữ liệu, và tính tuổi theo GIỜ THU (nạp lại bản cũ không làm
    nguồn trông tươi): S01 ≤ 8 ngày · S03 ≤ 3 ngày · S05 ≤ 96 giờ (2 lượt/tuần) · S06 ≤ 36 giờ — đều theo
    `airbnb_snapshots.collected_at` (S03/S05 lấy snapshot chứa bài của mã trong `stg_zalo_posts`, tách theo
-   `agent_id`; S06 lấy snapshot chứa tin `stg_chotot_ads`) · S02 ≤ 35 ngày theo `airdna_markets.captured_at`
-   (giờ tải). S04 không đo — địa giới đã thu xong. Định nghĩa: `scripts/lib/freshness.mjs`.
+   `agent_id`; S06 lấy snapshot chứa tin `stg_chotot_ads`) · S02 hai ngưỡng theo `airdna_markets.captured_at`
+   (giờ tải): nhịp 24 giờ đo thị trường mới nhất + 12 giờ ân hạn (quá 36 giờ = «lỡ nhịp», một đêm thu hỏng là đỏ
+   sáng hôm sau), SLO 8 ngày (192 giờ) đo thị trường cũ nhất của vòng quay (quá = «vòng quay cũ»). Ngưỡng đọc từ
+   `source_registry`: nhịp `cadence_hours`, SLO `slo_hours` — `slo_hours` để trống là SLO bằng nhịp (mọi mã trừ
+   S02). S04 không đo — địa giới đã thu xong. Định nghĩa: `scripts/lib/freshness.mjs`.
    Trang `/ops` và `/ops/collections` dùng CÙNG định nghĩa từng ô nguồn × thành phố này — bản của app ở
    `app/src/lib/freshness.ts`, giữ khớp từng hằng và câu truy vấn bằng `scripts/freshness-parity.test.mjs`.
    Hai trang cùng hiện con số «x/y nguồn đạt SLO»: một nguồn đạt khi MỌI thành phố có dữ liệu của nó đạt,
