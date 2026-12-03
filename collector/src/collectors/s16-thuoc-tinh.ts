@@ -97,6 +97,7 @@ const task = await taskSpace("s16 thuoc tinh lich");
 const page = task.page("p1");
 await page.goto(BASE + "/tai-khoan/danh-muc-dau-tu-bds", { timeout: 45000 });
 await page.waitForLoadState("load").catch(() => {});
+soLoiGui++; // 0312-23 lần 3: cộng TRƯỚC khi gửi — lời ném (quá giờ/mất mạng) cũng là một lời gọi
 const phien = await page.evaluate(async ({ tenCookie }) => {
   const ck = (document.cookie.split("; ").find((c) => c.startsWith(tenCookie + "=")) || "").slice(tenCookie.length + 1);
   const h = ck ? { "X-XSRF-TOKEN": decodeURIComponent(ck) } : {};
@@ -104,7 +105,6 @@ const phien = await page.evaluate(async ({ tenCookie }) => {
   let j = null; try { j = await r.json(); } catch {}
   return { status: r.status, code: j && j.code };
 }, { tenCookie: CK });
-soLoiGui++; // lời kiểm phiên
 if (phien.status !== 200 || phien.code !== 0) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-phien", status: phien.status }) + "\\n"); process.exit(4); }
 
 // loại hình theo cặp (dự án, khu) — tối đa 15 cặp/lượt để trần lời
@@ -124,8 +124,11 @@ for (const k of cap) {
     let daGui = 0;
     for (const f of ["heightType", "propertyType"]) {
       if (daGui + 1 > nganSach) { ra.daCat = true; break; } // hết ngân sách — không gửi lời kế
-      const res = await fetch("/api/v2/properties-mngt/aggregate-fields", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ fields: [f], maxBuckets: 10, addresses: [{ projectAlias: proj, areaClusterAlias: khu }] }) });
-      daGui++;
+      daGui++; // cộng TRƯỚC fetch — lời ném cũng đếm (0312-23 lần 3)
+      let res;
+      try {
+        res = await fetch("/api/v2/properties-mngt/aggregate-fields", { method: "POST", headers: h, signal: AbortSignal.timeout(12000), body: JSON.stringify({ fields: [f], maxBuckets: 10, addresses: [{ projectAlias: proj, areaClusterAlias: khu }] }) });
+      } catch (e) { ra.nemLoi = String(e).slice(0, 60); break; }
       if (res.status === 403 || res.status === 429) { ra.chan = res.status; break; }
       const j = await res.json().catch(() => null);
       ra[f] = ((j && j.data && j.data[f]) || []).map((x) => x.value);
@@ -142,7 +145,7 @@ for (const k of cap) {
 
 const patternOf = (u) => (/SH\\d/.test(u) ? "sh" : /S\\d{2}$/.test(u) ? "sS" : "plain");
 const hoc = {};
-let okN = 0, hongN = 0, so403 = 0;
+let okN = 0, hongN = 0, so403 = 0; let soRlLienTiep = 0; // 0312-23 lần 3: đếm 5xx/quá giờ liên tiếp — 3 lần dừng
 let i = 0; let cam = null;
 vongMa: for (const u of lam) {
   if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break; } // trần theo TỔNG lời gọi thật
@@ -159,6 +162,7 @@ vongMa: for (const u of lam) {
   let ok = null, rl = false, camMoi = null, khongHopLe = false;
   for (const [ht, pt] of cands) {
     if (GIOI_HAN && soLoiGui >= GIOI_HAN) { hetTran = true; break vongMa; }
+    soLoiGui++; // 0312-23 lần 3: cộng TRƯỚC khi gửi — lời ném cũng là một lời gọi
     let r;
     try {
       r = await page.evaluate(async ({ proj, khu, unit, ht, pt, tenCookie }) => {
@@ -168,9 +172,11 @@ vongMa: for (const u of lam) {
         let j = null; try { j = await res.json().catch(() => null); } catch {}
         return { status: res.status, j };
       }, { proj: u.proj, khu: u.khuAlias, unit: unitGui, ht, pt, tenCookie: CK });
-      soLoiGui++; // mỗi evaluate prepare = đúng 1 lời gọi thật (CHUNK=1)
     } catch { rl = true; break; }
-    if (r.status === 429 || r.status >= 500) { rl = true; break; }
+    // 0312-23 lần 3: 429 ở prepare = chặn nhịp nguồn — DỪNG NGAY (như 429 aggregate),
+    // không gọi tiếp tới hết trần rồi thoát 0
+    if (r.status === 429) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-429", id: u.unit }) + "\\n"); process.exit(5); }
+    if (r.status >= 500) { rl = true; break; }
     if (r.status === 403 || r.status === 401) { camMoi = r.status; break; }
     const j2 = r.j;
     if (j2 && (j2.code === 20002 || j2.code === 20003)) { camMoi = j2.code; break; }
@@ -179,18 +185,24 @@ vongMa: for (const u of lam) {
     if (d && d.unitNumber && String(d.unitNumber).replace(/Đ/g, "D").replace(/đ/g, "d").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/ /g, "").toUpperCase() === boDau(u.unit).toUpperCase() && ((d.areaUsing || 0) > 0 || (d.areaBuilding || 0) > 0)) { ok = { ...d, _ht: ht, _pt: pt }; break; }
     await sleep(NHAP);
   }
-  if (ok) { okN++; so403 = 0;
+  if (ok) { okN++; so403 = 0; soRlLienTiep = 0;
     await fs.appendFile(OUT, JSON.stringify({ source: "s16-mngt", kind: "mngt-can-chi-tiet", sourceId: u.proj + "|" + u.unit, fetchedAt: new Date().toISOString(), meta: { duAn: u.proj, khu: u.khuAlias, toa: u.tower }, payload: { proj: u.proj, khu: u.khuAlias, tower: u.tower, unit: u.unit, ...ok } }) + "\\n");
     hoc[k + "|" + pat] = [ok._ht, ok._pt];
-  } else if (rl) { await fs.appendFile(OUT, JSON.stringify({ dung: "rl-5xx", id: u.unit }) + "\\n"); await sleep(30000); continue; }
-  else if (camMoi === 403) { so403++; hongN++;
+  } else if (rl) {
+    // 0312-23 lần 3: 5xx/quá giờ LIÊN TIẾP — dừng sau 3 lần, có dấu lỗi trong manifest
+    soRlLienTiep++;
+    await fs.appendFile(OUT, JSON.stringify({ dung: "rl-5xx", id: u.unit }) + "\\n");
+    if (soRlLienTiep >= 3) { await fs.appendFile(OUT, JSON.stringify({ dung: "rl-lien-tiep-3", soRl: soRlLienTiep }) + "\\n"); process.exit(5); }
+    await sleep(30000); continue;
+  }
+  else if (camMoi === 403) { so403++; hongN++; soRlLienTiep = 0;
     khuChan.add(u.khuAlias);
     await fs.appendFile(THU + "/so-khu-chan.jsonl", JSON.stringify({ ts: new Date().toISOString(), proj: u.proj, khu: u.khuAlias, loi: "property-prepare 403 tại mã " + u.unit }) + "\\n");
     await fs.appendFile(THU + "/unit-fails.ndjson", u.proj + "|" + u.unit + "\\n");
     if (so403 >= 5) { await fs.appendFile(OUT, JSON.stringify({ dung: "chan-rong-5-khu" }) + "\\n"); process.exit(5); }
   }
   else if (camMoi) { await fs.appendFile(OUT, JSON.stringify({ dung: "mat-phien", code: camMoi }) + "\\n"); process.exit(4); }
-  else { hongN++; await fs.appendFile(THU + "/unit-fails.ndjson", u.proj + "|" + u.unit + "\\n"); }
+  else { hongN++; soRlLienTiep = 0; await fs.appendFile(THU + "/unit-fails.ndjson", u.proj + "|" + u.unit + "\\n"); }
   await sleep(NHAP);
 }
 await fs.appendFile(OUT, JSON.stringify({ xong: true, ok: okN, hong: hongN, so403, soLoiGui, hetTran }) + "\\n");

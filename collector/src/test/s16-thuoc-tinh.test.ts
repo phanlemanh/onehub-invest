@@ -270,3 +270,82 @@ exit 0
     await rm(thu, { recursive: true, force: true });
   }
 });
+
+// 0312-23 LẦN 3: (1) cộng soLoiGui TRƯỚC khi gửi — lời prepare NÉM (quá giờ/mất mạng)
+// cũng là một lời gọi; (2) 429 ở prepare dừng NGAY (exit 5 kèm dung, như aggregate);
+// 5xx/timeout LIÊN TIẾP dừng sau 3 lần. 700 mã, trần 600. Đỏ trên 728802fb0.
+async function dungMuc700(thu: string): Promise<void> {
+  const fs = await import("node:fs/promises");
+  await fs.mkdir(thu, { recursive: true });
+  const maKich = [...Array(700)].map((_, i) => `{"k":"da|ma${i + 1}","hopLe":true}`).join("\n") + "\n";
+  await fs.writeFile(join(thu, "ma-kich-ket-qua.jsonl"), maKich, "utf8");
+  const todo = [...Array(700)].map((_, i) => ({ proj: "da", unit: `ma${i + 1}`, khuAlias: "khu-a", tower: "T1" }));
+  await fs.writeFile(join(thu, "todo-9-du-an.json"), JSON.stringify({ todo: { da: todo } }), "utf8");
+  await fs.writeFile(join(thu, "da-lap-db.jsonl"), "", "utf8");
+  await fs.writeFile(join(thu, "so-khu-chan.jsonl"), "", "utf8");
+  await fs.writeFile(join(thu, "unit-fails.ndjson"), "", "utf8");
+}
+
+async function chayScriptS16Loi(script: string, outJsonl: string, kichBan: "nem" | "429" | "500", dem: { soGui: number }): Promise<number> {
+  const fsGia: any = await import("node:fs/promises");
+  const fetchGia = async (duong: string): Promise<{ status: number; body: string }> => {
+    dem.soGui++;
+    if (duong.includes("users/me")) return { status: 200, body: '{"code":0,"data":{}}' };
+    if (duong.includes("aggregate-fields")) return { status: 200, body: '{"code":0,"data":{"heightType":[{"value":"HIGH_RISE"}],"propertyType":[{"value":"APARTMENT"}]}}' };
+    if (duong.includes("property-prepare")) {
+      if (kichBan === "nem") throw new Error("quá giờ/mất mạng (mô phỏng)");
+      if (kichBan === "429") return { status: 429, body: "too many" };
+      return { status: 500, body: "err" };
+    }
+    return { status: 404, body: "{}" };
+  };
+  const page = {
+    async goto() { return null; },
+    async waitForLoadState() { return null; },
+    async evaluate(fnOrSrc: any, doiSo?: any) {
+      const src = typeof fnOrSrc === "function" ? fnOrSrc.toString() : String(fnOrSrc);
+      const fetchBoc = async (duong: string) => {
+        const r = await fetchGia(duong);
+        return { status: r.status, json: async () => JSON.parse(r.body), text: async () => r.body };
+      };
+      const setTimeoutNho = (cb: any) => { Promise.resolve().then(() => cb()); return 0; };
+      const ham = new Function("fetch", "AbortSignal", "document", "setTimeout", "return (" + src + ")")(fetchBoc, { timeout: () => ({}) }, { cookie: "ck-gia=abc" }, setTimeoutNho);
+      return await ham(doiSo ?? {});
+    },
+  };
+  const taskSpace = async () => ({ page: () => page, finish: async () => {} });
+  const ctxGia: any = {
+    taskSpace, console, fsGia,
+    setTimeout: (cb: any) => { Promise.resolve().then(() => cb()); return 0; },
+    clearTimeout: () => {},
+    AbortSignal: { timeout: () => ({}) },
+    URLSearchParams,
+    process: { exit: (ma: number) => { throw Object.assign(new Error("EXIT:" + ma), { EXIT: ma }); } },
+  };
+  ctxGia.globalThis = ctxGia;
+  const scriptChay = script
+    .replace('await import("node:fs/promises")', "fsGia")
+    .replaceAll('import("node:fs")', 'fsGia');
+  const obj = new vmS16.Script("(async () => {\n" + scriptChay + "\n})()", { filename: "script-con-s16-lan3.js" });
+  try { return await obj.runInContext(vmS16.createContext(ctxGia)); }
+  catch (e: any) { if (e?.EXIT !== undefined) return e.EXIT as number; throw e; }
+}
+
+for (const [kichBan, soGuiKyVong, maKyVong] of [["nem", 6, 5], ["429", 4, 5], ["500", 6, 5]] as const) {
+  test(`s16 700 mã trần 600 — prepare ${kichBan}: tổng gửi ${soGuiKyVong}, thoát ${maKyVong} (1 phiên + 2 aggregate cặp duy nhất + prepare)`, async () => {
+    const thu = await mkdtemp(join(tmpdir(), "s16-lan3-"));
+    await dungMuc700(join(thu, "state"));
+    const outJsonl = join(thu, "kq.jsonl");
+    const { sinhScriptTrong, docKetQua } = await import(GOC.href);
+    const script = sinhScriptTrong("https://base-fake", "ck-gia", join(thu, "state"), 600, outJsonl);
+    const dem = { soGui: 0 };
+    const ma = await chayScriptS16Loi(script, outJsonl, kichBan, dem);
+    assert.equal(ma, maKyVong, `thoát ${maKyVong} (ném/500 = rl-liên-tiếp dừng sau 3; 429 dừng ngay)`);
+    assert.equal(dem.soGui, soGuiKyVong, `tổng lời gọi thật phải đúng ${soGuiKyVong} (cộng TRƯỚC khi gửi, lời ném cũng đếm)`);
+    if (kichBan === "429" || kichBan === "500") {
+      const kq = docKetQua(outJsonl);
+      assert.ok(kq.dung, "phải ghi dòng dung để outer ném kèm items (dấu lỗi vào manifest)");
+    }
+    await rm(thu, { recursive: true, force: true });
+  });
+}
