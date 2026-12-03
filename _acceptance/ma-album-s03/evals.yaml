@@ -71,7 +71,7 @@ evals:
     criterion: AC-9
     executor: script
     cmd: config:executors.script.mas3_dien_tap
-    expected: "exit 0; bản cũ (handler trước vá thật, dist và plugin.json mang dấu bản cũ) được sao lưu TRƯỚC khi cài bản mới; đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json; gateway thử qua startup phases ở cả hai lần; validate đạt; monitor mới (có albumMeta) import động được từ chỗ cài thử; diff -r dist, handler, openclaw.plugin.json với sao lưu rỗng sau khôi phục và chỗ thử về bản cũ; ghi thời gian lùi (khôi phục tới khi lần 2 qua startup phases); should-NOT-fire: PID gateway thật không đổi, log thật không có dòng listener đóng mới, độ dài log runtime thật không có dòng từ gateway thử, thư mục thử không có khoá phiên"
+    expected: "exit 0; bản cũ (handler trước vá thật, dist và plugin.json mang dấu bản cũ) được sao lưu TRƯỚC khi cài bản mới; đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json; gateway thử qua startup phases ở cả hai lần; validate đạt; monitor mới (có albumMeta) import động được từ chỗ cài thử; diff -r dist, handler, openclaw.plugin.json với sao lưu rỗng sau khôi phục và chỗ thử về bản cũ; ghi thời gian lùi (khôi phục tới khi lần 2 qua startup phases); should-NOT-fire: PID gateway thật không đổi, log thật không có dòng listener đóng mới, log chung của runtime không có dòng nào của lượt thử và log riêng của lượt có thêm dòng sau mỗi lần gọi openclaw (không thấy tệp log chung nào thì đỏ), thư mục thử không có khoá phiên"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E10

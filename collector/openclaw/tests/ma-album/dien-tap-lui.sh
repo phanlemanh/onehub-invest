@@ -4,8 +4,8 @@
 # không nối kênh; log ra đường riêng. Cài bản mới (dist extension build +
 # handler + openclaw.plugin.json) → khởi động qua startup phases → validate
 # đạt → monitor mới import động được → KHÔI PHỤC sao lưu → khởi động lại →
-# diff -r rỗng. PID gateway THẬT, log gateway THẬT, độ dài log runtime THẬT
-# không đổi. Thời gian lùi ghi vào .acceptance-runs (executor yêu cầu).
+# diff -r rỗng. PID gateway THẬT và log gateway THẬT không đổi; log chung của runtime
+# không có dòng nào của lượt thử. Thời gian lùi ghi vào .acceptance-runs (executor yêu cầu).
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"     # collector/openclaw
 SRC="${OPENCLAW_SRC:-$HOME/dev/openclaw}"
@@ -23,13 +23,42 @@ trap 'rm -rf "$T"' EXIT
 # — chụp máy THẬT trước —
 PID_TRUOC=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
 LEN_GW_TRUOC=$( [ -f "$GW_LOG_THAT" ] && wc -l < "$GW_LOG_THAT" || echo 0)
-# số dòng của TỪNG tệp log runtime thật (chỉ đếm, không đọc nội dung) — đếm số tệp thì không thấy dòng ghi thêm vào log trong ngày
+# Log của openclaw mặc định ra /tmp/openclaw, KHÔNG theo HOME (B v4 đỏ 03/12 20:25Z). Lượt thử đặt khoá cấu hình logging.file vào thư mục
+# tạm. Gateway thật ghi log chung bất cứ lúc nào nên không đếm dòng log chung nữa, chỉ hỏi: dòng mới có phải của lượt thử không.
 dem_rt() { local f; for f in "${1:-$RT_LOG_DIR}"/*; do [ -f "$f" ] && echo "$(basename "$f") $(wc -l < "$f" | tr -d ' ')"; done; return 0; }
-
-# đối chứng của chính phép đếm (trên thư mục thử): thêm một dòng vào tệp có sẵn thì phép đếm phải đổi, dù số tệp không đổi
-mkdir -p "$T/dc" && echo a > "$T/dc/trong-ngay.log" && DC1=$(dem_rt "$T/dc") && echo b >> "$T/dc/trong-ngay.log" && DC2=$(dem_rt "$T/dc")
-[ -n "${DC1:-}" ] && [ "$DC1" != "${DC2:-}" ] || fail "phép đo mù: thêm dòng vào log trong ngày mà phép đếm không đổi"
-echo "ok   E9 đối chứng: phép đếm dòng log thấy một dòng thêm vào tệp trong ngày"
+# dau_la <thư mục log chung> <mốc trước: dòng «tệp số_dòng»> <log riêng> <nhãn> → in «<số dòng của lượt thử> <số dòng mới> <số tệp>».
+# Dòng mới là của lượt thử khi: chứa nhãn (đường thư mục tạm), hoặc có cùng câu báo (message) với một dòng trong log riêng. Dòng log của
+# openclaw không mang HOME hay pid nên riêng nhãn là chưa đủ. Chỉ đếm, không in nội dung log chung.
+dau_la() {
+  node -e '
+const fs = require("fs"), path = require("path");
+const [dir, moc, rieng, nhan] = process.argv.slice(1);
+const dong = (f) => fs.readFileSync(f, "utf8").split("\n").filter((d) => d !== "");
+const cau = (d) => { try { const m = JSON.parse(d).message; return typeof m === "string" && m ? m : d; } catch { return d; } };
+const truoc = new Map(moc.split("\n").filter(Boolean).map((d) => { const i = d.lastIndexOf(" "); return [d.slice(0, i), Number(d.slice(i + 1))]; }));
+const cuaThu = new Set(dong(rieng).map(cau));
+let hit = 0, moi = 0, tep = 0;
+for (const f of fs.readdirSync(dir)) {
+  const p = path.join(dir, f);
+  if (!fs.statSync(p).isFile()) continue;
+  tep++;
+  const ds = dong(p), n0 = truoc.get(f) ?? 0;
+  for (const d of ds.slice(ds.length < n0 ? 0 : n0)) { moi++; if (d.includes(nhan) || cuaThu.has(cau(d))) hit++; }
+}
+console.log(hit, moi, tep);' "$1" "$2" "$3" "$4"
+}
+# đối chứng của phép dò, chạy ở mọi lượt trên thư mục thử: dòng mang câu báo của lượt thử → thấy; dòng mang nhãn → thấy; nhịp của gateway
+# thật → không thấy; dòng của lượt thử nằm TRƯỚC mốc → không tính; thư mục rỗng → 0 tệp
+DC="$T/dc"; mkdir -p "$DC/chung" "$DC/rong"
+echo '{"message":"cau cua luot thu"}' > "$DC/rieng.log"
+echo '{"message":"cau cua luot thu"}' > "$DC/chung/a.log"; DC_MOC=$(dem_rt "$DC/chung")
+dc() { [ "$(dau_la "$DC/$1" "$DC_MOC" "$DC/rieng.log" "$T")" = "$2" ] || fail "phép đo mù: đối chứng «$3» ra sai"; }
+dc chung "0 0 1" "không có dòng mới"
+echo '{"message":"nhip cua gateway that"}' >> "$DC/chung/a.log"; dc chung "0 1 1" "nhịp của gateway thật"
+echo '{"time":"khac gio","message":"cau cua luot thu"}' >> "$DC/chung/a.log"; dc chung "1 2 1" "câu báo của lượt thử trong log chung"
+echo "{\"message\":\"mo $T/home\"}" > "$DC/chung/moi.log"; dc chung "2 3 2" "nhãn thư mục thử trong tệp log mới"
+dc rong "0 0 0" "thư mục log rỗng"
+echo "ok   E9 đối chứng: phép dò thấy dòng của lượt thử trong log chung, không nhầm nhịp của gateway thật"
 
 # — bản mới dựng từ TỆP .patch của kho, không từ checkout ~/dev/openclaw —
 dung_tu_patch "$T/repo" || fail "không dựng được từ .patch"
@@ -40,10 +69,19 @@ MOI="$T/repo/extensions/zalouser"
 RT_TRUOC=$(dem_rt)
 
 # — dựng HOME thử: cấu hình tối giản (không kênh S03 → không nối), không khoá phiên —
-mkdir -p "$T/home/.openclaw" "$T/home/Library/Logs/openclaw"
-cat > "$T/home/.openclaw/openclaw.json" <<'EOF'
-{ "bindings": [], "channels": {} }
+mkdir -p "$T/home/.openclaw" "$T/home/Library/Logs/openclaw" "$T/home/log-rieng"
+LOG_RIENG="$T/home/log-rieng/openclaw.log"
+cat > "$T/home/.openclaw/openclaw.json" <<EOF
+{ "bindings": [], "channels": {}, "logging": { "file": "$LOG_RIENG" } }
 EOF
+# mỗi lần gọi openclaw phải để thêm dòng ở log riêng; không thêm = log đã đi nơi khác, lượt này không chứng được gì về log chung
+SO_RIENG=0
+log_rieng_tang() { # $1 = bước
+  local n=0
+  [ -f "$LOG_RIENG" ] && n=$(wc -l < "$LOG_RIENG" | tr -d ' ')
+  [ "$n" -gt "$SO_RIENG" ] || fail "log riêng của lượt không có dòng mới sau $1 ($SO_RIENG → $n dòng) — openclaw không ghi vào đường riêng"
+  SO_RIENG=$n
+}
 
 # — chỗ cài thử: node_modules dựng bằng link tuyệt đối tới runtime phát hành (openclaw) + gói nguồn; cài thật giữ node_modules
 #   ngoài, chỉ thay dist (runbook) —
@@ -103,12 +141,14 @@ chay() { # $1 = nhãn
 
 BAT=$(date +%s)
 chay lan-1 || fail "gateway thử lần 1 không qua startup phases"
+log_rieng_tang "lần 1"
 echo "ok   E9 lần 1 (cài bản mới): qua startup phases"
 
 # validate trên cấu hình THỬ
 # env sạch: HOME, state và tệp cấu hình đều trỏ thư mục thử (GS 03/12 — bản trước chạy với HOME thật)
 env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
   OPENCLAW_CONFIG_PATH="$T/home/.openclaw/openclaw.json" "$HOME/.openclaw/bin/openclaw" config validate >/dev/null 2>&1 || fail "validate trên cấu hình thử đỏ"
+log_rieng_tang "validate"
 echo "ok   E9 validate đạt (env sạch, HOME thử, cấu hình thử)"
 
 # monitor mới import động được từ chỗ cài thử — đúng tệp có albumMeta
@@ -126,6 +166,7 @@ cp -R "$SL/dist" "$CHO/dist"
 cp "$SL/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
 cp "$SL/handler.js" "$HOOK/handler.js"
 chay lan-2 || fail "gateway thử lần 2 (sau khôi phục) không qua startup phases"
+log_rieng_tang "lần 2"
 LUI=$(( $(date +%s) - BAT_LUI ))   # thời gian lùi = từ lúc bắt đầu khôi phục tới khi gateway thử qua startup phases lần 2
 echo "ok   E9 lần 2 (sau khôi phục): qua startup phases"
 
@@ -140,10 +181,11 @@ PID_SAU=$(launchctl list 2>/dev/null | awk '/ai.openclaw.gateway/ {print $1}')
 LEN_GW_SAU=$( [ -f "$GW_LOG_THAT" ] && wc -l < "$GW_LOG_THAT" || echo 0)
 [ "$PID_TRUOC" = "$PID_SAU" ] || fail "PID gateway thật đổi ($PID_TRUOC → $PID_SAU)"
 tail -n +"$((LEN_GW_TRUOC + 1))" "$GW_LOG_THAT" 2>/dev/null | grep -q "listener" && fail "log gateway thật có dòng listener mới"
-RT_SAU=$(dem_rt)
-# chặt: mọi dòng thêm trong lúc gateway thử chạy đều đỏ — chỉ đếm nên không phân biệt được dòng của gateway thật với gateway thử
-[ "$RT_TRUOC" = "$RT_SAU" ] || fail "log runtime thật có dòng mới: $(diff <(echo "$RT_TRUOC") <(echo "$RT_SAU") | grep '^[<>]' | tr '\n' ' ')"
-echo "ok   E9 máy thật không đổi (PID $PID_SAU · log gateway +$((LEN_GW_SAU - LEN_GW_TRUOC)) dòng thường lệ · runtime log 0 dòng mới, $(echo "$RT_SAU" | grep -c .) tệp)"
+KQ=$(dau_la "$RT_LOG_DIR" "$RT_TRUOC" "$LOG_RIENG" "$T") || fail "không dò được log runtime thật"
+read -r RT_LA RT_MOI RT_TEP <<< "$KQ"
+[ "${RT_TEP:-0}" -gt 0 ] && [ -n "$RT_TRUOC" ] || fail "không thấy tệp log runtime thật nào — phép dò không có gì để soi"
+[ "$RT_LA" = 0 ] || fail "log runtime thật có dòng của lượt thử ($RT_LA dòng)"
+echo "ok   E9 máy thật không đổi (PID $PID_SAU · log gateway +$((LEN_GW_SAU - LEN_GW_TRUOC)) dòng thường lệ · log runtime: 0 dòng của lượt thử trong $RT_MOI dòng mới, $RT_TEP tệp · log riêng $SO_RIENG dòng)"
 
 # — thư mục thử KHÔNG có khoá phiên —
 find "$T/home" -iname "*credential*" -o -iname "*.key" 2>/dev/null | grep -q . && fail "thư mục thử có khoá phiên"

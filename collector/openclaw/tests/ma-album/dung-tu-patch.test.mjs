@@ -40,6 +40,22 @@ case "\${GIA_VITEST:-du}" in
 esac
 `;
 
+// openclaw giả ghi log như bản thật: theo khoá logging.file của cấu hình ở HOME, không có thì ra log chung. Dòng log không mang HOME hay pid.
+// GIA_LOG: theo (mặc định) | chung (bỏ qua khoá) | ca-hai | cam (không ghi gì) | nhan (ghi đúng chỗ, thêm đường HOME vào log chung)
+const ghiLog = (logRt, cau) => `
+F=$(sed -n 's/.*"file": "\\([^"]*\\)".*/\\1/p' "$HOME/.openclaw/openclaw.json")
+D='{"time":"'$RANDOM'","hostname":"may","message":"${cau}"}'
+K="$(cat "${logRt}.kieu" 2>/dev/null || echo theo)"
+case "$K" in
+  theo|nhan) echo "$D" >> "\${F:-${logRt}/hom-nay.log}";;
+  chung) echo "$D" >> "${logRt}/hom-nay.log";;
+  chung-moi) echo "$D" >> "${logRt}/moi.log";;
+  ca-hai) echo "$D" >> "\${F:-/dev/null}"; echo "$D" >> "${logRt}/hom-nay.log";;
+esac
+[ "$K" = nhan ] && echo "{\\"message\\":\\"mo $HOME/x\\"}" >> "${logRt}/hom-nay.log"
+[ -f "${logRt}.nhip" ] && echo '{"message":"nhip gateway that"}' >> "${logRt}/hom-nay.log"
+`;
+
 function dung(t) {
   const g = realpathSync(mkdtempSync(join(tmpdir(), "mas3-gia-")));
   t.after(() => rmSync(g, { recursive: true, force: true }));
@@ -80,9 +96,9 @@ function dung(t) {
   mkdirSync(join(g, "tam")); symlinkSync(join(g, "tam"), join(g, "tam-tat"));
   // máy giả cho E9
   const home = join(g, "home"), rt = join(home, ".openclaw/runtime/current"), logRt = join(g, "rt");
-  ghi(join(rt, "bin/bun"), '#!/bin/bash\necho "startup phase ready"\n', true);
+  ghi(join(rt, "bin/bun"), `#!/bin/bash\n${ghiLog(logRt, "Gateway start blocked")}echo "startup phase ready"\n`, true);
   mkdirSync(join(rt, "lib/node_modules/openclaw/dist"), { recursive: true });
-  ghi(join(home, ".openclaw/bin/openclaw"), "#!/bin/bash\n[[ \"$HOME\" == */home && \"$HOME\" != \"$GIA_HOME\" ]]\n", true);
+  ghi(join(home, ".openclaw/bin/openclaw"), `#!/bin/bash\n[[ "$HOME" == */home && "$HOME" != "$GIA_HOME" ]] || exit 1\n${ghiLog(logRt, "Config valid")}exit 0\n`, true);
   ghi(join(home, "Library/Logs/openclaw/gateway.log"), "x\n");
   ghi(join(logRt, "hom-nay.log"), "a\n");
   suaTep("dien-tap-lui.sh", (s) => s.replace(/^HERE=.*$/m, `HERE=${join(HERE, "../..")}`).replace(/^RT_LOG_DIR=.*$/m, `RT_LOG_DIR=${logRt}`));
@@ -139,10 +155,49 @@ test("E9: thư mục tạm là lối tắt — bản mới xanh, không gọi m�
   f.suaTep("dung-tu-patch.sh", boDuongThat);
   hong(f.chay("dien-tap-lui.sh", { tam: "tam-tat" }), /leaves its plugin package/, /E9 FAIL: build từ \.patch/);
 });
-test("E9: gateway thử ghi thêm dòng vào log trong ngày, hay tạo tệp log mới → đỏ", (t) => {
-  for (const lenh of ["echo dong >> LOG/hom-nay.log", "echo dong > LOG/moi.log"]) {
+test("E9: log riêng có dòng, gateway thật ghi nhịp vào log chung trong lượt → vẫn xanh", (t) => {
+  const f = dung(t);
+  ghi(`${f.logRt}.nhip`, "");
+  const r = f.chay("dien-tap-lui.sh");
+  dat(r); assert.match(r.out, /0 dòng của lượt thử trong 3 dòng mới, 1 tệp · log riêng 3 dòng/);
+});
+test("E9: bản cũ (không đặt logging.file) ghi vào log chung → đỏ", (t) => {
+  const f = dung(t);
+  f.suaTep("dien-tap-lui.sh", (s) => s.replace(', "logging": { "file": "$LOG_RIENG" }', ""));
+  hong(f.chay("dien-tap-lui.sh"), /log riêng của lượt không có dòng mới sau lần 1/);
+  // cả khi bỏ chốt log riêng, phép dò log chung vẫn phải đỏ: câu báo của lượt thử có ở log chung
+  const g = dung(t);
+  ghi(`${g.logRt}.kieu`, "ca-hai");
+  hong(g.chay("dien-tap-lui.sh"), /log runtime thật có dòng của lượt thử \(3 dòng\)/);
+});
+test("E9: runtime bỏ qua khoá, ghi tệp chung mới, hay không ghi log nào → đỏ", (t) => {
+  for (const kieu of ["chung", "chung-moi", "cam"]) {
     const f = dung(t);
-    ghi(join(f.rt, "bin/bun"), `#!/bin/bash\necho "startup phase ready"\n${lenh.replace("LOG", f.logRt)}\n`, true);
-    hong(f.chay("dien-tap-lui.sh"), /log runtime thật có dòng mới/);
+    ghi(`${f.logRt}.kieu`, kieu);
+    hong(f.chay("dien-tap-lui.sh"), /log riêng của lượt không có dòng mới/);
+  }
+});
+test("E9: dòng log chung mang đường thư mục thử → đỏ", (t) => {
+  const f = dung(t);
+  ghi(`${f.logRt}.kieu`, "nhan");
+  hong(f.chay("dien-tap-lui.sh"), /log runtime thật có dòng của lượt thử/);
+});
+test("E9: câu báo cũ của lượt trước nằm sẵn trong log chung → không tính vào lượt này", (t) => {
+  const f = dung(t);
+  ghi(join(f.logRt, "hom-nay.log"), '{"message":"Gateway start blocked"}\n{"message":"Config valid"}\n');
+  dat(f.chay("dien-tap-lui.sh"));
+});
+test("E9: không thấy tệp log chung nào (0 tệp, hay thiếu thư mục) → đỏ, không coi là sạch", (t) => {
+  const f = dung(t);
+  rmSync(join(f.logRt, "hom-nay.log"));
+  hong(f.chay("dien-tap-lui.sh"), /không thấy tệp log runtime thật nào/);
+  rmSync(f.logRt, { recursive: true });
+  hong(f.chay("dien-tap-lui.sh"), /không dò được log runtime thật/);
+});
+test("E9: phép dò bị làm mù → đỏ ngay ở đối chứng của chính lượt", (t) => {
+  for (const sua of [(s) => s.replace("cuaThu.has(cau(d))", "false"), (s) => s.replace("d.includes(nhan)", "false"), (s) => s.replace("ds.length < n0 ? 0 : n0", "0")]) {
+    const f = dung(t);
+    f.suaTep("dien-tap-lui.sh", sua);
+    hong(f.chay("dien-tap-lui.sh"), /phép đo mù: đối chứng/);
   }
 });
