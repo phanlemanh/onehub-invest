@@ -55,6 +55,9 @@ async function goiMotLan(
       }
       let j: Record<string, unknown> | null = null;
       try { j = JSON.parse(text) as Record<string, unknown>; } catch { /* payload lạ → j null */ }
+      // 0312-23 lần 3: 5xx là lời HỎNG — ghi loi tường minh (trước đây meta.loi null),
+      // collect đếm vào failed + nêu dự án hỏng trong notes
+      if (r.status >= 500) return { j: null, status: r.status, loi: `HTTP ${r.status}`, soGui: lucThu + 1 };
       return { j, status: r.status, soGui: lucThu + 1 };
     } catch (e) {
       const chan = (e as { CHAN?: number })?.CHAN;
@@ -141,6 +144,12 @@ export const s09QuyCan: Collector = {
         const r = await goiMotLan(ch, `${ep}?page=${trang}&size=${SIZE}`,
           mau.replace("<id>", JSON.stringify(d.id)), AbortSignal.timeout(20_000), ctx, nganSachCon);
         soLuoc += r.soGui; // trần đếm cả lời thử lại — goiMotLan tự chặn theo ngân sách
+        if (r.loi) {
+          // 0312-23 lần 3: lời hỏng (5xx/mạng hết thử lại) phải ĐẾM vào failed
+          // và nêu dự án hỏng trong notes — không được im lặng như lượt lành
+          soLoi++;
+          loiNguon.push(`dự án ${d.id} hỏng: ${r.loi} (trang ${trang})`);
+        }
         const ds = hom(r.j);
         tong = Number((r.j?.meta as { total?: number } | undefined)?.total ?? 0);
         items.push({
