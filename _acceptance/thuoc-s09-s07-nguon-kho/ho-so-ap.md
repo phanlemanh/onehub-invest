@@ -16,13 +16,13 @@ lần không đổi sổ, lùi về đúng sổ trước áp, DB chung không b�
 2. **Lệnh áp** — `git -C ~/dev/onehub-invest show origin/main:db/migrations/149_source_registry_khop_ban_thu.sql` vào tệp tạm rồi
    `docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1` hai lần;
    lần hai không đổi ô nào (AC-1). Lần một có thể in một dòng `NOTICE: NK5: nguồn dùng chung ở … — bỏ qua N` (chỉ mã và số).
-3. **Số chạy thử** — `probes/may-thu.mjs` trên bản chép, lượt S4 (điền sau lượt chấm):
-   - `TRUOC-SO` / `SAU-SO`: S07, S09, S16 — trạng thái, nhịp, số `source_ids`, số bảng nạp.
-   - `TRUOC` / `SAU`: hàng S07/S09/S16 của CLI — tuổi, SLO, trạng thái.
-   - `AP-HAI-LAN khong-doi=true` · `KHAC 0` · `DB-CHUNG khong doi`.
-   - Kỳ vọng theo đo 01/12 ~08:30Z: S09/vn từ quá hạn (~4xx giờ) về tươi (~1xx giờ); S07/vn xuất hiện, ĐỎ (bản thu mới nhất ~4xx giờ >
-     48) tới khi làn ZCode nạp S07 — đỏ trung thực thay «chưa thu»; S16 trạng thái không đổi.
+3. **Số chạy thử** — `probes/may-thu.mjs` trên bản chép DB máy thu, dưới khoá s4, 03/12 (khoảng 20:30Z):
+   - S09/vn: quá hạn 488 giờ → tươi 163 giờ (SLO 192); số `source_ids` 2 → 4.
+   - S07/vn: `draft`, chưa đo → `active`, nhịp 48, tươi 12 giờ; số `source_ids` 1 → 1.
+   - S16/vn: tươi 144 giờ, không đổi; số `source_ids` 2 → 3.
+   - `AP-HAI-LAN khong-doi=true` · `KHAC 0` · `LUI-KHOP so=true dong=17=17` · `DB-CHUNG khong doi`.
+   - Số này thay kỳ vọng đo 01/12 (khi ấy S07 đoán là đỏ vì bản thu cũ); tới 03/12 S07 đã có bản thu mới.
 4. **Cách lùi** — chạy tệp `lui-149-<giờ>.sql` của bước 1 (UPDATE bốn cột cho S07, S09, S16); mã đo không đổi nên không cần lùi mã.
-   **Đã chạy thử** (cùng probe, cùng bản chép, ngay sau áp): `LUI-KHOP so=true dong=<n>=<n>` — sổ sau lùi bằng sổ trước áp từng ô.
+   **Đã chạy thử** (cùng probe, cùng bản chép, ngay sau áp): `LUI-KHOP so=true dong=17=17` — sổ sau lùi bằng sổ trước áp từng ô.
 5. **Lệnh kiểm sau** — `node scripts/check-freshness.mjs --json` trên DB chung: hàng S09/vn, S07/vn, S16/vn bằng dòng `SAU` của số
    chạy thử (tuổi ± giờ đã trôi); lệch thì dừng và báo. `/ops/sources`: S07 hết nhãn «chưa thu».
