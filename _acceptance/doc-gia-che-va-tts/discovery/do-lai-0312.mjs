@@ -52,14 +52,18 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   log(JSON.stringify({ db: d, bai_14_ngay: bai.length, bai_thieu_gia_duoc_dien: them }));
   const chup = async () => new Map((await c.query("SELECT o.offer_id, o.kind, o.price_vnd::text price, o.area_m2::text dt, o.bedrooms, o.retired_at::text nghi FROM sale_offers o WHERE o.source='S03'")).rows.map((r) => [r.offer_id, r]));
   const chay = async (parse) => { console.log = () => {}; try { await runTransformZalo(c, { parse }); } finally { console.log = log; } return chup(); };
-  for (const phan of [["a1"], ["a2"], ["b"], ["a1", "a2", "b"]]) {
-    await c.query("BEGIN");
-    const A = await chay(parsePost), A2 = await chay(parsePost), B = await chay(docMoi(phan));
-    await c.query("ROLLBACK");
-    const kq = { phan: phan.join("+"), tin: A2.size, on_dinh_khac: [...A].filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(A2.get(k))).length, moi: 0, mat: 0, doi_gia: 0, doi_loai: 0, dien_gia: 0 };
+  // Bốn lượt: một lượt chuẩn, rồi mỗi phần một lượt; lùi về điểm lưu sau mỗi phần để các phần không ảnh hưởng nhau.
+  await c.query("BEGIN");
+  const A2 = await chay(parsePost);
+  await c.query("SAVEPOINT chuan");
+  for (const phan of [["a1"], ["a2"], ["b"]]) {
+    const B = await chay(docMoi(phan));
+    await c.query("ROLLBACK TO SAVEPOINT chuan");
+    const kq = { phan: phan.join("+"), tin: A2.size, moi: 0, mat: 0, doi_gia: 0, doi_loai: 0, dien_gia: 0 };
     for (const [id, a] of A2) { const b = B.get(id); if (!a.nghi && (!b || b.nghi)) kq.mat++; if (b && a.price !== b.price) a.price == null ? kq.dien_gia++ : kq.doi_gia++; if (b && a.kind !== b.kind) kq.doi_loai++; }
     for (const [id, b] of B) if (!b.nghi && (!A2.has(id) || A2.get(id).nghi)) kq.moi++;
     log(JSON.stringify(kq));
   }
+  await c.query("ROLLBACK");
   await c.end();
 }

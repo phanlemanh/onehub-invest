@@ -29,5 +29,5 @@
 Ai đọc đầu ra: gom tin (khoá có giá), `suyLoai`, `chinhLoaiThueTy`, `lyDoGiaPhiLy`, thước giá, cổng Invest qua `sale_offers`.
 
 ## Đo lại
-`do-lai-0312.mjs`: chạy transform cũ hai lượt rồi luật mới, từng phần và cả ba, trong BEGIN … ROLLBACK; từ chối DB tên `oneinvest`.
+`do-lai-0312.mjs`: một lượt chuẩn và mỗi phần một lượt (bốn lượt), trong BEGIN … ROLLBACK; từ chối DB tên `oneinvest`.
 Đã thử ba hàm trên mười câu mẫu, chưa chạy trên DB nào. Hợp đồng và ngưỡng viết sau khi có số.
