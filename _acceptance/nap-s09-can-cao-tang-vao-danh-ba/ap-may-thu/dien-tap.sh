@@ -92,7 +92,8 @@ bash $A/lui-dung.sh "$OUT/khoa.tsv" "$OUT/project-links-truoc.tsv" "$DB" 2>&1 | 
 P < $A/lui-luoc-do.sql
 if bash $A/dau-van-tay.sh "$DB" | diff "$OUT/van-tay-truoc.txt" - ; then echo "dấu vân tay sau lùi TRÙNG trước áp (lược đồ + 9 bảng)"; else loi "dấu vân tay lệch"; fi
 r=$(Q "SELECT count(*) FROM pg_trigger WHERE tgname IN ('buildings_chi_them_dong','stacks_chi_them_dong','units_chi_them_dong','registry_aliases_chi_them_dong') AND tgenabled = 'O' AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace)")
-[ "$r" = 4 ] || loi "rào chỉ-thêm bật $r/4"; echo "rào chỉ-thêm bật lại 4/4"
+[ "$r" = 4 ] || loi "rào chỉ-thêm bật $r/4"; echo "rào chỉ-thêm bật lại 4/4 (chỉ đếm public)"
+echo "lược đồ ngoài public trong bản chép: $(Q "SELECT count(*) FROM pg_namespace WHERE nspname !~ '^(pg_|information_schema$|public$)'") (gồm lược đồ test sót, diễn tập không đụng)"
 
 buoc "5b. ca hỏng của đường lùi: tệp khoá của DB khác → thoát 4, không mở giao dịch"
 sed "s/^# db	.*/# db	oneinvest/" "$OUT/khoa.tsv" > "$OUT/khoa-sai-db.tsv"
