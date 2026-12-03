@@ -47,6 +47,9 @@ Chạy lại 03/12 trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`, ch
 | Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
 | Tin mới gắn toà | — | 336 |
 
+**Đo trên DB máy thu 03/12, sau GT8, chỉ đọc: CHƯA ĐẠT AC-6.** Smart City 0 → 119 trên 352 tin (cần ≥ 130; bản chép 02/12 là 137 trên
+502). OP1 1.548 → 1.746, GP 2.103 → 2.107, đổi toà 0, rời toà 3 (chạm trần 3), rời vùng 0, mới gắn toà 324. Ngưỡng 130 chờ Mạnh quyết.
+
 Ô H2 đổi mẫu số theo thời điểm đo. Hai số đứng cạnh nhau, chưa nói AC-6 «≥ 70/77» là số đếm hay tỉ lệ (hỏi ở Cổng Bằng chứng):
 
 | Lúc đo | Gắn H2 / tin ghi H2 | Tỉ lệ | Không gắn |
