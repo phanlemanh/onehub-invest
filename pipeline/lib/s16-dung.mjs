@@ -229,7 +229,16 @@ async function dungMotDuAn(c, { du_an, k, iso, taoKhoa, ra }) {
 
   // ---- Căn ----
   // DA43 AC-8: S16 đến sau toà chỉ có S09 — căn S16 khớp căn chỉ-S09 cùng toà, tầng, số (hay cùng mã khi không trục) thành bí danh.
-  const chiS09 = await canChiS09TheoToa(c, [...new Set(toaKey.values())]);
+  // Vòng 2 t11 (GS phán 03/12): chỉ đọc view căn S09 khi có căn S16 MỚI phải xét (chưa mang bí danh S16, có toà, không trùng căn S08), và
+  // chỉ cho toà của các căn ấy — đêm không có dữ liệu S16 mới thì không đọc.
+  const toaCoCanMoi = new Set();
+  for (const r of canS16) {
+    const ma = khoaMa(r.ma_can);
+    if (r.mo_ho || canS08.has(ma) || s16.has(biDanhCanS16(du_an, ma))) continue;
+    const bkey = toaKey.get(toaCuaCan(r));
+    if (bkey) toaCoCanMoi.add(bkey);
+  }
+  const chiS09 = await canChiS09TheoToa(c, /* DOT-BIEN:bo-rao-s16 */ [...toaCoCanMoi]);
   tk.can_s09_bi_danh = 0;
   const trucCo = new Map(); // `${building}|${toa}|${truc}` → stack_key (S16 hay S08 cùng toà)
   for (const r of trucS08) {
@@ -269,8 +278,7 @@ async function dungMotDuAn(c, { du_an, k, iso, taoKhoa, ra }) {
       const k0 = coTruc ? `${boSo0(tang0)}|${boSo0(kq0.truc)}` : null;
       const u = (k0 && bS09.theoKhoa.get(k0)) || bS09.theoMa.get(ma);
       if (u) {
-        if (k0) bS09.theoKhoa.delete(k0);
-        bS09.theoMa.delete(ma);
+        /* DOT-BIEN:go-mot-muc */ bS09.go(u);
         biDanhCan.push({ k: u, v: vCan });
         s16.set(vCan, u);
         tk.can_s09_bi_danh++;
