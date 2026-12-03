@@ -12,7 +12,8 @@
 
 ## Số chạy thử
 
-Chưa đo. Điền từ E8 trên bản chép M5: số tin chờ, số lượt, giây mỗi lượt. Số nền máy thu 02/12 23:02Z: 859 tin chờ (trần một lượt 2.000).
+E8 trên M5, 03/12, sha `9b44c6d77`, bản chép `oneinvest_may_thu` lúc 2026-12-02T12:41:05Z (`cham-m5-0312.md`): 558 tin chờ thật,
+không cấy, một lượt, 8,5 s; so với lượt đầy đủ: 0 lệch. Lượt lẻ cùng sha: 3,2 s. Số nền máy thu 02/12 23:02Z: 859 tin chờ (trần một lượt 2.000).
 Ngưỡng dừng ở bước 2: lượt quá 60 giây (lệnh tự dừng, không ghi dòng nào), hay số tin ghi lệch số chờ đọc ngay trước quá 5 %.
 
 ## Sao lưu trước
