@@ -16,6 +16,7 @@ import { dungNguoi, RULE_TRUC_TIEP, TIN_VAO_DANH_BA } from "../lib/danh-ba-nguoi
 import { khoaNgoaiDanhSach, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
 import { nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070 } from "../tests/truoc-070.mjs";
 import { CAU_VIEW_SONG, sqlNapLai } from "../lib/nap-view-song.mjs";
 
 const DB_URL =
@@ -189,14 +190,9 @@ const MIG = ["044_nap_lai_khong_xoa", "045_phat_bieu_va_phan_xu", "059_thoi_gian
 const tepMig = (ten) => readFileSync(join(GOC, "db/migrations", `${ten}.sql`), "utf8");
 
 /** View như trước 070: bảng bản ghi không có cột nhãn, nên SELECT * không mang nó. */
-// «View cũ» = view trước 070. Bốn cột bảng của 156 (CG12) ra đời sau 070/079 nên view thời đó không có — liệt cột tường minh bỏ
-// chúng, như lịch sử; SELECT * sẽ kéo chúng vào và câu view tường minh của 070 báo «cannot drop columns from view».
-const COT_SAU_156 = ["direction_faces", "furnished", "legal_status", "view"];
 const viewCu = async (c, sc) => {
-  const { rows } = await c.query(`SELECT attname FROM pg_attribute WHERE attrelid = $1::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum`,
-    [`${sc}.sale_offer_records`]);
-  const cot = rows.map((r) => r.attname).filter((x) => !COT_SAU_156.includes(x)).map((x) => `"${x}"`).join(", ");
-  return c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT ${cot} FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+  await boCotSau070(c, sc); // cột thêm sau 070 (159) không có trong lược đồ «như trước 070»
+  return c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
 };
 const coCot = async (c) => (await c.query(
   `SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = to_regclass('sale_offers') AND attname = 'seller_phone_inferred' AND NOT attisdropped`)).rows[0].n === 1;
@@ -227,9 +223,7 @@ test("KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không
     await viewCu(c, sc);
     await nap070(c);
     await c.query("SAVEPOINT thang");
-    // Bảng có bốn cột của 156 (CG12) nên SELECT * khác view sau 070 ở vị trí cột: Postgres từ chối bằng thông điệp «đổi tên cột»
-    // thay cho «bỏ cột» — cả hai đều là câu view thẳng bị từ chối, đúng điều đối chứng cần.
-    await assert.rejects(c.query(CAU_VIEW_SONG), /cannot drop columns from view|cannot change name of view column/, "KD-AC-3 đối chứng: câu thẳng phải lỗi view");
+    await assert.rejects(c.query(CAU_VIEW_SONG), /cannot drop columns from view/, "KD-AC-3 đối chứng: câu thẳng phải lỗi view");
     await c.query("ROLLBACK TO SAVEPOINT thang");
     await c.query(await sqlNapLai(c, CAU_VIEW_SONG));
     assert.equal(await coCot(c), true, "KD-AC-3 view phải còn cột sau khi nạp");

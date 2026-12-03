@@ -2,7 +2,7 @@
 // do-phu-dac-diem.mjs — hồ sơ huong-view-noi-that (CG12) E9 · AC-9: độ phủ hướng, view, nội thất, pháp lý trên dữ liệu thật.
 //   node pipeline/scripts/do-phu-dac-diem.mjs --ban-chep [--giu-db oneinvest_suite_hvndo] [--kiem]
 //     --ban-chep  chép DB máy thu (nguồn theo vai máy như quy-uoc-nhom-db.sh: M5 → oneinvest_may_thu, còn lại → oneinvest) sang DB
-//                 của lượt, áp 156, chạy transform S06 + S03 (gồm phân xử) trên DB của lượt rồi đo. Không cờ này: chỉ đo DB của lượt
+//                 của lượt, áp 159 (khi vắng), 161, chạy transform S06 + S03 (gồm phân xử) trên DB của lượt rồi đo. Không cờ này: chỉ đo DB của lượt
 //                 có sẵn (--giu-db), chỉ đọc.
 //     --giu-db    tên DB của lượt (oneinvest_suite_*), giữ lại sau lệnh (E8 dựng màn trên nó). Vắng → oneinvest_suite_hvndo, xoá khi xong.
 //     --kiem      so ngưỡng: căn hộ bán S06 nội thất ≥ 50%, pháp lý ≥ 40%; mỗi trường của căn hộ bán S06 ≥ 20%; view, nội thất của
@@ -110,8 +110,13 @@ async function main() {
     docker(["createdb", "-U", "oneinvest", "-h", "localhost", TEN]);
     docker(["bash", "-c", `set -o pipefail; pg_dump -U oneinvest -h localhost --no-owner --exclude-extension=pg_cron --exclude-schema=cron \
       --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights ${nguon} | psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 ${TEN}`]);
-    docker(["psql", "-U", "oneinvest", "-h", "localhost", "-q", "-v", "ON_ERROR_STOP=1", "-d", TEN],
-      { input: readFileSync(join(GOC, "db/migrations/156_huong_view_noi_that.sql"), "utf8") });
+    const apMig = (ten) => docker(["psql", "-U", "oneinvest", "-h", "localhost", "-q", "-v", "ON_ERROR_STOP=1", "-d", TEN],
+      { input: readFileSync(join(GOC, "db/migrations", ten), "utf8") });
+    // Nguồn chép chưa áp 159 (PL37) thì áp trước: 161 dựng lại view từ thân 159.
+    const co159 = docker(["psql", "-U", "oneinvest", "-h", "localhost", "-At", "-d", TEN, "-c",
+      "SELECT count(*) FROM pg_attribute WHERE attrelid = 'sale_offers'::regclass AND attname = 'building_name_post' AND NOT attisdropped"]);
+    if (String(co159).trim() === "0") apMig("159_nguyen_van_theo_tin.sql");
+    apMig("161_huong_view_noi_that.sql");
     const env = { ...process.env, DATABASE_URL: URL(TEN) };
     for (const t of ["transform-chotot.mjs", "transform-zalo.mjs"]) {
       const ra = execFileSync("node", [join(GOC, "pipeline", t)], { env, encoding: "utf8", maxBuffer: 1 << 26 });

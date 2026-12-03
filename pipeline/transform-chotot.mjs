@@ -14,7 +14,7 @@ import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoXa } from "./lib/osm.mjs
 import { chuanTen } from "./lib/dvhc.mjs";
 import { thiTruongCua } from "./lib/thi-truong.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, EVIDENCE_TIER, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
-import { co156, kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
+import { co161, kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
 import { rutDuongCoSo } from "./lib/sdt-trong-chuoi.mjs";
 import { docDacDiemS06, docDacTrungS06 } from "./lib/dac-trung-s06.mjs";
 import { docDacDiemChu } from "./lib/dac-diem-chu.mjs";
@@ -164,8 +164,8 @@ export async function runTransformChotot(client) {
   // do bộ phân xử dựng cuối lượt, không ghi thẳng.
   const phatBieu = [];
   const offerIds = [];
-  // CG12: hướng, nội thất, pháp lý từ mã nguồn + view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 156.
-  const coDacDiem = await co156(client);
+  // CG12: hướng, nội thất, pháp lý từ mã nguồn + view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 161.
+  const coDacDiem = await co161(client);
   const boDacDiem = {};
   let nDacDiemNguon = 0, nDacDiemChu = 0;
   const khongDuong = [];
@@ -243,7 +243,7 @@ export async function runTransformChotot(client) {
     }
     if (!dacTrung.some((d) => d.field === ENRICH_FIELD.street_raw)) khongDuong.push(chung.subject_key);
   }
-  console.log(coDacDiem ? `đặc điểm S06: ${nDacDiemNguon} từ mã nguồn, ${nDacDiemChu} từ chữ, bỏ ${JSON.stringify(boDacDiem)}` : "đặc điểm S06: chưa áp 156 — bỏ qua");
+  console.log(coDacDiem ? `đặc điểm S06: ${nDacDiemNguon} từ mã nguồn, ${nDacDiemChu} từ chữ, bỏ ${JSON.stringify(boDacDiem)}` : "đặc điểm S06: chưa áp 161 — bỏ qua");
   const ghi = await writeAssertions(client, phatBieu, { replaceOwn: true });
   // Phát biểu đường mang số điện thoại, kể cả `legacy`, thì rút rồi phân xử lại, kể cả tin ngoài lượt này. Đứng trước bước dưới để lý do rút đúng là `chua-sdt`.
   const coSo = await rutDuongCoSo(client);

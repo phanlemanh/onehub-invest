@@ -14,7 +14,7 @@ import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoPhuong, docThiTruongCoXa
 import { matchXaCuCoTienTo } from "./lib/dvhc.mjs";
 import { writeOffers } from "./lib/write-offers.mjs";
 import { ganSdtQuaNguoi } from "./lib/gan-sdt-qua-nguoi.mjs";
-import { co095, co156, retractRule, subjectKey, phatBieuDacDiemChu, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
+import { co095, co161, retractRule, subjectKey, phatBieuDacDiemChu, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
 import { docDacDiemChu } from "./lib/dac-diem-chu.mjs";
 import { assignStickyIds } from "./lib/offer-key.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
@@ -1303,10 +1303,10 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       `ghi lại ${theNhomDem.tra_lai_dv6} dòng DV6 theo ý định DV6 (${theNhomDem.dv6_khong_muon} bài DV6 không còn muốn), ` +
       `ô bỏ ${JSON.stringify(oBo)}`);
   }
-  // CG12: view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 156 (chưa áp thì CHECK chặn, lượt vẫn chạy như cũ).
-  const coDacDiem = await co156(client);
+  // CG12: view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 161 (chưa áp thì CHECK chặn, lượt vẫn chạy như cũ).
+  const coDacDiem = await co161(client);
   const dongDacDiem = coDacDiem ? phatBieuDacDiemChu("S03", baiDoc, DAC_DIEM_VERSION) : [];
-  console.log(coDacDiem ? `đặc điểm từ chữ: ${dongDacDiem.length} phát biểu` : "đặc điểm từ chữ: chưa áp 156 — bỏ qua");
+  console.log(coDacDiem ? `đặc điểm từ chữ: ${dongDacDiem.length} phát biểu` : "đặc điểm từ chữ: chưa áp 161 — bỏ qua");
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
   const { reconcile } = await ghiTin(client, "S03", rows, {
     assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe, ...dongDacDiem],
@@ -1358,6 +1358,14 @@ async function main() {
       await buocGhepCan(client);
     } catch (e) {
       console.warn(`JOB WARN [ghep-can] ${e.message}`);
+    }
+    // PL37: toà, phân khu «theo tin đăng» đọc từ chữ bài cho tin chưa gắn nút, sau bước gắn; lỗi chỉ là một dòng cảnh báo.
+    try {
+      const { buocNguyenVan } = await import("./lib/nguyen-van-theo-tin-ghi.mjs");
+      const { dien, xoa } = await buocNguyenVan(client);
+      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
+    } catch (e) {
+      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
     }
   } finally {
     await client.end();

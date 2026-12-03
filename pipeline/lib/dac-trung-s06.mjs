@@ -86,7 +86,7 @@ export function docDacTrungS06(ad) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// CG12 (huong-view-noi-that, migration 156): hướng, nội thất, pháp lý từ mã payload S06. Bảng mã đo trên bản chép 02/12
+// CG12 (huong-view-noi-that, migration 161): hướng, nội thất, pháp lý từ mã payload S06. Bảng mã đo trên bản chép 02/12
 // (design doc §2): hướng 1 Đông … 8 Tây Nam; nội thất 1 cao cấp, 2 đầy đủ, 3 cơ bản, 4 bàn giao thô.
 // Pháp lý: Hỏi-1 Mạnh 02/12 «ZT đọc nhãn 5 mã pháp lý S06, chưa có nhãn thì chỉ lấy từ chữ». Nhãn đọc trên trang nguồn 03/12,
 // ba tin mỗi mã: 2 Đang chờ sổ, 4 Hợp đồng đặt cọc, 5 Hợp đồng mua bán, 6 Sổ hồng riêng; mã 1 không có nhãn. Chỉ mã 6 thành phát biểu

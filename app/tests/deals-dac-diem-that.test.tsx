@@ -59,7 +59,7 @@ function dem(rows: Dong[]) {
 }
 
 test("HVN-AC-9 số phủ bộ lọc thật: soPhuDacDiem bằng câu đếm độc lập ở mọi tổ hợp kind × loại hình", { timeout: 900_000, skip: coDb ? false : "chỉ chạy dưới lệnh đo E9 (thiếu HVN_DB)" }, async () => {
-  assert.equal(await m.deals.coCotDacDiem(), true, "HVN-AC-9: DB của lượt chưa có bốn cột (chưa áp 156)");
+  assert.equal(await m.deals.coCotDacDiem(), true, "HVN-AC-9: DB của lượt chưa có bốn cột (chưa áp 161)");
   const sai: string[] = [];
   let tong = 0;
   for (const kind of ["sale", "rent"] as const) {

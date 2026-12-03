@@ -1,5 +1,5 @@
 // huong-view-noi-that.itest.mjs — hồ sơ huong-view-noi-that (CG12) E1 · AC-1, E10c · AC-10 (và E4 · AC-4 ở khối cuối):
-// migration 156 trên DB của riêng lượt (bash db/db-thu.sh oneinvest_suite_hvn --chay …). Mỗi ca trong BEGIN … ROLLBACK.
+// migration 161 trên DB của riêng lượt (bash db/db-thu.sh oneinvest_suite_hvn --chay …). Mỗi ca trong BEGIN … ROLLBACK.
 // «Về đúng schema» đo bằng dấu lược đồ db/dau-luoc-do.sql (cột, constraint, trigger, view, hàm — phủ hơn pg_dump --schema-only
 // về thân hàm; pg_dump không thấy được giao dịch chưa COMMIT nên không dùng được trong ROLLBACK).
 import { strict as assert } from "node:assert";
@@ -20,13 +20,20 @@ if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
   throw new Error("huong-view-noi-that.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*, không chạy trên oneinvest");
 }
 const GOC = join(import.meta.dirname, "..", "..");
-const MIG = readFileSync(join(GOC, "db/migrations/156_huong_view_noi_that.sql"), "utf8");
-const LUI = readFileSync(join(GOC, "_acceptance/huong-view-noi-that/ap-may-thu/156-lui.sql"), "utf8");
+const MIG = readFileSync(join(GOC, "db/migrations/161_huong_view_noi_that.sql"), "utf8");
+const LUI = readFileSync(join(GOC, "_acceptance/huong-view-noi-that/ap-may-thu/161-lui.sql"), "utf8");
 const DAU = readFileSync(join(GOC, "db/dau-luoc-do.sql"), "utf8").replace(/^--.*$/gm, "");
 const TRUC = ["assertion_field", "furnished", "direction_faces", "view", "legal_status"];
 
 let c;
-before(async () => { c = new pg.Client({ connectionString: DB_URL }); await c.connect(); });
+before(async () => {
+  c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  // Bản chép chưa áp 159 (PL37) thì áp trước: 161 dựng lại view từ thân 159.
+  const { rows: [r] } = await c.query(`SELECT count(*)::int AS n FROM pg_attribute
+    WHERE attrelid = 'sale_offers'::regclass AND attname = 'building_name_post' AND NOT attisdropped`);
+  if (r.n === 0) await c.query(readFileSync(join(GOC, "db/migrations/159_nguyen_van_theo_tin.sql"), "utf8"));
+});
 after(async () => { await c?.end(); });
 const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } };
 const dau = async () => (await c.query(DAU)).rows[0].md5;
@@ -37,14 +44,14 @@ const chenPhatBieu = (field, value, sk = "S06:hvn-ac1") => c.query(
   `INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, rule_id, observed_at)
    VALUES ($1, $2, $3, 'observed', 'e1_rule', 'hvn-test', now())`, [sk, field, value]);
 
-test("HVN-AC-1 áp 156 hai lần: ba trường mở, bốn cột, sale_offers mang bốn cột cuối, băm định nghĩa bằng nhau", { timeout: 300_000 }, async () => {
+test("HVN-AC-1 áp 161 hai lần: ba trường mở, bốn cột, sale_offers mang bốn cột cuối, băm định nghĩa bằng nhau", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     const truoc = await dau();
     await c.query(MIG);
     const lan1 = await dau();
-    assert.notEqual(lan1, truoc, "HVN-AC-1: dấu lược đồ không đổi sau khi áp 156 — thước không thấy migration");
+    assert.notEqual(lan1, truoc, "HVN-AC-1: dấu lược đồ không đổi sau khi áp 161 — thước không thấy migration");
     await c.query(MIG);
-    assert.equal(await dau(), lan1, "HVN-AC-1: áp 156 lần hai làm đổi định nghĩa");
+    assert.equal(await dau(), lan1, "HVN-AC-1: áp 161 lần hai làm đổi định nghĩa");
     assert.deepEqual((await cotView()).slice(-4), ["direction_faces", "furnished", "legal_status", "view"],
       "HVN-AC-1: sale_offers không mang bốn cột ở cuối");
     const { rows: [chk] } = await c.query(`SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conname = 'field_assertions_field_chk'`);
@@ -89,34 +96,34 @@ test("HVN-AC-1 nhận view=lake,river", { timeout: 300_000 }, async () => {
   });
 });
 
-test("HVN-AC-1 tệp lùi về đúng schema trước 156", { timeout: 300_000 }, async () => {
+test("HVN-AC-1 tệp lùi về đúng schema trước 161", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     const truoc = await dau();
     const viewTruoc = await cotView();
     await c.query(MIG);
-    assert.notEqual(await dau(), truoc, "HVN-AC-1: thước lùi mù — 156 không đổi dấu");
+    assert.notEqual(await dau(), truoc, "HVN-AC-1: thước lùi mù — 161 không đổi dấu");
     await c.query(LUI);
-    assert.deepEqual(await cotView(), viewTruoc, "HVN-AC-1: cột sale_offers sau lùi khác trước 156");
-    assert.equal(await dau(), truoc, "HVN-AC-1: dấu lược đồ sau lùi khác trước 156");
+    assert.deepEqual(await cotView(), viewTruoc, "HVN-AC-1: cột sale_offers sau lùi khác trước 161");
+    assert.equal(await dau(), truoc, "HVN-AC-1: dấu lược đồ sau lùi khác trước 161");
     await c.query(MIG);
-    assert.deepEqual((await cotView()).slice(-4), ["direction_faces", "furnished", "legal_status", "view"], "HVN-AC-1: áp lại 156 sau lùi hỏng");
+    assert.deepEqual((await cotView()).slice(-4), ["direction_faces", "furnished", "legal_status", "view"], "HVN-AC-1: áp lại 161 sau lùi hỏng");
   });
 });
 
-test("HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 156 trên DB của lượt", { timeout: 300_000 }, async () => {
+test("HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 161 trên DB của lượt", { timeout: 300_000 }, async () => {
   const reg = readMappings(GOC);
   const cuaVong = (ds) => ds.filter((x) => TRUC.includes(x.axis)).map((x) => x.msg);
   await trongGiaoDich(async () => {
     const truoc = cuaVong(await checkDb(c, reg));
-    assert.ok(truoc.length > 0, "HVN-AC-10: thước mù — trước 156 sổ đã khai cột mà DB chưa có, check-db phải lệch");
+    assert.ok(truoc.length > 0, "HVN-AC-10: thước mù — trước 161 sổ đã khai cột mà DB chưa có, check-db phải lệch");
     await c.query(MIG);
-    assert.deepEqual(cuaVong(await checkDb(c, reg)), [], "HVN-AC-10: check-db còn lệch ở trục của vòng sau khi áp 156");
+    assert.deepEqual(cuaVong(await checkDb(c, reg)), [], "HVN-AC-10: check-db còn lệch ở trục của vòng sau khi áp 161");
   });
 });
 
 // ---- E4 · AC-4: transform S06 + S03 + phân xử như đường đêm, trên tin mồi (số bịa). Khuôn stg như các itest transform có sẵn
 // (dac-trung-s06.itest, cam-mau-s03.itest): dòng stg_chotot_ads với payload khoá thật của nguồn, bài stg_zalo_posts.
-const LIST_ID = 9900015601;
+const LIST_ID = 9900016101;
 const SNAP06 = "hvn-s06-snap";
 const SNAP03 = "hanoi__zalo-agent__2099-01-04T000000";
 const tag = `hvn_${process.pid}`;
@@ -207,7 +214,7 @@ test("HVN-AC-4 chạy lại không thêm phát biểu", { timeout: 900_000 }, as
 
 test("HVN-AC-4 chiều đỏ: tắt trigger chiếu cột thì nêu cột furnished trống", { timeout: 900_000 }, async () => {
   await voiTin(async () => {
-    await c.query("ALTER TABLE sale_offer_records DISABLE TRIGGER sale_offer_records_chieu_dac_diem_156");
+    await c.query("ALTER TABLE sale_offer_records DISABLE TRIGGER sale_offer_records_chieu_dac_diem_161");
     await tinS06(S06_PAYLOAD);
     await runTransformChotot(c);
     const lech = lechCot(await cotTin("offer_id = $1", [mintOfferId("S06", String(LIST_ID))]), KY_S06);

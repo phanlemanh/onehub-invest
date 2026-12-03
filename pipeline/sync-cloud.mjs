@@ -107,9 +107,11 @@ export const CLOUD_ALLOW = {
     "price_tier", "district_raw", "seller_phone_hash", "seller_ref", "bait_gap_pct",
     "property_type", "street_raw", "block_raw", "floor_raw", "bathrooms",
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
-    // CG12 huong-view-noi-that (156): bốn cột lọc /ops/deals — giá trị là mã trục, không mang tên nguồn; bằng chứng (field_provenance)
+    // CG12 huong-view-noi-that (161): bốn cột lọc /ops/deals — giá trị là mã trục, không mang tên nguồn; bằng chứng (field_provenance)
     // ở lại máy. Cloud chưa có cột (chưa áp tệp catch-up 2026-12-02-huong-view) thì sync bỏ cột kèm một dòng «lệch schema».
     "direction_faces", "furnished", "legal_status", "view",
+    // PL37 (hien-toa-phan-khu-nguyen-van): toà, phân khu theo tin đăng — chữ đọc từ bài nên che tên nguồn như tên người bán.
+    "building_name_post", "subdivision_name_post",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -199,7 +201,7 @@ const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const SAFE = /^[A-Za-z0-9_-]+$/;
 
 // Cột được che theo token nguồn trong câu đọc (tin-rao-tren-invest AC-2).
-const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone"] };
+const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone", "building_name_post", "subdivision_name_post"] };
 
 // Bảng gập dấu cho translate(), sinh từ chính fold() để câu đọc và bộ soát không lệch nhau.
 const FOLD_FROM = [];

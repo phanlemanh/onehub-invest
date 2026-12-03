@@ -331,7 +331,7 @@ export async function coBangHang(): Promise<boolean> {
 }
 
 /**
- * CG12: sale_offers của DB đang đọc có đủ bốn cột đặc điểm (156) chưa. Cloud trước khi Mạnh áp DDL → false: câu đọc không nhắc
+ * CG12: sale_offers của DB đang đọc có đủ bốn cột đặc điểm (161) chưa. Cloud trước khi Mạnh áp DDL → false: câu đọc không nhắc
  * bốn cột, trang ẩn bốn ô và hiện dòng «chỉ ở máy thu». Dò theo search_path như coBangHang.
  */
 export async function coCotDacDiem(): Promise<boolean> {
@@ -539,7 +539,7 @@ export const SO_CAN_DU_AN = 300;
  * Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. `suyRa` (CG16, chỉ máy thu
  * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
  */
-/** CG12: bốn cột đặc điểm của tin (migration 156) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
+/** CG12: bốn cột đặc điểm của tin (migration 161) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
 const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.legal_status, ASSERTION_FIELD.view] as const;
 /** Điều kiện của từng ô lọc đặc điểm: MỘT nguồn cho danh sách (`dealsNheSql`) và cho số căn cạnh lựa chọn (`dealsSoCanSql`). */
 /** Có ảnh, có chữ bài của dòng `g` (hai đầu vào của `thieuGi`). */

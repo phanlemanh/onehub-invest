@@ -201,31 +201,31 @@ canonical:
       note: >
         hướng của căn qua phát biểu (DA40, migration 113) — dùng trục local direction_faces đã khai (GN1, Mạnh 07/11: căn hộ ghi
         hướng ban công, nhà riêng hướng cửa); trigger miền 113 giữ đúng tám mã. Căn góc hai hướng = hai phát biểu, view phân xử
-        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces. CG12 (migration 156): tin S06 (mã
+        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces. CG12 (migration 161): tin S06 (mã
         balconydirection/direction) và chữ bài S03, S06 ghi phát biểu trên tin; giá trị thắng chiếu ra cột
         sale_offer_records.direction_faces (một mã) để lọc /ops/deals.
       checked_on: "2026-12-02"
     furnished:
       dd: Furnished
       note: >
-        nội thất của tin (CG12, migration 156). Tra DD 2.1 02/12: Furnished (Property, lookup bốn giá trị) — RESO định nghĩa cho
+        nội thất của tin (CG12, migration 161). Tra DD 2.1 02/12: Furnished (Property, lookup bốn giá trị) — RESO định nghĩa cho
         nhà thuê, dùng cho cả bán như nhãn GN1. Phát biểu: S06 mã furnishing_sell/furnishing_rent (source_field, fact), chữ bài
-        S03/S06 (e1_rule, observed); trigger miền 156 giữ bốn mã; giá trị thắng chiếu ra cột sale_offer_records.furnished.
+        S03/S06 (e1_rule, observed); trigger miền 161 giữ bốn mã; giá trị thắng chiếu ra cột sale_offer_records.furnished.
       checked_on: "2026-12-02"
     view:
       dd: View
       note: >
-        view của tin (CG12, migration 156). Tra DD 2.1 02/12: View (Property, danh sách, lookup mở) — dùng tám mã của trục view.
-        Phát biểu là chuỗi mã sắp xếp nối dấu phẩy (khuôn nhãn GN1); trigger miền 156 kiểm từng phần và thứ tự; cột
+        view của tin (CG12, migration 161). Tra DD 2.1 02/12: View (Property, danh sách, lookup mở) — dùng tám mã của trục view.
+        Phát biểu là chuỗi mã sắp xếp nối dấu phẩy (khuôn nhãn GN1); trigger miền 161 kiểm từng phần và thứ tự; cột
         sale_offer_records.view là text[] (string_to_array của giá trị thắng). Chỉ từ chữ bài (e1_rule) ở vòng này.
       checked_on: "2026-12-02"
     legal_status:
       dd: null
       rationale: >
-        tình trạng pháp lý (sổ) của căn rao (CG12, migration 156). Sáu điều kiện ADR-0011 Qđ 3: (1) tra DD 2.1 02/12 — không có
+        tình trạng pháp lý (sổ) của căn rao (CG12, migration 161). Sáu điều kiện ADR-0011 Qđ 3: (1) tra DD 2.1 02/12 — không có
         field nói tình trạng sổ của căn; DocumentsAvailable là danh mục giấy tờ kèm hồ sơ bán, khác nghĩa; (2) lý do VN: sổ hồng
-        riêng, chờ sổ, hợp đồng mua bán, sổ chung/vi bằng là phân loại người mua VN hỏi đầu tiên và quyết giá; (3) migration 156:
-        trường phát biểu + cột sale_offer_records.legal_status; (4) trigger miền 156 + CHECK cột theo trục enums.legal_status;
+        riêng, chờ sổ, hợp đồng mua bán, sổ chung/vi bằng là phân loại người mua VN hỏi đầu tiên và quyết giá; (3) migration 161:
+        trường phát biểu + cột sale_offer_records.legal_status; (4) trigger miền 161 + CHECK cột theo trục enums.legal_status;
         (5) khai ở mappings này (canonical.fields + enums.legal_status + trục assertion_field); (6) DQ: miền giá trị qua
         pipeline/dq-enum-vocab.mjs, độ phủ trên tin bằng pipeline/scripts/do-phu-dac-diem.mjs. Mã S06 property_legal_document
         (Hỏi-1 Mạnh 02/12; nhãn đọc trên trang 03/12, ba tin mỗi mã): chỉ tin căn hộ, 6 → so_rieng; mã 2, 5 có nhãn nhưng khớp chữ thấp nên chưa dùng; loại nhà khác cùng mã nghĩa khác; mã 4 «Hợp đồng đặt
@@ -269,6 +269,19 @@ canonical:
       dd: Longitude
       note: "kinh độ tin S06 (cột longitude của stg) — CHECK [-180, 180]; migration 061"
       checked_on: "2026-10-31"
+    building_name_post:
+      dd: BuildingName
+      note: >
+        tên toà «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, chỉ khi câu trích có thật và tên nằm trong câu trích (PL37,
+        migration 159). Cùng field DD với block_raw nhưng khác nguồn: block_raw là phát biểu luật, cột này là chữ model trích
+        được kiểm bằng luật; không vào bộ gắn PL20, không vào so giá. Tin đã gắn nút Danh bạ để NULL.
+      checked_on: "2026-12-02"
+    subdivision_name_post:
+      dd: SubdivisionName
+      note: >
+        tên phân khu, cụm «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, cùng luật với building_name_post (PL37, migration 159).
+        Khác subzone_node_id (nút Danh bạ đã gắn): cột này là chữ nguyên văn chưa đối chiếu.
+      checked_on: "2026-12-02"
 
 # --------------------------------------------------------------------------
 # LỚP MEDIA — bảng `media` (migration 053, NH1 media-canonical-reso): ảnh tin theo resource Media
@@ -561,9 +574,9 @@ enums:
       - { code: lot_size_area, label_vi: Diện tích đất, dd_lookup: LotSizeArea }   # DA40 (113): nhà thấp tầng
       - { code: universal_property_id, label_vi: Toà của tin, dd_lookup: UniversalPropertyId }   # PL20 (117): resource Property, UPI của toà đang hoạt động (ADR-0016 §5)
       - { code: universal_property_sub_id, label_vi: "Trục, căn của tin", dd_lookup: UniversalPropertySubId }   # PL36 (131): resource Property, «khoá trục:tầng» hay «khoá trục:*» (ADR-0016 §4)
-      - { code: furnished, label_vi: Nội thất, dd_lookup: Furnished }   # CG12 (156): tin, bốn mã trục furnished
-      - { code: view, label_vi: View, dd_lookup: View }   # CG12 (156): tin, mã trục view sắp xếp nối phẩy
-      - { code: legal_status, label_vi: Pháp lý }   # CG12 (156): tin, trục local legal_status
+      - { code: furnished, label_vi: Nội thất, dd_lookup: Furnished }   # CG12 (161): tin, bốn mã trục furnished
+      - { code: view, label_vi: View, dd_lookup: View }   # CG12 (161): tin, mã trục view sắp xếp nối phẩy
+      - { code: legal_status, label_vi: Pháp lý }   # CG12 (161): tin, trục local legal_status
   evidence_tier:
     term_vi: Lớp căn cứ
     dd_field: null
@@ -818,7 +831,7 @@ enums:
     term_vi: Pháp lý
     dd_field: null
     local: true
-    rationale: "extension tình trạng sổ của căn rao (CG12, migration 156): DD 2.1 không có field nói tình trạng sổ — DocumentsAvailable là danh mục giấy tờ kèm hồ sơ bán, khác nghĩa. Lý do VN: người mua phân loại căn theo sổ riêng, chờ sổ, hợp đồng mua bán, sổ chung/vi bằng trước khi xét giá. Ràng buộc: trigger miền 156 trên phát biểu field legal_status + CHECK cột sale_offer_records.legal_status. DQ: dq-enum-vocab + do-phu-dac-diem (độ phủ). Mã S06 property_legal_document chưa có nhãn (Hỏi-1 Mạnh 02/12)."
+    rationale: "extension tình trạng sổ của căn rao (CG12, migration 161): DD 2.1 không có field nói tình trạng sổ — DocumentsAvailable là danh mục giấy tờ kèm hồ sơ bán, khác nghĩa. Lý do VN: người mua phân loại căn theo sổ riêng, chờ sổ, hợp đồng mua bán, sổ chung/vi bằng trước khi xét giá. Ràng buộc: trigger miền 161 trên phát biểu field legal_status + CHECK cột sale_offer_records.legal_status. DQ: dq-enum-vocab + do-phu-dac-diem (độ phủ). Mã S06 property_legal_document chưa có nhãn (Hỏi-1 Mạnh 02/12)."
     checked_on: "2026-12-02"
     columns: [sale_offers.legal_status]
     nullable: true

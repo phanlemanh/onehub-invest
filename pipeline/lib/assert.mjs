@@ -205,8 +205,8 @@ export async function rutTangCu(client, baiLuot, giu, methodVersion) {
 }
 
 /** DB đã áp 095 chưa (trục trường phát biểu có `floor_band`). Mã mới chạy trên DB chưa áp thì CHECK chặn, nên hỏi trước. */
-/** DB đã áp 156 (CG12): CHECK trường phát biểu có legal_status. Chưa áp thì ba trường mới bị CHECK chặn — bộ ghi bỏ phần ấy. */
-export async function co156(client) {
+/** DB đã áp 161 (CG12): CHECK trường phát biểu có legal_status. Chưa áp thì ba trường mới bị CHECK chặn — bộ ghi bỏ phần ấy. */
+export async function co161(client) {
   const { rows } = await client.query(
     `SELECT coalesce(bool_or(pg_get_constraintdef(oid) LIKE '%legal_status%'), false) AS co FROM pg_constraint
       WHERE conname = 'field_assertions_field_chk'`);
