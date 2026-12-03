@@ -5,7 +5,7 @@ slug: s06-dung-som
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-03T10:20:57Z
 approved_by:
@@ -57,3 +57,8 @@ Source input: GIAO claudedp-0312-19, hai lần MỞ LẠI, phán của GS 03/12.
     sót có thể cùng vào; lượt qua nửa đêm ghi dấu cho ngày bắt đầu.
   - Ngoài-7: script chờ bộ thu tới 75 giây, dài hơn hạn mặc định 20 giây của launchd khi gỡ job: plist phải đặt ExitTimeOut lớn hơn
     75 trước khi nạp.
+  - Ngoài-8: một luồng ghi hỏng thì tin đang dở của luồng kia có thể bị tính là lỗi trang và ghi dấu dừng ngày nhầm (sai về phía an toàn).
+  - Ngoài-9: tín hiệu tới sau khi vòng lặp xong thì bộ thu thoát 0; script vẫn ghi dấu vì tự nhớ tín hiệu.
+  - Ngoài-10: tin đang dở kéo quá 25 giây khi dừng có thể sót một lô chưa nạp; số còn trong state và snapshot, bù bằng bu-seller-v5.
+  - Ngoài-11: nhận tín hiệu lúc khởi động vẫn có thể mở trình duyệt rồi tắt, không mở tin nào.
+  - Ngoài-12: không ghi được dấu thì script thoát 5, che mã gốc của bộ thu; lý do còn trong nhật ký.
