@@ -15,6 +15,7 @@ const KIND_VARIANT: Record<string, BadgeVariant> = {
   entity_match: "info-light",
   agent_output: "primary-light",
   nguoi: "warning-light",
+  can_lech: "warning-light",
 }
 
 /** Loại thẻ: loại đã có giao diện → nhãn tiếng Việt (thẻ Người tách khỏi `data_quality`); loại lạ → mã nguyên văn trong <code>. */
