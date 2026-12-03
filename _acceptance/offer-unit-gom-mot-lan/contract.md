@@ -4,7 +4,7 @@ feature: Trang Dòng chảy dữ liệu và số mốc S03 tính nhanh trở l�
 slug: offer-unit-gom-mot-lan
 owner: phanlemanh@gmail.com
 risk_tier: T3
-surfaces: [db]
+surfaces: [cli]
 status: draft
 approved_by:
 approved_at:
