@@ -45,6 +45,8 @@ const CHANNEL_WHERE = {
   zalo: "agent_id IS NULL OR agent_id <> 'apify-facebook'",
   facebook: "agent_id = 'apify-facebook'",
 };
+// Gọi theo mã nguồn: mã mới truyền "S03" thay vì viết tên kênh (luật SPL, ADR-0007); kênh nhận thêm "S03".
+CHANNEL_WHERE.S03 = CHANNEL_WHERE.zalo;
 
 /**
  * Đọc post mới nhất mỗi post_id của một kênh, gạt post thử.
