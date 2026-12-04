@@ -1,72 +1,90 @@
-# Review findings: chi-so-muc-gan (round 2)
+# Review findings: chi-so-muc-gan (round 3)
 
 ## Trong hợp đồng
 
-- **Hình dạng 2 (fixture viết tay): tin xung đột của AC-1 có dạng mà bên ghi thật không sinh ra**
-  AC: AC-1
-  file: `pipeline/tests/muc-gan.itest.mjs:114`
-  severity: high
-  source: measurement
-  detail: Dòng 47-49 thay view offer_building và offer_unit bằng bảng viết tay. Dòng 114 cấy status=xung_dot kèm muc=toa. View thật (db/migrations/131, dòng 131-132) luôn để muc NULL khi status=xung_dot; probes/may-thu.mjs dòng 18 cũng ghi như vậy. Với dòng thật, đột biến dem-xung-dot của sqlDem chỉ nới status rồi đọc muc, nên offer_building vẫn cho điểm 0 và không số nào đổi. Ca đột biến ở dòng 156 đỏ chỉ vì fixture có dạng không tồn tại, nên chưa chứng được luật «xung đột không tính là gắn» trên dữ liệu thật. Ngoài ra, tin gắn căn và trục (dòng 106-107) không có dòng offer_building, trong khi view offer_unit chỉ sinh dòng cho tin đã gắn toà.
-
-- **Hình dạng 3 (chuỗi có mặt thay cho quan hệ): kiemPhanTram không kiểm số nằm đúng ô**
-  AC: AC-6
-  file: `app/tests/muc-gan.test.tsx:100`
-  severity: medium
-  source: measurement
-  detail: AC-6 hứa mỗi ô (vùng × mức) hiện đúng phần trăm và số tin. Dòng 100 chỉ kiểm chuỗi «phần trăm + số» có ở đâu đó trong chữ của toàn khung, sau khi bỏ hết thẻ. Component đặt số sang cột khác hay đổi số giữa hai dòng vùng thì ca vẫn xanh. HTML có sẵn data-muc-gan-dong và data-muc nhưng hàm này không dùng để kiểm từng ô. Cũng không có phép so MUC_GAN của app với detail.muc của bên ghi, nên lệch thứ tự nhãn cột vẫn lọt.
-
-- **Hình dạng 5 (tuyên cả lớp, chỉ có một ca): «bốn dòng do1-* khác giữ nguyên» chỉ kiểm một dòng**
-  AC: AC-5
-  file: `pipeline/tests/muc-gan.itest.mjs:221`
-  severity: medium
-  source: measurement
-  detail: E5 trong evals.yaml hứa dòng ngày khác và bốn dòng do1-* khác giữ nguyên id và detail. Dòng 221 chỉ cấy do1-giu-nhap của ngày D-2; không cấy do1-chuyen-bac, do1-bo-sot, do1-tin-hieu, dù bước xoá liệt kê tên từng loại. Đột biến xoa-moi-ngay (dòng 235) bị bắt ngay ở phần tử đầu của vòng lặp (dòng muc-gan ngày D-3), nên không chứng được phép kiểm dòng do1-* khác bắt được lỗi.
-
-- **Hình dạng 5 (tuyên hai trạng thái, chỉ kiểm một): không ca nào kiểm status = pass**
-  AC: AC-2
-  file: `pipeline/scripts/muc-gan.test.mjs:27`
-  severity: medium
-  source: measurement
-  detail: AC-2 và E2 hứa 44% cho status warn, 46% cho status pass. canhBao không trả status; status do mucGan đặt. Ca dòng 19 ghi «status warn» trong tên nhưng không assert status; ca 46% ở dòng 27-30 chỉ assert canh_bao rỗng. Các nơi kiểm status của mucGan đều là chiều warn (itest dòng 196, app test dòng 106). Nếu mucGan luôn ghi warn thì các ca này vẫn xanh.
+Không có finding nào map được vào AC.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Ghi chú trong data-level.ts nay sai: phiếu tin và bảng đếm bậc không còn cùng luật**
-  Người dùng thấy gì: Người đọc mã sau này có thể tin rằng phiếu tin và thang bậc dữ liệu luôn cùng một luật, trong khi tin chỉ tới tỉnh hiện hiện ở bậc thấp ở phiếu nhưng vẫn được đếm bậc cao hơn ở thang bậc. Người dùng trang Dòng chảy dữ liệu có thể thấy hai số không khớp.
-  Căn cứ: Chỉ là chú thích lệch, không mất hay sai dữ liệu người dùng thấy ngoài chỗ lệch đã khai; ghi vào han che đã biết là đủ và sửa chú thích rất rẻ.
-  file: `app/src/lib/data-level.ts`
+- **cay-lich-su.mjs: chốt chặn DB quá rộng, có thể xoá lịch sử do1-muc-gan trên DB bản chép dùng chung của M5**
+  Người dùng thấy gì: Một script cấy số giả dùng để chấm có thể chạy nhầm vào bản chép dữ liệu thật trên máy M5 và xoá lịch sử đo mức gắn thật, để lại số giả cho các lượt chấm sau. Người dùng cuối không gặp, chỉ người chấm.
+  Căn cứ: Chỉ ảnh hưởng người chấm khi chạy nhầm, mất lịch sử đo (dựng lại được từ dữ liệu), sửa sau rẻ nên ghi lại là đủ.
+  file: `_acceptance/chi-so-muc-gan/probes/cay-lich-su.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **do1Sql vẫn lấy cả dòng do1-muc-gan nên trang đọc và che tên nguồn cho chi tiết này hai lần**
+  Người dùng thấy gì: Trang đo hằng ngày đọc dòng mức gắn hai lần nên chậm hơn chút. Nếu chỉ còn dòng này, khối đo cũ không hiện trạng thái trống mà hiện như có dữ liệu.
+  Căn cứ: Ảnh hưởng nhẹ về tốc độ và một tình huống hiếm, không mất hay lộ dữ liệu, tải lại không đổi gì nhưng sửa sau rẻ.
+  file: `app/src/lib/do-hang-ngay.ts`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 1 (đo chữ mã nguồn thay cho đầu ra): ca «thiếu bảng thì mức rỗng, không lỗi» không chạy câu SQL**
-  Người dùng thấy gì: Nếu một bảng gắn nào đó chưa có trên máy, bước đo hằng ngày có thể báo lỗi thay vì để trống mức đó, mà test hiện tại sẽ không phát hiện. Người vận hành có thể thấy trang đo trống hoặc lỗi trong tình huống hiếm này.
-  Căn cứ: Chỉ xảy ra khi thiếu bảng, tình huống hiếm ở máy thật, không làm mất hay sai dữ liệu và người vận hành chạy lại được; ghi lại là đủ.
+- **Chạy bù ngày cũ làm khung «Mức gắn» hiện số của ngày cũ thay cho số hôm nay**
+  Người dùng thấy gì: Sau khi người vận hành chạy bù một ngày cũ, khung Mức gắn có thể hiện số và cảnh báo của ngày cũ, che mất cảnh báo thật của hôm nay mà không báo lỗi.
+  Căn cứ: Có thể che cảnh báo thật nhưng chỉ khi có lượt chạy bù thủ công; sửa rẻ và nên làm trong một việc riêng về chạy bù.
+  file: `app/src/lib/do-hang-ngay.ts`
+  severity: medium
+  Đề xuất: new-contract
+
+- **Lượt --ngay của ngày đã qua ghi số tin hiện tại vào lịch sử ngày cũ**
+  Người dùng thấy gì: Chạy bù một ngày cũ ghi số hôm nay vào lịch sử ngày đó, làm trung bình 7 ngày lệch và có thể làm cảnh báo mức gắn thật biến mất mà không báo lỗi.
+  Căn cứ: Làm lịch sử đo sai lặng lẽ nhưng chỉ khi người vận hành cố ý chạy bù; nên tách thành việc riêng quyết cách xử lý chạy bù.
+  file: `pipeline/lib/muc-gan.mjs`
+  severity: medium
+  Đề xuất: new-contract
+
+- **Hình dạng 5 (tuyên quét lớp, chỉ đo một phần): E8 hứa «mọi cột khác» nhưng chỉ so nguồn S03, cửa sổ all**
+  Người dùng thấy gì: Bài kiểm chỉ so số Dòng chảy dữ liệu của một nguồn trong một cửa sổ, nên nếu thay đổi làm lệch số ở nguồn hay cửa sổ khác thì bài kiểm vẫn báo xanh.
+  Căn cứ: Không phải lỗi hiện hữu với người dùng, chỉ là lưới an toàn thưa hơn lời hứa; ghi lại để lần sau mở rộng.
   file: `pipeline/tests/muc-gan.itest.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay): lịch sử do1-muc-gan không đi qua bên ghi rồi bên đọc**
-  Người dùng thấy gì: Nếu bên ghi đổi khuôn lịch sử mà bên đọc không đổi theo, cảnh báo giảm có thể âm thầm tắt trên máy thật mà test vẫn xanh. Người vận hành sẽ không được báo khi một ô tụt.
-  Căn cứ: Hậu quả là mất cảnh báo lặng lẽ nhưng chỉ khi mã đổi sau này; thêm một ca đi vòng ghi rồi đọc khá rẻ nên nên làm thành việc riêng.
+- **Hình dạng 4 (assert âm tính luôn đúng): «không dòng nào được ghi» xanh nhờ ROLLBACK của chính test**
+  Người dùng thấy gì: Bài kiểm khẳng định không có gì được ghi khi lộ tên nguồn thật, nhưng nó xanh dù chương trình có ghi rồi mới kiểm; nếu hỏng, tên nguồn có thể đã vào kho mà không ai biết.
+  Căn cứ: Chưa có bằng chứng đang xảy ra, chỉ là kiểm chưa chặt; rủi ro lộ tên nguồn nên sửa bài kiểm sớm nếu rẻ.
   file: `pipeline/tests/muc-gan.itest.mjs`
   severity: medium
-  Đề xuất: new-contract
+  Đề xuất: known-limits
 
-- **Hình dạng 1 (đo chữ mã nguồn): nối dây trang và Tabs kiểm bằng regex và hàm phụ, không qua phần dựng thật**
-  Người dùng thấy gì: Nếu sau này việc chọn tab nguồn hoặc loại nhà ghi sai tham số vào địa chỉ trang, người vận hành sẽ thấy lựa chọn không giữ sau khi tải lại, mà test tự động không báo trước.
-  Căn cứ: Lỗi sẽ lộ ngay khi bấm thử trên trang và người dùng tải lại được, không mất dữ liệu; có bước kiểm giao diện thủ công che phần lớn.
+- **Hình dạng 2 và 4 (đối chứng viết tay, không ghim thông điệp): pham-vi.sh không dùng commit tạm như E6 hứa**
+  Người dùng thấy gì: Kiểm chứng việc không đụng tới đường đồng bộ cloud chỉ thử trên danh sách tệp gõ tay, nên nếu bước lấy danh sách tệp thật hỏng thì vẫn không ai thấy.
+  Căn cứ: Không ảnh hưởng người dùng, chỉ giảm độ tin của bằng chứng; sửa thêm bài kiểm là rẻ nhưng không gấp.
+  file: `_acceptance/chi-so-muc-gan/probes/pham-vi.sh`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 1 (đo mã nguồn thay vì đầu ra): việc trang bọc khung trong RegionError chỉ kiểm bằng regex trên page.tsx**
+  Người dùng thấy gì: Việc khung Mức gắn hiện lỗi kèm nút Thử lại trên trang thật chỉ được kiểm gián tiếp, nên nếu nối sai thì người vận hành có thể không thấy nút.
+  Căn cứ: Nguy cơ thấp và trang vẫn có thể tải lại; chi phí dựng thử đầu-cuối vượt lợi ích.
+  file: `app/tests/muc-gan.test.tsx`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 4 (assert âm tính một mình): huy hiệu «1 ô tụt» ở ca nhiều mức**
+  Người dùng thấy gì: Bài kiểm không chắc huy hiệu đếm ô tụt có hiện ra, nên nếu nó biến mất người vận hành có thể thiếu gợi ý trên dòng vùng.
+  Căn cứ: Chỉ là chi tiết hiển thị, Alert vẫn báo cảnh báo; sửa cho bài kiểm chặt hơn rất rẻ nhưng hậu quả nhỏ.
+  file: `app/tests/muc-gan.test.tsx`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 2 (trạng thái vá tay): «chưa đủ ngày» và «đủ» không sinh từ mucGan thật**
+  Người dùng thấy gì: Hai trạng thái «chưa đủ ngày» và «đủ» trên khung Mức gắn được thử bằng dữ liệu vá tay, không từ số đo thật, nên chưa chứng tỏ số thật hiện đúng.
+  Căn cứ: Không có hỏng nào quan sát được; chỉ bằng chứng mỏng hơn lời hứa, ghi lại để bổ sung lần sau.
   file: `app/tests/muc-gan.test.tsx`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 4 (chỉ khẳng định phủ định): đột biến bo-cua-so dùng notEqual trên giá trị có thể vắng**
-  Người dùng thấy gì: Một lỗi làm cảnh báo biến mất hẳn có thể bị test nhầm là đã bắt đúng cửa sổ ngày. Tác động chỉ đến độ tin cậy của test, người dùng không thấy gì trực tiếp.
-  Căn cứ: Rủi ro nhỏ vì các ca khác đã kiểm cảnh báo có mặt; sửa không đáng so với hậu quả.
-  file: `pipeline/scripts/muc-gan.test.mjs`
+- **Hình dạng 4 (assert chốt luôn đúng): chốt «đột biến phải bỏ được vế» ở DF-AC-3**
+  Người dùng thấy gì: Một bài kiểm có thể báo xanh dù thay đổi thử không bỏ được vế cần bỏ, chỉ làm thông báo lỗi nêu sai nguyên nhân; người dùng không thấy ảnh hưởng.
+  Căn cứ: Bài kiểm kế bên vẫn bắt được trường hợp này nên hậu quả rất nhỏ; không đáng mở việc.
+  file: `app/tests/ops-dong-chay.test.tsx`
   severity: low
   Đề xuất: wont-fix
 
-Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
+## Chưa adversarial-verify (refuter chết)
+
+⚠ Cụm ngoài vùng phủ: 3/11 lỗi rơi vào file không bộ đo nào phủ (_acceptance/chi-so-muc-gan/probes/cay-lich-su.mjs, _acceptance/chi-so-muc-gan/probes/pham-vi.sh, app/tests/ops-dong-chay.test.tsx) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
