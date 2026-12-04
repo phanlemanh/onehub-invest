@@ -137,6 +137,20 @@ test("E8n: CLI thật — sqlite đọc lỗi → dung-goi-Manh; biến E7_MOC_T
   assert.equal(chayCli(cayCli({ sqliteHong: true, envDe: true })), "dung-goi-Manh", "biến môi trường đè được số đếm");
 });
 
+test("E8p: CLI thật KHÔNG đặt MAS3_CANH_LOG — đọc tệp bộ canh ở ~/dev/onehub-invest/pipeline/logs, không theo gốc kho chứa script", () => {
+  const cay = cayCli();
+  delete cay.env.MAS3_CANH_LOG;
+  // HOME giả chưa có log chạy của bộ canh → không chứng minh được bộ canh im → dung-goi-Manh (chạy từ worktree cũng vậy)
+  assert.equal(chayCli(cay), "dung-goi-Manh", "thiếu zalo-watchdog.log mà vẫn phán như bộ canh im");
+  const thuMuc = join(cay.env.HOME, "dev/onehub-invest/pipeline/logs");
+  mkdirSync(thuMuc, { recursive: true });
+  writeFileSync(join(thuMuc, "zalo-watchdog.log"), `${new Date(Date.now() - 60_000).toISOString()} ok — L1..L6\n`);
+  assert.equal(chayCli(cay), "chua-ro", "có log chạy, không cảnh báo → chưa rõ");
+  // cảnh báo mất marker ghi ở tệp cảnh báo của checkout chính → CLI phải thấy (đọc đúng thư mục mặc định)
+  writeFileSync(join(thuMuc, "zalo-watchdog-alerts.log"), `${new Date(Date.now() - 2 * 60_000).toISOString()} KILL: port pluginHooks zalouser BIẾN MẤT\n`);
+  assert.equal(chayCli(cay), "lui-bat-lai", "không đọc tệp cảnh báo ở thư mục mặc định");
+});
+
 test("E8h: log gateway xoay inode giữa hai lượt (mv rồi tạo tệp mới) — CLI đọc tệp MỚI theo đường dẫn, phán đổi theo dòng mới", () => {
   const cay = cayCli();
   const gw = join(cay.env.HOME, "Library/Logs/openclaw/gateway.log");

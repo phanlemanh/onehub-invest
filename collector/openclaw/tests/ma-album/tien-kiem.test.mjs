@@ -52,7 +52,7 @@ function dung() {
   const env = {
     MAS3_OC_DIR: oc, MAS3_SRC: join(g, "src"), MAS3_WD_SCRIPT: join(g, "watchdog.sh"), MAS3_WD_LOG: join(g, "watchdog.log"),
     MAS3_GW_LOG: join(g, "gateway.log"), MAS3_DIST_GOC: distGoc, MAS3_PATCH: join(g, "patch.patch"), MAS3_SQLITE: join(g, "sqlite3"),
-    MAS3_NOW: String(NOW), MAS3_TR_MOC: JSON.stringify({ main: DEM }),
+    MAS3_NOW: String(NOW), MAS3_TR_MOC: JSON.stringify({ main: DEM }), MAS3_TR_MOC_LUC: iso(61),
     MAS3_CFG_SHA: createHash("sha256").update(readFileSync(join(oc, "openclaw.json"))).digest("hex"),
   };
   return { g, oc, env };
@@ -70,6 +70,7 @@ test("E7: bản đúng qua tiền kiểm (thoát 0, 8/8 xanh, in mốc cho phán
   assert.equal(rc, 0, out);
   assert.deepEqual(doCa(out), [], out);
   assert.match(out, /MAS3_TR_MOC=\{"main":"754\|1793328829957"\}/);
+  assert.ok(out.includes(`MAS3_TR_MOC_LUC=${new Date(NOW).toISOString()}`), out);
   assert.match(out, /MAS3_CFG_SHA=[0-9a-f]{64}/);
   assert.doesNotMatch(out, /KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI/);
 });
@@ -90,6 +91,11 @@ const CA = [
   ["có phiên agent dở (lượt agent trong 60′)", "7", (f) => appendFileSync(f.env.MAS3_GW_LOG, `${iso(12)} [agent] auto-reply/agent-turn-timing total=12000ms\n`)],
   ["transcript_events tăng trong 60′", "8", (f) => writeFileSync(join(f.g, "dem.txt"), "755|1793328829999")],
   ["thiếu mốc 60′", "8", (f) => { delete f.env.MAS3_TR_MOC; }],
+  // GT0 tự soát #7: khoảng giữa hai lượt do MÁY kiểm, không tin lời người chạy
+  ["thiếu giờ lượt trước", "8", (f) => { delete f.env.MAS3_TR_MOC_LUC; }],
+  ["hai lượt cách 59′", "8", (f) => { f.env.MAS3_TR_MOC_LUC = iso(59); }],
+  ["giờ lượt trước hỏng", "8", (f) => { f.env.MAS3_TR_MOC_LUC = "hom-qua"; }],
+  ["giờ lượt trước ở tương lai", "8", (f) => { f.env.MAS3_TR_MOC_LUC = iso(-5); }],
 ];
 
 for (const [ten, dieu, hong] of CA) {

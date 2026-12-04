@@ -122,10 +122,19 @@ if (process.argv[1]?.endsWith("phai-lui.mjs") && process.argv[2]) {
   let launchctlList = null;
   try { launchctlList = execFileSync(LAUNCHCTL, ["list"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch {}
   const kenh = readdirSync(join(ROOT, "scripts")).find((f) => /^[a-z]+-watchdog\.sh$/.test(f) && f !== "kev-watchdog.sh")?.replace("-watchdog.sh", "") ?? "";
+  // Tệp của bộ canh nằm ở checkout chính (launchd chạy bộ canh từ đó), KHÔNG theo gốc kho chứa script này — chạy từ worktree
+  // mà đọc theo ROOT thì thiếu tệp và mù vế bộ canh (GT0 tự soát #1). Không thấy log chạy của bộ canh ở đó → không chứng minh
+  // được bộ canh im → dung-goi-Manh. Test đặt MAS3_CANH_LOG thì bỏ qua kiểm này (log dựng sẵn).
+  const thuMucCanh = join(HOME, "dev/onehub-invest/pipeline/logs");
+  if (!process.env.MAS3_CANH_LOG && (!kenh || !existsSync(join(thuMucCanh, `${kenh}-watchdog.log`)))) {
+    console.log("dung-goi-Manh");
+    console.error(`không thấy log chạy của bộ canh (${join(thuMucCanh, `${kenh || "<kênh>"}-watchdog.log`)}) — không chứng minh được bộ canh im`);
+    process.exit(3);
+  }
   const logs = {
     gateway: doc(join(HOME, "Library/Logs/openclaw/gateway.log")),
     hook: doc(process.env.MAS3_HOOK_LOG ?? join(HOME, `.openclaw/logs/oneinvest-${kenh}-pipe.log`)),
-    canh: doc(process.env.MAS3_CANH_LOG ?? join(ROOT, `pipeline/logs/${kenh}-watchdog-alerts.log`)),
+    canh: doc(process.env.MAS3_CANH_LOG ?? join(thuMucCanh, `${kenh}-watchdog-alerts.log`)),
     transcript: demTranscript(),
     launchctlList,
   };

@@ -38,7 +38,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_api
     expected: "exit 0; tệp test album chạy và xanh; RawItem.meta.albumMeta giữ nguyên; kênh S03 ghi schemaVersion số kế tiếp; kênh khác (SnapshotWriter mặc định) giữ SNAPSHOT_SCHEMA_VERSION, khác số kênh S03, không sinh albumMeta; should-NOT-fire: albumMeta sai dạng không làm mất bài"
-    paths: [collector/src/**, collector/tsconfig.json, collector/package.json, collector/package-lock.json]
+    paths: [collector/src/**, collector/tsconfig.json, collector/package.json, collector/package-lock.json, collector/docs/DATA-CONTRACT.md]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -48,7 +48,7 @@ evals:
     long_running: 45
     layer: backend-effect
     expected: "exit 0 trên DB thử; 077 chạy hai lần không lỗi; snapshot do SnapshotWriter thật sinh ghi đúng cột; snapshot cũ cho album_meta IS NULL, số bài không đổi; bộ nạp mới trên DB chưa có 077 vẫn nạp được; hai bộ nạp nhận số mới; transform S03 không đổi số dòng và giá trị canonical"
-    paths: [db/db-thu.sh, db/dau-luoc-do.sql, db/migrations/068_*, db/migrations/077_*, db/migrations/079_*, pipeline/tests/album-meta-nap.itest.mjs, pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/import-s08-row.mjs, pipeline/transform-zalo.mjs, pipeline/lib/**, pipeline/data/dvhc/**, collector/src/**, collector/tsconfig.json, collector/package.json]
+    paths: [db/db-thu.sh, db/migrations/068_*, db/migrations/077_*, db/migrations/079_*, pipeline/tests/album-meta-nap.itest.mjs, pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/import-s08-row.mjs, pipeline/transform-zalo.mjs, pipeline/lib/**, pipeline/data/dvhc/**, collector/src/**, collector/tsconfig.json, collector/package.json, collector/package-lock.json]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6

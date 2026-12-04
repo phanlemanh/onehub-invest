@@ -1,13 +1,15 @@
 // E7/AC-7 (ma-album-s03) — LỆNH TIỀN KIỂM trước khi khởi động lại gateway.
 //   node tien-kiem.mjs          (chạy thật: ZV chạy theo lời giao triển khai, sau gộp — đọc ~/.openclaw, CHỈ ĐỌC)
 // Tám điều kiện; thiếu BẤT KỲ điều nào → in rõ «KHÔNG ĐƯỢC KHỞI ĐỘNG LẠI GATEWAY» và thoát 1. Đủ cả → thoát 0.
-// Cuối lượt luôn in mốc cho lệnh phán lùi (E8): MAS3_TR_MOC=<json>, MAS3_CFG_SHA=<sha256> — đúng hai biến lượt sau nhận lại.
+// Cuối lượt luôn in mốc cho lệnh phán lùi (E8): MAS3_TR_MOC=<json>, MAS3_TR_MOC_LUC=<ISO giờ lượt này>, MAS3_CFG_SHA=<sha256> —
+// ba biến lượt sau nhận lại.
 // Chạy TRƯỚC khi cài: điều kiện 6 so dist gốc chưa vá với dist đang cài, cài bản mới rồi thì điều kiện này đỏ.
 // Mọi đường dẫn đổi được qua env CHỈ để test chạy trên cây fixture (S4 không đọc máy thật — GS phán vòng 2):
 //   MAS3_OC_DIR (mặc định ~/.openclaw) · MAS3_SRC (mặc định ~/dev/openclaw) · MAS3_WD_SCRIPT · MAS3_WD_LOG · MAS3_GW_LOG ·
 //   MAS3_DIST_GOC (dist build từ 568ed825b chưa vá) · MAS3_PATCH · MAS3_SQLITE · MAS3_NOW (ms, giờ phán).
 // Hai mốc người chạy đưa vào: MAS3_CFG_SHA (băm cấu hình ghi sau việc đóng tin riêng, Notes hợp đồng) và MAS3_TR_MOC
-// (giá trị MAS3_TR_MOC lượt trước in ra, cách đây ≥ 60′). Thiếu mốc = chưa kiểm được = ĐỎ.
+// (giá trị MAS3_TR_MOC lượt trước in ra) kèm MAS3_TR_MOC_LUC (giờ lượt trước in ra): hai lượt phải cách nhau ≥ 60′ — máy
+// kiểm, không tin lời người chạy (GT0 tự soát #7). Thiếu mốc, thiếu giờ, giờ hỏng, giờ ở tương lai hay chưa đủ 60′ = ĐỎ.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -31,6 +33,7 @@ export function cauHinh(env = process.env) {
     now: env.MAS3_NOW ? Number(env.MAS3_NOW) : Date.now(),
     cfgShaMoc: env.MAS3_CFG_SHA ?? "",
     trMoc: env.MAS3_TR_MOC ?? "",
+    trMocLuc: env.MAS3_TR_MOC_LUC ?? "",
   };
 }
 
@@ -114,8 +117,16 @@ export function tienKiem(c) {
   // (8) transcript_events mọi agent không tăng trong 60′: bằng mốc chụp ≥ 60′ trước — thiếu mốc, agent lệch, đọc lỗi = ĐỎ
   const dem = demTranscript(c);
   const docDu = Object.keys(dem).length > 0 && Object.values(dem).every((v) => /^\d+\|\d+$/.test(v));
-  ghi(docDu && Boolean(c.trMoc) && c.trMoc === JSON.stringify(dem), "8. transcript_events mọi agent không tăng trong 60′ (ghi mốc cho phán lùi)",
-    !docDu ? `không đọc đủ: ${JSON.stringify(dem)}` : c.trMoc ? (c.trMoc === JSON.stringify(dem) ? "" : `mốc ${c.trMoc} → ${JSON.stringify(dem)}`) : "chưa có mốc 60′ MAS3_TR_MOC");
+  const lucMoc = Date.parse(c.trMocLuc);
+  const cachPhut = Number.isFinite(lucMoc) ? (c.now - lucMoc) / 60_000 : NaN;
+  const du60 = Number.isFinite(cachPhut) && cachPhut >= 60;
+  ghi(docDu && Boolean(c.trMoc) && c.trMoc === JSON.stringify(dem) && du60, "8. transcript_events mọi agent không tăng trong 60′ (ghi mốc cho phán lùi)",
+    !docDu ? `không đọc đủ: ${JSON.stringify(dem)}`
+      : !c.trMoc ? "chưa có mốc 60′ MAS3_TR_MOC"
+      : c.trMoc !== JSON.stringify(dem) ? `mốc ${c.trMoc} → ${JSON.stringify(dem)}`
+      : !c.trMocLuc ? "thiếu MAS3_TR_MOC_LUC (giờ lượt trước in ra) — không kiểm được khoảng 60′"
+      : !Number.isFinite(lucMoc) ? `MAS3_TR_MOC_LUC hỏng: «${c.trMocLuc}»`
+      : !du60 ? `hai lượt cách ${Math.round(cachPhut)}′ — cần ≥ 60′` : "");
 
   return { ket, moc: { transcript: dem, cfgSha: bam } };
 }
@@ -124,6 +135,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { ket, moc } = tienKiem(cauHinh());
   for (const k of ket) console.log(`${k.ok ? "ok  " : "ĐỎ  "} E7 ${k.ten}${k.chiTiet ? " — " + k.chiTiet : ""}`);
   console.log(`MAS3_TR_MOC=${JSON.stringify(moc.transcript)}`);
+  console.log(`MAS3_TR_MOC_LUC=${new Date(cauHinh().now).toISOString()}`);
   console.log(`MAS3_CFG_SHA=${moc.cfgSha}`);
   const do_ = ket.filter((k) => !k.ok);
   if (do_.length) {

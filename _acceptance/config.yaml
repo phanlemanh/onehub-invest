@@ -611,8 +611,8 @@ executors:
     mas3_ext: "bash collector/openclaw/tests/ma-album/chay-extension.sh"   # ma-album-s03 E1 — bản build mới từ ~/dev/openclaw
     mas3_mapper: "node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs"   # ma-album-s03 E2 — bộ chiếu của runtime đang chạy, ngoài gateway
     mas3_handler: "node --test collector/openclaw/tests/ma-album/handler-album.test.mjs"   # ma-album-s03 E3 — API giả
-    mas3_api: "cd collector && npm run build && node --test dist/test/album-meta.test.js"   # ma-album-s03 E4
-    mas3_db: "bash db/db-thu.sh oneinvest_album_s03 >/dev/null && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_album_s03 node --test pipeline/tests/album-meta-nap.itest.mjs"   # ma-album-s03 E5 — chỉ DB thử
+    mas3_api: "{ grep -qF RawItem.meta.albumMeta collector/docs/DATA-CONTRACT.md && grep -qE 'S03 ghi [*][*]6[*][*]' collector/docs/DATA-CONTRACT.md || { echo 'E4 FAIL: DATA-CONTRACT chưa khai RawItem.meta.albumMeta hoặc số 6 của kênh tin S03'; exit 1; }; } && cd collector && npm run build && node --test dist/test/album-meta.test.js"   # ma-album-s03 E4 — kèm vế DATA-CONTRACT (GT0 tự soát #15)
+    mas3_db: "(cd collector && npm run build) && bash db/db-thu.sh oneinvest_album_s03 >/dev/null && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_album_s03 node --test pipeline/tests/album-meta-nap.itest.mjs"   # ma-album-s03 E5 — chỉ DB thử; build collector trước vì itest nạp collector/dist (GT0 tự soát #6)
     mas3_do: "node --test pipeline/do-anh-roi-s03.test.mjs"   # ma-album-s03 E6
     mas3_tien_kiem: "node --test collector/openclaw/tests/ma-album/tien-kiem.test.mjs"   # ma-album-s03 E7
     mas3_lui: "node --test collector/openclaw/tests/ma-album/dieu-kien-lui.test.mjs"   # ma-album-s03 E8
