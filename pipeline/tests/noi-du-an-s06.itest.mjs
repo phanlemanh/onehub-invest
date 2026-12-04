@@ -37,14 +37,37 @@ let c;
 before(async () => { c = await ketNoi(); });
 after(async () => { await c?.end(); });
 
-test("MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, khoá nút, CHECK và rào chỉ-thêm", { timeout: 600_000 }, async () => {
+/**
+ * Nút không mang xac_minh mà cũng không phải nút ứng viên hợp lệ (hàng ms6-ac1-ung-vien). Nút ứng viên hợp lệ: dự án
+ * mot_loi_khai, meta ghi nguồn đúc S06/S08/S09 — do noi-du-an-s06.mjs, noi-du-an-s08-luat.mjs, lib/s09-dung.mjs đúc có chủ ý
+ * (lời đầu migration 100). Nút có sẵn và mọi nút khác phải là xac_minh.
+ */
+const SAI_TIER = `SELECT count(*) FROM asset_nodes WHERE catalog_tier IS DISTINCT FROM 'xac_minh'
+  AND NOT (node_type = 'project' AND catalog_tier = 'mot_loi_khai'
+           AND coalesce(meta ->> 'nguon', meta ->> 'nguon_ung_vien') IN ('S06', 'S08', 'S09'))`;
+
+test("MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, khoá nút, CHECK và rào chỉ-thêm", { timeout: 600_000 }, async (t) => {
   await c.query(MIG);
   const lan1 = await bamLuocDo(c);
   await c.query(MIG);
   assert.equal(await bamLuocDo(c), lan1, "MS6-AC-1: lần áp thứ hai đổi lược đồ (idempotent)");
 
-  assert.equal(await so(c, `SELECT count(*) FROM asset_nodes WHERE catalog_tier IS DISTINCT FROM 'xac_minh'`), 0,
-    "MS6-AC-1: nút có sẵn không mang xac_minh");
+  const ungVien = (await c.query(`SELECT coalesce(meta ->> 'nguon', meta ->> 'nguon_ung_vien') nguon, count(*)::int n
+    FROM asset_nodes WHERE catalog_tier = 'mot_loi_khai' AND node_type = 'project' GROUP BY 1 ORDER BY 1`)).rows;
+  t.diagnostic(`nút ứng viên theo nguồn: ${ungVien.map((r) => `${r.nguon ?? "không nguồn"}=${r.n}`).join(" ") || "0"}`);
+  assert.equal(await so(c, SAI_TIER), 0, "MS6-AC-1: nút không mang xac_minh mà không phải nút ứng viên S06/S08/S09");
+  // Đối chứng đỏ: cấy nút khác xac_minh không ghi nguồn, hay ghi nguồn mà sai tier, thì câu đếm phải thấy đúng từng nút.
+  await c.query("BEGIN");
+  try {
+    await c.query(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, catalog_tier)
+                   VALUES ('project', 'Ms6 Cay Khong Nguon', 'ms6-cay-khong-nguon', '{}', '{}', 'mot_loi_khai')`);
+    assert.equal(await so(c, SAI_TIER), 1, "MS6-AC-1 đối chứng đỏ: nút ứng viên không nguồn lọt câu đếm");
+    await c.query(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, catalog_tier, meta)
+                   VALUES ('project', 'Ms6 Cay Sai Tier', 'ms6-cay-sai-tier', '{}', '{}', 'suy_ra_manh', '{"nguon": "S06"}')`);
+    assert.equal(await so(c, SAI_TIER), 2, "MS6-AC-1 đối chứng đỏ: nút suy_ra_manh có nguồn lọt câu đếm");
+  } finally {
+    await c.query("ROLLBACK");
+  }
 
   const nut = await so(c, `SELECT min(id) FROM asset_nodes WHERE node_type = 'project'`);
   await c.query("BEGIN");
