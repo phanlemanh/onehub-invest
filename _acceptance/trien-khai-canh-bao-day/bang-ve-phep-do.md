@@ -1,6 +1,6 @@
 # VH1b — bảng vế × phép đo (trước vòng chấm 3, GS phán 04/12)
 
-Mỗi vế máy đo được của AC-1…AC-6 có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
+Mỗi vế máy đo được của AC-1…AC-6 (92 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
 ca phải ĐỎ. Bản chép không cấy chạy cả sáu khối ca phải XANH. Lệnh dựng lại bảng này:
 
 ```bash
@@ -21,6 +21,15 @@ chín phép cấy tương ứng (2q, 2r, 3i, 3j, 4s, 5j, 5k, 5l, 5m):
 - AC-2: đường token chỉ so mã với chính nó → ghim `~/.config/onehub/canh-bao-day.token`.
 - AC-5: `concurrency` so bằng nguyên giá trị (kèm `cancel-in-progress: false`); mọi chữ `secrets` phải là `secrets.GITHUB_TOKEN`;
   thư mục đích của `xuat-workflow` có đúng hai tệp; chạy `cai.mjs` thật với `git` giả trên PATH, sổ git phải rỗng.
+
+Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ ra 13 vế nữa; đã siết và thêm 16 phép cấy (2s, 2t, 4t–4z, 4A–4F, 6g):
+- AC-2: nhánh chứa chữ `main` (`feat/main-x`) phải bị từ chối; đường tệp trạng thái ghim bằng đường mặc định của bộ đẩy VH1.
+- AC-4: `gh` giả nay lọc theo `--state` như gh thật, và ca so TRỌN chuỗi lời gọi (kể cả `issue list`, `label create`);
+  ca «khoá có tiền tố chung» (`job-fail:s03` ≠ `job-fail:s03-nap`); mẫu luật `than` có dòng khoá ở giữa thân.
+- AC-4: sáu mẫu biên (không thêm luật): khoá có đầu lạ, đuôi lạ, `auth-fail-S123`, `job-fail:ABC`, `v: "1"`, nguồn `S123`,
+  thiếu khoá `nguon` — hai bộ đọc cùng từ chối, đường vào thật thoát 1 và 0 lời gọi gh.
+- AC-4: đường vào thật (`GITHUB_EVENT_PATH`, sự kiện mang loại ở `action`) với gói hợp lệ phải tạo issue ở đúng kho `-R`.
+- AC-6: dòng in nhịp và số phút nay là phép đo máy: probe đòi đầu ra E6 có `StartInterval=300 phut=<n>`; bỏ dòng in thì đỏ.
 
 ## Vế máy đo (cấy lỗi)
 
@@ -53,6 +62,8 @@ chín phép cấy tương ứng (2q, 2r, 3i, 3j, 4s, 5j, 5k, 5l, 5m):
 | 2o | AC-2 | từ chối: không lời gọi launchctl | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2q | AC-2 | từ chối khi quyền token khác 0600 (0400, 0700) | `cai.mjs` | VH1b-AC-2 từ chối «quyền token 0400»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
 | 2r | AC-2 | tệp token ở chỗ đã chốt | `cai.mjs` | VH1b-AC-2 tệp token ở chỗ đã chốt: ~/.config/onehub/canh-bao-day.token | đỏ (bắt được) |
+| 2s | AC-2 | từ chối khi nhánh khác main (kể cả nhánh chứa chữ main) | `cai.mjs` | VH1b-AC-2 từ chối «nhánh chứa chữ main»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
+| 2t | AC-2 | go xoá đúng tệp trạng thái bộ đẩy VH1 ghi | `cai.mjs` | VH1b-AC-2 tệp trạng thái go xoá là tệp bộ đẩy VH1 ghi: <ROOT>/state/canh-bao-day.json | đỏ (bắt được) |
 | 2p | AC-2 | go: bootout không gỡ được thì thoát 1, plist còn | `cai.mjs` | VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ» | đỏ (bắt được) |
 | 3a | AC-3 | con nhận GH_TOKEN = giá trị tệp | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 3b | AC-3 | argv con = đuôi argv của bọc | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
@@ -66,9 +77,9 @@ chín phép cấy tương ứng (2q, 2r, 3i, 3j, 4s, 5j, 5k, 5l, 5m):
 | 3h | AC-3 | sentinel không có trong stdout, stderr, log | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 4a | AC-4 | có issue mở → bình luận | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
 | 4b | AC-4 | dong × có issue → đóng | `cai-xu-ly.mjs` | dong × có issue mở → issue comment + issue close | đỏ (bắt được) |
-| 4c | AC-4 | không có issue: mo/nhac tạo issue | `cai-xu-ly.mjs` | mo × không có issue mở → issue create | đỏ (bắt được) |
+| 4c | AC-4 | không có issue: mo/nhac tạo issue | `cai-xu-ly.mjs` | mo × không có issue mở → label create + issue create | đỏ (bắt được) |
 | 4d | AC-4 | không có issue: dong không làm gì | `cai-xu-ly.mjs` | dong × không có issue mở → không làm gì | đỏ (bắt được) |
-| 4e | AC-4 | tạo nhãn trước khi tạo issue | `cai-xu-ly.mjs` | mo × không có issue mở → issue create | đỏ (bắt được) |
+| 4e | AC-4 | tạo nhãn trước khi tạo issue | `cai-xu-ly.mjs` | mo × không có issue mở → label create + issue create | đỏ (bắt được) |
 | 4f | AC-4 | hai gói mo cùng khoá → 1 issue | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
 | 4g | AC-4 | luật: event_type khác canh-bao | `cai-xu-ly.mjs` | VH1b-AC-4 lệch khuôn: event_type khác canh-bao | đỏ (bắt được) |
 | 4h | AC-4 | luật: thiếu client_payload | `cai-xu-ly.mjs` | VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca | đỏ (bắt được) |
@@ -82,6 +93,19 @@ chín phép cấy tương ứng (2q, 2r, 3i, 3j, 4s, 5j, 5k, 5l, 5m):
 | 4p | AC-4 | luật: than không mở đầu bằng dòng khoá | `cai-xu-ly.mjs` | VH1b-AC-4 lệch khuôn: than không mở đầu bằng dòng khoá | đỏ (bắt được) |
 | 4q | AC-4 | gói lệch khuôn → thoát 1, 0 lời gọi gh | `cai-xu-ly.mjs` | VH1b-AC-4 lệch khuôn: event_type khác canh-bao | đỏ (bắt được) |
 | 4s | AC-4 | khoá hợp lệ l5b-db, facts-cu, model-hong qua được bộ đọc workflow | `cai-xu-ly.mjs` | VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca | đỏ (bắt được) |
+| 4t | AC-4 | tra issue MỞ (--state open) | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
+| 4u | AC-4 | đúng lời gọi gh từng ô (không lời gọi thừa) | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
+| 4v | AC-4 | luật than: dòng khoá phải ở ĐẦU thân | `cai-xu-ly.mjs` | VH1b-AC-4 lệch khuôn: than không mở đầu bằng dòng khoá | đỏ (bắt được) |
+| 4w | AC-4 | luật khoá: neo đầu khuôn | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá có đầu lạ (neo đầu) → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4F | AC-4 | luật khoá: neo cuối khuôn | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá có đuôi lạ (neo cuối) → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4x | AC-4 | luật khoá: auth-fail-S đúng hai chữ số | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá auth-fail ba chữ số → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4y | AC-4 | luật khoá: job-fail chữ thường | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá job-fail chữ hoa → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4z | AC-4 | luật v: đúng số 1 (không ép kiểu) | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: v là chuỗi "1" → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4A | AC-4 | luật nguồn: Sdd đúng hai chữ số | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: nguồn ba chữ số → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4B | AC-4 | luật nguồn: thiếu khoá nguon bị từ chối | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: thiếu khoá nguon → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4C | AC-4 | đường vào thật đọc loại ở action của sự kiện | `cai-xu-ly.mjs` | VH1b-AC-4 đường vào thật: sự kiện repository_dispatch hợp lệ (loại ở action) → tạo issue ở đúng kho | đỏ (bắt được) |
+| 4D | AC-4 | đường vào thật gọi xuLy với gh của kho | `cai-xu-ly.mjs` | VH1b-AC-4 đường vào thật: sự kiện repository_dispatch hợp lệ (loại ở action) → tạo issue ở đúng kho | đỏ (bắt được) |
+| 4E | AC-4 | một issue mỗi khoá: khớp nguyên khoá, không tiền tố | `cai-xu-ly.mjs` | issue mở của khoá có tiền tố chung không được dùng: job-fail:s03 không nhận issue job-fail:s03-nap | đỏ (bắt được) |
 | 4r | AC-4 | docGoiTin VH1 và bộ đọc workflow cùng kết quả | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
 | 5a | AC-5 | chỉ kích bởi repository_dispatch | `cai-workflow.yml` | VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ | đỏ (bắt được) |
 | 5b | AC-5 | loại canh-bao | `cai-workflow.yml` | VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ | đỏ (bắt được) |
@@ -102,8 +126,9 @@ chín phép cấy tương ứng (2q, 2r, 3i, 3j, 4s, 5j, 5k, 5l, 5m):
 | 6d | AC-6 | đúng 1 issue (không mở trùng) | `cai-xu-ly.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6e | AC-6 | issue đóng sau hai lượt hồi | `cai-xu-ly.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6f | AC-6 | sau go sổ launchctl giả không còn nhãn | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
+| 6g | AC-6 | in nhịp đọc từ plist và số phút đo (đầu ra E6) | `cai.test.mjs` | đầu ra E6 thiếu dòng /^StartInterval=300 phut=\d+$/ | đỏ (bắt được) |
 
-cay-loi: 76 vế, 0 hỏng
+cay-loi: 92 vế, 0 hỏng
 
 Các ca «chiều đỏ» viết sẵn trong hợp đồng (AC-1 StartInterval 600, AC-3 bọc bỏ argv, AC-4 bỏ tra issue mở, AC-5 contents: write,
 AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. Chúng đứng song song với bảng trên, không thay bảng.
@@ -112,7 +137,6 @@ AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. C
 
 | Mã | AC | Vế | Cách đo |
 |---|---|---|---|
-| 6g | AC-6 | ca in nhịp đọc được và số phút đo | Người chấm đọc dòng `StartInterval=<n> phut=<m>` trong log của E6. Không có ca máy đòi dòng in. |
 | 7a | AC-7 | hồ sơ áp có lệnh áp | judgment E7 |
 | 7b | AC-7 | hồ sơ áp có số chạy thử | judgment E7 |
 | 7c | AC-7 | hồ sơ áp có trạng thái trước | judgment E7 |

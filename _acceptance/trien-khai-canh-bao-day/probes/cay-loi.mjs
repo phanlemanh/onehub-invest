@@ -25,6 +25,9 @@ const P4 = "VH1b-AC-4 ";
 const P5 = "VH1b-AC-5 ";
 const P6 = "VH1b-AC-6 diễn tập:";
 
+// Vế 6g đo bằng đầu ra E6 (evals.yaml: «in StartInterval đọc từ plist và số phút đo được»): bản gốc phải in, bản cấy thì thiếu.
+const IN6 = "^StartInterval=300 phut=\\d+$";
+
 // [mã, AC, vế (lời hợp đồng, rút gọn), tệp, tìm, thay, mẫu tên ca]
 const CAY = [
   ["1a", "AC-1", "plist qua plutil -lint", C, "</dict>\n</plist>", "</dict>\n</plistx>", P1],
@@ -54,6 +57,8 @@ const CAY = [
   ["2o", "AC-2", "từ chối: không lời gọi launchctl", C, "    const ly = lyDoTuChoi({ root, home, boChay });", "    boChay(\"launchctl\", [\"print\", \"x\"]);\n    const ly = lyDoTuChoi({ root, home, boChay });", P2],
   ["2q", "AC-2", "từ chối khi quyền token khác 0600 (0400, 0700)", C, "  if (quyen !== 0o600) return", "  if ((quyen & 0o077) !== 0) return", P2],
   ["2r", "AC-2", "tệp token ở chỗ đã chốt", C, "\".config/onehub/canh-bao-day.token\"", "\".canh-bao-day.token\"", P2],
+  ["2s", "AC-2", "từ chối khi nhánh khác main (kể cả nhánh chứa chữ main)", C, "  if (nhanh !== \"main\") return", "  if (!nhanh.includes(\"main\")) return", P2],
+  ["2t", "AC-2", "go xoá đúng tệp trạng thái bộ đẩy VH1 ghi", C, "\"state/canh-bao-day.json\"", "\"state/canh-bao-day-x.json\"", P2],
   ["2p", "AC-2", "go: bootout không gỡ được thì thoát 1, plist còn", C, "      return 1;\n    }\n    rmSync(plist", "    }\n    rmSync(plist", P2],
   ["3a", "AC-3", "con nhận GH_TOKEN = giá trị tệp", B, "GH_TOKEN: token }", "GH_TOKEN: token + \"x\" }", P3],
   ["3b", "AC-3", "argv con = đuôi argv của bọc", B, "[conPath, ...argv]", "[conPath]", P3],
@@ -83,6 +88,19 @@ const CAY = [
   ["4p", "AC-4", "luật: than không mở đầu bằng dòng khoá", X, "!p.than.startsWith(`canh-bao-khoa: ${p.khoa}\\n`)", "!p.than.includes(`canh-bao-khoa: ${p.khoa}`)", P4],
   ["4q", "AC-4", "gói lệch khuôn → thoát 1, 0 lời gọi gh", X, "    console.error(`canh-bao-xu-ly: gói tin lệch khuôn — ${e.message}`);", "    spawnSync(\"gh\", [\"lech\"]);\n    console.error(`canh-bao-xu-ly: gói tin lệch khuôn — ${e.message}`);", P4],
   ["4s", "AC-4", "khoá hợp lệ l5b-db, facts-cu, model-hong qua được bộ đọc workflow", X, "s03|l5b-db|facts-cu|model-hong|", "s03|", P4],
+  ["4t", "AC-4", "tra issue MỞ (--state open)", X, "\"--state\", \"open\"", "\"--state\", \"all\"", P4],
+  ["4u", "AC-4", "đúng lời gọi gh từng ô (không lời gọi thừa)", X, "  const so = timIssue(gh, goi.khoa);", "  gh([\"label\", \"create\", NHAN, \"--force\"]);\n  const so = timIssue(gh, goi.khoa);", P4],
+  ["4v", "AC-4", "luật than: dòng khoá phải ở ĐẦU thân", X, "!p.than.startsWith(`canh-bao-khoa: ${p.khoa}\\n`)", "!p.than.includes(`canh-bao-khoa: ${p.khoa}\\n`)", P4],
+  ["4w", "AC-4", "luật khoá: neo đầu khuôn", X, "const RE_KHOA = /^(?:", "const RE_KHOA = /(?:", P4],
+  ["4F", "AC-4", "luật khoá: neo cuối khuôn", X, "|khoa-luot-hong)$/;", "|khoa-luot-hong)/;", P4],
+  ["4x", "AC-4", "luật khoá: auth-fail-S đúng hai chữ số", X, "auth-fail-S\\d{2}", "auth-fail-S\\d+", P4],
+  ["4y", "AC-4", "luật khoá: job-fail chữ thường", X, "job-fail:[a-z0-9-]+", "job-fail:[A-Za-z0-9-]+", P4],
+  ["4z", "AC-4", "luật v: đúng số 1 (không ép kiểu)", X, "p.v !== PHIEN_BAN", "p.v != PHIEN_BAN", P4],
+  ["4A", "AC-4", "luật nguồn: Sdd đúng hai chữ số", X, "/^S\\d{2}$/.test(p.nguon)", "/^S\\d+$/.test(p.nguon)", P4],
+  ["4B", "AC-4", "luật nguồn: thiếu khoá nguon bị từ chối", X, "p.nguon !== null &&", "p.nguon != null &&", P4],
+  ["4C", "AC-4", "đường vào thật đọc loại ở action của sự kiện", X, "su.action ?? su.event_type", "su.event_type", P4],
+  ["4D", "AC-4", "đường vào thật gọi xuLy với gh của kho", X, "xuLy(goi, { gh: ghThat(process.env.GITHUB_REPOSITORY) })", "\"bỏ\"", P4],
+  ["4E", "AC-4", "một issue mỗi khoá: khớp nguyên khoá, không tiền tố", X, "    if (m && m[1] === khoa) return it.number;", "    if (m && m[1].startsWith(khoa)) return it.number;", P4],
   ["4r", "AC-4", "docGoiTin VH1 và bộ đọc workflow cùng kết quả", X, "  return { khoa: p.khoa, trang_thai: p.trang_thai,", "  return { khoa: p.khoa.toUpperCase(), trang_thai: p.trang_thai,", P4],
   ["5a", "AC-5", "chỉ kích bởi repository_dispatch", W, "on:\n  repository_dispatch:", "on:\n  workflow_dispatch:\n  repository_dispatch:", P5],
   ["5b", "AC-5", "loại canh-bao", W, "    types: [canh-bao]", "    types: [canh-bao, khac]", P5],
@@ -103,6 +121,7 @@ const CAY = [
   ["6d", "AC-6", "đúng 1 issue (không mở trùng)", X, "    if (m && m[1] === khoa) return it.number;", "", P6],
   ["6e", "AC-6", "issue đóng sau hai lượt hồi", X, "      gh([\"issue\", \"close\", String(so)]);", "", P6],
   ["6f", "AC-6", "sau go sổ launchctl giả không còn nhãn", C, "    boChay(\"launchctl\", [\"bootout\", muc, plist]); // chưa nạp thì bootout lỗi — xét", "    // gỡ bootout — xét", P6],
+  ["6g", "AC-6", "in nhịp đọc từ plist và số phút đo (đầu ra E6)", "scripts/canh-bao-day/cai.test.mjs", "    console.log(`StartInterval=${kq.nhip} phut=${kq.phut}`);\n", "", P6, "^StartInterval=300 phut=\\d+$"],
 ];
 
 /** Bản chép tạm: mã + test của hàng chép thật; node_modules và migration trỏ symlink. */
@@ -125,7 +144,7 @@ function chay(m, mau) {
   });
   const dau = (r.stdout.match(/^\s*✖ (.+?) \(\d/m) ?? [])[1] ?? "";
   const pass = Number((r.stdout.match(/^ℹ pass (\d+)/m) ?? [])[1] ?? 0);
-  return { ma: r.status, dau, pass };
+  return { ma: r.status, dau, pass, out: r.stdout };
 }
 
 const dong = [];
@@ -133,7 +152,8 @@ let hong = 0;
 const goc = banChep();
 for (const mau of [P1, P2, P3, P4, P5, P6]) {
   const r = chay(goc, mau);
-  if (r.ma !== 0 || r.pass === 0) {
+  const thieuIn = mau === P6 && !new RegExp(IN6, "m").test(r.out);
+  if (r.ma !== 0 || r.pass === 0 || thieuIn) {
     hong++;
     dong.push(`BẢN GỐC ĐỎ hoặc rỗng ở «${mau.trim()}»: mã ${r.ma}, ${r.pass} ca đạt — ${r.dau}`);
   }
@@ -141,7 +161,7 @@ for (const mau of [P1, P2, P3, P4, P5, P6]) {
 rmSync(goc, { recursive: true, force: true });
 
 const bang = ["| Mã | AC | Vế | Cấy (tệp) | Ca đỏ khi cấy | Kết quả |", "|---|---|---|---|---|---|"];
-for (const [ma, ac, ve, tep, tim, thay, mau] of CAY) {
+for (const [ma, ac, ve, tep, tim, thay, mau, canIn] of CAY) {
   if (CHI && ma !== CHI) continue;
   const m = banChep();
   const f = path.join(m, tep);
@@ -153,7 +173,10 @@ for (const [ma, ac, ve, tep, tim, thay, mau] of CAY) {
   } else {
     writeFileSync(f, van.replace(tim, thay));
     const r = chay(m, mau);
-    kq = r.ma !== 0 ? { nhan: "đỏ (bắt được)", xau: false, dau: r.dau } : { nhan: "XANH (vế chưa có phép đo phân biệt)", xau: true, dau: "" };
+    const mat = canIn && !new RegExp(canIn, "m").test(r.out);
+    kq = r.ma !== 0 ? { nhan: "đỏ (bắt được)", xau: false, dau: r.dau }
+      : mat ? { nhan: "đỏ (bắt được)", xau: false, dau: `đầu ra E6 thiếu dòng /${canIn}/` }
+      : { nhan: "XANH (vế chưa có phép đo phân biệt)", xau: true, dau: "" };
   }
   if (kq.xau) hong++;
   bang.push(`| ${ma} | ${ac} | ${ve} | \`${path.basename(tep)}\` | ${kq.dau.replace(/\|/g, "\\|")} | ${kq.nhan} |`);

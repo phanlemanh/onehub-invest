@@ -128,6 +128,12 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     assert.equal(cai.duongToken("/H"), "/H/.config/onehub/canh-bao-day.token");
   });
 
+  test("VH1b-AC-2 tệp trạng thái go xoá là tệp bộ đẩy VH1 ghi: <ROOT>/state/canh-bao-day.json", () => {
+    assert.equal(cai.duongTrangThai("/R"), "/R/state/canh-bao-day.json");
+    const day = readFileSync(path.join(HERE, "../canh-bao-day.mjs"), "utf8");
+    assert.ok(day.includes('path.join(goc, "state/canh-bao-day.json")'), "bộ đẩy VH1 đổi đường trạng thái mặc định");
+  });
+
   const CHUOI_CAI = (mt) => {
     const p = cai.duongPlist(mt.home);
     return [
@@ -204,6 +210,7 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
   const TU_CHOI = [
     ["worktree", () => ({ mt: { ...moiTruong(), root: path.join(tam("wt"), ".claude/worktrees/x") }, bc: boChayGia() }), "worktree"],
     ["nhánh", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/x" }) }), "nhánh"],
+    ["nhánh chứa chữ main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/main-x" }) }), "nhánh"],
     ["token vắng", () => ({ mt: moiTruong({ token: null }), bc: boChayGia() }), "token vắng"],
     ["quyền token", () => ({ mt: moiTruong({ quyen: 0o644 }), bc: boChayGia() }), "quyền token"],
     ["quyền token 0400", () => ({ mt: moiTruong({ quyen: 0o400 }), bc: boChayGia() }), "quyền token"],
@@ -368,6 +375,12 @@ function goiTin(sua = {}, goc = {}) {
   };
 }
 
+/** Lọc theo `--state` như gh thật: vắng → open; all → mọi issue. */
+const locState = (args) => {
+  const st = args.includes("--state") ? args[args.indexOf("--state") + 1] : "open";
+  return (i) => st === "all" || i.state === st;
+};
+
 /** `gh` giả giữ danh sách issue và sổ lời gọi; chỉ hiểu đúng các lệnh bộ xử lý được phép dùng. */
 function ghGia(issues = []) {
   const so = [];
@@ -378,7 +391,7 @@ function ghGia(issues = []) {
     const co = (k) => args[args.indexOf(k) + 1];
     if (a === "label" && b === "create") return "";
     if (a === "issue" && b === "list") {
-      return JSON.stringify(issues.filter((i) => i.state === "open").map(({ number, body }) => ({ number, body })));
+      return JSON.stringify(issues.filter(locState(args)).map(({ number, body }) => ({ number, body })));
     }
     if (a === "issue" && b === "create") {
       const it = { number: ++soMoi, title: co("--title"), body: co("--body"), state: "open", comments: [] };
@@ -394,7 +407,9 @@ function ghGia(issues = []) {
 }
 
 const issueCo = (khoa = "s03") => ({ number: 7, title: "S03 đứng", body: `canh-bao-khoa: ${khoa}\ncũ`, state: "open", comments: [] });
-const loai = (so) => so.map((a) => `${a[0]} ${a[1]}`).filter((l) => l !== "issue list" && l !== "label create");
+const loai = (so) => so.map((a) => `${a[0]} ${a[1]}`);
+const L = "issue list";
+const TAO = [L, "label create", "issue create"];
 
 /** Mười luật lệch khuôn (hợp đồng AC-4), mỗi luật một gói tin. */
 const LECH = [
@@ -407,7 +422,18 @@ const LECH = [
   ["nguồn khác null và khác Sdd", goiTin({ nguon: "chotot" })],
   ["tieu_de không phải chuỗi", goiTin({ tieu_de: 5 })],
   ["than không phải chuỗi", goiTin({ than: null })],
-  ["than không mở đầu bằng dòng khoá", goiTin({ than: "nội dung\ncanh-bao-khoa: s03" })],
+  ["than không mở đầu bằng dòng khoá", goiTin({ than: "nội dung\ncanh-bao-khoa: s03\nthêm" })],
+];
+/** Mẫu biên của các luật (không thêm luật): mỗi mẫu hai bộ đọc phải cùng từ chối, đường vào thật thoát 1. */
+const goiThieuNguon = () => { const g = goiTin(); delete g.client_payload.nguon; return g; };
+const BIEN = [
+  ["khoá có đầu lạ (neo đầu)", goiTin({ khoa: "xs03" })],
+  ["khoá có đuôi lạ (neo cuối)", goiTin({ khoa: "s03;y" })],
+  ["khoá auth-fail ba chữ số", goiTin({ khoa: "auth-fail-S123" })],
+  ["khoá job-fail chữ hoa", goiTin({ khoa: "job-fail:ABC" })],
+  ["v là chuỗi \"1\"", goiTin({ v: "1" })],
+  ["nguồn ba chữ số", goiTin({ nguon: "S123" })],
+  ["thiếu khoá nguon", goiThieuNguon()],
 ];
 const HOP_LE = [
   goiTin(),
@@ -427,18 +453,19 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
   describe("VH1b-AC-4 việc × issue", () => {
     // Bảng thiết kế (viết trước): có issue mở → bình luận (dong: + đóng); không có → mo/nhac tạo, dong không làm gì.
     const BANG = [
-      ["mo", true, ["issue comment"]],
-      ["mo", false, ["issue create"]],
-      ["nhac", true, ["issue comment"]],
-      ["nhac", false, ["issue create"]],
-      ["dong", true, ["issue comment", "issue close"]],
-      ["dong", false, []],
+      ["mo", true, [L, "issue comment"]],
+      ["mo", false, TAO],
+      ["nhac", true, [L, "issue comment"]],
+      ["nhac", false, TAO],
+      ["dong", true, [L, "issue comment", "issue close"]],
+      ["dong", false, [L]],
     ];
     for (const [viec, co, mong] of BANG) {
-      test(`${viec} × ${co ? "có" : "không có"} issue mở → ${mong.join(" + ") || "không làm gì"}`, () => {
+      test(`${viec} × ${co ? "có" : "không có"} issue mở → ${mong.slice(1).join(" + ") || "không làm gì"}`, () => {
         const g = ghGia(co ? [issueCo()] : []);
         xl.xuLy(xl.docGoiTinWf(goiTin({ viec })), { gh: g.gh });
         assert.deepEqual(loai(g.so), mong);
+        assert.deepEqual(g.so[0], ["issue", "list", "--label", "canh-bao", "--state", "open", "--limit", "200", "--json", "number,body"], "tra issue MỞ nhãn canh-bao");
         if (mong.includes("issue create")) {
           assert.ok(g.so.some((a) => a[0] === "label" && a[1] === "create" && a.includes("--force")), "tạo nhãn trước khi tạo issue");
           const tao = g.so.find((a) => a[1] === "create" && a[0] === "issue");
@@ -451,7 +478,13 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
     test("issue mở của khoá KHÁC không được dùng: mo tạo issue mới", () => {
       const g = ghGia([issueCo("l5b-db")]);
       xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
-      assert.deepEqual(loai(g.so), ["issue create"]);
+      assert.deepEqual(loai(g.so), TAO);
+    });
+
+    test("issue mở của khoá có tiền tố chung không được dùng: job-fail:s03 không nhận issue job-fail:s03-nap", () => {
+      const g = ghGia([issueCo("job-fail:s03-nap")]);
+      xl.xuLy(xl.docGoiTinWf(goiTin({ khoa: "job-fail:s03" })), { gh: g.gh });
+      assert.deepEqual(loai(g.so), TAO);
     });
 
     test("VH1b-AC-4 hai gói mo cùng khoá → 1 issue", () => {
@@ -459,13 +492,14 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
       xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
       assert.equal(g.issues.filter((i) => i.state === "open").length, 1, "1 issue");
-      assert.deepEqual(loai(g.so), ["issue create", "issue comment"]);
+      assert.deepEqual(loai(g.so), [...TAO, L, "issue comment"]);
     });
 
     test("nhac khi issue đã đóng tay → tạo issue mới", () => {
       const g = ghGia([{ ...issueCo(), state: "closed" }]);
       xl.xuLy(xl.docGoiTinWf(goiTin({ viec: "nhac" })), { gh: g.gh });
-      assert.deepEqual(loai(g.so), ["issue create"]);
+      assert.deepEqual(loai(g.so), TAO);
+      assert.equal(g.issues[0].comments.length, 0, "không bình luận vào issue đã đóng");
     });
 
     test("chiều đỏ VH1b-AC-4: bản chép bỏ tra issue mở thì ca hai gói gọi «1 issue»", () => {
@@ -476,7 +510,7 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       const r = spawnSync(process.execPath, ["--input-type=module", "-e", `
         const xl = await import(${JSON.stringify(pathToFileURL(tep).href)});
         const issues = []; let n = 0;
-        const gh = (a) => { if (a[1] === "list") return JSON.stringify(issues.filter(i => i.state === "open"));
+        const gh = (a) => { if (a[1] === "list") { const st = a.includes("--state") ? a[a.indexOf("--state") + 1] : "open"; return JSON.stringify(issues.filter(i => st === "all" || i.state === st)); }
           if (a[0] === "issue" && a[1] === "create") { issues.push({ number: ++n, body: a[a.indexOf("--body") + 1], state: "open" }); } return ""; };
         const g = ${JSON.stringify(goiTin())};
         xl.xuLy(xl.docGoiTinWf(g), { gh }); xl.xuLy(xl.docGoiTinWf(g), { gh });
@@ -505,6 +539,36 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       });
     }
 
+    /** Chạy cai-xu-ly.mjs như workflow: sự kiện repository_dispatch thật mang loại ở `action`; gh giả ghi sổ. */
+    const chayDuongVao = (suKien) => {
+      const dir = tam("xl-vao");
+      const ev = path.join(dir, "event.json");
+      const ghSo = path.join(dir, "gh-so.txt");
+      writeFileSync(ev, JSON.stringify(suKien));
+      writeFileSync(path.join(dir, "gh"), `#!/bin/sh\nr=""; p=""; for a in "$@"; do [ "$p" = "-R" ] && r="$a"; p="$a"; done\necho "$1 $2 -R $r" >> ${JSON.stringify(ghSo)}\ncase "$1 $2" in\n  "issue list") echo "[]" ;;\n  "issue create") echo "https://github.com/x/y/issues/1" ;;\nesac\n`);
+      chmodSync(path.join(dir, "gh"), 0o755);
+      const r = spawnSync(process.execPath, [XU_LY], {
+        encoding: "utf8",
+        env: { PATH: `${dir}:/usr/bin:/bin`, GITHUB_EVENT_PATH: ev, GITHUB_REPOSITORY: "x/y", GITHUB_EVENT_NAME: "repository_dispatch" },
+      });
+      return { ...r, so: existsSync(ghSo) ? readFileSync(ghSo, "utf8").trim().split("\n") : [] };
+    };
+
+    test("VH1b-AC-4 đường vào thật: sự kiện repository_dispatch hợp lệ (loại ở action) → tạo issue ở đúng kho", () => {
+      const r = chayDuongVao({ action: "canh-bao", client_payload: goiTin().client_payload });
+      assert.equal(r.status, 0, r.stderr);
+      assert.deepEqual(r.so.map((l) => l.split(" ").slice(0, 2).join(" ")), TAO);
+      assert.ok(r.so.every((l) => l.endsWith("-R x/y")), r.so.join(" | "));
+    });
+
+    for (const [ten, g] of BIEN) {
+      test(`VH1b-AC-4 biên luật: ${ten} → đường vào thoát 1, 0 lời gọi gh`, () => {
+        const r = chayDuongVao({ action: g.event_type, client_payload: g.client_payload });
+        assert.equal(r.status, 1, r.stderr);
+        assert.deepEqual(r.so, []);
+      });
+    }
+
     test("VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca", () => {
       const ket = (f, g) => {
         try {
@@ -518,7 +582,8 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
         assert.ok(!String(ket(docGoiTin, g)).startsWith("ném"), JSON.stringify(g.client_payload));
         assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g));
       }
-      for (const [ten, g] of LECH) assert.match(String(ket(docGoiTin, g)), /^ném: goi-tin: /, ten);
+      for (const [ten, g] of [...LECH, ...BIEN]) assert.match(String(ket(docGoiTin, g)), /^ném: goi-tin: /, ten);
+      for (const [ten, g] of BIEN) assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g), ten);
     });
   });
 });
@@ -621,16 +686,17 @@ const a = process.argv.slice(2);
 appendFileSync(path.join(D, "gh.log"), a.slice(0, 2).join(" ") + "\\n");
 let stdin = "";
 try { stdin = readFileSync(0, "utf8"); } catch {}
-const ds = (issues) => JSON.stringify(issues.filter((i) => i.state === "open").map(({ number, body }) => ({ number, body })));
+const locState = (args) => { const st = args.includes("--state") ? args[args.indexOf("--state") + 1] : "open"; return (i) => st === "all" || i.state === st; };
+const ds = (issues, args) => JSON.stringify(issues.filter(locState(args)).map(({ number, body }) => ({ number, body })));
 if (a[0] === "repo" && a[1] === "view") { console.log("true"); process.exit(0); }
-if (a[0] === "issue" && a[1] === "list") { process.stdout.write(ds(doc())); process.exit(0); }
+if (a[0] === "issue" && a[1] === "list") { process.stdout.write(ds(doc(), a)); process.exit(0); }
 if (a[0] === "api" && /dispatches$/.test(a[1])) {
   const xl = await import(pathToFileURL(path.join(process.env.E2E_GOC, "scripts/canh-bao-day/cai-xu-ly.mjs")).href);
   const issues = doc();
   const co = (args, k) => args[args.indexOf(k) + 1];
   const gh = (args) => {
     if (args[0] === "label") return "";
-    if (args[1] === "list") return ds(issues);
+    if (args[1] === "list") return ds(issues, args);
     if (args[1] === "create") { issues.push({ number: issues.length + 1, body: co(args, "--body"), state: "open", luc: process.env.E2E_GIO }); return "u\\n"; }
     const it = issues.find((i) => String(i.number) === args[2]);
     if (args[1] === "comment") return "";
