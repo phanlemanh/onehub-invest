@@ -8,6 +8,7 @@ verified_by: phiên chấm M5 (M5.MSA), chạy tuần tự trên M5 bằng bộ 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: f38971d3777be191b216d66e3c5e5b8689db7a76
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: ms6-ac1-ung-vien
