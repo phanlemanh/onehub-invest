@@ -3,7 +3,7 @@
 // thật, không gọi GitHub, không chạm Zalo/OpenClaw. Ca «VH1b-AC-n» ↔ evals.yaml E1–E6 (config:executors.test.vh1b_*).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -124,6 +124,10 @@ describe("VH1b-AC-1 plist", { skip: !coPlutil && "không có /usr/bin/plutil (ch
 });
 
 describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
+  test("VH1b-AC-2 tệp token ở chỗ đã chốt: ~/.config/onehub/canh-bao-day.token", () => {
+    assert.equal(cai.duongToken("/H"), "/H/.config/onehub/canh-bao-day.token");
+  });
+
   const CHUOI_CAI = (mt) => {
     const p = cai.duongPlist(mt.home);
     return [
@@ -202,6 +206,8 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     ["nhánh", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/x" }) }), "nhánh"],
     ["token vắng", () => ({ mt: moiTruong({ token: null }), bc: boChayGia() }), "token vắng"],
     ["quyền token", () => ({ mt: moiTruong({ quyen: 0o644 }), bc: boChayGia() }), "quyền token"],
+    ["quyền token 0400", () => ({ mt: moiTruong({ quyen: 0o400 }), bc: boChayGia() }), "quyền token"],
+    ["quyền token 0700", () => ({ mt: moiTruong({ quyen: 0o700 }), bc: boChayGia() }), "quyền token"],
   ];
   for (const [ten, dung, chu] of TU_CHOI) {
     test(`VH1b-AC-2 từ chối «${ten}»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist`, () => {
@@ -267,10 +273,15 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(vang.ma, 5);
     assert.equal(vang.con, null);
     assert.match(vang.out, /token vắng/);
-    const long = chayBocThat(root, { quyen: 0o644 });
-    assert.equal(long.ma, 5);
-    assert.equal(long.con, null);
-    assert.match(long.out, /quyền token/);
+    const dongBoc = (out) => out.split("\n").filter((l) => l.includes("canh-bao-boc:"));
+    assert.equal(dongBoc(vang.out).length, 1, `token vắng: đúng một dòng log — ${vang.out}`);
+    for (const quyen of [0o644, 0o640, 0o400, 0o700]) {
+      const long = chayBocThat(root, { quyen });
+      assert.equal(long.ma, 5, `quyền ${quyen.toString(8)}`);
+      assert.equal(long.con, null, `quyền ${quyen.toString(8)}: con đã chạy`);
+      assert.match(long.out, /quyền token/);
+      assert.equal(dongBoc(long.out).length, 1, `quyền ${quyen.toString(8)}: đúng một dòng log — ${long.out}`);
+    }
     // Chủ khác: không chown được trong test → tiêm stat của bọc.
     const { chayBoc } = await import(pathToFileURL(BOC).href);
     const home = tam("chu");
@@ -289,6 +300,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(ma, 5);
     assert.ok(!existsSync(path.join(home, "ra.json")), "con đã chạy");
     assert.match(log.join("\n"), /chủ tệp token/);
+    assert.equal(log.length, 1, `chủ khác: đúng một dòng log — ${log.join(" | ")}`);
     // Tệp token là thư mục quyền 600: đọc lỗi EISDIR → thoát 5 một dòng log, không ném, con không chạy.
     const thuMuc = path.join(home, "la-thu-muc");
     mkdirSync(thuMuc);
@@ -305,6 +317,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(ma2, 5);
     assert.ok(!existsSync(path.join(home, "ra2.json")), "con đã chạy");
     assert.match(log2.join("\n"), /đọc tệp token lỗi EISDIR/);
+    assert.equal(log2.length, 1, `EISDIR: đúng một dòng log — ${log2.join(" | ")}`);
   });
 
   test("VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca", () => {
@@ -403,6 +416,9 @@ const HOP_LE = [
   goiTin({ khoa: "auth-fail-S06", nguon: "S06" }),
   goiTin({ khoa: "job-fail:s03-nap", trang_thai: "do" }),
   goiTin({ khoa: "khoa-luot-hong", viec: "nhac" }),
+  goiTin({ khoa: "l5b-db" }),
+  goiTin({ khoa: "facts-cu", viec: "nhac" }),
+  goiTin({ khoa: "model-hong", viec: "dong", trang_thai: "hoi" }),
 ];
 
 describe("VH1b-AC-4 bộ xử lý workflow", async () => {
@@ -529,8 +545,11 @@ function soatWorkflow(van) {
   if (quyen.issues !== "write" || quyen.contents !== "read") loi.push("quyền thiếu issues: write / contents: read");
   for (const [ten, job] of Object.entries(wf.jobs ?? {})) if (job.permissions) loi.push(`job ${ten} tự khai permissions`);
   const conc = typeof wf.concurrency === "string" ? wf.concurrency : wf.concurrency?.group;
-  if (!/github\.event\.client_payload\.khoa/.test(conc ?? "")) loi.push(`concurrency: ${conc}`);
-  for (const m of van.matchAll(/secrets\.([A-Za-z0-9_]+)/g)) if (m[1] !== "GITHUB_TOKEN") loi.push(`secrets.${m[1]}`);
+  if (conc !== "canh-bao-${{ github.event.client_payload.khoa }}") loi.push(`concurrency: ${conc}`);
+  if (wf.concurrency?.["cancel-in-progress"] !== false) loi.push("concurrency: cancel-in-progress phải là false");
+  const moiSecret = van.match(/\bsecrets\b/g)?.length ?? 0;
+  const secretDung = van.match(/\bsecrets\.GITHUB_TOKEN\b/g)?.length ?? 0;
+  if (moiSecret !== secretDung) loi.push(`secrets ngoài GITHUB_TOKEN: ${moiSecret - secretDung} chỗ`);
   if (/pull_request_target|workflow_dispatch/.test(van)) loi.push("kích ngoài repository_dispatch");
   return loi;
 }
@@ -565,6 +584,22 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
     assert.equal(bam(wfDich), bam(WF));
     assert.equal(bam(xlDich), bam(XU_LY));
     assert.equal(so.filter((s) => s[0] === "git").length, 0, "không gọi git");
+    const moiTep = readdirSync(dich, { recursive: true }).filter((f) => statSync(path.join(dich, f)).isFile()).sort();
+    assert.deepEqual(moiTep, [".github/canh-bao/xu-ly.mjs", ".github/workflows/canh-bao.yml"], "đúng hai tệp ở đích");
+  });
+
+  test("VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ)", () => {
+    const dich = tam("xuat2");
+    const bin = tam("gitgia");
+    const so = path.join(bin, "so.txt");
+    writeFileSync(path.join(bin, "git"), `#!/bin/sh\necho "$@" >> "${so}"\n`);
+    chmodSync(path.join(bin, "git"), 0o755);
+    const r = spawnSync(process.execPath, [CAI, "xuat-workflow", "--dich", dich], {
+      encoding: "utf8",
+      env: { PATH: `${bin}:${process.env.PATH}`, HOME: tam("xuathome") },
+    });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+    assert.ok(!existsSync(so), `đã gọi git: ${existsSync(so) ? readFileSync(so, "utf8") : ""}`);
   });
 
   test("xuat-workflow thiếu --dich → thoát 2", () => {
