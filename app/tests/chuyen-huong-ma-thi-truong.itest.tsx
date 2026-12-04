@@ -640,6 +640,15 @@ if (PHAN === "api") {
     for (const o of O_API) {
       const r = R[o.r]
       const app = await appTu(abs(r.tep), r.ten, r.goc)
+      // HT44: insights đã gỡ (410, không truy vấn) nên không so với gốc hàng (gốc còn trả 200) và không vào ca đếm/luôn-tra;
+      // đo đúng hợp đồng hôm nay: mã không đích → 410, 0 truy vấn.
+      if (o.go) {
+        const kK = await goi(app, o.url(KD))
+        assert.equal(kK.status, 410, `${o.ten} mã không đích: HTTP ${kK.status}`)
+        assert.equal(await dem(app, o.url(KD)), 0, `${o.ten}: đường đã gỡ không được truy vấn`)
+        soO++
+        continue
+      }
       gocCua[o.r] ??= await appTu(chep(r.tep, `goc-${o.r}`, banGocHang(r)), r.tenGoc ?? r.ten, r.goc)
       luonCua[o.r] ??= await appTu(chep(r.tep, `luon-tra-${o.r}`, doi(docTep(r.tep), '"../lib/ma-thi-truong.js"', `"../lib/${libLuon}.js"`)), r.ten, r.goc)
       const goc = gocCua[o.r]!
