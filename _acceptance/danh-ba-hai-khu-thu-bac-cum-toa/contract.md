@@ -78,4 +78,6 @@ Trục (một toà × một lượt đọc view):
 - Thứ tự gộp với hàng `noi-gan-doc-theo-mot-tin` (P3, T3; dựng bảng tính sẵn `offer_registry_link` đọc `offer_building` và
   `registry_buildings`, tức đọc `v_toa_nut_vung` mà DA59 thay): DA59 gộp trước, P3 đo lại số của mình sau khi DA59 vào main. Nếu P3
   vào main trước thì DA59 thêm bảng tính sẵn của P3 vào `ben-doc.txt` (E8 đỏ tới khi thêm) và E9 đo trên bảng ấy.
+  Khi ấy bảng `offer_registry_link` của P3 chỉ thấy 815 tin đổi nút sau lần làm tươi kế (cloud-sync ≤15′): E9 và lệnh kiểm sau áp
+  gọi `lam_tuoi_offer_registry_link()` rồi mới đếm; `registry_buildings` vẫn là view nên đổi ngay (P3 xác nhận 04/12).
 - Đường nền hạ tầng chưa chạy: chạm DB :5433, trên Mac mini chỉ chạy khi giữ s4. Chạy trên M5 trước S2.
