@@ -15,6 +15,7 @@ import { chonMauPhanTang, layMau, LAT_PHAN_TANG } from "../label-sample.mjs";
 import { moGiaoDichGiuKhoa, napPhatBieu } from "../lib/nap-045.mjs";
 import { loadStgPosts } from "../lib/test-posts.mjs";
 import { parsePost, runTransformZalo, tangLoai } from "../transform-zalo.mjs";
+import { chuDocS03 } from "../transform-zalo.mjs"; // PL46: bộ đếm SLT-DC-7 đọc cùng chữ NFKC với transform
 
 const PIPE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -284,7 +285,9 @@ function demNhomLech(nhom, chuCua) {
 // Trần ca theo thời gian đo (20/11, DB của lượt, sau khi bỏ câu rút bậc hai): máy yên ca 7/9 232 s, ca 10 24 s, cả tệp 278 s;
 // máy đang chạy lượt chấm song song ca 7/9 337 s, ca 10 52 s. Trần ≈ 1,4–2 lần số đo khi có tải. Hết trần thì withTx cắt phiên
 // của ca: khoá 33033 không bị giữ quá trần (hồ sơ slt-dc-cham-va-giu-khoa-33033).
-const TRAN_79 = 480_000;
+// 24/11, máy thu mới (chậm hơn máy cũ ~1,5 lần): chạy riêng tệp ca 7/9 426,6 s và 415,4 s, trong pipeline_a dưới tải vượt 480 s
+// → nới trần ca 7/9 lên 900 s (GS, sổ quyết định NK1 so-nguon-kho-khai-bao). Ca 10 và các ca trần 2 s/60 s giữ nguyên.
+const TRAN_79 = 900_000;
 const TRAN_10 = 120_000;
 
 describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {
@@ -322,6 +325,8 @@ describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {
 
       await t.test("SLT-DC-7 nhóm gộp không lẫn bài khác PN hay khác DT", async () => {
         const chuCua = new Map(posts.map((p) => [p.post_id, p.text]));
+        // PL46: transform gom theo chữ đọc NFKC — bộ đếm đọc lại PN/DT trên cùng chữ ấy, kẻo bài «𝟐𝐏𝐍» chung tin với «2PN» bị đếm lệch.
+        for (const [id, t] of chuCua) chuCua.set(id, chuDocS03(t));
         const { rows } = await c.query(
           `SELECT post_ids FROM sale_offers WHERE source = 'S03' AND cardinality(post_ids) >= 2`);
         const lech = demNhomLech(rows.map((r) => r.post_ids), chuCua);

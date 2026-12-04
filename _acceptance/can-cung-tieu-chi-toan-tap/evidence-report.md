@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2fe88a6dec1c52aa5cf36d59822758a35b977b37
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: can-cung-tieu-chi-toan-tap
@@ -224,3 +224,7 @@ none — mọi eval chạy một lần, deterministic, không có pass_rate hỗ
 
 Round 1: E6, E8 treo (probe doc.sh chọn tệp theo ca và chưa có trần thời gian); trả về cho implementation.
 Round 2: chạy lại E6, E8, E9, E11, E12 và sáu lệnh suite, tất cả xanh; E1, E2, E3, E4, E5, E7, E10, E13 giữ từ vòng 1.
+
+### Re-pin lần 1 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E10 · diff chạm vật đo ngoài làn máy: E10 — chưa chứng lại, đi vòng S4 delta

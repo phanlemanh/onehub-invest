@@ -1,0 +1,42 @@
+DA65 S4 vòng 2 trên M5 ＠6ef1132e8165601cb33fa10db0962670da269873 — pipeline_that chạy NGOÀI vòng (CHUNG điểm 16; nhánh đổi pipeline/noi-du-an-s08-luat.mjs, pipeline/lib/noi-du-an-s08-lop.mjs).
+Lệnh: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
+chay-that: bỏ qua (chỉ máy thu) — pipeline/scripts/ops-facts-so-tong-hop.test.mjs — ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái — chạy push-ops-facts thật trên log, ~/.oneinvest, cấu hình OpenClaw, launchctl có job thật của máy thu — máy phát triển không có và luật cấm chạy push-ops-facts thật ở đó
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+ℹ skipped 0
+__EXIT=0
+→ ĐẠT. Chấm trên M5: ON22-AC-10 không chạy (HT33).
+
+E3, E4 chạy lại trên mã nhánh (bản tóm tắt của kit cắt dòng số), bản chép oneinvest 28/11 08:58Z:
+== E3 mã nhánh
+dự án 185 · ngả đúc 150 (vào nút cũ 150, nút mới hứa 0) · nhóm có nút S08 146 (một nút 146, từ hai nút 0)
+PASS (A) ba bất biến: không đúc lại nhóm đã có nút, dự án nhóm một nút trỏ nút ấy, nút mới hứa = khoá nhóm chưa có nút
+PASS (B) đối chứng dương: cấy duc_lai_nhom_da_co → bộ đếm đếm 1
+PASS (B) đối chứng dương: cấy khong_tro_nut_nhom → bộ đếm đếm 1
+PASS (B) đối chứng dương: cấy nut_moi_lech → bộ đếm đếm 1
+PASS (C) đối chứng đỏ: bỏ bảng nhóm đã đúc thì dự án giả cùng khoá đúc nhóm mới
+PASS (C) phân biệt: luật hiện tại đưa dự án giả về nút cũ
+__EXIT=0
+== E4 mã nhánh
+bản chép oneinvest_suite_da65_50762: dự án 186 · nút S08 trước 146 · khoá nhóm chưa có nút 0 · sau áp 146 · sau áp lần hai 146 · dự án giả về nút cũ: có · áp lần hai khongDoi: true
+PASS áp sau cùng khoá nhóm không đúc nút thứ hai; số nút S08 chỉ tăng theo khoá nhóm thật sự mới; áp lần hai không đổi
+__EXIT=0
+
+Đối chứng chạy lại (không chỉ đọc evidence/thuoc-vong2-doi-chung.txt): worktree riêng, pipeline/lib/noi-du-an-s08-lop.mjs thay bằng bản origin/main, cùng probe:
+== E3 lib bản main
+dự án 185 · ngả đúc 150 (vào nút cũ 150, nút mới hứa 0) · nhóm có nút S08 146 (một nút 146, từ hai nút 0)
+PASS (A) ba bất biến: không đúc lại nhóm đã có nút, dự án nhóm một nút trỏ nút ấy, nút mới hứa = khoá nhóm chưa có nút
+PASS (B) đối chứng dương: cấy duc_lai_nhom_da_co → bộ đếm đếm 1
+PASS (B) đối chứng dương: cấy khong_tro_nut_nhom → bộ đếm đếm 1
+PASS (B) đối chứng dương: cấy nut_moi_lech → bộ đếm đếm 1
+PASS (C) đối chứng đỏ: bỏ bảng nhóm đã đúc thì dự án giả cùng khoá đúc nhóm mới
+FAIL (C) phân biệt: luật hiện tại ra duc (nhóm mới)
+__EXIT=1
+== E4 lib bản main
+bản chép oneinvest_suite_da65b_35773: dự án 186 · nút S08 trước 146 · khoá nhóm chưa có nút 1 · sau áp 147 · sau áp lần hai 147 · dự án giả về nút cũ: không · áp lần hai khongDoi: true
+FAIL thẻ: dự án giả ra duc (nhóm mới), cần nút cũ
+FAIL dòng nối của dự án giả không trỏ nút cũ
+__EXIT=1
+→ khớp bằng chứng P1: (C) phân biệt và E4 đỏ trên lib bản main. Ca «chỉ có tên _TT» của E4 cần DB cấy dbv — không chạy lại.

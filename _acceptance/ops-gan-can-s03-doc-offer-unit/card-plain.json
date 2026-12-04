@@ -1,0 +1,34 @@
+{
+  "feature_plain": "Trang Dòng chảy thôi ghi «Gắn căn» của S03 bằng 0: hiện số tin đã khớp tới một căn của danh bạ (28/11: 57), và thêm hai số mốc theo ngày «Khớp trục», «Gắn căn» cạnh «Khớp toà».",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đếm «Gắn căn» bằng các tin S03 đang rao đã khớp tới căn; tin chỉ tới trục hay toà, tin đã nghỉ và tin nguồn khác không tính — cả số tổng, nhánh trên sơ đồ lẫn chuỗi theo ngày."},
+    {"id": "AC-3", "p": "Sẽ không làm sập lượt làm tươi khi DB chưa có bảng gắn căn: ô «Gắn căn» về 0 và có một dòng cảnh báo."},
+    {"id": "AC-4", "p": "Sẽ chốt mỗi ngày thêm hai số mốc «Khớp trục» và «Gắn căn» cho S03."},
+    {"id": "AC-5", "p": "Sẽ hiện hai ô số mốc mới; ngày trước đó chưa có số thì ghi «Chưa có số hôm trước» hoặc «—», không bao giờ 0 hay NaN."},
+    {"id": "AC-6", "p": "Sẽ đo trên bản chép dữ liệu thật: «Gắn căn» 0 → 57 (7 ngày: 20), «Khớp trục» 550, «chờ định danh» 390 → 333."},
+    {"id": "AC-7", "p": "Sẽ chụp màn thật trang Dòng chảy để thấy nhánh «Gắn căn» và hai ô số mốc mới."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Sẽ KHÔNG đếm một tin đã gắn căn vào «chờ định danh», «Định vị» hay «Gom cụm» ở mức sâu nhất — mỗi tin chỉ ở một mức."},
+    {"id": "OOS-1", "p": "Chưa nối «Gom cụm» của S03: S03 chưa có bộ dựng căn."},
+    {"id": "OOS-2", "p": "Không thêm bậc «Khớp trục» vào sơ đồ luồng hay lưới (nếu anh chọn ở Hỏi-1 thì mở hàng riêng)."},
+    {"id": "OOS-3", "p": "Không ghi lại số mốc các ngày đã qua; hai đường mới bắt đầu từ ngày gộp."},
+    {"id": "OOS-4", "p": "Không đụng thang bậc B0–B5 hay trang khác; không ghi gì lên cloud."}
+  ],
+  "scope_plain": "Hàng này chỉ đổi cách đếm và thêm hai ô số mốc; không thêm tin nào vào kho.",
+  "coverage_plain": [
+    {"i": 0, "p": "Đủ bốn mức gắn của tin: tới căn, tới trục, dừng ở toà, chưa gắn — AC-1, AC-4."},
+    {"i": 1, "p": "Đủ ba loại tin: S03 đang rao, S03 đã nghỉ, S05 — AC-1."},
+    {"i": 2, "p": "Đủ các ô phụ thuộc: chờ định danh, mức sâu nhất Định vị và Gom cụm, chuỗi theo ngày — AC-2."},
+    {"i": 3, "p": "Đủ hai ca DB: có bảng gắn căn và chưa có — AC-3."},
+    {"i": 4, "p": "Đủ ba ca chuỗi số mốc: ngày cũ thiếu số, ngày đầu có số, ngày sau — AC-5."},
+    {"i": 5, "p": "Đủ các mặt: sơ đồ luồng, lưới, biểu đồ số mốc, trang cloud với bản tin cũ — AC-5, AC-7."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "«Khớp trục» đếm cộng dồn (550) hay chỉ tin dừng ở trục (493) là quyết định sản phẩm, máy đã tự quyết — nay đưa lên thành Hỏi-2."},
+    {"i": 1, "p": "Chuỗi theo ngày, mức Gom cụm và số 7 ngày chưa có phép đo — đã thêm."},
+    {"i": 2, "p": "Bảng gắn căn giả trong test chưa được so với bảng thật — đã thêm so khuôn và kiểm mỗi tin một dòng trên dữ liệu thật."},
+    {"i": 3, "p": "Trang cloud với bản tin cũ chưa có phép kiểm — đã thêm kiểm «—» thay vì NaN hay 0."},
+    {"i": 4, "p": "Ảnh chụp chấp nhận quá rộng — đã ghim đúng dòng «Chưa có số hôm trước»."}
+  ]
+}

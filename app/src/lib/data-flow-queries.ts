@@ -68,6 +68,10 @@ export type Branches = {
   inquiry?: number | null;
   /** Tin nhắn chỉ có ảnh chưa vào tin nào — tính là rơi. */
   imageUnmerged?: number | null;
+  /** GT8: bài rổ hàng (liệt kê nhiều căn) — không thành tin rao một căn, đếm riêng; vắng ở khối trước GT8. */
+  basket?: number | null;
+  /** GT8: bài bảng giá quảng cáo theo khoảng — không thành tin rao một căn, đếm riêng; vắng ở khối trước GT8. */
+  ad?: number | null;
 };
 
 export type SourceFlow = StageCounts & Levels & Branches & {
@@ -103,6 +107,10 @@ export type Milestone = {
   building_linked: number;
   project_ranked: number;
   building_ranked: number;
+  /** ON26: tin S03 khớp trục hoặc căn (offer_unit muc truc|can) — vắng ở dòng trước ON26. */
+  stack_linked?: number;
+  /** ON26: tin S03 gắn căn (offer_unit muc can) — vắng ở dòng trước ON26. */
+  unit_linked?: number;
 };
 
 export type ShortStay = { received: number; stored: number; withWard: number; latestAt: string | null };
@@ -139,7 +147,7 @@ const nOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v
 
 /** Ba khoá nhánh của một phần tử khối: khoá có mà không phải số → null; khoá VẮNG (600 chạy trần, khối đời trước) giữ
  * vắng — hình khối giống hệt trước DF6, trang coi vắng như chưa tách nhánh (hasBranches, toReadOf, readOf). */
-const BRANCH_KEYS = ["imageMerged", "inquiry", "imageUnmerged"] as const;
+export const BRANCH_KEYS = ["imageMerged", "inquiry", "imageUnmerged", "basket", "ad"] as const;
 const branchesOf = (x: Record<string, unknown>): Branches =>
   Object.fromEntries(BRANCH_KEYS.filter((k) => k in x).map((k) => [k, nOrNull(x[k])]));
 

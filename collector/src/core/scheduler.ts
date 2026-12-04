@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { TokenBucket } from "./ratelimit.js";
 import { Checkpoint } from "./checkpoint.js";
 import { SnapshotWriter } from "./storage.js";
@@ -51,7 +53,10 @@ export async function runCollector(opts: RunOptions): Promise<void> {
   // 2510-32: writer chiếm '.<id>.partial' ngay trong constructor (2510-8 v3)
   // nên phải tạo SAU hai chỗ dừng sớm — không thì mỗi lượt skip để lại một
   // thư mục '.partial' rỗng vĩnh viễn.
-  const writer = new SnapshotWriter(snapshotRoot, city.id, collector.id);
+  const writer = new SnapshotWriter(
+    snapshotRoot, city.id, collector.id,
+    collector.schemaVersion ? { schemaVersion: collector.schemaVersion } : undefined,
+  );
   log("start");
   try {
     const { items, coverage } = await collector.collect({
@@ -72,9 +77,22 @@ export async function runCollector(opts: RunOptions): Promise<void> {
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    // 0112-2 vòng 3: cờ SKIP_RONG (vd S07 bộ chạy tự ghi raw) → dọn '.partial',
+    // không finalize lỗi, không ném ra ngoài; mã thoát 5 của bộ chạy → exitCode 45.
+    if ((err as { SKIP_RONG?: boolean })?.SKIP_RONG === true) {
+      try { rmSync((writer as unknown as { partial: string }).partial, { recursive: true, force: true }); } catch { /* không có thì bỏ qua */ }
+      if ((err as { maThoat?: number }).maThoat === 5) process.exitCode = 45;
+      log(`skip: ${message} — raw do bộ chạy tự ghi`);
+      await checkpoint.save();
+      return;
+    }
+    // 1711-1(b): lượt ném lỗi toàn phần giữ '.partial' ẩn (manifest lỗi nằm
+    // trong đó) — không sinh thư mục tên thật 0 items trông như bản thu thật
+    // (29 thư mục bản thu của S02 khiến đếm bản thu không lộ ra lỗi).
     await writer.finalize(
       { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] },
       message,
+      { giuTam: true },
     );
     await checkpoint.save();
     log("FAILED:", message);
