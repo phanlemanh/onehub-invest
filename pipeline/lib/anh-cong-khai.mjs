@@ -85,9 +85,10 @@ export async function thuNho(buf) {
 }
 
 /** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi không rỗng (căn cứ của kết luận — luật 7); mọi khoá lạ, thiếu
- * khoá hay kiểu khác → sai khuôn. */
+ * khoá hay kiểu khác → sai khuôn. `null` làm `Object.keys` ném — `kiemCong` gọi hàm này trong `try`, nên ném cũng là sai
+ * khuôn; mảng rơi ở phép khoá (khoá "0") hay phép cờ (mảng rỗng). */
 function dungKhuon(t) {
-  return t !== null && typeof t === "object" && !Array.isArray(t)
+  return typeof t === "object"
     && Object.keys(t).every((k) => [KET_QUA.giay_to, KET_QUA.lo_nguon, "quote"].includes(k))
     && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && typeof t.quote === "string" && t.quote.trim() !== "";
 }
@@ -105,10 +106,11 @@ export async function kiemCong(webp, { goiModel, model, runId }) {
   let tra;
   try {
     tra = await goiModel({ model, cau_hoi: CAU_HOI_CONG, anh_webp_base64: webp.toString("base64") });
+    // Phép kiểm khuôn nằm trong try: bất kỳ giá trị lạ nào làm nó ném (null, đối tượng có getter ném) cũng thành loi_model.
+    if (!dungKhuon(tra)) return dong(KET_QUA.loi_model);
   } catch {
     return dong(KET_QUA.loi_model);
   }
-  if (!dungKhuon(tra)) return dong(KET_QUA.loi_model);
   if (tra.giay_to) return dong(KET_QUA.giay_to, tra);
   if (tra.lo_nguon) return dong(KET_QUA.lo_nguon, tra);
   return dong(KET_QUA.cong_khai, tra);

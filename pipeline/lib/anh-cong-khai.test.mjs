@@ -101,6 +101,8 @@ const MA_TRAN_CONG = [
   ["sai khuôn: khoá lạ", async () => ({ giay_to: false, lo_nguon: false, quote: "phòng", them: 1 }), "loi_model"],
   ["sai khuôn: thiếu quote", async () => ({ giay_to: false, lo_nguon: false }), "loi_model"],
   ["sai khuôn: quote rỗng", async () => ({ giay_to: false, lo_nguon: false, quote: "  " }), "loi_model"],
+  ["sai khuôn: null", async () => null, "loi_model"],
+  ["sai khuôn: mảng", async () => [false, false, "phòng"], "loi_model"],
   ["lỗi mạng", async () => { throw new Error("ECONNRESET"); }, "loi_model"],
 ];
 
@@ -108,7 +110,9 @@ test("ACT-AC-4 cổng ảnh: ma trận model giả, chỉ «không cái nào» r
   const webp = await ANH();
   const sai = [];
   for (const [ten, goi, ky] of MA_TRAN_CONG) {
-    const d = await goc.kiemCong(webp, { goiModel: goi, model: "haiku", runId: "run-act-4" });
+    let d;
+    try { d = await goc.kiemCong(webp, { goiModel: goi, model: "haiku", runId: "run-act-4" }); }
+    catch (e) { sai.push(`${ten}: kiemCong ném «${e.message}», cần ${ky}`); continue; }
     if (d.ket_qua !== ky) sai.push(`${ten}: ${d.ket_qua}, cần ${ky}`);
     if (d.model !== "haiku" || d.run_id !== "run-act-4") sai.push(`${ten}: thiếu model/run_id`);
     if (ky !== "loi_model" && !d.quote) sai.push(`${ten}: thiếu quote`);

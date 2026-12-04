@@ -487,9 +487,11 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     const ids = ["act-m1", "act-m2", "act-m3", "act-m4"];
     // Ô khác nguồn, khác loại tin: lý do loại khác nhau từng ô để cộng lẫn hai ô là lệch (chiều nguồn × kind của lệnh đo).
     await tin("act-s6", { nguon: "S06" }); await anh("act-s6", 0, await tepAnh("lo_nguon"));
+    // Tin S06 có ảnh qua cổng: dòng công khai của nó phải mang mã nguồn S06, không phải mã cố định.
+    await tin("act-s7", { nguon: "S06" }); await anh("act-s7", 0, await tepAnh("ok"));
     await tin("act-t1", { kind: "rent_lt" }); await anh("act-t1", 0, await tepAnh("giay_to"));
     await tin("act-t2", { kind: "rent_lt" }); await anh("act-t2", 0, await tepAnh("ok"));
-    const khac = ["act-s6", "act-t1", "act-t2"];
+    const khac = ["act-s6", "act-s7", "act-t1", "act-t2"];
     await dungAnhCongKhai(c, { goc: kho, nguon: ["S03", "S06"], dich, goiModel: fn, model: "haiku", runId: "act-r7", offerIds: [...ids, ...khac] });
     const dem = async (sql, p = []) => (await c.query(sql, p)).rows[0].n;
     // Toàn bảng: số tin đang chào khớp câu đếm độc lập.
@@ -515,6 +517,10 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     const tep = readdirSync(d);
     so("co_trung_binh_kb", ra.co_trung_binh_kb, tep.reduce((t, f) => t + statSync(join(d, f)).size, 0) / tep.length / 1024);
     so("ô có số", [tinCa, congKhai, s03.da_xet, ra.dong_public, tep.length].every((x) => x > 0) && s03.co_tep === 3, true);
+    // Mã nguồn của dòng công khai = nguồn của tin (S03 và S06 đều có dòng).
+    const nguonLech = (await c.query(`SELECT p.resource_record_key AS id, p.originating_system_name AS ma, o.source FROM media_public p JOIN sale_offers o ON o.offer_id = p.resource_record_key WHERE p.originating_system_name IS DISTINCT FROM o.source`)).rows;
+    so("dòng công khai mang mã nguồn khác nguồn tin", nguonLech.map((r) => `${r.id} ${r.ma}≠${r.source}`).join(","), "");
+    so("có dòng công khai S06", await dem(`SELECT count(*)::int n FROM media_public WHERE originating_system_name = 'S06'`), 1);
     // Mỗi ô nguồn × kind: tin, đã xét, công khai, lý do so câu đếm độc lập theo đúng ô; ô phải có mặt và có số.
     for (const [nguon, kind] of [["S03", "sale"], ["S06", "sale"], ["S03", "rent_lt"]]) {
       const r = ra.bang.find((x) => x.source === nguon && x.kind === kind), o_ = `${nguon}|${kind}`;

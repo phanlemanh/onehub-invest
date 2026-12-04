@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T34, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D50, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T35, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D51, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -26,6 +26,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-2 | lượt sau: ảnh đã kết luận vẫn tính vào ba lượt; «hết ba lượt» không đếm tin công khai ở ảnh thứ ba | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D43, D45 |
 | AC-5 | lượt sau: đi qua ảnh đã kết luận, đẩy lại đúng ảnh đẩy lỗi lượt một | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D44 |
 | AC-2 | tin S06 được xét như S03 (Given «tin S03, S06») | E7 (DB) | ACT-AC-7 | D38 |
+| AC-2 | dòng `media_public` mang mã nguồn của chính tin (tin S06 có ảnh qua cổng → `S06`) | E7 (DB) | ACT-AC-7 | D51 |
 | AC-2 | bỏ tin nghỉ (không xét) | E2 | ACT-AC-2 chọn ảnh | D9 |
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
 | AC-2 | tin không tệp đếm theo lý do (đếm theo tin) | E2 | ACT-AC-2 chọn ảnh | D25 |
@@ -45,6 +46,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-4 | chỉ «không cái nào» ra `cong_khai`; `giay_to` thắng khi cả hai | E4 | ACT-AC-4 cổng ảnh | T20 |
 | AC-4 | `lo_nguon` không công khai | E4 | ACT-AC-4 cổng ảnh | T5 |
 | AC-4 | sai khuôn → `loi_model` (ma trận: rỗng, thiếu cờ, cờ là chuỗi, khoá lạ, thiếu quote, quote rỗng) | E4 | ACT-AC-4 cổng ảnh | T21, T22, T23, T24 |
+| AC-4 | sai khuôn làm phép kiểm ném (model trả `null`) cũng ra `loi_model`, không ném khỏi cổng | E4 | ACT-AC-4 cổng ảnh (ô «sai khuôn: null») | T35 |
 | AC-4 | lỗi mạng → `loi_model` (đóng khi lỗi) | E4 | ACT-AC-4 cổng ảnh | T6 |
 | AC-4 | dòng `media_anh_kiem` có `model`, `run_id`, `quote` (gọi mới và dùng lại theo nội dung) | E5 (DB) | ACT-AC-5 năm ảnh | D26, D41 |
 | AC-4 | thân gửi chỉ ảnh thu nhỏ + câu cố định (phía pipeline) | E4 | ACT-AC-4 thân gửi | T7 |
