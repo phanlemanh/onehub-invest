@@ -5,7 +5,7 @@ slug: db-thu-khong-treo
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-04T01:56:54Z
 approved_by: Mạnh
@@ -56,3 +56,5 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
 - Hạn chế đã biết (GS phán 04/12, vòng 1): lỗi gốc là bước dựng lược đồ chặn vòng sự kiện, làm kết nối đỏ ETIMEDOUT. Hôm nay lỗi này
   không dựng lại được: M5 0/7 lần, Mac mini 0/3 lần, dù lúc dò từng được 8/8. Vì vậy ca đối chứng AC-1 tự cấy ETIMEDOUT vào một DB.
   Ca này chứng được hậu quả của kiểu cũ (kết nối mở muộn không ai đóng, tiến trình treo), không chứng được nguyên nhân gốc.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: ca đối chứng AC-4 gỡ cùng lúc hai dòng bảo vệ kết nối, nên nếu sau này ai xoá chỉ một dòng thì phép thử có thể vẫn xanh.

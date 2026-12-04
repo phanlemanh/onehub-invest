@@ -8,7 +8,7 @@ verified_by: M5.MSA (cham-tuan-tu.mjs)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5a18a3257eafb15da2fe186aeaaf7972b0b92f55
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: db-thu-khong-treo
