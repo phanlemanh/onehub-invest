@@ -218,7 +218,7 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     assert.ok(!existsSync(cai.duongTrangThai(mt.root)), "tệp trạng thái còn");
     assert.equal(bam(cai.duongLog(mt.root)), bamLog, "log bị đụng");
     assert.equal(bam(cai.duongToken(mt.home)), bamToken, "token bị đụng");
-    assert.equal(dong.filter((l) => l.includes("thu hồi")).length, 1, "đúng một dòng nhắc thu hồi");
+    assert.equal(dong.join("\n").split("\n").filter((l) => l.includes("thu hồi")).length, 1, "đúng một dòng nhắc thu hồi");
     assert.ok(!dong.join("\n").includes(SENTINEL));
   });
 
@@ -245,7 +245,7 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     assert.ok(!existsSync(cai.duongTrangThai(mt.root)), "tệp trạng thái còn");
     assert.deepEqual(bc.so.filter(([c]) => c === "launchctl").map(([, a]) => a[0]), ["bootout", "print"]);
     assert.equal(bc.nap.size, 0, "job còn nạp");
-    assert.equal(dong.filter((l) => /thu hồi token/.test(l)).length, 1, "đúng một dòng nhắc thu hồi");
+    assert.equal(dong.join("\n").split("\n").filter((l) => /thu hồi/.test(l)).length, 1, "đúng một dòng nhắc thu hồi");
   });
 
   // Bốn ca từ chối viết trước: tên ca · cách dựng · chữ phải có trong thông điệp.
@@ -326,7 +326,9 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(vang.ma, 5);
     assert.equal(vang.con, null);
     assert.match(vang.out, /token vắng/);
-    const dongBoc = (out) => out.split("\n").filter((l) => l.includes("canh-bao-boc:"));
+    // Đếm DÒNG THẬT (con không chạy nên mọi đầu ra là của bọc): một lời gọi log mang \n là hai dòng.
+    const dongBoc = (out) => out.trim().split("\n");
+    const soDong = (mang) => mang.join("\n").split("\n").length;
     assert.equal(dongBoc(vang.out).length, 1, `token vắng: đúng một dòng log — ${vang.out}`);
     for (const quyen of [0o644, 0o640, 0o400, 0o700]) {
       const long = chayBocThat(root, { quyen });
@@ -334,6 +336,7 @@ describe("VH1b-AC-3 bọc token", () => {
       assert.equal(long.con, null, `quyền ${quyen.toString(8)}: con đã chạy`);
       assert.match(long.out, /quyền token/);
       assert.equal(dongBoc(long.out).length, 1, `quyền ${quyen.toString(8)}: đúng một dòng log — ${long.out}`);
+      assert.ok(!long.out.includes(SENTINEL), `quyền ${quyen.toString(8)}: sentinel lọt`);
     }
     // Chủ khác: không chown được trong test → tiêm stat của bọc.
     const { chayBoc } = await import(pathToFileURL(BOC).href);
@@ -353,7 +356,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(ma, 5);
     assert.ok(!existsSync(path.join(home, "ra.json")), "con đã chạy");
     assert.match(log.join("\n"), /chủ tệp token/);
-    assert.equal(log.length, 1, `chủ khác: đúng một dòng log — ${log.join(" | ")}`);
+    assert.equal(soDong(log), 1, `chủ khác: đúng một dòng log — ${log.join(" | ")}`);
     assert.ok(!log.join("\n").includes(SENTINEL), "sentinel lọt vào log ca chủ khác");
     // Tệp token là thư mục quyền 600: đọc lỗi EISDIR → thoát 5 một dòng log, không ném, con không chạy.
     const thuMuc = path.join(home, "la-thu-muc");
@@ -371,7 +374,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(ma2, 5);
     assert.ok(!existsSync(path.join(home, "ra2.json")), "con đã chạy");
     assert.match(log2.join("\n"), /đọc tệp token lỗi EISDIR/);
-    assert.equal(log2.length, 1, `EISDIR: đúng một dòng log — ${log2.join(" | ")}`);
+    assert.equal(soDong(log2), 1, `EISDIR: đúng một dòng log — ${log2.join(" | ")}`);
     assert.ok(!log2.join("\n").includes(SENTINEL), "sentinel lọt vào log ca EISDIR");
     // Không chạy được tiến trình con (node vắng): một dòng lỗi + dòng lượt xong, mã 1, không lộ token.
     const log3 = [];
