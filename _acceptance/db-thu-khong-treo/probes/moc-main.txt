@@ -1,0 +1,8 @@
+pipeline/scripts/du-an-tren-tin-s03.test.mjs 22 0
+pipeline/scripts/hang-gia.test.mjs 8 0
+pipeline/scripts/phuong-khong-trai-du-an.test.mjs 11 0
+pipeline/scripts/phuong-tu-du-an.test.mjs 21 0
+pipeline/scripts/truong-du-an-tren-tin.test.mjs 7 0
+pipeline/scripts/danh-ba-s09.itest.mjs 8 0
+pipeline/scripts/danh-ba-vat-the.itest.mjs 17 0
+app/tests/hang-gia-doc.test.tsx 7 0
