@@ -8,14 +8,16 @@ export const chuaDaySo = (s) => DAY_SO.test(s);
 
 /**
  * Rút mọi phát biểu `street_raw` sống của S06 mang dãy số, lý do `chua-sdt`; dòng không xoá. Dùng trước khi phân xử.
+ * `subjects` (PL38, lượt nhỏ): chỉ rút trong các chủ thể này; vắng thì cả bảng, câu lệnh y nguyên.
+ * @param {{ subjects?: string[]|null }} [o]
  * @returns {Promise<string[]>} khoá chủ thể đã rút
  */
-export async function rutDuongCoSo(client) {
+export async function rutDuongCoSo(client, { subjects = null } = {}) {
   const { rows } = await client.query(
     `UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'chua-sdt'
-      WHERE retracted_at IS NULL AND field = 'street_raw' AND subject_key LIKE 'S06:%' AND value ~ $1
+      WHERE retracted_at IS NULL AND field = 'street_raw' AND subject_key LIKE 'S06:%' AND value ~ $1${subjects ? "\n        AND subject_key = ANY($2::text[])" : ""}
       RETURNING subject_key`,
-    [MAU_DAY_SO],
+    subjects ? [MAU_DAY_SO, subjects] : [MAU_DAY_SO],
   );
   return rows.map((r) => r.subject_key);
 }
