@@ -43,7 +43,7 @@ nap oneinvest_gt5_ct4 toanbo; DATABASE_URL="$(U oneinvest_gt5_ct4)" node $D chup
 node $H thanh-phan "$RA/l$LAT.json" "$RA/tb.json" || RC=1
 echo "  số tin nghỉ do lật offer_id giữa lát: $(cat "$RA"/treo*.txt 2>/dev/null | grep -o '[0-9]* nghỉ' | awk '{s+=$1} END {print s+0}')"
 echo "== chiều đỏ: khoá không tất định"
-python3 - "$F" <<'PY'
+python3 - "$F" <<'PY' || { echo "ĐỎ: không cấy được đột biến khoá không tất định (neo lệch)"; exit 2; }
 import sys; p=sys.argv[1]; t=open(p).read(); a="doGiong(x.chu, y.chu)"; assert a in t; open(p,"w").write(t.replace(a,"Math.random()",1))
 PY
 node $D nhan oneinvest_gt5_ct1 oneinvest_gt5_ct2 >/dev/null

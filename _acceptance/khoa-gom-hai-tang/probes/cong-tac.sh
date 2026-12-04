@@ -33,18 +33,18 @@ DATABASE_URL="$(U $BASE)" node $D cong-tac bat "dong cu"; DATABASE_URL="$(U $BAS
 chay $BASE "$ROOT/$F2"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s3.json"; node $D so-sanh "$RA/s1.json" "$RA/s3.json" bang || RC=1
 node $D nhan $BASE ${BASE}_a >/dev/null; node $D nhan $BASE ${BASE}_b >/dev/null; node $D nhan $BASE oneinvest_gt5_bat >/dev/null
 echo "== đột biến A: đọc dòng công tắc cũ nhất"
-python3 - "$F1" <<'PY'
+python3 - "$F1" <<'PY' || { echo "ĐỎ: không cấy được đột biến A (neo lệch)"; exit 2; }
 import sys; p=sys.argv[1]; t=open(p).read(); assert "ORDER BY id DESC LIMIT 1" in t; open(p,"w").write(t.replace("ORDER BY id DESC LIMIT 1","ORDER BY id ASC LIMIT 1"))
 PY
 chay ${BASE}_a "$ROOT/$F2"; cp "$B1" "$F1"; DATABASE_URL="$(U ${BASE}_a)" node $D chup "$RA/sa.json"
 if node $D so-sanh "$RA/s1.json" "$RA/sa.json" bang >"$RA/a.txt"; then cat "$RA/a.txt"; echo "ĐỎ: thước mù — đột biến đọc dòng cũ nhất không bị bắt"; RC=1
 else grep -E "ĐỎ" "$RA/a.txt" | sed 's/^ĐỎ/đạt (đột biến A bị bắt)/'; fi
 echo "== đột biến B: bộ tìm mã mới chạy cả khi tắt"
-python3 - "$F2" <<'PY'
+python3 - "$F2" <<'PY' || { echo "ĐỎ: không cấy được đột biến B (neo lệch)"; exit 2; }
 import sys; p=sys.argv[1]; t=open(p).read()
-a=': repostKey(pr, pr.post);'; assert a in t
-t=t.replace(a, ': repostKey({ ...pr, ma: [...new Set([...(pr.ma ?? []), ...maMoiDB(gatSo(pr.post.text ?? ""))])] }, pr.post);')
-t=t.replace('import { congTacGom } from "./lib/gom-tin.mjs";','import { congTacGom } from "./lib/gom-tin.mjs";\nimport { maMoi as maMoiDB } from "./lib/gom-tin-ma.mjs";')
+a=': repostKey(pr, chuKhoaGom ? '; i='import { congTacGom } from "./lib/gom-tin.mjs";'; assert t.count(a) == 1 and t.count(i) == 1
+t=t.replace(a, ': repostKey({ ...pr, ma: [...new Set([...(pr.ma ?? []), ...maMoiDB(gatSo(pr.post.text ?? ""))])] }, chuKhoaGom ? ')
+t=t.replace(i, i + '\nimport { maMoi as maMoiDB } from "./lib/gom-tin-ma.mjs";')
 open(p,"w").write(t)
 PY
 chay ${BASE}_b "$ROOT/$F2"; cp "$B2" "$F2"; DATABASE_URL="$(U ${BASE}_b)" node $D chup "$RA/sb.json"
