@@ -66,14 +66,18 @@ Tệp có chốt đầu: DB chưa có 138 thì dừng với «160: cần áp 138
 
 ## 3. Số chạy thử (bản chép DB máy thu ở M5)
 
-Lượt chấm S4 điền mục này từ `.acceptance-runs/offer-unit-gom-mot-lan/toc-do.json` và đầu ra `that.sh so-600`:
+Số chép nguyên văn từ `evidence-report.md` của lượt chấm S4 vòng 1 (chấm-2, M5, nhánh `cham/oug-s4-9738792`), khối «Bằng chứng E7
+đòi». Bản chép DB máy thu ở M5: `localhost:5433/oneinvest_suite_oug0412`. Hai lượt nguồn:
+- tốc độ (`that.sh toc-do`, số thô `.acceptance-runs/offer-unit-gom-mot-lan/toc-do.json`): run_id
+  `offer-unit-gom-mot-lan-E4-20261204-lai3`, 23:13Z–23:21Z 04/12, tải 3.2–3.9;
+- số mốc (`that.sh so-600`): run_id `minted-offer-unit-gom-mot-lan-E3-r1`, lượt 12:48Z 04/12.
 
 | Số đo | Bản 138 | Bản 160 |
 |---|---:|---:|
-| Trung vị 600 đủ (5 vòng) | _chờ lượt M5_ | _chờ lượt M5_ |
-| Trung vị 600 nền | _chờ lượt M5_ | _chờ lượt M5_ |
-| Aggregate dưới gom, `loops` (gan_can_link, truc_link) | _chờ lượt M5_ | _chờ lượt M5_ |
-| Số mốc S03 hôm nay: `unit_linked` / `stack_linked` | _chờ lượt M5_ | _chờ lượt M5_ (phải bằng bản 138) |
+| Trung vị 600 đủ (5 vòng) | 25030 ms | 11541 ms |
+| Trung vị 600 nền | 17548 ms | 11127 ms |
+| Aggregate dưới gom, `loops` (gan_can_link, truc_link) | 1, 1 (CTE chạy 9843 / 9359 ms) | 1, 1 (CTE chạy 730 / 729 ms) |
+| Số mốc S03 ngày 2026-12-04: `unit_linked` / `stack_linked` | 65 / 701 | 65 / 701 (bằng bản 138; facts 7d/30d/all và detail `s03-moc-ngay` bằng nhau) |
 
 ## 4. Lệnh kiểm sau
 
