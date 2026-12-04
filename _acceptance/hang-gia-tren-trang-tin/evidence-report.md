@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3b879aa4cfb552eea45ebdf70828425f307a4e02
+verified_commit: fcb7c99439d4edf3074af8db1ea2a4e6ed93fdcd
 human_signoff:
 ---
 
@@ -204,3 +204,14 @@ none — every multi-run eval is uniform
 
 Round 1: E7, E10, E12 chạy và đạt ở round này; các eval còn lại được chạy lại ở round 2.
 Round 2: E1–E6, E8, E9, E13 và sáu lệnh suite đều xanh; E7, E10, E12 carry-forward từ round 1 vì delta không chạm paths của chúng; E11 không chạy theo hồ sơ. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-04, do ghim số E8 theo bản chép 04/12 (GS phán), ghim lại trên M5; DB lượt dựng offer_registry_link, registry_buildings thành bảng như cloud
+run_id: repin-20261204T191342Z-85035
+sha: fcb7c99439d4edf3074af8db1ea2a4e6ed93fdcd · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E11 · ngoài làn máy: E7 · diff chạm vật đo ngoài làn máy: E7 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-7, AC-9
+
+#### Môi trường đo của Re-pin lần 1 (M5, GS phán 04/12)
+- DB lượt `oneinvest_suite_cg7hg1_lan` chép từ `oneinvest_may_thu` (bản chép 04/12 12:35Z, sha256 91143f51…) bằng `createdb -T` lúc 19:12:05Z, xoá sau làn (20:07:06Z).
+- Trong DB lượt, hai view VT1 `offer_registry_link` và `registry_buildings` (migration 148) được đổi thành BẢNG đúng hình cloud theo `docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql` (khoá chính, hai chỉ mục, ANALYZE). Bỏ dòng REVOKE vì máy local không có hai role cloud. Lý do: trên máy thu là view có CTE MATERIALIZED, mỗi lần `getPublicOffer` đọc một tin mất 8–14 s, nên E8 không xong trong trần của làn. Cloud, nơi trang tin chạy thật, là bảng.
+- Dữ liệu bảng bằng dữ liệu view lúc dựng: `registry_buildings` 937 = 937, `offer_registry_link` 26.199 = 26.199. Sau khi đổi, đo thử 200 lời gọi `getPublicOffer` (song song 8) mất 3,7 s; cả E8 chạy 1.845,6 s.
+- Số ghim E8 theo bản chép 04/12 (commit fcb7c99, một dòng fix trong decisions.jsonl). Câu đếm lọc 30 ngày theo `now()`, nên trên bản chép đứng yên số trượt giảm theo giờ; biên ±3% phủ khoản này. Nhóm dự án giảm khoảng 5% giữa bản chép 01/12 và 04/12: chưa truy.
+- Probe, eval và tiêu chí không đổi ngoài số ghim. Nhật ký dựng DB ở `.acceptance-runs/hang-gia-tren-trang-tin/moi-truong-do.txt` (máy M5, không commit).
