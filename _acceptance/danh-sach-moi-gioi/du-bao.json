@@ -1,0 +1,31 @@
+{
+  "ngay_tinh": "2026-12-04",
+  "hang": {
+    "ma": "NG3",
+    "gio_may": [
+      0.7,
+      6.35
+    ],
+    "phan_tram": 2.625
+  },
+  "moc": {
+    "ten": "MSB — danh bạ môi giới 15/12",
+    "bat_dau": "2026-12-15",
+    "hoan_tat": "2026-12-17",
+    "gio_may": [
+      13.42,
+      59.36
+    ],
+    "gio_cho": 11.370000000000001,
+    "gio_cho_do": true,
+    "muc_tieu": "2026-12-15",
+    "hang": [
+      "NG0",
+      "NG1",
+      "NG2",
+      "NG3",
+      "NG7",
+      "NG5"
+    ]
+  }
+}
