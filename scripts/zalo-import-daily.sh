@@ -280,6 +280,7 @@ fi
 # sort theo "ts đường", cắt ts giữ nguyên đường. Tầng A đọc từ tệp env 600 lúc chạy.
 LOC=$(printf '%s\n' "$DS_DIR" | awk -v re="$TS_RE" '
   {
+    if (NF == 0) next                        # 0412-6: dòng rỗng không in cảnh báo (khác bản cũ)
     d = $0
     b = d; sub(/.*\//, "", b)
     if (b ~ /^\./) next                       # 2510-8: dir .<id>.partial đang ghi — bỏ
@@ -311,7 +312,7 @@ if [ "$LAST" = "00000000T000000" ] && [ -n "$DANH_SACH" ] && [ -f "$ROOT/pipelin
 fi
 # Vòng nạp: thân vòng cũ nguyên văn, chạy trên danh sách đã gom (đã xếp lại nếu là lượt replay).
 for SNAP in $DANH_SACH; do
-  TS=$(basename "$SNAP" | sed 's/.*__//')
+  TS=${SNAP##*__}  # 0412-6: không sinh tiến trình con
   if [[ "$TS" > "$LAST" ]]; then
     # 2510-8: thiếu manifest = snapshot CHƯA xong (bản mới ghi '.partial' rồi
     # rename; bản cũ crash giữa chừng) — KHÔNG được coi là đã nạp.

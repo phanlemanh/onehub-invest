@@ -189,13 +189,18 @@ test("vui: thu 2 vùng, hanoi đã nạp → import ĐÚNG 1 snapshot mới nh�
 });
 
 // — 0412-5 (PL38 ap.md mục 1c): bước transform --phan-moi cuối lượt —
-test("0412-5: lượt lành gọi transform --phan-moi ĐÚNG MỘT lần ở cuối, thoát 0", () => {
+test("0412-5: lượt lành gọi transform --phan-moi ĐÚNG MỘT lần ở CUỐI (sau import cuối), thoát 0", () => {
   const t = moiTruong();
   const kq = chay(t, { SHIM_DA_NAP: "hanoi", THU_DUOI_S06_VUNG: "hanoi hcmc" });
   assert.equal(kq.status, 0, kq.stderr);
-  const tr = docLog(t).filter((d) => d.startsWith("transform"));
-  assert.equal(tr.length, 1, `đúng một lời transform — log=${JSON.stringify(docLog(t))}`);
+  const log = docLog(t);
+  const tr = log.filter((d) => d.startsWith("transform"));
+  assert.equal(tr.length, 1, `đúng một lời transform — log=${JSON.stringify(log)}`);
   assert.match(tr[0], /--phan-moi/);
+  // (MỞ LẠI 0412-5) «ở cuối»: dòng transform đứng SAU dòng import cuối cùng
+  const viTriTr = log.findIndex((d) => d.startsWith("transform"));
+  const cuoiImport = Math.max(...log.keys().filter((i) => log[i].startsWith("import")));
+  assert.ok(viTriTr > cuoiImport, `transform phải sau import cuối (${viTriTr} ≤ ${cuoiImport})`);
   dung(t);
 });
 
