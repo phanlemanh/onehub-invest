@@ -207,6 +207,8 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     o("lượt một: bốn ảnh công khai có dòng, ảnh đẩy lỗi không dòng", (await soDong()) === 4 && l1.day_loi === 1);
     const kiem = async (id) => (await c.query(`SELECT ket_qua, model, run_id, quote FROM media_anh_kiem WHERE media_key = $1`, [`act_${id}_0`])).rows[0];
     o("dòng kiểm có model, run_id, quote", (await kiem("act-gt"))?.model === "haiku" && (await kiem("act-gt"))?.quote === "sổ" && Boolean((await kiem("act-gt"))?.run_id));
+    // Mốc run_id của ba kết luận sau lượt một: lượt hai không đọc lại ảnh (kể cả qua_nho — không gọi model) thì run_id đứng yên.
+    const runMot = Object.fromEntries(await Promise.all(["act-gt", "act-ln", "act-nho"].map(async (id) => [id, (await kiem(id))?.run_id])));
     // lượt hai: đích lành, model lành cho ảnh lỗi tạm (đổi model giả: mọi ảnh «lỗi» nay trả công khai)
     const goi2 = [];
     const l2 = await chay(lanh, async (t) => { goi2.push(t); return { giay_to: false, lo_nguon: false, quote: "ok" }; });
@@ -214,6 +216,10 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     o("loi_model → xét lại", (await kiem("act-lm"))?.ket_qua === "cong_khai");
     // Không xét lại = không gọi model VÀ không đi đường dùng lại theo nội dung: lượt hai chỉ act-p3 (đẩy lỗi lượt một) dùng lại.
     o("giay_to, lo_nguon, qua_nho → không xét lại (lượt hai chỉ gọi model cho act-lm, chỉ dùng lại cho act-p3)", goi2.length === 1 && l2.dung_lai === 1);
+    for (const id of ["act-gt", "act-ln", "act-nho"]) {
+      const k = await kiem(id);
+      o(`${id} (${k?.ket_qua}) → dòng kiểm giữ run_id lượt một, không đọc lại`, Boolean(runMot[id]) && k?.run_id === runMot[id]);
+    }
     const truoc3 = readdirSync(d).length, dong3 = await soDong();
     const l3 = await chay(lanh);
     o("lượt ba không đẩy, không thêm dòng", readdirSync(d).length === truoc3 && (await soDong()) === dong3 && l3.cong_khai === 0);
@@ -249,6 +255,44 @@ test("ACT-AC-5 tin hai ảnh, ảnh đầu đẩy lỗi: lượt một dừng ti
     o("lượt hai: đúng một tệp ở đích", readdirSync(d).length === 1);
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)} · lượt hai ${JSON.stringify(l2)}`);
+  });
+});
+
+test("ACT-AC-5 tin hai ảnh, ảnh đầu lỗi model: lượt một không công khai ảnh hai; lượt hai xét lại ảnh đầu", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { d, dich } = dichTam();
+    await tin("act-k"); await anh("act-k", 0, await tepAnh("loi")); await anh("act-k", 1, await tepAnh("ok"));
+    const { fn } = modelGia();
+    const chay = (goiModel, runId) => dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel, model: "haiku", runId, offerIds: ["act-k"] });
+    const l1 = await chay(fn, "act-k1");
+    const sai = [];
+    const o = (ten, ok) => { if (!ok) sai.push(ten); };
+    o("lượt một: không dòng media_public (ảnh hai không thay chỗ ảnh đầu chưa có kết luận)", (await pubCua("act-k")).length === 0);
+    o("lượt một: ảnh hai không được xét", (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key = 'act_act-k_1'`)).rows[0].n === 0);
+    o("lượt một: đếm loi_model 1, không đếm hết ba lượt", l1.loi_model === 1 && l1.het_ba_luot === 0);
+    const l2 = await chay(async () => ({ giay_to: false, lo_nguon: false, quote: "phòng" }), "act-k2");
+    o("lượt hai: ảnh đầu xét lại và công khai (media_order 0)", (await pubCua("act-k")).map((r) => r.media_order).join() === "0" && l2.cong_khai === 1);
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)}`);
+  });
+});
+
+test("ACT-AC-2 tệp có mà không đọc được (thư mục): ảnh loi_doc, lượt chạy tiếp tới ảnh kế", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    mkdirSync(join(kho, "actx", SNAP, "media", "thu-muc.jpg"), { recursive: true });
+    await tin("act-u"); await anh("act-u", 0, `${SNAP}/media/thu-muc.jpg`); await anh("act-u", 1, await tepAnh("ok"));
+    let dem, loi = null;
+    try { dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-u", offerIds: ["act-u"] }); } catch (e) { loi = e.message; }
+    rmSync(d, { recursive: true, force: true });
+    assert.equal(loi, null, `ACT-AC-2: tệp không đọc được làm hỏng cả lượt — ${loi}`);
+    const k0 = (await c.query(`SELECT ket_qua FROM media_anh_kiem WHERE media_key = 'act_act-u_0'`)).rows[0]?.ket_qua;
+    assert.equal(k0, "loi_doc", "ACT-AC-2: ảnh không đọc được không ra loi_doc");
+    assert.equal((await pubCua("act-u")).map((r) => r.media_order).join(), "1", "ACT-AC-2: ảnh kế không được công khai sau ảnh loi_doc");
+    assert.equal(dem.loi_doc, 1, "ACT-AC-2: đếm loi_doc");
   });
 });
 

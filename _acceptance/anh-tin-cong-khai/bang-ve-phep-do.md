@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T21, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D29, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T26, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D32, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -27,15 +27,16 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-2 | tin không tệp đếm theo lý do (đếm theo tin) | E2 | ACT-AC-2 chọn ảnh | D25 |
 | AC-2 | ảnh trùng nội dung chỉ một lần gọi model | E2 | ACT-AC-2 chọn ảnh | D7 |
 | AC-2 | đường ngoài gốc kho thô bị từ chối | E2 | ACT-AC-2 chọn ảnh | D6 |
+| AC-2 | tệp có mà không đọc được → `loi_doc`, lượt chạy tiếp tới ảnh kế | E2 | ACT-AC-2 tệp có mà không đọc được | D32 |
 | AC-3 | WebP cạnh dài 480 px đúng tỉ lệ (±1) | E3 | ACT-AC-3 ảnh thu nhỏ | T2 |
-| AC-3 | không còn EXIF/XMP/ICC | E3 | ACT-AC-3 ảnh thu nhỏ | T1 |
+| AC-3 | không còn EXIF/XMP/ICC (đầu vào đối chứng có cả ba khối) | E3 | ACT-AC-3 ảnh thu nhỏ | T1, T26 |
 | AC-3 | ảnh nhỏ → `qua_nho` | E3 | ACT-AC-3 ảnh thu nhỏ | T3 |
 | AC-3 | tệp hỏng → `loi_doc` | E3 | ACT-AC-3 ảnh thu nhỏ | T19 |
 | AC-3 | tên tệp 22 ký tự, 1.000 lần không trùng, không chứa khoá tin/sha/URL | E3 | ACT-AC-3 tên tệp | T4 |
 | AC-3 | chiều đỏ: bỏ xoá siêu dữ liệu thì nêu «GPS còn» | E3 | ACT-AC-3 chiều đỏ | T1 (cùng thông điệp) |
 | AC-4 | chỉ «không cái nào» ra `cong_khai`; `giay_to` thắng khi cả hai | E4 | ACT-AC-4 cổng ảnh | T20 |
 | AC-4 | `lo_nguon` không công khai | E4 | ACT-AC-4 cổng ảnh | T5 |
-| AC-4 | sai khuôn → `loi_model` | E4 | ACT-AC-4 cổng ảnh | T21 |
+| AC-4 | sai khuôn → `loi_model` (ma trận: rỗng, thiếu cờ, cờ là chuỗi, khoá lạ, thiếu quote, quote rỗng) | E4 | ACT-AC-4 cổng ảnh | T21, T22, T23, T24 |
 | AC-4 | lỗi mạng → `loi_model` (đóng khi lỗi) | E4 | ACT-AC-4 cổng ảnh | T6 |
 | AC-4 | dòng `media_anh_kiem` có `model`, `run_id`, `quote` | E5 (DB) | ACT-AC-5 năm ảnh | D26 |
 | AC-4 | thân gửi chỉ ảnh thu nhỏ + câu cố định (phía pipeline) | E4 | ACT-AC-4 thân gửi | T7 |
@@ -45,7 +46,9 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-5 | mỗi ảnh `cong_khai` một tệp, một dòng; ghi sau khi đẩy thành công | E5 | ACT-AC-5 năm ảnh | D12 |
 | AC-5 | đẩy lỗi: dừng tin ở lượt đó, lượt hai đẩy lại đúng ảnh đầu, một dòng | E5 | ACT-AC-5 tin hai ảnh | D11 |
 | AC-5 | `loi_model` lượt một được xét lại | E5 | ACT-AC-5 năm ảnh | D27 |
-| AC-5 | `giay_to`/`lo_nguon`/`qua_nho` không xét lại (không gọi model, không dùng lại) | E5 | ACT-AC-5 năm ảnh | D13 |
+| AC-5 | `loi_model` dừng tin ở lượt đó; lượt sau xét lại đúng ảnh đầu | E5 | ACT-AC-5 tin hai ảnh, ảnh đầu lỗi model | D31 |
+| AC-5 | `giay_to`/`lo_nguon` không xét lại (không gọi model, không dùng lại) | E5 | ACT-AC-5 năm ảnh | D13 |
+| AC-5 | `qua_nho` không xét lại (dòng kiểm giữ `run_id` lượt một) | E5 | ACT-AC-5 năm ảnh | D30 |
 | AC-5 | hai tin chung ảnh: hai dòng, một tệp, kể cả khi tin đầu đẩy lỗi | E5 | ACT-AC-5 hai tin chung ảnh | D20 |
 | AC-5 | lượt ba không đẩy, không thêm dòng | E5 | ACT-AC-5 năm ảnh | D28 |
 | AC-5 | khoá công khai 22 ký tự, khác `media.media_key`, không suy từ băm URL, `noi_dung_sha256` (ma trận) | E5 | ACT-AC-5 năm ảnh; ACT-AC-5 bộ soát khoá | D15; T12, T13, T14 |
@@ -53,6 +56,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-5 | đích `supabase` thiếu biến: thoát ≠ 0, nêu tên biến, không in giá trị | E5 | ACT-AC-5 lệnh dựng đích supabase; ACT-AC-5 đích supabase | D16 |
 | AC-6 | `media_public` lên cloud | E6 | ACT-AC-6 media_public lên đủ cột | T16 |
 | AC-6 | DDL cloud đủ bảy cột + `created_at`, không URL | E6 | ACT-AC-6 media_public lên đủ cột | T17 |
+| AC-6 | sync chọn đúng bảy cột + `created_at` (không loại cột nào) | E6 | ACT-AC-6 media_public lên đủ cột | T25 |
 | AC-6 | catch-up chỉ tạo `media_public` | E6 | ACT-AC-6 catch-up | T18 |
 | AC-6 | chiều đỏ: `media_anh_kiem` trong FILL thì nêu tên bảng | E6 | ACT-AC-6 chiều đỏ (và chốt nạp mô-đun của `sync-cloud.mjs`) | T15 |
 | AC-7 | mọi số in bằng câu đếm độc lập (lệch 0) | E7 | ACT-AC-7 | D17 |

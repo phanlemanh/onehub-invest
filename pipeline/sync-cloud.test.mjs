@@ -465,6 +465,10 @@ test("ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không l�
   assert.ok(FILL_CG9.includes("media_public"), "ACT-AC-6: FILL thiếu media_public");
   for (const t of ["media", "media_anh_kiem"]) assert.ok(!FILL_CG9.includes(t), `ACT-AC-6: ${t} trong FILL`);
   assert.ok(BANG_TUY_CHON.has("media_public"), "ACT-AC-6: media_public chưa được phép vắng trên cloud trước khi áp DDL");
+  // Cột thật sync gửi (qua CLOUD_ALLOW, PII_EXCLUDE, SOURCE_EXCLUDE): đủ bảy cột PB4 + created_at, không cột chưa duyệt.
+  const COT_PUBLIC = ["media_key", "originating_system_name", "resource_record_key", "media_order", "object_key", "image_width", "image_height", "created_at"];
+  const gui = selectList("media_public", COT_PUBLIC);
+  assert.deepEqual(gui.cols, COT_PUBLIC, `ACT-AC-6: sync gửi cột media_public khác bảy cột + created_at — ${gui.cols.join(",")}`);
   const ddl = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
   const cot = [...ddl.matchAll(/^\s+([a-z_]+)\s+(text|integer|timestamptz)\b/gm)].map((m) => m[1]);
   assert.deepEqual(cot, ["media_key", "originating_system_name", "resource_record_key", "media_order", "object_key", "image_width", "image_height", "created_at"],

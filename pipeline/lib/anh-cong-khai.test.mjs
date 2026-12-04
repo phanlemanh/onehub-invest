@@ -16,13 +16,14 @@ const mau = (w, h, { alpha = false, nen = { r: 120, g: 160, b: 200 } } = {}) =>
 async function anhGia() {
   return {
     "jpeg 1600x1200 có GPS": await mau(1600, 1200).withExif({ IFD0: { Make: "MayAnhThu" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "21/1 1/1 30/1" } })
-      .withIccProfile("srgb").jpeg().toBuffer(),
+      .withIccProfile("srgb").withXmp(XMP_THU).jpeg().toBuffer(),
     "dọc 900x1600": await mau(900, 1600).jpeg().toBuffer(),
     "png trong suốt": await mau(1200, 800, { alpha: true }).png().toBuffer(),
     "150x150": await mau(150, 150).jpeg().toBuffer(),
     "tệp hỏng": Buffer.from("không phải ảnh"),
   };
 }
+const XMP_THU = '<?xml version="1.0"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" dc:creator="act"/></rdf:RDF></x:xmpmeta>';
 const KY = {
   "jpeg 1600x1200 có GPS": { w: 480, h: 360 },
   "dọc 900x1600": { w: 270, h: 480 },
@@ -35,7 +36,7 @@ async function maTranThuNho(thuNho) {
   const sai = [];
   const anh = await anhGia();
   const vao = await sharp(anh["jpeg 1600x1200 có GPS"]).metadata();
-  assert.ok(vao.exif && vao.icc, "đối chứng: ảnh vào phải có EXIF và ICC — thước không thấy siêu dữ liệu");
+  assert.ok(vao.exif && vao.icc && vao.xmp, "đối chứng: ảnh vào phải có EXIF, XMP và ICC — thước không thấy siêu dữ liệu");
   for (const [ten, ky] of Object.entries(KY)) {
     const kq = await thuNho(anh[ten]);
     if (ky.loi) { if (kq.loi !== ky.loi) sai.push(`${ten}: ${JSON.stringify(kq.loi ?? "có ảnh")}, cần ${ky.loi}`); continue; }
@@ -93,11 +94,17 @@ const MA_TRAN_CONG = [
   ["lộ nguồn", async () => ({ giay_to: false, lo_nguon: true, quote: "logo" }), "lo_nguon"],
   ["cả hai", async () => ({ giay_to: true, lo_nguon: true, quote: "hợp đồng có logo" }), "giay_to"],
   ["không cái nào", async () => ({ giay_to: false, lo_nguon: false, quote: "phòng khách" }), "cong_khai"],
-  ["sai khuôn", async () => ({ giay_to: "false", lo_nguon: false, them: 1 }), "loi_model"],
+  // Sai khuôn tách từng khuyết tật một ô — bỏ một phép kiểm của bộ đọc khuôn thì đúng ô ấy đỏ.
+  ["sai khuôn: rỗng", async () => ({}), "loi_model"],
+  ["sai khuôn: thiếu lo_nguon", async () => ({ giay_to: false, quote: "phòng" }), "loi_model"],
+  ["sai khuôn: cờ là chuỗi", async () => ({ giay_to: "false", lo_nguon: false, quote: "phòng" }), "loi_model"],
+  ["sai khuôn: khoá lạ", async () => ({ giay_to: false, lo_nguon: false, quote: "phòng", them: 1 }), "loi_model"],
+  ["sai khuôn: thiếu quote", async () => ({ giay_to: false, lo_nguon: false }), "loi_model"],
+  ["sai khuôn: quote rỗng", async () => ({ giay_to: false, lo_nguon: false, quote: "  " }), "loi_model"],
   ["lỗi mạng", async () => { throw new Error("ECONNRESET"); }, "loi_model"],
 ];
 
-test("ACT-AC-4 cổng ảnh: sáu ô model giả, chỉ «không cái nào» ra cong_khai; dòng kiểm có model, run_id, quote", async () => {
+test("ACT-AC-4 cổng ảnh: ma trận model giả, chỉ «không cái nào» ra cong_khai; dòng kiểm có model, run_id, quote", async () => {
   const webp = await ANH();
   const sai = [];
   for (const [ten, goi, ky] of MA_TRAN_CONG) {

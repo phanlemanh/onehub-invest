@@ -9,7 +9,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.act_db
-    paths: [db/migrations/157_*.sql, db/migrations/lui/157_*.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
+    paths: [db/migrations/157_*.sql, _acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
     expected: "exit 0; ca 'ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau' ok; ma trận 'ACT-AC-1 CHECK từ chối' viết trước (object_key có /, :, .., ?, đuôi .jpg; mã nguồn chotot) mỗi ô một assert, thông điệp nêu tên ràng buộc; 'ACT-AC-1 tệp lùi về đúng schema trước' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -34,7 +34,7 @@ evals:
     criterion: AC-4
     executor: test
     cmd: config:executors.test.act_thuan
-    paths: [pipeline/lib/anh-cong-khai.mjs, agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.test.mjs]
+    paths: [pipeline/lib/anh-cong-khai.mjs, agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.test.mjs, agent/tests/cong-anh.test.ts]
     expected: "exit 0; ma trận 'ACT-AC-4 cổng ảnh' sáu ô model giả (giay_to, lo_nguon, cả hai, không cái nào, sai khuôn, lỗi mạng) mỗi ô một assert — chỉ 'không cái nào' ra cong_khai; dòng kiểm có model, run_id, quote; 'ACT-AC-4 thân gửi model chỉ có ảnh + câu cố định' ok (assert không chứa chữ bài, khoá tin, URL cấy sẵn); 'ACT-AC-4 model ngoài ba model bị từ chối trước khi gọi' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -59,7 +59,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: config:executors.test.act_db
-    paths: [pipeline/scripts/do-anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    paths: [pipeline/scripts/do-anh-cong-khai.mjs, pipeline/anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
     expected: "exit 0; ca 'ACT-AC-7 số đo bằng câu đếm độc lập, lệch 0' ok; 'ACT-AC-7 dòng cấy host bị CHECK chặn' ok; 'ACT-AC-7 đối chứng dương bộ quét host 3/3' ok; 'ACT-AC-7 host nguồn trong media_public = 0, đầu ra không chứa host' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 

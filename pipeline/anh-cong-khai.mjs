@@ -3,7 +3,8 @@
 // Mỗi tin đang chào chưa có dòng media_public: xét lần lượt ảnh theo media_order có tệp đọc được dưới gốc kho thô, tối đa 3 ảnh mỗi
 // tin; ảnh đầu tiên qua cổng (`cong_khai`) là ảnh của tin. Ảnh cùng nội dung (sha256) chỉ gọi model một lần. Đẩy thành công → ghi
 // media_public + public_media_key trong MỘT giao dịch; đẩy lỗi → không ghi và DỪNG tin đó ở lượt này (không xét ảnh kế, không tính
-// «hết ba lượt») để lượt sau đẩy lại đúng ảnh ấy. Lượt sau xét lại `loi_model` và ảnh `cong_khai` chưa có khoá công khai; `giay_to`,
+// «hết ba lượt») để lượt sau đẩy lại đúng ảnh ấy; lỗi model cũng dừng tin như thế. Tệp không đọc được → `loi_doc`, lượt chạy tiếp.
+// Lượt sau xét lại `loi_model` và ảnh `cong_khai` chưa có khoá công khai; `giay_to`,
 // `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Khoá công khai qua `soatKhoaCongKhai` trước khi ghi: suy được từ cột
 // nào thì ném lỗi nêu tên cột. Đếm bỏ theo tin: `tin_nghi`, `khong_tep` (tin không ảnh nào có tệp); ảnh lẻ: `anh_khong_tep`,
 // `ngoai_goc`. Không in URL, host, chữ bài.
@@ -79,7 +80,7 @@ export async function dungAnhCongKhai(client, o) {
 
   for (const [offerId, anh] of theoTin) {
     dem.tin++;
-    let daXet = 0, xong = false, loiDay = false, coTep = false, coNgoaiGoc = false;
+    let daXet = 0, xong = false, loiDay = false, loiTam = false, coTep = false, coNgoaiGoc = false;
     for (const a of anh) {
       if (daXet >= TRAN_ANH_MOI_TIN) break;
       const duong = a.local_file ? duongTep(goc, a.local_file) : { coTep: false };
@@ -88,7 +89,9 @@ export async function dungAnhCongKhai(client, o) {
       coTep = true;
       daXet++;
       if (a.ket_qua && KET_LUAN.includes(a.ket_qua)) { dem[a.ket_qua]++; continue; }
-      const buf = readFileSync(duong.tep);
+      // Tệp có mà không đọc được (thư mục, thiếu quyền): ảnh `loi_doc`, lượt chạy tiếp — không lùi cả lượt.
+      let buf;
+      try { buf = readFileSync(duong.tep); } catch { await ghiKiem(a.media_key, null, { ket_qua: KET_QUA.loi_doc }); dem.loi_doc++; continue; }
       const sha = sha256(buf);
       const nho = await thuNho(buf);
       if (nho.loi) { await ghiKiem(a.media_key, sha, { ket_qua: nho.loi }); dem[nho.loi]++; continue; }
@@ -100,6 +103,9 @@ export async function dungAnhCongKhai(client, o) {
         if (d.ket_qua !== KET_QUA.loi_model) theoSha.set(sha, d);
       }
       await ghiKiem(a.media_key, sha, d);
+      // Lỗi model (tạm): dừng tin ở lượt này như đẩy lỗi — ảnh sau không thay chỗ ảnh chưa có kết luận (AC-2 «media_order nhỏ
+      // nhất qua cổng»); lượt sau xét lại đúng ảnh này (AC-5).
+      if (d.ket_qua === KET_QUA.loi_model) { dem.loi_model++; loiTam = true; break; }
       if (d.ket_qua !== KET_QUA.cong_khai) { dem[d.ket_qua]++; continue; }
       // Hai tin chung một ảnh → hai dòng, khoá riêng, cùng một tệp trong thùng (đẩy một lần).
       let objectKey = d.object_key ?? null;
@@ -127,7 +133,7 @@ export async function dungAnhCongKhai(client, o) {
       xong = true;
       break;
     }
-    if (!xong && !loiDay && daXet >= TRAN_ANH_MOI_TIN) dem.het_ba_luot++;
+    if (!xong && !loiDay && !loiTam && daXet >= TRAN_ANH_MOI_TIN) dem.het_ba_luot++;
     if (!coTep && !coNgoaiGoc) dem.khong_tep++;
   }
   return dem;

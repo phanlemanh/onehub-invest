@@ -84,11 +84,12 @@ export async function thuNho(buf) {
   }
 }
 
-/** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi; mọi khoá lạ hay kiểu khác → sai khuôn. */
+/** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi không rỗng (căn cứ của kết luận — luật 7); mọi khoá lạ, thiếu
+ * khoá hay kiểu khác → sai khuôn. */
 function dungKhuon(t) {
   return t !== null && typeof t === "object" && !Array.isArray(t)
     && Object.keys(t).every((k) => [KET_QUA.giay_to, KET_QUA.lo_nguon, "quote"].includes(k))
-    && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && (t.quote === undefined || typeof t.quote === "string");
+    && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && typeof t.quote === "string" && t.quote.trim() !== "";
 }
 
 /**
