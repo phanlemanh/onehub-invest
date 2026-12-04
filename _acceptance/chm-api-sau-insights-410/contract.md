@@ -5,7 +5,7 @@ slug: chm-api-sau-insights-410
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-04
 veto_state: mo
