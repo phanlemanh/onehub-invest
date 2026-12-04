@@ -7,7 +7,7 @@
 //   không có      → mo, nhac: tạo issue (tạo nhãn khi thiếu) · dong: không làm gì
 // Gói lệch khuôn → thoát 1 TRƯỚC mọi lời gọi gh. Chỉ dùng GH_TOKEN do workflow cấp (secrets.GITHUB_TOKEN).
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const NHAN = "canh-bao";
@@ -65,7 +65,7 @@ function ghThat(kho) {
   };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let goi;
   try {
     const su = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));

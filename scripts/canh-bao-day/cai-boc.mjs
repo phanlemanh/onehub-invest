@@ -3,7 +3,7 @@
 // đặt GH_TOKEN CHỈ cho tiến trình con `node scripts/canh-bao-day.mjs` (chuyển nguyên đối số), trả đúng mã thoát của con.
 // Token vắng / quyền sai / chủ khác / rỗng → thoát 5, không chạy con. Không in, không ghi log giá trị token ở bất kỳ nhánh nào.
 import { spawn } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,7 +46,7 @@ export async function chayBoc({ tepToken, conPath, argv = [], env = process.env,
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ma = await chayBoc({
     tepToken: process.env.CANH_BAO_TOKEN_TEP,
     conPath: path.join(ROOT, "scripts/canh-bao-day.mjs"),

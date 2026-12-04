@@ -5,7 +5,7 @@
 // Plist chỉ mang ĐƯỜNG tệp token, không bao giờ giá trị; token do Mạnh tạo và cất (agent không cầm).
 // Mọi lời gọi launchctl/plutil/git đi qua `boChay` để test dùng bộ giả. Không chạm Zalo/OpenClaw (luật 8).
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -162,7 +162,7 @@ export function chay(lenh, argv = [], o = {}) {
   return 2;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [lenh, ...argv] = process.argv.slice(2);
   process.exit(chay(lenh, argv));
 }
