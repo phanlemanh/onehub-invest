@@ -18,6 +18,7 @@ import {
   type OfferDeal,
   type OfferFilters,
   type OfferSort,
+  type OfferDealProject,
   type OfferWard,
   type PublicOffer,
 } from "./offers-filters";
@@ -93,7 +94,11 @@ export async function hasDealRanks(): Promise<boolean> {
   return rows[0]?.co === true;
 }
 
-function whereOf(marketId: string | null, f: OfferFilters) {
+/**
+ * Điều kiện lọc chung. `deal`: câu có bảng hạng `h` trong FROM (chế độ «Chỉ căn giá tốt») — chỉ khi đó lọc dự án mới áp; điều
+ * kiện nằm trong `where` nên chạy trước bước gom «+N tin tương tự» (CG14 AC-2). Chế độ thường bỏ qua `projects` (AC-4).
+ */
+function whereOf(marketId: string | null, f: OfferFilters, deal = false) {
   const params: unknown[] = [f.kind];
   const conds = [VISIBLE, "o.kind = $1"];
   const add = (sql: (n: number) => string, v: unknown) => {
@@ -109,6 +114,7 @@ function whereOf(marketId: string | null, f: OfferFilters) {
   if (f.areaMax !== null) add((n) => `o.area_m2 <= $${n}`, f.areaMax);
   if (f.bedroomsMin !== null) add((n) => `o.bedrooms >= $${n}`, f.bedroomsMin);
   if (f.hasPhone) conds.push("o.seller_phone IS NOT NULL");
+  if (deal && f.projects.length) add((n) => `h.nut = ANY($${n}::text[])`, f.projects);
   return { where: conds.join(" AND "), params };
 }
 
@@ -238,7 +244,7 @@ function dealSetSql(where: string, hideSuspect: boolean) {
 
 /** Số dòng của chế độ «Chỉ căn giá tốt» (sau gom) với cùng bộ lọc — số trên công tắc. */
 export async function countDealOffers(marketId: string | null, f: OfferFilters): Promise<number> {
-  const { where, params } = whereOf(marketId, f);
+  const { where, params } = whereOf(marketId, f, true);
   const { rows } = await pool.query(
     `WITH ${dealSetSql(where, f.hideSuspect)} SELECT count(*)::int AS n FROM nhom WHERE rn = 1`,
     params,
@@ -269,8 +275,8 @@ export async function getPublicOffers(
   f: OfferFilters,
   ranks = false,
 ): Promise<{ rows: PublicOffer[]; total: number; withPhone: number }> {
-  const { where, params } = whereOf(marketId, f);
   const deal = ranks && f.deal;
+  const { where, params } = whereOf(marketId, f, deal);
   const from = `FROM sale_offers o JOIN areas a ON a.id = o.area_id`;
   const khoa = deal
     ? `${dealSetSql(where, f.hideSuspect)}, khoa AS MATERIALIZED (
@@ -323,6 +329,36 @@ export async function getPublicOffers(
     withPhone,
     rows: rows.map((r) => (ranks ? { ...toPublicOffer(r, entries), ...rankFields(r), marketName: r.ward_market_name ?? null } : toPublicOffer(r, entries))),
   };
+}
+
+/**
+ * Lựa chọn của bộ lọc «Dự án» (CG14 AC-1): mỗi nút dự án có ít nhất một tin giá tốt hiện được của thị trường × loại tin, kèm số
+ * tin trước gom; nút không tên không vào danh sách; sắp theo tên. Không tính bộ lọc khác, như lựa chọn Phường.
+ */
+export async function getOfferDealProjects(marketId: string, kind: OfferFilters["kind"]): Promise<OfferDealProject[]> {
+  const { rows } = await pool.query<OfferDealProject>(
+    `SELECT h.nut AS id, NULLIF(btrim(pn.name), '') AS name, count(*)::int AS n
+     FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}
+     WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2) AND NULLIF(btrim(pn.name), '') IS NOT NULL
+     GROUP BY h.nut, NULLIF(btrim(pn.name), '') ORDER BY 2, 1`,
+    [kind, marketId],
+  );
+  return rows;
+}
+
+/**
+ * Tên nút cho mã dự án trên URL không có trong danh sách lựa chọn (trạng thái trống AC-5). Nút không có hay không tên thì không
+ * trả — giao diện ghi «dự án đã chọn». Mã quá dài so với kiểu `bigint` không thể là nút nào, bỏ trước khi hỏi DB.
+ */
+export async function getProjectNames(ids: string[]): Promise<Record<string, string>> {
+  const hop = ids.filter((id) => /^[1-9]\d{0,17}$/.test(id));
+  if (!hop.length) return {};
+  const { rows } = await pool.query<{ id: string; name: string }>(
+    `SELECT id::text AS id, btrim(name) AS name FROM asset_nodes
+     WHERE id = ANY($1::bigint[]) AND NULLIF(btrim(name), '') IS NOT NULL`,
+    [hop],
+  );
+  return Object.fromEntries(rows.map((r) => [r.id, r.name]));
 }
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */

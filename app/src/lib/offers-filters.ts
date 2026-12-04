@@ -140,6 +140,9 @@ export const marketShortName = (name: string): string => name.replace(/^(Thành 
 
 export type OfferWard = { id: string; name: string; n: number };
 
+/** Một lựa chọn của bộ lọc «Dự án» (CG14): mã nút, tên, số tin giá tốt trước gom. Chỉ ba trường này xuống trình duyệt (AC-7). */
+export type OfferDealProject = { id: string; name: string; n: number };
+
 // Số quá cỡ (kể cả gõ nhầm thêm số 0) bỏ qua như chữ: Postgres báo lỗi nếu vượt kiểu cột, cả trang đổ theo.
 const positive = (v: string | null, max = Number.MAX_SAFE_INTEGER): number | null => {
   const n = Number(v);

@@ -45,4 +45,5 @@ pipeline/.resolve-cu.*.tmp.mjs
 
 # CG7b: bản đột biến của app/tests/can-gia-tot-invest.test.tsx (tự xoá sau mỗi ca)
 app/tests/_cg7-mut/
+app/tests/_cg14-mut/
 app/tests/_vt0-mut/
