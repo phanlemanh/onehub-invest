@@ -1,0 +1,72 @@
+{
+ "feature_plain": "Bài kiểm tra dựng cơ sở dữ liệu thử sẽ không còn báo đỏ oan rồi treo máy; nếu đỏ thật thì tự thoát và tự dọn.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ dựng sáu cơ sở dữ liệu thử cùng lúc mà không treo; bản cũ phải treo để chứng minh phép thử bắt được lỗi."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ dựng lần lượt từng cái, rồi đóng hết kết nối và xoá hết cái đã tạo."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo đúng lỗi và tự thoát dưới 8 giây khi hỏng giữa chừng hoặc đứng mãi, không để lại gì."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ dừng việc dở và dọn sạch khi phần chuẩn bị của bài kiểm hết giờ."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chạy đúng tám tệp kiểm thật trên cơ sở dữ liệu thật: chạy thường thì đủ ca như trước, ép quá giờ thì đỏ và tự thoát trong 120 giây, cả hai không để lại gì."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Chặn mọi tệp kiểm khác dựng nhiều cơ sở dữ liệu thử cùng lúc."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG đổi nơi bài kiểm tạo cơ sở dữ liệu thử; việc này là hàng riêng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG xoá cơ sở dữ liệu thử đang sót, không đổi điều các ca cũ kiểm, không chạm sản phẩm."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bốn kiểu hỏng đều có phép thử: mở cùng lúc, lỗi giữa chừng, đứng mãi, hết giờ chuẩn bị. Ba thứ phải dọn: kết nối, cơ sở dữ liệu, tiến trình (AC-1 đến AC-4)."
+  },
+  {
+   "i": 1,
+   "p": "Tám tệp chạy trên cơ sở dữ liệu thật (AC-6); các tệp còn lại được quét chữ mã (AC-5); máy chủ giả dùng cho AC-1 đến AC-4."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bộ chạy từng có thể báo xanh dù không chạy ca nào. Đã sửa: đòi đúng số ca."
+  },
+  {
+   "i": 1,
+   "p": "Chưa ai đo «đủ ca như trước». Đã sửa: so với số đo của bản main trên M5."
+  },
+  {
+   "i": 2,
+   "p": "Phép kiểm «không sót» có thể xanh oan. Đã sửa: tự kiểm rằng nó thấy được cái vừa tạo."
+  },
+  {
+   "i": 3,
+   "p": "Phép dọn dẹp chưa có bản cố tình hỏng để đối chứng. Đã sửa: thêm ba bản hỏng."
+  },
+  {
+   "i": 4,
+   "p": "Giới hạn giờ chưa có căn cứ. Đã sửa: đặt theo giờ đo trên M5 cộng 25%."
+  }
+ ],
+ "scope_plain": "Chỉ đổi mã kiểm tra, không đổi sản phẩm."
+}

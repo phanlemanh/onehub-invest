@@ -18,7 +18,7 @@ P=pipeline/scripts
 for t in $P/du-an-tren-tin-s03.test.mjs $P/hang-gia.test.mjs $P/phuong-khong-trai-du-an.test.mjs $P/phuong-tu-du-an.test.mjs \
   $P/truong-du-an-tren-tin.test.mjs $P/danh-ba-s09.itest.mjs $P/danh-ba-vat-the.itest.mjs app/tests/hang-gia-doc.test.tsx; do
   T0=$(date +%s)
-  if [ "$CHE_DO" = cay-loi ]; then export DBV_TRAN_MS=1; TRAN=120; else unset DBV_TRAN_MS; TRAN=1500; fi
+  if [ "$CHE_DO" = cay-loi ]; then export DBV_TRAN_MS=1; TRAN=120; else unset DBV_TRAN_MS; TRAN=115; fi   # tệp lâu nhất đo trên M5: 90 giây (tải 12,3) + 25%
   IMP=""; DIR=.; TEP="$t"
   case "$t" in app/*) DIR=app; TEP="${t#app/}"; IMP="--import tsx";; pipeline/*) DIR=pipeline; TEP="${t#pipeline/}";; esac
   # shellcheck disable=SC2086

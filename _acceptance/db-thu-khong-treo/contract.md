@@ -45,3 +45,4 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
 - apTep vẫn chặn vòng sự kiện; chưa soát hết chỗ gọi.
 - Lỗi treo chưa tái hiện trên Postgres thật, chỉ ở máy chủ giả: lượt main 98ffa91bb trên M5 (tải 2,9–3,8) không treo. AC-6 chỉ chứng bản mới không hỏng gì và tự thoát.
 - DBM-AC-5 đỏ sẵn ở main: chuỗi tìm cũ đi từ fa182946c. Nhánh này đổi đúng hai chỗ chuỗi thành «dungFn(» (GS phán lối A, 04/12), điều ca kiểm không đổi; mốc giữ 17 xanh, 1 đỏ.
+- Số M5 ở 5cad4d72c (MSA báo 04/12): xanh 8/8, 197 giây, tải cao 12,3; cay-loi 8/8, 24 giây; không sót DB. Bộ app khác chạy chồng lúc xanh nên số 132 DB thấy được có lẫn. Lượt trước ở 4c2f2f323 để lại 7 DB thử trên M5, chưa xoá.
