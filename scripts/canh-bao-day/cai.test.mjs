@@ -181,6 +181,8 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     const p = cai.duongPlist(mt.home);
     assert.equal(statSync(p).mode & 0o777, 0o600, "quyền plist");
     assert.deepEqual(bc.so, CHUOI_CAI(mt));
+    const ve = chayCai("ve", [], mt, boChayGia());
+    assert.equal(readFileSync(p, "utf8").trimEnd(), ve.dong.join("\n"), "plist cai ghi khác plist ve in");
   });
 
   test("VH1b-AC-2 cai không tiêm uid: bootout, bootstrap ở gui/<uid của tiến trình>", () => {

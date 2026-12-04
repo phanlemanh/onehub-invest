@@ -74,6 +74,7 @@ const CAY = [
   ["2D", "AC-2", "go: đúng một dòng nhắc (không \\n trong lời gọi nhắc)", C, "Fine-grained tokens)\");", "Fine-grained tokens)\\nnhắc lại: thu hồi token trên GitHub\");", P2],
   ["2E", "AC-2", "go: không in thẳng ra stdout ngoài bộ ghi", C, "    ghi(\"nhắc: không cài lại", "    process.stdout.write(\"nhắc: thu hồi token sau khi gỡ\\n\");\n    ghi(\"nhắc: không cài lại", P2],
   ["2F", "AC-2", "từ chối: mỗi ca một thông điệp riêng", C, "function lyDoTuChoi({ root, home, boChay }) {", "function lyDoTuChoi(o) {\n  return lyDoTuChoi0(o) ? \"từ chối: worktree / nhánh / token vắng / quyền token\" : null;\n}\nfunction lyDoTuChoi0({ root, home, boChay }) {", P2],
+  ["2G", "AC-2", "plist cai ghi đúng bản ve in", C, "    writeFileSync(plist, vePlist({ root, node, home }));", "    writeFileSync(plist, vePlist({ root, node, home }).replace(\"<true/>\", \"<false/>\"));", P2],
   ["2p", "AC-2", "go: bootout không gỡ được thì thoát 1, plist còn", C, "      return 1;\n    }\n    rmSync(plist", "    }\n    rmSync(plist", P2],
   ["3a", "AC-3", "con nhận GH_TOKEN = giá trị tệp", B, "GH_TOKEN: token }", "GH_TOKEN: token + \"x\" }", P3],
   ["3b", "AC-3", "argv con = đuôi argv của bọc", B, "[conPath, ...argv]", "[conPath]", P3],

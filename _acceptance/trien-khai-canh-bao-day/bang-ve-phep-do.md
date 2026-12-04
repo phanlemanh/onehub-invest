@@ -1,6 +1,6 @@
 # VH1b — bảng vế × phép đo (trước vòng chấm 3, GS phán 04/12)
 
-Mỗi vế máy đo được của AC-1…AC-6 (128 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
+Mỗi vế máy đo được của AC-1…AC-6 (129 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
 ca phải ĐỎ. Bản chép không cấy chạy cả sáu khối ca phải XANH. Lệnh dựng lại bảng này:
 
 ```bash
@@ -64,6 +64,10 @@ Tự soát lần 8 chỉ ra ba vế (mức thấp, đều là lối đi vòng b�
 - AC-2: mỗi ca từ chối không được nêu tên lý do của ca khác.
 - AC-5: `xuat-workflow` chạy với `GIT_TRACE` trỏ tệp vết; mọi tiến trình git (kể cả đường tuyệt đối, lệnh chỉ đọc) để lại vết.
 
+Tự soát lần 9 (tác tử ngữ cảnh mới, ưu tiên lỗi kỹ sư viết nhầm thật): **không còn vế sót** — 72 vế xét, 23 phép cấy tự chọn
+đều đỏ. Nó nêu một chỗ hợp đồng không hứa (plist `cai` ghi chỉ đo gián tiếp); đã thêm luôn ca so plist `cai` ghi với bản `ve`
+in (phép cấy 2G).
+
 ## Vế máy đo (cấy lỗi)
 
 | Mã | AC | Vế | Cấy (tệp) | Ca đỏ khi cấy | Kết quả |
@@ -83,7 +87,7 @@ Tự soát lần 8 chỉ ra ba vế (mức thấp, đều là lối đi vòng b�
 | 1m | AC-1 | gốc mặc định theo vị trí cai.mjs, không theo thư mục đang đứng | `cai.mjs` | VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs | đỏ (bắt được) |
 | 2a | AC-2 | cai ghi plist 0600 | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2b | AC-2 | chuỗi plutil -lint → bootout → bootstrap | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
-| 2c | AC-2 | cai lần hai: cùng băm | `cai.mjs` | VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi | đỏ (bắt được) |
+| 2c | AC-2 | cai lần hai: cùng băm | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2d | AC-2 | go gọi bootout | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
 | 2e | AC-2 | go: không còn plist | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
 | 2f | AC-2 | go: không còn tệp trạng thái | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
@@ -112,6 +116,7 @@ Tự soát lần 8 chỉ ra ba vế (mức thấp, đều là lối đi vòng b�
 | 2D | AC-2 | go: đúng một dòng nhắc (không \n trong lời gọi nhắc) | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
 | 2E | AC-2 | go: không in thẳng ra stdout ngoài bộ ghi | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
 | 2F | AC-2 | từ chối: mỗi ca một thông điệp riêng | `cai.mjs` | VH1b-AC-2 từ chối «worktree»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
+| 2G | AC-2 | plist cai ghi đúng bản ve in | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2p | AC-2 | go: bootout không gỡ được thì thoát 1, plist còn | `cai.mjs` | VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ» | đỏ (bắt được) |
 | 3a | AC-3 | con nhận GH_TOKEN = giá trị tệp | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 3b | AC-3 | argv con = đuôi argv của bọc | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
@@ -197,7 +202,7 @@ Tự soát lần 8 chỉ ra ba vế (mức thấp, đều là lối đi vòng b�
 | 6f | AC-6 | sau go sổ launchctl giả không còn nhãn | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6g | AC-6 | in nhịp đọc từ plist và số phút đo (đầu ra E6) | `cai.test.mjs` | đầu ra E6 thiếu dòng /^StartInterval=300 phut=\d+$/ | đỏ (bắt được) |
 
-cay-loi: 128 vế, 0 hỏng
+cay-loi: 129 vế, 0 hỏng
 
 Các ca «chiều đỏ» viết sẵn trong hợp đồng (AC-1 StartInterval 600, AC-3 bọc bỏ argv, AC-4 bỏ tra issue mở, AC-5 contents: write,
 AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. Chúng đứng song song với bảng trên, không thay bảng.
