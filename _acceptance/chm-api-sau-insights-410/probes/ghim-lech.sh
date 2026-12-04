@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # HT44 AC-4 vế «danh sách ghim lệch DB → lệnh dừng mã 2, gọi tên mã lệch».
 # Chỉ đọc DB `oneinvest` (chế độ `ma` gọi maDai → kiemGhim). Không sửa cây kho: chép acceptance.mjs vào cây tạm,
-# symlink app/, db/, scripts/lib/ về kho, thay ma-dai-32.json bằng bản cấy lệch.
+# symlink app/, db/, data-api/, scripts/lib/ về kho, thay ma-dai-32.json bằng bản cấy lệch.
 # Ba ca đỏ (mỗi ca phải thoát 2 và in đúng mã cấy) + đối chứng xanh (danh sách thật thoát 0 ở chế độ `ma`).
 set -u
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 SRC="$ROOT/scripts/chuyen-huong-ma-thi-truong"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/scripts/chuyen-huong-ma-thi-truong"
-ln -s "$ROOT/app" "$T/app"; ln -s "$ROOT/db" "$T/db"; ln -s "$ROOT/scripts/lib" "$T/scripts/lib"
+ln -s "$ROOT/app" "$T/app"; ln -s "$ROOT/db" "$T/db"; ln -s "$ROOT/data-api" "$T/data-api"; ln -s "$ROOT/scripts/lib" "$T/scripts/lib"
 cp "$SRC/acceptance.mjs" "$T/scripts/chuyen-huong-ma-thi-truong/"
 loi=0
 ca() { # tên, biểu thức node biến đổi mảng m, mã phải hiện trong lời dừng
