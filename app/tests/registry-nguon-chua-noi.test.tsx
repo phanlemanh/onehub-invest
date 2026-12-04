@@ -126,7 +126,35 @@ test("BN-AC-8 S10 hien rieng, khong cong vao o; S06, S08 nhu truoc", () => {
   assert.equal(s10.lyDoRieng, "không có vị trí")
   for (const s of ["S06", "S08"]) assert.deepEqual(dong(sau, s), dong(truoc, s), `${s} không đổi`)
   const lyDo = new Set(sau.chuaNoi.filter((m) => m.source === "S10").map((m) => m.lyDo))
-  assert.deepEqual([...lyDo], ["khong-vi-tri"], "danh sách chưa nối mang lý do của project_links")
+  assert.deepEqual([...lyDo], ["khong-vi-tri"], "S10 chưa nối mang lý do «khong-vi-tri»")
+})
+
+test("BN-AC-8 danh sach chua noi mang ly do cua dong project_links tung ma (S07, S10, S16)", async () => {
+  // Quan hệ theo từng mã (review vòng 4): lý do trên danh sách = ly_do của đúng dòng project_links chua_noi cùng (nguồn, mã) —
+  // không chỉ «chuỗi có mặt», vì doc.ts có hằng rơi về 'khong-vi-tri' cho S10.
+  const ly = async () => new Map((await c.query(`SELECT source || '|' || source_project_id AS k, ly_do FROM project_links
+    WHERE source IN ('S07', 'S10', 'S16') AND status = 'chua_noi'`)).rows.map((r) => [r.k, r.ly_do]))
+  const soSanh = (d: DanhBa, m: Map<string, string>) => d.chuaNoi.filter((x) => m.has(`${x.source}|${x.ma}`))
+    .filter((x) => x.lyDo !== m.get(`${x.source}|${x.ma}`)).map((x) => `${x.source}:${x.lyDo}`)
+  const m0 = await ly()
+  assert.ok(m0.size > 0, "bản chép có dòng project_links chua_noi sau áp")
+  assert.ok(sau.chuaNoi.filter((x) => m0.has(`${x.source}|${x.ma}`)).length > 0, "danh sách chưa nối có mã của project_links")
+  assert.deepEqual(soSanh(sau, m0), [], "lý do từng mã bằng ly_do của dòng project_links")
+  // Chiều đỏ: đổi ly_do của một dòng S10 sang giá trị lạ thì danh sách phải mang đúng giá trị ấy (hằng rơi về không qua được).
+  await c.query("SAVEPOINT ly_do_la")
+  try {
+    const { rowCount } = await c.query(`UPDATE project_links SET ly_do = 'thu-ly-do-la' WHERE (source, source_project_id) =
+      (SELECT source, source_project_id FROM project_links WHERE source = 'S10' AND status = 'chua_noi' ORDER BY source_project_id LIMIT 1)`)
+    assert.equal(rowCount, 1, "có dòng S10 chưa nối để đổi lý do")
+    const d = await docDanhBa(c)
+    assert.ok(d.chuaNoi.some((x) => x.source === "S10" && x.lyDo === "thu-ly-do-la"), "chiều đỏ: lý do lạ của project_links hiện trên danh sách")
+    assert.deepEqual(soSanh(d, await ly()), [], "sau đổi, lý do từng mã vẫn bằng project_links")
+  } finally {
+    await c.query("ROLLBACK TO SAVEPOINT ly_do_la")
+  }
+})
+
+test("BN-AC-8 S07 dem mot lan trong danh sach chua noi", () => {
   assert.equal(sau.chuaNoi.filter((m) => m.source === "S07").length, dong(sau, "S07")!.chuaNoi, "mỗi dự án đếm một lần")
 })
 
