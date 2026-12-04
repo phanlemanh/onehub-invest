@@ -347,8 +347,9 @@ test("CG17-AC-5 số và danh sách theo bộ lọc bán hay thuê, loại hình
     assert.equal((await docCung("r-0", TS({ kind: "rent" }))).tong, 2, "CG17-AC-5 căn thuê r-0 so với hai căn thuê");
   };
   await kiem();
-  await phaiDo("const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);\n  const goc",
-    "const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, null]);\n  const goc", kiem, /CG17-AC-5 ô \{"project"/);
+  // CG22 đổi câu gọi thành truyVan((o) => dealsNheSql({ ...o, suyRa }), …): mốc đột biến theo câu mới, cùng một chỗ thay (bỏ project).
+  await phaiDo("const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);\n  const goc",
+    "const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, null]);\n  const goc", kiem, /CG17-AC-5 ô \{"project"/);
 });
 
 test("CG17-AC-7 đường lấy danh sách kiểm phiên, bỏ liên hệ và nội dung theo vai, chạy trên cloud", async () => {

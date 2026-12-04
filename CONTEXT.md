@@ -147,9 +147,14 @@ _Avoid_: gắn cụm, linked (trên UI)
 _Avoid_: gắn toà, căn suy ra
 
 **Toà · theo tin đăng**: Chữ toà người đăng viết trong tin (mã tòa thô), hiện nguyên văn trên Trang tin, chưa đối chiếu Danh bạ — khác toà «theo danh bạ» của tin đã định vị (VT0; PL37 dùng cùng nhãn cho chữ toà đọc từ bài).
-- Code: `block_raw` · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
+- Code: `block_raw`; chữ toà đọc từ bài khi `block_raw` trống: `building_name_post` (PL37) · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
 - Slug URL: — (dòng Thông số của Trang tin)
 _Avoid_: Block
+
+**Phân khu · theo tin đăng**: Tên phân khu, cụm người đăng viết trong bài, đọc ra có câu trích thật và tên nằm trong câu trích, hiện nguyên văn trên Trang tin cho tin chưa gắn Danh bạ — khác phân khu «theo Danh bạ» của tin đã định vị (PL37). Mỗi tin tối đa một dòng.
+- Code: `subdivision_name_post` · hằng nhãn `OFFER_SUBZONE_LABEL` · RESO: `SubdivisionName`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: phân khu chưa biết, khu (khi nói phân khu)
 
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
 - Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
@@ -691,6 +696,11 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 đường không có lối người rút (số qua người đăng) hiện «không có đường người rút» thay số 0. Lần chạy đầu của một đường chỉ lập mốc.
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
+
+**Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
+duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.
+- Code: `group_writing_convention_status`, `pipeline/scripts/do-quy-uoc-nhom.mjs`, `dq_check_results` `gcq1-quy-uoc` · RESO: —
+_Avoid_: luật nhóm, rule nhóm
 
 **Kiểm ngược**: mỗi tuần ISO, giấu giá trị đã có của một tin hay bài, cho đường làm giàu suy lại rồi so (bỏ-một-ra). Ra tỉ lệ
 đúng trên đúng + sai kèm cận dưới Wilson 95% và n, so tuần trước; «chênh có ý nghĩa» khi hai khoảng không chồng nhau. Tập đo

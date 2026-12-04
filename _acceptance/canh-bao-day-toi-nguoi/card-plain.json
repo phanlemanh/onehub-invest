@@ -1,0 +1,111 @@
+{
+ "feature_plain": "Khi kênh S03 đứt hay một điều kiện vận hành có tên đỏ, máy thu mở một issue trong kho riêng tư trên GitHub để anh được báo — mỗi sự cố một issue, nhắc mỗi 6 giờ, tự đóng khi hồi, nội dung chỉ mang mã nguồn và giờ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ báo đúng ngưỡng: S03 đứt báo ngay khi bộ canh thấy dấu hiệu, hoặc mất tín hiệu quá 30′ ban ngày / 60′ ban đêm; DB chết, facts không đẩy quá 120′, lời gọi model hỏng hàng loạt cũng báo; job hỏng chỉ ghi nhật ký cho tới khi dọn báo động giả."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ mở đúng một issue cho một sự cố, chạy lại bao nhiêu lần cũng không mở thêm, kể cả khi máy mất tệp nhớ."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ soạn nội dung issue chỉ từ khuôn cố định: mã điều kiện, mã nguồn S0x, giờ, ngưỡng, chỉ dẫn runbook — không chép dòng log thô."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chặn trước khi gửi nếu nội dung lỡ mang tên nguồn thật hay định danh tài khoản thu."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ định nghĩa khuôn dòng «AUTH FAIL [S0x]» và mở một issue cho mỗi nguồn hỏng đăng nhập (S02 đang hỏng từ 13/11)."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ phát lại một tuần log thật: tối đa 5 cảnh báo, và phải thấy cảnh báo S02 hỏng đăng nhập."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chỉ gửi tới kho riêng tư onehub-coord (kiểm riêng tư trước khi gửi) bằng tín hiệu dispatch mang khoá chống trùng; workflow ở đó mở issue bằng tài khoản bot để anh được thông báo; không bao giờ qua Zalo hay gateway."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ không im lặng khi hỏng: GitHub lỗi thì ghi lỗi và lượt sau gửi lại; thiếu log hay DB chết thì ghi nhật ký, vẫn xét các điều kiện còn lại."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG nhắc trước đủ 6 giờ; sự cố hồi thì đóng issue, tái phát thì mở issue mới."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG trễ quá 35′: phát lại sự cố 13/11 trên bản chép log thật phải ra đúng một issue S03 trong 35′ sau lúc rơi, nhắc 6 giờ, đóng khi kênh hồi."
+  },
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG cài lịch chạy 5′, không dựng workflow ở kho riêng tư, không gửi issue thật — bước triển khai sau gộp, cần lời riêng của anh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG có cảnh báo Kev — Kev đã bỏ 15/11; cảnh báo lời gọi model hỏng hàng loạt thay chỗ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG biến job hỏng thành issue trước khi dọn báo động giả (VH5)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG làm phần của hàng khác: dòng AUTH FAIL ở các bộ thu ngoài S02, dead-man ngoài máy, Ops cloud hiện đúng S03."
+  },
+  {
+   "id": "OOS-5",
+   "p": "KHÔNG BAO GIỜ gửi qua Zalo, gateway hay kênh chat nào — cấm, không phải hoãn."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Điều kiện: mỗi tín hiệu S03, DB, facts, đăng nhập nguồn, model, job đều có AC (AC-1, AC-6, AC-7); Kev ra ngoài phạm vi."
+  },
+  {
+   "i": 1,
+   "p": "Vòng đời một sự cố: mở, lặp, mất tệp nhớ, nhắc 6 giờ, hồi, tái phát (AC-2, AC-3)."
+  },
+  {
+   "i": 2,
+   "p": "Đường ra: gửi được, bị chặn tầng A, kho không riêng tư, GitHub hỏng, nội dung đúng khuôn (AC-4, AC-5, AC-9, AC-10)."
+  },
+  {
+   "i": 3,
+   "p": "Dữ liệu và giờ: biên ngưỡng, log thật sự cố 13/11, log thật một tuần, nguồn vắng, giờ UTC lẫn giờ VN (AC-1, AC-7, AC-8, AC-10)."
+  },
+  {
+   "i": 4,
+   "p": "Thước: mỗi ô có ít nhất một AC; ô log thật phụ thuộc log 13/11 còn trên máy thu lúc chấm (đo 30/11 còn 92 dòng)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "P0 — phép đo đang ngầm theo đường «mở issue bằng tài khoản anh», trong khi đường đúng là gửi qua workflow để anh được thông báo. Đã sửa: mọi AC đo việc mở/nhắc/đóng không phụ thuộc đường gửi; khuôn gói tin gửi workflow được ghim và kiểm khứ hồi; workflow là hàng triển khai riêng (VH1b)."
+  },
+  {
+   "i": 1,
+   "p": "P1 — kiểm «không chép log» dễ đỏ oan vì giờ trùng. Đã sửa: kiểm từng dòng khớp khuôn, chỉ cấm các mảnh nhạy (mã nhóm, chữ KILL)."
+  },
+  {
+   "i": 2,
+   "p": "P1 — luật đóng issue chưa khớp, và tín hiệu chập chờn có thể mở hai issue. Đã sửa: chỉ đóng khi hồi hai lượt liền (10′), có ca biên."
+  },
+  {
+   "i": 3,
+   "p": "P1 — chưa thử ca DB chết. Đã sửa: thêm ca DB chết, cảnh báo DB vẫn phải mở."
+  },
+  {
+   "i": 4,
+   "p": "P1 — chưa nói đọc tệp log nào cho AUTH FAIL. Đã sửa: danh sách tệp gom một chỗ, phát lại tuần thật phải thấy S02 hỏng đăng nhập."
+  }
+ ]
+}
