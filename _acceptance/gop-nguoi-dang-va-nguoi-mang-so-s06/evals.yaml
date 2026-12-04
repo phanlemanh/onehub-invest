@@ -55,7 +55,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-7
     paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
-    expected: "do-danh-ba-sdt N1 và nap-lai-nguoi đếm cả S06 trên fixture E1; probes/dem-doc-lap.sql (SQL viết riêng, không dùng mã của lib) cho số «môi giới mang SĐT qua chuỗi gộp» bằng số bộ dựng báo. Đột biến bỏ S06 khỏi NGUON_GOP làm thước đỏ, thông điệp ghim «NG0-AC-7 N1 thiếu S06»."
+    expected: "do-danh-ba-sdt N1 và nap-lai-nguoi đếm cả S06 trên fixture E1; probes/dem-doc-lap.sql (SQL viết riêng, không dùng mã của lib) cho số «môi giới mang SĐT qua chuỗi gộp» bằng số bộ dựng báo. Đột biến thước bỏ S06 khỏi NGUON_N1 (bộ dựng thật) đỏ, thông điệp ghim «NG0-AC-7 N1 thiếu S06», kèm đối chứng bản chép không đổi; đột biến bộ dựng bỏ S06 khỏi NGUON_GOP (thước thật) đỏ «NG0-AC-7 bộ dựng không gộp đủ cặp N1 đếm»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8

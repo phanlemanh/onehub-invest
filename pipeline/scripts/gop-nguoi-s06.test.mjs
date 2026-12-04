@@ -6,6 +6,7 @@
 // Mỗi phép đo có đối chứng dương trên cùng fixture và một đột biến (bản chép lib trong thư mục tạm) đỏ với thông điệp ghim.
 import { strict as assert } from "node:assert";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -101,6 +102,32 @@ const DOT_BIEN = {
   },
   luiMoiLyDo: { tep: DB, tu: "AND g.reason = $1 AND", thanh: "AND (g.reason = $1 OR g.reason LIKE 'sdt-mot-mot%') AND" },
 };
+// Đột biến THƯỚC N1 (PB23 soát 04/12: đột biến boS06 chỉ sửa bộ dựng, nên ca AC-7 cũ đỏ vì bộ dựng không gộp, không vì thước thiếu
+// S06). Chép do-danh-ba-sdt.mjs (có đổi) và scripts/nap-lai-nguoi.mjs (trỏ về bản đổi) vào thư mục tạm; import tương đối khác trỏ về
+// bản thật bằng URL tuyệt đối, `pg` trỏ về gói của pipeline. Bộ dựng (lib) để nguyên bản thật.
+const PIPE = join(ROOT, "pipeline");
+const DOT_BIEN_THUOC = {
+  n1BoS06: { tu: "export const NGUON_N1 = NGUON_GOP;", thanh: `export const NGUON_N1 = Object.freeze(NGUON_GOP.filter((s) => s !== "S06"));` },
+};
+async function thuocDotBien(d) {
+  const nha = mkdtempSync(join(tmpdir(), "ng0-thuoc-dot-bien-"));
+  const pgUrl = pathToFileURL(createRequire(join(PIPE, "scripts/nap-lai-nguoi.mjs")).resolve("pg")).href;
+  const doiDuong = (ma, goc, thay = {}) => ma
+    .replace(/from "(\.{1,2}\/[^"]+)"/g, (m, f) => `from "${thay[join(goc, f)] ?? pathToFileURL(join(goc, f)).href}"`)
+    .replace(/from "pg"/g, `from "${pgUrl}"`);
+  let sdt = readFileSync(join(PIPE, "do-danh-ba-sdt.mjs"), "utf8");
+  assert.equal(sdt.split(d.tu).length, 2, `NG0 đột biến thước lệch mã: ${d.tu}`);
+  writeFileSync(join(nha, "do-danh-ba-sdt.mjs"), doiDuong(sdt.replace(d.tu, () => d.thanh), PIPE));
+  let nap = readFileSync(join(PIPE, "scripts/nap-lai-nguoi.mjs"), "utf8");
+  const dongRoot = `const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");`;
+  assert.equal(nap.split(dongRoot).length, 2, "NG0 đột biến thước lệch mã: dòng ROOT của nap-lai-nguoi.mjs");
+  nap = doiDuong(nap.replace(dongRoot, () => `const ROOT = ${JSON.stringify(ROOT)};`), join(PIPE, "scripts"),
+    { [join(PIPE, "do-danh-ba-sdt.mjs")]: pathToFileURL(join(nha, "do-danh-ba-sdt.mjs")).href });
+  writeFileSync(join(nha, "nap-lai-nguoi.mjs"), nap);
+  const m = await import(pathToFileURL(join(nha, "nap-lai-nguoi.mjs")).href);
+  return { soN1: m.soN1, don: () => rmSync(nha, { recursive: true, force: true }) };
+}
+
 async function doTrenDotBien(doi, ca, mau) {
   const { L, don } = await banChepLib(doi);
   try {
@@ -505,18 +532,20 @@ test("NG0-AC-6 đột biến tra người theo số ở nguồn khác: đỏ «g
 });
 
 // ---- AC-7 (E7) ----
-async function caAC7(c, L) {
+async function caAC7(c, L, demN1 = soN1) {
   await dungE1(c);
   await L.dungNguoi(c, yen); // tắt: dựng đủ người, chưa gộp
-  const n1Truoc = await soN1(c, { boQuaGop: true });
+  const n1Truoc = await demN1(c, { boQuaGop: true });
   const dlTruoc = await demDocLap(c);
   const moc = await mocSuKien(c);
   await batCongTacS06(c);
   const k = await L.dungNguoi(c, yen);
   const gop = k.theo_nguon.S06?.gop ?? 0;
-  const n1Sau = await soN1(c);
-  if (!(n1Truoc.S06 > 0 && n1Truoc.S06 === gop && n1Sau.S06 === 0)) {
-    assert.fail(`NG0-AC-7 N1 thiếu S06: trước=${n1Truoc.S06} gộp=${gop} sau=${n1Sau.S06}`);
+  const n1Sau = await demN1(c);
+  // Hai lỗi, hai thông điệp: thước không đếm S06 (đột biến thước) khác bộ dựng không gộp đủ cặp thước đếm (đột biến bộ dựng).
+  if (!(n1Truoc.S06 > 0)) assert.fail(`NG0-AC-7 N1 thiếu S06: trước=${n1Truoc.S06} gộp=${gop} sau=${n1Sau.S06}`);
+  if (!(n1Truoc.S06 === gop && n1Sau.S06 === 0)) {
+    assert.fail(`NG0-AC-7 bộ dựng không gộp đủ cặp N1 đếm: trước=${n1Truoc.S06} gộp=${gop} sau=${n1Sau.S06}`);
   }
   assert.equal(n1Truoc.S06, 3, "NG0-AC-7 đối chứng dương: N1 S06 trước phải đếm đủ 3 cặp của fixture");
   const dich = await gopSaiDich(c, moc);
@@ -536,8 +565,20 @@ test("NG0-AC-7 thước N1 + nap-lai-nguoi phủ S06; đếm SQL độc lập kh
   await withTx((c) => caAC7(c, LIB_THAT));
 });
 
-test("NG0-AC-7 đột biến bỏ S06 khỏi NGUON_GOP: thước đỏ «N1 thiếu S06»", async () => {
-  await doTrenDotBien([DOT_BIEN.boS06], caAC7, /NG0-AC-7 N1 thiếu S06/);
+test("NG0-AC-7 đột biến bộ dựng bỏ S06 khỏi NGUON_GOP (thước thật): đỏ «bộ dựng không gộp đủ cặp N1 đếm»", async () => {
+  await doTrenDotBien([DOT_BIEN.boS06], caAC7, /NG0-AC-7 bộ dựng không gộp đủ cặp N1 đếm/);
+});
+
+test("NG0-AC-7 đột biến thước N1 bỏ S06 (bộ dựng thật): đỏ «N1 thiếu S06»", async () => {
+  const { soN1: soN1Do, don } = await thuocDotBien(DOT_BIEN_THUOC.n1BoS06);
+  try {
+    // đối chứng: bản chép KHÔNG đổi của cùng hai tệp phải qua — đỏ ở dưới là do đột biến, không do cách chép
+    const { soN1: soN1Chep, don: donChep } = await thuocDotBien({ tu: DOT_BIEN_THUOC.n1BoS06.tu, thanh: DOT_BIEN_THUOC.n1BoS06.tu });
+    try { await withTx((c) => caAC7(c, LIB_THAT, soN1Chep)); } finally { donChep(); }
+    await assert.rejects(withTx((c) => caAC7(c, LIB_THAT, soN1Do)), /NG0-AC-7 N1 thiếu S06/);
+  } finally {
+    don();
+  }
 });
 
 // ---- AC-9 (E9) ----
