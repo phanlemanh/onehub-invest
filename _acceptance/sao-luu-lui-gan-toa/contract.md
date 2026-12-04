@@ -5,7 +5,7 @@ slug: sao-luu-lui-gan-toa
 owner: Mạnh
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by:
 veto_state: mo
 veto_opened_at: 2026-12-03T19:36:26Z
@@ -59,3 +59,10 @@ chạy gì: không bước tự động nào gọi công cụ, không migration,
   - Hiếm khi hai dòng chỉ khác mức bằng chứng (`evidence_tier`) hoặc phiên bản cách làm (`method_version`): công cụ báo lệch và dừng
     (thoát 1), không tự sửa dòng ấy. Bước ghi `ghiGan` nhận dòng theo sáu cột còn lại và hàng này không sửa `ghiGan`.
 - Vì có giới hạn trên, hàng không đi tiếp bằng làn máy thông: Mạnh ký ở Cổng Bằng chứng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: các ca kiểm của công cụ sao lưu và lùi không nằm trong lệnh test của CI, nên sửa công cụ sau này có thể làm hỏng mà CI vẫn xanh.
+  - Ngoài-2: ca «có dòng lạ sẵn lúc sao lưu rồi lùi» mà bản mô tả kiểm hứa chưa được thử thật.
+  - Ngoài-3: chốt «tệp của DB khác» chỉ so tên DB, không so máy chủ; hai máy có DB trùng tên thì công cụ coi là một.
+  - Ngoài-4: ca kiểm «tệp không có thì thoát 5» thực ra chỉ thử lỗi kết nối DB, chưa chứng được ca thiếu tệp.
+  - Ngoài-5: ca kiểm cấy dòng lạ sau lúc sao lưu, chưa có ca cấy trước lúc sao lưu như đã hứa.
+  - AC-2: lệnh `--so` không từ chối tệp sao lưu của DB khác (trả 0 hoặc 1 thay vì 4); chỉ `--lui` từ chối, nên không ghi nhầm dữ liệu.
