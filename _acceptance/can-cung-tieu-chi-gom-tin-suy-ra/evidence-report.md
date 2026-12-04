@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8c404f7df6d53ae6ac54213df8d2d5056866bd52
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: can-cung-tieu-chi-gom-tin-suy-ra

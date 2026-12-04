@@ -5,7 +5,7 @@ slug: can-cung-tieu-chi-gom-tin-suy-ra
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-can-cung-tieu-chi-gom-tin-suy-ra-design.md
@@ -80,3 +80,7 @@ viết tay của CG16.
 ## Known limits
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: Một bước kiểm tra phụ nói bắt hết các cách lấy giờ nhưng chỉ thử 7 trong 12 cách; nếu sau này đường đọc dùng 5 cách còn lại thì bước này không báo. Hiện chưa chỗ nào dùng, số căn hiện cho người vận hành không đổi.
+  - Ngoài-2: Test ô «29–39 tr/m² · suy ra» trong tab dùng dữ liệu gõ tay, chưa đi trọn từ dữ liệu thật tới màn hình; nếu khoảng giá rơi giữa chừng thì test vẫn xanh. Phần kiểm bằng dữ liệu thật đã có ở bước chấm trên bản chép DB máy thu.
