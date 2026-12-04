@@ -44,7 +44,7 @@ after(async () => { await c?.end(); });
  */
 const SAI_TIER = `SELECT count(*) FROM asset_nodes WHERE catalog_tier IS DISTINCT FROM 'xac_minh'
   AND NOT (node_type = 'project' AND catalog_tier = 'mot_loi_khai'
-           AND coalesce(meta ->> 'nguon', meta ->> 'nguon_ung_vien') IN ('S06', 'S08', 'S09'))`;
+           AND coalesce(meta ->> 'nguon', meta ->> 'nguon_ung_vien', '') IN ('S06', 'S08', 'S09'))`;  // '' : NULL làm NOT(...) thành NULL, nút không nguồn lọt
 
 test("MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, khoá nút, CHECK và rào chỉ-thêm", { timeout: 600_000 }, async (t) => {
   await c.query(MIG);
