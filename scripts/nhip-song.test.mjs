@@ -58,6 +58,7 @@ function soO(o) {
   for (const [k, v] of Object.entries(kv)) assert.equal(r[k], v, `${ten}: ${k}`);
   assert.equal(r.status, r.ageSeconds >= r.thresholdSeconds ? "dut" : "song", `${ten}: status phải suy được từ tuổi và ngưỡng`);
   assert.equal(r.last, moi, `${ten}: last`);
+  return Object.keys(kv).length + 2; // số phép so thật đã qua của ô
 }
 
 /** Chạy ma trận trong tiến trình con với múi giờ `tz`; trả kết quả từng ô. */
@@ -73,8 +74,10 @@ console.log(JSON.stringify(o.map(([, now, moi]) => xetNhip({ now: new Date(now),
 
 for (const [nhom, ma] of [["VH2-AC-1", AC1], ["VH2-AC-2", AC2]]) {
   test(`${nhom} ma trận ${ma.length} ô`, () => {
-    for (const o of ma) soO(o);
-    console.log(`${nhom}: ${ma.length}/${ma.length} ô`);
+    let o_ = 0, phep = 0;
+    for (const o of ma) { phep += soO(o); o_++; }
+    assert.equal(o_, ma.length, `${nhom}: số ô đã so`);
+    console.log(`${nhom}: ${o_}/${ma.length} ô, ${phep} phép so`);
   });
 }
 
@@ -205,7 +208,10 @@ test("VH2-AC-8 phát lại 30 ngày: đúng ba sự cố, đỏ khi tuổi khôn
   const moc = tuLech();
   const k = MOC.khoa;
   assert.deepEqual([moc.length, moc[0], moc.at(-1)], [k.so_moc, k.moc_dau, k.moc_cuoi], "khoá của fixture");
-  assert.deepEqual([k.so_moc, k.so_khoang_ngay, k.so_khoang_dem], [29162, 23509, 5652], "số do probes/xuat-moc.mjs in ra lúc xuất");
+  // Đếm lại từ chính dãy mốc theo luật của probes/xuat-moc.mjs (khoảng ngày: mốc cuối khoảng rơi vào 7–22 giờ VN), không so hằng số.
+  const gioVn = (s) => new Date((s + 7 * 3600) * 1000).getUTCHours();
+  const ngay = moc.slice(1).filter((s) => gioVn(s) >= 7 && gioVn(s) < 22).length;
+  assert.deepEqual([k.so_moc, k.so_khoang_ngay, k.so_khoang_dem], [moc.length, ngay, moc.length - 1 - ngay], "khoá đếm của fixture khớp dãy mốc");
   const ra = phatLai(moc);
   const vnPhut = (s) => new Date((s + 7 * 3600) * 1000).toISOString().slice(0, 16);
   assert.equal(ra.length, 3, `khoảng đỏ: ${ra.map((r) => vnPhut(r.batDau)).join(", ")}`);

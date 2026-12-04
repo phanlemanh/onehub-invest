@@ -135,6 +135,23 @@ test("VH2-AC-4 không đo được giữ mã thoát bản trước cả khi có 
   assert.equal((await chay(DOI_CHUNG, [], { now: moc.quaHan })).code, 1, "mốc 80 giờ phải có hàng S03 quá hạn ở bản trước");
 });
 
+test("VH2-AC-4 chiều xanh trên dữ liệu thật: sổ nguồn chỉ còn S03, mốc 34 giờ — sống 0, không đo được 0, đứt 1; mốc 80 giờ cả ba 1", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {
+  // Bản trước ở mốc 34 giờ có thể đã thoát 1 vì nguồn KHÁC quá hạn trên bản chép, nên so «như bản trước» không ghim được chiều xanh. Ở
+  // đây client thật bị lọc sổ nguồn về đúng S03 (dòng sổ mang khoá code; dòng của phép dò không mang): mã thoát chỉ còn do S03 và nhịp.
+  const { runCheck } = await import("./check-freshness.mjs");
+  const chiS03 = { query: async (...a) => { const r = await client.query(...a); return { ...r, rows: r.rows.filter((x) => !("code" in x) || x.code === "S03") }; } };
+  const nhip = (tt, now) => tt === "khong-do-duoc" ? { code: "S03", status: tt, reason: "không có thư mục bản thu", error: "KHONG_CO" }
+    : { code: "S03", status: tt, ageSeconds: tt === "dut" ? 3600 : 60, thresholdSeconds: 1800, held: false, frame: "day", last: now.toISOString() };
+  for (const [now, nen] of [[moc.tuoi34, 0], [moc.quaHan, 1]]) {
+    const goc = await runCheck(chiS03, { now });
+    assert.ok(goc.bad.every((x) => x.code === "S03"), "sổ nguồn đã lọc chỉ còn hàng S03");
+    assert.equal(goc.exitCode, nen, `mốc ${now.toISOString()}: không nhịp, mã thoát theo hàng S03`);
+    for (const [tt, ma] of [["song", nen], ["khong-do-duoc", nen], ["dut", 1]]) {
+      assert.equal((await runCheck(chiS03, { now, nhip: nhip(tt, now) })).exitCode, ma, `mốc ${now.toISOString()} ${tt}: mã thoát`);
+    }
+  }
+});
+
 // ---------- AC-5 + AC-7: khối liveness trong bản tin thật ----------
 const NOW = () => moc.tuoi34.toISOString();
 const facts = (banThu, o = {}) => captureOpsFacts({ banThu, env: { DATABASE_URL: DB_URL, OPS_FACTS_NOW: NOW() }, ...o });

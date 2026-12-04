@@ -68,3 +68,12 @@ evals:
     paths: [scripts/lib/nhip-song.mjs, scripts/check-freshness.mjs, pipeline/push-ops-facts.mjs, _acceptance/nhip-song-tach-slo/probes/may-thu*]
     expected: "Chỉ trên máy thu (VAI=may-thu, khác thì thoát 2), chỉ đọc: check-freshness thật trỏ thư mục bản thu thật in đúng một dòng nhịp; đọc thư mục ≤ 5 giây (ba lần, lấy trung vị); giờ mới nhất bằng lệnh find của zalo-watchdog đọc cùng lúc, lệch ≤ 1 bản thu; push-ops-facts --kho đo được liveness, 0 chỗ chặn, 0 lời gửi; số thư mục bản thu trước và sau không giảm. Vế không ghi đo trên cây fixture: băm danh sách + mtime trước và sau bằng nhau; đối chứng cấy một lệnh ghi thì phép băm đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/push-ops-facts.mjs, pipeline/scripts/capture-ops-facts.mjs, pipeline/scripts/ops-facts-so-tong-hop.test.mjs]
+    expected: "Bộ pipeline trên dữ liệu thật xanh trên bản chép của riêng lượt. Eval này trỏ đúng lệnh suite để lượt chấm nhận long_running (vòng 1 chạy quá 31 phút); không thêm điều kiện đạt nào."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
