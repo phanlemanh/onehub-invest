@@ -5,7 +5,7 @@ slug: do-duoi-600
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-05-do-duoi-600-design.md
 veto_state: mo
 veto_opened_at: 2026-12-04T19:58:13Z
