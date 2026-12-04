@@ -8,7 +8,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/bo-chuyen.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/bo-chuyen.sh
     layer: backend-effect
     paths: ["pipeline/lib/ban-ghi-nguon*.mjs"]
     expected: >
@@ -35,7 +35,7 @@ evals:
   - id: E3
     criterion: AC-3
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/the.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/the.sh
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/khop-du-an*.mjs", "pipeline/lib/ban-ghi-nguon*.mjs"]
     expected: >
@@ -49,7 +49,7 @@ evals:
   - id: E4
     criterion: AC-4
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/ap.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/ap.sh
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/khop-du-an*.mjs"]
     expected: >
@@ -64,7 +64,7 @@ evals:
   - id: E5
     criterion: AC-5
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/ap.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/ap.sh
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs"]
     expected: >
@@ -75,7 +75,7 @@ evals:
   - id: E6
     criterion: AC-6
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/noi-san.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/noi-san.sh
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/khop-du-an*.mjs", "pipeline/lib/ban-ghi-nguon*.mjs"]
     expected: >
@@ -89,7 +89,7 @@ evals:
   - id: E7
     criterion: AC-7
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/ben-doc.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/ben-doc.sh
     long_running: 60
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/ban-ghi-nguon*.mjs", "pipeline/lib/khop-du-an*.mjs"]
@@ -102,7 +102,7 @@ evals:
   - id: E8
     criterion: AC-8
     executor: test
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/o-man.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/o-man.sh
     layer: backend-effect
     paths: ["app/src/lib/ops/registry/doc.ts", "app/src/components/ops/registry/registry-view.tsx", "app/tests/registry-nguon-chua-noi*.test.ts*"]
     expected: >
@@ -117,7 +117,7 @@ evals:
   - id: E9
     criterion: AC-9
     executor: script
-    cmd: bash _acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh
+    cmd: DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh
     long_running: 60
     layer: backend-effect
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/ban-ghi-nguon*.mjs", "pipeline/lib/khop-du-an*.mjs", "app/src/lib/ops/registry/doc.ts", "app/src/components/ops/registry/registry-view.tsx"]

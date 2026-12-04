@@ -4,7 +4,7 @@
 #   Phần 2 (bên đọc THẬT, finding vòng 1): dung() của danh-ba-vat-the.mjs, gọi luôn buocS09DanhBa của lib/s09-dung.mjs, chạy trên bản
 #   chép DB máy thu dùng một lần cho từng mốc. Lệnh dựng vật thể tự COMMIT nên không bọc được trong giao dịch lùi. Ba mốc phải bằng
 #   nhau về GIÁ TRỊ (S4 vòng 3): bản đồ bí danh khoá → đích bên đọc đọc vào, phần chênh dung() ghi ra trên bảng vật thể, cùng tóm tắt
-#   số đếm. Chiều đỏ: ở mốc áp, trỏ một bí danh toà S09 sang đích của bí danh toà S09 khác (số bí danh giữ nguyên) thì ĐẦU RA của
+#   số đếm. Chiều đỏ: ở mốc áp, nghỉ một bí danh toà S09 mà dung() đang dùng thì ĐẦU RA của
 #   dung() (phần chênh ghi ra hay tóm tắt) khác — không tính băm bảng bí danh probe tự sửa.
 source "$(dirname "${BASH_SOURCE[0]}")/_chung.sh"
 chay_db e7 pipeline node scripts/noi-du-an-nguon-that.mjs ben-doc
@@ -20,10 +20,10 @@ echo "chiều đỏ phần 1: cấy bí danh S09 dạng toà → phép so bản 
 chay_moc() { # chay_moc <mốc> [--cay-do] → in hai dòng GIA_TRI và TOM_TAT
   local moc="$1"; shift
   local t="oneinvest_suite_da3_e7_${moc}_$$" ra
-  bash "$DB_THU" "$t" >/dev/null
-  ra="$(cd "$ROOT/pipeline" && DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$t" \
-    node scripts/noi-du-an-nguon-that.mjs ben-doc-that --moc "$moc" "$@" 2>&1)" || { bash "$DB_THU" "$t" --xoa >/dev/null 2>&1; echo "$ra" >&2; return 1; }
-  bash "$DB_THU" "$t" --xoa >/dev/null 2>&1 || true
+  dung_thu "$t" || return 1
+  ra="$(cd "$ROOT/pipeline" && DATABASE_URL="$(URL_THU "$t")" \
+    node scripts/noi-du-an-nguon-that.mjs ben-doc-that --moc "$moc" "$@" 2>&1)" || { xoa_thu "$t"; echo "$ra" >&2; return 1; }
+  xoa_thu "$t"
   echo "$ra" | grep -E '^(GIA_TRI|TOM_TAT) ' | head -2
 }
 R0="$(chay_moc truoc)" || { echo "ĐỎ: bên đọc thật lỗi ở mốc trước áp"; exit 1; }
@@ -50,4 +50,4 @@ if [ "$(dr "$RD")" = "$(dr "$R0")" ] && [ "$(tt "$RD")" = "$(tt "$R0")" ]; then
 fi
 if [ "$(dr "$RD")" != "$(dr "$R0")" ]; then ra="phần chênh dung() ghi ra khác"; else ra="phần chênh ghi ra không đổi"; fi
 if [ "$(tt "$RD")" = "$(tt "$R0")" ]; then dem="tóm tắt số đếm KHÔNG đổi"; else dem="tóm tắt số đếm khác"; fi
-echo "chiều đỏ phần 2: trỏ một bí danh toà S09 sang đích khác (số bí danh giữ nguyên) → đầu ra bên đọc đổi: $ra; $dem"
+echo "chiều đỏ phần 2: nghỉ một bí danh toà S09 dung() đang dùng → đầu ra bên đọc đổi: $ra; $dem"

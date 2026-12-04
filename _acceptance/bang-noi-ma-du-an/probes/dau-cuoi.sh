@@ -5,17 +5,16 @@
 # thay vì 62). AC-9 đòi số của dữ liệu thật hôm nay.
 # Tạo phẩm ra .acceptance-runs/bang-noi-ma-du-an/ (không ghi cây hồ sơ khi chạy); chỉ chép dau-cuoi.md, the-S07.md (đầu vào E10)
 # vào evidence/ khi nội dung khác — sau Cổng Bằng chứng cây hồ sơ là chỉ đọc (bài học PL36 27/11).
-set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/_chung.sh"
 T="oneinvest_suite_da3_e9_$$"
 RA="$ROOT/.acceptance-runs/bang-noi-ma-du-an"
 EV="$ROOT/_acceptance/bang-noi-ma-du-an/evidence"
 LOG="$(mktemp -t da3-e9)"
-trap 'bash "$ROOT/db/db-thu.sh" "$T" --xoa >/dev/null 2>&1 || true; rm -f "$LOG"' EXIT
+trap 'xoa_thu "$T"; rm -f "$LOG"' EXIT
 mkdir -p "$RA"
-bash "$ROOT/db/db-thu.sh" "$T" >/dev/null
+dung_thu "$T"
 ma=0
-(cd "$ROOT/app" && DA3_RA="$RA" DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$T" \
+(cd "$ROOT/app" && DA3_RA="$RA" DATABASE_URL="$(URL_THU "$T")" \
   node --import tsx --test probes/da3-dau-cuoi.test.tsx) >"$LOG" 2>&1 || ma=$?
 tail -60 "$LOG"
 for t in dau-cuoi.md the-S07.md; do
