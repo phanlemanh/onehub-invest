@@ -110,7 +110,7 @@ test("DTT-AC-2 kho mở lần lượt: xanh, đóng và xoá đủ sáu DB", asy
   sach(r, "kho");
 });
 for (const [ten, cu, moi, mau] of [
-  ["không xoá DB", "for (const t of ten) await xoaDbThu(t);", "", /sót DB/],
+  ["không xoá DB", "for (const t of ten) await xoaDbThu(t).catch((e) => loi.push(e));", "", /sót DB/],
   ["không đóng kết nối", "c.on(\"error\", () => {}); await c.end().catch(() => {});", "", /treo quá trần|đóng/],
 ]) test(`DTT-AC-2 đối chứng đỏ: kho ${ten} thì bị bắt`, async () => {
   const r = await chay(kieuMoi(), { sua: (s) => { assert.ok(s.includes(cu), `khuôn «${cu}» không khớp`); return s.replace(cu, moi); } });
@@ -139,6 +139,25 @@ test("DTT-AC-3 bước dựng lược đồ đứng mãi: đỏ ở trần giờ
   assert.match(r.ra, /taoDbThu oneinvest_dbv_treo_a: dựng lược đồ quá 2000 ms/);
   assert.ok(r.ms < 8_000, `${r.ms} ms`);
   sach(r, "đứng mãi");
+});
+test("DTT-AC-3 ép trần 1 ms: chỉ bước dựng lược đồ quá trần, CREATE và DROP vẫn chạy, không sót; trần chung thì bị bắt", async () => {
+  const o = { env: { DBV_TRAN_MS: "1" } };
+  const r = await chay(kieuMoi(), o);
+  assert.equal(r.ma, 1, r.ra);
+  assert.match(r.ra, /dựng lược đồ quá 1 ms/);
+  assert.equal(r.tao.length, 1);
+  sach(r, "ép trần");
+  const cu = await chay(kieuMoi(), { ...o, sua: (s) => { const m = s.replace("query_timeout: TRAN_QT_MS + 5_000", "query_timeout: TRAN_MS"); assert.notEqual(m, s); return m; } });
+  assert.doesNotMatch(cu.ra, /dựng lược đồ quá 1 ms/);
+});
+test("DTT-AC-3 một DB không xoá được: các DB khác vẫn được xoá và after() đỏ; dừng ở lỗi đầu thì bị bắt", async () => {
+  const hong = (s) => { const m = s.replace("export async function xoaDbThu(ten) {", '$&\n  if (ten.endsWith("_a")) throw new Error("KHONG-XOA");'); assert.notEqual(m, s); return m; };
+  const r = await chay(kieuMoi(), { sua: hong });
+  assert.equal(r.ma, 1, r.ra);
+  assert.match(r.ra, /1 DB thử không xoá được/);
+  assert.deepEqual(r.sot, ["oneinvest_dbv_treo_a"]);
+  const cu = await chay(kieuMoi(), { sua: (s) => { const m = hong(s).replace("await xoaDbThu(t).catch((e) => loi.push(e));", "await xoaDbThu(t);"); return m; } });
+  assert.equal(cu.sot.length, 6);
 });
 test("DTT-AC-4 before() hết giờ khi đang mở dở: after() huỷ, đóng kết nối mở muộn, xoá DB", async () => {
   const r = await chay(kieuMoi("", ", { timeout: 1500 }"));

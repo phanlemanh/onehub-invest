@@ -18,9 +18,9 @@ evals:
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 2"
+    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 4"
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
-    expected: "exit 0, đúng 2 ca xanh, 0 đỏ, 0 bỏ qua: lỗi cấy ở DB thứ tư đỏ đúng lời; dựng đứng mãi đỏ ở 2000 ms, lời gọi tên DB, dưới 8 giây; không sót."
+    expected: "exit 0, đúng 4 ca xanh, 0 đỏ, 0 bỏ qua: ép trần 1 ms không chạm CREATE/DROP; một DB không xoá được thì DB khác vẫn được xoá; lỗi cấy ở DB thứ tư đỏ đúng lời; dựng đứng mãi đỏ ở 2000 ms, lời gọi tên DB, dưới 8 giây; không sót."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4

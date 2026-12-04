@@ -10,9 +10,11 @@ import pg from "pg";
 
 export const GOC = join(import.meta.dirname, "../..");
 const chayTep = promisify(execFile);
-/** Trần giờ một lượt dựng lược đồ và một lần nối (hồ sơ db-thu-khong-treo): quá thì ném lỗi gọi tên DB, không chờ mãi. */
+/** Trần giờ một lượt dựng lược đồ (hồ sơ db-thu-khong-treo): quá thì ném lỗi gọi tên DB, không chờ mãi. */
 export const TRAN_MS = Number(process.env.DBV_TRAN_MS ?? 180_000);
 const TRAN_NOI_MS = 30_000;
+/** Trần một câu CREATE/DROP DATABASE — riêng với TRAN_MS, để hạ TRAN_MS không làm hỏng bước xoá. Máy chủ tự huỷ câu trước khi client bỏ. */
+const TRAN_QT_MS = 180_000;
 
 export const MAY_CHU = process.env.DBV_PG_SERVER ?? "postgres://oneinvest:oneinvest@localhost:5433";
 
@@ -29,7 +31,7 @@ export function thuMucMigration({ hetSo = null, thay = process.env.DBV_MIG_THAY 
 }
 
 async function quanTri(sql) {
-  const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres`, connectionTimeoutMillis: TRAN_NOI_MS, query_timeout: TRAN_MS });
+  const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres`, connectionTimeoutMillis: TRAN_NOI_MS, statement_timeout: TRAN_QT_MS, query_timeout: TRAN_QT_MS + 5_000 });
   await c.connect();
   try {
     await c.query(sql);
@@ -95,7 +97,12 @@ export function khoDbThu() {
       huy.abort(new Error("kho DB thử đã đóng"));
       await hang;
       for (const c of noi) { c.on("error", () => {}); await c.end().catch(() => {}); }
-      for (const t of ten) await xoaDbThu(t);
+      const loi = [];
+      for (const t of ten) await xoaDbThu(t).catch((e) => loi.push(e));
+      if (loi.length > 0) {
+        process.exitCode = 1; // after() ở gốc tệp ném lỗi thì node:test chỉ in, mã thoát vẫn 0
+        throw new AggregateError(loi, `dong: ${loi.length} DB thử không xoá được`);
+      }
     },
   };
 }
