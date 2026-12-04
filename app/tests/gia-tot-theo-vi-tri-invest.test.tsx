@@ -167,7 +167,7 @@ after(async () => {
   await admin.end()
 })
 
-type Tin = { id: string; nut?: keyof typeof NUT; pct?: number; nhan?: string | null; over?: Record<string, unknown> }
+type Tin = { id: string; nut?: keyof typeof NUT; pct?: number; nhan?: string | null; n?: number; over?: Record<string, unknown> }
 const SDT = "+84900000001"
 /**
  * Ma trận dữ liệu (tin bán, thị trường TT trừ khi ghi khác). Mặc định: căn hộ, 2 tỷ, 50 m², 2 PN, Phường Một, không số.
@@ -214,8 +214,8 @@ async function nap(tins: Tin[]) {
     await admin.query(
       `INSERT INTO "${S}".offer_price_rank (offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap, nut, n, trung_vi, p20,
          hang_pct, duoi_trung_vi_pct, nhan, can_xac_minh, run_id)
-       VALUES ($1, $2, 'apartment', 2, 'gia-m2', 1, 'du_an', $3, 14, 45000000, 40000000, 10, $4, $5, $6, 'cg14-thu')`,
-      [t.id, r.kind, NUT[t.nut], pct, t.nhan === undefined ? "gia-tot" : t.nhan, pct > 35])
+       VALUES ($1, $2, 'apartment', 2, 'gia-m2', 1, 'du_an', $3, $7, 45000000, 40000000, 10, $4, $5, $6, 'cg14-thu')`,
+      [t.id, r.kind, NUT[t.nut], pct, t.nhan === undefined ? "gia-tot" : t.nhan, pct > 35, t.n ?? 14])
   }
 }
 
@@ -439,4 +439,110 @@ test("CG14-AC-7 HTML chế độ giá tốt có lọc dự án không lộ số,
       assert.ok(!html.includes(cam), `${qs}: lộ «${cam}»`)
     }
   }
+})
+
+// ── T3: độ tin cậy trên dòng lý do (AC-6) ────────────────────────────────────────────────────────────────────────────────
+
+type Deal = typeof import("../src/components/listing/offer-deal")
+/** Ma trận viết tay n → mức (Hỏi-2: ngưỡng 20 và 50; dưới 10 không có nhãn giá tốt nên không có mức). */
+const MUC: [number, string | null][] = [
+  [0, null], [9, null], [10, "thấp"], [19, "thấp"], [20, "trung bình"], [49, "trung bình"], [50, "cao"], [312, "cao"],
+]
+/** Ô lệch của một hàm mức so với ma trận, mỗi ô nêu n. */
+const lechMuc = (f: (n: number) => string | null) =>
+  MUC.filter(([n, m]) => f(n) !== m).map(([n, m]) => `n=${n}: mong ${m}, ra ${f(n)}`)
+
+test("CG14-AC-6 mức độ tin cậy theo n: biên 9/10/19/20/49/50", async () => {
+  const deal: Deal = await import("../src/components/listing/offer-deal")
+  assert.deepEqual(lechMuc(deal.dealConfidence), [])
+  assert.equal(deal.dealConfidence(Number.NaN), null)
+  const d = { n: 9, projectName: TEN.A, belowMedianPct: 12, suspect: false, median: 1, metric: "gia-m2" as const, similar: [], similarCount: 0 }
+  assert.ok(!deal.dealReason(d).includes("độ tin cậy"), "n = 9 không được có vế độ tin cậy")
+})
+
+/** Bản sao offer-deal.tsx đổi một chỗ, ghi vào _cg14-mut và nạp; tự xoá. */
+async function dealBanSao(sua: (s: string) => string): Promise<Deal> {
+  const goc = readFileSync(join(DIR_SRC, "components/listing/offer-deal.tsx"), "utf8")
+  const moi = sua(goc)
+  assert.notEqual(moi, goc, "đột biến không áp được")
+  mkdirSync(DIR_MUT, { recursive: true })
+  const tep = join(DIR_MUT, `cg14-mut-${process.pid}-${++soBanSao}.tsx`)
+  writeFileSync(tep, moi.replace(/(from\s+)(["'])(\.{1,2}\/[^"']+)\2/g, (_m, f: string, _q: string, rel: string) => `${f}${JSON.stringify(join(DIR_SRC, "components/listing", rel))}`))
+  try {
+    return (await import(tep)) as Deal
+  } finally {
+    unlinkSync(tep)
+  }
+}
+
+test("CG14-AC-6 đột biến: dời ngưỡng «cao» 50 → 51 thì ô n = 50 đỏ", async () => {
+  const lib = await dealBanSao((s) => s.replace("n >= m.min", "n >= (m.min === 50 ? 51 : m.min)"))
+  const lech = lechMuc(lib.dealConfidence)
+  assert.deepEqual(lech, ["n=50: mong cao, ra trung bình"])
+})
+
+/** Đoạn HTML của một thẻ: từ mốc data-listing-id của nó tới thẻ kế. */
+function the(html: string, id: string): string {
+  const dau = html.indexOf(`data-listing-id="${id}"`)
+  if (dau < 0) return ""
+  const ke = html.indexOf("data-listing-id=", dau + 20)
+  return html.slice(dau, ke < 0 ? undefined : ke)
+}
+
+test("CG14-AC-6 thẻ và Trang tin: dòng lý do mang vế độ tin cậy đúng n, chữ trung tính; tin không giá tốt không có vế", async () => {
+  // Mỗi tin một giá, một người bán riêng: không gom vào nhau.
+  const tap: Tin[] = [
+    ...[10, 19, 20, 49, 50, 312].map((n, i): Tin => ({
+      id: `offer_m${n}`, nut: "A", pct: 12 + i, n,
+      over: { price_vnd: 2_000_000_000 + i * 100_000_000, seller_phone_hash: `hm${n}` },
+    })),
+    { id: "offer_mk", nut: "A", pct: 8, n: 60, nhan: null },
+    { id: "offer_n1" },
+  ]
+  const body = await import("../src/components/listing/offer-body")
+  try {
+    await nap(tap)
+    // Viết tay: «So với {n} căn ở {dự án} · thấp hơn trung vị {X}% · độ tin cậy {mức}».
+    const mong: Record<string, string> = {
+      offer_m10: `So với 10 căn ở ${TEN.A} · thấp hơn trung vị 12,0% · độ tin cậy thấp`,
+      offer_m19: `So với 19 căn ở ${TEN.A} · thấp hơn trung vị 13,0% · độ tin cậy thấp`,
+      offer_m20: `So với 20 căn ở ${TEN.A} · thấp hơn trung vị 14,0% · độ tin cậy trung bình`,
+      offer_m49: `So với 49 căn ở ${TEN.A} · thấp hơn trung vị 15,0% · độ tin cậy trung bình`,
+      offer_m50: `So với 50 căn ở ${TEN.A} · thấp hơn trung vị 16,0% · độ tin cậy cao`,
+      offer_m312: `So với 312 căn ở ${TEN.A} · thấp hơn trung vị 17,0% · độ tin cậy cao`,
+    }
+    const ds = await trang("kind=sale&deal=1")
+    const thuong = await trang("kind=sale")
+    for (const [id, cau] of Object.entries(mong)) {
+      const dong = `<p class="text-muted-foreground text-sm">${cau}</p>`
+      assert.ok(the(ds, id).includes(dong), `${id}: thẻ giá tốt thiếu «${cau}»`)
+      assert.ok(the(thuong, id).includes(dong), `${id}: thẻ chế độ thường thiếu «${cau}»`)
+      const d = await offers.getPublicOffer(id)
+      assert.ok(d, id)
+      assert.ok(ve(createElement(body.OfferBody, { offer: d! })).includes(dong), `${id}: Trang tin thiếu «${cau}»`)
+      // Chữ trung tính: không Badge, không lớp màu trạng thái trên phần tử mang vế.
+      for (const html of [the(ds, id)]) {
+        const p = html.slice(html.lastIndexOf("<", html.indexOf(cau)), html.indexOf(cau))
+        assert.ok(!/badge|success|warning|destructive/.test(p), `${id}: vế độ tin cậy nằm trong phần tử có màu trạng thái: ${p}`)
+      }
+    }
+    for (const id of ["offer_mk", "offer_n1"]) {
+      assert.ok(!the(thuong, id).includes("độ tin cậy"), `${id}: thẻ tin không giá tốt có vế độ tin cậy`)
+      const d = await offers.getPublicOffer(id)
+      assert.ok(!ve(createElement(body.OfferBody, { offer: d! })).includes("độ tin cậy"), `${id}: Trang tin không giá tốt có vế độ tin cậy`)
+    }
+  } finally {
+    await nap(TAP)
+  }
+})
+
+test("CG14-AC-6 lời giải thích «Giá tốt» và Phương pháp #gia-tot nói độ tin cậy theo số căn đem so", async () => {
+  const { OFFER_LABEL_HELP } = await import("../src/components/listing/offer-label-help")
+  const { OFFER_LABELS } = await import("../src/components/marketing/methodology-definitions")
+  const cau = /Độ tin cậy theo số căn đem so|“độ tin cậy” theo số căn đem so/
+  assert.match(OFFER_LABEL_HELP.deal.body, cau)
+  for (const s of ["20 căn", "50 căn", "thấp", "trung bình", "cao"]) assert.ok(OFFER_LABEL_HELP.deal.body.includes(s), s)
+  const muc = OFFER_LABELS.find((d) => d.id === "gia-tot")
+  assert.ok(muc && cau.test(String(muc.answer)), "Phương pháp #gia-tot thiếu câu độ tin cậy")
+  for (const s of ["20 căn", "50 căn", "ba mức"]) assert.ok(String(muc!.answer).includes(s), s)
 })
