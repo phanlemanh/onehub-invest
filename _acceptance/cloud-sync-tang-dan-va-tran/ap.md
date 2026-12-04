@@ -35,8 +35,8 @@ ghi sổ băm vào máy thu khi đã có 153.
    ```
 
    **Đo lượt thật đầu tiên trước khi để chạy tiếp**: đọc dòng `sync xong … kieu tang-dan` (thời lượng từng pha) và số `soGui` của
-   `offer_registry_link`. Tới COMMIT ≤ 70 s thì để chạy. Trên 70 s, hay `SYNC FAIL [tran]` dù một lần, thì lùi bậc 3 ngay (mục Cách
-   lùi) và báo GS kèm thời lượng từng pha; lượt quá trần lùi trọn trên cloud, dữ liệu cũ giữ nguyên.
+   `offer_registry_link`. Tới COMMIT ≤ 70 s thì để chạy. Trên 70 s, hay `SYNC FAIL [tran]` hoặc `SYNC FAIL [swap]` dù một lần, thì lùi bậc 3 ngay
+   (mục Cách lùi; quá giờ trên đường dự phòng mgmt in `[swap]`) và báo GS kèm thời lượng từng pha; lượt quá trần lùi trọn trên cloud, dữ liệu cũ giữ nguyên.
    Ngưỡng 70 s là lời Mạnh (gõ ở phiên M5.CG7, GS chuyển 03/12): «HT10: ngưỡng lùi 70 giây, đo lại lúc chồng cloud-sync».
 
    **Việc phải làm sau khi bật: đo lại lúc chồng cloud-sync.** Làm trong ngày bật, trước bậc 4; chưa đo thì không sang bậc 4.

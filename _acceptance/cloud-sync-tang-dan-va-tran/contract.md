@@ -137,6 +137,8 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 - G2 (soát mã vòng 5, đọc mã, chưa thử): tiến trình bị giết giữa COMMIT và ghi sổ thì sổ không có cờ hỏng; dòng vừa lên cloud rồi nghỉ
   ở máy thu có thể nằm lại tới lượt trọn 03:00, trong mức lệch 24 giờ đã chọn (Hỏi-4).
 - Ca E6 của HT47 (đã ký) đòi `[swap]` khi hết hạn tráo riêng; mã HT10 tới vòng 5 báo `[tran]`, đã sửa ở b512344e4. Lời E6 không đổi.
+- Kết nối thẳng hỏng thì lượt ghi qua đường dự phòng mgmt; quá giờ ở đường này báo `[swap]` thay vì `[tran]` (chấm-2 nêu 04/12). Giao dịch
+  vẫn lùi trọn. `ap.md` nhận cả hai chữ làm cớ lùi.
 
 ## Notes
 
