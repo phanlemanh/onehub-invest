@@ -5,15 +5,17 @@
 //
 //   node scripts/canh-bao-day.mjs [--thu] [--gio-gia <ISO>] [--goc <dir>] [--home <dir>] [--trang-thai <tệp>] [--kho <o/r>]
 //
-// Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / gh lỗi.
-import { closeSync, existsSync, openSync, realpathSync, rmSync, statSync } from "node:fs";
+// Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / gh lỗi · 5 khoá lượt hỏng
+// (vẫn chạy không khoá) hoặc ghi trạng thái hỏng.
+import { realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { xet } from "./lib/canh-bao/dieu-kien.mjs";
+import { KHOA_LUOT_HONG, xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { NGUON_MAC_DINH, docAiCallsPg, docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi, KHO_MAC_DINH, LoiGui, taoBoGui } from "./lib/canh-bao/gui.mjs";
+import { layKhoa, traKhoa } from "./lib/canh-bao/khoa-luot.mjs";
 import { soan } from "./lib/canh-bao/soan.mjs";
 import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
 import { docTrangThai, ghiTrangThai, lapViec } from "./lib/canh-bao/so-viec.mjs";
@@ -22,7 +24,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Job bật cảnh báo issue — RỖNG tới khi VH5 dọn báo động giả (sổ quyết định VH1). */
 export const JOB_BAT = Object.freeze([]);
-const KHOA_CU_PHUT = 15;
+/** Mã thoát khi khoá lượt hỏng (lượt vẫn chạy không khoá) hoặc không ghi được trạng thái — VH1c AC-2. */
+export const MA_KHOA_HONG = 5;
+const NHUONG = "canh-bao: lượt trước còn chạy — bỏ lượt này";
 /** URL DB của lượt: biến môi trường, vắng thì DB máy thu mặc định — không bao giờ tắt im model-hong. */
 export const dbUrlCuaLuot = (env) => env.DATABASE_URL || DB_MAC_DINH;
 /** DB máy thu mặc định — cùng giá trị rơi về của scripts/check-freshness.mjs và pipeline/push-ops-facts.mjs (launchd không khai DATABASE_URL). */
@@ -40,22 +44,18 @@ export async function chayLuot(o = {}) {
   const dong = [];
   const tepKhoa = `${tepTrangThai}.lock`;
 
-  // Hai lượt chồng nhau → lượt sau nhường (Review Focus 4). Khoá cũ hơn 15′ là lượt chết — lấy lại.
-  if (existsSync(tepKhoa) && Date.now() - statSync(tepKhoa).mtimeMs < KHOA_CU_PHUT * 60000 && !o.boQuaKhoa) {
-    return { ma: 0, dong: ["canh-bao: lượt trước còn chạy — bỏ lượt này"] };
-  }
-  let fd = null;
+  // Khoá lượt (VH1c): «đã có lượt khác» (khoá dưới 15′) → nhường như VH1; lỗi khác → chạy không khoá và báo thành điều
+  // kiện khoa-luot-hong — dừng lượt là câm đúng lúc máy đang hỏng. Khoá cũ ≥ 15′ chiếm lại qua khoá chiếm (khoa-luot.mjs).
+  const k = o.boQuaKhoa ? null : layKhoa(tepKhoa);
+  if (k && !k.giu && k.ly_do === "dang-chay") return { ma: 0, dong: [NHUONG] };
+  const loiKhoa = k && !k.giu ? k.ma : null;
+  if (loiKhoa) dong.push(`canh-bao: LỖI KHOÁ ${loiKhoa} — chạy không khoá`);
   try {
-    rmSync(tepKhoa, { force: true });
-    fd = openSync(tepKhoa, "wx");
-  } catch {
-    if (!o.boQuaKhoa) return { ma: 0, dong: ["canh-bao: lượt trước còn chạy — bỏ lượt này"] };
-  }
-  try {
-    return await luot({ ...o, goc, home, bayGio, tepTrangThai, dong });
+    const r = await luot({ ...o, goc, home, bayGio, tepTrangThai, dong, khoaLuot: { loi: loiKhoa } });
+    if (loiKhoa && r.ma === 0) r.ma = MA_KHOA_HONG;
+    return r;
   } finally {
-    if (fd !== null) closeSync(fd);
-    rmSync(tepKhoa, { force: true });
+    traKhoa(tepKhoa, k);
   }
 }
 
@@ -84,12 +84,20 @@ async function luot(o) {
   const dbUrl = dbUrlCuaLuot(process.env);
   const doc = docAiCalls === undefined ? () => docAiCallsPg(dbUrl, goc) : docAiCalls;
   const { tinHieu, vachNuocMoi } = await docTinHieu(n, { bayGio, vachNuoc: trangThai.vach, docAiCalls: doc ?? undefined });
+  tinHieu.khoaLuot = o.khoaLuot ?? { loi: null };
   for (const v of tinHieu.vang) dong.push(`WARN canh-bao: nguồn «${v}» vắng hoặc không đọc được — bỏ qua điều kiện dựa trên nó`);
 
   const dangMo = new Set([...Object.keys(trangThai.dieuKien), ...issueMo]);
   const { do: doMap, warn, khongXet } = xet(tinHieu, bayGio, { jobBat: JOB_BAT, dangMo, phaThu });
   dong.push(...warn);
-  const { viec, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: trangThai.dieuKien, issueMo, bayGio, phaThu });
+  // Lượt lỗi khoá thường không ghi được trạng thái → issue khoa-luot-hong chỉ còn trong issueMo. Gieo nó vào trạng thái
+  // cũ để khi khoá lành, luật hồi hai lượt vẫn đóng được (Review Focus 1 của kế hoạch). Chỉ khoá này: mồ côi chung là OOS.
+  const cuDieuKien = { ...trangThai.dieuKien };
+  if (issueMo.has(KHOA_LUOT_HONG) && !cuDieuKien[KHOA_LUOT_HONG]) {
+    const luc = bayGio.toISOString();
+    cuDieuKien[KHOA_LUOT_HONG] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: null };
+  }
+  const { viec, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: cuDieuKien, issueMo, bayGio, phaThu });
 
   const soanViec = o.soanThu ?? soan; // o.soanThu: chỗ tiêm của test AC-5 (nội dung cấy), lượt thật không truyền
   const goi = viec.map((v) => ({ v, goi: dongGoi(v, soanViec(v)) }));
@@ -115,10 +123,18 @@ async function luot(o) {
       dong.push(`canh-bao: LỖI GỬI ${v.viec} ${v.khoa} — ${e.message}`);
       // Không ghi «đã gửi»: lượt sau làm lại đúng việc này.
       if (v.viec === "mo") delete moi[v.khoa];
-      else if (trangThai.dieuKien[v.khoa]) moi[v.khoa] = trangThai.dieuKien[v.khoa];
+      else if (cuDieuKien[v.khoa]) moi[v.khoa] = cuDieuKien[v.khoa];
     }
   }
-  if (!thu) ghiTrangThai(tepTrangThai, { dieuKien: moi, vach: vachNuocMoi });
+  if (!thu) {
+    try {
+      ghiTrangThai(tepTrangThai, { dieuKien: moi, vach: vachNuocMoi });
+    } catch (e) {
+      // Không để lượt chết vì ngoại lệ sau khi đã gửi (VH1c AC-2): nói ra mã lỗi, mã thoát 5.
+      dong.push(`canh-bao: LỖI GHI TRẠNG THÁI ${e?.code ?? "UNKNOWN"}`);
+      if (ma === 0) ma = MA_KHOA_HONG;
+    }
+  }
   return { ma, dong };
 }
 

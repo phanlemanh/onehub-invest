@@ -476,6 +476,13 @@ executors:
     vh1_auth_fail: "node --test --test-name-pattern 'VH1-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E6
     vh1_kenh: "node --test --test-name-pattern 'VH1-AC-9 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E9
     vh1_hong_khong_im: "node --test --test-name-pattern 'VH1-AC-10 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E10
+    vh1c_thu_muc: "node --test --test-name-pattern 'VH1C-AC-1 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E1
+    vh1c_loi_khoa: "node --test --test-name-pattern 'VH1C-AC-2 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E2
+    vh1c_khoa_moi: "node --test --test-name-pattern 'VH1C-AC-3 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E3
+    vh1c_khoa_cu: "node --test --test-name-pattern 'VH1C-AC-4 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E4
+    vh1c_gianh_khoa: "node --test --test-name-pattern 'VH1C-AC-5 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E5
+    vh1c_tra_khoa: "node --test --test-name-pattern 'VH1C-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E6
+    vh1c_hoi_quy: "node --test scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E7 — trọn tệp: VH1-AC-* cũ + VH1C-AC-*
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
     cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
     cg19_ac2: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-2 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E2
