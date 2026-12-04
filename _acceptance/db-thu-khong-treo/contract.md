@@ -5,11 +5,11 @@ slug: db-thu-khong-treo
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 veto_state: mo
 veto_opened_at: 2026-12-04T01:56:54Z
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-04
 ---
 
 # Acceptance Contract: db-thu-khong-treo
