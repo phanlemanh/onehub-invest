@@ -18,6 +18,7 @@ import { coBangChungSdt, dungNguoi, RULE_TRUC_TIEP, rutDinhDanh, sellersThieuNgu
 import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
 import { MIG_070, nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070 } from "../tests/truoc-070.mjs";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import { runTransformChotot } from "../transform-chotot.mjs";
 
@@ -286,6 +287,7 @@ test("SG-AC-3 sellers và sellersThieuNguoi: số có tin trực tiếp hiện, 
 /** View về bản SELECT * trước 070, trong lược đồ riêng; đúng cả khi public đã áp 070. */
 async function veTruoc070(c, sc) {
   await c.query(`DROP VIEW ${sc}.sale_offers CASCADE`);
+  await boCotSau070(c, sc); // cột thêm sau 070 (159) không có trong lược đồ «như trước 070»
   await c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
 }
 

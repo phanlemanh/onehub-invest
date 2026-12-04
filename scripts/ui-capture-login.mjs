@@ -13,7 +13,7 @@
 // Không in mật khẩu, cookie hay tên thật. Biến môi trường: UI_CAPTURE_SCHEME=dark · UI_CAPTURE_SIZE=<rộng>x<cao> ·
 // UI_CAPTURE_PROBE_WIDE=1 (đối chứng dương cho dòng «bề rộng»).
 // Mã thoát: 0 ảnh đã ghi · 2 lối gọi/chế độ sai · 3 thiếu playwright-cli · 4 phiên hỏng · 5 tầng A lộ · 6 không đăng nhập được ·
-// 7 một bước chụp lỗi.
+// 7 một bước chụp lỗi · 8 trang /ops mà thiếu DATABASE_URL (không rơi về DB chung :5433).
 import { execFileSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,6 +23,24 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CRED_FILE = path.join(ROOT, ".claude/ops-test-account.json");
 const MASK_JS = path.join(ROOT, "scripts/ui-standards/mask-tier-a.js");
+
+/** URL này có đăng nhập tài khoản ops thử không (đường /ops hay /ops/**). */
+export function laTrangOps(url) {
+  const { pathname } = new URL(url);
+  return pathname === "/ops" || pathname.startsWith("/ops/");
+}
+
+/**
+ * Trang /ops ghi tài khoản thử vào DB; thiếu DATABASE_URL thì dev-ops-account.mjs rơi về DB chung :5433 (đã xảy ra hai lần,
+ * 03/12). Trả lời lỗi khi phải dừng, null khi được đi.
+ */
+export function thieuDatabaseUrl(url, env) {
+  if (!laTrangOps(url) || (env.DATABASE_URL ?? "").trim()) return null;
+  return (
+    "ui-capture: thiếu DATABASE_URL — dừng, không chụp. Chụp trang /ops có ghi tài khoản thử vào DB; đặt DATABASE_URL trỏ đúng DB " +
+    "mà app đang chạy dùng (DB thử), không dùng DB chung :5433."
+  );
+}
 
 /** Đăng nhập /login của app → storage state (chỉ cookie phiên). Lỗi không bao giờ chứa mật khẩu. */
 export async function loginState({ base, email, password, fetchImpl = fetch }) {
@@ -126,7 +144,7 @@ export async function capture({ url, out, env = process.env, run, ensureAccount,
     size = [m[1], m[2]];
   }
   const u = new URL(url);
-  const ops = u.pathname === "/ops" || u.pathname.startsWith("/ops/");
+  const ops = laTrangOps(url);
   const tmp = mkdtempSync(path.join(tmpdir(), "ui-capture-"));
   chmodSync(tmp, 0o700);
   const secrets = []; // tên thật, mật khẩu, cookie — xoá khỏi mọi lời lỗi
@@ -230,6 +248,11 @@ if (isMain) {
   if (!url || !out) {
     console.error("usage: ui-capture-login.mjs <url> <out.png>");
     process.exit(2);
+  }
+  const loiDb = thieuDatabaseUrl(url, process.env);
+  if (loiDb) {
+    console.error(loiDb);
+    process.exit(8);
   }
   try {
     execFileSync("playwright-cli", ["--version"], { stdio: "ignore" });
