@@ -466,3 +466,68 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
     });
   });
 });
+
+// ---- VH1b-AC-5: workflow quyền tối thiểu + xuat-workflow ----
+const WF = path.join(HERE, "cai-workflow.yml");
+const REPO = path.resolve(HERE, "../..");
+const YAML = (await import(pathToFileURL(path.join(REPO, "pipeline/node_modules/yaml/dist/index.js")).href)).default;
+
+/** Kiểm một workflow; trả danh sách lỗi (rỗng = đạt). */
+function soatWorkflow(van) {
+  const wf = YAML.parse(van);
+  const loi = [];
+  const on = wf.on ?? wf[true];
+  const kich = Object.keys(on ?? {});
+  if (kich.length !== 1 || kich[0] !== "repository_dispatch") loi.push(`kích: ${kich.join(",")}`);
+  const loai = on?.repository_dispatch?.types;
+  if (!Array.isArray(loai) || loai.length !== 1 || loai[0] !== "canh-bao") loi.push(`loại: ${JSON.stringify(loai)}`);
+  const quyen = wf.permissions ?? {};
+  for (const [k, v] of Object.entries(quyen)) {
+    const mong = { issues: "write", contents: "read" }[k];
+    if (mong !== v) loi.push(`quyền ${k}: ${v}`);
+  }
+  if (quyen.issues !== "write" || quyen.contents !== "read") loi.push("quyền thiếu issues: write / contents: read");
+  for (const [ten, job] of Object.entries(wf.jobs ?? {})) if (job.permissions) loi.push(`job ${ten} tự khai permissions`);
+  const conc = typeof wf.concurrency === "string" ? wf.concurrency : wf.concurrency?.group;
+  if (!/github\.event\.client_payload\.khoa/.test(conc ?? "")) loi.push(`concurrency: ${conc}`);
+  for (const m of van.matchAll(/secrets\.([A-Za-z0-9_]+)/g)) if (m[1] !== "GITHUB_TOKEN") loi.push(`secrets.${m[1]}`);
+  if (/pull_request_target|workflow_dispatch/.test(van)) loi.push("kích ngoài repository_dispatch");
+  return loi;
+}
+
+describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
+  test("cai-workflow.yml: chỉ repository_dispatch canh-bao, issues write + contents read, concurrency theo khoá, chỉ GITHUB_TOKEN", () => {
+    assert.deepEqual(soatWorkflow(readFileSync(WF, "utf8")), []);
+  });
+
+  test("workflow chạy đúng bộ xử lý đã chép, GH_TOKEN từ secrets.GITHUB_TOKEN", () => {
+    const wf = YAML.parse(readFileSync(WF, "utf8"));
+    const buoc = Object.values(wf.jobs).flatMap((j) => j.steps);
+    const chay = buoc.find((b) => /node \.github\/canh-bao\/xu-ly\.mjs/.test(b.run ?? ""));
+    assert.ok(chay, "có bước chạy xu-ly.mjs");
+    assert.equal(chay.env?.GH_TOKEN, "${{ secrets.GITHUB_TOKEN }}");
+  });
+
+  test("chiều đỏ VH1b-AC-5: bản chép thêm contents: write thì ca đỏ gọi tên quyền", () => {
+    const loi = soatWorkflow(readFileSync(WF, "utf8").replace(/contents: read/, "contents: write"));
+    assert.ok(loi.some((l) => /contents/.test(l)), loi.join("; "));
+  });
+
+  test("xuat-workflow --dich chép đúng hai tệp (băm bằng nguồn), không gọi git", () => {
+    const dich = tam("xuat");
+    const so = [];
+    const boChay = (lenh, args) => (so.push([lenh, ...args]), { status: 0, stdout: "", stderr: "" });
+    const dong = [];
+    const ma = cai.chay("xuat-workflow", ["--dich", dich], { boChay, ghi: (l) => dong.push(l) });
+    assert.equal(ma, 0, dong.join("\n"));
+    const wfDich = path.join(dich, ".github/workflows/canh-bao.yml");
+    const xlDich = path.join(dich, ".github/canh-bao/xu-ly.mjs");
+    assert.equal(bam(wfDich), bam(WF));
+    assert.equal(bam(xlDich), bam(XU_LY));
+    assert.equal(so.filter((s) => s[0] === "git").length, 0, "không gọi git");
+  });
+
+  test("xuat-workflow thiếu --dich → thoát 2", () => {
+    assert.equal(cai.chay("xuat-workflow", [], { boChay: () => ({ status: 0 }), ghi: () => {} }), 2);
+  });
+});

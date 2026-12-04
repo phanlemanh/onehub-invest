@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // cai.mjs — VH1b: cài, gỡ, kiểm lịch 5′ (launchd) cho bộ đẩy cảnh báo VH1 trên máy thu.
-//   node scripts/canh-bao-day/cai.mjs ve | cai | go [--xoa-token] | kiem
+//   node scripts/canh-bao-day/cai.mjs ve | cai | go [--xoa-token] | kiem | xuat-workflow --dich <bản sao kho riêng tư>
 // Cài thật trên máy thu là việc của ZV qua tin GIAO của LL, sau lời riêng của Mạnh (GS phán 01/12) — xem docs/ops/canh-bao-day.md.
 // Plist chỉ mang ĐƯỜNG tệp token, không bao giờ giá trị; token do Mạnh tạo và cất (agent không cầm).
 // Mọi lời gọi launchctl/plutil/git đi qua `boChay` để test dùng bộ giả. Không chạm Zalo/OpenClaw (luật 8).
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -138,7 +138,27 @@ export function chay(lenh, argv = [], o = {}) {
     } else ghi("log: chưa có");
     return r.status === 0 ? 0 : 1;
   }
-  ghi("dùng: cai.mjs ve | cai | go [--xoa-token] | kiem");
+  if (lenh === "xuat-workflow") {
+    // Chỉ chép hai tệp vào bản sao kho riêng tư người vận hành chỉ ra; commit và đẩy là việc của người (không gọi git ở đây).
+    const i = argv.indexOf("--dich");
+    const dich = i >= 0 ? argv[i + 1] : undefined;
+    if (!dich) {
+      ghi("dùng: cai.mjs xuat-workflow --dich <bản sao kho riêng tư>");
+      return 2;
+    }
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const cap = [
+      [path.join(here, "cai-workflow.yml"), path.join(dich, ".github/workflows/canh-bao.yml")],
+      [path.join(here, "cai-xu-ly.mjs"), path.join(dich, ".github/canh-bao/xu-ly.mjs")],
+    ];
+    for (const [nguon, den] of cap) {
+      mkdirSync(path.dirname(den), { recursive: true });
+      copyFileSync(nguon, den);
+      ghi(`đã chép ${path.relative(dich, den)}`);
+    }
+    return 0;
+  }
+  ghi("dùng: cai.mjs ve | cai | go [--xoa-token] | kiem | xuat-workflow --dich <thư mục>");
   return 2;
 }
 
