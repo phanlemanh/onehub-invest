@@ -936,7 +936,8 @@ enums:
     values_from: source_registry.code
     note: "controlled vocabulary có sẵn từ migration 012 — không khai trùng ở đây (bộ đọc sổ bỏ qua khoá này)"
 # DA15 (162): thuộc tính ghi ở dự án (Subdivision), phân khu (Complex), toà (Building) — chỉ phát biểu, không có cột; đọc qua
-# v_node_attributes và v_project_attributes. Subdivision, Complex là resource local. «noi» là nơi ghi được phép.
+# v_node_attributes và v_project_attributes. Subdivision, Complex là resource local. «noi» là nơi ghi được phép; «tin: true» là trường
+# đã có từ trước ở tin, giữ luật cũ ở đó.
 node_attributes:
   resources:
     Subdivision: { dd: null, rationale: "(1) tra DD 2.1 ngày 04/12: không có resource Subdivision; (2) đặc trưng VN: dự án là đơn vị mở bán và pháp lý (ADR-0016 §11); (3) migration 162; (4) CHECK và trigger field_assertions của 162; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
@@ -944,11 +945,11 @@ node_attributes:
   fields:
     builder_name: { dd: BuilderName, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
     unparsed_address: { dd: UnparsedAddress, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
-    street_raw: { dd: StreetName, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
-    street_number: { dd: StreetNumber, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
-    latitude: { dd: Latitude, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
-    longitude: { dd: Longitude, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
-    lot_size_area: { dd: LotSizeArea, dd_resource: Building, noi: [Subdivision, Complex], checked_on: "2026-12-04" }
+    street_raw: { dd: StreetName, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    street_number: { dd: StreetNumber, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    latitude: { dd: Latitude, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    longitude: { dd: Longitude, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    lot_size_area: { dd: LotSizeArea, dd_resource: Building, noi: [Subdivision, Complex], tin: true, checked_on: "2026-12-04" }
     number_of_units_total: { dd: NumberOfUnitsTotal, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
     number_of_buildings_total: { dd: NumberOfBuildingsTotal, dd_resource: Building, noi: [Subdivision, Complex], checked_on: "2026-12-04" }
     development_status: { dd: DevelopmentStatus, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }

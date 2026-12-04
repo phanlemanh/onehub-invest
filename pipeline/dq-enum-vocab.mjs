@@ -2,10 +2,11 @@
 // vocabulary khai trong mappings.yaml (ADR-0011 Qđ 3.6 — field không có
 // DQ check coi như chưa hoàn thành). Đổ kết quả vào dq_check_results,
 // /ops/quality hiển thị cùng các trụ DQ khác.
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import YAML from "yaml";
 import { VOCAB } from "./lib/vocab.generated.mjs";
 
 const DB_URL =
@@ -67,6 +68,41 @@ export async function kiemEnum(c, { bang, cot: col, truc }) {
   return { status, bad };
 }
 
+// Thuộc tính dự án, phân khu, toà (DA15, 162): trường → nơi ghi được phép. Đọc từ khối node_attributes của mappings.yaml.
+const SO_NUT = YAML.parse(readFileSync(new URL("./mappings.yaml", import.meta.url), "utf8")).node_attributes.fields;
+export const KIEM_TRUONG_NOI = Object.freeze(Object.fromEntries(Object.entries(SO_NUT).map(([f, v]) => [f, v.noi])));
+
+// Trường có giá trị chọn từ danh sách của sổ (trục cùng tên).
+export const KIEM_TRUONG_TRUC = Object.freeze(Object.keys(SO_NUT).filter((f) => f in VOCAB));
+
+/** Phát biểu ở dự án, phân khu, toà: trường đúng nơi và giá trị trong danh sách. Ghi hai dòng dq_check_results. */
+export async function kiemTruongNut(c) {
+  const cap = Object.entries(KIEM_TRUONG_NOI).flatMap(([f, ds]) => ds.map((r) => `${r}.${f}`)).concat("Building.area_id");
+  const noi = (await c.query(
+    `SELECT count(*)::int AS bad, min(resource_name || '.' || field) AS vd FROM field_assertions
+      WHERE retracted_at IS NULL AND resource_name IN ('Subdivision', 'Complex', 'Building')
+        AND resource_name || '.' || field <> ALL($1::text[])`, [cap])).rows[0];
+  const moi = Object.keys(SO_NUT).filter((f) => !SO_NUT[f].tin);
+  const tin = (await c.query(
+    `SELECT count(*)::int AS bad, min(resource_name || '.' || field) AS vd FROM field_assertions
+      WHERE retracted_at IS NULL AND resource_name IN ('Property', 'Stack', 'Unit') AND field = ANY($1::text[])`, [moi])).rows[0];
+  const gia = { bad: 0, vd: null };
+  for (const f of KIEM_TRUONG_TRUC) {
+    const r = (await c.query(
+      `SELECT count(*)::int AS bad, min(value) AS vd FROM field_assertions
+        WHERE retracted_at IS NULL AND field = $1 AND value <> ALL($2::text[])`, [f, [...VOCAB[f]]])).rows[0];
+    gia.bad += r.bad;
+    if (r.bad && !gia.vd) gia.vd = `${f}=${r.vd}`;
+  }
+  let bad = 0;
+  for (const [ten, n, vd] of [["node-attribute:noi-ghi", noi.bad + tin.bad, noi.vd ?? tin.vd], ["node-attribute:gia-tri", gia.bad, gia.vd]]) {
+    bad += n;
+    await c.query("INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ($1, 'field_assertions', $2, $3)",
+      [ten, n ? "fail" : "pass", n ? `${n} phát biểu lệch, ví dụ: ${vd}` : "0 phát biểu lệch"]);
+  }
+  return { status: bad ? "fail" : "pass", bad };
+}
+
 async function main() {
   const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
@@ -80,6 +116,11 @@ async function main() {
       const { status, bad } = await kiemEnum(c, muc);
       if (bad > 0) allPass = false;
       console.log(`${muc.bang}.${muc.cot}: ${status}${bad ? ` (${bad} lệch)` : ""}`);
+    }
+    if ((await c.query("SELECT to_regclass('public.v_node_attributes') AS t")).rows[0].t) {
+      const { status, bad } = await kiemTruongNut(c);
+      if (bad > 0) allPass = false;
+      console.log(`thuộc tính dự án, phân khu: ${status}${bad ? ` (${bad} lệch)` : ""}`);
     }
     // độ phủ property_type (không bắt buộc P1, nhưng theo dõi)
     const { rows: cov } = await c.query(
