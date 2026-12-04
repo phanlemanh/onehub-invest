@@ -75,3 +75,7 @@ Quét tay ba trục theo khuôn risk-premortem (dòng sổ «bỏ coverage-scan�
 ## Notes
 
 - Hỏi-1 (thang ngày áp): xem `decisions.jsonl`.
+- Giới hạn đề xuất cho Cổng Bằng chứng (GS định đoạt sau vòng 3, chưa phải Known limits — Mạnh chọn ở thẻ):
+  - E7 lấy phường của phiếu tin bằng câu riêng của probe, chưa qua `recordsSql` của `app/src/lib/data-flow-queries.ts`: nếu
+    `recordsSql` đổi cách lấy phường thì E7 không thấy. Rủi ro thấp vì AC-7 của DA14 đã ghim luật phường của `recordsSql`; không sửa
+    trong vòng này để không đổi cách đo của một eval đã duyệt.
