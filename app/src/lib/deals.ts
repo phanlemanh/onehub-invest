@@ -766,13 +766,15 @@ function dongSo(r: DongNhe): DongSo {
 
 /**
  * Danh sách «Căn cùng tiêu chí» của một căn trên toàn tập đã lọc theo `kind`, `type`, `location`, `project` (CG17): tổng, và tối đa
- * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
+ * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. Tập là tập của bước đếm trên dòng (CG22: kể cả tin suy ra). `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
  * tổng 0. Chưa lọc theo vai: người gọi lọc bằng `dealTheoVai`.
  */
 export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chiPhuong = false, minPct = NGUONG_VAO_PCT):
   Promise<{ moTa: string[]; bo: string[]; tong: number; rows: DealRow[]; mayThu: boolean } | null> {
   if (!(await coBangHang())) return null;
-  const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
+  // CG22: cùng tập với số trên dòng của getDealsTrang — máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, chưa áp 121 như cũ.
+  const suyRa = await coBangSuyRa();
+  const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
   const goc = nhe.find((r) => r.offer_id === offerId);
   if (!goc) return { moTa: [], bo: [], tong: 0, rows: [], mayThu };
   const { moTa, bo } = moTaCungTieuChi({ phuong: (goc.phuong as string | null) ?? null, propertyType: (goc.property_type as string | null) ?? null, areaM2: goc.area_m2 === null ? null : Number(goc.area_m2) }, chiPhuong);
@@ -783,7 +785,8 @@ export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chi
   const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offerId)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offerId); return d ? [toDealRow({ ...d, so_tin: theoMaCan.get(r.offerId)?.so_tin })] : []; });
-  const xong = await hoanTat(await ganMatBang(rows), mayThu);
+  // CG22: dòng suy ra mang khoảng giá/m² và mức ở đầu đắt như dòng cùng mã ở bảng.
+  const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { moTa, bo, tong: can.length, rows: xong.rows, mayThu: xong.mayThu };
 }
 
