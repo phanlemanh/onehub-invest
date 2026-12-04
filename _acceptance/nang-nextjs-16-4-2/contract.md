@@ -102,7 +102,8 @@ Mạnh trả lời hai câu trong `cau-cong-pham-vi.md` ngày 19/11 bằng lời
   `app/src/proxy.ts`, `.claude/launch.json`. `main` vẫn ở 16.4.2.
 - Soát lại cảnh báo 05/12 (`npm audit` trên lock `main`): bảy cảnh báo `next`, tất cả phủ đến `<=16.4.4`, nên 16.4.6 vẫn sạch;
   đích không đổi. Next đã ra 16.5.0 (bản phụ mới), không đổi đích vì Mạnh chốt 16.4.6 và 16.5 thêm thay đổi hành vi chưa đo.
-- Đường nền đo lại trên cây mới: (điền sau lượt đo trên M5 — bộ test app chạm DB, không chạy trên Mac mini khi không giữ s4).
+- Đường nền đo lại trên cây mới (soát M5, lượt `e4cbb020a-20261205T052850`, cây `e4cbb020a` = nhánh gộp `main` `f181dc3ed`, Next
+  vẫn 16.4.2): job app xanh, 1375/1420 đạt, 0 đỏ, 11 bỏ qua, 221 s (giờ M5 05:28:50–05:32:39 +0700).
 
 ## Out of scope
 
