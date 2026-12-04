@@ -53,3 +53,6 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
   0 bỏ qua, 135 giây, tải cao 5,93, «thấy 131 DB» (máy đếm của MSA cũng 131), không sót. Soi dày không làm chậm: 135 giây, bằng lượt 4c2f2f323
   khi máy rảnh. Nhật ký: M5 ~/.local/share/onehub/n1-moi-20261204T035644Z/.
 - Lượt trước ở 4c2f2f323 để lại 7 DB thử trên M5, chưa xoá (GS giữ nguyên).
+- Hạn chế đã biết (GS phán 04/12, vòng 1): lỗi gốc là bước dựng lược đồ chặn vòng sự kiện, làm kết nối đỏ ETIMEDOUT. Hôm nay lỗi này
+  không dựng lại được: M5 0/7 lần, Mac mini 0/3 lần, dù lúc dò từng được 8/8. Vì vậy ca đối chứng AC-1 tự cấy ETIMEDOUT vào một DB.
+  Ca này chứng được hậu quả của kiểu cũ (kết nối mở muộn không ai đóng, tiến trình treo), không chứng được nguyên nhân gốc.

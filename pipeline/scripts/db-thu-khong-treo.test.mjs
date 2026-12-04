@@ -22,14 +22,21 @@ net.createServer((s) => {
   console.log("MO"); let dau = true;
   s.on("error", () => {}); s.on("close", () => console.log("DONG"));
   s.on("data", (d) => {
-    if (dau) { dau = false; tre(() => s.writable && s.write(Buffer.concat([R, Z]))); return; }
+    if (dau) {
+      dau = false;
+      // TRE_NOI=<đuôi tên DB>: trả lời bắt tay của kết nối tới DB ấy sau TRE_NOI_MS — giữ kết nối «đang mở dở» (AC-4).
+      const db = /database\0([^\0]+)/.exec(String(d))?.[1] ?? "";
+      const cham = process.env.TRE_NOI && db.endsWith(process.env.TRE_NOI);
+      (cham ? (f) => setTimeout(f, Number(process.env.TRE_NOI_MS)) : tre)(() => s.writable && s.write(Buffer.concat([R, Z])));
+      return;
+    }
     if (d[0] === 0x58) { s.end(); return; }
     if (d[0] === 0x51) { console.log("SQL " + d.subarray(5, d.length - 1)); tre(() => s.writable && s.write(Buffer.concat([C, Z]))); }
   });
 }).listen(0, "127.0.0.1", function () { console.log("CONG " + this.address().port); });`;
 
 /** Chạy `than` (mã của một tệp test) trong cây tạm với db-thu-dbv.mjs (qua `sua`) và bước dựng lược đồ `init`; tối đa `tran` ms. */
-async function chay(than, { sua = (s) => s, init = "await new Promise((r) => setTimeout(r, 600));", tran = 15_000, env = {} } = {}) {
+async function chay(than, { sua = (s) => s, init = "await new Promise((r) => setTimeout(r, 600));", tran = 15_000, env = {}, mayChu = {} } = {}) {
   const t = mkdtempSync(join(tmpdir(), "db-thu-treo-"));
   tam.push(t);
   for (const d of ["pipeline/scripts", "scripts", "db/migrations"]) mkdirSync(join(t, d), { recursive: true });
@@ -44,7 +51,7 @@ const TEN = (k) => "oneinvest_dbv_treo_" + k, K = ["a", "b", "c", "d", "e", "f"]
 test("ca", () => { console.log("CA-CHAY"); });
 ${than}`);
   writeFileSync(join(t, "may-chu.mjs"), MAY_CHU);
-  const mc = spawn(process.execPath, [join(t, "may-chu.mjs")], { stdio: ["ignore", "pipe", "inherit"] });
+  const mc = spawn(process.execPath, [join(t, "may-chu.mjs")], { env: { ...process.env, ...mayChu }, stdio: ["ignore", "pipe", "inherit"] });
   let so = "";
   mc.stdout.on("data", (d) => { so += d; });
   try {
@@ -163,18 +170,31 @@ test("DTT-AC-3 một DB không xoá được: các DB khác vẫn được xoá 
   const cu = await chay(kieuMoi(), { sua: (s) => { const m = hong(s).replace("await xoaDbThu(t).catch((e) => loi.push(e));", "await xoaDbThu(t);"); return m; } });
   assert.equal(cu.sot.length, 6);
 });
-test("DTT-AC-4 before() hết giờ khi đang mở dở: after() huỷ, đóng kết nối mở muộn, xoá DB", async () => {
+const NOI_MUON = { init: "", mayChu: { TRE_NOI: "_a", TRE_NOI_MS: "3000" } };
+test("DTT-AC-4 before() hết giờ khi đang mở dở (lúc dựng, lúc nối): after() huỷ, đóng kết nối mở muộn, xoá DB", async () => {
   const r = await chay(kieuMoi("", ", { timeout: 1500 }"));
   assert.equal(r.ma, 1, r.ra);
   assert.ok(r.tao.length >= 2 && r.tao.length < 6, `phải đang mở dở: ${r.tao}`);
   assert.ok(r.ms < 8_000, `${r.ms} ms`);
   sach(r, "mở muộn");
+  // DB đầu dựng xong ngay, bắt tay của kết nối tới nó trả lời sau 3 giây: trần 1,5 giây rơi đúng lúc kho.noi() đang chờ.
+  const n = await chay(kieuMoi("", ", { timeout: 1500 }"), NOI_MUON);
+  assert.equal(n.ma, 1, n.ra);
+  assert.deepEqual(n.tao, ["oneinvest_dbv_treo_a"], "phải dừng khi đang nối DB đầu");
+  assert.ok(n.ms < 8_000, `${n.ms} ms`);
+  sach(n, "kết nối tới muộn");
 });
-test("DTT-AC-4 đối chứng đỏ: kho không huỷ và không nhớ kết nối thì cùng ca hết giờ bị bắt", async () => {
+test("DTT-AC-4 đối chứng đỏ: kho không huỷ và không nhớ kết nối thì cùng ca hết giờ bị bắt (lúc dựng, lúc nối)", async () => {
   const r = await chay(kieuMoi("", ", { timeout: 1500 }"), {
     sua: (s) => { const m = s.replace("noi.add(c);", "").replace('huy.abort(new Error("kho DB thử đã đóng"));\n      await hang;', ""); assert.notEqual(m, s); return m; },
   });
   assert.throws(() => sach(r, "đột biến"), /treo quá trần|đóng|sót DB/);
+  const NHO = "noi.add(c);", CHAN = "if (huy.signal.aborted) { await c.end().catch(() => {}); huy.signal.throwIfAborted(); }";
+  const n = await chay(kieuMoi("", ", { timeout: 1500 }"), { ...NOI_MUON, sua: (s) => {
+    assert.ok(s.includes(NHO) && s.includes(CHAN), "khuôn đột biến không khớp");
+    return s.replace(NHO, "").replace(CHAN, "");
+  } });
+  assert.throws(() => sach(n, "đột biến nối"), /treo quá trần|đóng/);
 });
 
 /** Chỗ dựng nhiều DB thử cùng lúc trong một tệp test: `Promise.all(` mà đối số gọi taoDbThu, moDb hay kho.tao. */
