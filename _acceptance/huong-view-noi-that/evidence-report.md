@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: huong-view-noi-that
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
-reason: "mọi phép chấm đạt; E10 (judgment) của hồ sơ T3 chờ người điền human_override ở Cổng Bằng chứng"
+reason: "mọi phép chấm đạt; E10 (judgment) người chấm Đạt ở Cổng Bằng chứng 2026-12-04"
 verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow); E8, E10 do tác tử chấm mở mới
 enforcement_mode: strict
 bypass_used: false
 verified_commit: a333bd31d3e55b4f89e5096d2cbde8dde7bcaa15
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: huong-view-noi-that
@@ -229,7 +229,7 @@ human_signoff:
   baseline: n-a
   verifier: cham-doc mở mới, chỉ đọc ba tệp đầu vào ở a333bd31d
   verified_at: 2026-12-04T01:51:02Z
-  human_override:
+  human_override: Mạnh 2026-12-04 — Đạt
   output: |
     Sáu điều kiện ADR-0011 đủ; năm mã khớp mục 4 của design §3; «Pháp lý» ở CONTEXT.md đủ năm phần.
     Ghi chú không đổi verdict: mappings dòng 834 còn ghi mã S06 «chưa có nhãn» trong khi dòng 231 đã có nhãn 6 → so_rieng; design dòng 53 còn ghi «Migration 156».

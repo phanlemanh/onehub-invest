@@ -5,7 +5,7 @@ slug: huong-view-noi-that
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline, ui]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md
 lo_trinh_ma: CG12
 veto_state:
