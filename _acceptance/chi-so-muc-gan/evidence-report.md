@@ -130,7 +130,7 @@ Round 5 (chỉ E13, theo lời Mạnh «DA14: vòng 5 chỉ E13»). E13 chạy l
   run_id: E11-dg14-20261204
   exit_code: 0
   baseline: n-a
-  verifier: config:design.ui_check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-04T04:57:27.819Z
   screenshot: evidence/E11-step1.png
   observed: |
