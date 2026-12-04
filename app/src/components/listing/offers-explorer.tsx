@@ -225,7 +225,7 @@ export function OffersExplorer({
     })
   }
 
-  /** «Xem mọi dự án»: bỏ lọc dự án, giữ mọi bộ lọc khác. */
+  /** Nút bỏ lọc dự án của trạng thái trống: giữ mọi bộ lọc khác. */
   function allProjects() {
     setQuery(queryFromOfferFilters({ ...filters, projects: [] }))
     apply((q) => q.delete("project"))

@@ -152,6 +152,19 @@ export const OFFER_PROJECT_ALL = "Xem mọi dự án";
 export const offerProjectCountText = (n: number): string => `${fmtInt(n)} căn giá tốt`;
 
 /**
+ * Độ tin cậy của phép so giá tốt (CG14 AC-6, Hỏi-2): theo số căn của nhóm so cấp dự án (`n` của dòng hạng). Dưới 10 căn không có
+ * nhãn giá tốt (luật 09/11), nên không có mức. Ngưỡng và chữ một chỗ để thẻ, Trang tin, test và probe so cùng chuỗi.
+ */
+export const OFFER_DEAL_CONFIDENCE = [
+  { min: 50, label: "cao" },
+  { min: 20, label: "trung bình" },
+  { min: 10, label: "thấp" },
+] as const;
+export type OfferDealConfidence = (typeof OFFER_DEAL_CONFIDENCE)[number]["label"];
+/** Vế cuối dòng lý do, ví dụ «độ tin cậy cao». */
+export const offerDealConfidenceText = (label: OfferDealConfidence): string => `độ tin cậy ${label}`;
+
+/**
  * Tiêu đề trạng thái trống khi lọc dự án mà không còn căn giá tốt (AC-5): một dự án ghi tên (danh sách lựa chọn trước, rồi tên
  * nút), nhiều dự án ghi «các dự án đã chọn», không tên ghi «dự án đã chọn».
  */

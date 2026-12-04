@@ -523,6 +523,7 @@ _Avoid_: lợi nhuận, NOI
 
 **Độ tin cậy**: Mức chắc của một ước tính, theo cỡ mẫu, phạm vi lùi và độ phân tán giá — luôn hiện cạnh số ước tính.
 - Code: `confidence (ước tính)` · RESO: không có
+- Trên căn giá tốt (CG14): mức chắc của phép so giá, chỉ theo số căn của nhóm so cấp dự án (`n` của dòng hạng) — «cao» từ 50 căn, «trung bình» từ 20 tới 49, «thấp» từ 10 tới 19; ghi cuối dòng lý do «So với N căn ở {dự án} · thấp hơn trung vị X% · độ tin cậy {mức}» bằng chữ thường, không Badge (code `dealConfidence`).
 
 **Độ tin trích xuất**: Độ chắc của parser khi đọc một tin rao (high | medium | low) — chỉ dùng ở Ops, khác độ tin cậy của ước tính.
 - Code: `sale_offers.confidence` · RESO: không có

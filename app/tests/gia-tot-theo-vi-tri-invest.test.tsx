@@ -415,7 +415,7 @@ test("CG14-AC-5 dự án rỗng sau lọc: tên dự án, nhiều dự án, mã 
     const html = await trang(qsDuAn(qs))
     assert.ok(html.includes(tieuDe), `${qs}: thiếu «${tieuDe}»`)
     assert.ok(html.includes(OFFER_PROJECT_ALL), `${qs}: thiếu nút ${OFFER_PROJECT_ALL}`)
-    assert.ok(!/undefined|ở\s*<\/.test(html), `${qs}: chữ trống hỏng`)
+    assert.ok(!/undefined|ở\s*<\//.test(html), `${qs}: chữ trống hỏng`)
     assert.deepEqual(maThe(html), [], qs)
   }
 })
