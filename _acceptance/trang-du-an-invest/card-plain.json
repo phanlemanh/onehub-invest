@@ -1,0 +1,46 @@
+{
+  "feature_plain": "Nhà đầu tư mở trang một dự án trên Invest và thấy tên, vị trí, chủ đầu tư, pháp lý, quy mô, huy hiệu trạng thái, danh sách toà, giá chủ đầu tư, số căn chủ đầu tư còn và mọi tin đang rao của dự án.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ chỉ mở trang cho dự án đạt tiêu chí mục 39: nối danh mục có căn cứ, có phường, có tin hoặc có quỹ căn (AC-1, tiêu chí lên trang)."},
+    {"id": "AC-2", "p": "Sẽ lấy giá và quỹ căn chủ đầu tư từ bản chụp mới nhất của một nguồn, không cộng hai nguồn, kèm ngày cập nhật (AC-2, giá và quỹ đúng bản)."},
+    {"id": "AC-3", "p": "Sẽ hiện huy hiệu «Đang mở bán» khi chủ đầu tư còn căn chưa bán, «Đã bàn giao» khi tiến độ là đã bàn giao; chữ lạ thì không hiện và được đếm (AC-3, huy hiệu đúng luật)."},
+    {"id": "AC-4", "p": "Sẽ hiện đầu trang, bốn ô số, khối Thông tin dự án và khối Toà; ô thiếu ghi «Chưa có thông tin» (AC-4, nội dung trang)."},
+    {"id": "AC-6", "p": "Sẽ liệt mọi tin bán và tin thuê gắn với dự án ở mọi mức (dự án, phân khu, toà, căn), 24 tin một trang, không có tin S02, S08 (AC-6, đủ tin)."},
+    {"id": "AC-8", "p": "Sẽ có đủ trạng thái: đang tải, trống có nút sang loại kia, lỗi có «Thử lại», chạy được ở 390 px và chế độ tối (AC-8, trạng thái vùng)."},
+    {"id": "AC-9", "p": "Sẽ dùng địa chỉ /vn/<thị trường>/projects/<tên dự án> và ghi thuật ngữ «Dự án» vào từ điển sản phẩm (AC-9, địa chỉ và từ vựng)."},
+    {"id": "AC-10", "p": "Sẽ chép bảng hồ sơ dự án lên cloud bằng đường đồng bộ có sẵn, qua bộ soát rò tên nguồn (AC-10, lên cloud an toàn)."},
+    {"id": "AC-11", "p": "Sẽ biến tên dự án trên thẻ tin và Trang tin thành liên kết tới trang dự án khi dự án có trang (AC-11, liên kết từ tin)."},
+    {"id": "AC-12", "p": "Sẽ đếm số trang mở được và số tin trên từng trang bằng câu đếm viết độc lập, lệch 0 (AC-12, số trên màn đúng)."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Chặn: dự án không đạt, phân khu, tên lạ thì trả 404; đúng tên mà sai thị trường thì chuyển về địa chỉ đúng."},
+    {"id": "AC-7", "p": "Sẽ KHÔNG để mã nguồn S0x, tên nguồn thật hay số AirDNA lọt vào trang hay dữ liệu gửi xuống trình duyệt."},
+    {"id": "OOS-1", "p": "KHÔNG làm trang danh sách dự án, ô tìm dự án hay bộ lọc «Dự án» trên trang Bán."},
+    {"id": "OOS-2", "p": "KHÔNG lấy thuộc tính từ S07, S10–S16 và nguồn nhà nước; không làm độ đủ hồ sơ bảy nhóm; không làm dự án con."},
+    {"id": "OOS-3", "p": "KHÔNG biến giá, quỹ căn chủ đầu tư thành tin sơ cấp hay đưa vào thước giá."},
+    {"id": "OOS-4", "p": "KHÔNG có bản đồ, ảnh, mô tả, tiện ích, tài liệu tải về hay điểm dự án."},
+    {"id": "OOS-5", "p": "KHÔNG đụng data-api, KHÔNG mở cho máy tìm kiếm (trang để noindex), KHÔNG sửa luật nối dự án."}
+  ],
+  "coverage_plain": [
+    {"i": 4, "p": "Nguồn nối danh mục: S08 154 dự án, S09 14 + 2 nối tay, S06 334; 170 ứng viên S09 chưa duyệt bị loại (AC-1, AC-12)."},
+    {"i": 5, "p": "Có phường hay không: 55 dự án thiếu phường bị loại (AC-1)."},
+    {"i": 6, "p": "Có tin, có quỹ, cả hai, không gì: 12 dự án không tin không quỹ bị loại (AC-1)."},
+    {"i": 7, "p": "Độ có mặt của từng trường trên 417 dự án: chủ đầu tư 58, pháp lý 78, quy mô 62, tiến độ 24, giá và quỹ 91, toà 15 (AC-2, AC-4)."},
+    {"i": 8, "p": "Bản chụp cũ, mới, thiếu giá, và 2 dự án có quỹ cả hai nguồn (AC-2)."},
+    {"i": 9, "p": "Huy hiệu: mở bán, đã bàn giao, không có, chữ lạ; tiến độ thật có 9 giá trị (AC-3)."},
+    {"i": 10, "p": "Địa chỉ: đạt, không đạt, phân khu, tên lạ, sai thị trường (AC-5)."},
+    {"i": 11, "p": "Tin gắn ở bốn mức × bán, thuê × trang 1, 2; tin S02, S08 bị loại (AC-6, AC-12)."},
+    {"i": 12, "p": "Bốn màn người dùng gặp: trang dự án, 404, thẻ tin, Trang tin (AC-4, AC-5, AC-11)."},
+    {"i": 13, "p": "Tám trạng thái vùng, gồm điện thoại 390 px và chế độ tối (AC-8)."},
+    {"i": 14, "p": "Ba nơi chạy: lược đồ tạm, bản chép trên M5, cloud sau khi áp (AC-10, AC-12)."},
+    {"i": 15, "p": "Bốn ranh giới không được lộ tên nguồn: trang, dữ liệu trình duyệt, đồng bộ, bảng thô (AC-7, AC-10)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Câu đếm đối chiếu có thể tự đọc lại chính đường của trang nên lệch mấy cũng ra 0 — đã sửa: câu đếm tự viết từ bảng gắn gốc, có ca cố ý làm hỏng phải đỏ."},
+    {"i": 1, "p": "Chữ tiến độ và trạng thái bán thật chưa được đối chiếu với bảng ánh xạ — đã sửa: đếm mọi chữ thật trên DB máy thu, chữ lạ phải bằng 0."},
+    {"i": 2, "p": "Dự án có quỹ ở cả hai nguồn chưa có luật — đã sửa: lấy nguồn có bản mới hơn, không cộng, có ca kiểm."},
+    {"i": 3, "p": "Thiếu ô dự án nối qua S09 — đã sửa: thêm ô S09 và ca cố ý chỉ nhận S08 phải đỏ."},
+    {"i": 4, "p": "Chưa kiểm app đọc được bảng trên cloud — đã sửa: đọc thử bằng đúng vai của app sau khi áp."}
+  ],
+  "scope_plain": "Lát này chỉ là trang một dự án; mọi thứ dưới đây để hàng sau."
+}
