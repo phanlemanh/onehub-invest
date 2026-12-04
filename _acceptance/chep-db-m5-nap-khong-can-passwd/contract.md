@@ -55,3 +55,4 @@ Hàng HT58 (hàng nền CI, miễn con số trên màn). `scripts/chep-db-sang-m
 - AC-5 chạy ngoài lượt chấm S4 (khoá soát M5 chỉ gọi được từ phiên trên Mac mini), ghi kết quả `soat-m5 ket-qua` vào báo cáo.
 - Đường nền: lượt soát M5 `58379d0d6-20261205T041802` trên main `f181dc3ed` (nhánh DN4 chỉ đổi `_acceptance/`): app, pipeline,
   agent, data-api xanh; scripts đỏ một tệp `scripts/chep-db-sang-m5.test.mjs` — đúng lỗi hàng này vá.
+- Ngoài-1 (máy định tuyến 2026-12-04, đề xuất S4 known-limits): Chạy `chep-db-sang-m5.mjs` hay `chep-db-sang-m5-kiem.mjs` trên máy không có dòng passwd thì nhận lỗi «không đọc được thư mục nhà theo passwd» kèm mã 1; chú thích đầu tệp ghi mã 2 cho «đối số/cấu hình sai». Kịch bản gọi lệnh mà phân nhánh theo mã sẽ xếp nhầm loại lỗi. — `scripts/chep-db-sang-m5.mjs`
