@@ -1,6 +1,6 @@
 ---
 slug: trang-du-an-invest
-at: 2026-12-05T03:10:00Z
+at: 2026-12-04T20:08:54Z
 route: http://localhost:3465/vn/hanoi/projects/vinhomes-smart-city
 material: real-components
 context: host-embedded

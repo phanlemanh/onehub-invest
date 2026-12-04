@@ -115,7 +115,7 @@ evals:
     layer: backend-effect
     cmd: config:executors.script.da13_sync
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-trang-du-an.test.mjs]
-    expected: "Sync với cloud giả: project_public_profiles có trong FILL và chép đủ cột; ô chữ cấy tên nguồn bị che; project_links, s08_project_links, stg_* vắng; cấy một cột tên nguồn vào view thì bộ soát rò đỏ đúng tên cột. Đối chứng dương: một lượt sạch có đúng số dòng của view."
+    expected: "Sync với cloud giả: project_public_profiles có trong FILL và chép đủ cột; ô chữ cấy tên nguồn bị che; diff FILL của hàng so với main không thêm project_links, s08_project_links hay stg_* nào (bảng nối thuộc DN4, không đo vắng trên cloud); cấy một cột tên nguồn vào view thì bộ soát rò đỏ đúng tên cột. Đối chứng dương: một lượt sạch có đúng số dòng của view."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E15
     criterion: AC-10

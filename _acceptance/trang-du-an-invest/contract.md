@@ -56,7 +56,8 @@ giám sát cấp), sync-cloud chép thành bảng cùng tên (khuôn VT1, migrat
 - AC-9: Given chữ và URL mới, When chạy thước slug và đọc CONTEXT.md, Then `projects` có trong `Slug URL` của thuật ngữ «Dự án»,
   thuật ngữ «Trang dự án» có nhãn · code · slug · định nghĩa · _Avoid_; `routes.md` có dòng route mới; thước slug URL xanh.
 - AC-10 (cross-layer): Given `pipeline/sync-cloud.mjs`, When chạy chế độ chạy thử và bộ soát rò, Then `project_public_profiles`
-  nằm trong `FILL`, ô chữ đi qua bộ che tên nguồn; `project_links`, `s08_project_links`, mọi `stg_*` vẫn vắng trên cloud; cấy một
+  nằm trong `FILL`, ô chữ đi qua bộ che tên nguồn; DA13 không thêm `project_links`, `s08_project_links` hay bảng `stg_*` nào vào `FILL` (các bảng nối
+  thuộc DN4); cấy một
   cột mang tên nguồn thì bộ soát đỏ; có tệp DDL catch-up và `ap.md` đủ năm thứ (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm).
 - AC-11 (cross-layer): Given tin có tên dự án trên thẻ và Trang tin (CG7 AC-11), When dự án có dòng hồ sơ, Then tên dự án là liên
   kết tới trang dự án; dự án không có dòng hồ sơ thì giữ chữ thường như trước.
