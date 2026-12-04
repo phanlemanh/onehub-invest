@@ -1,0 +1,104 @@
+# thu-duoi-s06-wrapper-mot-phien (ZC27) — map AC → eval. Lệnh là config: ref (_acceptance/config.yaml, executors.test.zc27_*
+# và các phép đo cũ của ZC18, ZC26, HT46). paths hẹp: tệp hàng đổi + probe của chính eval.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.zc27_test
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; '✔ ZC27 wrapper gọi bộ thu đúng MỘT phiên: --mot-lan và --thoi-gian 5 (không để mặc định 1440 phút)'; 'ℹ fail 0', 'ℹ skipped 0'; should-NOT-fire: '✖', 'THIEU --mot-lan', 'THIEU --thoi-gian 5'. Trên b0280fdd9 (trước ZC27) đỏ 'THIEU --mot-lan' (đo S1 29/11)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E1b
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.test.zc27_hop_dong_co
+    paths: [scripts/thu-duoi-s06.sh, pipeline/collect-s06-duoi.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/hop-dong-co.mjs]
+    expected: "exit 0; 'wrapper truyen: --mot-lan --thoi-gian 5'; 'vong lap that: motLan thoat truoc khi cho nhip'; 'ca bo thu motLan: 1 phien · 1 snapshot (chayDoi that, I/O gia)'; 'bo thu doc --mot-lan: motLan'; 'bo thu doc --thoi-gian: thoiGianPhut'; 'mac dinh bo thu: thoiGianPhut = 1440 (khong doi)'; 'tu kiem: co --khong-co-that → KHONG CO (dung)'; cuối 'HOP-DONG-CO OK'; should-NOT-fire: 'CO LA', 'MOT LAN SAU NGU', 'CA BO THU DO', 'DOI MAC DINH', 'TU KIEM HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.zc27_test
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; '✔ ZC27 bộ thu TREO → quá hạn chờ: wrapper dừng đúng tiến trình con, ghi dòng log, thoát 7, không tới chọn-nạp'; '✔ ZC27 bộ thu treo và LỜ SIGTERM → wrapper vẫn dừng nó bằng KILL sau thời gian ân hạn, thoát 7, con không còn sống'; '✔ ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → dừng luôn bộ thu con, không để mồ côi'; should-NOT-fire: '✖', 'WRAPPER TREO', 'BO THU CON SONG', 'BO THU MO COI', 'THIEU DONG LOG QUA HAN'. Trên b0280fdd9 đỏ (wrapper không thoát sau 20 giây)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.zc27_test
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; '✔ ZC27 bộ thu chết giữa chừng (bị giết bằng tín hiệu) → vòng dừng, thoát khác 0, có dòng log, không tới chọn-nạp'; should-NOT-fire: '✖'. Xanh sẵn trên b0280fdd9 — ca đối chứng giữ hành vi ZC18."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.zc27_test
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; '✔ ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, không lời gọi node'; '✔ khoá bận (pid lượt trước còn sống) → thoát 0 im lặng, không lời gọi nào' (dưới ngưỡng); '✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu GNU → thoát 8'; '✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu BSD → thoát 8' (shim stat ép từng kiểu; ＠46dfd11ca ca GNU đỏ — soát M5 29/11); should-NOT-fire: '✖', 'THIEU DONG LOG LUOT CU TREO', 'TUOI KHOA SAI'. Trên b0280fdd9 đỏ (thoát 0)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.zc27_e2e
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, pipeline/import-chotot.mjs]
+    expected: "exit 0; '✔ ZC27 một vòng thật sự tới bước chọn-nạp: wrapper gọi bộ thu một phiên, snapshot vừa thu được nạp ngay trong vòng'; 'ℹ pass 3', 'ℹ fail 0', 'ℹ skipped 0'; should-NOT-fire: '✖', 'VONG KHONG TOI CHON-NAP'. Trên b0280fdd9 đỏ 'VONG KHONG TOI CHON-NAP'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.test.zc27_dot_bien
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs]
+    expected: "exit 0; 'ban that: 8 ca ZC27 xanh'; 'DOT BIEN BI BAT bo-kill: do dung ca «LỜ SIGTERM»'; 'DOT BIEN BI BAT bo-trap: do dung ca «SIGTERM giữa bước thu»'; 'DOT BIEN BI BAT bo-mot-phien: do dung ca «đúng MỘT phiên» (THIEU --mot-lan)'; 'DOT BIEN BI BAT bo-han-cho: do dung ca «bộ thu TREO» (WRAPPER TREO)'; 'DOT BIEN BI BAT bo-cu-treo: do dung ca «QUÁ 10 phút»'; cuối 'DOT-BIEN-ZC27 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.test.zc27_ap
+    paths: [_acceptance/thu-duoi-s06-wrapper-mot-phien/ap-nap-bu.md, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs]
+    expected: "exit 0; 'co muc: Lệnh áp', 'co muc: Số chạy thử', 'co muc: Sao lưu trước', 'co muc: Cách lùi', 'co muc: Lệnh kiểm sau'; 'lenh ap loc theo so nap airbnb_snapshots' (khớp trong khối lệnh, không khớp câu văn); 'loi tra so va loi nap deu dung vong'; 'cach lui co dich: chi id vua nap'; 'ghi ro: khong chay truoc chu ky'; cuối 'AP OK'; should-NOT-fire: 'THIEU MUC', 'KHONG LOC SO NAP', 'NUOT LOI NAP', 'THIEU DUNG KHI LOI', 'LUI DE CA BANG', 'LUI KHONG CO DICH', 'THIEU RAO CHU KY'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.test.zc27_pham_vi
+    paths: [scripts/thu-duoi-s06.sh, pipeline/collect-s06-duoi.mjs, _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs]
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'bo thu: pipeline/collect-s06-duoi.mjs bang origin/main'; 'tu kiem: pipeline/collect-s06-duoi.mjs → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI', 'SUA BO THU', 'TU KIEM HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9a
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.s06tl_dot_bien
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; hai 'ĐỘT BIẾN BỊ BẮT'; cuối 'DOT-BIEN OK' — probe đột biến ZC18 vẫn bắt trên wrapper mới; should-NOT-fire: 'ĐỘT BIẾN SỐNG', 'KHONG TIM THAY CHO PHA'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.test.zc26_bo_qua
+    paths: [scripts/thu-duoi-s06.sh, pipeline/import-chotot.mjs]
+    expected: "exit 0; cuối 'BO-QUA-HONG OK' — probe ZC26 trên wrapper mới; should-NOT-fire: 'CHAN HANG DOI', 'PROBE HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9d
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.test.ht46_e2e
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs]
+    expected: "exit 0; cuối 'E2E-CACH-LY OK' — probe hành vi HT46 (đếm theo tên hai ca HT46) trên wrapper mới; should-NOT-fire: 'BAN CAY DO', 'BAN CU KHONG DO', 'DOI CHUNG KHONG XANH'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9e
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.ht46_dot_bien
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs]
+    expected: "exit 0; cuối 'DOT-BIEN-NHUONG OK' — probe đột biến HT46 trên wrapper mới; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9c
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.ht46_nhuong
+    paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs]
+    expected: "exit 0; 'ℹ fail 0' — nhánh nhường lượt HT46 vẫn chạy trên wrapper mới; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

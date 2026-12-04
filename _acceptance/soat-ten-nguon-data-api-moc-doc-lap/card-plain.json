@@ -1,0 +1,91 @@
+{
+ "feature_plain": "Bài kiểm «không lộ tên nguồn» của API dữ liệu so danh sách bảng của lược đồ mẫu với một mốc viết sẵn, thay vì với danh sách rút từ chính tệp lược đồ đang kiểm. Hôm nay ai thêm một bảng lạ vào tệp lược đồ thì bài kiểm vẫn xanh, vì cả hai vế cùng đọc một tệp.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ so bảng và view của lược đồ mẫu với mốc 41 tên viết sẵn trong bài kiểm (tên nguồn đã che); các phần khác của bài kiểm giữ nguyên; không ca nào bị bỏ qua."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ có ba ca phá ngay trong bài kiểm: thêm bảng lạ, thêm view lạ, bỏ một bảng — mỗi ca ra đúng một chỗ lệch, cùng cách so với ca thật."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ chứng trên bản chép của kho: bài kiểm mới đỏ khi thêm bảng lạ, view lạ hay bỏ bảng; bài kiểm cũ vẫn xanh khi thêm bảng lạ (lỗ hôm nay có thật)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chỉ sửa một tệp bài kiểm và hồ sơ của hàng; không tệp đổi nào mang tên nguồn thật; bài kiểm này chạy thật trên CI có cơ sở dữ liệu, không bị bỏ qua."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Không đổi cách bắt bảng lạ tạo trong tệp dữ liệu mẫu — hôm nay đã đỏ."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không canh materialized view, foreign table hay bảng ngoài schema public — tệp lược đồ hôm nay không có kiểu nào như vậy."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không ghim giá trị mặc định cột của các bảng mới thêm ở khúc PB2 — ngoài kết quả của hàng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi script chạy bài kiểm với cơ sở dữ liệu dùng một lần."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không sửa ROADMAP — GS cập nhật lúc gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Không chạy quét hình thái: ba kiểu cấy × hai bản bài kiểm, liệt ở bảng phủ ca của bản thiết kế."
+  },
+  {
+   "i": 1,
+   "p": "Kiểu cấy: thêm bảng · thêm view · bỏ bảng — AC-2, AC-3."
+  },
+  {
+   "i": 2,
+   "p": "Bản bài kiểm: mới · cũ (đối chứng lỗ) — AC-3."
+  },
+  {
+   "i": 3,
+   "p": "Mốc độc lập: 41 tên viết sẵn, không rút từ tệp — AC-1."
+  },
+  {
+   "i": 4,
+   "p": "Không lan: phần cũ của bài kiểm, không tên nguồn thật ở mọi tệp đổi — AC-1, AC-4."
+  },
+  {
+   "i": 5,
+   "p": "Nơi chạy: máy dev và CI — AC-1, AC-4."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Máy ghi «chỉ một lối» trong khi lối ghim băm tệp lược đồ vẫn sống — nay là câu Hỏi-1 cho anh, kèm giá từng lối."
+  },
+  {
+   "i": 1,
+   "p": "Chưa buộc các tệp kiểm phụ không mang tên nguồn thật — đã mở rộng: quét mọi tệp đổi, tên đọc lúc chạy."
+  },
+  {
+   "i": 2,
+   "p": "Chưa chứng bài kiểm chạy thật trên CI — đã thêm soát cấu hình CI và danh sách ca bỏ qua."
+  },
+  {
+   "i": 3,
+   "p": "Chiều «bỏ bảng» chưa đo đầu-cuối — đã thêm ô bỏ bảng trên bản chép."
+  },
+  {
+   "i": 4,
+   "p": "Chưa khai các kiểu đối tượng không canh — đã ghi vào phần không làm."
+  }
+ ]
+}

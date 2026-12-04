@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b766cd9d2a4e802780c58643bee5d37a3fdcc2b1
+verified_commit: f869363229e42927a3f2cf2be0bd0102e89562c4
 human_signoff: Mạnh 2026-11-05
 ---
 
@@ -180,3 +180,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, tất �
 Round 1: không eval máy nào đỏ; verdict REJECT vì rà soát tìm thấy lỗi trong hợp đồng: hàm kiểm nhận dòng loại không có lý do (AC-9), phép đo chạy-lại-không-đổi và so tập dự án-khu quá yếu (AC-4), tệp trong kho git khác được nhận (AC-2), phép quét tên và mã ở E7 không chứng minh đã chạy tới nhánh lành và lỗi (AC-7), phép đo area_ids bỏ sót nút building (AC-6). Trả về bước hiện thực để sửa.
 
 Round 2: commit b766cd9d sửa các lỗi trong hợp đồng của round 1 (dòng loại phải có lý do, tệp bảng nối phải thuộc đúng kho, phép đo đổi sang so quan hệ). Mọi eval máy và mọi lệnh suite xanh; rà soát không còn finding trong hợp đồng, chín finding mới ngoài hợp đồng chuyển người quyết ở Gate 2.
+
+### Re-pin lần 1 — 2026-11-29, do DN1 sửa probe theo N1-130, sau gộp main 48ec70352; chấm trên máy thu vì probe đọc bảng nối ngoài kho
+run_id: repin-20261129T123853Z-59316
+sha: f869363229e42927a3f2cf2be0bd0102e89562c4 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng

@@ -15,8 +15,10 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, describe, test } from "node:test";
 
-import { PROBES, SLO_HOURS, TIME_SOURCE, describe as moTa, readFreshness } from "./lib/freshness.mjs";
+import { PROBES, TIME_SOURCE, describe as moTa, readFreshness } from "./lib/freshness.mjs";
+import { cadenceMap122, doc140, nhipHienHanh, themCot122 } from "./lib/so-nguon-122.mjs";
 import { SAO_LUU_SLO_GIO, docTrangThaiSaoLuu } from "./lib/sao-luu-ngoai-may.mjs";
+import { chotDbThu } from "../pipeline/lib/db-thu-chot.mjs";
 
 // Ca CLI chạy với thư mục trạng thái sao lưu RỖNG của riêng lượt (chưa bật) — không đọc ~/.oneinvest của máy chạy test.
 const SAO_LUU_RONG = mkdtempSync(path.join(tmpdir(), "freshness-sao-luu-"));
@@ -25,8 +27,19 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, "check-freshness.mjs");
 const require = createRequire(new URL("../app/package.json", import.meta.url));
 const pg = require("pg");
-const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+// HT35: tệp này dựng lược đồ tạm + bảng (LIKE public.*) rồi ghi — chỉ DB thử oneinvest_suite_* (hay DB trống bước scripts
+// oneinvest_ci_scripts_<pid>); thiếu DATABASE_URL thì bỏ qua cả tệp có lời, tên khác thì thoát 2 — trước mọi kết nối.
+const DB_URL = chotDbThu({ ten: "check-freshness.test", khiThieu: "bo-qua" });
 
+// NK1: nhịp không còn là hằng trong mã — một chỗ ghi là migration 122; fixture và ca biên đọc nó qua bộ đọc 122.
+const SLO_HOURS = cadenceMap122();
+/** HT48: sổ sau 140 — fixture chèn nhịp và slo_hours theo bản hiện hành (S02 24/192, mã khác slo_hours NULL). */
+const HIEN = nhipHienHanh();
+/** Mã hai ngưỡng (slo_hours khác NULL sau 140) — biên của chúng ở ma trận HT48-AC-2/3, không ở ma trận biên một ngưỡng. */
+const HAI_NGUONG = Object.keys(HIEN).filter((k) => HIEN[k].slo_hours !== null);
+/** Mã có câu đo riêng (PROBES) — ma trận biên và ma trận cột thời gian phủ đúng tập này; mã đo qua bảng nạp (S09, S16) có
+ *  ca NK-AC-3 riêng ở cuối tệp. */
+const PROBE_SLO = Object.fromEntries(Object.entries(SLO_HOURS).filter(([k]) => k in PROBES));
 const NOW = new Date("2026-10-23T12:00:00Z");
 const ago = (h) => new Date(NOW.getTime() - h * 3.6e6).toISOString();
 const TABLES = ["source_registry", "airbnb_snapshots", "airdna_markets", "stg_zalo_posts", "stg_chotot_ads", "stg_s08_inventory"];
@@ -92,7 +105,7 @@ function baseFixture() {
       { id: "vn__s10__1", city: "vn", source: IDS.S10[0], at: ago(3) },
       { id: "vn__s11__1", city: "vn", source: IDS.S11[0], at: ago(4) },
     ],
-    airdna: [{ id: "m1", country: "vn", at: ago(48) }],
+    airdna: [{ id: "m1", country: "vn", at: ago(2) }], // HT48: S02 nhịp 24 + 12 — mẫu «mọi nguồn tươi» thu trong 36 giờ
     posts: [
       { id: "p-s03", snap: "hanoi__s03agent__1", agent: "hook-khac", at: ago(1) },
       { id: "p-s05", snap: "hanoi__s05agent__1", agent: IDS.S05[0], at: ago(2) },
@@ -116,10 +129,15 @@ function ageSnapshot(f, id, at) {
 async function seed(c, schema, f) {
   await c.query(`CREATE SCHEMA "${schema}"`);
   for (const t of TABLES) await c.query(`CREATE TABLE "${schema}".${t} (LIKE public.${t} INCLUDING ALL)`);
+  await themCot122(c, schema); // DB chưa áp 122 thì LIKE thiếu cột của sổ mới
   const q = (sql, v) => c.query(sql.replaceAll("§", `"${schema}"`), v);
   for (const r of f.registry) {
-    await q(`INSERT INTO §.source_registry (code, real_name, label_vi, status, source_ids) VALUES ($1,$2,'x',$3,$4)`,
-      [r.code, `${CANARY}-${r.code}`, r.status, r.ids]);
+    // Nhịp mặc định = migration 122; ca nào đo nhịp/bảng nạp/thị trường thì ghi đè trên chính dòng fixture.
+    const cadence = "cadence" in r ? r.cadence : (HIEN[r.code]?.cadence_hours ?? null);
+    const slo = "slo" in r ? r.slo : (HIEN[r.code]?.slo_hours ?? null);
+    await q(`INSERT INTO §.source_registry (code, real_name, label_vi, status, source_ids, cadence_hours, slo_hours, stg_tables, measured_markets, reason)
+             VALUES ($1,$2,'x',$3,$4,$5,$6,$7,$8,$9)`,
+      [r.code, `${CANARY}-${r.code}`, r.status, r.ids, cadence, slo, r.stg ?? [], r.markets ?? null, r.reason ?? null]);
   }
   for (const s of f.snapshots) {
     await q(`INSERT INTO §.airbnb_snapshots (snapshot_id, city, source, manifest, collected_at) VALUES ($1,$2,$3,'{}',$4)`,
@@ -140,7 +158,23 @@ async function seed(c, schema, f) {
     await q(`INSERT INTO §.stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload)
              VALUES ($1, $2, 'p1', 'notSold', 'x', '{}')`, [u.id, u.snap]);
   }
+  // NK1: bảng nạp nguồn kho (S09, S16) — chỉ dựng khi fixture có dòng cho chúng.
+  if (f.stgRows) {
+    for (const t of STG_KHO) await c.query(`CREATE TABLE "${schema}".${t} (LIKE public.${t} INCLUDING ALL)`);
+    let i = 0;
+    for (const [t, snaps] of Object.entries(f.stgRows)) {
+      for (const snap of snaps) {
+        i++;
+        if (t === "stg_s09_item")
+          await q(`INSERT INTO §.${t} (snapshot_id, source_id, kind, payload) VALUES ($1, $2, 'du-an', '{}')`, [snap, `i${i}`]);
+        else if (t === "stg_s16_can_chi_tiet")
+          await q(`INSERT INTO §.${t} (snapshot_id, du_an, ma_can, dong) VALUES ($1, 'd', $2, $3)`, [snap, `m${i}`, i]);
+        else throw new Error(`fixture: chưa có khuôn chèn cho ${t}`);
+      }
+    }
+  }
 }
+const STG_KHO = ["stg_s09_item", "stg_s16_can", "stg_s16_can_chi_tiet", "stg_s16_item", "stg_s16_khu", "stg_s16_toa"];
 
 /** Ca module: schema tạm trong giao dịch ROLLBACK — không để lại gì. */
 async function freshnessOf(f) {
@@ -235,8 +269,9 @@ describe("AC-5 SLO", () => {
     assert.deepEqual(rows.filter((r) => r.code === "S07").map((r) => r.status), ["no-slo"], "mã active chưa khai SLO phải ra đúng một no-slo");
   });
   test("AC-5 bảng SLO đúng từng giá trị giờ", () => {
-    // khai-slo-s10-s11 AC-1: S10, S11 = 192 giờ (giám sát đợt duyệt 12/11).
-    assert.deepEqual(SLO_HOURS, { S01: 192, S02: 840, S03: 72, S05: 96, S06: 36, S08: 192, S10: 192, S11: 192 });
+    // khai-slo-s10-s11 AC-1: S10, S11 = 192 giờ (giám sát đợt duyệt 12/11). NK1: nhịp đọc từ migration 122 — các mã cũ giữ
+    // đúng số; S09, S16 là mã đo qua bảng nạp (192 giữ chỗ, Hỏi-1 NK1).
+    assert.deepEqual(SLO_HOURS, { S01: 192, S02: 840, S03: 72, S05: 96, S06: 36, S08: 192, S09: 192, S10: 192, S11: 192, S16: 192 });
   });
 });
 
@@ -547,6 +582,9 @@ const EDGE = [
   ["S10", "vn", (f, h) => { f.snapshots.find((x) => x.id === "vn__s10__1").at = ago(h); }],
   ["S11", "vn", (f, h) => { f.snapshots.find((x) => x.id === "vn__s11__1").at = ago(h); }],
 ];
+/** Ngưỡng biên của mã: một ngưỡng = SLO (nhịp 122); hai ngưỡng (HT48, S02) = nhịp + 12 giờ — một thị trường thì mới nhất =
+ *  cũ nhất, ngưỡng nhịp là ngưỡng chặt hơn. Biên SLO vòng quay của S02 ở HT48-AC-3. */
+const bien = (code) => (HAI_NGUONG.includes(code) ? HIEN[code].cadence_hours + 12 : SLO_HOURS[code]);
 let edgeRan = 0;
 describe("GT-AC-4 ma trận biên SLO", () => {
   for (const [code, city, set] of EDGE) {
@@ -554,15 +592,15 @@ describe("GT-AC-4 ma trận biên SLO", () => {
       test(`GT-AC-4 ${code} tuổi = SLO${plus ? "+1" : ""} → ${want}`, async (t) => {
         if (needDb(t)) return;
         const f = baseFixture();
-        set(f, SLO_HOURS[code] + plus);
+        set(f, bien(code) + plus);
         const r = one(await freshnessOf(f), code, city);
-        assert.equal(r.status, want, `${code}/${city}: tuổi ${SLO_HOURS[code] + plus} giờ (SLO ${SLO_HOURS[code]}) phải ${want}`);
+        assert.equal(r.status, want, `${code}/${city}: tuổi ${bien(code) + plus} giờ (ngưỡng ${bien(code)}) phải ${want}`);
         edgeRan++;
       });
     }
   }
   test("GT-AC-4 ma trận biên đủ 16 ca", () => {
-    assert.deepEqual(EDGE.map((e) => e[0]).sort(), Object.keys(SLO_HOURS).sort(), "ma trận phải phủ đúng mọi mã có SLO");
+    assert.deepEqual(EDGE.map((e) => e[0]).sort(), Object.keys(PROBE_SLO).sort(), "ma trận phải phủ đúng mọi mã có SLO và câu đo riêng");
     assert.equal(edgeRan, 16, `chỉ ${edgeRan}/16 ca biên đã chạy tới cuối`);
   });
 });
@@ -591,7 +629,7 @@ const TIME_MATRIX = {
 /** Cột mà SQL của probe thật sự lấy max — giải bí danh bảng từ FROM/JOIN. Trả danh sách lỗi có tên mã. */
 function timeColumnProblems(probes, declared) {
   const out = [];
-  for (const code of Object.keys(SLO_HOURS)) {
+  for (const code of Object.keys(PROBE_SLO)) {
     const sql = probes[code]?.sql;
     if (!sql) { out.push(`${code}: không có probe`); continue; }
     const m = sql.match(/max\(\s*(?:(\w+)\.)?(\w+)\s*\)/);
@@ -609,7 +647,7 @@ function timeColumnProblems(probes, declared) {
 describe("GT-AC-8 ma trận mã → cột thời gian", () => {
   test("GT-AC-8 TIME_SOURCE bằng ma trận viết trước, đủ mọi mã có SLO", () => {
     assert.deepEqual(TIME_SOURCE, TIME_MATRIX);
-    assert.deepEqual(Object.keys(TIME_SOURCE).sort(), Object.keys(SLO_HOURS).sort());
+    assert.deepEqual(Object.keys(TIME_SOURCE).sort(), Object.keys(PROBE_SLO).sort());
   });
   test("GT-AC-8 SQL từng probe lấy max(đúng cột)", () => {
     assert.deepEqual(timeColumnProblems(PROBES, TIME_SOURCE), []);
@@ -703,5 +741,511 @@ describe("C12 sao lưu ngoài máy (sao-luu-ma-hoa-b2 AC-7)", () => {
     assert.match(r37.stderr, /Sao lưu ngoài máy: quá hạn 36 giờ/, "C12 CLI 37h: stderr");
     assert.equal(r35.code, 0, `C12 CLI 35h: mã\n${r35.stderr}`);
     assert.match(r35.stdout, /Sao lưu ngoài máy: ok/, "C12 CLI 35h: stdout");
+  });
+});
+
+// ======================================================================================================== NK1 ==
+// so-nguon-kho-khai-bao AC-2/3/4: sổ ở AC-1 = sổ trước 122 (nhịp trống, S05 paused, S11, S16 active) rồi chạy CHÍNH migration
+// 122 trong schema tạm; CLI (scripts/lib/freshness.mjs) và app (app/src/lib/freshness.ts, Node nạp thẳng TS) đọc cùng lược đồ.
+const appFresh = await import(pathToFileURL(path.join(HERE, "..", "app", "src", "lib", "freshness.ts")).href);
+const { doc122 } = await import("./lib/so-nguon-122.mjs");
+const HAI_BAN = [["CLI", { readFreshness }], ["app", appFresh]];
+
+function nkFixture() {
+  const f = baseFixture();
+  // Sổ trước 122: không nhịp (cadence null), S05 paused như máy thu, S16 active với source_ids riêng; S09, S17 do 122 chèn.
+  f.registry = f.registry.map((r) => ({ ...r, cadence: null, slo: null, ...(r.code === "S05" ? { status: "paused", reason: "x" } : {}) }));
+  f.registry.push({ code: "S16", status: "active", ids: ["canary-s16"], cadence: null, slo: null });
+  f.snapshots.push(
+    { id: "vn__s01__cu", city: "vn", source: IDS.S01[0], at: ago(24 * 30) },
+    // S16: bản thu có source NGOÀI source_ids của S16, có dòng ở stg_s16_can_chi_tiet → vẫn tính (đo qua bảng nạp).
+    { id: "vn__s16__1", city: "vn", source: "canary-s16-thu-khac", at: ago(30) },
+    // Bẫy: bản thu mới hơn mang source S16 nhưng chỉ có dòng ở bảng NGOÀI stg_tables của S16 (stg_s08_inventory).
+    { id: "vn__s16__bay", city: "vn", source: "canary-s16", at: ago(1) },
+    { id: "vn__s09__1", city: "vn", source: "canary-s09-thu", at: ago(5) },
+  );
+  f.s08 = [...f.s08, { id: "s16bay", snap: "vn__s16__bay", at: ago(1) }];
+  f.stgRows = { stg_s16_can_chi_tiet: ["vn__s16__1", "vn__s16__1"], stg_s09_item: ["vn__s09__1"] };
+  return f;
+}
+
+/** Seed + migration 122 trong schema tạm (ROLLBACK), `sua(q)` chỉnh sổ sau áp; trả hàng của từng bản. */
+async function nkOf(f, { sua, ban = HAI_BAN, spy } = {}) {
+  const schema = `freshness_nk_${process.pid}_${++seq}`;
+  await client.query("BEGIN");
+  try {
+    await seed(client, schema, f);
+    await client.query(`SET LOCAL search_path TO "${schema}"`);
+    await client.query(doc122());
+    await client.query(doc140()); // HT48: sổ tới bản 140 (S02 24/192)
+    if (sua) await sua((sql) => client.query(sql));
+    const out = {};
+    for (const [ten, mod] of ban) out[ten] = await mod.readFreshness(spy ? spy(client) : client, { now: NOW });
+    return out;
+  } finally {
+    await client.query("ROLLBACK");
+  }
+}
+const key = (r) => [r.code, r.city, r.ageHours, r.sloHours, r.status];
+
+// Bảng mong đợi viết TRƯỚC cho nkFixture() sau 122: mã · thành phố · tuổi · nhịp · trạng thái.
+const NK_MONG = [
+  ["S01", "hanoi", 24, 192, "fresh"],
+  ["S02", "vn", 2, 192, "fresh"], // HT48: hai ngưỡng — một thị trường 2 giờ, cặp hiện là cũ nhất/SLO
+  ["S03", "hanoi", 1, 72, "fresh"],
+  ["S06", "hanoi", 10, 36, "fresh"],
+  ["S06", "hcmc", 10, 36, "fresh"],
+  ["S08", "vn", 2, 192, "fresh"],
+  ["S09", "vn", 5, 192, "fresh"],
+  ["S10", "vn", 3, 192, "fresh"],
+  ["S16", "vn", 30, 192, "fresh"],
+];
+
+async function napBanPha(ten, from, to) {
+  const goc = readFileSync(path.join(HERE, "lib", "freshness.mjs"), "utf8");
+  const pha = goc.replace(from, to);
+  assert.notEqual(pha, goc, `bản phá ${ten}: khuôn không khớp mã nguồn`);
+  const f = path.join(SCRATCH, `freshness-nk-${ten}.mjs`);
+  writeFileSync(f, pha);
+  return import(pathToFileURL(f).href);
+}
+
+/** Đổi nhịp S06 trong sổ thành 9 giờ: hàng S06/hanoi (10 giờ) phải stale với nhịp 9. Trả lỗi theo tên mã. */
+async function doiNhipLoi(ban) {
+  const kq = await nkOf(nkFixture(), { ban, sua: (q) => q("UPDATE source_registry SET cadence_hours = 9 WHERE code = 'S06'") });
+  const out = [];
+  for (const [ten, rows] of Object.entries(kq)) {
+    const r = rows.find((x) => x.code === "S06" && x.city === "hanoi");
+    if (!r || r.sloHours !== 9 || r.status !== "stale") out.push(`${ten} S06: không đổi theo cadence_hours (sloHours ${r?.sloHours})`);
+  }
+  return out;
+}
+
+/** S16 không được lấy tuổi từ bản thu chỉ có dòng ở bảng ngoài stg_tables. */
+async function bangNgoaiLoi(ban) {
+  const kq = await nkOf(nkFixture(), { ban });
+  return Object.entries(kq).flatMap(([ten, rows]) => {
+    const r = rows.find((x) => x.code === "S16");
+    return r?.ageHours === 30 ? [] : [`${ten} S16: tuổi ${r?.ageHours} — tính cả bản thu chỉ có dòng ngoài stg_tables`];
+  });
+}
+
+/** S01 measured_markets {hanoi}: không hàng hcmc, vn. */
+async function thiTruongLoi(ban) {
+  const kq = await nkOf(nkFixture(), { ban });
+  return Object.entries(kq).flatMap(([ten, rows]) => {
+    const c = rows.filter((x) => x.code === "S01").map((x) => x.city);
+    return JSON.stringify(c) === JSON.stringify(["hanoi"]) ? [] : [`${ten} S01: thành phố ${c.join(",")}`];
+  });
+}
+
+describe("NK-AC-2 nhịp đọc từ sổ", () => {
+  test("NK-AC-2 bảng mong đợi từng hàng (S01 hanoi, S02, S03, S06, S08, S10) khớp CLI và app", async (t) => {
+    if (needDb(t)) return;
+    const kq = await nkOf(nkFixture());
+    for (const [ten, rows] of Object.entries(kq)) {
+      assert.deepEqual(rows.filter((r) => r.code !== "S04").map(key), NK_MONG, `${ten}: lệch bảng mong đợi`);
+    }
+    assert.deepEqual(kq.app, kq.CLI, "app và CLI phải ra cùng từng hàng");
+  });
+  test("NK-AC-2 S05, S11 paused không có hàng; đổi sang active thì có hàng (thông điệp gọi tên mã)", async (t) => {
+    if (needDb(t)) return;
+    const kq = await nkOf(nkFixture());
+    for (const [ten, rows] of Object.entries(kq))
+      for (const ma of ["S05", "S11"]) assert.equal(rows.filter((r) => r.code === ma).length, 0, `${ten}: ${ma} paused mà còn hàng`);
+    const bat = await nkOf(nkFixture(), { sua: (q) => q("UPDATE source_registry SET status = 'active' WHERE code IN ('S05','S11')") });
+    for (const [ten, rows] of Object.entries(bat)) {
+      assert.deepEqual(rows.filter((r) => r.code === "S05").map(key), [["S05", "hanoi", 2, 96, "fresh"]], `${ten}: S05 bật lại phải có hàng`);
+      assert.deepEqual(rows.filter((r) => r.code === "S11").map(key), [["S11", "vn", 4, 192, "fresh"]], `${ten}: S11 bật lại phải có hàng`);
+    }
+  });
+  test("NK-AC-2 sửa cadence_hours một mã: CLI và app cùng đổi", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await doiNhipLoi(HAI_BAN), []);
+  });
+  test("NK-AC-2 sổ thiếu cột: hai bản ném lỗi gọi tên migration 122", async (t) => {
+    if (needDb(t)) return;
+    const schema = `freshness_nk_${process.pid}_${++seq}`;
+    await client.query("BEGIN");
+    try {
+      await seed(client, schema, baseFixture());
+      await client.query(`ALTER TABLE "${schema}".source_registry DROP COLUMN cadence_hours`);
+      await client.query(`SET LOCAL search_path TO "${schema}"`);
+      for (const [ten, mod] of HAI_BAN) {
+        await client.query("SAVEPOINT sp");
+        await assert.rejects(mod.readFreshness(client, { now: NOW }), /source_registry chưa có cột cadence_hours — áp migration 122/, `${ten}`);
+        await client.query("ROLLBACK TO SAVEPOINT sp");
+      }
+    } finally {
+      await client.query("ROLLBACK");
+    }
+    // Client trả dòng sổ thiếu khoá (client giả, bộ đọc cũ) cũng ném, không rơi về số cũ.
+    const gia = { query: async () => ({ rows: [{ code: "S01", source_ids: [] }] }) };
+    for (const [ten, mod] of HAI_BAN) await assert.rejects(mod.readFreshness(gia), /áp migration 122/, `${ten} client thiếu khoá`);
+  });
+  test("chiều đỏ NK-AC-2: bản phá đọc hằng cũ thì ca đổi nhịp đỏ", async (t) => {
+    if (needDb(t)) return;
+    const pha = await napBanPha("hang-cu", "const sloHours = cadence ?? null;",
+      "const sloHours = ({ S01: 192, S02: 840, S03: 72, S05: 96, S06: 36, S08: 192, S09: 192, S10: 192, S11: 192, S16: 192 })[code] ?? (cadence, null);");
+    assert.deepEqual(await doiNhipLoi([["CLI", pha]]), ["CLI S06: không đổi theo cadence_hours (sloHours 36)"]);
+  });
+});
+
+describe("NK-AC-3 nguồn kho đo qua bảng nạp", () => {
+  test("NK-AC-3 S16 đo qua stg_tables: tuổi từ snapshot có dòng stg_s16_can_chi_tiet, source ngoài source_ids", async (t) => {
+    if (needDb(t)) return;
+    const kq = await nkOf(nkFixture());
+    for (const [ten, rows] of Object.entries(kq)) {
+      assert.deepEqual(rows.filter((r) => r.code === "S16").map(key), [["S16", "vn", 30, 192, "fresh"]], ten);
+      assert.ok(!rows.some((r) => r.status === "no-slo"), `${ten}: còn hàng chưa khai SLO`);
+      assert.ok(!rows.map(moTa).some((d) => /S16: nguồn active chưa khai SLO/.test(d)), `${ten}: còn dòng S16 chưa khai SLO`);
+    }
+  });
+  test("NK-AC-3 S09 có hàng, tuổi từ stg_s09_item", async (t) => {
+    if (needDb(t)) return;
+    const kq = await nkOf(nkFixture());
+    for (const [ten, rows] of Object.entries(kq))
+      assert.deepEqual(rows.filter((r) => r.code === "S09").map(key), [["S09", "vn", 5, 192, "fresh"]], ten);
+  });
+  test("NK-AC-3 snapshot chỉ có dòng ở bảng ngoài stg_tables không được tính", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await bangNgoaiLoi(HAI_BAN), []);
+  });
+  test("NK-AC-3 tên bảng sai khuôn hay không có thật: hàng chưa có dữ liệu kèm lý do, không chạy SQL mang tên đó", async (t) => {
+    if (needDb(t)) return;
+    const XAU = "stg_x; DROP TABLE airbnb_snapshots";
+    const sqls = [];
+    const spy = (c) => ({ query: (sql, v) => (sqls.push(sql), c.query(sql, v)) });
+    const kq = await nkOf(nkFixture(), {
+      spy,
+      sua: (q) => q(`UPDATE source_registry SET stg_tables = CASE code WHEN 'S16' THEN ARRAY['${XAU.replaceAll("'", "''")}']
+                                                                    WHEN 'S09' THEN ARRAY['stg_khong_co_that'] END
+                      WHERE code IN ('S16','S09')`),
+    });
+    for (const [ten, rows] of Object.entries(kq)) {
+      const s16 = rows.filter((r) => r.code === "S16");
+      const s09 = rows.filter((r) => r.code === "S09");
+      assert.deepEqual(s16.map((r) => [r.status, r.sloHours]), [["none", 192]], `${ten} S16`);
+      assert.match(s16[0].reason ?? "", /sai khuôn tên/, `${ten} S16 lý do`);
+      assert.deepEqual(s09.map((r) => [r.status, r.sloHours]), [["none", 192]], `${ten} S09`);
+      assert.match(s09[0].reason ?? "", /không có/, `${ten} S09 lý do`);
+      assert.match(moTa(s09[0]), /^S09: chưa có dữ liệu ở bảng nạp của nguồn — bảng nạp không có/, `${ten} chữ CLI nêu lý do`);
+    }
+    assert.ok(!sqls.some((q) => q.includes("DROP TABLE") || q.includes("stg_khong_co_that")), "có câu SQL mang tên bảng xấu");
+  });
+  test("chiều đỏ NK-AC-3: bỏ lọc stg_tables thì ca bảng ngoài đỏ", async (t) => {
+    if (needDb(t)) return;
+    const pha = await napBanPha("bo-loc-stg", "const u = tables.map((t) => `SELECT snapshot_id FROM ${t}`).join(\" UNION \");",
+      "const u = `SELECT snapshot_id FROM airbnb_snapshots WHERE city = 'vn' AND source LIKE 'canary-s16%'`;");
+    assert.deepEqual(await bangNgoaiLoi([["CLI", pha]]), ["CLI S16: tuổi 1 — tính cả bản thu chỉ có dòng ngoài stg_tables"]);
+  });
+});
+
+describe("NK-AC-4 thị trường có lịch", () => {
+  test("NK-AC-4 S01 measured_markets {hanoi}: chỉ hàng hanoi ở CLI và app", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await thiTruongLoi(HAI_BAN), []);
+  });
+  test("NK-AC-4 measured_markets NULL: mọi thành phố có dữ liệu như trước", async (t) => {
+    if (needDb(t)) return;
+    const kq = await nkOf(nkFixture(), { sua: (q) => q("UPDATE source_registry SET measured_markets = NULL WHERE code = 'S01'") });
+    for (const [ten, rows] of Object.entries(kq)) {
+      assert.deepEqual(rows.filter((r) => r.code === "S01").map((r) => [r.city, r.status]),
+        [["hanoi", "fresh"], ["hcmc", "fresh"], ["vn", "stale"]], `${ten}: S01 mọi thành phố có dữ liệu`);
+      assert.deepEqual(rows.filter((r) => r.code === "S06").map((r) => r.city), ["hanoi", "hcmc"], `${ten}: S06 (NULL) giữ mọi thành phố`);
+    }
+  });
+  test("chiều đỏ NK-AC-4: bỏ lọc thị trường thì hcmc, vn hiện lại", async (t) => {
+    if (needDb(t)) return;
+    const pha = await napBanPha("bo-loc-tt", ".filter((r) => !markets || markets.includes(r.city))", "");
+    assert.deepEqual(await thiTruongLoi([["CLI", pha]]), ["CLI S01: thành phố hanoi,hcmc,vn"]);
+  });
+});
+
+// ═══ HT48 slo-s02-tam-ngay-canh-bao-dem-dau: S02 hai ngưỡng — nhịp (mới nhất + 12 giờ ân hạn) và SLO (cũ nhất) ═══
+/** Sổ chỉ có S02 (sau 140: nhịp 24 · SLO 192); `airdna` = [[tuổi mới nhất, tuổi cũ nhất]] hay danh sách tuổi tự do. */
+function s02Fixture(tuoi) {
+  return {
+    registry: [{ code: "S02", status: "active", ids: IDS.S02 }],
+    snapshots: [],
+    airdna: tuoi.map((h, i) => ({ id: `m${i}`, country: "vn", at: h === null ? null : ago(h) })),
+    posts: [],
+    ads: [],
+    s08: [],
+  };
+}
+/** Hàng S02/vn của một bản (mặc định CLI) trên lược đồ cấy trong giao dịch ROLLBACK. */
+async function s02Of(f, mod = { readFreshness }) {
+  const schema = `freshness_ht48_${process.pid}_${++seq}`;
+  await client.query("BEGIN");
+  try {
+    await seed(client, schema, f);
+    await client.query(`SET LOCAL search_path TO "${schema}"`);
+    return one(await mod.readFreshness(client, { now: NOW }), "S02", "vn");
+  } finally {
+    await client.query("ROLLBACK");
+  }
+}
+const sau = (r) => [r.status, r.ageHours, r.sloHours, r.newestAgeHours, r.oldestAgeHours, r.cadenceHours];
+
+// Ma trận nhịp viết trước: [ô, mới nhất, cũ nhất, mong đợi [status, ageHours, sloHours, newest, oldest, cadence], khuôn reason]
+const NHIP_MT = [
+  ["35", 35, 100, ["fresh", 100, 192, 35, 100, 24], null],
+  ["36", 36, 100, ["fresh", 100, 192, 36, 100, 24], null],
+  ["37", 37, 100, ["stale", 37, 36, 37, 100, 24], /^lỡ nhịp: thị trường mới nhất 37 giờ \(nhịp 24 \+ 12\)$/],
+  ["cả hai đỏ", 37, 193, ["stale", 37, 36, 37, 193, 24], /^lỡ nhịp: thị trường mới nhất 37 giờ \(nhịp 24 \+ 12\); vòng quay cũ: thị trường cũ nhất 193 giờ \(SLO 192\)$/],
+];
+/** Lỗi của ma trận nhịp trên một bản — mỗi mục gọi tên ô. */
+async function nhipLoi(mod) {
+  const out = [];
+  for (const [o, moi, cu, mong, re] of NHIP_MT) {
+    const r = await s02Of(s02Fixture([moi, cu]), mod);
+    if (JSON.stringify(sau(r)) !== JSON.stringify(mong)) out.push(`ô ${o}: ${JSON.stringify(sau(r))} thay vì ${JSON.stringify(mong)}`);
+    if (re ? !re.test(r.reason ?? "") : "reason" in r) out.push(`ô ${o}: reason «${r.reason ?? ""}»`);
+  }
+  return out;
+}
+// Ma trận SLO vòng quay viết trước: mới nhất 2 giờ, cũ nhất 191/192/193.
+const VQ_MT = [
+  ["191", 191, ["fresh", 191, 192, 2, 191, 24]],
+  ["192", 192, ["fresh", 192, 192, 2, 192, 24]],
+  ["193", 193, ["stale", 193, 192, 2, 193, 24]],
+];
+async function vongQuayLoi(mod) {
+  const out = [];
+  for (const [o, cu, mong] of VQ_MT) {
+    const r = await s02Of(s02Fixture([2, cu]), mod);
+    if (JSON.stringify(sau(r)) !== JSON.stringify(mong))
+      out.push(`ô ${o}: ${JSON.stringify(sau(r))} thay vì ${JSON.stringify(mong)} (oldestAgeHours ${r.oldestAgeHours})`);
+    if (o === "193" && !/^vòng quay cũ: thị trường cũ nhất 193 giờ \(SLO 192\)$/.test(r.reason ?? "")) out.push(`ô ${o}: reason «${r.reason ?? ""}»`);
+  }
+  return out;
+}
+
+describe("HT48-AC-2 nhịp S02", () => {
+  test("HT48-AC-2 nhịp S02: 35/36 fresh, 37 lỡ nhịp, cả hai đỏ — ma trận viết trước", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await nhipLoi({ readFreshness }), []);
+  });
+  test("HT48-AC-2 một thị trường: mới nhất = cũ nhất, một hàng", async (t) => {
+    if (needDb(t)) return;
+    const r = await s02Of(s02Fixture([10]));
+    assert.deepEqual(sau(r), ["fresh", 10, 192, 10, 10, 24]);
+  });
+  test("HT48-AC-2 chiều đỏ: bỏ ân hạn thì ô 35 đỏ", async (t) => {
+    if (needDb(t)) return;
+    const pha = await napBanPha("bo-an-han", "export const AN_HAN_GIO = 12;", "export const AN_HAN_GIO = 0;");
+    const loi = await nhipLoi(pha);
+    assert.ok(loi.some((x) => x.startsWith("ô 35:") && x.includes('"stale"')), `ân hạn 0 (ngưỡng 24) phải làm ô 35 đỏ: ${loi.join(" | ")}`);
+  });
+});
+
+describe("HT48-AC-3 SLO vòng quay S02", () => {
+  test("HT48-AC-3 SLO vòng quay S02: 191/192 fresh, 193 quá hạn, describe đúng câu", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await vongQuayLoi({ readFreshness }), []);
+    assert.equal(moTa(await s02Of(s02Fixture([2, 193]))), "S02/vn: quá hạn — 193 giờ (SLO 192 giờ)");
+  });
+  test("HT48-AC-3 thị trường captured_at NULL không thành cũ nhất", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(sau(await s02Of(s02Fixture([2, 191, null]))), ["fresh", 191, 192, 2, 191, 24]);
+  });
+  test("HT48-AC-3 chiều đỏ: câu đo chỉ max() thì ô 193 đỏ, thông điệp nêu oldestAgeHours", async (t) => {
+    if (needDb(t)) return;
+    const pha = await napBanPha("chi-max", ", min(captured_at) AS first", "");
+    const loi = await vongQuayLoi(pha);
+    assert.ok(loi.some((x) => x.startsWith("ô 193:") && x.includes("oldestAgeHours 2")), `câu đo chỉ max() phải bị bắt ở ô 193: ${loi.join(" | ")}`);
+  });
+});
+
+// AC-4: bản trước vòng (merge-base) làm thước cho mọi mã một ngưỡng.
+const MA_MOT_NGUONG = ["S01", "S03", "S06", "S08", "S09", "S10", "S16"];
+async function banTruoc() {
+  const { execFileSync } = await import("node:child_process");
+  const git = (...a) => execFileSync("git", a, { cwd: HERE, encoding: "utf8" }).trim();
+  let base = null;
+  for (const ref of ["origin/main", "main"]) {
+    try { base = git("merge-base", "HEAD", ref); break; } catch { /* thử ref sau */ }
+  }
+  assert.ok(base, "không tìm được merge-base với nhánh chính");
+  const f = path.join(SCRATCH, `freshness-truoc-${base.slice(0, 8)}.mjs`);
+  writeFileSync(f, git("show", `${base}:scripts/lib/freshness.mjs`));
+  return import(pathToFileURL(f).href);
+}
+/** So từng hàng của mã một ngưỡng giữa bản trước vòng và bản mới; mỗi mục lệch gọi tên mã. */
+async function motNguongLoi(sua) {
+  const kq = await nkOf(nkFixture(), { ban: [["truoc", await banTruoc()], ["moi", { readFreshness }]], sua });
+  const out = [];
+  for (const ma of MA_MOT_NGUONG) {
+    const a = kq.truoc.filter((r) => r.code === ma);
+    const b = kq.moi.filter((r) => r.code === ma);
+    if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${ma}: bản mới khác bản trước vòng`);
+    if (b.some((r) => "cadenceHours" in r || "oldestAgeHours" in r)) out.push(`${ma}: mang khoá của mã hai ngưỡng`);
+  }
+  if (!kq.moi.some((r) => MA_MOT_NGUONG.includes(r.code))) out.push("không có hàng mã một ngưỡng nào để so");
+  return out;
+}
+describe("HT48-AC-4 mã một ngưỡng", () => {
+  test("HT48-AC-4 mã một ngưỡng: bản mới bằng bản merge-base từng hàng", async (t) => {
+    if (needDb(t)) return;
+    assert.deepEqual(await motNguongLoi(), []);
+  });
+  test("HT48-AC-4 chiều đỏ: S06 slo_hours = 1 thì lệch, ca nêu S06", async (t) => {
+    if (needDb(t)) return;
+    const loi = await motNguongLoi((q) => q("UPDATE source_registry SET slo_hours = 1 WHERE code = 'S06'"));
+    assert.deepEqual(loi.map((x) => x.split(":")[0]), ["S06", "S06"], loi.join(" | "));
+  });
+});
+
+describe("HT48-AC-6 sổ thiếu cột", () => {
+  test("HT48-AC-6 thiếu slo_hours (42703 và dòng thiếu khoá) → lỗi nêu migration 140, hai bản", async (t) => {
+    if (needDb(t)) return;
+    const schema = `freshness_ht48_${process.pid}_${++seq}`;
+    await client.query("BEGIN");
+    try {
+      await seed(client, schema, baseFixture());
+      await client.query(`ALTER TABLE "${schema}".source_registry DROP COLUMN slo_hours`);
+      await client.query(`SET LOCAL search_path TO "${schema}"`);
+      for (const [ten, mod] of HAI_BAN) {
+        await client.query("SAVEPOINT sp");
+        await assert.rejects(mod.readFreshness(client, { now: NOW }), { message: "source_registry chưa có cột slo_hours — áp migration 140" }, `${ten} 42703`);
+        await client.query("ROLLBACK TO SAVEPOINT sp");
+      }
+    } finally {
+      await client.query("ROLLBACK");
+    }
+    const gia = { query: async () => ({ rows: [{ code: "S02", source_ids: [], cadence_hours: 24, stg_tables: [], measured_markets: null }] }) };
+    for (const [ten, mod] of HAI_BAN)
+      await assert.rejects(mod.readFreshness(gia), { message: "source_registry chưa có cột slo_hours — áp migration 140" }, `${ten} dòng thiếu khoá`);
+  });
+  test("HT48-AC-6 thiếu cadence_hours vẫn ra lỗi 122", async () => {
+    // Dòng thiếu cả khoá 122 lẫn slo_hours: lỗi 122 thắng (xét trước) — hai ca tách nhau.
+    const gia = { query: async () => ({ rows: [{ code: "S01", source_ids: [] }] }) };
+    for (const [ten, mod] of HAI_BAN)
+      await assert.rejects(mod.readFreshness(gia), { message: "source_registry chưa có cột cadence_hours — áp migration 122" }, ten);
+  });
+});
+
+// HT48-AC-7: CLI thật trên sổ chỉ có S02 — dòng lỡ nhịp, --json, webhook, chuỗi canh.
+describe("HT48-AC-7 CLI S02 lỡ nhịp", () => {
+  let bodies = [];
+  let hook = null;
+  before(async () => {
+    hook = createServer((req, res) => {
+      let b = "";
+      req.on("data", (d) => { b += d; });
+      req.on("end", () => { bodies.push(b); res.end("ok"); });
+    });
+    await new Promise((r) => hook.listen(0, "127.0.0.1", r));
+  });
+  after(() => hook?.close());
+  const url = () => `http://127.0.0.1:${hook.address().port}/`;
+  const DONG = "S02/vn: quá hạn — lỡ nhịp: thị trường mới nhất 37 giờ (nhịp 24 + 12)";
+
+  test("HT48-AC-7 CLI thật S02 37 giờ: thoát 1, dòng lỡ nhịp, --json stale cùng reason, webhook một body, chuỗi canh vắng", async (t) => {
+    if (needDb(t)) return;
+    bodies = [];
+    const { reg, txt, js } = await withSchema(s02Fixture([37, 100]), async (s) => ({
+      reg: (await client.query(`SELECT real_name, source_ids FROM "${s}".source_registry`)).rows,
+      txt: await cli(s, [], { WEBHOOK_URL: url() }),
+      js: await cli(s, ["--json"]),
+    }));
+    assert.equal(txt.code, 1, `CLI chữ phải thoát 1 khi S02 lỡ nhịp\n${txt.stderr}`);
+    assert.equal(js.code, 1, "CLI --json phải thoát 1");
+    assert.ok(txt.stderr.split("\n").includes(DONG), `stderr thiếu dòng lỡ nhịp:\n${txt.stderr}`);
+    const s02 = JSON.parse(js.stdout).filter((r) => r.code === "S02" && r.city === "vn");
+    assert.deepEqual(s02.map((r) => [r.status, r.ageHours, r.sloHours]), [["stale", 37, 36]]);
+    assert.equal(`S02/vn: quá hạn — ${s02[0].reason}`, DONG, "--json mang cùng lý do với dòng chữ");
+    assert.equal(bodies.length, 1, `webhook phải nhận đúng một body, nhận ${bodies.length}`);
+    assert.ok(JSON.parse(bodies[0]).text.split("\n").includes(DONG), "body webhook thiếu dòng lỡ nhịp");
+    assert.ok(reg.some((r) => r.real_name.startsWith(CANARY)) && reg.some((r) => r.source_ids.includes(IDS.S02[0])), "sổ phải mang chuỗi canh");
+    const ra = { stdout: txt.stdout + js.stdout, stderr: txt.stderr + js.stderr, webhook: bodies.join("\n") };
+    for (const [ten, text] of Object.entries(ra)) {
+      assert.ok(!text.includes(CANARY), `${ten} lộ real_name`);
+      assert.ok(!text.includes(IDS.S02[0]), `${ten} lộ source_id`);
+    }
+  });
+  test("HT48-AC-7 chiều đỏ: 36 giờ thoát 0, webhook không nhận", async (t) => {
+    if (needDb(t)) return;
+    bodies = [];
+    const r = await withSchema(s02Fixture([36, 100]), (s) => cli(s, [], { WEBHOOK_URL: url() }));
+    assert.equal(r.code, 0, `S02 36 giờ còn trong ân hạn, CLI phải thoát 0\n${r.stderr}`);
+    assert.equal(bodies.length, 0, "webhook không được nhận gì khi mọi ô tươi");
+  });
+});
+
+// HT48-AC-10 (gom ý PR #528): không tới DB → dòng lỗi có mã và từng lỗi con, không dòng trống.
+const { moTaLoi } = await import("./check-freshness.mjs");
+function cliUrl(url, cli = CLI) {
+  return new Promise((resolve) => {
+    const c = spawn(process.execPath, [cli], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG } });
+    let stderr = "";
+    c.stdout.resume();
+    c.stderr.on("data", (d) => { stderr += d; });
+    c.on("close", (code) => resolve({ code, stderr }));
+  });
+}
+async function congTrong() {
+  const { createServer: tao } = await import("node:net");
+  const s = tao();
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const p = s.address().port;
+  await new Promise((r) => s.close(r));
+  return p;
+}
+/** Lỗi của hàm in lỗi trên AggregateError message rỗng — mỗi mục nêu điều thiếu. */
+function loiConLoi(fn) {
+  const e1 = Object.assign(new Error("connect ECONNREFUSED ::1:5433"), { code: "ECONNREFUSED" });
+  const e2 = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:5433"), { code: "ECONNREFUSED" });
+  const dong = fn(Object.assign(new AggregateError([e1, e2], ""), { code: "ECONNREFUSED" }));
+  const out = [];
+  if (dong[0] !== "check-freshness: không chạy được — ECONNREFUSED") out.push(`dòng đầu «${dong[0]}»`);
+  for (const e of [e1, e2]) if (!dong.some((l) => l.trim() === e.message)) out.push(`thiếu lỗi con «${e.message}»`);
+  if (dong.some((l) => !l.trim())) out.push("có dòng trống");
+  return out;
+}
+/** Lỗi của stderr CLI khi tới localhost (lỗi gộp ::1 + 127.0.0.1): rỗng = dòng đầu đúng và CÓ ít nhất một lỗi con đúng khuôn. */
+function cliLoiConLoi(stderr) {
+  const gd = stderr.split("\n").filter(Boolean);
+  const out = [];
+  if (!/^check-freshness: không chạy được — ECONNREFUSED$/.test(gd[0] ?? "")) out.push(`dòng đầu «${gd[0] ?? ""}»`);
+  const con = gd.slice(1);
+  if (con.length < 1) out.push("không có lỗi con nào");
+  for (const l of con) if (!/^ {2}connect ECONNREFUSED /.test(l)) out.push(`lỗi con sai khuôn «${l}»`);
+  return out;
+}
+describe("HT48-AC-10 không tới DB", () => {
+  test("HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống", async () => {
+    const cong = await congTrong();
+    const r = await cliUrl(`postgres://x:x@127.0.0.1:${cong}/x`);
+    assert.equal(r.code, 1);
+    const dong = r.stderr.split("\n").filter((l, i, a) => i < a.length - 1 || l !== "");
+    assert.match(dong[0], /^check-freshness: không chạy được — ECONNREFUSED$/, r.stderr);
+    assert.ok(dong.every((l) => l.trim()), `stderr có dòng trống:\n${r.stderr}`);
+    // localhost (::1 và 127.0.0.1) → lỗi gộp: mỗi lỗi con một dòng
+    const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`);
+    assert.equal(g.code, 1);
+    // Ghim: ít nhất một lỗi con — stderr chỉ có dòng đầu thì đỏ (vòng 1 HT48: vòng lặp trên mảng rỗng vẫn qua).
+    assert.deepEqual(cliLoiConLoi(g.stderr), [], g.stderr);
+    assert.deepEqual(loiConLoi(moTaLoi), []);
+  });
+  test("HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con»", async () => {
+    const src = readFileSync(CLI, "utf8");
+    const vong = 'Array.isArray(e?.errors) ? e.errors.map((x) => `  ${x?.message || x?.code || String(x)}`) : []';
+    assert.ok(src.includes(vong), "khuôn phá lệch mã nguồn");
+    const pha = src.replace(vong, "[]")
+      .replace('"./lib/freshness.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "freshness.mjs")).href))
+      .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href))
+      .replace('new URL("../app/package.json", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(path.join(HERE, "..", "app", "package.json")).href)})`);
+    assert.ok(!pha.includes('new URL("../app/package.json", import.meta.url)'), "khuôn nạp pg lệch mã nguồn");
+    const f = path.join(SCRATCH, "check-freshness-bo-loi-con.mjs");
+    writeFileSync(f, pha);
+    const loi = loiConLoi((await import(pathToFileURL(f).href)).moTaLoi);
+    assert.ok(loi.length === 2 && loi.every((x) => x.includes("lỗi con")), `bản phá phải bị bắt ở lỗi con: ${loi.join(" | ")}`);
+    // Chiều đỏ ở bề mặt CLI: chạy THẬT bản phá tới localhost → stderr chỉ còn dòng đầu, phép kiểm CLI phải đỏ.
+    const cong = await congTrong();
+    const g = await cliUrl(`postgres://x:x@localhost:${cong}/x`, f);
+    assert.equal(g.code, 1, g.stderr);
+    assert.deepEqual(cliLoiConLoi(g.stderr), ["không có lỗi con nào"], g.stderr);
   });
 });

@@ -5,7 +5,8 @@
 // tiên ward_name_v3 (tên phường mới 2025, khớp OSM đã migrate), fallback
 // match tên từ subject như transform-zalo. Upsert KHÔNG xóa cũ — fabric
 // tích luỹ theo thời gian phục vụ trend.
-import { realpathSync } from "node:fs";
+import { appendFileSync, mkdirSync, realpathSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { mintOfferId } from "./lib/offer-key.mjs";
@@ -15,9 +16,11 @@ import { chuanTen } from "./lib/dvhc.mjs";
 import { thiTruongCua } from "./lib/thi-truong.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, EVIDENCE_TIER, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
 import { kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
-import { rutDuongCoSo } from "./lib/sdt-trong-chuoi.mjs";
+import { rutDuongCoSo as rutDuongCoSoGoc } from "./lib/sdt-trong-chuoi.mjs";
 import { docDacTrungS06 } from "./lib/dac-trung-s06.mjs";
 import { ganSdtS06 } from "./gan-sdt-s06.mjs";
+import { findSourceNames } from "./lib/mask-source-names.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -44,11 +47,78 @@ export function ganPhuongS06(ad, { mk, wardMap, biDanh, slugList }) {
   return { areaId: null, phuongRaw: null, cach: null };
 }
 
+// PL39: ô chữ của tin S06 lên cloud (CLOUD_ALLOW của sync-cloud) mà bộ dò tên nguồn trúng thì không ghi — cùng lõi khớp với
+// bộ soát tầng A của sync-cloud (tier-a-guard → findSourceNames), sổ tên đọc bằng cùng hàm nạp. Hai trường đi qua phát biểu
+// (đường, toà): không ghi phát biểu, rồi rút MỌI phát biểu sống của S06 ở hai trường ấy mà giá trị trúng (mọi phương pháp, kể cả
+// legacy) với lý do `mang-ten-nguon`; bộ phân xử trả cột về phát biểu sạch còn lại hoặc NULL. Hai cột ghi thẳng (phường, quận):
+// ghi NULL. Seller_name, seller_phone không ở đây — sync-cloud đã che khi gửi.
+export const O_CHU_PHAT_BIEU = [ENRICH_FIELD.street_raw, ENRICH_FIELD.block_raw];
+// Trần một lượt: sổ nguồn có token chung chung thì bộ dò trúng hàng loạt — dừng job (đỏ, có tên) thay vì NULL lặng lẽ.
+// PL41: trần đếm cái lượt THẬT SỰ đổi — phát biểu sống trúng (lượt sẽ rút) cộng giá trị trúng ở tin MỚI (chưa có bản ghi tin,
+// lượt sẽ bỏ ghi lần đầu). Giá trị trúng còn nằm trong stg của tin đã có (các đêm trước đã bỏ ghi) không đếm lại: stg giữ mọi
+// tin từng thu, đếm trên cả stg thì trần thành cộng dồn và transform dừng mọi đêm khi tích đủ 51 (S4 r2 PL39, finding t3).
+// 25/11 trên DB máy thu: 1 ô.
+export const TRAN_TEN_NGUON = 50;
+
+/** Ném khi số ô bỏ ghi hay phát biểu rút của lượt vượt trần. `n`: số đếm, `cai`: tên phép đếm cho thông điệp. */
+export function kiemTranTenNguon(n, cai) {
+  if (n > TRAN_TEN_NGUON) {
+    throw new Error(`PL39: ${n} ${cai} mang tên nguồn trong một lượt, vượt trần ${TRAN_TEN_NGUON} — dừng, không rút, không ghi; soát sổ nguồn (source_registry) trước khi chạy lại`);
+  }
+}
+
+/**
+ * PL41: đếm ô chữ mang tên nguồn của một lượt — hàm thuần, transform gọi trước mọi lần ghi.
+ * @param {Array<{ khoa: string, o: Array<[string, unknown]> }>} tin mỗi tin: khoá gốc + các cặp [cột, giá trị] sẽ ghi
+ * @param {{ tinCu: Set<string>, nPhatBieuSong: number, entries: object[] }} ngu tinCu = khoá gốc đã có bản ghi tin
+ * @returns {{ boTen: Record<string, number>, trungMoi: number, tran: number }} boTen đếm MỌI giá trị trúng (log);
+ *   trungMoi chỉ giá trị trúng của tin chưa có bản ghi; tran = trungMoi + phát biểu sống trúng — số đem so trần.
+ */
+export function demTenNguonLuot(tin, { tinCu, nPhatBieuSong, entries }) {
+  const boTen = { street_raw: 0, block_raw: 0, phuong_raw: 0, district_raw: 0 };
+  let trungMoi = 0;
+  for (const { khoa, o } of tin) {
+    const moi = !tinCu.has(khoa);
+    for (const [cot, v] of o) {
+      if (!mangTenNguon(v, entries)) continue;
+      boTen[cot]++;
+      if (moi) trungMoi++;
+    }
+  }
+  return { boTen, trungMoi, tran: trungMoi + nPhatBieuSong };
+}
+
+/** Phát biểu sống của S06 ở đường, toà mà giá trị mang tên nguồn: [{ id, subject_key }]. Chỉ đọc. */
+export async function docPhatBieuTenNguonS06(client, entries, { subjects = null } = {}) {
+  if (!entries.length) return [];
+  const { rows } = await client.query(
+    `SELECT id, subject_key, value FROM field_assertions
+      WHERE retracted_at IS NULL AND field = ANY($1::text[]) AND subject_key LIKE 'S06:%'${subjects ? " AND subject_key = ANY($2::text[])" : ""}`,
+    subjects ? [O_CHU_PHAT_BIEU, subjects] : [O_CHU_PHAT_BIEU]);
+  return rows.filter((r) => mangTenNguon(r.value, entries)).map(({ id, subject_key }) => ({ id, subject_key }));
+}
+
+/** Rút các phát biểu đã đọc ở `docPhatBieuTenNguonS06` (lý do `mang-ten-nguon`). Trả các chủ thể (để phân xử lại). */
+export async function rutPhatBieuTenNguon(client, trung) {
+  if (!trung.length) return [];
+  await client.query(
+    `UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'mang-ten-nguon'
+      WHERE retracted_at IS NULL AND id = ANY($1::bigint[])`, [trung.map((r) => r.id)]);
+  return [...new Set(trung.map((r) => r.subject_key))];
+}
+
+/** Chữ mang tên nguồn thật theo sổ `entries`. Sổ rỗng → false: không lọc (sync-cloud vẫn đóng chặt khi gửi). */
+export function mangTenNguon(v, entries) {
+  return typeof v === "string" && v !== "" && entries.length > 0 && findSourceNames(v, entries).length > 0;
+}
+
 /**
  * Thân transform S06 — main chạy không bọc transaction như trước; test và phép đo (thước nap-lai-ba-luot) bọc BEGIN…ROLLBACK.
+ * `listIds` (PL38, lượt nhỏ): chỉ xử các tin này, bốn bước quét cả bảng thu về tập ấy; vắng thì y như trước.
  * @param {import("pg").Client} client
+ * @param {{ listIds?: string[]|null }} [o]
  */
-export async function runTransformChotot(client) {
+export async function runTransformChotot(client, { listIds = null } = {}) {
   await kiemCatChuyen(client);   // PL15: chưa cắt chuyển thì dừng trước mọi lần ghi (job đỏ có tên, không mất ô)
   // Phường hợp lệ của MỌI thị trường có phường (OSM đã migrate sáp nhập 2025) — bộ đọc chung với S03, bỏ khu vực lạc;
   // city_code của tin đi qua MỘT chỗ ánh xạ (lib/thi-truong.mjs: tỉnh cũ đã sáp nhập → thị trường mới).
@@ -63,9 +133,34 @@ export async function runTransformChotot(client) {
   const maLa = new Map();
 
   const { rows: ads } = await client.query(
-    `SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0`,
+    `SELECT * FROM stg_chotot_ads WHERE price > 0 AND size_m2 > 0${listIds ? " AND list_id = ANY($1::bigint[])" : ""}`,
+    ...(listIds ? [[listIds]] : []),
   );
+  const subjects = listIds ? listIds.map((id) => subjectKey("S06", String(id))) : null;
+  const rutDuongCoSo = (cl) => rutDuongCoSoGoc(cl, { subjects }); // câu gọi bên dưới giữ nguyên chữ: sdt-trong-duong.itest đột biến đúng câu ấy
   console.log(`stg có giá+DT: ${ads.length}`);
+  const tenNguon = await docSourceNameEntries(client);
+  if (!tenNguon.length) console.log("sổ nguồn rỗng — không lọc ô chữ mang tên nguồn (sync-cloud vẫn chặn khi gửi)");
+  // PL39: đếm trước khi ghi dòng nào — vượt trần thì job dừng ở đây, chưa upsert tin, chưa ghi hay rút phát biểu.
+  const tinhSan = new Map();
+  // PL41: tin đã có bản ghi (khoá gốc S06) — giá trị trúng của chúng đã được các lượt trước xử, không vào trần.
+  const { rows: daCo } = await client.query(
+    `SELECT originating_system_key AS k FROM sale_offer_records WHERE source = 'S06' AND originating_system_key IS NOT NULL`);
+  const tinCu = new Set(daCo.map((r) => r.k));
+  const cacO = [];
+  for (const ad of ads) {
+    if (ad.ad_type !== "s" && ad.ad_type !== "u") continue;
+    const mk = thiTruongCua(ad.city_code, thiTruongCo);
+    const g = ganPhuongS06(ad, { mk, wardMap: byCity.get(mk), biDanh: biDanhCua.get(mk), slugList: slugLists.get(mk) });
+    const dacTrung = docDacTrungS06(ad);
+    cacO.push({ khoa: String(ad.list_id), o: [["phuong_raw", g.phuongRaw], ["district_raw", ad.area_name],
+      ...dacTrung.filter((d) => O_CHU_PHAT_BIEU.includes(d.field)).map((d) => [d.field, d.value])] });
+    tinhSan.set(ad, { mk, g, dacTrung });
+  }
+  const phatBieuTenNguon = await docPhatBieuTenNguonS06(client, tenNguon, { subjects });
+  const demLuot = demTenNguonLuot(cacO, { tinCu, nPhatBieuSong: phatBieuTenNguon.length, entries: tenNguon });
+  const boTen = demLuot.boTen;
+  kiemTranTenNguon(demLuot.tran, "ô chữ mới (tin mới + phát biểu sống)");
 
   let nHigh = 0, nMed = 0, nSkip = 0, nWardV3 = 0, nWardTxt = 0, nBiDanh = 0;
   // PL15: loại hình (category) và phòng ngủ (rooms) là trường có cấu trúc của nguồn → phát biểu lớp sự thật; năm cột
@@ -84,11 +179,11 @@ export async function runTransformChotot(client) {
     if (!kind) { nSkip++; continue; }
 
     // Phường: ward_name_v3 (chuẩn 2025) → ward_name → text-match subject
-    const mk = thiTruongCua(ad.city_code, thiTruongCo);
+    const { mk, g, dacTrung } = tinhSan.get(ad);
     if (!mk) maLa.set(ad.city_code ?? "(rỗng)", (maLa.get(ad.city_code ?? "(rỗng)") ?? 0) + 1);
-    const g = ganPhuongS06(ad, { mk, wardMap: byCity.get(mk), biDanh: biDanhCua.get(mk), slugList: slugLists.get(mk) });
     const areaId = g.areaId;
-    const phuongRaw = g.phuongRaw;
+    const phuongRaw = mangTenNguon(g.phuongRaw, tenNguon) ? null : g.phuongRaw;
+    const districtRaw = mangTenNguon(ad.area_name, tenNguon) ? null : ad.area_name;
     if (g.cach === "v3") nWardV3++;
     if (g.cach === "chu") nWardTxt++;
     if (g.cach === "bi-danh") nBiDanh++;
@@ -120,7 +215,7 @@ export async function runTransformChotot(client) {
       [
         offerId, areaId, kind, Number(ad.price), Number(ad.size_m2), pricePerm2,
         phuongRaw, confidence, seen,
-        ad.area_name, seller.full_name ?? null,
+        districtRaw, seller.full_name ?? null,
         payload.account_id ? `ct:${payload.account_id}` : null, osk,
       ],
     );
@@ -132,8 +227,10 @@ export async function runTransformChotot(client) {
       phatBieu.push({ ...chung, field: ENRICH_FIELD.bedrooms, value: String(Number(ad.rooms)), rule_id: "rooms" });
     }
     // HD5 (061): đặc trưng nhà — số nhà, mã căn, mặt tiền, ngang × dài, số tầng, WC, toạ độ; rule_id = khoá nguồn đã đọc.
-    const dacTrung = docDacTrungS06(ad);
-    for (const d of dacTrung) phatBieu.push({ ...chung, ...d });
+    for (const d of dacTrung) {
+      if (O_CHU_PHAT_BIEU.includes(d.field) && mangTenNguon(d.value, tenNguon)) continue; // PL39: đã đếm ở lượt đếm trước
+      phatBieu.push({ ...chung, ...d });
+    }
     if (!dacTrung.some((d) => d.field === ENRICH_FIELD.street_raw)) khongDuong.push(chung.subject_key);
   }
   const ghi = await writeAssertions(client, phatBieu, { replaceOwn: true });
@@ -142,11 +239,15 @@ export async function runTransformChotot(client) {
   if (coSo.length) console.log(`đường mang số: rút ${coSo.length} phát biểu`);
   // DS1: nguồn bỏ trống đường thì rút phát biểu của transform; bộ phân xử trả cột về `legacy` hoặc NULL.
   await retractRule(client, khongDuong, ENRICH_FIELD.street_raw, "payload.street_name", "nguon-bo-trong");
+  // PL39: giá trị mang tên nguồn không thành phát biểu; mọi phát biểu sống trúng (cả tin ngoài lượt, cả legacy) rút, rồi phân xử lại.
+  const rutTenNguon = await rutPhatBieuTenNguon(client, phatBieuTenNguon);
+  for (const k of rutTenNguon) offerIds.push(mintOfferId("S06", k.slice("S06:".length)));
+  console.log(`ô chữ mang tên nguồn: bỏ ghi ${Object.entries(boTen).map(([c, n]) => `${c} ${n}`).join(" · ")} · rút ${rutTenNguon.length} chủ thể (trần ${TRAN_TEN_NGUON})`);
   for (const k of coSo) offerIds.push(mintOfferId("S06", k.slice("S06:".length)));
   const pxu = offerIds.length ? await resolveOffers(client, [...new Set(offerIds)]) : { offers: 0, offers_changed: 0 };
   console.log(`phát biểu S06: +${ghi.inserted} (rút ${ghi.retracted}) · phân xử ${pxu.offers} tin, đổi ${pxu.offers_changed}`);
   // SĐT đi sau phân xử: câu upsert phía trên không đụng cột số, nên chạy lại không mất số đã ghi.
-  const sdt = await ganSdtS06(client);
+  const sdt = await ganSdtS06(client, { listIds });
   if (!sdt.bo_qua) {
     console.log(`SĐT S06: đổi ${sdt.doi} tin (trực tiếp ${sdt.truc_tiep}, ghép ${sdt.ghep}, rút ${sdt.rut}) · khôi phục ${sdt.khoi_phuc} · không rõ gốc ${sdt.khong_ro} · tài khoản từ 2 số ${sdt.tai_khoan_hai_so} · số sai dạng ${sdt.sai_e164}`);
   }
@@ -158,16 +259,87 @@ export async function runTransformChotot(client) {
   for (const [ma, n] of maLa) console.log(`city_code lạ: ${ma} (${n} tin) — không ánh xạ được thị trường, area_id NULL`);
   return {
     high: nHigh, medium: nMed, skip: nSkip, wardV3: nWardV3, wardText: nWardTxt, biDanh: nBiDanh, maLa: Object.fromEntries(maLa), sdt,
-    inserted: ghi.inserted, retracted: ghi.retracted, offersChanged: pxu.offers_changed,
+    inserted: ghi.inserted, retracted: ghi.retracted, offersChanged: pxu.offers_changed, boTenNguon: boTen, rutTenNguon: rutTenNguon.length,
   };
 }
 
+/** PL38: khoá tư vấn chung của lượt đầy đủ và lượt nhỏ; theo phiên DB, nên tiến trình chết thì tự nhả. */
+export const KHOA_S06 = 33806;
+export const TRAN_LUOT_NHO = 2000;
+
+/** Nhật ký lượt (mỗi dòng một JSON, chỉ ở máy): lệnh đo AC-10 đọc để biết tin nào do lượt nhỏ ghi và lượt đầy đủ chạy lúc nào. */
+export const soLuot = () => process.env.S06_SO_LUOT ?? fileURLToPath(new URL("./logs/s06-luot.jsonl", import.meta.url));
+/** Ghi một dòng; ghi hỏng thì báo stderr, không làm hỏng lượt. */
+export function ghiSoLuot(dong) {
+  try {
+    mkdirSync(dirname(soLuot()), { recursive: true });
+    appendFileSync(soLuot(), JSON.stringify({ luc: new Date().toISOString(), ...dong }) + "\n");
+  } catch (e) {
+    console.error(`transform-chotot: không ghi được nhật ký lượt: ${e.message}`);
+  }
+}
+
+/** Tin thô đủ giá, m², loại bán hay thuê, chưa có bản ghi tin; cũ trước, tối đa `tran`. Chỉ đọc. */
+export async function chonTinMoi(client, { tran = TRAN_LUOT_NHO } = {}) {
+  const { rows } = await client.query(
+    `SELECT s.list_id FROM stg_chotot_ads s
+      WHERE s.price > 0 AND s.size_m2 > 0 AND s.ad_type IN ('s', 'u')
+        AND NOT EXISTS (SELECT 1 FROM sale_offer_records r WHERE r.source = 'S06' AND r.originating_system_key = s.list_id::text)
+      ORDER BY coalesce(s.list_time, s.captured_at), s.list_id
+      LIMIT $1`, [tran]);
+  return rows.map((r) => r.list_id);
+}
+
+/**
+ * Lượt nhỏ: chỉ tin mới, một giao dịch. Lượt đầy đủ (hay lượt nhỏ khác) đang giữ khoá thì nhường, không chờ.
+ * @param {import("pg").Client} client kết nối riêng, chưa mở giao dịch
+ * @returns {Promise<{ ket: "nhuong"|"trong"|"xong", tin: number, listIds?: string[] }>}
+ */
+export async function chayLuotNho(client, { tran = TRAN_LUOT_NHO, ghi = console.log } = {}) {
+  const { rows: [{ co }] } = await client.query("SELECT pg_try_advisory_lock($1) AS co", [KHOA_S06]);
+  if (!co) {
+    ghi("lượt nhỏ S06: nhường lượt đầy đủ (khoá đang bị giữ)");
+    return { ket: "nhuong", tin: 0 };
+  }
+  try {
+    await client.query("SET lock_timeout = '10s'");
+    await client.query("SET statement_timeout = '60s'");
+    const listIds = await chonTinMoi(client, { tran });
+    if (!listIds.length) {
+      ghi("lượt nhỏ S06: 0 tin");
+      return { ket: "trong", tin: 0 };
+    }
+    await client.query("BEGIN");
+    try {
+      await runTransformChotot(client, { listIds });
+      await client.query("COMMIT");
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw e;
+    }
+    ghi(`lượt nhỏ S06: ${listIds.length} tin`);
+    return { ket: "xong", tin: listIds.length, listIds };
+  } finally {
+    await client.query("SELECT pg_advisory_unlock($1)", [KHOA_S06]).catch(() => {});
+  }
+}
+
 async function main() {
+  const la = process.argv.slice(2).filter((a) => a !== "--phan-moi");
+  if (la.length) throw new Error(`transform-chotot: cờ lạ ${la.join(" ")} (chỉ nhận --phan-moi)`);
   const client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
   try {
+    if (process.argv.includes("--phan-moi")) {
+      const kq = await chayLuotNho(client);
+      if (kq.ket === "xong") ghiSoLuot({ loai: "nho", list_ids: kq.listIds.map(String) });
+      return;
+    }
+    await client.query("SELECT pg_advisory_lock($1)", [KHOA_S06]); // PL38: chờ lượt nhỏ xong; đóng kết nối là nhả
     // Giữ như trước khi tách hàm: mỗi câu upsert tự commit (không bọc transaction)
+    ghiSoLuot({ loai: "day-du", moc: "bat-dau" });
     await runTransformChotot(client);
+    ghiSoLuot({ loai: "day-du", moc: "xong" });
   } finally {
     await client.end();
   }

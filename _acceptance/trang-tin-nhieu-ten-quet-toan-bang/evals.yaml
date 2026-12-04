@@ -1,0 +1,45 @@
+schema_version: 1
+feature_slug: trang-tin-nhieu-ten-quet-toan-bang
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.pb22_do
+    paths: [app/src/lib/offers-public.ts, _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/do-truy-van.mjs]
+    expected: "exit 0; mỗi câu (trang tin, tin so sánh) × mỗi lượt (work_mem mặc định, 4MB) một dòng «<câu>·<lượt>: dòng vào gom nhóm <a> (trước <A>), <t> ms (trước <T>), sort <kiểu> (trước <kiểu>)» với A ≥ 100000, a ≤ 0,3 × A, t ≤ 0,5 × T và t < 1000, lượt 4MB của bản sau không external; cây trước là app ở 8061db367 dựng ở thư mục tạm; chạy trên bản chép DB (db-thu)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb22
+    paths: [app/src/lib/offers-public.ts, app/tests/trang-tin-nhieu-ten.test.tsx]
+    expected: "exit 0; «ℹ fail 0»; ca «PB22-AC-2 nhiều tên không đổi kết quả» xanh: 8 ô theo loại người bán của phần tử trả về (4 loại × trang tin, tin so sánh), mỗi ô ≥ 1 phần tử, sellerManyNames và sellerName bằng định nghĩa gốc tính trên trọn bảng; ô nhiều tên có ≥ 1 phần tử có < 2 tên trong tập trả về nhưng ≥ 2 tên trên trọn bảng; cặp tin cấy đưa tin seller_ref rỗng vào tin so sánh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2b
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.pb22_khop
+    paths: [app/src/lib/offers-public.ts, _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/khop-nen.mjs]
+    expected: "exit 0; «khop-nen: <n> tin (≥ 12), đầu ra getPublicOffer và getOfferComps khớp sâu cây nền 8061db367»; lệch thì «PB22 đổi kết quả: <hàm>·<offer_id>» và thoát 1; chiều đỏ cùng lượt: bản chép đảo thứ tự trong khoa của tin so sánh → ≥ 1 dòng «PB22 đổi kết quả: so-sanh·…»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.pb22_pha
+    paths: [app/src/lib/offers-public.ts, app/tests/trang-tin-nhieu-ten.test.tsx, _acceptance/trang-tin-nhieu-ten-quet-toan-bang/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 3 ô»; goc xanh; sai-trang-tin: PB22-AC-2 đỏ với «PB22 nhiều tên đổi kết quả: trang-tin·nhieu-ten» và ô so-sanh xanh; sai-so-sanh: đỏ với «PB22 nhiều tên đổi kết quả: so-sanh·nhieu-ten» và ô trang-tin xanh; cây nguồn app/ không đổi sau probe"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.pb22_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: … chỉ offers-public.ts đổi trong mã app; db.ts không đổi; NHIEU_TEN không còn; <k> nơi sinh nhieu_ten trong app/src, data-api/src, agent/src đều thu hẹp»; cấy một tệp ngoài offers-public.ts chứa dạng toàn bảng → «PB22 nhieu_ten không thu hẹp: <tệp>»; chiều đỏ cùng lượt: cấy app/src/lib/db.ts vào danh sách tệp → «PB22 NGOÀI PHẠM VI: app/src/lib/db.ts»; cấy «nhieuTen()» vào bản chép chữ → «PB22 nhieu_ten không thu hẹp»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.app
+    paths: [app/**]
+    expected: "exit 0; typecheck, lint và bộ test app hiện có xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

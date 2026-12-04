@@ -1,0 +1,29 @@
+{
+ "feature_plain": "Trang Căn giá tốt trên cloud mở trong vài giây thay vì 60–100 giây, danh sách căn giữ nguyên như trước — chỉ đổi cách máy tính «tin này thuộc căn nào».",
+ "will_do": [
+  {"id":"AC-2","p":"Sẽ giữ đúng từng căn: tin gắn một căn, gắn hai căn hay chưa gắn căn đều rơi vào đúng căn như trước; số căn, thứ tự và cây vị trí không đổi."},
+  {"id":"AC-3","p":"Sẽ chứng trên dữ liệu thật ở máy thu: danh sách Bán và Cho thuê sau khi sửa trùng khít danh sách trước khi sửa, và không chậm hơn."},
+  {"id":"AC-4","p":"Sẽ đưa phần đọc dữ liệu của trang trên cloud xuống dưới 5 giây mỗi tab (đo ba lần), số căn bằng đúng số căn trước khi sửa."}
+ ],
+ "wont_do": [
+  {"id":"AC-1","p":"Sẽ KHÔNG còn chỗ nào tra «tin thuộc căn nào» từng tin một trên cloud — mỗi lần mở trang chỉ tra một lượt."},
+  {"id":"AC-5","p":"Sẽ KHÔNG đổi cấu trúc cơ sở dữ liệu và KHÔNG gửi lệnh ghi nào lên cloud, kể cả lúc đo."},
+  {"id":"OOS-1","p":"KHÔNG thêm chỉ mục trên cloud — đó là đổi cấu trúc cloud, cần lời riêng của anh (Hỏi-2)."},
+  {"id":"OOS-2","p":"KHÔNG soát các chỉ mục khác cloud đang thiếu so với máy thu — việc riêng."},
+  {"id":"OOS-3","p":"KHÔNG đổi giao diện trang, API danh sách, hay bước đọc chi tiết trang (đã nhanh)."},
+  {"id":"OOS-4","p":"KHÔNG bớt hai lượt kiểm bảng hạng mỗi lần đọc — đo thấy không đáng kể."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Mọi chỗ trên trang dùng «tin thuộc căn nào» — danh sách, cây vị trí, danh sách cũ, tin «Giá tốt · suy ra», đường quay về từ trang một căn — đều có tiêu chí (AC-1, AC-2; ba chỗ nặng thêm AC-3, AC-4)."},
+  {"i":1,"p":"Mọi kiểu tin: gắn một căn, gắn hai căn (hôm nay chưa có tin thật nào), chưa gắn căn, cả Bán và Cho thuê (AC-2, AC-3, AC-4)."},
+  {"i":2,"p":"Cả hai nơi chạy: cloud thiếu chỉ mục (AC-1, AC-4) và máy thu có chỉ mục (AC-3)."},
+  {"i":3,"p":"Tin gắn hai căn và tin «Giá tốt · suy ra» chỉ thử bằng dữ liệu dựng sẵn — máy thu hôm nay không có tin thật kiểu này."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Bản đầu định thử gửi một lệnh ghi lên cloud để chứng cloud chặn ghi — việc cần lời anh. Đã sửa: không lệnh ghi nào tới cloud; chỉ đọc cờ «chỉ đọc» của cloud, phép thử chặn ghi chạy trên máy thu."},
+  {"i":1,"p":"Hai bài kiểm định chạy trên bản chép dữ liệu thật nhưng so với danh sách viết tay — sẽ đỏ oan. Đã sửa: chạy trên cơ sở dữ liệu trống dựng từ lược đồ của nhánh."},
+  {"i":2,"p":"«Thời gian mở trang» chưa có thước đầu–cuối. Đã sửa: đo hai câu chạy song song như trang thật, và ghi bước đo trang trên cloud sau triển khai (ba lần, dưới 10 giây) — ngưỡng chờ anh chốt ở Hỏi-1."},
+  {"i":3,"p":"Thước so «trước–sau» dựng câu cũ từ câu mới nên tự khớp. Đã sửa: lấy câu cũ từ bản trước khi sửa, thêm phép phá thứ tự phải đỏ."},
+  {"i":4,"p":"Đường quay về từ trang một căn chưa có thước thời gian. Đã sửa: thêm đo thời gian ở máy thu và cloud, và kiểm nó chỉ đọc đúng tin của mình."}
+ ]
+}
