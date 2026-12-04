@@ -65,7 +65,9 @@ export function bamTuDien(entries) {
  * Map(pk → h base64)), soDong }. 'vang' = DB chưa có migration 153 (chạy trọn, không ghi sổ).
  */
 export async function docSo(c, { doc = true } = {}) {
-  const [{ co }] = (await c.query("SELECT to_regclass('public.cloud_sync_ledger') IS NOT NULL AND to_regclass('public.cloud_sync_ledger_meta') IS NOT NULL AS co")).rows;
+  // Tra theo search_path, đúng như các câu đọc/ghi sổ dưới (không kèm lược đồ): kiểm `public.` mà đọc theo search_path thì DB có 153
+  // ở public nhưng phiên trỏ lược đồ khác (lượt E4c, CI) thấy «có bảng» rồi sập ở câu đọc.
+  const [{ co }] = (await c.query("SELECT to_regclass('cloud_sync_ledger') IS NOT NULL AND to_regclass('cloud_sync_ledger_meta') IS NOT NULL AS co")).rows;
   if (!co) return { trangThai: "vang", lyDo: "chưa có bảng sổ (migration 153)", bang: new Map(), soDong: 0 };
   const meta = Object.fromEntries((await c.query("SELECT k, v FROM cloud_sync_ledger_meta")).rows.map((r) => [r.k, r.v]));
   const bang = new Map();

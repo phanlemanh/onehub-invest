@@ -2,7 +2,7 @@
 // Phần chạy trên Postgres (tráo thật bằng role sync_swap) ở pipeline/sync-cloud-tang-dan-pg.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bamTuDien, chonKieu, COT_GIO_CHUNG, gioVn, khoaVaBam, soSanh } from "./so-bam-cloud.mjs";
+import { bamTuDien, chonKieu, COT_GIO_CHUNG, docSo, gioVn, khoaVaBam, soSanh } from "./so-bam-cloud.mjs";
 import { buildDeltaSwapSql, keoCon } from "../sync-cloud.mjs";
 
 const dong = (o) => JSON.stringify(o);
@@ -154,4 +154,15 @@ test("HT10-AC-6/delta-sql: một khối DO chứa kiểm, xoá (con trước cha
   // Ngoài khối chỉ còn câu ngắn cố định — thân không rơi ra ngoài.
   const ngoai = sql.replace(than, "");
   assert.ok(!/DELETE FROM public\.|INSERT INTO public\./.test(ngoai), "không câu tráo nào ngoài khối DO");
+});
+
+test("HT10-AC-5/vang-theo-search-path: docSo tra bảng sổ theo search_path như câu đọc; thiếu ở lược đồ đang trỏ thì «vang», không đọc", async () => {
+  const cau = [];
+  const c = { query: async (q) => { cau.push(q); return { rows: [{ co: false }] }; } };
+  const so = await docSo(c);
+  assert.equal(so.trangThai, "vang");
+  assert.equal(cau.length, 1, "vang thì không chạy câu đọc sổ nào");
+  assert.ok(!/to_regclass\('public\./.test(cau[0]), `kiểm bảng gắn cứng lược đồ public trong khi câu đọc theo search_path: ${cau[0]}`);
+  assert.match(cau[0], /to_regclass\('cloud_sync_ledger'\)/);
+  assert.match(cau[0], /to_regclass\('cloud_sync_ledger_meta'\)/);
 });
