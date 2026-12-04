@@ -47,6 +47,9 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
 - DBM-AC-5 đỏ sẵn ở main: chuỗi tìm cũ đi từ fa182946c. Nhánh này đổi đúng hai chỗ chuỗi thành «dungFn(» (GS phán lối A, 04/12), điều ca kiểm không đổi; mốc giữ 17 xanh, 1 đỏ.
 - Số M5 ở 5cad4d72c (MSA báo, GS tính cả hai lượt, 04/12): xanh 8/8, 102 ca xanh, 0 đỏ, 0 bỏ qua, 197 giây, tải cao 12,3; cay-loi 8/8, 24 giây; danh sách DB trước và sau khớp.
   Nhật ký: M5 ~/.local/share/onehub/n1-moi-20261204T034921Z/.
-- Lượt xanh chạy chung với bộ app của chấm-2. Tam-tep.sh in «thấy 132 DB»; theo MSA có 8 DB lạ và số của lượt là 131 (quy theo PID; hai số chưa khớp nhau). Không thước nào dựa vào số này.
+- Lượt xanh chạy chung với bộ app của chấm-2. Tam-tep.sh (soi 2 giây) in «thấy 132 DB»; máy đếm riêng của MSA (soi 0,4 giây) thấy 139, gồm 131 của lượt và 8 lạ. Hai máy đếm khác nhau nên không trừ được; danh sách của tam-tep.sh đã mất. Không thước nào dựa vào các số này.
 - cay-loi ở 5cad4d72c in «thấy 0 DB» vì soi mỗi 2 giây bị lỡ (MSA thấy ít nhất hai DB), nên vế không sót chỉ dựa vào danh sách trước và sau. Sau đó soi gần liên tục, 0 DB thì hỏng ở cả hai lượt.
+- Số M5 ở 48aec8e6a (MSA báo 04/12, không phiên nào chạy chồng): cay-loi 8/8, 13 giây, «thấy 5 DB», không sót; xanh 8/8, 102 ca xanh, 0 đỏ,
+  0 bỏ qua, 135 giây, tải cao 5,93, «thấy 131 DB» (máy đếm của MSA cũng 131), không sót. Soi dày không làm chậm: 135 giây, bằng lượt 4c2f2f323
+  khi máy rảnh. Nhật ký: M5 ~/.local/share/onehub/n1-moi-20261204T035644Z/.
 - Lượt trước ở 4c2f2f323 để lại 7 DB thử trên M5, chưa xoá (GS giữ nguyên).
