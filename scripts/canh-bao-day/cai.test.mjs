@@ -493,16 +493,16 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       const ket = (f, g) => {
         try {
           return { ok: f(structuredClone(g)) };
-        } catch {
-          return "ném";
+        } catch (e) {
+          return `ném: ${e.message}`; // so cả câu lỗi: luật nào bắt gói thì hai bộ đọc phải cùng nêu luật ấy
         }
       };
       for (const [ten, g] of LECH) assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g), ten);
       for (const g of HOP_LE) {
-        assert.notEqual(ket(docGoiTin, g), "ném", JSON.stringify(g.client_payload));
+        assert.ok(!String(ket(docGoiTin, g)).startsWith("ném"), JSON.stringify(g.client_payload));
         assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g));
       }
-      for (const [, g] of LECH) assert.equal(ket(docGoiTin, g), "ném");
+      for (const [ten, g] of LECH) assert.match(String(ket(docGoiTin, g)), /^ném: goi-tin: /, ten);
     });
   });
 });
