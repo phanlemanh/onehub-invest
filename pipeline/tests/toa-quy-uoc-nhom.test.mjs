@@ -3,8 +3,13 @@
 // Mỗi ô một assert về (quyết định, lý do); số assert = số ô. Bốn đột biến (bỏ kiểm ghép toà, bỏ kiểm dat, bỏ kiểm vùng, bỏ kiểm dự
 // án của thẻ) mỗi cái đỏ đúng ô với thông điệp nêu tên ô; cùng ma trận không đột biến thì xanh.
 import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
+import { bamMuc } from "../lib/quy-uoc-nhom.mjs";
+import { BAM_DA_DUYET, kiemDaDuyet, THONG_DIEP } from "../scripts/toa-quy-uoc-do.mjs";
 import { docBoDoc } from "../scripts/do-quy-uoc-nhom.mjs";
 import { LY_DO, LY_DO_RUT, METHOD_VERSION, RULE_ID, TI_LE_DIEM_TOI_THIEU, toaTuQuyUoc } from "../lib/toa-quy-uoc-nhom.mjs";
 
@@ -104,4 +109,47 @@ test("GCQ2 hằng: rule, phiên bản, ngưỡng, lý do", () => {
   assert.deepEqual(Object.values(LY_DO).sort(), ["chu-bai-thang", "duoi-95", "ghi", "khong-khop", "mo-ho", "ngoai-du-an", "ngoai-le",
     "tat-quy-uoc", "toa-nghi", "trai-vung"]);
   assert.deepEqual(Object.values(LY_DO_RUT).sort(), ["chu-bai-thang", "doi-phien-ban", "tat-quy-uoc"]);
+});
+
+// ---------- AC-9: thước chỉ đo bằng quy ước đã duyệt, không đo bằng nháp ----------
+const DUYET = { card_code: "TN-012", version: 1, content_hash: BAM_DA_DUYET["TN-012"] };
+const NHAP_GIA = { card_code: "TN-012", bi_danh_toa: [{ viet: "s1", toa: "s1" }, { viet: "s2", toa: "s2" }] };
+
+test("GCQ2-AC-9 thước nhận quy ước đã duyệt; phiên bản sau do người nạp vẫn nhận khi bản 1 là bản đã duyệt", () => {
+  assert.deepEqual(kiemDaDuyet([DUYET]), []);
+  assert.deepEqual(kiemDaDuyet([DUYET, { ...DUYET, version: 2, content_hash: "b".repeat(64) }]), []);
+  assert.deepEqual(kiemDaDuyet([DUYET, { card_code: "TN-999", version: 1, content_hash: "c".repeat(64) }]), []);
+});
+
+test("GCQ2-AC-9 chiều đỏ: thước lỡ dùng nháp → «thước đang đo bằng nháp»", () => {
+  const do_ = kiemDaDuyet([{ ...DUYET, content_hash: bamMuc(NHAP_GIA) }]);
+  assert.deepEqual(do_, [`${THONG_DIEP.nhap}: TN-012`]);
+  assert.deepEqual(kiemDaDuyet([{ ...DUYET, content_hash: bamMuc(NHAP_GIA) }, { ...DUYET, version: 2 }]), [`${THONG_DIEP.nhap}: TN-012`],
+    "nạp bản duyệt đè lên nháp: bản 1 vẫn là nháp, vẫn đỏ");
+});
+
+test("GCQ2-AC-9 chiều đỏ: bản chép không có quy ước, hay thiếu thẻ đã duyệt → «thiếu quy ước đã duyệt»", () => {
+  assert.deepEqual(kiemDaDuyet([]), [`${THONG_DIEP.thieu}: TN-012`]);
+  assert.deepEqual(kiemDaDuyet([{ ...DUYET, card_code: "TN-999" }]), [`${THONG_DIEP.thieu}: TN-012`]);
+});
+
+test("GCQ2-AC-9 kịch bản đo không dựng nháp rồi nạp: --nhap chỉ ở bước đối chứng, không đi vào khai-so-nhom", () => {
+  const sh = readFileSync(join(import.meta.dirname, "../scripts/toa-quy-uoc-db.sh"), "utf8").split("\n").filter((d) => !d.trim().startsWith("#"));
+  const nhap = sh.filter((d) => d.includes("--nhap "));
+  assert.equal(nhap.length, 1, "đúng một lời gọi dựng nháp");
+  assert.match(nhap[0], /doi-chung-nhap\.json/, "nháp chỉ dựng ra tệp của đối chứng");
+  const nap = sh.filter((d) => d.includes("khai-so-nhom.mjs"));
+  assert.equal(nap.length, 1);
+  assert.match(nap[0], /"\$GCQ2_QUY_UOC"/, "lượt nạp chỉ nhận tệp quy ước đã duyệt");
+});
+
+test("GCQ2-AC-9 đối chứng nháp: lệnh đọc tệp nháp đỏ đúng thông điệp (thoát 1), tệp không đọc được thoát 2", () => {
+  const lenh = join(import.meta.dirname, "../scripts/toa-quy-uoc-do.mjs");
+  const chay = (tep) => spawnSync(process.execPath, [lenh, "--doi-chung-nhap", tep], { encoding: "utf8",
+    env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_gia" } });
+  const tep = join(import.meta.dirname, "fixtures/gcq2-nhap.json");
+  const r = chay(tep);
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /thước đang đo bằng nháp: TN-012/);
+  assert.equal(chay(join(import.meta.dirname, "khong-co.json")).status, 2);
 });

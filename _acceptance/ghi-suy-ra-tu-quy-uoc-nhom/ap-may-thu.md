@@ -27,6 +27,10 @@ Trước khi áp, 152 phải có trên máy thu (hồ sơ GCQ1); thiếu thì b�
 
 ## 2. Số chạy thử
 
+**Đổi thước 04/12 (GS phán lối a):** E9 từ nay đo bằng bản quy ước Mạnh đã duyệt, không tự dựng nháp. Số ở mục a là số của nháp, giữ
+lại để đối chiếu; số của lượt E9 mới ghi ngay dưới đây khi phiên chấm đo xong. Trên thẻ: ước máy thu 3.707 → 3.728 (+21); số thật là số
+đo sau khi áp.
+
 **a. Lượt đo E9 trên M5** (M5.chấm-2, 04/12, mã c0a417b43, bản chép máy thu lúc 2026-12-02T12:41Z; chi tiết `cham-m5-0412-v1.md` ở nhánh
 `cham/gcq2-s4-r1`). Bản chép chưa có quy ước nào, nên thước dựng và nạp bản NHÁP:
 

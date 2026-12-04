@@ -2,11 +2,12 @@
 # toa-quy-uoc-db.sh — hồ sơ ghi-suy-ra-tu-quy-uoc-nhom (GCQ2) AC-9 / E9: thước dữ liệu thật trên DB thử chép từ DB máy thu, không chạm DB
 # nguồn. Chạy trên M5 ở S4 (luật GS: không chạy ca chạm DB :5433 trên Mac mini khi không giữ s4).
 #   do          dựng DB thử riêng (mặc định oneinvest_p1_gcq2_do; GCQ2_DB đổi tên, phải dạng oneinvest_<…> khác oneinvest, sai → thoát 2),
-#               áp 152 + 155; bảng quy ước rỗng thì nháp → nạp → đo bằng lệnh GCQ1, có sẵn thì chỉ đo; rồi toa-quy-uoc-do.mjs: số tin
+#               áp 152 + 155; quy ước phải là bản ĐÃ DUYỆT: bản chép có sẵn thì dùng, bảng rỗng thì nạp tệp GCQ2_QUY_UOC (tệp đã duyệt,
+#               gitignored ở máy), không có tệp thì thoát 2 — không bao giờ tự dựng nháp; đo bằng lệnh GCQ1; rồi toa-quy-uoc-do.mjs: số tin
 #               S03 căn hộ muc='toa' trước / sau lần một / sau lần hai / sau tắt, nhóm bật kèm n và tỉ lệ, đè (SQL riêng của thước),
 #               băm phát biểu tin nhóm chưa bật; đỏ theo AC-9 («0 nhóm bật toà — con số trên màn không đổi», «bật mà không tin nào lên
-#               toà», «quy ước đè chữ bài»…). Cuối cùng đối chứng: cấy một phát biểu quy ước cho tin đã ghép toà phải đỏ «quy ước đè chữ
-#               bài». Xoá DB thử khi xong. Bản in chép vào .acceptance-runs/ (gitignored).
+#               toà», «quy ước đè chữ bài»…). Cuối cùng hai đối chứng: cấy một phát biểu quy ước cho tin đã ghép toà phải đỏ «quy ước đè
+#               chữ bài»; nháp dựng từ chính bản chép phải đỏ «thước đang đo bằng nháp» (không nạp). Xoá DB thử khi xong. Bản in chép vào .acceptance-runs/ (gitignored).
 #   chon-nguon  chỉ in dòng nguồn chép rồi thoát (cho test)
 # Nguồn chép (khuôn chon_nguon của gia-tot-toa-db.sh, CG11 — như quy-uoc-nhom-db.sh): GCQ2_NGUON có thì dùng; không thì tệp vai máy
 # (HAI_MAY_ENV, mặc định ~/.config/onehub/hai-may.env) VAI=may-phat-trien và DB oneinvest_may_thu tồn tại → oneinvest_may_thu (M5);
@@ -70,8 +71,11 @@ case "$che_do" in
     ap 155_offer_building_quy_uoc.sql   # áp lại: idempotent
     cd "$ROOT/pipeline"
     if [ "$(sql "SELECT count(*) FROM group_writing_conventions")" = 0 ]; then
-      node scripts/do-quy-uoc-nhom.mjs --nhap --out "$TAM/nhap.json" | tee "$TAM/gcq1.txt"
-      node khai-so-nhom.mjs --quy-uoc "$TAM/nhap.json" --ghi | tee -a "$TAM/gcq1.txt"
+      if [ ! -f "${GCQ2_QUY_UOC:-}" ]; then
+        echo "toa-quy-uoc-db: bản chép chưa có quy ước và không có tệp GCQ2_QUY_UOC — không dựng nháp thay" >&2
+        exit 2
+      fi
+      node khai-so-nhom.mjs --quy-uoc "$GCQ2_QUY_UOC" --ghi | tee "$TAM/gcq1.txt"
     fi
     node scripts/do-quy-uoc-nhom.mjs | grep -E '^(TN-[0-9]+ v[0-9]+ building |o: )' | tee -a "$TAM/gcq1.txt"
     set +e
@@ -79,18 +83,25 @@ case "$che_do" in
     MA=${PIPESTATUS[0]}
     node scripts/toa-quy-uoc-do.mjs --doi-chung | tee "$TAM/doi-chung.txt"
     MA_DC=${PIPESTATUS[0]}
+    node scripts/do-quy-uoc-nhom.mjs --nhap --out "$TAM/doi-chung-nhap.json" > "$TAM/dung-nhap.txt"
+    node scripts/toa-quy-uoc-do.mjs --doi-chung-nhap "$TAM/doi-chung-nhap.json" | tee "$TAM/doi-chung-nhap.txt"
+    MA_DN=${PIPESTATUS[0]}
     set -e
     {
       echo "# GCQ2 AC-9 — đo trên bản chép ($NGUON → $TEN), $(date -u +%Y-%m-%dT%H:%MZ)"
       echo
       echo '```'
-      cat "$TAM/gcq1.txt" "$TAM/do.txt" "$TAM/doi-chung.txt"
+      cat "$TAM/gcq1.txt" "$TAM/do.txt" "$TAM/doi-chung.txt" "$TAM/doi-chung-nhap.txt"
       echo '```'
       echo
-      echo "mã thoát thước: $MA · mã thoát đối chứng: $MA_DC (phải 1 — đỏ «quy ước đè chữ bài»)"
+      echo "mã thoát thước: $MA · mã thoát đối chứng: $MA_DC (phải 1 — đỏ «quy ước đè chữ bài») · mã thoát đối chứng nháp: $MA_DN (phải 1)"
     } > "$RA/do-may-thu.md"
     if [ "$MA_DC" != 1 ] || ! grep -q "quy ước đè chữ bài" "$TAM/doi-chung.txt"; then
       echo "toa-quy-uoc-db: đối chứng không đỏ — thước đè không nhạy" >&2
+      exit 1
+    fi
+    if [ "$MA_DN" != 1 ] || ! grep -q "thước đang đo bằng nháp" "$TAM/doi-chung-nhap.txt"; then
+      echo "toa-quy-uoc-db: đối chứng nháp không đỏ — thước không phân biệt nháp với quy ước đã duyệt" >&2
       exit 1
     fi
     exit "$MA"

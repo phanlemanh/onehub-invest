@@ -5,18 +5,21 @@
 //   node scripts/toa-quy-uoc-do.mjs --tep-tat <tệp>   bốn mốc: trước · sau lần một · sau lần hai · sau tắt mọi quy ước; tắt = nạp phiên
 //                                                     bản mới cho mọi thẻ có quy ước qua lệnh nạp GCQ1 (thêm một ngoại lệ không khớp
 //                                                     bài nào → phiên bản + 1, mọi trường chua_do), không ghi tay bảng quy ước
+//   node scripts/toa-quy-uoc-do.mjs --doi-chung-nhap <tệp nháp>   không nối DB: nháp phải đỏ «thước đang đo bằng nháp»
 //   node scripts/toa-quy-uoc-do.mjs --doi-chung        trong ROLLBACK: cấy một phát biểu quy ước cho tin đã ghép toà → đếm đè = 1,
 //                                                     thước phải đỏ «quy ước đè chữ bài»
+// Quy ước phải là bản Mạnh đã duyệt ở GCQ1 (BAM_DA_DUYET): bảng rỗng hay phiên bản 1 mang băm khác (nháp) thì đỏ trước khi đo.
 // Đếm bằng SQL riêng của thước (không qua mã của vòng): số tin S03 căn hộ muc='toa', tin quy ước đè ghép toà, băm phát biểu của tin nhóm
 // chưa bật, tin nhóm chưa bật có dự án rule dia-chi-the-nhom. Stdout chỉ mã thẻ TN-xxx và số — không khoá nhóm, tên nhóm, tên nguồn.
 // Mã thoát: 0 đạt · 1 đỏ (thông điệp ghim theo AC-9) · 2 sai cách gọi hay DB đích.
-import { realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
 import { khaiQuyUoc } from "../khai-so-nhom.mjs";
 import { khoaNhomThat } from "../lib/eval-labels.mjs";
+import { bamMuc } from "../lib/quy-uoc-nhom.mjs";
 import { buocToaQuyUoc, dangBat, RULE_ID } from "../lib/toa-quy-uoc-nhom.mjs";
 
 export const THONG_DIEP = Object.freeze({
@@ -26,7 +29,22 @@ export const THONG_DIEP = Object.freeze({
   lanHai: "chạy lại đổi số tin mức toà",
   tat: "tắt mà số tin mức toà không về như trước",
   bamChuaBat: "nhóm chưa bật đổi phát biểu",
+  nhap: "thước đang đo bằng nháp",
+  thieu: "thiếu quy ước đã duyệt",
 });
+
+/** Băm (bamMuc) bản Mạnh duyệt 03/12 của thẻ đang bật trường toà: phiên bản 1 trên máy thu, 61 tên tắt (không «s1», «s2»). */
+export const BAM_DA_DUYET = Object.freeze({ "TN-012": "e9a0d08ea8dcc384a0da3346c834d1905e589523ad7c3f6e47ff8fa02e51a1cb" });
+/** Dòng quy ước của DB → thông điệp đỏ. Chỉ xét phiên bản 1: bản sau là người nạp thêm, bảng chỉ-thêm nên bản 1 không đổi được. */
+export function kiemDaDuyet(dong) {
+  const do_ = [];
+  for (const [the, bam] of Object.entries(BAM_DA_DUYET)) {
+    const v1 = dong.find((d) => d.card_code === the && Number(d.version) === 1);
+    if (!v1) do_.push(`${THONG_DIEP.thieu}: ${the}`);
+    else if (v1.content_hash !== bam) do_.push(`${THONG_DIEP.nhap}: ${the}`);
+  }
+  return do_;
+}
 
 /** Số tin S03 căn hộ mức toà trên view offer_building. */
 export const SQL_TOA = `SELECT count(*)::int AS n FROM offer_building b JOIN sale_offers o USING (offer_id)
@@ -114,9 +132,22 @@ export async function chayCli(argv, { out = console.log, err = console.error } =
     err(`toa-quy-uoc-do: chỉ chạy trên DB thử oneinvest_<…> (DATABASE_URL), có «${ten}»`);
     return 2;
   }
+  const j = argv.indexOf("--doi-chung-nhap");
+  if (j >= 0) {
+    let dong;
+    try {
+      dong = JSON.parse(readFileSync(argv[j + 1], "utf8")).quy_uoc.map((m) => ({ card_code: m.card_code, version: 1, content_hash: bamMuc(m) }));
+    } catch (e) {
+      err(`toa-quy-uoc-do: không đọc được tệp nháp (${e.code ?? e.name})`);
+      return 2;
+    }
+    const do_ = kiemDaDuyet(dong);
+    out(do_.length ? `ĐỎ (đúng chiều đối chứng): ${do_.join(" · ")}` : "KẾT: đối chứng KHÔNG đỏ — thước không phân biệt nháp");
+    return do_.length ? 1 : 0;
+  }
   const i = argv.indexOf("--tep-tat");
   const doiChung = argv.includes("--doi-chung");
-  if (!doiChung && (i < 0 || !argv[i + 1])) { err("dùng: toa-quy-uoc-do.mjs --tep-tat <tệp> | --doi-chung"); return 2; }
+  if (!doiChung && (i < 0 || !argv[i + 1])) { err("dùng: toa-quy-uoc-do.mjs --tep-tat <tệp> | --doi-chung | --doi-chung-nhap <tệp>"); return 2; }
   const c = new pg.Client({ connectionString: url });
   await c.connect();
   try {
@@ -141,6 +172,11 @@ export async function chayCli(argv, { out = console.log, err = console.error } =
         await c.query("ROLLBACK");
       }
     }
+
+    const { rows: quyUoc } = await c.query("SELECT card_code, version, content_hash FROM group_writing_conventions");
+    const sai = kiemDaDuyet(quyUoc);
+    if (sai.length) { out(`ĐỎ: ${sai.join(" · ")}`); return 1; }
+    for (const [the, b] of Object.entries(BAM_DA_DUYET)) out(`quy ước đã duyệt: ${the} v1 băm ${b.slice(0, 12)}`);
 
     const nhom = await docNhom(c);
     out(`nhóm bật toà: ${nhom.bat.length}`);
