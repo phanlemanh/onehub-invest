@@ -71,6 +71,7 @@ const DOT_BIEN = [
   ["T31", "AC-4", "model thật nhận ảnh (DeepSeek, GLM) đúng mã gateway", CONG, 'return gw(m === "deepseek" ? DEEPSEEK_MODEL : GLM_MODEL);', 'return gw("openai/gpt-5");', "agent", "^ACT-AC-4 ", /ACT-AC-4: model thật nhận ảnh khác ba model đã ghim/],
   ["T32", "AC-4", "model thật nhận ảnh (Haiku) đúng mã gateway", CONG, 'if (m === "haiku") return getModel("haiku");', 'if (m === "haiku") return createGateway({})("anthropic/claude-sonnet-5.5");', "agent", "^ACT-AC-4 ", /ACT-AC-4: model thật nhận ảnh khác ba model đã ghim/],
   ["T33", "AC-5", "đích supabase tải lên lỗi thì day ném", DAY, "if (!r.ok) throw", "if (false) throw", "lib", "^ACT-AC-5 đích supabase: tải lên", /ACT-AC-5: supabase trả 500 mà day không ném/],
+  ["T34", "AC-5", "đích supabase đòi đủ ba biến (thiếu riêng SUPABASE_URL)", DAY, '["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BUCKET_ANH"]', '["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BUCKET_ANH"]', "lib", "^ACT-AC-5 đích supabase thiếu riêng", /ACT-AC-5: (danh sách biến của đích supabase khác|thiếu SUPABASE_URL mà)/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -116,6 +117,7 @@ const DOT_BIEN = [
   ["D43", "AC-2", "kết luận cũ vẫn tính vào ba lượt ở lượt sau", MAIN, "      daXet++;\n      if (a.ket_qua && KET_LUAN.includes(a.ket_qua)) { dem[a.ket_qua]++; continue; }", "      if (a.ket_qua && KET_LUAN.includes(a.ket_qua)) { dem[a.ket_qua]++; continue; }\n      daXet++;", "itest", "^ACT-AC-5 lượt sau trên tin nhiều ảnh", /lượt hai: act-v vẫn không ảnh/],
   ["D44", "AC-5", "ảnh sau kết luận cũ được đẩy lại ở lượt sau", MAIN, "{ dem[a.ket_qua]++; continue; }", "{ dem[a.ket_qua]++; break; }", "itest", "^ACT-AC-5 lượt sau trên tin nhiều ảnh", /lượt hai: act-w đi qua ảnh 0 giay_to/],
   ["D45", "AC-2", "hết ba lượt không đếm tin công khai ở ảnh thứ ba", MAIN, "if (!xong && !loiDay && !loiTam && daXet >= TRAN_ANH_MOI_TIN)", "if (!loiDay && !loiTam && daXet >= TRAN_ANH_MOI_TIN)", "itest", "^ACT-AC-5 lượt sau trên tin nhiều ảnh", /hết ba lượt chỉ đếm act-v/],
+  ["D46", "AC-2", "chọn ảnh theo media_order, không theo khoá ảnh", MAIN, "ORDER BY o.offer_id, m.media_order, m.media_key", "ORDER BY o.offer_id, m.media_key", "itest", "^ACT-AC-2 thứ tự ảnh theo media_order", /ACT-AC-2: ảnh công khai không phải media_order nhỏ nhất/],
   ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
   ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];

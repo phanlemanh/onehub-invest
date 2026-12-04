@@ -341,6 +341,20 @@ test("ACT-AC-5 lượt sau trên tin nhiều ảnh: kết luận cũ vẫn tính
   });
 });
 
+test("ACT-AC-2 thứ tự ảnh theo media_order, không theo khoá ảnh (khoá ngược thứ tự chữ)", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { d, dich } = dichTam();
+    // Khoá ảnh ngoài đời là băm: ảnh 0 mang khoá xếp sau ảnh 1 theo chữ — chọn theo khoá thì ra ảnh 1.
+    await tin("act-o"); await anh("act-o", 0, await tepAnh("ok"), null, "act_zz_o"); await anh("act-o", 1, await tepAnh("ok"), null, "act_aa_o");
+    const { fn } = modelGia();
+    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-o1", offerIds: ["act-o"] });
+    const thuTu = (await pubCua("act-o")).map((r) => r.media_order).join();
+    rmSync(d, { recursive: true, force: true });
+    assert.equal(thuTu, "0", `ACT-AC-2: ảnh công khai không phải media_order nhỏ nhất (ra «${thuTu}»)`);
+  });
+});
+
 test("ACT-AC-2 tệp có mà không đọc được (thư mục): ảnh loi_doc, lượt chạy tiếp tới ảnh kế", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await c.query(MIG);

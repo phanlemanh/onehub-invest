@@ -169,3 +169,17 @@ test("ACT-AC-5 đích supabase: tải lên trả lỗi thì day ném, trả ok t
   const ok = taoDich({ loai: "supabase", env, fetchImpl: async () => ({ ok: true, status: 200 }) });
   await ok.day("abcdefgh12345678901234.webp", Buffer.from("x"));
 });
+
+// ---- AC-5 (đích supabase): thiếu RIÊNG từng biến (hai biến kia đủ) thì không dựng được đích, thông điệp nêu đúng tên biến.
+test("ACT-AC-5 đích supabase thiếu riêng từng biến: ném, nêu tên biến, không in giá trị", async () => {
+  const { taoDich, BIEN_SUPABASE } = await import("./day-anh.mjs");
+  const DU = { SUPABASE_URL: "https://gia-tri-url.invalid", SUPABASE_SERVICE_ROLE_KEY: "gia-tri-khoa", SUPABASE_BUCKET_ANH: "gia-tri-thung" };
+  assert.deepEqual([...BIEN_SUPABASE].sort(), Object.keys(DU).sort(), "ACT-AC-5: danh sách biến của đích supabase khác ba biến");
+  for (const thieu of Object.keys(DU)) {
+    const env = { ...DU, [thieu]: "" };
+    let loi = null;
+    try { taoDich({ loai: "supabase", env, fetchImpl: async () => ({ ok: true }) }); } catch (e) { loi = String(e.message); }
+    assert.ok(loi?.includes(thieu), `ACT-AC-5: thiếu ${thieu} mà đích supabase vẫn dựng được hay không nêu tên — ${loi}`);
+    for (const v of Object.values(DU)) assert.ok(!loi.includes(v), `ACT-AC-5: thông điệp in giá trị biến`);
+  }
+});

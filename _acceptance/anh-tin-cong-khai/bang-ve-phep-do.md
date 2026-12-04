@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T33, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D45, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T34, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D46, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -21,6 +21,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-1 | áp lần hai không đổi gì (định nghĩa và dòng `ref_lookup`/`ref_field_lookup`) | E1 | ACT-AC-1 áp hai lần | D3, D42 |
 | AC-1 | tệp lùi về đúng schema trước, xoá cả dòng `ref_lookup`/`ref_field_lookup` của 157 | E1 | ACT-AC-1 tệp lùi | D4, D35 |
 | AC-2 | ảnh `media_order` nhỏ nhất có tệp mà cổng cho `cong_khai` | E2 | ACT-AC-2 chọn ảnh | D24 |
+| AC-2 | thứ tự theo `media_order`, không theo khoá ảnh (khoá ngược thứ tự chữ) | E2 | ACT-AC-2 thứ tự ảnh theo media_order | D46 |
 | AC-2 | xét tối đa 3 ảnh mỗi tin, «hết ba lượt» | E2 | ACT-AC-2 chọn ảnh | D5 |
 | AC-2 | lượt sau: ảnh đã kết luận vẫn tính vào ba lượt; «hết ba lượt» không đếm tin công khai ở ảnh thứ ba | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D43, D45 |
 | AC-5 | lượt sau: đi qua ảnh đã kết luận, đẩy lại đúng ảnh đẩy lỗi lượt một | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D44 |
@@ -62,6 +63,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-5 | khoá công khai 22 ký tự, khác `media.media_key`, không suy từ băm URL, `noi_dung_sha256` (ma trận) | E5 | ACT-AC-5 năm ảnh; ACT-AC-5 bộ soát khoá | D15; T12, T13, T14 |
 | AC-5 | chiều đỏ: khoá gán từ `media.media_key` (và bốn cách suy khác) thì nêu tên cột | E5 | ACT-AC-5 chiều đỏ | D14 |
 | AC-5 | đích `supabase` tải lên lỗi thì `day` ném (không ghi dòng cho ảnh chưa lên thùng) | E5 | ACT-AC-5 đích supabase: tải lên | T33 |
+| AC-5 | đích `supabase` thiếu riêng từng biến trong ba biến: ném, nêu đúng tên, không in giá trị | E5 | ACT-AC-5 đích supabase thiếu riêng từng biến | T34 |
 | AC-5 | đích `supabase` thiếu biến: thoát ≠ 0, nêu tên biến, không in giá trị | E5 | ACT-AC-5 lệnh dựng đích supabase; ACT-AC-5 đích supabase | D16 |
 | AC-6 | `media_public` lên cloud | E6 | ACT-AC-6 media_public lên đủ cột | T16 |
 | AC-6 | DDL cloud đủ bảy cột + `created_at`, không URL | E6 | ACT-AC-6 media_public lên đủ cột | T17 |
