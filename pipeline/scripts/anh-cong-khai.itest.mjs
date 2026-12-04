@@ -48,9 +48,10 @@ async function tepAnh(loai, { ten, xanh } = {}) {
 }
 // Chữ bài cấy sẵn trên mọi tin mồi — thân gửi model không được chứa (AC-4).
 const CHU_BAI = "CHU-BAI-CAY-act-ban-can-ho";
-async function tin(id, { nghi = false } = {}) {
+async function tin(id, { nghi = false, nguon = "S03", kind = "sale" } = {}) {
   await c.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, source, post_ids, first_seen, last_seen, retired_at, phuong_raw)
-    VALUES ($1, 'sale', 'apartment', 2e9, 60, 'S03', ARRAY[$1]::text[], now(), now(), $2, $3)`, [id, nghi ? new Date() : null, `${CHU_BAI} ${id}`]);
+    VALUES ($1, $4, 'apartment', $5, 60, $6, ARRAY[$1]::text[], now(), now(), $2, $3)`,
+    [id, nghi ? new Date() : null, `${CHU_BAI} ${id}`, kind, kind === "sale" ? 2e9 : 15e6, nguon]);
 }
 async function anh(offerId, thuTu, local, url = null, key = `act_${offerId}_${thuTu}`) {
   await c.query(`INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_url, media_order, local_file)
@@ -384,13 +385,18 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     await tin("act-m3"); await anh("act-m3", 0, await tepAnh("giay_to"));
     await tin("act-m4"); await anh("act-m4", 0, `${SNAP}/media/khong-co-m4.jpg`);
     const ids = ["act-m1", "act-m2", "act-m3", "act-m4"];
-    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r7", offerIds: ids });
+    // Ô khác nguồn, khác loại tin: lý do loại khác nhau từng ô để cộng lẫn hai ô là lệch (chiều nguồn × kind của lệnh đo).
+    await tin("act-s6", { nguon: "S06" }); await anh("act-s6", 0, await tepAnh("lo_nguon"));
+    await tin("act-t1", { kind: "rent_lt" }); await anh("act-t1", 0, await tepAnh("giay_to"));
+    await tin("act-t2", { kind: "rent_lt" }); await anh("act-t2", 0, await tepAnh("ok"));
+    const khac = ["act-s6", "act-t1", "act-t2"];
+    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03", "S06"], dich, goiModel: fn, model: "haiku", runId: "act-r7", offerIds: [...ids, ...khac] });
     const dem = async (sql, p = []) => (await c.query(sql, p)).rows[0].n;
     // Toàn bảng: số tin đang chào khớp câu đếm độc lập.
     const toan = (await doAnh(c, {})).bang.find((r) => r.source === "S03" && r.kind === "sale");
     assert.equal(toan.tin, await dem(`SELECT count(*)::int n FROM sale_offers WHERE source = 'S03' AND kind = 'sale'`), "ACT-AC-7: số tin đang chào (toàn bảng) lệch");
     // Trên tập tin của ca (đường --ban-chep): MỌI số in so câu đếm độc lập (SQL hay đọc thư mục), lệch 0.
-    const ra = await doAnh(c, { goc: kho, thuMuc: d, offerIds: ids });
+    const ra = await doAnh(c, { goc: kho, thuMuc: d, offerIds: [...ids, ...khac] });
     const s03 = ra.bang.find((r) => r.source === "S03" && r.kind === "sale");
     const sai = [];
     const so = (ten, may, doc) => { if (may !== doc) sai.push(`${ten}: lệnh ${may} ≠ đếm ${doc}`); };
@@ -409,6 +415,19 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     const tep = readdirSync(d);
     so("co_trung_binh_kb", ra.co_trung_binh_kb, tep.reduce((t, f) => t + statSync(join(d, f)).size, 0) / tep.length / 1024);
     so("ô có số", [tinCa, congKhai, s03.da_xet, ra.dong_public, tep.length].every((x) => x > 0) && s03.co_tep === 3, true);
+    // Mỗi ô nguồn × kind: tin, đã xét, công khai, lý do so câu đếm độc lập theo đúng ô; ô phải có mặt và có số.
+    for (const [nguon, kind] of [["S03", "sale"], ["S06", "sale"], ["S03", "rent_lt"]]) {
+      const r = ra.bang.find((x) => x.source === nguon && x.kind === kind), o_ = `${nguon}|${kind}`;
+      if (!r) { sai.push(`ô ${o_} vắng`); continue; }
+      const p = [[...ids, ...khac], nguon, kind];
+      const tu = `FROM media_anh_kiem k JOIN media m USING (media_key) JOIN sale_offers o ON o.offer_id = m.resource_record_key WHERE o.offer_id = ANY($1) AND o.source = $2 AND o.kind = $3`;
+      so(`${o_} tin`, r.tin, await dem(`SELECT count(*)::int n FROM sale_offers WHERE offer_id = ANY($1) AND source = $2 AND kind = $3`, p));
+      so(`${o_} da_xet`, r.da_xet, await dem(`SELECT count(DISTINCT o.offer_id)::int n ${tu}`, p));
+      so(`${o_} cong_khai`, r.cong_khai, await dem(`SELECT count(DISTINCT p.resource_record_key)::int n FROM media_public p JOIN sale_offers o ON o.offer_id = p.resource_record_key WHERE o.offer_id = ANY($1) AND o.source = $2 AND o.kind = $3`, p));
+      const ld = Object.fromEntries((await c.query(`SELECT k.ket_qua, count(*)::int n ${tu} GROUP BY 1`, p)).rows.map((x) => [x.ket_qua, x.n]));
+      so(`${o_} ly_do`, JSON.stringify(Object.entries(r.ly_do).sort()), JSON.stringify(Object.entries(ld).sort()));
+      so(`${o_} có số`, r.tin > 0 && r.da_xet > 0, true);
+    }
     // Host: rút lúc chạy; cấy host đầy đủ thì CHECK chặn; cấy NHÃN host (không dấu chấm) qua được CHECK thì bộ quét phải bắt.
     const host = [...tapHost(["https://anh-nguon.example/a.jpg"])][0];
     const nhan = [...nhanHost([host])][0];

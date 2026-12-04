@@ -159,3 +159,13 @@ test("ACT-AC-5 bộ soát khoá: khoá ngẫu nhiên sạch; khoá suy từ medi
   if (!goc.soatKhoaCongKhai("ngắn", NGUON).some((x) => x.includes("khuôn"))) sai.push("khoá sai khuôn không bị nêu");
   assert.deepEqual(sai, [], `ACT-AC-5: ${sai.join(" · ")}`);
 });
+
+// ---- AC-5 (đích supabase): tải lên lỗi thì day ném — lệnh dựng không ghi dòng cho ảnh chưa lên thùng.
+test("ACT-AC-5 đích supabase: tải lên trả lỗi thì day ném, trả ok thì không", async () => {
+  const { taoDich } = await import("./day-anh.mjs");
+  const env = { SUPABASE_URL: "https://thu.invalid", SUPABASE_SERVICE_ROLE_KEY: "k", SUPABASE_BUCKET_ANH: "b" };
+  const loi = taoDich({ loai: "supabase", env, fetchImpl: async () => ({ ok: false, status: 500 }) });
+  await assert.rejects(loi.day("abcdefgh12345678901234.webp", Buffer.from("x")), /500/, "ACT-AC-5: supabase trả 500 mà day không ném");
+  const ok = taoDich({ loai: "supabase", env, fetchImpl: async () => ({ ok: true, status: 200 }) });
+  await ok.day("abcdefgh12345678901234.webp", Buffer.from("x"));
+});

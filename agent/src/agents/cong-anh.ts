@@ -12,7 +12,8 @@ export type ModelCong = (typeof MODEL_CONG)[number];
 export const GLM_MODEL = "zai/glm-5.3-flash";
 export const TEN_MODEL: Record<ModelCong, string> = { haiku: "gateway:anthropic/claude-haiku-5.5", deepseek: `gateway:${DEEPSEEK_MODEL}`, glm: `gateway:${GLM_MODEL}` };
 
-function moHinh(m: ModelCong): LanguageModel {
+/** Tên → model thật nhận ảnh (xuất để ca AC-4 đo mã model gateway, không chỉ nhãn sổ). */
+export function moHinh(m: ModelCong): LanguageModel {
   if (m === "haiku") return getModel("haiku");
   const gw = createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY });
   return gw(m === "deepseek" ? DEEPSEEK_MODEL : GLM_MODEL);

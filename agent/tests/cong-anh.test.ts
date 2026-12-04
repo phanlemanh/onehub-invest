@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MockLanguageModelV4 } from "ai/test";
-import { hoiCong, MODEL_CONG, TEN_MODEL, GLM_MODEL, type ThanCong } from "../src/agents/cong-anh.js";
+import { hoiCong, moHinh, MODEL_CONG, TEN_MODEL, GLM_MODEL, type ThanCong } from "../src/agents/cong-anh.js";
 import { DEEPSEEK_MODEL } from "../src/agents/vlm-anh-s03.js";
 
 const ANH = Buffer.from("anh-webp-gia-ACT").toString("base64");
@@ -69,4 +69,10 @@ test("ACT-AC-4 agent: đúng ba model được phép, mỗi tên trỏ đúng m�
   }, "ACT-AC-4: mã model của ba tên khác Haiku 5.5, DeepSeek V4.1 Flash, GLM-5.3 Flash");
   assert.equal(DEEPSEEK_MODEL, "deepseek/deepseek-v4.1-flash-1017");
   assert.equal(GLM_MODEL, "zai/glm-5.3-flash");
+});
+
+test("ACT-AC-4 agent: mỗi tên trỏ đúng model thật nhận ảnh (moHinh → mã model gateway)", () => {
+  const ma = Object.fromEntries(MODEL_CONG.map((m) => [m, (moHinh(m) as { modelId?: string }).modelId]));
+  assert.deepEqual(ma, { haiku: "anthropic/claude-haiku-5.5", deepseek: "deepseek/deepseek-v4.1-flash-1017", glm: "zai/glm-5.3-flash" },
+    `ACT-AC-4: model thật nhận ảnh khác ba model đã ghim — ${JSON.stringify(ma)}`);
 });

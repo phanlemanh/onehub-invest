@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T30, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D35, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T33, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D38, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -22,6 +22,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-1 | tệp lùi về đúng schema trước, xoá cả dòng `ref_lookup`/`ref_field_lookup` của 157 | E1 | ACT-AC-1 tệp lùi | D4, D35 |
 | AC-2 | ảnh `media_order` nhỏ nhất có tệp mà cổng cho `cong_khai` | E2 | ACT-AC-2 chọn ảnh | D24 |
 | AC-2 | xét tối đa 3 ảnh mỗi tin, «hết ba lượt» | E2 | ACT-AC-2 chọn ảnh | D5 |
+| AC-2 | tin S06 được xét như S03 (Given «tin S03, S06») | E7 (DB) | ACT-AC-7 | D38 |
 | AC-2 | bỏ tin nghỉ (không xét) | E2 | ACT-AC-2 chọn ảnh | D9 |
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
 | AC-2 | tin không tệp đếm theo lý do (đếm theo tin) | E2 | ACT-AC-2 chọn ảnh | D25 |
@@ -45,6 +46,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-4 | thân phía agent: một tin người dùng, đúng câu và ảnh | E4 | ACT-AC-4 agent | T9, T10 |
 | AC-4 | model ngoài ba model bị từ chối trước khi gọi (pipeline, agent) | E4 | ACT-AC-4 model ngoài | T8, T11 |
 | AC-4 | danh sách được phép đúng ba model, mỗi tên trỏ đúng mã model (pipeline, agent) | E4 | ACT-AC-4 model ngoài; ACT-AC-4 agent: đúng ba model | T27, T28, T29 |
+| AC-4 | model thật nhận ảnh (`moHinh`) đúng mã gateway của ba model | E4 | ACT-AC-4 agent: mỗi tên trỏ đúng model thật | T31, T32 |
 | AC-5 | mỗi ảnh `cong_khai` một tệp, một dòng; ghi sau khi đẩy thành công | E5 | ACT-AC-5 năm ảnh | D12 |
 | AC-5 | đẩy lỗi: dừng tin ở lượt đó, lượt hai đẩy lại đúng ảnh đầu, một dòng | E5 | ACT-AC-5 tin hai ảnh | D11 |
 | AC-5 | `loi_model` lượt một được xét lại | E5 | ACT-AC-5 năm ảnh | D27 |
@@ -55,6 +57,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-5 | lượt ba không đẩy, không thêm dòng | E5 | ACT-AC-5 năm ảnh | D28 |
 | AC-5 | khoá công khai 22 ký tự, khác `media.media_key`, không suy từ băm URL, `noi_dung_sha256` (ma trận) | E5 | ACT-AC-5 năm ảnh; ACT-AC-5 bộ soát khoá | D15; T12, T13, T14 |
 | AC-5 | chiều đỏ: khoá gán từ `media.media_key` (và bốn cách suy khác) thì nêu tên cột | E5 | ACT-AC-5 chiều đỏ | D14 |
+| AC-5 | đích `supabase` tải lên lỗi thì `day` ném (không ghi dòng cho ảnh chưa lên thùng) | E5 | ACT-AC-5 đích supabase: tải lên | T33 |
 | AC-5 | đích `supabase` thiếu biến: thoát ≠ 0, nêu tên biến, không in giá trị | E5 | ACT-AC-5 lệnh dựng đích supabase; ACT-AC-5 đích supabase | D16 |
 | AC-6 | `media_public` lên cloud | E6 | ACT-AC-6 media_public lên đủ cột | T16 |
 | AC-6 | DDL cloud đủ bảy cột + `created_at`, không URL | E6 | ACT-AC-6 media_public lên đủ cột | T17 |
@@ -63,6 +66,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-6 | catch-up chỉ tạo `media_public` | E6 | ACT-AC-6 catch-up | T18 |
 | AC-6 | chiều đỏ: `media_anh_kiem` trong FILL thì nêu tên bảng | E6 | ACT-AC-6 chiều đỏ (và chốt nạp mô-đun của `sync-cloud.mjs`) | T15 |
 | AC-7 | mọi số in bằng câu đếm độc lập (lệch 0) | E7 | ACT-AC-7 | D17 |
+| AC-7 | số in theo từng ô nguồn × kind (S03 bán, S06 bán, S03 thuê), không cộng lẫn ô | E7 | ACT-AC-7 | D36, D37 |
 | AC-7 | lượt mẫu đo trên đúng tập tin của mẫu | E7 | ACT-AC-7 | D21 |
 | AC-7 | bộ quét host: đối chứng dương 3/3 host, 2/2 nhãn | E7 | ACT-AC-7 | D18 |
 | AC-7 | `media_public` mang host nguồn = 0, quét mọi cột chuỗi | E7 | ACT-AC-7 | D19 |

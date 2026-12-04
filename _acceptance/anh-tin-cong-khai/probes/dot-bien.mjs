@@ -68,6 +68,9 @@ const DOT_BIEN = [
   ["T28", "AC-4", "đúng ba model được phép (agent)", CONG, 'export const MODEL_CONG = ["haiku", "deepseek", "glm"] as const;', 'export const MODEL_CONG = ["haiku", "deepseek", "glm", "sonnet"] as const;', "agent", "^ACT-AC-4 ", /ACT-AC-4: danh sách model của agent khác đúng ba model/],
   ["T29", "AC-4", "mỗi tên model trỏ đúng mã model (agent)", CONG, 'haiku: "gateway:anthropic/claude-haiku-5.5"', 'haiku: "gateway:anthropic/claude-sonnet-5.5"', "agent", "^ACT-AC-4 ", /ACT-AC-4: mã model của ba tên khác/],
   ["T30", "AC-6", "ràng buộc media_public trên cloud y hệt 157", DDL, " CONSTRAINT media_public_ma_nguon CHECK (originating_system_name ~ '^S[0-9]{2}$')", "", "sync", "", /ACT-AC-6: ràng buộc media_public trên cloud khác 157/],
+  ["T31", "AC-4", "model thật nhận ảnh (DeepSeek, GLM) đúng mã gateway", CONG, 'return gw(m === "deepseek" ? DEEPSEEK_MODEL : GLM_MODEL);', 'return gw("openai/gpt-5");', "agent", "^ACT-AC-4 ", /ACT-AC-4: model thật nhận ảnh khác ba model đã ghim/],
+  ["T32", "AC-4", "model thật nhận ảnh (Haiku) đúng mã gateway", CONG, 'if (m === "haiku") return getModel("haiku");', 'if (m === "haiku") return createGateway({})("anthropic/claude-sonnet-5.5");', "agent", "^ACT-AC-4 ", /ACT-AC-4: model thật nhận ảnh khác ba model đã ghim/],
+  ["T33", "AC-5", "đích supabase tải lên lỗi thì day ném", DAY, "if (!r.ok) throw", "if (false) throw", "lib", "^ACT-AC-5 đích supabase: tải lên", /ACT-AC-5: supabase trả 500 mà day không ném/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -103,6 +106,9 @@ const DOT_BIEN = [
   ["D33", "AC-3", "tên tệp lệnh dựng ghi không suy từ sha nội dung", MAIN, "        objectKey = tenTep();", "        objectKey = `${sha}.webp`;", "itest", "^ACT-AC-5 năm ảnh", /tên tệp .*22 ký tự \+ \.webp/],
   ["D34", "AC-3", "tên tệp lệnh dựng ghi không suy từ media_key", MAIN, "        objectKey = tenTep();", "        objectKey = `${a.media_key}.webp`;", "itest", "^ACT-AC-5 năm ảnh", /tên tệp .*22 ký tự \+ \.webp/],
   ["D35", "AC-1", "tệp lùi xoá dòng ref_lookup của 157", LUI, "DELETE FROM ref_lookup WHERE lookup_name = 'media_check_result';\n", "", "itest", "^ACT-AC-1 tệp lùi", /ACT-AC-1: dòng ref_lookup\/ref_field_lookup của 157 còn sau lùi/],
+  ["D36", "AC-7", "lệnh đo in ô S06", DO, "FROM sale_offers o WHERE o.source IN ('S03', 'S06') AND ($1", "FROM sale_offers o WHERE o.source IN ('S03') AND ($1", "itest", "^ACT-AC-7 ", /ô S06\|sale vắng/],
+  ["D37", "AC-7", "lý do loại tách theo kind", DO, "x.source === r.source && x.kind === r.kind", "x.source === r.source", "itest", "^ACT-AC-7 ", /S03\|(sale|rent_lt) ly_do: lệnh/],
+  ["D38", "AC-2", "lệnh dựng xét tin S06", MAIN, "      WHERE o.source = ANY ($1::text[]) AND ($2::text[] IS NULL", "      WHERE o.source = ANY ($1::text[]) AND o.source <> 'S06' AND ($2::text[] IS NULL", "itest", "^ACT-AC-7 ", /S06\|sale có số: lệnh false/],
   ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
   ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];
