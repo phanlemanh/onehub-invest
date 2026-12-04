@@ -132,7 +132,7 @@ LOC=$(printf '%s\n' "$DS_DIR" | awk -v re="$TS_RE" '
 }
 DANH_SACH=$(printf '%s\n' "$LOC" | sort | awk '{ sub(/^[^ ]+ /, ""); print }')
 for SNAP in $DANH_SACH; do
-  TS=$(basename "$SNAP" | sed 's/.*__//')  # yyyymmddThhmmss — sort chuỗi = thời gian
+  TS=${SNAP##*__}  # yyyymmddThhmmss — sort chuỗi = thời gian (0412-6: không sinh tiến trình con)
   if [[ "$TS" > "$LAST" ]]; then
     # 2510-8: thiếu manifest = snapshot CHƯA xong (bản mới ghi '.partial' rồi
     # rename; bản cũ crash giữa chừng) — KHÔNG được coi là đã nạp.

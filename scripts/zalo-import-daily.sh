@@ -311,7 +311,7 @@ if [ "$LAST" = "00000000T000000" ] && [ -n "$DANH_SACH" ] && [ -f "$ROOT/pipelin
 fi
 # Vòng nạp: thân vòng cũ nguyên văn, chạy trên danh sách đã gom (đã xếp lại nếu là lượt replay).
 for SNAP in $DANH_SACH; do
-  TS=$(basename "$SNAP" | sed 's/.*__//')
+  TS=${SNAP##*__}  # 0412-6: không sinh tiến trình con
   if [[ "$TS" > "$LAST" ]]; then
     # 2510-8: thiếu manifest = snapshot CHƯA xong (bản mới ghi '.partial' rồi
     # rename; bản cũ crash giữa chừng) — KHÔNG được coi là đã nạp.
