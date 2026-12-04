@@ -762,6 +762,11 @@ _Avoid_: nhãn tiếng Việt (`label_vi` — chữ hiển thị của sổ từ
 - Code: `freshness (SLO)` · RESO: ≈ ModificationTimestamp
 _Avoid_: freshness
 
+**Nhịp sống**: Kênh S03 còn gửi bản thu không — tuổi bản thu S03 mới nhất so với ngưỡng 30 phút ban ngày (07:00–21:59 giờ VN), 3 giờ ban đêm; kênh đứt từ ban ngày thì đêm vẫn giữ ngưỡng 30 phút. Đứt thì `check-freshness.mjs` exit 1.
+- Ghi chú: Khác «Độ tươi»: độ tươi hỏi «dữ liệu có cũ không» (SLO 72 giờ), nhịp sống hỏi «kênh còn chạy không». 13/11 kênh đứt 34 giờ mà độ tươi vẫn «tươi». Đọc thư mục bản thu như lệnh tìm của zalo-watchdog; không đọc được thì báo «không đo được», không bao giờ báo «sống». Định nghĩa: `scripts/lib/nhip-song.mjs`.
+- Code: `liveness` · RESO: —
+_Avoid_: heartbeat (tên khối `ops_heartbeat`, khái niệm khác), độ tươi S03
+
 **Tầng A**: Bốn thứ không rời máy thu (luật 6, ADR-0007 sửa đổi 26/10): tên nguồn thật (kể cả tên miền và giá trị mang nó), hồ sơ người dùng app, định danh tài khoản thu, phiên/khoá/QR/profile trình duyệt. Định danh người bán trên tin rao và tên nhóm thu là tầng C; nội dung bài, ảnh tin và thẻ duyệt lên máy chủ cho vai ops trở lên, đã thay tên nguồn bằng mã.
 - Code: `SPL tier A` · RESO: —
 
