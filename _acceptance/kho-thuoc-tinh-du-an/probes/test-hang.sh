@@ -1,9 +1,27 @@
 #!/usr/bin/env bash
 # test-hang.sh — E1–E8 của DA15: mã thật xanh, bốn bộ đúc nút xanh, rồi từng bản đột biến phải làm đỏ đúng ca.
-# Chạy trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong); không nối DB chung.
+# Hai chặng: bộ S06 đọc danh bạ thật nên chạy trên DB của riêng lượt chép từ DB máy này (db-thu.sh --chay: DB ấy ở one-invest-db, xoá khi
+# xong; DB oneinvest chỉ bị đọc), có áp 162 trước; phần còn lại chạy trong cụm PostGIS dùng một lần (--chay-trong).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+if [ "${1:-}" = "--s06" ]; then
+  cd "$ROOT/pipeline"
+  KTT_162="$ROOT/db/migrations/162_kho_thuoc_tinh_du_an.sql" node --input-type=module -e '
+    import { readFileSync } from "node:fs"; import pg from "pg";
+    if (!/\/oneinvest_suite_ms6_[0-9]+$/.test(process.env.DATABASE_URL ?? "")) { console.error("ĐỎ: không phải DB của riêng lượt"); process.exit(2); }
+    const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
+    await c.query(readFileSync(process.env.KTT_162, "utf8"));
+    const { rows } = await c.query("SELECT count(*)::int n FROM pg_trigger WHERE tgname = $1", ["asset_nodes_meta_162"]);
+    await c.end(); if (rows[0].n !== 1) { console.error("ĐỎ: áp 162 xong mà thiếu trigger asset_nodes_meta_162"); process.exit(1); }'
+  exec node --test --test-concurrency=1 tests/noi-du-an-s06.itest.mjs
+fi
 if [ -z "${DB_THU_CONTAINER:-}" ]; then
+  L6="$(mktemp -t ktt-s06)"
+  env -u DATABASE_URL bash "$ROOT/db/db-thu.sh" oneinvest_suite_ms6 --chay bash "${BASH_SOURCE[0]}" --s06 >"$L6" 2>&1 \
+    || { cat "$L6"; rm -f "$L6"; echo "ĐỎ: bộ đúc nút S06 không xanh"; exit 1; }
+  grep -qE '^ℹ skipped 0$' "$L6" && grep -qE '^ℹ pass [1-9]' "$L6" || { cat "$L6"; rm -f "$L6"; echo "ĐỎ: bộ đúc nút S06 bỏ qua ca"; exit 1; }
+  echo "bộ đúc nút S06 (bản chép dữ liệu, đã áp 162): $(grep -E '^ℹ pass ' "$L6")"
+  rm -f "$L6"
   exec bash "$ROOT/db/db-thu.sh" oneinvest_suite_ktt --chay-trong bash "${BASH_SOURCE[0]}"
 fi
 cd "$ROOT/pipeline"
@@ -21,11 +39,21 @@ grep -E '^ℹ (tests|pass|fail|skipped) ' "$LOG"
 grep -qE '^ℹ skipped 0$' "$LOG" || { echo "ĐỎ: có ca bị bỏ qua"; exit 1; }
 for n in 1 2 3 4 5 6 7 8; do grep -qE "^✔ KTT-AC-$n " "$LOG" || { echo "ĐỎ: không thấy ca KTT-AC-$n"; exit 1; }; done
 
-# AC-7: đường đúc nút thật của bốn bộ S06, S08, S09, S16 trên lược đồ có 162
-for t in tests/noi-du-an-s06.itest.mjs scripts/noi-du-an-s08-luat.itest.mjs scripts/danh-ba-s09.itest.mjs scripts/phan-khu-s16-noi.itest.mjs; do
-  node --test "$t" >"$LOG" 2>&1 || { cat "$LOG"; echo "ĐỎ: bộ đúc nút $t không xanh"; exit 1; }
-  echo "bộ đúc nút $t: $(grep -E '^ℹ pass ' "$LOG") $(grep -E '^ℹ skipped ' "$LOG")"
-done
+# AC-7: ba bộ đúc nút còn lại dùng fixture viết tay, tự dựng lược đồ. Bộ S16 gốc dừng ở 110 nên không thấy 162: chạy thêm bản dựng đủ migration
+# (thay nguồn lúc nạp, không sửa tệp test).
+bo() {
+  local ten="$1"; shift
+  "$@" >"$LOG" 2>&1 || { cat "$LOG"; echo "ĐỎ: bộ đúc nút $ten không xanh"; exit 1; }
+  grep -qE '^ℹ skipped 0$' "$LOG" && grep -qE '^ℹ pass [1-9]' "$LOG" || { cat "$LOG"; echo "ĐỎ: bộ đúc nút $ten bỏ qua ca"; exit 1; }
+  echo "bộ đúc nút $ten: $(grep -E '^ℹ pass ' "$LOG")"
+}
+S16="$ROOT/pipeline/scripts/phan-khu-s16-noi.itest.mjs"
+sed -e 's/taoDbThu(TEN, { hetSo: 110 })/taoDbThu(TEN)/' -e '/^  apTep(TEN, join(GOC, "db\/migrations\/11[14]_/d' "$S16" >"$TAM/s16.mjs"
+! grep -qE 'hetSo: 110|^  apTep\(TEN, join' "$TAM/s16.mjs" || { echo "ĐỎ: không thay được lược đồ của bộ S16"; exit 1; }
+bo S08 node --test scripts/noi-du-an-s08-luat.itest.mjs
+bo S09 node --test scripts/danh-ba-s09.itest.mjs
+bo "S16 (tới 114)" node --test "$S16"
+bo "S16 (đủ migration, có 162)" env THAY_NGUON_GOC="$S16" THAY_NGUON_TEP="$TAM/s16.mjs" NODE_OPTIONS="--import $ROOT/pipeline/tests/thay-nguon-hook.mjs" node --test "$S16"
 
 # dot <tên> <ca phải đỏ> <tệp gốc> <chuỗi gốc> <chuỗi thay>
 dot() {
