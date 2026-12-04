@@ -29,8 +29,12 @@ before(async () => {
   await kho.tao(TEN("mau103"), { hetSo: 103 });
 }, { timeout: 1_800_000 });
 after(async () => {
-  for (const x of moi) { await x.c.end().catch(() => {}); await xoaDbThu(x.ten); }
-  await kho.dong();
+  // Đóng mọi kết nối trước, rồi mới xoá DB; một lệnh xoá ném lỗi không được bỏ qua kho.dong() (kết nối còn mở thì tiến trình treo).
+  for (const x of moi) await x.c.end().catch(() => {});
+  const loi = [];
+  await kho.dong().catch((e) => loi.push(e));
+  for (const x of moi) await xoaDbThu(x.ten).catch((e) => loi.push(e));
+  if (loi.length > 0) { process.exitCode = 1; throw new AggregateError(loi, `after: ${loi.length} lỗi khi dọn DB thử`); }
 });
 let nCa = 0;
 /** DB sạch cho một ca, nhân bản từ mẫu; mồi một tỉnh và các phường thử. */

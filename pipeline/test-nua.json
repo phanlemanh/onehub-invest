@@ -72,6 +72,7 @@
     "scripts/cong-tac-that.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
+    "scripts/db-thu-khong-treo.test.mjs",
     "scripts/deals-phi-ly.test.mjs",
     "scripts/do-hang-ngay.test.mjs",
     "scripts/do-lam-giau.test.mjs",

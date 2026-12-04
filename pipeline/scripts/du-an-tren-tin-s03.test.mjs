@@ -60,9 +60,13 @@ before(async () => {
   await moDb("trong", { hetSo: 44 });
 }, { timeout: 1_800_000 });
 after(async () => {
-  for (const c of moi) { await c.c.end().catch(() => {}); await xoaDbThu(c.ten); }
-  await kho.dong();
+  // Đóng mọi kết nối trước, rồi mới xoá DB; một lệnh xoá ném lỗi không được bỏ qua kho.dong() (kết nối còn mở thì tiến trình treo).
+  for (const c of moi) await c.c.end().catch(() => {});
+  const loi = [];
+  await kho.dong().catch((e) => loi.push(e));
+  for (const c of moi) await xoaDbThu(c.ten).catch((e) => loi.push(e));
   for (const d of tam) rmSync(d, { recursive: true, force: true });
+  if (loi.length > 0) { process.exitCode = 1; throw new AggregateError(loi, `after: ${loi.length} lỗi khi dọn DB thử`); }
 });
 let nCa = 0;
 /** DB sạch cho một ca: nhân bản DB mẫu. */

@@ -93,9 +93,13 @@ const sach = (r, ten) => {
   assert.deepEqual(r.sot, [], `${ten}: sót DB`);
 };
 
-test("DTT-AC-1 đối chứng đỏ: dựng lược đồ chặn vòng sự kiện, mở cùng lúc → ETIMEDOUT và treo", async () => {
-  const r = await chay(KIEU_CU, { sua: chanVong, tran: 12_000 });
-  assert.equal(r.treo, true, `không dựng lại được lỗi gốc: mã ${r.ma}\n${r.ra}`);
+// Đối chứng cấy (vòng 1 M5 04/12): chặn vòng sự kiện tự gây ETIMEDOUT tuỳ nhịp máy — 0/7 trên M5, 0/3 trên Mac mini 04/12 dù 8/8
+// lúc dò. Ca này cấy đúng lỗi ấy vào một DB nên luôn tái hiện phần hỏng thật của kiểu cũ: Promise.all đỏ sớm, after() chạy, các DB
+// còn lại mở kết nối muộn không ai đóng → tiến trình treo.
+test("DTT-AC-1 đối chứng đỏ: bản cũ mở cùng lúc, một DB đỏ ETIMEDOUT (cấy) → kết nối mở muộn không ai đóng, treo", async () => {
+  const cay = (s) => { const m = s.replace("export async function taoDbThu(ten, { signal, ...opts } = {}) {", '$&\n  if (ten.endsWith("_b")) throw Object.assign(new Error("connect ETIMEDOUT (cấy)"), { code: "ETIMEDOUT" });'); assert.notEqual(m, s); return m; };
+  const r = await chay(KIEU_CU, { sua: (s) => cay(chanVong(s)), tran: 12_000 });
+  assert.equal(r.treo, true, `kiểu cũ không treo: mã ${r.ma}\n${r.ra}`);
 });
 for (let i = 1; i <= 3; i++) test(`DTT-AC-1 mở cùng lúc trên bản mới, lần ${i}: xanh, tự thoát`, async () => {
   const r = await chay(KIEU_CU);
@@ -174,9 +178,11 @@ test("DTT-AC-4 đối chứng đỏ: kho không huỷ và không nhớ kết n�
 });
 
 /** Chỗ dựng nhiều DB thử cùng lúc trong một tệp test: `Promise.all(` mà đối số gọi taoDbThu, moDb hay kho.tao. */
-const cungLuc = (s) => [...s.matchAll(/Promise\.all(?:Settled)?\(([\s\S]{0,400}?)\);/g)].filter((m) => /\b(taoDbThu|moDb|tao)\(/.test(m[1])).length;
+const cungLuc = (s) => [...s.matchAll(/Promise\.all(?:Settled)?\(([\s\S]{0,400}?)\);/g)].filter((m) => /\b(?:taoDbThu|moDb)\b|\bkho\.tao\b|\btao\(/.test(m[1])).length;
 test("DTT-AC-5 không tệp test nào dựng nhiều DB thử cùng lúc (quét pipeline, app, scripts)", () => {
   assert.equal(cungLuc('await Promise.all([taoDbThu(TEN("a")), moDb("b")]);'), 1, "đối chứng: phép quét phải thấy kiểu cũ");
+  assert.equal(cungLuc(KIEU_CU), 1, "đối chứng: phép quét phải thấy Promise.all(K.map(moDb))");
+  assert.equal(cungLuc("await Promise.all(K.map(kho.tao));"), 1, "đối chứng: phép quét phải thấy hàm truyền thẳng");
   const tep = ["pipeline/scripts", "pipeline/tests", "pipeline", "app/tests", "scripts"].flatMap((d) => readdirSync(join(GOC, d))
     .filter((f) => /test\.(mjs|ts|tsx)$/.test(f) && f !== "db-thu-khong-treo.test.mjs").map((f) => join(d, f)));
   assert.ok(tep.length > 100, `quét ${tep.length} tệp`);
