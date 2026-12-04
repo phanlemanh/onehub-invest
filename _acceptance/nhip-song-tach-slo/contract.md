@@ -98,3 +98,8 @@ Số trong ngoặc đếm từ thư mục bản thu thật 30 ngày trên máy t
   Bên gọi hiện có trong kho: người và skill ops-check chạy tay; không lịch launchd nào gọi; `bao-cao-ngay` dùng `readFreshness`, không dùng mã thoát.
 - «Một định nghĩa» ở ngưỡng đọc là: hai bản được máy đo là bằng nhau (AC-3), vì s03-song.sh thuộc làn thu, câu giao cấm sửa. Dùng chung một tệp là việc sau.
 - Chung push-ops-facts.mjs với VH8: không chạy song song.
+- HT48-AC-4 «chiều đỏ: S06 slo_hours = 1 thì lệch» đỏ trên M5 ở d0fa57d7a (PB, 04/12). Ca này chỉ so scripts/lib/freshness.mjs,
+  tệp VH2 không sửa. Ở main 98ffa91bb ca treo, không xong; chưa biết kết quả thật (GS dừng PID 38468 lúc 05:35:50Z sau 26 phút).
+  Thuộc lớp treo db-thu-khong-treo đang chữa; đo lại sau khi hàng đó gộp (GS phán 04/12).
+- db.sh VH2-AC-4/5/7 không chạy được trên M5: DB thử ở đó chưa áp migration 140 (slo_hours). Chạy trên Mac mini cùng lượt s4 với
+  probes/may-thu.sh (GS chọn 04/12; áp migration lên DB M5 cần lời riêng của Mạnh).
