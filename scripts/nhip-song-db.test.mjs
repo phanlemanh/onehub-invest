@@ -1,0 +1,177 @@
+// nhip-song-db.test.mjs — hồ sơ _acceptance/nhip-song-tach-slo (VH2), phần chạm DB: AC-4 (check-freshness), AC-5 (khối facts không đo được),
+// AC-7 (tầng A). Chỉ chạy trên DB thử của riêng lượt (probes/db.sh → db/db-thu.sh --chay); thiếu DATABASE_URL thì bỏ qua cả tệp.
+// Không ghi DB. Thư mục bản thu, WEBHOOK, bên nhận facts đều là đồ tạm ở máy này.
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { chotDbThu } from "../pipeline/lib/db-thu-chot.mjs";
+import { captureOpsFacts, mutantPush } from "../pipeline/scripts/capture-ops-facts.mjs";
+import { docSourceNameEntries } from "../pipeline/lib/source-name-entries.mjs";
+import { findSourceNames } from "../pipeline/lib/mask-source-names.mjs";
+
+const DB_URL = chotDbThu({ ten: "nhip-song-db.test", khiThieu: "bo-qua" });
+const GOC = path.join(import.meta.dirname, "..");
+const CLI = path.join(GOC, "scripts/check-freshness.mjs");
+const DOI_CHUNG = path.join(GOC, `scripts/.nhip-doi-chung-${process.pid}.mjs`);
+const tam = [];
+const lam = (tien) => { const d = mkdtempSync(path.join(tmpdir(), tien)); tam.push(d); return d; };
+const pg = createRequire(new URL("../app/package.json", import.meta.url))("pg");
+let client;
+let moc; // { tuoi34, quaHan }: hai mốc --now đặt theo giờ thu S03 mới nhất của DB lượt
+
+before(async () => {
+  if (!DB_URL) return;
+  const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).trim();
+  writeFileSync(DOI_CHUNG, execFileSync("git", ["show", `${base}:scripts/check-freshness.mjs`], { cwd: GOC, encoding: "utf8" }));
+  client = new pg.Client({ connectionString: DB_URL });
+  await client.connect();
+  const r = await chay(DOI_CHUNG, ["--json"], { now: new Date() });
+  const s03 = JSON.parse(r.stdout).filter((x) => x.code === "S03" && x.last).map((x) => Date.parse(x.last));
+  assert.ok(s03.length > 0, "DB lượt không có hàng S03 có giờ thu — không dựng được ca 34 giờ");
+  const last = Math.max(...s03);
+  moc = { tuoi34: new Date(last + 34 * 3600_000), quaHan: new Date(last + 80 * 3600_000) };
+});
+after(async () => {
+  await client?.end();
+  rmSync(DOI_CHUNG, { force: true });
+  for (const d of tam) { try { chmodSync(d, 0o755); } catch { /* bỏ */ } rmSync(d, { recursive: true, force: true }); }
+});
+
+/** Thư mục bản thu cho một trạng thái lúc `now`: song (bản thu 60 giây trước), dut (34 giờ trước), khong-do-duoc (không có thư mục). */
+function thuMuc(trangThai, now) {
+  const g = lam("nhip-db-DANHDAU-");
+  if (trangThai === "khong-do-duoc") return path.join(g, "khong-co");
+  const p = path.join(g, "hanoi/x__zalo-agent__1");
+  mkdirSync(p, { recursive: true });
+  const giay = now.getTime() / 1000 - (trangThai === "song" ? 60 : 34 * 3600);
+  utimesSync(p, giay, giay);
+  return g;
+}
+
+function chay(cli, args, { now, thu = null, hook = "" }) {
+  return new Promise((resolve) => {
+    const env = { ...process.env, DATABASE_URL: DB_URL, WEBHOOK_URL: hook, SAO_LUU_THU_MUC: lam("nhip-sl-") };
+    if (thu) env.NHIP_SONG_THU_MUC = thu;
+    const c = spawn(process.execPath, [cli, "--now", now.toISOString(), ...args], { env });
+    let stdout = "", stderr = "";
+    c.stdout.on("data", (d) => { stdout += d; });
+    c.stderr.on("data", (d) => { stderr += d; });
+    c.on("close", (code) => resolve({ code, stdout, stderr }));
+  });
+}
+const laNhip = (l) => /Nhịp sống S03:/.test(l);
+const dong = (s) => s.split("\n").filter(Boolean);
+
+/** Máy chủ giả nhận WEBHOOK; trả { url, bodies, dong() }. */
+async function mayNhan() {
+  const bodies = [];
+  const s = createServer((req, res) => { let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => { bodies.push(b); res.end("{}"); }); });
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${s.address().port}/`, bodies, dong: () => new Promise((r) => s.close(r)) };
+}
+
+test("VH2-AC-4 check-freshness: sáu ô {song, dut, khong-do-duoc} × {chữ, --json}, hàng SLO như bản trước, mỗi ô đúng một dòng nhịp", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {
+  let so = 0;
+  for (const json of [false, true]) {
+    const args = json ? ["--json"] : [];
+    const dc = await chay(DOI_CHUNG, args, { now: moc.tuoi34 });
+    for (const tt of ["song", "dut", "khong-do-duoc"]) {
+      const ten = `${tt} ${json ? "--json" : "chữ"}`;
+      const nhan = await mayNhan();
+      const r = await chay(CLI, args, { now: moc.tuoi34, thu: thuMuc(tt, moc.tuoi34), hook: nhan.url });
+      await nhan.dong();
+      const raDut = tt === "dut" || json;
+      const [noiCo, noiKhong] = raDut ? [r.stderr, r.stdout] : [r.stdout, r.stderr];
+      assert.equal(dong(noiCo).filter(laNhip).length, 1, `${ten}: đúng một dòng nhịp ở ${raDut ? "stderr" : "stdout"}`);
+      assert.equal(dong(noiKhong).filter(laNhip).length, 0, `${ten}: không dòng nhịp ở luồng kia`);
+      if (json) {
+        assert.equal(r.stdout, dc.stdout, `${ten}: stdout giống từng byte bản trước`);
+        assert.deepEqual(JSON.parse(r.stdout), JSON.parse(dc.stdout));
+      } else assert.deepEqual(dong(r.stdout).filter((l) => !laNhip(l)), dong(dc.stdout), `${ten}: stdout ngoài dòng nhịp như bản trước`);
+      assert.deepEqual(dong(r.stderr).filter((l) => !laNhip(l)), dong(dc.stderr), `${ten}: stderr ngoài dòng nhịp như bản trước`);
+      assert.equal(r.code, tt === "dut" ? 1 : dc.code, `${ten}: mã thoát`);
+      if (tt === "dut") assert.ok(nhan.bodies.some((b) => JSON.parse(b).text.split("\n").some(laNhip)), `${ten}: WEBHOOK có dòng nhịp`);
+      so++;
+    }
+    if (!json) {
+      const s03 = JSON.parse((await chay(DOI_CHUNG, ["--json"], { now: moc.tuoi34 })).stdout).filter((x) => x.code === "S03");
+      assert.ok(s03.every((x) => x.status === "fresh"), "S03 tuổi 34 giờ vẫn trong SLO 72 giờ");
+    }
+  }
+  assert.equal(so, 6);
+  console.log("VH2-AC-4: 6/6 ô");
+});
+
+test("VH2-AC-4 không đo được giữ mã thoát bản trước cả khi có hàng quá hạn", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {
+  for (const now of [moc.tuoi34, moc.quaHan]) {
+    const dc = await chay(DOI_CHUNG, [], { now });
+    const r = await chay(CLI, [], { now, thu: thuMuc("khong-do-duoc", now) });
+    assert.equal(r.code, dc.code, `mốc ${now.toISOString()}`);
+  }
+  assert.equal((await chay(DOI_CHUNG, [], { now: moc.quaHan })).code, 1, "mốc 80 giờ phải có hàng S03 quá hạn ở bản trước");
+});
+
+// ---------- AC-5 + AC-7: khối liveness trong bản tin thật ----------
+const NOW = () => moc.tuoi34.toISOString();
+const facts = (banThu, o = {}) => captureOpsFacts({ banThu, env: { DATABASE_URL: DB_URL, OPS_FACTS_NOW: NOW() }, ...o });
+const boGio = (b) => JSON.parse(JSON.stringify(b, (k, v) => (k === "measured_at" ? undefined : v)));
+const banThuSong = (snap) => { const p = path.join(snap, "hanoi/x__zalo-agent__DANHDAU"); mkdirSync(p, { recursive: true }); const s = Date.parse(NOW()) / 1000 - 60; utimesSync(p, s, s); };
+
+test("VH2-AC-5 bốn ca không đo được: khối liveness có error và measured_at, khối khác như đối chứng", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {
+  const dc = await facts(banThuSong);
+  assert.equal(dc.payload.blocks.liveness.error, undefined, "đối chứng phải đo được");
+  const ca = {
+    "không có thư mục": false,
+    // Thư mục khoá nằm ngoài gốc tạm của captureOpsFacts (bên ấy xoá gốc khi xong); trỏ tới bằng liên kết.
+    "không đọc được": (snap) => { const k = lam("nhip-khoa-"); chmodSync(k, 0o000); mkdirSync(path.dirname(snap), { recursive: true }); symlinkSync(k, snap); },
+    "rỗng": (snap) => mkdirSync(snap, { recursive: true }),
+    "chỉ nguồn khác": (snap) => mkdirSync(path.join(snap, "hanoi/x__chotot__1"), { recursive: true }),
+  };
+  for (const [ten, b] of Object.entries(ca)) {
+    const r = await facts(b);
+    const l = r.payload.blocks.liveness;
+    assert.match(l.error ?? "", /^không đo được/, ten);
+    assert.ok(Number.isFinite(Date.parse(l.measured_at)), `${ten}: measured_at`);
+    assert.equal(l.items, undefined, `${ten}: khối lỗi không mang số`);
+    assert.ok(!l.error.includes("DANHDAU") && !l.error.includes("/"), `${ten}: lỗi không mang đường dẫn`);
+    const { liveness: _a, ...khac } = r.payload.blocks;
+    const { liveness: _b, ...khacDc } = dc.payload.blocks;
+    assert.deepEqual(boGio(khac), boGio(khacDc), `${ten}: khối khác như đối chứng`);
+  }
+});
+
+test("VH2-AC-7 khối liveness: 0 chỗ chặn, khoá đóng, không tên thư mục; cấy tên nguồn thì lượt dừng trước khi gửi", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {
+  const r = await facts(banThuSong);
+  assert.equal(r.code, 0, r.stderr.slice(0, 300));
+  assert.equal(r.posts, 1);
+  const l = r.payload.blocks.liveness;
+  assert.deepEqual(Object.keys(l).sort(), ["items", "measured_at"]);
+  assert.equal(l.items.length, 1);
+  assert.deepEqual(Object.keys(l.items[0]).sort(), ["ageSeconds", "code", "frame", "held", "last", "status", "thresholdSeconds"]);
+  const it = l.items[0];
+  assert.equal(it.code, "S03");
+  assert.match(it.status, /^(song|dut)$/);
+  assert.match(it.frame, /^(day|night)$/);
+  assert.ok(Number.isFinite(Date.parse(it.last)) && /^\d{4}-\d\d-\d\dT/.test(it.last));
+  assert.ok(!JSON.stringify(r.payload).includes("DANHDAU"), "tên thư mục bản thu không vào bản tin");
+  const c = new pg.Client({ connectionString: DB_URL });
+  await c.connect();
+  const ten = (await docSourceNameEntries(c)).find((e) => e.realName?.length >= 4) ?? null;
+  await c.end();
+  assert.ok(ten, "sổ nguồn của DB lượt không có tên nào để cấy");
+  assert.deepEqual(findSourceNames(JSON.stringify(l), [ten]), [], "khối sạch trước khi cấy");
+  const cay = mutantPush("nhip-cay-ten.mjs", (s) => {
+    const a = "return { items: [n] };";
+    assert.ok(s.includes(a), "khuôn cấy không khớp push-ops-facts.mjs");
+    return s.replace(a, `return { items: [{ ...n, frame: ${JSON.stringify(ten.realName)} }] };`);
+  });
+  const rc = await captureOpsFacts({ script: cay, banThu: banThuSong, env: { DATABASE_URL: DB_URL, OPS_FACTS_NOW: NOW() } });
+  assert.equal(rc.code, 1, "cấy tên thì lượt phải thoát 1");
+  assert.equal(rc.posts, 0, "cấy tên thì không gửi");
+  assert.match(rc.stderr, /blocks\.liveness/, "dòng chặn nêu khối liveness");
+});
