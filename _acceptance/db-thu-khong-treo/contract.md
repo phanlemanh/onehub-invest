@@ -43,3 +43,5 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
 
 - AC-5 đọc chữ mã nên chỉ thấy lối gọi viết bằng Promise.all; lối khác thì không thấy.
 - apTep vẫn chặn vòng sự kiện; chưa soát hết chỗ gọi.
+- Lỗi treo chưa tái hiện trên Postgres thật, chỉ ở máy chủ giả: lượt main 98ffa91bb trên M5 (tải 2,9–3,8) không treo. AC-6 chỉ chứng bản mới không hỏng gì và tự thoát.
+- DBM-AC-5 đỏ sẵn ở main: chuỗi tìm cũ đi từ fa182946c. Nhánh này đổi đúng hai chỗ chuỗi thành «dungFn(» (GS phán lối A, 04/12), điều ca kiểm không đổi; mốc giữ 17 xanh, 1 đỏ.

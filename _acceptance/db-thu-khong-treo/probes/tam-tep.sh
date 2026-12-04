@@ -27,8 +27,8 @@ for t in $P/du-an-tren-tin-s03.test.mjs $P/hang-gia.test.mjs $P/phuong-khong-tra
   SO="$(/usr/bin/grep -E '^ℹ (pass|fail|skipped) ' "$RA" | tr '\n' ' ')"
   if [ "$CHE_DO" = xanh ]; then [ "$MA" -eq 0 ] && /usr/bin/grep -Eq '^ℹ pass [1-9]' "$RA"; else [ "$MA" -eq 1 ] && /usr/bin/grep -q 'dựng lược đồ quá 1 ms' "$RA"; fi
   KQ=$?
-  if [ "$CHE_DO" = xanh ]; then   # đủ ca như main: moc-main.txt mỗi dòng «<tệp> <pass> <skipped>», số từ lượt main trên cùng máy
-    M="$(/usr/bin/grep -F "$t " "$MOC" 2>/dev/null)"; NAY="$t $(sed -n 's/^ℹ pass //p' "$RA") $(sed -n 's/^ℹ skipped //p' "$RA")"
+  if [ "$CHE_DO" = xanh ]; then   # đủ ca như main: moc-main.txt «<tệp> <pass> <skipped> <đỏ sẵn>» từ lượt main trên cùng máy; ca đỏ sẵn phải xanh
+    M="$(awk -v t="$t" '$1==t {print $1, $2+$4, $3}' "$MOC" 2>/dev/null)"; NAY="$t $(sed -n 's/^ℹ pass //p' "$RA") $(sed -n 's/^ℹ skipped //p' "$RA")"
     [ -n "$M" ] && [ "$M" = "$NAY" ] || { KQ=1; echo "  số ca: main «${M:-chưa có mốc}» · nay «$NAY»"; }
   fi
   if [ $KQ -eq 0 ]; then K=ĐẠT; else K=HỎNG; LOI=1; tail -25 "$RA"; fi

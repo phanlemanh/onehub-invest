@@ -1,8 +1,10 @@
-pipeline/scripts/du-an-tren-tin-s03.test.mjs 22 0
-pipeline/scripts/hang-gia.test.mjs 8 0
-pipeline/scripts/phuong-khong-trai-du-an.test.mjs 11 0
-pipeline/scripts/phuong-tu-du-an.test.mjs 21 0
-pipeline/scripts/truong-du-an-tren-tin.test.mjs 7 0
-pipeline/scripts/danh-ba-s09.itest.mjs 8 0
-pipeline/scripts/danh-ba-vat-the.itest.mjs 17 0
-app/tests/hang-gia-doc.test.tsx 7 0
+# Do ở main 98ffa91bb trên M5, MSA báo ngày 04/12 qua tin phiên (chạy bằng tam-tep.sh của 4380b6135); N1 không giữ nhật ký gốc.
+# Cột: tệp, số ca xanh, số bỏ qua, số ca đỏ sẵn. Ca đỏ sẵn duy nhất: DBM-AC-5 (chuỗi tìm cũ đi từ fa182946c, sửa ở nhánh này).
+pipeline/scripts/du-an-tren-tin-s03.test.mjs 22 0 0
+pipeline/scripts/hang-gia.test.mjs 8 0 0
+pipeline/scripts/phuong-khong-trai-du-an.test.mjs 11 0 0
+pipeline/scripts/phuong-tu-du-an.test.mjs 21 0 0
+pipeline/scripts/truong-du-an-tren-tin.test.mjs 7 0 0
+pipeline/scripts/danh-ba-s09.itest.mjs 8 0 0
+pipeline/scripts/danh-ba-vat-the.itest.mjs 17 0 1
+app/tests/hang-gia-doc.test.tsx 7 0 0

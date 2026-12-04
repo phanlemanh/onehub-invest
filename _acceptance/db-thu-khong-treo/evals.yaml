@@ -43,5 +43,5 @@ evals:
     long_running: 60
     cmd: "bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi"
     paths: [pipeline/scripts/**, app/tests/hang-gia-doc.test.tsx, db/migrations/**, db/db-thu.sh, _acceptance/db-thu-khong-treo/probes/**]
-    expected: "Hai lượt: 8 dòng ĐẠT mỗi lượt, số ca xanh và bỏ qua từng tệp bằng moc-main.txt (lượt main trên cùng máy), thấy ít nhất một DB thử được tạo, và «ĐẠT không sót DB thử». Lượt cay-loi: mọi tệp mã 1, có lời «dựng lược đồ quá 1 ms»."
+    expected: "Hai lượt: 8 dòng ĐẠT mỗi lượt, số ca xanh và bỏ qua từng tệp bằng moc-main.txt (lượt main trên cùng máy); riêng DBM-AC-5 đỏ ở mốc phải thành xanh, thấy ít nhất một DB thử được tạo, và «ĐẠT không sót DB thử». Lượt cay-loi: mọi tệp mã 1, có lời «dựng lược đồ quá 1 ms»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

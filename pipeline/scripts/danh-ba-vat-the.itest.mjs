@@ -705,8 +705,8 @@ test("DBM-AC-5 bước đêm chỉ đúc mã mới của khu đã dựng (qua ph
   assert.deepEqual(await soatAC5(demQuaRbg), []);
   const lan = banChep("lan-khu", [["const khuSlugs = await khuDaDung(c);", "const khuSlugs = [\"q-khu-mot\", \"q-khu-hai\"];"]]);
   assert.ok((await soatAC5(demTrucTiep(lan))).includes("DBM-AC-5 đêm lan sang khu chưa dựng"), "DBM-AC-5 thước không bắt được đêm lan khu");
-  const thua = banChep("duc-thua", [["  const tk = await dung(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });",
-    "  const tk = await dung(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });\n  { const s = (await c.query(\"SELECT building_key FROM buildings LIMIT 1\")).rows[0]; if (s) await c.query(\"INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')\", [`stk_${'Z'.repeat(26)}`, s.building_key]); }"]]);
+  const thua = banChep("duc-thua", [["  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });",
+    "  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });\n  { const s = (await c.query(\"SELECT building_key FROM buildings LIMIT 1\")).rows[0]; if (s) await c.query(\"INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')\", [`stk_${'Z'.repeat(26)}`, s.building_key]); }"]]);
   assert.ok((await soatAC5(demTrucTiep(thua))).some((l) => l.startsWith("DBM-AC-5 tập khoá mới khác kỳ vọng")), "DBM-AC-5 thước không bắt được khoá thừa");
   const boCha = banChep("bo-cha-phan-khu", [["const khuSlugs = await khuDaDung(c);",
     "const khuSlugs = (await c.query(\"SELECT DISTINCT n.slug FROM buildings b JOIN asset_nodes n ON n.id = b.region_node_id WHERE n.node_type = 'project'\")).rows.map((r) => r.slug);"]]);
