@@ -91,8 +91,12 @@ test("MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, kho
   }
 
   // Đối chứng đỏ: bản sao 100 bỏ mục mở CHECK object_key (trả CHECK về khuôn 082) → 'node:<id>' bị từ chối.
-  const banPha = MIG.replace(/\|node:\[0-9\]\+\)\$'\)/g, () => ")$')"); // hàm: «$'» trong chuỗi thay thế là mẫu đặc biệt
+  // NOT VALID (hàng ms6-ac1-ung-vien): dữ liệu thật đã có bí danh 'node:<id>' do lệnh đúc ghi, CHECK kiểu 082 xét cả dòng cũ thì
+  // ALTER đỏ trước khi tới câu INSERT cần kiểm. NOT VALID bỏ qua dòng cũ, dòng mới vẫn bị xét.
+  const banPha = MIG.replace(/\|node:\[0-9\]\+\)\$'\)/g, () => ")$') NOT VALID"); // hàm: «$'» trong chuỗi thay thế là mẫu đặc biệt
   assert.notEqual(banPha, MIG, "MS6-AC-1: không phá được bản sao 100 (khuôn CHECK đổi?)");
+  const demBiDanh = () => so(c, "SELECT count(*) FROM registry_aliases");
+  const biDanhTruoc = await demBiDanh();
   await c.query("BEGIN");
   try {
     await c.query(banPha);
@@ -102,6 +106,8 @@ test("MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, kho
   } finally {
     await c.query("ROLLBACK");
   }
+  t.diagnostic(`registry_aliases trước/sau đối chứng: ${biDanhTruoc}/${await demBiDanh()}`);
+  assert.equal(await demBiDanh(), biDanhTruoc, "MS6-AC-1: đối chứng bản phá để lại dòng bí danh");
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
