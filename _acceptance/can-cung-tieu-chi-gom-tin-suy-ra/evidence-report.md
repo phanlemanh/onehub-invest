@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8c404f7df6d53ae6ac54213df8d2d5056866bd52
+verified_commit: 1752c743f1750630552906ca4075c80b55fb7151
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -218,3 +218,7 @@ none — mọi eval chạy một lần, xác định; không eval nào có pass_
 ## Iterations
 
 Round 5: E1–E9 đều đạt, sáu suite chạy thật và đạt, hai suite bị bỏ qua (agent, pipeline_that); không eval judgment nên không có panel judge và không mục nào cần human_override.
+
+### Re-pin lần 1 — 2026-12-04, do main đổi dq-labels.ts (1f8c6f381) sau chữ ký
+run_id: repin-20261204T110335Z-39887
+sha: 1752c743f1750630552906ca4075c80b55fb7151 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
