@@ -8220,8 +8220,7 @@
       "vung": [
         "pipeline/transform-chotot*",
         "pipeline/sql/2*",
-        "scripts/chotot-daily.sh",
-        "pipeline/sync-cloud.mjs"
+        "scripts/chotot-daily.sh"
       ]
     },
     {
