@@ -39,11 +39,11 @@ function moiTruong({ token = SENTINEL, quyen = 0o600 } = {}) {
 /** Bộ chạy giả: ghi sổ [lệnh, đối số], trả nhánh git theo cấu hình. */
 /** Bộ chạy giả: ghi sổ [lệnh, đối số], trả nhánh git theo cấu hình; launchctl giả giữ tập nhãn đã nạp (`nap`, dùng chung
  * được giữa các lượt): bootstrap thêm, bootout bớt (trừ khi `bootoutHong`), print trả 0 khi nhãn đang nạp. */
-function boChayGia({ nhanh = "main", nap = new Set(), bootoutHong = false } = {}) {
+function boChayGia({ nhanh = "main", nap = new Set(), bootoutHong = false, gitMa = 0 } = {}) {
   const so = [];
   const boChay = (cmd, args) => {
     so.push([cmd, args]);
-    if (cmd === "git") return { status: 0, stdout: `${nhanh}\n` };
+    if (cmd === "git") return gitMa ? { status: gitMa, stdout: "", stderr: "fatal: not a git repository" } : { status: 0, stdout: `${nhanh}\n` };
     if (cmd === "launchctl") {
       if (args[0] === "bootstrap") nap.add(cai.TEN);
       if (args[0] === "bootout") {
@@ -57,10 +57,19 @@ function boChayGia({ nhanh = "main", nap = new Set(), bootoutHong = false } = {}
   return { boChay, so, nap };
 }
 
+/** Chạy cai.chay với bộ ghi tiêm; `ngoai` gom mọi dòng in thẳng ra console (phải rỗng: mọi đầu ra đi qua `ghi`). */
 function chayCai(lenh, argv, mt, bc) {
   const dong = [];
-  const ma = cai.chay(lenh, argv, { ...mt, boChay: bc.boChay, ghi: (l) => dong.push(l) });
-  return { ma, dong };
+  const ngoai = [];
+  const goc = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+  for (const k of Object.keys(goc)) console[k] = (...a) => ngoai.push(a.join(" "));
+  let ma;
+  try {
+    ma = cai.chay(lenh, argv, { ...mt, boChay: bc.boChay, ghi: (l) => dong.push(l) });
+  } finally {
+    Object.assign(console, goc);
+  }
+  return { ma, dong, ngoai };
 }
 
 /** Đọc plist bằng bộ đọc THẬT của hệ (plutil → JSON), không tự viết bộ đọc khuôn. */
@@ -182,9 +191,12 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     const bc1 = boChayGia();
     chayCai("cai", [], mt, bc1);
     const b1 = bam(cai.duongPlist(mt.home));
-    const bc2 = boChayGia();
+    // Lượt hai chạy trên trạng thái lượt một để lại: job đang nạp (cùng tập nhãn của launchctl giả).
+    const bc2 = boChayGia({ nap: bc1.nap });
+    assert.ok(bc1.nap.has(cai.TEN), "lượt một phải để job nạp");
     const { ma } = chayCai("cai", [], mt, bc2);
     assert.equal(ma, 0);
+    assert.ok(bc2.nap.has(cai.TEN), "lượt hai phải để job nạp");
     assert.equal(bam(cai.duongPlist(mt.home)), b1);
     assert.deepEqual(bc2.so, bc1.so);
   });
@@ -195,8 +207,9 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     const bamToken = bam(cai.duongToken(mt.home));
     const bamLog = bam(cai.duongLog(mt.root));
     const bc = boChayGia();
-    const { ma, dong } = chayCai("go", [], mt, bc);
+    const { ma, dong, ngoai } = chayCai("go", [], mt, bc);
     assert.equal(ma, 0);
+    assert.deepEqual(ngoai, [], "go in thẳng ra console ngoài bộ ghi");
     assert.deepEqual(bc.so, [
       ["launchctl", ["bootout", `gui/${mt.uid}`, cai.duongPlist(mt.home)]],
       ["launchctl", ["print", `gui/${mt.uid}/${cai.TEN}`]],
@@ -242,6 +255,8 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     ["nhánh chứa chữ main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/main-x" }) }), "nhánh"],
     ["nhánh tận cùng bằng main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "zcode/zv-main" }) }), "nhánh"],
     ["nhánh bắt đầu bằng main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "main-cu" }) }), "nhánh"],
+    ["HEAD tách rời", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "HEAD" }) }), "nhánh"],
+    ["git lỗi", () => ({ mt: moiTruong(), bc: boChayGia({ gitMa: 128 }) }), "nhánh"],
     ["token vắng", () => ({ mt: moiTruong({ token: null }), bc: boChayGia() }), "token vắng"],
     ["quyền token", () => ({ mt: moiTruong({ quyen: 0o644 }), bc: boChayGia() }), "quyền token"],
     ["quyền token 0400", () => ({ mt: moiTruong({ quyen: 0o400 }), bc: boChayGia() }), "quyền token"],
@@ -358,6 +373,19 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.match(log2.join("\n"), /đọc tệp token lỗi EISDIR/);
     assert.equal(log2.length, 1, `EISDIR: đúng một dòng log — ${log2.join(" | ")}`);
     assert.ok(!log2.join("\n").includes(SENTINEL), "sentinel lọt vào log ca EISDIR");
+    // Không chạy được tiến trình con (node vắng): một dòng lỗi + dòng lượt xong, mã 1, không lộ token.
+    const log3 = [];
+    const ma3 = await chayBoc({
+      tepToken: tep,
+      conPath: path.join(root, "scripts/canh-bao-day.mjs"),
+      argv: [],
+      env: { CON_RA: path.join(home, "ra3.json") },
+      ghiLog: (l) => log3.push(l),
+      node: path.join(home, "khong-co-node"),
+    });
+    assert.equal(ma3, 1);
+    assert.match(log3.join("\n"), /không chạy được bộ đẩy: ENOENT/);
+    assert.ok(!log3.join("\n").includes(SENTINEL), "sentinel lọt vào log ca không chạy được con");
   });
 
   test("VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca", () => {

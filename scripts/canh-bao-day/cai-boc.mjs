@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 export const MA_TOKEN = 5;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-export async function chayBoc({ tepToken, conPath, argv = [], env = process.env, ghiLog = (l) => console.error(l), stat = statSync, uid = process.getuid() }) {
+export async function chayBoc({ tepToken, conPath, argv = [], env = process.env, ghiLog = (l) => console.error(l), stat = statSync, uid = process.getuid(), node = process.execPath }) {
   const log = (l) => ghiLog(`${new Date().toISOString()} canh-bao-boc: ${l}`);
   if (!tepToken) {
     log("thiếu CANH_BAO_TOKEN_TEP — cài bằng scripts/canh-bao-day/cai.mjs");
@@ -43,7 +43,7 @@ export async function chayBoc({ tepToken, conPath, argv = [], env = process.env,
     return MA_TOKEN;
   }
   const ma = await new Promise((resolve) => {
-    const con = spawn(process.execPath, [conPath, ...argv], { env: { ...env, GH_TOKEN: token }, stdio: "inherit" });
+    const con = spawn(node, [conPath, ...argv], { env: { ...env, GH_TOKEN: token }, stdio: "inherit" });
     con.on("error", (e) => {
       log(`không chạy được bộ đẩy: ${e.code ?? e.message}`);
       resolve(1);
