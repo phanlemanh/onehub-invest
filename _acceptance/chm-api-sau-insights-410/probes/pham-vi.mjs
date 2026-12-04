@@ -16,7 +16,12 @@ for (const r of ["origin/main", "main"]) {
 if (!base) { console.log("pham-vi: không tìm được gốc nhánh"); process.exit(2); }
 const doi = execFileSync("git", ["-C", ROOT, "diff", "--name-only", base, "HEAD"], { encoding: "utf8" }).split("\n").filter(Boolean);
 const loi = ngoai(doi);
+// config.yaml: chỉ được thêm đúng dòng ht44_pham_vi (AC-3), không đổi dòng nào khác của tệp.
+export const dongConfigLa = (diff) => diff.split("\n").filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l) && !/^\+\s+ht44_pham_vi:/.test(l))
+  .map((l) => `HT44 NGOÀI PHẠM VI: _acceptance/config.yaml dòng «${l.slice(0, 80)}»`);
+if (doi.includes("_acceptance/config.yaml")) loi.push(...dongConfigLa(execFileSync("git", ["-C", ROOT, "diff", "-U0", base, "HEAD", "--", "_acceptance/config.yaml"], { encoding: "utf8" })));
+if (dongConfigLa("+    chm_api: \"true\"").length !== 1) loi.push("HT44 thước config.yaml không đỏ khi cấy dòng lạ");
 const do_ = ngoai([...doi, "_acceptance/chuyen-huong-ma-thi-truong/contract.md"]);
 if (!do_.includes("HT44 NGOÀI PHẠM VI: _acceptance/chuyen-huong-ma-thi-truong/contract.md")) loi.push("HT44 thước phạm vi không đỏ khi cấy");
 if (loi.length) { for (const l of loi) console.log(l); process.exit(1); }
-console.log(`pham-vi: ${doi.length} tệp đổi, đều trong ranh giới (gốc ${base.slice(0, 9)}); chiều đỏ cấy tệp hồ sơ đã ký → đỏ`);
+console.log(`pham-vi: ${doi.length} tệp đổi, đều trong ranh giới (gốc ${base.slice(0, 9)}); chiều đỏ cấy tệp hồ sơ đã ký → đỏ; config.yaml chỉ thêm dòng ht44_pham_vi (cấy dòng lạ → đỏ)`);

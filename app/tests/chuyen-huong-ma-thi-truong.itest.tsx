@@ -582,14 +582,27 @@ if (PHAN === "api") {
     s.replace(/await giaiMaKhuVuc\(c\.req\.param\("id"\)\)/g, 'await giaiMaKhuVuc(c.req.param("id")).then(() => c.req.param("id"))')
       .replace(/await giaiMaKhuVuc\((raw\w+)\)/g, "await giaiMaKhuVuc($1).then(() => $1)")
 
+  const O_INSIGHTS = O_API.find((o) => o.go)!
+  // Phép đo một ô với mã ngắn: vòng 9 ô và chiều đỏ HT44 gọi CHUNG hàm này, để chiều đỏ chạy đúng phép đo thật của ô.
+  const doO = async (app: Hono, o: (typeof O_API)[number], ma: string) => {
+    const kM = await goi(app, o.url(ma))
+    assert.equal(kM.status, o.go ? 410 : 200, `${o.ten} mã ${ma}: HTTP ${kM.status} ${kM.json.slice(0, 120)}`)
+    if (!o.go) assert.ok(coDuLieu(kM.body) >= 1, `${o.ten} mã ${ma} phải có dữ liệu (${coDuLieu(kM.body)})`)
+    return kM
+  }
+  const goc410 = 'c.json({ error: { code: "GONE", message: THONG_DIEP_INSIGHTS_GO } }, 410)'
+  /** Bản chép route markets có insights trả 200 (đột biến chiều đỏ HT44). */
+  const markets200 = async () => {
+    assert.ok(docTep(R.markets.tep).includes(goc410), "HT44: không thấy câu 410 của insights để đột biến")
+    return appTu(chep(R.markets.tep, "insights-200", docTep(R.markets.tep).replace(goc410, 'c.json({ data: { id: c.req.param("id") } }, 200)')), R.markets.ten, R.markets.goc)
+  }
+
   test(`CHM-AC-${TT === "sau" ? 7 : 8} data-api — ma trận 9 ô (${TT})`, async () => {
     let soO = 0
     const dotBien: Partial<Record<keyof typeof R, Hono>> = {}
     for (const o of O_API) {
       const app = await appTu(abs(R[o.r].tep), R[o.r].ten, R[o.r].goc)
-      const kM = await goi(app, o.url(M))
-      assert.equal(kM.status, o.go ? 410 : 200, `${o.ten} mã ${M}: HTTP ${kM.status} ${kM.json.slice(0, 120)}`)
-      if (!o.go) assert.ok(coDuLieu(kM.body) >= 1, `${o.ten} mã ${M} phải có dữ liệu (${coDuLieu(kM.body)})`)
+      const kM = await doO(app, o, M)
       const kD = await goi(app, o.url(DAI))
       assert.equal(kD.status, kM.status, `${o.ten} mã dài khác mã ngắn (HTTP)`)
       assert.equal(kD.json, kM.json, `${o.ten} mã dài khác mã ngắn`)
@@ -603,12 +616,8 @@ if (PHAN === "api") {
       }
     }
     assert.equal(soO, 9, "số ô đã assert phải = 9")
-    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → ô insights phải đỏ (thước không xanh mù với đường đã gỡ).
-    const goc410 = 'c.json({ error: { code: "GONE", message: THONG_DIEP_INSIGHTS_GO } }, 410)'
-    assert.ok(docTep(R.markets.tep).includes(goc410), "HT44: không thấy câu 410 của insights để đột biến")
-    const m200 = await appTu(chep(R.markets.tep, "insights-200", docTep(R.markets.tep).replace(goc410, 'c.json({ data: { id: c.req.param("id") } }, 200)')), R.markets.ten, R.markets.goc)
-    const k200 = await goi(m200, `/v1/markets/${M}/insights`)
-    assert.throws(() => assert.equal(k200.status, 410, `/v1/markets/:id/insights mã ${M}: HTTP ${k200.status}`), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
+    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → CHÍNH phép đo ô (doO) phải đỏ.
+    await assert.rejects(doO(await markets200(), O_INSIGHTS, M), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
     console.log(`     HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ`)
     const markets = await appTu(abs(R.markets.tep), R.markets.ten, R.markets.goc)
     const chiTiet = await goi(markets, `/v1/markets/${DAI}`)
@@ -635,6 +644,12 @@ if (PHAN === "api") {
     const luonCua: Partial<Record<keyof typeof R, Hono>> = {}
     const dem = async (app: Hono, url: string) => { demApi = 0; await goi(app, url); return demApi }
     const KD = "vn-tinh-khong-co"
+    // Ô đã gỡ với mã không đích: 410 và 0 truy vấn; vòng 9 ô và chiều đỏ HT44 gọi chung.
+    const doOGo = async (app: Hono, o: (typeof O_API)[number], ma: string) => {
+      const kK = await goi(app, o.url(ma))
+      assert.equal(kK.status, 410, `${o.ten} mã ${ma}: HTTP ${kK.status}`)
+      assert.equal(await dem(app, o.url(ma)), 0, `${o.ten}: đường đã gỡ không được truy vấn`)
+    }
     let soO = 0
     // Ma trận 9 ô: mã không đích trùng từng byte với route của gốc hàng; mã thường không tra thêm.
     for (const o of O_API) {
@@ -643,9 +658,7 @@ if (PHAN === "api") {
       // HT44: insights đã gỡ (410, không truy vấn) nên không so với gốc hàng (gốc còn trả 200) và không vào ca đếm/luôn-tra;
       // đo đúng hợp đồng hôm nay: mã không đích → 410, 0 truy vấn.
       if (o.go) {
-        const kK = await goi(app, o.url(KD))
-        assert.equal(kK.status, 410, `${o.ten} mã không đích: HTTP ${kK.status}`)
-        assert.equal(await dem(app, o.url(KD)), 0, `${o.ten}: đường đã gỡ không được truy vấn`)
+        await doOGo(app, o, KD)
         soO++
         continue
       }
@@ -662,12 +675,8 @@ if (PHAN === "api") {
       soO++
     }
     assert.equal(soO, 9, "số ô đã assert phải = 9")
-    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → ô insights phải đỏ (thước không xanh mù với đường đã gỡ).
-    const goc410 = 'c.json({ error: { code: "GONE", message: THONG_DIEP_INSIGHTS_GO } }, 410)'
-    assert.ok(docTep(R.markets.tep).includes(goc410), "HT44: không thấy câu 410 của insights để đột biến")
-    const m200 = await appTu(chep(R.markets.tep, "insights-200", docTep(R.markets.tep).replace(goc410, 'c.json({ data: { id: c.req.param("id") } }, 200)')), R.markets.ten, R.markets.goc)
-    const k200 = await goi(m200, `/v1/markets/${M}/insights`)
-    assert.throws(() => assert.equal(k200.status, 410, `/v1/markets/:id/insights mã ${M}: HTTP ${k200.status}`), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
+    // HT44 chiều đỏ: bản chép route markets trả 200 ở insights → CHÍNH phép đo ô mã không đích (doOGo) phải đỏ.
+    await assert.rejects(doOGo(await markets200(), O_INSIGHTS, KD), /\/v1\/markets\/:id\/insights mã .*HTTP 200/)
     console.log(`     HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ`)
     console.log(`ok   ${TT}: 404 nêu nguyên mã, listings rỗng; 9/9 ô mã không đích trùng gốc, vn-hanoi đếm = mốc gốc; luôn-tra bị bắt`)
   })

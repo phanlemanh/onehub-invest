@@ -52,11 +52,15 @@ const MA_GHIM = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.u
 /** Đối chiếu danh sách ghim với DB: đủ 32 mã khác nhau, mỗi mã dài đổi được theo luật 064 và mã ngắn đích có thật. Lệch → dừng. */
 async function kiemGhim(db) {
   if (MA_GHIM.length !== 32 || new Set(MA_GHIM).size !== 32) dung(`danh sách ghim có ${new Set(MA_GHIM).size} mã khác nhau, chờ 32`);
-  const rows = await query(db, `SELECT x, regexp_replace(x, $1, 'vn-') AS y,
-      EXISTS (SELECT 1 FROM areas a WHERE a.region_type = 'market' AND a.id = regexp_replace(x, $1, 'vn-')) AS co
-    FROM unnest($2::text[]) AS t(x) ORDER BY x`, [luat064(), MA_GHIM]);
-  const lech = rows.filter((r) => r.y === r.x || !r.co).map((r) => r.x);
-  if (lech.length) dung(`danh sách ghim lệch DB ${db}: ${lech.join(", ")} không có mã ngắn tương ứng`);
+  // Đối chiếu theo cả hai dạng mã (DB nguồn có thể còn mã dài hay đã áp 064); tiền tố phải khớp tên («Tỉnh …» ↔ vn-tinh-).
+  const rows = await query(db, `SELECT x, regexp_replace(x, $1, 'vn-') AS y, a.name AS ten
+    FROM unnest($2::text[]) AS t(x)
+    LEFT JOIN areas a ON a.region_type = 'market' AND a.id IN (x, regexp_replace(x, $1, 'vn-'))
+    ORDER BY x`, [luat064(), MA_GHIM]);
+  const khop = (r) => r.ten && r.y !== r.x && (r.x.startsWith("vn-tinh-") ? /^Tỉnh /.test(r.ten) : /^Thành phố /.test(r.ten));
+  const lech = rows.filter((r) => !khop(r)).map((r) => `${r.x} (${r.ten ?? "không có thị trường"})`);
+  if (lech.length) dung(`danh sách ghim lệch DB ${db}: ${lech.join(", ")} — mã ngắn không có hay tiền tố không khớp tên`);
+  if (new Set(rows.map((r) => r.y)).size !== 32 || rows.length !== 32) dung(`danh sách ghim: ${new Set(rows.map((r) => r.y)).size} mã ngắn khác nhau trên ${rows.length} dòng, chờ 32/32`);
   return rows.map((r) => r.x);
 }
 
@@ -74,21 +78,25 @@ async function maDai() {
 async function dungTruoc064() {
   const pat = luat064();
   const n = (await query(GOC, "SELECT count(*)::int n FROM areas WHERE region_type = 'market' AND id ~ $1", [pat]))[0].n;
-  if (n === 32) return;
-  if (n !== 0) dung(`bản gốc có ${n} mã dài, chờ 32 hoặc 0`);
+  if (n !== 32 && n !== 0) dung(`bản gốc có ${n} mã dài, chờ 32 hoặc 0`);
   const dai = await kiemGhim(GOC);
+  if (n === 32) return demSau(dai, pat, "bản gốc dùng lại đã ở trước 064");
   const c = new pg.Client({ connectionString: URL_DB(GOC) });
   await c.connect();
   const go = [];
   try {
     await c.query("BEGIN");
     await c.query("CREATE TEMP TABLE _cap ON COMMIT DROP AS SELECT x AS ma_dai, regexp_replace(x, $1, 'vn-') AS ma_ngan FROM unnest($2::text[]) AS t(x)", [pat, dai]);
-    const fks = (await c.query(`SELECT c.conrelid::regclass::text AS bang, a.attname AS cot FROM pg_constraint c
+    const fks = (await c.query(`SELECT c.conrelid::regclass::text AS bang, a.attname AS cot, a.attnotnull AS bat_buoc FROM pg_constraint c
       JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
       WHERE c.contype = 'f' AND c.confrelid = 'areas'::regclass ORDER BY 1, 2`)).rows;
     for (const fk of fks) {
-      const r = await c.query(`UPDATE ${fk.bang} SET ${pg.escapeIdentifier(fk.cot)} = NULL WHERE ${pg.escapeIdentifier(fk.cot)} IN (SELECT ma_ngan FROM _cap)`);
-      if (r.rowCount) go.push(`${fk.bang}.${fk.cot} ${r.rowCount}`);
+      // Cột NOT NULL (vd số liệu cấp thị trường tính sau 064) thì xoá dòng: bản gốc chỉ dùng một lần.
+      const cot = pg.escapeIdentifier(fk.cot);
+      const r = await c.query(fk.bat_buoc
+        ? `DELETE FROM ${fk.bang} WHERE ${cot} IN (SELECT ma_ngan FROM _cap)`
+        : `UPDATE ${fk.bang} SET ${cot} = NULL WHERE ${cot} IN (SELECT ma_ngan FROM _cap)`);
+      if (r.rowCount) go.push(`${fk.bang}.${fk.cot} ${r.rowCount}${fk.bat_buoc ? " (xoá)" : ""}`);
     }
     for (const [bang, cot] of [["area_sources", "area_id"], ["area_breakdowns", "area_id"], ["data_level_snapshot", "market_id"]]) {
       if ((await c.query("SELECT to_regclass($1) AS t", [bang])).rows[0].t)
@@ -104,10 +112,21 @@ async function dungTruoc064() {
     }
     await c.query("COMMIT");
   } catch (e) { await c.query("ROLLBACK").catch(() => {}); dung(`dựng lại trước 064 lỗi: ${e.message}`); } finally { await c.end(); }
+  demSau(dai, pat, `dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: ${go.join(", ") || "không có"}`);
+}
+
+/** Bước đếm sau: đúng 32 mã dài của danh sách, 0 mã ngắn tương ứng, 0 dòng theo khoá ngoại trỏ tới 32 mã dài (rào 2 của 064). */
+async function demSau(dai, pat, dong) {
   const sau = (await query(GOC, `SELECT (SELECT count(*)::int FROM areas WHERE region_type = 'market' AND id = ANY ($1)) AS dai,
       (SELECT count(*)::int FROM areas WHERE id = ANY (SELECT regexp_replace(x, $2, 'vn-') FROM unnest($1::text[]) x)) AS ngan`, [dai, pat]))[0];
-  if (sau.dai !== 32 || sau.ngan !== 0) dung(`dựng lại trước 064: ${sau.dai} mã dài, ${sau.ngan} mã ngắn còn sót — chờ 32 và 0`);
-  console.log(`dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: ${go.join(", ") || "không có"}`);
+  const fks = await query(GOC, `SELECT c.conrelid::regclass::text AS bang, a.attname AS cot FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey) WHERE c.contype = 'f' AND c.confrelid = 'areas'::regclass`);
+  let con = 0;
+  for (const fk of fks) {
+    con += (await query(GOC, `SELECT count(*)::int n FROM ${fk.bang} WHERE ${pg.escapeIdentifier(fk.cot)} = ANY ($1)`, [dai]))[0].n;
+  }
+  if (sau.dai !== 32 || sau.ngan !== 0 || con !== 0) dung(`bản gốc trước 064: ${sau.dai} mã dài, ${sau.ngan} mã ngắn, ${con} dòng con trỏ mã dài — chờ 32, 0, 0`);
+  console.log(dong);
 }
 
 /** Commit đưa chuyển hướng vào. Mốc phải đứng trước nó, không thì ca «mã dài tra thêm» so bản đã có chuyển hướng với chính nó. */
