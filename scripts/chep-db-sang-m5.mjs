@@ -26,8 +26,16 @@ export const NHAN_SH = path.join(REPO, "scripts", "chep-db-sang-m5-nhan.sh");
 export const GOC_TAM = path.join(REPO, "state", "chep-db-sang-m5");
 export const SO = path.join(GOC_TAM, "so.jsonl");
 // Thư mục nhà theo passwd (không theo $HOME): cấu hình riêng máy không bị đổi bằng biến môi trường.
-export const NHA = os.userInfo().homedir;
-export const CAU_HINH = path.join(NHA, ".config", "onehub", "hai-may.env");
+// Tính lúc dùng, không lúc nạp (HT58): container của ci-test-local chạy bằng uid không có dòng passwd, os.userInfo() ném
+// ENOENT — tính lúc nạp thì mọi tệp nạp mô-đun này sập. Đường chạy thật thiếu passwd thì ném lỗi có tên, không rơi về $HOME.
+export function nhaTheoPasswd({ userInfo = os.userInfo } = {}) {
+  try {
+    return userInfo().homedir;
+  } catch (e) {
+    throw new Error(`chep-db-sang-m5: không đọc được thư mục nhà theo passwd (${e?.code ?? e?.message ?? e}) — không rơi về $HOME`);
+  }
+}
+export const cauHinhMacDinh = (nha = nhaTheoPasswd()) => path.join(nha, ".config", "onehub", "hai-may.env");
 export const NGUON_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 export const DX = ["docker", "exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db"];
 export const TEN_TEP = ["oneinvest.dump", "ke.json"];
@@ -36,14 +44,16 @@ const IPV4_RE = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 export const KHOA_CAN = ["VAI", "M5_DIA_CHI", "M5_NGUOI_DUNG", "KHOA_DAY", "CAU_GIAO_DIEN"];
 
 /** Đọc hai-may.env (KEY=VALUE, bỏ chú thích, `$HOME`/`~` → thư mục nhà). Không thực thi tệp. Trả cfg ({} khi không có tệp). */
-export function docCauHinh(tep = CAU_HINH, { nha = NHA } = {}) {
+export function docCauHinh(tep = cauHinhMacDinh(), { nha } = {}) {
   const cfg = {};
   if (!existsSync(tep)) return cfg;
+  // Nhà chỉ tính khi một giá trị cần mở `~`/`$HOME`; gọi viên chỉ định `nha` thì không đụng passwd.
+  const moNha = () => (nha ??= nhaTheoPasswd());
   for (const dong of readFileSync(tep, "utf8").split("\n")) {
     const m = /^\s*([A-Z0-9_]+)=(.*)$/.exec(dong);
     if (!m) continue;
     let v = m[2].trim().replace(/^["']|["']$/g, "");
-    v = v.replace(/^\$\{?HOME\}?(?=\/|$)/, nha).replace(/^~(?=\/|$)/, nha);
+    v = v.replace(/^\$\{?HOME\}?(?=\/|$)/, moNha).replace(/^~(?=\/|$)/, moNha);
     cfg[m[1]] = v;
   }
   return cfg;

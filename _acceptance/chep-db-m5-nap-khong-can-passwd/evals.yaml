@@ -1,0 +1,38 @@
+schema_version: 1
+feature_slug: chep-db-m5-nap-khong-can-passwd
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ht58_test
+    expected: "exit 0; ca HT58-AC-1 thay os.userInfo bằng hàm ném ENOENT rồi nạp bản mới của hai mô-đun (import kèm query), không ném. Chiều đỏ: ca HT58-AC-1-do dựng bản sao tạm của chep-db-sang-m5.mjs có lại dòng `export const NHA = os.userInfo().homedir;`, nạp bản sao dưới cùng giả lập → ném ENOENT (ca khẳng định có ném)"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nap.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ht58_test
+    expected: "exit 0; ca HT58-AC-2: userInfo ném, HOME = thư mục tạm có hai-may.env → docCauHinh() ném lỗi khớp /thư mục nhà theo passwd/ và nêu «không rơi về $HOME»; đối chứng dương HT58-AC-2-duong: userInfo trả nhà A (có tệp VAI=a), HOME = B (có tệp VAI=b) → docCauHinh() trả VAI=a"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nap.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht58_test
+    expected: "exit 0; ca HT58-AC-3 chạy tiến trình con `node --import <tệp tạm giả lập thiếu passwd> --test scripts/chep-db-sang-m5.test.mjs`, đọc TAP: pass 11, fail 0. Đối chứng: tệp giả lập thật sự làm os.userInfo ném (tiến trình con in dấu kiểm trước khi chạy test)"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5.test.mjs, scripts/chep-db-sang-m5-nap.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht58_ranh_gioi
+    expected: "exit 0; git diff --name-only merge-base(origin/main)..HEAD chỉ gồm scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nap.test.mjs, _acceptance/**, PRODUCT-MAP.md, LO-TRINH.html; tệp lạ → in tên và thoát 1"
+    paths: [scripts/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ht58_soat_m5
+    status: not-run
+    expected: "Ngoài lượt chấm: soat-m5 ket-qua <sha> cho job_scripts.xanh = true, fail = 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
