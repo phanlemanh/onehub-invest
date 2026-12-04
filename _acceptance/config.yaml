@@ -277,6 +277,7 @@ executors:
     job_exit: "node --test scripts/job-exit.test.mjs"
     dong_chay: "cd app && node --import tsx --test tests/ops-dong-chay.test.tsx tests/data-level.test.tsx"
     dong_chay_cloud: "cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx"   # DF1 dong-chay-len-cloud — bảng tính sẵn, khối dataFlow, trang trên cloud (lược đồ tạm)
+    do600: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_do600 --chay node --test --test-concurrency=1 scripts/do-duoi-600.test.mjs"   # do-duoi-600 — ba phần thời gian + chụp DB của bước 600, chạy trên DB thử
     dong_chay_so_cu: "cd app && node --import tsx --test tests/dong-chay-so-cu.test.tsx"   # dong-chay-so-cu-may-thu — số tính sẵn quá 45′ ở máy thu báo số cũ
     luong7: "cd app && node --import tsx --test tests/luong-7-ngay-dung-so.test.tsx"
     gop_trung: "cd pipeline && node --test scripts/gop-trung-s03.test.mjs scripts/gop-trung-s03.itest.mjs"   # s03-gop-trung-dung — .test thuần (CI), .itest cần DB local :5433 (BEGIN…ROLLBACK)
@@ -492,6 +493,7 @@ executors:
     gt8_nhanh: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_nhanh --chay-trong node --test scripts/nhanh-ro-quang-cao.itest.mjs"   # ro-quang-cao-ngoai-so-tin E6
     gt8_app: "cd app && node --import tsx --test tests/data-flow-ro-quang-cao.test.tsx"   # ro-quang-cao-ngoai-so-tin E7
   script:
+    do600_pha: "bash _acceptance/do-duoi-600/probes/pha-thu.sh"   # do-duoi-600 E8 — chiều đỏ: bản sao bỏ dòng DO 600 thì DD-AC-1 đỏ
     dapi_tvt_so_that: "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu TSX_TSCONFIG_PATH=data-api/tsconfig.json node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts"   # data-api-truong-vi-tri E6 — đếm API = SQL trên DB máy thu, chỉ đọc
     dapi_tvt_pham_vi: "node _acceptance/data-api-truong-vi-tri/probes/pham-vi.mjs"   # data-api-truong-vi-tri E8 — phạm vi tệp đổi
     sll_db: "bash db/db-thu.sh oneinvest_suite_sll --chay node --test --test-concurrency=1 pipeline/tests/sao-luu-lui.itest.mjs"   # sao-luu-lui-gan-toa AC-3 — lệnh thật trên DB lượt

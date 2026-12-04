@@ -1,0 +1,59 @@
+schema_version: 1
+feature_slug: do-duoi-600
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-1 chạy refresh-data-flow.mjs thật (tiến trình con) trên DB thử của db-thu: stdout có đúng một dòng khớp khuôn `^DO 600 nhanh_bai … chup [01]$`; ba phần ≥ 0; |tong − giây dòng «xong trong»| ≤ 0,5 s; than_sql > 0; dòng DO 600 nhanh_bai là dòng cuối của stdout+stderr gộp. Ca DD-AC-1b (đối chứng dương phần Node): lượt DO_600_TRE_NAP_MS=2000 so lượt không cấy trên cùng DB thử → nhanh_bai tăng ≥ 2 s, than_sql và con_lai lệch ≤ 0,5 s; đỏ thì nêu «giờ nạp không rơi vào nhanh_bai». Chiều đỏ của dòng DO ở E8."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/lib/nhanh-bai-s03.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-2a: client giả ghi mọi lời gọi query; chayLamTuoi qua bộ bọc đo và không qua bộ bọc cho hai dãy lời gọi giống hệt (văn bản, tham số, thứ tự) và cùng giá trị trả về; bộ bọc chọn đúng lời gọi dài nhất làm than_sql; trên cây đã gộp main (có #661), dãy lời gọi thật của chayLamTuoi có đúng một lời gọi dài trên 2.000 ký tự và nó chứa cả hai dấu nhận rút lúc chạy từ pipeline/sql/600_data_flow.sql (câu khoá s03-moc-ngay và câu cuối không rỗng của tệp); client giả tách thân làm hai lời gọi thì ca đỏ nêu «thân 600 không nằm trọn một lời gọi». Đối chứng đỏ trong cùng ca: bộ bọc giả cố ý đổi tham số một lời gọi thì phép so đỏ nêu «dãy lời gọi lệch ở lời gọi <n>». Ca DD-AC-2b trên DB thử: facts của data_flow_snapshot sau lượt có đo bằng sau lượt DO_600_TAT=1 (bỏ computed_at)."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-3a: DO_600_URL_PHU trỏ cổng chết (127.0.0.1:1) → bước thoát 0, có dòng «xong trong», đúng một dòng `DO 600 loi-do`; ca DD-AC-3b: thân SQL lỗi thật (tệp SQL tạm có câu sai cú pháp) → mã thoát 1 như trước và dòng `DO 600 nhanh_bai` vẫn in; ca DD-AC-3c: câu lấy mẫu ném lỗi (DO_600_CAU_MAU sai cú pháp) → thoát 0, một dòng loi-do; ca DD-AC-3d: giữa lượt (thân SQL bị giữ bằng khoá s03-moc-ngay) test gọi pg_terminate_backend mọi phiên application_name 'do-600' → thoát 0, có «xong trong», đúng một dòng loi-do."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; hai ca DD-AC-4a (phiên giữ khoá ở active: câu lấy khoá kèm pg_sleep(8)) và DD-AC-4b (phiên giữ khoá ở idle in transaction: BEGIN, lấy khoá, chờ 8 s phía Node rồi COMMIT), cùng DB thử; DO_600_NGUONG_GIAY=3, DO_600_NHIP_MS=500 → mỗi ca: dòng DO 600 có chup 1, mau_khoa ≥ 1; có dòng `DO 600 CHUP` mang pid phiên giữ khoá; số dòng CHUP ≤ 30; câu của phiên giữ khoá mở đầu bằng hằng chữ /* hang-so-600 */ và dòng CHUP của pid đó chứa nguyên 'hang-so-600' (ghim: in nguyên 80 ký tự đầu văn bản câu). Đối chứng dương trong cùng tệp là DD-AC-5 (không giữ khoá → chup 0, mau_khoa 0)."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-5: không ai giữ khoá, ngưỡng mặc định → chup 0, mau_khoa 0, không dòng CHUP; tiến trình thoát ≤ 2 s sau dòng «xong trong» (đo bằng mốc giờ của test); sau khi thoát, pg_stat_activity của DB thử không còn phiên mang application_name 'do-600'."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-6: 3 lượt có đo, 3 lượt DO_600_TAT=1 trên DB thử, xen kẽ; trung vị tong có đo ≤ trung vị không đo + max(1 s, 5 %); ca in sáu số đo."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.do600
+    expected: "exit 0; ca DD-AC-7: ghép đầu ra thật của DD-AC-1 (chup 0) và DD-AC-4a (chup 1, có dòng CHUP), mỗi lượt nối một dòng `JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây <n> nhanh 0` (đúng khuôn job_step_ghi của scripts/lib/job-step.sh, rút bằng chạy job_step_ghi thật qua bash) thành log mẫu; test rút hai dòng lệnh từ khối ```bash của mục «## Đường đo» trong contract.md và chạy chúng với LOG trỏ log mẫu: dòng 1 in 2; dòng 2 in đúng 2 dòng bảng, cột đầu bằng giây của JOB STEP tương ứng, bốn cột sau bằng nhanh_bai, than_sql, con_lai, mau_khoa của dòng DO cùng lượt. Đối chứng đỏ: log mẫu bỏ dòng JOB STEP của lượt chup 1 thì dòng 1 in 1."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs, _acceptance/do-duoi-600/contract.md]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.do600_pha
+    expected: "exit 0; probe dựng bản sao refresh-data-flow.mjs trong thư mục tạm (lib và node_modules nối symlink), xoá lệnh in dòng DO 600, chạy riêng ca DD-AC-1 với DO_600_SCRIPT trỏ bản sao → ca đỏ và đầu ra chứa đúng thông điệp ghim «thiếu dòng DO 600»; rồi chạy lại với bản thật → xanh. Probe exit 0 chỉ khi cả hai chiều đúng."
+    paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs, _acceptance/do-duoi-600/probes/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

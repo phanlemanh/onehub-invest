@@ -1,0 +1,26 @@
+{
+"feature_plain": "Mỗi lượt bước 600 trên máy thu ghi thêm một dòng tách thời gian thành ba phần, và khi chạy quá 120 giây thì chụp lại DB đang làm gì, để biết vì sao có lượt chạy 5–12 phút.",
+"will_do": [
+{"id":"AC-1","p":"Sẽ in đúng một dòng «DO 600» mỗi lượt: giây nạp bài S03, giây thân SQL, giây còn lại, cộng khớp tổng."},
+{"id":"AC-2","p":"Sẽ giữ nguyên kết quả và thứ tự bước: cùng các lời gọi DB, cùng số trên trang luồng dữ liệu."},
+{"id":"AC-3","p":"Sẽ nuốt lỗi của bộ đo: bước vẫn xanh, chỉ thêm một dòng «loi-do»; lỗi SQL thật vẫn đỏ như trước."},
+{"id":"AC-4","p":"Sẽ chụp danh sách phiên DB đang chạy khi lượt vượt ngưỡng, thấy được ai đang giữ khoá, không lộ giá trị tham số."},
+{"id":"AC-5","p":"Sẽ không chụp gì ở lượt thường, thoát ngay và không để lại kết nối thừa."},
+{"id":"AC-7","p":"Sẽ ghép được dòng đo với dòng sổ bước bằng một lệnh grep trên log máy thu."}
+],
+"wont_do": [
+{"id":"AC-6","p":"Sẽ KHÔNG làm bước chậm thêm quá 1 giây hoặc 5 %."},
+{"id":"OOS-1","p":"Chưa sửa nguyên nhân (đưa xếp nhánh bài vào SQL, hay giảm tải lượt chấm) — chờ 3–5 ngày số đo."},
+{"id":"OOS-2","p":"Không bật ghi chờ khoá hay đổi cấu hình DB máy thu."},
+{"id":"OOS-3","p":"Không sửa script cloud-sync, sổ bước dùng chung, hay thân bước mà PR #661 đang sửa."},
+{"id":"OOS-4","p":"Không làm lệnh tổng hợp nhiều ngày; đọc bằng grep là đủ."}
+],
+"coverage_plain": [
+{"i":0,"p":"Lượt ngắn, vừa và dài đều có dòng đo; chỉ lượt dài mới chụp (AC-1, AC-4, AC-5)."},
+{"i":1,"p":"Bước xanh, SQL lỗi và bộ đo lỗi đều giữ đúng mã thoát cũ (AC-1, AC-3)."},
+{"i":2,"p":"Tách được phần nạp bài, thân SQL, chờ khoá và phần còn lại (AC-1, AC-4)."},
+{"i":3,"p":"Không đổi kết quả, thứ tự lời gọi hay dữ liệu luồng (AC-2)."},
+{"i":4,"p":"Không tốn thêm đáng kể, không để kết nối treo (AC-5, AC-6)."},
+{"i":5,"p":"Người điều tra đọc số bằng grep trên log máy thu (AC-7)."}
+]
+}
