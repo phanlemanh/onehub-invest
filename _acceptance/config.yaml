@@ -43,6 +43,7 @@ executors:
     tg1_unit: "node --test pipeline/tests/the-dia-chi-nhom.test.mjs"   # the-dia-chi-nhom-s03 E2 — hàm dựng nháp, ma trận 16 ô
     tg1_db: "bash db/db-thu.sh oneinvest_suite_tg1 --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom.itest.mjs"   # the-dia-chi-nhom-s03 E1, E3 — áp 108, lệnh dựng nháp năm lớp
     tg1_lui: "bash db/db-thu.sh oneinvest_suite_tg1l --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom-lui.itest.mjs"   # the-dia-chi-nhom-s03 E9 — hồ sơ áp năm tệp + tệp lùi
+    sll_ham: "node --test pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs"   # sao-luu-lui-gan-toa AC-1, AC-2 — hàm thuần và mã thoát, không DB
     tg1_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_tg1a --chay node --import tsx --test --test-concurrency=1 tests/the-dia-chi-nhom-app.itest.tsx"   # the-dia-chi-nhom-s03 E4, E6 — route card-decide, đọc thẻ, khoá nhóm
     tg2_pipeline: "node --test pipeline/scripts/dong-dau-dia-chi.test.mjs pipeline/scripts/transform-zalo-loai-tin.test.mjs"   # dong-dau-dia-chi-luc-nap E2, E3 — hàm thuần sinh dòng phát biểu, ô bán/thuê của thẻ trong suyLoai
     tg2_itest: "bash db/db-thu.sh oneinvest_suite_tg2 --chay node --test --test-concurrency=1 pipeline/tests/dia-chi-the-nhom.itest.mjs pipeline/tests/dong-dau-dia-chi.itest.mjs"   # dong-dau-dia-chi-luc-nap E4–E7, E9, E11 — bộ đọc thẻ + lượt nạp thật trên DB của riêng lượt
@@ -493,6 +494,7 @@ executors:
   script:
     dapi_tvt_so_that: "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu TSX_TSCONFIG_PATH=data-api/tsconfig.json node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts"   # data-api-truong-vi-tri E6 — đếm API = SQL trên DB máy thu, chỉ đọc
     dapi_tvt_pham_vi: "node _acceptance/data-api-truong-vi-tri/probes/pham-vi.mjs"   # data-api-truong-vi-tri E8 — phạm vi tệp đổi
+    sll_db: "bash db/db-thu.sh oneinvest_suite_sll --chay node --test --test-concurrency=1 pipeline/tests/sao-luu-lui.itest.mjs"   # sao-luu-lui-gan-toa AC-3 — lệnh thật trên DB lượt
     cg7_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/can-gia-tot-tren-invest/probes/do-may-thu.mts"   # can-gia-tot-tren-invest E10 — bản chép DB máy thu trên M5, giao dịch chỉ đọc: số trên công tắc (loader thật) so với probes/dem-gia-tot.sql, năm thị trường × Bán, Cho thuê
     cg7_dem_cloud: "node _acceptance/can-gia-tot-tren-invest/probes/do-cloud.mjs"   # can-gia-tot-tren-invest E16 — sau triển khai: số bóc từ trang Invest thật so với dem-gia-tot.sql chạy chỉ đọc trên cloud (status: not-run trong lượt chấm)
     cg7b_khong_ghi_src: "node _acceptance/cg7-dot-bien-ngoai-src/probes/khong-ghi-src.mjs"   # cg7-dot-bien-ngoai-src E1 — chạy test CG7 khi quét app/src mỗi 20 ms; đối chứng bản d8cd6079d phải bị bắt
