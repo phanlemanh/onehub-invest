@@ -3,7 +3,7 @@
 // thật, không gọi GitHub, không chạm Zalo/OpenClaw. Ca «VH1b-AC-n» ↔ evals.yaml E1–E6 (config:executors.test.vh1b_*).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -529,5 +529,161 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
 
   test("xuat-workflow thiếu --dich → thoát 2", () => {
     assert.equal(cai.chay("xuat-workflow", [], { boChay: () => ({ status: 0 }), ghi: () => {} }), 2);
+  });
+});
+
+// ---- VH1b-AC-6: diễn tập đầu-cuối trong giả lập ----
+// Gốc kho tạm chép bộ đẩy VH1 thật; HOME tạm; đồng hồ giả qua --gio-gia; `gh` giả nối dispatch vào cai-xu-ly.mjs.
+// DATABASE_URL trỏ cổng chết và gốc tạm không có app/ → bộ đẩy không mở được pg, không chạm DB nào.
+const GH_E2E = `#!/usr/bin/env node
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const D = process.env.E2E_DIR;
+const ISS = path.join(D, "issues.json");
+const doc = () => (existsSync(ISS) ? JSON.parse(readFileSync(ISS, "utf8")) : []);
+const a = process.argv.slice(2);
+appendFileSync(path.join(D, "gh.log"), a.slice(0, 2).join(" ") + "\\n");
+let stdin = "";
+try { stdin = readFileSync(0, "utf8"); } catch {}
+const ds = (issues) => JSON.stringify(issues.filter((i) => i.state === "open").map(({ number, body }) => ({ number, body })));
+if (a[0] === "repo" && a[1] === "view") { console.log("true"); process.exit(0); }
+if (a[0] === "issue" && a[1] === "list") { process.stdout.write(ds(doc())); process.exit(0); }
+if (a[0] === "api" && /dispatches$/.test(a[1])) {
+  const xl = await import(pathToFileURL(path.join(process.env.E2E_GOC, "scripts/canh-bao-day/cai-xu-ly.mjs")).href);
+  const issues = doc();
+  const co = (args, k) => args[args.indexOf(k) + 1];
+  const gh = (args) => {
+    if (args[0] === "label") return "";
+    if (args[1] === "list") return ds(issues);
+    if (args[1] === "create") { issues.push({ number: issues.length + 1, body: co(args, "--body"), state: "open", luc: process.env.E2E_GIO }); return "u\\n"; }
+    const it = issues.find((i) => String(i.number) === args[2]);
+    if (args[1] === "comment") return "";
+    if (args[1] === "close") { it.state = "closed"; it.dongLuc = process.env.E2E_GIO; return ""; }
+    throw new Error("lệnh lạ " + args.join(" "));
+  };
+  xl.xuLy(xl.docGoiTinWf(JSON.parse(stdin)), { gh });
+  writeFileSync(ISS, JSON.stringify(issues));
+  process.exit(0);
+}
+process.stderr.write("gh e2e: lệnh lạ " + a.join(" ")); process.exit(9);
+`;
+
+/** Dòng heartbeat lấy từ fixture của scripts/canh-bao-day.test.mjs (không tự dựng khuôn); thay giờ. */
+const FIXTURE_VH1 = readFileSync(path.join(REPO, "scripts/canh-bao-day.test.mjs"), "utf8");
+const MAU_DOWN = FIXTURE_VH1.match(/"(\d{4}-\d{2}-\d{2}T[\d:.]+Z)( heartbeat zalouser DOWN [^"\\]*)\\n"/);
+const MAU_UP = FIXTURE_VH1.match(/`(\d{4}-\d{2}-\d{2}T[\d:.]+Z)( heartbeat zalouser up accs=1\/1) /);
+const dongHb = (mau, gio) => `${gio.toISOString()}${mau[2]}\n`;
+
+/** Dựng gốc kho tạm có bộ đẩy VH1 thật + bộ cài VH1b. */
+function gocE2E() {
+  const goc = tam("e2e-goc");
+  for (const p of ["scripts/canh-bao-day.mjs", "scripts/lib/canh-bao", "scripts/lib/tier-a-source-names.mjs", "scripts/canh-bao-day",
+    "pipeline/lib/tier-a-guard.mjs", "pipeline/lib/mask-source-names.mjs", "db/migrations"]) {
+    cpSync(path.join(REPO, p), path.join(goc, p), { recursive: true });
+  }
+  mkdirSync(path.join(goc, "state"), { recursive: true });
+  mkdirSync(path.join(goc, "pipeline/logs"), { recursive: true });
+  return goc;
+}
+
+/**
+ * Diễn tập bốn bước. `suaPlist(văn)` cho chiều đỏ. Trả số đo; không khẳng định (để ca đỏ gọi được bienMo).
+ */
+function dienTap({ suaPlist = (v) => v } = {}) {
+  const goc = gocE2E();
+  const home = tam("e2e-home");
+  const d = tam("e2e-d");
+  writeFileSync(path.join(d, "gh"), GH_E2E);
+  chmodSync(path.join(d, "gh"), 0o755);
+  mkdirSync(path.dirname(cai.duongToken(home)), { recursive: true });
+  writeFileSync(cai.duongToken(home), `${SENTINEL}\n`);
+  chmodSync(cai.duongToken(home), 0o600);
+  const hb = path.join(home, ".openclaw/logs/oneinvest-zalo-pipe.log");
+  mkdirSync(path.dirname(hb), { recursive: true });
+
+  // (1) cài — launchctl/plutil/git giả; plist thật ghi vào HOME tạm.
+  const boChay = (lenh, args) => (lenh === "git" ? { status: 0, stdout: "main\n" } : { status: 0, stdout: "", stderr: "" });
+  const dongCai = [];
+  assert.equal(cai.chay("cai", [], { root: goc, home, node: process.execPath, uid: 501, boChay, ghi: (l) => dongCai.push(l) }), 0, dongCai.join("\n"));
+  const plist = cai.duongPlist(home);
+  writeFileSync(plist, suaPlist(readFileSync(plist, "utf8")));
+  const nhip = Number(readFileSync(plist, "utf8").match(/<key>StartInterval<\/key>\s*<integer>(\d+)<\/integer>/)[1]);
+  const tepToken = readFileSync(plist, "utf8").match(/<key>CANH_BAO_TOKEN_TEP<\/key>\s*<string>([^<]+)<\/string>/)[1];
+  const boc = readFileSync(plist, "utf8").match(/<string>([^<]*cai-boc\.mjs)<\/string>/)[1];
+
+  const pathPlist = readFileSync(plist, "utf8").match(/<key>PATH<\/key>\s*<string>([^<]+)<\/string>/)[1];
+  // Môi trường của lượt = EnvironmentVariables của plist (như launchd), thêm thư mục gh giả ở đầu PATH.
+  const env = { PATH: `${d}:${pathPlist}`, HOME: home, CANH_BAO_TOKEN_TEP: tepToken, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", E2E_DIR: d, E2E_GOC: goc };
+  const issues = () => (existsSync(path.join(d, "issues.json")) ? JSON.parse(readFileSync(path.join(d, "issues.json"), "utf8")) : []);
+  const luot = (gio) => {
+    const r = spawnSync(process.execPath, [boc, "--gio-gia", gio.toISOString(), "--goc", goc, "--home", home], {
+      encoding: "utf8", env: { ...env, E2E_GIO: gio.toISOString() }, timeout: 60_000,
+    });
+    appendFileSync(cai.duongLog(goc), `${r.stdout}${r.stderr}`); // launchd ghi stdout/stderr vào log của plist
+    return r;
+  };
+
+  // (2) lượt xanh: heartbeat up, không điều kiện nào.
+  const t0 = new Date("2026-11-13T03:00:00Z"); // 10:00 giờ VN — ngưỡng ngày
+  writeFileSync(hb, dongHb(MAU_UP, new Date(t0.getTime() - 60_000)));
+  const xanh = luot(t0);
+  const goiXanh = (existsSync(path.join(d, "gh.log")) ? readFileSync(path.join(d, "gh.log"), "utf8") : "").split("\n").filter((l) => l.startsWith("api ")).length;
+
+  // (3) cấy chuỗi DOWN s03, lượt theo nhịp đọc từ plist tới khi issue mở (trần 3 giờ giả).
+  const cay = new Date(t0.getTime() + 60_000);
+  appendFileSync(hb, dongHb(MAU_DOWN, cay));
+  let gio = t0;
+  const maLuot = [xanh.status];
+  while (!issues().some((i) => i.state === "open") && gio - cay < 3 * 3600_000) {
+    gio = new Date(gio.getTime() + nhip * 1000);
+    appendFileSync(hb, dongHb(MAU_DOWN, new Date(gio.getTime() - 1000)));
+    maLuot.push(luot(gio).status);
+  }
+  const mo = issues().find((i) => i.state === "open");
+  const phut = mo ? (new Date(mo.luc) - cay) / 60_000 : Infinity;
+
+  // (4) hồi: heartbeat up, đếm lượt tới khi đóng (trần 6 lượt).
+  let luotHoi = 0;
+  while (mo && issues().some((i) => i.state === "open") && luotHoi < 6) {
+    gio = new Date(gio.getTime() + nhip * 1000);
+    appendFileSync(hb, dongHb(MAU_UP, new Date(gio.getTime() - 1000)));
+    maLuot.push(luot(gio).status);
+    luotHoi++;
+  }
+
+  const dongGo = [];
+  const maGo = cai.chay("go", [], { root: goc, home, uid: 501, boChay, ghi: (l) => dongGo.push(l) });
+  return { nhip, phut, xanh, goiXanh, issues: issues(), luotHoi, maLuot, maGo, sachGo: !existsSync(plist) && !existsSync(cai.duongTrangThai(goc)), log: readFileSync(cai.duongLog(goc), "utf8") };
+}
+
+/** Biên của ô cơ hội: issue mở ≤ 35′ sau khi cấy. */
+function bienMo(kq) {
+  if (!(kq.phut <= 35)) throw new Error(`issue mở sau ${kq.phut}′ (StartInterval=${kq.nhip}) — quá biên 35′`);
+}
+
+describe("VH1b-AC-6 diễn tập đầu-cuối", { skip: !coPlutil && "không có /usr/bin/plutil (chỉ macOS)" }, () => {
+  test("cài → lượt xanh → cấy DOWN s03 → mở ≤ 35′ → hồi hai lượt thì đóng → gỡ sạch", () => {
+    assert.ok(MAU_DOWN && MAU_UP, "không rút được dòng heartbeat mẫu từ fixture VH1");
+    const kq = dienTap();
+    console.log(`StartInterval=${kq.nhip} phut=${kq.phut}`);
+    assert.equal(kq.nhip, 300);
+    assert.equal(kq.xanh.status, 0, kq.xanh.stderr);
+    assert.equal(kq.goiXanh, 0, "lượt xanh không gửi gói nào");
+    assert.ok(kq.log.length > 0, "lượt xanh ghi log");
+    assert.ok(!kq.log.includes(SENTINEL), "token không lọt vào log");
+    assert.deepEqual(kq.maLuot.filter((m) => m !== 0), [], `mọi lượt thoát 0: ${kq.maLuot}`);
+    bienMo(kq);
+    assert.equal(kq.issues.length, 1, "đúng 1 issue");
+    assert.equal(kq.issues[0].state, "closed", "issue đóng sau hồi");
+    assert.equal(kq.luotHoi, 2, "đóng sau đúng hai lượt hồi");
+    assert.equal(kq.maGo, 0);
+    assert.ok(kq.sachGo, "gỡ sạch plist và trạng thái");
+  });
+
+  test("chiều đỏ VH1b-AC-6: plist StartInterval 3600 thì biên gọi «35′»", () => {
+    const kq = dienTap({ suaPlist: (v) => v.replace(/<integer>300<\/integer>/, "<integer>3600</integer>") });
+    assert.equal(kq.nhip, 3600);
+    assert.throws(() => bienMo(kq), /35′/);
   });
 });
