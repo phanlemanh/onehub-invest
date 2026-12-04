@@ -1,0 +1,16 @@
+$ node --test --test-name-pattern 'VH1b-AC-6 ' scripts/canh-bao-day/cai.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:35:00Z · tải 4.95/12.29
+StartInterval=300 phut=34
+▶ VH1b-AC-6 diễn tập đầu-cuối
+  ✔ VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch (1623.489625ms)
+  ✔ chiều đỏ VH1b-AC-6: StartInterval 3600 thì > 35′, ca đỏ gọi «35′» (636.164ms)
+✔ VH1b-AC-6 diễn tập đầu-cuối (2259.919792ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2306.529792
+__EXIT=0 · 3s
