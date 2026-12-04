@@ -47,3 +47,35 @@ export function loopsGom(planJson) {
   if (!agg) throw new Error("loopsGom: không thấy nút Aggregate dưới CTE gom trong kế hoạch");
   return agg["Actual Loops"];
 }
+
+/** Tên hai CTE của 600 đọc offer_unit (pipeline/sql/600_data_flow.sql). */
+export const CTE_600 = Object.freeze(["gan_can_link", "truc_link"]);
+
+/**
+ * Số lần chạy bước gom BÊN TRONG câu 600: tìm nút «CTE <ten>» trong kế hoạch EXPLAIN (ANALYZE, FORMAT JSON) của câu
+ * WITH … INSERT chính, rồi đọc Aggregate dưới gom trong cây con đó (loopsGom). Đọc view đứng riêng ra loops=1 với cả bản 138
+ * (lượt chấm M5 04/12), nên phải đo trong chính câu 600. Không thấy CTE thì ném.
+ */
+export function loopsGomTrongCte(planJson, ten) {
+  return loopsGom({ Plan: nutCte(planJson, ten) });
+}
+
+/** Thời gian thật (ms) của nút «CTE <ten>» — chỉ để in kèm, không vào kết luận. */
+export const msCte = (planJson, ten) => nutCte(planJson, ten)["Actual Total Time"];
+
+function nutCte(planJson, ten) {
+  const goc = Array.isArray(planJson) ? planJson[0]?.Plan : planJson?.Plan ?? planJson;
+  const tim = (n) => (n["Subplan Name"] === `CTE ${ten}` ? n : (n.Plans ?? []).map(tim).find(Boolean));
+  const cte = goc && tim(goc);
+  if (!cte) throw new Error(`loopsGomTrongCte: không thấy CTE ${ten} trong kế hoạch`);
+  return cte;
+}
+
+/** Câu chính của 600 (WITH … INSERT INTO data_flow_snapshot …;), cắt từ dòng «WITH» đầu tiên tới hết dấu «;» của câu đó. */
+export function cauChinh600(sql) {
+  const dau = sql.search(/^WITH$/m);
+  if (dau < 0) throw new Error("cauChinh600: không thấy dòng WITH");
+  const cuoi = sql.indexOf(";\n", sql.search(/^INSERT INTO data_flow_snapshot/m));
+  if (cuoi < 0) throw new Error("cauChinh600: không thấy cuối câu INSERT INTO data_flow_snapshot");
+  return sql.slice(dau, cuoi + 1);
+}

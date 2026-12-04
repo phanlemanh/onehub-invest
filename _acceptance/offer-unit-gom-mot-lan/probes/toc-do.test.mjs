@@ -52,3 +52,25 @@ test("loops-gom-khong-thay-thi-nem", () => {
   assert.throws(() => loopsGom([{ Plan: { "Node Type": "Seq Scan" } }]), /không thấy nút Aggregate dưới CTE gom/);
   assert.throws(() => loopsGom([{ Plan: { "Node Type": "Subquery Scan", Alias: "x", Plans: [agg(5)] } }]), /không thấy/);
 });
+
+test("loops-gom-trong-cte-600", async () => {
+  const { loopsGomTrongCte } = await import("./toc-do.mjs");
+  const cte = (ten, loops) => ({ "Node Type": "Hash", "Subplan Name": `CTE ${ten}`, Plans: [{ "Node Type": "Subquery Scan", Alias: "g", Plans: [agg(loops)] }] });
+  // Aggregate «gom» đứng riêng ngoài hai CTE (loops 1) không được đếm nhầm.
+  const plan = [{ Plan: { "Node Type": "Insert", Plans: [{ "Node Type": "Subquery Scan", Alias: "g", Plans: [agg(1)] }, cte("gan_can_link", 3698), cte("truc_link", 7)] } }];
+  assert.equal(loopsGomTrongCte(plan, "gan_can_link"), 3698);
+  assert.equal(loopsGomTrongCte(plan, "truc_link"), 7);
+  assert.throws(() => loopsGomTrongCte(plan, "khong_co"), /không thấy CTE khong_co/);
+});
+
+test("cau-chinh-600-cat-dung-cau", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { cauChinh600 } = await import("./toc-do.mjs");
+  const sql = readFileSync(new URL("../../../pipeline/sql/600_data_flow.sql", import.meta.url), "utf8");
+  const cau = cauChinh600(sql);
+  assert.match(cau, /^WITH\n/);
+  assert.match(cau, /JOIN short_by_win ss USING \(time_window\);$/);
+  assert.ok(cau.includes("gan_can_link AS MATERIALIZED") && cau.includes("truc_link AS MATERIALIZED"));
+  assert.ok(!/\bCOMMIT;|\bBEGIN;|pg_advisory_xact_lock|DELETE FROM data_flow_snapshot/.test(cau));
+  assert.throws(() => cauChinh600("SELECT 1;"), /không thấy dòng WITH/);
+});

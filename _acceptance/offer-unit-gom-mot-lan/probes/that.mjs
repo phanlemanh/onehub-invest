@@ -2,7 +2,7 @@
 //   view    E2 (AC-1 b): offer_unit 138 và 160 bằng nhau hai chiều trên dữ liệu thật.
 //   so-600  E3 (AC-2): câu 600 ra cùng số với hai bản view.
 //   noi-doc E5 (AC-4): view offer_registry_link (148) và cột, kiểu, quyền của offer_unit giữ nguyên.
-//   toc-do  E4 (AC-3): 600 nhanh lên, gom chạy một lần.
+//   toc-do  E4 (AC-3): 600 nhanh lên, gom chạy một lần (đo trong chính câu 600).
 // Mọi lần đổi view và chạy 600 nằm trong BEGIN … ROLLBACK: bản chép giữ nguyên bản view đang có sau lượt.
 // Mã thoát: 0 đạt · 1 đỏ · 2 không đủ điều kiện đo.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import path from "node:path";
 import { napNhanhBai } from "../../../pipeline/lib/nhanh-bai-s03.mjs";
 import { canKhiCoView, dinhViKhiCoView, toaKhiCoView } from "../../../pipeline/lib/than-600.mjs";
 import { GOC, SQL_600, ThieuDieuKien, VIEW, boGiaoDich, boSoMoc, doiView, duongLech, kiemDieuKien } from "./that-chung.mjs";
-import { ketLuan, loopsGom } from "./toc-do.mjs";
+import { CTE_600, cauChinh600, ketLuan, loopsGomTrongCte, msCte } from "./toc-do.mjs";
 
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const VIEC = process.argv[2];
@@ -187,19 +187,22 @@ async function viecTocDo() {
   }
   if (so_.du160.length < VONG) throw new ThieuDieuKien(`chỉ có ${so_.du160.length}/${VONG} vòng hợp lệ sau ${TOI_DA} lượt (tải máy trên ${TAI_TRAN})`);
 
-  const CAU = {
-    gan_can_link: "SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'",
-    truc_link: "SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')",
-  };
+  // Đo bước gom BÊN TRONG câu 600 (EXPLAIN ANALYZE câu chính WITH … INSERT), không đọc view đứng riêng: đọc riêng ra loops=1
+  // với cả bản 138 (lượt chấm M5 04/12), không tái hiện vòng lặp mà hàng sửa.
+  const cau600 = cauChinh600(thanDu);
   const loops = { 138: [], 160: [] };
   for (const ban of ["138", "160"]) {
-    for (const [ten, sql] of Object.entries(CAU)) {
-      const l = await trongGiaoDich(async () => {
-        await doiView(c, ban);
-        return loopsGom((await c.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${sql}`)).rows[0]["QUERY PLAN"]);
-      });
+    const plan = await trongGiaoDich(async () => {
+      await doiView(c, ban);
+      for (const truoc of thanDu.slice(0, thanDu.search(/^WITH$/m)).split(/;\s*\n/).map((x) => x.trim()).filter(Boolean)) {
+        await c.query(truoc);
+      }
+      return (await c.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${cau600}`)).rows[0]["QUERY PLAN"];
+    });
+    for (const ten of CTE_600) {
+      const l = loopsGomTrongCte(plan, ten);
       loops[ban].push(l);
-      console.log(`  EXPLAIN ${ten} bản ${ban}: Aggregate dưới gom loops=${l}`);
+      console.log(`  EXPLAIN 600, CTE ${ten}, bản ${ban}: Aggregate dưới gom loops=${l} · CTE chạy ${Math.round(msCte(plan, ten))} ms`);
     }
   }
   const kq = ketLuan({ du138: so_.du138, du160: so_.du160, nen160: so_.nen160, loops138: loops[138], loops160: loops[160] });
