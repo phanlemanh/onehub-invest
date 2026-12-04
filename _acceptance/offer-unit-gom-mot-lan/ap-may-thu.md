@@ -56,10 +56,19 @@ Lượt chấm S4 điền mục này từ `.acceptance-runs/offer-unit-gom-mot-l
 
 | Số đo | Bản 138 | Bản 160 |
 |---|---:|---:|
-| Trung vị 600 đủ (5 vòng) | _chờ lượt M5_ | _chờ lượt M5_ |
-| Trung vị 600 nền | _chờ lượt M5_ | _chờ lượt M5_ |
-| Aggregate dưới gom, `loops` (gan_can_link, truc_link) | _chờ lượt M5_ | _chờ lượt M5_ |
-| Số mốc S03 hôm nay: `unit_linked` / `stack_linked` | _chờ lượt M5_ | _chờ lượt M5_ (phải bằng bản 138) |
+| Trung vị 600 đủ (5 vòng) | 25.536 ms | 12.268 ms |
+| Trung vị 600 nền | 18.564 ms | 12.031 ms |
+| Aggregate dưới gom, `loops` (gan_can_link, truc_link) | 1, 1 (hợp đồng mong > 1.000 — xem chú dưới) | 1, 1 |
+| Số mốc S03 hôm nay: `unit_linked` / `stack_linked` | 64 / 691 | 64 / 691 (bằng bản 138) |
+
+Lượt chấm M5 ngày 04/12 (chấm-2) ở `1c2fe5cc`, bản chép `oneinvest_suite_oug0412` lấy từ DB máy thu chép lúc
+2026-12-04T03:45:26.988Z (sha256 `0a074c01…`), `flow_now` ghim 2026-12-04 06:26:17Z. Năm vòng đảo thứ tự, tải một phút trước
+từng vòng 4,62–5,26, không vòng nào bị bỏ. Tỉ lệ 600 đủ 160/138 = 0,480; 600 đủ − 600 nền với 160 = 208 ms (1,7% của nền).
+Số thô: `.acceptance-runs/offer-unit-gom-mot-lan/toc-do.json` trên M5.
+
+Chú về dòng `loops`: hai câu `EXPLAIN` đọc thẳng `offer_unit` ra `loops=1` với CẢ HAI bản view, nên lệnh kiểm 4a không phân biệt
+được bản 138 với bản 160. Giả thuyết, chưa đo: bước gom lặp 3.698 lần (Context của hợp đồng) chỉ hiện khi view được đọc bên
+trong câu 600, nên phải đo `EXPLAIN` trên chính hai CTE của 600. E4 đỏ đúng điều kiện này.
 
 ## 4. Lệnh kiểm sau
 
