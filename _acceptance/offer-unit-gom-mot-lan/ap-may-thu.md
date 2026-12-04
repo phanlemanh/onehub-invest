@@ -34,6 +34,11 @@ L600(){ { echo 'BEGIN;'
 `L600` giữ khoá ghi trên `data_flow_snapshot` chừng nửa phút rồi trả lại; chạy nó trong khung áp (bước 0), không chạy giữa lượt
 làm tươi.
 
+**Đính chính 2026-12-04T23:58:18Z** (sau lượt chấm S4 vòng 1; chữ cũ ở trên giữ nguyên). Ghi chú `L600` ngầm cho rằng bên trong câu
+600 bản 138 chạy bước gom nhiều lần. Số đo trên bản chép M5 cho `loops` = 1, 1 ở **cả hai bản** (run_id
+`offer-unit-gom-mot-lan-E4-20261204-lai3`). Khác biệt đo được nằm ở thời gian hai CTE: 9843 / 9359 ms với bản 138, 730 / 729 ms với
+bản 160. Vì vậy `L600` (bước 1 và bước 4a) không phân biệt được «đã áp 160» với «chưa áp». Lệnh phân biệt là bước 4d.
+
 ## 0. Chờ khung áp
 
 ```bash
@@ -82,7 +87,8 @@ Số chép nguyên văn từ `evidence-report.md` của lượt chấm S4 vòng 
 ## 4. Lệnh kiểm sau
 
 ```bash
-# a. Bước gom chạy một lần, ở cả hai CTE của 600 đọc view
+# a. Bước gom chạy một lần, ở cả hai CTE của 600 đọc view — KHÔNG phân biệt trước/sau áp (xem Đính chính: bản 138 cũng ra 1);
+#    giữ để ghi thời gian CTE trước | sau
 L600 | tee /tmp/gom-sau-160.txt                                                           # cả hai dòng phải in «gom loops = 1»
 paste /tmp/gom-truoc-160.txt /tmp/gom-sau-160.txt                                         # trước | sau, đặt cạnh nhau
 
@@ -94,9 +100,20 @@ tail -n 400 "$LOG" | /usr/bin/grep -E "refresh-data-flow: 600_data_flow.sql|JOB 
 # c. Số mốc S03 hôm nay giữ nguyên
 Q "SELECT detail FROM dq_check_results WHERE check_name = 's03-moc-ngay' ORDER BY id DESC LIMIT 1" > /tmp/moc-sau-160.json
 node -e 'const r=f=>JSON.parse(require("fs").readFileSync(f,"utf8"));const [a,b]=[r("/tmp/moc-truoc-160.json"),r("/tmp/moc-sau-160.json")];for(const k of ["unit_linked","stack_linked","building_linked","project_linked"])console.log(k,a[k],b[k],a[k]===b[k]?"bằng":"KHÁC")'
+
+# d. Phân biệt «đã áp 160» với «chưa áp» bằng định nghĩa view, không đo giờ
+Q "SELECT (pg_get_viewdef('public.offer_unit'::regclass) LIKE '%gom AS MATERIALIZED%')::int"      # trước áp: 0 · sau áp: 1
+Q "SELECT (length(pg_get_viewdef('public.offer_unit'::regclass)) - length(replace(pg_get_viewdef('public.offer_unit'::regclass), 'MATERIALIZED', ''))) / length('MATERIALIZED')"
+                                                                                          # trước áp: 1 (chỉ toa) · sau áp: 2 (toa, gom)
+Q "SELECT (pg_get_viewdef('public.offer_unit'::regclass) LIKE '%can_pb%')::int"           # trước áp: 1 · sau áp: 1 (thân 138 giữ nguyên)
+# cộng (c): unit_linked, stack_linked trước = sau («bằng» ở cả hai dòng)
 ```
 
-**Mức đạt:** cả hai dòng ở (a) in `gom loops = 1` sau áp, và bước làm tươi ở (b) xong không chậm hơn thời gian ghi ở bước 0.
+Lệnh (d) đọc đúng dấu mà phép đo `db-ap.mjs` (E6, run_id `offer-unit-gom-mot-lan-E6-20261204-lai2`, «view sau 160 có gom AS
+MATERIALIZED») và `that-chung.mjs` (E4, đổi qua lại 138 ↔ 160) đã kiểm trên bản chép M5. Ba dòng `Q` nguyên văn ở trên: **chưa chạy
+thử**.
+
+**Mức đạt:** (d) ra 1 · 2 · 1 sau áp (0 · 1 · 1 trước áp), (c) bằng ở cả hai dòng, và bước làm tươi ở (b) xong không chậm hơn thời gian ghi ở bước 0.
 
 **Mức phải lùi (làm ngay bước 5):** số mốc S03 của hôm nay ở (c) khác trước khi áp, hoặc bước làm tươi lỗi (log có
 `JOB FAIL [cloud-sync] bước refresh-data-flow`). Lưu ý ở (c): lượt nạp S03 chạy mỗi 15 phút (07:00–22:00) có thể thêm tin mới giữa
