@@ -5,7 +5,7 @@ slug: ui-capture-thieu-database-url
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-03T19:28:43Z
 approved_by:
@@ -44,3 +44,5 @@ Bốn tiêu chí đầu chạy ở cả hai lối vào: `ui-capture.sh` và gọ
 
 - PR này không sửa `scripts/ui-capture-login.test.mjs` (đọc ở diff PR). Không đặt thành phép đo vì lượt sửa hợp lệ sau này sẽ làm phép đo đỏ oan.
 - Ca kiểm kín: chép hai tệp thật vào thư mục tạm; trình duyệt, bước tạo tài khoản, bước đọc tên là tệp giả. Không DB, không app.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: Phép kiểm cho ca địa chỉ trang không đọc được (RD-4) chỉ xác nhận công cụ có dừng, chưa xác nhận dừng đúng vì lý do đó.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5ca8bf795ff01daf484490d49951a2ae979056f3
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: ui-capture-thieu-database-url
