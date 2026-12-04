@@ -5,7 +5,7 @@ Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã tr
 
 ```bash
 node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T39, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D59, chỉ M5
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D59 (+D60, D61 nếu nâng Ngoài-1), chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -22,6 +22,11 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-1 | CHECK `ket_qua` đủ sáu giá trị | E1 | ACT-AC-1 CHECK từ chối | D23 |
 | AC-1 | áp lần hai không đổi gì (định nghĩa và dòng `ref_lookup`/`ref_field_lookup`) | E1 | ACT-AC-1 áp hai lần | D3, D42 |
 | AC-1 | tệp lùi về đúng schema trước, xoá cả dòng `ref_lookup`/`ref_field_lookup` của 157 | E1 | ACT-AC-1 tệp lùi | D4, D35 |
+| Ngoài-1 (nháp) | 163 bỏ khoá ngoại sổ kiểm → `media`: `transform-media` xoá được dòng ảnh đã có dòng kiểm | E1 | ACT-AC-1 dòng media đã có dòng kiểm | D60 |
+| Ngoài-1 (nháp) | 163 áp hai lần không đổi gì; tệp lùi 163 thêm lại đúng khoá ngoại, về đúng 157; 157-lui vẫn đúng sau 163 | E1 | ACT-AC-1 163 | D61 |
+| Ngoài-2 (nháp) | DDL cloud thu quyền `anon`, `authenticated` trên `media_public` | E6 | ACT-AC-6 | T40 |
+| Ngoài-2 (nháp) | tệp quyền cấp `sync_swap` đủ SELECT, INSERT, DELETE trên `media_public` | E6 | ACT-AC-6 | T41 |
+| Ngoài-3 (nháp) | `media_public` chỉ lên cùng tin sống (`CHILD_OF_LIVE`) | E6 | ACT-AC-6 | T42 |
 | AC-2 | ảnh `media_order` nhỏ nhất có tệp mà cổng cho `cong_khai` | E2 | ACT-AC-2 chọn ảnh | D24 |
 | AC-2 | thứ tự theo `media_order`, không theo khoá ảnh (khoá ngược thứ tự chữ) | E2 | ACT-AC-2 thứ tự ảnh theo media_order | D46 |
 | AC-2 | xét tối đa 3 ảnh mỗi tin, «hết ba lượt» | E2 | ACT-AC-2 chọn ảnh | D5 |

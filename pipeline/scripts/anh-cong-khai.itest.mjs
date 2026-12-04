@@ -22,6 +22,8 @@ if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("anh-cong-kha
 const GOC = join(import.meta.dirname, "..", "..");
 const MIG = readFileSync(join(GOC, "db/migrations/157_media_public.sql"), "utf8");
 const LUI = readFileSync(join(GOC, "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql"), "utf8");
+const MIG163 = readFileSync(join(GOC, "db/migrations/163_media_anh_kiem_bo_khoa_ngoai.sql"), "utf8");
+const LUI163 = readFileSync(join(GOC, "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql"), "utf8");
 const DAU = readFileSync(join(GOC, "db/dau-luoc-do.sql"), "utf8").replace(/^--.*$/gm, "");
 const SNAP = "actx__s03__thu";
 
@@ -151,6 +153,7 @@ test("ACT-AC-1 CHECK từ chối object_key có /, :, .., ?, đuôi .jpg và mã
 test("ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được (transform-media dọn ảnh của tin nghỉ, đổi khoá ảnh)", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await c.query(MIG);
+    await c.query(MIG163);
     const { fn } = modelGia();
     const { d, dich } = dichTam();
     await tin("act-tm"); const k = await anh("act-tm", 0, await tepAnh("ok"));
@@ -162,6 +165,28 @@ test("ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được (transform-
     await c.query("ROLLBACK TO SAVEPOINT s");
     rmSync(d, { recursive: true, force: true });
     assert.equal(loi, null, `ACT-AC-1: xoá dòng media đã có dòng kiểm bị chặn — ${loi}`);
+  });
+});
+
+test("ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần không đổi gì, tệp lùi về đúng 157", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    const khoa = async () => (await c.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'media_anh_kiem'::regclass AND contype = 'f'
+      ORDER BY conname`)).rows.map((r) => r.conname);
+    await c.query(MIG);
+    const sau157 = await dau();
+    assert.deepEqual(await khoa(), ["media_anh_kiem_media_fk", "media_anh_kiem_public_fk"], "ACT-AC-1: 157 thiếu khoá ngoại để 163 bỏ");
+    await c.query(MIG163);
+    assert.deepEqual(await khoa(), ["media_anh_kiem_public_fk"], "ACT-AC-1: 163 không bỏ khoá ngoại media_anh_kiem_media_fk (hay bỏ nhầm khoá khác)");
+    const sau163 = await dau();
+    assert.notEqual(sau163, sau157, "ACT-AC-1: thước mù — 163 không đổi dấu");
+    await c.query(MIG163);
+    assert.equal(await dau(), sau163, "ACT-AC-1: áp 163 lần hai làm đổi lược đồ");
+    await c.query(LUI163);
+    assert.equal(await dau(), sau157, "ACT-AC-1: dấu lược đồ sau lùi 163 khác sau 157");
+    // Lùi trọn từ trạng thái có 163: 157-lui vẫn đúng.
+    await c.query(MIG163);
+    await c.query(LUI);
+    assert.deepEqual((await c.query(`SELECT to_regclass('media_anh_kiem') AS r`)).rows[0].r, null, "ACT-AC-1: 157-lui sau 163 không xoá sổ kiểm");
   });
 });
 

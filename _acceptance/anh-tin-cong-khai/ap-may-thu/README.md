@@ -29,11 +29,15 @@ Mỗi lần chỉ một lượt dựng (lệnh dựng chưa giữ khoá tư vấ
 2. **Số chạy thử:** điền sau E8 — tỉ lệ công khai, số loại theo lý do, cỡ trung bình, số `giay_to`/`lo_nguon` trên mẫu 200 tin S03.
 3. **Lệnh áp:**
    - Migration: `psql … < db/migrations/157_media_public.sql`.
+   - Nếu Mạnh nâng phạm vi Ngoài-1: `psql … < db/migrations/163_media_anh_kiem_bo_khoa_ngoai.sql` ngay sau 157 (bỏ khoá ngoại sổ kiểm →
+     `media`, để `transform-media` xoá được ảnh đã kiểm).
    - Lượt dựng (sau lời Mạnh cho thùng Supabase):
      `DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node pipeline/anh-cong-khai.mjs --nguon S03 --dich supabase --model haiku`
 4. **Lệnh kiểm sau:** `DATABASE_URL=… node pipeline/scripts/do-anh-cong-khai.mjs` — thoát 0, `chuỗi mang host nguồn 0`,
    `object_key đúng khuôn` bằng số dòng; tỉ lệ ô S03 bán so với số chạy thử ở mục 2. Lệch thì dừng, báo, không tự sửa cho khớp.
 5. **Cách lùi:** xoá tệp trên thùng theo `object_key` của `media_public` (việc ngoài kho, cần lời Mạnh), rồi
    `psql -1 … < _acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql`.
+   Chỉ lùi 163 (giữ 157): `psql -1 … < _acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql` — lỗi khi sổ kiểm đã có dòng mồ côi; khi
+   ấy lùi trọn bằng 157-lui.sql, không xoá tay dòng kiểm.
 
 `psql …` = `docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -X -v ON_ERROR_STOP=1`.
