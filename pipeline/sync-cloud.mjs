@@ -110,6 +110,8 @@ export const CLOUD_ALLOW = {
     "price_tier", "district_raw", "seller_phone_hash", "seller_ref", "bait_gap_pct",
     "property_type", "street_raw", "block_raw", "floor_raw", "bathrooms",
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
+    // PL37 (hien-toa-phan-khu-nguyen-van): toà, phân khu theo tin đăng — chữ đọc từ bài nên che tên nguồn như tên người bán.
+    "building_name_post", "subdivision_name_post",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -192,7 +194,7 @@ const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const SAFE = /^[A-Za-z0-9_-]+$/;
 
 // Cột được che theo token nguồn trong câu đọc (tin-rao-tren-invest AC-2).
-const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone"] };
+const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone", "building_name_post", "subdivision_name_post"] };
 
 // Bản SQL của bộ che người bán và bảng gập nằm ở pipeline/lib/che-nguoi-ban.mjs, cạnh bản JS (HT10 AC-3), để hai bản không lệch.
 export { chonKieu, COT_GIO_CHUNG, maskedSourceExpr, tachDong };

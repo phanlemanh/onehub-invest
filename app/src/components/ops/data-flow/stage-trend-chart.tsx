@@ -10,6 +10,7 @@ import { fmtInt, fmtPct } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 import { hasBranches, readOf, toReadOf } from "./flow-branches"
+import { STAGE_COLOR, STAGE_LABEL } from "./stage-face"
 import { dailySeries, readDays, type StageKey } from "./stage-trend-data"
 
 /**
@@ -25,7 +26,11 @@ const STAGES: { key: StageKey; label: string; color: Exclude<SeriesKey, "rest">;
   { key: "unitLinked", label: "Gắn căn", color: "flowLinked", of: "offers", ofLabel: "tin rao" },
 ]
 
-const chartConfig = Object.fromEntries(STAGES.map((s) => [s.key, { label: s.label, theme: themeOf(s.color) }])) satisfies ChartConfig
+const chartConfig = {
+  ...Object.fromEntries(STAGES.map((s) => [s.key, { label: s.label, theme: themeOf(s.color) }])),
+  // GT8: rổ hàng, quảng cáo theo ngày — đường nét đứt cạnh «Đọc được» (không phải chặng, không cộng vào chặng nào).
+  basketAd: { label: STAGE_LABEL.basket, color: STAGE_COLOR.basket },
+} satisfies ChartConfig
 
 /** "2026-10-24" → "24/10". */
 const dayLabel = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`
@@ -65,6 +70,7 @@ export function StageTrendChart({
   const series = dailySeries(readDays(days, branched), nowMs, windowDays)
   const data = series.map((p) => ({ ...p, day: dayLabel(p.key) }))
   const empty = series.every((p) => STAGES.every((s) => p[s.key] === 0))
+  const coBasket = series.some((p) => p.basketAd !== null)
 
   return (
     <Frame className="flex h-full w-full flex-col">
@@ -118,6 +124,9 @@ export function StageTrendChart({
                   isAnimationActive={false}
                 />
               ))}
+              {coBasket ? (
+                <Area dataKey="basketAd" type="monotone" fill="none" stroke="var(--color-basketAd)" strokeDasharray="4 3" isAnimationActive={false} />
+              ) : null}
             </AreaChart>
           </ChartContainer>
         )}

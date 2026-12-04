@@ -147,9 +147,14 @@ _Avoid_: gắn cụm, linked (trên UI)
 _Avoid_: gắn toà, căn suy ra
 
 **Toà · theo tin đăng**: Chữ toà người đăng viết trong tin (mã tòa thô), hiện nguyên văn trên Trang tin, chưa đối chiếu Danh bạ — khác toà «theo danh bạ» của tin đã định vị (VT0; PL37 dùng cùng nhãn cho chữ toà đọc từ bài).
-- Code: `block_raw` · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
+- Code: `block_raw`; chữ toà đọc từ bài khi `block_raw` trống: `building_name_post` (PL37) · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
 - Slug URL: — (dòng Thông số của Trang tin)
 _Avoid_: Block
+
+**Phân khu · theo tin đăng**: Tên phân khu, cụm người đăng viết trong bài, đọc ra có câu trích thật và tên nằm trong câu trích, hiện nguyên văn trên Trang tin cho tin chưa gắn Danh bạ — khác phân khu «theo Danh bạ» của tin đã định vị (PL37). Mỗi tin tối đa một dòng.
+- Code: `subdivision_name_post` · hằng nhãn `OFFER_SUBZONE_LABEL` · RESO: `SubdivisionName`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: phân khu chưa biết, khu (khi nói phân khu)
 
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
 - Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
@@ -194,6 +199,13 @@ _Avoid_: chỗ ở, phòng cho thuê, homestay
 **Yêu cầu**: Một nhu cầu cần mua hoặc cần thuê — bên mua, đối xứng với **listing** bên bán (Mạnh chốt 27/10). Dịch vụ ở `kind` cùng bộ mã với listing (`sale` = mua · `rent_lt` = thuê dài hạn · `rent_st` = thuê ngắn hạn, nhãn theo phía), loại hình ở `property_type` (cùng sổ), giá là khoảng ngân sách. Không gắn một căn mà gắn tiêu chí (khu vực, loại hình, số PN, ngân sách), khớp được với nhiều listing. Hiện mới là một giá trị của «Ý định tin»: bài cần mua, cần thuê giữ ở raw + stg làm tín hiệu cầu (review phân loại Q8); bảng lưu yêu cầu và ghép với listing là tính năng sau, cần số đo trước (luật 11).
 - Code: `listing_intent = inquiry` · RESO: không có bản ghi ngang hàng `Property` — gần nhất SavedSearch (tiêu chí người mua); local extension dùng lại trường RESO phía bán
 _Avoid_: tin tìm mua, wanted
+
+**Rổ hàng, quảng cáo**: Bài S03 không phải tin rao một căn — **rổ hàng** liệt kê nhiều căn trong một bài, **bảng giá quảng cáo**
+nêu giá theo khoảng hay giá sàn của quỹ căn chủ đầu tư. Nhận nhãn trước khi gom (luật xác định `nhanBaiS03`), không thành tin, không
+tính vào số tin trên cổng; đếm riêng theo ngày trên `/ops/data-flow` (Mạnh chốt 10/11, ROADMAP §3 mục 41). Tách rổ thành từng căn là
+PL18 E2.
+- Code: `nhanBaiS03` → `ro` · `quang-cao`; khối data-flow `basket` · `ad` · không có slug riêng
+_Avoid_: giỏ hàng (trùng tên nhóm bán), tin rao nhiều căn, tin quảng cáo
 
 **Đối chiếu**: Khối trong thẻ duyệt nêu chỗ AI và bộ đọc khác nhau về ý định tin, giá rao, diện tích, kèm câu trích. Duyệt hay bỏ chỉ ghi nhật ký, không đổi tin.
 - Code: `evidence.doi_chieu` · không có slug riêng
@@ -609,8 +621,9 @@ tin đã có» (gộp trùng, không phải mất) của mỗi chặng; trang
 vào tin» (tin nhắn chỉ có ảnh mà **Ghép suy ra** đã nối vào một tin — không cần đọc) và «Bài cần đọc» (mẫu số của «Đọc
 được»); «Bài cần đọc» chảy vào hai đầu ra ngang hàng «Đọc thành tin rao» và «Đọc thành Yêu cầu» (bài **Yêu cầu** — Mạnh
 chốt 09/11: Yêu cầu quan trọng song song với tin, «Đọc được» = tin rao + Yêu cầu), cùng «Ảnh chưa ghép» và «Không đọc
-được» (hai nhánh rơi).
-- Code: `data flow (getDataFlow, StageCounts: received · readable · offers; mức: clustered · located · unitLinked; nhánh bài: imageMerged · inquiry · imageUnmerged, bài cần đọc toReadOf)` · RESO: —
+được» (hai nhánh rơi). Từ GT8: thêm đầu ra «Rổ hàng, quảng cáo» ngang «Đọc thành Yêu cầu» (bài **Rổ hàng, quảng cáo** —
+không thành tin rao một căn, không tính vào «Đọc được»).
+- Code: `data flow (getDataFlow, StageCounts: received · readable · offers; mức: clustered · located · unitLinked; nhánh bài: imageMerged · inquiry · imageUnmerged · basket · ad, bài cần đọc toReadOf)` · RESO: —
 - Slug URL: `data-flow`
 _Avoid_: pipeline (trùng «Pipeline đầu tư»), funnel, phễu Kev
 
@@ -682,6 +695,11 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 đường không có lối người rút (số qua người đăng) hiện «không có đường người rút» thay số 0. Lần chạy đầu của một đường chỉ lập mốc.
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
+
+**Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
+duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.
+- Code: `group_writing_convention_status`, `pipeline/scripts/do-quy-uoc-nhom.mjs`, `dq_check_results` `gcq1-quy-uoc` · RESO: —
+_Avoid_: luật nhóm, rule nhóm
 
 **Kiểm ngược**: mỗi tuần ISO, giấu giá trị đã có của một tin hay bài, cho đường làm giàu suy lại rồi so (bỏ-một-ra). Ra tỉ lệ
 đúng trên đúng + sai kèm cận dưới Wilson 95% và n, so tuần trước; «chênh có ý nghĩa» khi hai khoảng không chồng nhau. Tập đo
