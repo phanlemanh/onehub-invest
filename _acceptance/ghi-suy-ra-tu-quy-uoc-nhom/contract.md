@@ -5,7 +5,7 @@ slug: ghi-suy-ra-tu-quy-uoc-nhom
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm db/migrations (t3_paths); lộ trình ghi T3
 surfaces: [db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02
 design_doc: _acceptance/ghi-suy-ra-tu-quy-uoc-nhom/design.md
@@ -128,3 +128,9 @@ Quét bằng morphological-scan (preset entity-feature + test-matrix), số đ�
   - Trên cây GCQ2 ở 2052ded56, hai luật git của gcq1_ranh đỏ: ghi_bang_cam = 4, tep_cam = 1 (transform-zalo.mjs). Đó là phần của GCQ2.
     Chỉ hai luật ấy được chạy; luật tên nguồn và --doi-chung chưa chạy.
   - Nhánh tách từ main sau GCQ2 sẽ cho hai luật ấy bằng 0: suy từ mã, chưa chạy. Số 0 không chứng gì về mã GCQ2; GCQ2 đo bằng gcq2_ranh.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: bản cập nhật DB mang số 155 trong khi số 159 đã có, nên nó áp vào máy thu sau một bản có số lớn hơn; hai bản không đụng nhau.
+  - Ngoài-2: chú thích trong bản cập nhật 155 nói toà suy ra không lên cloud, nhưng thực tế toà ấy lên ở lượt đồng bộ kế tiếp.
+  - Ngoài-4: khi tin bị gỡ toà vì toà nghỉ hay mơ hồ, nhật ký có thể ghi nhầm lý do là «quy ước bị tắt»; toà hiện cho tin vẫn đúng.
+  - Ngoài-5: bài kiểm «phát hiện bản nháp» dùng tệp mẫu viết tay, chưa chứng được với công cụ dựng nháp thật.
+  - Ngoài-6: bài kiểm «toà nghỉ thì tin không có toà» thiếu phép thử ngược, nên có thể xanh dù tin chưa từng được gắn toà.
