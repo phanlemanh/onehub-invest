@@ -1352,6 +1352,50 @@ export async function docDanhSachPhuong(client) {
   return { moiThiTruong, phuong: areas.map((a) => ({ id: a.id, name: a.name, market: a.parent_id })) };
 }
 
+/**
+ * Các bước sau khi lượt nạp đã COMMIT, mỗi bước giao dịch riêng; lỗi của một bước, kể cả lỗi nạp mã (mô-đun nạp tại đây), chỉ là
+ * một dòng `JOB WARN [<bước>]`, bước sau vẫn chạy:
+ *   PL20 ghép toà → GCQ2 toà từ quy ước nhóm (phải SAU ghép toà: chữ bài thắng) → PL36 ghép trục, căn (đọc toà đã gắn) →
+ *   PL37 toà, phân khu «theo tin đăng» (chỉ tin chưa gắn nút, nên đứng cuối).
+ * `thay`, `trongGiaoDich`, `_dotBien: "dao-thu-tu"` chỉ cho thước itest (thay bước bằng hàm giả ghi thứ tự gọi; SAVEPOINT; đảo thứ tự).
+ */
+export async function buocSauNap(client, { log = console.warn, thay = {}, trongGiaoDich = false, _dotBien } = {}) {
+  const ghepToa = async () => {
+    try {
+      const { buocGhepToa } = { ...(await import("./lib/ghep-tin-danh-muc-ghi.mjs")), ...thay };
+      await buocGhepToa(client);
+    } catch (e) {
+      console.warn(`JOB WARN [ghep-toa] ${e.message}`);
+    }
+  };
+  const toaQuyUoc = async () => {
+    try {
+      const { buocToaQuyUoc } = { ...(await import("./lib/toa-quy-uoc-nhom.mjs")), ...thay };
+      await buocToaQuyUoc(client, { log, trongGiaoDich });
+    } catch (e) {
+      log(`JOB WARN [quy-uoc-nhom-toa] ${e.message}`);
+    }
+  };
+  const ghepCan = async () => {
+    try {
+      const { buocGhepCan } = { ...(await import("./lib/ghep-tin-truc-can-ghi.mjs")), ...thay };
+      await buocGhepCan(client);
+    } catch (e) {
+      console.warn(`JOB WARN [ghep-can] ${e.message}`);
+    }
+  };
+  const nguyenVan = async () => {
+    try {
+      const { buocNguyenVan } = { ...(await import("./lib/nguyen-van-theo-tin-ghi.mjs")), ...thay };
+      const { dien, xoa } = await buocNguyenVan(client, { tuGiaoDich: !trongGiaoDich });
+      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
+    } catch (e) {
+      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
+    }
+  };
+  for (const b of _dotBien === "dao-thu-tu" ? [toaQuyUoc, ghepToa, ghepCan, nguyenVan] : [ghepToa, toaQuyUoc, ghepCan, nguyenVan]) await b();
+}
+
 async function main() {
   const client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
@@ -1364,29 +1408,7 @@ async function main() {
       await client.query("ROLLBACK").catch(() => {});
       throw e;
     }
-    // PL20: gắn tin vào toà, vùng của danh bạ trong giao dịch riêng, sau khi lượt nạp đã ghi. Nạp mô-đun tại đây để lỗi của bước
-    // này, kể cả lỗi nạp mã, chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepToa } = await import("./lib/ghep-tin-danh-muc-ghi.mjs");
-      await buocGhepToa(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-toa] ${e.message}`);
-    }
-    // PL36: gắn tin đã có toà xuống trục, căn, ngay sau bước gắn toà, trong giao dịch riêng; lỗi chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepCan } = await import("./lib/ghep-tin-truc-can-ghi.mjs");
-      await buocGhepCan(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-can] ${e.message}`);
-    }
-    // PL37: toà, phân khu «theo tin đăng» đọc từ chữ bài cho tin chưa gắn nút, sau bước gắn; lỗi chỉ là một dòng cảnh báo.
-    try {
-      const { buocNguyenVan } = await import("./lib/nguyen-van-theo-tin-ghi.mjs");
-      const { dien, xoa } = await buocNguyenVan(client);
-      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
-    } catch (e) {
-      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
-    }
+    await buocSauNap(client);
   } finally {
     await client.end();
   }
