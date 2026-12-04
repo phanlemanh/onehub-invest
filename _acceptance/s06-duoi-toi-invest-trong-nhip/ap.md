@@ -32,3 +32,13 @@ ghi vào `~/backup/pl38-truoc-ap.dump` trước bước 2. Số người bán c�
 Ngoài một giờ sau lượt đầy đủ, khi có ít nhất 20 tin đuôi thu sau mốc áp:
 `node ~/dev/onehub-invest/pipeline/scripts/do-s06-cho-thanh-tin.mjs [--tu <mốc áp>]` (bỏ `--tu` thì mốc là lượt nhỏ đầu tiên trong `pipeline/logs/s06-luot.jsonl`) — thoát 0: tin kẹt 0, p90 ≤ 10′; thoát 3: chưa đủ mẫu,
 đo lại sau, không coi là đạt. Lệch thì bỏ dòng gọi, báo GS, không tự sửa cho khớp.
+
+## Số trước hàng (máy thu, chỉ đọc, lượt nhỏ chưa chạy)
+
+| Lúc đo (UTC) | Mã đo | Tin kẹt | So với lượt đầy đủ 05:30 VN (22:30Z) |
+|---|---|---:|---|
+| 03/12 22:18Z | 4b2326894 | 959 | trước lượt |
+| 04/12 00:13:25Z | 7bc942d5c | 12 | sau lượt (transform-chotot mã 0, 344 giây) |
+
+Cả hai lượt thoát 3. Lần sau: 0 tin bộ nạp bỏ, 0 bản thu hỏng, «nhật ký chưa có lượt nhỏ nào». 12 không phải mốc và không phải kết quả của
+hàng: nhiều khả năng lượt đầy đủ vừa dọn tin chờ (chưa đối chiếu từng tin). Số nền của AC-10 vẫn là 859.
