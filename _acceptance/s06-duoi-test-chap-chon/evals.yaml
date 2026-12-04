@@ -1,0 +1,24 @@
+schema_version: 1
+feature_slug: s06-duoi-test-chap-chon
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.s06dtc_lap
+    paths: [pipeline/scripts/collect-s06-duoi.test.mjs, pipeline/collect-s06-duoi.mjs, _acceptance/s06-duoi-test-chap-chon/probes/do.mjs]
+    expected: "exit 0; 'tự kiểm: bản cũ ép 0,5 → bộ đếm nhận đỏ (exit 1 · pass 53 · fail 2 · skipped 5)'; cuối 'lặp 30 lần: 30/30 xanh'; should-NOT-fire: 'LAP-DO', 'TU-KIEM-HONG'. Chiều đỏ trong cùng lệnh: bộ đếm phải coi bản cũ dưới ép 0,5 là đỏ, không thì thoát 1 với 'TU-KIEM-HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.s06dtc_ca
+    paths: [pipeline/scripts/collect-s06-duoi.test.mjs, pipeline/collect-s06-duoi.mjs, _acceptance/s06-duoi-test-chap-chon/probes/do.mjs]
+    expected: "exit 0; 'HEAD: exit 0 · pass 56 · fail 0 · skipped 5'; ba dòng '✔ có:' cho ca tái tạo, ca lỗi mạng, ca 429/403; 'cấy lọc theo giá trị: exit 1 · pass 55 · fail 1 · skipped 5' với ✖ đúng một ca tái tạo và '· đúng một ca tái tạo, đúng thông điệp: có'; cuối 'CA OK'; should-NOT-fire: 'CA-HEAD-DO', 'CA-THIEU', 'CAY-KHONG-DO', 'CAY-KHONG-TRUNG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.s06dtc_ep_cu
+    paths: [pipeline/scripts/collect-s06-duoi.test.mjs, pipeline/collect-s06-duoi.mjs, _acceptance/s06-duoi-test-chap-chon/probes/do.mjs]
+    expected: "exit 0; 'HEAD, ép Math.random=0,5: exit 0 · pass 56 · fail 0 · skipped 5'; 'bản cũ 4cf355a0d, ép Math.random=0,5: exit 1 · pass 53 · fail 2 · skipped 5' với ✖ đúng hai ca 429/403 và lỗi mạng; 'dãy lùi đếm được: lỗi mạng [3000,1500,3000,3000,3000] · 429/403 [3000]'; cuối 'EP OK'; should-NOT-fire: 'EP-HEAD-DO', 'EP-CU-SAI-CA', 'EP-CU-SAI-DAY'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
