@@ -99,3 +99,5 @@
 {"ts":"2026-12-04T04:57:27.819Z","sha":"d2d75b747f3117b2be7834c356ef21182d4b5e96","round":4,"kind":"baseline","evals_hash":"b8561ca1543ac4e233932d85df1ba91e1cc448db20bddee7b925400a1a2977a1","non_discriminating":[],"carried_from_round":2}
 {"ts":"2026-12-04T04:57:27.819Z","sha":"d2d75b747f3117b2be7834c356ef21182d4b5e96","round":4,"kind":"round-tally","verdict":"REJECT","expected":22,"returned":22,"blocked":0}
 {"ts":"2026-12-04T04:57:27.819Z","sha":"d2d75b747f3117b2be7834c356ef21182d4b5e96","round":4,"kind":"chot-truong-nguoi","human_signoff":0,"human_override":0,"bypass_ack":0,"verified_at":23}
+{"ts":"2026-12-04T12:38:56Z","sha":"d2d75b747f3117b2be7834c356ef21182d4b5e96","round":5,"evalId":"E13","run_id":"minted-chi-so-muc-gan-E13-r5","exit_code":0,"cmd":"bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-2"}
+{"ts":"2026-12-04T12:39:30Z","sha":"d2d75b747f3117b2be7834c356ef21182d4b5e96","round":5,"kind":"round-tally","verdict":"PASS","ran":["E13"],"carried_from_round":4}

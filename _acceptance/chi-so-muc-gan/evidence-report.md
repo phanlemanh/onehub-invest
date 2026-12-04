@@ -1,8 +1,8 @@
 ---
 schema_version: 2
 feature_slug: chi-so-muc-gan
-verdict: REJECT
-failed_evals: ["E13"]
+verdict: PASS
+failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
@@ -13,7 +13,7 @@ human_signoff:
 
 # Evidence Report: chi-so-muc-gan
 
-Round 4. Một eval hỏng: E13 (AC-2). Mười bốn eval còn lại và bảy lệnh suite xanh.
+Round 5 (chỉ E13, theo lời Mạnh «DA14: vòng 5 chỉ E13»). E13 chạy lại xanh; mười bốn eval còn lại và lệnh suite lấy từ vòng 4 (run_id hậu tố -r4, cùng cây mã d2d75b747).
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Round 4. Một eval hỏng: E13 (AC-2). Mười bốn eval còn lại và bảy 
 | E10 | AC-8 | script | PASS |
 | E11 | AC-8 | ui-check | PASS |
 | E12 | AC-6 | script | PASS |
-| E13 | AC-2 | script | FAIL |
+| E13 | AC-2 | script | PASS |
 | E14 | AC-5 | script | PASS |
 | E15 | AC-8 | test | PASS |
 
@@ -148,16 +148,21 @@ Round 4. Một eval hỏng: E13 (AC-2). Mười bốn eval còn lại và bảy 
     Mã chạy gốc: design-gate-7120aaebb9, design-gate-9596f69e13.
 
 - eval: E13
-  run_id: minted-chi-so-muc-gan-E13-r4
-  exit_code: 1
+  run_id: minted-chi-so-muc-gan-E13-r5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-04T04:57:27.819Z
+  verified_at: 2026-12-04T12:38:56Z
   output: |
-    db-thu: đã có 2 cụm dùng một lần đang chạy — chờ chỗ (tối đa 900s)
-    Error: Connection terminated unexpectedly (app/node_modules/pg/lib/client.js)
-    db-thu: dựng DB trống từ migration lỗi
-    Lệnh dừng trước khi chạm vào assert của AC-2: lỗi dựng DB riêng lượt, chưa có kết luận về hành vi cảnh báo. Cần chạy lại khi chỗ trống.
+    Lệnh: bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-2 (trần 20′), 12:38:39Z → 12:38:56Z, tải 4,2
+    db-thu: cụm dùng một lần one-invest-db-thu-6202 — dựng cụm + migration 8 s
+    ✔ 46% (4 điểm) qua lượt thật: không cảnh báo, status pass
+    ✔ đột biến luon-warn đỏ ở chiều pass · ✔ đột biến luon-pass đỏ ở chiều warn
+    ✔ lượt do-hang-ngay thật với bảy ngày lịch sử 50% và D−8 100%: dòng D warn, tb7 50, so_ngay 7
+    ✔ đột biến lich-su-theo-checked-at đỏ, thông điệp nêu tb7
+    ✔ lượt 17:30Z ngày D−1 ghi vào ngày VN D; dòng D−1 giữ nguyên id
+    ✔ lệnh thật do-hang-ngay.mjs --write lúc 17:30Z ghi vào ngày VN kế tiếp
+    tests 7 · pass 7 · fail 0 · exit 0 — nhật ký trọn: nhat-ky-m5/r5-e13.txt
 
 - eval: E14
   run_id: minted-chi-so-muc-gan-E14-r4
@@ -239,6 +244,7 @@ none — mọi eval chạy một lần, kết quả xác định; không có eva
 
 Round 3: REJECT vì chỗ chấm trên M5 thiếu gói data-api (commit d2d75b747); app_ui chạy lại xanh.
 Round 4: E13 hỏng — probe db.sh DA14-AC-2 không dựng được DB riêng lượt (hai cụm dùng một lần đang chiếm chỗ, kết nối bị cắt); chưa chạm assert AC-2. Trả về chạy lại khi chỗ trống. Các eval và suite còn lại xanh.
+Round 5: chỉ E13 (lời Mạnh). E13 xanh 7/7; E1–E12, E14, E15 và suite lấy từ round 4 → PASS.
 
 ## Ghi chú người chạy lượt (vòng 4, M5)
 
@@ -249,3 +255,12 @@ Round 4: E13 hỏng — probe db.sh DA14-AC-2 không dựng được DB riêng l
 - **Chỗ chấm đủ gói (bài học vòng 3):** trước khi gọi, `pg` nạp được ở app, pipeline, agent, data-api; collector có node_modules; package-lock khớp checkout chính.
 - **E11** dùng `oneinvest_dg14`, bản sao TEMPLATE của bản chép máy thu, dựng lại và chạy `do-hang-ngay --write` lúc 04:56Z (`nhat-ky-m5/r4-dung-dg14.txt`), dev server :3462 từ thư mục chấm. Không ghi vào bản chép máy thu.
 - **Đầu vào lượt chấm** như vòng 3 (mục (a)–(e) ở trên), chỉ đổi số vòng, sha và thời điểm gọi.
+
+## Ghi chú người chạy lượt (vòng 5, M5)
+
+- **Lời cho vòng 5:** Mạnh «DA14: vòng 5 chỉ E13» (gõ ở phiên GS, GS chuyển nguyên văn 04/12). Chỉ chạy lại E13; không gọi Workflow.
+- **Cây mã:** chấm trên bc248981e, chỉ khác d2d75b747 ở `_acceptance/chi-so-muc-gan/*` (`git diff --name-only d2d75b747 HEAD` ngoài `_acceptance/` rỗng). Giữ `verified_commit: d2d75b747…` để mười bốn eval lấy từ vòng 4 cùng một mốc.
+- **Lấy từ vòng 4 (không chạy lại):** E1–E12, E14, E15 với run_id `minted-chi-so-muc-gan-E<n>-r4` (E11: `E11-dg14-20261204`), và tám lệnh suite run_id hậu tố `-r4`, gồm `pipeline_that` 37/37 (`nhat-ky-m5/r4-pipeline-that.txt`).
+- **E13 chạy trong khe M5 yên:** chờ lượt HT10 của chấm-2 xong và GS chép bản `oneinvest_may_thu` mới (12:35Z) rồi báo «M5 rảnh». E13 không đọc bản chép máy thu (cụm dùng một lần dựng từ migration). 12:38:39Z → 12:38:56Z, tải 4,2, 7/7, exit 0. Nhật ký: `nhat-ky-m5/r5-e13.txt`.
+- **Verdict PASS** ghép từ E13 vòng 5 và 14 eval vòng 4. Năm phát hiện của vòng 4 trong `review-findings.md` giữ nguyên, chờ Cổng Bằng chứng định đoạt.
+
