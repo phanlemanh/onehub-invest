@@ -52,3 +52,10 @@ chạy gì: không bước tự động nào gọi công cụ, không migration,
 ## Đường đo
 
 - Hàng nền, miễn số trên màn.
+
+## Notes
+
+- Known limits — GS phán 04/12, sau vòng chấm 1:
+  - Hiếm khi hai dòng chỉ khác mức bằng chứng (`evidence_tier`) hoặc phiên bản cách làm (`method_version`): công cụ báo lệch và dừng
+    (thoát 1), không tự sửa dòng ấy. Bước ghi `ghiGan` nhận dòng theo sáu cột còn lại và hàng này không sửa `ghiGan`.
+- Vì có giới hạn trên, hàng không đi tiếp bằng làn máy thông: Mạnh ký ở Cổng Bằng chứng.
