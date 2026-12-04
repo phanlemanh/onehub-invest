@@ -22,5 +22,13 @@ evals:
     executor: script
     cmd: config:executors.script.ht44_pham_vi
     paths: ["**"]
-    expected: "exit 0; «pham-vi: <n> tệp đổi, đều trong ranh giới»; chiều đỏ cùng lượt: cấy _acceptance/chuyen-huong-ma-thi-truong/contract.md vào danh sách → «HT44 NGOÀI PHẠM VI: _acceptance/chuyen-huong-ma-thi-truong/contract.md»"
+    expected: "exit 0; «pham-vi: <n> tệp đổi, đều trong ranh giới» (cho phép thêm acceptance.mjs và ma-dai-32.json của scripts/chuyen-huong-ma-thi-truong); chiều đỏ cùng lượt: cấy _acceptance/chuyen-huong-ma-thi-truong/contract.md vào danh sách → «HT44 NGOÀI PHẠM VI: _acceptance/chuyen-huong-ma-thi-truong/contract.md»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.chm_api
+    long_running: 40
+    paths: [scripts/chuyen-huong-ma-thi-truong/**]
+    expected: "exit 0; cùng lượt với E1: dòng «dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: …» (hoặc bản gốc đã dựng trong 6 giờ thì không in lại — khi đó CHM_GOC_MOI=1), rồi trạng thái sau áp 064 không lỗi (không có dòng «chm: áp 064 lỗi»)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

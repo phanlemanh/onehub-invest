@@ -3,7 +3,8 @@
 // oneinvest), mỗi trạng thái một DB `createdb -T`:
 //   trước = bản gốc, một phường thật gán sang vn-thanh-pho-da-nang (+ một dòng thống kê và một tin cấp thị trường);
 //   sau   = bản gốc áp CHÍNH tệp migration 064, rồi cùng các bước đó dưới vn-da-nang.
-// Đọc oneinvest chỉ để lấy 32 mã dài và luật regexp_replace của 064 (SELECT), không ghi.
+// Đọc oneinvest chỉ để lấy 32 mã dài và luật regexp_replace của 064 (SELECT), không ghi. DB nguồn đã áp 064 (0 mã dài) → bản gốc
+// được đưa về trước 064 bằng danh sách ghim ma-dai-32.json (HT44, dungTruoc064).
 //   node scripts/chuyen-huong-ma-thi-truong/acceptance.mjs ma|app|api|app-test
 //   CHM_GOC_MOI=1 … → dựng lại bản gốc (mặc định dùng lại nếu < 6 giờ)
 import { execFileSync, spawnSync } from "node:child_process";
@@ -45,11 +46,68 @@ function luat064() {
   return m[1];
 }
 
-/** 32 mã dài từ DB máy thu (064 chưa áp ở đó). Đếm khác 32 → dừng gọi số. */
+/** 32 mã dài ghim trong kho (HT44): DB nguồn đã áp 064 thì không còn chỗ nào lưu mã cũ. */
+const MA_GHIM = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "ma-dai-32.json"), "utf8")).ma;
+
+/** Đối chiếu danh sách ghim với DB: đủ 32 mã khác nhau, mỗi mã dài đổi được theo luật 064 và mã ngắn đích có thật. Lệch → dừng. */
+async function kiemGhim(db) {
+  if (MA_GHIM.length !== 32 || new Set(MA_GHIM).size !== 32) dung(`danh sách ghim có ${new Set(MA_GHIM).size} mã khác nhau, chờ 32`);
+  const rows = await query(db, `SELECT x, regexp_replace(x, $1, 'vn-') AS y,
+      EXISTS (SELECT 1 FROM areas a WHERE a.region_type = 'market' AND a.id = regexp_replace(x, $1, 'vn-')) AS co
+    FROM unnest($2::text[]) AS t(x) ORDER BY x`, [luat064(), MA_GHIM]);
+  const lech = rows.filter((r) => r.y === r.x || !r.co).map((r) => r.x);
+  if (lech.length) dung(`danh sách ghim lệch DB ${db}: ${lech.join(", ")} không có mã ngắn tương ứng`);
+  return rows.map((r) => r.x);
+}
+
+/** 32 mã dài: từ DB máy thu khi 064 chưa áp ở đó; DB đã áp 064 (0 mã dài) thì lấy danh sách ghim. Số khác → dừng gọi số. */
 async function maDai() {
   const rows = await query("oneinvest", "SELECT id FROM areas WHERE region_type = 'market' AND id ~ $1 ORDER BY id", [luat064()]);
-  if (rows.length !== 32) dung(`DB máy thu có ${rows.length} mã dài, chờ 32 — 064 đã áp ở đó?`);
-  return rows.map((r) => r.id);
+  if (rows.length === 32) return rows.map((r) => r.id);
+  if (rows.length !== 0) dung(`DB máy thu có ${rows.length} mã dài, chờ 32 hoặc 0`);
+  return kiemGhim("oneinvest");
+}
+
+/** Bản gốc chép từ DB đã áp 064 → đưa về trạng thái trước 064 bằng danh sách ghim (HT44). Chỉ ghi vào bản gốc dùng một lần.
+ *  Lúc 064 áp thật, 32 thị trường mã dài không có dòng con nào (rào 2 của 064), nên mọi dòng theo khoá ngoại trỏ tới chúng
+ *  được gỡ về NULL; các cột chữ và mảng mà 064 đổi xuôi thì đổi ngược; rồi đổi khoá areas về mã dài. Sau đó «sau» áp CHÍNH 064. */
+async function dungTruoc064() {
+  const pat = luat064();
+  const n = (await query(GOC, "SELECT count(*)::int n FROM areas WHERE region_type = 'market' AND id ~ $1", [pat]))[0].n;
+  if (n === 32) return;
+  if (n !== 0) dung(`bản gốc có ${n} mã dài, chờ 32 hoặc 0`);
+  const dai = await kiemGhim(GOC);
+  const c = new pg.Client({ connectionString: URL_DB(GOC) });
+  await c.connect();
+  const go = [];
+  try {
+    await c.query("BEGIN");
+    await c.query("CREATE TEMP TABLE _cap ON COMMIT DROP AS SELECT x AS ma_dai, regexp_replace(x, $1, 'vn-') AS ma_ngan FROM unnest($2::text[]) AS t(x)", [pat, dai]);
+    const fks = (await c.query(`SELECT c.conrelid::regclass::text AS bang, a.attname AS cot FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+      WHERE c.contype = 'f' AND c.confrelid = 'areas'::regclass ORDER BY 1, 2`)).rows;
+    for (const fk of fks) {
+      const r = await c.query(`UPDATE ${fk.bang} SET ${pg.escapeIdentifier(fk.cot)} = NULL WHERE ${pg.escapeIdentifier(fk.cot)} IN (SELECT ma_ngan FROM _cap)`);
+      if (r.rowCount) go.push(`${fk.bang}.${fk.cot} ${r.rowCount}`);
+    }
+    for (const [bang, cot] of [["area_sources", "area_id"], ["area_breakdowns", "area_id"], ["data_level_snapshot", "market_id"]]) {
+      if ((await c.query("SELECT to_regclass($1) AS t", [bang])).rows[0].t)
+        await c.query(`UPDATE ${bang} x SET ${cot} = c.ma_dai FROM _cap c WHERE x.${cot} = c.ma_ngan`);
+    }
+    await c.query("UPDATE areas a SET id = c.ma_dai FROM _cap c WHERE a.id = c.ma_ngan");
+    // Mảng đổi SAU areas: trigger 048 đòi mỗi mã trong market_codes là thị trường có thật.
+    for (const [bang, cot] of [["collection_units", "market_codes"], ["asset_nodes", "area_ids"]]) {
+      if ((await c.query("SELECT to_regclass($1) AS t", [bang])).rows[0].t)
+        await c.query(`UPDATE ${bang} u SET ${cot} = (SELECT array_agg(coalesce(c.ma_dai, m) ORDER BY o)
+            FROM unnest(u.${cot}) WITH ORDINALITY AS x(m, o) LEFT JOIN _cap c ON c.ma_ngan = x.m)
+          WHERE EXISTS (SELECT 1 FROM unnest(u.${cot}) m JOIN _cap c ON c.ma_ngan = m)`);
+    }
+    await c.query("COMMIT");
+  } catch (e) { await c.query("ROLLBACK").catch(() => {}); dung(`dựng lại trước 064 lỗi: ${e.message}`); } finally { await c.end(); }
+  const sau = (await query(GOC, `SELECT (SELECT count(*)::int FROM areas WHERE region_type = 'market' AND id = ANY ($1)) AS dai,
+      (SELECT count(*)::int FROM areas WHERE id = ANY (SELECT regexp_replace(x, $2, 'vn-') FROM unnest($1::text[]) x)) AS ngan`, [dai, pat]))[0];
+  if (sau.dai !== 32 || sau.ngan !== 0) dung(`dựng lại trước 064: ${sau.dai} mã dài, ${sau.ngan} mã ngắn còn sót — chờ 32 và 0`);
+  console.log(`dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: ${go.join(", ") || "không có"}`);
 }
 
 /** Commit đưa chuyển hướng vào. Mốc phải đứng trước nó, không thì ca «mã dài tra thêm» so bản đã có chuyển hướng với chính nó. */
@@ -76,6 +134,7 @@ async function banGoc() {
     const r = spawnSync("bash", [join(ROOT, "db/db-thu.sh"), GOC], { encoding: "utf8" });
     if (r.status !== 0) dung(r.stdout + r.stderr);
   }
+  await dungTruoc064();
   const t = await query(GOC, "SELECT to_regclass('_chm_goc') AS t");
   if (!t[0].t) await query(GOC, "CREATE TABLE _chm_goc AS SELECT now() AS dung_luc");
 }

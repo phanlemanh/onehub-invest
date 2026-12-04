@@ -11,8 +11,11 @@ mã, không truy vấn), ô insights của ma trận 9 ô `CHM-AC-7/8 data-api` 
 - Ô insights giữ chỗ trong ma trận 9 ô (số ô không đổi, `soO === 9`) nhưng đo đúng hợp đồng hôm nay: 410 cho cả mã ngắn lẫn mã dài,
   thân giống hệt. Không có dữ liệu để đột biến «bỏ đổi mã» bắt, nên ô này ra khỏi vòng đột biến; tám ô còn lại giữ nguyên đột biến
   (chiều đỏ).
-- Không sửa `scripts/chuyen-huong-ma-thi-truong/acceptance.mjs`, không sửa hồ sơ đã ký `chuyen-huong-ma-thi-truong` (cây
-  `_acceptance/` của nó không chạm). Không sửa mã data-api.
+- Không sửa cây hồ sơ đã ký `_acceptance/chuyen-huong-ma-thi-truong/`. Không sửa mã data-api.
+- Mở lại phạm vi 04/12 (Mạnh): 064 đã áp ở mọi DB, nên `scripts/chuyen-huong-ma-thi-truong/acceptance.mjs` được sửa ở hai chỗ:
+  `maDai()` lấy 32 mã dài từ `ma-dai-32.json` khi DB nguồn không còn mã dài (đối chiếu từng mã có mã ngắn tương ứng); và
+  `dungTruoc064()` đưa bản gốc dùng một lần về trước 064 — gỡ dòng theo khoá ngoại trỏ tới 32 thị trường về NULL, đổi ngược các cột
+  chữ và mảng mà 064 đổi xuôi, đổi khoá `areas` về mã dài. Trạng thái «sau» vẫn áp CHÍNH tệp 064 lên bản đó.
 
 ## Bảng phủ ca
 
@@ -21,6 +24,7 @@ mã, không truy vấn), ô insights của ma trận 9 ô `CHM-AC-7/8 data-api` 
 | Ô của ma trận | 8 ô có dữ liệu · ô insights (410) | 9 | executor chm_api, lượt ghim lại |
 | Trạng thái | trước 064 · sau 064 | 2 | chm_api |
 | Đột biến | 8 ô có dữ liệu bị bắt · ô insights không đột biến | 2 | chiều đỏ |
+| Nguồn bản gốc | DB còn 32 mã dài · DB đã áp 064 (0 mã dài, 3027 phường + 9 tin treo dưới 32 thị trường, đo 04/12) | 2 | maDai, dungTruoc064 |
 
 Ngoài phạm vi, vì: dựng lại đường insights (HT20 đã gỡ có chủ đích).
 
