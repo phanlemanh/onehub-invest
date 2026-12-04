@@ -69,6 +69,7 @@ evals:
     criterion: AC-9
     executor: judgment
     inputs: [AGENTS.md, docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md, docs/ROADMAP.md]
+    paths: [AGENTS.md, docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md, docs/ROADMAP.md]
     question: "Phần sửa luật 7 trong ba tệp có chỉ mở ngoại lệ cho nhãn đọc gộp của bài chỉ có ảnh S03 đi qua bộ luật xác định, có nêu lời của Mạnh và mức sai đã chấp nhận, và giữ nguyên mọi đường khác của luật 7 không?"
     evidence_required: [run_id, verifier, verified_at, output]
   - id: E10
