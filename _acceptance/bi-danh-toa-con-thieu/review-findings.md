@@ -50,14 +50,14 @@ Một tác tử ngữ cảnh mới soát diff `73d009f85...d5fc83b32`, bỏ qua 
   file: `pipeline/lib/ghep-tin-danh-muc.mjs:28`
   severity: medium
   source: bugs
-  plain: Tin viết «M1 M2» hay «tầng 12 M2» có thể mất tên toà M2 vì luật hiểu nhầm là đơn vị m².
+  Người dùng thấy gì: Tin viết «M1 M2» hay «tầng 12 M2» có thể mất tên toà M2 vì luật hiểu nhầm là đơn vị m².
   detail: Mẫu `(?<![0-9])[0-9]{1,3} ?M[23]` khớp cả số tầng hay số thứ tự đứng ngay trước tên toà. Ở «tầng 12 M2», «12 M2» bị xoá như một diện tích. Ở «M1 M2», dù «1» dính chữ M đứng trước, cụm «1 M2» vẫn khớp vì lookbehind chỉ cấm chữ số. Tin đó rơi về gắn một toà, hoặc không gắn toà. Đề xuất ghi vào known-limits của hàng, hoặc mở hàng sau.
 
 - **Ma trận BDT-3 thiếu ca «M1 M2» và «tầng 12 M3»**
   file: `pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs`
   severity: low
   source: measurement
-  plain: Thước chưa có hai mẫu chữ dễ sai ở trên nên không đỏ khi luật nuốt tên toà.
+  Người dùng thấy gì: Thước chưa có hai mẫu chữ dễ sai ở trên nên không đỏ khi luật nuốt tên toà.
   detail: MA_TRAN có chín phần tử, đều là đơn vị đứng riêng hoặc tên toà đứng riêng. Chưa có tổ hợp hai tên toà liền nhau, hay số tầng đứng trước tên toà.
 
 ## Kho công khai
