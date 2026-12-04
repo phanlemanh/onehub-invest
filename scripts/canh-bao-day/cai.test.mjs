@@ -37,14 +37,24 @@ function moiTruong({ token = SENTINEL, quyen = 0o600 } = {}) {
 }
 
 /** Bộ chạy giả: ghi sổ [lệnh, đối số], trả nhánh git theo cấu hình. */
-function boChayGia({ nhanh = "main" } = {}) {
+/** Bộ chạy giả: ghi sổ [lệnh, đối số], trả nhánh git theo cấu hình; launchctl giả giữ tập nhãn đã nạp (`nap`, dùng chung
+ * được giữa các lượt): bootstrap thêm, bootout bớt (trừ khi `bootoutHong`), print trả 0 khi nhãn đang nạp. */
+function boChayGia({ nhanh = "main", nap = new Set(), bootoutHong = false } = {}) {
   const so = [];
   const boChay = (cmd, args) => {
     so.push([cmd, args]);
     if (cmd === "git") return { status: 0, stdout: `${nhanh}\n` };
+    if (cmd === "launchctl") {
+      if (args[0] === "bootstrap") nap.add(cai.TEN);
+      if (args[0] === "bootout") {
+        if (bootoutHong || !nap.has(cai.TEN)) return { status: bootoutHong ? 5 : 3, stdout: "" };
+        nap.delete(cai.TEN);
+      }
+      if (args[0] === "print") return { status: nap.has(args[1].split("/").pop()) ? 0 : 113, stdout: "" };
+    }
     return { status: 0, stdout: "" };
   };
-  return { boChay, so };
+  return { boChay, so, nap };
 }
 
 function chayCai(lenh, argv, mt, bc) {
@@ -154,13 +164,27 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     const bc = boChayGia();
     const { ma, dong } = chayCai("go", [], mt, bc);
     assert.equal(ma, 0);
-    assert.deepEqual(bc.so, [["launchctl", ["bootout", `gui/${mt.uid}`, cai.duongPlist(mt.home)]]]);
+    assert.deepEqual(bc.so, [
+      ["launchctl", ["bootout", `gui/${mt.uid}`, cai.duongPlist(mt.home)]],
+      ["launchctl", ["print", `gui/${mt.uid}/${cai.TEN}`]],
+    ]);
     assert.ok(!existsSync(cai.duongPlist(mt.home)), "plist còn");
     assert.ok(!existsSync(cai.duongTrangThai(mt.root)), "tệp trạng thái còn");
     assert.equal(bam(cai.duongLog(mt.root)), bamLog, "log bị đụng");
     assert.equal(bam(cai.duongToken(mt.home)), bamToken, "token bị đụng");
     assert.equal(dong.filter((l) => l.includes("thu hồi")).length, 1, "đúng một dòng nhắc thu hồi");
     assert.ok(!dong.join("\n").includes(SENTINEL));
+  });
+
+  test("VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ»", () => {
+    const mt = moiTruong();
+    const nap = new Set();
+    chayCai("cai", [], mt, boChayGia({ nap }));
+    assert.ok(nap.has(cai.TEN), "cai phải nạp nhãn");
+    const { ma, dong } = chayCai("go", [], mt, boChayGia({ nap, bootoutHong: true }));
+    assert.equal(ma, 1);
+    assert.ok(existsSync(cai.duongPlist(mt.home)), "plist bị xoá dù job còn nạp");
+    assert.ok(!dong.some((l) => l.startsWith("đã gỡ")), dong.join("\n"));
   });
 
   test("VH1b-AC-2 go --xoa-token: xoá thêm tệp token", () => {
@@ -265,6 +289,22 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.equal(ma, 5);
     assert.ok(!existsSync(path.join(home, "ra.json")), "con đã chạy");
     assert.match(log.join("\n"), /chủ tệp token/);
+    // Tệp token là thư mục quyền 600: đọc lỗi EISDIR → thoát 5 một dòng log, không ném, con không chạy.
+    const thuMuc = path.join(home, "la-thu-muc");
+    mkdirSync(thuMuc);
+    chmodSync(thuMuc, 0o600);
+    const log2 = [];
+    const ma2 = await chayBoc({
+      tepToken: thuMuc,
+      conPath: path.join(root, "scripts/canh-bao-day.mjs"),
+      argv: [],
+      env: { CON_RA: path.join(home, "ra2.json") },
+      ghiLog: (l) => log2.push(l),
+    });
+    chmodSync(thuMuc, 0o700);
+    assert.equal(ma2, 5);
+    assert.ok(!existsSync(path.join(home, "ra2.json")), "con đã chạy");
+    assert.match(log2.join("\n"), /đọc tệp token lỗi EISDIR/);
   });
 
   test("VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca", () => {
@@ -398,7 +438,7 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       assert.deepEqual(loai(g.so), ["issue create"]);
     });
 
-    test("hai gói mo cùng khoá liền nhau → đúng 1 issue", () => {
+    test("VH1b-AC-4 hai gói mo cùng khoá → 1 issue", () => {
       const g = ghGia([]);
       xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
       xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
@@ -432,7 +472,7 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
 
   describe("VH1b-AC-4 gói lệch khuôn", () => {
     for (const [ten, g] of LECH) {
-      test(`lệch: ${ten} → thoát 1, 0 lời gọi gh`, () => {
+      test(`VH1b-AC-4 lệch khuôn: ${ten}`, () => {
         const dir = tam("xl-lech");
         const ev = path.join(dir, "event.json");
         const ghSo = path.join(dir, "gh-so.txt");
@@ -449,7 +489,7 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
       });
     }
 
-    test("docGoiTin và bộ đọc workflow cùng kết quả từng ca (10 lệch + 6 hợp lệ)", () => {
+    test("VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca", () => {
       const ket = (f, g) => {
         try {
           return { ok: f(structuredClone(g)) };
@@ -496,7 +536,7 @@ function soatWorkflow(van) {
 }
 
 describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
-  test("cai-workflow.yml: chỉ repository_dispatch canh-bao, issues write + contents read, concurrency theo khoá, chỉ GITHUB_TOKEN", () => {
+  test("VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ", () => {
     assert.deepEqual(soatWorkflow(readFileSync(WF, "utf8")), []);
   });
 
@@ -508,12 +548,12 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
     assert.equal(chay.env?.GH_TOKEN, "${{ secrets.GITHUB_TOKEN }}");
   });
 
-  test("chiều đỏ VH1b-AC-5: bản chép thêm contents: write thì ca đỏ gọi tên quyền", () => {
+  test("chiều đỏ VH1b-AC-5: contents: write thì ca đỏ gọi tên quyền", () => {
     const loi = soatWorkflow(readFileSync(WF, "utf8").replace(/contents: read/, "contents: write"));
     assert.ok(loi.some((l) => /contents/.test(l)), loi.join("; "));
   });
 
-  test("xuat-workflow --dich chép đúng hai tệp (băm bằng nguồn), không gọi git", () => {
+  test("VH1b-AC-5 xuat-workflow chép đúng hai tệp cùng băm, không gọi git", () => {
     const dich = tam("xuat");
     const so = [];
     const boChay = (lenh, args) => (so.push([lenh, ...args]), { status: 0, stdout: "", stderr: "" });
@@ -603,7 +643,8 @@ function dienTap({ suaPlist = (v) => v } = {}) {
   mkdirSync(path.dirname(hb), { recursive: true });
 
   // (1) cài — launchctl/plutil/git giả; plist thật ghi vào HOME tạm.
-  const boChay = (lenh, args) => (lenh === "git" ? { status: 0, stdout: "main\n" } : { status: 0, stdout: "", stderr: "" });
+  const bc = boChayGia();
+  const boChay = bc.boChay;
   const dongCai = [];
   assert.equal(cai.chay("cai", [], { root: goc, home, node: process.execPath, uid: 501, boChay, ghi: (l) => dongCai.push(l) }), 0, dongCai.join("\n"));
   const plist = cai.duongPlist(home);
@@ -628,6 +669,7 @@ function dienTap({ suaPlist = (v) => v } = {}) {
   const t0 = new Date("2026-11-13T03:00:00Z"); // 10:00 giờ VN — ngưỡng ngày
   writeFileSync(hb, dongHb(MAU_UP, new Date(t0.getTime() - 60_000)));
   const xanh = luot(t0);
+  const logXanh = readFileSync(cai.duongLog(goc), "utf8");
   const goiXanh = (existsSync(path.join(d, "gh.log")) ? readFileSync(path.join(d, "gh.log"), "utf8") : "").split("\n").filter((l) => l.startsWith("api ")).length;
 
   // (3) cấy chuỗi DOWN s03, lượt theo nhịp đọc từ plist tới khi issue mở (trần 3 giờ giả).
@@ -654,7 +696,8 @@ function dienTap({ suaPlist = (v) => v } = {}) {
 
   const dongGo = [];
   const maGo = cai.chay("go", [], { root: goc, home, uid: 501, boChay, ghi: (l) => dongGo.push(l) });
-  return { nhip, phut, xanh, goiXanh, issues: issues(), luotHoi, maLuot, maGo, sachGo: !existsSync(plist) && !existsSync(cai.duongTrangThai(goc)), log: readFileSync(cai.duongLog(goc), "utf8") };
+  const napSauCai = dongCai.length > 0 && bc.so.some(([l, a]) => l === "launchctl" && a[0] === "bootstrap");
+  return { nhip, phut, xanh, goiXanh, logXanh, napSauCai, napSauGo: [...bc.nap], goiBootout: bc.so.filter(([l, a]) => l === "launchctl" && a[0] === "bootout").length, issues: issues(), luotHoi, maLuot, maGo, sachGo: !existsSync(plist) && !existsSync(cai.duongTrangThai(goc)), log: readFileSync(cai.duongLog(goc), "utf8") };
 }
 
 /** Biên của ô cơ hội: issue mở ≤ 35′ sau khi cấy. */
@@ -663,14 +706,14 @@ function bienMo(kq) {
 }
 
 describe("VH1b-AC-6 diễn tập đầu-cuối", { skip: !coPlutil && "không có /usr/bin/plutil (chỉ macOS)" }, () => {
-  test("cài → lượt xanh → cấy DOWN s03 → mở ≤ 35′ → hồi hai lượt thì đóng → gỡ sạch", () => {
+  test("VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch", () => {
     assert.ok(MAU_DOWN && MAU_UP, "không rút được dòng heartbeat mẫu từ fixture VH1");
     const kq = dienTap();
     console.log(`StartInterval=${kq.nhip} phut=${kq.phut}`);
     assert.equal(kq.nhip, 300);
     assert.equal(kq.xanh.status, 0, kq.xanh.stderr);
     assert.equal(kq.goiXanh, 0, "lượt xanh không gửi gói nào");
-    assert.ok(kq.log.length > 0, "lượt xanh ghi log");
+    assert.match(kq.logXanh, /canh-bao-boc: lượt xong mã 0/, "lượt xanh ghi một dòng log của chính nó");
     assert.ok(!kq.log.includes(SENTINEL), "token không lọt vào log");
     assert.deepEqual(kq.maLuot.filter((m) => m !== 0), [], `mọi lượt thoát 0: ${kq.maLuot}`);
     bienMo(kq);
@@ -679,11 +722,14 @@ describe("VH1b-AC-6 diễn tập đầu-cuối", { skip: !coPlutil && "không c�
     assert.equal(kq.luotHoi, 2, "đóng sau đúng hai lượt hồi");
     assert.equal(kq.maGo, 0);
     assert.ok(kq.sachGo, "gỡ sạch plist và trạng thái");
+    assert.ok(kq.napSauCai, "cai đã nạp job vào launchctl giả");
+    assert.deepEqual(kq.napSauGo, [], "sau go sổ launchctl giả còn nhãn");
   });
 
-  test("chiều đỏ VH1b-AC-6: plist StartInterval 3600 thì biên gọi «35′»", () => {
+  test("chiều đỏ VH1b-AC-6: StartInterval 3600 thì > 35′, ca đỏ gọi «35′»", () => {
     const kq = dienTap({ suaPlist: (v) => v.replace(/<integer>300<\/integer>/, "<integer>3600</integer>") });
     assert.equal(kq.nhip, 3600);
+    assert.ok(Number.isFinite(kq.phut) && kq.phut > 35, `chiều đỏ phải có issue mở, và mở sau 35′: phut=${kq.phut}`);
     assert.throws(() => bienMo(kq), /35′/);
   });
 });

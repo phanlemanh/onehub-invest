@@ -115,7 +115,11 @@ export function chay(lenh, argv = [], o = {}) {
     return 0;
   }
   if (lenh === "go") {
-    boChay("launchctl", ["bootout", muc, plist]);
+    boChay("launchctl", ["bootout", muc, plist]); // chưa nạp thì bootout lỗi — xét bằng print ngay sau
+    if (boChay("launchctl", ["print", `${muc}/${TEN}`]).status === 0) {
+      ghi(`lỗi: ${TEN} vẫn nạp sau launchctl bootout — chưa xoá plist, chưa gỡ`);
+      return 1;
+    }
     rmSync(plist, { force: true });
     rmSync(duongTrangThai(root), { force: true });
     if (argv.includes("--xoa-token")) {

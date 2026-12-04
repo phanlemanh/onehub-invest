@@ -69,7 +69,8 @@ Báo job đã nạp chưa và dòng log cuối kèm số phút.
 node scripts/canh-bao-day/cai.mjs go
 ```
 
-`launchctl bootout`, xoá plist và tệp trạng thái; giữ log và giữ tệp token. `go --xoa-token` xoá thêm tệp token. Gỡ hẳn thì thu
+`launchctl bootout`, kiểm bằng `launchctl print` rằng job đã gỡ (còn nạp thì thoát 1, chưa xoá gì), rồi xoá plist và tệp
+trạng thái; giữ log và giữ tệp token. `go --xoa-token` xoá thêm tệp token. Gỡ hẳn thì thu
 hồi token trên GitHub (mục Token, bước 3).
 
 ## Workflow ở kho riêng tư
@@ -84,7 +85,9 @@ Lùi: xoá hai tệp đó trong kho riêng tư.
 
 ## Đọc log
 
+- `canh-bao-boc: lượt xong mã N` — mỗi lượt đúng một dòng, kể cả lượt không có việc; khoảng cách giữa hai dòng liền nhau là
+  nhịp thật của launchd (300 giây). Dòng này thưa đi hoặc dừng hẳn nghĩa là job không còn chạy.
 - `gửi: mo s03` — đã gửi gói mở; issue do workflow tạo.
 - `WARN canh-bao: nguồn «…» vắng` — tệp nguồn không có, bỏ điều kiện dựa trên nó, không đóng issue đang mở.
-- `canh-bao-boc: token vắng | quyền … khác 600 | chủ …` — thoát 5; sửa tệp token theo mục Token.
+- `canh-bao-boc: token vắng | quyền … khác 600 | chủ … | đọc tệp token lỗi …` — thoát 5; sửa tệp token theo mục Token.
 - `canh-bao: LỖI GỬI` — thoát 4; xem token còn hạn, kho còn riêng tư.

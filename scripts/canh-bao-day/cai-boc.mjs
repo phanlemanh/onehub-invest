@@ -31,19 +31,28 @@ export async function chayBoc({ tepToken, conPath, argv = [], env = process.env,
     log("chủ tệp token khác người chạy — không chạy");
     return MA_TOKEN;
   }
-  const token = readFileSync(tepToken, "utf8").trim();
+  let token;
+  try {
+    token = readFileSync(tepToken, "utf8").trim();
+  } catch (e) {
+    log(`đọc tệp token lỗi ${e.code ?? "?"} — không chạy`);
+    return MA_TOKEN;
+  }
   if (!token) {
     log("token rỗng — không chạy");
     return MA_TOKEN;
   }
-  return await new Promise((resolve) => {
+  const ma = await new Promise((resolve) => {
     const con = spawn(process.execPath, [conPath, ...argv], { env: { ...env, GH_TOKEN: token }, stdio: "inherit" });
     con.on("error", (e) => {
       log(`không chạy được bộ đẩy: ${e.code ?? e.message}`);
       resolve(1);
     });
-    con.on("exit", (ma, tinHieu) => resolve(tinHieu ? 1 : (ma ?? 1)));
+    con.on("exit", (m, tinHieu) => resolve(tinHieu ? 1 : (m ?? 1)));
   });
+  // Mỗi lượt một dòng, kể cả lượt xanh không có việc: log là bằng chứng job còn chạy theo nhịp (hồ sơ áp bước 1).
+  log(`lượt xong mã ${ma}`);
+  return ma;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -75,31 +75,43 @@ nguyên làm lịch sử.
 
 Chạy trong 07–22h giờ VN (ngưỡng ngày của `s03` là 30′ DOWN; đêm là 60′). Thư mục tạm `T` cho log cấy và trạng thái diễn tập.
 
-1. **Lượt đầu xanh.** Sau `cai`, đợi lượt RunAtLoad:
+1. **Lượt đầu xanh, nhịp thật của launchd.** Sau `cai`, đợi lượt RunAtLoad và thêm hai nhịp (khoảng 11′):
 
    ```bash
    node scripts/canh-bao-day/cai.mjs kiem
    ```
 
-   Mong đợi: `đã nạp`, log có dòng của lượt đầu; `gh issue list -R phanlemanh/onehub-coord --label canh-bao --state open` không
-   thêm issue nào khi mọi điều kiện thật xanh (lượt đầu gửi 0 gói).
-2. **Tạm dừng job thật, cấy `s03`.** Job thật cùng đọc issue mở theo khoá; thấy `s03` mở trong khi điều kiện thật xanh thì nó sẽ
-   đóng issue diễn tập sau hai lượt. Nên tạm dừng nó trong bước 2–3:
+   ```bash
+   grep 'canh-bao-boc: lượt xong' pipeline/logs/canh-bao-day.log | tail -3
+   ```
+
+   ```bash
+   plutil -extract StartInterval raw ~/Library/LaunchAgents/com.oneinvest.canh-bao-day.plist
+   ```
+
+   Mong đợi: `kiem` báo `đã nạp`; mỗi lượt có đúng một dòng `canh-bao-boc: lượt xong mã 0`, kể cả lượt không có việc (lượt
+   đầu ghi log); khoảng cách giữa các dòng liền nhau bằng `StartInterval` (300 giây) ±1′, đo trên dòng do chính launchd gọi;
+   `gh issue list -R phanlemanh/onehub-coord --label canh-bao --state open` không thêm issue nào khi mọi điều kiện thật xanh
+   (lượt đầu gửi 0 gói). Ghi `StartInterval` đọc được và các giờ của ba dòng.
+2. **Tạm dừng job thật, cấy `s03`, chạy theo đúng nhịp của plist.** Job thật cùng đọc issue mở theo khoá; thấy `s03` mở trong
+   khi điều kiện thật xanh thì nó sẽ đóng issue diễn tập sau hai lượt. Nên tạm dừng nó trong bước 2–3:
 
    ```bash
    launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.oneinvest.canh-bao-day.plist
    ```
 
-   Cấy chuỗi DOWN theo khuôn VH1 (khuôn dòng ở fixture `scripts/canh-bao-day.test.mjs`) vào
-   `T/home/.openclaw/logs/oneinvest-zalo-pipe.log`: một dòng giờ (bây giờ − 30′) và một dòng giờ bây giờ, dạng
-   `<ISO UTC> heartbeat zalouser DOWN accs=0/1 reason=stopped`. Rồi chạy bọc một lần:
+   Giờ cấy = bây giờ. Ghi vào `T/home/.openclaw/logs/oneinvest-zalo-pipe.log` một dòng DOWN theo khuôn VH1 (khuôn dòng ở
+   fixture `scripts/canh-bao-day.test.mjs`) mang giờ cấy: `<ISO UTC> heartbeat zalouser DOWN accs=0/1 reason=stopped`. Rồi lặp,
+   tối đa 10 lượt: chạy bọc một lần; issue `canh-bao` khoá `s03` chưa mở thì thêm một dòng DOWN mang giờ hiện tại, ngủ đúng
+   `StartInterval` vừa đọc ở bước 1, chạy lại. Không cấy dòng lùi giờ.
 
    ```bash
    CANH_BAO_TOKEN_TEP=~/.config/onehub/canh-bao-day.token node scripts/canh-bao-day/cai-boc.mjs --goc T/goc --home T/home --trang-thai T/trang-thai.json
    ```
 
-   Mong đợi: dòng `gửi: mo s03`, thoát 0; đúng 1 issue `canh-bao` mới mở ở onehub-coord, thân mở đầu `canh-bao-khoa: s03`;
-   giờ tạo issue − giờ dòng DOWN đầu ≤ 35′ (ngưỡng ô cơ hội `bat_khi`). Ghi số phút đo được.
+   Mong đợi: các lượt đầu thoát 0, không gửi gì; lượt có chuỗi DOWN đủ 30′ in `gửi: mo s03`; đúng 1 issue `canh-bao` mới ở
+   onehub-coord, thân mở đầu `canh-bao-khoa: s03`; giờ tạo issue − giờ cấy ≤ 35′ (ngưỡng ô cơ hội `bat_khi`). Số phút này phụ
+   thuộc nhịp: nhịp 300 giây cho khoảng 30–35′ (giả lập: 34′); nhịp 3600 giây cho 60′ và vượt ngưỡng. Ghi số phút và số lượt.
 3. **Hồi.** Thêm vào cùng tệp log một dòng `<ISO UTC bây giờ> heartbeat zalouser up accs=1/1`, rồi chạy lại lệnh bọc ở bước 2
    hai lần. Mong đợi: lượt hai gửi `dong s03`; issue diễn tập đóng.
 4. **Gỡ sạch, cài lại.**
@@ -112,5 +124,5 @@ Chạy trong 07–22h giờ VN (ngưỡng ngày của `s03` là 30′ DOWN; đê
    `~/.config/onehub/canh-bao-day.token`. Rồi `node scripts/canh-bao-day/cai.mjs cai` để job chạy tiếp, và
    `node scripts/canh-bao-day/cai.mjs kiem` báo `đã nạp`.
 
-Báo XONG kèm số thật cạnh số chạy thử: số phút bước 2 (so 34′ giả lập, ngưỡng 35′), số lượt hồi tới khi đóng (so 2), số issue
+Báo XONG kèm số thật cạnh số chạy thử: `StartInterval` và khoảng cách các dòng log bước 1 (so 300 giây), số phút bước 2 (so 34′ giả lập, ngưỡng 35′), số lượt hồi tới khi đóng (so 2), số issue
 mở trước và sau. Lệch thì dừng và báo, không tự sửa cho khớp.
