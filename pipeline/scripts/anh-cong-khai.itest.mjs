@@ -365,7 +365,10 @@ test("ACT-AC-2 ảnh đầu bị loại trước cổng (hỏng, quá nhỏ, ngo
     writeFileSync(join(kho, "actx", be), await sharp({ create: { width: 150, height: 150, channels: 3, background: "#777" } }).jpeg().toBuffer());
     await tin("act-h1"); await anh("act-h1", 0, hong); await anh("act-h1", 1, await tepAnh("ok"));
     await tin("act-h2"); await anh("act-h2", 0, be); await anh("act-h2", 1, await tepAnh("ok"));
-    await tin("act-h3"); await anh("act-h3", 0, `${SNAP}/../../ngoai-h3.jpg`); await anh("act-h3", 1, await tepAnh("ok"));
+    // Ngoài gốc: symlink trong kho trỏ ra thư mục ngoài (đường «..» bị CHECK media_local_file_shape chặn từ lúc chèn).
+    writeFileSync(join(ngoai, "ngoai-h3.jpg"), readFileSync(join(kho, "actx", be)));
+    symlinkSync(join(ngoai, "ngoai-h3.jpg"), join(kho, "actx", SNAP, "media", "tron-h3.jpg"));
+    await tin("act-h3"); await anh("act-h3", 0, `${SNAP}/media/tron-h3.jpg`); await anh("act-h3", 1, await tepAnh("ok"));
     // Hai tin chung một ảnh giấy tờ: một lần gọi model, tin hai dùng lại kết luận theo nội dung.
     const gt = await tepAnh("giay_to", { ten: "chung-gt.jpg" });
     await tin("act-g1"); await anh("act-g1", 0, gt);
