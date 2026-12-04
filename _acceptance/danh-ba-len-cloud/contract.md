@@ -115,4 +115,8 @@ trong câu đếm, không ca dữ liệu thật). `[GIẢ ĐỊNH]` không có d
   `scripts/quet-ten-nguon-html.mjs`, `_acceptance/config.yaml` (khoá executor `dn4_*`).
 - Thứ tự: S3 mở sau khi HT10 (`pipeline/sync-cloud.mjs`) và DA15 (`v_project_attributes`) vào `main`; số migration xin GS lúc đó.
 - Đường cắt với DA13: `design.md` §3. P1 đã đổi AC-10/E14 của DA13 sang đo «DA13 không thêm vào FILL» (04/12); DN4 không sửa eval của DA13.
-- Đường nền chưa chạy: cần khoá s4 trên Mac mini hoặc phiên soát M5.
+- Đường nền (phiên soát M5, `soat-m5 ket-qua`): lượt `58379d0d6-20261205T041802`, sha `58379d0d6101709d4c12deeb17a3fb1c5a07a3d9`,
+  main nhân bản `f181dc3ed`, bắt đầu 2026-12-05T04:18:02+0700, kết thúc 2026-12-05T04:41:29+0700. app xanh (1375/1420, 0 đỏ,
+  11 bỏ qua, 239 giây) · pipeline xanh (1320/1416, 0 đỏ, 34 bỏ qua, 589 giây) · agent xanh (421/432, 0 đỏ, 1 bỏ qua) · data-api
+  xanh · scripts ĐỎ một ca: `scripts/chep-db-sang-m5.test.mjs` (798/826, 18 bỏ qua). Nhánh chỉ đổi `_acceptance/danh-ba-len-cloud/**`,
+  nên ca đỏ có từ `main`, không do DN4; ghi là nền đỏ có tên, quyết ở Cổng Phạm vi, không gỡ trong hàng này.
