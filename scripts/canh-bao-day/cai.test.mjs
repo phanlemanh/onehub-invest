@@ -339,6 +339,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.ok(!existsSync(path.join(home, "ra.json")), "con đã chạy");
     assert.match(log.join("\n"), /chủ tệp token/);
     assert.equal(log.length, 1, `chủ khác: đúng một dòng log — ${log.join(" | ")}`);
+    assert.ok(!log.join("\n").includes(SENTINEL), "sentinel lọt vào log ca chủ khác");
     // Tệp token là thư mục quyền 600: đọc lỗi EISDIR → thoát 5 một dòng log, không ném, con không chạy.
     const thuMuc = path.join(home, "la-thu-muc");
     mkdirSync(thuMuc);
@@ -356,6 +357,7 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.ok(!existsSync(path.join(home, "ra2.json")), "con đã chạy");
     assert.match(log2.join("\n"), /đọc tệp token lỗi EISDIR/);
     assert.equal(log2.length, 1, `EISDIR: đúng một dòng log — ${log2.join(" | ")}`);
+    assert.ok(!log2.join("\n").includes(SENTINEL), "sentinel lọt vào log ca EISDIR");
   });
 
   test("VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca", () => {
@@ -465,6 +467,11 @@ const BIEN = [
   ["v là chuỗi \"1\"", goiTin({ v: "1" })],
   ["nguồn ba chữ số", goiTin({ nguon: "S123" })],
   ["thiếu khoá nguon", goiThieu("nguon")],
+  ["nguồn có đầu lạ (neo đầu)", goiTin({ nguon: "XS01" })],
+  ["nguồn có chữ thay số", goiTin({ nguon: "S1a" })],
+  ["event_type có đuôi lạ", goiTin({}, { event_type: "canh-bao-x" })],
+  ["khoá job-fail rỗng", goiTin({ khoa: "job-fail:" })],
+  ["khoá job-fail có dấu hai chấm", goiTin({ khoa: "job-fail:a:b" })],
   ["thiếu khoá v", goiThieu("v")],
   ["thiếu khoá viec", goiThieu("viec")],
   ["thiếu khoá trang_thai", goiThieu("trang_thai")],

@@ -1,6 +1,6 @@
 # VH1b — bảng vế × phép đo (trước vòng chấm 3, GS phán 04/12)
 
-Mỗi vế máy đo được của AC-1…AC-6 (109 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
+Mỗi vế máy đo được của AC-1…AC-6 (115 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
 ca phải ĐỎ. Bản chép không cấy chạy cả sáu khối ca phải XANH. Lệnh dựng lại bảng này:
 
 ```bash
@@ -43,6 +43,10 @@ Tự soát lần 4 chỉ ra năm vế biên (mức thấp); đã siết và thê
   với khoá `s03` — dòng khoá phải trọn dòng).
 - AC-2: nhánh `zcode/zv-main` và `main-cu` phải bị từ chối.
 - AC-1: ca `ve` chạy thật đặt thư mục đang đứng là thư mục tạm, nên gốc mặc định phải theo vị trí `cai.mjs`.
+
+Tự soát lần 5 chỉ ra hai chỗ; đã siết và thêm sáu phép cấy (3k, 4O–4S):
+- AC-3: ca chủ khác và ca EISDIR nay soát sentinel trong log (trước chỉ soát bốn ca chạy bằng tiến trình con).
+- AC-4: mẫu biên nguồn `XS01`, `S1a`; `event_type` `canh-bao-x`; khoá `job-fail:` rỗng và `job-fail:a:b`.
 
 ## Vế máy đo (cấy lỗi)
 
@@ -95,6 +99,7 @@ Tự soát lần 4 chỉ ra năm vế biên (mức thấp); đã siết và thê
 | 3g | AC-3 | đọc token lỗi → thoát 5 một dòng log | `cai-boc.mjs` | VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con | đỏ (bắt được) |
 | 3i | AC-3 | quyền khác 0600 (0400, 0700) → thoát 5 | `cai-boc.mjs` | VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con | đỏ (bắt được) |
 | 3j | AC-3 | token vắng → đúng một dòng log | `cai-boc.mjs` | VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con | đỏ (bắt được) |
+| 3k | AC-3 | sentinel không lọt vào log ca chủ khác | `cai-boc.mjs` | VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con | đỏ (bắt được) |
 | 3h | AC-3 | sentinel không có trong stdout, stderr, log | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 4a | AC-4 | có issue mở → bình luận | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
 | 4b | AC-4 | dong × có issue → đóng | `cai-xu-ly.mjs` | dong × có issue mở → issue comment + issue close | đỏ (bắt được) |
@@ -127,6 +132,11 @@ Tự soát lần 4 chỉ ra năm vế biên (mức thấp); đã siết và thê
 | 4L | AC-4 | luật việc: thiếu khoá viec bị từ chối | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: thiếu khoá viec → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4M | AC-4 | luật trạng thái: thiếu khoá trang_thai bị từ chối | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: thiếu khoá trang_thai → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4N | AC-4 | luật khoá: thiếu khoá khoa bị từ chối | `cai-xu-ly.mjs` | VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca | đỏ (bắt được) |
+| 4O | AC-4 | luật nguồn: neo đầu khuôn Sdd | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: nguồn có đầu lạ (neo đầu) → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4P | AC-4 | luật nguồn: hai CHỮ SỐ sau S | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: nguồn có chữ thay số → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4Q | AC-4 | luật event_type: đúng canh-bao | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: event_type có đuôi lạ → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4R | AC-4 | luật khoá: job-fail không rỗng | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá job-fail rỗng → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4S | AC-4 | luật khoá: job-fail không dấu hai chấm | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá job-fail có dấu hai chấm → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4x | AC-4 | luật khoá: auth-fail-S đúng hai chữ số | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá auth-fail ba chữ số → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4y | AC-4 | luật khoá: job-fail chữ thường | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá job-fail chữ hoa → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4z | AC-4 | luật v: đúng số 1 (không ép kiểu) | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: v là chuỗi "1" → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
@@ -158,7 +168,7 @@ Tự soát lần 4 chỉ ra năm vế biên (mức thấp); đã siết và thê
 | 6f | AC-6 | sau go sổ launchctl giả không còn nhãn | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6g | AC-6 | in nhịp đọc từ plist và số phút đo (đầu ra E6) | `cai.test.mjs` | đầu ra E6 thiếu dòng /^StartInterval=300 phut=\d+$/ | đỏ (bắt được) |
 
-cay-loi: 109 vế, 0 hỏng
+cay-loi: 115 vế, 0 hỏng
 
 Các ca «chiều đỏ» viết sẵn trong hợp đồng (AC-1 StartInterval 600, AC-3 bọc bỏ argv, AC-4 bỏ tra issue mở, AC-5 contents: write,
 AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. Chúng đứng song song với bảng trên, không thay bảng.
