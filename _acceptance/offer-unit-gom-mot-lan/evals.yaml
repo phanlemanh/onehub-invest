@@ -36,7 +36,7 @@ evals:
     cmd: bash _acceptance/offer-unit-gom-mot-lan/probes/that.sh toc-do
     long_running: 45
     paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, pipeline/sql/600_data_flow.sql]
-    expected: "Làm nóng rồi năm vòng đảo thứ tự: trung vị 600 đủ với 160 ≤ 70% với 138; (600 đủ − 600 nền) với 160 ≤ 2 giây và ≤ 20% của 600 nền (600 nền bỏ ba khuôn số mốc của do-may-thu.mjs); EXPLAIN gan_can_link, truc_link: Aggregate dưới CTE gom loops=1 với 160, > 1.000 với 138; tải trên 8 thì bỏ vòng, thiếu năm vòng thì mã 2; in số thô và tải. Chiều đỏ: thay 160 bằng 138 → cả ba điều kiện đỏ."
+    expected: "Làm nóng rồi năm vòng đảo thứ tự: trung vị 600 đủ với 160 ≤ 70% với 138; (600 đủ − 600 nền) với 160 ≤ 2 giây và ≤ 20% của 600 nền (600 nền bỏ ba khuôn số mốc của do-may-thu.mjs); EXPLAIN gan_can_link, truc_link: Aggregate dưới CTE gom loops=1 với 160; với bản 138, mỗi CTE chậm hơn bản mới ít nhất 5 lần; tải trên 8 thì bỏ vòng, thiếu năm vòng thì mã 2; in số thô và tải. Chiều đỏ: thay 160 bằng 138 → cả ba điều kiện đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-4

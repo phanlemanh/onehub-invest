@@ -1,6 +1,6 @@
 // toc-do.mjs — phần tính thuần của E4 (AC-3): kết luận từ số đo và đọc số lần chạy bước gom từ EXPLAIN. Không nối DB.
 
-export const NGUONG = Object.freeze({ tiLeNhanh: 0.7, chenhMs: 2000, chenhTiLe: 0.2, loopsCu: 1000 });
+export const NGUONG = Object.freeze({ tiLeNhanh: 0.7, chenhMs: 2000, chenhTiLe: 0.2, lanCham: 5 });
 
 export const trungVi = (ds) => {
   if (!ds.length) throw new Error("trungVi: mảng rỗng");
@@ -9,10 +9,12 @@ export const trungVi = (ds) => {
 
 /**
  * Kết luận AC-3. Mảng thời gian (ms) xếp theo vòng; du160[i] và nen160[i] cùng vòng i.
- * loops138, loops160: số lần chạy Aggregate dưới gom ở hai câu gan_can_link, truc_link.
+ * loops160: số lần chạy Aggregate dưới gom ở hai câu gan_can_link, truc_link với bản 160.
+ * ms138, ms160: thời gian thật (ms) của hai CTE đó, cùng thứ tự CTE_600 (Mạnh 04/12: «offer-unit E4: đổi đối chứng theo khuyến nghị»
+ * — đối chứng bản 138 đo bằng thời gian CTE, không bằng số loops).
  * @returns {{ dat: boolean, dieuKien: [string, boolean, string][] }}
  */
-export function ketLuan({ du138, du160, nen160, loops138, loops160 }) {
+export function ketLuan({ du138, du160, nen160, loops160, ms138, ms160 }) {
   if (du160.length !== nen160.length) throw new Error("ketLuan: du160 và nen160 phải cùng số vòng");
   const [t138, t160, n160] = [trungVi(du138), trungVi(du160), trungVi(nen160)];
   const chenh = trungVi(du160.map((x, i) => x - nen160[i]));
@@ -24,8 +26,9 @@ export function ketLuan({ du138, du160, nen160, loops138, loops160 }) {
     [`600 đủ − 600 nền (160) ≤ ${NGUONG.chenhTiLe * 100}% của 600 nền`, chenh <= NGUONG.chenhTiLe * n160,
       `chênh ${ms(chenh)}, nền ${ms(n160)}, tỉ lệ ${(chenh / n160).toFixed(3)}`],
     ["gom chạy một lần với 160 (loops=1 ở cả hai câu)", loops160.length === 2 && loops160.every((l) => l === 1), `loops ${loops160.join(", ")}`],
-    [`gom chạy trên ${NGUONG.loopsCu} lần với 138 (ở cả hai câu)`, loops138.length === 2 && loops138.every((l) => l > NGUONG.loopsCu),
-      `loops ${loops138.join(", ")}`],
+    [`mỗi CTE với 138 chậm hơn 160 ít nhất ${NGUONG.lanCham} lần`,
+      ms138.length === 2 && ms160.length === 2 && ms138.every((t, i) => t >= NGUONG.lanCham * ms160[i]),
+      ms138.map((t, i) => `${ms(t)} và ${ms(ms160[i])}, gấp ${(t / ms160[i]).toFixed(1)}`).join("; ")],
   ];
   return { dat: dieuKien.every(([, ok]) => ok), dieuKien };
 }

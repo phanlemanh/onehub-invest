@@ -191,6 +191,7 @@ async function viecTocDo() {
   // với cả bản 138 (lượt chấm M5 04/12), không tái hiện vòng lặp mà hàng sửa.
   const cau600 = cauChinh600(thanDu);
   const loops = { 138: [], 160: [] };
+  const msCteBan = { 138: [], 160: [] };
   for (const ban of ["138", "160"]) {
     const plan = await trongGiaoDich(async () => {
       await doiView(c, ban);
@@ -201,14 +202,16 @@ async function viecTocDo() {
     });
     for (const ten of CTE_600) {
       const l = loopsGomTrongCte(plan, ten);
+      const t = msCte(plan, ten);
       loops[ban].push(l);
-      console.log(`  EXPLAIN 600, CTE ${ten}, bản ${ban}: Aggregate dưới gom loops=${l} · CTE chạy ${Math.round(msCte(plan, ten))} ms`);
+      msCteBan[ban].push(t);
+      console.log(`  EXPLAIN 600, CTE ${ten}, bản ${ban}: Aggregate dưới gom loops=${l} · CTE chạy ${Math.round(t)} ms`);
     }
   }
-  const kq = ketLuan({ du138: so_.du138, du160: so_.du160, nen160: so_.nen160, loops138: loops[138], loops160: loops[160] });
+  const kq = ketLuan({ du138: so_.du138, du160: so_.du160, nen160: so_.nen160, loops160: loops[160], ms138: msCteBan[138], ms160: msCteBan[160] });
   for (const [ten, ok, chi] of kq.dieuKien) kiem(ok, `${ten}: ${chi}`);
   mkdirSync(THU_MUC, { recursive: true });
-  writeFileSync(path.join(THU_MUC, "toc-do.json"), `${JSON.stringify({ at: new Date().toISOString(), vong: nhat, loops, dieuKien: kq.dieuKien }, null, 2)}\n`);
+  writeFileSync(path.join(THU_MUC, "toc-do.json"), `${JSON.stringify({ at: new Date().toISOString(), vong: nhat, loops, msCte: msCteBan, dieuKien: kq.dieuKien }, null, 2)}\n`);
   console.log(`  số thô: ${path.join(".acceptance-runs/offer-unit-gom-mot-lan", "toc-do.json")}`);
 }
 

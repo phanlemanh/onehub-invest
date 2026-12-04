@@ -5,8 +5,8 @@ import { test } from "node:test";
 import { ketLuan, loopsGom, trungVi } from "./toc-do.mjs";
 
 const n = (x) => Array(5).fill(x);
-// Đúng biên: 14000 = 70% × 20000; chênh 2000 ms; 2000 ≤ 20% × 12000.
-const BIEN = { du138: n(20000), du160: n(14000), nen160: n(12000), loops138: [3698, 3698], loops160: [1, 1] };
+// Đúng biên: 14000 = 70% × 20000; chênh 2000 ms; 2000 ≤ 20% × 12000; CTE 138 đúng gấp 5 lần CTE 160.
+const BIEN = { du138: n(20000), du160: n(14000), nen160: n(12000), loops160: [1, 1], ms138: [5000, 500], ms160: [1000, 100] };
 const doDieuKien = (kq) => kq.dieuKien.filter(([, ok]) => !ok).map(([ten]) => ten);
 
 test("dung-bien-thi-dat", () => {
@@ -20,16 +20,18 @@ test("qua-bien-mot-don-vi-do-dung-dieu-kien", () => {
   assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, nen160: n(11999) })), ["600 đủ − 600 nền (160) ≤ 2000 ms"]);
   assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, du160: n(11000), nen160: n(9000) })), ["600 đủ − 600 nền (160) ≤ 20% của 600 nền"]);
   assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, loops160: [1, 2] })), ["gom chạy một lần với 160 (loops=1 ở cả hai câu)"]);
-  assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, loops138: [1000, 3698] })), ["gom chạy trên 1000 lần với 138 (ở cả hai câu)"]);
+  assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, ms138: [5000, 499.9] })), ["mỗi CTE với 138 chậm hơn 160 ít nhất 5 lần"]);
+  assert.deepEqual(doDieuKien(ketLuan({ ...BIEN, ms138: [5000] })), ["mỗi CTE với 138 chậm hơn 160 ít nhất 5 lần"]);
 });
 
 test("thay-so-160-bang-so-138-ca-ba-nhom-do", () => {
-  const kq = ketLuan({ ...BIEN, du160: BIEN.du138, nen160: n(12000), loops160: BIEN.loops138 });
+  const kq = ketLuan({ ...BIEN, du160: BIEN.du138, nen160: n(12000), loops160: [3698, 3698], ms160: BIEN.ms138 });
   const sai = doDieuKien(kq);
   assert.equal(kq.dat, false);
   assert.ok(sai.includes("600 đủ với 160 ≤ 70% với 138"), "nhóm nhanh phải đỏ");
   assert.ok(sai.some((t) => t.startsWith("600 đủ − 600 nền")), "nhóm chênh phải đỏ");
   assert.ok(sai.includes("gom chạy một lần với 160 (loops=1 ở cả hai câu)"), "nhóm loops phải đỏ");
+  assert.ok(sai.includes("mỗi CTE với 138 chậm hơn 160 ít nhất 5 lần"), "nhóm thời gian CTE phải đỏ");
 });
 
 test("trung-vi", () => {
