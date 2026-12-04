@@ -31,6 +31,7 @@ before(async () => {
   client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
   const r = await chay(DOI_CHUNG, ["--json"], { now: new Date() });
+  assert.ok(r.stdout.trim(), `bản đối chứng (merge-base ${base.slice(0, 9)}) không in gì ra stdout, thoát ${r.code}: ${r.stderr.trim()}`);
   const s03 = JSON.parse(r.stdout).filter((x) => x.code === "S03" && x.last).map((x) => Date.parse(x.last));
   assert.ok(s03.length > 0, "DB lượt không có hàng S03 có giờ thu — không dựng được ca 34 giờ");
   const last = Math.max(...s03);
