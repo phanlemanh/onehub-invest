@@ -1,0 +1,47 @@
+schema_version: 1
+feature_slug: db-thu-nguon
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dn_mot
+    paths: [db/db-thu.sh, scripts/db-thu.test.mjs]
+    expected: "exit 0; ca DN-AC-1 trên docker giả: đúng một pg_dump đọc oneinvest, COMMENT bản mẫu 'moi <giờ>' không tiền tố; HAI_MAY_ENV trỏ tệp không tồn tại vẫn đọc oneinvest, stderr không «No such file»; HOME có tệp vai máy mang oneinvest_khac mà log docker không có oneinvest_khac (đối chứng cùng HOME, bỏ HAI_MAY_ENV tạm thì dump đọc oneinvest_khac; thông điệp ghim «test đọc tệp vai máy thật»). Chiều đỏ ở ca DN-AC-2 cùng docker giả: khai nguồn thì dump đọc nguồn khác, thông điệp ghim «mẫu cũ dấu 'd1' của oneinvest phải dựng lại khi đổi nguồn»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dn_mot
+    paths: [db/db-thu.sh, scripts/db-thu.test.mjs]
+    expected: "exit 0; ba ca DN-AC-2: nguồn từ biến và từ tệp vai máy đều cho dấu đọc -d oneinvest_may_thu, đúng một pg_dump đọc oneinvest_may_thu, COMMENT 'oneinvest_may_thu:d1 <giờ>', 0 lệnh createdb/dropdb vào nguồn; cả hai cùng khai thì dump đọc nguồn của biến (thông điệp ghim «biến môi trường phải thắng tệp vai máy»); tệp vai máy có VAI=, dòng chú thích # DB_THU_NGUON=oneinvest_cu, giá trị trong nháy kép, hoặc export với nháy đơn và CRLF đều cho dump đọc oneinvest_may_thu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dn_mot
+    paths: [db/db-thu.sh, scripts/db-thu.test.mjs]
+    expected: "exit 0; ca DN-AC-3: postgres, oneinvest_suite_mau, oneinvest;drop đều thoát 2, stdout có «nguồn chép phải là oneinvest», log docker rỗng; đích oneinvest_may_thu với nguồn oneinvest_may_thu (cả --xoa) thoát 2 «đích trùng nguồn chép», log docker rỗng. Đối chứng dương: cùng nguồn với đích oneinvest_dn_mot thì có gọi docker."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.dn_mot
+    paths: [db/db-thu.sh, scripts/db-thu.test.mjs]
+    expected: "exit 0; bốn ca DN-AC-4: chép một DB có đúng một '-d oneinvest_dn_mot -c VACUUM ANALYZE' sau pg_dump và stdout «dựng xong»; ANALYZE lỗi thì stdout «VACUUM ANALYZE oneinvest_dn_mot lỗi — đã xoá bản chép», có dropdb sau đó, không «dựng xong», thoát khác 0; dựng bản mẫu có đúng một VACUUM ANALYZE trên oneinvest_suite_mau_moi_<pid>; đối chứng: bản chép script bỏ bước ANALYZE cho 0 lần phân tích (thông điệp ghim «bản đột biến vẫn phân tích — thước không phân biệt được»)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.dn_that
+    long_running: 30
+    layer: backend-effect
+    paths: [db/db-thu.sh, db/dau-luoc-do.sql, _acceptance/db-thu-nguon/probes/that.sh]
+    expected: "exit 0, in «E5 đạt»; chạy trên M5 (máy có oneinvest_may_thu). Bản chép một DB và DB của lượt --chay có dấu lược đồ bằng dấu của oneinvest_may_thu và pg_stats của sale_offers > 0; COMMENT oneinvest_suite_mau = 'oneinvest_may_thu:<dấu> <giờ>'; sau khi xong 0 DB khớp ^oneinvest_suite_dn[abc]_<pid>$ (ghim «E5 sót bản chép»). Chiều đỏ cùng nguồn, chỉ đường một DB, không --chay: bản script cắt bước ANALYZE cho pg_stats = 0, không thì thoát 3 «thước hỏng»; thông điệp đỏ ghim «E5 bản chép một DB thiếu thống kê», «E5 bản mẫu không dựng từ». Máy không có nguồn: thoát 2 «E5 thiếu nguồn»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.tsdt_mot
+    paths: [db/db-thu.sh, db/dau-luoc-do.sql, scripts/db-thu.test.mjs]
+    expected: "exit 0; cả tệp scripts/db-thu.test.mjs, gồm các ca DL- cần Postgres :5433 (DB rỗng của riêng lượt), fail = 0, skipped = 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

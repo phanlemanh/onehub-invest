@@ -4,7 +4,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -628,4 +628,114 @@ test("DN-AC-3 nguồn sai dạng hoặc là DB thử: thoát 2 trước mọi l�
     assert.match(r.stdout, /nguồn chép phải là oneinvest/);
     assert.deepEqual(dong(log), [], `${nguon}: không được gọi docker`);
   }
+});
+
+test("DN-AC-2 biến môi trường thắng tệp vai máy", () => {
+  const { d, log } = dung({ mau: "", dau: "d1" });
+  writeFileSync(path.join(d, "hai-may.env"), "DB_THU_NGUON=oneinvest_tep\n");
+  const r = chay(d, { DB_THU_NGUON: "oneinvest_bien" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const dump = dumpLenh(log);
+  assert.equal(dump.length, 1);
+  assert.match(dump[0], /stg_abnb_nights oneinvest_bien\s+\|/, "biến môi trường phải thắng tệp vai máy");
+});
+
+// Đường chép một DB (`db-thu.sh <tên>`): bản chép phải có thống kê trước khi trả về (GT5 E10 lát 0 treo 31 phút trên bản thiếu).
+const motDb = (sh, d, them = {}) => spawnSync("bash", [sh, "oneinvest_dn_mot"], { env: moiTruong(d, them), encoding: "utf8" });
+const analyzeCua = (log, db) => dong(log).filter((x) => new RegExp(`-d ${db} -c VACUUM ANALYZE$`).test(x));
+
+test("DN-AC-4 chép một DB: VACUUM ANALYZE đúng một lần trên DB vừa chép, sau pg_dump, trước khi báo dựng xong", () => {
+  const { d, log } = dung();
+  const r = motDb(SH, d);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const l = dong(log);
+  const iDump = l.findIndex((x) => /pg_dump -U/.test(x));
+  const iAn = l.findIndex((x) => /-d oneinvest_dn_mot -c VACUUM ANALYZE$/.test(x));
+  assert.ok(iDump >= 0, "phải có pg_dump");
+  assert.equal(analyzeCua(log, "oneinvest_dn_mot").length, 1, "DN-AC-4: bản chép một DB thiếu VACUUM ANALYZE");
+  assert.ok(iAn > iDump, "VACUUM ANALYZE phải chạy sau pg_dump");
+  assert.match(r.stdout, /oneinvest_dn_mot dựng xong/);
+});
+
+test("DN-AC-4 VACUUM ANALYZE lỗi: xoá bản chép, thoát khác 0, không báo dựng xong", () => {
+  const { d, log } = dung({ vacuumLoi: true });
+  const r = motDb(SH, d);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout, /VACUUM ANALYZE oneinvest_dn_mot lỗi — đã xoá bản chép/);
+  assert.doesNotMatch(r.stdout, /dựng xong/);
+  const l = dong(log);
+  const iAn = l.findIndex((x) => /-d oneinvest_dn_mot -c VACUUM ANALYZE$/.test(x));
+  assert.ok(l.slice(iAn + 1).some((x) => /dropdb .*oneinvest_dn_mot$/.test(x)), "bản thiếu thống kê phải bị xoá");
+});
+
+test("DN-AC-4 dựng bản mẫu (--chay) chỉ VACUUM ANALYZE một lần, trên bản mới", () => {
+  const { d, log } = dung({ mau: "", dau: "moi" });
+  const r = chay(d);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const an = dong(log).filter((x) => /-c VACUUM ANALYZE$/.test(x));
+  assert.equal(an.length, 1, `phân tích ${an.length} lần`);
+  assert.match(an[0], /-d oneinvest_suite_mau_moi_\d+ -c VACUUM ANALYZE$/);
+});
+
+test("DN-AC-4 đối chứng: bản chép script bỏ bước ANALYZE thì ca chép một DB phải đỏ", () => {
+  const { d, log } = dung();
+  const goc = readFileSync(SH, "utf8");
+  const dot = goc.replace(/^"\$\{DX\[@\]\}" psql .* -d "\$TEN" -c "VACUUM ANALYZE" \\\n.*\n/m, "");
+  assert.notEqual(dot, goc, "đột biến không đổi mã — chiều đỏ rỗng");
+  const tep = path.join(d, "db-thu-dot.sh");
+  writeFileSync(tep, dot);
+  const r = motDb(tep, d);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(analyzeCua(log, "oneinvest_dn_mot").length, 0, "bản đột biến vẫn phân tích — thước không phân biệt được");
+});
+
+test("DN-AC-1 tệp vai máy vắng: rơi về oneinvest, không lỗi đọc tệp", () => {
+  const { d, log } = dung({ mau: "", dau: "moi" });
+  const r = chay(d, { HAI_MAY_ENV: path.join(d, "khong", "ton-tai.env") });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stderr, /No such file/);
+  assert.match(dumpLenh(log)[0], /stg_abnb_nights oneinvest\s+\|/);
+});
+
+test("DN-AC-1 test không đọc tệp vai máy thật; đối chứng: bỏ HAI_MAY_ENV tạm thì đọc", () => {
+  const { d, log } = dung({ mau: "", dau: "moi" });
+  const home = path.join(d, "home");
+  mkdirSync(path.join(home, ".config", "onehub"), { recursive: true });
+  writeFileSync(path.join(home, ".config", "onehub", "hai-may.env"), "DB_THU_NGUON=oneinvest_khac\n");
+  const r = chay(d, { HOME: home });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!readFileSync(log, "utf8").includes("oneinvest_khac"), "test đọc tệp vai máy thật");
+  const { d: d2, log: log2 } = dung({ mau: "", dau: "moi" });
+  const env = moiTruong(d2, { HOME: home });
+  delete env.HAI_MAY_ENV;
+  const r2 = spawnSync("bash", [SH, "oneinvest_suite_app", "--chay", ...inUrl], { env, encoding: "utf8" });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  assert.match(dumpLenh(log2)[0], /stg_abnb_nights oneinvest_khac\s+\|/, "đối chứng: không có HAI_MAY_ENV thì phải đọc tệp ở HOME");
+});
+
+test("DN-AC-2 tệp vai máy theo khuôn shell env: bỏ dòng chú thích, nhận export, nháy và CRLF", () => {
+  for (const noi of [
+    "VAI=may-phat-trien\n# DB_THU_NGUON=oneinvest_cu\nDB_THU_NGUON=\"oneinvest_may_thu\"\n",
+    "VAI=may-phat-trien\r\nexport DB_THU_NGUON='oneinvest_may_thu'\r\n",
+  ]) {
+    const { d, log } = dung({ mau: "", dau: "d1" });
+    writeFileSync(path.join(d, "hai-may.env"), noi);
+    const r = chay(d);
+    assert.equal(r.status, 0, `${JSON.stringify(noi)}: ${r.stdout}${r.stderr}`);
+    assert.match(dumpLenh(log)[0], /stg_abnb_nights oneinvest_may_thu\s+\|/, JSON.stringify(noi));
+  }
+});
+
+test("DN-AC-3 đích trùng nguồn: thoát 2 trước mọi lệnh docker; đối chứng đích khác thì có gọi docker", () => {
+  const { d, log } = dung();
+  const r = spawnSync("bash", [SH, "oneinvest_may_thu"], { env: moiTruong(d, { DB_THU_NGUON: "oneinvest_may_thu" }), encoding: "utf8" });
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /đích trùng nguồn chép/);
+  assert.deepEqual(dong(log), [], "đích trùng nguồn không được gọi docker");
+  const x = spawnSync("bash", [SH, "oneinvest_may_thu", "--xoa"], { env: moiTruong(d, { DB_THU_NGUON: "oneinvest_may_thu" }), encoding: "utf8" });
+  assert.equal(x.status, 2, "--xoa đích trùng nguồn cũng bị chặn");
+  const { d: d2, log: log2 } = dung();
+  const r2 = motDb(SH, d2, { DB_THU_NGUON: "oneinvest_may_thu" });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  assert.ok(dong(log2).length > 0, "đối chứng: đích khác nguồn phải gọi docker");
 });
