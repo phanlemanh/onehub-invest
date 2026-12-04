@@ -1,0 +1,23 @@
+{
+  "slug": "db-thu-khong-treo",
+  "sha": "5a18a3257eafb15da2fe186aeaaf7972b0b92f55",
+  "bat_dau": "2026-12-04T07:56:38.796Z",
+  "nguong_tai": 8,
+  "lenh": [
+    {
+      "nhan": "EVAL:sh cay-loi",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi",
+      "evals": [
+        "E6"
+      ],
+      "exit": 0,
+      "giay": 141.483,
+      "tai_dau": 2.30419921875,
+      "cho_phut": 0,
+      "log": "01-bash__acceptance_db_thu_khong_treo_probes_tam_tep_sh_xanh____bash__acceptance_db_thu_khong_treo_probes_tam_tep_sh_cay_loi.log",
+      "ts": "2026-12-04T07:56:38.797Z"
+    }
+  ],
+  "ket_thuc": "2026-12-04T07:59:00.281Z"
+}

@@ -1,0 +1,24 @@
+$ bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi
+# sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55 · bắt đầu 2026-12-04T07:56:38.797Z · tải 2.30
+ĐẠT pipeline/scripts/du-an-tren-tin-s03.test.mjs · mã 0 · 8s · ℹ pass 22 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/hang-gia.test.mjs · mã 0 · 24s · ℹ pass 8 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/phuong-khong-trai-du-an.test.mjs · mã 0 · 16s · ℹ pass 11 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/phuong-tu-du-an.test.mjs · mã 0 · 12s · ℹ pass 21 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/truong-du-an-tren-tin.test.mjs · mã 0 · 6s · ℹ pass 7 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/danh-ba-s09.itest.mjs · mã 0 · 5s · ℹ pass 8 ℹ fail 0 ℹ skipped 0 
+ĐẠT pipeline/scripts/danh-ba-vat-the.itest.mjs · mã 0 · 43s · ℹ pass 18 ℹ fail 0 ℹ skipped 0 
+ĐẠT app/tests/hang-gia-doc.test.tsx · mã 0 · 5s · ℹ pass 7 ℹ fail 0 ℹ skipped 0 
+thấy 131 DB thử được tạo trong lượt
+ĐẠT không sót DB thử
+ĐẠT pipeline/scripts/du-an-tren-tin-s03.test.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 22 ℹ skipped 0 
+ĐẠT pipeline/scripts/hang-gia.test.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 8 ℹ skipped 0 
+ĐẠT pipeline/scripts/phuong-khong-trai-du-an.test.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 11 ℹ skipped 0 
+ĐẠT pipeline/scripts/phuong-tu-du-an.test.mjs · mã 1 · 1s · ℹ pass 0 ℹ fail 21 ℹ skipped 0 
+ĐẠT pipeline/scripts/truong-du-an-tren-tin.test.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 7 ℹ skipped 0 
+ĐẠT pipeline/scripts/danh-ba-s09.itest.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 8 ℹ skipped 0 
+ĐẠT pipeline/scripts/danh-ba-vat-the.itest.mjs · mã 1 · 0s · ℹ pass 0 ℹ fail 18 ℹ skipped 0 
+ĐẠT app/tests/hang-gia-doc.test.tsx · mã 1 · 0s · ℹ pass 0 ℹ fail 7 ℹ skipped 0 
+thấy 5 DB thử được tạo trong lượt
+ĐẠT không sót DB thử
+
+__EXIT=0 · 141.5s

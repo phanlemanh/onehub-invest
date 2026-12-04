@@ -1,0 +1,16 @@
+$ bash _acceptance/db-thu-khong-treo/probes/dtt.sh 2 4
+# sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55 · bắt đầu 2026-12-04T07:54:23.755Z · tải 2.30
+✔ DTT-AC-2 kho mở lần lượt: xanh, đóng và xoá đủ sáu DB (4291.238459ms)
+✔ DTT-AC-2 đối chứng đỏ: kho không xoá DB thì bị bắt (4238.29325ms)
+✔ DTT-AC-2 đối chứng đỏ: kho không đóng kết nối thì bị bắt (15207.384209ms)
+✔ DTT-AC-2 đòi mở sáu cùng lúc qua kho: vẫn dựng lần lượt; kho bỏ hàng đợi thì thấy chồng nhau (3105.321ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26892.053083
+
+__EXIT=0 · 26.9s

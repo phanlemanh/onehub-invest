@@ -1,0 +1,13 @@
+$ bash _acceptance/db-thu-khong-treo/probes/dtt.sh 5 1
+# sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55 · bắt đầu 2026-12-04T07:55:38.383Z · tải 3.00
+✔ DTT-AC-5 không tệp test nào dựng nhiều DB thử cùng lúc (quét pipeline, app, scripts) (47.603417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.643958
+
+__EXIT=0 · 0.1s
