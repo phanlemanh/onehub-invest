@@ -86,14 +86,14 @@ function inAwk() {
 }
 /** So cũ ↔ hai bản mới dưới một locale. Bản mới chạy TRƯỚC bản cũ (cache thư mục không thiên lệch cho bản mới).
  *  `chiMoi`: bỏ bản cũ (đã so ở locale khác). `tran`: trần giây cho bản mới chạy trọn phần trước nạp (voiVong). */
-function soBa(goc, { lc = null, tran = null, chiMoi = false } = {}) {
+function soBa(goc, { lc = null, tran = null, chiMoi = false, dsTep: dsCo = null } = {}) {
   const k = khoi();
   const nhan = lc ? `LC_ALL=${lc}` : "locale phiên chấm";
   bao(k.cu.ts === k.zalo.ts && k.zalo.ts === k.apify.ts, "TS-RE-LECH: TS_RE khác giữa bản cũ và hai bản mới");
   bao(k.zalo.k === k.apify.k, "KHOI-LECH: khối liệt kê hai script mới không giống hệt");
   // Cây thật đang sống (bộ thu ghi snapshot mới mỗi phút): mọi phép so đọc CÙNG một danh sách `find` chụp một lần.
-  const dsTep = join(thuMucTam("s03lk-ds-"), "ds.txt");
-  writeFileSync(dsTep, execFileSync("find", [goc, "-maxdepth", "2", "-type", "d", "-name", "*__zalo-agent__*"], { maxBuffer: 1 << 28 }).toString().replace(/\n$/, ""));
+  const dsTep = dsCo || join(thuMucTam("s03lk-ds-"), "ds.txt");
+  if (!dsCo) writeFileSync(dsTep, execFileSync("find", [goc, "-maxdepth", "2", "-type", "d", "-name", "*__zalo-agent__*"], { maxBuffer: 1 << 28 }).toString().replace(/\n$/, ""));
   const moi = chayKhoi(k.zalo, goc, { lc, dsTep }), moiA = chayKhoi(k.apify, goc, { lc, dsTep });
   const ds = [["mới", moi], ["mới-apify", moiA]];
   let cu = null;
@@ -112,7 +112,7 @@ function soBa(goc, { lc = null, tran = null, chiMoi = false } = {}) {
     bao(t.code === 0 && tA.code === 0, `THOAT-KHAC-0: lượt đo phần trước nạp thoát ${t.code}/${tA.code}`);
     bao(t.giay <= tran && tA.giay <= tran, `TRUOC-NAP-CHAM (${nhan}): phần trước nạp của bản mới quá ${tran} s`);
   }
-  return { cu, moi };
+  return { cu, moi, dsTep };
 }
 
 try {
@@ -146,10 +146,10 @@ try {
     if (!existsSync(goc)) { console.log(`KHONG-CO-GOC: máy này không có cây snapshot — đo ở máy thu`); process.exit(2); }
     inAwk();
     // launchd không đặt LANG → sort chạy ở locale C: so cũ ↔ mới ở C, đo trọn phần trước nạp ở C (trần 10 s).
-    const { cu } = soBa(goc, { lc: "C", tran: 10 });
+    const { cu, dsTep } = soBa(goc, { lc: "C", tran: 10 });
     bao(soDong(cu.out) > 0, "THAT-RONG: danh sách rỗng");
     // Locale phiên chấm: chỉ bản mới (bản cũ ~5 phút mỗi lần chạy), đối chiếu với bản mới ở C để thấy locale có đổi thứ tự không.
-    const { moi: moiL } = soBa(goc, { chiMoi: true });
+    const { moi: moiL } = soBa(goc, { chiMoi: true, dsTep });
     console.log(`  thứ tự ở locale phiên chấm ${moiL.out === cu.out ? "trùng" : "KHÁC"} locale C (thông tin, không chấm)`);
     console.log(loi === 0 ? "THAT OK" : `THAT DO (${loi})`);
   } else if (arg[0] === "--cay-s06") {
