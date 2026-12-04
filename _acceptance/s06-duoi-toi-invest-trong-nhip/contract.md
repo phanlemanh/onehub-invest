@@ -5,7 +5,7 @@ slug: s06-duoi-toi-invest-trong-nhip
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-03T03:28:30Z
 design_doc: docs/superpowers/specs/2026-12-03-s06-duoi-toi-invest-trong-nhip-design.md
@@ -77,3 +77,6 @@ Trục (một tin thô × một lượt nhỏ):
 - Ngưỡng p90 thu → thành tin ≤ 10 phút (AC-10): P2 đề xuất, GS nhận 03/12.
 - Không migration, không ghi cloud, không plist mới. Áp = kéo main rồi làn thu thêm dòng gọi; lượt ghi đầu vào DB máy thu theo `ap.md`
   (viết ở S3, đủ năm thứ, trình ở Cổng Bằng chứng).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: Trong báo cáo đo trên bản chép dữ liệu thật, dòng kiểm «khoá chép không trùng khoá có sẵn» luôn đạt nên không chứng minh thêm gì; tin vẫn ghi đúng.
+  - Ngoài-2: Test lệnh đo độ trễ dùng dữ liệu mẫu tự viết; nếu bộ thu đổi khuôn tệp, test vẫn xanh trong khi lệnh đo có thể đọc sai.

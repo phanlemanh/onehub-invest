@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7bc942d5c7f257209e2fa2053e2f707263fa8b9a
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: s06-duoi-toi-invest-trong-nhip
