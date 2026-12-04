@@ -170,9 +170,11 @@ try {
       if (existsSync(nm)) { mkdirSync(join(d, "app"), { recursive: true }); symlinkSync(nm, join(d, "app/node_modules")); }
       return d;
     };
-    const A = "0412-5: lượt lành gọi transform --phan-moi ĐÚNG MỘT lần ở cuối, thoát 0";
-    const B = "0412-5: transform lỗi → thoát 1 (RC 0 nâng thành 1)";
-    const C = "0412-5: RC=1 có sẵn (nạp lỗi) + transform lỗi → vẫn thoát 1";
+    // Khớp theo ĐẦU tên ca: ZV được thêm chú thích vào tên (133a49bb9 thêm «(sau import cuối)»), ý ca không đổi.
+    const A = "0412-5: lượt lành gọi transform --phan-moi";
+    const B = "0412-5: transform lỗi → thoát 1";
+    const C = "0412-5: RC=1 có sẵn";
+    const co = (ds, t) => ds.some((h) => h.startsWith(t));
     const g0 = banChep(); const x = chay(g0);
     console.log(`bản chép HEAD: exit ${x.code} · pass ${x.pass} · fail ${x.fail}`);
     bao(x.code === 0 && x.fail === 0, `CHEP-DO: bản chép HEAD không xanh\n${x.out.slice(-3000)}`);
@@ -182,7 +184,7 @@ try {
     if (!KHOI.test(s)) { console.log("CAY-KHONG-TRUNG: không thấy khối gọi transform --phan-moi — script đã đổi"); process.exit(1); }
     writeFileSync(p, s.replace(KHOI, ""));
     const y = chay(g1);
-    const dung = y.hong.length === 3 && [A, B, C].every((t) => y.hong.includes(t));
+    const dung = y.hong.length === 3 && [A, B, C].every((t) => co(y.hong, t));
     console.log(`cấy bỏ bước (c): exit ${y.code} · pass ${y.pass} · fail ${y.fail} · ✖ = [${y.hong.join(" | ")}] · đúng ba ca 0412-5: ${dung ? "có" : "KHÔNG"}`);
     bao(dung, `CAY-KHONG-DO: bỏ bước (c) không làm đúng ba ca 0412-5 đỏ\n${y.out.slice(-3000)}`);
     // Cấy hai: DỜI khối lên ngay trước vòng thu theo vùng (`for CITY in $CITIES; do`) — bước (c) chạy trước khi nạp. Ca «lượt
@@ -193,7 +195,7 @@ try {
     if (!VONG.test(s)) { console.log("CAY2-KHONG-TRUNG: không thấy dòng `for CITY in $CITIES; do` — script đã đổi"); process.exit(1); }
     writeFileSync(p2, s.replace(KHOI, "").replace(VONG, (m) => khoiVan + m));
     const z = chay(g2);
-    const dung2 = z.hong.includes(A);
+    const dung2 = co(z.hong, A);
     console.log(`cấy dời bước (c) lên trước vòng thu: exit ${z.code} · pass ${z.pass} · fail ${z.fail} · ✖ = [${z.hong.join(" | ")}] · ca lượt lành đỏ: ${dung2 ? "có" : "KHÔNG"}`);
     bao(dung2, `CAY2-KHONG-DO: dời bước (c) lên trước vòng thu mà ca lượt lành vẫn xanh — test không kiểm «ở cuối»`);
     console.log(loi === 0 ? "CAY OK" : `CAY DO (${loi})`);
