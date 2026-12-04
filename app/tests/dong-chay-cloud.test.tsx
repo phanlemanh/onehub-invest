@@ -16,7 +16,7 @@ import type { ReactElement, ReactNode } from "react"
 
 import { captureOpsFacts, localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { makeOpsSchema, schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
-import { IN, NOW, OFFERS, ROOT, flowSql, inSchema, makeFlowSchema, migration051, refreshFlow, vn } from "./ops-dong-chay-fixture"
+import { IN, NOW, OFFERS, RO_QC, ROOT, chenRoQuangCao, flowSql, inSchema, makeFlowSchema, migration051, refreshFlow, vn } from "./ops-dong-chay-fixture"
 
 const P = process.pid
 const S_LOCAL = `dc_local_${P}` // máy thu: đủ bảng nạp + 051, làm tươi bằng 600
@@ -25,7 +25,8 @@ const S_NOFLOW = `dc_noflow_${P}` // máy thu chưa áp 051
 const S_TA = `dc_ta_${P}` // máy thu có tên nhóm mang tên nguồn thật
 const S_MUT = `dc_mut_${P}` // làm tươi bằng 600 đột biến
 const S_MIG = `dc_mig_${P}` // áp 051 hai lần
-const SCHEMAS = [S_LOCAL, S_CLOUD, S_NOFLOW, S_TA, S_MUT, S_MIG]
+const S_CO = `dc_co_${P}` // máy thu làm tươi qua bộ chạy thật: cờ nhánh bật
+const SCHEMAS = [S_LOCAL, S_CLOUD, S_NOFLOW, S_TA, S_MUT, S_MIG, S_CO]
 process.env.DATABASE_URL = schemaUrl(S_CLOUD) // pool của app = máy chủ — đặt TRƯỚC mọi import động
 process.env.OPS_API_TOKEN = "dc-thu"
 delete process.env.VERCEL // máy thu là mặc định; ca cloud bật VERCEL=1 qua asCloud (cùng quy ước collections-queries)
@@ -106,7 +107,7 @@ let setupErr: string | null = null
 // Lượt bị giết giữa chừng không tới after() nên để lược đồ tạm lại DB chung (31/10: 20 lược đồ của 6 lượt). Đầu lượt xoá lược
 // đồ đúng sáu tiền tố của test này mà tiến trình mang pid đã chết; lượt đang chạy (pid sống) và tiền tố khác giữ nguyên.
 // Bị ngắt bằng SIGTERM/SIGINT thì tự xoá lược đồ của mình rồi thoát (hồ sơ phat-bieu-db-do-tren-main AC-7).
-const LUOC_DO_TAM = /^dc_(local|cloud|noflow|ta|mut|mig)_(\d+)$/
+const LUOC_DO_TAM = /^dc_(local|cloud|noflow|ta|mut|mig|co)_(\d+)$/
 function pidSong(pid: number) {
   try {
     process.kill(pid, 0)
@@ -139,7 +140,7 @@ let PAYLOAD: Payload
 const ready = () => assert.equal(setupErr, null, `dựng lược đồ tạm không được — eval đòi chạy thật: ${setupErr}`)
 
 /** Máy thu: lược đồ bản tin (source_registry thật, bảng LIKE) + bảng dòng chảy + 051, làm tươi bằng 600. */
-async function makeLocal(schema: string, extra: (s: string) => Promise<void> = async () => {}) {
+async function makeLocal(schema: string, extra: (s: string) => Promise<void> = async () => {}, { co = false } = {}) {
   await makeOpsSchema(admin, schema)
   await makeFlowSchema(admin, schema, { fresh: false })
   // Đề xuất làm giàu: 2 đang chờ + 1 đã áp (enrichPending = 2).
@@ -150,7 +151,7 @@ async function makeLocal(schema: string, extra: (s: string) => Promise<void> = a
       [id, status],
     )
   await extra(schema)
-  await refreshFlow(schema)
+  await refreshFlow(schema, { co })
 }
 const push = async (schema: string, args: string[] = []) =>
   (await captureOpsFacts({ env: { DATABASE_URL: schemaUrl(schema) }, args: args as never[] })) as { code: number; stdout: string; stderr: string; payload: Payload | null }
@@ -541,8 +542,17 @@ const KEYS: Record<string, string[]> = {
   // ON26: stack_linked, unit_linked — số đếm tổng hợp (tầng B), không mang tên nguồn.
   "milestones[]": ["ngay", "offers_total", "project_linked", "building_linked", "stack_linked", "unit_linked", "project_ranked", "building_ranked"],
 }
+// Cờ nhánh bật (đường thật): năm khoá nhánh ở sources, days, groups (DF6, GT8); hai khoá basket, ad ở số mốc (GT8).
+const NHANH_KHOA = ["imageMerged", "inquiry", "imageUnmerged", "basket", "ad"]
+const KEYS_CO: Record<string, string[]> = {
+  ...KEYS,
+  "sources[]": [...KEYS["sources[]"], ...NHANH_KHOA],
+  "days[]": [...KEYS["days[]"], ...NHANH_KHOA],
+  "groups[]": [...KEYS["groups[]"], ...NHANH_KHOA],
+  "milestones[]": [...KEYS["milestones[]"], "basket", "ad"],
+}
 /** Mọi đường khoá ngoài ma trận của khối (đệ quy mọi tầng); rỗng = sạch. */
-function blockKeyProblems(block: Record<string, unknown>): string[] {
+function blockKeyProblems(block: Record<string, unknown>, keys = KEYS): string[] {
   const out: string[] = []
   const top = Object.keys(block).sort()
   if (JSON.stringify(top) !== JSON.stringify(["measured_at", "windows"])) out.push(`khối cấp một ${top.join(",")}`)
@@ -551,7 +561,7 @@ function blockKeyProblems(block: Record<string, unknown>): string[] {
   const walk = (v: unknown, at: string) => {
     if (Array.isArray(v)) return v.forEach((x) => walk(x, `${at}[]`))
     if (!v || typeof v !== "object") return
-    const allow = KEYS[at]
+    const allow = keys[at]
     for (const [k, x] of Object.entries(v)) {
       const p = at ? `${at}.${k}` : k
       if (!allow?.includes(k)) out.push(`khối mang trường ngoài danh sách: ${p}`)
@@ -580,6 +590,24 @@ describe("DC-AC-4 khối dataFlow", () => {
     const m2 = structuredClone(b) as unknown as typeof m1
     m2.windows["7d"].sources[0].offerId = "o1"
     assert.ok(blockKeyProblems(m2 as never).includes("khối mang trường ngoài danh sách: sources[].offerId"), blockKeyProblems(m2 as never).join(" | "))
+  })
+  test("DC-AC-4 cờ nhánh bật — khối dataFlow mang đúng ma trận khoá, số mốc đúng mười khoá có tên; khoá lạ thì đỏ", async () => {
+    ready()
+    await makeLocal(S_CO, (s) => chenRoQuangCao(admin, s), { co: true })
+    const r = await push(S_CO)
+    assert.equal(r.code, 0, r.stderr.slice(0, 600))
+    const b = r.payload!.blocks.dataFlow as { windows: Record<W, FF> }
+    assert.deepEqual(blockKeyProblems(b, KEYS_CO), [], "bản tin cờ bật phải sạch ma trận khoá")
+    for (const w of WINDOWS) {
+      const moc = b.windows[w].milestones.at(-1)!
+      assert.deepEqual(Object.keys(moc).sort(), [...KEYS_CO["milestones[]"]].sort(), `cửa sổ ${w}: số mốc phải đúng mười khoá`)
+      assert.deepEqual({ basket: moc.basket, ad: moc.ad }, RO_QC, `cửa sổ ${w}: số rổ hàng, quảng cáo`)
+    }
+    // Chiều đỏ cùng ca: khoá lạ ở số mốc; ma trận cờ tắt không nhận hai khoá mới.
+    const la = structuredClone(b) as unknown as { windows: Record<W, { milestones: Record<string, unknown>[] }> }
+    la.windows.all.milestones.at(-1)!.khoaLa = 1
+    assert.deepEqual(blockKeyProblems(la as never, KEYS_CO), ["khối mang trường ngoài danh sách: milestones[].khoaLa"])
+    assert.ok(blockKeyProblems(b).includes("khối mang trường ngoài danh sách: milestones[].basket"), "ma trận cờ tắt phải bắt khoá basket")
   })
   test("DC-AC-4 bảng vắng — khối chỉ có measured_at và error", async () => {
     ready()

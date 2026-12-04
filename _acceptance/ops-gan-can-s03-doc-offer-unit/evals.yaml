@@ -33,7 +33,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/moc.sh ON26-AC-4
     paths: [pipeline/sql/600_data_flow.sql, pipeline/tests/so-moc-s03*]
-    expected: "Dòng s03-moc-ngay đúng tám khoá (building_linked, building_ranked, ngay, offers_total, project_linked, project_ranked, stack_linked, unit_linked); ma trận AC-1: stack_linked (theo khuyến nghị Hỏi-2; Mạnh chọn lối khác thì ô gan/can đổi thành 0 ở Cổng Phạm vi) ô gan/can 1 · gan/truc 1 · gan/toa 0 · không dòng 0 · đã nghỉ 0 · S05 0; unit_linked chỉ ô gan/can = 1. Các ca SM1-AC-1 «sáu khoá» đổi thành tám khoá và vẫn xanh. Chiều đỏ: đột biến stack_linked chỉ muc = 'truc' → ô gan/can đỏ, thông điệp nêu stack_linked; thêm khoá lạ → ca tám khoá đỏ."
+    expected: "Dòng s03-moc-ngay khi cờ nhánh tắt đúng tám khoá, khi cờ nhánh bật (lượt làm tươi thật) đúng mười khoá, thêm basket và ad (tám khoá: building_linked, building_ranked, ngay, offers_total, project_linked, project_ranked, stack_linked, unit_linked); ma trận AC-1: stack_linked (theo khuyến nghị Hỏi-2; Mạnh chọn lối khác thì ô gan/can đổi thành 0 ở Cổng Phạm vi) ô gan/can 1 · gan/truc 1 · gan/toa 0 · không dòng 0 · đã nghỉ 0 · S05 0; unit_linked chỉ ô gan/can = 1. Các ca SM1-AC-1 «sáu khoá» đổi thành tám khoá và vẫn xanh. Chiều đỏ: đột biến stack_linked chỉ muc = 'truc' → ô gan/can đỏ, thông điệp nêu stack_linked; thêm khoá lạ → ca tám khoá đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
