@@ -23,7 +23,7 @@ const check = (db, [k, n]) => {
 };
 for (const { f, obj } of res) {
   if (!obj.length) { console.log(`${f}\tkhông có vật thể nhận được`); continue; }
-  const thieu = obj.filter(o => !check("oneinvest", o)), thieuMT = obj.filter(o => !check("oneinvest_may_thu", o));
-  if (thieu.length || thieuMT.length) console.log(`${f}\toneinvest thiếu ${thieu.length}/${obj.length}: ${thieu.map(o => o[1]).join(",")}\tmay_thu thiếu ${thieuMT.length}`);
+  const thieu = obj.filter(o => !check(process.env.DB || "oneinvest", o)), thieuMT = obj.filter(o => !check("oneinvest_may_thu", o));
+  if (thieu.length || thieuMT.length) console.log(`${f}\t${process.env.DB || "oneinvest"} thiếu ${thieu.length}/${obj.length}: ${thieu.map(o => o[1]).join(",")}\tmay_thu thiếu ${thieuMT.length}`);
 }
 console.log("tổng tệp", files.length);

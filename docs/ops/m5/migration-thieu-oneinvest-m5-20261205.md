@@ -42,5 +42,20 @@ REV=f181dc3e node docs/ops/m5/so-migration-m5.mjs      # tám dòng trên biến
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -Atc "select count(*) from pg_proc where proname='resolve_offer_fields' and prosrc like '%du-an-trai-tinh%'"   # = 1
 ```
 
-## Chạy thử (không cần lời riêng; chưa làm)
+## Chạy thử (không cần lời riêng; ĐÃ LÀM 2026-12-04 22:52Z–22:55Z)
 Dựng `oneinvest_suite_migthu` từ bản dump, áp vòng lặp trên với `-d oneinvest_suite_migthu`, so lại, xoá DB thử.
+`so-migration-m5.mjs` nay đọc tên DB từ biến `DB` (mặc định `oneinvest`): `REV=f181dc3e DB=oneinvest_suite_migthu node …`.
+
+### Số chạy thử
+| Bước | Kết quả |
+|---|---|
+| Sao lưu `oneinvest` (`pg_dump -Fc`) | 38 giây, tệp 705M ở `~/onehub-backups/oneinvest-m5-truoc-mig.dump` |
+| Dựng DB thử từ bản dump | 58 giây, `pg_restore` mã 0, 0 lỗi |
+| So trước áp | 12 dòng thiếu: 8 tệp đề xuất + 5 dòng nhiễu đã biết (038/056/059/066/085) — 129 thiếu 8/8, 130 3/3, 140 1/1, 143 1/1, 148 2/2, 152 4/4, 159 2/3 (145 kiểm bằng thân hàm) |
+| Áp 129, 130, 140, 143, 145, 148, 152, 159 | cả 8 tệp mã 0, mỗi tệp dưới 1 giây; 0 dòng lỗi; 152 in một NOTICE «trigger … does not exist, skipping» (DROP IF EXISTS, vô hại) |
+| So sau áp | 5 dòng thiếu = đúng 5 dòng nhiễu đã biết; tám dòng đề xuất biến mất |
+| Kiểm 145 (thân `resolve_offer_fields` có `du-an-trai-tinh`) | 1 |
+| Xoá DB thử | 2026-12-04T22:55:14Z |
+
+Kết luận: vòng lặp áp chạy sạch trên bản sao `oneinvest` của M5. Áp thật vẫn chờ lời Mạnh; trước khi áp thật chạy lại bước
+sao lưu (bản dump trên là bản 22:52Z 04/12, dùng được nếu `oneinvest` chưa ghi gì từ đó).
