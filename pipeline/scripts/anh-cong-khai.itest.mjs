@@ -314,6 +314,33 @@ test("ACT-AC-5 tin hai ảnh, ảnh đầu lỗi model: lượt một không cô
   });
 });
 
+test("ACT-AC-5 lượt sau trên tin nhiều ảnh: kết luận cũ vẫn tính vào ba lượt, ảnh sau kết luận cũ được đẩy lại", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { d, dich: lanh } = dichTam();
+    let lan = 0;
+    const loiLanDau = { loai: "thu-muc", day: async (k, w) => { if (++lan === 1) throw new Error("đích lỗi"); return lanh.day(k, w); } };
+    // act-v: bốn ảnh, ba đầu bị loại → hết ba lượt mọi lượt. act-w: ảnh 0 giay_to, ảnh 1 đẩy lỗi lượt một. act-x: công khai ở ảnh thứ ba.
+    await tin("act-v"); for (const [i, l] of ["giay_to", "lo_nguon", "giay_to", "ok"].entries()) await anh("act-v", i, await tepAnh(l));
+    await tin("act-w"); await anh("act-w", 0, await tepAnh("giay_to")); await anh("act-w", 1, await tepAnh("ok"));
+    await tin("act-x"); for (const [i, l] of ["giay_to", "lo_nguon", "ok"].entries()) await anh("act-x", i, await tepAnh(l));
+    const { fn } = modelGia();
+    const ids = ["act-v", "act-w", "act-x"];
+    const chay = (dich, runId) => dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId, offerIds: ids });
+    const sai = [];
+    const o = (ten, ok) => { if (!ok) sai.push(ten); };
+    const l1 = await chay(loiLanDau, "act-v1");
+    o("lượt một: act-w ảnh 1 đẩy lỗi → không dòng; act-x công khai ảnh thứ ba", (await pubCua("act-w")).length === 0 && (await pubCua("act-x")).map((r) => r.media_order).join() === "2");
+    o("lượt một: hết ba lượt chỉ đếm act-v (act-x công khai ở ảnh thứ ba không đếm)", l1.het_ba_luot === 1);
+    const l2 = await chay(lanh, "act-v2");
+    o("lượt hai: act-v vẫn không ảnh, ảnh thứ tư không được xét", (await pubCua("act-v")).length === 0
+      && (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key = 'act_act-v_3'`)).rows[0].n === 0 && l2.het_ba_luot === 1);
+    o("lượt hai: act-w đi qua ảnh 0 giay_to đã kết luận, đẩy lại đúng ảnh 1", (await pubCua("act-w")).map((r) => r.media_order).join() === "1");
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)} · lượt hai ${JSON.stringify(l2)}`);
+  });
+});
+
 test("ACT-AC-2 tệp có mà không đọc được (thư mục): ảnh loi_doc, lượt chạy tiếp tới ảnh kế", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await c.query(MIG);

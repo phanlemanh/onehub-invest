@@ -5,7 +5,7 @@ Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã tr
 
 ```bash
 node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T33, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D42, chỉ M5
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D45, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -22,6 +22,8 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-1 | tệp lùi về đúng schema trước, xoá cả dòng `ref_lookup`/`ref_field_lookup` của 157 | E1 | ACT-AC-1 tệp lùi | D4, D35 |
 | AC-2 | ảnh `media_order` nhỏ nhất có tệp mà cổng cho `cong_khai` | E2 | ACT-AC-2 chọn ảnh | D24 |
 | AC-2 | xét tối đa 3 ảnh mỗi tin, «hết ba lượt» | E2 | ACT-AC-2 chọn ảnh | D5 |
+| AC-2 | lượt sau: ảnh đã kết luận vẫn tính vào ba lượt; «hết ba lượt» không đếm tin công khai ở ảnh thứ ba | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D43, D45 |
+| AC-5 | lượt sau: đi qua ảnh đã kết luận, đẩy lại đúng ảnh đẩy lỗi lượt một | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D44 |
 | AC-2 | tin S06 được xét như S03 (Given «tin S03, S06») | E7 (DB) | ACT-AC-7 | D38 |
 | AC-2 | bỏ tin nghỉ (không xét) | E2 | ACT-AC-2 chọn ảnh | D9 |
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
