@@ -5,7 +5,7 @@ slug: do-duoi-600
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-05-do-duoi-600-design.md
 veto_state: mo
 veto_opened_at: 2026-12-04T19:58:13Z
@@ -26,18 +26,18 @@ sửa nó; PR này gộp sau #661.
 ## Criteria
 
 ### AC-1 — Mỗi lượt in đúng một dòng ba phần thời gian
-Given DB thử có dữ liệu 600 chạy được,
+Given DB thử (cụm dùng một lần dựng từ migration, `db-thu.sh --chay-trong`),
 When chạy `node pipeline/refresh-data-flow.mjs pipeline/sql/600_data_flow.sql`,
 Then stdout có đúng một dòng khớp `^DO 600 nhanh_bai \d+(\.\d+)? than_sql \d+(\.\d+)? con_lai \d+(\.\d+)? tong \d+(\.\d+)? mau \d+ mau_khoa \d+ chup [01]$`;
 ba phần không âm; `con_lai` là phần dư (`tong − nhanh_bai − than_sql`), nên phép cộng chỉ là kiểm khuôn, không là bằng chứng
 tách đúng; `tong` cách số giây của dòng «xong trong» không quá 0,5 s; `than_sql` lớn hơn 0 và là lời gọi có văn bản dài nhất,
 và trên cây đã gộp main có #661, đúng một lời gọi dài trên 2.000 ký tự và nó chứa trọn thân `600_data_flow.sql` (dấu nhận rút từ
 chính tệp: câu khoá `s03-moc-ngay` và câu cuối). Cấy trễ 2 s vào `napNhanhBai` (biến thử `DO_600_TRE_NAP_MS`) thì `nhanh_bai` tăng
-≥ 2 s, `than_sql` và `con_lai` lệch ≤ 0,5 s. Dòng `DO 600 nhanh_bai …` là dòng CUỐI tiến trình in (cả stdout lẫn stderr): mọi dòng
+≥ 1,9 s (trễ 2 s trừ dao động giữa hai lượt), `than_sql` và `con_lai` lệch ≤ 0,5 s. Dòng `DO 600 nhanh_bai …` là dòng CUỐI tiến trình in (cả stdout lẫn stderr): mọi dòng
 `DO 600 CHUP`, `DO 600 loi-do` và thông điệp lỗi SQL in trước nó.
 
 ### AC-2 — Không đổi kết quả hay thứ tự bước
-Given cùng một client giả ghi lại mọi lời gọi `query`,
+Given client thật trên DB thử, bọc bởi một bộ ghi lại mọi lời gọi `query`,
 When chạy `chayLamTuoi` qua bộ bọc đo và không qua bộ bọc,
 Then hai dãy lời gọi giống hệt nhau (văn bản, tham số, thứ tự), và giá trị trả về giống hệt; trên DB thử, `facts` của
 `data_flow_snapshot` sau lượt có đo bằng sau lượt không đo (bỏ `computed_at`).

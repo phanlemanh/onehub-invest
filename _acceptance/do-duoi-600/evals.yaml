@@ -5,14 +5,14 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.do600
-    expected: "exit 0; ca DD-AC-1 chạy refresh-data-flow.mjs thật (tiến trình con) trên DB thử của db-thu: stdout có đúng một dòng khớp khuôn `^DO 600 nhanh_bai … chup [01]$`; ba phần ≥ 0; |tong − giây dòng «xong trong»| ≤ 0,5 s; than_sql > 0; dòng DO 600 nhanh_bai là dòng cuối của stdout+stderr gộp. Ca DD-AC-1b (đối chứng dương phần Node): lượt DO_600_TRE_NAP_MS=2000 so lượt không cấy trên cùng DB thử → nhanh_bai tăng ≥ 2 s, than_sql và con_lai lệch ≤ 0,5 s; đỏ thì nêu «giờ nạp không rơi vào nhanh_bai». Chiều đỏ của dòng DO ở E8."
+    expected: "exit 0; ca DD-AC-1 chạy refresh-data-flow.mjs thật (tiến trình con, stdout và stderr chung một tệp như plist cloud-sync) trên cụm dùng một lần của db-thu: stdout có đúng một dòng khớp khuôn `^DO 600 nhanh_bai … chup [01]$`; ba phần ≥ 0; |tong − giây dòng «xong trong»| ≤ 0,5 s; than_sql > 0; dòng DO 600 nhanh_bai là dòng cuối của stdout+stderr gộp. Ca DD-AC-1b (đối chứng dương phần Node): lượt DO_600_TRE_NAP_MS=2000 so lượt không cấy trên cùng DB thử → nhanh_bai tăng ≥ 1,9 s, than_sql và con_lai lệch ≤ 0,5 s; đỏ thì nêu «giờ nạp không rơi vào nhanh_bai». Chiều đỏ của dòng DO ở E8."
     paths: [pipeline/refresh-data-flow.mjs, pipeline/lib/nhanh-bai-s03.mjs, pipeline/scripts/do-duoi-600.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: config:executors.test.do600
-    expected: "exit 0; ca DD-AC-2a: client giả ghi mọi lời gọi query; chayLamTuoi qua bộ bọc đo và không qua bộ bọc cho hai dãy lời gọi giống hệt (văn bản, tham số, thứ tự) và cùng giá trị trả về; bộ bọc chọn đúng lời gọi dài nhất làm than_sql; trên cây đã gộp main (có #661), dãy lời gọi thật của chayLamTuoi có đúng một lời gọi dài trên 2.000 ký tự và nó chứa cả hai dấu nhận rút lúc chạy từ pipeline/sql/600_data_flow.sql (câu khoá s03-moc-ngay và câu cuối không rỗng của tệp); client giả tách thân làm hai lời gọi thì ca đỏ nêu «thân 600 không nằm trọn một lời gọi». Đối chứng đỏ trong cùng ca: bộ bọc giả cố ý đổi tham số một lời gọi thì phép so đỏ nêu «dãy lời gọi lệch ở lời gọi <n>». Ca DD-AC-2b trên DB thử: facts của data_flow_snapshot sau lượt có đo bằng sau lượt DO_600_TAT=1 (bỏ computed_at)."
+    expected: "exit 0; ca DD-AC-2a: client thật trên DB thử bọc bộ ghi mọi lời gọi query; chayLamTuoi qua bộ bọc đo và không qua bộ bọc cho hai dãy lời gọi giống hệt (văn bản, tham số, thứ tự) và cùng giá trị trả về; bộ bọc chọn đúng lời gọi dài nhất làm than_sql; trên cây đã gộp main (có #661), dãy lời gọi thật của chayLamTuoi có đúng một lời gọi dài trên 2.000 ký tự và nó chứa cả hai dấu nhận rút lúc chạy từ pipeline/sql/600_data_flow.sql (câu khoá s03-moc-ngay và câu cuối không rỗng của tệp); client giả tách thân làm hai lời gọi thì ca đỏ nêu «thân 600 không nằm trọn một lời gọi». Đối chứng đỏ trong cùng ca: bộ bọc giả cố ý đổi tham số một lời gọi thì phép so đỏ nêu «dãy lời gọi lệch ở lời gọi <n>». Ca DD-AC-2b trên DB thử: facts của data_flow_snapshot sau lượt có đo bằng sau lượt DO_600_TAT=1 (bỏ computed_at)."
     paths: [pipeline/refresh-data-flow.mjs, pipeline/scripts/do-duoi-600.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3

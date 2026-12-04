@@ -59,6 +59,14 @@ export async function tinhNhanhBai(c, opts = {}) {
 
 const LO = 20000;
 
+// do-duoi-600: số giây của lần nạp gần nhất (đọc bằng giayNapCuoi) — refresh-data-flow.mjs tách phần Node khỏi thân SQL.
+// Chỉ đo, không đổi logic nạp. DO_600_TRE_NAP_MS (chỉ test đặt) cấy một khoảng chờ trong vùng đếm giờ để chứng cột nhanh_bai.
+let giayNap = 0;
+/** @returns {number} giây của lần gọi napNhanhBai gần nhất (0 khi chưa gọi) */
+export function giayNapCuoi() {
+  return giayNap;
+}
+
 /**
  * Nạp nhánh vào bảng tạm `flow_s03_branch` của phiên `c` và bật cờ `oneinvest.flow_branch` (mức phiên) — gọi ngay trước
  * khi chạy 600 trên CÙNG client. Trả số dòng theo nhánh.
@@ -66,6 +74,17 @@ const LO = 20000;
  * @param {{ nhanBai?: (chu: string) => string|null }} [opts]
  */
 export async function napNhanhBai(c, opts = {}) {
+  const t0 = performance.now();
+  try {
+    const tre = Number(process.env.DO_600_TRE_NAP_MS ?? 0);
+    if (tre > 0) await new Promise((r) => setTimeout(r, tre));
+    return await napNhanhBaiLoi(c, opts);
+  } finally {
+    giayNap = (performance.now() - t0) / 1000;
+  }
+}
+
+async function napNhanhBaiLoi(c, opts) {
   const nhanh = await tinhNhanhBai(c, opts);
   await c.query("CREATE TEMP TABLE IF NOT EXISTS flow_s03_branch (post_id text PRIMARY KEY, branch text NOT NULL)");
   await c.query("TRUNCATE flow_s03_branch");

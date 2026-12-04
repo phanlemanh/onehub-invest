@@ -53,7 +53,8 @@
     "scripts/thay-nguon-hook.test.mjs",
     "scripts/noi-du-an-s08-lop.test.mjs",
     "scripts/nhan-bai-s03.test.mjs",
-    "scripts/gan-tin-db.test.mjs"
+    "scripts/gan-tin-db.test.mjs",
+    "scripts/do-duoi-600.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
