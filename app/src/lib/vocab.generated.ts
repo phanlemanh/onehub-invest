@@ -7,7 +7,7 @@ export const VOCAB = {
   confidence: ["high", "medium", "low"],
   price_tier: ["P0", "P1", "P2"],
   enrich_field: ["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw"],
-  assertion_field: ["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw", "offer_status", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "builder_name", "area_id", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "direction_faces", "lot_size_area", "universal_property_id", "universal_property_sub_id"],
+  assertion_field: ["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw", "offer_status", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "builder_name", "area_id", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "direction_faces", "lot_size_area", "universal_property_id", "universal_property_sub_id", "unparsed_address", "number_of_units_total", "number_of_buildings_total", "development_status", "documents_available", "building_id", "short_term_rental_allowed_yn", "lease_restrictions_yn", "certificate_of_occupancy_yn", "parcel_number", "zoning", "common_interest", "association_name", "project_scale", "sales_status", "handover_date", "construction_start_date", "land_use_term", "land_use_expiration_date", "delivery_standard", "building_coverage_ratio"],
   evidence_tier: ["fact", "observed", "inferred"],
   assertion_method: ["hitl", "source_field", "parser", "e1_rule", "e2_llm", "legacy", "registry_inherit"],
   registry_status: ["active", "merged", "split", "retired"],
@@ -28,6 +28,13 @@ export const VOCAB = {
   view: ["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"],
   rent_includes: ["management", "electricity", "water", "internet", "none", "other"],
   price_basis: ["net", "gom_phi", "chua_gom_phi"],
+  project_scale: ["dai_do_thi", "khu_do_thi", "cum_toa", "toa_don"],
+  sales_status: ["sap_mo_ban", "dang_mo_ban", "da_ban_het"],
+  land_use_term: ["lau_dai", "co_thoi_han"],
+  delivery_standard: ["tho", "co_ban", "hoan_thien", "day_du_noi_that"],
+  development_status: ["proposed", "site_plan_filed", "site_plan_approved", "under_construction", "completed"],
+  common_interest: ["condominium", "planned_development", "community_apartment"],
+  documents_available: ["so_hong", "so_do", "hop_dong_mua_ban", "cho_so", "quyet_dinh_chu_truong", "giay_phep_xay_dung", "du_dieu_kien_ban"],
 } as const;
 
 export type VocabAxis = keyof typeof VOCAB;
@@ -57,13 +64,20 @@ export type FloorBand = (typeof VOCAB.floor_band)[number];
 export type View = (typeof VOCAB.view)[number];
 export type RentIncludes = (typeof VOCAB.rent_includes)[number];
 export type PriceBasis = (typeof VOCAB.price_basis)[number];
+export type ProjectScale = (typeof VOCAB.project_scale)[number];
+export type SalesStatus = (typeof VOCAB.sales_status)[number];
+export type LandUseTerm = (typeof VOCAB.land_use_term)[number];
+export type DeliveryStandard = (typeof VOCAB.delivery_standard)[number];
+export type DevelopmentStatus = (typeof VOCAB.development_status)[number];
+export type CommonInterest = (typeof VOCAB.common_interest)[number];
+export type DocumentsAvailable = (typeof VOCAB.documents_available)[number];
 
 export const KIND = { sale: "sale", rent_lt: "rent_lt" } as const;
 export const PROPERTY_TYPE = { apartment: "apartment", house: "house", land: "land", room: "room", commercial: "commercial", unknown: "unknown" } as const;
 export const CONFIDENCE = { high: "high", medium: "medium", low: "low" } as const;
 export const PRICE_TIER = { P0: "P0", P1: "P1", P2: "P2" } as const;
 export const ENRICH_FIELD = { property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw" } as const;
-export const ASSERTION_FIELD = { property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw", offer_status: "offer_status", street_number: "street_number", unit_number: "unit_number", frontage_length: "frontage_length", lot_size_dimensions: "lot_size_dimensions", stories: "stories", latitude: "latitude", longitude: "longitude", builder_name: "builder_name", area_id: "area_id", floor_raw: "floor_raw", floor_band: "floor_band", project_node_id: "project_node_id", subzone_node_id: "subzone_node_id", living_area: "living_area", building_area_total: "building_area_total", direction_faces: "direction_faces", lot_size_area: "lot_size_area", universal_property_id: "universal_property_id", universal_property_sub_id: "universal_property_sub_id" } as const;
+export const ASSERTION_FIELD = { property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw", offer_status: "offer_status", street_number: "street_number", unit_number: "unit_number", frontage_length: "frontage_length", lot_size_dimensions: "lot_size_dimensions", stories: "stories", latitude: "latitude", longitude: "longitude", builder_name: "builder_name", area_id: "area_id", floor_raw: "floor_raw", floor_band: "floor_band", project_node_id: "project_node_id", subzone_node_id: "subzone_node_id", living_area: "living_area", building_area_total: "building_area_total", direction_faces: "direction_faces", lot_size_area: "lot_size_area", universal_property_id: "universal_property_id", universal_property_sub_id: "universal_property_sub_id", unparsed_address: "unparsed_address", number_of_units_total: "number_of_units_total", number_of_buildings_total: "number_of_buildings_total", development_status: "development_status", documents_available: "documents_available", building_id: "building_id", short_term_rental_allowed_yn: "short_term_rental_allowed_yn", lease_restrictions_yn: "lease_restrictions_yn", certificate_of_occupancy_yn: "certificate_of_occupancy_yn", parcel_number: "parcel_number", zoning: "zoning", common_interest: "common_interest", association_name: "association_name", project_scale: "project_scale", sales_status: "sales_status", handover_date: "handover_date", construction_start_date: "construction_start_date", land_use_term: "land_use_term", land_use_expiration_date: "land_use_expiration_date", delivery_standard: "delivery_standard", building_coverage_ratio: "building_coverage_ratio" } as const;
 export const EVIDENCE_TIER = { fact: "fact", observed: "observed", inferred: "inferred" } as const;
 export const ASSERTION_METHOD = { hitl: "hitl", source_field: "source_field", parser: "parser", e1_rule: "e1_rule", e2_llm: "e2_llm", legacy: "legacy", registry_inherit: "registry_inherit" } as const;
 export const REGISTRY_STATUS = { active: "active", merged: "merged", split: "split", retired: "retired" } as const;
@@ -84,6 +98,13 @@ export const FLOOR_BAND = { lower: "lower", middle: "middle", upper: "upper" } a
 export const VIEW = { city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" } as const;
 export const RENT_INCLUDES = { management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" } as const;
 export const PRICE_BASIS = { net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" } as const;
+export const PROJECT_SCALE = { dai_do_thi: "dai_do_thi", khu_do_thi: "khu_do_thi", cum_toa: "cum_toa", toa_don: "toa_don" } as const;
+export const SALES_STATUS = { sap_mo_ban: "sap_mo_ban", dang_mo_ban: "dang_mo_ban", da_ban_het: "da_ban_het" } as const;
+export const LAND_USE_TERM = { lau_dai: "lau_dai", co_thoi_han: "co_thoi_han" } as const;
+export const DELIVERY_STANDARD = { tho: "tho", co_ban: "co_ban", hoan_thien: "hoan_thien", day_du_noi_that: "day_du_noi_that" } as const;
+export const DEVELOPMENT_STATUS = { proposed: "proposed", site_plan_filed: "site_plan_filed", site_plan_approved: "site_plan_approved", under_construction: "under_construction", completed: "completed" } as const;
+export const COMMON_INTEREST = { condominium: "condominium", planned_development: "planned_development", community_apartment: "community_apartment" } as const;
+export const DOCUMENTS_AVAILABLE = { so_hong: "so_hong", so_do: "so_do", hop_dong_mua_ban: "hop_dong_mua_ban", cho_so: "cho_so", quyet_dinh_chu_truong: "quyet_dinh_chu_truong", giay_phep_xay_dung: "giay_phep_xay_dung", du_dieu_kien_ban: "du_dieu_kien_ban" } as const;
 
 export const CANONICAL_FIELDS = ["offer_id", "source", "kind", "price_vnd", "area_m2", "price_perm2", "bedrooms", "phuong_raw", "district_raw", "confidence", "first_seen", "last_seen", "n_reposts", "post_ids", "price_tier", "seller_name", "seller_phone", "seller_phone_inferred", "seller_phone_hash", "seller_ref", "bait_gap_pct", "listing_url", "property_type", "street_raw", "block_raw", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "lot_size_area", "direction_faces", "area_id", "bathrooms", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "building_name_post", "subdivision_name_post"] as const;
 
@@ -97,7 +118,7 @@ export const LABELS_VI = {
   confidence: { high: "cao", medium: "trung bình", low: "thấp" },
   price_tier: { P0: "giá giao dịch (P0)", P1: "giá nội bộ (P1)", P2: "giá công khai (P2)" },
   enrich_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà" },
-  assertion_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà", offer_status: "Trạng thái chào", street_number: "Số nhà", unit_number: "Mã căn", frontage_length: "Mặt tiền", lot_size_dimensions: "Ngang × dài", stories: "Số tầng", latitude: "Vĩ độ", longitude: "Kinh độ", builder_name: "Chủ đầu tư", area_id: "Phường", floor_raw: "Tầng", floor_band: "Dải tầng", project_node_id: "Dự án", subzone_node_id: "Phân khu", living_area: "Diện tích thông thuỷ", building_area_total: "Diện tích tim tường", direction_faces: "Hướng", lot_size_area: "Diện tích đất", universal_property_id: "Toà của tin", universal_property_sub_id: "Trục, căn của tin" },
+  assertion_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà", offer_status: "Trạng thái chào", street_number: "Số nhà", unit_number: "Mã căn", frontage_length: "Mặt tiền", lot_size_dimensions: "Ngang × dài", stories: "Số tầng", latitude: "Vĩ độ", longitude: "Kinh độ", builder_name: "Chủ đầu tư", area_id: "Phường", floor_raw: "Tầng", floor_band: "Dải tầng", project_node_id: "Dự án", subzone_node_id: "Phân khu", living_area: "Diện tích thông thuỷ", building_area_total: "Diện tích tim tường", direction_faces: "Hướng", lot_size_area: "Diện tích đất", universal_property_id: "Toà của tin", universal_property_sub_id: "Trục, căn của tin", unparsed_address: "Địa chỉ đầy đủ", number_of_units_total: "Tổng số căn", number_of_buildings_total: "Tổng số toà", development_status: "Tiến độ", documents_available: "Giấy tờ", building_id: "Mã công trình", short_term_rental_allowed_yn: "Được cho thuê ngắn hạn", lease_restrictions_yn: "Hạn chế cho thuê", certificate_of_occupancy_yn: "Đủ điều kiện ở", parcel_number: "Số thửa đất", zoning: "Quy hoạch", common_interest: "Hình thức sở hữu", association_name: "Ban quản trị", project_scale: "Quy mô dự án", sales_status: "Tình trạng bán", handover_date: "Ngày bàn giao", construction_start_date: "Ngày khởi công", land_use_term: "Thời hạn sử dụng đất", land_use_expiration_date: "Ngày hết hạn sử dụng đất", delivery_standard: "Chuẩn bàn giao", building_coverage_ratio: "Mật độ xây dựng" },
   evidence_tier: { fact: "Sự thật", observed: "Quan sát có trích dẫn", inferred: "Suy luận" },
   assertion_method: { hitl: "Người quyết", source_field: "Trường có cấu trúc của nguồn", parser: "Bộ đọc tin", e1_rule: "Luật E1", e2_llm: "LLM E2", legacy: "Giá trị có trước", registry_inherit: "Kế thừa từ danh bạ" },
   registry_status: { active: "Đang dùng", merged: "Đã gộp", split: "Đã tách", retired: "Đã nghỉ" },
@@ -118,6 +139,13 @@ export const LABELS_VI = {
   view: { city: "Thành phố", lake: "Hồ", river: "Sông", park_greenbelt: "Công viên", garden: "Vườn, nội khu", pool: "Bể bơi", panoramic: "Toàn cảnh", other: "Khác" },
   rent_includes: { management: "Phí quản lý", electricity: "Điện", water: "Nước", internet: "Internet", none: "Không gồm gì", other: "Khác" },
   price_basis: { net: "Thu về (NET)", gom_phi: "Đã gồm phí", chua_gom_phi: "Chưa gồm phí" },
+  project_scale: { dai_do_thi: "Đại đô thị", khu_do_thi: "Khu đô thị", cum_toa: "Cụm toà", toa_don: "Toà đơn" },
+  sales_status: { sap_mo_ban: "Sắp mở bán", dang_mo_ban: "Đang mở bán", da_ban_het: "Đã bán hết" },
+  land_use_term: { lau_dai: "Lâu dài", co_thoi_han: "Có thời hạn" },
+  delivery_standard: { tho: "Thô", co_ban: "Cơ bản", hoan_thien: "Hoàn thiện", day_du_noi_that: "Đầy đủ nội thất" },
+  development_status: { proposed: "Đề xuất", site_plan_filed: "Đã nộp quy hoạch", site_plan_approved: "Đã duyệt quy hoạch", under_construction: "Đang xây", completed: "Đã hoàn thành" },
+  common_interest: { condominium: "Sở hữu căn hộ", planned_development: "Khu quy hoạch chung", community_apartment: "Căn hộ sở hữu cộng đồng" },
+  documents_available: { so_hong: "Sổ hồng", so_do: "Sổ đỏ", hop_dong_mua_ban: "Hợp đồng mua bán", cho_so: "Chờ sổ", quyet_dinh_chu_truong: "Quyết định chủ trương", giay_phep_xay_dung: "Giấy phép xây dựng", du_dieu_kien_ban: "Đủ điều kiện bán" },
 } as const satisfies Record<VocabAxis, Record<string, string>>;
 
 /** Danh sách code nối bằng `|` — cho chuỗi enum trong prompt LLM. */
