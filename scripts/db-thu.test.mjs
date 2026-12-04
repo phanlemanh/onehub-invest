@@ -739,3 +739,37 @@ test("DN-AC-3 đích trùng nguồn: thoát 2 trước mọi lệnh docker; đ�
   assert.equal(r2.status, 0, r2.stdout + r2.stderr);
   assert.ok(dong(log2).length > 0, "đối chứng: đích khác nguồn phải gọi docker");
 });
+
+// Soát chấm-2 (lỗ 1): tệp vai máy CHƯA khai DB_THU_NGUON thì nguồn rơi về oneinvest; tên đích bản chép máy thu vẫn phải bị chặn.
+test("DN-AC-3 bản chép máy thu không bị dựng hay xoá khi tệp vai máy chưa khai nguồn; đối chứng tên DB thử khác vẫn chép", () => {
+  for (const ten of ["oneinvest_may_thu", "oneinvest_may_thu_cu"]) for (const them of [[], ["--xoa"], ["--neu-chua-co"]]) {
+    const { d, log } = dung();
+    const r = spawnSync("bash", [SH, ten, ...them], { env: moiTruong(d), encoding: "utf8" });
+    assert.equal(r.status, 2, `${ten} ${them}: ${r.stdout}`);
+    assert.match(r.stdout, /bản chép DB máy thu/);
+    assert.deepEqual(dong(log), [], `${ten} ${them}: không được gọi docker`);
+  }
+  const { d, log } = dung();
+  const r = motDb(SH, d);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(dong(log).some((l) => /dropdb .*oneinvest_dn_mot$/.test(l)), "đối chứng: tên DB thử thường vẫn dựng lại");
+});
+
+// Soát chấm-2 (lỗ 2): --chay với DATABASE_URL trỏ DB nguồn hay bản chép máy thu trên :5433 thì không chạy lệnh trên đó.
+test("DN-AC-3 --chay URL trỏ DB nguồn hoặc bản chép máy thu: thoát 2, lệnh không chạy; đối chứng DB thử khác và máy chủ khác thì giữ URL", () => {
+  const url = (db, noi = "localhost:5433") => `postgres://oneinvest:oneinvest@${noi}/${db}`;
+  for (const [db, them] of [["oneinvest_may_thu", {}], ["oneinvest_may_thu", { DB_THU_NGUON: "oneinvest_may_thu" }], ["oneinvest_nguon_x", { DB_THU_NGUON: "oneinvest_nguon_x" }]]) {
+    const { d, log } = dung();
+    const r = chay(d, { DATABASE_URL: url(db), ...them });
+    assert.equal(r.status, 2, `${db}: ${r.stdout}`);
+    assert.match(r.stdout, /--chay không chạy lệnh trên nguồn/);
+    assert.doesNotMatch(r.stdout, /URL=/, `${db}: lệnh không được chạy`);
+    assert.deepEqual(dong(log), []);
+  }
+  const a = dung();
+  const giu = url("oneinvest_tct");
+  assert.match(chay(a.d, { DATABASE_URL: giu }).stdout, new RegExp(`URL=${giu} `), "đối chứng: DB thử khác vẫn giữ URL");
+  const b = dung();
+  const xa = url("oneinvest_may_thu", "127.0.0.1:55001");
+  assert.match(chay(b.d, { DATABASE_URL: xa }).stdout, new RegExp(`URL=${xa} `), "đối chứng: máy chủ khác cổng không phải cụm :5433");
+});

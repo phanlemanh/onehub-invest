@@ -41,6 +41,9 @@ TEN="${1:?thiếu tên DB thử}"
 [[ "$TEN" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "db-thu: tên phải dạng oneinvest_<dãy>_<việc> (không được là oneinvest)"; exit 2; }
 # Đích trùng nguồn thì dropdb/createdb xoá chính bản chép nguồn (M5: bản máy thu nhiều GB, chỉ có lại ở lượt đẩy kế).
 [ "$TEN" != "$NGUON" ] || { echo "db-thu: đích trùng nguồn chép «$NGUON» — không xoá nguồn"; exit 2; }
+# Bản chép DB máy thu (oneinvest_may_thu*) chỉ đường đẩy bản chép tạo: db-thu không dựng, không xoá nó, kể cả khi tệp vai máy chưa khai
+# DB_THU_NGUON (nguồn rơi về oneinvest, chặn trùng nguồn ở trên không bắt được).
+[[ ! "$TEN" =~ ^oneinvest_may_thu ]] || { echo "db-thu: «$TEN» là bản chép DB máy thu — db-thu không dựng, không xoá"; exit 2; }
 
 # --chay-trong <lệnh…>: cụm PostGIS DÙNG MỘT LẦN cho lượt (hồ sơ db-thu-tach-khoi-cum-that). Container riêng, tên theo pid,
 # cổng ngẫu nhiên chỉ nghe 127.0.0.1, DB trống dựng từ migration như CI (scripts/ci-db-init.mjs), lệnh chạy với CI=true nên
@@ -135,6 +138,11 @@ if [ "${2:-}" = "--chay" ]; then
   if [ -n "${DATABASE_URL:-}" ]; then
     u="${DATABASE_URL%%\?*}"
     noi="${u%/*}"; noi="${noi##*@}"; noi="${noi##*/}"
+    # URL trỏ thẳng DB nguồn chép hay bản chép máy thu trên cụm :5433 thì từ chối: lệnh test sẽ ghi lên chính bản nguồn.
+    if { [ "$noi" = "localhost:5433" ] || [ "$noi" = "127.0.0.1:5433" ]; } && { [ "${u##*/}" = "$NGUON" ] || [[ "${u##*/}" =~ ^oneinvest_may_thu ]]; } \
+       && [ "${u##*/}" != "oneinvest" ]; then
+      echo "db-thu: DATABASE_URL trỏ DB nguồn «${u##*/}» — --chay không chạy lệnh trên nguồn"; exit 2
+    fi
     if [ "${u##*/}" != "oneinvest" ] || { [ "$noi" != "localhost:5433" ] && [ "$noi" != "127.0.0.1:5433" ]; }; then
       # Cùng tên DB ở máy chủ khác (Postgres của CI cục bộ) không phải DB chung. Kết nối quản trị của test đi theo URL này.
       export TEST_DATABASE_URL_ADMIN="${TEST_DATABASE_URL_ADMIN:-$DATABASE_URL}"
