@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const pg = (await import(join(ROOT, "pipeline/node_modules/pg/lib/index.js"))).default;
-const { findSourceNames } = await import(join(ROOT, "pipeline/lib/mask-source-names.mjs"));
+const { quetPayload, napTen } = await import(join(ROOT, "_acceptance/khoa-gom-hai-tang/probes/gt5-quet-ten.mjs"));
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const [MAU, AUDIT, TRUOC, SAU, RA, KIEM] = ["--mau", "--audit", "--truoc", "--sau", "--ra", "--kiem"].map(arg);
 const TACH_NHOM = process.argv.includes("--tach-nhom");
@@ -39,9 +39,10 @@ if (createHash("sha256").update(raw).digest("hex") !== bamGhi) { console.log("Đ
 const payload = JSON.parse(raw);
 const c = new pg.Client({ connectionString: URL_ });
 await c.connect();
-const ten = (await c.query(`SELECT code, real_name FROM source_registry WHERE real_name IS NOT NULL AND real_name <> ''`)).rows.map((r) => ({ code: r.code, realName: r.real_name }));
-if (!ten.length) { console.log("ĐỎ: source_registry rỗng — không quét được tên nguồn (đóng chặt)"); process.exit(1); }
-const lo = payload.flatMap((t) => t.ban_chu.filter((b) => findSourceNames(b.chu, ten).length).map((b) => b.id));
+// Tên nguồn qua bộ nạp chung (cờ match_whole, source_ids) — cùng luật với bộ che thật; rỗng thì đóng chặt.
+const ten = await napTen(c);
+if (!ten) { console.log("ĐỎ: source_registry rỗng — không quét được tên nguồn (đóng chặt)"); process.exit(1); }
+const lo = quetPayload(payload, ten);
 console.log(`quét payload: ${payload.reduce((s, t) => s + t.ban_chu.length, 0)} bản chữ · tên nguồn thật ${lo.length}`);
 if (lo.length) { console.log(`ĐỎ: payload còn tên nguồn thật ở ${lo.slice(0, 5).join(", ")}`); process.exit(1); }
 

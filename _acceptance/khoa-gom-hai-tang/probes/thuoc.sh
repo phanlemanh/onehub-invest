@@ -11,6 +11,7 @@ GOC="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 MAU="${GT5_MAU:-$GOC/research-local/s03-gom-tin-giu-rieng-20261120}"; AUD="${GT5_AUDIT:-$GOC/research-local/s03-gom-tin-audit-20261109}"
 BC="${GT5_BC:-_acceptance/khoa-gom-hai-tang/thuoc-ket-qua.json}"  # mẫu hai: GT5_MAU=<thư mục mẫu hai> GT5_BC=…/thuoc-ket-qua-2.json
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
+node --test _acceptance/khoa-gom-hai-tang/probes/gt5-quet-ten.test.mjs > /dev/null 2>&1 || { echo "ĐỎ: ca thuần quét tên (gt5-quet-ten.test.mjs) đỏ"; exit 1; }
 [ -f "$MAU/payload.json" ] && [ -f "$AUD/sample_tach.csv" ] || { echo "ĐỎ: không thấy mẫu giữ riêng hay nhãn audit ở research-local của máy thu"; exit 2; }
 RA="$(mktemp -d)"; trap 'node $D xoa oneinvest_gt5_bat >/dev/null 2>&1 || true; rm -rf "$RA/mau3"' EXIT  # mau3 mang tên nguồn thật cấy vào
 GT5_GIU=1 GT5_RA="$RA" bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh > "$RA/cong-tac.txt" 2>&1 || { tail -20 "$RA/cong-tac.txt"; echo "ĐỎ: cong-tac.sh không xanh, không chấm được"; exit 2; }
