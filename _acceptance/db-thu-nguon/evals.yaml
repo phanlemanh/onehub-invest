@@ -36,7 +36,7 @@ evals:
     long_running: 30
     layer: backend-effect
     paths: [db/db-thu.sh, db/dau-luoc-do.sql, _acceptance/db-thu-nguon/probes/that.sh]
-    expected: "exit 0, in «E5 đạt»; chạy trên M5 (máy có oneinvest_may_thu). Bản chép một DB và DB của lượt --chay có dấu lược đồ bằng dấu của oneinvest_may_thu và pg_stats của sale_offers > 0; COMMENT oneinvest_suite_mau = 'oneinvest_may_thu:<dấu> <giờ>'; sau khi xong 0 DB khớp ^oneinvest_suite_dn[abc]_<pid>$ (ghim «E5 sót bản chép»). Chiều đỏ cùng nguồn, chỉ đường một DB, không --chay: bản script cắt bước ANALYZE cho pg_stats = 0, không thì thoát 3 «thước hỏng»; thông điệp đỏ ghim «E5 bản chép một DB thiếu thống kê», «E5 bản mẫu không dựng từ». Máy không có nguồn: thoát 2 «E5 thiếu nguồn»."
+    expected: "exit 0, in «E5 đạt»; chạy trên M5 (máy có oneinvest_may_thu). Bản chép một DB và DB của lượt --chay có dấu lược đồ bằng dấu của oneinvest_may_thu và pg_stats của bảng sale_offer_records > 0 (sale_offers là view; trước khi đếm kiểm relkind, đối tượng là view hay vắng thì thoát 4 «E5 thước hỏng (relkind»); COMMENT oneinvest_suite_mau = 'oneinvest_may_thu:<dấu> <giờ>'; sau khi xong 0 DB khớp ^oneinvest_suite_dn[abc]_<pid>$ (ghim «E5 sót bản chép»). Đối chứng âm trong DB của probe: bảng có dữ liệu, tắt autovacuum, chưa ANALYZE thì thước đếm 0, sau ANALYZE đếm > 0, không thì thoát 3. Chiều đỏ cùng nguồn, chỉ đường một DB, không --chay: bản script cắt bước ANALYZE cho pg_stats = 0, không thì thoát 3 «thước hỏng»; thông điệp đỏ ghim «E5 bản chép một DB thiếu thống kê», «E5 bản mẫu không dựng từ». Máy không có nguồn: thoát 2 «E5 thiếu nguồn»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
