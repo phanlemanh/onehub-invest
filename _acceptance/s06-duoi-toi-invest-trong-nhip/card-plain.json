@@ -1,0 +1,119 @@
+{
+ "feature_plain": "Tin S06 vừa thu về thành tin trong vài phút, không phải chờ lượt 05:30 hay 14:00.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ xử lý tin mới, đủ giá và diện tích; tin đã có thì để yên."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ cho ra tin giống hệt lượt đầy đủ, so từng ô dữ liệu."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ xử lý tối đa 2.000 tin một lượt, tin cũ trước."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ nhường lượt đầy đủ để hai bên không ghi đè nhau."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ chạy thử trên bản sao dữ liệu thật: hết tin chờ, mỗi lượt không quá 60 giây."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đo sau khi bật: không còn tin chờ quá 15 phút (hiện 859), và 9 trong 10 tin thành tin trong 10 phút (ngưỡng 10 phút do phiên P2 đề xuất, giám sát nhận)."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ giữ nguyên cách chạy của lượt đầy đủ, ngoài việc chờ lượt nhỏ xong."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG đụng tin khác, trừ số điện thoại của tin cùng người đăng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG ghi gì khi chạy lại mà không có tin mới."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG ghi dở khi gặp lỗi; lượt sau tự làm lại."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa bộ thu đuôi; làn thu thêm một dòng gọi sau khi việc này gộp."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không làm nhanh tin BÁN và không làm nhanh vùng ngoài TP.HCM: bộ thu đuôi chỉ lấy tin THUÊ TP.HCM (883 tin, 0 tin bán)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không làm đồng bộ cloud nhanh hơn, không đụng tin S03."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không xử lý tin cũ đổi giá."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Ảnh, nhóm căn và hạng giá của tin mới có sau, ở lượt 05:30 hay 14:00."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không bỏ hai lượt đầy đủ mỗi ngày."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ loại tin: mới bán, mới thuê, đã có, đổi giá, thiếu dữ liệu (AC-1)."
+  },
+  {
+   "i": 1,
+   "p": "Đủ kiểu dữ liệu khó: phường, đường, tên nguồn, vùng lạ (AC-2)."
+  },
+  {
+   "i": 2,
+   "p": "Đủ kiểu số điện thoại: có, ẩn, ghép, hai số (AC-2, AC-3)."
+  },
+  {
+   "i": 3,
+   "p": "Đủ tình huống: chạy lại, dồn nhiều tin, chồng lượt, hỏng giữa chừng (AC-4 đến AC-7)."
+  },
+  {
+   "i": 4,
+   "p": "Có chạy trên dữ liệu thật và đo sau khi bật (AC-8, AC-10)."
+  },
+  {
+   "i": 5,
+   "p": "Mỗi bước đều được so với lượt đầy đủ. Chưa thử cảnh ba việc chạy chồng nhau."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Máy tự quyết chuyện tin mới chưa có ảnh; nay đổi thành câu hỏi cho bạn (Hỏi-2)."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo có thể ra 0 dù lượt nhỏ chưa chạy; đã sửa, thiếu mẫu thì báo không đạt."
+  },
+  {
+   "i": 2,
+   "p": "Tin không có mã người đăng có thể mất số điện thoại; đã thêm ca kiểm. Hôm nay có 0 tin như vậy."
+  },
+  {
+   "i": 3,
+   "p": "Tin cũ đổi giá có thể hiện nhãn «Giá tốt» đã lỗi thời; đã bỏ khỏi phạm vi."
+  },
+  {
+   "i": 4,
+   "p": "Phần «đổi ngày» không bao giờ xảy ra; đã bỏ."
+  }
+ ]
+}
