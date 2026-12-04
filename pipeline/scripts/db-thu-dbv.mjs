@@ -1,13 +1,19 @@
 // db-thu-dbv.mjs — khung DB thử của hồ sơ danh-ba-toa-truc-can (DB1): tạo DB trống trên :5433, dựng lược đồ từ
 // db/migrations bằng scripts/ci-db-init.mjs (cùng đường CI), xoá khi xong. Không bao giờ đụng DB `oneinvest`.
 // DBV_MIG_THAY=<tệp> thay migration cùng tên bằng bản chép (chiều đỏ của phép đo); hetSo giới hạn migration ≤ số đó.
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { promisify } from "node:util";
 import pg from "pg";
 
 export const GOC = join(import.meta.dirname, "../..");
+const chayTep = promisify(execFile);
+/** Trần giờ một lượt dựng lược đồ và một lần nối (hồ sơ db-thu-khong-treo): quá thì ném lỗi gọi tên DB, không chờ mãi. */
+export const TRAN_MS = Number(process.env.DBV_TRAN_MS ?? 180_000);
+const TRAN_NOI_MS = 30_000;
+
 export const MAY_CHU = process.env.DBV_PG_SERVER ?? "postgres://oneinvest:oneinvest@localhost:5433";
 
 /** Thư mục migration tạm: chép db/migrations (≤ hetSo nếu có), thay tệp theo DBV_MIG_THAY. */
@@ -23,7 +29,7 @@ export function thuMucMigration({ hetSo = null, thay = process.env.DBV_MIG_THAY 
 }
 
 async function quanTri(sql) {
-  const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres` });
+  const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres`, connectionTimeoutMillis: TRAN_NOI_MS, query_timeout: TRAN_MS });
   await c.connect();
   try {
     await c.query(sql);
@@ -32,22 +38,66 @@ async function quanTri(sql) {
   }
 }
 
-/** Tạo DB trống `ten`, dựng lược đồ; trả chuỗi kết nối. */
-export async function taoDbThu(ten, opts = {}) {
+/**
+ * Tạo DB trống `ten`, dựng lược đồ; trả chuỗi kết nối. Bước dựng chạy ở tiến trình con mà KHÔNG chặn vòng sự kiện: chặn thì kết nối
+ * đang mở dở tới «localhost» hết hạn thử từng địa chỉ (250 ms) và đỏ ETIMEDOUT (hồ sơ db-thu-khong-treo). `signal`: huỷ giữa chừng.
+ */
+export async function taoDbThu(ten, { signal, ...opts } = {}) {
   if (!/^oneinvest_dbv_[a-z0-9_]+$/.test(ten)) throw new Error(`tên DB thử phải mở đầu oneinvest_dbv_: ${ten}`);
   await quanTri(`DROP DATABASE IF EXISTS ${ten} WITH (FORCE)`);
+  signal?.throwIfAborted();
   await quanTri(`CREATE DATABASE ${ten}`);
   const url = `${MAY_CHU}/${ten}`;
   const dir = thuMucMigration(opts);
   try {
-    execFileSync(process.execPath, [join(GOC, "scripts/ci-db-init.mjs"), "--migrations", dir], {
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: ["ignore", "pipe", "pipe"],
+    signal?.throwIfAborted();
+    const p = chayTep(process.execPath, [join(GOC, "scripts/ci-db-init.mjs"), "--migrations", dir], {
+      env: { ...process.env, DATABASE_URL: url }, timeout: TRAN_MS, killSignal: "SIGKILL", maxBuffer: 64 * 1024 * 1024, signal,
     });
+    p.child.stdin?.end();
+    await p;
+  } catch (e) {
+    if (e.killed && !signal?.aborted) throw new Error(`taoDbThu ${ten}: dựng lược đồ quá ${TRAN_MS} ms`, { cause: e });
+    throw e;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
   return url;
+}
+
+/**
+ * Kho DB thử của một tệp test: mở lần lượt, nhớ tên DB và kết nối TRƯỚC khi mở, `dong()` huỷ việc đang dở rồi đóng và xoá hết — kể cả
+ * DB mở muộn sau khi before() đã đỏ (hồ sơ db-thu-khong-treo).
+ */
+export function khoDbThu() {
+  const huy = new AbortController();
+  const noi = new Set();
+  const ten = new Set();
+  let hang = Promise.resolve();
+  const lanLuot = (viec) => {
+    const p = hang.then(() => { huy.signal.throwIfAborted(); return viec(); });
+    hang = p.catch(() => {});
+    return p;
+  };
+  return {
+    /** Dựng DB, không mở kết nối. */
+    tao: (t, opts = {}) => lanLuot(() => { ten.add(t); return taoDbThu(t, { ...opts, signal: huy.signal }); }),
+    /** Mở kết nối có trần giờ, được nhớ để dong() đóng. */
+    async noi(url) {
+      huy.signal.throwIfAborted();
+      const c = new pg.Client({ connectionString: url, connectionTimeoutMillis: TRAN_NOI_MS });
+      noi.add(c);
+      await c.connect();
+      if (huy.signal.aborted) { await c.end().catch(() => {}); huy.signal.throwIfAborted(); }
+      return c;
+    },
+    async dong() {
+      huy.abort(new Error("kho DB thử đã đóng"));
+      await hang;
+      for (const c of noi) { c.on("error", () => {}); await c.end().catch(() => {}); }
+      for (const t of ten) await xoaDbThu(t);
+    },
+  };
 }
 
 /** Áp một tệp SQL lên DB thử bằng psql trong container (như áp migration ở máy: từng câu, dừng ở lỗi đầu). */

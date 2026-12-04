@@ -9,7 +9,7 @@ import { join } from "node:path";
 import pg from "pg";
 
 import { SQL_420, xepHangGia } from "../xep-hang-gia.mjs";
-import { GOC, MAY_CHU, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, MAY_CHU, khoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 
 const MIG = join(GOC, "db/migrations/104_offer_price_rank.sql");
 const TEN = (k) => `oneinvest_dbv_cg9_${process.pid}_${k}`;
@@ -18,18 +18,19 @@ const M = 1_000_000;
 
 // ---------- DB thử ----------
 const moi = [];
+const kho = khoDbThu();
 async function quanTri(sql) {
   const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres` });
   await c.connect();
   try { await c.query(sql); } finally { await c.end(); }
 }
 before(async () => {
-  await Promise.all([taoDbThu(TEN("mau")), taoDbThu(TEN("mau103"), { hetSo: 103 })]);
-});
+  await kho.tao(TEN("mau"));
+  await kho.tao(TEN("mau103"), { hetSo: 103 });
+}, { timeout: 1_800_000 });
 after(async () => {
   for (const x of moi) { await x.c.end().catch(() => {}); await xoaDbThu(x.ten); }
-  await xoaDbThu(TEN("mau"));
-  await xoaDbThu(TEN("mau103"));
+  await kho.dong();
 });
 let nCa = 0;
 /** DB sạch cho một ca, nhân bản từ mẫu; mồi một tỉnh và các phường thử. */

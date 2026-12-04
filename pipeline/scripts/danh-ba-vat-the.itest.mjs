@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
-import { GOC, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, apTep, khoDbThu, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 import { SQL as SQL_NGUOI } from "../lib/danh-ba-nguoi.mjs";
 
 const TEN = `oneinvest_dbv_${process.pid}`;
@@ -22,16 +22,14 @@ const K = (tienTo, n) => `${tienTo}_${String(n).padStart(26, "0")}`;
 let db;
 let dbTruoc;
 let db082;
+const kho = khoDbThu();
 before(async () => {
-  const [u, uTruoc, u082] = await Promise.all([taoDbThu(TEN), taoDbThu(TEN_TRUOC, { hetSo: 81 }), taoDbThu(TEN_082, { hetSo: 82 })]);
-  db = new pg.Client({ connectionString: u });
-  dbTruoc = new pg.Client({ connectionString: uTruoc });
-  db082 = new pg.Client({ connectionString: u082 });
-  await Promise.all([db.connect(), dbTruoc.connect(), db082.connect()]);
-});
+  db = await kho.noi(await kho.tao(TEN));
+  dbTruoc = await kho.noi(await kho.tao(TEN_TRUOC, { hetSo: 81 }));
+  db082 = await kho.noi(await kho.tao(TEN_082, { hetSo: 82 }));
+}, { timeout: 1_800_000 });
 after(async () => {
-  await Promise.all([db?.end().catch(() => {}), dbTruoc?.end().catch(() => {}), db082?.end().catch(() => {})]);
-  await Promise.all([xoaDbThu(TEN), xoaDbThu(TEN_TRUOC), xoaDbThu(TEN_082)]);
+  await kho.dong();
 });
 
 const bam = (rows) => createHash("sha256").update(JSON.stringify(rows)).digest("hex");

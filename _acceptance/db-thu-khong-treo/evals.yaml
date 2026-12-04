@@ -1,0 +1,47 @@
+schema_version: 1
+feature_slug: db-thu-khong-treo
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: "node --test --test-name-pattern='^DTT-AC-1 ' pipeline/scripts/db-thu-khong-treo.test.mjs"
+    paths: [pipeline/scripts/**, app/tests/**, scripts/**]
+    expected: "Mọi ca DTT-AC-1 xanh, fail 0, skipped 0; chiều đỏ nằm trong chính các ca đối chứng (AC-1, AC-4, AC-5) hoặc lỗi cấy phải đỏ đúng thông điệp (AC-3)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: "node --test --test-name-pattern='^DTT-AC-2 ' pipeline/scripts/db-thu-khong-treo.test.mjs"
+    paths: [pipeline/scripts/**, app/tests/**, scripts/**]
+    expected: "Mọi ca DTT-AC-2 xanh, fail 0, skipped 0; chiều đỏ nằm trong chính các ca đối chứng (AC-1, AC-4, AC-5) hoặc lỗi cấy phải đỏ đúng thông điệp (AC-3)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: "node --test --test-name-pattern='^DTT-AC-3 ' pipeline/scripts/db-thu-khong-treo.test.mjs"
+    paths: [pipeline/scripts/**, app/tests/**, scripts/**]
+    expected: "Mọi ca DTT-AC-3 xanh, fail 0, skipped 0; chiều đỏ nằm trong chính các ca đối chứng (AC-1, AC-4, AC-5) hoặc lỗi cấy phải đỏ đúng thông điệp (AC-3)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: "node --test --test-name-pattern='^DTT-AC-4 ' pipeline/scripts/db-thu-khong-treo.test.mjs"
+    paths: [pipeline/scripts/**, app/tests/**, scripts/**]
+    expected: "Mọi ca DTT-AC-4 xanh, fail 0, skipped 0; chiều đỏ nằm trong chính các ca đối chứng (AC-1, AC-4, AC-5) hoặc lỗi cấy phải đỏ đúng thông điệp (AC-3)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: "node --test --test-name-pattern='^DTT-AC-5 ' pipeline/scripts/db-thu-khong-treo.test.mjs"
+    paths: [pipeline/scripts/**, app/tests/**, scripts/**]
+    expected: "Mọi ca DTT-AC-5 xanh, fail 0, skipped 0; chiều đỏ nằm trong chính các ca đối chứng (AC-1, AC-4, AC-5) hoặc lỗi cấy phải đỏ đúng thông điệp (AC-3)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    long_running: 60
+    cmd: "bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi"
+    paths: [pipeline/scripts/**, app/tests/hang-gia-doc.test.tsx, db/migrations/**]
+    expected: "Hai lượt: 8 dòng ĐẠT mỗi lượt và «ĐẠT không sót DB thử». Lượt cay-loi: mọi tệp mã 1, có lời «dựng lược đồ quá 1 ms»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -15,7 +15,7 @@ import pg from "pg";
 
 import { ASSERTION_FIELD, ASSERTION_METHOD, EVIDENCE_TIER } from "../lib/vocab.generated.mjs";
 import { LY_DO_RUT, RULE } from "../lib/phuong-tu-du-an.mjs";
-import { GOC, MAY_CHU, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, MAY_CHU, apTep, khoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 
 const PIPE = join(import.meta.dirname, "..");
 const LENH = join(PIPE, "scripts/phuong-tu-du-an.mjs");
@@ -83,32 +83,27 @@ const DOT_102_PHUONG_CON = ["JOIN areas aw ON aw.id = fa.value AND aw.region_typ
 // ---------- DB thử ----------
 const db = {};
 const moi = [];
+const kho = khoDbThu();
 async function quanTri(sql) {
   const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres` });
   await c.connect();
   try { await c.query(sql); } finally { await c.end(); }
 }
 async function moDb(k, opts) {
-  const url = await taoDbThu(TEN(k), opts);
-  const c = new pg.Client({ connectionString: url });
-  await c.connect();
-  db[k] = c;
+  db[k] = await kho.noi(await kho.tao(TEN(k), opts));
 }
 before(async () => {
   if (BO_DB) return;
-  await Promise.all([
-    taoDbThu(TEN("mau")),
-    taoDbThu(TEN("mau3"), { thay: migDot(...DOT_102_GIU_PHUONG) }),
-    taoDbThu(TEN("mau4"), { thay: migDot(...DOT_102_GOC) }),
-    taoDbThu(TEN("mau5"), { thay: migDot(...DOT_102_PHUONG_CON) }),
-    moDb("t095", { hetSo: 95 }),
-    moDb("t098", { hetSo: 98 }),
-  ]);
-});
+  await kho.tao(TEN("mau"));
+  await kho.tao(TEN("mau3"), { thay: migDot(...DOT_102_GIU_PHUONG) });
+  await kho.tao(TEN("mau4"), { thay: migDot(...DOT_102_GOC) });
+  await kho.tao(TEN("mau5"), { thay: migDot(...DOT_102_PHUONG_CON) });
+  await moDb("t095", { hetSo: 95 });
+  await moDb("t098", { hetSo: 98 });
+}, { timeout: 1_800_000 });
 after(async () => {
-  for (const [k, c] of Object.entries(db)) { await c.end().catch(() => {}); await xoaDbThu(TEN(k)); }
   for (const c of moi) { await c.c.end().catch(() => {}); await xoaDbThu(c.ten); }
-  for (const k of ["mau", "mau3", "mau4", "mau5"]) await xoaDbThu(TEN(k));
+  await kho.dong();
   for (const d of tam) rmSync(d, { recursive: true, force: true });
 });
 let nCa = 0;

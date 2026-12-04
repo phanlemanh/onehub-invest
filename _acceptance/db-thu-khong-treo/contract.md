@@ -1,0 +1,45 @@
+---
+schema_version: 1
+feature: Bài kiểm dựng DB thử không đỏ oan vì mở cùng lúc, và khi đỏ thì tự thoát, không treo máy
+slug: db-thu-khong-treo
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli]
+status: draft
+veto_state: mo
+veto_opened_at: 2026-12-04T01:56:54Z
+approved_by:
+approved_at:
+---
+
+# Acceptance Contract: db-thu-khong-treo
+
+## Context
+
+Hàng nền, chỉ test. 03 và 04/12 hai lượt đỏ «connect ETIMEDOUT 127.0.0.1:5433 · ECONNREFUSED ::1:5433» ở before() rồi treo, làm Mac mini kẹt
+(theo GS và P4). Dựng lại ở discovery/: mở nhiều DB cùng lúc trong khi bước dựng lược đồ chặn vòng sự kiện; kết nối mở muộn không ai đóng.
+Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa mã sản phẩm.
+
+## Criteria
+
+- AC-1: Given sáu DB thử mở cùng lúc trên máy chủ trả lời lệch nhịp, When dựng bằng bản cũ, Then treo (đối chứng); When dựng bằng bản mới, Then xanh cả ba lần, tự thoát.
+- AC-2: Given một kho DB thử, When mở rồi đóng, Then mở lần lượt, mọi kết nối được đóng, mọi DB đã tạo được xoá.
+- AC-3: Given lỗi giữa chừng hoặc bước dựng lược đồ đứng mãi, When chạy, Then bài đỏ đúng lỗi, lỗi trần giờ gọi tên DB, tự thoát dưới 8 giây, không sót DB hay kết nối.
+- AC-4: Given before() hết giờ khi đang mở dở, When after() chạy, Then việc dở bị huỷ, kết nối mở muộn được đóng, DB được xoá; bản bỏ phần huỷ và nhớ kết nối phải bị bắt.
+- AC-5: Given mọi tệp test của pipeline, app, scripts, When quét, Then không tệp nào dựng nhiều DB thử cùng lúc.
+- AC-6: Given tám tệp test thật trên Postgres thật, When chạy thường, Then cả tám xanh với đủ ca như trước; When ép trần giờ 1 ms, Then cả tám đỏ vì trần giờ và tự thoát trong 120 giây; cả hai lượt không thêm DB thử sót.
+
+## Coverage
+
+- Cách hỏng: mở cùng lúc, lỗi giữa chừng, đứng mãi, before hết giờ (AC-1, AC-3, AC-4). Thứ phải dọn: kết nối, DB, tiến trình con (AC-2, AC-4).
+- Tệp: năm tệp GS nêu và ba tệp cùng kiểu (AC-6); mọi tệp còn lại (AC-5). Máy chủ: giả (AC-1…AC-4), thật (AC-6).
+
+## Out of scope
+
+- MAY_CHU theo DATABASE_URL của lượt: hàng riêng (GS phán 04/12).
+- Xoá DB thử đang sót; đổi nghĩa ca kiểm cũ; mã sản phẩm.
+
+## Notes
+
+- AC-5 đọc chữ mã nên chỉ thấy lối gọi viết bằng Promise.all; lối khác thì không thấy.
+- apTep vẫn chặn vòng sự kiện; chưa soát hết chỗ gọi.
