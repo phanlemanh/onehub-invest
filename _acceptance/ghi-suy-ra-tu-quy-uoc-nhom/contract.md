@@ -5,7 +5,7 @@ slug: ghi-suy-ra-tu-quy-uoc-nhom
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm db/migrations (t3_paths); lộ trình ghi T3
 surfaces: [db, pipeline]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-02
 design_doc: _acceptance/ghi-suy-ra-tu-quy-uoc-nhom/design.md
@@ -122,3 +122,9 @@ Quét bằng morphological-scan (preset entity-feature + test-matrix), số đ�
 
 - Hỏi-2 (ngưỡng) và Hỏi-3 (dự án từ thẻ ngoài ngưỡng) chốt ở Cổng Phạm vi.
 - Mã chờ GCQ1 gộp (GS gỡ phụ thuộc PL18 cho GCQ1 ngày 02/12; GCQ1 đang viết mã). Số migration giám sát cấp ở S3.
+- Known limits — GS phán 04/12, ghi khi vào lượt chấm:
+  - Bằng chứng GCQ1 (pin 73d87fdf5) hoá cũ trên cây GCQ2 vì 9 tệp của GCQ2 (kê ở sổ d-20261203T232248Z-20). GCQ1 đã ký nên điều này
+    không chặn; phần hành vi GCQ1 mà GCQ2 đổi do GCQ2 tự kiểm. CI của PR này không báo, vì PR không đổi tệp hồ sơ GCQ1.
+  - Trên cây GCQ2 ở 2052ded56, hai luật git của gcq1_ranh đỏ: ghi_bang_cam = 4, tep_cam = 1 (transform-zalo.mjs). Đó là phần của GCQ2.
+    Chỉ hai luật ấy được chạy; luật tên nguồn và --doi-chung chưa chạy.
+  - Nhánh tách từ main sau GCQ2 sẽ cho hai luật ấy bằng 0: suy từ mã, chưa chạy. Số 0 không chứng gì về mã GCQ2; GCQ2 đo bằng gcq2_ranh.
