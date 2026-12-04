@@ -32,8 +32,8 @@ const NGAY_D1 = "2026-11-19";
 const LUC_D = "2026-11-18T05:00:00Z"; // 12:00 giờ VN ngày 18/11
 const LUC_D1 = "2026-11-19T05:00:00Z";
 const COT = ["offers_total", "project_linked", "building_linked", "project_ranked", "building_ranked"];
-// ON26: hai khoá mới stack_linked, unit_linked — dòng số mốc có tám khoá.
-const SAU_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
+// ON26: hai khoá mới stack_linked, unit_linked. GT8 (#648): thêm ad, basket (rổ hàng, quảng cáo S03 đếm riêng) — dòng số mốc có mười khoá.
+const SAU_KHOA = ["ad", "basket", "building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
 const BANG_LIKE = ["stg_zalo_posts", "stg_chotot_ads", "stg_abnb_listings", "listings", "areas", "property_offers", "enrichment_proposals"];
 
 /** Đột biến văn bản; khuôn lệch mã nguồn thì ném để phép đo không xanh oan. */
@@ -154,7 +154,7 @@ async function kiemDongMoc(sql) {
   assert.equal(r[0].entity, "S03", `${KIEM}: entity lệch`);
   assert.equal(r[0].status, "pass", `${KIEM}: status lệch`);
   const d = JSON.parse(r[0].detail);
-  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng tám khoá`);
+  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng mười khoá`);
   assert.equal(d.ngay, NGAY_D, `${KIEM}: ngay lệch`);
   for (const k of COT) assert.equal(typeof d[k], "number", `${KIEM}: ${k} phải là số`);
 }
@@ -184,12 +184,12 @@ function kiemNhan(nhan) {
   assert.equal(nhan.text, "Số mốc S03 theo ngày", `${KIEM}: nhãn lệch`);
 }
 
-test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng tám khoá", { timeout: 120_000 }, async () => {
+test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng mười khoá", { timeout: 120_000 }, async () => {
   await kiemDongMoc(SQL600);
 });
 test("SM1-AC-1 đột biến thêm khoá lạ vào detail thì đỏ, thông điệp nêu s03-moc-ngay", { timeout: 120_000 }, async () => {
   const pha = doi(SQL600, `'ngay', (SELECT d FROM today)::text,`, `'ngay', (SELECT d FROM today)::text, 'khoa_la', 1,`);
-  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng tám khoá/);
+  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng mười khoá/);
 });
 test("SM1-AC-1 bảng chung /ops/quality không hiện dòng số mốc", { timeout: 120_000 }, async () => {
   await kiemBangChung(docApp(TEP_NHAN, TEP_KIEM).sql);
