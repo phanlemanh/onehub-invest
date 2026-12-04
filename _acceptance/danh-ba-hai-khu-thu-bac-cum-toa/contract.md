@@ -3,7 +3,7 @@ schema_version: 1
 feature: Danh bạ dựng hai khu theo thứ bậc cụm toà, toà con nằm dưới cụm thay vì ngang hàng
 slug: danh-ba-hai-khu-thu-bac-cum-toa
 owner: phanlemanh@gmail.com
-risk_tier: T2
+risk_tier: T3
 surfaces: [db, cli]
 status: draft
 design_doc: docs/superpowers/specs/2026-12-04-danh-ba-hai-khu-thu-bac-cum-toa-design.md
@@ -72,5 +72,10 @@ Trục (một toà × một lượt đọc view):
 - Hỏi-1 (Mạnh): 815 tin của 38 toà trỏ cụm («S1») thay vì phân khu («The Rainbow»), và Invest hiện tên nút ấy — giống Ocean Park 1
   hôm nay (30 toà trỏ cụm R1, S1, S2). Khuyến nghị: theo cụm. Lối khác: giữ phân khu cho tin, thêm sửa `offer_building` (thêm một AC).
 - Cần DDL: một migration thay view. Số do LL cấp ở đầu S3 (GS 04/12: 132 đã mất).
-- Áp lên DB máy thu theo tờ áp ở S3 (đủ năm thứ), trình ở Cổng Bằng chứng.
+- Hạng T3 vì thiết kế có migration (`db/migrations/**` thuộc `t3_paths` của `_acceptance/config.yaml`): thêm Cổng 1.5 duyệt kế hoạch
+  sau S2. Tờ áp lên DB máy thu soạn ở S3, đủ năm thứ: lệnh áp, số chạy thử (từ E1, E4, E6 trên bản chép), sao lưu trước (định nghĩa
+  view 114 hiện hành, `pg_get_viewdef`), cách lùi (tệp lùi của AC-5), lệnh kiểm sau (`danh-ba-cum-toa-that.mjs`); trình ở Cổng Bằng chứng.
+- Thứ tự gộp với hàng `noi-gan-doc-theo-mot-tin` (P3, T3; dựng bảng tính sẵn `offer_registry_link` đọc `offer_building` và
+  `registry_buildings`, tức đọc `v_toa_nut_vung` mà DA59 thay): DA59 gộp trước, P3 đo lại số của mình sau khi DA59 vào main. Nếu P3
+  vào main trước thì DA59 thêm bảng tính sẵn của P3 vào `ben-doc.txt` (E8 đỏ tới khi thêm) và E9 đo trên bảng ấy.
 - Đường nền hạ tầng chưa chạy: chạm DB :5433, trên Mac mini chỉ chạy khi giữ s4. Chạy trên M5 trước S2.
