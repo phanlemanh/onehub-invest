@@ -98,6 +98,21 @@ if (mau) {
   }
 }
 
+// Đối chứng nguyên văn hợp đồng (bỏ điều kiện tên nút), chạy kèm theo phán của GS 04/12 (mục «Treo»): trên dữ liệu không có nút
+// mồ côi hay không tên thì phép này tương đương câu đếm thật — in số đo, không coi là đỏ; có nút như vậy thì nó phải đỏ.
+const sqlBoTen = sqlDuAn.replace(/WHERE nullif\(btrim\(n\.name\), ''\) IS NOT NULL -- @ten/, "WHERE true -- @ten (bỏ)")
+if (sqlBoTen === sqlDuAn) loi.push("đối chứng nguyên văn: không bỏ được điều kiện tên")
+else {
+  const boTen = so((await doc.query<Dong>(sqlBoTen)).rows)
+  const { rows: [nut] } = await doc.query(`SELECT count(DISTINCT r.nut) FILTER (WHERE n.id IS NULL)::int AS mo_coi,
+      count(DISTINCT r.nut) FILTER (WHERE n.id IS NOT NULL AND nullif(btrim(n.name), '') IS NULL)::int AS khong_ten,
+      count(DISTINCT r.nut)::int AS tat_ca
+    FROM offer_price_rank r LEFT JOIN asset_nodes n ON n.id::text = r.nut WHERE r.cap = 'du_an' AND r.nhan = 'gia-tot'`)
+  if (boTen.length) console.log(`đối chứng nguyên văn (bỏ điều kiện tên) đỏ: ${boTen.length} lệch, gồm «${boTen[0]}»`)
+  else if (nut.khong_ten === 0) console.log(`đối chứng nguyên văn (bỏ điều kiện tên): tương đương trên dữ liệu hiện tại — ${nut.mo_coi} nút mồ côi, ${nut.khong_ten} nút không tên trong ${nut.tat_ca} nút (không tính là đỏ, xem «Treo»)`)
+  else loi.push(`đối chứng nguyên văn: có ${nut.khong_ten} nút không tên mà bỏ điều kiện tên không làm lệch — bộ so hỏng`)
+}
+
 await doc.end()
 await pool.end()
 if (loi.length) {
