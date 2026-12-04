@@ -5,7 +5,9 @@ slug: chep-db-m5-nap-khong-can-passwd
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-04T22:44:31Z
 approved_by:
 approved_at:
 design_doc: _acceptance/chep-db-m5-nap-khong-can-passwd/design.md
