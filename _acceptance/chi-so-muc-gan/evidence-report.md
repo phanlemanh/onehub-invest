@@ -2,20 +2,18 @@
 schema_version: 2
 feature_slug: chi-so-muc-gan
 verdict: REJECT
-failed_evals: []
+failed_evals: ["E13"]
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 38551d2e90b3bf850dc12e48bfb902d43a483de6
+verified_commit: d2d75b747f3117b2be7834c356ef21182d4b5e96
 human_signoff:
 ---
 
 # Evidence Report: chi-so-muc-gan
 
-Round 3. REJECT: mọi eval máy và eval ui đều xanh, nhưng một lệnh suite hồi quy không gắn eval nào (`app_ui`, `cd app && npm test`) thoát khác 0. Nguyên nhân quan sát được trong đuôi log: worktree chấm thiếu gói `pg` cho `data-api` (lỗi nạp module, không tìm thấy gói), nên các ca CG9-AC-7 và hang-gia-doc không nạp được. Đây là lỗi môi trường chấm hoặc hồi quy ngoài hợp đồng; người quyết ở Cổng 2 sau khi dựng lại node_modules của `data-api` trong worktree và chạy lại.
-
-Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'` (eval gắn: không).
+Round 4. Một eval hỏng: E13 (AC-2). Mười bốn eval còn lại và bảy lệnh suite xanh.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -31,197 +29,197 @@ Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app
 | E10 | AC-8 | script | PASS |
 | E11 | AC-8 | ui-check | PASS |
 | E12 | AC-6 | script | PASS |
-| E13 | AC-2 | script | PASS |
+| E13 | AC-2 | script | FAIL |
 | E14 | AC-5 | script | PASS |
 | E15 | AC-8 | test | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-chi-so-muc-gan-E1-r3
+  run_id: minted-chi-so-muc-gan-E1-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-1
-    ℹ duration_ms 2460.746625
+    Ma trận mười một tin qua do-hang-ngay --write trên DB của riêng lượt: xanh.
 
 - eval: E2
-  run_id: minted-chi-so-muc-gan-E2-r3
+  run_id: minted-chi-so-muc-gan-E2-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/unit.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/unit.sh DA14-AC-2
-    ℹ duration_ms 78.518667
+    Hàm cảnh báo thuần (ca 44%, 46%, mép 45.0%, đột biến ngưỡng): xanh.
 
 - eval: E3
-  run_id: minted-chi-so-muc-gan-E3-r3
+  run_id: minted-chi-so-muc-gan-E3-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/unit.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/unit.sh DA14-AC-3
-    ℹ duration_ms 78.386709
+    Tin chuyển mức và dòng gộp không sinh cảnh báo oan; đối chứng dương có cảnh báo: xanh.
 
 - eval: E4
-  run_id: minted-chi-so-muc-gan-E4-r3
+  run_id: minted-chi-so-muc-gan-E4-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/unit.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/unit.sh DA14-AC-4
-    ℹ duration_ms 130.84775
+    Ô nhỏ, chưa đủ ngày, cửa sổ 7 ngày: xanh.
 
 - eval: E5
-  run_id: minted-chi-so-muc-gan-E5-r3
+  run_id: minted-chi-so-muc-gan-E5-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-5
-    ℹ duration_ms 2306.791375
+    Chạy lại cùng ngày thay đúng một dòng do1-muc-gan; bốn dòng do1-* khác giữ nguyên; tên nguồn thật bị chặn: xanh.
 
 - eval: E6
-  run_id: minted-chi-so-muc-gan-E6-r3
+  run_id: minted-chi-so-muc-gan-E6-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/pham-vi.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    pham-vi: sạch — 70 tệp đổi từ fb0f05c73, không tệp nào thuộc đường cloud hay migration
+    pham-vi: sạch — 73 tệp đổi từ fb0f05c73, không tệp nào thuộc đường cloud hay migration
 
 - eval: E7
-  run_id: minted-chi-so-muc-gan-E7-r3
+  run_id: minted-chi-so-muc-gan-E7-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/app.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/app.sh DA14-AC-6
-    ℹ duration_ms 6832.149125
+    Khung «Mức gắn» bảy trạng thái, phần trăm, huy hiệu, liên kết Tabs: xanh.
 
 - eval: E8
-  run_id: minted-chi-so-muc-gan-E8-r3
+  run_id: minted-chi-so-muc-gan-E8-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-7
-    ℹ duration_ms 1000.64875
+    with_ward và complete không đếm tin chỉ tới tỉnh; các cột khác giữ nguyên: xanh.
 
 - eval: E9
-  run_id: minted-chi-so-muc-gan-E9-r3
+  run_id: minted-chi-so-muc-gan-E9-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/app.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/app.sh DA14-AC-7
-    ℹ duration_ms 965.858208
+    recordsSql thật: ward null cho tin chỉ tới tỉnh, levelOf xếp B0 và B1 đúng: xanh.
 
 - eval: E10
-  run_id: minted-chi-so-muc-gan-E10-r3
+  run_id: minted-chi-so-muc-gan-E10-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/may-thu.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
+    Bản chép DB máy thu, đối chiếu từng ô với câu SQL đếm độc lập.
     KẾT: KHỚP
 
 - eval: E11
-  run_id: e11-20261204-dg14
+  run_id: E11-dg14-20261204
   exit_code: 0
   baseline: n-a
   verifier: config:design.ui_check
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   screenshot: evidence/E11-step1.png
   observed: |
-    step1 (1440 sáng, S03): khung «Mức gắn», tab S03/S05/S06, Tabs loại Tất cả loại/Căn hộ/Chưa rõ/Nhà riêng, Alert tím «Chưa đủ ngày để cảnh báo», bảng 9 cột; dòng đậm Mọi vùng 11.220 | 0,6% 66 | 5,4% 604 | 27,0% 3.028 | 15,3% 1.716 | 46,1% 5.174 | 0,1% 15 | 0,8% 95 | 4,7% 522, rồi Hồ Chí Minh, Hà Nội, Chưa rõ vùng, Hưng Yên, Đà Nẵng; chữ rõ. step2 (tối): cùng bố cục và số, nền tối, chữ sáng đọc tốt, Alert viền tím tối. step3 (S06 sáng): tab S06 gạch chân, Tabs loại Tất cả/Nhà riêng/Căn hộ/Phòng/Mặt bằng/Đất; Mọi vùng 160.801, Dự án 9,6% 15.488, Phường 88,5% 142.363, Chưa có khu vực 1,8% 2.950, các ô còn lại «—»; khớp probe. step4 (375): khung hẹp, tiêu đề/mô tả xuống dòng, bảng bị cắt ở cột Toà và cuộn ngang trong khung, trang không tràn; chip dev «1 Insight» che góc dưới. step5 (S06 + Căn hộ): Alert vàng «1 ô tụt», dòng «S06 · Hồ Chí Minh · Căn hộ — Dự án trở xuống 39,6% (trung bình 7 ngày 50,0%, −10,4 điểm)»; Badge vàng «1 ô tụt» ở Mọi vùng và Hồ Chí Minh; Căn hộ được chọn; sau reload vẫn S06 + Căn hộ.
-  network_observed: n-a (driver)
+    step1 (1440 sáng, S03): khung «Mức gắn», Tabs S03/S05/S06 chọn S03, Alert «Chưa đủ ngày để cảnh báo (đang có 0)», bảng 10 cột; dòng «Mọi vùng» 10.634 tin, Căn 0,6% 64, Trục 5,9% 627, Toà 28,5% 3.028, Phân khu 16,0% 1.697, Dự án 44,2% 4.696, Phường 0,1% 10, Chỉ tới tỉnh 0,9% 93, Chưa có KV 3,9% 419; chữ rõ, không cắt. step2 (1440 tối, S03): cùng nội dung trên nền tối, chữ sáng đọc rõ, Alert tím tối không mất tương phản. step3 (tối, S06): tab S06 chọn, tab loại gồm Tất cả/Nhà riêng/Căn hộ/Phòng/Mặt bằng/Đất; «Mọi vùng» 166.210, Dự án 9,5% 15.839, Phường 88,7% 147.347, Chưa có KV 1,8% 3.024, các cột Căn-Toà-Phân khu-Tỉnh là «—»; khớp probe. step4 (375 sáng): khung vừa màn hình, tab/Alert xuống dòng, bảng cắt ngang ở cột Toà bên trong khung (cuộn ngang trong khung), dòng Mọi vùng đọc rõ; trang không tràn. step5 (1440 sáng, S06 + Căn hộ): Alert vàng «1 ô tụt … S06 · Hồ Chí Minh · Căn hộ — Dự án trở xuống 39,3% (trung bình 7 ngày 49,0%, −9,7 điểm)»; Tabs S06 và «Căn hộ» được chọn; dòng «Mọi vùng» và «Hồ Chí Minh» có Badge «1 ô tụt»; HCM 36.940 tin, Dự án 39,3% 14.532, Phường 60,7% 22.408.
+  network_observed: clean
 
 - eval: E12
-  run_id: minted-chi-so-muc-gan-E12-r3
+  run_id: minted-chi-so-muc-gan-E12-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/design-gate.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    design-gate-0ee5db8746, design-gate-bf3d0cf699 — design-gate của kit trên từng tệp giao diện của khung «Mức gắn» xanh
+    design-gate (jsdom) trên từng tệp giao diện của khung «Mức gắn»: không hex thô, không lỗi a11y P0.
+    Mã chạy gốc: design-gate-7120aaebb9, design-gate-9596f69e13.
 
 - eval: E13
-  run_id: minted-chi-so-muc-gan-E13-r3
-  exit_code: 0
+  run_id: minted-chi-so-muc-gan-E13-r4
+  exit_code: 1
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-2
-    ℹ duration_ms 14294.716417
+    db-thu: đã có 2 cụm dùng một lần đang chạy — chờ chỗ (tối đa 900s)
+    Error: Connection terminated unexpectedly (app/node_modules/pg/lib/client.js)
+    db-thu: dựng DB trống từ migration lỗi
+    Lệnh dừng trước khi chạm vào assert của AC-2: lỗi dựng DB riêng lượt, chưa có kết luận về hành vi cảnh báo. Cần chạy lại khi chỗ trống.
 
 - eval: E14
-  run_id: minted-chi-so-muc-gan-E14-r3
+  run_id: minted-chi-so-muc-gan-E14-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chi-so-muc-gan/probes/db.sh
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-5-CLOUD
-    ℹ duration_ms 273.285459
+    localReadSql của sync-cloud có dòng do1-muc-gan, băm detail trước và sau bằng nhau; dòng s03-moc-ngay không có trong tập (đối chứng): xanh.
 
 - eval: E15
-  run_id: r3-l14-1-20261203230830
+  run_id: minted-chi-so-muc-gan-E15-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
   output: |
-    node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-    ℹ duration_ms 2886250.072708
+    Bộ pipeline trên dữ liệu thật xanh trên bản chép của riêng lượt.
 
 ### Lệnh suite (hồi quy)
 
-- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
+- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: minted-chi-so-muc-gan-E15-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
+
+- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r4
+  exit_code: 0
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-chi-so-muc-gan-SUITE-lint-r3
+  run_id: minted-chi-so-muc-gan-SUITE-lint-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
-  exit_code: 1
-  verified_at: 2026-12-03T23:08:30Z
-  note: lệnh đỏ, không gắn eval nào. Đuôi log chỉ ra lỗi nạp module (không tìm thấy gói `pg` khi nạp `data-api/src/db/client.ts` trong worktree chấm), kéo đỏ các ca CG9-AC-7 `/v1/deals` và `/api/v1/deals` trong `tests/hang-gia-doc.test.tsx`.
+  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r4
+  exit_code: 0
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-chi-so-muc-gan-SUITE-test_a-r3
+  run_id: minted-chi-so-muc-gan-SUITE-test_a-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-chi-so-muc-gan-SUITE-test_b-r3
+  run_id: minted-chi-so-muc-gan-SUITE-test_b-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-chi-so-muc-gan-SUITE-test_lint_rules-r3
+  run_id: minted-chi-so-muc-gan-SUITE-test_lint_rules-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
+  run_id: minted-chi-so-muc-gan-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r4
   exit_code: 0
-  verified_at: 2026-12-03T23:08:30Z
+  verified_at: 2026-12-04T04:57:27.819Z
+
+Lệnh hỏng không gắn eval: không có. Lệnh hỏng duy nhất (probes/db.sh DA14-AC-2) thuộc E13.
 
 ## Known limits
 
@@ -229,24 +227,25 @@ Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app
 
 ## Analyst
 
-carried tu round 2 — baseline khong do lai round nay.
+carried từ round 2 — baseline không đo lại round này. Trường baseline của từng eval ghi n-a vì round này không đo.
 
-Eval không-phân-biệt: không có. Baseline của mọi eval ghi n-a (round này không đo). Lệnh suite xanh được coi là regression-guard bình thường.
+Eval không phân biệt (xanh cả hai phía): không có.
 
 ## Variance
 
-none — mọi eval chạy một lần, không có eval nhiều lần chạy hay chập chờn.
+none — mọi eval chạy một lần, kết quả xác định; không có eval phương sai.
 
 ## Iterations
 
-Round 2: không eval máy nào đỏ; REJECT do bốn finding trong hợp đồng (AC-1 fixture xung đột có dạng bên ghi không sinh ra, AC-2 không ca nào kiểm status pass, AC-5 chỉ kiểm một dòng do1-* khác, AC-6 phần trăm không buộc đúng ô). Trả về bước triển khai để siết phép kiểm.
-Round 3: mọi eval máy và eval ui xanh, không có finding trong hợp đồng; REJECT vì lệnh suite `app_ui` đỏ (thiếu gói `pg` trong worktree chấm, không gắn eval nào). Cần dựng lại môi trường chấm hoặc xác nhận hồi quy, rồi chạy lại.
+Round 3: REJECT vì chỗ chấm trên M5 thiếu gói data-api (commit d2d75b747); app_ui chạy lại xanh.
+Round 4: E13 hỏng — probe db.sh DA14-AC-2 không dựng được DB riêng lượt (hai cụm dùng một lần đang chiếm chỗ, kết nối bị cắt); chưa chạm assert AC-2. Trả về chạy lại khi chỗ trống. Các eval và suite còn lại xanh.
 
-## Ghi chú người chạy lượt (vòng 3, M5)
+## Ghi chú người chạy lượt (vòng 4, M5)
 
-- **Verdict gốc giữ nguyên REJECT.** Workflow chạy 23:08:30Z 03/12 tới 00:26Z 04/12 ở 38551d2e9. 15/15 eval PASS, 0 finding trong hợp đồng, 7/8 lệnh suite xanh. Lệnh đỏ duy nhất: `app_ui`.
-- **Nguyên nhân đỏ: lỗi của người dựng chỗ chấm (phiên M5.CG7), không phải mã.** Thư mục chấm có node_modules của app, pipeline, agent nhưng thiếu của `data-api`, nên `data-api/src/db/client.ts` không nạp được gói `pg` (hai ca CG9-AC-7). Dãy chấm không đọc được môi trường này nên xếp là REJECT, không phải BLOCKED.
-- **Chạy lại riêng, ngoài Workflow:** nối `data-api/node_modules` (cùng package-lock với checkout chính, git bỏ qua), chạy trọn `app_ui` cùng lệnh, cùng sha, 00:27:02Z tới 00:36:22Z 04/12: 1415 ca, 1401 đạt, 0 hỏng, 14 bỏ qua (chín ca có executor riêng, năm ca TCT cần DATABASE_URL; liệt đủ trong nhật ký), exit 0. Nhật ký rút: `nhat-ky-m5/r3-app-ui-chay-lai.txt`; bản trọn ở máy M5, `.acceptance-runs/da14-r3/`. Lượt chạy lại KHÔNG đổi verdict; ai quyết dùng nó thế nào là giám sát và Mạnh.
-- **Chỗ đổi trong đầu vào của lượt chấm:** (a) E11 dùng DB `oneinvest_dg14` dựng sẵn từ bản chép máy thu thay cho `db-thu.sh` (trên M5 nó chép nhầm `oneinvest`), dev server chạy từ thư mục chấm; có lời nhắc về lời báo nâng cấp Next và chờ E10 ghi `may-thu.md`; (b) `devServerUrl` đổi cổng 3456 thành 3462; (c) bỏ dấu nháy trong `expected`; (d) `runBaseline` false, phần Analyst lấy lại từ vòng 2; (e) bỏ các trường chụp vật để thu gọn đầu vào.
-- **E11 cấy lịch sử** chạy trên `oneinvest_dg14` (bản sao của riêng phiên). Không ghi vào bản chép máy thu.
-- **Lượt lẻ trước vòng:** cấy lỗi 25/25 bị bắt, AC-6 14/0/0, AC-7 1/0/0.
+- **Lời cho vòng 4:** Mạnh «DA14: vòng 4» (qua phiên GS khoảng 05:00Z 04/12). Chấm ở d2d75b747, là 38551d2e9 cộng hồ sơ vòng 3; hai commit chỉ khác `_acceptance/chi-so-muc-gan/*`, cây mã như nhau. Không gộp main vào nhánh.
+- **Verdict gốc giữ nguyên REJECT.** Workflow chạy 04:57:27Z → khoảng 06:08Z. 14/15 eval PASS, 8/8 lệnh suite xanh (gồm `pipeline_that` qua E15 long_running, 37/37, 04:58:44Z → 05:44Z, `nhat-ky-m5/r4-pipeline-that.txt`). Eval đỏ duy nhất: E13 (AC-2).
+- **E13 đỏ trước khi chạm assert:** `db-thu: đã có 2 cụm dùng một lần đang chạy — chờ chỗ`, rồi `Connection terminated unexpectedly`, rồi `dựng DB trống từ migration lỗi (mã 1)`. Lúc ấy M5 có lượt chấm khác chạy chồng, tải một phút lên tới 20,8 lúc 05:52Z (`nhat-ky-m5/r4-tai-may.txt`). Lượt chấm xếp lỗi này là REJECT vì lệnh thoát 1.
+- **Chạy lại riêng E13, ngoài Workflow:** cùng lệnh `bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-2`, cùng sha, 06:10:04Z → 06:10:20Z, tải 3,5. Kết quả 7/7 ca qua, exit 0, gồm cả hai đột biến (`luon-warn`, `lich-su-theo-checked-at`). Nhật ký: `nhat-ky-m5/r4-e13-chay-lai.txt`. Lượt chạy lại KHÔNG đổi verdict; quyết dùng nó thế nào là việc của giám sát và Mạnh.
+- **Chỗ chấm đủ gói (bài học vòng 3):** trước khi gọi, `pg` nạp được ở app, pipeline, agent, data-api; collector có node_modules; package-lock khớp checkout chính.
+- **E11** dùng `oneinvest_dg14`, bản sao TEMPLATE của bản chép máy thu, dựng lại và chạy `do-hang-ngay --write` lúc 04:56Z (`nhat-ky-m5/r4-dung-dg14.txt`), dev server :3462 từ thư mục chấm. Không ghi vào bản chép máy thu.
+- **Đầu vào lượt chấm** như vòng 3 (mục (a)–(e) ở trên), chỉ đổi số vòng, sha và thời điểm gọi.
