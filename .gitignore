@@ -42,6 +42,7 @@ CLAUDE.local.md
 
 # resolve-so-stage-a: bản resolve-properties cũ rút từ git khi so (tự dọn, kể cả khi bị ngắt)
 pipeline/.resolve-cu.*.tmp.mjs
+app/tests/_hg1-mut/
 
 # CG7b: bản đột biến của app/tests/can-gia-tot-invest.test.tsx (tự xoá sau mỗi ca)
 app/tests/_cg7-mut/
