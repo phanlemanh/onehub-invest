@@ -109,6 +109,19 @@ describe("VH1b-AC-1 plist", { skip: !coPlutil && "không có /usr/bin/plutil (ch
     assert.deepEqual(bc.so, [], "ve không gọi lệnh nào");
   });
 
+  test("VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs", () => {
+    const home = tam("vehome");
+    const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } });
+    assert.equal(r.status, 0, r.stderr);
+    const { lintOk, obj } = docPlist(r.stdout);
+    assert.ok(lintOk, "plutil -lint đỏ");
+    const goc = realpathSync(path.resolve(HERE, "../.."));
+    assert.deepEqual(obj.ProgramArguments, [process.execPath, path.join(goc, "scripts/canh-bao-day/cai-boc.mjs")]);
+    assert.ok(path.isAbsolute(obj.ProgramArguments[0]), "node phải là đường tuyệt đối");
+    assert.equal(obj.WorkingDirectory, goc);
+    assert.equal(obj.EnvironmentVariables.CANH_BAO_TOKEN_TEP, path.join(home, ".config/onehub/canh-bao-day.token"));
+  });
+
   test("chiều đỏ VH1b-AC-1: StartInterval 600 thì ca đỏ gọi «StartInterval»", async () => {
     const mt = moiTruong();
     const pha = path.join(tam("pha"), "cai.mjs");
@@ -152,6 +165,15 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     const p = cai.duongPlist(mt.home);
     assert.equal(statSync(p).mode & 0o777, 0o600, "quyền plist");
     assert.deepEqual(bc.so, CHUOI_CAI(mt));
+  });
+
+  test("VH1b-AC-2 cai không tiêm uid: bootout, bootstrap ở gui/<uid của tiến trình>", () => {
+    const { uid, ...mt } = moiTruong();
+    const bc = boChayGia();
+    const { ma } = chayCai("cai", [], mt, bc);
+    assert.equal(ma, 0);
+    const lc = bc.so.filter(([c]) => c === "launchctl").map(([, a]) => a.slice(0, 2));
+    assert.deepEqual(lc, [["bootout", `gui/${process.getuid()}`], ["bootstrap", `gui/${process.getuid()}`]]);
   });
 
   test("VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi", () => {
@@ -200,10 +222,16 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
   test("VH1b-AC-2 go --xoa-token: xoá thêm tệp token", () => {
     const mt = moiTruong();
     chayCai("cai", [], mt, boChayGia());
-    const { ma } = chayCai("go", ["--xoa-token"], mt, boChayGia());
+    const bc = boChayGia({ nap: new Set([cai.TEN]) });
+    const { ma, dong } = chayCai("go", ["--xoa-token"], mt, bc);
     assert.equal(ma, 0);
     assert.ok(!existsSync(cai.duongToken(mt.home)), "token còn");
     assert.ok(existsSync(cai.duongLog(mt.root)), "log mất");
+    assert.ok(!existsSync(cai.duongPlist(mt.home)), "plist còn");
+    assert.ok(!existsSync(cai.duongTrangThai(mt.root)), "tệp trạng thái còn");
+    assert.deepEqual(bc.so.filter(([c]) => c === "launchctl").map(([, a]) => a[0]), ["bootout", "print"]);
+    assert.equal(bc.nap.size, 0, "job còn nạp");
+    assert.equal(dong.filter((l) => /thu hồi token/.test(l)).length, 1, "đúng một dòng nhắc thu hồi");
   });
 
   // Bốn ca từ chối viết trước: tên ca · cách dựng · chữ phải có trong thông điệp.
@@ -471,7 +499,16 @@ describe("VH1b-AC-4 bộ xử lý workflow", async () => {
           const tao = g.so.find((a) => a[1] === "create" && a[0] === "issue");
           assert.ok(tao.includes("--label") && tao[tao.indexOf("--label") + 1] === "canh-bao");
         }
-        for (const a of g.so.filter((a) => a[0] === "issue" && ["comment", "close"].includes(a[1]))) assert.equal(a[2], "7");
+        const goi = goiTin({ viec }).client_payload;
+        for (const a of g.so.slice(1)) {
+          const mongArgs = {
+            "label create": ["label", "create", "canh-bao", "--force", "--color", "B60205", "--description", "Cảnh báo đẩy từ máy thu (VH1)"],
+            "issue create": ["issue", "create", "--title", goi.tieu_de, "--body", goi.than, "--label", "canh-bao"],
+            "issue comment": ["issue", "comment", "7", "--body", goi.than],
+            "issue close": ["issue", "close", "7"],
+          }[`${a[0]} ${a[1]}`];
+          assert.deepEqual(a, mongArgs, `đối số ${a[0]} ${a[1]}`);
+        }
       });
     }
 
@@ -655,6 +692,8 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
 
   test("VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ)", () => {
     const dich = tam("xuat2");
+    const gitThat = (...a) => spawnSync("git", ["-C", dich, ...a], { encoding: "utf8" });
+    assert.equal(gitThat("init", "-q").status, 0);
     const bin = tam("gitgia");
     const so = path.join(bin, "so.txt");
     writeFileSync(path.join(bin, "git"), `#!/bin/sh\necho "$@" >> "${so}"\n`);
@@ -665,6 +704,10 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
     });
     assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
     assert.ok(!existsSync(so), `đã gọi git: ${existsSync(so) ? readFileSync(so, "utf8") : ""}`);
+    // Lời gọi git đi vòng (đường tuyệt đối) cũng phải không để lại dấu: chỉ mục rỗng, không commit, hai tệp chưa theo dõi.
+    assert.equal(gitThat("diff", "--cached", "--name-only").stdout.trim(), "", "đã git add");
+    assert.notEqual(gitThat("rev-parse", "--verify", "-q", "HEAD").status, 0, "đã commit");
+    assert.deepEqual(gitThat("status", "--porcelain", "-uall").stdout.trim().split("\n").sort(), ["?? .github/canh-bao/xu-ly.mjs", "?? .github/workflows/canh-bao.yml"]);
   });
 
   test("xuat-workflow thiếu --dich → thoát 2", () => {

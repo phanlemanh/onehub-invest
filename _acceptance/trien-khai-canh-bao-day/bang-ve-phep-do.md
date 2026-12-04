@@ -1,6 +1,6 @@
 # VH1b — bảng vế × phép đo (trước vòng chấm 3, GS phán 04/12)
 
-Mỗi vế máy đo được của AC-1…AC-6 (92 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
+Mỗi vế máy đo được của AC-1…AC-6 (101 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
 ca phải ĐỎ. Bản chép không cấy chạy cả sáu khối ca phải XANH. Lệnh dựng lại bảng này:
 
 ```bash
@@ -31,6 +31,13 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 - AC-4: đường vào thật (`GITHUB_EVENT_PATH`, sự kiện mang loại ở `action`) với gói hợp lệ phải tạo issue ở đúng kho `-R`.
 - AC-6: dòng in nhịp và số phút nay là phép đo máy: probe đòi đầu ra E6 có `StartInterval=300 phut=<n>`; bỏ dòng in thì đỏ.
 
+Tự soát lần 3 chỉ ra bốn nhóm; đã siết và thêm chín phép cấy (1k, 1l, 2u, 2v, 2w, 4G, 4H, 4I, 5n):
+- AC-1, AC-2: chạy `cai.mjs ve` thật không tiêm (node tuyệt đối của tiến trình, `WorkingDirectory` và đường bọc theo gốc kho);
+  `cai` không tiêm uid thì `bootout`/`bootstrap` ở `gui/<uid của tiến trình>`.
+- AC-2: `go --xoa-token` vẫn gỡ job, xoá plist và trạng thái, giữ log, đúng một dòng nhắc thu hồi.
+- AC-4: so trọn đối số của `label create`, `issue create`, `issue comment`, `issue close` với gói tin.
+- AC-5: đích `xuat-workflow` là kho git thật trong thư mục tạm; sau lệnh chỉ mục rỗng, không commit, đúng hai tệp chưa theo dõi.
+
 ## Vế máy đo (cấy lỗi)
 
 | Mã | AC | Vế | Cấy (tệp) | Ca đỏ khi cấy | Kết quả |
@@ -45,6 +52,8 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 | 1h | AC-1 | EnvironmentVariables chỉ PATH + CANH_BAO_TOKEN_TEP | `cai.mjs` | VH1b-AC-1 plist qua plutil -lint, mỗi khoá đúng ma trận, không sentinel | đỏ (bắt được) |
 | 1i | AC-1 | CANH_BAO_TOKEN_TEP là một đường | `cai.mjs` | VH1b-AC-1 plist qua plutil -lint, mỗi khoá đúng ma trận, không sentinel | đỏ (bắt được) |
 | 1j | AC-1 | sentinel không có trong plist | `cai.mjs` | VH1b-AC-1 plist qua plutil -lint, mỗi khoá đúng ma trận, không sentinel | đỏ (bắt được) |
+| 1k | AC-1 | node mặc định là đường tuyệt đối của tiến trình (chạy không tiêm) | `cai.mjs` | VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs | đỏ (bắt được) |
+| 1l | AC-1 | gốc mặc định = gốc kho (WorkingDirectory, đường bọc) | `cai.mjs` | VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs | đỏ (bắt được) |
 | 2a | AC-2 | cai ghi plist 0600 | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2b | AC-2 | chuỗi plutil -lint → bootout → bootstrap | `cai.mjs` | VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> | đỏ (bắt được) |
 | 2c | AC-2 | cai lần hai: cùng băm | `cai.mjs` | VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi | đỏ (bắt được) |
@@ -64,6 +73,9 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 | 2r | AC-2 | tệp token ở chỗ đã chốt | `cai.mjs` | VH1b-AC-2 tệp token ở chỗ đã chốt: ~/.config/onehub/canh-bao-day.token | đỏ (bắt được) |
 | 2s | AC-2 | từ chối khi nhánh khác main (kể cả nhánh chứa chữ main) | `cai.mjs` | VH1b-AC-2 từ chối «nhánh chứa chữ main»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
 | 2t | AC-2 | go xoá đúng tệp trạng thái bộ đẩy VH1 ghi | `cai.mjs` | VH1b-AC-2 tệp trạng thái go xoá là tệp bộ đẩy VH1 ghi: <ROOT>/state/canh-bao-day.json | đỏ (bắt được) |
+| 2u | AC-2 | bootstrap gui/<uid của tiến trình> (chạy không tiêm uid) | `cai.mjs` | VH1b-AC-2 cai không tiêm uid: bootout, bootstrap ở gui/<uid của tiến trình> | đỏ (bắt được) |
+| 2v | AC-2 | go --xoa-token vẫn gỡ plist, trạng thái (xoá THÊM token) | `cai.mjs` | VH1b-AC-2 go --xoa-token: xoá thêm tệp token | đỏ (bắt được) |
+| 2w | AC-2 | go --xoa-token vẫn nhắc thu hồi | `cai.mjs` | VH1b-AC-2 go --xoa-token: xoá thêm tệp token | đỏ (bắt được) |
 | 2p | AC-2 | go: bootout không gỡ được thì thoát 1, plist còn | `cai.mjs` | VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ» | đỏ (bắt được) |
 | 3a | AC-3 | con nhận GH_TOKEN = giá trị tệp | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 3b | AC-3 | argv con = đuôi argv của bọc | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
@@ -98,6 +110,9 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 | 4v | AC-4 | luật than: dòng khoá phải ở ĐẦU thân | `cai-xu-ly.mjs` | VH1b-AC-4 lệch khuôn: than không mở đầu bằng dòng khoá | đỏ (bắt được) |
 | 4w | AC-4 | luật khoá: neo đầu khuôn | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá có đầu lạ (neo đầu) → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4F | AC-4 | luật khoá: neo cuối khuôn | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá có đuôi lạ (neo cuối) → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
+| 4G | AC-4 | issue create mang đúng tiêu đề gói | `cai-xu-ly.mjs` | mo × không có issue mở → label create + issue create | đỏ (bắt được) |
+| 4H | AC-4 | bình luận mang đúng thân gói | `cai-xu-ly.mjs` | mo × có issue mở → issue comment | đỏ (bắt được) |
+| 4I | AC-4 | issue create không đối số thừa | `cai-xu-ly.mjs` | mo × không có issue mở → label create + issue create | đỏ (bắt được) |
 | 4x | AC-4 | luật khoá: auth-fail-S đúng hai chữ số | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá auth-fail ba chữ số → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4y | AC-4 | luật khoá: job-fail chữ thường | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: khoá job-fail chữ hoa → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
 | 4z | AC-4 | luật v: đúng số 1 (không ép kiểu) | `cai-xu-ly.mjs` | VH1b-AC-4 biên luật: v là chuỗi "1" → đường vào thoát 1, 0 lời gọi gh | đỏ (bắt được) |
@@ -120,6 +135,7 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 | 5k | AC-5 | không lấy secret kiểu toJSON(secrets) | `cai-workflow.yml` | VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ | đỏ (bắt được) |
 | 5l | AC-5 | xuat-workflow chép đúng hai tệp (không tệp thứ ba) | `cai.mjs` | VH1b-AC-5 xuat-workflow chép đúng hai tệp cùng băm, không gọi git | đỏ (bắt được) |
 | 5m | AC-5 | xuat-workflow không gọi git kể cả đi thẳng | `cai.mjs` | VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) | đỏ (bắt được) |
+| 5n | AC-5 | xuat-workflow không gọi git đi vòng (đường tuyệt đối) | `cai.mjs` | VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) | đỏ (bắt được) |
 | 6a | AC-6 | lượt xanh 0 gói tin | `canh-bao-day.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6b | AC-6 | lượt xanh ghi log | `cai-boc.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6c | AC-6 | đúng 1 issue mở, giờ mở − giờ cấy ≤ 35′ (nhịp đọc từ plist) | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
@@ -128,7 +144,7 @@ Tự soát lần 2 (tác tử ngữ cảnh mới khác, cùng câu hỏi) chỉ 
 | 6f | AC-6 | sau go sổ launchctl giả không còn nhãn | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6g | AC-6 | in nhịp đọc từ plist và số phút đo (đầu ra E6) | `cai.test.mjs` | đầu ra E6 thiếu dòng /^StartInterval=300 phut=\d+$/ | đỏ (bắt được) |
 
-cay-loi: 92 vế, 0 hỏng
+cay-loi: 101 vế, 0 hỏng
 
 Các ca «chiều đỏ» viết sẵn trong hợp đồng (AC-1 StartInterval 600, AC-3 bọc bỏ argv, AC-4 bỏ tra issue mở, AC-5 contents: write,
 AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. Chúng đứng song song với bảng trên, không thay bảng.
