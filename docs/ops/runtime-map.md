@@ -9,7 +9,7 @@
 |---|---|---|---|
 | **OpenClaw headless gateway** (launchd `ai.openclaw.gateway`, runtime `~/.openclaw/runtime/2026.10.5…`) | **CANONICAL** — chạy zalouser provider (giữ kết nối dài tới server Zalo, tin tới ngay — đo 05/11, xem mục «Mã album S03»), hooks | ✅ DUY NHẤT | KeepAlive; log ×2: `/tmp/openclaw/openclaw-YYYY-MM-DD.log` (console) + `~/Library/Logs/openclaw/gateway.log` (đầy đủ — **grep cái này!**) |
 | OpenClaw Desktop (/Applications) | Không cần cho vận hành — headless làm được tất | ❌ (user được phép remove) | Không cài thêm Login Items |
-| ~/dev/openclaw (source 4.4G) | **Tham chiếu source để vá plugin** (đang đứng nhánh `fix/zalouser-plugin-hooks` = v2026.10.5 + port pluginHooks) | ✅ GIỮ (dev) | KHÔNG chạy production từ đây |
+| ~/dev/openclaw (source 4.4G) | **Tham chiếu source để vá plugin** (nhánh vá mã album `feat/s03-ma-album-ext` = `568ed825b` + `collector/openclaw/ma-album-s03-extension.patch`; nhánh cũ `fix/zalouser-plugin-hooks` = v2026.10.5 + port pluginHooks; tài liệu không ghi nhánh đang đứng — xem bằng `git -C ~/dev/openclaw branch --show-current` khi được giao) | ✅ GIỮ (dev) | KHÔNG chạy production từ đây |
 | Zalo PC app / Zalo Web (Chrome) | **KHÔNG liên quan thu thập** — provider zca-js giữ kết nối dài tới server Zalo bằng session QR-link | ❌ | Tiện cá nhân của user, muốn dùng thì dùng |
 | collector :9210 | Hạ tầng phụ thuộc hook | ✅ | launchd KeepAlive đã có (K1: cổng chấm nhãn đã bỏ — mục 52) |
 
@@ -105,7 +105,8 @@ canh ở checkout chính `~/dev/onehub-invest`: `grep -c l4d_read_db scripts/zal
 2. Build và khởi động lại API collector (:9210).
 3. Làm bước 1–3 của `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: thử bộ chiếu, build, sao lưu.
 4. Tiền kiểm TRƯỚC khi cài: `node collector/openclaw/tests/ma-album/tien-kiem.mjs` (runbook bước 4: hai lượt cách nhau ≥ 60′, hai
-   biến `MAS3_CFG_SHA`, `MAS3_TR_MOC`). Thoát khác 0 thì không cài, không khởi động lại. Ghi `MAS3_TR_MOC`, `MAS3_CFG_SHA` lượt
+   biến `MAS3_CFG_SHA`, `MAS3_TR_MOC`, cộng `MAS3_TR_MOC_LUC` để lệnh tự kiểm khoảng 60′; bản build chưa vá đưa qua `MAS3_DIST_GOC`).
+   Thoát khác 0 thì không cài, không khởi động lại. Ghi `MAS3_TR_MOC`, `MAS3_CFG_SHA` lượt
    cuối in ra làm mốc cho lệnh phán lùi. Phải chạy trước vì lệnh so dist gốc chưa vá với dist đang cài; cài rồi thì luôn đỏ.
 5. Cài handler, extension (runbook bước 5).
 6. Khởi động lại gateway trong khung 2–4 giờ của đêm đã sẵn sàng, bằng lời giao triển khai riêng (merge ≠ đang chạy).
@@ -131,8 +132,9 @@ mục «Mã album» bước 6). Kết quả:
 `schemaVersion` 6 (`SUPPORTED_SCHEMA_VERSIONS` của `pipeline/import-airbnb.mjs`, `pipeline/import-chotot.mjs`), nên snapshot đã ghi
 vẫn nạp, chỉ bỏ trường `albumMeta`; không sửa hay xoá snapshot nào (raw snapshot bất biến). Cột `album_meta` để nguyên. Kiểm sau
 revert: `grep -n "SUPPORTED_SCHEMA_VERSIONS =" pipeline/import-airbnb.mjs pipeline/import-chotot.mjs` phải còn số 6; mất số 6 thì
-KHÔNG revert, vì lượt nạp đêm sẽ dừng ở snapshot đầu tiên. Diễn tập lùi trên gateway thử tách biệt: `bash collector/openclaw/tests/ma-album/dien-tap-lui.sh` (06/11:
-lùi 9 giây, PID và log gateway thật không đổi).
+KHÔNG revert, vì lượt nạp đêm sẽ dừng ở snapshot đầu tiên. Diễn tập lùi ở chỗ cài thử tách biệt, KHÔNG bật gateway nào (Mạnh «GT0
+theo khuyên» 03/12): `bash collector/openclaw/tests/ma-album/dien-tap-lui.sh` cài bản mới, validate cấu hình thử, import monitor
+mới, khôi phục sao lưu, `diff -r` rỗng; PID và log gateway thật không đổi; thời gian lùi ghi ở `.acceptance-runs/ma-album-s03-dien-tap/`.
 
 **Ai canh.** Phiên ZCode nhận lời giao triển khai chạy lệnh phán lùi và canh tới hết 30 phút đầu; bộ canh launchd
 chạy mỗi 5 phút; điều phối liên làn đọc XONG và kiểm hai phía; `dung-goi-Manh` thì chỉ Mạnh quyết bật lại.
@@ -145,7 +147,9 @@ album vắt qua ranh cửa sổ. In kèm số `post 202` so với số item snap
 **Chưa đo.** Không có nguồn đối chứng để đếm tin mất trong lúc đứt (cận từ số đo trên: tối đa 13 bài trong 90 giây).
 Phiên thật của tài khoản thu không diễn tập được (hai kết nối có thể đá nhau, mã 3003). Test chặn theo nhóm của
 extension không chạy được trong môi trường dev (thiếu exports test của plugin-sdk ở chính `568ed825b`). Chặng
-monitor → hook với bản build mới chỉ chứng minh được sau khởi động lại. Thời gian giữ khoá thật lúc khởi động.
+monitor → hook với bản build mới chỉ chứng minh được sau khởi động lại. Thời gian giữ khoá thật lúc khởi động. Gateway chạy bản
+mới qua hết startup phases: diễn tập không bật gateway nào (Known limits của hồ sơ), nên chỉ kiểm được ở lần khởi động lại thật,
+bằng lệnh phán lùi.
 
 ## L4d — bộ canh đếm lượt agent trên kho phiên (`_acceptance/bo-canh-dem-luot-agent/`, T3)
 
