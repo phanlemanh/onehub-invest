@@ -524,6 +524,11 @@ executors:
     vt1_ddl: "bash db/db-thu.sh oneinvest_suite_vt1d --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-ddl.itest.mjs"   # gan-tin-len-cloud E7 — tệp DDL cloud khớp view, ap.md đủ năm mục
     vt1_kho: "bash pipeline/scripts/gan-tin-db.sh kho"   # M5: VT1_NGUON=oneinvest_may_thu; bản chép dùng một lần, áp 148, lượt khô không gọi cloud   # gan-tin-len-cloud E8 — lượt khô trên máy thu thật; ngoài CI
     vt1_cloud: "node pipeline/scripts/do-gan-tin-cloud.mjs --hai-phia"   # gan-tin-len-cloud E9 — chạy trong lượt áp sau lời Mạnh, chỉ đọc cloud
+    ng1_bang: "bash db/db-thu.sh oneinvest_suite_ng1 --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-bang-tinh-san.itest.mjs"   # noi-gan-doc-theo-mot-tin E1–E3, E12 — bảng tính sẵn, làm tươi, đồng thời, lùi trên DB của riêng lượt
+    ng1_lam_tuoi: "bash db/db-thu.sh oneinvest_suite_ng1l --chay node --test --test-concurrency=1 pipeline/lam-tuoi-gan-tin.test.mjs"   # noi-gan-doc-theo-mot-tin E4 — bước làm tươi trong cloud-sync.sh
+    ng1_may_thu: "bash _acceptance/noi-gan-doc-theo-mot-tin/probes/may-thu.sh mot-tin"   # noi-gan-doc-theo-mot-tin E5 — bản chép máy thu dùng một lần (khuôn gan-tin-db.sh); ngoài CI, cần s4 hay soát M5
+    ng1_ca_tap: "bash _acceptance/noi-gan-doc-theo-mot-tin/probes/may-thu.sh ca-tap"   # noi-gan-doc-theo-mot-tin E6 — getPublicOffer cả tập kiểu HG1 E8; ngoài CI
+    ng1_khong_doi: "node _acceptance/noi-gan-doc-theo-mot-tin/probes/khong-doi.mjs"   # noi-gan-doc-theo-mot-tin E7 — không đổi câu đọc app, sync-cloud, 148
     pl38_nho: "bash db/db-thu.sh oneinvest_suite_pl38 --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-phan-moi.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E1–E5
     pl38_tien_trinh: "bash db/db-thu.sh oneinvest_suite_pl38k --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-khoa.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E6, E7
     pl38_that: "bash pipeline/scripts/pl38-that.sh"   # s06-duoi-toi-invest-trong-nhip E8 — M5: PL38_NGUON=oneinvest_may_thu; bản chép dùng một lần
