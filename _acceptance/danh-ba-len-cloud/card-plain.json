@@ -1,0 +1,22 @@
+{
+  "feature_plain": "Đội vận hành mở trang Danh bạ trên Ops ở bản cloud và thấy cây dự án → toà → trục → căn như ở máy thu, mà cloud không nhận tên nguồn thật, bảng thô hay 25 «toà» khu thấp tầng sai mô hình.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ đưa toà, trục, căn, bí danh vật thể, ba bảng nối dự án và thẻ luật lên cloud; bỏ 25 toà thấp tầng sai mô hình L4 cùng căn của chúng, kể cả dòng đang nằm sẵn trên cloud."},
+    {"id":"AC-2","p":"Sẽ đổi mọi tên nguồn thật lọt vào chữ thành mã S0x trước khi gửi; tắt bộ che thì lượt dừng trước khi gửi."},
+    {"id":"AC-4","p":"Sẽ gửi bảng toà theo phân khu hiệu lực và số đếm danh mục theo dự án đã tính sẵn ở máy thu, không gửi dòng thô của nguồn."},
+    {"id":"AC-5","p":"Sẽ gửi thuộc tính dự án và phân khu đã phân xử (từ DA15), không gửi phát biểu thô hay bằng chứng có đường dẫn nguồn."},
+    {"id":"AC-6","p":"Sẽ cho trang Danh bạ và trang từng dự án trên Ops chạy được ở bản cloud, cùng số với máy thu, không còn màn «chỉ ở máy thu»."},
+    {"id":"AC-9","p":"Sẽ chạy thử trên bản chép DB máy thu: số dòng gửi khớp câu đếm độc lập, lượt thứ hai không đổi dữ liệu thì không gửi gì."},
+    {"id":"AC-10","p":"Sẽ đếm hai phía sau khi áp: cloud bằng máy thu, 0 toà L4, 0 bảng thô, trang cloud có 660 dự án và 82 phân khu."}
+  ],
+  "wont_do": [
+    {"id":"AC-3","p":"Chặn mọi bảng thô (stg_*), phát biểu thô, bảng tên nguồn và view máy thu có dòng trên cloud; không nới bộ soát hiện có."},
+    {"id":"AC-7","p":"Sẽ KHÔNG để tên nguồn, tên miền nguồn hay đường dẫn bài gốc xuất hiện trên hai trang ở bản cloud."},
+    {"id":"AC-8","p":"Sẽ KHÔNG tạo bảng cloud nào ngoài 11 bảng đã khai; tệp tạo bảng chạy lại được, có hồ sơ áp đủ năm thứ."},
+    {"id":"OOS-1","p":"Không làm tin sơ cấp từ quỹ căn chủ đầu tư và lưới căn đầy đủ."},
+    {"id":"OOS-2","p":"Không làm màn đối chiếu trường × nguồn, độ đủ hồ sơ, hay tách 25 «toà» khu thấp tầng — các việc đó thuộc hàng khác."},
+    {"id":"OOS-3","p":"Không đụng trang dự án trên Invest và bảng hồ sơ dự án công khai của DA13; không mở data-api cho danh bạ."},
+    {"id":"OOS-4","p":"Không đưa danh bạ người, phát biểu thô hay bảng thô nguyên bảng lên cloud."},
+    {"id":"OOS-5","p":"Không sửa luật nối dự án, thẻ luật hay bộ phân xử thuộc tính."}
+  ]
+}
