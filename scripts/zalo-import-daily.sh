@@ -274,19 +274,26 @@ if [ -z "$DS_DIR" ] && [ "$LAST" != "00000000T000000" ]; then
   echo "❌ không liệt kê được snapshot nào dù state đã có mốc $LAST — kiểm thư mục snapshot" >&2
   exit 3
 fi
-for SNAP in $(printf '%s\n' "$DS_DIR" | while read -r d; do
-    b=${d##*/}; [ "${b#.}" != "$b" ] && continue # 2510-8: dir '.<id>.partial' đang ghi — bỏ
-    ts=$(basename "$d" | sed 's/.*__//')
-    if ! echo "$ts" | grep -qE "$TS_RE"; then
-      echo "bỏ qua thư mục TS không phải mốc thời gian: $d" >&2; continue
-    fi
-    echo "$ts $d"
-  done | sort | while read -r _ d; do echo "$d"; done); do
-  # ZC20: vòng liệt kê CHỈ gom danh sách (khối trên giữ GIỐNG HỆT apify-facebook-daily.sh — BÁO 2510-5);
-  # nạp ở vòng dưới để lượt replay xếp lại được thứ tự.
-  DANH_SACH="${DANH_SACH:+$DANH_SACH
-}$SNAP"
-done
+# 0412-6 (claudedp-0412-6): khối lọc MỘT lệnh awk GIỐNG HỆT hai bản (BÁO 2510-5):
+# không sinh tiến trình con theo thư mục (41.925 thư mục × ~4 tiến trình làm nhịp
+# nạp 15′ TIMEOUT); bỏ dir '.<id>.partial', TS lệch khuôn bỏ kèm cảnh báo stderr,
+# sort theo "ts đường", cắt ts giữ nguyên đường. Tầng A đọc từ tệp env 600 lúc chạy.
+LOC=$(printf '%s\n' "$DS_DIR" | awk -v re="$TS_RE" '
+  {
+    d = $0
+    b = d; sub(/.*\//, "", b)
+    if (b ~ /^\./) next                       # 2510-8: dir .<id>.partial đang ghi — bỏ
+    ts = b; sub(/.*__/, "", ts)
+    if (ts !~ re) {
+      print "bỏ qua thư mục TS không phải mốc thời gian: " d > "/dev/stderr"
+      next
+    }
+    print ts " " d
+  }
+') || {
+  echo "❌ lỗi liệt kê snapshot (awk)" >&2; exit 3
+}
+DANH_SACH=$(printf '%s\n' "$LOC" | sort | awk '{ sub(/^[^ ]+ /, ""); print }')
 # ZC20 (claudedp-2511-56): replay trọn từ state 0 — snapshot bù ảnh S03
 # (coverage.loai=tai-bu-anh-2511) nạp PHASE CUỐI, nếu không bản gốc cùng ngày
 # tên muộn hơn đè ảnh đã bù (695 bài 21–24/11 — DATA-CONTRACT «Quy tắc tiêu
