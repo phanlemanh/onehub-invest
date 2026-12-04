@@ -41,7 +41,7 @@ không tính): `evidence/s4-m5/thoi-gian-ma-thoat.md`. Từ cac6bc40c tới 9a0f
     [sau] ok   sau: 9/9 ô, 32 mã dài → data.id = mã ngắn, đột biến từng tệp route bị bắt
     [sau] ✔ CHM-AC-7 data-api — ma trận 9 ô (sau)
     API PASS
-    (log: evidence/s4-m5/chm_api.log)
+    (log: evidence/s4-m5/chm_api.txt)
 
 - eval: E2
   run_id: m5-chm-api-sau-insights-410-E2-r2b
@@ -82,7 +82,7 @@ không tính): `evidence/s4-m5/thoi-gian-ma-thoat.md`. Từ cac6bc40c tới 9a0f
     ok   tiền tố không khớp tên (Tỉnh An Giang ghi vn-thanh-pho-) → thoát 2, gọi tên vn-thanh-pho-an-giang
     ok   mã trùng (31 mã khác nhau) → thoát 2, gọi tên 31 mã khác nhau
     ok   đối chứng xanh: danh sách ghim thật → chế độ ma thoát 0 (MA PASS)
-    (log: evidence/s4-m5/chm_api.log, evidence/s4-m5/ghim_lech.log)
+    (log: evidence/s4-m5/chm_api.txt, evidence/s4-m5/ghim_lech.txt)
 
 Suite của kho (không gắn eval): app, ui_lint_rules, portal_static chạy lại ở cac6bc40c, thoát 0; agent, app_ui, pipeline_a,
 pipeline_b ở 146ea9624, thoát 0 (từ đó tới cac6bc40c không đổi tệp nào các suite này đọc). pipeline_that không chạy: bộ lọc

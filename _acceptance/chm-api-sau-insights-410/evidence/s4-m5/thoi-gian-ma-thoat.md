@@ -29,7 +29,7 @@ agent, app_ui (`tests/*.test.tsx`), pipeline_a, pipeline_b không đọc chúng 
 | Lượt | sha | Kết cục | Vì sao không tính |
 |---|---|---|---|
 | 12:39–13:25Z | 146ea9624 | chm_api thoát 1 «Connection terminated unexpectedly»; pipeline_b thoát 1 «cụm thử không sẵn sàng sau 150s» | Hạ tầng: đĩa máy ảo Docker M5 đầy, Postgres sập 13:21:15Z (GS xác nhận). Không tính vòng. Ba suite agent, app_ui, pipeline_a (xong 13:16:24Z, trước lúc sập) và lượt bỏ qua pipeline_that của cùng lượt vẫn dùng ở bảng trên. |
-| 13:34:22Z | 146ea9624 | chm_api thoát 1: ma trận 9 ô xanh, ca «mã không đích» đỏ `insights mã không đích khác gốc hàng (HTTP) 410 ≠ 200` | Lỗi thật của hàng → vòng 1 REJECT, sửa ở 3215e594a (log: `chm_api-vong1-do.log`). |
+| 13:34:22Z | 146ea9624 | chm_api thoát 1: ma trận 9 ô xanh, ca «mã không đích» đỏ `insights mã không đích khác gốc hàng (HTTP) 410 ≠ 200` | Lỗi thật của hàng → vòng 1 REJECT, sửa ở 3215e594a (log: `chm_api-vong1-do.txt`). |
 | 13:39:03Z | 3215e594a | chm_api thoát 0, E3 và app thoát 0 | Log không in dòng ô insights 410 và dòng chiều đỏ HT44 (bộ lọc in của script nuốt), bản gốc dùng lại nên không in dòng dựng lại → sửa bộ lọc ở 804e962de, chạy lại có CHM_GOC_MOI=1. |
 | 13:40:44Z–13:44:32Z | 804e962de | chm_api, E3, app, ui_lint_rules, portal_static thoát 0 | Soát mã ngữ cảnh mới sau lượt này tìm năm lỗi trong hợp đồng (`review-findings.md`), sửa ở cac6bc40c → chạy lại cả năm lệnh. |
 | 14:01:40Z | 73dd4c6a2 | ghim-lech thoát 1: ba ca lệch đạt, đối chứng xanh đỏ `ERR_MODULE_NOT_FOUND …/data-api/src/lib/ma-thi-truong.ts` | Lỗi của thăm dò: cây tạm thiếu symlink `data-api/`; sửa ở 9a0fab01f. |
