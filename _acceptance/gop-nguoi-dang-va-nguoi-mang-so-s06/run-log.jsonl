@@ -1,0 +1,17 @@
+{"ts":"2026-12-04T22:19:26Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E1","run_id":"m5-ng0-E1-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-1","may":"m5"}
+{"ts":"2026-12-04T22:19:33Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E2","run_id":"m5-ng0-E2-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-2","may":"m5"}
+{"ts":"2026-12-04T22:19:41Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E3","run_id":"m5-ng0-E3-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-3","may":"m5"}
+{"ts":"2026-12-04T22:19:48Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E4","run_id":"m5-ng0-E4-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-4","may":"m5"}
+{"ts":"2026-12-04T22:19:55Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E5","run_id":"m5-ng0-E5-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-5","may":"m5"}
+{"ts":"2026-12-04T22:20:02Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E6","run_id":"m5-ng0-E6-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-6","may":"m5"}
+{"ts":"2026-12-04T22:20:08Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E7","run_id":"m5-ng0-E7-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-7","may":"m5"}
+{"ts":"2026-12-04T22:20:15Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"evalId":"E9","run_id":"m5-ng0-E9-r1","exit_code":0,"cmd":"bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-9","may":"m5"}
+{"ts":"2026-12-04T22:25:48Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"agent","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T22:28:08Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"app","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T22:33:29Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"pipeline_a","run_id":"m5-ng0-suite-r1","exit_code":1,"may":"m5"}
+{"ts":"2026-12-04T22:35:35Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"pipeline_b","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T22:35:35Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"ui_lint_rules","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T22:35:36Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"portal_static","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T23:18:02Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"pipeline_that","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T23:29:36Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"suite","suite":"app_ui","run_id":"m5-ng0-suite-r1","exit_code":0,"may":"m5"}
+{"ts":"2026-12-04T23:30:45Z","sha":"54e7c7639c6eb0692671262105d0c1128de4da4e","round":1,"kind":"round-tally","verdict":"REJECT","expected":9,"returned":8,"blocked":1,"ly_do":"suite pipeline_a đỏ (chia-nua CN-1); E8 chưa chạy — chờ U2 dưới s4 trên Mac mini"}
