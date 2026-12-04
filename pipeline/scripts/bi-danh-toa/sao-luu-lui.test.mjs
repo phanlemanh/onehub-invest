@@ -135,7 +135,7 @@ async function voiMayChuCat(n, luc, lam) {
 }
 const chayNen = (port, ...a) => new Promise((ok) => {
   const p = spawn(process.execPath, [fileURLToPath(new URL("./sao-luu-lui.mjs", import.meta.url)), ...a],
-    { env: { PATH: process.env.PATH, DATABASE_URL: `postgres://x:x@127.0.0.1:${port}/oneinvest` }, timeout: 20_000 });
+    { env: { PATH: process.env.PATH, DATABASE_URL: `postgres://x:x@127.0.0.1:${port}/oneinvest_gia` }, timeout: 20_000 });
   let loi = "", ra = "";
   p.stderr.on("data", (d) => { loi += d; });
   p.stdout.on("data", (d) => { ra += d; });
@@ -143,7 +143,7 @@ const chayNen = (port, ...a) => new Promise((ok) => {
 });
 
 test("SLL-7: mất kết nối giữa chừng thoát 5, không phải 1, và không in số lệch", async () => {
-  const f = tep("mat-noi.json", banTot([dong(1)]));
+  const f = tep("mat-noi.json", banTot([dong(1)], "oneinvest_gia"));
   // --so: câu 1 đặt phiên chỉ đọc, câu 2 đọc tập. --lui: câu 1 là BEGIN, câu 2 đặt trần giờ.
   for (const [lenh, n, luc] of [["--so", 0, "cau"], ["--so", 1, "cau"], ["--so", 0, "noi"], ["--lui", 0, "cau"], ["--lui", 1, "cau"], ["--sao-luu", 1, "cau"]]) {
     const ten = `${lenh} cắt sau ${n} câu (${luc})`;
