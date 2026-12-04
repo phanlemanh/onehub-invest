@@ -5,7 +5,7 @@ slug: canh-bao-day-khong-cam
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: _acceptance/canh-bao-day-khong-cam/design.md
@@ -96,3 +96,10 @@ Ba trục, liệt trực tiếp (không gian nhỏ, đếm được từ đoạn
 
 - Ngoài-2 và Ngoài-6 của VH1 (trùng gửi khi hai lượt sát nhau) cùng gốc với Ngoài-13 và hết theo AC-5; dòng Known limits của
   chúng ở VH1 giữ nguyên (hồ sơ VH1 đã ký).
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: Khi không lưu được sổ trạng thái, lời nhắc 24 giờ có thể bị gửi lại ở mọi lượt 5 phút.
+  - Ngoài-2: Khi không lưu được sổ trạng thái, lỗi khoá lượt chỉ được báo một lần, không được nhắc lại.
+  - Ngoài-4: Khi không lưu được sổ trạng thái, tin nhắc và tin đóng của điều kiện cũ có thể lặp mỗi lượt.
+  - Ngoài-5: Khi khoá hỏng và sổ không lưu được, chỉ có một tin đầu rồi im dù lỗi kéo dài nhiều ngày.
+  - Ngoài-6: Nếu tệp khoá chiếm cũ không xoá được, mọi lượt nhường mãi và bộ cảnh báo im lặng cho tới khi xoá tay.
