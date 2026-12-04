@@ -88,7 +88,7 @@ dot "bỏ builder_name khỏi Subdivision" "KTT-AC-1 không ghi được builder
 dot "bỏ kiểm nút nghỉ" "KTT-AC-2 nút nghỉ ghi được" "$MIG" "IF COALESCE(nghi, false) THEN" "IF false THEN"
 dot "bỏ kiểm loại nút" "KTT-AC-2 sai loại nút ghi được" "$MIG" "IF (NEW.resource_name = 'Subdivision' AND loai <> 'project')" "IF false AND (NEW.resource_name = 'Subdivision' AND loai <> 'project')"
 dot "bỏ kiểm ngày" "KTT-AC-2 miền: handover_date=«2026-02-30»" "$MIG" "'YYYY-MM-DD') <> NEW.value;" "'YYYY-MM-DD') IS NULL;"
-dot "bỏ kiểm nơi ghi ở phân khu" "KTT-AC-2 nơi ghi: project_scale ở Complex" "$MIG" "OR (NEW.resource_name = 'Complex' AND NEW.field NOT IN (" "OR (false AND NEW.field NOT IN ("
+dot "bỏ kiểm nơi ghi ở phân khu" "ở Complex không bị từ chối đúng tên" "$MIG" "OR (NEW.resource_name = 'Complex' AND NEW.field NOT IN (" "OR (false AND NEW.field NOT IN ("
 dot "bỏ đòi mã nguồn" "KTT-AC-2 thiếu mã nguồn ghi được" "$MIG" "IF NEW.resource_name <> 'Building' AND NEW.method <> 'hitl'" "IF false AND NEW.method <> 'hitl'"
 # E3
 dot "bỏ floor_raw khỏi CHECK" "KTT-AC-3 đổi luật cũ: Property.floor_raw=12" "$MIG" "'floor_raw', 'floor_band', 'project_node_id'" "'floor_band', 'project_node_id'"
@@ -114,5 +114,5 @@ dot "gỡ legal_note bất kể giá trị" "KTT-AC-7 migration không dừng" "
     RAISE EXCEPTION '162: legal_note"
 # E8
 dot "đổi field RESO thành tên không có" "KTT-AC-8 sai field RESO: parcel_number" "$SO" "parcel_number: { dd: ParcelNumber" "parcel_number: { dd: ParcelNo"
-dot "bỏ điều kiện thứ sáu" "KTT-AC-8 thiếu điều kiện: Subdivision" "$SO" "; (6) DQ" "; DQ"
+dot "bỏ điều kiện thứ sáu" "KTT-AC-8 thiếu điều kiện: Subdivision" "$SO" "(5) khai ở mappings này; (6) DQ: kiểm nơi ghi" "(5) khai ở mappings này; DQ: kiểm nơi ghi"
 echo "test-hang: xanh"

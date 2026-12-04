@@ -450,13 +450,14 @@ test("KTT-AC-5 bảy ca toà: nút gần nhất, không leo qua dự án, không
   const d0 = await bam(c);
   const dem0 = await lenh(c, false);
   assert.equal(await bam(c), d0, "KTT-AC-5 không --ghi mà bảng đổi");
-  assert.equal(dem0.ghi, 4, "KTT-AC-5 đếm sai khi không ghi");
   const kq = await lenh(c);
   const rows = await song(c);
   const co = new Set(rows.map((r) => r.subject_key));
+  // ba ca có tên kiểm trước số đếm, để đột biến của từng ca đỏ đúng tên ca
   assert.ok(!co.has(bld(15)), "KTT-AC-5 leo qua dự án cha");
   assert.ok(!co.has(bld(16)), "KTT-AC-5 nhảy qua nút lệch");
   assert.ok(!co.has(bld(17)), "KTT-AC-5 đè toà có giá trị");
+  assert.equal(dem0.ghi, 4, "KTT-AC-5 đếm sai khi không ghi");
   assert.deepEqual(rows.map((r) => [r.subject_key, r.value, r.nd, r.ids[0]]), x.ky);
   assert.ok(rows.every((r) => r.evidence_tier === "inferred" && r.method === "registry_inherit" && r.ids.length === 1));
   assert.deepEqual(kq.lech, [bld(16)]);
