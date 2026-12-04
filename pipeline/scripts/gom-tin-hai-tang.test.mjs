@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { gomHaiTang, nguoiDang, doGiong } from "../lib/gom-tin-hai-tang.mjs";
 import { dungTuDien } from "../lib/gom-tin-phan-khu.mjs";
-import { gatSo } from "../transform-zalo.mjs";
+import { gatSo, repostKey } from "../transform-zalo.mjs";
 
 const TD = dungTuDien([
   { du_an: "16", name: "The Origami", aliases: [], bi_danh: ["ori"] },
@@ -12,9 +12,9 @@ const TD = dungTuDien([
 ]);
 let n = 0;
 /** Một bài đã đọc. Mặc định: đủ mọi trường của khoá (pn, dt, phân khu Origami, mã S1006). */
-function bai({ sender = "u1", text = "Bán căn Origami S1006 2pn 69m2 giá 3,2 tỷ full đồ", ngay = 1, kind = "sale", gia = 3.2e9, pn = 2, dt = 69, phones = [], dangBai, unit = null } = {}) {
+function bai({ sender = "u1", text = "Bán căn Origami S1006 2pn 69m2 giá 3,2 tỷ full đồ", ngay = 1, kind = "sale", gia = 3.2e9, pn = 2, dt = 69, phones = [], dangBai, unit = null, phuong = null } = {}) {
   n++;
-  return { kind, priceVnd: gia, pricePerm2Vnd: null, bedrooms: pn, areaM2: dt, unit, phones, dangBai,
+  return { kind, priceVnd: gia, pricePerm2Vnd: null, bedrooms: pn, areaM2: dt, unit, phones, dangBai, phuong,
     post: { post_id: `p${String(n).padStart(4, "0")}`, posted_at: new Date(Date.UTC(2026, 10, ngay, 8)).toISOString(), sender_id: sender, text } };
 }
 const gom = (ds, o = {}) => gomHaiTang(ds, { tuDien: TD, gatSo, ...o });
@@ -48,13 +48,22 @@ const KHAC_MOT_TRUONG = [
   ["phân khu", { text: "Bán căn Rainbow S1006 2pn 69m2 giá 3,2 tỷ" }],
   ["mã", { text: "Bán căn Origami S1007 2pn 69m2 giá 3,2 tỷ" }],
 ];
-for (const [ten, khac] of KHAC_MOT_TRUONG) {
-  test(`GT5-AC-3 khác đúng trường ${ten} → 2 tin`, () => assert.equal(soTin([bai(), bai(khac)]), 2, `trường ${ten}`));
+// Hai nhánh của khoá cũ (repostKey): «đủ phường và diện tích» (khoá cũ không có người) và «thiếu phường» (khoá cũ thêm người, mã).
+// Khoá mới không đọc phường, nên cùng ma trận phải ra cùng kết quả ở cả hai nhánh: mỗi ô khác đúng một trường ra hai tin.
+const NHANH = [["đủ phường + diện tích", { phuong: "vn-hanoi-p1" }], ["thiếu phường", { phuong: null }]];
+for (const [nhanh, nen] of NHANH) {
+  const b = (o = {}) => bai({ ...nen, ...o });
+  test(`GT5-AC-3 [${nhanh}] bài mẫu nằm đúng nhánh của khoá cũ`, () => {
+    // đối chứng nhánh: khoá cũ nhánh đủ bỏ qua người (hai người cùng khoá), nhánh thiếu phường có người (hai khoá)
+    const [x, y] = [b(), b({ sender: "u9" })];
+    assert.equal(repostKey(x, x.post) === repostKey(y, y.post), nen.phuong != null, `nhánh ${nhanh}`);
+  });
+  for (const [ten, khac] of KHAC_MOT_TRUONG) {
+    test(`GT5-AC-3 [${nhanh}] khác đúng trường ${ten} → 2 tin`, () => assert.equal(soTin([b(), b(khac)]), 2, `nhánh ${nhanh}, trường ${ten}`));
+  }
+  test(`GT5-AC-3 [${nhanh}] khớp đủ bảy trường, chữ khác nhau → 1 tin`, () =>
+    assert.equal(soTin([b(), b({ text: "Chính chủ bán Origami S1006, 2pn 69m2, giá 3,2 tỷ, nhà đẹp" })]), 1, `nhánh ${nhanh}`));
 }
-test("GT5-AC-3 khớp đủ bảy trường, chữ khác nhau → 1 tin", () =>
-  assert.equal(soTin([bai(), bai({ text: "Chính chủ bán Origami S1006, 2pn 69m2, giá 3,2 tỷ, nhà đẹp" })]), 1));
-test("GT5-AC-3 nhánh đủ phường + diện tích vẫn có người: khác người cùng chữ → 2 tin", () =>
-  assert.equal(soTin([bai({ sender: "u1" }), bai({ sender: "u2" })]), 2));
 
 // ---- AC-4: bản chữ thiếu trường ----
 const DU = "Bán căn Origami S1006 2pn 69m2 giá 3,2 tỷ full đồ view hồ";
@@ -73,11 +82,38 @@ test("GT5-AC-4 hai ứng viên → tin riêng, không bắc cầu hai tin đầy
   const r = gom([bai({ text: DU, dt: 69 }), bai({ text: DU.replace("69m2", "75m2"), dt: 75 }), thieuDt()], { nguongChu: 0.5 });
   assert.equal(r.length, 3);
 });
-test("GT5-AC-4 thiếu số phòng / phân khu / mã cũng nhập theo cùng luật", () => {
-  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn Origami S1006 69m2 giá 3,2 tỷ full đồ view hồ", pn: null })], { nguongChu: 0.5 }), 1, "thiếu số phòng");
-  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn S1006 2pn 69m2 giá 3,2 tỷ full đồ view hồ" })], { nguongChu: 0.5 }), 1, "thiếu phân khu");
-  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn Origami 2pn 69m2 giá 3,2 tỷ full đồ view hồ" })], { nguongChu: 0.5 }), 1, "thiếu mã");
-});
+test("GT5-AC-4 thiếu số phòng cũng nhập theo cùng luật", () =>
+  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn Origami S1006 69m2 giá 3,2 tỷ full đồ view hồ", pn: null })], { nguongChu: 0.5 }), 1));
+test("GT5-AC-4 thiếu phân khu cũng nhập theo cùng luật", () =>
+  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn S1006 2pn 69m2 giá 3,2 tỷ full đồ view hồ" })], { nguongChu: 0.5 }), 1));
+test("GT5-AC-4 thiếu mã cũng nhập theo cùng luật", () =>
+  assert.equal(soTin([bai({ text: DU }), bai({ text: "Bán căn Origami 2pn 69m2 giá 3,2 tỷ full đồ view hồ" })], { nguongChu: 0.5 }), 1));
+// Ma trận E4: trường thiếu × số ứng viên × cửa sổ × độ giống, ngưỡng mặc định 0,3 — một assert mỗi ô (48 ô).
+// Tin đủ đăng ngày 1; bản thiếu đăng ngày 3 (trong 7 ngày) hay ngày 12 (ngoài). Hai ứng viên khác nhau đúng ở trường bản thiếu vắng,
+// nên cả hai khớp mọi trường bản thiếu có. Chữ «giống»: chữ tin đủ bỏ đúng cụm trường vắng; chữ «khác»: giữ các cụm trường có mặt,
+// phần còn lại khác hẳn. Nhập chỉ khi đúng một ứng viên, trong cửa sổ, chữ giống.
+const TRUONG_THIEU = {
+  "số phòng": { cum: "2pn", pr: { pn: null }, khac: { cum: "3pn", pr: { pn: 3 } } },
+  "diện tích": { cum: "69m2", pr: { dt: null }, khac: { cum: "75m2", pr: { dt: 75 } } },
+  "phân khu": { cum: "Origami", pr: {}, khac: { cum: "Rainbow", pr: {} } },
+  "mã": { cum: "S1006", pr: {}, khac: { cum: "S1007", pr: {} } },
+};
+const CUM = ["Origami", "S1006", "2pn", "69m2"];
+const chuDu = (thay = {}) => `Bán căn ${CUM.map((c) => thay[c] ?? c).join(" ")} giá 3,2 tỷ full đồ view hồ nhà mới`;
+for (const [ten, tr] of Object.entries(TRUONG_THIEU)) {
+  for (const soUng of [0, 1, 2]) for (const [cs, ngay] of [["trong cửa sổ", 3], ["ngoài cửa sổ", 12]]) for (const giong of [true, false]) {
+    const conLai = CUM.filter((c) => c !== tr.cum).join(" ");
+    const chuThieu = giong ? `Bán căn ${conLai} giá 3,2 tỷ full đồ view hồ nhà mới` : `Cần ra gấp ${conLai} liên hệ chính chủ thương lượng nhanh trong tuần`;
+    const ky = soUng === 1 && ngay === 3 && giong ? 1 : 1 + Math.max(soUng, 1);
+    test(`GT5-AC-4 ma trận thiếu ${ten} · ${soUng} ứng viên · ${cs} · chữ ${giong ? "giống" : "khác"} → ${ky} tin`, () => {
+      const ds = [bai({ text: chuThieu, ngay, ...tr.pr })];
+      if (soUng === 0) ds.push(bai({ text: chuDu(), sender: "u2" })); // tin đủ của người khác: không là ứng viên
+      if (soUng >= 1) ds.push(bai({ text: chuDu() }));
+      if (soUng === 2) ds.push(bai({ text: chuDu({ [tr.cum]: tr.khac.cum }), ...tr.khac.pr }));
+      assert.equal(soTin(ds), ky);
+    });
+  }
+}
 test("GT5-AC-4 ngưỡng mặc định 0,3 (Hỏi-6 B, Mạnh 20/11) và cửa sổ mặc định 7 ngày", () => {
   // chữ giống hệt trừ phần thiếu (Jaccard 3-gram ≈ 0,64) → nhập ở ngưỡng mặc định; chữ khác hẳn (≈ 0,12) → tin riêng
   assert.equal(soTin([bai({ text: DU }), thieuDt()]), 1, "giống 0,64");
