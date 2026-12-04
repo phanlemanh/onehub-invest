@@ -130,10 +130,15 @@ test("ACT-AC-1 CHECK từ chối object_key có /, :, .., ?, đuôi .jpg và mã
 
 test("ACT-AC-1 tệp lùi về đúng schema trước 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
-    const truoc = await dau();
+    const ref = async () => (await c.query(`SELECT (SELECT count(*) FROM ref_lookup WHERE lookup_name = 'media_check_result')::int AS l,
+      (SELECT count(*) FROM ref_field_lookup WHERE table_name = 'media_anh_kiem')::int AS f`)).rows[0];
+    const truoc = await dau(), refTruoc = await ref();
     await c.query(MIG);
+    const refSau = await ref();
+    assert.ok(refSau.l === refTruoc.l + 6 && refSau.f === refTruoc.f + 1, `ACT-AC-1: áp 157 không thêm sáu dòng ref_lookup, một dòng ref_field_lookup — ${JSON.stringify(refSau)}`);
     await c.query(LUI);
     assert.equal(await dau(), truoc, "ACT-AC-1: dấu lược đồ sau lùi khác trước 157");
+    assert.deepEqual(await ref(), refTruoc, "ACT-AC-1: dòng ref_lookup/ref_field_lookup của 157 còn sau lùi");
   });
 });
 
@@ -223,12 +228,16 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     const truoc3 = readdirSync(d).length, dong3 = await soDong();
     const l3 = await chay(lanh);
     o("lượt ba không đẩy, không thêm dòng", readdirSync(d).length === truoc3 && (await soDong()) === dong3 && l3.cong_khai === 0);
-    const { rows } = await c.query(`SELECT p.media_key AS k, m.media_key AS mk, m.media_url, k.noi_dung_sha256 AS sha FROM media_public p
+    const { rows } = await c.query(`SELECT p.media_key AS k, p.object_key AS tep, p.resource_record_key AS tin, m.media_key AS mk, m.media_url, k.noi_dung_sha256 AS sha FROM media_public p
       JOIN media_anh_kiem k ON k.public_media_key = p.media_key JOIN media m ON m.media_key = k.media_key WHERE p.resource_record_key = ANY($1)`, [ids]);
     o("ma trận khoá có đủ sáu dòng để soát", rows.length === 6);
     for (const r of rows) {
       const v = soatKhoaCongKhai(r.k, { media_key: r.mk, media_url: r.media_url, noi_dung_sha256: r.sha });
       o(`khoá ${r.mk}: khuôn 22 ký tự, khác media.media_key, không suy từ sha256/sha1/md5 media_url (hex, base64, base64url, cả bản cắt), không suy từ noi_dung_sha256 — ${v.join("; ")}`, v.length === 0);
+      // AC-3 trên tên tệp lệnh dựng thật sự ghi: 22 ký tự + .webp, không chứa khoá tin, không suy từ media_key, URL, sha nội dung.
+      const vt = soatKhoaCongKhai(String(r.tep ?? "").replace(/\.webp$/, ""), { media_key: r.mk, media_url: r.media_url, noi_dung_sha256: r.sha });
+      o(`tên tệp ${r.mk}: 22 ký tự + .webp, không chứa khoá tin, không suy từ media_key, URL, sha nội dung — ${r.tep} ${vt.join("; ")}`,
+        /^[A-Za-z0-9_-]{22}\.webp$/.test(r.tep ?? "") && !String(r.tep).includes(r.tin) && vt.length === 0);
     }
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")}`);

@@ -10,7 +10,7 @@ export const VIEC = "cong-anh-cong-khai";
 export const MODEL_CONG = ["haiku", "deepseek", "glm"] as const;
 export type ModelCong = (typeof MODEL_CONG)[number];
 export const GLM_MODEL = "zai/glm-5.3-flash";
-const TEN: Record<ModelCong, string> = { haiku: "gateway:anthropic/claude-haiku-5.5", deepseek: `gateway:${DEEPSEEK_MODEL}`, glm: `gateway:${GLM_MODEL}` };
+export const TEN_MODEL: Record<ModelCong, string> = { haiku: "gateway:anthropic/claude-haiku-5.5", deepseek: `gateway:${DEEPSEEK_MODEL}`, glm: `gateway:${GLM_MODEL}` };
 
 function moHinh(m: ModelCong): LanguageModel {
   if (m === "haiku") return getModel("haiku");
@@ -51,6 +51,6 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
     loi = tenLop(e);
     throw e;
   } finally {
-    await record({ viec: VIEC, model: TEN[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
+    await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
   }
 }

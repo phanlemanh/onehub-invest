@@ -64,6 +64,10 @@ const DOT_BIEN = [
   ["T24", "AC-4", "sai khuôn: thiếu quote (dòng kiểm phải có quote)", LIB, '&& typeof t.quote === "string" && t.quote.trim() !== ""', '&& (t.quote === undefined || typeof t.quote === "string")', "lib", "^ACT-AC-4 ", /ACT-AC-4: .*sai khuôn: thiếu quote: cong_khai, cần loi_model/],
   ["T25", "AC-6", "sync gửi đủ bảy cột + created_at của media_public", SYNC, "export const SOURCE_EXCLUDE = {\n", 'export const SOURCE_EXCLUDE = {\n  media_public: ["object_key"],\n', "sync", "", /ACT-AC-6: sync gửi cột media_public khác/],
   ["T26", "AC-3", "không còn khối XMP", LIB, ".rotate()", ".rotate().keepXmp()", "lib", "^ACT-AC-3 ", /ACT-AC-3: .*XMP còn/],
+  ["T27", "AC-4", "đúng ba model được phép (pipeline)", LIB, 'Object.freeze(["haiku", "deepseek", "glm"])', 'Object.freeze(["haiku", "deepseek", "glm", "gpt-4o"])', "lib", "^ACT-AC-4 ", /ACT-AC-4: danh sách model được phép khác đúng ba model/],
+  ["T28", "AC-4", "đúng ba model được phép (agent)", CONG, 'export const MODEL_CONG = ["haiku", "deepseek", "glm"] as const;', 'export const MODEL_CONG = ["haiku", "deepseek", "glm", "sonnet"] as const;', "agent", "^ACT-AC-4 ", /ACT-AC-4: danh sách model của agent khác đúng ba model/],
+  ["T29", "AC-4", "mỗi tên model trỏ đúng mã model (agent)", CONG, 'haiku: "gateway:anthropic/claude-haiku-5.5"', 'haiku: "gateway:anthropic/claude-sonnet-5.5"', "agent", "^ACT-AC-4 ", /ACT-AC-4: mã model của ba tên khác/],
+  ["T30", "AC-6", "ràng buộc media_public trên cloud y hệt 157", DDL, " CONSTRAINT media_public_ma_nguon CHECK (originating_system_name ~ '^S[0-9]{2}$')", "", "sync", "", /ACT-AC-6: ràng buộc media_public trên cloud khác 157/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -96,6 +100,9 @@ const DOT_BIEN = [
   ["D30", "AC-5", "qua_nho không đọc lại ở lượt sau", LIB, "KET_QUA.lo_nguon, KET_QUA.qua_nho, KET_QUA.loi_doc]", "KET_QUA.lo_nguon, KET_QUA.loi_doc]", "itest", "^ACT-AC-5 năm ảnh", /act-nho \(qua_nho\) → dòng kiểm giữ run_id lượt một/],
   ["D31", "AC-5", "lỗi model dừng tin, lượt sau xét lại đúng ảnh đầu", MAIN, "if (d.ket_qua === KET_QUA.loi_model) { dem.loi_model++; loiTam = true; break; }", "if (d.ket_qua === KET_QUA.loi_model) { dem.loi_model++; continue; }", "itest", "^ACT-AC-5 tin hai ảnh, ảnh đầu lỗi model", /ACT-AC-5: ô sai — .*lượt một: không dòng media_public/],
   ["D32", "AC-2", "tệp không đọc được → loi_doc, lượt chạy tiếp", MAIN, "try { buf = readFileSync(duong.tep); } catch { await ghiKiem(a.media_key, null, { ket_qua: KET_QUA.loi_doc }); dem.loi_doc++; continue; }", "buf = readFileSync(duong.tep);", "itest", "^ACT-AC-2 tệp có mà không đọc được", /ACT-AC-2: tệp không đọc được làm hỏng cả lượt/],
+  ["D33", "AC-3", "tên tệp lệnh dựng ghi không suy từ sha nội dung", MAIN, "        objectKey = tenTep();", "        objectKey = `${sha}.webp`;", "itest", "^ACT-AC-5 năm ảnh", /tên tệp .*22 ký tự \+ \.webp/],
+  ["D34", "AC-3", "tên tệp lệnh dựng ghi không suy từ media_key", MAIN, "        objectKey = tenTep();", "        objectKey = `${a.media_key}.webp`;", "itest", "^ACT-AC-5 năm ảnh", /tên tệp .*22 ký tự \+ \.webp/],
+  ["D35", "AC-1", "tệp lùi xoá dòng ref_lookup của 157", LUI, "DELETE FROM ref_lookup WHERE lookup_name = 'media_check_result';\n", "", "itest", "^ACT-AC-1 tệp lùi", /ACT-AC-1: dòng ref_lookup\/ref_field_lookup của 157 còn sau lùi/],
   ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
   ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];

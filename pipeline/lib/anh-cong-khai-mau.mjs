@@ -84,12 +84,17 @@ export async function chayMau(o) {
     const doc = readFileSync(trang, "utf8");
     const demTrang = {};
     for (const m of doc.matchAll(/data-muc data-nhom="([^"]+)"/g)) demTrang[m[1]] = (demTrang[m[1]] ?? 0) + 1;
-    const khop = JSON.stringify(Object.entries(demTrang).sort()) === JSON.stringify(Object.entries(theoNhom).sort());
+    const khopTrang = JSON.stringify(Object.entries(demTrang).sort()) === JSON.stringify(Object.entries(theoNhom).sort());
+    // Đối chiếu độc lập nhóm «cong_khai»: câu đếm riêng trên media_public và số lệnh dựng đếm — không tự so trang với chính nó.
+    const { rows: [{ n: congKhaiDb }] } = await c.query(`SELECT count(DISTINCT resource_record_key)::int AS n FROM media_public WHERE resource_record_key = ANY($1)`, [ids]);
+    const khopDem = (theoNhom.cong_khai ?? 0) === congKhaiDb && congKhaiDb === dem.cong_khai;
+    const khop = khopTrang && khopDem;
     console.log(`mẫu ${muc.length} tin S03 · hạt ${o.hat} · đếm lệnh dựng ${JSON.stringify(dem)}`);
     console.log(`tỉ lệ công khai ${(100 * (theoNhom.cong_khai ?? 0) / Math.max(1, muc.length)).toFixed(1)}% · theo nhóm ${JSON.stringify(theoNhom)}`);
     console.log(`model gắn: giay_to ${dem.giay_to} · lo_nguon ${dem.lo_nguon}`);
     console.log(`trang soát mẫu: ${trang}`);
-    console.log(`ACT-AC-8 trang soát ${Object.values(demTrang).reduce((a, b) => a + b, 0)} mục, số mỗi nhóm ${khop ? "khớp" : "LỆCH"} số in`);
+    console.log(`ACT-AC-8 trang soát ${Object.values(demTrang).reduce((a, b) => a + b, 0)} mục, số mỗi nhóm ${khopTrang ? "khớp" : "LỆCH"} số in`);
+    console.log(`ACT-AC-8 công khai: trang ${theoNhom.cong_khai ?? 0} · câu đếm media_public ${congKhaiDb} · lệnh dựng ${dem.cong_khai} — ${khopDem ? "khớp" : "LỆCH"}`);
     return khop && muc.length === o.n;
   } finally { await c.end(); }
 }

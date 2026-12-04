@@ -131,7 +131,7 @@ test("ACT-AC-4 model ngoài ba model được phép bị từ chối trước kh
   let goi = 0;
   await assert.rejects(goc.kiemCong(await ANH(), { goiModel: async () => { goi++; return {}; }, model: "gpt-5", runId: "r" }), /ngoài ba model/, "ACT-AC-4: model lạ không bị từ chối trước khi gọi");
   assert.equal(goi, 0, "ACT-AC-4: model lạ vẫn được gọi");
-  for (const m of ["haiku", "deepseek", "glm"]) assert.ok(goc.MODEL_DUOC_PHEP.includes(m));
+  assert.deepEqual([...goc.MODEL_DUOC_PHEP], ["haiku", "deepseek", "glm"], "ACT-AC-4: danh sách model được phép khác đúng ba model");
 });
 
 // ---- AC-5: bộ soát khoá công khai (hàm thuần; lệnh dựng gọi nó trước khi ghi — chiều đỏ trên DB ở anh-cong-khai.itest.mjs).

@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MockLanguageModelV4 } from "ai/test";
-import { hoiCong, type ThanCong } from "../src/agents/cong-anh.js";
+import { hoiCong, MODEL_CONG, TEN_MODEL, GLM_MODEL, type ThanCong } from "../src/agents/cong-anh.js";
+import { DEEPSEEK_MODEL } from "../src/agents/vlm-anh-s03.js";
 
 const ANH = Buffer.from("anh-webp-gia-ACT").toString("base64");
 const CAU = "CAU-HOI-CO-DINH-ACT: chỉ nhìn ảnh";
@@ -57,4 +58,15 @@ test("ACT-AC-4 agent: model ngoài ba model bị từ chối trước khi gọi"
   const { model, prompt } = modelGhi();
   await assert.rejects(hoiCong({ model: "gpt-5", cau_hoi: CAU, anh_webp_base64: ANH }, { languageModel: model, recordCall: async () => {} }), /ngoài ba model/, "ACT-AC-4: model lạ không bị từ chối trước khi gọi");
   assert.equal(prompt.length, 0, "ACT-AC-4: model lạ vẫn được gọi");
+});
+
+test("ACT-AC-4 agent: đúng ba model được phép, mỗi tên trỏ đúng một mã model", () => {
+  assert.deepEqual([...MODEL_CONG], ["haiku", "deepseek", "glm"], "ACT-AC-4: danh sách model của agent khác đúng ba model");
+  assert.deepEqual(TEN_MODEL, {
+    haiku: "gateway:anthropic/claude-haiku-5.5",
+    deepseek: "gateway:deepseek/deepseek-v4.1-flash-1017",
+    glm: "gateway:zai/glm-5.3-flash",
+  }, "ACT-AC-4: mã model của ba tên khác Haiku 5.5, DeepSeek V4.1 Flash, GLM-5.3 Flash");
+  assert.equal(DEEPSEEK_MODEL, "deepseek/deepseek-v4.1-flash-1017");
+  assert.equal(GLM_MODEL, "zai/glm-5.3-flash");
 });

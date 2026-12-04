@@ -474,6 +474,12 @@ test("ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không l�
   assert.deepEqual(cot, ["media_key", "originating_system_name", "resource_record_key", "media_order", "object_key", "image_width", "image_height", "created_at"],
     "ACT-AC-6: cột media_public trên cloud khác bảy cột PB4 + created_at");
   assert.ok(!/url|host|local_file/i.test(ddl), "ACT-AC-6: DDL cloud nhắc URL hay đường kho thô");
+  // Ràng buộc CHECK/UNIQUE của media_public trên cloud y hệt 157 (FK tới bảng local không lên cloud, bỏ qua).
+  const rang = (sql) => Object.fromEntries([...sql.matchAll(/CONSTRAINT (media_public_\w+) (CHECK|UNIQUE) (\(.*\))/g)].map((m) => [m[1], `${m[2]} ${m[3]}`]));
+  const mig = readFileSync(new URL("../db/migrations/157_media_public.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
+  const goc157 = rang(mig.slice(0, mig.indexOf("CREATE TABLE IF NOT EXISTS media_anh_kiem")));
+  assert.ok(Object.keys(goc157).length >= 6, "ACT-AC-6: không rút được ràng buộc media_public của 157");
+  assert.deepEqual(rang(ddl), goc157, "ACT-AC-6: ràng buộc media_public trên cloud khác 157");
 });
 
 test("ACT-AC-6 catch-up chỉ tạo media_public", () => {
