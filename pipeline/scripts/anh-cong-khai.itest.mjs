@@ -113,6 +113,11 @@ test("ACT-AC-1 CHECK từ chối object_key có /, :, .., ?, đuôi .jpg và mã
       await c.query("ROLLBACK TO SAVEPOINT s");
     }
     await chen("S03", "abcdefgh_-12.webp");
+    await c.query("SAVEPOINT s");
+    await assert.rejects(c.query(`INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
+      VALUES ('CCCCCCCCCCCCCCCCCCCCCC', 'S03', 'act-c1', 0, 'khac12345678.webp', 480, 360)`), /media_public_mot_anh/,
+      "ACT-AC-1: UNIQUE (nguồn, tin, thứ tự) không chặn ảnh thứ hai cùng thứ tự");
+    await c.query("ROLLBACK TO SAVEPOINT s");
     const k = await anh("act-c1", 0, null);
     await c.query("SAVEPOINT s");
     await assert.rejects(c.query(`INSERT INTO media_anh_kiem (media_key, ket_qua) VALUES ($1, 'la')`, [k]), /media_anh_kiem_ket_qua/);
@@ -207,7 +212,8 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     const l2 = await chay(lanh, async (t) => { goi2.push(t); return { giay_to: false, lo_nguon: false, quote: "ok" }; });
     o("đẩy lỗi → đẩy lại lượt hai, đúng một dòng", (await soDong()) === 6 && l2.cong_khai === 2); // p3 đẩy lại + act-lm xét lại
     o("loi_model → xét lại", (await kiem("act-lm"))?.ket_qua === "cong_khai");
-    o("giay_to, lo_nguon, qua_nho → không xét lại (lượt hai chỉ gọi model cho act-lm)", goi2.length === 1);
+    // Không xét lại = không gọi model VÀ không đi đường dùng lại theo nội dung: lượt hai chỉ act-p3 (đẩy lỗi lượt một) dùng lại.
+    o("giay_to, lo_nguon, qua_nho → không xét lại (lượt hai chỉ gọi model cho act-lm, chỉ dùng lại cho act-p3)", goi2.length === 1 && l2.dung_lai === 1);
     const truoc3 = readdirSync(d).length, dong3 = await soDong();
     const l3 = await chay(lanh);
     o("lượt ba không đẩy, không thêm dòng", readdirSync(d).length === truoc3 && (await soDong()) === dong3 && l3.cong_khai === 0);

@@ -6,7 +6,7 @@
 //   node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan            # AC-3, AC-4, AC-5 (bộ soát), AC-6 — không DB
 //   bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db
 //                                                                                   # AC-1, AC-2, AC-4 (lượt dựng), AC-5, AC-7 — DB của riêng lượt
-//   thêm `--chi <mã>` để chạy một đột biến (mã ở cột đầu bảng DB dưới).
+//   thêm `--chi <mã>[,<mã>…]` để chạy vài đột biến (mã ở cột đầu bảng DB dưới).
 // Thoát 0 = mọi ca xanh trên mã thật và mọi đột biến đỏ đúng thông điệp; 1 = có đột biến lọt hay ca thật đỏ; 2 = sai cách gọi.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -56,6 +56,9 @@ const DOT_BIEN = [
   ["T16", "AC-6", "media_public lên cloud", SYNC, '  "media_public", // AC1 (157)', "  // AC1 (157)", "sync", "", /ACT-AC-6: FILL thiếu media_public/],
   ["T17", "AC-6", "DDL cloud đủ bảy cột + created_at, không URL", DDL, "  image_height            integer", "  media_url               text,\n  image_height            integer", "sync", "", /ACT-AC-6: (cột media_public trên cloud khác|DDL cloud nhắc URL)/],
   ["T18", "AC-6", "catch-up chỉ tạo media_public", DDL, null, "\nCREATE INDEX IF NOT EXISTS media_public_x ON media_public (object_key);\n", "sync", "", /ACT-AC-6: tệp catch-up có hơn một câu/],
+  ["T19", "AC-3", "tệp hỏng → loi_doc", LIB, "  } catch {\n    return { loi: KET_QUA.loi_doc };\n  }\n  const xoay", "  } catch {\n    return { loi: KET_QUA.qua_nho };\n  }\n  const xoay", "lib", "^ACT-AC-3 ", /tệp hỏng: .*cần loi_doc/],
+  ["T20", "AC-4", "giay_to không công khai, thắng lo_nguon", LIB, "  if (tra.giay_to) return dong(KET_QUA.giay_to, tra);\n", "", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*cần giay_to/],
+  ["T21", "AC-4", "trả sai khuôn → loi_model", LIB, "  if (!dungKhuon(tra)) return dong(KET_QUA.loi_model);\n", "", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*cần loi_model/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -77,6 +80,16 @@ const DOT_BIEN = [
   ["D17", "AC-7", "số công khai bằng câu đếm độc lập", DO, "count(*) FILTER (WHERE EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id))::int AS cong_khai", "count(*)::int AS cong_khai", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*cong_khai: lệnh/],
   ["D18", "AC-7", "bộ quét bắt nhãn host", DO, "if (n.length >= NHAN_MIN) ra.add(n);", "if (n.length >= NHAN_MIN) void n;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*nhãn host rút được/],
   ["D19", "AC-7", "quét mọi cột chuỗi của media_public", DO, "[p.object_key, p.media_key, p.resource_record_key]", "[p.object_key, p.media_key]", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*resource_record_key → bộ quét đếm 2/],
+  ["D22", "AC-1", "UNIQUE (nguồn, tin, thứ tự)", MIG, "  CONSTRAINT media_public_mot_anh UNIQUE (originating_system_name, resource_record_key, media_order)", "  CONSTRAINT media_public_mot_anh CHECK (true)", "itest", "^ACT-AC-1 ", /ACT-AC-1: UNIQUE \(nguồn, tin, thứ tự\) không chặn/],
+  ["D23", "AC-1", "CHECK ket_qua đủ sáu giá trị", MIG, "'loi_model', 'qua_nho'))", "'loi_model'))", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
+  ["D24", "AC-2", "lấy ảnh media_order nhỏ nhất qua cổng", MAIN, "ORDER BY o.offer_id, m.media_order, m.media_key", "ORDER BY o.offer_id, m.media_order DESC, m.media_key", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*bốn ảnh, ba đầu bị loại/],
+  ["D25", "AC-2", "tin không tệp đếm theo lý do", MAIN, "if (!coTep && !coNgoaiGoc) dem.khong_tep++;", "", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*khong_tep = 1/],
+  ["D26", "AC-4", "dòng kiểm có model, run_id, quote", MAIN, "d.quote ?? null, d.model ?? null", "null, d.model ?? null", "itest", "^ACT-AC-5 năm ảnh", /ACT-AC-5: ô sai — .*dòng kiểm có model, run_id, quote/],
+  ["D27", "AC-5", "ảnh loi_model lượt một được xét lại", LIB, "KET_QUA.qua_nho, KET_QUA.loi_doc]", "KET_QUA.qua_nho, KET_QUA.loi_doc, KET_QUA.loi_model]", "itest", "^ACT-AC-5 năm ảnh", /ACT-AC-5: ô sai — .*loi_model → xét lại/],
+  ["D28", "AC-5", "lượt ba không đẩy, không thêm dòng", MAIN, "        AND NOT EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id)\n", "", "itest", "^ACT-AC-5 năm ảnh", /(ACT-AC-5: ô sai — .*lượt ba không đẩy|media_public_mot_anh|duplicate key)/],
+  ["D29", "AC-7", "lệnh đo không in host", DO, "co_trung_binh_kb: n ? co / n / 1024 : null,", "co_trung_binh_kb: n ? co / n / 1024 : null, mau_host: [...hosts][0],", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*đầu ra đo không chứa host/],
+  ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
+  ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];
 
 // ---- bản gương
@@ -104,7 +117,7 @@ function chay(bo, mau) {
 }
 const soCa = (out) => Number(/ℹ pass (\d+)/.exec(out)?.[1] ?? 0) + Number(/ℹ fail (\d+)/.exec(out)?.[1] ?? 0);
 
-const tap = DOT_BIEN.filter((d) => (NHOM === "db" ? d[0].startsWith("D") : d[0].startsWith("T")) && (!CHI || d[0] === CHI));
+const tap = DOT_BIEN.filter((d) => (NHOM === "db" ? d[0].startsWith("D") : d[0].startsWith("T")) && (!CHI || CHI.split(",").includes(d[0])));
 if (!tap.length) { console.error(`dot-bien: không có đột biến nào khớp --chi ${CHI}`); process.exit(2); }
 let hong = 0;
 try {
