@@ -2,6 +2,9 @@
 -- Cùng khuôn với db/migrations/157_media_public.sql phần media_public; khác đúng một chỗ: không khoá ngoại tới bảng tin (cloud giữ
 -- sale_offers là bảng thường, sync chép bảng con như property_offers). media_anh_kiem KHÔNG lên cloud (Hỏi-5).
 -- Áp sau Cổng Bằng chứng (Hỏi-1, Mạnh 02/12) qua Management API. Trước khi áp, sync bỏ bảng này với một dòng (BANG_TUY_CHON).
+-- Quyền: thu quyền anon, authenticated cùng khuôn hai catch-up trước (gan-tin, 043) — bảng ở schema public không RLS, đặc quyền
+-- mặc định của Supabase cho hai role ấy ghi, xoá được qua PostgREST. Quyền của sync_swap ở tệp riêng
+-- cloud-grant-2026-12-02-media-public-sync-swap.sql (cần lời riêng của Mạnh, như VT1).
 -- Lùi: DROP TABLE IF EXISTS media_public;
 
 CREATE TABLE IF NOT EXISTS media_public (
@@ -15,3 +18,5 @@ CREATE TABLE IF NOT EXISTS media_public (
   created_at              timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT media_public_mot_anh UNIQUE (originating_system_name, resource_record_key, media_order)
 );
+
+REVOKE ALL ON media_public FROM anon, authenticated;

@@ -31,6 +31,7 @@ const BO_CHAY = {
 };
 const LIB = "pipeline/lib/anh-cong-khai.mjs", MAIN = "pipeline/anh-cong-khai.mjs", DO = "pipeline/scripts/do-anh-cong-khai.mjs";
 const MIG = "db/migrations/157_media_public.sql", LUI = "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql";
+const GRANT = "docs/ops/cloud-grant-2026-12-02-media-public-sync-swap.sql";
 const DDL = "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", SYNC = "pipeline/sync-cloud.mjs", DAY = "pipeline/lib/day-anh.mjs";
 const CONG = "agent/src/agents/cong-anh.ts";
 
@@ -77,6 +78,9 @@ const DOT_BIEN = [
   ["T37", "AC-7", "lệnh đo in mỗi cột đúng số theo đầu bảng", DO, "${r.da_xet} | ${r.cong_khai}", "${r.cong_khai} | ${r.da_xet}", "lib", "^ACT-AC-7 dòng in", /ACT-AC-7: dòng in lệch đầu bảng — đã xét: 3/],
   ["T38", "AC-8", "trang soát hiện mọi ảnh đã xét bị loại của tin, không chỉ ảnh cuối", "pipeline/lib/anh-cong-khai-mau.mjs", "for (const a of (m.anh ?? []).filter((x) => x.ket_qua !== \"cong_khai\"))", "for (const a of (m.anh ?? []).filter((x) => x.ket_qua !== \"cong_khai\").slice(-1))", "lib", "^ACT-AC-8 trang soát", /ACT-AC-8: ảnh loại trên trang: giay_to,lo_nguon/],
   ["T39", "AC-4", "lệnh dựng từ chối model ngoài ba model trước khi chạm DB", MAIN, "  if (!MODEL_DUOC_PHEP.includes(o.model)) throw", "  if (false) throw", "lib", "^ACT-AC-4 lệnh dựng từ chối", /ACT-AC-4: lệnh dựng nhận model ngoài trước khi chạm DB — chạm DB/],
+  ["T40", "Ngoài-2", "DDL cloud thu quyền anon, authenticated của media_public", DDL, "REVOKE ALL ON media_public FROM anon, authenticated;", "", "sync", "", /ACT-AC-6: tệp catch-up phải có đúng hai câu/],
+  ["T41", "Ngoài-2", "tệp quyền cấp sync_swap trên media_public", GRANT, "GRANT SELECT, INSERT, DELETE ON media_public TO sync_swap;", "GRANT SELECT ON media_public TO sync_swap;", "sync", "", /ACT-AC-6: thiếu quyền sync_swap trên media_public/],
+  ["T42", "Ngoài-3", "media_public chỉ lên cùng tin sống", SYNC, '  media_public: ["resource_record_key", "sale_offers", "offer_id"],\n', "", "sync", "", /ACT-AC-6: media_public không lọc theo tin sống/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -136,6 +140,7 @@ const DOT_BIEN = [
   ["D57", "AC-1", "CHECK object_key neo cuối «.webp$»", MIG, "{8,128}\\.webp$'", "{8,128}\\.webp'", "itest", "^ACT-AC-1 CHECK", /✖ ACT-AC-1 CHECK từ chối/],
   ["D58", "AC-1", "CHECK mã nguồn neo cuối «$»", MIG, "'^S[0-9]{2}$'", "'^S[0-9]{2}'", "itest", "^ACT-AC-1 CHECK", /✖ ACT-AC-1 CHECK từ chối/],
   ["D59", "AC-2", "tin nghỉ đếm theo tin, không theo ảnh", MAIN, "SELECT count(DISTINCT r.offer_id)::int AS n FROM sale_offer_records r", "SELECT count(*)::int AS n FROM sale_offer_records r", "itest", "^ACT-AC-2 chọn ảnh", /tin nghỉ → đếm theo lý do tin_nghi = 1/],
+  // D60 (Ngoài-1, khoá ngoại media_anh_kiem → media): thêm khi chốt cách sửa 157 (bỏ khoá ngoại hay ON DELETE CASCADE).
   ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
   ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];
@@ -150,6 +155,7 @@ chep("pipeline", { bo: ["pipeline/node_modules"] });
 chep("agent", { bo: ["agent/node_modules"] });
 chep("db");
 chep(DDL);
+chep(GRANT);
 chep(LUI);
 for (const m of ["pipeline", "agent"]) {
   const nm = path.join(GOC, m, "node_modules");

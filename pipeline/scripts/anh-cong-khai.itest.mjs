@@ -148,6 +148,23 @@ test("ACT-AC-1 CHECK từ chối object_key có /, :, .., ?, đuôi .jpg và mã
   });
 });
 
+test("ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được (transform-media dọn ảnh của tin nghỉ, đổi khoá ảnh)", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    await tin("act-tm"); const k = await anh("act-tm", 0, await tepAnh("ok"));
+    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-tm", offerIds: ["act-tm"] });
+    // Câu xoá cùng khuôn transform-media.mjs (DELETE FROM media … NOT EXISTS media_moi): tin nghỉ thì ảnh của nó rời bảng media.
+    await c.query("UPDATE sale_offer_records SET retired_at = now() WHERE offer_id = 'act-tm'");
+    await c.query("SAVEPOINT s");
+    const loi = await c.query("DELETE FROM media x WHERE x.media_key = $1", [k]).then(() => null, (e) => e.message);
+    await c.query("ROLLBACK TO SAVEPOINT s");
+    rmSync(d, { recursive: true, force: true });
+    assert.equal(loi, null, `ACT-AC-1: xoá dòng media đã có dòng kiểm bị chặn — ${loi}`);
+  });
+});
+
 test("ACT-AC-1 tệp lùi về đúng schema trước 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     const ref = async () => (await c.query(`SELECT (SELECT count(*) FROM ref_lookup WHERE lookup_name = 'media_check_result')::int AS l,

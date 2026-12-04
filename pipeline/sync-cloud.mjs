@@ -271,6 +271,8 @@ export const CHILD_OF_LIVE = {
   // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
   // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
+  // AC1 anh-tin-cong-khai: ảnh công khai chỉ lên cùng tin sống (tin rút, gộp, nghỉ thì dòng ảnh không lên).
+  media_public: ["resource_record_key", "sale_offers", "offer_id"],
 };
 
 /**

@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import {
   ADVISORY_KEY,
+  CHILD_OF_LIVE,
   CATCHUP_060,
   CLOUD_ALLOW,
   BANG_CAM_FILL,
@@ -482,11 +483,19 @@ test("ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không l�
   assert.deepEqual(rang(ddl), goc157, "ACT-AC-6: ràng buộc media_public trên cloud khác 157");
 });
 
-test("ACT-AC-6 catch-up chỉ tạo media_public", () => {
+test("ACT-AC-6 catch-up chỉ tạo media_public và thu quyền anon, authenticated; quyền sync_swap ở tệp riêng", () => {
   const ddl = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
   const cau = ddl.split(";").map((x) => x.trim()).filter(Boolean);
-  assert.equal(cau.length, 1, "ACT-AC-6: tệp catch-up có hơn một câu");
-  assert.match(cau[0], /^CREATE TABLE IF NOT EXISTS media_public \(/, "ACT-AC-6: câu duy nhất phải tạo media_public");
+  assert.equal(cau.length, 2, `ACT-AC-6: tệp catch-up phải có đúng hai câu (tạo bảng, thu quyền) — có ${cau.length}`);
+  assert.match(cau[0], /^CREATE TABLE IF NOT EXISTS media_public \(/, "ACT-AC-6: câu đầu phải tạo media_public");
+  assert.match(cau[1], /^REVOKE ALL ON media_public FROM anon, authenticated$/, "ACT-AC-6: DDL cloud không thu quyền anon, authenticated của media_public");
+  const grant = readFileSync(new URL("../docs/ops/cloud-grant-2026-12-02-media-public-sync-swap.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
+  assert.match(grant, /GRANT SELECT, INSERT, DELETE ON media_public TO sync_swap;/, "ACT-AC-6: thiếu quyền sync_swap trên media_public");
+  assert.doesNotMatch(grant, /\b(anon|authenticated)\b/, "ACT-AC-6: tệp quyền sync_swap cấp cho anon hay authenticated");
+});
+
+test("ACT-AC-6 media_public chỉ lên cùng tin sống (con của sale_offers trong CHILD_OF_LIVE)", () => {
+  assert.deepEqual(CHILD_OF_LIVE.media_public, ["resource_record_key", "sale_offers", "offer_id"], "ACT-AC-6: media_public không lọc theo tin sống — ảnh của tin đã nghỉ vẫn lên cloud");
 });
 
 test("ACT-AC-6 chiều đỏ: media_anh_kiem trong FILL thì nêu tên bảng", () => {
