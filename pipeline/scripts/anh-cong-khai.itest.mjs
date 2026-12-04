@@ -366,7 +366,11 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     so("đối chứng dương bộ quét host 3/3", demChuoiCoHost([`x-${host}-y`, host.toUpperCase(), `https://${host}/z`], new Set([host])), 3);
     so("đối chứng dương bộ quét nhãn host 2/2, chuỗi sạch 0", demChuoiCoHost([`${nhan}_abc12345.webp`, `x${nhan}y`, "AbCdEfGhIjKlMnOpQrStUv"], new Set([host])), 2);
     so("media_public mang host nguồn", ra.co_host, 0);
-    so("đầu ra đo không chứa host", JSON.stringify(ra).includes(host) || JSON.stringify(ra).includes(nhan), false);
+    // Mọi host rút từ media.media_url của DB (không riêng host của ca) — đầu ra không mang host nào; nhãn chỉ soát nhãn host thử
+    // (nhãn ngắn của host thật có thể trùng tên trường như «public»).
+    const moiHost = tapHost((await c.query(`SELECT DISTINCT media_url FROM media WHERE media_url IS NOT NULL`)).rows.map((r) => r.media_url));
+    const chuRa = JSON.stringify(ra);
+    so("đầu ra đo không chứa host", [...moiHost].some((h) => chuRa.includes(h)) || chuRa.includes(nhan), false);
     await c.query("SAVEPOINT s");
     await c.query(`UPDATE media_public SET object_key = $1 WHERE resource_record_key = 'act-m1'`, [`${nhan}_cay12345.webp`]);
     await tin(`act-${nhan}`);
