@@ -45,4 +45,8 @@ Mã viết trước hồ sơ này, theo lời giao của GS 04/12. Không sửa 
 - apTep vẫn chặn vòng sự kiện; chưa soát hết chỗ gọi.
 - Lỗi treo chưa tái hiện trên Postgres thật, chỉ ở máy chủ giả: lượt main 98ffa91bb trên M5 (tải 2,9–3,8) không treo. AC-6 chỉ chứng bản mới không hỏng gì và tự thoát.
 - DBM-AC-5 đỏ sẵn ở main: chuỗi tìm cũ đi từ fa182946c. Nhánh này đổi đúng hai chỗ chuỗi thành «dungFn(» (GS phán lối A, 04/12), điều ca kiểm không đổi; mốc giữ 17 xanh, 1 đỏ.
-- Số M5 ở 5cad4d72c (MSA báo 04/12): xanh 8/8, 197 giây, tải cao 12,3; cay-loi 8/8, 24 giây; không sót DB. Bộ app khác chạy chồng lúc xanh nên số 132 DB thấy được có lẫn. Lượt trước ở 4c2f2f323 để lại 7 DB thử trên M5, chưa xoá.
+- Số M5 ở 5cad4d72c (MSA báo, GS tính cả hai lượt, 04/12): xanh 8/8, 102 ca xanh, 0 đỏ, 0 bỏ qua, 197 giây, tải cao 12,3; cay-loi 8/8, 24 giây; danh sách DB trước và sau khớp.
+  Nhật ký: M5 ~/.local/share/onehub/n1-moi-20261204T034921Z/.
+- Lượt xanh chạy chung với bộ app của chấm-2. Tam-tep.sh in «thấy 132 DB»; theo MSA có 8 DB lạ và số của lượt là 131 (quy theo PID; hai số chưa khớp nhau). Không thước nào dựa vào số này.
+- cay-loi ở 5cad4d72c in «thấy 0 DB» vì soi mỗi 2 giây bị lỡ (MSA thấy ít nhất hai DB), nên vế không sót chỉ dựa vào danh sách trước và sau. Sau đó soi gần liên tục, 0 DB thì hỏng ở cả hai lượt.
+- Lượt trước ở 4c2f2f323 để lại 7 DB thử trên M5, chưa xoá (GS giữ nguyên).

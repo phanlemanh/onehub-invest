@@ -12,7 +12,7 @@ psqlq "CREATE DATABASE $MOI" && ds | /usr/bin/grep -qx "$MOI" || { echo "HỎNG 
 psqlq "DROP DATABASE $MOI" || exit 2
 TRUOC="$(ds)" || { echo "tam-tep: không liệt kê được DB" >&2; exit 2; }
 LOI=0; RA="$(mktemp)"; THAY="$(mktemp)"; MOC="$GOC/_acceptance/db-thu-khong-treo/probes/moc-main.txt"
-( while :; do ds >> "$THAY" 2>/dev/null; sleep 2; done ) & SOI=$!
+( while :; do ds >> "$THAY" 2>/dev/null; sleep 0.05; done ) & SOI=$!
 trap 'kill $SOI 2>/dev/null; rm -f "$RA" "$THAY"' EXIT
 P=pipeline/scripts
 for t in $P/du-an-tren-tin-s03.test.mjs $P/hang-gia.test.mjs $P/phuong-khong-trai-du-an.test.mjs $P/phuong-tu-du-an.test.mjs \
@@ -34,9 +34,9 @@ for t in $P/du-an-tren-tin-s03.test.mjs $P/hang-gia.test.mjs $P/phuong-khong-tra
   if [ $KQ -eq 0 ]; then K=ĐẠT; else K=HỎNG; LOI=1; tail -25 "$RA"; fi
   echo "$K $t · mã $MA · ${S}s · $SO"
 done
-kill $SOI 2>/dev/null
+kill $SOI 2>/dev/null; wait $SOI 2>/dev/null
 N=$(sort -u "$THAY" | comm -23 - <(echo "$TRUOC" | sort) | /usr/bin/grep -c .)
-if [ "$CHE_DO" = xanh ] && [ "$N" -eq 0 ]; then echo "HỎNG không thấy DB thử nào được tạo ở cụm này — phép so sót không có nghĩa"; LOI=1; else echo "thấy $N DB thử được tạo trong lượt"; fi
+if [ "$N" -eq 0 ]; then echo "HỎNG không thấy DB thử nào được tạo ở cụm này — phép so sót không có nghĩa"; LOI=1; else echo "thấy $N DB thử được tạo trong lượt"; fi
 SAU="$(ds)" || { echo "HỎNG không liệt kê được DB cuối lượt"; exit 2; }
 if [ "$SAU" = "$TRUOC" ]; then echo "ĐẠT không sót DB thử"; else echo "HỎNG sót DB thử"; diff <(echo "$TRUOC") <(echo "$SAU"); LOI=1; fi
 exit $LOI
