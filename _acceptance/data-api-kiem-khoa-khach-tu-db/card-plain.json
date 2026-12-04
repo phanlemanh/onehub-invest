@@ -1,34 +1,103 @@
 {
- "feature_plain": "API dữ liệu thôi so khoá với danh sách trong biến môi trường; mỗi khoá giờ là khoá của một khách cụ thể, lưu dạng băm trong bốn bảng của PB13. Khoá đã thu hồi, quá hạn hay của khách bị tắt hết tác dụng chậm nhất sau 30 giây; khoá gọi vào lớp dữ liệu không có trong thoả thuận bị chặn ở đúng lớp đó; kho khoá hỏng thì API đóng. Chưa áp cloud, chưa cấp khoá thật (cần lời riêng của anh).",
+ "feature_plain": "API dữ liệu thôi so khoá với danh sách trong biến môi trường; mỗi khoá giờ là khoá của một khách cụ thể, lưu dạng băm trong bốn bảng của PB13. Khoá đã thu hồi, quá hạn hay của khách bị tắt hết tác dụng trong vòng 60 giây; khoá gọi vào lớp dữ liệu không có trong thoả thuận bị chặn ở đúng lớp đó; kho khoá hỏng thì API đóng. Chưa áp cloud, chưa cấp khoá thật (cần lời riêng của anh).",
  "will_do": [
-  {"id": "AC-1", "p": "Một khoá hợp lệ có lớp L0–L2 gọi được cả 16 đường của API, qua cả hai cách gửi khoá; cơ sở dữ liệu chỉ giữ dấu băm và 12 ký tự đầu của khoá, không giữ khoá thật."},
-  {"id": "AC-2", "p": "Sáu khoá với sáu bộ lớp khác nhau gọi 16 đường (96 ô): đường thuộc lớp không có trong thoả thuận trả 403 «chưa mở lớp» và không chạm dữ liệu; khoá chỉ có L0 gọi danh sách tin bị chặn."},
-  {"id": "AC-3", "p": "Khoá lạ, đã thu hồi, quá hạn, của khách bị tắt, hay gửi sai cách đều nhận 401 với cùng một câu, không nói lý do; thoả thuận đã đóng hay chưa tới ngày thì khoá không có lớp nào."},
-  {"id": "AC-4", "p": "Thu hồi khoá, tắt khách hay đóng thoả thuận có hiệu lực trong vòng 60 giây — đo bằng đồng hồ thật, in số giây."},
-  {"id": "AC-5", "p": "Mất bảng khoá thì API trả 503 «chưa dựng kho khoá»; cơ sở dữ liệu không tới thì 503 «kho khoá không tới được»; không bao giờ cho qua, không lộ chữ lỗi của cơ sở dữ liệu."},
-  {"id": "AC-6", "p": "Ma trận 64 tổ hợp môi trường: chỉ máy dev/test mới được chạy không khoá; còn đặt biến khoá cũ DATA_API_KEYS hay đặt sai thì API đóng 503 và không khởi động — giữ ba lời hứa đóng-mặc-định của PB3."},
-  {"id": "AC-7", "p": "Khoá thật không lọt ra thân trả về, log hay màn hình, ngoài đúng một dòng in khi tạo khoá; khoá máy sinh 256 bit, không trùng."},
-  {"id": "AC-8", "p": "Mọi test cũ của API dữ liệu vẫn xanh, không sửa probe của hồ sơ đã ký; thông tin khoá (khách, lớp, hai hạn mức) sẵn cho PB15 và PB18 đọc; tài liệu bỏ biến cũ, hướng dẫn lệnh tạo khoá."}
+  {
+   "id": "AC-1",
+   "p": "Một khoá hợp lệ có lớp L0–L2 gọi được cả 16 đường của API, qua cả hai cách gửi khoá; cơ sở dữ liệu chỉ giữ dấu băm và 12 ký tự đầu của khoá, không giữ khoá thật."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sáu khoá với sáu bộ lớp khác nhau gọi 16 đường (96 ô): đường thuộc lớp không có trong thoả thuận trả 403 «chưa mở lớp» và không chạm dữ liệu; khoá chỉ có L0 gọi danh sách tin bị chặn."
+  },
+  {
+   "id": "AC-3",
+   "p": "Khoá lạ, đã thu hồi, quá hạn, của khách bị tắt, hay gửi sai cách đều nhận 401 với cùng một câu, không nói lý do; thoả thuận đã đóng hay chưa tới ngày thì khoá không có lớp nào."
+  },
+  {
+   "id": "AC-4",
+   "p": "Thu hồi khoá, tắt khách hay đóng thoả thuận có hiệu lực trong vòng 60 giây — đo bằng đồng hồ thật, in số giây."
+  },
+  {
+   "id": "AC-5",
+   "p": "Mất bảng khoá thì API trả 503 «chưa dựng kho khoá»; cơ sở dữ liệu không tới thì 503 «kho khoá không tới được»; không bao giờ cho qua, không lộ chữ lỗi của cơ sở dữ liệu."
+  },
+  {
+   "id": "AC-6",
+   "p": "Ma trận 64 tổ hợp môi trường: chỉ máy dev/test mới được chạy không khoá; còn đặt biến khoá cũ DATA_API_KEYS hay đặt sai thì API đóng 503 và không khởi động — giữ ba lời hứa đóng-mặc-định của PB3."
+  },
+  {
+   "id": "AC-7",
+   "p": "Khoá thật không lọt ra thân trả về, log hay màn hình, ngoài đúng một dòng in khi tạo khoá; khoá máy sinh 256 bit, không trùng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Mọi test cũ của API dữ liệu vẫn xanh, không sửa probe của hồ sơ đã ký; thông tin khoá (khách, lớp, hai hạn mức) sẵn cho PB15 và PB18 đọc; tài liệu bỏ biến cũ, hướng dẫn lệnh tạo khoá."
+  }
  ],
  "wont_do": [
-  {"id": "AC-9", "p": "Chặn trường hợp bài kiểm tự xanh khi mã bị làm sai: mười kiểu phá (bỏ kiểm thu hồi, hạn, hiệu lực thoả thuận, khách tắt; bỏ chặn lớp hay chặn sau khi đã chạy; nuốt lỗi kho khoá; đệm quá 60 giây; khôi phục so biến cũ; in khoá ra log) đều phải đỏ đúng chỗ."}
+  {
+   "id": "AC-9",
+   "p": "Chặn trường hợp bài kiểm tự xanh khi mã bị làm sai: mười kiểu phá (bỏ kiểm thu hồi, hạn, hiệu lực thoả thuận, khách tắt; bỏ chặn lớp hay chặn sau khi đã chạy; nuốt lỗi kho khoá; đệm quá 60 giây; khôi phục so biến cũ; in khoá ra log) đều phải đỏ đúng chỗ."
+  }
  ],
  "coverage_plain": [
-  {"i": 0, "p": "Không chạy quét hình thái: mọi chiều là tập đã đóng (16 đường, trạng thái khoá theo lược đồ, hai cách gửi khoá, bốn biến môi trường 64 ô)."},
-  {"i": 1, "p": "Đường × lớp: 16 × 6 — AC-1, AC-2."},
-  {"i": 2, "p": "Trạng thái khoá và thoả thuận — AC-3."},
-  {"i": 3, "p": "Thu hồi, tắt khách, đóng thoả thuận trong 60 giây — AC-4."},
-  {"i": 4, "p": "Kho khoá hỏng — AC-5."},
-  {"i": 5, "p": "Môi trường: 64 ô — AC-6."},
-  {"i": 6, "p": "Không lộ khoá — AC-7."},
-  {"i": 7, "p": "Không làm gãy gì cũ, ngữ cảnh cho PB15/PB18, tài liệu — AC-8."},
-  {"i": 8, "p": "Kiểu phá: mười một ô — AC-9."}
+  {
+   "i": 0,
+   "p": "Không chạy quét hình thái: mọi chiều là tập đã đóng (16 đường, trạng thái khoá theo lược đồ, hai cách gửi khoá, bốn biến môi trường 64 ô)."
+  },
+  {
+   "i": 1,
+   "p": "Đường × lớp: 16 × 6 — AC-1, AC-2."
+  },
+  {
+   "i": 2,
+   "p": "Trạng thái khoá và thoả thuận — AC-3."
+  },
+  {
+   "i": 3,
+   "p": "Thu hồi, tắt khách, đóng thoả thuận trong 60 giây — AC-4."
+  },
+  {
+   "i": 4,
+   "p": "Kho khoá hỏng — AC-5."
+  },
+  {
+   "i": 5,
+   "p": "Môi trường: 64 ô — AC-6."
+  },
+  {
+   "i": 6,
+   "p": "Không lộ khoá — AC-7."
+  },
+  {
+   "i": 7,
+   "p": "Không làm gãy gì cũ, ngữ cảnh cho PB15/PB18, tài liệu — AC-8."
+  },
+  {
+   "i": 8,
+   "p": "Kiểu phá: mười một ô — AC-9."
+  }
  ],
  "gap_probe_plain": [
-  {"i": 0, "p": "Bảng tổ hợp môi trường lệch giữa ba chỗ và thiếu giá trị «db» — đã thống nhất thành 64 ô ở cả ba, sửa lại dòng sổ bỏ quét."},
-  {"i": 1, "p": "Thiếu kiểu phá cho hạn khoá và hiệu lực thoả thuận, kiểu phá «khôi phục biến cũ» ghim sai — đã thêm và ghim lại."},
-  {"i": 2, "p": "Phép «không chạm dữ liệu khi 403» chưa có đối chứng bộ đếm — đã thêm, cùng kiểu phá «chặn sau khi đã chạy»."},
-  {"i": 3, "p": "Thông tin khoá cho PB15/PB18 chỉ được kiểm bằng tên ca — đã thay bằng ca chạy thật so với dòng DB."},
-  {"i": 4, "p": "Ca đổi tên bảng khoá có thể làm test khác đỏ chập chờn — đã khai chạy tuần tự và đổi lại trong finally."}
+  {
+   "i": 0,
+   "p": "Bảng tổ hợp môi trường lệch giữa ba chỗ và thiếu giá trị «db» — đã thống nhất thành 64 ô ở cả ba, sửa lại dòng sổ bỏ quét."
+  },
+  {
+   "i": 1,
+   "p": "Thiếu kiểu phá cho hạn khoá và hiệu lực thoả thuận, kiểu phá «khôi phục biến cũ» ghim sai — đã thêm và ghim lại."
+  },
+  {
+   "i": 2,
+   "p": "Phép «không chạm dữ liệu khi 403» chưa có đối chứng bộ đếm — đã thêm, cùng kiểu phá «chặn sau khi đã chạy»."
+  },
+  {
+   "i": 3,
+   "p": "Thông tin khoá cho PB15/PB18 chỉ được kiểm bằng tên ca — đã thay bằng ca chạy thật so với dòng DB."
+  },
+  {
+   "i": 4,
+   "p": "Ca đổi tên bảng khoá có thể làm test khác đỏ chập chờn — đã khai chạy tuần tự và đổi lại trong finally."
+  }
  ]
 }
