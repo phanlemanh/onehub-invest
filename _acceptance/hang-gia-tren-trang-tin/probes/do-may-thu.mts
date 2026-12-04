@@ -5,7 +5,8 @@
 // khai mà chính loader trả (getPublicOffers, toàn tập, theo loại tin) phải bằng số tin của câu đếm — hai điều cùng đúng thì hai tập
 // bằng nhau, nên tin loader hiện mà câu đếm sót cũng thành lệch.
 // Đối chứng đỏ trong cùng lệnh, đi qua CÙNG bộ so ô (S4 r1, t2/t4): kỳ vọng dựng từ cột «bỏ trần 50» phải lệch ít nhất một ô.
-// Thoát 0 chỉ khi lệch 0 mọi ô, hai tập bằng nhau và tổng cấp × chiều nằm trong ±3% số ghim ngày chép 01/12.
+// Thoát 0 chỉ khi lệch 0 mọi ô, hai tập bằng nhau và tổng cấp × chiều nằm trong ±3% số ghim theo bản chép 04/12 12:35Z (sha256 91143f51…), đếm lúc 2026-12-04T19:10:51Z.
+// Câu đếm lọc last_seen theo now() nên trên bản chép đứng yên số ghim trượt giảm theo giờ; ±3% phủ khoản này (GS phán 04/12 19:15Z).
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
@@ -28,7 +29,7 @@ await doc.connect()
 
 const THI_TRUONG = ["vn-hanoi", "vn-hcmc", "vn-da-nang", "vn-hai-phong", "vn-hung-yen"]
 const LOAI = ["sale", "rent_lt"]
-const GHIM: Record<string, number> = { "du_an|thap": 2993, "du_an|ngang": 364, "du_an|cao": 4817, "phuong|thap": 37429, "phuong|ngang": 1959, "phuong|cao": 31214 }
+const GHIM: Record<string, number> = { "du_an|thap": 2844, "du_an|ngang": 346, "du_an|cao": 4548, "phuong|thap": 37838, "phuong|ngang": 2034, "phuong|cao": 31562 }
 // Tổng của loader đo HAI lần, trước và sau câu đếm: bản chép tĩnh nên tập hiện chỉ co lại (cửa sổ 30 ngày trôi); hai lần bằng nhau
 // thì câu đếm phải bằng đúng, khác nhau thì câu đếm phải nằm giữa (đo 02/12: một tin thuê rời tập đúng trong khoảng ấy).
 const tongLoaderLuc = async () => {
@@ -115,7 +116,7 @@ for (const k of LOAI) {
 }
 for (const [x, g] of Object.entries(GHIM)) {
   const n = tong[x] ?? 0
-  if (Math.abs(n - g) > g * 0.03) loi.push(`${x}: ${n} lệch quá 3% số ghim 01/12 (${g}) — xét bản chép mới`)
+  if (Math.abs(n - g) > g * 0.03) loi.push(`${x}: ${n} lệch quá 3% số ghim 04/12 (${g}) — xét bản chép mới`)
 }
 if (tapDoiChung === 0) loi.push("đối chứng tập: bỏ cửa sổ 30 ngày không rộng thêm loại tin nào — phép so tập chưa từng đỏ")
 if (lechKhongTran === 0) loi.push("đối chứng: kỳ vọng bỏ trần 50 không lệch ô nào qua bộ so — phép so không phân biệt được trần")
