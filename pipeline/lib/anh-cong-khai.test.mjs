@@ -115,7 +115,8 @@ test("ACT-AC-4 cổng ảnh: ma trận model giả, chỉ «không cái nào» r
     catch (e) { sai.push(`${ten}: kiemCong ném «${e.message}», cần ${ky}`); continue; }
     if (d.ket_qua !== ky) sai.push(`${ten}: ${d.ket_qua}, cần ${ky}`);
     if (d.model !== "haiku" || d.run_id !== "run-act-4") sai.push(`${ten}: thiếu model/run_id`);
-    if (ky !== "loi_model" && !d.quote) sai.push(`${ten}: thiếu quote`);
+    if (!d.quote) sai.push(`${ten}: thiếu quote`);
+    if (ky === "loi_model" && d.quote !== (ten === "lỗi mạng" ? goc.CAN_CU_LOI.goi_loi : goc.CAN_CU_LOI.sai_khuon)) sai.push(`${ten}: quote lỗi «${d.quote}» sai loại`);
   }
   assert.deepEqual(sai, [], `ACT-AC-4: ${sai.join(" · ")}`);
 });
@@ -186,4 +187,29 @@ test("ACT-AC-5 đích supabase thiếu riêng từng biến: ném, nêu tên bi�
     assert.ok(loi?.includes(thieu), `ACT-AC-5: thiếu ${thieu} mà đích supabase vẫn dựng được hay không nêu tên — ${loi}`);
     for (const v of Object.values(DU)) assert.ok(!loi.includes(v), `ACT-AC-5: thông điệp in giá trị biến`);
   }
+});
+
+test("ACT-AC-7 dòng in của lệnh đo: mỗi cột đúng số theo đầu bảng", async () => {
+  const { DAU_BANG, dongIn } = await import("../scripts/do-anh-cong-khai.mjs");
+  const r = { source: "S03", kind: "sale", tin: 11, co_tep: 7, da_xet: 5, cong_khai: 3, ti_le: 3 / 11, ly_do: { giay_to: 2 } };
+  const dau = DAU_BANG.split(" | "), cot = dongIn(r).split(" | ");
+  const can = { "nguồn": "S03", kind: "sale", "tin đang chào": "11", "có ảnh đầu có tệp": "7", "đã xét": "5", "công khai": "3", "tỉ lệ": "27.3%", "loại theo lý do": '{"giay_to":2}' };
+  const sai = dau.length !== cot.length ? [`${cot.length} cột, đầu bảng ${dau.length}`] : dau.filter((t, i) => cot[i] !== can[t]).map((t) => `${t}: ${cot[dau.indexOf(t)]}`);
+  assert.deepEqual(sai, [], `ACT-AC-7: dòng in lệch đầu bảng — ${sai.join(" · ")}`);
+});
+
+test("ACT-AC-8 trang soát mẫu: mỗi tin một mục, hiện mọi ảnh đã xét bị loại và ảnh thu nhỏ đã đẩy", async () => {
+  const { trangSoat } = await import("./anh-cong-khai-mau.mjs");
+  const muc = [
+    { nhom: "cong_khai", object_key: "AbCdEfGh12345678.webp", anh: [{ local_file: "s1__a.jpg", ket_qua: "giay_to", quote: "sổ" }, { local_file: "s1__b.jpg", ket_qua: "cong_khai", quote: "phòng" }] },
+    { nhom: "lo_nguon", object_key: null, anh: ["giay_to", "qua_nho", "lo_nguon"].map((k, i) => ({ local_file: `s1__h${i}.jpg`, ket_qua: k, quote: null })) },
+  ];
+  const { html, theoNhom } = trangSoat({ hat: "h", goc: "/kho", thuMucAnh: "/dich", muc });
+  const sai = [];
+  if ((html.match(/data-muc /g) ?? []).length !== 2) sai.push("số mục khác số tin");
+  const loai = [...html.matchAll(/data-anh-loai="([^"]+)"/g)].map((m) => m[1]).join(",");
+  if (loai !== "giay_to,giay_to,qua_nho,lo_nguon") sai.push(`ảnh loại trên trang: ${loai}`);
+  if (!html.includes('data-anh-cong-khai src="file:///dich/AbCdEfGh12345678.webp"')) sai.push("thiếu ảnh thu nhỏ đã đẩy");
+  if (JSON.stringify(theoNhom) !== '{"cong_khai":1,"lo_nguon":1}') sai.push(`đếm nhóm ${JSON.stringify(theoNhom)}`);
+  assert.deepEqual(sai, [], `ACT-AC-8: ${sai.join(" · ")}`);
 });

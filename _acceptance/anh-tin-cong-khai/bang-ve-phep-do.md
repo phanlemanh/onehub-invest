@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T35, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D51, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T38, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D54, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -26,6 +26,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-2 | lượt sau: ảnh đã kết luận vẫn tính vào ba lượt; «hết ba lượt» không đếm tin công khai ở ảnh thứ ba | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D43, D45 |
 | AC-5 | lượt sau: đi qua ảnh đã kết luận, đẩy lại đúng ảnh đẩy lỗi lượt một | E5 | ACT-AC-5 lượt sau trên tin nhiều ảnh | D44 |
 | AC-2 | tin S06 được xét như S03 (Given «tin S03, S06») | E7 (DB) | ACT-AC-7 | D38 |
+| AC-2 | lệnh dựng chỉ xét, chỉ đếm (cả tin nghỉ) tin của nguồn được gọi — `--nguon S03` không chạm tin S05, S06 | E2 | ACT-AC-2 lệnh dựng chỉ xét nguồn được gọi | D52, D53 |
 | AC-2 | dòng `media_public` mang mã nguồn của chính tin (tin S06 có ảnh qua cổng → `S06`) | E7 (DB) | ACT-AC-7 | D51 |
 | AC-2 | bỏ tin nghỉ (không xét) | E2 | ACT-AC-2 chọn ảnh | D9 |
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
@@ -48,6 +49,8 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-4 | sai khuôn → `loi_model` (ma trận: rỗng, thiếu cờ, cờ là chuỗi, khoá lạ, thiếu quote, quote rỗng) | E4 | ACT-AC-4 cổng ảnh | T21, T22, T23, T24 |
 | AC-4 | sai khuôn làm phép kiểm ném (model trả `null`) cũng ra `loi_model`, không ném khỏi cổng | E4 | ACT-AC-4 cổng ảnh (ô «sai khuôn: null») | T35 |
 | AC-4 | lỗi mạng → `loi_model` (đóng khi lỗi) | E4 | ACT-AC-4 cổng ảnh | T6 |
+| AC-4 | dòng `loi_model` cũng có `quote` căn cứ (chữ cố định theo loại lỗi, không chép thông điệp lỗi) | E4 | ACT-AC-4 cổng ảnh | T36 |
+| AC-4 | dòng `loi_model` ghi vào DB giữ `model`, `run_id`, `quote` | E5 (DB) | ACT-AC-5 năm ảnh | D54 |
 | AC-4 | dòng `media_anh_kiem` có `model`, `run_id`, `quote` (gọi mới và dùng lại theo nội dung) | E5 (DB) | ACT-AC-5 năm ảnh | D26, D41 |
 | AC-4 | thân gửi chỉ ảnh thu nhỏ + câu cố định (phía pipeline) | E4 | ACT-AC-4 thân gửi | T7 |
 | AC-4 | thân của lượt dựng không chứa chữ bài, khoá tin, URL đã cấy | E2 (DB) | ACT-AC-2 chọn ảnh | D10 |
@@ -81,9 +84,11 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-7 | bộ quét host: đối chứng dương 3/3 host, 2/2 nhãn | E7 | ACT-AC-7 | D18 |
 | AC-7 | `media_public` mang host nguồn = 0, quét mọi cột chuỗi (`object_key`, `media_key`, `resource_record_key`) | E7 | ACT-AC-7 | D19, D50 |
 | AC-7 | lệnh đo không in host | E7 | ACT-AC-7 | D29 |
+| AC-7 | dòng in của lệnh đo: mỗi cột đúng số theo đầu bảng | E4 (lệnh `act_thuan`) | ACT-AC-7 dòng in của lệnh đo | T37 |
 | AC-7 | dòng cấy host bị CHECK chặn | E7 | ACT-AC-7 | D1 (cùng CHECK) |
 | AC-8 | lượt mẫu 200 tin S03, tỉ lệ, lý do, cỡ, số `giay_to`/`lo_nguon` | E8 | `act_mau` trên bản chép máy thu | không cấy: lượt thật gọi Haiku, chỉ chạy dưới khoá s4 |
 | AC-8 | trang soát mẫu 200 mục, số nhóm khớp số in, nhóm `cong_khai` khớp câu đếm `media_public` và số lệnh dựng; DB chung không đổi (băm `media`, `media_anh_kiem`, số `ai_calls` của việc) | E8 | `act_mau` | phần mã dùng chung đã cấy ở D21 (phạm vi mẫu); lời gọi model ghi `ai_calls` vào DB bản chép đo bằng băm trước/sau của E8 |
+| AC-8 | trang soát mỗi tin một mục, hiện mọi ảnh đã xét bị loại (đếm được ảnh loại oan) và ảnh thu nhỏ đã đẩy | E4 (lệnh `act_thuan`); E8 | ACT-AC-8 trang soát mẫu | T38 |
 | AC-8 | người soát ghi `evidence/soat-mau.md` | E8b | người | không cấy (chấm người) |
 | AC-9 | nhãn sáu mã, `media_public` khai lên cloud, Hỏi-1..4 chờ lời | E9, E9b | người; `vocab_check` | không cấy (chấm người) |
 

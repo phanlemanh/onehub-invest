@@ -232,6 +232,9 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     o("dòng kiểm có model, run_id, quote", (await kiem("act-gt"))?.model === "haiku" && (await kiem("act-gt"))?.quote === "sổ" && Boolean((await kiem("act-gt"))?.run_id));
     // Mốc run_id của ba kết luận sau lượt một: lượt hai không đọc lại ảnh (kể cả qua_nho — không gọi model) thì run_id đứng yên.
     const runMot = Object.fromEntries(await Promise.all(["act-gt", "act-ln", "act-nho"].map(async (id) => [id, (await kiem(id))?.run_id])));
+    // Dòng loi_model (model ném) cũng có model, run_id và quote căn cứ.
+    const lm = await kiem("act-lm");
+    o(`dòng loi_model có model, run_id, quote — ${JSON.stringify(lm)}`, lm?.ket_qua === "loi_model" && lm.model === "haiku" && Boolean(lm.run_id) && Boolean(lm.quote));
     // lượt hai: đích lành, model lành cho ảnh lỗi tạm (đổi model giả: mọi ảnh «lỗi» nay trả công khai)
     const goi2 = [];
     const l2 = await chay(lanh, async (t) => { goi2.push(t); return { giay_to: false, lo_nguon: false, quote: "ok" }; });
@@ -338,6 +341,28 @@ test("ACT-AC-5 lượt sau trên tin nhiều ảnh: kết luận cũ vẫn tính
     o("lượt hai: act-w đi qua ảnh 0 giay_to đã kết luận, đẩy lại đúng ảnh 1", (await pubCua("act-w")).map((r) => r.media_order).join() === "1");
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)} · lượt hai ${JSON.stringify(l2)}`);
+  });
+});
+
+test("ACT-AC-2 lệnh dựng chỉ xét nguồn được gọi: tin nguồn khác (sống hay nghỉ) không xét, không đếm", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn, goi } = modelGia();
+    const { dich } = dichTam();
+    await tin("act-n3"); await anh("act-n3", 0, await tepAnh("ok"));
+    await tin("act-n5", { nguon: "S05" }); await anh("act-n5", 0, await tepAnh("ok", { ten: "n5.jpg", xanh: 31 }));
+    await tin("act-n6", { nguon: "S06" }); await anh("act-n6", 0, await tepAnh("ok", { ten: "n6.jpg", xanh: 32 }));
+    await tin("act-n3n", { nghi: true }); await anh("act-n3n", 0, await tepAnh("ok", { ten: "n3n.jpg", xanh: 33 }));
+    await tin("act-n6n", { nguon: "S06", nghi: true }); await anh("act-n6n", 0, await tepAnh("ok", { ten: "n6n.jpg", xanh: 34 }));
+    const ids = ["act-n3", "act-n5", "act-n6", "act-n3n", "act-n6n"];
+    const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-rn", offerIds: ids });
+    const cham = (await c.query(`SELECT DISTINCT m.resource_record_key AS id FROM media_anh_kiem k JOIN media m USING (media_key) WHERE m.resource_record_key = ANY($1)
+      UNION SELECT resource_record_key FROM media_public WHERE resource_record_key = ANY($1) ORDER BY 1`, [ids])).rows.map((r) => r.id);
+    const sai = [];
+    if (cham.join(",") !== "act-n3") sai.push(`tin được xét hay công khai: ${cham.join(",")}, cần act-n3`);
+    if (dem.tin !== 1 || goi.length !== 1) sai.push(`đếm tin ${dem.tin}, gọi model ${goi.length}, cần 1 và 1`);
+    if (dem.tin_nghi !== 1) sai.push(`tin nghỉ đếm ${dem.tin_nghi}, cần 1 (chỉ tin nghỉ S03)`);
+    assert.deepEqual(sai, [], `ACT-AC-2 lọc nguồn: ${sai.join(" · ")}`);
   });
 });
 

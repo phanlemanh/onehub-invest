@@ -24,6 +24,12 @@ const KHUON = /^[A-Za-z0-9_-]{8,128}\.webp$/;
  */
 export const NHAN_MIN = 5;
 
+/** Đầu bảng và một dòng in của lệnh đo (AC-7) — tách ra để test thuần soát cột in khớp đầu bảng. */
+export const DAU_BANG = "nguồn | kind | tin đang chào | có ảnh đầu có tệp | đã xét | công khai | tỉ lệ | loại theo lý do";
+export function dongIn(r) {
+  return `${r.source} | ${r.kind} | ${r.tin} | ${r.co_tep ?? "—"} | ${r.da_xet} | ${r.cong_khai} | ${(100 * r.ti_le).toFixed(1)}% | ${JSON.stringify(r.ly_do)}`;
+}
+
 /** Host của các URL (chữ thường), bỏ «www.». */
 export function tapHost(urls) {
   const ra = new Set();
@@ -98,8 +104,8 @@ async function main() {
     const offerIds = banChep ? JSON.parse(readFileSync(TEP_MAU_IDS, "utf8")) : null;
     const d = await doAnh(c, { goc, thuMuc: lay("thu-muc") ?? (banChep ? join(THU_MUC_MAU, "anh") : null), offerIds });
     if (offerIds) console.log(`phạm vi: ${offerIds.length} tin mẫu của lượt dựng (mau-ids.json) — tỉ lệ dưới đây là tỉ lệ của mẫu`);
-    console.log("nguồn | kind | tin đang chào | có ảnh đầu có tệp | đã xét | công khai | tỉ lệ | loại theo lý do");
-    for (const r of d.bang) console.log(`${r.source} | ${r.kind} | ${r.tin} | ${r.co_tep ?? "—"} | ${r.da_xet} | ${r.cong_khai} | ${(100 * r.ti_le).toFixed(1)}% | ${JSON.stringify(r.ly_do)}`);
+    console.log(DAU_BANG);
+    for (const r of d.bang) console.log(dongIn(r));
     console.log(`media_public: ${d.dong_public} dòng, object_key đúng khuôn ${d.dung_khuon}, chuỗi mang host nguồn ${d.co_host}`);
     console.log(`cỡ trung bình ảnh thu nhỏ: ${d.co_trung_binh_kb === null ? "—" : `${d.co_trung_binh_kb.toFixed(1)} KB`}`);
     if (d.co_host > 0 || d.dung_khuon !== d.dong_public) process.exitCode = 1;

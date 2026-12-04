@@ -87,6 +87,9 @@ export async function thuNho(buf) {
 /** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi không rỗng (căn cứ của kết luận — luật 7); mọi khoá lạ, thiếu
  * khoá hay kiểu khác → sai khuôn. `null` làm `Object.keys` ném — `kiemCong` gọi hàm này trong `try`, nên ném cũng là sai
  * khuôn; mảng rơi ở phép khoá (khoá "0") hay phép cờ (mảng rỗng). */
+/** Căn cứ ghi vào `quote` của dòng `loi_model`. */
+export const CAN_CU_LOI = Object.freeze({ sai_khuon: "model trả sai khuôn", goi_loi: "lỗi gọi model" });
+
 function dungKhuon(t) {
   return typeof t === "object"
     && Object.keys(t).every((k) => [KET_QUA.giay_to, KET_QUA.lo_nguon, "quote"].includes(k))
@@ -102,15 +105,19 @@ function dungKhuon(t) {
  */
 export async function kiemCong(webp, { goiModel, model, runId }) {
   if (!MODEL_DUOC_PHEP.includes(model)) throw new Error(`cổng ảnh: model «${model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
-  const dong = (ket_qua, tra = null) => ({ ket_qua, lo_nguon: tra ? tra.lo_nguon : null, quote: tra?.quote ? String(tra.quote).slice(0, 200) : null, model, run_id: runId });
+  // Dòng lỗi cũng mang quote làm căn cứ (AC-4 «mỗi dòng có quote», luật 7): chữ cố định nêu loại lỗi, không chép thông điệp lỗi
+  // (thông điệp gateway có thể mang địa chỉ).
+  const dong = (ket_qua, tra = null, canCu = null) => ({ ket_qua, lo_nguon: tra ? tra.lo_nguon : null, quote: tra?.quote ? String(tra.quote).slice(0, 200) : canCu, model, run_id: runId });
   let tra;
   try {
     tra = await goiModel({ model, cau_hoi: CAU_HOI_CONG, anh_webp_base64: webp.toString("base64") });
-    // Phép kiểm khuôn nằm trong try: bất kỳ giá trị lạ nào làm nó ném (null, đối tượng có getter ném) cũng thành loi_model.
-    if (!dungKhuon(tra)) return dong(KET_QUA.loi_model);
   } catch {
-    return dong(KET_QUA.loi_model);
+    return dong(KET_QUA.loi_model, null, CAN_CU_LOI.goi_loi);
   }
+  // Phép kiểm khuôn bọc try riêng: giá trị lạ làm nó ném (null, đối tượng có getter ném) cũng là sai khuôn, không ném khỏi cổng.
+  let khuon;
+  try { khuon = dungKhuon(tra); } catch { khuon = false; }
+  if (!khuon) return dong(KET_QUA.loi_model, null, CAN_CU_LOI.sai_khuon);
   if (tra.giay_to) return dong(KET_QUA.giay_to, tra);
   if (tra.lo_nguon) return dong(KET_QUA.lo_nguon, tra);
   return dong(KET_QUA.cong_khai, tra);

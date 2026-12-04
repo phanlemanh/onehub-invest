@@ -20,6 +20,31 @@ export const TEP_MAU_IDS = join(THU_MUC_MAU, "mau-ids.json");
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /**
+ * Trang soát mẫu: mỗi tin MỘT mục (`data-muc`, nhóm theo kết quả của tin); trong mục hiện ảnh thu nhỏ đã đẩy khi tin công khai, và
+ * MỌI ảnh đã xét bị loại của tin đó (`data-anh-loai`, kèm kết quả và quote) — người soát đếm được ảnh bị loại oan, kể cả ảnh loại
+ * trước ảnh được công khai hay cả ba ảnh của tin «hết ba lượt».
+ * @param {{ hat: string, goc: string, thuMucAnh: string, muc: Array<{ nhom: string, object_key: string|null, anh: Array<{ local_file: string, ket_qua: string, quote: string|null }> }> }} o
+ */
+export function trangSoat({ hat, goc, thuMucAnh, muc }) {
+  const theoNhom = {};
+  for (const m of muc) theoNhom[m.nhom] = (theoNhom[m.nhom] ?? 0) + 1;
+  const html = [`<!doctype html><meta charset="utf-8"><title>Soát mẫu ảnh công khai</title><h1>Soát mẫu ${muc.length} tin S03 (hạt ${escHtml(hat)})</h1>`];
+  for (const [nhom, n] of Object.entries(theoNhom)) {
+    html.push(`<h2>${escHtml(nhom)} (${n})</h2>`);
+    for (const m of muc.filter((x) => x.nhom === nhom)) {
+      const phan = [];
+      if (m.object_key) phan.push(`<img data-anh-cong-khai src="${escHtml(`file://${join(thuMucAnh, m.object_key)}`)}" width="240">`);
+      for (const a of (m.anh ?? []).filter((x) => x.ket_qua !== "cong_khai")) {
+        const src = a.local_file ? `file://${join(goc, a.local_file.split("__")[0], a.local_file)}` : "";
+        phan.push(`<span data-anh-loai="${escHtml(a.ket_qua)}">${src ? `<img src="${escHtml(src)}" width="160">` : ""}${escHtml(a.ket_qua)}: ${escHtml(a.quote ?? "")}</span>`);
+      }
+      html.push(`<figure data-muc data-nhom="${escHtml(nhom)}">${phan.join("")}</figure>`);
+    }
+  }
+  return { html: html.join("\n"), theoNhom };
+}
+
+/**
  * Dấu «DB chung không đổi»: băm bảng media (và media_anh_kiem nếu có) + số dòng ai_calls của việc cổng ảnh (`cong-anh-cong-khai`) —
  * lượt mẫu ghi ai_calls vào DB của lượt, nên số này ở DB chung phải đứng yên. Việc khác ghi ai_calls song song không làm lệch dấu.
  */
@@ -58,28 +83,19 @@ export async function chayMau(o) {
     await c.query("BEGIN");
     const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids });
     await c.query("COMMIT");
-    // Mỗi tin một mục: nhóm = ảnh công khai, hay kết quả ảnh cuối đã xét, hay «không xét» (không tệp, ngoài gốc).
+    // Mỗi tin một mục: nhóm = ảnh công khai, hay kết quả ảnh cuối đã xét, hay «không xét» (không tệp, ngoài gốc); kèm mọi ảnh đã xét.
     const { rows: muc } = await c.query(`
-      SELECT o.offer_id,
+      SELECT o.offer_id, p.object_key,
              CASE WHEN p.media_key IS NOT NULL THEN 'cong_khai'
                   ELSE coalesce((SELECT k.ket_qua FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id
                                   ORDER BY m.media_order DESC LIMIT 1), 'khong_xet') END AS nhom,
-             (SELECT m.local_file FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id ORDER BY m.media_order DESC LIMIT 1) AS tep,
-             (SELECT k.quote FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id ORDER BY m.media_order DESC LIMIT 1) AS quote
+             (SELECT coalesce(json_agg(json_build_object('local_file', m.local_file, 'ket_qua', k.ket_qua, 'quote', k.quote) ORDER BY m.media_order), '[]')
+                FROM media m JOIN media_anh_kiem k USING (media_key) WHERE m.resource_record_key = o.offer_id) AS anh
         FROM sale_offers o LEFT JOIN media_public p ON p.resource_record_key = o.offer_id
-       WHERE o.offer_id = ANY($1) ORDER BY 2, 1`, [ids]);
-    const theoNhom = {};
-    for (const m of muc) theoNhom[m.nhom] = (theoNhom[m.nhom] ?? 0) + 1;
-    const html = [`<!doctype html><meta charset="utf-8"><title>Soát mẫu ảnh công khai</title><h1>Soát mẫu ${muc.length} tin S03 (hạt ${escHtml(o.hat)})</h1>`];
-    for (const [nhom, n] of Object.entries(theoNhom)) {
-      html.push(`<h2>${escHtml(nhom)} (${n})</h2>`);
-      for (const m of muc.filter((x) => x.nhom === nhom)) {
-        const src = m.tep ? `file://${join(o.goc, m.tep.split("__")[0], m.tep)}` : "";
-        html.push(`<figure data-muc data-nhom="${escHtml(nhom)}">${src ? `<img src="${escHtml(src)}" width="240">` : ""}<figcaption>${escHtml(m.quote ?? "")}</figcaption></figure>`);
-      }
-    }
+       WHERE o.offer_id = ANY($1) ORDER BY 3, 1`, [ids]);
+    const { html, theoNhom } = trangSoat({ hat: o.hat, goc: o.goc, thuMucAnh: join(THU_MUC_MAU, "anh"), muc });
     const trang = join(THU_MUC_MAU, `soat-mau-${o.hat}.html`);
-    writeFileSync(trang, html.join("\n"));
+    writeFileSync(trang, html);
     // Tự đếm mục trên trang vừa sinh (đọc lại tệp), so với số in.
     const doc = readFileSync(trang, "utf8");
     const demTrang = {};
