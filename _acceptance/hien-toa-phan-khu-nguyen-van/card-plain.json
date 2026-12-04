@@ -1,0 +1,91 @@
+{
+ "feature_plain": "Trang tin căn hộ S03 hiện tên toà, phân khu đúng như bài viết, dưới nhãn «theo tin đăng», khi tin chưa đối chiếu với Danh bạ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ lấy tên toà, phân khu mà model trích được từ chính chữ bài, có câu trích thật và tên nằm trong câu trích; mọi ca khác để trống."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ gộp các bài của cùng một tin thành một tên; các bài nói hai toà khác nhau thì không hiện toà nào."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ không đụng tới việc gắn tin vào Danh bạ, so giá theo toà hay cột toà hiện có; tin đã gắn Danh bạ không mang tên theo tin đăng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ đưa hai tên lên cloud qua đồng bộ, che tên nguồn trước khi rời máy; thêm cột trên cloud chỉ chạy sau lời anh."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ hiện tối đa một dòng toà và một dòng phân khu mỗi tin; toà người đăng đã ghi sẵn (VT0) vẫn được ưu tiên."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ hiện tên toà, phân khu của Danh bạ cho tin đã gắn, không kèm nhãn theo tin đăng — khi cloud đã có bảng gắn của VT1."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ trang chạy bình thường như hôm nay khi cloud chưa có cột mới."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ thêm nhãn «Phân khu · theo tin đăng» vào từ điển chung; trang không lộ tên nguồn."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đếm trên dữ liệu máy thu số tin hiện toà hoặc phân khu trước và sau, báo rơi vào dải sống, làm thêm hay dừng."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chụp màn Trang tin ở năm trường hợp, cả điện thoại tối."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG đổi cách gắn tin vào Danh bạ, không gắn thêm tin (việc của PL20, mốc MS3)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG làm nhãn «theo danh bạ» kèm địa chỉ toà (việc của VT2)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG làm cho tin S05, S06 và không đổi thẻ ở trang danh sách."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG tự thêm cột hay ghi lên cloud — chỉ theo hồ sơ áp sau lời anh."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã phủ: tin đã gắn, xung đột, chưa gắn × có hay không toà VT0 × đọc bài ra một toà, hai toà, trượt điều kiện × phân khu × cloud có hay chưa có cột và bảng VT1 — mỗi ô có tiêu chí, số tin từng ô đếm trên bản chép máy thu."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Khi cloud chưa có bảng gắn của VT1, tin đã gắn vẫn giữ dòng «theo tin đăng» của VT0 — chạm ngưỡng chết «0 tin đã gắn mang nhãn». Đã thêm phép đếm trên máy thu và đưa điều này vào câu Hỏi-2."
+  },
+  {
+   "i": 1,
+   "p": "Ngưỡng sống 1.000 và chết 500 chưa có phép đếm so. Đã cho phép đo máy thu tách phần đọc bài, phần tên Danh bạ và báo dải."
+  },
+  {
+   "i": 2,
+   "p": "Dữ liệu thử tự viết theo dạng bên đọc. Đã đổi sang dựng bằng hàm ghi thật, và thêm kiểm mẫu 40 giá trị thật bằng câu đếm độc lập."
+  },
+  {
+   "i": 3,
+   "p": "44 tin xung đột chưa có kết quả mong đợi. Đã ghi: xét như tin chưa gắn."
+  },
+  {
+   "i": 4,
+   "p": "Trạng thái tên Danh bạ chưa được chụp màn. Đã thêm bước chụp."
+  }
+ ]
+}

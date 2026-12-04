@@ -16,6 +16,7 @@ import { dungNguoi, RULE_TRUC_TIEP, TIN_VAO_DANH_BA } from "../lib/danh-ba-nguoi
 import { khoaNgoaiDanhSach, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
 import { nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070 } from "../tests/truoc-070.mjs";
 import { CAU_VIEW_SONG, sqlNapLai } from "../lib/nap-view-song.mjs";
 
 const DB_URL =
@@ -189,7 +190,10 @@ const MIG = ["044_nap_lai_khong_xoa", "045_phat_bieu_va_phan_xu", "059_thoi_gian
 const tepMig = (ten) => readFileSync(join(GOC, "db/migrations", `${ten}.sql`), "utf8");
 
 /** View như trước 070: bảng bản ghi không có cột nhãn, nên SELECT * không mang nó. */
-const viewCu = async (c, sc) => c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+const viewCu = async (c, sc) => {
+  await boCotSau070(c, sc); // cột thêm sau 070 (159) không có trong lược đồ «như trước 070»
+  return c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+};
 const coCot = async (c) => (await c.query(
   `SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = to_regclass('sale_offers') AND attname = 'seller_phone_inferred' AND NOT attisdropped`)).rows[0].n === 1;
 

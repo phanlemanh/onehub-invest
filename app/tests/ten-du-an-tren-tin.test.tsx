@@ -188,7 +188,7 @@ test("VT0-AC-1 mã nguồn giao diện Invest không còn chuỗi nhãn «Block�
 
 test("VT0-AC-1 đột biến: offerFacts giữ nhãn «Block» thì ca đỏ, nêu mã tin", async () => {
   await nap(TAP_AC1)
-  const { mod } = await napBanSao<typeof body>("components/listing/offer-body.tsx", (s) => s.replace("[OFFER_BLOCK_LABEL, o.block]", '["Block", o.block]'))
+  const { mod } = await napBanSao<typeof body>("components/listing/offer-body.tsx", (s) => s.replace("[OFFER_BLOCK_LABEL, o.block ?? o.blockPost ?? null]", '["Block", o.block ?? o.blockPost ?? null]'))
   const ts = thongSo(await trangTin("offer_toa_s205", mod))
   const toa = ts.filter(([k]) => k === OFFER_BLOCK_LABEL)
   assert.equal(toa.length, 0, "bản đột biến vẫn có dòng toà mới — thước không thấy đột biến")
