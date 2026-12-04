@@ -18,7 +18,7 @@ import {
   queryFromOfferFilters,
   toggleDealQuery,
 } from "../src/components/listing/offer-filter-query"
-import { parseOfferFilters } from "../src/lib/offers-filters"
+import { dealProjectEmptyTitle, OFFER_PROJECT_ALL, OFFER_PROJECT_FALLBACK, parseOfferFilters } from "../src/lib/offers-filters"
 import { KIND, PROPERTY_TYPE } from "../src/lib/vocab.generated"
 
 const parse = (qs: string) => parseOfferFilters(new URLSearchParams(qs))
@@ -49,9 +49,7 @@ test("CG14-AC-4 chế độ thường vẫn đọc project (để bật lại gi
   assert.deepEqual(parse("kind=sale&project=12,7").projects, ["12", "7"])
   assert.deepEqual(parse(`kind=${KIND.rent_lt}&project=3`).projects, ["3"])
   // Mọi trường khác của bộ lọc y hệt trang không có project.
-  const { projects: _a, ...co } = parse("kind=sale&ward=w1&sort=price-asc&project=12")
-  const { projects: _b, ...khong } = parse("kind=sale&ward=w1&sort=price-asc")
-  assert.deepEqual(co, khong)
+  assert.deepEqual({ ...parse("kind=sale&ward=w1&sort=price-asc&project=12"), projects: [] }, parse("kind=sale&ward=w1&sort=price-asc"))
 })
 
 // ── T1: cây chip ↔ URL ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -223,10 +221,10 @@ const ve = (el: unknown, qs = "") => renderToString(createElement(AppRouterConte
   createElement(PathnameContext.Provider, { value: `/vn/${TT}/listings/sale` },
     createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el as never))))
 /** HTML dựng thật của vùng tin rao (chế độ theo query). */
-async function trang(qs: string) {
+async function trang(qs: string, tt = TT) {
   const el = await region.OffersRegion({
-    marketId: TT, marketName: "Thành phố Y", marketPath: `/vn/${TT}`, kind: qs.includes("kind=rent_lt") ? KIND.rent_lt : KIND.sale,
-    filters: parseOfferFilters(new URLSearchParams(qs)),
+    marketId: tt, marketName: tt === TT ? "Thành phố Y" : "Thành phố Z", marketPath: `/vn/${tt}`,
+    kind: qs.includes("kind=rent_lt") ? KIND.rent_lt : KIND.sale, filters: parseOfferFilters(new URLSearchParams(qs)),
   })
   return ve(el, qs)
 }
@@ -381,4 +379,59 @@ test("CG14-AC-2 đột biến: câu đếm công tắc không mang điều kiệ
 test("CG14-AC-4 đột biến: áp điều kiện dự án ở chế độ thường thì trang thường hỏng", async () => {
   const lib = await libBanSao((s) => s.replace("if (deal && f.projects.length) add(", "if (f.projects.length) add("))
   await assert.rejects(danhSach("kind=sale&project=A", lib), /missing FROM-clause entry for table "h"/)
+})
+
+// ── T4: vùng tin rao dựng thật ───────────────────────────────────────────────────────────────────────────────────────────
+
+test("CG14-AC-5 tiêu đề trống: một dự án ghi tên, nhiều dự án «các dự án đã chọn», không tên «dự án đã chọn»", () => {
+  assert.equal(dealProjectEmptyTitle(["1"], { "1": "Dự án An" }), "Chưa có căn giá tốt ở Dự án An")
+  assert.equal(dealProjectEmptyTitle(["1", "2"], { "1": "Dự án An" }), "Chưa có căn giá tốt ở các dự án đã chọn")
+  assert.equal(dealProjectEmptyTitle(["1"], {}), `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`)
+  assert.equal(dealProjectEmptyTitle(["1"], { "1": "  " }), `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`)
+})
+
+/** Chip «Dự án» của thanh lọc: nhãn trường đứng thành một nút chữ riêng. */
+const coChipDuAn = (html: string) => />Dự án</.test(html)
+
+test("CG14-AC-1 chế độ giá tốt có chip «Dự án» mang tên dự án; chế độ thường không có trường «Dự án»", async () => {
+  const co = await trang(qsDuAn("kind=sale&deal=1&project=A"))
+  assert.ok(coChipDuAn(co), "thiếu chip Dự án")
+  assert.ok(co.includes(TEN.A))
+  assert.deepEqual(maThe(co), ma("a1", "a5", "a2", "a4", "y1", "xa", "a3"))
+  assert.ok(co.includes("Chỉ căn giá tốt (<!-- -->7<!-- -->)") || co.includes("Chỉ căn giá tốt (7)"), "số công tắc theo dự án")
+  assert.ok(!coChipDuAn(await trang(qsDuAn("kind=sale&project=A"))), "chế độ thường không được có chip Dự án")
+})
+
+test("CG14-AC-5 dự án rỗng sau lọc: tên dự án, nhiều dự án, mã lạ, nút không tên; nút «Xem mọi dự án»", async () => {
+  const ca: [string, string][] = [
+    ["kind=sale&deal=1&project=C", `Chưa có căn giá tốt ở ${TEN.C}`],
+    ["kind=sale&deal=1&project=A&price_min=9000000000", `Chưa có căn giá tốt ở ${TEN.A}`],
+    ["kind=sale&deal=1&project=A,B&price_min=9000000000", "Chưa có căn giá tốt ở các dự án đã chọn"],
+    ["kind=sale&deal=1&project=999999999", `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`],
+    ["kind=sale&deal=1&project=Z", `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`],
+    ["kind=sale&deal=1&project=D", `Chưa có căn giá tốt ở ${TEN.D}`],
+  ]
+  for (const [qs, tieuDe] of ca) {
+    const html = await trang(qsDuAn(qs))
+    assert.ok(html.includes(tieuDe), `${qs}: thiếu «${tieuDe}»`)
+    assert.ok(html.includes(OFFER_PROJECT_ALL), `${qs}: thiếu nút ${OFFER_PROJECT_ALL}`)
+    assert.ok(!/undefined|ở\s*<\/.test(html), `${qs}: chữ trống hỏng`)
+    assert.deepEqual(maThe(html), [], qs)
+  }
+})
+
+test("CG14-AC-5 thị trường không có căn giá tốt: giữ trống CG7, không có «Dự án»", async () => {
+  const html = await trang(qsDuAn("kind=rent_lt&deal=1&project=A"), TT2)
+  assert.ok(html.includes("Chưa có căn giá tốt ở Thành phố Z"), "thiếu trống CG7")
+  assert.ok(!html.includes(OFFER_PROJECT_ALL))
+  assert.ok(!coChipDuAn(html))
+})
+
+test("CG14-AC-7 HTML chế độ giá tốt có lọc dự án không lộ số, khoá người bán, mã nguồn, run_id", async () => {
+  for (const qs of ["kind=sale&deal=1&project=A,B", "kind=sale&deal=1&project=C", "kind=sale&project=A"]) {
+    const html = await trang(qsDuAn(qs))
+    for (const cam of [SDT, "seller_phone_hash", "seller_ref", "S06", "cg14-thu", "run_id", "thước"]) {
+      assert.ok(!html.includes(cam), `${qs}: lộ «${cam}»`)
+    }
+  }
 })
