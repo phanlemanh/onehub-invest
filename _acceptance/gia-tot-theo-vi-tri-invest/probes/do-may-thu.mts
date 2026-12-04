@@ -18,6 +18,7 @@ const chiDoc = (u: string) => {
 }
 process.env.DATABASE_URL = chiDoc(COSO)
 const offers = await import(join(GOC, "app/src/lib/offers-public.ts"))
+const { dealReason } = await import(join(GOC, "app/src/components/listing/offer-deal.tsx"))
 const { pool } = await import(join(GOC, "app/src/lib/db.ts"))
 const doc = new pg.Client({ connectionString: chiDoc(COSO) })
 await doc.connect()
@@ -44,6 +45,41 @@ for (const m of THI_TRUONG) {
     }
     loader.set(`${m}|${k}`, o)
   }
+}
+
+/**
+ * Vế độ tin cậy (AC-9, hợp đồng: «mức độ tin cậy trên dòng loader khớp n của dòng hạng ở mọi tin»): mỗi ô × dự án, lật hết các trang
+ * danh sách chế độ giá tốt có lọc dự án; mỗi dòng, n đọc ĐỘC LẬP từ offer_price_rank (cấp dự án) → mức theo ngưỡng viết tay ở đây
+ * (≥ 50 cao, 20–49 trung bình, 10–19 thấp; không gọi hằng của app) → dòng lý do loader dựng phải kết thúc bằng vế đó.
+ */
+const mucTay = (n: number, buoc = 0) => (n >= 50 + buoc ? "cao" : n >= 20 + buoc ? "trung bình" : n >= 10 + buoc ? "thấp" : null)
+const TRANG = 50 // OFFERS_MAX_LIMIT: limit lớn hơn bị kẹp về 50
+type DongTinCay = { o: string; id: string; nLoader: number | null; nHang: number | undefined; ly: string }
+const dongTC: DongTinCay[] = []
+for (const [o, lo] of loader) {
+  const [m, k] = o.split("|")
+  for (const nut of lo.keys()) {
+    for (let trang = 1; ; trang++) {
+      const f = offers.parseOfferFilters(new URLSearchParams(`kind=${k}&deal=1&project=${nut}&limit=${TRANG}&offset=${(trang - 1) * TRANG}`))
+      const { rows } = await offers.getPublicOffers(m, f, true)
+      if (!rows.length) break
+      const nHang = new Map((await doc.query(`SELECT offer_id, n FROM offer_price_rank WHERE cap = 'du_an' AND offer_id = ANY($1)`,
+        [rows.map((r: { offerId: string }) => r.offerId)])).rows.map((r) => [r.offer_id, Number(r.n)]))
+      for (const r of rows) dongTC.push({ o: `${o}|${nut}`, id: r.offerId, nLoader: r.deal?.n ?? null, nHang: nHang.get(r.offerId), ly: r.deal ? dealReason(r.deal) : "" })
+      if (rows.length < TRANG) break
+    }
+  }
+}
+/** Phép so vế độ tin cậy, dùng chung cho đo thật và đối chứng (buoc = dời mọi ngưỡng). */
+function soTinCay(buoc = 0): string[] {
+  const loi: string[] = []
+  for (const d of dongTC) {
+    const muc = d.nHang === undefined ? null : mucTay(d.nHang, buoc)
+    if (d.nLoader === null) loi.push(`${d.o}|${d.id}: dòng không có khối giá tốt`)
+    else if (d.nLoader !== d.nHang) loi.push(`${d.o}|${d.id}: n loader ${d.nLoader} ≠ n dòng hạng ${d.nHang}`)
+    else if (!muc || !d.ly.endsWith(` · độ tin cậy ${muc}`)) loi.push(`${d.o}|${d.id}: n ${d.nHang} mà dòng lý do «${d.ly}»`)
+  }
+  return loi
 }
 
 /** Bộ so dùng chung cho phép đo và đối chứng: lệch hai chiều theo nút, n, số dòng sau gom. */
@@ -83,6 +119,18 @@ for (const [o, lo] of loader) {
 }
 console.log(`TỔNG lựa chọn ${tongDuAn} · nút riêng ${nutRieng.size} · lâu nhất mỗi lần đếm công tắc ${Math.round(msMax)} ms`)
 if (tongDuAn === 0) loi.push("không có dự án nào — phép đo rỗng")
+const demMuc = new Map<string, number>()
+for (const d of dongTC) { const k = String(d.nHang === undefined ? null : mucTay(d.nHang)); demMuc.set(k, (demMuc.get(k) ?? 0) + 1) }
+console.log(`độ tin cậy: ${dongTC.length} dòng danh sách đã soát · theo mức ${[...demMuc].map(([k, v]) => `${k} ${v}`).join(" · ")}`)
+const tongDong = [...loader.values()].reduce((s, lo) => s + [...lo.values()].reduce((t, x) => t + x.dong, 0), 0)
+if (dongTC.length !== tongDong) loi.push(`độ tin cậy: soát ${dongTC.length} dòng ≠ tổng số dòng theo dự án ${tongDong}`)
+loi.push(...soTinCay())
+// Đối chứng đỏ của vế độ tin cậy, qua cùng phép so: dời mọi ngưỡng lên 1 thì mọi dòng n ∈ {10, 20, 50} phải lệch.
+const bien = dongTC.filter((d) => d.nHang === 10 || d.nHang === 20 || d.nHang === 50).length
+const lechDoi = soTinCay(1).length
+if (bien === 0) console.log("đối chứng độ tin cậy: dữ liệu không có dòng biên n ∈ {10, 20, 50} — không dựng được đối chứng")
+else if (lechDoi === bien) console.log(`đối chứng độ tin cậy đỏ: dời ngưỡng +1 → ${lechDoi} lệch = ${bien} dòng biên (đúng kỳ vọng)`)
+else loi.push(`đối chứng độ tin cậy: dời ngưỡng +1 ra ${lechDoi} lệch, mong ${bien} dòng biên`)
 
 // Đối chứng đỏ: xoá tên một nút có thật trong bản asset_nodes của câu đếm; bộ so phải nêu đúng ô có nút ấy.
 const mau = dem[0]

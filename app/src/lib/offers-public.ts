@@ -71,7 +71,7 @@ const DEAL_JOIN = `offer_price_rank h ON h.offer_id = o.offer_id AND h.cap = 'du
   AND h.duoi_trung_vi_pct <= ${OFFER_DEAL_MAX_PCT}`;
 const DEAL_NAME_JOIN = "LEFT JOIN asset_nodes pn ON pn.id::text = h.nut";
 const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_minh AS deal_suspect, h.trung_vi AS deal_median,
-              h.thuoc AS deal_metric, pn.name AS deal_project`;
+              h.thuoc AS deal_metric, NULLIF(btrim(pn.name), '') AS deal_project`;
 /**
  * Tên dự án cho mọi tin có dòng hạng cấp dự án, mọi nhãn (AC-11). Một tin có đúng một dòng cấp dự án (khoá offer_id, cap). Nguồn
  * tên đổi sang offer_project khi bảng đó lên cloud (hàng VT1).
@@ -351,15 +351,15 @@ export async function getOfferDealProjects(marketId: string, kind: OfferFilters[
 }
 
 /**
- * Tên nút cho mã dự án trên URL không có trong danh sách lựa chọn (trạng thái trống AC-5). Nút không có hay không tên thì không
- * trả — giao diện ghi «dự án đã chọn». Mã quá dài so với kiểu `bigint` không thể là nút nào, bỏ trước khi hỏi DB.
+ * Tên nút cho mã dự án trên URL không có trong danh sách lựa chọn (trạng thái trống AC-5). Nút không có, không tên hay không phải
+ * nút dự án (toà, phân khu…) thì không trả — giao diện ghi «dự án đã chọn», URL không dò được tên nút khác loại. Mã quá dài so với kiểu `bigint` không thể là nút nào, bỏ trước khi hỏi DB.
  */
 export async function getProjectNames(ids: string[]): Promise<Record<string, string>> {
   const hop = ids.filter((id) => /^[1-9]\d{0,17}$/.test(id));
   if (!hop.length) return {};
   const { rows } = await pool.query<{ id: string; name: string }>(
     `SELECT id::text AS id, btrim(name) AS name FROM asset_nodes
-     WHERE id = ANY($1::bigint[]) AND NULLIF(btrim(name), '') IS NOT NULL`,
+     WHERE id = ANY($1::bigint[]) AND node_type = 'project' AND NULLIF(btrim(name), '') IS NOT NULL`,
     [hop],
   );
   return Object.fromEntries(rows.map((r) => [r.id, r.name]));

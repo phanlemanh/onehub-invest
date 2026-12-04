@@ -135,6 +135,8 @@ const TT2 = "vn-cgz"
 const Q1 = `${TT2}-q1`
 const TEN = { A: "Dự án An", B: "Dự án Bình", C: "Dự án Cầu", D: "Dự án Đông" }
 const NUT: Record<"A" | "B" | "C" | "D" | "Z", string> = { A: "", B: "", C: "", D: "", Z: "" }
+/** Nút toà có tên: URL `project=<mã toà>` không được dò ra tên (getProjectNames chỉ nút dự án). */
+let NUT_TOA = ""
 
 before(async () => {
   await admin.connect()
@@ -155,6 +157,8 @@ before(async () => {
   NUT.C = await nut(TEN.C)
   NUT.D = await nut(TEN.D)
   NUT.Z = await nut("  ")
+  NUT_TOA = String((await admin.query(`INSERT INTO "${S}".asset_nodes (node_type, name, slug) VALUES ('building', 'Toà Thử', $1) RETURNING id`,
+    [`cg14-${process.pid}-toa`])).rows[0].id)
   offers = await import("../src/lib/offers-public")
   region = await import("../src/components/listing/offers-region")
   pool = (await import("../src/lib/db")).pool
@@ -169,20 +173,25 @@ after(async () => {
 
 type Tin = { id: string; nut?: keyof typeof NUT; pct?: number; nhan?: string | null; n?: number; over?: Record<string, unknown> }
 const SDT = "+84900000001"
+/** Giá trị dò của AC-7: dài, riêng, nên quét theo giá trị không trùng nhầm chữ khác của trang. */
+const REF = "ref-cg14-a1x7"
+const HASH_Y = "hash-cg14-y7q"
+const HASH_X = "hash-cg14-x7q"
+const NGUON_THAT = "NguonThatGiaCg14"
 /**
  * Ma trận dữ liệu (tin bán, thị trường TT trừ khi ghi khác). Mặc định: căn hộ, 2 tỷ, 50 m², 2 PN, Phường Một, không số.
  * y1/y2 cùng người bán, cùng nhóm gom ở A; xa/xb cùng người bán ở hai dự án A, B; a3 «Cần xác minh» (40% > 35%).
  */
 const TAP: Tin[] = [
-  { id: "offer_a1", nut: "A", pct: 30, over: { seller_phone: SDT } },
+  { id: "offer_a1", nut: "A", pct: 30, over: { seller_phone: SDT, seller_ref: REF } },
   { id: "offer_a2", nut: "A", pct: 20, over: { area_id: P2, seller_phone: SDT } },
   { id: "offer_a3", nut: "A", pct: 40, over: { seller_phone: SDT } },
   { id: "offer_a4", nut: "A", pct: 15, over: { property_type: PROPERTY_TYPE.house, price_vnd: 3_000_000_000, area_m2: 60, price_perm2: 50_000_000 } },
   { id: "offer_a5", nut: "A", pct: 25, over: { price_vnd: 5_000_000_000, area_m2: 90, bedrooms: 3, price_perm2: 55_500_000 } },
-  { id: "offer_y1", nut: "A", pct: 12, over: { seller_phone: SDT, seller_phone_hash: "hy" } },
-  { id: "offer_y2", nut: "A", pct: 11, over: { seller_phone: SDT, seller_phone_hash: "hy" } },
-  { id: "offer_xa", nut: "A", pct: 10, over: { seller_phone_hash: "hx" } },
-  { id: "offer_xb", nut: "B", pct: 10, over: { seller_phone_hash: "hx" } },
+  { id: "offer_y1", nut: "A", pct: 12, over: { seller_phone: SDT, seller_phone_hash: HASH_Y } },
+  { id: "offer_y2", nut: "A", pct: 11, over: { seller_phone: SDT, seller_phone_hash: HASH_Y } },
+  { id: "offer_xa", nut: "A", pct: 10, over: { seller_phone_hash: HASH_X } },
+  { id: "offer_xb", nut: "B", pct: 10, over: { seller_phone_hash: HASH_X } },
   { id: "offer_b1", nut: "B", pct: 22 },
   { id: "offer_b2", nut: "B", pct: 18, over: { seller_phone: SDT } },
   { id: "offer_z1", nut: "Z", pct: 26 },
@@ -223,6 +232,13 @@ const ROUTER = { push() {}, replace() {}, refresh() {}, back() {}, forward() {},
 const ve = (el: unknown, qs = "") => renderToString(createElement(AppRouterContext.Provider, { value: ROUTER as never },
   createElement(PathnameContext.Provider, { value: `/vn/${TT}/listings/sale` },
     createElement(SearchParamsContext.Provider, { value: new URLSearchParams(qs) as never }, el as never))))
+/** Phần tử vùng tin rao (chế độ theo query): props của nó là dữ liệu gửi xuống trình duyệt. */
+async function vung(qs: string, tt = TT) {
+  return region.OffersRegion({
+    marketId: tt, marketName: tt === TT ? "Thành phố Y" : "Thành phố Z", marketPath: `/vn/${tt}`,
+    kind: qs.includes("kind=rent_lt") ? KIND.rent_lt : KIND.sale, filters: parseOfferFilters(new URLSearchParams(qs)),
+  })
+}
 /** HTML dựng thật của vùng tin rao (chế độ theo query). */
 async function trang(qs: string, tt = TT) {
   const el = await region.OffersRegion({
@@ -327,6 +343,22 @@ test("CG14-AC-3 thứ tự trong tập đã lọc: «Giá tốt nhất» và t�
 })
 
 test("CG14-AC-4 chế độ thường có project bằng y hệt không có: thứ tự, tổng, HTML vùng tin", async () => {
+  // Viết tay từ tập TAP (không chụp từ mã): tin bán của Thành phố Y theo «Mới nhất», 14 tin; 11 dòng giá tốt sau gom (y1/y2 một
+  // nhóm); Badge «Giá tốt» trên 11 tin có tên dự án (z1 nút tên trắng, a6 không nhãn: không); «Cần xác minh» chỉ a3.
+  const MOI = ma("a1", "a2", "a3", "a4", "a5", "y1", "y2", "xa", "xb", "b1", "b2", "z1", "a6", "n1")
+  const GIA_TOT = ma("a1", "a2", "a3", "a4", "a5", "y1", "y2", "xa", "xb", "b1", "b2")
+  for (const qs of ["kind=sale", qsDuAn("kind=sale&project=A,B")]) {
+    const d = await danhSach(qs)
+    assert.deepEqual(d.ids, MOI, `${qs}: thứ tự`)
+    assert.equal(d.total, 14, `${qs}: tổng`)
+    assert.equal(d.dem, 11, `${qs}: số công tắc`)
+    const html = await trang(qs)
+    assert.ok(/Chỉ căn giá tốt \((<!-- -->)?11(<!-- -->)?\)/.test(html), `${qs}: chữ công tắc`)
+    for (const id of MOI) {
+      assert.equal(the(html, id).includes(">Giá tốt<"), GIA_TOT.includes(id), `${qs}: Badge Giá tốt của ${id}`)
+      assert.equal(the(html, id).includes(">Cần xác minh<"), id === "offer_a3", `${qs}: Badge Cần xác minh của ${id}`)
+    }
+  }
   for (const s of ["", "&sort=price-asc", `&ward=${P1}`]) {
     const co = await danhSach(`kind=sale&project=A${s}`)
     const khong = await danhSach(`kind=sale${s}`)
@@ -340,7 +372,7 @@ test("CG14-AC-4 chế độ thường có project bằng y hệt không có: th�
 })
 
 test("CG14-AC-5 tên nút cho mã ngoài danh sách: nút có tên trả tên, nút không tên hay không có thì không trả", async () => {
-  const ten = await offers.getProjectNames([NUT.C, NUT.Z, NUT.D, "999999999", "12345678901234567890"])
+  const ten = await offers.getProjectNames([NUT.C, NUT.Z, NUT.D, NUT_TOA, "999999999", "12345678901234567890"])
   assert.deepEqual(ten, { [NUT.C]: TEN.C, [NUT.D]: TEN.D })
   assert.deepEqual(await offers.getProjectNames([]), {})
 })
@@ -399,7 +431,6 @@ const coChipDuAn = (html: string) => />Dự án</.test(html)
 test("CG14-AC-1 chế độ giá tốt có chip «Dự án» mang tên dự án; chế độ thường không có trường «Dự án»", async () => {
   const co = await trang(qsDuAn("kind=sale&deal=1&project=A"))
   assert.ok(coChipDuAn(co), "thiếu chip Dự án")
-  assert.ok(co.includes(TEN.A))
   assert.deepEqual(maThe(co), ma("a1", "a5", "a2", "a4", "y1", "xa", "a3"))
   assert.ok(co.includes("Chỉ căn giá tốt (<!-- -->7<!-- -->)") || co.includes("Chỉ căn giá tốt (7)"), "số công tắc theo dự án")
   assert.ok(!coChipDuAn(await trang(qsDuAn("kind=sale&project=A"))), "chế độ thường không được có chip Dự án")
@@ -545,4 +576,127 @@ test("CG14-AC-6 lời giải thích «Giá tốt» và Phương pháp #gia-tot n
   const muc = OFFER_LABELS.find((d) => d.id === "gia-tot")
   assert.ok(muc && cau.test(String(muc.answer)), "Phương pháp #gia-tot thiếu câu độ tin cậy")
   for (const s of ["20 căn", "50 căn", "ba mức"]) assert.ok(String(muc!.answer).includes(s), s)
+})
+
+// ── Bù phép đo sau lượt tự soát (CG14 S3) ──────────────────────────────────────────────────────────────────────────────────
+
+test("CG14-AC-1 lựa chọn «Dự án» gửi xuống trình duyệt: hai dự án, «{N} căn giá tốt»; chế độ thường không có trường", async () => {
+  const { offerFields } = await import("../src/components/listing/offers-explorer")
+  const { offerProjectCountText } = await import("../src/lib/offers-filters")
+  assert.equal(offerProjectCountText(8), "8 căn giá tốt")
+  const el = (await vung("kind=sale&deal=1")) as { props: { projects: unknown[] } }
+  assert.deepEqual(el.props.projects, [{ id: NUT.A, name: TEN.A, n: 8 }, { id: NUT.B, name: TEN.B, n: 3 }])
+  const truong = offerFields([], KIND.sale, el.props.projects as never).find((f) => f.id === "project")
+  assert.deepEqual((truong as { options?: unknown[] } | undefined)?.options,
+    [{ value: NUT.A, label: TEN.A, description: "8 căn giá tốt" }, { value: NUT.B, label: TEN.B, description: "3 căn giá tốt" }])
+  // Chế độ thường: vùng không gửi lựa chọn nào, thanh lọc không có trường «Dự án».
+  const thuong = (await vung(qsDuAn("kind=sale&project=A"))) as { props: { projects: unknown[] } }
+  assert.deepEqual(thuong.props.projects, [])
+  assert.equal(offerFields([], KIND.sale, []).some((f) => f.id === "project"), false)
+})
+
+test("CG14-AC-1 đột biến: bỏ điều kiện tên nút thì nút không tên vào danh sách", async () => {
+  const lib = await libBanSao((s) => s.replace("AND NULLIF(btrim(pn.name), '') IS NOT NULL\n", "\n"))
+  const ids = (await lib.getOfferDealProjects(TT, KIND.sale)).map((p) => p.id)
+  assert.ok(ids.includes(NUT.Z), `đột biến bỏ điều kiện tên mà nút không tên ${NUT.Z} vẫn vắng: ${ids.join(",")}`)
+})
+
+test("CG14-AC-2 đột biến: lệch chỉ số tham số dự án thì ô giá + diện tích + hai dự án hỏng", async () => {
+  const lib = await libBanSao((s) => s.replace("`h.nut = ANY($${n}::text[])`", "`h.nut = ANY($${n - 1}::text[])`"))
+  const qs = "kind=sale&deal=1&project=A,B&price_max=3000000000&area_max=60"
+  const kq = await danhSach(qs, lib).then((d) => d.ids.join(","), (e: Error) => `lỗi: ${e.message}`)
+  assert.notEqual(kq, ma("a1", "b1", "a2", "b2", "a4", "y1", "xa", "xb", "a3").join(","), `đột biến lệch tham số mà ô ${qs} vẫn đúng`)
+})
+
+/** Tập riêng của AC-3 (dự án A): k1, k2 cùng mức 20% (k2 mới hơn, mã lớn hơn); k3 giá thấp nhất mà giá/m² cao nhất; k4 cần xác minh. */
+const TAP_SAP: Tin[] = [
+  { id: "offer_k2", nut: "A", pct: 20, over: { seller_phone_hash: "hash-cg14-k2" } },
+  { id: "offer_k1", nut: "A", pct: 20, over: { seller_phone_hash: "hash-cg14-k1" } },
+  { id: "offer_k3", nut: "A", pct: 25, over: { seller_phone_hash: "hash-cg14-k3", price_vnd: 1_500_000_000, area_m2: 20, price_perm2: 75_000_000 } },
+  { id: "offer_k5", nut: "A", pct: 30, over: { seller_phone_hash: "hash-cg14-k5", price_vnd: 3_000_000_000, area_m2: 100, price_perm2: 30_000_000 } },
+  { id: "offer_k4", nut: "A", pct: 40, over: { seller_phone_hash: "hash-cg14-k4" } },
+]
+const SAP: [string, string[]][] = [
+  ["", ma("k5", "k3", "k1", "k2", "k4")],
+  ["&sort=best-deal", ma("k5", "k3", "k1", "k2", "k4")],
+  ["&sort=newest", ma("k2", "k1", "k3", "k5", "k4")],
+  ["&sort=price-asc", ma("k3", "k1", "k2", "k5", "k4")],
+  ["&sort=price-desc", ma("k5", "k1", "k2", "k3", "k4")],
+  ["&sort=perm2-asc", ma("k5", "k1", "k2", "k3", "k4")],
+]
+const lechSap = async (lib: Lib = offers) => {
+  const lech: string[] = []
+  for (const [s, mong] of SAP) {
+    const ids = (await danhSach(`kind=sale&deal=1&project=A${s}`, lib)).ids
+    if (ids.join() !== mong.join()) lech.push(`${s || "mặc định"}: ${ids.join(",")}`)
+  }
+  return lech
+}
+
+test("CG14-AC-3 cùng mức thì mã tăng dần; giá và giá/m² sắp khác nhau; đột biến đảo chiều mức thì «Giá tốt nhất» đỏ", async () => {
+  try {
+    await nap(TAP_SAP)
+    assert.deepEqual(await lechSap(), [])
+    const dao = await libBanSao((s) => s.replace('"best-deal": "o.duoi_trung_vi_pct DESC, o.offer_id"', '"best-deal": "o.duoi_trung_vi_pct ASC, o.offer_id"'))
+    const lech = await lechSap(dao)
+    assert.ok(lech.some((x) => x.startsWith("mặc định")) && lech.some((x) => x.startsWith("&sort=best-deal")), `đột biến đảo chiều mức không làm ô đỏ: ${lech.join(" | ")}`)
+  } finally {
+    await nap(TAP)
+  }
+})
+
+/** Câu dò chuỗi hỏng của trạng thái trống AC-5 — một chỗ cho ca thật và đối chứng. */
+const CHU_HONG = /undefined|ở\s*<\//
+test("CG14-AC-5 đối chứng: câu dò bắt chuỗi hỏng; dự án có tin không có chữ trống; nút «Xem mọi dự án» bỏ project", async () => {
+  assert.ok(CHU_HONG.test("Chưa có căn giá tốt ở </div>") && CHU_HONG.test("ở undefined"), "câu dò chuỗi hỏng mù")
+  const co = await trang(qsDuAn("kind=sale&deal=1&project=A"))
+  assert.ok(!co.includes("Chưa có căn giá tốt ở"), "dự án có tin mà hiện chữ trống")
+  // Nút gọi queryFromOfferFilters({ ...filters, projects: [] }) (allProjects, offers-explorer.tsx): cây chip sau bấm không có project.
+  const f = parseOfferFilters(new URLSearchParams(qsDuAn("kind=sale&deal=1&project=A,B&ward=w1")))
+  const p = paramsFromOfferQuery(queryFromOfferFilters({ ...f, projects: [] }), f.kind)
+  assert.equal(p.project, undefined)
+  assert.equal(p.ward, "w1")
+})
+
+test("CG14-AC-7 Bán, Cho thuê, Trang tin và dữ liệu gửi xuống không lộ SĐT, băm, tài khoản, tên nguồn, run_id; chữ không có «thước»", async () => {
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${S}".source_registry (LIKE public.source_registry INCLUDING DEFAULTS)`)
+  await admin.query(`DELETE FROM "${S}".source_registry`)
+  await admin.query(`INSERT INTO "${S}".source_registry (code, real_name, label_vi) VALUES ('S06', $1, 'nguồn thử')`, [NGUON_THAT])
+  const { OFFER_LABEL_HELP } = await import("../src/components/listing/offer-label-help")
+  const { OFFER_LABELS } = await import("../src/components/marketing/methodology-definitions")
+  const body = await import("../src/components/listing/offer-body")
+  try {
+    await admin.query(`UPDATE "${S}".sale_offers SET seller_name = $1, street_raw = $2 WHERE offer_id = 'offer_a1'`, [NGUON_THAT, `12 Phố ${NGUON_THAT}`])
+    // Đối chứng dương: mọi giá trị dò có trong DB lượt.
+    const { rows } = await admin.query(`SELECT
+        (SELECT count(*) FROM "${S}".sale_offers WHERE seller_phone = $1)::int AS sdt,
+        (SELECT count(*) FROM "${S}".sale_offers WHERE seller_ref = $2)::int AS ref,
+        (SELECT count(*) FROM "${S}".sale_offers WHERE seller_phone_hash IN ($3, $4))::int AS bam,
+        (SELECT count(*) FROM "${S}".sale_offers WHERE seller_name = $5)::int AS ten`, [SDT, REF, HASH_Y, HASH_X, NGUON_THAT])
+    assert.deepEqual(rows[0], { sdt: 6, ref: 1, bam: 4, ten: 1 }, "đối chứng dương: giá trị dò phải có trong DB")
+    const man: [string, string][] = []
+    for (const qs of ["kind=sale", "kind=sale&deal=1", "kind=sale&deal=1&project=A,B", "kind=sale&deal=1&project=C", "kind=sale&project=A",
+      "kind=rent_lt", "kind=rent_lt&deal=1", "kind=rent_lt&deal=1&project=A"]) {
+      const q = qsDuAn(qs)
+      man.push([q, await trang(q)])
+      man.push([`${q} (props)`, JSON.stringify((await vung(q) as { props: unknown }).props)])
+    }
+    for (const id of ["offer_a1", "offer_y1", "offer_r1"]) {
+      const d = await offers.getPublicOffer(id)
+      man.push([`Trang tin ${id}`, ve(createElement(body.OfferBody, { offer: d! }))])
+      man.push([`Trang tin ${id} (dữ liệu)`, JSON.stringify(d)])
+    }
+    const so = SDT.replace("+84", "0")
+    for (const [ten, h] of man) {
+      for (const [k, v] of [["SĐT", SDT], ["SĐT nội địa", so], ["băm", HASH_Y], ["băm", HASH_X], ["tài khoản", REF], ["run_id", "cg14-thu"], ["tên nguồn", NGUON_THAT]]) {
+        assert.ok(!h.includes(v), `${ten}: lộ ${k}`)
+      }
+      assert.ok(!/\bS0\d\b/.test(h), `${ten}: lộ mã nguồn`)
+      assert.ok(!h.includes("thước"), `${ten}: chữ «thước»`)
+    }
+    for (const chu of [JSON.stringify(OFFER_LABEL_HELP), JSON.stringify(OFFER_LABELS)]) assert.ok(!chu.includes("thước"), "lời giải thích có chữ «thước»")
+  } finally {
+    await admin.query(`DROP TABLE IF EXISTS "${S}".source_registry`)
+    await nap(TAP)
+  }
 })

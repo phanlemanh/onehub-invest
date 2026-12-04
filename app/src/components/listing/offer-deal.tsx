@@ -31,7 +31,7 @@ export function dealConfidence(n: number): OfferDealConfidence | null {
   return OFFER_DEAL_CONFIDENCE.find((m) => n >= m.min)?.label ?? null
 }
 
-/** «So với 14 căn ở Vinhomes Ocean Park 1 · thấp hơn trung vị 12,0% · độ tin cậy thấp». */
+/** «So với 14 căn ở Vinhomes Ocean Park 1 · thấp hơn trung vị 12,0%», nối «· {offerDealConfidenceText(mức)}» khi n có mức. */
 export function dealReason(d: OfferDeal): string {
   const goc = `So với ${fmtInt(d.n)} căn ở ${d.projectName} · thấp hơn trung vị ${fmtPct(d.belowMedianPct / 100)}`
   const muc = dealConfidence(d.n)

@@ -83,7 +83,8 @@ export function pageWindow(page: number, pageCount: number): (number | null)[] {
   return keep.flatMap((n, i) => (i > 0 && n - keep[i - 1] > 1 ? [null, n] : [n]))
 }
 
-function offerFields(wards: OfferWard[], kind: OfferFilters["kind"], projects: OfferDealProject[]): FilterField[] {
+/** Trường của thanh lọc; xuất để test đọc lựa chọn «Dự án» (CG14 AC-1). */
+export function offerFields(wards: OfferWard[], kind: OfferFilters["kind"], projects: OfferDealProject[]): FilterField[] {
   const unit = priceUnit(kind).label
   // «Dự án» (CG14): chỉ khi chế độ giá tốt có ít nhất một dự án có căn giá tốt — bên gọi truyền mảng rỗng ở chế độ thường.
   const project: FilterField[] = projects.some((p) => p.n > 0)
