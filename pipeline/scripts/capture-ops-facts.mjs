@@ -47,13 +47,15 @@ export const LAUNCHCTL_FIXTURE = path.resolve(path.dirname(PUSH), "..", "scripts
 
 /** home: { "<đường tương đối HOME tạm>": "<nội dung>" } — vd cấu hình tài khoản `.openclaw/openclaw.json`.
  *  launchctl: nội dung `launchctl list` giả (mặc định bản chụp 23/10; null → lệnh không tồn tại). agentLogs: tệp trong thư
- *  mục log gateway tạm. Biến ON22 (LAUNCHCTL, OPENCLAW_LOG_DIR, ONEINVEST_CRON_DIR) đè được qua `env`. */
-export async function captureOpsFacts({ script = PUSH, logs = {}, env = {}, args = [], home: homeFiles = {}, launchctl = readFileSync(LAUNCHCTL_FIXTURE, "utf8"), agentLogs = {} } = {}) {
+ *  mục log gateway tạm. banThu (VH2): tạo một thư mục bản thu S03 trong gốc tạm để khối liveness đo được; false → không có thư mục
+ *  (khối liveness «không đo được»). Biến ON22 (LAUNCHCTL, OPENCLAW_LOG_DIR, ONEINVEST_CRON_DIR) đè được qua `env`. */
+export async function captureOpsFacts({ script = PUSH, logs = {}, env = {}, args = [], home: homeFiles = {}, launchctl = readFileSync(LAUNCHCTL_FIXTURE, "utf8"), agentLogs = {}, banThu = true } = {}) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), "ops-facts-")));
   const home = path.join(root, ".home");
   mkdirSync(path.join(home, ".oneinvest"), { recursive: true });
   writeFileSync(path.join(home, ".oneinvest/cloud.env"), "CLOUD_OPS_API_TOKEN=gia\n");
   mkdirSync(path.join(root, "pipeline/logs"), { recursive: true });
+  if (banThu) mkdirSync(path.join(root, "collector/snapshots/hanoi/thu__zalo-agent__1"), { recursive: true });
   for (const [name, text] of Object.entries(logs)) writeFileSync(path.join(root, "pipeline/logs", name), text);
   const fakeLaunchctl = path.join(root, "launchctl");
   if (launchctl !== null) {
