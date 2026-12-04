@@ -1,23 +1,17 @@
 ---
 schema_version: 2
 feature_slug: data-api-han-muc-ngay
-verdict: REJECT
-failed_evals: [E6]
+verdict: PASS
+failed_evals: []
 reason:
-verified_by: script cham-tuan-tu.mjs chạy lệnh trên M5; phiên M5.MSA đọc kết quả và viết báo cáo; không hội đồng
+verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cc968485b52ae86fd81e067b9e851f9101c2da31
+verified_commit: d998784e86a5648aab597e870897d5550132506c
 human_signoff:
 ---
 
 # Evidence Report: data-api-han-muc-ngay
-
-Vòng 1, trên M5, 2026-12-02T11:58:54.940Z → 2026-12-02T13:46:52.677Z (giờ trong ket-qua.json). `verified_at` = giờ bắt đầu + thời lượng do script đo.
-Báo cáo viết lúc 2026-12-02T17:17:36Z (đồng hồ máy). Người viết báo cáo cũng là người viết mã. Phần soát mã do một tác tử con đọc.
-Lúc chấm, hợp đồng còn ở `approved`, chưa chuyển `implemented` như quy trình đòi.
-
-11/12 lệnh mã 0. E6 (`pb15_all`) đỏ 7/69 ca: PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2. Thông điệp của cả bảy đều nêu thiếu dữ liệu («không có tin để cấy», «không có toà nào có căn», «tập rỗng»). Lệnh chạy trên cụm rỗng. Nguyên nhân CHƯA được chứng: chưa chạy lại bảy ca trên cụm có dữ liệu.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -26,135 +20,127 @@ Lúc chấm, hợp đồng còn ở `approved`, chưa chuyển `implemented` nh�
 | E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
-| E6 | AC-6 | script | FAIL |
+| E6 | AC-6 | script | PASS |
 | E6b | AC-6 | test | PASS |
 | E6c | AC-6 | script | PASS |
+
+Vòng 2, chạy trên M5 ở worktree tách riêng, cây sạch, tuần tự, đúng sha ghi ở từng log; ngưỡng tải hạng 2. Giờ, mã thoát, tải lúc
+bắt đầu của mọi lệnh: `evidence/s4-m5-r2/thoi-gian-ma-thoat.md`. Tám suite của `feature_loop.suite_keys` đều chạy (bọc
+`suite-neu-doi` không bỏ qua suite nào) và mã 0. Không còn DB thử `oneinvest_suite_pb15%` nào sau lượt.
+
+E6 vòng 1 đỏ 7/69 ca vì chạy trên cụm rỗng; vòng này chạy trên cụm có dữ liệu (`cum-co-du-lieu.sh`): 72/72 đạt, 0 bỏ qua.
 
 ## Evidence
 
 - eval: E1
-  run_id: m5-pb15-r1-20261202T115854Z-09
+  run_id: m5-data-api-han-muc-ngay-pb15-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb15
-  verified_at: 2026-12-02T13:44:33Z
+  verified_at: 2026-12-04T18:33:48Z
   output: |
-    EVAL:pb15: mã 0 sau 11.6 s; nhật ký 09-executors_test_pb15.log
+    ✔ PB15-AC-1 trần 5, lượt 6 → 429
+    ℹ tests 8 · pass 8 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15.txt)
 
 - eval: E2
-  run_id: m5-pb15-r1-20261202T115854Z-09
+  run_id: m5-data-api-han-muc-ngay-pb15-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb15
-  verified_at: 2026-12-02T13:44:33Z
+  verified_at: 2026-12-04T18:33:48Z
   output: |
-    EVAL:pb15: mã 0 sau 11.6 s; nhật ký 09-executors_test_pb15.log
+    ✔ PB15-AC-2 header hạn mức
+    ℹ tests 8 · pass 8 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15.txt)
 
 - eval: E3
-  run_id: m5-pb15-r1-20261202T115854Z-09
+  run_id: m5-data-api-han-muc-ngay-pb15-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb15
-  verified_at: 2026-12-02T13:44:33Z
+  verified_at: 2026-12-04T18:33:48Z
   output: |
-    EVAL:pb15: mã 0 sau 11.6 s; nhật ký 09-executors_test_pb15.log
+    ✔ PB15-AC-3 đồng thời và trần theo khách
+    ℹ tests 8 · pass 8 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15.txt)
 
 - eval: E4
-  run_id: m5-pb15-r1-20261202T115854Z-09
+  run_id: m5-data-api-han-muc-ngay-pb15-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb15
-  verified_at: 2026-12-02T13:44:33Z
+  verified_at: 2026-12-04T18:33:48Z
   output: |
-    EVAL:pb15: mã 0 sau 11.6 s; nhật ký 09-executors_test_pb15.log
+    ✔ PB15-AC-4 ranh ngày giờ VN
+    ℹ tests 8 · pass 8 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15.txt)
 
 - eval: E5
-  run_id: m5-pb15-r1-20261202T115854Z-09
+  run_id: m5-data-api-han-muc-ngay-pb15-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb15
-  verified_at: 2026-12-02T13:44:33Z
+  verified_at: 2026-12-04T18:33:48Z
   output: |
-    EVAL:pb15: mã 0 sau 11.6 s; nhật ký 09-executors_test_pb15.log
+    ✔ PB15-AC-5 đếm hỏng thì đóng
+    ℹ tests 8 · pass 8 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15.txt)
 
 - eval: E6
-  run_id: m5-pb15-r1-20261202T115854Z-10
-  exit_code: 1
+  run_id: m5-data-api-han-muc-ngay-pb15_all-r2
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb15_all
-  verified_at: 2026-12-02T13:45:38Z
+  verified_at: 2026-12-04T18:48:54Z
   output: |
-    EVAL:pb15_all: mã 1 sau 64.8 s; nhật ký 10-executors_script_pb15_all.log
+    mọi test data-api trên cụm có dữ liệu và 141: ℹ tests 72 · pass 72 · fail 0 · skipped 0
+    (log: evidence/s4-m5-r2/pb15_all.txt)
 
 - eval: E6b
-  run_id: m5-pb15-r1-20261202T115854Z-11
+  run_id: m5-data-api-han-muc-ngay-data_api-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.data_api
-  verified_at: 2026-12-02T13:45:39Z
+  verified_at: 2026-12-04T18:33:49Z
   output: |
-    EVAL:data_api: mã 0 sau 0.8 s; nhật ký 11-executors_test_data_api.log
+    tsc -p tsconfig.json --noEmit — mã 0
+    (log: evidence/s4-m5-r2/data_api.txt)
 
 - eval: E6c
-  run_id: m5-pb15-r1-20261202T115854Z-12
+  run_id: m5-data-api-han-muc-ngay-pb15_pha-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb15_pha
-  verified_at: 2026-12-02T13:46:52Z
+  verified_at: 2026-12-04T18:35:05Z
   output: |
-    EVAL:pb15_pha: mã 0 sau 73.3 s; nhật ký 12-executors_script_pb15_pha.log
+    goc xanh; bo-tran, doc-roi-ghi, bo-khoa-khach, mo-khi-loi, gio-utc, bo-header, dem-ca-429 đều đỏ đúng ca
+    pha: đủ 8 ô; cây nguồn không đổi
+    (log: evidence/s4-m5-r2/pb15_pha.txt)
 
-### Lệnh suite (hồi quy)
+## Suites
 
-- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: m5-pb15-r1-20261202T115854Z-01
-  exit_code: 0
-  verified_at: 2026-12-02T12:08:16Z
-
-- cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: m5-pb15-r1-20261202T115854Z-02
-  exit_code: 0
-  verified_at: 2026-12-02T12:10:41Z
-
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: m5-pb15-r1-20261202T115854Z-03
-  exit_code: 0
-  verified_at: 2026-12-02T12:21:12Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: m5-pb15-r1-20261202T115854Z-04
-  exit_code: 0
-  verified_at: 2026-12-02T12:27:50Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: m5-pb15-r1-20261202T115854Z-05
-  exit_code: 0
-  verified_at: 2026-12-02T12:30:11Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: m5-pb15-r1-20261202T115854Z-06
-  exit_code: 0
-  verified_at: 2026-12-02T13:37:20Z
-
-- cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: m5-pb15-r1-20261202T115854Z-07
-  exit_code: 0
-  verified_at: 2026-12-02T13:44:21Z
-
-- cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: m5-pb15-r1-20261202T115854Z-08
-  exit_code: 0
-  verified_at: 2026-12-02T13:44:22Z
+| Suite | Thoát | Đạt · đỏ · bỏ qua | Log |
+|---|---|---|---|
+| agent | 0 | 431 · 0 · 1 | `evidence/s4-m5-r2/agent.txt` |
+| app | 0 | tsc + lint 0 lỗi | `evidence/s4-m5-r2/app.txt` |
+| app_ui | 0 | 1338 · 0 · 12 | `evidence/s4-m5-r2/app_ui.txt` |
+| pipeline_a | 0 | 445 · 0 · 17 | `evidence/s4-m5-r2/pipeline_a.txt` |
+| pipeline_b | 0 | 909 · 0 · 2 | `evidence/s4-m5-r2/pipeline_b.txt` |
+| pipeline_that | 0 | 37 · 0 · 0 | `evidence/s4-m5-r2/pipeline_that.txt` |
+| ui_lint_rules | 0 | 165 · 0 · 0 | `evidence/s4-m5-r2/ui_lint_rules.txt` |
+| portal_static | 0 | ĐẠT | `evidence/s4-m5-r2/portal_static.txt` |
 
 ## Known limits
 
-- Ô `bo-khoa-khach` của pha cấy thêm `pg_sleep(0.05)`, đo đột biến mạnh hơn lời hứa của AC-3 (medium, tác tử soát).
-- Nguyên nhân bảy ca đỏ chưa chứng.
+- Bốn mục mức thấp trong hợp đồng (phép đo hẹp hơn chữ AC-2, AC-3, AC-4): xem `review-findings.md` mục «Trong hợp đồng». Mục đáng để
+  người đọc: chữ AC-2 «mọi phản hồi của lời gọi có khoá hợp lệ» có thể hiểu là cả lời gọi 403 thiếu lớp; mã hiện không gắn header
+  hạn mức cho 403 và 503, đúng với thiết kế §2.3.
 
 ## Ngoài hợp đồng
 
-- (medium) Mỗi lời gọi giữ một kết nối pool khi chờ khoá; pool 5, không hạn chờ: một khách gọi dồn làm khách khác chờ.
-- (low) CORS không khai `exposeHeaders`; lời gọi 404 và 410 bằng khoá có thoả thuận vẫn bị đếm.
+Sáu mục, người quyết ở Cổng Bằng chứng: hai medium (một khách gọi dồn chiếm kết nối; thông lượng mỗi khách tuần tự, 503 khi gọi song
+song nhiều) và bốn low. Chi tiết, căn cứ, đề xuất: `review-findings.md`.
 
 ## Analyst
 
@@ -166,4 +152,5 @@ none — không eval nhiều lượt.
 
 ## Iterations
 
-Round 1: REJECT. E6 đỏ 7/69 ca; nguyên nhân đang chứng.
+Round 1: REJECT @cc968485b. E6 đỏ 7/69 ca (chạy trên cụm rỗng).
+Round 2: PASS @d998784e8. E6 chạy trên cụm có dữ liệu, 72/72; mọi eval và suite mã 0.

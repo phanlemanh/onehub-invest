@@ -5,7 +5,7 @@ slug: data-api-han-muc-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-02T09:52:48Z
 design_doc: docs/superpowers/specs/2026-12-02-data-api-han-muc-ngay-design.md
