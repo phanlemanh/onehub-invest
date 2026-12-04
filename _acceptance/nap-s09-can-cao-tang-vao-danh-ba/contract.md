@@ -5,7 +5,7 @@ slug: nap-s09-can-cao-tang-vao-danh-ba
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-18-nap-s09-can-cao-tang-vao-danh-ba-design.md
@@ -150,3 +150,6 @@ Never: bước căn S09 đúc toà mới, xoá hay gộp căn có sẵn.
 ## Notes
 
 - Năm dự án mẫu của làn thu có 0 toà trong danh bạ, nên phép đo khử trùng lấy mẫu ở 110 toà trùng thật của hai khu đã nối.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: test thẻ «Căn lệch» dùng số liệu gõ tay; nếu bên tạo thẻ đổi tên một mục số liệu, thẻ có thể hiện 0 mà test vẫn xanh.
+  - Ngoài-2: câu lấy tên toà cho thẻ «Căn lệch» chưa chạy trên dữ liệu thật; nếu câu sai, thẻ có thể thiếu hoặc nhầm tên toà.

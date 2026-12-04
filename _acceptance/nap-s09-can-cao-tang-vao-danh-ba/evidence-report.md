@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 710bf2edec42d01b1f2f857469b8a09152d5fc14
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: nap-s09-can-cao-tang-vao-danh-ba
@@ -134,7 +134,7 @@ human_signoff:
   run_id: minted-nap-s09-can-cao-tang-vao-danh-ba-E11-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:dev_server.start   # tác tử chấm lái Browser pane trên bản dev của worktree da43-man (:3471, DB oneinvest_s09canui); bản tổng hợp ghi khoá executors.ui-check không có trong config — sửa nhãn lúc ký theo tiền lệ của kho, sổ d-20261204T075827Z-69
   verified_at: 2026-12-04T05:58:23Z
   screenshot: evidence/E11-tong.png
   observed: |
@@ -145,7 +145,7 @@ human_signoff:
   run_id: minted-nap-s09-can-cao-tang-vao-danh-ba-E12-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
+  verifier: config:dev_server.start   # tác tử chấm lái Browser pane trên bản dev của worktree da43-man (:3471, DB oneinvest_s09canui); bản tổng hợp ghi khoá executors.ui-check không có trong config — sửa nhãn lúc ký theo tiền lệ của kho, sổ d-20261204T075827Z-69
   verified_at: 2026-12-04T05:58:23Z
   screenshot: evidence/E12-the.png
   observed: |
