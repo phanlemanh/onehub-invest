@@ -20,7 +20,8 @@ import { ghiGan } from "../../lib/ghep-tin-danh-muc-ghi.mjs";
 export const COT = Object.freeze(["subject_key", "field", "value", "evidence_tier", "method", "method_version", "rule_id", "evidence"]);
 const chuan = (x) => (Array.isArray(x) ? x.map(chuan)
   : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, chuan(x[k])])) : x);
-export const khoa = (d) => JSON.stringify([d.subject_key, d.field, String(d.value), d.rule_id, chuan(d.evidence ?? {})]);
+/** Khoá so của một dòng: đủ mọi cột được sao lưu, để «lệch 0» nghĩa là tập về đúng ở mọi cột nghiệp vụ. */
+export const khoa = (d) => JSON.stringify(COT.map((k) => (k === "value" ? String(d[k]) : k === "evidence" ? chuan(d[k] ?? {}) : d[k] ?? null)));
 
 async function docSong(c) {
   const { rows } = await c.query(`SELECT ${COT.join(", ")} FROM field_assertions WHERE retracted_at IS NULL AND rule_id = ANY ($1::text[]) ORDER BY id`, [[...TAT_CA_NGUON]]);
@@ -75,7 +76,10 @@ async function main() {
   const [lenh, tep] = process.argv.slice(2);
   if (!["--sao-luu", "--so", "--lui"].includes(lenh) || !tep) { console.error("dùng: --sao-luu|--so|--lui <tệp.json>"); process.exitCode = 2; return; }
   const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+  process.exitCode = 5;   // chưa tới kết quả thì coi là hỏng, kể cả khi tiến trình tắt giữa chừng
   const c = new pg.Client({ connectionString: url });
+  // Mất kết nối làm client phát «error»; không ai nghe thì Node thoát 1, trùng mã «tập lệch». Câu đang chạy hoặc câu kế tự báo lỗi.
+  c.on("error", () => {});
   try {
     await c.connect();
     process.exitCode = await chay(lenh, tep, { c, db: new URL(url).pathname.slice(1) });

@@ -94,8 +94,12 @@ test("SLL-DB: băm của thước thấy một cột đổi, từng cột trong 
     let song = await them(goc);
     const nen = await bam(), nenCa = await bam(true);
     assert.equal(nen.n, truoc.n + 1);
+    // Công cụ phải thấy đúng cái băm độc lập thấy: sao lưu lúc dòng gốc sống rồi so sau mỗi lần đổi một cột.
+    const tepBam = join(TM, "bam.json"), so = async () => { const ra = []; return [await chayTrong("--so", tepBam, { c, db: new URL(DB_URL).pathname.slice(1), log: (x) => ra.push(x), bao: () => {} }), ...ra]; };
+    assert.equal(await chayTrong("--sao-luu", tepBam, { c, db: new URL(DB_URL).pathname.slice(1), log: () => {}, bao: () => {} }), 0);
     await rut(song);
     song = await them(goc);
+    assert.deepEqual(await so(), [0, "lech tap sau lui: 0"], "đối chứng: công cụ không báo lệch khi nội dung như cũ");
     assert.deepEqual(await bam(), nen, "đối chứng: rút rồi thêm đúng dòng cũ thì băm nghiệp vụ không đổi");
     assert.notEqual((await bam(true)).h, nenCa.h, "băm mọi cột phải thấy id và giờ ghi đổi");
 
@@ -106,6 +110,7 @@ test("SLL-DB: băm của thước thấy một cột đổi, từng cột trong 
       const sau = await bam();
       assert.equal(sau.n, nen.n, cot);
       assert.notEqual(sau.h, nen.h, `${cot}: băm phải thấy cột đổi`);
+      assert.deepEqual(await so(), [1, "lech tap sau lui: 2"], `${cot}: công cụ phải thấy cột đổi`);
       // Chỉ cột này đổi: bỏ nó khỏi băm thì băm hết thấy, tức câu trên đỏ khi NGHIEP_VU thiếu cột.
       assert.deepEqual(await bam(false, boCot), nenBoCot, `${cot}: bỏ cột khỏi băm thì không còn thấy`);
       await rut(song);
