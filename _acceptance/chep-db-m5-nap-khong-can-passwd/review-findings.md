@@ -1,30 +1,23 @@
-# Review findings: chep-db-m5-nap-khong-can-passwd (round 1)
+# Review findings: chep-db-m5-nap-khong-can-passwd (round 2)
 
-Soát mã ngữ cảnh mới trên e71c90537 (tác tử riêng, chỉ đọc: hợp đồng, evals, thiết kế, sổ quyết định, diff cả hàng, mã
-`chep-db-sang-m5.mjs`, `-kiem.mjs`, `.itest.mjs`, hai tệp test, khoá `ht58_*` của config). Không có lỗi mã nào làm hành vi trái câu
-AC-1…AC-5; mục high duy nhất nằm ở `evals.yaml` của hồ sơ (khoá config), không ở mã. Không tệp nào khác trong kho còn dùng hằng đã bỏ (`NHA`, `CAU_HINH`); mọi chỗ gọi `docCauHinh` giữ nghĩa
-cũ khi có passwd.
+Vòng 2 trên dbde24683: mã giữ nguyên như vòng 1 (e71c90537 → dbde24683 chỉ đổi `_acceptance/`, `PRODUCT-MAP.md`, `LO-TRINH.html`), nên
+soát mã vòng 1 (tác tử riêng, chỉ đọc: hợp đồng, evals, thiết kế, sổ quyết định, diff cả hàng, `chep-db-sang-m5.mjs`, `-kiem.mjs`,
+`.itest.mjs`, hai tệp test) còn nguyên giá trị: không lỗi mã nào làm hành vi trái AC-1…AC-5, không tệp nào khác còn dùng hằng đã bỏ
+(`NHA`, `CAU_HINH`). Vòng này soát thêm phần đổi: `config.yaml` (ba khoá dời sang `executors.script`, kit giải đủ năm lệnh), `evals.yaml`
+(E5 thôi not-run, đo job `scripts` của ci-test-local), dòng sổ `d-20261204T232029Z-9`.
 
-Người chấm chạy thêm đối chứng độc lập trên M5 (tệp nạp trước giả lập thiếu passwd do người chấm viết, không dùng test của tác giả):
-trên `main` f181dc3ed `chep-db-sang-m5.test.mjs` sập ENOENT và nạp mô-đun ném ENOENT; trên nhánh 11/11 qua, nạp không ném, và
-`docCauHinh()` với `$HOME` có tệp cấu hình ném «không đọc được thư mục nhà theo passwd (ENOENT) — không rơi về $HOME». Các đối chứng
-này lấp phần chiều đỏ mà test của tác giả đo hẹp (mục thứ hai, thứ ba dưới).
+Hai mục vòng 1 đã hết: (1) khoá config sai mục — nay giải được, cổng ghi bằng chứng nhận; (2) E5 là `echo` — nay là job `scripts` thật
+trong container uid không có dòng passwd: nhánh 815 qua · 0 đỏ, đối chứng `main` f181dc3ed đỏ đúng một tệp
+`scripts/chep-db-sang-m5.test.mjs` («uv_os_get_passwd returned ENOENT» tại `chep-db-sang-m5.mjs:29`).
 
 ## Trong hợp đồng
 
-Mục đầu chặn làn máy (vòng này BLOCKED); các mục còn lại là phép đo hẹp hơn câu AC, hành vi hiện tại đúng, nên không làm vòng này
-REJECT.
+Các mục dưới là phép đo hẹp hơn câu AC hay lệch chữ; hành vi hiện tại đúng, nên không làm vòng này REJECT.
 
-- **`evals.yaml` trỏ khoá config không có: E1–E5 khai `config:executors.script.ht58_*`, ba khoá nằm dưới `executors.test` (AC-1…AC-5)**
-  — `_acceptance/config.yaml` dòng 123-125 đặt `ht58_test`, `ht58_ranh_gioi`, `ht58_soat_m5` trong mục `test:`; mục `script:` không có
-  chúng. Cổng ghi bằng chứng từ chối báo cáo trỏ khoá khai, `repin-lane.mjs` dừng khi giải lệnh E1, nên hồ sơ không ghim được và lưới
-  trước gộp không có pin hợp lệ. Sửa: đổi 5 dòng `cmd` thành `config:executors.test.ht58_*` (chỉ `_acceptance/`), rồi ghim lại; lệnh
-  ở khoá thật người chấm đã chạy, xanh.
-  file: `_acceptance/chep-db-m5-nap-khong-can-passwd/evals.yaml` (dòng 7, 14, 21, 28, 35) · severity: high
-- **E5 (AC-5) chưa có bằng chứng máy; lệnh khai cho E5 là `echo`, luôn thoát 0 (AC-5)** — E5 khai `status: not-run`, hợp đồng ghi
-  chạy ngoài lượt chấm bằng `soat-m5` từ phiên trên Mac mini. Lượt chấm này không gọi được khoá soát M5 nên AC-5 chưa đo. Nếu bộ
-  chấm nào đó thi hành `ht58_soat_m5`, nó ra mã 0 mà không đo gì.
-  file: `_acceptance/config.yaml` · severity: medium
+- **AC-5 viết theo lượt soát M5, E5 đo bằng `ci-test-local --job scripts`; Notes hợp đồng còn ghi AC-5 chạy ngoài lượt chấm (AC-5)** —
+  E5 chạy đúng job `scripts` của CI trong container như lượt soát M5 làm, nhưng không qua lệnh `soat-m5` và không ghi `soat-m5
+  ket-qua`; dòng sổ S4-r1 nêu đổi chỗ trỏ, chữ AC-5 và dòng Notes («chạy ngoài lượt chấm S4») chưa sửa theo.
+  file: `_acceptance/chep-db-m5-nap-khong-can-passwd/contract.md` (dòng 35, 55) · severity: low
 - **Ca chiều đỏ `HT58-AC-1-do` đo trên bản sao dựng lại, không trên `main` (AC-1)** — ca chép mô-đun mới rồi nối lại dòng `NHA`, chỉ
   chứng tỏ một lời gọi `userInfo` lúc nạp thì ném dưới giả lập. Chiều đỏ trên `main` thật do người chấm đo (đối chứng `dc_main_nap`,
   `dc_main_test`: ném ENOENT).
