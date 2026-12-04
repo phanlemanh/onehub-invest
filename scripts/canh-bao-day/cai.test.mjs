@@ -111,7 +111,8 @@ describe("VH1b-AC-1 plist", { skip: !coPlutil && "không có /usr/bin/plutil (ch
 
   test("VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs", () => {
     const home = tam("vehome");
-    const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } });
+    // cwd là thư mục tạm: gốc mặc định phải theo vị trí cai.mjs, không theo thư mục đang đứng.
+    const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", cwd: home, env: { PATH: process.env.PATH, HOME: home } });
     assert.equal(r.status, 0, r.stderr);
     const { lintOk, obj } = docPlist(r.stdout);
     assert.ok(lintOk, "plutil -lint đỏ");
@@ -239,6 +240,8 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
     ["worktree", () => ({ mt: { ...moiTruong(), root: path.join(tam("wt"), ".claude/worktrees/x") }, bc: boChayGia() }), "worktree"],
     ["nhánh", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/x" }) }), "nhánh"],
     ["nhánh chứa chữ main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "feat/main-x" }) }), "nhánh"],
+    ["nhánh tận cùng bằng main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "zcode/zv-main" }) }), "nhánh"],
+    ["nhánh bắt đầu bằng main", () => ({ mt: moiTruong(), bc: boChayGia({ nhanh: "main-cu" }) }), "nhánh"],
     ["token vắng", () => ({ mt: moiTruong({ token: null }), bc: boChayGia() }), "token vắng"],
     ["quyền token", () => ({ mt: moiTruong({ quyen: 0o644 }), bc: boChayGia() }), "quyền token"],
     ["quyền token 0400", () => ({ mt: moiTruong({ quyen: 0o400 }), bc: boChayGia() }), "quyền token"],
@@ -453,7 +456,7 @@ const LECH = [
   ["than không mở đầu bằng dòng khoá", goiTin({ than: "nội dung\ncanh-bao-khoa: s03\nthêm" })],
 ];
 /** Mẫu biên của các luật (không thêm luật): mỗi mẫu hai bộ đọc phải cùng từ chối, đường vào thật thoát 1. */
-const goiThieuNguon = () => { const g = goiTin(); delete g.client_payload.nguon; return g; };
+const goiThieu = (k) => { const g = goiTin(); delete g.client_payload[k]; return g; };
 const BIEN = [
   ["khoá có đầu lạ (neo đầu)", goiTin({ khoa: "xs03" })],
   ["khoá có đuôi lạ (neo cuối)", goiTin({ khoa: "s03;y" })],
@@ -461,7 +464,12 @@ const BIEN = [
   ["khoá job-fail chữ hoa", goiTin({ khoa: "job-fail:ABC" })],
   ["v là chuỗi \"1\"", goiTin({ v: "1" })],
   ["nguồn ba chữ số", goiTin({ nguon: "S123" })],
-  ["thiếu khoá nguon", goiThieuNguon()],
+  ["thiếu khoá nguon", goiThieu("nguon")],
+  ["thiếu khoá v", goiThieu("v")],
+  ["thiếu khoá viec", goiThieu("viec")],
+  ["thiếu khoá trang_thai", goiThieu("trang_thai")],
+  ["thiếu khoá khoa", goiThieu("khoa")],
+  ["than mở đầu bằng khoá dài hơn (dòng khoá phải trọn dòng)", goiTin({ than: "canh-bao-khoa: s03-nap\nnội dung" })],
 ];
 const HOP_LE = [
   goiTin(),
