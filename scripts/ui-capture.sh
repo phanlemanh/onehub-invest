@@ -3,6 +3,7 @@
 # Chụp một trang ra FILE (khung bằng chứng cho slideshow Cổng 2) qua playwright-cli
 # (npm i -g @playwright/cli), session riêng theo PID. URL /ops/** tự đăng nhập bằng tài
 # khoản ops thử và che tầng A trước khi chụp (ON10) — chi tiết ở scripts/ui-capture-login.mjs.
+# Trang /ops/** bắt buộc có DATABASE_URL; thiếu thì thoát 8 trước khi chạm DB (scripts/ui-capture-login.mjs).
 # Chế độ: UI_CAPTURE_SCHEME=dark · UI_CAPTURE_SIZE=390x844.
 set -euo pipefail
 
