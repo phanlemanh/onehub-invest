@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d2d75b747f3117b2be7834c356ef21182d4b5e96
-human_signoff:
+human_signoff: Mạnh 2026-12-04
 ---
 
 # Evidence Report: chi-so-muc-gan
