@@ -71,7 +71,7 @@ const dong = (s) => s.split("\n").filter(Boolean);
 /** Máy chủ giả nhận WEBHOOK; trả { url, bodies, dong() }. */
 async function mayNhan() {
   const bodies = [];
-  const s = createServer((req, res) => { let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => { bodies.push(b); res.end("{}"); }); });
+  const s = createServer((req, res) => { let b = ""; req.setEncoding("utf8"); req.on("data", (d) => { b += d; }); req.on("end", () => { bodies.push(b); res.end("{}"); }); });
   await new Promise((r) => s.listen(0, "127.0.0.1", r));
   return { url: `http://127.0.0.1:${s.address().port}/`, bodies, dong: () => new Promise((r) => s.close(r)) };
 }
@@ -90,6 +90,8 @@ test("VH2-AC-4 check-freshness: sáu ô {song, dut, khong-do-duoc} × {chữ, --
       const [noiCo, noiKhong] = raDut ? [r.stderr, r.stdout] : [r.stdout, r.stderr];
       assert.equal(dong(noiCo).filter(laNhip).length, 1, `${ten}: đúng một dòng nhịp ở ${raDut ? "stderr" : "stdout"}`);
       assert.equal(dong(noiKhong).filter(laNhip).length, 0, `${ten}: không dòng nhịp ở luồng kia`);
+      const chu = { song: /Nhịp sống S03: sống — /, dut: /Nhịp sống S03: đứt — /, "khong-do-duoc": /Nhịp sống S03: không đo được — / }[tt];
+      assert.match(dong(noiCo).find(laNhip), chu, `${ten}: chữ của dòng nhịp đúng trạng thái`);
       if (json) {
         assert.equal(r.stdout, dc.stdout, `${ten}: stdout giống từng byte bản trước`);
         assert.deepEqual(JSON.parse(r.stdout), JSON.parse(dc.stdout));
@@ -106,6 +108,22 @@ test("VH2-AC-4 check-freshness: sáu ô {song, dut, khong-do-duoc} × {chữ, --
   }
   assert.equal(so, 6);
   console.log("VH2-AC-4: 6/6 ô");
+});
+
+test("VH2-AC-4 mã thoát chỉ do nhịp sống khi không hàng SLO nào xấu: đứt 1, sống 0, không đo được 0", async () => {
+  // Trên DB lượt, bản đối chứng có thể đã thoát 1 vì hàng SLO quá hạn, che mất mã thoát của dòng nhịp. Ở đây sổ nguồn rỗng (client giả):
+  // mã thoát chỉ còn do nhịp sống.
+  const { runCheck } = await import("./check-freshness.mjs");
+  const rong = { query: async () => ({ rows: [] }) };
+  const now = new Date("2026-12-03T05:00:00Z");
+  const nhip = (tt) => tt === "khong-do-duoc" ? { code: "S03", status: tt, reason: "không có thư mục bản thu", error: "KHONG_CO" }
+    : { code: "S03", status: tt, ageSeconds: tt === "dut" ? 3600 : 60, thresholdSeconds: 1800, held: false, frame: "day", last: now.toISOString() };
+  for (const json of [false, true]) {
+    assert.equal((await runCheck(rong, { now, json })).exitCode, 0, "không nhịp, không hàng xấu: thoát 0");
+    for (const [tt, ma] of [["dut", 1], ["song", 0], ["khong-do-duoc", 0]]) {
+      assert.equal((await runCheck(rong, { now, json, nhip: nhip(tt) })).exitCode, ma, `${tt} ${json ? "--json" : "chữ"}: mã thoát`);
+    }
+  }
 });
 
 test("VH2-AC-4 không đo được giữ mã thoát bản trước cả khi có hàng quá hạn", { skip: !DB_URL && "thiếu DATABASE_URL" }, async () => {

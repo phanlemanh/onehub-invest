@@ -76,6 +76,7 @@ export async function captureOpsFacts({ script = PUSH, logs = {}, env = {}, args
   let posts = 0;
   const server = http.createServer((req, res) => {
     if (req.method === "POST") posts++;
+    req.setEncoding("utf8"); // ghép chuỗi theo từng mẩu Buffer làm vỡ ký tự nhiều byte nằm vắt qua ranh giới mẩu
     req.on("data", (d) => { body += d; });
     req.on("end", () => { res.writeHead(200, { "content-type": "application/json" }); res.end("{}"); });
   });
