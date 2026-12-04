@@ -213,3 +213,10 @@ test("ACT-AC-8 trang soát mẫu: mỗi tin một mục, hiện mọi ảnh đã
   if (JSON.stringify(theoNhom) !== '{"cong_khai":1,"lo_nguon":1}') sai.push(`đếm nhóm ${JSON.stringify(theoNhom)}`);
   assert.deepEqual(sai, [], `ACT-AC-8: ${sai.join(" · ")}`);
 });
+
+test("ACT-AC-4 lệnh dựng từ chối model ngoài ba model trước khi chạm DB", async () => {
+  const { dungAnhCongKhai } = await import("../anh-cong-khai.mjs");
+  const client = { query: async () => { throw new Error("chạm DB"); } };
+  await assert.rejects(dungAnhCongKhai(client, { model: "gpt-5", goiModel: async () => ({}), dich: {} }),
+    (e) => { assert.match(e.message, /ngoài ba model/, `ACT-AC-4: lệnh dựng nhận model ngoài trước khi chạm DB — ${e.message}`); return true; });
+});

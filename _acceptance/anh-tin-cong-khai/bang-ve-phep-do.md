@@ -4,8 +4,8 @@ Mỗi vế của tiêu chí nghiệm thu có đúng một phép đo (eval → ca
 Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã trong bảng của tệp ấy). Chạy:
 
 ```bash
-node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T38, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D54, chỉ M5
+node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T39, không DB, máy nào cũng được
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D59, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -15,7 +15,9 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 |---|---|---|---|---|
 | AC-1 | `media_public` bảy cột + `created_at`, `media_anh_kiem` có mặt | E1 | ACT-AC-1 áp hai lần | D3 |
 | AC-1 | CHECK `object_key` từ chối `/`, `:`, `..`, `?`, đuôi `.jpg`; thông điệp nêu ràng buộc | E1 | ACT-AC-1 CHECK từ chối | D1 |
+| AC-1 | CHECK `object_key` neo cuối: `abcdefgh.webp.jpg`, `abcdefgh.webp?x` bị từ chối | E1 | ACT-AC-1 CHECK từ chối | D57 |
 | AC-1 | CHECK mã nguồn `^S[0-9]{2}$` (từ chối `chotot`) | E1 | ACT-AC-1 CHECK từ chối | D2 |
+| AC-1 | CHECK mã nguồn neo cuối (từ chối `S03x`) | E1 | ACT-AC-1 CHECK từ chối | D58 |
 | AC-1 | UNIQUE (nguồn, tin, thứ tự) | E1 | ACT-AC-1 CHECK từ chối | D22 |
 | AC-1 | CHECK `ket_qua` đủ sáu giá trị | E1 | ACT-AC-1 CHECK từ chối | D23 |
 | AC-1 | áp lần hai không đổi gì (định nghĩa và dòng `ref_lookup`/`ref_field_lookup`) | E1 | ACT-AC-1 áp hai lần | D3, D42 |
@@ -30,11 +32,14 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-2 | dòng `media_public` mang mã nguồn của chính tin (tin S06 có ảnh qua cổng → `S06`) | E7 (DB) | ACT-AC-7 | D51 |
 | AC-2 | bỏ tin nghỉ (không xét) | E2 | ACT-AC-2 chọn ảnh | D9 |
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
+| AC-2 | tin nghỉ đếm theo tin, không theo ảnh (tin nghỉ hai ảnh đếm 1) | E2 | ACT-AC-2 chọn ảnh | D59 |
 | AC-2 | tin không tệp đếm theo lý do (đếm theo tin) | E2 | ACT-AC-2 chọn ảnh | D25 |
 | AC-2 | ảnh trùng nội dung chỉ một lần gọi model | E2 | ACT-AC-2 chọn ảnh | D7 |
+| AC-2 | khử trùng theo byte tệp, không theo đường (hai tệp khác đường cùng byte → một lời gọi, một tệp ở đích); `noi_dung_sha256` = sha256 byte tệp | E2 | ACT-AC-2 chọn ảnh | D55 |
 | AC-2 | ảnh trùng nội dung bị loại (giấy tờ) cũng chỉ một lần gọi model | E2 | ACT-AC-2 ảnh đầu bị loại trước cổng | D47 |
 | AC-2 | ảnh đầu hỏng nội dung, quá nhỏ hay ngoài gốc thì xét ảnh kế trong cùng lượt | E2 | ACT-AC-2 ảnh đầu bị loại trước cổng | D48, D49 |
 | AC-2 | đường ngoài gốc kho thô bị từ chối | E2 | ACT-AC-2 chọn ảnh | D6 |
+| AC-2 | thư mục anh em cùng tiền tố với gốc kho (`<gốc>-ngoai`) cũng là ngoài gốc | E2 | ACT-AC-2 chọn ảnh | D56 |
 | AC-2 | tệp có mà không đọc được → `loi_doc`, lượt chạy tiếp tới ảnh kế | E2 | ACT-AC-2 tệp có mà không đọc được | D32 |
 | AC-3 | WebP cạnh dài 480 px đúng tỉ lệ (±1) | E3 | ACT-AC-3 ảnh thu nhỏ | T2 |
 | AC-3 | không còn EXIF/XMP/ICC (đầu vào đối chứng có cả ba khối) | E3 | ACT-AC-3 ảnh thu nhỏ | T1, T26 |
@@ -57,6 +62,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-4 | ảnh trong thân lượt dựng gửi đi là WebP thu nhỏ sạch, không phải ảnh gốc | E2 (DB) | ACT-AC-2 chọn ảnh | D40 |
 | AC-4 | thân phía agent: một tin người dùng, đúng câu và ảnh | E4 | ACT-AC-4 agent | T9, T10 |
 | AC-4 | model ngoài ba model bị từ chối trước khi gọi (pipeline, agent) | E4 | ACT-AC-4 model ngoài | T8, T11 |
+| AC-4 | lệnh dựng từ chối model ngoài ba model ngay đầu lượt, trước khi chạm DB (cả lượt chỉ dùng lại kết luận cũ) | E4 | ACT-AC-4 lệnh dựng từ chối model ngoài | T39 |
 | AC-4 | danh sách được phép đúng ba model, mỗi tên trỏ đúng mã model (pipeline, agent) | E4 | ACT-AC-4 model ngoài; ACT-AC-4 agent: đúng ba model | T27, T28, T29 |
 | AC-4 | model thật nhận ảnh (`moHinh`) đúng mã gateway của ba model | E4 | ACT-AC-4 agent: mỗi tên trỏ đúng model thật | T31, T32 |
 | AC-5 | mỗi ảnh `cong_khai` một tệp, một dòng; ghi sau khi đẩy thành công | E5 | ACT-AC-5 năm ảnh | D12 |

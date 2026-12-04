@@ -32,7 +32,7 @@ before(async () => {
   ngoai = mkdtempSync(join(tmpdir(), "act-ngoai-"));
   mkdirSync(join(kho, "actx", SNAP, "media"), { recursive: true });
 });
-after(async () => { await c?.end(); rmSync(kho, { recursive: true, force: true }); rmSync(ngoai, { recursive: true, force: true }); });
+after(async () => { await c?.end(); for (const t of [kho, ngoai, `${kho}-ngoai`]) rmSync(t, { recursive: true, force: true }); });
 const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } };
 const dau = async () => (await c.query(DAU)).rows[0].md5;
 
@@ -125,7 +125,9 @@ test("ACT-AC-1 CHECK từ chối object_key có /, :, .., ?, đuôi .jpg và mã
       VALUES ('AAAAAAAAAAAAAAAAAAAAAA', $1, 'act-c1', 0, $2, 480, 360)`, [nguon, ok]);
     for (const [nguon, ok, rang] of [["S03", "a/b1234567.webp", "media_public_object_key"], ["S03", "ab:c12345.webp", "media_public_object_key"],
       ["S03", "a..b12345.webp", "media_public_object_key"], ["S03", "abc12345?.webp", "media_public_object_key"], ["S03", "abcdefgh.jpg", "media_public_object_key"],
-      ["chotot", "abcdefgh.webp", "media_public_ma_nguon"]]) {
+      // Đuôi sau «.webp» (đuôi .jpg thật, chuỗi truy vấn) và mã nguồn dài hơn S0x: đo hai neo «$» của CHECK.
+      ["S03", "abcdefgh.webp.jpg", "media_public_object_key"], ["S03", "abcdefgh.webp?x", "media_public_object_key"],
+      ["chotot", "abcdefgh.webp", "media_public_ma_nguon"], ["S03x", "abcdefgh.webp", "media_public_ma_nguon"]]) {
       await c.query("SAVEPOINT s");
       await assert.rejects(chen(nguon, ok), (e) => { assert.match(e.message, new RegExp(rang), `ACT-AC-1: «${ok}»/${nguon} không nêu ${rang}`); return true; });
       await c.query("ROLLBACK TO SAVEPOINT s");
@@ -170,15 +172,24 @@ test("ACT-AC-2 chọn ảnh: ma trận viết trước, mỗi ô một assert; �
     await tin("act-b"); await anh("act-b", 0, `${SNAP}/media/khong-co.jpg`); await anh("act-b", 1, await tepAnh("ok"));
     await tin("act-c");
     for (const [i, l] of ["giay_to", "lo_nguon", "giay_to", "ok"].entries()) await anh("act-c", i, await tepAnh(l));
-    await tin("act-d", { nghi: true }); await anh("act-d", 0, await tepAnh("ok"));
+    await tin("act-d", { nghi: true }); await anh("act-d", 0, await tepAnh("ok")); await anh("act-d", 1, await tepAnh("ok"));
     const chung = await tepAnh("ok", { ten: "chung.jpg", xanh: 77 });
     await tin("act-e1"); await anh("act-e1", 0, chung);
     await tin("act-e2"); await anh("act-e2", 0, chung);
     writeFileSync(join(ngoai, "ngoai.jpg"), readFileSync(join(kho, "actx", chung)));
     symlinkSync(join(ngoai, "ngoai.jpg"), join(kho, "actx", SNAP, "media", "tron.jpg"));
     await tin("act-f"); await anh("act-f", 0, `${SNAP}/media/tron.jpg`);
+    // Thư mục anh em cùng tiền tố với gốc kho (`<gốc>-ngoai`): vẫn là ngoài gốc.
+    mkdirSync(`${kho}-ngoai`, { recursive: true });
+    writeFileSync(join(`${kho}-ngoai`, "x.jpg"), readFileSync(join(kho, "actx", await tepAnh("ok", { ten: "anh-em.jpg", xanh: 61 }))));
+    symlinkSync(join(`${kho}-ngoai`, "x.jpg"), join(kho, "actx", SNAP, "media", "tron-anh-em.jpg"));
+    await tin("act-f2"); await anh("act-f2", 0, `${SNAP}/media/tron-anh-em.jpg`);
+    // Cùng byte với «chung» mà khác tệp, khác đường: khử trùng theo nội dung, không theo đường.
+    const ban2 = `${SNAP}/media/chung-ban-hai.jpg`;
+    writeFileSync(join(kho, "actx", ban2), readFileSync(join(kho, "actx", chung)));
+    await tin("act-e3"); await anh("act-e3", 0, ban2);
     await tin("act-g"); await anh("act-g", 0, `${SNAP}/media/khong-co-1.jpg`); await anh("act-g", 1, null);
-    const ids = ["act-a", "act-b", "act-c", "act-d", "act-e1", "act-e2", "act-f", "act-g"];
+    const ids = ["act-a", "act-b", "act-c", "act-d", "act-e1", "act-e2", "act-e3", "act-f", "act-f2", "act-g"];
     const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r1", offerIds: ids });
     const sai = [];
     const o = (ten, ok) => { if (!ok) sai.push(ten); };
@@ -191,12 +202,16 @@ test("ACT-AC-2 chọn ảnh: ma trận viết trước, mỗi ô một assert; �
     const e1 = await pubCua("act-e1"), e2 = await pubCua("act-e2");
     o("hai tin chung ảnh → hai dòng", e1.length === 1 && e2.length === 1);
     o("hai dòng trỏ cùng một tệp, khoá riêng", e1[0]?.object_key === e2[0]?.object_key && e1[0]?.media_key !== e2[0]?.media_key);
-    o("ảnh trùng nội dung một lần gọi model", goi.length === 1 + 1 + 3 + 1); // a, b, ba ảnh của c, một lần cho e1+e2
-    o("đường ra ngoài gốc kho bị từ chối", (await pubCua("act-f")).length === 0 && dem.ngoai_goc === 1);
+    o("ảnh trùng nội dung một lần gọi model (cả bản khác tệp)", goi.length === 1 + 1 + 3 + 1); // a, b, ba ảnh của c, một lần cho e1+e2+e3
+    const e3 = await pubCua("act-e3");
+    o("tệp khác đường cùng byte trỏ cùng tệp ở đích", e3.length === 1 && e3[0].object_key === e1[0]?.object_key);
+    const shaDb = (await c.query(`SELECT noi_dung_sha256 FROM media_anh_kiem WHERE media_key = 'act_act-e3_0'`)).rows[0]?.noi_dung_sha256;
+    o("noi_dung_sha256 = sha256 byte tệp", shaDb === createHash("sha256").update(readFileSync(join(kho, "actx", ban2))).digest("hex"));
+    o("đường ra ngoài gốc kho bị từ chối (kể cả thư mục anh em cùng tiền tố)", (await pubCua("act-f")).length === 0 && (await pubCua("act-f2")).length === 0 && dem.ngoai_goc === 2);
     o("đếm hết ba lượt", dem.het_ba_luot === 1);
     o("tin chỉ có ảnh không tệp → không ảnh, đếm theo tin khong_tep = 1 (act-b có ảnh hai nên không đếm)", (await pubCua("act-g")).length === 0 && dem.khong_tep === 1);
     o("ảnh lẻ không tệp đếm riêng anh_khong_tep = 3", dem.anh_khong_tep === 3);
-    o("đếm tin = số tin sống được xét", dem.tin === 7);
+    o("đếm tin = số tin sống được xét", dem.tin === 9);
     o("đường ../ bị từ chối ở bộ đọc đường", duongTep(kho, `${SNAP}/../../x.jpg`) === null && duongTep(kho, "/etc/x.jpg") === null);
     o("một tệp mỗi nội dung ở đích", readdirSync(d).length === 3);
     const lot = await lotVaoThan(goi, ids);

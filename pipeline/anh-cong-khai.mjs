@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
-import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
+import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, MODEL_DUOC_PHEP, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
 import { taoDich } from "./lib/day-anh.mjs";
 import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
@@ -44,6 +44,8 @@ export function duongTep(goc, local) {
  *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib)
  */
 export async function dungAnhCongKhai(client, o) {
+  // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
+  if (!MODEL_DUOC_PHEP.includes(o.model)) throw new Error(`lệnh dựng: model «${o.model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
   const goc = o.goc ?? gocAnh();
   const nguon = o.nguon ?? ["S03", "S06"];
   const sinhKhoa = o.khoaCongKhai ?? (() => khoaCongKhai());

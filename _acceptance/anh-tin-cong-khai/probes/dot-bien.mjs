@@ -76,6 +76,7 @@ const DOT_BIEN = [
   ["T36", "AC-4", "dòng loi_model có quote căn cứ, đúng loại lỗi", LIB, "return dong(KET_QUA.loi_model, null, CAN_CU_LOI.goi_loi);", "return dong(KET_QUA.loi_model);", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*lỗi mạng: thiếu quote/],
   ["T37", "AC-7", "lệnh đo in mỗi cột đúng số theo đầu bảng", DO, "${r.da_xet} | ${r.cong_khai}", "${r.cong_khai} | ${r.da_xet}", "lib", "^ACT-AC-7 dòng in", /ACT-AC-7: dòng in lệch đầu bảng — đã xét: 3/],
   ["T38", "AC-8", "trang soát hiện mọi ảnh đã xét bị loại của tin, không chỉ ảnh cuối", "pipeline/lib/anh-cong-khai-mau.mjs", "for (const a of (m.anh ?? []).filter((x) => x.ket_qua !== \"cong_khai\"))", "for (const a of (m.anh ?? []).filter((x) => x.ket_qua !== \"cong_khai\").slice(-1))", "lib", "^ACT-AC-8 trang soát", /ACT-AC-8: ảnh loại trên trang: giay_to,lo_nguon/],
+  ["T39", "AC-4", "lệnh dựng từ chối model ngoài ba model trước khi chạm DB", MAIN, "  if (!MODEL_DUOC_PHEP.includes(o.model)) throw", "  if (false) throw", "lib", "^ACT-AC-4 lệnh dựng từ chối", /ACT-AC-4: lệnh dựng nhận model ngoài trước khi chạm DB — chạm DB/],
   // ---- nhóm DB
   ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
   ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
@@ -130,6 +131,11 @@ const DOT_BIEN = [
   ["D52", "AC-2", "lệnh dựng chỉ xét tin của nguồn được gọi", MAIN, "WHERE o.source = ANY ($1::text[]) AND", "WHERE $1::text[] IS NOT NULL AND", "itest", "^ACT-AC-2 lệnh dựng chỉ xét nguồn", /ACT-AC-2 lọc nguồn: tin được xét hay công khai: act-n3,act-n5,act-n6/],
   ["D53", "AC-2", "tin nghỉ chỉ đếm của nguồn được gọi", MAIN, "WHERE r.retired_at IS NOT NULL AND r.source = ANY ($1::text[]) AND", "WHERE r.retired_at IS NOT NULL AND $1::text[] IS NOT NULL AND", "itest", "^ACT-AC-2 lệnh dựng chỉ xét nguồn", /tin nghỉ đếm 2, cần 1/],
   ["D54", "AC-4", "dòng loi_model trong DB giữ model", MAIN, "d.quote ?? null, d.model ?? null,", "d.quote ?? null, d.ket_qua === KET_QUA.loi_model ? null : (d.model ?? null),", "itest", "^ACT-AC-5 năm ảnh", /dòng loi_model có model, run_id, quote/],
+  ["D55", "AC-2", "khử trùng theo nội dung tệp, không theo đường", MAIN, "const sha = sha256(buf);", "const sha = sha256(Buffer.from(duong.tep));", "itest", "^ACT-AC-2 chọn ảnh", /ảnh trùng nội dung một lần gọi model \(cả bản khác tệp\)/],
+  ["D56", "AC-2", "thư mục anh em cùng tiền tố với gốc kho là ngoài gốc", MAIN, "!that.startsWith(gocThat + sep)", "!that.startsWith(gocThat)", "itest", "^ACT-AC-2 chọn ảnh", /đường ra ngoài gốc kho bị từ chối \(kể cả thư mục anh em/],
+  ["D57", "AC-1", "CHECK object_key neo cuối «.webp$»", MIG, "{8,128}\\.webp$'", "{8,128}\\.webp'", "itest", "^ACT-AC-1 CHECK", /✖ ACT-AC-1 CHECK từ chối/],
+  ["D58", "AC-1", "CHECK mã nguồn neo cuối «$»", MIG, "'^S[0-9]{2}$'", "'^S[0-9]{2}'", "itest", "^ACT-AC-1 CHECK", /✖ ACT-AC-1 CHECK từ chối/],
+  ["D59", "AC-2", "tin nghỉ đếm theo tin, không theo ảnh", MAIN, "SELECT count(DISTINCT r.offer_id)::int AS n FROM sale_offer_records r", "SELECT count(*)::int AS n FROM sale_offer_records r", "itest", "^ACT-AC-2 chọn ảnh", /tin nghỉ → đếm theo lý do tin_nghi = 1/],
   ["D20", "AC-5", "hai tin chung ảnh trỏ một tệp qua các lượt (theoSha giữ dòng có tệp)", MAIN, "ORDER BY (p.object_key IS NOT NULL)", "ORDER BY (p.object_key IS NULL)", "itest", "^ACT-AC-5 hai tin chung", /ACT-AC-5: ô sai — .*đích chỉ có một tệp/],
   ["D21", "AC-7", "lượt mẫu đo trên đúng tập tin của mẫu (offerIds)", DO, "const ids = offerIds ?? null;", "const ids = null;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*tin: lệnh/],
 ];
