@@ -5,7 +5,7 @@ slug: db-thu-khong-treo
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-04T01:56:54Z
 approved_by: Mạnh
