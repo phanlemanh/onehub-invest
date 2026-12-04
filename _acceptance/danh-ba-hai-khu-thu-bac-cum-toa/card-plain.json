@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Trong Danh bạ, 38 toà của The Rainbow và The Origami (Vinhomes Grand Park) sẽ nằm dưới cụm toà của mình (S1, S2, S3, S5, S6–S10), không còn treo thẳng dưới phân khu.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ đưa đủ 38/38 toà của hai phân khu vào đúng cụm theo tiền tố tên toà (hôm nay 0/38)."},
+    {"id":"AC-2","p":"Sẽ xếp toà vào cụm khi phân khu có đúng một cụm con, chưa nghỉ, cùng tiền tố."},
+    {"id":"AC-3","p":"Sẽ giữ toà ở phân khu khi cụm thuộc phân khu khác, đã nghỉ, bị trùng, hoặc tên toà không có tiền tố."},
+    {"id":"AC-4","p":"Sẽ giữ nguyên mọi toà khác trong Danh bạ — chỉ 38 toà này đổi chỗ."},
+    {"id":"AC-5","p":"Sẽ lùi được về đúng như cũ bằng một tệp lùi, và chạy lại không lỗi."},
+    {"id":"AC-6","p":"Sẽ chuyển 815 tin rao của 38 toà sang trỏ cụm; mọi tin khác giữ nguyên."},
+    {"id":"AC-7","p":"Sẽ giữ tốc độ đọc tin theo toà dưới 1 giây (hôm nay 0,67 giây)."},
+    {"id":"AC-8","p":"Sẽ soát đủ 22 chỗ trong hệ thống đang đọc vị trí toà, để không chỗ nào làm rơi 38 toà khi hỏi theo phân khu."},
+    {"id":"AC-9","p":"Sẽ bảo đảm 815 tin khi lên cloud vẫn hiện tên khu trên Invest, không ô nào rỗng, và số tin của Grand Park không đổi."}
+  ],
+  "wont_do": [
+    {"id":"OOS-1","p":"KHÔNG làm 16 toà Vinhomes Smart City: chưa có cụm để xếp vào, dựng cụm là việc riêng."},
+    {"id":"OOS-2","p":"KHÔNG sửa các lỗi khác của Grand Park (nút toà sai loại, hai phân khu Rainbow trùng tên, toà treo dưới dự án) — mỗi lỗi đi thẻ riêng."},
+    {"id":"OOS-3","p":"KHÔNG ghi đè vị trí gốc của toà: chỉ đổi cách hệ thống đọc, dữ liệu gốc giữ nguyên."},
+    {"id":"OOS-4","p":"KHÔNG đổi giao diện Invest (ví dụ hiện «The Rainbow · S1»): việc giao diện riêng."},
+    {"id":"OOS-5","p":"KHÔNG chạy lệnh nào trên cloud: tin đổi theo lượt đồng bộ thường."}
+  ],
+  "coverage_plain": [
+    {"i":0,"p":"Mọi đường hệ thống chọn chỗ đứng cho toà đều có một ca thử riêng (AC-2, AC-3 — xếp vào cụm hay giữ phân khu) và một số đếm trên dữ liệu thật (AC-4)."},
+    {"i":1,"p":"Năm tình huống của cụm — khớp, khác phân khu, đã nghỉ, trùng, không tiền tố — mỗi tình huống một ca thử (AC-2, AC-3)."},
+    {"i":2,"p":"Trên dữ liệu thật: hai khu thử, phần còn lại của Danh bạ và tin của toà đều có số đo trước/sau (AC-1, AC-4, AC-6)."},
+    {"i":3,"p":"Vận hành: lùi được, chạy lại được, không chậm hơn (AC-5, AC-7)."},
+    {"i":4,"p":"Mọi chỗ đọc vị trí toà phía sau — Danh bạ trên Ops, tin rao, đường lên cloud, tên trên Invest — đều có bài thử (AC-6, AC-8, AC-9)."},
+    {"i":5,"p":"Mỗi đường chọn chỗ đứng mới có ít nhất một ca thử cấy sẵn và một số đếm thật."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"Thiếu bài thử cho tin khi lên cloud và tên khu trên Invest — đã thêm AC-9. Đã dò: Invest chỉ hiện tên, không lọc tin theo phân khu."},
+    {"i":1,"p":"Danh sách chỗ đọc vị trí toà viết tay chỉ có 5 chỗ; dò toàn kho ra 22 — đã đổi bài thử sang so với danh sách dò lúc chạy."},
+    {"i":2,"p":"Lùi mới chỉ thử trên dữ liệu cấy — đã thêm bước lùi trên bản chép dữ liệu thật."},
+    {"i":3,"p":"Hai đường chọn chỗ đứng cũ chưa có ca thử — đã thêm hai ca."},
+    {"i":4,"p":"Ngưỡng «chết» chưa có hạn — đã đề xuất hạn 11/12, anh đổi được ở cổng này."}
+  ]
+}
