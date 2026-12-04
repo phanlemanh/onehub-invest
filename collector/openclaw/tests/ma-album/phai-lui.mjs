@@ -27,6 +27,8 @@ export const HET_LUOT_RE = /giving up after \d+ restart attempts|auto-restart sk
 // Đóng bộ nghe tin (log thật: «listener closed (3003)», «listener error», «channel exited»).
 const DONG_RE = /listener (closed|error)|channel exited/i;
 const KHOI_RE = /starting .*provider/i;
+// Tuổi tối đa của dòng cuối log chạy bộ canh khi phán (CLI): 2 nhịp launchd 5′, cùng điều kiện 3 của tien-kiem.mjs.
+export const TUOI_CANH_PHUT = 10;
 
 const SO_TR = /^\d+\|\d+$/;
 
@@ -123,13 +125,20 @@ if (process.argv[1]?.endsWith("phai-lui.mjs") && process.argv[2]) {
   try { launchctlList = execFileSync(LAUNCHCTL, ["list"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch {}
   const kenh = readdirSync(join(ROOT, "scripts")).find((f) => /^[a-z]+-watchdog\.sh$/.test(f) && f !== "kev-watchdog.sh")?.replace("-watchdog.sh", "") ?? "";
   // Tệp của bộ canh nằm ở checkout chính (launchd chạy bộ canh từ đó), KHÔNG theo gốc kho chứa script này — chạy từ worktree
-  // mà đọc theo ROOT thì thiếu tệp và mù vế bộ canh (GT0 tự soát #1). Không thấy log chạy của bộ canh ở đó → không chứng minh
-  // được bộ canh im → dung-goi-Manh. Test đặt MAS3_CANH_LOG thì bỏ qua kiểm này (log dựng sẵn).
+  // mà đọc theo ROOT thì thiếu tệp và mù vế bộ canh (GT0 tự soát #1). Không thấy log chạy của bộ canh ở đó, hoặc dòng cuối
+  // cũ hơn TUOI_CANH_PHUT (bộ canh launchd chạy mỗi 5′ — runtime-map; ngưỡng 2 nhịp = 10′, cùng điều kiện 3 của tiền kiểm),
+  // hay không đọc được giờ dòng cuối → bộ canh có thể đã chết → không chứng minh được bộ canh im → dung-goi-Manh.
+  // Test đặt MAS3_CANH_LOG thì bỏ qua kiểm này (log dựng sẵn).
   const thuMucCanh = join(HOME, "dev/onehub-invest/pipeline/logs");
-  if (!process.env.MAS3_CANH_LOG && (!kenh || !existsSync(join(thuMucCanh, `${kenh}-watchdog.log`)))) {
-    console.log("dung-goi-Manh");
-    console.error(`không thấy log chạy của bộ canh (${join(thuMucCanh, `${kenh || "<kênh>"}-watchdog.log`)}) — không chứng minh được bộ canh im`);
-    process.exit(3);
+  if (!process.env.MAS3_CANH_LOG) {
+    const logChay = join(thuMucCanh, `${kenh || "<kênh>"}-watchdog.log`);
+    const dung = (vi) => { console.log("dung-goi-Manh"); console.error(vi); process.exit(3); };
+    if (!kenh || !existsSync(logChay)) dung(`không thấy log chạy của bộ canh (${logChay}) — không chứng minh được bộ canh im`);
+    const cuoi = readFileSync(logChay, "utf8").split("\n").filter((l) => l.trim()).pop() ?? "";
+    const tuoi = (Date.now() - tachT(cuoi)) / 60_000;
+    if (!Number.isFinite(tuoi) || tuoi < 0 || tuoi > TUOI_CANH_PHUT) {
+      dung(`log chạy của bộ canh không mới (dòng cuối ${Number.isFinite(tuoi) ? `${Math.round(tuoi)}′ trước` : "không đọc được giờ"}, ngưỡng ${TUOI_CANH_PHUT}′) — bộ canh có thể đã chết`);
+    }
   }
   const logs = {
     gateway: doc(join(HOME, "Library/Logs/openclaw/gateway.log")),

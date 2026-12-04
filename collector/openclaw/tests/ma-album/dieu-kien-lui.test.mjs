@@ -7,7 +7,7 @@ import { chmodSync, mkdirSync, mkdtempSync, renameSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { phanLui } from "./phai-lui.mjs";
+import { phanLui, TUOI_CANH_PHUT } from "./phai-lui.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BAT = "2026-11-06T03:00:00+07:00";
@@ -149,6 +149,21 @@ test("E8p: CLI thật KHÔNG đặt MAS3_CANH_LOG — đọc tệp bộ canh ở
   // cảnh báo mất marker ghi ở tệp cảnh báo của checkout chính → CLI phải thấy (đọc đúng thư mục mặc định)
   writeFileSync(join(thuMuc, "zalo-watchdog-alerts.log"), `${new Date(Date.now() - 2 * 60_000).toISOString()} KILL: port pluginHooks zalouser BIẾN MẤT\n`);
   assert.equal(chayCli(cay), "lui-bat-lai", "không đọc tệp cảnh báo ở thư mục mặc định");
+});
+test("E8q: CLI thật — log chạy bộ canh CŨ (bộ canh chết sau khi bật, log cũ còn) → dung-goi-Manh; vừa trong ngưỡng → không chặn", () => {
+  const cay = cayCli();
+  delete cay.env.MAS3_CANH_LOG;
+  const thuMuc = join(cay.env.HOME, "dev/onehub-invest/pipeline/logs");
+  mkdirSync(thuMuc, { recursive: true });
+  const ghi = (phut) => writeFileSync(join(thuMuc, "zalo-watchdog.log"), `${new Date(Date.now() - 30 * 60_000).toISOString()} ok — L1..L6\n${new Date(Date.now() - phut * 60_000).toISOString()} ok — L1..L6\n`);
+  ghi(TUOI_CANH_PHUT + 1);
+  assert.equal(chayCli(cay), "dung-goi-Manh", "log bộ canh cũ hơn ngưỡng mà vẫn phán như bộ canh im");
+  ghi(TUOI_CANH_PHUT - 1);
+  assert.equal(chayCli(cay), "chua-ro", "log bộ canh trong ngưỡng bị chặn nhầm");
+  writeFileSync(join(thuMuc, "zalo-watchdog.log"), "dòng không có giờ\n");
+  assert.equal(chayCli(cay), "dung-goi-Manh", "dòng cuối không đọc được giờ mà vẫn cho qua");
+  writeFileSync(join(thuMuc, "zalo-watchdog.log"), `${new Date(Date.now() + 5 * 60_000).toISOString()} ok — L1..L6\n`);
+  assert.equal(chayCli(cay), "dung-goi-Manh", "giờ ở tương lai mà vẫn cho qua");
 });
 
 test("E8h: log gateway xoay inode giữa hai lượt (mv rồi tạo tệp mới) — CLI đọc tệp MỚI theo đường dẫn, phán đổi theo dòng mới", () => {
