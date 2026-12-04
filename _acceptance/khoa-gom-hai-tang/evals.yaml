@@ -8,7 +8,8 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
@@ -47,7 +48,8 @@ evals:
   - id: E5
     criterion: AC-5
     executor: script
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/phan-khu.sh
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/phan-khu.sh
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
@@ -68,7 +70,8 @@ evals:
   - id: E7
     criterion: AC-7
     executor: script
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/duong-noi.sh
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/duong-noi.sh
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/offer-key.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
@@ -88,7 +91,8 @@ evals:
   - id: E9
     criterion: AC-9
     executor: script
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/thuoc.sh
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/thuoc.sh
+    long_running: 60
     paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
     expected: >
       Lệnh đọc nhãn thô của mẫu giữ riêng và 40 cặp audit, chạy khoá cũ và khoá mới, in gộp nhầm, tách nhầm trước và sau kèm cận Wilson 95%;
@@ -100,7 +104,8 @@ evals:
   - id: E10
     criterion: AC-10
     executor: script
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/chay-thu.sh
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/chay-thu.sh
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >

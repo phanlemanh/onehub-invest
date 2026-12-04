@@ -8,6 +8,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
 D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs; H=_acceptance/khoa-gom-hai-tang/probes/gt5-chay-thu.mjs
+. _acceptance/khoa-gom-hai-tang/probes/dung-thu.sh  # dung_thu: nguồn chép theo GT5_NGUON (M5: oneinvest_may_thu)
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 SNAP="${GT5_SNAP:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/collector/snapshots}"
 F=pipeline/lib/gom-tin-hai-tang.mjs; RA="$(mktemp -d)"; cp "$F" "$RA/goc.mjs"
@@ -17,7 +18,7 @@ RC=0
 ke_snap() { [ -d "$SNAP" ] || return 0; find "$SNAP" -type f -print0 | xargs -0 stat -f '%N %z' | sort; }
 nap() { local db=$1 nhan=$2; local t0=$SECONDS; DATABASE_URL="$(U "$db")" node pipeline/transform-zalo.mjs > "$RA/$nhan.txt" 2>&1 || { tail -5 "$RA/$nhan.txt"; echo "ĐỎ: transform lỗi ($nhan)"; exit 1; }; echo "  $nhan: $((SECONDS - t0))s · $(grep -o 'gom hai tầng: BẬT[^·]*' "$RA/$nhan.txt") · $(grep -o 'gạt [0-9]* post thử' "$RA/$nhan.txt")"; }
 ke_snap > "$RA/snap0.txt"; echo "snapshot trước: $(wc -l < "$RA/snap0.txt" | tr -d " ") tệp"
-bash db/db-thu.sh oneinvest_gt5_ct1 >/dev/null || { echo "ĐỎ: không chép được DB thử"; exit 2; }
+dung_thu oneinvest_gt5_ct1 || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 DATABASE_URL="$(U oneinvest_gt5_ct1)" node $D chup "$RA/s0.json"
 node $D nhan oneinvest_gt5_ct1 oneinvest_gt5_ct3 >/dev/null; node $D nhan oneinvest_gt5_ct1 oneinvest_gt5_ct4 >/dev/null
 DATABASE_URL="$(U oneinvest_gt5_ct1)" node $D cong-tac bat "chay-thu"

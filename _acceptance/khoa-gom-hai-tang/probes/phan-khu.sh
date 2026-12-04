@@ -4,9 +4,10 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
 D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs; K=_acceptance/khoa-gom-hai-tang/probes/gt5-phan-khu.mjs
+. _acceptance/khoa-gom-hai-tang/probes/dung-thu.sh  # dung_thu: nguồn chép theo GT5_NGUON (M5: oneinvest_may_thu)
 DB_=_acceptance/khoa-gom-hai-tang/dong-bang/phan-khu.json; U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 RA="$(mktemp -d)"; trap 'for t in oneinvest_gt5_pk oneinvest_gt5_pk_do; do node $D xoa $t >/dev/null 2>&1 || true; done' EXIT
-bash db/db-thu.sh oneinvest_gt5_pk >/dev/null || { echo "ĐỎ: không chép được DB thử"; exit 2; }
+dung_thu oneinvest_gt5_pk || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 DATABASE_URL="$(U oneinvest_gt5_pk)" node $D cong-tac bat "phan-khu probe"
 DATABASE_URL="$(U oneinvest_gt5_pk)" node pipeline/transform-zalo.mjs > "$RA/log.txt" 2>&1 || { tail -5 "$RA/log.txt"; echo "ĐỎ: transform bật lỗi"; exit 1; }
 DATABASE_URL="$(U oneinvest_gt5_pk)" node $K $DB_; RC=$?

@@ -8,6 +8,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
 D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs
+. _acceptance/khoa-gom-hai-tang/probes/dung-thu.sh  # dung_thu: nguồn chép theo GT5_NGUON (M5: oneinvest_may_thu)
 RA="${GT5_RA:-$(mktemp -d)}"; WT="$(mktemp -d)/main"; BASE=oneinvest_gt5_ct
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 F1=pipeline/lib/gom-tin.mjs; F2=pipeline/transform-zalo.mjs; B1="$(mktemp)"; B2="$(mktemp)"; cp "$F1" "$B1"; cp "$F2" "$B2"
@@ -24,7 +25,7 @@ chay() { local db=$1 tep=$2; local t0=$SECONDS; DATABASE_URL="$(U $db)" node "$t
 SHA="$(git rev-parse origin/main)"; echo "đường chuẩn: origin/main $SHA"
 git worktree add --detach "$WT" "$SHA" >/dev/null 2>&1 || { echo "ĐỎ: không dựng được worktree tạm"; exit 2; }
 ln -s "$ROOT/pipeline/node_modules" "$WT/pipeline/node_modules" 2>/dev/null || ln -s "$(readlink "$ROOT/pipeline/node_modules")" "$WT/pipeline/node_modules"
-bash db/db-thu.sh $BASE >/dev/null || { echo "ĐỎ: không chép được DB thử"; exit 2; }
+dung_thu $BASE || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 chay $BASE "$WT/pipeline/transform-zalo.mjs"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s1.json"
 echo "== công tắc vắng"; chay $BASE "$ROOT/$F2"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s2.json"; node $D so-sanh "$RA/s1.json" "$RA/s2.json" bang || RC=1
 echo "== dòng mới nhất bat=false"
