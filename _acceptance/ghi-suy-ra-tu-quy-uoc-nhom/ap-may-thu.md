@@ -5,9 +5,9 @@ Bước áp dựng lại view `offer_building` (155) và chạy bước ghi toà
 chạy bước ấy sau ghép toà. Chỉ ghi `field_assertions` field `universal_property_id` rule `quy-uoc-nhom-toa`.
 
 **Toà do GCQ2 suy ra sẽ lên cloud qua `offer_registry_link`** (view 148 của VT1, đọc `offer_building`) ở lượt `sync-cloud` sau bước
-áp. GCQ2 không đổi `sync-cloud`, không DDL, không chạy lệnh ghi cloud nào. Số dòng ước: tối đa bằng số tin lên `muc = 'toa'` ở mục 2
-(«sau lần một» trừ «trước») — CHỜ lượt đo trên M5. **Mạnh chưa nói được cho dòng này thì KHÔNG áp** (GS phán 04/12): chữ ký chung
-không tự phủ nó. Năm thứ:
+áp. GCQ2 không đổi `sync-cloud`, không DDL, không chạy lệnh ghi cloud nào. Số dòng ước: 21 tin theo quy ước đã duyệt trên máy thu
+(mục 2b); lượt đo M5 với bản nháp ra 38. **Mạnh chưa nói được cho dòng này thì KHÔNG áp** (GS phán 04/12): chữ ký chung không tự phủ
+nó. Năm thứ:
 
 ## 1. Lệnh áp
 
@@ -27,10 +27,32 @@ Trước khi áp, 152 phải có trên máy thu (hồ sơ GCQ1); thiếu thì b�
 
 ## 2. Số chạy thử
 
-Điền sau lượt S4 trên M5: `bash pipeline/scripts/toa-quy-uoc-db.sh do` trên bản chép `oneinvest_may_thu`, bản in ở
-`.acceptance-runs/ghi-suy-ra-tu-quy-uoc-nhom/do-may-thu.md` của lượt chấm. Chép ở đây: số nhóm bật toà kèm n và tỉ lệ điểm; số tin S03
-căn hộ `muc = 'toa'` trước / sau lần một / sau lần hai / sau tắt; số tin quy ước đè ghép toà (phải 0); băm nhóm chưa bật trước = sau;
-số tin nhóm chưa bật có dự án rule `dia-chi-the-nhom` — CHỜ lượt S4.
+**a. Lượt đo E9 trên M5** (M5.chấm-2, 04/12, mã c0a417b43, bản chép máy thu lúc 2026-12-02T12:41Z; chi tiết `cham-m5-0412-v1.md` ở nhánh
+`cham/gcq2-s4-r1`). Bản chép chưa có quy ước nào, nên thước dựng và nạp bản NHÁP:
+
+| | Trước | Lần một | Lần hai | Sau tắt |
+|---|---:|---:|---:|---:|
+| Tin S03 căn hộ `muc = 'toa'` | 3.698 | 3.736 | 3.736 | 3.698 |
+| Chèn / rút (bài) | – | 221 / 0 | 0 / 0 | 0 / 221 |
+
+Nhóm bật toà: 1 (TN-012, 18/18). Tin quy ước đè ghép toà: 0. Băm nhóm chưa bật: trước = sau. Tin nhóm chưa bật có dự án rule
+`dia-chi-the-nhom`: 9.349.
+
+**b. Số này KHÔNG phải số sẽ thấy khi áp.** Nháp có tên tắt «s1», «s2»; Mạnh đã bỏ chúng khi duyệt GCQ1 (03/12). Máy thu đang mang bản đã
+duyệt (TN-012: 61 tên tắt, nháp 63). Đo chỉ đọc ngày 04/12 lúc 02:50Z, trên DB máy thu, cùng mã c0a417b43, không ghi gì:
+
+| Bản quy ước TN-012 | Bài ghi | Tin nhận toà | Tin có toà trước → ước sau | trai-vung (bài) |
+|---|---:|---:|---|---:|
+| Đã duyệt (sẽ áp) | 53 | 21 | 3.707 → 3.728 | 0 |
+| Nháp (có «s1», «s2») | 182 | 36 | 3.707 → 3.743 | 129 |
+
+Phần chênh 129 bài ghi đều là bài khớp «s2». Số ước sau = trước + tin nhận toà: cả 21 tin trước đó chưa có dòng nào ở `offer_building`.
+
+**c. Vì sao nhiều bài mà ít tin:** một tin gom nhiều bài đăng lại, mà `muc = 'toa'` đếm theo tin. Trên máy thu: 53 bài thuộc 21 tin (tin đông
+nhất 15 bài, 13 tin một bài); bản nháp: 182 bài thuộc 36 tin (tin đông nhất 20 bài).
+
+**d. Chưa giải thích được:** đúng 221 bài và mo-ho 115 bài của lượt M5. Bản chép máy thu 02/12 17:47Z (muộn hơn 5 giờ) với cùng nháp chỉ ra
+172 bài, 37 tin, mo-ho 4. Nghi do lượt ghép toà trong 5 giờ ấy, CHƯA chứng minh; cần SELECT trên chính bản chép M5.
 
 Số thật sau bước áp so với «sau lần một» của chạy thử. Được phép lệch phần do lượt nạp giữa hai thời điểm (tin mới, ghép toà mới) và do
 quy ước trên máy thu khác nháp của bản chép; lệch không giải thích được thì dừng và báo, không tự sửa cho khớp.
