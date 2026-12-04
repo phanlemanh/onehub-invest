@@ -13,3 +13,16 @@ Chỗ chạy từng eval (GS chọn 04/12; xem `## Notes` của contract):
 - E4, E5, E7, E9 do N1 chạy trong cùng lượt s4, ghi đầu ra thô và mã thoát vào `evidence/`, rồi lượt chấm M5 ghép vào báo cáo.
 - Bảng lỗi cấy: `BANG-LOI-CAY.md`, sinh bằng `probes/cay-loi.mjs --thuan`; ở 31d41bcb7 cả 12 lỗi cấy không DB bị bắt. Bốn dòng cần DB (E4a, E4b, E4c, E5) chạy bằng `probes/cay-loi.mjs` không cờ, cùng lượt s4 trên Mac mini.
 - Không chạy song song với VH8: hai hàng cùng sửa `pipeline/push-ops-facts.mjs`.
+
+## Kết quả đã chạy (04/12)
+
+- **E6** — chấm-1 chạy trên M5 ở 31d41bcb7: xanh 4/4. Từ đó tới b11498c41 tệp eval đo (`app/src/lib/ops-facts.ts`, `app/tests/nhip-song-facts.test.ts`)
+  không đổi; `pipeline/scripts/capture-ops-facts.mjs` chỉ thêm `req.setEncoding("utf8")` ở máy chủ giả.
+- **E4, E5, E7, E9 + bảng lỗi cấy đủ bảng** — N1 chạy trên Mac mini khi giữ s4, ở b11498c41, giờ lấy từ `date -u` của lượt chạy
+  (`evidence/mac-mini-s4/thoi-gian-ma-thoat.md`): E4, E5, E7, E9 mã 0 (13:43:11Z–13:44:41Z); `probes/cay-loi.mjs` mã 0
+  (13:44:41Z–13:47:08Z), 16/16 lỗi cấy BẮT, 6 đối chứng xanh (`BANG-LOI-CAY.md`).
+- Lượt 1 ở 025e58ff7 (`evidence/mac-mini-s4/lan-1-025e58ff7/`) đỏ hai chỗ, đã sửa ở b11498c41:
+  - E5 đỏ: máy chủ giả nối `Buffer` theo mảnh làm vỡ chữ UTF-8 → thêm `req.setEncoding("utf8")` (mã thật không đổi).
+  - E4a, E4c lọt: bài AC-4 chưa kiểm mã thoát khi không hàng SLO nào xấu và chưa kiểm chữ của dòng nhịp → thêm ca mã thoát và
+    `assert.match` trên chữ dòng.
+- Lượt chấm S4 trên M5 còn: E1, E2, E3, E8 (không DB) và ghép bằng chứng Mac mini vào báo cáo.
