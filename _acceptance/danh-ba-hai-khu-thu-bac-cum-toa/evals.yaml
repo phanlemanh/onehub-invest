@@ -1,0 +1,70 @@
+schema_version: 1
+feature_slug: danh-ba-hai-khu-thu-bac-cum-toa
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.da59_that
+    expected: "exit 0 trên bản chép DB máy thu (M5, DATABASE_URL trỏ oneinvest_may_thu): trong một giao dịch áp migration, đếm toà active của nút 44 và 48: in «hai khu: 38/38 toà dưới cụm, 0 toà có tiền tố treo dưới phân khu», mỗi toà có nút hiệu lực là nút cụm con của phân khu mà meta.s09_cum = tiền tố tên toà; rồi ROLLBACK. Thoát 1 khi số dưới cụm khác số toà có tiền tố, nêu từng toà lệch. Chiều đỏ: chạy cùng lệnh không áp migration (cờ --khong-ap) phải thoát 1 và in «0/38»."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa-that.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.da59_cum
+    expected: "exit 0; trên DB của lượt có migration, cấy dự án → phân khu P (meta.s16_khu_ids có băm khu của toà) → cụm C (s09_cum=S1), toà mang mã S09 «S1.01» và khu S16 trỏ P: assert DA59-AC-2 nút hiệu lực = C, nguon = 's09_cum'. Chiều đỏ: cùng fixture đọc bằng thân view của 114 (áp tệp lùi trong SAVEPOINT) cho nút P, assert ghim thông điệp «DA59-AC-2: toà S1.01 phải ở cụm S1»."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.da59_cum
+    expected: "exit 0; năm ca viết trước, mỗi ca một assert tên DA59-AC-3/<ca>, cùng fixture của E2 biến đổi một điểm: cụm dưới phân khu khác · cụm nghỉ (meta.nghi=true) · hai cụm cùng tiền tố dưới P · mã S09 không tiền tố («Tháp A») · toà không có khu S16 (đường S09 cũ giữ nguyên: cụm qua s09_sector_id) · pk-s09 (toà không khu S16, không cụm S09, có phân khu S09) · cot-goc (toà không khu S16, không S09). Bốn ca đầu: nút = P, nguon = 's16_phan_khu'; ba ca cuối: nút và nguon bằng kết quả thân view 114 trên cùng fixture (áp tệp lùi trong SAVEPOINT). Số assert = 7."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.da59_that
+    expected: "exit 0 trên bản chép: chụp (building_key, region_node_id, region_node_id_goc, nguon) mọi toà trước, áp migration trong giao dịch, chụp lại; in «khác: 38 toà, đều thuộc nút 44/48, chỉ đổi region_node_id + nguon; còn lại N toà giữ nguyên» với N > 0 bằng tổng toà trừ 38. Rồi trong cùng giao dịch áp tệp lùi, chụp lần ba, in «sau lùi: 0 toà khác bản chụp trước áp»; thoát 1 khi một toà ngoài tập đổi, một toà trong tập đổi region_node_id_goc, hay số toà khác sau lùi > 0. ROLLBACK cuối."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa-that.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.da59_cum
+    expected: "exit 0; assert DA59-AC-5/cot: danh sách (tên, kiểu, thứ tự) cột của view sau migration bằng danh sách khi chỉ áp tới 114 (đọc information_schema.columns, không viết tay); DA59-AC-5/chay-lai: áp migration lần hai không lỗi; DA59-AC-5/lui: áp tệp lùi thì bản chụp toà của fixture bằng bản chụp trước migration. Chiều đỏ: bản sao migration thêm một cột vào cuối view làm DA59-AC-5/cot đỏ, nêu tên cột."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, db/migrations/*_v_toa_nut_vung_cum.lui.sql, pipeline/scripts/danh-ba-cum-toa.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.da59_that
+    expected: "exit 0 trên bản chép: so offer_building trước và sau áp trong cùng giao dịch; in «tin đổi: 815, đều của 38 toà, subzone_node_id = cụm của toà; tin khác: không đổi»; số tin vi phạm L7 (§3.2: subzone_node_id trỏ nút không phải subzone, hoặc nút nghỉ; truy vấn viết theo lời luật vì kho chưa có bộ kiểm máy) trước áp bằng sau áp. Số 815 là mốc 04/12: số tin thật lúc chạy in ra, assert là tập tin đổi = tập tin của 38 toà, không phải hằng 815."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa-that.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.da59_that
+    expected: "exit 0 trên bản chép: sau áp, đếm offer_building ba lần, in trung vị; thoát 1 khi trung vị > 1,0 giây, nêu số đo."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/scripts/danh-ba-cum-toa-that.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.da59_doc
+    expected: "exit 0; assert DA59-AC-8/ma-tran: tập bên đọc khai trong test bằng tập tệp lệnh dò (Đường đo của contract) trả lúc chạy — thêm hay bớt một tệp thì đỏ, nêu tên tệp; ma trận viết trước ở ben-doc.txt (22 tệp mốc 04/12). Mỗi bên đọc một assert DA59-AC-8/<tệp>: bên lọc theo nút vùng thì trên DB của lượt có migration, fixture toà trong cụm C dưới phân khu P, hỏi theo P vẫn ra toà; bên không lọc theo nút vùng thì assert tĩnh không có mẫu lọc `region_node_id =`/`subzone_node_id =` theo tham số phân khu. Chiều đỏ: bản sao một bên đọc lọc region_node_id = P (không trèo cha) làm assert của nó đỏ, ghim thông điệp «DA59-AC-8: <tệp> mất toà của cụm»."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, app/src/lib/ops/registry/*.ts, data-api/src/routes/properties.ts, pipeline/lib/*.mjs, pipeline/phan-khu-s16.mjs, pipeline/sync-cloud.mjs, pipeline/sql/600_data_flow.sql, pipeline/scripts/*.mjs, pipeline/scripts/*.sh, pipeline/scripts/danh-ba-cum-toa-doc.itest.mjs, _acceptance/danh-ba-hai-khu-thu-bac-cum-toa/ben-doc.txt]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.da59_that
+    expected: "exit 0 trên bản chép: sau áp, dựng tập dòng offer_registry_link và registry_buildings bằng chính hàm chọn của pipeline/sync-cloud.mjs (import, không chép SQL); in «nút vùng lên cloud: <k> nút, đều có trong tập asset_nodes đồng bộ; tên Invest rỗng: 0/<số tin của 38 toà>; tin theo dự án Grand Park trước = sau = <n>». Thoát 1 khi một nút thiếu trong asset_nodes đồng bộ, một tên rỗng qua truy vấn nối asset_nodes của offers-public.ts, hay số tin theo dự án đổi."
+    paths: [db/migrations/*_v_toa_nut_vung_cum.sql, pipeline/sync-cloud.mjs, app/src/lib/offers-public.ts, pipeline/scripts/danh-ba-cum-toa-that.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

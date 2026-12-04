@@ -530,6 +530,9 @@ executors:
     pl38_day_du: "bash db/db-thu.sh oneinvest_suite_pl38d --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-day-du.itest.mjs pipeline/scripts/gan-sdt-s06.test.mjs"   # s06-duoi-toi-invest-trong-nhip E9
     pl38_do: "node pipeline/scripts/do-s06-cho-thanh-tin.mjs"   # s06-duoi-toi-invest-trong-nhip E10 — sau áp, chỉ đọc
     pl38_do_test: "bash db/db-thu.sh oneinvest_suite_pl38o --chay-trong node --test --test-concurrency=1 pipeline/tests/do-s06-cho-thanh-tin.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E11
+    da59_cum: "bash db/db-thu.sh oneinvest_suite_da59 --chay-trong node --test --test-concurrency=1 pipeline/scripts/danh-ba-cum-toa.itest.mjs"   # danh-ba-hai-khu-thu-bac-cum-toa E2, E3, E5 — DB của lượt, ca cấy
+    da59_doc: "bash db/db-thu.sh oneinvest_suite_da59d --chay-trong node --test --test-concurrency=1 pipeline/scripts/danh-ba-cum-toa-doc.itest.mjs"   # danh-ba-hai-khu-thu-bac-cum-toa E8 — bên đọc view, ca toà trong cụm
+    da59_that: "node pipeline/scripts/danh-ba-cum-toa-that.mjs"   # danh-ba-hai-khu-thu-bac-cum-toa E1, E4, E6, E7 — M5: DATABASE_URL trỏ bản chép oneinvest_may_thu; áp trong giao dịch rồi ROLLBACK
     scc_do: "node --test scripts/do-ten-nguon-cloud.test.mjs && bash db/db-thu.sh oneinvest_suite_scc6 --chay-trong node --test scripts/do-ten-nguon-cloud.itest.mjs"   # sync-cloud-che-ten-nguon-moi-cot E6 lệnh đo không gửi mẫu lên cloud; câu gửi chạy thật trên Postgres của lượt
     scc_dinh_danh: "bash db/db-thu.sh oneinvest_suite_scc --chay node --test --test-concurrency=1 --test-name-pattern='^SCC-8:' pipeline/sync-cloud-che.test.mjs"   # sync-cloud-che-ten-nguon-moi-cot E8 định danh lược đồ giữ nguyên
     scc_ben_doc: "bash db/db-thu.sh oneinvest_suite_scc --chay node --test --test-concurrency=1 --test-name-pattern='^SCC-9:' pipeline/sync-cloud-che.test.mjs"   # sync-cloud-che-ten-nguon-moi-cot E9 bên đọc markets, thẻ Invest sau che

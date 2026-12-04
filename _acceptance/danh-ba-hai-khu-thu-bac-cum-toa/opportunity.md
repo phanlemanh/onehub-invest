@@ -29,4 +29,4 @@ Vì sao: Nạp bù 29/11 — hang-viec dãy P2; migration 132.
 - Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Mọi toà con của khu thử nằm dưới đúng một cụm toà» chưa?
 - Kết quả nào là SỐNG: [đề xuất] Mọi toà con của khu thử nằm dưới đúng một cụm toà
 - Kết quả nào là CHẾT: [đề xuất] chưa đạt «Mọi toà con của khu thử nằm dưới đúng một cụm toà» khi hết timebox
-- Timebox: …
+- Timebox: tới 2026-12-11 (đề xuất; DA59 là hàng nạp bù, chưa gắn mốc nào trong chín mốc 01/12)
