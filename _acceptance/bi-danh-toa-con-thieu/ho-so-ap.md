@@ -9,6 +9,19 @@ Chữ ký Cổng Bằng chứng của hồ sơ này kèm lời áp **lượt g�
 Ghi ở `field_assertions` của bốn `rule_id` PL20 (`ghep-toa-cot`, `ghep-toa-cot-chuan`, `ghep-toa-chu-model`, `ghep-toa-model`).
 Không migration, không DDL, không lệnh ghi cloud nào trong lượt áp.
 
+**Nơi áp.** Mọi lệnh dưới chạy ở cây và DB này. Diễn tập đọc hai dòng này để nhận ra rồi thay chúng bằng cây và DB của lượt
+(`ho-so-ap.mjs`, hàm `noiAp`); thiếu dòng thì diễn tập dừng:
+
+- Cây: `~/dev/onehub-invest`
+- DB máy thu: `postgres://oneinvest:oneinvest@localhost:5433/oneinvest`
+
+Vì sao hai dòng này nằm ở hồ sơ, không ở mã (ghi cho người chấm vòng 3): bộ soát DT-AC-7 (`scripts/db-thu.test.mjs`, «không tệp nào
+trong đồ thị import của test tự trỏ DB chung») bắt hằng chuỗi DB máy thu từng viết cứng ở `ho-so-ap.mjs`. Hằng ấy không dùng để
+nối DB, chỉ để nhận ra rồi thay chuỗi trong lệnh hồ sơ. GS 04/12 chọn: hồ sơ là nguồn duy nhất của chuỗi, mã đọc nó qua `noiAp`;
+không ghép chuỗi cho lọt khuôn bộ soát, không thêm ngoại lệ vào bộ soát. Ý của DT-AC-7 vẫn giữ: `ho-so-ap.mjs` không mở kết nối
+DB (test BDT-8b soát mã nguồn), lệnh còn sót chuỗi máy thu sau khi thay thì bị từ chối, thiếu dòng khai thì ném, không có giá trị
+mặc định.
+
 **Cloud (Mạnh đọc trước khi ký).** Kết quả gắn toà đi theo `offer_registry_link` lên cloud ở lượt đồng bộ kế tiếp, vì bảng này nằm
 trong danh sách đồng bộ có sẵn. Bảng đã có trên cloud: nhật ký `cloud-sync` trước 02:23 ngày 04/12 (giờ VN) ghi 25.776 dòng. Số tin
 mới gắn toà lên cloud: khoảng 320. Dòng này cần lời riêng của Mạnh; chưa có lời thì không gộp. Phía cloud không có bước lùi riêng:

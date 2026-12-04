@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { napDotBien } from "./dot-bien.mjs";
-import { DB_THU, MUC, docHoSo, lechSo, lenhDienTap, loiHoSo } from "./ho-so-ap.mjs";
+import { MUC, docHoSo, lechSo, lenhDienTap, loiHoSo, noiAp } from "./ho-so-ap.mjs";
 
 import { KHU_SLUG } from "../../lib/mau-hai-khu.mjs";
 import { xetBai, xetTin } from "../../lib/ghep-tin-danh-muc.mjs";
@@ -173,9 +173,34 @@ test("BDT-8: đọc hồ sơ áp — mục rỗng, số sửa, lệnh còn trỏ
   assert.deepEqual(lechSo(so, so), []);
   for (const k of Object.keys(so)) assert.equal(lechSo({ ...so, [k]: so[k] + 50 }, so).length, 1, `sửa ${k} phải đỏ`);
   assert.equal(lechSo({ ...so, la: 1 }, so).length, 1, "khoá thừa phải đỏ");
-  const o = { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json" };
-  for (const l of Object.values(docHoSo(md)).flatMap((m) => m.lenh)) assert.ok(!/~\/|5433\/oneinvest(?!_suite_)/.test(lenhDienTap(l, o)));
+  const noi = noiAp(md), { dbThu } = noi;
+  const o = { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi };
+  for (const l of Object.values(docHoSo(md)).flatMap((m) => m.lenh)) {
+    const ra = lenhDienTap(l, o);
+    assert.ok(!/~\/|5433\/oneinvest(?!_suite_)/.test(ra) && !ra.includes(`${dbThu} `), `còn trỏ máy thu: ${ra}`);
+  }
   assert.throws(() => lenhDienTap("cd ~/dev/onehub-invest && node x.mjs", o), /phải khai rõ DATABASE_URL/);
-  assert.throws(() => lenhDienTap(`cd ~/dev/onehub-invest && DATABASE_URL=${DB_THU} node x.mjs ${DB_THU}`, o), /còn trỏ máy thu/);
+  // Lệnh chưa thay hết: chuỗi DB máy thu còn ở chỗ khác ngoài DATABASE_URL=… → từ chối.
+  assert.throws(() => lenhDienTap(`cd ~/dev/onehub-invest && DATABASE_URL=${dbThu} node x.mjs ${dbThu}`, o), /còn trỏ máy thu/);
   assert.throws(() => lenhDienTap(docHoSo(md)["cach lui"].lenh[1], { ...o, db: "oneinvest" }), /oneinvest_suite_/);
+  assert.throws(() => lenhDienTap(docHoSo(md)["cach lui"].lenh[1], { ...o, noi: undefined }), /thiếu nơi áp/);
+});
+
+test("BDT-8b: hồ sơ là nguồn duy nhất của chuỗi DB máy thu (DT-AC-7) — thiếu dòng khai thì ném, không rơi về mặc định", () => {
+  const md = readFileSync(new URL("../../../_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md", import.meta.url), "utf8");
+  const thieuDb = md.replace(/^- DB máy thu: .*\n/m, ""), thieuCay = md.replace(/^- Cây: .*\n/m, "");
+  assert.notEqual(thieuDb, md, "hồ sơ phải có dòng «- DB máy thu: …»");
+  assert.throws(() => noiAp(thieuDb), /hồ sơ thiếu dòng khai «DB máy thu: …»/);
+  assert.throws(() => noiAp(thieuCay), /hồ sơ thiếu dòng khai «Cây: …»/);
+  assert.equal(loiHoSo(thieuDb), "hồ sơ thiếu dòng khai «DB máy thu: …»");
+  assert.throws(() => noiAp(md.replace(/^(- DB máy thu: )`[^`]*`/m, "$1`oneinvest`")), /không phải chuỗi postgres/);
+  // Hồ sơ khai máy chủ khác thì lệnh cũ (còn chuỗi cũ) không được qua: khai và lệnh phải khớp từng ký tự.
+  const khac = { cay: "~/dev/onehub-invest", dbThu: "postgres://a:a@h:6543/oneinvest" };
+  const lenh = docHoSo(md)["lenh kiem sau"].lenh[0];
+  assert.throws(() => lenhDienTap(lenh, { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi: khac }), /phải khai rõ DATABASE_URL/);
+  assert.match(lenhDienTap(lenh.replace(noiAp(md).dbThu, khac.dbThu), { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi: khac }), /DATABASE_URL=postgres:\/\/a:a@h:6543\/oneinvest_suite_x /);
+  // Giá trị đọc từ hồ sơ chỉ để thay và so chuỗi: mô-đun không mở kết nối DB.
+  const ma = readFileSync(new URL("./ho-so-ap.mjs", import.meta.url), "utf8");
+  assert.ok(!/from ["']pg["']|import\(["']pg["']\)|new \w*\.?Client\(|\.connect\(/.test(ma), "ho-so-ap.mjs không được nối DB");
+  assert.ok(!/postgres:\/\/\w+:\w+@/.test(ma), "ho-so-ap.mjs không giữ chuỗi kết nối nào");
 });
