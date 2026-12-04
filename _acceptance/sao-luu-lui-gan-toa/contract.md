@@ -5,7 +5,7 @@ slug: sao-luu-lui-gan-toa
 owner: Mạnh
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by:
 veto_state: mo
 veto_opened_at: 2026-12-03T19:36:26Z
