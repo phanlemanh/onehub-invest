@@ -68,10 +68,23 @@ Chạy lại 03/12 trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`, ch
 | Tin đổi toà · rời toà · rời vùng | — | 0 · 2 · 0 |
 | Tin mới gắn toà | — | 336 |
 
-Số máy đọc của lượt chạy thử trên (diễn tập so từng số với số vừa đo, lệch quá 2% thì đỏ; đo lại trên bản chép mới thì thay cả khối):
+Chạy lại 04/12 trên bản chép DB máy thu mới ở M5 (`oneinvest_may_thu`, chụp 04/12 12:35Z, sau GT8; M5.PB23 bước 0 vòng chấm 3,
+14:38–14:39Z, mã b4269639c, chỉ đọc, ĐẠT). Số «sau» của lượt này:
+
+| Ô | Sau |
+|---|---:|
+| Smart City gắn toà (trên tổng tin) | 122/363 = 33,6% |
+| Ocean Park 1 gắn toà | 1.842 |
+| Grand Park gắn toà | 2.137 |
+| Tin OP1 ghi H2 gắn toà H2 | 91 |
+| Tin đổi toà · rời toà · rời vùng | 0 · 2 · 0 |
+| Tin mới gắn toà | 337 |
+
+Số máy đọc của lượt chạy thử 04/12 trên (diễn tập so từng số với số vừa đo, lệch quá 2% thì đỏ; đo lại trên bản chép mới thì thay cả
+khối). Khối trước đó là số của bản chép 02/12 12:10Z (bảng thứ hai ở trên):
 
 ```json
-{"vinhomes-ocean-park-1.toa": 1757, "vinhomes-grand-park.toa": 2138, "vinhomes-smart-city.toa": 137, "vinhomes-smart-city.tin": 502, "h2.gan": 83, "doi_toa": 0, "roi_toa": 2, "roi_vung": 0, "moi_toa": 336}
+{"vinhomes-ocean-park-1.toa": 1842, "vinhomes-grand-park.toa": 2137, "vinhomes-smart-city.toa": 122, "vinhomes-smart-city.tin": 363, "h2.gan": 91, "doi_toa": 0, "roi_toa": 2, "roi_vung": 0, "moi_toa": 337}
 ```
 
 **Đo trên DB máy thu 03/12, sau GT8, chỉ đọc (đo theo ngưỡng cũ: chưa đạt).** Smart City 0 → 119 trên 352 tin (lúc ấy cần ≥ 130; bản chép 02/12 là 137 trên
@@ -139,4 +152,5 @@ cd ~/dev/onehub-invest && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:
 ```
 
 Sau khi áp, `offer_building` đã mang luật mới nên «trước» bằng «sau». Đọc dòng «toà … → …» của từng dự án cạnh bảng mục 2: Smart
-City ≥ 27% (119/352 = 33,8%), OP1 ≈ 1.759, H2 ≈ 84/95, số đo máy thu 03/12 sau khi đổi ngưỡng (rời toà 2, mới gắn 319). Lệch quá 2% thì dừng và báo, không tự sửa cho khớp.
+City ≥ 27% (bản chép 04/12: 122/363 = 33,6%), OP1 ≈ 1.842, H2 ≈ 91 (AC-6: ít nhất 70), rời toà 2, mới gắn 337 — số của lượt chạy thử
+04/12 ở mục 2; lúc áp số thật đã trôi theo các lượt nạp sau bản chép. Lệch quá 2% thì dừng và báo, không tự sửa cho khớp.
