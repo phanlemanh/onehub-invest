@@ -3,7 +3,8 @@
 // model giả đọc màu ảnh: kênh đỏ < 15 → giấy tờ · 15–24 → lộ nguồn · 25–34 → lỗi mạng · còn lại → công khai. Số bịa, không ảnh thật.
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -12,8 +13,9 @@ import pg from "pg";
 import sharp from "sharp";
 
 import { duongTep, dungAnhCongKhai } from "../anh-cong-khai.mjs";
+import { soatKhoaCongKhai } from "../lib/anh-cong-khai.mjs";
 import { taoDich } from "../lib/day-anh.mjs";
-import { doAnh, demChuoiCoHost, tapHost } from "./do-anh-cong-khai.mjs";
+import { doAnh, demChuoiCoHost, nhanHost, tapHost } from "./do-anh-cong-khai.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("anh-cong-khai.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
@@ -44,14 +46,15 @@ async function tepAnh(loai, { ten, xanh } = {}) {
   writeFileSync(join(kho, "actx", SNAP, "media", f), buf);
   return `${SNAP}/media/${f}`;
 }
+// Chữ bài cấy sẵn trên mọi tin mồi — thân gửi model không được chứa (AC-4).
+const CHU_BAI = "CHU-BAI-CAY-act-ban-can-ho";
 async function tin(id, { nghi = false } = {}) {
-  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, source, post_ids, first_seen, last_seen, retired_at)
-    VALUES ($1, 'sale', 'apartment', 2e9, 60, 'S03', ARRAY[$1]::text[], now(), now(), $2)`, [id, nghi ? new Date() : null]);
+  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, source, post_ids, first_seen, last_seen, retired_at, phuong_raw)
+    VALUES ($1, 'sale', 'apartment', 2e9, 60, 'S03', ARRAY[$1]::text[], now(), now(), $2, $3)`, [id, nghi ? new Date() : null, `${CHU_BAI} ${id}`]);
 }
-async function anh(offerId, thuTu, local, url = null) {
-  const key = `act_${offerId}_${thuTu}`;
+async function anh(offerId, thuTu, local, url = null, key = `act_${offerId}_${thuTu}`) {
   await c.query(`INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_url, media_order, local_file)
-    VALUES ($1, $2, 'S03', $2, $3, $4, $5)`, [key, offerId, url ?? (local ? null : `https://anh-nguon.example/${offerId}/${thuTu}.jpg`), thuTu, local]);
+    VALUES ($1, $2, 'S03', $2, $3, $4, $5)`, [key, offerId, url ?? `https://anh-nguon.example/${offerId}/${thuTu}.jpg`, thuTu, local]);
   return key;
 }
 function modelGia() {
@@ -66,6 +69,17 @@ function modelGia() {
     return { giay_to: false, lo_nguon: false, quote: "phòng" };
   };
   return { fn, goi };
+}
+/** Thân gửi model (bỏ ảnh) không chứa giá trị cấy: khoá tin, URL ảnh, chữ bài. Trả danh sách giá trị lọt. */
+async function lotVaoThan(goi, ids) {
+  const urls = (await c.query(`SELECT media_url FROM media WHERE resource_record_key = ANY($1) AND media_url IS NOT NULL`, [ids])).rows.map((r) => r.media_url);
+  const lot = [];
+  for (const t of goi) {
+    if (Object.keys(t).sort().join() !== "anh_webp_base64,cau_hoi,model") lot.push(`khoá lạ ${Object.keys(t).join()}`);
+    const chu = JSON.stringify({ ...t, anh_webp_base64: "" });
+    for (const x of [...ids, ...urls, CHU_BAI]) if (chu.includes(x)) lot.push(x);
+  }
+  return lot;
 }
 const dichTam = () => { const d = mkdtempSync(join(tmpdir(), "act-dich-")); return { d, dich: taoDich({ loai: "thu-muc", thuMuc: d }) }; };
 const pubCua = async (id) => (await c.query(`SELECT * FROM media_public WHERE resource_record_key = $1`, [id])).rows;
@@ -135,7 +149,9 @@ test("ACT-AC-2 chọn ảnh: ma trận viết trước, mỗi ô một assert; �
     writeFileSync(join(ngoai, "ngoai.jpg"), readFileSync(join(kho, "actx", chung)));
     symlinkSync(join(ngoai, "ngoai.jpg"), join(kho, "actx", SNAP, "media", "tron.jpg"));
     await tin("act-f"); await anh("act-f", 0, `${SNAP}/media/tron.jpg`);
-    const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r1", offerIds: ["act-a", "act-b", "act-c", "act-d", "act-e1", "act-e2", "act-f"] });
+    await tin("act-g"); await anh("act-g", 0, `${SNAP}/media/khong-co-1.jpg`); await anh("act-g", 1, null);
+    const ids = ["act-a", "act-b", "act-c", "act-d", "act-e1", "act-e2", "act-f", "act-g"];
+    const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r1", offerIds: ids });
     const sai = [];
     const o = (ten, ok) => { if (!ok) sai.push(ten); };
     o("ảnh đầu có tệp → ảnh 0", (await pubCua("act-a")).map((r) => r.media_order).join() === "0");
@@ -143,17 +159,22 @@ test("ACT-AC-2 chọn ảnh: ma trận viết trước, mỗi ô một assert; �
     o("bốn ảnh, ba đầu bị loại → không ảnh", (await pubCua("act-c")).length === 0);
     o("ảnh thứ tư không được xét", (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key = 'act_act-c_3'`)).rows[0].n === 0);
     o("tin nghỉ → không xét", (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key LIKE 'act_act-d_%'`)).rows[0].n === 0);
+    o("tin nghỉ → đếm theo lý do tin_nghi = 1", dem.tin_nghi === 1);
     const e1 = await pubCua("act-e1"), e2 = await pubCua("act-e2");
     o("hai tin chung ảnh → hai dòng", e1.length === 1 && e2.length === 1);
     o("hai dòng trỏ cùng một tệp, khoá riêng", e1[0]?.object_key === e2[0]?.object_key && e1[0]?.media_key !== e2[0]?.media_key);
     o("ảnh trùng nội dung một lần gọi model", goi.length === 1 + 1 + 3 + 1); // a, b, ba ảnh của c, một lần cho e1+e2
     o("đường ra ngoài gốc kho bị từ chối", (await pubCua("act-f")).length === 0 && dem.ngoai_goc === 1);
     o("đếm hết ba lượt", dem.het_ba_luot === 1);
-    o("đếm không tệp", dem.khong_tep === 1);
+    o("tin chỉ có ảnh không tệp → không ảnh, đếm theo tin khong_tep = 1 (act-b có ảnh hai nên không đếm)", (await pubCua("act-g")).length === 0 && dem.khong_tep === 1);
+    o("ảnh lẻ không tệp đếm riêng anh_khong_tep = 3", dem.anh_khong_tep === 3);
+    o("đếm tin = số tin sống được xét", dem.tin === 7);
     o("đường ../ bị từ chối ở bộ đọc đường", duongTep(kho, `${SNAP}/../../x.jpg`) === null && duongTep(kho, "/etc/x.jpg") === null);
     o("một tệp mỗi nội dung ở đích", readdirSync(d).length === 3);
+    const lot = await lotVaoThan(goi, ids);
+    o(`ACT-AC-4 thân gửi model trong lượt dựng không chứa khoá tin, URL, chữ bài (${goi.length} lời gọi)`, goi.length > 0 && lot.length === 0);
     rmSync(d, { recursive: true, force: true });
-    assert.deepEqual(sai, [], `ACT-AC-2: ô sai — ${sai.join(" · ")} · đếm ${JSON.stringify(dem)}`);
+    assert.deepEqual(sai, [], `ACT-AC-2: ô sai — ${sai.join(" · ")} · lọt ${lot.join(", ")} · đếm ${JSON.stringify(dem)}`);
   });
 });
 
@@ -192,16 +213,98 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     o("lượt ba không đẩy, không thêm dòng", readdirSync(d).length === truoc3 && (await soDong()) === dong3 && l3.cong_khai === 0);
     const { rows } = await c.query(`SELECT p.media_key AS k, m.media_key AS mk, m.media_url, k.noi_dung_sha256 AS sha FROM media_public p
       JOIN media_anh_kiem k ON k.public_media_key = p.media_key JOIN media m ON m.media_key = k.media_key WHERE p.resource_record_key = ANY($1)`, [ids]);
+    o("ma trận khoá có đủ sáu dòng để soát", rows.length === 6);
     for (const r of rows) {
-      const bam = (x, a) => createHash(a).update(String(x ?? "")).digest("hex");
-      o(`khoá ${r.mk} đúng khuôn 22 ký tự`, /^[A-Za-z0-9_-]{22}$/.test(r.k));
-      o(`khoá ${r.mk} khác media.media_key`, r.k !== r.mk);
-      o(`khoá ${r.mk} khác băm URL`, !bam(r.media_url, "sha256").includes(r.k) && !bam(r.media_url, "md5").includes(r.k));
-      o(`khoá ${r.mk} khác noi_dung_sha256`, !String(r.sha).includes(r.k));
+      const v = soatKhoaCongKhai(r.k, { media_key: r.mk, media_url: r.media_url, noi_dung_sha256: r.sha });
+      o(`khoá ${r.mk}: khuôn 22 ký tự, khác media.media_key, không suy từ sha256/sha1/md5 media_url (hex, base64, base64url, cả bản cắt), không suy từ noi_dung_sha256 — ${v.join("; ")}`, v.length === 0);
     }
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")}`);
   });
+});
+
+test("ACT-AC-5 tin hai ảnh, ảnh đầu đẩy lỗi: lượt một dừng tin, không xét ảnh hai; lượt hai đẩy lại đúng ảnh đầu", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn, goi } = modelGia();
+    const { d, dich: lanh } = dichTam();
+    const loiDau = { loai: "thu-muc", day: async () => { throw new Error("đích lỗi"); } };
+    await tin("act-h"); await anh("act-h", 0, await tepAnh("ok")); await anh("act-h", 1, await tepAnh("ok"));
+    const chay = (dich) => dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-h", offerIds: ["act-h"] });
+    const l1 = await chay(loiDau);
+    const sai = [];
+    const o = (ten, ok) => { if (!ok) sai.push(ten); };
+    o("lượt một: không dòng media_public", (await pubCua("act-h")).length === 0);
+    o("lượt một: ảnh hai không được xét", (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key = 'act_act-h_1'`)).rows[0].n === 0);
+    o("lượt một: đếm đẩy lỗi, không đếm hết ba lượt, một lần gọi model", l1.day_loi === 1 && l1.het_ba_luot === 0 && goi.length === 1);
+    const l2 = await chay(lanh);
+    o("lượt hai: đúng một dòng, là ảnh đầu (media_order 0)", (await pubCua("act-h")).map((r) => r.media_order).join() === "0" && l2.cong_khai === 1);
+    o("lượt hai: dùng lại kết quả cổng, không gọi model lại", goi.length === 1 && l2.dung_lai === 1);
+    o("lượt hai: đúng một tệp ở đích", readdirSync(d).length === 1);
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)} · lượt hai ${JSON.stringify(l2)}`);
+  });
+});
+
+test("ACT-AC-5 hai tin chung ảnh, tin đầu đẩy lỗi: lượt hai trỏ tệp đã có, không đẩy tệp thứ hai", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn } = modelGia();
+    const { d, dich: lanh } = dichTam();
+    let lan = 0;
+    const loiLanMot = { loai: "thu-muc", day: async (k, w) => { if (++lan === 1) throw new Error("đích lỗi"); return lanh.day(k, w); } };
+    const chung = await tepAnh("ok", { ten: "chung-q.jpg", xanh: 33 });
+    await tin("act-q1"); await anh("act-q1", 0, chung);
+    await tin("act-q2"); await anh("act-q2", 0, chung);
+    const chay = (dich) => dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-q", offerIds: ["act-q1", "act-q2"] });
+    await chay(loiLanMot);
+    const l2 = await chay(lanh);
+    const q1 = await pubCua("act-q1"), q2 = await pubCua("act-q2");
+    const sai = [];
+    const o = (ten, ok) => { if (!ok) sai.push(ten); };
+    o("hai tin đều có một dòng", q1.length === 1 && q2.length === 1);
+    o("hai dòng trỏ cùng một tệp", q1[0]?.object_key === q2[0]?.object_key);
+    o("đích chỉ có một tệp, lượt hai không đẩy", readdirSync(d).length === 1 && lan === 2 && l2.cong_khai === 1);
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")}`);
+  });
+});
+
+test("ACT-AC-5 chiều đỏ: khoá công khai gán từ media.media_key, băm media_url, noi_dung_sha256 thì lệnh dựng ném, nêu tên cột", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    // media.media_key đúng khuôn 22 ký tự base64url — để CHECK của media_public không chặn trước, chỉ bộ soát khoá bắt được.
+    await tin("act-r"); await anh("act-r", 0, await tepAnh("ok"), "https://anh-nguon.example/r/0.jpg", "Rk9PQkFSYWN0LXItMDAwMA");
+    const bamCat = (x, a, cach) => createHash(a).update(String(x)).digest(cach).slice(0, 22);
+    const CA = [
+      ["media.media_key", (a) => a.media_key],
+      ["media.media_url", (a) => bamCat(a.media_url, "sha256", "base64url")],
+      ["media.media_url", (a) => bamCat(a.media_url, "md5", "hex")],
+      ["media_anh_kiem.noi_dung_sha256", (_a, sha) => Buffer.from(sha, "hex").toString("base64url").slice(0, 22)],
+      ["media_anh_kiem.noi_dung_sha256", (_a, sha) => sha.slice(10, 32)],
+    ];
+    for (const [cot, khoaCongKhai] of CA) {
+      await c.query("SAVEPOINT s");
+      await assert.rejects(dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-do", offerIds: ["act-r"], khoaCongKhai }),
+        (e) => { assert.ok(e.message.includes(cot), `ACT-AC-5 chiều đỏ: khoá suy từ ${cot} mà thông điệp không nêu cột — «${e.message}»`); return true; },
+        `ACT-AC-5 chiều đỏ: khoá suy từ ${cot} vẫn được ghi`);
+      await c.query("ROLLBACK TO SAVEPOINT s");
+      assert.equal((await pubCua("act-r")).length, 0, `ACT-AC-5 chiều đỏ: khoá suy từ ${cot} vẫn có dòng media_public`);
+    }
+    rmSync(d, { recursive: true, force: true });
+  });
+});
+
+test("ACT-AC-5 lệnh dựng đích supabase thiếu biến: thoát khác 0, stderr nêu tên biến, không in giá trị", () => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("SUPABASE_")));
+  const r = spawnSync(process.execPath, [join(GOC, "pipeline/anh-cong-khai.mjs"), "--dich", "supabase"],
+    { env: { ...env, SUPABASE_URL: "https://bi-mat-gia.example", DATABASE_URL: "postgres://khong-toi@127.0.0.1:1/khong" }, encoding: "utf8", timeout: 60_000 });
+  assert.notEqual(r.status, 0, `ACT-AC-5: thiếu biến mà thoát 0 — ${r.stderr}`);
+  assert.match(r.stderr, /SUPABASE_SERVICE_ROLE_KEY/, "ACT-AC-5: stderr không nêu SUPABASE_SERVICE_ROLE_KEY");
+  assert.match(r.stderr, /SUPABASE_BUCKET_ANH/, "ACT-AC-5: stderr không nêu SUPABASE_BUCKET_ANH");
+  assert.ok(!`${r.stdout}${r.stderr}`.includes("bi-mat-gia"), "ACT-AC-5: đầu ra in giá trị biến");
 });
 
 test("ACT-AC-5 đích supabase thiếu biến môi trường: nêu tên biến, không in giá trị", () => {
@@ -220,20 +323,52 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     const { d, dich } = dichTam();
     for (const id of ["act-m1", "act-m2"]) { await tin(id); await anh(id, 0, await tepAnh("ok"), "https://anh-nguon.example/a.jpg"); }
     await tin("act-m3"); await anh("act-m3", 0, await tepAnh("giay_to"));
-    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r7", offerIds: ["act-m1", "act-m2", "act-m3"] });
-    const ra = await doAnh(c, { goc: kho, thuMuc: d });
+    await tin("act-m4"); await anh("act-m4", 0, `${SNAP}/media/khong-co-m4.jpg`);
+    const ids = ["act-m1", "act-m2", "act-m3", "act-m4"];
+    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-r7", offerIds: ids });
+    const dem = async (sql, p = []) => (await c.query(sql, p)).rows[0].n;
+    // Toàn bảng: số tin đang chào khớp câu đếm độc lập.
+    const toan = (await doAnh(c, {})).bang.find((r) => r.source === "S03" && r.kind === "sale");
+    assert.equal(toan.tin, await dem(`SELECT count(*)::int n FROM sale_offers WHERE source = 'S03' AND kind = 'sale'`), "ACT-AC-7: số tin đang chào (toàn bảng) lệch");
+    // Trên tập tin của ca (đường --ban-chep): MỌI số in so câu đếm độc lập (SQL hay đọc thư mục), lệch 0.
+    const ra = await doAnh(c, { goc: kho, thuMuc: d, offerIds: ids });
     const s03 = ra.bang.find((r) => r.source === "S03" && r.kind === "sale");
-    const dem = async (sql) => (await c.query(sql)).rows[0].n;
-    assert.equal(s03.tin, await dem(`SELECT count(*)::int n FROM sale_offers WHERE source = 'S03' AND kind = 'sale'`), "ACT-AC-7: số tin đang chào lệch");
-    assert.equal(s03.cong_khai, await dem(`SELECT count(DISTINCT resource_record_key)::int n FROM media_public p JOIN sale_offers o ON o.offer_id = p.resource_record_key WHERE o.source = 'S03' AND o.kind = 'sale'`), "ACT-AC-7: số công khai lệch");
-    assert.equal(s03.ly_do.giay_to ?? 0, await dem(`SELECT count(*)::int n FROM media_anh_kiem k JOIN media m USING (media_key) JOIN sale_offers o ON o.offer_id = m.resource_record_key WHERE k.ket_qua = 'giay_to' AND o.source = 'S03' AND o.kind = 'sale'`), "ACT-AC-7: số giấy tờ lệch");
+    const sai = [];
+    const so = (ten, may, doc) => { if (may !== doc) sai.push(`${ten}: lệnh ${may} ≠ đếm ${doc}`); };
+    const tinCa = await dem(`SELECT count(*)::int n FROM sale_offers WHERE source = 'S03' AND kind = 'sale' AND offer_id = ANY($1)`, [ids]);
+    so("tin", s03.tin, tinCa);
+    const medias = (await c.query(`SELECT resource_record_key AS id, local_file FROM media WHERE resource_record_key = ANY($1) AND local_file IS NOT NULL`, [ids])).rows;
+    so("co_tep", s03.co_tep, new Set(medias.filter((m) => existsSync(join(kho, m.local_file.split("__")[0], m.local_file))).map((m) => m.id)).size);
+    so("da_xet", s03.da_xet, await dem(`SELECT count(DISTINCT m.resource_record_key)::int n FROM media_anh_kiem k JOIN media m USING (media_key) WHERE m.resource_record_key = ANY($1)`, [ids]));
+    const congKhai = await dem(`SELECT count(DISTINCT resource_record_key)::int n FROM media_public WHERE resource_record_key = ANY($1)`, [ids]);
+    so("cong_khai", s03.cong_khai, congKhai);
+    so("ti_le", s03.ti_le, congKhai / tinCa);
+    const lyDo = Object.fromEntries((await c.query(`SELECT k.ket_qua, count(*)::int n FROM media_anh_kiem k JOIN media m USING (media_key) WHERE m.resource_record_key = ANY($1) GROUP BY 1`, [ids])).rows.map((r) => [r.ket_qua, r.n]));
+    so("ly_do", JSON.stringify(Object.entries(s03.ly_do).sort()), JSON.stringify(Object.entries(lyDo).sort()));
+    so("dong_public", ra.dong_public, await dem(`SELECT count(*)::int n FROM media_public`));
+    so("dung_khuon", ra.dung_khuon, await dem(`SELECT count(*)::int n FROM media_public WHERE object_key ~ '^[A-Za-z0-9_-]{8,128}\\.webp$'`));
+    const tep = readdirSync(d);
+    so("co_trung_binh_kb", ra.co_trung_binh_kb, tep.reduce((t, f) => t + statSync(join(d, f)).size, 0) / tep.length / 1024);
+    so("ô có số", [tinCa, congKhai, s03.da_xet, ra.dong_public, tep.length].every((x) => x > 0) && s03.co_tep === 3, true);
+    // Host: rút lúc chạy; cấy host đầy đủ thì CHECK chặn; cấy NHÃN host (không dấu chấm) qua được CHECK thì bộ quét phải bắt.
     const host = [...tapHost(["https://anh-nguon.example/a.jpg"])][0];
+    const nhan = [...nhanHost([host])][0];
+    so("nhãn host rút được", typeof nhan === "string" && nhan.length >= 5, true);
     await c.query("SAVEPOINT s");
     await assert.rejects(c.query(`UPDATE media_public SET object_key = $1 WHERE resource_record_key = 'act-m1'`, [`${host}.webp`]), /media_public_object_key/, "ACT-AC-7: CHECK không chặn dòng cấy host");
     await c.query("ROLLBACK TO SAVEPOINT s");
-    assert.equal(demChuoiCoHost([`x-${host}-y`, host.toUpperCase(), `https://${host}/z`], new Set([host])), 3, "ACT-AC-7: đối chứng dương bộ quét host");
-    assert.equal(ra.co_host, 0, "ACT-AC-7: media_public mang host nguồn");
-    assert.ok(!JSON.stringify(ra).includes(host), "ACT-AC-7: đầu ra đo chứa host");
+    so("đối chứng dương bộ quét host 3/3", demChuoiCoHost([`x-${host}-y`, host.toUpperCase(), `https://${host}/z`], new Set([host])), 3);
+    so("đối chứng dương bộ quét nhãn host 2/2, chuỗi sạch 0", demChuoiCoHost([`${nhan}_abc12345.webp`, `x${nhan}y`, "AbCdEfGhIjKlMnOpQrStUv"], new Set([host])), 2);
+    so("media_public mang host nguồn", ra.co_host, 0);
+    so("đầu ra đo không chứa host", JSON.stringify(ra).includes(host) || JSON.stringify(ra).includes(nhan), false);
+    await c.query("SAVEPOINT s");
+    await c.query(`UPDATE media_public SET object_key = $1 WHERE resource_record_key = 'act-m1'`, [`${nhan}_cay12345.webp`]);
+    await tin(`act-${nhan}`);
+    await c.query(`INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
+      VALUES ('BBBBBBBBBBBBBBBBBBBBBB', 'S03', $1, 0, 'cayresource12345.webp', 480, 360)`, [`act-${nhan}`]);
+    so("cấy nhãn host vào object_key và resource_record_key → bộ quét đếm 2", (await doAnh(c, {})).co_host, 2);
+    await c.query("ROLLBACK TO SAVEPOINT s");
     rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-7: ${sai.join(" · ")}`);
   });
 });

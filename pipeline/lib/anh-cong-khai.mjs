@@ -28,6 +28,32 @@ export const khoaCongKhai = () => randomBytes(16).toString("base64url");
 export const tenTep = () => `${randomBytes(16).toString("base64url")}.webp`;
 export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
+/** Ba cách viết của một băm: hex, base64, base64url. */
+const cachViet = (buf) => [buf.toString("hex"), buf.toString("base64"), buf.toString("base64url")];
+/**
+ * Soát một khoá công khai (AC-5): khoá suy được khi nó trùng, là đoạn con, hay chứa trọn (≥ 8 ký tự) một trong các chuỗi nguồn —
+ * `media.media_key`; `media.media_url` và băm sha256/sha1/md5 của nó ở cả ba cách viết; `media_anh_kiem.noi_dung_sha256` (hex) và
+ * cùng byte ấy viết base64/base64url. Trả danh sách vi phạm, mỗi mục nêu TÊN CỘT suy ra được; rỗng = khoá mờ.
+ * @param {string} khoa
+ * @param {{ media_key?: string|null, media_url?: string|null, noi_dung_sha256?: string|null }} nguon
+ * @returns {string[]}
+ */
+export function soatKhoaCongKhai(khoa, { media_key = null, media_url = null, noi_dung_sha256 = null } = {}) {
+  const loi = [];
+  const k = String(khoa ?? "");
+  if (!/^[A-Za-z0-9_-]{22}$/.test(k)) loi.push("khuôn: khoá công khai không phải 22 ký tự base64url");
+  const suy = (cot, ds) => {
+    if (ds.some((s) => s && (s === k || s.includes(k) || (s.length >= 8 && k.includes(s))))) loi.push(`khoá công khai suy được từ ${cot}`);
+  };
+  suy("media.media_key", [media_key]);
+  if (media_url != null) {
+    const u = String(media_url);
+    suy("media.media_url", [u, ...["sha256", "sha1", "md5"].flatMap((a) => cachViet(createHash(a).update(u).digest()))]);
+  }
+  if (noi_dung_sha256) suy("media_anh_kiem.noi_dung_sha256", cachViet(Buffer.from(noi_dung_sha256, "hex")));
+  return loi;
+}
+
 /**
  * Ảnh thu nhỏ WebP, cạnh dài CANH_DAI, giữ tỉ lệ, xoay theo EXIF Orientation rồi bỏ TOÀN BỘ siêu dữ liệu (EXIF, GPS, XMP, ICC —
  * sharp chỉ giữ khi gọi withMetadata/keepExif/keepIccProfile, ở đây không gọi). Ảnh không đọc được → `loi_doc`; cạnh ngắn dưới

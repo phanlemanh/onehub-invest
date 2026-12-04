@@ -13,9 +13,16 @@ export const DB_MAU = "oneinvest_suite_act_mau";
 export const THU_MUC_MAU = join(homedir(), "onehub-anh-cong-khai", "mau");
 const GOC_KHO = join(import.meta.dirname, "..", "..");
 const URL = (db) => `postgres://oneinvest:oneinvest@localhost:5433/${db}`;
+/** DB của lượt mẫu — lời gọi model ghi ai_calls vào đây, không vào DB chung. */
+export const urlMau = () => URL(DB_MAU);
+/** Tệp danh sách tin mẫu (lệnh đo --ban-chep chỉ đo trên tập này). */
+export const TEP_MAU_IDS = join(THU_MUC_MAU, "mau-ids.json");
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** Băm bảng media (và media_anh_kiem nếu có) của một DB — dấu «DB chung không đổi». */
+/**
+ * Dấu «DB chung không đổi»: băm bảng media (và media_anh_kiem nếu có) + số dòng ai_calls của việc cổng ảnh (`cong-anh-cong-khai`) —
+ * lượt mẫu ghi ai_calls vào DB của lượt, nên số này ở DB chung phải đứng yên. Việc khác ghi ai_calls song song không làm lệch dấu.
+ */
 export async function bamMedia(db) {
   const c = new pg.Client({ connectionString: URL(db) });
   await c.connect();
@@ -24,7 +31,9 @@ export async function bamMedia(db) {
     const a = (await c.query(`SELECT md5(coalesce(string_agg(media_key || ':' || coalesce(local_file, '') || ':' || media_order, ',' ORDER BY media_key), '')) b FROM media`)).rows[0].b;
     const coK = (await c.query(`SELECT to_regclass('media_anh_kiem') IS NOT NULL AS co`)).rows[0].co;
     const k = coK ? (await c.query(`SELECT md5(coalesce(string_agg(media_key || ':' || ket_qua, ',' ORDER BY media_key), '')) b FROM media_anh_kiem`)).rows[0].b : "-";
-    return `${a}|${k}`;
+    const coA = (await c.query(`SELECT to_regclass('ai_calls') IS NOT NULL AS co`)).rows[0].co;
+    const ai = coA ? (await c.query(`SELECT count(*)::int n FROM ai_calls WHERE viec = 'cong-anh-cong-khai'`)).rows[0].n : "-";
+    return `${a}|${k}|${ai}`;
   } finally { await c.end(); }
 }
 
@@ -44,6 +53,7 @@ export async function chayMau(o) {
         AND EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = o.offer_id AND m.local_file IS NOT NULL)
       ORDER BY md5(o.offer_id || $1) LIMIT $2`, [o.hat, o.n]);
     const ids = mau.map((r) => r.offer_id);
+    writeFileSync(TEP_MAU_IDS, JSON.stringify(ids));
     const dich = o.taoDichThuMuc(join(THU_MUC_MAU, "anh"));
     await c.query("BEGIN");
     const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids });

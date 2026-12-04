@@ -2,8 +2,11 @@
 // anh-cong-khai.mjs — AC1 anh-tin-cong-khai vòng 1: lệnh dựng ảnh đầu công khai của tin (S03, S06).
 // Mỗi tin đang chào chưa có dòng media_public: xét lần lượt ảnh theo media_order có tệp đọc được dưới gốc kho thô, tối đa 3 ảnh mỗi
 // tin; ảnh đầu tiên qua cổng (`cong_khai`) là ảnh của tin. Ảnh cùng nội dung (sha256) chỉ gọi model một lần. Đẩy thành công → ghi
-// media_public + public_media_key trong MỘT giao dịch; đẩy lỗi → không ghi. Lượt sau xét lại `loi_model` và ảnh `cong_khai` chưa có
-// khoá công khai; `giay_to`, `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Không in URL, host, chữ bài.
+// media_public + public_media_key trong MỘT giao dịch; đẩy lỗi → không ghi và DỪNG tin đó ở lượt này (không xét ảnh kế, không tính
+// «hết ba lượt») để lượt sau đẩy lại đúng ảnh ấy. Lượt sau xét lại `loi_model` và ảnh `cong_khai` chưa có khoá công khai; `giay_to`,
+// `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Khoá công khai qua `soatKhoaCongKhai` trước khi ghi: suy được từ cột
+// nào thì ném lỗi nêu tên cột. Đếm bỏ theo tin: `tin_nghi`, `khong_tep` (tin không ảnh nào có tệp); ảnh lẻ: `anh_khong_tep`,
+// `ngoai_goc`. Không in URL, host, chữ bài.
 //   node pipeline/anh-cong-khai.mjs --dich thu-muc --thu-muc <dir> [--nguon S03] [--model haiku] [--gioi-han N]
 //   node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc   (E8, chỉ Mac mini dưới s4)
 import { execFileSync } from "node:child_process";
@@ -13,9 +16,9 @@ import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
-import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, sha256, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
+import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
 import { taoDich } from "./lib/day-anh.mjs";
-import { chayMau } from "./lib/anh-cong-khai-mau.mjs";
+import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
@@ -36,15 +39,22 @@ export function duongTep(goc, local) {
  * Một lượt dựng.
  * @param {import("pg").Client} client
  * @param {{ goc?: string, nguon?: string[], dich: {loai: string, day: Function}, goiModel: Function, model: string, runId: string,
- *   offerIds?: string[]|null }} o
+ *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string }} o
+ *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib)
  */
 export async function dungAnhCongKhai(client, o) {
   const goc = o.goc ?? gocAnh();
   const nguon = o.nguon ?? ["S03", "S06"];
-  const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0, dung_lai: 0,
-    giay_to: 0, lo_nguon: 0, qua_nho: 0, loi_doc: 0, loi_model: 0 };
+  const sinhKhoa = o.khoaCongKhai ?? (() => khoaCongKhai());
+  const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, tin_nghi: 0, khong_tep: 0, anh_khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0,
+    dung_lai: 0, giay_to: 0, lo_nguon: 0, qua_nho: 0, loi_doc: 0, loi_model: 0 };
+  // Tin nghỉ có ảnh: không xét, chỉ đếm (sale_offers là view tin sống — tin nghỉ không vào câu chọn dưới).
+  dem.tin_nghi = (await client.query(
+    `SELECT count(DISTINCT r.offer_id)::int AS n FROM sale_offer_records r JOIN media m ON m.resource_record_key = r.offer_id
+      WHERE r.retired_at IS NOT NULL AND r.source = ANY ($1::text[]) AND ($2::text[] IS NULL OR r.offer_id = ANY ($2::text[]))
+        AND NOT EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = r.offer_id)`, [nguon, o.offerIds ?? null])).rows[0].n;
   const { rows } = await client.query(
-    `SELECT o.offer_id, o.source, m.media_key, m.media_order, m.local_file, k.ket_qua, k.noi_dung_sha256, k.public_media_key
+    `SELECT o.offer_id, o.source, m.media_key, m.media_url, m.media_order, m.local_file, k.ket_qua, k.noi_dung_sha256, k.public_media_key
        FROM sale_offers o
        JOIN media m ON m.resource_record_key = o.offer_id
        LEFT JOIN media_anh_kiem k ON k.media_key = m.media_key
@@ -53,11 +63,13 @@ export async function dungAnhCongKhai(client, o) {
       ORDER BY o.offer_id, m.media_order, m.media_key`, [nguon, o.offerIds ?? null]);
   const theoTin = new Map();
   for (const r of rows) { if (!theoTin.has(r.offer_id)) theoTin.set(r.offer_id, []); theoTin.get(r.offer_id).push(r); }
-  // Kết quả đã có theo nội dung: lượt này và các lượt trước (trừ lỗi tạm) — ảnh trùng nội dung không gọi model lại.
+  // Kết quả đã có theo nội dung: lượt này và các lượt trước (trừ lỗi tạm) — ảnh trùng nội dung không gọi model lại. Map giữ dòng
+  // gặp SAU CÙNG: xếp dòng đã có tệp (object_key) xuống cuối để nội dung đã đẩy luôn trỏ đúng tệp đó, không đẩy tệp thứ hai.
   const theoSha = new Map((await client.query(
     `SELECT k.noi_dung_sha256 AS sha, k.ket_qua, k.quote, k.lo_nguon, k.model, k.run_id, p.object_key, p.image_width, p.image_height
        FROM media_anh_kiem k LEFT JOIN media_public p ON p.media_key = k.public_media_key
-      WHERE k.noi_dung_sha256 IS NOT NULL AND k.ket_qua <> 'loi_model'`)).rows.map((r) => [r.sha, r]));
+      WHERE k.noi_dung_sha256 IS NOT NULL AND k.ket_qua <> 'loi_model'
+      ORDER BY (p.object_key IS NOT NULL), k.checked_at, k.media_key`)).rows.map((r) => [r.sha, r]));
   const ghiKiem = (mediaKey, sha, d) => client.query(
     `INSERT INTO media_anh_kiem (media_key, noi_dung_sha256, ket_qua, lo_nguon, quote, model, run_id, checked_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, now())
@@ -67,12 +79,13 @@ export async function dungAnhCongKhai(client, o) {
 
   for (const [offerId, anh] of theoTin) {
     dem.tin++;
-    let daXet = 0, xong = false;
+    let daXet = 0, xong = false, loiDay = false, coTep = false, coNgoaiGoc = false;
     for (const a of anh) {
       if (daXet >= TRAN_ANH_MOI_TIN) break;
       const duong = a.local_file ? duongTep(goc, a.local_file) : { coTep: false };
-      if (duong === null) { dem.ngoai_goc++; continue; }
-      if (!duong.coTep) { dem.khong_tep++; continue; }
+      if (duong === null) { dem.ngoai_goc++; coNgoaiGoc = true; continue; }
+      if (!duong.coTep) { dem.anh_khong_tep++; continue; }
+      coTep = true;
       daXet++;
       if (a.ket_qua && KET_LUAN.includes(a.ket_qua)) { dem[a.ket_qua]++; continue; }
       const buf = readFileSync(duong.tep);
@@ -92,11 +105,14 @@ export async function dungAnhCongKhai(client, o) {
       let objectKey = d.object_key ?? null;
       if (!objectKey) {
         objectKey = tenTep();
-        try { await o.dich.day(objectKey, nho.webp); } catch { dem.day_loi++; continue; }
+        // Đẩy lỗi: dừng tin này ở lượt này — ảnh kế KHÔNG thay chỗ (AC-2 «ảnh media_order nhỏ nhất qua cổng»); lượt sau đẩy lại.
+        try { await o.dich.day(objectKey, nho.webp); } catch { dem.day_loi++; loiDay = true; break; }
         d.object_key = objectKey; d.image_width = nho.width; d.image_height = nho.height;
         theoSha.set(sha, d);
       }
-      const khoa = khoaCongKhai();
+      const khoa = sinhKhoa(a, sha);
+      const suy = soatKhoaCongKhai(khoa, { media_key: a.media_key, media_url: a.media_url, noi_dung_sha256: sha });
+      if (suy.length) throw new Error(`anh-cong-khai: ${suy.join("; ")}`);
       await client.query("SAVEPOINT anh_cong_khai");
       try {
         await client.query(`INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
@@ -111,15 +127,20 @@ export async function dungAnhCongKhai(client, o) {
       xong = true;
       break;
     }
-    if (!xong && daXet >= TRAN_ANH_MOI_TIN) dem.het_ba_luot++;
+    if (!xong && !loiDay && daXet >= TRAN_ANH_MOI_TIN) dem.het_ba_luot++;
+    if (!coTep && !coNgoaiGoc) dem.khong_tep++;
   }
   return dem;
 }
 
-/** Lời gọi model thật: một lần chạy runner của agent cho một ảnh (thân đã dựng ở lib). */
-export function goiModelQuaAgent(than) {
+/**
+ * Lời gọi model thật: một lần chạy runner của agent cho một ảnh (thân đã dựng ở lib). `dbUrl` = DB nhận dòng ai_calls của lời gọi
+ * (lượt mẫu: DB của lượt, không phải DB chung); vắng thì runner theo DATABASE_URL của tiến trình.
+ */
+export function goiModelQuaAgent(than, { dbUrl } = {}) {
   const ra = execFileSync("npx", ["tsx", "scripts/cong-anh-run.ts"], {
     cwd: join(fileURLToPath(new URL(".", import.meta.url)), "..", "agent"),
+    env: dbUrl ? { ...process.env, DATABASE_URL: dbUrl } : process.env,
     input: `${JSON.stringify({ id: "1", ...than })}\n`, encoding: "utf8", maxBuffer: 1 << 24, timeout: 180_000,
   });
   const dong = JSON.parse(ra.trim().split("\n").pop());
@@ -132,7 +153,7 @@ async function main() {
   const lay = (k) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : undefined; };
   if (a.includes("--ban-chep")) {
     const ok = await chayMau({ n: Number(lay("mau") ?? 200), hat: lay("hat") ?? "20261202", goc: gocAnh(), dungAnh: dungAnhCongKhai,
-      taoDichThuMuc: (thuMuc) => taoDich({ loai: "thu-muc", thuMuc }), goiModel: async (t) => goiModelQuaAgent(t), model: lay("model") ?? "haiku" });
+      taoDichThuMuc: (thuMuc) => taoDich({ loai: "thu-muc", thuMuc }), goiModel: async (t) => goiModelQuaAgent(t, { dbUrl: urlMau() }), model: lay("model") ?? "haiku" });
     if (!ok) process.exitCode = 1;
     return;
   }

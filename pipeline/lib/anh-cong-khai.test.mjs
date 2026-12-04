@@ -122,7 +122,33 @@ test("ACT-AC-4 thân gửi model chỉ có ảnh + câu cố định", async () 
 
 test("ACT-AC-4 model ngoài ba model được phép bị từ chối trước khi gọi", async () => {
   let goi = 0;
-  await assert.rejects(goc.kiemCong(await ANH(), { goiModel: async () => { goi++; return {}; }, model: "gpt-5", runId: "r" }), /ngoài ba model/);
+  await assert.rejects(goc.kiemCong(await ANH(), { goiModel: async () => { goi++; return {}; }, model: "gpt-5", runId: "r" }), /ngoài ba model/, "ACT-AC-4: model lạ không bị từ chối trước khi gọi");
   assert.equal(goi, 0, "ACT-AC-4: model lạ vẫn được gọi");
   for (const m of ["haiku", "deepseek", "glm"]) assert.ok(goc.MODEL_DUOC_PHEP.includes(m));
+});
+
+// ---- AC-5: bộ soát khoá công khai (hàm thuần; lệnh dựng gọi nó trước khi ghi — chiều đỏ trên DB ở anh-cong-khai.itest.mjs).
+test("ACT-AC-5 bộ soát khoá: khoá ngẫu nhiên sạch; khoá suy từ media_key, băm URL (hex/base64/base64url, cắt đầu, cắt giữa), sha nội dung thì nêu tên cột", async () => {
+  const { createHash } = await import("node:crypto");
+  const NGUON = { media_key: "Rk9PQkFSYWN0LXItMDAwMA", media_url: "https://anh-nguon.example/x/0.jpg", noi_dung_sha256: goc.sha256(Buffer.from("anh")) };
+  const bam = (a, cach) => createHash(a).update(NGUON.media_url).digest(cach);
+  const sai = [];
+  for (let i = 0; i < 200; i++) { const v = goc.soatKhoaCongKhai(goc.khoaCongKhai(), NGUON); if (v.length) sai.push(`khoá ngẫu nhiên bị báo: ${v.join("; ")}`); }
+  const CA = [
+    ["media.media_key", NGUON.media_key],
+    ["media.media_url", bam("sha256", "base64url").slice(0, 22)],
+    ["media.media_url", bam("sha256", "hex").slice(0, 22)],
+    ["media.media_url", bam("sha256", "hex").slice(30, 52)],
+    ["media.media_url", bam("md5", "hex").slice(0, 22)],
+    ["media.media_url", bam("sha1", "base64url").slice(0, 22)],
+    ["media.media_url", bam("md5", "base64").slice(0, 22)],
+    ["media_anh_kiem.noi_dung_sha256", NGUON.noi_dung_sha256.slice(0, 22)],
+    ["media_anh_kiem.noi_dung_sha256", Buffer.from(NGUON.noi_dung_sha256, "hex").toString("base64url").slice(5, 27)],
+  ];
+  for (const [cot, khoa] of CA) {
+    const v = goc.soatKhoaCongKhai(khoa, NGUON);
+    if (!v.some((x) => x.includes(cot))) sai.push(`khoá suy từ ${cot} («${khoa}») không bị nêu — ${v.join("; ") || "sạch"}`);
+  }
+  if (!goc.soatKhoaCongKhai("ngắn", NGUON).some((x) => x.includes("khuôn"))) sai.push("khoá sai khuôn không bị nêu");
+  assert.deepEqual(sai, [], `ACT-AC-5: ${sai.join(" · ")}`);
 });

@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// dot-bien.mjs — bảng vế × phép đo của anh-tin-cong-khai (vòng 3): mỗi vế một lỗi cấy, ca của vế phải ĐỎ với thông điệp ghim.
+// Dựng một bản gương của mã (pipeline/, agent/, db/, tệp DDL cloud, tệp lùi 157) ngoài kho, chạy ca trên mã thật (phải xanh),
+// rồi với từng đột biến: sửa đúng một chỗ trong bản gương → chạy ca → trả tệp về nguyên. Không sửa tệp nào của kho.
+//
+//   node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan            # AC-3, AC-4, AC-5 (bộ soát), AC-6 — không DB
+//   bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db
+//                                                                                   # AC-1, AC-2, AC-4 (lượt dựng), AC-5, AC-7 — DB của riêng lượt
+//   thêm `--chi <mã>` để chạy một đột biến (mã ở cột đầu bảng DB dưới).
+// Thoát 0 = mọi ca xanh trên mã thật và mọi đột biến đỏ đúng thông điệp; 1 = có đột biến lọt hay ca thật đỏ; 2 = sai cách gọi.
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const GOC = path.join(import.meta.dirname, "../../..");
+const thamSo = (ten) => { const i = process.argv.indexOf(ten); return i > 0 ? process.argv[i + 1] : undefined; };
+const NHOM = thamSo("--nhom");
+const CHI = thamSo("--chi");
+if (!["thuan", "db"].includes(NHOM ?? "")) { console.error("dùng: dot-bien.mjs --nhom thuan|db [--chi <mã>]"); process.exit(2); }
+if (NHOM === "db" && !/\/oneinvest_suite_[a-z0-9_]+$/.test(process.env.DATABASE_URL ?? "")) {
+  console.error("dot-bien --nhom db: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_* (chạy dưới db/db-thu.sh … --chay)"); process.exit(2);
+}
+
+/** Bộ chạy: [cwd tương đối trong gương, đối số node, cần DB]. */
+const BO_CHAY = {
+  lib: [".", ["--test", "pipeline/lib/anh-cong-khai.test.mjs"]],
+  agent: ["agent", ["--import", "tsx", "--test", "tests/cong-anh.test.ts"]],
+  sync: [".", ["--test", "--test-name-pattern=^ACT-AC-6 ", "pipeline/sync-cloud.test.mjs"]],
+  itest: [".", ["--test", "--test-concurrency=1", "pipeline/scripts/anh-cong-khai.itest.mjs"]],
+};
+const LIB = "pipeline/lib/anh-cong-khai.mjs", MAIN = "pipeline/anh-cong-khai.mjs", DO = "pipeline/scripts/do-anh-cong-khai.mjs";
+const MIG = "db/migrations/157_media_public.sql", LUI = "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql";
+const DDL = "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", SYNC = "pipeline/sync-cloud.mjs", DAY = "pipeline/lib/day-anh.mjs";
+const CONG = "agent/src/agents/cong-anh.ts";
+
+/** [mã, AC, vế hợp đồng, tệp, chuỗi tìm (null = nối cuối tệp), chuỗi thay, bộ chạy, mẫu tên ca, thông điệp ghim]. */
+const DOT_BIEN = [
+  // ---- nhóm thuần
+  ["T1", "AC-3", "không còn khối EXIF/XMP/ICC", LIB, ".rotate()", ".rotate().keepMetadata()", "lib", "^ACT-AC-3 ", /ACT-AC-3: .*GPS còn/],
+  ["T2", "AC-3", "WebP cạnh dài 480 px đúng tỉ lệ", LIB, "export const CANH_DAI = 480;", "export const CANH_DAI = 640;", "lib", "^ACT-AC-3 ", /ACT-AC-3: .*cần 480x360/],
+  ["T3", "AC-3", "ảnh nhỏ → qua_nho", LIB, "if (Math.min(rong, cao) < CANH_NGAN_MIN) return { loi: KET_QUA.qua_nho };", "", "lib", "^ACT-AC-3 ", /150x150: .*cần qua_nho/],
+  ["T4", "AC-3", "tên tệp 1.000 lần không trùng", LIB, 'export const tenTep = () => `${randomBytes(16).toString("base64url")}.webp`;',
+    'export const tenTep = () => `${createHash("sha256").update("k").digest("base64url").slice(0, 22)}.webp`;', "lib", "^ACT-AC-3 ", /ACT-AC-3: tên tệp trùng/],
+  ["T5", "AC-4", "lo_nguon không công khai", LIB, "  if (tra.lo_nguon) return dong(KET_QUA.lo_nguon, tra);\n", "", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*lo_nguon/],
+  ["T6", "AC-4", "lỗi mạng → loi_model, đóng khi lỗi", LIB, "} catch {\n    return dong(KET_QUA.loi_model);", "} catch {\n    return dong(KET_QUA.cong_khai);", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*loi_model/],
+  ["T7", "AC-4", "thân gửi chỉ ảnh + câu cố định (phía pipeline)", LIB, "goiModel({ model, cau_hoi: CAU_HOI_CONG,", 'goiModel({ model, chu_bai: "x", cau_hoi: CAU_HOI_CONG,', "lib", "^ACT-AC-4 ", /ACT-AC-4: thân gửi có khoá lạ/],
+  ["T8", "AC-4", "model ngoài ba model bị từ chối trước khi gọi (pipeline)", LIB, "if (!MODEL_DUOC_PHEP.includes(model)) throw", "if (false) throw", "lib", "^ACT-AC-4 ", /ACT-AC-4: model lạ (vẫn được gọi|không bị từ chối)/],
+  ["T9", "AC-4", "thân gửi chỉ một tin người dùng (phía agent)", CONG, 'messages: [{ role: "user",', 'system: "chữ bài thêm", messages: [{ role: "user",', "agent", "^ACT-AC-4 ", /ACT-AC-4: thân có tin ngoài một tin người dùng/],
+  ["T10", "AC-4", "ảnh gửi đi là ảnh thu nhỏ (phía agent)", CONG, 'Buffer.from(than.anh_webp_base64, "base64")', 'Buffer.from(than.anh_webp_base64, "base64").subarray(1)', "agent", "^ACT-AC-4 ", /ACT-AC-4: ảnh gửi đi khác ảnh thu nhỏ/],
+  ["T11", "AC-4", "model ngoài ba model bị từ chối trước khi gọi (agent)", CONG, "if (!(MODEL_CONG as readonly string[]).includes(than.model)) throw", "if (false) throw", "agent", "^ACT-AC-4 ", /ACT-AC-4: model lạ (vẫn được gọi|không bị từ chối)/],
+  ["T12", "AC-5", "khoá khác media.media_key (bộ soát)", LIB, '  suy("media.media_key", [media_key]);\n', "", "lib", "^ACT-AC-5 ", /ACT-AC-5: .*media\.media_key/],
+  ["T13", "AC-5", "khoá khác băm sha256/md5 của media_url (bộ soát)", LIB, '["sha256", "sha1", "md5"]', '["sha1"]', "lib", "^ACT-AC-5 ", /ACT-AC-5: .*media\.media_url/],
+  ["T14", "AC-5", "khoá khác noi_dung_sha256 (bộ soát)", LIB, "if (noi_dung_sha256) suy(", "if (false) suy(", "lib", "^ACT-AC-5 ", /ACT-AC-5: .*noi_dung_sha256/],
+  ["T15", "AC-6", "media_anh_kiem không lên (chiều đỏ FILL)", SYNC, '  "media_public", // AC1 (157)', '  "media_public", "media_anh_kiem", // AC1 (157)', "sync", "", /(FILL chứa bảng cấm lên cloud: media_anh_kiem|ACT-AC-6: media_anh_kiem trong FILL)/],
+  ["T16", "AC-6", "media_public lên cloud", SYNC, '  "media_public", // AC1 (157)', "  // AC1 (157)", "sync", "", /ACT-AC-6: FILL thiếu media_public/],
+  ["T17", "AC-6", "DDL cloud đủ bảy cột + created_at, không URL", DDL, "  image_height            integer", "  media_url               text,\n  image_height            integer", "sync", "", /ACT-AC-6: (cột media_public trên cloud khác|DDL cloud nhắc URL)/],
+  ["T18", "AC-6", "catch-up chỉ tạo media_public", DDL, null, "\nCREATE INDEX IF NOT EXISTS media_public_x ON media_public (object_key);\n", "sync", "", /ACT-AC-6: tệp catch-up có hơn một câu/],
+  // ---- nhóm DB
+  ["D1", "AC-1", "CHECK object_key từ chối / : .. ?", MIG, "object_key ~ '^[A-Za-z0-9_-]{8,128}", "object_key ~ '^[A-Za-z0-9_/:.?-]{8,128}", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
+  ["D2", "AC-1", "CHECK mã nguồn ^S[0-9]{2}$", MIG, "originating_system_name ~ '^S[0-9]{2}$'", "originating_system_name ~ '^.+$'", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 CHECK từ chối/],
+  ["D3", "AC-1", "áp lần hai không đổi gì", MIG, "CREATE TABLE IF NOT EXISTS media_public", "CREATE TABLE media_public", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 áp hai lần/],
+  ["D4", "AC-1", "tệp lùi về đúng schema trước", LUI, "DROP TABLE IF EXISTS media_anh_kiem;", "", "itest", "^ACT-AC-1 ", /✖ ACT-AC-1 tệp lùi/],
+  ["D5", "AC-2", "xét tối đa 3 ảnh mỗi tin", MAIN, "export const TRAN_ANH_MOI_TIN = 3;", "export const TRAN_ANH_MOI_TIN = 4;", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*ảnh thứ tư không được xét/],
+  ["D6", "AC-2", "đường ngoài gốc kho thô bị từ chối", MAIN, "if (that !== gocThat && !that.startsWith(gocThat + sep)) return null;", "", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*đường ra ngoài gốc kho bị từ chối/],
+  ["D7", "AC-2", "ảnh trùng nội dung chỉ một lần gọi model", MAIN, "let d = theoSha.get(sha);", "let d = undefined;", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*ảnh trùng nội dung một lần gọi model/],
+  ["D8", "AC-2", "bỏ tin nghỉ, đếm theo lý do", MAIN, "WHERE r.retired_at IS NOT NULL", "WHERE r.retired_at IS NULL", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*tin_nghi = 1/],
+  ["D9", "AC-2", "tin nghỉ không được xét", MAIN, "       FROM sale_offers o", "       FROM sale_offer_records o", "itest", "^ACT-AC-2 ", /ACT-AC-2: ô sai — .*tin nghỉ → không xét/],
+  ["D10", "AC-4", "thân lượt dựng không chứa khoá tin", MAIN, "{ goiModel: o.goiModel, model: o.model, runId: o.runId }",
+    "{ goiModel: (t) => o.goiModel({ ...t, cau_hoi: `${t.cau_hoi} ${a.offer_id}` }), model: o.model, runId: o.runId }", "itest", "^ACT-AC-2 ", /ACT-AC-4 thân gửi model trong lượt dựng/],
+  ["D11", "AC-5", "đẩy lỗi → dừng tin, không xét ảnh kế (P1)", MAIN, "catch { dem.day_loi++; loiDay = true; break; }", "catch { dem.day_loi++; loiDay = true; continue; }", "itest", "^ACT-AC-5 tin hai ảnh", /ACT-AC-5: ô sai — .*lượt một: ảnh hai không được xét/],
+  ["D12", "AC-5", "ghi dòng sau khi đẩy thành công", MAIN, "catch { dem.day_loi++; loiDay = true; break; }", "catch { dem.day_loi++; }", "itest", "^ACT-AC-5 năm ảnh", /ACT-AC-5: ô sai — .*ảnh đẩy lỗi không dòng/],
+  ["D13", "AC-5", "giay_to/lo_nguon/qua_nho không xét lại", LIB, "KET_QUA.giay_to, KET_QUA.lo_nguon, KET_QUA.qua_nho, KET_QUA.loi_doc]", "KET_QUA.qua_nho, KET_QUA.loi_doc]", "itest", "^ACT-AC-5 năm ảnh", /ACT-AC-5: ô sai — .*không xét lại/],
+  ["D14", "AC-5", "chiều đỏ: khoá gán từ media.media_key thì nêu tên cột", MAIN, "const suy = soatKhoaCongKhai(khoa,", "const suy = [] || soatKhoaCongKhai(khoa,", "itest", "^ACT-AC-5 chiều đỏ", /ACT-AC-5 chiều đỏ: khoá suy từ media\.media_key vẫn/],
+  ["D15", "AC-5", "khoá công khai ngẫu nhiên, khác media.media_key", MAIN, "const khoa = sinhKhoa(a, sha);", "const khoa = a.media_key;", "itest", "^ACT-AC-5 năm ảnh", /khoá công khai (suy được từ media\.media_key|không phải 22 ký tự)/],
+  ["D16", "AC-5", "đích supabase thiếu biến: không in giá trị", DAY, 'thiếu biến môi trường ${thieu.join(", ")}`', 'thiếu biến môi trường ${thieu.join(", ")} (${env.SUPABASE_URL})`', "itest", "^ACT-AC-5 (lệnh dựng )?đích supabase", /ACT-AC-5: (đầu ra in giá trị biến|thông điệp in giá trị biến)/],
+  ["D17", "AC-7", "số công khai bằng câu đếm độc lập", DO, "count(*) FILTER (WHERE EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id))::int AS cong_khai", "count(*)::int AS cong_khai", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*cong_khai: lệnh/],
+  ["D18", "AC-7", "bộ quét bắt nhãn host", DO, "if (n.length >= NHAN_MIN) ra.add(n);", "if (n.length >= NHAN_MIN) void n;", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*nhãn host rút được/],
+  ["D19", "AC-7", "quét mọi cột chuỗi của media_public", DO, "[p.object_key, p.media_key, p.resource_record_key]", "[p.object_key, p.media_key]", "itest", "^ACT-AC-7 ", /ACT-AC-7: .*resource_record_key → bộ quét đếm 2/],
+];
+
+// ---- bản gương
+const guong = mkdtempSync(path.join(tmpdir(), "act-dot-bien-"));
+const chep = (rel, { bo = [] } = {}) => {
+  mkdirSync(path.dirname(path.join(guong, rel)), { recursive: true });
+  cpSync(path.join(GOC, rel), path.join(guong, rel), { recursive: true, filter: (s) => !bo.some((b) => s === path.join(GOC, b)) });
+};
+chep("pipeline", { bo: ["pipeline/node_modules"] });
+chep("agent", { bo: ["agent/node_modules"] });
+chep("db");
+chep(DDL);
+chep(LUI);
+for (const m of ["pipeline", "agent"]) {
+  const nm = path.join(GOC, m, "node_modules");
+  if (existsSync(nm)) symlinkSync(realpathSync(nm), path.join(guong, m, "node_modules"));
+}
+
+function chay(bo, mau) {
+  const [cwd, args] = BO_CHAY[bo];
+  const i = args.indexOf("--test") + 1;
+  const cuoi = mau ? [...args.slice(0, i), `--test-name-pattern=${mau}`, ...args.slice(i)] : args;
+  const r = spawnSync(process.execPath, cuoi, { cwd: path.join(guong, cwd), env: process.env, encoding: "utf8", timeout: 900_000 });
+  return { code: r.status, out: (r.stdout ?? "") + (r.stderr ?? "") };
+}
+const soCa = (out) => Number(/ℹ pass (\d+)/.exec(out)?.[1] ?? 0) + Number(/ℹ fail (\d+)/.exec(out)?.[1] ?? 0);
+
+const tap = DOT_BIEN.filter((d) => (NHOM === "db" ? d[0].startsWith("D") : d[0].startsWith("T")) && (!CHI || d[0] === CHI));
+if (!tap.length) { console.error(`dot-bien: không có đột biến nào khớp --chi ${CHI}`); process.exit(2); }
+let hong = 0;
+try {
+  // Ca trên mã thật: mỗi (bộ chạy, mẫu) một lần, phải xanh và có ít nhất một ca.
+  for (const [bo, mau] of [...new Set(tap.map((d) => `${d[6]}\u0000${d[7]}`))].map((k) => k.split("\u0000"))) {
+    const g = chay(bo, mau);
+    if (g.code !== 0 || soCa(g.out) === 0) { console.log(`ĐỎ trên mã thật: ${bo} «${mau}» (thoát ${g.code}, ${soCa(g.out)} ca)\n${g.out.slice(-2500)}`); hong++; }
+    else console.log(`xanh trên mã thật: ${bo} «${mau || "mọi ca"}» — ${soCa(g.out)} ca`);
+  }
+  if (hong) process.exit(1);
+  for (const [ma, ac, ve, tep, tim, thay, bo, mau, ghim] of tap) {
+    const duong = path.join(guong, tep);
+    const goc = readFileSync(duong, "utf8");
+    if (tim !== null && goc.split(tim).length !== 2) { console.log(`HỎNG ${ma} ${ac} «${ve}»: không thấy đúng một chỗ «${tim.slice(0, 70)}» trong ${tep}`); hong++; continue; }
+    writeFileSync(duong, tim === null ? goc + thay : goc.replace(tim, () => thay));
+    try {
+      const r = chay(bo, mau);
+      if (r.code === 0) { console.log(`LỌT ${ma} ${ac} «${ve}»: ca vẫn xanh`); hong++; }
+      else if (!ghim.test(r.out)) { console.log(`HỎNG ${ma} ${ac} «${ve}»: đỏ nhưng thiếu thông điệp ghim ${ghim}\n${r.out.slice(-2000)}`); hong++; }
+      else console.log(`đỏ đúng ${ma} ${ac} «${ve}»: ${ghim.exec(r.out)[0].slice(0, 160)}`);
+    } finally { writeFileSync(duong, goc); }
+  }
+} finally { rmSync(guong, { recursive: true, force: true }); }
+console.log(`${tap.length} đột biến, ${hong ? `${hong} hỏng/lọt` : "mọi đột biến đỏ đúng thông điệp"}`);
+process.exit(hong ? 1 : 0);
