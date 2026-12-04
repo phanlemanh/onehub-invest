@@ -1,22 +1,75 @@
 {
  "feature_plain": "Trang tin trên máy thu hiện toà và phân khu của một tin trong tích tắc thay vì gần 15 giây, mà cloud và mọi câu truy vấn của app giữ nguyên.",
  "will_do": [
-  {"id":"AC-1","p":"Sẽ đổi nơi gắn trên máy thu thành một bảng tính sẵn cùng tên, cùng cột như cloud; bản tính cũ giữ làm nguồn."},
-  {"id":"AC-2","p":"Sẽ làm tươi bảng để khớp bản tính từng dòng, chỉ ghi phần đổi."},
-  {"id":"AC-3","p":"Sẽ để trang tin vẫn đọc được bản cũ trọn vẹn trong lúc đang làm tươi, không phải chờ."},
-  {"id":"AC-4","p":"Sẽ làm tươi ở đầu mỗi lượt đẩy lên cloud (15 phút), ghi giờ làm tươi để biết bảng cũ bao lâu."},
-  {"id":"AC-5","p":"Sẽ đo trên bản chép máy thu: mỗi tin dưới 300 ms, tên toà và phân khu trùng cách cũ trên ít nhất 1.000 tin."},
-  {"id":"AC-6","p":"Sẽ chạy trọn trang tin cho mọi tin công khai trong 45 phút, như phép đo của hàng giá trên trang tin."},
-  {"id":"AC-8","p":"Sẽ giữ xanh bốn bộ test đang đọc nơi gắn."},
-  {"id":"AC-9","p":"Sẽ có hồ sơ áp đủ năm thứ và một lệnh lùi về như cũ."}
+  {
+   "id": "AC-1",
+   "p": "Sẽ đổi nơi gắn trên máy thu thành một bảng tính sẵn cùng tên, cùng cột như cloud; bản tính cũ giữ làm nguồn."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ làm tươi bảng để khớp bản tính từng dòng, chỉ ghi phần đổi."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ để trang tin vẫn đọc được bản cũ trọn vẹn trong lúc đang làm tươi, không phải chờ."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ làm tươi ở đầu mỗi lượt đẩy lên cloud (15 phút), gọi tay được bất cứ lúc nào, và ghi giờ làm tươi để biết bảng cũ bao lâu."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ đo trên bản chép máy thu: mỗi tin dưới 300 ms, tên toà và phân khu trùng cách cũ trên ít nhất 1.000 tin."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chạy trọn trang tin cho mọi tin công khai trong 45 phút, mỗi tin p95 ≤ 300 ms; vượt thì phải bảng hoá thêm danh sách toà."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ xanh bốn bộ test đang đọc nơi gắn."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có hồ sơ áp đủ năm thứ và một lệnh lùi về như cũ."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ cho mọi test cấy dữ liệu gắn rồi đọc lại làm tươi bảng trước khi đọc, và chạy đúng các test đó để không test nào hoá đỏ."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ bảo đảm DB thử của mỗi lượt chấm (chép từ máy thu, dựng trống, hay bản chép M5) có bảng đã tươi."
+  }
  ],
  "wont_do": [
-  {"id":"AC-7","p":"Sẽ KHÔNG đổi câu truy vấn của app, trang tin, bản 148 hay tệp lược đồ cloud."},
-  {"id":"OOS-1","p":"Không sửa tệp đọc tin công khai của app (đang thuộc ba hàng khác)."},
-  {"id":"OOS-2","p":"Không chạm thành phần trang tin đang mở ở hai hàng khác."},
-  {"id":"OOS-3","p":"Chưa bảng hoá danh sách toà (Hỏi-2)."},
-  {"id":"OOS-4","p":"Không bảng hoá ba bản gắn dự án, toà, căn."},
-  {"id":"OOS-5","p":"Không gắn bước làm tươi vào script thu của ZCode."},
-  {"id":"OOS-6","p":"Không đổi gì trên cloud."}
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG đổi câu truy vấn của app, trang tin, bản 148 hay tệp lược đồ cloud."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa tệp đọc tin công khai của app (đang thuộc ba hàng khác)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không chạm thành phần trang tin đang mở ở hai hàng khác."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa bảng hoá danh sách toà (Hỏi-2)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không bảng hoá ba bản gắn dự án, toà, căn."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không gắn bước làm tươi vào script thu của ZCode."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đổi gì trên cloud."
+  }
  ]
 }

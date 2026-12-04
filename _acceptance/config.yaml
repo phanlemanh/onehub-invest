@@ -529,6 +529,8 @@ executors:
     ng1_may_thu: "bash _acceptance/noi-gan-doc-theo-mot-tin/probes/may-thu.sh mot-tin"   # noi-gan-doc-theo-mot-tin E5 — bản chép máy thu dùng một lần (khuôn gan-tin-db.sh); ngoài CI, cần s4 hay soát M5
     ng1_ca_tap: "bash _acceptance/noi-gan-doc-theo-mot-tin/probes/may-thu.sh ca-tap"   # noi-gan-doc-theo-mot-tin E6 — getPublicOffer cả tập kiểu HG1 E8; ngoài CI
     ng1_khong_doi: "node _acceptance/noi-gan-doc-theo-mot-tin/probes/khong-doi.mjs"   # noi-gan-doc-theo-mot-tin E7 — không đổi câu đọc app, sync-cloud, 148
+    ng1_test_cay_gan: "bash db/db-thu.sh oneinvest_suite_ng1g --chay node _acceptance/noi-gan-doc-theo-mot-tin/probes/test-cay-gan.mjs"   # noi-gan-doc-theo-mot-tin E13 — test cấy nguồn gắn rồi đọc lại, rút bằng grep lúc chấm
+    ng1_dung_db: "bash _acceptance/noi-gan-doc-theo-mot-tin/probes/dung-db.sh"   # noi-gan-doc-theo-mot-tin E14 — DB lượt ba cách dựng có bảng tươi
     pl38_nho: "bash db/db-thu.sh oneinvest_suite_pl38 --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-phan-moi.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E1–E5
     pl38_tien_trinh: "bash db/db-thu.sh oneinvest_suite_pl38k --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-khoa.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E6, E7
     pl38_that: "bash pipeline/scripts/pl38-that.sh"   # s06-duoi-toi-invest-trong-nhip E8 — M5: PL38_NGUON=oneinvest_may_thu; bản chép dùng một lần

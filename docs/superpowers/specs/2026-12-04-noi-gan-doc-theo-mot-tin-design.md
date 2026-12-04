@@ -58,10 +58,17 @@ transform S03 (zalo-import-daily 15′ ban ngày, làn ZCode giữ script), lư�
   lỗi khác → thoát ≠ 0, `job_run` ghi `fail`, `sync-cloud` vẫn chạy với bản cũ (không mất lượt sync vì làm tươi hỏng).
 - Lời gọi tay có sẵn sau mỗi lượt lớn: `node pipeline/lam-tuoi-gan-tin.mjs` (ghi ở runbook gắn tin).
 
-Hỏi-1 (GS): (1) một điểm (khuyên); (2) thêm gọi cuối các bước làn Claude (reassign-areas, ghi toà GT0, PL38) — trễ ~0 sau các
-bước ấy; (3) thêm cả bước làn ZCode qua LL. cloud-sync.sh chạy mọi bước kể cả khi bước trước hỏng (job-step.sh), nên không có
-lối thoát sớm bỏ qua bước làm tươi; tuổi bản làm tươi ghi vào chú thích bảng để lệnh kiểm đọc được.
-Hỏi-2 (GS): giữ `registry_buildings` dạng view (khuyên) hay bảng hoá luôn; điều kiện lật: E6 tổng > 45′ hoặc p95 > 300 ms.
+GS phán 04/12 (Hỏi-1): chọn một điểm, kèm ba điều kiện:
+- a. Gọi tay độc lập: `node pipeline/lam-tuoi-gan-tin.mjs` hay `SELECT * FROM lam_tuoi_offer_registry_link()` (AC-4).
+- b. Test cấy nguồn gắn rồi đọc lại (luật grep trong probe, chạy lúc chấm; 04/12: app che-ten-cho-doc-app, s03-len-cong,
+  tin-rao-doi-chieu, tin-rao-doi-chieu-mot-anh; pipeline gan-tin-len-cloud, nguyen-van-theo-tin) gọi làm tươi trong bước dựng;
+  eval E13 chạy đúng các tệp ấy (AC-10).
+- c. DB lượt có bảng tươi: `--chay` chép bảng từ nguồn rồi bước dựng gọi làm tươi; `--chay-trong` và dump chưa có bảng thì
+  migration tự làm tươi lần đầu (AC-11). Tờ áp ghi thứ tự áp migration → làm tươi lần đầu → kiểm sau → cloud-sync kế (AC-9).
+
+cloud-sync.sh chạy mọi bước kể cả khi bước trước hỏng (job-step.sh), nên không có lối thoát sớm bỏ qua bước làm tươi.
+
+GS phán 04/12 (Hỏi-2): giữ `registry_buildings` dạng view; lật sang bảng khi E6 cho tổng > 45′ hoặc p95 > 300 ms (tiêu chí AC-6).
 
 ## Ai đọc hai tên (git grep 04/12, trừ migration và docs)
 

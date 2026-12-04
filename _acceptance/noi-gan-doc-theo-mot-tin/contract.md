@@ -31,21 +31,34 @@ app, sync-cloud và data-api giữ nguyên.
   chặn quá 1 s, và không thấy bảng rỗng hay nửa chừng. Hai lần làm tươi cùng lúc thì chạy nối nhau (khoá tư vấn), không lỗi khoá trùng.
 - AC-4: Given `scripts/cloud-sync.sh`, When lượt chạy, Then bước `lam-tuoi-gan-tin` chạy trước `sync-cloud`. Trên DB chưa áp migration
   mới, bước in đúng một dòng «bỏ qua» và thoát 0. Bước lỗi thì `job_run` ghi `fail` và `sync-cloud` vẫn chạy. Mỗi lần làm tươi ghi
-  giờ vào chú thích bảng (hay một dòng sổ), để đọc được tuổi bản làm tươi; lệnh kiểm sau áp in tuổi ấy và đỏ khi quá 30′.
+  giờ vào chú thích bảng (hay một dòng sổ), để đọc được tuổi bản làm tươi; lệnh kiểm sau áp in tuổi ấy và đỏ khi quá 30′. Hàm gọi
+  tay được độc lập bằng hai lối công khai: `node pipeline/lam-tuoi-gan-tin.mjs` và SQL `SELECT * FROM lam_tuoi_offer_registry_link()`,
+  để probe, lượt chấm và người vận hành gọi sau GT0 hay ghi toà khi cần số ngay.
 - AC-5: Given bản chép DB máy thu đã áp migration mới, When đọc nơi gắn của ≥ 1.000 tin, Then mỗi lời gọi câu của
   `postAndRegistryNames` < 300 ms. Mẫu gồm mọi tin có `building_key` và một mẫu ngẫu nhiên có hạt giống cố định. Tên toà và tên phân
   khu trùng từng tin với đường cũ (đọc `v_offer_registry_link`). Đọc trọn bảng (đường sync-cloud) cho số dòng bằng view và in thời
   gian hai đường cạnh nhau. Lần làm tươi đầu ≤ 60 s. `do-gan-tin-cloud.mjs --chi-may-thu --doi-chieu` thoát 0.
 - AC-6: Given bản chép máy thu như AC-5, When gọi `getPublicOffer` (app/src/lib/offers-public.ts, không sửa) cho mọi tin công khai
-  theo kiểu probe E8 của HG1, Then lượt chạy xong trong 45′, không ca nào hết giờ, và in tổng thời gian cùng p50, p95, max.
+  theo kiểu probe E8 của HG1, Then lượt chạy xong trong 45′, p95 mỗi lời gọi ≤ 300 ms, không ca nào hết giờ, và in tổng thời gian
+  cùng p50, p95, max. Vượt một trong hai ngưỡng thì `registry_buildings` phải bảng hoá cùng khuôn (GS 04/12) — vòng không qua S4.
 - AC-7: Given nhánh so với `origin/main`, When soát diff, Then không đổi `app/src/lib/offers-public.ts`, `app/src/components/listing/**`,
   `db/migrations/148_*`, `docs/ops/cloud-schema-catchup-*-gan-tin.sql`, và không đổi câu đọc `offer_registry_link`, `registry_buildings`
   trong `pipeline/sync-cloud.mjs`.
 - AC-8: Given các suite đang đọc tên cũ (vt1_view, vt1_ddl, vt1_sync, pl37_db), When chạy trên DB lượt có migration mới, Then cả bốn
   thoát 0. Test nào cấy đầu vào rồi đọc link thì gọi làm tươi trước khi đọc.
-- AC-9: Given hồ sơ áp, When soát, Then `ap.md` có đủ năm mục có tên: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau.
+- AC-9: Given hồ sơ áp, When soát, Then `ap.md` có đủ năm mục có tên: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau,
+  và ghi thứ tự: áp migration → làm tươi lần đầu (trong migration) → lệnh kiểm sau → mới để lượt cloud-sync kế chạy.
   `lui.sql` áp trên DB lượt sau migration đưa `offer_registry_link` về view (`relkind = 'v'`) có thân trùng 148. Áp lại migration sau
   khi lùi cũng chạy được.
+- AC-10: Given danh sách test cấy nguồn gắn rồi đọc lại qua app hay qua link, rút bằng một lệnh grep đặt trong probe (tệp test có
+  `INSERT INTO` một trong field_assertions, buildings, asset_nodes, units, stacks, registry_aliases VÀ đọc `getPublicOffer`,
+  `offer_registry_link` hay trang tin), When chạy từng test trên DB lượt có migration mới, Then danh sách in ra kèm số đếm; mỗi test
+  trong diện gọi làm tươi trong bước dựng (soát bằng grep tên hàm hay helper làm tươi); mọi test thoát 0. Hôm nay (grep 04/12):
+  app/tests che-ten-cho-doc-app, s03-len-cong, tin-rao-doi-chieu, tin-rao-doi-chieu-mot-anh; pipeline/tests gan-tin-len-cloud,
+  nguyen-van-theo-tin. Hàng mở (HG1, CG11) vào main trước thì danh sách tự cập nhật vì lệnh rút chạy lúc chấm.
+- AC-11: Given DB lượt dựng bằng `db/db-thu.sh --chay` (chép từ DB máy thu), `--chay-trong` (DB trống từ migration) và bản chép M5,
+  When soát ngay sau bước dựng, Then `offer_registry_link` là bảng và trùng view từng dòng sau một lần làm tươi trong bước dựng; bản
+  chép từ dump chưa có bảng thì áp migration mới, và migration tự làm tươi lần đầu.
 
 ## Coverage
 
@@ -57,7 +70,9 @@ Trục (vật «một lần đọc nơi gắn của một tin trên máy thu»):
 - Người đọc tên cũ: app (AC-5, AC-6) · sync-cloud (AC-5 đọc trọn, AC-7, AC-8 vt1_sync) · đo hai phía (AC-5) · test (AC-8) ·
   data-api (chỉ chú thích, không đọc) · probe HT (chép bảng tạm, không phụ thuộc kiểu).
 - Hiệu năng: một tin (AC-5) · cả tập kiểu HG1 E8 (AC-6) · đọc trọn (AC-5) · giá làm tươi (AC-5).
-- Áp và lùi: năm thứ · lùi về view · áp lại → AC-9.
+- Áp và lùi: năm thứ · thứ tự áp → làm tươi → cloud-sync · lùi về view · áp lại → AC-9.
+- Test cấy nguồn gắn rồi đọc lại (grep lúc chấm) → AC-10.
+- Cách dựng DB lượt: --chay · --chay-trong · bản chép M5 · dump chưa có bảng → AC-11.
 - [CE chưa kiểm chứng] Độ phình bảng sau nhiều lượt làm tươi liên tiếp: chỉ đo bằng số dòng chết sau 3 lần gọi ở AC-2. Autovacuum
   thật trên máy thu không đo trong vòng này.
 
@@ -80,10 +95,11 @@ Trục (vật «một lần đọc nơi gắn của một tin trên máy thu»):
 
 ## Notes
 
-- Hỏi-1 (GS): điểm làm tươi — (1) một điểm đầu cloud-sync (khuyên, trễ ≤ 15′ + ~19 s, bằng độ trễ cloud hôm nay); (2) thêm gọi
-  cuối các bước làn Claude ghi đầu vào (reassign-areas, ghi toà GT0, PL38); (3) thêm cả bước làn ZCode qua LL.
-- Hỏi-2 (GS): giữ `registry_buildings` dạng view (khuyên; E6 đỏ — tổng > 45′ hay p95 > 300 ms — thì bảng hoá cùng khuôn), hay bảng
-  hoá luôn.
+- Hỏi-1 — GS phán 04/12: một điểm làm tươi đầu cloud-sync, kèm ba điều kiện (gọi tay độc lập — AC-4; test cấy nguồn gắn — AC-10;
+  DB lượt có bảng tươi và thứ tự áp — AC-11, AC-9).
+- Hỏi-2 — GS phán 04/12: giữ `registry_buildings` dạng view; ngưỡng lật là tiêu chí của AC-6.
+- E5, E6 chạy trên M5 (soát M5) sau khi Mạnh duyệt Cổng Phạm vi; GS giao phiên M5. T3: có Cổng 1.5 (kế hoạch).
+- Test app đọc DB qua localDbUrl() có thể rơi về DB chung (ghi nhớ 03/12): probe AC-10 phải soát DB đích là DB lượt trước khi chạy.
 - Số migration: xin LL ở đầu S3.
 - AC-5, AC-6 cần chép DB máy thu (giữ s4 trên Mac mini, hay soát M5). Cho tới khi hàng này vào main, probe quét cả tập chạy trên DB
   lượt đã dựng bảng như cloud. Ca hết giờ quanh getPublicOffer ghi «hạ tầng» và chạy lại riêng (GS 04/12).

@@ -26,7 +26,7 @@ evals:
     criterion: AC-4
     executor: script
     cmd: config:executors.script.ng1_lam_tuoi
-    expected: "exit 0; ca NG1-AC-4/*: scripts/cloud-sync.sh có dòng job_run lam-tuoi-gan-tin đứng trước dòng job_run sync-cloud (đọc tệp thật); pipeline/lam-tuoi-gan-tin.mjs trên DB lượt chưa có hàm in đúng một dòng chứa «bỏ qua» và thoát 0; có hàm thì in them/sua/xoa và thoát 0; DATABASE_URL hỏng thì thoát ≠ 0; chạy cloud-sync.sh với job_run giả ghi thứ tự và bước làm tươi giả thoát 1 thì sync-cloud vẫn được gọi; sau một lần làm tươi thật, tuổi bản làm tươi đọc được (lệnh kiểm in phút, đỏ khi > 30′ — ca cấy giờ cũ). Chiều đỏ: đảo thứ tự hai dòng trong bản chép tệp thì ca nêu «làm tươi sau sync-cloud»"
+    expected: "exit 0; ca NG1-AC-4/*: scripts/cloud-sync.sh có dòng job_run lam-tuoi-gan-tin đứng trước dòng job_run sync-cloud (đọc tệp thật); pipeline/lam-tuoi-gan-tin.mjs trên DB lượt chưa có hàm in đúng một dòng chứa «bỏ qua» và thoát 0; có hàm thì in them/sua/xoa và thoát 0; SELECT * FROM lam_tuoi_offer_registry_link() gọi trực tiếp trên DB lượt cũng trả them/sua/xoa; DATABASE_URL hỏng thì thoát ≠ 0; chạy cloud-sync.sh với job_run giả ghi thứ tự và bước làm tươi giả thoát 1 thì sync-cloud vẫn được gọi; sau một lần làm tươi thật, tuổi bản làm tươi đọc được (lệnh kiểm in phút, đỏ khi > 30′ — ca cấy giờ cũ). Chiều đỏ: đảo thứ tự hai dòng trong bản chép tệp thì ca nêu «làm tươi sau sync-cloud»"
     paths: [scripts/cloud-sync.sh, pipeline/lam-tuoi-gan-tin.mjs, pipeline/lam-tuoi-gan-tin.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -42,7 +42,7 @@ evals:
     executor: script
     cmd: config:executors.script.ng1_ca_tap
     long_running: 50
-    expected: "exit 0 trên bản chép như E5: gọi getPublicOffer (import app/src/lib/offers-public.ts, không sửa) lần lượt cho mọi id tin công khai, mỗi lời gọi có trần 5 s; in tổng thời gian ≤ 45′, p50/p95/max, số ca hết giờ = 0; ca hết giờ (nếu có) ghi nhãn «hạ tầng» kèm offer_id và được chạy lại riêng một lần, vẫn hết giờ thì exit 1. Ngoài CI"
+    expected: "exit 0 trên bản chép như E5: gọi getPublicOffer (import app/src/lib/offers-public.ts, không sửa) lần lượt cho mọi id tin công khai, mỗi lời gọi có trần 5 s; in tổng thời gian ≤ 45′, p50/p95/max với p95 ≤ 300 ms, số ca hết giờ = 0; vượt tổng hay p95 thì in «lật: bảng hoá registry_buildings» và exit 1; ca hết giờ (nếu có) ghi nhãn «hạ tầng» kèm offer_id và được chạy lại riêng một lần, vẫn hết giờ thì exit 1. Ngoài CI"
     paths: [db/migrations/*_gan_tin_bang_tinh_san.sql, _acceptance/noi-gan-doc-theo-mot-tin/probes/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
@@ -84,6 +84,20 @@ evals:
     criterion: AC-9
     executor: script
     cmd: config:executors.script.ng1_bang
-    expected: "exit 0; ca NG1-AC-9/*: ap.md có năm tiêu đề lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau (đọc tệp thật); áp lui.sql trên DB lượt: offer_registry_link relkind 'v', viewdef = thân 148, hàm không còn; áp lại migration mới chạy không lỗi và bảng = view. Chiều đỏ: bỏ một tiêu đề trong bản chép ap.md thì ca nêu tên mục thiếu"
+    expected: "exit 0; ca NG1-AC-9/*: ap.md có năm tiêu đề lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau (đọc tệp thật), và mục lệnh áp ghi thứ tự áp migration → làm tươi lần đầu → lệnh kiểm sau → cloud-sync kế (soát vị trí bốn mốc theo thứ tự); áp lui.sql trên DB lượt: offer_registry_link relkind 'v', viewdef = thân 148, hàm không còn; áp lại migration mới chạy không lỗi và bảng = view. Chiều đỏ: bỏ một tiêu đề trong bản chép ap.md thì ca nêu tên mục thiếu"
     paths: [_acceptance/noi-gan-doc-theo-mot-tin/ap.md, _acceptance/noi-gan-doc-theo-mot-tin/lui.sql, db/migrations/*_gan_tin_bang_tinh_san.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.ng1_test_cay_gan
+    expected: "exit 0; probe rút danh sách bằng luật grep của AC-10 trên cây lúc chạy, in danh sách và số đếm (hôm nay 6 tệp); soát DB đích của mỗi test là DB lượt (in tên DB, khác oneinvest) trước khi chạy; mỗi tệp trong diện có lời gọi làm tươi (grep lam_tuoi_offer_registry_link hay helper), tệp thiếu thì nêu tên và exit 1; chạy từng tệp bằng runner của module (app: vitest, pipeline: node --test), mọi tệp thoát 0. Chiều đỏ: --thu-pha bỏ lời gọi làm tươi khỏi bản chép một tệp thì probe nêu tên tệp đó"
+    paths: [_acceptance/noi-gan-doc-theo-mot-tin/probes/**, app/tests/**, pipeline/tests/**, db/migrations/*_gan_tin_bang_tinh_san.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ng1_dung_db
+    expected: "exit 0; ba ca: (1) db-thu.sh --chay chép từ DB nguồn có bảng; (2) --chay-trong DB trống từ migration; (3) dump nguồn chưa có migration mới rồi áp migration: mỗi ca in relkind 'r' của offer_registry_link, số dòng bảng và view, EXCEPT hai chiều = 0 sau bước dựng. Chiều đỏ: bỏ lời gọi làm tươi trong bước dựng ca (1) sau khi cấy một đổi đầu vào trên nguồn thì ca nêu số dòng lệch"
+    paths: [_acceptance/noi-gan-doc-theo-mot-tin/probes/**, db/db-thu.sh, db/migrations/*_gan_tin_bang_tinh_san.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
