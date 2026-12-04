@@ -149,18 +149,17 @@ async function benDocThat(c, moc, cayDo) {
     if (moc === "dao") for (const id of luat) await daoLuat(c, { ruleId: id, nguoi: "do-ben-doc-that" });
   }
   if (cayDo) {
-    // Chiều đỏ GIÁ TRỊ (S4 vòng 3): trỏ một bí danh toà S09 mà bên đọc đọc sang đích của một bí danh toà S09 khác — số bí danh, số
-    // toà giữ nguyên, chỉ ánh xạ khoá → đích đổi. Phép so số đếm không thấy; phép so giá trị phải thấy.
-    // Bảng bí danh chỉ thêm (trigger danh_ba_chi_them không cho đổi object_key): nghỉ bí danh rồi thêm bí danh cùng giá trị trỏ đích mới.
-    const { rows: [doi] } = await c.query(`SELECT a.id, a.kind, a.value, a.source, b.object_key AS dich
-      FROM (SELECT * FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
-             ORDER BY id LIMIT 1) a,
-           (SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
-             ORDER BY id DESC LIMIT 1) b
-      WHERE a.object_key <> b.object_key`);
-    if (!doi) { console.error("ben-doc-that --cay-do: không có hai bí danh toà S09 khác đích để trỏ lại"); return 1; }
+    // Chiều đỏ GIÁ TRỊ (S4 vòng 5): nghỉ một bí danh `danh-ba-toa/<id>` S09 mà dung() đang dùng — toà thuộc dự án S09 đã nối, nên
+    // bước S09 gói 1 có xét nó. Trỏ lại sang đích khác (vòng 4) không đổi đầu ra: xetToa chỉ hỏi mã có trong bản đồ hay không, có thì
+    // «da_noi», không ghi gì. Thiếu mã thì xetToa đi nhánh khác (bí danh, tạo mới hay thẻ) và dung() phải ghi ra phần chênh.
+    // Bảng bí danh chỉ thêm (trigger danh_ba_chi_them): chỉ đặt retired_at một lần, không sửa cột nào khác.
+    const { rows: [doi] } = await c.query(`SELECT a.id FROM registry_aliases a
+        JOIN v_s09_db_toa t ON a.value = 'danh-ba-toa/' || t.toa_id
+        JOIN project_links l ON l.source = 'S09' AND l.source_project_id = t.du_an_id AND l.status = 'noi'
+       WHERE a.source = 'S09' AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
+       ORDER BY a.id LIMIT 1`);
+    if (!doi) { console.error("ben-doc-that --cay-do: không có bí danh toà S09 nào thuộc dự án S09 đã nối để nghỉ"); return 1; }
     await c.query("UPDATE registry_aliases SET retired_at = now() WHERE id = $1", [doi.id]);
-    await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, $2, $3, $4)", [doi.dich, doi.kind, doi.value, doi.source]);
   }
   // Giá trị bên đọc đọc vào: bản đồ bí danh mã nguồn toà, trục, căn S09, S08 (khoá → đích), băm có sắp xếp.
   const bamSql = async (sql) => (await c.query(`SELECT md5(coalesce(string_agg(h, '|' ORDER BY h), '')) AS h FROM (${sql}) x`)).rows[0].h;

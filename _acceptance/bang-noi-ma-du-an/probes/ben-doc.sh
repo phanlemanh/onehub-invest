@@ -46,7 +46,7 @@ dr() { echo "$1" | grep '^GIA_TRI ' | sed 's/^GIA_TRI //' | node -e 'let s="";pr
 [ -n "$(dr "$R0")" ] && [ -n "$(dr "$RD")" ] || { echo "ĐỎ: không đọc được dauRa của dung()"; exit 1; }
 if [ "$(dr "$RD")" = "$(dr "$R0")" ] && [ "$(tt "$RD")" = "$(tt "$R0")" ]; then
   echo "dauRa chiều đỏ: $(dr "$RD" | cut -c1-400)"
-  echo "ĐỎ: trỏ một bí danh toà S09 sang đích khác mà đầu ra dung() (phần chênh ghi ra, tóm tắt) không đổi — phép so đầu ra không phân biệt"; exit 1
+  echo "ĐỎ: nghỉ một bí danh toà S09 dung() đang dùng mà đầu ra dung() (phần chênh ghi ra, tóm tắt) không đổi — phép so đầu ra không phân biệt"; exit 1
 fi
 if [ "$(dr "$RD")" != "$(dr "$R0")" ]; then ra="phần chênh dung() ghi ra khác"; else ra="phần chênh ghi ra không đổi"; fi
 if [ "$(tt "$RD")" = "$(tt "$R0")" ]; then dem="tóm tắt số đếm KHÔNG đổi"; else dem="tóm tắt số đếm khác"; fi
