@@ -10,6 +10,7 @@ import {
   offerDealConfidenceText,
   type OfferDeal,
   type OfferDealConfidence,
+  type OfferRank,
   type PublicOffer,
 } from "@/lib/offers-filters"
 import { KIND } from "@/lib/vocab.generated"
@@ -35,6 +36,15 @@ export function dealReason(d: OfferDeal): string {
   const goc = `So với ${fmtInt(d.n)} căn ở ${d.projectName} · thấp hơn trung vị ${fmtPct(d.belowMedianPct / 100)}`
   const muc = dealConfidence(d.n)
   return muc ? `${goc} · ${offerDealConfidenceText(muc)}` : goc
+}
+
+/**
+ * Câu hạng giá trên Trang tin (HG1): «So với 513 căn ở Vinhomes Ocean Park 1 · cao hơn trung vị 12,4%», «… · ngang trung vị».
+ * Chữ trung tính cho mọi chiều — không Badge, không màu trạng thái.
+ */
+export function rankReason(r: OfferRank): string {
+  const chieu = r.pct > 0 ? `thấp hơn trung vị ${fmtPct(r.pct / 100)}` : r.pct < 0 ? `cao hơn trung vị ${fmtPct(-r.pct / 100)}` : "ngang trung vị"
+  return `So với ${fmtInt(r.n)} căn ở ${r.groupName} · ${chieu}`
 }
 
 /** Hàng nhãn của một tin: Giá tốt, Chưa xác minh, Cần xác minh; tin không giá tốt giữ nhãn nguồn như trước. */

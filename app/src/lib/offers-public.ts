@@ -9,6 +9,7 @@ import {
   OFFER_MANY_NAMES,
   OFFER_MAX_FRONTAGE_M,
   OFFER_MAX_STORIES,
+  OFFER_RANK_MAX_PCT,
   OFFER_RECENT_DAYS,
   OFFER_RENT_MAX_VND,
   OFFER_RENT_MIN_VND,
@@ -17,6 +18,7 @@ import {
   OFFER_UNVERIFIED_SOURCE,
   type OfferDeal,
   type OfferFilters,
+  type OfferRank,
   type OfferSort,
   type OfferDealProject,
   type OfferWard,
@@ -410,7 +412,30 @@ export type PublicOfferDetail = PublicOffer & {
   market: { id: string; name: string; path: string } | null;
   /** Tin chỉ biết tới cấp thị trường: không liên kết phường, không có tin cùng tiêu chí. */
   atMarketLevel: boolean;
+  /** Câu hạng giá (HG1); null khi tin không có câu. Chỉ khi DB có bảng hạng. */
+  rank?: OfferRank | null;
 };
+
+/**
+ * Dòng hạng của tin cho câu so sánh (HG1): lấy một dòng (bảng hạng giữ một dòng mỗi tin; ưu tiên cấp dự án nếu có hai), tên dự án
+ * từ nút. Chỉ Trang tin đọc.
+ */
+const RANK_JOIN = `LEFT JOIN LATERAL (
+         SELECT x.cap, x.n, x.duoi_trung_vi_pct, x.nut FROM offer_price_rank x WHERE x.offer_id = o.offer_id
+         ORDER BY x.cap = 'du_an' DESC LIMIT 1) hr ON true
+       LEFT JOIN asset_nodes hrn ON hr.cap = 'du_an' AND hrn.id::text = hr.nut`;
+const RANK_COLUMNS = `hr.cap AS rank_cap, hr.n AS rank_n, hr.duoi_trung_vi_pct AS rank_pct, NULLIF(btrim(hrn.name), '') AS rank_du_an`;
+
+/** Dòng pg → câu hạng giá; null khi không có số, lệch quá trần (sau làm tròn), hay dòng dự án mà nút không tên. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
+function rankOf(r: any): OfferRank | null {
+  if (r.rank_pct === null || r.rank_pct === undefined || r.rank_n === null) return null;
+  const pct = Math.round(Number(r.rank_pct) * 10) / 10;
+  if (Math.abs(pct) > OFFER_RANK_MAX_PCT) return null;
+  if (r.rank_cap === "du_an") return r.rank_du_an ? { cap: "du_an", n: Number(r.rank_n), groupName: r.rank_du_an, pct } : null;
+  if (r.rank_cap === "phuong") return { cap: "phuong", n: Number(r.rank_n), groupName: r.area_name, pct };
+  return null;
+}
 
 /** PL37: cloud có hai cột toà, phân khu theo tin đăng chưa (DDL theo ap.md sau lời Mạnh). Dò mỗi lượt như hasDealRanks. */
 async function hasPostNames(): Promise<boolean> {
@@ -473,11 +498,11 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
-              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}` : ""}
+              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${RANK_COLUMNS}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN} ${RANK_JOIN}` : ""}
        WHERE o.offer_id = $1 AND ${VISIBLE}`,
       [offerId],
     ),
@@ -489,7 +514,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   const marketName: string | null = atMarketLevel ? r.area_name : r.market_name;
   return {
     ...toPublicOffer(r, entries),
-    ...(ranks ? rankFields(r) : {}),
+    ...(ranks ? { ...rankFields(r), rank: rankOf(r) } : {}),
     ...(await postAndRegistryNames(offerId, entries)),
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
