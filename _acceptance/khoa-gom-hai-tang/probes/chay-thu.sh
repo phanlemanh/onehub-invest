@@ -16,7 +16,24 @@ tra_lai() { cp "$RA/goc.mjs" "$F"; for t in oneinvest_gt5_ct1 oneinvest_gt5_ct2 
 trap tra_lai EXIT
 RC=0
 ke_snap() { [ -d "$SNAP" ] || return 0; find "$SNAP" -type f -print0 | xargs -0 stat -f '%N %z' | sort; }
-nap() { local db=$1 nhan=$2; local t0=$SECONDS; DATABASE_URL="$(U "$db")" node pipeline/transform-zalo.mjs > "$RA/$nhan.txt" 2>&1 || { tail -5 "$RA/$nhan.txt"; echo "ĐỎ: transform lỗi ($nhan)"; exit 1; }; echo "  $nhan: $((SECONDS - t0))s · $(grep -o 'gom hai tầng: BẬT[^·]*' "$RA/$nhan.txt") · $(grep -o 'gạt [0-9]* post thử' "$RA/$nhan.txt")"; }
+# Chốt chặn bàn đo: một lượt nạp quá GT5_TRAN_LAT giây (mặc định 900 = 15′) → in câu đang chạy lâu nhất trên DB đó kèm
+# EXPLAIN (GENERIC_PLAN), dừng transform, thoát 2 (bàn đo, không phải kết luận về vật). Trap tra_lai xoá DB WITH (FORCE).
+TRAN_LAT="${GT5_TRAN_LAT:-900}"
+PSQ() { docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -At "$@"; }
+ke_hoach() {
+  local q; q="$(PSQ -d postgres -c "SELECT query FROM pg_stat_activity WHERE datname = '$1' AND state = 'active' AND pid <> pg_backend_pid() ORDER BY query_start LIMIT 1")"
+  echo "  câu đang chạy: $(printf '%s' "$q" | tr -s ' \n' ' ' | cut -c1-400)"
+  [ -n "$q" ] && printf 'EXPLAIN (GENERIC_PLAN) %s' "$q" | PSQ -d "$1" 2>&1 | head -80
+}
+nap() { local db=$1 nhan=$2; local t0=$SECONDS p
+  DATABASE_URL="$(U "$db")" node pipeline/transform-zalo.mjs > "$RA/$nhan.txt" 2>&1 & p=$!
+  while kill -0 "$p" 2>/dev/null; do
+    if [ $((SECONDS - t0)) -ge "$TRAN_LAT" ]; then
+      echo "ĐỎ: $nhan quá ${TRAN_LAT}s trên $db (bàn đo) — kế hoạch câu đang chạy:"; ke_hoach "$db"; kill -TERM "$p" 2>/dev/null; wait "$p" 2>/dev/null; exit 2
+    fi
+    sleep 5
+  done
+  wait "$p" || { tail -5 "$RA/$nhan.txt"; echo "ĐỎ: transform lỗi ($nhan)"; exit 1; }; echo "  $nhan: $((SECONDS - t0))s · $(grep -o 'gom hai tầng: BẬT[^·]*' "$RA/$nhan.txt") · $(grep -o 'gạt [0-9]* post thử' "$RA/$nhan.txt")"; }
 ke_snap > "$RA/snap0.txt"; echo "snapshot trước: $(wc -l < "$RA/snap0.txt" | tr -d " ") tệp"
 dung_thu oneinvest_gt5_ct1 || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 DATABASE_URL="$(U oneinvest_gt5_ct1)" node $D chup "$RA/s0.json"
@@ -32,6 +49,11 @@ if [ -n "$T1" ] && [ "$T1" = "$T2" ] && [ "${T1#gạt }" -gt 0 ]; then echo "đ�
 echo "== phát lại theo lát ngày (7 ngày cuối)"
 DATABASE_URL="$(U oneinvest_gt5_ct3)" node $D cong-tac bat "phat lai"; DATABASE_URL="$(U oneinvest_gt5_ct4)" node $D cong-tac bat "toan bo"
 NGAY="$(DATABASE_URL="$(U oneinvest_gt5_ct3)" node $H cat-lat 7)"; echo "  ngày: $NGAY"
+# cat-lat chuyển bảy ngày bài khỏi stg_zalo_posts: phân tích lại rồi in kế hoạch câu đọc offer_building từng kẹt ở lát 0 (04/12).
+phan_tich oneinvest_gt5_ct3 || exit 2
+echo "  kế hoạch câu đọc tin chưa gắn (nguyen-van-theo-tin-ghi.mjs) trên oneinvest_gt5_ct3:"
+PSQ -d oneinvest_gt5_ct3 -c "EXPLAIN (GENERIC_PLAN) SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id)
+  WHERE o.source = 'S03' AND o.property_type = 'apartment' AND ob.status IS DISTINCT FROM 'gan' AND (\$1::text[] IS NULL OR o.offer_id = ANY (\$1))" 2>&1 | head -60
 LAT=0; nap oneinvest_gt5_ct3 lat0; DATABASE_URL="$(U oneinvest_gt5_ct3)" node $D chup "$RA/l0.json"
 for d in $NGAY; do
   LAT=$((LAT+1))
