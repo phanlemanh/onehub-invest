@@ -113,6 +113,20 @@ const COT_HANG = `CASE WHEN h.thuoc = 'gia-m2' THEN h.trung_vi END AS median_per
 /** Tên dự án của nhóm so sánh cấp dự án (CG10): asset_nodes đã sync cloud; không đọc view offer_project (chỉ máy thu). */
 const NOI_TEN_DU_AN = "LEFT JOIN asset_nodes pn ON h.cap = 'du_an' AND pn.id::text = h.nut";
 
+/**
+ * Khoá căn của một tin (CG10): `property_id` nhỏ nhất trong property_offers, tin chưa gắn căn thì chính `offer_id`. CG19: gom
+ * property_offers MỘT lượt rồi nối, không câu con theo từng tin — cloud thiếu chỉ mục property_offers(offer_id) (migration 027
+ * chỉ ở máy thu) nên câu con quét khoá chính mỗi tin, trang tải 60–100 giây. Câu tra một tin vẫn chỉ đọc dòng của tin ấy: điều
+ * kiện offer_id đẩy xuống qua cột gom.
+ */
+const NOI_KHOA_CAN = (a: string) =>
+  `LEFT JOIN (SELECT offer_id, min(property_id)::text AS pid FROM property_offers GROUP BY offer_id) pk ON pk.offer_id = ${a}.offer_id`;
+/** Bản cho tập tin `t0` của đọc nhẹ, cây vị trí: chỉ gom dòng property_offers của tin trong tập (nửa nối) — máy thu đi chỉ mục 027,
+ * cloud quét bảng một lượt; gom trọn bảng làm câu cây vị trí ở máy thu chậm 1,6 lần (đo CG19 S3). */
+const NOI_KHOA_CAN_TAP = `LEFT JOIN (SELECT po.offer_id, min(po.property_id)::text AS pid FROM property_offers po
+                  WHERE po.offer_id IN (SELECT offer_id FROM t0) GROUP BY po.offer_id) pk ON pk.offer_id = t0.offer_id`;
+const COT_KHOA_CAN = (a: string) => `coalesce(pk.pid, ${a}.offer_id) AS can_key`;
+
 /** Bài gốc mới nhất của tin; bản cloud không có `stg_zalo_posts` (Hỏi-6). */
 const noiBai = (cloud: boolean) => (cloud
   ? { cot: "NULL AS sender_name, NULL AS group_name, NULL AS post_text_full", join: "/* cloud: không có stg_zalo_posts */" }
@@ -142,11 +156,12 @@ export function dealsSql({ cloud = false, coBang = false, duAn = false, chiXacMi
     // cấp dự án của nút đó; `chiXacMinh` chỉ tin cần xác minh (tab đếm trên toàn tập, Hỏi-3) kèm `tong` = số căn của tập.
     return `WITH loc AS (
        SELECT ${cotTin(cloud, true)},
-              coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key,
+              ${COT_KHOA_CAN('o')},
               o.last_seen AS thay_cuoi
        FROM offer_price_rank h
        JOIN sale_offers o ON o.offer_id = h.offer_id
        ${NOI_TEN_DU_AN}
+       ${NOI_KHOA_CAN('o')}
        LEFT JOIN areas a ON a.id = o.area_id
        LEFT JOIN sellers sel ON sel.phone_hash = o.seller_phone_hash
        WHERE h.kind = 'sale'
@@ -435,10 +450,10 @@ export const SO_CAN_DU_AN = 300;
  * Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. `suyRa` (CG16, chỉ máy thu
  * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
  */
-const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
+const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH t0 AS (
+       SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               h.thuoc, h.trung_vi, coalesce(h.can_xac_minh, false) AS suspect, h.cap, h.nut, h.hang_pct,
-              h.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi, kv.parent_id AS cha,
-              coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
+              h.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi, kv.parent_id AS cha
        FROM offer_price_rank h
        JOIN sale_offers o ON o.offer_id = h.offer_id
        ${NOI_TEN_DU_AN}
@@ -452,8 +467,7 @@ const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.off
        SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               '${THUOC_SUY_RA}' AS thuoc, r.trung_vi, r.can_xac_minh AS suspect, 'du_an' AS cap, r.project_node_id::text AS nut,
               NULL::numeric AS hang_pct, r.duoi_trung_vi_pct AS discount_pct, pn.name AS ten_du_an, o.last_seen AS thay_cuoi,
-              kv.parent_id AS cha,
-              coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id) AS can_key
+              kv.parent_id AS cha
        FROM offer_inferred_price_range r
        JOIN sale_offers o ON o.offer_id = r.offer_id
        LEFT JOIN asset_nodes pn ON pn.id = r.project_node_id AND pn.node_type = 'project'
@@ -462,7 +476,11 @@ const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `SELECT o.off
          AND o.last_seen >= now() - interval '${NGAY_TOI_DA} days'
          AND r.duoi_trung_vi_pct >= $2
          AND r.duoi_trung_vi_pct <= ${NGUONG_LOAI_PCT}
-         AND ($3::text IS NULL OR o.property_type = $3)` : ""}`;
+         AND ($3::text IS NULL OR o.property_type = $3)` : ""}
+     )
+     SELECT t0.*, coalesce(pk.pid, t0.offer_id) AS can_key
+     FROM t0
+     ${NOI_KHOA_CAN_TAP}`;
 
 /**
  * Bước đọc nhẹ của danh sách theo trang (CG3): tập đã lọc vị trí, gộp mỗi căn một dòng, đã sắp thứ tự, mang đủ đầu vào của `thieuGi`.
@@ -580,13 +598,15 @@ function dongSo(r: DongNhe): DongSo {
 
 /**
  * Danh sách «Căn cùng tiêu chí» của một căn trên toàn tập đã lọc theo `kind`, `type`, `location`, `project` (CG17): tổng, và tối đa
- * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
+ * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. Tập là tập của bước đếm trên dòng (CG22: kể cả tin suy ra). `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
  * tổng 0. Chưa lọc theo vai: người gọi lọc bằng `dealTheoVai`.
  */
 export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chiPhuong = false, minPct = NGUONG_VAO_PCT):
   Promise<{ moTa: string[]; bo: string[]; tong: number; rows: DealRow[]; mayThu: boolean } | null> {
   if (!(await coBangHang())) return null;
-  const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
+  // CG22: cùng tập với số trên dòng của getDealsTrang — máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, chưa áp 121 như cũ.
+  const suyRa = await coBangSuyRa();
+  const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
   const goc = nhe.find((r) => r.offer_id === offerId);
   if (!goc) return { moTa: [], bo: [], tong: 0, rows: [], mayThu };
   const { moTa, bo } = moTaCungTieuChi({ phuong: (goc.phuong as string | null) ?? null, propertyType: (goc.property_type as string | null) ?? null, areaM2: goc.area_m2 === null ? null : Number(goc.area_m2) }, chiPhuong);
@@ -597,9 +617,17 @@ export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chi
   const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offerId)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offerId); return d ? [toDealRow({ ...d, so_tin: theoMaCan.get(r.offerId)?.so_tin })] : []; });
-  const xong = await hoanTat(await ganMatBang(rows), mayThu);
+  // CG22: dòng suy ra mang khoảng giá/m² và mức ở đầu đắt như dòng cùng mã ở bảng.
+  const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { moTa, bo, tong: can.length, rows: xong.rows, mayThu: xong.mayThu };
 }
+
+/** Khoá căn và `kind` của một tin có nhãn hạng — câu đầu của `trangCuaCan` (CG19: đo riêng ở probe). */
+export const khoaCanTinSql = () => `SELECT h.kind, ${COT_KHOA_CAN('h')}
+       FROM offer_price_rank h ${NOI_KHOA_CAN('h')} WHERE h.offer_id = $1 AND h.nhan IS NOT NULL`;
+/** Như trên cho tin «Giá tốt · suy ra» (CG16, bảng 121 chỉ máy thu). */
+export const khoaCanTinSuyRaSql = () => `SELECT r.kind, ${COT_KHOA_CAN('r')}
+         FROM offer_inferred_price_range r ${NOI_KHOA_CAN('r')} WHERE r.offer_id = $1 AND r.nhan = '${NHAN_SUY_RA}'`;
 
 /**
  * Trang của danh sách chứa một căn, theo `kind` của căn, không lọc, cỡ mặc định (CG17 AC-10): crumb ở trang một căn về đúng chỗ thay vì
@@ -608,14 +636,12 @@ export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chi
 export async function trangCuaCan(offerId: string): Promise<{ kind: "sale" | "rent"; page: number; can: string } | null | undefined> {
   if (!(await coBangHang())) return undefined;
   const { rows: k } = await pool.query(
-    `SELECT h.kind, coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = h.offer_id), h.offer_id) AS can_key
-       FROM offer_price_rank h WHERE h.offer_id = $1 AND h.nhan IS NOT NULL`, [offerId]);
+    khoaCanTinSql(), [offerId]);
   const suyRa = await coBangSuyRa();
   if (!k[0] && suyRa) {
     // CG16: tin thiếu m² mang «Giá tốt · suy ra» không có nhãn trong bảng hạng nhưng vẫn ở danh sách bán.
     const { rows: s } = await pool.query(
-      `SELECT r.kind, coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = r.offer_id), r.offer_id) AS can_key
-         FROM offer_inferred_price_range r WHERE r.offer_id = $1 AND r.nhan = '${NHAN_SUY_RA}'`, [offerId]);
+      khoaCanTinSuyRaSql(), [offerId]);
     if (s[0]) k.push(s[0]);
   }
   if (!k[0]) return null;

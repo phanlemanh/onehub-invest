@@ -1,0 +1,94 @@
+{
+ "luc": "2026-12-01T21:20:37.238Z",
+ "ra": [
+  {
+   "kind": "sale",
+   "cau": "nhe",
+   "cu": {
+    "ms": 112.3,
+    "dong": 8379,
+    "can": 8379,
+    "bam": "0b5bf00fc471361d"
+   },
+   "moi": {
+    "ms": 124,
+    "dong": 8379,
+    "can": 8379,
+    "bam": "0b5bf00fc471361d"
+   },
+   "khop": true,
+   "nhanh": true
+  },
+  {
+   "kind": "sale",
+   "cau": "cay",
+   "cu": {
+    "ms": 61.3,
+    "dong": 8384,
+    "can": 8379,
+    "bam": "a308e15caca4bc1c"
+   },
+   "moi": {
+    "ms": 74.3,
+    "dong": 8384,
+    "can": 8379,
+    "bam": "a308e15caca4bc1c"
+   },
+   "khop": true,
+   "nhanh": true
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "nhe",
+   "cu": {
+    "ms": 192.7,
+    "dong": 12589,
+    "can": 12589,
+    "bam": "82a51593572967a5"
+   },
+   "moi": {
+    "ms": 173.8,
+    "dong": 12589,
+    "can": 12589,
+    "bam": "82a51593572967a5"
+   },
+   "khop": true,
+   "nhanh": true
+  },
+  {
+   "kind": "rent_lt",
+   "cau": "cay",
+   "cu": {
+    "ms": 121.4,
+    "dong": 12650,
+    "can": 12589,
+    "bam": "dd5342f2648acc6e"
+   },
+   "moi": {
+    "ms": 101.9,
+    "dong": 12650,
+    "can": 12589,
+    "bam": "dd5342f2648acc6e"
+   },
+   "khop": true,
+   "nhanh": true
+  },
+  {
+   "cau": "dealsSql-coBang",
+   "cu_ms": 1156.6,
+   "moi_ms": 1275.6,
+   "nhanh": true
+  },
+  {
+   "cau": "crumb",
+   "tin": "0dcac23646",
+   "cu_ms": 0,
+   "moi_ms": 0,
+   "nhanh": true,
+   "property_offers": [
+    "Index Scan[(offer_id = 'offer_ab72bc0093e44a36'::text)]"
+   ],
+   "dieu_kien_offer_id": true
+  }
+ ]
+}
