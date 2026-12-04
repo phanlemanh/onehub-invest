@@ -108,8 +108,24 @@ test("BN-AC-4 ap-bam-sai-khong-ghi-bam-dung-ghi-du-lan-hai-khong-doi", () => tro
   await c.query("ROLLBACK TO SAVEPOINT do_bi_danh");
   assert.deepEqual(await banChup(), chup, "asset_nodes (kể cả catalog_tier), s08_project_links, s10_project_links, project_links S08 S09 không đổi");
   assert.equal(await bam(SQL_BI_DANH_CU), biDanhCu, "bí danh có sẵn không đổi");
+  // Áp lần hai: đo TRẠNG THÁI DB (đếm bốn bảng + băm trọn các bảng lệnh ghi), không chỉ cờ khongDoi apThe tự khai (review vòng 4).
+  const SQL_LAN2 = {
+    rules: "SELECT * FROM project_link_rules",
+    links: "SELECT * FROM project_links",
+    biDanh: "SELECT id, object_key, kind, value, source, first_seen, retired_at FROM registry_aliases",
+  };
+  const bamLan2 = async () => Object.fromEntries(await Promise.all(Object.entries(SQL_LAN2).map(async ([k, s]) => [k, await bam(s)])));
+  const demTruocLan2 = await demBon();
+  const bamTruocLan2 = await bamLan2();
   const lan2 = await apThe(c, { nguon: "S07", bam: (await dungThe(c, "S07")).bam, nguoi: "thu", giaoDich: "ngoai" });
-  assert.equal(lan2.khongDoi, true, "áp lần hai không đổi");
+  assert.equal(lan2.khongDoi, true, "áp lần hai báo không đổi");
+  assert.deepEqual(await demBon(), demTruocLan2, "áp lần hai: số dòng bốn bảng không đổi");
+  assert.deepEqual(await bamLan2(), bamTruocLan2, "áp lần hai: băm project_link_rules, project_links, registry_aliases không đổi");
+  // Chiều đỏ của phép băm: một lần ghi thêm dòng luật (như một apThe lỡ ghi trước khi trả khongDoi) làm băm khác.
+  await c.query("SAVEPOINT do_lan2");
+  await c.query("INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by) VALUES ('S07', 'S07-T', $1, 0, 'thu')", ["0".repeat(64)]);
+  assert.notDeepEqual(await bamLan2(), bamTruocLan2, "chiều đỏ: ghi thêm một dòng luật thì băm lần hai khác");
+  await c.query("ROLLBACK TO SAVEPOINT do_lan2");
 }));
 
 test("BN-AC-4 mot-giao-dich: loi o bi danh thu 10 thi khong dong nao cua luot con lai", () => trongGiaoDich(async () => {
