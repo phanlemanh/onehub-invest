@@ -426,7 +426,8 @@ test("CG14-AC-5 dự án rỗng sau lọc: tên dự án, nhiều dự án, mã 
 
 test("CG14-AC-5 thị trường không có căn giá tốt: giữ trống CG7, không có «Dự án»", async () => {
   const html = await trang(qsDuAn("kind=rent_lt&deal=1&project=A"), TT2)
-  assert.ok(html.includes("Chưa có căn giá tốt ở Thành phố Z"), "thiếu trống CG7")
+  // React SSR chèn <!-- --> giữa chữ tĩnh và {marketName}: bỏ dấu ngắt trước khi so nguyên câu.
+  assert.ok(html.replace(/<!-- -->/g, "").includes("Chưa có căn giá tốt ở Thành phố Z"), "thiếu trống CG7")
   assert.ok(!html.includes(OFFER_PROJECT_ALL))
   assert.ok(!coChipDuAn(html))
 })
