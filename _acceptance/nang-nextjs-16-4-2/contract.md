@@ -98,7 +98,11 @@ Mạnh trả lời hai câu trong `cau-cong-pham-vi.md` ngày 19/11 bằng lời
 - Gộp thêm `main` `caadfbb1c` (25/11, gồm HT6 #539); vẫn không đổi bốn tệp trên.
 - Giám sát giao thêm 25/11 (HT14): cấu hình `data-api-local` của `.claude/launch.json` (AC-7) và tiêu chí `npm audit --omit=dev`
   không còn dòng `next` (AC-2). Không chạm hai câu Mạnh đã chốt.
-- Đường nền đo lại trên cây mới: (điền sau lượt đo).
+- Gộp thêm `main` `10be50c3f` (05/12, 139 commit); vẫn không đổi `app/package.json`, `app/package-lock.json`, `app/next.config.ts`,
+  `app/src/proxy.ts`, `.claude/launch.json`. `main` vẫn ở 16.4.2.
+- Soát lại cảnh báo 05/12 (`npm audit` trên lock `main`): bảy cảnh báo `next`, tất cả phủ đến `<=16.4.4`, nên 16.4.6 vẫn sạch;
+  đích không đổi. Next đã ra 16.5.0 (bản phụ mới), không đổi đích vì Mạnh chốt 16.4.6 và 16.5 thêm thay đổi hành vi chưa đo.
+- Đường nền đo lại trên cây mới: (điền sau lượt đo trên M5 — bộ test app chạm DB, không chạy trên Mac mini khi không giữ s4).
 
 ## Out of scope
 
