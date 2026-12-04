@@ -1,0 +1,20 @@
+{
+  "feature_plain": "Mỗi căn có tin S06 rao trong một dự án sẽ mang dự án đó, có nhật ký và lệnh lùi, và lên cloud khi anh bật công tắc.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ ghi dự án cho căn khi các tin đang rao của nó cùng chỉ một dự án; tin chỉ hai dự án thì để trống và đếm; dự án con thắng dự án cha."},
+    {"id": "AC-2", "p": "Sẽ có lệnh lùi trả mọi ô máy đã ghi về như trước, không đụng ô người sửa tay."},
+    {"id": "AC-3", "p": "Sẽ in một dòng đếm điền, đổi, rút, xung đột mỗi đêm; bước lỗi không làm hỏng các bước khác."},
+    {"id": "AC-4", "p": "Sẽ chỉ ghi cột dự án và nhật ký của căn, không đụng tin, bí danh hay tệp đồng bộ cloud."},
+    {"id": "AC-5", "p": "Sẽ chạy thử trên bản chép máy thu ở M5: số căn có dự án khớp phép đếm độc lập, các trường khác không đổi."},
+    {"id": "AC-6", "p": "Sẽ kiểm gói đồng bộ chở đúng dự án của từng căn, không mồ côi nút, không lộ tên nguồn."},
+    {"id": "AC-7", "p": "Sẽ đếm hai phía trên cloud sau khi anh bật công tắc."}
+  ],
+  "wont_do": [
+    {"id": "AC-8", "p": "Sẽ KHÔNG ghi căn nào khi công tắc còn tắt; gộp mã vào nhánh chính chưa đổi dữ liệu."},
+    {"id": "OOS-1", "p": "KHÔNG nối 108 mã dự án S06 còn lại — việc của DA7."},
+    {"id": "OOS-2", "p": "KHÔNG thêm bản dự án thứ hai cho tin (Hỏi-1)."},
+    {"id": "OOS-3", "p": "KHÔNG gắn phân khu, toà cho căn."},
+    {"id": "OOS-4", "p": "KHÔNG đổi màn nào trên cổng hay API."},
+    {"id": "OOS-5", "p": "KHÔNG sửa tệp đồng bộ cloud — của hàng HT10."}
+  ]
+}

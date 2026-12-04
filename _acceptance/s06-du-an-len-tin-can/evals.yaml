@@ -1,0 +1,63 @@
+schema_version: 1
+feature_slug: s06-du-an-len-tin-can
+# Khoá executor ds2_* thêm vào _acceptance/config.yaml ở S3. Mọi lệnh chạm DB dùng db/db-thu.sh (DB của riêng lượt), không ghi
+# DB chung :5433. E5 chạy trên M5 với bản chép DB máy thu.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ds2_can
+    expected: "exit 0; mười lăm ô a–o viết trước, mỗi ô một assert tên DS2-AC-1/<ô>, công tắc bật, resolve-properties chạy thật (không gọi hàm lẻ). Kết quả đúng như AC-1; mỗi ô đổi đúng một mục enrichment_log với value/prev; lượt hai 0 ô đổi, 0 mục mới. Ô (i): nút ghi = nút con, khác gốc; ô (n): trống; ô (o): nút dự án chứa phân khu. Chiều đỏ: thay nút gần nhất bằng gốc thì ô (i) và (n) đỏ; bỏ điều kiện một dự án thì ô (c) đỏ; bỏ luật rút thì ô (l), (m) đỏ"
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/tests/du-an-can.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ds2_can
+    expected: "exit 0; hai lượt có đổi ô (g) hai lần, một ô sửa tay, rồi --hoan-tac-du-an: mọi ô bộ này đổi lùi về giá trị trước lượt đầu (ô g về trống), ô (h) và ô sửa tay giữ nguyên, số bước in = số mục log hợp lệ. Chiều đỏ: hoàn tác chỉ lùi mục cuối thì ô (g) đỏ; bỏ kiểm giá trị hiện tại thì ô sửa tay đỏ"
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/tests/du-an-can.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ds2_can
+    expected: "exit 0; stdout có đúng một dòng «Stage A: điền dự án N căn · đổi M · rút R · xung đột K», N/M/R/K bằng câu đếm SQL độc lập; cấy lỗi vào s06_offer_project (view bước thật đọc) trong DB thử thì có JOB WARN [du-an-can], dòng điền đường trước đó và dòng Stage B sau đó vẫn in, resolve thoát 0. Chiều đỏ: bỏ bọc JOB WARN thì resolve thoát khác 0 và ca đỏ"
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/tests/du-an-can.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ds2_ranh_gioi
+    expected: "exit 0; diff origin/main...HEAD: câu ghi của tệp mới chỉ nhắm properties(project_node, enrichment_log); pipeline/sync-cloud.mjs không đổi; không CREATE VIEW/TABLE mới. --doi-chung: cây tạm thêm INSERT field_assertions thì thoát 1 nêu tệp và bảng"
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/scripts/du-an-can-ranh-gioi.mjs, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ds2_kho
+    expected: "exit 0 trên M5, bản chép DB máy thu: một lượt resolve thật công tắc tắt (mốc, project_node không đổi), bật công tắc, hai lượt, rồi hoàn tác. Số căn có project_node = câu đếm độc lập (probes/dem-du-an-can.sql); tỉ lệ tin S06 căn hộ sống có dự án ≥ 30%; băm năm cột khác sau lượt bật = sau lượt mốc; lượt hai 0 ô; sau hoàn tác 0 căn có project_node. In thời gian bước, xung đột, số theo catalog_tier"
+    long_running: true
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/scripts/do-du-an-can.mjs, _acceptance/s06-du-an-len-tin-can/probes/dem-du-an-can.sql]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ds2_can
+    expected: "exit 0; payload syncOnce thật với cloud giả trên DB của E1: bảng properties chở project_node bằng giá trị DB từng căn đã điền; mọi project_node khác NULL trong gói có id trong asset_nodes của cùng gói; danh sách cột properties của payload = CLOUD_ALLOW.properties ở origin/main; findSourceNames = 0. Chiều đỏ: lọc bỏ một nút khỏi asset_nodes của gói thì ca nêu id nút mồ côi"
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/du-an-can.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ds2_cloud
+    status: not-run
+    expected: "Sau gộp, theo ap.md: đọc chỉ-đọc cột properties.project_node trên cloud trước khi bật công tắc; sau lời Mạnh bật công tắc và một lượt đồng bộ, số căn có project_node hai phía bằng nhau cùng mốc"
+    paths: [pipeline/lib/du-an-can.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ds2_can
+    expected: "exit 0; DB thử chưa có dòng công tắc: resolve in «Stage A: dự án căn — công tắc tắt», 0 ô đổi; --cong-tac-du-an bat --ly-do x rồi resolve: có ô đổi; --cong-tac-du-an tat rồi resolve: 0 ô đổi thêm, giá trị đã điền giữ; thiếu --ly-do: thoát 2, số dòng ops_audit không đổi. Chiều đỏ: bỏ kiểm công tắc thì lượt đầu đổi ô và ca đỏ"
+    paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/tests/du-an-can.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
