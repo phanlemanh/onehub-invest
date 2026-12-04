@@ -44,7 +44,7 @@ Given bản chép, một lượt làm nóng không tính, rồi năm vòng, th�
 When chạy 600 đủ và 600 nền (600 của cây này bỏ khoá advisory, các CTE `moc_*` và khoá `milestones`, đúng ba khuôn của
 `so-so-tren-man-theo-ngay/probes/do-may-thu.mjs`) với từng bản view, và `EXPLAIN (ANALYZE)` hai câu `gan_can_link`, `truc_link`,
 Then trung vị 600 đủ với 160 ≤ 70% trung vị 600 đủ với 138; trung vị (600 đủ − 600 nền), đều với 160, ≤ 2 giây và ≤ 20% của 600 nền;
-nút Aggregate dưới CTE `gom` có `loops=1` ở cả hai câu với 160, trên 1.000 với 138. Vòng có tải máy trước lượt trên 8 (một phút) bị bỏ
+nút Aggregate dưới CTE `gom` có `loops=1` ở cả hai câu với 160; với bản 138, mỗi CTE chậm hơn bản mới ít nhất 5 lần. Vòng có tải máy trước lượt trên 8 (một phút) bị bỏ
 và chạy lại; không đủ năm vòng hợp lệ thì phép đo dừng mã 2. Báo cáo ghi số thô và tải từng vòng.
 
 ### AC-4 — Nơi khác đọc view không đổi
