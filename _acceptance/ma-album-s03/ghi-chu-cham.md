@@ -20,3 +20,9 @@
 - Nhật ký E1 của lượt đỏ chỉ giữ ba dòng cuối nên không chứng được vitest đã chạy bao nhiêu ca. Bản mới in số ca và đỏ khi không đọc được.
 - Câu trước đây «npx không tải gói» không được chứng minh: nhật ký lượt đỏ có thông báo bản mới của npm. Bản mới không gọi npm hay npx; trên
   kho giả, npm, npx, pnpm, curl không bị gọi lần nào, và mọi lối npm trỏ vào cổng chết.
+
+## AC-9, E9 và kết quả A sau lời Mạnh «GT0 theo khuyên» (GS chuyển 04/12)
+
+- Báo cáo bằng chứng phải ghi ở Known limits: «chưa chứng gateway thử qua hết startup phases».
+- Các lượt E9 trước bản này không dùng làm bằng chứng cho AC-9.
+- Kết quả script A ở ba6ccc95a (E1, E10) giữ được: lệnh đo, .patch, hai tài liệu E10 đọc và chữ E1, E10 trong evals không đổi.

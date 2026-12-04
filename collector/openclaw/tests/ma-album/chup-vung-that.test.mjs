@@ -52,6 +52,7 @@ test("mục rỗng hay thiếu, không có PID → không đo được, không c
   let f = dung(t); ghi(join(f.oc, "openclaw.json"), "");
   let r = f.chup("x"); assert.equal(r.rc, 3); assert.match(r.out, /KHONG DO DUOC: openclaw\.json/);
   f = dung(t); rmSync(join(f.oc, "hooks"), { recursive: true }); assert.notEqual(f.chup("x").rc, 0);
+  f = dung(t); chmodSync(join(f.oc, "hooks/h/handler.js"), 0); r = f.chup("x"); assert.equal(r.rc, 3); assert.match(r.out, /KHONG DO DUOC: lỗi đọc \(EACCES\)/); assert.doesNotMatch(r.out, /handler|hooks/);
   f = dung(t); f.pid("-"); r = f.chup("x"); assert.equal(r.rc, 3); assert.match(r.out, /pid/);
   f = dung(t); r = f.chup("truoc"); assert.doesNotMatch(r.out + readFileSync(join(f.g, "truoc"), "utf8"), /zalouser|handler\.js|c\.json/);
 });

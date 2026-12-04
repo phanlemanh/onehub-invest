@@ -1,4 +1,4 @@
-// Chụp và so vùng OpenClaw thật trước/sau một lượt đo (ma-album-s03, GS 03/12). Chỉ đọc. CHƯA được dùng tới khi Mạnh cho.
+// Chụp và so vùng OpenClaw thật trước/sau một lượt đo (ma-album-s03, GS 03/12). Chỉ đọc. Mạnh cho dùng 03/12 («GT0 theo khuyên»).
 //   node chup-vung-that.mjs chup <gốc .openclaw> <tệp ra>     node chup-vung-that.mjs so <tệp trước> <tệp sau>
 // ĐỎ khi đổi: PID gateway; openclaw.json; extensions/; hooks/; runtime/ — theo đường dẫn, loại, kích thước, băm (lối tắt: đích của nó).
 // CHỈ BÁO: số mục và giờ sửa mới nhất của phần còn lại. Không bước vào logs, spool, agents, media, credentials.
@@ -40,6 +40,8 @@ function phanConLai(goc) {
 }
 const pid = () => execFileSync("launchctl", ["list"], { encoding: "utf8" }).split("\n").map((d) => d.split(/\s+/)).find((c) => c[2] === "ai.openclaw.gateway")?.[0] ?? "";
 
+// lỗi đọc tệp của node mang đường dẫn: chỉ in mã lỗi
+process.on("uncaughtException", (e) => { console.log(`KHONG DO DUOC: lỗi đọc (${e.code ?? e.name})`); process.exit(3); });
 const [lenh, a, b] = process.argv.slice(2);
 if (lenh === "chup" && a && b) {
   const t = Date.now(), kq = { pid: pid() };

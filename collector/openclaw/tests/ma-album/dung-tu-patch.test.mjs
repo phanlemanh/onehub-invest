@@ -96,9 +96,10 @@ function dung(t) {
   mkdirSync(join(g, "tam")); symlinkSync(join(g, "tam"), join(g, "tam-tat"));
   // máy giả cho E9
   const home = join(g, "home"), rt = join(home, ".openclaw/runtime/current"), logRt = join(g, "rt");
-  ghi(join(rt, "bin/bun"), `#!/bin/bash\n${ghiLog(logRt, "Gateway up")}echo "startup phase ready"\ncase "$(cat "${logRt}.gw" 2>/dev/null)" in thoat) exit 1;; chan) echo "Gateway start blocked: x";; esac\nexec sleep 20\n`, true);
+  // bun giả (đường chạy gateway): có ai gọi là ghi dấu — E9 không được bật gateway nào
+  ghi(join(rt, "bin/bun"), `#!/bin/bash\necho "bun $*" >> "${dauGoi}"\n${ghiLog(logRt, "Gateway up")}echo "startup phase ready"\n`, true);
   mkdirSync(join(rt, "lib/node_modules/openclaw/dist"), { recursive: true });
-  ghi(join(home, ".openclaw/bin/openclaw"), `#!/bin/bash\n[[ "$HOME" == */home && "$HOME" != "$GIA_HOME" ]] || exit 1\n${ghiLog(logRt, "Config valid")}exit 0\n`, true);
+  ghi(join(home, ".openclaw/bin/openclaw"), `#!/bin/bash\n[[ "$HOME" == */home && "$HOME" != "$GIA_HOME" ]] || exit 1\n[ "$1 $2" = "config validate" ] || echo "openclaw $*" >> "${dauGoi}"\n${ghiLog(logRt, "Config valid")}[ -f "${logRt}.pha" ] && { echo x > "${home}/.openclaw/pha" && echo GHI-DUOC; cat "${home}/.openclaw/credentials/k"; } > "${logRt}.pha"\nexit 0\n`, true);
   ghi(join(home, "Library/Logs/openclaw/gateway.log"), "x\n");
   ghi(join(logRt, "hom-nay.log"), "a\n");
   suaTep("dien-tap-lui.sh", (s) => s.replace(/^HERE=.*$/m, `HERE=${join(HERE, "../..")}`).replace(/^RT_LOG_DIR=.*$/m, `RT_LOG_DIR=${logRt}`));
@@ -159,16 +160,16 @@ test("E9: log riêng có dòng, gateway thật ghi nhịp vào log chung trong l
   const f = dung(t);
   ghi(`${f.logRt}.nhip`, "");
   const r = f.chay("dien-tap-lui.sh");
-  dat(r); assert.match(r.out, /0 dòng của lượt thử trong 3 dòng mới, 1 tệp · log riêng 3 dòng/);
+  dat(r); assert.match(r.out, /0 dòng của lượt thử trong 1 dòng mới, 1 tệp · log riêng 1 dòng/);
 });
 test("E9: bản cũ (không đặt logging.file) ghi vào log chung → đỏ", (t) => {
   const f = dung(t);
   f.suaTep("dien-tap-lui.sh", (s) => s.replace(', "logging": { "file": "$LOG_RIENG" }', ""));
-  hong(f.chay("dien-tap-lui.sh"), /log riêng của lượt không có dòng mới sau lần 1/);
+  hong(f.chay("dien-tap-lui.sh"), /log riêng của lượt không có dòng mới sau validate/);
   // cả khi bỏ chốt log riêng, phép dò log chung vẫn phải đỏ: câu báo của lượt thử có ở log chung
   const g = dung(t);
   ghi(`${g.logRt}.kieu`, "ca-hai");
-  hong(g.chay("dien-tap-lui.sh"), /log runtime thật có dòng của lượt thử \(3 dòng\)/);
+  hong(g.chay("dien-tap-lui.sh"), /log runtime thật có dòng của lượt thử \(1 dòng\)/);
 });
 test("E9: runtime bỏ qua khoá, ghi tệp chung mới, hay không ghi log nào → đỏ", (t) => {
   for (const kieu of ["chung", "chung-moi", "cam"]) {
@@ -201,10 +202,41 @@ test("E9: phép dò bị làm mù → đỏ ngay ở đối chứng của chính
     hong(f.chay("dien-tap-lui.sh"), /phép đo mù: đối chứng/);
   }
 });
-test("E9: gateway thử bị chặn lúc mở, hay tự thoát, dù có chữ startup phase ready → đỏ", (t) => {
-  for (const [k, mau] of [["chan", /không qua startup phases \(Gateway start blocked\)/], ["thoat", /không qua startup phases \(gateway thử tự thoát/]]) {
+test("E9: không bật gateway nào — bun của runtime và openclaw chỉ được gọi cho config validate; thêm lời gọi gateway thì bài thử thấy", (t) => {
+  const f = dung(t);
+  const r = f.chay("dien-tap-lui.sh");
+  dat(r); assert.equal(f.goi(), "");
+  assert.match(r.out, /chua chung gateway thu qua het startup phases/);
+  f.suaTep("dien-tap-lui.sh", (s) => s.replace("# — KHÔI PHỤC:", '"$RUNTIME/bin/bun" x gateway --port 0\n# — KHÔI PHỤC:')); // đối chứng
+  f.chay("dien-tap-lui.sh");
+  assert.match(f.goi(), /bun x gateway --port 0/);
+});
+test("E9: mã OpenClaw chạy trong rào — không ghi được ~/.openclaw thật, không đọc được khoá phiên; bỏ rào thì làm được", (t) => {
+  const f = dung(t);
+  const kq = () => readFileSync(`${f.logRt}.pha`, "utf8"), khoa = join(f.rt, "../../credentials/k"), pha = join(f.rt, "../../pha");
+  ghi(khoa, "KHOA-GIA"); ghi(`${f.logRt}.pha`, "");
+  dat(f.chay("dien-tap-lui.sh"));
+  assert.equal(kq(), ""); assert.ok(!existsSync(pha));
+  f.suaTep("dien-tap-lui.sh", (s) => s.replace('shift; /usr/bin/sandbox-exec -D CAM="$cam" -p "$RAO" "$@"', 'shift; "$@"')); // đối chứng
+  dat(f.chay("dien-tap-lui.sh"));
+  assert.match(kq(), /GHI-DUOC[\s\S]*KHOA-GIA/);
+});
+test("E9: rào thiếu một vế → đỏ ngay ở đối chứng của chính lượt", (t) => {
+  for (const ve of ["(deny network*)", '(deny file-write* (subpath (param "CAM")))', '(deny file-read* (subpath (string-append (param "CAM") "/credentials")))']) {
     const f = dung(t);
-    ghi(`${f.logRt}.gw`, k);
+    f.suaTep("dien-tap-lui.sh", (s) => s.replace(ve, ""));
+    hong(f.chay("dien-tap-lui.sh"), /rào không chứng được/);
+  }
+});
+test("E9: validate đỏ, monitor mới không nạp được, khôi phục sót một tệp → đỏ", (t) => {
+  for (const [sua, mau] of [
+    [(s) => s.replace('config validate >/dev/null', 'config validate >/dev/null 2>&1 && false >/dev/null'), /validate trên cấu hình thử đỏ/],
+    [(s) => s.replace('import(\'file://$CHO', 'import(\'file://$CHO/khong-co'), /monitor mới không import động được/],
+    [(s) => s.replace('cp "$SL/handler.js" "$HOOK/handler.js"', ":"), /diff handler sau khôi phục không rỗng/],
+    [(s) => s.replace('cp -R "$SL/dist" "$CHO/dist"', 'cp -R "$MOI/dist" "$CHO/dist"'), /diff -r dist sau khôi phục không rỗng/],
+  ]) {
+    const f = dung(t);
+    f.suaTep("dien-tap-lui.sh", sua);
     hong(f.chay("dien-tap-lui.sh"), mau);
   }
 });

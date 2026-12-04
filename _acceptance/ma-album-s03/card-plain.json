@@ -23,7 +23,7 @@
     },
     {
       "id": "AC-9",
-      "p": "Sẽ diễn tập cả đường cài và đường lùi trên một gateway thử riêng, không đụng gateway đang thu."
+      "p": "Sẽ diễn tập cài rồi lùi về đúng bản cũ ở một chỗ thử riêng, không bật gateway nào. Chưa chứng được gateway chạy lên với bản mới."
     }
   ],
   "wont_do": [

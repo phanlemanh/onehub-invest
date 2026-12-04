@@ -1,16 +1,14 @@
 #!/bin/bash
-# E9/AC-9 (ma-album-s03) — DIỄN TẬP LÙI trên GATEWAY THỬ TÁCH BIỆT:
-# HOME riêng (env -i), không credentials kênh S03 → không phiên/khoá phiên,
-# không nối kênh; log ra đường riêng. Cài bản mới (dist extension build +
-# handler + openclaw.plugin.json) → khởi động qua startup phases → validate
-# đạt → monitor mới import động được → KHÔI PHỤC sao lưu → khởi động lại →
-# diff -r rỗng. PID gateway THẬT và log gateway THẬT không đổi; log chung của runtime
-# không có dòng nào của lượt thử. Thời gian lùi ghi vào .acceptance-runs (executor yêu cầu).
+# E9/AC-9 (ma-album-s03) — DIỄN TẬP LÙI ở CHỖ CÀI THỬ TÁCH BIỆT, KHÔNG BẬT GATEWAY nào (Mạnh «GT0 theo khuyên» 03/12):
+# HOME riêng (env -i), không credentials kênh S03 → không phiên/khoá phiên; log ra đường riêng. Cài bản mới (dist extension build +
+# handler + openclaw.plugin.json) → validate cấu hình thử đạt → monitor mới import động được → KHÔI PHỤC sao lưu → diff -r rỗng.
+# PID gateway THẬT và log gateway THẬT không đổi; log chung của runtime không có dòng nào của lượt thử.
+# Hai lời gọi mã OpenClaw (validate, import) chạy trong rào macOS: không mạng, không ghi ~/.openclaw thật, không đọc khoá phiên thật.
+# KHÔNG chứng: gateway qua hết startup phases (Known limits). Thời gian lùi ghi vào .acceptance-runs.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"     # collector/openclaw
 SRC="${OPENCLAW_SRC:-$HOME/dev/openclaw}"
 RUNTIME="$HOME/.openclaw/runtime/current"
-BUN="$RUNTIME/bin/bun"
 GW_LOG_THAT="$HOME/Library/Logs/openclaw/gateway.log"
 RT_LOG_DIR="/tmp/openclaw"
 . "$(dirname "$0")/dung-tu-patch.sh"
@@ -60,12 +58,38 @@ echo "{\"message\":\"mo $T/home\"}" > "$DC/chung/moi.log"; dc chung "2 3 2" "nh�
 dc rong "0 0 0" "thư mục log rỗng"
 echo "ok   E9 đối chứng: phép dò thấy dòng của lượt thử trong log chung, không nhầm nhịp của gateway thật"
 
+# — RÀO của macOS cho hai lời gọi mã OpenClaw; tiến trình con cũng bị chặn. CAM = thư mục thật không được ghi —
+RAO='(version 1)(allow default)(deny network*)(deny file-write* (subpath (param "CAM")))(deny file-read* (subpath (string-append (param "CAM") "/credentials")))'
+CAM_THAT="$(cd "$HOME/.openclaw" 2>/dev/null && pwd -P)" || fail "không thấy thư mục cần cấm ghi"
+trong_rao() { local cam="$1"; shift; /usr/bin/sandbox-exec -D CAM="$cam" -p "$RAO" "$@"; }
+# đối chứng ở mọi lượt, chỉ dùng 127.0.0.1 và thư mục thử: ngoài rào làm được cả ba việc, trong rào bị chặn cả ba
+mkdir -p "$DC/cam/credentials"; echo x > "$DC/cam/credentials/k"
+DC_CAM="$(cd "$DC/cam" && pwd -P)"   # rào so theo đường thật
+cat > "$DC/thu-rao.mjs" <<'EOF'
+import { readFileSync, writeFileSync } from "node:fs"; import { connect } from "node:net";
+const [cam, cong] = process.argv.slice(2); const kq = [];
+try { writeFileSync(`${cam}/w`, "1"); kq.push("ghi"); } catch { /* bị chặn */ }
+try { readFileSync(`${cam}/credentials/k`); kq.push("doc"); } catch { /* bị chặn */ }
+const c = connect(Number(cong), "127.0.0.1"); const ra = (x) => { if (x) kq.push(x); console.log(kq.join(",") || "chan-het"); process.exit(0); };
+c.on("connect", () => ra("mang")); c.on("error", () => ra(""));
+EOF
+cat > "$DC/nghe.mjs" <<'EOF'
+import { createServer } from "node:net"; import { spawn } from "node:child_process";
+const lenh = process.argv.slice(2);
+const s = createServer((c) => c.end()).listen(0, "127.0.0.1", () => spawn(lenh[0], [...lenh.slice(1), String(s.address().port)], { stdio: "inherit" }).on("close", () => process.exit(0)));
+EOF
+NODE="$(command -v node)"
+RAO_NGOAI="$("$NODE" "$DC/nghe.mjs" "$NODE" "$DC/thu-rao.mjs" "$DC_CAM")"
+RAO_TRONG="$("$NODE" "$DC/nghe.mjs" /usr/bin/sandbox-exec -D CAM="$DC_CAM" -p "$RAO" "$NODE" "$DC/thu-rao.mjs" "$DC_CAM")"
+[ "$RAO_NGOAI" = "ghi,doc,mang" ] && [ "$RAO_TRONG" = "chan-het" ] || fail "rào không chứng được (ngoài rào: $RAO_NGOAI; trong rào: $RAO_TRONG)"
+echo "ok   E9 đối chứng: rào chặn mạng, ghi và đọc khoá phiên; ngoài rào cả ba đều được"
+
 # — bản mới dựng từ TỆP .patch của kho, không từ checkout ~/dev/openclaw —
 dung_tu_patch "$T/repo" || fail "không dựng được từ .patch"
 build_tu_patch "$T/repo" || fail "build từ .patch"
 MOI="$T/repo/extensions/zalouser"
 
-# — chụp log runtime thật ngay trước khi gateway thử chạy (sau bước dựng, để cửa sổ đo ngắn) —
+# — chụp log runtime thật ngay trước khi gọi mã OpenClaw (sau bước dựng, để cửa sổ đo ngắn) —
 RT_TRUOC=$(dem_rt)
 
 # — dựng HOME thử: cấu hình tối giản (không kênh S03 → không nối), không khoá phiên —
@@ -123,38 +147,9 @@ cmp -s "$HOOK/handler.js" "$SL/handler.js" && fail "phép đo mù: handler mới
 cmp -s "$CHO/openclaw.plugin.json" "$SL/openclaw.plugin.json" && fail "phép đo mù: plugin.json mới giống hệt sao lưu"
 echo "ok   E9 đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json"
 
-chay() { # $1 = nhãn
-  env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
-    "$BUN" "$RUNTIME/lib/node_modules/openclaw/dist/index.js" gateway --port 0 \
-    > "$T/home/gateway-thu-$1.log" 2>&1 &
-  local pid=$!
-  local i san=0 song=1
-  for i in $(seq 1 60); do
-    grep -q "ready\|listening\|started" "$T/home/gateway-thu-$1.log" 2>/dev/null && { san=1; break; }
-    kill -0 "$pid" 2>/dev/null || break
-    sleep 1
-  done
-  kill -0 "$pid" 2>/dev/null || song=0
-  kill "$pid" 2>/dev/null
-  wait "$pid" 2>/dev/null
-  # Chữ «startup phase» có cả khi gateway bị chặn ngay lúc mở (B v4 03/12: E9 báo qua mà gateway chưa chạy). Bị chặn, tự thoát hay
-  # không tới «ready» đều là CHƯA qua startup phases.
-  cat "$T/home/gateway-thu-$1.log" "$LOG_RIENG" 2>/dev/null | grep -q "Gateway start blocked" && { LY_DO="Gateway start blocked"; return 1; }
-  grep -q "startup phase" "$T/home/gateway-thu-$1.log" || { LY_DO="không có dòng startup phase"; return 1; }
-  [ "$song" = 1 ] || { LY_DO="gateway thử tự thoát trước khi bị tắt"; return 1; }
-  [ "$san" = 1 ] || { LY_DO="60 giây không thấy ready"; return 1; }
-  return 0
-}
-
-LY_DO=""
-BAT=$(date +%s)
-chay lan-1 || fail "gateway thử lần 1 không qua startup phases ($LY_DO)"
-log_rieng_tang "lần 1"
-echo "ok   E9 lần 1 (cài bản mới): qua startup phases"
-
 # validate trên cấu hình THỬ
 # env sạch: HOME, state và tệp cấu hình đều trỏ thư mục thử (GS 03/12 — bản trước chạy với HOME thật)
-env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
+trong_rao "$CAM_THAT" /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
   OPENCLAW_CONFIG_PATH="$T/home/.openclaw/openclaw.json" "$HOME/.openclaw/bin/openclaw" config validate >/dev/null 2>&1 || fail "validate trên cấu hình thử đỏ"
 log_rieng_tang "validate"
 echo "ok   E9 validate đạt (env sạch, HOME thử, cấu hình thử)"
@@ -162,8 +157,8 @@ echo "ok   E9 validate đạt (env sạch, HOME thử, cấu hình thử)"
 # monitor mới import động được từ chỗ cài thử — đúng tệp có albumMeta
 MON=$(ls "$CHO/dist/.setup/" | grep '^monitor-.*\.mjs$' | head -1)
 grep -q albumMeta "$CHO/dist/.setup/$MON" || fail "monitor ở chỗ thử không phải bản mới (thiếu albumMeta)"
-env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
-  "$(command -v node)" -e "import('file://$CHO/dist/.setup/$MON').then(()=>console.log('import ok $MON')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
+trong_rao "$CAM_THAT" /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$T/home" OPENCLAW_STATE_DIR="$T/home/.openclaw" \
+  "$NODE" -e "import('file://$CHO/dist/.setup/$MON').then(()=>console.log('import ok $MON')).catch(e=>{console.error('LOI',e.message);process.exit(1)})" \
   || fail "monitor mới không import động được"
 echo "ok   E9 monitor mới import động"
 BAT_LUI=$(date +%s)
@@ -173,15 +168,11 @@ rm -rf "$CHO/dist"
 cp -R "$SL/dist" "$CHO/dist"
 cp "$SL/openclaw.plugin.json" "$CHO/openclaw.plugin.json"
 cp "$SL/handler.js" "$HOOK/handler.js"
-chay lan-2 || fail "gateway thử lần 2 (sau khôi phục) không qua startup phases ($LY_DO)"
-log_rieng_tang "lần 2"
-LUI=$(( $(date +%s) - BAT_LUI ))   # thời gian lùi = từ lúc bắt đầu khôi phục tới khi gateway thử qua startup phases lần 2
-echo "ok   E9 lần 2 (sau khôi phục): qua startup phases"
-
 diff -r "$CHO/dist" "$SL/dist" >/dev/null || fail "diff -r dist sau khôi phục không rỗng"
 diff "$HOOK/handler.js" "$SL/handler.js" >/dev/null || fail "diff handler sau khôi phục không rỗng"
 diff "$CHO/openclaw.plugin.json" "$SL/openclaw.plugin.json" >/dev/null || fail "diff openclaw.plugin.json sau khôi phục không rỗng"
 grep -q "ban-cu" "$CHO/dist/.ban-cu" 2>/dev/null || fail "sau khôi phục không về bản cũ"
+LUI=$(( $(date +%s) - BAT_LUI ))   # thời gian lùi = từ lúc bắt đầu khôi phục tới khi đối chiếu xong; KHÔNG gồm khởi động gateway
 echo "ok   E9 diff -r rỗng sau khôi phục (dist, handler, openclaw.plugin.json) — đã về bản cũ"
 
 # — máy THẬT không đổi —
@@ -200,4 +191,5 @@ find "$T/home" -iname "*credential*" -o -iname "*.key" 2>/dev/null | grep -q . &
 echo "ok   E9 thư mục thử không có khoá phiên"
 
 echo "{\"thoi_gian_lui_giay\": $LUI, \"khi\": \"$(date -Iseconds)\"}" > "$TRANG_THAI/dien-tap-lui.json"
+echo "gioi han: khong bat gateway thu nao; chua chung gateway thu qua het startup phases"
 echo "E9 PASS — thời gian lùi ${LUI}s ghi $TRANG_THAI/dien-tap-lui.json"
