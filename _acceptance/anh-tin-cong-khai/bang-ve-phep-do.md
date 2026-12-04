@@ -5,7 +5,7 @@ Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã tr
 
 ```bash
 node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T33, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D38, chỉ M5
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D42, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -18,7 +18,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-1 | CHECK mã nguồn `^S[0-9]{2}$` (từ chối `chotot`) | E1 | ACT-AC-1 CHECK từ chối | D2 |
 | AC-1 | UNIQUE (nguồn, tin, thứ tự) | E1 | ACT-AC-1 CHECK từ chối | D22 |
 | AC-1 | CHECK `ket_qua` đủ sáu giá trị | E1 | ACT-AC-1 CHECK từ chối | D23 |
-| AC-1 | áp lần hai không đổi gì | E1 | ACT-AC-1 áp hai lần | D3 |
+| AC-1 | áp lần hai không đổi gì (định nghĩa và dòng `ref_lookup`/`ref_field_lookup`) | E1 | ACT-AC-1 áp hai lần | D3, D42 |
 | AC-1 | tệp lùi về đúng schema trước, xoá cả dòng `ref_lookup`/`ref_field_lookup` của 157 | E1 | ACT-AC-1 tệp lùi | D4, D35 |
 | AC-2 | ảnh `media_order` nhỏ nhất có tệp mà cổng cho `cong_khai` | E2 | ACT-AC-2 chọn ảnh | D24 |
 | AC-2 | xét tối đa 3 ảnh mỗi tin, «hết ba lượt» | E2 | ACT-AC-2 chọn ảnh | D5 |
@@ -34,15 +34,17 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-3 | ảnh nhỏ → `qua_nho` | E3 | ACT-AC-3 ảnh thu nhỏ | T3 |
 | AC-3 | tệp hỏng → `loi_doc` | E3 | ACT-AC-3 ảnh thu nhỏ | T19 |
 | AC-3 | tên tệp 22 ký tự, 1.000 lần không trùng, không chứa khoá tin/sha/URL | E3 | ACT-AC-3 tên tệp | T4 |
+| AC-3 | tệp lệnh dựng thật sự đẩy lên đích là WebP cạnh dài 480, không EXIF/XMP/ICC (ảnh mồi mang EXIF, ICC) | E5 (DB) | ACT-AC-5 năm ảnh | D39 |
 | AC-3 | tên tệp lệnh dựng thật sự ghi vào `media_public.object_key`: 22 ký tự + `.webp`, không suy từ khoá tin, `media_key`, URL, sha nội dung | E5 (DB) | ACT-AC-5 năm ảnh | D33, D34 |
 | AC-3 | chiều đỏ: bỏ xoá siêu dữ liệu thì nêu «GPS còn» | E3 | ACT-AC-3 chiều đỏ | T1 (cùng thông điệp) |
 | AC-4 | chỉ «không cái nào» ra `cong_khai`; `giay_to` thắng khi cả hai | E4 | ACT-AC-4 cổng ảnh | T20 |
 | AC-4 | `lo_nguon` không công khai | E4 | ACT-AC-4 cổng ảnh | T5 |
 | AC-4 | sai khuôn → `loi_model` (ma trận: rỗng, thiếu cờ, cờ là chuỗi, khoá lạ, thiếu quote, quote rỗng) | E4 | ACT-AC-4 cổng ảnh | T21, T22, T23, T24 |
 | AC-4 | lỗi mạng → `loi_model` (đóng khi lỗi) | E4 | ACT-AC-4 cổng ảnh | T6 |
-| AC-4 | dòng `media_anh_kiem` có `model`, `run_id`, `quote` | E5 (DB) | ACT-AC-5 năm ảnh | D26 |
+| AC-4 | dòng `media_anh_kiem` có `model`, `run_id`, `quote` (gọi mới và dùng lại theo nội dung) | E5 (DB) | ACT-AC-5 năm ảnh | D26, D41 |
 | AC-4 | thân gửi chỉ ảnh thu nhỏ + câu cố định (phía pipeline) | E4 | ACT-AC-4 thân gửi | T7 |
 | AC-4 | thân của lượt dựng không chứa chữ bài, khoá tin, URL đã cấy | E2 (DB) | ACT-AC-2 chọn ảnh | D10 |
+| AC-4 | ảnh trong thân lượt dựng gửi đi là WebP thu nhỏ sạch, không phải ảnh gốc | E2 (DB) | ACT-AC-2 chọn ảnh | D40 |
 | AC-4 | thân phía agent: một tin người dùng, đúng câu và ảnh | E4 | ACT-AC-4 agent | T9, T10 |
 | AC-4 | model ngoài ba model bị từ chối trước khi gọi (pipeline, agent) | E4 | ACT-AC-4 model ngoài | T8, T11 |
 | AC-4 | danh sách được phép đúng ba model, mỗi tên trỏ đúng mã model (pipeline, agent) | E4 | ACT-AC-4 model ngoài; ACT-AC-4 agent: đúng ba model | T27, T28, T29 |

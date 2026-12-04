@@ -42,7 +42,8 @@ const MAU = { ok: 220, giay_to: 5, lo_nguon: 75, loi: 145 };
 let nAnh = 0;
 async function tepAnh(loai, { ten, xanh } = {}) {
   const f = ten ?? `a${++nAnh}.jpg`;
-  const buf = await sharp({ create: { width: 800, height: 600, channels: 3, background: { r: MAU[loai], g: xanh ?? (nAnh * 7) % 250, b: 90 } } }).jpeg().toBuffer();
+  const buf = await sharp({ create: { width: 800, height: 600, channels: 3, background: { r: MAU[loai], g: xanh ?? (nAnh * 7) % 250, b: 90 } } })
+    .withExif({ IFD0: { Copyright: "act-exif-goc" } }).withIccProfile("srgb").jpeg().toBuffer();
   writeFileSync(join(kho, "actx", SNAP, "media", f), buf);
   return `${SNAP}/media/${f}`;
 }
@@ -71,7 +72,16 @@ function modelGia() {
   };
   return { fn, goi };
 }
-/** Thân gửi model (bỏ ảnh) không chứa giá trị cấy: khoá tin, URL ảnh, chữ bài. Trả danh sách giá trị lọt. */
+/** Ảnh có phải WebP thu nhỏ sạch (cạnh dài 480, không EXIF/XMP/ICC)? Trả mô tả chỗ sai, rỗng = sạch. */
+async function anhThuNhoSach(buf) {
+  const m = await sharp(buf).metadata();
+  const sai = [];
+  if (m.format !== "webp") sai.push(`định dạng ${m.format}`);
+  if (Math.max(m.width ?? 0, m.height ?? 0) !== 480) sai.push(`cạnh dài ${Math.max(m.width ?? 0, m.height ?? 0)}`);
+  for (const k of ["exif", "xmp", "icc"]) if (m[k]) sai.push(`còn ${k}`);
+  return sai;
+}
+/** Thân gửi model (bỏ ảnh) không chứa giá trị cấy: khoá tin, URL ảnh, chữ bài; ảnh gửi đi là WebP thu nhỏ sạch. Trả danh sách lọt. */
 async function lotVaoThan(goi, ids) {
   const urls = (await c.query(`SELECT media_url FROM media WHERE resource_record_key = ANY($1) AND media_url IS NOT NULL`, [ids])).rows.map((r) => r.media_url);
   const lot = [];
@@ -79,6 +89,8 @@ async function lotVaoThan(goi, ids) {
     if (Object.keys(t).sort().join() !== "anh_webp_base64,cau_hoi,model") lot.push(`khoá lạ ${Object.keys(t).join()}`);
     const chu = JSON.stringify({ ...t, anh_webp_base64: "" });
     for (const x of [...ids, ...urls, CHU_BAI]) if (chu.includes(x)) lot.push(x);
+    const anhSai = await anhThuNhoSach(Buffer.from(t.anh_webp_base64 ?? "", "base64")).catch((e) => [String(e.message)]);
+    if (anhSai.length) lot.push(`ảnh gửi model không phải WebP thu nhỏ sạch (${anhSai.join(", ")})`);
   }
   return lot;
 }
@@ -92,8 +104,13 @@ test("ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_k
     await c.query(MIG);
     const lan1 = await dau();
     assert.notEqual(lan1, truoc, "ACT-AC-1: thước mù — 157 không đổi dấu");
+    const refDong = async () => JSON.stringify((await c.query(`SELECT lookup_value, standard_lookup_value, label_vi, is_local, sort_order FROM ref_lookup
+      WHERE lookup_name = 'media_check_result' ORDER BY 1`)).rows.concat((await c.query(`SELECT table_name, column_name, lookup_name FROM ref_field_lookup
+      WHERE table_name = 'media_anh_kiem' ORDER BY 2`)).rows));
+    const ref1 = await refDong();
     await c.query(MIG);
     assert.equal(await dau(), lan1, "ACT-AC-1: áp lần hai làm đổi định nghĩa");
+    assert.equal(await refDong(), ref1, "ACT-AC-1: áp lần hai làm đổi dòng ref_lookup/ref_field_lookup");
     const cot = (await c.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'media_public' ORDER BY ordinal_position`)).rows.map((r) => r.column_name);
     assert.deepEqual(cot, ["media_key", "originating_system_name", "resource_record_key", "media_order", "object_key", "image_width", "image_height", "created_at"]);
     assert.equal((await c.query(`SELECT to_regclass('media_anh_kiem') IS NOT NULL AS co`)).rows[0].co, true);
@@ -225,6 +242,15 @@ test("ACT-AC-5 năm ảnh, đích lỗi lần ba, xét lại, lượt ba không 
     for (const id of ["act-gt", "act-ln", "act-nho"]) {
       const k = await kiem(id);
       o(`${id} (${k?.ket_qua}) → dòng kiểm giữ run_id lượt một, không đọc lại`, Boolean(runMot[id]) && k?.run_id === runMot[id]);
+    }
+    // Mọi dòng kiểm có kết luận model (gọi mới hay dùng lại theo nội dung, act-p3 lượt hai) đều có model, run_id, quote.
+    const thieuQuote = (await c.query(`SELECT k.media_key FROM media_anh_kiem k JOIN media m USING (media_key) WHERE m.resource_record_key = ANY($1)
+      AND k.ket_qua IN ('cong_khai', 'giay_to', 'lo_nguon') AND (k.model IS NULL OR k.run_id IS NULL OR k.quote IS NULL)`, [ids])).rows.map((r) => r.media_key);
+    o(`dòng kiểm kết luận model (kể cả dùng lại) có model, run_id, quote — thiếu ở ${thieuQuote.join(",")}`, thieuQuote.length === 0);
+    // AC-3 trên tệp lệnh dựng thật sự đẩy (ảnh mồi mang EXIF, ICC): WebP, cạnh dài 480, không EXIF/XMP/ICC.
+    for (const f of readdirSync(d)) {
+      const s = await anhThuNhoSach(readFileSync(join(d, f)));
+      o(`tệp ở đích ${f} là WebP thu nhỏ sạch — ${s.join(", ")}`, s.length === 0);
     }
     const truoc3 = readdirSync(d).length, dong3 = await soDong();
     const l3 = await chay(lanh);
