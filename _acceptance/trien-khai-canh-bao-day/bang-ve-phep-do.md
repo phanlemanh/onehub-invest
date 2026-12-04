@@ -1,6 +1,6 @@
 # VH1b — bảng vế × phép đo (trước vòng chấm 3, GS phán 04/12)
 
-Mỗi vế máy đo được của AC-1…AC-6 (125 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
+Mỗi vế máy đo được của AC-1…AC-6 (128 vế) có một lần cấy lỗi trên bản chép tạm: thay đúng một chuỗi trong mã, chạy đúng ca của vế ấy,
 ca phải ĐỎ. Bản chép không cấy chạy cả sáu khối ca phải XANH. Lệnh dựng lại bảng này:
 
 ```bash
@@ -59,6 +59,11 @@ Tự soát lần 7 chỉ ra ba vế (mức thấp); đã siết và thêm năm p
 - AC-2, AC-3: «một dòng» đếm theo dòng thật (nối rồi tách theo `\n`), không theo số lần gọi bộ ghi.
 - AC-3: vòng quyền 0644, 0640, 0400, 0700 soát sentinel ở từng quyền.
 
+Tự soát lần 8 chỉ ra ba vế (mức thấp, đều là lối đi vòng bộ đo); đã siết và thêm ba phép cấy (2E, 2F, 5o):
+- AC-2: test chặn cả `process.stdout.write`/`stderr.write` trong lời gọi `cai.chay` (không chỉ `console.*`).
+- AC-2: mỗi ca từ chối không được nêu tên lý do của ca khác.
+- AC-5: `xuat-workflow` chạy với `GIT_TRACE` trỏ tệp vết; mọi tiến trình git (kể cả đường tuyệt đối, lệnh chỉ đọc) để lại vết.
+
 ## Vế máy đo (cấy lỗi)
 
 | Mã | AC | Vế | Cấy (tệp) | Ca đỏ khi cấy | Kết quả |
@@ -105,6 +110,8 @@ Tự soát lần 7 chỉ ra ba vế (mức thấp); đã siết và thêm năm p
 | 2B | AC-2 | từ chối khi HEAD tách rời | `cai.mjs` | VH1b-AC-2 từ chối «HEAD tách rời»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
 | 2C | AC-2 | từ chối khi git lỗi | `cai.mjs` | VH1b-AC-2 từ chối «git lỗi»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
 | 2D | AC-2 | go: đúng một dòng nhắc (không \n trong lời gọi nhắc) | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
+| 2E | AC-2 | go: không in thẳng ra stdout ngoài bộ ghi | `cai.mjs` | VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi | đỏ (bắt được) |
+| 2F | AC-2 | từ chối: mỗi ca một thông điệp riêng | `cai.mjs` | VH1b-AC-2 từ chối «worktree»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist | đỏ (bắt được) |
 | 2p | AC-2 | go: bootout không gỡ được thì thoát 1, plist còn | `cai.mjs` | VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ» | đỏ (bắt được) |
 | 3a | AC-3 | con nhận GH_TOKEN = giá trị tệp | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
 | 3b | AC-3 | argv con = đuôi argv của bọc | `cai-boc.mjs` | VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 | đỏ (bắt được) |
@@ -181,6 +188,7 @@ Tự soát lần 7 chỉ ra ba vế (mức thấp); đã siết và thêm năm p
 | 5l | AC-5 | xuat-workflow chép đúng hai tệp (không tệp thứ ba) | `cai.mjs` | VH1b-AC-5 xuat-workflow chép đúng hai tệp cùng băm, không gọi git | đỏ (bắt được) |
 | 5m | AC-5 | xuat-workflow không gọi git kể cả đi thẳng | `cai.mjs` | VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) | đỏ (bắt được) |
 | 5n | AC-5 | xuat-workflow không gọi git đi vòng (đường tuyệt đối) | `cai.mjs` | VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) | đỏ (bắt được) |
+| 5o | AC-5 | xuat-workflow không chạy git nào, kể cả lệnh chỉ đọc bằng đường tuyệt đối | `cai.mjs` | VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) | đỏ (bắt được) |
 | 6a | AC-6 | lượt xanh 0 gói tin | `canh-bao-day.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6b | AC-6 | lượt xanh ghi log | `cai-boc.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6c | AC-6 | đúng 1 issue mở, giờ mở − giờ cấy ≤ 35′ (nhịp đọc từ plist) | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
@@ -189,7 +197,7 @@ Tự soát lần 7 chỉ ra ba vế (mức thấp); đã siết và thêm năm p
 | 6f | AC-6 | sau go sổ launchctl giả không còn nhãn | `cai.mjs` | VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch | đỏ (bắt được) |
 | 6g | AC-6 | in nhịp đọc từ plist và số phút đo (đầu ra E6) | `cai.test.mjs` | đầu ra E6 thiếu dòng /^StartInterval=300 phut=\d+$/ | đỏ (bắt được) |
 
-cay-loi: 125 vế, 0 hỏng
+cay-loi: 128 vế, 0 hỏng
 
 Các ca «chiều đỏ» viết sẵn trong hợp đồng (AC-1 StartInterval 600, AC-3 bọc bỏ argv, AC-4 bỏ tra issue mở, AC-5 contents: write,
 AC-6 StartInterval 3600) là phép cấy lỗi có sẵn trong `cai.test.mjs`. Chúng đứng song song với bảng trên, không thay bảng.

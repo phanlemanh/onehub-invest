@@ -61,13 +61,19 @@ function boChayGia({ nhanh = "main", nap = new Set(), bootoutHong = false, gitMa
 function chayCai(lenh, argv, mt, bc) {
   const dong = [];
   const ngoai = [];
+  // cai.chay đồng bộ: chặn console và process.stdout/stderr.write trong đúng lời gọi, trả lại ngay sau.
   const goc = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+  const gocWrite = { out: process.stdout.write, err: process.stderr.write };
   for (const k of Object.keys(goc)) console[k] = (...a) => ngoai.push(a.join(" "));
+  process.stdout.write = (c) => (ngoai.push(String(c)), true);
+  process.stderr.write = (c) => (ngoai.push(String(c)), true);
   let ma;
   try {
     ma = cai.chay(lenh, argv, { ...mt, boChay: bc.boChay, ghi: (l) => dong.push(l) });
   } finally {
     Object.assign(console, goc);
+    process.stdout.write = gocWrite.out;
+    process.stderr.write = gocWrite.err;
   }
   return { ma, dong, ngoai };
 }
@@ -268,6 +274,10 @@ describe("VH1b-AC-2 cài, gỡ, từ chối", () => {
       const { ma, dong } = chayCai("cai", [], mt, bc);
       assert.notEqual(ma, 0);
       assert.ok(dong.some((l) => l.includes(chu)), `thông điệp thiếu «${chu}»: ${dong.join(" | ")}`);
+      // Mỗi ca thông điệp riêng: không nêu tên lý do của ca khác.
+      for (const khac of ["worktree", "nhánh", "token vắng", "quyền token"].filter((k) => k !== chu)) {
+        assert.ok(!dong.join("\n").includes(khac), `thông điệp ca «${ten}» nêu cả «${khac}»: ${dong.join(" | ")}`);
+      }
       assert.equal(bc.so.filter(([c]) => c === "launchctl").length, 0);
       assert.ok(!existsSync(cai.duongPlist(mt.home)));
       assert.ok(!dong.join("\n").includes(SENTINEL));
@@ -744,12 +754,15 @@ describe("VH1b-AC-5 workflow quyền tối thiểu", () => {
     const so = path.join(bin, "so.txt");
     writeFileSync(path.join(bin, "git"), `#!/bin/sh\necho "$@" >> "${so}"\n`);
     chmodSync(path.join(bin, "git"), 0o755);
+    // GIT_TRACE: mọi tiến trình git (cả gọi bằng đường tuyệt đối, cả lệnh chỉ đọc) ghi một dòng vào tệp vết.
+    const vet = path.join(bin, "git-trace.txt");
     const r = spawnSync(process.execPath, [CAI, "xuat-workflow", "--dich", dich], {
       encoding: "utf8",
-      env: { PATH: `${bin}:${process.env.PATH}`, HOME: tam("xuathome") },
+      env: { PATH: `${bin}:${process.env.PATH}`, HOME: tam("xuathome"), GIT_TRACE: vet },
     });
     assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
     assert.ok(!existsSync(so), `đã gọi git: ${existsSync(so) ? readFileSync(so, "utf8") : ""}`);
+    assert.ok(!existsSync(vet) || readFileSync(vet, "utf8").trim() === "", `đã chạy git (GIT_TRACE): ${existsSync(vet) ? readFileSync(vet, "utf8") : ""}`);
     // Lời gọi git đi vòng (đường tuyệt đối) cũng phải không để lại dấu: chỉ mục rỗng, không commit, hai tệp chưa theo dõi.
     assert.equal(gitThat("diff", "--cached", "--name-only").stdout.trim(), "", "đã git add");
     assert.notEqual(gitThat("rev-parse", "--verify", "-q", "HEAD").status, 0, "đã commit");
