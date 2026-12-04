@@ -1,6 +1,6 @@
 # Thời gian và mã thoát — PB16 vòng 2 (M5)
 
-Chép từ dòng `[xong]` của tệp `ket` do bộ chạy ghi (giờ máy M5, UTC). Tải = loadavg 1′/5′ lúc xong.
+Chép từ dòng `[xong]` của tệp `ket` do bộ chạy ghi (giờ máy M5, UTC). Tải = loadavg 1′/5′ lúc lệnh bắt đầu (riêng dòng `e8`: lúc xong, do bộ chạy E8 ghi).
 
 | Nhãn | Bắt đầu | Giây | Mã | Tải |
 |---|---|---|---|---|
