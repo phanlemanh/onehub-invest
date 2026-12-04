@@ -300,3 +300,169 @@ describe("VH1b-AC-3 bọc token", () => {
     assert.throws(() => assert.ok(!r2.out.includes(SENTINEL), "sentinel lọt"), /sentinel/);
   });
 });
+
+// ---- VH1b-AC-4: bộ xử lý gói tin của workflow (cai-xu-ly.mjs) ----
+const XU_LY = path.join(HERE, "cai-xu-ly.mjs");
+const { docGoiTin } = await import(pathToFileURL(path.join(HERE, "../lib/canh-bao/gui.mjs")).href);
+
+/** Gói tin hợp lệ theo khuôn VH1; `sua` đè từng trường của client_payload (hoặc cả gói qua `goc`). */
+function goiTin(sua = {}, goc = {}) {
+  const khoa = sua.khoa ?? "s03";
+  return {
+    event_type: "canh-bao",
+    client_payload: { v: 1, khoa, trang_thai: "do", nguon: null, viec: "mo", tieu_de: "S03 đứng", than: `canh-bao-khoa: ${khoa}\nnội dung`, ...sua },
+    ...goc,
+  };
+}
+
+/** `gh` giả giữ danh sách issue và sổ lời gọi; chỉ hiểu đúng các lệnh bộ xử lý được phép dùng. */
+function ghGia(issues = []) {
+  const so = [];
+  let soMoi = 100;
+  const gh = (args, input) => {
+    so.push(args);
+    const [a, b] = args;
+    const co = (k) => args[args.indexOf(k) + 1];
+    if (a === "label" && b === "create") return "";
+    if (a === "issue" && b === "list") {
+      return JSON.stringify(issues.filter((i) => i.state === "open").map(({ number, body }) => ({ number, body })));
+    }
+    if (a === "issue" && b === "create") {
+      const it = { number: ++soMoi, title: co("--title"), body: co("--body"), state: "open", comments: [] };
+      issues.push(it);
+      return `https://github.com/x/y/issues/${it.number}\n`;
+    }
+    const it = issues.find((i) => String(i.number) === String(args[2]));
+    if (a === "issue" && b === "comment") return it.comments.push(co("--body")), "";
+    if (a === "issue" && b === "close") return (it.state = "closed"), "";
+    throw new Error(`gh giả không hiểu: ${args.join(" ")}`);
+  };
+  return { gh, so, issues };
+}
+
+const issueCo = (khoa = "s03") => ({ number: 7, title: "S03 đứng", body: `canh-bao-khoa: ${khoa}\ncũ`, state: "open", comments: [] });
+const loai = (so) => so.map((a) => `${a[0]} ${a[1]}`).filter((l) => l !== "issue list" && l !== "label create");
+
+/** Mười luật lệch khuôn (hợp đồng AC-4), mỗi luật một gói tin. */
+const LECH = [
+  ["event_type khác canh-bao", goiTin({}, { event_type: "khac" })],
+  ["thiếu client_payload", { event_type: "canh-bao" }],
+  ["v khác 1", goiTin({ v: 2 })],
+  ["khoá lệch khuôn", goiTin({ khoa: "ten-la" })],
+  ["việc ngoài mo/nhac/dong", goiTin({ viec: "xoa" })],
+  ["trạng thái ngoài do/hoi", goiTin({ trang_thai: "vang" })],
+  ["nguồn khác null và khác Sdd", goiTin({ nguon: "chotot" })],
+  ["tieu_de không phải chuỗi", goiTin({ tieu_de: 5 })],
+  ["than không phải chuỗi", goiTin({ than: null })],
+  ["than không mở đầu bằng dòng khoá", goiTin({ than: "nội dung\ncanh-bao-khoa: s03" })],
+];
+const HOP_LE = [
+  goiTin(),
+  goiTin({ viec: "nhac" }),
+  goiTin({ viec: "dong", trang_thai: "hoi" }),
+  goiTin({ khoa: "auth-fail-S06", nguon: "S06" }),
+  goiTin({ khoa: "job-fail:s03-nap", trang_thai: "do" }),
+  goiTin({ khoa: "khoa-luot-hong", viec: "nhac" }),
+];
+
+describe("VH1b-AC-4 bộ xử lý workflow", async () => {
+  const xl = await import(pathToFileURL(XU_LY).href);
+
+  describe("VH1b-AC-4 việc × issue", () => {
+    // Bảng thiết kế (viết trước): có issue mở → bình luận (dong: + đóng); không có → mo/nhac tạo, dong không làm gì.
+    const BANG = [
+      ["mo", true, ["issue comment"]],
+      ["mo", false, ["issue create"]],
+      ["nhac", true, ["issue comment"]],
+      ["nhac", false, ["issue create"]],
+      ["dong", true, ["issue comment", "issue close"]],
+      ["dong", false, []],
+    ];
+    for (const [viec, co, mong] of BANG) {
+      test(`${viec} × ${co ? "có" : "không có"} issue mở → ${mong.join(" + ") || "không làm gì"}`, () => {
+        const g = ghGia(co ? [issueCo()] : []);
+        xl.xuLy(xl.docGoiTinWf(goiTin({ viec })), { gh: g.gh });
+        assert.deepEqual(loai(g.so), mong);
+        if (mong.includes("issue create")) {
+          assert.ok(g.so.some((a) => a[0] === "label" && a[1] === "create" && a.includes("--force")), "tạo nhãn trước khi tạo issue");
+          const tao = g.so.find((a) => a[1] === "create" && a[0] === "issue");
+          assert.ok(tao.includes("--label") && tao[tao.indexOf("--label") + 1] === "canh-bao");
+        }
+        for (const a of g.so.filter((a) => a[0] === "issue" && ["comment", "close"].includes(a[1]))) assert.equal(a[2], "7");
+      });
+    }
+
+    test("issue mở của khoá KHÁC không được dùng: mo tạo issue mới", () => {
+      const g = ghGia([issueCo("l5b-db")]);
+      xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
+      assert.deepEqual(loai(g.so), ["issue create"]);
+    });
+
+    test("hai gói mo cùng khoá liền nhau → đúng 1 issue", () => {
+      const g = ghGia([]);
+      xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
+      xl.xuLy(xl.docGoiTinWf(goiTin()), { gh: g.gh });
+      assert.equal(g.issues.filter((i) => i.state === "open").length, 1, "1 issue");
+      assert.deepEqual(loai(g.so), ["issue create", "issue comment"]);
+    });
+
+    test("nhac khi issue đã đóng tay → tạo issue mới", () => {
+      const g = ghGia([{ ...issueCo(), state: "closed" }]);
+      xl.xuLy(xl.docGoiTinWf(goiTin({ viec: "nhac" })), { gh: g.gh });
+      assert.deepEqual(loai(g.so), ["issue create"]);
+    });
+
+    test("chiều đỏ VH1b-AC-4: bản chép bỏ tra issue mở thì ca hai gói gọi «1 issue»", () => {
+      const goc = readFileSync(XU_LY, "utf8");
+      const tep = path.join(tam("xl-do"), "xu-ly.mjs");
+      writeFileSync(tep, goc.replace("const so = timIssue(", "const so = null && timIssue("));
+      assert.notEqual(readFileSync(tep, "utf8"), goc, "bản chép phải đổi được");
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", `
+        const xl = await import(${JSON.stringify(pathToFileURL(tep).href)});
+        const issues = []; let n = 0;
+        const gh = (a) => { if (a[1] === "list") return JSON.stringify(issues.filter(i => i.state === "open"));
+          if (a[0] === "issue" && a[1] === "create") { issues.push({ number: ++n, body: a[a.indexOf("--body") + 1], state: "open" }); } return ""; };
+        const g = ${JSON.stringify(goiTin())};
+        xl.xuLy(xl.docGoiTinWf(g), { gh }); xl.xuLy(xl.docGoiTinWf(g), { gh });
+        if (issues.length !== 1) { console.error("đỏ: cần 1 issue, thấy " + issues.length); process.exit(1); }`], { encoding: "utf8" });
+      assert.notEqual(r.status, 0);
+      assert.match(r.stderr, /1 issue/);
+    });
+  });
+
+  describe("VH1b-AC-4 gói lệch khuôn", () => {
+    for (const [ten, g] of LECH) {
+      test(`lệch: ${ten} → thoát 1, 0 lời gọi gh`, () => {
+        const dir = tam("xl-lech");
+        const ev = path.join(dir, "event.json");
+        const ghSo = path.join(dir, "gh-so.txt");
+        writeFileSync(ev, JSON.stringify({ action: g.event_type, ...g }));
+        const ghBin = path.join(dir, "gh");
+        writeFileSync(ghBin, `#!/bin/sh\necho "$@" >> ${JSON.stringify(ghSo)}\n`);
+        chmodSync(ghBin, 0o755);
+        const r = spawnSync(process.execPath, [XU_LY], {
+          encoding: "utf8",
+          env: { PATH: `${dir}:/usr/bin:/bin`, GITHUB_EVENT_PATH: ev, GITHUB_REPOSITORY: "x/y", GITHUB_EVENT_NAME: "repository_dispatch" },
+        });
+        assert.equal(r.status, 1, r.stderr);
+        assert.equal(existsSync(ghSo), false, "0 lời gọi gh");
+      });
+    }
+
+    test("docGoiTin và bộ đọc workflow cùng kết quả từng ca (10 lệch + 6 hợp lệ)", () => {
+      const ket = (f, g) => {
+        try {
+          return { ok: f(structuredClone(g)) };
+        } catch {
+          return "ném";
+        }
+      };
+      for (const [ten, g] of LECH) assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g), ten);
+      for (const g of HOP_LE) {
+        assert.notEqual(ket(docGoiTin, g), "ném", JSON.stringify(g.client_payload));
+        assert.deepEqual(ket(xl.docGoiTinWf, g), ket(docGoiTin, g));
+      }
+      for (const [, g] of LECH) assert.equal(ket(docGoiTin, g), "ném");
+    });
+  });
+});
