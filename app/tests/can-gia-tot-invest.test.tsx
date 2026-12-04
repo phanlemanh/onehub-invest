@@ -3,7 +3,7 @@
 // (khuôn bảng hạng là khuôn bên ghi CG10 đã áp, không chép tay); dòng hạng chèn thẳng để ghim từng ô ma trận. Đường bên ghi thật
 // → loader đo ở E10/E18 trên bản chép máy thu. Tên, số, dự án đều giả; không tên nguồn thật.
 import assert from "node:assert/strict"
-import { readFileSync, unlinkSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { after, before, test } from "node:test"
 import pg from "pg"
@@ -118,21 +118,32 @@ function the(html: string, id: string): string {
 const maThe = (html: string) => [...html.matchAll(/data-listing-id="([^"]+)"/g)].map((m) => m[1])
 const lyDo = (n: number, pct: string) => `So với ${n} căn ở ${DU_AN} · thấp hơn trung vị ${pct}`
 
+/**
+ * Bản đột biến ghi ra app/tests/_cg7-mut/ (NGOÀI app/src — CG7b: ghi vào app/src làm test khác đang quét cây gặp ENOENT).
+ * Import tương đối của bản gốc viết lại thành đường tuyệt đối về đúng tệp gốc, nên bản sao dùng chung module (db, pool) với
+ * mã thật như khi nằm cạnh nó.
+ */
+const DIR_SRC = join(import.meta.dirname, "../src")
+const DIR_MUT = join(import.meta.dirname, "_cg7-mut")
+function banSao(ten: string, noiDung: string, dirGoc: string): string {
+  mkdirSync(DIR_MUT, { recursive: true })
+  const tep = join(DIR_MUT, ten)
+  writeFileSync(tep, noiDung.replace(/(from\s+)(["'])(\.{1,2}\/[^"']+)\2/g, (_m, f: string, _q: string, rel: string) => `${f}${JSON.stringify(join(dirGoc, rel))}`))
+  return tep
+}
+
 /** Chép offers-public.ts, sửa một chỗ rồi nạp cùng vùng: phá vật thật trong bản sao, không đụng mã thật. */
 let soBanSao = 0
 async function vungBanSao(sua: (src: string) => string): Promise<typeof region> {
-  const dir = join(import.meta.dirname, "../src")
-  const goc = readFileSync(join(dir, "lib/offers-public.ts"), "utf8")
+  const goc = readFileSync(join(DIR_SRC, "lib/offers-public.ts"), "utf8")
   const moi = sua(goc)
   assert.notEqual(moi, goc, "đột biến không áp được")
   const n = `${process.pid}-${++soBanSao}`
-  const tepLib = join(dir, `lib/cg7-mut-${n}.ts`)
-  const vung = readFileSync(join(dir, "components/listing/offers-region.tsx"), "utf8")
-  const vungMoi = vung.replace(/(["'])@\/lib\/offers-public\1/g, `"@/lib/cg7-mut-${n}"`)
+  const tepLib = banSao(`cg7-mut-${n}-lib.ts`, moi, join(DIR_SRC, "lib"))
+  const vung = readFileSync(join(DIR_SRC, "components/listing/offers-region.tsx"), "utf8")
+  const vungMoi = vung.replace(/(["'])@\/lib\/offers-public\1/g, JSON.stringify(tepLib))
   assert.notEqual(vungMoi, vung, "vùng không import offers-public")
-  const tepVung = join(dir, `components/listing/cg7-mut-${n}.tsx`)
-  writeFileSync(tepLib, moi)
-  writeFileSync(tepVung, vungMoi)
+  const tepVung = banSao(`cg7-mut-${n}-vung.tsx`, vungMoi, join(DIR_SRC, "components/listing"))
   try {
     return (await import(tepVung)) as typeof region
   } finally {
@@ -504,13 +515,12 @@ test("CG7-AC-7 đột biến: đưa seller_ref vào danh sách tin tương tự 
     { id: "offer_lo_b", over: { seller_phone_hash: DO.hash, seller_ref: DO.ref }, hang: { pct: 10 } },
   ])
   const lib = await (async () => {
-    const dir = join(import.meta.dirname, "../src/lib")
+    const dir = join(DIR_SRC, "lib")
     const goc = readFileSync(join(dir, "offers-public.ts"), "utf8")
     const moi = goc.replace("json_build_object('offer_id', s.offer_id,", "json_build_object('offer_id', s.offer_id, 'seller_ref', s.seller_ref,")
       .replace("    firstSeenDays: Number(x.first_seen_days),\n  }));", "    firstSeenDays: Number(x.first_seen_days),\n    sellerRef: x.seller_ref,\n  }));")
     assert.notEqual(moi, goc, "đột biến không áp được")
-    const tep = join(dir, `cg7-mut-${process.pid}-lib.ts`)
-    writeFileSync(tep, moi)
+    const tep = banSao(`cg7-mut-${process.pid}-ac7-lib.ts`, moi, dir)
     try { return (await import(tep)) as typeof offers } finally { unlinkSync(tep) }
   })()
   const du = JSON.stringify((await lib.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale&deal=1")), true)).rows)

@@ -1,0 +1,97 @@
+schema_version: 1
+feature_slug: canh-bao-day-toi-nguoi
+# Mọi eval chạy với `gh` GIẢ đứng đầu PATH, ghi sổ lời gọi vào thư mục tạm (harness kiểm stub thắng trước khi chạy, sai thì
+# exit 2). Không lời gọi GitHub thật, không Zalo/OpenClaw (luật 8). E7, E8 đọc BẢN CHÉP log thật của máy thu trong thư mục
+# tạm, chỉ chạy trên máy thu; tệp log gốc phải giữ nguyên băm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vh1_dieu_kien
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Ma trận biên viết trước, mỗi ô một assert: s03 mở ở dòng [a]/[b]/[d] mới; DOWN 30′00″ lúc 10:00 +07 mở, 29′59″ không; 60′00″ lúc 23:00 +07 mở, 59′59″ không; 06:59/07:00 và 21:59/22:00 +07 đổi khung (đầu vào giờ UTC); heartbeat up mà cờ còn a → không hồi; facts-cu 120′01″ mở, 120′00″ không; model-hong 20/18 mở, 19/19 và 20/17 không; job ngoài danh sách bật → WARN, không việc mo; mỗi điều kiện một ca hồi; một dòng up lẻ giữa chuỗi DOWN → không đóng, hồi thoả hai lượt liền → đóng (ô biên 1 lượt / 2 lượt). Chiều đỏ: dời ngưỡng 30′ thành 31′ trong bản sao bảng → ca '30′00″ mở' đỏ, thông điệp gọi tên điều kiện s03 và ô biên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vh1_khu_trung
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs]
+    expected: "Ba lượt cùng trạng thái → sổ gh giả có đúng 1 lời gọi mở cho khoá s03; xoá tệp trạng thái rồi chạy lại (issue mở giả mang 'canh-bao-khoa: s03') → 0 lời gọi mở mới; hai điều kiện đỏ → 2 lời gọi mở khác khoá. Chiều đỏ: tắt bước tìm issue đang mở → ca 'mất tệp trạng thái' đỏ với 'mở trùng khoá s03'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vh1_vong_doi
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs]
+    expected: "Đồng hồ giả: 5:59 → 0 bình luận nhắc; 6:00 → đúng 1; hồi → 1 bình luận hồi + 1 lời gọi đóng; đỏ lại → 1 lời gọi mở mới. Chiều đỏ: nhắc dùng '>' thay '>=' → ca 6:00 đỏ với tên ca."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vh1_noi_dung
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Mọi việc mo/nhac/dong trên fixture có dòng KILL mang 'group:<số>' và dòng drift: tiêu đề + thân chỉ khớp khuôn đóng (mã, tên điều kiện, S0x, giờ VN + UTC, ngưỡng, reason, dòng runbook); mỗi dòng tiêu đề và thân (đầu ra thật của bộ soạn) khớp trọn một regex khuôn đóng neo ^…$; assert âm tính chỉ nhắm token nhạy của dòng thô: chuỗi số sau 'group:', mã nhóm của dòng drift, chữ KILL; đối chứng dương: fixture có giờ log trùng ngày giờ với giờ UTC của thân vẫn xanh. Chiều đỏ: bộ soạn chèn dòng log cuối vào thân → ca đỏ gọi tên dòng không khớp khuôn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vh1_soat_tang_a
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs, pipeline/lib/tier-a-guard.mjs]
+    expected: "Tên nguồn cấy lấy từ sổ nguồn của kho (scripts/lib/tier-a-source-names.mjs, không viết tay) và bốn dạng định danh tài khoản thu → mỗi ca thoát 3, sổ gh giả 0 lời gọi ghi, dòng chặn cục bộ có đường + mã và KHÔNG có tên; danh sách tên rỗng → thoát 3; đối chứng dương cùng fixture không cấy → có lời gọi mở. Chiều đỏ: bỏ bước soát → ca cấy đỏ với 'gửi khi còn tên nguồn'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.vh1_auth_fail
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.test.mjs]
+    expected: "Dòng '[<tiền tố>] AUTH FAIL [S02] 2026-11-27T12:05:08.196Z' → 1 issue auth-fail-S02; thêm [S05] → 2 issue; ba dòng lệch khuôn (thiếu mã, 'S2', thiếu giờ) → 0; hằng khuôn và danh sách tệp log được quét (gồm log job S02) xuất từ đúng một tệp trong scripts/lib/canh-bao/; dòng thử lấy đúng hình dạng dòng S02 thật (tiền tố tên bộ thu, giờ ISO Z có phần nghìn giây). Chiều đỏ: nới khuôn nhận 'S2' → ca lệch khuôn đỏ với tên dòng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.vh1_su_co_1311
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/acceptance.mjs]
+    expected: "Trên bản chép log thật 13/11 00:00Z → 14/11 12:00Z, tick 5′: in 'mở s03 lúc <giờ Z>' ≤ 01:29Z; 'issue khoá s03: 1'; nhắc ở mỗi mốc 6 giờ; 'đóng s03 lúc <giờ>' ở lượt đầu sau dòng up đầu tiên; mọi issue khác in kèm dòng log nguồn; 'băm log gốc không đổi'; thoát 0. Chiều đỏ trong cùng harness (cờ --pha-thu): đổi ngưỡng mở s03 thành chỉ heartbeat > 30′ → in 'mở s03 lúc 01:4x' và thoát 1 gọi tên '≤ 35′'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.vh1_tuan_khoe
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/acceptance.mjs]
+    expected: "Bản chép log thật 24/11 00:00Z → 30/11: in từng issue (khoá, giờ mở, giờ đóng) và 'tổng issue: N' với N ≤ 5; có 'mở auth-fail-S02 lúc <giờ>' trong 10′ sau dòng AUTH FAIL [S02] đầu tiên của khoảng; in 'ngày 23/11 (bằng chứng báo đúng): N issue'; thoát 0. Chiều đỏ (--pha-thu): bỏ khử trùng → N > 5, thoát 1 gọi tên '≤ 5'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.vh1_kenh
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs]
+    expected: "gh giả trả isPrivate=false → thoát 4, 0 lời gọi ghi; đường dispatch: gói tin khớp khuôn ghim, bộ đọc mẫu dựng lại đúng (khoá, việc, tiêu đề, thân) cho mo/nhac/dong — round-trip trên gói tin bộ đẩy THẬT sinh ra, không gói tin viết tay; mọi lời gọi ghi trỏ đúng kho đã khai; kiểm tĩnh trên chính các tệp của bộ đẩy: import chỉ node:*, tệp của kho; spawn chỉ 'gh' — gọi tên tệp + dòng vi phạm; băm các tệp log/cờ fixture không đổi sau lượt chạy. Chiều đỏ: bản sao tệp thêm spawn('openclaw') → kiểm tĩnh đỏ gọi tên tệp + dòng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.vh1_hong_khong_im
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day.test.mjs]
+    expected: "gh giả thoát 1, quá giờ, 'not logged in' → mỗi ca thoát 4 + dòng lỗi cục bộ, trạng thái không ghi đã gửi, lượt sau đúng 1 lời gọi mở; log heartbeat vắng → WARN gọi tên nguồn, 0 issue s03 giả, điều kiện facts-cu vẫn xét; DATABASE_URL trỏ cổng không nghe + một dòng 'Postgres :5433 KHÔNG NGHE' mới → WARN gọi tên ai_calls, 0 issue model-hong, đúng 1 lời gọi mở khoá l5b-db, mã thoát khác 3 và 4. Chiều đỏ: bỏ try/catch quanh truy vấn ai_calls → ca DB đỏ; chiều đỏ thứ hai: ghi trạng thái trước khi gửi → ca 'lượt sau gửi lại' đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: ["scripts/**", "pipeline/**", "_acceptance/config.yaml"]
+    # GS phán 30/11: eval CHỈ để mang long_running cho lệnh suite pipeline_that (lỗ kit — lệnh suite không khai được
+    # long_running; số đo máy thu 49–59′ + 25%), không đổi lời AC-9. paths phủ diff của nhánh để không bao giờ bị carry.
+    expected: "Bộ pipeline_that xanh (thoát 0) trên máy thu — lệnh suite chạy nền tới 75′, không bị tác tử chấm ngắt ở 30′."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
