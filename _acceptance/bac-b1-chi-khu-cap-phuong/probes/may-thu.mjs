@@ -20,7 +20,8 @@ const URL_ = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localho
 // `oneinvest` không phải DB máy thu và số đo không đại diện. Tên DB phải là `oneinvest`.
 const TEP_VAI = process.env.HAI_MAY_ENV ?? join(homedir(), ".config/onehub/hai-may.env");
 let VAI = "";
-try { VAI = (readFileSync(TEP_VAI, "utf8").match(/^VAI=["']?([^"'\n]*)/m) ?? [])[1] ?? ""; } catch { /* không có tệp vai */ }
+// Dòng VAI= cuối cùng thắng (như chep-db-sang-m5-nhan.sh), nhận cả `export VAI=…`.
+try { VAI = [...readFileSync(TEP_VAI, "utf8").matchAll(/^(?:export\s+)?VAI=["']?([^"'\n]*)/gm)].at(-1)?.[1] ?? ""; } catch { /* không có tệp vai */ }
 if (VAI === "may-phat-trien") { console.error(`may-thu: vai máy ${VAI} — E6 chỉ chạy trên máy thu dưới khoá s4`); process.exit(2); }
 
 const DINH = `SELECT md5(pg_get_functiondef('offer_core_complete(text,text,numeric,numeric,text)'::regprocedure)
