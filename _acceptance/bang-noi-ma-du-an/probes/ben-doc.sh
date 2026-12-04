@@ -4,7 +4,8 @@
 #   Phần 2 (bên đọc THẬT, finding vòng 1): dung() của danh-ba-vat-the.mjs, gọi luôn buocS09DanhBa của lib/s09-dung.mjs, chạy trên bản
 #   chép DB máy thu dùng một lần cho từng mốc. Lệnh dựng vật thể tự COMMIT nên không bọc được trong giao dịch lùi. Ba mốc phải bằng
 #   nhau về GIÁ TRỊ (S4 vòng 3): bản đồ bí danh khoá → đích bên đọc đọc vào, phần chênh dung() ghi ra trên bảng vật thể, cùng tóm tắt
-#   số đếm. Chiều đỏ: ở mốc áp, trỏ một bí danh toà S09 sang đích của bí danh toà S09 khác (số bí danh giữ nguyên) thì giá trị khác.
+#   số đếm. Chiều đỏ: ở mốc áp, trỏ một bí danh toà S09 sang đích của bí danh toà S09 khác (số bí danh giữ nguyên) thì ĐẦU RA của
+#   dung() (phần chênh ghi ra hay tóm tắt) khác — không tính băm bảng bí danh probe tự sửa.
 source "$(dirname "${BASH_SOURCE[0]}")/_chung.sh"
 chay_db e7 pipeline node scripts/noi-du-an-nguon-that.mjs ben-doc
 LOG="$(mktemp -t da3-e7)"; trap 'rm -f "$LOG"' EXIT
@@ -39,6 +40,14 @@ for p in R1 R2; do
 done
 echo "bằng danh-ba-vat-the + s09-dung (giá trị đọc vào, giá trị ghi ra, tóm tắt) ở ba mốc"
 RD="$(chay_moc ap --cay-do)" || { echo "ĐỎ: bên đọc thật lỗi ở mốc chiều đỏ"; exit 1; }
-[ "$(gt "$RD")" != "$(gt "$R0")" ] || { echo "ĐỎ: trỏ một bí danh toà S09 sang đích khác mà giá trị không đổi — phép so giá trị không phân biệt"; exit 1; }
-if [ "$(tt "$RD")" = "$(tt "$R0")" ]; then dem="tóm tắt số đếm KHÔNG đổi"; else dem="tóm tắt số đếm cũng đổi"; fi
-echo "chiều đỏ phần 2: trỏ một bí danh toà S09 sang đích khác (số bí danh giữ nguyên) → giá trị khác mốc trước; $dem"
+# Chiều đỏ đo ĐẦU RA của bên đọc (review vòng 4): phần chênh dung() ghi trên bảng vật thể (dauRa) hay tóm tắt số đếm — KHÔNG đo băm
+# bảng bí danh mà chính probe vừa sửa (biDanh), vì băm ấy đổi bất kể bên đọc có đọc bí danh hay không.
+dr() { echo "$1" | grep '^GIA_TRI ' | sed 's/^GIA_TRI //' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.stringify(JSON.parse(s).dauRa)))'; }
+[ -n "$(dr "$R0")" ] && [ -n "$(dr "$RD")" ] || { echo "ĐỎ: không đọc được dauRa của dung()"; exit 1; }
+if [ "$(dr "$RD")" = "$(dr "$R0")" ] && [ "$(tt "$RD")" = "$(tt "$R0")" ]; then
+  echo "dauRa chiều đỏ: $(dr "$RD" | cut -c1-400)"
+  echo "ĐỎ: trỏ một bí danh toà S09 sang đích khác mà đầu ra dung() (phần chênh ghi ra, tóm tắt) không đổi — phép so đầu ra không phân biệt"; exit 1
+fi
+if [ "$(dr "$RD")" != "$(dr "$R0")" ]; then ra="phần chênh dung() ghi ra khác"; else ra="phần chênh ghi ra không đổi"; fi
+if [ "$(tt "$RD")" = "$(tt "$R0")" ]; then dem="tóm tắt số đếm KHÔNG đổi"; else dem="tóm tắt số đếm khác"; fi
+echo "chiều đỏ phần 2: trỏ một bí danh toà S09 sang đích khác (số bí danh giữ nguyên) → đầu ra bên đọc đổi: $ra; $dem"
