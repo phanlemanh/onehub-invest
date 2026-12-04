@@ -213,7 +213,7 @@ function chayItest(phan, tt, ctx, ph, cwd, tep = ITEST) {
            CHM_PHUONG: ph.id, CHM_PHUONG_TEN: ph.name, CHM_GOC: ph.goc, DATA_API_KEYS: "" },
   });
   const out = (r.stdout ?? "") + (r.stderr ?? "");
-  for (const l of out.split("\n")) if (/^(ok|FAIL|chm:)|✔|✖|phần tử|Lợi suất|^ℹ (pass|fail)/.test(l.trim())) console.log(`  [${tt}] ${l.trim()}`);
+  for (const l of out.split("\n")) if (/^(ok|FAIL|chm:)|✔|✖|phần tử|410 đã gỡ|HT44 chiều đỏ|Lợi suất|^ℹ (pass|fail)/.test(l.trim())) console.log(`  [${tt}] ${l.trim()}`);
   check(r.status === 0, `${phan} trên DB ${tt} (itest thoát ${r.status})`);
   // Ô rent phải thật sự chạy: thoát 0 với 0 ca cũng là xanh.
   if (phan === "app") for (const dau of oCan(tt)) check(!oThieu(out, tt).includes(dau), `${phan} trên DB ${tt} có ô: ${dau}`);
