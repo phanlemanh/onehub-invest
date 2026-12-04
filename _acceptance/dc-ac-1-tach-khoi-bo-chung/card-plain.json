@@ -1,0 +1,19 @@
+{
+ "feature_plain": "Ca đo thời gian của bảng số dòng chảy thôi đỏ giả ở bộ test app chung, vì nó được chạy riêng thay vì xếp hàng sau bảy tệp test khác.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ cho bộ test app chung bỏ đúng một ca này theo tên, và báo đỏ nếu tên khớp không đúng một ca."},
+  {"id":"AC-2","p":"Sẽ chạy bộ test app thật để chứng chỉ ca này bị bỏ, các ca khác vẫn chạy."},
+  {"id":"AC-3","p":"Sẽ thêm một lượt chạy riêng ca này vào mỗi lượt ghim (khoảng hai phút)."},
+  {"id":"AC-4","p":"Sẽ đo trên M5 để chứng nguyên nhân: chạy riêng thì lần đo thứ hai không còn khoảng 200 giây."},
+  {"id":"AC-6","p":"Sẽ soát mọi hồ sơ đang trông vào ca này để không phép đo nào bị bỏ mà không ai biết."}
+ ],
+ "wont_do": [
+  {"id":"AC-5","p":"Sẽ KHÔNG sửa tệp ca, trần 45 giây, phép tính 600 hay bộ chọn suite đang bị hai PR khác chạm."},
+  {"id":"OOS-1","p":"Không đổi khoá của phép tính 600 sang theo lược đồ (hàng riêng)."},
+  {"id":"OOS-2","p":"Không xử các lượt 600 thật chạy lâu trên máy thu (hàng riêng)."},
+  {"id":"OOS-3","p":"Không sửa tệp ca hay trần, luật trung vị."},
+  {"id":"OOS-4","p":"Không sửa bộ chọn suite và bảng vùng."},
+  {"id":"OOS-5","p":"Không thêm bước CI cho ca này."},
+  {"id":"OOS-6","p":"Không sửa lệnh chấm cũ của hồ sơ dòng chảy (chỉ báo GS)."}
+ ]
+}
