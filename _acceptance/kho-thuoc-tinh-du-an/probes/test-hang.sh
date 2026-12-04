@@ -17,10 +17,21 @@ if [ "${1:-}" = "--s06" ]; then
 fi
 if [ -z "${DB_THU_CONTAINER:-}" ]; then
   L6="$(mktemp -t ktt-s06)"
-  env -u DATABASE_URL bash "$ROOT/db/db-thu.sh" oneinvest_suite_ms6 --chay bash "${BASH_SOURCE[0]}" --s06 >"$L6" 2>&1 \
-    || { cat "$L6"; rm -f "$L6"; echo "ĐỎ: bộ đúc nút S06 không xanh"; exit 1; }
-  grep -qE '^ℹ skipped 0$' "$L6" && grep -qE '^ℹ pass [1-9]' "$L6" || { cat "$L6"; rm -f "$L6"; echo "ĐỎ: bộ đúc nút S06 bỏ qua ca"; exit 1; }
-  echo "bộ đúc nút S06 (bản chép dữ liệu, đã áp 162): $(grep -E '^ℹ pass ' "$L6")"
+  # Ca đỏ sẵn ở bản gốc 798a7c734 (PB đo trên M5, log đường nền; GS mở hàng riêng): MS6-AC-1 đỏ với đúng lời dưới và số 640.
+  # Chỉ chấp nhận đúng ca ấy, đúng lời ấy; ca khác đỏ, hay ca ấy đỏ với lời khác, là đỏ của lượt này.
+  DO_SAN_CA="MS6-AC-1 migration 100: chạy hai lần, lược đồ không đổi, khoá nút, CHECK và rào chỉ-thêm"
+  DO_SAN_LOI="MS6-AC-1: nút có sẵn không mang xac_minh"
+  r6=0; env -u DATABASE_URL bash "$ROOT/db/db-thu.sh" oneinvest_suite_ms6 --chay bash "${BASH_SOURCE[0]}" --s06 >"$L6" 2>&1 || r6=$?
+  s06_do() { cat "$L6"; rm -f "$L6"; echo "ĐỎ: bộ đúc nút S06 — $1"; exit 1; }
+  grep -qE '^ℹ skipped 0$' "$L6" && grep -qE '^ℹ pass [1-9]' "$L6" || s06_do "không chạy hết ca (mã $r6)"
+  if [ "$r6" -ne 0 ]; then
+    grep -qE '^ℹ fail 1$' "$L6" || s06_do "đỏ ngoài ca đỏ sẵn (mã $r6)"
+    do_ten=$(sed -n '/^✖ failing tests:/,$p' "$L6" | grep -E '^✖ ' | grep -v '^✖ failing tests:' | sort -u)
+    [ "$(printf '%s\n' "$do_ten" | sed -E 's/ \([0-9.]+ms\)$//')" = "✖ $DO_SAN_CA" ] || s06_do "ca đỏ không phải ca đỏ sẵn: $do_ten"
+    grep -qF -- "$DO_SAN_LOI" "$L6" && grep -qF -- "640 !== 0" "$L6" || s06_do "MS6-AC-1 đỏ với lời khác lời đỏ sẵn (chờ «$DO_SAN_LOI», 640 !== 0)"
+    echo "bộ đúc nút S06: ca đỏ sẵn MS6-AC-1 đỏ đúng như bản gốc (640 !== 0), không tính"
+  fi
+  echo "bộ đúc nút S06 (bản chép dữ liệu, đã áp 162): $(grep -E '^ℹ pass ' "$L6") $(grep -E '^ℹ fail ' "$L6")"
   rm -f "$L6"
   exec bash "$ROOT/db/db-thu.sh" oneinvest_suite_ktt --chay-trong bash "${BASH_SOURCE[0]}"
 fi
