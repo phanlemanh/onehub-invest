@@ -66,15 +66,24 @@ test("BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links
   await c.query("SAVEPOINT hai_noi")
   try {
     // Cấy: một mã S10 đã nối ở bảng tay s10_project_links thêm một dòng noi ở project_links (cùng nút) — dự án nối ở hai nơi.
-    const { rows: [m] } = await c.query(`SELECT l.project_id AS ma, l.asset_node_id AS nut FROM s10_project_links l
-      WHERE l.status = 'noi' AND NOT EXISTS (SELECT 1 FROM project_links pl WHERE pl.source = 'S10' AND pl.source_project_id = l.project_id)
-      ORDER BY l.project_id LIMIT 1`)
-    assert.ok(m, "bản chép có mã S10 nối ở bảng tay mà project_links chưa có")
+    // Bảng tay s10_project_links trên bản chép có thể trống (04/12: 0 dòng noi), và apThe S10 ở before() đã ghi project_links cho mọi
+    // mã S10. Nên ca tự dựng dữ liệu trong savepoint: một mã S10 đang nạp, nối ở bảng tay tới một nút dự án, project_links của nó
+    // không phải noi (chua_noi do apThe, hoặc chưa có dòng) — rồi mới cấy dòng noi thứ hai ở project_links.
+    const { rows: [m] } = await c.query(`SELECT p.project_id AS ma,
+        (SELECT id FROM asset_nodes WHERE node_type = 'project' ORDER BY id LIMIT 1) AS nut
+      FROM (SELECT DISTINCT project_id FROM stg_s10_project) p
+      WHERE NOT EXISTS (SELECT 1 FROM project_links pl WHERE pl.source = 'S10' AND pl.source_project_id = p.project_id AND pl.status = 'noi')
+      ORDER BY p.project_id LIMIT 1`)
+    assert.ok(m && m.nut, "bản chép có mã S10 đã nạp chưa nối ở project_links và có nút dự án")
+    await c.query(`INSERT INTO s10_project_links (project_id, asset_node_id, status, ly_do) VALUES ($1, $2, 'noi', NULL)
+      ON CONFLICT (project_id) DO UPDATE SET asset_node_id = EXCLUDED.asset_node_id, status = 'noi', ly_do = NULL`, [m.ma, m.nut])
     const truocCay = dong(await docDanhBa(c), "S10")!
     const { rows: [r] } = await c.query(`INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by)
       VALUES ('S10', 'thu-hai-noi', $1, 1, 'thu-bn-ac-8') RETURNING id::int AS id`, ["0".repeat(64)])
-    await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, rule_id)
-      VALUES ('S10', $1, $2, 'noi', 'thu-hai-noi', $3)`, [m.ma, m.nut, r.id])
+    await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, ly_do, rule_id)
+      VALUES ('S10', $1, $2, 'noi', 'thu-hai-noi', NULL, $3)
+      ON CONFLICT (source, source_project_id) DO UPDATE SET asset_node_id = EXCLUDED.asset_node_id, status = 'noi',
+        can_cu = EXCLUDED.can_cu, ly_do = NULL, rule_id = EXCLUDED.rule_id`, [m.ma, m.nut, r.id])
     const sauCay = dong(await docDanhBa(c), "S10")!
     assert.equal(sauCay.daNoi, truocCay.daNoi, "dự án nối ở hai nơi đếm một lần ở đã nối")
     assert.equal(sauCay.daNap, truocCay.daNap, "đã nạp không đổi")

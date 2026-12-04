@@ -151,12 +151,16 @@ async function benDocThat(c, moc, cayDo) {
   if (cayDo) {
     // Chiều đỏ GIÁ TRỊ (S4 vòng 3): trỏ một bí danh toà S09 mà bên đọc đọc sang đích của một bí danh toà S09 khác — số bí danh, số
     // toà giữ nguyên, chỉ ánh xạ khoá → đích đổi. Phép so số đếm không thấy; phép so giá trị phải thấy.
-    const { rowCount } = await c.query(`UPDATE registry_aliases a SET object_key = b.object_key
-      FROM (SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
+    // Bảng bí danh chỉ thêm (trigger danh_ba_chi_them không cho đổi object_key): nghỉ bí danh rồi thêm bí danh cùng giá trị trỏ đích mới.
+    const { rows: [doi] } = await c.query(`SELECT a.id, a.kind, a.value, a.source, b.object_key AS dich
+      FROM (SELECT * FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
+             ORDER BY id LIMIT 1) a,
+           (SELECT object_key FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
              ORDER BY id DESC LIMIT 1) b
-      WHERE a.id = (SELECT id FROM registry_aliases WHERE source = 'S09' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'danh-ba-toa/%'
-                     ORDER BY id LIMIT 1) AND a.object_key <> b.object_key`);
-    if (rowCount !== 1) { console.error("ben-doc-that --cay-do: không có hai bí danh toà S09 khác đích để trỏ lại"); return 1; }
+      WHERE a.object_key <> b.object_key`);
+    if (!doi) { console.error("ben-doc-that --cay-do: không có hai bí danh toà S09 khác đích để trỏ lại"); return 1; }
+    await c.query("UPDATE registry_aliases SET retired_at = now() WHERE id = $1", [doi.id]);
+    await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, $2, $3, $4)", [doi.dich, doi.kind, doi.value, doi.source]);
   }
   // Giá trị bên đọc đọc vào: bản đồ bí danh mã nguồn toà, trục, căn S09, S08 (khoá → đích), băm có sắp xếp.
   const bamSql = async (sql) => (await c.query(`SELECT md5(coalesce(string_agg(h, '|' ORDER BY h), '')) AS h FROM (${sql}) x`)).rows[0].h;

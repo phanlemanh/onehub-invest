@@ -96,9 +96,14 @@ test("BN-AC-4 ap-bam-sai-khong-ghi-bam-dung-ghi-du-lan-hai-khong-doi", () => tro
   assert.equal(await dem("registry_aliases", "source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%'"), noi);
   // Chiều đỏ của phép join: trỏ một bí danh sang nút khác (tổng giữ nguyên) thì phép join đếm lệch.
   await c.query("SAVEPOINT do_bi_danh");
-  await c.query(`UPDATE registry_aliases SET object_key = 'node:' || (SELECT id FROM asset_nodes WHERE node_type = 'project'
-      AND 'node:' || id <> registry_aliases.object_key ORDER BY id LIMIT 1)
-    WHERE id = (SELECT id FROM registry_aliases WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%' ORDER BY id LIMIT 1)`);
+  // Bảng bí danh chỉ thêm (trigger danh_ba_chi_them: không đổi object_key, chỉ nghỉ một lần) — nên «trỏ sang nút khác» dựng bằng
+  // đúng đường luật cho phép: nghỉ bí danh sống rồi thêm bí danh cùng (nguồn, loại, giá trị) trỏ nút khác.
+  const { rows: [cu] } = await c.query(`UPDATE registry_aliases SET retired_at = now()
+    WHERE id = (SELECT id FROM registry_aliases WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%' ORDER BY id LIMIT 1)
+    RETURNING object_key, kind, value, source`);
+  await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source)
+    SELECT 'node:' || (SELECT id FROM asset_nodes WHERE node_type = 'project' AND 'node:' || id <> $1 ORDER BY id LIMIT 1), $2, $3, $4`,
+    [cu.object_key, cu.kind, cu.value, cu.source]);
   assert.ok(await sqlKiemBiDanhS07() > 0, "chiều đỏ: bí danh trỏ sai nút thì phép join bắt");
   await c.query("ROLLBACK TO SAVEPOINT do_bi_danh");
   assert.deepEqual(await banChup(), chup, "asset_nodes (kể cả catalog_tier), s08_project_links, s10_project_links, project_links S08 S09 không đổi");
