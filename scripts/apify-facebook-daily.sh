@@ -117,7 +117,6 @@ fi
 # sort theo "ts đường", cắt ts giữ nguyên đường. Tầng A đọc từ tệp env 600 lúc chạy.
 LOC=$(printf '%s\n' "$DS_DIR" | awk -v re="$TS_RE" '
   {
-    if (NF == 0) next                        # 0412-6: dòng rỗng không in cảnh báo (khác bản cũ)
     d = $0
     b = d; sub(/.*\//, "", b)
     if (b ~ /^\./) next                       # 2510-8: dir .<id>.partial đang ghi — bỏ
