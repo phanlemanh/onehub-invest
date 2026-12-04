@@ -24,6 +24,8 @@ const LOI_APP = [
   "_acceptance/tap-nhan-mau-ocp1/**",
   // app/probes/da3-dau-cuoi.test.tsx chạy bộ đo S1 đóng băng và ghi evidence của hồ sơ DA3 — đầu vào, đầu ra của probe.
   "_acceptance/bang-noi-ma-du-an/**",
+  // app/tests/kev2-thu-thap.test.tsx rút khuôn dòng log từ hook Zalo (KEV2): hook đổi chữ log thì suite app phải chạy.
+  "collector/openclaw/handler.js",
 ];
 
 const LOI_PIPELINE = [
@@ -31,6 +33,9 @@ const LOI_PIPELINE = [
   "collector/scripts/**", "data-api/src/**", "tools/**", "CONTEXT.md", "LO-TRINH.html", "docs/ROADMAP.md",
   "docs/ops/**",
   "docs/adr/**", "docs/research/pty-project-type-s06.md",
+  // pipeline/sync-cloud-che.test.mjs (HT26 SCC-9) chạy mã của data-api bằng tsx của gói data-api — tham chiếu thư mục gốc gói;
+  // mã nguồn đã có ở data-api/src/** (đường trần, không «data-api/**», để đổi README… của data-api không kéo suite pipeline).
+  "data-api",
   // pipeline/scripts/noi-du-an-s08-that.mjs (DA55 E7) nạp probe bảng phủ của hồ sơ.
   "_acceptance/soat-noi-s08-danh-ba/probes/bang-phu.mjs",
   "_acceptance/danh-ba-phuong-xa-toan-quoc/**", "_acceptance/du-an-cua-tin-len-dinh-vi/**",
@@ -38,6 +43,11 @@ const LOI_PIPELINE = [
   "_acceptance/lay-mau-khu-trung-theo-tin/**", "_acceptance/nhom-dang-ky-hai-lan-s03/**",
   "_acceptance/s03-len-cong/**", "_acceptance/tap-nhan-mau-ocp1/**", "_acceptance/truong-nhan-s03-081/**",
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
+  // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
+  "_acceptance/gan-tin-len-cloud/ap.md",
+  // pipeline/sync-cloud-nguyen-van.test.mjs (PL37 E4) đọc tờ áp của hồ sơ: đủ năm mục, chờ lời riêng cho phần cloud.
+  "_acceptance/hien-toa-phan-khu-nguyen-van/ap.md",
+  "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
   // pipeline/scripts/noi-du-an-nguon-that.mjs so với bộ đo S1 đóng băng của hồ sơ DA3 (đếm độc lập với mã của hàng).
@@ -62,6 +72,12 @@ const VUNG_THAT = [
   "db/migrations/**", "db/db-thu.sh", "db/dau-luoc-do.sql",
   "scripts/check-freshness.mjs", "scripts/lib/**", "scripts/ci-bo-qua.json", "scripts/install-collector-api.sh",
   "scripts/fixtures/launchctl-list-2026-10-23.txt", "docs/ops/runtime-map.md",
+  // pipeline/sync-cloud.mjs (HT26) nạp động phép đếm thô độc lập của bộ soát tên nguồn trên cloud.
+  "scripts/do-ten-nguon-cloud.mjs",
+  // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
+  "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.
+  "pipeline/scripts/do-quy-uoc-nhom.mjs",
   "app/package.json", "package.json",
 ];
 
@@ -81,6 +97,8 @@ export const VUNG = {
     // agent/probes/du-lieu-that.test.ts readdirSync đúng thư mục này để đếm tệp tạm của lượt (l2-bao-thu-doi-probe-that,
     // nhận main 16/11); cả đường thư mục trần lẫn tệp dưới nó đều phải nằm trong vùng.
     "app/probes", "app/probes/**",
+    // scripts/do-ten-nguon-cloud.mjs (HT26) mượn pg qua createRequire(app/package.json).
+    "app/package.json",
     "_acceptance/config.yaml", "_acceptance/chon-model-theo-o/**", "_acceptance/the-ghep-can-tin-roi-kho/**",
   ],
   // check-portal-compliance.mjs nạp các cổng check-*.mjs cùng thư mục; tier-a-source-names.mjs rút tên nguồn từ

@@ -5,6 +5,8 @@ import { giaiMaKhuVuc } from "../lib/ma-thi-truong.js";
 import { listingKeySecret } from "../lib/listing-key.js";
 import { LISTING_KEY_NAMES, loaiHinh } from "../contract/listing.js";
 import { SOURCE_HIDDEN } from "../contract/vocab.generated.js";
+import { kiemNguonAn, LOI_NGUON_AN } from "../lib/nguon-an.js";
+import { khoaNoi, soAnh, type AnhTin } from "../lib/anh-kho-rieng.js";
 
 /**
  * /v1/listings — Listing (tin rao) theo RESO DD 2.1 (PB2, `_acceptance/data-api-hop-dong-reso-dd-2-1`): MỘT tài nguyên có
@@ -16,16 +18,19 @@ import { SOURCE_HIDDEN } from "../contract/vocab.generated.js";
  *   GET /v1/listings/:listingKey
  *
  * HT19: không đọc bảng bài thô (`stg_*`), không trả chữ bài, ảnh, tên nhóm, người gửi của bài S03; không đọc bảng S02.
- * `media` luôn null (ảnh tin bán/thuê mang tên nguồn; URL ảnh ngắn hạn có thể mang số phòng nguồn — PB4).
+ * `media` (PB4): chỉ ảnh kho riêng đọc từ bảng ánh xạ `media_public` (`src/lib/anh-kho-rieng.ts`), không bao giờ URL ảnh của
+ * nguồn; tin không có ảnh kho riêng, hoặc kho riêng chưa bật (thiếu bảng, thiếu gốc) → null.
  */
-export const listingsRoute = new Hono();
-
 export const KIND = ["sale", "rent_lt", "rent_st"] as const;
 type Kind = (typeof KIND)[number];
 type Dong = Record<string, unknown>;
 
 const loi = (c: Context, status: 400 | 404 | 503, code: string, message: string) => c.json({ error: { code, message } }, status);
 const so = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+/** Kiểm tham số ở biên (PB20): số nguyên không âm vừa kiểu integer của Postgres; số thập phân viết thường. Tham số có mặt —
+ *  kể cả chuỗi rỗng — mà không khớp thì 400 có lời, không để Postgres báo lỗi kiểu hay để Number("") lặng lẽ thành 0. */
+const SO_NGUYEN = /^[0-9]{1,9}$/;
+const SO_THAP_PHAN = /^-?[0-9]+(\.[0-9]+)?$/;
 const chuoiNgay = (v: unknown) => (v === null || v === undefined ? null : new Date(String(v)).toISOString());
 
 /** Bảng hạng giá có và đã có dòng chưa (CG9 Hỏi-5). Chưa → thước CG8 (view v_ruler_p2). */
@@ -39,26 +44,64 @@ export async function coBangHang(): Promise<boolean> {
 /** Mã khoá tin ngắn hạn trong SQL — $<p> là khoá bí mật. */
 const KHOA_NGAN_HAN = (cot: string, p: number) => `substr(encode(hmac('S01|' || ${cot}, $${p}::text, 'sha256'), 'hex'), 1, 16)`;
 
-/** Nguồn không bao giờ hiển thị công khai (PB7): điều kiện dựng từ hằng sinh của sổ, không viết tay mã nào. */
-const NGUON_HIEN = `o.source <> ALL(ARRAY[${SOURCE_HIDDEN.map((s) => `'${s}'`).join(", ")}]::text[])`;
+/** Nguồn không bao giờ hiển thị công khai (PB7): điều kiện dựng từ danh sách ĐÃ KIỂM của sổ (PB10), không viết tay mã nào. */
+const dieuKienNguon = (ds: readonly string[]) => `o.source <> ALL(ARRAY[${ds.map((s) => `'${s}'`).join(", ")}]::text[])`;
+
+type LopCot = { cot: ReadonlySet<string>; duAn: boolean };
+
+/**
+ * Tập cột của `sale_offers` trong lược đồ mà `search_path` hiện hành giải ra (to_regclass), và bảng nối tên dự án có không.
+ * Đọc mỗi lượt gọi, không bộ đệm: đổi lược đồ (hay search_path) không giữ tập cũ.
+ */
+export async function docLopCot(): Promise<LopCot> {
+  const { rows } = await pool.query(
+    `SELECT COALESCE((SELECT array_agg(c.column_name::text) FROM information_schema.columns c
+                       WHERE c.table_name = 'sale_offers'
+                         AND c.table_schema = (SELECT n.nspname FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
+                                                WHERE k.oid = to_regclass('sale_offers'))), '{}') AS cot,
+            to_regclass('offer_price_rank') IS NOT NULL AND to_regclass('asset_nodes') IS NOT NULL AS du_an`,
+  );
+  return { cot: new Set<string>(rows[0]?.cot ?? []), duAn: rows[0]?.du_an === true };
+}
+
+/** Cột tuỳ lược đồ của `sale_offers` (API1): trên cloud không có latitude/longitude; năm cột vị trí có thể vắng ở lược đồ
+ *  cũ. Vắng → NULL đúng kiểu để hai nhánh UNION ALL cùng kiểu. Tên cột ghi tại từng chỗ gọi, mỗi chỗ một dòng. */
+const cotTuy = (lc: LopCot, cot: string, kieu: "numeric" | "text" | "int") => (lc.cot.has(cot) ? `o.${cot}` : `NULL::${kieu}`);
 
 /** Hai nhánh của tập ghép, cùng tập cột. `dieuKien*` thêm điều kiện riêng từng bảng (vd tra theo khoá). */
-function tapGhep(kinds: Kind[], pKhoa: number, dieuKienBan = "", dieuKienNgan = ""): string {
+function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, NGUON_HIEN: string, dieuKienBan = "", dieuKienNgan = ""): string {
   const nhanh: string[] = [];
   const banThue = kinds.filter((k) => k !== "rent_st");
   if (banThue.length) {
     nhanh.push(`SELECT o.offer_id AS k, o.kind, o.source, o.property_type, o.price_vnd::numeric AS gia, o.area_m2, o.price_perm2,
-              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id, o.latitude, o.longitude, o.first_seen, o.last_seen,
+              o.bedrooms, o.bathrooms::numeric AS wc, o.area_id,
+              ${cotTuy(lc, "latitude", "numeric")} AS latitude,
+              ${cotTuy(lc, "longitude", "numeric")} AS longitude,
+              o.first_seen, o.last_seen,
               o.confidence, o.n_reposts, NULL::text AS ten, NULL::text AS loai_cho, NULL::int AS so_khach,
-              NULL::int AS dem_toi_thieu, NULL::int AS so_danh_gia, NULL::text AS lid
-         FROM sale_offers o WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${NGUON_HIEN}${dieuKienBan}`);
+              NULL::int AS dem_toi_thieu, NULL::int AS so_danh_gia, NULL::text AS lid,
+              ${cotTuy(lc, "block_raw", "text")} AS toa,
+              ${cotTuy(lc, "floor_raw", "text")} AS tang,
+              ${cotTuy(lc, "street_raw", "text")} AS duong,
+              ${cotTuy(lc, "stories", "int")}::int AS so_tang,
+              ${cotTuy(lc, "frontage_length", "numeric")}::numeric AS mat_tien,
+              ${lc.duAn ? "NULLIF(btrim(hpn.name), '')" : "NULL::text"} AS du_an
+         FROM sale_offers o${
+           // Tên dự án: đúng câu nối CG7 (app/src/lib/offers-public.ts PROJECT_JOIN) — offer_id là khoá chính của bảng hạng.
+           lc.duAn
+             ? ` LEFT JOIN offer_price_rank hp ON hp.offer_id = o.offer_id AND hp.cap = 'du_an'
+                 LEFT JOIN asset_nodes hpn ON hpn.id::text = hp.nut`
+             : ""
+         } WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${NGUON_HIEN}${dieuKienBan}`);
   }
   if (kinds.includes("rent_st")) {
     nhanh.push(`SELECT ${KHOA_NGAN_HAN("l.id", pKhoa)} AS k, 'rent_st'::text AS kind, 'S01'::text AS source, l.property_type,
               l.price_listed::numeric AS gia, NULL::numeric AS area_m2, NULL::numeric AS price_perm2, l.bedrooms,
               l.bathrooms::numeric AS wc, l.area_id, l.latitude, l.longitude, NULL::timestamptz AS first_seen, l.last_seen,
               NULL::text AS confidence, NULL::int AS n_reposts, l.name AS ten, l.room_type AS loai_cho, l.accommodates AS so_khach,
-              l.minimum_nights AS dem_toi_thieu, l.review_count AS so_danh_gia, l.id AS lid
+              l.minimum_nights AS dem_toi_thieu, l.review_count AS so_danh_gia, l.id AS lid,
+              NULL::text AS toa, NULL::text AS tang, NULL::text AS duong, NULL::int AS so_tang, NULL::numeric AS mat_tien,
+              NULL::text AS du_an
          FROM listings l WHERE TRUE${dieuKienNgan}`);
   }
   return nhanh.join("\n UNION ALL \n");
@@ -66,8 +109,8 @@ function tapGhep(kinds: Kind[], pKhoa: number, dieuKienBan = "", dieuKienNgan = 
 
 const COT_KHU = `a.name AS phuong, a.id AS ma_phuong, CASE WHEN a.region_type = 'market' THEN a.id ELSE a.parent_id END AS ma_thi_truong`;
 
-/** Phần tử Listing từ một dòng của tập ghép + số so giá + số lịch (khoá theo đúng tệp hợp đồng). */
-export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong): Record<string, unknown> {
+/** Phần tử Listing từ một dòng của tập ghép + số so giá + số lịch + ảnh kho riêng (khoá theo đúng tệp hợp đồng). */
+export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong, anh?: AnhTin[]): Record<string, unknown> {
   const kind = String(r.kind) as Kind;
   const gia = so(r.gia);
   const dienTich = so(r.area_m2);
@@ -97,8 +140,15 @@ export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong): Record<string, unkn
     mlsAreaMajor: (r.ma_thi_truong as string | null) ?? null,
     latitude: so(r.latitude),
     longitude: so(r.longitude),
+    buildingName: (r.toa as string | null) ?? null,
+    unitFloorLocation: (r.tang as string | null) ?? null,
+    streetName: (r.duong as string | null) ?? null,
+    stories: so(r.so_tang),
+    frontageLength: so(r.mat_tien),
+    subdivisionName: (r.du_an as string | null) ?? null,
     onMarketTimestamp: chuoiNgay(r.first_seen),
-    media: null,
+    // Không ảnh kho riêng → null, không phải [] (phạm vi GS phán 30/11 ghi ở ô cơ hội).
+    media: anh && anh.length ? anh : null,
     lastSeenTimestamp: chuoiNgay(r.last_seen),
     confidence: (r.confidence as string | null) ?? null,
     repostCount: so(r.n_reposts),
@@ -177,12 +227,35 @@ async function soLich(dong: Dong[]): Promise<Map<string, Dong>> {
   return new Map(rows.map((x) => [String(x.listing_id), x]));
 }
 
-async function dungTrang(rows: Dong[]) {
-  const [gt, lich] = await Promise.all([soGiaTot(rows), soLich(rows)]);
-  return rows.map((r) => phanTu(r, gt.get(String(r.k)), r.lid ? lich.get(String(r.lid)) : undefined));
+/** Cặp (nguồn, khoá bản ghi) nối tin với bảng ánh xạ ảnh: ngắn hạn theo `listings.id`, bán/thuê dài hạn theo `offer_id`. */
+function capAnh(r: Dong): [string, string] | null {
+  if (r.kind === "rent_st") return r.lid ? ["S01", String(r.lid)] : null;
+  return typeof r.source === "string" && /^S[0-9]{2}$/.test(r.source) ? [r.source, String(r.k)] : null;
 }
 
-listingsRoute.get("/", async (c) => {
+async function dungTrang(rows: Dong[]) {
+  const cap = rows.map(capAnh);
+  const [gt, lich, anh] = await Promise.all([soGiaTot(rows), soLich(rows), soAnh(cap.filter((c): c is [string, string] => c !== null))]);
+  return rows.map((r, i) => {
+    const c = cap[i];
+    return phanTu(r, gt.get(String(r.k)), r.lid ? lich.get(String(r.lid)) : undefined, c ? anh.get(khoaNoi(c[0], c[1])) : undefined);
+  });
+}
+
+/**
+ * Route /v1/listings dựng từ danh sách nguồn ẩn (PB10). Sổ hỏng (`kiemNguonAn` trả null) → mọi đường của route trả 503
+ * HIDDEN_SOURCES_NOT_CONFIGURED TRƯỚC khi chạm DB: đóng khi không biết phải ẩn gì (fail-closed), không lặng lẽ mở S02, S08.
+ */
+export function taoListingsRoute(dsNguonAn: unknown): Hono {
+  const r = new Hono();
+  const nguon = kiemNguonAn(dsNguonAn);
+  if (!nguon) {
+    r.all("*", (c) => c.json({ error: { ...LOI_NGUON_AN } }, 503));
+    return r;
+  }
+  const NGUON_HIEN = dieuKienNguon(nguon);
+
+r.get("/", async (c) => {
   const secret = listingKeySecret();
   const rawKind = c.req.query("kind");
   if (rawKind !== undefined && !(KIND as readonly string[]).includes(rawKind)) {
@@ -193,15 +266,20 @@ listingsRoute.get("/", async (c) => {
     return loi(c, 400, "BAD_REQUEST", "project phải là mã số nút dự án");
   }
   const rawMin = c.req.query("minBelowMedianPct");
-  if (rawMin !== undefined && !Number.isFinite(Number(rawMin))) return loi(c, 400, "BAD_REQUEST", "minBelowMedianPct phải là số");
+  if (rawMin !== undefined && !SO_THAP_PHAN.test(rawMin)) return loi(c, 400, "BAD_REQUEST", "minBelowMedianPct phải là số");
+  const rawBed = c.req.query("bedroomsTotal");
+  if (rawBed !== undefined && !SO_NGUYEN.test(rawBed)) return loi(c, 400, "BAD_REQUEST", "bedroomsTotal phải là số nguyên không âm");
+  const rawLimit = c.req.query("limit");
+  if (rawLimit !== undefined && !SO_NGUYEN.test(rawLimit)) return loi(c, 400, "BAD_REQUEST", "limit phải là số nguyên không âm");
+  const rawOffset = c.req.query("offset");
+  if (rawOffset !== undefined && !SO_NGUYEN.test(rawOffset)) return loi(c, 400, "BAD_REQUEST", "offset phải là số nguyên không âm");
   // Mã thị trường dài đã đổi sang mã ngắn (migration 064) trả như gọi bằng mã mới.
   const rawMarket = c.req.query("market");
   const rawArea = c.req.query("area");
   const market = rawMarket ? await giaiMaKhuVuc(rawMarket) : undefined;
   const area = rawArea ? await giaiMaKhuVuc(rawArea) : undefined;
-  const rawBed = c.req.query("bedroomsTotal");
-  const limit = Math.min(200, Number(c.req.query("limit") ?? 50) || 50);
-  const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
+  const limit = Math.min(200, Number(rawLimit ?? 50) || 50);
+  const offset = Math.max(0, Number(rawOffset ?? 0) || 0);
 
   const kindsXem = (rawKind ? [rawKind] : [...KIND]) as Kind[];
   const giaTotMode = rawMin !== undefined || rawProject !== undefined;
@@ -251,7 +329,7 @@ listingsRoute.get("/", async (c) => {
     params.push(limit, offset);
     const xep = coBang ? "h.duoi_trung_vi_pct" : "ROUND((1 - t.price_perm2::numeric / s.m) * 100, 1)";
     const { rows } = await pool.query(
-      `WITH t AS (${tapGhep(kinds, 0)})
+      `WITH t AS (${tapGhep(await docLopCot(), kinds, 0, NGUON_HIEN)})
        SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id ${noi}
         WHERE ${[dk, ...loc].join(" AND ")}
         ORDER BY ${xep} DESC, t.k
@@ -263,7 +341,7 @@ listingsRoute.get("/", async (c) => {
 
   params.push(limit, offset);
   const { rows } = await pool.query(
-    `WITH t AS (${tapGhep(kindsXem, 1)})
+    `WITH t AS (${tapGhep(await docLopCot(), kindsXem, 1, NGUON_HIEN)})
      SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id
       ${loc.length ? `WHERE ${loc.join(" AND ")}` : ""}
       ORDER BY t.k
@@ -273,15 +351,20 @@ listingsRoute.get("/", async (c) => {
   return c.json({ data: await dungTrang(rows), meta: { total: rows.length, limit, offset } });
 });
 
-listingsRoute.get("/:listingKey", async (c) => {
+r.get("/:listingKey", async (c) => {
   const secret = listingKeySecret();
   if (!secret) return loi(c, 503, "LISTING_KEY_NOT_CONFIGURED", "listingKey secret is not configured");
   const key = c.req.param("listingKey");
   const { rows } = await pool.query(
-    `WITH t AS (${tapGhep([...KIND], 1, " AND o.offer_id = $2", ` AND ${KHOA_NGAN_HAN("l.id", 1)} = $2`)})
+    `WITH t AS (${tapGhep(await docLopCot(), [...KIND], 1, NGUON_HIEN, " AND o.offer_id = $2", ` AND ${KHOA_NGAN_HAN("l.id", 1)} = $2`)})
      SELECT t.*, ${COT_KHU} FROM t LEFT JOIN areas a ON a.id = t.area_id LIMIT 1`,
     [secret, key],
   );
   if (!rows[0]) return loi(c, 404, "NOT_FOUND", "Listing not found");
   return c.json({ data: (await dungTrang(rows))[0] });
 });
+
+  return r;
+}
+
+export const listingsRoute = taoListingsRoute(SOURCE_HIDDEN);

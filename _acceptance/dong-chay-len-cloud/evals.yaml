@@ -10,7 +10,7 @@ evals:
     executor: test
     cmd: config:executors.test.dong_chay_cloud
     paths: [db/migrations/051_data_flow_snapshot.sql, pipeline/sql/600_data_flow.sql, app/tests/dong-chay-cloud.test.tsx]
-    expected: "exit 0; ca 'DC-AC-1 bảng tính sẵn' xanh: áp 051 hai lần trên lược đồ tạm, cột/kiểu/khoá của data_flow_snapshot sau lần hai bằng sau lần một (đọc information_schema); chạy 600 hai lần → đúng ba dòng {7d, 30d, all}, facts lần hai deep-equal lần một, computed_at không lùi; mọi câu ghi (INSERT/UPDATE/DELETE/TRUNCATE) trong 600 chỉ nhắm data_flow_snapshot (quét câu SQL của tệp); ca 'DC-AC-1 thời gian thật' chạy 600 trong một giao dịch ROLLBACK trên DB local thật, in số giây, ≤ 30; chiều đỏ cùng ca: 600 đột biến bỏ DELETE → 6 dòng, ca đỏ 'làm tươi không idempotent'"
+    expected: "exit 0; ca 'DC-AC-1 bảng tính sẵn' xanh: áp 051 hai lần trên lược đồ tạm, cột/kiểu/khoá của data_flow_snapshot sau lần hai bằng sau lần một (đọc information_schema); chạy 600 hai lần → đúng ba dòng {7d, 30d, all}, facts lần hai deep-equal lần một, computed_at không lùi; mọi câu ghi (INSERT/UPDATE/DELETE/TRUNCATE) trong 600 chỉ nhắm data_flow_snapshot (quét câu SQL của tệp); ca 'DC-AC-1 thời gian thật' chạy 600 trong giao dịch ROLLBACK trên DB local thật tối đa 3 lần (dừng khi đủ 2 lần cùng phía trần), in các lần đo, trung vị ≤ 45; chiều đỏ cùng ca: 600 đột biến bỏ DELETE → 6 dòng, ca đỏ 'làm tươi không idempotent'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2

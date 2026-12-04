@@ -1,0 +1,339 @@
+{
+  "bang": [
+    {
+      "bang": "area_breakdowns",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "area_sources",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "areas",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "asset_nodes",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "dq_check_results",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "listing_stats",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "listings",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "market_asset_stats",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "market_metrics",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "nights",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "offer_price_rank",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": false,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "properties",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "property_offers",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_future_daily",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_listings",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_market_metrics",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_markets",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_scores",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_sub_monthly",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "ref_calib_submarket_metrics",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "sale_offers",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "sellers",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": true,
+      "rls_ep": false,
+      "schema": "public"
+    },
+    {
+      "bang": "rows",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": false,
+      "rls_ep": false,
+      "schema": "sync_stage"
+    },
+    {
+      "bang": "swaps",
+      "chu": "postgres",
+      "loai": "r",
+      "rls": false,
+      "rls_ep": false,
+      "schema": "sync_stage"
+    }
+  ],
+  "fill": [
+    "area_breakdowns",
+    "area_sources",
+    "areas",
+    "asset_nodes",
+    "dq_check_results",
+    "listing_stats",
+    "listings",
+    "market_asset_stats",
+    "market_metrics",
+    "nights",
+    "offer_price_rank",
+    "properties",
+    "property_offers",
+    "ref_calib_future_daily",
+    "ref_calib_listings",
+    "ref_calib_market_metrics",
+    "ref_calib_markets",
+    "ref_calib_scores",
+    "ref_calib_sub_monthly",
+    "ref_calib_submarket_metrics",
+    "sale_offers",
+    "sellers"
+  ],
+  "fk_vao": [
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "areas_parent_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.areas"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "asset_nodes_parent_id_fkey",
+      "toi": "public.asset_nodes",
+      "tu": "public.asset_nodes"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "listing_stats_listing_id_fkey",
+      "toi": "public.listings",
+      "tu": "public.listing_stats"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "listings_area_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.listings"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "market_asset_stats_area_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.market_asset_stats"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "market_metrics_area_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.market_metrics"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "nights_listing_id_fkey",
+      "toi": "public.listings",
+      "tu": "public.nights"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "properties_project_node_fkey",
+      "toi": "public.asset_nodes",
+      "tu": "public.properties"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "property_offers_property_id_fkey",
+      "toi": "public.properties",
+      "tu": "public.property_offers"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "S02_market_metrics_S02_id_fkey",
+      "toi": "public.ref_calib_markets",
+      "tu": "public.ref_calib_market_metrics"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "S02_scores_S02_id_fkey",
+      "toi": "public.ref_calib_markets",
+      "tu": "public.ref_calib_scores"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "a",
+      "ten": "sale_offers_area_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.sale_offers"
+    },
+    {
+      "da_kiem": true,
+      "hoan": false,
+      "khi_xoa": "c",
+      "ten": "saved_markets_area_id_fkey",
+      "toi": "public.areas",
+      "tu": "public.saved_markets"
+    }
+  ],
+  "policy": [],
+  "trigger": [],
+  "vai": [
+    {
+      "bypassrls": true,
+      "co_ht47_thu": false,
+      "co_sync_swap": false,
+      "phien_ban": "17.11",
+      "super": false,
+      "tao_role": true,
+      "toi": "postgres"
+    }
+  ]
+}

@@ -49,7 +49,15 @@ const GIA_TY_NHOM_NGHIN = /^\d{1,2}[.,]\d{3}$/;
 // "3 tỷ 2 ô tô tránh" — Ngoài-1, Ngoài-4 nâng phạm vi ở Cổng Bằng chứng 30/10).
 const GIA_TY_LE = /(?<![\p{L}\d.,])(\d{1,3})\s*t(?:ỷ|y)\s*(\d{1,3})(?![\d.,])(?!\s*(?:pn|phòng|wc|tr|triệu|m\b|m2|m²|%|n\b|ng|tầng|lầu|trệt|ô\s*tô|oto|căn|mặt))/giu;
 // "5tr5", "8tr5" (không dấu cách giữa tr và phần lẻ).
+// PL43 D: «1t920», «2t45 btp».
+const GIA_T_LE = /(?<![\p{L}\d.,])(\d{1,2})t(\d{2,3})(?![\p{L}\d.,])/giu;
+const SAU_BAN_T_LE = /^\s*\(?\s*(?:btp|bao\s*phí|bao\s*thuế|net|nét|thu\s*về)(?![\p{L}])/iu;
 const GIA_TR_LE = /(?<![\p{L}\d.,])(\d{1,3})tr(\d{1,2})(?![\d.,])(?!\s*(?:pn|wc|m\b|m2|m²))/giu;
+// PL44 (s03-loc-gia-thue-sai). P1: «6tr5,», «5tr3.» — dấu câu ngay sau phần lẻ không chặn; chỉ chặn khi sau dấu là chữ số
+// («2tr5.000»). P2: «1tỷ480 Nội thất», «2ty620 nét» — chữ «n» đầu một từ không phải «N n(gủ)»; chỉ «n» đứng riêng mới chặn.
+// Bản cũ giữ nguyên ở trên (luật PL43 làm gốc khi cờ tắt; test cũ đột biến đúng chuỗi của chúng).
+const GIA_TR_LE_PL44 = /(?<![\p{L}\d.,])(\d{1,3})tr(\d{1,2})(?!\d|[.,]\d)(?!\s*(?:pn|wc|m\b|m2|m²))/giu;
+const GIA_TY_LE_PL44 = /(?<![\p{L}\d.,])(\d{1,3})\s*t(?:ỷ|y)\s*(\d{1,3})(?![\d.,])(?!\s*(?:pn|phòng|wc|tr|triệu|m\b|m2|m²|%|n(?![\p{L}])|ng|tầng|lầu|trệt|ô\s*tô|oto|căn|mặt))/giu;
 // Số dính chữ cái («S702 triệu») không phải giá; cờ g để bỏ qua số ngữ cảnh rồi xét số kế (khopGia).
 const GIA_TY = /(?<![\p{L}\d])(?<!\d[.,])(\d+(?:[.,]\d+)*)\s*t(?:ỷ|y|\b)(?![a-zA-Zà-ỹÀ-Ỹ])/giu;
 const GIA_TRIEU_SO = /(?<![\p{L}\d])(?<!\d[.,])(\d[\d.,]*)\s*(?:tr|triệu)(?!\/m)(?:\s*\/\s*th(?:áng)?)?/giu;
@@ -345,6 +353,52 @@ function tangTuMa(m) {
 const DONG_CAN = /^[ \t]*(?:[-–•*+✅🔸🔹▪️]|\d{1,2}[.)])[ \t]*.*?(?<![\p{L}\d])(?:\d\s*(?:pn|n\+?|ng)|studio|stu|căn\s*hộ|duplex|penthouse)(?![\p{L}])/gimu;
 const laRoHang = (so) => (so.match(DONG_CAN) ?? []).length >= 2;
 
+// GT8 (ro-quang-cao-ngoai-so-tin): nhãn bài S03 TRƯỚC khi gom. Luật xác định (luật 7); ba model audit 10/11 chỉ là thước (AC-2).
+// Cụm giá: số + tỷ/triệu, chuẩn hoá về tỷ; «3 tỷ 250» đọc là 3,25 tỷ. Đếm cụm KHÁC nhau.
+const KHUON_GIA_BAI = /(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|ty|triệu|trieu|tr)(?![\p{L}])(?:\s*(\d{1,3})(?!\d)(?!\s*(?:m|tr|triệu|pn|n\b)))?/giu;
+function demCumGia(so) {
+  const s = new Set();
+  for (const m of so.matchAll(KHUON_GIA_BAI)) {
+    let v = Number(m[1].replace(",", "."));
+    if (!Number.isFinite(v) || v <= 0) continue;
+    if (/^t(ỷ|ỉ|y)$/iu.test(m[2])) { if (m[3]) v += Number(m[3]) / 10 ** m[3].length; }
+    else v /= 1000;
+    s.add(v.toFixed(3));
+  }
+  return s.size;
+}
+// Tín hiệu bảng giá quảng cáo (giá khoảng/sàn, quỹ căn chủ đầu tư, chính sách); cần từ hai tín hiệu khác nhau.
+const TIN_HIEU_QC = /(chỉ\s*từ|giá\s*từ|chỉ\s*tt|từ\s*\d+(?:[.,]\d+)?\s*(?:tỷ|tỉ)|quỹ\s*căn|chiết\s*khấu|chính\s*sách|booking|cđt|chủ\s*đầu\s*tư|bảng\s*giá)/giu;
+// Một căn nhiều giá: giá cũ → mới, giá/m² cạnh tổng giá, cọc, trả trước.
+const MOT_CAN_NHIEU_GIA = /(giảm|hạ|còn|chốt|thương\s*lượng|cọc|cắt\s*lỗ|về\s*giá|đã\s*vào)|\/\s*m2|\/\s*m²|tr\s*\/\s*m/iu;
+// Bài rao mở đầu bằng «cho thuê / bán / chuyển nhượng»: chữ «khách …» trong thân là lời dặn, không phải bài tìm.
+const MO_DAU_RAO = /^[^\p{L}\d]*(?:cho\s*thuê|cần\s*bán|bán|chuyển\s*nhượng)(?![\p{L}])/iu;
+const LUAT_NHAN_BAI = {
+  "quang-cao": (so) => new Set([...so.matchAll(TIN_HIEU_QC)].map((m) => m[1].replace(/\s+/gu, " "))).size >= 2 && demCumGia(so) >= 2,
+  ro: (so) => {
+    if (laRoHang(so)) return true;
+    const n = demCumGia(so);
+    return n >= 3 && !(n <= 5 && MOT_CAN_NHIEU_GIA.test(so));
+  },
+  tim: (so, chu) => laYeuCau(chu, LUAT_PL44) && !MO_DAU_RAO.test(so.trimStart()),
+};
+
+/**
+ * Nhãn bài S03 trước khi gom (GT8): `tim` (bên mua, kể cả có chữ «bán/thuê») · `ro` (rổ hàng nhiều căn) · `quang-cao` (bảng giá theo
+ * khoảng) · null (rao một căn hay chưa biết). Thứ tự quảng cáo → rổ → tìm. Nhận chữ đọc (`chuDocS03`, NFKC).
+ * `_thuTu`, `_boLuat` chỉ để test đột biến (AC-1).
+ * @param {string} chu
+ * @returns {"tim"|"ro"|"quang-cao"|null}
+ */
+export function nhanBaiS03(chu, { _thuTu = ["quang-cao", "ro", "tim"], _boLuat = [] } = {}) {
+  const so = gatSo(chu ?? "").toLowerCase();
+  for (const nhan of _thuTu) {
+    if (_boLuat.includes(nhan)) continue;
+    if (LUAT_NHAN_BAI[nhan](so, chu ?? "")) return nhan;
+  }
+  return null;
+}
+
 /** Số tầng hợp lệ (1–999, không đệm) hay null. */
 const soTang = (s) => (s && /^\d+$/.test(s) && Number(s) >= 1 && Number(s) <= 999 ? String(Number(s)) : null);
 
@@ -392,7 +446,9 @@ export function docToaTruc(text) {
 }
 
 // ---- Bước 2: parse ----
-export function parsePost(text, { giaKhongDonVi = true } = {}) {
+// PL43: mặc định là luật CŨ — khoanh luật mới về đúng transform S03 (runTransformZalo và thước truyền LUAT_PL43 tường minh);
+// transform-fb (S05), đường đọc ảnh, yeu-cau.mjs gọi không truyền luật nên giữ hành vi trước PL43.
+export function parsePost(text, { giaKhongDonVi = true, luat = LUAT_TRUOC_PL43 } = {}) {
   const out = { kind: null, priceVnd: null, pricePerm2Vnd: null, areaM2: null, bedrooms: null, phuong: null, phone: null, phones: null };
 
   // Số đọc trên chữ đã gạt URL và SĐT (N1); SĐT người đăng đọc từ chữ gốc ở dưới.
@@ -413,7 +469,7 @@ export function parsePost(text, { giaKhongDonVi = true } = {}) {
   if (!out.pricePerm2Vnd && dongM2) out.pricePerm2Vnd = parseInt(dongM2[1].replace(/\./g, ""), 10);
 
   // "2ty450", "3ty2", "2 tỷ 450": phần sau chữ tỷ là phần lẻ (2,45 tỷ) — xét trước dạng tỷ thường, vì "3ty2" khớp cả hai.
-  const tyLe = khopGia(GIA_TY_LE, so);
+  const tyLe = khopGia(luat.giaTyLe ? GIA_TY_LE_PL44 : GIA_TY_LE, so);
   // (?!..) chặn 't' của chữ thường tiếng Việt ("62m2, tổng …") — \b của JS
   // chỉ theo ASCII nên 'tổ' vẫn tạo boundary giả (bench C2 bắt được).
   const ty = khopGia(GIA_TY, so);
@@ -421,12 +477,21 @@ export function parsePost(text, { giaKhongDonVi = true } = {}) {
   if (che != null) out.priceVnd = che;
   else if (tyLe) out.priceVnd = Math.round(parseFloat(`${tyLe[1]}.${tyLe[2]}`) * 1e9);
   else if (ty) out.priceVnd = Math.round(soTy(ty[1]) * 1e9);
+  // D (PL43): «1t920» → 1,92 tỷ. Phần lẻ ba chữ số; hai chữ số chỉ khi ngay sau là «btp/bao phí/net/thu về» («5t5» có thể là
+  // 5,5 triệu của tin thuê). Phần lẻ một chữ số («1t9 tầng») không đọc.
+  if (out.priceVnd == null && luat.giaTLe) {
+    const tLe = khopGia(GIA_T_LE, so);
+    if (tLe && (tLe[2].length === 3 || SAU_BAN_T_LE.test(so.slice(tLe.index + tLe[0].length)))) {
+      out.priceVnd = Math.round(parseFloat(`${tLe[1]}.${tLe[2]}`) * 1e9);
+    }
+  }
 
   if (!out.priceVnd && !out.pricePerm2Vnd) {
     // "5tr5", "8tr5": phần sau chữ tr là phần lẻ (5,5 triệu).
     const trLe = khopGia(GIA_TR_LE, so);
+    const trLeDoc = luat.giaTrLe ? khopGia(GIA_TR_LE_PL44, so) : trLe; // dòng trên giữ nguyên văn: cam-mau-s03.test đột biến nó
     const trieu = khopGia(GIA_TRIEU_SO, so);
-    if (trLe) out.priceVnd = Math.round(parseFloat(`${trLe[1]}.${trLe[2]}`) * 1e6);
+    if (trLeDoc) out.priceVnd = Math.round(parseFloat(`${trLeDoc[1]}.${trLeDoc[2]}`) * 1e6);
     else if (trieu) out.priceVnd = Math.round(parseVnNumber(trieu[1]) * 1e6);
   }
 
@@ -479,7 +544,8 @@ export function parsePost(text, { giaKhongDonVi = true } = {}) {
 // (giá + dấu hiệu BĐS) → đơn vị giá thuê → tín hiệu bán → mục đích nhóm. Model thay luật này qua KC1/PL5 khi tập nhãn
 // vàng xác nhận; luật ở lại làm dự phòng.
 
-/** Nguồn suy loại, theo thứ tự đếm của dòng log. */
+/** Nguồn suy loại, theo thứ tự đếm của dòng log. Nguồn «gia-tu-1-ty» (PL43 phần C) không nằm trong danh sách cố định này
+ *  (SLT-AC-8 ghim đúng bảy khoá): `demNguonLoai` vẫn đếm nó thành khoá thêm khi có bài đi qua. */
 export const NGUON_LOAI = Object.freeze(["chu-bai", "tin-hieu-chu", "don-vi-gia", "the-nhom", "boi-canh-nhom", "yeu-cau", "bo"]);
 
 // Yêu cầu (listing_intent = inquiry, CONTEXT.md): bên mua — «cần mua/thuê/tìm», «tìm mua/thuê/căn/nhà», «khách … xem/tìm/cần»
@@ -507,11 +573,64 @@ const YEU_CAU_PL42 = [
   // «em/mình/e (đang) (cần) tìm», trừ «… tìm (gấp/được) khách/người (thuê)» của môi giới.
   String.raw`${KHONG_DINH_CHU}(?:em|mình|e)\s+(?:đang\s+)?(?:cần\s+)?tìm(?![\p{L}])(?!\s+(?:gấp\s+|được\s+)?(?:kh[aá]ch|người))`,
 ];
-const YEU_CAU = new RegExp(`(?:${[YEU_CAU_GOC, ...YEU_CAU_PL42].join("|")})`, "iu");
+/** Luật Yêu cầu trước PL43 — chỉ để test và thước tiêm luật cũ (`luat.pl43 = LUAT_TRUOC_PL43`). */
+const YEU_CAU_TRUOC_PL43 = new RegExp(`(?:${[YEU_CAU_GOC, ...YEU_CAU_PL42].join("|")})`, "iu");
+
+// ---- PL43 (s03-thu-lai-tin-roi-oan): bài có chữ mà regex bỏ sót. Bảng phủ ca và số đo từng phần:
+// docs/superpowers/specs/2026-11-28-s03-thu-lai-tin-roi-oan-design.md. Sáu phần bật riêng để test và thước tiêm luật cũ.
+// Luật bất biến của hàng: dạng chữ nào mới nhận làm dấu hiệu BĐS (A) thì câu tìm viết bằng dạng ấy vẫn là Yêu cầu (F).
+export const LUAT_PL43 = Object.freeze({ dauHieu: true, dienTich: true, tuMotTy: true, giaTLe: true, yeuCauCap: true, khauHieu: true });
+export const LUAT_TRUOC_PL43 = Object.freeze({ dauHieu: false, dienTich: false, tuMotTy: false, giaTLe: false, yeuCauCap: false, khauHieu: false });
+// PL44 (s03-loc-gia-thue-sai): luật S03 hiện hành = PL43 + bốn phần, bật riêng (cờ vắng = tắt, nên LUAT_PL43 là luật PL43 làm gốc).
+// Bảng phủ ca: docs/superpowers/specs/2026-11-28-s03-loc-gia-thue-sai-design.md.
+export const LUAT_PL44 = Object.freeze({ ...LUAT_PL43, giaTrLe: true, giaTyLe: true, thueTren100: true, khachNuNam: true });
+
+// F: «ngủ» trong dạng số phòng, «kiếm» như «tìm», «cần stu», «ai/ac có stu|N pn».
+const PN_YC_PL43 = String.raw`\d+\s*(?:pn|phòng\s*ngủ|ngủ|wc|n\s*\+?\s*\d?(?![a-zà-ỹđ]))`;
+const TIM_PL43 = String.raw`${KHONG_DINH_CHU}(?:t[iì]m|kiếm)`;
+const YEU_CAU_CAP = [
+  String.raw`${TIM_PL43}\s+(?:gấp\s+)?(?:thu[eê]\s+)?${PN_YC_PL43}`,
+  String.raw`${TIM_PL43}\s+(?:gấp\s+)?stu(?:dio)?s?(?![\p{L}])`,
+  String.raw`cần\s+(?:gấp\s+)?(?:stu(?:dio)?s?(?![\p{L}])|${PN_YC_PL43})`,
+  String.raw`${KHONG_DINH_CHU}(?:ai|ac|ace)\s+(?:nào\s+)?có\s+(?:căn\s+)?(?:stu(?:dio)?s?(?![\p{L}])|${PN_YC_PL43})`,
+  // S4 r1 (mẫu AC-6: 3/20 tin ngẫu nhiên là câu tìm lọt): cụm xin hàng của người tìm. Đo trên DB máy thu 28/11, mọi bài bị
+  // kéo về Yêu cầu: 0 nhãn offer (hai «offer» của «em cần gấp» là chính câu tìm, model gán sai).
+  String.raw`${KHONG_DINH_CHU}(?:ace|ac|ai|anh\s*chị|a\s*c)\s+(?:nào\s+)?có\s+(?:hàng|căn)\s+(?:thì\s+)?(?:gửi|gởi|nhắn|ib|inbox)(?:\s+(?:gấp|cho))?\s+(?:em|e)(?![\p{L}])`,
+  String.raw`${KHONG_DINH_CHU}(?:ace|ac)\s+có\s+hàng\s+(?:ib|inbox|gửi|gởi)\s+gấp`,
+  String.raw`${KHONG_DINH_CHU}cần\s+nguồn(?![\p{L}])`,
+  String.raw`${KHONG_DINH_CHU}có\s+gửi\s+căn(?![\p{L}])`,
+  String.raw`${KHONG_DINH_CHU}ai\s+nắm\s+(?:chủ|căn)`,
+  String.raw`${TIM_PL43}\s+\d+(?:\s*-\s*\d+)?\s*m(?![\p{L}\d²2])`,
+  String.raw`${KHONG_DINH_CHU}(?:em|e|mình)\s+cần\s+gấp(?![\p{L}])`,
+  // S4 r3 (vòng 4, Mạnh «Cho chấm thêm»): động từ tìm + (tối đa một chữ chen, như mã toà «BE5») + mọi dạng A nhận thêm, kể cả
+  // diện tích trần — «Tìm BE5 Stu…», «Cần 55m…», «Ai có BE5 Stu…». Chữ chen không được là «bán/cho/chuyển/sang/pass/nhượng/khách/
+  // người» (môi giới tìm khách). Đo DB máy thu 28/11: kéo 4 bài, 0 nhãn offer.
+  String.raw`${KHONG_DINH_CHU}(?:t[iì]m|kiếm|cần|(?:ai|ac|ace)\s+(?:nào\s+)?có)\s+(?:gấp\s+|thu[eê]\s+|mua\s+|căn\s+)?(?:(?!(?:bán|cho|chuyển|sang|pass|nhượng|kh[aá]ch|kh|người)(?![\p{L}]))[\p{L}\p{N}]{1,6}\s+)?(?:stu(?:dio)?s?(?![\p{L}])|${PN_YC_PL43}|\d+(?:[.,]\d+)?\s*m(?![\p{L}\d²2]))`,
+  // S4 r2: «khách kiếm/kiêm stu», «Khách em tài chính … muốn mua 1 ngủ» (đo 28/11: 0 nhãn offer).
+  String.raw`${KHONG_DINH_CHU}kh[aá]ch\s+(?:kiếm|kiêm)(?![\p{L}])`,
+  String.raw`${KHONG_DINH_CHU}kh[aá]ch\s+(?:e|em|mình)(?![\p{L}])[^.!?\n]{0,40}?(?:muốn|cần)\s+(?:mua|thuê)(?![\p{L}])`,
+];
+// G: khẩu hiệu môi giới «Tìm nhà không khó – có em lo», «Tìm căn khó có em lo» không phải câu tìm (đo 20 offer · 0 inquiry).
+const YEU_CAU_GOC_PL43 = YEU_CAU_GOC.replace(String.raw`tìm\s+(?:mua|thuê|căn|nhà|phòng)`, String.raw`tìm\s+(?:mua|thuê|căn|nhà|phòng)(?!\s*(?:không\s*khó|khó))`);
+// P4 (PL44): «khách 1 nữ ở 1pn+ …», «KH 1 nữ 1/12 in Stu» là câu tìm. Đứng sau «nhận/ưu tiên/cho/đón/chỉ» thì là điều kiện của
+// tin rao («Sẵn stu … nhận khách 1 nữ đi làm») — không khớp. Đo DB máy thu 28/11: 18 bài, 0 nhãn offer.
+const YEU_CAU_KHACH = String.raw`(?<![\p{L}])(?<!(?:nhận|ưu\s*tiên|cho|đón|chỉ)\s+)(?:kh|khách)\s+\d+\s+(?:nữ|nam)(?![\p{L}])`;
+const dungYeuCau = (cap, khauHieu, khach = false) =>
+  new RegExp(`(?:${[khauHieu ? YEU_CAU_GOC_PL43 : YEU_CAU_GOC, ...YEU_CAU_PL42, ...(cap ? YEU_CAU_CAP : []), ...(khach ? [YEU_CAU_KHACH] : [])].join("|")})`, "iu");
+const YEU_CAU_THEO = new Map([true, false].flatMap((c) => [true, false].flatMap((k) => [true, false].map((h) => [`${c}|${k}|${h}`, dungYeuCau(c, k, h)]))));
+/** Biểu thức Yêu cầu theo luật PL43/PL44 đang bật. */
+const yeuCauCua = (p43) => YEU_CAU_THEO.get(`${!!p43.yeuCauCap}|${!!p43.khauHieu}|${!!p43.khachNuNam}`);
+const YEU_CAU = yeuCauCua(LUAT_PL44);
 const YEU_CAU_MAC_DINH = YEU_CAU;
 // Viết tắt «<số>n» (2n, 2n1wc) kết bằng lookahead chữ có dấu, không \b — \b của JS chỉ hiểu ASCII nên «1 năm», «3 nữ»
 // từng khớp (s03-cho-vay-khong-phai-bds).
-const DAU_HIEU_BDS = /(?:\d+\s*(?:pn|phòng\s*ngủ|wc|vs)\b|\d+\s*n\s*\+?\s*\d?(?![a-zà-ỹđ])|\d+(?:[.,]\d+)?\s*m[²2]|\bstudio\b|căn\s*hộ|chung\s*cư|\bccmn\b|shophouse|biệt\s*thự|liền\s*kề|nhà\s*phố|\bduplex\b|penthouse)/iu;
+const NHANH_N = String.raw`\d+\s*n\s*\+?\s*\d?(?![a-zà-ỹđ])`; // dùng chung cho hai biểu thức dưới (đột biến CV-AC cắn cả hai)
+const LOAI_CAN = String.raw`\d+(?:[.,]\d+)?\s*m[²2]|căn\s*hộ|chung\s*cư|\bccmn\b|shophouse|biệt\s*thự|liền\s*kề|nhà\s*phố|\bduplex\b|penthouse`;
+const DAU_HIEU_BDS = new RegExp(String.raw`(?:\d+\s*(?:pn|phòng\s*ngủ|wc|vs)\b|${NHANH_N}|\bstudio\b|${LOAI_CAN})`, "iu");
+// A (PL43): cùng luật nhưng kết bằng lookahead chữ có dấu thay \b — «2PN2w», «2pn2wc», «2 phòng ngủ +» từng trượt; thêm «N ngủ»
+// và «stu/studio» đứng riêng («Stuff», «studious» không khớp).
+const DAU_HIEU_BDS_PL43 = new RegExp(String.raw`(?:\d+\s*(?:pn|phòng\s*ngủ|ngủ|wc|vs)(?![a-zà-ỹđ])|${NHANH_N}|(?<![\p{L}])stu(?:dio)?s?(?![\p{L}])|${LOAI_CAN})`, "iu");
+const dauHieuCua = (p43) => (p43.dauHieu ? DAU_HIEU_BDS_PL43 : DAU_HIEU_BDS);
 // Tín hiệu bán: giá đơn vị tỷ, «thu về», «cắt lỗ», «hạ giá», «giá tốt», «chuyển nhượng», «bao thuế phí»/«BTP», «sổ hồng/đỏ».
 // KHÔNG «CN» trần — trong bài S03 «CN» hay là «chủ nhật» («xem nhà T7-CN»).
 const CO_TY = /\d(?:[\d.,]*\d)?\s*t(?:ỷ|y)(?![a-zà-ỹ])/iu;
@@ -527,13 +646,13 @@ const NHOM_TI_LE = 0.85;
 const GIA_BAN_SAN = 3e8;
 
 /** Bài là Yêu cầu (bên mua). */
-export function laYeuCau(text) {
-  return YEU_CAU.test(gatSo(text ?? ""));
+export function laYeuCau(text, luat = LUAT_TRUOC_PL43) {
+  return yeuCauCua(luat).test(gatSo(text ?? ""));
 }
 
 /** Bài có dấu hiệu BĐS (số phòng, diện tích, loại căn). */
-export function coDauHieuBds(text) {
-  return DAU_HIEU_BDS.test(gatSo(text ?? ""));
+export function coDauHieuBds(text, luat = LUAT_TRUOC_PL43) {
+  return dauHieuCua(luat).test(gatSo(text ?? ""));
 }
 
 /** Mục đích nhóm theo tên: chỉ bán («chuyển nhượng», «giỏ hàng»…) hay chỉ thuê («cho thuê»); lẫn hoặc không rõ → null. */
@@ -590,11 +709,13 @@ export function suyLoai(pr, text, mucDich, mucDichThe = null, luat = {}) {
   if (pr.kind) return { kind: pr.kind, nguon: "chu-bai" };
   const so = gatSo(text ?? "");
   // Tên trùng hằng mô-đun có chủ ý: dòng xét Yêu cầu ngay dưới là chỗ đột biến nguyên văn của transform-zalo-loai-tin.test.mjs.
-  const YEU_CAU = luat.yeuCau ?? YEU_CAU_MAC_DINH;
+  const p43 = luat.pl43 ?? LUAT_PL44;
+  const YEU_CAU = luat.yeuCau ?? (luat.pl43 ? yeuCauCua(p43) : YEU_CAU_MAC_DINH);
   if (YEU_CAU.test(so)) return { kind: null, nguon: "yeu-cau" };
   const giaKhongDonVi = pr.priceVnd == null && pr.pricePerm2Vnd == null ? so.match(GIA_NHAN_TRIEU) : null;
   const coGia = pr.priceVnd != null || pr.pricePerm2Vnd != null || giaKhongDonVi != null;
-  if (!coGia || !DAU_HIEU_BDS.test(so)) return { kind: null, nguon: "bo" };
+  // B (PL43): diện tích đã đọc (15–500 m², không sau chữ bề ngang) đi cùng giá cũng là dấu hiệu BĐS.
+  if (!coGia || !(dauHieuCua(p43).test(so) || (p43.dienTich && pr.areaM2 != null))) return { kind: null, nguon: "bo" };
   const coTy = CO_TY.test(so);
   const giaThue = pr.priceVnd != null && pr.priceVnd < 1e9 && pr.pricePerm2Vnd == null && !coTy && GIA_TRIEU.test(so);
   // Giá theo m² hay giá từ 1 tỷ không bao giờ là thuê (AC-2), dù chữ có «/tháng» hay «pass».
@@ -627,6 +748,12 @@ export function suyLoai(pr, text, mucDich, mucDichThe = null, luat = {}) {
     if (mucDich === KIND.rent_lt && !giaCoTheThue) return { kind: null, nguon: "bo" };
     return { kind: mucDich, nguon: "boi-canh-nhom" };
   }
+  // C (PL43, Mạnh «Theo khuyến nghị cả ba» 27/11): nhóm đăng cả bán lẫn thuê, không chữ «bán», không tín hiệu bán, mà giá đã
+  // đọc từ 1 tỷ (không phải giá/m²) — giá từ 1 tỷ không bao giờ là thuê, nên bài ấy là bán. Nhánh cuối, nguồn riêng để đếm; thẻ
+  // nhóm THUÊ đã duyệt thì không áp.
+  if (p43.tuMotTy && pr.priceVnd != null && pr.priceVnd >= 1e9 && pr.pricePerm2Vnd == null && mucDichThe !== KIND.rent_lt) {
+    return { kind: KIND.sale, nguon: "gia-tu-1-ty" };
+  }
   return { kind: null, nguon: "bo" };
 }
 
@@ -643,13 +770,14 @@ export function demNguonLoai(nguon) {
  * @param {{ post_id: string, text: string, conversation_id?: string|null, group_name?: string|null }[]} posts
  * @returns {Map<string, "chu-bai"|"moi-nhan"|"van-bo">}
  */
-export function tangLoai(posts, { parse = parsePost, khoaNhom = khoaNhomThat } = {}) {
-  const docBai = posts.map((p) => ({ p: veKhoaNhom(p, khoaNhom), pr: parse(p.text) }));
+export function tangLoai(posts, { parse = (t) => parsePost(t, { luat: LUAT_PL44 }), khoaNhom = khoaNhomThat, chuDoc = chuDocS03 } = {}) {
+  // PL46: cùng chữ đọc NFKC với runTransformZalo — bài chữ kiểu mà transform tự đọc ra loại là «chu-bai», không phải «moi-nhan».
+  const docBai = posts.map((p) => { const chu = chuDoc(p.text); return { p: veKhoaNhom(p, khoaNhom), chu, pr: parse(chu) }; });
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
   const out = new Map();
-  for (const { p, pr } of docBai) {
+  for (const { p, pr, chu } of docBai) {
     if (pr.kind) { out.set(p.post_id, "chu-bai"); continue; }
-    out.set(p.post_id, suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
+    out.set(p.post_id, suyLoai(pr, chu, mucDich.get(p.conversation_id ?? "")).kind ? "moi-nhan" : "van-bo");
   }
   return out;
 }
@@ -836,8 +964,18 @@ const GIA_BAN_TRAN = 100e9;
 // hiện tại của bài bán («đang cho thuê 7tr/tháng. Giá bán: 2,7 tỷ»).
 const THEO_THANG = /(?:\d\s*(?:tỷ|tỉ|ty)\s*\d{0,3}|\d{1,3}(?:\.\d{3}){3,}\s*(?:đồng|đ|vnđ|vnd)?|\d{4,}\s*(?:triệu|tr))\s*(?:\/\s*(?:th(?:áng)?|năm|(?:một|1)\s*(?:tháng|năm))|(?:một|mỗi|1)\s*(?:tháng|năm))(?![\p{L}])/iu;
 
-/** Bài thuê giá từ 1 tỷ không ghi đơn vị tháng là bài bán có chữ «cho thuê» («đang cho thuê», AC-5): đổi loại thay vì vứt. */
-export function chinhLoaiThueTy(pr, text) {
+// P3 (PL44): tin thuê giá trên 100 triệu, dưới 1 tỷ mà không có «N tr/triệu» đi liền đơn vị tháng là tin BÁN đọc nhầm («cắt 700tr
+// thanh toán tiến độ», «thu 150 tr», «chủ làm nội thất 400 triệu») — không thành tin (Mạnh duyệt bỏ thẳng, Cổng Phạm vi 28/11).
+// Đơn vị tháng nhận cả «/thang», «/th», «/thg», «1 tháng», «mỗi tháng», và giá viết bằng đồng («150.000.000đ/tháng» — S4 vòng 1
+// Ngoài, GS phán sửa trong hàng): tin thuê biệt thự, shophouse thật giữ nguyên.
+const GIA_THUE_TREN = 1e8;
+const THUE_THANG = /(?:\d(?:[.,]\d+)?\s*(?:tr|triệu)|\d{1,3}(?:[.,]\d{3}){2,}\s*(?:đồng|đ|vnđ|vnd)?)\s*(?:\/\s*(?:(?:một|mỗi|1)\s*)?th(?:áng|ang|g)?|(?:(?:một|mỗi|1)\s*)?th(?:áng|ang|g))(?![\p{L}])/iu;
+
+/** Bài thuê giá từ 1 tỷ không ghi đơn vị tháng là bài bán có chữ «cho thuê» («đang cho thuê», AC-5): đổi loại thay vì vứt.
+ *  PL44 P3: bài thuê 100 triệu–1 tỷ không đơn vị tháng mang `pr.giaPhiLy` để lyDoGiaPhiLy gạt. */
+export function chinhLoaiThueTy(pr, text, luat = LUAT_PL44) {
+  if (luat.thueTren100 && pr.kind === KIND.rent_lt && pr.priceVnd > GIA_THUE_TREN && pr.priceVnd < GIA_THUE_TRAN
+    && !THUE_THANG.test(gatSo(text))) pr.giaPhiLy = "thue-tren-100-trieu";
   if (pr.kind !== KIND.rent_lt || pr.priceVnd == null || pr.priceVnd < GIA_THUE_TRAN) return;
   if (!THEO_THANG.test(gatSo(text))) pr.kind = KIND.sale;
 }
@@ -845,6 +983,7 @@ export function chinhLoaiThueTy(pr, text) {
 /** Lý do một bài đã đọc có giá phi lý, hoặc null. */
 export function lyDoGiaPhiLy(pr) {
   if (pr.priceVnd == null) return null;
+  if (pr.giaPhiLy) return pr.giaPhiLy;
   if (pr.kind === "rent_lt" && pr.priceVnd >= GIA_THUE_TRAN) return "thue-tu-1-ty";
   if (pr.kind === "sale" && pr.priceVnd > GIA_BAN_TRAN) return "ban-tren-100-ty";
   return null;
@@ -884,7 +1023,44 @@ export async function docThiTruongNhom(client, khoaNhom = khoaNhomThat) {
 /** Phiên bản bộ đọc tầng (DV4) — method_version của phát biểu tầng. */
 export const TANG_VERSION = "transform-zalo@dv4";
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null } = {}) {
+/**
+ * Chữ đọc của một bài S03 (PL46): NFKC đưa chữ kiểu Unicode («𝐁𝐀́𝐍», «𝟴𝘁𝗿», toàn khổ) về chữ thường để mọi luật đọc
+ * khớp. Chỉ dùng để DIỄN GIẢI; chữ lưu `stg_zalo_posts.text`, chữ hiển thị và khoá gom theo chữ (`repostKey`) giữ chữ gốc.
+ * Đo 29/11 trên 276.219 bài thường: NFKC đổi kết quả đọc của 5 bài (design doc PL46).
+ */
+export function chuDocS03(text) {
+  return (text ?? "").normalize("NFKC");
+}
+
+/**
+ * Đọc một bài S03 như transform: chữ đọc rồi parser. `chuDoc` để thước và test tiêm luật cũ `(t) => t ?? ""`.
+ * @returns {{ chu: string, pr: ReturnType<typeof parsePost> }}
+ */
+export function docBaiS03(text, { parse = parsePost, chuDoc = chuDocS03, luat = LUAT_PL44 } = {}) {
+  const chu = chuDoc(text);
+  return { chu, pr: parse(chu, { luat }) };
+}
+
+/**
+ * Bước loại tin của một bài S03 trong runTransformZalo (PL46 tách ra để test đo chính đường của transform): suy loại trên chữ đọc
+ * `chu`, rồi chỉnh tin thuê giá tỷ. Sửa `pr` (kind, priceVnd); trả nguồn loại cho `demNguonLoai`.
+ * @returns {string}
+ */
+export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau = null, luatPl43 = LUAT_PL44, suyLoaiTin = true } = {}) {
+  let nguon;
+  if (suyLoaiTin) {
+    const r = suyLoai(pr, chu, mucDich, mucDichThe, luatYeuCau ? { yeuCau: luatYeuCau, pl43: luatPl43 } : { pl43: luatPl43 });
+    pr.kind = r.kind;
+    nguon = r.nguon;
+  } else nguon = pr.kind ? "chu-bai" : "bo";
+  if (pr.kind) chinhLoaiThueTy(pr, chu, luatPl43);
+  return nguon;
+}
+
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers } = {}) {
+  // GT8: `nhanBai` gắn nhãn bài trước khi gom (tim → Yêu cầu; ro, quang-cao → không thành tin). Test tiêm để đo chiều đỏ;
+  // `ghiTin` thay writeOffers CHỈ cho test trên client giả (AC-3) — đường chạy thật dùng writeOffers.
+  // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
   // Phường theo thị trường của nhóm (N1): nhóm S03 khai market_codes ở sổ nhóm (collection_units, PL12) chỉ đối chiếu
   // phường của các thị trường đó; nhóm chưa khai (Hỏi-1, Mạnh duyệt 30/10) đối chiếu mọi thị trường có phường.
   const moiThiTruong = await docThiTruongCoPhuong(client);
@@ -924,29 +1100,34 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   // ---- Bước 2+3: parse + confidence ----
   const parsed = [];
   let nFull = 0, nPartial = 0, nFail = 0;
-  const loaiGiaPhiLy = { "thue-tu-1-ty": 0, "ban-tren-100-ty": 0 };
+  const loaiGiaPhiLy = { "thue-tu-1-ty": 0, "ban-tren-100-ty": 0, "thue-tren-100-trieu": 0 };
   // Đọc mọi bài trước: mục đích nhóm (bước 2b) tính trên loại chữ bài của cả nhóm.
-  const docBai = posts.map((p) => ({ p, pr: parse(p.text) }));
+  // PL46: mọi hàm diễn giải nhận chữ đọc NFKC (`chu`); `p.text` giữ chữ gốc cho khoá gom và chữ lưu.
+  const docBai = posts.map((p) => ({ p, ...docBaiS03(p.text, { parse, chuDoc, luat: luatPl43 }) }));
   const mucDich = mucDichNhom(docBai.map(({ p, pr }) => ({ conversation_id: p.conversation_id, group_name: p.group_name, kind: pr.kind })));
-  const loaiNhom = loaiHinhNhom(posts.map((p) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(p.text) })));
+  const loaiNhom = loaiHinhNhom(docBai.map(({ p, chu }) => ({ conversation_id: p.conversation_id, loai: docLoaiHinh(chu) })));
   const nguon = [];
-  for (const { p, pr } of docBai) {
-    if (suyLoaiTin) {
-      const r = suyLoai(pr, p.text, mucDich.get(p.conversation_id ?? ""), theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
-        luatYeuCau ? { yeuCau: luatYeuCau } : {});
-      pr.kind = r.kind;
-      nguon.push(r.nguon);
-    } else nguon.push(pr.kind ? "chu-bai" : "bo");
+  const baiYeuCau = []; // PL46: bài mà bước loại tin xếp nguồn «yeu-cau» — thước AC-7 đếm trên đầu ra này
+  let baiRo = 0, baiQuangCao = 0;
+  for (const { p, pr, chu } of docBai) {
+    // GT8: nhãn bài TRƯỚC suy loại và gom. Bài tìm (kể cả có chữ «bán/thuê») về Yêu cầu; rổ hàng, bảng giá quảng cáo không
+    // thành tin rao một căn — tin cũ dựng từ chúng nghỉ `het_trong_luot` ở lượt này (PL14), không xoá.
+    const nhan = nhanBai(chu);
+    if (nhan === "tim") { pr.kind = null; nguon.push("yeu-cau"); baiYeuCau.push(p.post_id); nFail++; continue; }
+    if (nhan === "ro" || nhan === "quang-cao") { nguon.push(nhan); if (nhan === "ro") baiRo++; else baiQuangCao++; continue; }
+    const nguonBai = suyLoaiBaiS03(pr, chu, { mucDich: mucDich.get(p.conversation_id ?? ""), mucDichThe: theNhom.get(p.conversation_id ?? "")?.mucDich ?? null,
+      luatYeuCau, luatPl43, suyLoaiTin });
+    nguon.push(nguonBai);
+    if (nguonBai === "yeu-cau") baiYeuCau.push(p.post_id);
     if (!pr.kind) { nFail++; continue; }
-    chinhLoaiThueTy(pr, p.text);
     const lyDo = lyDoGiaPhiLy(pr);
     if (lyDo) { loaiGiaPhiLy[lyDo]++; continue; }
     const khai = thiTruongNhom.get(p.conversation_id);
-    const { ph } = ganPhuongS03(p.text, khai, { entries, moiThiTruong, biDanhCua });
+    const { ph } = ganPhuongS03(chu, khai, { entries, moiThiTruong, biDanhCua });
     const kv = ganKhuVuc({ khai, ph, maCoThat });
     if (kv.areaId) { pr.areaId = kv.areaId; pr.phuong = kv.phuong; }
     if (kv.phuong != null) phuongChu.add(p.post_id);
-    const loaiChu = docLoaiHinh(p.text);
+    const loaiChu = docLoaiHinh(chu);
     pr.loaiHinh = loaiChu ?? loaiNhom.get(p.conversation_id) ?? null;
     pr.nguonLoaiHinh = loaiChu ? "chu" : pr.loaiHinh ? "nhom" : null;
     // tính price_perm2 nếu thiếu
@@ -966,12 +1147,13 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   console.log(`giá phi lý (không thành offer): ${JSON.stringify(loaiGiaPhiLy)}`);
   const nguonLoai = demNguonLoai(nguon);
   console.log(`loại tin theo nguồn: ${JSON.stringify(nguonLoai)}`);
+  console.log(`bài không thành tin (GT8): rổ ${baiRo} · quảng cáo ${baiQuangCao}`);
 
   // ---- Bước 4: gom repost theo khoá nội dung (repostKey); offer_id cấp ở bước 5 ----
   const dedup = new Map();
   for (const pr of parsed) {
     if (pr.confidence === "low") continue;
-    const key = createHash("sha256").update(repostKey(pr, pr.post)).digest("hex").slice(0, 16);
+    const key = createHash("sha256").update(repostKey(pr, chuKhoaGom ? { ...pr.post, text: chuKhoaGom(pr.post.text) } : pr.post)).digest("hex").slice(0, 16);
     const offerId = `offer_${key}`;
     let o = dedup.get(offerId);
     if (!o) {
@@ -1119,7 +1301,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       `ô bỏ ${JSON.stringify(oBo)}`);
   }
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
-  const { reconcile } = await writeOffers(client, "S03", rows, {
+  const { reconcile } = await ghiTin(client, "S03", rows, {
     assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe],
   });
   if (coTang) {
@@ -1133,7 +1315,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
-  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
+  return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_ro: baiRo, bai_quang_cao: baiQuangCao, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
 }
 
 /** Thị trường có phường và danh sách phường của chúng, để đối chiếu tên phường trong chữ bài. */
@@ -1169,6 +1351,14 @@ async function main() {
       await buocGhepCan(client);
     } catch (e) {
       console.warn(`JOB WARN [ghep-can] ${e.message}`);
+    }
+    // PL37: toà, phân khu «theo tin đăng» đọc từ chữ bài cho tin chưa gắn nút, sau bước gắn; lỗi chỉ là một dòng cảnh báo.
+    try {
+      const { buocNguyenVan } = await import("./lib/nguyen-van-theo-tin-ghi.mjs");
+      const { dien, xoa } = await buocNguyenVan(client);
+      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
+    } catch (e) {
+      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
     }
   } finally {
     await client.end();

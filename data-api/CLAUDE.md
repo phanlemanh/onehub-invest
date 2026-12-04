@@ -9,6 +9,7 @@ public `onehub-data-api`. Mọi thứ trong thư mục này coi như công khai.
 src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties; /v1/deals, /v1/asset-stats trả 410
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
+src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
 src/middleware/       auth.ts (Bearer/X-API-Key, DATA_API_KEYS; đóng mặc định — khoá trống chỉ mở khi NODE_ENV=development|test và không VERCEL, nơi khác 503 AUTH_NOT_CONFIGURED và index.ts không khởi động), error-handler.ts
 src/db/client.ts      pg pool từ DATABASE_URL
@@ -54,4 +55,12 @@ npm run dev           # :3001 (PORT)
   `src/contract/vocab.generated.ts` — tệp MÁY SINH từ `nguon_khong_hien_thi` của `pipeline/mappings.yaml` (cùng nguồn với
   cổng Invest). Không viết tay mã nguồn nào; thêm nguồn ẩn = sửa sổ rồi `node pipeline/vocab.mjs --write`. Route mới đọc
   `sale_offers` phải đi qua cùng điều kiện; test `test/tin-hien-thi.test.ts`.
+- **Sổ nguồn ẩn hỏng thì ĐÓNG** (PB10): `/v1/listings` dựng bằng `taoListingsRoute(ds)`, kiểm sổ bằng `kiemNguonAn`
+  (`src/lib/nguon-an.ts`); sổ rỗng, sai khuôn mã, trùng hay không phải mảng → mọi đường của route trả 503
+  `HIDDEN_SOURCES_NOT_CONFIGURED` trước khi chạm DB. App dựng bằng `taoApp(ds)` (không giá trị mặc định cho `ds`); test
+  `test/nguon-an-dong.test.ts`.
 - Khoá `listingKey` của tin thuê ngắn hạn là HMAC có khoá bí mật `LISTING_KEY_SECRET` — không bao giờ trả id gốc của nguồn.
+- **Bảng đường → lớp** (PB12): mỗi route xử lý có đúng một lớp (`L0` danh mục · `L1` thị trường tổng hợp · `L2` tin rao ·
+  `none` không dữ liệu; `L3` liên hệ người bán ở mức trường, không phải đường) trong `src/contract/route-layers.ts`. Thêm route
+  mới = thêm dòng ở đó; quên thì route trả 503 `ROUTE_LAYER_NOT_DECLARED` (middleware `src/middleware/route-layer.ts`, sau
+  `auth`). Không gán lớp ở tệp nào khác. Test: `test/bang-duong-lop.test.ts`.

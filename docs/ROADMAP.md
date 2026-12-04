@@ -223,6 +223,11 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   ảnh, chữ bài, tên, nhóm, số, toà, tầng, số căn, số nhà. Ngưỡng 5, 35, 50 và 45 ngày ở `lib/deals-chi-tiet.ts`, dùng chung cho SQL và chữ trên trang. Không migration, không thu thêm.
 - Sửa ba lỗi của Căn giá tốt (`_acceptance/can-gia-tot-sua-ba-loi`, Mạnh ký 04/11): chữ giữ chỗ `unknown` không còn hiện như tên ở `/ops/deals` và ở trang Bán, Cho thuê công khai (`lib/ten-tin.ts`, thẻ hiện «Chưa có tên», `unknown` không tính khi đếm tài khoản nhiều tên); căn đắt hơn thước ghi đúng lý do «Đắt hơn thước phường <số>%, không phải căn giá tốt»; crumb «Căn giá tốt» chỉ mang `?can=` khi căn còn trong kết quả `getDeals()`, nên không quay lại chính trang. Không migration, không đổi bố cục.
 - Bảng hạng giá (CG9, `_acceptance/bang-hang-gia-m2`, 14/11): migration 104 `offer_price_rank` — một dòng mỗi tin đang rao, bán và thuê, P1 và P2; `pipeline/xep-hang-gia.mjs` chạy `sql/420_price_rank.sql` sau bước định vị ở ba job đêm (mỗi căn một phiếu; phường × loại × bán/thuê, ± số phòng ngủ khi đủ 10; thuê thiếu m² so giá tháng cùng PN; ≥10 phiếu nhãn «Rẻ trong phường», 5–9 chỉ số, <5 không chấm; rẻ quá 35% mang «Cần xác minh», vẫn hiện). `/ops/deals` (cả S06), `/api/v1/deals`, `/v1/deals` (tham số `kind`, khối `rank`) đọc bảng; bảng chưa có hay rỗng thì lùi về thước CG8. Sync cloud chép bảng, cloud chưa áp DDL (`docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql`) thì bỏ qua một dòng. Áp 104 lên máy thu và cloud là lời riêng của Mạnh.
+- Khu vực S03 không trái tỉnh dự án (DV5, `_acceptance/phuong-khong-trai-du-an`, 30/11, chờ Cổng Bằng chứng): migration 143
+  thêm `resolve_offer_area_trai_tinh`, chèn trước lời gọi 099/102 trong `resolve_offer_fields` — tin S03 một dự án mà tỉnh của khu
+  vực ngoài tỉnh dự án nhận phường kế thừa (đúng một), hay tỉnh dự án (dự án trọn một tỉnh), hay trống; nhãn `nguon
+  du-an-trai-tinh`, `ly_do trai-tinh-du-an`, `goc` giữ G. Kiểm `s03-phuong-trai-du-an` ở 450. Chạy thử trên bản chép máy thu:
+  28 → 0 (20 đổi phường, 8 về tỉnh). Áp máy thu sau gộp theo `ap-may-thu/` (chưa áp).
 - DATA-CONTRACT v1–2: importer nhận cả hai; ảnh Zalo N1 (`meta.mediaFiles`) →
   `stg_zalo_posts.media_files` (migration 035, PII tầng A — chỉ local, test
   `pipeline/sync-pii.test.mjs` gác FILL).
@@ -874,6 +879,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     «Gộp nhanh #457 và #456». Đường găng nhịp 1 (MN1): nguồn «dự án của tin» mọi nguồn + ô Định vị (hàng `du-an-cua-tin-len-dinh-vi`,
     migration 105) → CG10 xếp hạng cấp dự án + lọc dự án trên `/ops/deals` (một lát). Hàng ngoài đường găng tạm dừng tới khi MN1
     xong, trừ cảnh báo vận hành (VH1).
+    **Sửa 19/11 (CG16, Mạnh «Duyệt cả hai», «Tính, có nhãn riêng», Cổng Phạm vi 19/11):** nhãn «Giá tốt · suy ra» là **ngoại lệ có
+    tên** của câu «không dùng để chia giá khi chấm giá tốt». Tin thiếu m² (căn hộ, một dự án, có PN) có «Khoảng giá/m²» = giá ÷
+    [p90, p10] của dải dự án × PN, ghi riêng ở bảng `offer_inferred_price_range` (migration 121, bước `pipeline/sql/425`, chỉ máy
+    thu); tin bán mang nhãn khi đầu đắt của khoảng đạt ngưỡng Căn giá tốt của nhóm dự án × PN dựng từ m² thật, tự tắt khi kiểm
+    ngược mỗi lượt dưới 90% hay dưới 30 tin gắn (sổ `inferred_label_backtest`). Dải **vẫn không** vào thước, hạng phần trăm,
+    `offer_price_rank`, `area_m2`, lọc diện tích hay API `/v1/deals`. Cổng Invest và đồng bộ dải lên cloud đi theo hàng GC3.
 51. **S03 là nguồn lõi; bối cảnh nhóm là mặc định cho địa chỉ của tin** (15/11, Mạnh gõ ở phiên rà soát lộ trình, rồi «Tôi đồng ý
     duyệt cả hai»). S03 là tin của cộng đồng môi giới, đúng cách họ làm việc và tức thời; S06 là kênh quảng cáo nên giá có thể
     lệch. Vì thế **thước chính đếm trên S03**, S06 là mặt bằng so sánh; không đặt đích bằng tổng số tin.
@@ -1217,7 +1228,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       khoá `s4` của Mac mini. Về `paths` của eval trỏ bộ test: từ hàng mới, khai đúng tệp nhánh sửa thay cho cả vùng (đo 24/11
       trên mười nhánh đang chạy: 76/90 cặp làm cũ nhau với cách khai cả vùng, 3/90 nếu khai hẹp); đây là nới điều kiện «bằng
       chứng cũ», giám sát nêu với Mạnh ở cổng kế tiếp, chưa phải luật.
-    - **(f) An toàn.** M5 không giữ tầng A, khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
+    - **(f) An toàn.** M5 không giữ tầng A (bỏ 26/11, xem «Sửa đổi 25–26/11» dưới), khoá thu, khoá cloud, khoá model hay token Ops; không chạy bộ thu, gateway, launchd
       thu, `sync-cloud`, `push-ops-facts`. `app/.env.local` của M5 chỉ có `DATABASE_URL` trỏ DB trên chính M5; `data-api` thêm
       `DATA_API_KEYS` để trống. Mạnh tự bật FileVault trên M5. Không thêm hook hay rào mới; cách chia ghi ở mục này và một dòng
       trong `AGENTS.md` mục phân làn.
@@ -1231,6 +1242,25 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       M5 xong, phần hạn mức M5 tiêu và số lượt ghim lại do PR của M5 gây ra; Mạnh quyết mở rộng hay dừng.
     - **Hàng:** HT18 `ban-chep-da-loc-cho-may-phat-trien` (T3) cho bước hai của (a). **Ghi ở đâu:** `AGENTS.md` mục phân làn
       (dòng «Máy M5»); luật kênh ở thân issue `phanlemanh/onehub-coord#4`.
+    - **Sửa đổi 25–26/11 — M5 là máy mở rộng, giữ nguyên DB máy thu kể cả tầng A.** Ba lời Mạnh gõ trong phiên giám sát, ghi
+      lại 30/11 từ sổ trạng thái giám sát (`.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/trang-thai-gs-20261117T2300Z.md`)
+      và bộ nhớ dự án `hai-may-mini-m5-2411`:
+      1. **25/11 khoảng 14:30Z**, sửa «mở nhỏ, đo một tuần» của (h): «Đồng ý chốt, M5 hoạt động lâu dài và ở nhà và xem nó như
+         máy bàn. Máy macbook pro hiện nay của tôi mới là máy xách tay tôi di chuyển. Nên setup nó hiệu quả cao như máy ở nhà và
+         tăng tốc tiến trình.» Áp: M5 là máy mở rộng tính toán của Mac mini, chung một hàng việc và một giám sát; M5 tự chấm
+         vùng Invest và API; Mac mini giữ khoá quản trị vào M5 lâu dài.
+      2. **26/11 khoảng 05:45Z**, sửa (a) và (f): ba câu liền «Trước đây dữ liệu nó nằm trên M5 bạn đang làm quá» · «Đã quyết
+         định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé». Áp: **bỏ luật «M5 không giữ tầng A»**. DB máy
+         thu, kể cả tầng A, được chép nguyên sang M5 để M5 chấm mọi suite cần dữ liệu; đường Mac mini → M5 không cần bộ lọc.
+      3. **26/11 khoảng 09:21Z**: «Cắt cả hai». HT18 (bản chép đã lọc) và HT25 (đường đẩy bản chép) bị cắt, thay bằng HT32
+         «chép nguyên DB sang M5», không thêm plist mới.
+    - **Vẫn giữ sau sửa đổi** (Mạnh chưa nói đổi):
+      - tầng A không lên cloud, GitHub, kênh tin hay chat;
+      - M5 không chạy bộ thu, gateway, launchd thu, `sync-cloud`, `push-ops-facts`;
+      - M5 không có khoá vào Mac mini;
+      - gộp `main` chỉ ở Mac mini;
+      - lịch đẩy hằng đêm (plist mới) cần lời riêng.
+    - **Hệ quả:** HT32 chỉ được giao sau khi sửa đổi này vào `main`, để phiên đọc `AGENTS.md` không từ chối việc chép DB.
 65. **Quản lý khách API cho data-api** (28/11).
     - **Lời Mạnh:** 06:00Z, gõ «Đồng ý» ở phiên kiểm data-api, trả lời bản đề xuất «Quản lý khách API». GS đã đối chiếu bản ghi
       phiên. Bản đề xuất nằm ở thư mục điều tra cục bộ (gitignored), sau bản kiểm data-api 28/11.
@@ -1333,6 +1363,137 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hàng:** xem bản phạm vi `docs/plan/pham-vi-danh-ba-moi-gioi-2811.md`.
       Đường găng: NG0 → NG1 → (NG2 ∥ NG3) → NG7.
 
+67. **Giám sát là vai điều phối: chịu hiệu quả toàn bộ các phiên và lộ trình, xếp tải cho cả hai máy** (29/11). Bổ sung mục 50,
+    62 và 64. Bối cảnh: đổi tài khoản, phiên giám sát mới nối đợt bằng `/dieu-phoi:tiep-tuc` rồi mở phiên dạng thẻ chờ Mạnh bấm,
+    hỏi «có mở tiếp không», và để phiên chấm trên M5 đứng không trong khi còn hàng đã viết mã chưa chấm. Mạnh nhắc điều này lần
+    thứ mười hai kể từ 30/10 và bảo đưa thành luật.
+    - **Lời Mạnh, nguyên văn** (29/11 04:35Z): «Bạn đóng vai trò điều phối, nhiệm vụ của bạn không chỉ dừng lại giám sát mà là
+      chịu trách nhiệm hiệu quả cho toàn bộ quá trình thực hiện của các phiên và lộ trình, có nghĩa bạn chịu trách nhiệm gỡ các
+      vấn đề phát sinh, mở phiên mới, sắp lượt gộp và gộp. Sắp xếp tải cho cả máy Mac mini và M5 để không máy nào lãng phí tài
+      nguyên tận dụng tối đa. Tôi chỉ xuất hiện ở các cổng.» Tiếp đó: «Bạn đưa các điều đó thành luật không chỉ giữ trong phiên
+      chat.»
+    - **Vai:** giám sát là điều phối. Việc của vai gồm gỡ vấn đề phát sinh ở mọi phiên, mở phiên mới, sắp lượt gộp và gộp. Giám
+      sát mở phiên mà không hỏi Mạnh và không để thẻ chờ bấm; kế hoạch do lệnh nối đợt in ra chỉ là mức tối thiểu, dãy có cổng
+      đang chờ Mạnh hay có việc có giờ vẫn phải có phiên.
+    - **Tải hai máy là việc của giám sát.** Không máy nào đứng không khi còn hàng chạy được. Mỗi lần thức, giám sát lập bảng tải:
+      - Mac mini: khoá chấm `s4` (ai giữ, ai kế), các khung có giờ (lượt áp, đêm thu);
+      - M5: khe soát và phiên chấm đang làm gì;
+      - phiên nào đứng chờ cổng.
+    - **Luật xếp tải:**
+      - Phiên đứng chờ cổng thì nhận hàng kế của dãy, làm song song tới sát cổng kế.
+      - Hàng đã viết mã chưa chấm thì đẩy sang phiên chấm M5 ngay khi M5 rỗi.
+      - Hàng buộc DB máy thu hay làn `s4` thì xếp nối đuôi trên Mac mini, tránh các khung có giờ.
+      - Máy rỗi mà còn hàng có mã chưa mở thì mở, theo đường găng của nhịp đang làm.
+      - Hai dãy không cùng sửa một tệp; hàng chung tệp xếp nối tiếp.
+    - **Trần:** cân hạn mức tuần của tài khoản (đo tốc độ dùng trước khi mở thêm; các ngưỡng 90%, 95%, 98% giữ nguyên) và giữ số
+      dãy đang làm việc cùng lúc ở mức máy và hạn mức chịu được. Phiên đứng chờ không tính vào trần.
+    - **Báo Mạnh:** kết quả và con số, kèm bảng việc ở cổng. Không tường thuật tin nhận việc, không hỏi xin phép cho việc nằm
+      trong quyền của vai.
+    - **Không đổi — vẫn cần lời riêng của Mạnh:** danh sách ở mục 62.
+    - **Ghi ở đâu:** `AGENTS.md` mục «Ai quyết gì»; bảng tải từng lần thức ở sổ trạng thái giám sát trong thư mục đợt.
+
+68. **Làn thu S01 và S02 tách sang phiên ZCode riêng, kênh `s02`** (29/11). Sửa đoạn «Ba phiên ZCode» của mục phân làn (24/11).
+    - **Lời Mạnh** (29/11, qua phiên điều phối liên làn): S01 và S02 tạm ra khỏi phiên ZT, sang phiên ZCode «lưu trú ngắn hạn»,
+      tên kênh `s02`, worktree `~/dev/onehub-s02`. ZT giữ S05 và S06. Nhập lại với ZT khi việc thu ổn định.
+    - **Ràng buộc:** phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc của kế hoạch S01/S02 (nấc 1, thử 100 căn S01 lấy mã từ danh
+      sách S02, duyệt 29/11). Phiên `s02` không đổi launchd; việc đó vẫn của ZV. Phiên điều phối liên làn vẫn là đầu mối duy
+      nhất với mọi phiên ZCode.
+    - **Căn cứ:** S02 hỏng 30 đêm từ 29/10 tới 27/11 mà không có cảnh báo (SLO đang 35 ngày). Hai việc của làn Claude đi kèm,
+      chưa mở: SLO S02 về 8 ngày kèm cảnh báo đêm đầu lỗi; `cadence_hours` của S02 từ 840 về 24.
+
+69. **Lập lại lộ trình theo năm mục tiêu và chín mốc đang mở** (30/11). Sửa thứ tự mốc của mục 53, thêm mốc cho mục 65 và 66.
+    - **Lời Mạnh, nguyên văn** (30/11 08:21Z, phiên lập lại lộ trình): «Theo khuyến nghị» — trả lời bảy câu ở mục 5 của
+      `.acceptance-runs/dieu-phoi-dot0-cam-mau/ban-giao/lap-lai-lo-trinh-theo-moc-20261130.md` (bản 2), câu 3 chọn (A).
+    - **Căn cứ:** khung sáu mốc 15/11 chỉ còn phủ 50 trong 215 hàng chưa xong; mục 65 (khách API) và 66 (môi giới) chưa có mốc.
+      Số đo trên DB máy thu 30/11, giao dịch chỉ đọc: ô Định vị S03 9.778 / 10.331 = 94,6%; tin S03 có hạng cấp dự án 8.181 /
+      10.331 = 79,2%; máy thu có khoảng 4.170 tin nhãn giá tốt cấp dự án (S03 1.680, S06 2.487), Invest hiện 0.
+    - **Năm mục tiêu:** G1 mỏ neo sản phẩm (mục 42, 48, 51, 53) · G2 vận hành S03 tin cậy và tức thời (mục 49, 52) · G3 data-api
+      cho khách thật (mục 65) · G4 mạng lưới môi giới (mục 66) · G0 năng lực giao hàng — không làm mốc, thước là số phút `s4`
+      mỗi vòng chấm.
+    - **Bảy câu đã chốt:**
+      1. Đóng MS1 và MS2. DS2 sang MS5b; NN8 mở lại theo điều kiện «MS2 đạt».
+      2. Mốc mới **MS5a**: căn giá tốt cấp dự án của S03 và S06 lên Invest, làm trước MS3, MS4, trên M5. CG7 làm thêm hai việc
+         hiển thị: tin «Cần xác minh» xếp cuối; tin cùng người, cùng dự án, cùng cỡ gom thành một dòng «+N tin tương tự». CG7
+         vẫn qua Cổng 1.5. Đích chỉ chốt sau khi đếm được `offer_price_rank` trên cloud.
+      3. Đích MS3 theo (A): ô 1 là tin căn hộ S03 có **toà hoặc phân khu**; ô 2 là tin có hạng cấp toà hoặc phân khu, đích từ
+         50% số tin ở ô 1; tầng là bộ lọc, chỉ đếm. CG11 thêm hạng cấp phân khu ở Cổng Phạm vi. GCH1 mở lại từ chân trời.
+      4. MSV tách thành **MSV1** báo động (thêm HT27, HT48, HT49) và **MSV2** tin lên màn nhanh (gộp TT1–TT4, HT10).
+      5. Hai mốc mới: **MSA** khách API (đóng ở PB18) và **MSB** danh bạ môi giới (nhận PB19, EN3).
+      6. Cổng Đáng: build cho HT32, HT51 (gộp lệnh test trùng), VH1 và DA75 (bí danh toà còn thiếu).
+      7. Ký gom các hàng đã máy-thông trên một bảng: `docs/plan/bang-ky-gom-3011.md`, 23 hồ sơ xanh-sạch. Khi dựng bảng mới
+         thấy PL39 và PL41 đã có chữ ký từ 26–27/11 (verdict BLOCKED giữ nguyên theo luật ký trên cạnh gãy), nên hai hồ sơ này
+         không vào bảng. Kit đã xếp 23 hàng ở ô «Đã giao»; chữ ký chỉ đóng cửa veto, không đổi số hàng mở.
+    - **Dọn kèm:** 23 hàng nền cũ chưa động từ hai tuần sang chân trời, mỗi hàng có điều kiện mở lại; PB1 đóng vì đã phủ bởi
+      PB8 và PB21. Bốn hồ sơ nháp T1 (ON1, TV0, CI1, CI3) và PL31b ở lại hàng: đóng hồ sơ cần dòng nghỉ kèm chữ ký người, và
+      PL34 đã giao còn đứng trên PL31b.
+    - **Không đổi — vẫn cần lời riêng của Mạnh:** tiền; DDL và ghi dữ liệu trên cloud (DN4, NG5, DDL của MSA); xoá dữ liệu.
+    - **Ghi ở đâu:** khối `moc` và các hàng của `docs/plan/lo-trinh.json` (đợt `chin-moc-3011`, bản phạm vi
+      `docs/plan/pham-vi-chin-moc-3011.md`); thứ tự hàng trong mốc là thứ tự làm.
+
+70. **Xếp tám hàng của audit trường tin vào lộ trình; vị trí của tin kế thừa từ danh bạ** (30/11). Bổ sung mục 69.
+    - **Lời Mạnh, nguyên văn** (30/11, phiên audit trường tin KT.TT): 11:34:30Z «Báo GS xếp các hàng đề xuất vào lộ trình»;
+      12:53:59Z «Đồng ý», trả lời bản báo có danh sách hàng và chỗ chèn.
+    - **Căn cứ:** `docs/research/audit-truong-tin-invest-3011.md` (PR #620), số đo chỉ đọc trên DB máy thu và cloud 30/11. Tập
+      tin hiện được 98.700 ở máy thu, 98.693 trên cloud. Cloud có dự án cho 10.645 tin và hạng giá cho mọi tin, nhưng Invest
+      không hiện hai thứ ấy ở tin nào. Kế thừa danh bạ → tin mới chạy cho `area_id`.
+    - **Nguyên tắc vị trí** (Mạnh 30/11, audit mục 3c): căn gắn toà, toà gắn dự án. Địa chỉ và toạ độ đi theo danh bạ dự án,
+      không theo thông tin S03; khi hiển thị thì ghép. Theo RESO DD 2.1 (audit mục 3d), tin và toà gặp nhau qua UPI; địa chỉ, toạ
+      độ là field của `Building`; dự án, phân khu không có resource nên khai là extension.
+    - **Tám hàng (đợt `audit-truong-tin-3011`):**
+      - MS5a theo thứ tự VT0 → CG7 → HG1 → VT1 → PL37 → CG16, CG19 (PL37 dựng thêm trên VT1; VT1 đề xuất gộp với DN4 quanh UPI);
+      - TS1 vào MS5c trước CG12;
+      - API1 vào MSA, dựng trên PB12;
+      - S3D1 vào MS3 cạnh PL13;
+      - KT1 rồi VT2 vào MS5b.
+      Chỉnh DA15 (khai Subdivision, Complex là extension; thêm địa chỉ, toạ độ dự án) ghi ở `ghi_chu`, hợp đồng chưa đổi.
+    - **Không phủ — vẫn cần lời riêng của Mạnh:** DDL và ghi trên cloud của VT1 và TS1; đưa toạ độ tin rao lên cloud; chữ ký
+      Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
+    - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
+
+71. **Luật cấu trúc danh bạ: mười hai luật; thấp tầng mỗi nhà một toà; cây gập về hai tên của DD 2.1** (02/12). Bổ sung mục 22,
+    39, 54, 56; sửa ADR-0013 §2, §9 và ADR-0016 §2, §3.
+    - **Lời Mạnh, nguyên văn** (02/12, phiên audit cấp dự án):
+      - «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự án Vinhomes Ocean Park
+        là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? […] bảng này nó đang đại diện cho dự án nó
+        chưa phản ánh được cấu trúc mô hình dữ liệu chung cho cả cao tầng và thấp tầng?»
+      - «Phần này đã thảo luận nhiều và xem các quyết định của nó để chuẩn hoá tránh thu dữ liệu sai lệch?»
+      - «Thực hiện kiểm tra lại xem đã đúng với reso dd 2.1 phủ hết các tình huống hiện nay trước khi thành một quyết định chuẩn
+        hoá và đưa thành luật.»
+      - 04:26Z «Theo khuyến nghị», trả lời bốn câu ở §6.6 của bản audit.
+    - **Căn cứ:** `docs/research/audit-cap-du-an-phan-khu-0212.md` (§5 sổ quyết định, §6 kiểm DD 2.1 và bảng phủ ca). Số đo chỉ
+      đọc trên DB máy thu 02/12. DD 2.1 tra trên tệp máy đọc chính thức (`generatedOn 2026-10-07`).
+      - Cây: 0/660 dự án có cha; còn 3 nút loại `building`; 5 ca phân khu trùng tên còn sống.
+      - Thấp tầng: nguồn S16 nạp mỗi khu thành một «toà» (25 «toà», 15.187 căn không trục); nguồn S09 đúc mỗi dãy thành một toà
+        rỗng (64 toà ở Ocean Park 1). Nguồn kho có nhiều thấp tầng: S10 khoảng 111 nghìn dòng, S16 30.221 căn, S08 9.353 căn.
+      - DD 2.1: không có resource cho dự án, phân khu, căn, thửa; trên toà chỉ có hai tên phẳng `SubdivisionName` và
+        `Building.ComplexName`; SubId dành cho phần con của một bất động sản, nhà trên lô riêng dùng UPI.
+    - **Bốn câu đã chốt:**
+      1. **Loại hình không phải một cấp của cây.** Nguồn tách phần cao tầng, thấp tầng, shophouse thành «dự án» riêng thì nối
+         về một dự án; tên nguồn thành bí danh.
+      2. **Mô hình thấp tầng.** Khu chủ đầu tư công bố là phân khu. Mỗi nhà nguyên căn là một toà, UPI không SubId, không trục.
+         Dãy, lô là thuộc tính của nhà. Shophouse chân đế là căn trong toà; shophouse thấp tầng là toà. Bộ nạp dừng đúc toà cho
+         dòng thấp tầng tới khi 25 «toà» hiện có được tách. DA12 mở từ mục chờ, ngay sau MS3.
+      3. **Gập cây về hai tên của DD.** `SubdivisionName` là dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId`
+         là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.
+      4. **Tin và nhóm so giá theo dự án con.** Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha
+         đủ 10 phiếu.
+    - **Bảng luật L1–L12:** `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất. ADR-0016 thêm câu 12 vào
+      «Luật cho mọi việc sau». Tám luật không cần câu hỏi mới vì đã có căn cứ ở mục 22, 39, 40, 44, 54, 56.
+    - **Không phủ — vẫn đi cổng hoặc cần lời riêng của Mạnh:**
+      - tách 25 «toà» (15.187 căn) trên DB máy thu: hồ sơ áp và Cổng Bằng chứng của DA12, có sao lưu và cách lùi;
+      - dãy, lô dùng `TaxBlock`, `TaxLot` của DD hay khai extension: Cổng Phạm vi của DA12;
+      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7;
+      - mọi DDL hay ghi dữ liệu trên cloud;
+      - nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin): ngoài bộ luật, vẫn theo mục 22, chờ ADR-0016 Đợt 2.
+    - **Hàng (giám sát cắt và xếp, chưa vào `lo-trinh.json`):**
+      - bộ nạp S16, S09, S10 không đúc toà cho dòng thấp tầng (làm trước);
+      - DA12 mở lại, đứng trên việc đó;
+      - kiểm hằng đêm L1–L8 vào `dq_check_results`;
+      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4;
+      - DA19 lát năm cặp phân khu trùng tên;
+      - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1345,6 +1506,12 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 >
 > **Từ 15/11 (mục 51–53):** lộ trình đặt lại quanh S03. Sáu mốc `MS1`–`MS5` và `MSV` thay MN1–MN3 và VHM1; hàng gom theo
 > mười một lát (trường `nhom`). Bản phạm vi: `docs/plan/pham-vi-dat-lai-lo-trinh-1511.md`.
+>
+> **Từ 30/11 (mục 69): chín mốc theo năm mục tiêu.** MS1, MS2 đã đạt và đóng. Thứ tự: **MS5a** (căn giá tốt cấp dự án lên
+> Invest, S03 + S06) → MS3 (tin tới toà hoặc phân khu) → MS4 (một căn một dòng) → MS5b (trang dự án) → MS5c (vị trí, thông
+> số). Song song: **MSV1** (báo động S03), **MSV2** (tin lên màn nhanh), **MSA** (khách API), **MSB** (danh bạ môi giới). Ngoài
+> mốc vì đang chờ điều kiện hay đã thành luật vận hành: mục 43 (sổ nhóm Ops), 46 (sao lưu, giấy tờ người mua), 61 (thang nấc
+> người ở biên), 68 (làn S01, S02 của ZCode) — mỗi mục có dòng «khi nào mở» ở mục 7 của bản lập lại lộ trình.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 

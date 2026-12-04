@@ -15,13 +15,20 @@
 #
 # Mã thoát: 0 xong hoặc bỏ qua im lặng (khoá bận / nạp ngày đang chạy / cổng
 # vòng đời từ chối / không vùng) · 1 lỗi hệ thống/DB/nạp · 3 bị chặn nguồn ·
-# 4 cổng vòng đời đóng · 5 vượt trần lỗi (3/4/5 nhiễm nguyên trạng từ bộ thu).
+# 4 cổng vòng đời đóng · 5 vượt trần lỗi (3/4/5 nhiễm nguyên trạng từ bộ thu) ·
+# 7 quá hạn chờ bộ thu (đã dừng tiến trình con) · 8 lượt trước còn sống quá ngưỡng (ZC27).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 
 GOC="${THU_DUOI_S06_GOC:-$ROOT/state/thu-duoi-s06}"
+# ZC27 (thu-duoi-s06-wrapper-mot-phien, sự cố 28/11: bộ thu chạy mặc định 1440 phút, vòng đứng ở bước thu 24 giờ):
+# hạn chờ cứng cho MỘT lần gọi bộ thu — dưới nhịp 300 s của plist (phiên thật 6–10 s); quá hạn → dừng con, thoát 7.
+HAN_THU_GIAY="${THU_DUOI_S06_HAN_THU_GIAY:-240}"
+# lượt trước còn giữ khoá quá ngần này phút (hai nhịp) → báo đỏ, thoát 8 — không nhường im lặng mãi.
+# Mở từ ba vùng trở lên thì nâng: trần một vòng ≈ số vùng × (HAN_THU_GIAY + 5) giây + chọn-nạp.
+CU_TREO_PHUT="${THU_DUOI_S06_CU_TREO_PHUT:-10}"
 KHOA="$GOC.lock"
 MUC="${THU_DUOI_S06_MUC:-1000/u}"
 MOC_TOIDA="${THU_DUOI_S06_MOC_TOIDA:-200000}" # trần số id giữ lại trong moc.json
@@ -81,6 +88,16 @@ mkdir -p "$GOC"
 if ! mkdir "$KHOA" 2>/dev/null; then
   PID_CU="$(cat "$KHOA/pid" 2>/dev/null)"
   if [ -n "$PID_CU" ] && kill -0 "$PID_CU" 2>/dev/null; then
+    # ZC27: tuổi khoá theo mtime tệp pid — GNU `stat -c %Y` TRƯỚC (BSD stat từ chối -c, thoát ≠0 rồi rơi về -f);
+    # thứ tự ngược sai trên Linux: GNU `stat -f` là «trạng thái hệ tệp», thoát 0 với chữ không phải số (soát M5 29/11).
+    # Không đọc được số → coi như mới, nhường im lặng.
+    MT="$(stat -c %Y "$KHOA/pid" 2>/dev/null || stat -f %m "$KHOA/pid" 2>/dev/null)"
+    case "$MT" in ''|*[!0-9]*) MT="$(date +%s)" ;; esac
+    TUOI_PHUT=$(( ($(date +%s) - MT) / 60 ))
+    if [ "$TUOI_PHUT" -ge "$CU_TREO_PHUT" ]; then
+      echo "$(date -u +%FT%TZ) lượt trước (pid $PID_CU) còn sống $TUOI_PHUT phút — quá $CU_TREO_PHUT phút; kiểm tiến trình ấy, không chạy chồng"
+      exit 8
+    fi
     exit 0 # lượt trước còn sống — im lặng nhường
   fi
   rm -rf "$KHOA"
@@ -88,7 +105,15 @@ if ! mkdir "$KHOA" 2>/dev/null; then
 fi
 echo "$$" > "$KHOA/pid"
 trap 'rm -rf "$KHOA"' EXIT
-trap 'exit 1' TERM INT
+# ZC27: bộ thu chạy nền dưới hạn chờ — dừng nó: TERM, chờ tối đa 5 giây, rồi KILL (bộ thu lờ TERM vẫn dừng được)
+PID_THU=""
+dung_thu() {
+  [ -n "$PID_THU" ] && kill -0 "$PID_THU" 2>/dev/null || return 0
+  kill -TERM "$PID_THU" 2>/dev/null
+  for _ in 1 2 3 4 5; do kill -0 "$PID_THU" 2>/dev/null || return 0; sleep 1; done
+  kill -KILL "$PID_THU" 2>/dev/null
+}
+trap 'dung_thu; exit 1' TERM INT
 
 # 1a) 2611-27 (3): dấu dừng hẳn còn nguyên → không gọi nguồn lượt này, chỉ in dòng gỡ dấu;
 #     dấu chỉ NGƯỜI gỡ bằng tay (rm) — hết hạn nghỉ cũng không tự chạy lại.
@@ -160,8 +185,21 @@ RC=0
 for CITY in $CITIES; do
   # 6) thu đuôi vùng này — mã thoát giữ nguyên trạng của bộ thu; mã ≠0 dừng
   #    cả vòng, snapshot đã thu để cho vòng nạp sau (5 phút nữa)
-  node "$ROOT/pipeline/collect-s06-duoi.mjs" --vung "$CITY" --muc "$MUC" --goc "$GOC" \
-    || { RC=$?
+  #    ZC27: đúng MỘT phiên (--mot-lan; --thoi-gian 5 là chặn thứ hai), chạy nền dưới hạn chờ cứng HAN_THU_GIAY
+  node "$ROOT/pipeline/collect-s06-duoi.mjs" --vung "$CITY" --muc "$MUC" --goc "$GOC" --mot-lan --thoi-gian 5 &
+  PID_THU=$!
+  BD_THU="$(date +%s)"
+  while kill -0 "$PID_THU" 2>/dev/null; do
+    if [ $(( $(date +%s) - BD_THU )) -ge "$HAN_THU_GIAY" ]; then
+      PID_DUNG="$PID_THU"; dung_thu; wait "$PID_DUNG" 2>/dev/null; PID_THU=""
+      echo "$(date -u +%FT%TZ) quá hạn chờ bộ thu vùng $CITY sau $HAN_THU_GIAY giây — đã dừng tiến trình $PID_DUNG"
+      exit 7
+    fi
+    sleep 1
+  done
+  wait "$PID_THU"; RC_THU=$?; PID_THU=""
+  [ "$RC_THU" -eq 0 ] \
+    || { RC=$RC_THU
          echo "❌ thu đuôi vùng $CITY thoát $RC — dừng vòng, nạp để vòng sau"
          if [ "$RC" = "3" ]; then
            # 2611-27 (2): bị chặn nguồn → nghỉ NGHI_SAU_CHAN_PHUT phút. (3): chặn LẦN HAI trong
