@@ -5,7 +5,7 @@ Lỗi cấy sống ở `probes/dot-bien.mjs` (cột «Đột biến» là mã tr
 
 ```bash
 node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom thuan                       # T1–T34, không DB, máy nào cũng được
-bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D46, chỉ M5
+bash db/db-thu.sh oneinvest_suite_act --chay node _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs --nhom db   # D1–D50, chỉ M5
 ```
 
 Bộ dò tự kiểm hai chiều: ca trên mã thật phải xanh (và có ít nhất một ca) trước khi cấy; mỗi đột biến phải đổi đúng một chỗ của
@@ -30,6 +30,8 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-2 | tin nghỉ đếm theo lý do | E2 | ACT-AC-2 chọn ảnh | D8 |
 | AC-2 | tin không tệp đếm theo lý do (đếm theo tin) | E2 | ACT-AC-2 chọn ảnh | D25 |
 | AC-2 | ảnh trùng nội dung chỉ một lần gọi model | E2 | ACT-AC-2 chọn ảnh | D7 |
+| AC-2 | ảnh trùng nội dung bị loại (giấy tờ) cũng chỉ một lần gọi model | E2 | ACT-AC-2 ảnh đầu bị loại trước cổng | D47 |
+| AC-2 | ảnh đầu hỏng nội dung, quá nhỏ hay ngoài gốc thì xét ảnh kế trong cùng lượt | E2 | ACT-AC-2 ảnh đầu bị loại trước cổng | D48, D49 |
 | AC-2 | đường ngoài gốc kho thô bị từ chối | E2 | ACT-AC-2 chọn ảnh | D6 |
 | AC-2 | tệp có mà không đọc được → `loi_doc`, lượt chạy tiếp tới ảnh kế | E2 | ACT-AC-2 tệp có mà không đọc được | D32 |
 | AC-3 | WebP cạnh dài 480 px đúng tỉ lệ (±1) | E3 | ACT-AC-3 ảnh thu nhỏ | T2 |
@@ -75,7 +77,7 @@ bản gương ngoài kho, chạy ca, rồi trả tệp về nguyên. Kho không 
 | AC-7 | số in theo từng ô nguồn × kind (S03 bán, S06 bán, S03 thuê), không cộng lẫn ô | E7 | ACT-AC-7 | D36, D37 |
 | AC-7 | lượt mẫu đo trên đúng tập tin của mẫu | E7 | ACT-AC-7 | D21 |
 | AC-7 | bộ quét host: đối chứng dương 3/3 host, 2/2 nhãn | E7 | ACT-AC-7 | D18 |
-| AC-7 | `media_public` mang host nguồn = 0, quét mọi cột chuỗi | E7 | ACT-AC-7 | D19 |
+| AC-7 | `media_public` mang host nguồn = 0, quét mọi cột chuỗi (`object_key`, `media_key`, `resource_record_key`) | E7 | ACT-AC-7 | D19, D50 |
 | AC-7 | lệnh đo không in host | E7 | ACT-AC-7 | D29 |
 | AC-7 | dòng cấy host bị CHECK chặn | E7 | ACT-AC-7 | D1 (cùng CHECK) |
 | AC-8 | lượt mẫu 200 tin S03, tỉ lệ, lý do, cỡ, số `giay_to`/`lo_nguon` | E8 | `act_mau` trên bản chép máy thu | không cấy: lượt thật gọi Haiku, chỉ chạy dưới khoá s4 |

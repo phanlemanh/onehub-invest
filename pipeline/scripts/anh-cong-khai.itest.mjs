@@ -355,6 +355,36 @@ test("ACT-AC-2 thứ tự ảnh theo media_order, không theo khoá ảnh (khoá
   });
 });
 
+test("ACT-AC-2 ảnh đầu bị loại trước cổng (hỏng, quá nhỏ, ngoài gốc) thì xét ảnh kế; ảnh trùng bị loại chỉ một lần gọi model", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { d, dich } = dichTam();
+    const hong = `${SNAP}/media/hong-noi-dung.jpg`;
+    writeFileSync(join(kho, "actx", hong), Buffer.from("khong phai anh"));
+    const be = `${SNAP}/media/be-150.jpg`;
+    writeFileSync(join(kho, "actx", be), await sharp({ create: { width: 150, height: 150, channels: 3, background: "#777" } }).jpeg().toBuffer());
+    await tin("act-h1"); await anh("act-h1", 0, hong); await anh("act-h1", 1, await tepAnh("ok"));
+    await tin("act-h2"); await anh("act-h2", 0, be); await anh("act-h2", 1, await tepAnh("ok"));
+    await tin("act-h3"); await anh("act-h3", 0, `${SNAP}/../../ngoai-h3.jpg`); await anh("act-h3", 1, await tepAnh("ok"));
+    // Hai tin chung một ảnh giấy tờ: một lần gọi model, tin hai dùng lại kết luận theo nội dung.
+    const gt = await tepAnh("giay_to", { ten: "chung-gt.jpg" });
+    await tin("act-g1"); await anh("act-g1", 0, gt);
+    await tin("act-g2"); await anh("act-g2", 0, gt);
+    const { fn, goi } = modelGia();
+    const ids = ["act-h1", "act-h2", "act-h3", "act-g1", "act-g2"];
+    const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "act-h", offerIds: ids });
+    const sai = [];
+    const o = (ten, ok) => { if (!ok) sai.push(ten); };
+    for (const id of ["act-h1", "act-h2", "act-h3"]) o(`${id}: ảnh đầu bị loại trước cổng → công khai ảnh 1`, (await pubCua(id)).map((r) => r.media_order).join() === "1");
+    o("ảnh giấy tờ chung hai tin: một lần gọi model cho ảnh ấy, tin hai dùng lại", goi.length === 4 && dem.dung_lai === 1);
+    o("ảnh giấy tờ chung: cả hai tin có dòng kiểm giay_to, không ảnh công khai",
+      (await c.query(`SELECT count(*)::int n FROM media_anh_kiem WHERE media_key IN ('act_act-g1_0', 'act_act-g2_0') AND ket_qua = 'giay_to'`)).rows[0].n === 2
+      && (await pubCua("act-g1")).length === 0 && (await pubCua("act-g2")).length === 0);
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual(sai, [], `ACT-AC-2: ô sai — ${sai.join(" · ")} · đếm ${JSON.stringify(dem)} · gọi ${goi.length}`);
+  });
+});
+
 test("ACT-AC-2 tệp có mà không đọc được (thư mục): ảnh loi_doc, lượt chạy tiếp tới ảnh kế", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await c.query(MIG);
@@ -514,8 +544,8 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     await c.query(`UPDATE media_public SET object_key = $1 WHERE resource_record_key = 'act-m1'`, [`${nhan}_cay12345.webp`]);
     await tin(`act-${nhan}`);
     await c.query(`INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
-      VALUES ('BBBBBBBBBBBBBBBBBBBBBB', 'S03', $1, 0, 'cayresource12345.webp', 480, 360)`, [`act-${nhan}`]);
-    so("cấy nhãn host vào object_key và resource_record_key → bộ quét đếm 2", (await doAnh(c, {})).co_host, 2);
+      VALUES ($2, 'S03', $1, 0, 'cayresource12345.webp', 480, 360)`, [`act-${nhan}`, `${nhan}${"B".repeat(22)}`.slice(0, 22)]);
+    so("cấy nhãn host vào object_key, media_key và resource_record_key → bộ quét đếm 3", (await doAnh(c, {})).co_host, 3);
     await c.query("ROLLBACK TO SAVEPOINT s");
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-7: ${sai.join(" · ")}`);

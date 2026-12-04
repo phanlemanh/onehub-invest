@@ -8,7 +8,7 @@
 // `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Khoá công khai qua `soatKhoaCongKhai` trước khi ghi: suy được từ cột
 // nào thì ném lỗi nêu tên cột. Đếm bỏ theo tin: `tin_nghi`, `khong_tep` (tin không ảnh nào có tệp); ảnh lẻ: `anh_khong_tep`,
 // `ngoai_goc`. Không in URL, host, chữ bài.
-//   node pipeline/anh-cong-khai.mjs --dich thu-muc --thu-muc <dir> [--nguon S03] [--model haiku] [--gioi-han N]
+//   node pipeline/anh-cong-khai.mjs --dich thu-muc --thu-muc <dir> [--nguon S03] [--model haiku]
 //   node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc   (E8, chỉ Mac mini dưới s4)
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
