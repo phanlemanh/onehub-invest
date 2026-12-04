@@ -8,7 +8,10 @@ set -euo pipefail
 NGUON="${NG0_NGUON:-oneinvest}"
 goc="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TEN=oneinvest_ng0_do_$$
-export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$TEN"
+# Máy chủ Postgres cho probe: $DBV_PG_SERVER (URL đầy đủ, không tên DB — cùng biến của pipeline/scripts/db-thu-dbv.mjs);
+# mặc định :5433 của Mac mini. M5: cổng 5433 không ổn định, đặt biến này trỏ cổng đang mở (P2 soát 04/12).
+MAY_CHU="${DBV_PG_SERVER:-postgres://oneinvest:oneinvest@localhost:5433}"
+export DATABASE_URL="${MAY_CHU%/}/$TEN"
 trap 'bash "$goc/db/db-thu.sh" "$TEN" --xoa >/dev/null 2>&1 || echo "do-may-thu: chưa xoá được $TEN"' EXIT
 if [ "$NGUON" = oneinvest ]; then
   bash "$goc/db/db-thu.sh" "$TEN"

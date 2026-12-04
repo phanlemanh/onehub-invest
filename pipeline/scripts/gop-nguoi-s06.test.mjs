@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 
 import { ganSdtS06 } from "../gan-sdt-s06.mjs";
+import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import * as LIB_THAT from "../lib/danh-ba-nguoi.mjs";
 import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
@@ -21,7 +22,9 @@ import { nap070 } from "../lib/nap-070.mjs";
 import { gopSaiDich, soN1 } from "./nap-lai-nguoi.mjs";
 
 const { docCongTac, docCongTacTheoNguon } = LIB_THAT;
-const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+// Rào DB thử TRƯỚC mọi kết nối (P2 soát 04/12, cùng lỗi sổ 03/12 localDbUrl): không còn giá trị dự phòng về DB máy thu;
+// thiếu DATABASE_URL hay tên không phải oneinvest_suite_* thì thoát 2.
+const DB_URL = chotDbThu({ ten: "gop-nguoi-s06" });
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const LIB = join(ROOT, "pipeline/lib");
 const DEM_DOC_LAP = readFileSync(join(ROOT, "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql"), "utf8");
