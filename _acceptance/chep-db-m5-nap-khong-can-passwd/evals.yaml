@@ -33,6 +33,7 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.script.ht58_soat_m5
-    status: not-run
-    expected: "Ngoài lượt chấm: soat-m5 ket-qua <sha> cho job_scripts.xanh = true, fail = 0"
+    long_running: true
+    expected: "exit 0; job scripts của ci-test-local trên git clone sạch của HEAD, container node chạy bằng uid không có dòng passwd: 0 ca đỏ, scripts/chep-db-sang-m5.test.mjs và scripts/chep-db-sang-m5-nap.test.mjs đều nạp và qua. Đối chứng: trên main f181dc3ed cùng job đỏ đúng tệp scripts/chep-db-sang-m5.test.mjs (lượt soát M5 58379d0d6-20261205T041802)"
+    paths: [scripts/chep-db-sang-m5.mjs, scripts/chep-db-sang-m5-nap.test.mjs, scripts/chep-db-sang-m5.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
