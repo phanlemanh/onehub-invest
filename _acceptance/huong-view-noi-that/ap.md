@@ -1,7 +1,8 @@
 # Áp CG12 — hướng, view, nội thất, pháp lý của tin
 
-Hồ sơ áp theo luật «chữ ký Cổng Bằng chứng kèm lời áp» (AGENTS.md). Phần máy thu áp sau khi PR gộp, từ `main`. **Phần cloud
-(DDL Supabase và lượt sync đầu mang bốn cột) chỉ chạy sau lời riêng của Mạnh** — chữ ký Cổng Bằng chứng không phủ phần này.
+Hồ sơ áp theo luật «chữ ký Cổng Bằng chứng kèm lời áp» (AGENTS.md). Phần máy thu áp sau khi PR gộp, từ `main`. Phần
+cloud (DDL Supabase và lượt sync đầu mang bốn cột): Mạnh đã trả lời «có» cho Hỏi-2 ở Cổng Phạm vi 02/12 (sổ quyết định); chạy sau Cổng
+Bằng chứng, sau khi máy thu kiểm xong, và báo Mạnh trước khi chạy.
 
 ## Lệnh áp
 
@@ -17,7 +18,7 @@ DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node pipeli
 Không thêm `-1` hay BEGIN/COMMIT: psql chạy từng câu một giao dịch, câu nào xong nhả khoá (thứ tự khoá giống 159, hồ sơ PL37).
 Không lấy được khoá trong 5 giây thì psql thoát khác 0; chạy lại cả tệp (161 chạy lại an toàn, AC-1).
 
-Cloud (sau lời riêng của Mạnh): `docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql` qua Management API, rồi lượt sync thường.
+Cloud (theo Hỏi-2, sau khi máy thu kiểm xong): `docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql` qua Management API, rồi lượt sync thường.
 
 ## Số chạy thử
 

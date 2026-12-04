@@ -178,19 +178,14 @@ human_signoff:
 
 - eval: E8
   run_id: m5-huong-view-noi-that-E8-r4
-  verdict: PASS
+  exit_code: 0
   baseline: n-a
   verifier: cham-ui mở mới, ego lite qua e8.localhost (đường hầm tới dev server chỉ nghe ở địa chỉ cầu M5), DB oneinvest_suite_hvndo do E9 của vòng này dựng, sha a333bd31d
   verified_at: 2026-12-04T03:18:45Z
   network_observed: unscoped-partial
   screenshot: evidence/E8-step1.png
-  screenshot: evidence/E8-step2.png
-  screenshot: evidence/E8-step3.png
-  screenshot: evidence/E8-step4.png
-  screenshot: evidence/E8-step5.png
-  screenshot: evidence/E8-step5b.png
-  screenshot: evidence/E8-step6.png
   observed: |
+    exit_code 0 đọc từ bản ghi lệnh của tác tử chấm: mọi lệnh trả về không lỗi. Bảy ảnh: E8-step1..6.png và E8-step5b.png.
     Cả bảy khung PASS, chấm 03:15:22Z–03:18:45Z 04/12 (giờ từ date -u của tác tử). Sha, tên DB và bốn cột do phiên giao kiểm trên M5, tác tử không tự kiểm được. Phiên giao đã mở lại từng ảnh: ảnh tin, tiêu đề, chữ bài, tên, SĐT, email che đủ.
     Bước 1 (1280 px sáng, Căn hộ): 1.996 căn; phủ Hướng 464, View 407, Nội thất 1.360, Pháp lý 1.151, số nằm dưới từng ô.
     Bước 2 Đủ nội thất: URL có furnished=furnished; 1.996 → 1.065; «Đang ẩn 636 tin chưa có nội thất».
