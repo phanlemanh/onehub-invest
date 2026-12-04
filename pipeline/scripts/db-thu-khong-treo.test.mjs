@@ -3,7 +3,7 @@
 // cây tạm vì nó gọi scripts/ci-db-init.mjs theo vị trí của chính nó; trong cây tạm bước dựng lược đồ là lệnh ngủ.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -66,7 +66,8 @@ ${than}`);
     const dong = so.split("\n");
     /** DB được tạo mà câu cuối chạm tới nó không phải DROP. */
     const sot = ten("CREATE DATABASE").filter((n) => !/^SQL DROP/.test(dong.filter((l) => l.startsWith("SQL ") && l.split(/\s+/).includes(n)).at(-1)));
-    return { ma, treo, ra, ms: Date.now() - t0, mo: dong.filter((l) => l === "MO").length, dong: dong.filter((l) => l === "DONG").length, tao: ten("CREATE DATABASE"), sot };
+    const soTep = join(t, "scripts/so.txt");
+    return { so: existsSync(soTep) ? readFileSync(soTep, "utf8") : "", ma, treo, ra, ms: Date.now() - t0, mo: dong.filter((l) => l === "MO").length, dong: dong.filter((l) => l === "DONG").length, tao: ten("CREATE DATABASE"), sot };
   } finally { mc.kill("SIGKILL"); }
 }
 
@@ -107,6 +108,23 @@ test("DTT-AC-2 kho mở lần lượt: xanh, đóng và xoá đủ sáu DB", asy
   assert.equal(r.ma, 0, r.ra);
   assert.equal(r.tao.length, 6);
   sach(r, "kho");
+});
+for (const [ten, cu, moi, mau] of [
+  ["không xoá DB", "for (const t of ten) await xoaDbThu(t);", "", /sót DB/],
+  ["không đóng kết nối", "c.on(\"error\", () => {}); await c.end().catch(() => {});", "", /treo quá trần|đóng/],
+]) test(`DTT-AC-2 đối chứng đỏ: kho ${ten} thì bị bắt`, async () => {
+  const r = await chay(kieuMoi(), { sua: (s) => { assert.ok(s.includes(cu), `khuôn «${cu}» không khớp`); return s.replace(cu, moi); } });
+  assert.throws(() => sach(r, "đột biến"), mau);
+});
+test("DTT-AC-2 đòi mở sáu cùng lúc qua kho: vẫn dựng lần lượt; kho bỏ hàng đợi thì thấy chồng nhau", async () => {
+  const than = `const kho = dbv.khoDbThu();
+before(async () => { await Promise.all(K.map(async (k) => kho.noi(await kho.tao(TEN(k))))); });
+after(async () => { await kho.dong(); });`;
+  const init = `import { appendFileSync } from "node:fs"; const f = new URL("./so.txt", import.meta.url);
+appendFileSync(f, "V"); await new Promise((r) => setTimeout(r, 300)); appendFileSync(f, "R");`;
+  const so = async (o) => { const r = await chay(than, { init, ...o }); assert.equal(r.ma, 0, r.ra); return r.so; };
+  assert.equal(await so({}), "VR".repeat(6));
+  assert.match(await so({ sua: (s) => { const m = s.replace("const p = hang.then(() => {", "const p = Promise.resolve().then(() => {"); assert.notEqual(m, s); return m; } }), /VV/);
 });
 test("DTT-AC-3 cấy lỗi giữa chừng (DB thứ tư): đỏ đúng lỗi cấy, tự thoát, không sót", async () => {
   const r = await chay(kieuMoi(`if (k === "d") throw new Error("LOI-CAY");`));
