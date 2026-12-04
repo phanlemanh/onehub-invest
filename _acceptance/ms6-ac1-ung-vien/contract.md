@@ -5,11 +5,11 @@ slug: ms6-ac1-ung-vien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 veto_state: mo
 veto_opened_at: 2026-12-04T04:57:41Z
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-04
 ---
 
 # Acceptance Contract: ms6-ac1-ung-vien
