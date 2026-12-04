@@ -190,6 +190,9 @@ const TAP: Tin[] = [
   { id: "offer_d1", nut: "D", pct: 21, over: { area_id: Q1 } },
   { id: "offer_r1", nut: "A", pct: 13, over: { kind: KIND.rent_lt, price_vnd: 15_000_000, price_perm2: 300_000 } },
   { id: "offer_n1" },
+  // Thành phố Z có tin thuê nhưng không tin thuê nào giá tốt: ô «thị trường không có căn giá tốt» (AC-5) cần trang có tin, không
+  // rơi vào trống «Đang thu thập».
+  { id: "offer_q2", over: { area_id: Q1, kind: KIND.rent_lt, price_vnd: 12_000_000, price_perm2: 240_000 } },
 ]
 
 const HOM_QUA = () => new Date(Date.now() - 86_400_000).toISOString()
@@ -408,7 +411,8 @@ test("CG14-AC-5 dự án rỗng sau lọc: tên dự án, nhiều dự án, mã 
     ["kind=sale&deal=1&project=A&price_min=9000000000", `Chưa có căn giá tốt ở ${TEN.A}`],
     ["kind=sale&deal=1&project=A,B&price_min=9000000000", "Chưa có căn giá tốt ở các dự án đã chọn"],
     ["kind=sale&deal=1&project=999999999", `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`],
-    ["kind=sale&deal=1&project=Z", `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`],
+    // Nút Z (không tên) vẫn có tin giá tốt z1 — chọn Z thì thấy z1 (AC-2); ô trống của nút không tên cần bộ lọc làm rỗng.
+    ["kind=sale&deal=1&project=Z&price_min=9000000000", `Chưa có căn giá tốt ở ${OFFER_PROJECT_FALLBACK}`],
     ["kind=sale&deal=1&project=D", `Chưa có căn giá tốt ở ${TEN.D}`],
   ]
   for (const [qs, tieuDe] of ca) {
