@@ -5,7 +5,7 @@
 // Thoát 0 khớp hết · 1 lệch · 2 sai cách gọi.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { loadavg } from "node:os";
+import { hostname, homedir, loadavg } from "node:os";
 import { join } from "node:path";
 import pg from "../../../pipeline/node_modules/pg/lib/index.js";
 import { donViHienTai } from "../../../pipeline/do-hang-ngay.mjs";
@@ -16,6 +16,12 @@ const HS = join(GOC, "_acceptance/bac-b1-chi-khu-cap-phuong");
 const MIG = readFileSync(join(GOC, "db/migrations/146_bac_b1_chi_khu_cap_phuong.sql"), "utf8");
 const LUI = readFileSync(join(HS, "ap-may-thu/146-lui.sql"), "utf8");
 const URL_ = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+// Soát vòng 3 (P2): chỉ đo trên máy thu. Vai máy đọc như ba-ben.sh (tệp hai-may.env); vai may-phat-trien (M5) thì từ chối — ở đó
+// `oneinvest` không phải DB máy thu và số đo không đại diện. Tên DB phải là `oneinvest`.
+const TEP_VAI = process.env.HAI_MAY_ENV ?? join(homedir(), ".config/onehub/hai-may.env");
+let VAI = "";
+try { VAI = (readFileSync(TEP_VAI, "utf8").match(/^VAI=["']?([^"'\n]*)/m) ?? [])[1] ?? ""; } catch { /* không có tệp vai */ }
+if (VAI === "may-phat-trien") { console.error(`may-thu: vai máy ${VAI} — E6 chỉ chạy trên máy thu dưới khoá s4`); process.exit(2); }
 
 const DINH = `SELECT md5(pg_get_functiondef('offer_core_complete(text,text,numeric,numeric,text)'::regprocedure)
   || pg_get_functiondef('offer_data_level(text,text,numeric,numeric,text,boolean)'::regprocedure)) AS h`;
@@ -30,6 +36,18 @@ const SQL610 = readFileSync(join(GOC, "pipeline/sql/610_data_level.sql"), "utf8"
 
 const c = new pg.Client({ connectionString: URL_, application_name: "b1-chay-thu" });
 await c.connect();
+const { rows: [dbr] } = await c.query("SELECT current_database() AS db");
+if (dbr.db !== "oneinvest") { console.error(`may-thu: DB ${dbr.db} không phải DB máy thu oneinvest`); await c.end(); process.exit(2); }
+// Đối tượng phụ thuộc hai hàm bậc và hàm IMMUTABLE khác gọi chúng — trên chính DB máy thu (soát vòng 3, P2 AC-1/AC-5): phải 0.
+const PHU_THUOC = `SELECT
+    (SELECT count(*) FROM pg_indexes WHERE indexdef ~ '(offer_core_complete|offer_data_level)')::int AS chi_muc,
+    (SELECT count(*) FROM pg_views WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_,
+    (SELECT count(*) FROM pg_matviews WHERE definition ~ '(offer_core_complete|offer_data_level)')::int AS view_vat,
+    (SELECT count(*) FROM pg_attrdef ad JOIN pg_attribute at ON at.attrelid = ad.adrelid AND at.attnum = ad.adnum
+      WHERE at.attgenerated <> '' AND pg_get_expr(ad.adbin, ad.adrelid) ~ '(offer_core_complete|offer_data_level)')::int AS cot_sinh,
+    (SELECT count(*) FROM pg_proc p WHERE p.provolatile = 'i' AND p.proname NOT IN ('offer_core_complete', 'offer_data_level')
+      AND p.prosrc ~ '(offer_core_complete|offer_data_level)')::int AS ham_immutable_goi`;
+const phuThuoc = (await c.query(PHU_THUOC)).rows[0];
 // Vòng 2: E6 ở model_evals nên chạy sau mọi lệnh khác; chờ tải 1 phút < 5 tối đa 30 phút, hết chờ vẫn đo, đo một lần.
 const batDauCho = Date.now(), taiDau = loadavg()[0];
 while (loadavg()[0] >= 5 && Date.now() - batDauCho < 30 * 60_000) await new Promise((r) => setTimeout(r, 15_000));
@@ -78,7 +96,10 @@ try {
   await c.query(LUI);
   const hSau = (await c.query(DINH)).rows[0].h;
   if (hSau !== hTruoc) lech.push(`định nghĩa sau tệp lùi khác trước khi áp (${hTruoc} → ${hSau})`);
-  ra.push(`Chờ máy yên ${phutCho} phút (tải lúc vào ${taiDau.toFixed(1)}, lúc đo ${taiDo.toFixed(1)}, ngưỡng 5, trần chờ 30 phút)`, `Đo lúc ${new Date().toISOString()} · tải 1 phút ${loadavg()[0].toFixed(1)} · giao dịch ROLLBACK, lock_timeout 5s, statement_timeout 10 phút`, "",
+  for (const [k, v] of Object.entries(phuThuoc)) if (v !== 0) lech.push(`đối tượng phụ thuộc ${k}: ${v} (phải 0)`);
+  ra.push(`Máy ${hostname()} · vai ${VAI || "(không có tệp vai)"} · DB ${dbr.db}`,
+    `Đối tượng phụ thuộc hai hàm bậc trên DB này: ${Object.entries(phuThuoc).map(([k, v]) => `${k} ${v}`).join(", ")}`,
+    `Chờ máy yên ${phutCho} phút (tải lúc vào ${taiDau.toFixed(1)}, lúc đo ${taiDo.toFixed(1)}, ngưỡng 5, trần chờ 30 phút)`, `Đo lúc ${new Date().toISOString()} · tải 1 phút ${loadavg()[0].toFixed(1)} · giao dịch ROLLBACK, lock_timeout 5s, statement_timeout 10 phút`, "",
     "## Loại khu × tin đủ bốn vế còn lại (đếm độc lập)", "", "| Nguồn | Loại khu | Tin |", "|---|---|---|",
     ...bang.map((r) => `| ${r.source} | ${r.loai_khu} | ${r.n} |`), "",
     "## Tin đủ lõi theo nguồn", "", "| Nguồn | Luật cũ | Luật 146 | Đếm độc lập (khu cấp phường) |", "|---|---|---|---|",

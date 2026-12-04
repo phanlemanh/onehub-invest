@@ -215,6 +215,21 @@ test("DA14B-AC-5 tệp lùi: cả hai về IMMUTABLE, thân 056, luật cũ; nh�
 });
 
 // ---------- AC-8 ----------
+test("DA14B-AC-8 CORE_SQL của DO1 theo luật đang có trong DB: tệp lùi (thân 056) thì cờ area_id theo luật cũ; đột biến luật mới cố định đỏ", async () => {
+  // Soát vòng 3 (P1): từ lúc main có mã DA14b tới lúc áp 146, và sau khi lùi, DO1 chạy mỗi giờ trên DB còn thân 056. Cờ area_id
+  // phải theo đúng hàm của DB, không thì ngày áp các dòng B1→B0 mang lý do «khac» thay vì «thieu-phuong».
+  const co = (dv, id) => { assert.ok(dv.get(`tin:${id}`), `thiếu đơn vị tin:${id}`); return dv.get(`tin:${id}`).core.area_id; };
+  await voiLuatCu(async () => {
+    const dv = await donViHienTai(c);
+    assert.equal(co(dv, "b1-tinh"), true, "DB thân 056: core.area_id của b1-tinh phải true (luật cũ)");
+    assert.equal(co(dv, "b1-phuong"), true, "DB thân 056: core.area_id của b1-phuong phải true");
+    const dot = await donViHienTai(c, { dotBien: "core-luat-moi-co-dinh" });
+    assert.equal(co(dot, "b1-tinh"), false, "đối chứng: luật mới cố định cho b1-tinh false trên DB thân 056 — thước bắt được");
+  });
+  const dv = await donViHienTai(c);
+  assert.equal(co(dv, "b1-tinh"), false, "DB đã áp 146: core.area_id của b1-tinh phải false");
+  assert.equal(co(dv, "b1-phuong"), true, "DB đã áp 146: core.area_id của b1-phuong phải true");
+});
 test("DA14B-AC-8 năm tệp hồ sơ áp; sao-luu.sh ra dump không rỗng; kiem-sau.sql chạy, in 's'; đối chứng luật cũ in 'i'", async () => {
   for (const t of ["README.md", "sao-luu.sh", "so-chay-thu.md", "146-lui.sql", "kiem-sau.sql"])
     assert.ok(existsSync(join(HS, "ap-may-thu", t)), `thiếu ap-may-thu/${t}`);

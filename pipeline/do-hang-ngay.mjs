@@ -24,15 +24,24 @@ import {
 import { khoangNgay, LAT_CUON_CHIEU, oBoDocLuat } from "./mau-soat-cuon-chieu.mjs";
 import { mucGan } from "./lib/muc-gan.mjs";
 
-// Cờ area_id: khu cấp phường — cùng luật với offer_core_complete của 146 (DA14b bac-b1-chi-khu-cap-phuong). Đột biến
-// `core-luat-cu` trả luật cũ (mọi area_id khác rỗng) cho chiều đỏ của thước.
-const CORE_SQL = (o, dotBien) => `jsonb_build_object(
+// Cờ area_id: cùng luật với offer_core_complete ĐANG CÓ trong DB (DA14b bac-b1-chi-khu-cap-phuong). DB đã áp 146 (hàm STABLE)
+// → khu cấp phường; DB còn thân 056 (IMMUTABLE: chưa áp, hay đã lùi bằng 146-lui.sql) → luật cũ, mọi area_id khác rỗng. Nhờ vậy
+// từ lúc main có mã này tới lúc áp 146, và sau khi lùi, DO1 và bậc trong DB không lệch nhau (soát vòng 3, P1 AC-8).
+// Đột biến `core-luat-cu` ép luật cũ, `core-luat-moi-co-dinh` ép luật mới bất kể DB — chiều đỏ của thước.
+const LUAT_PHUONG_SQL = `(SELECT provolatile FROM pg_proc
+    WHERE oid = to_regprocedure('offer_core_complete(text,text,numeric,numeric,text)')) = 's'`;
+const CORE_SQL = (o, dotBien) => {
+  const cu = `coalesce(${o}.area_id <> '', false)`;
+  const moi = `EXISTS (SELECT 1 FROM areas ka WHERE ka.id = ${o}.area_id AND ka.region_type = 'submarket')`;
+  const area = dotBien === "core-luat-cu" ? cu : dotBien === "core-luat-moi-co-dinh" ? moi
+    : `CASE WHEN coalesce(${LUAT_PHUONG_SQL}, false) THEN ${moi} ELSE ${cu} END`;
+  return `jsonb_build_object(
   'kind', coalesce(${o}.kind <> '', false), 'property_type', coalesce(${o}.property_type <> 'unknown', false),
   'price_vnd', coalesce(${o}.price_vnd > 0, false), 'area_m2', coalesce(${o}.area_m2 > 0, false),
-  'area_id', ${dotBien === "core-luat-cu" ? `coalesce(${o}.area_id <> '', false)`
-    : `EXISTS (SELECT 1 FROM areas ka WHERE ka.id = ${o}.area_id AND ka.region_type = 'submarket')`},
+  'area_id', ${area},
   'measured', (SELECT bool_and(coalesce(${o}.field_provenance -> k ->> 'measured', '') = 'true')
                  FROM unnest(ARRAY['kind','property_type','price_vnd','area_m2','area_id']) k))`;
+};
 
 export const THANG = "thang-0811";
 

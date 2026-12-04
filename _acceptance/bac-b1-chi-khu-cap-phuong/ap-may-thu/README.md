@@ -22,11 +22,16 @@ khi tải máy dưới 14. Năm tệp: `README.md` (tệp này), `sao-luu.sh`, `
    docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -1 < _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/146-lui.sql
    ```
    rồi chạy lại hai lệnh làm tươi ở bước 2. Tệp lùi trả `offer_core_complete` về thân 056 nguyên văn và `offer_data_level` về
-   `IMMUTABLE`; chạy thử đã chứng minh định nghĩa sau lùi giống hệt trước khi áp. Bản lược đồ ở bước 1 là đường cuối.
+   `IMMUTABLE`; chạy thử đã chứng minh định nghĩa sau lùi giống hệt trước khi áp. Bản lược đồ ở bước 1 là đường cuối. Lùi trọn
+   không cần revert mã: cờ `core.area_id` của DO1 (`pipeline/do-hang-ngay.mjs`, CORE_SQL) đọc độ biến động của `offer_core_complete`
+   trong DB — `STABLE` (146) thì luật phường, `IMMUTABLE` (thân 056) thì luật cũ — nên sau lùi DO1 tự về luật cũ, khớp bậc.
 5. **Kiểm sau** —
    ```bash
    docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -X < _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql
    ```
+
+**Từ lúc gộp tới lúc áp.** Các lượt DO1 mỗi giờ (`scripts/cloud-sync-do.sh`) chạy mã mới trên DB còn thân 056; CORE_SQL đọc độ
+biến động của hàm trong DB nên vẫn dùng luật cũ, khớp bậc đang có. Không cần áp ngay sau khi kéo main.
 
 **DO1 ngày áp (Hỏi-1 lối A, Mạnh duyệt 01/12): giữ thang `thang-0811`.** Lượt `do-hang-ngay --write` đầu tiên sau áp ghi khoảng 56
 dòng chuyển bậc «tụt» về B0 (đo 01/12: 51 đơn vị B1, 5 đơn vị B2 có khu không phải phường), mỗi dòng mang lý do thiếu trường lõi
