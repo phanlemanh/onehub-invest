@@ -702,6 +702,11 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
 
+**Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
+duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.
+- Code: `group_writing_convention_status`, `pipeline/scripts/do-quy-uoc-nhom.mjs`, `dq_check_results` `gcq1-quy-uoc` · RESO: —
+_Avoid_: luật nhóm, rule nhóm
+
 **Kiểm ngược**: mỗi tuần ISO, giấu giá trị đã có của một tin hay bài, cho đường làm giàu suy lại rồi so (bỏ-một-ra). Ra tỉ lệ
 đúng trên đúng + sai kèm cận dưới Wilson 95% và n, so tuần trước; «chênh có ý nghĩa» khi hai khoảng không chồng nhau. Tập đo
 ghi rõ (tin có số riêng, bài có chữ loại hình), nên không phải độ đúng trên mọi tin.
