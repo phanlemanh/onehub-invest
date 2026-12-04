@@ -80,6 +80,11 @@ export type OfferFilters = {
   deal: boolean;
   /** «Ẩn tin cần xác minh» (`?hide_suspect=1`); chỉ có tác dụng khi `deal`. */
   hideSuspect: boolean;
+  /**
+   * Mã nút dự án đã chọn (`?project=<id>,<id>`, CG14). Chỉ lọc khi `deal` bật; chế độ thường bỏ qua nhưng vẫn đọc để bật lại giá
+   * tốt thì lọc áp lại (AC-4).
+   */
+  projects: string[];
   sort: OfferSort;
   limit: number;
   offset: number;
@@ -147,6 +152,9 @@ const whole = (v: string | null, max?: number): number | null => {
 };
 const INT4_MAX = 2_147_483_647;
 const list = (v: string | null): string[] => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
+/** Mã nút dự án: số nguyên dương viết thường (không «0», dấu, phần lẻ); bỏ trùng, giữ thứ tự gõ. */
+const PROJECT_ID = /^[1-9]\d*$/;
+const projectIds = (v: string | null): string[] => [...new Set(list(v).filter((x) => PROJECT_ID.test(x)))];
 
 /** Đọc bộ lọc từ query string. Giá trị sai bỏ qua; `limit`, `offset` luôn nằm trong trần. */
 export function parseOfferFilters(q: URLSearchParams): OfferFilters {
@@ -168,6 +176,7 @@ export function parseOfferFilters(q: URLSearchParams): OfferFilters {
     hasPhone: q.get("has_phone") === "1",
     deal,
     hideSuspect: deal && q.get("hide_suspect") === "1",
+    projects: projectIds(q.get("project")),
     // «Giá tốt nhất» chỉ có nghĩa trong chế độ giá tốt; bật chế độ mà không chọn kiểu sắp thì đó là mặc định.
     sort: sort && OFFER_SORTS.includes(sort) && (sort !== "best-deal" || deal) ? sort : deal ? "best-deal" : "newest",
     limit: Math.min(OFFERS_MAX_LIMIT, limit),
