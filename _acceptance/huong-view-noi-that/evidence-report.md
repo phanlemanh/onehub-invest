@@ -180,7 +180,7 @@ human_signoff: Mạnh 2026-12-04
   run_id: m5-huong-view-noi-that-E8-r4
   exit_code: 0
   baseline: n-a
-  verifier: cham-ui mở mới, ego lite qua e8.localhost (đường hầm tới dev server chỉ nghe ở địa chỉ cầu M5), DB oneinvest_suite_hvndo do E9 của vòng này dựng, sha a333bd31d
+  verifier: config:dev_server.start   # cham-ui mở mới, ego lite qua e8.localhost (đường hầm tới dev server chỉ nghe ở địa chỉ cầu M5), DB oneinvest_suite_hvndo do E9 của vòng này dựng, sha a333bd31d
   verified_at: 2026-12-04T03:18:45Z
   network_observed: unscoped-partial
   screenshot: evidence/E8-step1.png
@@ -227,7 +227,7 @@ human_signoff: Mạnh 2026-12-04
   run_id: m5-huong-view-noi-that-E10-r4
   verdict: PASS
   baseline: n-a
-  verifier: cham-doc mở mới, chỉ đọc ba tệp đầu vào ở a333bd31d
+  judged_by: cham-doc mở mới, chỉ đọc ba tệp đầu vào ở a333bd31d
   verified_at: 2026-12-04T01:51:02Z
   human_override: Mạnh 2026-12-04 — Đạt
   output: |
