@@ -90,22 +90,38 @@ SELECT (SELECT count(*) FROM upd)::int AS doi,
        (SELECT count(*) FROM dung WHERE tho IS NOT NULL AND so IS NULL)::int AS sai_e164
 `;
 
+const MOC_STG = "FROM stg_chotot_ads s) x";
+
+/**
+ * PL38: câu gán số thu hẹp về tin trong `$2` cộng mọi tin cùng tài khoản với chúng (số ghép tính theo tài khoản). Không thấy mốc thì ném.
+ * @param {string} sql
+ */
+export function sqlGanPhamVi(sql) {
+  if (sql.split(MOC_STG).length !== 2) throw new Error("gan-sdt-s06: câu gán số đổi hình, không thu hẹp được (PL38)");
+  return sql.replace(MOC_STG, () => `FROM stg_chotot_ads s
+           WHERE s.list_id = ANY($2::bigint[])
+              OR nullif(btrim(s.payload ->> 'account_id'), '') IN (
+                   SELECT nullif(btrim(t.payload ->> 'account_id'), '') FROM stg_chotot_ads t
+                    WHERE t.list_id = ANY($2::bigint[]) AND nullif(btrim(t.payload ->> 'account_id'), '') IS NOT NULL)) x`);
+}
+
 /**
  * Gán số cho mọi tin S06, kể cả tin đã nghỉ. Chạy lại không đổi stg thì đổi 0 dòng. Trả số đếm, không trả số điện thoại.
  * Hàm phân xử chưa giữ khoá (chưa áp 068, hoặc migration sau ghi đè) thì không ghi: ghi lúc đó sẽ mất xuất xứ ở lượt phân xử kế.
  * View chưa có cột nhãn (chưa áp 070, hoặc migration sau ghi đè) thì số trực tiếp vẫn ghi, số ghép mới thì không, in CHUA-AP-070.
  * @param {import("pg").Client} client
- * @param {{ sql?: string }} [o] `sql` chỉ để test đột biến chạy trên đúng fixture.
+ * @param {{ sql?: string, listIds?: string[]|null }} [o] `sql` chỉ để test đột biến chạy trên đúng fixture; `listIds` (PL38): chỉ
+ *   các tin này và tin cùng tài khoản.
  * @returns {Promise<{doi: number, truc_tiep: number, ghep: number, rut: number, khoi_phuc: number, khong_ro: number, tai_khoan_hai_so: number, sai_e164: number, bo_qua: null|"CHUA-AP-068"}>}
  */
-export async function ganSdtS06(client, { sql = SQL_GAN } = {}) {
+export async function ganSdtS06(client, { sql = SQL_GAN, listIds = null } = {}) {
   if (!(await daCoPhanGiu068(client))) {
     console.log("gán SĐT S06: CHUA-AP-068 — hàm phân xử chưa giữ khoá seller_phone, lượt này không ghi");
     return { doi: 0, truc_tiep: 0, ghep: 0, rut: 0, khoi_phuc: 0, khong_ro: 0, tai_khoan_hai_so: 0, sai_e164: 0, bo_qua: "CHUA-AP-068" };
   }
   const coNhan = await daCoNhan070(client);
   if (!coNhan) console.log("gán SĐT S06: CHUA-AP-070 — view sale_offers chưa có cột nhãn, lượt này không ghi số ghép mới");
-  const { rows } = await client.query(sql, [coNhan]);
+  const { rows } = listIds ? await client.query(sqlGanPhamVi(sql), [coNhan, listIds]) : await client.query(sql, [coNhan]);
   return { ...rows[0], bo_qua: null };
 }
 
