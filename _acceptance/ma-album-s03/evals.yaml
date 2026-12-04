@@ -6,6 +6,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_ext
     expected: "exit 0; canonical có một mục media có group_layout_id, id_in_group; chạy đủ các tập khoá đã thấy, thiếu khoá tuỳ chọn vẫn nhận; tin chữ và ảnh đơn giống hệt bản trước vá; should-NOT-fire: params hỏng không sinh albumMeta và tin vẫn đi tiếp; dist build có albumMeta và không import gói @openclaw/* ra ngoài (runtime phát hành không có) — thiếu hay import ra ngoài thì in E1 FAIL, thoát 1 (đột biến trên bản chép dist qua E1_CHI_KIEM_DIST đã chứng). Vế group-gating tách thành E1b (khai không chạy), nên AC-1 ở S4 mới chứng một phần"
+    paths: [collector/openclaw/tests/ma-album/chay-extension.sh, collector/openclaw/tests/ma-album/dung-tu-patch.sh, collector/openclaw/ma-album-s03-extension.patch]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E1b
@@ -21,6 +22,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_mapper
     expected: "exit 0; gọi đúng toInternalMessageReceivedContext; in phiên bản runtime; media[].albumMeta tới nguyên vẹn; mẫu không khoá đủ trường cũ; ca bộ chiếu giả làm rơi mục đó thì phép thử bắt được"
+    paths: [collector/openclaw/tests/ma-album/mapper-runtime.test.mjs, collector/openclaw/tests/ma-album/home-thu.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E3
@@ -28,6 +30,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_handler
     expected: "exit 0; đầu vào là đầu ra thật của E2; body có albumMeta nguyên vẹn và, bỏ khoá đó ra, y hệt body của handler TRƯỚC vá (điểm rẽ nhánh với main) trên cùng sự kiện — mục albumMeta không thành ảnh; should-NOT-fire: sự kiện không có albumMeta, và tin ảnh thường, cho body y hệt handler trước vá; albumMeta sai kiểu hoặc ev.media không phải mảng không làm mất tin; không thêm dòng dbg-media"
+    paths: [collector/openclaw/tests/ma-album/handler-album.test.mjs, collector/openclaw/tests/ma-album/handler-runner.mjs, collector/openclaw/tests/ma-album/home-thu.mjs, collector/openclaw/handler.js]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E4
@@ -35,6 +38,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_api
     expected: "exit 0; tệp test album chạy và xanh; RawItem.meta.albumMeta giữ nguyên; kênh S03 ghi schemaVersion số kế tiếp; kênh khác (SnapshotWriter mặc định) giữ SNAPSHOT_SCHEMA_VERSION, khác số kênh S03, không sinh albumMeta; should-NOT-fire: albumMeta sai dạng không làm mất bài"
+    paths: [collector/src/**, collector/tsconfig.json, collector/package.json, collector/package-lock.json]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -44,6 +48,7 @@ evals:
     long_running: 45
     layer: backend-effect
     expected: "exit 0 trên DB thử; 077 chạy hai lần không lỗi; snapshot do SnapshotWriter thật sinh ghi đúng cột; snapshot cũ cho album_meta IS NULL, số bài không đổi; bộ nạp mới trên DB chưa có 077 vẫn nạp được; hai bộ nạp nhận số mới; transform S03 không đổi số dòng và giá trị canonical"
+    paths: [db/db-thu.sh, db/dau-luoc-do.sql, db/migrations/068_*, db/migrations/077_*, db/migrations/079_*, pipeline/tests/album-meta-nap.itest.mjs, pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/import-s08-row.mjs, pipeline/transform-zalo.mjs, pipeline/lib/**, pipeline/data/dvhc/**, collector/src/**, collector/tsconfig.json, collector/package.json]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6
@@ -51,6 +56,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_do
     expected: "exit 0; đủ các số báo; biên 2,0% không cảnh báo, trên 2% cảnh báo, trên 5% báo dừng; mẫu số chỉ nhóm tổng từ 2; khoá gom gồm hội thoại, người gửi, group_layout_id; should-NOT-fire: nhóm tổng bằng 1, nhóm dưới 10 phút và album vắt qua ranh cửa sổ không tính thiếu; không có lệnh ghi dữ liệu"
+    paths: [pipeline/do-anh-roi-s03.test.mjs, pipeline/do-anh-roi-s03.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
@@ -58,6 +64,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_tien_kiem
     expected: "exit 0; lệnh tiền kiểm tien-kiem.mjs chạy trên cây fixture (không đọc ~/.openclaw, gateway, launchd hay dist đang chạy): bản đúng qua (thoát 0, 8/8 xanh, in mốc transcript và băm cấu hình); tám điều kiện, mười hai ca hỏng (validate đỏ, thiếu marker, bộ canh chưa vá đếm transcript_events, lần chạy gần nhất không đạt hoặc quá 10 phút, cấu hình đổi băm, mã có lấy tin cũ, bản vá thêm đường gửi mới, build chưa vá lệch dist đang chạy, có phiên agent dở trong log gateway 60 phút, transcript_events tăng trong 60 phút, thiếu mốc 60 phút) mỗi ca thoát khác 0, in không được khởi động lại và đỏ đúng điều kiện của nó. Chạy tiền kiểm trên trạng thái thật là bước của lời giao triển khai cho ZV sau gộp (Notes)"
+    paths: [collector/openclaw/tests/ma-album/tien-kiem.test.mjs, collector/openclaw/tests/ma-album/tien-kiem.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E8
@@ -65,6 +72,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_lui
     expected: "exit 0; lệnh đọc đúng hai định dạng log và lệch múi giờ không làm phán sai; transcript_events tăng dù không có dòng timing trả dung-goi-Manh; bộ canh kill kèm có lượt trả dung-goi-Manh; chỉ mất marker và các điều kiện kênh trả lui-bat-lai; log gateway xoay inode (mv rồi tạo tệp mới) thì CLI đọc tệp mới và phán đổi theo dòng mới; log hook khoảng 300 nghìn dòng post 202 không làm hàm hay CLI sập; should-NOT-fire: dạng log 26/10, 27/10 và 29 phút không có post 202 đều không lùi; mẫu log 0 tên, ID tài khoản thu"
+    paths: [collector/openclaw/tests/ma-album/dieu-kien-lui.test.mjs, collector/openclaw/tests/ma-album/phai-lui.mjs, scripts/*-watchdog.sh]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E9
@@ -72,6 +80,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_dien_tap
     expected: "exit 0; bản cũ (handler trước vá thật, dist và plugin.json mang dấu bản cũ) được sao lưu TRƯỚC khi cài bản mới; đối chứng: bản mới khác sao lưu ở dist, handler, openclaw.plugin.json; không bật gateway nào; validate cấu hình thử đạt; monitor mới (có albumMeta) import động được từ chỗ cài thử; diff -r dist, handler, openclaw.plugin.json với sao lưu rỗng sau khôi phục và chỗ thử về bản cũ; ghi thời gian lùi (khôi phục tới khi đối chiếu xong, không gồm khởi động); should-NOT-fire: PID gateway thật không đổi, log thật không có dòng listener đóng mới, log chung của runtime không có dòng nào của lượt thử và log riêng của lượt có thêm dòng sau lần gọi openclaw (không thấy tệp log chung nào thì đỏ), thư mục thử không có khoá phiên. Known limits: chưa chứng gateway thử qua hết startup phases"
+    paths: [collector/openclaw/tests/ma-album/dien-tap-lui.sh, collector/openclaw/tests/ma-album/dung-tu-patch.sh, collector/openclaw/ma-album-s03-extension.patch, collector/openclaw/handler.js]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E10
@@ -79,6 +88,7 @@ evals:
     executor: script
     cmd: config:executors.script.mas3_patch
     expected: "exit 0; .patch áp lên 568ed825b ra đúng mã đã build; runtime-map, runbook-openclaw-hook không còn ghi poll 10 phút chưa đo và có dòng chạy lại phép thử bộ chiếu"
+    paths: [collector/openclaw/tests/ma-album/kiem-patch.sh, collector/openclaw/tests/ma-album/dung-tu-patch.sh, collector/openclaw/ma-album-s03-extension.patch, docs/ops/runtime-map.md, docs/ops/runbook-openclaw-hook.md]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E11
@@ -89,6 +99,7 @@ evals:
       - docs/ops/runbook-openclaw-hook.md
       - _acceptance/ma-album-s03/contract.md
     question: "Một người chưa làm việc này có đủ thông tin trong runtime-map và runbook để build, cài theo đúng thứ tự, kiểm hai phía và lùi bản vá theo đúng điều kiện và phạm vi lùi của hợp đồng không, và chỗ nào còn phải đoán?"
+    paths: [docs/ops/runtime-map.md, docs/ops/runbook-openclaw-hook.md, _acceptance/ma-album-s03/contract.md]
     evidence_required: [verdict, rationale]
 
   - id: E12a
