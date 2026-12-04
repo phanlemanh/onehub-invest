@@ -4,35 +4,35 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 1 4"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/dtt.sh 1 4
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
     expected: "exit 0, đúng 4 ca xanh, 0 đỏ, 0 bỏ qua: ca «đối chứng đỏ» bản cũ treo, ba lượt bản mới xanh và tự thoát."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 2 4"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/dtt.sh 2 4
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
     expected: "exit 0, đúng 4 ca xanh, 0 đỏ, 0 bỏ qua: kho mở lần lượt, tạo sáu xoá sáu, đóng hết kết nối; ba bản phá (không xoá, không đóng, bỏ hàng đợi) bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 4"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 4
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
     expected: "exit 0, đúng 4 ca xanh, 0 đỏ, 0 bỏ qua: ép trần 1 ms không chạm CREATE/DROP; một DB không xoá được thì DB khác vẫn được xoá; lỗi cấy ở DB thứ tư đỏ đúng lời; dựng đứng mãi đỏ ở 2000 ms, lời gọi tên DB, dưới 8 giây; không sót."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 4 2"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/dtt.sh 4 2
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
     expected: "exit 0, đúng 2 ca xanh, 0 đỏ, 0 bỏ qua: before hết giờ: huỷ, đóng kết nối mở muộn, xoá DB; bản bỏ phần huỷ và nhớ kết nối bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: test
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 5 1"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/dtt.sh 5 1
     paths: [pipeline/scripts/**, pipeline/tests/**, app/tests/**, scripts/**, _acceptance/db-thu-khong-treo/probes/**]
     expected: "exit 0, đúng 1 ca xanh, 0 đỏ, 0 bỏ qua: quét hơn 100 tệp, 0 chỗ; đối chứng kiểu cũ thấy 1."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -41,7 +41,7 @@ evals:
     executor: script
     layer: backend-effect
     long_running: 5
-    cmd: "bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi"
+    cmd: bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh xanh && bash _acceptance/db-thu-khong-treo/probes/tam-tep.sh cay-loi
     paths: [pipeline/scripts/**, app/tests/hang-gia-doc.test.tsx, db/migrations/**, db/db-thu.sh, _acceptance/db-thu-khong-treo/probes/**]
     expected: "Hai lượt: 8 dòng ĐẠT mỗi lượt, số ca xanh và bỏ qua từng tệp bằng moc-main.txt (lượt main trên cùng máy); riêng DBM-AC-5 đỏ ở mốc phải thành xanh, mỗi lượt thấy ít nhất một DB thử được tạo, và «ĐẠT không sót DB thử». Lượt cay-loi: mọi tệp mã 1, có lời «dựng lược đồ quá 1 ms»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
