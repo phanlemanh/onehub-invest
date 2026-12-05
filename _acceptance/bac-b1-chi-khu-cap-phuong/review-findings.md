@@ -1,4 +1,4 @@
-# Review findings — bac-b1-chi-khu-cap-phuong (DA14b, T3) — vòng 4 · sha d806ec5d0a1fd035cd8489031fdb83be98b77667
+# Review findings — bac-b1-chi-khu-cap-phuong (DA14b, T3) — vòng 4 · sha d806ec5d0a1fd035cd8489031fdb83be98b77667 (hồ sơ áp sửa ở e86ef7abb, bản chấm 28e06eee8)
 
 Phần đổi của vòng 4 so với vòng 3 (5ccb93784): CORE_SQL của DO1 đọc độ biến động của `offer_core_complete` trong DB (STABLE → luật phường, IMMUTABLE → luật cũ); ca itest `DA14B-AC-8 CORE_SQL của DO1 theo luật đang có trong DB` với đột biến `core-luat-moi-co-dinh`; `probes/may-thu.mjs` từ chối vai `may-phat-trien`, đòi DB `oneinvest`, in máy/vai/DB, đếm đối tượng phụ thuộc hai hàm bậc trên DB máy thu; README hồ sơ áp thêm hai khoảng «từ lúc gộp tới lúc áp» và «lùi trọn». E6 chạy trên máy thu ở d806ec5d0 (commit bằng chứng c93e427bf).
 
@@ -12,21 +12,11 @@ Thuộc DA14 `chi-so-muc-gan`, ngoài hồ sơ này, không soát ở đây: nh�
 - P2 AC-1, AC-5 «phép đếm phụ thuộc chỉ chạy trên DB dựng từ migration»: đã sửa (`probes/may-thu.mjs:43-51`, đòi 0 ở `:100`); E6 máy thu in 0 cho cả năm loại.
 - P2 AC-7 «E7 lấy phường bằng câu riêng»: cố ý để nguyên (`contract.md:77-80`), đưa ra thẻ làm mục Ngoài-6 để người chọn.
 
+Đã đóng trong vòng 4, sau bản sửa của tác giả e86ef7abb (chỉ `ap-may-thu/README.md`, `kiem-sau.sql`; gộp vào bản chấm ở 28e06eee8; giám khảo E8 mở mới đọc lại xác nhận cả hai hết):
+- P2 AC-8 «README nêu trước khoảng 56 dòng DO1 ngày áp, số đo 04/12 là 71»: README:41-45 nay ghi 71 dòng (66 B1, 5 B2) kèm câu số này tăng theo tin S03 chỉ tới tỉnh; `kiem-sau.sql:7`, `:13` ghi số 04/12 (S03 3.646 → 3.575, S05 5, S06 165.590; 71 dòng), khớp `so-chay-thu.md:23-27`.
+- P2 AC-8 «README nói lùi trọn không cần revert mã và không cần áp ngay»: README:25-30 giới hạn câu về lùi cho bậc và DO1, nêu đoạn `COMPLETE` của `600_data_flow.sql` và `data-flow-queries.ts` vẫn luật phường nên ô «đủ lõi» trên Ops lệch khoảng 71 tin; README:36-39 bỏ «không cần áp ngay», thay bằng «áp sớm sau khi kéo main».
+
 ## Trong hợp đồng
-
-- **README hồ sơ áp nêu trước «khoảng 56 dòng» DO1 ngày áp, số đo máy thu 04/12 là 71 dòng (66 B1, 5 B2)**
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md:36-38` (và `kiem-sau.sql:7`, `:13`)
-  severity: P2
-  AC: AC-8
-  source: measurement
-  detail: Hỏi-1 lối A (Mạnh xác nhận 05/12) đòi hồ sơ áp nêu trước số dòng chuyển bậc ngày áp để người đọc DO1 không hiểu nhầm là dữ liệu xấu đi. README vẫn mang số đo 01/12 (56 = 51 B1 + 5 B2); `so-chay-thu.md:27` đo 04/12 ra 71 (B1 149663 → 149597, B2 19578 → 19573), tăng theo số tin S03 có khu cấp thị trường (53 tin ngày 02/12, 71 tin ngày 04/12). `kiem-sau.sql:7` còn mốc «S03 3.768 → 3.712, S06 153.004» trong khi số mới là 3646 → 3575 và 165590; `:13` còn «khoảng 56 dòng». Hướng sửa: ghi số 04/12 và một câu nói số này tăng theo tin S03 chỉ tới tỉnh, nên ngày áp có thể cao hơn 71.
-
-- **README nói «lùi trọn không cần revert mã» và «không cần áp ngay sau khi kéo main», nhưng chỉ DO1 tự theo DB; đoạn COMPLETE của 600 và phường trên phiếu tin của app vẫn cứng luật phường**
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md:25-27`, `:33-34`
-  severity: P2
-  AC: AC-8
-  source: bugs
-  detail: Mã cứng ở `pipeline/sql/600_data_flow.sql:139-141` (COMPLETE dùng `region_type = 'submarket'`) và `app/src/lib/data-flow-queries.ts:247` (ward chỉ khi cấp phường), cả hai đi cùng nhánh này (DA14). Trong khoảng gộp → áp và sau khi lùi, bậc theo thân 056 còn ô «đủ lõi» trên trang dòng chảy Ops theo luật phường, nên khoảng 71 tin chỉ tới tỉnh lệch giữa hai ô. Đây là chỗ «ba bên lệch» vòng 3 đã nêu, nay chỉ đúng cho DO1. Hướng sửa: sửa câu README cho đúng phạm vi (DO1 tự theo DB; 600 COMPLETE và phiếu tin vẫn luật phường, nên ô Ops lệch bậc khoảng 71 tin trong hai khoảng đó), hoặc khuyên áp ngay sau khi kéo main.
 
 - **Chặn vai máy của E6 là danh sách cấm, lỏng hơn script mà chú thích nói đang làm theo**
   file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:21-25`
@@ -48,6 +38,20 @@ Thuộc DA14 `chi-so-muc-gan`, ngoài hồ sơ này, không soát ở đây: nh�
   AC: AC-8
   source: measurement
   detail: Đổi CORE_SQL sau này thì E4 bị coi là cũ và chạy lại, nhưng E4 chỉ chạy ca `DA14B-AC-4`, nên hồi quy «theo luật đang có trong DB» không bị bắt. Hướng sửa: thêm `pipeline/do-hang-ngay.mjs` vào `paths` của E9.
+
+- **README ghi «Hỏi-1 lối A, Mạnh duyệt 01/12», nhưng 01/12 mới là khuyến nghị; Mạnh xác nhận 05/12**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md:41`
+  severity: P3
+  AC: AC-8
+  source: measurement
+  detail: Dòng sổ 4 (01/12) là khuyến nghị; lời xác nhận của Mạnh ở dòng sổ 22 (2026-12-05T03:57:30Z), và trường `why` của dòng ấy đã gọi tên chỗ ghi ngày này. Nội dung lối A đúng, chỉ sai nguồn ngày. Giám khảo E8 vòng 4 (lượt đọc lại) nêu.
+
+- **Đầu `kiem-sau.sql` chỉ đòi chạy sau `bac-du-lieu --write`, mà câu 5 cần cả `do-hang-ngay --write`**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql:1`
+  severity: P3
+  AC: AC-8
+  source: measurement
+  detail: README bước 2 đã chạy cả hai lệnh trước bước kiểm sau, nên đi theo README thì không sai; người chạy riêng tệp kiểm sau có thể thấy câu 5 rỗng. Cùng lượt đọc lại nêu thêm: README đánh số bước lùi (4) trước kiểm sau (5) dù lùi theo kết quả kiểm sau — điều kiện lùi đã ghi rõ nên không hiểu sai.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 

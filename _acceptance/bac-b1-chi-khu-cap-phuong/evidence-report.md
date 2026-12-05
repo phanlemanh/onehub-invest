@@ -3,7 +3,7 @@ schema_version: 2
 feature_slug: bac-b1-chi-khu-cap-phuong
 verdict: PENDING-JUDGMENT
 failed_evals: []
-reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite trên M5 (05/12), E6 trên máy thu dưới s4 (04/12, KẾT: KHỚP). E8 judgment đề xuất PASS, chờ người chốt. Soát mã: không còn P1; hai P2 trong hợp đồng ở chữ README hồ sơ áp (AC-8) — xem review-findings.md"
+reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite trên M5 (05/12), E6 trên máy thu dưới s4 (04/12, KẾT: KHỚP). E8 judgment đề xuất PASS, chờ người chốt. Soát mã: không còn P1; hai P2 chữ README hồ sơ áp đã sửa ở e86ef7abb (chỉ _acceptance/), E8 đọc lại và E9 chạy lại trên bản sửa; còn P3 — xem review-findings.md"
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow); E6 do phiên N1 chạy trên Mac mini dưới s4 (evidence/s4-v4/e6-may-thu.txt); soát mã, phân loại phạm vi và E8 bằng tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
@@ -134,33 +134,31 @@ human_signoff:
     ba-ben 146: 178784 tin so, lệch 0 · đối chứng thân 056: lệch 71
 
 - eval: E8
-  judged_by: cham-doc mở mới, chỉ đọc năm tệp đầu vào ở d806ec5d0, rồi chấm lại vế 3 và vế 4 trên so-chay-thu.md của c93e427bf (số máy thu 04/12)
+  judged_by: cham-doc mở mới, chỉ đọc năm tệp đầu vào của ap-may-thu/ ở 28e06eee8 (bản sửa hai P2 của tác giả e86ef7abb gộp vào bản chấm), cùng contract.md và dòng sổ Hỏi-1 làm tiêu chí; lượt đọc trước ở d806ec5d0 + c93e427bf đề xuất PASS kèm hai P2 chữ README
   verdict: PASS (đề xuất)
-  verified_at: không ghi được giờ chính xác — kết quả lượt hai có trước 2026-12-05T03:57:30Z (dòng sổ d-20261205T035730Z-22 ghi sau khi đọc nó)
+  verified_at: không ghi được giờ chính xác — kết quả lượt đọc lại có trước 2026-12-05T05:27:50Z (giờ phiên chấm ghi khối này)
   rationale: |
-    Bốn vế đều đạt. Thứ tự sao lưu → áp → làm tươi → kiểm sau đúng (README bước 1 sao-luu.sh, bước 2 áp 146 rồi bac-du-lieu và do-hang-ngay --write, bước 5 kiem-sau.sql); bước 4 «Lùi» là bước có điều kiện.
-    Có điều kiện lùi (số kiểm sau lệch số chạy thử ngoài biên, hay job đêm lỗi ở hàm bậc) và cách lùi (psql -1 < 146-lui.sql, làm tươi lại, bản lược đồ là đường cuối). Tệp lùi đảo đúng hai thay đổi của 146; băm định nghĩa sau lùi trùng trước áp.
-    Số chạy thử có ngày giờ và số đơn vị: so-chay-thu.md (c93e427bf) «Đo lúc 2026-12-04T17:16:08.431Z», máy, vai, DB, «Đơn vị về B0: 71 (…)», ms và %, «KẾT: KHỚP».
-    Có câu DO1 ngày áp theo Hỏi-1 lối A (README «khoảng 56 dòng … số chính xác ở so-chay-thu.md»), nên vế đạt về hình thức; nhưng số ghi trước (56) thấp hơn số đo 04/12 (71) đúng 15 dòng B1 — đã đưa thành P2 trong hợp đồng ở review-findings.md, nên sửa trước khi áp. Lời Mạnh xác nhận lối A đã ghi vào sổ (d-20261205T035730Z-22).
+    Bốn vế đều đạt. Thứ tự đúng: sao lưu (README:7-8), áp 146 (:9-12), làm tươi bac-du-lieu rồi do-hang-ngay --write (:13-17), kiểm sau (:31-34).
+    Có điều kiện lùi (số kiểm sau lệch số chạy thử ngoài biên, hay job đêm lỗi ở hàm bậc) và cách lùi (146-lui.sql trả thân 056 IMMUTABLE, làm tươi lại, bản lược đồ là đường cuối) ở README:20-30.
+    Số chạy thử có giờ đo 2026-12-04T17:16:08.431Z (so-chay-thu.md:8) và số đơn vị: «Đơn vị về B0: 71» kèm B0/B1/B2 trước và sau (:27), ms ở :31-35.
+    README:41-45 nêu trước số dòng DO1 ngày áp theo lối A (giữ thang-0811): 71 dòng (66 B1, 5 B2), khớp so-chay-thu.md:23-27 (B1 giảm 66, B2 giảm 5), kèm câu số này tăng theo tin S03 chỉ tới tỉnh.
+    Hai P2 vòng 4 hết: số 56 → 71 ở README và kiem-sau.sql:7, :13; câu lùi và khoảng gộp → áp nay nói đúng phạm vi (chỉ bậc và DO1 theo DB; 600 COMPLETE và data-flow-queries.ts luật phường, ô «đủ lõi» Ops lệch khoảng 71 tin). Giám khảo nêu thêm hai P3 chữ (ngày duyệt Hỏi-1 ở README:41; điều kiện đầu kiem-sau.sql:1) — ghi ở review-findings.md, không đổi vế nào.
   human_override:  # chi nguoi ghi
 
 - eval: E9
-  run_id: m5-bac-b1-chi-khu-cap-phuong-E9-r4
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E9-r4b
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-05T03:50:12Z
+  verified_at: 2026-12-05T05:35:58Z
+  note: chạy lại ở 28e06eee8 (M5, 05:35:49–05:35:58Z) vì bản sửa e86ef7abb đổi hai tệp trong paths của E9 (ap-may-thu/README.md, kiem-sau.sql); lượt đầu m5-bac-b1-chi-khu-cap-phuong-E9-r4 ở d806ec5d0 lúc 03:50:12Z cũng xanh 2/2
   output: |
     ✔ DA14B-AC-8 CORE_SQL của DO1 theo luật đang có trong DB: tệp lùi (thân 056) thì cờ area_id theo luật cũ; đột biến luật mới cố định đỏ
     ✔ DA14B-AC-8 năm tệp hồ sơ áp; sao-luu.sh ra dump không rỗng; kiem-sau.sql chạy, in 's'; đối chứng luật cũ in 'i'
     ℹ tests 2
-    ℹ suites 0
     ℹ pass 2
     ℹ fail 0
-    ℹ cancelled 0
     ℹ skipped 0
-    ℹ todo 0
-    ℹ duration_ms 244.6985
 
 - eval: E10
   run_id: m5-bac-b1-chi-khu-cap-phuong-E10-r4
@@ -255,5 +253,5 @@ pipeline_a (suite, không phải eval của hồ sơ) đỏ một lần rồi xa
 Round 1: BLOCKED — lịch sử ở run-log.jsonl.
 Round 2: PENDING-JUDGMENT — mọi eval máy xanh; trần câu DO1 nới lên 2,5 s (sổ dòng 19).
 Round 3 (5ccb937849a9…, M5, 04/12): eval máy xanh trừ E6 chưa chạy (buộc máy thu) → BLOCKED; soát mã 1 P1 AC-8 (khoảng gộp → áp) và 5 P2. Bản chấm ở nhánh cham/bac-b1-chi-khu-cap-phuong-r3 (e0673b9f3).
-Round 4 (d806ec5d0a1fd035cd8489031fdb83be98b77667, M5 05/12 03:49–05:20Z; E6 trên Mac mini 04/12 17:04–17:16Z): mọi eval máy và 8 suite xanh; E8 đề xuất PASS. P1 vòng 3 đã sửa, có ca đỏ khi bỏ bản sửa. Còn hai P2 trong hợp đồng ở chữ README hồ sơ áp (số DO1 ngày áp 56 → 71; câu «lùi trọn không cần revert mã» chỉ đúng cho DO1) và ba P3 — sửa README trước khi áp.
+Round 4 (d806ec5d0a1fd035cd8489031fdb83be98b77667, M5 05/12 03:49–05:20Z; E6 trên Mac mini 04/12 17:04–17:16Z): mọi eval máy và 8 suite xanh; E8 đề xuất PASS. P1 vòng 3 đã sửa, có ca đỏ khi bỏ bản sửa. Hai P2 trong hợp đồng ở chữ README hồ sơ áp (số DO1 ngày áp 56 → 71; câu «lùi trọn không cần revert mã» chỉ đúng cho DO1) đã sửa ở e86ef7abb, gộp vào bản chấm 28e06eee8: E8 đọc lại đề xuất PASS, E9 chạy lại trên M5. Còn năm P3 trong hợp đồng.
 Ghi chú hạ tầng: lượt chạy theo ngưỡng tải 9 (tải lúc bắt đầu từng lệnh 4.8–8.7); pipeline_a chạy lại một lần vì ca chập chờn ngoài hồ sơ (xem Variance).
