@@ -136,6 +136,7 @@ evals:
   - id: E17
     criterion: AC-12
     executor: script
+    layer: backend-effect
     cmd: config:executors.script.da13_dem
     paths: ["db/migrations/*project_public_profiles*", app/src/lib/projects-public.ts, "_acceptance/trang-du-an-invest/probes/**"]
     expected: "Trên bản chép DB máy thu ở M5, READ ONLY: số dòng view = probes/dem-du-an-dat.sql (lệch 0) và trong ±5% của đích Hỏi-2, số dự án theo từng nguồn vế (a) in cạnh Coverage; SELECT DISTINCT tiến độ S08 và trạng thái bán S09 thật đều có trong ánh xạ (chữ lạ = 0, in danh sách khi đỏ); với mọi dự án, tổng tin qua loader thật = probes/dem-tin-du-an.sql (lệch 0); in dự án lệch đầu tiên khi đỏ. Hai câu đếm tự viết từ đặc tả (không đọc view, view 148, lib app); đối chứng đột biến: loader bỏ tin gắn mức toà thì đỏ."
