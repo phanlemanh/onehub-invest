@@ -3255,6 +3255,52 @@
       "ghi_chu": "Ba câu của Mạnh chốt ở Cổng Phạm vi: tin có dải có đủ điều kiện hiện không (VISIBLE và bậc B1 đang đòi area_m2); tin thuê cận dưới 88,7% có chấp nhận không; có nhận dải mức nhóm không. DDL cloud xin duyệt trước khi gộp, Claude tự chạy qua Management API. Thuật ngữ nhãn vào CONTEXT.md cùng hàng. Đọc phát biểu (từ PL18 và bộ đọc luật), không đọc thẳng silver_labels (Q5 07/11). Sửa 20/11: nhận phần Invest (hiện dải và khoảng giá/m² có nhãn suy ra, không vào lọc diện tích) và đồng bộ dải lên cloud từ CG16 — Hỏi-1, Mạnh duyệt Cổng Phạm vi CG16 19/11."
     },
     {
+      "ma": "GC4",
+      "slug": "thu-nguoc-dai-do-o-duoi-nguong",
+      "dot": "gc2-ngoai-0512",
+      "nhom": "l06-hang-cap-toa",
+      "phu": [
+        "GC4"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "GC2"
+      ],
+      "cau_giao": "Lệnh đo trên bản chép của diện tích suy ra thoát khác 0 và gọi tên ô khi một ô thật của thử ngược (kind × mức) rơi dưới ngưỡng độ chính xác, thay vì để lượt chấm xanh",
+      "bat_khi": "Trên bản chép, hạ ngưỡng của một ô đang đạt (hay cấy một ô dưới ngưỡng): lệnh đo đỏ, gọi tên ô; mọi ô đạt: xanh như hôm nay",
+      "vi_sao": "Ngoài-2 ở Cổng Bằng chứng GC2 (05/12, Mạnh chọn «mở hợp đồng mới»): dien-tich-suy-ra-db.sh bỏ qua thoát 1 của --thu-nguoc, nên E6 vẫn xanh khi một ô thật (ví dụ thuê · toà) dưới 80 %, và dải kém chính xác có thể lên GC3 mà không ai biết.",
+      "vung": [
+        "pipeline/scripts/dien-tich-suy-ra-db.sh",
+        "pipeline/scripts/dien-tich-suy-ra.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Cổng Phạm vi phải quyết cùng phán d-20261202T112043Z-26 của GC2 (lối A: ô thật dưới ngưỡng thì chặn ô ấy hay chỉ báo; chưa có lời Mạnh cho AC-6 của GC2). Hai hàng GC4, GC5 dưới cỡ mục tiêu mà vẫn tách: Mạnh chọn hai hợp đồng riêng ở Cổng Bằng chứng GC2."
+    },
+    {
+      "ma": "GC5",
+      "slug": "thu-nguoc-dai-tin-lui-phan-khu",
+      "dot": "gc2-ngoai-0512",
+      "nhom": "l06-hang-cap-toa",
+      "phu": [
+        "GC5"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "GC4"
+      ],
+      "cau_giao": "Thử ngược của diện tích suy ra đo cả nhóm tin lùi từ toà lên phân khu, in độ chính xác riêng cho nhóm ấy theo kind, cùng ngưỡng với tin ở đúng mức",
+      "bat_khi": "Trên bản chép, lệnh thử ngược in một dòng cho nhóm tin lùi (bán, thuê) với số mẫu và tỉ lệ dải trùm số thật; cấy nhóm tin lùi có dải lệch: lệnh đỏ theo luật của GC4",
+      "vi_sao": "Ngoài-3 ở Cổng Bằng chứng GC2 (05/12, Mạnh chọn «mở hợp đồng mới»): thử ngược chỉ đo tin ở đúng mức của nó, nên khoảng 496 tin thuê lùi từ toà lên phân khu nhận dải mà chưa có số độ chính xác nào chống lưng.",
+      "vung": [
+        "pipeline/lib/dien-tich-suy-ra.mjs",
+        "pipeline/scripts/dien-tich-suy-ra.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Đứng trên GC4 để ô dưới ngưỡng của nhóm tin lùi cũng làm đỏ lượt chấm. Chồng vùng với GC4 ở pipeline/scripts/dien-tich-suy-ra.mjs: lịch xếp nối tiếp."
+    },
+    {
       "ma": "GC0",
       "slug": "gan-nhan-theo-nhom-s03",
       "hang": "T3",
