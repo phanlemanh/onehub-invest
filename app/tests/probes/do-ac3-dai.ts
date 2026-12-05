@@ -50,6 +50,8 @@ async function main() {
   const mang = `ARRAY[${ids.map((x) => `'${String(x).replaceAll("'", "''")}'`).join(",")}]::text[]`
   const BIEN: [string, string][] = [
     ["hien-tai", "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"],
+    ["case", "(CASE WHEN o.area_m2 > 0 THEN true WHEN o.source <> 'S03' THEN false ELSE EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id) END)"],
+    // Tương đương LATERAL theo offer_id trong một vế WHERE: câu con vô hướng không băm được, tra từng tin thiếu m².
     ["vo-huong", "(o.area_m2 > 0 OR (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1))"],
     ["vo-huong-s03", "(o.area_m2 > 0 OR (o.source = 'S03' AND coalesce(o.area_m2, 0) = 0 AND (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1)))"],
     ["mang", `(o.area_m2 > 0 OR o.offer_id = ANY(${mang}))`],
@@ -65,6 +67,26 @@ async function main() {
     const ke = (await c.query(`EXPLAIN (ANALYZE, BUFFERS) ${sql}`, [TT])).rows.map((r) => r["QUERY PLAN"] as string)
     console.log(`--- EXPLAIN ${nhan}: ${ke.filter((d) => /SubPlan|Hash|Execution Time|Planning Time|offer_area_band|field_assertions|silver_labels/.test(d)).slice(0, 14).join("\n    ")}`)
   }
+
+  // EXPLAIN đúng câu trang đầu mà getPublicOffers gửi (bắt từ pool.query), newest và price-desc.
+  const { pool } = await import("../../src/lib/db")
+  const goc = pool.query.bind(pool) as (...a: unknown[]) => Promise<unknown>
+  let bat: { text: string; values: unknown[] } | null = null
+  ;(pool as unknown as { query: unknown }).query = (text: unknown, values?: unknown) => {
+    if (typeof text === "string" && text.includes("FROM khoa k")) bat = { text, values: (values as unknown[]) ?? [] }
+    return goc(text, values)
+  }
+  for (const sort of ["newest", "price-desc"]) {
+    for (const [nhan] of BIEN) {
+      bat = null
+      await mods.get(nhan)!.getPublicOffers(TT, parseOfferFilters(new URLSearchParams(`kind=sale&sort=${sort}`)))
+      const cau = bat as { text: string; values: unknown[] } | null
+      if (!cau) throw new Error(`KHONG BAT DUOC CAU TRANG ${nhan} ${sort}`)
+      const ke = (await c.query(`EXPLAIN (ANALYZE, BUFFERS) ${cau.text}`, cau.values)).rows.map((r) => r["QUERY PLAN"] as string)
+      console.log(`--- EXPLAIN trang đầu ${sort} ${nhan}:\n    ${ke.join("\n    ")}`)
+    }
+  }
+  ;(pool as unknown as { query: unknown }).query = goc
 
   // Đo xen kẽ như E4B-AC-3: mỗi sort, LAN lượt, lấy min; kiểm cùng kết quả với hien-tai.
   const khoa = (r: Awaited<ReturnType<Offers["getPublicOffers"]>>) => JSON.stringify([r.rows.map((x) => x.offerId), r.total, r.withPhone])
@@ -90,7 +112,6 @@ async function main() {
   console.table(bang)
   console.log(lech.length ? `KHAC KET QUA voi hien-tai: ${lech.join(", ")}` : "mọi biến thể cùng kết quả với hien-tai")
   await c.end()
-  const { pool } = await import("../../src/lib/db")
   await pool.end()
 }
 
