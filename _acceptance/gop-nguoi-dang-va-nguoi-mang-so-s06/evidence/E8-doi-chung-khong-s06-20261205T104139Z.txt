@@ -1,0 +1,24 @@
+bat_dau=2026-12-05T10:43:40Z sha=0b36c5fdc31292f6edaad3afb8494dcf0c49f541
+NOTICE:  database "oneinvest_ng0_do_75365" does not exist, skipping
+db-thu: oneinvest_ng0_do_75365 dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ng0_do_75365
+do-may-thu: ANALYZE oneinvest_ng0_do_75365 xong
+do-may-thu: DB oneinvest_ng0_do_75365 · ĐỐI CHỨNG --khong-s06 (bộ dựng bỏ S06 khỏi NGUON_GOP)
+| đếm độc lập trước giao dịch: cặp một–một S06 đủ điều kiện | 13784 |
+| đếm độc lập trước giao dịch: cặp môi giới S06 đủ điều kiện | 5463 |
+| đếm độc lập trước giao dịch: môi giới S06 mang SĐT | 0 |
+| lượt đuổi kịp: người mới · gộp · gop_cho S06 | 0 · 0 · 0 |
+| số gộp S06 (lượt bật) | 0 |
+| môi giới S06 mang SĐT trước → sau (bộ dựng) | 0 → 0 |
+| môi giới S06 mang SĐT sau (đếm độc lập) | 0 |
+| người 0 tin S06 trước giao dịch · mốc → sau | 13786 · 13786 → 13786 |
+| số dùng chung S06: số · cặp · người bị gộp | 2 · 12 · 0 |
+| gop_cho S03 đuổi kịp → bật · merged mốc → sau | 582 → 582 · 6 → 6 |
+| gop_cho S05 đuổi kịp → bật · merged mốc → sau | 14 → 14 · 0 → 0 |
+| thời gian dungNguoi lượt bật | 3.5 s |
+| ROLLBACK | xong — bản chép không đổi |
+KHÔNG ĐẠT: môi giới S06 mang SĐT sau = trước (0) — lượt bật S06 không gộp người nào
+KHÔNG ĐẠT: số gộp S06 = 0 (đối chứng dương: bản chép phải có cặp để gộp)
+KHÔNG ĐẠT: số gộp S06 0 ≠ số cặp một–một đủ điều kiện đếm độc lập trước giao dịch 13784
+KHÔNG ĐẠT: môi giới S06 mang SĐT sau 0 ≠ trước 0 + số cặp môi giới đủ điều kiện 5463
+do-may-thu: KHÔNG ĐẠT (4)
+MA_THOAT=1 ket_thuc=2026-12-05T10:46:05Z giay=145
