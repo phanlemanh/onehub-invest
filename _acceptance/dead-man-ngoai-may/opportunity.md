@@ -3,10 +3,10 @@ schema_version: 1
 slug: dead-man-ngoai-may
 feature: Khi máy thu tắt, mất mạng hay launchd chết, một job lịch ngoài máy (GitHub Actions 30′) đọc mốc facts và trạng thái S03 qua một route ops chỉ-đọc bằng token chỉ-đọc và mở issue trên cùng kênh của bộ đẩy khi facts cũ quá 60′ hoặc S03 không nối quá 60′
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh gõ ở phiên P3 «P3: VH4: build; VHZ4: build; GCH1: dừng; GT10: dừng; DA3: vòng 5; CG19: ego lite; HT50+HT57: duyệt Cổng Phạm vi», vế «VH4: build»
+decided_at: 2026-12-05T11:13:32Z     # ISO UTC — giờ máy lúc P3 nhận lời
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
