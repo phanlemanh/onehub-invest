@@ -14,14 +14,14 @@ import { docChiTietThuMuc } from "./import-s16-chi-tiet.mjs";
 function taoSnapshot({ error = undefined } = {}) {
   const thuMuc = mkdtempSync(join(tmpdir(), "s16-chi-tiet-nap-"));
   const item = {
-    source: "s16-vinhomes-market", kind: "mngt-can-chi-tiet", sourceId: "da|ma1", fetchedAt: null,
+    source: "s16-mngt", kind: "mngt-can-chi-tiet", sourceId: "da|ma1", fetchedAt: null,
     meta: { duAn: "da", khu: "khu-a", toa: "T1" },
     payload: { proj: "da", khu: "khu-a", tower: "T1", unitNumber: "ma1", areaUsing: 10 },
   };
   const buf = gzipSync(Buffer.from(JSON.stringify([item])));
   const files = [{ name: "items-0001.json.gz", sha256: createHash("sha256").update(buf).digest("hex"), bytes: buf.length }];
   writeFileSync(join(thuMuc, "items-0001.json.gz"), buf);
-  const manifest = { snapshotId: "vn__s16-vinhomes-market__2026-12-03T000000000", source: "s16-vinhomes-market", schemaVersion: 14, city: "vn", files, ...(error ? { error } : {}) };
+  const manifest = { snapshotId: "vn__s16-mngt__2026-12-03T000000000", source: "s16-mngt", schemaVersion: 14, city: "vn", files, ...(error ? { error } : {}) };
   writeFileSync(join(thuMuc, "manifest.json"), JSON.stringify(manifest));
   return thuMuc;
 }
