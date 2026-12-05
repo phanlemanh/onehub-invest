@@ -59,3 +59,17 @@ Dựng `oneinvest_suite_migthu` từ bản dump, áp vòng lặp trên với `-d
 
 Kết luận: vòng lặp áp chạy sạch trên bản sao `oneinvest` của M5. Áp thật vẫn chờ lời Mạnh; trước khi áp thật chạy lại bước
 sao lưu (bản dump trên là bản 22:52Z 04/12, dùng được nếu `oneinvest` chưa ghi gì từ đó).
+
+## Áp thật (ĐÃ LÀM 2026-12-05 03:23Z–03:25Z, chấm-2)
+Lời Mạnh qua GS, nguyên văn «M5: áp 8 migration» (gõ ở phiên GS khoảng 03:20Z 05/12). Chỉ DB `oneinvest` của M5; không chạm
+`oneinvest_may_thu`. Lúc áp không có `pg_dump` nào đang đọc `oneinvest` (hai làn pipeline_that và làn pipeline_a đã dựng xong DB lượt).
+
+| Bước | Kết quả |
+|---|---|
+| Sao lưu mới `pg_dump -Fc` | 03:23:58Z–03:24:36Z, mã 0, 38 giây, `~/onehub-backups/oneinvest-m5-truoc-mig-20261205.dump` 690M; `pg_restore -l` đọc được |
+| 129_ghi_tam_lo | 03:24:41Z; mã thoát không đọc được (lỗi vỏ zsh `PIPESTATUS` trong vòng lặp, không phải lỗi SQL); `-1` một giao dịch và vật thể có đủ (2 bảng, 2/2 cột) nên đã commit trọn; vòng lặp dừng, chạy tiếp các tệp sau bằng bash |
+| 130, 140, 143, 145, 148, 152, 159 | 03:24:51Z, mỗi tệp mã 0, dưới 1 giây; 152 in NOTICE «trigger … does not exist, skipping» như lượt thử |
+| So sau áp (`so-migration-m5.mjs`) | còn đúng 5 dòng nhiễu đã biết (038/056/059/066/085); tám dòng đề xuất biến mất |
+| Kiểm 145 | 1 |
+
+Cách lùi: ba lệnh mục «Cách lùi» ở trên, thay tên tệp bằng `~/onehub-backups/oneinvest-m5-truoc-mig-20261205.dump`.
