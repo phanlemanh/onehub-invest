@@ -49,6 +49,8 @@ const LOI_PIPELINE = [
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
   "_acceptance/huong-view-noi-that/ap-may-thu/**", // CG12: pipeline/scripts/huong-view-noi-that.itest.mjs đọc tệp lùi 161-lui.sql
+  // pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs (DA75 BDT-8) đọc hồ sơ áp thật: đủ năm mục, lệnh và số chạy thử.
+  "_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):

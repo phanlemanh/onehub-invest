@@ -40,6 +40,7 @@ executors:
     ui_lint_rules: "node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'"
     portal_static: "node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'"
   test:
+    bdt_ham: "node --test pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs"   # bi-danh-toa-con-thieu AC-1..AC-4 — hàm thuần luật gắn
     tg1_unit: "node --test pipeline/tests/the-dia-chi-nhom.test.mjs"   # the-dia-chi-nhom-s03 E2 — hàm dựng nháp, ma trận 16 ô
     tg1_db: "bash db/db-thu.sh oneinvest_suite_tg1 --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom.itest.mjs"   # the-dia-chi-nhom-s03 E1, E3 — áp 108, lệnh dựng nháp năm lớp
     tg1_lui: "bash db/db-thu.sh oneinvest_suite_tg1l --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom-lui.itest.mjs"   # the-dia-chi-nhom-s03 E9 — hồ sơ áp năm tệp + tệp lùi
@@ -1333,6 +1334,9 @@ executors:
     bdv_kiem: "node --test --test-concurrency=1 --test-name-pattern='^BDV-8:' pipeline/scripts/bi-danh-viet-tat-phan-khu.itest.mjs"   # bi-danh-viet-tat-phan-khu AC-8
     bdv_that: "node pipeline/scripts/bi-danh-viet-tat-phan-khu-that.mjs"   # bi-danh-viet-tat-phan-khu AC-9 — bản chép DB máy thu, DB máy thu chỉ đọc
     bdv_soat_nguon: "node pipeline/scripts/bi-danh-viet-tat-phan-khu-soat-nguon.mjs"   # bi-danh-viet-tat-phan-khu AC-7 — bộ soát tên nguồn (match_whole) trên bốn tên tắt, DB máy thu chỉ đọc
+    bdt_that: "bash pipeline/scripts/bi-danh-toa/do-that-kiem.sh"   # bi-danh-toa-con-thieu AC-5, AC-6 — chạy khô luật gắn trên DB máy thu, phiên chỉ đọc
+    bdt_ghi: "bash db/db-thu.sh oneinvest_suite_bdt --chay node --test --test-concurrency=1 pipeline/tests/bi-danh-toa.itest.mjs"   # bi-danh-toa-con-thieu AC-7 — buocGhepToa trên DB lượt
+    bdt_ap: "bash _acceptance/bi-danh-toa-con-thieu/ap-may-thu/dien-tap.sh"   # bi-danh-toa-con-thieu AC-8 — hồ sơ áp + diễn tập trên bản chép (giữ s4)
     gnt_chon: "node --test --test-concurrency=1 --test-name-pattern='^GNT-1:' pipeline/scripts/phan-khu-s16-ma-can.itest.mjs"   # gop-nut-trung-ma-can-s16 AC-1
     gnt_the: "node --test --test-concurrency=1 --test-name-pattern='^GNT-2:' pipeline/scripts/phan-khu-s16-ma-can.itest.mjs"   # gop-nut-trung-ma-can-s16 AC-2
     gnt_noi: "node --test --test-concurrency=1 --test-name-pattern='^GNT-3:' pipeline/scripts/phan-khu-s16-ma-can.itest.mjs"   # gop-nut-trung-ma-can-s16 AC-3
