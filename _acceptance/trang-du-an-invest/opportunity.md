@@ -3,10 +3,10 @@ schema_version: 1
 slug: trang-du-an-invest
 feature: Người xem mở trang một dự án trên Invest và thấy tên, quy mô, chủ đầu tư, pháp lý, huy hiệu trạng thái, toà, giá chủ đầu tư, quỹ căn và tin đang rao
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-05T00:43:57Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -26,7 +26,7 @@ Vì sao: Mạnh 08/11: thông tin dự án công khai; dự án hiện trên Inv
 
 ## Ngưỡng chết / ngưỡng UAT
 
-Mọi dòng `[đề xuất]` dưới đây là đề xuất của máy (P1, 05/12), chưa có lời Mạnh; Mạnh chốt ở Cổng Đáng.
+Mọi dòng `[đề xuất]` dưới đây là đề xuất của máy (P1, 05/12); Mạnh gõ «DA13: build» ở Cổng Đáng 05/12, nhận ngưỡng và timebox như ghi.
 
 - Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Chỉ dự án đạt tiêu chí mục 39 mở được trang, dự án không đạt trả 404; số tin đang rao khớp đếm SQL; không có tên nguồn trong HTML; slug mới có trong CONTEXT; tiêu chí hiển thị tính ngay trong hồ sơ dự án công khai của DA13 (Hỏi-3; DA20 về sau thay phần tiêu chí)» chưa?
 - Kết quả nào là SỐNG: [đề xuất] Chỉ dự án đạt tiêu chí mục 39 mở được trang, dự án không đạt trả 404; số tin đang rao khớp đếm SQL; không có tên nguồn trong HTML; slug mới có trong CONTEXT; tiêu chí hiển thị tính ngay trong hồ sơ dự án công khai của DA13 (Hỏi-3; DA20 về sau thay phần tiêu chí)
