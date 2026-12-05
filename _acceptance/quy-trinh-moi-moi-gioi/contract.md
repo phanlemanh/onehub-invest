@@ -234,10 +234,12 @@ Ai đọc phía sau:
   - Nút gọi `tel:` là của NG2, chỉ mở trình quay số trên máy người bấm. NG7 ẩn nút ấy với người có cờ.
 - Hỏi-1…Hỏi-6 trình ở Cổng Phạm vi (design doc mục «Hỏi»). Thiết kế viết theo khuyến nghị.
 - Hạng T3: sau Cổng Phạm vi có Cổng 1.5 duyệt kế hoạch.
-- Số migration xin GS ở S2 (sổ số do Mac mini giữ). Áp lên DB máy thu chỉ sau Cổng Bằng chứng, từ main, khi hồ sơ áp có đủ
+- Số migration (GS phán 05/12): hỏi LL ở S2, đúng lúc viết tệp; trước đó để `NNN`, không tự lấy số. Áp lên DB máy thu chỉ sau Cổng Bằng chứng, từ main, khi hồ sơ áp có đủ
   năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi (thử ở E1), lệnh kiểm sau.
 - NG2, NG3 vào main rồi gộp vào nhánh này trước S3. Ba tệp test cũ của E15 có trên nhánh sau lượt gộp ấy.
-- Route ghi `app/src/app/api/v1/ops/outreach/**` nằm ngoài vùng khai của hàng. Trước Cổng Phạm vi, hoặc khai thêm vùng, hoặc
-  chuyển sang server action trong vùng (hỏi GS ở S2). E10 quét cả hai chỗ.
+- Route ghi (GS phán 05/12, lối a): đặt ở `app/src/app/api/v1/ops/outreach/**`, cùng nếp các route dưới `api/v1/ops`. GS đã thêm
+  thư mục ấy vào vùng của NG7 trong `hang-viec.json`. Mọi route ghi qua cổng đăng nhập ops như route cạnh nó và ghi người bấm vào
+  `ops_audit`. Commit thêm route mang luôn thuật ngữ slug `outreach` trong `CONTEXT.md` (nhãn · code · slug · định nghĩa ·
+  _Avoid_), để test `route-slugs` không đỏ. E10 quét thư mục route này cùng lib.
 - Bảng kéo thả dùng `@reui/kanban`, thành phần miễn phí (không phải block Pro). Không cài được ở S3 thì dừng, hỏi GS; không tự vẽ.
 - Không đổi nghĩa ca cũ: `danh_ba_ops`, `ho_so_360`, `ds_moi_gioi` chạy nguyên văn (E15).

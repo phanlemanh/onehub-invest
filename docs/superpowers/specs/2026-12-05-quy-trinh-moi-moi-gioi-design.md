@@ -168,7 +168,7 @@ Bốn ô tính bằng SQL ở máy chủ, trên `party_outreach_log` và `party_
 
 - NG2 (`PersonBody`) và NG3 (bảng lọc, `people-loc.ts`) phải vào main, rồi gộp vào nhánh NG7, trước S3 của NG7.
 - NG0 vào main trước khi trình Cổng Phạm vi, để đếm lại cỡ bảng tiếp cận.
-- Số migration xin GS ở S2 (sổ số do Mac mini giữ).
+- Số migration: hỏi LL ở S2, đúng lúc viết tệp (GS phán 05/12); trước đó để `NNN`.
 
 ### Tệp chạm
 
@@ -176,9 +176,9 @@ Bốn ô tính bằng SQL ở máy chủ, trên `party_outreach_log` và `party_
 - `app/src/lib/ops/outreach.ts` — câu đọc và câu ghi, kèm `ops_audit` trong cùng giao dịch.
 - `app/src/lib/ops-access.ts` — bốn quyền mới.
 - `app/src/app/api/v1/ops/outreach/**/route.ts` — giao, đổi trạng thái, ghi cuộc gọi, đặt và gỡ cờ.
-  - Đường dẫn này nằm ngoài vùng khai của hàng (`app/src/app/ops/people`, `app/src/components/ops/people`, `db/migrations`).
-    Ở Cổng Phạm vi khai thêm vùng bằng `hang vung`.
-  - Lối khác là server action trong `app/src/app/ops/people/**`. Hỏi GS ở S2.
+  - GS phán 05/12 (lối a): route đặt ở đây, cùng nếp các route dưới `api/v1/ops`; GS đã thêm thư mục vào vùng của NG7.
+  - Mọi route qua cổng đăng nhập ops (`kiemQuyen`) như route cạnh nó, ghi người bấm vào `ops_audit`.
+  - Commit thêm route mang luôn thuật ngữ slug `outreach` trong `CONTEXT.md`, kẻo test `route-slugs` đỏ.
 - `app/src/app/ops/people/outreach/page.tsx` — bảng kéo thả.
 - `app/src/components/ops/people/outreach-*.tsx` — bảng, thẻ, hàng số, thanh giao, vùng «Tiếp cận».
 - `app/src/components/ops/people/person-body.tsx` (của NG2) — thêm một dòng đặt vùng «Tiếp cận».
