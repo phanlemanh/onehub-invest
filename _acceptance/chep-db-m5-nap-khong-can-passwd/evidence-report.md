@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và đối chứng trên M5) + soát mã ngữ cảnh mới vòng 1 (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff); mã vòng 2 không đổi
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 534a0b417ff74b0ecc70b4b000109caee6767f37
+verified_commit: 3c5d3050b203964c02c748ddbff02e7965e128a8
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -145,3 +145,7 @@ Round 2: PASS @dbde24683 — khoá dời sang `executors.script`; E1–E5 mã 0;
 ### Re-pin lần 1 — 2026-12-05, do hoá cũ do gộp main (suite-neu-doi.mjs)
 run_id: repin-20261205T025033Z-10749
 sha: 534a0b417ff74b0ecc70b4b000109caee6767f37 · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-05, do hoá cũ do HT10 vào main (cloud-sync.sh, do-nhip-cloud-sync*, cloud-sync-nhip.test.mjs rơi vào paths scripts/**)
+run_id: repin-20261205T051536Z-37025
+sha: 3c5d3050b203964c02c748ddbff02e7965e128a8 · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng
