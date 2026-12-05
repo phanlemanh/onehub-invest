@@ -15,6 +15,10 @@ export DATABASE_URL="${MAY_CHU%/}/$TEN"
 trap 'bash "$goc/db/db-thu.sh" "$TEN" --xoa >/dev/null 2>&1 || echo "do-may-thu: chưa xoá được $TEN"' EXIT
 if [ "$NGUON" = oneinvest ]; then
   bash "$goc/db/db-thu.sh" "$TEN"
+  # pg_dump không mang thống kê; db-thu.sh đường chép thẳng không ANALYZE. Lượt 05/12 02:20Z: câu đếm chạy 80 phút trên bản chép
+  # chưa thống kê (active, không chờ khoá) — GS phán 05/12: ANALYZE ở lệnh bọc, không đổi dem-doc-lap.sql.
+  docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -q -d "$TEN" -c "ANALYZE" >/dev/null
+  echo "do-may-thu: ANALYZE $TEN xong"
 else
   # Nguồn khác (M5: bản chép oneinvest_may_thu, GS 01/12): chép bằng pg_dump như db-thu.sh — db-thu.sh chỉ chép từ oneinvest.
   [[ "$NGUON" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "do-may-thu: nguồn chép phải dạng oneinvest_<…>, có «$NGUON»" >&2; exit 2; }
@@ -27,4 +31,6 @@ else
   "${DX[@]}" psql -U oneinvest -h localhost -q -d "$TEN" -c "ANALYZE" >/dev/null
   echo "do-may-thu: chép $NGUON sang $TEN xong"
 fi
+# Trần 45 phút cho mỗi câu của probe (gồm câu đếm): câu chậm tự chết thay vì giữ khoá s4 (GS 05/12). pg đọc PGOPTIONS.
+export PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c statement_timeout=45min"
 node "$goc/_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/do-may-thu.mjs" "$@"
