@@ -1,0 +1,114 @@
+schema_version: 1
+feature_slug: ho-so-360-nguoi
+# Ca «HS-AC-n» ở app/tests/ho-so-360-nguoi.test.tsx (node --test + tsx; lược đồ tạm có 055, 079 và hai bảng NG1 dựng bằng chính
+# migration của NG1, page thật dựng bằng renderToStaticMarkup với getSessionUser giả). Dòng NG1 trong E1, E2, E5, E6 dựng bằng
+# bước tổng hợp thật của NG1 (buocTongHopNguoi) chạy trên tin cấy — không INSERT tay vào hai bảng NG1, trừ ca NULL/0 của E2
+# (cột NULL không sinh được từ tin) ghi rõ trong ca. Mỗi phép đo mới có cặp hai chiều trên cùng fixture: vật lành xanh, bản đột
+# biến của chính mã hồ sơ đỏ với thông điệp ghim «HS-AC-n …».
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-1: người cấy hai tên, ba số (một trên tin, một trong bài, một chỉ ở bí danh), một tài khoản kênh chat, dòng NG1 có điểm 0,62 → thẻ có tên chính = tên sống mới nhất, ba căn cứ đúng số, ba liên kết tel: đúng ba số, tài khoản không nằm trong thẻ <a>, nhãn môi giới khi 5 tin sống và không có khi 4, lời giải thích có hai thành phần của potential_evidence; người không số → ô số «chưa biết»; chiều đỏ: đột biến đảo căn cứ hai số → «HS-AC-1 căn cứ số sai»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-2: ma trận tám ô × ba giá trị (số dương lệch nhau từng ô, 0, NULL) → mỗi ô hiện đúng giá trị NG1, NULL → «chưa biết», 0 → «0»; bảng NG1 bị DROP → hàng số, chân dung, biểu đồ tuần có «Chưa có số tổng hợp», trang vẫn 200; người không có dòng NG1 → cùng lời; quét mã people-ho-so.ts không có count( trên sale_offer_records cho các ô ấy; chiều đỏ: đột biến đọc n_offers_retired vào ô đang rao → «HS-AC-2 ô lệch NG1»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-3: người có tin sống ở ba phường (5, 3, 1 tin, một phường không hình), 2 tin sống không phường, 1 tin nghỉ ở phường thứ tư, tin ở hai dự án → bảng phường đúng thứ tự và số bằng câu đếm độc lập trong test, phường thứ tư không có, dòng «2 tin chưa biết phường», bảng dự án đúng; dữ liệu bản đồ gồm đúng hai phường có hình; người 0 phường → «Chưa biết vùng hoạt động»; chiều đỏ: đột biến bỏ lọc retired_at → «HS-AC-3 tin nghỉ lọt vào vùng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-4: người 57 tin sống + 3 tin nghỉ + 1 vai rút → trang 1 có 50 dòng, trang 2 có 10, ?trang=9 về trang 1; ?tt=dang-rao 57, ?tt=da-nghi 3; mỗi tin sống có href /ops/deals/<offer_id> đúng, tin nghỉ không có href; tin của vai rút không có; ô thiếu giá, thiếu loại nhà → «chưa biết»; giá/m² = giá ÷ m² làm tròn theo fmt chung khi có cả hai, thiếu một → «chưa biết»; HTML không chứa subject_key nào của người (61 chuỗi); chiều đỏ 1: đột biến hiện subject_key trong ô → «HS-AC-4 khoá tin lộ trên trang»; chiều đỏ 2: đột biến bỏ lọc vai rút → «HS-AC-4 vai rút lọt»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-5: bốn dòng tuần NG1 → dữ liệu biểu đồ đúng bốn tuần và số; sự kiện gộp, tách, nghỉ, một bí danh mới, một bí danh nghỉ, tin đầu tiên → sáu dòng, mới nhất trước, giờ Việt Nam (mốc 17:00Z hiện ngày hôm sau); chiều đỏ: đột biến bỏ registry_events → «HS-AC-5 thiếu sự kiện gộp»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-6: dòng NG1 có khoảng bán và thuê, tin sống 3 căn hộ, 2 nhà riêng, 1 unknown → tỉ lệ bán/thuê đúng, hai khoảng giá đúng p25–p75 NG1, phân bố loại nhà bằng câu đếm độc lập, unknown hiện «chưa biết», câu gợi ý nhắc loại nhà nhiều nhất và khu chính; người chỉ bán → không có dòng khoảng thuê; chiều đỏ: đột biến đếm cả tin nghỉ → «HS-AC-6 phân bố loại nhà lệch»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-7: ma trận 5 vai × (người cuối, người đã gộp) qua page thật — khách, user thấy «Cần đăng nhập ops.» không pty_; viewer thấy mã và số đếm, không giá trị bí danh, số, tài khoản nào (danh sách chuỗi cấy); ops, admin thấy; người merged → «Đã gộp vào» + href /ops/people/<người cuối>, không có hàng số và danh sách tin; bảng phát biểu liên lạc có dòng đã rút mang dấu; VERCEL=1 và lược đồ thiếu parties → «Chỉ ở máy thu», 0 truy vấn tới parties, party_roles, registry_aliases, party_contacts, party_activity_*; khoá sai → 404; chiều đỏ: đột biến bỏ nhánh viewer ở thẻ liên hệ → «HS-AC-7 viewer thấy bí danh»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.ho_so_360
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx, app/tests/ho-so-360-nguoi.test.tsx]
+    expected: "exit 0; ca HS-AC-8: câu đọc vùng hoạt động ném lỗi → HTML có «Thử lại» trong vùng ấy và các vùng khác vẫn có nội dung; mỗi vùng có Skeleton fallback riêng (đếm ranh Suspense); người 0 tin → «Người này chưa có tin nào»; ?tt=da-nghi khi 0 tin nghỉ → «Không có tin ở trạng thái này» + href «Xem tất cả»; PersonBody dựng riêng cho cùng HTML vùng như trong trang; chiều đỏ: đột biến gộp các vùng vào một RegionError → «HS-AC-8 lỗi một vùng làm mất vùng khác»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.hs360_that
+    paths: [app/src/components/ops/people/person-*.tsx, app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi-that.ts]
+    expected: "exit 0; trên bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc; DB chung hay không có hai bảng NG1 → thoát 2 có tên; lượt tổng hợp NG1 phải chạy sau lượt nạp cuối của bản chép, không thì thoát 2 «NG1 cũ hơn tin»): chọn bằng SQL người S03, S06 nhiều tin sống nhất có ≥ 5 tin, người S05 theo lời ngưỡng Hỏi-2, một người S06 có tin mà 0 phường; dựng PersonBody cho bốn người → (a) mỗi HTML có đủ bảy tiêu đề vùng; (b) đối chứng dương: với mỗi cột NG1 khác NULL, vùng tương ứng không chứa «chưa biết» hay «Chưa có số tổng hợp»; (c) n_offers_active + n_offers_unknown của NG1 = số dòng danh sách ?tt=dang-rao, lệch 0; (d) mọi tin đang rao ở trang 1 của cả bốn người gọi bên đọc của /ops/deals (getDeal) trả đúng một dòng, in số đã thử và số rỗng theo bán/thuê và theo nguồn, ngưỡng 0 rỗng; (e) 0 subject_key của người trong HTML; (f) người 0 phường có «Chưa biết vùng hoạt động»; in các dòng đếm (không tên, không số điện thoại); chiều đỏ 1: --doi-chung đổi một người sang khoá không tồn tại → thoát 1 «HS-AC-9 không dựng được hồ sơ»; chiều đỏ 2: --doi-chung-ng1 chạy bản đột biến của bên đọc bỏ cột main_area_id → thoát 1 «HS-AC-9 vùng hoạt động mất số NG1»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx]
+    steps:
+      - "Bản chạy: dev server của worktree ho-so-360-nguoi (cấu hình trong .claude/launch.json trỏ worktree), DB máy thu có NG1 đã chạy; đăng nhập tài khoản thử admin của scripts/dev-ops-account.mjs qua loginState của scripts/ui-capture-login.mjs; không lên thì FAIL «bản chạy không lên»"
+      - "1280 px sáng: hồ sơ môi giới S03 nhiều tin nhất → evidence/E10-step1.png; hồ sơ môi giới S06 nhiều tin nhất → evidence/E10-step2.png"
+      - "1280 px tối: hồ sơ S06 cuộn tới danh sách tin, bấm tin đang rao đầu tiên → ghi URL đích; quay lại → evidence/E10-step3.png"
+      - "390 px sáng: hồ sơ người S05 nhiều tin nhất → evidence/E10-step4.png; ghi document.documentElement.scrollWidth và clientWidth"
+      - "Đăng nhập tài khoản thử viewer: hồ sơ S06 ở step2 → evidence/E10-step5.png"
+    expected: "Mỗi hồ sơ thấy bảy vùng (thẻ liên hệ, hàng số, vùng hoạt động, danh sách tin, lịch sử, chân dung, bằng chứng); vùng thiếu dữ liệu có chữ «chưa biết» hay «Chưa có số tổng hợp», không ô trống câm; không cột khoá tin; URL đích ở step3 là /ops/deals/<offer_id> và trang ấy mở được căn; tối đọc được; scrollWidth = clientWidth ở 390 px; ở step5 tên, số, tài khoản «Ẩn với vai Người xem», số đếm vẫn hiện."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.hs360_gate
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx]
+    expected: "exit 0; design-gate (a11y/slop) xanh trên từng tệp giao diện person-* và trang [partyKey]"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/person-*.tsx]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.hs360_that
+    paths: [app/src/lib/ops/people-ho-so.ts, app/tests/ho-so-360-nguoi-that.ts]
+    expected: "exit 0; cùng lệnh E9: chạy câu phân rã phường, dự án, loại nhà thật của people-ho-so.ts trên người nhiều vai sống nhất của bản chép, ba lần, in trung vị mili giây; ngưỡng trung vị ≤ 1.000 ms (đo S1 05/12: 133 ms, người 9.161 vai); vượt → thoát 1 «HS-AC-3 câu phân rã chậm — báo GS xét bảng ở NG1»; đối chứng: --tran-ms 1 phải thoát 1 với cùng thông điệp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.danh_ba_ops
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops/people.ts, app/tests/danh-ba-nguoi-tren-ops.test.tsx]
+    expected: "exit 0; bộ ca cũ của danh-ba-nguoi-tren-ops (DBN, CTV, SHS) xanh trên trang mới; DBN-AC-4 kiểm bốn tin sống bằng href /ops/deals/<offer_id> thay cho chuỗi khoá, vế vai rút và chiều đỏ giữ nguyên"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
