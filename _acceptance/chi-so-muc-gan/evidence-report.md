@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d2d75b747f3117b2be7834c356ef21182d4b5e96
+verified_commit: 655cd1bdbbbdea881220fcca7314f716366bad6a
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -264,3 +264,7 @@ Round 5: chỉ E13 (lời Mạnh). E13 xanh 7/7; E1–E12, E14, E15 và suite l�
 - **E13 chạy trong khe M5 yên:** chờ lượt HT10 của chấm-2 xong và GS chép bản `oneinvest_may_thu` mới (12:35Z) rồi báo «M5 rảnh». E13 không đọc bản chép máy thu (cụm dùng một lần dựng từ migration). 12:38:39Z → 12:38:56Z, tải 4,2, 7/7, exit 0. Nhật ký: `nhat-ky-m5/r5-e13.txt`.
 - **Verdict PASS** ghép từ E13 vòng 5 và 14 eval vòng 4. Năm phát hiện của vòng 4 trong `review-findings.md` giữ nguyên, chờ Cổng Bằng chứng định đoạt.
 
+
+### Re-pin lần 1 — 2026-12-05, do gộp main ff06605ac (CG11) vào nhánh DA14, gỡ xung đột 600_data_flow.sql, ghim lại trên M5
+run_id: repin-20261205T040203Z-57488
+sha: 655cd1bdbbbdea881220fcca7314f716366bad6a · suites: 8 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · ngoài làn máy: E11
