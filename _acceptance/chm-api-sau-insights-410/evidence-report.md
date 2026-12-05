@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc diff, hợp đồng, evals)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f3b1a4aa116c1fe8f3b1c7ab827ac146372a1d9d
+verified_commit: 4250c5c77970a7e02f505b1176add741e94e1b14
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -124,3 +124,7 @@ trong hợp đồng (chiều đỏ không gọi phép đo thật, cột khoá ng
 ### Re-pin lần 1 — 2026-12-05, do hoá cũ do lấy main 41681ed0 vào nhánh (GS 05/12)
 run_id: repin-20261205T123306Z-52436
 sha: f3b1a4aa116c1fe8f3b1c7ab827ac146372a1d9d · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/8
+
+### Re-pin lần 2 — 2026-12-05, do hoá cũ do lấy main efa86e07 vào nhánh (GS 05/12, lần 2)
+run_id: repin-20261205T134006Z-55172
+sha: 4250c5c77970a7e02f505b1176add741e94e1b14 · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
