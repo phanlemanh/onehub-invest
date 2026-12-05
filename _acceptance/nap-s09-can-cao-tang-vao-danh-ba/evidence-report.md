@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 710bf2edec42d01b1f2f857469b8a09152d5fc14
+verified_commit: 30d50fec335ecb37aa92df255e2cbfdb20881666
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -217,3 +217,7 @@ Không có eval judgment nào trong hợp đồng này, nên không có panel gi
 Round 1: E13 bị BLOCKED vì lệnh chạy quá 30 phút; khai long_running cho lệnh suite pipeline_that rồi chạy lại.
 Round 2: không có dữ liệu trong tác vụ này.
 Round 3: mọi eval E1–E13 và bảy lệnh suite đều đạt; verdict PASS.
+
+### Re-pin lần 1 — 2026-12-05, do stale do main chạm sync-cloud.mjs + components/ops (GS 06/12)
+run_id: repin-20261205T193215Z-51625
+sha: 30d50fec335ecb37aa92df255e2cbfdb20881666 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · ngoài làn máy: E11, E12 · diff chạm vật đo ngoài làn máy: E12 — chưa chứng lại, đi vòng S4 delta
