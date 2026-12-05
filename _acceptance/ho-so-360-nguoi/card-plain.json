@@ -1,0 +1,50 @@
+{
+"feature_plain": "Người vận hành mở hồ sơ của bất kỳ môi giới nào và thấy trên một trang: thẻ liên hệ, vùng hoạt động, danh sách tin bấm được, lịch sử hoạt động, chân dung và bằng chứng.",
+"will_do": [
+{"id": "AC-1", "p": "Sẽ hiện thẻ liên hệ đầu trang: tên chính và tên khác, mã nguồn S0x, nhãn «Có thể là môi giới · suy luận» khi người có từ 5 tin còn sống, từng số đang dùng kèm căn cứ và bấm gọi được, tài khoản kênh chat dạng chữ, lần đầu và lần cuối thấy, điểm tiềm năng kèm lời giải thích; ô nào thiếu ghi «chưa biết»."},
+{"id": "AC-2", "p": "Sẽ hiện hàng số (tin đang rao, mới 30 ngày, đã nghỉ, bán, thuê, số phường, số dự án, số tuần hoạt động trên 13) lấy đúng từ bảng số tổng hợp NG1, trang không tự đếm lại; ô trống ghi «chưa biết», số 0 ghi 0; chưa có bảng tổng hợp thì ghi «Chưa có số tổng hợp» mà trang vẫn mở."},
+{"id": "AC-3", "p": "Sẽ hiện vùng hoạt động: bảng phường và bảng dự án xếp theo số tin còn sống nhiều nhất trước, tin không rõ phường gom một dòng, bản đồ tô các phường của người; người không có phường nào thấy «Chưa biết vùng hoạt động»; với người nhiều tin nhất, phần này tính xong dưới 1 giây trên máy thu."},
+{"id": "AC-4", "p": "Sẽ hiện danh sách tin của người, 50 tin một trang, lọc được «đang rao» và «đã nghỉ»: mỗi dòng có loại, loại nhà, giá, m², giá/m², phường, dự án, trạng thái, lần đầu và lần cuối thấy; tin đang rao bấm mở trang tin bên Ops, tin đã nghỉ không bấm được; tin của vai trò đã rút không hiện; trên trang không còn mã khoá băm của tin."},
+{"id": "AC-5", "p": "Sẽ hiện lịch sử hoạt động: biểu đồ số tin theo tuần lấy từ bảng tổng hợp NG1, và dòng sự kiện (tin đầu tiên, gộp, tách, nghỉ, bí danh mới, bí danh nghỉ) xếp mới nhất trước, mỗi sự kiện một dòng kèm ngày giờ Việt Nam."},
+{"id": "AC-6", "p": "Sẽ hiện chân dung người: tỉ lệ bán/thuê, khoảng giá thường gặp theo bán và thuê, khu và dự án chính, phân bố loại nhà (loại không rõ gom thành «chưa biết»), và một câu gợi ý mở lời dựng từ các số ấy; người chỉ bán thì không có dòng khoảng giá thuê."},
+{"id": "AC-7", "p": "Sẽ hiện vùng Bằng chứng (bảng bí danh, bảng liên lạc kèm căn cứ, lớp căn cứ, đã rút); hồ sơ người đã gộp chỉ hiện thẻ «Đã gộp vào …» trỏ sang người cuối kèm vùng Bằng chứng; vai Người xem không thấy bí danh, số, tài khoản; khách và người dùng thường không vào được; trên cloud hay DB thiếu bảng hiện «Chỉ ở máy thu»; mã người sai ra trang không tìm thấy."},
+{"id": "AC-8", "p": "Sẽ để mỗi vùng tải và báo lỗi riêng: vùng lỗi có nút «Thử lại» mà vùng khác vẫn hiện, người chưa có tin thấy «Người này chưa có tin nào», lọc không khớp thấy «Không có tin ở trạng thái này» kèm «Xem tất cả»; phần thân hồ sơ đặt ở chỗ khác vẫn ra giống hệt, để khung xem nhanh (NG3) dùng lại."},
+{"id": "AC-9", "p": "Sẽ mở được hồ sơ người thật trên bản chép DB máy thu — môi giới nhiều tin nhất của S03, của S06, người S05 theo lời ngưỡng anh chốt ở Hỏi-2, và một người S06 có tin mà không rõ phường: mỗi hồ sơ đủ bảy vùng, có số thì không ghi «chưa biết», số đang rao khớp danh sách lọc «đang rao», mọi tin đang rao ở trang 1 mở được, không lộ mã khoá tin, đọc được ở nền sáng, nền tối và màn 390 px không cuộn ngang."}
+],
+"wont_do": [
+{"id": "OOS-1", "p": "KHÔNG làm trong vòng này: Zalo trên hồ sơ (NG4), người liên quan và gộp người liên nguồn, khung xem nhanh trên danh sách (NG3), quy trình mời và nhật ký cuộc gọi (NG7), bản cloud (NG5)."},
+{"id": "OOS-2", "p": "KHÔNG thêm cột hạng giá, ảnh, số lần đăng lại vào danh sách tin, cũng không có tỉ lệ đăng lại hay số phòng ngủ trong chân dung — hoãn sang vòng sau, theo câu hỏi về cột của danh sách tin trên thẻ này."},
+{"id": "OOS-3", "p": "KHÔNG thêm cột hay bảng vào bảng số tổng hợp NG1, và không đổi số của nó."}
+],
+"scope_plain": "Những phần dưới đây cố ý để ngoài vòng này.",
+"coverage_plain": [
+{"i": 0, "p": "Số trong bảng phủ ca đếm trên DB máy thu đêm 04/12, trước khi NG0 (gộp số điện thoại vào người) vào main."},
+{"i": 1, "p": "Số S05 cho Hỏi-2 đếm lại sáng 05/12, cũng trước NG0; trước khi trình cổng này phải đếm lại toàn bảng sau khi NG0 vào main."},
+{"i": 2, "p": "Lần đếm lại phải ghi mốc giờ và mã commit NG0, mốc sớm hơn NG0 thì không được trình; người đọc phía sau là Ops trên trang này và khung xem nhanh NG3 dùng lại phần thân hồ sơ."},
+{"i": 3, "p": "Về sau NG7 thêm nhật ký cuộc gọi vào hồ sơ này."},
+{"i": 4, "p": "Bảng dưới: mỗi dòng một trục, số theo thứ tự S03 · S05 · S06, cột cuối là tiêu chí phủ trục ấy."},
+{"i": 5, "p": "Người còn hiệu lực và người đã gộp (6 người S03) — AC-7 (người đã gộp, quyền xem); đủ khi hồ sơ người đã gộp trỏ đúng sang người cuối."},
+{"i": 6, "p": "Người 0 tin, môi giới, người trên 200 tin ở cả ba nguồn — AC-4 (danh sách tin), AC-8 (trạng thái từng vùng), AC-9 (người thật ba nguồn); đủ khi mỗi cỡ có hồ sơ mở đúng."},
+{"i": 7, "p": "S05 chỉ 24 người có tin sống, nhiều nhất 3 tin, nên không có ai từ 5 tin — AC-9 (người thật ba nguồn) đo S05 theo lời ngưỡng anh chốt ở Hỏi-2."},
+{"i": 8, "p": "Người nhiều vai trò nhất (9.161) phân rã mất 133 ms — AC-3 (vùng hoạt động) đặt trần 1 giây; đủ khi lần đo trên máy thu dưới trần."},
+{"i": 9, "p": "Người có tên, có số, và một người S03 không có bí danh nào — AC-1 (thẻ liên hệ); đủ khi thiếu thứ gì thì ô ấy ghi «chưa biết»."},
+{"i": 10, "p": "Bảng số tổng hợp NG1 có và vắng (hôm đếm vắng ở cả ba nguồn) — AC-2 (hàng số), AC-6 (chân dung); đủ khi vắng thì ghi «Chưa có số tổng hợp» mà trang vẫn mở."},
+{"i": 11, "p": "Người có tin ở 0 phường, một phường, nhiều phường ở cả ba nguồn — AC-3 (vùng hoạt động); đủ khi số từng phường khớp phép đếm độc lập."},
+{"i": 12, "p": "Chỉ S06 có toạ độ tin, S03 và S05 không có — AC-3 (vùng hoạt động) vẽ bản đồ theo phường cho cả ba nguồn (Hỏi-1)."},
+{"i": 13, "p": "Tin còn sống, tin đã nghỉ và vai trò đã rút (6 ở S03) — AC-4 (danh sách tin); đủ khi lọc ra đúng tập và tin của vai đã rút không hiện."},
+{"i": 14, "p": "Tin không rõ loại nhà và tin thiếu giá — AC-4 (danh sách tin), AC-6 (chân dung); đủ khi các ô ấy ghi «chưa biết»."},
+{"i": 15, "p": "Vai trò ở lớp sự thật và lớp quan sát — AC-7 (vùng Bằng chứng); đủ khi mỗi dòng hiện đúng lớp căn cứ."},
+{"i": 16, "p": "Năm vai: khách, người dùng, Người xem, Vận hành, quản trị — AC-7 (quyền xem); đủ khi Người xem không thấy số, tài khoản và khách, người dùng không vào được."},
+{"i": 17, "p": "Máy thu, cloud, DB thiếu bảng — AC-7 (chỗ chạy); đủ khi ngoài máy thu trang hiện «Chỉ ở máy thu» và không đọc dữ liệu."},
+{"i": 18, "p": "Màn 1280 px nền sáng, nền tối và 390 px nền sáng — AC-9 (người thật ba nguồn); đủ khi cả ba đọc được, không cuộn ngang."},
+{"i": 19, "p": "Ô bỏ: người liên quan và số dùng chung (15 số, 30 người) vì cần gộp người liên nguồn chưa làm; Zalo để hàng NG4."}
+],
+"gap_probe_plain": [
+{"i": 0, "p": "Nặng nhất (P0): một quyết định cắt cùng lúc vùng Người liên quan và sáu cột (hạng giá, giá/m², ảnh, số lần đăng lại, tỉ lệ đăng lại, số phòng ngủ) nhân danh câu giao, nhưng câu giao chỉ quyết việc bỏ Người liên quan, còn giá/m² tính được ngay trên dòng tin — đã sửa: tách thành hai quyết định (bỏ Người liên quan theo câu giao; các cột thành câu hỏi cho anh, máy khuyên thêm giá/m²) và danh sách tin thêm cột giá/m²."},
+{"i": 1, "p": "P1: phép đo dùng dòng số tổng hợp viết tay đúng khuôn trang đọc, không lấy từ bước tổng hợp thật; phép đo người thật chỉ kiểm tiêu đề vùng; phép đo nhìn thấy nhận «chưa biết» là đạt — đã sửa: các phép đo dựng số tổng hợp bằng bước tổng hợp thật của NG1, phép đo người thật thêm đối chứng dương và ca đỏ «vùng hoạt động mất số NG1», AC-9 thêm vế tương ứng."},
+{"i": 2, "p": "P1: phép đo liên kết tin chỉ so chuỗi địa chỉ, không thử mở tin thuê, tin S03, S05 trên trang tin bên Ops — đã sửa: AC-9 thêm vế mở mọi tin đang rao ở trang 1 qua trang tin Ops cho cả ba nguồn."},
+{"i": 3, "p": "P1: bảng phủ ca và tiền đề Hỏi-2, Hỏi-3 dùng số đếm trước NG0, không bước nào chặn trình cổng khi chưa đếm lại — đã sửa: hợp đồng ghi luật đếm lại sau NG0 kèm mốc và mã commit, giám sát giữ cổng (phán 05/12: chỉ trình sau khi NG0 vào main và đã đếm lại); còn treo: thẻ chưa tự chặn được vì bộ công cụ chưa có ô mốc đếm."},
+{"i": 4, "p": "P2: phép đo so «số đang rao trên trang» với chính cột trang in ra nên luôn bằng — đã sửa: so số đang rao của NG1 (đang rao cộng chưa rõ) với danh sách lọc «đang rao», phải lệch 0; hợp đồng định nghĩa rõ «đang rao»."}
+],
+"decisions_plain": []
+}
