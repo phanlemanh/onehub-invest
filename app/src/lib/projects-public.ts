@@ -96,6 +96,15 @@ async function subzonesOf(projectNodeId: string): Promise<string[]> {
 }
 
 /**
+ * Ngày lịch của bản chụp danh mục («YYYY-MM-DD», cột `date` đọc `::text`) — giữ nguyên ngày, không đổi qua múi giờ (một ngày lịch
+ * không phải thời điểm; `fmtVnDate` đòi chuỗi có múi nên trả «—» cho nó). Không đúng dạng → `null`, trang không in dòng nguồn.
+ */
+export function ngayLich(v: unknown): string | null {
+  const s = typeof v === "string" ? v.trim() : "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+}
+
+/**
  * Hồ sơ một dự án theo slug; `null` khi slug sai dạng, không có dòng hồ sơ (dự án không đạt, phân khu, slug lạ) hay DB chưa có
  * bảng hồ sơ (cloud trước khi áp DDL) — mọi trường hợp đều là 404, không lỗi 500.
  */
@@ -144,6 +153,6 @@ export async function getPublicProject(slug: string): Promise<PublicProject | nu
     offerCount,
     cdtPrice: min !== null && max !== null ? { min, max } : null,
     inventory: total !== null && total > 0 ? { total, available: toNum(r.inventory_available) ?? 0 } : null,
-    catalogAsOf: r.as_of ?? null,
+    catalogAsOf: ngayLich(r.as_of),
   };
 }

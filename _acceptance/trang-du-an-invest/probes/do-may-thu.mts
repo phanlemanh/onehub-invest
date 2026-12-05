@@ -7,6 +7,7 @@
 // toà thì (5) phải đỏ. Thoát 0 khi mọi mục đạt; 1 khi có mục hỏng; 2 khi không đo được (thiếu DB, thiếu view).
 // `--ap-tam-164`: bản chép chưa áp migration 164 thì dựng view trong MỘT giao dịch rồi ROLLBACK (không để lại gì); chỉ dùng trên bản
 // chép M5 — lệnh từ chối DB tên `oneinvest`; không COMMIT. Các mục khác không cần view (bộ nạp đếm tin qua offer_registry_link của 148).
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -79,7 +80,9 @@ try {
   // (4) Chữ nguồn đều có dòng ánh xạ.
   const yaml = readFileSync(join(root, "pipeline/mappings.yaml"), "utf8");
   const khoi = yaml.slice(yaml.indexOf("project_status_map:"));
-  const raw = new Set([...khoi.matchAll(/raw: "?([^",}]+?)"?\s*,\s*code:/g)].map((m) => m[1].trim()));
+  // Chữ trong nháy kép có thể chứa dấu phẩy («Đã hoàn thiện hạ tầng, cảnh quan»): đọc nguyên chuỗi trong nháy, không cắt ở phẩy.
+  const raw = new Set([...khoi.matchAll(/raw:\s*(?:"((?:[^"\\]|\\.)*)"|([^",}\s][^,}]*?))\s*,\s*code:/g)]
+    .map((m) => (m[1] ?? m[2]).trim()));
   const { rows: tienDo } = await pool.query(
     `SELECT DISTINCT btrim(progress_raw) AS v FROM stg_s08_project WHERE NULLIF(btrim(progress_raw), '') IS NOT NULL ORDER BY 1`);
   const { rows: ban } = await pool.query(
@@ -88,29 +91,66 @@ try {
   kiem("chữ tiến độ S08, trạng thái bán S09 đều có dòng ánh xạ (chữ lạ = 0)", la.length === 0,
     la.length ? la : `${tienDo.length} chữ tiến độ, ${ban.length} chữ trạng thái bán`);
 
-  // (5) Tin mỗi dự án qua bộ nạp thật.
-  const { rows: tin } = await pool.query(sql("dem-tin-du-an.sql"));
-  const demTin = new Map<string, { sale: number; rent: number }>(tin.map((r: { project_node_id: string | number; sale: string; rent: string }) =>
-    [String(r.project_node_id), { sale: Number(r.sale), rent: Number(r.rent) }]));
-  const soSanh = async (dem: (id: string) => Promise<{ sale: number; rent: number }>) => {
-    const sai: string[] = [];
-    let tong = 0;
-    for (const id of [...tapView].sort((a, b) => Number(a) - Number(b))) {
-      const c = await dem(id);
-      const k = demTin.get(id) ?? { sale: 0, rent: 0 };
-      tong += c.sale + c.rent;
-      if (c.sale !== k.sale || c.rent !== k.rent) sai.push(`${id}: bộ nạp ${c.sale}/${c.rent} ≠ đếm ${k.sale}/${k.rent}`);
-    }
-    return { sai, tong };
+  // (5) Tin mỗi dự án qua bộ nạp thật. Câu đếm và bộ nạp lọc «thấy trong 30 ngày» theo now(): phải cùng một mốc, không thì tin vắt
+  // qua mốc trong lúc đo làm lệch giả (vòng chấm 1: 22 dự án lệch sau 88 phút). Mỗi lô chạy trong MỘT giao dịch REPEATABLE READ
+  // READ ONLY (now() = giờ mở giao dịch, cùng ảnh dữ liệu): câu đếm độc lập chạy trong chính giao dịch ấy, mọi lời gọi pool.query
+  // của bộ nạp trong lô được chuyển vào cùng kết nối (AsyncLocalStorage). LO lô chạy song song để rút thời gian.
+  const goc = pool.query.bind(pool);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  type PoolClient = { query: (...a: any[]) => Promise<any>; release: () => void };
+  const ketNoi = new AsyncLocalStorage<PoolClient>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (pool as any).query = (...a: any[]) => {
+    const c = ketNoi.getStore();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return c ? (c.query as any)(...a) : (goc as any)(...a);
+  };
+  const LO = 4;
+  type Dem = (id: string) => Promise<{ sale: number; rent: number }>;
+  const soSanh = async (dem: Dem, ids: string[]) => {
+    const sapXep = [...ids].sort((x, y) => Number(x) - Number(y));
+    const phan = Array.from({ length: LO }, (_, i) => sapXep.filter((_, j) => j % LO === i)).filter((x) => x.length);
+    const kq = await Promise.all(phan.map(async (lo) => {
+      const c = await pool.connect();
+      try {
+        await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+        const { rows: tin } = await c.query(sql("dem-tin-du-an.sql"));
+        const demTin = new Map<string, { sale: number; rent: number }>(
+          tin.map((r: { project_node_id: string | number; sale: string; rent: string }) =>
+            [String(r.project_node_id), { sale: Number(r.sale), rent: Number(r.rent) }]));
+        const sai: [number, string][] = [];
+        let tong = 0;
+        await ketNoi.run(c, async () => {
+          for (const id of lo) {
+            const n = await dem(id);
+            const k = demTin.get(id) ?? { sale: 0, rent: 0 };
+            tong += n.sale + n.rent;
+            if (n.sale !== k.sale || n.rent !== k.rent) sai.push([Number(id), `${id}: bộ nạp ${n.sale}/${n.rent} ≠ đếm ${k.sale}/${k.rent}`]);
+          }
+        });
+        return { sai, tong };
+      } finally {
+        await c.query("ROLLBACK").catch(() => {});
+        c.release();
+      }
+    }));
+    return {
+      sai: kq.flatMap((x) => x.sai).sort((x, y) => x[0] - y[0]).map((x) => x[1]),
+      tong: kq.reduce((n, x) => n + x.tong, 0),
+    };
   };
   const t0 = Date.now();
-  const that = await soSanh(countProjectOffers);
+  const that = await soSanh(countProjectOffers, [...tapView]);
   kiem("tin mỗi dự án qua bộ nạp thật = câu đếm (bán/thuê)", that.sai.length === 0,
     that.sai.length ? `${that.sai.length} dự án lệch, đầu tiên ${that.sai[0]}` : `${tapView.size} dự án, ${that.tong} tin, ${Date.now() - t0} ms`);
 
   // (6) Đối chứng: bản chép bộ nạp bỏ tin gắn mức toà phải lệch câu đếm.
-  const { rows: toa } = await pool.query(`SELECT count(*)::int AS n FROM offer_building WHERE status = 'gan' AND muc = 'toa'`);
-  if (toa[0].n === 0) {
+  // Chỉ dự án có tin gắn mức toà mới có thể lệch khi bỏ mức toà — đo trên tập ấy (đếm thẳng bảng gắn gốc, không qua view 148).
+  const { rows: toa } = await pool.query(
+    `SELECT DISTINCT op.project_node_id::text AS id FROM offer_building ob JOIN offer_project op ON op.offer_id = ob.offer_id
+      WHERE ob.status = 'gan' AND ob.muc = 'toa' AND op.status = 'mot_du_an' AND op.project_node_id IS NOT NULL`);
+  const toaIds = toa.map((r: { id: string }) => r.id).filter((id: string) => tapView.has(id));
+  if (toaIds.length === 0) {
     kiem("đối chứng đột biến (bỏ tin gắn mức toà)", false, "DB không có tin gắn mức toà — phép đo không phân biệt được");
   } else {
     const thu = join(noi, `.dot-bien-${process.pid}`);
@@ -120,7 +160,7 @@ try {
         let src = readFileSync(join(app, rel), "utf8");
         for (const [tu, thanh] of doi) {
           if (!src.includes(tu)) throw new Error(`đột biến không áp được: ${tu}`);
-          src = src.replaceAll(tu, thanh);
+          src = src.replaceAll(tu, () => thanh); // hàm thay: chuỗi thay thường hiểu «$$» thành «$», làm mất chỗ giữ tham số
         }
         src = src.replace(/from "\.\/([\w./-]+)"/g, (_m, t: string) => `from "${pathToFileURL(join(app, dirname(rel), t)).href}.ts"`);
         writeFileSync(join(thu, ten), src);
@@ -132,8 +172,8 @@ try {
       // projects-public bản chép trỏ offers-public đột biến.
       writeFileSync(pp, readFileSync(pp, "utf8").replace(`${pathToFileURL(join(app, "src/lib/offers-public")).href}.ts`, pathToFileURL(op).href));
       const { countProjectOffers: demDotBien } = await import(pathToFileURL(pp).href);
-      const db = await soSanh(demDotBien);
-      kiem("đối chứng đột biến: bỏ tin gắn mức toà thì lệch", db.sai.length > 0, `${db.sai.length} dự án lệch`);
+      const db = await soSanh(demDotBien, toaIds);
+      kiem("đối chứng đột biến: bỏ tin gắn mức toà thì lệch", db.sai.length > 0, `${db.sai.length}/${toaIds.length} dự án có tin gắn mức toà lệch`);
     } finally {
       rmSync(thu, { recursive: true, force: true });
     }

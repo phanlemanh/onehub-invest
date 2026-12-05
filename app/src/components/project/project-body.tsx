@@ -5,7 +5,7 @@ import { StatTiles } from "@/components/page/stat-tiles"
 import { Badge } from "@/components/reui/badge"
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { fmtCompact, fmtInt, fmtVnDate } from "@/lib/format"
+import { fmtCompact, fmtInt } from "@/lib/format"
 import { PROJECT_BADGE_LABEL, PROJECT_MISSING, type ProjectView } from "./project-types"
 
 /** Khoảng giá chủ đầu tư: «4,09 – 7,92 tỷ»; một giá thì một số. */
@@ -75,7 +75,7 @@ export function ProjectBody({ project: p, offers }: { project: ProjectView; offe
               ))}
             </dl>
             {p.catalogAsOf && (p.cdtPrice || p.inventory) && (
-              <p className="text-muted-foreground text-xs">Giá và quỹ căn theo danh mục chủ đầu tư, cập nhật {fmtVnDate(p.catalogAsOf)}.</p>
+              <p className="text-muted-foreground text-xs">Giá và quỹ căn theo danh mục chủ đầu tư, cập nhật {p.catalogAsOf}.</p>
             )}
           </FramePanel>
         </Frame>

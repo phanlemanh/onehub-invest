@@ -17,7 +17,7 @@ import { renderToString } from "react-dom/server"
 
 import { luocDoRieng, neuLaBang } from "../../pipeline/lib/luoc-do-rieng.mjs"
 import { pool } from "../src/lib/db"
-import { fmtCompact, fmtVnDate } from "../src/lib/format"
+import { fmtCompact } from "../src/lib/format"
 import type { PublicOffer } from "../src/lib/offers-public"
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -314,7 +314,9 @@ test("DA13-E4/du-an-day-du-va-du-an-thieu", async () => {
     assert.deepEqual(facts, { "Chủ đầu tư": "CĐT Thử", "Pháp lý": "Sở hữu lâu dài", "Quy mô": "12 ha", "Tình trạng": "Đã bàn giao", "Phân khu": "Phân khu Thử" })
     const toa = [...document.querySelectorAll('ul[aria-label$="toà"] li')].map((li) => li.textContent)
     assert.deepEqual(toa, ["Toà A1", "Toà B2"], "E4 đủ: danh sách toà")
-    assert.ok(a.text.includes(`cập nhật ${fmtVnDate(NGAY)}`), "E4 đủ: dòng nguồn có ngày")
+    // Đáp án viết tay (vòng 1: so với fmtVnDate(NGAY) là so với chính hàm lỗi, ra «—» cả hai bên).
+    assert.ok(a.text.includes("cập nhật 2026-12-01."), "E4 đủ: dòng nguồn có ngày bản chụp")
+    assert.doesNotMatch(a.text, /cập nhật —/, "E4 đủ: dòng nguồn không được in «—»")
 
     const b = await vao(mod, "du-an-thieu")
     const dd = [...document.querySelectorAll("dl dd")].map((x) => x.textContent)
