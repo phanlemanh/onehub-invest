@@ -239,6 +239,7 @@ executors:
     sstl_cau_hinh: "node --test --test-name-pattern=S4V-AC-6 scripts/suite-neu-doi.test.mjs && bash _acceptance/s4-suite-theo-vung/probes/cau-hinh-khong-doi.sh"   # suite-scripts-vao-luot-cham E6 — bảy suite, lệnh cũ nguyên byte
     icc_test: "node --test scripts/install-cron-chi.test.mjs"   # install-cron-chi AC-1, AC-2, AC-4 — HOME giả + launchctl giả, không DB
     tsdt_mot: "node --test scripts/db-thu.test.mjs"   # test-suite-db-thu E1, E1b, E1c, E8 — docker giả, không DB; từ dau-luoc-do-ban-mau E8 tệp có thêm ca DL- cần Postgres :5433
+    dn_mot: "node --test --test-name-pattern='^D[NT]-' scripts/db-thu.test.mjs"   # db-thu-nguon E1–E4 — chỉ ca docker giả (DT-, DN-), không Postgres; chạy được trên máy thu không cần s4
     dau_luoc_do: "node --test --test-name-pattern=^DL- scripts/db-thu.test.mjs"   # dau-luoc-do-ban-mau E1–E7, E9 — Postgres :5433 thật, chỉ DB postgres và oneinvest_suite_dau_<pid>
     design_floor_vung: "node --test scripts/design-floor-vung.test.mjs"   # noi-design-floor — vùng giao diện liệt kê dương khớp thư mục components trừ VENDOR_DIRS; bộ khớp + sàn S4 nạp từ kit (CI không cài kit thì bỏ qua có lời)
     audit_all: "node --test scripts/audit-all.test.mjs"   # audit-all trong hộp (AU5 + ON16 gốc log ở checkout chính) — không cần DB
@@ -1196,6 +1197,7 @@ executors:
     sts_assert: "node _acceptance/sd3-test-chiu-song-song/probes/song-song.mjs assert"   # sd3-test-chiu-song-song E3 — thông điệp assert giữ nguyên
     sts_pham_vi: "bash _acceptance/sd3-test-chiu-song-song/probes/pham-vi.sh"   # sd3-test-chiu-song-song E4
     tsdt_that: "bash _acceptance/test-suite-db-thu/probes/that.sh"   # test-suite-db-thu E2 — :5433 thật, chỉ DB thử
+    dn_that: "DB_THU_NGUON=oneinvest_may_thu bash _acceptance/db-thu-nguon/probes/that.sh"   # db-thu-nguon E5 — :5433 thật của M5, nguồn oneinvest_may_thu chỉ đọc; ba lần chép (~20′); máy không có nguồn thoát 2
     dau_luoc_do_chung: "node _acceptance/dau-luoc-do-ban-mau/probes/dau-chung.mjs"   # dau-luoc-do-ban-mau E8b — dấu DB chung thật, chỉ đọc catalog
     tsdt_chung: "node _acceptance/test-suite-db-thu/probes/song-song.mjs chung"   # test-suite-db-thu E3 — đối chứng, bản chép đóng vai DB chung
     tsdt_rieng: "node _acceptance/test-suite-db-thu/probes/song-song.mjs rieng"   # test-suite-db-thu E4 — SD-AC-6 trên DB riêng khi bên ghi chạy
