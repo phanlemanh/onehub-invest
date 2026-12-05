@@ -1,0 +1,1 @@
+{"feature_plain":"Lệnh chép DB sang M5 nạp được cả trên máy không có dòng người dùng hệ thống (như container chấm), nên bộ test của nó thôi sập ở ô scripts.","analyst_plain":"Ba tiêu chí có đối chứng đỏ trên main (nạp mô-đun, tệp test, job scripts trong container); hai tiêu chí còn lại không có chiều đỏ riêng vì main đã đúng sẵn ở vế đó hoặc là chốt ranh giới tệp."}

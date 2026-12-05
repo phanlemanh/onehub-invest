@@ -1,0 +1,3 @@
+import os from "node:os";
+os.userInfo = () => { const e = new Error("uv_os_get_passwd returned ENOENT (no such file or directory)"); e.code = "ENOENT"; throw e; };
+try { os.userInfo(); } catch (e) { console.log(`# gia-lap: os.userInfo nem ${e.code}`); }
