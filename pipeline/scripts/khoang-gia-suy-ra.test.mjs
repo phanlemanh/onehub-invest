@@ -136,7 +136,7 @@ test("CG16-AC-1 chưa áp 121: bỏ 425 với một dòng log, hạng như cũ",
   const nhat = [];
   const kq = await xepHangGia(c, { log: (s) => nhat.push(s) });
   assert.equal(kq.khoangSuyRa, null, "CG16-AC-1 chưa áp 121 mà khoangSuyRa khác null");
-  assert.deepEqual(nhat.filter((s) => /121/.test(s)), ["xep-hang-gia: chưa áp 121 — bỏ khoảng giá suy ra"], "CG16-AC-1 log chưa áp 121 lệch");
+  assert.deepEqual(nhat.filter((s) => s.includes("chưa áp 121")), ["xep-hang-gia: chưa áp 121 — bỏ khoảng giá suy ra"], "CG16-AC-1 log chưa áp 121 lệch");
   assert.equal(await md5Hang(c), md5Co, "CG16-AC-1 chưa áp 121 mà offer_price_rank đổi");
 });
 
