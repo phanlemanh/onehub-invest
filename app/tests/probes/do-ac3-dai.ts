@@ -48,19 +48,34 @@ async function main() {
   )
   console.log(`${TT} sale: ${JSON.stringify(thieu.rows[0])}`)
 
-  const mang = `ARRAY[${ids.map((x) => `'${String(x).replaceAll("'", "''")}'`).join(",")}]::text[]`
+  // Bốn biến thể case, vo-huong, vo-huong-s03, mang đã đo ở 4cf2476e (log ở thư mục ghi chú của đợt); lượt này: bản EXISTS
+  // («hien-tai»), bản sản phẩm trên nhánh («san-pham») và bản EXISTS chạy trong giao dịch SET LOCAL jit = off («jit-off»).
   const BIEN: [string, string | null][] = [
     ["hien-tai", "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"],
-    ["case", "(CASE WHEN o.area_m2 > 0 THEN true WHEN o.source <> 'S03' THEN false ELSE EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id) END)"],
-    // Tương đương LATERAL theo offer_id trong một vế WHERE: câu con vô hướng không băm được, tra từng tin thiếu m².
-    ["vo-huong", "(o.area_m2 > 0 OR (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1))"],
-    ["vo-huong-s03", "(o.area_m2 > 0 OR (o.source = 'S03' AND coalesce(o.area_m2, 0) = 0 AND (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1)))"],
-    ["mang", `(o.area_m2 > 0 OR o.offer_id = ANY(${mang}))`],
     ["san-pham", null],
   ]
   const cu = await napBien("cu", "o.area_m2 > 0")
   const mods = new Map<string, Offers>()
   for (const [nhan, ve] of BIEN) mods.set(nhan, await napBien(nhan, ve))
+  const { pool } = await import("../../src/lib/db")
+  type Q = { query: unknown }
+  /** Chạy fn với mọi pool.query trỏ vào MỘT client đang ở giao dịch READ ONLY có SET LOCAL jit = off. */
+  async function trongJitOff<T>(fn: () => Promise<T>): Promise<T> {
+    const cl = await pool.connect()
+    const gocQ = (pool as unknown as Q).query
+    await cl.query("BEGIN READ ONLY")
+    await cl.query("SET LOCAL jit = off")
+    ;(pool as unknown as Q).query = cl.query.bind(cl)
+    try {
+      return await fn()
+    } finally {
+      ;(pool as unknown as Q).query = gocQ
+      await cl.query("COMMIT")
+      cl.release()
+    }
+  }
+  const hienTai = mods.get("hien-tai")!
+  const jitOff: Offers["getPublicOffers"] = (tt, f) => trongJitOff(() => hienTai.getPublicOffers(tt, f))
 
   // EXPLAIN câu đếm (vế VISIBLE thật của từng biến thể, qua apDai) — chỉ dòng đầu và các nút SubPlan/Hash.
   for (const [nhan] of BIEN) {
@@ -71,7 +86,6 @@ async function main() {
   }
 
   // EXPLAIN đúng câu trang đầu mà getPublicOffers gửi (bắt từ pool.query), newest và price-desc.
-  const { pool } = await import("../../src/lib/db")
   const goc = pool.query.bind(pool) as (...a: unknown[]) => Promise<unknown>
   let bat: { text: string; values: unknown[] } | null = null
   ;(pool as unknown as { query: unknown }).query = (text: unknown, values?: unknown) => {
@@ -86,6 +100,13 @@ async function main() {
       if (!cau) throw new Error(`KHONG BAT DUOC CAU TRANG ${nhan} ${sort}`)
       const ke = (await c.query(`EXPLAIN (ANALYZE, BUFFERS) ${cau.text}`, cau.values)).rows.map((r) => r["QUERY PLAN"] as string)
       console.log(`--- EXPLAIN trang đầu ${sort} ${nhan}:\n    ${ke.join("\n    ")}`)
+      if (nhan === "hien-tai") {
+        await c.query("BEGIN READ ONLY")
+        await c.query("SET LOCAL jit = off")
+        const keOff = (await c.query(`EXPLAIN (ANALYZE, BUFFERS) ${cau.text}`, cau.values)).rows.map((r) => r["QUERY PLAN"] as string)
+        await c.query("COMMIT")
+        console.log(`--- EXPLAIN trang đầu ${sort} jit-off:\n    ${keOff.join("\n    ")}`)
+      }
     }
   }
   ;(pool as unknown as { query: unknown }).query = goc
@@ -100,14 +121,15 @@ async function main() {
     const kq: Record<string, string> = {}
     for (let lan = 0; lan < LAN; lan++) {
       if (lan > 0) await new Promise((x) => setTimeout(x, 2000))
-      for (const [nhan, m] of [["cu", cu] as const, ...[...mods.entries()]]) {
+      const cacBan: [string, Offers["getPublicOffers"]][] = [["cu", cu.getPublicOffers], ...[...mods.entries()].map(([k, m]) => [k, m.getPublicOffers] as [string, Offers["getPublicOffers"]]), ["jit-off", jitOff]]
+      for (const [nhan, goi] of cacBan) {
         t0 = performance.now()
-        const r = await m.getPublicOffers(TT, f)
+        const r = await goi(TT, f)
         ms[nhan] = Math.min(ms[nhan] ?? Infinity, performance.now() - t0)
         kq[nhan] = khoa(r)
       }
     }
-    for (const [nhan] of BIEN) if (kq[nhan] !== kq["hien-tai"]) lech.push(`${sort} ${nhan}`)
+    for (const nhan of ["san-pham", "jit-off"]) if (kq[nhan] !== kq["hien-tai"]) lech.push(`${sort} ${nhan}`)
     bang[sort] = Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)]))
   }
   console.log(`tải lúc xong ${loadavg()[0].toFixed(1)}`)
