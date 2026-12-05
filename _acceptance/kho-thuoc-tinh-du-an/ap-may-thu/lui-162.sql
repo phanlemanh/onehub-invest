@@ -17,7 +17,10 @@ DROP TRIGGER IF EXISTS field_assertions_node_162 ON field_assertions;
 DROP FUNCTION IF EXISTS field_assertions_node_162();
 
 UPDATE field_assertions SET retracted_at = now(), retract_reason = 'lùi migration 162'
- WHERE retracted_at IS NULL AND (resource_name IN ('Subdivision', 'Complex') OR field IN ('unparsed_address', 'number_of_units_total', 'number_of_buildings_total', 'development_status', 'documents_available', 'building_id', 'short_term_rental_allowed_yn', 'lease_restrictions_yn', 'certificate_of_occupancy_yn', 'parcel_number', 'zoning', 'common_interest', 'association_name', 'project_scale', 'sales_status', 'handover_date', 'construction_start_date', 'land_use_term', 'land_use_expiration_date', 'delivery_standard', 'building_coverage_ratio') OR rule_id = 'ke-thua-chu-dau-tu');
+ WHERE retracted_at IS NULL AND (resource_name IN ('Subdivision', 'Complex') OR field IN ('unparsed_address', 'number_of_units_total', 'number_of_buildings_total', 'development_status', 'documents_available', 'building_id', 'short_term_rental_allowed_yn', 'lease_restrictions_yn', 'certificate_of_occupancy_yn', 'parcel_number', 'zoning', 'common_interest', 'association_name', 'project_scale', 'sales_status', 'handover_date', 'construction_start_date', 'land_use_term', 'land_use_expiration_date', 'delivery_standard', 'building_coverage_ratio') OR rule_id = 'ke-thua-chu-dau-tu'
+        -- 131 chỉ cho Building ghi builder_name, area_id; mọi trường Building khác (street_raw, street_number, latitude, longitude …) chỉ có
+        -- từ 162, nên lùi phải rút (S4 vòng 1, review-findings AC-9).
+        OR (resource_name = 'Building' AND field NOT IN ('builder_name', 'area_id')));
 
 CREATE OR REPLACE FUNCTION field_assertions_gia_tri_113()
 RETURNS trigger LANGUAGE plpgsql AS $$

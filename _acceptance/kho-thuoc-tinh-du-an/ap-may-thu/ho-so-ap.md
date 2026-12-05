@@ -53,7 +53,8 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 ```
 
 Chưa có dòng nút: lược đồ, `meta`, `ref_lookup` về như trước. Đã có dòng nút hay trường mới: rút các dòng ấy, giữ ba CHECK và
-`ref_lookup` (phát biểu chỉ thêm, không xoá được).
+`ref_lookup` (phát biểu chỉ thêm, không xoá được). «Trường mới» gồm cả trường cũ mà 162 mới mở cho Building (`street_raw`,
+`street_number`, `latitude`, `longitude` …): 131 chỉ cho Building ghi `builder_name`, `area_id`, nên lùi rút mọi dòng Building khác.
 
 ## 5. Lệnh kiểm sau
 
@@ -63,3 +64,12 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 
 Chờ: `phat_bieu_nut=0`, `legal_note=0`, `audit_legal_note=1`, `dong_view` = `nut_dang_dung`, `o_co_gia_tri=0`; `bam_phat_bieu_cu` bằng
 số đo ở mục 3 nếu không có lượt nạp xen giữa. Lệch thì dừng và báo, không tự sửa cho khớp.
+
+## 6. Cloud
+
+Lượt sync kế xoá `legal_note` nút Ecopark trên cloud (ops_audit giữ bản); cần lời riêng của Mạnh; chưa có lời thì không gộp.
+
+Không có DDL cloud. `asset_nodes` vốn đi cloud qua lượt sync thường, nên sau khi áp 162 trên máy thu, lượt sync kế tiếp ghi đè `meta`
+của nút Ecopark trên cloud bằng bản đã bỏ `legal_note`. Giá trị cũ nằm ở `ops_audit` của máy thu (hành động
+`asset_nodes:go-legal-note`); `lui-162.sql` trả lại nó trên máy thu, lượt sync sau đó đưa lại lên cloud. Lời này hỏi riêng ở thẻ Cổng
+Bằng chứng, không nằm trong chữ ký Cổng Bằng chứng.

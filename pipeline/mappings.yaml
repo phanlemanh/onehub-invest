@@ -855,7 +855,7 @@ enums:
     nullable: true
     values:
       - { code: dai_do_thi, label_vi: Đại đô thị }
-      - { code: khu_do_thi, label_vi: Khu đô thị }
+      - { code: khu_do_thi, label_vi: Khu đô thị }  # một cỡ quy mô dự án (TV39: khu đô thị chỉ ở nghĩa quy mô)
       - { code: cum_toa, label_vi: Cụm toà }
       - { code: toa_don, label_vi: Toà đơn }
   sales_status:

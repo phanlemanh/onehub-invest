@@ -64,12 +64,18 @@ so1=$(Q "SELECT count(*) FROM ref_lookup")
 Q "INSERT INTO field_assertions (subject_key, resource_name, field, value, evidence_tier, method, rule_id, evidence, observed_at)
    SELECT 'node:' || id, 'Subdivision', 'builder_name', 'thử lùi', 'fact', 'source_field', 'S08:thu-lui', '{\"nguon\": \"S08\"}', now() FROM asset_nodes
     WHERE node_type = 'project' AND NOT coalesce((meta ->> 'nghi')::boolean, false) ORDER BY id LIMIT 1"
+# Building ghi trường cũ mà chỉ 162 mở (131 chỉ cho builder_name, area_id): lùi phải rút (S4 vòng 1, AC-9).
+Q "INSERT INTO field_assertions (subject_key, resource_name, field, value, evidence_tier, method, rule_id, evidence, observed_at)
+   SELECT building_key, 'Building', 'street_raw', 'thử lùi', 'fact', 'source_field', 'S08:thu-lui', '{\"nguon\": \"S08\"}', now() FROM buildings
+    WHERE status = 'active' ORDER BY building_key LIMIT 1"
+bang "lùi lần hai: cấy dòng Building street_raw" 1 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Building' AND rule_id = 'S08:thu-lui' AND retracted_at IS NULL")"
 P "$HS/lui-162.sql" -1
+bang "lùi lần hai: dòng Building trường mới sống" 0 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Building' AND field NOT IN ('builder_name', 'area_id') AND retracted_at IS NULL")"
 bang "lùi lần hai: dòng nút sống" 0 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Subdivision' AND retracted_at IS NULL")"
 bang "lùi lần hai: dòng nút đã rút" 1 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Subdivision' AND retracted_at IS NOT NULL")"
 bang "lùi lần hai: ref_lookup giữ" "$so1" "$(Q "SELECT count(*) FROM ref_lookup")"
 bang "lùi lần hai: meta" "$meta0" "$(Q "$META")"
-bang "lùi lần hai: phát biểu cũ" "$pb0" "$(Q "$PB")"
+bang "lùi lần hai: phát biểu cũ" "$pb0" "$(Q "$PB AND rule_id IS DISTINCT FROM 'S08:thu-lui'")"
 P "$MIG"
 bang "áp lại sau khi lùi: dòng v_project_attributes" "$nut" "$(Q "SELECT count(*) FROM v_project_attributes")"
 echo "ap-thu-ban-chep: xanh"
