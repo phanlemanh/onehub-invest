@@ -1,0 +1,61 @@
+{
+  "feature_plain": "Đội vận hành giao môi giới cho người phụ trách, theo dõi từng người trên bảng kéo thả năm trạng thái và ghi lại mỗi cuộc gọi ngay trên hồ sơ; việc mời do người của đội gọi điện, máy không gửi tin.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ thêm chỗ lưu quy trình mời chỉ ở máy thu: bắt đầu rỗng, không đẩy lên cloud, không đổi dữ liệu sẵn có, nhật ký cuộc gọi không sửa xoá được, và lùi được về như trước."},
+    {"id": "AC-2", "p": "Sẽ cho vai Vận hành chọn vài người hoặc cả danh sách đang lọc để giao cho một người phụ trách; giao cả danh sách phải qua hộp xác nhận ghi đúng số người được giao."},
+    {"id": "AC-3", "p": "Sẽ có bảng kéo thả năm cột «Chưa liên hệ», «Đã gọi», «Hẹn gọi lại», «Quan tâm», «Đã tham gia», mặc định lọc «Của tôi»; chuyển thẻ được cả bằng bàn phím, và thẻ đã bị người khác đổi thì người sau được báo, không ghi đè."},
+    {"id": "AC-4", "p": "Sẽ cho ghi một cuộc gọi trên hồ sơ (kết quả, ghi chú, ngày hẹn gọi lại, trạng thái mới), hiện trên dòng thời gian mới nhất trước; lưu lỗi thì không ghi nửa chừng và form giữ chữ đã gõ."},
+    {"id": "AC-6", "p": "Sẽ hiện bốn ô số trên bảng tiếp cận: «Đã liên hệ tuần này» (người nghe máy, tính từ thứ Hai giờ Việt Nam), «Đã gọi tuần này», «Hẹn gọi lại hôm nay», «Đang phụ trách»; số tính lúc mở trang và khớp phép đếm độc lập."},
+    {"id": "AC-7", "p": "Sẽ ghi đúng một dòng sổ thao tác cho mỗi lần giao, đổi trạng thái, ghi cuộc gọi, ghi chú, đặt cờ hay gỡ cờ; dòng sổ chỉ mang mã người, không số điện thoại, ghi chú hay email; sổ lỗi thì thao tác không để lại gì."},
+    {"id": "AC-8", "p": "Sẽ chia quyền theo vai: viewer không thấy phần tiếp cận, ops làm được hết trừ gỡ cờ, admin và owner làm hết; trên cloud màn báo «Chỉ ở máy thu»; mỗi vùng có trạng thái tải, trống, và lỗi kèm «Thử lại»."},
+    {"id": "AC-10", "p": "Sẽ chạy trọn quy trình trên bản chép dữ liệu máy thu (giao, gọi ba cuộc, đặt cờ, kéo thẻ, dựng lại danh bạ Người): ô «Đã liên hệ tuần này» đổi từ 0 lên 1, số trên màn khớp đếm độc lập, đọc được ở sáng, tối và màn điện thoại 390 px."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Chặn người có cờ «Không liên hệ», cùng người dùng chung số và hồ sơ đã gộp với họ, khỏi mọi danh sách giao, bảng kéo thả, ô «Sẵn sàng gọi» và nút gọi; ops đặt cờ, admin trở lên gỡ, cả hai phải ghi lý do; kết quả «từ chối» luôn đi kèm cờ."},
+    {"id": "AC-9", "p": "Sẽ KHÔNG có đường nào để máy gửi tin, kể cả tin riêng: người của đội tự gọi điện, màn chỉ ghi lại; máy soát mọi tệp của vòng để chắc không có lối gửi qua Zalo, thư hay SMS."},
+    {"id": "OOS-1", "p": "Sẽ KHÔNG làm bản trên cloud (hàng NG5, câu Hỏi-1), API quy trình mời (hàng NG8), trao danh sách qua API (hàng NG6) hay trường Zalo (hàng NG4); mỗi việc là một hàng riêng."},
+    {"id": "OOS-2", "p": "Sẽ KHÔNG có xuất tệp CSV, kịch bản gọi hay chiến dịch theo kịch bản; rà pháp lý là việc vận hành, ngoài phần mềm."},
+    {"id": "OOS-3", "p": "Sẽ KHÔNG nhắc hẹn gọi lại bằng thông báo, Zalo, SMS hay email."},
+    {"id": "OOS-4", "p": "Sẽ KHÔNG gọi điện thật trong vòng này: đội tự gọi, kết quả đo ở Cổng Giá trị."}
+  ],
+  "scope_plain": "Những việc dưới đây cắt khỏi vòng này; mỗi việc đã có hàng riêng hoặc là việc của đội.",
+  "coverage_plain": [
+    {"i": 0, "p": "Người dùng chính là đội vận hành giao và gọi; đủ khi giao người, kéo thẻ và ghi cuộc gọi chạy trọn trên bản chép dữ liệu máy thu (AC-10, chạy thật đầu-cuối)."},
+    {"i": 1, "p": "Hàng NG6 (trao danh sách qua API) sau này đọc danh sách người còn gọi được; đủ khi người có cờ và người dùng chung số với họ vắng khỏi danh sách ấy (AC-5, chặn người không liên hệ)."},
+    {"i": 2, "p": "Hàng NG8 (API quy trình mời) sau này đọc và ghi chỗ lưu của vòng; đủ khi chỗ lưu tạo đúng, chạy lại không lỗi và lùi được (AC-1, chỗ lưu quy trình mời)."},
+    {"i": 3, "p": "Cổng Giá trị đo ô «Đã liên hệ tuần này»; đủ khi ô đổi từ 0 lên 1 trên bản chép dữ liệu máy thu và khớp phép đếm độc lập (AC-6, bốn ô số; AC-10, chạy thật đầu-cuối)."},
+    {"i": 4, "p": "Zalo bỏ ngoài vòng, để hàng NG4 (trường Zalo); vòng này không cần bằng chứng cho trục ấy."},
+    {"i": 5, "p": "Bản cloud bỏ ngoài vòng, để hàng NG5 (bản cloud) và câu Hỏi-1; vòng này chỉ cần màn trên cloud báo «Chỉ ở máy thu» (AC-8, vai và chỗ chạy)."},
+    {"i": 6, "p": "API bỏ ngoài vòng, để hàng NG6 và NG8; vòng này không cần bằng chứng cho trục ấy."},
+    {"i": 7, "p": "Xuất tệp không có trong vòng; không cần bằng chứng cho trục ấy."},
+    {"i": 8, "p": "Nhắc hẹn bằng thông báo bỏ ngoài vì vòng không có đường gửi tin; đủ khi máy soát không thấy lối gửi nào (AC-9, không đường gửi tin)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép soát «không có đường gửi tin» chỉ soát một nhóm tệp và thiếu nhiều lối gửi (chạy lệnh ngoài, liên kết SMS, thư, Zalo, gọi mạng tới địa chỉ lấy từ cấu hình), chiều bắt lỗi chỉ một ca. Đã sửa: soát mọi tệp vòng thêm hay sửa cùng các tệp chúng nạp, cấm đủ các lối ấy, mọi câu ghi chỉ được nhắm ba bảng của vòng và sổ thao tác, có bốn ca bắt lỗi."},
+    {"i": 1, "p": "Phép thử chỗ lưu mới chỉ so số dòng các bảng sẵn có, không bắt được dữ liệu bị sửa. Đã sửa: so dấu băm nội dung và định nghĩa mọi bảng sẵn có trước và sau, thêm ca cố tình sửa dữ liệu để chứng minh phép thử bắt được."},
+    {"i": 2, "p": "Chưa nói gì xảy ra khi danh bạ Người được dựng lại sau khi đã có tiến độ mời. Đã sửa: không cho xoá người đang có tiến độ, cờ đi theo hồ sơ đã gộp, và phép chạy thật giao toàn tập rồi dựng lại danh bạ, đối chiếu trước và sau."},
+    {"i": 3, "p": "Phép thử theo giờ không chạm được câu đếm dùng giờ máy chủ; «hôm nay» chưa định nghĩa theo giờ Việt Nam; ngày hẹn chọn trên form chưa rõ lưu thế nào. Đã sửa: ngày hẹn lưu dạng ngày, mốc giờ truyền vào câu đếm, phép thử chạy với giờ UTC, thêm ca 23:30 Chủ nhật giờ Việt Nam và ca chọn ngày qua form."},
+    {"i": 4, "p": "Ghi cuộc gọi không kiểm thẻ đã bị người khác đổi chưa, trong khi form điền sẵn trạng thái cũ. Đã sửa: lệnh ghi mang số phiên bản; bản cũ bị từ chối, không ghi gì."},
+    {"i": 5, "p": "Chưa nói gì khi đóng hộp đặt cờ mà không đặt. Đã sửa: «từ chối» chỉ lưu được cùng cờ trong một lần ghi; đóng hộp thì không ghi gì; có ca thử huỷ hộp."},
+    {"i": 6, "p": "Cờ chỉ loại người khỏi danh sách, nút gọi trên hồ sơ vẫn hiện số của người có cờ và của người dùng chung số. Đã sửa: ẩn nút gọi với cả hai, thay bằng nhãn «Không liên hệ»; tiêu chí, phép thử và ảnh chụp đều kiểm."},
+    {"i": 7, "p": "Câu hỏi về lan cờ theo số không cho người ký biết phần lớn số là suy ra, rất ít số đã xác minh. Đã sửa: câu hỏi ghi tỉ lệ là «chưa biết», đếm sau hàng NG0 (gộp hồ sơ người) rồi ghi vào bảng phủ, không ước; thêm lối khác «chỉ lan qua số đã xác minh» kèm giá phải trả."},
+    {"i": 8, "p": "Câu hỏi chọn chỗ ghi (máy thu hay cloud) bỏ sót hệ quả: ghi ở máy thu thì đội vận hành từ xa chưa ghi được. Đã sửa: câu hỏi thêm mục «Hệ quả phải biết», nêu đội từ xa và nguy cơ Cổng Giá trị trước 15/12."},
+    {"i": 9, "p": "Sổ quyết định coi bảng kéo thả như đã chốt trong khi máy không mở được khoá ReUI, và việc dùng mã ReUI trả phí trên kho công khai đang chờ Mạnh quyết. Đã sửa: bảng kéo thả là thành phần miễn phí theo danh mục ReUI, lỗi khoá là lỗi đăng nhập của máy; vòng không cài khối trả phí nào; không cài được thì dừng và hỏi giám sát."},
+    {"i": 10, "p": "Ảnh chụp chỉ che thanh bên; ô chọn người phụ trách, hộp xác nhận và thẻ vẫn lộ danh tính tài khoản. Đã sửa: người phụ trách hiện bằng tên hiển thị, không email; soát mọi ảnh, thấy email là trượt."},
+    {"i": 11, "p": "Bảng vai thiếu owner. Đã sửa: tiêu chí và phép thử đủ sáu vai, có owner."},
+    {"i": 12, "p": "Nhật ký cuộc gọi chỉ thử chặn sửa và xoá từng dòng, chưa chặn xoá sạch cả bảng. Đã sửa: thêm chặn xoá sạch; phép thử kiểm cả ba."},
+    {"i": 13, "p": "Chỗ lưu mới không có cách lùi và không có phép thử lùi. Đã sửa: lệnh lùi ghi ở đầu tệp; phép thử chạy lùi và đối chiếu về đúng như trước."},
+    {"i": 14, "p": "Chưa đòi ghi rõ «không đẩy cloud» và chưa kiểm bước đẩy cloud bỏ ba bảng. Đã sửa: tiêu chí thêm vế này; phép thử kiểm dòng đầu tệp và danh sách bảng đẩy cloud."},
+    {"i": 15, "p": "Trần tốc độ 1 giây không có căn cứ, lại đo ở cỡ một phường. Đã sửa: đo sau khi giao toàn tập cộng 20 dòng nhật ký giả mỗi người; căn cứ trần là phán của giám sát cho bộ lọc NG3 ngày 05/12; có ca đối chứng với trần cực nhỏ."},
+    {"i": 16, "p": "Thiết kế ghi cỡ bảng lúc đầu 5.739 người, mâu thuẫn với «giao mới tạo dòng». Đã sửa: chỗ lưu tạo ra rỗng; phép thử đếm 0 dòng."},
+    {"i": 17, "p": "Bảng phủ ca lệch: 17 người không có phường nhưng 18 người không có thị trường. Đã sửa: hợp đồng ghi sẽ đếm lại hai số sau NG0 và giải thích người lệch; không sửa số cũ."},
+    {"i": 18, "p": "Tên các bộ thử trong thiết kế và trong phép thử không khớp (một tên thiếu, một tên thừa). Đã sửa: thiết kế liệt đủ năm tên, bỏ tên thừa; cấu hình kho có đủ năm."},
+    {"i": 19, "p": "Phép chụp màn chạy sau khi đã giao và đặt cờ nên không rõ so với mốc nào. Đã sửa: phép chạy thật in «mốc trước cờ»; phép chụp so số trong hộp với phép đếm chạy ngay lúc chụp trên cùng dữ liệu."},
+    {"i": 20, "p": "Chưa định nghĩa ghi một cuộc gọi kèm trạng thái mới sinh mấy dòng nhật ký, mấy dòng sổ thao tác. Đã sửa: một dòng cuộc gọi, thêm một dòng đổi trạng thái khi trạng thái đổi, một dòng sổ thao tác mỗi lần; tiêu chí và phép thử đếm đúng."},
+    {"i": 21, "p": "Sổ quyết định giải thích luật «số tính sẵn» chỉ áp cho số liệu tin, trong khi chữ luật không giới hạn vậy. Đã sửa: dẫn phán của giám sát cho NG3 (lọc danh sách môi giới) ngày 05/12 làm căn cứ, bỏ câu giải thích sai; phán ấy chưa vào nhánh chính nên dòng sổ ghi kèm lý do."},
+    {"i": 22, "p": "Sổ thao tác đòi mang mã người nhưng chưa nói mã có chứa số điện thoại không. Đã sửa: chỉ mang mã dạng `pty_` cộng 26 ký tự, không số."},
+    {"i": 23, "p": "Người dùng chung số với người có cờ vẫn chọn được ở màn danh bạ Người; cách đếm «N người không liên hệ» và «Đang phụ trách» chưa nói. Đã sửa: họ không chọn được, số trong hộp xác nhận lấy từ máy chủ; N đếm cả họ, «Đang phụ trách» không đếm họ; phép thử có ca."},
+    {"i": 24, "p": "Bốn quyền đều là quyền ghi, thiếu quyền xem, và chưa kiểm lệnh ghi khi chạy trên cloud. Đã sửa: thêm quyền xem bảng tiếp cận cho vai ops; phép thử kiểm lệnh ghi trên cloud trả lời rõ, không lỗi máy chủ."}
+  ],
+  "decisions_plain": []
+}
