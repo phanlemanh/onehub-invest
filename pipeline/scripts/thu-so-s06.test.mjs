@@ -14,9 +14,9 @@ process.env.DATABASE_URL = "postgres://gia:gia@127.0.0.1:1/gia";
 after(() => rmSync(GOC_TEST, { recursive: true, force: true }));
 const boThu = await import("../thu-so-s06.mjs");
 const { buocChanLienTiep, canDungNgay, chayNhieuLuong, chonBinary, chonTinChuaHetHan, duongProfile, KHONG_MO, laChromeBoThuCuaLenh, laySoTrang, maThoatLuot, nguongCaptcha, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } = boThu;
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
@@ -1146,4 +1146,62 @@ test("0512-2 CA ĐỎ: bản để kết quả của lượt trong khối try nh
     assert.equal(r.dong.some((d) => d.startsWith("[nấc]")), false, "không có dòng [nấc]");
     assert.equal(r.db.soDaNap.size, 1, "số đã thu vẫn được nạp TRƯỚC khi sập — đúng như lần thật: mất [nấc]/[đối chiếu], không mất số");
   });
+});
+
+// ─── 0512-10: state và bản thu của bộ thu số ở MỘT gốc cố định ngoài mọi checkout ───
+// Trước đây hai đường này suy từ ROOT của checkout gọi: lượt chạy tay từ worktree khác (02/11–01/12) và lượt lịch
+// từ checkout chính (từ 03/12) dùng hai state, hai kho bản thu khác nhau — 15.194 mục cũ nằm ở worktree kia, lượt
+// lịch khởi lại với state gần trống. Nay mặc định là MỘT đường tuyệt đối cố định dưới HOME, không phụ thuộc chỗ
+// đặt script; S06_GOC đè cả gốc, S06_STATE_DIR / S06_SNAP_ROOT vẫn đè từng đường (test, itest).
+test("0512-10 gocThuSo: mặc định là một gốc tuyệt đối cố định dưới HOME; S06_GOC đè cả gốc; S06_STATE_DIR và S06_SNAP_ROOT đè từng đường; đường tương đối bị từ chối", () => {
+  const macDinh = { GOC: "/nha/thu/.oneinvest/thu-so-s06", STATE_DIR: "/nha/thu/.oneinvest/thu-so-s06", SNAP_ROOT: "/nha/thu/.oneinvest/thu-so-s06/seller-v5" };
+  assert.deepEqual(boThu.gocThuSo({}, "/nha/thu"), macDinh, "không env → gốc cố định dưới HOME, không theo checkout");
+  assert.deepEqual(boThu.gocThuSo({ S06_GOC: "/kho/rieng" }, "/nha/thu"), { GOC: "/kho/rieng", STATE_DIR: "/kho/rieng", SNAP_ROOT: "/kho/rieng/seller-v5" });
+  assert.deepEqual(boThu.gocThuSo({ S06_STATE_DIR: "/a/state", S06_SNAP_ROOT: "/a/snap" }, "/nha/thu"), { ...macDinh, STATE_DIR: "/a/state", SNAP_ROOT: "/a/snap" }, "hai biến cũ vẫn đè từng đường — itest và bộ thử giữ nguyên");
+  assert.throws(() => boThu.gocThuSo({ S06_GOC: "state/thu-so-s06" }, "/nha/thu"), /tuyệt đối/, "đường tương đối sẽ lại phụ thuộc cwd — từ chối");
+  assert.throws(() => boThu.gocThuSo({ S06_STATE_DIR: "state/x" }, "/nha/thu"), /tuyệt đối/);
+});
+
+test("0512-10 tĩnh: bộ thu không còn suy state hay bản thu từ ROOT của checkout", () => {
+  const ma = readFileSync(MA_NGUON, "utf8");
+  assert.doesNotMatch(ma, /join\(ROOT, "state"/, "state và bản thu không còn theo checkout gọi");
+  assert.match(ma, /const \{ STATE_DIR, SNAP_ROOT \} = gocThuSo\(\);/, "hai đường lấy từ hàm gốc cố định");
+});
+
+test("0512-10 tiến trình thật: hai «checkout» khác nhau gọi bộ thu → cùng đọc state ở gốc cố định dưới HOME, không phụ thuộc chỗ đặt script", { timeout: 30_000 }, () => {
+  const nha = mkdtempSync(join(tmpdir(), "s06-nha-"));
+  const wt2 = mkdtempSync(join(tmpdir(), "s06-wt2-"));
+  try {
+    const goc = join(nha, ".oneinvest", "thu-so-s06");
+    mkdirSync(goc, { recursive: true });
+    writeFileSync(join(goc, "state.json"), JSON.stringify({ da_thu: { 9000000001: { phone: null, status: "x", at: 1 }, 9000000002: { phone: null, status: "x", at: 1 } } }));
+    // «checkout thứ hai»: tệp bộ thu được CHÉP sang một thư mục khác (tệp thật — nối mềm thì khối vào chính không
+    // nhận ra module chính và main() không chạy), mọi mục còn lại của thư mục pipeline nối mềm sang
+    const thuc = dirname(fileURLToPath(MA_NGUON));
+    const tenThu = basename(fileURLToPath(MA_NGUON));
+    mkdirSync(join(wt2, "pipeline"));
+    for (const ten of readdirSync(thuc)) {
+      if (ten === tenThu) copyFileSync(join(thuc, ten), join(wt2, "pipeline", ten));
+      else symlinkSync(join(thuc, ten), join(wt2, "pipeline", ten));
+    }
+    assert.notEqual(dirname(join(wt2, "pipeline", tenThu)), thuc, "hai chỗ đặt script thật sự khác nhau");
+    const env = { ...process.env, HOME: nha, S06_TU_WRAPPER: "1", S06_WEB_BASE: "https://gia-thu-so.invalid" };
+    for (const k of ["S06_STATE_DIR", "S06_SNAP_ROOT", "S06_GOC"]) delete env[k]; // buộc đường mặc định
+    const boNap = `import { createRequire } from "node:module"; const pg = createRequire(${JSON.stringify(fileURLToPath(MA_NGUON))})("pg"); pg.Client = class { async connect() {} async query() { return { rows: [] }; } async end() {} };`;
+    const chayTu = (tep) => {
+      const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(boNap)}`, tep, "--minutes", "0"], { env, encoding: "utf8", timeout: 20_000 });
+      return { ma: r.status, ra: r.stdout + r.stderr };
+    };
+    const a = chayTu(join(thuc, tenThu));
+    const b = chayTu(join(wt2, "pipeline", tenThu));
+    for (const [ten, r] of [["thư mục thật", a], ["checkout thứ hai", b]]) {
+      assert.equal(r.ma, 0, `${ten}: thoát 0 — chữ ra: ${r.ra.slice(-300)}`);
+      assert.match(r.ra, /việc cần thu: 0 \(đã có state: 2\)/, `${ten}: đọc đúng state ở gốc cố định (2 mục)`);
+      assert.ok(r.ra.includes(`state: ${goc} · bản thu: ${join(goc, "seller-v5")}`), `${ten}: in đúng hai đường của gốc cố định — chữ ra: ${r.ra.slice(-300)}`);
+    }
+    assert.equal(existsSync(join(wt2, "state")), false, "checkout thứ hai không tự tạo state riêng");
+  } finally {
+    rmSync(nha, { recursive: true, force: true });
+    rmSync(wt2, { recursive: true, force: true });
+  }
 });

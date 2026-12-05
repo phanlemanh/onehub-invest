@@ -5,8 +5,8 @@
 // Cách: mở trang tin trên web S06 (URL dựng từ area/region — server redirect
 // về đúng trang theo list_id), bấm «hiện số», đọc SĐT từ liên kết tel:,
 // chuẩn hoá +84, ghi RawItem v5 (seller) vào snapshot NGOÀI đường quét
-// (state/seller-v5/...) — bu-seller-v5.mjs đối chiếu + bù sau mỗi job hằng
-// ngày tới khi nhánh vào main. Nạp cuối lượt bằng importer NHÁNH.
+// (seller-v5 dưới gốc cố định, xem gocThuSo) — bu-seller-v5.mjs đối chiếu +
+// bù. Nạp cuối lượt bằng importer NHÁNH.
 // Tên miền web đọc từ env S06_WEB_BASE (tầng A — không hardcode, không log).
 // 03/11 claudedp-0311-3: MẠNH BỎ PHA 2 — chỉ còn pha 1, mỗi tài khoản đúng
 // một lần (không gọi lại tài khoản đã có số); không lấy mẫu mặc định (72/72
@@ -28,11 +28,12 @@ import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { existsSync, realpathSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { join, dirname } from "node:path";
+import { join, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { setTimeout as sleep } from "node:timers/promises";
 import { spawn, execFile } from "node:child_process";
+import { homedir } from "node:os";
 import pg from "pg";
 import { importDir } from "./import-chotot.mjs";
 
@@ -56,8 +57,25 @@ const CONG_THAT = Object.freeze({
   thoat: (ma) => process.exit(ma),
 });
 // vòng 4 e2e: cho test chạy state riêng (env) — không đụng state thật
-const STATE_DIR = process.env.S06_STATE_DIR ?? join(ROOT, "state", "thu-so-s06");
-const SNAP_ROOT = process.env.S06_SNAP_ROOT ?? join(ROOT, "state", "seller-v5"); // vòng 4 e2e: snapshot riêng qua env
+/** 0512-10: gốc cố định của bộ thu số — state (state.json, profile trình duyệt, pid) và kho bản thu nằm ở MỘT đường
+ *  tuyệt đối cố định dưới HOME, NGOÀI mọi checkout. Trước đây hai đường này suy từ ROOT của checkout gọi: lượt chạy
+ *  tay từ worktree khác (02/11–01/12) và lượt lịch từ checkout chính (từ 03/12) dùng hai state, hai kho bản thu —
+ *  15.194 mục cũ nằm ở worktree kia, lượt lịch khởi lại với state gần trống. `S06_GOC` đè cả gốc; `S06_STATE_DIR` /
+ *  `S06_SNAP_ROOT` vẫn đè từng đường (test, itest) — mọi đường phải tuyệt đối, kẻo lại phụ thuộc cwd.
+ *  Khoá lượt của wrapper (khoa-luot) và bước bù bu-seller-v5.mjs chưa theo gốc này. */
+export function gocThuSo(env = process.env, nha = homedir()) {
+  const goc = env.S06_GOC ?? join(nha, ".oneinvest", "thu-so-s06");
+  const tuyetDoi = (ten, giaTri) => {
+    if (!isAbsolute(giaTri)) throw new Error(`${ten} phải là đường tuyệt đối (được: ${giaTri})`);
+    return giaTri;
+  };
+  return {
+    GOC: tuyetDoi("S06_GOC", goc),
+    STATE_DIR: tuyetDoi("S06_STATE_DIR", env.S06_STATE_DIR ?? goc),
+    SNAP_ROOT: tuyetDoi("S06_SNAP_ROOT", env.S06_SNAP_ROOT ?? join(goc, "seller-v5")),
+  };
+}
+const { STATE_DIR, SNAP_ROOT } = gocThuSo();
 const WEB_BASE = process.env.S06_WEB_BASE; // tầng A — chỉ trong env local
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
@@ -523,6 +541,8 @@ export async function main(cong = CONG_THAT) {
 
   // MỞ LẠI 0211-7 đD: che cả tên miền trong log (tầng A — không vào nac*.log)
   console.log(`[thu-so-s06] pha ${PHASE} · luồng ${THREADS} · cửa sổ ${MINUTES}′ · web=«che»`);
+  // 0512-10: nói rõ lượt này đọc state và ghi bản thu ở đâu — không còn ai phải đoán theo checkout
+  console.log(`[thu-so-s06] state: ${STATE_DIR} · bản thu: ${SNAP_ROOT}`);
   const client = new cong.pg.Client({ connectionString: DB_URL });
   await client.connect();
   const state = await docState();
