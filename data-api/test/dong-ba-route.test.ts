@@ -41,17 +41,28 @@ const CANH = {
   soS02: "7919.37", // giá trị listing_count của S02 — số lẻ không trùng số nào khác trong thân
   kyS02: "2031-07", // kỳ số liệu S02
 };
+// HT62: mọi khoá cấy mang hạt của lượt (`ht62-<hạt>-drl-…`, khu `vn-ht62<hạt>drl…`, toà/căn `…_01HT62<hạt>…`) để dọn theo tiền
+// tố ở after() và chạy lặp được trên cùng DB.
+const HAT = (process.env.HT62_HAT ?? String(process.pid)).replace(/[^0-9]/g, "").padStart(5, "0").slice(-5);
+const TIEN_TO = `ht62-${HAT}-drl-`;
+const TT = `vn-ht62${HAT}drl`;
 const ID = {
-  thiTruong: "vn-drl-thi-truong",
-  thiTruongKhongS02: "vn-drl-thi-truong-b",
-  phuong: "vn-drl-thi-truong-phuong-1",
-  tinCanh: "drl-offer-canh",
-  bai: "drl-post-canh",
-  snapshot: "drl-snapshot",
-  s02: "drl-s02-market",
-  listingKhongAnh: "drl-listing-khong-anh",
-  listingCoAnh: "drl-listing-co-anh",
+  thiTruong: `${TT}-thi-truong`,
+  thiTruongKhongS02: `${TT}-thi-truong-b`,
+  phuong: `${TT}-thi-truong-phuong-1`,
+  tinCanh: `${TIEN_TO}offer-canh`,
+  bai: `${TIEN_TO}post-canh`,
+  snapshot: `${TIEN_TO}snapshot`,
+  s02: `${TIEN_TO}s02-market`,
+  listingKhongAnh: `${TIEN_TO}listing-khong-anh`,
+  listingCoAnh: `${TIEN_TO}listing-co-anh`,
 };
+// DRL-PB6: một nút dự án, một toà active, một căn active (khuôn properties.test.ts). Khoá ULID Crockford hợp lệ, 26 ký tự.
+const VAT = (loai: string, n: number) => `${loai}_01HT62${HAT}${String(n).padStart(15, "0")}`;
+const TOA = VAT("bld", 1), CAN = VAT("unt", 1);
+const UPI_TOA = `urn:onehub:upi:1:VN:VN-HN:${TOA}`;
+const SLUG_DU_AN = `${TIEN_TO}du-an`;
+let duAnPb6 = 0;
 const ANH_TU_THU = "https://tu-thu.test/drl-anh-tu-thu.jpg";
 
 // ── Bộ ghi câu SQL ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -90,7 +101,49 @@ function chot(loi: string[]) {
   assert.equal(loi.length, 0, loi.join(" | "));
 }
 
+/** Dọn mọi dòng mang hạt của tệp, con trước cha. Bảng danh bạ vật thể (buildings, units) chỉ-thêm (migration 082): xoá trong
+ *  MỘT giao dịch với session_replication_role = replica (tắt trigger của giao dịch đó), chỉ trên DB thử (rào đầu tệp). */
+async function donCay() {
+  const p = `${TIEN_TO}%`;
+  // Lượt trước chết giữa DRL-AC-2: trả dòng hạng thật từ bản sao trước khi bỏ bản sao.
+  const { rows: sao } = await sql(`SELECT to_regclass($1) IS NOT NULL AS co`, [SAO_HANG]);
+  if (sao[0]?.co) {
+    await sql(`INSERT INTO offer_price_rank SELECT * FROM ${SAO_HANG} ON CONFLICT DO NOTHING`);
+    await sql(`DROP TABLE ${SAO_HANG}`);
+  }
+  await sql(`DELETE FROM stg_zalo_posts WHERE post_id LIKE $1`, [p]);
+  await sql(`DELETE FROM airbnb_snapshots WHERE snapshot_id LIKE $1`, [p]);
+  await sql(`DELETE FROM airdna_listings WHERE id LIKE $1`, [p]);
+  await sql(`DELETE FROM airdna_market_metrics WHERE airdna_id LIKE $1`, [p]);
+  await sql(`DELETE FROM area_sources WHERE area_id LIKE $1`, [`${TT}%`]);
+  await sql(`DELETE FROM airdna_markets WHERE airdna_id LIKE $1`, [p]);
+  await sql(`DELETE FROM listing_records WHERE id LIKE $1`, [p]);
+  await sql(`DELETE FROM offer_price_rank WHERE offer_id LIKE $1`, [p]);
+  await sql(`WITH x AS (DELETE FROM property_offers WHERE offer_id LIKE $1 RETURNING property_id)
+             DELETE FROM properties WHERE id IN (SELECT property_id FROM x)`, [p]);
+  await sql(`DELETE FROM history_transactional WHERE resource_record_key LIKE $1`, [p]);
+  await sql(`DELETE FROM sale_offer_records WHERE offer_id LIKE $1`, [p]);
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    await c.query("SET LOCAL session_replication_role = replica");
+    await c.query(`DELETE FROM units WHERE unit_key LIKE $1`, [`unt_01HT62${HAT}%`]);
+    await c.query(`DELETE FROM buildings WHERE building_key LIKE $1`, [`bld_01HT62${HAT}%`]);
+    await c.query("COMMIT");
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+  await sql(`DELETE FROM asset_nodes WHERE slug LIKE $1`, [p]);
+  await sql(`DELETE FROM areas WHERE id LIKE $1`, [`${TT}%`]);
+}
+/** Bản sao bảng hạng giá trong lúc DRL-AC-2 làm rỗng bảng (nhánh thước CG8) — trả nguyên mọi dòng thật sau ca. */
+const SAO_HANG = `ht62_${HAT}_drl_sao_hang`;
+
 before(async () => {
+  await donCay();
   await sql(
     `INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES
        ($1, NULL, 'market', 'DRL Thị trường A', 'vn'),
@@ -100,7 +153,7 @@ before(async () => {
   );
 
   // Năm tin bán cùng phường × loại hình: đủ ngưỡng n ≥ 5 của thước CG8 (v_ruler_p2). Trung vị 50 triệu/m², tin canh 40 triệu/m².
-  const tin = [ID.tinCanh, "drl-offer-2", "drl-offer-3", "drl-offer-4", "drl-offer-5"];
+  const tin = [ID.tinCanh, ...[2, 3, 4, 5].map((i) => `${TIEN_TO}offer-${i}`)];
   for (const [i, id] of tin.entries()) {
     const perm2 = i === 0 ? 40_000_000 : 50_000_000;
     await sql(
@@ -154,10 +207,24 @@ before(async () => {
      VALUES ($1, $2, 'DRL S02', $3::jsonb, $4)`,
     [ID.listingKhongAnh, ID.s02, JSON.stringify([CANH.anhS02]), CANH.urlS02],
   );
+
+  // DRL-PB6: nút dự án → toà → căn.
+  const { rows: du } = await sql(
+    `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
+    [`HT62 Dự Án ${HAT}`, SLUG_DU_AN, ID.phuong],
+  );
+  duAnPb6 = Number(du[0].id);
+  await sql(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
+    [TOA, duAnPb6, UPI_TOA]);
+  await sql(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [CAN, TOA]);
 });
 
 after(async () => {
-  await pool.end();
+  try {
+    await donCay();
+  } finally {
+    await pool.end();
+  }
 });
 
 // DB thử chép từ dữ liệu thật (db-thu --chay): deals lấy 30 tin giảm sâu nhất, listings 50 tên đầu, nên gọi trần thì tin thật
@@ -195,7 +262,9 @@ test("DRL-AC-2 deals không đọc bảng bài S03 ở hai nhánh", async () => 
   if (!hang.sql.some((c) => c.includes("FROM sale_offers"))) loi.push("DRL bộ ghi SQL không bắt được câu nào (nhánh bảng hạng)");
   if (coBang(hang.sql, BANG_BAI_S03).length) loi.push("DRL deals đọc bảng bài S03 (nhánh bảng hạng)");
 
-  // Nhánh thước CG8: bảng hạng rỗng → route lùi về v_ruler_p2.
+  // Nhánh thước CG8: bảng hạng rỗng → route lùi về v_ruler_p2. HT62: chép mọi dòng ra bản sao trước, trả lại nguyên sau ca.
+  await sql(`DROP TABLE IF EXISTS ${SAO_HANG}`);
+  await sql(`CREATE TABLE ${SAO_HANG} AS SELECT * FROM offer_price_rank`);
   await sql(`DELETE FROM offer_price_rank`);
   try {
     const cg8 = await goi(`${GIA_TOT}${ID.phuong}`);
@@ -212,14 +281,8 @@ test("DRL-AC-2 deals không đọc bảng bài S03 ở hai nhánh", async () => 
       if (tin.priceRank !== null) loi.push("DRL deals CG8 đổi hình: priceRank");
     }
   } finally {
-    await sql(
-      `INSERT INTO offer_price_rank
-         (offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap, nut, n, trung_vi, p20, hang_pct,
-          duoi_trung_vi_pct, nhan, run_id)
-       VALUES ($1, 'sale', 'apartment', 2, 'gia-m2', 40000000, 'phuong', $2, 12, 50000000, 42000000, 8.3, 20.0,
-               're-trong-phuong', 'drl-run')`,
-      [ID.tinCanh, ID.phuong],
-    );
+    await sql(`INSERT INTO offer_price_rank SELECT * FROM ${SAO_HANG}`);
+    await sql(`DROP TABLE ${SAO_HANG}`);
   }
   chot(loi);
 });
@@ -298,15 +361,19 @@ test("DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02"
   // Tên bảng nguồn trong chuỗi nháy đơn đúng bằng định danh đã biết (lưới tên nguồn PB5).
   const tienToS02 = 'airdna_listings'.slice(0, -"listings".length);
   const loi: string[] = [];
+  // HT62: đúng toà cấy (khoá mang hạt ht62), không «toà bất kỳ có căn» — chạy được trên DB trống lẫn bản chép máy thu.
   const { rows } = await sql(
     `SELECT b.upi, b.building_key, (SELECT u.unit_key FROM units u WHERE u.building_key = b.building_key AND u.status = 'active' LIMIT 1) AS unit_key,
             CASE n.node_type WHEN 'project' THEN n.id ELSE n.parent_id END AS du_an
        FROM buildings b JOIN asset_nodes n ON n.id = b.region_node_id
-      WHERE b.status = 'active' AND EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active')
-      LIMIT 1`,
+      WHERE b.building_key = $1 AND b.status = 'active'
+        AND EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active')`,
+    [TOA],
   );
-  assert.ok(rows[0], "DRL-PB6 DB thử không có toà nào có căn — ca rỗng nghĩa");
+  assert.ok(rows[0], `DRL-PB6 toà cấy ${TOA} không đọc lại được (cần toà active có căn active)`);
   const t = rows[0];
+  // Khoá toà là ULID Crockford (chỉ chữ hoa): hạt in kèm dạng chữ thường để probe dò «ht62».
+  console.log(`DRL-PB6 toà ${t.building_key} · hạt ht62-${HAT}`);
   const U = encodeURIComponent(String(t.upi));
   const cau: string[] = [];
   for (const d of [`/v1/properties/${U}`, `/v1/properties/${U}/units/${t.unit_key}`, `/v1/properties?project=${t.du_an}`,
