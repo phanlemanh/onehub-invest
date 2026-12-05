@@ -3,10 +3,10 @@ schema_version: 1
 slug: dong-chuan-auth-fail
 feature: Bộ thu từng nguồn ghi một dòng chuẩn AUTH FAIL [S0x] khi xác thực hỏng (401, «đăng nhập thất bại») để bộ đẩy báo ngay, không chờ SLO
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh gõ ở phiên P3 «P3: VH4: build; VHZ4: build; GCH1: dừng; GT10: dừng; DA3: vòng 5; CG19: ego lite; HT50+HT57: duyệt Cổng Phạm vi», vế «VHZ4: build» — lối A theo khuyến nghị của ô, vế không sửa
+decided_at: 2026-12-05T11:13:32Z     # ISO UTC — giờ máy lúc P3 nhận lời
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -70,4 +70,5 @@ Mã bộ thu là làn ZCode, giao qua liên lạc sau cổng; P3 giữ hợp đ�
 
 ## Quyết định
 
-Chờ Mạnh ở Cổng Đáng (giám sát ghi bảng chờ).
+Cổng Đáng 05/12 11:13Z: Mạnh chọn build (vế «VHZ4: build»), lối A theo khuyến nghị trên ô. Ngưỡng đề xuất ở trên chảy vào hợp đồng
+ở S1. Mã bộ thu là làn ZCode, giao qua liên lạc sau Cổng Phạm vi.
