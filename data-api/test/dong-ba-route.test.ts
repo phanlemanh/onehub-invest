@@ -123,9 +123,25 @@ async function donCay() {
              DELETE FROM properties WHERE id IN (SELECT property_id FROM x)`, [p]);
   await sql(`DELETE FROM history_transactional WHERE resource_record_key LIKE $1`, [p]);
   await sql(`DELETE FROM sale_offer_records WHERE offer_id LIKE $1`, [p]);
+  if (khongCayVatThe === null) await donVatThe();
+  await sql(`DELETE FROM asset_nodes WHERE slug LIKE $1`, [p]);
+  await sql(`DELETE FROM areas WHERE id LIKE $1`, [`${TT}%`]);
+}
+/** Mẫu tên DB thử mà hàm dọn vật thể đòi — kiểm ở máy chủ, trong chính giao dịch dọn (GS phán HT62, lối A). */
+const MAU_DB_THU = "_suite_";
+/** Lý do không cấy toà, căn: cụm thử không cho superuser (không tắt được trigger chỉ-thêm để dọn) — DRL-PB6 bỏ qua có lý do in ra. */
+let khongCayVatThe: string | null = null;
+/**
+ * Dọn toà, căn cấy (bảng chỉ-thêm, migration 082 — không đổi migration hay trigger). Một giao dịch: BEGIN → máy chủ kiểm
+ * current_database() chứa mẫu DB thử, không khớp thì ROLLBACK và ném «từ chối» → SET LOCAL session_replication_role = replica (chỉ
+ * giao dịch này) → DELETE theo tiền tố hạt, căn trước toà → COMMIT. Không TRUNCATE, không đụng dòng không mang tiền tố.
+ */
+async function donVatThe(mauDb = MAU_DB_THU) {
   const c = await pool.connect();
   try {
     await c.query("BEGIN");
+    const { rows } = await c.query(`SELECT current_database() AS db, strpos(current_database(), $1) > 0 AS khop`, [mauDb]);
+    if (rows[0]?.khop !== true) throw new Error(`HT62 dọn vật thể từ chối: DB «${rows[0]?.db}» không khớp mẫu DB thử «${mauDb}»`);
     await c.query("SET LOCAL session_replication_role = replica");
     await c.query(`DELETE FROM units WHERE unit_key LIKE $1`, [`unt_01HT62${HAT}%`]);
     await c.query(`DELETE FROM buildings WHERE building_key LIKE $1`, [`bld_01HT62${HAT}%`]);
@@ -136,13 +152,15 @@ async function donCay() {
   } finally {
     c.release();
   }
-  await sql(`DELETE FROM asset_nodes WHERE slug LIKE $1`, [p]);
-  await sql(`DELETE FROM areas WHERE id LIKE $1`, [`${TT}%`]);
 }
 /** Bản sao bảng hạng giá trong lúc DRL-AC-2 làm rỗng bảng (nhánh thước CG8) — trả nguyên mọi dòng thật sau ca. */
 const SAO_HANG = `ht62_${HAT}_drl_sao_hang`;
 
 before(async () => {
+  const { rows: vai } = await sql(`SELECT rolsuper FROM pg_roles WHERE rolname = current_user`);
+  if (vai[0]?.rolsuper !== true) {
+    khongCayVatThe = "DB thử không cho superuser — không tắt được trigger chỉ-thêm của buildings, units để dọn toà, căn cấy";
+  }
   await donCay();
   await sql(
     `INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES
@@ -208,7 +226,8 @@ before(async () => {
     [ID.listingKhongAnh, ID.s02, JSON.stringify([CANH.anhS02]), CANH.urlS02],
   );
 
-  // DRL-PB6: nút dự án → toà → căn.
+  // DRL-PB6: nút dự án → toà → căn (chỉ khi dọn được — xem khongCayVatThe).
+  if (khongCayVatThe !== null) return;
   const { rows: du } = await sql(
     `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
     [`HT62 Dự Án ${HAT}`, SLUG_DU_AN, ID.phuong],
@@ -357,10 +376,25 @@ test("DRL-AC-5 listings danh sách giữ hình", async () => {
   assert.deepEqual([...thua, ...thieu], [], `DRL listings danh sách đổi hình: ${[...thua, ...thieu].join(", ")}`);
 });
 
-test("DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02", async () => {
+test("DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02", async (tc) => {
+  if (khongCayVatThe !== null) {
+    console.log(`DRL-PB6 bỏ qua: ${khongCayVatThe}`);
+    tc.skip(khongCayVatThe);
+    return;
+  }
   // Tên bảng nguồn trong chuỗi nháy đơn đúng bằng định danh đã biết (lưới tên nguồn PB5).
   const tienToS02 = 'airdna_listings'.slice(0, -"listings".length);
   const loi: string[] = [];
+  // HT62 chiều đỏ của hàm dọn: DB không khớp mẫu → từ chối, không xoá dòng nào (toà cấy còn nguyên).
+  let tuChoi = "";
+  try {
+    await donVatThe("_khong_khop_mau_ht62_");
+  } catch (e) {
+    tuChoi = (e as Error).message;
+  }
+  if (!tuChoi.includes("dọn vật thể từ chối")) loi.push(`DRL-PB6 dọn vật thể trên DB không khớp mẫu không bị từ chối (${tuChoi || "không lỗi"})`);
+  const { rows: con } = await sql(`SELECT count(*)::int AS n FROM buildings WHERE building_key = $1`, [TOA]);
+  if (con[0]?.n !== 1) loi.push(`DRL-PB6 dọn vật thể bị từ chối mà toà cấy không còn (${con[0]?.n})`);
   // HT62: đúng toà cấy (khoá mang hạt ht62), không «toà bất kỳ có căn» — chạy được trên DB trống lẫn bản chép máy thu.
   const { rows } = await sql(
     `SELECT b.upi, b.building_key, (SELECT u.unit_key FROM units u WHERE u.building_key = b.building_key AND u.status = 'active' LIMIT 1) AS unit_key,
