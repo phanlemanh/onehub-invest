@@ -47,11 +47,14 @@ if (phan === "nen") {
     // Đối chứng dương: thân rỗng hay API lỗi thì không có gì để nén, phép đo nén vô hiệu.
     let so = -1; try { const j = JSON.parse(tho.body.toString("utf8")); const ds = Array.isArray(j) ? j : Object.values(j).find(Array.isArray); so = ds?.length ?? -1; } catch {}
     kt(so > 0, `${p}: có dữ liệu để nén (${so} dòng, ${tho.body.length} byte)`);
-    for (const enc of ["gzip", "br"]) {
+    // AC-3 sửa 05/12 (Mạnh «HT14 AC-3: duyệt»): bộ nén của `next start` ở 16.4.6 chỉ có gzip, deflate, identity — khách chỉ nhận br
+    // được bản không nén; khách gzip và khách giống trình duyệt nhận gzip. Chiều đỏ trên 16.4.2 nằm ở hai ca gzip.
+    for (const [enc, can] of [["gzip", "gzip"], ["gzip, deflate, br", "gzip"], ["br", undefined]]) {
       const r = await goi(p, { "accept-encoding": enc });
       const e = r.headers["content-encoding"];
       kt(r.status === tho.status, `${p} ${enc}: cùng mã ${tho.status}`);
-      kt(e === enc, `${p} ${enc}: phản hồi thật sự nén bằng ${enc} (được «${e ?? "không nén"}»; không nén thì phép đo vô hiệu)`);
+      if (can) kt(e === can, `${p} ${enc}: phản hồi thật sự nén bằng ${can} (được «${e ?? "không nén"}»; không nén thì phép đo vô hiệu)`);
+      else kt(!e, `${p} ${enc}: khách chỉ nhận br nhận bản không nén (được «${e}»)`);
       let a, b; try { a = JSON.parse(giaiNen(r).toString("utf8")); b = JSON.parse(tho.body.toString("utf8")); } catch (x) { kt(false, `${p} ${enc}: giải nén một lần ra JSON (${x.message})`); continue; }
       kt(isDeepStrictEqual(noiDung(a), noiDung(b)), `${p} ${enc}: giải nén một lần bằng đúng nội dung bản không nén, bỏ generatedAt và thứ tự dòng (${tho.body.length} byte)`);
       if (r.headers["content-length"]) kt(Number(r.headers["content-length"]) === r.body.length, `${p} ${enc}: content-length khớp số byte`);

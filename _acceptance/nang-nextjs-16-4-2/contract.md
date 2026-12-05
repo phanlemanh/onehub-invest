@@ -42,8 +42,11 @@ và không còn dòng `next`; đối chứng: lock của `main` trước khi nâ
 ### AC-3 — Route handler tự nén không làm sai phản hồi
 Given bản dựng đang chạy bằng `next start`,
 When gọi `/api/v1/markets`, `/api/v1/listings?limit=50`, `/api/v1/asset-stats?market=vn-hanoi` với `identity`, `gzip`, `br`,
-Then cả ba API trả 200 và có dữ liệu; khách `identity` không bị nén; khách `gzip` nhận `gzip`, khách `br` nhận `br`; giải nén một
-lần ra đúng JSON bản không nén; `content-length` nếu có khớp số byte; `/api/zalo-media` chưa đăng nhập vẫn 404.
+`gzip, deflate, br`,
+Then cả ba API trả 200 và có dữ liệu; khách `identity` không bị nén; khách chỉ nhận `br` nhận bản không nén, đúng JSON; khách
+`gzip` và khách giống trình duyệt (`gzip, deflate, br`) nhận `gzip`, giải nén một lần ra đúng JSON; `content-length` nếu có khớp số
+byte; `/api/zalo-media` chưa đăng nhập vẫn 404. «Đúng JSON» là so nội dung, bỏ `generatedAt` và thứ tự dòng.
+(Sửa ở Cổng Phạm vi duyệt lại — Mạnh «HT14 AC-3: duyệt» 2026-12-05: bộ nén của `next start` ở 16.4.6 chỉ có gzip, deflate, identity.)
 
 ### AC-4 — Proxy và chuyển hướng giữ nguyên
 Given bản dựng đang chạy,
@@ -76,7 +79,7 @@ Trục (thước CE: ghi chú phát hành 16.4.3–16.4.6, `npm audit`, luồng 
 
 - Môi trường build: dưới biến agent · không biến agent. [AC-1. Rào `agentUpgrade` vẫn còn, chỉ không kích hoạt khi 16.4.6 chưa có lỗ hổng được công bố]
 - Bề mặt có thể đổi hành vi: route handler · proxy và chuyển hướng · tài nguyên tĩnh và worker bản đồ · trang render. [AC-3, AC-4, AC-5, AC-6]
-- Cách khách gọi API: `identity` · `gzip` · `br`. [AC-3]
+- Cách khách gọi API: `identity` · `gzip` · `br` · `gzip, deflate, br` (trình duyệt). [AC-3]
 - Quyền: chưa đăng nhập · đã đăng nhập vai ops. [AC-3, AC-4]
 - Chỗ khai phiên bản: `package.json` · `package-lock.json` · bản cài. [AC-2]
 - Phạm vi audit: cả cây phụ thuộc · chỉ production (`--omit=dev`). [AC-2]

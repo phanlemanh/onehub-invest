@@ -20,7 +20,7 @@ evals:
     cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh nen
     long_running: 15
     paths: ["app/package.json", "app/package-lock.json", "app/src/app/api/**", "_acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh", "_acceptance/nang-nextjs-16-4-2/probes/soi-ban-dung.mjs"]
-    expected: "Ba API trả 200, có dữ liệu, khách gzip nhận gzip, khách br nhận br, giải nén ra đúng JSON bản không nén; thoát 0. Chiều đỏ: trên 16.4.2 route handler chưa nén nên in FAIL «không nén thì phép đo vô hiệu» và thoát 1."
+    expected: "Ba API trả 200, có dữ liệu; khách identity không bị nén; khách chỉ nhận br nhận bản không nén, đúng JSON; khách gzip và khách gzip, deflate, br nhận gzip, giải nén một lần ra đúng JSON (so nội dung, bỏ generatedAt và thứ tự dòng); thoát 0. Chiều đỏ: trên 16.4.2 route handler chưa nén nên in FAIL «không nén thì phép đo vô hiệu» và thoát 1."
   - id: E4
     criterion: AC-4
     executor: script
