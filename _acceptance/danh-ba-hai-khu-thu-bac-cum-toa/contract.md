@@ -5,7 +5,9 @@ slug: danh-ba-hai-khu-thu-bac-cum-toa
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-05T01:03:15Z
 design_doc: docs/superpowers/specs/2026-12-04-danh-ba-hai-khu-thu-bac-cum-toa-design.md
 ---
 
