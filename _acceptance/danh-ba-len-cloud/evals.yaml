@@ -58,8 +58,8 @@ evals:
     criterion: AC-7
     executor: script
     cmd: config:executors.script.dn4_quet
-    expected: "exit 0; scripts/quet-ten-nguon-html.mjs có hai trang /ops/registry trong danh sách TRANG; quét HTML và dữ liệu RSC của hai trang trên app chế độ cloud: 0 tên nguồn, 0 tên miền nguồn, 0 URL bài gốc. Chiều đỏ trên cùng lượt (cờ --thu-pha): cấy token từ source_registry vào một bí danh toà rồi quét lại → exit 1 nêu trang và token đã che bằng mã"
-    paths: [scripts/quet-ten-nguon-html.mjs, app/src/lib/ops/registry/**]
+    expected: "exit 0; scripts/quet-ten-nguon-html.mjs có hai trang /ops/registry trong danh sách TRANG; quét HTML và dữ liệu RSC của hai trang trên app chế độ cloud (VERCEL=1, lược đồ dn4c dựng từ tệp DDL cloud + payload lượt khô): 0 tên nguồn, 0 tên miền nguồn, 0 URL bài gốc. Chiều cấy trên cùng lượt (cờ --thu-pha): cấy token từ source_registry vào một bí danh toà rồi quét lại → app che token thành mã («<tên toà> S0x» có trên trang nút), trang vẫn sạch; token lộ là exit 1, giá trị cấy không tới trang là exit 3. Độ nhạy của thước với tên nguồn trong HTML: ca máy chủ giả DN4-AC-7 trong scripts/quet-ten-nguon-html.test.mjs"
+    paths: [scripts/quet-ten-nguon-html.mjs, scripts/quet-ten-nguon-html.test.mjs, app/src/lib/ops/registry/**, _acceptance/danh-ba-len-cloud/probes/quet-cloud-e8.sh, _acceptance/danh-ba-len-cloud/probes/dung-cloud-e8.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8

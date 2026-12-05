@@ -11,12 +11,12 @@ Lời của Mạnh cho phần cloud:
 
 - **Lời DDL + lượt sync đầu** — đã có (sổ `d-20261205T134006Z-27`): «DN4: tạo 11 bảng danh bạ trên Supabase theo hồ sơ áp — đồng ý»,
   «DN4: chạy lượt sync-cloud thật đầu tiên sau khi áp DDL — đồng ý». Phủ đúng tệp DDL và các bước của tờ này; tệp đổi bảng, cột hay quyền
-  thì xin lời mới. Tệp hôm nay có **10 bảng (project_attributes chờ DA15) + 3 chỉ mục đọc — chỉ mục cần lời riêng** (sổ
-  `d-20261205T145023Z-32`): mười bảng là tập con của 11 bảng đã duyệt; ba chỉ mục đi một dòng riêng trên thẻ Cổng Bằng chứng («DN4: thêm 3
-  chỉ mục đọc trên cloud — đồng ý | bỏ»). Mạnh «bỏ» → xoá ba dòng `CREATE INDEX` khỏi tệp DDL trước bước 2.
-- **Lời cấp quyền role `sync_swap`** (bước 3) — CHƯA CÓ, cần lời riêng như VT1 (b). Thiếu bước 3 thì lượt tráo đầu sau bước 2 hỏng
-  «permission denied» cho mười bảng; vì vậy bước 2 chỉ chạy khi đã có cả lời này (lượt `cloud-sync` của launchd khoảng 40′ một lần tự
-  chép bảng vừa có mặt).
+  thì xin lời mới. Tệp hôm nay có **10 bảng (project_attributes chờ DA15) + 3 chỉ mục đọc**: mười bảng là tập con của 11 bảng đã
+  duyệt; ba chỉ mục cần lời riêng (sổ `d-20261205T145023Z-32`) — **đã có** (sổ `d-20261205T232848Z-37`, «DN4: thêm 3 chỉ mục đọc
+  trên cloud — đồng ý»).
+- **Lời cấp quyền role `sync_swap`** (bước 3) — **đã có** (sổ `d-20261205T232848Z-37`, «DN4: cấp quyền sync_swap (đọc, chèn, xoá) trên
+  10 bảng danh bạ — đồng ý»). Bước 2 và bước 3 chạy liền nhau: thiếu bước 3 thì lượt tráo đầu sau bước 2 hỏng «permission denied» cho
+  mười bảng (lượt `cloud-sync` của launchd khoảng 40′ một lần tự chép bảng vừa có mặt).
 
 ## Lệnh áp
 
@@ -34,7 +34,7 @@ Trước 167, lượt sync bỏ qua cả nhóm bảng cần `v_toa_l4` với m�
 node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const fs = await import("node:fs"); const t = fs.readFileSync(process.env.HOME + "/.oneinvest/cloud.env", "utf8").match(/SUPABASE_MGMT_TOKEN=(.*)/)[1].trim(); await m.mgmtExec(t)(fs.readFileSync("docs/ops/cloud-schema-catchup-2026-12-05-danh-ba.sql", "utf8")); console.log("đã áp"); })'
 ```
 
-3. Cloud — quyền của role tráo `sync_swap` (**cần lời riêng**), ngay sau bước 2, cùng cách gọi với tệp
+3. Cloud — quyền của role tráo `sync_swap` (lời đã có, sổ `d-20261205T232848Z-37`), ngay sau bước 2, cùng cách gọi với tệp
 `docs/ops/cloud-grant-2026-12-05-danh-ba-sync-swap.sql` (in «đã cấp»).
 
 4. Lượt sync thật đầu tiên: chạy tay `node pipeline/sync-cloud.mjs` (hoặc chờ lượt launchd kế). Nhật ký in một dòng mỗi bảng
