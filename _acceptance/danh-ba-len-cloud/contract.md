@@ -5,9 +5,9 @@ slug: danh-ba-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, cli, db]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-05
 design_doc: _acceptance/danh-ba-len-cloud/design.md
 ---
 
@@ -119,4 +119,5 @@ trong câu đếm, không ca dữ liệu thật). `[GIẢ ĐỊNH]` không có d
   main nhân bản `f181dc3ed`, bắt đầu 2026-12-05T04:18:02+0700, kết thúc 2026-12-05T04:41:29+0700. app xanh (1375/1420, 0 đỏ,
   11 bỏ qua, 239 giây) · pipeline xanh (1320/1416, 0 đỏ, 34 bỏ qua, 589 giây) · agent xanh (421/432, 0 đỏ, 1 bỏ qua) · data-api
   xanh · scripts ĐỎ một ca: `scripts/chep-db-sang-m5.test.mjs` (798/826, 18 bỏ qua). Nhánh chỉ đổi `_acceptance/danh-ba-len-cloud/**`,
-  nên ca đỏ có từ `main`, không do DN4; ghi là nền đỏ có tên, quyết ở Cổng Phạm vi, không gỡ trong hàng này.
+  nên ca đỏ có từ `main`, không do DN4: `scripts/chep-db-sang-m5.mjs` gọi `os.userInfo()` lúc nạp, container ci-test-local chạy uid
+  không có dòng passwd nên cả tệp test sập lúc nạp. Ghi là nền đỏ có tên; hết khi HT58 (`chep-db-m5-nap-khong-can-passwd`) vào main.
