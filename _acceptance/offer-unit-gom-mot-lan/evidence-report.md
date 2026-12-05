@@ -91,7 +91,6 @@ Round 1. Lượt Workflow 12:45Z đỏ E4, E6 và suite pipeline_that, cả ba d
 - eval: E7
   executor: judgment
   judged_by: judge panel đề xuất (domain-correctness, operational-feasibility, spec-alignment)
-  verifier: judgment
   verified_at: 2026-12-04T12:45:44Z
   verdict: UNCERTAIN
   rationale: Cả ba lens cùng một kết luận. Tệp ap-may-thu.md có lệnh áp, sao lưu định nghĩa view cũ, cách lùi và lệnh kiểm sau. Mục «số chạy thử» (bước 3) vẫn toàn ô «chờ lượt M5» nên chưa đủ năm thứ. L600 có DELETE nhưng nằm trong BEGIN và ROLLBACK. Tệp gọi probes/loops-600.mjs và migration 160 mà nằm ngoài input nên chưa xác nhận chạy được từ chính tệp.
