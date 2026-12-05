@@ -20,6 +20,7 @@ import {
   type OfferFilters,
   type OfferRank,
   type OfferSort,
+  type OfferDealProject,
   type OfferWard,
   type PublicOffer,
 } from "./offers-filters";
@@ -70,7 +71,7 @@ const DEAL_JOIN = `offer_price_rank h ON h.offer_id = o.offer_id AND h.cap = 'du
   AND h.duoi_trung_vi_pct <= ${OFFER_DEAL_MAX_PCT}`;
 const DEAL_NAME_JOIN = "LEFT JOIN asset_nodes pn ON pn.id::text = h.nut";
 const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_minh AS deal_suspect, h.trung_vi AS deal_median,
-              h.thuoc AS deal_metric, pn.name AS deal_project`;
+              h.thuoc AS deal_metric, NULLIF(btrim(pn.name), '') AS deal_project`;
 /**
  * Tên dự án cho mọi tin có dòng hạng cấp dự án, mọi nhãn (AC-11). Một tin có đúng một dòng cấp dự án (khoá offer_id, cap). Nguồn
  * tên đổi sang offer_project khi bảng đó lên cloud (hàng VT1).
@@ -112,10 +113,12 @@ export async function hasDealRanks(): Promise<boolean> {
 }
 
 /**
+ * Điều kiện lọc chung. `deal`: câu có bảng hạng `h` trong FROM (chế độ «Chỉ căn giá tốt») — chỉ khi đó lọc dự án mới áp; điều
+ * kiện nằm trong `where` nên chạy trước bước gom «+N tin tương tự» (CG14 AC-2). Chế độ thường bỏ qua `projects` (AC-4).
  * `projectNodeId` (trang dự án, DA13): chỉ tin gắn dự án theo `offer_registry_link.project_node_id` — mọi mức gắn (dự án, phân khu,
  * toà, căn) đều mang nút dự án; IN nên tin hai dòng gắn vẫn đếm một lần.
  */
-function whereOf(marketId: string | null, f: OfferFilters, projectNodeId: string | null = null) {
+function whereOf(marketId: string | null, f: OfferFilters, deal = false, projectNodeId: string | null = null) {
   const params: unknown[] = [f.kind];
   const conds = [VISIBLE, "o.kind = $1"];
   const add = (sql: (n: number) => string, v: unknown) => {
@@ -134,6 +137,7 @@ function whereOf(marketId: string | null, f: OfferFilters, projectNodeId: string
   if (f.areaMax !== null) add((n) => `o.area_m2 <= $${n}`, f.areaMax);
   if (f.bedroomsMin !== null) add((n) => `o.bedrooms >= $${n}`, f.bedroomsMin);
   if (f.hasPhone) conds.push("o.seller_phone IS NOT NULL");
+  if (deal && f.projects.length) add((n) => `h.nut = ANY($${n}::text[])`, f.projects);
   return { where: conds.join(" AND "), params };
 }
 
@@ -263,7 +267,9 @@ function dealSetSql(where: string, hideSuspect: boolean) {
 
 /** Số dòng của chế độ «Chỉ căn giá tốt» (sau gom) với cùng bộ lọc — số trên công tắc. */
 export async function countDealOffers(marketId: string | null, f: OfferFilters): Promise<number> {
-  const { where, params } = whereOf(marketId, f);
+  // Chế độ thường: số trên công tắc không theo `project` (AC-4) — bật công tắc thì lọc dự án áp lại, số khi đó bằng tổng (AC-2).
+  if (!f.deal) f = { ...f, projects: [] };
+  const { where, params } = whereOf(marketId, f, true);
   const { rows } = await pool.query(
     `WITH ${dealSetSql(where, f.hideSuspect)} SELECT count(*)::int AS n FROM nhom WHERE rn = 1`,
     params,
@@ -273,7 +279,7 @@ export async function countDealOffers(marketId: string | null, f: OfferFilters):
 
 /** Số tin hiện công khai với cùng bộ lọc; `projectNodeId` thu về tin gắn một dự án (DA13, số trên tab Bán | Cho thuê). */
 export async function countPublicOffers(marketId: string | null, f: OfferFilters, projectNodeId: string | null = null): Promise<number> {
-  const { where, params } = whereOf(marketId, f, projectNodeId);
+  const { where, params } = whereOf(marketId, f, false, projectNodeId);
   const { rows } = await pool.query(`SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${where}`, params);
   return rows[0]?.n ?? 0;
 }
@@ -302,8 +308,8 @@ export async function getPublicOffers(
   ranks = false,
   projectNodeId: string | null = null,
 ): Promise<{ rows: PublicOffer[]; total: number; withPhone: number }> {
-  const { where, params } = whereOf(marketId, f, projectNodeId);
   const deal = ranks && f.deal;
+  const { where, params } = whereOf(marketId, f, deal, projectNodeId);
   const from = `FROM sale_offers o JOIN areas a ON a.id = o.area_id`;
   const khoa = deal
     ? `${dealSetSql(where, f.hideSuspect)}, khoa AS MATERIALIZED (
@@ -357,6 +363,36 @@ export async function getPublicOffers(
     withPhone,
     rows: rows.map((r) => (ranks ? { ...toPublicOffer(r, entries), ...rankFields(r), marketName: r.ward_market_name ?? null } : toPublicOffer(r, entries))),
   };
+}
+
+/**
+ * Lựa chọn của bộ lọc «Dự án» (CG14 AC-1): mỗi nút dự án có ít nhất một tin giá tốt hiện được của thị trường × loại tin, kèm số
+ * tin trước gom; nút không tên không vào danh sách; sắp theo tên. Không tính bộ lọc khác, như lựa chọn Phường.
+ */
+export async function getOfferDealProjects(marketId: string, kind: OfferFilters["kind"]): Promise<OfferDealProject[]> {
+  const { rows } = await pool.query<OfferDealProject>(
+    `SELECT h.nut AS id, NULLIF(btrim(pn.name), '') AS name, count(*)::int AS n
+     FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}
+     WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2) AND NULLIF(btrim(pn.name), '') IS NOT NULL
+     GROUP BY h.nut, NULLIF(btrim(pn.name), '') ORDER BY 2, 1`,
+    [kind, marketId],
+  );
+  return rows;
+}
+
+/**
+ * Tên nút cho mã dự án trên URL không có trong danh sách lựa chọn (trạng thái trống AC-5). Nút không có, không tên hay không phải
+ * nút dự án (toà, phân khu…) thì không trả — giao diện ghi «dự án đã chọn», URL không dò được tên nút khác loại. Mã quá dài so với kiểu `bigint` không thể là nút nào, bỏ trước khi hỏi DB.
+ */
+export async function getProjectNames(ids: string[]): Promise<Record<string, string>> {
+  const hop = ids.filter((id) => /^[1-9]\d{0,17}$/.test(id));
+  if (!hop.length) return {};
+  const { rows } = await pool.query<{ id: string; name: string }>(
+    `SELECT id::text AS id, btrim(name) AS name FROM asset_nodes
+     WHERE id = ANY($1::bigint[]) AND node_type = 'project' AND NULLIF(btrim(name), '') IS NOT NULL`,
+    [hop],
+  );
+  return Object.fromEntries(rows.map((r) => [r.id, r.name]));
 }
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
