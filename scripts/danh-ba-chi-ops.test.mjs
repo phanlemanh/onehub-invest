@@ -5,7 +5,10 @@
 //   2. tên cloud của bí danh khác «registry_aliases» — data-api mở đường danh bạ khi có bảng tên đó (danhBaCoMat), nên trên cloud nó
 //      vẫn trả 503 thay vì đọc mã nguồn;
 //   3. bốn bảng danh bạ (buildings, stacks, units, registry_aliases) không có người đọc MỚI ngoài vùng Ops: tệp ngoài vùng đọc một bảng
-//      (FROM/JOIN/to_regclass) mà không có trong DOC_CO_SAN là đỏ. DOC_CO_SAN ghi đúng tệp, đúng bảng, lý do — người đọc có từ trước DN4.
+//      (FROM/JOIN/to_regclass) mà không có trong DOC_CO_SAN là đỏ. DOC_CO_SAN ghi đúng tệp, đúng bảng, lý do — người đọc có từ trước DN4
+//      (GS phán «giữ» 05/12: ba tệp đọc phần không mang mã S16, không trái lời Mạnh);
+//   4. tệp trong DOC_CO_SAN không đọc bí danh kind 'ma_nguon' từ bảng lên cloud: chỉ tệp trong MA_NGUON_CHI_MAY_THU được nhắc
+//      ma_nguon, và tệp ấy phải đứng sau cổng có registry_aliases + field_assertions (hai bảng không bao giờ có trên cloud).
 // Chạy: node --test scripts/danh-ba-chi-ops.test.mjs (thuần, không DB).
 import { strict as assert } from "node:assert";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -29,9 +32,35 @@ export const DOC_CO_SAN = Object.freeze({
   "app/src/lib/deals-toa.ts": ["buildings", "registry_aliases"],
   // data-api: tên toà kind 'ten'; chạy ở máy thu, trên cloud không có bảng registry_aliases.
   "data-api/src/lib/ten-toa.ts": ["registry_aliases"],
-  // data-api route danh bạ: mở khi danhBaCoMat() thấy registry_aliases và field_assertions — trên cloud không có, trả 503.
+  // data-api route danh bạ: mở khi danhBaCoMat() thấy registry_aliases và field_assertions — trên cloud không có, trả 503. Đọc bí danh
+  // kind 'ma_nguon' (mã căn nguồn, gồm mã S16) CHỈ ở máy thu — xem MA_NGUON_CHI_MAY_THU.
   "data-api/src/routes/properties.ts": ["buildings", "registry_aliases", "units"],
 });
+
+/** Tệp trong DOC_CO_SAN được đọc bí danh kind 'ma_nguon' — chỉ ở máy thu, kèm cổng phải có trong mã. */
+export const MA_NGUON_CHI_MAY_THU = Object.freeze({
+  "data-api/src/routes/properties.ts": {
+    ly_do: "tra căn theo mã nguồn ở máy thu; danhBaCoMat() đòi registry_aliases và field_assertions, cloud không có hai bảng ấy nên route trả 503",
+    cong: ["to_regclass('public.registry_aliases')", "to_regclass('public.field_assertions')"],
+  },
+});
+
+/** Vi phạm luật 4: ["<tệp>: <lý do>"]. */
+export function maNguonLenCloud(goc = GOC, choPhep = DOC_CO_SAN, mayThu = MA_NGUON_CHI_MAY_THU) {
+  const ra = [];
+  for (const f of Object.keys(choPhep)) {
+    const src = readFileSync(join(goc, f), "utf8");
+    if (src.includes(BANG_OPS)) ra.push(`${f}: nhắc ${BANG_OPS}`);
+    if (!src.includes("ma_nguon")) continue;
+    const m = mayThu[f];
+    if (!m) {
+      ra.push(`${f}: đọc ma_nguon mà không có trong MA_NGUON_CHI_MAY_THU`);
+      continue;
+    }
+    for (const c of m.cong) if (!src.includes(c)) ra.push(`${f}: đọc ma_nguon mà thiếu cổng ${c}`);
+  }
+  return ra.sort();
+}
 
 /** Bảng trong `bang` mà mã `src` đọc (FROM/JOIN, có hay không `public.`, hoặc to_regclass). */
 export function bangDoc(src, bang = BON_BANG) {
@@ -134,6 +163,42 @@ test("DN4-S16/chi-ops: đối chứng — tệp mới ngoài vùng Ops đọc b�
     }
     assert.deepEqual(docMoiNgoaiOps(undefined, g, { "app/src/lib/deals-toa.ts": ["buildings"] }),
       ["app/src/lib/deals-toa.ts: units", "app/src/lib/moi.ts: stacks", "app/src/lib/moi.ts: units", "data-api/src/routes/r.ts: buildings"]);
+  } finally {
+    rmSync(g, { recursive: true, force: true });
+  }
+});
+
+test("DN4-S16/chi-ops: người đọc có sẵn không đọc ma_nguon từ bảng lên cloud; properties.ts chỉ ở máy thu", async () => {
+  assert.deepEqual(maNguonLenCloud(), []);
+  // Trên cloud cổng của properties.ts đóng: không bảng FILL nào lên dưới tên registry_aliases hay field_assertions.
+  const sc = await import(pathToFileURL(join(GOC, "pipeline/sync-cloud.mjs")).href);
+  const tenCloud = sc.FILL.map(sc.RENAME);
+  for (const t of ["registry_aliases", "field_assertions"]) assert.ok(!tenCloud.includes(t), `cloud có bảng ${t} — cổng danhBaCoMat mở`);
+  assert.ok(sc.LEAK_CHECKS.includes("field_assertions"), "leakGate phải giữ field_assertions vắng hoặc rỗng trên cloud");
+});
+
+test("DN4-S16/chi-ops: đối chứng ma_nguon — tệp không được phép, tệp thiếu cổng, tệp nhắc bảng chỉ /ops đều đỏ", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const g = mkdtempSync(join(tmpdir(), "dn4-ma-nguon-"));
+  try {
+    const cay = {
+      "app/src/lib/a.ts": "SELECT value FROM registry_aliases WHERE kind = 'ma_nguon'",
+      "data-api/src/b.ts": "SELECT value FROM registry_aliases WHERE kind = 'ma_nguon' -- to_regclass('public.registry_aliases')",
+      "data-api/src/c.ts": `SELECT value FROM ${BANG_OPS} WHERE kind = 'ten'`,
+      "data-api/src/d.ts": "to_regclass('public.registry_aliases') to_regclass('public.field_assertions') kind = 'ma_nguon'",
+    };
+    for (const [f, x] of Object.entries(cay)) {
+      mkdirSync(join(g, f, ".."), { recursive: true });
+      writeFileSync(join(g, f), x);
+    }
+    const cong = MA_NGUON_CHI_MAY_THU["data-api/src/routes/properties.ts"].cong;
+    const mayThu = { "data-api/src/b.ts": { cong }, "data-api/src/d.ts": { cong } };
+    assert.deepEqual(maNguonLenCloud(g, Object.fromEntries(Object.keys(cay).map((f) => [f, []])), mayThu), [
+      "app/src/lib/a.ts: đọc ma_nguon mà không có trong MA_NGUON_CHI_MAY_THU",
+      "data-api/src/b.ts: đọc ma_nguon mà thiếu cổng to_regclass('public.field_assertions')",
+      `data-api/src/c.ts: nhắc ${BANG_OPS}`,
+    ]);
   } finally {
     rmSync(g, { recursive: true, force: true });
   }
