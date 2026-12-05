@@ -1,0 +1,7 @@
+[xong] s4_args exit=0
+[xong] E10 bat_dau=2026-12-05T02:54:30Z exit=0 giay=1 tai=3.97/7.28
+[xong] E2 bat_dau=2026-12-05T02:54:31Z exit=0 giay=0 tai=3.97/7.28
+[xong] E1 bat_dau=2026-12-05T02:54:31Z exit=0 giay=8 tai=3.97/7.28
+[xong] E2b bat_dau=2026-12-05T02:54:39Z exit=0 giay=8 tai=4.05/7.19
+[xong] gc3_app bat_dau=2026-12-05T02:54:48Z exit=1 giay=595 tai=3.81/7.09
+[cho] pipeline_that /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 13.09/12.35
