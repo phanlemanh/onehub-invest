@@ -220,7 +220,7 @@ test("nghỉ trước lời gọi rơi đúng 3000 ms (trong khoảng 2–4 s n�
   await assert.rejects(g.lay(1), (e) => e.dungLuot === undefined && /3 lần/.test(e.message));
   assert.equal(g.soLan, 3);
   assert.deepEqual(g.nghi, [3000, 1500, 3000, 3000, 3000], "nghỉ trước lời, lùi, nghỉ trước lời, lùi, nghỉ trước lời — năm lần ngủ");
-  assert.deepEqual(luiThuLai(g), [1500, 3000], "bốn lần ngủ đúng bằng 3000 ms, nhưng chỉ hai lần là lùi");
+  assert.deepEqual(luiThuLai(g), [1500, 3000], "trong đó bốn lần ngủ đúng bằng 3000 ms, nhưng chỉ hai lần là lùi");
   const h = layGia([phanHoi(429, "<html>")], undefined, () => 0.5);
   await assert.rejects(h.lay(1), (e) => e.dungLuot === true);
   assert.deepEqual(h.nghi, [3000], "một lần nghỉ trước lời, đúng 3000 ms");
