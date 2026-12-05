@@ -9561,6 +9561,25 @@
         "scripts/ci-bo-qua-data-api.test.mjs"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn, không mốc (giám sát phán 05/12). Không dùng dữ liệu mẫu viết tay cho DB của CI (lối C bị loại); mỗi ca tự cấy dòng nó cần như các ca data-api khác."
+    },
+    {
+      "ma": "ZC31",
+      "slug": "runbook-thu-so-s06-thu-tu-ap",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC31"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [],
+      "cau_giao": "Mục 4 runbook bộ thu số S06 ghi đúng thứ tự áp của tờ áp s06-thu-so-goc-co-dinh: PR vào main → ghép state (chạy thử rồi --ghi) → báo điều phối → kéo main vào checkout chính",
+      "bat_khi": "Các bước đánh số trong collector/docs/runbook-thu-so-s06.md §4 theo đúng thứ tự dòng «Thứ tự:» của _acceptance/s06-thu-so-goc-co-dinh/ap.md; không còn bước «kéo main» đứng trước bước ghép",
+      "vi_sao": "Ngoài-1 của s06-thu-so-goc-co-dinh (vòng 2 CG7 05/12): runbook §4 bước 1 «kéo main» đứng trước ghép state, ngược ap.md — kéo main trước thì lượt lịch kế đọc gốc mới khi state chưa ghép. GS khuyến nghị mở hợp đồng mới và cắt hàng 05/12. Chỉ văn bản.",
+      "vung": [
+        "collector/docs/runbook-thu-so-s06.md"
+      ]
     }
   ],
   "chan_troi": [
