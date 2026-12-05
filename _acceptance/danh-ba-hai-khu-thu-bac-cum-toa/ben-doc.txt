@@ -10,6 +10,7 @@ pipeline/lib/s09-dung.mjs
 pipeline/lib/than-600.mjs
 pipeline/lib/toa-quy-uoc-nhom.mjs
 pipeline/phan-khu-s16.mjs
+pipeline/scripts/danh-ba-cum-toa-that.mjs
 pipeline/scripts/danh-ba-s16-cau-truc-that.mjs
 pipeline/scripts/do-gan-tin-cloud.mjs
 pipeline/scripts/gan-tin-db.sh

@@ -12,7 +12,7 @@ type Q = Pick<PoolClient, "query">
 
 export type ToaDanhBa = {
   key: string
-  /** Nút vùng hiệu lực (v_toa_nut_vung): cụm S09, rồi phân khu S09, rồi cột gốc. */
+  /** Nút vùng hiệu lực (v_toa_nut_vung): cụm con của phân khu S16, rồi phân khu S16, rồi cụm S09, rồi phân khu S09, rồi cột gốc. */
   nutId: number
   /** Cột gốc buildings.region_node_id và tên nút ấy (null khi toà không có cột gốc). */
   nutIdGoc: number | null

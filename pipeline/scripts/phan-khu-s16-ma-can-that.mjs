@@ -53,7 +53,10 @@ async function main() {
   const c = new pg.Client({ connectionString: `${MAY_CHU}/${TEN}` });
   await c.connect();
   const vanTay = async () => (await c.query(`SELECT md5(string_agg(id || ':' || COALESCE(parent_id::text, '') || ':' || meta::text || ':' || aliases::text, ',' ORDER BY id)) AS h FROM asset_nodes`)).rows[0].h;
-  const demToa = async (id) => (await c.query("SELECT count(*)::int AS n FROM v_toa_nut_vung WHERE region_node_id = $1", [id])).rows[0].n;
+  // Đếm toà ở nút và mọi nút con cháu (DA59): toà có thể nằm dưới cụm con của phân khu.
+  const demToa = async (id) => (await c.query(
+    `WITH RECURSIVE cay AS (SELECT $1::bigint AS id, 0 AS sau UNION ALL SELECT n.id, cay.sau + 1 FROM asset_nodes n JOIN cay ON n.parent_id = cay.id WHERE cay.sau < 16)
+     SELECT count(*)::int AS n FROM v_toa_nut_vung WHERE region_node_id IN (SELECT id FROM cay)`, [id])).rows[0].n;
   const duAnGiu = async () => (await c.query("SELECT parent_id::text AS p FROM asset_nodes WHERE id = $1", [GIU])).rows[0].p;
   const demPhanKhu = async (duAn) => (await docTenPhanKhu(c)).filter((r) => r.du_an === duAn).length;
   const pl20 = async () => {

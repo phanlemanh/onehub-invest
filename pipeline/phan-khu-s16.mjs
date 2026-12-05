@@ -268,7 +268,10 @@ export async function kiemNoi(client, { ruleId }) {
     "SELECT id::int AS id, meta FROM asset_nodes WHERE (meta -> 'noi' ->> 'rule_id')::bigint = $1 ORDER BY id", [ruleId]);
   if (!moi.length) throw new Error(`luot-noi-khong-co: ${ruleId}`);
   const loi = [];
-  const dem = async (id) => (await client.query("SELECT count(*)::int AS n FROM v_toa_nut_vung WHERE region_node_id = $1", [id])).rows[0].n;
+  // Đếm toà ở nút và mọi nút con cháu (DA59): toà của phân khu có thể nằm dưới cụm con, không treo thẳng dưới phân khu.
+  const dem = async (id) => (await client.query(
+    `WITH RECURSIVE cay AS (SELECT $1::bigint AS id, 0 AS sau UNION ALL SELECT n.id, cay.sau + 1 FROM asset_nodes n JOIN cay ON n.parent_id = cay.id WHERE cay.sau < 16)
+     SELECT count(*)::int AS n FROM v_toa_nut_vung WHERE region_node_id IN (SELECT id FROM cay)`, [id])).rows[0].n;
   for (const n of moi) {
     if ((await dem(n.meta.noi.ve_nut)) === 0) loi.push({ loai: "giu-rong", node_id: n.meta.noi.ve_nut });
     if ((await dem(n.id)) > 0) loi.push({ loai: "toa-o-nut-nghi", node_id: n.id });
