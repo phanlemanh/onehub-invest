@@ -95,13 +95,20 @@ export async function hasDealRanks(): Promise<boolean> {
   return rows[0]?.co === true;
 }
 
-function whereOf(marketId: string | null, f: OfferFilters) {
+/**
+ * `projectNodeId` (trang dự án, DA13): chỉ tin gắn dự án theo `offer_registry_link.project_node_id` — mọi mức gắn (dự án, phân khu,
+ * toà, căn) đều mang nút dự án; IN nên tin hai dòng gắn vẫn đếm một lần.
+ */
+function whereOf(marketId: string | null, f: OfferFilters, projectNodeId: string | null = null) {
   const params: unknown[] = [f.kind];
   const conds = [VISIBLE, "o.kind = $1"];
   const add = (sql: (n: number) => string, v: unknown) => {
     params.push(v);
     conds.push(sql(params.length));
   };
+  if (projectNodeId) {
+    add((n) => `o.offer_id IN (SELECT l.offer_id FROM offer_registry_link l WHERE l.project_node_id = $${n}::bigint)`, projectNodeId);
+  }
   if (marketId) add((n) => `(a.id = $${n} OR a.parent_id = $${n})`, marketId);
   if (f.wards.length) add((n) => `o.area_id = ANY($${n}::text[])`, f.wards);
   if (f.types.length) add((n) => `o.property_type = ANY($${n}::text[])`, f.types);
@@ -248,6 +255,13 @@ export async function countDealOffers(marketId: string | null, f: OfferFilters):
   return rows[0]?.n ?? 0;
 }
 
+/** Số tin hiện công khai với cùng bộ lọc; `projectNodeId` thu về tin gắn một dự án (DA13, số trên tab Bán | Cho thuê). */
+export async function countPublicOffers(marketId: string | null, f: OfferFilters, projectNodeId: string | null = null): Promise<number> {
+  const { where, params } = whereOf(marketId, f, projectNodeId);
+  const { rows } = await pool.query(`SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${where}`, params);
+  return rows[0]?.n ?? 0;
+}
+
 /** Số tin hiện công khai mang tên dự án với cùng bộ lọc (AC-11) — cùng phép nối tên của trang; phép đo số trên màn dùng. */
 export async function countProjectNamedOffers(marketId: string | null, f: OfferFilters): Promise<number> {
   const { where, params } = whereOf(marketId, f);
@@ -270,8 +284,9 @@ export async function getPublicOffers(
   marketId: string | null,
   f: OfferFilters,
   ranks = false,
+  projectNodeId: string | null = null,
 ): Promise<{ rows: PublicOffer[]; total: number; withPhone: number }> {
-  const { where, params } = whereOf(marketId, f);
+  const { where, params } = whereOf(marketId, f, projectNodeId);
   const deal = ranks && f.deal;
   const from = `FROM sale_offers o JOIN areas a ON a.id = o.area_id`;
   const khoa = deal
