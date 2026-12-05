@@ -832,7 +832,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       đã có — danh mục, tin rao và mã căn lấy bằng đăng nhập — vào đường ống. Mã căn S16 là nguồn tin cậy cao nhất khi dựng cây
       toà → căn ở các dự án của chủ đầu tư đó, xếp trên S08 và trên mã suy từ tin S03. **Chưa có lời**: thu định kỳ bằng phiên đăng
       nhập; hiện mã căn lấy bằng đăng nhập lên cổng Invest hay API công khai; hiện tin rao S16 lên cổng — mặc định **chỉ nội bộ** tới
-      khi Mạnh nói khác. Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
+      khi Mạnh nói khác (trừ /ops từ 05/12: mã căn, trục, toà lấy bằng đăng nhập lên cloud chỉ cho `/ops`, mục 73). Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
       đăng nhập, định danh tài khoản thu vẫn là tầng A (luật 6). Hàng DA33: bộ nạp `import-s16*` vào bảng stg là làn thu (ZCode viết,
       Claude duyệt hợp đồng); Claude viết migration 103 và phần từ stg vào danh bạ.
     - **Nguyên tắc thu chung** (14/11, Mạnh ở phiên liên làn): «nơi nào dùng API để thu được thì để làn thu thu nhanh và thu hết,
@@ -935,11 +935,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
         ký (lệch → thẻ); hành vi mới là hàng nối tiếp dựng trên dữ liệu DA33, tính phân khu hiệu lực ở view `v_toa_nut_vung`
         (cột gốc của toà giữ nguyên vì rào chỉ-thêm 082).
       - **Q-C phân khu từ danh sách khu S16.** S16 đúc nút phân khu từ danh sách khu chủ đầu tư công bố, qua thẻ luật (mục 38:
-        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud.
-        **Sửa 05/12 (DN4 danh-ba-len-cloud)** — Mạnh gõ ở phiên P4 (P4 nhận trước 11:15:02Z, giờ `date -u` đầu tiên sau tin), nguyên văn «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng
-        ý»: mã căn, trục, toà S16 lấy bằng đăng nhập được lên cloud trong bí danh danh bạ (`registry_object_aliases`), chỉ mã dưới
-        `/ops` đọc; không lên Invest hay API. Bảng thô `stg_s16_*` vẫn không lên; bộ soát S16 vẫn soát mọi bảng khác. Rào: `BANG_CAM_S16`,
-        `BANG_CHI_OPS_S16` (`pipeline/lib/s16-soat.mjs`), thước `scripts/danh-ba-chi-ops.test.mjs`.
+        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud (trừ /ops từ 05/12, mục 73).
     - **«Trong hệ VGP»** (Mạnh gõ ở phiên P4, theo nhật ký giám sát 01:32Z): khi đếm bài lạc dự án trong nhóm S03 (TG2 AC-10),
       bài Masteri Centre Point và Lumière Boulevard tính trong hệ Grand Park. **Chỉ là cách chấm**, không gộp nút danh bạ; bài
       có chữ nêu rõ hai dự án này mà khớp nút riêng vẫn giữ dự án của chữ.
@@ -1497,6 +1493,14 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - DA19 lát năm cặp phân khu trùng tên;
       - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
 72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+
+73. **Mã S16 lấy bằng đăng nhập lên cloud, chỉ cho /ops** (05/12; lời Mạnh nguyên văn «DN4: mã S16 đăng nhập lên cloud chỉ /ops —
+    đồng ý», gõ ở phiên GS lúc 2026-12-05T11:14:22.397Z, GS chuyển nguyên văn). Sửa đổi lời DA33 và hai chỗ của mục 48 (Nguồn S16 «mặc
+    định chỉ nội bộ»; Q-C «mã căn lấy bằng đăng nhập vẫn không lên cloud») cho riêng đường `/ops`. Mã căn, trục, toà S16 lấy bằng đăng
+    nhập lên cloud trong bí danh vật thể của danh bạ, tên cloud `registry_object_aliases`; chỉ mã dưới `/ops` đọc, vai ops trở lên;
+    không lên cổng Invest hay API. Bảng thô `stg_s16_*` vẫn không lên; bộ soát S16 vẫn soát mọi bảng khác (`BANG_CAM_S16`,
+    `BANG_CHI_OPS_S16` ở `pipeline/lib/s16-soat.mjs`; thước `scripts/danh-ba-chi-ops.test.mjs`). Lời này cho phép LOẠI dữ liệu lên cloud;
+    không thay lời riêng cho DDL trên Supabase và lượt sync-cloud thật đầu tiên — hai việc ấy trình ở hồ sơ áp của DN4, Mạnh gõ riêng.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 

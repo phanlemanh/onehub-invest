@@ -4,7 +4,7 @@
 //   2. soatS16 / soatDuLieu — khớp theo TOKEN (tách bởi ký tự ngoài [A-Za-z0-9._-]), không theo chuỗi con: toa_id, khu_id
 //      ở mọi giá trị của mọi bảng trừ BANG_CHI_OPS_S16; mã căn chỉ ở bảng S16 chạm được (BANG_SOAT_MA_CAN) và trong thẻ.
 // Báo bằng tên bảng + cột / đường JSON — KHÔNG bao giờ trả giá trị trúng.
-// Sửa 05/12 (DN4 danh-ba-len-cloud): Mạnh gõ ở phiên P4 «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng ý». Bốn bảng danh bạ vật thể
+// Sửa 05/12 (DN4 danh-ba-len-cloud): Mạnh gõ ở phiên GS 11:14:22Z «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng ý» (ROADMAP mục 73). Bốn bảng danh bạ vật thể
 // (buildings, stacks, units, registry_aliases) rời BANG_CAM_S16; mã S16 chỉ nằm trong bí danh, lên cloud tên registry_object_aliases
 // và chỉ mã dưới /ops đọc (thước scripts/danh-ba-chi-ops.test.mjs).
 
