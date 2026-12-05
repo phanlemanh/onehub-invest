@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và chiều 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7e805a4c9124f328c7d98651436aa5cff33b29f0
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: dc-ac-1-tach-khoi-bo-chung

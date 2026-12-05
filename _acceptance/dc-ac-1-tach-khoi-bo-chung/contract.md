@@ -5,7 +5,7 @@ slug: dc-ac-1-tach-khoi-bo-chung
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-05-dc-ac-1-tach-khoi-bo-chung-design.md
 approved_by: Mạnh
 approved_at: 2026-12-05
