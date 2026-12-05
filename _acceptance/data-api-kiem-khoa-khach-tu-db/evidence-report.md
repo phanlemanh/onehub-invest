@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cản
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9c69dcde24a69db11910de46c43891f8f2c35338
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: data-api-kiem-khoa-khach-tu-db

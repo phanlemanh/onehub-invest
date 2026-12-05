@@ -5,7 +5,7 @@ slug: data-api-kiem-khoa-khach-tu-db
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T09:51:25Z
 design_doc: docs/superpowers/specs/2026-12-02-data-api-kiem-khoa-khach-tu-db-design.md
@@ -110,3 +110,6 @@ cloud, không cấp khoá thật (lời riêng của Mạnh). Phương án: desi
 ## Notes
 
 - Nhánh `feat/data-api-kiem-khoa-khach-tu-db` cắt từ `feat/khach-api-bon-bang-va-quyen` ＠ef56eeddf (PB13 signed-off, chưa gộp).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-2: Khi DB treo (không từ chối), lời gọi API chờ tới khi máy khách tự ngắt thay vì nhận 503 ngay; không mở cửa cho khoá sai.
+  - Ngoài-3: Ca PB12 «khoá sai → 401 trước khi tra bảng lớp» nay đo ca không gửi khoá; ca khoá sai chỉ còn được đo ở test PB14.
