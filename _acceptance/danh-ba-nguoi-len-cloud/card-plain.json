@@ -1,0 +1,46 @@
+{
+  "feature_plain": "Đội vận hành mở được Danh bạ người và hồ sơ từng người trên bản cloud, chỉ trong Cổng Ops, không mang ngày sinh, giới tính hay hồ sơ Zalo.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có ở máy thu một lớp đọc riêng cho bí danh người, số dòng khớp đếm thẳng trên cùng ảnh chụp, bỏ SĐT băm, bỏ tài khoản tại nguồn của S03 và bỏ bí danh của toà, căn; không ghi dòng nào vào bảng có sẵn, áp lại không lỗi, có sẵn lệnh lùi."},
+    {"id": "AC-2", "p": "Sẽ đưa bốn bảng danh bạ người vào lượt đồng bộ lên cloud, mỗi bảng chỉ gửi cột được phép, liên lạc chỉ gửi SĐT; cloud hay máy thu còn thiếu bảng thì lượt bỏ đúng bảng ấy, nêu lý do và vẫn chép mọi bảng khác."},
+    {"id": "AC-3", "p": "Sẽ để trống tên người bán có chứa tên nguồn thật trước khi rời máy và đổi tên nguồn trong ô bằng chứng thành mã S0x; tắt bước che thì lượt dừng ở pha soát, nêu bảng và cột, không dòng nào rời máy."},
+    {"id": "AC-4", "p": "Sẽ siết bộ soát đường cloud: cột lạ, cột ngày sinh, giới tính hay mã tài khoản Zalo, khoá cấm trong ô bằng chứng, liên lạc không phải SĐT, dòng trong bảng bí danh chung — mỗi ca ra đúng một vi phạm có tên và chặn lượt trước khi gửi; cờ «có Zalo» và mã bài không bị tính là vi phạm."},
+    {"id": "AC-5", "p": "Sẽ có tệp tạo bảng trên cloud chỉ gồm cột được phép, khoá quyền đọc trực tiếp của khách và người dùng đăng nhập, áp lại được, kèm hồ sơ áp đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau) cho cả cloud và máy thu, cùng cỡ bảng, chỗ trống gói cloud và ngưỡng dừng."},
+    {"id": "AC-6", "p": "Sẽ cho trang Danh bạ người và hồ sơ một người chạy trên bản cloud, thôi hiện «Chỉ ở máy thu»; Vận hành, Quản trị, Chủ sở hữu thấy bí danh, vai Người xem theo câu Hỏi-2 (quyền Người xem trên cloud); nơi chưa có bảng vẫn hiện «Chỉ ở máy thu»."},
+    {"id": "AC-7", "p": "Sẽ chạy thử trên bản chép trọn DB máy thu, không chạm cloud: số dòng gửi khớp đếm độc lập, 0 vi phạm, phần đọc thêm không quá 60 giây; lượt kế không đổi gì thì gửi 0 dòng, đổi ba thứ thì gửi đúng hai dòng đổi và một khoá xoá; in số theo nguồn và cỡ bảng."},
+    {"id": "AC-8", "p": "Sẽ đo hai phía sau lời riêng của Mạnh và khi bảng đã áp trên cloud: số người, bí danh, vai trò, liên lạc khớp máy thu cùng giờ, bộ soát 0 vi phạm, ô số người trên bản cloud đổi từ «Chỉ ở máy thu» lên N, một người thật của đội mở được hồ sơ — không tạo tài khoản thử trên cloud."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG đưa hồ sơ Zalo, ảnh đại diện (để hàng NG4), ngày sinh, giới tính lên cloud."},
+    {"id": "OOS-2", "p": "KHÔNG làm bảng tiếp cận môi giới (hàng NG7) và đường API cho khách (hàng NG6, NG8) trong hàng này."},
+    {"id": "OOS-3", "p": "KHÔNG đưa danh bạ vật thể (thửa, toà, căn) và nhật ký sự kiện danh bạ lên cloud."},
+    {"id": "OOS-4", "p": "KHÔNG tự tạo bảng hay tự ghi dữ liệu lên cloud: chỉ làm theo hồ sơ áp, sau lời riêng của Mạnh."}
+  ],
+  "scope_plain": "Bốn phần dưới đây nằm ngoài hàng này; riêng việc tạo bảng và ghi lên cloud chờ lời riêng của Mạnh.",
+  "coverage_plain": [
+    {"i": 0, "p": "AC-2, AC-7, AC-8 (bảng lên cloud) phủ bốn bảng danh bạ người và hai bảng tổng hợp của NG1; đủ là mỗi bảng có trong lượt gửi và số dòng khớp máy thu."},
+    {"i": 1, "p": "AC-1, AC-2 (lọc loại bí danh) phủ tên hiển thị, tài khoản tại nguồn, SĐT, SĐT băm và bí danh của vật thể; đủ là chỉ ba loại đầu lên, hai loại sau ở lại máy thu."},
+    {"i": 2, "p": "AC-2, AC-4 (liên lạc chỉ SĐT) phủ hai loại liên lạc; đủ là chỉ SĐT lên, hồ sơ chat ở lại máy thu và bộ soát đỏ khi gặp loại khác."},
+    {"i": 3, "p": "AC-7, AC-8 (đếm theo trạng thái) phủ người đang dùng, đã gộp, đã tách, đã nghỉ; đủ là số đếm từng trạng thái khớp hai phía."},
+    {"i": 4, "p": "AC-1 … AC-8 (cả đường đi) phủ mọi chặng: lớp đọc ở máy thu, gói gửi, che, soát, bảng cloud, cổng chặn rò, trang, đo sau áp; đủ là mỗi chặng có tiêu chí riêng."},
+    {"i": 5, "p": "AC-3, AC-4 (chặn dữ liệu tầng A) phủ tên nguồn trong giá trị, ngày sinh, giới tính, Zalo, hồ sơ người dùng app; đủ là cấy từng thứ thì bộ soát đỏ."},
+    {"i": 6, "p": "AC-6 (quyền theo vai) phủ Chủ sở hữu, Quản trị, Vận hành, Người xem và người chưa đăng nhập; đủ là mỗi vai thấy đúng phần được phép."},
+    {"i": 7, "p": "AC-7 (in số sau NG0, NG1) đếm lại số người đã gộp, số dòng hai bảng của NG1 và cỡ lượt đẩy đầu, vì bảng phủ ca đếm trước NG0; đủ là các số ấy được in ra."},
+    {"i": 8, "p": "AC-4 (đỏ ngay lượt đầu) đọc danh sách cột hiện có trên cloud, chỉ đọc: cột nào đã khớp mẫu cấm thì đỏ ngay; đếm trước khi gộp, có khớp thì dừng và hỏi giám sát."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "P0 — Căn cứ cũ mượn một câu về cổng chặn rò để cho bí danh người lên cloud dưới tên khác; câu ấy không quyết việc này, đây là đổi ranh giới đã ký. Đã sửa: thành Hỏi-5, chỉ Mạnh quyết, khó đảo; quyết định cũ bị thay."},
+    {"i": 1, "p": "P0 — Mẫu cột cấm dùng chữ «zalo» rộng, sẽ chặn cả hồ sơ Zalo mà Mạnh đã cho khách lớp L3 nhận (lời 28/11). Đã sửa: mẫu hẹp đúng chữ luật (ngày sinh, giới tính, bốn dạng tên cột mã tài khoản Zalo); AC-4 có ca đối chứng cờ «có Zalo» và mã bài không ra vi phạm."},
+    {"i": 2, "p": "P0 — Máy tự quyết thứ tự hàng này so với NG0–NG3, trong khi đó là việc của giám sát. Đã sửa: giám sát phán 05/12 lối a (làm sau khi NG0–NG3 vào main, xin một lời tạo bảng); hết 09/12 chưa đủ thì chuyển lối b."},
+    {"i": 3, "p": "P1 — Chưa đo việc lượt tăng dần gửi dòng đổi và khoá xoá. Đã sửa: AC-7 thêm ca đổi trạng thái một người, rút một liên lạc, xoá một vai trò; lượt kế phải gửi đúng hai dòng đổi và một khoá xoá."},
+    {"i": 4, "p": "P1 — Bộ soát không đọc khoá nằm bên trong ô bằng chứng. Đã sửa: AC-4 quét khoá trong bằng chứng của vai trò và liên lạc."},
+    {"i": 5, "p": "P1 — Chưa biết tài khoản tại nguồn của S03 là gì. Đã sửa: đếm chỉ đọc 05/12 thấy 1.119 dòng đều là mã tài khoản Zalo; thành Hỏi-6 cho Mạnh (khuyên không lên), lớp đọc lọc ra, AC-1 trừ đúng các dòng ấy, AC-7 in số theo nguồn."},
+    {"i": 6, "p": "P1 — Tên người bán chứa tên nguồn thật: thiết kế ghi thay bằng mã S0x, bảng phủ ca ghi để trống, hai chỗ vênh. Đã sửa: tên ấy về trống theo luật 6 (lời 02/11), ô bằng chứng khác đổi thành mã S0x; AC-3 có ca tên miền đầy đủ, một biến thể và ca đối chứng tắt bước che."},
+    {"i": 7, "p": "P1 — Chưa nói cỡ bảng và chỗ trống của gói cloud. Đã sửa: chạy thử in cỡ bảng; AC-5 bắt hồ sơ áp ghi cỡ bảng, chỗ trống gói và dừng khi cỡ vượt nửa chỗ trống."},
+    {"i": 8, "p": "P1 — Gộp xong mà máy thu chưa áp thay đổi cấu trúc thì chưa có lớp đọc bí danh người. Đã sửa: AC-2 thêm ca bỏ đúng bảng ấy kèm một dòng nêu lý do, vẫn chép bảng khác; AC-5 bắt hồ sơ áp có bước áp máy thu ngay sau gộp."},
+    {"i": 9, "p": "P1 — Phép đo sau áp từng định tạo tài khoản thử trên cloud. Đã sửa: AC-8 dùng một người thật của đội, ghi tên người quan sát, không tạo tài khoản thử trên cloud."},
+    {"i": 10, "p": "P2 — Phép đo trang chưa nói tài khoản thử mang vai gì. Đã sửa: dùng tài khoản thử vai Vận hành và vai Người xem trên DB thử, vai đọc lại từ DB."},
+    {"i": 11, "p": "P2 — AC-8 chưa có con số trên màn. Đã sửa: AC-8 ghi ô số người trên trang Danh bạ người của bản cloud đổi từ «Chỉ ở máy thu» lên N."}
+  ],
+  "decisions_plain": []
+}
