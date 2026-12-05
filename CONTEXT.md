@@ -157,6 +157,26 @@ _Avoid_: Block
 - Slug URL: — (dòng Thông số của Trang tin)
 _Avoid_: phân khu chưa biết, khu (khi nói phân khu)
 
+**Tầng · theo tin đăng**: Tầng của căn người đăng điền trong tin (số nguyên 1–100), hiện nguyên văn trên Trang tin, chưa đối chiếu Danh bạ (TS1 đổi nhãn dòng «Tầng» sẵn có).
+- Code: `floor_raw` · hằng nhãn `OFFER_FLOOR_LABEL` · RESO: `UnitFloorLocation` (DD 2.1)
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: tầng thật, tầng đã xác minh
+
+**Hướng · theo tin đăng**: Hướng người đăng chọn trong tin, hiện bằng tám nhãn hướng; căn hộ lấy hướng ban công, chỉ có hướng cửa thì không hiện (TS1).
+- Code: `direction_faces` (cột `sale_offers.direction_faces`) · hằng nhãn `OFFER_DIRECTION_LABEL` · RESO: `DirectionFaces`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: hướng nhà (khi là căn hộ), hướng cửa
+
+**Nội thất · theo tin đăng**: Mức nội thất người đăng chọn trong tin, hiện nguyên văn chữ của nguồn (năm mức, TS1 Hỏi-3).
+- Code: `furnished` (cột `sale_offers.furnished`, miền `furnished_level`) · hằng nhãn `OFFER_FURNISHED_LABEL` · RESO: `Furnished` (bảng giá trị local)
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: tình trạng nhà, full đồ
+
+**Pháp lý · theo tin đăng**: Giấy tờ pháp lý người đăng chọn trong tin, hiện nguyên văn chữ của nguồn (chín mức), chưa ai kiểm giấy tờ thật (TS1 Hỏi-4).
+- Code: `documents_available` (cột `sale_offers.documents_available`) · hằng nhãn `OFFER_DOCUMENTS_LABEL` · RESO: `DocumentsAvailable`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: pháp lý đã kiểm, sổ đỏ (khi nói chung)
+
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
 - Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
