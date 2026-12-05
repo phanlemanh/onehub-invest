@@ -1357,6 +1357,17 @@ export async function buocSauNap(client, { log = console.warn, thay = {}, trongG
       console.warn(`JOB WARN [ghep-can] ${e.message}`);
     }
   };
+  // GC2: diện tích suy ra dạng dải cho tin căn hộ thiếu m², ngay sau bước gắn trục; lỗi chỉ là một dòng cảnh báo (hàm tự bắt lỗi của
+  // bước, lỗi nạp mô-đun bắt ở đây). ghiDai tự mở và đóng giao dịch riêng, nên không chạy khi người gọi đang giữ giao dịch.
+  const dienTich = async () => {
+    if (trongGiaoDich) return;
+    try {
+      const { buocDienTichSuyRa } = { ...(await import("./lib/dien-tich-suy-ra.mjs")), ...thay };
+      await buocDienTichSuyRa(client);
+    } catch (e) {
+      console.warn(`JOB WARN [dien-tich-suy-ra] ${e.message}`);
+    }
+  };
   const nguyenVan = async () => {
     try {
       const { buocNguyenVan } = { ...(await import("./lib/nguyen-van-theo-tin-ghi.mjs")), ...thay };
@@ -1366,7 +1377,7 @@ export async function buocSauNap(client, { log = console.warn, thay = {}, trongG
       console.warn(`JOB WARN [nguyen-van] ${e.message}`);
     }
   };
-  for (const b of _dotBien === "dao-thu-tu" ? [toaQuyUoc, ghepToa, ghepCan, nguyenVan] : [ghepToa, toaQuyUoc, ghepCan, nguyenVan]) await b();
+  for (const b of _dotBien === "dao-thu-tu" ? [toaQuyUoc, ghepToa, ghepCan, dienTich, nguyenVan] : [ghepToa, toaQuyUoc, ghepCan, dienTich, nguyenVan]) await b();
 }
 
 async function main() {
