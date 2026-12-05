@@ -6,7 +6,7 @@
 // (5) với mọi dự án có trang, số tin bán, thuê qua bộ nạp thật = câu đếm (lệch 0); (6) đối chứng đột biến: bộ nạp bỏ tin gắn mức
 // toà thì (5) phải đỏ. Thoát 0 khi mọi mục đạt; 1 khi có mục hỏng; 2 khi không đo được (thiếu DB, thiếu view).
 // `--ap-tam-164`: bản chép chưa áp migration 164 thì dựng view trong MỘT giao dịch rồi ROLLBACK (không để lại gì); chỉ dùng trên bản
-// chép M5, không trên DB máy thu. Các mục khác không cần view (bộ nạp đếm tin qua offer_registry_link của 148).
+// chép M5 — lệnh từ chối DB tên `oneinvest`; không COMMIT. Các mục khác không cần view (bộ nạp đếm tin qua offer_registry_link của 148).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -40,6 +40,12 @@ try {
   if (co[0]?.co) {
     view = (await pool.query(DOC_VIEW)).rows;
   } else if (process.argv.includes("--ap-tam-164")) {
+    // Dựng tạm chỉ trên bản chép (M5: oneinvest_may_thu), không bao giờ trên DB máy thu tên `oneinvest`.
+    const { rows: ten } = await pool.query(`SELECT current_database() AS db`);
+    if (ten[0]?.db === "oneinvest") {
+      console.error("KHÔNG ĐO ĐƯỢC: --ap-tam-164 từ chối DB tên oneinvest (DB máy thu); chỉ chạy trên bản chép");
+      process.exit(2);
+    }
     const c = await pool.connect();
     try {
       await c.query("BEGIN READ WRITE");

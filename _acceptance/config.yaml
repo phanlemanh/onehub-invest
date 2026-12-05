@@ -531,7 +531,7 @@ executors:
     da13_view: "bash db/db-thu.sh oneinvest_suite_da13v --chay node --test --test-concurrency=1 pipeline/tests/trang-du-an.itest.mjs"   # trang-du-an-invest E1–E3 — view hồ sơ dự án trên lược đồ cấy, đột biến trên bản sao câu view
     da13_sync: "bash db/db-thu.sh oneinvest_suite_da13s --chay node --test --test-concurrency=1 pipeline/sync-cloud-trang-du-an.test.mjs"   # trang-du-an-invest E14 — sync với cloud giả, bộ soát rò
     da13_ddl: "bash db/db-thu.sh oneinvest_suite_da13d --chay node --test --test-concurrency=1 pipeline/tests/trang-du-an-ddl.itest.mjs"   # trang-du-an-invest E15 — tệp DDL cloud khớp view, ap.md đủ năm mục
-    da13_dem: "cd app && node --import tsx ../_acceptance/trang-du-an-invest/probes/do-may-thu.mts"   # M5: bản chép DB máy thu, READ ONLY   # trang-du-an-invest E17 — số dự án đạt và tin mỗi dự án qua loader thật so câu đếm độc lập
+    da13_dem: "cd app && node --import tsx ../_acceptance/trang-du-an-invest/probes/do-may-thu.mts --ap-tam-164"   # M5: bản chép DB máy thu, READ ONLY   # trang-du-an-invest E17 — số dự án đạt và tin mỗi dự án qua loader thật so câu đếm độc lập
     da13_cloud: "node _acceptance/trang-du-an-invest/probes/do-cloud.mjs"   # trang-du-an-invest E18 — sau áp DDL theo lời Mạnh và triển khai, chỉ đọc (status: not-run trong lượt chấm)
     pl38_nho: "bash db/db-thu.sh oneinvest_suite_pl38 --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-phan-moi.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E1–E5
     pl38_tien_trinh: "bash db/db-thu.sh oneinvest_suite_pl38k --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-khoa.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E6, E7
