@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // do-runner.mjs — HT61 ci-chay-test-data-api E6 (AC-6): lượt `ci-test` thật trên runner GitHub tại đúng một commit (mặc định
-// `git rev-parse HEAD`). Chỉ đọc qua `gh`. Đòi: lượt đã xong, job data-api success, nhật ký `ℹ pass 58`, `ℹ fail 0`, dòng helper
+// `git rev-parse HEAD`). Chỉ đọc qua `gh`. Đòi: lượt đã xong, job data-api success, 58 ca thật (`ℹ pass` trừ dòng tên tệp không có
+// ca con — lời Mạnh 05/12, bỏ ở HT62), `ℹ fail 0`, dòng helper
 // `ci-can-du-lieu: data-api — bỏ qua 7 ca`, không dòng ✔/✖ cho bảy ca bỏ qua. In tests/pass/skipped, bảng thời lượng năm job
 // cạnh số trước (design: data-api 0,3′, pipeline p50 11,5′) và dòng VƯỢT/KHÔNG VƯỢT so ngưỡng 690 s (GS phán 05/12 — không đỏ).
 //   node _acceptance/ci-chay-test-data-api/probes/do-runner.mjs [--sha <40-hex>]
@@ -21,7 +22,8 @@ const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8"
 const gh = (...a) => execFileSync("gh", a, { encoding: "utf8", maxBuffer: 1 << 28, cwd: ROOT });
 const sha = arg("--sha") ?? git("rev-parse", "HEAD");
 // Bảy tên ca đầy đủ đọc từ danh sách bỏ qua của HEAD (đường nền không có mục nào — vẫn soát theo tên của HEAD).
-const BAY = JSON.parse(readFileSync(path.join(ROOT, "scripts/ci-bo-qua.json"), "utf8"))["data-api"].map((m) => m.ca);
+const DS = JSON.parse(readFileSync(path.join(ROOT, "scripts/ci-bo-qua.json"), "utf8"))["data-api"];
+const BAY = DS.map((m) => m.ca);
 
 const loi = [];
 const runs = JSON.parse(gh("run", "list", "--workflow", "ci-test.yml", "--commit", sha, "--limit", "20", "--json", "databaseId,status,conclusion,event,createdAt"));
@@ -49,14 +51,48 @@ if (!da) {
 if (da.conclusion !== "success") loi.push(`job data-api ${da.conclusion}`);
 
 const log = gh("run", "view", String(run.databaseId), "--log", "--job", String(da.databaseId));
-const so = (k) => {
-  const m = [...log.matchAll(new RegExp(`ℹ ${k} (\\d+)`, "g"))];
-  return m.length ? m.reduce((n, x) => n + Number(x[1]), 0) : null;
-};
-const tests = so("tests"), pass = so("pass"), fail = so("fail"), skipped = so("skipped");
-console.log(`ℹ tests ${tests ?? "—"} · ℹ pass ${pass ?? "—"} · ℹ fail ${fail ?? "—"} · ℹ skipped ${skipped ?? "—"}`);
-if (pass !== PASS_MUON) loi.push(`pass ${pass ?? "—"} ≠ ${PASS_MUON}`);
-if (fail == null || fail > 0) loi.push(`fail ${fail ?? "—"}`);
+
+// Lời Mạnh 05/12 (sổ quyết định của hồ sơ): E6 đếm 58 ca THẬT = `ℹ pass` trừ dòng tên tệp không có ca con. Node 24 báo một tệp
+// thành một test qua khi --test-skip-pattern lọc hết mọi ca của tệp (test/anh-kho-rieng.test.ts: cả bốn ca PB4 bỏ qua trên CI).
+// Chỉ trừ dòng `✔ test/<tệp>.test.ts (…ms)` ở cột 0, tệp có trong danh sách bỏ qua, và không có dòng `▶ test/<tệp>` (ca con).
+// HT62 gỡ bảy ca khỏi danh sách bỏ qua thì bỏ phép trừ này.
+const TEP_BO_QUA = new Set(DS.map((m) => m.tep.replace(/^data-api\//, "")));
+const noiDung = (l) => l.replace(/^[^\t]*\t[^\t]*\t\S+ /, "");
+function danhGia(nk) {
+  const dong = nk.split("\n").map(noiDung);
+  const so = (k) => {
+    const m = dong.map((l) => l.match(new RegExp(`^ℹ ${k} (\\d+)$`))).filter(Boolean);
+    return m.length ? m.reduce((n, x) => n + Number(x[1]), 0) : null;
+  };
+  const tests = so("tests"), pass = so("pass"), fail = so("fail"), skipped = so("skipped");
+  const dongTep = dong
+    .map((l) => l.match(/^✔ (test\/\S+\.test\.ts) \([\d.]+m?s\)$/))
+    .filter((m) => m && TEP_BO_QUA.has(m[1]) && !dong.includes(`▶ ${m[1]}`))
+    .map((m) => m[1]);
+  const caThat = pass == null ? null : pass - dongTep.length;
+  const l = [];
+  if (caThat !== PASS_MUON) l.push(`ca thật ${caThat ?? "—"} ≠ ${PASS_MUON} (pass ${pass ?? "—"} − ${dongTep.length} dòng tệp)`);
+  if (fail == null || fail > 0) l.push(`fail ${fail ?? "—"}`);
+  return { tests, pass, fail, skipped, dongTep, caThat, loi: l };
+}
+const kq = danhGia(log);
+console.log(`ℹ tests ${kq.tests ?? "—"} · ℹ pass ${kq.pass ?? "—"} · ℹ fail ${kq.fail ?? "—"} · ℹ skipped ${kq.skipped ?? "—"}`);
+console.log(`dòng tên tệp không có ca con (trừ khỏi pass): ${kq.dongTep.length ? kq.dongTep.join(", ") : "không có"} · ca thật ${kq.caThat ?? "—"}`);
+loi.push(...kq.loi);
+// Chiều đỏ trên chính nhật ký này: bỏ một dòng ca thật (cột 0, không phải dòng tệp) và hạ `ℹ pass`/`ℹ tests` một → phải ĐỎ.
+{
+  const dong = log.split("\n");
+  const i = dong.findIndex((l) => /^✔ /.test(noiDung(l)) && !/^✔ test\/\S+\.test\.ts \(/.test(noiDung(l)));
+  if (i < 0) loi.push("chiều đỏ: không tìm được dòng ca thật để bỏ");
+  else {
+    const ten = noiDung(dong[i]).replace(/^✔ /, "").replace(/ \([\d.]+m?s\)$/, "");
+    const bot = dong.filter((_, k) => k !== i).map((l) => l.replace(/ℹ (pass|tests) (\d+)$/, (_, k, n) => `ℹ ${k} ${Number(n) - 1}`)).join("\n");
+    const d = danhGia(bot);
+    const ok = d.loi.some((x) => x.startsWith("ca thật "));
+    console.log(`chiều đỏ: bỏ ca «${ten}» → ${ok ? `ĐỎ (${d.loi[0]})` : "VẪN XANH"}`);
+    if (!ok) loi.push("chiều đỏ: bỏ một ca thật mà phép đếm không đỏ");
+  }
+}
 const helper = log.match(/ci-can-du-lieu: data-api — bỏ qua (\d+) ca/);
 const boQua = helper ? Number(helper[1]) : 0;
 console.log(helper ? `helper: ${helper[0]}` : "helper: không có dòng «ci-can-du-lieu: data-api — bỏ qua N ca»");

@@ -84,3 +84,5 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
   `duong-nen.md`. Kết quả: 65 ca, 58 qua, 7 đỏ sẵn trên main cùng một gốc (DB của CI không có dữ liệu), job 2′21″ trên runner.
 - Known limits (GS phán 05/12): bảy ca PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2 không chạy trên CI; chúng chỉ chạy ở lượt chấm
   có DB thử chép máy thu (AC-1), tới khi hàng HT62 cho chúng tự cấy dữ liệu.
+- Cách đếm «pass 58» của AC-6 (Mạnh chốt 05/12, sổ quyết định dòng 25): 58 ca thật = `ℹ pass` trừ dòng tên tệp không có ca con
+  (node báo `test/anh-kho-rieng.test.ts` thành một test qua khi cả bốn ca PB4 của tệp bị bỏ qua). Bỏ phép trừ ở HT62.
