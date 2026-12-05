@@ -3,10 +3,10 @@ schema_version: 1
 slug: danh-ba-nguoi-len-cloud
 feature: Danh bạ Người và bảng tổng hợp theo người có trên bản cloud, chỉ ở /ops cho vai ops trở lên
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-05T03:45:59Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
