@@ -82,5 +82,5 @@ evals:
     status: not-run
     cmd: config:executors.script.dn4_cloud
     expected: "Chạy trong lượt áp sau gộp và lời riêng của Mạnh, chỉ đọc cloud qua Management API: probes/dem-danh-ba.sql hai phía cùng giờ, in cả hai; 0 toà L4; 0 bảng stg_* có dòng; mở /ops/registry thật đăng nhập ops, số nút dự án và phân khu trên cây = asset_nodes trừ nút nghỉ hai phía (in cạnh nhau), số căn của một dự án chọn sẵn bằng đếm tay ghi trong ap.md"
-    paths: [_acceptance/danh-ba-len-cloud/probes/dem-danh-ba.sql]
+    paths: [_acceptance/danh-ba-len-cloud/probes/dem-danh-ba.sql, _acceptance/danh-ba-len-cloud/probes/cloud-dn4.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

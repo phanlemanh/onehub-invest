@@ -93,9 +93,12 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node _acceptance/danh-ba-len-cloud/probes/kho-dn4.mjs
 # 3. sau bước 4: anon, authenticated không đọc được bảng nào
 node pipeline/sync-cloud.mjs --kiem-anon
+# 4. sau bước 4 (E11, dn4_cloud): đếm hai phía cùng giờ, chỉ đọc — mười bảng, tổng n theo nguồn, 0 toà L4, 0 bảng stg_* có dòng,
+#    nút dự án/phân khu và căn của dự án nhiều căn nhất; dòng cuối in số người phải thấy trên /ops/registry cloud
+DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node _acceptance/danh-ba-len-cloud/probes/cloud-dn4.mjs --cloud
 ```
 
 Sau bước 3, quyền của `sync_swap` trên mười bảng phải đúng SELECT, INSERT, DELETE, không UPDATE (đọc catalog cloud, cùng cách gọi bước 2,
 câu `SELECT table_name, privilege_type FROM information_schema.role_table_grants WHERE grantee = 'sync_swap' AND table_name IN (…mười
-tên…) ORDER BY 1, 2` — đúng 30 dòng). Sau bước 4: đếm hai phía và mở `/ops/registry` cloud theo E11 (`dn4_cloud`); báo số thật cạnh số
-lượt khô, lệch thì dừng, báo GS.
+tên…) ORDER BY 1, 2` — đúng 30 dòng). Sau bước 4: chạy dòng kiểm 4 (E11, `dn4_cloud`), rồi mở `/ops/registry` cloud bằng ego-browser (phiên ops) và đối chiếu với dòng
+«bước tay» nó in; báo số thật cạnh số lượt khô, lệch thì dừng, báo GS.
