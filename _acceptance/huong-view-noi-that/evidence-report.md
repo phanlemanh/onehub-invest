@@ -7,7 +7,7 @@ reason: "mọi phép chấm đạt; E10 (judgment) người chấm Đạt ở C�
 verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow); E8, E10 do tác tử chấm mở mới
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a333bd31d3e55b4f89e5096d2cbde8dde7bcaa15
+verified_commit: 3e8ef09c7941142d80028223304f4a9a733e64d6
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -362,3 +362,7 @@ Round 3 (M5, `8c138374aca0a2a5cd34408cb783c748d8da093e`): E8 FAIL; app_ui đỏ 
 
 Round 4 (M5, `a333bd31d3e55b4f89e5096d2cbde8dde7bcaa15`, 161 thay 156, có main 98ffa91bb): 15/15 lệnh máy thoát 0, E8 và E10 PASS.
 Tiêu chí do Mạnh duyệt lại 03/12 và 04/12 (đổi số migration); vòng được GS gật sẵn sau khi PL37 trên bản chép có 161 và lượt thử màn đều đạt.
+
+### Re-pin lần 1 — 2026-12-05, do lấy main có HT10 (cb98082aa), gỡ xung đột sync-cloud.test.mjs; lượt trước vượt trần 80′
+run_id: repin-20261205T054243Z-98488
+sha: 3e8ef09c7941142d80028223304f4a9a733e64d6 · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E8, E10 (E10 không khai paths) · diff chạm vật đo ngoài làn máy: E8 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-8
