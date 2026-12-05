@@ -104,6 +104,31 @@ export function ngayLich(v: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
 }
 
+/** Khoá so tên toà: bỏ dấu, đ→d, viết hoa, gộp khoảng trắng — «Toà A1» và «TOA A1» cùng một khoá. */
+const khoaToa = (s: string) =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toUpperCase().replace(/\s+/g, " ").trim();
+
+/**
+ * Tên toà trùng do nguồn viết hai kiểu (một bản có dấu, một bản viết hoa không dấu) chỉ hiện một lần; giữ bản có dấu, rồi bản xuất
+ * hiện trước. Không gộp bí danh khác chữ (việc của danh bạ).
+ */
+export function gopToaTrung(ten: string[]): string[] {
+  const chon = new Map<string, string>();
+  const coDau = (s: string) => s.normalize("NFD") !== s.normalize("NFD").replace(/\p{M}/gu, "") || /đ/i.test(s);
+  for (const t of ten) {
+    const k = khoaToa(t);
+    const cu = chon.get(k);
+    if (cu === undefined || (!coDau(cu) && coDau(t))) chon.set(k, t);
+  }
+  const giu = new Set(chon.values());
+  return ten.filter((t) => giu.has(t) && chon.get(khoaToa(t)) === t).filter((t, i, a) => a.indexOf(t) === i);
+}
+
+/** Số thập phân viết dấu chấm trước đơn vị diện tích (dữ liệu nguồn «423.6 ha») → dấu phẩy như lối viết số của cổng. */
+export function soThapPhanVn(s: string | null): string | null {
+  return s === null ? null : s.replace(/(\d)\.(\d{1,2})(?=\s*(?:ha|m²|m2)\b)/giu, "$1,$2");
+}
+
 /**
  * Hồ sơ một dự án theo slug; `null` khi slug sai dạng, không có dòng hồ sơ (dự án không đạt, phân khu, slug lạ) hay DB chưa có
  * bảng hồ sơ (cloud trước khi áp DDL) — mọi trường hợp đều là 404, không lỗi 500.
@@ -145,11 +170,11 @@ export async function getPublicProject(slug: string): Promise<PublicProject | nu
     statusBadge: BADGES.includes(r.status_badge) ? r.status_badge : null,
     investor: loc(r.investor),
     legalStatus: loc(r.legal_status),
-    projectScale: loc(r.project_scale),
+    projectScale: soThapPhanVn(loc(r.project_scale)),
     // Chữ tiến độ nguồn không lên cloud (bang-phu-ca): «Tình trạng» chỉ ghi điều đã ánh xạ được, còn lại «Chưa có thông tin».
     developmentStatusText: r.development_status === "Complete" ? "Đã bàn giao" : null,
     subzones: subzones.filter((x) => loc(x) !== null),
-    buildings: buildings.filter((x) => loc(x) !== null),
+    buildings: gopToaTrung(buildings.filter((x) => loc(x) !== null)),
     offerCount,
     cdtPrice: min !== null && max !== null ? { min, max } : null,
     inventory: total !== null && total > 0 ? { total, available: toNum(r.inventory_available) ?? 0 } : null,
