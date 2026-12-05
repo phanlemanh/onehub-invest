@@ -6,7 +6,7 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { apThe, daoLuat, dungThe, GHI_CHU_CON_CHA, luatCua, vietThe } from "../noi-du-an-nguon.mjs";
+import { apThe, daoLuat, dungThe, GHI_CHU_CON_CHA, luatCua, tenLuat, vietThe } from "../noi-du-an-nguon.mjs";
 import { duoiDuAn, NOI_DU_AN_S16 } from "../lib/s16-danh-muc.mjs";
 import { bamKetCuc, docNoiSan, docNut, xepNga } from "../lib/khop-du-an.mjs";
 import { docBanGhi, docVung } from "../lib/ban-ghi-nguon.mjs";
@@ -32,6 +32,9 @@ const sqlKiemBiDanhS07 = async () => Number((await c.query(`
        l AS (SELECT 'du_an/' || source_project_id AS value, 'node:' || asset_node_id AS object_key FROM project_links WHERE source = 'S07' AND status = 'noi')
   SELECT (SELECT count(*) FROM l WHERE (SELECT count(*) FROM a WHERE a.value = l.value AND a.object_key = l.object_key) <> 1)
        + (SELECT count(*) FROM a WHERE NOT EXISTS (SELECT 1 FROM l WHERE l.value = a.value AND l.object_key = a.object_key)) AS n`)).rows[0].n);
+/** Mốc «bí danh DA3 ghi» của daoLuat cho S07: first_seen không sớm hơn luật DA3 sớm nhất của nguồn (chép từ noi-du-an-nguon.mjs). */
+const MOC_DA3_S07 = ` AND a.first_seen >= (SELECT min(r0.decided_at) FROM project_link_rules r0 WHERE r0.source = 'S07'
+    AND r0.can_cu IN (${Object.values(tenLuat("S07")).map((t) => `'${t}'`).join(", ")}))`;
 const demBon = async () => Object.fromEntries(await Promise.all(BANG.map(async (b) => [b, await dem(b)])));
 const banChup = async () => ({
   nut: await bam("SELECT id, node_type, name, slug, parent_id, aliases, area_ids, meta, catalog_tier FROM asset_nodes"),
@@ -186,13 +189,51 @@ test("BN-AC-5 dao-khong-nghi-bi-danh-co-truoc-luot-ap", () => trongGiaoDich(asyn
   // Chiều đỏ của phép chọn: khuôn cũ của daoLuat (không xét first_seen) bắt cả bí danh có trước; khuôn mới không.
   const khop = (moi) => dem(`registry_aliases a JOIN project_links pl ON a.value = 'du_an/' || pl.source_project_id AND a.object_key = 'node:' || pl.asset_node_id
     JOIN project_link_rules r ON r.id = pl.rule_id`, `pl.source = 'S07' AND pl.rule_id = $1 AND pl.status = 'noi' AND a.source = 'S07'
-    AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.id = $2${moi ? " AND a.first_seen >= r.decided_at" : ""}`, [pl.rule_id, cay.id]);
+    AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.id = $2${moi ? MOC_DA3_S07 : ""}`, [pl.rule_id, cay.id]);
   assert.equal(await khop(false), 1, "chiều đỏ: khuôn cũ chọn bí danh có trước lượt áp");
   assert.equal(await khop(true), 0, "khuôn mới không chọn bí danh có trước lượt áp");
   for (const r of rules) await daoLuat(c, { ruleId: r.id, nguoi: "thu", giaoDich: "ngoai" });
   assert.equal(await dem("registry_aliases", "id = $1 AND retired_at IS NULL", [cay.id]), 1, "đảo đủ luật không nghỉ bí danh có trước lượt áp");
   assert.equal(await bam("SELECT object_key, value, source FROM registry_aliases WHERE retired_at IS NULL"), biDanhSongTruoc,
     "bí danh còn hiệu lực bằng trước áp");
+}));
+
+test("BN-AC-5 dao-du-luat-sau-hai-luot-ap-nghi-het-bi-danh-DA3", () => trongGiaoDich(async () => {
+  // Hai lượt áp ở hai giao dịch (S4 vòng 5, soát độc lập): lượt hai chuyển dòng sang luật mới nhưng giữ bí danh lượt một ghi. Ca nằm
+  // trong một giao dịch nên now() không đổi: lùi decided_at của luật lượt một và first_seen của bí danh lượt một ghi một ngày.
+  const biDanhSongTruoc = await bam("SELECT object_key, value, source FROM registry_aliases WHERE retired_at IS NULL");
+  const the1 = await dungThe(c, "S07");
+  const { rules: luot1 } = await apThe(c, { nguon: "S07", bam: the1.bam, nguoi: "thu", giaoDich: "ngoai" });
+  const id1 = luot1.map((r) => r.id);
+  await c.query("UPDATE project_link_rules SET decided_at = decided_at - interval '1 day' WHERE id = ANY ($1::bigint[])", [id1]);
+  const { rowCount: soLuot1 } = await c.query(`UPDATE registry_aliases SET first_seen = first_seen - interval '1 day'
+    WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND first_seen = now()`);
+  assert.ok(soLuot1 > 0, "lượt một có ghi bí danh");
+  // Đổi tên một bản ghi K3 để thẻ lượt hai khác băm (lượt hai ghi lại mọi dòng sang luật mới).
+  const k3 = the1.ds.find((d) => d.kq.nga === "noi" && d.kq.can_cu === "K3");
+  await c.query("UPDATE stg_s07_project_card SET project_name = project_name || ' X' WHERE pj_id = $1::int", [k3.ma]);
+  await c.query("UPDATE stg_s07_project SET project_name = project_name || ' X' WHERE pj_id = $1::int", [k3.ma]);
+  const d1 = the1.ds.find((d) => d.kq.nga === "noi" && d.kq.node_id != null && d.ma !== k3.ma);
+  const { rows: [a1] } = await c.query(`SELECT id::int FROM registry_aliases WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL
+    AND value = $1 AND object_key = $2`, [`du_an/${d1.ma}`, `node:${d1.kq.node_id}`]);
+  assert.ok(a1, "bí danh lượt một của bản ghi giữ nguyên còn sống");
+  const the2 = await dungThe(c, "S07");
+  assert.notEqual(the2.bam, the1.bam);
+  const { rules: luot2 } = await apThe(c, { nguon: "S07", bam: the2.bam, nguoi: "thu", giaoDich: "ngoai" });
+  assert.ok(luot2.length > 0, "lượt hai ghi luật mới");
+  const { rows: [pl] } = await c.query("SELECT rule_id::int FROM project_links WHERE source = 'S07' AND source_project_id = $1 AND status = 'noi'", [d1.ma]);
+  assert.ok(luot2.some((r) => r.id === pl.rule_id), "dòng của bản ghi giữ nguyên đã sang luật lượt hai");
+  // Chiều đỏ của phép chọn: mốc theo luật đang đảo (khuôn vòng 4) không chọn bí danh lượt một; mốc luật DA3 sớm nhất thì chọn.
+  const khop = (moc) => dem(`registry_aliases a JOIN project_links pl ON a.value = 'du_an/' || pl.source_project_id AND a.object_key = 'node:' || pl.asset_node_id
+    JOIN project_link_rules r ON r.id = pl.rule_id`, `pl.source = 'S07' AND pl.rule_id = $1 AND pl.status = 'noi' AND a.source = 'S07'
+    AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.id = $2${moc}`, [pl.rule_id, a1.id]);
+  assert.equal(await khop(" AND a.first_seen >= r.decided_at"), 0, "chiều đỏ: khuôn vòng 4 bỏ sót bí danh lượt một");
+  assert.equal(await khop(MOC_DA3_S07), 1, "khuôn mới chọn bí danh lượt một");
+  for (const r of [...luot1, ...luot2]) await daoLuat(c, { ruleId: r.id, nguoi: "thu", giaoDich: "ngoai" });
+  assert.equal(await dem("registry_aliases", "id = $1 AND retired_at IS NULL", [a1.id]), 0, "đảo đủ luật nghỉ bí danh lượt một");
+  assert.equal(await dem("project_links", "source = 'S07' AND status = 'noi'"), 0, "lùi trọn: không còn dòng nối S07");
+  assert.equal(await bam("SELECT object_key, value, source FROM registry_aliases WHERE retired_at IS NULL"), biDanhSongTruoc,
+    "bí danh còn hiệu lực bằng trước lượt một");
 }));
 
 test("BN-AC-6 noi-san-thang-s08-tu-choi-s08-liet-6-ca",() => trongGiaoDich(async () => {

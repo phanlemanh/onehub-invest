@@ -10,7 +10,8 @@
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import pg from "pg"
@@ -48,6 +49,10 @@ test("BN-AC-9 dau-cuoi tren ban chep: nga bang bo do S1, o tach hai hieu ung, da
     { env: { ...process.env, DATABASE_URL: URL_DB }, encoding: "utf8", maxBuffer: 1 << 28 })
   assert.equal(r.status, 0, `bộ đo S1 lỗi: ${r.stderr.slice(-300)}`)
   const s1 = JSON.parse(r.stdout) as { bong: Record<string, Record<string, number>> }
+  // K4 ngoài phạm vi cả khi trúng ≥ 2 nút: bộ đo S1 xếp ca ấy vào nhieu_nut (tai K4), thẻ xếp «không khớp». Đọc từng bản ghi bộ đo vừa
+  // ghi (da3-ban-ghi.json ở tmpdir của lượt này) để chuyển đúng các ca ấy sang khong_khop. Ca đỏ vòng 5: S07 «Long Biên Central».
+  const banGhiS1 = JSON.parse(readFileSync(join(tmpdir(), "da3-ban-ghi.json"), "utf8")) as { src: string; nga: string; tai?: string | null }[]
+  const k4NhieuNut = (n: string) => banGhiS1.filter((x) => x.src === n && x.nga === "nhieu_nut" && x.tai === "K4").length
 
   await c.query("BEGIN")
   try {
@@ -60,8 +65,9 @@ test("BN-AC-9 dau-cuoi tren ban chep: nga bang bo do S1, o tach hai hieu ung, da
       const dem: Record<string, number> = {}
       for (const d of the[n].ds) dem[ngaS1(d.kq)] = (dem[ngaS1(d.kq)] ?? 0) + 1
       for (const k of new Set([...KHOA, ...Object.keys(dem)])) {
-        if (k === "K4") continue // K4 ngoài phạm vi: thẻ xếp vào «không khớp», cộng ở dòng khong_khop
-        const a = dem[k] ?? 0, b = (s1.bong[n][k] ?? 0) + (k === "khong_khop" ? s1.bong[n].K4 ?? 0 : 0)
+        if (k === "K4") continue // K4 ngoài phạm vi: thẻ xếp vào «không khớp», cộng ở dòng khong_khop (kể cả K4 trúng ≥ 2 nút)
+        const k4 = (s1.bong[n].K4 ?? 0) + k4NhieuNut(n)
+        const a = dem[k] ?? 0, b = (s1.bong[n][k] ?? 0) + (k === "khong_khop" ? k4 : 0) - (k === "nhieu_nut" ? k4NhieuNut(n) : 0)
         if (a || b) md.push(`| ${n} | ${k} | ${a} | ${b} | ${a - b} |`)
         if (a !== b) lech.push(`${n} ${k}: DA3 ${a}, bộ đo S1 ${b}`)
       }

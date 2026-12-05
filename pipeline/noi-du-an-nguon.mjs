@@ -237,14 +237,18 @@ export async function daoLuat(client, { ruleId, nguoi, giaoDich = "rieng" }) {
       throw new Error(`khong-phai-luat-da3: luật ${ruleId} (${luat.source} ${luat.can_cu}) không do DA3 áp — đảo bằng công cụ của hàng đã áp`);
     }
     if (luat.dao_at) throw new Error(`da-dao: luật ${ruleId} đã đảo`);
-    // Chỉ nghỉ bí danh CỦA LƯỢT (AC-5 «mọi bí danh của lượt»): bí danh apThe ghi cùng giao dịch với dòng luật nên first_seen không
-    // sớm hơn decided_at. Bí danh sống có từ trước lượt áp (apThe thấy đúng nút nên không ghi) giữ nguyên — S4 vòng 4, finding daoLuat.
+    // Chỉ nghỉ bí danh DA3 ghi (AC-5 «mọi bí danh của lượt»): mốc là luật DA3 SỚM NHẤT của nguồn, không phải luật đang đảo. Lượt áp
+    // thứ hai chuyển dòng sang luật mới nhưng giữ bí danh lượt một ghi (cùng mã, cùng nút), nên mốc theo luật đang đảo bỏ sót bí danh ấy
+    // và đảo đủ luật vẫn còn bí danh sống (S4 vòng 5, soát độc lập). Bí danh có từ trước luật DA3 đầu tiên của nguồn (apThe thấy đúng
+    // nút nên không ghi) giữ nguyên — S4 vòng 4, finding daoLuat.
     const { rowCount: soBiDanh } = await client.query(`
       UPDATE registry_aliases a SET retired_at = now()
-        FROM project_links pl JOIN project_link_rules r ON r.id = pl.rule_id
+        FROM project_links pl
        WHERE pl.source = $1 AND pl.rule_id = $2 AND pl.status = 'noi'
          AND a.source = $1 AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.value = 'du_an/' || pl.source_project_id
-         AND a.object_key = 'node:' || pl.asset_node_id AND a.first_seen >= r.decided_at`, [luat.source, ruleId]);
+         AND a.object_key = 'node:' || pl.asset_node_id
+         AND a.first_seen >= (SELECT min(r0.decided_at) FROM project_link_rules r0 WHERE r0.source = $1 AND r0.can_cu = ANY ($3::text[]))`,
+      [luat.source, ruleId, moiTenLuat(luat.source)]);
     await client.query(`UPDATE project_links SET status = 'chua_noi', ly_do = $3, updated_at = now()
                          WHERE source = $1 AND rule_id = $2 AND status = 'noi'`, [luat.source, ruleId, LY_DO.daoLuat]);
     await client.query("UPDATE project_link_rules SET dao_by = $2, dao_at = now() WHERE id = $1", [ruleId, String(nguoi).trim()]);
