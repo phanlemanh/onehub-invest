@@ -5,7 +5,7 @@ slug: data-api-lien-he-nguoi-ban-trong-tin
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T09:54:18Z
 design_doc: docs/superpowers/specs/2026-12-02-data-api-lien-he-nguoi-ban-trong-tin-design.md
@@ -54,7 +54,7 @@ Không migration mới. Không áp cloud. Phương án: design §2.
   `LIST_AGENT_KEYS` đúng ba khoá; schema `Listing` của `/openapi.json` có `listAgent` ba thuộc tính và `listAgent` không nằm trong
   `required`; `api_extensions.listing` có `phoneBasis` đủ sáu điều kiện;
   README mục Listing nêu `listAgent` chỉ cho khoá L3 trong hạn mức; thông điệp ghim «PB18 hợp đồng thiếu: <nơi>».
-- AC-8: Given cây sau hàng, When chạy mọi test data-api trên cụm dùng một lần có 141, typecheck, probe PB8 (lược đồ mẫu có cột
+- AC-8: Given cây sau hàng, When chạy mọi test data-api trên DB lượt dùng một lần (bản chép có dữ liệu) có 141, typecheck, probe PB8 (lược đồ mẫu có cột
   người bán), Then tất cả xanh, PB8 0 đường 500; `data-api/db/schema.sql` có `seller_name`, `seller_phone`,
   `seller_phone_inferred` ở `sale_offers` như cloud.
 - AC-9: Given bản chép tạm, When chạy phép đo qua tám ô phá — (goc) · (bo-l3) khối cho mọi khoá · (bo-tran) không giới hạn số khối ·
@@ -92,3 +92,8 @@ Không migration mới. Không áp cloud. Phương án: design §2.
 
 - Nhánh `feat/data-api-lien-he-nguoi-ban-trong-tin` cắt từ `feat/data-api-han-muc-ngay` (PB15, chưa gộp). API1 (`data-api-truong-vi-tri`)
   cũng sửa `src/routes/listings.ts`, `src/contract/listing.ts`: gộp API1 trước rồi merge vào nhánh này.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-2: Khi câu đọc tên, số người bán lỗi, khách L3 nhận lỗi 500 cho cả trang tin, trong khi khách L2 vẫn nhận tin bình thường.
+  - Ngoài-3: Lời gọi HEAD bằng khoá L3 vẫn trừ suất tin có liên hệ trong ngày dù không nhận khối nào.
+  - Ngoài-4: README nói header hạn mức liên hệ «luôn có» nhưng vài nhánh trả không có, và `/openapi.json` chưa khai hai header ấy.
+  - Ngoài-5: Khách gọi API từ trình duyệt không đọc được `X-Contact-Limit`, `X-Contact-Remaining` vì CORS chưa mở hai header này.

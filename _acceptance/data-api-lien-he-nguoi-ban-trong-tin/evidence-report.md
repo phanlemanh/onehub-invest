@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chấm, chạy lệnh máy trên M5) + soát mã ng�
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d259e1f563e5d8f52af520887dfde11056192ee6
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: data-api-lien-he-nguoi-ban-trong-tin
