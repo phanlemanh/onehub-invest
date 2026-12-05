@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc diff, hợp đồng, evals)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9a0fab01f7f8a27fc27810525860ec9f100c7c12
+verified_commit: f3b1a4aa116c1fe8f3b1c7ab827ac146372a1d9d
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -120,3 +120,7 @@ Round 2: 3215e594a xanh nhưng log thiếu dòng chứng (bộ lọc in) → 804
 trong hợp đồng (chiều đỏ không gọi phép đo thật, cột khoá ngoại NOT NULL, kiemGhim, nhánh dùng lại không soát, thước config.yaml)
 → sửa ở cac6bc40c, chạy lại năm lệnh xanh; thêm thăm dò ghim lệch cho vế cuối AC-4 ở 9a0fab01f (73dd4c6a2 đỏ vì cây tạm thiếu
 `data-api/`, lỗi của thăm dò). Lượt 13:53Z ở cac6bc40c dừng tay khi Colima M5 tắt để nâng đĩa — không tính.
+
+### Re-pin lần 1 — 2026-12-05, do hoá cũ do lấy main 41681ed0 vào nhánh (GS 05/12)
+run_id: repin-20261205T123306Z-52436
+sha: f3b1a4aa116c1fe8f3b1c7ab827ac146372a1d9d · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/8
