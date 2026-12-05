@@ -4,9 +4,9 @@ slug: gan-tin-grand-park-toi-truc
 feature: "Tin Grand Park gắn tới trục bằng tín hiệu ngoài chữ bài: ảnh trùng, cùng người đăng, hướng, tầng cao hay thấp"
 owner: phanlemanh@gmail.com
 stage: decided              # discovery | decided | archived
-decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: Mạnh
-decided_at: 2026-12-02T07:22:00Z     # ISO UTC
+decision: park         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh gõ ở phiên P3 «P3: VH4: build; VHZ4: build; GCH1: dừng; GT10: dừng; DA3: vòng 5; CG19: ego lite; HT50+HT57: duyệt Cổng Phạm vi», vế «GCH1: dừng» (lần ký trước: build 02/12, xem mục Quyết định Cổng Đáng)
+decided_at: 2026-12-05T11:13:32Z     # ISO UTC — giờ máy lúc P3 nhận lời
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -68,3 +68,9 @@ Nếu tỉ lệ giữ nguyên trên số 02/12 (2.122 / 6.534): trùng hệt lê
 Giới hạn: đúng đo trên tin đã biết toà qua chữ bài, không phải mẫu chấm tay tin gắn mới. Số 98,5 % ở mục trước bỏ qua tin trỏ nhiều toà.
 
 Khuyến nghị: dừng GCH1 (xếp lại); mở lại khi nhiều tin có ảnh hơn (64 % tin chưa có toà không có ảnh).
+
+## Xếp lại (05/12)
+
+Mạnh gõ ở phiên P3, vế «GCH1: dừng» (giờ máy lúc P3 nhận lời 2026-12-05T11:13:32Z), theo khuyến nghị ở mục trên: không cách so ảnh
+nào đạt cả «thêm 124 tin» lẫn «đúng ≥ 95 %». Ô chuyển `decision: park`. Mở lại khi nhiều tin có ảnh hơn (64 % tin chưa có toà không
+có ảnh); mở lại là một quyết định riêng ở Cổng Đáng. Chưa có hợp đồng, không có mã nào phải gỡ.
