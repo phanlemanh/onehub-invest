@@ -28,24 +28,28 @@
    - Trigger 095 nhận 1–999, nên trần 100 chặt hơn trigger.
 4. **Giá trị:**
    - `direction_faces`: tám mã `east`…`southwest`. Trục local GN1 đã có, trigger 113/131 nhận trên `Property`.
-   - `furnished`: lookup DD `Furnished`. «Nội thất cao cấp», «Nội thất đầy đủ» → `furnished`; «Hoàn thiện cơ bản» → `partially`;
-     «Nhà trống», «Bàn giao thô» → `unfurnished`.
-   - Pháp lý: trường local mới `legal_documents`, chín mã giữ đúng chín chữ nguồn, không gộp.
-     - Tra DD 2.1 trước khi khai (luật RESO-first): `DocumentsAvailable` là danh sách giấy tờ có sẵn của bên bán ở Mỹ, không có
-       khái niệm sổ hồng, hợp đồng đặt cọc. Vì vậy khai local đủ sáu điều kiện ADR-0011 trong `mappings.yaml`; alias `DocumentsAvailable`
-       ghi ở dòng `note`.
+   - Nội thất (**Hỏi-3**, sổ d-…-9): máy khuyên giữ năm mã local, hiện nguyên văn chữ nguồn. «Hoàn thiện cơ bản», «Bàn giao thô» nói
+     mức hoàn thiện, còn DD `Furnished` nói đồ nội thất. Gộp vào ba mã DD thì «Bàn giao thô» và «Nhà trống» hiện cùng một chữ.
+     Ghi alias `Furnished` và bảng ánh xạ sang `Furnished` trong `mappings.yaml` cho việc lọc sau.
+   - Pháp lý (**Hỏi-4**, sổ d-…-10, thay d-…-5): chín mã giữ đúng chín chữ nguồn, không gộp. Máy khuyên dùng tên DD `documents_available`
+     (`DocumentsAvailable`) mang chín mã local, theo RESO-first; lối khác là trường local mới đủ sáu điều kiện ADR-0011. Tên cột đi vào DDL
+     cloud nên chọn ở cổng.
      - Giữ chín chữ vì «Đã có sổ» của nhà và «Sổ hồng riêng» của căn hộ là hai cách nguồn hỏi khác nhau. Gộp lại là một quyết định
        nghĩa, không phải việc của hàng.
+   - Bảng «Giá trị viết trước» trong `contract.md` là nguồn duy nhất của chữ nguồn → mã → chữ hiện; test đọc bảng ấy.
 5. **Đường đi trong máy thu** theo mẫu `floor_raw` (095) và `block_raw`:
    - `docDacTrungS06` trả thêm phát biểu;
    - `transform-chotot.mjs` ghi `field_assertions` (resource `Property`, `fact`, `source_field`, `replaceOwn`);
    - migration mới:
-     - thêm `furnished`, `legal_documents` vào CHECK và trigger miền giá trị;
-     - thêm ba cột `direction_faces`, `furnished`, `legal_documents` vào `sale_offer_records`;
+     - thêm trường nội thất và trường pháp lý (tên theo Hỏi-3, Hỏi-4) vào CHECK và trigger miền giá trị;
+     - thêm ba cột (hướng, nội thất, pháp lý) vào `sale_offer_records`;
      - vá `resolve_offer_fields` theo khuôn vá của 095;
      - dựng lại view `sale_offers` với ba cột ở cuối.
    - `floor_raw` đã có cột, chỉ cần phát biểu.
    - **Số migration:** xin ở sổ số migration của giám sát (156–158 đang có nhánh giữ).
+   - **Áp lên máy thu:** số chạy thử đo trên bản chép DB máy thu ở M5 (đã áp migration, chạy lại transform S06). Tờ áp
+     `_acceptance/thuoc-tinh-nguon-s06/ap-may-thu/` đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Áp thật
+     sau khi PR gộp, từ main; áp xong báo số thật cạnh số chạy thử.
 6. **Trang tin** (`offerFacts` trong `app/src/components/listing/offer-body.tsx`): thêm ba dòng «Hướng», «Nội thất», «Pháp lý».
    - Cả bốn dòng mang hậu tố nhãn nguồn «· theo tin đăng», cùng lệ `OFFER_BLOCK_LABEL` (`CONTEXT.md` «Toà · theo tin đăng»).
    - Thêm ba thuật ngữ vào `CONTEXT.md` cùng commit.

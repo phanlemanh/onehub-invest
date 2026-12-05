@@ -6,7 +6,7 @@ evals:
     executor: test
     cmd: node --test pipeline/lib/dac-trung-s06.test.mjs
     paths: ["pipeline/lib/dac-trung-s06.mjs", "pipeline/lib/dac-trung-s06.test.mjs"]
-    expected: "Ma trận viết trước, mỗi ô một tin giả dựng từ khuôn bản thô thật: tầng 1, 100 phát biểu; 0, 101, «abc» không. Tám chữ «Hướng …» ra tám mã; chữ lạ không. Căn hộ: ban công 1–8 ra tám mã theo bảng mã cửa; chỉ có hướng cửa thì không phát biểu hướng. Nội thất: năm chữ ra ba mã; mã 3 bán «Hoàn thiện cơ bản» → partially, thuê «Nhà trống» → unfurnished. Pháp lý: chín chữ ra chín mã; chữ «1» không. Chiều đỏ: bản phá đọc mã thay chữ thì ca mã 3 nội thất và ca pháp lý mã 4 căn hộ/nhà đỏ, gọi tên ô."
+    expected: "Ma trận toàn phần đọc từ bảng «Giá trị viết trước» của contract.md (không chép tay vào test): mỗi dòng bảng một tin giả dựng từ một dòng bản thô thật đã che (rút từ bảng stg S06 ở bước dựng fixture, không viết tay khuôn payload); số assert = số dòng bảng + ca rác. Tầng 1, 100 phát biểu; 0, 101, «abc» không. Tám chữ «Hướng …» ra tám mã; chữ lạ không. Căn hộ: ban công 1–8 ra tám mã; chỉ có hướng cửa thì không phát biểu hướng. Nội thất: mỗi chữ ra đúng mã của bảng; mã 3 bán và mã 3 thuê ra hai mã khác nhau. Pháp lý: chín chữ ra chín mã khác nhau từng đôi; chữ «1» không. Chiều đỏ: bản phá đọc mã thay chữ thì ca mã 3 nội thất và ca pháp lý mã 4 căn hộ/nhà đỏ, gọi tên ô."
   - id: E2
     criterion: AC-6
     executor: test
@@ -17,16 +17,16 @@ evals:
   - id: E3
     criterion: AC-7
     executor: script
-    cmd: node _acceptance/thuoc-tinh-nguon-s06/probes/dem-may-thu.mjs
+    cmd: node _acceptance/thuoc-tinh-nguon-s06/probes/dem-may-thu.mjs --db "${TS1_DB_URL:?TS1_DB_URL trỏ bản chép đã áp migration}"
     long_running: 10
     paths: ["pipeline/transform-chotot.mjs", "pipeline/lib/dac-trung-s06.mjs", "_acceptance/thuoc-tinh-nguon-s06/probes/**"]
-    expected: "Chỉ đọc trên DB máy thu (giao dịch READ ONLY, một kết nối): với mỗi trường, số tin S06 hiện được có cột chuẩn bằng đúng số đếm độc lập trên bản thô cùng ảnh chụp; floor_raw S06 > 0; mỗi số trong ±5% bảng phủ ca. Chiều đỏ: probe đếm độc lập bỏ luật ban công căn hộ thì lệch đúng bằng số căn hộ có ban công, gọi tên trường hướng."
+    expected: "Chỉ đọc (giao dịch READ ONLY, một kết nối) trên bản chép DB máy thu ở M5 đã áp migration và chạy lại transform S06: với mỗi trường, số tin S06 hiện được có cột chuẩn bằng đúng số đếm độc lập trên bản thô cùng ảnh chụp; floor_raw S06 > 0; mỗi số nằm trong khoảng đích của bảng AC-7 (tầng 3.486–3.852, hướng 12.158–13.436, nội thất 42.284–46.734, pháp lý 36.005–39.795). Chiều đỏ phá mã: chạy bộ đọc bản phá bỏ luật ban công trên cùng bản thô thì số hướng lệch đúng bằng số căn hộ có mã ban công và probe đỏ gọi tên trường hướng. Kèm kiểm tờ áp ap-may-thu/ có đủ năm mục."
   - id: E4
     criterion: AC-8
     executor: test
     cmd: cd app && node --import tsx --test tests/thuoc-tinh-nguon-s06.test.tsx
     paths: ["app/src/components/listing/offer-body.tsx", "app/src/lib/offers-public.ts", "app/src/lib/offers-filters.ts", "app/tests/thuoc-tinh-nguon-s06.test.tsx"]
-    expected: "offerFacts của tin đủ bốn trường có bốn dòng nhãn «… · theo tin đăng» với chữ tiếng Việt của sổ từ vựng; tin thiếu từng trường thì bỏ đúng dòng ấy; không dòng nào in «chưa có». Chiều đỏ: bản phá bỏ hậu tố nhãn nguồn thì ca đỏ gọi tên dòng."
+    expected: "Lặp toàn bảng «Giá trị viết trước»: mỗi mã đi qua offerFacts ra đúng chữ cột «Hiện»; ca nối: mã do bộ đọc E1 sinh từ tin giả đi qua offerFacts ra đúng chữ nguồn (pháp lý, nội thất) hay nhãn hướng; bốn dòng mang nhãn «… · theo tin đăng»; tin thiếu từng trường bỏ đúng dòng ấy; không dòng nào in «chưa có» hay mã thô. Chiều đỏ: bản phá bỏ hậu tố nhãn nguồn, và bản phá thiếu một mã trong bảng nhãn, đều đỏ gọi tên dòng hoặc mã."
   - id: E5
     criterion: AC-8
     executor: ui-check

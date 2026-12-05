@@ -26,19 +26,19 @@ Cổng Đáng: Mạnh «Làm TS1», 2026-12-05T10:57:46Z (Hỏi-1 theo khuyến 
 
 ## Criteria
 
-AC-1 Tầng từ trường nguồn
+### AC-1 — Tầng từ trường nguồn
 - Given: tin S06 có `payload.floornumber`.
 - When: `docDacTrungS06` đọc tin.
 - Then: số nguyên 1–100 thành phát biểu `floor_raw` (chữ số không đệm, `rule_id = payload.floornumber`). Số 0, số trên 100 và giá trị
   không phải số không thành phát biểu.
 
-AC-2 Hướng nhà, đất, mặt bằng từ chữ nguồn
+### AC-2 — Hướng nhà, đất, mặt bằng từ chữ nguồn
 - Given: tin S06 không thuộc nhóm căn hộ của nguồn, có `payload.direction`, và chữ nguồn của tin là «Hướng Đông» … «Hướng Tây Nam».
 - When: bộ đọc chạy.
 - Then: phát biểu `direction_faces` đúng một trong tám mã `east`…`southwest`, `rule_id = payload.direction`. Chữ nguồn lạ hay vắng thì không
   phát biểu.
 
-AC-3 Hướng căn hộ là hướng ban công
+### AC-3 — Hướng căn hộ là hướng ban công
 - Given: tin S06 thuộc nhóm căn hộ của nguồn.
 - When: bộ đọc chạy.
 - Then:
@@ -46,48 +46,78 @@ AC-3 Hướng căn hộ là hướng ban công
     5 Đông Bắc · 6 Đông Nam · 7 Tây Bắc · 8 Tây Nam), `rule_id = payload.balconydirection`;
   - căn hộ chỉ có hướng cửa thì không phát biểu hướng.
 
-AC-4 Nội thất từ chữ nguồn
+### AC-4 — Nội thất từ chữ nguồn
 - Given: tin S06 có `furnishing_sell` hay `furnishing_rent`.
 - When: bộ đọc chạy.
-- Then: chữ nguồn của tin quyết giá trị `furnished`:
-  - «Nội thất cao cấp», «Nội thất đầy đủ» → `furnished`;
-  - «Hoàn thiện cơ bản» → `partially`;
-  - «Nhà trống», «Bàn giao thô» → `unfurnished`.
-  Bộ đọc không suy giá trị từ mã số. Riêng mã 3 mang chữ khác nhau ở tin bán và tin thuê, và hai ca ấy cho hai giá trị khác nhau.
+- Then:
+  - chữ nguồn của tin quyết mã nội thất, theo bảng «Giá trị viết trước» (dạng mã chờ Hỏi-3);
+  - bộ đọc không suy giá trị từ mã số. Mã 3 mang chữ khác nhau ở tin bán và tin thuê, và hai ca ấy cho hai mã khác nhau;
+  - chữ lạ hay vắng thì không phát biểu.
 
-AC-5 Pháp lý từ chữ nguồn
+### AC-5 — Pháp lý từ chữ nguồn
 - Given: tin S06 có `property_legal_document`.
 - When: bộ đọc chạy.
 - Then:
-  - chữ nguồn là một trong chín chữ của bảng phủ ca → phát biểu `legal_documents` mang đúng mã local của chữ ấy;
+  - chữ nguồn là một trong chín chữ của bảng «Giá trị viết trước» → phát biểu pháp lý mang đúng mã của chữ ấy (tên trường chờ Hỏi-4);
+  - chín mã khác nhau từng đôi;
   - chữ nguồn trùng mã số («1», «3»), chữ lạ hay vắng → không phát biểu.
 
-AC-6 Lược đồ máy thu
+### AC-6 — Lược đồ máy thu
 - Given: migration mới áp lên DB lượt trống.
 - When: ghi phát biểu và chạy `resolve_offer_fields`.
 - Then:
-  - `field_assertions` nhận `furnished` (bốn mã DD `Furnished`) và `legal_documents` (chín mã), và từ chối mã ngoài miền;
-  - `sale_offers` có ba cột mới `direction_faces`, `furnished`, `legal_documents`, đọc từ phát biểu đã phân xử;
+  - `field_assertions` nhận trường nội thất và trường pháp lý đúng miền của bảng «Giá trị viết trước» (tên trường và dạng mã theo lời trả
+    Hỏi-3, Hỏi-4), và từ chối mã ngoài miền;
+  - `sale_offers` có ba cột mới (hướng `direction_faces`, nội thất, pháp lý), đọc từ phát biểu đã phân xử;
   - cột cũ của view giữ nguyên tên và thứ tự;
   - chạy migration lần hai không đổi gì.
 
-AC-7 Chạy thật trên máy thu
-- Given: migration đã áp, và transform S06 đã chạy lại trên DB máy thu.
-- When: probe chỉ đọc đếm cột chuẩn `sale_offers` và đếm độc lập trên bản thô, cùng một ảnh chụp.
+### AC-7 — Chạy thử trên bản chép DB máy thu, kèm tờ áp máy thu
+- Given:
+  - bản chép DB máy thu trên M5, đã áp migration và chạy lại transform S06 (số chạy thử);
+  - tờ áp máy thu `_acceptance/thuoc-tinh-nguon-s06/ap-may-thu/` có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi,
+    lệnh kiểm sau.
+- When: probe chỉ đọc, ghim DB đích bằng biến môi trường, đếm cột chuẩn `sale_offers` và đếm độc lập trên bản thô cùng ảnh chụp.
 - Then:
   - hai số khớp từng trường;
   - `floor_raw` của S06 khác 0;
-  - số tin có nội thất, pháp lý, hướng, tầng nằm trong ±5% của bảng phủ ca.
+  - mỗi trường nằm trong khoảng đích viết trước, đếm 05/12:
 
-AC-8 Trang tin hiện bốn dòng kèm nhãn nguồn
+    | Trường | Đích | Khoảng ±5% |
+    |---|---:|---|
+    | tầng | 3.669 | 3.486–3.852 |
+    | hướng (9.785 cửa + 3.012 ban công) | 12.797 | 12.158–13.436 |
+    | nội thất | 44.509 | 42.284–46.734 |
+    | pháp lý | 37.900 | 36.005–39.795 |
+
+  - Việc áp lên DB máy thu thật làm sau khi PR gộp, từ main, đúng tờ áp; áp xong báo số thật cạnh số chạy thử.
+
+### AC-8 — Trang tin hiện bốn dòng kèm nhãn nguồn
 - Given: một tin có đủ bốn trường.
 - When: mở Trang tin.
 - Then:
   - khối «Thông số» có bốn dòng «Tầng · theo tin đăng», «Hướng · theo tin đăng», «Nội thất · theo tin đăng», «Pháp lý · theo tin đăng»;
-  - giá trị ghi bằng chữ tiếng Việt của sổ từ vựng;
+  - giá trị ghi đúng cột «Hiện» của bảng «Giá trị viết trước», với mọi mã của bảng;
   - tin thiếu trường nào thì bỏ dòng ấy, không in «chưa có».
 
-AC-9 Đường lên cloud
+### Giá trị viết trước (chữ nguồn → mã → hiện)
+
+Hướng (trục `direction_faces` đã có): Hướng Đông → `east` → «Đông» · Hướng Tây → `west` → «Tây» · Hướng Nam → `south` → «Nam» ·
+Hướng Bắc → `north` → «Bắc» · Hướng Đông Bắc → `northeast` → «Đông Bắc» · Hướng Đông Nam → `southeast` → «Đông Nam» · Hướng Tây Bắc →
+`northwest` → «Tây Bắc» · Hướng Tây Nam → `southwest` → «Tây Nam». Mã ban công 1–8 đi qua cùng tám mã.
+
+Pháp lý (hiện nguyên văn chữ nguồn): Đã có sổ → `da_co_so` · Đang chờ sổ → `dang_cho_so` · Sổ hồng riêng → `so_hong_rieng` · Hợp đồng
+đặt cọc → `hop_dong_dat_coc` · Hợp đồng mua bán → `hop_dong_mua_ban` · Không có sổ → `khong_co_so` · Sổ chung / công chứng vi bằng →
+`so_chung_vi_bang` · Giấy tờ viết tay → `giay_to_viet_tay` · Giấy tờ khác → `giay_to_khac`.
+
+Nội thất, dạng khuyến nghị của Hỏi-3 (giữ năm chữ, hiện nguyên văn): Nội thất cao cấp → `noi_that_cao_cap` · Nội thất đầy đủ →
+`noi_that_day_du` · Hoàn thiện cơ bản → `hoan_thien_co_ban` · Bàn giao thô → `ban_giao_tho` · Nhà trống → `nha_trong`. Nếu Hỏi-3 chọn gộp
+ba mã DD `Furnished` thì bảng này đổi theo lời trả trước khi viết mã: `furnished` «Đủ nội thất», `partially` «Nội thất cơ bản»,
+`unfurnished` «Nhà trống».
+
+Tầng: số nguyên 1–100, hiện như cột `floor_raw` sẵn có.
+
+### AC-9 — Đường lên cloud
 - Given: nhánh của hàng.
 - When: đọc `CLOUD_ALLOW.sale_offers` và tệp DDL cloud của hồ sơ.
 - Then:
@@ -95,7 +125,7 @@ AC-9 Đường lên cloud
   - bộ soát rò rỉ của `sync-cloud` vẫn xanh;
   - không lệnh nào trên cloud chạy trong vòng này.
 
-AC-10 Không đụng nguồn khác
+### AC-10 — Không đụng nguồn khác
 - Given: tin S03 và S05.
 - When: chạy transform của chúng và `resolve_offer_fields`.
 - Then: phát biểu và cột cũ của chúng không đổi. Ba cột mới để trống, trừ khi nguồn ấy tự phát biểu.
