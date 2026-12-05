@@ -86,30 +86,30 @@ async function banPhaRao(): Promise<Offers> {
 }
 
 type Dem = { rieng: number; cauC: number }
-/** Gọi getPublicOffers của `m` (trong ảnh chụp của thước hay không), đếm số lần lấy client RIÊNG từ pool (pool.connect trừ các
- *  lần pool.query tự lấy client bên trong) và số câu chạy trên c. */
+/** Gọi getPublicOffers của `m` (trong ảnh chụp của thước hay không), đếm số lần lấy client RIÊNG từ pool và số câu chạy trên c.
+ *  Client riêng = pool.connect() gọi KHÔNG kèm callback (truyVan lấy client bằng promise); pool.query của pg-pool tự gọi
+ *  connect KÈM callback nên không bị đếm. Không vá pool.query: offers-public so pool.query với hàm lúc nạp để biết có đang
+ *  trong ảnh chụp không — vá nó là tự tắt đường tắt JIT (lượt thử MSA @4afb42d9: «ngoài ảnh chụp … (0)»). */
 async function demDuongChay(c: pg.Client, m: Offers, trongAnh: boolean): Promise<Dem> {
-  const dem = { connect: 0, poolQuery: 0, cauC: 0 }
-  const p = pool as unknown as { connect: (...a: unknown[]) => unknown; query: (...a: unknown[]) => unknown }
+  const dem = { rieng: 0, cauC: 0 }
+  const p = pool as unknown as { connect: (...a: unknown[]) => unknown }
   const gocConnect = p.connect
-  const gocPoolQuery = p.query
   const cq = c as unknown as { query: (...a: unknown[]) => unknown }
   const gocQuery = cq.query
-  p.connect = (...a: unknown[]) => (dem.connect++, gocConnect.apply(pool, a))
+  p.connect = (...a: unknown[]) => {
+    if (typeof a[0] !== "function") dem.rieng++
+    return gocConnect.apply(pool, a)
+  }
   cq.query = (...a: unknown[]) => (dem.cauC++, gocQuery.apply(c, a))
   try {
     const goi = () => m.getPublicOffers("vn-hcmc", filters("kind=sale&limit=1"))
     if (trongAnh) await cungAnhChup(c, goi)
-    else {
-      p.query = (...a: unknown[]) => (dem.poolQuery++, gocPoolQuery.apply(pool, a))
-      await goi()
-    }
+    else await goi()
   } finally {
     p.connect = gocConnect
-    p.query = gocPoolQuery
     cq.query = gocQuery
   }
-  return { rieng: dem.connect - dem.poolQuery, cauC: dem.cauC }
+  return dem
 }
 
 test("DTD-3 trong ảnh chụp của thước đường đọc chạy trên client thước; ngoài ảnh chụp tắt JIT trên client riêng; bản phá gỡ rào đỏ", { skip: process.env.CI ? "CI không có dữ liệu thu" : false, timeout: 120_000 }, async (t) => {

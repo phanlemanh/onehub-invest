@@ -209,6 +209,10 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
     { ten: "một phường vn-hcmc bán", tt: "vn-hcmc", qs: `kind=sale&ward=${encodeURIComponent(ward)}` },
     { ten: "không thị trường bán", tt: null, qs: "kind=sale" },
   ]
+  // Ma trận viết trước: bốn sort lúc ký E4b (5 đường × 4 sort = 20 tổ hợp). Sort thêm sau (best-deal của CG14) không vào ma
+  // trận này — không thì số khẳng định đổi theo main chứ không theo hợp đồng đã ký.
+  const SORT_AC4: OfferSort[] = ["newest", "price-asc", "price-desc", "perm2-asc"]
+  for (const s of SORT_AC4) assert.ok(OFFER_SORTS.includes(s), `sort ${s} của ma trận viết trước không còn trong OFFER_SORTS`)
   const cu = await banGocAc4()
   const khoa = (r: Awaited<ReturnType<Offers["getPublicOffers"]>>) => ({
     offerId: r.rows.map((x) => x.offerId),
@@ -219,7 +223,7 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
   const soVoiCu = async (m: Offers) => {
     let kiem = 0
     let coNhieuTen = 0
-    for (const sort of OFFER_SORTS) {
+    for (const sort of SORT_AC4) {
       for (const d of DUONG) {
         const f = filters(qsSort(d, sort))
         let a = khoa(await m.getPublicOffers(d.tt, f))
@@ -239,7 +243,7 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
     return { kiem, coNhieuTen }
   }
   const { kiem, coNhieuTen } = await soVoiCu(await import("../src/lib/offers-public"))
-  console.log(`E4B-AC-4: ${OFFER_SORTS.length * DUONG.length} tổ hợp · ${kiem} khẳng định · ${coNhieuTen} dòng mang cờ nhiều tên`)
+  console.log(`E4B-AC-4: ${SORT_AC4.length * DUONG.length} tổ hợp · ${kiem} khẳng định · ${coNhieuTen} dòng mang cờ nhiều tên`)
   assert.equal(kiem, 20 * 4, "số khẳng định khác ma trận viết trước")
   if (coNhieuTen === 0) throw new Error("KHONG DO DUOC: không trang nào có dòng mang cờ nhiều tên")
   const pha = await banPha(`nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")`, `nhieuTen(" AND offer_id IN (SELECT offer_id FROM khoa)")`)

@@ -86,6 +86,9 @@ async function main() {
   }
 
   // EXPLAIN đúng câu trang đầu mà getPublicOffers gửi (bắt từ pool.query), newest và price-desc.
+  // Giữ HÀM GỐC (không bind) để trả lại: offers-public so pool.query với hàm lúc nạp để biết có đang trong ảnh chụp của thước
+  // không; trả lại bản bind thì mọi lượt đo sau đi đường thường, «san-pham» mất SET LOCAL jit = off (lượt MSA @a450ab4d).
+  const gocKhongBind = pool.query
   const goc = pool.query.bind(pool) as (...a: unknown[]) => Promise<unknown>
   let bat: { text: string; values: unknown[] } | null = null
   ;(pool as unknown as { query: unknown }).query = (text: unknown, values?: unknown) => {
@@ -109,7 +112,8 @@ async function main() {
       }
     }
   }
-  ;(pool as unknown as { query: unknown }).query = goc
+  ;(pool as unknown as { query: unknown }).query = gocKhongBind
+  if (pool.query !== gocKhongBind) throw new Error("KHONG TRA LAI DUOC pool.query GOC")
 
   // Đo xen kẽ như E4B-AC-3: mỗi sort, LAN lượt, lấy min; kiểm cùng kết quả với hien-tai.
   const khoa = (r: Awaited<ReturnType<Offers["getPublicOffers"]>>) => JSON.stringify([r.rows.map((x) => x.offerId), r.total, r.withPhone])
