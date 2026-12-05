@@ -116,13 +116,14 @@ PENDING-JUDGMENT vì: hồ sơ T3; ba phán của GS (d-26, d-30, d-31) chưa c�
     tests 16 · pass 16 · fail 0.
 
 - eval: E10
-  run_id: dien-tich-suy-ra-toa-truc-E10-20261204
+  run_id: dien-tich-suy-ra-toa-truc-E10-20261205-r5-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-04T16:30:35Z
+  verified_at: 2026-12-05T05:59:16Z
   output: |
-    pipeline_that chạy lại 15:24:54Z–16:30:35Z: tests 37 · pass 37 · fail 0.
+    pipeline_that chạy lại một lần ở 7a5cb6e96 theo phán GS 05/12 (mã thoát lượt 15:24:54Z–16:30:35Z 04/12 không được ghi lúc chạy):
+    05:02:59Z–05:59:16Z, 3377 giây, mã 0, tests 37 · pass 37 · fail 0 — khớp lượt 04/12 (37/37). Dòng run-log ghi lúc chạy.
 
 ### Lệnh suite (hồi quy)
 
