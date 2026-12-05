@@ -137,3 +137,11 @@ evals:
     paths: [pipeline/**, app/src/**, app/tests/**, scripts/**]
     expected: "exit 0; bộ pipeline nửa b của kho xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ khi máy tải — theo khuôn ca4a520da của che-ten."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11d
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: "exit 0; nhánh đổi pipeline/lib/gom-tin*.mjs và pipeline/transform-zalo.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0`. Eval bàn đo thêm sau Cổng Phạm vi, không đổi tiêu chí: khai để có long_running 90 theo khuôn HT9 E3a, do1-ac9 E5 (luật GS 26/11, 30/11) — vòng 1 BLOCKED vì suite này quá 90′ khi chưa khai, vòng 2 chạy tay 2241 s."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
