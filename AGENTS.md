@@ -125,6 +125,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    mới khi là đặc trưng VN và khai đủ 6 điều kiện trong `pipeline/mappings.yaml`.
    **Kiến trúc dữ liệu tin → căn (ADR-0013)**: căn = UPI + `Building`, tin = `Property`, tra **DD 2.1**; việc chạm
    dữ liệu tin/căn kiểm 8 câu «Luật cho mọi việc sau» của ADR-0013; khung mục đích ở `docs/product/FRAMING.md`.
+   **Cấu trúc danh bạ** (Mạnh chốt 2026-12-02, «Theo khuyến nghị», ROADMAP §3 mục 71): việc đúc hay nối dự án, phân khu, toà,
+   nhà thấp tầng theo bảng luật L1–L12 ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2. Loại hình không là cấp của cây; khu
+   thấp tầng là phân khu, mỗi nhà nguyên căn là một toà (UPI không SubId); bộ nạp không đúc toà cho dòng thấp tầng tới khi DA12 áp.
 4. **DATA-CONTRACT** (`collector/docs/DATA-CONTRACT.md`) là giao diện collector↔pipeline;
    thêm field phải tăng `schemaVersion`.
 5. **AirDNA chỉ để hiệu chuẩn** (ToS) — không đưa số AirDNA lên Invest Portal; chỉ ở `/ops/quality`.

@@ -16,6 +16,8 @@
     "scripts/dong-dau-dia-chi.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
+    "scripts/gia-tot-toa-db.test.mjs",
+    "scripts/gia-tot-toa.test.mjs",
     "scripts/khoang-gia-suy-ra.test.mjs",
     "scripts/goi-thang-anthropic.test.mjs",
     "scripts/hang-gia.test.mjs",
@@ -51,7 +53,9 @@
     "tests/s08-danh-muc-nap.test.mjs",
     "scripts/khop-tron.test.mjs",
     "scripts/thay-nguon-hook.test.mjs",
-    "scripts/noi-du-an-s08-lop.test.mjs"
+    "scripts/noi-du-an-s08-lop.test.mjs",
+    "scripts/nhan-bai-s03.test.mjs",
+    "scripts/gan-tin-db.test.mjs"
   ],
   "b": [
     "parse.test.mjs",

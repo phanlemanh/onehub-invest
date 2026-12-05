@@ -50,3 +50,44 @@ export async function toaKhiCoView(c, sql) {
   console.error("refresh-data-flow: chưa có offer_building (chưa áp 117) — ô Khớp toà tạm bằng 0");
   return sql.replace(DONG_KHOP_TOA, "toa_link AS (SELECT NULL::text AS offer_id WHERE false),");
 }
+
+/** Hai dòng nối «Gắn căn» và «Khớp trục» của 600 vào bộ gắn trục, căn PL36 (view offer_unit, migration 131 + 138) — ON26. */
+export const DONG_GAN_CAN = /^gan_can_link AS MATERIALIZED \(SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'\),$/m;
+export const DONG_KHOP_TRUC = /^truc_link AS MATERIALIZED \(SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN \('truc', 'can'\)\),$/m;
+
+/**
+ * ON26: DB chưa có `offer_unit` (chưa áp 131) → hai dòng nối về CTE rỗng như trước ON26 và báo một dòng stderr, thay vì để cả lượt
+ * làm tươi lỗi. Có view (hay bảng cùng tên trên search_path) → giữ nguyên. Cùng khuôn `toaKhiCoView`.
+ * @param {import("pg").Client} c @param {string} sql @returns {Promise<string>}
+ */
+export async function canKhiCoView(c, sql) {
+  if (!DONG_GAN_CAN.test(sql) && !DONG_KHOP_TRUC.test(sql)) return sql;
+  const { rows: [r] } = await c.query("SELECT to_regclass('offer_unit') IS NOT NULL AS co");
+  if (r?.co) return sql;
+  console.error("refresh-data-flow: chưa có offer_unit (chưa áp 131) — ô Gắn căn, Khớp trục tạm bằng 0");
+  return sql
+    .replace(DONG_GAN_CAN, "gan_can_link AS (SELECT NULL::text AS offer_id WHERE false),")
+    .replace(DONG_KHOP_TRUC, "truc_link AS (SELECT NULL::text AS offer_id WHERE false),");
+}
+
+/** Dòng «Có hạng cấp toà» của 600 (CG11 `gia-tot-cap-toa`): tệp giữ dòng RỖNG; bộ chạy thay bằng dòng đọc bảng 147. */
+export const DONG_HANG_TOA_RONG = "hang_toa_link AS (SELECT NULL::text AS offer_id WHERE false),";
+export const DONG_HANG_TOA_THAT = "hang_toa_link AS MATERIALIZED (SELECT r.offer_id FROM offer_price_rank_toa r JOIN offer_building b ON b.offer_id = r.offer_id WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'),";
+export const DONG_HANG_TOA = /^hang_toa_link AS \(SELECT NULL::text AS offer_id WHERE false\),$/m;
+
+/**
+ * CG11: DB có `offer_price_rank_toa` (147) và `offer_building` → thay dòng rỗng của 600 bằng dòng đọc bảng (`that`, mặc định
+ * DONG_HANG_TOA_THAT; test truyền bản đột biến). Thiếu một trong hai → giữ dòng rỗng (ô «Có hạng cấp toà» bằng 0) và báo một dòng
+ * stderr. Tệp không còn dòng rỗng (người gọi đã tự thay) → giữ nguyên.
+ * @param {import("pg").Client} c @param {string} sql @param {{ that?: string }} [o] @returns {Promise<string>}
+ */
+export async function hangToaKhiCoBang(c, sql, { that = DONG_HANG_TOA_THAT } = {}) {
+  if (!DONG_HANG_TOA.test(sql)) return sql;
+  const { rows: [r] } = await c.query(
+    "SELECT to_regclass('offer_price_rank_toa') IS NOT NULL AND to_regclass('offer_building') IS NOT NULL AS co");
+  if (!r?.co) {
+    console.error("refresh-data-flow: chưa áp 147 hay chưa có offer_building — ô Có hạng cấp toà tạm bằng 0");
+    return sql;
+  }
+  return sql.replace(DONG_HANG_TOA, () => that);
+}
