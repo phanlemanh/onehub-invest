@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chạy lệnh máy và chụp E8 trên M5, đọc t�
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7a7075f63b4579f10cb724c5287021843d345a08
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: ops-khach-api

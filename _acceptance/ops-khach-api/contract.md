@@ -5,7 +5,7 @@ slug: ops-khach-api
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T09:53:34Z
 design_doc: docs/superpowers/specs/2026-12-02-ops-khach-api-design.md
@@ -102,3 +102,12 @@ PB14. Không migration mới; không áp cloud, không cấp khoá thật trên 
 ## Notes
 
 - Nhánh `feat/ops-khach-api` cắt từ `feat/data-api-kiem-khoa-khach-tu-db` (PB14, chưa gộp) để dùng chung khuôn khoá.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Ở khổ điện thoại 390, nút «Chi tiết», «Xoay», «Thu hồi» nằm ngoài màn, phải cuộn ngang mới thấy.
+  - Ngoài-2: Thêm khách khi máy chủ lỗi thì hộp giữ chữ nhưng không hiện dòng báo lỗi.
+  - Ngoài-3: Khách đã tắt vẫn xoay và cấp được khoá qua route; khoá ấy vẫn bị data-api từ chối.
+  - Ngoài-4: Hộp xác nhận xoay luôn ghi khoá cũ còn dùng 24 giờ, kể cả khi khoá đang trong ân hạn ngắn hơn.
+  - Ngoài-5: Viewer và ops thấy mục «Khách API» trên thanh bên, bấm vào gặp 404.
+  - Ngoài-6: Mở Ops qua http không an toàn thì «Chép khoá» có thể không phản hồi; khoá vẫn chép tay được.
+  - Ngoài-7: Máy chủ không kiểm khuôn thư điện tử, độ dài tên liên hệ, và cho hai khách trùng tên.
+  - Ngoài-10: Chưa đo RLS của 141 trên cloud; áp 141 lên cloud phải đo lại đường đọc, ghi của app bằng role thật.
