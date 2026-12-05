@@ -1,0 +1,67 @@
+$ node --test pipeline/sync-cloud.test.mjs pipeline/sync-cloud-dai.test.mjs
+# sha 4db5aec323985904dfbfb68cb99cba1ec0f3f139 · bắt đầu 2026-12-05T06:43:57Z · tải 7.31/11.55 · 13:43  up 11 days, 18:47, 2 users, load averages: 7.31 11.55 13.33
+✔ GC3-AC-2/cau-hinh: FILL, CHILD_OF_LIVE, BANG_TUY_CHON (kèm chiều đỏ) (0.591917ms)
+✔ GC3-AC-2/ddl: cột bảng cloud bằng cột view 158; REVOKE anon/authenticated; không GRANT trong tệp DDL; tệp GRANT đúng ba quyền (1.690959ms)
+✔ danh sách cho phép không giao danh sách loại (PII_EXCLUDE, SOURCE_EXCLUDE) (1.127ms)
+✔ selectList: cột chưa duyệt ở lại máy, seller_ref chuẩn hoá, cột loại vắng (0.48175ms)
+✔ so-ghep-s06 E6: nhãn số chưa xác minh gửi, xuất xứ ở lại máy (0.080625ms)
+✔ E1 ma trận cột: bốn cột tin rao gửi, cột còn lại ở lại máy; số ô đúng chín (0.542833ms)
+✔ E1 đối chứng: giữ seller_phone trong danh sách loại thì ô SĐT đỏ (0.102667ms)
+✔ E1 piiColumnLeaks: bốn cột mới trên cloud sạch, cột khác đỏ (0.217208ms)
+✔ E2 selectList: thiếu danh sách token thì tên, số thành NULL, không gửi giá trị chưa che (0.055959ms)
+✔ E2 selectList: token có nháy đơn và ký tự regex đi qua an toàn; biến thể ngắn chỉ khớp nguyên từ (0.246792ms)
+✔ planTables: cha trước con, xoá ngược lại, areas giữ-chỗ vì saved_markets (0.168791ms)
+✔ planTables: vòng FK giữa hai bảng sync → lỗi ghim; bảng giữ-chỗ không khoá → lỗi ghim (0.244792ms)
+✔ chunkRows: chia theo byte thân yêu cầu; dòng quá lớn → lỗi ghim (0.127042ms)
+✔ dollarTag/assertNoTag: dữ liệu chứa thẻ của lượt → dừng (0.088375ms)
+✔ buildSwapSql: một giao dịch, DELETE trước INSERT, upsert giữ-chỗ, không DDL (0.506541ms)
+✔ scanSourceNames: trúng token không phân biệt hoa thường; danh sách rỗng → null (0.214292ms)
+✔ scanSourceNames: token ngắn (< 4) so theo ranh giới từ — không bỏ qua, không trúng giữa từ (0.309917ms)
+✔ pool: một job lỗi → không job mới nào bắt đầu, chỉ trả về khi mọi worker đã dừng (11.05525ms)
+✔ localTypes: date/timestamp giữ nguyên chuỗi, kiểu khác theo node-pg (0.18625ms)
+✔ mgmtExec: 429/503 thử lại rồi thành công; retry:false không lặp; 400 ném ngay (0.301834ms)
+✔ AC-10 chặn tụt có audit (0.101042ms)
+✔ SD3 SHRINK_AUDIT thôi khai sellers: audit mồ côi cũ không còn miễn trừ tụt sellers (0.029167ms)
+✔ AC-10 chiều đỏ: bỏ so remaining thì ô (2) cho qua (0.063709ms)
+✔ NH-AC-9 media không lên cloud (4.508625ms)
+✔ SVC E1 ma trận kiểu bảng đích: r, p qua; v, m, f chặn (0.131667ms)
+✔ SVC E1 đường thật: sellers là view → syncOnce dừng ở pha catalog, không gửi dòng nào lên staging (1.646708ms)
+✔ SVC E1 bảng FILL vắng trên cloud giữ lỗi «cloud thiếu bảng» có sẵn (0.150125ms)
+✔ SVC E8 mọi cột khoá người bán lên cloud nằm trong bảng FILL (tráo cùng một giao dịch) (0.116542ms)
+✔ CG9-AC-8 offer_price_rank trong FILL, chép như bảng con của tin sống, không cột lộ tên nguồn (0.058125ms)
+✔ CG9-AC-8 cloud chưa có offer_price_rank: bỏ qua một dòng, không dừng ở catalog; đối chứng bảng khác vắng vẫn dừng (0.293834ms)
+✔ SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, bảng khác không đổi (0.037541ms)
+✔ HT10-AC-8 dongXong: khuôn dòng lượt xong của runMain giữ phần đầu TT1 và nối «; kieu <kiểu>» (0.093334ms)
+✔ HT10 swapPgConn: lỗi pg qua kết nối tráo giữ mã SQLSTATE, mật khẩu vẫn bị che (0.253666ms)
+✔ HT10 daLuiChac: mã SQLSTATE thường = đã lùi; 08xxx, 57P0x, XXxxx và không mã = không chắc (0.108209ms)
+✔ HT10 E10 runDoToc: DB đích thiếu bảng/view của FILL → thoát 2 nêu tên, không chạy lượt khô (0.146875ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.164209ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="abc" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.070875ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="0" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.060375ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="-5" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.048625ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="10s" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.044667ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_GIAY="NaN" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.046167ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.048125ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="abc" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.04ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="0" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.03975ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="-5" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.043083ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="10s" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.0385ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRAN_TRON_GIAY="NaN" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.038667ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.044792ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="abc" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.045459ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="24" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.145125ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="-1" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.074458ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="1.5" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.062625ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="10s" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.056417ms)
+✔ HT10-AC-6/bien: CLOUD_SYNC_TRON_GIO="NaN" → dừng ngay, nêu tên và giá trị, không lời gọi nào (0.053041ms)
+✔ HT10-AC-6/bien: giờ đối soát 0, 23, 03 được nhận — qua bước kiểm biến, tới lời gọi catalog (0.271125ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.581792
+# xong 2026-12-05T06:43:57Z · tải lúc xong 7.31/11.55 · 13:43  up 11 days, 18:47, 2 users, load averages: 7.31 11.55 13.33
+__EXIT=0 · 0s
