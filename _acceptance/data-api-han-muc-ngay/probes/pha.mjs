@@ -39,8 +39,8 @@ const O = [
   { o: "bo-tran", sua: DIEU_KIEN, ca: ["PB15-AC-1"], mong: ["PB15 trần sai: lượt 6 200"] },
   { o: "doc-roi-ghi", sua: [KHOA, [QT, "    const r = await c.query(CAU_DEM, [keyId, clientId, ngay, tran]);\n    await c.query(\"COMMIT\");\n    return r.rows[0] ? Number(r.rows[0].tong) : null;", DOC_GHI]],
     ca: ["PB15-AC-3"], mong: ["PB15 đồng thời vượt trần"] },
-  // Bỏ khoá + nới cửa sổ chạy đua trong câu (ảnh chụp lấy đầu câu, ngủ 50 ms rồi mới đếm) để ô đỏ ổn định, không tuỳ may rủi.
-  { o: "bo-khoa-khach", sua: [KHOA, [QT, "  SELECT coalesce(sum(u.calls), 0)::int AS n\n", "  SELECT coalesce(sum(u.calls), 0)::int + (SELECT 0 FROM pg_sleep(0.05)) AS n\n"]], ca: ["PB15-AC-3"], mong: ["PB15 vượt trần khác khoá"] },
+  // Đúng lời hứa: chỉ bỏ khoá tư vấn, không cấy độ trễ. Ca AC-3 (c, chắc chắn) giữ khoá ở giao dịch khác nên ô đỏ không tuỳ may rủi.
+  { o: "bo-khoa-khach", sua: [KHOA], ca: ["PB15-AC-3"], mong: ["PB15 vượt trần khác khoá"] },
   { o: "mo-khi-loi", sua: [[QT, "    } catch {\n      return c.json(", "    } catch {\n      if (tran) return next();\n      return c.json("]], ca: ["PB15-AC-5"], mong: ["PB15 đếm hỏng mà mở: thieu-bang 200"] },
   { o: "gio-utc", sua: [[QT, "const LECH_VN_MS = 7 * 3600_000;", "const LECH_VN_MS = 0;"]], ca: ["PB15-AC-4"], mong: ["PB15 ngày sai"] },
   { o: "bo-header", sua: [[QT, "    await next();\n    c.header(\"X-RateLimit-Limit\", String(tran));\n    c.header(\"X-RateLimit-Remaining\", String(Math.max(0, tran - tong)));\n", "    await next();\n"]],

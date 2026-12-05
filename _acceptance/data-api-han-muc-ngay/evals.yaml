@@ -40,6 +40,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.pb15_all
+    long_running: 18
     paths: [data-api/**]
     expected: "exit 0; mọi test data-api (test/*.test.ts) trên cụm dùng một lần có 141 xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

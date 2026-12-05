@@ -173,6 +173,27 @@ test("PB15-AC-3 đồng thời và trần theo khách", async () => {
   const qua2 = kq2.filter((x) => x.status !== 429).length;
   const tong2 = (await calls(c1.keyId)) + (await calls(c2.keyId));
   if (qua2 !== 10 || tong2 !== 10) loi.push(`PB15 vượt trần khác khoá: qua=${qua2} tong=${tong2}`);
+  // (c, chắc chắn) Giao dịch khác của cùng khách (như một máy chủ thứ hai) đang giữ khoá khách và đã đếm kín trần nhưng CHƯA commit.
+  // Lời gọi bằng khoá kia phải chờ nó xong rồi mới đếm → 429. Không chờ (bỏ khoá, khoá sai phạm vi) thì không thấy số chưa commit → qua.
+  const d1 = await taoKhoa({ dailyCallQuota: 10 });
+  const d2 = await themKhoa(d1.clientId);
+  const giu = new pg.Client({ connectionString: url });
+  await giu.connect();
+  try {
+    await giu.query("BEGIN");
+    await giu.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 15))", [d1.clientId]);
+    await giu.query("INSERT INTO api_usage_daily (key_id, day, calls) VALUES ($1, $2::date, 10)", [d1.keyId, q.ngayVN(Date.now())]);
+    let xong = false;
+    const cho = goi(app, "/v1/markets", d2.khoa).then((x) => ((xong = true), x));
+    await new Promise((ok) => setTimeout(ok, 400));
+    const daXong = xong;
+    await giu.query("COMMIT");
+    const x = await cho;
+    const tong3 = (await calls(d1.keyId)) + (await calls(d2.keyId));
+    if (daXong || x.status !== 429 || tong3 !== 10) loi.push(`PB15 vượt trần khác khoá: qua=${x.status === 429 ? 0 : 1} tong=${tong3}`);
+  } finally {
+    await giu.end();
+  }
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
@@ -233,5 +254,54 @@ test("PB15-AC-5 đếm hỏng thì đóng", async () => {
   } finally {
     await chet.end();
   }
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
+test("PB15-N1 chờ khoá quá trần thì 503, không giữ kết nối mãi", async () => {
+  const loi: string[] = [];
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  const khac = await taoKhoa({ dailyCallQuota: 10 });
+  const giu = new pg.Client({ connectionString: url });
+  await giu.connect();
+  try {
+    await giu.query("BEGIN");
+    await giu.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 15))", [k.clientId]);
+    const t0 = Date.now();
+    const kq = await Promise.all(Array.from({ length: 5 }, () => goi(app, "/v1/markets", k.khoa)));
+    const giay = (Date.now() - t0) / 1000;
+    if (kq.some((x) => x.status !== 503 || x.than?.error?.code !== q.USAGE_UNAVAILABLE)) loi.push(`PB15 chờ khoá sai: ${kq.map((x) => x.status).join(",")}`);
+    if (kq.some((x) => /lock|timeout|canceling/i.test(x.vanBan))) loi.push("PB15 chờ khoá sai: thân lộ chữ lỗi pg");
+    if (giay > q.CHO_KHOA_MS / 1000 + 3) loi.push(`PB15 chờ khoá sai: ${giay.toFixed(1)} s`);
+    const y = await goi(app, "/v1/markets", khac.khoa);
+    if (y.status !== 200) loi.push(`PB15 chờ khoá sai: khách khác ${y.status}`);
+  } finally {
+    await giu.query("ROLLBACK").catch(() => undefined);
+    await giu.end();
+  }
+  const z = await goi(app, "/v1/markets", k.khoa);
+  if (z.status !== 200) loi.push(`PB15 chờ khoá sai: nhả khoá rồi vẫn ${z.status}`);
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
+test("PB15-N2 trình duyệt đọc được header hạn mức", async () => {
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  const r = await app.request("/v1/markets", { headers: { authorization: `Bearer ${k.khoa}`, origin: "https://khach.test" } });
+  const mo = (r.headers.get("access-control-expose-headers") ?? "").toLowerCase();
+  for (const h of ["x-ratelimit-limit", "x-ratelimit-remaining", "retry-after"]) assert.ok(mo.includes(h), `PB15 CORS thiếu ${h}: «${mo}»`);
+});
+
+test("PB15-N3 lời gọi 404, 410 được đếm đúng bảng của thiết kế", async () => {
+  const loi: string[] = [];
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  for (const [duong, ma, mong] of [["/v1/khong-co-duong-nay", 404, 1], ["/v1/deals/x", 410, 2]] as const) {
+    const x = await goi(app, duong, k.khoa);
+    const n = await calls(k.keyId);
+    if (x.status !== ma || n !== mong) loi.push(`PB15 đếm kết cục sai: ${duong} ${x.status} calls=${n} ≠ ${mong}`);
+  }
+  // Khoá không có thoả thuận hiệu lực: 410 và không đếm.
+  const k2 = await taoKhoa({ dailyCallQuota: 10 });
+  await queryGoc("UPDATE api_agreements SET valid_to = clock_timestamp() WHERE client_id = $1 AND valid_to IS NULL", [k2.clientId]);
+  const y = await goi(app, "/v1/deals/x", k2.khoa);
+  if (y.status !== 410 || (await calls(k2.keyId)) !== 0) loi.push(`PB15 đếm kết cục sai: khoá không thoả thuận ${y.status} calls=${await calls(k2.keyId)}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
