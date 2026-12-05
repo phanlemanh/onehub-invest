@@ -8,6 +8,7 @@ import { join } from "node:path"
 import pg from "pg"
 
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
+import { hangToaKhiCoBang } from "../../pipeline/lib/than-600.mjs"
 
 export const ROOT = join(import.meta.dirname, "..", "..")
 export const MIGRATION_051 = join(ROOT, "db/migrations/051_data_flow_snapshot.sql")
@@ -99,6 +100,9 @@ export async function makeFlowSchema(
   // ON26: «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 (view offer_unit của 131/138) — bảng rỗng bảy cột như view.
   await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_unit (offer_id text PRIMARY KEY, status text, muc text, building_key text,
     stack_key text, floor text, unit_key text)`)
+  // CG11: «Có hạng cấp toà» đọc bảng hạng cấp toà/phân khu (147) — bảng rỗng ba cột đủ cho câu đếm. Ca muốn tin có hạng cấp toà thì
+  // chèn dòng ở đây kèm dòng offer_building status = 'gan'.
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_price_rank_toa (offer_id text PRIMARY KEY, cap text, hang_pct numeric)`)
   if (tables.includes("stg_zalo_posts"))
     for (const [id, snap, agent, group, posted, media, files] of POSTS)
       await admin.query(
@@ -148,6 +152,7 @@ export async function makeFlowSchema(
 export async function refreshFlow(schema: string, { now = NOW, sql = flowSql() }: { now?: number; sql?: string } = {}) {
   await inSchema(schema, async (c) => {
     await c.query(`SELECT set_config('oneinvest.flow_now', $1, false)`, [new Date(now).toISOString()])
-    await c.query(sql)
+    // CG11: 600 để dòng «Có hạng cấp toà» rỗng; bộ chạy làm tươi thay bằng dòng đọc bảng khi lược đồ có 147 — làm như bộ chạy.
+    await c.query(await hangToaKhiCoBang(c, sql))
   })
 }

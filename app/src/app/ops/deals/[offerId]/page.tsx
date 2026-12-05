@@ -17,6 +17,9 @@ import { chuGiam } from "@/lib/deals-chi-tiet";
 import { fmtCompact } from "@/lib/format";
 import { canAccessOps, xemNoiDungTin } from "@/lib/ops-access";
 import { loadPendingUnitMatches } from "@/lib/ops/review-cho-ghep";
+// CG11: khối hạng cấp toà / phân khu (bảng 147, chỉ máy thu; vắng thì không hiện).
+import { KhoiHangToa } from "@/app/ops/deals/hang-toa";
+import { getHangToa } from "@/lib/deals-toa";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Một căn" };
@@ -40,6 +43,7 @@ async function DealContent({ offerId, xemNoiDung }: { offerId: string; xemNoiDun
   // `?can=` của căn ngoài danh sách đã tải chuyển ngược về đây, nên crumb chỉ mở sheet khi căn có trong danh sách.
   const choGhep = await loadPendingUnitMatches([d.offerId]);
   const veDanhSach = await duongVeDanhSach(d.offerId, d.roiDanhSach);
+  const hangToa = await getHangToa(d.offerId);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -49,6 +53,7 @@ async function DealContent({ offerId, xemNoiDung }: { offerId: string; xemNoiDun
         description="Đủ để quyết có gọi người bán không. Chỉ đọc."
         actions={d.suspect ? <Badge variant="warning-light">Cần xác minh</Badge> : undefined}
       />
+      <KhoiHangToa h={hangToa} d={d} />
       <DealBody d={d} xemNoiDung={xemNoiDung} mayThu={mayThu} beMat="trang" choGhep={choGhep[d.offerId]} suyRa={suyRa} />
     </div>
   );
