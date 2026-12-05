@@ -9521,17 +9521,46 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 6,
+      "tieu_chi": 8,
       "dung_tren": [],
-      "cau_giao": "CI chạy trọn bộ test data-api trên mỗi PR thành job riêng song song, có DB dựng từ migration, không lọc theo đường dẫn",
-      "bat_khi": "Mỗi PR: 0 → 49 ca data-api chạy trong CI (11 tệp), job đỏ khi một ca đỏ; thời gian tường của ci-test trên runner không dài hơn job dài nhất trước hàng",
+      "cau_giao": "CI chạy trọn bộ test data-api trên mỗi PR trong job data-api sẵn có (chạy song song), có DB dựng từ migration, không lọc theo đường dẫn",
+      "bat_khi": "Mỗi PR: 0 → 58/65 ca data-api chạy trong CI (bảy ca cần dữ liệu thật bỏ qua đúng tên, gỡ ở HT62), job đỏ khi một ca đỏ; job data-api 0,3′ → khoảng 2,4′, không quá 11,5′ (p50 job pipeline)",
       "vi_sao": "Job data-api của ci-test hiện chỉ typecheck; bộ test (6,1–9,5′ trên DB thử, đo 29/11–01/12) chỉ chạy ở lượt chấm, nên lỗi lọt tới đó (ví dụ ca đỏ theo giờ chạy nằm trên main tới lượt chấm PB4).",
       "vung": [
         ".github/workflows/ci-test.yml",
         "data-api/package.json",
-        "scripts/ci-test-local.mjs"
+        "scripts/check-ci-test.mjs",
+        "scripts/ci-test-local.mjs",
+        "scripts/ci-bo-qua.json",
+        "scripts/ci-bo-qua-data-api.test.mjs"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Giám sát phán 05/12: lối A thành job riêng (service PostGIS, scripts/ci-db-init.mjs, DB tên oneinvest_suite_*, timeout 25′), không lọc paths (migration, sql dùng chung làm lọc dễ sót). Đo thời gian tường trước/sau trên runner ở PR đầu; job riêng vượt job dài nhất hiện nay thì báo giám sát."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Giám sát phán 05/12: mở rộng job data-api sẵn có (service PostGIS, scripts/ci-db-init.mjs, DB oneinvest_suite_dapi, timeout 25′), giữ luật năm job và ma trận AU11; chiều đỏ bước test bằng ci-test-local --cay-test; không lọc paths. Đường nền 05/12: 65 ca, 7 đỏ sẵn trên main vì DB của CI không có dữ liệu → lối A, bảy ca bỏ qua đúng tên trỏ HT62."
+    },
+    {
+      "ma": "HT62",
+      "slug": "bay-ca-data-api-tu-cay-du-lieu",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT62"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "HT61"
+      ],
+      "cau_giao": "Bảy ca test data-api đang cần dữ liệu thật của máy thu tự cấy đủ dữ liệu, chạy xanh trên DB của CI dựng trống từ migration và rời danh sách bỏ qua",
+      "bat_khi": "Mỗi PR: 58 → 65/65 ca data-api chạy trong CI; khoá data-api của scripts/ci-bo-qua.json còn 0 mục; bảy ca vẫn xanh trên DB thử chép máy thu",
+      "vi_sao": "Đường nền HT61 (05/12): PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2 đỏ trên DB dựng từ migration («không có tin để cấy», «không có toà nào có căn», «tập rỗng») vì dựa vào dữ liệu có sẵn trong DB chép máy thu; HT61 bỏ qua chúng trên CI.",
+      "vung": [
+        "data-api/test/anh-kho-rieng.test.ts",
+        "data-api/test/dong-ba-route.test.ts",
+        "data-api/test/listings-tham-so.test.ts",
+        "scripts/ci-bo-qua.json",
+        "scripts/ci-bo-qua-data-api.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc (giám sát phán 05/12). Không dùng dữ liệu mẫu viết tay cho DB của CI (lối C bị loại); mỗi ca tự cấy dòng nó cần như các ca data-api khác."
     }
   ],
   "chan_troi": [
