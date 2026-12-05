@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: bi-danh-toa-con-thieu
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d5fc83b327349e80b6de411138d08d2b1e01065d
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: bi-danh-toa-con-thieu
@@ -186,7 +186,7 @@ Bộ chạy là `cham-tuan-tu`. Nó chạy tuần tự, đo tải 1 phút và đ
   required_evidence:
     - Mạnh chấm năm tin mới của mẫu vòng 3 trên thẻ local có đoạn chữ bài: `offer_66104a346d75195d` (A1), `offer_83cedc130f8a42e9` (A2), `offer_fb6bde6dabedc939` (SA2), `offer_1cafd18481cbc76a` (M2), `offer_b9eead2fed2d612e` (H2). 25 tin còn lại giữ kết quả 30/11 vì toà gắn không đổi; ngưỡng ≥ 27/30 vẫn đạt nếu sai không quá 3 trong 5 tin mới.
     - Chữ ký của Mạnh ở Cổng Bằng chứng nâng verdict từ PENDING-JUDGMENT lên PASS.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-05 — Đạt
 
 ### Lệnh suite (hồi quy)
 

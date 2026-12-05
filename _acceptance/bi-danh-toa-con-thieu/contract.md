@@ -5,7 +5,7 @@ slug: bi-danh-toa-con-thieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-30
 design_doc: docs/superpowers/specs/2026-11-30-bi-danh-toa-con-thieu-design.md
@@ -98,3 +98,6 @@ Bảng phủ ca đếm trên DB máy thu ở design doc §2. Trục và ca:
   «M1/M2» hay «toà H2/M2» có thể bị hiểu là chỉ nói một toà. Số tin dính chưa đếm.
 - Bài chỉ nêu tên dự án con, không nêu toà, ra lý do `du-an-con` và không gắn mức vùng: DB chỉ nhận nút phân khu ở mức vùng.
 - Thẻ chấm 30 tin của AC-4 và băm nằm ở máy thu; người chấm máy không thấy, cần chữ Mạnh ở cổng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Tin viết hai tên toà liền nhau («M1 M2») hay số tầng đứng trước tên toà («tầng 12 M2») có thể mất tên toà thứ hai vì luật chặn đơn vị hiểu nhầm là m²; tin khi đó gắn thiếu toà, không gắn sai toà.
+  - Ngoài-2: Bộ test chưa có hai mẫu chữ đó, nên thước chưa đỏ khi luật nuốt tên toà.
