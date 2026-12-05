@@ -12,6 +12,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { OfferCard } from "../src/components/listing/offer-card"
 import { OffersRegion } from "../src/components/listing/offers-region"
 import { pool } from "../src/lib/db"
+import { lamTuoiNeuCo } from "./helpers/lam-tuoi-gan-tin"
 import { parseOfferFilters, type PublicOffer } from "../src/lib/offers-filters"
 import { getOfferWards, getPublicOffers } from "../src/lib/offers-public"
 
@@ -63,6 +64,7 @@ async function gieo(c: pg.Client, ward: string): Promise<Ca> {
   await pb(`S03:${post}`, "inferred", "e1_rule")
   await pb(`S06:${TAG}_p6`, "fact", "source_field")
   await c.query("SELECT resolve_offer_fields($1)", [[s03, s06]])
+  await lamTuoiNeuCo(c) // NG1: bảng gắn tính sẵn — làm tươi trước khi app đọc
   return { s03, s06, post, ward }
 }
 

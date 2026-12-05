@@ -12,6 +12,7 @@ import { findSourceNames } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import * as SC from "./sync-cloud.mjs";
 import { BANG_TUY_CHON, CHILD_OF_LIVE, FILL, RENAME, leakGate, localTypes, syncOnce } from "./sync-cloud.mjs";
+import { apGanTin } from "./lib/gan-tin-tinh-san.mjs";
 
 const DB = process.env.DATABASE_URL;
 const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua db/db-thu.sh oneinvest_suite_vt1s --chay" };
@@ -27,7 +28,7 @@ before(async () => {
   await c.connect();
   const { rows: [{ db }] } = await c.query("SELECT current_database() AS db");
   if (db === "oneinvest") throw new Error("DATABASE_URL trỏ DB oneinvest dùng chung — chạy qua db/db-thu.sh (DB của lượt)");
-  await c.query(MIG);
+  await apGanTin(c, { mig148Sql: MIG }); // NG1: đổi đích sang v_offer_registry_link khi đã là bảng
 });
 after(async () => { await c?.end(); });
 

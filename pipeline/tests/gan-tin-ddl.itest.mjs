@@ -8,6 +8,8 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
+import { apGanTin } from "../lib/gan-tin-tinh-san.mjs";
+
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("gan-tin-ddl.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const MIG = readFileSync(new URL("../../db/migrations/148_gan_tin_len_cloud.sql", import.meta.url), "utf8");
@@ -30,7 +32,7 @@ let c;
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  await c.query(MIG);
+  await apGanTin(c, { mig148Sql: MIG }); // NG1: đổi đích sang v_offer_registry_link khi đã là bảng
 });
 after(async () => { await c?.end(); });
 

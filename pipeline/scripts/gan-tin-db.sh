@@ -54,8 +54,17 @@ esac
 export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$TEN"
 trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/dev/null 2>&1 || echo "gan-tin-db: chưa xoá được $TEN"' EXIT
 chep "$TEN"
-"${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/148_gan_tin_len_cloud.sql" >/dev/null
-echo "gan-tin-db: áp 148 lên $TEN xong"
+# NG1: nguồn đã có bảng tính sẵn (relkind 'r') thì không áp lại 148 (lỗi «is not a view»); áp migration bảng tính sẵn (chạy lại an
+# toàn) rồi làm tươi để đối chiếu đọc bảng mới.
+kind=$("${DX[@]}" psql -U oneinvest -h localhost -At -d "$TEN" -c "SELECT relkind FROM pg_class WHERE oid = to_regclass('public.offer_registry_link')")
+if [ "$kind" != r ]; then
+  "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/148_gan_tin_len_cloud.sql" >/dev/null
+  echo "gan-tin-db: áp 148 lên $TEN xong"
+fi
+MIG_NG1=$(ls "$ROOT"/db/migrations/[0-9]*_gan_tin_bang_tinh_san.sql)
+"${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$MIG_NG1" >/dev/null
+"${DX[@]}" psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$TEN" -c "SELECT * FROM lam_tuoi_offer_registry_link()" >/dev/null
+echo "gan-tin-db: áp $(basename "$MIG_NG1") và làm tươi offer_registry_link trên $TEN xong"
 (cd "$ROOT/pipeline" && node scripts/do-gan-tin-cloud.mjs "${CO[@]}")
 if [ "$che_do" = dem ]; then
   # Chiều đỏ trong cùng lệnh (E1): view đột biến thả status='gan' ở phần toà phải ra lệch nêu «xung_dot lọt: offer_building».

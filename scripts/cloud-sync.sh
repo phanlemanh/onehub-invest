@@ -10,8 +10,11 @@ export PATH="$NODE_BIN:$PATH"
 # mã thoát là mã hỏng ĐẦU TIÊN, mỗi bước hỏng in `JOB FAIL [cloud-sync] bước <nhãn> mã <n>` (AU13).
 # Bước đầu: máy hạ chế độ thu Bùng quá hạn → Duy trì kèm ops_audit (C7 che-do-thu-tren-ops). Chỉ ghi DB local:
 # source_groups là tầng A, KHÔNG lên cloud — đứng đầu chỉ để lượt 15′ nào cũng hạ trước khi làm việc khác.
-. "$ROOT/scripts/lib/job-step.sh"
+. "${JOB_STEP_SH:-$ROOT/scripts/lib/job-step.sh}"   # JOB_STEP_SH: chỉ test thay job_run giả (lam-tuoi-gan-tin.test.mjs)
 job_run cloud-sync ha-bung-het-han node "$ROOT/pipeline/ha-bung-het-han.mjs"
+# NG1 `noi-gan-doc-theo-mot-tin`: làm tươi bảng tính sẵn offer_registry_link (chỉ máy thu) TRƯỚC sync-cloud để lượt đẩy chở bản
+# mới. DB chưa áp migration → in «bỏ qua», thoát 0. Hỏng thì sync-cloud vẫn chạy, chở bản làm tươi lần trước.
+job_run cloud-sync lam-tuoi-gan-tin node "$ROOT/pipeline/lam-tuoi-gan-tin.mjs"
 job_run cloud-sync sync-cloud node "$ROOT/pipeline/sync-cloud.mjs"
 # DF1 `dong-chay-len-cloud`: làm tươi bảng số «Dòng chảy dữ liệu» (data_flow_snapshot, chỉ ở máy thu) TRƯỚC khi
 # push-ops-facts chở nó lên thành khối `dataFlow`. Hỏng thì khối mang computed_at cũ → trang cloud báo số cũ (ADR-0014).

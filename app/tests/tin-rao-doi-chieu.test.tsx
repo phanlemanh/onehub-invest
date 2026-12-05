@@ -10,6 +10,7 @@ import pg from "pg"
 import { OFFER_RECENT_DAYS, OFFER_SALE_MIN_VND, OFFER_SORTS, type OfferSort, type PublicOffer } from "../src/lib/offers-filters"
 import { getOfferPhone, getPublicOffers } from "../src/lib/offers-public"
 import { pool } from "../src/lib/db"
+import { lamTuoiNeuCo } from "./helpers/lam-tuoi-gan-tin"
 import { guardValues, tokensFromEntries } from "../../pipeline/lib/tier-a-guard.mjs"
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs"
 import { maskedSourceExpr } from "../../pipeline/sync-cloud.mjs"
@@ -302,6 +303,7 @@ async function gieoTinThu(c: pg.Client, duoi: string, nguoiBan: string) {
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, observed_at)
                  VALUES ($1, 'property_type', 'apartment', 'fact', 'source_field', 'test-tdc', NULL, now())`, [`S03:${post}`])
   await c.query("SELECT resolve_offer_fields($1)", [[id]])
+  await lamTuoiNeuCo(c) // NG1: bảng gắn tính sẵn — làm tươi trước khi app đọc
   return id
 }
 

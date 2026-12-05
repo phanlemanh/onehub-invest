@@ -14,6 +14,7 @@ import { dongNhan } from "../../agent/src/enrich/doc-gop-s03/chay.ts";
 import { pool as poolApp } from "../../app/src/lib/db.ts";
 import { dealsSql } from "../../app/src/lib/deals.ts";
 import { buocNguyenVan, docDauVao, tinhNguyenVan } from "../lib/nguyen-van-theo-tin-ghi.mjs";
+import { apGanTin, lamTuoiNeuCo } from "../lib/gan-tin-tinh-san.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("nguyen-van-theo-tin.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
@@ -25,7 +26,7 @@ const MIG = (f) => readFileSync(new URL(`../../db/migrations/${f}`, import.meta.
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  if (!(await c.query(`SELECT to_regclass('offer_registry_link') IS NOT NULL AS co`)).rows[0].co) await c.query(MIG("148_gan_tin_len_cloud.sql"));
+  await apGanTin(c); // NG1: 148 + bảng tính sẵn offer_registry_link (chạy lại an toàn)
   await c.query(MIG("159_nguyen_van_theo_tin.sql"));
 });
 after(async () => { await c?.end(); await poolApp.end().catch(() => {}); });
@@ -162,9 +163,11 @@ test("PL37-AC-3 tin gắn mức toà, mức vùng giữ NULL; xung đột và ch
   };
   await ca(async () => {
     for (const t of [toa, vung, xd, chua]) await cayDat(t);
+    await lamTuoiNeuCo(c); // NG1: bảng gắn tính sẵn — làm tươi để băm đọc đúng nơi gắn của tin vừa cấy
     const truoc = {}; for (const [k, [s, p]] of Object.entries(BANG)) truoc[k] = await bam(s, p);
     // Bước điền thật, trong giao dịch của ca (không tự COMMIT) — để SAVEPOINT và ROLLBACK của ca còn hiệu lực.
     await buocNguyenVan(c, { tuGiaoDich: false });
+    await lamTuoiNeuCo(c);
     for (const [k, [s, p]] of Object.entries(BANG)) assert.equal(await bam(s, p), truoc[k], `bảng ${k} đổi sau bước điền`);
     const { rows } = await c.query(`SELECT offer_id, building_name_post, subdivision_name_post FROM sale_offers WHERE offer_id = ANY ($1)`,
       [[toa.offer_id, vung.offer_id, xd.offer_id, chua.offer_id]]);

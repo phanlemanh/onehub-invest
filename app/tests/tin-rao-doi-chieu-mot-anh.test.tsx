@@ -8,6 +8,7 @@ import pg from "pg"
 
 import { getPublicOffers } from "../src/lib/offers-public"
 import { pool } from "../src/lib/db"
+import { lamTuoiNeuCo } from "./helpers/lam-tuoi-gan-tin"
 import { boQuaTrongSuiteChung } from "./helpers/suite-chung"
 import { CAU_DEM, cungAnhChup, doiChieuDem, filters, lyDoDbThu, type DemDoc, type PoolQuery } from "./helpers/doi-chieu-dem"
 
@@ -42,6 +43,7 @@ async function ghiChenMotTin(duoi: string) {
     await w.query(`INSERT INTO ops_audit (actor, action, detail) SELECT 'test:app', 'phat-bieu:cat-chuyen', '{}'::jsonb
                    WHERE NOT EXISTS (SELECT 1 FROM ops_audit WHERE action = 'phat-bieu:cat-chuyen')`)
     await w.query("SELECT resolve_offer_fields($1)", [[id]])
+    await lamTuoiNeuCo(w) // NG1: bảng gắn tính sẵn — làm tươi trước khi app đọc
     await w.query("COMMIT")
     return id
   } finally {

@@ -216,4 +216,9 @@ for lan in 1 2 3; do
   [ "$lan" -lt 3 ] || { echo "db-thu: chép oneinvest sang $TEN lỗi ba lần"; exit 1; }
   sleep 20
 done
+# NG1 noi-gan-doc-theo-mot-tin: bảng tính sẵn offer_registry_link của bản chép mang tuổi của nguồn — làm tươi khi hàm có, để mọi
+# bản chép (kể cả mẫu oneinvest_suite_mau dựng qua lối này) có bảng bằng view lúc chép. Hàm vắng (chưa áp migration) → bỏ qua.
+"${DX[@]}" psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$TEN" -c "DO \$\$ BEGIN
+  IF to_regprocedure('public.lam_tuoi_offer_registry_link()') IS NOT NULL THEN PERFORM lam_tuoi_offer_registry_link(); END IF; END \$\$" >/dev/null \
+  || { echo "db-thu: làm tươi offer_registry_link trên $TEN lỗi"; exit 1; }
 echo "db-thu: $TEN dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/$TEN"

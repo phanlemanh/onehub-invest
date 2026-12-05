@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
+import { apGanTin, lamTuoiNeuCo } from "../lib/gan-tin-tinh-san.mjs";
 import { RULE } from "../lib/ghep-tin-truc-can.mjs";
 import { coTinAnh, demThang, demTheoMuc, soLech, viewDotBien } from "../scripts/do-gan-tin-cloud.mjs";
 
@@ -26,7 +27,8 @@ const dong = async (sql, p = []) => (await c.query(sql, p)).rows;
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  await c.query(readFileSync(MIG, "utf8"));
+  // NG1: offer_registry_link có thể đã là bảng tính sẵn — helper đổi đích 148 (hay bản đột biến) sang v_offer_registry_link.
+  await apGanTin(c, { mig148Sql: readFileSync(MIG, "utf8") });
   // Vật nền lấy từ chính DB lượt: toà có trục có một căn duy nhất ở một tầng (như 131), toà thứ hai, dự án, phân khu, tin S03 và S06.
   const [toa] = await dong(`SELECT b.building_key, b.upi, s.stack_key, u.unit_key, u.floor, u.sub_id
       FROM buildings b JOIN stacks s USING (building_key) JOIN units u ON u.stack_key = s.stack_key
@@ -57,7 +59,7 @@ const ghi = (bai, field, value, rule_id) => c.query(
 const tinCo = (...bai) => c.query(`UPDATE sale_offer_records SET post_ids = $2 WHERE offer_id = $1`, [nen.tin, bai]);
 const duAn = (bai, node = nen.duAn) => ghi(bai, "project_node_id", node, "vt1-du-an");
 const toa = (bai, upi = nen.toa.upi) => ghi(bai, "universal_property_id", upi, "ghep-toa-cot");
-const link = async (offer = nen.tin) => (await dong(`SELECT * FROM offer_registry_link WHERE offer_id = $1`, [offer]));
+const link = async (offer = nen.tin) => (await lamTuoiNeuCo(c), await dong(`SELECT * FROM offer_registry_link WHERE offer_id = $1`, [offer]));
 const mot = async (o, ten) => { const r = await link(o); assert.equal(r.length, 1, `ô «${ten}»: phải đúng một dòng, có ${r.length}`); return r[0]; };
 const NULL_CUA = (r, cot, ten) => { for (const k of cot) assert.equal(r[k], null, `ô «${ten}»: cột ${k} của mức chưa tới phải NULL`); };
 

@@ -16,6 +16,7 @@ import { readSchedulerStatus } from "../src/lib/collections-queries"
 import { pool } from "../src/lib/db"
 import { parseOfferFilters } from "../src/lib/offers-filters"
 import { getPublicOffers } from "../src/lib/offers-public"
+import { lamTuoiNeuCo } from "./helpers/lam-tuoi-gan-tin"
 
 const DB_URL = process.env.DATABASE_URL ?? ""
 const skip = /\/oneinvest_[a-z0-9_]+$/.test(DB_URL) ? false : "cần DATABASE_URL trỏ DB thử"
@@ -55,6 +56,7 @@ async function gieoTin(c: pg.Client, duoi: string, nguoiBan: string) {
   await c.query(`INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, observed_at)
                  VALUES ($1, 'property_type', 'apartment', 'fact', 'source_field', 'test-cten', NULL, now())`, [`S03:${post}`])
   await c.query("SELECT resolve_offer_fields($1)", [[id]])
+  await lamTuoiNeuCo(c) // NG1: bảng gắn tính sẵn — làm tươi trước khi app đọc
   return id
 }
 
