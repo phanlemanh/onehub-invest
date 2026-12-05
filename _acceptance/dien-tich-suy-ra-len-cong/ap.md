@@ -72,9 +72,12 @@ Số thật trên bản chép DB máy thu của riêng lượt (E3, `gc3_app` tr
 
 ## Cách lùi
 
-- Cloud: (chỉ lùi quyền) `REVOKE ALL ON offer_area_band FROM sync_swap;` · (lùi trọn) `DROP TABLE IF EXISTS offer_area_band;` (không
-  bảng nào tham chiếu). App tự về điều kiện cũ trong tối đa 5 phút (dò bảng vắng → `VISIBLE` đúng chuỗi cũ); `BANG_TUY_CHON` cho lượt
-  sync bỏ qua bảng vắng có cảnh báo.
+- Cloud: (chỉ lùi quyền) `REVOKE ALL ON offer_area_band FROM sync_swap;` · (lùi trọn) hai nấc, KHÔNG `DROP` ngay: app nhớ kết quả
+  dò «có bảng» 5 phút ở từng phiên bản đang chạy, nên `DROP` trước thì trang tin lỗi `42P01` tới 5 phút (soát S4 r1).
+  1. Máy thu bỏ view trước (dòng dưới) để lượt sync thôi đẩy bảng (`BANG_TUY_CHON` bỏ qua bảng vắng, có cảnh báo).
+  2. Cloud `DELETE FROM offer_area_band;` — tin dải rời cổng ngay ở lượt đọc kế, không lỗi (điều kiện vẫn chạy, chỉ không còn dòng).
+  3. `DROP TABLE IF EXISTS offer_area_band;` (không bảng nào tham chiếu) chỉ sau khi bản revert mã đã triển khai, hoặc khi chấp nhận
+     tới 5 phút lỗi. Sau `DROP`, app về đúng chuỗi `VISIBLE` cũ.
 - Máy thu: `docker exec -i … psql … < _acceptance/dien-tich-suy-ra-len-cong/lui/lui-158.sql` (bỏ view).
 - Lùi mã: revert PR — `FILL` mất `offer_area_band`, app về điều kiện cũ; bảng cloud còn thì xoá theo dòng trên.
 
