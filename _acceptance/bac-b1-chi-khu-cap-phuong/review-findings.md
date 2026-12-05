@@ -1,121 +1,113 @@
+# Review findings — bac-b1-chi-khu-cap-phuong (DA14b, T3) — vòng 4 · sha d806ec5d0a1fd035cd8489031fdb83be98b77667
+
+Phần đổi của vòng 4 so với vòng 3 (5ccb93784): CORE_SQL của DO1 đọc độ biến động của `offer_core_complete` trong DB (STABLE → luật phường, IMMUTABLE → luật cũ); ca itest `DA14B-AC-8 CORE_SQL của DO1 theo luật đang có trong DB` với đột biến `core-luat-moi-co-dinh`; `probes/may-thu.mjs` từ chối vai `may-phat-trien`, đòi DB `oneinvest`, in máy/vai/DB, đếm đối tượng phụ thuộc hai hàm bậc trên DB máy thu; README hồ sơ áp thêm hai khoảng «từ lúc gộp tới lúc áp» và «lùi trọn». E6 chạy trên máy thu ở d806ec5d0 (commit bằng chứng c93e427bf).
+
+Thuộc DA14 `chi-so-muc-gan`, ngoài hồ sơ này, không soát ở đây: như danh sách vòng 3 (đoạn CO_PHUONG, COMPLETE của `pipeline/sql/600_data_flow.sql`, ward/market của `app/src/lib/data-flow-queries.ts`, các tệp `muc-gan*`, `ops-dong-chay*`, `CONTEXT.md`).
+
+Đã đóng so với vòng 3:
+- P1 AC-8 «từ lúc gộp tới lúc áp, dòng tụt bậc ngày áp mang lý do «khac»»: đã sửa ở `pipeline/do-hang-ngay.mjs:31-37`; ca `DA14B-AC-8` đỏ khi bỏ bản sửa (đột biến luật mới cố định) và xanh khi có.
+- P2 AC-8 «tệp lùi chỉ trả phía DB»: đã sửa cho DO1 bằng cùng cơ chế (sau lùi hàm về IMMUTABLE, DO1 về luật cũ). Phần còn lại ở mục P2 thứ hai dưới đây.
+- P2 AC-6, AC-8 «so-chay-thu.md là bản probe cũ»: đã thay bằng bản E6 chạy trên máy thu 04/12 17:16Z (c93e427bf), KẾT: KHỚP.
+- P2 AC-6 «may-thu.mjs không tự xác nhận máy»: đã sửa phần vai và tên DB (`probes/may-thu.mjs:21-25`, `:40-41`, `:101`). Phần còn hở ở mục P3 dưới đây.
+- P2 AC-1, AC-5 «phép đếm phụ thuộc chỉ chạy trên DB dựng từ migration»: đã sửa (`probes/may-thu.mjs:43-51`, đòi 0 ở `:100`); E6 máy thu in 0 cho cả năm loại.
+- P2 AC-7 «E7 lấy phường bằng câu riêng»: cố ý để nguyên (`contract.md:77-80`), đưa ra thẻ làm mục Ngoài-6 để người chọn.
+
 ## Trong hợp đồng
 
-- **E6 không đo câu đơn vị DO1 thật, nên trần thời gian của AC-6 chưa được kiểm cho phần CORE_SQL đã đổi**
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:32`
-  severity: medium
-  AC: AC-6
-  source: conventions
-  detail: AC-6 đòi đo «câu đơn vị DO1», tức câu trong `donViHienTai` của pipeline/do-hang-ngay.mjs. Câu thật gom từng tin của mỗi đơn vị qua `sale_offers o WHERE o.offer_id = ANY (d.offer_ids)` và chạy CORE_SQL, nay có thêm EXISTS trên areas cho mỗi tin. Thăm dò lại tự viết `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS(...)) x`. Câu này không đọc sale_offers theo offer_ids, không có CORE_SQL, và không dùng cột x nên Postgres có thể bỏ qua EXISTS. Nó giống hệt nhau ở cả hai bản cũ và mới, nên chi phí của EXISTS mới trong CORE_SQL không bao giờ vào phép so. số-chay-thu.md cho thấy điều này: «câu đơn vị DO1» 2237 → 3348 ms, gần trùng data_level_units 2236 → 3333 ms. Nếu câu DO1 thật chậm quá 60% hay 1,5 giây thì E6 vẫn in KHỚP. Hướng sửa: gọi `donViHienTai` thật, với `core-luat-cu` cho bản 056.
+- **README hồ sơ áp nêu trước «khoảng 56 dòng» DO1 ngày áp, số đo máy thu 04/12 là 71 dòng (66 B1, 5 B2)**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md:36-38` (và `kiem-sau.sql:7`, `:13`)
+  severity: P2
+  AC: AC-8
+  source: measurement
+  detail: Hỏi-1 lối A (Mạnh xác nhận 05/12) đòi hồ sơ áp nêu trước số dòng chuyển bậc ngày áp để người đọc DO1 không hiểu nhầm là dữ liệu xấu đi. README vẫn mang số đo 01/12 (56 = 51 B1 + 5 B2); `so-chay-thu.md:27` đo 04/12 ra 71 (B1 149663 → 149597, B2 19578 → 19573), tăng theo số tin S03 có khu cấp thị trường (53 tin ngày 02/12, 71 tin ngày 04/12). `kiem-sau.sql:7` còn mốc «S03 3.768 → 3.712, S06 153.004» trong khi số mới là 3646 → 3575 và 165590; `:13` còn «khoảng 56 dòng». Hướng sửa: ghi số 04/12 và một câu nói số này tăng theo tin S03 chỉ tới tỉnh, nên ngày áp có thể cao hơn 71.
 
-- **E6 đo «câu đơn vị DO1» nhưng câu thử không chạy phần SQL mới của DO1**
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:30`
-  severity: medium
-  AC: AC-6
+- **README nói «lùi trọn không cần revert mã» và «không cần áp ngay sau khi kéo main», nhưng chỉ DO1 tự theo DB; đoạn COMPLETE của 600 và phường trên phiếu tin của app vẫn cứng luật phường**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/README.md:25-27`, `:33-34`
+  severity: P2
+  AC: AC-8
   source: bugs
-  detail: Câu DO1 trong probe là `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (...)) x`. Không chỗ nào dùng kết quả x, nên PostgreSQL bỏ luôn phần EXISTS. Số đo khớp với điều này: data_level_units 2236/3333 ms, câu DO1 2237/3348 ms, gần như trùng. Câu thật trong donViHienTai chạy CORE_SQL (EXISTS areas cho từng tin, cộng bool_and, jsonb_agg), và probe không đụng tới. Hai nhánh «cũ» và «mới» còn dùng cùng một chuỗi SQL, nên thay đổi của CORE_SQL không hề được so. AC-6 hứa câu này không chậm quá 60% và 1,5 giây, nhưng dòng «câu đơn vị DO1 | 49,7%» trong so-chay-thu.md không chứng minh được điều đó: DO1 thật chậm bao nhiêu thì probe vẫn xanh.
+  detail: Mã cứng ở `pipeline/sql/600_data_flow.sql:139-141` (COMPLETE dùng `region_type = 'submarket'`) và `app/src/lib/data-flow-queries.ts:247` (ward chỉ khi cấp phường), cả hai đi cùng nhánh này (DA14). Trong khoảng gộp → áp và sau khi lùi, bậc theo thân 056 còn ô «đủ lõi» trên trang dòng chảy Ops theo luật phường, nên khoảng 71 tin chỉ tới tỉnh lệch giữa hai ô. Đây là chỗ «ba bên lệch» vòng 3 đã nêu, nay chỉ đúng cho DO1. Hướng sửa: sửa câu README cho đúng phạm vi (DO1 tự theo DB; 600 COMPLETE và phiếu tin vẫn luật phường, nên ô Ops lệch bậc khoảng 71 tin trong hai khoảng đó), hoặc khuyên áp ngay sau khi kéo main.
 
-- **Hình dạng 1 (đo vật thay thế, không đo đầu ra): E6 ghi «câu đơn vị DO1» nhưng đo một câu viết tay**
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:30`
-  severity: medium
+- **Chặn vai máy của E6 là danh sách cấm, lỏng hơn script mà chú thích nói đang làm theo**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:21-25`
+  severity: P3
   AC: AC-6
   source: measurement
-  detail: E6 hứa đo thời gian câu đơn vị DO1. Hằng DO1 không lấy từ donViHienTai hay CORE_SQL của pipeline/do-hang-ngay.mjs. Nó là `SELECT count(*) FROM data_level_units() d, LATERAL (SELECT EXISTS (...)) x`. Câu này không có jsonb_build_object, không nối offer_ids với sale_offers, không có unnest field_provenance. Cột của x không được dùng, nên Postgres có thể bỏ luôn phép EXISTS. Vòng cũ/mới chỉ đổi thân hàm SQL, còn câu DO1 giữ nguyên, nên thay đổi CORE_SQL của nhánh không được đo. CORE_SQL thật chậm đi bao nhiêu thì dòng này vẫn đạt trần 60% và 1500 ms.
+  detail: `scripts/chep-db-sang-m5-nhan.sh:47-69` từ chối khi thiếu tệp vai hay vai lạ và cắt khoảng trắng cuối dòng; probe cho chạy khi thiếu tệp vai, vai lạ, hay dòng vai có khoảng trắng/chú thích cuối dòng. Trên M5 có DB `oneinvest` riêng thì vẫn đo được. Hướng sửa: chỉ cho chạy khi vai đúng `may-thu` sau khi cắt khoảng trắng và phần sau `#`.
 
-- **Hình dạng 5 (tuyên quét lớp, thiếu ô): E4 hứa «không khu vực» nhưng ma trận không có tin nào như vậy**
-  file: `pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs:49`
-  severity: low
-  AC: AC-4
+- **Câu tìm hàm IMMUTABLE gọi hai hàm bậc chỉ đọc `prosrc`, bỏ sót hàm SQL viết kiểu chuẩn (BEGIN ATOMIC, RETURN)**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:49-50`
+  severity: P3
+  AC: AC-1, AC-5
   source: measurement
-  detail: Expected của E4 nói đơn vị khu cấp tỉnh hay không khu vực không mang cờ area_id đúng. Năm tin cấy chỉ dùng PHUONG và TINH, không tin nào có area_id NULL, rỗng, mã lạ hay quốc gia. kiemCore lặp theo các tin có sẵn và không ghim số phần tử. Vì vậy nửa «không khu vực» của lời hứa chưa được đo qua donViHienTai. kiemBac và kiem610 dùng chung ma trận này nên cũng thiếu ô đó.
+  detail: Thân hàm kiểu chuẩn nằm ở `prosqlbody`, `prosrc` rỗng. Hướng sửa: dò thêm `pg_depend` theo oid hai hàm, hoặc dò `pg_get_functiondef`.
+
+- **Ca AC-8 mới chỉ chạy qua E9, mà `paths` của E9 không có `pipeline/do-hang-ngay.mjs`**
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/evals.yaml:69-75`
+  severity: P3
+  AC: AC-8
+  source: measurement
+  detail: Đổi CORE_SQL sau này thì E4 bị coi là cũ và chạy lại, nhưng E4 chỉ chạy ca `DA14B-AC-4`, nên hồi quy «theo luật đang có trong DB» không bị bắt. Hướng sửa: thêm `pipeline/do-hang-ngay.mjs` vào `paths` của E9.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
-Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
+Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi (hoặc là giới hạn hợp đồng để người chọn ở thẻ) và CHƯA qua bác bỏ đối kháng. Người quyết; máy không sửa.
 
-- **kiem-sau.sql câu 5 lọc theo ngày UTC, trong khi DO1 ghi ngày giờ Việt Nam: có thể ra rỗng dù áp đúng**
-  Người dùng thấy gì: Nếu người áp chạy vào khoảng 1–7 giờ sáng giờ Việt Nam, bước kiểm sau có thể không thấy dòng vừa ghi và báo lệch, khiến người áp lùi thay đổi một cách oan.
-  Căn cứ: Chỉ xảy ra trong một khung giờ hẹp và người áp chọn được giờ áp, nên ghi lại để tránh giờ đó là đủ.
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql`
-  severity: medium
+- **Đầu tệp 146 còn ghi property_data_level (056/059) là bên gọi đang sống, dù 087 đã gỡ hàm này**
+  Người dùng thấy gì: Người đọc migration sau này tưởng còn một hàm bậc thứ ba theo luật mới và đi tìm nó.
+  Căn cứ: Chỉ là chú thích sai, không đổi dữ liệu; migration đã commit nên hook cấm sửa, sửa lại phải qua một migration mới chỉ để đổi chú thích, không đáng.
+  file: `db/migrations/146_bac_b1_chi_khu_cap_phuong.sql:8`
+  severity: P2
   Đề xuất: known-limits
 
-- **Mốc số ghi sẵn trong hồ sơ áp lệch với so-chay-thu.md**
-  Người dùng thấy gì: Hồ sơ áp ghi hai bộ số chạy thử khác nhau, người áp có thể không biết nên so số thật với bộ nào và dừng nhầm hoặc bỏ sót lệch.
-  Căn cứ: Chỉ là chú thích sai số, không đổi dữ liệu, người áp tự đối chiếu được; sửa rẻ nhưng không gây mất dữ liệu.
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql`
-  severity: low
+- **Biên trần thời gian của AC-6 mỏng. Lượt đo sau có thể đỏ oan**
+  Người dùng thấy gì: Không ảnh hưởng người dùng. Lượt đo trên máy thu 04/12: câu DO1 chậm thêm 2224 ms trên trần 2500 ms, `data_level_units` +52,7% và 610 +50,3% trên trần 60%.
+  Căn cứ: Đỏ oan chỉ tốn một lượt đo, không làm lọt lỗi và không đổi dữ liệu.
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:93`
+  severity: P2
   Đề xuất: known-limits
 
-- **pham-vi.sh (E6 của chi-so-muc-gan) đang đỏ trên HEAD vì nhánh này thêm migration 146**
-  Người dùng thấy gì: Một phép kiểm phạm vi của hàng mức gắn báo đỏ vì nhánh chứa thêm việc hợp lệ của hàng khác; người dùng cuối không bị ảnh hưởng.
-  Căn cứ: Phép kiểm tự hết đỏ khi hàng mức gắn gộp vào main trước, không ảnh hưởng người dùng.
-  file: `_acceptance/chi-so-muc-gan/probes/pham-vi.sh`
-  severity: medium
+- **Điều kiện VISIBLE của cổng Invest vẫn tự nhận là «bậc B1» nhưng sau 146 đã lệch luật B1 (mục vòng 1, vẫn còn)**
+  Người dùng thấy gì: Khoảng 71 tin chỉ tới tỉnh hay thành bị xếp B0 trên Ops nhưng vẫn hiện trên cổng Invest như tin đủ trường lõi.
+  Căn cứ: Chỉ vài chục tin vẫn hiện như trước, không mất hay lộ dữ liệu; đổi luật hiện công khai là quyết định riêng về cổng Invest.
+  file: `app/src/lib/offers-public.ts:35-38`
+  severity: P2
   Đề xuất: known-limits
 
-- **Cảnh báo ghi «N ô tụt» nhưng đếm số cặp (ô, mức), nên một ô bị đếm nhiều lần**
-  Người dùng thấy gì: Màn chất lượng có thể báo số ô bị tụt nhiều hơn thực tế, làm người vận hành tưởng sự cố rộng hơn.
-  Căn cứ: Số báo sai chỉ làm người xem lo thừa, không mất dữ liệu, nhưng nên sửa trong hàng của khung Mức gắn.
-  file: `app/src/components/ops/quality/muc-gan-bang.tsx`
-  severity: medium
-  Đề xuất: new-contract
-
-- **Chạy bù `--ngay` cho ngày cũ làm mất dòng lịch sử, và khung hiện nhầm ngày cũ**
-  Người dùng thấy gì: Khi chạy bù một ngày cũ, dòng lịch sử có thể bị xoá âm thầm ở lượt kế, làm cảnh báo tụt khó phát hiện hoặc khung hiện số của ngày cũ.
-  Căn cứ: Chỉ xảy ra khi chạy bù thủ công, ít gặp, dữ liệu gốc không mất và chạy lại được.
-  file: `pipeline/do-hang-ngay.mjs`
-  severity: low
+- **kiem-sau.sql câu 5 lọc theo `current_date` của DB, trong khi DO1 ghi ngày giờ Việt Nam (mục vòng 2, vẫn còn)**
+  Người dùng thấy gì: Áp trong khoảng 0–7 giờ sáng giờ Việt Nam thì bước kiểm sau có thể không thấy dòng vừa ghi, và người áp lùi oan.
+  Căn cứ: Chỉ xảy ra trong khung giờ hẹp và người áp chọn được giờ áp; không đổi dữ liệu.
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql:14`
+  severity: P2
   Đề xuất: known-limits
 
-- **Khi phải ẩn chi tiết, khung «Mức gắn» báo sai là nguồn không có tin**
-  Người dùng thấy gì: Khi chi tiết bị ẩn hoặc đọc lỗi, màn hiện như nguồn không có tin nào, người xem hiểu nhầm số liệu bằng không.
-  Căn cứ: Gây hiểu nhầm nhưng chỉ ở màn Ops, tải lại xem được số thật; sửa nằm trong hàng khung Mức gắn.
-  file: `app/src/lib/do-hang-ngay.ts`
-  severity: low
-  Đề xuất: new-contract
-
-- **E6 so nhiều lần đếm trên DB đang chạy mà không cố định ảnh dữ liệu, có thể báo LỆCH oan**
-  Người dùng thấy gì: Nếu bộ nạp đang chạy lúc đo, phép kiểm có thể báo lệch dù thay đổi đúng, khiến người áp dừng và đo lại.
-  Căn cứ: Lỗi báo oan là an toàn, chỉ tốn thời gian chạy lại; chạy dưới khoá nên hiếm xảy ra.
-  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs`
-  severity: low
+- **E6 đếm nhiều lần trong giao dịch READ COMMITTED mà không cố định ảnh dữ liệu (mục vòng 2, vẫn còn)**
+  Người dùng thấy gì: Bộ nạp ghi giữa các câu đếm thì phép so báo LỆCH oan.
+  Căn cứ: Báo oan là chiều an toàn và chạy dưới khoá nên hiếm gặp; lượt 04/12 đã KHỚP.
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:43`
+  severity: P2
   Đề xuất: known-limits
 
-- **Hình dạng 4 (chỉ kiểm âm, không có đối chứng dương): «0 đối tượng phụ thuộc» của DA14B-AC-5**
-  Người dùng thấy gì: Bài kiểm có thể không phát hiện nếu sau này có chỉ mục hay view phụ thuộc vào hàm bậc, và việc đổi hàm sẽ gặp lỗi lúc áp.
-  Căn cứ: Rủi ro thấp vì hiện không có đối tượng phụ thuộc, lỗi nếu có sẽ hiện ngay lúc áp và lùi được.
-  file: `pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs`
-  severity: medium
+- **E7 lấy phường của phiếu tin bằng câu riêng của probe, chưa qua `recordsSql` của trang dòng chảy Ops (giới hạn hợp đồng, Mạnh chọn ở thẻ)**
+  Người dùng thấy gì: Nếu sau này trang dòng chảy Ops đổi cách lấy phường thì phép đo ba bên không thấy.
+  Căn cứ: Rủi ro thấp vì hồ sơ DA14 đã ghim luật phường của trang đó; sửa trong vòng này là đổi cách đo của một eval đã duyệt.
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.mjs:17`
+  severity: P2
   Đề xuất: known-limits
 
-- **Hình dạng 3 (kiểm chuỗi có mặt): E9 hứa «README chứa đúng lệnh áp» nhưng chỉ tìm đường dẫn tệp**
-  Người dùng thấy gì: Hướng dẫn áp có thể ghi sai lệnh mà bài kiểm vẫn xanh, người áp phải tự đọc kỹ.
-  Căn cứ: Người áp đọc README trước khi chạy và có bước sao lưu, cách lùi, nên hậu quả nhẹ.
-  file: `pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 3 (kỳ vọng lấy từ chính renderer): phần trăm mong đợi tính bằng tyLeO của component, đột biến lại sửa thước (đã ghi ở vòng 1, vẫn còn)**
-  Người dùng thấy gì: Phần trăm trên khung Mức gắn có thể sai mà bài kiểm vẫn xanh vì dùng cùng công thức với màn hình.
-  Căn cứ: Chỉ là độ chặt của bài kiểm ở màn Ops, số sai nếu có sẽ thấy ngay khi đối chiếu tay.
-  file: `app/tests/muc-gan.test.tsx`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): lịch sử do1-muc-gan cấy bằng JSON viết tay (đã ghi ở vòng 1, vẫn còn)**
-  Người dùng thấy gì: Nếu cách ghi lịch sử đổi, dữ liệu mẫu trong bài kiểm không đổi theo nên có thể không phát hiện lệch khuôn.
-  Căn cứ: Không ảnh hưởng người dùng, chỉ làm bài kiểm kém nhạy; sửa có thể để hàng sau.
-  file: `pipeline/tests/muc-gan.itest.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo mã nguồn, không đo đầu ra): trạng thái lỗi «có Thử lại» kiểm bằng regex trên page.tsx (đã ghi ở vòng 1, vẫn còn)**
-  Người dùng thấy gì: Nút Thử lại khi khung số mức gắn lỗi có thể mất mà bài kiểm vẫn xanh, người dùng gặp lỗi không bấm thử lại được.
-  Căn cứ: Người dùng tải lại trang là xử lý được, chỉ ở màn Ops, không mất dữ liệu.
-  file: `app/tests/muc-gan.test.tsx`
-  severity: low
+- **so-chay-thu.md ghi tên máy, và tệp này lên kho công khai**
+  Người dùng thấy gì: Không ảnh hưởng người dùng; tên máy (hôm nay là tên chung của dòng máy) nằm trong một tệp công khai.
+  Căn cứ: Tên máy không thuộc tầng A và tên hôm nay không chứa tên người; sửa sau rẻ (in vai và tên DB là đủ).
+  file: `_acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs:101`
+  severity: P3
   Đề xuất: known-limits
 
 ## Chưa adversarial-verify (refuter chết)
 
-⚠ Cụm ngoài vùng phủ: 6/16 lỗi rơi vào file không bộ đo nào phủ (_acceptance/chi-so-muc-gan/probes/pham-vi.sh, app/src/components/ops/quality/muc-gan-bang.tsx, app/src/lib/do-hang-ngay.ts, app/tests/muc-gan.test.tsx, pipeline/tests/muc-gan.itest.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+Lượt soát này một người đọc (tác tử ngữ cảnh mới, chỉ đọc, không chạy lệnh chạm DB), chưa qua bác bỏ đối kháng. Hai mục P2 trong hợp đồng đã được phiên chấm đối chiếu lại bằng git (README, `so-chay-thu.md` ở c93e427bf, `600_data_flow.sql`, `data-flow-queries.ts`).
+
+Nhóm soát không có phát hiện:
+- **Đọc độ biến động trong CORE_SQL**: `to_regprocedure` với đủ năm kiểu chỉ khớp một hàm; hàm không có → luật cũ và `data_level_units()` cũng hỏng, không có số sai lặng lẽ; cùng search_path với lời gọi trong thân; không cache phía Node.
+- **Ca AC-8**: bỏ bản sửa thì `b1-tinh` ra false ở nửa trong giao dịch (đỏ); hỏng chiều ngược thì nửa sau và ca AC-4 đỏ.
+- **E6 trên máy thu**: vai `may-thu`, DB `oneinvest` đi qua; đối tượng phụ thuộc năm loại đều 0; băm định nghĩa trước áp và sau lùi trùng nhau; ROLLBACK, provolatile sau là 'i'.
+- **Lộ tầng A**: không có phát hiện. Nguồn chỉ gọi bằng mã S0x.

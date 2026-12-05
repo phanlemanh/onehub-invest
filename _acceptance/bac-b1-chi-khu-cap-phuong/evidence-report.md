@@ -3,11 +3,11 @@ schema_version: 2
 feature_slug: bac-b1-chi-khu-cap-phuong
 verdict: PENDING-JUDGMENT
 failed_evals: []
-reason:
-verified_by: fresh-context verification subagent
+reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite trên M5 (05/12), E6 trên máy thu dưới s4 (04/12, KẾT: KHỚP). E8 judgment đề xuất PASS, chờ người chốt. Soát mã: không còn P1; hai P2 trong hợp đồng ở chữ README hồ sơ áp (AC-8) — xem review-findings.md"
+verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow); E6 do phiên N1 chạy trên Mac mini dưới s4 (evidence/s4-v4/e6-may-thu.txt); soát mã, phân loại phạm vi và E8 bằng tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
-verified_commit: baadeda5dd4942d8e5fe053dde9740d6859fdcb6
+verified_commit: d806ec5d0a1fd035cd8489031fdb83be98b77667
 human_signoff:
 ---
 
@@ -20,165 +20,240 @@ human_signoff:
 | E3 | AC-3 | script | PASS |
 | E4 | AC-4 | script | PASS |
 | E5 | AC-5 | script | PASS |
-| E6 | AC-6 | script | PASS |
+| E6 | AC-6 | script | PASS (máy thu, dưới s4) |
 | E7 | AC-7 | script | PASS |
-| E8 | AC-8 | judgment | PASS (đề xuất của hội đồng, chờ người chốt ở Cổng 2) |
+| E8 | AC-8 | judgment | PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2) |
 | E9 | AC-8 | script | PASS |
 | E10 | AC-7 | test | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E1-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E1-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:49:36Z
   output: |
-    ℹ duration_ms 129.933625
+    ℹ tests 2
+    ℹ suites 0
+    ℹ pass 2
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 88.278125
 
 - eval: E2
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E2-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E2-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:49:42Z
   output: |
-    ℹ duration_ms 145.741667
+    ℹ tests 3
+    ℹ suites 0
+    ℹ pass 3
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 114.332542
 
 - eval: E3
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E3-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E3-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:49:49Z
   output: |
-    ℹ duration_ms 217.404542
+    ℹ tests 2
+    ℹ suites 0
+    ℹ pass 2
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 97.009583
 
 - eval: E4
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E4-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E4-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:49:57Z
   output: |
-    ℹ duration_ms 114.227083
+    ℹ tests 3
+    ℹ suites 0
+    ℹ pass 3
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 90.239541
 
 - eval: E5
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E5-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E5-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:50:04Z
   output: |
-    ℹ duration_ms 216.515542
+    ℹ tests 3
+    ℹ suites 0
+    ℹ pass 3
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 166.349709
 
 - eval: E6
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E6-r2
+  run_id: maythu-bac-b1-chi-khu-cap-phuong-E6-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-04T17:16:08Z
+  ran_by: phiên N1 trên Mac mini (máy thu, vai may-thu, DB oneinvest) dưới khoá s4, ở sha d806ec5d0; bắt đầu 2026-12-04T17:04:06Z, xong 17:16:08Z theo evidence/s4-v4/e6-may-thu.txt (commit c93e427bf)
   output: |
-    KẾT: KHỚP
+    Đối tượng phụ thuộc hai hàm bậc trên DB này: chi_muc 0, view_ 0, view_vat 0, cot_sinh 0, ham_immutable_goi 0
+    Tin đủ lõi S03: luật cũ 3646 · luật 146 3575 · đếm độc lập 3575; S05 5/5/5; S06 165590/165590/165590
+    Đơn vị về B0: 71 (B0 10250 → 10321; B1 149663 → 149597; B2 19578 → 19573) · tin rơi khỏi đủ lõi: 71
+    Thời gian (ms, trung vị ba lần): 610 2367 → 3557 (50.3%) · data_level_units 2252 → 3439 (52.7%) · câu đơn vị DO1 7120 → 9344 (31.2%, +2224 ms)
+    Băm định nghĩa trước áp 20f8ee5e… · sau tệp lùi 20f8ee5e… · sau ROLLBACK provolatile 'i'
+    KẾT: KHỚP · mã 0
 
 - eval: E7
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E7-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E7-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T04:03:16Z
   output: |
-    ba-ben 146: 171086 tin so, lệch 0 · đối chứng thân 056: lệch 53
+    ba-ben: nguồn chép oneinvest_may_thu
+    ba-ben 146: 178784 tin so, lệch 0 · đối chứng thân 056: lệch 71
 
 - eval: E8
-  judged_by: hội đồng ba lens (domain-correctness, operational-feasibility, spec-alignment)
+  judged_by: cham-doc mở mới, chỉ đọc năm tệp đầu vào ở d806ec5d0, rồi chấm lại vế 3 và vế 4 trên so-chay-thu.md của c93e427bf (số máy thu 04/12)
   verdict: PASS (đề xuất)
-  rationale: Ba lens cùng đề xuất PASS. README đi đúng thứ tự sao lưu, áp, làm tươi, số chạy thử, lùi, kiểm sau; có điều kiện lùi; so-chay-thu.md ghi 2026-12-02T16:26:39Z và 57 đơn vị về B0; README nêu trước DO1 ngày áp theo lối A. Lệch nhỏ đã ghi: README còn số 56 (mốc 01/12) so với 57 của lần chạy thử, «biên» của ngưỡng lùi chưa có con số, chú thích mốc trong kiem-sau.sql đã cũ.
-  votes:
-    - domain-correctness: PASS — đúng thứ tự, có điều kiện lùi, số chạy thử có ngày giờ và số đơn vị, có câu về DO1; hai lệch nhỏ (56 so 57, «biên» chưa có số) không đủ để chặn.
-    - operational-feasibility: PASS — sao lưu, áp, làm tươi, kiểm sau, lùi bằng 146-lui.sql có bản lược đồ làm đường cuối; lệch 56 so 57 được README dẫn sang so-chay-thu.md.
-    - spec-alignment: PASS — đủ thứ tự, điều kiện lùi, số chạy thử có ngày giờ, câu DO1 lối A; hai lệch nhỏ (56 so 57, chú thích mốc trong kiem-sau.sql cũ) không ảnh hưởng điều kiện các bước.
+  verified_at: không ghi được giờ chính xác — kết quả lượt hai có trước 2026-12-05T03:57:30Z (dòng sổ d-20261205T035730Z-22 ghi sau khi đọc nó)
+  rationale: |
+    Bốn vế đều đạt. Thứ tự sao lưu → áp → làm tươi → kiểm sau đúng (README bước 1 sao-luu.sh, bước 2 áp 146 rồi bac-du-lieu và do-hang-ngay --write, bước 5 kiem-sau.sql); bước 4 «Lùi» là bước có điều kiện.
+    Có điều kiện lùi (số kiểm sau lệch số chạy thử ngoài biên, hay job đêm lỗi ở hàm bậc) và cách lùi (psql -1 < 146-lui.sql, làm tươi lại, bản lược đồ là đường cuối). Tệp lùi đảo đúng hai thay đổi của 146; băm định nghĩa sau lùi trùng trước áp.
+    Số chạy thử có ngày giờ và số đơn vị: so-chay-thu.md (c93e427bf) «Đo lúc 2026-12-04T17:16:08.431Z», máy, vai, DB, «Đơn vị về B0: 71 (…)», ms và %, «KẾT: KHỚP».
+    Có câu DO1 ngày áp theo Hỏi-1 lối A (README «khoảng 56 dòng … số chính xác ở so-chay-thu.md»), nên vế đạt về hình thức; nhưng số ghi trước (56) thấp hơn số đo 04/12 (71) đúng 15 dòng B1 — đã đưa thành P2 trong hợp đồng ở review-findings.md, nên sửa trước khi áp. Lời Mạnh xác nhận lối A đã ghi vào sổ (d-20261205T035730Z-22).
   human_override:  # chi nguoi ghi
 
 - eval: E9
-  run_id: minted-bac-b1-chi-khu-cap-phuong-E9-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E9-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:50:12Z
   output: |
-    ℹ duration_ms 290.068875
+    ✔ DA14B-AC-8 CORE_SQL của DO1 theo luật đang có trong DB: tệp lùi (thân 056) thì cờ area_id theo luật cũ; đột biến luật mới cố định đỏ
+    ✔ DA14B-AC-8 năm tệp hồ sơ áp; sao-luu.sh ra dump không rỗng; kiem-sau.sql chạy, in 's'; đối chứng luật cũ in 'i'
+    ℹ tests 2
+    ℹ suites 0
+    ℹ pass 2
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 244.6985
 
 - eval: E10
-  run_id: r2-l9-1-20261202203833
+  run_id: m5-bac-b1-chi-khu-cap-phuong-E10-r4
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T05:03:16Z
   output: |
-    ℹ duration_ms 4208515.8185
+    ℹ tests 37
+    ℹ suites 2
+    ℹ pass 37
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ todo 0
+    ℹ duration_ms 3587127.658708
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-agent-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:55:09Z
+  so_ca: 432 ca, qua 431, đỏ 0, bỏ qua 1 · 4.6′ · tải lúc bắt đầu 4.98
+  chon: chạy agent — đổi db/migrations/146_bac_b1_chi_khu_cap_phuong.sql (+10 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-lint-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-app-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:50:33Z
+  so_ca: không in số ca node:test (xem log) · 0.3′ · tải lúc bắt đầu 5.15
+  chon: chạy app — đổi CONTEXT.md (+20 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-app_ui-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T05:13:13Z
+  so_ca: 1436 ca, qua 1422, đỏ 0, bỏ qua 14 · 9.9′ · tải lúc bắt đầu 6.51
+  chon: chạy app_ui — đổi CONTEXT.md (+20 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-test_a-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-pipeline_a-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T05:19:53Z
+  so_ca: 495 ca, qua 474, đỏ 0, bỏ qua 21 · 5.8′ · tải lúc bắt đầu 8.67 (lần 2; lần 1 03:55–04:00Z đỏ 1 ca chập chờn ngoài hồ sơ — xem Iterations)
+  chon: chạy pipeline_a — đổi CONTEXT.md (+21 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-test_b-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-pipeline_b-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T04:02:13Z
+  so_ca: 983 ca, qua 981, đỏ 0, bỏ qua 2 · 2.1′ · tải lúc bắt đầu 5.90
+  chon: chạy pipeline_b — đổi CONTEXT.md (+21 tệp trong vùng)
+
+- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-pipeline_that-r4
+  exit_code: 0
+  verified_at: 2026-12-05T05:03:16Z
+  so_ca: 37 ca, qua 37, đỏ 0, bỏ qua 0 · 60.0′ · tải lúc bắt đầu 5.56
+  chon: ca dữ liệu thật: chạy trong lượt này
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-test_lint_rules-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-ui_lint_rules-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:50:34Z
+  so_ca: 165 ca, qua 165, đỏ 0, bỏ qua 0 · 0.0′ · tải lúc bắt đầu 4.98
+  chon: chạy ui_lint_rules — đổi CONTEXT.md (+11 tệp trong vùng)
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-bac-b1-chi-khu-cap-phuong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: m5-bac-b1-chi-khu-cap-phuong-SUITE-portal_static-r4
   exit_code: 0
-  verified_at: 2026-12-02T20:38:33Z
+  verified_at: 2026-12-05T03:50:34Z
+  so_ca: không in số ca node:test (xem log) · 0.0′ · tải lúc bắt đầu 4.98
+  chon: chạy portal_static — đổi app/src/app/ops/quality/page.tsx (+10 tệp trong vùng)
 
 ## Known limits
 
 ## Ngoài hợp đồng
 
+Bảy mục, chi tiết và đề xuất ở review-findings.md (vòng 4), đều đề xuất «ghi Known limits»: chú thích đầu tệp 146, biên trần AC-6 mỏng, điều kiện VISIBLE của cổng Invest chưa theo luật B1 mới, kiem-sau.sql lọc theo current_date của DB, E6 đếm trong READ COMMITTED, E7 lấy phường bằng câu riêng (giới hạn hợp đồng), tên máy trong so-chay-thu.md.
+
 ## Analyst
 
-none — mọi eval feature đo được đều red trên baseline (có phân biệt). Chỉ E10 có baseline red; các eval còn lại là eval mới không đo được trên baseline (xem bên dưới), không phải eval không-phân-biệt.
-
-Baseline không đo:
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-1: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-2: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-3: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-4: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-5: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.sh: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/ba-ben.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh DA14B-AC-8: bo qua baseline: tep _acceptance/bac-b1-chi-khu-cap-phuong/probes/db.sh co o cay dang kiem nhung chua co o merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval moi, chay tren code cu khong phan biet gi
+none — eval nào cũng là thăm dò mới của hồ sơ, baseline không đo; E1–E5, E7, E9 mang đối chứng luật cũ ngay trong lệnh và đối chứng đều đỏ đúng hướng (E7: lệch 0 trên luật 146, lệch 71 trên thân 056; E9: đột biến luật mới cố định đỏ; E4: đột biến core-luat-cu đỏ).
 
 ## Variance
 
-none — mọi eval đều chạy một lần và đồng nhất (không có eval ngẫu nhiên).
+pipeline_a (suite, không phải eval của hồ sơ) đỏ một lần rồi xanh khi chạy lại trên cùng sha: ca CG16-AC-1 (`pipeline/scripts/khoang-gia-suy-ra.test.mjs:139`, hồ sơ khác) lọc dòng nhật ký bằng `/121/`, mà run id ngẫu nhiên của lượt 1 (`xhg-…aaee91212bb1`) chứa chuỗi «121», nên dòng tổng kết lọt vào bộ lọc. Ca chập chờn có sẵn trên main, không do DA14b. Mọi eval của hồ sơ chạy một lần, xác định.
 
 ## Iterations
 
-Round 1: round đầu — lịch sử chi tiết nằm trong run-log.jsonl.
-Round 2: mọi eval máy xanh, E8 là mục judgment hội đồng đề xuất PASS và chờ người ký tại Cổng 2 (human_override để trống); verdict PENDING-JUDGMENT.
+Round 1: BLOCKED — lịch sử ở run-log.jsonl.
+Round 2: PENDING-JUDGMENT — mọi eval máy xanh; trần câu DO1 nới lên 2,5 s (sổ dòng 19).
+Round 3 (5ccb937849a9…, M5, 04/12): eval máy xanh trừ E6 chưa chạy (buộc máy thu) → BLOCKED; soát mã 1 P1 AC-8 (khoảng gộp → áp) và 5 P2. Bản chấm ở nhánh cham/bac-b1-chi-khu-cap-phuong-r3 (e0673b9f3).
+Round 4 (d806ec5d0a1fd035cd8489031fdb83be98b77667, M5 05/12 03:49–05:20Z; E6 trên Mac mini 04/12 17:04–17:16Z): mọi eval máy và 8 suite xanh; E8 đề xuất PASS. P1 vòng 3 đã sửa, có ca đỏ khi bỏ bản sửa. Còn hai P2 trong hợp đồng ở chữ README hồ sơ áp (số DO1 ngày áp 56 → 71; câu «lùi trọn không cần revert mã» chỉ đúng cho DO1) và ba P3 — sửa README trước khi áp.
+Ghi chú hạ tầng: lượt chạy theo ngưỡng tải 9 (tải lúc bắt đầu từng lệnh 4.8–8.7); pipeline_a chạy lại một lần vì ca chập chờn ngoài hồ sơ (xem Variance).
