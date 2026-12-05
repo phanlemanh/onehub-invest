@@ -1,0 +1,47 @@
+schema_version: 1
+slug: thuoc-tinh-nguon-s06
+evals:
+  - id: E1
+    criterion: [AC-1, AC-2, AC-3, AC-4, AC-5]
+    executor: test
+    cmd: node --test pipeline/lib/dac-trung-s06.test.mjs
+    paths: ["pipeline/lib/dac-trung-s06.mjs", "pipeline/lib/dac-trung-s06.test.mjs"]
+    expected: "Ma trận viết trước, mỗi ô một tin giả dựng từ khuôn bản thô thật: tầng 1, 100 phát biểu; 0, 101, «abc» không. Tám chữ «Hướng …» ra tám mã; chữ lạ không. Căn hộ: ban công 1–8 ra tám mã theo bảng mã cửa; chỉ có hướng cửa thì không phát biểu hướng. Nội thất: năm chữ ra ba mã; mã 3 bán «Hoàn thiện cơ bản» → partially, thuê «Nhà trống» → unfurnished. Pháp lý: chín chữ ra chín mã; chữ «1» không. Chiều đỏ: bản phá đọc mã thay chữ thì ca mã 3 nội thất và ca pháp lý mã 4 căn hộ/nhà đỏ, gọi tên ô."
+  - id: E2
+    criterion: AC-6
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ts1 --chay-trong node --test --test-concurrency=1 pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
+    long_running: 15
+    paths: ["db/migrations/**", "pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs"]
+    expected: "Trên DB trống của lượt (không chép DB máy thu): migration áp hai lần không đổi gì; phát biểu furnished/legal_documents trong miền ghi được, ngoài miền bị trigger từ chối; resolve_offer_fields dựng ba cột mới đúng giá trị; danh sách cột cũ của sale_offers giữ nguyên thứ tự (so bản chụp information_schema trước migration). Chiều đỏ: chèn mã ngoài miền thì ca đỏ gọi tên mã."
+  - id: E3
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/thuoc-tinh-nguon-s06/probes/dem-may-thu.mjs
+    long_running: 10
+    paths: ["pipeline/transform-chotot.mjs", "pipeline/lib/dac-trung-s06.mjs", "_acceptance/thuoc-tinh-nguon-s06/probes/**"]
+    expected: "Chỉ đọc trên DB máy thu (giao dịch READ ONLY, một kết nối): với mỗi trường, số tin S06 hiện được có cột chuẩn bằng đúng số đếm độc lập trên bản thô cùng ảnh chụp; floor_raw S06 > 0; mỗi số trong ±5% bảng phủ ca. Chiều đỏ: probe đếm độc lập bỏ luật ban công căn hộ thì lệch đúng bằng số căn hộ có ban công, gọi tên trường hướng."
+  - id: E4
+    criterion: AC-8
+    executor: test
+    cmd: cd app && node --import tsx --test tests/thuoc-tinh-nguon-s06.test.tsx
+    paths: ["app/src/components/listing/offer-body.tsx", "app/src/lib/offers-public.ts", "app/src/lib/offers-filters.ts", "app/tests/thuoc-tinh-nguon-s06.test.tsx"]
+    expected: "offerFacts của tin đủ bốn trường có bốn dòng nhãn «… · theo tin đăng» với chữ tiếng Việt của sổ từ vựng; tin thiếu từng trường thì bỏ đúng dòng ấy; không dòng nào in «chưa có». Chiều đỏ: bản phá bỏ hậu tố nhãn nguồn thì ca đỏ gọi tên dòng."
+  - id: E5
+    criterion: AC-8
+    executor: ui-check
+    paths: ["app/src/components/listing/offer-body.tsx"]
+    expected: "Trang tin S06 thật trên dev :3460 (DB lượt chép từ máy thu): khối Thông số hiện bốn dòng kèm nhãn «· theo tin đăng», bố cục lưới hai cột như các dòng sẵn có, chữ không tràn ở màn hẹp 375 px."
+  - id: E6
+    criterion: AC-9
+    executor: test
+    cmd: node --test pipeline/scripts/thuoc-tinh-s06-cloud.test.mjs
+    paths: ["pipeline/sync-cloud.mjs", "_acceptance/thuoc-tinh-nguon-s06/ap-cloud/**", "pipeline/scripts/thuoc-tinh-s06-cloud.test.mjs"]
+    expected: "CLOUD_ALLOW.sale_offers chứa ba cột mới; tệp DDL cloud chỉ có ADD COLUMN IF NOT EXISTS cho đúng ba cột trên sale_offers; tờ áp có đủ năm mục (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau). Chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì ca đỏ in câu ấy."
+  - id: E7
+    criterion: AC-10
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ts1b --chay-trong node --test --test-concurrency=1 pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs
+    long_running: 15
+    paths: ["db/migrations/**", "pipeline/transform-chotot.mjs", "pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs"]
+    expected: "Trên DB trống của lượt: tin S03 và S05 dựng sẵn giữ nguyên mọi cột cũ sau migration và resolve; ba cột mới NULL; tin S06 cùng lượt có cột mới. Chiều đỏ: bản phá cho S03 nhận phát biểu S06 thì ca đỏ gọi tên tin."
