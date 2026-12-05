@@ -5,7 +5,7 @@ slug: db-thu-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-04T19:19:24Z
 approved_by:
@@ -38,7 +38,7 @@ Source input: lời giao GS 04/12 19:19Z; vật nhận nhánh `feat/db-thu-nguon
 - AC-4: Given chép một DB (`db-thu.sh <tên>`), When pg_dump xong, Then `VACUUM ANALYZE` chạy đúng một lần trên DB vừa chép trước dòng
   «dựng xong»; lỗi thì bản chép bị xoá, thoát khác 0, không có dòng «dựng xong»; dựng bản mẫu của `--chay` phân tích đúng một lần.
 - AC-5 (cross-layer): Given Postgres thật của M5 có `oneinvest_may_thu`, When chép một DB và chạy một lượt `--chay` với nguồn đó, Then
-  bản chép, bản mẫu và DB của lượt có cùng dấu lược đồ với nguồn, bản chép và DB của lượt có thống kê `sale_offers` trong `pg_stats`, dấu
+  bản chép, bản mẫu và DB của lượt có cùng dấu lược đồ với nguồn, bản chép và DB của lượt có thống kê `sale_offer_records` (bảng thật dưới view `sale_offers`) trong `pg_stats`, dấu
   bản mẫu là `oneinvest_may_thu:<dấu>`, không DB nào probe tạo còn sót khi xong; đối chứng cùng nguồn (chỉ đường một DB, không `--chay`):
   script bỏ bước ANALYZE cho bản chép không thống kê.
 - AC-6: Given các ca có sẵn của `scripts/db-thu.test.mjs` (DT-, DL-), When chạy cả tệp, Then không ca nào đỏ — hàng không làm hỏng hành vi
@@ -58,3 +58,12 @@ morphological: bài toán một chiều (nguồn × đường), bảng phủ ca 
 - Đồng bộ migration cho DB `oneinvest` của M5: không thuộc hàng; M5 thôi chép từ nó.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: db-thu.sh kiểm nguồn chép cả khi chạy `--chay-trong`, nên nguồn khai sai dạng cũng chặn đường không chép nguồn.
+  - Ngoài-2: dòng khai nguồn trong tệp vai có chú thích cuối dòng hay tab thì thoát mã 2; dòng thụt đầu bị bỏ qua.
+  - Ngoài-3: VACUUM và lệnh xoá bản chép dùng chung một nhánh lỗi, nên khi lỗi có thể sót lại một bản chép trên đĩa.
+  - Ngoài-4: probe that.sh đọc tệp vai theo cách khác db-thu.sh, hai bên có thể hiểu khác nhau một dòng khai lạ.
+  - Ngoài-5: probe that.sh dùng `sed ,+1d` (đã thử chạy được trên macOS), cú pháp không chuẩn ở mọi bản sed.
+  - Ngoài-6: một ca test chỉ bắt lệnh createdb và dropdb, không bắt các lệnh ghi khác lên DB nguồn.
+  - Ngoài-7: probe that.sh gọi kiem_bang thừa bên trong thong_ke; không đổi kết quả đo.

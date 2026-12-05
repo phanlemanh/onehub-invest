@@ -7,7 +7,7 @@ verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay theo phán của
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8e44ef1ff95c88a509f286d797c36b6fc6406b26
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence — db-thu-nguon, vòng 2 (S4-r2)
