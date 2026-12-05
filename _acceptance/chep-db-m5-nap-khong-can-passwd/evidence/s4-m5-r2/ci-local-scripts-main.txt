@@ -1,0 +1,1172 @@
+::buoc 0 cài phụ thuộc
+
+added 849 packages, and audited 850 packages in 1m
+
+280 packages are looking for funding
+  run `npm fund` for details
+
+17 vulnerabilities (14 moderate, 2 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+added 15 packages, and audited 16 packages in 413ms
+
+1 package is looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+added 49 packages, and audited 50 packages in 4s
+
+1 package is looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (2 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+::buoc 1 kiểm cú pháp .mjs
+::buoc 2 dựng DB trống từ migration
+ci-db-init: bootstrap area_sources.sql
+ci-db-init: 031_property_master.sql còn lỗi thật (đã khai): invalid reference to FROM-clause entry for table "properties"
+ci-db-init: áp 118 migration xanh, 1 lỗi đã khai
+::buoc 3 test
+# ON16-AC-1 worktree /tmp/on16-YqqZil/wt · log chỉ ở /tmp/on16-YqqZil/chinh/pipeline/logs · dòng A1: ✅ AirDNA nightly log: có activity
+# ON16-AC-1 chiều đỏ (main 9e3bb9f): ⚠️  AirDNA nightly log trống — chưa chạy đêm nào hoặc rotation mới cài
+# ON16-AC-2 đã so 68 dòng · khác 0
+# ON16-AC-2 chiều đỏ: 2 dòng khác — ⚠️  AirDNA nightly log trống — chưa chạy đêm nào hoặc rotation mới cài | TỔNG KẾT: 30 PASS · 6 FAIL · 1 LIMITED
+# ON16-AC-3 checkout chính: ✅ AirDNA nightly log: có activity
+# ON16-AC-3 không git: ✅ AirDNA nightly log: có activity
+# ON16-AC-3 .git hỏng: ✅ AirDNA nightly log: có activity
+# ON16-AC-3 checkout chính đã dời: ⚠️  AirDNA nightly log trống — đọc /tmp/on16-hKeVKS/wt/pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài
+# ON16-AC-3 checkout chính: ✅ AirDNA nightly log: có activity
+# ON16-AC-3 không git: ⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài
+# ON16-AC-3 .git hỏng: ⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài
+# ON16-AC-3 checkout chính đã dời: ⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài
+# ON16-AC-3 chiều đỏ: không git: không đọc log của chính cây — «⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài» | .git hỏng: không đọc log của chính cây — «⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài» | checkout chính đã dời: dòng LIMITED không ghi «đọc /tmp/on16-1YtbBL/wt/pipeline/logs/airdna-daily.log» — «⚠️  AirDNA nightly log trống — đọc /pipeline/logs/airdna-daily.log — chưa chạy đêm nào hoặc rotation mới cài»
+▶ audit-all nói thật (AU5)
+  ✔ AA-AC-1 backup (a) vắng job → ❌ CHƯA cài (137.811657ms)
+  ✔ AA-AC-1 backup (b) mã 1 → ❌ kèm mã (149.643343ms)
+  ✔ AA-AC-1 backup (c) mã 0, plist không BACKUP_DIR → ❌ chưa đặt BACKUP_DIR (162.692206ms)
+  ✔ AA-AC-1 bản sao giữ || echo 0 → backup ra PASS, bị bắt (163.120126ms)
+  ✔ AA-AC-2 membership CLI vắng (command -v thất bại trong hộp) → ⚠️ không kiểm được (152.349491ms)
+  ✔ AA-AC-2 membership có id → ✅, bản giả ghi 1 lần gọi (131.652645ms)
+  ✔ AA-AC-2 membership không id → ⚠️ rời nhóm (145.439973ms)
+  ✔ AA-AC-3 count_matches tệp vắng/0 khớp/3 khớp/stdin → 0/0/3/đúng số, một dòng (39.139757ms)
+  ✔ AA-AC-3 dòng gate hai số nguyên khi log vắng / 0 khớp (252.590362ms)
+  ✔ AA-AC-3 mọi grep -c chỉ nằm trong count_matches (0.931383ms)
+  ✔ AA-AC-4 /ops mặc định ở :3456, không :3000 (128.007696ms)
+  ✔ AA-AC-4 OPS_BASE_URL đổi cổng (125.175879ms)
+  ✔ AA-AC-5 /ops 200 → ✅ (122.845776ms)
+  ✔ AA-AC-5 /ops 307 → ⚠️ chưa đăng nhập (137.580654ms)
+  ✔ AA-AC-5 /ops 500 → ❌ (130.336882ms)
+  ✔ AA-AC-6 TỔNG KẾT khớp số dòng ✅/❌/⚠️, chỉ lệnh giả được gọi, ROOT = cây tạm (135.358217ms)
+✔ audit-all nói thật (AU5) (2116.108474ms)
+▶ mốc giờ ghim trong hộp
+  ✔ MP-AC-1 dòng tiêu đề mang mốc ghim, date giả ghi nhật ký và chuyển định dạng khác cho date thật (131.84427ms)
+✔ mốc giờ ghim trong hộp (131.92748ms)
+▶ ON16 audit-all đọc log ở checkout chính
+  ✔ ON16-AC-1 audit-all từ worktree đọc log ở checkout chính (164.029966ms)
+  ✔ ON16-AC-1 script main từ worktree → LIMITED trống (135.721054ms)
+  ✔ ON16-AC-2 kết quả từ worktree trùng lần chạy ở checkout chính (271.78886ms)
+  ✔ ON16-AC-2 script main từ worktree → khác ở mục A1 (280.012473ms)
+  ✔ ON16-AC-3 cây không tìm được checkout chính đọc log của chính cây (568.971106ms)
+  ✔ ON16-AC-3 bản đột biến gốc log rỗng khi git lỗi → báo đường đọc sai (541.64241ms)
+✔ ON16 audit-all đọc log ở checkout chính (1962.50358ms)
+✔ AE2-AC-2 ô E2 của auth-error-thu-lai-retry được thay đúng (3.374821ms)
+so 1311 khoá executors
+so 304 khoá trước-sau
+▶ AER-AC-2 YAML chuẩn
+  ✔ config.yaml đọc bằng bộ đọc chuẩn (khoá duy nhất) không lỗi (49.78335ms)
+  ✔ chiều đỏ: thiếu dấu cách sau dấu hai chấm, và khoá lặp — bộ đọc chuẩn gọi đúng mã (69.715982ms)
+✔ AER-AC-2 YAML chuẩn (120.042044ms)
+▶ AER-AC-2 bộ đọc kit khớp bộ đọc chuẩn
+  ✔ mọi khoá executors.<loại>.<tên> ra cùng giá trị ở hai bộ đọc (242.979404ms)
+  ✔ chiều đỏ: khoá lặp mang giá trị khác ở cuối executors.script → bộ so gọi đúng khoá đó (236.432179ms)
+✔ AER-AC-2 bộ đọc kit khớp bộ đọc chuẩn (479.551752ms)
+▶ AER-AC-2 không lệnh nào đổi nghĩa
+  ✔ bộ đọc kit ra cùng giá trị cho mọi khoá trước và sau commit sửa 5e396cb2 (hợp tập khoá) (125.882885ms)
+  ✔ chiều đỏ: bản «sau» đổi giá trị một lệnh, hay xoá hẳn một khoá → bộ so gọi đúng khoá đó (179.59106ms)
+  ✔ PR khác thêm hay sửa khoá ở cây đang kiểm không làm ca này đỏ (ca so không đọc cây đang kiểm) (480.312965ms)
+✔ AER-AC-2 không lệnh nào đổi nghĩa (786.126832ms)
+▶ AER-AC-4 ô E4 của auth-hop-chuan được thay đúng
+  ✔ E4 khai not-run + superseded_by đúng đích; AC-1 có ở hồ sơ thay; ca AH-AC-4 đã rời tệp test (2.918442ms)
+  ✔ chiều đỏ: sai đích, thiếu status → bộ kiểm gọi đúng lỗi (0.323378ms)
+✔ AER-AC-4 ô E4 của auth-hop-chuan được thay đúng (3.354654ms)
+▶ danhGia
+  ✔ hướng tăng: đạt, vàng, đỏ (0.656297ms)
+  ✔ hướng giảm: ngưỡng đỏ 0 nghĩa là mọi số > 0 đều đỏ (0.113751ms)
+  ✔ không đích → theo dõi; null → thiếu số (0.088209ms)
+✔ danhGia (1.433554ms)
+▶ bienDong
+  ✔ đi ngược hướng tốt quá ngưỡng là xấu, trong ngưỡng thì không (0.115918ms)
+  ✔ từ 0 lên khi hướng giảm là xấu (pct không tính được) (0.087543ms)
+  ✔ thiếu hôm qua → null (0.069501ms)
+✔ bienDong (0.60138ms)
+▶ oBacGiam
+  ✔ tin rời ô (gắn căn) không tính là tụt (0.349253ms)
+  ✔ bậc trên co, bậc dưới tăng tương ứng → nghi tụt (0.131792ms)
+  ✔ co nhỏ hơn ngưỡng tuyệt đối hoặc ô nhỏ → bỏ qua (nhiễu) (0.081251ms)
+✔ oBacGiam (0.717631ms)
+▶ TB-AC-6 đổi thang
+  ✔ TB-AC-6 NS3 không so khác thang: không ô co lại hay rời ô, có dòng «đổi thang, không so» (0.609131ms)
+  ✔ TB-AC-6 cùng thang vẫn so như cũ (0.075668ms)
+  ✔ TB-AC-6 NS1 theo thang mới: 0 căn từ B3, không cộng dòng thang cũ (kèm chiều đỏ) (0.822591ms)
+  ✔ TB-AC-6 một ảnh chụp: không so, không lỗi (0.066375ms)
+✔ TB-AC-6 đổi thang (1.673931ms)
+▶ goiY và markdown
+  ✔ bảng mục tiêu đề xuất → gợi ý cho Mạnh; độ tươi, thẻ chờ → cho điều phối (0.365503ms)
+  ✔ đã duyệt thì không còn gợi ý MT (0.989717ms)
+  ✔ markdown có đủ phần và nhãn trạng thái mục tiêu (8.832702ms)
+  ✔ định dạng số và ngày (0.082625ms)
+✔ goiY và markdown (10.41309ms)
+▶ bất biến của CLI
+  ✔ mọi truy vấn trong giao dịch READ ONLY rồi ROLLBACK; không câu ghi nào (0.137418ms)
+  ✔ SPL: không đọc tên nguồn thật; không gọi model (0.077251ms)
+  ✔ mọi chỉ số trong muc-tieu.json có tên, nhóm, hướng (0.143668ms)
+✔ bất biến của CLI (0.430129ms)
+▶ TL-AC-2 kiểm mã từ S10 không dựa vào sức khoẻ (khai-slo-s10-s11 AC-4)
+  ✔ S10 tươi, S11 chưa có dữ liệu và có trong báo cáo → qua, đếm 2 (0.171626ms)
+  ✔ S10, S11 đều tươi → vẫn qua, đếm 2 (bản cũ đếm 0 và đỏ oan) (0.059042ms)
+  ✔ hàng hỏng nằm ở ô đã biết cũng tính là có mặt (0.039625ms)
+  ✔ chiều đỏ: S11 hỏng mà báo cáo không có → gọi tên S11/- (0.044292ms)
+✔ TL-AC-2 kiểm mã từ S10 không dựa vào sức khoẻ (khai-slo-s10-s11 AC-4) (0.38542ms)
+▶ TL-AC-1 hàm kiểm mã nguồn hai chiều
+  ✔ S01, S10, S11 qua; tên lạ, chữ thường, một chữ số bị gọi tên (0.037292ms)
+✔ TL-AC-1 hàm kiểm mã nguồn hai chiều (0.063209ms)
+TL-AC-2 độ tươi mã từ S10: 0 (bộ đăng ký active có 0)
+▶ gom() trên DB local (chỉ đọc)
+  ✔ ra đủ số chính, không để giao dịch mở (42.913248ms)
+✔ gom() trên DB local (chỉ đọc) (43.078917ms)
+▶ ô đã biết và ngày thu trọn (07/11, liên lạc soát báo cáo ngày đầu)
+  ✔ ô đã biết còn hạn không tính đỏ; hết hạn thì tính lại; khác chỉ số thì không áp (0.123251ms)
+  ✔ ngày d trọn khi lần thu cuối đã qua 00:00 giờ VN ngày d+1 (0.051751ms)
+✔ ô đã biết và ngày thu trọn (07/11, liên lạc soát báo cáo ngày đầu) (0.246835ms)
+# remove loi that: rc=128
+# remove loi that: rc=128
+✔ BW-AC-2 kho chinh, remove loi: gỡ đúng worktree tạm, worktree của phiên khác còn metadata (23.360537ms)
+✔ BW-AC-2 kho chinh, remove ok: gỡ đúng worktree tạm, worktree của phiên khác còn metadata (20.065133ms)
+✔ BW-AC-2 kho lienket, remove loi: gỡ đúng worktree tạm, worktree của phiên khác còn metadata (28.660208ms)
+✔ BW-AC-2 kho lienket, remove ok: gỡ đúng worktree tạm, worktree của phiên khác còn metadata (20.404677ms)
+✔ AC-1 ma trận 8 dòng sổ nguồn: NULL, rỗng, khoảng trắng, thiếu cột, null, số bị bỏ; tên thật cắt khoảng trắng, chữ thường (1.797016ms)
+✔ AC-2 tên rỗng không khớp mọi chuỗi; tên thật vẫn bắt được, không phân biệt hoa thường (0.118751ms)
+✔ AC-3 script đo ba vai nạp tên qua napTenNguon, chặn danh sách rỗng, soát trang qua coTenNguonTrong; không còn real_name.toLowerCase() (0.567463ms)
+✔ AC-4 không còn tên nguồn nào thì dừng với thông điệp ghim; một tên là đủ để chạy tiếp (0.188043ms)
+✔ deals-gate đạt trên bản lành, đỏ khi gài dealMediaSrc hay ?path= (413.650972ms)
+✔ VH1-AC-1 bảng điều kiện: s03 theo tín hiệu L6 và heartbeat DOWN ngày/đêm ở biên (1.234844ms)
+✔ VH1-AC-1 bảng điều kiện: facts, model, l5b, job ở biên (0.479587ms)
+✔ VH1-AC-1 luật hồi hai lượt liền: một dòng up lẻ không đóng (0.810174ms)
+✔ VH1-AC-2 khử trùng: lặp, mất tệp trạng thái, hai điều kiện (901.29721ms)
+✔ VH1-AC-3 vòng đời: nhắc ở 6:00 không ở 5:59, đóng khi hồi, tái phát mở mới (0.227627ms)
+✔ VH1-AC-3 tệp trạng thái hỏng không làm chết lượt (0.203585ms)
+✔ VH1-AC-4 nội dung khuôn đóng, không chép log thô (1.081176ms)
+✔ VH1-AC-5 soát tầng A chặn trước khi gửi (400.685274ms)
+✔ VH1-AC-6 khuôn AUTH FAIL và đọc từ log job (267.469865ms)
+✔ VH1-AC-6 đọc đuôi tệp lớn và vạch nước khi log xoay (20.551928ms)
+✔ VH1-AC-9 kênh duy nhất: kho riêng tư, gói tin dispatch round-trip, kiểm tĩnh (145.482556ms)
+✔ VH1-AC-10 gh hỏng: thoát 4, lượt sau gửi lại (1893.243483ms)
+✔ VH1-AC-10 nguồn vắng và DB chết: WARN, không issue giả, điều kiện khác vẫn xét (282.370159ms)
+✔ VH1-AC-10 hai lượt chồng nhau: lượt sau nhường (0.455504ms)
+✔ VH1-AC-1 ngưỡng là bản duy nhất (0.046876ms)
+✔ VH1-AC-10 lối vào chạy qua symlink (launchd gọi qua ~/dev/one-invest) không câm (114.486327ms)
+✔ VH1-AC-1 job-fail có ca hồi: job bật đỏ rồi lượt kế thoát 0 → đóng sau hai lượt (0.246794ms)
+✔ VH1-AC-10 thiếu DATABASE_URL: dùng DB máy thu mặc định, không tắt im model-hong (105.956045ms)
+✔ VH1-AC-10 nguồn vắng không đóng issue đang mở như «đã hồi» (0.19796ms)
+✔ VH1-AC-10 không biết dòng up: dòng L6 cũ không mở s03, dòng L6 trong 60′ thì mở (0.06325ms)
+✔ VH1-AC-5 đầu-cuối từng ca cấy: thoát 3, 0 lời gọi ghi, dòng chặn không mang tên (677.110542ms)
+✔ VH1C-AC-1 thiếu thư mục state: tự tạo, vẫn gửi; đối chứng state có sẵn (228.753609ms)
+✔ VH1C-AC-2 lỗi khoá khác «đã có lượt khác»: chạy không khoá, báo khoa-luot-hong, mã 5, hồi đóng (819.328189ms)
+✔ VH1C-AC-3 khoá còn mới của lượt khác (14′59″): nhường, 0 lời gọi gh, khoá nguyên inode và mtime (0.436754ms)
+✔ VH1C-AC-4 biên khoá cũ: 15′00″ chiếm lại, 14′59″ nhường; đầu-cuối khoá 20′ chạy trọn và trả (106.134503ms)
+✔ VH1C-AC-5 (a) A thấy khoá cũ, B chiếm trước: A nhường, khoá của B nguyên (0.518588ms)
+✔ VH1C-AC-5 (b) ba bên: A, B cùng thấy khoá cũ, B chiếm xong, C mở khoá trong lúc A chiếm — tối đa một lượt giữ (0.55038ms)
+✔ VH1C-AC-5 khoá chiếm của lượt chiếm đã chết (≥ 15′): lượt gặp nó xoá rồi nhường, lượt kế lấy được (0.392711ms)
+✔ VH1C-AC-5 (c) 20 cặp tiến trình thật cùng lúc: mỗi cặp đúng một lượt gửi (6558.608743ms)
+✔ VH1C-AC-6 lượt chỉ trả khoá của chính nó; đối chứng không ai chiếm thì xoá (0.466671ms)
+✔ VH1C-AC-2 lỗi khoá mức hàm: ENOTDIR trả mã, thiếu thư mục thì tự tạo (0.248627ms)
+✔ VH1C-AC-7 mã thoát 5 được khai ở chú thích đầu tệp (1.408012ms)
+✔ SS-AC-8 cấp qua mgmt, ghi cloud.env trên dòng riêng, không in token; chỉ băm rời máy (11.20568ms)
+✔ SS-AC-9 từ chối khi đã có token trong tệp hoặc tên đang hiệu lực; thu hồi qua mgmt (6.219137ms)
+✔ SS-AC-8b mgmtExec thật với fetchImpl giả: header Bearer từ cloud.env, body chỉ có băm; [] thoát 2; nạp module không gọi mạng (122.407648ms)
+(node:1673) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///repo/app/src/lib/api-surface.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /repo/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ E6 sổ thật qua; hai route tin rao public + publicOffers; v1/offers, v1/deals vẫn ops (1468.155137ms)
+✔ E6 đối chứng: mỗi đột biến đỏ đúng thông điệp ghim (950.846302ms)
+✔ E6 bảng đột biến đầy đủ chạy qua cửa dòng lệnh (1423.188273ms)
+✔ E6 smoke bề mặt có ca khách gọi tin rao 200 và v1/offers 401 (18.624036ms)
+✔ HT23-AC-3 sổ thật 0 vi phạm; route public cấy đọc airdna_scores đỏ đúng MSG.publicS02 (672.02604ms)
+✔ HT23-AC-5 mọi route public 0 vi phạm S02; đối chứng: cấy lại JOIN cũ thì đúng một route v1/markets đỏ (634.987926ms)
+✔ HT23-AC-6 sổ: v1/markets public, GET, ghi chú không mang số S02 (0.189251ms)
+check-freshness.test: bỏ qua — thiếu DATABASE_URL (chạy qua db/db-thu.sh oneinvest_suite_<bộ> --chay)
+✔ scripts/check-freshness.test.mjs (92.734223ms)
+(node:1684) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///repo/app/src/lib/api-surface.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /repo/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ E6 bản khai thật qua; oneinvest_get_listings public, oneinvest_get_offers ops (31.422399ms)
+✔ E6 đối chứng: bỏ câu chưa hứa ổn định đỏ ON DINH; bảng đột biến còn đúng thông điệp (1.838725ms)
+node:os:306
+    throw new ERR_SYSTEM_ERROR(ctx);
+          ^
+
+SystemError [ERR_SYSTEM_ERROR]: A system error occurred: uv_os_get_passwd returned ENOENT (no such file or directory)
+    at Object.userInfo (node:os:306:11)
+    at file:///repo/scripts/chep-db-sang-m5.mjs:29:23
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  code: 'ERR_SYSTEM_ERROR',
+  info: {
+    errno: -2,
+    code: 'ENOENT',
+    message: 'no such file or directory',
+    syscall: 'uv_os_get_passwd'
+  },
+  errno: [Getter/Setter],
+  syscall: [Getter/Setter]
+}
+
+Node.js v24.22.3
+✖ scripts/chep-db-sang-m5.test.mjs (35.371932ms)
+# DF-AC-3 CI=true: exit 0 · ℹ tests 1 · ℹ pass 1 · ℹ fail 0
+# DF-AC-3 không CI: exit 1 · ℹ tests 2 · ℹ pass 1 · ℹ fail 1
+# DF-AC-3 chiều đỏ thiếu mục: exit 1 · ℹ tests 2 · ℹ pass 1 · ℹ fail 1
+▶ Ngoài-1 DF-AC-3 bỏ qua trên CI
+  ✔ mục DF-AC-3 có trong danh sách app và khớp ca thật lồng trong describe (5.501922ms)
+  ✔ CI=true với mục DF-AC-3 → ca DB thật bị lọc, job xanh (54.465099ms)
+  ✔ không CI → ca DB thật vẫn chạy và đỏ khi thiếu dữ liệu (60.847571ms)
+  ✔ chiều đỏ: CI=true thiếu mục DF-AC-3 → job đỏ như trước bản sửa (64.105807ms)
+✔ Ngoài-1 DF-AC-3 bỏ qua trên CI (185.613698ms)
+✔ CTU-AC-1 nguoiChay: uid:gid của tiến trình gọi, HOME ghi được; root thì dừng có tên (1.035093ms)
+✔ CTU-AC-2 lenhDocker: --user đứng trước ảnh node, HOME đặt và tạo trước script; thiếu user hay user root thì ném (0.24221ms)
+✔ CTU-AC-3 bộ đọc kết quả: thiếu mốc ghi đầu, chmod, tệp 0644 hay đọc lại thì KHONG DO DUOC, không ra BI_CHAN (0.20221ms)
+﹣ CTU-AC-3 container thật: id -u bằng uid gọi, ghi vào tệp 0444 bị từ chối; đối chứng root ghi được (0.097709ms) # CI không chạy container node riêng (ci-test-local là công cụ máy)
+▶ AU11-AC-3 bước chờ PostGIS tạm (au11-ac3-postgis-tam-chap-chon)
+  ✔ AU11-AC-3 bước chờ PostGIS tạm qua được lần khởi động lại sau khởi tạo (0.541421ms)
+  ✔ AU11-AC-3 choPostgisTam không thấy mốc thì hết hạn đúng tên bước (1005.862619ms)
+  ✔ AU11-AC-3 choPostgisTam lỗi giữa chừng thì đếm lại từ đầu (31.465648ms)
+# AU11-AC-4 CI=true: exit 0 · ℹ tests 1 · ℹ pass 1 · ℹ fail 0
+# AU11-AC-4 không CI: exit 1 · ℹ tests 2 · ℹ pass 1 · ℹ fail 1
+# AU11-AC-4 danh sách: 64 ca (app 11, pipeline 34, agent 1, scripts 18) · lỗi 0
+# AU11-AC-4 chiều đỏ: scripts/audit-all.test.mjs: không còn ca «ca không có trong tệp» | scripts/check-freshness.test.mjs: «GT-AC-1 importer thật» là ca đỏ sẵn của main — không được bỏ qua
+  ✔ AU11-AC-3 choPostgisTam SELECT chưa ổn thì hết hạn đúng tên bước (321.836213ms)
+✔ AU11-AC-3 bước chờ PostGIS tạm (au11-ac3-postgis-tam-chap-chon) (1360.567951ms)
+✔ AU11-AC-3 ci-db-init (0.313712ms)
+▶ AU11-AC-4 helper bỏ qua ca cần dữ liệu thật
+  ✔ AU11-AC-4 CI=true thiếu dữ liệu → bỏ qua kèm lý do (83.192598ms)
+  ✔ AU11-AC-4 không CI → ca vẫn chạy và đỏ như cũ (50.056476ms)
+  ✔ AU11-AC-4 danh sách bỏ qua không chứa GT-AC-1/job-exit và mọi mục còn khớp tệp (49.434263ms)
+  ✔ AU11-AC-4 lời gọi helper ngoài danh sách → lỗi gọi tên ca (1.859058ms)
+✔ AU11-AC-4 helper bỏ qua ca cần dữ liệu thật (184.81698ms)
+✔ CD-AC-4 job giờ: bảy bước đúng thứ tự, dấu ghi SAU bước cuối (kèm chiều đỏ) (79.430107ms)
+✔ CD-AC-4 job giờ: bước lỗi → mã hỏng đầu tiên, KHÔNG ghi dấu (kèm chiều đỏ) (70.096234ms)
+✔ CD-AC-4 job giờ: khoá của PID sống → bỏ lượt, 0 bước, thoát 0; khoá của PID chết → gỡ và chạy (39.503594ms)
+✔ CD-AC-5 bản trước vòng chạy đủ mười một bước (nền so sánh) (0.212418ms)
+✔ CD-AC-5 ma trận năm ô dấu: vắng · tươi · cũ 7200 · rác · khoá sống (kèm chiều đỏ) (328.484897ms)
+▶ PB5 data-api-don-ten-nguon
+  ✔ PB5-AC-1 cây thật: ngoài định danh lược đồ đã biết 0 cụm, tên tệp 0; thước thấy các định danh biết (196.677752ms)
+  ✔ PB5-AC-2 danh sách tên rỗng thì thước dừng, không chạy mù (10.908387ms)
+  ✔ PB5-AC-2 CLI: migration không có tên nguồn → thoát khác 0, «không rút được tên nào»; đủ migration → thoát 0 (510.127101ms)
+  ▶ PB5-AC-3 ca phá trên bản sao: mỗi kiểu rò đỏ đúng loại, mã, tệp
+    ✔ bản sao chưa phá: 0 vi phạm (đối chứng của các ca dưới) (128.737286ms)
+    ✔ phá chú thích SQL → đúng một vi phạm «chu-thich S02 data-api/db/schema.sql» (157.472785ms)
+    ✔ phá chuỗi dữ liệu SQL → đúng một vi phạm «chuoi S03 data-api/db/schema.sql» (81.177123ms)
+    ✔ phá chú thích TS → đúng một vi phạm «chu-thich S03 data-api/src/routes/deals.ts» (66.823956ms)
+    ✔ phá chuỗi TS → đúng một vi phạm «chuoi S01 data-api/src/routes/deals.ts» (71.867416ms)
+    ✔ phá định danh mới ngoài danh sách → đúng một vi phạm «dinh-danh S02 data-api/db/schema.sql» (64.415102ms)
+    ✔ phá README (md) → đúng một vi phạm «chu-thich S02 data-api/README.md» (60.756028ms)
+    ✔ phá Dockerfile (tệp không đuôi) → đúng một vi phạm «chu-thich S01 data-api/Dockerfile» (63.407759ms)
+    ✔ phá tên tệp → đúng một vi phạm «ten-tep S04 data-api/db/stg_«S04».sql» (61.83937ms)
+  ✔ PB5-AC-3 ca phá trên bản sao: mỗi kiểu rò đỏ đúng loại, mã, tệp (757.026454ms)
+  ▶ PB5-AC-4 lược đồ mẫu data-api/db + seed.sql dựng ra như trước khi dọn
+    ✔ cây thật: cùng danh sách bảng/view với mốc PB21, cùng lỗi có sẵn, cùng mặc định cột, source_registry đúng ánh xạ (835.506133ms)
+    ✔ đối chứng đỏ: bản sao cấy tên nguồn thật vào source_registry ở schema.sql → dòng S03 lệch ánh xạ (806.893132ms)
+    ✔ đối chứng đỏ: bản sao bỏ khúc 018 → thiếu đúng ops_audit (453.170142ms)
+    ✔ PB21 đối chứng đỏ: bản sao cấy bảng lạ vào schema.sql → thừa đúng BASE TABLE pb21_bang_la (531.587239ms)
+    ✔ PB21 đối chứng đỏ: bản sao cấy view lạ vào schema.sql → thừa đúng VIEW pb21_view_la (786.243363ms)
+    ✔ đối chứng đỏ: bản sao đổi s03-groups thành s03-group ở khúc 013 → dòng S03 lệch ánh xạ (504.713336ms)
+  ✔ PB5-AC-4 lược đồ mẫu data-api/db + seed.sql dựng ra như trước khi dọn (3918.599891ms)
+✔ PB5 data-api-don-ten-nguon (5393.979381ms)
+✔ db-sao-luu bỏ DB thử của suite, ghi tên vào thong-tin.txt, DB khác vẫn sao lưu (58.555217ms)
+✔ chiều đỏ: bản sao bỏ bộ lọc → ghim oneinvest_suite_mau (45.410436ms)
+﹣ chay-trong: lượt lành — container riêng, DB trống từ migration, CI=true, dọn sạch, mã lượt = mã lệnh (0.889174ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong: bị TERM giữa chừng — container bị xoá, mã 143 (0.156043ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong chiều đỏ: bỏ bước xoá container → ghim «container còn sau lượt» (0.119876ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong chiều đỏ: rơi về cụm thật → ghim «DB suite trong cụm thật» (0.05575ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong: hai lượt song song — container và cổng riêng, không thấy bảng của nhau, cả hai thoát 0 (0.053667ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong: lượt thứ ba khi đã có hai cụm sống — không dựng container, chờ quá trần thì thoát 4 (0.042084ms) # CI không có docker riêng và container one-invest-db
+﹣ chay-trong chiều đỏ: bỏ trần → ghim «container thứ ba» (0.039751ms) # CI không có docker riêng và container one-invest-db
+✔ không có lệnh docker (CI=true): bảy ca bỏ qua, hook dọn không làm đỏ tệp (67.902591ms)
+✔ DT-AC-1 lệnh nhận DB của riêng lượt, DB xoá khi xong, DB chung không nhận lệnh ghi (34.308298ms)
+✔ DT-AC-1 URL đang trỏ DB chung thì vẫn đổi sang DB riêng (68.373053ms)
+✔ DT-AC-1 URL DB chung không có tên đăng nhập vẫn đổi sang DB riêng (33.172121ms)
+✔ DT-AC-1 đối chứng: bản script bỏ nhánh đổi URL thì DB chung lọt và ca trên phải đỏ (4.286496ms)
+✔ DT-AC-1 mã thoát của lệnh giữ nguyên, lệnh đỏ vẫn xoá DB (27.385738ms)
+✔ DT-AC-1 SIGTERM dừng lệnh và xoá DB (55.050062ms)
+✔ DT-AC-2 URL đã trỏ DB thử khác thì giữ, không gọi docker (17.599236ms)
+✔ DT-AC-2 cùng tên oneinvest ở máy chủ khác cổng thì giữ nguyên URL; 127.0.0.1:5433 vẫn là DB chung (61.564619ms)
+✔ DT-AC-2 tên DB chỉ bắt đầu bằng oneinvest thì không bị coi là DB chung (8.567783ms)
+✔ DT-AC-2 đĩa VM dưới 10 GB: dừng trước khi chép, lệnh không chạy (23.546496ms)
+✔ DT-AC-2 chế độ cũ không đổi: tên oneinvest bị từ chối, --xoa chỉ xoá đúng tên (18.37241ms)
+✔ DT-AC-2 CI không có container: chạy thẳng trên Postgres của CI (8.818994ms)
+✔ DT-AC-2 máy không có container: dừng, lệnh không chạy, không rơi về DB chung (9.601ms)
+✔ DT-AC-2 tên không thuộc oneinvest_suite_* bị từ chối (3.821617ms)
+✔ DT-AC-3 mẫu cùng dấu lược đồ và còn mới: không dump (29.789509ms)
+✔ DT-AC-3 lược đồ DB chung đổi: dựng lại mẫu rồi mới chạy, dump đọc từ DB chung, đích là bản mới (95.85825ms)
+✔ DT-AC-3 mẫu quá 24 giờ hoặc chưa có: dựng lại (153.579043ms)
+✔ DT-AC-3 VACUUM ANALYZE lỗi: không đổi tên vào chỗ mẫu, lệnh không chạy (41.297526ms)
+✔ DT-AC-3 bên khác dựng xong ngay trước khi xin khoá: không dựng lần hai (33.097579ms)
+✔ DT-AC-3 DB của lượt đã chết được dọn, DB của lượt đang sống thì giữ (28.945918ms)
+✔ DT-AC-7 cả ba bộ test đi qua db-thu --chay (3.673282ms)
+✔ DT-AC-5 executor sellers_chip đi qua db-thu (7.668692ms)
+✔ DT-AC-7 không tệp test nào của ba bộ, kể cả tệp chúng import, tự trỏ DB chung (3810.423006ms)
+✔ DT-AC-7 đối chứng: bộ quét bắt đúng các dạng lọt, bỏ qua các dạng lành (0.232086ms)
+(node:1908) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DL-AC-1 mỗi ca của ma trận đổi dấu theo ba điểm (1991.100892ms)
+✔ DL-AC-2 mỗi ca của ma trận đổi dấu theo ba điểm (0.113793ms)
+✔ DL-AC-3 mỗi ca của ma trận đổi dấu theo ba điểm (0.0295ms)
+✔ DL-AC-4 mỗi ca của ma trận đổi dấu theo ba điểm (0.046667ms)
+✔ DL-AC-5 mỗi ca của ma trận đổi dấu theo ba điểm (0.031667ms)
+✔ DL-AC-6 mỗi ca của ma trận đổi dấu theo ba điểm (0.022375ms)
+✔ DL-AC-7 dữ liệu, thống kê, sequence, schema rác và đọc lặp không đổi dấu; schema không đuôi số thì đổi (0.065625ms)
+✔ DL-AC-9 câu cũ khớp từng ô kỳ vọng, đột biến chỉ làm sai đúng ca của nó, test chỉ nối DB của nó và xoá DB khi xong (0.149376ms)
+✔ DL-AC-9b chỉ lỗi máy chủ không nghe mới cho bỏ qua ca DL-; sai mật khẩu, thiếu DB, thiếu module thì đỏ (0.139667ms)
+✔ DL-AC-8 dấu đọc từ db/dau-luoc-do.sql, chạy chỉ đọc, --dau in dấu mà không chép hay dump (28.364579ms)
+✔ DL-AC-8 đối chứng: bản chép script bỏ cờ chỉ đọc thì thước đỏ (5.50184ms)
+✔ NDF-AC-1 surface_globs là danh sách dương: app/src/app, tệp thẳng trong components, 13 thư mục giao diện (4.905876ms)
+▶ NDF-AC-2 mọi thư mục components thuộc vùng giao diện hoặc vendor, không cả hai
+  ✔ NDF-AC-2 cây thật (4.751374ms)
+  ✔ NDF-AC-2 chiều đỏ: thư mục thật moi-khong-khai trên bản sao → «thư mục chưa khai» (6.412639ms)
+  ✔ NDF-AC-2 chiều đỏ: surface_globs bản sao có ui/** → «vừa vùng giao diện vừa vendor: ui» (4.129702ms)
+✔ NDF-AC-2 mọi thư mục components thuộc vùng giao diện hoặc vendor, không cả hai (15.626427ms)
+﹣ NDF-AC-3 số tệp khớp vùng mới = vùng cũ trừ tệp vendor (bộ khớp của kit), và 0 hex thô (0.153585ms) # CI không cài acceptance-gate — ca nạp kit chỉ chạy ở máy local
+▶ NDF-AC-4 sàn thiết kế S4 đã nối
+  ✔ NDF-AC-4 khoá floor đường không số, ghi chú cũ đã gỡ (2.131227ms)
+  ﹣ NDF-AC-4 docBac của kit thấy floor; chayS4 chặn hex dưới finder, không chặn dưới ui (0.514379ms) # CI không cài acceptance-gate — ca nạp kit chỉ chạy ở máy local
+✔ NDF-AC-4 sàn thiết kế S4 đã nối (3.07561ms)
+▶ assertLocalDatabaseUrl
+  ✔ nhận localhost / 127.0.0.1 / ::1 (0.636006ms)
+  ✔ từ chối host không local, kể cả ghi đè qua ?host= (0.655339ms)
+  ✔ chạy CLI với DATABASE_URL cloud → exit 2, không kết nối (27.726074ms)
+✔ assertLocalDatabaseUrl (29.674466ms)
+▶ hashPassword
+  ✔ định dạng <salt-hex>$<key-hex>, verify được bằng scrypt thuần (như app/src/lib/auth.ts) (126.952896ms)
+✔ hashPassword (127.049771ms)
+▶ tệp thông tin đăng nhập
+  ✔ .claude/ops-test-account.json bị git check-ignore (56.998121ms)
+  ✔ đường dẫn ngoài repo không coi là ignored (script sẽ từ chối ghi) (1.596347ms)
+✔ tệp thông tin đăng nhập (58.72301ms)
+▶ rào DB và đồng bộ cloud
+  ✔ DB không có schema auth của onehub → từ chối, chỉ đọc information_schema (0.286878ms)
+  ✔ users/sessions không nằm trong FILL của pipeline/sync-cloud.mjs (4.275163ms)
+✔ rào DB và đồng bộ cloud (4.689916ms)
+▶ ensureAccount (DB local, ROLLBACK)
+  ✔ tạo → giữ nguyên (idempotent) → xoay (200.374575ms)
+✔ ensureAccount (DB local, ROLLBACK) (315.311866ms)
+▶ vai viewer (--vai viewer, hồ sơ viewer-khong-thay-the-duyet E10)
+  ✔ (a) tài khoản viewer-test@local.test mang role viewer, gọi lại giữ nguyên (54.996978ms)
+  ✔ (b) .claude/viewer-test-account.json bị git check-ignore (16.62427ms)
+  ✔ (c) --vai lạ → exit 2, nêu hai vai, không kết nối DB (24.321295ms)
+  ✔ (e) --vai ops → tài khoản ops-role-test@local.test, tệp riêng bị git check-ignore (anh-goc-qua-may-chu AC-9) (17.411276ms)
+  ✔ (d) không cờ --vai → như hôm nay (0.149168ms)
+✔ vai viewer (--vai viewer, hồ sơ viewer-khong-thay-the-duyet E10) (119.850959ms)
+✔ parseActionId: form có server action → tên trường; form trần → null (0.368003ms)
+✔ parseHiddenNext: đọc value của trường ẩn next; form không có next → null (0.107751ms)
+✔ NEXT_CASES có cả đối chứng dương (giữ đường trong site) lẫn đường ra ngoài bị đổi thành / (0.319294ms)
+▶ checkRegisterResponse
+  ✔ 303 về đúng next + cookie HttpOnly → không lỗi (0.135876ms)
+  ✔ thiếu cookie → lỗi ghim (0.09925ms)
+  ✔ cookie không HttpOnly → lỗi ghim (0.043459ms)
+  ✔ trả 200 → lỗi ghim mã (0.05175ms)
+  ✔ chuyển về chỗ khác next → lỗi ghim (0.043209ms)
+✔ checkRegisterResponse (0.541046ms)
+▶ checkDuplicateResponse
+  ✔ email trùng về /register?error= → không lỗi (0.076417ms)
+  ✔ email trùng mà vẫn vào trang đích → lỗi ghim (1.258845ms)
+✔ checkDuplicateResponse (1.439555ms)
+✔ smokeEmail mang tiền tố dọn, mỗi lần một địa chỉ (0.255961ms)
+▶ cleanupSmokeUsers (DB local, ROLLBACK)
+  ✔ dọn rác sót: xoá mọi email tiền tố smoke, giữ tài khoản khác (5.785134ms)
+✔ cleanupSmokeUsers (DB local, ROLLBACK) (78.845686ms)
+✔ mẫu thật 23/11 12Z → 25/11 03:11:41Z: n=15, trung vị 99, p75 174 (39.2218ms)
+✔ cửa sổ rỗng → n=0, không trung vị giả (47.246536ms)
+✔ ca tay: lần cấp theo sau bởi thu-hoi thì mốc kết là thu-hoi (1.714015ms)
+✔ chiều đỏ: bản sao bỏ lọc cửa sổ --tu → ghim «n khác 15» (43.967799ms)
+✔ SCC-6: mọi câu gửi cloud là SELECT khoá + cột trong giao dịch chỉ đọc, không mang tên nguồn; đếm tại máy đúng (5.384672ms)
+✔ SCC-6: chiều đỏ — bản đo lọc ở cloud bằng mẫu tên nguồn bị chặn trước khi gửi, thông điệp nêu câu, không in token (2.450604ms)
+✔ SCC-6: đếm thô độc lập — khớp thẳng chuỗi gốc không phân biệt hoa thường, token ngắn chỉ khi đứng riêng; payload đã che ra 0 (2.101643ms)
+(node:2417) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///repo/app/src/lib/map-colors.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /repo/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ DHT-AC-1 không còn hex thô trong mã giao diện ngoài vendor
+  ✔ DHT-AC-1 (a) quét vùng giao diện trừ vendor → 0 chỗ (638.72676ms)
+  ✔ DHT-AC-1 (b) đối chứng dương: năm tệp ở 3936e3d0 báo đúng 15 chỗ đo sẵn (216.786634ms)
+  ✔ DHT-AC-1 (c) chèn một hex vào bản sao mini-map.tsx → báo đúng tệp và dòng (4.010659ms)
+  ﹣ DHT-AC-1 (d) regex của test trùng RE_HEX của design-floor S4 (kit 2.35.0) (0.233585ms) # không có acceptance-gate 2.35.0 ở máy này — ca ghim regex chỉ chạy ở máy có kit
+✔ DHT-AC-1 không còn hex thô trong mã giao diện ngoài vendor (860.405937ms)
+▶ DHT-AC-2 14 màu bản đồ ở lib/map-colors.ts giữ đúng giá trị cũ
+  ✔ DHT-AC-2 mỗi tên vai mang đúng giá trị của bảng (38.58496ms)
+  ✔ DHT-AC-2 chiều đỏ: bảng đổi một giá trị → báo đúng tên vai đó (0.321836ms)
+✔ DHT-AC-2 14 màu bản đồ ở lib/map-colors.ts giữ đúng giá trị cũ (40.466102ms)
+▶ DHT-AC-3 chỗ dùng trỏ đúng tên vai
+  ✔ DHT-AC-3 bảy neo có mặt (14.677627ms)
+  ✔ DHT-AC-3 chiều đỏ: bins bỏ NO_DATA_COLOR_DARK → đỏ ghim «bins tái xuất ba hằng bậc» (8.426782ms)
+  ✔ DHT-AC-3 chiều đỏ: choropleth đảo dark/light → đỏ ghim «choropleth viền sáng/tối» (2.791566ms)
+  ✔ DHT-AC-3 chiều đỏ: listings đảo ink/paper → đỏ ghim «nhãn giá mực» (6.561766ms)
+  ✔ DHT-AC-3 chiều đỏ: mini-map đảo active/idle → đỏ ghim «mini-map phường đang xem/khác» (6.932518ms)
+✔ DHT-AC-3 chỗ dùng trỏ đúng tên vai (39.678845ms)
+✔ DHT-AC-4 mặt nạ quét của Sankey dùng black (cùng alpha với #000) (2.573022ms)
+▶ DHT-AC-5 MAP_FILES chỉ còn tệp lib và SKILL.md khớp
+  ✔ DHT-AC-5 MAP_FILES bằng danh sách viết trước và SKILL.md khớp (2.966276ms)
+  ✔ DHT-AC-5 chiều đỏ: SKILL.md thêm một tệp → lệch, gọi tên tệp thừa (2.329521ms)
+✔ DHT-AC-5 MAP_FILES chỉ còn tệp lib và SKILL.md khớp (5.395672ms)
+▶ LBM-AC-2 danh sách tệp bản đồ chỉ ghim chữ một chỗ
+  ✔ LBM-AC-2 không tệp test nào (app/ git theo dõi + scripts/*.test.mjs) ghim lại mảng danh sách (278.793006ms)
+  ✔ LBM-AC-2 chiều đỏ: chèn mảng chữ (nháy kép, đơn, backtick) vào LB-AC-1 hay test plugin lint → gọi đúng tệp (2.8514ms)
+✔ LBM-AC-2 danh sách tệp bản đồ chỉ ghim chữ một chỗ (281.749199ms)
+✔ LBM-AC-3 đổi danh sách ở eslint + SKILL.md mà không đổi danh sách viết trước → DHT-AC-5 đỏ; đổi cả ba → xanh (1.305511ms)
+▶ DHT-AC-8 vòng không đụng thư mục vendor
+  ✔ DHT-AC-8 commit của vòng từ 3936e3d0 không đổi tệp vendor (316.714418ms)
+  ✔ DHT-AC-8 chiều đỏ và đối chứng: commit của vòng chạm vendor bị bắt, commit chỉ chạm vendor không tính (0.065042ms)
+✔ DHT-AC-8 vòng không đụng thư mục vendor (316.851169ms)
+✔ DBS-AC-7 vòng không thêm migration, không câu ghi mới vào bảng căn/thẻ, không đổi route decide (393.956466ms)
+✔ DBS-AC-7 sau khi gộp: đo đúng commit của vòng, PR sau thêm migration hay câu ghi không làm đỏ (965.44289ms)
+✔ S4V-AC-7 — dựng worktree: env, node_modules, types; không ghi đè, không chép tệp ngoài .worktreeinclude; chạy lại không đổi (101.465799ms)
+✔ S4V-AC-7 — next typegen có thì sinh types bằng nó; đích là checkout chính thì thoát 2, không tạo tệp (86.979881ms)
+✔ S4V-AC-7 — kiểm tsc: xanh thì thoát 0, đỏ thì thoát 1 và in «tsc: đỏ» (97.441638ms)
+✔ S4V-AC-7 — lock lệch: không nối node_modules thư mục đó, in «lock lệch», thoát 3; node_modules checkout chính nguyên (59.722394ms)
+✔ EC-AC-6 dãy bước: lành → sáu bước (pl34-lich-dem-sau-buoc AC-1), enrich cuối, trong agent/, LIMIT 50; ENRICH_LIMIT ghi đè; nạp hỏng thì không enrich (191.760459ms)
+✔ MH1 enrich-run trong chuỗi nạp chạy node --env-file=<kho>/.env; kho không có .env vẫn chạy (mảng rỗng dưới set -u) (131.174265ms)
+✔ chiều đỏ MH1: bỏ --env-file khỏi bước enrich → đỏ «enrich-run thiếu --env-file» (53.004002ms)
+✔ EC-AC-6 chiều đỏ: bỏ dòng job_run enrich-run → thiếu bước enrich-run (50.44898ms)
+✔ EC-AC-7 mã job: ma trận bốn dòng (249.478627ms)
+✔ EC-AC-7 chiều đỏ: gọi enrich trần (không job_run) → mã enrich bị nuốt (73.040884ms)
+✔ EC-AC-8 nhả khoá: enrich không giữ khoá nạp; khoá của job khác còn sau khi job thoát (48.819549ms)
+✔ EC-AC-8 chiều đỏ: bỏ dòng nhả khoá → enrich chạy khi còn giữ khoá nạp (44.171717ms)
+✔ EC-AC-8 chiều đỏ: bỏ cả gỡ trap lẫn kiểm pid → xoá khoá của job khác (49.007842ms)
+✔ EC-AC-8 đối chứng một lớp (a): chỉ bỏ gỡ trap, trap còn kiểm pid → khoá job khác còn (48.943967ms)
+✔ EC-AC-8 đối chứng một lớp (b): còn gỡ trap, trap xoá vô điều kiện → khoá job khác còn (46.616072ms)
+✔ PL34-AC-1 khoá: doc-gop-hang-ngay chạy khi khoá nạp đã nhả; dời dòng lên trước nhả khoá thì đỏ (97.469472ms)
+✔ PL34-AC-2 ma trận bốn tổ hợp doc-gop-hang-ngay hỏng: một dòng JOB FAIL, enrich-run vẫn chạy, mã bước hỏng đầu (238.336363ms)
+(node:2950) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///repo/app/src/lib/freshness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /repo/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ KSL-AC-6 tóm tắt /ops tính S10, S11 vào mẫu số
+  ✔ S10, S11 chưa có dữ liệu → đếm vào tổng, không vào số đạt (5.660007ms)
+  ✔ S10, S11 tươi → đủ (0.399337ms)
+✔ KSL-AC-6 tóm tắt /ops tính S10, S11 vào mẫu số (6.57089ms)
+▶ định nghĩa độ tươi app ↔ CLI (AU6)
+  ✔ SL-AC-1 hằng + SQL hai bản bằng nhau (0.552629ms)
+  ✔ SL-AC-1 readFreshness hai bản ra cùng hàng trên client giả (ma trận 5 mã × 3 + mã không SLO) (5.671758ms)
+  ✔ SL-AC-1 bản sao TS đổi SLO S03 → ca đỏ nêu S03 (11.199598ms)
+✔ định nghĩa độ tươi app ↔ CLI (AU6) (17.595903ms)
+▶ NK-AC-2 một nguồn nhịp
+  ✔ NK-AC-2 hai bản không còn hằng nhịp: nhịp đọc từ cadence_hours (0.351253ms)
+  ✔ chiều đỏ NK-AC-2: cấy lại hằng nhịp vào bản app thì bắt, gọi tên tệp (0.151002ms)
+✔ NK-AC-2 một nguồn nhịp (0.631047ms)
+▶ ON17 gộp nhãn thành phố vn-<tp> vào <tp>
+  ✔ lấy lần thu mới nhất mỗi nơi; nhãn quốc gia giữ nguyên (0.114501ms)
+  ✔ bản app và bản CLI cho cùng kết quả (0.146542ms)
+✔ ON17 gộp nhãn thành phố vn-<tp> vào <tp> (0.348794ms)
+▶ HT48-AC-5 hai bản độ tươi khớp ở hai ngưỡng
+  ✔ HT48-AC-5 hai bản cùng hàng, cùng reason, cùng hằng SQL S02 và REGISTRY_SQL (2.54798ms)
+  ✔ HT48-AC-5 chiều đỏ: ân hạn lệch một bản thì parity đỏ, nêu tên hằng (6.488849ms)
+✔ HT48-AC-5 hai bản độ tươi khớp ở hai ngưỡng (9.140121ms)
+lỗi: job không biết 'khongbiet' (collector|smoke|backup|thu-duoi-s06)
+﹣ --chi backup: CHỈ backup được cài — không plist collector/smoke, launchctl không đụng chúng (0.99455ms) # cần macOS (PlistBuddy, plutil, launchctl)
+﹣ vắng cờ: đủ 3 job như hành vi cũ (0.086959ms) # cần macOS (PlistBuddy, plutil, launchctl)
+﹣ --chi backup: BACKUP_DIR vào plist backup qua PlistBuddy (plist đọc được) (0.075668ms) # cần macOS (PlistBuddy, plutil, launchctl)
+﹣ --chi thu-duoi-s06: CHỈ thu-duoi-s06 được cài — không chạm job nào khác (0.057834ms) # cần macOS (PlistBuddy, plutil, launchctl)
+✔ tên job lạ → thoát 2, KHÔNG ghi plist nào (3.745158ms)
+✔ --chi trơn → thoát 2, không plist nào (2.318312ms)
+▶ AC-6 job_step
+  ✔ AC-6 job_step: lệnh thoát 0 → trả 0, đầu ra lệnh đi qua nguyên vẹn (5.84755ms)
+  ✔ AC-6 job_step: lệnh thoát 1 → trả 1, đầu ra lệnh đi qua nguyên vẹn (5.005794ms)
+  ✔ AC-6 job_step: lệnh thoát 3 → trả 3, đầu ra lệnh đi qua nguyên vẹn (5.678633ms)
+✔ AC-6 job_step (17.128066ms)
+▶ AC-1 chotot-daily
+  ✔ AC-1 chotot-daily: mọi bước lành → 0, nhật ký lời gọi khớp dãy viết trước (30.103054ms)
+  ✔ AC-1 chotot-daily: transform-chotot hỏng → ≠0, dòng ghim, bước sau vẫn chạy (22.19561ms)
+  ✔ AC-1 chotot-daily: bản đột biến bỏ ghi mã sau transform-chotot → bị bắt (18.234034ms)
+  ✔ AC-1 chotot-daily: transform-media hỏng → ≠0, dòng ghim, bước sau vẫn chạy (20.355344ms)
+  ✔ AC-1 chotot-daily: bản đột biến bỏ ghi mã sau transform-media → bị bắt (23.208577ms)
+  ✔ AC-1 chotot-daily: refresh-bait-gap hỏng → ≠0, dòng ghim, bước sau vẫn chạy (24.412296ms)
+  ✔ AC-1 chotot-daily: bản đột biến bỏ ghi mã sau refresh-bait-gap → bị bắt (26.94036ms)
+  ✔ AC-1 chotot-daily: resolve-properties hỏng → ≠0, dòng ghim, bước sau vẫn chạy (18.608245ms)
+  ✔ AC-1 chotot-daily: bản đột biến bỏ ghi mã sau resolve-properties → bị bắt (19.981923ms)
+  ✔ AC-1 chotot-daily: xep-hang-gia hỏng → ≠0, dòng ghim, bước sau vẫn chạy (23.781707ms)
+  ✔ AC-1 chotot-daily: bản đột biến bỏ ghi mã sau xep-hang-gia → bị bắt (23.689248ms)
+✔ AC-1 chotot-daily (252.212692ms)
+▶ AC-2 apify-facebook-daily
+  ✔ AC-2 apify-facebook-daily: mọi bước lành → 0, nhật ký lời gọi khớp dãy viết trước (27.207278ms)
+  ✔ AC-2 apify-facebook-daily: transform-fb hỏng → ≠0, dòng ghim, bước sau vẫn chạy (25.292261ms)
+  ✔ AC-2 apify-facebook-daily: bản đột biến bỏ ghi mã sau transform-fb → bị bắt (25.042468ms)
+  ✔ AC-2 apify-facebook-daily: refresh-bait-gap hỏng → ≠0, dòng ghim, bước sau vẫn chạy (27.173403ms)
+  ✔ AC-2 apify-facebook-daily: bản đột biến bỏ ghi mã sau refresh-bait-gap → bị bắt (27.721491ms)
+  ✔ AC-2 apify-facebook-daily: xep-hang-gia hỏng → ≠0, dòng ghim, bước sau vẫn chạy (23.979375ms)
+  ✔ AC-2 apify-facebook-daily: bản đột biến bỏ ghi mã sau xep-hang-gia → bị bắt (24.115793ms)
+✔ AC-2 apify-facebook-daily (180.922822ms)
+✔ AC-1 chotot-daily: hai bước hỏng → thoát mã bước hỏng đầu (3), hai dòng ghim (22.833032ms)
+▶ AC-3 ma trận năm job × hai trạng thái DB
+  ✔ AC-3 chotot-daily · lành (25.587139ms)
+  ✔ AC-3 chotot-daily · DB tắt hẳn (4.782791ms)
+  ✔ AC-3 apify-facebook-daily · lành (25.994518ms)
+  ✔ AC-3 apify-facebook-daily · DB tắt hẳn (47.602289ms)
+  ✔ AC-3 airdna-daily · lành (18.339201ms)
+  ✔ AC-3 airdna-daily · DB tắt hẳn (4.196787ms)
+  ✔ AC-3 cloud-sync · lành (38.662086ms)
+  ✔ AC-3 cloud-sync · DB tắt hẳn (26.836525ms)
+  ✔ AC-3 collector-tuan · lành (16.784104ms)
+  ✔ AC-3 collector-tuan · DB tắt hẳn (3.364696ms)
+  ✔ AC-3 ma trận đủ 10 ca (0.113626ms)
+  ✔ AC-3 cloud-sync · chập chờn (sync-cloud hỏng, push-ops-facts lành) (31.932861ms)
+✔ AC-3 ma trận năm job × hai trạng thái DB (244.780753ms)
+▶ AU13 cloud-sync
+  ✔ AU13 cloud-sync: push-ops-facts hỏng → ≠0, dòng ghim, bước sau vẫn chạy (32.793743ms)
+  ✔ AU13 cloud-sync: bac-du-lieu hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước bac-du-lieu (PL16, sau push-ops-facts) (33.455416ms)
+  ✔ AU13 cloud-sync: trang-thai-chao hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước trang-thai-chao (PL19, ngay trước bậc) (32.462365ms)
+  ✔ AU13 cloud-sync: ha-bung-het-han hỏng (che-do-thu-tren-ops) → ≠0, dòng ghim, sync-cloud và push-ops-facts vẫn chạy (32.587075ms)
+  ✔ AU13 cloud-sync: hai bước hỏng (3, 5) → thoát 3, hai dòng ghim đúng thứ tự (37.407659ms)
+  ✔ AU13 cloud-sync: gọi kiểu launchd (qua symlink, cwd khác) → cùng kết quả (64.392768ms)
+  ✔ SD5 cloud-sync: do-danh-ba-sdt hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước do-danh-ba-sdt (sau bậc) (34.149047ms)
+  ✔ HD11 cloud-sync: do-the-duyet hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước do-the-duyet (bước cuối, sau danh bạ SĐT) (36.487692ms)
+  ✔ DO1 cloud-sync: do-hang-ngay hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước do-hang-ngay (hai bước cuối, sau mẫu soát) (34.268339ms)
+  ✔ DO3 cloud-sync: do-lam-giau hỏng → ≠0, dòng JOB FAIL [cloud-sync] bước do-lam-giau (bước cuối, ngay sau do-hang-ngay) (35.752519ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở ha-bung-het-han → bị bắt (36.548443ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở sync-cloud → bị bắt (34.549258ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở refresh-data-flow → bị bắt (34.664885ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở push-ops-facts → bị bắt (34.001379ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở trang-thai-chao → bị bắt (36.407566ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở bac-du-lieu → bị bắt (36.798486ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở do-danh-ba-sdt → bị bắt (32.782868ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở do-the-duyet → bị bắt (34.465674ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở mau-soat-cuon-chieu → bị bắt (33.611333ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở do-hang-ngay → bị bắt (34.099088ms)
+  ✔ AU13 cloud-sync: bản đột biến bỏ job_run ở do-lam-giau → bị bắt (34.321007ms)
+✔ AU13 cloud-sync (756.967536ms)
+▶ AU13 cloud-sync-do (s03-len-nhanh-nac-1 AC-6)
+  ✔ cloud-sync-do: bac-du-lieu hỏng → ≠0, đúng một dòng ghim, sáu bước còn lại vẫn chạy (30.779934ms)
+  ✔ cloud-sync-do: hai bước hỏng (3, 5) → thoát 3, hai dòng ghim đúng thứ tự (26.045018ms)
+✔ AU13 cloud-sync-do (s03-len-nhanh-nac-1 AC-6) (56.998579ms)
+✔ AC-4 airdna-daily: mọi bước lành → nhật ký khớp dãy viết trước (10.044462ms)
+✔ AC-4 airdna-daily: transform-airdna hỏng → ≠0, bước sau không được gọi (8.697326ms)
+✔ AC-4 airdna-daily: dq-truthful-coverage hỏng → ≠0, bước sau không được gọi (11.150138ms)
+✔ AC-4 finalize-hanoi: mọi bước lành → nhật ký khớp dãy viết trước (14.541376ms)
+✔ AC-4 finalize-hanoi: reassign-areas hỏng → ≠0, bước sau không được gọi (3.798116ms)
+✔ AC-4 finalize-hanoi: transform-airbnb hỏng → ≠0, bước sau không được gọi (4.786459ms)
+✔ AC-4 finalize-hanoi: transform-zalo hỏng → ≠0, bước sau không được gọi (6.764225ms)
+✔ AC-4 finalize-hanoi: psql:300_metrics hỏng → ≠0, bước sau không được gọi (7.664816ms)
+▶ AC-5 bước thật trên cổng canh
+  ✔ AC-5 bước thật transform-chotot → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (225.440833ms)
+  ✔ AC-5 bước thật refresh-bait-gap → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (118.564155ms)
+  ✔ AC-5 bước thật resolve-properties → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (85.613493ms)
+  ✔ AC-5 bước thật transform-fb → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (133.164656ms)
+  ✔ AC-5 bước thật transform-airdna → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (86.450625ms)
+  ✔ AC-5 bước thật dq-truthful-coverage → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (77.58734ms)
+  ✔ AC-5 bước thật reassign-areas → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (93.710647ms)
+  ✔ AC-5 bước thật transform-airbnb → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (82.166047ms)
+  ✔ AC-5 bước thật transform-zalo → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (114.066323ms)
+  ✔ AC-5 bước thật sync-cloud → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (82.542883ms)
+  ✔ AC-5 bước thật push-ops-facts → ≠0, cổng canh thấy lần nối, hộp cát không chặn gì (106.90922ms)
+  ✔ AC-5 đủ 11 bước (0.250627ms)
+  ✔ AC-5 push-ops-facts vắng DATABASE_URL → hộp cát chặn :5433 (mặc định cũ còn) (100.342079ms)
+  ✔ AC-5 chiều đỏ: bản sao nuốt lỗi → bị bắt (126.094719ms)
+  ✔ AC-5 chiều đỏ: bản sao viết cứng localhost:5433 → hộp cát chặn, cổng canh không thấy, bị bắt (117.119683ms)
+  ✔ AC-5 chiều đỏ: bản sao push-ops-facts viết cứng localhost:5433 → hộp cát chặn, cổng canh không thấy, bị bắt (86.121039ms)
+✔ AC-5 bước thật trên cổng canh (1640.809997ms)
+✔ JST-AC-1 bước mã 0: đúng một dòng ghim, không JOB FAIL, stdout không đổi (17.168358ms)
+✔ JST-AC-2 giây là số đo: bước ngủ ≥ 2, bước tức thì ≤ 1 (2009.870838ms)
+✔ JST-AC-3 bốn mã thoát: mã giữ nguyên, dòng ghim đứng trước JOB FAIL nguyên văn (16.993356ms)
+✔ JST-AC-4 job_run: luôn trả 0, JOB_RC giữ mã hỏng ĐẦU TIÊN, mỗi bước một dòng ghim (8.43424ms)
+✔ JST-AC-5 ma trận cờ: chỉ đúng chuỗi 1 mới là lượt nhanh (30.890977ms)
+✔ JST-AC-6 cây còn y nguyên, và lượt chạy được trong thư mục chỉ đọc (11.287264ms)
+✔ RF-1 đồng hồ lùi giữa bước: giây về 0, không bao giờ âm (6.168053ms)
+✔ RF-2 bước bị SIGTERM: mã 143 giữ nguyên, vẫn có dòng ghim và JOB FAIL (3.909034ms)
+✔ RF-3 JOB_RC chưa đặt: lượt đầu vẫn chạy, JOB_RC nhận mã hỏng (4.222495ms)
+✔ RF-5 stderr lệnh không có newline cuối: bộ đọc không neo đầu dòng vẫn thấy dòng ghim (4.634457ms)
+✔ chiều đỏ: bản đột biến làm đúng ca tương ứng đỏ (2055.895012ms)
+✔ JST-AC-7 buoc_nhanh ba kết cục: mỗi kết cục một dòng ghim, dòng cũ nguyên văn, mã thoát không đổi (358.093899ms)
+✔ JST-AC-8 bước truoc-lan-claude: đứng trước mọi bước transform, giây đo thật (2092.623561ms)
+✔ JST-AC-8 lưới phạm vi làn: cây hiện tại không sửa cả hai phía mốc; tách khối đúng phía; chèn cả hai phía đỏ (4141.418607ms)
+✔ JST-AC-1-bc ô đột biến của lưới làn không ghi vào cây làm việc (kho tạm, kèm chiều đỏ) (183.09925ms)
+✔ JST-AC-2-bc ba ô của lưới làn dùng chung một hàm tách khối; thiếu origin/main thì đỏ có tên (299.46334ms)
+✔ JST-AC-9 hai lượt: dãy lời gọi và mã thoát bằng bản origin/main, cột nhanh đúng (159.24946ms)
+✔ RF-4 mọi nhãn bước tệp bọc truyền vào đều không chứa khoảng trắng (38.654626ms)
+✔ chiều đỏ tệp bọc: bản đột biến làm đúng ca tương ứng đỏ (272.266604ms)
+✔ KEV2-AC-1-GHI readLockdown trả bảy dòng khớp LOCKDOWN_LAYERS của app; dò :9210, không dò 8009 (37.879162ms)
+✔ KEV2-AC-3 lưới Máy móc của bản tin (scheduler của push-ops-facts) không hàng kev, không chuỗi Kev/8009 (152.89837ms)
+✔ KEV2-AC-6-GHI parseLog của bản tin không đếm dòng kev null; khớp số với bộ đếm của app (36.890071ms)
+✔ KEV2-AC-7 khối F của audit-all chỉ dò :9210 (sống → PASS, chết → FAIL), không dò 8009 (8.6242ms)
+✔ KEV2-AC-8 các tệp của vùng không còn chuỗi Kev (127.0.0.1:8009, Cổng Kev, Kev gate, kevUp) (68.640263ms)
+✔ KDM-AC-4 so băm đỏ đúng bảng (0.764923ms)
+✔ KDM-AC-5 E8 cũ khai thay bởi AC-2 (12.147897ms)
+✔ KDM-PX1 thước khớp vị từ bên ghi ở ba ô; bản phuongHopLe lệch; ROLLBACK không để lại mồi (27.65224ms)
+✔ HT5-AC-1 mọi migration định nghĩa hay chèn vào resolve_offer_fields nằm trong chuỗi nạp lại của napPhatBieu (123.629283ms)
+✔ HT5-AC-2 napPhatBieu giữ đúng bộ phân xử DB đang chạy, không cấy phần chèn DB chưa có; hai chiều đỏ gọi tên hàm (1038.788234ms)
+✔ nap-argmax: không còn khuôn ls glob snapshot; find -maxdepth 2 đúng khuôn ở cả hai bản (2.50448ms)
+✔ nap-argmax: khối liệt kê hai bản GIỐNG HỆT nhau (BÁO 2510-5) (1.880142ms)
+✔ nap-argmax: vượt ARG_MAX vẫn liệt kê đủ, đúng thứ tự mốc; bỏ .partial và mốc sai (37451.912751ms)
+✔ nap-argmax: liệt kê lỗi thì thoát 3 và không ghi state (3.9382ms)
+✔ nap-argmax: rỗng khi đã có mốc thật → thoát 3, state giữ nguyên (3.491654ms)
+✔ nap-argmax: rỗng lần đầu chưa có mốc → thoát 0 (9.128078ms)
+✔ nap-argmax: chạy trọn zalo-import-daily.sh, thư mục rỗng, state có mốc: thoát 3, gỡ khoá, không nạp (13.412239ms)
+✔ nap-argmax: chạy trọn zalo-import-daily.sh, thiếu thư mục, state có mốc: thoát 3, gỡ khoá, không nạp (13.368822ms)
+✔ nap-argmax: chạy trọn apify-facebook-daily.sh, thư mục rỗng, state có mốc: thoát 3, gỡ khoá, không nạp (9.756417ms)
+✔ nap-argmax: chạy trọn apify-facebook-daily.sh, thiếu thư mục, state có mốc: thoát 3, gỡ khoá, không nạp (10.516049ms)
+✔ TS_RE trong hai tệp bọc phải là cùng một bản canonical (BÁO 2510-5) (6.347596ms)
+✔ apify-facebook-daily.sh: 6 số / 9 số / '-1' nạp đúng thứ tự; __TEST, __e2e bỏ có log (46.663573ms)
+✔ apify-facebook-daily.sh: state 6 số cũ không cản snapshot mili-giây mới (47.541705ms)
+✔ apify-facebook-daily.sh: không có gì mới hơn state → không nạp, state giữ nguyên (38.347542ms)
+✔ zalo-import-daily.sh: 6 số / 9 số / '-1' nạp đúng thứ tự; __TEST, __e2e bỏ có log (66.58537ms)
+✔ zalo-import-daily.sh: state 6 số cũ không cản snapshot mili-giây mới (55.90407ms)
+✔ zalo-import-daily.sh: không có gì mới hơn state → không nạp, state giữ nguyên (52.260579ms)
+✔ NDT-AC-1 lưới phạm vi app/src: 0 dòng còn chữ Khu đô thị (trừ quy mô) (926.462757ms)
+✔ NDT-AC-1 chiều đỏ cùng fixture: chèn một dòng vào bản chép → đỏ đúng tệp, đúng dòng; dòng có «quy mô» không bị bắt (658.542178ms)
+✔ NDT-AC-1 đối chứng dương: bản main 5508f620 của tám tệp → đúng 18 vi phạm ở 8 tệp (139.927756ms)
+✔ NDT-AC-2 ma trận tệp × chuỗi hiển thị mới và khoá giữ nguyên (6.375513ms)
+✔ NDT-AC-2 chiều đỏ cùng fixture: labels-normalize mất «Dự án» → đỏ gọi tên ô (7.494232ms)
+✔ NDT-AC-3 CONTEXT.md: không dòng _Avoid_ nào chứa «danh mục dự án» (1.900516ms)
+✔ NDT-AC-3 chiều đỏ cùng fixture: chèn lại vào _Avoid_ của «Danh mục CĐT» → đỏ ghim (2.065768ms)
+mien: theo mã thẻ app/src/app/api/v1/ops/review/[id]/decide/route.ts · SELECT id, item_type, item_id, status, evidence FROM review_queue WHERE id = $1 FOR UPDATE
+co-vi-tu   app/src/components/ops/review-content.tsx · SELECT item_type AS type, count(*)::int AS n FROM review_queue WHERE status = 'pending' AN
+co-vi-tu   app/src/lib/data-flow-queries.ts · SELECT count(*) AS review FROM review_queue WHERE status = 'pending' AND ${KHONG_DONG_BANG
+mien: đóng băng ở hàm (GHEP_CAN_DONG_BANG trả rỗng, không truy vấn); câu giữ cho lúc gỡ app/src/lib/ops/review-cho-ghep.ts · SELECT id::bigint AS id, split_part(substr(item_id, 6), '|', 1) AS a, split_part(item_id, 
+co-vi-tu   app/src/lib/ops/review-dau-trang.ts · SELECT count(*) FILTER (WHERE status = 'pending')::int AS cho, count(*) FILTER (WHERE stat
+mien: theo mã thẻ app/src/lib/ops/review-gan-day.ts · SELECT a.detail->>'reviewId' AS id, a.detail->>'to' AS status, a.detail->>'ly_do' AS ly_do
+co-vi-tu   app/src/lib/ops/review-nap.ts · SELECT id, item_type, item_id, title, evidence, ai_suggestion, ai_reasoning, status, decis
+co-vi-tu   scripts/bao-cao-ngay.mjs · SELECT count(*) FILTER (WHERE status = 'pending')::int cho, count(*) FILTER (WHERE decided
+co-vi-tu   scripts/lib/ops-local.mjs · SELECT item_type AS type, count(*)::int AS n FROM review_queue WHERE status = 'pending' AN
+co-vi-tu   pipeline/do-the-duyet.mjs · SELECT item_type, status, evidence FROM review_queue WHERE item_type = $1 AND status = 'pe
+mien: loại khác pipeline/lib/dong-the-bo-sung-tin.mjs · WITH the AS ( SELECT rq.id FROM review_queue rq WHERE rq.item_type = 'agent_output' AND rq
+mien: loại khác pipeline/lib/dong-the-bo-sung-tin.mjs · SELECT count(*) FROM review_queue rq WHERE rq.item_type='agent_output' AND rq.item_id LIKE
+mien: loại khác pipeline/lib/dong-the-bo-sung-tin.mjs · SELECT count(*) FROM review_queue rq WHERE rq.item_type='agent_output' AND rq.item_id LIKE
+mien: theo mã thẻ pipeline/lib/dong-the-bo-sung-tin.mjs · SELECT id::bigint AS id, status, decided_by, decided_at, decision_note FROM review_queue W
+mien: theo mã thẻ pipeline/lib/dong-the-bo-sung-tin.mjs · UPDATE review_queue rq SET status = $2, decided_by = $3, decided_at = $4, decision_note = 
+mien: thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ pipeline/lib/nap-lai-matrix.mjs · SELECT id::text AS k FROM review_queue WHERE item_type = 'agent_output' AND item_id LIKE '
+mien: thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ pipeline/lib/nap-lai-matrix.mjs · SELECT id::text AS k FROM review_queue WHERE item_type = 'agent_output' AND item_id LIKE '
+mien: thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ pipeline/lib/nap-lai-matrix.mjs · SELECT id::text AS k FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE '
+mien: thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ pipeline/lib/nap-lai-matrix.mjs · SELECT id::text AS k FROM review_queue WHERE item_type = 'entity_match' AND item_id LIKE '
+mien: chặn trùng thẻ toà S09 theo mã thẻ (item_id), mọi trạng thái — không đọc hàng chờ (DA31) pipeline/lib/s09-dung.mjs · INSERT INTO review_queue (item_type, item_id, title, evidence) SELECT 'entity_match', $1, 
+mien: đọc thẻ S09 theo tiền tố mã thẻ (toà lệch S16, dự án S09), mọi trạng thái — không đọc hàng chờ (DA42) pipeline/lib/s09-dung.mjs · SELECT count(DISTINCT m.object_key)::int AS so_toa FROM registry_aliases m JOIN registry_a
+mien: chặn trùng thẻ toà S09 theo mã thẻ (item_id), mọi trạng thái — không đọc hàng chờ (DA31) pipeline/lib/s09-dung.mjs · INSERT INTO review_queue (item_type, item_id, title, evidence) SELECT 'entity_match', $1, 
+mien: đọc thẻ luật S09 theo tiền tố mã thẻ, mọi trạng thái kể cả pending — thẻ approved là nguồn tập phủ của luật, thẻ pending chỉ để đếm và để bộ dựng hoãn thẻ cũ; không dựng danh sách hàng chờ cho người duyệt (DA66) pipeline/lib/s09-dung.mjs · SELECT item_id, status, evidence FROM review_queue WHERE item_type = 'entity_match' AND it
+mien: đọc thẻ S09 theo tiền tố mã thẻ (toà lệch S16, dự án S09), mọi trạng thái — không đọc hàng chờ (DA42) pipeline/lib/s09-dung.mjs · , [NGUON_S09]); const link = new Map(linkRows.map((r) => [r.source_project_id, r])); const
+mien: chặn trùng thẻ S16 theo mã thẻ (item_id), mọi trạng thái — không đọc hàng chờ (DA33) pipeline/lib/s16-dung.mjs · INSERT INTO review_queue (item_type, item_id, title, evidence) SELECT 'entity_match', $1, 
+mien: thẻ Người (data_quality), loại khác Ghép căn pipeline/lib/the-duyet-nguoi.mjs · SELECT id, item_id, status, decided_by, evidence FROM review_queue WHERE item_type = '${LO
+mien: phép đo trên bản chép xoá khi xong, đếm thẻ S09 theo loại và mã thẻ — không đọc hàng chờ (DA42 E10) pipeline/scripts/danh-ba-s09-toa-that.mjs · SELECT count(DISTINCT x)::int FROM review_queue q, jsonb_array_elements_text(COALESCE(q.ev
+mien: phép đo trên bản chép xoá khi xong, đếm thẻ S09 theo loại và mã thẻ — không đọc hàng chờ (DA42 E10) pipeline/scripts/danh-ba-s09-toa-that.mjs · , [truoc]); // Mã cũ trước tên (giám sát duyệt 22/11): xung đột hai căn cứ (mã cũ → A, tên
+mien: phép đo trên bản chép xoá khi xong, đếm thẻ S09 theo loại và mã thẻ — không đọc hàng chờ (DA42 E10) pipeline/scripts/danh-ba-s09-toa-that.mjs · , [truoc]); // Mã cũ trước tên (giám sát duyệt 22/11): xung đột hai căn cứ (mã cũ → A, tên
+mien: phép đo trên bản chép xoá khi xong, đếm thẻ S09 theo loại và mã thẻ — không đọc hàng chờ (DA42 E10) pipeline/scripts/danh-ba-s09-toa-that.mjs · SELECT t.toa_id, t.toa_ten, l.status, l.ly_do, a.object_key AS noi_ve, (SELECT string_agg(
+mien: phép đo trên bản chép xoá khi xong, đếm thẻ S16 theo mã thẻ — không đọc hàng chờ (DA37 E10) pipeline/scripts/danh-ba-s16-cau-truc-that.mjs · SELECT count(*)::int AS n FROM review_queue WHERE item_id LIKE 's16:%' AND evidence ->> 'l
+mien: theo mã thẻ pipeline/scripts/danh-ba-s16-cau-truc-that.mjs · UPDATE review_queue SET status = 'rejected' WHERE id = (SELECT min(id) FROM review_queue W
+mien: phép đo trên DB thử xoá khi xong, đếm thẻ S16 theo mã thẻ — không đọc hàng chờ (DA33 E10) pipeline/scripts/danh-ba-s16-that.mjs · SELECT count(*)::int AS n FROM review_queue WHERE evidence->>'loai' = 'can-lech-toa' AND i
+mien: phép đo trên DB thử xoá khi xong, đếm thẻ S16 theo mã thẻ — không đọc hàng chờ (DA33 E10) pipeline/scripts/danh-ba-s16-that.mjs · SELECT item_id FROM review_queue WHERE item_id LIKE 's16:%' AND evidence->>'loai' = $1
+mien: phép đo trên DB thử xoá khi xong, đếm thẻ S16 theo mã thẻ — không đọc hàng chờ (DA33 E10) pipeline/scripts/danh-ba-s16-that.mjs · ); kiem(trucKhac === 0, "E10 căn trên trục toà khác"); // Thẻ và dữ liệu sắp gửi không man
+mien: thước danh bạ Người, thẻ data_quality pipeline/scripts/nap-lai-nguoi.mjs · SELECT id FROM review_queue WHERE item_type = 'data_quality' AND item_id LIKE 'nguoi:%' AN
+mien: loại khác agent/src/enrich/cham-bong/doc-db.ts · SELECT r.id::int AS review_id, p.offer_id, o.offer_id IS NOT NULL AS co_tin, o.source, b.t
+mien: loại khác agent/src/enrich/cham-bong/ke-the-trong.ts · FROM review_queue r WHERE r.item_type = 'agent_output' AND r.status = 'pending' AND NOT EX
+mien: loại khác agent/src/enrich/doc-toan-bo.ts · SELECT 1 FROM review_queue WHERE item_type = 'agent_output' AND item_id = $1 AND status = 
+mien: loại khác agent/src/enrich/doc-toan-bo.ts · WITH song AS (SELECT offer_id FROM sale_offers WHERE source = 'S03' AND retired_at IS NULL
+mien: theo mã thẻ agent/src/enrich/run.ts · WITH loose AS ( SELECT DISTINCT ep.offer_id FROM enrichment_proposals ep WHERE ep.status =
+mien: theo mã thẻ agent/src/enrich/run.ts · SELECT ep.id FROM enrichment_proposals ep WHERE ep.offer_id = $1 AND ep.status = 'queued' 
+mien: loại khác agent/src/enrich/run.ts · SELECT id, evidence->'doi_chieu' AS doi_chieu FROM review_queue WHERE item_type = 'agent_o
+mien: loại khác agent/src/enrich/run.ts · SELECT evidence->'doi_chieu' AS doi_chieu FROM review_queue WHERE item_type = 'agent_outpu
+mien: judge-run đóng băng ở main (V7): không mở DB agent/scripts/judge-run.ts · SELECT count(*)::int AS n FROM property_candidates pc WHERE pc.status = 'needs_llm' AND NO
+mien: judge-run đóng băng ở main (V7): không mở DB agent/scripts/judge-run.ts · WITH khoa AS (SELECT id, status FROM review_queue WHERE id = ANY($4) FOR UPDATE) UPDATE re
+mien: judge-run đóng băng ở main (V7): không mở DB agent/scripts/judge-run.ts · khoa AS (SELECT id, status, decided_by FROM review_queue WHERE id = ANY($1) FOR UPDATE)
+mien: judge-run đóng băng ở main (V7): không mở DB agent/scripts/judge-run.ts · SELECT item_id FROM review_queue WHERE item_type = 'entity_match' AND (status = 'pending' 
+mien: judge-run đóng băng ở main (V7): không mở DB agent/scripts/judge-run.ts · SELECT id, status, decided_by FROM review_queue WHERE item_type = 'entity_match' AND item_
+✔ DBS-AC-6 một vị từ cho mọi bên đọc, mọi câu đọc review_queue có vị từ hoặc được miễn có lý do (1202.376985ms)
+﹣ DBS-AC-4b bản tin cloud, báo cáo ngày, HD11 bỏ thẻ Ghép căn đang chờ (0.07825ms) # cần DB của riêng lượt (db-thu --chay)
+▶ ON7-AC-3 ma trận viết trước
+  ✔ ON7-AC-3 ma trận: bộ quét trên tệp ở cây gốc 460e61a bắt đúng scripts/fixtures/ops-tier-a-matrix.json (không thiếu, không thừa) (809.080028ms)
+✔ ON7-AC-3 ma trận viết trước (809.694158ms)
+▶ ON7-AC-3 cây sao
+  ✔ ON7-AC-3 cây lành → thoát 0 (218.895901ms)
+  ✔ ON7-AC-3 chiều đỏ: tên thật trong tiêu đề → thoát 1, báo mã S0x + tệp:dòng, không in tên (209.114733ms)
+  ✔ ON7-AC-3 chiều đỏ: tên thật trong template literal render qua {…} → thoát 1, báo mã S0x + tệp:dòng, không in tên (215.028409ms)
+  ✔ ON7-AC-3 chiều đỏ: tên thật ở khoá đối tượng ngoài danh sách → thoát 1, báo mã S0x + tệp:dòng, không in tên (188.588971ms)
+  ✔ ON7-AC-3 chiều đỏ: tên thật trong nhánh ternary bên trong ${…} của template → thoát 1, báo mã S0x + tệp:dòng, không in tên (180.950654ms)
+✔ ON7-AC-3 cây sao (1012.933128ms)
+✔ PCT-AC-1 phuong-tu-du-an chạy --ghi --noi-tiep ngay sau transform-zalo, trước transform-media, ở hai lượt (97.599306ms)
+✔ PCT-AC-1 chiều đỏ: bản chép bỏ dòng bước thì ca đỏ gọi tên bước thiếu (91.754256ms)
+✔ PCT-AC-1 bước lỗi ở hai lượt: job khác 0, các bước sau vẫn chạy (99.841284ms)
+✔ PCT-AC-1 lượt 00:00: bước báo lỗi khoá thì job khác 0, không in BỎ LƯỢT (49.066926ms)
+✔ PCT-AC-1 khoá THẬT ở phiên thứ hai: lượt nhanh in BỎ LƯỢT, không tính vào mã thoát; lượt 00:00 thoát khác 0 vì lock timeout (2837.223714ms)
+✔ lần xanh: nối đúng một dòng sổ {ngay, sha, ket_qua xanh, ca_do []} và in một dòng xanh (36.568734ms)
+✔ lần đỏ: dòng sổ đỏ và dòng in gọi tên ca đỏ (32.043529ms)
+✔ từ chối chạy khi cây không ở main; không ghi sổ (30.322638ms)
+✔ suite-neu-doi: dòng ca dữ liệu thật — kích, không kích có lần xanh, sổ trống (3.278779ms)
+✔ suite-neu-doi in dòng ca dữ liệu thật vào đầu ra suite pipeline_that (lệnh thật, sổ qua PIPELINE_THAT_SO) (8705.520605ms)
+✔ chiều đỏ: sổ chỉ có lần đỏ → không in «lần xanh gần nhất» kèm ngày (2.448146ms)
+✔ HT30-AC-1 xanh rồi ĐỎ mới hơn: nêu cả hai; tên ca 1 · 3 · 4 (+1); rỗng và thiếu khoá → không bóc được tên ca (55.823358ms)
+✔ HT30-AC-2 chỉ ĐỎ: «chưa có lần xanh nào; ĐỎ mới nhất», không bao giờ «lần xanh gần nhất» kèm ngày (0.269377ms)
+✔ HT30-AC-3 giữ chữ bản HT9: dòng cuối xanh sau đỏ cũ · sổ vắng · sổ rỗng · kích (0.416754ms)
+✔ HT30-AC-4 không đọc được sổ: ngoài kho git · đường là thư mục · dòng cuối hỏng; dòng giữa hỏng thì bỏ qua (6.703558ms)
+✔ tập bỏ qua của chuẩn-CI = tập chạy của pipeline_that = 34 mục ci-bo-qua pipeline (71.648122ms)
+✔ chiều đỏ: danh sách thêm một ca không có trong tệp → chay-that từ chối, ghim «không còn ca» (119.408871ms)
+✔ lệnh pipeline_that chỉ chạy ca trong danh sách (tệp giả: hai ca trong, một ca ngoài) (79.014603ms)
+✔ chiều đỏ: mục trỏ ca không còn → lệnh thoát khác 0, gọi tên mục (23.268077ms)
+✔ config: suite_keys có pipeline_that; test.pipeline_a|b qua --chay-trong; test.pipeline_that bọc ở suite; đủ tám khoá suite (14.438459ms)
+✔ chiều đỏ config: bản sao bỏ khoá → ghim tên khoá (8.60845ms)
+▶ CN-AC-1 ma trận chỗ chứa tên
+  ✔ CN-AC-1 chữ trong thân (0.920633ms)
+  ✔ CN-AC-1 <title> (0.184668ms)
+  ✔ CN-AC-1 meta description (0.118209ms)
+  ✔ CN-AC-1 thẻ OG (0.155376ms)
+  ✔ CN-AC-1 aria-label (0.115501ms)
+  ✔ CN-AC-1 title (0.094459ms)
+  ✔ CN-AC-1 alt (0.069584ms)
+  ✔ CN-AC-1 dữ liệu nhúng trong script (0.078042ms)
+  ✔ CN-AC-1 id của phần tử (0.084751ms)
+  ✔ CN-AC-1 href (0.097292ms)
+  ✔ CN-AC-1 viết hoa (0.10346ms)
+  ✔ CN-AC-1 đối chứng: trang sạch ra 0, bỏ <script>, <style> khỏi chữ hiện (0.687339ms)
+  ✔ CN-AC-1 link trang gốc: chỉ đúng khuôn trên trang khai là ngoại lệ, chỗ khác vẫn đỏ (0.620297ms)
+  ✔ CN-AC-2 tiêu đề tin: miễn ở mọi dạng của đúng chuỗi trong danh sách; chữ của cổng trên cùng trang vẫn đỏ (0.941133ms)
+✔ CN-AC-1 ma trận chỗ chứa tên (4.99846ms)
+▶ CN-AC-1 lệnh quét trên máy chủ
+  ✔ CN-AC-1 danh sách trang (0.16346ms)
+  ✔ CN-AC-1 sạch thì thoát 0; tên ở một trang thì thoát 1, gọi tên trang và mã, không in tên (446.219042ms)
+  ✔ CN-AC-4 câu sai, thiếu chữ, vượt trần tiêu đề đều thoát 1 và ghim thông điệp; đối chứng cùng máy chủ sạch thoát 0 (62.480501ms)
+  ✔ CN-AC-1 không đo được thì thoát 2, không tính là sạch: mã 500, trang không có h1, không tới được (782.30025ms)
+✔ CN-AC-1 lệnh quét trên máy chủ (1291.473922ms)
+▶ CN-AC-3 thước tĩnh trên mã các trang
+  ✔ CN-AC-3 lối vào: mọi tệp Next nạp theo quy ước của cổng, gồm layout đăng ký, trang lỗi, trang không tìm thấy; không có ops, api (9.038204ms)
+  ✔ CN-AC-3 cây thật: 0 chỗ trúng, đi tới các tệp dùng chung (988.306911ms)
+  ✔ CN-AC-3 hồi quy: mã trước khi sửa của hai chỗ từng lọt bị bắt đúng dòng (52.197786ms)
+  ✔ CN-AC-3 chiều đỏ: chữ JSX (1.087259ms)
+  ✔ CN-AC-3 chiều đỏ: aria-label (0.662131ms)
+  ✔ CN-AC-3 chiều đỏ: khoá object (1.173385ms)
+  ✔ CN-AC-3 chiều đỏ: khoá value (0.536463ms)
+  ✔ CN-AC-3 chiều đỏ: template khoá value (0.448379ms)
+  ✔ CN-AC-3 chiều đỏ: biến chuỗi (0.34392ms)
+  ✔ CN-AC-3 chiều đỏ: biến template (0.332878ms)
+  ✔ CN-AC-3 chiều đỏ: biến ternary (0.973051ms)
+  ✔ CN-AC-3 chiều đỏ: mảng trong biến (0.833424ms)
+  ✔ CN-AC-3 chiều đỏ: hằng trong tệp .ts (0.332586ms)
+  ✔ CN-AC-3 chiều đỏ: return trong tệp .ts (0.58113ms)
+  ✔ CN-AC-3 đối chứng xanh: chú thích (1.138135ms)
+  ✔ CN-AC-3 đối chứng xanh: định danh (0.357378ms)
+  ✔ CN-AC-3 đối chứng xanh: câu SQL (1.083593ms)
+  ✔ CN-AC-3 đối chứng xanh: tên bảng trần (0.755923ms)
+  ✔ CN-AC-3 đối chứng xanh: trường liền khối (0.899175ms)
+  ✔ CN-AC-3 đối chứng xanh: phép so (0.411712ms)
+  ✔ CN-AC-3 tệp mà trang không import thì ngoài phạm vi; trang mới tự vào lối vào (1.112384ms)
+  ✔ CN-AC-7 mã trang không đọc bảng, hàm số S02; chiều đỏ trên fixture (877.926282ms)
+✔ CN-AC-3 thước tĩnh trên mã các trang (1941.204176ms)
+✔ HS-1 lượt 00:00: snapshot hồ sơ mới được nạp, con trỏ hồ sơ tiến, chuỗi tin chạy đủ, mã 0 (50.058685ms)
+✔ HS-2 Ngoài-6 thứ tự: DB thiếu 080 → GIỮ con trỏ hồ sơ, JOB FAIL nap-ho-so mã 4, chuỗi tin vẫn chạy; áp 080 rồi chạy lại → nạp đủ, không trùng (152.146072ms)
+✔ HS-3 con trỏ riêng: snapshot hồ sơ mốc CŨ hơn con trỏ tin vẫn được nạp; con trỏ tin không bị kéo theo (50.051435ms)
+✔ HS-4 nạp hồ sơ hỏng → giữ con trỏ, JOB FAIL nap-ho-so mã 1, chuỗi tin vẫn chạy, khoá được nhả (49.064468ms)
+✔ HS-5 lượt nhanh cũng nạp hồ sơ (để link hồ sơ lên trong ngày), vẫn bỏ đọc gộp + làm giàu (54.309513ms)
+✔ HS-6 đối chứng: không có snapshot hồ sơ nào → không gọi nạp hồ sơ, con trỏ hồ sơ ở mốc gốc, mã 0 (45.355602ms)
+✔ HS-7 snapshot hồ sơ đang ghi (thư mục .partial) không bị nạp (45.537229ms)
+✔ HS-8 CHUA-AP-080 ở ĐẦU một đầu ra rất lớn (~1 MB) vẫn bị bắt: giữ con trỏ, mã 4 (review: SIGPIPE dưới pipefail) (124.894126ms)
+✔ HS-9 snapshot hồ sơ thiếu manifest: <30′ thì dừng, giữ con trỏ; ≥30′ (mồ côi) thì bỏ qua và nạp tiếp snapshot sau (105.707251ms)
+✔ NN-1 lượt nhanh lành: nạp → transform → media → refresh, BỎ đọc gộp + enrich, mã 0, state tiến, nhả khoá (47.166368ms)
+✔ NN-2 lượt 00:00 (không cờ) giữ nguyên: đủ sáu bước, S03_LUOT_NHANH=0, mã 0 (49.73164ms)
+✔ NN-3 lượt nhanh gặp khoá sống: in «bỏ lượt», mã 0, không bước nào chạy, không đụng state lẫn khoá (8.806035ms)
+✔ NN-4 đối chứng: lượt 00:00 gặp khoá sống thì CHỜ (không bỏ lượt) rồi thoát 1 khi bận quá trần — hành vi cũ (313.641849ms)
+✔ NN-5 lượt nhanh gặp khoá của PID đã chết: dọn khoá rồi chạy lượt bình thường (50.135102ms)
+✔ NN-6 lượt nhanh: transform hỏng → mã ≠0 + JOB FAIL, refresh vẫn chạy, vẫn KHÔNG đọc gộp + enrich (49.016301ms)
+✔ NN-7 lượt nhanh: nạp hỏng → mã 1, state giữ, không bước sau nào chạy (26.794149ms)
+✔ NN-8 hai lượt nhanh chồng nhau: lượt sau bỏ lượt (mã 0, không bước nào), lượt trước chạy trọn; lượt kế sau đó chạy bình thường (3109.164265ms)
+✔ NN-10 lượt nhanh gặp khoá CŨ >2h mà PID còn sống: bỏ lượt, KHÔNG gỡ khoá (lượt 00:00 nạp dồn còn giữ) (11.649976ms)
+✔ NN-11 cờ lạ (vd --chi-nap của bản cũ) → thoát 2, không bước nào, không đụng state, không lấy khoá (7.048353ms)
+✔ NN-9 plist: 61 mốc mỗi 15′ từ 7:00 tới 22:00, gọi --luot-nhanh, log riêng, không mốc sau 22:00 (0.935592ms)
+✔ (1) cửa sổ: plist + mặc định collector đều '5 days' (đệm trên khoảng T6→T3) (6.319847ms)
+✔ (2)+(3) hành vi khoá: luc rác → gỡ như khoá cũ; PID chết → gỡ; khoá khoẻ → chờ có trần (96.267836ms)
+✔ (3b) rm -rf không xoá được → có trần, không quay bận vô hạn (14.356041ms)
+✔ (5) bước thu lỗi → dòng ghim JOB FAIL [apify-facebook-daily] bước apify-facebook-collector mã N (8.250197ms)
+✔ (6) chú thích đầu: không còn '4 lần/ngày'; nói đúng lịch 2 lượt/tuần (2.482605ms)
+(node:17785) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///repo/app/src/lib/freshness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /repo/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ S5-AC-1 bảng SLO hai bản: S05 = 96, các mã khác giữ nguyên (4.118327ms)
+✔ S5-AC-2 lịch 2 lượt/tuần chạy đúng → S05 xanh mọi giờ ở cả hai bản; bản SLO 12 đỏ phần lớn (393.73121ms)
+✔ S5-AC-3 biên 96 giờ / 96 giờ 59 phút → fresh, 97 giờ → stale ở cả hai bản; chữ hiển thị nêu SLO mới (5.993469ms)
+✔ S5-AC-6 chỉ hai bản chép ghi SLO S05 (= 96); cloud /ops lấy readFreshness của bản CLI (1052.872054ms)
+▶ bước chặn và cấu hình (AC-1, AC-2)
+  ✔ C1 chay thiếu tệp xác nhận → mã 3, 0 lời gọi restic, không thư mục dump (38.137997ms)
+  ✔ C1+ cùng fixture có tệp xác nhận → restic được gọi backup (25.852225ms)
+  ✔ C1c lệnh dump nhận DB_CONTAINER của cấu hình, không container mặc định của tiến trình (24.578546ms)
+  ✔ C13 khoi-tao thiếu tệp xác nhận → mã 3, 0 lời gọi, không tạo mục Keychain (10.795219ms)
+  ✔ C13+ có tệp xác nhận → tạo mục Keychain và gọi init (22.121067ms)
+  ✔ C2 tệp cấu hình quyền 644 → mã 4 nêu 600, 0 lời gọi (50.34827ms)
+  ✔ C3 tệp cấu hình nằm trong cây kho → mã 4 «ngoài kho» (17.075648ms)
+  ✔ C4 không chạy được restic → mã 5 (18.751746ms)
+  ✔ C5 Keychain không có mục → mã 6, 0 lời gọi, không lộ giá trị (48.07325ms)
+  ✔ C6 dump lỗi → trạng thái loi/dump, không lời gọi backup (15.254549ms)
+✔ bước chặn và cấu hình (AC-1, AC-2) (272.237655ms)
+▶ quét lệnh của hàng (AC-4, AC-10)
+  ✔ E4 tệp của hàng không gọi lệnh tải lên nào ngoài restic; tệp gài lệnh tải thì đếm ra (3.953951ms)
+✔ quét lệnh của hàng (AC-4, AC-10) (4.070244ms)
+▶ kiem-db chấp nhận đúng lớp lỗi pg_cron (AC-6)
+  ✔ C17 chỉ lỗi pg_cron và schema cron → không còn lỗi (0.297003ms)
+  ✔ C17 đỏ: thêm một lỗi bảng public → còn đúng lỗi đó (0.081167ms)
+✔ kiem-db chấp nhận đúng lớp lỗi pg_cron (AC-6) (0.463546ms)
+✔ NK-AC-1 migration 122 (16.953147ms)
+✔ HT48 NK-AC-1 tầng A: bản chép máy thu bỏ so đúng hai cột, DB lượt giữ độ chặt #522 (1.220219ms)
+▶ NK ap122NeuThieu
+  ✔ NK ap122NeuThieu: DB thiếu cột mà không phải DB thử thì ném lỗi gọi tên DB; đã có cột thì không làm gì; DB thử thì áp chính tệp 122 (5.939885ms)
+  ✔ chiều đỏ ap122NeuThieu: gỡ rào tên DB thì ca từ chối đỏ (11.127055ms)
+✔ NK ap122NeuThieu (17.216983ms)
+✔ NK ap122NeuThieu: đã có cột trên DB tên lạ (oneinvest, postgres) → không làm gì, 0 câu DDL (0.102585ms)
+✔ chiều đỏ ap122NeuThieu: đảo thứ tự (rào tên trước kiểm cột) thì ca «đã có cột» đỏ (1.288762ms)
+✔ NK ap122VaoSchema: từ chối public và tên rỗng, 0 câu SQL (1.850058ms)
+▶ HT48-AC-1 migration 140
+  ﹣ HT48-AC-1 áp 140 hai lần: S02 24/192, dòng khác giữ nguyên, lần hai không đổi băm (0.220044ms) # BỎ QUA — DB không tới (CI: cần DB của riêng lượt (db-thu --chay)); eval đòi ok nên lượt này CHƯA đạt
+  ﹣ HT48-AC-1 chiều đỏ: slo_hours = 0 bị ràng buộc từ chối (0.050458ms) # BỎ QUA — DB không tới (CI: cần DB của riêng lượt (db-thu --chay)); eval đòi ok nên lượt này CHƯA đạt
+  ﹣ HT48-AC-1 áp lại không ghi đè ô đã đổi (0.058709ms) # BỎ QUA — DB không tới (CI: cần DB của riêng lượt (db-thu --chay)); eval đòi ok nên lượt này CHƯA đạt
+✔ HT48-AC-1 migration 140 (8.326739ms)
+✔ HT48 ap122NeuThieu nâng 140: DB thử thiếu slo_hours thì áp chính tệp 140; DB tên lạ thì ném; đủ hai cột thì phép không (2.735566ms)
+✔ chiều đỏ HT48 ap122NeuThieu: bỏ nhánh 140 thì ca nâng 140 đỏ (2.723482ms)
+✔ S4V-AC-1 — diff ngoài vùng: không chạy, một dòng bỏ qua, thoát 0; đối chứng tệp app chưa theo dõi thì chạy (68.758222ms)
+✔ S4V-AC-1 (symlink) — node_modules nối bằng symlink không tính là tệp đổi (45.320935ms)
+✔ S4V-AC-2 — tệp trong vùng (commit · sửa chưa commit · chưa theo dõi) thì chạy từ gốc kho, mã thoát đi qua (414.20372ms)
+✔ S4V-AC-2 (đổi tên) — tệp chuyển RA KHỎI vùng vẫn kéo suite; đối chứng bản sao bỏ --no-renames thì bỏ qua (80.548866ms)
+✔ S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, ROADMAP × tám suite (1.45493ms)
+✔ S4V-AC-4 — không chắc thì chạy, dòng in nêu lý do; đối chứng ngoài vùng thì bỏ qua (265.478929ms)
+✔ S4V-AC-5 — bảng vùng phủ mọi đường dẫn mã tham chiếu; ngoại lệ còn sống; đối chứng bỏ pipeline/** khỏi app thì đỏ (5664.201833ms)
+✔ S4V-AC-6 — executors.suite.* bọc nguyên văn lệnh hiện hành, suite_keys trỏ đúng tám key; thêm key test mới vẫn xanh (3.412322ms)
+﹣ SSL-AC-1 ma trận — mọi phần tử job scripts có dòng; bước là nguyên văn run của job; ảnh DB và bản chính Node khớp (6.614058ms) # không có container one-invest-db — chỉ kiểm được ảnh trên máy thu
+✔ SSL-AC-2 dbMoCoi — DB của lượt có pid không còn sống bị xoá, của lượt đang sống và của chính mình giữ (0.271128ms)
+﹣ SSL-AC-1 đầu ra thật — test nối DB trống vừa dựng, thấy CI=true, ca bỏ đúng ci-bo-qua (0.138376ms) # cần docker và container one-invest-db của máy thu
+﹣ SSL-AC-2 — dòng scripts-ci khi xanh và khi đỏ, --ho-so ghi run-log, hồ sơ vắng thoát 2, DB luôn được dọn (0.236877ms) # cần docker và container one-invest-db của máy thu
+﹣ SSL-AC-2 createdb lỗi — vẫn in dòng scripts-ci và nối run-log (0.079417ms) # cần cây worktree của máy thu
+﹣ SSL-AC-2 sha đọc trước khi chạy — đỉnh đổi giữa lượt thì dòng vẫn mang sha của cây đã chạy (0.054126ms) # cần docker và container one-invest-db của máy thu
+﹣ SSL-AC-2 cây bẩn — tệp ngoài _acceptance/ thì từ chối, không chạy test, vẫn có dòng scripts-ci (0.059418ms) # cần docker và container one-invest-db của máy thu
+✔ SSL-AC-2 tepBan — chỉ tính tệp ngoài _acceptance/, đọc đúng đường có dấu và đổi tên (0.191794ms)
+✔ SSL-AC-2 đọc pipe theo byte — mẩu cắt giữa «ℹ» không làm mất số ca (197.789379ms)
+✔ SSL-AC-2 tomTatScripts — đọc số ca từ dòng tổng kết spec hay tap; không có dòng thì null (0.500171ms)
+✔ HT9-E5 — ma trận viết trước: ba nhánh giả × pipeline_a, pipeline_b, pipeline_that (0.599838ms)
+✔ HT9-E4 — vùng pipeline_that ⊇ tệp thật sự mở khi chạy 34 ca dữ liệu thật (fixture một lượt thật); không chứa LO-TRINH.html, collector/src/**, docs/** (10.148213ms)
+✔ khoá bận (pid lượt trước còn sống) → thoát 0 im lặng, không lời gọi nào (211.376126ms)
+✔ khoá sót của tiến trình đã chết → nhận lại khoá, vòng chạy bình thường (13.432741ms)
+✔ 2611-27 «đang có lượt quét đủ» (tiến trình giả qua PGREP_GIA_QUET_DU=1) → thoát 0, nhường lượt, không lời gọi node (9.705834ms)
+✔ cổng vòng đời từ chối (RC 3) → thoát 0 kèm lý do, không thu không nạp (7.710567ms)
+✔ cổng vòng đời lỗi (RC 1) → thoát 1 fail-closed (8.079778ms)
+✔ không vùng chạy được → thoát 0 (đã gọi cắt mốc với trần mặc định) (9.193455ms)
+✔ vui: thu 2 vùng, hanoi đã nạp → import ĐÚNG 1 snapshot mới nhất của hcmc, thoát 0 (2021.771206ms)
+✔ 2611-27 MẶC ĐỊNH chỉ vùng đã đo: hanoi bị bỏ (có dòng nhật ký), chỉ hcmc được gọi (1014.505253ms)
+✔ 2611-27 mở thêm vùng bằng THU_DUOI_S06_VUNG → vùng đó được gọi (đối chứng hành vi) (2024.660082ms)
+✔ 2611-27 vùng ngoài tập: KHÔNG phát lời gọi nào cho vùng đó, vẫn có dòng nhật ký bỏ (2022.630673ms)
+✔ 2611-27 vừa bị chặn (collect RC 3) → ghi mốc nghỉ và thoát 3 (1016.999337ms)
+✔ 2611-27 ĐANG trong khoảng nghỉ sau bị chặn → thoát 0, KHÔNG lời gọi nào tới nguồn (kể cả thu) (233.212184ms)
+✔ 2611-27 chặn lần hai trong 24 giờ → ghi dấu dừng hẳn, thoát 3, in dòng nói rõ + cách gỡ (1019.21506ms)
+✔ 2611-27 ĐÃ dừng hẳn: các lượt sau không gọi nguồn DÙ hết hạn nghỉ, chỉ in dòng gỡ dấu, thoát 0 (3.760116ms)
+✔ 2611-27 chặn lần hai SAU 24 giờ → chỉ nghỉ như lần đầu, không dừng hẳn (1010.903984ms)
+✔ 2611-27 người gỡ dấu bằng tay (rm dung-han.json) → chạy lại bình thường, gọi nguồn lại (1067.010923ms)
+✔ 2611-27 tắt THU_DUOI_S06_DUNG_LAN_HAI=0 → chặn lần hai chỉ nghỉ, không dấu dừng (như fc3fa4a7a) (1014.392006ms)
+✔ bị chặn nguồn (collect RC 3) → thoát 3, KHÔNG nạp gì (1012.912656ms)
+✔ nạp lỗi → thoát 1 cuối vòng (1011.209012ms)
+✔ GOC trỏ vào collector/ → thoát 1 trước mọi thao tác (2.41377ms)
+✔ trần mốc theo env THU_DUOI_S06_MOC_TOIDA đi vào lời gọi cắt (6.414931ms)
+✔ catMoc: vượt trần → giữ N id CUỐI, ghi tmp+rename không sót tmp (3.595781ms)
+✔ catMoc: dưới trần → không cắt, KHÔNG ghi lại file (0.589547ms)
+✔ catMoc: thiếu file / JSON hỏng / trần vô nghĩa → không nổ, không cắt (1.22901ms)
+✔ CLI entry của helper in JSON một dòng (khuôn wrapper gọi) (17.84807ms)
+✔ plist template: Label đúng, StartInterval 300, wrapper qua __ROOT__ (thay lúc cài) (0.507337ms)
+✔ ZC18 khuôn plist KHÔNG đè ba giá trị duyệt (một vùng đã đo, nghỉ 60 phút, luật lần hai bật) (0.22171ms)
+✔ ZC27 wrapper gọi bộ thu đúng MỘT phiên: --mot-lan và --thoi-gian 5 (không để mặc định 1440 phút) (1011.137924ms)
+✔ ZC27 bộ thu TREO → quá hạn chờ: wrapper dừng đúng tiến trình con, ghi dòng log, thoát 7, không tới chọn-nạp (3017.017149ms)
+✔ ZC27 bộ thu chết giữa chừng (bị giết bằng tín hiệu) → vòng dừng, thoát khác 0, có dòng log, không tới chọn-nạp (1007.304376ms)
+✔ ZC27 wrapper cũ còn sống QUÁ 10 phút → dòng log đỏ, thoát 8, không lời gọi node (207.621785ms)
+✔ ZC27 bộ thu treo và LỜ SIGTERM → wrapper vẫn dừng nó bằng KILL sau thời gian ân hạn, thoát 7, con không còn sống (7011.857301ms)
+✔ ZC27 wrapper nhận SIGTERM giữa bước thu (launchd dừng job) → dừng luôn bộ thu con, không để mồ côi (2308.967496ms)
+✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu GNU → thoát 8 (207.675779ms)
+✔ ZC27 lượt cũ quá 10 phút được nhận ra với stat kiểu BSD → thoát 8 (205.191799ms)
+✔ W1 tham số: mặc định 460 tin và ngưỡng 2; --tran-tin 25 --nguong-captcha 1 truyền đúng vào bộ thu; dấu wrapper và địa chỉ env đi sang; lượt lành không ghi dấu, nhả khoá (40.963064ms)
+✔ W1-đỏ: bản đột biến «--limit "$TRAN_TIN"» → ca dương phải đỏ (40.98644ms)
+✔ W1-đỏ: bản đột biến «S06_NGUONG_CAPTCHA="$NGUONG" S06_T» → ca dương phải đỏ (37.884079ms)
+✔ W1-đỏ: bản đột biến «S06_NGUONG_CAPTCHA="$NGUONG" S06_T» → ca dương phải đỏ (20.674596ms)
+✔ W2 ngoài khoảng: trần tin > 460 hoặc < 1, ngưỡng > 2 hoặc < 1, không phải số nguyên, cờ lạ, thiếu giá trị, hạn chờ sai → thoát 64, bộ thu không được gọi, không ghi dấu (99.826908ms)
+✔ W2-đỏ: bản đột biến «[ "$TRAN_TIN" -gt 460 ]» → ca dương phải đỏ (20.322218ms)
+✔ W2-đỏ: bản đột biến «[ "$NGUONG" -gt 2 ]» → ca dương phải đỏ (45.149767ms)
+✔ W3 dấu dừng ngày luôn thắng tham số: có dấu → không chạy dù tham số hợp lệ (thoát 0); gỡ dấu tay → lượt sau chạy lại được (31.718692ms)
+✔ W3-đỏ: bản đột biến «if [ -f "$MARK" ]; then» → ca dương phải đỏ (19.157166ms)
+✔ W4 ghi dấu dừng ngày: bộ thu thoát 2, 130, 143 hoặc báo captcha đạt ngưỡng → ghi dấu (đúng ngày, quyền 600); thoát 0, 1, 3, 4, 137 → không ghi; mã thoát truyền nguyên (385.71568ms)
+✔ W4-đỏ: bản đột biến «130) LY_DO=» → ca dương phải đỏ (40.509685ms)
+✔ W4-đỏ: bản đột biến «143) LY_DO=» → ca dương phải đỏ (63.360841ms)
+✔ W4-đỏ: bản đột biến «if grep -Eq 'S06_DUNG_(CAPTCHA|NGA» → ca dương phải đỏ (83.616142ms)
+✔ W4-đỏ: bản đột biến «exit "$CODE"» → ca dương phải đỏ (20.952849ms)
+✔ W4 không trực tiếp: TRUC_TIEN khác 1 thì chữ bộ thu không ra màn hình nhưng dấu captcha vẫn dò được, dấu ngày vẫn ghi (24.308711ms)
+✔ W5 chống chạy chồng: khoá còn giữ bởi tiến trình sống → bỏ lượt, bộ thu không được gọi; khoá sót (pid chết) → nhận lại và chạy (35.584767ms)
+✔ W5-đỏ: bản đột biến «kill -0 "$PID_CU" 2>/dev/null; the» → ca dương phải đỏ (21.977566ms)
+✔ W5 cửa sổ khoá: lượt trước vừa lấy khoá, chưa kịp ghi pid → chờ một nhịp rồi đọc lại, không giật khoá (1012.366239ms)
+✔ W5 cửa sổ khoá-đỏ: bản đột biến «{ sleep 1; PID_CU=» → ca dương phải đỏ (24.518671ms)
+✔ W5 nghi treo: lượt trước còn sống quá hạn TREO_PHUT → không chạy chồng, thoát 3, log ghi rõ (10.238005ms)
+✔ W5 nghi treo-đỏ: bản đột biến «[ "$TUOI_PHUT" -ge "$TREO_PHUT" ]» → ca dương phải đỏ (10.780218ms)
+✔ W5 chạy chồng thật: hai wrapper cùng lúc, bộ thu đầu còn treo → wrapper sau bỏ lượt; dừng wrapper đầu bằng TERM → bộ thu nhận tín hiệu, thoát 143, ghi dấu (73.111259ms)
+✔ W6 tệp env tầng A: thiếu tệp, quyền 644/640/777, hai dòng, rỗng, sai khoá, không https, có khoảng trắng, liên kết mềm → thoát 1, bộ thu không được gọi; 600 một dòng → chạy, giá trị đi nguyên (164.171132ms)
+✔ W6-đỏ: bản đột biến «if [ "$CHE" != "600" ]; then» → ca dương phải đỏ (46.103692ms)
+✔ W6-đỏ: bản đột biến «grep -Eq '^https://[^[:space:]]+$'» → ca dương phải đỏ (43.738255ms)
+✔ W7 rào cft và 4 ngày: ứng viên khác cft, thiếu hoặc không chạy được tệp trình duyệt, số ngày khác 4 → thoát 1 trước khi gọi bộ thu (175.850858ms)
+✔ W7-đỏ: bản đột biến «if [ "${ONEHUB_TRINH_DUYET:-}" != » → ca dương phải đỏ (226.201252ms)
+✔ W7-đỏ: bản đột biến «[ ! -x "${ONEHUB_BROWSER_CFT}" ]» → ca dương phải đỏ (20.617346ms)
+✔ W7-đỏ: bản đột biến «if [ "${S06_TIN_TRONG_NGAY:-}" != » → ca dương phải đỏ (18.803788ms)
+✔ W8 wrapper nhận TERM → chuyển cho bộ thu rồi chờ nó xong: flush xong thoát 130, ghi dấu; bộ thu lờ TERM thì hết hạn chờ bị KILL (137), vẫn ghi dấu, nhả khoá (3218.317294ms)
+✔ W8-đỏ: bản đột biến «kill -s "$1" "$CON_PID" 2>/dev/nul» → ca dương phải đỏ (3747.53791ms)
+✔ W8-đỏ: bản đột biến «kill -KILL "$CON_PID" 2>/dev/null» → ca dương phải đỏ (11302.602456ms)
+✔ W9 không chứa địa chỉ nguồn: wrapper không có URL mang tên máy nào; chữ ra, log, tệp dấu đều không chứa giá trị tầng A (12.692359ms)
+✔ W9-đỏ: bản đột biến «export S06_WEB_BASE="$GIA_TRI" S06» → ca dương phải đỏ (12.429774ms)
+✔ W10 tĩnh: wrapper chỉ gọi bộ thu một lần với --minutes 60 --threads 2; bộ thu đòi đúng dấu wrapper đặt, đọc đúng biến ngưỡng, in đúng cụm wrapper dò (0.980633ms)
+✔ W11 không chờ không đáy: tiến trình cháu còn giữ ống ghi chữ sau khi bộ thu thoát → wrapper dừng hẳn trong ~10 giây, nhả khoá (10145.261728ms)
+✔ W11-đỏ: bản đột biến «[ "$VONG" -lt 50 ]» → ca dương phải đỏ (25206.124784ms)
+✔ W12 kiểu GNU: stat -f là trạng thái hệ tệp (thoát 0 với chữ không phải số) → wrapper vẫn đọc đúng quyền 600 và tuổi khoá (19.051745ms)
+﹣ W12 quyền tệp-đỏ: bản đột biến «kq="$(stat -c '%a' "$1" 2>/dev/nul» → ca dương phải đỏ (0.050167ms) # đột biến thứ tự stat tương đương trên GNU coreutils 9.1 (stat -f <dạng BSD> thoát 1 nên vẫn rơi về -c) — chỉ có ý nghĩa nơi GNU thoát 0 với chữ rác (ZC27), mô phỏng bằng stat giả trên macOS
+﹣ W12 tuổi khoá-đỏ: bản đột biến «kq="$(stat -c %Y "$1" 2>/dev/null)» → ca dương phải đỏ (0.029125ms) # đột biến thứ tự stat tương đương trên GNU coreutils 9.1 (stat -f <dạng BSD> thoát 1 nên vẫn rơi về -c) — chỉ có ý nghĩa nơi GNU thoát 0 với chữ rác (ZC27), mô phỏng bằng stat giả trên macOS
+✔ W13 số quá dài: trần tin, ngưỡng, hạn chờ, hạn treo nhiều chữ số hơn chỗ cho phép → thoát 64, bộ thu không được gọi (35.697594ms)
+✔ W13 trần tin-đỏ: bản đột biến «if ! la_so_nho "$TRAN_TIN" 3 ||» → ca dương phải đỏ (9.803041ms)
+✔ W13 ngưỡng-đỏ: bản đột biến «if ! la_so_nho "$NGUONG" 1 ||» → ca dương phải đỏ (18.060361ms)
+✔ W13 hạn chờ-đỏ: bản đột biến «if ! la_so_nho "$CHO_THU" 3 ||» → ca dương phải đỏ (26.000554ms)
+✔ W13 hạn treo-đỏ: bản đột biến «if ! la_so_nho "$TREO_PHUT" 6 ||» → ca dương phải đỏ (34.646627ms)
+✔ W14 hạn chờ: mặc định của wrapper dài hơn tổng hạn chờ của bộ thu (đợi main về đích + nạp + tắt trình duyệt) (1.501346ms)
+✔ W14-đỏ: bản đột biến «THU_SO_S06_CHO_THU:-75}» → ca dương phải đỏ (0.727257ms)
+✔ W15 không ghi được dấu: thư mục dấu không tạo được → log nói CHƯA ghi, thoát 5, nhả khoá (11.126011ms)
+✔ W15-đỏ: bản đột biến «if [ "$DA_GHI" = 1 ]; then» → ca dương phải đỏ (11.118095ms)
+✔ W16 dấu 403/429: bộ thu in dấu máy đọc được rồi chết ở bước ghi (thoát 1) → wrapper vẫn ghi dấu dừng ngày (34.173789ms)
+✔ W16-đỏ: bản đột biến «grep -Eq 'S06_DUNG_(CAPTCHA|NGAY)=» → ca dương phải đỏ (10.686923ms)
+thuoc-dang-den-invest.db: bỏ qua — chỉ chạy trên cụm dùng một lần (db/db-thu.sh … --chay-trong)
+✔ scripts/thuoc-dang-den-invest.db.test.mjs (32.510157ms)
+E2: 64 lượt; đầu 2026-11-27T15:48:18.000Z, cuối 2026-11-30T03:11:26.770Z
+E8 DB cổng chết: thuoc-dang-den-invest: không nối được DB (ECONNREFUSED)
+E8 nhật ký sync vắng: thuoc-dang-den-invest: không đọc được nhật ký sync: tệp vắng (khong-co.log)
+E8 log chỉ có SYNC FAIL: thuoc-dang-den-invest: nhật ký sync không có dòng «sync xong» nào có giờ
+E8 log rỗng: thuoc-dang-den-invest: nhật ký sync không có dòng «sync xong» nào có giờ
+E8 cờ lạ: thuoc-dang-den-invest: cờ sai: --bay
+E8 --ngay sai dạng: thuoc-dang-den-invest: cờ sai: --ngay cần YYYY-MM-DD
+E8 --so-ngay không phải số: thuoc-dang-den-invest: cờ sai: --so-ngay cần số nguyên 0–60
+E8 --ngay cùng --so-ngay: thuoc-dang-den-invest: cờ sai: --ngay và --so-ngay không dùng cùng nhau
+✔ E2 bộ đọc lấy đúng các lượt từ đoạn log thật đã ghim (3.538447ms)
+✔ E2 mã run đọc là UTC, ngày ảo bị bỏ (0.156793ms)
+✔ E2 chọn lượt hiện = lượt đầu có giờ bắt đầu ≥ mốc đủ trường, kể cả ca bằng giây (0.086959ms)
+✔ E2 chiều đỏ: bộ đọc nhận SYNC FAIL hoặc đọc mã run theo giờ VN thì phép kiểm đỏ đúng tên (1.33772ms)
+✔ E4 ma trận phán 24 ca, biên bằng thước là xanh (0.258794ms)
+✔ E4 mã thoát gộp: một ô đỏ hoặc không có số → 1; chỉ dở ngày → 0 (0.241919ms)
+✔ E4 chiều đỏ: ô hôm nay vượt thước mà mã thoát ra 1 thì phép kiểm đỏ «dở ngày không tính» (0.126334ms)
+✔ E8 DB cổng chết → thoát 2, một dòng lý do, stdout rỗng (88.180015ms)
+✔ E8 nhật ký sync vắng → thoát 2, một dòng lý do, stdout rỗng (28.964501ms)
+✔ E8 log chỉ có SYNC FAIL → thoát 2, một dòng lý do, stdout rỗng (24.442003ms)
+✔ E8 log rỗng → thoát 2, một dòng lý do, stdout rỗng (28.393996ms)
+✔ E8 cờ lạ → thoát 2, một dòng lý do, stdout rỗng (28.029576ms)
+✔ E8 --ngay sai dạng → thoát 2, một dòng lý do, stdout rỗng (28.264162ms)
+✔ E8 --so-ngay không phải số → thoát 2, một dòng lý do, stdout rỗng (27.409738ms)
+✔ E8 --ngay cùng --so-ngay → thoát 2, một dòng lý do, stdout rỗng (26.308103ms)
+✔ E8 --json không cứu được lỗi: vẫn thoát 2 (97.281094ms)
+✔ E8 chiều đỏ: log rỗng mà thoát 0 thì phép kiểm đỏ (0.127376ms)
+✔ scripts/ui-capture-browser.test.mjs (31.690775ms)
+✔ UC-AC-9 loginState trả cookie phiên (20.836847ms)
+✔ UC-AC-9 (a)(b) URL /ops đăng nhập, tệp phiên 600 rồi bị xoá, không lộ mật khẩu/cookie (5.109419ms)
+✔ UC-AC-9 (c) mật khẩu sai → không đăng nhập được, không ảnh (4.093911ms)
+✔ UC-AC-9 (d) URL ngoài /ops chụp như cũ, không đăng nhập (0.307627ms)
+✔ UC-AC-9 (e) tầng A còn lộ → không ảnh (3.776283ms)
+✔ UC-AC-9 chiều đỏ: không nạp phiên → trang cuối là /login → mã 4 (0.388545ms)
+✔ UC-AC-9 (f) UI_CAPTURE_SIZE sai dạng → mã 2 (0.102709ms)
+✔ UC-AC-9 chế độ tối 390 (3.396321ms)
+✔ UC-AC-10 dòng bề rộng: nội dung rộng hơn vùng cuộn thì in đúng hai số; không đo được thì nói ra (7.86761ms)
+✔ UC-AC-10 widthProbe: đo vùng cuộn (không đo document), đối chứng dương chèn rồi gỡ khối 2000px (0.21021ms)
+✔ UC-TA-1 không tên trong argv (đối chứng dương: đủ ba bước, mã 0) (2.730398ms)
+✔ UC-TA-2 tierALeaks ma trận viết trước (0.664173ms)
+✔ UC-TA-2 lộ trong chữ → mã 5, lời chỉ có số, không ảnh; chữ sạch → mã 0 có ảnh (8.011153ms)
+✔ UC-TA-4 lệnh con lỗi ở từng bước → mã 7, lời chung, đầu ra sạch (13.998205ms)
+✔ UC-TA-5 dọn tệp tạm ở mọi đường kết thúc (10.440882ms)
+✔ RD-1 ui-capture.sh /ops/review (http://localhost:3999/ops/review), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (24.964175ms)
+✔ RD-1 ui-capture.sh /ops/review (http://localhost:3999/ops/review), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (27.98241ms)
+✔ RD-1 ui-capture.sh /ops/review (http://localhost:3999/ops/review), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (22.973824ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (24.364836ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (19.982965ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (20.923598ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops?tab=1), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (21.979524ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops?tab=1), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (22.778823ms)
+✔ RD-1 ui-capture.sh /ops (http://localhost:3999/ops?tab=1), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (20.930431ms)
+✔ RD-1 ui-capture.sh /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (22.164068ms)
+✔ RD-1 ui-capture.sh /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (21.745189ms)
+✔ RD-1 ui-capture.sh /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (19.279375ms)
+✔ RD-2 ui-capture.sh có DATABASE_URL: bước tạo tài khoản chạy trên đúng DB đó (68.294759ms)
+✔ RD-3 ui-capture.sh trang ngoài /ops không đòi DATABASE_URL và không tạo tài khoản (239.138908ms)
+✔ RD-4 ui-capture.sh URL không đọc được: thoát khác 0, không gọi bước nào (24.102959ms)
+✔ RD-1 ui-capture-login.mjs /ops/review (http://localhost:3999/ops/review), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (19.429252ms)
+✔ RD-1 ui-capture-login.mjs /ops/review (http://localhost:3999/ops/review), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (20.716472ms)
+✔ RD-1 ui-capture-login.mjs /ops/review (http://localhost:3999/ops/review), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (18.49391ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (19.873172ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (18.324867ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (18.152116ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops?tab=1), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (22.109317ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops?tab=1), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (19.985632ms)
+✔ RD-1 ui-capture-login.mjs /ops (http://localhost:3999/ops?tab=1), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (20.797388ms)
+✔ RD-1 ui-capture-login.mjs /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL vắng: thoát 8, lời rõ, không gọi bước nào (19.91634ms)
+✔ RD-1 ui-capture-login.mjs /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL rỗng: thoát 8, lời rõ, không gọi bước nào (20.830389ms)
+✔ RD-1 ui-capture-login.mjs /ops/x (http://localhost:3999/vn/../ops/x), DATABASE_URL khoảng trắng: thoát 8, lời rõ, không gọi bước nào (23.224702ms)
+✔ RD-2 ui-capture-login.mjs có DATABASE_URL: bước tạo tài khoản chạy trên đúng DB đó (54.132136ms)
+✔ RD-3 ui-capture-login.mjs trang ngoài /ops không đòi DATABASE_URL và không tạo tài khoản (227.89381ms)
+✔ RD-4 ui-capture-login.mjs URL không đọc được: thoát khác 0, không gọi bước nào (21.255892ms)
+✔ RD-5 cấy lỗi «bỏ xét rào»: bước tạo tài khoản bị gọi khi thiếu DATABASE_URL (133.088487ms)
+✔ RD-5 cấy lỗi «rào không nhận /ops»: bước tạo tài khoản bị gọi khi thiếu DATABASE_URL (165.486976ms)
+✔ RD-5 cấy lỗi «rào luôn cho đi khi biến vắng»: bước tạo tài khoản bị gọi khi thiếu DATABASE_URL (165.579394ms)
+✔ HT33-AC-1 vaiMay: ma trận mười một ô; chỉ đúng may-phat-trien mới nới (6.250804ms)
+✔ HT33-AC-2 vai may-phat-trien: bỏ đúng ca may_thu, có tên, có đếm; ca khác vẫn chạy; CI không đổi gì (150.683224ms)
+✔ HT33-AC-3 vai may-thu và tệp vắng: chạy đủ mọi ca, không dòng bỏ qua (87.711553ms)
+✔ HT33-AC-4 may_thu chỉ ở ON22-AC-10; lý do phải là chữ có nội dung (103.7309ms)
+✔ 2311-5 A(3): trần tổng lượt 00:00 mặc định 21600s (WARN 10800s) áp cho đồng hồ và tuổi khoá; nhánh B thêm đồng hồ bước đọc gộp 16200s (4184.343641ms)
+✔ 2311-5 A(3) chiều đỏ: bản sao trả trần tổng về 14400 → đỏ dòng khai trần (2444.525405ms)
+✔ 2311-5 A(3) chiều đỏ: bản sao để tuổi khoá ở 14400 → đỏ «khoá 5h của lượt thật vẫn còn chủ» (3843.402337ms)
+✔ 2311-5 A(3) tĩnh: hai chỗ đặt mặc định trần tổng (tuổi khoá + đồng hồ) phải cùng số 21600 (3.276612ms)
+✔ 2311-5 A(3) lượt nhanh: trần giữ nguyên 2400s, một đồng hồ (1389.981371ms)
+✔ 2311-5 A hợp đồng: bước đọc gộp nhận DOC_GOP_TRAN_GIAY = (21600 − 2400 − 3000) − 300 = 15900 (mặc định) (431.874768ms)
+✔ 2311-5 A hợp đồng: ZALO_IMPORT_TRAN_DOC_GOP=1200 → bước nhận 900 (lệch trước đồng hồ 300s) (423.366277ms)
+✔ 2311-5 A hợp đồng: trần đọc gộp quá nhỏ thì mốc dừng sạch không xuống dưới 60s (415.702793ms)
+✔ 2311-5 A hợp đồng chiều đỏ: bản sao bỏ cả export lẫn chỗ truyền tường minh → bước nhận KHONG_DAT (đỏ «không nhận được») (437.183561ms)
+✔ 2311-5 A trần tổng 32400 (plist đêm 24→25/11): biến môi trường thắng mặc định — đọc gộp ≤27000s, dừng sạch ở 26700s, đồng hồ nhận 32400 (nhánh B: thêm đồng hồ bước 27000s) (1427.58347ms)
+✔ 2311-5 A trần đọc gộp đặt tường minh lớn hơn chỗ còn lại → kẹp về 16200s và in một dòng JOB WARN (1413.059921ms)
+✔ 2311-5 A trần tổng nhỏ (6000s) → đọc gộp tự co về 600s (dừng sạch ở 300s), vẫn chừa chỗ cho enrich (1408.588334ms)
+✔ 2311-5 A chiều đỏ: bản sao bỏ chỗ kẹp → trần đọc gộp vượt trần tổng mà không báo (đỏ «phải được kẹp và báo») (1409.44675ms)
+✔ 2311-5 (1): bước đọc gộp treo → đồng hồ riêng cắt đúng bước, enrich VẪN chạy, đồng hồ tổng không bắn (2436.952988ms)
+✔ 2311-5 (1) chiều đỏ: bản sao bỏ đồng hồ riêng → bước treo tới trần tổng, enrich chết theo (đỏ «enrich phải VẪN chạy») (9329.606603ms)
+✔ 2311-5 (2)(4): bước dừng sạch thoát 75 → không lỗi, lượt 00:00 thoát 0, enrich chạy; lượt sau đọc tiếp phần dở (870.228443ms)
+✔ 2311-5 (2) chiều đỏ: bản sao coi 75 là lỗi → JOB FAIL + lượt thoát 75 (đỏ «không có dòng JOB FAIL») (429.882551ms)
+✔ 2311-5 (4) đối chứng: 75 thoát ngay → thoát 0, không JOB FAIL; mã khác (3) vẫn là lỗi như job_run (811.754689ms)
+✔ 2311-5 (5): bước đọc gộp phớt TERM → bash chết ngay, node con phớt TERM bị KILL, enrich vẫn chạy, không mồ côi (2457.383534ms)
+✔ 2311-5 (5) chiều đỏ: bản sao bỏ SIGUSR1 → nơi gọi phải chờ đồng hồ hết ân hạn 20s mới chạy tiếp (đỏ «không chờ ân hạn 20s») (22437.205926ms)
+✔ 2311-5 (6): chạy tay, trần tổng bắn giữa lúc đọc gộp → đồng hồ riêng dọn nốt cây của bước, không mồ côi (28163.789916ms)
+✔ 2311-5 (6) chiều đỏ a: đồng hồ bước không bỏ qua SIGTERM → chết theo TERM của đồng hồ tổng, node của bước mồ côi (đỏ «sống mồ côi») (47952.81162ms)
+✔ 2311-5 (6) chiều đỏ b: bản sao bỏ KILL ân hạn → node phớt TERM bị TERM mãi không chết, mồ côi (đỏ «sống mồ côi») (48000.261865ms)
+✔ 2311-5 A lượt 00:00 lành chạy trọn tới enrich → thoát 0, không còn đồng hồ, không FAIL/WARN (2534.885759ms)
+✔ ZL-AC-1 ZJ-AC-5 không đọc tệp bọc ở cây làm việc, không dùng merge-base (1674.964927ms)
+✔ ZL-AC-2 nhánh ZCode sửa phần nạp → tệp test job Zalo hiện tại thoát 0 (1252.393717ms)
+✔ ZL-AC-3 đối chứng: bản test cũ (12b8942) đỏ trên cây cùng thời với «phần nạp của tệp bọc đã đổi», và chỉ vì nó (738.915977ms)
+✔ ZL-AC-3 đối chứng dương: cùng cây cũ chỉ sửa phần SAU phần nạp → bản test cũ xanh trọn, ZJ-AC-5 chạy (869.935941ms)
+✔ ZL-AC-4 chiều đỏ của phép so mới: rev không có · bản clone nông → «thiếu lịch sử git» (4560.184021ms)
+✔ SN-AC-1 lượt nhanh: ba bước transform có lock_timeout, bước nạp và lượt 00:00 không (kèm chiều đỏ) (257.056938ms)
+✔ SN-AC-2 bỏ lượt khi đụng khoá: ma trận 2 lượt × 3 kết cục, đếm liền 0→1, 6→7, 7→8 thoát 75, đặt lại (kèm chiều đỏ) (1482.997982ms)
+✔ ZJ-AC-1 mọi bước lành → mã 0, đúng thứ tự sáu bước (NH-AC-10, pl34-lich-dem-sau-buoc AC-1), không JOB FAIL (48.395545ms)
+✔ NH-AC-10 zalo-import-daily: transform-media hỏng → ≠0, dòng ghim, bước sau vẫn chạy (44.706013ms)
+✔ ZJ-AC-2 ma trận ba tổ hợp hỏng của hai bước làn Claude (139.046455ms)
+✔ ZJ-AC-3 nạp hỏng (lỗi thường · DB chưa lên) → mã 1, không transform/refresh, không JOB FAIL, state giữ mốc cũ (59.875352ms)
+✔ ZJ-AC-4 đối chứng: bản cũ nuốt lỗi transform, bản mới báo (127.934276ms)
+✔ ZJ-AC-5 vòng transform-zalo-boc-job-run (PR #96) không đổi phần nạp làn ZCode (67.940047ms)
+✔ ZJ-AC-6 rào: node giả, HOME tạm không có node thật, DB cổng đóng, nhãn trong sáu bước (4.510831ms)
+✔ PL34-AC-1 thứ tự: doc-gop-hang-ngay đứng giữa refresh-bait-gap và enrich-run; bỏ dòng hay dời sau enrich-run thì đỏ (257.112104ms)
+✔ PL34-AC-1 không mới: state đã ở snapshot mới nhất → mã 0, không nạp, năm bước sau vẫn chạy kể cả doc-gop-hang-ngay (125.192919ms)
+✔ PL34-AC-3 dòng job_run trỏ đúng tệp bước có trong kho; đường sai thì đỏ gọi tên (3.333946ms)
+✔ PL34-AC-3 tệp thật: chạy trong job gọi doc-gop-s03.ts hai lần trong agent/, hôm qua rồi hôm kia giờ VN (412.697244ms)
+✔ PL34-AC-4 tập tệp: mọi tệp test nhắc zalo-import-daily đúng bằng mười sáu tệp kê trước (s03-len-nhanh-nac-1 thêm hai, CG9 thêm một, job-step-ghi-thoi-luong thêm một, 1711-4 trần thời gian thêm một, 1911-2 test trần ZCode thêm một, DA45 thêm một, 2311-5 lưới chia trần thêm một, ZC20 replay thêm một); thiếu một thì đỏ gọi tên (300.546855ms)
+✔ ZJ-AC-7 sổ vận hành: dòng zalo-import trong bảng job đêm, lệnh grep trỏ đúng log của plist (2.993275ms)
+✔ replay state 0: gốc 21/11 tên muộn nạp TRƯỚC, cả 5 snapshot bù phase cuối; state = mốc lớn nhất (657.101615ms)
+✔ lượt thường (LAST có mốc): thứ tự tên nguyên bản, KHÔNG đi nhánh replay (478.784359ms)
+✔ 1711-4 (1): phần nạp chạm trần (SECONDS ≥ TRAN_NAP) → dừng chuỗi giữ state, thoát 124 (28.125994ms)
+✔ 1711-4 (2): đồng hồ chết tổng — WARN ở ngưỡng, TIMEOUT gửi TERM cả nhóm → exit 143 (4033.265183ms)
+✔ 1711-4 (3): khoá PID sống không bị gỡ — lượt 00:00 chờ hết cạn rồi thoát 1, khoá còn nguyên (5011.959111ms)
+✔ CA ĐỎ L1 1711-4: script xong sớm → node đồng hồ không mồ côi giữ pipe — caller được trả trong 30s (2025.160559ms)
+✔ CA ĐỎ L2 1711-4: script không trưởng nhóm chạm trần → CHỈ script+con bị TERM, người gọi sống (4025.246272ms)
+✔ 1711-4 lần 4 (a): trần tổng cắt giữa chuỗi vẫn TIẾN state (ghi tăng dần) — hai lượt không nạp lại cùng đoạn (7146.900852ms)
+✔ 1711-4 lần 4 (b): bước phớt TERM phải chết bằng SIGKILL ân hạn — 30 giây sau khi lượt thoát không còn tiến trình bước (28025.8738ms)
+✔ 1711-4 lần 4 (c): khoá 30h mang PID TÁI DÙNG (còn sống) phải gỡ theo TUỔI — lượt nhanh chạy được ngay (73.434165ms)
+✔ 1711-4 lần 4 (d): hết hồ sơ chờ nạp không được báo 124 giả — trần xét sau lọc, trước nạp thật (6096.801745ms)
+✔ 1911-2 chiều A: khoá tuổi 3 GIỜ của lượt đang chạy THẬT (pid sống + chữ ký khớp) → KHÔNG gỡ, lượt nhanh bỏ lượt, khoá còn của chủ (7.620522ms)
+✔ 1911-2 chiều B: khoá TRẺ mang PID TÁI DÙNG (pid sống + chữ ký LỆCH) → gỡ được ngay, không chờ 2h (73.826916ms)
+✔ 1911-2 bổ sung (MỞ LẠI): thoát khi khoá đã ĐỔI CHỦ (pid file là PID khác) → trap KHÔNG xoá khoá của người khác (4094.112879ms)
+✔ AC-1 (a) vòng tin: TRAN_NAP=0 → TIMEOUT nêu snapshot, 124, state giữ, không transform (324.587522ms)
+✔ AC-1 (a) chiều đỏ: bản sao bỏ khối trần vòng tin → đỏ ghim «AC-1 phần nạp không có trần» (437.062579ms)
+✔ AC-1 (b) vòng hồ sơ: TRAN_NAP=0 → TIMEOUT «tại hồ sơ», state hồ sơ giữ, JOB FAIL nap-ho-so mã 124 (407.19807ms)
+✔ AC-9 khứ hồi: lượt cắt ở vòng tin (thoát trước truoc-lan-claude) → bộ đo chấm lượt mới «ĐẠT (cắt trần)» (344.272691ms)
+✔ AC-9 khứ hồi: lượt cắt ở vòng hồ sơ (TIMEOUT in trước truoc-lan-claude) → bộ đo giữ dấu cắt trần (403.120076ms)
+✔ AC-9 chiều đỏ: bộ đo bỏ hai luật phần nạp → đỏ ghim «AC-9 chấm nhầm lượt cũ» ở cả hai vòng (727.762468ms)
+✔ AC-2 (a) cắt bởi trần nạp sau snapshot đầu → lượt sau nạp nốt, state tới snapshot cuối (6807.711519ms)
+✔ AC-2 (a) chiều đỏ: bản sao đánh dấu snapshot bị cắt là đã nạp → đỏ ghim «AC-2 lượt sau bỏ sót snapshot» (6351.651121ms)
+✔ AC-2 (b) cắt bởi trần tổng giữa lúc nạp T1 → state dưới T1, lượt sau lấy khoá ngay, nạp lại T1 rồi T2 (2726.681454ms)
+✔ AC-2 (b) chiều đỏ: bản sao ghi state trước khi nạp → đỏ ghim «AC-2 state vượt snapshot chưa nạp xong» (2322.94125ms)
+✔ AC-3 trần tổng: một WARN, một TIMEOUT, 143; tiến trình canh ngoài nhóm vẫn sống (4324.938478ms)
+✔ AC-3 chiều đỏ: bản sao bỏ WARN → đỏ ghim «AC-3 thiếu dòng WARN nửa trần» (4327.309053ms)
+✔ AC-4 (a) 00:00 chạy tới enrich: script thoát thì nhóm của lượt không còn đồng hồ (2434.951193ms)
+✔ AC-4 (b) lượt nhanh: script thoát thì nhóm của lượt không còn đồng hồ (2420.068252ms)
+✔ AC-4 (c) 00:00 lỗi nạp: script thoát thì nhóm của lượt không còn đồng hồ (2356.570647ms)
+✔ AC-5 gọi qua bash -c: trần bắn dừng lượt, người gọi vẫn in NGUOI-GOI-SONG và thoát bằng mã (3332.411229ms)
+✔ AC-6 (a) lượt 00:00 gặp khoá PID sống (khoá >2h): không gỡ, thoát 1, khoá còn nguyên (5312.952229ms)
+✔ AC-6 (a) chiều đỏ: bản sao khôi phục điều kiện chỉ-lượt-nhanh → đỏ ghim «AC-6 lượt 00:00 gỡ khoá đang sống» (372.002827ms)
+✔ AC-6 (b) lượt nhanh gặp khoá PID sống: bỏ lượt thoát 0, không nạp, khoá còn nguyên (307.487737ms)
+✔ AC-6 (c) đối chứng: khoá mang PID đã chết thì bị gỡ, lượt chạy tới truoc-lan-claude (382.112578ms)
+✔ AC-7 trần 00:00 mặc định → 21600 10800 rồi 16200 (2376.316794ms)
+✔ AC-7 trần nhanh mặc định → 2400 1200 (1389.443907ms)
+✔ AC-7 trần 00:00 TRAN_TONG=100 → 100 50 rồi 60 (2385.486006ms)
+✔ AC-7 trần 00:00 TRAN_TONG=100 CANH_BAO=7 → 100 7 rồi 60 (2388.488802ms)
+✔ AC-7 trần 00:00 TRAN_TONG=32400 → 32400 16200 rồi 27000 (2392.168562ms)
+✔ AC-7 plist zalo-import không đổi so với origin/main (7.350478ms)
+✔ AC-7 chiều đối chứng: bản sao plist zalo-import nguyên vẹn → xanh (34.641543ms)
+✔ AC-7 chiều đỏ: sửa plist zalo-import trên bản sao → đỏ (12.18052ms)
+✔ AC-7 node thật thiếu → TRẦN THỜI GIAN TẮT, cùng các bước, cùng mã thoát (751.61006ms)
+✔ HT13 trần tổng mặc định: mốc dừng sạch của đọc gộp chừa đủ chỗ cho enrich, enrich chạy (386.272972ms)
+✔ HT13 trần tổng biến 32400 (plist đêm 24/11): mốc dừng sạch của đọc gộp chừa đủ chỗ cho enrich, enrich chạy (385.181462ms)
+✔ HT13 trần tổng biến nhỏ 6000: mốc dừng sạch của đọc gộp chừa đủ chỗ cho enrich, enrich chạy (374.333244ms)
+✔ HT13 chiều đỏ: bản sao bỏ phần chừa cho enrich → đỏ «đọc gộp dừng quá muộn» (379.246869ms)
+bỏ qua kiểm tĩnh watchdog — thiếu WATCHDOG_FILE
+✔ L6-a ĐỎ: ban ngày 10h, snapshot 1h không mới → WARN a + state, và 2 tick chỉ báo 1 lần (11.43664ms)
+✔ L6-a KHÔNG oan ban đêm: 23h, snapshot 1h cũ → 0 WARN, 0 state (11.585392ms)
+✔ L6-b ĐỎ (tái hiện 09/11): attempt 2/10 hẹn 10s mà không có starting provider sau nó ≥2′ → WARN b; hồi (có starting) → xoá state (69.277309ms)
+✔ L6-b KHÔNG oan: attempt chưa tới 2′ → 0 WARN; log không attempt → 0 (25.680764ms)
+✔ L6-c ĐỎ: status có 'not linked' → WARN c 1 lần; hết → xoá state (14.021996ms)
+✔ L6 watchdog móc: zalo-watchdog.sh source lib + gọi đủ 3 kiểm (kiểm tĩnh qua WATCHDOG_FILE, vắng thì skip) (0.521504ms)
+✔ L6 notification: cảnh báo gọi osascript stub (không phải /usr/bin/true trong thật) — đếm lời gọi qua stub (5.672049ms)
+ℹ tests 826
+ℹ suites 64
+ℹ pass 798
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 27
+ℹ todo 0
+ℹ duration_ms 189590.887897
+
+✖ failing tests:
+
+test at scripts/chep-db-sang-m5.test.mjs:1:1
+✖ scripts/chep-db-sang-m5.test.mjs (35.371932ms)
+  'test failed'
+::do test
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   unrs-resolver@1.12.2 (postinstall: node postinstall.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+ci-can-du-lieu: scripts — bỏ qua 18 ca cần dữ liệu thật / công cụ máy local
+ci-can-du-lieu:   bỏ qua «AA-AC-1 backup (d) BACKUP_DIR không có bản 8 ngày → ❌» (scripts/audit-all.test.mjs) — đọc plist bằng /usr/libexec/PlistBuddy (chỉ có trên macOS)
+ci-can-du-lieu:   bỏ qua «AA-AC-1 backup (e) có bản 2 ngày → ✅ kèm tên tệp» (scripts/audit-all.test.mjs) — đọc plist bằng /usr/libexec/PlistBuddy (chỉ có trên macOS)
+ci-can-du-lieu:   bỏ qua «AU11-AC-3 DB mặc định của ảnh PostGIS (extension cài sẵn) vẫn tính là trống» (scripts/ci-test-module.test.mjs) — cần docker để dựng PostGIS riêng — CI đo DB ở bước «dựng DB trống từ migration»
+ci-can-du-lieu:   bỏ qua «AU11-AC-3 DB đã có bảng → từ chối, không áp gì» (scripts/ci-test-module.test.mjs) — cần docker để dựng PostGIS riêng — CI đo DB ở bước «dựng DB trống từ migration»
+ci-can-du-lieu:   bỏ qua «AU11-AC-3 ci-db-init dựng DB trống từ migration» (scripts/ci-test-module.test.mjs) — cần docker để dựng PostGIS riêng — CI đo DB ở bước «dựng DB trống từ migration»
+ci-can-du-lieu:   bỏ qua «AU11-AC-3 migration giả lỗi → thoát ≠ 0 gọi tên tệp» (scripts/ci-test-module.test.mjs) — cần docker để dựng PostGIS riêng — CI đo DB ở bước «dựng DB trống từ migration»
+ci-can-du-lieu:   bỏ qua «AU11-AC-3 migration trong danh sách đã khai mà áp xanh → danh sách cũ» (scripts/ci-test-module.test.mjs) — cần docker để dựng PostGIS riêng — CI đo DB ở bước «dựng DB trống từ migration»
+ci-can-du-lieu:   bỏ qua «UC-BR-3 tên chỉ trong [data-tier-a] (chữ + title) → được che, mã 0, có ảnh» (scripts/ui-capture-browser.test.mjs) — cần playwright-cli và trình duyệt của máy
+ci-can-du-lieu:   bỏ qua «UC-BR-6 tên lộ trong chữ hay thuộc tính → mã 5, không ảnh, đầu ra không có tên» (scripts/ui-capture-browser.test.mjs) — cần playwright-cli và trình duyệt của máy
+ci-can-du-lieu:   bỏ qua «UC-BR-6 đối chứng dương: trang không tên → mã 0, có ảnh» (scripts/ui-capture-browser.test.mjs) — cần playwright-cli và trình duyệt của máy
+ci-can-du-lieu:   bỏ qua «KDM-AC-3 ba chiều trên cùng DB» (scripts/kiem-tin-rao-gan-khu-vuc.test.mjs) — cần bài stg thật của S03/S05/S06 ở DB local (tin mồi chọn từ kết quả lượt nền)
+ci-can-du-lieu:   bỏ qua «HT5-AC-3 chiều đỏ của lượt nền: bỏ 099 thì lượt nền gỡ phường của tin» (scripts/kiem-tin-rao-gan-khu-vuc.test.mjs) — cần tin thật đã nhận phường suy từ dự án (DA45) ở DB local — DB trống của CI không có tin nào để lượt nền gỡ
+ci-can-du-lieu:   bỏ qua «sao lưu thật trên kho cục bộ (AC-3, AC-4, AC-7, AC-8, AC-9, AC-5)» (scripts/sao-luu-ngoai-may.test.mjs) — cần restic thật (brew, chỉ có trên máy thu) — runner ubuntu của CI không cài; ca bước chặn và quét lệnh dùng restic giả vẫn chạy
+ci-can-du-lieu:   bỏ qua «giữ phiên bản và khoá kho (AC-9)» (scripts/sao-luu-ngoai-may.test.mjs) — cần restic thật (brew, chỉ có trên máy thu) — runner ubuntu của CI không cài; ca bước chặn và quét lệnh dùng restic giả vẫn chạy
+ci-can-du-lieu:   bỏ qua «NK-AC-1 năm cột, CHECK và giá trị từng mã đúng bảng viết trước» (scripts/so-nguon-kho.test.mjs) — cần DB của riêng lượt (db-thu --chay): áp migration 122 lên public của bản chép; rào tên DB từ chối DB chung «oneinvest» — tên DB của job CI
+ci-can-du-lieu:   bỏ qua «NK-AC-1 áp 122 lần hai: không ô nào đổi, match_whole giữ» (scripts/so-nguon-kho.test.mjs) — cần DB của riêng lượt (db-thu --chay): áp migration 122 lên public của bản chép; rào tên DB từ chối DB chung «oneinvest» — tên DB của job CI
+ci-can-du-lieu:   bỏ qua «chiều đỏ NK-AC-1: family ngoài flow|stock bị CHECK chặn» (scripts/so-nguon-kho.test.mjs) — cần DB của riêng lượt (db-thu --chay): áp migration 122 lên public của bản chép; rào tên DB từ chối DB chung «oneinvest» — tên DB của job CI
+ci-can-du-lieu:   bỏ qua «chiều đỏ NK-AC-1: bảng mong đợi lệch một nhịp thì ca đỏ gọi tên mã» (scripts/so-nguon-kho.test.mjs) — cần DB của riêng lượt (db-thu --chay): áp migration 122 lên public của bản chép; rào tên DB từ chối DB chung «oneinvest» — tên DB của job CI

@@ -18,6 +18,7 @@ export const SCAN_FILES = [
   "src/app/ops/deals/[offerId]/loading.tsx",
   "src/app/ops/deals/[offerId]/page.tsx",
   "src/app/ops/deals/actions.ts",
+  "src/app/ops/deals/hang-toa.tsx",
   "src/app/ops/deals/loading.tsx",
   "src/app/ops/deals/page.tsx",
   "src/app/ops/design/page.tsx",
