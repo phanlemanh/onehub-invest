@@ -78,9 +78,25 @@ const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_
 const PROJECT_JOIN = `LEFT JOIN offer_price_rank hp ON hp.offer_id = o.offer_id AND hp.cap = 'du_an'
   LEFT JOIN asset_nodes hpn ON hpn.id::text = hp.nut`;
 const PROJECT_COLUMN = "NULLIF(btrim(hpn.name), '') AS project_name";
-/** Phần chỉ trang Invest có: nhãn giá tốt và tên dự án. */
+/**
+ * Trang dự án (DA13, AC-11): dự án của tin có dòng hồ sơ công khai thì tên dự án thành liên kết. Chỉ nối khi DB có bảng hồ sơ
+ * (`hasProjectPages`) — cloud trước khi áp DDL thì cột về NULL, thẻ giữ chữ thường.
+ */
+const PAGE_JOIN = "LEFT JOIN project_public_profiles pp ON pp.project_node_id::text = hp.nut";
+const pageColumns = (co: boolean) =>
+  co ? "pp.slug AS project_slug, pp.market_area_id AS project_market_id" : "NULL::text AS project_slug, NULL::text AS project_market_id";
+/** Phần chỉ trang Invest có: nhãn giá tốt, tên dự án và liên kết trang dự án. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
-const rankFields = (r: any) => ({ deal: dealOf(r), projectName: (r.project_name as string | null) ?? null });
+const rankFields = (r: any) => {
+  const projectName = (r.project_name as string | null) ?? null;
+  const projectSlug = projectName && r.project_slug && r.project_market_id ? (r.project_slug as string) : null;
+  return {
+    deal: dealOf(r),
+    projectName,
+    projectSlug,
+    projectHref: projectSlug ? `${marketPathOf(r.project_market_id)}/projects/${projectSlug}` : null,
+  };
+};
 
 /**
  * Nhóm gom «+N tin tương tự»: cùng người bán (băm số, không có thì mã tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ,
@@ -308,15 +324,16 @@ export async function getPublicOffers(
                                                  'first_seen_days', ${FIRST_SEEN_DAYS("s")}) ORDER BY s.rn)
                FROM nhom s WHERE s.gk = k.gk AND s.rn > 1 AND s.rn <= ${OFFER_SIMILAR_MAX + 1}) AS similar`
     : "";
+  const coTrang = ranks && (await hasProjectPages());
   const order = deal ? `h.can_xac_minh, ${ORDER[f.sort].replace(/\bo\.duoi_trung_vi_pct/, "h.duoi_trung_vi_pct")}` : ORDER[f.sort === "best-deal" ? "newest" : f.sort];
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     pool.query(
       `WITH ${khoa}, ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
-       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${MARKET_COLUMN}` : ""}${similar}
+       SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${pageColumns(coTrang)}, ${MARKET_COLUMN}` : ""}${similar}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN} ${coTrang ? PAGE_JOIN : ""}` : ""}
        ORDER BY ${order}`,
       params,
     ),
@@ -414,6 +431,12 @@ function rankOf(r: any): OfferRank | null {
   return null;
 }
 
+/** DA13: DB có bảng hồ sơ trang dự án chưa (máy thu: view 164; cloud: bảng sau DDL). Dò mỗi lượt như hasDealRanks. */
+async function hasProjectPages(): Promise<boolean> {
+  const { rows } = await pool.query<{ co: boolean }>(`SELECT to_regclass('project_public_profiles') IS NOT NULL AS co`);
+  return rows[0]?.co === true;
+}
+
 /** PL37: cloud có hai cột toà, phân khu theo tin đăng chưa (DDL theo ap.md sau lời Mạnh). Dò mỗi lượt như hasDealRanks. */
 async function hasPostNames(): Promise<boolean> {
   const { rows } = await pool.query<{ n: number }>(
@@ -469,17 +492,18 @@ const marketPathOf = (id: string) => `/${id.replace("-", "/")}`;
 export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail | null> {
   if (!OFFER_ID.test(offerId)) return null;
   const ranks = await hasDealRanks();
+  const coTrang = ranks && (await hasProjectPages());
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     // PB22: đếm tên chỉ cho người bán của chính tin — không gom nhóm trọn sale_offers ở mỗi lượt xem (sự cố 43 s, 28/11).
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
-              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${RANK_COLUMNS}` : ""}
+              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${pageColumns(coTrang)}, ${RANK_COLUMNS}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN} ${RANK_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN} ${coTrang ? PAGE_JOIN : ""} ${RANK_JOIN}` : ""}
        WHERE o.offer_id = $1 AND ${VISIBLE}`,
       [offerId],
     ),
