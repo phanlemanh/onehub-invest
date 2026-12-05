@@ -1,0 +1,34 @@
+{
+  "feature_plain": "Khi một nguồn cần đăng nhập (S08, S10, S16) bị từ chối đăng nhập, bộ thu in đúng một dòng chuẩn vào log job, để bộ cảnh báo VH1 mở issue ngay thay vì im tới khi số liệu cũ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có một hàm chung in đúng dòng «AUTH FAIL [mã nguồn] giờ» ra luồng lỗi, khớp đúng khuôn VH1 đang đọc, và từ chối mã nguồn viết sai."},
+    {"id": "AC-2", "p": "Sẽ cho S08 in đúng một dòng khi mất tệp token, bị trả 401, hay nguồn báo lỗi trong gói trả về; không in khi bị chặn (403, 429) hay rớt mạng."},
+    {"id": "AC-3", "p": "Sẽ cho S10, S16 in đúng một dòng khi mất phiên đăng nhập; không in khi bị chặn, gặp CAPTCHA hay lỗi khác."},
+    {"id": "AC-4", "p": "Sẽ thử qua đúng lệnh thu thật: mỗi lượt hỏng một dòng, lượt bị chặn không dòng nào, mã thoát của lệnh không đổi."},
+    {"id": "AC-5", "p": "Sẽ không để token, cookie, mã tài khoản hay địa chỉ nguồn lọt vào dòng báo hay vào log của lượt."},
+    {"id": "AC-6", "p": "Sẽ cho chính bộ đọc VH1 đọc log thật của các lượt thử và mở đúng ba khoá cảnh báo S08, S10, S16 — không mở khi chỉ bị chặn."},
+    {"id": "AC-7", "p": "Sẽ kiểm trên máy thu rằng log job của S08 và S10 nằm trong danh sách VH1 đọc."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG đổi S02 — S02 đã in dòng này từ trước."},
+    {"id": "OOS-2", "p": "KHÔNG sửa bộ cảnh báo VH1: với job chạy mỗi tuần, issue vẫn tự đóng sau 26 giờ dù chưa đăng nhập lại."},
+    {"id": "OOS-3", "p": "KHÔNG cài lịch cho S16, không đăng nhập lại nguồn nào, không gọi thử nguồn thật để đo."},
+    {"id": "OOS-4", "p": "KHÔNG làm S03, S05, token quản trị cloud và các nguồn không cần đăng nhập."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Đủ ba nguồn cần đăng nhập S08, S10, S16 (AC-2, AC-3, AC-4, AC-6); S02 đã có dòng từ trước."},
+    {"i": 1, "p": "Đủ hai nhóm ca: hỏng đăng nhập thì báo, còn bị chặn, CAPTCHA, rớt mạng, lỗi khác hay lượt lành thì không (AC-2, AC-3)."},
+    {"i": 2, "p": "Đi trọn đường: dòng in ra → log job → bộ đọc VH1 → khoá cảnh báo (AC-1, AC-4, AC-6, AC-7)."},
+    {"i": 3, "p": "Áp mọi ca: một dòng mỗi lượt, không lộ bí mật, mã thoát không đổi (AC-2–AC-5)."},
+    {"i": 4, "p": "Đối chiếu cách các hệ cảnh báo theo log làm (Grafana Loki, Datadog) và khuyến cáo OWASP không ghi token, phiên vào log (AC-5)."},
+    {"i": 5, "p": "Để sau: đo phản hồi thật của S08 khi token hết hạn; S16 báo thật khi có lịch chạy; giữ issue mở tới lượt lành kế (việc của VH1)."},
+    {"i": 6, "p": "Không bao giờ: dòng báo mang token, cookie, định danh tài khoản; tự đăng nhập lại."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép thử S08 chỉ thử một kiểu lỗi trong gói trả về — đã thêm hai kiểu khác và một phép phá «chỉ bắt mã 401»."},
+    {"i": 1, "p": "Chưa nói bộ thu phải giữ các biến để trỏ sang nguồn giả khi thử — đã liệt 12 biến (đều có sẵn trong mã) và kiểm rằng lượt thử không gọi ra ngoài."},
+    {"i": 2, "p": "Ranh «báo khi nào với S08» là đánh đổi báo nhầm hay im, máy không tự chọn được — đã chuyển thành câu hỏi cho anh (Hỏi-1)."},
+    {"i": 3, "p": "Chưa thử ca nhiều dự án cùng hỏng — đã thêm, đòi vẫn đúng một dòng mỗi lượt."},
+    {"i": 4, "p": "Chưa nói đầu ra của trình duyệt bên trong có lọt ra log không — đã soát mã (không lọt) và ghi rõ giữ nguyên."}
+  ]
+}
