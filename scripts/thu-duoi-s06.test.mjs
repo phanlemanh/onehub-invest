@@ -70,6 +70,9 @@ case "$argv" in
   *import-chotot.mjs*)
     echo "import $(basename "$2")" >> "$log"
     exit "\${SHIM_IMPORT_RC:-0}" ;;
+  *transform-chotot.mjs*)                 # 0412-5: bước transform --phan-moi cuối lượt
+    echo "transform $*" >> "$log"
+    exit "\${SHIM_TRANSFORM_RC:-0}" ;;
   *)
     echo "shim: lời gọi lạ — $argv" >&2
     exit 70 ;;
@@ -182,6 +185,39 @@ test("vui: thu 2 vùng, hanoi đã nạp → import ĐÚNG 1 snapshot mới nh�
   assert.equal(nap.length, 1, `tối đa 1 nạp/vòng — log=${JSON.stringify(log)} stdout=${kq.stdout}`);
   assert.match(nap[0], /hcmc__chotot-ads__20261125T060000/);
   assert.match(kq.stdout, /nạp snapshot đuôi .*hcmc__chotot-ads__20261125T060000/);
+  dung(t);
+});
+
+// — 0412-5 (PL38 ap.md mục 1c): bước transform --phan-moi cuối lượt —
+test("0412-5: lượt lành gọi transform --phan-moi ĐÚNG MỘT lần ở CUỐI (sau import cuối), thoát 0", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_DA_NAP: "hanoi", THU_DUOI_S06_VUNG: "hanoi hcmc" });
+  assert.equal(kq.status, 0, kq.stderr);
+  const log = docLog(t);
+  const tr = log.filter((d) => d.startsWith("transform"));
+  assert.equal(tr.length, 1, `đúng một lời transform — log=${JSON.stringify(log)}`);
+  assert.match(tr[0], /--phan-moi/);
+  // (MỞ LẠI 0412-5) «ở cuối»: dòng transform đứng SAU dòng import cuối cùng
+  const viTriTr = log.findIndex((d) => d.startsWith("transform"));
+  const cuoiImport = Math.max(...log.keys().filter((i) => log[i].startsWith("import")));
+  assert.ok(viTriTr > cuoiImport, `transform phải sau import cuối (${viTriTr} ≤ ${cuoiImport})`);
+  dung(t);
+});
+
+test("0412-5: transform lỗi → thoát 1 (RC 0 nâng thành 1)", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_DA_NAP: "hanoi", THU_DUOI_S06_VUNG: "hanoi hcmc", SHIM_TRANSFORM_RC: 3 });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.match(docLog(t).filter((d) => d.startsWith("transform"))[0], /--phan-moi/);
+  dung(t);
+});
+
+test("0412-5: RC=1 có sẵn (nạp lỗi) + transform lỗi → vẫn thoát 1", () => {
+  const t = moiTruong();
+  const kq = chay(t, { THU_DUOI_S06_VUNG: "hanoi hcmc", SHIM_IMPORT_RC: 1, SHIM_TRANSFORM_RC: 3 });
+  assert.equal(kq.status, 1, kq.stderr);
+  const tr = docLog(t).filter((d) => d.startsWith("transform"));
+  assert.equal(tr.length, 1, "transform vẫn chạy một lần sau nạp lỗi");
   dung(t);
 });
 
