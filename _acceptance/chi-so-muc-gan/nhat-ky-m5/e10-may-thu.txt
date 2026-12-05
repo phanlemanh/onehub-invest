@@ -1,0 +1,16 @@
+bat-dau 2026-12-03T11:45:20Z tai { 3.45 3.48 5.00 } :: bash _acceptance/chi-so-muc-gan/probes/may-thu.sh
+may-thu: nguồn chép oneinvest_may_thu
+# Đo mức gắn trên bản chép DB máy thu — 2026-12-03T11:48:07.244Z
+
+Bước mức gắn 10.3 giây · 46 ô nhỏ nhất · 53 tin đang rao có gắn toà xung đột, 53 tin phải dời, đối chứng dời 53
+
+| Nguồn | can | truc | toa | phan_khu | du_an | phuong | chi_tinh | khong_kv | Tổng | Ô từ 30 tin |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S03 | 66 | 604 | 3028 | 1716 | 5174 | 15 | 95 | 522 | 11220 | 10/14 |
+| S05 | 0 | 0 | 0 | 0 | 0 | 13 | 0 | 17 | 30 | 0/7 |
+| S06 | 0 | 0 | 0 | 0 | 15488 | 142363 | 0 | 2950 | 160801 | 23/25 |
+
+Có phường S03: trước DF7 (mọi area_id) 10693 → sau 10586 (đếm khu cấp phường 10586)
+
+KẾT: KHỚP
+__EXIT=0 167s
