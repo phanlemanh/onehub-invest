@@ -1418,6 +1418,17 @@ executors:
     gt8_audit: "node pipeline/scripts/do-nhan-bai-audit.mjs --kiem"   # ro-quang-cao-ngoai-so-tin E2 — tập audit 10/11 ở research-local của máy thu
     gt8_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_db --chay node scripts/do-ro-quang-cao-db.mjs --kiem --ghi-evidence"   # ro-quang-cao-ngoai-so-tin E4, E5
     gt8_hoi_quy: "bash pipeline/scripts/gt8-hoi-quy.sh"   # ro-quang-cao-ngoai-so-tin E10
+    # bay-ca-data-api-tu-cay-du-lieu (HT62) — bảy ca data-api tự cấy dữ liệu; ba tệp trên cụm dùng một lần DB trống từ migration
+    ht62_pb4: "bash db/db-thu.sh oneinvest_suite_ht62_pb4 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec test/anh-kho-rieng.test.ts'"   # HT62 E1
+    ht62_drl: "bash db/db-thu.sh oneinvest_suite_ht62_drl --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec test/dong-ba-route.test.ts'"   # HT62 E2
+    ht62_pb20: "bash db/db-thu.sh oneinvest_suite_ht62_pb20 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec test/listings-tham-so.test.ts'"   # HT62 E3
+    ht62_cay_loi: "node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/cay-loi-route.mjs"   # HT62 E4 — bốn đột biến route trên bản sao, DB trống
+    ht62_don: "bash db/db-thu.sh oneinvest_suite_ht62_don --chay node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/don-sach.mjs"   # HT62 E5 — mười bảng trước = sau, DB chép máy thu
+    ht62_npm_test: "bash db/db-thu.sh oneinvest_suite_dapi_ht62 --chay sh -c 'cd data-api && npm test'"   # HT62 E6 — 11 tệp trên DB chép máy thu
+    ht62_bo_qua: "node --test scripts/ci-bo-qua-data-api.test.mjs"   # HT62 E7 — khoá data-api rỗng
+    ht62_local: "node scripts/ci-test-local.mjs --job data-api"   # HT62 E8 — job data-api bản sạch, 65/65
+    ht62_runner: "node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/do-runner.mjs"   # HT62 E9 — lượt CI của HEAD
+    ht62_pham_vi: "node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/pham-vi.mjs"   # HT62 E10
   design:                                            # app/ là web UI
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10

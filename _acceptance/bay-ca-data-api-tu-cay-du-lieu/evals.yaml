@@ -1,0 +1,77 @@
+schema_version: 1
+feature_slug: bay-ca-data-api-tu-cay-du-lieu
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ht62_pb4
+    expected: "exit 0; cụm PostGIS dùng một lần, DB trống từ migration; output có dòng ✔ cho PB4-AC-1, PB4-AC-2, PB4-AC-3, PB4-AC-4, `ℹ fail 0`, `ℹ skipped 0`; không chuỗi «PB4 không có tin để cấy» hay «bảng media không có dòng để cấy cặp lệch». Chiều đỏ: cùng lệnh trên main 0750adebc (tệp chưa tự cấy) → exit khác 0 với «PB4 không có tin để cấy: sale (200, 0 tin)»"
+    paths: [data-api/test/anh-kho-rieng.test.ts, data-api/src/**, db/migrations/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ht62_drl
+    expected: "exit 0; DB trống từ migration; ✔ cho mọi ca DRL của tệp gồm DRL-PB6, `ℹ fail 0`; output có dòng `DRL-PB6 toà <khoá>` với khoá chứa `ht62`. Chiều đỏ: cùng lệnh trên main 0750adebc → exit khác 0 với «DRL-PB6 DB thử không có toà nào có căn»"
+    paths: [data-api/test/dong-ba-route.test.ts, data-api/src/**, db/migrations/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht62_pb20
+    expected: "exit 0; DB trống từ migration; ✔ cho PB20-DB, PB20-AC-1, PB20-AC-2, PB20-AC-3, `ℹ fail 0`. Tệp ghim thông điệp cho đối chứng theo khoá cấy: «PB20 khoá cấy <khoá> vắng ở <ô>» (dương) và «PB20 khoá cấy 8% lọt ở minBelowMedianPct=10» (âm). Chiều đỏ: cùng lệnh trên main 0750adebc → exit khác 0 với «tập rỗng, đối chứng dương hỏng»"
+    paths: [data-api/test/listings-tham-so.test.ts, data-api/src/**, db/migrations/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht62_cay_loi
+    long_running: true
+    expected: "exit 0; probe chép data-api sang thư mục tạm, với mỗi dòng bảng CAY_LOI (bỏ lọc phòng ngủ → PB20-AC-1 · bỏ ngưỡng dưới trung vị → PB20-AC-2 · soAnh trả rỗng → PB4-AC-1 · /v1/properties/:upi trả 404 → DRL-PB6) cấy đúng một sửa vào bản sao rồi chạy tệp test tương ứng trên DB thử trống: in `ok   <đột biến>: <ca> đỏ` khi ca đó có dòng ✖ và mã thoát khác 0; bản sao không cấy chạy cùng ba tệp → xanh; mẫu sửa không khớp tệp → FAIL «mẫu sửa không khớp <đột biến>»; ca đích không đỏ → FAIL «<đột biến> không làm <ca> đỏ». Probe không ghi vào cây kho"
+    paths: [_acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/cay-loi-route.mjs, data-api/test/anh-kho-rieng.test.ts, data-api/test/dong-ba-route.test.ts, data-api/test/listings-tham-so.test.ts, data-api/src/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ht62_don
+    long_running: true
+    expected: "exit 0; trên DB thử chép máy thu, probe đếm mười bảng (areas, sale_offer_records, listings, media, offer_price_rank, properties, property_offers, asset_nodes, buildings, units) trước và sau khi chạy riêng từng tệp trong ba tệp; in bảng trước · sau mỗi tệp; mọi ô bằng nhau và không dòng nào mang khoá chứa `ht62`. Lệch → exit 1 gọi tên tệp, bảng, số. Chiều đỏ: probe nhận --bo-don <tệp> chạy tệp với after() bị vô hiệu trên bản sao → exit 1 «<tệp> để sót <bảng>»"
+    paths: [_acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/don-sach.mjs, data-api/test/anh-kho-rieng.test.ts, data-api/test/dong-ba-route.test.ts, data-api/test/listings-tham-so.test.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ht62_npm_test
+    long_running: true
+    expected: "exit 0; DB thử chép máy thu; `npm test` trong data-api chạy 11 tệp: `ℹ tests` ≥ 65, `ℹ pass` bằng tests, `ℹ fail 0`"
+    paths: [data-api/test/**, data-api/package.json, data-api/src/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ht62_bo_qua
+    expected: "exit 0; ca đọc khoá data-api của scripts/ci-bo-qua.json thật: mảng rỗng; loiDanhSach của ci-can-du-lieu trả rỗng. Chiều đỏ trong cùng tệp trên bản sao danh sách: thêm mục PB4-AC-1 → lỗi «khoá data-api phải rỗng (HT62): PB4-AC-1»"
+    paths: [scripts/ci-bo-qua.json, scripts/ci-bo-qua-data-api.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht62_local
+    long_running: true
+    expected: "exit 0; bản clone sạch của HEAD, job data-api trên PostGIS tạm (CI=true): dòng `ok   job data-api: exit 0 · <giây>s` và nhật ký job có `ℹ pass 65`, `ℹ fail 0`, `ℹ skipped 0`; không dòng `ci-can-du-lieu: data-api — bỏ qua`"
+    paths: [data-api/**, scripts/ci-bo-qua.json, scripts/ci-test-local.mjs, .github/workflows/ci-test.yml, db/migrations/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht62_runner
+    expected: "exit 0; probe tìm lượt ci-test của đúng `git rev-parse HEAD` (gh run list --commit), lượt đã xong, job data-api success; nhật ký job (gh run view --log --job) có `ℹ pass 65`, `ℹ fail 0`, `ℹ skipped 0`, không dòng bỏ qua của ci-can-du-lieu; in thời lượng job. Exit 1 khi: không có lượt cho HEAD, chưa xong, job không success, pass ≠ 65, skipped ≠ 0. Chiều đỏ: --sha 449a847fad325a7b75b1744e57fb5466d4e9ea07 (đường nền HT61, 7 ca đỏ) → exit 1 «fail 7»"
+    paths: [data-api/**, scripts/ci-bo-qua.json, .github/workflows/ci-test.yml]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ht62_pham_vi
+    expected: "exit 0; git diff --name-only merge-base(origin/main)..HEAD chỉ gồm danh sách cho phép của AC-9; tệp lạ hay chạm data-api/src/**, db/migrations/**, scripts/ci-db-init.mjs, .github/workflows/** → in tên, exit 1. Chiều đỏ: --them <tệp> giả một tệp lạ → exit 1 gọi tên tệp"
+    paths: [data-api/**, scripts/**, db/**, .github/workflows/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
