@@ -8751,6 +8751,26 @@
       ]
     },
     {
+      "ma": "ZC30",
+      "slug": "thu-duoi-s06-transform-khi-dung-som",
+      "dot": "nap-bu-2911",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC30"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Lượt thu đuôi S06 nhiều vùng dừng giữa chừng sau khi đã nạp ít nhất một vùng vẫn chạy transform-chotot --phan-moi trước khi thoát, giữ nguyên mã thoát cũ khác 0",
+      "bat_khi": "Shim cho vùng thứ hai lỗi (mã 5) sau khi vùng đầu đã nạp: log có dòng transform, script thoát 5; một vùng lỗi ngay vùng đầu (chưa nạp gì) thì không gọi transform",
+      "vi_sao": "Ngoài-1 của s03-liet-ke-snapshot-mot-lenh (Cổng Bằng chứng 05/12, Mạnh chọn mở hợp đồng mới): exit \"$RC\" trong vòng ở scripts/thu-duoi-s06.sh (các lối thoát 7, 5, 1) bỏ qua khối transform mà PR #696 thêm ở cuối, nên tin vùng đã nạp chờ lượt đầy đủ. Mặc định một vùng không bị. Mã làn ZV; đứng sau PR #696 vào main. GS cắt 05/12.",
+      "vung": [
+        "scripts/thu-duoi-s06.sh",
+        "scripts/thu-duoi-s06.test.mjs"
+      ]
+    },
+    {
       "ma": "GCH1",
       "slug": "gan-tin-grand-park-toi-truc",
       "dot": "gan-can-s03-0411",
