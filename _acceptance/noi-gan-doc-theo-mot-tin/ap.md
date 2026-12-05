@@ -30,8 +30,12 @@ Trên bản chép DB máy thu (E5, `probes/may-thu.sh mot-tin`): thời gian áp
 view, `EXCEPT` hai chiều = 0, một lời gọi `postAndRegistryNames` < 300 ms (p50/p95/max). Số thật điền từ bản ghi chấm vòng chấm.
 
 Thời lượng một lần làm tươi trên bản chép DB máy thu (GS phán 05/12, đo trong lượt s4 của P3 cùng ca CG16-AC-1, bằng
-`probes/may-thu.sh mot-tin`): **chưa đo** — điền số giây và giờ máy khi đo. Bước này chạy mỗi lượt cloud-sync; ngưỡng 20 s ở Known limits
-của hợp đồng quyết có phải chuyển bước vào nhóm phụ khi HT10 sang nhịp 2′.
+`probes/may-thu.sh mot-tin`): **6,8 s** một lần làm tươi khi đầu vào không đổi (them 0 · sua 0 · xoa 0), Mac mini dưới s4 của P3, lượt
+xong 09:45:01Z ngày 05/12 (giờ máy, nhật ký lượt), tải máy lúc xong 6,99. Cùng lượt: bảng 26.542 dòng = view, lệch 0; đọc trọn view 4,15 s,
+đọc trọn bảng 0,00 s; câu `postAndRegistryNames` p50 47,4 · p95 53,9 · max 106,9 ms trên mẫu 4.377 tin. Bước này chạy mỗi lượt cloud-sync;
+ngưỡng 20 s ở Known limits của hợp đồng quyết có phải chuyển bước vào nhóm phụ khi HT10 sang nhịp 2′ — số đo hôm nay dưới ngưỡng.
+Lần áp đầu ở lượt này 462,8 s là số hỏng của phép đo: bản chép dựng bằng `db/db-thu.sh` không có thống kê (pg_dump không mang), probe
+chưa chạy ANALYZE ở nhánh nguồn `oneinvest`; đã sửa probe. Trên M5 (có ANALYZE) lần áp đầu 26,7 s.
 
 ## Sao lưu trước
 

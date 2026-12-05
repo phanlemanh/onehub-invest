@@ -13,6 +13,8 @@ echo "may-thu: nguồn chép $NGUON (từ $NGUON_TU) → $TEN"
 trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/dev/null 2>&1 || echo "may-thu: chưa xoá được $TEN"' EXIT
 if [ "$NGUON" = oneinvest ]; then
   bash "$ROOT/db/db-thu.sh" "$TEN"
+  # pg_dump không mang thống kê: thiếu ANALYZE thì lần áp đầu chọn kế hoạch tệ (Mac mini 05/12: 462,8 s, M5 có ANALYZE: 26,7 s).
+  "${DX[@]}" psql -U oneinvest -h localhost -q -d "$TEN" -c "ANALYZE" >/dev/null
 else
   [[ "$NGUON" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "may-thu: nguồn phải dạng oneinvest_<…>, có «$NGUON»" >&2; exit 2; }
   "${DX[@]}" dropdb -U oneinvest -h localhost --if-exists "$TEN"
