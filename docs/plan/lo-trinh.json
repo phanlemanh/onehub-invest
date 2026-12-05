@@ -172,7 +172,8 @@
       "loai": "phat-hanh",
       "dot": "moc-han-b-0212",
       "hang": [
-        "SV2"
+        "SV2",
+        "CG12m"
       ],
       "ghi_chu": "Tách từ MS5c ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5c khép."
     },
@@ -3062,6 +3063,25 @@
         "app/src/lib/deals.ts"
       ],
       "ghi_chu": "RESO DirectionFaces, View, Furnished — tra DD 2.1 trước (ADR-0011). Bộ lọc, không chia nhóm. Đọc S03 bằng model chỉ cho phát biểu kèm bằng chứng (luật 7), trong ba model được phép. Cần cột mới thì lên T3. Sửa 17/11 (chuan-hoa-1711): thêm pháp lý — bảng nạp S06 trả mã pháp lý ở 46% tin (55.240 / 119.664, mọi loại nhà), hướng 15,5%, nội thất 47%; chưa trường nào thành phát biểu. Pháp lý không có field RESO → extension VN khai đủ sáu điều kiện ở mappings.yaml; lưu và lọc trước, không chia nhóm so (đo lệch giá theo pháp lý rồi mới bàn). Mở CHECK field_assertions.field cho hướng, nội thất, pháp lý là migration → hàng lên T3 khi mở vòng."
+    },
+    {
+      "ma": "CG12m",
+      "slug": "s03-huong-phap-ly-model",
+      "dot": "can-gia-tot-vi-tri-0911",
+      "nhom": "l06-hang-cap-toa",
+      "phu": [
+        "CG12m"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "CG12"
+      ],
+      "cau_giao": "Tin bán S03 có hướng và pháp lý đọc bằng model (Hỏi-3 của CG12) thành phát biểu kèm bằng chứng, để bộ lọc Hướng, Pháp lý trên Căn giá tốt phủ được tin S03",
+      "bat_khi": "Lệnh đo do-phu-dac-diem.mjs trên bản chép máy thu: hướng và pháp lý của tin bán S03 mỗi trường ≥ 20% (ngưỡng CHẾT của CG12), xét lại ngưỡng thay cho dòng «giới hạn đã biết»",
+      "vi_sao": "CG12 vòng 2 đo luật chữ trên bản chép máy thu 02/12: tin bán S03 hướng 3,6%, pháp lý 13,0% (< 20%). Mạnh chốt Hỏi-3 «luật xác định, dưới 20% mở vòng model» và 02/12 «Đồng ý theo khuyến nghị» lối (a): vế này sang Known limits của CG12, đọc bằng model là hàng riêng.",
+      "ghi_chu": "GS xếp vào MS5c-sau (02/12), sau hàng lõi nên không kéo hạn MS5c. Luật 7: model chỉ extract kèm audit + bằng chứng, trong ba model được phép (Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash)."
     },
     {
       "dot": "can-gia-tot-vi-tri-0911",

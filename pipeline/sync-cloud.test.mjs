@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as SC_HT10 from "./sync-cloud.mjs";
 
@@ -6,6 +7,7 @@ import {
   ADVISORY_KEY,
   CATCHUP_060,
   CLOUD_ALLOW,
+  cotCamTrongAllow,
   KIEU_DICH_CHO_QUA,
   RENAME,
   SHRINK_AUDIT,
@@ -458,6 +460,32 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
   assert.ok(localReadSql("dq_check_results", `"id"`).includes(`FROM "dq_check_results"${loc}) x`), "câu đọc thật phải mang bộ lọc");
   assert.equal(childFilterSql("areas"), "", "bảng không khai lọc giữ nguyên");
   assert.equal(childFilterSql("offer_price_rank"), ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`, "lọc cha sống giữ nguyên");
+});
+
+// ---- CG12 huong-view-noi-that E7b · AC-7: bốn cột lên cloud, xuất xứ không bao giờ lên, tệp catch-up chỉ thêm bốn cột.
+const BON_COT_HVN = ["direction_faces", "furnished", "legal_status", "view"];
+test("HVN-AC-7 CLOUD_ALLOW.sale_offers có đúng bốn cột mới", () => {
+  for (const c of BON_COT_HVN) assert.ok(CLOUD_ALLOW.sale_offers.includes(c), `HVN-AC-7: CLOUD_ALLOW.sale_offers thiếu ${c}`);
+  const { cols, unapproved } = selectList("sale_offers", ["offer_id", ...BON_COT_HVN, "field_provenance"]);
+  assert.deepEqual(cols, ["offer_id", ...BON_COT_HVN], "HVN-AC-7: bốn cột phải gửi");
+  assert.deepEqual(unapproved, ["field_provenance"], "HVN-AC-7: field_provenance phải ở lại máy");
+});
+
+test("HVN-AC-7 tệp catch-up chỉ ADD COLUMN IF NOT EXISTS bốn cột", () => {
+  const sql = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql", import.meta.url), "utf8")
+    .replace(/--.*$/gm, "").split(";").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  assert.deepEqual(sql, [
+    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS direction_faces text",
+    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS furnished text",
+    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS legal_status text",
+    'ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS "view" text[]',
+  ], "HVN-AC-7: tệp catch-up có câu ngoài bốn câu ADD COLUMN");
+});
+
+test("HVN-AC-7 chiều đỏ: field_provenance trong CLOUD_ALLOW thì ca cột cấm đỏ", () => {
+  assert.deepEqual(cotCamTrongAllow(), [], "HVN-AC-7: danh sách hiện tại phải sạch");
+  const pha = { ...CLOUD_ALLOW, sale_offers: [...CLOUD_ALLOW.sale_offers, "field_provenance"] };
+  assert.deepEqual(cotCamTrongAllow(pha), ["sale_offers.field_provenance"], "HVN-AC-7: ca cột cấm không đỏ khi field_provenance lọt vào");
 });
 
 test("HT10-AC-8 dongXong: khuôn dòng lượt xong của runMain giữ phần đầu TT1 và nối «; kieu <kiểu>»", () => {

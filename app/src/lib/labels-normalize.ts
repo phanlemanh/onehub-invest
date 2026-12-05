@@ -76,7 +76,7 @@ export const CO_KHONG = ["no", "yes"] as const
 export const SELECT_AXES = ["listing_intent", "kind", ENRICH_FIELD.property_type] as const
 export type SelectAxis = (typeof SELECT_AXES)[number]
 /** Trường chọn một của lát theo nhóm: ba trục trên cộng ba trục GN1. */
-export const CHON_MOT_NHOM = [...SELECT_AXES, "furnished", "direction_faces", "price_basis"] as const
+export const CHON_MOT_NHOM = [...SELECT_AXES, ASSERTION_FIELD.furnished, ASSERTION_FIELD.direction_faces, "price_basis"] as const
 /** Hai trường chọn nhiều (RESO isCollection): lưu mã đã sắp xếp, bỏ trùng, nối bằng dấu phẩy. */
 export const MULTI_AXES = ["view", "rent_includes"] as const
 /** Mọi trục chọn của biểu mẫu, đều là trục của sổ từ vựng. */

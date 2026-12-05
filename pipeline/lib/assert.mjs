@@ -205,6 +205,28 @@ export async function rutTangCu(client, baiLuot, giu, methodVersion) {
 }
 
 /** DB đã áp 095 chưa (trục trường phát biểu có `floor_band`). Mã mới chạy trên DB chưa áp thì CHECK chặn, nên hỏi trước. */
+/** DB đã áp 161 (CG12): CHECK trường phát biểu có legal_status. Chưa áp thì ba trường mới bị CHECK chặn — bộ ghi bỏ phần ấy. */
+export async function co161(client) {
+  const { rows } = await client.query(
+    `SELECT coalesce(bool_or(pg_get_constraintdef(oid) LIKE '%legal_status%'), false) AS co FROM pg_constraint
+      WHERE conname = 'field_assertions_field_chk'`);
+  return rows?.[0]?.co === true; // client giả của test trả rỗng → coi như chưa áp
+}
+
+/**
+ * Phát biểu đặc điểm từ chữ bài (CG12, lib/dac-diem-chu.mjs) của bộ đọc tin S03: mỗi bài mỗi phát biểu quan sát, phương pháp luật.
+ * @param {string} source
+ * @param {Array<{post_id: string, posted_at: string|Date|null, dacDiem?: Array<{field: string, value: string, rule_id: string, evidence: object}>}>} bai
+ * @param {string} methodVersion
+ */
+export function phatBieuDacDiemChu(source, bai, methodVersion) {
+  return bai.flatMap((p) => (p.dacDiem ?? []).map((d) => ({
+    subject_key: subjectKey(source, p.post_id), field: d.field, value: d.value, rule_id: d.rule_id, evidence: d.evidence,
+    evidence_tier: EVIDENCE_TIER.observed, method: ASSERTION_METHOD.e1_rule, method_version: methodVersion,
+    observed_at: p.posted_at ?? null,
+  })));
+}
+
 export async function co095(client) {
   const { rows } = await client.query(
     `SELECT coalesce(bool_or(pg_get_constraintdef(oid) LIKE '%floor_band%'), false) AS co FROM pg_constraint
