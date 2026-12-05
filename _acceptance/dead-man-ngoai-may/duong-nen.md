@@ -16,7 +16,7 @@ data-api xanh · scripts 798/826, đỏ 1. Chân công cụ, lưới trước-me
 
 ## Dòng đỏ
 
-- nen suite: DO SAN executors.suite.scripts (ci-test-local job scripts) ma 1 — ca do: scripts/chep-db-sang-m5.test.mjs; cây chưa đổi mã nào của vòng (chỉ tệp hồ sơ và design doc)
+- nen suite: DO SAN executors.suite.scripts (ci-test-local job scripts) ma 1 — ca do: scripts/chep-db-sang-m5.test.mjs; cây chưa đổi mã nào của vòng (chỉ tệp hồ sơ và design doc); nghi do môi trường M5 (hai-may.env trên M5 thêm DB_THU_NGUON lúc 10:18Z sau khi #663 gộp), chưa đối chứng trên main — đối chứng sau bằng soat-m5 ở sha main khi M5 qua cổng tải; GS phán 05/12: chấp nhận là nền đỏ có sẵn, không gỡ trước Cổng Phạm vi
 
 ## Dòng vàng
 
