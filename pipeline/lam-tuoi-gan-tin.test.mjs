@@ -3,7 +3,7 @@
 // Chạy: bash db/db-thu.sh oneinvest_suite_ng1l --chay node --test --test-concurrency=1 pipeline/lam-tuoi-gan-tin.test.mjs
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -80,7 +80,12 @@ job_run() {
   return 0
 }
 `);
-  const r = spawnSync("bash", [CLOUD_SYNC], { encoding: "utf8", env: { ...process.env, JOB_STEP_SH: gia, NG1_THU_TU: thuTu } });
+  // Chạy bản chép trong cây tạm: ROOT suy từ chỗ tệp, nên dấu bước phụ của HT10 (pipeline/logs/cloud-sync-phu.last) ghi vào cây tạm,
+  // không chạm cây thật; cây tạm không có dấu nên lượt chạy đủ bước.
+  mkdirSync(join(TAM, "scripts"), { recursive: true });
+  const banChep = join(TAM, "scripts/cloud-sync.sh");
+  copyFileSync(CLOUD_SYNC, banChep);
+  const r = spawnSync("bash", [banChep], { encoding: "utf8", env: { ...process.env, JOB_STEP_SH: gia, NG1_THU_TU: thuTu } });
   const buoc = readFileSync(thuTu, "utf8").trim().split("\n");
   assert.ok(buoc.indexOf("lam-tuoi-gan-tin") >= 0 && buoc.indexOf("sync-cloud") > buoc.indexOf("lam-tuoi-gan-tin"),
     `thứ tự bước: ${buoc.join(" → ")}`);

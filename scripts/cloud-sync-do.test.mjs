@@ -19,7 +19,9 @@ const BAY = [
   "trang-thai-chao", "bac-du-lieu --write", "do-danh-ba-sdt --write", "do-the-duyet --write",
   "mau-soat-cuon-chieu", "do-hang-ngay --write", "do-lam-giau --write",
 ];
-const BON = ["ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts"];
+// HT59 thêm lam-tuoi-gan-tin ngay trước sync-cloud; bản trước vòng (merge-base) có thể có hay chưa có bước ấy.
+const BON = ["ha-bung-het-han", "lam-tuoi-gan-tin", "sync-cloud", "refresh-data-flow", "push-ops-facts"];
+const boLamTuoi = (a) => a.filter((s) => s !== "lam-tuoi-gan-tin");
 const NOW = 1_800_000_000;
 
 const NODE_SHIM = `#!/bin/bash
@@ -159,7 +161,7 @@ function seqTruocVong() {
 }
 const DU = seqTruocVong();
 test("CD-AC-5 bản trước vòng chạy đủ mười một bước (nền so sánh)", () => {
-  assert.deepEqual(DU, [...BON, ...BAY]);
+  assert.deepEqual(boLamTuoi(DU), boLamTuoi([...BON, ...BAY]));
 });
 
 function kiemCo(root, o) {
@@ -175,8 +177,8 @@ function kiemCo(root, o) {
       }
       assert.match(r.stdout, o.khoaSong ? /bước đo: lượt đo khác đang chạy/ : /bước đo: job giờ chạy lúc/);
     } else {
-      if (JSON.stringify(r.nhan) !== JSON.stringify(DU)) return "CD-AC-5 dấu cũ vẫn bỏ bước đo";
-      assert.deepEqual(r.khoa.slice(4), BAY.map(() => "co"), "CD-AC-5 bảy bước đo chạy ngoài khoá chung");
+      if (JSON.stringify(r.nhan) !== JSON.stringify([...BON, ...BAY])) return "CD-AC-5 dấu cũ vẫn bỏ bước đo";
+      assert.deepEqual(r.khoa.slice(BON.length), BAY.map(() => "co"), "CD-AC-5 bảy bước đo chạy ngoài khoá chung");
       assert.ok(!existsSync(khoaTep(root)), "CD-AC-5 khoá còn sau lượt");
     }
     return null;
