@@ -66,7 +66,7 @@ Toà L4 = toà active có căn `property_sub_type = house` và không căn `apar
 
 ## 4. Cách làm (chọn)
 
-1. **Một định nghĩa L4** ở máy thu: view `v_toa_l4` (migration mới, số do GS cấp khi S3 mở; hiện kế là 164). Bộ lọc của sync và lệnh đếm
+1. **Một định nghĩa L4** ở máy thu: view `v_toa_l4` (migration mới `167`, theo sổ LL chốt 05/12: 166 thuộc HT59). Bộ lọc của sync và lệnh đếm
    đọc cùng view; DA12 xong thì view rỗng.
 2. **sync-cloud** (sau HT10): thêm `buildings`, `stacks`, `units`, `registry_aliases`, `project_links`, `s08_project_links`,
    `s10_project_links`, `project_link_rules` vào `FILL`, mỗi bảng có câu đọc lọc (`object_key !~ '^pty_'`, trừ vật trong `v_toa_l4`);
