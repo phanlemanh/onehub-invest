@@ -68,3 +68,13 @@ Lần hai vẫn ~200 s thì gốc sai: dừng, báo GS, không ký.
 - Đuôi dài của 600 thật trên máy thu: 674 lượt refresh-data-flow, trung vị 32 s, p95 87 s, 9 lượt trên 300 s, chậm nhất 699 s.
 - Executor `dong_chay_cloud` không đi qua db-thu.sh, nên `localDbUrl()` của ca thời gian thật rơi về DB :5433 chung khi chấm E1 của
   dong-chay-len-cloud (ghi để GS biết, không sửa ở đây).
+
+## Số đo gốc (GS 05/12, bổ sung sau Cổng Phạm vi)
+
+Nguồn: sổ tải của P2 (`tai-lan-20261204T230023Z.txt`, lượt cloud-sync-tang-dan-va-tran của HT10). Ca trong suite app_ui (song song 8),
+hai lượt: 33,6 · 339,9 · 51,8 s và 34,9 · 332,6 · 46,4 s. Chạy lẻ: 32,9 · 31,1 s ở tải khoảng 5.
+
+| Nguồn nhiễu | Số đo | Phủ |
+|---|---|---|
+| Cùng DB lượt `oneinvest_suite_app_<pid>`: câu 600 chạy ~303 s đúng lúc tệp test khác chạy `CREATE TABLE "<lược đồ>".sale_offers AS SELECT * FROM public.sale_offers` (~264 s; lặp với lược đồ `gio_vn_test_`, `hg1_`, `pl37_`, 200–266 s) | lần hai 332–340 s | Hàng này gỡ: ca ra khỏi bộ chung (AC-1, AC-2), chạy trên DB lượt riêng `oneinvest_suite_dc1` (AC-3). E5 chứng bằng lần hai ≤ 2 × lần một |
+| Job cloud-sync thật của máy thu trên DB `oneinvest` chạy trùng 23:07–23:23Z, tải 1 phút 18–28 | tải máy, không phải khoá | Ngoài phạm vi, vì: DB lượt riêng vẫn chung cụm Postgres và CPU với máy thu, hàng này không đổi lịch job. E5 in tải máy trước và sau để người đọc tách được; lượt chấm chạy trên M5, nơi không có job này. Nếu lượt ghim trên Mac mini còn đỏ vì tải: hàng riêng (ca tự nhận biết tải, hoặc chạy tuần tự có đối chứng) |
