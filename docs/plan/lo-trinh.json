@@ -273,9 +273,11 @@
       "hang": [
         "API1",
         "PB18",
-        "HT44"
+        "HT44",
+        "PB24",
+        "PB26"
       ],
-      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép."
+      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 05/12 (lượt cắt pb-ngoai-0512): thêm PB24, PB26 — nợ Cổng Bằng chứng của PB14, PB18 trên đường khách API thật."
     },
     {
       "ma": "MSB",
@@ -8833,6 +8835,73 @@
         "data-api/test/listings-tham-so.test.ts"
       ],
       "ghi_chu": "30/11 (lượt cắt no-cong-3011): ca PB20-AC-2 cùng tệp làm đỏ làn ghim PB12 trên M5; Cổng Phạm vi của PB23 xét cả 18 ô của PB20-AC-2, không chỉ ô «-5 khong-bed»."
+    },
+    {
+      "ma": "PB24",
+      "slug": "data-api-loc-khoa-rac-truoc-db",
+      "dot": "pb-ngoai-0512",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB24"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "PB14"
+      ],
+      "cau_giao": "Lớp xác thực data-api từ chối chuỗi khoá sai khuôn mà không tra DB, và lời gọi khoá rác không đẩy khoá của khách thật khỏi bộ đệm",
+      "bat_khi": "Dồn 2.000 chuỗi khoá sai khuôn: 0 truy vấn tới bảng khoá, mọi lời 401; xen chuỗi đúng khuôn nhưng không có thật: khoá thật đã đệm vẫn trúng bộ đệm (0 truy vấn thêm cho khoá thật); khoá thật vẫn 200 như PB14",
+      "vi_sao": "Ngoài-1 ở Cổng Bằng chứng PB14 (05/12, Mạnh chọn «mở hợp đồng mới», sổ d-20261205T105841Z-13): auth.ts tra DB cho mọi chuỗi và đệm cả kết quả null chung hàng FIFO 1.000, pool data-api tối đa 5 kết nối — kẻ gửi khoá rác làm khách thật chậm hay nhận 503.",
+      "vung": [
+        "data-api/src/middleware/auth.ts",
+        "data-api/src/lib/khoa-khach.ts"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì chạm data-api/src/middleware/** (t3_paths, xác thực). Gắn mốc MSA-sau, không vào MSA lõi (Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi»). Ba hàng của đợt dưới cỡ mục tiêu mà vẫn tách: Mạnh chọn hợp đồng riêng cho từng mục ở Cổng Bằng chứng; ba vùng mã rời nhau, chạy song song."
+    },
+    {
+      "ma": "PB25",
+      "slug": "data-api-503-cho-khoa-dem-rieng",
+      "dot": "pb-ngoai-0512",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB25"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "PB15"
+      ],
+      "cau_giao": "Bộ đếm hạn mức lượt gọi trả 503 chờ khoá bằng mã và thông điệp riêng kèm Retry-After, và mọi 503 của bộ đếm ghi một dòng log nêu nguyên nhân",
+      "bat_khi": "Giữ khoá đếm của một khách quá trần chờ: lời gọi nhận 503 mã riêng (khác mã kho đếm hỏng) kèm Retry-After; xoá bảng đếm trên DB thử: 503 mã cũ; mỗi ca có đúng một dòng log phân biệt được ba nguyên nhân (chờ khoá, bảng hỏng, DB không tới)",
+      "vi_sao": "Ngoài-3 ở Cổng Bằng chứng PB15 (05/12, Mạnh chọn «mở hợp đồng mới», sổ d-20261205T110509Z-18): quota.ts nuốt lỗi chờ khoá thành «counter unavailable» không Retry-After, không log — khách không biết khi nào gọi lại, vận hành không phân biệt được nguyên nhân.",
+      "vung": [
+        "data-api/src/middleware/quota.ts"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3 vì chạm data-api/src/middleware/** (t3_paths). Không mốc: chẩn đoán vận hành, không chặn khách API thật. Đổi mã lỗi là đổi hợp đồng API công khai — Cổng Phạm vi chốt tên mã mới theo bảng mã lỗi hiện có của data-api."
+    },
+    {
+      "ma": "PB26",
+      "slug": "data-api-tran-cho-khoa-lien-he",
+      "dot": "pb-ngoai-0512",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB26"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "PB18"
+      ],
+      "cau_giao": "Bộ đếm hạn mức tin có liên hệ chờ khoá có trần thời gian như bộ đếm lượt gọi, nên một giao dịch treo của một khách không làm cả data-api xếp hàng",
+      "bat_khi": "Trên DB thử, giữ khoá đếm liên hệ của khách A bằng một giao dịch treo: lời gọi L3 của A trả trong ≤ trần + 1 giây (theo hành vi Cổng Phạm vi chốt), lời gọi của khách B trả bình thường; nhả khoá thì A trở lại như PB18",
+      "vi_sao": "Ngoài-1 ở Cổng Bằng chứng PB18 (05/12, Mạnh chọn «mở hợp đồng mới», sổ d-20261205T105324Z-20): lien-he.ts chờ khoá đếm không trần, pool data-api chỉ 5 kết nối nên vài lời chờ là cả API đứng; bộ đếm lượt gọi của PB15 đã có trần 2 giây.",
+      "vung": [
+        "data-api/src/lib/lien-he.ts"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Gắn mốc MSA-sau cùng PB18. Cổng Phạm vi chốt quá trần thì trả tin không có liên hệ hay trả lỗi."
     },
     {
       "ma": "HT52",
