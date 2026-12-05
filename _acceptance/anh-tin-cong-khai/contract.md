@@ -5,7 +5,7 @@ slug: anh-tin-cong-khai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli]
-status: implemented
+status: draft
 design_doc: docs/superpowers/specs/2026-12-02-anh-tin-cong-khai-design.md
 lo_trinh_ma: AC1
 veto_state:
@@ -29,6 +29,10 @@ design doc §1. Khuôn cột `media_public` khớp PB4 (đã ký).
   `media_public` đúng bảy cột của PB4 (+ `created_at`) với CHECK mã nguồn `^S[0-9]{2}$`, `object_key` `^[A-Za-z0-9_-]{8,128}\.webp$`,
   UNIQUE (nguồn, tin, thứ tự) và `media_anh_kiem` với CHECK `ket_qua` sáu giá trị; chèn `object_key` mang `/`, `:`, `..`, `?`,
   đuôi `.jpg` hay mã nguồn `chotot` bị từ chối, thông điệp nêu ràng buộc; lần áp hai không đổi gì; tệp lùi về đúng schema trước.
+  Nâng phạm vi Ngoài-1 (Mạnh 05/12): áp thêm `db/migrations/163_*.sql` hai lần thì khoá ngoại `media_anh_kiem_media_fk` bị bỏ
+  (khoá ngoại sổ kiểm → `media_public` giữ nguyên), lần hai không đổi gì; sau đó xoá một dòng `media` đã có dòng kiểm (như
+  `transform-media` dọn ảnh của tin nghỉ hay đổi khoá ảnh) thành công và dòng kiểm còn nguyên; tệp lùi 163 thêm lại đúng khoá
+  ngoại, về đúng schema sau 157; tệp lùi 157 vẫn đúng khi chạy sau 163.
 - **AC-2** Given DB của lượt có tin S03, S06 với dòng `media` (ảnh đầu có tệp, ảnh đầu không tệp mà ảnh hai có tệp, tin bốn
   ảnh mà ba ảnh đầu bị cổng loại, tin nghỉ, hai tin chung một ảnh cùng nội dung, đường `../`) và thư mục kho thô giả, When lệnh
   dựng chọn ảnh, Then mỗi tin đang chào lấy ảnh `media_order` nhỏ nhất có tệp đọc được mà cổng cho `cong_khai`, xét tối đa 3 ảnh
@@ -54,6 +58,10 @@ design doc §1. Khuôn cột `media_public` khớp PB4 (đã ký).
 - **AC-6** Given ma trận cột lên cloud, When đọc `CLOUD_ALLOW`/`FILL` của `sync-cloud.mjs`, Then `media_public` lên đủ bảy cột
   (+ `created_at`), `media` và `media_anh_kiem` không lên; tệp DDL catch-up chỉ tạo `media_public` và ràng buộc của nó; chiều
   đỏ: thêm `media_anh_kiem` vào `FILL` thì ca canh bảng cấm đỏ, nêu tên bảng.
+  Nâng phạm vi Ngoài-2, Ngoài-3 (Mạnh 05/12): tệp DDL catch-up có đúng hai câu, tạo `media_public` rồi
+  `REVOKE ALL ON media_public FROM anon, authenticated`; tệp quyền riêng cấp `sync_swap` đúng SELECT, INSERT, DELETE trên
+  `media_public` và không nhắc `anon`, `authenticated` (áp hai tệp lên Supabase vẫn chờ lời riêng của Mạnh); `media_public` nằm
+  trong `CHILD_OF_LIVE` với cha `sale_offers`, nên chỉ dòng của tin sống lên cloud và bộ soát bảng con của GT9 duyệt tới nó.
 - **AC-7** Given DB của lượt sau một lượt dựng có cấy host nguồn (rút lúc chạy từ `media.media_url`) vào một `object_key` thử,
   When chạy `pipeline/scripts/do-anh-cong-khai.mjs`, Then lệnh in theo nguồn × kind: tin đang chào, có ảnh đầu có tệp, đã xét,
   công khai, loại theo lý do, tỉ lệ tin có ảnh công khai, cỡ trung bình ảnh thu nhỏ; dòng cấy bị CHECK chặn trước khi ghi
@@ -101,3 +109,7 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
 
 - PB4 dựng mặt API trên bảng giả lập cùng khuôn; khi `media_public` thật có dòng, PB4 chấm lại trên bảng thật (ngoài vòng).
 - Migration 157 (GS cấp 02/12; sổ số: 154 GC2, 155 GCQ2, 156 CG12, 157 AC1).
+- Nâng phạm vi 05/12 (Mạnh «AC1: nâng cả ba», sau vòng chấm 2): ba mục Ngoài-1..3 của `review-findings.md` vòng 2 vào AC-1 và
+  AC-6. Ngoài-1 theo phán của GS 04/12 20:24Z: không sửa 157 (đã chấm), thêm migration 163 chỉ bỏ khoá ngoại sổ kiểm → `media`
+  (số 163 GS cấp). Mục thứ tư (tệp mồ côi khi lượt dựng lỗi giữa chừng) vẫn để Cổng Bằng chứng. Ngoài-3 sửa `sync-cloud.mjs`,
+  nên nhánh chờ HT10 vào main rồi mới lấy main bằng merge và đẩy.

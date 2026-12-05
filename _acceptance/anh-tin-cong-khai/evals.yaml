@@ -9,8 +9,8 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.act_db
-    paths: [db/migrations/157_*.sql, _acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql, pipeline/scripts/anh-cong-khai.itest.mjs]
-    expected: "exit 0; ca 'ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau' ok; ma trận 'ACT-AC-1 CHECK từ chối' viết trước (object_key có /, :, .., ?, đuôi .jpg; mã nguồn chotot) mỗi ô một assert, thông điệp nêu tên ràng buộc; 'ACT-AC-1 tệp lùi về đúng schema trước' ok; không skip"
+    paths: [db/migrations/157_*.sql, db/migrations/163_*.sql, _acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql, _acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql, pipeline/transform-media.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; ca 'ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau' ok; ma trận 'ACT-AC-1 CHECK từ chối' viết trước (object_key có /, :, .., ?, đuôi .jpg; mã nguồn chotot) mỗi ô một assert, thông điệp nêu tên ràng buộc; 'ACT-AC-1 tệp lùi về đúng schema trước' ok; 'ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được' ok; 'ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần không đổi gì, tệp lùi về đúng 157' ok (khoá ngoại sổ kiểm → media_public còn, 157-lui chạy đúng sau 163); không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -51,8 +51,8 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.act_sync
-    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, docs/ops/cloud-schema-catchup-*-media-public.sql]
-    expected: "exit 0; ca 'ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không lên' ok; 'ACT-AC-6 catch-up chỉ tạo media_public' ok; 'ACT-AC-6 chiều đỏ: media_anh_kiem trong FILL thì nêu tên bảng' ok; các ca sync-cloud cũ vẫn ok; không skip"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, pipeline/sync-cloud-gan-tin.test.mjs, docs/ops/cloud-schema-catchup-*-media-public.sql, docs/ops/cloud-grant-*-media-public-sync-swap.sql]
+    expected: "exit 0; ca 'ACT-AC-6 media_public lên đủ cột, media và media_anh_kiem không lên' ok; 'ACT-AC-6 catch-up chỉ tạo media_public và thu quyền anon, authenticated; quyền sync_swap ở tệp riêng' ok; 'ACT-AC-6 media_public chỉ lên cùng tin sống (con của sale_offers trong CHILD_OF_LIVE)' ok; 'ACT-AC-6 chiều đỏ: media_anh_kiem trong FILL thì nêu tên bảng' ok; các ca sync-cloud cũ vẫn ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7

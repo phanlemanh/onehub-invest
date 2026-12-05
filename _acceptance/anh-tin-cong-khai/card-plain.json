@@ -1,36 +1,108 @@
 {
   "feature_plain": "Dựng phần nền để tin rao có ảnh đầu công khai an toàn: ảnh thu nhỏ sạch, lọc ảnh giấy tờ và ảnh lộ dấu nguồn, sẵn bảng ảnh cho API và cổng Invest dùng.",
   "will_do": [
-    {"id":"AC-1","p":"Sẽ có bảng ảnh công khai (lên cloud) và sổ kiểm ảnh (chỉ máy thu); bảng từ chối tên tệp hay mã nguồn sai khuôn, lùi được."},
-    {"id":"AC-2","p":"Sẽ chọn cho mỗi tin đang chào ảnh sớm nhất có tệp mà qua cổng, xét tối đa 3 ảnh; bỏ tin nghỉ, tin không ảnh, chặn đường tệp ra ngoài kho."},
-    {"id":"AC-3","p":"Sẽ dựng ảnh thu nhỏ WebP 480 px, xoá sạch siêu dữ liệu (kể cả vị trí GPS), tên tệp ngẫu nhiên không lần ra được tin."},
-    {"id":"AC-4","p":"Sẽ cho model chỉ LOẠI ảnh giấy tờ và ảnh lộ dấu nguồn, lỗi thì không công khai; model chỉ nhận ảnh, không nhận chữ bài hay khoá tin."},
-    {"id":"AC-5","p":"Sẽ ghi ảnh công khai chỉ sau khi đẩy thành công, đẩy lại ảnh lỗi tạm ở lượt sau, khoá công khai không suy được từ nguồn."},
-    {"id":"AC-6","p":"Sẽ đưa lên cloud chỉ bảng ảnh công khai; bảng ảnh gốc và sổ kiểm ở lại máy thu."},
-    {"id":"AC-7","p":"Sẽ có lệnh đo in tỉ lệ tin có ảnh công khai theo nguồn, số ảnh bị loại theo lý do, và 0 dấu vết tên miền nguồn."},
-    {"id":"AC-8","p":"Sẽ chạy thử trên 200 tin S03 thật ở Mac mini; người soát trang mẫu ghi số ảnh giấy tờ, ảnh lộ dấu lọt cổng (phải 0)."},
-    {"id":"AC-9","p":"Sẽ khai các lý do loại ảnh vào từ điển dữ liệu và ghi rõ năm câu còn chờ lời anh trước lượt thật lên cloud."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ có bảng ảnh công khai (lên cloud) và sổ kiểm ảnh (chỉ máy thu); bảng từ chối tên tệp hay mã nguồn sai khuôn, lùi được. Mới: migration 163 bỏ khoá ngoại sổ kiểm → ảnh gốc, để bước dựng ảnh mỗi đêm vẫn xoá được ảnh của tin nghỉ."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ chọn cho mỗi tin đang chào ảnh sớm nhất có tệp mà qua cổng, xét tối đa 3 ảnh; bỏ tin nghỉ, tin không ảnh, chặn đường tệp ra ngoài kho."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ dựng ảnh thu nhỏ WebP 480 px, xoá sạch siêu dữ liệu (kể cả vị trí GPS), tên tệp ngẫu nhiên không lần ra được tin."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ cho model chỉ LOẠI ảnh giấy tờ và ảnh lộ dấu nguồn, lỗi thì không công khai; model chỉ nhận ảnh, không nhận chữ bài hay khoá tin."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ ghi ảnh công khai chỉ sau khi đẩy thành công, đẩy lại ảnh lỗi tạm ở lượt sau, khoá công khai không suy được từ nguồn."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ đưa lên cloud chỉ bảng ảnh công khai; bảng ảnh gốc và sổ kiểm ở lại máy thu. Mới: tệp DDL thu quyền anon, authenticated, tệp quyền riêng cho sync_swap, và chỉ ảnh của tin còn sống mới lên cloud."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ có lệnh đo in tỉ lệ tin có ảnh công khai theo nguồn, số ảnh bị loại theo lý do, và 0 dấu vết tên miền nguồn."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ chạy thử trên 200 tin S03 thật ở Mac mini; người soát trang mẫu ghi số ảnh giấy tờ, ảnh lộ dấu lọt cổng (phải 0)."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ khai các lý do loại ảnh vào từ điển dữ liệu và ghi rõ năm câu còn chờ lời anh trước lượt thật lên cloud."
+    }
   ],
   "wont_do": [
-    {"id":"OOS-1","p":"KHÔNG hiện ảnh trên thẻ tin Invest — vòng 2, mở khi có ảnh thật trên cloud."},
-    {"id":"OOS-2","p":"KHÔNG tự tải ảnh S06, đặt thùng, áp DDL cloud hay sửa luật cho mặt API — chờ Hỏi-1, Hỏi-2, Hỏi-4."},
-    {"id":"OOS-3","p":"KHÔNG che dấu nguồn trên ảnh (vòng này chỉ loại), không nhiều ảnh mỗi tin, không S05, S01."},
-    {"id":"OOS-4","p":"KHÔNG đưa sổ kiểm ảnh lên cloud ở vòng này (Hỏi-5)."},
-    {"id":"OOS-5","p":"KHÔNG xoá ảnh gốc hay ảnh thu nhỏ nào."}
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG hiện ảnh trên thẻ tin Invest — vòng 2, mở khi có ảnh thật trên cloud."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG tự tải ảnh S06, đặt thùng, áp DDL cloud hay sửa luật cho mặt API — chờ Hỏi-1, Hỏi-2, Hỏi-4."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG che dấu nguồn trên ảnh (vòng này chỉ loại), không nhiều ảnh mỗi tin, không S05, S01."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG đưa sổ kiểm ảnh lên cloud ở vòng này (Hỏi-5)."
+    },
+    {
+      "id": "OOS-5",
+      "p": "KHÔNG xoá ảnh gốc hay ảnh thu nhỏ nào."
+    }
   ],
   "scope_plain": "Vòng 1 chỉ dựng và chấm phần nền trên ảnh dựng giả và mẫu S03; lượt thật lên cloud chờ năm câu hỏi.",
   "coverage_plain": [
-    {"i":0,"p":"Mọi dạng ảnh nguồn đã đếm trên dữ liệu thật: S03 có tệp, S06 chưa có, tin nghỉ, ảnh trùng, đường tệp lạ (AC-2)."},
-    {"i":1,"p":"Năm dạng tệp ảnh, kể cả ảnh có GPS, ảnh quá nhỏ, tệp hỏng (AC-3)."},
-    {"i":2,"p":"Mọi kết quả của cổng ảnh, xét lại lỗi tạm, và mắt người trên mẫu thật (AC-4, AC-5, AC-8)."},
-    {"i":3,"p":"Bốn đường rò: siêu dữ liệu, tên tệp, khoá công khai, thân gửi model, tên miền nguồn trên cloud (AC-3..AC-7)."},
-    {"i":4,"p":"Mọi lớp từ DB, lệnh dựng, cloud tới số đo; API trên bảng thật chỉ chấm lại sau khi áp."}
+    {
+      "i": 0,
+      "p": "Mọi dạng ảnh nguồn đã đếm trên dữ liệu thật: S03 có tệp, S06 chưa có, tin nghỉ, ảnh trùng, đường tệp lạ (AC-2)."
+    },
+    {
+      "i": 1,
+      "p": "Năm dạng tệp ảnh, kể cả ảnh có GPS, ảnh quá nhỏ, tệp hỏng (AC-3)."
+    },
+    {
+      "i": 2,
+      "p": "Mọi kết quả của cổng ảnh, xét lại lỗi tạm, và mắt người trên mẫu thật (AC-4, AC-5, AC-8)."
+    },
+    {
+      "i": 3,
+      "p": "Bốn đường rò: siêu dữ liệu, tên tệp, khoá công khai, thân gửi model, tên miền nguồn trên cloud (AC-3..AC-7)."
+    },
+    {
+      "i": 4,
+      "p": "Mọi lớp từ DB, lệnh dựng, cloud tới số đo; API trên bảng thật chỉ chấm lại sau khi áp."
+    }
   ],
   "gap_probe_plain": [
-    {"i":0,"p":"Máy tự chọn để sổ kiểm ảnh ở máy thu với căn cứ không đúng việc — chuyển thành Hỏi-5 cho anh chọn."},
-    {"i":1,"p":"Ảnh lỗi tạm (model lỗi, đẩy lỗi) từng bị bỏ vĩnh viễn — đã sửa: lượt sau xét lại, có ma trận đo."},
-    {"i":2,"p":"Khoá ảnh công khai chưa được đo là không lần ra nguồn — đã thêm phép đo và chiều đỏ."},
-    {"i":3,"p":"Luật chọn ảnh có hai nghĩa và ca hai tin chung một ảnh chưa rõ — đã chốt một nghĩa và thêm ô đo."},
-    {"i":4,"p":"Vế «ảnh giấy tờ lọc hết» chỉ dựa mắt người mà không ghi lại — nay người soát ghi số vào tệp, có eval chấm."}
+    {
+      "i": 0,
+      "p": "Máy tự chọn để sổ kiểm ảnh ở máy thu với căn cứ không đúng việc — chuyển thành Hỏi-5 cho anh chọn."
+    },
+    {
+      "i": 1,
+      "p": "Ảnh lỗi tạm (model lỗi, đẩy lỗi) từng bị bỏ vĩnh viễn — đã sửa: lượt sau xét lại, có ma trận đo."
+    },
+    {
+      "i": 2,
+      "p": "Khoá ảnh công khai chưa được đo là không lần ra nguồn — đã thêm phép đo và chiều đỏ."
+    },
+    {
+      "i": 3,
+      "p": "Luật chọn ảnh có hai nghĩa và ca hai tin chung một ảnh chưa rõ — đã chốt một nghĩa và thêm ô đo."
+    },
+    {
+      "i": 4,
+      "p": "Vế «ảnh giấy tờ lọc hết» chỉ dựa mắt người mà không ghi lại — nay người soát ghi số vào tệp, có eval chấm."
+    }
   ]
 }
