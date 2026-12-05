@@ -3,10 +3,10 @@ schema_version: 1
 slug: quy-trinh-moi-moi-gioi
 feature: Ops giao người phụ trách cho một nhóm môi giới, kéo thẻ qua các trạng thái tiếp cận và ghi nhật ký cuộc gọi trên hồ sơ
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-05T03:45:59Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
