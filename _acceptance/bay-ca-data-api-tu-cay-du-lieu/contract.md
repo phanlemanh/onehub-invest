@@ -84,3 +84,7 @@ Sau hàng: **CI 58 → 65/65 ca, khoá `data-api` của `scripts/ci-bo-qua.json`
 - Known limits: dòng bảng hạng giá cho tin cấy là dữ liệu cấy tay theo khuôn cột của bảng, không do bên viết thật (SQL
   pipeline) sinh; bên viết có test riêng ở pipeline. Khớp bên viết ↔ bên đọc chỉ đo ở lượt chấm có DB chép máy thu (AC-6),
   không đo trên CI.
+- Bỏ phép trừ dòng tên tệp của HT61 (Mạnh chốt 05/12, sổ HT61 dòng 25): HT61 E6 đếm 58 ca thật = `ℹ pass` trừ dòng
+  `✔ test/anh-kho-rieng.test.ts` (node báo tệp thành một test khi cả bốn ca PB4 bị bỏ qua), nên số «trước» trên runner là
+  `ℹ pass 59` gồm một dòng tệp. Hàng này: khi khoá `data-api` thành rỗng, gỡ phép trừ và luật «dòng tên tệp» khỏi
+  `_acceptance/ci-chay-test-data-api/probes/do-runner.mjs`; probe AC-8 của hàng này đếm `ℹ pass` thẳng, không trừ gì.
