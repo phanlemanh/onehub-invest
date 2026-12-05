@@ -1,8 +1,11 @@
 /**
  * PB4 (anh-tin-qua-api-kho-rieng) — `/v1/listings` trả ảnh tin từ bảng ánh xạ kho riêng, không bao giờ URL ảnh của nguồn.
  *
- * Chạy trên DB thử có lược đồ và dữ liệu thật (bản chép máy thu):
+ * Chạy trên DB thử oneinvest_suite_* — DB trống dựng từ migration (khuôn CI) hay bản chép máy thu:
  *   bash db/db-thu.sh oneinvest_suite_dapi_pb4 --chay sh -c 'cd data-api && node --import tsx --test test/anh-kho-rieng.test.ts'
+ * HT62 (bay-ca-data-api-tu-cay-du-lieu): tệp LUÔN tự cấy một phường — 3 tin bán + 2 tin thuê dài (nguồn S06), 2 căn ngắn hạn,
+ * dòng `media` S06 cho 2 tin bán + 2 tin thuê dài (host riêng của lượt `ht62-<hạt>.s06.invalid`), tin bán thứ ba không có dòng
+ * nào — và chọn tin bằng `area=<phường cấy>`. Dọn theo tiền tố hạt ở `after()` (chạy cả khi ca đỏ) và đầu `before()`.
  * Bảng `media_public` là bảng GIẢ LẬP theo khuôn design §2.1 (Hỏi-1): test tự dựng, tự dọn; lược đồ mẫu và migration không
  * đổi. Mỗi ca gom mọi ô lệch rồi fail một lần; thông điệp ghim «PB4 …» để probe chiều đỏ (pha.mjs) đọc. Thông điệp không
  * bao giờ in host nguồn.
@@ -45,7 +48,60 @@ async function goi(duong: string): Promise<{ status: number; than: Than; van: st
 }
 const ds = (t: Than) => (Array.isArray(t.data) ? t.data : []);
 
-// ── Bốn tin để cấy: hai tin đầu trang kind=sale, một kind=rent_lt, một kind=rent_st ──────────────────────────────────────
+// ── HT62: fixture tự cấy ──────────────────────────────────────────────────────────────────────────────────────────────
+const HAT = (process.env.HT62_HAT ?? String(process.pid)).replace(/[^0-9]/g, "").padStart(5, "0").slice(-5);
+const TIEN_TO = `ht62-${HAT}-pb4-`;
+const TT = `vn-ht62${HAT}pb4`;
+const PH = `${TT}-phuong-1`;
+const HOST_CAY = `ht62-${HAT}.s06.invalid`;
+const BAN = [1, 2, 3].map((i) => `${TIEN_TO}ban-${i}`); // ban-1, ban-2 có dòng media; ban-3 không (đối chứng media null)
+const THUE = [1, 2].map((i) => `${TIEN_TO}thue-${i}`);
+const NGAN = [1, 2].map((i) => `${TIEN_TO}ngan-${i}`);
+/** URL `media` đã cấy, nguyên văn — phải vắng trong thân trả về của mọi tin cấy. */
+const URL_CAY: string[] = [];
+
+/** Dọn mọi dòng mang hạt của tệp, con trước cha: media → lịch sử giá (trigger history_tin_moi) → tin → căn ngắn hạn → khu. */
+async function donCay() {
+  await pool.query(`DELETE FROM media WHERE resource_record_key LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM history_transactional WHERE resource_record_key LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM sale_offer_records WHERE offer_id LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM listing_records WHERE id LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM areas WHERE id LIKE $1`, [`${TT}%`]);
+}
+async function cayFixture() {
+  await pool.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'market', $3, 'vn'), ($2, $1, 'submarket', $4, 'vn')`,
+    [TT, PH, `HT62 Thị trường ${HAT}`, `HT62 Phường ${HAT}`]);
+  const tin = [...BAN.map((k) => [k, "sale", 3_500_000_000, 50_000_000]), ...THUE.map((k) => [k, "rent_lt", 15_000_000, 214_285])] as const;
+  for (const [oid, kind, gia, perm2] of tin) {
+    await pool.query(
+      `INSERT INTO sale_offer_records (offer_id, kind, area_id, price_vnd, area_m2, price_perm2, bedrooms, bathrooms, confidence,
+         first_seen, last_seen, n_reposts, source, property_type, latitude, longitude, offer_status)
+       VALUES ($1, $2, $3, $4, 70, $5, 2, 2, 'high', '2026-11-01T00:00:00Z', now() - interval '1 day', 1, 'S06', 'apartment',
+         21.03, 105.85, 'active')`,
+      [oid, kind, PH, gia, perm2],
+    );
+  }
+  for (const [i, id] of NGAN.entries()) {
+    await pool.query(
+      `INSERT INTO listing_records (id, area_id, name, room_type, property_type, bedrooms, price_listed, last_seen, photo_urls)
+       VALUES ($1, $2, $3, 'entire_home', 'apartment', 1, 900000, current_date, NULL)`,
+      [id, PH, `HT62 Căn ngắn hạn ${HAT}-${i + 1}`],
+    );
+  }
+  for (const oid of [BAN[0], BAN[1], ...THUE]) {
+    for (const order of [1, 2]) {
+      const u = `https://${HOST_CAY}/${oid}/${order}.webp`;
+      URL_CAY.push(u);
+      await pool.query(
+        `INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_url, media_order)
+         VALUES ($1, $2, 'S06', $3, $4, $5)`,
+        [`${oid}-m${order}`, oid, `${oid}-nguon`, u, order],
+      );
+    }
+  }
+}
+
+// ── Bốn tin để cấy: hai tin bán, một thuê dài, một ngắn hạn — chọn trong phường cấy (HT62), trang xếp theo listingKey ──────
 type Tin = { kind: string; listingKey: string; nguon: string; khoa: string; trang: string };
 const TIN: Tin[] = [];
 const DOI_CHUNG: Record<string, string[]> = {}; // kind → listingKey các tin không ánh xạ trên cùng trang
@@ -79,9 +135,11 @@ function datGoc(v: string | undefined) {
 before(async () => {
   await boBang();
   datGoc(undefined);
+  await donCay();
+  await cayFixture();
   const secret = listingKeySecret();
   for (const kind of KIND) {
-    const trang = `/v1/listings?kind=${kind}`;
+    const trang = `/v1/listings?kind=${kind}&area=${PH}`;
     const r = await goi(trang);
     const d = ds(r.than);
     if (r.status !== 200 || d.length < SO_TIN[kind] + 1) {
@@ -119,9 +177,13 @@ before(async () => {
 });
 
 after(async () => {
-  await boBang();
-  datGoc(ENV_GOC);
-  await pool.end();
+  try {
+    await boBang();
+    await donCay();
+  } finally {
+    datGoc(ENV_GOC);
+    await pool.end();
+  }
 });
 
 /** Mảng ảnh kỳ vọng của một tin theo các dòng hợp lệ và một gốc. */
@@ -166,7 +228,7 @@ test("PB4-AC-1 ảnh từ bảng ánh xạ", async () => {
   // Đối chứng: tin không ánh xạ trên cùng trang có media null.
   let doiChung = 0;
   for (const kind of KIND) {
-    const r = await goi(`/v1/listings?kind=${kind}`);
+    const r = await goi(`/v1/listings?kind=${kind}&area=${PH}`);
     for (const x of ds(r.than)) {
       if (!(DOI_CHUNG[kind] ?? []).includes(String(x.listingKey))) continue;
       doiChung++;
@@ -287,7 +349,15 @@ test("PB4-AC-2 lưới chặn URL nguồn", async () => {
     if (JSON.stringify(o.media) !== JSON.stringify(mong(o.t, GOC))) lech.push(`PB4 dòng hỏng lọt: ${o.t.listingKey} mảng ${o.duong} khác mảng hợp lệ`);
   }
   // (b) quan hệ host, (c) bộ quét host: danh sách ba kind, chi tiết bốn tin, mọi đường GET không tham số.
-  const duong = [...KIND.map((k) => `/v1/listings?kind=${k}`), ...TIN.map((t) => `/v1/listings/${t.listingKey}`), ...(await duongKhongThamSo())];
+  const duong = [...KIND.map((k) => `/v1/listings?kind=${k}`), ...KIND.map((k) => `/v1/listings?kind=${k}&area=${PH}`),
+    ...TIN.map((t) => `/v1/listings/${t.listingKey}`), ...(await duongKhongThamSo())];
+  // HT62: chuỗi URL media đã cấy, nguyên văn, vắng trong thân trả về của mọi tin cấy (danh sách phường cấy + chi tiết từng tin).
+  if (!hosts.includes(HOST_CAY)) lech.push(`PB4 lọt host nguồn: host cấy ${HOST_CAY} không có trong tập host rút từ bảng media`);
+  const tinCay = [...KIND.map((k) => `/v1/listings?kind=${k}&area=${PH}`), ...TIN.map((t) => `/v1/listings/${t.listingKey}`)];
+  for (const d of tinCay) {
+    const van = (await goi(d)).van;
+    for (const u of URL_CAY) if (van.includes(u)) lech.push(`PB4 URL cấy ${u} lọt ở ${d}`);
+  }
   let phanTuAnh = 0;
   for (const d of duong) {
     const r = await goi(d);

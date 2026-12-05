@@ -1,13 +1,16 @@
 /**
  * PB20 (listings-kiem-tham-so-o-bien) — `GET /v1/listings` kiểm tham số ở biên.
  *
- * Chạy trên DB thử có lược đồ và dữ liệu thật (bản chép máy thu):
+ * Chạy trên DB thử oneinvest_suite_* — DB trống dựng từ migration (khuôn CI) hay bản chép máy thu:
  *   bash db/db-thu.sh oneinvest_suite_dapi_pb20 --chay sh -c 'cd data-api && node --import tsx --test test/listings-tham-so.test.ts'
  * Ba ma trận viết trước (22 + 18 + 14 ô). Mỗi ca gom mọi ô lệch rồi fail một lần; thông điệp ghim «PB20 ô <tham số>=<giá
  * trị> <đường|ngữ cảnh>: …» để probe chiều đỏ (pha.mjs) đọc. Ô hợp lệ có đối chứng dương: tập trả về ≥ 1 phần tử.
+ * HT62 (bay-ca-data-api-tu-cay-du-lieu): tệp LUÔN tự cấy một phường và ba tin bán (bed 2 dưới trung vị 30% · bed 2 dưới trung
+ * vị 8% · bed 0) kèm dòng bảng hạng cho hai tin bed 2, khoá mang hạt `ht62-<hạt>`; mọi phép tìm khoá cấy gọi kèm
+ * `area=<phường cấy>`. Dọn theo tiền tố hạt ở `after()` (chạy cả khi ca đỏ) và ngay đầu `before()` (dòng sót của lượt cùng hạt).
  */
 import assert from "node:assert/strict";
-import { after, test } from "node:test";
+import { after, before, test } from "node:test";
 
 const url = process.env.DATABASE_URL ?? "";
 const tenDb = url.split("?")[0].split("/").pop() ?? "";
@@ -19,8 +22,55 @@ process.env.NODE_ENV = "test";
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
+
+// ── HT62: fixture tự cấy ──────────────────────────────────────────────────────────────────────────────────────────────
+const HAT = (process.env.HT62_HAT ?? String(process.pid)).replace(/[^0-9]/g, "").padStart(5, "0").slice(-5);
+const TIEN_TO = `ht62-${HAT}-pb20-`;
+const TT = `vn-ht62${HAT}pb20`;
+const PH = `${TT}-phuong-1`;
+const CAY = { bed2Sau: `${TIEN_TO}bed2-30`, bed2Nong: `${TIEN_TO}bed2-08`, bed0: `${TIEN_TO}bed0` } as const;
+
+/** Dọn mọi dòng mang hạt của tệp, con trước cha: hạng → lịch sử giá (trigger history_tin_moi) → tin → phường, thị trường. */
+async function donCay() {
+  await pool.query(`DELETE FROM offer_price_rank WHERE offer_id LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM history_transactional WHERE resource_record_key LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM sale_offer_records WHERE offer_id LIKE $1`, [`${TIEN_TO}%`]);
+  await pool.query(`DELETE FROM areas WHERE id LIKE $1`, [`${TT}%`]);
+}
+async function cayTin(oid: string, bed: number) {
+  await pool.query(
+    `INSERT INTO sale_offer_records (offer_id, kind, area_id, price_vnd, area_m2, price_perm2, bedrooms, bathrooms, confidence,
+       first_seen, last_seen, n_reposts, source, property_type, latitude, longitude, offer_status)
+     VALUES ($1, 'sale', $2, 3500000000, 70, 50000000, $3, 2, 'high', '2026-11-01T00:00:00Z', now() - interval '1 day', 1, 'S06',
+       'apartment', 21.03, 105.85, 'active')`,
+    [oid, PH, bed],
+  );
+}
+async function cayHang(oid: string, pct: number) {
+  await pool.query(
+    `INSERT INTO offer_price_rank (offer_id, kind, property_type, thuoc, cap, nut, n, trung_vi, p20, hang_pct, duoi_trung_vi_pct, nhan,
+       can_xac_minh, ly_do, run_id)
+     VALUES ($1, 'sale', 'apartment', 'gia-m2', 'phuong', $2, 12, 70000000, 55000000, 8, $3, 're-trong-phuong', false, 'ht62', $4)`,
+    [oid, PH, pct, `${TIEN_TO}run`],
+  );
+}
+
+before(async () => {
+  await donCay();
+  await pool.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'market', $3, 'vn'), ($2, $1, 'submarket', $4, 'vn')`,
+    [TT, PH, `HT62 Thị trường ${HAT}`, `HT62 Phường ${HAT}`]);
+  await cayTin(CAY.bed2Sau, 2);
+  await cayTin(CAY.bed2Nong, 2);
+  await cayTin(CAY.bed0, 0);
+  await cayHang(CAY.bed2Sau, 30);
+  await cayHang(CAY.bed2Nong, 8);
+});
 after(async () => {
-  await pool.end();
+  try {
+    await donCay();
+  } finally {
+    await pool.end();
+  }
 });
 
 type Than = { data?: Array<Record<string, unknown>>; meta?: Record<string, number>; error?: { code: string; message: string } };
@@ -48,6 +98,18 @@ async function tronTap(q: string): Promise<string[]> {
     if (k.length < 200) break;
   }
   return ra.sort();
+}
+
+/** HT62: soát khoá cấy trên một ô (luôn kèm `area=<phường cấy>`): `co` phải có, `vang` phải vắng; thông điệp ghim theo design. */
+async function soatCay(o: string, co: string[], vang: Array<[string, string]>, lech: string[]) {
+  const r = await goi(`${o}&area=${PH}&limit=200`);
+  if (r.status !== 200) {
+    lech.push(`PB20 khoá cấy ô ${o}: ${r.status} ${r.than?.error?.code ?? "-"} ≠ 200`);
+    return;
+  }
+  const k = new Set(khoa(r.than));
+  for (const x of co) if (!k.has(x)) lech.push(`PB20 khoá cấy ${x} vắng ở ${o}`);
+  for (const [x, thongDiep] of vang) if (k.has(x)) lech.push(thongDiep);
 }
 
 // ── PB20-DB: đóng băng dải tin sát mốc 45 ngày (hàng nền data-api-test-khong-troi-theo-gio, 30/11) ─────────────────────
@@ -130,6 +192,11 @@ test("PB20-AC-1 bedroomsTotal ở biên", async () => {
       if (sai.length > 0) lech.push(`${nhan}: ${sai.length} phần tử có bedroomsTotal khác ${v}`);
     }
   }
+  // HT62: đối chứng dương nhắm khoá cấy, đối chứng âm cùng fixture.
+  const lotBed = (x: string, n: number): [string, string] => [x, `PB20 khoá cấy ${x} lọt ở bedroomsTotal=${n}`];
+  await soatCay("kind=sale&bedroomsTotal=2", [CAY.bed2Sau, CAY.bed2Nong], [lotBed(CAY.bed0, 2)], lech);
+  await soatCay("kind=sale&minBelowMedianPct=10&bedroomsTotal=2", [CAY.bed2Sau], [lotBed(CAY.bed0, 2)], lech);
+  await soatCay("kind=sale&bedroomsTotal=0", [CAY.bed0], [lotBed(CAY.bed2Sau, 0), lotBed(CAY.bed2Nong, 0)], lech);
   assert.equal(so, 22, "PB20-AC-1 số ô ≠ 22");
   assert.deepEqual(lech, [], `PB20-AC-1 ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
@@ -161,6 +228,11 @@ test("PB20-AC-2 minBelowMedianPct ở biên", async () => {
       }
     }
   }
+  // HT62: tin 30% có ở ngưỡng 10, tin 8% vắng ở ngưỡng 10 và có ở mức kẹp 0 (-5 kẹp về 0).
+  const lot8 = (o: string): [string, string] => [CAY.bed2Nong, `PB20 khoá cấy 8% lọt ở ${o}`];
+  await soatCay("kind=sale&minBelowMedianPct=10", [CAY.bed2Sau], [lot8("minBelowMedianPct=10")], lech);
+  await soatCay("kind=sale&minBelowMedianPct=0", [CAY.bed2Sau, CAY.bed2Nong], [], lech);
+  await soatCay("kind=sale&minBelowMedianPct=-5", [CAY.bed2Sau, CAY.bed2Nong], [], lech);
   assert.equal(so, 18, "PB20-AC-2 số ô ≠ 18");
   assert.deepEqual(lech, [], `PB20-AC-2 ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
