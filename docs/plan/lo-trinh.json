@@ -191,9 +191,11 @@
         "VH4",
         "VH2",
         "HT48",
-        "VH1b"
+        "VH1b",
+        "VH15",
+        "VH17"
       ],
-      "ghi_chu": "Tách từ MSV ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Thước: thời gian từ lúc nguồn đứt tới khi người nhận được báo, tái hiện sự cố 13/11; điều kiện xong của VH1 là issue mở trong 35′. Bốn hàng đã xong: VHZ1, GA1, KV1 (hồ sơ go-kev-khoi-hook-s03), ZC6 (hồ sơ hook-zalo-spool). Thêm HT48, HT49, HT27 cùng họ «hỏng mà không báo» (S02 hỏng 30 đêm 29/10–27/11). Chạy song song từ nay. 02/12: hạn 08/12, chỉ giữ hàng lõi; VH5, VH8, VHZ4, VHZ2, VHZ3, VH3, VH6, VH7, HT49, HT27, ZC7, TVN1, FR1 chuyển sang mốc nối tiếp MSV1-sau. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9).",
+      "ghi_chu": "Tách từ MSV ngày 30/11 (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Thước: thời gian từ lúc nguồn đứt tới khi người nhận được báo, tái hiện sự cố 13/11; điều kiện xong của VH1 là issue mở trong 35′. Bốn hàng đã xong: VHZ1, GA1, KV1 (hồ sơ go-kev-khoi-hook-s03), ZC6 (hồ sơ hook-zalo-spool). Thêm HT48, HT49, HT27 cùng họ «hỏng mà không báo» (S02 hỏng 30 đêm 29/10–27/11). Chạy song song từ nay. 02/12: hạn 08/12, chỉ giữ hàng lõi; VH5, VH8, VHZ4, VHZ2, VHZ3, VH3, VH6, VH7, HT49, HT27, ZC7, TVN1, FR1 chuyển sang mốc nối tiếp MSV1-sau. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). 05/12: thêm VH15, VH17 — hai việc Mạnh tách ở Cổng Bằng chứng của VH1b (GS giao cắt).",
       "ngay": "2026-12-08"
     },
     {
@@ -9275,6 +9277,51 @@
         "scripts/lib/canh-bao"
       ],
       "ghi_chu": "Đổi số: issue cảnh báo mở thật trong kho riêng tư khi có sự cố (không phải số trên màn cổng). T3: chạm launchd (plist mới) và token gửi issue trên máy thu — cần lời riêng của Mạnh cho plist mới và cho lần khởi động; cài từ main sau khi VH1 gộp. Phân làn (GS phán 30/11): mã và tệp plist do làn Claude (dãy P3) viết; cài và nạp launchd là việc của phiên ZV qua một tin GIAO triển khai, sau lời riêng của Mạnh. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 16:43Z — đáng, làm ngay sau khi VH1 gộp (MSV1)."
+    },
+    {
+      "dot": "vh1b-ngoai-0512",
+      "ma": "VH15",
+      "slug": "canh-bao-day-node-on-dinh",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "VH15"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "VH1b"
+      ],
+      "cau_giao": "Job cảnh báo đẩy trên máy thu vẫn chạy theo nhịp 5′ sau khi nâng node rồi xoá bản cũ: plist trỏ đường node ổn định, không đường mang số phiên bản",
+      "bat_khi": "Plist do bộ cài sinh ra không chứa đường node có số phiên bản (khuôn __NODE__ như các plist khác của kho); trên bản cài thử, đổi symlink node sang bản khác rồi xoá bản cũ, lượt kế vẫn ghi log và lệnh kiem báo đúng trạng thái; cấy lại đường có số phiên bản → test đỏ gọi tên",
+      "vi_sao": "Ngoài-1 của VH1b (soát vòng 3 xếp high): bộ cài lấy process.execPath nên plist ghi đường node có số phiên bản; nâng node là bộ báo động câm mà kiem vẫn báo đã nạp. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 05/12.",
+      "vung": [
+        "scripts/canh-bao-day"
+      ],
+      "ghi_chu": "T3: đổi plist launchd trên máy thu — cài lại cần lời riêng của Mạnh, việc cài là tin GIAO cho ZV như VH1b. GS giao cắt 05/12, mốc MSV1."
+    },
+    {
+      "dot": "vh1b-ngoai-0512",
+      "ma": "VH17",
+      "slug": "canh-bao-day-kho-rieng-nhan",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "VH17"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "VH1b"
+      ],
+      "cau_giao": "Token gửi cảnh báo trên máy thu chỉ có quyền trên một kho riêng chỉ để nhận cảnh báo; nó không còn ghi được mã vào kho điều phối",
+      "bat_khi": "Sự cố thử có tên vẫn mở đúng 1 issue ≤ 35′ qua kho nhận mới và tự đóng khi hồi; thử đẩy một commit vào kho điều phối bằng token ấy bị từ chối; token cũ có quyền Contents trên kho điều phối đã thu hồi; runbook docs/ops/canh-bao-day.md ghi đúng kho và quyền",
+      "vi_sao": "Ngoài-2 của VH1b: repository_dispatch đòi quyền Contents ghi, và tệp xử lý của workflow nằm ngoài .github/workflows/ nên token lộ là đẩy được mã vào kho chứa lệnh các phiên chạy. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 05/12.",
+      "vung": [
+        "scripts/canh-bao-day",
+        "docs/ops/canh-bao-day.md"
+      ],
+      "ghi_chu": "T3: quyền token và tạo kho mới trên GitHub — tạo kho, cấp token, thu hồi token cũ đều cần lời riêng của Mạnh. Không gộp với VH15 vì luật 3 (không chạm lớp quyền chung hàng với lớp khác). GS giao cắt 05/12, mốc MSV1."
     },
     {
       "ma": "HT57",
