@@ -5,7 +5,7 @@ Hàng nền HT61 (đợt hang-nen-0512, vai `nen`). Miễn điều kiện «số
 
 ## Vấn đề
 
-`data-api/test/` có 11 tệp, 49 ca; không ca nào chạy trên CI. Job `data-api` của `.github/workflows/ci-test.yml` chỉ `npm ci` +
+`data-api/test/` có 11 tệp, 65 ca (đo đường nền 05/12; bảng lối S1 đếm nhầm 49); không ca nào chạy trên CI. Job `data-api` của `.github/workflows/ci-test.yml` chỉ `npm ci` +
 `typecheck` (đo 12 lượt main gần nhất: 14–32 s). Lỗi data-api do migration hay view đổi chỉ lộ khi một lượt chấm S4 của hàng
 data-api tình cờ chạy `test/*.test.ts` (ví dụ ca trôi theo giờ nằm trên main tới khi PB4 gặp). `data-api/package.json` không có
 script `test`.
@@ -35,7 +35,10 @@ script `test`.
 5. `scripts/ci-test-local.mjs`: chế độ mới `--cay-test <job>` — clone sạch, cấy một lỗi logic kiểu đúng vào mã data-api có test
    phủ, chạy riêng job đó, đòi đỏ ở bước `test`. Bảng `CAY` 5×5 của AU11 giữ nguyên (lỗi kiểu ở bước typecheck). Bộ chạy cục bộ
    đọc `env` cấp job sẵn (`cauHinh`), nên `--job data-api` chạy được không đổi gì khác.
-6. Ca nào chỉ chạy được với dữ liệu thật của máy thu → vào `scripts/ci-bo-qua.json` khoá `data-api`, có lý do; mục tiêu 0 ca.
+6. Đường nền (`duong-nen.md`): trên DB dựng từ migration, 58/65 ca qua; bảy ca (PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2) đỏ sẵn
+   trên main vì cần dữ liệu thật của máy thu. GS phán lối A: bảy ca vào khoá `data-api` của `scripts/ci-bo-qua.json` đúng tên
+   ca, mỗi ca một lý do trỏ hàng gỡ HT62; test mới `scripts/ci-bo-qua-data-api.test.mjs` khoá số mục đúng bảy (thêm mục thì
+   đỏ). Bảy ca vẫn chạy ở lượt chấm có DB chép máy thu (Known limits).
 
 ## Thời gian tường
 
@@ -49,9 +52,8 @@ Trước (12 lượt `ci-test` thành công trên main tới `0750adebc`, đo `g
 | agent | 4,4′ | 4,1′ | 4,7′ |
 | data-api | 0,3′ | 0,2′ | 0,5′ |
 
-Sau: đo trên runner thật ở lượt CI của HEAD nhánh (E6). Ước 8–12′ cho job data-api, nên thời gian tường của `ci-test` vẫn do
-job pipeline quyết định. Job data-api vượt job dài nhất của cùng lượt → probe in dòng `VƯỢT`, P4 báo GS (GS phán), không tự
-cắt bộ test.
+Sau: đường nền trên runner đo job data-api 2′21″ (khoảng 2,4′), nên thời gian tường của `ci-test` vẫn do job pipeline quyết
+định; lượt của HEAD nhánh đo lại ở E6. Job data-api quá 11,5′ (p50 pipeline) → probe in dòng `VƯỢT`, P4 báo GS trước khi trình (GS phán), không tự cắt bộ test.
 
 ## Không làm
 

@@ -6,7 +6,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht61_npm_test
     long_running: true
-    expected: "exit 0; db-thu.sh dựng DB thử oneinvest_suite_dapi_ht61 có lược đồ thật rồi chạy `npm test` trong data-api: `ls data-api/test/*.test.ts` đúng 11 tệp và script test dùng glob test/*.test.ts; output có `ℹ tests` ≥ 49, `ℹ pass` bằng tests, `ℹ fail 0`. Chiều đỏ: trước hàng `npm test` trong data-api thoát khác 0 với `Missing script: \"test\"`"
+    expected: "exit 0; db-thu.sh dựng DB thử oneinvest_suite_dapi_ht61 chép DB máy thu rồi chạy `npm test` trong data-api: `ls data-api/test/*.test.ts` đúng 11 tệp và script test dùng glob test/*.test.ts; output có `ℹ tests` ≥ 65, `ℹ pass` bằng tests, `ℹ fail 0`, và có dòng ✔ cho cả bảy ca PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2. Chiều đỏ: trên main 0750adebc `npm test` trong data-api thoát khác 0 với `Missing script: \"test\"`"
     paths: [data-api/package.json, data-api/test/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -21,7 +21,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht61_local
     long_running: true
-    expected: "exit 0; dòng `ok   job data-api: exit 0 · <giây>s · test <pass>/<tests>` với tests ≥ 49, pass = tests trừ số ca bỏ qua, fail 0; dòng bỏ qua khớp khoá data-api của scripts/ci-bo-qua.json (hoặc không có dòng khi danh sách rỗng); danh sách khác rỗng thì output in tên từng ca kèm lý do (đi Cổng Bằng chứng cho GS phán). Job chạy bước «dựng DB trống từ migration» và «test» trên PostGIS tạm, không chạm DB :5433 của máy"
+    expected: "exit 0; dòng `ok   job data-api: exit 0 · <giây>s · test 58/<tests>` với fail 0; dòng `ok   job data-api: tập ca bỏ qua khớp scripts/ci-bo-qua.json (7 ca)` — không ca nào trong danh sách có dòng ✔/✖. Job chạy bước «dựng DB trống từ migration» và «test» trên PostGIS tạm, không chạm DB :5433 của máy"
     paths: [.github/workflows/ci-test.yml, data-api/package.json, data-api/**, scripts/ci-test-local.mjs, scripts/ci-bo-qua.json, db/migrations/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -44,8 +44,8 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.ht61_runner
-    expected: "exit 0; probe tìm lượt ci-test của đúng `git rev-parse HEAD` (gh run list --commit), lượt đã xong; job data-api conclusion success; nhật ký job (gh run view --log --job) có `ℹ tests N` với N ≥ 49, `ℹ fail 0`, và `ℹ pass` = 49 − số mục khoá data-api của scripts/ci-bo-qua.json; in `ℹ pass`, `ℹ skipped` và số mục bỏ qua cạnh mục tiêu 0; in bảng thời lượng năm job của lượt cạnh số trước (pipeline p50 11,5′), và dòng `VƯỢT` hoặc `KHÔNG VƯỢT` so thời lượng job data-api với ngưỡng 11,5′ (690 s, p50 job pipeline trước hàng, GS phán) kèm thời lượng job dài nhất còn lại của cùng lượt. Exit 1 khi: không có lượt cho HEAD, lượt chưa xong, job data-api không success, N < 49, fail > 0, hay pass lệch công thức. Chiều đỏ: chạy probe với --sha của 0750adebc (main trước hàng) → exit 1 «job data-api không có bước test (0 ca)»"
-    paths: [.github/workflows/ci-test.yml, data-api/**]
+    expected: "exit 0; probe tìm lượt ci-test của đúng `git rev-parse HEAD` (gh run list --commit), lượt đã xong; job data-api conclusion success; nhật ký job (gh run view --log --job) có `ℹ pass 58`, `ℹ fail 0`, dòng helper `ci-can-du-lieu: data-api — bỏ qua 7 ca` và không dòng ✔/✖ nào cho bảy ca; in `ℹ tests`, `ℹ pass`, `ℹ skipped`, bảng thời lượng năm job cạnh số trước (data-api 0,3′, pipeline p50 11,5′), và dòng `VƯỢT` hoặc `KHÔNG VƯỢT` so thời lượng job data-api với ngưỡng 11,5′ (690 s, GS phán). Exit 1 khi: không có lượt cho HEAD, lượt chưa xong, job data-api không success, pass ≠ 58, fail > 0, hay số ca bỏ qua ≠ 7. Chiều đỏ: chạy probe với --sha 449a847fad325a7b75b1744e57fb5466d4e9ea07 (đường nền, 7 ca đỏ chưa bỏ qua) → exit 1 «fail 7»"
+    paths: [.github/workflows/ci-test.yml, data-api/**, scripts/ci-bo-qua.json]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -53,4 +53,11 @@ evals:
     cmd: config:executors.script.ht61_pham_vi
     expected: "exit 0; git diff --name-only merge-base(origin/main)..HEAD chỉ gồm danh sách cho phép của AC-7; tệp lạ, hay chạm scripts/ci-db-init.mjs hoặc data-api/test/** → in tên, exit 1; gh api repos/{owner}/{repo}/branches/main/protection: required_status_checks.contexts (hoặc checks) đúng tập {gate, ui-lint}, khác → exit 1. Chiều đỏ: probe nhận --them <tệp> để giả một tệp lạ trong danh sách đổi → exit 1 gọi tên tệp"
     paths: [.github/workflows/**, data-api/**, scripts/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht61_bo_qua
+    expected: "exit 0; ca HT61-AC-8 đọc khoá data-api của scripts/ci-bo-qua.json thật: đúng 7 mục, tập tên ca bằng đúng bảy tên đầy đủ (tiền tố PB4-AC-1, PB4-AC-2, PB4-AC-3, PB4-AC-4, DRL-PB6, PB20-AC-1, PB20-AC-2, mỗi tiền tố đúng một mục), mỗi ly_do chứa «HT62», không mục nào mang ký tự mẫu (* ? [ ] ^ $) hay thiếu `ca`; và loiDanhSach của ci-can-du-lieu trả rỗng (tên ca còn trong tệp). Chiều đỏ HT61-AC-8-do trên bản sao: thêm mục thứ tám → lỗi «8 mục, phải 7»; bỏ mục DRL-PB6 → «thiếu DRL-PB6»; ly_do không có HT62 → «không trỏ HT62»; ca «PB4-AC-*» → «mẫu thay tên ca»"
+    paths: [scripts/ci-bo-qua.json, scripts/ci-bo-qua-data-api.test.mjs, data-api/test/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

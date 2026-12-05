@@ -748,6 +748,7 @@ executors:
     ht61_khong_gay: "node --test --test-concurrency=1 scripts/ci-test-module.test.mjs scripts/ci-test-local.test.mjs"   # ci-chay-test-data-api (HT61) E5 — test của AU11, HT53 không gãy
     ht61_runner: "node _acceptance/ci-chay-test-data-api/probes/do-runner.mjs"   # ci-chay-test-data-api (HT61) E6 — CI thật trên runner tại HEAD: số ca, thời lượng từng job
     ht61_pham_vi: "node _acceptance/ci-chay-test-data-api/probes/pham-vi.mjs"   # ci-chay-test-data-api (HT61) E7 — tệp đổi trong ranh giới, bảo vệ nhánh main không đổi
+    ht61_bo_qua: "node --test scripts/ci-bo-qua-data-api.test.mjs"   # ci-chay-test-data-api (HT61) E8 — khoá data-api của ci-bo-qua.json đúng bảy ca, trỏ HT62
     ci_github: "node scripts/ci-test-github.mjs"   # AU11 AC-8 — CI thật qua gh (theo Hỏi-3)
     listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
     listing_detail_smoke: "node scripts/smoke-listing-detail.mjs"   # UI5: /listing/[id] trên Chromium (gallery, ảnh chết qua chặn mạng, không ảnh, lịch trống, 375 px) — app chạy từ worktree đang kiểm (BASE_URL, mặc định :3460 dãy U1) + DB local
