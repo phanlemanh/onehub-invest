@@ -51,48 +51,69 @@ export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'`;
 
 const DIEN_TICH_CU = "o.area_m2 > 0";
-// Vế dải là MẢNG offer_id đọc trước từ offer_area_band (nhớ DAI_ID_TTL_MS), không phải câu con trên view/bảng: câu con làm ước
-// lượng chi phí của trang danh sách vượt ngưỡng JIT của Postgres (~800 nghìn), JIT tốn ~550 ms mỗi câu ở vn-hcmc sale — E4B-AC-3
-// đỏ (MSA đo trên M5 05/12, tests/probes/do-ac3-dai.ts: trang đầu 690 ms → 130 ms, cùng offerId/total/withPhone). Đổi lại: tin
-// vào hay rời bảng dải hiện trễ tối đa DAI_ID_TTL_MS; quenDai() xoá nhớ.
-const DAI_ID_TTL_MS = 60_000;
-let daiIdNho: { sql: string; at: number } | null = null;
-async function dienTichDai(): Promise<string> {
-  if (daiIdNho && Date.now() - daiIdNho.at < DAI_ID_TTL_MS) return daiIdNho.sql;
-  const { rows } = await pool.query<{ offer_id: string }>("SELECT offer_id FROM offer_area_band");
-  const ds = rows.map((r) => `'${String(r.offer_id).replaceAll("'", "''")}'`).join(",");
-  const sql = rows.length ? `(o.area_m2 > 0 OR o.offer_id = ANY(ARRAY[${ds}]::text[]))` : DIEN_TICH_CU;
-  daiIdNho = { sql, at: Date.now() };
-  return sql;
-}
+const DIEN_TICH_DAI = "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))";
 const DAI_COT = `(SELECT json_build_object('low', b.area_low, 'high', b.area_high, 'muc', b.muc)
                 FROM offer_area_band b WHERE b.offer_id = o.offer_id AND coalesce(o.area_m2, 0) = 0) AS area_band`;
 const DAI_TTL_MS = 5 * 60_000;
-let coDaiNho: { v: boolean; at: number } | null = null;
+type TrangThaiDai = { co: boolean; view: boolean };
+let coDaiNho: { v: TrangThaiDai; at: number } | null = null;
+
+/** offer_area_band có mặt không, và là VIEW (máy thu, 158) hay BẢNG (cloud, sync) — nhớ 5 phút. */
+async function trangThaiDai(): Promise<TrangThaiDai> {
+  if (coDaiNho && Date.now() - coDaiNho.at < DAI_TTL_MS) return coDaiNho.v;
+  const { rows } = await pool.query<{ kind: string | null }>(
+    `SELECT (SELECT relkind::text FROM pg_class WHERE oid = to_regclass('offer_area_band')) AS kind`,
+  );
+  const kind = rows[0]?.kind ?? null;
+  coDaiNho = { v: { co: kind !== null, view: kind === "v" }, at: Date.now() };
+  return coDaiNho.v;
+}
 
 /** DB có bảng dải diện tích suy ra (GC3; cloud: sau khi áp DDL) hay không — nhớ 5 phút. */
 export async function hasAreaBand(): Promise<boolean> {
-  if (coDaiNho && Date.now() - coDaiNho.at < DAI_TTL_MS) return coDaiNho.v;
-  const { rows } = await pool.query<{ co: boolean }>(`SELECT to_regclass('offer_area_band') IS NOT NULL AS co`);
-  coDaiNho = { v: rows[0]?.co === true, at: Date.now() };
-  return coDaiNho.v;
+  return (await trangThaiDai()).co;
 }
 
 /** Quên kết quả dò bảng dải (test đổi tên bảng giữa hai lần đọc). */
 export function quenDai(): void {
   coDaiNho = null;
-  daiIdNho = null;
 }
 
 /** Thay hai mã giữ chỗ của GC3 theo bảng dải có mặt hay không. */
 export async function apDai(sql: string): Promise<string> {
   const co = await hasAreaBand();
-  const dienTich = !co ? DIEN_TICH_CU : sql.includes("__DIEN_TICH__") ? await dienTichDai() : "";
-  return sql.replaceAll("__DIEN_TICH__", dienTich).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
+  return sql.replaceAll("__DIEN_TICH__", co ? DIEN_TICH_DAI : DIEN_TICH_CU).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
 }
 
+// pool.query lúc nạp tệp: thước cùng ảnh chụp (HT52, tests/helpers/doi-chieu-dem.ts) trỏ pool.query sang client giao dịch của nó.
+const POOL_QUERY_LUC_NAP = pool.query;
+
+// Máy thu (offer_area_band là VIEW): vế dải làm ước lượng chi phí trang danh sách vượt ngưỡng JIT của Postgres, JIT tốn ~550 ms
+// mỗi câu — E4B-AC-3 đỏ. Câu có vế dải chạy trong giao dịch READ ONLY có SET LOCAL jit = off (MSA đo M5 05/12, probe
+// tests/probes/do-ac3-dai.ts @9197bee7: trang đầu vn-hcmc sale 690 → 155 ms, cùng offerId/total/withPhone). Cloud (BẢNG có khoá)
+// và mọi câu khác giữ pool.query. pool.query đang trỏ sang client khác thì chạy trên đó, không lấy client riêng (giữ ảnh chụp).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg không kiểu như mọi truy vấn trong tệp này
-const truyVan = async (sql: string, params?: unknown[]): Promise<QueryResult<any>> => pool.query(await apDai(sql), params);
+const truyVan = async (sql: string, params?: unknown[]): Promise<QueryResult<any>> => {
+  const cau = await apDai(sql);
+  if (!sql.includes("__DIEN_TICH__") || pool.query !== POOL_QUERY_LUC_NAP || !(await trangThaiDai()).view) {
+    return pool.query(cau, params);
+  }
+  const cl = await pool.connect();
+  let hong: Error | undefined;
+  try {
+    await cl.query("BEGIN READ ONLY");
+    await cl.query("SET LOCAL jit = off");
+    const kq = await cl.query(cau, params);
+    await cl.query("COMMIT");
+    return kq;
+  } catch (e) {
+    hong = e as Error;
+    await cl.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    cl.release(hong);
+  }
+};
 
 /** Dạng id tin rao: chặn ký tự Postgres không nhận (NUL) trước khi tới truy vấn. */
 const OFFER_ID = /^offer_[A-Za-z0-9_-]+$/;

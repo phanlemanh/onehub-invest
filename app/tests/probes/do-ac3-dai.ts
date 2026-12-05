@@ -1,4 +1,4 @@
-// do-ac3-dai.ts — «hien-tai» là bản OR EXISTS trước sửa; «san-pham» là offers-public đang có trên nhánh. GC3 dien-tich-suy-ra-len-cong, đo hồi quy E4B-AC-3 (GS phán 05/12 09:36Z: về gần mức cũ, ngưỡng nội bộ
+// do-ac3-dai.ts — từ bản sửa jit-off (offers-public tự chạy câu có vế dải trong giao dịch SET LOCAL jit = off ở máy thu), «hien-tai» và «san-pham» cùng mã; số «hien-tai» JIT bật lấy ở log @4cf2476e, @9197bee7. GC3 dien-tich-suy-ra-len-cong, đo hồi quy E4B-AC-3 (GS phán 05/12 09:36Z: về gần mức cũ, ngưỡng nội bộ
 // ≤ 350 ms khi chạy riêng, tải < 6). Đo getPublicOffers vn-hcmc sale ở mọi sort cho từng cách viết vế diện tích, kiểm mỗi biến
 // thể trả CÙNG offerId/total/withPhone với bản hiện tại, và in EXPLAIN ANALYZE của câu đếm. CHỈ ĐỌC; chỉ nhận DATABASE_URL
 // trỏ DB lượt oneinvest_suite_* đã áp 158 + 168. Chạy: cd app && DATABASE_URL=… node --import tsx tests/probes/do-ac3-dai.ts
@@ -12,17 +12,17 @@ import { OFFER_SORTS, parseOfferFilters } from "../../src/lib/offers-filters"
 
 type Offers = typeof import("../../src/lib/offers-public")
 const TEP = join(import.meta.dirname, "../../src/lib/offers-public.ts")
-// Dòng thay vế diện tích trong apDai; `null` = nạp nguyên bản sản phẩm (mảng id có nhớ, sau sửa E4B-AC-3).
-const DONG_DAI = /^  const dienTich = .*;$/m
+// Dòng thay vế diện tích; `null` = nạp nguyên bản sản phẩm.
+const DONG_DAI = /^const DIEN_TICH_DAI = .*;$/m
 const TT = "vn-hcmc"
 const LAN = 3
 
 /** Nạp offers-public với vế dải thay bằng `ve` (module cạnh tệp thật, dùng chung ./db), xoá tệp ngay sau khi nạp. */
 async function napBien(nhan: string, ve: string | null): Promise<Offers> {
   const src = readFileSync(TEP, "utf8")
-  if (!DONG_DAI.test(src)) throw new Error("KHONG THAY DONG dienTich trong apDai")
+  if (!DONG_DAI.test(src)) throw new Error("KHONG THAY DONG DIEN_TICH_DAI")
   const tep = join(import.meta.dirname, `../../src/lib/.do-ac3-${nhan}-${process.pid}.ts`)
-  writeFileSync(tep, ve === null ? src : src.replace(DONG_DAI, `  const dienTich = co ? ${JSON.stringify(ve)} : DIEN_TICH_CU;`))
+  writeFileSync(tep, ve === null ? src : src.replace(DONG_DAI, `const DIEN_TICH_DAI = ${JSON.stringify(ve)};`))
   try {
     return await import(pathToFileURL(tep).href)
   } finally {
