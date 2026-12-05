@@ -24,8 +24,9 @@ import { gopSaiDich, soN1 } from "./nap-lai-nguoi.mjs";
 
 const { docCongTac, docCongTacTheoNguon } = LIB_THAT;
 // Rào DB thử TRƯỚC mọi kết nối (P2 soát 04/12, cùng lỗi sổ 03/12 localDbUrl): không còn giá trị dự phòng về DB máy thu;
-// thiếu DATABASE_URL hay tên không phải oneinvest_suite_* thì thoát 2.
-const DB_URL = chotDbThu({ ten: "gop-nguoi-s06" });
+// có URL mà tên không phải oneinvest_suite_* thì thoát 2. Thiếu DATABASE_URL (CI: db-thu.sh --chay chạy lệnh trần, không có DB
+// lượt) thì bỏ qua cả tệp như các tệp DB khác — không rơi về DB nào.
+const DB_URL = chotDbThu({ ten: "gop-nguoi-s06", khiThieu: "bo-qua" });
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const LIB = join(ROOT, "pipeline/lib");
 const DEM_DOC_LAP = readFileSync(join(ROOT, "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql"), "utf8");
