@@ -75,3 +75,20 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost
 
 So số thật với số chạy thử ở mục 2 (theo lưu ý ở đó); lệch không giải thích được thì dừng và báo, không tự sửa cho khớp.
 Trường tầng luôn `thieu_mau` ở vòng này (nhãn tầng là số, chưa có biên dải) — đúng thiết kế, không phải lỗi.
+
+## Kết quả áp thật
+
+152 áp 02/12 19:13Z từ main 640d2f66a (sao lưu `~/backups/gcq1-truoc-152-20261203T0213.dump`). Nạp và đo 03/12 05:28Z từ main 040ac57c1
+(sao lưu `~/backups/gcq1-truoc-nap-20261203T1228.dump`, ba bảng). Mạnh duyệt nháp ở phiên P1: «Theo cả ba» (bỏ S1, S2 rồi nạp).
+
+| Số | Thử (nháp) | Thật (đã duyệt) |
+|---|---:|---:|
+| thẻ | 43 | 43 |
+| bí danh toà | 1.454 | 1.411 |
+| ô dat · duoi_nguong · thieu_mau | 1 · 2 · 126 | 1 · 1 · 127 |
+
+- Bỏ 43 dòng ở 21 thẻ: 41 cặp (thẻ, toà) viết «s1», «s2» và 2 dòng viết cách «s 1», «s 2» mà lần đếm báo Mạnh bỏ sót. TN-005 hết bí danh.
+- Một ô lệch do chính phần bỏ: TN-022 toà, nháp đổi 3, đúng 2, sai chữ nêu 1 → duyệt đổi 2, đúng 2, sai 0. Đo nháp trên cùng dữ liệu
+  hôm nay vẫn ra 1 · 2 · 126.
+- Đang bật: TN-012, trường toà (18/18 đúng).
+- Lùi lượt nạp: bảng chỉ-thêm không xoá dòng; tắt bằng nạp phiên bản mới, hoặc lùi trọn theo mục 4.

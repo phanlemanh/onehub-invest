@@ -1,0 +1,9 @@
+$ node scripts/ci-test-local.mjs --job scripts
+# sha dbde24683ed324713f571134eca9c33d999002da · bắt đầu 2026-12-04T23:22:25Z · tải 4.88/5.52
+bản sạch: clone dbde24683ed324713f571134eca9c33d999002da → .acceptance-runs/ci-test-module/local/sach
+     scripts: node 24 · service kartoza/postgis:17-3.5 5433:5432 · 4 bước (cài phụ thuộc@. · kiểm cú pháp .mjs@. · dựng DB trống từ migration@. · test@.)
+ok   job scripts: exit 0 · 342s · test 815/842 · bỏ qua 18
+ok   job scripts: tập ca bỏ qua khớp scripts/ci-bo-qua.json (18 ca)
+
+ci-test-local sach: PASS
+__EXIT=0 · 344s
