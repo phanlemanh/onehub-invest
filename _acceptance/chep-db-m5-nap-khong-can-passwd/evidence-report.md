@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và đối chứng trên M5) + soát mã ngữ cảnh mới vòng 1 (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff); mã vòng 2 không đổi
 enforcement_mode: strict
 bypass_used: false
-verified_commit: dbde24683ed324713f571134eca9c33d999002da
+verified_commit: 534a0b417ff74b0ecc70b4b000109caee6767f37
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -141,3 +141,7 @@ none — không eval nhiều lượt.
 
 Round 1: BLOCKED @e71c90537 — evals.yaml trỏ khoá config không có (`executors.script.ht58_*`); lệnh ở khoá thật xanh. Trả tác giả.
 Round 2: PASS @dbde24683 — khoá dời sang `executors.script`; E1–E5 mã 0; E5 job `scripts` trong container uid không có passwd 815 · 0 đỏ, đối chứng main đỏ đúng `chep-db-sang-m5.test.mjs`.
+
+### Re-pin lần 1 — 2026-12-05, do hoá cũ do gộp main (suite-neu-doi.mjs)
+run_id: repin-20261205T025033Z-10749
+sha: 534a0b417ff74b0ecc70b4b000109caee6767f37 · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng
