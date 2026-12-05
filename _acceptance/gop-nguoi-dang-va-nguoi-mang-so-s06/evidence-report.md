@@ -8,7 +8,7 @@ verified_by: M5.PB23 (phiên chấm trên máy M5, bộ chạy tuần tự hạn
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b6644ad0158ca316ff1bfcc6f94207ef5892df70
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence — gop-nguoi-dang-va-nguoi-mang-so-s06, vòng 2 (S4-r2)
