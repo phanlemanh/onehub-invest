@@ -1,0 +1,8 @@
+{"ts":"2026-12-05T06:10:04Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E1-r1","evalId":"E1","exit_code":0}
+{"ts":"2026-12-05T05:48:03Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E2-r1","evalId":"E2","exit_code":0}
+{"ts":"2026-12-05T05:48:31Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E3-r1","evalId":"E3","exit_code":1}
+{"ts":"2026-12-05T05:50:38Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E4-r1","evalId":"E4","exit_code":0}
+{"ts":"2026-12-05T05:50:52Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E5-r1","evalId":"E5","exit_code":0}
+{"ts":"2026-12-05T06:07:52Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E6-r1","evalId":"E6","exit_code":0}
+{"ts":"2026-12-05T05:48:04Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E7-r1","evalId":"E7","exit_code":0}
+{"ts":"2026-12-05T07:04:45Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"kind":"round-tally","verdict":"REJECT","expected":7,"returned":7,"blocked":0,"note":"pipeline_that dừng theo GS, chưa có kết quả"}
