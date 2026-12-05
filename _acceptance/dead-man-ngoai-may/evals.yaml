@@ -1,0 +1,52 @@
+schema_version: 1
+feature_slug: dead-man-ngoai-may
+# E2, E3, E5 thuần, không DB. E1 chạy trên DB dùng một lần (db-thu.sh --chay) — chỉ dưới khoá s4 hoặc trên M5.
+# E4 đọc log thật của máy thu (chỉ đọc tệp, không DB) — chỉ chạy trên Mac mini.
+evals:
+  - id: E1
+    criterion: AC-1, AC-2
+    executor: test
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dm --chay node --import tsx --test --test-concurrency=1 tests/dead-man-route.test.tsx
+    paths: [app/src/app/api/v1/ops/dead-man/**, app/src/app/api/v1/ops/ingest/**, app/src/lib/token-may.ts, app/src/lib/ops-access.ts, pipeline/lib/ops-flow.mjs, app/tests/dead-man-route.test.tsx, scripts/fixtures/dead-man-than.json]
+    expected: "Bảng viết trước bảy ca: không header 401, sai dạng 401, token lạ 401, token thu hồi 401, token ops:pull 403, bearer chung OPS_API_TOKEN 403, token ops:dead-man 200 — mỗi ca một assert. Token ops:dead-man gọi handler coverage và ingest ra 401/403. Thân 200 có đúng tập khoá {pushed_at, s03:{connected, down_since}} và kiểu đúng; dòng ops_heartbeat cấy tên nguồn thật (đọc từ source_registry của DB thử) ở s03.groups, zaloGroups, sourceRuns mà guardValues trên thân ra 0. Chuỗi trọn: health của ops-flow.mjs thật trên log viết sẵn có chuỗi DOWN → handler ingest thật → DB thử → GET route: s03.down_since bằng chuoiDownTu của VH1 trên cùng log, connected false; thân ghi ra scripts/fixtures/dead-man-than.json và ca so bằng tệp ấy (tệp lệch thì đỏ). Chiều đỏ cùng fixture: handler thay bằng bản trả nguyên payload thì ca tập khoá đỏ gọi tên khoá thừa và guardValues ra > 0; route đọc nhầm đường khoá (payload.health.down_since) thì ca chuỗi trọn đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-3
+    executor: test
+    cmd: node --test pipeline/lib/ops-flow-down-since.test.mjs
+    paths: [pipeline/lib/ops-flow.mjs, scripts/lib/canh-bao/doc-nguon.mjs, pipeline/lib/ops-flow-down-since.test.mjs]
+    expected: "Năm bản log viết trước theo khuôn dòng chép từ log heartbeat thật (giờ UTC có Z, đuôi accs=…) (toàn up; up rồi chuỗi DOWN; DOWN xen up; không heartbeat; up cuối sau chuỗi DOWN): health.downSince của ops-flow bằng heartbeat.chuoiDownTu của doc-nguon VH1 ở cả năm (ISO bằng nhau hoặc cùng null), connected giữ như trước. Chiều đỏ: một bản downSince lấy dòng DOWN cuối thay vì đầu chuỗi thì ca chuỗi DOWN đỏ gọi tên ca."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-4, AC-5, AC-6
+    executor: test
+    cmd: node --test scripts/dead-man.test.mjs
+    paths: [scripts/dead-man.mjs, scripts/lib/dead-man.mjs, scripts/dead-man.test.mjs, scripts/fixtures/dead-man-than.json]
+    expected: "Ma trận viết trước của xet: tuổi 89, 90 → không dm-facts; 91 và vắng pushed_at → dm-facts; S03 false 59′ → không, 61′ → dm-s03; null/true → không; facts cũ + S03 false → chỉ dm-facts; issue VH1 facts-cu mở → không dm-facts, s03 mở → không dm-s03 (số assert = số ô). Chuỗi lượt 30′ với route giả (thân lấy từ scripts/fixtures/dead-man-than.json do E1 sinh, chỉ đổi giá trị giờ), gh giả, đồng hồ giả: dm-facts mở đúng một lần ở lượt đầu tuổi > 90′, ba lượt kế không mở thêm, lượt tươi đầu đóng; cùng chuỗi cho dm-s03; thân mở đầu canh-bao-khoa: <khoá>, nhãn canh-bao. Kho giả không riêng tư → thoát khác 0, không create. Route 401/403/500/hết giờ/sai khuôn → đúng một dm-doc-hong nêu mã, lượt lành đóng; đầu ra và thân issue không chứa chuỗi token. Chiều đỏ: bỏ bước đọc issue đang mở thì ca 'đúng một issue' đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/dead-man-ngoai-may/probes/phat-lai.mjs
+    paths: [scripts/lib/dead-man.mjs, pipeline/lib/ops-flow.mjs, _acceptance/dead-man-ngoai-may/probes/**]
+    expected: "Đọc pipeline/logs/cloud-sync.log của checkout chính và log heartbeat VH1 (chỉ đọc tệp). Mốc đẩy = giờ «sync bắt đầu» + tổng giây các bước tới hết bước push-ops-facts mã 0; in bảng so khoảng theo mốc bắt đầu và theo mốc đẩy (max mỗi cách). health của S03 tại mỗi lượt tính bằng hàm thật của ops-flow.mjs trên log cắt tới giờ lượt. Phát lại lịch 30′ qua chính hàm xet: 24/11 00:00Z → 01/12 00:00Z ra 0 dm-facts, 0 dm-s03; 23/11 ra đúng 1 dm-facts, mở trong khoảng ngừng đẩy bắt đầu khoảng 12:51Z và đóng sau lần đẩy lại. Đối chứng dương S03: đếm độc lập chuỗi DOWN ≥ 61′ bằng chuoiDownTu của doc-nguon VH1 trên toàn log (phải > 0; đo 05/12 là 6), phát lại với facts ép tươi → số dm-s03 mở bằng đúng số ấy, mỗi down_since lệch ≤ 1′ so giờ dòng DOWN đầu chuỗi; in bảng giờ mở/đóng. Log vắng hay không phủ cửa sổ → thoát 1 gọi tên tệp. Chiều đỏ tự kiểm: ngưỡng 60′ trên tuần 28/11–05/12 phải ra ≥ 1 issue (đối chứng rằng phát lại thật sự đọc khoảng đẩy)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-8
+    executor: test
+    cmd: node --test scripts/dead-man-workflow.test.mjs
+    paths: [.github/workflows/dead-man.yml, scripts/dead-man-workflow.test.mjs]
+    expected: "Đọc YAML bằng bộ đọc thật: trigger đúng {schedule '*/30 * * * *', workflow_dispatch}; permissions {}; job if chứa vars.DEAD_MAN_BAT == '1'; timeout-minutes ≤ 10; có concurrency; DEAD_MAN_TOKEN và COORD_ISSUE_TOKEN chỉ ở env của bước chạy scripts/dead-man.mjs. Chiều đỏ trên bản chép trong bộ nhớ: thêm pull_request, thêm pull_request_target, chép secret sang bước khác, bỏ permissions — mỗi đột biến làm ca đỏ với thông điệp gọi tên. Mọi biểu thức secrets của tệp (secrets.<tên bất kỳ>, toJSON(secrets), secrets: inherit) phải nằm trong env của đúng bước ấy; thêm hai đột biến — toJSON(secrets) ở bước khác, secrets.OTHER ở bước khác — mỗi cái làm ca đỏ gọi tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-9
+    executor: judgment
+    inputs: [docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md, docs/ops/runtime-map.md]
+    question: "Một người chưa đọc mã làm theo mục «Ai làm gì sau gộp» của design doc và mục dead-man trong runtime-map có làm được trọn: cấp token đọc đi thẳng vào secret mà token không hiện ra màn, tạo token Issues chỉ một kho, bật công tắc, chạy một lượt tay để kiểm, gỡ và thu hồi — mà không bước nào đòi agent cầm token không?"
+    expected: "Đủ năm việc, mỗi việc có lệnh hay đường bấm cụ thể; không bước nào để token đi qua agent hay log."
+    evidence_required: [run_id, verdict, rationale]
