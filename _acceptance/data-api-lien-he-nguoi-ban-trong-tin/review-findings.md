@@ -11,8 +11,8 @@ Phải sửa trước vòng 3 (verdict vòng 2 là REJECT):
   số đã kiểm khuôn E.164. Tin không có tên (NULL hay chỉ khoảng trắng) mà có số lệch khuôn (vd `0911000006`) nhận khối
   `{memberFullName: null, memberPreferredPhone: null, phoneBasis: null}` và bị trừ một suất hạn mức. E4 không bắt vì tin mẫu số
   lệch khuôn duy nhất (`b1-so-lech`) có tên. Đã sửa ở d259e1f56: trả không khối khi không tên và không số đúng khuôn; thêm tin
-  mẫu `b4-trong-lech` (tên khoảng trắng, số lệch khuôn) vào ca AC-4. Vòng 3 chạy thêm chiều đỏ: test mới trên `lien-he.ts` cũ phải
-  đỏ.
+  mẫu `b4-trong-lech` (tên khoảng trắng, số lệch khuôn) vào ca AC-4. Vòng 3 (`m5-pb18-r3-20261205T075137Z`) đã chứng: test mới
+  trên `lien-he.ts` cũ thoát 1 ở ca AC-4 («khong-gi có khối», «tin không liên hệ bị tính hạn mức»), trên mã đã sửa xanh 7/7.
 
 Đã kiểm, thấy đúng (tóm tắt từ soát mã):
 
