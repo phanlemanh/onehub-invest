@@ -4,7 +4,8 @@
 -- Luật: toà L4 = toà active có ít nhất một căn active mà thuộc tính property_sub_type thắng là 'house'. Vật của toà L4 (toà, trục,
 -- căn, bí danh của chúng) không lên; bí danh người (object_key bắt đầu pty_) không lên.
 -- Chạy: psql -X -A -F ' ' -t -v ON_ERROR_STOP=1 -f dem-danh-ba.sql (trên máy thu: READ ONLY; trên cloud chỉ các dòng bảng).
--- Hai bảng chiếu project_attributes, registry_catalog_counts thêm ở Task 3 (project_attributes chờ DA15 ở main).
+-- registry_catalog_counts gom theo nút nên số dòng phụ thuộc phép nối; câu này đếm TỔNG n theo nguồn thẳng từ dòng nguồn (rcc_n_<nguồn>),
+-- bên so cộng n của payload theo nguồn. project_attributes chờ DA15 ở main.
 
 BEGIN TRANSACTION READ ONLY;
 
@@ -51,6 +52,16 @@ UNION ALL
 SELECT 'l4_bi_danh', count(*) FROM registry_aliases
  WHERE object_key !~ '^pty_' AND object_key IN (SELECT object_key FROM dn4_vat_l4)
 UNION ALL
-SELECT 'bi_danh_nguoi', count(*) FROM registry_aliases WHERE object_key ~ '^pty_';
+SELECT 'bi_danh_nguoi', count(*) FROM registry_aliases WHERE object_key ~ '^pty_'
+UNION ALL
+SELECT 'rcc_n_S08', count(DISTINCT project_id) FROM stg_s08_project
+UNION ALL
+SELECT 'rcc_n_S09', count(*) FROM v_s09_du_an_moi
+UNION ALL
+SELECT 'rcc_n_S09-quy-du-an', count(DISTINCT du_an_id) FROM v_s09_db_quy_can
+UNION ALL
+SELECT 'rcc_n_S09-quy-can', count(*) FROM v_s09_db_quy_can
+UNION ALL
+SELECT 'rcc_n_S09-quy-co-gia', count(*) FROM v_s09_db_quy_can WHERE gia_ban_min IS NOT NULL OR gia_ban_max IS NOT NULL;
 
 ROLLBACK;

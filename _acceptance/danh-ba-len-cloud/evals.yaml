@@ -74,7 +74,7 @@ evals:
     cmd: config:executors.script.dn4_kho
     long_running: 25
     expected: "exit 0 trên bản chép DB máy thu ở M5 (READ ONLY), lượt khô --kho (mọi biến đường cloud trỏ 127.0.0.1:1): số dòng từng bảng trong payload = probes/dem-danh-ba.sql (câu đếm độc lập, tự viết luật L4 và lọc pty_ từ đặc tả, không đọc v_toa_l4 hay câu của sync), in hai số cạnh nhau; số L4 bỏ ra in cạnh đếm 04/12 (25 toà, 15.187 căn, 15.237 bí danh — lệch do dữ liệu trôi được, ghi rõ); soát tên nguồn 0 vi phạm; lượt khô thứ hai không đổi dữ liệu gửi 0 dòng cho tám bảng. Ngoài CI"
-    paths: [pipeline/sync-cloud.mjs, _acceptance/danh-ba-len-cloud/probes/dem-danh-ba.sql]
+    paths: [pipeline/sync-cloud.mjs, _acceptance/danh-ba-len-cloud/probes/dem-danh-ba.sql, _acceptance/danh-ba-len-cloud/probes/kho-dn4.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-10
