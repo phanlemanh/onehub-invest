@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Nhà đầu tư mở Trang tin thấy ngay giá tin ấy thấp hơn, ngang hay cao hơn trung vị các căn cùng dự án hay cùng phường bao nhiêu phần trăm.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ hiện dưới giá một dòng «So với N căn ở <dự án> · thấp hơn / cao hơn trung vị X%» hoặc «ngang trung vị» cho tin so theo dự án."},
+    {"id": "AC-2", "p": "Sẽ dùng tên phường thay tên dự án cho tin so theo phường (cấp so do bảng hạng chọn sẵn)."},
+    {"id": "AC-3", "p": "Sẽ giữ nguyên khối «Giá tốt» của CG7 cho tin giá tốt, không thêm dòng thứ hai."},
+    {"id": "AC-4", "p": "Sẽ không hiện dòng nào (và không ghi «chưa có») cho tin không có hạng hoặc lệch quá 50%."},
+    {"id": "AC-5", "p": "Sẽ viết dòng này bằng chữ thường màu nhạt, không nhãn màu, cho cả chiều đắt lẫn rẻ."},
+    {"id": "AC-6", "p": "Sẽ giữ nguyên thẻ ở danh sách: thứ tự, tổng, công tắc, nhãn, dòng vị trí."},
+    {"id": "AC-7", "p": "Sẽ chụp Trang tin ở 1280 px sáng và 390 px tối cho ba kiểu tin."},
+    {"id": "AC-8", "p": "Sẽ đếm trên bản sao dữ liệu máy thu: số tin có dòng theo từng cấp × chiều khớp phép đếm độc lập và gần số ghim hôm nay (tổng 78.776)."},
+    {"id": "AC-9", "p": "Sẽ đếm lại trên cloud sau khi lên Vercel, toàn tập, lệch 0 — chạy sau gộp."},
+    {"id": "AC-10", "p": "Sẽ qua kiểm kiểu, lint, cổng thiết kế và sàn thiết kế."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG đưa câu này lên thẻ danh sách."},
+    {"id": "OOS-2", "p": "KHÔNG đổi cách tính hạng hay ngưỡng trong pipeline."},
+    {"id": "OOS-3", "p": "KHÔNG so theo toà, tầng (chờ VT1, PL37)."},
+    {"id": "OOS-4", "p": "KHÔNG vẽ biểu đồ phân bố giá trong nhóm."}
+  ],
+  "scope_plain": "Chỉ Trang tin; số đã có sẵn trong bảng hạng, hàng chỉ hiện ra.",
+  "coverage_plain": [
+    {"i": 0, "p": "Mỗi tin có đúng một dòng hạng (dự án có tên, dự án không tên, phường, hoặc không có) → AC-1, AC-2, AC-4."},
+    {"i": 1, "p": "Ba chiều rẻ, ngang, đắt và hai biên trần 50% → AC-1, AC-2, AC-4."},
+    {"i": 2, "p": "Tin giá tốt, tin không nhãn, tin «rẻ trong phường» → AC-1, AC-3."},
+    {"i": 3, "p": "Trang tin đổi, thẻ không đổi, ở hai khổ màn → AC-6, AC-7."},
+    {"i": 4, "p": "Đo ở ba lớp: dữ liệu thử, bản sao máy thu, cloud sau triển khai."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Máy tự quyết chọn nhóm so mà không có căn cứ — đếm lại thấy bảng hạng đã chọn sẵn một dòng mỗi tin, nên nay trỏ đúng luật của pipeline."},
+    {"i": 1, "p": "Số trình anh chưa trừ trần 50% — đã đếm lại theo đúng luật (78.776 tin có dòng) và ghim vào phép đo."},
+    {"i": 2, "p": "Chưa nói số làm tròn trước hay sau khi so — nay làm tròn trước, thêm ca biên 0,03 và 50,04."},
+    {"i": 3, "p": "Ca tin có cả dòng dự án lẫn phường — không xảy ra (mỗi tin một dòng), bỏ."},
+    {"i": 4, "p": "Việc duyệt giao diện bằng chữ chưa được hỏi anh — đã thêm Hỏi-4."}
+  ]
+}

@@ -23,12 +23,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { fmtInt } from "@/lib/format"
-import type { OfferFilters, OfferWard } from "@/lib/offers-filters"
+import { OFFER_PROJECT_LABEL, offerProjectCountText, type OfferDealProject, type OfferFilters, type OfferWard } from "@/lib/offers-filters"
 import { LABELS_VI, PROPERTY_TYPE } from "@/lib/vocab.generated"
 import { BEDROOM_STEPS } from "./listing-filter-query"
 import { priceUnit, queryFromOfferFilters } from "./offer-filter-query"
 
 type Draft = {
+  projects: string[]
   wards: string[]
   types: string[]
   price: [string, string]
@@ -36,7 +37,7 @@ type Draft = {
   bedrooms: number | null
 }
 
-const EMPTY: Draft = { wards: [], types: [], price: ["", ""], area: ["", ""], bedrooms: null }
+const EMPTY: Draft = { projects: [], wards: [], types: [], price: ["", ""], area: ["", ""], bedrooms: null }
 
 const TYPES = Object.values(PROPERTY_TYPE)
   .filter((t) => t !== PROPERTY_TYPE.unknown)
@@ -67,7 +68,7 @@ function CheckList({
   onToggle,
 }: {
   name: string
-  options: { value: string; label: string; count?: number }[]
+  options: { value: string; label: string; count?: number; countText?: string }[]
   selected: string[]
   onToggle: (value: string) => void
 }) {
@@ -80,7 +81,9 @@ function CheckList({
             <Checkbox id={id} checked={selected.includes(option.value)} onCheckedChange={() => onToggle(option.value)} />
             <Label htmlFor={id} className="text-foreground flex min-w-0 flex-1 justify-between gap-3 text-sm font-normal">
               <span className="truncate">{option.label}</span>
-              {option.count !== undefined && <span className="text-muted-foreground tabular-nums">{fmtInt(option.count)}</span>}
+              {option.countText !== undefined ? (
+                <span className="text-muted-foreground shrink-0 tabular-nums">{option.countText}</span>
+              ) : option.count !== undefined && <span className="text-muted-foreground tabular-nums">{fmtInt(option.count)}</span>}
             </Label>
           </li>
         )
@@ -141,17 +144,22 @@ function RangeInputs({
 export function OffersFilterSheet({
   filters,
   wards,
+  projects = [],
   onQueryChange,
 }: {
   filters: OfferFilters
   wards: OfferWard[]
+  /** Lựa chọn «Dự án» (CG14): chỉ có ở chế độ giá tốt; rỗng thì không có mục. */
+  projects?: OfferDealProject[]
   onQueryChange: (query: FilterQuery) => void
 }) {
+  const showProjects = filters.deal && projects.some((p) => p.n > 0)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const { scale, label: unit } = priceUnit(filters.kind)
 
   const applied =
+    (showProjects && filters.projects.length ? 1 : 0) +
     (filters.wards.length ? 1 : 0) +
     (filters.types.length ? 1 : 0) +
     (filters.priceMin !== null || filters.priceMax !== null ? 1 : 0) +
@@ -161,6 +169,7 @@ export function OffersFilterSheet({
   function onOpenChange(next: boolean) {
     if (next) {
       setDraft({
+        projects: filters.projects,
         wards: filters.wards,
         types: filters.types,
         price: [showField(filters.priceMin, scale), showField(filters.priceMax, scale)],
@@ -175,6 +184,7 @@ export function OffersFilterSheet({
     onQueryChange(
       queryFromOfferFilters({
         ...filters,
+        projects: showProjects ? draft.projects : filters.projects,
         wards: draft.wards,
         types: draft.types,
         priceMin: parseField(draft.price[0], scale),
@@ -188,7 +198,7 @@ export function OffersFilterSheet({
   }
 
   const dirty =
-    draft.wards.length > 0 || draft.types.length > 0 || draft.price.some(Boolean) || draft.area.some(Boolean) || draft.bedrooms !== null
+    draft.projects.length > 0 || draft.wards.length > 0 || draft.types.length > 0 || draft.price.some(Boolean) || draft.area.some(Boolean) || draft.bedrooms !== null
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -293,6 +303,23 @@ export function OffersFilterSheet({
             </section>
 
             <ContentSeparator />
+
+            {showProjects && (
+              <>
+                <section className="flex flex-col gap-3 px-5" aria-labelledby="offer-filter-project">
+                  <h3 id="offer-filter-project" className="text-foreground text-sm font-semibold tracking-tight">
+                    {OFFER_PROJECT_LABEL}
+                  </h3>
+                  <CheckList
+                    name="project"
+                    options={projects.map((p) => ({ value: p.id, label: p.name, countText: offerProjectCountText(p.n) }))}
+                    selected={draft.projects}
+                    onToggle={(v) => setDraft((d) => ({ ...d, projects: toggle(d.projects, v) }))}
+                  />
+                </section>
+                <ContentSeparator />
+              </>
+            )}
 
             <section className="flex flex-col gap-3 px-5" aria-labelledby="offer-filter-ward">
               <h3 id="offer-filter-ward" className="text-foreground text-sm font-semibold tracking-tight">
