@@ -1,0 +1,127 @@
+schema_version: 1
+feature_slug: quy-trinh-moi-moi-gioi
+# Ca «QTM-AC-n» ở app/tests/quy-trinh-moi-moi-gioi.test.tsx (node --test + tsx; lược đồ tạm có 002, 012, 018, 055, 079, hai bảng
+# NG1 dựng bằng chính migration của NG1, và migration của vòng; page, route hay server action thật gọi với getSessionUser giả;
+# phiên DB đặt TimeZone = 'UTC', mốc giờ truyền vào câu SQL làm tham số, đồng hồ giả chỉ cấp mốc ấy). Test chạm DB nên chỉ
+# chạy khi giữ s4 hoặc trên M5 (luật đợt). Mỗi phép đo mới có cặp hai chiều trên cùng fixture: vật lành xanh, bản đột biến của
+# chính mã hồ sơ đỏ với thông điệp ghim «QTM-AC-n …». Số kỳ vọng đếm độc lập trong ca bằng câu viết tay, không gọi hàm của
+# lib/ops/outreach.ts. Nhãn tài khoản trên màn là tên hiển thị, không là email.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [db/migrations/*_quy_trinh_moi.sql, pipeline/sync-cloud.mjs, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-1: chụp băm nội dung (md5 của string_agg theo khoá) và định nghĩa pg_catalog của mọi bảng có sẵn; áp migration hai lần → lần hai không lỗi, danh mục ba bảng, view, ràng buộc, trigger giống hệt lần một; ba bảng mới 0 dòng; băm và định nghĩa bảng có sẵn không đổi; khoá ngoại party_key là ON DELETE RESTRICT; stage ngoài năm giá trị và outcome ngoài bốn giá trị bị từ chối; UPDATE, DELETE, TRUNCATE trên party_outreach_log đều ném lỗi; dòng đầu tệp migration chứa «KHÔNG sync cloud»; danh sách bảng đẩy của pipeline/sync-cloud.mjs (FILL, CLOUD_ALLOW) không có ba bảng; chạy lệnh lùi ghi trong đầu tệp migration → danh mục về đúng như trước; chiều đỏ 1: đột biến bỏ trigger chặn sửa nhật ký → «QTM-AC-1 nhật ký sửa được»; chiều đỏ 2: đột biến migration UPDATE một cột của parties → «QTM-AC-1 migration sửa dữ liệu có sẵn»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/lib/ops/outreach.ts, app/src/app/api/v1/ops/outreach/**, app/src/app/ops/people/**, app/src/components/ops/people/**, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-2: cấy 4 người chưa giao, 1 người đã giao cho tài khoản khác ở «Quan tâm», A có cờ, B dùng chung số với A, tài khoản mỗi vai có tên hiển thị và email cấy; giao 3 hàng cho tài khoản ops → 3 dòng chua_lien_he đúng owner_user; giao cả tập lọc → người đã giao đổi owner_user, giữ stage quan_tam; A, B không có dòng; số trong hộp xác nhận bằng số dòng máy chủ tạo hay đổi; đúng một dòng ops_audit outreach.assign mỗi lần giao, detail.count, detail.party_keys đúng tập; giao cho tài khoản viewer → 400; HTML thanh giao chỉ liệt tài khoản ops, admin, owner bằng tên hiển thị, không chứa chuỗi email cấy; hàng A, B có nhãn «Không liên hệ», ô chọn disabled; chiều đỏ 1: đột biến bỏ loại cờ khi giao → «QTM-AC-2 giao người không liên hệ»; chiều đỏ 2: đột biến ghi lại stage khi giao lại → «QTM-AC-2 giao lại xoá trạng thái»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/app/ops/people/outreach/page.tsx, app/src/components/ops/people/outreach-*.tsx, app/src/lib/ops/outreach.ts, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-3: cấy thẻ ở năm trạng thái cho tài khoản X, 51 thẻ «Đã gọi», 2 thẻ của tài khoản Y, A có cờ, B dùng chung số → page thật: năm cột đúng thứ tự nhãn, mặc định chỉ thẻ của X, cột «Đã gọi» 50 thẻ + «Xem thêm (1)», ?owner=all có thẻ của Y, không thẻ A, B và có «2 người không liên hệ»; lệnh của đường kéo và lệnh của menu «Chuyển sang…» là cùng một hàm, mỗi lần +1 nhật ký doi_trang_thai đúng from/to, +1 ops_audit, version +1; menu có role=menu, mục dùng được bằng phím (jsdom: Enter trên mục gửi lệnh); lệnh mang version cũ → 409, 0 dòng mới ở ba bảng và ops_audit; chiều đỏ: đột biến bỏ so version → «QTM-AC-3 ghi đè thẻ người khác»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/lib/ops/outreach.ts, app/src/app/api/v1/ops/outreach/**, app/src/components/ops/people/**, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-4: lưu cuộc gọi nghe_may (ghi chú, ngày hẹn, stage hen_goi_lai) → +1 goi, +1 doi_trang_thai, +1 ops_audit outreach.call; lưu khong_nghe giữ stage → +1 goi, 0 doi_trang_thai, +1 ops_audit; party_outreach stage, callback_on, note đúng, version +2 sau hai lần; vùng «Tiếp cận» dựng (jsdom) hiện ba dòng timeline, mới nhất trước; lưu cuộc gọi mang version cũ (thẻ vừa bị kéo sang «Quan tâm») → 409, 0 dòng mới, stage giữ quan_tam; DB ném lỗi sau INSERT nhật ký (trigger giả) → 0 dòng mới ở mọi bảng, form giữ chữ đã gõ và có «Thử lại»; chiều đỏ 1: đột biến ghi nhật ký ngoài giao dịch → «QTM-AC-4 nhật ký lọt khi ghi lỗi»; chiều đỏ 2: đột biến bỏ so version khi ghi cuộc gọi → «QTM-AC-4 ghi cuộc gọi đè trạng thái mới»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [db/migrations/*_quy_trinh_moi.sql, app/src/lib/ops/outreach.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-5: cấy môi giới A, B dùng chung một số sdt, C không liên quan, cả ba từ 5 tin sống có số; A2 với A.merged_into = A2; đặt cờ A (vai ops, lý do) → A, A2, B vắng khỏi party_contactable, bảng kéo thả, tập chọn giao, ô «Sẵn sàng gọi» của NG3 (giảm đúng số người ấy theo đếm độc lập); C còn; hồ sơ A và B (PersonBody dựng jsdom, vai ops) không có href tel:, có nhãn «Không liên hệ» kèm lý do; đặt cờ không lý do → 400; vai ops gỡ cờ → 403; admin và owner gỡ kèm lý do → A, A2, B trở lại; lưu cuộc gọi tu_choi kèm cờ → +1 goi, +1 cờ, +1 ops_audit trong một giao dịch; lưu tu_choi không kèm cờ (đóng hộp) → 400, 0 dòng mới; mỗi lần đặt, gỡ +1 nhật ký, +1 ops_audit; chiều đỏ 1: đột biến view chỉ xét cờ trên người → «QTM-AC-5 số dùng chung lọt danh sách»; chiều đỏ 2: đột biến bên đọc NG3 không đọc party_contactable → «QTM-AC-5 Sẵn sàng gọi gồm người không liên hệ»; chiều đỏ 3: đột biến view không theo merged_into → «QTM-AC-5 người đã gộp thoát cờ»; chiều đỏ 4: đột biến giữ nút gọi cho người có cờ → «QTM-AC-5 còn nút gọi người không liên hệ»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/lib/ops/outreach.ts, app/src/components/ops/people/outreach-*.tsx, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-6: phiên DB SET TimeZone='UTC', mốc giờ tham số là thứ Tư 10:00 giờ VN; cấy nghe_may cho P1 (thứ Hai 00:05 giờ VN), hai cuộc nghe_may cho P2, khong_nghe cho P3, nghe_may cho P4 lúc Chủ nhật 23:30 giờ VN tuần trước (16:30 UTC), callback_on hôm nay (giờ VN) cho P5, callback_on hôm qua cho P6, 6 thẻ được giao cho tài khoản trong đó 1 người có cờ → bốn ô: Đã liên hệ tuần này 2 · Đã gọi tuần này 3 · Hẹn gọi lại hôm nay 1 · Đang phụ trách 5, và bằng câu đếm độc lập trong ca; mốc giờ tham số 23:30 giờ VN ngày thứ Tư (16:30 UTC) → «Hẹn gọi lại hôm nay» vẫn tính theo ngày VN; form chọn ngày 06/12 → callback_on = 2026-12-06; dựng outreach-stats.tsx với bốn số tuỳ ý → hiện đúng bốn số nhận được; chiều đỏ 1: đột biến tính tuần bằng date_trunc theo múi giờ phiên → «QTM-AC-6 tuần lệch giờ Việt Nam»; chiều đỏ 2: đột biến đếm cuộc gọi thay người → «QTM-AC-6 đếm cuộc gọi thay người»; chiều đỏ 3: đột biến lấy now() thay mốc tham số → «QTM-AC-6 câu không nhận mốc giờ»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/lib/ops/outreach.ts, app/src/app/api/v1/ops/outreach/**, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-7: sáu thao tác (giao, đổi trạng thái, ghi cuộc gọi, ghi chú, đặt cờ, gỡ cờ) mỗi thao tác +1 dòng ops_audit với actor user:<id>, env local, action đúng một trong outreach.assign|stage|call|note|dnc_set|dnc_clear, detail có party_key khớp ^pty_[0-9A-HJKMNP-TV-Z]{26}$ hay mảng party_keys cùng dạng; detail không chứa chuỗi số điện thoại, ghi chú, lý do hay email đã cấy; ops_audit ném lỗi (trigger giả) → mỗi thao tác 0 dòng mới ở ba bảng; chiều đỏ: đột biến ghi ops_audit sau COMMIT → «QTM-AC-7 thao tác không có audit»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.qtm_moi
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops-access.ts, app/src/app/api/v1/ops/outreach/**, app/tests/quy-trinh-moi-moi-gioi.test.tsx]
+    expected: "exit 0; ca QTM-AC-8: ops-access.ts khai outreach.read (ops) và bốn quyền ghi; ma trận sáu vai × ba màn × sáu lệnh ghi — khách, user bị chặn như trang Ops; viewer: page bảng tiếp cận không dựng bảng, hồ sơ không có vùng «Tiếp cận», danh bạ không có ô chọn và nhãn cờ, mọi lệnh ghi 403; ops ghi được trừ gỡ cờ 403; admin, owner được hết; lược đồ chưa áp → «Chưa có bảng tiếp cận» kèm lệnh áp; VERCEL=1 → màn «Chỉ ở máy thu», 0 truy vấn tới ba bảng, mọi lệnh ghi trả mã khác 500 kèm «Chỉ ở máy thu»; lọc không thẻ → «Chưa giao ai cho bạn» + href /ops/people; vùng ném lỗi → «Thử lại» ở vùng ấy, vùng khác còn; Skeleton riêng mỗi ranh Suspense; chiều đỏ: đột biến hạ dnc_clear về vai ops → «QTM-AC-8 vai ops gỡ được cờ»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.design.qtm_gate
+    paths: [app/src/app/ops/people/outreach/page.tsx, app/src/components/ops/people/outreach-*.tsx]
+    expected: "exit 0; design-gate (a11y/slop) xanh trên trang bảng tiếp cận và từng tệp outreach-*"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.qtm_khong_gui
+    paths: [app/src/lib/**, app/src/app/api/v1/ops/outreach/**, app/src/app/ops/people/**, app/src/components/ops/people/**, db/migrations/*_quy_trinh_moi.sql, app/tests/quy-trinh-moi-khong-gui.mjs]
+    expected: "exit 0; liệt mọi tệp vòng thêm hay sửa (git diff --name-only theo merge-base với origin/main) và đồ thị import của chúng trong app/src (gồm lib, route, server action có 'use server', component); không tệp nào chứa import hay lời gọi tới openclaw, gateway, mô-đun zalo, nodemailer, sms, push, child_process, spawn, exec; không chuỗi sms:, mailto:, zalo.me, zalo://; mọi fetch( có tham số đầu không phải chuỗi literal bắt đầu bằng '/' là đỏ (kể cả URL từ process.env); mọi câu SQL INSERT, UPDATE, DELETE, TRUNCATE trong các tệp ấy chỉ nhắm party_outreach, party_outreach_log, party_do_not_contact, ops_audit; không tệp nào nhắc tên bảng của đường lệnh kéo (sổ lệnh TV4); in danh sách tệp đã quét, số câu ghi theo bảng; chiều đỏ 1: --doi-chung quét tệp cấy import từ mô-đun zalo → thoát 1 «QTM-AC-9 vòng chạm đường gửi tin»; chiều đỏ 2: tệp cấy INSERT vào bảng lệnh kéo → cùng thông điệp; chiều đỏ 3: tệp cấy fetch(process.env.X + '/gui') → cùng thông điệp; chiều đỏ 4: tệp cấy import child_process → cùng thông điệp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.qtm_that
+    paths: [db/migrations/*_quy_trinh_moi.sql, app/src/lib/ops/outreach.ts, app/src/lib/ops/people-loc.ts, app/tests/quy-trinh-moi-that.ts]
+    expected: "exit 0; trên bản chép trọn DB máy thu (DB thử oneinvest_*; DB chung, DB máy thu sống hay thiếu bảng NG1 → thoát 2 có tên), áp migration của vòng lên DB thử, tạo tài khoản thử vai ops: (a) giao cả tập «Sẵn sàng gọi» của phường có nhiều môi giới nhất qua hàm giao thật → số dòng party_outreach bằng đếm độc lập viết tay (người từ 5 tin sống có số ở phường ấy, trừ người có cờ hay dùng số có cờ), lệch 0; in số ấy làm «mốc trước cờ»; (b) ghi ba cuộc gọi (nghe_may, khong_nghe, tu_choi + đặt cờ) và một lần đổi trạng thái → ô «Đã liên hệ tuần này» từ 0 lên 1, «Đã gọi tuần này» 3; (c) người bị cờ và người dùng chung số vắng khỏi party_contactable, bảng kéo thả và ô «Sẵn sàng gọi»; ô ấy giảm đúng số người ấy theo đếm độc lập; (d) ops_audit có đúng một dòng outreach.* cho mỗi thao tác (6 dòng); (e) giao toàn tập «Sẵn sàng gọi» (mọi phường), rồi chạy lại bước dựng danh bạ Người trên DB thử → bước dựng thoát 0, số dòng ba bảng không đổi, cờ và nhật ký còn gắn đúng party_key (đối chiếu trước và sau); (f) chạy lại migration lần hai không đổi gì; câu đếm độc lập viết tay trong tệp probe, không import từ lib/ops; in các dòng đếm (không tên, không số điện thoại); chiều đỏ: --doi-chung chạy bản đột biến view bỏ vế số dùng chung → thoát 1 «QTM-AC-10 số dùng chung lọt danh sách»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**]
+    steps:
+      - "Bản chạy: dev server của worktree quy-trinh-moi-moi-gioi với DATABASE_URL trỏ một DB thử oneinvest_* chép mới từ máy thu và đã áp migration của vòng, CHƯA có lượt giao nào (ghi tên DB và mốc chép vào observed; không chạy trên DB máy thu sống); đăng nhập tài khoản thử vai ops qua loginState của scripts/ui-capture-login.mjs; không lên thì FAIL «bản chạy không lên»"
+      - "Ngay trước bước 2 chạy tests/quy-trinh-moi-that.ts --chi-dem trên cùng DB, ghi số người «Sẵn sàng gọi» của phường lớn nhất trừ người có cờ"
+      - "1280 px sáng: /ops/people lọc phường ấy + «Sẵn sàng gọi», chọn cả tập lọc → hộp xác nhận → evidence/E12-step2.png; ghi số người trong hộp; bấm Giao"
+      - "1280 px sáng: /ops/people/outreach «Của tôi» → evidence/E12-step3.png; ghi bốn số của hàng số; ngay sau chạy --chi-dem trên cùng DB, ghi số"
+      - "1280 px sáng: bấm một thẻ «Chưa liên hệ» → sheet, vùng «Tiếp cận» → ghi cuộc gọi «nghe máy», ngày hẹn, chuyển «Hẹn gọi lại» → evidence/E12-step4.png; đóng sheet, thẻ ở cột «Hẹn gọi lại», ô «Đã liên hệ tuần này» tăng 1 → evidence/E12-step5.png"
+      - "1280 px sáng: kéo một thẻ sang «Quan tâm», rồi dùng phím: Tab tới thẻ, mở menu «Chuyển sang…», Enter → evidence/E12-step6.png"
+      - "1280 px sáng: trên một thẻ, ghi cuộc gọi «từ chối» → hộp «Đánh dấu không liên hệ» mở, nhập lý do, xác nhận → thẻ rời bảng, dòng «N người không liên hệ»; mở hồ sơ người ấy → không có nút gọi, có nhãn «Không liên hệ» → evidence/E12-step7.png"
+      - "1280 px tối: /ops/people/outreach → evidence/E12-step8.png; 390 px sáng → evidence/E12-step9.png, ghi scrollWidth và clientWidth"
+      - "Đăng nhập tài khoản thử viewer: /ops/people/outreach và một hồ sơ → evidence/E12-step10.png"
+      - "Soát mọi ảnh trước khi ghi vào evidence/: không email nào (thanh bên, ô chọn người phụ trách, hộp xác nhận, thẻ), ngày sinh, giới tính, mã tài khoản Zalo, ghi chú có số điện thoại; thấy thì che rồi chụp lại, không che được thì FAIL «ảnh lộ dữ liệu không rời máy»"
+    expected: "Số trong hộp xác nhận bằng số --chi-dem ngay trước đó; bốn số trên màn bằng đếm độc lập trên cùng DB lúc chụp, lệch 0; thẻ đổi cột cả khi kéo lẫn khi dùng phím; người bị đánh dấu rời bảng và hồ sơ không còn nút gọi; tối đọc được; scrollWidth = clientWidth ở 390 px; viewer không thấy bảng tiếp cận, vùng «Tiếp cận»; tài khoản hiện bằng tên hiển thị; không ảnh nào lộ email hay dữ liệu không rời máy."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.qtm_that
+    paths: [app/src/lib/ops/outreach.ts, app/src/lib/ops/people-loc.ts, app/tests/quy-trinh-moi-that.ts]
+    expected: "exit 0; cùng lệnh E11, sau bước (e) (toàn tập «Sẵn sàng gọi» đã giao) và sau khi cấy thêm 20 dòng nhật ký giả mỗi người trên DB thử: chạy ba lần mỗi câu đọc (hàng số, năm cột lọc «Của tôi», năm cột ?owner=all, view party_contactable đếm toàn bộ, câu «Sẵn sàng gọi» của NG3 qua view), in trung vị mili giây và số dòng bảng lúc đo; trần ≤ 1.000 ms mỗi câu, cùng trần GS phán cho câu lọc của NG3 05/12; vượt → thoát 1 «QTM-AC-6 câu bảng tiếp cận chậm — báo GS»; đối chứng: --tran-ms 1 phải thoát 1 với cùng thông điệp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.qtm_ca_cu
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops/**, app/tests/danh-ba-nguoi-tren-ops.test.tsx, app/tests/ho-so-360-nguoi.test.tsx, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ba bộ ca cũ chạy nguyên văn trên mã mới: danh-ba-nguoi-tren-ops (DBN, CTV, SHS), ho-so-360-nguoi (HS), danh-sach-moi-gioi (DSM) — fixture cũ không có cờ nên số ghim không đổi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
