@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { after, describe, test } from "node:test";
 import { checkInvestTierA, loiVao, quetChuoi } from "./check-invest-tier-a.mjs";
 import { sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
-import { chuHien, PHAI_CO, quetHtml, quetTrang, TRANG } from "./quet-ten-nguon-html.mjs";
+import { cayTen, chuHien, dangNhapOps, PHAI_CO, quetHtml, quetTrang, TRANG, TRANG_OPS } from "./quet-ten-nguon-html.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SEEDS = sourceRegistrySeeds();
@@ -303,5 +303,93 @@ describe("CN-AC-3 thước tĩnh trên mã các trang", () => {
     mkdirSync(path.join(root, "app/src"), { recursive: true });
     writeFileSync(path.join(root, "app/src/p.tsx"), `export default async function P() { return get${S02.replace(/\W/g, "")}Comparison('x'); }\n`);
     assert.deepEqual(checkInvestTierA({ root, entries: ["app/src/p.tsx"], seeds: SEEDS }).s02, ["app/src/p.tsx"]);
+  });
+});
+
+describe("DN4-AC-7 hai trang Danh bạ Ops (danh-ba-len-cloud)", () => {
+  const COOKIE = `oi_session=${"a".repeat(64)}`;
+  // Máy chủ giả: trang Ops chỉ mở khi có cookie, không thì 307 về /login (như proxy của app).
+  const mayOps = (than = () => trang()) =>
+    new Promise((r) => {
+      const s = createServer((req, res) => {
+        if (req.url.startsWith("/login")) {
+          res.writeHead(200, { "content-type": "text/html" });
+          return res.end(trang("<form>đăng nhập</form>"));
+        }
+        if (req.headers.cookie !== COOKIE) {
+          res.writeHead(307, { location: "/login?next=/ops/registry" });
+          return res.end();
+        }
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        res.end(than(req.url));
+      });
+      s.listen(0, () => r({ base: `http://127.0.0.1:${s.address().port}`, dong: () => new Promise((x) => s.close(x)) }));
+    });
+
+  test("DN4-AC-7 danh sách: 12 trang Invest giữ nguyên, hai trang Ops ở danh sách riêng", () => {
+    assert.equal(TRANG.length, 12);
+    assert.equal(TRANG.some((p) => p.startsWith("/ops")), false);
+    assert.deepEqual(TRANG_OPS, ["/ops/registry", "/ops/registry/:nut"]);
+  });
+  test("DN4-AC-7 có cookie: hai trang sạch → 0, trang nút đi đúng mã nút", async () => {
+    const den = [];
+    const m = await mayOps((u) => (den.push(u), trang()));
+    try {
+      assert.equal(await quetTrang({ base: m.base, trang: TRANG_OPS, entries: SEEDS, listings: [], cookie: COOKIE, nut: 42, log: () => {} }), 0);
+      assert.deepEqual(den, ["/ops/registry", "/ops/registry/42"]);
+    } finally {
+      await m.dong();
+    }
+  });
+  test("DN4-AC-7 tên nguồn trong tên toà trên trang nút → 1, gọi tên trang và mã", async () => {
+    const dong = [];
+    const m = await mayOps((u) => (u === "/ops/registry/42" ? trang(`<td>Toà A ${S02}</td>`) : trang()));
+    try {
+      assert.equal(await quetTrang({ base: m.base, trang: TRANG_OPS, entries: SEEDS, listings: [], cookie: COOKIE, nut: 42, log: (l) => dong.push(l) }), 1);
+      assert.ok(dong.some((l) => l.startsWith("CÒN-TÊN /ops/registry/:nut") && l.includes("S02=")), dong.join("\n"));
+      assert.equal(dong.join("\n").includes(S02), false, "không in tên thật");
+    } finally {
+      await m.dong();
+    }
+  });
+  test("DN4-AC-7 chiều đỏ: không cookie là trang đăng nhập, không tính là sạch → 2", async () => {
+    const dong = [];
+    const m = await mayOps();
+    try {
+      assert.equal(await quetTrang({ base: m.base, trang: TRANG_OPS, entries: SEEDS, listings: [], nut: 42, log: (l) => dong.push(l) }), 2);
+      assert.ok(dong.some((l) => l.includes("chuyển về /login")), dong.join("\n"));
+    } finally {
+      await m.dong();
+    }
+  });
+  test("DN4-AC-7 thiếu nút mẫu → không đo được, không bỏ qua lặng", async () => {
+    const dong = [];
+    const m = await mayOps();
+    try {
+      assert.equal(await quetTrang({ base: m.base, trang: TRANG_OPS, entries: SEEDS, listings: [], cookie: COOKIE, log: (l) => dong.push(l) }), 2);
+      assert.ok(dong.some((l) => l.startsWith("KHONG-DO /ops/registry/:nut")), dong.join("\n"));
+    } finally {
+      await m.dong();
+    }
+  });
+  test("DN4-AC-7 đăng nhập ops thử: lấy $ACTION_ID_, POST multipart, nhận cookie; sai mã thì ném", async () => {
+    const cred = path.join(TMP, "ops.json");
+    writeFileSync(cred, JSON.stringify({ email: "ops-test@local.test", password: "pw-thu" }));
+    const goi = [];
+    const fake = (ok) => async (url, init = {}) => {
+      goi.push([url, init.method ?? "GET"]);
+      if (!init.method) return new Response(`<input type="hidden" name="$ACTION_ID_ab12"/>`, { status: 200 });
+      const f = init.body;
+      assert.equal(f.get("email"), "ops-test@local.test");
+      assert.equal(f.has("$ACTION_ID_ab12"), true);
+      return new Response(null, { status: ok ? 303 : 200, headers: ok ? { "set-cookie": `${COOKIE}; Path=/; HttpOnly` } : {} });
+    };
+    assert.equal(await dangNhapOps("http://x", { cred, fetchImpl: fake(true) }), COOKIE);
+    await assert.rejects(dangNhapOps("http://x", { cred, fetchImpl: fake(false) }), /POST \/login trả 200/);
+  });
+  test("DN4-AC-7 --thu-pha chỉ cấy trên DB thử, từ chối DB chung", async () => {
+    const c = (db) => ({ query: async () => ({ rows: [{ d: db }] }) });
+    await assert.rejects(cayTen(c("oneinvest"), { bang: "registry_object_aliases", nut: 1, entries: SEEDS }), /chỉ chạy trên DB thử/);
+    await assert.rejects(cayTen(c("oneinvest_suite_dn4"), { bang: "users", nut: 1, entries: SEEDS }), /bảng bí danh lạ/);
   });
 });

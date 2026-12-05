@@ -3,9 +3,11 @@
 // luật 6) trong chữ hiện lẫn toàn bộ HTML, gồm metadata, thẻ OG, aria và dữ liệu nhúng trong <script>. Sổ tên rút từ
 // db/migrations (scripts/lib/tier-a-source-names.mjs), không viết cứng. Báo bằng mã S0x + trang, KHÔNG in tên.
 // Dùng: node scripts/quet-ten-nguon-html.mjs [--base <url>] [--trang /a,/b]   (BASE_URL cũng được; mặc định :3456)
+//       node scripts/quet-ten-nguon-html.mjs --ops [--nut <id>] [--thu-pha [--bang <bảng bí danh>]]   (DN4 danh-ba-len-cloud: hai trang
+//       Danh bạ Ops, đăng nhập bằng tài khoản ops thử của scripts/dev-ops-account.mjs; DATABASE_URL trỏ đúng DB app đang đọc)
 // Thoát: 0 sạch · 1 còn tên · 2 không đo được (không tới được, mã khác 200, hoặc trang không phải HTML có <h1>).
 import { docSourceNameEntries } from "../pipeline/lib/source-name-entries.mjs";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +32,11 @@ export const TRANG = [
   "/register",
   "/methodology",
 ];
+
+/** DN4 (danh-ba-len-cloud): hai trang Danh bạ của Ops. Danh sách riêng, không gộp vào TRANG: thước 12 trang Invest (cn_song của
+ *  chu-nguon-tren-cong) đo không đăng nhập, gộp vào thì nó quét trang đăng nhập thay cho trang Danh bạ. `:nut` là một nút dự án mẫu. */
+const MAU_NUT = "/ops/registry/:nut";
+export const TRANG_OPS = ["/ops/registry", MAU_NUT];
 
 /** Tiêu đề listing do chủ nhà gõ có thể chứa tên nguồn. Đây là dữ liệu, không phải chữ của cổng: chỉ hai trang này đếm riêng, không đỏ
  *  (hồ sơ chu-nguon-tren-cong, Known limits). Danh sách tiêu đề đọc từ DB máy thu, không đoán từ trang, nên chữ của cổng không lọt theo;
@@ -167,7 +174,7 @@ async function layMauListing(base, listings) {
   return /\/listing\/([A-Za-z0-9_-]+)/.exec(html)?.[1] ?? null;
 }
 
-export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, listings: dsKhai, log = console.log }) {
+export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, listings: dsKhai, log = console.log, cookie = null, nut = null }) {
   const base = goc.replace(/\/$/, "");
   const { entries, listings } = soKhai ? { entries: soKhai, listings: dsKhai ?? [] } : await docDb(log);
   const tieuDeDb = listings.map((l) => l.name);
@@ -181,9 +188,17 @@ export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, lis
         log(`KHONG-DO ${p}: không lấy được mã listing mẫu`);
         continue;
       }
-      const res = await fetch(base + (mau ? `/listing/${mau}` : p), { redirect: "follow" });
+      if (p === MAU_NUT && !nut) {
+        khongDo++;
+        log(`KHONG-DO ${p}: không có nút dự án mẫu`);
+        continue;
+      }
+      const duong = mau ? `/listing/${mau}` : p === MAU_NUT ? `/ops/registry/${nut}` : p;
+      const res = await fetch(base + duong, { redirect: "follow", headers: cookie ? { cookie } : {} });
       const html = await res.text();
-      const loi = loiDoDuoc(res.status, res.headers.get("content-type"), html);
+      // Trang Ops không cookie (hay cookie hết hạn) chuyển về /login: đó là trang đăng nhập, không phải trang cần đo.
+      const veDangNhap = p.startsWith("/ops") && new URL(res.url || base + duong).pathname.startsWith("/login");
+      const loi = veDangNhap ? "chuyển về /login (chưa đăng nhập)" : loiDoDuoc(res.status, res.headers.get("content-type"), html);
       if (loi) {
         khongDo++;
         log(`KHONG-DO ${p}: ${loi}`);
@@ -213,10 +228,75 @@ export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, lis
   return khongDo > 0 ? 2 : conTen > 0 ? 1 : 0;
 }
 
+/** Cookie `oi_session` của tài khoản ops thử (khuôn scripts/dev-ops-login-check.sh): form /login là server action, POST multipart
+ *  kèm trường ẩn $ACTION_ID_<id>. Mật khẩu đọc từ tệp gitignored, không in. */
+export async function dangNhapOps(base, { cred = path.join(ROOT, ".claude", "ops-test-account.json"), fetchImpl = fetch } = {}) {
+  const { email, password } = JSON.parse(readFileSync(cred, "utf8"));
+  const trangDn = await (await fetchImpl(`${base}/login`)).text();
+  const aid = /name="(\$ACTION_ID_[0-9a-f]+)"/.exec(trangDn)?.[1];
+  if (!aid) throw new Error("không thấy trường $ACTION_ID_ trong form /login");
+  const form = new FormData();
+  form.set(aid, "");
+  form.set("email", email);
+  form.set("password", password);
+  form.set("next", "/ops/registry");
+  const res = await fetchImpl(`${base}/login`, { method: "POST", body: form, redirect: "manual" });
+  const c = (res.headers.getSetCookie?.() ?? [res.headers.get("set-cookie") ?? ""]).map((x) => /^(oi_session=[0-9a-f]{64})/.exec(x)?.[1]).find(Boolean);
+  if (res.status !== 303 || !c) throw new Error(`POST /login trả ${res.status}${c ? "" : ", không có cookie oi_session"}`);
+  return c;
+}
+
+/** Nút dự án mẫu cho `/ops/registry/:nut`: dự án có nhiều toà nhất theo `registry_buildings` (view máy thu, bảng cloud cùng tên). */
+export const CAU_NUT_MAU = `SELECT n.id FROM asset_nodes n JOIN registry_buildings rb ON rb.region_node_id = n.id
+  WHERE n.node_type = 'project' GROUP BY n.id ORDER BY count(*) DESC, n.id LIMIT 1`;
+
+/**
+ * Chiều đỏ (--thu-pha): cấy một token tên nguồn của sổ vào tên một toà của nút mẫu, quét lại, rồi trả giá trị cũ (kể cả khi quét
+ * hỏng). Bảng bí danh: `registry_object_aliases` (tên cloud, DN4) hay `registry_aliases` (máy thu). Chỉ trên DB thử `oneinvest_*`
+ * khác `oneinvest` — DB chung thì từ chối. Trả { dong, ma } để in mã S0x, không in token.
+ */
+export async function cayTen(c, { bang, nut, entries }) {
+  const db = (await c.query("SELECT current_database() AS d")).rows[0].d;
+  if (db === "oneinvest" || !db.startsWith("oneinvest_")) throw new Error(`--thu-pha chỉ chạy trên DB thử oneinvest_*, không trên ${db}`);
+  if (!["registry_object_aliases", "registry_aliases"].includes(bang)) throw new Error(`bảng bí danh lạ: ${bang}`);
+  const e = entries.find((x) => x.code && x.realName && x.realName.length >= 4);
+  if (!e) throw new Error("sổ tên nguồn rỗng — không có token để cấy");
+  const { rows } = await c.query(
+    `SELECT a.id, a.value FROM ${bang} a JOIN registry_buildings rb ON rb.building_key = a.object_key
+      WHERE rb.region_node_id = $1 AND a.kind = 'ten' AND a.retired_at IS NULL ORDER BY a.id LIMIT 1`, [nut]);
+  if (!rows[0]) throw new Error(`nút ${nut} không có tên toà nào để cấy`);
+  await c.query(`UPDATE ${bang} SET value = $2 WHERE id = $1`, [rows[0].id, `${rows[0].value} ${e.realName}`]);
+  return { tra: () => c.query(`UPDATE ${bang} SET value = $2 WHERE id = $1`, [rows[0].id, rows[0].value]), ma: e.code };
+}
+
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const lay = (ten) => (args.includes(ten) ? args[args.indexOf(ten) + 1] : undefined);
-  const base = lay("--base") ?? process.env.BASE_URL ?? "http://localhost:3456";
-  const trang = lay("--trang")?.split(",") ?? TRANG;
-  process.exit(await quetTrang({ base, trang }));
+  const base = (lay("--base") ?? process.env.BASE_URL ?? "http://localhost:3456").replace(/\/$/, "");
+  if (!args.includes("--ops")) {
+    const trang = lay("--trang")?.split(",") ?? TRANG;
+    process.exit(await quetTrang({ base, trang }));
+  }
+  const ma = await (async () => {
+    const cookie = await dangNhapOps(base);
+    return voiDb(async (c) => {
+      const nut = lay("--nut") ?? (await c.query(CAU_NUT_MAU)).rows[0]?.id ?? null;
+      const { entries } = await docDb(console.log);
+      if (!args.includes("--thu-pha")) return quetTrang({ base, trang: TRANG_OPS, entries, listings: [], cookie, nut });
+      const cay = await cayTen(c, { bang: lay("--bang") ?? "registry_object_aliases", nut, entries });
+      console.log(`thu-pha: cấy tên nguồn ${cay.ma} vào một tên toà của nút ${nut}`);
+      try {
+        const kq = await quetTrang({ base, trang: TRANG_OPS, entries, listings: [], cookie, nut });
+        // Chiều đỏ đạt khi thước báo còn tên (1); sạch (0) hay không đo được (2) là thước mù — đổi thành lỗi.
+        console.log(kq === 1 ? `ok   thu-pha: thước đỏ (${cay.ma} lộ trên trang)` : `FAIL thu-pha: thước không đỏ (mã ${kq})`);
+        return kq === 1 ? 1 : 3;
+      } finally {
+        await cay.tra();
+      }
+    });
+  })().catch((e) => {
+    console.log(`KHONG-DO: ${e.message}`);
+    return 2;
+  });
+  process.exit(ma);
 }
