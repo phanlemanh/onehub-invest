@@ -4,9 +4,9 @@ Tổng: 6074 bản ghi.
 
 | Ngả | Số |
 |---|---|
-| K2 | 11 |
-| K3 | 62 |
-| T | 274 |
+| K2 | 26 |
+| K3 | 64 |
+| T | 257 |
 | khong-khop | 5719 |
 | khong-tinh | 7 |
 | nhieu-nut | 1 |
@@ -15,37 +15,48 @@ Tổng: 6074 bản ghi.
 
 | Căn cứ | Hạng nút | Nguồn đúc nút | Số |
 |---|---|---|---|
-| K2 | ứng viên | S08 | 11 |
-| K3 | đã xác minh | — | 1 |
-| K3 | ứng viên | S06 | 47 |
-| K3 | ứng viên | S08 | 14 |
-| T | đã xác minh | — | 11 |
-| T | ứng viên | S06 | 198 |
-| T | ứng viên | S08 | 65 |
+| K2 | ứng viên | S08 | 26 |
+| K3 | đã xác minh | — | 3 |
+| K3 | ứng viên | S06 | 49 |
+| K3 | ứng viên | S08 | 12 |
+| T | đã xác minh | — | 9 |
+| T | ứng viên | S06 | 196 |
+| T | ứng viên | S08 | 52 |
 
-## Mẫu căn cứ K2 · ứng viên S08 (11/11)
+## Mẫu căn cứ K2 · ứng viên S08 (20/26)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
 | Celesta Gold | vn-hcmc | vn-hcmc-nha-be | CELESTA GOLD |
+| Central Lakeside | vn-hanoi | vn-hanoi-dai-mo | CENTRAL LAKESIDE |
 | D’. Diamant Bleu | vn-hanoi | vn-hanoi-viet-hung | D’. DIAMANT BLEU |
+| Him Lam Thượng Phúc Legend | vn-hanoi | vn-hanoi-thuong-tin | HIM LAM THƯỢNG PHÚC LEGEND |
+| Iconia Lakeside | vn-hanoi | vn-hanoi-dai-mo | ICONIA LAKESIDE |
 | Imperia Sensa Park | vn-hcmc | vn-hcmc-phuoc-long | IMPERIA SENSA PARK |
+| Imperia Sky Park | vn-hanoi | vn-hanoi-an-khanh | IMPERIA SKY PARK |
+| Legacy Alpha Valley | vn-hanoi | vn-hanoi-hoa-lac | LEGACY ALPHA VALLEY |
+| Legacy Hinoiri | vn-hanoi | vn-hanoi-hoa-lac | LEGACY HINOIRI |
 | Maison Privée | vn-hanoi | vn-hanoi-phu-thuong | MAISON PRIVÉE |
 | Malibu Walk | vn-hanoi | vn-hanoi-gia-lam | MALIBU WALK |
 | Metro Grand Street | vn-hanoi | vn-hanoi-phu-dien | METRO GRAND STREET |
+| Metropoli5 | vn-hanoi | vn-hanoi-an-khanh | METROPOLI5 |
+| Noble Palace Long Biên | vn-hanoi | vn-hanoi-viet-hung | NOBLE PALACE LONG BIÊN |
+| Starlake The Prime | vn-hanoi | vn-hanoi-xuan-dinh | STARLAKE THE PRIME |
+| Sunshine River Park | vn-hanoi | vn-hanoi-phu-thuong | SUNSHINE RIVER PARK |
 | Tara Maison | vn-hanoi | vn-hanoi-tu-liem | TARA MAISON |
+| The Flame Vine | vn-hanoi | vn-hanoi-hoai-duc | THE FLAME VINE |
+| The Heritage Láng Hạ | vn-hanoi | vn-hanoi-o-cho-dua | THE HERITAGE LÁNG HẠ |
 | The Legatus | vn-hanoi | vn-hanoi-ngoc-ha | THE LEGATUS |
-| The Magnolia Private Residences | vn-hanoi | vn-hanoi-bo-de | THE MAGNOLIA PRIVATE RESIDENCES |
-| The President Park | vn-hanoi | vn-hanoi-dai-mo | THE PRESIDENT PARK |
-| Viha Flora | vn-hanoi | vn-hanoi-yen-so | VIHA FLORA |
 
-## Mẫu căn cứ K3 · đã xác minh (1/1)
+## Mẫu căn cứ K3 · đã xác minh (3/3)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
+| Masteri West Heights | vn-hanoi | vn-hanoi-tay-mo | Masteri West Heights |
+| The Global City | vn-hcmc | vn-hcmc-binh-trung | The Global City |
 | Vinhomes Smart City | vn-hanoi | vn-hanoi-tay-mo | Vinhomes Smart City |
 
-## Mẫu căn cứ K3 · ứng viên S06 (20/47)
+## Mẫu căn cứ K3 · ứng viên S06 (20/49)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
@@ -62,50 +73,46 @@ Tổng: 6074 bản ghi.
 | Chung cư 109 Nguyễn Biểu | vn-hcmc | vn-hcmc-cho-quan | Chung Cư 109 Nguyễn Biểu |
 | Citi Home | vn-hcmc | vn-hcmc-cat-lai | Citi Home |
 | Citi Soho | vn-hcmc | vn-hcmc-cat-lai | Citi Soho |
+| Conic Boulevard | vn-hcmc | vn-hcmc-tan-nhut | Conic Boulevard |
 | D-Vela | vn-hcmc | vn-hcmc-phu-thuan | D-Vela |
 | Diamond Boulevard | vn-hcmc | vn-hcmc-thuan-giao | Diamond Boulevard |
 | Dream Home Palace | vn-hcmc | vn-hcmc-binh-dong | Dream Home Palace |
 | Green River quận 8 | vn-hcmc | vn-hcmc-binh-dong | Green River - Quận 8 |
 | Happy City - Khu đô thị Hạnh Phúc | vn-hcmc | vn-hcmc-binh-hung | Happy City - Khu đô thị Hạnh Phúc |
 | Hoàng Anh Thanh Bình | vn-hcmc | vn-hcmc-tan-hung | Hoàng Anh Thanh Bình |
-| Hoàng Kim Thế Gia (The Golden Dynasty) | vn-hcmc | vn-hcmc-binh-tri-dong | Hoàng Kim Thế Gia (The Golden Dynasty) |
 
-## Mẫu căn cứ K3 · ứng viên S08 (14/14)
+## Mẫu căn cứ K3 · ứng viên S08 (12/12)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
 | An Bình Homeland | vn-hanoi | vn-hanoi-duong-noi | AN BÌNH HOMELAND |
 | Astor 1 | vn-hanoi | vn-hanoi-phu-thuong | ASTOR 1 |
-| Central Lakeside | vn-hanoi | vn-hanoi-dai-mo | CENTRAL LAKESIDE |
 | Eurowindow Twin Parks | vn-hanoi | vn-hanoi-gia-lam | EUROWINDOW TWIN PARKS |
 | Gladia Heights | vn-hcmc | vn-hcmc-binh-trung | GLADIA HEIGHTS |
-| Imperia Sky Park | vn-hanoi | vn-hanoi-an-khanh | IMPERIA SKY PARK |
 | Long Biên Golf Villas | vn-hanoi | vn-hanoi-long-bien | LONG BIÊN GOLF VILLAS |
-| Metropoli5 | vn-hanoi | vn-hanoi-an-khanh | METROPOLI5 |
+| NamMon Square | vn-hanoi | vn-hanoi-hong-van | NAMMON SQUARE |
 | Noble Crystal Tây Hồ | vn-hanoi | vn-hanoi-phu-thuong | NOBLE CRYSTAL TÂY HỒ |
+| Noble Palace Tây Hồ | vn-hanoi | vn-hanoi-phu-thuong | NOBLE PALACE TÂY HỒ |
 | S-Light Tower | vn-da-nang | vn-da-nang-hoa-xuan | S-LIGHT TOWER |
-| The Queen | vn-hanoi | vn-hanoi-phuong-liet | THE QUEEN |
 | The Windsor Collection | vn-hanoi | vn-hanoi-phu-thuong | THE WINDSOR COLLECTION |
 | Vinhomes The Gallery | vn-hanoi | vn-hanoi-giang-vo | VINHOMES THE GALLERY |
 | Vista Nam An Khánh | vn-hanoi | vn-hanoi-an-khanh | VISTA NAM AN KHÁNH |
 
-## Mẫu căn cứ T · đã xác minh (11/11)
+## Mẫu căn cứ T · đã xác minh (9/9)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
 | Celadon City | vn-hcmc | — | Celadon City |
 | Estella Heights | vn-hcmc | vn-hcmc-an-phu | Estella Heights |
 | Masteri Thảo Điền | vn-hcmc | — | Masteri Thảo Điền |
-| Masteri West Heights | vn-hanoi | — | Masteri West Heights |
 | Ocean Park | vn-hanoi | — | Vinhomes Ocean Park 1 |
-| The Global City | vn-hcmc | vn-hcmc-an-phu | The Global City |
 | Vinhomes Central Park | vn-hcmc | — | Vinhomes Central Park |
 | Vinhomes Grand Park | vn-hcmc | — | Vinhomes Grand Park |
 | Vinhomes Ocean Park 2 | vn-hung-yen | vn-hung-yen-long-hung | Vinhomes Ocean Park 2 |
 | Vinhomes Ocean Park 3 | vn-hung-yen | vn-hung-yen-nghia-tru | Vinhomes Ocean Park 3 |
 | Vinhomes Riverside | vn-hanoi | vn-hanoi-viet-hung | Vinhomes Riverside |
 
-## Mẫu căn cứ T · ứng viên S06 (20/198)
+## Mẫu căn cứ T · ứng viên S06 (20/196)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
@@ -130,16 +137,16 @@ Tổng: 6074 bản ghi.
 | Carillon 3 | vn-hcmc | — | Carillon 3 |
 | Carillon 5 | vn-hcmc | — | Carillon 5 |
 
-## Mẫu căn cứ T · ứng viên S08 (20/65)
+## Mẫu căn cứ T · ứng viên S08 (20/52)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
 | Blanca City | vn-hcmc | — | BLANCA CITY |
 | Cara365 | vn-khanh-hoa | — | CARA365 |
-| Celestine Westlake | vn-hanoi | — | CELESTINE WESTLAKE |
+| Celestine Westlake | vn-hanoi | vn-hanoi-tay-ho | CELESTINE WESTLAKE |
 | Charmora City | vn-khanh-hoa | — | CHARMORA CITY |
 | Crystal Holidays Harbour Vân Đồn | vn-quang-ninh | vn-quang-ninh-ha-long | CRYSTAL HOLIDAYS HARBOUR VÂN ĐỒN |
-| Động Lực Tower | vn-hanoi | — | ĐỘNG LỰC TOWER |
+| Động Lực Tower | vn-hanoi | vn-hanoi-khuong-dinh | ĐỘNG LỰC TOWER |
 | Eco Central Park | vn-nghe-an | — | ECO CENTRAL PARK |
 | Emerald Symphony | vn-hai-phong | — | EMERALD SYMPHONY |
 | Eurowindow Light City | vn-thanh-hoa | — | EUROWINDOW LIGHT CITY |
@@ -147,17 +154,17 @@ Tổng: 6074 bản ghi.
 | Flamingo Hải Tiến | vn-thanh-hoa | — | FLAMINGO  HẢI TIẾN |
 | GIA by KITA | vn-hanoi | vn-hanoi-phu-thuong | GIA BY KITA |
 | Heragon City | vn-thanh-hoa | vn-thanh-hoa-ham-rong | HERAGON CITY |
-| Him Lam Thượng Phúc Legend | vn-hanoi | — | HIM LAM THƯỢNG PHÚC LEGEND |
 | Hoàng Huy Commerce | vn-hai-phong | — | HOÀNG HUY COMMERCE |
-| Iconia Lakeside | vn-hanoi | — | ICONIA LAKESIDE |
-| Imperia Signature Cổ Loa | vn-hanoi | — | IMPERIA SIGNATURE (CỔ LOA) |
+| Imperia Signature Cổ Loa | vn-hanoi | vn-hanoi-dong-anh | IMPERIA SIGNATURE (CỔ LOA) |
 | Ion City | vn-bac-ninh | vn-bac-ninh-tien-phong | ION CITY |
 | Izumi City | vn-dong-nai | vn-dong-nai-long-hung | IZUMI CITY |
 | Legacy 89 | vn-hung-yen | — | LEGACY 89 |
+| LUMIÈRE Ocean Crest | vn-hung-yen | vn-hung-yen-long-hung | LUMIÈRE OCEAN CREST |
+| Masteri Era Landmark | vn-hung-yen | vn-hung-yen-nghia-tru | MASTERI ERA LANDMARK |
 
 ## Nối sẵn mà bóng ra khác (0)
 
 | Tên nguồn | Nút nối sẵn | Bóng ra | Ghi chú |
 |---|---|---|---|
 
-băm: 33ae0c173abc3b501f271ccc325955f24af73149cb4cc4a3d612ba13530c0e36
+băm: 8bad3fe884c157d7b166db3bf275922299de7d44c6997ff5a6742d28bc02b002
