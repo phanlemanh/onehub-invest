@@ -10,10 +10,11 @@ SELECT, INSERT, DELETE, cho lượt sync ghi dữ liệu — áp sau gộp theo 
 
 ## Lệnh áp
 
-1a. Máy thu — migration 158 (một view, không đổi dữ liệu):
+1a. Máy thu — migration 158 (một view, không đổi dữ liệu) rồi 168 (chỉ mục silver_labels theo bài để view đọc nhanh; lùi bằng lui/lui-168.sql):
 
 ```bash
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/158_offer_area_band.sql
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/168_offer_area_band_nhanh.sql
 ```
 
 1b. Đo số trên màn TRƯỚC (cloud, chỉ đọc — số X của «Đường đo»), rồi tạo bảng cloud qua Management API (khoá ở
@@ -78,7 +79,7 @@ Số thật trên bản chép DB máy thu của riêng lượt (E3, `gc3_app` tr
   2. Cloud `DELETE FROM offer_area_band;` — tin dải rời cổng ngay ở lượt đọc kế, không lỗi (điều kiện vẫn chạy, chỉ không còn dòng).
   3. `DROP TABLE IF EXISTS offer_area_band;` (không bảng nào tham chiếu) chỉ sau khi bản revert mã đã triển khai, hoặc khi chấp nhận
      tới 5 phút lỗi. Sau `DROP`, app về đúng chuỗi `VISIBLE` cũ.
-- Máy thu: `docker exec -i … psql … < _acceptance/dien-tich-suy-ra-len-cong/lui/lui-158.sql` (bỏ view).
+- Máy thu: `docker exec -i … psql … < _acceptance/dien-tich-suy-ra-len-cong/lui/lui-168.sql` (bỏ chỉ mục) rồi `lui-158.sql` (bỏ view).
 - Lùi mã: revert PR — `FILL` mất `offer_area_band`, app về điều kiện cũ; bảng cloud còn thì xoá theo dòng trên.
 
 ## Lệnh kiểm sau
