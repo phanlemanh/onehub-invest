@@ -1,0 +1,118 @@
+schema_version: 1
+feature_slug: danh-sach-moi-gioi
+# Ca «DSM-AC-n» ở app/tests/danh-sach-moi-gioi.test.tsx (node --test + tsx; lược đồ tạm có 055, 079 và hai bảng NG1 dựng bằng chính
+# migration của NG1, page thật dựng bằng renderToStaticMarkup với getSessionUser giả). Dòng NG1 trong E1, E2, E4, E5, E7 dựng
+# bằng bước tổng hợp thật của NG1 (buocTongHopNguoi) chạy trên tin cấy — không INSERT tay vào bảng NG1, trừ đúng một ca: hai
+# người cùng điểm của E5 (điểm trùng không chủ động sinh được từ tin), khai trong ca. Số kỳ vọng tính từ điểm NG1 đọc lại, không
+# ghim hằng điểm. Mỗi phép đo mới có cặp hai chiều trên cùng fixture: vật lành
+# xanh, bản đột biến của chính mã hồ sơ đỏ với thông điệp ghim «DSM-AC-n …».
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-1: cấy 2 môi giới số xác minh (1 có tin mới 30 ngày), 3 môi giới số suy ra (2 có tin mới), 1 người 4 tin đang bán + 1 tin trạng thái chưa rõ có số suy ra (có tin mới), 1 môi giới chưa có số (có tin mới), 2 người 4 tin sống có số, 1 người 0 tin, 1 người 6 tin có số nạp sau lượt tổng hợp (chưa có dòng NG1); dòng NG1 dựng bằng buocTongHopNguoi → năm ô đúng số ghim: môi giới 7 · môi giới đang hoạt động 5 · Sẵn sàng gọi · số xác minh 2 · · số suy ra 4 · môi giới chưa có số 1, và bằng câu đếm độc lập trong test; lọc một phường → năm ô đếm lại trên tập lọc, số ghim trong ca; bật lọc liên hệ không đổi năm ô; chiều đỏ 1: đột biến hạ ngưỡng môi giới về 4 → «DSM-AC-1 người dưới 5 tin vào Sẵn sàng gọi»; chiều đỏ 2: đột biến đọc tin sống chỉ bằng n_offers_active → «DSM-AC-1 tin chưa rõ bị bỏ»; chiều đỏ 3: đột biến đếm ô chưa có số trên mọi người → «DSM-AC-1 ô chưa có số sai tập»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-2: cùng fixture E1 qua page thật — ?contact=verified, inferred, none mỗi lọc đúng tập mã người; ?brokers=1 chỉ người từ 5 tin sống; mặc định không có mã người 0 tin; ?empty=show có; ?contact=xyz, ?brokers=abc bỏ lọc (tập như không tham số); chiều đỏ: đột biến bỏ điều kiện ẩn người 0 tin → «DSM-AC-2 người 0 tin hiện mặc định»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-3: người A khu chính phường X, có 1 tin sống ở phường Y; người B chỉ có tin nghỉ ở Y; người C tin sống không phường; người D có tin sống chỉ mang mã thị trường của Z, không phường; Y và Z thuộc hai thị trường → ?area=Y có A, không có B; ?area=<thị trường của Y> có A; ?area=unknown có C và D, không có A; ?area=<thị trường của Z> không có D (tin không phường không vào lọc thị trường); mục lọc ghi số người bằng câu đếm độc lập; chiều đỏ 1: đột biến lọc theo main_area_id → «DSM-AC-3 người rao ở phường lọc bị sót»; chiều đỏ 2: đột biến bỏ retired_at IS NULL → «DSM-AC-3 tin nghỉ lọt vào lọc khu»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-4: người có tin sống ở dự án P và Q, người chỉ có tin nghỉ ở P, người có tin mới 10 ngày và người tin mới nhất 40 ngày (mốc as_of cố định) → ?project=P đúng tập, không người chỉ tin nghỉ; ?activity=active đúng người n_offers_new_30d ≥ 1 theo dòng NG1; chiều đỏ: đột biến đọc active_weeks_13 > 0 thay n_offers_new_30d → «DSM-AC-4 lọc hoạt động lệch NG1»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-5: ba người với tin cấy khác nhau về số tin mới 30 ngày, tuần hoạt động và mức liên hệ; điểm do buocTongHopNguoi sinh, thứ tự kỳ vọng tính trong test từ chính điểm NG1 đọc lại và tỉ lệ tin sống đếm độc lập; người điểm cao nhất chỉ 1/10 tin sống ở phường X, hai người kia rao trọn ở X → không lọc: thứ tự theo điểm; ?area=X: thứ tự theo điểm × tỉ lệ, khác thứ tự không lọc (ca tự kiểm điều này); ?area=<thị trường của X>, ?project=P, ?area=X&project=P (một tỉ lệ trên tin thoả cả hai) mỗi ca đúng thứ tự kỳ vọng; ?area=unknown theo điểm; hai người cùng điểm (dòng NG1 ghi tay — ca duy nhất ghi tay, khai trong ca) xếp theo partyKey; người chưa có dòng NG1 đứng cuối; ô điểm có lời giải thích chứa hai thành phần hoat_dong, lien_he của potential_evidence; chiều đỏ 1: đột biến bỏ thừa số tỉ lệ → «DSM-AC-5 thứ tự lọc khu bỏ trọng số»; chiều đỏ 2: đột biến nhân hai tỉ lệ khi lọc khu cùng dự án → «DSM-AC-5 tổ hợp lọc nhân trọng số hai lần»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-6: 101 người khớp → trang 1 có 100 hàng, trang 2 có 1; hàng đủ chín cột, người thiếu khu chính và dự án chính ghi «chưa biết»; nhãn «số xác minh» và «số suy ra» đúng người; dựng sheet (jsdom) cho người thứ 2 → PersonBody nhận đúng partyKey, «Mở hồ sơ» có href /ops/people/<partyKey>, phím j sang người 3, k về người 1; chiều đỏ: đột biến sheet lấy partyKey của hàng đầu → «DSM-AC-6 sheet mở sai người»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-7: ma trận 5 vai qua page thật trên lược đồ CÓ bảng NG1 — khách, user «Cần đăng nhập ops.»; viewer không có lọc liên hệ, không cột điểm, HTML không chứa «số xác minh», «số suy ra», «chưa có số» ở cấp hàng, thứ tự theo tin sống (khác thứ tự điểm trên fixture), không giá trị bí danh nào trong HTML, viewer gửi ?q=<số cấy> thì tập như không gửi và có dòng báo, ?source=S06 đúng tập, ?area=<phường có đúng 1 môi giới> thì năm ô vẫn bằng năm ô không lọc (đếm toàn danh bạ); người chưa có dòng NG1 có hàng, ô NG1 «chưa biết»; ops, admin có lọc liên hệ và cột điểm; VERCEL=1 và lược đồ thiếu parties → «Chỉ ở máy thu», 0 truy vấn tới parties, party_roles, registry_aliases, party_activity_*; lược đồ không có bảng NG1 → Alert «Chưa có số tổng hợp», bảng như trước vòng (cùng thứ tự với danhSachNguoi); ?source=S05 không ai khớp → lời theo Hỏi-4; chiều đỏ 1: đột biến bật cột điểm cho viewer → «DSM-AC-7 viewer thấy điểm tiềm năng»; chiều đỏ 2: đột biến bật nhãn mức liên hệ cho viewer → «DSM-AC-7 viewer thấy ai có số»; chiều đỏ 3: đột biến giữ ?q= cho viewer trên đường NG1 → «DSM-AC-7 viewer dò được bằng chữ tìm»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.ds_moi_gioi
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx, app/tests/danh-sach-moi-gioi.test.tsx]
+    expected: "exit 0; ca DSM-AC-8: câu hàng số ném lỗi → HTML có «Thử lại» ở vùng hàng số và bảng vẫn có hàng; hai ranh Suspense có Skeleton riêng; dựng sheet (jsdom) với PersonBody giả ném lỗi → «Thử lại» trong sheet, bảng còn đủ hàng; lọc không khớp → «Không có người khớp bộ lọc» + href «Xoá lọc» /ops/people; danh bạ rỗng → lệnh dựng; chiều đỏ: đột biến gộp hàng số và bảng vào một RegionError → «DSM-AC-8 lỗi hàng số làm mất bảng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.dsm_that
+    paths: [app/src/components/ops/people/people-*.tsx, app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi-that.ts]
+    expected: "exit 0; trên bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc; DB chung hay không có bảng NG1 → thoát 2 có tên; lượt tổng hợp NG1 phải chạy sau lượt nạp cuối của bản chép, không thì thoát 2 «NG1 cũ hơn tin»): (a) dựng danh sách không lọc qua bên đọc của trang → ô «Sẵn sàng gọi · số xác minh» và «· số suy ra» bằng câu đếm độc lập trên parties, party_roles, registry_aliases, sale_offer_records (không đọc party_activity_*; câu viết tay trong tệp probe từ định nghĩa ở design, không import hay chép đoạn phân mức liên hệ, ngưỡng môi giới từ NG1 hay people-loc.ts — người chấm soát câu ấy), lệch 0; (b) in ô mức xác minh cạnh mốc gốc ghi ở Coverage của hợp đồng; (c) trang 1 mặc định 0 người có tin sống + tin nghỉ = 0 theo đếm độc lập; (d) lọc phường có nhiều môi giới nhất: TOÀN tập lọc (mọi trang) có ≥ 1 tin sống ở phường ấy theo đếm độc lập, và số người của tập bằng đếm độc lập, lệch 0; (e) dựng PersonBody cho người đầu danh sách «Sẵn sàng gọi · số xác minh» không lỗi; in các dòng đếm (không tên, không số điện thoại); chiều đỏ 1: --doi-chung chạy bản đột biến của bên đọc ô đếm cả người 4 tin → thoát 1 «DSM-AC-9 ô Sẵn sàng gọi lệch đếm độc lập»; chiều đỏ 2: --doi-chung-khu chạy bản đột biến lọc theo main_area_id → thoát 1 «DSM-AC-9 lọc phường sót người»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx]
+    steps:
+      - "Bản chạy: dev server của worktree danh-sach-moi-gioi (cấu hình trong .claude/launch.json trỏ worktree) với DATABASE_URL trỏ ĐÚNG DB thử oneinvest_* mà E9 đã đọc (ghi tên DB và mốc chép vào observed; không chạy trên DB máy thu sống); đăng nhập tài khoản thử admin của scripts/dev-ops-account.mjs qua loginState của scripts/ui-capture-login.mjs; không lên thì FAIL «bản chạy không lên»"
+      - "1280 px sáng: /ops/people không lọc → evidence/E10-step1.png; ghi năm số của hàng số; ngay sau khi chụp chạy câu đếm độc lập của E9 (tests/danh-sach-moi-gioi-that.ts --chi-dem) trên cùng DB, ghi số"
+      - "1280 px sáng: lọc phường có nhiều môi giới nhất + «Sẵn sàng gọi · số xác minh» → evidence/E10-step2.png; bấm tên người đầu → sheet → evidence/E10-step3.png"
+      - "1280 px sáng: cùng phường + «Sẵn sàng gọi · số suy ra» → evidence/E10-step4.png"
+      - "1280 px tối: cùng trang step2 → evidence/E10-step5.png"
+      - "390 px sáng: /ops/people → evidence/E10-step6.png; ghi document.documentElement.scrollWidth và clientWidth"
+      - "Đăng nhập tài khoản thử viewer: /ops/people → evidence/E10-step7.png"
+      - "Soát mọi ảnh trước khi ghi vào evidence/: không có email đăng nhập (che thanh bên), ngày sinh, giới tính, mã tài khoản Zalo; thấy thì che rồi chụp lại, không che được thì FAIL «ảnh lộ dữ liệu không rời máy»"
+    expected: "Hàng số có hai ô «Sẵn sàng gọi» tách mức số xác minh và số suy ra, năm số trên màn bằng số đếm độc lập chạy trên cùng DB ngay lúc chụp, lệch 0; lọc phường cho danh sách xếp theo điểm, mỗi hàng có nhãn số đúng mức đang lọc; sheet hiện hồ sơ đúng người và «Mở hồ sơ»; tối đọc được; scrollWidth = clientWidth ở 390 px; ở step7 không có lọc liên hệ, cột điểm và nhãn mức liên hệ, tên và số «Ẩn với vai Người xem», hàng số vẫn hiện; không ảnh nào có email đăng nhập, ngày sinh, giới tính, mã Zalo."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.dsm_gate
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx]
+    expected: "exit 0; design-gate (a11y/slop) xanh trên trang /ops/people và từng tệp giao diện people-*"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/app/ops/people/page.tsx, app/src/components/ops/people/people-*.tsx]
+    expected: "exit 0; sàn thiết kế bậc M1 không báo hex thô mới trên tệp giao diện vòng chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.dsm_that
+    paths: [app/src/lib/ops/people-loc.ts, app/tests/danh-sach-moi-gioi-that.ts]
+    expected: "exit 0; cùng lệnh E9: chạy ba lần mỗi câu thật của people-loc.ts trên bản chép, in trung vị mili giây: (1) lọc phường nhiều tin sống nhất, (2) lọc thị trường nhiều tin sống nhất, (3) lọc phường cùng dự án nhiều tin nhất của phường ấy, (4) hàng số không lọc và theo phường ở (1), (5) câu đếm số người cho mọi mục của bộ lọc khu và dự án, (6) câu xếp điểm × tỉ lệ ở (1) và (2); ngưỡng trung vị ≤ 1.000 ms mỗi câu (đo S1 05/12: câu lọc phường 29–108 ms trên phường 8.026 tin sống); vượt → thoát 1 «DSM-AC-3 câu lọc chậm — báo GS»; đối chứng: --tran-ms 1 phải thoát 1 với cùng thông điệp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.danh_ba_ops
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops/people.ts, app/tests/danh-ba-nguoi-tren-ops.test.tsx]
+    expected: "exit 0; bộ ca cũ của danh-ba-nguoi-tren-ops (DBN, CTV, SHS) xanh nguyên văn trên trang mới — lược đồ tạm không có bảng NG1 nên trang đi đường «chưa có số tổng hợp», hành vi trước vòng"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
