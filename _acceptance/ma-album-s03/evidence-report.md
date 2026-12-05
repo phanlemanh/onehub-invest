@@ -262,3 +262,9 @@ Lượt E12d đầu của lần chạy lại kết thúc ở tải 23 và đỏ 
   (nhận sáu dòng `ghi-lai-tu-ban-ghi-goc`), nhưng đỏ L1 nguyên văn: «L1 CONSISTENCY x PASS report contains a failed eval (exit_code != 0)
   — the verdict must be REJECT: eval E12d (mã 1, khai 0)». Verdict giữ PASS theo phán GS («không đổi verdict»); chờ GS phán cách ghi
   E12d đỏ nền.
+- r3, phán GS 05/12 về E12d: thử đường cạnh gãy (verdict BLOCKED, cạnh gãy «dữ liệu DQ ngoài 7 ngày», chứng bằng lượt đối chứng main
+  41681ed06) trên cây tạm: `recheck-evidence.cjs` mã 0, nhưng `lib/nhan-canh-gay.cjs --check` trả nguyên văn «KHONG khoa» (mã 2) —
+  thẻ Cổng 2 không mở ô ký Mù-1. Lý do: làn tay không sinh dòng `round-tally` của bộ chấm cho lượt chạy lại (dòng duy nhất là của
+  lượt cũ), và E12d mang mã thoát thật 1, bộ phân loại xếp «sai hợp đồng» chứ không phải «không đọc được ở đây». Không viết tay dòng
+  bộ chấm. Theo phán GS lùi về (b): giữ verdict PASS, recheck đỏ L1 như dòng trên; Mạnh quyết E12d ở Cổng Bằng chứng (dòng sổ
+  d-20261205T142933Z-51).
