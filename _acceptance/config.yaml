@@ -80,6 +80,9 @@ executors:
     s06td_pham_vi: "bash _acceptance/s06-thu-duoi-do/probes/pham-vi.sh"   # s06-thu-duoi-do E8 — nhánh chỉ đổi ba tệp của làn thu
     s06td_dot_bien: "node _acceptance/s06-thu-duoi-do/probes/dot-bien.mjs"   # s06-thu-duoi-do E1b–E3b — chiều đỏ chạy trong lượt chấm: bản chép tạm, phá cổng vòng đời / dừng gặp tin đã có / nhận diện 403-429
     s06tl_test: "node --test scripts/thu-duoi-s06.test.mjs scripts/install-cron-chi.test.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1–E4, E6–E8 — 22 ca, shim node, không DB, không mạng
+    s06dtc_lap: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --lap 30"   # s06-duoi-test-chap-chon E1 — hồi quy tổng ca: tệp test thu đuôi S06 chạy 30 lần không DATABASE_URL trên bản chép tạm; tự kiểm bản cũ ép 0,5 bị đếm đỏ
+    s06dtc_ca: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ca"   # s06-duoi-test-chap-chon E2 — ba ca có tên ✔ ở HEAD; cấy hàm lọc theo giá trị vào bản chép thì đúng ca tái tạo ✖
+    s06dtc_ep_cu: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ep-cu"   # s06-duoi-test-chap-chon E3 — ép Math.random 0,5: bản cũ 4cf355a0d đỏ đúng hai ca cùng cơ chế lỗi CI, HEAD xanh
     s06tl_dot_bien: "node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/dot-bien.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1b, E2b — chiều đỏ: bản chép tạm, phá kiểm pid sống / bước nhường
     s06tl_chon_nap: "bash db/db-thu.sh oneinvest_suite_s06tl --chay-trong node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1c, E3c, E4c, E5, E6c — wrapper + import-chotot thật trên cụm dùng một lần, DB trống từ migration
     s06tl_pham_vi: "bash _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh"   # s06-thu-duoi-lich-va-chon-snapshot E9 — không cài lịch, sáu tệp, test cách ly
