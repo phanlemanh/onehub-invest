@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# gan-nhan.sh — E7 (AC-6): màn gắn nhãn đọc lớp lần đăng. Trên DB thử chép theo GT2_NGUON:
+#   lát mới → label-ghep → mọi ghép mang luat lan-dang@1 + cach, cụm bằng lớp;
+#   chạy lại không --lam-lai → ghi 0, cột ghep không đổi; lát cũ (khuôn trước GT2) không --lam-lai → cột không đổi;
+#   đối chứng: --lam-lai → ghi > 0. Chiều đỏ: bản tạm ép giu = false → lát cũ bị ghi lại, ghim item_id.
+# Chạm DB: chỉ chạy trên M5 (soát) hoặc khi giữ s4.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+P=_acceptance/lop-bai-dang-chung/probes
+. $P/dung-thu.sh; . $P/ban-tam.sh
+DB=oneinvest_gt2_gn
+W=$(mktemp -d "${TMPDIR:-/tmp}/gt2-gn.XXXXXX"); DOT=$(ban_tam HEAD) || exit 1
+trap 'rm -rf "$W" "$DOT"; xoa_thu $DB' EXIT
+dung_thu $DB || exit 1
+export DATABASE_URL; DATABASE_URL=$(url_thu $DB)
+G="node $P/gan-nhan.mjs"
+ghi_cua() { sed -n 's/.* · ghi \([0-9]*\).*/\1/p' <<<"$1" | head -1; }
+$G dung || exit 1
+o=$(node pipeline/label-ghep.mjs --lat gt2-moi) || { echo "ĐỎ: label-ghep lát mới lỗi"; exit 1; }; echo "  lần 1: ghi $(ghi_cua "$o")"
+$G kiem-lop gt2-moi || { echo "ĐỎ: lát mới lệch lớp hay thiếu luat/cach"; exit 1; }
+$G bam gt2-moi "$W/moi.json"; $G bam gt2-cu "$W/cu.json"
+o=$(node pipeline/label-ghep.mjs --lat gt2-moi) || exit 1; n=$(ghi_cua "$o"); echo "  lần 2 không --lam-lai: ghi $n"
+[ "$n" = 0 ] || { echo "ĐỎ: lát đã ghép bị ghi lại $n dòng"; exit 1; }
+$G so gt2-moi "$W/moi.json" || { echo "ĐỎ"; exit 1; }
+node pipeline/label-ghep.mjs --lat gt2-cu >/dev/null || exit 1
+$G so gt2-cu "$W/cu.json" || { echo "ĐỎ: lát cũ bị ghi lại khi không --lam-lai"; exit 1; }
+o=$(node pipeline/label-ghep.mjs --lat gt2-moi --lam-lai) || exit 1; n=$(ghi_cua "$o"); echo "  đối chứng --lam-lai: ghi $n"
+[ "${n:-0}" -gt 0 ] || { echo "ĐỎ: --lam-lai không ghi gì — phép đo không phân biệt"; exit 1; }
+echo "== chiều đỏ: ép giu = false"
+sed -i '' 's/const giu = daCo \&\& !lamLai;/const giu = false;/' "$DOT/pipeline/label-ghep.mjs"
+grep -q 'const giu = false;' "$DOT/pipeline/label-ghep.mjs" || { echo "ĐỎ: không cấy được đột biến"; exit 1; }
+node "$DOT/pipeline/label-ghep.mjs" --lat gt2-cu >/dev/null || exit 1
+$G so gt2-cu "$W/cu.json" && { echo "ĐỎ: bản đột biến ghi lại lát cũ mà phép so không thấy"; exit 1; }
+echo "E7 xanh · chiều đỏ đúng"

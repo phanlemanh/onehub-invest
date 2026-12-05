@@ -10,6 +10,7 @@ import pg from "pg";
 
 import { khoaTrung } from "./lib/eval-labels.mjs";
 import { ghepChoMau } from "./lib/ghep-mau.mjs";
+import { docAlbum, kemAlbum } from "./lib/lan-dang.mjs";
 import { laChiAnh } from "./lib/gop-anh.mjs";
 import { loadStgPosts } from "./lib/test-posts.mjs";
 
@@ -99,8 +100,10 @@ export async function ghepLat(client, { lat, thu = false, lamLai = false }) {
   if (!cot.length) return { lat, dong: 0, co_ghep: 0, nhan_ghep: 0, trung: 0, an_moi: 0, an_tay_giu: 0, an_them: [], ghi: 0, thieu_cot: true };
   const { rows: items } = await client.query(`SELECT item_id, ref_id, ghep FROM eval_label_items WHERE lat = $1 ORDER BY item_id`, [lat]);
   const daCo = items.some((i) => i.ghep != null);
-  const { posts } = await loadStgPosts(client, "zalo");
-  const cum = ghepChoMau(items, posts);
+  const { posts: bai } = await loadStgPosts(client, "zalo");
+  const posts = kemAlbum(bai, await docAlbum(client));
+  // GT2: cụm theo lớp lần đăng; luc là giờ ghép để lệnh đo tính lại lớp đúng trên bài đã có lúc ghép.
+  const cum = ghepChoMau(items, posts, { luc: new Date().toISOString() });
   // lay-mau-khu-trung-theo-tin: dấu trùng theo tin và chữ đã gạt URL, giữ mọi dấu ẩn tay.
   const { rows: nhanRows } = await client.query(
     `SELECT item_id, count(*)::int AS so FROM eval_labels WHERE item_id = ANY ($1) GROUP BY item_id`, [items.map((i) => i.item_id)]);
