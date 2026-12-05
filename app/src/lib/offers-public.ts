@@ -90,11 +90,11 @@ const pageColumns = (co: boolean) =>
 const rankFields = (r: any) => {
   const projectName = (r.project_name as string | null) ?? null;
   const projectSlug = projectName && r.project_slug && r.project_market_id ? (r.project_slug as string) : null;
+  // Khoá liên kết chỉ có khi dự án có trang: dòng không có trang giữ đúng bộ khoá cũ (VT0-AC-6).
   return {
     deal: dealOf(r),
     projectName,
-    projectSlug,
-    projectHref: projectSlug ? `${marketPathOf(r.project_market_id)}/projects/${projectSlug}` : null,
+    ...(projectSlug ? { projectSlug, projectHref: `${marketPathOf(r.project_market_id)}/projects/${projectSlug}` } : {}),
   };
 };
 
