@@ -493,6 +493,13 @@ executors:
     gt8_nhan: "node --test pipeline/scripts/nhan-bai-s03.test.mjs"   # ro-quang-cao-ngoai-so-tin E1, E3
     gt8_nhanh: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_nhanh --chay-trong node --test scripts/nhanh-ro-quang-cao.itest.mjs"   # ro-quang-cao-ngoai-so-tin E6
     gt8_app: "cd app && node --import tsx --test tests/data-flow-ro-quang-cao.test.tsx"   # ro-quang-cao-ngoai-so-tin E7
+    # s06-thu-so-goc-co-dinh — chỉ thêm
+    s06gc_duong_ra: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --duong-ra"   # s06-thu-so-goc-co-dinh E1 — tệp test bộ thu 64/64 không DB, năm ca có tên, hai phép cấy đỏ
+    s06gc_gom: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --gom"   # s06-thu-so-goc-co-dinh E2 — công cụ ghép: test 10/10 + chạy thật trên state giả (chạy thử, ghi, ghi lần hai thoát 3)
+    s06gc_raw: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --raw"   # s06-thu-so-goc-co-dinh E3 — CHỈ máy thu, chỉ đọc: bốn chỗ dữ liệu cũ không mất, không đổi tệp nào
+    s06gc_viec_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_s06gc --chay-trong node --test scripts/thu-so-s06-viec.test.mjs"   # s06-thu-so-goc-co-dinh E4 — bốn ca có DB của danh sách việc, cụm dùng một lần
+    s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
+    s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
     dapi_tvt_so_that: "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu TSX_TSCONFIG_PATH=data-api/tsconfig.json node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts"   # data-api-truong-vi-tri E6 — đếm API = SQL trên DB máy thu, chỉ đọc
     dapi_tvt_pham_vi: "node _acceptance/data-api-truong-vi-tri/probes/pham-vi.mjs"   # data-api-truong-vi-tri E8 — phạm vi tệp đổi
