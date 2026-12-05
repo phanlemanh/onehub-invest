@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import * as SC from "./sync-cloud.mjs";
 import { khoaVaBam } from "./lib/so-bam-cloud.mjs";
+import { lamTuoiNeuCo } from "./lib/gan-tin-tinh-san.mjs";
 import { scramVerifier } from "../scripts/sync-swap-mat-khau.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -377,6 +378,8 @@ t("HT10-AC-2/tu-tro: sửa nút cha có con, cháu (asset_nodes.parent_id NO ACT
     const cha = (await lc.query("INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', 'ht10-cha', 'ht10-cha') RETURNING id")).rows[0].id;
     const con = (await lc.query("INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ('subzone', 'ht10-con', 'ht10-con', $1) RETURNING id", [cha])).rows[0].id;
     await lc.query("INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ('building', 'ht10-chau', 'ht10-chau', $1)", [con]);
+    // HT59 AC-10: cấy nút danh bạ rồi sync-cloud đọc offer_registry_link (bảng tính sẵn) → làm tươi trước khi đọc; DB chưa áp 166 thì bỏ qua.
+    await lamTuoiNeuCo(lc);
     return cha;
   };
   const cap = await moCap();

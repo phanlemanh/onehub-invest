@@ -174,6 +174,10 @@ async function doDocKhiLamTuoi(lamTuoiSql) {
     return { truoc, doc, mot, cho };
   } finally { await a.end(); await b.end(); }
 }
+// Ca AC-3 cần hai kết nối thật nên không chạy trong giao dịch: phát biểu cấy phải RÚT khi dọn (field_assertions chỉ-thêm, rút bằng
+// retracted_at), không thì ca sau cấy lại đúng phát biểu ấy và trùng khoá field_assertions_live_uq (đỏ ở vòng 1 trên M5).
+const rutDongThoi = () => c.query(`UPDATE field_assertions SET retracted_at = now(), retract_reason = 'ng1-test: dọn ca AC-3'
+  WHERE subject_key = 'S03:ng1-dong-thoi' AND method_version = 'ng1-test@1' AND retracted_at IS NULL`);
 async function capDoiDauVao() {
   const [o] = await dong(`SELECT offer_id FROM sale_offers WHERE source = 'S03'
       AND offer_id NOT IN (SELECT offer_id FROM offer_registry_link) ORDER BY offer_id LIMIT 1`);
@@ -181,9 +185,11 @@ async function capDoiDauVao() {
   if (!o || !n) return null;
   const [cu] = await dong(`SELECT post_ids FROM sale_offer_records WHERE offer_id = $1`, [o.offer_id]);
   await c.query(`UPDATE sale_offer_records SET post_ids = $2 WHERE offer_id = $1`, [o.offer_id, ["ng1-dong-thoi"]]);
+  await rutDongThoi(); // sót từ lượt trước bị ngắt giữa chừng
   await ghi("ng1-dong-thoi", n.id);
   return async () => {
     await c.query(`UPDATE sale_offer_records SET post_ids = $2 WHERE offer_id = $1`, [o.offer_id, cu.post_ids]);
+    await rutDongThoi();
     await lamTuoi();
   };
 }
