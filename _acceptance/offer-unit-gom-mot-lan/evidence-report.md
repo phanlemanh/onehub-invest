@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: offer-unit-gom-mot-lan
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent (Workflow, Mạnh cho chạy) + M5.chấm-2 chạy lại phần đỏ hạ tầng
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9738792e6088ea08a6939ee35fcdadd4e31bca76
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: offer-unit-gom-mot-lan
@@ -98,7 +98,7 @@ Round 1. Lượt Workflow 12:45Z đỏ E4, E6 và suite pipeline_that, cả ba d
   required_evidence:
     - Bảng bước 3 của _acceptance/offer-unit-gom-mot-lan/ap-may-thu.md điền số thật từ .acceptance-runs/offer-unit-gom-mot-lan/toc-do.json và đầu ra that.sh so-600 (trung vị 600 đủ và nền cho bản 138 và 160, loops của gan_can_link và truc_link, unit_linked và stack_linked). Số này phụ thuộc E4, hiện chưa đo được.
     - Xác nhận probes/loops-600.mjs và db/migrations/160_offer_unit_gom_mot_lan.sql tồn tại, khớp cách tệp gọi, migration chỉ chứa CREATE OR REPLACE VIEW, và data_flow_snapshot không đổi sau ROLLBACK.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-05 — Đạt
 
 ### Lệnh suite (hồi quy)
 

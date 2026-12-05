@@ -5,7 +5,7 @@ slug: offer-unit-gom-mot-lan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-04
 design_doc: docs/superpowers/specs/2026-12-03-offer-unit-gom-mot-lan-design.md
@@ -85,3 +85,11 @@ của hôm nay khác trước áp, hoặc bước làm tươi lỗi), và khung 
 - «Con số giữ nguyên»: AC-1, AC-2, AC-4.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: chú thích đầu evals.yaml ghi sai nơi chạy E6 (cụm dùng một lần, thật ra là bản chép máy thu); chỉ người đọc hồ sơ bị nhầm.
+  - Ngoài-2: lệnh E2–E6 chỉ chạy lại được trên máy có bản chép oneinvest_suite_oug0412 (M5).
+  - Ngoài-3: db.sh không cắt tham số khỏi địa chỉ DB, nên địa chỉ có tham số có thể làm phép đo chạy nhầm DB trống.
+  - Ngoài-4: db.sh view trên bản chép oneinvest_suite_* luôn dừng mã 2 vì db-view.mjs đòi DB trống.
+  - Ngoài-5: db.sh ap có thể báo đạt khi bộ test ghép 131 bỏ qua mọi ca trên DB không có dữ liệu toà, trục.
+  - Ngoài-7: phép so quyền offer_unit giữ nguyên chưa có ca đối chứng quyền bị đổi thật.
