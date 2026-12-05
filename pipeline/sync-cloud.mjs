@@ -58,7 +58,9 @@ const LOCAL_URL =
 
 // local → cloud: bảng airdna_* đổi tên trung tính ref_calib_* (C4 SPL —
 // không tên nguồn tầng A trong DB chia sẻ; app đọc qua rewriter db.ts)
-export const RENAME = (t) => t.replace(/^airdna_/, "ref_calib_");
+// DN4: bí danh vật thể lên cloud dưới tên registry_object_aliases — cloud giữ «registry_aliases» rỗng (leakGate VT1), và data-api đòi
+// đúng tên registry_aliases để mở đường danh bạ nên vẫn đóng trên cloud.
+export const RENAME = (t) => (t === "registry_aliases" ? "registry_object_aliases" : t.replace(/^airdna_/, "ref_calib_"));
 export const FILL = [
   "areas",
   "listings",
@@ -71,6 +73,16 @@ export const FILL = [
   "sellers",
   "asset_nodes",
   "registry_buildings",
+  // DN4 danh-ba-len-cloud: danh bạ vật thể + bảng nối mã dự án. Bí danh lên cloud tên registry_object_aliases (RENAME); mã nguồn S16
+  // lấy bằng đăng nhập đi kèm, chỉ /ops đọc (Mạnh 05/12, sổ danh-ba-len-cloud). Lọc toà L4 và bí danh người ở NGUON_DOC.
+  "buildings",
+  "stacks",
+  "units",
+  "registry_aliases",
+  "project_link_rules",
+  "project_links",
+  "s08_project_links",
+  "s10_project_links",
   "properties",
   "property_offers",
   "area_sources",
@@ -268,6 +280,11 @@ export const CHILD_OF_LIVE = {
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
 };
 
+/** DN4: tám bảng danh bạ (tên máy thu) và tệp DDL cloud của chúng. */
+export const DANH_BA_DN4 = ["buildings", "stacks", "units", "registry_aliases", "project_link_rules", "project_links",
+  "s08_project_links", "s10_project_links"];
+export const CATCHUP_DN4 = "docs/ops/cloud-schema-catchup-2026-12-05-danh-ba.sql";
+
 /**
  * Bảng FILL được phép vắng trên cloud: cloud chưa áp DDL của nó thì lượt sync bỏ qua đúng bảng ấy với một dòng, các bảng khác
  * chép như cũ (CG9 Hỏi-5 — gộp mã không chờ lịch áp DDL cloud). Bảng ngoài tập này vắng vẫn dừng «cloud thiếu bảng».
@@ -277,16 +294,35 @@ export const BANG_TUY_CHON = new Map([
   // VT1: hai bảng chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
   ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
+  // DN4: tám bảng danh bạ chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
+  ...DANH_BA_DN4.map((t) => [RENAME(t), CATCHUP_DN4]),
 ]);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
 export const LOCAL_ONLY_ROWS = { dq_check_results: `${q("check_name")} IS DISTINCT FROM 's03-moc-ngay'` };
 
+/** DN4: toà L4 (toà chứa nhà riêng, view v_toa_l4 của 167) và vật của nó ở lại máy thu; bí danh người (pty_) không bao giờ lên. */
+const L4_TOA = "SELECT building_key FROM v_toa_l4";
+const L4_VAT = `${L4_TOA} UNION ALL SELECT stack_key FROM stacks WHERE building_key IN (${L4_TOA})
+    UNION ALL SELECT unit_key FROM units WHERE building_key IN (${L4_TOA})`;
+export const NGUON_DOC = {
+  buildings: `${q("building_key")} NOT IN (${L4_TOA})`,
+  stacks: `${q("building_key")} NOT IN (${L4_TOA})`,
+  units: `${q("building_key")} NOT IN (${L4_TOA})`,
+  registry_buildings: `${q("building_key")} NOT IN (${L4_TOA})`,
+  registry_aliases: `${q("object_key")} !~ '^pty_' AND ${q("object_key")} NOT IN (${L4_VAT})`,
+};
+/** Bảng mà câu đọc cần v_toa_l4: máy thu chưa áp 167 thì lượt bỏ qua cả nhóm với một dòng, không gửi toà L4 lên. */
+export const CAN_V_TOA_L4 = Object.keys(NGUON_DOC);
+
 /** Mệnh đề WHERE của câu đọc local: bảng con theo cha sống, bảng có dòng chỉ ở máy thu thì loại dòng đó (rỗng với bảng khác). */
 export function childFilterSql(table) {
   const p = CHILD_OF_LIVE[table];
-  if (p) return ` WHERE ${q(p[0])} IN (SELECT ${q(p[2])} FROM ${q(p[1])})`;
-  return LOCAL_ONLY_ROWS[table] ? ` WHERE ${LOCAL_ONLY_ROWS[table]}` : "";
+  const dk = [];
+  if (p) dk.push(`${q(p[0])} IN (SELECT ${q(p[2])} FROM ${q(p[1])})`);
+  if (LOCAL_ONLY_ROWS[table]) dk.push(LOCAL_ONLY_ROWS[table]);
+  if (NGUON_DOC[table]) dk.push(NGUON_DOC[table]);
+  return dk.length ? ` WHERE ${dk.join(" AND ")}` : "";
 }
 
 /** Câu đọc local của một bảng sync: danh sách cột đã lọc + lọc cha sống. */
@@ -849,16 +885,20 @@ export async function pool(items, n, fn) {
   if (failed) throw failed;
 }
 
+/** Bảng phải vắng hoặc 0 dòng ở cloud (leakGate). data_flow_snapshot (DF1, 051): số tổng hợp chỉ ở máy thu — lên cloud bằng khối bản
+ * tin. media (NH1, 053): URL ảnh S06 mang tên miền nguồn. VT1 (AC-6): dữ kiện trường, bí danh danh bạ (tên máy thu — DN4 đưa bí danh vật
+ * thể lên dưới tên registry_object_aliases) và ba view gắn thô chỉ ở máy thu. DN4 thêm view vùng của toà (cloud nhận bảng chiếu
+ * toa_nut_vung) và bảng thô S08. */
+export const LEAK_CHECKS = Object.freeze(["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media",
+  "field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit", "v_toa_nut_vung", "v_toa_l4"]);
+
 /** Leak gate — tầng A / thô phải vắng hoặc 0 dòng ở cloud; seller_ref chỉ dạng S0x;
  * anon/authenticated không vào được sync_stage; cột bảng người bán ⊆ CLOUD_ALLOW, bảng tầng A rỗng (NT2).
  * Trả danh sách vi phạm (rỗng = PASS). */
-export async function leakGate(exec) {
+export async function leakGate(exec, { bangCam = LEAK_CHECKS } = {}) {
   const leaks = [];
-  // data_flow_snapshot (DF1, migration 051): số tổng hợp chỉ ở máy thu — lên cloud bằng khối bản tin, không bằng bảng.
-  // media (NH1, migration 053): URL ảnh S06 mang tên miền nguồn, local_file trỏ kho thô — chỉ máy thu, không vào FILL.
-  // VT1 (AC-6): dữ kiện trường, bí danh danh bạ và ba view gắn thô chỉ ở máy thu — cloud chỉ nhận hai bảng đã phân xử.
-  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media",
-    "field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit"];
+  // `bangCam` chỉ để thước đổi danh sách (chiều đỏ của DN4-AC-3); đường chạy thật luôn dùng LEAK_CHECKS.
+  const checks = [...bangCam];
   const stg = await exec(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'stg_%'`,
   );
@@ -878,6 +918,12 @@ export async function leakGate(exec) {
     `SELECT count(*)::int AS n FROM public.sale_offers WHERE seller_ref IS NOT NULL AND seller_ref !~ ${lit(SELLER_REF_RE)}`,
   );
   if (ref[0].n > 0) leaks.push(`sale_offers.seller_ref chưa chuẩn hoá S0x: ${ref[0].n} dòng`);
+  // DN4: bí danh người (pty_) không bao giờ lên; bảng bí danh vật thể có mặt thì phải không có dòng pty_.
+  const oa = await exec(`SELECT to_regclass('public.registry_object_aliases')::text AS r`);
+  if (oa[0]?.r) {
+    const p = await exec(`SELECT count(*)::int AS n FROM public.registry_object_aliases WHERE object_key ~ '^pty_'`);
+    if (p[0].n > 0) leaks.push(`registry_object_aliases.pty_=${p[0].n}`);
+  }
   const acl = await exec(`SELECT count(*)::int AS n FROM pg_roles r
     WHERE r.rolname IN ('anon','authenticated') AND has_schema_privilege(r.rolname, 'sync_stage', 'USAGE')`);
   if (acl[0].n > 0) leaks.push("anon/authenticated có USAGE trên sync_stage");
@@ -1022,16 +1068,36 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   };
   // DA33 AC-9: bảng stg S16 / bảng vật thể danh bạ không bao giờ trong danh sách đẩy.
   const cam = kiemBangDay(fill);
-  if (cam) throw new PhaseError("scan", `bảng ${cam} không được lên cloud (mã đăng nhập S16 / danh bạ vật thể) — dừng trước khi gửi`);
+  if (cam) throw new PhaseError("scan", `bảng ${cam} không được lên cloud (bảng thô S16) — dừng trước khi gửi`);
   const cloudOf = new Map(fill.map((t) => [t, RENAME(t)]));
   let cloudNames = [...cloudOf.values()];
   let arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  // DN4: câu đọc của danh bạ lọc toà L4 qua v_toa_l4 (167). Máy thu chưa áp 167 → bỏ qua cả nhóm, không gửi toà L4 lên.
+  // Chạy trong pha catalog (lượt thật, trước khi lập kế hoạch tráo) hoặc ngay trước pha đọc (lượt khô). `local` vắng chỉ ở lối thử
+  // dừng sớm (cloud giả, không đọc máy thu) — không có gì để lọc.
+  const boNhomL4 = async () => {
+    const canL4 = fill.filter((t) => CAN_V_TOA_L4.includes(t));
+    if (!canL4.length || typeof local?.query !== "function") return;
+    if ((await local.query("SELECT to_regclass('v_toa_l4') IS NOT NULL AS co")).rows[0].co) return;
+    log(`  bỏ qua ${canL4.join(", ")} — máy thu chưa áp 167 (v_toa_l4), không lọc được toà L4`);
+    const boCloud = canL4.map((t) => cloudOf.get(t));
+    fill = fill.filter((t) => !canL4.includes(t));
+    cloudNames = cloudNames.filter((t) => !boCloud.includes(t));
+    arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  };
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
   let pks = {};
   let fkCot = [];
-  if (!kho) try {
+  if (kho) {
+    try {
+      await boNhomL4();
+    } catch (e) {
+      throw new PhaseError("read", e.message);
+    }
+  } else try {
+    await boNhomL4();
     const [reg] = await exec(`SELECT to_regclass('sync_stage.rows')::text AS r, to_regclass('sync_stage.swaps')::text AS s`);
     if (!reg?.r || !reg?.s) {
       throw new Error("cloud chưa có sync_stage — Mạnh áp migration 038 trước (docs/ops/cloud-sync-atomic.md)");

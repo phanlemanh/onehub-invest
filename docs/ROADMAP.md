@@ -936,6 +936,10 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
         (cột gốc của toà giữ nguyên vì rào chỉ-thêm 082).
       - **Q-C phân khu từ danh sách khu S16.** S16 đúc nút phân khu từ danh sách khu chủ đầu tư công bố, qua thẻ luật (mục 38:
         phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud.
+        **Sửa 05/12 (DN4 danh-ba-len-cloud)** — Mạnh gõ ở phiên P4 (P4 nhận trước 11:15:02Z, giờ `date -u` đầu tiên sau tin), nguyên văn «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng
+        ý»: mã căn, trục, toà S16 lấy bằng đăng nhập được lên cloud trong bí danh danh bạ (`registry_object_aliases`), chỉ mã dưới
+        `/ops` đọc; không lên Invest hay API. Bảng thô `stg_s16_*` vẫn không lên; bộ soát S16 vẫn soát mọi bảng khác. Rào: `BANG_CAM_S16`,
+        `BANG_CHI_OPS_S16` (`pipeline/lib/s16-soat.mjs`), thước `scripts/danh-ba-chi-ops.test.mjs`.
     - **«Trong hệ VGP»** (Mạnh gõ ở phiên P4, theo nhật ký giám sát 01:32Z): khi đếm bài lạc dự án trong nhóm S03 (TG2 AC-10),
       bài Masteri Centre Point và Lumière Boulevard tính trong hệ Grand Park. **Chỉ là cách chấm**, không gộp nút danh bạ; bài
       có chữ nêu rõ hai dự án này mà khớp nút riêng vẫn giữ dự án của chữ.

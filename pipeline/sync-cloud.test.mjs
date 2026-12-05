@@ -333,7 +333,8 @@ function kiemFill(fill) {
 function execGia(media) {
   return async (sql) => {
     if (/table_name LIKE 'stg_%'/.test(sql)) return [];
-    const reg = sql.match(/to_regclass\('(?:public\.)?([a-z_]+)'\)/);
+    // DN4: tên bảng cấm có chữ số (v_toa_l4) — exec giả phải nhận như cloud thật.
+    const reg = sql.match(/to_regclass\('(?:public\.)?([a-z0-9_]+)'\)/);
     if (reg) return [{ r: reg[1] === "media" && media !== null ? "media" : null }];
     if (/FROM public\."media"/.test(sql)) return [{ n: media }];
     if (/FROM pg_roles WHERE rolname = 'anon'/.test(sql)) return [{ n: 1 }];

@@ -10,7 +10,7 @@ không mang tên nguồn thật, không có 25 toà L4.
 
 **Architecture:** một view `v_toa_l4` (migration 167) là định nghĩa L4 duy nhất. `pipeline/sync-cloud.mjs` (khuôn tăng dần của HT10) thêm
 tám bảng danh bạ và ba bảng chiếu vào `FILL`, mỗi bảng có câu đọc lọc; bí danh lên cloud dưới tên `registry_object_aliases` (đổi tên ở cửa
-ra như `airdna_`→`ref_calib_`) để kiểm «`registry_aliases` trên cloud phải rỗng» của `leakGate` giữ nguyên. App đọc cùng lib registry, rẽ
+ra như bảng hiệu chuẩn S02 → `ref_calib_`) để kiểm «`registry_aliases` trên cloud phải rỗng» của `leakGate` giữ nguyên. App đọc cùng lib registry, rẽ
 một chỗ khi chạy cloud.
 
 **Tech Stack:** Node `.mjs`, `pg`, Next.js 16 (TS strict), PostGIS :5433, `db/db-thu.sh`, Supabase (DDL tay qua Management API sau gộp).
@@ -95,7 +95,7 @@ viết lại luật từ đặc tả, KHÔNG đọc `v_toa_l4` hay câu của sy
 
 **Interfaces — Produces:**
 - `FILL` thêm `buildings`, `stacks`, `units`, `registry_aliases`, `project_links`, `s08_project_links`, `s10_project_links`, `project_link_rules`.
-- `RENAME(t)`: `registry_aliases` → `registry_object_aliases` (thêm cạnh luật `airdna_`); mọi chỗ dùng `RENAME` giữ nguyên.
+- `RENAME(t)`: `registry_aliases` → `registry_object_aliases` (thêm cạnh luật đổi tên bảng hiệu chuẩn S02); mọi chỗ dùng `RENAME` giữ nguyên.
 - `NGUON_DOC: Record<string, string>` — mệnh đề WHERE riêng của bảng, gộp vào `childFilterSql`:
   `registry_aliases`: `object_key !~ '^pty_' AND object_key NOT IN (SELECT building_key FROM v_toa_l4) AND <khoá trục, căn của toà L4 không vào>`;
   `buildings`, `registry_buildings`: `building_key NOT IN (SELECT building_key FROM v_toa_l4)`; `units`, `stacks`: theo `building_key` như trên.

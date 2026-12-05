@@ -1,12 +1,18 @@
 // s16-soat.mjs — DA33 nap-s16-vao-danh-ba: bộ soát mã đăng nhập S16 cho mọi đường dữ liệu rời máy (thiết kế §6, AC-9).
 // Mã căn, khu_id, toa_id lấy bằng phiên đăng nhập là chỉ nội bộ (ROADMAP §3 mục 48). Hai lớp:
-//   1. kiemBangDay — danh sách bảng đẩy lên cloud không được chứa bảng stg S16 hay bảng vật thể danh bạ;
+//   1. kiemBangDay — danh sách bảng đẩy lên cloud không được chứa bảng stg S16;
 //   2. soatS16 / soatDuLieu — khớp theo TOKEN (tách bởi ký tự ngoài [A-Za-z0-9._-]), không theo chuỗi con: toa_id, khu_id
-//      ở mọi giá trị của mọi bảng; mã căn chỉ ở bảng S16 chạm được (BANG_SOAT_MA_CAN) và trong thẻ.
+//      ở mọi giá trị của mọi bảng trừ BANG_CHI_OPS_S16; mã căn chỉ ở bảng S16 chạm được (BANG_SOAT_MA_CAN) và trong thẻ.
 // Báo bằng tên bảng + cột / đường JSON — KHÔNG bao giờ trả giá trị trúng.
+// Sửa 05/12 (DN4 danh-ba-len-cloud): Mạnh gõ ở phiên P4 «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng ý». Bốn bảng danh bạ vật thể
+// (buildings, stacks, units, registry_aliases) rời BANG_CAM_S16; mã S16 chỉ nằm trong bí danh, lên cloud tên registry_object_aliases
+// và chỉ mã dưới /ops đọc (thước scripts/danh-ba-chi-ops.test.mjs).
 
-/** Bảng không bao giờ lên cloud (thiết kế §6). */
-export const BANG_CAM_S16 = Object.freeze([/^stg_s16/, "registry_aliases", "units", "stacks", "buildings"]);
+/** Bảng không bao giờ lên cloud (thiết kế §6 DA33, sửa 05/12 DN4). */
+export const BANG_CAM_S16 = Object.freeze([/^stg_s16/]);
+
+/** Bảng cloud được mang mã S16 đăng nhập — chỉ /ops đọc (lời Mạnh 05/12, DN4). Bộ soát không soát token S16 trong các bảng này. */
+export const BANG_CHI_OPS_S16 = Object.freeze(["registry_object_aliases"]);
 
 /** Tên bảng đầu tiên của danh sách đẩy nằm trong BANG_CAM_S16, hoặc null. */
 export function kiemBangDay(fill) {
@@ -81,6 +87,7 @@ export function soatDuLieu(data, token) {
   const chiDinhDanh = token instanceof Set ? tatCa : new Set(token.dinhDanh ?? []);
   if (!tatCa.size) return null;
   for (const [bang, dong] of data) {
+    if (BANG_CHI_OPS_S16.includes(bang)) continue;
     const tk = BANG_SOAT_MA_CAN.includes(bang) ? tatCa : chiDinhDanh;
     if (!tk.size) continue;
     for (const d of dong ?? []) {

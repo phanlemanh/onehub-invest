@@ -15,16 +15,19 @@ const MA = "QZ9.081101", TOA_ID = "1700000000001_4242", KHU_ID = "1700000000002_
 const TOKEN = { dinhDanh: new Set([TOA_ID, KHU_ID]), maCan: new Set([MA]) };
 const sach = new Map([["asset_nodes", [JSON.stringify({ id: 1, name: "Q Khu", meta: { a: "QZ9.08" } })]]]);
 
-test("DA33-AC-9 (a) bảng stg S16 hay bảng vật thể trong danh sách đẩy → dừng trước khi gửi, nêu bảng", async () => {
+// Sửa 05/12 (DN4): Mạnh «DN4: mã S16 đăng nhập lên cloud chỉ /ops — đồng ý» — bốn bảng danh bạ vật thể rời danh sách cấm; bảng thô S16
+// vẫn cấm. Ca dưới giữ chiều chặn trên hai bảng stg S16.
+test("DA33-AC-9 (a) bảng stg S16 trong danh sách đẩy → dừng trước khi gửi, nêu bảng", async () => {
   assert.equal(kiemBangDay(FILL), null, "FILL thật đang chứa bảng cấm");
-  for (const t of ["stg_s16_can", "units"]) {
+  for (const t of ["stg_s16_can", "stg_s16_toa"]) {
     let goi = 0;
     await assert.rejects(
       syncOnce({ local: {}, exec: async () => { goi++; return []; }, log: () => {}, fill: [...FILL, t] }),
       (e) => e.phase === "scan" && e.message.includes(t), `DA33-AC-9 (a) ${t} không bị chặn`);
     assert.equal(goi, 0, `DA33-AC-9 (a) ${t}: đã gọi cloud trước khi chặn`);
   }
-  assert.equal(BANG_CAM_S16.length, 5);
+  assert.equal(BANG_CAM_S16.length, 1);
+  for (const t of ["buildings", "stacks", "units", "registry_aliases"]) assert.equal(kiemBangDay([t]), null, `DN4: ${t} được lên cloud`);
 });
 
 const ca = [
@@ -57,6 +60,17 @@ test("DA33-AC-9 (f) mã căn S16 trong bảng sinh từ tin rao → xanh (số c
   // Đối chứng: cùng giá trị ấy trong bảng S16 chạm được vẫn đỏ, và cách gọi Set trần (luật cũ) vẫn bắt ở bảng tin rao.
   assert.ok(soatDuLieu(new Map([["asset_nodes", [JSON.stringify({ id: 9, name: MA })]]]), TOKEN), "đối chứng (f): mã căn ở asset_nodes không bị bắt");
   assert.ok(soatDuLieu(new Map([["sale_offers", [JSON.stringify({ unit_number: MA })]]]), new Set([MA])), "đối chứng (f): Set trần không bắt ở sale_offers");
+});
+
+test("DN4 (lời Mạnh 05/12) mã S16 trong registry_object_aliases → xanh; cùng giá trị ở bảng khác vẫn đỏ", () => {
+  const biDanh = [JSON.stringify({ object_key: "unt_X", kind: "ma_nguon", value: MA, source: "S16" }),
+    JSON.stringify({ object_key: "bld_X", kind: "ma_nguon", value: TOA_ID, source: "S16" })];
+  assert.equal(soatDuLieu(new Map([...sach, ["registry_object_aliases", biDanh]]), TOKEN), null, "DN4: bảng chỉ /ops bị soát S16");
+  // Đối chứng: định danh S16 ở bảng toà (không miễn) và mã căn ở asset_nodes vẫn đỏ.
+  assert.deepEqual(soatDuLieu(new Map([["buildings", [JSON.stringify({ building_key: "bld_X", note: TOA_ID })]]]), TOKEN),
+    { bang: "buildings", cot: "note" }, "đối chứng DN4: toa_id ở buildings không bị bắt");
+  assert.ok(soatDuLieu(new Map([["registry_object_aliases", biDanh], ["asset_nodes", [JSON.stringify({ name: MA })]]]), TOKEN),
+    "đối chứng DN4: miễn một bảng làm mất soát ở bảng sau");
 });
 
 test("DA33-AC-9 payload sạch → xanh; mã trong chuỗi dài hơn không khớp nhầm (ca âm)", () => {

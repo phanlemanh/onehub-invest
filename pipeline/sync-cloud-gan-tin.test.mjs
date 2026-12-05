@@ -16,6 +16,8 @@ import { BANG_TUY_CHON, CHILD_OF_LIVE, FILL, RENAME, leakGate, localTypes, syncO
 const DB = process.env.DATABASE_URL;
 const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua db/db-thu.sh oneinvest_suite_vt1s --chay" };
 const MIG = readFileSync(new URL("../db/migrations/148_gan_tin_len_cloud.sql", import.meta.url), "utf8");
+// DN4 (05/12): câu đọc registry_buildings lọc toà L4 qua v_toa_l4 (167); máy thu chưa áp 167 thì sync bỏ cả nhóm bảng danh bạ.
+const MIG167 = readFileSync(new URL("../db/migrations/167_v_toa_l4.sql", import.meta.url), "utf8");
 const CATCHUP = "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql";
 const HAI = ["registry_buildings", "offer_registry_link"];
 const CAM = ["field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit"];
@@ -28,6 +30,7 @@ before(async () => {
   const { rows: [{ db }] } = await c.query("SELECT current_database() AS db");
   if (db === "oneinvest") throw new Error("DATABASE_URL trỏ DB oneinvest dùng chung — chạy qua db/db-thu.sh (DB của lượt)");
   await c.query(MIG);
+  await c.query(MIG167);
 });
 after(async () => { await c?.end(); });
 
@@ -93,7 +96,8 @@ test("VT1-AC-4/trong-fill", () => {
   }
   assert.ok(FILL.indexOf("registry_buildings") > FILL.indexOf("asset_nodes"), "registry_buildings sau asset_nodes");
   assert.deepEqual(CHILD_OF_LIVE.offer_registry_link, ["offer_id", "sale_offers", "offer_id"], "offer_registry_link là con của tin sống");
-  for (const t of CAM) assert.ok(!FILL.includes(t), `${t} không được vào FILL`);
+  // DN4 (05/12): bí danh vật thể vào FILL nhưng lên cloud tên registry_object_aliases — soát theo TÊN CLOUD, bảng cấm vẫn rỗng trên cloud.
+  for (const t of CAM) assert.ok(!FILL.map(RENAME).includes(t), `${t} không được là tên cloud của bảng nào trong FILL`);
 });
 
 /** Hai tin có dòng gắn; tin thứ hai «nghỉ» (vắng khỏi sale_offers phủ). Trả mã hai tin. */
@@ -178,7 +182,8 @@ test("VT1-AC-5/che-ten-toa", coDb, async () => {
   const entries = await docSourceNameEntries(c);
   const e = entries.find((x) => x.realName.trim().length >= 4);
   assert.ok(e, "tiền đề: sổ của lượt có tên nguồn");
-  await dungPhu("vt1s4", { registry_buildings: "ORDER BY building_key LIMIT 5", sale_offers: "LIMIT 0" });
+  // DN4: toà cấy phải là toà thường — toà L4 bị câu đọc lọc khỏi payload.
+  await dungPhu("vt1s4", { registry_buildings: "WHERE building_key NOT IN (SELECT building_key FROM public.v_toa_l4) ORDER BY building_key LIMIT 5", sale_offers: "LIMIT 0" });
   const { rows: [k] } = await c.query("SELECT building_key FROM vt1s4.registry_buildings ORDER BY 1 LIMIT 1");
   await c.query("UPDATE vt1s4.registry_buildings SET building_name = $1 WHERE building_key = $2", [`Toà A ${e.realName}`, k.building_key]);
   const l = await moPhu("vt1s4");
