@@ -31,6 +31,12 @@ const goi = (p, headers = {}, method = "GET") => new Promise((res, rej) => {
 });
 for (let i = 0; ; i++) { try { await goi("/maplibre-gl-worker.mjs"); break; } catch { if (i > 120) { console.error("next start không lên"); process.exit(2); } await new Promise((r) => setTimeout(r, 500)); } }
 
+// So NỘI DUNG của hai lần gọi, không so dấu giờ của từng lần: asset-stats trả `generatedAt` mới mỗi lần, và `ORDER BY a.name` không duy
+// nhất (một phường nhiều `kind`) nên thứ tự các dòng cùng tên đổi giữa hai lần gọi (CG12 đo vòng 1 HT14). Bỏ `generatedAt` ở gốc, xếp mọi
+// mảng theo chuỗi JSON của phần tử; mọi trường khác vẫn phải bằng nhau.
+const chuan = (v) => Array.isArray(v) ? v.map(chuan).sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : JSON.stringify(x) > JSON.stringify(y) ? 1 : 0))
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, chuan(x)])) : v;
+const noiDung = (j) => { const c = chuan(j); if (c && typeof c === "object" && !Array.isArray(c)) delete c.generatedAt; return c; };
 const giaiNen = (r) => { const e = r.headers["content-encoding"]; return e === "gzip" ? gunzipSync(r.body) : e === "br" ? brotliDecompressSync(r.body) : r.body; };
 
 if (phan === "nen") {
@@ -47,7 +53,7 @@ if (phan === "nen") {
       kt(r.status === tho.status, `${p} ${enc}: cùng mã ${tho.status}`);
       kt(e === enc, `${p} ${enc}: phản hồi thật sự nén bằng ${enc} (được «${e ?? "không nén"}»; không nén thì phép đo vô hiệu)`);
       let a, b; try { a = JSON.parse(giaiNen(r).toString("utf8")); b = JSON.parse(tho.body.toString("utf8")); } catch (x) { kt(false, `${p} ${enc}: giải nén một lần ra JSON (${x.message})`); continue; }
-      kt(isDeepStrictEqual(a, b), `${p} ${enc}: giải nén một lần bằng đúng bản không nén (${tho.body.length} byte)`);
+      kt(isDeepStrictEqual(noiDung(a), noiDung(b)), `${p} ${enc}: giải nén một lần bằng đúng nội dung bản không nén, bỏ generatedAt và thứ tự dòng (${tho.body.length} byte)`);
       if (r.headers["content-length"]) kt(Number(r.headers["content-length"]) === r.body.length, `${p} ${enc}: content-length khớp số byte`);
     }
   }
