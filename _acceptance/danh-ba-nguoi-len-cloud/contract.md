@@ -1,0 +1,91 @@
+---
+schema_version: 1
+feature: Danh bạ Người và bảng tổng hợp theo người có trên bản cloud, chỉ ở /ops, không ngày sinh, giới tính hay hồ sơ Zalo
+slug: danh-ba-nguoi-len-cloud
+owner: phanlemanh@gmail.com
+risk_tier: T3
+surfaces: [cli, db, ui]
+status: draft
+design_doc: docs/superpowers/specs/2026-12-05-danh-ba-nguoi-len-cloud-design.md
+---
+
+# Acceptance Contract: danh-ba-nguoi-len-cloud
+
+## Context
+
+`/ops/people` và hồ sơ một người chỉ chạy ở máy thu; trên cloud trang trả «Chỉ ở máy thu» vì bốn bảng danh bạ Người không có trên
+Supabase. Đội vận hành vào từ xa qua cloud, mốc 15/12 cần danh bạ trên cloud. Đếm máy thu 05/12: `parties` 55.605, bí danh Người 97.580
+(1 giá trị `ten` chứa tên nguồn thật), `party_roles` 181.072, `party_contacts` 757 (toàn `sdt`); ngày sinh, giới tính, mã Zalo 0 cột.
+Hàng này đưa bốn bảng (sáu sau NG1) lên cloud qua `sync-cloud`, bí danh Người dưới tên riêng `party_aliases` để không nới leak gate, và
+siết bộ soát. DDL cloud và lượt ghi đầu chờ lời riêng của Mạnh.
+
+## Criteria
+
+- AC-1: Given DB máy thu sau migration mới, When đọc view `party_aliases`, Then số dòng bằng đếm thẳng `registry_aliases` với `object_key`
+  dạng `pty_…` và `kind` thuộc `ten`, `tai_khoan_nguon`, `sdt` trên cùng snapshot, trừ `tai_khoan_nguon` của S03 (theo Hỏi-6); view không có
+  dòng `sdt_bam` (theo Hỏi-1) và không có dòng của `bld_`, `stk_`, `unt_`, `prc_`; migration không ghi dòng nào vào bảng có sẵn; áp lại không lỗi; dòng đầu tệp ghi lệnh lùi.
+- AC-2: Given `sync-cloud` với cloud giả có sáu bảng, When lượt chạy, Then `parties`, `party_aliases`, `party_roles`, `party_contacts` nằm
+  trong `FILL`; payload mỗi bảng chỉ gồm cột của `CLOUD_ALLOW` (không `run_id`); `party_contacts` chỉ gồm dòng `kind = 'sdt'`; cột mới
+  cấy vào bảng máy thu không lên; cloud chưa có bảng Người thì lượt bỏ qua đúng các bảng ấy với một dòng nêu tệp DDL và vẫn chép mọi
+  bảng khác; máy thu chưa có view `party_aliases` thì lượt bỏ qua đúng bảng ấy với một dòng nêu migration và vẫn chép mọi bảng khác.
+- AC-3: Given một tên nguồn thật cấy vào `value` của một bí danh `ten` (cả dạng tên miền đầy đủ và một biến thể viết khác) và vào
+  `evidence` của một `party_roles` ở lược đồ cấy, When lượt sync đọc và che, Then `value` của bí danh ấy gửi đi là `NULL` (luật 6, lời
+  02/11), ô json gửi đi mang mã `S0x`; tắt bước che ở lối thử thì lượt dừng ở pha soát, nêu bảng và cột, không dòng nào rời
+  máy.
+- AC-4: Given cloud giả, When `piiColumnLeaks` và `leakGate` chạy, Then mỗi ca sau ra đúng một vi phạm có tên: cột ngoài `CLOUD_ALLOW` ở
+  một bảng Người; cột tên khớp mẫu cấm (ngày sinh, giới tính, mã tài khoản Zalo) ở bất kỳ bảng `public` nào; khoá json cùng mẫu trong
+  `evidence` của một dòng `party_roles` hay `party_contacts`; dòng `party_contacts` có `kind <> 'sdt'`; dòng ở `registry_aliases`; cột hồ
+  sơ Zalo (`has_zalo`) và khoá `post_ids` không ra vi phạm; cloud sạch thì 0 vi phạm. Vi phạm ở pha gate thì lượt dừng trước khi gửi.
+- AC-5: Given tệp DDL cloud của hàng, When soát, Then tệp chỉ tạo các bảng Người với cột đúng `CLOUD_ALLOW`, khoá chính như máy thu,
+  không khoá ngoại, có chỉ mục cho câu đọc của `/ops/people`, có `REVOKE` cho `anon`, `authenticated`, nhãn `ref_lookup` mà trang đọc
+  thêm bằng `ON CONFLICT DO NOTHING`, áp lại được; `ap.md` có đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau) cho cả DDL cloud và migration
+  máy thu (áp ngay sau gộp, trước lượt sync kế), cộng cỡ bảng kể cả chỉ mục, chỗ trống gói Supabase và ngưỡng dừng.
+- AC-6: Given DB có sáu bảng Người với dòng cấy và `VERCEL=1`, When mở `/ops/people` và `/ops/people/<party_key>`, Then trang hiện danh
+  sách và hồ sơ từ DB (không còn «Chỉ ở máy thu»); vai `ops`, `admin`, `owner` thấy giá trị bí danh; vai Người xem theo Hỏi-2; DB không
+  có bảng `parties` thì vẫn hiện «Chỉ ở máy thu»; câu đọc của `people.ts` dùng `party_aliases` ở cả hai nơi.
+- AC-7: Given bản chép trọn DB máy thu (sau NG0, NG1), When chạy `sync-cloud --kho` (không mạng cloud), Then số dòng mỗi bảng Người trong
+  payload bằng đếm thẳng độc lập trên cùng snapshot, bộ soát tên nguồn 0 vi phạm, 0 cột cấm, pha đọc thêm của các bảng Người ≤ 60 giây;
+  lượt tăng dần ngay sau không đổi gì gửi 0 dòng Người; sau khi đổi `status` một người sang `merged`, đặt `retracted_at` một liên hệ
+  và xoá một vai, lượt tăng dần kế gửi đúng hai dòng đổi và một khoá xoá; in số theo nguồn cho `tai_khoan_nguon` và cỡ bảng kể cả
+  chỉ mục.
+- AC-8: Given lời riêng của Mạnh và DDL đã áp trên cloud, When lượt sync kế xong, Then lệnh đo hai phía cho số người theo nguồn và trạng
+  thái, số bí danh theo loại, số vai, số liên hệ trên cloud bằng máy thu cùng giờ (lệch ≤ số dòng mới giữa hai lần đọc), `leakGate` 0 vi
+  phạm; ô số người trên `/ops/people` của bản cloud đổi từ «Chỉ ở máy thu» lên N, N bằng đếm máy thu cùng giờ; một người thật của đội
+  đăng nhập mở được hồ sơ một người (ghi tên người quan sát, không tạo tài khoản thử trên cloud).
+
+## Coverage
+
+Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
+- Bảng: `parties` · `party_aliases` · `party_roles` · `party_contacts` · hai bảng NG1 → AC-2, AC-7, AC-8.
+- Loại bí danh: `ten` · `tai_khoan_nguon` · `sdt` · `sdt_bam` · bí danh vật khác → AC-1, AC-2.
+- Loại liên hệ: `sdt` · `chat_profile` → AC-2, AC-4.
+- Trạng thái người: `active` · `merged` · `split` · `retired` → AC-7, AC-8 (đếm theo trạng thái).
+- Lớp: view máy thu → payload → che → soát → cloud bảng → leak gate → trang → đo sau áp → AC-1 … AC-8.
+- Tầng A: tên nguồn trong giá trị · ngày sinh, giới tính · Zalo · hồ sơ người dùng app → AC-3, AC-4.
+- Vai trên cloud: owner · admin · ops · Người xem · chưa đăng nhập → AC-6.
+- Đếm lại sau NG0 và NG1 (bảng phủ ca đếm trước NG0): số dòng `merged`, số dòng hai bảng NG1, cỡ lượt đẩy đầu → AC-7 in số.
+- Catalog cloud (đọc ở S2, chỉ đọc): cột nào đã khớp mẫu cấm thì AC-4 đỏ ngay lượt đầu; đếm trước khi gộp, khớp thì dừng và hỏi GS.
+
+## Đường đo
+
+- Ngưỡng «Bản cloud mở được hồ sơ một người» (opportunity.md) → AC-8 (sau áp) và AC-6 (trước áp, trên DB thử với `VERCEL=1`).
+- «không có ngày sinh, giới tính» → AC-4 vế cột cấm, chạy mỗi lượt.
+- «bộ soát đường cloud xanh, cấy một trường cấm thì đỏ» → AC-4 (cấy) + AC-8 (`leakGate` thật sau áp).
+
+## Out of scope
+
+- Hồ sơ Zalo, ảnh đại diện (NG4); ngày sinh, giới tính.
+- Bảng tiếp cận NG7; API (NG6, NG8).
+- Danh bạ vật thể lên cloud; `registry_events`.
+- Tự áp DDL hay tự ghi lên cloud: chỉ theo `ap.md` sau lời riêng của Mạnh.
+
+## Notes
+
+- Hỏi-4 (Mạnh, khó đảo): cho áp DDL các bảng Người lên Supabase và cho lượt sync ghi chúng lên cloud. Hợp đồng dừng ở `ap.md`; AC-8
+  chạy sau lời. S1 không soạn lệnh áp cloud (GS 05/12); `ap.md` viết ở S3.
+- Hỏi-5 (Mạnh, luật an toàn): bí danh Người lên dưới `party_aliases` và bộ soát siết thêm trong hàng này.
+- Hỏi-6 (Mạnh, luật an toàn): mã tài khoản S03 (mã tài khoản Zalo, 1.119 dòng) có lên cloud không.
+- Hỏi-1 … Hỏi-6: ở thiết kế, mục «Hỏi». Thứ tự so với NG0–NG3: chờ GS phán.
+- Thứ tự: S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0, NG1).
+- Vùng mở thêm ở Cổng Phạm vi: `db/migrations`, `docs/ops`, `app/src/lib/ops`, `app/src/components/ops/people`.
+- Số migration: hỏi LL ở S2, đúng lúc viết tệp; trước đó `NNN`.
