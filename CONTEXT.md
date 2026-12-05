@@ -49,6 +49,7 @@ _Avoid_: địa bàn, region
 **Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng. Phần khác chủ đầu tư hoặc mở bán riêng là dự án con, trỏ dự án cha qua `parent_id`; phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 39 Hỏi-2). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1). Loại hình (cao tầng, thấp tầng, shophouse) không tạo thành dự án hay phân khu riêng; dự án cha được vắt nhiều tỉnh, tỉnh và xã chỉ suy từ dự án con trở xuống (mục 71; bảng luật cấu trúc ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
 - Code: `project` · RESO: SubdivisionName
 - Ghi chú: trạng thái theo vòng đời là huy hiệu («Trạng thái dự án»), nhãn «Dự án» không đổi; dự án hiện trên Invest khi đạt tiêu chí của mục 39 (kế hoạch thi công bản 2).
+- Tham số URL: `project` — bộ lọc «Dự án» trên trang Bán, Cho thuê (CG14), chỉ trong chế độ «Chỉ căn giá tốt»: mã nút dự án, nhiều giá trị phân cách dấu phẩy; mỗi lựa chọn ghi «N căn giá tốt» (số tin trước gom); chế độ thường bỏ qua tham số nhưng giữ trên URL.
 _Avoid_: đại đô thị
 
 **Phân khu**: Một phần/phase của dự án do cùng chủ đầu tư phát triển (Sapphire, The Rainbow) — `node_type = subzone`. Khác chủ đầu tư hoặc mở bán riêng thì là dự án con, không phải phân khu. Tên phân khu trùng giữa các dự án nên chỉ resolve qua matcher 2 tầng. Khu thấp tầng do chủ đầu tư công bố là phân khu, không phải toà (mục 71).
@@ -62,6 +63,14 @@ _Avoid_: giỏ hàng
 **Mức gắn**: Mức sâu nhất một tin gắn được vào danh bạ: căn · trục · toà · phân khu · dự án · xã/phường. Gắn dự án hay toà chỉ tăng mức gắn, chưa phải B2 (B2 là gắn được căn — FRAMING). Chỉ số chính của danh bạ dự án là phân bố tin theo mức gắn, mỗi đêm theo nguồn × loại nhà (DA9).
 - Code: phát biểu `UniversalPropertySubId` · `UniversalPropertyId` (`universal_property_id`) · `subzone_node_id` · `project_node_id` · `area_id` trên tin; view `offer_building` (`status` `gan` · `xung_dot`, một tin một nơi gắn) · RESO: UPI + SubdivisionName / ComplexName + City
 _Avoid_: mức khớp
+
+**Chỉ tới tỉnh**: Tin có khu vực nhưng khu ấy là tỉnh/thành, chưa xuống xã/phường. Không tính là có phường, không tính là đủ trường lõi trên Dòng chảy dữ liệu (DF7); là một ô «chưa gắn» của phân bố mức gắn, cạnh «Chưa có khu vực».
+- Code: `areas.region_type = 'market'` trên `sale_offers.area_id`; ô `chi_tinh` của dòng `do1-muc-gan` · Slug URL: —
+_Avoid_: có phường (khi khu là tỉnh)
+
+**Tỉ lệ cộng dồn**: Phần trăm tin của một ô gắn tới một mức hoặc sâu hơn (vd «Dự án trở xuống» gồm dự án, phân khu, toà, trục, căn). Cảnh báo mức gắn so tỉ lệ này với trung bình 7 ngày, nên tin đi sâu hơn không làm tụt.
+- Code: `congDon` (`pipeline/lib/muc-gan.mjs`) · Slug URL: —
+_Avoid_: tỉ lệ mức sâu nhất (khi nói về cảnh báo)
 
 **Trạng thái dự án**: Huy hiệu vòng đời cạnh nhãn «Dự án»: «Sắp mở bán» · «Đang mở bán» · «Đã bàn giao». URL, tìm kiếm và bộ lọc không đổi theo trạng thái (mục 39).
 - Code: phát biểu trên nút dự án · RESO: DevelopmentStatus + extension SalesStatus, HandoverDate
@@ -541,6 +550,7 @@ _Avoid_: lợi nhuận, NOI
 
 **Độ tin cậy**: Mức chắc của một ước tính, theo cỡ mẫu, phạm vi lùi và độ phân tán giá — luôn hiện cạnh số ước tính.
 - Code: `confidence (ước tính)` · RESO: không có
+- Trên căn giá tốt (CG14): mức chắc của phép so giá, chỉ theo số căn của nhóm so cấp dự án (`n` của dòng hạng) — «cao» từ 50 căn, «trung bình» từ 20 tới 49, «thấp» từ 10 tới 19; ghi cuối dòng lý do «So với N căn ở {dự án} · thấp hơn trung vị X% · độ tin cậy {mức}» bằng chữ thường, không Badge (code `dealConfidence`).
 
 **Độ tin trích xuất**: Độ chắc của parser khi đọc một tin rao (high | medium | low) — chỉ dùng ở Ops, khác độ tin cậy của ước tính.
 - Code: `sale_offers.confidence` · RESO: không có
@@ -813,9 +823,9 @@ _Avoid_: tên nguồn thật, mọi số của nguồn này
 - Code: `calibration (S02)` · RESO: —
 _Avoid_: calibration
 
-**Hàng duyệt**: Hàng chờ người phán quyết đề xuất của máy/agent — LLM không ghi dữ liệu trực tiếp (luật 7). Ba loại thẻ có
-giao diện: Ghép căn (`entity_match`), Bổ sung tin (`agent_output` `enrich:`), Người (`data_quality` `nguoi:`, HD17); loại khác
-hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn trạng thái sau khi quyết là nhãn đáp án đã bấm (Cùng căn, Khác căn,
+**Hàng duyệt**: Hàng chờ người phán quyết đề xuất của máy/agent — LLM không ghi dữ liệu trực tiếp (luật 7). Bốn loại thẻ có
+giao diện: Ghép căn (`entity_match`), Bổ sung tin (`agent_output` `enrich:`), Người (`data_quality` `nguoi:`, HD17), Căn lệch
+(`data_quality` `s09-can-lech:`, DA43); loại khác hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn trạng thái sau khi quyết là nhãn đáp án đã bấm (Cùng căn, Khác căn,
 Đã áp, Đã gộp…). Chọn thẻ theo Hộp hạng mục, quyết liền ở Chế độ duyệt (OD2). Chỉ ở máy thu; duyệt trên cloud là hàng TV13.
 - Code: `review_queue` · RESO: —
 - Slug URL: `review`
@@ -823,6 +833,11 @@ hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn t
 - Ghi chú: Tiêu đề trang `/ops/review` là «Hàng duyệt» từ ON12 (24/10). `/ops/review?card=<id>` mở thẳng sheet của thẻ `<id>`
   (OD1), kể cả thẻ đã quyết. `/ops/review?category=<mã Hạng mục duyệt>` chọn sẵn một mục của Hộp hạng mục (OD2).
 _Avoid_: Review Queue, hàng chờ
+
+**Căn lệch**: Thẻ duyệt của một toà có căn cao tầng S09 không khớp căn nguồn khác đã có, kèm số căn theo từng loại lệch (khác tầng,
+không có số căn, khớp nhiều, tầng ngoài khuôn, chỉ S09 có). Bấm nút nào cũng không đổi dữ liệu: chỉ ghi trạng thái thẻ và nhật ký.
+- Code: `review_queue` `data_quality` mã `s09-can-lech:<mã toà>` · `unit_mismatch` · RESO: không có — extension local
+_Avoid_: căn lỗi, căn trùng
 
 **Lý do quyết định**: Câu ghi kèm khi quyết một thẻ ở Hàng duyệt, tối đa 1.000 ký tự; ghi vào thẻ và nhật ký Ops trong cùng một giao dịch với quyết định (PL3). Người để trống thì nhãn đáp án đã bấm là lý do (OD2, Q4), nên lý do không bao giờ rỗng; riêng «Bỏ» ở thẻ Bổ sung tin còn bắt gõ tay tới khi thẻ phân được ghi đè (OD4). Nhãn ô: «Lý do».
 - Code: `review_queue.decision_note` · `ops_audit.detail.ly_do` · RESO: không có — extension local
@@ -832,10 +847,10 @@ _Avoid_: ghi chú, comment, note
 - Code: `review_queue.ai_suggestion`, `ai_reasoning` · RESO: —
 _Avoid_: AI tự tin, điểm B, gợi ý mặc định
 
-**Hạng mục duyệt**: Câu hỏi người duyệt thật sự trả lời ở một thẻ, khác loại thẻ: Ghép căn, Gộp Người, Luật và AI khác nhau,
+**Hạng mục duyệt**: Câu hỏi người duyệt thật sự trả lời ở một thẻ, khác loại thẻ: Ghép căn, Gộp Người, Căn lệch, Luật và AI khác nhau,
 Bổ sung tin, Đối chiếu ý định, Đối chiếu giá, Đối chiếu diện tích, Loại khác. Suy từ chính thẻ lúc quyết (báo cáo soát Ops
 07/11 §e1). «Bổ sung tin» còn gộp điền ô trống, ghi đè, trùng giá trị đang lưu tới khi thẻ hiện giá trị đang lưu (OD4).
-- Code: `reviewCategory` (`app/src/lib/ops/review-hang-muc.ts`) · `ops_audit.detail.category` (`unit_match`, `party_merge`,
+- Code: `reviewCategory` (`app/src/lib/ops/review-hang-muc.ts`) · `ops_audit.detail.category` (`unit_match`, `party_merge`, `unit_mismatch`,
   `rule_vs_ai`, `fill`, `intent_check`, `price_check`, `area_check`, `other`) · RESO: —
 _Avoid_: loại thẻ (là `item_type`), nhóm thẻ
 

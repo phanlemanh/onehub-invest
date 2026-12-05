@@ -80,6 +80,10 @@ executors:
     s06td_pham_vi: "bash _acceptance/s06-thu-duoi-do/probes/pham-vi.sh"   # s06-thu-duoi-do E8 — nhánh chỉ đổi ba tệp của làn thu
     s06td_dot_bien: "node _acceptance/s06-thu-duoi-do/probes/dot-bien.mjs"   # s06-thu-duoi-do E1b–E3b — chiều đỏ chạy trong lượt chấm: bản chép tạm, phá cổng vòng đời / dừng gặp tin đã có / nhận diện 403-429
     s06tl_test: "node --test scripts/thu-duoi-s06.test.mjs scripts/install-cron-chi.test.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1–E4, E6–E8 — 22 ca, shim node, không DB, không mạng
+    s03lk_test: "node --test scripts/nap-ts-order.test.mjs scripts/nap-argmax.test.mjs scripts/thu-duoi-s06.test.mjs"   # s03-liet-ke-snapshot-mot-lenh E1 — 52 ca, shim, không DB, không mạng
+    s03lk_mau: "node _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs --mau"   # s03-liet-ke-snapshot-mot-lenh E2 — khối liệt kê cũ/mới trên cây mẫu
+    s03lk_that: "node _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs --that"   # s03-liet-ke-snapshot-mot-lenh E3 — cây snapshot thật, chỉ đọc hệ tệp, máy thu
+    s03lk_cay: "node _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs --cay-s06"   # s03-liet-ke-snapshot-mot-lenh E4 — cấy bỏ bước (c), đúng ba ca đỏ
     s06tl_dot_bien: "node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/dot-bien.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1b, E2b — chiều đỏ: bản chép tạm, phá kiểm pid sống / bước nhường
     s06tl_chon_nap: "bash db/db-thu.sh oneinvest_suite_s06tl --chay-trong node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs"   # s06-thu-duoi-lich-va-chon-snapshot E1c, E3c, E4c, E5, E6c — wrapper + import-chotot thật trên cụm dùng một lần, DB trống từ migration
     s06tl_pham_vi: "bash _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh"   # s06-thu-duoi-lich-va-chon-snapshot E9 — không cài lịch, sáu tệp, test cách ly
@@ -112,6 +116,7 @@ executors:
     cg7_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg7 --chay node --import tsx --test --test-concurrency=1 tests/can-gia-tot-invest.test.tsx"   # can-gia-tot-tren-invest E1–E9 — trang Bán, Cho thuê, Trang tin dựng thật trên lược đồ tạm, ma trận viết trước, đột biến trên bản sao câu truy vấn
     hg1_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_hg1 --chay node --import tsx --test --test-concurrency=1 tests/hang-gia-tren-trang-tin.test.tsx"   # hang-gia-tren-trang-tin E1–E6 — Trang tin và thẻ dựng thật trên lược đồ tạm, dòng hạng nạp qua câu SQL thật của 422
     vt0_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_vt0 --chay node --import tsx --test --test-concurrency=1 tests/ten-du-an-tren-tin.test.tsx"   # ten-du-an-tren-tin E1–E6 — thẻ và Trang tin dựng thật trên lược đồ tạm, ma trận viết trước
+    cg14_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg14 --chay node --import tsx --test --test-concurrency=1 tests/gia-tot-theo-vi-tri-invest.test.tsx"   # gia-tot-theo-vi-tri-invest E1–E7 — trang Bán, Cho thuê, Trang tin dựng thật trên lược đồ tạm, dòng hạng chèn thẳng ghim từng ô, ma trận viết trước
     pl37_db: "bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/lib/nguyen-van-theo-tin.test.mjs pipeline/tests/nguyen-van-theo-tin.itest.mjs"   # hien-toa-phan-khu-nguyen-van E1–E3 — bước điền nguyên văn trên DB của riêng lượt, ma trận viết trước
     pl37_sync: "bash db/db-thu.sh oneinvest_suite_pl37s --chay-trong node --test pipeline/sync-cloud-nguyen-van.test.mjs"   # hien-toa-phan-khu-nguyen-van E4 — mẻ sync chạy khô, bộ che tên nguồn, không DDL ngoài ap.md
     pl37_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_pl37a --chay node --import tsx --test --test-concurrency=1 tests/hien-toa-phan-khu-nguyen-van.test.tsx"   # hien-toa-phan-khu-nguyen-van E5–E8 — Trang tin dựng thật trên lược đồ tạm
@@ -238,6 +243,7 @@ executors:
     sstl_cau_hinh: "node --test --test-name-pattern=S4V-AC-6 scripts/suite-neu-doi.test.mjs && bash _acceptance/s4-suite-theo-vung/probes/cau-hinh-khong-doi.sh"   # suite-scripts-vao-luot-cham E6 — bảy suite, lệnh cũ nguyên byte
     icc_test: "node --test scripts/install-cron-chi.test.mjs"   # install-cron-chi AC-1, AC-2, AC-4 — HOME giả + launchctl giả, không DB
     tsdt_mot: "node --test scripts/db-thu.test.mjs"   # test-suite-db-thu E1, E1b, E1c, E8 — docker giả, không DB; từ dau-luoc-do-ban-mau E8 tệp có thêm ca DL- cần Postgres :5433
+    dn_mot: "node --test --test-name-pattern='^D[NT]-' scripts/db-thu.test.mjs"   # db-thu-nguon E1–E4 — chỉ ca docker giả (DT-, DN-), không Postgres; chạy được trên máy thu không cần s4
     dau_luoc_do: "node --test --test-name-pattern=^DL- scripts/db-thu.test.mjs"   # dau-luoc-do-ban-mau E1–E7, E9 — Postgres :5433 thật, chỉ DB postgres và oneinvest_suite_dau_<pid>
     design_floor_vung: "node --test scripts/design-floor-vung.test.mjs"   # noi-design-floor — vùng giao diện liệt kê dương khớp thư mục components trừ VENDOR_DIRS; bộ khớp + sàn S4 nạp từ kit (CI không cài kit thì bỏ qua có lời)
     audit_all: "node --test scripts/audit-all.test.mjs"   # audit-all trong hộp (AU5 + ON16 gốc log ở checkout chính) — không cần DB
@@ -470,6 +476,7 @@ executors:
     pl46_hoi_quy: "git diff c308f12764eaff845cc58caacd950e64a7c25790 -- pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/s03-loc-gia-thue-sai.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs pipeline/parse.test.mjs | grep -q \"^-[^-]\" && exit 1; node --test pipeline/scripts/transform-zalo-loai-tin.test.mjs pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs pipeline/scripts/yeu-cau-khong-thanh-tin-thue.test.mjs pipeline/scripts/s03-thu-lai-tin-roi-oan.test.mjs pipeline/scripts/s03-loc-gia-thue-sai.test.mjs pipeline/scripts/gia-ty-chan-dong.test.mjs pipeline/scripts/gia-ty-sau-khoang-trang.test.mjs pipeline/scripts/va-doc-tin.test.mjs pipeline/scripts/cam-mau-s03.test.mjs pipeline/parse.test.mjs"   # s03-chu-in-dam-unicode-doc-nham-thue E8 — test cũ chỉ được thêm ca
     pl43_ac4: "set -o pipefail; cd pipeline && bash ../db/db-thu.sh oneinvest_suite_pl43 --chay node --test --test-name-pattern 'PL43-AC-4' scripts/s03-thu-lai-tin-roi-oan.itest.mjs 2>&1 | awk '{print > \"/dev/stderr\"} /^ℹ pass /{p=$3} /^ℹ fail /{f=$3} /^ℹ skipped /{s=$3} END{exit !(p>=1 && f==0 && s==0)}'"
     dapi_an: bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/tin-hien-thi.test.ts test/listing-reso.test.ts test/dong-ba-route.test.ts'
+    s09_can_ham: "node --test pipeline/lib/s09-can-cao-tang.test.mjs"   # nap-s09-can-cao-tang-vao-danh-ba E3 — hàm tách mã căn S09, thuần
     # canh-bao-day-toi-nguoi (VH1) — bộ đẩy cảnh báo; gh giả ghi sổ, không gọi GitHub thật
     vh1_dieu_kien: "node --test --test-name-pattern 'VH1-AC-1 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E1
     vh1_khu_trung: "node --test --test-name-pattern 'VH1-AC-2 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E2
@@ -501,6 +508,9 @@ executors:
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
+    ht58_test: "node --test --test-concurrency=1 scripts/chep-db-sang-m5-nap.test.mjs scripts/chep-db-sang-m5.test.mjs"   # chep-db-m5-nap-khong-can-passwd E1–E3 — test thuần, không DB, giả lập thiếu passwd
+    ht58_ranh_gioi: "bash -c 'b=$(git merge-base HEAD origin/main); l=$(git diff --name-only $b HEAD | grep -vE \"^(scripts/chep-db-sang-m5\\.mjs|scripts/chep-db-sang-m5-nap\\.test\\.mjs|_acceptance/|PRODUCT-MAP\\.md|LO-TRINH\\.html)\"); if [ -n \"$l\" ]; then echo \"tệp ngoài ranh giới: $l\"; exit 1; fi; echo \"ranh giới đúng\"'"   # chep-db-m5-nap-khong-can-passwd E4
+    ht58_soat_m5: "node scripts/ci-test-local.mjs --job scripts"   # chep-db-m5-nap-khong-can-passwd E5 — job scripts của CI trên bản sạch, container node bằng uid không có dòng passwd (đúng điều kiện M5)
     dapi_tvt_so_that: "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu TSX_TSCONFIG_PATH=data-api/tsconfig.json node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/data-api-truong-vi-tri/probes/so-that.mts"   # data-api-truong-vi-tri E6 — đếm API = SQL trên DB máy thu, chỉ đọc
     dapi_tvt_pham_vi: "node _acceptance/data-api-truong-vi-tri/probes/pham-vi.mjs"   # data-api-truong-vi-tri E8 — phạm vi tệp đổi
     sll_db: "bash db/db-thu.sh oneinvest_suite_sll --chay node --test --test-concurrency=1 pipeline/tests/sao-luu-lui.itest.mjs"   # sao-luu-lui-gan-toa AC-3 — lệnh thật trên DB lượt
@@ -519,6 +529,9 @@ executors:
     vt0_dem_may_thu: "cd app && node --import tsx ../_acceptance/ten-du-an-tren-tin/probes/do-may-thu.mts"   # ten-du-an-tren-tin E8 — bản chép DB máy thu trên M5, READ ONLY: số dòng toà và thẻ có thị trường qua loader thật so câu đếm độc lập
     pl37_dem_may_thu: "cd app && node --import tsx ../_acceptance/hien-toa-phan-khu-nguyen-van/probes/do-may-thu.mts"   # hien-toa-phan-khu-nguyen-van E9 — bản chép DB máy thu trên M5, READ ONLY: số tin có dòng toà/phân khu trước và sau qua loader thật so câu đếm độc lập
     vt0_dem_cloud: "node _acceptance/ten-du-an-tren-tin/probes/do-cloud.mjs"   # ten-du-an-tren-tin E12 — sau triển khai, chỉ đọc (status: not-run trong lượt chấm)
+    cg14_dem_may_thu: "cd app && node --import tsx ../_acceptance/gia-tot-theo-vi-tri-invest/probes/do-may-thu.mts"   # gia-tot-theo-vi-tri-invest E9 — bản chép DB máy thu trên M5, READ ONLY: dự án × số tin qua loader thật so câu đếm độc lập
+    cg14_dem_cloud: "node _acceptance/gia-tot-theo-vi-tri-invest/probes/do-cloud.mjs"   # gia-tot-theo-vi-tri-invest E10 — sau triển khai, chỉ đọc (status: not-run)
+    cg14_tu_vung: "node _acceptance/gia-tot-theo-vi-tri-invest/probes/tu-vung.mjs"   # gia-tot-theo-vi-tri-invest E14 — CONTEXT.md và hằng chữ một chỗ
     ht47_duong_pg: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E1 ' pipeline/sync-cloud-swap-pg.test.mjs"   # HT47 sync-cloud-swap-vuot-tran-cong-mgmt — cụm PostGIS dùng một lần (role sync_swap là của cả cụm)
     ht47_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E2 ' pipeline/sync-cloud-swap-pg.test.mjs"
     ht47_thieu_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E3 ' pipeline/sync-cloud-swap-pg.test.mjs"
@@ -1196,6 +1209,7 @@ executors:
     sts_assert: "node _acceptance/sd3-test-chiu-song-song/probes/song-song.mjs assert"   # sd3-test-chiu-song-song E3 — thông điệp assert giữ nguyên
     sts_pham_vi: "bash _acceptance/sd3-test-chiu-song-song/probes/pham-vi.sh"   # sd3-test-chiu-song-song E4
     tsdt_that: "bash _acceptance/test-suite-db-thu/probes/that.sh"   # test-suite-db-thu E2 — :5433 thật, chỉ DB thử
+    dn_that: "DB_THU_NGUON=oneinvest_may_thu bash _acceptance/db-thu-nguon/probes/that.sh"   # db-thu-nguon E5 — :5433 thật của M5, nguồn oneinvest_may_thu chỉ đọc; ba lần chép (~20′); máy không có nguồn thoát 2
     dau_luoc_do_chung: "node _acceptance/dau-luoc-do-ban-mau/probes/dau-chung.mjs"   # dau-luoc-do-ban-mau E8b — dấu DB chung thật, chỉ đọc catalog
     tsdt_chung: "node _acceptance/test-suite-db-thu/probes/song-song.mjs chung"   # test-suite-db-thu E3 — đối chứng, bản chép đóng vai DB chung
     tsdt_rieng: "node _acceptance/test-suite-db-thu/probes/song-song.mjs rieng"   # test-suite-db-thu E4 — SD-AC-6 trên DB riêng khi bên ghi chạy
@@ -1266,6 +1280,7 @@ executors:
     chm_api: "node scripts/chuyen-huong-ma-thi-truong/acceptance.mjs api"
     chm_scope: "bash _acceptance/chuyen-huong-ma-thi-truong/probes/scope.sh \"$PWD\""
     chm_app_test: "node scripts/chuyen-huong-ma-thi-truong/acceptance.mjs app-test"
+    ht44_pham_vi: "node _acceptance/chm-api-sau-insights-410/probes/pham-vi.mjs"   # chm-api-sau-insights-410 E3 — chỉ itest chm và tệp hồ sơ đổi
     ctt_cong_launchd: "bash _acceptance/cong-tac-that/probes/cong-launchd.sh \"$PWD\""
     ctt_khong_cung: "bash _acceptance/cong-tac-that/probes/khong-cung.sh \"$PWD\""
     ctt_scope: "bash _acceptance/cong-tac-that/probes/scope.sh \"$PWD\""
@@ -1320,6 +1335,8 @@ executors:
     s09_ranh_gioi: "node pipeline/scripts/s09-ranh-gioi.mjs --base origin/main"   # toa-s09-hai-khu-vao-danh-ba E9 — vùng, tầng A, 097 áp hai lần
     s09_toa_db: "node --test --test-concurrency=1 pipeline/lib/s09-danh-ba-can.test.mjs pipeline/scripts/danh-ba-s09-toa.itest.mjs"   # nap-s09-toa-tang-vao-danh-ba E1, E3–E6, E8, E9 — DB thử riêng lượt oneinvest_dbv_s09t_<pid> dựng từ db/migrations (db-thu-dbv.mjs), xoá khi xong; không đụng DB oneinvest
     s09_toa_that: "node pipeline/scripts/danh-ba-s09-toa-that.mjs --tran-phut 40"   # nap-s09-toa-tang-vao-danh-ba E2, E10, E12 — chỉ đọc DB máy thu (chép sang DB thử để dựng), trần 40 phút, chỉ in số; ngoài CI
+    s09_can_db: "node --test --test-concurrency=1 pipeline/lib/ten-nguon-tang.test.mjs pipeline/lib/s09-can-dung.test.mjs pipeline/lib/s09-can-s08-sau.test.mjs pipeline/scripts/danh-ba-s09-can.itest.mjs"   # nap-s09-can-cao-tang-vao-danh-ba E1, E4–E9 — DB thử riêng lượt dựng từ db/migrations (db-thu-dbv.mjs), xoá khi xong; không đụng DB oneinvest
+    s09_can_that: "node pipeline/scripts/danh-ba-s09-can-that.mjs --tran-phut 40"   # nap-s09-can-cao-tang-vao-danh-ba E2, E10 — chỉ đọc DB máy thu (chép sang DB thử để dựng), trần 40 phút, chỉ in số; ngoài CI
     s09_v16_db: "node --test --test-concurrency=1 pipeline/lib/s09-danh-ba-v16.test.mjs pipeline/scripts/s09-v16.itest.mjs"   # nap-s09-quy-can-va-can-cao-tang E1–E4, E9 — DB thử riêng lượt dựng từ db/migrations, xoá khi xong; không đụng DB oneinvest
     s09_v16_that: "node pipeline/scripts/s09-v16-that.mjs --tran-phut 40"   # nap-s09-quy-can-va-can-cao-tang E5, E6 — chép DB máy thu sang DB thử, đọc thư mục chờ v16 (kiểm băm), chỉ in số; ngoài CI
     s09_v16_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_qc --chay node --import tsx --test --test-concurrency=1 tests/registry-quy-can.test.tsx"   # nap-s09-quy-can-va-can-cao-tang E7, E8, E9b — route thật /ops/registry trên lược đồ tạm
@@ -1426,6 +1443,7 @@ executors:
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10
     vt0_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # ten-du-an-tren-tin E10
+    cg14_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offers-region.tsx app/src/components/listing/offers-filter-sheet.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gia-tot-theo-vi-tri-invest E12
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.
     gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app"   # script tier (a11y/slop)
     gate_don_hex_tho: "for f in app/src/components/finder/bins.ts app/src/components/finder/choropleth-map.tsx app/src/components/listing/listings-map.tsx app/src/components/mini-map.tsx app/src/components/ops/data-flow/flow-journey.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # don-hex-tho E8 — gate từng tệp giao diện của vòng (gate không tự nối tệp từ paths); giám sát duyệt U1-63

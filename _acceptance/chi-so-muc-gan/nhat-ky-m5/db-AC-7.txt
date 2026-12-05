@@ -1,0 +1,15 @@
+bat-dau 2026-12-03T11:45:12Z tai { 3.53 3.50 5.03 } :: bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-7
+db-thu: cụm dùng một lần one-invest-db-thu-41749 cổng 127.0.0.1:34092 — dựng cụm + migration 7 s
+✔ DA14-AC-7 600: with_ward và complete chỉ đếm khu cấp phường; cột khác bằng 600 trên main (165.249375ms)
+✔ DA14-AC-7 đột biến trả area_id IS NOT NULL đỏ, thông điệp nêu with_ward (62.9115ms)
+✔ DA14-AC-7 đột biến complete trả area_id IS NOT NULL đỏ, thông điệp nêu complete (61.17425ms)
+✔ DA14-AC-7 600: khu cấp quốc gia không phải phường; tin phường thiếu giá có phường mà không đủ trường lõi (44.101792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.62475
+__EXIT=0 8s
