@@ -7,7 +7,7 @@ reason: "9/9 eval đạt (E1–E7, E9 trên M5; E8 trên Mac mini dưới khoá 
 verified_by: M5.PB23 (phiên chấm trên máy M5, bộ chạy tuần tự hạng 2) + E8 do U2 chạy trên Mac mini, PB23 đọc log thô
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b6644ad0158ca316ff1bfcc6f94207ef5892df70
+verified_commit: b03db3ea159f4cb8b8849fd46417b41fa974138e
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -166,3 +166,7 @@ Bốn mục thấp vòng 1 còn nguyên, thêm một mục thấp về log E8 �
 ## Ngoài hợp đồng
 
 - (không có)
+
+### Re-pin lần 1 — 2026-12-05, do CI: test NG0 bỏ qua khi thiếu DATABASE_URL (suite và eval trên bản chép bỏ đi của localhost:5433/oneinvest_may_thu; E8 chép từ oneinvest_may_thu)
+run_id: repin-20261205T153815Z-12110
+sha: b03db3ea159f4cb8b8849fd46417b41fa974138e · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
