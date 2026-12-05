@@ -3,10 +3,10 @@ schema_version: 1
 slug: thuoc-tinh-nguon-s06
 feature: Nhà đầu tư mở Trang tin S06 trên Invest và thấy nội thất, pháp lý, hướng, tầng lấy từ trường nguồn, kèm nhãn nguồn
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-05T10:57:46Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -61,3 +61,9 @@ Ngoài phạm vi: S03 (SV2); bộ lọc Ops (CG12, dựng trên TS1); data-api; 
 - Kết quả nào là SỐNG: [đề xuất] Số tin hiện được có từng trường trên màn từ 0 lên, khớp đếm cột chuẩn ở máy thu sau khi lọc giá trị rỗng (trần 30/11 theo khoá thô: nội thất 44.586 · pháp lý 39.066 · hướng 12.616 · tầng 3.757); floor_raw S06 không còn 0. Lệnh đo: phụ lục P3 của docs/research/audit-truong-tin-invest-3011.md
 - Kết quả nào là CHẾT: [đề xuất] chưa đạt «Số tin hiện được có từng trường trên màn từ 0 lên, khớp đếm cột chuẩn ở máy thu sau khi lọc giá trị rỗng (trần 30/11 theo khoá thô: nội thất 44.586 · pháp lý 39.066 · hướng 12.616 · tầng 3.757); floor_raw S06 không còn 0. Lệnh đo: phụ lục P3 của docs/research/audit-truong-tin-invest-3011.md» khi hết timebox
 - Timebox: [đề xuất] 2026-12-13 (mốc Căn giá tốt theo vị trí và thông số trên Invest: tầng, diện tích suy ra, hướng, view, nội thất, ảnh)
+
+## Quyết định Cổng Đáng
+
+- 2026-12-05: Mạnh gõ ở phiên P2 nguyên văn «Làm TS1» (date -u ngay sau khi nhận: 10:57:46Z). P2 đọc là trả lời Hỏi-1 theo khuyến
+  nghị: làm cả TS1, không tách riêng tầng sang MS3.
+- Hỏi-2 (DDL và ghi trên cloud) CHƯA có lời: TS1 làm phần máy thu trước; phần cloud hỏi riêng ở Cổng Phạm vi.
