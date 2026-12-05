@@ -10,7 +10,7 @@ export const MILESTONES: readonly { key: MilestoneKey; label: string }[] = [
   { key: "stack_linked", label: "Khớp trục" },
   { key: "unit_linked", label: "Gắn căn" },
   { key: "project_ranked", label: "Có hạng cấp dự án" },
-  { key: "building_ranked", label: "Có hạng cấp toà" },
+  { key: "building_ranked", label: "Có hạng cấp phân khu, toà" },
 ]
 
 export type MilestonePoint = { day: string; value: number | null }
