@@ -234,8 +234,8 @@ test("TDB-AC-1 cloud hay thiếu bảng buildings: «Chỉ ở máy thu», khôn
     process.env.VERCEL = "1"
     for (const html of [await htmlDanhBa(), await htmlDuAn(N.D1)]) assert.match(html, /Chỉ ở máy thu/)
     assert.equal(chamDanhBa(), 0, "TDB-AC-1 cloud vẫn truy vấn")
-    // Chiều đỏ: bỏ nhánh cloud → bản chép truy vấn danh bạ.
-    const dot = await banChep<typeof import("../src/components/ops/registry/registry-content")>("src/components/ops/registry/registry-content.tsx", [['process.env.VERCEL === "1" || ', ""]])
+    // Chiều đỏ: bỏ nhánh «thiếu bảng» (DN4: cloud chưa có bảng danh bạ → chế độ `vang`) → bản chép truy vấn danh bạ.
+    const dot = await banChep<typeof import("../src/components/ops/registry/registry-content")>("src/components/ops/registry/registry-content.tsx", [['if (che === "vang") return <RegistryView mode="cloud" />', ""]])
     renderToStaticMarkup(await dot.RegistryContent())
     assert.throws(() => assert.equal(chamDanhBa(), 0, "TDB-AC-1 cloud vẫn truy vấn"), /TDB-AC-1 cloud vẫn truy vấn/)
     delete process.env.VERCEL

@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg"
 
 import { pool } from "../../db"
-import { docDanhBa, type NutDanhBa } from "./doc"
+import { docDanhBa, theoCheDo, type CheDoDanhBa, type NutDanhBa } from "./doc"
 
 /**
  * Một dự án của danh bạ (/ops/registry/[nodeId]): cây con (phân khu), toà theo nút cha, căn theo toà. Chỉ SELECT.
@@ -87,11 +87,13 @@ ORDER BY 1, 2`
  * Đọc một dự án. Nút không tồn tại hay không phải dự án gốc (phân khu mở qua dự án của nó) → null (trang trả 404).
  * Số đếm của nút đi qua `docDanhBa` để trang chi tiết và trang danh sách không thể lệch nhau.
  */
-export async function docDuAn(id: number, q: Q = pool): Promise<MotDuAn | null> {
+export async function docDuAn(id: number, q0: Q = pool, che: CheDoDanhBa = "may-thu"): Promise<MotDuAn | null> {
+  // Cloud: v_toa_nut_vung → bảng toa_nut_vung, registry_aliases → registry_object_aliases (doc.ts `sqlCloud`).
+  const q = theoCheDo(q0, che)
   const goc = await q.query<{ node_type: string }>(`SELECT node_type FROM asset_nodes WHERE id = $1`, [id])
   if (goc.rows[0]?.node_type !== "project") return null
   const [danhBa, toa, can, maNoi] = await Promise.all([
-    docDanhBa(q),
+    docDanhBa(q0, che),
     q.query<{ building_key: string; nut_id: number; nut_id_goc: number | null; ten_nut_goc: string | null; nguon_nut: string; catalog_tier: string; ten: string[]; ma_nguon: string[]; nguon: string[]; so_truc: number; so_can: number }>(SQL_TOA, [id]),
     q.query<{ unit_key: string; building_key: string; floor: string | null; catalog_tier: string; truc: string | null; ma: string | null; nguon: string[] }>(SQL_CAN, [id]),
     q.query<{ source: string; ma: string }>(SQL_MA_NOI, [id]),

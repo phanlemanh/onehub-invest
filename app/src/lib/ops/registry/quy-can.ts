@@ -2,6 +2,7 @@ import type { PoolClient } from "pg"
 
 import { pool } from "../../db"
 import type { KetQua } from "../thuoc-tinh-can"
+import { theoCheDo, type CheDoDanhBa } from "./doc"
 
 /**
  * Quỹ căn S09 trên Danh bạ Ops (DA56 `nap-s09-quy-can-va-can-cao-tang`). Chỉ SELECT trên hai view của migration 130
@@ -58,19 +59,35 @@ SELECT DISTINCT ON (v.can_id) v.can_id, v.ma_can, v.loai_hinh, v.phong_ngu::floa
     ON l.source_project_id = v.du_an_id
  ORDER BY v.can_id`
 
+/**
+ * Cloud (DN4, Hỏi-3): quỹ căn chi tiết (giá từng căn) ở lại máy thu; số đếm lên cloud ở `registry_catalog_counts` — ba nguồn
+ * `S09-quy-du-an` · `S09-quy-can` · `S09-quy-co-gia`, `node_id` > 0 đã nối, 0 có thẻ chưa duyệt, -1 ngoài danh mục (cùng ba phần của SQL_TONG).
+ */
+const SQL_TONG_CLOUD = `
+SELECT coalesce(sum(n) FILTER (WHERE source = 'S09-quy-can'), 0)::int AS can,
+       coalesce(sum(n) FILTER (WHERE source = 'S09-quy-co-gia'), 0)::int AS co_gia,
+       coalesce(sum(n) FILTER (WHERE source = 'S09-quy-du-an'), 0)::int AS du_an,
+       coalesce(sum(n) FILTER (WHERE source = 'S09-quy-du-an' AND node_id > 0), 0)::int AS noi,
+       coalesce(sum(n) FILTER (WHERE source = 'S09-quy-du-an' AND node_id = 0), 0)::int AS the_chua,
+       coalesce(sum(n) FILTER (WHERE source = 'S09-quy-du-an' AND node_id = -1), 0)::int AS ngoai
+  FROM registry_catalog_counts WHERE source LIKE 'S09-quy-%'`
+
 const loi = (e: unknown) => ({ ok: false as const, loi: e instanceof Error ? e.message : String(e) })
 
-export async function docQuyCanTong(q: Q = pool): Promise<KetQua<QuyCanTong | null>> {
+export async function docQuyCanTong(q0: Q = pool, che: CheDoDanhBa = "may-thu"): Promise<KetQua<QuyCanTong | null>> {
   try {
-    if (!(await q.query<{ co: boolean }>(CO_130)).rows[0]?.co) return { ok: true, data: null }
-    const r = (await q.query<{ can: number; co_gia: number; du_an: number; noi: number; the_chua: number; ngoai: number }>(SQL_TONG)).rows[0]
+    const q = theoCheDo(q0, che)
+    if (che !== "cloud" && !(await q.query<{ co: boolean }>(CO_130)).rows[0]?.co) return { ok: true, data: null }
+    const r = (await q.query<{ can: number; co_gia: number; du_an: number; noi: number; the_chua: number; ngoai: number }>(che === "cloud" ? SQL_TONG_CLOUD : SQL_TONG)).rows[0]
     return { ok: true, data: { can: r.can, coGia: r.co_gia, duAn: r.du_an, noi: r.noi, theChua: r.the_chua, ngoaiDanhMuc: r.ngoai } }
   } catch (e) {
     return loi(e)
   }
 }
 
-export async function docQuyCanDuAn(nodeId: number, q: Q = pool): Promise<KetQua<CanQuyCan[] | null>> {
+/** Cloud: quỹ căn chi tiết không lên cloud (Hỏi-3) → `null` như DB chưa áp 130: trang không hiện ô, không báo lỗi. */
+export async function docQuyCanDuAn(nodeId: number, q: Q = pool, che: CheDoDanhBa = "may-thu"): Promise<KetQua<CanQuyCan[] | null>> {
+  if (che === "cloud") return { ok: true, data: null }
   try {
     if (!(await q.query<{ co: boolean }>(CO_130)).rows[0]?.co) return { ok: true, data: null }
     const rows = (await q.query<{ can_id: string; ma_can: string | null; loai_hinh: string | null; pn: number | null; wc: number | null; dt_min: number | null; dt_max: number | null; gia_min: number | null; gia_max: number | null; dg_min: number | null; dg_max: number | null; trang_thai_ban: string | null }>(SQL_DU_AN, [nodeId])).rows

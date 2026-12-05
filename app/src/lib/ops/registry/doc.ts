@@ -12,6 +12,54 @@ import { pool } from "../../db"
 
 type Q = Pick<PoolClient, "query">
 
+/**
+ * DN4 `danh-ba-len-cloud`: ba chế độ của trang Danh bạ. `may-thu` — DB máy thu (đọc view, stg như cũ). `cloud` — VERCEL=1 và cloud có
+ * đủ bảng danh bạ do sync-cloud chở lên. `vang` — thiếu bảng (cloud chưa áp DDL, DB máy chưa có `buildings`): giữ màn «Chỉ ở máy thu».
+ */
+export type CheDoDanhBa = "may-thu" | "cloud" | "vang"
+
+/** Bảng cloud lib này đọc (tên cloud; `docs/ops/cloud-schema-catchup-2026-12-05-danh-ba.sql` và VT1 `…-2026-12-01-gan-tin.sql`). */
+export const BANG_CLOUD_DANH_BA = [
+  "asset_nodes", "areas", "buildings", "stacks", "units", "registry_object_aliases", "toa_nut_vung", "registry_catalog_counts",
+  "project_links", "s08_project_links", "s10_project_links", "offer_registry_link", "sale_offers",
+] as const
+
+export async function cheDoDanhBa(q: Q = pool, env: Record<string, string | undefined> = process.env): Promise<CheDoDanhBa> {
+  if (env.VERCEL !== "1") {
+    const r = await q.query<{ co: boolean }>(`SELECT to_regclass($1) IS NOT NULL AS co`, ["buildings"])
+    return r.rows[0]?.co ? "may-thu" : "vang"
+  }
+  const r = await q.query<{ co: boolean }>(`SELECT bool_and(to_regclass(t) IS NOT NULL) AS co FROM unnest($1::text[]) t`, [[...BANG_CLOUD_DANH_BA]])
+  return r.rows[0]?.co ? "cloud" : "vang"
+}
+
+/**
+ * Đổi tên quan hệ khi đọc cloud: view toà hiệu lực lên cloud thành BẢNG `toa_nut_vung` (đã trừ toà L4), bí danh vật thể lên dưới tên
+ * `registry_object_aliases` (leakGate giữ «`registry_aliases` trên cloud phải rỗng»). Cùng khuôn `RENAME_REFCALIB` của `db.ts`.
+ */
+const DOI_CLOUD: [RegExp, string][] = [
+  [/\bv_toa_nut_vung\b/g, "toa_nut_vung"],
+  [/\bregistry_aliases\b/g, "registry_object_aliases"],
+]
+/** Quan hệ chỉ có ở máy thu: stg, view `v_*`, view gắn tin `offer_project` (đọc `field_assertions`). Cloud không có, câu chạm thì dừng. */
+const QUAN_HE_MAY_THU = /\b(stg_[a-z0-9_]+|v_[a-z0-9_]+|offer_project|field_assertions)\b/
+
+export function sqlCloud(sql: string): string {
+  let s = sql
+  for (const [re, to] of DOI_CLOUD) s = s.replace(re, to)
+  const m = QUAN_HE_MAY_THU.exec(s)
+  if (m) throw new Error(`quan hệ máy thu trên cloud: ${m[1]}`)
+  return s
+}
+
+/** Bọc client: mọi câu qua `sqlCloud` trước khi chạy. */
+export function boCloud(q: Q): Q {
+  return { query: ((sql: string, args?: unknown[]) => q.query(sqlCloud(sql), args)) as unknown as Q["query"] }
+}
+
+/** Client theo chế độ: cloud thì bọc, còn lại giữ nguyên. */
+export const theoCheDo = (q: Q, che: CheDoDanhBa): Q => (che === "cloud" ? boCloud(q) : q)
+
 export type LoaiNut = "project" | "subzone" | "building"
 
 /** Một nút của cây kèm số đếm cả cây con (toà, căn quy về mọi tổ tiên). */
@@ -75,7 +123,7 @@ const CTE_CAY = `
     FROM buildings b JOIN v_toa_nut_vung v USING (building_key) LEFT JOIN can_toa c USING (building_key) WHERE b.status = 'active'
   )`
 
-const SQL_NUT = `
+const sqlNut = (tinNguon: string) => `
 WITH RECURSIVE ${CTE_CAY},
   dem_toa AS (
     SELECT t.anc AS node_id, count(*)::int AS so_toa, (count(*) FILTER (WHERE x.so_can = 0))::int AS toa_chua_can,
@@ -87,9 +135,7 @@ WITH RECURSIVE ${CTE_CAY},
     WHERE t.node_id <> t.anc AND n.node_type IN ('subzone', 'building') AND COALESCE((n.meta ->> 'nghi')::boolean, false) = false GROUP BY t.anc
   ),
   tin AS (
-    SELECT project_node_id AS node_id, jsonb_object_agg(source, n) AS tin FROM (
-      SELECT project_node_id, source, count(*)::int AS n FROM offer_project WHERE status = 'mot_du_an' GROUP BY 1, 2
-    ) s GROUP BY 1
+    SELECT project_node_id AS node_id, jsonb_object_agg(source, n) AS tin FROM (${tinNguon}) s GROUP BY 1
   ),
   nguon AS (
     SELECT node_id, array_agg(DISTINCT source ORDER BY source) AS nguon FROM (
@@ -111,6 +157,12 @@ LEFT JOIN tin ti ON ti.node_id = n.id
 LEFT JOIN nguon ng ON ng.node_id = n.id
 WHERE COALESCE((n.meta ->> 'nghi')::boolean, false) = false -- nút đã nối về nút khác (DA46) không hiện trên danh bạ
 ORDER BY n.id`
+
+/** Tin đang rao có đúng một dự án theo nguồn. Máy thu: view `offer_project`. Cloud: bảng `offer_registry_link` (VT1, chụp lúc sync) —
+ * tin gắn qua phát biểu sau lượt sync chưa có ở đây nên ô tin trên cloud có thể thấp hơn máy thu tới lượt kế. */
+const TIN_MAY_THU = `SELECT project_node_id, source, count(*)::int AS n FROM offer_project WHERE status = 'mot_du_an' GROUP BY 1, 2`
+const TIN_CLOUD = `SELECT r.project_node_id, s.source, count(*)::int AS n FROM offer_registry_link r JOIN sale_offers s USING (offer_id)
+      WHERE r.project_node_id IS NOT NULL GROUP BY 1, 2`
 
 type HangNut = {
   id: number
@@ -162,6 +214,18 @@ LEFT JOIN asset_nodes n ON n.id = x.nut
 UNION ALL
 SELECT 'S09', count(*)::int, 0, 0 FROM v_s09_du_an_moi`
 
+/** Cloud: phần S06 như máy thu; S08, S09 đọc số đếm chiếu `registry_catalog_counts` (sync-cloud `BANG_CHIEU`, cùng thứ tự nút). */
+const SQL_DANH_MUC_CLOUD = `
+SELECT 'S06' AS source, count(*)::int AS da_nap, (count(*) FILTER (WHERE pl.status = 'noi'))::int AS da_noi,
+       (count(*) FILTER (WHERE pl.status = 'noi' AND n.catalog_tier = 'mot_loi_khai'))::int AS noi_ung_vien
+FROM project_links pl LEFT JOIN asset_nodes n ON n.id = pl.asset_node_id WHERE pl.source = 'S06'
+UNION ALL
+SELECT 'S08', coalesce(sum(c.n), 0)::int, coalesce(sum(c.n) FILTER (WHERE c.node_id > 0), 0)::int,
+       coalesce(sum(c.n) FILTER (WHERE c.node_id > 0 AND an.catalog_tier = 'mot_loi_khai'), 0)::int
+FROM registry_catalog_counts c LEFT JOIN asset_nodes an ON an.id = c.node_id WHERE c.source = 'S08'
+UNION ALL
+SELECT 'S09', coalesce(sum(n), 0)::int, 0, 0 FROM registry_catalog_counts WHERE source = 'S09'`
+
 /** Mã dự án nguồn chưa nối (thứ tự: nguồn, mã). Tên dự án S08, S09 là thông tin dự án công khai (ROADMAP §3 mục 38). */
 const SQL_CHUA_NOI = `
 SELECT 'S06' AS source, source_project_id AS ma, NULL::text AS ten, ly_do FROM project_links WHERE source = 'S06' AND status = 'chua_noi'
@@ -172,6 +236,20 @@ LEFT JOIN project_links pl ON pl.source = 'S08' AND pl.source_project_id = p.pro
 WHERE l.status IS DISTINCT FROM 'noi' AND pl.status IS DISTINCT FROM 'noi' GROUP BY p.project_id
 UNION ALL
 SELECT 'S09', project_id, data ->> 'name', NULL FROM v_s09_du_an_moi
+ORDER BY 1, 2`
+
+/**
+ * Cloud: danh mục thô S08, S09 không lên cloud (chỉ số đếm), nên danh sách mã chưa nối chỉ gồm mã đã có dòng nối: S06 như máy thu,
+ * S08 các mã có dòng ở bảng nối mà chưa dòng nào `noi`, không tên. Số đếm chưa nối trên dải số vẫn đủ (từ `registry_catalog_counts`).
+ */
+const SQL_CHUA_NOI_CLOUD = `
+SELECT 'S06' AS source, source_project_id AS ma, NULL::text AS ten, ly_do FROM project_links WHERE source = 'S06' AND status = 'chua_noi'
+UNION ALL
+SELECT 'S08', m.ma, NULL::text, coalesce(max(pl.ly_do), max(l.ly_do))
+FROM (SELECT project_id AS ma FROM s08_project_links UNION SELECT source_project_id FROM project_links WHERE source = 'S08') m
+LEFT JOIN s08_project_links l ON l.project_id = m.ma
+LEFT JOIN project_links pl ON pl.source = 'S08' AND pl.source_project_id = m.ma
+GROUP BY m.ma HAVING NOT bool_or(coalesce(l.status, '') = 'noi' OR coalesce(pl.status, '') = 'noi')
 ORDER BY 1, 2`
 
 function nutTuHang(r: HangNut): NutDanhBa {
@@ -192,13 +270,15 @@ function nutTuHang(r: HangNut): NutDanhBa {
   }
 }
 
-/** Toàn bộ danh bạ cho trang /ops/registry: dải số, mọi nút kèm số đếm, tên tỉnh/thành, mã nguồn chưa nối. */
-export async function docDanhBa(q: Q = pool): Promise<DanhBa> {
+/** Toàn bộ danh bạ cho trang /ops/registry: dải số, mọi nút kèm số đếm, tên tỉnh/thành, mã nguồn chưa nối. `che` = `cloud` đọc bảng cloud. */
+export async function docDanhBa(q0: Q = pool, che: CheDoDanhBa = "may-thu"): Promise<DanhBa> {
+  const cloud = che === "cloud"
+  const q = theoCheDo(q0, che)
   const [tong, nut, danhMuc, chuaNoi, tinh] = await Promise.all([
     q.query<{ du_an: number; du_an_xac_minh: number; phan_khu: number; toa: number; toa_co_can: number; truc: number; can: number; toa_bi_danh_s09: number }>(SQL_TONG),
-    q.query<HangNut>(SQL_NUT),
-    q.query<{ source: string; da_nap: number; da_noi: number; noi_ung_vien: number }>(SQL_DANH_MUC),
-    q.query<{ source: string; ma: string; ten: string | null; ly_do: string | null }>(SQL_CHUA_NOI),
+    q.query<HangNut>(sqlNut(cloud ? TIN_CLOUD : TIN_MAY_THU)),
+    q.query<{ source: string; da_nap: number; da_noi: number; noi_ung_vien: number }>(cloud ? SQL_DANH_MUC_CLOUD : SQL_DANH_MUC),
+    q.query<{ source: string; ma: string; ten: string | null; ly_do: string | null }>(cloud ? SQL_CHUA_NOI_CLOUD : SQL_CHUA_NOI),
     q.query<{ id: string; name: string }>(`SELECT id, name FROM areas WHERE parent_id IS NULL`),
   ])
   const t = tong.rows[0]
