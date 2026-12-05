@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6eeb9abe1faea8f00f22b02f673414cb42814c92
+verified_commit: c279c84970d74eeb058995009a1e2e004b7939cb
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -229,3 +229,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: mọi eval chạy máy đều đạt; E10 không chạy theo hồ sơ. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-05, do hoá cũ do CG11 #661 vào main (ba tệp app/src/app/ops/deals/** trong paths)
+run_id: repin-20261205T061030Z-12302
+sha: c279c84970d74eeb058995009a1e2e004b7939cb · suites: 8 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E10 · ngoài làn máy: E8 · AC không có chốt máy: AC-8, AC-10
