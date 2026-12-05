@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 655cd1bdbbbdea881220fcca7314f716366bad6a
+verified_commit: f606afa5bc43ffd4726e76f94da7869ffd794f82
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -268,3 +268,7 @@ Round 5: chỉ E13 (lời Mạnh). E13 xanh 7/7; E1–E12, E14, E15 và suite l�
 ### Re-pin lần 1 — 2026-12-05, do gộp main ff06605ac (CG11) vào nhánh DA14, gỡ xung đột 600_data_flow.sql, ghim lại trên M5
 run_id: repin-20261205T040203Z-57488
 sha: 655cd1bdbbbdea881220fcca7314f716366bad6a · suites: 8 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · ngoài làn máy: E11
+
+### Re-pin lần 2 — 2026-12-05, do N1 gộp main 1d0c61b07 (HT10 sync-cloud, E14) vào nhánh DA14, ghim lại trên M5
+run_id: repin-20261205T082236Z-40259
+sha: f606afa5bc43ffd4726e76f94da7869ffd794f82 · suites: 8 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · ngoài làn máy: E11
