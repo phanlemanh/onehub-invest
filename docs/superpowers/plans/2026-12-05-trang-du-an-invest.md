@@ -16,7 +16,10 @@ chép view thành bảng cùng tên (khuôn VT1, migration 148). App thay bản 
 
 ## Global Constraints
 
-- Số migration: **chờ giám sát cấp** (`NNN` dưới đây). Max hiện tại 159. Không sửa migration đã commit.
+- Số migration: **164** (giám sát cấp 05/12; `NNN` dưới đây = 164). Không sửa migration đã commit.
+- Thứ tự theo giám sát (05/12): Task 3 (sửa `pipeline/sync-cloud.mjs`) chỉ bắt đầu SAU khi HT10 vào `main` và nhánh đã merge `main`
+  (HT10, CG12, GC3 cùng chạm tệp này). `app/src/lib/offers-public.ts`, `offer-card.tsx`, `offer-body.tsx` (Task 6): thay đổi nhỏ,
+  commit riêng (CG14, GC3 cùng sửa). `pipeline/mappings.yaml`, `CONTEXT.md`: chỉ thêm dòng của DA13, không sắp lại.
 - Biến thể tiêu chí: **Rộng** (Hỏi-2) — tính cả thẻ luật S06. Đích 417 dự án (đo 04/12, ±5%).
 - Không thêm `project_links`, `s08_project_links` hay bảng `stg_*` nào vào `FILL` (AC-10; thuộc DN4).
 - Giá S16 không vào (Hỏi-5). Hai nguồn quỹ không cộng: nguồn có bản chụp mới hơn, cùng ngày thì S08 (AC-2).
@@ -28,7 +31,7 @@ chép view thành bảng cùng tên (khuôn VT1, migration 148). App thay bản 
 - UI: luật ReUI + `.claude/skills/onehub-ui/`; component đã có ở `app/src/components/project/` giữ nguyên bố cục đã duyệt ở
   bước thiết kế (`design-pass.md`).
 
-## Vùng cần giám sát khai (`hang vung trang-du-an-invest`)
+## Vùng (giám sát đã khai 05/12)
 
 `db/migrations/NNN_*project_public_profiles*`, `pipeline/mappings.yaml`, `pipeline/sync-cloud.mjs`, `pipeline/sync-cloud-trang-du-an.test.mjs`,
 `pipeline/tests/trang-du-an*.itest.mjs`, `docs/ops/cloud-schema-catchup-*-trang-du-an.sql`, `app/src/lib/projects-public.ts`,
@@ -191,5 +194,5 @@ chép view thành bảng cùng tên (khuôn VT1, migration 148). App thay bản 
 | 7 | — | có |
 | 8 | 2, 5 | không |
 
-Hàng T3: kế hoạch này chờ Cổng 1.5 (Mạnh duyệt) trước khi viết mã. Bắt đầu viết mã cần thêm: vùng (mục trên) và số migration từ
-giám sát; #661 và HT10 đã vào `main` (merge `origin/main` trước).
+Hàng T3: kế hoạch này chờ Cổng 1.5 (Mạnh duyệt) trước khi viết mã. Vùng và số migration đã có. Task 1, 2, 4, 5, 7, 8 làm được
+ngay sau Cổng 1.5; Task 3 chờ HT10 vào `main`.
