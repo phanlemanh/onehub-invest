@@ -189,7 +189,7 @@ _Avoid_: tin đăng, offer, rao vặt, sale offer
 **Trang dự án**: Trang công khai của một dự án trên Invest: tên, phường, huy hiệu trạng thái, bốn ô số (tin đang rao, toà, căn chủ đầu tư còn, giá chủ đầu tư), Thông tin dự án, Toà và tin bán hoặc cho thuê gắn dự án. Chỉ dự án có dòng hồ sơ công khai (`project_public_profiles`, đạt tiêu chí mục 39) có trang; phân khu, dự án chưa đạt và slug lạ ra 404 «Không tìm thấy dự án». Chưa vào chỉ mục tìm kiếm (`noindex`).
 - Code: `project-page` · `ProjectBody`, `getPublicProject` · RESO: không có (trang tổng hợp, field theo SubdivisionName)
 - Slug URL: `projects` (`/<quốc gia>/<thị trường>/projects/<slug dự án>`)
-_Avoid_: trang khu đô thị, trang phân khu, landing dự án
+_Avoid_: trang phân khu, landing dự án
 
 **Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự (là nhóm gom «+N tin tương tự» của Căn giá tốt), comps.
 
