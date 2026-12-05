@@ -5,9 +5,9 @@ slug: s06-du-an-len-tin-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-05
 design_doc: _acceptance/s06-du-an-len-tin-can/design.md
 ---
 
