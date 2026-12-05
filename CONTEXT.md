@@ -147,16 +147,21 @@ _Avoid_: gắn cụm, linked (trên UI)
 _Avoid_: gắn toà, căn suy ra
 
 **Toà · theo tin đăng**: Chữ toà người đăng viết trong tin (mã tòa thô), hiện nguyên văn trên Trang tin, chưa đối chiếu Danh bạ — khác toà «theo danh bạ» của tin đã định vị (VT0; PL37 dùng cùng nhãn cho chữ toà đọc từ bài).
-- Code: `block_raw` · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
+- Code: `block_raw`; chữ toà đọc từ bài khi `block_raw` trống: `building_name_post` (PL37) · hằng nhãn `OFFER_BLOCK_LABEL` · RESO: `BuildingName`
 - Slug URL: — (dòng Thông số của Trang tin)
 _Avoid_: Block
+
+**Phân khu · theo tin đăng**: Tên phân khu, cụm người đăng viết trong bài, đọc ra có câu trích thật và tên nằm trong câu trích, hiện nguyên văn trên Trang tin cho tin chưa gắn Danh bạ — khác phân khu «theo Danh bạ» của tin đã định vị (PL37). Mỗi tin tối đa một dòng.
+- Code: `subdivision_name_post` · hằng nhãn `OFFER_SUBZONE_LABEL` · RESO: `SubdivisionName`
+- Slug URL: — (dòng Thông số của Trang tin)
+_Avoid_: phân khu chưa biết, khu (khi nói phân khu)
 
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
 - Code: view `offer_project` (`status` `mot_du_an` · `xung_dot`), `offer_located()`; trên màn: cột `located` · RESO: `SubdivisionName`
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: định vị toà (khi mới tới dự án), gắn dự án
 
-**Số mốc S03**: Sáu con số đo tiến độ của tin S03 đang rao, chốt mỗi ngày VN ở lượt làm tươi cuối ngày: «Có dự án» (đúng ô Định vị cấp dự án của S03), «Khớp toà» (tin khớp một nút toà của danh bạ), «Khớp trục» (tin khớp tới trục hoặc tới căn — cộng dồn như Khớp toà, từ 28/11 ON26), «Gắn căn» (tin khớp tới một căn của danh bạ, ON26), «Có hạng cấp dự án» (có điểm hạng ở cấp dự án, phân khu hoặc toà), «Có hạng cấp toà» (có điểm hạng ở cấp toà). Dòng của ngày trước ON26 không có hai khoá mới — trang hiện «—», không 0.
+**Số mốc S03**: Sáu con số đo tiến độ của tin S03 đang rao, chốt mỗi ngày VN ở lượt làm tươi cuối ngày: «Có dự án» (đúng ô Định vị cấp dự án của S03), «Khớp toà» (tin khớp một nút toà của danh bạ), «Khớp trục» (tin khớp tới trục hoặc tới căn — cộng dồn như Khớp toà, từ 28/11 ON26), «Gắn căn» (tin khớp tới một căn của danh bạ, ON26), «Có hạng cấp dự án» (có điểm hạng ở cấp dự án, phân khu hoặc toà), «Có hạng cấp phân khu, toà» (tin S03 căn hộ gắn toà hay phân khu có điểm hạng ở bảng hạng cấp toà — xếp trong toà, lùi phân khu khi toà thiếu căn; CG11, nhãn cũ «Có hạng cấp toà» đổi 02/12). Dòng của ngày trước ON26 không có hai khoá mới — trang hiện «—», không 0.
 - Code: `dq_check_results.check_name = 's03-moc-ngay'`, `facts.milestones` (`project_linked`, `building_linked`, `stack_linked`, `unit_linked`, `project_ranked`, `building_ranked`, mẫu số `offers_total`); Khớp trục, Gắn căn đọc `offer_unit` (PL36)
 - Slug URL: — (số hiện trên trang Dòng chảy dữ liệu)
 _Avoid_: KPI S03, chỉ số mốc
@@ -446,6 +451,25 @@ màn: «Kể cả khi căn nhỏ nhất trong dải, giá/m² vẫn trong 20% th
 - Slug URL: không có
 _Avoid_: có thể rẻ, giá tốt ước
 
+**Hạng cấp toà**: Hạng giá của tin S03 gắn toà khi toà có từ 10 căn cùng loại × bán/thuê (thêm số phòng ngủ khi nhóm cùng phòng
+ngủ đủ 10): so với căn cùng toà, mỗi căn một phiếu, nhãn «Giá tốt» theo định nghĩa 09/11. Toà chưa đủ căn thì tin lùi sang Hạng cấp
+phân khu. Bảng riêng cạnh hạng cấp dự án — mỗi tin có thể mang cả hai; chỉ ở máy thu (CG11).
+- Code: `cap = 'toa'` (`offer_price_rank_toa`, migration 147) · `getHangToa`, `cauHangToa` · RESO: không có — chỉ số nội bộ
+- Slug URL: tham số `?building=<khoá toà>` của `/ops/deals` (không thêm đoạn đường dẫn)
+_Avoid_: hạng toà nhà, xếp hạng block
+
+**Hạng cấp phân khu**: Hạng giá của tin trong nhóm mọi căn của một phân khu (nút subzone gần nhất của toà hay vùng), dùng khi toà
+chưa đủ 10 căn hay tin chỉ gắn tới vùng; dòng ghi lý do «Toà chưa đủ 10 căn». Phân khu cũng chưa đủ thì trang đọc hạng cấp dự án.
+- Code: `cap = 'phan_khu'`, `ly_do` `toa-duoi-10` · `toa-pk-duoi-10` (`offer_price_rank_toa`) · RESO: không có — chỉ số nội bộ
+- Slug URL: tham số `?subzone=<id>` của `/ops/deals`
+_Avoid_: hạng khu, hạng subzone
+
+**Dải tầng**: Khoảng tầng «a–b» (0–99) để lọc danh sách căn theo toà hay phân khu; tầng lấy từ căn danh bạ đã gắn, không thì từ
+tầng một–hai chữ số ghi trên tin. Chỉ là bộ lọc, không chia nhóm so sánh; căn chưa rõ tầng bị ẩn khi lọc và được đếm.
+- Code: `tang`, `tang_nguon` (`offer_price_rank_toa`) · `parseFloor` · RESO: không dùng FloorNumber vì chỉ là bộ lọc nội bộ
+- Slug URL: tham số `?floor=a-b` của `/ops/deals`
+_Avoid_: tầng cao/thấp (là dải chữ, không phải dải số)
+
 **Thước giá**: Trung vị của nhóm so sánh mà hạng giá dùng: giá/m² cho tin bán và tin thuê có m², giá thuê/tháng theo số phòng ngủ cho tin thuê thiếu m² (QĐ4 14/11); mỗi căn một phiếu, chung P1 và P2 (CG9, bảng `offer_price_rank`). Thước cũ của CG8 — trung vị giá/m² P2 cùng phường × loại hình, n ≥ 5 (view `v_ruler_p2`) — còn là lối lùi khi bảng hạng chưa có hay rỗng.
 - Ghi chú: Sửa 14/11 (ROADMAP §3 mục 48, QĐ4); CG9 viết lại theo nhóm so sánh, CG10 thêm cấp dự án.
 - Code: `ruler` · RESO: không có — chỉ số nội bộ
@@ -691,6 +715,11 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 đường không có lối người rút (số qua người đăng) hiện «không có đường người rút» thay số 0. Lần chạy đầu của một đường chỉ lập mốc.
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
+
+**Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
+duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.
+- Code: `group_writing_convention_status`, `pipeline/scripts/do-quy-uoc-nhom.mjs`, `dq_check_results` `gcq1-quy-uoc` · RESO: —
+_Avoid_: luật nhóm, rule nhóm
 
 **Kiểm ngược**: mỗi tuần ISO, giấu giá trị đã có của một tin hay bài, cho đường làm giàu suy lại rồi so (bỏ-một-ra). Ra tỉ lệ
 đúng trên đúng + sai kèm cận dưới Wilson 95% và n, so tuần trước; «chênh có ý nghĩa» khi hai khoảng không chồng nhau. Tập đo

@@ -2,14 +2,15 @@
 // không Zalo/OpenClaw. Tên test mang tiền tố «VH1-AC-<n> » để khoá config:executors.test.vh1_* lọc đúng.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, statSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { DB_MAC_DINH, chayLuot, dbUrlCuaLuot } from "./canh-bao-day.mjs";
+import { DB_MAC_DINH, MA_KHOA_HONG, chayLuot, dbUrlCuaLuot } from "./canh-bao-day.mjs";
+import { KHOA_CU_MS, layKhoa, traKhoa } from "./lib/canh-bao/khoa-luot.mjs";
 import { KHUON_AUTH_FAIL, NGUONG, laGioNgayVN, xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { docGoiTin } from "./lib/canh-bao/gui.mjs";
@@ -477,4 +478,304 @@ test("VH1-AC-5 đầu-cuối từng ca cấy: thoát 3, 0 lời gọi ghi, dòng
   const r = await h.chay({ bayGio: Z("2026-11-13T01:05:00Z"), soanThu: soan });
   assert.equal(r.ma, 0);
   assert.equal(h.ghiDispatch().length, 1);
+});
+
+// ================================================================= VH1c canh-bao-day-khong-cam
+// Tên test mang tiền tố «VH1C-AC-<n> » để khoá config:executors.test.vh1c_* lọc đúng.
+const S03_DO = "2026-11-13T08:00:30+07:00 WARN S03-SỐNG [b]: x\n";
+const BG = Z("2026-11-13T01:05:00Z");
+const sau = (phut) => new Date(BG.getTime() + phut * 60000);
+const tamKhoa = () => {
+  const d = mkdtempSync(path.join(os.tmpdir(), "vh1c-"));
+  return { d, tep: path.join(d, "state", "tt.json.lock") };
+};
+const datTuoi = (tep, ms) => {
+  const t = (Date.now() - ms) / 1000;
+  utimesSync(tep, t, t);
+};
+const taoKhoa = (tep, tuoiMs) => {
+  mkdirSync(path.dirname(tep), { recursive: true });
+  writeFileSync(tep, "luot-khac\n");
+  datTuoi(tep, tuoiMs);
+  return statSync(tep).ino;
+};
+const sotKhoa = (dir) => readdirSync(dir).filter((f) => /\.(lock|chiem)$/.test(f));
+const viecCua = (h, viec, khoa) => h.ghiDispatch().map(goiTinCua).filter((p) => p.viec === viec && p.khoa === khoa);
+const maTrongDong = (r) => r.dong.map((l) => l.match(/LỖI KHOÁ (\S+)/)?.[1]).find(Boolean);
+
+test("VH1C-AC-1 thiếu thư mục state: tự tạo, vẫn gửi; đối chứng state có sẵn", async () => {
+  for (const coSan of [false, true]) {
+    const nhan = coSan ? "đối chứng state có sẵn" : "thiếu thư mục state";
+    const h = hopCat({ isPrivate: true });
+    h.ghi("alerts", S03_DO);
+    const tt = path.join(h.d, "state", "trang-thai.json");
+    if (coSan) mkdirSync(path.dirname(tt));
+    const r = await h.chay({ bayGio: BG, trangThai: tt });
+    // Hai assert này đứng TRƯỚC assert đếm: lỗi khoá phải gọi đúng tên, không thành «0 lời gọi».
+    assert.ok(!r.dong.some((l) => l.includes("LỖI KHOÁ")), `${nhan}: LỖI KHOÁ ${maTrongDong(r)}, mã ${r.ma} thay vì tự tạo, mã 0`);
+    assert.equal(r.ma, 0, `${nhan}: mã ${r.ma}, dòng ${JSON.stringify(r.dong)}`);
+    assert.ok(existsSync(tt), `${nhan}: tệp trạng thái không được ghi`);
+    assert.ok(docTrangThai(tt).trangThai.dieuKien.s03, `${nhan}: tệp trạng thái không đọc lại được s03`);
+    assert.equal(viecCua(h, "mo", "s03").length, 1, `${nhan}: không đúng 1 lời gọi mở s03`);
+    assert.ok(!r.dong.some((l) => /lượt trước còn chạy/.test(l)), `${nhan}: lượt nhường dù không có lượt khác`);
+    assert.deepEqual(sotKhoa(path.dirname(tt)), [], `${nhan}: sót tệp khoá sau lượt`);
+  }
+});
+
+test("VH1C-AC-2 lỗi khoá khác «đã có lượt khác»: chạy không khoá, báo khoa-luot-hong, mã 5, hồi đóng", async (t) => {
+  const ca = [
+    {
+      ma: "ENOTDIR",
+      dung: (h) => writeFileSync(path.join(h.d, "state"), "tệp chắn chỗ thư mục\n"),
+      go: (h) => unlinkSync(path.join(h.d, "state")),
+    },
+    {
+      ma: "EACCES",
+      dung: (h) => {
+        mkdirSync(path.join(h.d, "state"));
+        chmodSync(path.join(h.d, "state"), 0o555);
+      },
+      go: (h) => chmodSync(path.join(h.d, "state"), 0o755),
+    },
+  ];
+  for (const c of ca) {
+    const h = hopCat({ isPrivate: true });
+    h.ghi("alerts", S03_DO);
+    const tt = path.join(h.d, "state", "trang-thai.json");
+    c.dung(h);
+    t.after(() => {
+      try {
+        chmodSync(path.join(h.d, "state"), 0o755);
+      } catch {
+        // ô ENOTDIR: không có thư mục để trả quyền
+      }
+    });
+    if (c.ma === "EACCES") {
+      let ghiDuoc = false;
+      try {
+        writeFileSync(path.join(h.d, "state", "thu"), "x");
+        ghiDuoc = true;
+      } catch {
+        // đúng như mong đợi: chmod 0555 chặn ghi
+      }
+      if (ghiDuoc) {
+        c.go(h);
+        t.diagnostic("ô EACCES bỏ qua: chạy với quyền vượt chmod (root/ACL) — ghi được vào thư mục 0555");
+        continue;
+      }
+    }
+    let r;
+    await assert.doesNotReject(async () => {
+      r = await h.chay({ bayGio: BG, trangThai: tt });
+    }, `${c.ma}: lượt ném ngoại lệ`);
+    assert.ok(!r.dong.some((l) => /lượt trước còn chạy/.test(l)), `lỗi ${c.ma} bị đọc thành lượt trước còn chạy`);
+    assert.match(r.dong[0], new RegExp(`^canh-bao: LỖI KHOÁ ${c.ma} — chạy không khoá$`), `${c.ma}: dòng đầu ${r.dong[0]}`);
+    assert.equal(viecCua(h, "mo", "s03").length, 1, `${c.ma}: điều kiện s03 không được gửi khi khoá hỏng`);
+    const kh = viecCua(h, "mo", "khoa-luot-hong");
+    assert.equal(kh.length, 1, `${c.ma}: không đúng 1 lời gọi mở khoa-luot-hong`);
+    assert.ok(kh[0].than.split("\n").includes(`Mã lỗi: ${c.ma}`), `${c.ma}: thân thiếu dòng mã lỗi`);
+    assert.ok(!`${kh[0].tieu_de}\n${kh[0].than}`.includes(h.d), `${c.ma}: thân mang đường thư mục tạm`);
+    for (const l of [kh[0].tieu_de, ...kh[0].than.split("\n")]) assert.ok(KHUON_DONG.some((re) => re.test(l)), `${c.ma}: dòng lệch khuôn «${l}»`);
+    assert.ok(r.dong.includes(`canh-bao: LỖI GHI TRẠNG THÁI ${c.ma}`), `${c.ma}: thiếu dòng LỖI GHI TRẠNG THÁI, dòng ${JSON.stringify(r.dong)}`);
+    assert.equal(r.ma, MA_KHOA_HONG, `${c.ma}: mã ${r.ma} thay vì ${MA_KHOA_HONG}`);
+
+    const soMo = h.ghiDispatch().map(goiTinCua).filter((p) => p.viec === "mo").length;
+    const r2 = await h.chay({ bayGio: sau(5), trangThai: tt });
+    assert.equal(r2.ma, MA_KHOA_HONG, `${c.ma}: lượt lỗi thứ hai mã ${r2.ma}`);
+    assert.equal(h.ghiDispatch().map(goiTinCua).filter((p) => p.viec === "mo").length, soMo, `${c.ma}: lượt lỗi thứ hai mở trùng`);
+
+    c.go(h);
+    const r3 = await h.chay({ bayGio: sau(10), trangThai: tt });
+    const r4 = await h.chay({ bayGio: sau(15), trangThai: tt });
+    assert.equal(r3.ma, 0, `${c.ma}: lượt khoá lành mã ${r3.ma}, dòng ${JSON.stringify(r3.dong)}`);
+    assert.equal(r4.ma, 0, `${c.ma}: lượt khoá lành thứ hai mã ${r4.ma}`);
+    assert.equal(viecCua(h, "dong", "khoa-luot-hong").length, 1, `${c.ma}: khoá lành hai lượt liền mà issue khoa-luot-hong không đóng`);
+  }
+
+  // Nhường vì «đã có lượt khác» không bao giờ làm khoa-luot-hong đỏ.
+  const h = hopCat({ isPrivate: true });
+  h.ghi("alerts", S03_DO);
+  const tk = path.join(h.d, "trang-thai.json.lock");
+  writeFileSync(tk, "luot-khac\n");
+  const r = await h.chay({ bayGio: BG });
+  assert.equal(h.ghiDispatch().map(goiTinCua).filter((p) => p.khoa === "khoa-luot-hong").length, 0, "nhường lượt làm khoa-luot-hong đỏ");
+  assert.equal(r.ma, 0, "nhường lượt làm khoa-luot-hong đỏ");
+  assert.equal(xet(TRONG(), BG).do.has("khoa-luot-hong"), false, "khoaLuot vắng mà khoa-luot-hong đỏ");
+  // Khuôn đóng trên đủ ba việc của khoa-luot-hong (khuôn VH1-AC-4).
+  for (const viec of ["mo", "nhac", "dong"]) {
+    const { tieu_de, than } = soan({ khoa: "khoa-luot-hong", viec, trang_thai: viec === "dong" ? "hoi" : "do", nguon: null, tinHieu: ["KHOA-LUOT"], ma: "EACCES", luc: "2026-11-13T01:05:00.000Z" });
+    for (const l of [tieu_de, ...than.split("\n")]) assert.ok(KHUON_DONG.some((re) => re.test(l)), `khoa-luot-hong ${viec}: dòng lệch khuôn «${l}»`);
+  }
+  const lach = soan({ khoa: "khoa-luot-hong", viec: "mo", trang_thai: "do", nguon: null, tinHieu: [], ma: "/tmp/x ENOTDIR", luc: "2026-11-13T01:05:00.000Z" });
+  assert.ok(!lach.than.includes("/tmp/x"), "mã lỗi không theo khuôn chữ in hoa mà vẫn vào thân");
+});
+
+test("VH1C-AC-3 khoá còn mới của lượt khác (14′59″): nhường, 0 lời gọi gh, khoá nguyên inode và mtime", async () => {
+  const h = hopCat({ isPrivate: true });
+  h.ghi("alerts", S03_DO);
+  const tk = path.join(h.d, "trang-thai.json.lock");
+  writeFileSync(tk, "luot-khac\n");
+  datTuoi(tk, KHOA_CU_MS - 1000);
+  const truoc = statSync(tk);
+  const r = await h.chay({ bayGio: BG });
+  assert.equal(r.ma, 0);
+  assert.match(r.dong[0], /lượt trước còn chạy/);
+  assert.equal(h.goi().length, 0, "lượt nhường mà vẫn gọi gh");
+  assert.ok(existsSync(tk), "khoá của lượt khác bị xoá");
+  const sauLuot = statSync(tk);
+  assert.equal(sauLuot.ino, truoc.ino, "khoá của lượt khác bị xoá");
+  assert.equal(sauLuot.mtimeMs, truoc.mtimeMs, "khoá của lượt khác bị chạm");
+});
+
+test("VH1C-AC-4 biên khoá cũ: 15′00″ chiếm lại, 14′59″ nhường; đầu-cuối khoá 20′ chạy trọn và trả", async () => {
+  {
+    const { tep } = tamKhoa();
+    taoKhoa(tep, 0);
+    const T = statSync(tep).mtimeMs;
+    const k = layKhoa(tep, { bayMs: T + 900000 });
+    assert.equal(k.giu, true, `ô 15′00″: khoá tuổi đúng 15′ không được chiếm lại (${JSON.stringify(k)})`);
+    traKhoa(tep, k);
+    assert.ok(!existsSync(tep), "ô 15′00″: trả khoá mà tệp khoá còn");
+    assert.deepEqual(sotKhoa(path.dirname(tep)), [], "ô 15′00″: sót khoá chiếm");
+  }
+  {
+    const { tep } = tamKhoa();
+    const ino = taoKhoa(tep, 0);
+    const T = statSync(tep).mtimeMs;
+    const k = layKhoa(tep, { bayMs: T + 899000 });
+    assert.equal(k.ly_do, "dang-chay", `ô 14′59″: khoá tuổi 14′59″ bị chiếm (${JSON.stringify(k)})`);
+    assert.equal(statSync(tep).ino, ino, "ô 14′59″: khoá đổi inode");
+  }
+  const h = hopCat({ isPrivate: true });
+  h.ghi("alerts", S03_DO);
+  const tk = path.join(h.d, "trang-thai.json.lock");
+  writeFileSync(tk, "luot-chet\n");
+  datTuoi(tk, 20 * 60000);
+  const r = await h.chay({ bayGio: BG });
+  assert.equal(r.ma, 0, JSON.stringify(r.dong));
+  assert.equal(viecCua(h, "mo", "s03").length, 1, "khoá 20′ của lượt chết: lượt không chạy trọn");
+  assert.deepEqual(sotKhoa(h.d), [], "sau lượt còn tệp khoá hay khoá chiếm");
+});
+
+test("VH1C-AC-5 (a) A thấy khoá cũ, B chiếm trước: A nhường, khoá của B nguyên", () => {
+  const { tep } = tamKhoa();
+  taoKhoa(tep, 20 * 60000);
+  let B;
+  const A = layKhoa(tep, { sauXetCu: () => { B = layKhoa(tep); } });
+  assert.equal(B?.giu, true, `B không lấy được khoá cũ (${JSON.stringify(B)})`);
+  assert.equal(A.giu, false, "hai lượt cùng giữ khoá");
+  assert.equal(A.ly_do, "dang-chay");
+  assert.equal(statSync(tep).ino, B.ino, "khoá của B bị thay");
+  traKhoa(tep, B);
+  assert.deepEqual(sotKhoa(path.dirname(tep)), []);
+});
+
+test("VH1C-AC-5 (b) ba bên: A, B cùng thấy khoá cũ, B chiếm xong, C mở khoá trong lúc A chiếm — tối đa một lượt giữ", () => {
+  const { tep } = tamKhoa();
+  taoKhoa(tep, 20 * 60000);
+  let B;
+  let C;
+  const A = layKhoa(tep, {
+    sauXetCu: () => { B = layKhoa(tep); },
+    trongChiem: () => { C = layKhoa(tep); },
+  });
+  const giu = [A, B, C].filter((k) => k?.giu);
+  assert.ok(giu.length <= 1, `ba lượt: hai lượt cùng giữ khoá (${JSON.stringify({ A, B, C })})`);
+  assert.equal(giu.length, 1, "ba lượt: không lượt nào giữ khoá");
+  assert.equal(readdirSync(path.dirname(tep)).filter((f) => f.endsWith(".chiem")).length, 0, "ba lượt: sót khoá chiếm");
+  assert.equal(statSync(tep).ino, giu[0].ino, "ba lượt: tệp khoá không thuộc lượt đang giữ (khoá mồ côi)");
+  traKhoa(tep, giu[0]);
+  assert.deepEqual(sotKhoa(path.dirname(tep)), []);
+});
+
+test("VH1C-AC-5 khoá chiếm của lượt chiếm đã chết (≥ 15′): lượt gặp nó xoá rồi nhường, lượt kế lấy được", () => {
+  const { tep } = tamKhoa();
+  taoKhoa(tep, 20 * 60000);
+  writeFileSync(`${tep}.chiem`, "");
+  datTuoi(`${tep}.chiem`, 20 * 60000);
+  const k1 = layKhoa(tep);
+  assert.equal(k1.ly_do, "dang-chay");
+  assert.ok(!existsSync(`${tep}.chiem`), "khoá chiếm cũ kẹt mãi — mọi lượt sau nhường");
+  const k2 = layKhoa(tep);
+  assert.equal(k2.giu, true, `lượt kế không lấy được khoá (${JSON.stringify(k2)})`);
+  traKhoa(tep, k2);
+  // đối chứng: khoá chiếm còn mới thì để nguyên
+  taoKhoa(tep, 20 * 60000);
+  writeFileSync(`${tep}.chiem`, "");
+  assert.equal(layKhoa(tep).ly_do, "dang-chay");
+  assert.ok(existsSync(`${tep}.chiem`), "khoá chiếm còn mới của lượt khác bị xoá");
+});
+
+test("VH1C-AC-5 (c) 20 cặp tiến trình thật cùng lúc: mỗi cặp đúng một lượt gửi", async () => {
+  const chayCap = async (n) => {
+    const h = hopCat({ isPrivate: true, treoMs: 400 });
+    h.ghi("alerts", S03_DO);
+    const di = path.join(h.d, "di");
+    const rao = path.join(h.d, "rao.mjs");
+    writeFileSync(rao, [
+      'import { existsSync } from "node:fs";',
+      'import { pathToFileURL } from "node:url";',
+      "const [, , di, script, ...rest] = process.argv;",
+      "while (!existsSync(di)) {}",
+      "process.argv = [process.argv[0], script, ...rest];",
+      "await import(pathToFileURL(script).href);",
+    ].join("\n"));
+    const args = [rao, di, path.join(ROOT, "scripts/canh-bao-day.mjs"), "--gio-gia", BG.toISOString(), "--goc", h.goc, "--home", h.home, "--trang-thai", path.join(h.d, "trang-thai.json")];
+    const env = { ...process.env, PATH: `${h.d}${path.delimiter}${process.env.PATH}`, FAKE_GH_DIR: h.d, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x" };
+    const tienTrinh = [0, 1].map(() => new Promise((ok) => {
+      const p = spawn(process.execPath, args, { env });
+      let out = "";
+      p.stdout.on("data", (b) => { out += b; });
+      p.stderr.on("data", (b) => { out += b; });
+      p.on("close", (ma) => ok({ ma, out }));
+    }));
+    await new Promise((ok) => setTimeout(ok, 300));
+    writeFileSync(di, "");
+    const ra = await Promise.all(tienTrinh);
+    const nhuong = ra.filter((x) => x.out.includes("lượt trước còn chạy")).length;
+    const mo = viecCua(h, "mo", "s03").length;
+    return { n, nhuong, mo, ra };
+  };
+  const kq = [];
+  for (let lo = 0; lo < 20; lo += 5) kq.push(...(await Promise.all([0, 1, 2, 3, 4].map((i) => chayCap(lo + i + 1)))));
+  for (const k of kq) {
+    assert.equal(k.mo, 1, `cặp ${k.n}: ${k.mo} lời gọi mở s03 (${JSON.stringify(k.ra)})`);
+    assert.equal(k.nhuong, 1, `cặp ${k.n}: ${k.nhuong} tiến trình nhường`);
+  }
+});
+
+test("VH1C-AC-6 lượt chỉ trả khoá của chính nó; đối chứng không ai chiếm thì xoá", () => {
+  const { tep } = tamKhoa();
+  const A = layKhoa(tep);
+  assert.equal(A.giu, true);
+  renameSync(tep, `${tep}.cua-A`);
+  writeFileSync(tep, "luot-B\n");
+  const y = statSync(tep).ino;
+  traKhoa(tep, A);
+  assert.ok(existsSync(tep), "xoá khoá của lượt khác");
+  assert.equal(statSync(tep).ino, y, "xoá khoá của lượt khác");
+
+  const { tep: t2 } = tamKhoa();
+  const A2 = layKhoa(t2);
+  traKhoa(t2, A2);
+  assert.ok(!existsSync(t2), "đối chứng: traKhoa không xoá khoá của chính lượt");
+});
+
+test("VH1C-AC-2 lỗi khoá mức hàm: ENOTDIR trả mã, thiếu thư mục thì tự tạo", () => {
+  const d = mkdtempSync(path.join(os.tmpdir(), "vh1c-"));
+  writeFileSync(path.join(d, "state"), "tệp");
+  const k = layKhoa(path.join(d, "state", "tt.json.lock"));
+  assert.deepEqual([k.giu, k.ly_do, k.ma], [false, "loi", "ENOTDIR"], JSON.stringify(k));
+  const k2 = layKhoa(path.join(d, "moi", "sau", "tt.json.lock"));
+  assert.equal(k2.giu, true, "thiếu thư mục mà không tự tạo");
+  traKhoa(path.join(d, "moi", "sau", "tt.json.lock"), k2);
+});
+
+test("VH1C-AC-7 mã thoát 5 được khai ở chú thích đầu tệp", () => {
+  const dau = readFileSync(path.join(ROOT, "scripts/canh-bao-day.mjs"), "utf8");
+  const m = dau.match(/\/\/ Mã thoát:([\s\S]*?)\nimport /);
+  assert.ok(m, "không tìm thấy chú thích mã thoát");
+  const khoi = m[1].replace(/\n\/\/ ?/g, " ");
+  assert.ok(khoi.includes(`· ${MA_KHOA_HONG} `), "mã thoát 5 chưa khai");
+  assert.equal(MA_KHOA_HONG, 5);
 });

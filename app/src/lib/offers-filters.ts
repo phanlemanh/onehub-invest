@@ -124,8 +124,18 @@ export type PublicOffer = {
   marketName?: string | null;
 };
 
+/**
+ * Câu hạng giá trên Trang tin (HG1): dòng duy nhất của bảng hạng cho tin (cấp do pipeline/sql/422 chọn). `pct` là mức dưới trung
+ * vị đã làm tròn một chữ số (dương = thấp hơn, âm = cao hơn); `groupName` là tên dự án (cấp dự án) hay tên phường (cấp phường).
+ */
+export type OfferRank = { cap: "du_an" | "phuong"; n: number; groupName: string; pct: number };
+/** Trần lệch so với trung vị: quá mức này (hai chiều) không hiện câu — cùng trần 50% của nhãn «Giá tốt» (CG7). */
+export const OFFER_RANK_MAX_PCT = OFFER_DEAL_MAX_PCT;
 /** Nhãn ô chữ toà của tin (`block_raw`, RESO `BuildingName`) trên Trang tin — chữ người đăng viết, chưa đối chiếu Danh bạ (VT0). */
 export const OFFER_BLOCK_LABEL = "Toà · theo tin đăng";
+
+/** Nhãn ô chữ phân khu, cụm đọc từ bài (`subdivision_name_post`, RESO `SubdivisionName`) — chưa đối chiếu Danh bạ (PL37). */
+export const OFFER_SUBZONE_LABEL = "Phân khu · theo tin đăng";
 
 /** Tên thị trường dạng ngắn cho dòng vị trí của thẻ: bỏ tiền tố hành chính «Thành phố »/«Tỉnh ». */
 export const marketShortName = (name: string): string => name.replace(/^(Thành phố|Tỉnh)\s+/u, "");
