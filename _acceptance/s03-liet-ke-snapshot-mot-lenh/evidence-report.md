@@ -7,7 +7,7 @@ verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS; 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: bdcba51a643dd5ca647f96d9cbab06e43e379556
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence — s03-liet-ke-snapshot-mot-lenh, vòng 1 (S4-r1)

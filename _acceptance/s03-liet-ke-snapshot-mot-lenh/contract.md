@@ -5,7 +5,7 @@ slug: s03-liet-ke-snapshot-mot-lenh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-04-s03-liet-ke-snapshot-mot-lenh-design.md
 approved_by: Mạnh
 approved_at: 2026-12-05
@@ -71,3 +71,6 @@ claudedp-0412-5; hồ sơ này bọc cả hai (GS phán 04/12, không sửa mã 
   dòng và băm, không in đường thư mục.
 - PL38 bước (b) đã áp lên DB máy thu lúc 2026-12-04T15:56:43Z từ main 73d009f85: 663 tin, 5 giây, lệch 0 (GS báo 04/12). Bước
   (c) ở hồ sơ này là mốc kế của cùng tờ áp; khi triển khai, ngưỡng dừng: lượt quá 60 giây hoặc số ghi lệch số chờ quá 5 %.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-2: Bộ test dir ẩn chưa bắt được khi ai đó xoá dòng lọc dir ẩn ở hai script nạp; hành vi hôm nay vẫn đúng.
+  - Ngoài-3: Chú thích đầu `scripts/thu-duoi-s06.sh` còn ghi transform không chạy ở đây, dù script nay gọi transform ở cuối.
