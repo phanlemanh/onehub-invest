@@ -505,6 +505,13 @@ executors:
     sll_db: "bash db/db-thu.sh oneinvest_suite_sll --chay node --test --test-concurrency=1 pipeline/tests/sao-luu-lui.itest.mjs"   # sao-luu-lui-gan-toa AC-3 — lệnh thật trên DB lượt
     cg7_dem_may_thu: "TSX_TSCONFIG_PATH=app/tsconfig.json node --import ./app/node_modules/tsx/dist/esm/index.mjs _acceptance/can-gia-tot-tren-invest/probes/do-may-thu.mts"   # can-gia-tot-tren-invest E10 — bản chép DB máy thu trên M5, giao dịch chỉ đọc: số trên công tắc (loader thật) so với probes/dem-gia-tot.sql, năm thị trường × Bán, Cho thuê
     cg7_dem_cloud: "node _acceptance/can-gia-tot-tren-invest/probes/do-cloud.mjs"   # can-gia-tot-tren-invest E16 — sau triển khai: số bóc từ trang Invest thật so với dem-gia-tot.sql chạy chỉ đọc trên cloud (status: not-run trong lượt chấm)
+    ht10_test: "bash db/db-thu.sh oneinvest_suite_ht10 --chay-trong node --test --test-concurrency=1 pipeline/lib/so-bam-cloud.test.mjs pipeline/sync-cloud-tang-dan-pg.test.mjs"   # HT10 cloud-sync-tang-dan-va-tran — cụm PostGIS dùng một lần (bộ đồ thử HT47, role sync_swap của cả cụm)
+    ht10_che: "test -n \"$DATABASE_URL\" || { echo 'ht10_che: cần DATABASE_URL (DB máy thu hay bản chép, chỉ đọc) — không thì ca SQL bị bỏ qua'; exit 2; }; node --test pipeline/lib/che-nguoi-ban.test.mjs && node pipeline/lib/che-nguoi-ban.mjs --doi-chieu"   # HT10 E3 — đối chiếu che JS với maskedSourceExpr, DB máy thu chỉ đọc
+    ht10_chan: "node --test pipeline/sync-cloud.test.mjs pipeline/scripts/sync-cloud-pii.test.mjs pipeline/scripts/soat-tang-a.test.mjs && bash db/db-thu.sh oneinvest_suite_ht10 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^HT10-AC-7' pipeline/sync-cloud-tang-dan-pg.test.mjs"   # HT10 E7
+    ht10_tt1: "node --test scripts/thuoc-dang-den-invest.test.mjs pipeline/sync-cloud.test.mjs"   # HT10 E8 — khuôn dòng nhật ký TT1 đọc
+    ht10_nhip: "node --test scripts/cloud-sync-nhip.test.mjs scripts/job-exit.test.mjs scripts/cloud-sync-do.test.mjs"   # HT10 E9
+    ht10_do_nhip: "node --test scripts/do-nhip-cloud-sync.test.mjs"   # HT10 E11 — lệnh đo nhịp, log thật cắt sẵn
+    ht10_kho: "node pipeline/sync-cloud.mjs --kho --do-toc"   # HT10 E10 — DB máy thu chỉ đọc, không gọi cloud
     hg1_dem_may_thu: "cd app && node --import tsx ../_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts"   # hang-gia-tren-trang-tin E8 — bản chép DB máy thu trên M5, READ ONLY
     hg1_dem_cloud: "node _acceptance/hang-gia-tren-trang-tin/probes/do-cloud.mjs"   # hang-gia-tren-trang-tin E11 — sau triển khai, chỉ đọc (status: not-run)
     cg7b_khong_ghi_src: "node _acceptance/cg7-dot-bien-ngoai-src/probes/khong-ghi-src.mjs"   # cg7-dot-bien-ngoai-src E1 — chạy test CG7 khi quét app/src mỗi 20 ms; đối chứng bản d8cd6079d phải bị bắt
