@@ -12,7 +12,10 @@ import YAML from "yaml";
 
 import { luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 
-const DB_URL = process.env.DATABASE_URL ?? "";
+// CI (GitHub, lệnh chấm M5 trong container) có Postgres riêng dựng từ migration ở :5433, tên `oneinvest`, không đặt DATABASE_URL —
+// db-thu.sh --chay chạy thẳng lệnh khi CI=true. Ngoài CI thì DB chung bị từ chối.
+const CI = process.env.CI === "true";
+const DB_URL = process.env.DATABASE_URL ?? (CI ? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" : "");
 // Cùng luật với db/db-thu.sh --chay: chỉ từ chối DB chung (`oneinvest` ở :5433 máy này); DB riêng lượt, Postgres của CI hay
 // bản chép M5 do lệnh chấm truyền sẵn đều nhận.
 const laDbChung = (u) => {
@@ -23,7 +26,7 @@ const laDbChung = (u) => {
     return true;
   }
 };
-if (!DB_URL || laDbChung(DB_URL)) throw new Error("trang-du-an.itest: cần DATABASE_URL trỏ DB riêng lượt (db/db-thu.sh oneinvest_suite_* --chay), không phải DB chung");
+if (!DB_URL || (!CI && laDbChung(DB_URL))) throw new Error("trang-du-an.itest: cần DATABASE_URL trỏ DB riêng lượt (db/db-thu.sh oneinvest_suite_* --chay), không phải DB chung");
 const MIG = readFileSync(new URL("../../db/migrations/164_project_public_profiles.sql", import.meta.url), "utf8");
 const YAML_MAP = YAML.parse(readFileSync(new URL("../mappings.yaml", import.meta.url), "utf8")).project_status_map;
 

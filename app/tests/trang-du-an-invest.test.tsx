@@ -22,7 +22,10 @@ import type { PublicOffer } from "../src/lib/offers-public"
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const ROOT = resolve(APP, "..")
-const DB_URL = process.env.DATABASE_URL ?? ""
+// CI (GitHub, lệnh chấm M5 trong container) có Postgres riêng dựng từ migration ở :5433, tên `oneinvest`, không đặt DATABASE_URL —
+// db-thu.sh --chay chạy thẳng lệnh khi CI=true. Ngoài CI thì DB chung bị từ chối.
+const CI = process.env.CI === "true"
+const DB_URL = process.env.DATABASE_URL ?? (CI ? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" : "")
 // Cùng luật với db/db-thu.sh --chay: chỉ từ chối DB chung (`oneinvest` ở :5433 máy này); DB riêng lượt, Postgres của CI hay bản
 // chép M5 do lệnh chấm truyền sẵn đều nhận. Test chỉ ghi vào lược đồ tạm của nó.
 const laDbChung = (u: string) => {
@@ -33,7 +36,7 @@ const laDbChung = (u: string) => {
     return true
   }
 }
-if (!DB_URL || laDbChung(DB_URL)) throw new Error("trang-du-an-invest.test: cần DATABASE_URL trỏ DB riêng lượt (db/db-thu.sh oneinvest_suite_* --chay), không phải DB chung")
+if (!DB_URL || (!CI && laDbChung(DB_URL))) throw new Error("trang-du-an-invest.test: cần DATABASE_URL trỏ DB riêng lượt (db/db-thu.sh oneinvest_suite_* --chay), không phải DB chung")
 const SQL_070 = readFileSync(join(ROOT, "db/migrations/070_nhan_so_ghep.sql"), "utf8")
 const SQL_148 = readFileSync(join(ROOT, "db/migrations/148_gan_tin_len_cloud.sql"), "utf8")
 const VIEW_GAN = SQL_148.match(/CREATE OR REPLACE VIEW offer_registry_link AS[\s\S]*?\n;/)?.[0]
