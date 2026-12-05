@@ -1,6 +1,6 @@
 bat_dau=2026-12-05T10:43:40Z sha=0b36c5fdc31292f6edaad3afb8494dcf0c49f541
 NOTICE:  database "oneinvest_ng0_do_75365" does not exist, skipping
-db-thu: oneinvest_ng0_do_75365 dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ng0_do_75365
+db-thu: oneinvest_ng0_do_75365 dựng xong — DATABASE_URL=localhost:5433/oneinvest_ng0_do_75365
 do-may-thu: ANALYZE oneinvest_ng0_do_75365 xong
 do-may-thu: DB oneinvest_ng0_do_75365 · ĐỐI CHỨNG --khong-s06 (bộ dựng bỏ S06 khỏi NGUON_GOP)
 | đếm độc lập trước giao dịch: cặp một–một S06 đủ điều kiện | 13784 |
