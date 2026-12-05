@@ -89,3 +89,12 @@ Số đếm trên DB máy thu 02/12 (chỉ đọc). «Ai đọc phía sau»: ng�
 ## Notes
 
 - Migration local 158 do GS cấp (02/12). Phụ thuộc GC2 gộp trước (cột `value_low`, rule `dtsr-*`).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Tin có nhãn «unknown» do model đọc lỗi bị loại khỏi cổng như tin không phải rao (hôm nay 0 tin).
+  - Ngoài-2: Danh sách tin của API app có trường mới areaBand và areaM2 có thể rỗng với tin dải.
+  - Ngoài-3: Chốt «bảng co quá mức» của bộ đồng bộ có thể dừng lượt đồng bộ khi số tin dải giảm mạnh.
+  - Ngoài-4: Tin S03 có thể không hiện dải khi bài nguồn khác trùng mã bài và mang nhãn khác «rao».
+  - Ngoài-5: Hướng dẫn áp chưa nói thẳng migration 168 chỉ áp ở máy thu, không lên cloud.
+  - Ngoài-6: Chú thích đầu gc3-ui-db.sh còn ghi «áp 154 và 158», thiếu 168.
+  - Ngoài-9: Thước và probe mở giao dịch ngoài khối bắt lỗi; lỗi giữa chừng có thể để lại giao dịch hỏng.
+  - Ngoài-10: Ca chiều đỏ của DTD-2 đo hai ảnh chụp khác nhau, có thể đỏ sai trên DB đang nạp.

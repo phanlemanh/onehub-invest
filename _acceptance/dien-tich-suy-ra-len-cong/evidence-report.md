@@ -157,6 +157,7 @@ E4b đối chiếu DB máy thu, E4B-AC-4 (20 tổ hợp, bản phá đỏ), E4B-
     trang tin «Khoảng giá/m² … · suy ra» (offer-body.tsx:73) và «Diện tích ≈ … · suy ra theo <mức>» (offer-body.tsx:42); tin thuê
     không giá/m²; Ops dùng chung hàm chữ (deals-chi-tiet.ts:272, :289). Khớp CONTEXT.md, không dùng từ _Avoid_.
     Toàn văn: evidence/s4-m5-r3/E7.md. Ảnh E6 vòng 4 cho cùng chữ.
+  human_override: Mạnh 2026-12-06 — Đạt
 
 - eval: E8
   run_id: m5-gc3-r4-20261205T131235Z
