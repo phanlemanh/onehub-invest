@@ -22,17 +22,24 @@ khi tải máy dưới 14. Năm tệp: `README.md` (tệp này), `sao-luu.sh`, `
    docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -1 < _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/146-lui.sql
    ```
    rồi chạy lại hai lệnh làm tươi ở bước 2. Tệp lùi trả `offer_core_complete` về thân 056 nguyên văn và `offer_data_level` về
-   `IMMUTABLE`; chạy thử đã chứng minh định nghĩa sau lùi giống hệt trước khi áp. Bản lược đồ ở bước 1 là đường cuối. Lùi trọn
-   không cần revert mã: cờ `core.area_id` của DO1 (`pipeline/do-hang-ngay.mjs`, CORE_SQL) đọc độ biến động của `offer_core_complete`
-   trong DB — `STABLE` (146) thì luật phường, `IMMUTABLE` (thân 056) thì luật cũ — nên sau lùi DO1 tự về luật cũ, khớp bậc.
+   `IMMUTABLE`; chạy thử đã chứng minh định nghĩa sau lùi giống hệt trước khi áp. Bản lược đồ ở bước 1 là đường cuối. Lùi DB không
+   cần revert mã cho bậc và DO1: cờ `core.area_id` của DO1 (`pipeline/do-hang-ngay.mjs`, CORE_SQL) đọc độ biến động của
+   `offer_core_complete` trong DB — `STABLE` (146) thì luật phường, `IMMUTABLE` (thân 056) thì luật cũ — nên sau lùi DO1 tự về luật
+   cũ, khớp bậc. Hai chỗ KHÔNG theo DB: đoạn `COMPLETE` của `pipeline/sql/600_data_flow.sql` và cột `ward` của
+   `app/src/lib/data-flow-queries.ts` cứng luật phường từ DA14. Sau khi lùi, ô «đủ lõi» trên Ops (dòng chảy dữ liệu) vẫn đếm theo
+   luật phường, lệch bậc khoảng số tin chỉ tới tỉnh (71 tin đo 04/12) tới khi áp lại 146 hoặc revert hai chỗ ấy.
 5. **Kiểm sau** —
    ```bash
    docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -X < _acceptance/bac-b1-chi-khu-cap-phuong/ap-may-thu/kiem-sau.sql
    ```
 
 **Từ lúc gộp tới lúc áp.** Các lượt DO1 mỗi giờ (`scripts/cloud-sync-do.sh`) chạy mã mới trên DB còn thân 056; CORE_SQL đọc độ
-biến động của hàm trong DB nên vẫn dùng luật cũ, khớp bậc đang có. Không cần áp ngay sau khi kéo main.
+biến động của hàm trong DB nên vẫn dùng luật cũ, khớp bậc đang có. Riêng ô «đủ lõi» trên Ops (đoạn `COMPLETE` của 600 và
+`data-flow-queries.ts`) đếm luật phường ngay khi gộp, nên trong khoảng gộp → áp nó lệch bậc khoảng số tin chỉ tới tỉnh (71 tin đo
+04/12). Áp sớm sau khi kéo main để thu hẹp khoảng lệch này.
 
-**DO1 ngày áp (Hỏi-1 lối A, Mạnh duyệt 01/12): giữ thang `thang-0811`.** Lượt `do-hang-ngay --write` đầu tiên sau áp ghi khoảng 56
-dòng chuyển bậc «tụt» về B0 (đo 01/12: 51 đơn vị B1, 5 đơn vị B2 có khu không phải phường), mỗi dòng mang lý do thiếu trường lõi
-phường. Đó là kết quả của luật mới, không phải dữ liệu xấu đi; số chính xác ở `so-chay-thu.md`.
+**DO1 ngày áp (Hỏi-1 lối A, Mạnh duyệt 01/12): giữ thang `thang-0811`.** Lượt `do-hang-ngay --write` đầu tiên sau áp ghi khoảng 71
+dòng chuyển bậc «tụt» về B0 (đo 04/12 trên DB máy thu: 66 đơn vị B1, 5 đơn vị B2 có khu không phải phường), mỗi dòng mang lý do
+thiếu trường lõi phường. Đó là kết quả của luật mới, không phải dữ liệu xấu đi; số chính xác ở `so-chay-thu.md`. Số này tăng theo
+số tin S03 chỉ tới tỉnh, nên ngày áp có thể cao hơn 71; lệch so với số chạy thử chỉ đáng dừng khi vượt số tin S03 mới vào giữa hai
+lần đo.
