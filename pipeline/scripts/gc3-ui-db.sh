@@ -55,6 +55,7 @@ ap 154_dien_tich_suy_ra_dai.sql
 kiem_noi || exit 5 # lần hai: cổng có thể đổi đích trong lúc chép
 (cd "$ROOT/pipeline" && DATABASE_URL="$URL" node scripts/dien-tich-suy-ra.mjs --write)
 ap 158_offer_area_band.sql
+ap 168_offer_area_band_nhanh.sql
 # Chỉ in mã tin, loại, khu: không tên, số, chữ bài.
 so=$("${DX[@]}" psql -U oneinvest -h localhost -At -d "$TEN" -c "SELECT count(*) FROM offer_area_band")
 [ "$so" -gt 0 ] || { echo "gc3-ui-db: bản chép không có tin dải nào"; exit 1; }

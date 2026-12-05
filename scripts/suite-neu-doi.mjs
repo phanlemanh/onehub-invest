@@ -45,7 +45,8 @@ const LOI_PIPELINE = [
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
   "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
-  // pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ catalog cloud ghim băm của HT47.
+  // pipeline/sync-cloud-tang-dan-pg.test.mjs (HT10) và pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ
+  // catalog cloud ghim băm của HT47.
   "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
   // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
   "_acceptance/gan-tin-len-cloud/ap.md",
