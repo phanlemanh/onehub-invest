@@ -5,7 +5,7 @@ slug: chep-db-m5-nap-khong-can-passwd
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-04T22:44:31Z
 approved_by:
@@ -56,3 +56,5 @@ Hàng HT58 (hàng nền CI, miễn con số trên màn). `scripts/chep-db-sang-m
 - Đường nền: lượt soát M5 `58379d0d6-20261205T041802` trên main `f181dc3ed` (nhánh DN4 chỉ đổi `_acceptance/`): app, pipeline,
   agent, data-api xanh; scripts đỏ một tệp `scripts/chep-db-sang-m5.test.mjs` — đúng lỗi hàng này vá.
 - Ngoài-1 (máy định tuyến 2026-12-04, đề xuất S4 known-limits): Chạy `chep-db-sang-m5.mjs` hay `chep-db-sang-m5-kiem.mjs` trên máy không có dòng passwd thì nhận lỗi «không đọc được thư mục nhà theo passwd» kèm mã 1; chú thích đầu tệp ghi mã 2 cho «đối số/cấu hình sai». Kịch bản gọi lệnh mà phân nhánh theo mã sẽ xếp nhầm loại lỗi. — `scripts/chep-db-sang-m5.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Máy không có dòng passwd thì lệnh chép DB sang M5 báo lỗi rõ tên nhưng thoát mã 1, không phải mã 2 mà đầu tệp hứa cho lỗi cấu hình.

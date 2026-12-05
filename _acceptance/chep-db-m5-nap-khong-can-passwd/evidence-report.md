@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và đối c
 enforcement_mode: strict
 bypass_used: false
 verified_commit: dbde24683ed324713f571134eca9c33d999002da
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: chep-db-m5-nap-khong-can-passwd
