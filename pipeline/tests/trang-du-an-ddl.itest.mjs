@@ -146,7 +146,7 @@ test("DA13-E15/role-app-doc-anon-khong", async () => {
 test("DA13-E15/quyen-sync-swap", () => {
   assert.doesNotMatch(CATCHUP.replace(/^--.*$/gm, ""), /sync_swap/, "tệp DDL không được cấp quyền sync_swap (cần lời riêng)");
   assert.match(GRANT, /GRANT SELECT, INSERT, DELETE ON project_public_profiles TO sync_swap;/);
-  assert.doesNotMatch(GRANT, /GRANT[^;]*UPDATE/, "bảng nạp lại trọn — không cấp UPDATE");
+  assert.doesNotMatch(GRANT, /GRANT[^;]*UPDATE/, "bảng thường xoá rồi chèn theo khoá — không cấp UPDATE");
 });
 test("DA13-E15/ap-md-nam-muc", () => {
   for (const muc of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"]) {

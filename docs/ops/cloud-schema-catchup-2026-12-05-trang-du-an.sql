@@ -1,6 +1,6 @@
 -- cloud-schema-catchup-2026-12-05-trang-du-an.sql — DA13 trang-du-an-invest: bảng project_public_profiles cho cloud (Supabase).
--- Cột bằng view của db/migrations/164_project_public_profiles.sql (máy thu là VIEW, cloud là BẢNG — sync-cloud nạp lại trọn mỗi
--- lượt). Áp CHỈ theo _acceptance/trang-du-an-invest/ap.md, sau khi PR gộp, qua Management API, khi có lời DDL cloud của Mạnh.
+-- Cột bằng view của db/migrations/164_project_public_profiles.sql (máy thu là VIEW, cloud là BẢNG — sync-cloud ghi theo khoá
+-- project_node_id: lượt tăng dần HT10 xoá rồi chèn dòng đổi và xoá dòng vắng, lượt trọn nạp lại hết). Áp CHỈ theo _acceptance/trang-du-an-invest/ap.md, sau khi PR gộp, qua Management API, khi có lời DDL cloud của Mạnh.
 -- Trước khi áp, sync-cloud bỏ qua bảng này (BANG_TUY_CHON) với một dòng cảnh báo. Không khoá ngoại (cùng lý do offer_price_rank).
 -- Quyền đọc: app Invest đọc bằng role postgres qua pooler (chủ bảng, docs/ops/supabase-lock-anon-rls.md) — như sale_offers, bảng
 -- KHÔNG mở cho anon, authenticated (`sync-cloud.mjs --kiem-anon` đỏ nếu mở). Áp lại được.

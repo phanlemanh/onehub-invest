@@ -16,7 +16,7 @@ Trang dự án trên cloud hiện 404 cho tới khi bảng có dòng: bộ nạp
 | Lời | Việc trên cloud | Câu chạy (nguyên văn trong tệp) | Lùi | Kiểm sau |
 |---|---|---|---|---|
 | 1 | Tạo bảng `project_public_profiles` (20 cột), một chỉ mục theo thị trường, bật RLS, `REVOKE ALL … FROM anon, authenticated` | `docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql` (bước 1b) | `DROP TABLE IF EXISTS project_public_profiles;` — không bảng nào tham chiếu; trang về 404 | danh sách bảng `public` có thêm đúng bảng này; `sync-cloud.mjs --kiem-anon` sạch |
-| 2a | Lượt sync (~40′) ghi dữ liệu bảng: khoảng 417 dòng (chạy thử 05/12), nạp lại trọn mỗi lượt | không câu riêng — `pipeline/sync-cloud.mjs` (bước 1d, sau Task 3 thêm bảng vào `FILL`) | lùi máy thu (`DROP VIEW`) rồi lượt sync kế bỏ bảng; hay lùi lời 1 | nhật ký sync in `project_public_profiles: <n>`, lệch ≤ 5 % so với máy thu cùng giờ; `do-cloud.mjs` |
+| 2a | Lượt sync (~40′) ghi dữ liệu bảng: khoảng 417 dòng (chạy thử 05/12); lượt tăng dần (HT10) chỉ gửi dòng đổi theo khoá `project_node_id`, lượt trọn nạp lại hết | không câu riêng — `pipeline/sync-cloud.mjs` (bước 1d, sau Task 3 thêm bảng vào `FILL`) | lùi máy thu (`DROP VIEW`) rồi lượt sync kế bỏ bảng; hay lùi lời 1 | nhật ký sync in `project_public_profiles: <n>`, lệch ≤ 5 % so với máy thu cùng giờ; `do-cloud.mjs` |
 | 2b | Cấp `SELECT, INSERT, DELETE` (không UPDATE) cho role `sync_swap` | `docs/ops/cloud-grant-2026-12-05-trang-du-an-sync-swap.sql` (bước 1c) | `REVOKE ALL ON project_public_profiles FROM sync_swap;` | `role_table_grants` của `sync_swap` trên bảng đúng 3 dòng |
 
 Nội dung dòng là thông tin dự án công khai theo mục 38 (tên, phường, chủ đầu tư, pháp lý, quy mô, trạng thái bán và bàn giao, số
