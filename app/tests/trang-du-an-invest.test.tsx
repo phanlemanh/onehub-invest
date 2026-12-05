@@ -13,6 +13,8 @@ import pg from "pg"
 import * as React from "react"
 import { cloneElement, isValidElement, Suspense, type ReactElement, type ReactNode } from "react"
 
+import { renderToString } from "react-dom/server"
+
 import { luocDoRieng, neuLaBang } from "../../pipeline/lib/luoc-do-rieng.mjs"
 import { pool } from "../src/lib/db"
 import { fmtCompact, fmtVnDate } from "../src/lib/format"
@@ -143,6 +145,8 @@ let conn: pg.Client | null = null
 let loiCau: [RegExp, string] | null = null
 ;(pool as unknown as { query: unknown }).query = async (sql: string, vals?: unknown[]) => {
   if (loiCau?.[0].test(sql)) throw Object.assign(new Error("lỗi thử"), { code: loiCau[1] })
+  // Câu trễ của vùng Suspense (tin cùng tiêu chí ở Trang tin) chạy sau khi ca đã ROLLBACK: trả rỗng, không làm hỏng ca sau.
+  if (!conn) return { rows: [], rowCount: 0 }
   await conn!.query("SAVEPOINT da13_q")
   try {
     const r = await conn!.query(sql, vals)
@@ -410,3 +414,51 @@ test("DA13-E10/vung-tin-ba-trang-thai", async () => {
   })
 })
 
+
+// ---------- E16 / AC-11 ----------
+test("DA13-E16/ten-du-an-thanh-lien-ket", async () => {
+  await withTx(async (c, ids) => {
+    if (!(await c.query(`SELECT to_regclass('offer_price_rank') IS NOT NULL AS co`)).rows[0].co) {
+      await c.query(`CREATE TABLE offer_price_rank (offer_id text PRIMARY KEY, kind text NOT NULL, property_type text, bedrooms int, thuoc text,
+        gia_tri numeric, cap text, nut text, pn_nhom int, n int, trung_vi numeric, p20 numeric, hang_pct numeric(5,1), duoi_trung_vi_pct numeric(7,1),
+        nhan text, can_xac_minh boolean NOT NULL DEFAULT false, ly_do text, computed_at timestamptz NOT NULL DEFAULT now(), run_id text NOT NULL)`)
+    }
+    // Hai tin cùng có tên dự án (dòng hạng cấp dự án): một dự án có hồ sơ công khai, một dự án không có.
+    const coTrang = ids.ban[0]
+    const khongTrang = await tin(c)
+    await c.query(`INSERT INTO offer_price_rank (offer_id, kind, cap, nut, run_id) VALUES ($1, 'sale', 'du_an', $2, 'da13'), ($3, 'sale', 'du_an', $4, 'da13')`,
+      [coTrang, String(ids.day), khongTrang, String(ids.khongDat)])
+    const op = await import("../src/lib/offers-public")
+    const { OfferCard } = await import("../src/components/listing/offer-card")
+    const { OfferBody } = await import("../src/components/listing/offer-body")
+    const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+    const { PathnameContext, SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime")
+    const router = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
+    const html = (el: ReactNode) => renderToString(
+      <AppRouterContext.Provider value={router as never}>
+        <PathnameContext.Provider value="/vn/thu/listings/sale">
+          <SearchParamsContext.Provider value={new URLSearchParams() as never}>{el}</SearchParamsContext.Provider>
+        </PathnameContext.Provider>
+      </AppRouterContext.Provider>,
+    )
+    const HREF = "/vn/thu/projects/du-an-day-du"
+    const LINK = new RegExp(`<a[^>]*href="${HREF}"[^>]*>du an day du</a>`)
+    const f = { ...op.parseOfferFilters(new URLSearchParams()), kind: "sale" as const, limit: 100, offset: 0 }
+    const rows = (await op.getPublicOffers(MKT, f, true)).rows
+    const a = rows.find((o) => o.offerId === coTrang)
+    const b = rows.find((o) => o.offerId === khongTrang)
+    assert.ok(a && b, "hai tin cấy phải có trên trang Bán")
+    assert.equal(a.projectHref, HREF)
+    assert.match(html(<OfferCard offer={a} wardHref={null} />), LINK, "E16 thẻ: dự án có hồ sơ → tên là liên kết trang dự án")
+    const theB = html(<OfferCard offer={b} wardHref={null} />)
+    assert.match(theB, /du an khong dat · /, "E16 thẻ: dự án không hồ sơ vẫn hiện tên")
+    assert.doesNotMatch(theB, /\/projects\//, "E16 thẻ: dự án không hồ sơ → chữ thường, không thẻ a")
+    const da = await op.getPublicOffer(coTrang)
+    const db = await op.getPublicOffer(khongTrang)
+    assert.ok(da && db)
+    assert.match(html(<OfferBody offer={da} />), LINK, "E16 Trang tin: dự án có hồ sơ → tên là liên kết")
+    const tinB = html(<OfferBody offer={db} />)
+    assert.match(tinB, /du an khong dat/, "E16 Trang tin: dự án không hồ sơ vẫn hiện tên")
+    assert.doesNotMatch(tinB, /\/projects\//, "E16 Trang tin: dự án không hồ sơ → chữ thường")
+  })
+})
