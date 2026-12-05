@@ -5,8 +5,10 @@ slug: noi-gan-doc-theo-mot-tin
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-04-noi-gan-doc-theo-mot-tin-design.md
+approved_by: Mạnh
+approved_at: 2026-12-05
 ---
 
 # Acceptance Contract: noi-gan-doc-theo-mot-tin
