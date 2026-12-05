@@ -18,7 +18,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const VUNG = ["data-api/src", "data-api/test", "data-api/scripts", "data-api/package.json", "data-api/tsconfig.json"];
+// Ca PB18-AC-7 đọc README của data-api và pipeline/mappings.yaml theo gốc cây, nên bản chép tạm phải có cả hai.
+const VUNG = ["data-api/src", "data-api/test", "data-api/scripts", "data-api/package.json", "data-api/tsconfig.json",
+  "data-api/README.md", "pipeline/mappings.yaml"];
 const trangThai = () => execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--untracked-files=all", "--", ...VUNG], { encoding: "utf8" });
 const truoc = trangThai();
 const LH = "data-api/src/lib/lien-he.ts";
