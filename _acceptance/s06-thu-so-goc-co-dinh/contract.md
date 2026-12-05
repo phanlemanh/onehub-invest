@@ -5,7 +5,7 @@ slug: s06-thu-so-goc-co-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 ---
@@ -76,3 +76,6 @@ trong stg. Không lượt thu nào trong 07/11–30/11 (zt đối chiếu sổ l
 - Mọi phép đo trừ AC-3, AC-5 chạy trên bản chép `git archive HEAD pipeline collector/docs` dưới thư mục tạm, không DB, không mạng.
 - AC-3 và AC-5 chỉ chạy trên máy thu (Mac mini); trên M5 AC-3 thoát 2 «RAW-KHONG-DO-DUOC».
 - Chữ ký Cổng Bằng chứng phủ luôn bước áp ở `ap.md` (ghép state lên gốc mới), theo đúng thứ tự trong đó.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-2: Lệnh kiểm sau 1 của tờ áp không đọc tệp đích sau lượt ghép thật; lúc áp phải đếm tay số mục trong đích và đặt cạnh 15.288.
+  - Ngoài-3: Gốc mới dùng Chrome profile trống, nên lượt lịch đầu sau khi kéo main có thể gặp thử thách của nguồn và thoát 2.

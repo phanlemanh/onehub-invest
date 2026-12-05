@@ -7,7 +7,7 @@ verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS; 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: c5d52e357605bb014e62d3b80d74f0acf5a041d2
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence — s06-thu-so-goc-co-dinh, vòng 2 (S4-r2)
