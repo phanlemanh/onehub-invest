@@ -1,0 +1,26 @@
+✔ E7: bản đúng qua tiền kiểm (thoát 0, 8/8 xanh, in mốc cho phán lùi) (686.907292ms)
+✔ E7 ca hỏng «validate đỏ» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 1 (388.948583ms)
+✔ E7 ca hỏng «thiếu marker bộ canh trong monitor» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 2 (421.442792ms)
+✔ E7 ca hỏng «bộ canh chưa vá (không đếm transcript_events)» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 3 (366.024417ms)
+✔ E7 ca hỏng «bộ canh: lần chạy gần nhất không đạt» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 3 (368.868083ms)
+✔ E7 ca hỏng «bộ canh: lần chạy gần nhất quá 10′» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 3 (356.7995ms)
+✔ E7 ca hỏng «cấu hình đổi băm» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 4 (363.506125ms)
+✔ E7 ca hỏng «mã có lấy tin cũ» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 5 (372.213708ms)
+✔ E7 ca hỏng «bản vá thêm đường gửi mới» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 5 (378.503166ms)
+✔ E7 ca hỏng «build chưa vá lệch dist đang chạy» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 6 (377.037416ms)
+✔ E7 ca hỏng «có phiên agent dở (lượt agent trong 60′)» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 7 (364.586291ms)
+✔ E7 ca hỏng «transcript_events tăng trong 60′» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (473.757375ms)
+✔ E7 ca hỏng «thiếu mốc 60′» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (406.744084ms)
+✔ E7 ca hỏng «thiếu giờ lượt trước» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (409.934958ms)
+✔ E7 ca hỏng «hai lượt cách 59′» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (373.853584ms)
+✔ E7 ca hỏng «giờ lượt trước hỏng» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (396.524083ms)
+✔ E7 ca hỏng «giờ lượt trước ở tương lai» → thoát ≠ 0, in không được khởi động lại, đỏ đúng điều kiện 8 (386.36825ms)
+✔ E7: phủ đủ tám điều kiện của AC-7 bằng ca hỏng (0.163208ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6942.421291
