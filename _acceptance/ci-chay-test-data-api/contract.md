@@ -5,9 +5,9 @@ slug: ci-chay-test-data-api
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-05
 design_doc: _acceptance/ci-chay-test-data-api/design.md
 ---
 
