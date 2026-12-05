@@ -17,6 +17,14 @@ round 3 `--no-carry` (vòng trước làm tay, không có run-log để carry). 
 (runbook-openclaw-hook, runtime-map), một dòng sổ quyết định (d-…-49) và LO-TRINH.html. Mạnh chọn «Chạy lại E10» (dòng 28, phiên U2
 01:07:42Z); E10 chạy lại đúng một lần trong vòng này.
 
+**Xuất xứ (sửa L2, 05/12, theo phán GS — không phải vòng mới, không đổi verdict):** lượt gốc 03:06Z–04:31Z chạy làn tay mà không ghi
+run-log.jsonl. Chín eval M5 (E4, E5, E6, E7, E8, E12a, E12b, E12d, E12c) chạy lại đúng lệnh trong evals.yaml tại cùng
+`verified_commit` từ 10:49Z tới 2026-12-05T14:28:23Z, mỗi lần chạy ghi dòng run-log lúc chạy; khối Evidence dưới cite run_id của lần chạy lại.
+Số ca của lần chạy lại khớp lượt gốc (E4 3/3, E5 1/1, E6 8/8, E7 18/18, E8 20/20, E12a 495/474/21 skip, E12b 962/960/2 skip,
+E12c xem khối), trừ E12d: đỏ nền ON12-AC-5 (xem khối E12d). Phụ lục lượt gốc: `evidence/chay-tay-r3-goc/` (tom3.log + log thô);
+log lần chạy lại: `evidence/chay-tay-r3-lai/`. Sáu dòng Mac mini (E1, E2, E3, E9, E10) là dòng `ghi-lai-tu-ban-ghi-goc` U2 dựng
+lại từ bản ghi gốc, không chạy lại (sổ quyết định, dòng revisit S4-r3).
+
 Nơi chạy:
 - M5, làn tay: E4–E8, E12a–E12d và bốn suite. Mỗi lần một lệnh, khởi khi tải 1′ dưới 9; app_ui chỉ khởi khi không có `test-concurrency=8` khác.
 - Mac mini, do U2 chạy, một lần: E10.
@@ -46,48 +54,48 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
 ## Evidence
 
 - eval: E4
-  run_id: ma-album-s03-E4-20261205-r3
+  run_id: ma-album-s03-E4-20261205T104939Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.mas3_api
-  verified_at: 2026-12-05T03:06:22Z
+  verified_at: 2026-12-05T10:49:40Z
   output: |
     build collector + dist/test/album-meta.test.js: tests 3, pass 3, fail 0 (1 giây)
 
 - eval: E5
-  run_id: ma-album-s03-E5-20261205-r3
+  run_id: ma-album-s03-E5-20261205T104954Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.mas3_db
-  verified_at: 2026-12-05T03:16:58Z
+  verified_at: 2026-12-05T11:00:14Z
   output: |
     ✔ E5: 077-idempotent + nạp album_meta đúng + hai bộ nạp nhận số mới + transform S03 không đổi + snapshot cũ NULL + DB thiếu cột vẫn nạp
-    625 giây; DB lượt oneinvest_album_s03 (localhost:5433, lệnh nguyên văn ở evals.yaml) đã xoá sau lượt
+    620 giây; DB lượt oneinvest_album_s03 (localhost:5433, lệnh nguyên văn ở evals.yaml) đã xoá sau lượt
 
 - eval: E6
-  run_id: ma-album-s03-E6-20261205-r3
+  run_id: ma-album-s03-E6-20261205T104940Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.mas3_do
-  verified_at: 2026-12-05T03:06:22Z
+  verified_at: 2026-12-05T10:49:40Z
   output: |
     tests 8, pass 8, fail 0
 
 - eval: E7
-  run_id: ma-album-s03-E7-20261205-r3
+  run_id: ma-album-s03-E7-20261205T104940Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.mas3_tien_kiem
-  verified_at: 2026-12-05T03:06:30Z
+  verified_at: 2026-12-05T10:49:49Z
   output: |
-    tests 18, pass 18, fail 0 (7 giây)
+    tests 18, pass 18, fail 0 (9 giây)
 
 - eval: E8
-  run_id: ma-album-s03-E8-20261205-r3
+  run_id: ma-album-s03-E8-20261205T104949Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.mas3_lui
-  verified_at: 2026-12-05T03:06:33Z
+  verified_at: 2026-12-05T10:49:54Z
   output: |
     tests 20, pass 20, fail 0; có ca E8l «không đọc được launchctl → dung-goi-Manh (không bỏ qua lặng)»
 
@@ -142,40 +150,46 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
     paths của E9 không đổi từ 6ae7c8b02 tới 2d15236f5 (git diff --name-only).
 
 - eval: E12a
-  run_id: ma-album-s03-E12a-20261205-r3
+  run_id: ma-album-s03-E12a-20261205T110019Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_a
-  verified_at: 2026-12-05T03:27:00Z
+  verified_at: 2026-12-05T11:05:45Z
   output: |
-    495 ca, pass 474, skip 21, fail 0; 293 giây
+    495 ca, pass 474, skip 21, fail 0; 326 giây
 
 - eval: E12b
-  run_id: ma-album-s03-E12b-20261205-r3
+  run_id: ma-album-s03-E12b-20261205T110545Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_b
-  verified_at: 2026-12-05T03:29:10Z
+  verified_at: 2026-12-05T11:08:16Z
   output: |
-    962 ca, pass 960, skip 2, fail 0; 130 giây
+    962 ca, pass 960, skip 2, fail 0; 151 giây
 
 - eval: E12d
-  run_id: ma-album-s03-E12d-20261205-r3
-  exit_code: 0
+  run_id: ma-album-s03-E12d-20261205T131048Z-r3-chay-lai
+  exit_code: 1
   baseline: n-a
   verifier: config:executors.suite.app_ui
-  verified_at: 2026-12-05T03:42:50Z
+  verified_at: 2026-12-05T13:19:39Z
   output: |
-    1421 ca, pass 1407, skip 14, fail 0; 639 giây; khởi ở tải 7.66, không có test-concurrency=8 khác
+    ĐỎ NỀN: dữ liệu DQ ngoài 7 ngày — 1421 ca, pass 1406, skip 14, fail 1; 531 giây; chạy một mình, khởi ở tải 4.44
+    Ca đỏ duy nhất: ON12-AC-5 «bảng kiểm chất lượng trên DB local diễn giải đủ» — log in «0 dòng, 0 loại kiểm trong 7 ngày».
+    Cùng ca trên main ＠41681ed061b653fddabee4e5c8d58821eeccb5ad, DB chép từ cùng nguồn đường cũ (DB_THU_NGUON=oneinvest), chạy một mình:
+    đỏ y vậy — run_id ma-album-s03-E12d-ON12-nen-main-20261205T132140Z-r3-chay-lai, mã 1, 81 giây, «0 dòng, 0 loại kiểm trong 7 ngày».
+    Hai dòng (GT0 đỏ, main đỏ cùng nguồn) theo phán GS 05/12: đỏ nền, để Mạnh quyết ở Cổng Bằng chứng. Không sửa test, không đổi DB nguồn.
+    Lượt đầu của lần chạy lại (ma-album-s03-E12d-20261205T110816Z-r3-chay-lai, mã 1) còn đỏ thêm DC-AC-1 vì tải 23 do phiên chấm chạy
+    probe khác song song — đỏ hạ tầng, dòng giữ nguyên trong run-log.
 
 - eval: E12c
-  run_id: ma-album-s03-E12c-20261205-r3
+  run_id: ma-album-s03-E12c-20261205T134018Z-r3-chay-lai
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-05T04:30:57Z
+  verified_at: 2026-12-05T14:28:23Z
   output: |
-    37/37; 2826 giây
+    37/37; 2885 giây
 
 ### Judgment (E11)
 
@@ -195,10 +209,10 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
 | app (tsc + lint) | 0 | 21 | 0 lỗi, 5 cảnh báo lint |
 | ui_lint_rules | 0 | 0 | 165/165 |
 | portal_static | 0 | 0 | portal-compliance: ĐẠT |
-| pipeline_a (E12a) | 0 | 293 | 495, pass 474, skip 21 |
-| pipeline_b (E12b) | 0 | 130 | 962, pass 960, skip 2 |
-| app_ui (E12d) | 0 | 639 | 1421, pass 1407, skip 14 |
-| pipeline_that (E12c) | 0 | 2826 | 37/37 |
+| pipeline_a (E12a) | 0 | 326 | 495, pass 474, skip 21 |
+| pipeline_b (E12b) | 0 | 151 | 962, pass 960, skip 2 |
+| app_ui (E12d) | 1 | 531 | 1421, pass 1406, skip 14, fail 1 — đỏ nền ON12-AC-5 |
+| pipeline_that (E12c) | 0 | 2885 | 37/37 |
 
 ## Known limits
 
@@ -210,6 +224,9 @@ Chép từ contract.md (Notes), không đổi:
 - Chưa kiểm: plugin `typesafe` đang nạp có đọc `media` không (nguồn tham chiếu không đăng ký hook, bản chạy chưa đọc); các phép chạy bộ chiếu và handler dùng node, gateway chạy bằng bun; chặng monitor → hook với bản build mới. Phiên chạy E2, E3 phải dùng bun nếu được; tiền kiểm AC-7 đọc bản chạy của `typesafe`.
 - `schemaVersion`: số kế tiếp lúc gộp; `DATA-CONTRACT` hiện ở 5 nên là 6 nếu không có việc nào gộp trước; không giữ chỗ cho PL5.
 - `album_meta` là cột stg, không thêm field canonical, nên chưa cần khai `pipeline/mappings.yaml` (ADR-0011).
+- **Đỏ nền: dữ liệu DQ ngoài 7 ngày** (phán GS 05/12): ca ON12-AC-5 của suite app_ui đỏ trên bản chép DB máy thu ở M5 vì bảng kiểm
+  chất lượng không có dòng nào trong 7 ngày (M5 không chạy pipeline đêm). Main ＠41681ed06 trên DB chép từ cùng nguồn đỏ y vậy.
+  Hàng này không chạm ca đó. Mạnh quyết ở Cổng Bằng chứng: nhận là đỏ nền hay đòi đo lại trên dữ liệu tươi.
 
 ## Ngoài hợp đồng
 
@@ -226,12 +243,22 @@ Dòng baseline của E5 trong báo cáo vòng 1 giữ nguyên văn dưới đây
 
 - bash db/db-thu.sh oneinvest_album_s03 >/dev/null && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_album_s03 node --test pipeline/tests/album-meta-nap.itest.mjs: bỏ qua baseline: tệp pipeline/tests/album-meta-nap.itest.mjs có ở cây đang kiểm nhưng chưa có ở merge-base a4d90ceaba4cc8f8c2edbef5cf4774cdacda2a51 — eval mới, chạy trên code cũ không phân biệt gì
 
+Đính chính 05/12 (sửa xuất xứ): hai câu «Run-log: làn tay không ghi dòng…» và «recheck … đỏ L2 PROVENANCE» ở trên mô tả báo cáo trước
+lần sửa. Nay chín eval M5 có dòng run-log ghi lúc chạy lại, sáu dòng Mac mini là dòng dựng lại của U2; kết quả recheck ghi ở Iterations.
+
 ## Variance
 
 Không có eval ngẫu nhiên. Tải lúc chạy: E12d khởi ở 7.66 và kết thúc ở 12.94; E12c khởi ở 7.65 và kết thúc ở 11.13. Không ca đo thời gian nào đỏ.
+
+Lần chạy lại 05/12: E12d chạy một mình khởi ở tải 4.44, kết thúc 12.73 (tải máy tăng do phiên khác sau khi khởi); E12c khởi ở 4.92.
+Lượt E12d đầu của lần chạy lại kết thúc ở tải 23 và đỏ DC-AC-1 — đỏ hạ tầng, đã chạy lại một mình.
 
 ## Iterations
 
 - r1 (b435ee5003): REJECT [E7, E9, E12d].
 - r2: chấm trên M5 03/12 (làn máy, xem cham-m5-0212-dinh-chinh.md) và Mac mini 03–04/12; sửa ở d-…-28, 46, 47, 48.
 - r3 (2d15236f5): PASS — mọi eval máy xanh, E10 chạy lại một lần trên Mac mini theo lời Mạnh, E11 PASS.
+- r3, sửa xuất xứ 05/12 (không phải vòng mới): chín eval M5 chạy lại có run-log; `recheck-evidence.cjs` không còn lỗi L2 PROVENANCE
+  (nhận sáu dòng `ghi-lai-tu-ban-ghi-goc`), nhưng đỏ L1 nguyên văn: «L1 CONSISTENCY x PASS report contains a failed eval (exit_code != 0)
+  — the verdict must be REJECT: eval E12d (mã 1, khai 0)». Verdict giữ PASS theo phán GS («không đổi verdict»); chờ GS phán cách ghi
+  E12d đỏ nền.
