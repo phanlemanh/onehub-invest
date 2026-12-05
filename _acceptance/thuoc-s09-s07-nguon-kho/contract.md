@@ -5,7 +5,7 @@ slug: thuoc-s09-s07-nguon-kho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-01-thuoc-s09-s07-nguon-kho-design.md
 approved_by: Mạnh
 approved_at: 2026-12-01
@@ -75,3 +75,10 @@ Không có `opportunity.md` (hàng GS giao thẳng) — số trên màn: `node s
 ## Notes
 
 - Sau áp, S07 đỏ (bản thu mới nhất 472 giờ > 48) tới khi làn ZCode nạp — đỏ trung thực thay cho «chưa thu».
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Bài kiểm AC-7 trên dữ liệu thật không trả danh sách nguồn về trạng thái trước 149, nên sau áp phần kiểm ấy không còn tác dụng.
+  - Ngoài-2: Bài kiểm sổ nguồn sẽ báo đỏ giả nếu người vận hành tạm dừng S07 hợp lệ sau khi áp 149.
+  - Ngoài-3: Phép áp thử trên bản chép máy thu vẫn xanh khi 149 không đổi gì; chỉ số đo sau áp mới cho thấy có đổi.
+  - Ngoài-4: Phần kiểm danh sách nguồn trên dữ liệu thật thiếu đối chứng dương.
+  - Ngoài-5: Chưa có bài kiểm nào bắt khi bản cập nhật vô tình đổi nhịp hay trạng thái S16, hay các cột khác của S07, S09.

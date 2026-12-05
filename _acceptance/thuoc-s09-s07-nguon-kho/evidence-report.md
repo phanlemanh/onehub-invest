@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (8 suite trên M5, cây sạch, tuần tự) + lượ
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9936d1250738d767659bee619c7f0697c62f8003
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: thuoc-s09-s07-nguon-kho
