@@ -49,6 +49,8 @@ const TIN: { k: string; source: string; ten: string | null; so: string | null; p
   { k: oid("b1-so-lech"), source: "S06", ten: "Anh Lệch", so: "0911000006", prov: TREN_TIN, mong: { memberFullName: "Anh Lệch", memberPreferredPhone: null, phoneBasis: null } },
   { k: oid("b2-chi-ten"), source: "S06", ten: "Chị Tên", so: null, prov: null, mong: { memberFullName: "Chị Tên", memberPreferredPhone: null, phoneBasis: null } },
   { k: oid("b3-khong"), source: "S06", ten: null, so: null, prov: null, mong: null },
+  // Tên chỉ khoảng trắng, số lệch khuôn: không gì dùng được → không khối, không tính hạn mức (soát mã vòng 2, R2-1).
+  { k: oid("b4-trong-lech"), source: "S06", ten: "  ", so: "0911000007", prov: TREN_TIN, mong: null },
 ];
 const AN = [{ k: oid("z-s02"), source: "S02" }, { k: oid("z-s08"), source: "S08" }];
 const CO_LIEN_HE = TIN.filter((t) => t.mong !== null);

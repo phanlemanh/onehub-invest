@@ -60,8 +60,9 @@ export async function giaLienHe(db: KetNoi, keyId: string, clientId: string, nga
 export function khoiLienHe(r: Dong): ListAgent | null {
   const ten = typeof r.seller_name === "string" && r.seller_name.trim() ? r.seller_name : null;
   const soGoc = typeof r.seller_phone === "string" ? r.seller_phone : null;
-  if (!ten && !soGoc) return null;
   const so = soGoc && E164.test(soGoc) ? soGoc : null;
+  // Không tên và không số đúng khuôn = không có gì liên hệ được: không khối, không tính hạn mức (AC-4 «không gì»).
+  if (!ten && !so) return null;
   return { memberFullName: ten, memberPreferredPhone: so, phoneBasis: so ? (r.seller_phone_inferred === true ? "linked" : "posted") : null };
 }
 
