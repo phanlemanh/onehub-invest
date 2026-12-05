@@ -19,8 +19,20 @@ P < db/migrations/162_kho_thuoc_tinh_du_an.sql   # lần hai phải sạch
 
 ## 2. Số chạy thử
 
-CHƯA CHẠY. Điền từ `probes/ap-thu-ban-chep.sh` trên bản chép DB máy thu, cạnh số chờ: 0 phát biểu nút, 738 dòng
-`v_project_attributes` (hoặc đúng số nút đang dùng lúc áp), 1 → 0 `legal_note`, kế thừa 0, phát biểu cũ không đổi.
+`probes/ap-thu-ban-chep.sh` trên bản chép DB máy thu (Mac mini, dưới s4 của P3), 09:45:40Z → 09:47:43Z ngày 05/12 (giờ máy, nhật ký lượt),
+nhánh ở 4bc153920, thoát 0 («ap-thu-ban-chep: xanh»). Số chờ → số đo:
+
+| Đo | Chờ | Đo được |
+|---|---|---|
+| phát biểu cũ (số:băm) trước = sau áp | không đổi | 2898003:72bb1784ebcc7f56231bebd911f2f219 = 2898003:72bb1784ebcc7f56231bebd911f2f219 |
+| phát biểu nút | 0 | 0 |
+| dòng `v_project_attributes` | = số nút đang dùng | 738 = 738 |
+| `legal_note` trong meta | 1 → 0 | 0 (ops_audit giữ 1) |
+| kế thừa (đếm, rồi `--ghi`) | 0 | ghi 0 · rút 0 · lệch 0 · mâu thuẫn 0 |
+| chiều đỏ: sửa một dòng phát biểu | băm khác | băm khác |
+| lùi lần một: lược đồ, meta, ref_lookup | về như trước | 6401a23a…, b4a3586c…, 351632e5… |
+| lùi lần hai khi đã có một dòng nút | dòng rút, giữ CHECK và ref_lookup | sống 0 · đã rút 1 · ref_lookup giữ 182 |
+| áp lại sau khi lùi | 738 dòng | 738 |
 
 ## 3. Sao lưu trước
 
