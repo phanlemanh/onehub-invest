@@ -796,6 +796,7 @@ export async function main(cong = CONG_THAT) {
   if (batch.length > 0) {
     const sid = await ghiSnapshot(batch, "vn");
     console.log(`flush cuối ${batch.length} → ${sid}`);
+    batch.length = 0; // 0512-4: đã ghi xong — rút batch, để lệnh nạp cuối lượt không ghi lại cùng batch (ghi lỗi thì batch còn nguyên cho flush trong finally)
   }
   await browser.close().catch(() => {});
   // 0211-16: nạp NGAY mọi bản v5 của lượt vào stg — số không nằm chờ trong snapshot

@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 // 0311-3 MỞ LẠI (1): 403/429 dừng cả lượt NGAY từ lần đầu — Mạnh chốt; nhãn
 // chan-429 kèm Retry-After (-ra-Ns) vẫn phải bắt được.
@@ -923,15 +924,21 @@ class TabGia extends TrangGia {
   async close() { this.daDong = true; }
 }
 
-/** Trình duyệt giả qua CDP: `lanChet` lần nối đầu ném lỗi (cổng chết → main phải spawn binary), lần sau nối được. */
-function cdpGia(kichBan, lanChet = 0) {
+/** Chờ qua ranh giới GIÂY: id snapshot lấy tới giây, nên hai lần ghi cách nhau vài ms vẫn trùng id (lần sau ghi đè
+ *  lên thư mục lần trước — log thật 05/12 08:00 là như vậy). Chờ vượt ranh giới thì hai lần ghi — nếu có — lộ thành
+ *  hai thư mục trùng tin. Tối đa chờ 1,005 s. */
+const sangGiayKe = () => new Promise((ok) => setTimeout(ok, 1005 - (Date.now() % 1000)));
+
+/** Trình duyệt giả qua CDP: `lanChet` lần nối đầu ném lỗi (cổng chết → main phải spawn binary), lần sau nối được.
+ *  `doiGiayKe`: lệnh đóng trình duyệt chờ qua ranh giới giây (giữa «flush cuối» và lệnh nạp cuối lượt). */
+function cdpGia(kichBan, lanChet = 0, { doiGiayKe = false } = {}) {
   const tabs = [];
   let lan = 0;
   const browser = {
     daDong: false,
     contexts: () => [{ pages: () => tabs.slice(), newPage: async () => { const t = new TabGia(kichBan); tabs.push(t); return t; } }],
     newBrowserCDPSession: () => ({ send: async () => { const t = new TabGia(kichBan); tabs.push(t); }, detach: async () => {} }),
-    close: async () => { browser.daDong = true; },
+    close: async () => { browser.daDong = true; if (doiGiayKe) await sangGiayKe(); },
   };
   return { tabs, browser, chromium: { connectOverCDP: async () => { if (lan++ < lanChet) throw new Error("CDP chưa lên (bản giả)"); return browser; } } };
 }
@@ -984,11 +991,11 @@ const tinGia = (list_id, de = {}) => ({ account_id: 80000 + (list_id % 1000), so
 /** Chạy main() TỚI HẾT với một bộ giả (mặc định là module thật; bản đột biến truyền vào `mod`). `kichBan`: kịch bản
  *  trang cho từng tin theo thứ tự hàng việc. Trả: chữ ra màn hình, mã thoát đã gọi, lỗi (nếu main ném), DB giả,
  *  các lệnh tiến trình con, các lần kill. */
-async function chayMain(kichBan, { lanChet = 0, laCuaBoThu = true, duongNghe = boThu.chonBinary({}), coDauWrapper = true, mod = boThu } = {}) {
+async function chayMain(kichBan, { lanChet = 0, laCuaBoThu = true, duongNghe = boThu.chonBinary({}), coDauWrapper = true, doiGiayKe = false, mod = boThu } = {}) {
   rmSync(STATE_TEST, { recursive: true, force: true });
   rmSync(SNAP_TEST, { recursive: true, force: true });
   const { db, Client } = dbGia(kichBan.map((k) => tinGia(k.list_id)));
-  const cdp = cdpGia(kichBan, lanChet);
+  const cdp = cdpGia(kichBan, lanChet, { doiGiayKe });
   const tp = tienTrinhGia(boThu.duongProfile(STATE_TEST), { laCuaBoThu, duongNghe });
   const kill = []; const thoatMa = []; const dong = [];
   const logGoc = console.log; const loiGoc = console.error;
@@ -1039,6 +1046,35 @@ test("0512-2 main() chạy tới hết · lượt lành: hai tin có số → gh
   assert.ok(r.cdp.tabs.length === 1 && r.cdp.tabs[0].daDong && r.cdp.tabs[0].gotoDaGoi === 2, "một tab, dùng cho hai tin rồi đóng");
   assert.deepEqual(r.kill, ["4242:SIGTERM", "4242:0", "4242:SIGKILL", "4242:0"], "tắt Chrome của bộ thu: TERM, dò, KILL, dò");
   assert.equal(readFileSync(join(STATE_TEST, "chrome-pid"), "utf8"), "", "tệp PID được xoá sau khi tắt Chrome");
+});
+
+// ─── 0512-4: mỗi batch ghi raw ĐÚNG MỘT lần, nạp ĐÚNG MỘT lần ───
+// Lỗi có từ 02/11 (báo zt-0512-1): «flush cuối» ghi snapshot mà không rút batch, rồi lệnh nạp cuối lượt thấy batch
+// còn đầy → ghi thêm một bản nữa rồi mới nạp. Lượt thật 05/12 08:00: «flush cuối 25», «flush», hai dòng manifest ok,
+// hai lần nạp 25 ads. Ca này viết TRƯỚC khi sửa (đỏ trên mã cũ), rồi sửa mới xanh. Trình duyệt giả chờ qua ranh giới
+// giây trước lệnh nạp cuối lượt để hai lần ghi (nếu có) lộ thành hai thư mục, không che nhau.
+test("0512-4 main() chạy tới hết · lượt lành: batch cuối lượt ghi raw đúng MỘT lần, MỘT manifest, nạp đúng MỘT lần (mỗi tin một UPDATE)", { timeout: 20_000 }, async () => {
+  const r = await chayMain([
+    { list_id: 9000000001, dienThoai: sdt(1), tuDong: true },
+    { list_id: 9000000002, dienThoai: sdt(2), tuDong: true },
+  ], { doiGiayKe: true });
+  assert.equal(r.loi, null, `main() không được ném lỗi: ${r.loi?.stack ?? ""}`);
+  assert.deepEqual(r.thoatMa, [0]);
+  const goc = join(SNAP_TEST, "vn");
+  const snap = readdirSync(goc);
+  assert.equal(snap.length, 1, `hai tin còn sót = MỘT batch → đúng MỘT bản ghi raw trên đĩa (được ${snap.length} thư mục)`);
+  const tep = readdirSync(join(goc, snap[0])).filter((f) => !f.startsWith("."));
+  assert.equal(tep.filter((f) => f.startsWith("manifest")).length, 1, "đúng MỘT manifest");
+  const items = tep.filter((f) => f.startsWith("items-"));
+  assert.equal(items.length, 1, "đúng MỘT tệp items");
+  assert.equal(JSON.parse(gunzipSync(readFileSync(join(goc, snap[0], items[0])))).length, 2, "batch hai tin nằm trọn trong một tệp");
+  assert.equal(r.dong.filter((d) => d.startsWith("flush cuối")).length, 1, "một lần «flush cuối»");
+  assert.equal(r.dong.filter((d) => d.startsWith("flush ") && !d.startsWith("flush cuối")).length, 0, "lệnh nạp cuối lượt KHÔNG ghi lại lần hai");
+  assert.equal(r.dong.filter((d) => d.startsWith("manifest ok")).length, 1, "importDir (bản thật) đọc manifest đúng MỘT lần");
+  assert.equal(r.db.lenh.filter((l) => l.startsWith("INSERT INTO airbnb_snapshots")).length, 1, "ghi dòng snapshot đúng MỘT lần");
+  assert.equal(r.db.lenh.filter((l) => l.startsWith("UPDATE stg_")).length, 2, "hai tin, mỗi tin được nạp đúng MỘT lần");
+  assert.equal(r.db.soDaNap.size, 2);
+  assert.equal(r.dong.find((d) => d.startsWith("[đối chiếu]")), "[đối chiếu] state 2 số · stg 2 số · lệch 0");
 });
 
 test("0512-2 main() chạy tới hết · cổng CDP chết lần đầu, rồi hai captcha liền → spawn Chrome, dừng ở đúng ngưỡng, [nấc] với chan_lien_tiep 2, thoát 2", { timeout: 20_000 }, async () => {
