@@ -5,7 +5,7 @@ slug: s06-duoi-test-chap-chon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-04-s06-duoi-test-chap-chon-design.md
 approved_by: Mạnh
 approved_at: 2026-12-05
