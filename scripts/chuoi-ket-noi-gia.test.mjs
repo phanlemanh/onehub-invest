@@ -3,7 +3,7 @@
 // Mười ba dòng gốc được ghép lúc chạy (không viết thẳng ở đây) rồi đặt lại vào thư mục thử để chứng luật vẫn bắt.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -87,7 +87,34 @@ test("CKNG-4 biên của luật", () => {
   for (const t of bat) assert.equal(batDong(t), true, `phải bắt: ${t}`);
 });
 
-test("CKNG-5 không có danh sách bỏ qua: docs, _acceptance, scripts đều bị quét; quét theo rev của kho git", () => {
+/**
+ * Lý do bỏ qua CKNG-5 khi kho tạm sẽ nhận hook git-secrets toàn cục của máy (M5 là máy công ty: hook chặn commit chứa chuỗi kết nối
+ * giả; luật kho cấm mọi đường vòng quanh hook đó, kể cả commit bằng lệnh tầng thấp). Trả null khi không có (CI, Mac mini).
+ */
+function lyDoGitSecretsToanCuc() {
+  const cfg = (...a) => {
+    try { return execFileSync("git", ["config", "--global", ...a], { encoding: "utf8" }).trim(); } catch { return ""; }
+  };
+  if (cfg("--get-regexp", "^secrets\\.(patterns|providers)$")) return "git config --global có secrets.patterns hay secrets.providers";
+  for (const khoa of ["core.hooksPath", "init.templateDir"]) {
+    const v = cfg("--get", khoa);
+    if (!v) continue;
+    const goc = v.replace(/^~(?=\/|$)/, process.env.HOME ?? "~");
+    const thuMuc = khoa === "core.hooksPath" ? goc : path.join(goc, "hooks");
+    for (const h of ["pre-commit", "commit-msg", "prepare-commit-msg"]) {
+      const f = path.join(thuMuc, h);
+      if (existsSync(f) && /git[ -]secrets/.test(readFileSync(f, "utf8"))) return `${khoa} trỏ tới hook git-secrets (${h})`;
+    }
+  }
+  return null;
+}
+
+const LY_DO_GS = lyDoGitSecretsToanCuc();
+
+test("CKNG-5 không có danh sách bỏ qua: docs, _acceptance, scripts đều bị quét; quét theo rev của kho git", {
+  // node:test coi mọi giá trị khác undefined, false (kể cả null) là bỏ qua.
+  skip: LY_DO_GS ? `CKNG-5 bỏ qua: máy có git-secrets toàn cục (${LY_DO_GS}) nên kho tạm không commit được chuỗi kết nối giả; ca chạy đủ trên CI và Mac mini` : false,
+}, () => {
   const d = mkdtempSync(path.join(tmpdir(), "ckng-git-"));
   try {
     const dong = `"${P}${tk("x", "x")}@127.0.0.1:1/x"\n`;

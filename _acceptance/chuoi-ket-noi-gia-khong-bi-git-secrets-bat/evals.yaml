@@ -6,7 +6,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/muoi-ba-dong.mjs
-    paths: [scripts/chuoi-ket-noi-gia.test.mjs, _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/**]
+    paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs, _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/**]
     expected: "Luật chạy trên git show của base 798a7c734 ra đúng 13 cặp tệp và số dòng trong danh sách viết sẵn, thừa hay thiếu đều thoát 1 gọi tên; chạy trên cây HEAD ra 0. Không in giá trị chuỗi nào. Chiều đỏ: danh sách bớt một dòng thì thoát 1."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -54,6 +54,6 @@ evals:
     criterion: AC-7
     executor: test
     cmd: node --test scripts/chuoi-ket-noi-gia.test.mjs
-    paths: [scripts/chuoi-ket-noi-gia.test.mjs]
+    paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs]
     expected: "Cây hiện tại 0 dòng. Mười ba dòng gốc (ghép lúc chạy trong test) lần lượt đặt vào thư mục thử: mỗi dòng đỏ, lời báo có tệp và số dòng, không có phần tài khoản. Chuỗi không tài khoản, chuỗi localhost chuẩn và chuỗi có biến ở cổng không bị bắt. Dòng có mật khẩu là biến ${a.b.c} bị bắt, biến đơn ${TÊN} thì không, dòng chỉ có tên tài khoản bị bắt. Không có danh sách bỏ qua theo tệp; bỏ luật thì ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

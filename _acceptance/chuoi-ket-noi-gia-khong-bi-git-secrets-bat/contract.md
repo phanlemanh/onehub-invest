@@ -89,3 +89,6 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 - Luật bắt (E1, E7), nguyên văn: chuỗi `postgres://` hay `postgresql://` + tài khoản viết thẳng + `@` + máy viết thẳng khác `localhost`.
   Bỏ qua khi phần tài khoản có biến đơn `${TÊN}` (vẫn bắt `${a.b.c}`), hoặc cổng bắt đầu bằng biến. Bắt cả dòng chỉ có tên tài khoản.
 - Không có gì áp lên DB máy thu: hàng không có lệnh áp, sao lưu hay lùi.
+- Năm dòng sửa thêm ngoài 13 dòng (vào main sau 798a7c734, cùng loại, CKNG-1 bắt; bỏ tài khoản như AC-2, không đổi điều ca kiểm):
+  `pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs:198`, `:201`, `pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs:102`,
+  `pipeline/tests/toa-quy-uoc-nhom.test.mjs:149`, `scripts/ui-capture-rao-db.test.mjs:13`. Giữ vì bỏ đi thì E1/E7 (CKNG-1) đỏ.
