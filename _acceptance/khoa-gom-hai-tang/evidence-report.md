@@ -169,7 +169,7 @@ Judge panels: không có panel nào được đề xuất ở round này, không
 - Chấm trên M5 ở mã b51f6ebb308c2c95f4fddab89977e340f584fe90, lượt kit `wf_bc8d25d7-f62` (vòng 2), mở 22:28Z ngày 04/12 theo giờ đề, tải lúc mở 7,7 / 9,2 / 9,2, không có tiến trình `--test-concurrency=8` nào khác.
 - E5 đỏ vì trần «không chấm được» 20% (46/124, bài mất trước lượt nạp), tách sai 0; hai chiều đỏ đạt. Giám sát (GS) phán 05/12: ghi REJECT đúng như kit ra, trần 20% là tiêu chí đã duyệt, đổi nó là việc của Mạnh; phát hiện AC-9 trong hợp đồng tự nó đủ trả.
 - E9, E10 không nằm trong lượt này: U1 chạy trên Mac mini (lời GS).
-- Suite pipeline_that không nằm trong lượt kit: chạy tay riêng (trần 150 phút, mở khi tải 1 phút dưới 9), kết quả ghi bổ sung vào vòng 2 khi xong.
+- Suite pipeline_that không nằm trong lượt kit, chạy tay riêng ở cùng mã (trần 150 phút, mở khi tải 1 phút dưới 9): lệnh `cd pipeline && npm run test:that`, 02:58:03Z–03:44:36Z ngày 05/12, exit 0, tests 37 · pass 37 · fail 0 · skipped 0, duration_ms 2784428. Tải lúc mở 6,85 / 7,17 / 8,42, lúc xong 7,81 / 11,21 / 10,75. DB thử của lượt tự xoá khi lệnh dừng.
 
 ## Known limits
 
