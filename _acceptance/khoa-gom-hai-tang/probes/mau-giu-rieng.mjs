@@ -2,7 +2,7 @@
 // GT5 Task 7a (AC-9): rút MẪU GIỮ RIÊNG cho thước gộp nhầm — chỉ đọc DB, ghi ra thư mục research-local (gitignored).
 // Đơn vị: tin S03 đang sống có ≥ 2 bản chữ (bài cùng người đăng, cùng normText(gatSo(chữ))) và có bài đăng từ 12/11; loại tin của
 // 120 nhãn audit 09–10/11. Chọn tất định theo seed. Payload gửi model: chữ đã gatSo (gạt SĐT, URL) rồi CHE TÊN NGUỒN bằng
-// maskSourceNames (danh sách tên từ source_registry local — rỗng thì dừng), cắt 600 ký tự, tối đa 6 bản chữ mỗi tin; KHÔNG offer_id,
+// maskSourceNames (danh sách che từ bộ nạp chung source-name-entries.mjs — rỗng thì dừng), cắt 600 ký tự, tối đa 6 bản chữ mỗi tin; KHÔNG offer_id,
 // post_id, người đăng. Quét lại toàn payload bằng findSourceNames: phải 0, không thì thoát 1 ghim mã bản chữ.
 // Hỏi-2 (Mạnh duyệt 20/11): Opus, Sonnet, tối đa 3 USD; không gọi model ở lệnh này.
 // Dùng: node mau-giu-rieng.mjs --audit <thư mục audit> --out <thư mục ra> [--so 75] [--seed gt5-giu-rieng-2011] [--loai-map <map.json>…]
@@ -33,9 +33,11 @@ if (loaiMap.length) console.log(`loại thêm tin của ${loaiMap.length} mẫu 
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
 await c.connect();
 await c.query("SET default_transaction_read_only = on");
-const ten = (await c.query(`SELECT code, real_name FROM source_registry WHERE real_name IS NOT NULL AND real_name <> ''`)).rows
-  .map((r) => ({ code: r.code, realName: r.real_name }));
-if (!ten.length) { console.error("ĐỎ: source_registry không có tên nguồn — không che được, dừng (đóng chặt)"); process.exit(2); }
+// Danh sách che nạp qua bộ nạp chung (pipeline/lib/source-name-entries.mjs: cờ match_whole + mọi định danh source_ids), cùng luật
+// với bộ che thật. Sửa 05/12 sau lượt chấm vòng 2: bản cũ tự SELECT real_name nên bỏ sót source_ids (test: gt5-quet-ten.test.mjs).
+const { napTen } = await import(join(ROOT, "_acceptance/khoa-gom-hai-tang/probes/gt5-quet-ten.mjs"));
+const ten = await napTen(c);
+if (!ten) { console.error("ĐỎ: bộ nạp chung không có mục che nào — không che được, dừng (đóng chặt)"); process.exit(2); }
 const tin = (await c.query(`SELECT offer_id, post_ids FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL AND cardinality(post_ids) > 1`)).rows
   .filter((t) => !loai.has(t.offer_id));
 const ids = [...new Set(tin.flatMap((t) => t.post_ids))];
