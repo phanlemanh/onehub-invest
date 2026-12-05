@@ -5,7 +5,7 @@ slug: nhip-song-tach-slo
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-04
 design_doc: docs/superpowers/specs/2026-12-04-nhip-song-tach-slo-design.md
@@ -103,3 +103,6 @@ Số trong ngoặc đếm từ thư mục bản thu thật 30 ngày trên máy t
   Thuộc lớp treo db-thu-khong-treo đang chữa; đo lại sau khi hàng đó gộp (GS phán 04/12).
 - db.sh VH2-AC-4/5/7 không chạy được trên M5: DB thử ở đó chưa áp migration 140 (slo_hours). Chạy trên Mac mini cùng lượt s4 với
   probes/may-thu.sh (GS chọn 04/12; áp migration lên DB M5 cần lời riêng của Mạnh).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-2: bài kiểm mốc biên AC-1, AC-2 không báo đỏ nếu sau này ai đó bỏ bớt một ô kiểm; từng ô hiện có vẫn được kiểm đúng.
+  - Ngoài-3: lỗi qua nửa đêm (ca 00:10) bị bài kiểm báo đỏ ở ô khác, nên khó biết hỏng ở ca nào; cảnh báo kênh đứt vẫn chạy đúng.

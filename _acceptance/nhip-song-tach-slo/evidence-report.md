@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b80ea562a207fc9ae617697960122f73b349f3ab
-human_signoff:
+verified_commit: d64df308c3086cb1db87909351d5e01e015aefda
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: nhip-song-tach-slo
@@ -211,3 +211,7 @@ none — mọi eval multi-run đều đồng nhất (mọi eval chạy 1 lần, 
 
 Round 1: xem run-log.jsonl của hồ sơ (vòng trước, không chép lại ở đây).
 Round 2: lượt 2 sáu eval xanh, suite app_ui đỏ DC-AC-1 vì tải; GS cho chạy lại app_ui (hạ tầng, không tính vòng). Lượt 3: E1, E2, E3, E8 và app_ui xanh. Cộng E4, E5, E7, E9 xanh ở máy thu. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-05, do làn trước chữ ký kiêm ghim sau khi bỏ nháy kép cmd (GS 05/12)
+run_id: repin-20261205T080221Z-22631
+sha: d64df308c3086cb1db87909351d5e01e015aefda · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
