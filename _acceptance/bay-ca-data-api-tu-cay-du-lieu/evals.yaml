@@ -5,7 +5,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.ht62_pb4
-    expected: "exit 0; cụm PostGIS dùng một lần, DB trống từ migration; output có dòng ✔ cho PB4-AC-1, PB4-AC-2, PB4-AC-3, PB4-AC-4, `ℹ fail 0`, `ℹ skipped 0`; không chuỗi «PB4 không có tin để cấy» hay «bảng media không có dòng để cấy cặp lệch». Chiều đỏ: cùng lệnh trên main 0750adebc (tệp chưa tự cấy) → exit khác 0 với «PB4 không có tin để cấy: sale (200, 0 tin)»"
+    expected: "exit 0; cụm PostGIS dùng một lần, DB trống từ migration; output có dòng ✔ cho PB4-AC-1, PB4-AC-2, PB4-AC-3, PB4-AC-4, `ℹ fail 0`, `ℹ skipped 0`; không chuỗi «PB4 không có tin để cấy» hay «bảng media không có dòng để cấy cặp lệch»; tệp ghim thông điệp «PB4 URL cấy <url> lọt ở <tin>» và «PB4 ảnh <khoá> … ≠ null (tin không ánh xạ)». Chiều đỏ: cùng lệnh trên main 0750adebc (tệp chưa tự cấy) → exit khác 0 với «PB4 không có tin để cấy: sale (200, 0 tin)»"
     paths: [data-api/test/anh-kho-rieng.test.ts, data-api/src/**, db/migrations/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -19,7 +19,7 @@ evals:
     criterion: AC-3
     executor: script
     cmd: config:executors.script.ht62_pb20
-    expected: "exit 0; DB trống từ migration; ✔ cho PB20-DB, PB20-AC-1, PB20-AC-2, PB20-AC-3, `ℹ fail 0`. Tệp ghim thông điệp cho đối chứng theo khoá cấy: «PB20 khoá cấy <khoá> vắng ở <ô>» (dương) và «PB20 khoá cấy 8% lọt ở minBelowMedianPct=10» (âm). Chiều đỏ: cùng lệnh trên main 0750adebc → exit khác 0 với «tập rỗng, đối chứng dương hỏng»"
+    expected: "exit 0; DB trống từ migration; ✔ cho PB20-DB, PB20-AC-1, PB20-AC-2, PB20-AC-3, `ℹ fail 0`. Mọi phép tìm khoá cấy gọi kèm `area=<phường cấy>`. Tệp ghim thông điệp: «PB20 khoá cấy <khoá> vắng ở <ô>» (dương), «PB20 khoá cấy 8% lọt ở minBelowMedianPct=10» và «PB20 khoá cấy <khoá> lọt ở bedroomsTotal=<n>» (âm). Chiều đỏ: cùng lệnh trên main 0750adebc → exit khác 0 với «tập rỗng, đối chứng dương hỏng»"
     paths: [data-api/test/listings-tham-so.test.ts, data-api/src/**, db/migrations/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -27,7 +27,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht62_cay_loi
     long_running: true
-    expected: "exit 0; probe chép data-api sang thư mục tạm, với mỗi dòng bảng CAY_LOI (bỏ lọc phòng ngủ → PB20-AC-1 · bỏ ngưỡng dưới trung vị → PB20-AC-2 · soAnh trả rỗng → PB4-AC-1 · /v1/properties/:upi trả 404 → DRL-PB6) cấy đúng một sửa vào bản sao rồi chạy tệp test tương ứng trên DB thử trống: in `ok   <đột biến>: <ca> đỏ` khi ca đó có dòng ✖ và mã thoát khác 0; bản sao không cấy chạy cùng ba tệp → xanh; mẫu sửa không khớp tệp → FAIL «mẫu sửa không khớp <đột biến>»; ca đích không đỏ → FAIL «<đột biến> không làm <ca> đỏ». Probe không ghi vào cây kho"
+    expected: "exit 0; probe chép data-api sang thư mục tạm, với mỗi dòng bảng CAY_LOI (bỏ lọc phòng ngủ → PB20-AC-1 · bỏ ngưỡng dưới trung vị → PB20-AC-2 · soAnh trả rỗng → PB4-AC-1 · /v1/properties/:upi trả 404 → DRL-PB6 · bỏ hai lớp chặn dòng ảnh hỏng của soAnh → PB4-AC-2) cấy đúng một sửa vào bản sao rồi chạy tệp test tương ứng trên DB thử trống: in `ok   <đột biến>: <ca> đỏ` khi ca đó có dòng ✖ và mã thoát khác 0; bản sao không cấy chạy cùng ba tệp → xanh; mẫu sửa không khớp tệp → FAIL «mẫu sửa không khớp <đột biến>»; ca đích không đỏ → FAIL «<đột biến> không làm <ca> đỏ». Probe không ghi vào cây kho"
     paths: [_acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/cay-loi-route.mjs, data-api/test/anh-kho-rieng.test.ts, data-api/test/dong-ba-route.test.ts, data-api/test/listings-tham-so.test.ts, data-api/src/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -35,7 +35,7 @@ evals:
     executor: script
     cmd: config:executors.script.ht62_don
     long_running: true
-    expected: "exit 0; trên DB thử chép máy thu, probe đếm mười bảng (areas, sale_offer_records, listings, media, offer_price_rank, properties, property_offers, asset_nodes, buildings, units) trước và sau khi chạy riêng từng tệp trong ba tệp; in bảng trước · sau mỗi tệp; mọi ô bằng nhau và không dòng nào mang khoá chứa `ht62`. Lệch → exit 1 gọi tên tệp, bảng, số. Chiều đỏ: probe nhận --bo-don <tệp> chạy tệp với after() bị vô hiệu trên bản sao → exit 1 «<tệp> để sót <bảng>»"
+    expected: "exit 0; trên DB thử chép máy thu, probe đếm số dòng MỌI bảng schema public (danh sách đọc từ pg_class lúc chạy) trước và sau mỗi lượt, với ba tệp × ba đường: xanh · một ca bị ép đỏ trên bản sao tệp · before() ném lỗi sau khi đã chèn một phần trên bản sao tệp; in bảng trước · sau; mọi ô bằng nhau và không dòng nào mang khoá chứa `ht62`. Lệch → exit 1 gọi tên tệp, đường, bảng, số. Chiều đỏ: probe nhận --bo-don <tệp> chạy tệp với after() bị vô hiệu trên bản sao → exit 1 «<tệp> để sót <bảng>»"
     paths: [_acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/don-sach.mjs, data-api/test/anh-kho-rieng.test.ts, data-api/test/dong-ba-route.test.ts, data-api/test/listings-tham-so.test.ts]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -74,4 +74,11 @@ evals:
     cmd: config:executors.script.ht62_pham_vi
     expected: "exit 0; git diff --name-only merge-base(origin/main)..HEAD chỉ gồm danh sách cho phép của AC-9; tệp lạ hay chạm data-api/src/**, db/migrations/**, scripts/ci-db-init.mjs, .github/workflows/** → in tên, exit 1. Chiều đỏ: --them <tệp> giả một tệp lạ → exit 1 gọi tên tệp"
     paths: [data-api/**, scripts/**, db/**, .github/workflows/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ht62_doi_chieu
+    expected: "exit 0; DB thử chép máy thu; probe dựng app trong tiến trình (taoApp, không mở cổng): `kind=sale&minBelowMedianPct=10` trả ≥ 1 tin không mang hạt ht62 và tổng tin (đi hết trang) bằng số đếm SQL trên offer_price_rank cùng điều kiện (nhan không rỗng, last_seen 45 ngày, duoi_trung_vi_pct 10–50, nguồn hiển thị); `/v1/properties/:upi` của một toà thật active có căn active → 200; in hai ô kèm số. Lệch → exit 1 gọi tên ô. Chiều đỏ: --nhan-he-so 0.01 nhân cột duoi_trung_vi_pct trong một giao dịch rồi ROLLBACK → exit 1 «giá tốt: 0 tin thật»"
+    paths: [_acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/doi-chieu-that.mjs, data-api/src/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

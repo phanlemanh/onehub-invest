@@ -1429,6 +1429,7 @@ executors:
     ht62_local: "node scripts/ci-test-local.mjs --job data-api"   # HT62 E8 — job data-api bản sạch, 65/65
     ht62_runner: "node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/do-runner.mjs"   # HT62 E9 — lượt CI của HEAD
     ht62_pham_vi: "node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/pham-vi.mjs"   # HT62 E10
+    ht62_doi_chieu: "bash db/db-thu.sh oneinvest_suite_ht62_dc --chay node _acceptance/bay-ca-data-api-tu-cay-du-lieu/probes/doi-chieu-that.mjs"   # HT62 E11
   design:                                            # app/ là web UI
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10

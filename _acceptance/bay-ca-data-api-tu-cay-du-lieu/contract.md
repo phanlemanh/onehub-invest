@@ -24,21 +24,25 @@ Sau hàng: **CI 58 → 65/65 ca, khoá `data-api` của `scripts/ci-bo-qua.json`
 
 - AC-1: Given DB thử trống dựng từ migration (`db/db-thu.sh … --chay-trong`, khuôn DB của CI), When chạy
   `data-api/test/anh-kho-rieng.test.ts`, Then 4/4 ca PB4 qua; không ca nào báo «PB4 không có tin để cấy» hay «bảng media không có
-  dòng để cấy cặp lệch»; tin ca đọc là tin đã cấy, chọn theo phường cấy.
+  dòng để cấy cặp lệch»; tin ca đọc là tin đã cấy, chọn theo phường cấy; chuỗi URL `media` đã cấy (host riêng của lượt) vắng
+  trong thân trả về của mọi tin cấy; tin bán cấy không có dòng `media` ra `media: null`.
 - AC-2: Given DB thử trống như AC-1, When chạy `data-api/test/dong-ba-route.test.ts`, Then trọn tệp qua, và DRL-PB6 chạy trên
   đúng toà cấy (ca in một dòng `DRL-PB6 toà <khoá>` và khoá ấy mang hạt `ht62` của lượt).
 - AC-3: Given DB thử trống như AC-1, When chạy `data-api/test/listings-tham-so.test.ts`, Then trọn tệp qua; đối chứng dương
-  nhắm khoá cấy: tin bed 2 dưới trung vị 30% có trong trọn tập `bedroomsTotal=2` (đường thường và giá tốt) và
-  `minBelowMedianPct=10`; tin bed 0 có trong `bedroomsTotal=0`; đối chứng âm cùng fixture: tin bed 2 dưới trung vị 8% vắng ở
-  `minBelowMedianPct=10`, có ở mức kẹp 0.
+  nhắm khoá cấy, mọi phép tìm gọi kèm `area=<phường cấy>`: tin bed 2 dưới trung vị 30% có ở `bedroomsTotal=2` (đường thường
+  và giá tốt) và `minBelowMedianPct=10`; tin bed 0 có ở `bedroomsTotal=0`; đối chứng âm cùng fixture: tin bed 2 dưới trung vị
+  8% vắng ở `minBelowMedianPct=10`, có ở mức kẹp 0; tin bed 0 vắng ở `bedroomsTotal=2`; hai tin bed 2 vắng ở
+  `bedroomsTotal=0`.
 - AC-4: Given bản sao `data-api` trong thư mục tạm bị cấy một lỗi route (bỏ lọc phòng ngủ · bỏ ngưỡng dưới trung vị · bỏ ảnh
-  kho riêng · `/v1/properties/:upi` trả 404), When chạy tệp test tương ứng trên DB thử trống, Then đúng ca PB20-AC-1 ·
-  PB20-AC-2 · PB4-AC-1 · DRL-PB6 đỏ, thông điệp ghim tên ca; đối chứng: bản sao không cấy thì xanh; mẫu sửa không khớp tệp → FAIL.
-- AC-5: Given DB thử chép máy thu, When chạy riêng từng tệp trong ba tệp, Then số dòng của mọi bảng tệp ấy cấy (`areas`,
-  `sale_offer_records`, `listings`, `media`, `offer_price_rank`, `properties`, `property_offers`, `asset_nodes`, `buildings`,
-  `units`) bằng trước khi chạy, và không còn khoá mang hạt `ht62`.
+  kho riêng · `/v1/properties/:upi` trả 404 · bỏ hai lớp chặn dòng ảnh hỏng), When chạy tệp test tương ứng trên DB thử trống,
+  Then đúng ca PB20-AC-1 · PB20-AC-2 · PB4-AC-1 · DRL-PB6 · PB4-AC-2 đỏ, thông điệp ghim tên ca; đối chứng: bản sao không cấy thì xanh; mẫu sửa không khớp tệp → FAIL.
+- AC-5: Given DB thử chép máy thu, When chạy riêng từng tệp trong ba tệp — đường xanh, một ca bị ép đỏ, và `before()` ném lỗi
+  giữa chừng sau khi đã chèn một phần (hai đường sau trên bản sao tệp) — Then số dòng của MỌI bảng trong schema `public` (đọc
+  từ `pg_class`, không liệt tay) bằng trước khi chạy, và không còn khoá mang hạt `ht62`.
 - AC-6: Given DB thử chép máy thu, When chạy `npm test` trong `data-api` (11 tệp), Then `ℹ tests` ≥ 65, `ℹ pass` bằng tests,
-  0 đỏ — dữ liệu cấy không làm hỏng ca nào đang xanh trên dữ liệu thật.
+  0 đỏ — dữ liệu cấy không làm hỏng ca nào đang xanh trên dữ liệu thật; và cùng DB ấy, route còn đọc đúng dòng thật: `kind=sale&
+  minBelowMedianPct=10` trả ≥ 1 tin không mang hạt `ht62`, khớp số đếm SQL trên `offer_price_rank` cùng điều kiện, và
+  `/v1/properties/:upi` của một toà thật có căn trả 200.
 - AC-7: Given `scripts/ci-bo-qua.json`, When chạy `scripts/ci-bo-qua-data-api.test.mjs`, Then khoá `data-api` có 0 mục; chiều
   đỏ trên bản sao: thêm một mục → lỗi gọi tên mục; loiDanhSach của `ci-can-du-lieu` trả rỗng.
 - AC-8: Given bản clone sạch của HEAD và nhánh đã đẩy, When chạy `ci-test-local --job data-api` và đọc lượt `ci-test` của đúng
@@ -54,8 +58,9 @@ Sau hàng: **CI 58 → 65/65 ca, khoá `data-api` của `scripts/ci-bo-qua.json`
 |---|---|---|
 | Ca | PB4-AC-1..4 · DRL-PB6 · PB20-AC-1 · PB20-AC-2 | AC-1, AC-2, AC-3 |
 | Nơi chạy | DB trống từ migration · DB chép máy thu · bản sạch docker · runner GitHub | AC-1..3, AC-5, AC-6, AC-8 |
-| Chiều | đối chứng dương nhắm khoá cấy · đối chứng âm cùng fixture · đỏ khi route hỏng | AC-3, AC-4 |
-| Dọn | số dòng mười bảng trước = sau · không khoá hạt sót | AC-5 |
+| Chiều | đối chứng dương nhắm khoá cấy · đối chứng âm cùng fixture · đỏ khi route hỏng | AC-1, AC-3, AC-4 |
+| Dọn | số dòng mọi bảng `public` trước = sau · không khoá hạt sót · cả đường đỏ và `before()` hỏng | AC-5 |
+| Bên viết thật ↔ bên đọc | dòng bảng hạng giá và toà thật trên DB chép máy thu | AC-6 |
 | Danh sách bỏ qua | khoá data-api 7 → 0 · thêm mục là đỏ | AC-7, AC-8 |
 | Ranh giới | tệp được đổi · không đổi route, migration, CI | AC-9 |
 
@@ -77,4 +82,5 @@ Sau hàng: **CI 58 → 65/65 ca, khoá `data-api` của `scripts/ci-bo-qua.json`
 - Đường nền: số đo của HT61 (`_acceptance/ci-chay-test-data-api/duong-nen.md`) — 65 ca, 58 qua, 7 đỏ đúng bảy ca này trên DB
   trống; không chạy lại trên Mac mini (luật đợt: không chạy test chạm DB khi chưa giữ khoá s4).
 - Known limits: dòng bảng hạng giá cho tin cấy là dữ liệu cấy tay theo khuôn cột của bảng, không do bên viết thật (SQL
-  pipeline) sinh; bên viết có test riêng ở pipeline.
+  pipeline) sinh; bên viết có test riêng ở pipeline. Khớp bên viết ↔ bên đọc chỉ đo ở lượt chấm có DB chép máy thu (AC-6),
+  không đo trên CI.

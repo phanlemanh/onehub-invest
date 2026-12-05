@@ -1,0 +1,38 @@
+{
+  "feature_plain": "Mỗi PR chạy đủ 65/65 ca kiểm của API dữ liệu (nay 58): bảy ca đang bị bỏ qua tự tạo đúng dữ liệu chúng cần trong DB thử rồi dọn sạch, nên không còn phụ thuộc dữ liệu thật của máy thu.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ chạy xanh bốn ca ảnh tin (ảnh lấy từ kho riêng) trên DB trống như của CI, đọc đúng tin vừa tạo, và chứng URL ảnh gốc không lọt ra ngoài."},
+    {"id": "AC-2", "p": "Sẽ chạy xanh ca danh bạ nhà (tra toà theo mã) trên DB trống, đúng trên toà vừa tạo."},
+    {"id": "AC-3", "p": "Sẽ chạy xanh hai ca lọc tin (số phòng ngủ, căn giá tốt) trên DB trống, có cả vế «tin đúng thì có mặt» lẫn «tin sai thì vắng mặt»."},
+    {"id": "AC-4", "p": "Sẽ chứng năm ca này thật sự bắt lỗi: cố ý làm hỏng route theo năm cách thì đúng ca tương ứng đỏ."},
+    {"id": "AC-5", "p": "Sẽ dọn sạch dữ liệu đã tạo, kể cả khi ca đỏ hay bước tạo hỏng giữa chừng: số dòng mọi bảng trước và sau bằng nhau."},
+    {"id": "AC-6", "p": "Sẽ chạy đủ bộ kiểm trên bản chép DB máy thu không đỏ ca nào, và chứng API vẫn đọc đúng dòng giá tốt, toà thật do pipeline sinh."},
+    {"id": "AC-7", "p": "Sẽ để danh sách ca bỏ qua của API dữ liệu rỗng; thêm lại một mục là đỏ."},
+    {"id": "AC-8", "p": "Sẽ cho job API dữ liệu trên CI báo 65 qua, 0 đỏ, 0 bỏ qua — cả bản chạy trên máy lẫn trên GitHub."},
+    {"id": "AC-9", "p": "Sẽ chỉ đổi ba tệp kiểm, danh sách bỏ qua và hồ sơ; không đụng mã route, migration hay khuôn CI."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không sửa mã route của API — ca mới lộ lỗi route thì mở việc riêng."},
+    {"id": "OOS-2", "p": "Không cấy dữ liệu mẫu dùng chung vào bước dựng DB của CI — lối này đã loại ở HT61 (đưa test API vào CI)."},
+    {"id": "OOS-3", "p": "Không gọi SQL pipeline thật để sinh bảng hạng giá trong test — API đẩy ra kho công khai, không mang pipeline."},
+    {"id": "OOS-4", "p": "Không đổi 58 ca đang xanh, cũng không đổi ca bỏ qua của module khác."}
+  ],
+  "scope_plain": "Những việc cố ý để ngoài lượt này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Bảng phủ bảy trục — mỗi trục nêu giá trị và tiêu chí chứng nó."},
+    {"i": 1, "p": "Ca: đủ bảy ca đang bị bỏ qua — bốn ca ảnh tin, một ca danh bạ nhà, hai ca lọc tin (AC-1, AC-2, AC-3)."},
+    {"i": 2, "p": "Nơi chạy: DB trống như CI, bản chép DB máy thu, bản sạch trong docker, máy chủ GitHub thật (AC-1..3, AC-5, AC-6, AC-8)."},
+    {"i": 3, "p": "Chiều: tin đúng có mặt, tin sai vắng mặt, route hỏng thì ca đỏ (AC-1, AC-3, AC-4)."},
+    {"i": 4, "p": "Dọn: mọi bảng giữ nguyên số dòng, kể cả khi ca đỏ hay bước tạo hỏng giữa chừng (AC-5)."},
+    {"i": 5, "p": "Khớp dữ liệu thật: API còn đọc đúng dòng giá tốt và toà do pipeline sinh, đo trên bản chép máy thu (AC-6)."},
+    {"i": 6, "p": "Danh sách bỏ qua: từ 7 mục về 0, thêm mục là đỏ (AC-7, AC-8)."},
+    {"i": 7, "p": "Ranh giới: chỉ đổi tệp kiểm và hồ sơ, không đổi route, migration, CI (AC-9)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép chặn URL ảnh gốc chưa có đối chứng: thiếu tin không có ảnh và thiếu cách làm hỏng để thấy ca đỏ. Đã sửa: ảnh tạo mang tên máy riêng của lượt, thêm một tin không ảnh, thêm cách làm hỏng thứ năm (bỏ lớp chặn ảnh hỏng)."},
+    {"i": 1, "p": "Ca lọc tin tìm tin vừa tạo trong cả tập, trên bản chép máy thu (hơn 21 nghìn tin) sẽ đỏ hoặc chạy quá lâu. Đã sửa: mọi phép tìm khoanh theo phường vừa tạo."},
+    {"i": 2, "p": "Ca chỉ nhìn dữ liệu tạo tay thì mất phép đo «API còn đọc đúng dữ liệu pipeline thật». Đã sửa: thêm bước đối chiếu trên bản chép máy thu — giá tốt có tin thật, khớp số đếm, toà thật mở được."},
+    {"i": 3, "p": "Lọc phòng ngủ chỉ có vế «có mặt», nên bỏ hẳn bộ lọc ca vẫn xanh. Đã sửa: thêm vế «tin sai số phòng phải vắng»."},
+    {"i": 4, "p": "Phép dọn chỉ đo khi mọi thứ xanh và trên danh sách bảng liệt tay. Đã sửa: dọn theo dấu của lượt, đếm mọi bảng, đo thêm khi ca đỏ và khi bước tạo hỏng giữa chừng."}
+  ]
+}
