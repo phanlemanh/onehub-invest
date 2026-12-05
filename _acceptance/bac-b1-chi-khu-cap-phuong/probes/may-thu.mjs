@@ -1,16 +1,20 @@
 // may-thu.mjs --chay-thu — E6 (AC-6) của hồ sơ bac-b1-chi-khu-cap-phuong: trên DB máy thu (oneinvest :5433) trong MỘT giao dịch rồi
 // ROLLBACK: bảng region_type × số tin đủ bốn vế còn lại (đếm độc lập, không gọi offer_core_complete); băm định nghĩa trước; ba lần đo
 // xen kẽ thân 056 / 146 của 610 (trọn tệp, DELETE + INSERT), data_level_units() và câu đơn vị DO1; số đơn vị về B0 và tin đủ lõi theo luật mới so
-// với đếm độc lập; áp tệp lùi, băm định nghĩa sau = trước. Chỉ chạy dưới khoá s4 của đợt. Ghi ap-may-thu/so-chay-thu.md.
+// với đếm độc lập; áp tệp lùi, băm định nghĩa sau = trước. Chỉ chạy dưới khoá s4 của đợt.
+// Mặc định ghi bản số ra .acceptance-runs/bac-b1-chi-khu-cap-phuong/so-chay-thu-<giờ UTC>.md: số dữ liệu trôi theo giờ, nên lượt
+// chấm, ghim không được đè hồ sơ đã ký (lượt đỏ repin-20261205T180418Z-10634). Cờ --ghi-ho-so ghi ap-may-thu/so-chay-thu.md — chỉ
+// dùng ở bước chạy thử lại ngay trước khi áp.
 // Thoát 0 khớp hết · 1 lệch · 2 sai cách gọi.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { hostname, homedir, loadavg } from "node:os";
 import { join } from "node:path";
 import pg from "../../../pipeline/node_modules/pg/lib/index.js";
 import { donViHienTai } from "../../../pipeline/do-hang-ngay.mjs";
 
-if (!process.argv.includes("--chay-thu")) { console.error("cách dùng: node may-thu.mjs --chay-thu"); process.exit(2); }
+if (!process.argv.includes("--chay-thu")) { console.error("cách dùng: node may-thu.mjs --chay-thu [--ghi-ho-so]"); process.exit(2); }
+const GHI_HO_SO = process.argv.includes("--ghi-ho-so");
 const GOC = join(import.meta.dirname, "..", "..", "..");
 const HS = join(GOC, "_acceptance/bac-b1-chi-khu-cap-phuong");
 const MIG = readFileSync(join(GOC, "db/migrations/146_bac_b1_chi_khu_cap_phuong.sql"), "utf8");
@@ -124,8 +128,15 @@ try {
   await c.end().catch(() => {});
 }
 const bao = ["# Số chạy thử — áp 146 + 610 + tệp lùi trong một giao dịch lùi trên DB máy thu", "",
-  "Lệnh `node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu` (E6).", "", ...ra, "",
+  `Lệnh \`node _acceptance/bac-b1-chi-khu-cap-phuong/probes/may-thu.mjs --chay-thu${GHI_HO_SO ? " --ghi-ho-so" : ""}\` (E6).`, "", ...ra, "",
   lech.length ? `KẾT: LỆCH — ${lech.join(" · ")}` : "KẾT: KHỚP"].join("\n");
-writeFileSync(join(HS, "ap-may-thu/so-chay-thu.md"), bao + "\n");
+let dich = join(HS, "ap-may-thu/so-chay-thu.md");
+if (!GHI_HO_SO) {
+  const thuMuc = join(GOC, ".acceptance-runs/bac-b1-chi-khu-cap-phuong");
+  mkdirSync(thuMuc, { recursive: true });
+  dich = join(thuMuc, `so-chay-thu-${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}.md`);
+}
+writeFileSync(dich, bao + "\n");
+console.error(`may-thu: ghi ${dich}`);
 console.log(bao);
 process.exit(lech.length ? 1 : 0);
