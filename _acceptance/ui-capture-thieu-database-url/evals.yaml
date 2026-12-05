@@ -1,0 +1,38 @@
+schema_version: 1
+feature_slug: ui-capture-thieu-database-url
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ui_capture_rao_db
+    expected: "exit 0; ℹ pass 33; RD-1: 24 ca = 2 lối × 4 URL (/ops/review, /ops, /ops?tab=1, /vn/../ops/x) × 3 trạng thái (vắng, rỗng, khoảng trắng); mỗi ca thoát 8, đúng lời lỗi, ba dấu đều vắng; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-login.mjs, scripts/ui-capture-rao-db.test.mjs, scripts/ui-capture-login.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ui_capture_rao_db
+    expected: "exit 0; ℹ pass 33; RD-2: 2 ca (hai lối); tài khoản tạo với đúng DATABASE_URL, dấu đọc tên và trình duyệt đều có; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-login.mjs, scripts/ui-capture-rao-db.test.mjs, scripts/ui-capture-login.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ui_capture_rao_db
+    expected: "exit 0; ℹ pass 33; RD-3: 2 lối × 2 URL (/vn/hanoi, /opsx) × 4 trạng thái biến = 16 ô; RD-4: URL không đọc được ở 2 lối; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-login.mjs, scripts/ui-capture-rao-db.test.mjs, scripts/ui-capture-login.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ui_capture_rao_db
+    expected: "exit 0; ℹ pass 33; RD-5: 3 bản cấy × 2 lối = 6 ô, cả ba dấu đều có; cấy không trúng chữ thì ca đỏ; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-login.mjs, scripts/ui-capture-rao-db.test.mjs, scripts/ui-capture-login.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ui_capture_login
+    expected: "exit 0; ℹ pass 15; 'ℹ fail 0' và 'ℹ skipped 0'"
+    paths: [scripts/ui-capture.sh, scripts/ui-capture-login.mjs, scripts/ui-capture-rao-db.test.mjs, scripts/ui-capture-login.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

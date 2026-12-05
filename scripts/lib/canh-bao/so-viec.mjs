@@ -6,7 +6,7 @@ import path from "node:path";
 import { NGUONG } from "./dieu-kien.mjs";
 
 /**
- * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, luc: string}} Viec
+ * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string}} Viec
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
@@ -21,13 +21,13 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   for (const [khoa, v] of doMap) {
     const s = cu[khoa];
     if (!s && !dangMoIssue.has(khoa)) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), luc });
       moi[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
       continue;
     }
     const st = s ?? { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
     if (bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), luc });
       moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0 };
     } else moi[khoa] = { ...st, hoiLien: 0 };
   }
@@ -57,7 +57,11 @@ export function docTrangThai(tep) {
 }
 
 export function ghiTrangThai(tep, trangThai) {
-  mkdirSync(path.dirname(tep), { recursive: true });
+  try {
+    mkdirSync(path.dirname(tep), { recursive: true });
+  } catch {
+    // mkdir trên đường có đoạn là tệp trả EEXIST — bỏ để writeFileSync trả mã gốc (ENOTDIR) cho dòng lỗi của lượt (VH1c)
+  }
   const tam = `${tep}.tam-${process.pid}`;
   writeFileSync(tam, `${JSON.stringify(trangThai, null, 1)}\n`);
   renameSync(tam, tep);
