@@ -8,7 +8,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.hvn_db
-    paths: [db/migrations/161_*.sql, db/migrations/lui/161_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    paths: [db/migrations/161_*.sql, _acceptance/huong-view-noi-that/ap-may-thu/161-lui.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
     expected: "exit 0; ca 'HVN-AC-1 áp 161 hai lần: ba trường mở, bốn cột, sale_offers mang bốn cột cuối, băm định nghĩa bằng nhau' ok; 'HVN-AC-1 trigger miền từ chối furnished=full, view=lake,sea, view=river,lake, legal_status lạ — thông điệp nêu trường và giá trị' ok; 'HVN-AC-1 nhận view=lake,river' ok; 'HVN-AC-1 tệp lùi về đúng schema trước 161' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -106,6 +106,7 @@ evals:
     criterion: AC-10
     executor: judgment
     inputs: [pipeline/mappings.yaml, CONTEXT.md, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
+    paths: [pipeline/mappings.yaml, CONTEXT.md, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
     question: "Trong pipeline/mappings.yaml, trục legal_status có khai đủ sáu điều kiện ADR-0011 (vì sao DD 2.1 không có field cùng nghĩa, bộ mã, nhãn tiếng Việt, ràng buộc ở trigger miền, cột, thước DQ) và bộ mã có khớp mục §3.4 của design doc không? CONTEXT.md có thuật ngữ «Pháp lý» đủ nhãn · code · slug · định nghĩa · _Avoid_ không?"
     evidence_required: [run_id, verdict, verifier, verified_at]
 
