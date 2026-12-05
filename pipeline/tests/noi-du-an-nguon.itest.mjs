@@ -200,15 +200,14 @@ test("BN-AC-5 dao-khong-nghi-bi-danh-co-truoc-luot-ap", () => trongGiaoDich(asyn
 
 test("BN-AC-5 dao-du-luat-sau-hai-luot-ap-nghi-het-bi-danh-DA3", () => trongGiaoDich(async () => {
   // Hai lượt áp ở hai giao dịch (S4 vòng 5, soát độc lập): lượt hai chuyển dòng sang luật mới nhưng giữ bí danh lượt một ghi. Ca nằm
-  // trong một giao dịch nên now() không đổi: lùi decided_at của luật lượt một và first_seen của bí danh lượt một ghi một ngày.
+  // trong một giao dịch nên now() không đổi. registry_aliases chỉ thêm (trigger 055 chặn sửa first_seen), nên không lùi bí danh mà
+  // đẩy decided_at của luật lượt hai lên một ngày (project_link_rules không có trigger chỉ thêm): bí danh lượt một có first_seen
+  // bằng decided_at lượt một, sớm hơn luật lượt hai — đúng thứ tự thời gian của hai giao dịch thật.
   const biDanhSongTruoc = await bam("SELECT object_key, value, source FROM registry_aliases WHERE retired_at IS NULL");
   const the1 = await dungThe(c, "S07");
   const { rules: luot1 } = await apThe(c, { nguon: "S07", bam: the1.bam, nguoi: "thu", giaoDich: "ngoai" });
-  const id1 = luot1.map((r) => r.id);
-  await c.query("UPDATE project_link_rules SET decided_at = decided_at - interval '1 day' WHERE id = ANY ($1::bigint[])", [id1]);
-  const { rowCount: soLuot1 } = await c.query(`UPDATE registry_aliases SET first_seen = first_seen - interval '1 day'
-    WHERE source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND first_seen = now()`);
-  assert.ok(soLuot1 > 0, "lượt một có ghi bí danh");
+  assert.ok(await dem("registry_aliases", "source = 'S07' AND kind = 'ma_nguon' AND retired_at IS NULL AND first_seen = now()") > 0,
+    "lượt một có ghi bí danh");
   // Đổi tên một bản ghi K3 để thẻ lượt hai khác băm (lượt hai ghi lại mọi dòng sang luật mới).
   const k3 = the1.ds.find((d) => d.kq.nga === "noi" && d.kq.can_cu === "K3");
   await c.query("UPDATE stg_s07_project_card SET project_name = project_name || ' X' WHERE pj_id = $1::int", [k3.ma]);
@@ -221,6 +220,7 @@ test("BN-AC-5 dao-du-luat-sau-hai-luot-ap-nghi-het-bi-danh-DA3", () => trongGiao
   assert.notEqual(the2.bam, the1.bam);
   const { rules: luot2 } = await apThe(c, { nguon: "S07", bam: the2.bam, nguoi: "thu", giaoDich: "ngoai" });
   assert.ok(luot2.length > 0, "lượt hai ghi luật mới");
+  await c.query("UPDATE project_link_rules SET decided_at = decided_at + interval '1 day' WHERE id = ANY ($1::bigint[])", [luot2.map((r) => r.id)]);
   const { rows: [pl] } = await c.query("SELECT rule_id::int FROM project_links WHERE source = 'S07' AND source_project_id = $1 AND status = 'noi'", [d1.ma]);
   assert.ok(luot2.some((r) => r.id === pl.rule_id), "dòng của bản ghi giữ nguyên đã sang luật lượt hai");
   // Chiều đỏ của phép chọn: mốc theo luật đang đảo (khuôn vòng 4) không chọn bí danh lượt một; mốc luật DA3 sớm nhất thì chọn.
