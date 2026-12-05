@@ -49,6 +49,7 @@ _Avoid_: địa bàn, region
 **Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng. Phần khác chủ đầu tư hoặc mở bán riêng là dự án con, trỏ dự án cha qua `parent_id`; phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 39 Hỏi-2). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1). Loại hình (cao tầng, thấp tầng, shophouse) không tạo thành dự án hay phân khu riêng; dự án cha được vắt nhiều tỉnh, tỉnh và xã chỉ suy từ dự án con trở xuống (mục 71; bảng luật cấu trúc ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
 - Code: `project` · RESO: SubdivisionName
 - Ghi chú: trạng thái theo vòng đời là huy hiệu («Trạng thái dự án»), nhãn «Dự án» không đổi; dự án hiện trên Invest khi đạt tiêu chí của mục 39 (kế hoạch thi công bản 2).
+- Tham số URL: `project` — bộ lọc «Dự án» trên trang Bán, Cho thuê (CG14), chỉ trong chế độ «Chỉ căn giá tốt»: mã nút dự án, nhiều giá trị phân cách dấu phẩy; mỗi lựa chọn ghi «N căn giá tốt» (số tin trước gom); chế độ thường bỏ qua tham số nhưng giữ trên URL.
 _Avoid_: đại đô thị
 
 **Phân khu**: Một phần/phase của dự án do cùng chủ đầu tư phát triển (Sapphire, The Rainbow) — `node_type = subzone`. Khác chủ đầu tư hoặc mở bán riêng thì là dự án con, không phải phân khu. Tên phân khu trùng giữa các dự án nên chỉ resolve qua matcher 2 tầng. Khu thấp tầng do chủ đầu tư công bố là phân khu, không phải toà (mục 71).
@@ -549,6 +550,7 @@ _Avoid_: lợi nhuận, NOI
 
 **Độ tin cậy**: Mức chắc của một ước tính, theo cỡ mẫu, phạm vi lùi và độ phân tán giá — luôn hiện cạnh số ước tính.
 - Code: `confidence (ước tính)` · RESO: không có
+- Trên căn giá tốt (CG14): mức chắc của phép so giá, chỉ theo số căn của nhóm so cấp dự án (`n` của dòng hạng) — «cao» từ 50 căn, «trung bình» từ 20 tới 49, «thấp» từ 10 tới 19; ghi cuối dòng lý do «So với N căn ở {dự án} · thấp hơn trung vị X% · độ tin cậy {mức}» bằng chữ thường, không Badge (code `dealConfidence`).
 
 **Độ tin trích xuất**: Độ chắc của parser khi đọc một tin rao (high | medium | low) — chỉ dùng ở Ops, khác độ tin cậy của ước tính.
 - Code: `sale_offers.confidence` · RESO: không có
