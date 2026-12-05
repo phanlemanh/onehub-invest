@@ -1,0 +1,37 @@
+$ cd app && node --import tsx --test tests/tin-rao-doi-chieu.test.tsx
+# DATABASE_URL db=oneinvest_suite_gc3r_tir
+# sha 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65 · bắt đầu 2026-12-05T14:09:40Z · tải 4.38/5.58 · 21:09  up 12 days,  2:13, 2 users, load averages: 4.38 5.58 6.79
+vn-hanoi sale: total 5339 · có số 1907 · ảnh chụp 1273 ms
+(node:58065) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+vn-hanoi rent_lt: total 3965 · có số 1437 · ảnh chụp 967 ms
+vn-hcmc sale: total 24836 · có số 14983 · ảnh chụp 1028 ms
+vn-hcmc rent_lt: total 56242 · có số 38149 · ảnh chụp 1185 ms
+tin mang định danh đã đọc lại 2
+vn-hcmc sale newest: 367 ms
+vn-hcmc sale price-asc: 221 ms
+vn-hcmc sale price-desc: 187 ms
+vn-hcmc sale perm2-asc: 184 ms
+vn-hcmc sale best-deal: 182 ms
+số hiện được 498 · sai khuôn 0 · định danh nguồn 0 · tin ẩn 0 · giá phi lý trang đầu 0
+✔ E4b đối chiếu DB máy thu (131477.04275ms)
+E4B-AC-4: 20 tổ hợp · 80 khẳng định · 46 dòng mang cờ nhiều tên
+✔ E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp viết trước; bản phá đếm trong trang đỏ LECH CAU CU (11383.689042ms)
+E4B-AC-3 vn-hcmc sale newest: cũ 194 ms · mới 271 ms
+E4B-AC-3 vn-hcmc sale price-asc: cũ 194 ms · mới 185 ms
+E4B-AC-3 vn-hcmc sale price-desc: cũ 182 ms · mới 178 ms
+E4B-AC-3 vn-hcmc sale perm2-asc: cũ 169 ms · mới 176 ms
+E4B-AC-3 vn-hcmc sale best-deal: cũ 181 ms · mới 154 ms
+✔ E4B-AC-3 biên: mỗi sort bản mới dưới 700 ms, đo xen kẽ với bản trước vòng (25969.332333ms)
+✔ E4B-AC-7 khối đo thời gian của E4b giống hệt bản trước vòng; bản phá đổi trần đỏ TRAN BI NOI (25.558ms)
+✔ ca-doi-chieu: thước nạp qua hàm chung khớp sản phẩm trên dòng khai khớp nguyên cụm; token trần thì lệch (121.366625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169113.102458
+# xong 2026-12-05T14:12:29Z · tải lúc xong 4.79/5.26 · 21:12  up 12 days,  2:16, 2 users, load averages: 4.79 5.26 6.43
+__EXIT=0 · 169s

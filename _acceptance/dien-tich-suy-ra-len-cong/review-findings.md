@@ -1,33 +1,31 @@
-# Review findings: dien-tich-suy-ra-len-cong (round 3)
+# Review findings: dien-tich-suy-ra-len-cong (round 4)
 
-Nguồn: lượt `m5-gc3-r3-20261205T062140Z` trên M5 tại 4db5aec32 (toàn bộ eval và suite), soát mã ngữ cảnh mới cho phần đổi
-`10a635745..4db5aec32` (tác tử riêng, chỉ đọc), cộng các mục ngoài hợp đồng mang từ vòng 2 còn hiệu lực. Số đo lấy từ
-`evidence/s4-m5-r3/e6/` (DB lượt `oneinvest_suite_gc3ui_e6`, áp 154 + ghi dải + 158 + 168, 2457 tin dải) và
-`evidence/s4-m5-r3/app_ui_lai.log` (DB lượt `oneinvest_suite_gc3ui_r3`, cùng cách dựng).
+Nguồn: lượt `m5-gc3-r4-20261205T131235Z` trên M5 tại 7ca6df3d9 (toàn bộ eval và suite), lượt bù `m5-gc3-r4-bu-20261205T171400Z`
+(tệp DTD ở tải thấp) và E6 `m5-gc3-r4-e6-20261205T172043Z`; soát mã ngữ cảnh mới cho các tệp đổi giữa 4db5aec32 và 7ca6df3d9
+(`app/src/lib/offers-public.ts`, `app/tests/doi-chieu-dem-dai.test.tsx`, `app/tests/helpers/doi-chieu-dem.ts`,
+`app/tests/tin-rao-doi-chieu.test.tsx`, `app/tests/probes/do-ac3-dai.ts`; tác tử riêng, chỉ đọc), cộng các mục ngoài hợp đồng
+mang từ vòng 3 còn hiệu lực. Mọi lệnh cần DB có dải chạy trên bản chép của một khuôn DB lượt dựng từ `oneinvest_may_thu`, áp
+154 + ghi dải + 158 + 168 (2457 tin dải).
 
 ## Trong hợp đồng
 
-Phải sửa trước vòng 4 (làm suite đỏ, nên verdict vòng 3 là REJECT):
+Không còn lỗi trong hợp đồng.
 
-- **R3-1 · app_ui E4b** (`app/tests/tin-rao-doi-chieu.test.tsx`, câu đếm ở `app/tests/helpers/doi-chieu-dem.ts:12`): điều kiện
-  độc lập `HIEN` còn `o.area_m2 > 0`, còn `getPublicOffers` của GC3 nhận thêm tin dải khi `offer_area_band` có mặt
-  (`app/src/lib/offers-public.ts:53-54`). Trên DB đã áp 158: «vn-hanoi sale: total lệch đếm độc lập — 5397 !== 5325». Lượt mặc
-  định không thấy vì DB của nó chưa có 158; máy thu sau khi áp 158 sẽ đỏ ca này ở mọi lượt app_ui. Hướng sửa (người sửa quyết
-  cách viết): thước đếm độc lập phải nhận tin dải đúng như AC-3 mô tả — viết độc lập với offers-public (ví dụ thêm vế
-  `OR EXISTS (SELECT 1 FROM offer_area_band …)` khi `to_regclass('offer_area_band')` có, chuỗi cũ khi vắng), kèm một chiều đỏ.
-  Tệp helper này là thước của hồ sơ khác (tin-rao-tren-invest E4b, HT52 «một ảnh chụp»); `tin-rao-doi-chieu.test.tsx` mang
-  trần đã ký (SCB-AC-2) — sửa ở helper, không ở tệp test.
+Đã sửa ở vòng 4, có số đo:
 
-Đã sửa ở vòng 3, có số đo:
-
-- R2-1 … R2-5 của vòng 2 (pipeline_a CN-1; app_ui CG7-AC-5, SG-AC-7, VT0-AC-6, E4): xanh ở cả hai lượt app_ui và pipeline_a.
-- **View dải diện tích chậm** (vòng 2 xếp ngoài hợp đồng; GS giao sửa trong vòng, dòng sổ d-20261205T061921Z-23): migration 168.
-  Đọc trọn view 358,6 ms có chỉ mục, 93 138 ms khi bỏ chỉ mục trong giao dịch; EXCEPT ALL hai chiều 0/0 trên 2457 dòng.
+- **R3-1 · app_ui E4b**: `tin-rao-doi-chieu.test.tsx` trên DB có 158 đạt 5/5 khi chạy riêng (tir_doi_chieu, tải 4.38/5.58) và
+  đạt trong app_ui: E4b đối chiếu DB máy thu, E4B-AC-4 (20 tổ hợp so bản trước vòng, bản phá đỏ), E4B-AC-3 (mỗi sort dưới
+  700 ms, vn-hcmc sale newest 367 ms, price-asc 221 ms, perm2-asc 184 ms), E4B-AC-7. Thước đếm độc lập nhận tin dải
+  (`doi-chieu-dem.ts` `hienVoi(true)`), soát mã thấy khớp điều kiện hiện tin của sản phẩm.
 
 Đã đo, không phải lỗi:
 
-- **AC-5 tin dải có `area_m2 = 0` lọt qua lọc m²**: 0 dòng view có `area_m2 = 0`.
-- **Thẻ danh sách không có tiền tố «Khoảng giá/m²»** (E7, nhẹ): CONTEXT.md chỉ đòi tiền tố ở trang tin; ảnh E6 khớp.
+- **Sắp giá/m² so bản gốc trước đổi thứ tự** (soát mã nêu «cần xác minh»: E4B-AC-4 so `perm2-asc` với gốc đặt trước commit đổi
+  thứ tự sắp): ca đạt trên DB có 2457 tin dải, nên thứ tự trang đầu khớp gốc ở cả 20 tổ hợp.
+- **DTD-3 huỷ trong app_ui** (quá hạn 120 s ở tải 12–15): chạy riêng ở tải 5.19 đạt 1,4 s, bản phá gỡ rào đỏ được (soát mã xác
+  nhận `pool.connect()` riêng được gọi khi gỡ rào). Ca thời gian, theo phán của GS không tính khi tải cao.
+- **Giao dịch tắt JIT** (`offers-public.ts:101-115`): `SET LOCAL jit = off` chạy sau `BEGIN READ ONLY`; nhánh lỗi ROLLBACK và huỷ
+  kết nối, không rò.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
@@ -72,5 +70,33 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   Người dùng thấy gì: Không ai trên cổng gặp; người đọc script thấy chú thích thiếu 168 dù script đã áp 168.
   Căn cứ: Chỉ là tài liệu trong script dùng cho chụp ảnh chứng, không ảnh hưởng chạy.
   file: `pipeline/scripts/gc3-ui-db.sh`
+  severity: low
+  Đề xuất: known-limits
+
+- **Ca DTD-3 có thể xanh khi câu chính rời ảnh chụp**
+  Người dùng thấy gì: Không ai trên cổng gặp; thước canh «đường đọc chạy trong ảnh chụp của thước» đếm luôn bốn câu điều khiển của chính nó (BEGIN, hai SET LOCAL, ROLLBACK), nên nếu sau này câu đọc chính đổi sang gọi thẳng pool thì ca vẫn xanh dù câu đã rời ảnh chụp.
+  Căn cứ: Hôm nay câu chính chạy đúng trên client của thước (soát mã đọc `offers-public.ts`); lỗ chỉ mở khi có người sửa đường đọc theo cách đó, và chiều sai là đếm lệch không bị bắt chứ không hiện sai cho người dùng.
+  file: `app/tests/doi-chieu-dem-dai.test.tsx`
+  severity: medium
+  Đề xuất: new-contract
+
+- **Tin dải chưa được soát lộ tên nguồn trong tên người bán và khuôn số +84**
+  Người dùng thấy gì: Phép soát tên nguồn thật trong tên người bán và phép soát khuôn số điện thoại của thước E4b chỉ quét tin có m² thật; tin diện tích suy ra (S03) hiện trên cổng mà không qua hai phép soát này.
+  Căn cứ: GC3 không đổi đường che tên nguồn hay khuôn số, nên tin dải đi cùng đường làm sạch với mọi tin; nhưng thước chưa chứng điều đó trên tin dải, và tệp thước mang trần đã ký của hồ sơ khác nên cách vá phải đi theo hồ sơ đó.
+  file: `app/tests/tin-rao-doi-chieu.test.tsx`
+  severity: medium
+  Đề xuất: new-contract
+
+- **Thước và probe mở giao dịch ngoài khối bắt lỗi**
+  Người dùng thấy gì: Không ai trên cổng gặp; nếu lệnh SET LOCAL hay lấy kết nối lỗi giữa chừng, thước hoặc probe để lại giao dịch hỏng hay kết nối không trả, và lỗi ROLLBACK có thể che lỗi gốc trong nhật ký.
+  Căn cứ: Chỉ ở mã đo (`doi-chieu-dem.ts:59-61`, `do-ac3-dai.ts:64-67, 107-110`), chạy trên DB lượt dùng một lần; chưa lượt nào gặp.
+  file: `app/tests/helpers/doi-chieu-dem.ts`
+  severity: low
+  Đề xuất: known-limits
+
+- **Ca chiều đỏ của DTD-2 đo hai ảnh chụp khác nhau**
+  Người dùng thấy gì: Không ai trên cổng gặp; nếu chạy trên DB đang được nạp, số tin chỉ có dải đo ở một ảnh chụp còn phép so chiều đỏ ở ảnh chụp khác, nên ca có thể đỏ sai dù mã đúng.
+  Căn cứ: Chiều sai là chập chờn chứ không xanh giả; suite chạy trên DB lượt đứng yên nên chưa gặp.
+  file: `app/tests/doi-chieu-dem-dai.test.tsx`
   severity: low
   Đề xuất: known-limits
