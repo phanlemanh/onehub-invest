@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 6eeb9abe1faea8f00f22b02f673414cb42814c92
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: gia-tot-theo-vi-tri-invest

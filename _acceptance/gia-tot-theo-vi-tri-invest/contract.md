@@ -5,7 +5,7 @@ slug: gia-tot-theo-vi-tri-invest
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-03
 design_doc: docs/superpowers/specs/2026-12-02-gia-tot-theo-vi-tri-invest-design.md
@@ -113,3 +113,5 @@ Trục liệt kê tay (Hỏi-5; bảng phủ ca đếm trên bản chép máy th
 - Treo — ghi ở S3 2026-12-04 theo phán của GS, chờ Mạnh phê ở Cổng Bằng chứng (sổ d-20261204T162151Z-14, -15):
   - Treo-E9: đối chứng đỏ của E9 dùng thêm phép xoá tên một nút có thật trong câu đếm; phép «bỏ điều kiện tên nút» nguyên văn vẫn chạy kèm và in là tương đương, vì bản chép máy thu M5 (đo 2026-12-04T16:21:27Z) có 0 nút mồ côi, 0 nút không tên trong 276 nút dự án giá tốt. Không phê thì E9 quay về nguyên văn.
   - Treo-T4: T4 sửa thêm app/src/components/listing/offers-filter-sheet.tsx (mục «Dự án» của tấm lọc di động) để AC-8 đạt ở 390 px; ngoài danh sách tệp T4 của kế hoạch đã duyệt ở Cổng 1.5.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: lời mô tả E10 trong evals.yaml không khớp lệnh đếm dự án thật sự chạy trên bản triển khai; số và giao diện không sai, sửa chữ mô tả khi chạy E10.
