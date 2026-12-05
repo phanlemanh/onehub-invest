@@ -5,7 +5,7 @@ slug: bac-b1-chi-khu-cap-phuong
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [config]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-bac-b1-chi-khu-cap-phuong-design.md
@@ -79,3 +79,11 @@ Quét tay ba trục theo khuôn risk-premortem (dòng sổ «bỏ coverage-scan�
   - E7 lấy phường của phiếu tin bằng câu riêng của probe, chưa qua `recordsSql` của `app/src/lib/data-flow-queries.ts`: nếu
     `recordsSql` đổi cách lấy phường thì E7 không thấy. Rủi ro thấp vì AC-7 của DA14 đã ghim luật phường của `recordsSql`; không sửa
     trong vòng này để không đổi cách đo của một eval đã duyệt.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: chú thích đầu migration 146 còn gọi property_data_level là bên gọi đang sống dù 087 đã gỡ hàm này; chỉ là chữ, không đổi dữ liệu.
+  - Ngoài-2: biên trần thời gian AC-6 mỏng (câu DO1 thêm 2224 ms trên trần 2500 ms, hai câu kia khoảng +50% trên trần 60%), lượt đo sau có thể đỏ oan.
+  - Ngoài-3: khoảng 71 tin chỉ tới tỉnh hay thành xếp B0 trên Ops nhưng vẫn hiện trên cổng Invest như tin đủ trường lõi (điều kiện VISIBLE chưa theo luật B1 mới).
+  - Ngoài-4: câu 5 của kiem-sau.sql lọc theo current_date của DB, áp trong khoảng 0–7 giờ sáng giờ Việt Nam thì có thể không thấy dòng DO1 vừa ghi.
+  - Ngoài-5: E6 đếm nhiều lần trong giao dịch READ COMMITTED, bộ nạp ghi giữa các câu thì báo LỆCH oan.
+  - Ngoài-6: E7 lấy phường của phiếu tin bằng câu riêng của probe, chưa qua recordsSql của trang dòng chảy Ops.
+  - Ngoài-7: so-chay-thu.md ghi tên máy và tệp này lên kho công khai.

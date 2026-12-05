@@ -1,31 +1,99 @@
 {
-  "feature_plain": "Thang bậc dữ liệu thôi coi tin chỉ biết tỉnh là «đủ trường lõi»: 56 tin S03 hiện ở bậc Tin hay Định vị sẽ về bậc thấp nhất, khớp với ô «Có phường» mà DA14 đã sửa trên Dòng chảy dữ liệu.",
+  "feature_plain": "Thang bậc dữ liệu thôi coi tin chỉ biết tỉnh là «đủ trường lõi»: khoảng 71 tin S03 (đo trên máy thu 04/12) đang ở bậc Tin hay Định vị sẽ về bậc thấp nhất, khớp với ô «Có phường» mà DA14 đã sửa trên Dòng chảy dữ liệu.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ chỉ tính «có phường» khi khu của tin là xã/phường; khu cấp tỉnh, quốc gia, mã lạ, rỗng đều không tính (AC-1, luật phường mới)."},
-    {"id": "AC-2", "p": "Sẽ xếp tin chỉ tới tỉnh vào bậc thấp nhất kể cả khi có dự án, mà không sửa bản cập nhật cũ nào của thang bậc (AC-2, mọi chỗ tính bậc)."},
-    {"id": "AC-4", "p": "Sẽ cho số đo hằng ngày dùng cùng luật phường mới khi ghi trường lõi của từng đơn vị (AC-4, số đo hằng ngày)."},
-    {"id": "AC-5", "p": "Sẽ áp lại được nhiều lần không đổi gì, và có tệp lùi trả nguyên luật cũ (AC-5, áp và lùi)."},
-    {"id": "AC-6", "p": "Sẽ chạy thử trên dữ liệu thật của máy thu trong một lượt lùi, dưới khoá và giới hạn thời gian: đếm đúng 56 đơn vị về bậc thấp nhất, S05 và S06 không đổi, không chậm quá 20% (AC-6, chạy thử máy thu)."},
-    {"id": "AC-7", "p": "Sẽ khớp từng tin giữa thang bậc, Dòng chảy dữ liệu và phiếu tin trên bản chép dữ liệu thật (AC-7, ba chỗ cùng một luật)."},
-    {"id": "AC-8", "p": "Sẽ có hồ sơ áp đủ năm thứ: sao lưu, lệnh áp, số chạy thử, cách lùi, lệnh kiểm sau, và báo trước số dòng của số đo hằng ngày ngày áp (AC-8, hồ sơ áp)."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ chỉ tính «có phường» khi khu của tin là xã/phường; khu cấp tỉnh, quốc gia, mã lạ, rỗng đều không tính (AC-1, luật phường mới)."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ xếp tin chỉ tới tỉnh vào bậc thấp nhất kể cả khi có dự án, mà không sửa bản cập nhật cũ nào của thang bậc (AC-2, mọi chỗ tính bậc)."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ cho số đo hằng ngày dùng cùng luật phường mới khi ghi trường lõi của từng đơn vị (AC-4, số đo hằng ngày)."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ áp lại được nhiều lần không đổi gì, và có tệp lùi trả nguyên luật cũ (AC-5, áp và lùi)."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ chạy thử trên dữ liệu thật của máy thu trong một lượt lùi, dưới khoá và giới hạn thời gian: đếm đơn vị về bậc thấp nhất khớp phép đếm độc lập, S05 và S06 không đổi, mỗi câu không chậm hơn bản cũ quá 60% và quá 1,5 giây (câu số đo hằng ngày 2,5 giây) (AC-6, chạy thử máy thu)."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ khớp từng tin giữa thang bậc, Dòng chảy dữ liệu và phiếu tin trên bản chép dữ liệu thật (AC-7, ba chỗ cùng một luật)."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ có hồ sơ áp đủ năm thứ: sao lưu, lệnh áp, số chạy thử, cách lùi, lệnh kiểm sau, và báo trước số dòng của số đo hằng ngày ngày áp (AC-8, hồ sơ áp)."
+    }
   ],
   "wont_do": [
-    {"id": "AC-3", "p": "Sẽ KHÔNG còn đơn vị nào có khu không phải xã/phường ở bậc Tin hay Định vị trong ảnh chụp bậc hằng ngày; tổng số đơn vị không đổi (AC-3, ảnh chụp bậc)."},
-    {"id": "OOS-1", "p": "Không sửa khu của tin nào — gán phường cho tin chỉ biết tỉnh là việc của hàng khác."},
-    {"id": "OOS-2", "p": "Không đưa thang bậc lên cloud; nó vẫn chỉ ở máy thu."},
-    {"id": "OOS-3", "p": "Không đổi giao diện; ô «Chỉ tới tỉnh» đã có ở khung Mức gắn của DA14."}
+    {
+      "id": "AC-3",
+      "p": "Sẽ KHÔNG còn đơn vị nào có khu không phải xã/phường ở bậc Tin hay Định vị trong ảnh chụp bậc hằng ngày; tổng số đơn vị không đổi (AC-3, ảnh chụp bậc)."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không sửa khu của tin nào — gán phường cho tin chỉ biết tỉnh là việc của hàng khác."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đưa thang bậc lên cloud; nó vẫn chỉ ở máy thu."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không đổi giao diện; ô «Chỉ tới tỉnh» đã có ở khung Mức gắn của DA14."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Độ phủ quét tay ba trục, không chạy công cụ quét."},
-    {"i": 2, "p": "Mọi kiểu khu của tin — phường, tỉnh, quốc gia, mã lạ, rỗng, trống — có ca riêng (AC-1)."},
-    {"i": 3, "p": "Mọi chỗ tính bậc đều được thử: bậc từng tin, đơn vị, căn, ảnh chụp hằng ngày, số đo hằng ngày, Dòng chảy, phiếu tin (AC-2, AC-3, AC-4, AC-7)."},
-    {"i": 4, "p": "Áp, áp lại, lùi, chạy thử trên máy thu và đo thời gian đều có ca (AC-5, AC-6, AC-8)."}
+    {
+      "i": 0,
+      "p": "Độ phủ quét tay ba trục, không chạy công cụ quét."
+    },
+    {
+      "i": 2,
+      "p": "Mọi kiểu khu của tin — phường, tỉnh, quốc gia, mã lạ, rỗng, trống — có ca riêng (AC-1)."
+    },
+    {
+      "i": 3,
+      "p": "Mọi chỗ tính bậc đều được thử: bậc từng tin, đơn vị, căn, ảnh chụp hằng ngày, số đo hằng ngày, Dòng chảy, phiếu tin (AC-2, AC-3, AC-4, AC-7)."
+    },
+    {
+      "i": 4,
+      "p": "Áp, áp lại, lùi, chạy thử trên máy thu và đo thời gian đều có ca (AC-5, AC-6, AC-8)."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Chưa chứng minh không có chỉ mục hay view nào giữ kết quả cũ — đã soát: chỉ một hàm gọi đang khai «bất biến», bản cập nhật hạ nó xuống cùng mức, và thêm phép soát phụ thuộc kỳ vọng 0."},
-    {"i": 1, "p": "Chạy thử trên máy thu chưa khai khoá, giới hạn thời gian, đo một lần — đã thêm khoá chấm, hai giới hạn thời gian, ba lần đo xen kẽ so trung vị."},
-    {"i": 2, "p": "Tệp lùi chưa được đối chiếu với máy thu — đã thêm bước áp rồi lùi trong cùng lượt thử, định nghĩa trước và sau phải giống hệt."},
-    {"i": 3, "p": "Tiêu chí chỉ phủ lối A của Hỏi-1, và phần hội đồng đọc lại đòi chạy lệnh — Hỏi-1 phải chốt ở cổng này (chọn B thì thêm tiêu chí và duyệt lại); phần chạy lệnh đã tách sang phép đo máy."},
-    {"i": 4, "p": "Vế nhãn «chỉ tới tỉnh» của ngưỡng chưa có đường đo — ghi ngoài phạm vi vì khung Mức gắn đã có ô ấy; phép đếm độc lập in bảng loại khu trước khi so."}
-  ]
+    {
+      "i": 0,
+      "p": "Chưa chứng minh không có chỉ mục hay view nào giữ kết quả cũ — đã soát: chỉ một hàm gọi đang khai «bất biến», bản cập nhật hạ nó xuống cùng mức, và thêm phép soát phụ thuộc kỳ vọng 0."
+    },
+    {
+      "i": 1,
+      "p": "Chạy thử trên máy thu chưa khai khoá, giới hạn thời gian, đo một lần — đã thêm khoá chấm, hai giới hạn thời gian, ba lần đo xen kẽ so trung vị."
+    },
+    {
+      "i": 2,
+      "p": "Tệp lùi chưa được đối chiếu với máy thu — đã thêm bước áp rồi lùi trong cùng lượt thử, định nghĩa trước và sau phải giống hệt."
+    },
+    {
+      "i": 3,
+      "p": "Tiêu chí chỉ phủ lối A của Hỏi-1, và phần hội đồng đọc lại đòi chạy lệnh — Hỏi-1 phải chốt ở cổng này (chọn B thì thêm tiêu chí và duyệt lại); phần chạy lệnh đã tách sang phép đo máy."
+    },
+    {
+      "i": 4,
+      "p": "Vế nhãn «chỉ tới tỉnh» của ngưỡng chưa có đường đo — ghi ngoài phạm vi vì khung Mức gắn đã có ô ấy; phép đếm độc lập in bảng loại khu trước khi so."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "E8",
+      "q": "Hồ sơ áp có đủ bước, cách lùi và báo trước số dòng ngày áp không?",
+      "why": "Giám khảo đọc lại README đã sửa: đủ bốn vế, số 71 dòng khớp số chạy thử."
+    }
+  ],
+  "analyst_plain": "Không có phép so với bản cũ để phân biệt; mỗi phép đo tự mang đối chứng luật cũ và đối chứng đều đỏ đúng hướng."
 }

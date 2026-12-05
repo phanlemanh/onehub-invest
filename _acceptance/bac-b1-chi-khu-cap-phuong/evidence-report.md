@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: bac-b1-chi-khu-cap-phuong
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite trên M5 (05/12), E6 trên máy thu dưới s4 (04/12, KẾT: KHỚP). E8 judgment đề xuất PASS, chờ người chốt. Soát mã: không còn P1; hai P2 chữ README hồ sơ áp đã sửa ở e86ef7abb (chỉ _acceptance/), E8 đọc lại và E9 chạy lại trên bản sửa; còn P3 — xem review-findings.md"
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow); E6 do phiên N1 chạy trên Mac mini dưới s4 (evidence/s4-v4/e6-may-thu.txt); soát mã, phân loại phạm vi và E8 bằng tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d806ec5d0a1fd035cd8489031fdb83be98b77667
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: bac-b1-chi-khu-cap-phuong
@@ -22,7 +22,7 @@ human_signoff:
 | E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS (máy thu, dưới s4) |
 | E7 | AC-7 | script | PASS |
-| E8 | AC-8 | judgment | PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2) |
+| E8 | AC-8 | judgment | PASS (Mạnh chốt ở Cổng 2, 2026-12-05) |
 | E9 | AC-8 | script | PASS |
 | E10 | AC-7 | test | PASS |
 
@@ -143,7 +143,7 @@ human_signoff:
     Số chạy thử có giờ đo 2026-12-04T17:16:08.431Z (so-chay-thu.md:8) và số đơn vị: «Đơn vị về B0: 71» kèm B0/B1/B2 trước và sau (:27), ms ở :31-35.
     README:41-45 nêu trước số dòng DO1 ngày áp theo lối A (giữ thang-0811): 71 dòng (66 B1, 5 B2), khớp so-chay-thu.md:23-27 (B1 giảm 66, B2 giảm 5), kèm câu số này tăng theo tin S03 chỉ tới tỉnh.
     Hai P2 vòng 4 hết: số 56 → 71 ở README và kiem-sau.sql:7, :13; câu lùi và khoảng gộp → áp nay nói đúng phạm vi (chỉ bậc và DO1 theo DB; 600 COMPLETE và data-flow-queries.ts luật phường, ô «đủ lõi» Ops lệch khoảng 71 tin). Giám khảo nêu thêm hai P3 chữ (ngày duyệt Hỏi-1 ở README:41; điều kiện đầu kiem-sau.sql:1) — ghi ở review-findings.md, không đổi vế nào.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-05 — Đạt
 
 - eval: E9
   run_id: m5-bac-b1-chi-khu-cap-phuong-E9-r4b
