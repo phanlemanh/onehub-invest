@@ -11,7 +11,7 @@ import pg from "pg"
 
 import { levelOf } from "../src/lib/data-level"
 import { pool } from "../src/lib/db"
-import { parseOfferFilters, type OfferFilters } from "../src/lib/offers-filters"
+import { OFFER_RECENT_DAYS, parseOfferFilters, type OfferFilters } from "../src/lib/offers-filters"
 import {
   DEAL_GROUP,
   ORDER,
@@ -72,6 +72,13 @@ const demDocLap = async (kind: string) =>
 before(async () => {
   if (skip) return
   await admin.connect()
+  // Bản chép đứng yên mà now() trôi: tin sát mép cửa sổ OFFER_RECENT_DAYS rơi khỏi tập hiện giữa hai lần đọc của cùng một ca
+  // (S4 r1: 37 tin thuê + 15 tin bán rơi trong ~10′, làm đỏ AC-3, AC-4, AC-5 mà mã sản phẩm không sai). Dời last_seen của tin
+  // nằm trong 2 giờ sát mép vào sâu thêm 2 giờ, để tập hiện đứng yên suốt lượt (trần lượt 30′). Tin ngoài cửa sổ giữ nguyên.
+  const MEP = `now() - interval '${OFFER_RECENT_DAYS} days'`
+  const doi = await admin.query(
+    `UPDATE sale_offers SET last_seen = last_seen + interval '2 hours' WHERE last_seen >= ${MEP} AND last_seen < ${MEP} + interval '2 hours'`)
+  console.log(`ghim cửa sổ ${OFFER_RECENT_DAYS} ngày: dời ${doi.rowCount} tin sát mép`)
   await admin.query(readFileSync(join(GOC, "db/migrations/154_dien_tich_suy_ra_dai.sql"), "utf8"))
   const duong = "../../pipeline/lib/dien-tich-suy-ra.mjs"
   const { ghiDai } = (await import(duong)) as { ghiDai: (c: pg.Client, o: { write: boolean; runId: string }) => Promise<unknown> }
