@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { after, describe, test } from "node:test";
 import { checkInvestTierA, loiVao, quetChuoi } from "./check-invest-tier-a.mjs";
 import { sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
-import { cayTen, chuHien, dangNhapOps, PHAI_CO, quetHtml, quetTrang, TRANG, TRANG_OPS } from "./quet-ten-nguon-html.mjs";
+import { cayTen, chuHien, dangNhapOps, PHAI_CO, quetHtml, quetTrang, TRANG, TRANG_OPS, xetThuPha } from "./quet-ten-nguon-html.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SEEDS = sourceRegistrySeeds();
@@ -386,6 +386,13 @@ describe("DN4-AC-7 hai trang Danh bạ Ops (danh-ba-len-cloud)", () => {
     };
     assert.equal(await dangNhapOps("http://x", { cred, fetchImpl: fake(true) }), COOKIE);
     await assert.rejects(dangNhapOps("http://x", { cred, fetchImpl: fake(false) }), /POST \/login trả 200/);
+  });
+  test("DN4-AC-7 --thu-pha: app che token thành mã → 0; token lộ → 1; giá trị cấy không tới trang → 3 (thước mù)", () => {
+    const html = "<td>Toà A1 S01</td><script>[\"Toà A1 S01\"]</script>";
+    assert.deepEqual(xetThuPha({ kq: 0, htmlNut: html, giaTri: "Toà A1", ma: "S01" }), { ma: 0, loi: null, n: 2 });
+    assert.equal(xetThuPha({ kq: 1, htmlNut: html, giaTri: "Toà A1", ma: "S01" }).ma, 1);
+    assert.equal(xetThuPha({ kq: 0, htmlNut: "<td>Toà B2</td>", giaTri: "Toà A1", ma: "S01" }).ma, 3);
+    assert.equal(xetThuPha({ kq: 2, htmlNut: html, giaTri: "Toà A1", ma: "S01" }).ma, 2);
   });
   test("DN4-AC-7 --thu-pha chỉ cấy trên DB thử, từ chối DB chung", async () => {
     const c = (db) => ({ query: async () => ({ rows: [{ d: db }] }) });

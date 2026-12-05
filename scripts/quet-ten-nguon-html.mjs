@@ -4,7 +4,8 @@
 // db/migrations (scripts/lib/tier-a-source-names.mjs), không viết cứng. Báo bằng mã S0x + trang, KHÔNG in tên.
 // Dùng: node scripts/quet-ten-nguon-html.mjs [--base <url>] [--trang /a,/b]   (BASE_URL cũng được; mặc định :3456)
 //       node scripts/quet-ten-nguon-html.mjs --ops [--nut <id>] [--thu-pha [--bang <bảng bí danh>]]   (DN4 danh-ba-len-cloud: hai trang
-//       Danh bạ Ops, đăng nhập bằng tài khoản ops thử của scripts/dev-ops-account.mjs; DATABASE_URL trỏ đúng DB app đang đọc)
+//       Danh bạ Ops, đăng nhập bằng tài khoản ops thử của scripts/dev-ops-account.mjs; DATABASE_URL trỏ đúng DB app đang đọc;
+//       --thu-pha: cấy token vào một tên toà, app phải che thành mã — 0 che đúng · 1 lộ · 3 thước mù)
 // Thoát: 0 sạch · 1 còn tên · 2 không đo được (không tới được, mã khác 200, hoặc trang không phải HTML có <h1>).
 import { docSourceNameEntries } from "../pipeline/lib/source-name-entries.mjs";
 import { readFileSync, realpathSync } from "node:fs";
@@ -251,9 +252,11 @@ export const CAU_NUT_MAU = `SELECT n.id FROM asset_nodes n JOIN registry_buildin
   WHERE n.node_type = 'project' GROUP BY n.id ORDER BY count(*) DESC, n.id LIMIT 1`;
 
 /**
- * Chiều đỏ (--thu-pha): cấy một token tên nguồn của sổ vào tên một toà của nút mẫu, quét lại, rồi trả giá trị cũ (kể cả khi quét
- * hỏng). Bảng bí danh: `registry_object_aliases` (tên cloud, DN4) hay `registry_aliases` (máy thu). Chỉ trên DB thử `oneinvest_*`
- * khác `oneinvest` — DB chung thì từ chối. Trả { dong, ma } để in mã S0x, không in token.
+ * Chiều cấy (--thu-pha): cấy một token tên nguồn của sổ vào tên một toà của nút mẫu, quét lại, rồi trả giá trị cũ (kể cả khi quét
+ * hỏng). Hàm hiển thị Danh bạ của app che tên nguồn thành mã (hang-toa.ts, cay.ts — maskSourceNames), nên trên app thật token cấy
+ * phải hiện thành «<tên toà> <mã>» và trang vẫn sạch; token lộ nguyên là rò thật (thước đỏ). Bảng bí danh: `registry_object_aliases`
+ * (tên cloud, DN4) hay `registry_aliases` (máy thu). Chỉ trên DB thử `oneinvest_*` khác `oneinvest` — DB chung thì từ chối. Chọn tên
+ * toà không có ký tự HTML thoát (&<>"') để dạng đã che tìm được nguyên văn trong HTML. Trả { tra, ma, giaTri } — in mã S0x, không in token.
  */
 export async function cayTen(c, { bang, nut, entries }) {
   const db = (await c.query("SELECT current_database() AS d")).rows[0].d;
@@ -263,10 +266,23 @@ export async function cayTen(c, { bang, nut, entries }) {
   if (!e) throw new Error("sổ tên nguồn rỗng — không có token để cấy");
   const { rows } = await c.query(
     `SELECT a.id, a.value FROM ${bang} a JOIN registry_buildings rb ON rb.building_key = a.object_key
-      WHERE rb.region_node_id = $1 AND a.kind = 'ten' AND a.retired_at IS NULL ORDER BY a.id LIMIT 1`, [nut]);
+      WHERE rb.region_node_id = $1 AND a.kind = 'ten' AND a.retired_at IS NULL AND a.value !~ '[&<>"'']' ORDER BY a.id LIMIT 1`, [nut]);
   if (!rows[0]) throw new Error(`nút ${nut} không có tên toà nào để cấy`);
   await c.query(`UPDATE ${bang} SET value = $2 WHERE id = $1`, [rows[0].id, `${rows[0].value} ${e.realName}`]);
-  return { tra: () => c.query(`UPDATE ${bang} SET value = $2 WHERE id = $1`, [rows[0].id, rows[0].value]), ma: e.code };
+  return { tra: () => c.query(`UPDATE ${bang} SET value = $2 WHERE id = $1`, [rows[0].id, rows[0].value]), ma: e.code, giaTri: rows[0].value };
+}
+
+/**
+ * Phán chiều cấy: `kq` là mã quetTrang sau khi cấy, `htmlNut` là HTML trang nút lúc ấy. 0 = app che đúng (trang sạch, dạng «<tên toà>
+ * <mã>» có mặt); 1 = token lộ trên trang (rò thật); 2 = không đo được; 3 = thước mù (giá trị cấy không tới trang nên «sạch» không
+ * chứng gì).
+ */
+export function xetThuPha({ kq, htmlNut, giaTri, ma }) {
+  if (kq === 1) return { ma: 1, loi: `token ${ma} lộ nguyên trên trang — app không che` };
+  if (kq !== 0) return { ma: 2, loi: `quét không đo được (mã ${kq})` };
+  const n = htmlNut.split(`${giaTri} ${ma}`).length - 1;
+  if (n === 0) return { ma: 3, loi: `không thấy dạng đã che «<tên toà> ${ma}» trên trang nút — giá trị cấy không tới trang, thước mù` };
+  return { ma: 0, loi: null, n };
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -287,9 +303,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       console.log(`thu-pha: cấy tên nguồn ${cay.ma} vào một tên toà của nút ${nut}`);
       try {
         const kq = await quetTrang({ base, trang: TRANG_OPS, entries, listings: [], cookie, nut });
-        // Chiều đỏ đạt khi thước báo còn tên (1); sạch (0) hay không đo được (2) là thước mù — đổi thành lỗi.
-        console.log(kq === 1 ? `ok   thu-pha: thước đỏ (${cay.ma} lộ trên trang)` : `FAIL thu-pha: thước không đỏ (mã ${kq})`);
-        return kq === 1 ? 1 : 3;
+        const htmlNut = await (await fetch(`${base}/ops/registry/${nut}`, { headers: { cookie } })).text();
+        const x = xetThuPha({ kq, htmlNut, giaTri: cay.giaTri, ma: cay.ma });
+        console.log(x.ma === 0 ? `ok   thu-pha: app che token thành ${cay.ma} (${x.n} chỗ trên trang nút), trang sạch` : `FAIL thu-pha: ${x.loi}`);
+        return x.ma;
       } finally {
         await cay.tra();
       }
