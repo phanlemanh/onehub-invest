@@ -5,12 +5,12 @@ slug: thuoc-tinh-nguon-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli, web]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-05-thuoc-tinh-nguon-s06-design.md
 veto_state:
 veto_opened_at:
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-05
 ---
 
 # Acceptance Contract: thuoc-tinh-nguon-s06
@@ -50,7 +50,7 @@ Cổng Đáng: Mạnh «Làm TS1», 2026-12-05T10:57:46Z (Hỏi-1 theo khuyến 
 - Given: tin S06 có `furnishing_sell` hay `furnishing_rent`.
 - When: bộ đọc chạy.
 - Then:
-  - chữ nguồn của tin quyết mã nội thất, theo bảng «Giá trị viết trước» (dạng mã chờ Hỏi-3);
+  - chữ nguồn của tin quyết mã nội thất, theo bảng «Giá trị viết trước» (năm mã local, Hỏi-3 «giữ năm mã»);
   - bộ đọc không suy giá trị từ mã số. Mã 3 mang chữ khác nhau ở tin bán và tin thuê, và hai ca ấy cho hai mã khác nhau;
   - chữ lạ hay vắng thì không phát biểu.
 
@@ -58,7 +58,7 @@ Cổng Đáng: Mạnh «Làm TS1», 2026-12-05T10:57:46Z (Hỏi-1 theo khuyến 
 - Given: tin S06 có `property_legal_document`.
 - When: bộ đọc chạy.
 - Then:
-  - chữ nguồn là một trong chín chữ của bảng «Giá trị viết trước» → phát biểu pháp lý mang đúng mã của chữ ấy (tên trường chờ Hỏi-4);
+  - chữ nguồn là một trong chín chữ của bảng «Giá trị viết trước» → phát biểu pháp lý mang đúng mã của chữ ấy (trường `documents_available`, Hỏi-4);
   - chín mã khác nhau từng đôi;
   - chữ nguồn trùng mã số («1», «3»), chữ lạ hay vắng → không phát biểu.
 
@@ -66,8 +66,8 @@ Cổng Đáng: Mạnh «Làm TS1», 2026-12-05T10:57:46Z (Hỏi-1 theo khuyến 
 - Given: migration mới áp lên DB lượt trống.
 - When: ghi phát biểu và chạy `resolve_offer_fields`.
 - Then:
-  - `field_assertions` nhận trường nội thất và trường pháp lý đúng miền của bảng «Giá trị viết trước» (tên trường và dạng mã theo lời trả
-    Hỏi-3, Hỏi-4), và từ chối mã ngoài miền;
+  - `field_assertions` nhận trường nội thất và trường pháp lý đúng miền của bảng «Giá trị viết trước» (`furnished` năm mã local,
+    `documents_available` chín mã; lời trả Hỏi-3, Hỏi-4), và từ chối mã ngoài miền;
   - `sale_offers` có ba cột mới (hướng `direction_faces`, nội thất, pháp lý), đọc từ phát biểu đã phân xử;
   - cột cũ của view giữ nguyên tên và thứ tự;
   - chạy migration lần hai không đổi gì.
@@ -106,14 +106,12 @@ Hướng (trục `direction_faces` đã có): Hướng Đông → `east` → «�
 Hướng Bắc → `north` → «Bắc» · Hướng Đông Bắc → `northeast` → «Đông Bắc» · Hướng Đông Nam → `southeast` → «Đông Nam» · Hướng Tây Bắc →
 `northwest` → «Tây Bắc» · Hướng Tây Nam → `southwest` → «Tây Nam». Mã ban công 1–8 đi qua cùng tám mã.
 
-Pháp lý (hiện nguyên văn chữ nguồn): Đã có sổ → `da_co_so` · Đang chờ sổ → `dang_cho_so` · Sổ hồng riêng → `so_hong_rieng` · Hợp đồng
+Pháp lý, trường `documents_available` (hiện nguyên văn chữ nguồn): Đã có sổ → `da_co_so` · Đang chờ sổ → `dang_cho_so` · Sổ hồng riêng → `so_hong_rieng` · Hợp đồng
 đặt cọc → `hop_dong_dat_coc` · Hợp đồng mua bán → `hop_dong_mua_ban` · Không có sổ → `khong_co_so` · Sổ chung / công chứng vi bằng →
 `so_chung_vi_bang` · Giấy tờ viết tay → `giay_to_viet_tay` · Giấy tờ khác → `giay_to_khac`.
 
-Nội thất, dạng khuyến nghị của Hỏi-3 (giữ năm chữ, hiện nguyên văn): Nội thất cao cấp → `noi_that_cao_cap` · Nội thất đầy đủ →
-`noi_that_day_du` · Hoàn thiện cơ bản → `hoan_thien_co_ban` · Bàn giao thô → `ban_giao_tho` · Nhà trống → `nha_trong`. Nếu Hỏi-3 chọn gộp
-ba mã DD `Furnished` thì bảng này đổi theo lời trả trước khi viết mã: `furnished` «Đủ nội thất», `partially` «Nội thất cơ bản»,
-`unfurnished` «Nhà trống».
+Nội thất, trường `furnished` (Hỏi-3 «giữ năm mã»: giữ năm chữ, hiện nguyên văn): Nội thất cao cấp → `noi_that_cao_cap` · Nội thất đầy đủ →
+`noi_that_day_du` · Hoàn thiện cơ bản → `hoan_thien_co_ban` · Bàn giao thô → `ban_giao_tho` · Nhà trống → `nha_trong`.
 
 Tầng: số nguyên 1–100, hiện như cột `floor_raw` sẵn có.
 

@@ -13,7 +13,7 @@ evals:
     cmd: bash db/db-thu.sh oneinvest_suite_ts1 --chay-trong node --test --test-concurrency=1 pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
     long_running: 15
     paths: ["db/migrations/**", "pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs"]
-    expected: "Trên DB trống của lượt (không chép DB máy thu): migration áp hai lần không đổi gì; phát biểu furnished/legal_documents trong miền ghi được, ngoài miền bị trigger từ chối; resolve_offer_fields dựng ba cột mới đúng giá trị; danh sách cột cũ của sale_offers giữ nguyên thứ tự (so bản chụp information_schema trước migration). Chiều đỏ: chèn mã ngoài miền thì ca đỏ gọi tên mã."
+    expected: "Trên DB trống của lượt (không chép DB máy thu): migration áp hai lần không đổi gì; phát biểu furnished/documents_available trong miền ghi được, ngoài miền bị trigger từ chối; resolve_offer_fields dựng ba cột mới đúng giá trị; danh sách cột cũ của sale_offers giữ nguyên thứ tự (so bản chụp information_schema trước migration). Chiều đỏ: chèn mã ngoài miền thì ca đỏ gọi tên mã."
   - id: E3
     criterion: AC-7
     executor: script

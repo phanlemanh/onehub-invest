@@ -1,7 +1,7 @@
 # TS1 — nội thất, pháp lý, hướng, tầng của tin S06 từ trường nguồn (thuoc-tinh-nguon-s06)
 
 **Hàng:** TS1 · **Mốc:** Căn giá tốt theo vị trí và thông số trên Invest — 13/12/2026.
-**Cổng Đáng:** Mạnh «Làm TS1», 05/12 10:57:46Z. Hỏi-1 đã trả lời theo khuyến nghị: làm cả TS1. Hỏi-2 (DDL và ghi trên cloud) chưa có lời.
+**Cổng Đáng:** Mạnh «Làm TS1», 05/12 10:57:46Z. Hỏi-1 đã trả lời theo khuyến nghị: làm cả TS1. Cổng Phạm vi 05/12 (Mạnh): Hỏi-1 theo khuyến nghị (ban công), Hỏi-2 «có, áp sau khi gộp theo tờ áp», Hỏi-3 «giữ năm mã», Hỏi-4 `documents_available`.
 **Số đếm:** `_acceptance/thuoc-tinh-nguon-s06/bang-phu-ca.md`. Đếm chỉ đọc trên DB máy thu, 05/12 khoảng 11:00Z.
 
 ## Vấn đề
@@ -28,10 +28,10 @@
    - Trigger 095 nhận 1–999, nên trần 100 chặt hơn trigger.
 4. **Giá trị:**
    - `direction_faces`: tám mã `east`…`southwest`. Trục local GN1 đã có, trigger 113/131 nhận trên `Property`.
-   - Nội thất (**Hỏi-3**, sổ d-…-9): máy khuyên giữ năm mã local, hiện nguyên văn chữ nguồn. «Hoàn thiện cơ bản», «Bàn giao thô» nói
+   - Nội thất (**Hỏi-3**, sổ d-…-9, Mạnh «giữ năm mã»): trường `furnished`, giữ năm mã local, hiện nguyên văn chữ nguồn. «Hoàn thiện cơ bản», «Bàn giao thô» nói
      mức hoàn thiện, còn DD `Furnished` nói đồ nội thất. Gộp vào ba mã DD thì «Bàn giao thô» và «Nhà trống» hiện cùng một chữ.
      Ghi alias `Furnished` và bảng ánh xạ sang `Furnished` trong `mappings.yaml` cho việc lọc sau.
-   - Pháp lý (**Hỏi-4**, sổ d-…-10, thay d-…-5): chín mã giữ đúng chín chữ nguồn, không gộp. Máy khuyên dùng tên DD `documents_available`
+   - Pháp lý (**Hỏi-4**, sổ d-…-10, thay d-…-5, Mạnh chọn `documents_available`): chín mã giữ đúng chín chữ nguồn, không gộp. Tên DD `documents_available`
      (`DocumentsAvailable`) mang chín mã local, theo RESO-first; lối khác là trường local mới đủ sáu điều kiện ADR-0011. Tên cột đi vào DDL
      cloud nên chọn ở cổng.
      - Giữ chín chữ vì «Đã có sổ» của nhà và «Sổ hồng riêng» của căn hộ là hai cách nguồn hỏi khác nhau. Gộp lại là một quyết định
@@ -58,7 +58,7 @@
 7. **Cloud:**
    - thêm ba cột vào `CLOUD_ALLOW.sale_offers` (`pipeline/sync-cloud.mjs:107-115`);
    - viết tệp DDL cloud (thêm cột) kèm tờ áp, như VT1;
-   - **chỉ áp sau lời riêng của Mạnh** (Hỏi-2). Chưa có lời thì hàng dừng ở máy thu cộng mã app. Màn Invest thật chỉ đổi sau khi cloud
+   - **Hỏi-2 có lời** (Mạnh 05/12 «có, áp sau khi gộp theo tờ áp»): áp sau khi PR gộp, từ main, đúng tờ áp; vòng này không chạy lệnh cloud nào. Màn Invest thật chỉ đổi sau khi cloud
      có cột.
 
 ## Phạm vi
