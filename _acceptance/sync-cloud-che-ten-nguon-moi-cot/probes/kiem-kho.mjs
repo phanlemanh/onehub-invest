@@ -36,7 +36,7 @@ Object.assign(env, {
   SUPABASE_MGMT_TOKEN: "cong-chet",
   SUPABASE_URL: CHET,
   NEXT_PUBLIC_SUPABASE_URL: CHET,
-  SUPABASE_DB_URL: "postgres://x:x@127.0.0.1:1/x",
+  SUPABASE_DB_URL: "postgres://127.0.0.1:1/x",
   HTTPS_PROXY: CHET, HTTP_PROXY: CHET, https_proxy: CHET, http_proxy: CHET, ALL_PROXY: CHET, all_proxy: CHET,
   NODE_USE_ENV_PROXY: "1",
 });

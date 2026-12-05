@@ -1,0 +1,109 @@
+// node --test scripts/chuoi-ket-noi-gia.test.mjs — rào CI cho chuỗi kết nối DB có tài khoản viết thẳng (HT50 + HT57, AC-7).
+// Bộ quét khoá của M5 chặn đẩy khi gặp dòng loại này. Ca đỏ khi cây làm việc có một dòng như thế; lời báo chỉ có tệp và số dòng.
+// Mười ba dòng gốc được ghép lúc chạy (không viết thẳng ở đây) rồi đặt lại vào thư mục thử để chứng luật vẫn bắt.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { baoCao, batDong, quetCay, quetThuMuc } from "./lib/chuoi-ket-noi-gia.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const P = "postgres" + "://";
+const PQ = "postgresql" + "://";
+const tk = (...phan) => phan.join(":");
+
+// Mười ba dòng của lượt quét M5 trên main 798a7c734: tệp, số dòng, nội dung dòng ghép lúc chạy.
+const MUOI_BA = [
+  ["_acceptance/lich-nguon-kho/probes/bo-nap-nhan.mjs", 46, `  env: { DATABASE_URL: "${P}${tk("x", "x")}@127.0.0.1:1/oneinvest_suite_probe_lnk" } });`],
+  ["_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs", 39, `  SUPABASE_DB_URL: "${P}${tk("x", "x")}@127.0.0.1:1/x",`],
+  ["app/tests/tin-rao-doi-chieu-mot-anh.test.tsx", 163, `    ["${P}${tk("oneinvest", "oneinvest")}@127.0.0.1:5433/oneinvest", CHAN],`],
+  ["app/tests/tin-rao-doi-chieu-mot-anh.test.tsx", 165, `    ["${P}${tk("oneinvest", "oneinvest")}@127.0.0.1:61234/oneinvest_suite_trma", false],`],
+  ["docs/superpowers/plans/2026-11-29-slo-s02-tam-ngay-canh-bao-dem-dau.md", 178, `- CLI với \`DATABASE_URL=${P}${tk("x", "x")}@127.0.0.1:<cổng>/x\`: \`code 1\``],
+  ["docs/superpowers/plans/2026-11-30-canh-bao-day-toi-nguoi.md", 129, `- DATABASE_URL \`${P}x@127.0.0.1:1/x\` + dòng L5b mới → WARN \`ai_calls\``],
+  ["pipeline/scripts/nhan-bai-s03.test.mjs", 192, `  assert.throws(() => canDbThu("${P}u@h:1/oneinvest"), (e) => e.maThoat === 2);`],
+  ["pipeline/scripts/nhan-bai-s03.test.mjs", 193, `  assert.doesNotThrow(() => canDbThu("${P}u@h:1/oneinvest_suite_gt8"));`],
+  ["pipeline/sync-cloud-swap-pg.test.mjs", 508, "  async connect() { throw new Error(`không nối được tại " + PQ + "sync_swap:${this.o.password}@h`); }"],
+  ["scripts/canh-bao-day.test.mjs", 352, `  docAiCalls: () => docAiCallsPg("${P}${tk("x", "x")}@127.0.0.1:1/x", ROOT) });`],
+  ["scripts/canh-bao-day.test.mjs", 405, `  assert.equal(dbUrlCuaLuot({ DATABASE_URL: "${P}x@h:1/y" }), "${P}x@h:1/y");`],
+  ["scripts/canh-bao-day.test.mjs", 408, `  process.env.DATABASE_URL = "${P}${tk("x", "x")}@127.0.0.1:1/x";`],
+  ["scripts/thuoc-dang-den-invest.test.mjs", 207, `    env: { DATABASE_URL: "${P}${tk("x", "y")}@127.0.0.1:9/z" },`],
+];
+
+/** Phần tài khoản của dòng (để kiểm lời báo không chứa nó). */
+const taiKhoanCua = (dong) => dong.match(/postgres(?:ql)?:\/\/([^@\s"'`]*)@/)[1];
+
+/** Đặt từng dòng một mình vào thư mục thử, đúng tệp và số dòng; trả các dòng luật bỏ sót hay báo sai. */
+function soatMuoiBa(bat) {
+  const sai = [];
+  for (const [tep, so, dong] of MUOI_BA) {
+    const d = mkdtempSync(path.join(tmpdir(), "ckng-"));
+    try {
+      mkdirSync(path.join(d, path.dirname(tep)), { recursive: true });
+      writeFileSync(path.join(d, tep), `${"// dòng đệm\n".repeat(so - 1)}${dong}\n// dòng sau\n`);
+      const bao = baoCao(quetThuMuc(d, { bat }));
+      if (bao.length !== 1 || bao[0] !== `${tep}:${so}`) sai.push(`${tep}:${so} → [${bao.join(", ")}]`);
+      else if (bao[0].includes(taiKhoanCua(dong))) sai.push(`${tep}:${so} → lời báo lộ phần tài khoản`);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  }
+  return sai;
+}
+
+test("CKNG-1 cây làm việc không có chuỗi kết nối nào có tài khoản viết thẳng", () => {
+  const hits = quetCay({ root: ROOT });
+  assert.deepEqual(baoCao(hits), [], `dòng có tài khoản viết thẳng trong chuỗi kết nối (bỏ phần tài khoản, hoặc ghép lúc chạy):\n${baoCao(hits).join("\n")}`);
+});
+
+test("CKNG-2 mười ba dòng gốc đặt lại vào thư mục thử: mỗi dòng đỏ đúng tệp và số dòng, lời báo không có tài khoản", () => {
+  assert.equal(MUOI_BA.length, 13);
+  assert.deepEqual(soatMuoiBa(batDong), []);
+});
+
+test("CKNG-3 bỏ luật thì ca mười ba dòng đỏ", () => {
+  assert.equal(soatMuoiBa(() => false).length, 13);
+});
+
+test("CKNG-4 biên của luật", () => {
+  const khongBat = [
+    `"${P}127.0.0.1:1/x"`,
+    `"${P}${tk("oneinvest", "oneinvest")}@localhost:5433/oneinvest"`,
+    `\`${P}${tk("u", "p")}@db.example:\${PORT}/x\``,
+    `\`${P}\${PGUSER}:\${PGPASSWORD}@db.example:5432/x\``,
+    `\`${P}u:\${MAT_KHAU}@db.example:5432/x\``,
+    `\`${P}\${u}@\${may}/x\``,
+    `const re = /postgres:\\/\\/a:a@h:6543/;`,
+  ];
+  for (const t of khongBat) assert.equal(batDong(t), false, `không được bắt: ${t}`);
+  const bat = [
+    `\`${P}u:\${a.b.c}@db.example/x\``,
+    `"${P}chi_ten@db.example/x"`,
+    `"${PQ}${tk("u", "p")}@10.0.0.1:5432/x"`,
+    `${P}${tk("a", "b")}@h`,
+  ];
+  for (const t of bat) assert.equal(batDong(t), true, `phải bắt: ${t}`);
+});
+
+test("CKNG-5 không có danh sách bỏ qua: docs, _acceptance, scripts đều bị quét; quét theo rev của kho git", () => {
+  const d = mkdtempSync(path.join(tmpdir(), "ckng-git-"));
+  try {
+    const dong = `"${P}${tk("x", "x")}@127.0.0.1:1/x"\n`;
+    for (const tep of ["docs/a.md", "_acceptance/s/probes/p.mjs", "scripts/x.test.mjs", "node_modules/m/i.js"]) {
+      mkdirSync(path.join(d, path.dirname(tep)), { recursive: true });
+      writeFileSync(path.join(d, tep), dong);
+    }
+    assert.equal(quetThuMuc(d).length, 4);
+    const git = (...a) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@t.invalid", ...a], { encoding: "utf8" });
+    git("init", "-q");
+    git("add", "-A", "-f");
+    git("commit", "-q", "-m", "c1");
+    assert.deepEqual(baoCao(quetCay({ root: d, rev: "HEAD" })), ["_acceptance/s/probes/p.mjs:1", "docs/a.md:1", "node_modules/m/i.js:1", "scripts/x.test.mjs:1"]);
+    writeFileSync(path.join(d, "docs/a.md"), `"${P}127.0.0.1:1/x"\n`);
+    assert.deepEqual(baoCao(quetCay({ root: d })), ["_acceptance/s/probes/p.mjs:1", "node_modules/m/i.js:1", "scripts/x.test.mjs:1"]);
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});

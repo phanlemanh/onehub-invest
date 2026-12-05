@@ -99,7 +99,7 @@ test("SLL-4: --lui từ chối tệp không dùng được, thoát 4 trước kh
 
 test("SLL-5: lệnh thật — «hỏng» thoát 5 chứ không thoát 1, sai đối số thoát 2", () => {
   const chayLenh = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL("./sao-luu-lui.mjs", import.meta.url)), ...a],
-    { encoding: "utf8", env: { PATH: process.env.PATH, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x" } });
+    { encoding: "utf8", env: { PATH: process.env.PATH, DATABASE_URL: "postgres://127.0.0.1:1/x" } });
   assert.equal(chayLenh().status, 2);
   assert.equal(chayLenh("--xoa", "a.json").status, 2);
   const r = chayLenh("--so", join(TM, "khong-co.json"));
