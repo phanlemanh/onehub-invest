@@ -16,8 +16,9 @@ design_doc: _acceptance/ci-chay-test-data-api/design.md
 ## Context
 
 Hàng HT61 (hàng nền, đợt hang-nen-0512; miễn điều kiện số trên màn). Mỗi PR hôm nay: **0/49 ca data-api chạy trong CI** — job
-`data-api` của `ci-test` chỉ typecheck. Sau hàng: **49 ca (11 tệp) chạy trên mỗi PR**, job đỏ khi một ca đỏ, và thời gian tường
-của `ci-test` không dài hơn job dài nhất hiện nay (pipeline, p50 11,5′ trên 12 lượt main).
+`data-api` của `ci-test` chỉ typecheck. Sau hàng: **49 ca (11 tệp) chạy trên mỗi PR**, job đỏ khi một ca đỏ, và job data-api không
+quá 11,5′ (p50 job pipeline, job dài nhất, trên 12 lượt main) nên thời gian tường của `ci-test` không dài thêm. Trước: job
+data-api 0,3′ (p50), thời gian tường do pipeline quyết (p50 11,5′); sau: đo trên runner (AC-6).
 
 ## Criteria
 
@@ -39,8 +40,9 @@ của `ci-test` không dài hơn job dài nhất hiện nay (pipeline, p50 11,5�
   Then xanh; ma trận cấy 5×5 của AU11 (bảng `CAY`) không đổi.
 - AC-6: Given nhánh đã đẩy và lượt `ci-test` trên đúng HEAD đã xong, When chạy probe đo runner, Then job `data-api` thành công,
   nhật ký báo `ℹ tests` ≥ 49, `ℹ fail 0`, và `ℹ pass` = 49 − số mục khoá `data-api` của `ci-bo-qua.json`; probe in `ℹ pass`,
-  `ℹ skipped`, số mục bỏ qua cạnh mục tiêu 0, và thời lượng từng job cạnh số trước (pipeline p50 11,5′). Job data-api dài hơn
-  job dài nhất của cùng lượt → dòng `VƯỢT` (P4 báo GS), không đỏ.
+  `ℹ skipped`, số mục bỏ qua cạnh mục tiêu 0, và thời lượng từng job cạnh số trước (pipeline p50 11,5′). Ngưỡng (GS phán 05/12): job
+  data-api không quá 11,5′ (p50 job pipeline trước hàng); vượt → dòng `VƯỢT`, P4 báo GS trước khi trình Cổng Bằng chứng, eval
+  không đỏ.
 - AC-7: Given diff nhánh so `origin/main`, When quét, Then chỉ đổi `.github/workflows/ci-test.yml`, `data-api/package.json`,
   `scripts/check-ci-test.mjs`, `scripts/ci-test-local.mjs`, `scripts/ci-bo-qua.json`, `_acceptance/**`, `PRODUCT-MAP.md`,
   `LO-TRINH.html`; không đổi `scripts/ci-db-init.mjs` hay `data-api/test/**`; check bắt buộc của bảo vệ nhánh `main` vẫn đúng
@@ -72,6 +74,7 @@ của `ci-test` không dài hơn job dài nhất hiện nay (pipeline, p50 11,5�
 
 ## Notes
 
-- Đường nền: CI của main không chạy ca data-api nào nên không làm nền được. Trước S3 chạy lệnh của E1 trên cây main
-  `0750adebc` (DB thử `oneinvest_suite_*`, dưới khoá s4 ở Mac mini hoặc lượt soát M5), ghi pass/fail/skip và tên ca đỏ vào
-  `duong-nen.md`; ca đỏ sẵn trên nền gọi tên ở Cổng Bằng chứng, không tính cho vòng và không lặng lẽ vào `ci-bo-qua.json`.
+- Đường nền (GS phán 05/12): CI của main không chạy ca data-api nào nên không làm nền được. Nhánh thử `ci-probe/ht61-nen` =
+  main `0750adebc` + đúng khung CI của hàng (script `test`, job data-api mới), mã data-api không đổi; soát job data-api trên M5
+  (lệnh soát M5, không khoá s4 Mac mini) và đọc lượt CI runner của nhánh ấy; ghi pass/fail/skip, tên ca đỏ và thời lượng vào
+  `duong-nen.md`. Ca đỏ sẵn trên nền gọi tên ở Cổng Bằng chứng, không tính cho vòng và không lặng lẽ vào `ci-bo-qua.json`.
