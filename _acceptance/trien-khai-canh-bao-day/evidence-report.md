@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: trien-khai-canh-bao-day
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + tác tử đọc ngữ cảnh sạch (E7) + soát mã ngữ cảnh mới (review-findings.md)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 482fb85c031408eca7b4484751d9248aad1b2520
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: trien-khai-canh-bao-day
@@ -112,7 +112,7 @@ vế cấy lỗi đều đỏ, bản gốc xanh. Giờ, mã thoát, tải của 
   judged_by: tác tử feature-loop:cham-doc, ngữ cảnh sạch, đầu vào ở 482fb85c0 (một người đọc, không hội đồng); giờ chấm không ghi được (sau 16:20Z, trước 17:32:56Z)
   verdict: PASS (đề xuất của máy, chưa phải quyết định)
   rationale: 13/13 vế AC-7 đạt — năm thứ, bốn bước diễn tập, tạm dừng job thật (bootout) rồi nạp lại, runbook đủ bốn ý token, không câu nào giao token cho agent. Số phút diễn tập đo «bây giờ − dòng DOWN đầu» nên phụ thuộc nhịp đọc từ plist (300 s → khoảng 30–32′, 3600 s → 60′), cùng khuôn AC-6. Mọi lệnh trong hồ sơ có trong mã (`kiem`, `--home`, thoát 2, `go` chịu job đã bootout). Lượt đọc đầu UNCERTAIN chỉ vì ba tệp mã giao người đọc bị trích rỗng (lỗi bước trích); trích lại, cùng tác tử phán lại. Chi tiết evidence/s4-m5/vong3/E7-cham-doc.md.
-  human_override:
+  human_override: Mạnh 2026-12-05 — Đạt
 
 Suite của kho ở 482fb85c0 (thoát 0, tuần tự): agent 431 · 0 · 1; app (tsc + lint) 0 lỗi; app_ui 1407 · 0 · 14 (lượt lại; DC-AC-1
 trung vị 33.9 s ≤ 45, SL1-AC-8 69.8 s ≤ 120); pipeline_a 474 · 0 · 21; pipeline_b 960 · 0 · 2; ui_lint_rules, portal_static thoát 0.

@@ -5,7 +5,7 @@ slug: trien-khai-canh-bao-day
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-01-trien-khai-canh-bao-day-design.md
 approved_by: Mạnh
 approved_at: 2026-12-01
@@ -85,3 +85,12 @@ Số đo trên máy thu từ diễn tập bốn bước của `ho-so-ap.md` (AC-
 
 - Cài trên máy thu, nạp launchd và đẩy workflow lên `phanlemanh/onehub-coord`: sau gộp, ZV làm qua tin GIAO của LL khi có lời riêng của Mạnh (Hỏi-2; GS phán 01/12). P4 không chạm launchd thật.
 - Không sửa `scripts/lib/canh-bao/**` (P3 làm VH1c ở đó).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-3: Biên báo trong 35 phút chưa được đo ở pha xấu nhất và ban đêm (ngưỡng S03 ban đêm 60 phút).
+  - Ngoài-4: Workflow bên nhận hỏng mà vẫn nhận dispatch thì bộ đẩy coi như đã mở issue, có thể im tới 6 giờ.
+  - Ngoài-5: Token hết hạn hay bị thu hồi thì mỗi lượt thoát mã 4, chỉ log biết.
+  - Ngoài-6: Mã thoát 5 dùng chung cho lỗi token và lỗi khoá lượt, runbook chỉ dẫn đi sửa token.
+  - Ngoài-7: Bước 4 của diễn tập xoá trạng thái thật, nên issue thật đã hồi trong lúc job tạm dừng có thể mở mãi.
+  - Ngoài-8: Lệnh cài gọi bootstrap ngay sau bootout; cài lại trên macOS có thể lỗi «Bootstrap failed: 5».
+  - Ngoài-10: Diễn tập chỉ xác nhận issue có mở, không xác nhận người nhận được thông báo.
+  - Ngoài-11: Cả tệp test cần pipeline/node_modules/yaml; worktree mới thiếu node_modules thì đỏ hết.
