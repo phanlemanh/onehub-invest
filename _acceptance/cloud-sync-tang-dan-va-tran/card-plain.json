@@ -1,0 +1,164 @@
+{
+ "feature_plain": "Đo 01/12: mỗi lượt đẩy cloud mất ~1.100–1.300 giây, trong đó 761 giây là hai câu che tên người bán; trong 15 phút chỉ 16 trên ~1,15 triệu dòng đổi mà lượt vẫn chép lại cả 1,15 triệu. Hàng này cho mỗi lượt chỉ gửi dòng đã đổi, xong trong khoảng một phút rưỡi, để tin mới lên Invest trong vòng 2 phút thay vì 37–40 phút.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ gửi đúng những dòng đã thêm, sửa hay nghỉ kể từ lượt trước; lượt không có gì đổi thì không gửi dòng nào, và sau mỗi lượt cloud khớp máy thu từng dòng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ gỡ tin đã nghỉ khỏi cloud cùng các dòng phụ của nó (ghép căn, xếp hạng giá) theo đúng thứ tự, không làm gãy liên kết nào."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ che tên, số người bán mang tên nguồn bằng cách mới nhanh hơn, kết quả trùng đúng cách che cũ trên cả 168.590 tin."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chỉ ghi nhớ «cloud đã có gì» khi lượt đẩy chắc chắn thành công; lượt hỏng hay không rõ kết quả thì lượt sau chép trọn lại."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chép trọn một lần mỗi ngày lúc 3 giờ sáng để kéo cloud về đúng máy thu nếu có chỗ lệch."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có trần thời gian cho mỗi lượt: quá trần thì dừng, cloud giữ nguyên bản trước, và trang Ops thấy lượt quá trần."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ mọi lớp chặn rò rỉ hiện có (tên nguồn thật, mã S16, cột cấm, quyền đọc công khai, chặn bảng tụt) ở mọi lượt."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ dòng nhật ký mà thước đo «đăng → hiện trên Invest» đang đọc, chỉ thêm nhãn kiểu lượt ở cuối."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chạy phần đẩy dữ liệu mỗi lần được gọi, còn các bước phụ (nhịp tim Ops, bảng dòng chảy, bước đo) vẫn 15 phút một lần."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đo trước trên máy thu: phần đọc và so dòng đổi xong trong 60 giây, lượt chép trọn khô trong 120 giây (hôm nay ~820 giây)."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ có lệnh đo nhịp thật sau khi áp: báo khoảng cách giữa hai lượt và thời lượng mỗi lượt, đỏ khi quá 2 phút."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG rút các chặng trước cloud (thu tin, đọc gộp, dựng tin) — đó là TT2, TT3, TT5, TT6, nơi nằm phần lớn độ trễ."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG tự đổi nhịp chạy nền của máy; việc đó chờ lời riêng của anh (Hỏi-2), làm sau khi gộp."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG đổi đường nạp lên cloud và KHÔNG thêm bảng hay quyền nào trên cloud."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG đổi nhãn «mỗi 15 phút» trên trang Ops trong hàng này; đổi cùng lúc nạp nhịp mới."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 2,
+   "p": "Bảng lớn, vừa, nhỏ (6 · 2 · 14) đều đi qua đường mới — AC-1, AC-10."
+  },
+  {
+   "i": 3,
+   "p": "Ba nguồn là view, 19 là bảng thường — AC-1 chạy cả hai kiểu."
+  },
+  {
+   "i": 4,
+   "p": "19/22 bảng không có cột giờ đổi dòng, nên phát hiện đổi bằng dấu vân tay từng dòng thay vì «đẩy theo updated_at»."
+  },
+  {
+   "i": 5,
+   "p": "Trong 15 phút chỉ 16 trên ~1,15 triệu dòng đổi (tin 12, người bán 2, kiểm chất lượng 2) — AC-1, AC-10."
+  },
+  {
+   "i": 6,
+   "p": "Ba bảng tính lại trọn chỉ đổi cột giờ chung không làm gửi lại cả bảng — AC-1."
+  },
+  {
+   "i": 7,
+   "p": "Bốn bảng con theo tin, căn còn sống rời cloud cùng cha — AC-2."
+  },
+  {
+   "i": 8,
+   "p": "Bảng khu vực đang được danh sách lưu của người dùng tham chiếu thì cập nhật tại chỗ, không xoá — AC-2."
+  },
+  {
+   "i": 9,
+   "p": "Che người bán: hôm nay 3 tên, 0 số bị che; cách mới phải ra đúng như vậy — AC-3."
+  },
+  {
+   "i": 10,
+   "p": "Che tên nguồn trong mọi ô (3.858 ô mỗi lượt) vẫn chạy trên dòng gửi — AC-7."
+  },
+  {
+   "i": 11,
+   "p": "Sổ ghi nhớ rỗng, tốt, hỏng — ba ca, ca rỗng và hỏng thì chép trọn — AC-4, AC-5."
+  },
+  {
+   "i": 12,
+   "p": "Lượt đẩy xong, lỗi, đứt giữa chừng — AC-4."
+  },
+  {
+   "i": 13,
+   "p": "Dưới trần, quá trần trước khi đẩy, quá trần trong lúc đẩy — AC-6."
+  },
+  {
+   "i": 14,
+   "p": "Lỗi cổng quản trị cloud (3 lỗi 500, 1 lỗi 401 trong 38 lượt hôm qua) không làm sổ lệch — AC-4."
+  },
+  {
+   "i": 15,
+   "p": "Sáu lớp chặn rò rỉ giữ nguyên — AC-7."
+  },
+  {
+   "i": 16,
+   "p": "Ba kiểu dòng nhật ký (lượt tăng dần, lượt trọn, lỗi) — thước TT1 vẫn đọc được — AC-8."
+  },
+  {
+   "i": 17,
+   "p": "Bốn bước phụ và khối đo giữ nhịp 15 phút — AC-9."
+  },
+  {
+   "i": 18,
+   "p": "Đổi nhịp chạy nền từ 15 phút xuống 2 phút cần lời riêng của anh (Hỏi-2), không nằm trong mã."
+  },
+  {
+   "i": 19,
+   "p": "Chặng trước cloud vẫn chiếm phần lớn độ trễ (S06 ~490 phút, S03 ~640 phút) — ngoài hàng này."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Lựa chọn «chép trọn mỗi ngày, cloud có thể lệch tới 24 giờ» không có căn cứ đã chốt, và trang đợt lại gợi ý bảng lớn giữ nhịp cũ — đã chuyển thành câu hỏi Hỏi-4 cho anh."
+  },
+  {
+   "i": 1,
+   "p": "Trần 100 giây chưa cộng đủ các pha cố định — đã thêm bảng ngân sách (75 giây tới lúc chốt, cả lượt 105 giây), chỉ che dòng sẽ gửi, và lệnh đo trọn lượt sau khi áp."
+  },
+  {
+   "i": 2,
+   "p": "Trần theo từng câu không chặn được nhiều câu ngắn cộng lại vượt trần — đã gói cả bước đẩy thành một khối và thêm ca kiểm nhiều câu ngắn."
+  },
+  {
+   "i": 3,
+   "p": "Cập nhật cột giờ chung cần quyền mà cloud chưa cấp (sẽ thành thay đổi cấu trúc cloud) — đã bỏ cách đó; cột giờ ấy làm mới ở lượt chép trọn hằng ngày, không màn nào đọc chúng."
+  },
+  {
+   "i": 4,
+   "p": "Ngưỡng «tin mới lên trong 2 phút» chưa có phép đo — đã thêm lệnh đo nhịp (AC-11), và ghi rõ: không có lời đổi nhịp thì ngưỡng hạ thành 15 phút."
+  }
+ ],
+ "decisions_plain": []
+}
