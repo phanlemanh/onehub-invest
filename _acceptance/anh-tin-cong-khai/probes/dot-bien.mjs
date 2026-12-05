@@ -57,7 +57,7 @@ const DOT_BIEN = [
   ["T15", "AC-6", "media_anh_kiem không lên (chiều đỏ FILL)", SYNC, '  "media_public", // AC1 (157)', '  "media_public", "media_anh_kiem", // AC1 (157)', "sync", "", /(FILL chứa bảng cấm lên cloud: media_anh_kiem|ACT-AC-6: media_anh_kiem trong FILL)/],
   ["T16", "AC-6", "media_public lên cloud", SYNC, '  "media_public", // AC1 (157)', "  // AC1 (157)", "sync", "", /ACT-AC-6: FILL thiếu media_public/],
   ["T17", "AC-6", "DDL cloud đủ bảy cột + created_at, không URL", DDL, "  image_height            integer", "  media_url               text,\n  image_height            integer", "sync", "", /ACT-AC-6: (cột media_public trên cloud khác|DDL cloud nhắc URL)/],
-  ["T18", "AC-6", "catch-up chỉ tạo media_public", DDL, null, "\nCREATE INDEX IF NOT EXISTS media_public_x ON media_public (object_key);\n", "sync", "", /ACT-AC-6: tệp catch-up có hơn một câu/],
+  ["T18", "AC-6", "catch-up chỉ tạo media_public", DDL, null, "\nCREATE INDEX IF NOT EXISTS media_public_x ON media_public (object_key);\n", "sync", "", /ACT-AC-6: tệp catch-up phải có đúng hai câu/],
   ["T19", "AC-3", "tệp hỏng → loi_doc", LIB, "  } catch {\n    return { loi: KET_QUA.loi_doc };\n  }\n  const xoay", "  } catch {\n    return { loi: KET_QUA.qua_nho };\n  }\n  const xoay", "lib", "^ACT-AC-3 ", /tệp hỏng: .*cần loi_doc/],
   ["T20", "AC-4", "giay_to không công khai, thắng lo_nguon", LIB, "  if (tra.giay_to) return dong(KET_QUA.giay_to, tra);\n", "", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*cần giay_to/],
   ["T21", "AC-4", "trả sai khuôn → loi_model", LIB, "  if (!khuon) return dong(KET_QUA.loi_model, null, CAN_CU_LOI.sai_khuon);\n", "", "lib", "^ACT-AC-4 ", /ACT-AC-4: .*cần loi_model/],
