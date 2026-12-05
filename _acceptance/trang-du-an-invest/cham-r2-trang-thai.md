@@ -1,0 +1,1 @@
+- 2026-12-05T15:04:45Z WIP chấm-2 vòng 2 ＠5f49fa38a: xanh E1–E8, E10–E16 (8 lệnh, run-log r2); E17 đang chạy một mình từ 14:57:38Z; E9 đã chụp bước 1–2, bước 3–6 chụp lại sau E17 (lần đầu tab Cho thuê lỗi hạ tầng: shm 64 MB của Postgres hết khi chạy song song E17); còn E19, chuỗi suite, báo cáo. Ảnh E9-step1/2 trong commit này là của vòng 2; step3–6 vẫn là của vòng 1.
