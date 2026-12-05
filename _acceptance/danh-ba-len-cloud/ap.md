@@ -42,9 +42,27 @@ node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const fs = awai
 
 ## Số chạy thử
 
-Chờ E10 (lượt khô `kho-dn4` trên bản chép DB máy thu, chỉ đọc) — bảng số payload · đếm độc lập · lệch từng bảng, số L4 bỏ ra cạnh đếm
-04/12 (25 toà, 15.187 căn, 15.237 bí danh), soát tên nguồn, lượt tăng dần gửi 0 điền vào đây sau lượt chạy. Số lượt áp sẽ khác vì dữ liệu
-trôi theo ngày; so với `kho-dn4` chạy cùng giờ, không so với bảng này.
+E10 (`dn4_kho`) chạy 05/12 14:57:22Z–14:58:00Z trên Mac mini, dưới khoá s4 slug `danh-ba-len-cloud` (giữ 14:57:13Z, nhả 14:58:08Z), trên DB
+lượt `oneinvest_suite_dn4k_73345` (`db/db-thu.sh --chay`, chép từ DB máy thu, đã xoá sau lượt). 167 áp trên DB lượt trước lượt khô; lượt
+khô nối chỉ đọc, không đường nào tới cloud. Mã ở sha `4d2d28999cc77c04e9392dba8b65ed26addf6d0e`. Nhật ký:
+`.acceptance-runs/danh-ba-len-cloud/e10-20261205T145722Z.log`.
+
+| Bảng cloud | Payload | Đếm độc lập | Lệch |
+|---|---:|---:|---:|
+| buildings | 912 | 912 | 0 |
+| stacks | 3.471 | 3.471 | 0 |
+| units | 96.510 | 96.510 | 0 |
+| registry_object_aliases | 104.213 | 104.213 | 0 |
+| project_link_rules | 6 | 6 | 0 |
+| project_links | 747 | 747 | 0 |
+| s08_project_links | 150 | 150 | 0 |
+| s10_project_links | 0 | 0 | 0 |
+| toa_nut_vung | 912 | 912 | 0 |
+| registry_catalog_counts | 346 dòng | tổng n theo nguồn khớp cả năm nguồn (S08 190 · S09 344 · quỹ dự án 40 · quỹ căn 1.294 · căn có giá 1.268) | 0 |
+
+L4 bỏ ra: 25 toà · 15.187 căn · 15.237 bí danh — bằng đúng đếm 04/12. Bí danh người không lên: 98.030. Soát tên nguồn (đếm thô độc lập
+trên payload đã che): 0. Lượt trọn 12,6 s; lượt tăng dần 9,7 s, gửi 0 dòng, xoá 0 khoá ở cả mười bảng. Tổng dòng lượt đầu trên cloud
+khoảng 207.000 (mười bảng). Số lượt áp sẽ khác vì dữ liệu trôi theo ngày; so với `kho-dn4` chạy cùng giờ, không so với bảng này.
 
 ## Sao lưu trước
 
