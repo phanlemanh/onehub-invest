@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS; E3 chạy trên Mac mini bởi LL)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: bdcba51a643dd5ca647f96d9cbab06e43e379556
+verified_commit: 3d8c3ea637a000e725b4c70199457f86a728a352
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -98,3 +98,7 @@ Một tác tử soát chỉ đọc, ngữ cảnh mới: không lỗi hành vi �
 
 - r1 (2026-12-05, M5, làn tay theo phán của GS): E1 · E2 · E4 PASS trên M5; E3 PASS trên Mac mini (LL); suite scripts đỏ sẵn
   trên nền (đối chứng ở 73d009f85); verdict PASS.
+
+### Re-pin lần 1 — 2026-12-05, do test e2e thu đuôi dùng transform giả sau CI đỏ #696
+run_id: repin-20261205T120101Z-59016
+sha: 3d8c3ea637a000e725b4c70199457f86a728a352 · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
