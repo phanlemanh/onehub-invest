@@ -4,7 +4,7 @@ feature: "Một lớp lần đăng S03 duy nhất (pipeline/lib/lan-dang.mjs) qu
 slug: lop-bai-dang-chung
 owner: phanlemanh@gmail.com
 risk_tier: T3
-surfaces: [cli, data, ui]
+surfaces: [cli, ui]
 status: draft
 approved_by:
 approved_at:
@@ -75,11 +75,9 @@ Trục và ô từ số đếm DB máy thu ngày 05/12 (bảng ở design doc m�
 
 ## Đường đo
 
-| Thước | Số từ đâu | AC bảo đảm |
-|---|---|---|
-| Ba nơi đọc ra cùng một kết quả ghép | `do-lan-dang.mjs`, số lệch từng nơi trên cùng dữ liệu | AC-8 |
-| Tỉ lệ nhãn «Ghép sai» trước và sau | `do-lan-dang.mjs`, nhãn người trên thẻ có ảnh ghép, cận Wilson | AC-9 |
-| Số bài ảnh không có lần đăng trước và sau | `do-lan-dang.mjs`, 35.049 ngày 05/12 | AC-9 |
+- Ba nơi đọc ra cùng một kết quả ghép: `do-lan-dang.mjs`, số lệch từng nơi trên đầu ra đã ghi · AC-8.
+- Tỉ lệ nhãn «Ghép sai» trước và sau: `do-lan-dang.mjs`, hai nhóm thẻ (lát không `luat` / lát `lan-dang@1`), n, cận Wilson · AC-9 (Hỏi-2).
+- Số bài ảnh không có lần đăng trước và sau: `do-lan-dang.mjs`, nền 35.049 ngày 05/12 · AC-9.
 
 ## Out of scope
 
