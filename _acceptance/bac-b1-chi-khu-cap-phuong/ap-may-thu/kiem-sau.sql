@@ -1,4 +1,5 @@
--- kiem-sau.sql — DA14b bước 5/5 sau khi áp 146 và chạy bac-du-lieu --write trên DB máy thu. Chỉ đọc.
+-- kiem-sau.sql — DA14b bước 5/5 sau khi áp 146, chạy bac-du-lieu --write rồi do-hang-ngay --write trên DB máy thu
+-- (truy vấn 5 cần lượt do-hang-ngay). Chỉ đọc.
 -- 1. độ biến động: cả hai hàm 's' (chưa áp hay đã lùi: 'i')
 SELECT proname, provolatile FROM pg_proc WHERE proname IN ('offer_core_complete', 'offer_data_level') ORDER BY 1;
 -- 2. vế phường của luật mới: mã thị trường không đủ lõi (kỳ vọng f), mã phường đủ lõi (kỳ vọng t)
