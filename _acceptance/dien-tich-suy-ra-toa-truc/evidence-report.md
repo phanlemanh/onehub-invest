@@ -1,13 +1,13 @@
 ---
 schema_version: 2
 feature_slug: dien-tich-suy-ra-toa-truc
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay theo phán của GS; soát bằng tác tử context sạch)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7a5cb6e964b87eff964ddea0c3f81f0623aedd91
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence — dien-tich-suy-ra-toa-truc (GC2), vòng 5 (S4-r5)

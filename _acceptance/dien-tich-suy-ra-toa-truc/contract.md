@@ -5,7 +5,7 @@ slug: dien-tich-suy-ra-toa-truc
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T03:48:39Z
 design_doc: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-toa-truc-design.md
@@ -102,6 +102,8 @@ Một lượt `--write` trên DB máy thu: đọc hai view gắn + một câu ph
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: danh sách tệp mỗi phép kiểm khai theo dõi còn thiếu tệp lõi, nên sửa các tệp ấy sau gộp thì máy không tự biết phải đo lại.
 - Migration 154 do GS cấp (02/12) — số duy nhất của hàng.
 - RESO: `LivingAreaSource` + lookup `AreaSource` (`Estimated`) là field DD 2.0 — không extension; `AssertedValueLow` của resource
   `FieldAssertion` đã khai ADR-0013 §6.
