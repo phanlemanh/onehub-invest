@@ -9444,6 +9444,94 @@
         "app/src/lib/data-flow-queries.ts"
       ],
       "ghi_chu": "Không gắn mốc: hôm nay không mốc nào đo thấp tầng; ô thấp tầng có lên thước mốc hay không là câu của Mạnh khi lập mốc kế (khuyến nghị: chưa). Không đổi số MS3. Ô «Tới phân khu» trùng ô 1 của MS3 (toà hoặc phân khu)."
+    },
+    {
+      "ma": "HT58",
+      "slug": "chep-db-m5-nap-khong-can-passwd",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT58"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Nạp scripts/chep-db-sang-m5.mjs không ném khi uid không có dòng passwd; nhà theo passwd chỉ tính lúc chạy thật",
+      "bat_khi": "Job scripts của CI chạy trong container uid không có dòng passwd: scripts/chep-db-sang-m5.test.mjs qua, 0 ca đỏ; main trước hàng đỏ đúng tệp ấy vì uv_os_get_passwd ENOENT",
+      "vi_sao": "Lượt soát M5 đỏ ô scripts vì os.userInfo() gọi lúc nạp mô-đun ném ENOENT trong container của ci-test-local.",
+      "vung": [
+        "scripts/chep-db-sang-m5.mjs",
+        "scripts/chep-db-sang-m5-kiem.mjs",
+        "scripts/chep-db-sang-m5-nap.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Làm và ký trước khi có hàng (Mạnh ký Cổng Bằng chứng 05/12), gộp #684 lúc 2026-12-05T06:32:39Z; lượt cắt hang-nen-0512 chỉ ghi lên lộ trình."
+    },
+    {
+      "ma": "HT59",
+      "slug": "noi-gan-doc-theo-mot-tin",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT59"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 12,
+      "dung_tren": [],
+      "cau_giao": "Trên máy thu, nơi gắn (toà, phân khu) của một tin đọc từ bảng offer_registry_link tính sẵn cùng tên, cùng cột, thay view tính trọn ba view gắn",
+      "bat_khi": "Probe quét cả tập theo kiểu E8 của HG1 xong trong 45′, p95 mỗi lời gọi getPublicOffer ≤ 300 ms (trước hàng: 14,9 s một lời gọi, đo 04/12); bảng trùng view từng dòng sau làm tươi",
+      "vi_sao": "offer_registry_link trên máy thu là VIEW (migration 148) tính trọn ba view gắn trước khi lọc theo tin; probe của HG1 không chạy nổi trong trần và trang tin máy thu chậm. Trên cloud cùng tên là bảng.",
+      "vung": [
+        "db/migrations/166_*",
+        "pipeline/lam-tuoi-gan-tin.mjs",
+        "pipeline/lib/gan-tin-tinh-san.mjs",
+        "pipeline/scripts/gan-tin-db.sh",
+        "db/db-thu.sh"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Hợp đồng T3 Mạnh duyệt 05/12, đang chấm (nhánh fix/noi-gan-doc-theo-mot-tin, migration 166); lượt cắt hang-nen-0512 chỉ ghi lên lộ trình. tieu_chi = 12 tiêu chí của hợp đồng đã duyệt."
+    },
+    {
+      "ma": "HT60",
+      "slug": "tep-sinh-khong-xung-dot-pr",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT60"
+      ],
+      "hang": "T1",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [],
+      "cau_giao": "Lượt gộp main vào nhánh PR chỉ vì xung đột ở PRODUCT-MAP.md, LO-TRINH.html có khối lệnh ba dòng trong tài liệu, và bước gộp của kit có đề nghị tự gộp, vẽ lại khi xung đột chỉ ở tệp sinh",
+      "bat_khi": "docs/ops/gop-main-tep-sinh.md có khối lệnh ba dòng; tệp đề nghị kit de-nghi-kit-gop-tep-sinh-khong-trung.md gửi kit kèm số đo 198/250 lượt (64 PR), 190/250 nếu phép so bỏ ba tệp, 36/72 lượt ghim lại do lấy main (1.803′ máy)",
+      "vi_sao": "Đo 28/11–05/12 (100 PR gộp): 71 PR phải gộp main, 250 lượt; 198 lượt xung đột chỉ ở hai tệp sinh vì driver merge=tep-sinh chỉ có ở máy, GitHub báo CONFLICTING. Mỗi lượt kéo một CI (ci-test p50 9,3′).",
+      "vung": [
+        "docs/ops/gop-main-tep-sinh.md"
+      ],
+      "ghi_chu": "Giám sát phán 05/12: lối B (bước gộp của kit bỏ tệp sinh và tệp nối đuôi khỏi phép so trùng; tự gộp main và vẽ lại khi xung đột chỉ ở tệp sinh) là đích nhưng nằm ở kit — kho KHÔNG mở vòng tính năng. Phần kho (T1): khối lệnh ba dòng, giao trong chính PR cắt lượt này. Phần kit: tệp đề nghị ở thư mục bàn giao của đợt, giám sát gom gửi kit. Bỏ chạy lại ci-test sau gộp là tuỳ chọn chủ kho (gop_khong_chay_lai_ci) — cần lời riêng của Mạnh. Lối «script lay-main-ve-lai» và lối «PR không mang tệp sinh» đã bỏ."
+    },
+    {
+      "ma": "HT61",
+      "slug": "ci-chay-test-data-api",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT61"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "CI chạy trọn bộ test data-api trên mỗi PR thành job riêng song song, có DB dựng từ migration, không lọc theo đường dẫn",
+      "bat_khi": "Mỗi PR: 0 → 49 ca data-api chạy trong CI (11 tệp), job đỏ khi một ca đỏ; thời gian tường của ci-test trên runner không dài hơn job dài nhất trước hàng",
+      "vi_sao": "Job data-api của ci-test hiện chỉ typecheck; bộ test (6,1–9,5′ trên DB thử, đo 29/11–01/12) chỉ chạy ở lượt chấm, nên lỗi lọt tới đó (ví dụ ca đỏ theo giờ chạy nằm trên main tới lượt chấm PB4).",
+      "vung": [
+        ".github/workflows/ci-test.yml",
+        "data-api/package.json",
+        "scripts/ci-test-local.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Giám sát phán 05/12: lối A thành job riêng (service PostGIS, scripts/ci-db-init.mjs, DB tên oneinvest_suite_*, timeout 25′), không lọc paths (migration, sql dùng chung làm lọc dễ sót). Đo thời gian tường trước/sau trên runner ở PR đầu; job riêng vượt job dài nhất hiện nay thì báo giám sát."
     }
   ],
   "chan_troi": [
