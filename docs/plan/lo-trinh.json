@@ -8730,6 +8730,27 @@
       ]
     },
     {
+      "ma": "ZC29",
+      "slug": "job-step-gio-dong-ho",
+      "dot": "tin-tuc-thoi-2411",
+      "nhom": "tin-tuc-thoi",
+      "phu": [
+        "ZC29"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [],
+      "cau_giao": "Dòng JOB STEP của lượt nạp ghi thêm giờ đồng hồ (trường luc ISO cuối dòng) để đo được khúc «tệp snapshot → bảng nạp» của S03",
+      "bat_khi": "Log lượt nạp nhanh S03 có giờ bắt đầu, kết thúc của từng bước; bộ đọc thời lượng cũ vẫn chạy",
+      "vi_sao": "HỎI claudedp-0512-12 (ZV 05/12): log không có giờ đồng hồ nên khúc giữa không tách được; ZV ước rẻ — một dòng ở scripts/lib/job-step.sh + nới regex test; không plist, không restart. GS cắt 05/12.",
+      "vung": [
+        "scripts/lib/job-step.sh",
+        "scripts/job-step-thoi-luong.test.mjs",
+        "scripts/job-exit.test.mjs"
+      ]
+    },
+    {
       "ma": "GCH1",
       "slug": "gan-tin-grand-park-toi-truc",
       "dot": "gan-can-s03-0411",
