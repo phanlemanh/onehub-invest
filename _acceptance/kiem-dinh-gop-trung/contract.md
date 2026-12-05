@@ -98,7 +98,7 @@ duyệt; tối đa tám tuần, mới nhất trên đầu; không dòng nào →
 Given một thẻ `gom:` chờ duyệt,
 When người vận hành mở `/ops/review`,
 Then thẻ hiện hai cột «Bản A», «Bản B» (chữ đã che SĐT, số lần đăng, ngày đầu–cuối, tin luật), dòng phía lệch bằng chữ thường
-(«Luật gộp, model tách» hay «Model gộp, luật tách»), ba nút «Cùng căn», «Khác căn», «Không biết»; thẻ thiếu chữ hiện cảnh
+(«Luật gộp, máy tách» hay «Máy gộp, luật tách»), ba nút «Cùng căn», «Khác căn», «Không biết»; thẻ thiếu chữ hiện cảnh
 báo và không có nút; không chữ nào trong thẻ chứa dãy số dạng SĐT.
 
 ## Coverage

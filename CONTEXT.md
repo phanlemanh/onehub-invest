@@ -720,7 +720,7 @@ thước tuần» của «Chất lượng dữ liệu».
 _Avoid_: audit gom (khi nói thước chạy lại mỗi tuần), độ chính xác của luật
 
 **Thẻ Gom tin**: thẻ duyệt hai cột «Bản A», «Bản B» cho một cặp bản chữ cùng người mà luật và Haiku gom khác nhau («Luật gộp,
-model tách» hay «Model gộp, luật tách»); người duyệt chọn «Cùng căn», «Khác căn» hay «Không biết». Quyết chỉ ghi vào thẻ.
+máy tách» hay «Máy gộp, luật tách»); người duyệt chọn «Cùng căn», «Khác căn» hay «Không biết». Quyết chỉ ghi vào thẻ.
 - Code: `review_queue` loại `data_quality` mã `gom:<tuần>:<bài A>|<bài B>`, `GomCard` (`app/src/components/ops/review-card-gom.tsx`) · RESO: —
 _Avoid_: thẻ gộp (dễ lẫn với Gộp Người)
 

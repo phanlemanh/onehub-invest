@@ -17,8 +17,8 @@ export type BanTheEv = { chu: string; so_lan: number; dau: string; cuoi: string;
 export type GomEvidence = { tuan?: string; phia?: "luat-gop-model-tach" | "model-gop-luat-tach"; a?: BanTheEv; b?: BanTheEv };
 
 const PHIA: Record<string, string> = {
-  "luat-gop-model-tach": "Luật gộp, model tách",
-  "model-gop-luat-tach": "Model gộp, luật tách",
+  "luat-gop-model-tach": "Luật gộp, máy tách",
+  "model-gop-luat-tach": "Máy gộp, luật tách",
 };
 
 function BanChu({ nhan, b }: { nhan: string; b: BanTheEv }) {

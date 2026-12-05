@@ -42,7 +42,7 @@ export async function ghiTuan(q: Q, o: {
   for (const c of o.the) {
     if (the >= con) break;
     const ev: GomEvidence = { tuan: o.tuan, phia: c.phia, a: evBan(c.a), b: evBan(c.b) };
-    const tieuDe = c.phia === "luat-gop-model-tach" ? "Gom tin S03: luật gộp, model tách" : "Gom tin S03: model gộp, luật tách";
+    const tieuDe = c.phia === "luat-gop-model-tach" ? "Gom tin S03: luật gộp, máy tách" : "Gom tin S03: máy gộp, luật tách";
     const { rowCount } = await q.query(
       `INSERT INTO review_queue (item_type, item_id, title, evidence)
        SELECT 'data_quality', $1, $2, $3::jsonb

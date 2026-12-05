@@ -46,7 +46,7 @@ async function render(item: Record<string, unknown>) {
 
 const ban = (chu: string) => ({ chu, so_lan: 4, dau: "2026-11-30T03:00:00.000Z", cuoi: "2026-12-01T03:00:00.000Z", offer_id: "offer_gt4_o1" })
 const gomItem = (ev: Record<string, unknown>, status = "pending", extra: Record<string, unknown> = {}) => ({
-  id: 71, item_type: "data_quality", item_id: "gom:2026-W49:zalo-1|zalo-2", title: "Gom tin S03: luật gộp, model tách",
+  id: 71, item_type: "data_quality", item_id: "gom:2026-W49:zalo-1|zalo-2", title: "Gom tin S03: luật gộp, máy tách",
   evidence: ev, ai_suggestion: null, ai_reasoning: null, status, created_at: null, ...extra,
 })
 const EV = { tuan: "2026-W49", phia: "luat-gop-model-tach", a: ban("căn A1 s1.03 2pn 10tr [SĐT]"), b: ban("căn A2 s1.03 2pn 9tr5") }
@@ -57,7 +57,7 @@ test("E12 thẻ gom: hai cột, phía lệch, ba nút gửi đúng trạng thái
   for (const [label, status] of NUT) {
     const r = await render(gomItem(EV))
     const t = r.text()
-    for (const s of ["Cùng căn?", "Bản A", "Bản B", "Luật gộp, model tách", "căn A1 s1.03", "căn A2 s1.03", "offer_gt4_o1", "Tuần 2026-W49"]) {
+    for (const s of ["Cùng căn?", "Bản A", "Bản B", "Luật gộp, máy tách", "căn A1 s1.03", "căn A2 s1.03", "offer_gt4_o1", "Tuần 2026-W49"]) {
       assert.ok(t.includes(s), `thiếu «${s}»`)
     }
     assert.ok(!SDT.test(t), "thẻ còn dãy số dạng SĐT")
@@ -68,7 +68,7 @@ test("E12 thẻ gom: hai cột, phía lệch, ba nút gửi đúng trạng thái
     await r.unmount()
   }
   const m = await render(gomItem({ ...EV, phia: "model-gop-luat-tach" }))
-  assert.ok(m.text().includes("Model gộp, luật tách"))
+  assert.ok(m.text().includes("Máy gộp, luật tách"))
   await m.unmount()
 })
 

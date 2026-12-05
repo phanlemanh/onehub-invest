@@ -30,7 +30,7 @@ try {
     const ev = { tuan: "2026-W49", phia, a: ban(a, "offer_gt4_ui_a"), b: ban(b, "offer_gt4_ui_b") };
     await c.query(`INSERT INTO review_queue (item_type, item_id, title, evidence, status, decided_at, decision_note)
                    VALUES ('data_quality', $1, $2, $3, $4, CASE WHEN $4 = 'pending' THEN NULL ELSE now() END, CASE WHEN $4 = 'pending' THEN NULL ELSE 'seed gt4' END)`,
-      [id, phia === "luat-gop-model-tach" ? "Gom tin S03: luật gộp, model tách" : "Gom tin S03: model gộp, luật tách", JSON.stringify(ev), st]);
+      [id, phia === "luat-gop-model-tach" ? "Gom tin S03: luật gộp, máy tách" : "Gom tin S03: máy gộp, luật tách", JSON.stringify(ev), st]);
   }
   await c.query("COMMIT");
   console.log("gt4-ui-seed: 3 tuần gt4-gom-mu, 5 thẻ gom: (2 đã quyết)");
