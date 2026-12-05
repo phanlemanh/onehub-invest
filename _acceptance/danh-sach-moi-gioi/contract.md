@@ -28,7 +28,8 @@ Given bảng NG1 có người đủ bốn mức (môi giới số xác minh, mô
 When vai Vận hành mở danh sách, có và không có lọc khu,
 Then hàng số có năm ô, cả năm đếm trên môi giới (từ 5 tin sống, gồm tin trạng thái chưa rõ) của tập đang lọc (trừ lọc liên
 hệ): môi giới, môi giới đang hoạt động, «Sẵn sàng gọi · số xác minh», «Sẵn sàng gọi · số suy ra», môi giới chưa có số; mỗi ô
-bằng phép đếm độc lập trên NG1; người dưới 5 tin sống và người chưa có dòng NG1 không vào ô nào.
+bằng phép đếm độc lập trên NG1; người dưới 5 tin sống và người chưa có dòng NG1 không vào ô nào; năm ô đếm bằng SQL chạy ở máy
+chủ (`people-loc.ts`), component hiện đúng số nhận được, không cộng hay chia lại.
 
 ### AC-2 — Lọc liên hệ, chỉ môi giới, ẩn người 0 tin
 Given người cấy ở cả ba mức liên hệ, người 0 tin và người dưới 5 tin sống,
@@ -54,7 +55,9 @@ Given người có điểm tiềm năng khác nhau và tỉ lệ tin sống tron
 When mở danh sách không lọc khu, rồi lọc phường ấy,
 Then không lọc khu: xếp theo điểm giảm dần; lọc phường, thị trường, dự án hay khu cùng dự án: xếp theo điểm × tỉ lệ tin sống
 nằm trong phạm vi đã lọc, một tỉ lệ cho tổ hợp (theo lời Mạnh chốt ở Hỏi-6); «chưa biết khu»: theo điểm; điểm hiện kèm lời giải
-thích dựng từ `potential_evidence`; thứ tự ổn định khi điểm bằng nhau; người chưa có dòng NG1 đứng cuối.
+thích dựng từ `potential_evidence`; thứ tự ổn định khi điểm bằng nhau; người chưa có dòng NG1 đứng cuối; khi lọc khu hay dự án,
+cạnh tiêu đề bảng hiện nhãn «Xếp theo điểm theo khu» (thuật ngữ «Điểm theo khu» định nghĩa trong `CONTEXT.md`); công thức điểm ×
+tỉ lệ viết đúng một chỗ trong SQL của `people-loc.ts`, chạy ở máy chủ; component giữ nguyên thứ tự nhận được, không xếp lại.
 
 ### AC-6 — Bảng người và sheet xem nhanh
 Given người có tên, số xác minh, khu chính, dự án chính và dòng NG1,
@@ -79,8 +82,10 @@ bộ lọc» kèm «Xoá lọc»; danh bạ rỗng thấy lệnh dựng.
 ### AC-9 — Danh sách thật trên DB máy thu (cross-layer)
 Given bản chép DB máy thu sau NG0 và NG1, lượt tổng hợp NG1 chạy sau lượt nạp cuối,
 When mở danh sách không lọc, lọc phường nhiều môi giới nhất, và lọc «Sẵn sàng gọi · số xác minh»,
-Then ô «Sẵn sàng gọi · số xác minh» và «· số suy ra» bằng phép đếm độc lập viết tay trên bảng gốc (không qua NG1, không dùng lại
-mã phân mức của NG1 hay của trang), lệch 0, in cạnh mốc gốc ghi ở Coverage; mặc định không người 0 tin nào trên trang 1; mọi người
+Then cả năm ô của hàng số, không lọc và lọc phường ấy, bằng phép đếm độc lập viết tay trên bảng gốc (không qua NG1, không dùng
+lại mã phân mức của NG1 hay của trang), lệch 0; ô «Sẵn sàng gọi · số xác minh» in cạnh mốc gốc ghi ở Coverage; thứ tự 100 người
+đầu của lọc phường ấy bằng thứ tự tính độc lập (điểm NG1 đọc từ `potential_score` × tỉ lệ tin sống đếm độc lập trên tin), lệch 0
+vị trí; mặc định không người 0 tin nào trên trang 1; mọi người
 trong toàn tập lọc phường có tin sống ở phường ấy; sheet mở được cho người đầu danh sách mức xác minh; số trên màn bằng số đếm
 độc lập trên cùng DB lúc chụp; giao diện đọc được ở sáng, tối và 390 px không cuộn ngang.
 
@@ -132,4 +137,10 @@ trên đúng danh sách lọc này; NG6 trao danh sách tiềm năng qua API the
   hợp đồng không tự đổi lời trước cổng.
 - Không đổi nghĩa ca cũ: đường «chưa có số tổng hợp» giữ hành vi trước vòng; bộ `danh_ba_ops` chạy nguyên văn (E13).
 - Sheet cần `PersonBody` của NG2 trong main trước S3 của vòng này.
+- Tính lúc mở trang (GS phán 05/12, lối a): lọc khu, dự án, năm ô theo tập lọc và thứ tự điểm × tỉ lệ tính bằng SQL ở máy chủ
+  trong `app/src/lib/ops/people-loc.ts`; số gốc đọc từ bảng NG1 tính sẵn ở pipeline, nên giữ luật 10 (React chỉ đọc). Ba điều
+  kiện: mọi phép tính trong SQL ở máy chủ (AC-1, AC-5; E1, E5); công thức xếp một chỗ, nhãn «Điểm theo khu» trong `CONTEXT.md`,
+  đối chiếu độc lập trên DB máy thu thật (AC-9; E9); E14 giữ trần 1.000 ms trên bản chép trọn DB máy thu.
+- Known limits — GS phán 05/12: khi đo thật một câu của `people-loc.ts` vượt 500 ms trung vị (E14 in cờ), mở hàng tính sẵn bảng
+  người × khu ở pipeline; không nâng trần 1.000 ms.
 - Bảng NG1 chưa có trên máy thu lúc soạn; AC-9 chỉ đo được sau khi NG0, NG1 vào main và lượt tổng hợp chạy.

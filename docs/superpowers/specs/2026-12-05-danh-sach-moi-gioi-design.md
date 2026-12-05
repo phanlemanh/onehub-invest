@@ -87,12 +87,18 @@ Khách và user không thấy trang.
 - Cloud (`VERCEL=1`) hay DB thiếu `parties`: giữ `LocalOnlyAlert`, 0 truy vấn (như nay).
 - Hàng số, bảng, sheet bọc `RegionError` riêng, `Skeleton` đúng lưới; `PersonBody` ném lỗi thì sheet hiện «Thử lại», bảng giữ.
 
-### Tính lúc mở trang (chờ GS phán)
+### Tính lúc mở trang (GS phán 05/12: lối a)
 
 Lọc khu, dự án, tỉ lệ tin trong khu để xếp, và năm ô đếm theo tập lọc tính bằng câu SQL phía máy chủ trong
-`app/src/lib/ops/people-loc.ts` lúc mở trang, không tính sẵn ở pipeline. Lẽ: tập lọc do người chọn lúc dùng, không có tập cố định
-để tính sẵn (mục 66 câu 2), giống phân rã một người của NG2 (GS phán Hỏi-4 05/12). Lối khác: bảng (người × phường, người × dự án)
-tính sẵn ở NG1. E14 giữ trần 1.000 ms cho từng câu; vượt thì dừng, báo GS xét bảng ở NG1.
+`app/src/lib/ops/people-loc.ts` lúc mở trang, không tính sẵn ở pipeline. Lẽ (GS phán 05/12): tập lọc khu × dự án là tổ hợp tuỳ
+ý, không tính sẵn hết được; số gốc đọc từ bảng NG1 tính sẵn ở pipeline nên giữ luật 10; cùng kiểu Hỏi-4 của NG2. Ba điều kiện:
+
+1. Mọi phép tính nằm trong SQL ở máy chủ; component không cộng, chia hay xếp lại (E1, E5 có chiều đỏ cho component tự tính).
+2. Công thức «Điểm theo khu» (điểm tiềm năng × tỉ lệ tin sống trong phạm vi đã lọc) viết đúng một chỗ, hằng SQL
+   `XEP_DIEM_THEO_KHU` trong `people-loc.ts`; nhãn «Xếp theo điểm theo khu» cạnh tiêu đề bảng khi lọc khu hay dự án, thuật ngữ
+   «Điểm theo khu» thêm vào `CONTEXT.md`; E9 đối chiếu năm ô và thứ tự bằng câu đếm độc lập trên bản chép trọn DB máy thu.
+3. E14 giữ trần 1.000 ms trên bản chép trọn DB máy thu. Known limits: câu nào đo thật vượt 500 ms thì mở hàng tính sẵn bảng người
+   × khu ở pipeline, không nâng trần.
 
 ### Phụ thuộc
 
@@ -108,7 +114,7 @@ tính sẵn ở NG1. E14 giữ trần 1.000 ms cho từng câu; vượt thì d�
 - `app/src/lib/ops/people-loc.ts` — câu đọc NG1, lọc, xếp; `people.ts` giữ `danhSachNguoi` cho đường «chưa có số tổng hợp».
 - `app/tests/danh-sach-moi-gioi.test.tsx` — ca DSM-AC-n.
 - `_acceptance/config.yaml` — khoá `executors.test.ds_moi_gioi`, `executors.script.dsm_that`, `executors.design.dsm_gate`.
-- `CONTEXT.md` — nhãn mới «Sẵn sàng gọi», «Số xác minh», «Số suy ra», «Chưa có số», «Đang hoạt động». NG2 thêm «Điểm tiềm năng»;
+- `CONTEXT.md` — nhãn mới «Sẵn sàng gọi», «Số xác minh», «Số suy ra», «Chưa có số», «Đang hoạt động», «Điểm theo khu». NG2 thêm «Điểm tiềm năng»;
   nhánh gộp sau lấy dòng của nhánh trước.
 
 ### Ca test cũ
