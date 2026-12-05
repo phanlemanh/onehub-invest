@@ -8,7 +8,7 @@
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>chưa có"] --> GD{"Cổng Đáng"}
   GD --> B["Sắp mở vòng<br/>20 việc"]
-  GD --> XL["Xếp lại sau<br/>chưa có"]
+  GD --> XL["Xếp lại sau<br/>1 việc"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
@@ -530,3 +530,7 @@ flowchart TD
 ## Đã nghiệm thu giá trị
 
 - Người vận hành mở danh bạ người trên Ops ở máy thu, thấy số gốc của từng người, gọi được bằng một chạm và tìm được người theo SĐT; vai Người xem không thấy số (`people-hien-so-goc`) — lặp thêm (iterate)
+
+## Xếp lại sau
+
+- Bộ đọc S03 nhận giá che dạng thập phân («3.5xx», «9.xx tỷ») thành số sàn và nhận giá sau nhãn thanh toán «TTS:» là giá chào (`doc-gia-che-va-tts`)
