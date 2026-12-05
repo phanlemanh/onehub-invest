@@ -7,9 +7,11 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtInt } from "@/lib/format"
 import type { PublicOffer } from "@/lib/offers-public"
+import { getProjectOffers, PROJECT_OFFERS_PAGE } from "@/lib/projects-public"
+import { slugifyName } from "@/lib/queries"
 import { ProjectKindToggle, type ProjectOfferKind } from "./project-kind-toggle"
 
-export const PROJECT_OFFERS_PAGE = 24
+export { PROJECT_OFFERS_PAGE }
 
 const KIND_VI: Record<ProjectOfferKind, string> = { sale: "bán", rent: "cho thuê" }
 
@@ -93,6 +95,16 @@ export function ProjectOffers({
       )}
     </div>
   )
+}
+
+/** Vùng tin dựng phía máy chủ: đọc một trang tin của dự án rồi dựng lưới. Trang bọc Suspense (Skeleton) và RegionError (Thử lại). */
+export async function ProjectOffersRegion({
+  projectNodeId,
+  marketPath,
+  ...rest
+}: Omit<Parameters<typeof ProjectOffers>[0], "rows" | "wardHrefOf"> & { projectNodeId: string; marketPath: string }) {
+  const rows = rest.counts[rest.kind] > 0 ? await getProjectOffers(projectNodeId, rest.kind, rest.page) : []
+  return <ProjectOffers {...rest} rows={rows} wardHrefOf={(o) => (o.ward.name ? `${marketPath}/${slugifyName(o.ward.name)}` : null)} />
 }
 
 /** Skeleton đúng bố cục lưới tin. */
