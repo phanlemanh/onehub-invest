@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cản
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9a0fab01f7f8a27fc27810525860ec9f100c7c12
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: chm-api-sau-insights-410

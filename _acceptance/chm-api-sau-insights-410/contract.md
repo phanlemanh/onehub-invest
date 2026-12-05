@@ -5,7 +5,7 @@ slug: chm-api-sau-insights-410
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-04
 veto_state: mo
@@ -73,3 +73,6 @@ Hàng HT44 (hợp đồng mới từ Cổng Bằng chứng HT20 Ngoài-1). HT20 
   nguồn và bản gốc «trước» không còn mã dài. 32 mã ghim suy từ tên thị trường (Tỉnh → `vn-tinh-`, Thành phố → `vn-thanh-pho-`),
   khớp 6 mã thật có sẵn trong kho. Đo 04/12 trên DB máy thu: 3027 phường (`areas.parent_id`) và 9 tin (`sale_offer_records.area_id`)
   treo dưới 32 thị trường; bản gốc gỡ chúng về NULL vì lúc 064 áp thật 32 thị trường mã dài chưa có dòng con (rào 2 của 064).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Trên bản DB thử dùng một lần, ba cột ra đời sau 064 (data_level_change, data_level_unit, group_address_cards.province_area_id) vẫn mang mã ngắn; phép đo nào đọc ba cột đó trên bản thử sẽ thấy lệch.
+  - Ngoài-2: Bộ chấm dùng chung với hồ sơ đã ký chuyen-huong-ma-thi-truong nay dựng bản gốc từ 32 mã ghim, khác cách dựng ở lần chấm gốc của hồ sơ ấy.
