@@ -5,7 +5,7 @@ slug: data-api-han-muc-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02T09:52:48Z
 design_doc: docs/superpowers/specs/2026-12-02-data-api-han-muc-ngay-design.md
@@ -79,3 +79,8 @@ của thoả thuận đang hiệu lực. Nhánh đứng trên PB14 (chưa gộp)
 ## Notes
 
 - Nhánh `feat/data-api-han-muc-ngay` cắt từ `feat/data-api-kiem-khoa-khach-tu-db` (PB14, chưa gộp).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Một khách gọi dồn có thể giữ hết kết nối của bản chạy tới 2 giây, khách khác trên cùng bản chạy phải chờ hoặc nhận 503.
+  - Ngoài-2: Lời gọi của cùng một khách xếp hàng tuần tự; bắn nhiều lời gọi song song thì một phần nhận 503 dù còn hạn mức.
+  - Ngoài-5: Khi mạng tới DB treo (không từ chối), lời gọi có khoá treo tới hạn của hàm thay vì nhận 503 ngay.
+  - Ngoài-6: Test hạn mức chạy bằng chủ bảng, chưa đo bằng role đăng nhập riêng của data-api; đổi role (hàng AH2) phải đo lại.

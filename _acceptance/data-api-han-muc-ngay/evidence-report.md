@@ -8,7 +8,7 @@ verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cản
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d998784e86a5648aab597e870897d5550132506c
-human_signoff:
+human_signoff: Mạnh 2026-12-05
 ---
 
 # Evidence Report: data-api-han-muc-ngay
