@@ -131,7 +131,8 @@ export const ORDER: Record<OfferSort, string> = {
   newest: "o.last_seen DESC, o.offer_id",
   "price-asc": "o.price_vnd ASC, o.offer_id",
   "price-desc": "o.price_vnd DESC, o.offer_id",
-  "perm2-asc": "o.price_perm2 ASC NULLS LAST, o.offer_id",
+  // GC3-AC-5: tin không m² (tin dải) đứng sau mọi tin có m² dù còn giá/m² cũ; thứ tự giữa các tin có m² không đổi.
+  "perm2-asc": "(coalesce(o.area_m2, 0) > 0) DESC, o.price_perm2 ASC NULLS LAST, o.offer_id",
 };
 
 /**
