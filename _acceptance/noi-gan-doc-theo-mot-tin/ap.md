@@ -29,6 +29,10 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 Trên bản chép DB máy thu (E5, `probes/may-thu.sh mot-tin`): thời gian áp, thời gian lần làm tươi đầu (trần 60 s), số dòng bảng = số dòng
 view, `EXCEPT` hai chiều = 0, một lời gọi `postAndRegistryNames` < 300 ms (p50/p95/max). Số thật điền từ bản ghi chấm vòng chấm.
 
+Thời lượng một lần làm tươi trên bản chép DB máy thu (GS phán 05/12, đo trong lượt s4 của P3 cùng ca CG16-AC-1, bằng
+`probes/may-thu.sh mot-tin`): **chưa đo** — điền số giây và giờ máy khi đo. Bước này chạy mỗi lượt cloud-sync; ngưỡng 20 s ở Known limits
+của hợp đồng quyết có phải chuyển bước vào nhóm phụ khi HT10 sang nhịp 2′.
+
 ## Sao lưu trước
 
 Định nghĩa view hôm nay (bảng là dữ liệu suy ra, không sao dữ liệu):

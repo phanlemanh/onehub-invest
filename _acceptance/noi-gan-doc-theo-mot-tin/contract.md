@@ -108,3 +108,5 @@ Trục (vật «một lần đọc nơi gắn của một tin trên máy thu»):
 - DA59 (P2, 04/12) thay `v_toa_nut_vung`, giữ cột: 815 tin đổi `subzone_node_id`. Thứ tự: DA59 gộp trước, hàng này đo lại
   E5 sau đó; nếu hàng này vào main trước, áp DA59 phải gọi `lam_tuoi_offer_registry_link()` trước lệnh kiểm sau của nó.
 - VHZ4 đứng sau hàng này.
+- Known limits — GS phán 05/12 khi gộp với HT10 (bước làm tươi chạy MỖI lượt cloud-sync, ngay trước sync-cloud):
+  - Khi HT10 sang nhịp 2′, nếu một lần làm tươi dài hơn 20 s thì chuyển bước vào nhóm phụ và nới trần tuổi trước khi đổi nhịp.
