@@ -156,19 +156,25 @@ Vùng của hàng chỉ có `pipeline/sync-cloud.mjs`. Thiết kế chạm thêm
   - Căn cứ: `leakGate` giữ `registry_aliases` 0 dòng trên cloud (VT1 AC-6: «bí danh danh bạ … chỉ ở máy thu»); hàng
     `ho-nguoi-theo-nguon` giữ bảng Người ở máy thu «ở hàng này». Cả hai không tách bí danh Người khỏi bí danh dự án, nên đưa bí danh
     Người lên là đổi ranh giới đã ký, cần lời người. Bốn vế mới chỉ thêm chỗ chặn, nhưng là đổi leak gate ngoài hàng TV9/TV13.
+  - Leak gate KHÔNG nới: `registry_aliases` vẫn bị kiểm 0 dòng trên cloud. `party_aliases` là bảng riêng, chỉ gồm bí danh Người
+    (`pty_…`, ba loại), và đi cùng bộ soát của nó (mục 3: cột ngoài `CLOUD_ALLOW`, cột và khoá json theo mẫu cấm, `chat_profile`).
   - Lối khác 1: không đưa bí danh lên; hồ sơ trên cloud chỉ có mã, nguồn, số tin, không tên, SĐT, tài khoản. Mốc «mở hồ sơ, bắt đầu
     đợt mời» khó đạt.
   - Lối khác 2: đưa bí danh qua hàng TV9/TV13 thay vì NG5.
 - **Hỏi-6 (Mạnh, luật an toàn). Mã tài khoản S03 (1.119 dòng, toàn dãy số 16–19 chữ số, tức mã tài khoản Zalo) có lên cloud không.**
   **Khuyên: không, view lọc ra.**
-  - Căn cứ: lời 28/11 «Không bao giờ ra API: … mã tài khoản Zalo»; cloud là nguồn mà NG6 đọc để trao API. Lời 23/10 cho ID tài khoản
-    người bán là tầng C, nên hai lời vênh ở đúng 1.119 dòng này. Hồ sơ người S03 trên cloud vẫn có tên và SĐT.
+  - Căn cứ, theo luật 6 của `AGENTS.md`: «Định danh người bán trên tin rao (tên, SĐT, ID tài khoản) là tầng C» (lời 23/10), nhưng
+    «Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo» (lời 28/11), và ngày sinh, giới tính từ tra hồ sơ «KHÔNG lên
+    cloud — cùng chế độ đường đi với tầng A» (lời 18/11). Cloud là nguồn mà NG6 đọc để trao API, nên mã tài khoản S03, vốn là mã
+    Zalo, đứng đúng chỗ hai lời vênh nhau ở 1.119 dòng này. Không lên thì hồ sơ người S03 trên cloud vẫn có tên và SĐT.
   - Lối khác: lên như ID người bán tầng C; NG6 phải tự lọc khi trao API.
 
 ## Máy đã quyết (sổ)
 
 - Đường lượt: HT10 có sẵn (thay Hỏi-3 cũ của bảng phủ ca: «trọn mỗi đêm hay phần đổi»).
-- Thứ tự NG5 so với NG0–NG3 và mốc 15/12: chờ GS phán (việc của giám sát, không phải máy quyết).
+- Thứ tự (GS phán 05/12, lối a): S3 của NG5 sau khi NG0, NG1, NG2, NG3 đã vào main; đẩy cloud một lần, một lời DDL. Trước mốc dưới
+  đây không viết mã NG5. Hết ngày 09/12 mà NG0–NG3 chưa đủ trong main thì báo GS; GS chuyển lối b (phần pipeline trước, phần trang
+  chờ, chấp nhận hai lời DDL). Cổng Phạm vi trình sau khi NG0 vào main, cùng lượt NG2, NG3, NG7.
 - `chat_profile` ở lại máy thu.
 - Tên người bán chứa tên nguồn thật thành `NULL` (theo chữ luật 6, lời 02/11), không thành `S0x`.
 - Mẫu cột cấm theo chữ luật 6: ngày sinh, giới tính, mã tài khoản Zalo; không gồm hồ sơ Zalo.

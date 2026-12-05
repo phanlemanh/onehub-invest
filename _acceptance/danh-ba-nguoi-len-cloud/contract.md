@@ -85,7 +85,9 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
   chạy sau lời. S1 không soạn lệnh áp cloud (GS 05/12); `ap.md` viết ở S3.
 - Hỏi-5 (Mạnh, luật an toàn): bí danh Người lên dưới `party_aliases` và bộ soát siết thêm trong hàng này.
 - Hỏi-6 (Mạnh, luật an toàn): mã tài khoản S03 (mã tài khoản Zalo, 1.119 dòng) có lên cloud không.
-- Hỏi-1 … Hỏi-6: ở thiết kế, mục «Hỏi». Thứ tự so với NG0–NG3: chờ GS phán.
-- Thứ tự: S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0, NG1).
+- Hỏi-1 … Hỏi-6: ở thiết kế, mục «Hỏi».
+- Thứ tự (GS phán 05/12, lối a): S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0,
+  NG1); đẩy cloud một lần, một lời DDL. Hết ngày 09/12 mà NG0–NG3 chưa đủ trong main thì báo GS để chuyển lối b (pipeline trước,
+  trang sau, hai lời DDL). Cổng Phạm vi trình sau khi NG0 vào main, cùng lượt NG2, NG3, NG7.
 - Vùng mở thêm ở Cổng Phạm vi: `db/migrations`, `docs/ops`, `app/src/lib/ops`, `app/src/components/ops/people`.
 - Số migration: hỏi LL ở S2, đúng lúc viết tệp; trước đó `NNN`.
