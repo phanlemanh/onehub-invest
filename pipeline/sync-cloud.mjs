@@ -60,7 +60,9 @@ const LOCAL_URL =
 // không tên nguồn tầng A trong DB chia sẻ; app đọc qua rewriter db.ts)
 // DN4: bí danh vật thể lên cloud dưới tên registry_object_aliases — cloud giữ «registry_aliases» rỗng (leakGate VT1), và data-api đòi
 // đúng tên registry_aliases để mở đường danh bạ nên vẫn đóng trên cloud.
-export const RENAME = (t) => (t === "registry_aliases" ? "registry_object_aliases" : t.replace(/^airdna_/, "ref_calib_"));
+// DN4 Task 3: view vùng của toà lên cloud là bảng toa_nut_vung (cloud không có view v_* — leakGate giữ tên v_toa_nut_vung vắng).
+export const TEN_CLOUD = Object.freeze({ registry_aliases: "registry_object_aliases", v_toa_nut_vung: "toa_nut_vung" });
+export const RENAME = (t) => TEN_CLOUD[t] ?? t.replace(/^airdna_/, "ref_calib_");
 export const FILL = [
   "areas",
   "listings",
@@ -83,6 +85,10 @@ export const FILL = [
   "project_links",
   "s08_project_links",
   "s10_project_links",
+  // DN4 Task 3: hai bảng chiếu — vùng của toà (view máy thu, trừ L4) và số đếm danh mục theo nút (câu ở BANG_CHIEU, không dòng thô).
+  // project_attributes (view của DA15) vào khi DA15 gộp main.
+  "v_toa_nut_vung",
+  "registry_catalog_counts",
   "properties",
   "property_offers",
   "area_sources",
@@ -286,6 +292,44 @@ export const DANH_BA_DN4 = ["buildings", "stacks", "units", "registry_aliases", 
 export const CATCHUP_DN4 = "docs/ops/cloud-schema-catchup-2026-12-05-danh-ba.sql";
 
 /**
+ * DN4 Task 3: bảng chiếu không có quan hệ cùng tên ở máy thu — tên → câu đọc (thay `FROM <bảng>` trong localReadSql) và cột.
+ * registry_catalog_counts: số đếm danh mục dự án đã nạp theo nút (Hỏi-3, sổ d-20261204T211218Z-11), chỉ bốn cột — không cột nào của
+ * dòng thô nguồn. `node_id` > 0 = nút đã nối; 0 = có dòng nối mà chưa nối (thẻ chưa duyệt); -1 = chưa có dòng nối. `source`:
+ *   S08 — dự án S08 đã nạp (stg_s08_project), nút theo project_links S08 rồi s08_project_links (thứ tự của app doc.ts);
+ *   S09 — dự án S09 mới (v_s09_du_an_moi), nút theo project_links S09;
+ *   S09-quy-du-an · S09-quy-can · S09-quy-co-gia — dự án có quỹ, căn quỹ, căn có giá của v_s09_db_quy_can (130), nút theo project_links S09.
+ */
+const NUT_PL = (nguon, ma) => `COALESCE(
+      (SELECT pl.asset_node_id FROM project_links pl WHERE pl.source = '${nguon}' AND pl.source_project_id = ${ma} AND pl.status = 'noi'),
+      CASE WHEN EXISTS (SELECT 1 FROM project_links pl WHERE pl.source = '${nguon}' AND pl.source_project_id = ${ma}) THEN 0 ELSE -1 END)`;
+export const BANG_CHIEU = {
+  registry_catalog_counts: `
+WITH s08 AS (
+  SELECT p.project_id, COALESCE(
+      (SELECT pl.asset_node_id FROM project_links pl WHERE pl.source = 'S08' AND pl.source_project_id = p.project_id AND pl.status = 'noi'),
+      (SELECT l.asset_node_id FROM s08_project_links l WHERE l.project_id = p.project_id AND l.status = 'noi'),
+      CASE WHEN EXISTS (SELECT 1 FROM project_links pl WHERE pl.source = 'S08' AND pl.source_project_id = p.project_id)
+             OR EXISTS (SELECT 1 FROM s08_project_links l WHERE l.project_id = p.project_id) THEN 0 ELSE -1 END) AS node_id
+    FROM (SELECT DISTINCT project_id FROM stg_s08_project) p
+), s09 AS (
+  SELECT d.project_id, ${NUT_PL("S09", "d.project_id")} AS node_id FROM v_s09_du_an_moi d
+), quy AS (
+  SELECT q.du_an_id, count(*)::int AS can, (count(*) FILTER (WHERE q.gia_ban_min IS NOT NULL OR q.gia_ban_max IS NOT NULL))::int AS co_gia,
+         ${NUT_PL("S09", "q.du_an_id")} AS node_id
+    FROM v_s09_db_quy_can q GROUP BY q.du_an_id
+)
+SELECT node_id::bigint AS node_id, 'S08'::text AS source, count(*)::int AS n, current_date AS as_of FROM s08 GROUP BY node_id
+UNION ALL SELECT node_id::bigint, 'S09', count(*)::int, current_date FROM s09 GROUP BY node_id
+UNION ALL SELECT node_id::bigint, 'S09-quy-du-an', count(*)::int, current_date FROM quy GROUP BY node_id
+UNION ALL SELECT node_id::bigint, 'S09-quy-can', sum(can)::int, current_date FROM quy GROUP BY node_id
+UNION ALL SELECT node_id::bigint, 'S09-quy-co-gia', sum(co_gia)::int, current_date FROM quy GROUP BY node_id`,
+};
+// Không đóng băng (như NGUON_DOC): thước DN4-AC-4 đột biến hai bảng này cho chiều đỏ «cột lạ» rồi trả lại.
+export const CHIEU_COT = { registry_catalog_counts: ["node_id", "source", "n", "as_of"] };
+/** DN4 Task 3: bảng chiếu (tên máy thu) và tên cloud — chờ DDL cloud như tám bảng danh bạ. */
+export const BANG_CHIEU_DN4 = ["v_toa_nut_vung", "registry_catalog_counts"];
+
+/**
  * Bảng FILL được phép vắng trên cloud: cloud chưa áp DDL của nó thì lượt sync bỏ qua đúng bảng ấy với một dòng, các bảng khác
  * chép như cũ (CG9 Hỏi-5 — gộp mã không chờ lịch áp DDL cloud). Bảng ngoài tập này vắng vẫn dừng «cloud thiếu bảng».
  */
@@ -295,7 +339,7 @@ export const BANG_TUY_CHON = new Map([
   ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   // DN4: tám bảng danh bạ chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
-  ...DANH_BA_DN4.map((t) => [RENAME(t), CATCHUP_DN4]),
+  ...[...DANH_BA_DN4, ...BANG_CHIEU_DN4].map((t) => [RENAME(t), CATCHUP_DN4]),
 ]);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
@@ -310,10 +354,16 @@ export const NGUON_DOC = {
   stacks: `${q("building_key")} NOT IN (${L4_TOA})`,
   units: `${q("building_key")} NOT IN (${L4_TOA})`,
   registry_buildings: `${q("building_key")} NOT IN (${L4_TOA})`,
+  v_toa_nut_vung: `${q("building_key")} NOT IN (${L4_TOA})`,
   registry_aliases: `${q("object_key")} !~ '^pty_' AND ${q("object_key")} NOT IN (${L4_VAT})`,
 };
 /** Bảng mà câu đọc cần v_toa_l4: máy thu chưa áp 167 thì lượt bỏ qua cả nhóm với một dòng, không gửi toà L4 lên. */
 export const CAN_V_TOA_L4 = Object.keys(NGUON_DOC);
+/** Quan hệ máy thu mà câu đọc của bảng chiếu cần (ngoài v_toa_l4): thiếu thì lượt bỏ qua đúng bảng ấy với một dòng. */
+export const CAN_QUAN_HE = Object.freeze({
+  v_toa_nut_vung: ["v_toa_nut_vung"],
+  registry_catalog_counts: ["stg_s08_project", "s08_project_links", "project_links", "v_s09_du_an_moi", "v_s09_db_quy_can"],
+});
 
 /** Mệnh đề WHERE của câu đọc local: bảng con theo cha sống, bảng có dòng chỉ ở máy thu thì loại dòng đó (rỗng với bảng khác). */
 export function childFilterSql(table) {
@@ -327,7 +377,8 @@ export function childFilterSql(table) {
 
 /** Câu đọc local của một bảng sync: danh sách cột đã lọc + lọc cha sống. */
 export function localReadSql(table, list) {
-  return `SELECT row_to_json(x)::text AS j FROM (SELECT ${list || "1 AS _"} FROM ${q(table)}${childFilterSql(table)}) x`;
+  const nguon = BANG_CHIEU[table] ? `(${BANG_CHIEU[table]}) AS ${q(table)}` : q(table);
+  return `SELECT row_to_json(x)::text AS j FROM (SELECT ${list || "1 AS _"} FROM ${nguon}${childFilterSql(table)}) x`;
 }
 
 /** Kế hoạch tráo trên tên cloud: thứ tự INSERT cha trước con, DELETE ngược lại; `keep` =
@@ -476,7 +527,9 @@ END $chk$;`);
 export const LEAK_GATE_TRAN_S = 45;
 
 /** HT10: khoá của bảng mà cloud không khai khoá chính (ở máy thu là view; bảng cloud của chúng giữ cột này làm khoá). Tên cloud. */
-export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"] });
+export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"],
+  // DN4 Task 3: khoá của hai bảng chiếu (tên cloud) — trùng khoá chính của DDL cloud.
+  toa_nut_vung: ["building_key"], registry_catalog_counts: ["node_id", "source"] });
 
 /** HT10: khoá chính theo catalog MÁY THU cho lượt khô (không đọc catalog cloud); view lấy KHOA_VIEW. Trả { bảng cloud: [cột] }. */
 export async function khoaMayThu(local, fill, cloudOf) {
@@ -1072,16 +1125,22 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   const cloudOf = new Map(fill.map((t) => [t, RENAME(t)]));
   let cloudNames = [...cloudOf.values()];
   let arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
-  // DN4: câu đọc của danh bạ lọc toà L4 qua v_toa_l4 (167). Máy thu chưa áp 167 → bỏ qua cả nhóm, không gửi toà L4 lên.
-  // Chạy trong pha catalog (lượt thật, trước khi lập kế hoạch tráo) hoặc ngay trước pha đọc (lượt khô). `local` vắng chỉ ở lối thử
-  // dừng sớm (cloud giả, không đọc máy thu) — không có gì để lọc.
-  const boNhomL4 = async () => {
-    const canL4 = fill.filter((t) => CAN_V_TOA_L4.includes(t));
-    if (!canL4.length || typeof local?.query !== "function") return;
-    if ((await local.query("SELECT to_regclass('v_toa_l4') IS NOT NULL AS co")).rows[0].co) return;
-    log(`  bỏ qua ${canL4.join(", ")} — máy thu chưa áp 167 (v_toa_l4), không lọc được toà L4`);
-    const boCloud = canL4.map((t) => cloudOf.get(t));
-    fill = fill.filter((t) => !canL4.includes(t));
+  // DN4: câu đọc của danh bạ lọc toà L4 qua v_toa_l4 (167). Máy thu chưa áp 167 → bỏ qua cả nhóm, không gửi toà L4 lên. Bảng chiếu
+  // thiếu quan hệ nguồn (CAN_QUAN_HE) → bỏ qua đúng bảng ấy. Chạy trong pha catalog (lượt thật, trước khi lập kế hoạch tráo) hoặc ngay
+  // trước pha đọc (lượt khô). `local` vắng chỉ ở lối thử dừng sớm (cloud giả, không đọc máy thu) — không có gì để lọc.
+  const boThieuQuanHe = async () => {
+    const can = new Map(fill.map((t) => [t, [...(CAN_V_TOA_L4.includes(t) ? ["v_toa_l4"] : []), ...(CAN_QUAN_HE[t] ?? [])]]).filter(([, r]) => r.length));
+    if (!can.size || typeof local?.query !== "function") return;
+    const ten = [...new Set([...can.values()].flat())];
+    const { rows } = await local.query("SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL", [ten]);
+    const thieu = new Set(rows.map((r) => r.t));
+    if (!thieu.size) return;
+    const bo = [...can].filter(([, r]) => r.some((x) => thieu.has(x))).map(([t]) => t);
+    const l4 = bo.filter((t) => can.get(t).includes("v_toa_l4") && thieu.has("v_toa_l4"));
+    if (l4.length) log(`  bỏ qua ${l4.join(", ")} — máy thu chưa áp 167 (v_toa_l4), không lọc được toà L4`);
+    for (const t of bo.filter((x) => !l4.includes(x))) log(`  bỏ qua ${t} — máy thu thiếu ${can.get(t).filter((x) => thieu.has(x)).join(", ")}`);
+    const boCloud = bo.map((t) => cloudOf.get(t));
+    fill = fill.filter((t) => !bo.includes(t));
     cloudNames = cloudNames.filter((t) => !boCloud.includes(t));
     arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
   };
@@ -1092,12 +1151,12 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   let fkCot = [];
   if (kho) {
     try {
-      await boNhomL4();
+      await boThieuQuanHe();
     } catch (e) {
       throw new PhaseError("read", e.message);
     }
   } else try {
-    await boNhomL4();
+    await boThieuQuanHe();
     const [reg] = await exec(`SELECT to_regclass('sync_stage.rows')::text AS r, to_regclass('sync_stage.swaps')::text AS s`);
     if (!reg?.r || !reg?.s) {
       throw new Error("cloud chưa có sync_stage — Mạnh áp migration 038 trước (docs/ops/cloud-sync-atomic.md)");
@@ -1207,6 +1266,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     );
     const localCols = new Map();
     const geo = new Map();
+    for (const [t, cot] of Object.entries(CHIEU_COT)) if (fill.includes(t)) localCols.set(t, [...cot]);
     for (const r of lc) {
       (localCols.get(r.t) ?? localCols.set(r.t, []).get(r.t)).push(r.c);
       if (r.u === "geometry" || r.u === "geography") (geo.get(r.t) ?? geo.set(r.t, []).get(r.t)).push(r.c);
@@ -1502,7 +1562,8 @@ export const execKho = async () => {
 export async function runDoToc({ local, out = console.log, err = console.error, sourceEntries, fill = FILL, nguongTron = 120, nguongTang = 60 } = {}) {
   // DB đích thiếu bảng/view của FILL (bản chép chưa áp migration mới, vd 148 của VT1) → thoát 2 nêu tên, không gãy giữa pha đọc
   // (S4 vòng 3: E10 đỏ vì bản chép trên M5 chưa có 148 trong khi DB máy thu thật đã có).
-  const { rows: thieu } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL`, [fill]);
+  const { rows: thieu } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL`,
+    [fill.filter((t) => !BANG_CHIEU[t])]);
   if (thieu.length) {
     err(`do-toc: DB đích thiếu ${thieu.length} bảng/view của FILL: ${thieu.map((r) => r.t).join(", ")} — áp migration còn thiếu trên DB này (vd 148_gan_tin_len_cloud) rồi chạy lại`);
     return 2;
