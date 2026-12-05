@@ -5,10 +5,10 @@ slug: transform-phan-moi-lo-nho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, db]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-03-transform-phan-moi-lo-nho-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-05
 ---
 
 # Acceptance Contract: transform-phan-moi-lo-nho
