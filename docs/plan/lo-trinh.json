@@ -228,11 +228,10 @@
       "hang": [
         "TT1",
         "TT2",
-        "TT3",
         "HT10",
         "PL38"
       ],
-      "ghi_chu": "Tách từ MSV ngày 30/11, gộp đợt tin-tuc-thoi (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Số TT1 26/11: S03 trung vị 796′, S06 514′. Làm sau HT32 và sau kỳ đặt lại hạn mức 02/12 17:00Z. 02/12: hạn 07/12, chỉ giữ hàng lõi; PL22, TT4 chuyển sang mốc nối tiếp MSV2-sau. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9).",
+      "ghi_chu": "Tách từ MSV ngày 30/11, gộp đợt tin-tuc-thoi (Mạnh chốt 30/11 08:21Z «Theo khuyến nghị» (bản lập lại lộ trình theo mốc, ROADMAP §3 mục 69)). Số TT1 26/11: S03 trung vị 796′, S06 514′. Làm sau HT32 và sau kỳ đặt lại hạn mức 02/12 17:00Z. 02/12: hạn 07/12, chỉ giữ hàng lõi; PL22, TT4 chuyển sang mốc nối tiếp MSV2-sau. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). 05/12: TT3 rút khỏi mốc — Mạnh gõ «TT3: dừng» ở phiên P4 (sổ TT3 d-20261205T105056Z-10); TT3 sang mục chờ điều kiện.",
       "ngay": "2026-12-07"
     },
     {
@@ -6051,29 +6050,6 @@
     },
     {
       "dot": "tin-tuc-thoi-2411",
-      "ma": "TT3",
-      "slug": "transform-phan-moi-lo-nho",
-      "nhom": "tin-tuc-thoi",
-      "phu": [
-        "TT3"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 10,
-      "dung_tren": [
-        "TT1"
-      ],
-      "cau_giao": "Tin vừa nạp vào stg_* được transform thành tin, căn, giá theo lô 2–5′, suốt 24 giờ",
-      "bat_khi": "Trên DB máy thu: độ trễ «vào stg_* → có trong sale_offers» p90 ≤ 10′ cho S03 và S06 (lệnh TT1); chạy lại lô không nhân đôi bản ghi",
-      "vi_sao": "Hôm nay transform chạy sau lượt nạp (40–55′) và S03 chỉ nạp 07–22h. Bước nạp là của làn thu (ZV).",
-      "vung": [
-        "pipeline/transform-*",
-        "pipeline/lib/transform-lo-nho*"
-      ],
-      "ghi_chu": "GS xếp dãy P4, sau PL20 (thứ tự lịch)."
-    },
-    {
-      "dot": "tin-tuc-thoi-2411",
       "ma": "HT10",
       "slug": "cloud-sync-tang-dan-va-tran",
       "nhom": "tin-tuc-thoi",
@@ -11075,6 +11051,16 @@
         "TT6"
       ],
       "mo_lai_khi": "ZV báo XONG nhánh lõi lịch thu đuôi và Mạnh cho phép job nền mới"
+    },
+    {
+      "ma": "TT3",
+      "dot": "tin-tuc-thoi-2411",
+      "cau_giao": "Tin vừa nạp vào stg_* được transform thành tin, căn, giá theo lô 2–5′, suốt 24 giờ",
+      "ly_do": "Mạnh gõ «TT3: dừng» ở phiên P4 ngày 2026-12-05, trước S3 (sổ TT3 ghi lúc 10:50:56Z, d-20261205T105056Z-10). Đo lại 05/12: chặng bảng nạp → thành tin đã p50 1,6–3,0′, p90 7,2–17,4′; số nền 19/32′ là chặng nạp của làn thu",
+      "phu": [
+        "TT3"
+      ],
+      "mo_lai_khi": "Mạnh mở lại ở Cổng Phạm vi, khi chặng nạp của làn thu đã hạ và đuôi p90 của chặng transform thành chỗ chặn mốc S03"
     },
     {
       "ma": "HT29",
