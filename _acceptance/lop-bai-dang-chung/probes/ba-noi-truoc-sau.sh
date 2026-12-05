@@ -32,4 +32,17 @@ cmp -s "$DOT/pipeline/transform-media.mjs" pipeline/transform-media.mjs && cmp -
 $M --noi $NOI --goc "$DOT" --ra "$W/dot.json" || exit 1
 echo "== chiều đỏ"; $M --so "$W/truoc.json" "$W/dot.json"; d=$?
 [ $d -eq 1 ] || { echo "ĐỎ: bản đột biến không lệch (thoát $d)"; exit 1; }
+if [ "$NOI" = doc-anh ]; then
+  echo "== đường ghi: tác tử vlm-anh-s03, model giả, DB thử (BEGIN…ROLLBACK)"
+  GHI="node --import tsx --test --test-name-pattern=GT2 tests/vlm-anh-s03-db.itest.ts"
+  (cd agent && $GHI) > "$W/ghi.log" 2>&1; g=$?; grep -E "GT2 AC-5 đường ghi:|^ℹ (pass|fail)" "$W/ghi.log"
+  [ $g -eq 0 ] || { echo "ĐỎ: ca đường ghi đỏ trên HEAD"; exit 1; }
+  # Bản tạm riêng: bản $DOT đã mang đột biến bỏ ảnh ghép, sẽ làm ca này đỏ vì lý do khác.
+  DOT2=$(ban_tam HEAD) || exit 1; trap 'rm -rf "$W" "$TRUOC" "$DOT" "$DOT2"; xoa_thu $DB' EXIT
+  sed -i '' 's/nguon: a.nguon, cach: a.cach, /nguon: a.nguon, /' "$DOT2/agent/src/agents/vlm-anh-s03.ts"
+  grep -q 'cach: a.cach' "$DOT2/agent/src/agents/vlm-anh-s03.ts" && { echo "ĐỎ: không cấy được đột biến tác tử"; exit 1; }
+  (cd "$DOT2/agent" && $GHI) > "$W/ghi-do.log" 2>&1 && { echo "ĐỎ: tác tử bỏ cach mà ca đường ghi vẫn xanh"; exit 1; }
+  grep -q "thiếu cach hay cach lạ" "$W/ghi-do.log" && grep -q "t_gt2_chu" "$W/ghi-do.log" || { echo "ĐỎ: ca đường ghi đỏ nhưng không ghim cach thiếu ở post_id"; exit 1; }
+  echo "  chiều đỏ đường ghi đúng (ghim post_id t_gt2_chu)"
+fi
 echo "E$([ "$NOI" = transform ] && echo 5 || echo 6) xanh · chiều đỏ đúng"

@@ -686,3 +686,21 @@ test("VLM-AC-10 đối chứng hai chiều nhãn lộ nguồn: cùng ảnh, true
   assert.deepEqual(ket.true, { soYeuCau: 1, lo: true, so: 1, soDong: 1 }, "VLM-AC-10 ảnh lộ nguồn phải vẫn được đọc và gắn nhãn");
   assert.deepEqual(ket.false, { soYeuCau: 1, lo: false, so: 0, soDong: 1 }, "VLM-AC-10 ảnh sạch không được gắn nhãn");
 });
+
+test("GT2 AC-5 đường ghi: cach của từng ảnh xuống silver_labels.probabilities.anh[] (ảnh riêng rieng, ảnh ghép suy-ra)", async () => {
+  datLai();
+  await withTx(async (c) => {
+    const ban = { sender: `sender-gt2-${process.pid}`, conv: `conv-gt2-${process.pid}` };
+    await moiBai(c, "t_gt2_chu", chuThieuGia("gt2"), [anhMoi()], { ...ban, luc: "2099-05-05T09:00:00Z" });
+    await moiBai(c, "t_gt2_anh", "https://example.test/gt2.jpg", [anhMoi()], { ...ban, luc: "2099-05-05T09:00:30Z" });
+    const { ma } = await chay(c, "deepseek");
+    assert.equal(ma, 0);
+    const dong = await dongCua(c, "t_gt2_%");
+    assert.equal(dong.length, 1, "GT2 AC-5 bài chữ mồi phải có đúng một dòng nhãn ảnh");
+    const anh = dong[0].probabilities.anh as { cach?: string }[];
+    const cach = anh.map((a) => a.cach);
+    for (const [i, x] of cach.entries()) assert.ok(x === "rieng" || x === "suy-ra" || x === "album", `GT2 AC-5 ảnh ${i} của post_id t_gt2_chu thiếu cach hay cach lạ: ${x}`);
+    assert.ok(cach.includes("suy-ra"), "GT2 AC-5 đối chứng: phải có ít nhất một ảnh suy-ra (post_id t_gt2_chu)");
+    console.log(`GT2 AC-5 đường ghi: ${anh.length} ảnh, cach = ${cach.join(",")}`);
+  });
+});

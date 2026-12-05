@@ -79,6 +79,27 @@ test("VLM-AC-1 ma trận 8 bài: chọn đúng ba bài, đúng lý do, đúng �
   }
 });
 
+test("GT2 AC-5: mỗi ảnh mang cach — ảnh của chính bài là rieng, ảnh ghép theo giờ là suy-ra", (t) => {
+  const { tap } = dungMaTran(t, MA_TRAN_8);
+  for (const m of MA_TRAN_8.filter((x) => x.chon)) {
+    const b = tap.find((x) => x.post_id === m.ten);
+    assert.equal(b.anh[0].cach, m.ghep ? "suy-ra" : "rieng", `GT2 AC-5 cach sai ở ${m.ten}`);
+  }
+  assert.ok(tap.some((b) => b.anh.some((a) => a.cach === "suy-ra")), "đối chứng: ma trận phải có ít nhất một ảnh ghép");
+});
+
+test("GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và cach của ảnh riêng", (t) => {
+  const { goc, ghi } = gocTam(t);
+  const f = ghi("chung.jpg", anhSo(7));
+  const posts = [
+    { post_id: "c", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI },
+    { post_id: "a", text: "https://example.test/g.jpg", snapshot_id: SNAP, posted_at: luc(30), ...NGUOI },
+  ];
+  const media = new Map([["c", { snapshot_id: SNAP, media_files: [f] }], ["a", { snapshot_id: SNAP, media_files: [f] }]]);
+  const { tap } = chonTapDoc(posts, media, { goc });
+  assert.deepEqual(tap[0].anh.map((x) => [x.nguon, x.cach]), [["rieng", "rieng"]]);
+});
+
 test("đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử", (t) => {
   const doi = MA_TRAN_8.map((m) => (m.ten === "du-ca-ba" ? { ...m, text: "Bán căn hộ 2PN 70m2" } : m));
   const { tap } = dungMaTran(t, doi);
