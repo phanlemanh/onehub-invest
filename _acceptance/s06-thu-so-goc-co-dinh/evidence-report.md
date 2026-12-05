@@ -1,18 +1,23 @@
 ---
 schema_version: 2
 feature_slug: s06-thu-so-goc-co-dinh
-verdict: REJECT
+verdict: PASS
 failed_evals: []
-failed_suites: [pipeline_a]
-reason: "suite pipeline_a đỏ một ca của nhánh: CN-1 — tệp test mới scripts/gom-state-thu-so-s06.test.mjs chưa xếp vào pipeline/test-nua.json"
 verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS; E3, E5 chạy trên Mac mini bởi LL)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d357c1942410c151e038c194b84949f476feb64f
+verified_commit: c5d52e357605bb014e62d3b80d74f0acf5a041d2
 human_signoff:
 ---
 
-# Evidence — s06-thu-so-goc-co-dinh, vòng 1 (S4-r1)
+# Evidence — s06-thu-so-goc-co-dinh, vòng 2 (S4-r2)
+
+Vòng 2 chấm tại `c5d52e357605bb014e62d3b80d74f0acf5a041d2`, 2026-12-05 12:34Z – 12:51Z. Diff so đầu nhánh chấm vòng 1
+(`e3210d93`) chỉ một dòng `pipeline/test-nua.json` (thêm `scripts/gom-state-thu-so-s06.test.mjs` vào nửa b). Theo phán GS:
+chạy lại pipeline_a + pipeline_b + E2; carry E1, E3, E4, E5, E6 và pipeline_that từ vòng 1 (d357c194, mã như nhau — không
+tệp nào của chúng đổi). **Verdict PASS.**
+
+## Vòng 1 (giữ để đối chiếu)
 
 Chấm tại `d357c1942410c151e038c194b84949f476feb64f`, 2026-12-05 10:57Z – 12:32Z. Làn tay theo phán của GS 05/12 (cùng lỗ kit
 như s03-liet-ke: E3 thoát 2 thiếu bàn đo ngoài máy thu bị bộ chấm coi là FAIL): không gọi acceptance-verify, không sinh
@@ -20,7 +25,7 @@ s4-args; mỗi lệnh chạy đúng chuỗi cmd của `config:executors.*` mà e
 E1, E2, E4, E6 và ba suite pipeline chạy trên M5; E3 (dữ liệu thật, chỉ đọc) và E5 (Chrome thật + :5433, dưới khoá s4) do LL
 chạy trên Mac mini ở cùng sha, dòng run-log gốc chép nguyên văn.
 
-**Verdict REJECT**: cả sáu eval đạt, nhưng suite `pipeline_a` đỏ một ca do chính nhánh gây ra (xem «Suite»).
+Vòng 1: cả sáu eval đạt, suite `pipeline_a` đỏ CN-1 → REJECT; vòng 2 sửa và chấm lại (xem «Suite vòng 2»).
 
 | Eval | AC | Executor | Máy | Verdict |
 |---|---|---|---|---|
@@ -47,11 +52,11 @@ chạy trên Mac mini ở cùng sha, dòng run-log gốc chép nguyên văn.
     DUONG-RA OK
 
 - eval: E2
-  run_id: s06-thu-so-goc-co-dinh-E2-20261205T105805-m5
+  run_id: s06-thu-so-goc-co-dinh-E2-20261205T123408-m5
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.s06gc_gom
-  verified_at: 2026-12-05T10:58:05Z
+  verified_at: 2026-12-05T12:34:08Z
   output: |
     tệp test công cụ ghép: exit 0 · pass 10 · fail 0
     chạy thử: exit 0 · đích không có
@@ -116,6 +121,15 @@ Chạy trên M5 qua `scripts/suite-neu-doi.mjs`, đúng lệnh của `feature_lo
 
 Sửa (cho vòng sau): thêm `scripts/gom-state-thu-so-s06.test.mjs` vào một nửa của `pipeline/test-nua.json`.
 
+## Suite vòng 2 (c5d52e357)
+
+- pipeline_a — lượt `s06-thu-so-goc-co-dinh-SUITE-pipeline_a-20261205T123408-m5`: xanh, tests 504 · pass 483 · fail 0 · skipped 21
+  (CN-1 qua).
+- pipeline_b — lượt `s06-thu-so-goc-co-dinh-SUITE-pipeline_b-20261205T124758-m5`: xanh, tests 1006 · pass 1004 · skipped 2 (vòng 1:
+  996 — thêm đúng 10 ca của công cụ ghép).
+- pipeline_that: carry vòng 1 (37/37), không tệp nào của suite này đổi.
+- E2 chạy lại ở vòng 2 (lượt `…-E2-20261205T123408-m5`, GOM OK); E1, E3, E4, E5, E6 carry vòng 1 — mã của chúng không đổi.
+
 ## Review
 
 Một tác tử soát chỉ đọc, ngữ cảnh mới: không lỗi làm AC sai; bốn điểm thấp trong hợp đồng và ba mục ngoài hợp đồng mức vừa
@@ -126,3 +140,5 @@ ngoài hợp đồng chờ Mạnh ở Cổng 2, không sửa giữa vòng.
 
 - r1 (2026-12-05, M5, làn tay theo phán của GS): sáu eval PASS (E3, E5 trên Mac mini); suite pipeline_a đỏ CN-1 do tệp test mới
   chưa xếp nửa; verdict REJECT.
+- r2 (2026-12-05, M5, làn tay theo phán của GS): LL thêm một dòng test-nua.json; chạy lại pipeline_a, pipeline_b, E2 — xanh;
+  carry phần còn lại; verdict PASS.
