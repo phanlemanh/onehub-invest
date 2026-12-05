@@ -1,0 +1,1 @@
+{"feature_plain":"Người chụp màn hình trang Ops mà quên chọn cơ sở dữ liệu thì công cụ dừng và nói rõ lý do, không ghi vào dữ liệu chung.","scope_plain":"Công cụ chỉ chặn khi người chụp quên chọn cơ sở dữ liệu. Hai lối cố ý dùng dữ liệu chung vẫn chạy: gõ thẳng lệnh tạo tài khoản thử, hoặc tự chọn dữ liệu chung."}

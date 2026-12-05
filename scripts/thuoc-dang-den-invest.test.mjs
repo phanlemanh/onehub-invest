@@ -246,3 +246,22 @@ test("E8 chiều đỏ: log rỗng mà thoát 0 thì phép kiểm đỏ", () => 
   assert.ok(kiemThoat2("log rỗng", { ma: 0, out: "", err: "" }).length > 0);
   assert.ok(kiemThoat2("log rỗng", { ma: 0, out: "Thước …\n", err: "" }).some((l) => l.includes("thoát 0")));
 });
+
+test("HT10-AC-8 bộ đọc TT1 đọc dòng «sync xong … ; kieu tang-dan|tron» trộn với dòng cũ; SYNC FAIL [tran] không tính (kèm chiều đỏ)", async () => {
+  const { dongXong } = await import("../pipeline/sync-cloud.mjs");
+  const moi = (kieu, bd, xong) =>
+    dongXong({ runId: `${bd.replace(/\D/g, "").slice(0, 14)}-0a1b2c`, total: 5, counts: { sale_offers: 5 }, timings: { read: 1 }, kieu }, new Date(bd), new Date(xong));
+  const text = [
+    readFileSync(LOG_TRICH, "utf8"),
+    moi("tron", "2026-12-03T03:00:00Z", "2026-12-03T03:06:40Z"),
+    "SYNC FAIL [tran] 2026-12-03T03:08:00.000Z: quá trần 100 s (lượt tang-dan) ở pha read: 101.0 s",
+    moi("tang-dan", "2026-12-03T03:08:10Z", "2026-12-03T03:09:10Z"),
+    moi("tang-dan", "2026-12-03T03:10:10Z", "2026-12-03T03:11:05Z"),
+  ].join("\n");
+  assert.deepEqual(kiemBoDoc(docLuotSync, text), []);
+  const luot = docLuotSync(text);
+  assert.equal(luot.at(-1).xong.toISOString(), "2026-12-03T03:11:05.000Z");
+  // Chiều đỏ: dòng mới bỏ «(run …)» ở phần đầu → bộ đọc TT1 không thấy lượt, phép kiểm đỏ.
+  const hong = text.replace(/ \(run (2026120303\d{4})-0a1b2c\)/g, "");
+  assert.notDeepEqual(kiemBoDoc(docLuotSync, hong), []);
+});
