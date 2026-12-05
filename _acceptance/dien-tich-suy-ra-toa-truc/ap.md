@@ -36,7 +36,7 @@ bước nào chạm cloud: hàng này không đổi `sync-cloud` (đồng bộ d
 | Tin nhận dải — trục / toà / phân khu | 1 / 89 / 298 (388) | 1 / 496 / 1.567 (2.064) |
 | Thử ngược p10–p90 trúng — cả loại | 1.324/1.495 (88,6 %) | 247/299 (82,6 %) |
 | Thử ngược — toà / phân khu | 707/798 · 391/448 | 98/122 · 149/176 |
-| Nhóm toà × PN có danh mục lệch dải (thẻ /ops dự kiến) | 25 (gộp hai loại) | |
+| Nhóm toà × PN có danh mục lệch dải (thẻ /ops dự kiến; đo lại 03/12 trên bản chép M5 `oneinvest_may_thu`, câu mới đọc `v_unit_thuoc_tinh`, M5.PB) | 25 (gộp hai loại; câu cũ cũng 25) | |
 
 Số lượt áp sẽ khác vì tin trượt theo ngày; so với `--thu-nguoc` và lượt khô (`node pipeline/scripts/dien-tich-suy-ra.mjs`) chạy
 cùng giờ, không so với bảng này. Lệch quá 10 % so với lượt khô cùng giờ thì dừng.

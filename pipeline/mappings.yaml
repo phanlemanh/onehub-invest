@@ -241,6 +241,19 @@ canonical:
       dd: Longitude
       note: "kinh độ tin S06 (cột longitude của stg) — CHECK [-180, 180]; migration 061"
       checked_on: "2026-10-31"
+    building_name_post:
+      dd: BuildingName
+      note: >
+        tên toà «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, chỉ khi câu trích có thật và tên nằm trong câu trích (PL37,
+        migration 159). Cùng field DD với block_raw nhưng khác nguồn: block_raw là phát biểu luật, cột này là chữ model trích
+        được kiểm bằng luật; không vào bộ gắn PL20, không vào so giá. Tin đã gắn nút Danh bạ để NULL.
+      checked_on: "2026-12-02"
+    subdivision_name_post:
+      dd: SubdivisionName
+      note: >
+        tên phân khu, cụm «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, cùng luật với building_name_post (PL37, migration 159).
+        Khác subzone_node_id (nút Danh bạ đã gắn): cột này là chữ nguyên văn chưa đối chiếu.
+      checked_on: "2026-12-02"
 
 # --------------------------------------------------------------------------
 # LỚP MEDIA — bảng `media` (migration 053, NH1 media-canonical-reso): ảnh tin theo resource Media

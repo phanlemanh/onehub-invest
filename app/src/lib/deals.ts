@@ -88,7 +88,8 @@ export const THUOC_CUNG_LOAI = `SELECT area_id, property_type, m, n FROM v_ruler
  * Cột của một tin. `cloud`: không đọc cột ngoài CLOUD_ALLOW; `unit_number`, `street_number` ở lại máy thu. `coBang` (CG9): số
  * chứng minh lấy từ hạng tính sẵn `offer_price_rank` (bí danh `h`) thay thước CG8 (bí danh `r`, `bait_gap_pct`).
  */
-const cotTin = (cloud: boolean, coBang = false) => `o.offer_id, o.source, o.price_vnd, o.area_m2, o.price_perm2, o.bedrooms,
+/** Dùng chung với lib/deals-toa.ts (CG11). */
+export const cotTin = (cloud: boolean, coBang = false) => `o.offer_id, o.source, o.price_vnd, o.area_m2, o.price_perm2, o.bedrooms,
               o.confidence, o.first_seen::text, o.last_seen::text, o.n_reposts,
               o.area_id, o.post_ids, o.seller_name, o.seller_phone,
               o.property_type, o.block_raw, o.floor_raw, o.street_raw, o.district_raw,
@@ -111,7 +112,7 @@ const COT_HANG = `CASE WHEN h.thuoc = 'gia-m2' THEN h.trung_vi END AS median_per
               h.cap AS rank_level, h.nut AS rank_node, pn.name AS rank_node_name,`;
 
 /** Tên dự án của nhóm so sánh cấp dự án (CG10): asset_nodes đã sync cloud; không đọc view offer_project (chỉ máy thu). */
-const NOI_TEN_DU_AN = "LEFT JOIN asset_nodes pn ON h.cap = 'du_an' AND pn.id::text = h.nut";
+export const NOI_TEN_DU_AN = "LEFT JOIN asset_nodes pn ON h.cap = 'du_an' AND pn.id::text = h.nut";
 
 /**
  * Khoá căn của một tin (CG10): `property_id` nhỏ nhất trong property_offers, tin chưa gắn căn thì chính `offer_id`. CG19: gom
@@ -128,7 +129,7 @@ const NOI_KHOA_CAN_TAP = `LEFT JOIN (SELECT po.offer_id, min(po.property_id)::te
 const COT_KHOA_CAN = (a: string) => `coalesce(pk.pid, ${a}.offer_id) AS can_key`;
 
 /** Bài gốc mới nhất của tin; bản cloud không có `stg_zalo_posts` (Hỏi-6). */
-const noiBai = (cloud: boolean) => (cloud
+export const noiBai = (cloud: boolean) => (cloud
   ? { cot: "NULL AS sender_name, NULL AS group_name, NULL AS post_text_full", join: "/* cloud: không có stg_zalo_posts */" }
   : {
       cot: "z.sender_name, z.group_name, z.text AS post_text_full",
@@ -299,7 +300,7 @@ const thieuLuocDo = (e: unknown) => THIEU_LUOC_DO_MAY_THU.has((e as { code?: str
  * cloud. Lỗi khác (deadlock, khoá, mất kết nối) ở máy thu ném tiếp cho khối lỗi có Thử lại: nuốt nó thì trang vẫn đủ căn
  * nhưng nói sai «chỉ có ở máy thu» (S4 r1 E12 của people-hien-so-goc).
  */
-async function truyVan(
+export async function truyVan(
   sql: (o: { cloud?: boolean; coBang?: boolean }) => string,
   values: unknown[],
 ): Promise<{ rows: DealSqlRow[]; mayThu: boolean }> {
@@ -327,7 +328,7 @@ export async function coBangHang(): Promise<boolean> {
 }
 
 /** Ở máy thu: gắn ảnh qua khoá (URL gốc không xuống trình duyệt) và che tên nguồn thật trong chữ của người đăng. */
-async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows: DealRow[]; mayThu: boolean }> {
+export async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows: DealRow[]; mayThu: boolean }> {
   if (!mayThu || rows.length === 0) return { rows, mayThu };
   // Lỗi hạ tầng ném tiếp cho khối lỗi: nuốt nó thì bộ che trả null và trang báo sai là căn thiếu tên, thiếu chữ bài.
   let entries: SourceNameEntry[] = [];
@@ -378,7 +379,7 @@ export async function matBangCho(ids: string[]): Promise<Record<string, MatBang>
   }]));
 }
 /** Gắn `matBang` vào từng dòng (null khi tin không có mặt bằng). */
-async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
+export async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
   const mb = await matBangCho(rows.filter((d) => d.source === "S03" && d.rank?.level === "du_an").map((d) => d.offerId));
   return rows.map((d) => ({ ...d, matBang: mb[d.offerId] ?? null }));
 }
@@ -598,13 +599,15 @@ function dongSo(r: DongNhe): DongSo {
 
 /**
  * Danh sách «Căn cùng tiêu chí» của một căn trên toàn tập đã lọc theo `kind`, `type`, `location`, `project` (CG17): tổng, và tối đa
- * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
+ * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. Tập là tập của bước đếm trên dòng (CG22: kể cả tin suy ra). `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
  * tổng 0. Chưa lọc theo vai: người gọi lọc bằng `dealTheoVai`.
  */
 export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chiPhuong = false, minPct = NGUONG_VAO_PCT):
   Promise<{ moTa: string[]; bo: string[]; tong: number; rows: DealRow[]; mayThu: boolean } | null> {
   if (!(await coBangHang())) return null;
-  const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
+  // CG22: cùng tập với số trên dòng của getDealsTrang — máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, chưa áp 121 như cũ.
+  const suyRa = await coBangSuyRa();
+  const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
   const goc = nhe.find((r) => r.offer_id === offerId);
   if (!goc) return { moTa: [], bo: [], tong: 0, rows: [], mayThu };
   const { moTa, bo } = moTaCungTieuChi({ phuong: (goc.phuong as string | null) ?? null, propertyType: (goc.property_type as string | null) ?? null, areaM2: goc.area_m2 === null ? null : Number(goc.area_m2) }, chiPhuong);
@@ -615,7 +618,8 @@ export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chi
   const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offerId)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offerId); return d ? [toDealRow({ ...d, so_tin: theoMaCan.get(r.offerId)?.so_tin })] : []; });
-  const xong = await hoanTat(await ganMatBang(rows), mayThu);
+  // CG22: dòng suy ra mang khoảng giá/m² và mức ở đầu đắt như dòng cùng mã ở bảng.
+  const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { moTa, bo, tong: can.length, rows: xong.rows, mayThu: xong.mayThu };
 }
 

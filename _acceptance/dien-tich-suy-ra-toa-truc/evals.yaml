@@ -3,6 +3,7 @@ feature_slug: dien-tich-suy-ra-toa-truc
 evals:
   - id: E1
     criterion: AC-1
+    layer: backend-effect
     executor: script
     cmd: config:executors.script.gc2_test
     expected: "exit 0; ca GC2-AC-1/* trong cụm dùng một lần: cấy tin S03 căn hộ qua bảng bản ghi + phát biểu ghép trục/toà/phân khu thật của PL20/PL36 (câu ghi của pipeline, không viết tay dòng phát biểu đích); toà T có 7 tin 2PN có số [50, 52, 55, 56, 58, 60, 70] → tin thiếu m² 2PN ở T nhận đúng một phát biểu living_area inferred/e1_rule rule_id dtsr-toa, value_low = 51,2, value = 64,0 (percentile_cont 0,1/0,9 tính tay), evidence.living_area_source = Estimated, n = 7; trục S có 5 mẫu → dtsr-truc; trục 4 mẫu, toà đủ → lên dtsr-toa (mẫu toà gồm cả tin gắn trục của toà); toà 4 mẫu + phân khu 6 mẫu → dtsr-phan-khu. Chiều đỏ: mẫu chỉ lấy tin gắn đúng mức thì ca «toà lên phân khu» đỏ; đổi luật chọn mức (lấy mức nông nhất) thì ca «trục 5 mẫu» đỏ nêu rule_id nhận được"
@@ -17,6 +18,7 @@ evals:
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
+    layer: backend-effect
     executor: script
     cmd: config:executors.script.gc2_khong_doi
     long_running: 45
