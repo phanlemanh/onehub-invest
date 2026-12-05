@@ -5,7 +5,7 @@ slug: cloud-sync-tang-dan-va-tran
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01T17:27:30Z
 design_doc: docs/superpowers/specs/2026-12-01-cloud-sync-tang-dan-va-tran-design.md
@@ -48,16 +48,16 @@ mất 1.069–1.694 s, lượt kế bắt đầu sau ~37–40′, không có tr�
 - AC-7 (cross-layer): Given lượt tăng dần, When dòng sắp gửi chứa tên nguồn thật, mã S16, cột ngoài `CLOUD_ALLOW`, hay cloud có
   quyền đọc anon, hay số khoá xoá vượt 50 % số dòng sổ của một bảng, Then lượt dừng trước khi gửi như đường trọn hiện nay; leak gate
   sau tráo chạy ở mọi lượt; `kiemBangDay` vẫn chặn bảng cấm trong FILL.
-- AC-8 (cross-layer): Given lượt tăng dần hay trọn xong, When đọc nhật ký, Then dòng `sync xong <ISO> (run <YYYYMMDDHHMMSS>-<hex>)…`
+- AC-8: Given lượt tăng dần hay trọn xong, When đọc nhật ký, Then dòng `sync xong <ISO> (run <YYYYMMDDHHMMSS>-<hex>)…`
   giữ nguyên phần đầu (thêm `kieu tang-dan|tron` ở cuối) và `node scripts/thuoc-dang-den-invest.mjs` đọc được mọi lượt mới như đọc
   lượt cũ (test của TT1 xanh trên đoạn log có cả hai kiểu).
-- AC-9 (cross-layer): Given `scripts/cloud-sync.sh` được gọi mỗi 2′, When chạy, Then `sync-cloud` chạy mỗi lần; `ha-bung-het-han`,
+- AC-9: Given `scripts/cloud-sync.sh` được gọi mỗi 2′, When chạy, Then `sync-cloud` chạy mỗi lần; `ha-bung-het-han`,
   `refresh-data-flow`, `push-ops-facts` và khối bước đo chỉ chạy khi dấu thời gian riêng của chúng cũ hơn 15′ (biến môi trường đổi
   được), dấu vắng hay hỏng thì chạy; mã thoát là mã hỏng đầu tiên như nay.
 - AC-10 (cross-layer): Given DB máy thu thật (chỉ đọc), When chạy lượt khô trọn rồi lượt khô tăng dần (`node pipeline/sync-cloud.mjs --kho
   --do-toc`, sổ tạm trong thư mục tạm, không ghi bảng sổ thật, không lời gọi cloud nào), Then pha đọc + che + so băm xong trong ≤ 60 s và in số dòng đổi theo bảng; lượt khô trọn (đọc + che + soát
   toàn bộ) xong trong ≤ 120 s (hôm nay ~820 s cho cùng phần việc); in thời lượng từng pha.
-- AC-11 (cross-layer): Given nhật ký `cloud-sync.log`, When chạy `node scripts/do-nhip-cloud-sync.mjs --gio 24`, Then lệnh in theo
+- AC-11: Given nhật ký `cloud-sync.log`, When chạy `node scripts/do-nhip-cloud-sync.mjs --gio 24`, Then lệnh in theo
   kiểu lượt (tăng dần, trọn): số lượt, p50/p90 thời lượng, p50/p90 khoảng cách hai lượt xong liên tiếp, số `SYNC FAIL` theo pha;
   thoát 1 khi p50 khoảng cách lượt tăng dần > 2′ hay p90 thời lượng tới COMMIT > trần. Đây là lệnh kiểm sau của hồ sơ áp: ngưỡng
   2′ chỉ đạt khi có lời Hỏi-2; không có lời ấy thì ngưỡng của ô cơ hội đổi thành ≤ 15′ (sửa ô, ghi sổ), không tính hàng xong ở 2′.
@@ -146,3 +146,10 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
   FILL của sync-cloud (test FILL ghim).
 - Vùng thêm ngoài hàng: `db/migrations/153_cloud_sync_ledger.sql`, `pipeline/lib/che-nguoi-ban.mjs`,
   `pipeline/sync-cloud-tang-dan-pg.test.mjs`, `scripts/thuoc-dang-den-invest.test.mjs` (ca đoạn log có hai kiểu lượt), `scripts/do-nhip-cloud-sync*.mjs`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: Dữ liệu S16 mới nạp làm một dòng đã có trên cloud chứa mã S16 thì dòng đó có thể nằm trên cloud tới gần 24 giờ, đến lượt đối soát ban đêm mới dọn.
+  - Ngoài-2: Sau một đợt đổi dữ liệu rất lớn giữa ngày, lượt đồng bộ có thể hỏng liên tục và tin mới chưa lên cổng Invest cho tới 3 giờ sáng hôm sau, hoặc tới khi có người chạy lượt trọn bằng tay.
+  - Ngoài-3: Hiếm khi kết nối máy thu đứt đúng lúc ghi cờ sổ hỏng, hệ thống không ghi lại là sổ đã lệch nên vài dòng trên cloud có thể sai tới lượt đối soát ban đêm.
+  - Ngoài-4: Bài thử phần che tên, số người bán chưa chạy trên đúng dạng dữ liệu do cơ sở dữ liệu thật sinh ra.
+  - Ngoài-5: Bài thử chặn mã S16 có thể vẫn xanh dù lớp chặn S16 hỏng, nếu lượt dừng vì một lý do khác cùng giai đoạn.
+  - Ngoài-6: Bài thử lỗi khoá ngoại có thể báo đúng cả khi lượt dừng vì lỗi khác.
