@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6e772e9a1820ebbe15bf6cef9c3f89659c04b684
+verified_commit: 97e12585fe61facfd7873e10dd7c550848d8fc28
 human_signoff:
 ---
 
@@ -254,3 +254,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 6: tất cả 12 eval đạt, bảy lệnh suite hồi quy đạt, không eval nào đỏ trên code hiện tại. Chi tiết các vòng 1–5 nằm trong run-log.jsonl của hồ sơ.
+
+### Re-pin lần 1 — 2026-12-05, do làn Mac mini đỏ giả DC-AC-1 hai lượt, chuyển M5 (E3/E10 đọc bản chép bỏ đi của localhost:5433/oneinvest_may_thu)
+run_id: repin-20261205T010201Z-30675
+sha: 97e12585fe61facfd7873e10dd7c550848d8fc28 · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng
