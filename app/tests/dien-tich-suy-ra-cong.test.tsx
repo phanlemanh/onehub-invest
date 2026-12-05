@@ -145,10 +145,13 @@ test("GC3-AC-4 tin thêm không có nhãn inquiry/not_listing/unknown; chỉ S03
     await admin.query(
       `INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, listing_intent, json_ok, run_id)
        VALUES ('S03', $1, md5($1 || $2), 'gc3-thu', 'gc3', $2, true, 'gc3-thu')`, [mau.post, nhan])
+    // Đường đọc nhớ danh sách id tin dải 60 giây (E4B-AC-3); ca này đo luật lọc nhãn, nên xoá nhớ ngay sau khi cấy và gỡ.
+    quenDai()
     try {
       assert.equal(await getPublicOffer(mau.offer_id), null, `cấy nhãn ${nhan} mà tin vẫn hiện`)
     } finally {
       await admin.query("DELETE FROM silver_labels WHERE model = 'gc3-thu' AND post_id = $1", [mau.post])
+      quenDai()
     }
     assert.ok(await getPublicOffer(mau.offer_id), `gỡ nhãn ${nhan} mà tin không về`)
   }

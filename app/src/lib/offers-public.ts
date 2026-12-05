@@ -51,7 +51,20 @@ export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'`;
 
 const DIEN_TICH_CU = "o.area_m2 > 0";
-const DIEN_TICH_DAI = "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))";
+// Vế dải là MẢNG offer_id đọc trước từ offer_area_band (nhớ DAI_ID_TTL_MS), không phải câu con trên view/bảng: câu con làm ước
+// lượng chi phí của trang danh sách vượt ngưỡng JIT của Postgres (~800 nghìn), JIT tốn ~550 ms mỗi câu ở vn-hcmc sale — E4B-AC-3
+// đỏ (MSA đo trên M5 05/12, tests/probes/do-ac3-dai.ts: trang đầu 690 ms → 130 ms, cùng offerId/total/withPhone). Đổi lại: tin
+// vào hay rời bảng dải hiện trễ tối đa DAI_ID_TTL_MS; quenDai() xoá nhớ.
+const DAI_ID_TTL_MS = 60_000;
+let daiIdNho: { sql: string; at: number } | null = null;
+async function dienTichDai(): Promise<string> {
+  if (daiIdNho && Date.now() - daiIdNho.at < DAI_ID_TTL_MS) return daiIdNho.sql;
+  const { rows } = await pool.query<{ offer_id: string }>("SELECT offer_id FROM offer_area_band");
+  const ds = rows.map((r) => `'${String(r.offer_id).replaceAll("'", "''")}'`).join(",");
+  const sql = rows.length ? `(o.area_m2 > 0 OR o.offer_id = ANY(ARRAY[${ds}]::text[]))` : DIEN_TICH_CU;
+  daiIdNho = { sql, at: Date.now() };
+  return sql;
+}
 const DAI_COT = `(SELECT json_build_object('low', b.area_low, 'high', b.area_high, 'muc', b.muc)
                 FROM offer_area_band b WHERE b.offer_id = o.offer_id AND coalesce(o.area_m2, 0) = 0) AS area_band`;
 const DAI_TTL_MS = 5 * 60_000;
@@ -68,12 +81,14 @@ export async function hasAreaBand(): Promise<boolean> {
 /** Quên kết quả dò bảng dải (test đổi tên bảng giữa hai lần đọc). */
 export function quenDai(): void {
   coDaiNho = null;
+  daiIdNho = null;
 }
 
 /** Thay hai mã giữ chỗ của GC3 theo bảng dải có mặt hay không. */
 export async function apDai(sql: string): Promise<string> {
   const co = await hasAreaBand();
-  return sql.replaceAll("__DIEN_TICH__", co ? DIEN_TICH_DAI : DIEN_TICH_CU).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
+  const dienTich = !co ? DIEN_TICH_CU : sql.includes("__DIEN_TICH__") ? await dienTichDai() : "";
+  return sql.replaceAll("__DIEN_TICH__", dienTich).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg không kiểu như mọi truy vấn trong tệp này

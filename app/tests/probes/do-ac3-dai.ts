@@ -1,4 +1,4 @@
-// do-ac3-dai.ts — GC3 dien-tich-suy-ra-len-cong, đo hồi quy E4B-AC-3 (GS phán 05/12 09:36Z: về gần mức cũ, ngưỡng nội bộ
+// do-ac3-dai.ts — «hien-tai» là bản OR EXISTS trước sửa; «san-pham» là offers-public đang có trên nhánh. GC3 dien-tich-suy-ra-len-cong, đo hồi quy E4B-AC-3 (GS phán 05/12 09:36Z: về gần mức cũ, ngưỡng nội bộ
 // ≤ 350 ms khi chạy riêng, tải < 6). Đo getPublicOffers vn-hcmc sale ở mọi sort cho từng cách viết vế diện tích, kiểm mỗi biến
 // thể trả CÙNG offerId/total/withPhone với bản hiện tại, và in EXPLAIN ANALYZE của câu đếm. CHỈ ĐỌC; chỉ nhận DATABASE_URL
 // trỏ DB lượt oneinvest_suite_* đã áp 158 + 168. Chạy: cd app && DATABASE_URL=… node --import tsx tests/probes/do-ac3-dai.ts
@@ -12,16 +12,17 @@ import { OFFER_SORTS, parseOfferFilters } from "../../src/lib/offers-filters"
 
 type Offers = typeof import("../../src/lib/offers-public")
 const TEP = join(import.meta.dirname, "../../src/lib/offers-public.ts")
-const DONG_DAI = /^const DIEN_TICH_DAI = .*;$/m
+// Dòng thay vế diện tích trong apDai; `null` = nạp nguyên bản sản phẩm (mảng id có nhớ, sau sửa E4B-AC-3).
+const DONG_DAI = /^  const dienTich = .*;$/m
 const TT = "vn-hcmc"
 const LAN = 3
 
 /** Nạp offers-public với vế dải thay bằng `ve` (module cạnh tệp thật, dùng chung ./db), xoá tệp ngay sau khi nạp. */
-async function napBien(nhan: string, ve: string): Promise<Offers> {
+async function napBien(nhan: string, ve: string | null): Promise<Offers> {
   const src = readFileSync(TEP, "utf8")
-  if (!DONG_DAI.test(src)) throw new Error("KHONG THAY DONG DIEN_TICH_DAI")
+  if (!DONG_DAI.test(src)) throw new Error("KHONG THAY DONG dienTich trong apDai")
   const tep = join(import.meta.dirname, `../../src/lib/.do-ac3-${nhan}-${process.pid}.ts`)
-  writeFileSync(tep, src.replace(DONG_DAI, `const DIEN_TICH_DAI = ${JSON.stringify(ve)};`))
+  writeFileSync(tep, ve === null ? src : src.replace(DONG_DAI, `  const dienTich = co ? ${JSON.stringify(ve)} : DIEN_TICH_CU;`))
   try {
     return await import(pathToFileURL(tep).href)
   } finally {
@@ -48,13 +49,14 @@ async function main() {
   console.log(`${TT} sale: ${JSON.stringify(thieu.rows[0])}`)
 
   const mang = `ARRAY[${ids.map((x) => `'${String(x).replaceAll("'", "''")}'`).join(",")}]::text[]`
-  const BIEN: [string, string][] = [
+  const BIEN: [string, string | null][] = [
     ["hien-tai", "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"],
     ["case", "(CASE WHEN o.area_m2 > 0 THEN true WHEN o.source <> 'S03' THEN false ELSE EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id) END)"],
     // Tương đương LATERAL theo offer_id trong một vế WHERE: câu con vô hướng không băm được, tra từng tin thiếu m².
     ["vo-huong", "(o.area_m2 > 0 OR (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1))"],
     ["vo-huong-s03", "(o.area_m2 > 0 OR (o.source = 'S03' AND coalesce(o.area_m2, 0) = 0 AND (SELECT true FROM offer_area_band b WHERE b.offer_id = o.offer_id LIMIT 1)))"],
     ["mang", `(o.area_m2 > 0 OR o.offer_id = ANY(${mang}))`],
+    ["san-pham", null],
   ]
   const cu = await napBien("cu", "o.area_m2 > 0")
   const mods = new Map<string, Offers>()
