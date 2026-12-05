@@ -1,0 +1,23 @@
+$ node --import ~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T22:51:27Z · tải 4.95/6.47
+# gia-lap: os.userInfo nem ENOENT
+✔ CDM-AC-1: thiếu từng khoá trong năm khoá → thoát 2 nêu đúng tên khoá, không dump, không ssh (7.5205ms)
+✔ CDM-AC-1: VAI=may-phat-trien → thoát 2 nêu «VAI», không dump, không ssh (0.449ms)
+✔ CDM-AC-1: địa chỉ M5 không trên giao diện cầu → thoát 3 «cầu Thunderbolt», không dump, không ssh (0.79675ms)
+✔ CDM-AC-1: đối chứng dương — ssh có bốn cờ ép khoá đẩy, không chứa KHOA_DUNG (0.125542ms)
+✔ CDM-AC-1: KHOA_DAY trùng khoá quản trị → thoát 2 (0.0445ms)
+✔ docCauHinh đọc KEY=value, bỏ chú thích, mở ~ (0.529416ms)
+✔ docDoiSo nhận đúng ba dạng (0.08525ms)
+✔ CDM-AC-9: ap.md thiếu từng mục trong năm mục → nêu đúng tên mục (2.29ms)
+✔ CDM-AC-9: cai với authorized_keys 0 dòng và 2 dòng khoá đẩy → nêu «authorized_keys», tệp giữ băm (1.052875ms)
+✔ CDM-AC-9: cai khi ap.md chưa ký → nêu «chưa ký», 0 lời gọi ssh (0.428292ms)
+✔ CDM-AC-9: đối chứng dương — một dòng khoá đẩy, ap.md đã ký → cai dựng đúng đường command= rút từ dòng (0.493208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.41525
+__EXIT=0 · 0s

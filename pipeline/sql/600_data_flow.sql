@@ -104,6 +104,11 @@ dinh_vi_link AS MATERIALIZED (SELECT offer_id FROM offer_project WHERE status = 
 toa_link AS MATERIALIZED (SELECT offer_id FROM offer_building WHERE status = 'gan' AND muc = 'toa'),
 gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),
 truc_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')),
+-- Có hạng cấp toà (CG11 `gia-tot-cap-toa`, đích MS3 (A)): tin có điểm hạng cấp toà HOẶC phân khu trong bảng riêng offer_price_rank_toa
+-- (147) và còn dòng gắn toà/vùng của bộ ghép toà — cùng tập lọc với ô «tin căn hộ S03 có toà hoặc phân khu». Tệp để CTE RỖNG: bộ chạy
+-- làm tươi (hangToaKhiCoBang, pipeline/lib/than-600.mjs) thay bằng dòng đọc bảng khi DB có 147 và offer_building — nơi khác chạy tệp
+-- (lược đồ tạm của test, DB chưa áp 147) giữ ô bằng 0 mà không cần biết bảng mới.
+hang_toa_link AS (SELECT NULL::text AS offer_id WHERE false),
 muc AS (
   SELECT o.offer_id,
          EXISTS (SELECT 1 FROM property_offers po JOIN cum c ON c.property_id = po.property_id
@@ -112,6 +117,7 @@ muc AS (
          EXISTS (SELECT 1 FROM toa_link l WHERE l.offer_id = o.offer_id) AS toa_khop,
          EXISTS (SELECT 1 FROM gan_can_link l WHERE l.offer_id = o.offer_id) AS unit_linked,
          EXISTS (SELECT 1 FROM truc_link l WHERE l.offer_id = o.offer_id) AS truc_khop,
+         EXISTS (SELECT 1 FROM hang_toa_link l WHERE l.offer_id = o.offer_id) AS hang_toa,
          -- DF7 (gánh ở DA14 chi-so-muc-gan): «có phường» chỉ khi khu cấp phường — tin chỉ tới tỉnh/thành không tính.
          coalesce(/*<<<CO_PHUONG*/a.region_type = 'submarket'/*CO_PHUONG>>>*/, false) AS co_phuong,
          coalesce(/*<<<LOCATED_PENDING*/nullif(btrim(o.block_raw), '') IS NOT NULL OR o.unit_number ~* 'xx'/*LOCATED_PENDING>>>*/, false) AS ghi_toa,
@@ -271,8 +277,9 @@ short_by_win AS (
   GROUP BY w.time_window, w.since_day
 ),
 enrich AS (SELECT /*<<<ENRICH*/count(*) AS n FROM enrichment_proposals WHERE status = 'queued'/*ENRICH>>>*/),
--- SM1: bốn số mốc của S03 trên tin đang rao. Mỗi tin chỉ giữ một dòng hạng ở cấp mịn nhất, nên «hạng cấp dự án» gồm cả phân khu và toà:
--- đếm đúng cap = 'du_an' thì số sẽ tụt đúng ngày hạng cấp toà ra đời.
+-- SM1: bốn số mốc của S03 trên tin đang rao. «Có hạng cấp dự án» đọc offer_price_rank; 420 chỉ ghi cấp du_an và phuong, hạng
+-- cấp toà và phân khu ở bảng riêng 147 (CG11), nên hai vế phan_khu, toa của câu dưới không khớp dòng nào và số không đổi khi CG11
+-- ra đời. Câu đếm giữ như lời AC-2 SM1 đã ký; đổi thành cap = 'du_an' là hàng sau, cần chữ Mạnh (audit 02/12 Đ2).
 moc_hom_nay AS (
   SELECT jsonb_build_object(
            'ngay', (SELECT d FROM today)::text,
@@ -280,7 +287,7 @@ moc_hom_nay AS (
            'project_linked', count(*) FILTER (WHERE m.located),
            'building_linked', count(*) FILTER (WHERE m.toa_khop),
            'project_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap IN ('du_an', 'phan_khu', 'toa')),
-           'building_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap = 'toa'),
+           'building_ranked', count(*) FILTER (WHERE m.hang_toa AND o.property_type = 'apartment'),
            'stack_linked', count(*) FILTER (WHERE m.truc_khop),
            'unit_linked', count(*) FILTER (WHERE m.unit_linked)
          ) || CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(

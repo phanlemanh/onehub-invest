@@ -5,7 +5,7 @@ slug: chi-so-muc-gan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 veto_state:
@@ -87,3 +87,5 @@ Later: gửi cảnh báo ra kênh ngoài Ops; B1 thang bậc theo phường th�
 ## Notes
 
 - Hỏi-1, Hỏi-2: xem `decisions.jsonl` (dòng S1 dạng câu hỏi).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-04:
+  - Ngoài-1: sau khi chạy bù tay một ngày cũ, khung «Mức gắn» có thể hiện số của ngày cũ đó thay vì ngày mới nhất, tới lần chạy hằng ngày kế tiếp.
