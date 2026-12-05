@@ -1,0 +1,65 @@
+schema_version: 1
+slug: offer-unit-gom-mot-lan
+# AC-1 (a) và AC-5 chạy trên cụm dùng một lần; AC-1 (b), AC-2, AC-3, AC-4 chạy trên bản chép DB máy thu (M5: oneinvest_may_thu), tên
+# bản chép dạng oneinvest_suite_*. Probe dừng mã 2 khi DATABASE_URL không phải bản chép, không chạm DB nguồn.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/offer-unit-gom-mot-lan/probes/db.sh view
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, db/migrations/138_offer_unit_can_tu_phat_bieu.sql, pipeline/tests/offer-unit-gom*]
+    expected: "Cụm trống: fixture sinh đủ 8 ô viết trước (assert số ô = 8), mỗi ô có dòng; EXCEPT ALL hai chiều giữa offer_unit 138 và 160 = 0; đối chứng bỏ một dòng → chiều ngược = 1. Chiều đỏ: 160 bị sửa một điều kiện (bỏ rule ghep-can-ma) → EXCEPT ALL khác 0, thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_oug0412 bash _acceptance/offer-unit-gom-mot-lan/probes/that.sh view
+    long_running: 45
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql]
+    expected: "Bản chép DB máy thu: offer_unit 138 trên 1.000 dòng; EXCEPT ALL hai chiều với 160 = 0; đối chứng bỏ một dòng → 1. Nguồn chép in ở đầu ra."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_oug0412 bash _acceptance/offer-unit-gom-mot-lan/probes/that.sh so-600
+    long_running: 45
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, pipeline/sql/600_data_flow.sql]
+    expected: "Cùng bản chép, flow_now ghim: facts 7d, 30d, all và detail s03-moc-ngay của 600 với view 138 và 160 bằng nhau (bỏ computed_at, checked_at); unit_linked, stack_linked, days[].unitLinked S03 trên 0; đối chứng hạ một tin mức căn xuống trục → unit_linked giảm đúng 1. Viewdef kiểm trước mỗi lượt. Mọi lượt ROLLBACK."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_oug0412 bash _acceptance/offer-unit-gom-mot-lan/probes/that.sh toc-do
+    long_running: 45
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, pipeline/sql/600_data_flow.sql]
+    expected: "Làm nóng rồi năm vòng đảo thứ tự: trung vị 600 đủ với 160 ≤ 70% với 138; (600 đủ − 600 nền) với 160 ≤ 2 giây và ≤ 20% của 600 nền (600 nền bỏ ba khuôn số mốc của do-may-thu.mjs); EXPLAIN gan_can_link, truc_link: Aggregate dưới CTE gom loops=1 với 160; với bản 138, mỗi CTE chậm hơn bản mới ít nhất 5 lần; tải trên 8 thì bỏ vòng, thiếu năm vòng thì mã 2; in số thô và tải. Chiều đỏ: thay 160 bằng 138 → cả ba điều kiện đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_oug0412 bash _acceptance/offer-unit-gom-mot-lan/probes/that.sh noi-doc
+    long_running: 45
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, db/migrations/148_gan_tin_len_cloud.sql]
+    expected: "offer_registry_link trước và sau 160 bằng nhau hai chiều, khác rỗng; tên, kiểu, thứ tự cột và quyền offer_unit giữ nguyên; đối chứng hạ một tin mức căn → offer_registry_link lệch; đối chứng thêm một cột → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_oug0412 bash _acceptance/offer-unit-gom-mot-lan/probes/db.sh ap
+    paths: [db/migrations/160_offer_unit_gom_mot_lan.sql, db/migrations/138_offer_unit_can_tu_phat_bieu.sql]
+    expected: "Áp 160 hai lần: băm định nghĩa view không đổi; DB chỉ có 131 và DB thiếu offer_unit: dừng, thông điệp «160: cần áp 138 trước»; áp lại khối 138: pg_get_viewdef trùng bản trước; so văn bản 160 và 138 chỉ khác MATERIALIZED, chú thích, chốt; bộ test ghép trục, căn (131) xanh khi áp thêm 160."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: judgment
+    question: "ap-may-thu.md có đủ năm thứ (lệnh áp, số chạy thử, sao lưu định nghĩa view cũ, cách lùi, lệnh kiểm sau), lệnh chạy được từ chính tệp, không ghi dữ liệu nào ngoài định nghĩa view?"
+    inputs: [_acceptance/offer-unit-gom-mot-lan/ap-may-thu.md]
+    expected: "Có đủ năm thứ, mỗi thứ kèm lệnh hoặc số cụ thể; lệnh kiểm sau gọi được từ chính tệp; không câu nào ghi hay xoá dữ liệu, chỉ thay định nghĩa view."
+    paths: [_acceptance/offer-unit-gom-mot-lan/ap-may-thu.md]
+    evidence_required: [verifier, verified_at, rationale]
