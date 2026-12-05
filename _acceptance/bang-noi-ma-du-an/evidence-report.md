@@ -2,47 +2,59 @@
 schema_version: 2
 feature_slug: bang-noi-ma-du-an
 verdict: REJECT
-failed_evals: [E4, E5, E7, E8]
-reason:
-verified_by: fresh-context verification subagent
+failed_evals: [E9]
+reason: "E9 đỏ (lệch bộ đo S1 một bản ghi S07 — lỗi đếm của phép so E9); soát độc lập tái hiện lỗi AC-5: áp hai lượt rồi đảo đủ luật còn 90 bí danh sống"
+verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 44e8a024b6ae4ce36de8629de34610e0b614da97
+verified_commit: cb5331105ca20058e135d476afc4cd08242e575f
 human_signoff:
 ---
 
-# Evidence Report: bang-noi-ma-du-an (round 4)
+# Evidence — bang-noi-ma-du-an, vòng 5 (S4-r5, vòng cuối theo lời Mạnh)
 
-| Eval | Criterion | Executor | Verdict |
+Chấm tại `cb5331105ca20058e135d476afc4cd08242e575f` (mã = eb1447946; commit cuối chỉ thêm một dòng decisions.jsonl), 2026-12-05
+13:42Z – 14:08Z trên M5. Làn tay theo phán của GS 05/12: tệp args `s4-args.mjs` round 5 nặng 137 KB, Workflow chỉ nhận args nội
+dòng nên không gọi acceptance-verify. Mỗi eval chạy NGUYÊN chuỗi cmd đã giải trong tệp args round 5 (sha256 tệp args
+`b268a473878657da9cd8311a3e280e6c144593ed46643e32274272f205bc8ad1`, `.acceptance-runs/bang-noi-ma-du-an/s4-args-r5.json`), dòng
+run-log do bộ chạy ghi lúc chạy. Carry theo s4-args: E2 (từ r4, `minted-bang-noi-ma-du-an-E2-r4`, sha 44e8a024b) và panel E10
+(từ r3, inputsHash `c5be8ef9…`).
+
+Rào của GS trong lượt:
+- Lượt E1 đầu (`…E1-20261205T134254-m5`) chạy với `PGOPTIONS=-c default_transaction_read_only=on`; rào lọt vào tiến trình node
+  nên chặn cả DB lượt `oneinvest_suite_da3_*` — ghi run-log «hạ tầng: rào PGOPTIONS của GS», chạy lại không rào (GS phán (d)).
+- Lượt E7, E8 đầu (`…E7-20261205T140210-m5`, `…E8-20261205T140320-m5`) đỏ vì `CREATE DATABASE … TEMPLATE oneinvest_may_thu` bị
+  từ chối khi một phiên pg_dump khác đang nối — ghi run-log «hạ tầng: may_thu bị pg_dump giữ», chạy lại.
+- Thay rào: mọi probe in «DB thử … dựng từ oneinvest_may_thu» (có đủ). Trên oneinvest_may_thu: pg_stat_database trước/sau E1–E8
+  xact_commit 10660→10712, tup_inserted 1065=1065, tup_updated 2784→2791 (chỉ catalog: pg_statistic, pg_authid, pg_database do
+  ANALYZE và CREATE DATABASE), tup_deleted 826=826; thước GS chốt sau — tổng n_tup_ins+upd+del của pg_stat_user_tables — 0 trước,
+  0 sau. Không còn DB `oneinvest_suite_da3_*` sót. Cổng tải (tải 1′ < 9 và số làn < 3) chặn trước mỗi lệnh; lượt E1 đầu khởi
+  khi số làn là 3 (lỗi của phiên chấm, đã báo GS).
+
+| Eval | AC | Executor | Verdict |
 |---|---|---|---|
 | E1 | AC-1 | script | PASS |
-| E2 | AC-2 | test | PASS |
+| E2 | AC-2 | test | PASS (carry r4) |
 | E3 | AC-3 | script | PASS |
-| E4 | AC-4 | script | FAIL |
-| E5 | AC-5 | script | FAIL |
+| E4 | AC-4 | script | PASS |
+| E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
-| E7 | AC-7 | script | FAIL |
-| E8 | AC-8 | test | FAIL |
-| E9 | AC-9 | script | PASS |
-| E10 | AC-3 | judgment | đề xuất FAIL (panel giữ nguyên từ round 3), chờ người quyết ở Cổng 2 |
-| E11 | AC-9 | script | PASS |
-| E12 | AC-9 | script | PASS |
-| E13 | AC-9 | script | PASS |
-
-Verdict tổng REJECT vì bốn eval máy đỏ: E4, E5, E7, E8. Hai nguyên nhân gốc:
-- Trigger `danh_ba_chi_them()` của `registry_aliases` chặn lệnh nghỉ bí danh lần hai («chỉ được nghỉ bí danh một lần (retired_at)») ở cả probe `ap.sh` (E4, E5) lẫn probe `ben-doc.sh` (E7).
-- Ca `BN-AC-8` ở `app/tests/registry-nguon-chua-noi.test.tsx` báo «bản chép có mã S10 nối ở bảng tay mà project_links chưa có» (E8). Cùng ca này làm đỏ suite `app_ui`, lệnh suite không gắn eval.
+| E7 | AC-7 | script | PASS |
+| E8 | AC-8 | test | PASS |
+| E9 | AC-9 | script | FAIL |
+| E10 | AC-3 | judgment | panel FAIL (carry r3), chờ người |
+| E11–E13 | AC-9 | script (suite pipeline a/b/that) | không chạy: vòng đỏ ở E9, tiết kiệm M5 (GS phán) |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-bang-noi-ma-du-an-E1-r4
+  run_id: bang-noi-ma-du-an-E1-20261205T134940-m5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/bo-chuyen.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T13:50:02Z
   output: |
-    rỗng giả S16: {"ten":0,"dia_chi":0}
+    ℹ tests 10 · pass 10 · fail 0; DB thử dựng từ oneinvest_may_thu
 
 - eval: E2
   run_id: minted-bang-noi-ma-du-an-E2-r4
@@ -51,112 +63,77 @@ Verdict tổng REJECT vì bốn eval máy đỏ: E4, E5, E7, E8. Hai nguyên nh�
   verifier: _acceptance/bang-noi-ma-du-an/probes/xep-nga.sh
   verified_at: 2026-11-29T00:10:00Z
   output: |
-    ℹ duration_ms 88.708833
+    carry từ vòng 4 theo s4-args round 5 (paths không chạm delta)
 
 - eval: E3
-  run_id: minted-bang-noi-ma-du-an-E3-r4
+  run_id: bang-noi-ma-du-an-E3-20261205T135002-m5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/the.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T13:50:16Z
   output: |
-    ℹ duration_ms 75.846584
+    ℹ tests 4 · pass 4 · fail 0
 
 - eval: E4
-  run_id: minted-bang-noi-ma-du-an-E4-r4
-  exit_code: 1
+  run_id: bang-noi-ma-du-an-E4-20261205T135016-m5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/ap.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T13:50:58Z
   output: |
-    ✔ BN-AC-4 BN-AC-5 dong noi san cua hang khac: ap khong doi rule_id, lui trọn khong cham, bi danh con hieu luc
-    ✔ BN-AC-5 dao-luat-chi-dao-luat-DA3: luat cua DA55, DA42, DA32, phan khu S16 bi tu choi co ten, 0 dong doi
-    ℹ tests 6 / pass 5 / fail 1
-    ✖ BN-AC-4 ap-bam-sai-khong-ghi-bam-dung-ghi-du-lan-hai-khong-doi
-      error: registry_aliases: chỉ thêm — chỉ được nghỉ bí danh một lần (retired_at), id 602645
-      where: PL/pgSQL function danh_ba_chi_them() line 20 at RAISE
-      at pipeline/tests/noi-du-an-nguon.itest.mjs:99
+    ℹ tests 7 · pass 7 · fail 0
 
 - eval: E5
-  run_id: minted-bang-noi-ma-du-an-E5-r4
-  exit_code: 1
+  run_id: bang-noi-ma-du-an-E5-20261205T135058-m5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/ap.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T13:51:49Z
   output: |
-    Cùng lệnh probe ap.sh với E4 (một lần chạy phủ cả hai eval); ca đỏ là BN-AC-4 ở trên, lỗi trigger nghỉ bí danh lần hai.
-    ✔ BN-AC-5 dao-luat-chi-dao-luat-DA3 xanh riêng lẻ, nhưng lệnh gộp E4+E5 không đạt.
+    ℹ tests 7 · pass 7 · fail 0 (cùng probe ap.sh với E4; mọi ca BN-AC-5 chạy trong một giao dịch — xem review-findings)
 
 - eval: E6
-  run_id: minted-bang-noi-ma-du-an-E6-r4
+  run_id: bang-noi-ma-du-an-E6-20261205T140149-m5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/noi-san.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T14:02:10Z
   output: |
-    ℹ duration_ms 70.611125
+    ℹ tests 1 · pass 1 · fail 0
 
 - eval: E7
-  run_id: r4-l6-1-20261129001000
-  exit_code: 1
+  run_id: bang-noi-ma-du-an-E7-20261205T140442-m5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/ben-doc.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T14:06:47Z
   output: |
-    chiều đỏ phần 1: cấy bí danh S09 dạng toà → phép so bản đồ bí danh toà S09 đỏ
-    giá trị trước áp: {"biDanh":{"S09":"5e2cfc9f5c041ebaa61e2019d22bfe44","S08":"9568f1f96983246e3c9ab4f73b7765fa"},"dauRa":{}}
-    bằng danh-ba-vat-the + s09-dung (giá trị đọc vào, giá trị ghi ra, tóm tắt) ở ba mốc
-    error: registry_aliases: chỉ thêm — chỉ được nghỉ bí danh một lần (retired_at), id 591906
-      at pipeline/scripts/noi-du-an-nguon-that.mjs:154 (benDocThat)
-    ĐỎ: bên đọc thật lỗi ở mốc chiều đỏ
+    bên đọc thật ba mốc khớp; chiều đỏ phần 2: nghỉ một bí danh toà S09 dung() đang dùng → đầu ra bên đọc đổi
 
 - eval: E8
-  run_id: minted-bang-noi-ma-du-an-E8-r4
-  exit_code: 1
+  run_id: bang-noi-ma-du-an-E8-20261205T140657-m5
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/o-man.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T14:07:30Z
   output: |
-    ✖ BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links lan project_links
-      AssertionError: bản chép có mã S10 nối ở bảng tay mà project_links chưa có
-      at app/tests/registry-nguon-chua-noi.test.tsx:72:12
-    ℹ tests 8 / pass 7 / fail 1
+    ℹ tests 10 · pass 10 · fail 0
 
 - eval: E9
-  run_id: minted-bang-noi-ma-du-an-E9-r4
-  exit_code: 0
+  run_id: bang-noi-ma-du-an-E9-20261205T140730-m5
+  exit_code: 1
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh
-  verified_at: 2026-11-29T00:10:00Z
+  verified_at: 2026-12-05T14:07:53Z
   output: |
-    ℹ duration_ms 21832.782042
-
-- eval: E11
-  run_id: minted-bang-noi-ma-du-an-E11-r4
-  exit_code: 0
-  baseline: n-a
-  verifier: config:executors.suite.pipeline_a
-  verified_at: 2026-11-29T00:10:00Z
-  output: |
-    ℹ duration_ms 411834.679958
-
-- eval: E12
-  run_id: minted-bang-noi-ma-du-an-E12-r4
-  exit_code: 0
-  baseline: n-a
-  verifier: config:executors.suite.pipeline_b
-  verified_at: 2026-11-29T00:10:00Z
-  output: |
-    ℹ duration_ms 163876.985375
-
-- eval: E13
-  run_id: r4-l11-1-20261129001000
-  exit_code: 0
-  baseline: n-a
-  verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-11-29T00:10:00Z
-  output: |
-    ℹ duration_ms 3302194.054166
+    ✖ BN-AC-9 dau-cuoi tren ban chep: nga bang bo do S1, o tach hai hieu ung, dao ve cot doi pham vi
+    AssertionError: ngả của thẻ phải bằng bộ đo S1 (app/probes/da3-dau-cuoi.test.tsx:94)
+    actual: [ 'S07 nhieu_nut: DA3 1, bộ đo S1 2', 'S07 khong_khop: DA3 5719, bộ đo S1 5718' ]
+    Bản ghi lệch: S07 mã 6367 — S1 xếp «nhiều nút» ở ngả K4 (nút 673 cách 931 m, nút 676 cách 317 m, trùng từ 0,5); DA3 không có
+    K4 (Out of scope) nên ra khong-khop, đúng hợp đồng. Phép so E9 (~dòng 63–64) chỉ cộng s1.bong.K4 vào «không khớp», bỏ ca
+    «nhiều nút tại K4» → đỏ do thước. Bản ghi nhiều nút còn lại (mã 5140, tại T) khớp hai phía.
+    Probe ghi đè evidence/dau-cuoi.md và evidence/the-S07.md; phiên chấm giữ bản lượt này ở
+    .acceptance-runs/bang-noi-ma-du-an/lan-tay/evidence-r5/ và trả hai tệp hồ sơ về bản cũ (đầu vào panel E10 carry).
 
 ### Judgment
 
@@ -173,53 +150,18 @@ Verdict tổng REJECT vì bốn eval máy đỏ: E4, E5, E7, E8. Hai nguyên nh�
     - Ghi chú xác minh cho #107 The Heritage Láng Hạ và #293 Sunshine River Park, hoặc gỡ chúng khỏi thẻ.
   human_override:  # chi nguoi ghi
 
-### Lệnh suite (hồi quy)
+### Suite
 
-- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-bang-noi-ma-du-an-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r4
-  exit_code: 0
-  verified_at: 2026-11-29T00:10:00Z
+E11–E13 (pipeline a/b/that) và các suite khác không chạy ở vòng này: vòng đỏ ở E9, tiết kiệm M5 (GS phán 05/12).
 
-- cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-bang-noi-ma-du-an-SUITE-lint-r4
-  exit_code: 0
-  verified_at: 2026-11-29T00:10:00Z
+## Review
 
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-bang-noi-ma-du-an-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r4
-  exit_code: 1
-  verified_at: 2026-11-29T00:10:00Z
-  note: 1317 ca, 1307 đạt, 1 đỏ (BN-AC-8 ở app/tests/registry-nguon-chua-noi.test.tsx, cùng ca với E8), 9 bỏ qua. Lệnh này không gắn eval nào.
-
-- cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-bang-noi-ma-du-an-SUITE-test_lint_rules-r4
-  exit_code: 0
-  verified_at: 2026-11-29T00:10:00Z
-
-- cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-bang-noi-ma-du-an-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r4
-  exit_code: 0
-  verified_at: 2026-11-29T00:10:00Z
-
-Ghi chú phiên chấm M5 (sau lượt, không đổi verdict của kit): vòng 4 (vượt trần, lời Mạnh «Chấm thêm một lượt» 00:09Z 29/11) trên 44e8a024b6ae4ce36de8629de34610e0b614da97 bằng kit 2.37.0; soát ac4f3fe2b-20261128T233116 (app chỉ QV-AC-5), đầu nhánh chỉ thêm một dòng decisions.jsonl. Kit REJECT: E4, E5, E7, E8 đỏ thật trên bản chép 08:58Z — E4/E5 và E7 vấp trigger danh_ba_chi_them «chỉ được nghỉ bí danh một lần», E8 vấp tiền điều kiện «bản chép có mã S10 nối ở bảng tay mà project_links chưa có» (cùng ca làm đỏ suite app_ui). Không phải chập chờn hạ tầng: lỗi xác định của mã/test. Vòng cuối — dừng, không vá tiếp. E10 giữ phán của người (carried từ vòng 3). Kit báo runLogWriteFailed — run-log do phiên chấm ghi.
-
-## Known limits
-
-## Ngoài hợp đồng
-
-## Analyst
-
-carried tu round 2 — baseline khong do lai round nay.
-
-Baseline khong do: evals.yaml không đổi từ lần đo baseline cuối (round 2), nên mọi eval ghi baseline n-a ở round này.
-
-Eval không phân biệt (xanh cả hai phía): không có.
-
-## Variance
-
-none — mọi eval đều chạy một lần (xác định), không eval nào có pass_rate lẫn.
+Soát độc lập (tác tử chỉ đọc, ngữ cảnh mới) — xem `review-findings.md`. Một lỗi trong hợp đồng ĐÃ TÁI HIỆN trên DB lượt
+`oneinvest_suite_da3_review` (dựng TEMPLATE oneinvest_may_thu, đã xoá): AC-5 — áp S07 hai lượt ở hai giao dịch rồi đảo đủ tám
+luật, còn 90 bí danh `du_an/` sống (26 K2 + 64 K3), băm bí danh còn hiệu lực `3ca2ee15…` ≠ trước áp `e3a7ba67…`.
 
 ## Iterations
 
 Round 1 đến 3: chi tiết ở run-log.jsonl và các bản review trước; panel E10 từ round 3 được giữ nguyên.
 Round 4: E4, E5, E7, E8 đỏ. Nguyên nhân là trigger `danh_ba_chi_them()` chặn nghỉ bí danh lần hai (E4, E5, E7) và ca BN-AC-8 bắt mã S10 nối ở bảng tay mà project_links chưa có (E8). Trả về làm lại.
+Round 5 (vòng cuối theo lời Mạnh, làn tay trên M5): E1, E3–E8 đạt (E4, E5, E7, E8 đã sửa); E9 đỏ do phép so đếm thiếu ca «nhiều nút tại K4» của bộ đo S1; soát độc lập tái hiện hồi quy AC-5 của bản sửa d-…-71 (90 bí danh sống sau đảo đủ luật). REJECT; vòng 6 cần lời Mạnh.

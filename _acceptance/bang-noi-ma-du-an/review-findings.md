@@ -1,71 +1,44 @@
-# Review findings: bang-noi-ma-du-an (round 4)
+# Review findings — bang-noi-ma-du-an, vòng 5 (S4-r5)
+
+Soát bởi một tác tử chỉ đọc, ngữ cảnh mới, trên M5 (làn tay theo phán của GS 05/12): diff vùng vật 52d931cd2..cb5331105, hợp
+đồng, sổ S4-r4. Tái hiện trên DB lượt `oneinvest_suite_da3_review` dựng TEMPLATE oneinvest_may_thu, đã xoá; không ghi
+oneinvest_may_thu, oneinvest hay tệp kho. Bản vòng 4 giữ ở `.acceptance-runs/bang-noi-ma-du-an/lan-tay/review-findings-r4.md`.
 
 ## Trong hợp đồng
 
-- **daoLuat cho nghỉ cả bí danh đã có trước lượt áp, nên lùi không trả về đúng trạng thái cũ**
-  AC: AC-5
-  file: `pipeline/noi-du-an-nguon.mjs:224`
-  severity: medium
-  source: bugs
-  detail: Trong apThe, khi đã có sẵn một bí danh sống `du_an/<mã>` trỏ đúng `node:<id>` (biến a, có a.object_key === key), lệnh không chèn bí danh mới mà chỉ cập nhật project_links sang rule DA3. daoLuat sau đó cho nghỉ MỌI bí danh sống khớp (mã, nút) của các dòng noi thuộc rule ấy (UPDATE registry_aliases ... FROM project_links pl WHERE pl.rule_id = $2 ... AND a.object_key = 'node:' || pl.asset_node_id). Bí danh này không do DA3 ghi, vậy mà vẫn bị cho nghỉ, nên đảo luật không trả lại trạng thái trước áp: bí danh sống ít hơn lúc trước. Ca dễ gặp là S16 nối chép cứng (ngả giu, không có dòng project_links của hàng khác) mà một bên khác đã ghi bí danh `du_an/<slug>`. Hôm nay DB máy thu chưa có bí danh du_an/ nào của S07, S10, S16 nên chay-thu-lui.sh vẫn xanh. Lỗi nằm ở logic: apThe không ghi lại bí danh nào do chính nó tạo, còn daoLuat không phân biệt bí danh do DA3 tạo với bí danh có sẵn. Cách sửa: chỉ cho nghỉ bí danh tạo trong lượt áp (ghi rule_id hay thời điểm lên bí danh), hoặc gặp bí danh có sẵn thì coi dòng đó là nối sẵn của hàng khác.
-  rationale: AC-5 đòi đảo đủ luật thì băm bí danh còn hiệu lực bằng trước áp, và AC-4 đòi bí danh có sẵn không đổi; đảo cho nghỉ bí danh có sẵn là vi phạm trực tiếp.
+1. **AC-5: áp lại sau khi đã áp một lần, đảo đủ mọi luật vẫn để bí danh sống** — mức vừa, ĐÃ TÁI HIỆN.
+   - Chỗ: `pipeline/noi-du-an-nguon.mjs` ~228–233 (điều kiện `a.first_seen >= r.decided_at` trong `daoLuat`) cùng `apThe`
+     ~150–175. Hồi quy do bản sửa d-…-71 (khuôn cũ nghỉ mọi bí danh sống khớp (mã, nút)).
+   - Cơ chế: lượt 2 ghi lại mọi dòng nối dưới luật mới, nhưng bí danh đã đúng nút không ghi lại nên `first_seen` vẫn là giờ lượt
+     1; `daoLuat` của luật lượt 2 bỏ qua chúng, luật lượt 1 không còn dòng nào trỏ tới.
+   - Tái hiện (CLI `noi-du-an-nguon.mjs`, mỗi lệnh một giao dịch): áp S07 lượt 1 (luật #7–#10) → đảo #9 (T) → áp lượt 2 (luật
+     #11–#14) → đảo đủ #7, #8, #10–#14. Bí danh `du_an/` S07 sống: trước áp 0 → sau lượt 1 347 → sau đảo #9 90 → sau lượt 2 347
+     → sau đảo đủ **90** (26 K2 + 64 K3), dòng nối 0 noi / 6.074 chua_noi; băm bí danh còn hiệu lực `3ca2ee15…` ≠ trước áp
+     `e3a7ba67…`.
+   - Chiều đỏ không bắt được: mọi ca BN-AC-5 chạy trong một giao dịch (`trongGiaoDich`), nên `decided_at` = `first_seen`.
+   - Hướng sửa: nhận bí danh của lượt theo «không có bí danh sống khớp trước lượt áp đầu tiên của DA3» hoặc ghi id bí danh vào
+     luật; thêm ca hai giao dịch.
+2. **E9 đỏ do thước: phép so đếm thiếu ca «nhiều nút tại K4» của bộ đo S1** — mức vừa (thước, không phải mã hàng).
+   - Chỗ: `app/probes/da3-dau-cuoi.test.tsx` ~63–64 chỉ cộng `s1.bong.K4` vào «không khớp».
+   - Bản ghi: S07 mã 6367 (vn-hanoi, xã vn-hanoi-viet-hung). S1 xếp «nhiều nút» tại K4 với nút 673 (931 m, khác xã) và nút 676
+     (317 m, cùng xã), trùng từ 0,5. DA3 không có K4 (Out of scope) nên ra `khong-khop` — đúng hợp đồng. Bản ghi nhiều nút còn
+     lại (mã 5140, tại T, nút 329 và 346) khớp hai phía.
+   - Hướng sửa: cộng «nhiều nút tại K4» của S1 vào «không khớp»; đổi số AC-9 («bộ đo: 5.717 + K4 2») cho dữ liệu hiện tại
+     (thẻ S07 hôm nay: K2 26, K3 64, T 257) hoặc ghi sổ lý do.
+3. Probe E7 chiều đỏ phần 1 chỉ băm `registry_aliases` mà chính probe vừa cấy (hằng đúng, phép so phụ — đúng sổ d-…-74). Thấp.
 
-- **Đo chỉ dẫn thay vì đầu ra (hình 1): chiều đỏ E7 băm lại chính bí danh vừa cấy, không băm đầu ra bên đọc**
-  AC: AC-7
-  file: `pipeline/scripts/noi-du-an-nguon-that.mjs:175`
-  severity: high
-  source: measurement
-  detail: Phần 2 (`benDocThat --cay-do`): dòng GIA_TRI gồm `biDanh` (md5 của `value || '>' || object_key` FROM registry_aliases do probe tự viết SQL) và `dauRa` (phần chênh của dung()). ben-doc.sh dòng `[ "$(gt "$RD")" != "$(gt "$R0")" ]` chỉ đòi GIA_TRI khác. Đột biến UPDATE object_key của một bí danh toà S09 nên `biDanh.S09` chắc chắn đổi vì probe băm đúng bảng nó vừa sửa, nên chiều đỏ qua dù dung()/buocS09DanhBa có đọc bí danh ấy hay không. Phần 1 cũng vậy: `--cay-do` INSERT bí danh 'da3-cay-do/toa-x' rồi grep 'LỆCH bên đọc bi-danh-toa-S09 (SQL)', tức phép băm SQL của probe trên registry_aliases (chính comment trong code ghi «SQL của probe, không phải bên đọc»). evals.yaml E7 hứa «phép so của s09-dung đỏ, gọi tên bên đọc», nhưng không ca đỏ nào chứng được rằng đầu ra của s09-dung hay danh-ba-vat-the nhạy với đột biến. Muốn chứng thì phải assert trên `dauRa` hoặc `TOM_TAT`, mà probe in ra «tóm tắt số đếm KHÔNG đổi» mà vẫn xanh.
-  rationale: AC-7 đòi chiều đỏ chứng được phép so của bộ dùng S09 nhạy với bí danh cấy; phép đo hiện băm chính bảng bí danh nên chưa chứng được.
+## Đã kiểm, không thấy lỗi
 
-- **Đo chỉ dẫn thay vì đầu ra (hình 1): E4 «áp lần hai đếm và băm không đổi» chỉ kiểm cờ tự khai khongDoi**
-  AC: AC-4
-  file: `pipeline/tests/noi-du-an-nguon.itest.mjs:101`
-  severity: medium
-  source: measurement
-  detail: evals.yaml E4 hứa «áp lần hai thoát 0, đếm và băm không đổi». Ca BN-AC-4 chỉ có `assert.equal(lan2.khongDoi, true, "áp lần hai không đổi")`. Cờ này do chính apThe trả về (nhánh `the.ds.every(dungRoi)`), không đo trạng thái DB. Sau lần áp thứ hai không có `demBon()` hay `banChup()` nào so với sau lần một, nên một bản apThe vẫn ghi (ví dụ chèn dòng project_link_rules trước khi trả khongDoi, hay đổi rule_id) mà vẫn trả cờ true thì ca vẫn xanh.
-  rationale: AC-4 đòi áp lần hai không đổi gì, nhưng phép kiểm chỉ đọc cờ tự khai chứ không so trạng thái dữ liệu.
-
-- **Assert chuỗi có mặt thay cho quan hệ (hình 3): «danh sách chưa nối mang lý do của project_links» không phân biệt được với hằng mặc định của doc.ts**
-  AC: AC-8
-  file: `app/tests/registry-nguon-chua-noi.test.tsx:121`
-  severity: medium
-  source: measurement
-  detail: `assert.deepEqual([...lyDo], ["khong-vi-tri"], "danh sách chưa nối mang lý do của project_links")`. Trong doc.ts, nhánh S10 của sqlChuaNoi là `coalesce(max(pl.ly_do), max(l.ly_do), 'khong-vi-tri')`, tức bên đọc tự rơi về đúng chuỗi ấy khi project_links không có lý do. Assert chỉ kiểm chuỗi có mặt, nên vẫn xanh dù bên đọc không đọc cột ly_do của project_links. Lời hứa ở E8 là một quan hệ (lý do trên màn bằng ly_do của dòng project_links tương ứng), cần so theo từng mã với `SELECT ly_do FROM project_links WHERE source='S10'`, hoặc cấy một ly_do khác 'khong-vi-tri'.
-  rationale: AC-8 nêu rõ danh sách chưa nối mang lý do của project_links; phép kiểm không phân biệt được với giá trị mặc định.
+Trigger `danh_ba_chi_them` (chỉ đặt `retired_at` một lần); luật khớp (chặn cùng tỉnh trước mọi căn cứ, ≥ 2 nút ra
+`nhieu-nut`, K1 không bắn vì `mst: null`); nối có sẵn (`cuaHangKhac`, `daoLuat` từ chối luật S08/S09 và luật ngoài DA3); không
+migration trong diff; bên đọc Ops (`doc.ts`, `registry-view.tsx`: tập S07/S16, S09 theo DA42, S10 không cộng); mọi probe chỉ
+dựng DB `oneinvest_suite_da3_*` và dừng khi URL không phải `oneinvest_suite_*`.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
-Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
-
-- **docNoiSan bỏ qua bảng nối tay s10_project_links: apThe S10 ghi project_links 'chua_noi' cho dự án đã 'noi' ở s10_project_links**
-  Người dùng thấy gì: Khi có dự án S10 đã được nối tay, kho có thể ghi nó là chưa nối ở một bảng khác. Số trên màn Ops vẫn đúng, nhưng thẻ duyệt và bên chỉ đọc bảng chung sẽ coi dự án đó là chưa nối.
-  Căn cứ: Hiện chưa có dòng nối tay S10 nào nên chưa ai bị ảnh hưởng, màn Ops vẫn đếm đúng, và sửa sau không mất dữ liệu.
-  file: `pipeline/lib/khop-du-an.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **docNoiSan bỏ qua bảng nối tay s10_project_links: S10 đã nối tay vẫn bị ghi chua_noi/khong-vi-tri**
-  Người dùng thấy gì: Dự án S10 đã nối tay có thể bị thẻ báo là chưa nối. Hiện bảng nối tay S10 còn trống nên chưa ai thấy sai.
-  Căn cứ: Chưa có dữ liệu bị ảnh hưởng, số trên màn không sai, và sửa sau không làm mất gì.
-  file: `pipeline/lib/khop-du-an.mjs`
+- **Probe dau-cuoi.sh ghi đè tệp evidence của hồ sơ khi chạy eval**
+  Người dùng thấy gì: Mỗi lượt chấm E9 làm đổi `evidence/dau-cuoi.md` và `evidence/the-S07.md` trong cây hồ sơ, kể cả tệp là đầu vào của panel E10, nên cây bẩn sau lượt và băm đầu vào của hội đồng có thể đổi mà không ai chấm lại.
+  Căn cứ: `_acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh` chép hai tệp vào `evidence/` khi nội dung khác; lượt E9 vòng 5 đổi the-S07.md (K2 11→26, T 274→257); phiên chấm giữ bản lượt ngoài git và trả hai tệp về bản cũ.
+  file: `_acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh`
   severity: low
   Đề xuất: known-limits
-
-- **Assert chuỗi có mặt thay cho quan hệ (hình 3): chân ô dòng S10 và dòng S09 tập cũ chỉ kiểm theo khuôn regex, không kiểm số**
-  Người dùng thấy gì: Dòng ghi chú dưới ô trên màn Ops có thể in nhầm số mà bài kiểm vẫn không báo. Con số chính của ô không bị ảnh hưởng.
-  Căn cứ: Chỉ là dòng chú thích phụ, người dùng nhìn là thấy, và sửa sau rẻ, không mất dữ liệu.
-  file: `app/tests/registry-nguon-chua-noi.test.tsx`
-  severity: low
-  Đề xuất: known-limits
-
-- **Assertion âm tính đứng một mình (hình 4): thông điệp ghim «300» và «cung-tinh» là nhãn ô do test tự viết**
-  Người dùng thấy gì: Bài kiểm vẫn chứng được đúng ô bị đỏ, chỉ phần ghim chữ trong thông báo lỗi là yếu. Người dùng cuối không thấy gì khác.
-  Căn cứ: Ảnh hưởng nhỏ nhất, chỉ chất lượng thông báo của bài kiểm, và sửa tốn công hơn lợi ích.
-  file: `pipeline/scripts/khop-du-an.test.mjs`
-  severity: low
-  Đề xuất: wont-fix
-
-## Chưa adversarial-verify (refuter chết)
-
-⚠ Cụm ngoài vùng phủ: 2/8 lỗi rơi vào file không bộ đo nào phủ (pipeline/scripts/noi-du-an-nguon-that.mjs, pipeline/scripts/khop-du-an.test.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
