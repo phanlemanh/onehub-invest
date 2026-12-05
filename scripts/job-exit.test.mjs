@@ -96,6 +96,8 @@ function runJob(root, script, env = {}, via = {}) {
   writeFileSync(calls, "");
   // apify-facebook-daily ghi mốc snapshot đã nạp — xoá để mỗi lượt thấy cùng một dãy bước
   rmSync(path.join(root, "pipeline/logs/apify-daily.state"), { force: true });
+  // cloud-sync ghi dấu bước phụ (HT10, nhịp 15′) — xoá để mỗi lượt chạy đủ bước như ma trận đòi; nhịp có ca riêng ở cloud-sync-nhip.test.mjs
+  rmSync(path.join(root, "pipeline/logs/cloud-sync-phu.last"), { force: true });
   const r = spawnSync("/bin/bash", [via.scriptPath ?? path.join(root, script), ...(JOBS_ARGS[script] ?? [])], {
     cwd: via.cwd ?? root,
     env: {
