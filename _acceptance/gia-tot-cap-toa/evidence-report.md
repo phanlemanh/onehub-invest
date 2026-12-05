@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d4c2be5ba731621ca86e8f45fcb11ce998f4476c
+verified_commit: 4e3d88676872f347def2541cf15049f97481411b
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -202,3 +202,7 @@ Round 4: E6, E7, E10, E11 chạy lại và đạt; E1–E5, E8, E9 mang sang t�
 ### Re-pin lần 1 — 2026-12-02, do ghim sau S4 vòng 4 PASS (sửa AC-6), theo lời GS
 run_id: repin-20261202T130835Z-92733
 sha: d4c2be5ba731621ca86e8f45fcb11ce998f4476c · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E10 · AC không có chốt máy: AC-10
+
+### Re-pin lần 2 — 2026-12-05, do gộp main f181dc3ed (HG1) và sửa test mười khoá sau GT8, ghim lại trên M5
+run_id: repin-20261204T234721Z-74043
+sha: 4e3d88676872f347def2541cf15049f97481411b · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E10 · diff chạm vật đo ngoài làn máy: E10 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-10
