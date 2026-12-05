@@ -110,8 +110,9 @@ Q "SELECT (pg_get_viewdef('public.offer_unit'::regclass) LIKE '%can_pb%')::int" 
 ```
 
 Lệnh (d) đọc đúng dấu mà phép đo `db-ap.mjs` (E6, run_id `offer-unit-gom-mot-lan-E6-20261204-lai2`, «view sau 160 có gom AS
-MATERIALIZED») và `that-chung.mjs` (E4, đổi qua lại 138 ↔ 160) đã kiểm trên bản chép M5. Ba dòng `Q` nguyên văn ở trên: **chưa chạy
-thử**.
+MATERIALIZED») và `that-chung.mjs` (E4, đổi qua lại 138 ↔ 160) đã kiểm trên bản chép M5. Ba dòng `Q` nguyên văn ở trên đã chạy thử
+trên M5, khớp kỳ vọng: DB `oneinvest_suite_oug0412` (bản chép DB của M5), lúc 2026-12-04T23:59:11Z, người chạy M5.chấm-2. Bản 138
+ra 0 · 1 · 1; bản 160 ra 1 · 2 · 1. Sau lượt thử, DB thử được trả về bản 160.
 
 **Mức đạt:** (d) ra 1 · 2 · 1 sau áp (0 · 1 · 1 trước áp), (c) bằng ở cả hai dòng, và bước làm tươi ở (b) xong không chậm hơn thời gian ghi ở bước 0.
 
