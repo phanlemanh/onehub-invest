@@ -1,0 +1,18 @@
+{"ts":"2026-12-05T06:10:04Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E1-r1","evalId":"E1","exit_code":0}
+{"ts":"2026-12-05T05:48:03Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E2-r1","evalId":"E2","exit_code":0}
+{"ts":"2026-12-05T05:48:31Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E3-r1","evalId":"E3","exit_code":1}
+{"ts":"2026-12-05T05:50:38Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E4-r1","evalId":"E4","exit_code":0}
+{"ts":"2026-12-05T05:50:52Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E5-r1","evalId":"E5","exit_code":0}
+{"ts":"2026-12-05T06:07:52Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E6-r1","evalId":"E6","exit_code":0}
+{"ts":"2026-12-05T05:48:04Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"run_id":"m5-nang-nextjs-16-4-2-E7-r1","evalId":"E7","exit_code":0}
+{"ts":"2026-12-05T07:04:45Z","sha":"7a5f43e000b3a61161486011f75567b506067d25","round":1,"kind":"round-tally","verdict":"REJECT","expected":7,"returned":7,"blocked":0,"note":"pipeline_that dừng theo GS, chưa có kết quả"}
+{"ts":"2026-12-05T16:32:57Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E1-r2","evalId":"E1","exit_code":0}
+{"ts":"2026-12-05T16:19:52Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E2-r2","evalId":"E2","exit_code":0}
+{"ts":"2026-12-05T16:19:58Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E3-r2","evalId":"E3","exit_code":0}
+{"ts":"2026-12-05T16:20:03Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E4-r2","evalId":"E4","exit_code":0}
+{"ts":"2026-12-05T16:20:16Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E5-r2","evalId":"E5","exit_code":0}
+{"ts":"2026-12-05T16:30:52Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E6-r2","evalId":"E6","exit_code":1}
+{"ts":"2026-12-05T16:19:53Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E7-r2","evalId":"E7","exit_code":0}
+{"ts":"2026-12-05T17:54:10Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"kind":"round-tally","verdict":"BLOCKED","expected":7,"returned":7,"blocked":1,"note":"E6 đỏ ở ON12-AC-5: DB M5 không có dòng dq_check_results trong 7 ngày (mới nhất 2026-11-28 08:56Z); mọi suite kể cả pipeline_that xanh"}
+{"ts":"2026-12-06T07:31:00Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"run_id":"m5-nang-nextjs-16-4-2-E6-r2b","evalId":"E6","exit_code":0,"note":"chạy lại riêng E6 sau sửa bàn đo: db/db-thu.sh của main b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c, nguồn oneinvest_may_thu"}
+{"ts":"2026-12-06T07:31:00Z","sha":"4d37fe205a7b5da2b1e32f79ad94875e25ebafa0","round":2,"kind":"round-tally","verdict":"PASS","expected":7,"returned":7,"blocked":0,"note":"E6 xanh sau sửa bàn đo; thay tally BLOCKED 2026-12-05T17:54:10Z"}
