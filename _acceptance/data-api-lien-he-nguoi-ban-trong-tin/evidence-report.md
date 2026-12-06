@@ -7,7 +7,7 @@ reason: mọi lệnh eval thoát 0 tại d259e1f56; bản sửa R2-1 (AC-4) có 
 verified_by: phiên M5.MSA (chấm, chạy lệnh máy trên M5) + soát mã ngữ cảnh mới vòng 2 (tác tử riêng, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d259e1f563e5d8f52af520887dfde11056192ee6
+verified_commit: 95478c8770feb9645536e2298b99f993ec231213
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -211,3 +211,7 @@ Trên mã đã sửa, cùng lệnh xanh 7/7 (E1–E7).
 - d-20261205T055647Z-18: đề nghị đổi chữ AC-8 «cụm dùng một lần» thành «DB lượt dùng một lần (bản chép có dữ liệu)».
 
 Ngoài hợp đồng: năm mục ở `review-findings.md` (một medium đề xuất hợp đồng mới, bốn low đề xuất Known limits).
+
+### Re-pin lần 1 — 2026-12-06, do hoá cũ do #719 sửa chữ PB5 và test PB18 (GS 06/12)
+run_id: repin-20261206T111106Z-42432
+sha: 95478c8770feb9645536e2298b99f993ec231213 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/8
