@@ -81,6 +81,8 @@ const VUNG_THAT = [
   "scripts/do-ten-nguon-cloud.mjs",
   // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
   "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/sync-cloud.mjs (DA13) trỏ tệp DDL cloud của bảng hồ sơ dự án công khai trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql",
   // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.
   "pipeline/scripts/do-quy-uoc-nhom.mjs",
   "app/package.json", "package.json",
