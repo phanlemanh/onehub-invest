@@ -45,6 +45,8 @@ const LOI_PIPELINE = [
   "_acceptance/lay-mau-khu-trung-theo-tin/**", "_acceptance/nhom-dang-ky-hai-lan-s03/**",
   "_acceptance/s03-len-cong/**", "_acceptance/tap-nhan-mau-ocp1/**", "_acceptance/truong-nhan-s03-081/**",
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
+  // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
+  "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/sync-cloud-tang-dan-pg.test.mjs (HT10) và pipeline/tests/offer-area-band-sync.itest.mjs (GC3) dựng DB «cloud» từ catalog
   // cloud ghim băm của HT47.
   "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
