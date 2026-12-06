@@ -1,0 +1,156 @@
+# HG1 E8 trên M5 — 2026-12-06, lối A (GS phán 06/12)
+# Môi trường đo: DB lượt dùng một lần oneinvest_suite_hg1e8a_25459 (db-thu --chay, chép từ oneinvest_may_thu lúc 02:08Z, xoá khi xong),
+# probe ＠e8ef698882a7ddebdbe65ffd3e7f490281ca241b. Hai view gắn dự án (offer_registry_link, registry_buildings) dựng thành BẢNG
+# trong DB lượt, giống cloud: đổi tên view gốc, CREATE TABLE … AS SELECT * FROM view gốc, khoá chính offer_id / building_key và
+# hai chỉ mục như docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql, ANALYZE.
+# Lý do (GS 06/12): qua view, điều kiện offer_id của loader không đẩy xuống được nên mỗi tin tốn khoảng 13,7 s; 94.873 tin cần
+# khoảng 45 giờ. Dữ liệu giữ nguyên (lấy từ chính view), chỉ đổi cách lưu; tiêu chí E8 không đổi.
+## chay.log (bỏ dòng từng tin của đối chứng)
+BẮT ĐẦU 2026-12-06T02:08:00Z · { 2.01 4.01 7.52 }
+worktree e8ef698882a7ddebdbe65ffd3e7f490281ca241b
+[2026-12-06T02:08:09Z] DB lượt oneinvest_suite_hg1e8a_25459 · kiểu hai tên: offer_registry_link=v registry_buildings=v
+[dc view 2026-12-06T02:08:20.206Z] tập đếm 94855 tin, trong đó 1141 tin có gắn toà
+[dc view 2026-12-06T02:08:20.211Z] chọn 12 tin công khai có gắn toà + 8 tin công khai không gắn toà · 10.1 s
+[dc view 2026-12-06T02:11:48.768Z] 20 tin · 208.6 s
+[2026-12-06T02:11:48Z] dựng bảng
+Timing is on.
+BEGIN
+ALTER VIEW
+ALTER VIEW
+SELECT 937
+SELECT 26199
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+COMMIT
+ANALYZE
+ANALYZE
+            t             | count 
+--------------------------+-------
+ registry_buildings       |   937
+ offer_registry_link      | 26199
+ view registry_buildings  |   937
+ view offer_registry_link | 26199
+(4 rows)
+
+[2026-12-06T02:12:11Z] dựng bảng rc=0
+[dc bang 2026-12-06T02:12:12.905Z] 20 tin · 0.9 s
+[dc bang 2026-12-06T02:12:12.907Z] ĐỐI CHỨNG: 20/20 trùng · 12 tin registry.linked=true · lệch: không
+[2026-12-06T02:12:12Z] ĐỐI CHỨNG rc=0
+[2026-12-06T02:12:12Z] bắt đầu probe E8
+[2026-12-06T02:36:08Z] probe xong rc=1
+KẾT THÚC 2026-12-06T02:36:16Z rc=1 · { 9.44 10.23 9.65 }
+
+## đối chứng 20 tin (từng tin)
+[dc view 2026-12-06T02:08:30.445Z] offer_00015f83bf04e086 · 10.2 s · 779 byte
+[dc view 2026-12-06T02:08:40.623Z] offer_165a92989e6d42b2 · 10.2 s · 778 byte
+[dc view 2026-12-06T02:08:50.821Z] offer_2bf48f115b5e4ac0 · 10.2 s · 781 byte
+[dc view 2026-12-06T02:09:01.104Z] offer_405ca6e34ef4d792 · 10.3 s · 778 byte
+[dc view 2026-12-06T02:09:11.305Z] offer_516c1b3a9e13c7c4 · 10.2 s · 777 byte
+[dc view 2026-12-06T02:09:22.075Z] offer_685b83b8dd15f86d · 10.8 s · 781 byte
+[dc view 2026-12-06T02:09:32.657Z] offer_7e9626f274044a6d · 10.6 s · 921 byte
+[dc view 2026-12-06T02:09:43.088Z] offer_94cb5512b43114b7 · 10.4 s · 779 byte
+[dc view 2026-12-06T02:09:53.440Z] offer_a7f6300945596df5 · 10.4 s · 773 byte
+[dc view 2026-12-06T02:10:03.840Z] offer_bd7858ef5eddcff3 · 10.4 s · 776 byte
+[dc view 2026-12-06T02:10:14.286Z] offer_d3bad4d46e4f6136 · 10.4 s · 778 byte
+[dc view 2026-12-06T02:10:24.682Z] offer_ea9abec0669d46ce · 10.4 s · 774 byte
+[dc view 2026-12-06T02:10:35.091Z] offer_000254b10b0f5eba · 10.4 s · 710 byte
+[dc view 2026-12-06T02:10:45.471Z] offer_203962bdc7975d32 · 10.4 s · 775 byte
+[dc view 2026-12-06T02:10:55.878Z] offer_3ffc379de3047e51 · 10.4 s · 763 byte
+[dc view 2026-12-06T02:11:06.347Z] offer_5fe573e85beacad1 · 10.5 s · 740 byte
+[dc view 2026-12-06T02:11:16.920Z] offer_7ff9902f26637c4f · 10.6 s · 774 byte
+[dc view 2026-12-06T02:11:27.452Z] offer_a09fb2d8af456bce · 10.5 s · 803 byte
+[dc view 2026-12-06T02:11:38.124Z] offer_c0bdba0f1dbbf2d6 · 10.7 s · 749 byte
+[dc view 2026-12-06T02:11:48.768Z] offer_e00e26aa9d568f3e · 10.6 s · 761 byte
+[dc bang 2026-12-06T02:12:12.114Z] offer_00015f83bf04e086 · 0.1 s · 779 byte
+[dc bang 2026-12-06T02:12:12.158Z] offer_165a92989e6d42b2 · 0.0 s · 778 byte
+[dc bang 2026-12-06T02:12:12.199Z] offer_2bf48f115b5e4ac0 · 0.0 s · 781 byte
+[dc bang 2026-12-06T02:12:12.240Z] offer_405ca6e34ef4d792 · 0.0 s · 778 byte
+[dc bang 2026-12-06T02:12:12.282Z] offer_516c1b3a9e13c7c4 · 0.0 s · 777 byte
+[dc bang 2026-12-06T02:12:12.325Z] offer_685b83b8dd15f86d · 0.0 s · 781 byte
+[dc bang 2026-12-06T02:12:12.368Z] offer_7e9626f274044a6d · 0.0 s · 921 byte
+[dc bang 2026-12-06T02:12:12.410Z] offer_94cb5512b43114b7 · 0.0 s · 779 byte
+[dc bang 2026-12-06T02:12:12.451Z] offer_a7f6300945596df5 · 0.0 s · 773 byte
+[dc bang 2026-12-06T02:12:12.493Z] offer_bd7858ef5eddcff3 · 0.0 s · 776 byte
+[dc bang 2026-12-06T02:12:12.535Z] offer_d3bad4d46e4f6136 · 0.0 s · 778 byte
+[dc bang 2026-12-06T02:12:12.576Z] offer_ea9abec0669d46ce · 0.0 s · 774 byte
+[dc bang 2026-12-06T02:12:12.617Z] offer_000254b10b0f5eba · 0.0 s · 710 byte
+[dc bang 2026-12-06T02:12:12.658Z] offer_203962bdc7975d32 · 0.0 s · 775 byte
+[dc bang 2026-12-06T02:12:12.701Z] offer_3ffc379de3047e51 · 0.0 s · 763 byte
+[dc bang 2026-12-06T02:12:12.742Z] offer_5fe573e85beacad1 · 0.0 s · 740 byte
+[dc bang 2026-12-06T02:12:12.782Z] offer_7ff9902f26637c4f · 0.0 s · 774 byte
+[dc bang 2026-12-06T02:12:12.823Z] offer_a09fb2d8af456bce · 0.0 s · 803 byte
+[dc bang 2026-12-06T02:12:12.864Z] offer_c0bdba0f1dbbf2d6 · 0.0 s · 749 byte
+[dc bang 2026-12-06T02:12:12.905Z] offer_e00e26aa9d568f3e · 0.0 s · 761 byte
+
+## vet.log (stderr của probe)
+[hg1-e8 2026-12-06T02:12:13.171Z +0s] DB oneinvest_suite_hg1e8a_25459 · trần loader 300 s/câu · trần câu đếm 900 s/câu
+[hg1-e8 2026-12-06T02:12:13.172Z +0s] bắt đầu: tổng loader trước (getPublicOffers × 2 loại tin)
+[hg1-e8 2026-12-06T02:12:13.582Z +1s] xong: tổng loader trước (getPublicOffers × 2 loại tin) · 0.4 s
+[hg1-e8 2026-12-06T02:12:13.585Z +1s] bắt đầu: câu đếm độc lập dem-hang.sql
+[hg1-e8 2026-12-06T02:12:13.879Z +1s] xong: câu đếm độc lập dem-hang.sql · 0.3 s
+[hg1-e8 2026-12-06T02:12:13.879Z +1s] câu đếm trả 94847 tin
+[hg1-e8 2026-12-06T02:12:13.879Z +1s] bắt đầu: tổng loader sau (getPublicOffers × 2 loại tin)
+[hg1-e8 2026-12-06T02:12:14.211Z +1s] xong: tổng loader sau (getPublicOffers × 2 loại tin) · 0.3 s
+[hg1-e8 2026-12-06T02:12:14.212Z +1s] bắt đầu: đối chứng tập: câu đếm bỏ cửa sổ 30 ngày
+[hg1-e8 2026-12-06T02:12:14.287Z +1s] xong: đối chứng tập: câu đếm bỏ cửa sổ 30 ngày · 0.1 s
+[hg1-e8 2026-12-06T02:12:14.287Z +1s] bắt đầu: đọc Trang tin qua loader cho 94847 tin (getPublicOffer, 8 luồng)
+[hg1-e8 2026-12-06T02:13:14.288Z +61s]   tiến độ 4306/94847 tin · 71.8 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:14:14.291Z +121s]   tiến độ 8289/94847 tin · 69.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:15:14.293Z +181s]   tiến độ 11958/94847 tin · 66.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:16:14.295Z +241s]   tiến độ 15584/94847 tin · 64.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:17:14.296Z +301s]   tiến độ 19332/94847 tin · 64.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:18:14.297Z +361s]   tiến độ 23115/94847 tin · 64.2 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:19:14.299Z +421s]   tiến độ 26932/94847 tin · 64.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:20:14.300Z +481s]   tiến độ 30763/94847 tin · 64.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:21:14.302Z +541s]   tiến độ 34612/94847 tin · 64.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:22:14.302Z +601s]   tiến độ 38509/94847 tin · 64.2 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:23:14.304Z +661s]   tiến độ 42463/94847 tin · 64.3 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:24:14.307Z +721s]   tiến độ 46467/94847 tin · 64.5 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:25:14.310Z +781s]   tiến độ 50486/94847 tin · 64.7 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:26:14.313Z +841s]   tiến độ 54543/94847 tin · 64.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:27:14.313Z +901s]   tiến độ 58622/94847 tin · 65.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:28:14.316Z +961s]   tiến độ 62676/94847 tin · 65.3 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:29:14.317Z +1021s]   tiến độ 66739/94847 tin · 65.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:30:14.317Z +1081s]   tiến độ 70782/94847 tin · 65.5 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:31:14.319Z +1141s]   tiến độ 74828/94847 tin · 65.6 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:32:14.320Z +1201s]   tiến độ 78832/94847 tin · 65.7 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:33:14.322Z +1261s]   tiến độ 82923/94847 tin · 65.8 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:34:14.322Z +1321s]   tiến độ 86950/94847 tin · 65.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:35:14.322Z +1381s]   tiến độ 91065/94847 tin · 66.0 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T02:36:07.945Z +1435s] xong: đọc Trang tin qua loader cho 94847 tin (getPublicOffer, 8 luồng) · 1433.7 s
+LỆCH:
+du_an|thap: 2668 lệch quá 3% số ghim 04/12 (2844) — xét bản chép mới
+du_an|ngang: 328 lệch quá 3% số ghim 04/12 (346) — xét bản chép mới
+du_an|cao: 4312 lệch quá 3% số ghim 04/12 (4548) — xét bản chép mới
+phuong|thap: 36652 lệch quá 3% số ghim 04/12 (37838) — xét bản chép mới
+phuong|cao: 30494 lệch quá 3% số ghim 04/12 (31562) — xét bản chép mới
+
+## out.log (stdout của probe)
+tin rời tập hiện trong lúc đo: 12
+ô | cấp×chiều: loader / đếm độc lập
+vn-hanoi|sale | du_an|cao: 715/715 · du_an|ngang: 16/16 · du_an|thap: 396/396 · phuong|cao: 1325/1325 · phuong|ngang: 71/71 · phuong|thap: 1512/1512
+  đối chứng bỏ trần lệch ở vn-hanoi|sale: du_an|cao, phuong|cao
+vn-hanoi|rent_lt | du_an|cao: 175/175 · du_an|ngang: 9/9 · du_an|thap: 112/112 · phuong|cao: 1174/1174 · phuong|ngang: 127/127 · phuong|thap: 1359/1359
+  đối chứng bỏ trần lệch ở vn-hanoi|rent_lt: phuong|cao, du_an|cao
+vn-hcmc|sale | du_an|cao: 919/919 · du_an|ngang: 82/82 · du_an|thap: 585/585 · phuong|cao: 8274/8274 · phuong|ngang: 344/344 · phuong|thap: 9469/9469
+  đối chứng bỏ trần lệch ở vn-hcmc|sale: phuong|cao, du_an|cao
+vn-hcmc|rent_lt | du_an|cao: 2323/2323 · du_an|ngang: 200/200 · du_an|thap: 1462/1462 · phuong|cao: 17723/17723 · phuong|ngang: 1253/1253 · phuong|thap: 21595/21595
+  đối chứng bỏ trần lệch ở vn-hcmc|rent_lt: phuong|cao, du_an|cao
+vn-da-nang|sale | du_an|cao: 44/44 · du_an|ngang: 3/3 · du_an|thap: 20/20 · phuong|cao: 724/724 · phuong|ngang: 33/33 · phuong|thap: 868/868
+  đối chứng bỏ trần lệch ở vn-da-nang|sale: du_an|cao, phuong|cao
+vn-da-nang|rent_lt | du_an|cao: 134/134 · du_an|ngang: 18/18 · du_an|thap: 93/93 · phuong|cao: 1257/1257 · phuong|ngang: 152/152 · phuong|thap: 1821/1821
+  đối chứng bỏ trần lệch ở vn-da-nang|rent_lt: phuong|cao, du_an|cao
+vn-hai-phong|sale | phuong|cao: 17/17 · phuong|ngang: 5/5 · phuong|thap: 28/28
+  đối chứng bỏ trần lệch ở vn-hai-phong|sale: phuong|cao
+vn-hai-phong|rent_lt | (không tin)
+vn-hung-yen|sale | du_an|cao: 2/2
+vn-hung-yen|rent_lt | (không tin)
+(khác)|* | (không tin)
+TỔNG 76439 · du_an|cao 4312 · du_an|ngang 328 · du_an|thap 2668 · phuong|cao 30494 · phuong|ngang 1985 · phuong|thap 36652
+tập sale: loader 31997 (trước) / 31997 (sau) · câu đếm 31997
+  đối chứng tập sale: câu đếm bỏ cửa sổ 30 ngày (68999) bị bắt (đúng kỳ vọng)
+tập rent_lt: loader 62850 (trước) / 62850 (sau) · câu đếm 62850
+  đối chứng tập rent_lt: câu đếm bỏ cửa sổ 30 ngày (98790) bị bắt (đúng kỳ vọng)
+đối chứng đỏ: kỳ vọng bỏ trần lệch 7 ô qua cùng bộ so (đúng kỳ vọng)
