@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay theo phán của GS; soát bằng tác tử context sạch)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7a5cb6e964b87eff964ddea0c3f81f0623aedd91
+verified_commit: 0ca22accddc3d8292e4fa3ea6ead1e4300b391bc
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -200,3 +200,7 @@ Không có eval ngẫu nhiên. gc2_test chạy hai lần cùng commit, 12/12 c�
 
 - r1–r4: xem decisions.jsonl (S4-r1 … S4-r4).
 - r5 (7a5cb6e96): mọi eval máy đạt; PENDING-JUDGMENT chờ Cổng Bằng chứng (T3, d-26/d-30/d-31, Ngoài hợp đồng 1–3).
+
+### Re-pin lần 1 — 2026-12-06, do hoá cũ do gộp main 961c68c2 (năm tệp từ vựng, mappings, transform-zalo)
+run_id: repin-20261206T074249Z-77394
+sha: 0ca22accddc3d8292e4fa3ea6ead1e4300b391bc · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
