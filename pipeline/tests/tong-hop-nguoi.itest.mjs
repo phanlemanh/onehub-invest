@@ -21,6 +21,7 @@ import pg from "pg";
 
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import { dungNguoi } from "../lib/danh-ba-nguoi.mjs";
+import * as JOB from "../refresh-bait-gap.mjs";
 import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
 import { nap070 } from "../lib/nap-070.mjs";
@@ -33,6 +34,7 @@ import { ALIAS_KIND, KIND, OFFER_STATUS, REGISTRY_STATUS } from "../lib/vocab.ge
 const DB_URL = chotDbThu({ ten: "tong-hop-nguoi", khiThieu: "bo-qua" });
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const LIB_TEP = join(ROOT, "pipeline/lib/tong-hop-nguoi.mjs");
+const JOB_TEP = join(ROOT, "pipeline/refresh-bait-gap.mjs");
 const SQL430_TEP = join(ROOT, "pipeline/sql/430_party_activity_stats.sql");
 const MIG151 = readFileSync(join(ROOT, "db/migrations/151_party_activity_stats.sql"), "utf8");
 const PROBE = tachCau(readFileSync(join(ROOT, "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql"), "utf8"));
@@ -736,4 +738,96 @@ test("NG1-AC-1/dem-doc-lap đếm độc lập (probes/dem-doc-lap.sql) khớp h
 
 test("NG1-AC-1/do-dem-doc-lap đột biến 430 chỉ nối bậc một: phép đối chiếu đỏ «dem-doc-lap: lệch»", LAU, async () => {
   await doTrenDotBien(DOT_BIEN.motBac(), caDemDocLap, /NG1-AC-1 dem-doc-lap: lệch/);
+});
+
+// ---- AC-8: job đêm gọi bước tổng hợp SAU danh bạ Người, giao dịch riêng; lỗi thì job đỏ nêu tên bước, Người không lùi ----
+/** Bản chép refresh-bait-gap có đột biến (thư mục tạm): mọi import tương đối và `pg` trỏ tuyệt đối về bản thật. */
+async function jobDotBien(tu, thanh) {
+  const nha = mkdtempSync(join(tmpdir(), "ng1-job-dot-bien-"));
+  let ma = readFileSync(JOB_TEP, "utf8");
+  assert.equal(ma.split(tu).length, 2, `NG1 đột biến job lệch mã: ${tu}`);
+  ma = ma.replace(tu, () => thanh);
+  ma = ma.replace(`from "pg"`, `from ${JSON.stringify(pathToFileURL(createRequire(JOB_TEP).resolve("pg")).href)}`);
+  ma = ma.replace(/from "\.\/([\w./-]+)"/g, (m, f) => `from "${pathToFileURL(join(dirname(JOB_TEP), f)).href}"`);
+  writeFileSync(join(nha, "refresh-bait-gap.mjs"), ma);
+  return { M: await import(pathToFileURL(join(nha, "refresh-bait-gap.mjs")).href), don: () => rmSync(nha, { recursive: true, force: true }) };
+}
+
+const JOB_DOT_BIEN = {
+  nuotLoi: [
+    "    } catch (e) {\n      console.error(`tong-hop-nguoi: ${e.message}`);\n      process.exitCode = 1;\n    }",
+    "    } catch {\n      // nuốt lỗi\n    }",
+  ],
+  truocDem: ["    await dem(c);\n", "    try { await tongHop(c); } catch { /* sớm */ }\n    await dem(c);\n"],
+};
+
+/** Chạy main() của job trên client của ca; trả { ma, loi, goi } và trả exitCode về như cũ. */
+async function chayJob(M, c, { loiTongHop }) {
+  const goi = [];
+  const loi = [];
+  const cuErr = console.error;
+  const cuLog = console.log;
+  const cuMa = process.exitCode;
+  let ma;
+  console.error = (...a) => loi.push(a.join(" "));
+  console.log = () => {};
+  try {
+    process.exitCode = 0;
+    await M.main({
+      client: c,
+      dem: async (k) => { goi.push("dem"); await JOB.buocDem(k, { savepoint: true, runId: "ng1-ac8" }); },
+      tongHop: async (k) => {
+        goi.push("tongHop");
+        return buocTongHopNguoi(k, {
+          asOf: AS_OF, savepoint: true, log: () => {},
+          tiemLoi: loiTongHop ? async () => { throw new Error("tiêm lỗi NG1-AC-8"); } : undefined,
+        });
+      },
+      vatThe: async () => { goi.push("vatThe"); },
+    });
+    ma = process.exitCode;
+  } finally {
+    console.error = cuErr;
+    console.log = cuLog;
+    process.exitCode = cuMa;
+  }
+  return { ma, loi, goi };
+}
+
+async function caAC8(c, M) {
+  await tin(c, { source: "S06", tk: "6801", kind: KIND.sale, gia: 2e9, khu: "ng1-k1", dau: "2026-11-25T10:00:00" });
+  await tinGui(c, "S05", "ng1-s5-ac8", { kind: KIND.rent_lt, gia: 7e6, khu: "ng1-k3", dau: "2026-11-24T10:00:00" });
+  // Lượt 1: bước tổng hợp lỗi giữa DELETE và INSERT.
+  const r1 = await chayJob(M, c, { loiTongHop: true });
+  assert.deepEqual(r1.goi.filter((g) => g === "dem" || g === "tongHop" || g === "vatThe").slice(-3), ["dem", "tongHop", "vatThe"],
+    `NG1-AC-8 thứ tự bước: ${r1.goi.join(" → ")}`);
+  assert.notEqual(r1.ma ?? 0, 0, "NG1-AC-8 bước tổng hợp lỗi mà job thoát 0");
+  assert.ok(r1.loi.some((l) => l.includes("tong-hop-nguoi")), `NG1-AC-8 stderr không nêu tong-hop-nguoi: ${r1.loi.join(" | ")}`);
+  const vai = Number((await q(c, `SELECT count(*) AS n FROM party_roles WHERE retracted_at IS NULL`))[0].n);
+  assert.ok(vai >= 2, `NG1-AC-8 danh bạ Người của lượt bị lùi (vai ${vai})`);
+  assert.equal(Number((await q(c, `SELECT count(*) AS n FROM party_activity_stats`))[0].n), 0, "NG1-AC-8 lượt lỗi vẫn để lại dòng tổng hợp");
+  // Lượt 2: bộ thật không lỗi → có dòng cho mọi người cuối, job thoát 0.
+  const r2 = await chayJob(M, c, { loiTongHop: false });
+  assert.equal(r2.ma ?? 0, 0, `NG1-AC-8 lượt lành thoát ${r2.ma}: ${r2.loi.join(" | ")}`);
+  const [d] = await q(c, `SELECT (SELECT count(*) FROM party_activity_stats) AS s,
+    (SELECT count(*) FROM parties WHERE status <> $1) AS p`, [REGISTRY_STATUS.merged]);
+  assert.ok(Number(d.s) > 0 && Number(d.s) === Number(d.p), `NG1-AC-8 lượt lành: ${d.s} dòng ≠ ${d.p} người cuối`);
+}
+
+test("NG1-AC-8/job job đêm: tổng hợp chạy sau danh bạ Người; lỗi → thoát khác 0 nêu tong-hop-nguoi, Người không lùi; lượt lành ghi đủ", LAU, async () => {
+  await withTx((c) => caAC8(c, JOB));
+});
+
+test("NG1-AC-8/do-nuot-loi đột biến job nuốt lỗi bước tổng hợp: đỏ «job thoát 0»", LAU, async () => {
+  const { M, don } = await jobDotBien(...JOB_DOT_BIEN.nuotLoi);
+  try {
+    await assert.rejects(withTx((c) => caAC8(c, M)), /NG1-AC-8 bước tổng hợp lỗi mà job thoát 0/);
+  } finally { don(); }
+});
+
+test("NG1-AC-8/do-truoc-dem đột biến job gọi tổng hợp trước danh bạ Người: đỏ «thứ tự bước»", LAU, async () => {
+  const { M, don } = await jobDotBien(...JOB_DOT_BIEN.truocDem);
+  try {
+    await assert.rejects(withTx((c) => caAC8(c, M)), /NG1-AC-8 thứ tự bước/);
+  } finally { don(); }
 });
