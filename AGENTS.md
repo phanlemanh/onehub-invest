@@ -210,6 +210,25 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
     đỏ khi thêm route ngoài danh sách.
   - Đổi slug cũ (route tiếng Việt còn sót) phải kèm redirect vĩnh viễn trong `app/next.config.ts`,
     làm trong đợt dọn của nhóm trang đó — không đổi lẻ từng route.
+- **Gọi tên việc** (Mạnh chốt 2026-12-06, ROADMAP §3 mục 73): mỗi việc có đúng một tên gọi, viết y nguyên
+  ở mọi chỗ người nhìn: tiêu đề PR, tên phiên, sổ, báo cáo, bảng việc chờ.
+  - **Tên gọi = `<mã> <tên ngắn>`**: mã hàng trong `docs/plan/lo-trinh.json`, rồi tên ngắn tiếng Việt có dấu
+    (tối đa sáu chữ, nói việc làm ra cái gì), vd `GT0 mã album S03`, `PB13 bốn bảng khách API`. Tên ngắn
+    chốt một lần ở tiêu đề PR, khuôn `<type>(<scope>): <mã> <tên ngắn> (<slug>)`. Chưa có PR thì rút từ
+    `cau_giao` của hàng, và PR sau đó dùng đúng chữ ấy.
+  - **Không gọi trơn trước mặt người** bằng mã, slug, số PR, mã tin kênh (`0112-7`), tên dãy hay chữ tắt
+    nội bộ (`r3`, `E8`, `s4`, `pin`). Mã luôn đi cùng tên ngắn; trạng thái viết bằng lời thường («chờ khoá
+    máy», «đang chấm trên M5», «chờ gộp»).
+  - **Tên phiên = `<dãy>.<mã> <tên ngắn> (<trạng thái>)`** cho đúng việc phiên đang làm, vd
+    `U2.NG0 gộp người S06 (chờ khoá máy)`. Phiên giữ việc chờ người thì việc chờ đứng đầu:
+    `<dãy>.<mã> <tên ngắn> · CHỜ ANH`; nhiều việc chờ thì mọi mã chờ đứng ngay sau dấu chấm, theo sau là tên
+    ngắn của việc đầu. Phiên không giữ việc: `<dãy>.rảnh`. Đổi tên trong cùng lượt dãy đổi việc.
+  - **Báo người**: mỗi dòng việc mở bằng `<mã> <tên ngắn>`, kèm một câu «việc này là gì», link PR và link
+    phiên đang giữ việc. Phiên được link phải mang đúng mã ấy trong tên; dòng gõ của một việc gõ ở phiên giữ
+    việc đó (việc chung của điều phối thì gõ ở phiên giám sát). Bảng việc chờ có năm cột: việc (`<mã> <tên
+    ngắn>`) · việc này là gì · xem ở đâu (PR, hồ sơ) · gõ ở phiên nào (link) · dòng gõ đánh số.
+  - Việc chưa có mã thì cấp mã trước khi báo hay đặt tên phiên; việc ngoài lộ trình (soát, dọn) ghi
+    «chưa có mã» cùng tên ngắn.
 - SQL đánh số theo thứ tự chạy: `db/migrations/NNN_*.sql`; `pipeline/sql/` 200 transform →
   300 metrics → 400 breakdowns → 410 listing_stats → 450 DQ → 500 asset_stats.
 - UI: luật ReUI (khối dưới) + `.claude/skills/onehub-ui/` (route map, danh mục, màu dữ liệu, chữ VN).
