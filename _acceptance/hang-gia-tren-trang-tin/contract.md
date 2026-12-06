@@ -5,7 +5,7 @@ slug: hang-gia-tren-trang-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-06
 design_doc: docs/superpowers/specs/2026-12-01-hang-gia-tren-trang-tin-design.md
@@ -103,3 +103,10 @@ Trục (liệt kê tay, xem dòng `descope` «bỏ coverage-scan» trong sổ):
     tập bằng nhau, và hai đối chứng đều đỏ đúng kỳ vọng. Đo lại tổng bằng hợp đồng mới «câu đếm mốc cố định» (mốc giờ cố
     định thay cho now()). Probe E8 tách mã thoát: chỉ phần này đỏ thì thoát 4 (mã E8 khai kỳ vọng), mọi lỗi khác thoát 1;
     đối chứng trong cùng lệnh: cấy một ô lệch phải ra 1, bỏ phép so số ghim phải ra 0.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Chú thích đầu tệp đo còn tả luật so sánh cũ, người duyệt đọc đầu tệp có thể hiểu sai khi nào phép đo báo đạt; Trang tin không đổi.
+  - Ngoài-2: Bài kiểm các ca số lẻ sát biên không thật sự thử phép làm tròn, vì dữ liệu thật đã tròn sẵn; người dùng không thấy khác.
+  - Ngoài-3: Phép tự thử của công cụ đếm tin chưa chứng được nó bắt lệch ở ngưỡng 50%; số đo kém chắc hơn lời mô tả.
+  - Ngoài-4: Phép tự thử của công cụ đo không đi qua bộ so, nên có thể báo an toàn khi nó mù trước ngưỡng 50%; người dùng không thấy khác.
+  - Ngoài-5: Dữ liệu thử của vài bài kiểm dựng tay, không qua bước tính hạng thật, nên lệch quy ước dấu có thể lọt; bước đếm trên dữ liệu thật vẫn đối chiếu.
+  - Ngoài-6: Bài kiểm tính chữ kỳ vọng bằng cùng công thức với trang, nên nếu cả hai cùng đảo chiều thì bài kiểm vẫn xanh.

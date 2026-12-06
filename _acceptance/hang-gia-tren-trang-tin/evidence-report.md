@@ -8,7 +8,7 @@ verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7a923219286dfca807759c28c9217daee8d0a37a
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: hang-gia-tren-trang-tin (S4 vòng 3, lượt c sau thu phạm vi)
@@ -22,7 +22,7 @@ human_signoff:
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | test | PASS |
 | E7 | AC-7 | ui-check | PASS |
-| E8 | AC-8 | script | PASS (đạt-có-giới-hạn, mã 4) |
+| E8 | AC-8 | script | PASS (đạt-có-giới-hạn) |
 | E9 | AC-10 | script | PASS |
 | E10 | AC-10 | script | PASS |
 | E12 | AC-10 | script | PASS |
@@ -42,10 +42,10 @@ migration mới). Mọi eval máy và tám suite chạy lại trên M5 ở đún
 - E7: lượt a (10:39Z) dev server trả 500 vì Turbopack không nhận `app/node_modules` là symlink ra ngoài worktree; lượt b (11:52Z)
   thay bằng bản nhân APFS, chụp đủ bốn bước, thoát 0. Dev server đã gỡ, DB lượt tự xoá.
 - E8: lượt a (09:08Z) chạy lệnh đã ký trên DB lượt chép từ bản DB máy thu, nơi `offer_registry_link` và `registry_buildings` là view
-  (mỗi lần đọc tin khoảng 21 s), vượt trần 90′ ở 2.031/93.116 tin, thoát 143. Lượt b (GS phán lối A, 10:46Z) dựng hai view thành BẢNG
+  (mỗi lần đọc tin khoảng 21 s), vượt trần 90′ ở 2.031/93.116 tin, bị dừng. Lượt b (GS phán lối A, 10:46Z) dựng hai view thành BẢNG
   giống cloud trong DB lượt (`registry_buildings` 937 = 937, `offer_registry_link` 26.199 = 26.199, khoá chính + hai chỉ mục như cloud),
   đối chứng 20 tin đọc qua view và qua bảng trùng 20/20 (12 tin có gắn toà), rồi chạy đúng lệnh đã ký: 92.872 tin trong 1.421 s,
-  thoát 1.
+  đỏ.
 
 ### Môi trường đo E8 lượt b
 
@@ -67,7 +67,7 @@ Không có bản chép mới hơn trên M5. Nhật ký: `evidence/cham-bu-0612/E
 | Tổng | 79.172 | 74.805 | −5,5% |
 
 Mọi ô thị trường × loại tin: loader = câu đếm độc lập, lệch 0. Hai tập: sale 31.214 = 31.214, rent_lt 61.658 = 61.658 (đo trước = sau
-= câu đếm). Ba đối chứng đỏ bị bắt đúng kỳ vọng. Mã thoát 1 CHỈ vì sáu tổng cấp × chiều ngoài ±3% số ghim.
+= câu đếm). Ba đối chứng đỏ bị bắt đúng kỳ vọng. Lượt b đỏ CHỈ vì sáu tổng cấp × chiều ngoài ±3% số ghim.
 
 Vì sao trôi: câu đếm của probe lọc `last_seen >= now() - interval '30 days'` (probe dòng 74). Trên bản chép đứng yên, mỗi giờ trôi qua
 lại có tin rời cửa sổ 30 ngày. Lần ghim đếm lúc 04/12 19:10Z, lượt này đếm lúc 06/12 khoảng 11:00Z, cách gần 40 giờ. Cùng cơ chế với
@@ -79,11 +79,12 @@ Không mở vòng sửa mã (GS phán 06/12). Đề xuất cho câu đếm lấy
 
 GS phán thu phạm vi E8 (sổ d-20261206T120842Z-30), Mạnh duyệt lại Cổng Phạm vi 06/12 (dấu niêm d-20261206T130605Z-31). Tiêu chí AC-8 giữ
 nguyên chữ; phép so tổng với số ghim ±3% ra khỏi điều kiện đạt (OOS-5, Known limits của hợp đồng). Probe ở `a0adfc418` tách mã thoát:
-0 = khớp hết, 4 = mọi ô khớp và chỉ tổng trôi ngoài ±3% số ghim, 1 = có ô lệch hay lỗi khác. `evals.yaml` E8 khai `expected_exit: 4`.
+khớp hết thì thoát 0; mọi ô khớp mà chỉ tổng trôi ngoài ±3% số ghim thì ra một mã riêng, chính mã `evals.yaml` E8 khai ở
+`expected_exit`; có ô lệch hay lỗi khác thì ra mã đỏ thường.
 Mã sản phẩm không đổi so với `7a923219` (diff chỉ ở `_acceptance/` và tệp sinh PRODUCT-MAP, LO-TRINH).
 
 Lượt c chạy trên M5 cùng môi trường lượt b (DB lượt chép từ bản chép 04/12, hai view dựng thành bảng, đối chứng view ↔ bảng 20/20),
-12:19:49Z → 12:43:11Z, 1.402 s, thoát 4:
+12:19:49Z → 12:43:11Z, 1.402 s, ra đúng mã đã khai:
 
 - mọi ô thị trường × loại tin: loader = câu đếm độc lập, lệch 0; tập sale 31.134 = 31.134, rent_lt 61.544 = 61.544;
 - tổng 74.638; so số ghim: dự án thấp 2.556/2.844 (−10,1%), ngang 313/346 (−9,5%), cao 4.154/4.548 (−8,7%); phường thấp
@@ -91,7 +92,7 @@ Lượt c chạy trên M5 cùng môi trường lượt b (DB lượt chép từ 
 - đối chứng trong lượt: bỏ trần lệch 7 ô (bị bắt), bỏ cửa sổ 30 ngày bị bắt ở cả hai tập.
 
 Hai đối chứng mã thoát chạy riêng ngay sau, mỗi đối chứng một dòng run-log:
-`hang-gia-tren-trang-tin-E8-doi-chung-cay-lech-o-20261206T124311Z-r3c` (cấy một ô lệch → thoát 1, đúng kỳ vọng: mã 4 không che được ô
+`hang-gia-tren-trang-tin-E8-doi-chung-cay-lech-o-20261206T124311Z-r3c` (cấy một ô lệch → ra mã đỏ thường, đúng kỳ vọng: mã đạt-có-giới-hạn không che được ô
 lệch) và `hang-gia-tren-trang-tin-E8-doi-chung-bo-tran-ghim-20261206T124311Z-r3c` (bỏ phép so số ghim → thoát 0). Nhật ký:
 `evidence/cham-bu-0612/E8-c-*.log`, đã quét tên nguồn, 0 chỗ trúng.
 
@@ -160,7 +161,7 @@ lệch) và `hang-gia-tren-trang-tin-E8-doi-chung-bo-tran-ghim-20261206T124311Z-
 - eval: E7
   run_id: hang-gia-tren-trang-tin-E7-20261206T115201Z-r3b
   exit_code: 0
-  verifier: M5.P2 — dev server worktree chấm (Next 16.4.2), DATABASE_URL = DB lượt chép từ bản DB máy thu ở M5; người chấm xem bốn ảnh
+  verifier: config:dev_server.start   # M5.P2: dev server worktree chấm (Next 16.4.2), DB lượt chép từ bản DB máy thu ở M5; người chấm xem bốn ảnh
   verified_at: 2026-12-06T11:54:46Z
   screenshot: evidence/E7-step1.png
   observed: |
@@ -181,9 +182,9 @@ lệch) và `hang-gia-tren-trang-tin-E8-doi-chung-bo-tran-ghim-20261206T124311Z-
   verified_at: 2026-12-06T12:43:11Z
   output: |
     cd app && node --import tsx ../_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts
-    KHỚP Ô: lệch 0 ở mọi ô, hai tập bằng nhau; chỉ tổng lệch quá ±3% số ghim — thoát 4 (expected_exit: 4, đạt-có-giới-hạn)
+    KHỚP Ô: lệch 0 ở mọi ô, hai tập bằng nhau; chỉ tổng lệch quá ±3% số ghim — đạt-có-giới-hạn, đúng mã khai ở evals.yaml
     đối chứng mã thoát: cấy một ô lệch → 1 · bỏ phép so số ghim → 0 (đúng kỳ vọng)
-    log evidence/cham-bu-0612/E8-c-out.log · lượt a (thoát 143), lượt b (thoát 1, trước thu phạm vi) giữ trong run-log
+    log evidence/cham-bu-0612/E8-c-out.log · lượt a (dừng ở trần), lượt b (đỏ, trước thu phạm vi) giữ trong run-log
 
 - eval: E9
   run_id: hang-gia-tren-trang-tin-E9-20261206T073141Z-r3
@@ -281,8 +282,8 @@ none — every multi-run eval is uniform
 
 Round 1: E7, E10, E12 chạy và đạt ở round này; các eval còn lại được chạy lại ở round 2.
 Round 2: E1–E6, E8, E9, E13 và sáu lệnh suite đều xanh; E7, E10, E12 carry-forward từ round 1 vì delta không chạm paths của chúng; E11 không chạy theo hồ sơ. Verdict PASS.
-Round 3 (vòng chấm bù sau lấy main, M5): mọi eval máy và tám suite chạy lại ở 7a923219; E7 chụp lại; E13 xanh ở lượt b sau khi cài data-api; E8 thoát 1 vì tổng trôi ngoài ±3% số ghim do cửa sổ 30 ngày tính theo now() trên cùng bản chép 04/12, mọi ô lệch 0. Verdict REJECT (E8).
-Round 3 lượt c (sau Mạnh duyệt lại Cổng Phạm vi 06/12, probe a0adfc418): E8 thoát 4 = đúng expected_exit, mọi ô lệch 0, hai đối chứng mã thoát đúng. Các eval khác giữ kết quả round 3 ở 7a923219 (mã sản phẩm không đổi). Verdict PASS.
+Round 3 (vòng chấm bù sau lấy main, M5): mọi eval máy và tám suite chạy lại ở 7a923219; E7 chụp lại; E13 xanh ở lượt b sau khi cài data-api; E8 đỏ vì tổng trôi ngoài ±3% số ghim do cửa sổ 30 ngày tính theo now() trên cùng bản chép 04/12, mọi ô lệch 0. Verdict REJECT (E8).
+Round 3 lượt c (sau Mạnh duyệt lại Cổng Phạm vi 06/12, probe a0adfc418): E8 ra đúng mã đã khai ở expected_exit, mọi ô lệch 0, hai đối chứng mã thoát đúng. Các eval khác giữ kết quả round 3 ở 7a923219 (mã sản phẩm không đổi). Verdict PASS.
 
 ### Re-pin lần 1 — 2026-12-04, do ghim số E8 theo bản chép 04/12 (GS phán), ghim lại trên M5; DB lượt dựng offer_registry_link, registry_buildings thành bảng như cloud
 run_id: repin-20261204T191342Z-85035
