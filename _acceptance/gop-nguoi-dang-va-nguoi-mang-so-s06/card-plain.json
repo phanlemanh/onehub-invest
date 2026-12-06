@@ -1,0 +1,38 @@
+{
+  "feature_plain": "Ở S06, mỗi môi giới đang bị tách thành hai người trong danh bạ (một người có tin không số, một người có số không tin); hàng này gộp họ thành một, có vết và lùi được, để danh bạ môi giới biết số của từng người.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ gộp người mang số vào người đăng của cùng tài khoản S06, ghi vết từng lần gộp, người đăng giữ nguyên tin."},
+    {"id": "AC-2", "p": "Sẽ cho công tắc gộp bật riêng cho S06; S03, S05 vẫn tắt và không có thẻ duyệt S06 nào sinh ra khi công tắc tắt."},
+    {"id": "AC-4", "p": "Sẽ cho chạy lại lần hai không gộp thêm gì, danh bạ không đổi."},
+    {"id": "AC-5", "p": "Sẽ tách lại được một người đã gộp mà không mất số hay tin, và không tự gộp lại người đã tách."},
+    {"id": "AC-7", "p": "Sẽ cho các thước đo danh bạ đếm cả S06 và khớp một phép đếm SQL viết riêng."},
+    {"id": "AC-8", "p": "Sẽ đo trên bản chép DB máy thu: số môi giới S06 có số đi từ 0 lên đúng số cặp đủ điều kiện (khoảng 5.274), người không tin giảm đúng bằng số gộp; hồ sơ áp có đủ năm mục."},
+    {"id": "AC-9", "p": "Sẽ có lệnh lùi hàng loạt toàn bộ lần gộp S06: tắt công tắc, tách mọi người đã gộp, không chạm S03/S05, số và tin còn nguyên."}
+  ],
+  "wont_do": [
+    {"id": "AC-3", "p": "Sẽ KHÔNG tự gộp một số dùng chung cho nhiều tài khoản (2 số, 12 cặp hôm nay) — chúng thành thẻ để người duyệt."},
+    {"id": "AC-6", "p": "Sẽ KHÔNG gộp người S06 với người S03 hay S05 dù trùng số."},
+    {"id": "OOS-1", "p": "Không gộp khác nguồn (S06 với S03/S05)."},
+    {"id": "OOS-2", "p": "Không bật gộp cho S03, S05."},
+    {"id": "OOS-3", "p": "Không sửa màn /ops/people — ô «Sẵn sàng gọi» đổi ở NG3, vì màn chưa đọc theo lần gộp."},
+    {"id": "OOS-4", "p": "Lượt áp lên DB máy thu đi cùng chữ ký Cổng Bằng chứng, sau khi PR gộp, từ main."}
+  ],
+  "coverage_plain": [
+    {"i": 2, "p": "Cặp một–một: 13.697 cặp (5.274 là môi giới) — AC-1, AC-8."},
+    {"i": 3, "p": "Một số cho nhiều tài khoản: 2 số, 12 cặp → thẻ duyệt — AC-3."},
+    {"i": 5, "p": "Công tắc: tắt, bật chung kiểu cũ, bật riêng S06, tắt lại sau khi bật — AC-2."},
+    {"i": 6, "p": "Số trùng với người S03 (15 số): không gộp — AC-6."},
+    {"i": 7, "p": "24.127 tài khoản không có số trên tin: không có gì để gộp, ngoài phạm vi."},
+    {"i": 8, "p": "Chạy lại, tách một người, lùi hàng loạt — AC-4, AC-5, AC-9."},
+    {"i": 9, "p": "Số đã gộp rồi lượt sau xuất hiện ở tài khoản thứ hai → thẻ duyệt, không gộp thêm — AC-3."},
+    {"i": 10, "p": "Thẻ duyệt S06 chỉ sinh khi công tắc S06 bật — AC-2."},
+    {"i": 11, "p": "Thước đo danh bạ và phép đếm độc lập — AC-7, AC-8."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lượt áp gộp hơn mười nghìn người mà lùi không về nguyên trạng, sổ lại ghi «không khó đảo» — đã đổi thành câu hỏi cho anh (Hỏi-1) và thêm lệnh lùi hàng loạt có đo."},
+    {"i": 1, "p": "Phép đo trên dữ liệu thật chỉ kiểm «có gộp» chứ không kiểm «gộp đủ» — đã so số gộp với số cặp đủ điều kiện đếm riêng trước khi gộp."},
+    {"i": 2, "p": "Thẻ duyệt S06 có thể sinh ra ở lượt đêm trước khi anh ký áp — đã chặn thẻ S06 theo công tắc và thêm ca đo."},
+    {"i": 3, "p": "Thiếu phép đo hồ sơ áp năm mục, thiếu nhãn và thông điệp ghim ở vài ca — đã bổ sung."},
+    {"i": 4, "p": "Lý do bỏ quét không gian chưa đúng, thiếu chiều «số gộp rồi thành dùng chung» — đã sửa lý do và thêm chiều."}
+  ]
+}

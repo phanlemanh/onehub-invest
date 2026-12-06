@@ -56,8 +56,11 @@ export function nutVungCuaToa(toa, phanKhuTheoKhu) {
  *           s16TheoKhu?: Map<number, { toa: Map<string,string>, truc: Map<string,string>,
  *                                      can: Map<string,{ unit_key: string, building_key: string, du_an: string }> }> }} vao
  *   s16TheoKhu (DA33 §5.5): toà, trục, căn S16 đã có của khu — bước S08 dùng lại thay vì đúc; căn S16 cùng mã khác toà → lechS16.
+ *   s09TheoKhu (DA43 AC-8): toà chỉ có S09 theo tên, trục `toà|số`, căn chỉ có S09 `toà|tầng|số` (số bỏ số 0 đầu) — S08 đến sau dùng lại,
+ *   không đúc lần hai. S16 được xét trước S09.
  */
-export function keHoachDung({ dongS08, biDanh, phanKhuTheoKhu = new Map(), taoKhoa = (t) => moiKhoa(t), s16TheoKhu = new Map() }) {
+export function keHoachDung({ dongS08, biDanh, phanKhuTheoKhu = new Map(), taoKhoa = (t) => moiKhoa(t), s16TheoKhu = new Map(),
+  s09TheoKhu = new Map() }) {
   const toa = new Map(); // value bí danh → bản ghi
   const truc = new Map();
   const can = new Map();
@@ -81,6 +84,9 @@ export function keHoachDung({ dongS08, biDanh, phanKhuTheoKhu = new Map(), taoKh
   };
   const lechS16 = [];
   const daThay = new Set();
+  const canS09Dung = new Set(); // một căn S09 chỉ nhận một mã S08
+  const toaS09Dung = new Set(); // một toà chỉ có S09 chỉ nhận một toà S08 (hai dự án S08 cùng tên toà vẫn là hai toà)
+  const bo0 = (s) => String(s ?? "").toUpperCase().replace(/^0+(?=[0-9A-Z])/, "");
   for (const d of dongS08) {
     const ma = typeof d.product_code === "string" ? d.product_code.trim().toUpperCase() : "";
     const vCan = ma ? biDanhCan(d.project_id, ma) : null;
@@ -98,9 +104,13 @@ export function keHoachDung({ dongS08, biDanh, phanKhuTheoKhu = new Map(), taoKh
     const vToa = biDanhToa(d.project_id, kq.toa);
     let t = toa.get(vToa);
     const s16 = s16TheoKhu.get(d.khu_id);
+    const s09 = /* DOT-BIEN:bo-tra-s09-o-s08 */ s09TheoKhu.get(d.khu_id);
     if (!t) {
-      const coS16 = !biDanh.has(vToa) && s16?.toa.get(chuanHoaTenToa(kq.toa));
-      t = { ...(coS16 ? ganCo(vToa, coS16) : datKhoa(vToa, "bld")), project_id: d.project_id, ma_toa: kq.toa, khu_id: d.khu_id, iso: d.iso,
+      const toaS16 = !biDanh.has(vToa) && s16?.toa.get(chuanHoaTenToa(kq.toa));
+      const toaS09 = !biDanh.has(vToa) && !toaS16 && s09?.toa.get(chuanHoaTenToa(kq.toa));
+      const coSan = toaS16 || (toaS09 && !toaS09Dung.has(toaS09) ? toaS09 : null);
+      if (coSan && coSan === toaS09) toaS09Dung.add(toaS09);
+      t = { ...(coSan ? ganCo(vToa, coSan) : datKhoa(vToa, "bld")), project_id: d.project_id, ma_toa: kq.toa, khu_id: d.khu_id, iso: d.iso,
         phan_khu: new Set() };
       toa.set(vToa, t);
     }
@@ -112,11 +122,14 @@ export function keHoachDung({ dongS08, biDanh, phanKhuTheoKhu = new Map(), taoKh
     const vTruc = biDanhTruc(d.project_id, kq.toa, kq.truc);
     let s = truc.get(vTruc);
     if (!s) {
-      const trucS16 = !biDanh.has(vTruc) && s16?.truc.get(`${t.key}|${chuanHoaTenToa(kq.toa)}|${kq.truc}`);
-      s = { ...(trucS16 ? ganCo(vTruc, trucS16) : datKhoa(vTruc, "stk")), toa_key: t.key, project_id: d.project_id };
+      const trucSan = !biDanh.has(vTruc) && (s16?.truc.get(`${t.key}|${chuanHoaTenToa(kq.toa)}|${kq.truc}`) ?? s09?.truc.get(`${t.key}|${bo0(kq.truc)}`));
+      s = { ...(trucSan ? ganCo(vTruc, trucSan) : datKhoa(vTruc, "stk")), toa_key: t.key, project_id: d.project_id };
       truc.set(vTruc, s);
     }
-    can.set(vCan, { ...(canS16 && !lech ? ganCo(vCan, canS16.unit_key) : datKhoa(vCan, "unt")), toa_key: t.key, truc_key: s.key,
+    const uS09 = !biDanh.has(vCan) && !canS16 ? s09?.can.get(`${t.key}|${bo0(kq.tang)}|${bo0(kq.truc)}`) : null;
+    const canSan = canS16 && !lech ? canS16.unit_key : uS09 && !canS09Dung.has(uS09) ? uS09 : null;
+    if (canSan && canSan === uS09) canS09Dung.add(uS09);
+    can.set(vCan, { ...(canSan ? ganCo(vCan, canSan) : datKhoa(vCan, "unt")), toa_key: t.key, truc_key: s.key,
       tang: kq.tang, project_id: d.project_id });
     if (lech) lechS16.push({ du_an: canS16.du_an, ma, khoa_s08: can.get(vCan).key, khoa_can: canS16.unit_key,
       khoa_toa: [canS16.building_key, t.key].sort() });
