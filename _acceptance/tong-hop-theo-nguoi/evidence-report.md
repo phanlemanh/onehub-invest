@@ -130,7 +130,18 @@ hồ sơ `_acceptance/tong-hop-theo-nguoi/` và bản đồ.
 | agent | 0b8367a084f00d24c6be24881546890e17999135 | 0b8367a08-20261206T104152 | xanh · 421/432 · bỏ qua 1 |
 | data-api | 0b8367a084f00d24c6be24881546890e17999135 | 0b8367a08-20261206T104152 | xanh |
 | scripts | ec5d6908839831c6dcf6913e2aa5fcc848b1ca9c | ec5d69088-20261206T111750 | đỏ 43 · 800/870 — tập 43 ca đỏ trùng khít lượt đối chứng main 5aab68f42ccfd2149082f446c999736593d5edc4 (run_id 5aab68f42-20261206T110858), lỗi môi trường M5 có sẵn, CI GitHub của main xanh |
-| pipeline_that | — | — | chưa chạy: chờ khe M5 với DB chép (GS phán) |
+| pipeline_that | 7d178509214a4b6c37602a874e305d32e71e7430 | ng1-that-20261206T055715Z | xanh · 37/37 · bỏ qua 1 ca chỉ máy thu (ON22-AC-10, vai máy phát triển) · 3131 s |
+
+Lượt `pipeline_that` chạy tay trên M5 theo lời GS 06/12 (tải 1′ 6,2 lúc bắt đầu, 0 làn khác): worktree tách sạch ở
+`7d178509` (nhánh, ngoài `_acceptance/` trùng `verified_commit` trừ `pipeline/scripts/danh-ba-vat-the.itest.mjs` của ca
+dưới), lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` (suite-neu-doi: «chạy
+pipeline_that — đổi db/migrations/151_party_activity_stats.sql (+5 tệp trong vùng)»), DB của lượt chép qua `db/db-thu.sh` từ
+`oneinvest_suite_mau` ← `oneinvest_may_thu` (bản chép DB máy thu ngày 2026-12-04 12:37Z, TRƯỚC lượt áp NG0 — 6 người
+`merged`). 05:57:33Z → 06:49:44Z, mã 0. Nhật ký trên M5: `~/.local/share/onehub/ng1-that-20261206T055715Z/`.
+
+Ca DBM-AC-6 (`pipeline/scripts/danh-ba-vat-the.itest.mjs`, regex sửa ở `b7e46a0c`, mục Ngoài-2) chạy lại cùng lượt trên M5:
+`bash db/db-thu.sh oneinvest_suite_ng1dbv --chay node --test --test-concurrency=1 --test-name-pattern='DBM-AC-6'
+pipeline/scripts/danh-ba-vat-the.itest.mjs` → 1/1 đạt, mã 0, 05:57:18Z → 05:57:33Z.
 
 Lượt scripts đầu ở 0b8367a0 đỏ 44: thêm ca S4V-AC-5 (phép đếm độc lập ngoài vùng suite) — sửa ở ec5d6908.
 
