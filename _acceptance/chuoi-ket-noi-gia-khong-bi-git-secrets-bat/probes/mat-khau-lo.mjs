@@ -82,7 +82,13 @@ function main() {
     const a = chayCa(wt);
     const doSao = a.doCa && a.ra.includes(DAU_SAO);
     console.log(`3. gỡ bộ ẩn: ca E7 ${a.doCa ? "đỏ" : "KHÔNG đỏ"}${doSao ? " ở phép kiểm dấu ***" : " — không phải ở phép kiểm dấu ***"}`);
-    if (!doSao) loi("gỡ bộ ẩn phải làm ca đỏ ở phép kiểm dấu ***");
+    if (!doSao) {
+      // In đuôi đầu ra của ca để thấy chỗ đỏ thật; thay mật khẩu mẫu bằng *** trước khi in.
+      const mk = process.env.PGPASSWORD || (url.match(/:\/\/[^:/@]+:([^@]+)@/)?.[1] ?? "");
+      const duoi = a.ra.split("\n").slice(-60).join("\n");
+      console.log((mk ? duoi.split(mk).join("***") : duoi).replace(/(:\/\/[^:/@\s]+:)[^@\s]+@/g, "$1***@"));
+      loi("gỡ bộ ẩn phải làm ca đỏ ở phép kiểm dấu ***");
+    }
 
     const tt = path.join(wt, TEP_TEST);
     const ndTt = readFileSync(tt, "utf8");

@@ -92,10 +92,19 @@ test("CKNG-4 biên của luật", () => {
  * giả; luật kho cấm mọi đường vòng quanh hook đó, kể cả commit bằng lệnh tầng thấp). Trả null khi không có (CI, Mac mini).
  */
 function lyDoGitSecretsToanCuc() {
+  // Đọc cả tầng system lẫn global: M5 đặt git-secrets ở /etc/gitconfig (tầng system), tầng global trống.
+  for (const tang of ["--system", "--global"]) {
+    const ly = lyDoTang(tang);
+    if (ly) return ly;
+  }
+  return null;
+}
+
+function lyDoTang(tang) {
   const cfg = (...a) => {
-    try { return execFileSync("git", ["config", "--global", ...a], { encoding: "utf8" }).trim(); } catch { return ""; }
+    try { return execFileSync("git", ["config", tang, ...a], { encoding: "utf8" }).trim(); } catch { return ""; }
   };
-  if (cfg("--get-regexp", "^secrets\\.(patterns|providers)$")) return "git config --global có secrets.patterns hay secrets.providers";
+  if (cfg("--get-regexp", "^secrets\\.(patterns|providers)$")) return `git config ${tang} có secrets.patterns hay secrets.providers`;
   for (const khoa of ["core.hooksPath", "init.templateDir"]) {
     const v = cfg("--get", khoa);
     if (!v) continue;
@@ -103,7 +112,7 @@ function lyDoGitSecretsToanCuc() {
     const thuMuc = khoa === "core.hooksPath" ? goc : path.join(goc, "hooks");
     for (const h of ["pre-commit", "commit-msg", "prepare-commit-msg"]) {
       const f = path.join(thuMuc, h);
-      if (existsSync(f) && /git[ -]secrets/.test(readFileSync(f, "utf8"))) return `${khoa} trỏ tới hook git-secrets (${h})`;
+      if (existsSync(f) && /git[ -]secrets/.test(readFileSync(f, "utf8"))) return `${khoa} (${tang}) trỏ tới hook git-secrets (${h})`;
     }
   }
   return null;
