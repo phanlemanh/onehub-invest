@@ -4,9 +4,9 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
-    cmd: config:executors.script.cimd_ci_test
-    paths: [app/tests/khach-api-ops.test.tsx, data-api/**, scripts/**, .github/workflows/ci-test.yml]
-    expected: "exit 0; năm job của ci-test.yml (app, pipeline, agent, data-api, scripts) đều xanh trên bản clone sạch của HEAD; job app có bảy dòng «﹣ PB16-AC-… # cần DATABASE_URL trỏ DB thử» và không dòng «✖ tests/khach-api-ops.test.tsx»; job scripts không đỏ PB5-AC-1, PB5-AC-2. Chiều đỏ của cùng lệnh là run 47625724408 trên 7180644e (app: «PB16 từ chối chạy», scripts: «bản sao chưa phá: 0 vi phạm» đỏ) — lặp lại bằng ô pb16-ban-cu và pb5-ban-cu của E2/E4."
+    cmd: config:executors.script.cimd_ci_github
+    paths: [app/tests/khach-api-ops.test.tsx, data-api/**, scripts/**, .github/workflows/ci-test.yml, _acceptance/ci-main-do-sau-pb16-pb18/probes/ci-github.mjs]
+    expected: "exit 0; «ci-github: đủ hai chiều». Xanh: lượt ci-test.yml mới nhất đã xong trên nhánh fix/ci-main-msa-0612 có cây mã (trừ _acceptance/ và t1_skip_globs) trùng HEAD, kết luận success, năm job app, pipeline, agent, data-api, scripts đều success; in run id + sha. Đỏ: lượt 47625724408 trên main 7180644e có app và scripts failure, pipeline, agent, data-api success. Thoát 2 «chưa có lượt … khớp cây HEAD» khi lượt khớp chưa xong — chưa chấm được, không phải đạt. Chiều đỏ ở mức ca lặp lại bằng ô pb16-ban-cu và pb5-ban-cu của E2/E4."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-1

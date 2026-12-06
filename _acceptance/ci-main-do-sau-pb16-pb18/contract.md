@@ -24,8 +24,9 @@ phán lối sửa chữ cho PB5 và duyệt hồ sơ T2 nhỏ này.
 
 ## Criteria
 
-- AC-1: Given đầu nhánh sửa, When chạy năm job của `.github/workflows/ci-test.yml` bằng `scripts/ci-test-local.mjs` trên M5,
-  Then cả năm job xanh. Riêng `app/tests/khach-api-ops.test.tsx`: không có `DATABASE_URL` thì bảy ca bỏ qua với lý do
+- AC-1: Given đầu nhánh sửa, When ci-test (`.github/workflows/ci-test.yml`) chạy trên GitHub Actions cho cây mã của đầu nhánh,
+  Then cả năm job xanh (run id + sha ghi trong bằng chứng), còn lượt 47625724408 trên main 7180644e đỏ đúng ở app và
+  scripts. Riêng `app/tests/khach-api-ops.test.tsx`: không có `DATABASE_URL` thì bảy ca bỏ qua với lý do
   «cần DATABASE_URL trỏ DB thử» và tệp không đỏ; `DATABASE_URL` trỏ DB không phải `oneinvest_suite_*` thì vẫn từ chối
   «PB16 từ chối chạy»; bản tệp của main 7180644e thiếu `DATABASE_URL` thì đỏ đúng thông điệp ấy; trên cụm dùng một lần có
   141, bảy ca vẫn chạy xanh, không ca nào bỏ qua.
@@ -46,8 +47,16 @@ có 141) × bản tệp (sửa · main), PB5 theo bản tệp (sửa · main · 
 - Bỏ qua PB5-AC-1/2/3 trên CI (nới chiều đỏ — GS cấm).
 - Chạy `sync-public` hay xử lý việc chữ này đã nằm trên main kho công khai từ #718 (chỉ anh Mạnh gọi; GS báo anh).
 - Đổi hành vi data-api, migration hay bộ đọc tầng A.
+- Sửa `TS_RE` trong `scripts/*-daily.sh` (làn ZCode) hay container của `scripts/ci-test-local.mjs` cho khớp runner (GS ghi
+  tồn đọng 06/12, không mở hàng lúc này).
 
 ## Notes
 
 - Mã đã viết trước hồ sơ theo lệnh sửa gấp của GS (nhánh `fix/ci-main-msa-0612`, d109a226); hồ sơ dựng sau khi
   `pre-merge-check` đòi `_acceptance/<slug>/`, theo khuôn các lần sửa main đỏ trước.
+- AC-1 sửa 06/12 theo phán GS (hồ sơ chưa có chữ ký Cổng Phạm vi): bản đầu chứng năm job bằng `ci-test-local` trên M5;
+  lượt chạy ở d109a226 cho bốn job xanh và job scripts đỏ 43 ca có từ #696, nên AC-1 chuyển sang lượt GitHub Actions.
+- Known limits — GS phán 2026-12-06:
+  - ci-test-local lệch runner ở awk: container node:24 của bản soi gương có mawk 1.3.4 bản 20200120, không hiểu khoảng
+    `{n}` trong `TS_RE` của job nạp S03, S05 (từ #696), nên 43 ca job scripts đỏ chỉ ở bản soi gương; runner GitHub và
+    máy thu không vướng.
