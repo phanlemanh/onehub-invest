@@ -83,8 +83,13 @@ Sáu bước, đúng thứ tự này: thử bộ chiếu → build → sao lưu 
 5. **Cài** đúng ba thứ đã sao lưu ở bước 3, không thêm thứ gì: thay cả thư mục `dist/` của extension (giữ `node_modules` ngoài),
    chép đè `openclaw.plugin.json` của extension bằng bản trong bản checkout openclaw vừa build ở bước 2 (bản vá không sửa tệp này;
    thay cùng `dist/` để hai thứ ra từ một lần build — diễn tập E9 cài và khôi phục đúng ba thứ này), chép handler, `node --check handler.js`,
-   `openclaw config validate`. Monitor vừa cài (`dist/.setup/monitor-*.mjs`) phải có `albumMeta`, `pluginHooks` và
-   `SuppressMessageReceivedHooks`; thiếu một chữ thì khôi phục ba bản sao lưu, KHÔNG khởi động lại.
+   `openclaw config validate`. Khuôn 22/10 (`runtime-map.md` mục «Fix ĐÃ LÀM» bước 2) vẫn áp: TRƯỚC khi chép, kiểm bản
+   `openclaw.plugin.json` của checkout có `pluginHooks` trong `channelConfigs.zalouser.schema.properties` (`node -e 'const j=JSON.parse(require("fs").readFileSync(
+   process.argv[1],"utf8"));process.exit(j.channelConfigs?.zalouser?.schema?.properties?.pluginHooks?0:1)' <tệp>`, thoát 0 là có); thiếu
+   thì sửa tay thêm khoá đó vào bản sẽ chép như 22/10. Chép xong chạy `openclaw plugins registry --refresh` rồi mới `openclaw config
+   validate` (khôi phục sao lưu cũng chạy lại `registry --refresh`). E9 không chứng điều này: cấu hình thử không có kênh S03, nên
+   validate đỏ ở máy thật vì `pluginHooks` là dấu bản checkout thiếu khoá. Monitor vừa cài (`dist/.setup/monitor-*.mjs`) phải có
+   `albumMeta`, `pluginHooks` và `SuppressMessageReceivedHooks`; thiếu một chữ thì khôi phục ba bản sao lưu, KHÔNG khởi động lại.
 6. **Khởi động lại** gateway đúng một lần nếu lời giao cho phép. Ghi giờ ngay trước lệnh bật (`BAT=$(date -Iseconds)`) và PID ngay
    sau khi bật (cột đầu của `launchctl list | grep ai.openclaw.gateway`). Rồi lập tệp mốc cho lệnh phán lùi — lệnh dưới đọc biến
    môi trường, nên đặt lại ba giá trị của lượt hai trong cùng shell trước:
