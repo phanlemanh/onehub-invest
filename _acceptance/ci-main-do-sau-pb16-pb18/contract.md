@@ -20,7 +20,9 @@ design_doc: docs/superpowers/specs/2026-12-06-ci-main-do-sau-pb16-pb18-design.md
 Main @7180644e đỏ ở `ci-test` (run 47625724408), hai job. Job app đỏ vì `app/tests/khach-api-ops.test.tsx` (PB16, #709)
 ném lỗi ở mức tệp khi CI không có `DATABASE_URL`. Job scripts đỏ vì bộ soát tên nguồn PB5 bắt tám cụm mã S03 mà PB18
 (#718) đưa vào chú thích và chuỗi test của `data-api/` — phần đi ra kho công khai. GS giao sửa gấp trong một PR (06/12),
-phán lối sửa chữ cho PB5 và duyệt hồ sơ T2 nhỏ này.
+phán lối sửa chữ cho PB5 và duyệt hồ sơ T2 nhỏ này. GS nới phạm vi cùng ngày: bản triển khai Vercel production cũng đỏ từ
+#709, vì `typeof import("../../data-api/…")` trong cùng tệp test kéo tsc của app vào `data-api/src` mà bản build không cài
+`node_modules` của data-api (AC-3).
 
 ## Criteria
 
@@ -35,11 +37,15 @@ phán lối sửa chữ cho PB5 và duyệt hồ sơ T2 nhỏ này.
   (3 chú thích, 5 chuỗi); cấy lại tên S03 vào chú thích đã sửa của `lien-he.ts` cho đúng 1 cụm S03. Test PB18 trên DB thử
   vẫn xanh ở ca AC-5 với tên cột cấm thứ ba rút lúc chạy từ `db/migrations`. Probe phá của PB18 vẫn đỏ AC-5 «PB18 lộ trường
   cấm» khi đọc người bán bằng `to_jsonb` hay bỏ điều kiện nguồn hiển thị. Thông điệp đỏ không in tên thật.
+- AC-3: Given cây đầu nhánh chép như bản build Vercel (chỉ có `app/node_modules`), When chạy `tsc --noEmit` của app, Then
+  thoát 0 và không dòng lỗi nào trỏ `data-api/`; cùng bản chép với tệp test PB16 của main 7180644e thì đỏ TS2307 trỏ
+  `data-api/src` ('pg', 'hono/factory') — đúng lỗi làm bản triển khai production đỏ từ #709.
 
 ## Coverage
 
 Bỏ quét không gian — hai chỗ sửa, mỗi chỗ một trục đã quét đủ trong AC: PB16 theo `DATABASE_URL` (vắng · DB lạ · DB thử
-có 141) × bản tệp (sửa · main), PB5 theo bản tệp (sửa · main · cấy một chỗ). Xem dòng descope trong sổ.
+có 141) × bản tệp (sửa · main), PB5 theo bản tệp (sửa · main · cấy một chỗ), tsc của app theo bản tệp PB16 (sửa · main) trên bản chép không có
+`node_modules` của data-api. Xem dòng descope trong sổ.
 
 ## Out of scope
 

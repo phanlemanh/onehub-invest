@@ -29,6 +29,8 @@ qua PB5 trên CI (nới chiều đỏ).
 
 - E1: năm job `ci-test` bằng lượt GitHub Actions khớp cây HEAD, hai chiều với lượt main 47625724408 (sửa 06/12 theo phán
   GS: `ci-test-local` trên M5 lệch runner ở awk, 43 ca job scripts đỏ có từ #696).
+- E8 (AC-3, GS nới phạm vi 06/12): `tsc` của app trên bản chép chỉ có `app/node_modules` như bản build Vercel — xanh ở
+  HEAD, đỏ TS2307 trỏ `data-api/src` với tệp test PB16 của main 7180644e.
 - E2/E4: probe `hai-chieu.mjs`, sáu ô cùng tệp, không chạm DB: PB16 bản sửa bỏ qua có lý do, DB lạ vẫn từ chối, bản main
   đỏ; PB5 hiện tại sạch, bốn tệp bản main ra đúng 8 cụm S03, cấy lại tên vào một chú thích ra đúng 1 cụm.
 - E3: bảy ca PB16 vẫn chạy xanh trên cụm có 141 (`bay-ca.mjs`).

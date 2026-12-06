@@ -50,3 +50,10 @@ evals:
     paths: [data-api/src/**, data-api/test/lien-he-nguoi-ban.test.ts, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs]
     expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi»; ô doc-sao và s02-lot đều làm AC-5 đỏ «PB18 lộ trường cấm» trên test đã sửa; ô goc xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.cimd_tsc_vercel
+    paths: [app/tests/**, app/tsconfig.json, app/src/**, data-api/src/**, _acceptance/ci-main-do-sau-pb16-pb18/probes/tsc-khong-data-api.mjs]
+    expected: "exit 0; «tsc-khong-data-api: đủ 2 ô». Ô hien-tai (cây HEAD qua git archive, chỉ app/node_modules): rc 0, lỗi 0, trỏ data-api 0. Ô ban-cu (cùng bản chép, tệp test PB16 của main 7180644e): rc ≠ 0, có TS2307 trỏ data-api/src ('pg', 'hono/factory'). Một ô sai → thoát 1 «tsc-khong-data-api: N ô sai: <ô>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
