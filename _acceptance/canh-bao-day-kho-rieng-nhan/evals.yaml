@@ -43,6 +43,6 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.suite.pipeline_that
-    long_running: 75
+    long_running: 90
     paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/**, scripts/lib/canh-bao/**]
-    expected: "exit 0; suite pipeline_that (ca dữ liệu thật trên bản chép) chạy vì nhánh đổi scripts/**, `ℹ fail 0` — đổi đích cảnh báo không làm đỏ ca nào. Khai ở đây chỉ để lệnh suite có long_running 75 (số đo 49–59′ cộng 25%), theo GS phán 06/12 sau vòng 1 BLOCKED vì quá trần chờ 30′."
+    expected: "exit 0; suite pipeline_that (ca dữ liệu thật trên bản chép) chạy vì nhánh đổi scripts/**, `ℹ fail 0` — đổi đích cảnh báo không làm đỏ ca nào. Khai ở đây chỉ để lệnh suite có long_running 90 (số đo M5 49–59′ cộng 25% cộng biên vòng cuối), theo GS phán 06/12: vòng 3 chấm trên M5."
