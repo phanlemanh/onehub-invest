@@ -112,6 +112,7 @@
     "scripts/tang-tren-tin.test.mjs",
     "scripts/the-duyet-nguoi.test.mjs",
     "scripts/thu-so-s06.test.mjs",
+    "scripts/gom-state-thu-so-s06.test.mjs",
     "scripts/va-doc-tin.test.mjs",
     "scripts/vn-day.test.mjs",
     "scripts/vocab-lint.test.mjs",
