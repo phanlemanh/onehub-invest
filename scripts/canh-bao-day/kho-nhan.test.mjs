@@ -115,7 +115,7 @@ const docIssue = (d, kho) => {
 };
 /** Kho mà một lời gọi gh nhắm tới (null với `api user`). */
 const khoCuaGoi = (argv) => {
-  if (argv[0] === "repo" && argv[1] === "view") return argv[2];
+  if (argv[0] === "repo" && argv.at(1) === "view") return argv[2];
   if (argv.includes("-R")) return argv[argv.indexOf("-R") + 1];
   const p = argv.find((s) => s.startsWith("repos/"));
   return p ? p.split("/").slice(1, 3).join("/") : null;
@@ -383,7 +383,7 @@ describe("VH17-AC-2 cấm kho điều phối", () => {
       const d = thuMucGh();
       const bo = gui.taoBoGui({ kho: ten, ghBin: path.join(d, "gh"), env: { ...process.env, E2E_DIR: d, E2E_GOC: REPO, E2E_GIO: T0.toISOString(), GH_TOKEN: TOKEN_MOI_KHO, E2E_QUYEN: JSON.stringify(QUYEN) } });
       bo.gui(goiMau());
-      assert.deepEqual(docGoi(d).map((g) => g.argv[1]), [`repos/${ten}/dispatches`]);
+      assert.deepEqual(docGoi(d).map((g) => g.argv.at(1)), [`repos/${ten}/dispatches`]);
       assert.equal(docIssue(d, ten).length, 1, "dispatch tới kho được phép mở issue");
     });
   }
