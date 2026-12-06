@@ -9,7 +9,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { findSourceNames } from "../lib/mask-source-names.mjs";
 import { STAGE_B_DONG_BANG } from "../resolve-properties.mjs";
+import { CLOUD_ALLOW, execKho, localTypes, syncOnce } from "../sync-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
@@ -419,3 +421,59 @@ test("DS2-AC-2 chiều đỏ: bản sao chỉ lùi mục cuối mỗi căn", { t
 test("DS2-AC-2 chiều đỏ: bản sao bỏ kiểm giá trị hiện tại", { timeout: 300_000 }, () =>
   voiBanSao({ lib: [["if (!cungGiaTri(cur, e.value)) {\n        dungTay++;\n        break;\n      }", ""]] },
     (tep) => assert.rejects(kiemAc2(tep), /DS2-AC-2 ô sửa tay \(a\) bị đụng/)));
+
+// ── AC-6: payload của syncOnce chở project_node, mọi nút có trong gói ──
+// Đường khô thật của sync-cloud (đọc REPEATABLE READ + che + soát tên nguồn, `exec` chặn mọi lời gọi cloud), kiểu `tron` ép: lượt
+// tăng dần chỉ chở phần đổi nên không đo được «mọi project_node có nút trong cùng gói». Từ điển nguồn giả (DB lượt không có sổ).
+const TU_DIEN = [{ code: "S06", realName: "Nguonthu Gia Ds2", wholeOnly: false }];
+
+/** Dòng của một bảng trong gói (gói giữ mỗi dòng là chuỗi JSON sẵn để nạp). */
+const dongGoi = (data, t) => (data.get(t) ?? []).map((r) => (typeof r === "string" ? JSON.parse(r) : r));
+/** id project_node trong gói không có dòng asset_nodes cùng gói. */
+function nutMoCoi(data) {
+  const nut = new Set(dongGoi(data, "asset_nodes").map((r) => Number(r.id)));
+  return [...new Set(dongGoi(data, "properties").filter((r) => r.project_node != null).map((r) => Number(r.project_node)))]
+    .filter((id) => !nut.has(id));
+}
+function kiemGoi(data, ky) {
+  const moCoi = nutMoCoi(data);
+  if (moCoi.length) throw new Error(`DS2-AC-6 project_node mồ côi trong gói: ${moCoi.join(", ")}`);
+  const theoId = new Map(dongGoi(data, "properties").map((r) => [Number(r.id), r]));
+  for (const [id, gt] of ky) {
+    const r = theoId.get(id);
+    assert.ok(r, `DS2-AC-6 căn ${id} vắng khỏi gói`);
+    assert.equal(r.project_node == null ? null : Number(r.project_node), gt, `DS2-AC-6 căn ${id} chở project_node khác DB`);
+  }
+}
+
+test("DS2-AC-6 payload syncOnce chở project_node bằng DB, nút đủ trong gói, cột = CLOUD_ALLOW, 0 tên nguồn", { timeout: 300_000 }, async (t) => {
+  const m = await dung();
+  assert.equal(chay().ma, 0);
+  const sau = await anh(m.can);
+  const ky = Object.entries(m.can).map(([o, id]) => [id, sau[o].gt]);
+  assert.ok(ky.filter(([, gt]) => gt != null).length >= 5, "mồi AC-6: phải có căn đã điền");
+  const local = new pg.Client({ connectionString: DB_URL, types: localTypes });
+  await local.connect();
+  let r;
+  try {
+    r = await syncOnce({ local, exec: execKho, log: () => {}, kho: true, sourceEntries: TU_DIEN, fill: ["asset_nodes", "properties"],
+      kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
+  } finally {
+    await local.end();
+  }
+  kiemGoi(r.data, ky);
+  const { rows: cotDb } = await c.query(`SELECT column_name AS c FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'properties'`);
+  const coDb = new Set(cotDb.map((x) => x.c));
+  const cot = Object.keys(dongGoi(r.data, "properties")[0]).sort();
+  assert.deepEqual(cot, CLOUD_ALLOW.properties.filter((x) => coDb.has(x)).sort(), "DS2-AC-6 cột properties của gói khác CLOUD_ALLOW");
+  assert.ok(cot.includes("project_node") && cot.includes("enrichment_log"));
+  const vet = findSourceNames(JSON.stringify([...r.data.values()]), TU_DIEN);
+  assert.equal(vet.length, 0, "DS2-AC-6 bộ soát tên nguồn đỏ");
+  await t.test("DS2-AC-6 chiều đỏ: bỏ một nút khỏi asset_nodes của gói thì nêu id mồ côi", () => {
+    const boDi = m.N.P1;
+    const gia = new Map(r.data);
+    gia.set("asset_nodes", dongGoi(r.data, "asset_nodes").filter((x) => Number(x.id) !== boDi));
+    assert.throws(() => kiemGoi(gia, ky), new RegExp(`DS2-AC-6 project_node mồ côi trong gói: ${boDi}$`));
+  });
+});
