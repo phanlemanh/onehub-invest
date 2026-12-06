@@ -1,0 +1,6 @@
+# E8 NG0 — máy thu (Mac mini), sha 5316172b7b464382103afa4e6bb9c4b9df29b013, bắt đầu 2026-12-05T02:20:53Z, khoá s4 U2
+NOTICE:  database "oneinvest_ng0_do_55166" does not exist, skipping
+db-thu: oneinvest_ng0_do_55166 dựng xong — DATABASE_URL=localhost:5433/oneinvest_ng0_do_55166
+do-may-thu: DB oneinvest_ng0_do_55166
+_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/do-may-thu.sh: line 30: 27784 Terminated: 15          node "$goc/_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/do-may-thu.mjs" "$@"
+# exit_code=143 · 4875s · xong 2026-12-05T03:42:08Z

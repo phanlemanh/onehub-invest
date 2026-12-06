@@ -383,7 +383,8 @@ test("OD1-AC-8 nhãn trạng thái là nhãn đáp án (15 ô), thẻ Người c
 
 /** Mọi tệp giao diện của hàng duyệt (viết trước; tệp mới phải thêm vào đây — ca đầu kiểm danh sách khớp đĩa). */
 const TEP_REVIEW = [
-  "src/components/ops/review-card.tsx", "src/components/ops/review-card-nguoi.tsx", "src/components/ops/review-content.tsx",
+  "src/components/ops/review-card.tsx", "src/components/ops/review-card-nguoi.tsx", "src/components/ops/review-card-can-lech.tsx",
+  "src/components/ops/review-content.tsx",
   "src/components/ops/review-photos.tsx", "src/components/ops/review/review-badges.tsx", "src/components/ops/review/review-compare.tsx",
   "src/components/ops/review/review-detail-sheet.tsx", "src/components/ops/review/review-full-text.tsx",
   "src/components/ops/review/review-nhip.tsx", "src/components/ops/review/review-queue-skeleton.tsx",
