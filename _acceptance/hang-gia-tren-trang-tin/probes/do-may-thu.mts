@@ -14,18 +14,44 @@ import { join } from "node:path"
 const GOC = join(import.meta.dirname, "../../..")
 const pg = createRequire(join(GOC, "app/package.json"))("pg") as typeof import("pg")
 const COSO = process.env.HG1_DB_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu"
-const chiDoc = (u: string) => {
+// Dấu vết từng bước ra stderr (GS 06/12 sau lượt 05–06/12 bị trần 150′ cắt mà không in dòng nào): mỗi bước một dòng bắt đầu và một
+// dòng xong kèm giây; vòng gọi loader in tiến độ mỗi 60 giây và gọi tên tin nào một lần gọi quá 10 giây. stdout giữ nguyên.
+// Trần mỗi câu: kết nối loader (pool của app) mang statement_timeout HG1_TRAN_LOADER_S (mặc định 300 s) qua options; mỗi câu của
+// kết nối đọc riêng đặt statement_timeout HG1_TRAN_CAU_S (mặc định 900 s) ngay trước câu. Hết trần thì thoát 3 kèm tên bước.
+const TRAN_LOADER_S = Number(process.env.HG1_TRAN_LOADER_S ?? 300)
+const TRAN_CAU_S = Number(process.env.HG1_TRAN_CAU_S ?? 900)
+const T0 = Date.now()
+const vet = (s: string) => process.stderr.write(`[hg1-e8 ${new Date().toISOString()} +${((Date.now() - T0) / 1000).toFixed(0)}s] ${s}\n`)
+async function buoc<T>(ten: string, f: () => Promise<T>): Promise<T> {
+  const t = Date.now()
+  vet(`bắt đầu: ${ten}`)
+  try {
+    const kq = await f()
+    vet(`xong: ${ten} · ${((Date.now() - t) / 1000).toFixed(1)} s`)
+    return kq
+  } catch (e) {
+    vet(`HỎNG: ${ten} sau ${((Date.now() - t) / 1000).toFixed(1)} s · ${(e as Error).message}`)
+    process.exit(3)
+  }
+}
+const chiDoc = (u: string, tranS?: number) => {
   const x = new URL(u)
-  x.searchParams.set("options", "-c default_transaction_read_only=on")
+  x.searchParams.set("options", `-c default_transaction_read_only=on${tranS ? ` -c statement_timeout=${tranS * 1000}` : ""}`)
   return x.toString()
 }
-process.env.DATABASE_URL = chiDoc(COSO)
+process.env.DATABASE_URL = chiDoc(COSO, TRAN_LOADER_S)
 const offers = await import(join(GOC, "app/src/lib/offers-public.ts"))
 const deal = await import(join(GOC, "app/src/components/listing/offer-deal.tsx"))
 const { parseOfferFilters } = await import(join(GOC, "app/src/lib/offers-filters.ts"))
 const { pool } = await import(join(GOC, "app/src/lib/db.ts"))
 const doc = new pg.Client({ connectionString: chiDoc(COSO) })
 await doc.connect()
+/** Câu của kết nối đọc riêng, có tên và trần riêng. */
+const cau = (ten: string, sql: string) => buoc(ten, async () => {
+  await doc.query(`SET statement_timeout = ${TRAN_CAU_S * 1000}`)
+  return (await doc.query(sql)).rows
+})
+vet(`DB ${new URL(COSO).pathname.slice(1)} · trần loader ${TRAN_LOADER_S} s/câu · trần câu đếm ${TRAN_CAU_S} s/câu`)
 
 const THI_TRUONG = ["vn-hanoi", "vn-hcmc", "vn-da-nang", "vn-hai-phong", "vn-hung-yen"]
 const LOAI = ["sale", "rent_lt"]
@@ -37,16 +63,18 @@ const tongLoaderLuc = async () => {
   for (const k of LOAI) t[k] = (await offers.getPublicOffers(null, parseOfferFilters(new URLSearchParams(`kind=${k}&limit=1`)), false)).total
   return t
 }
-const tongTruoc = await tongLoaderLuc()
-const tap = (await doc.query(readFileSync(join(import.meta.dirname, "dem-hang.sql"), "utf8"))).rows as
+const tongTruoc = await buoc("tổng loader trước (getPublicOffers × 2 loại tin)", tongLoaderLuc)
+const tap = (await cau("câu đếm độc lập dem-hang.sql", readFileSync(join(import.meta.dirname, "dem-hang.sql"), "utf8"))) as
   { offer_id: string; kind: string; market: string | null; cap: string | null; chieu: string | null; chieu_khong_tran: string | null }[]
+vet(`câu đếm trả ${tap.length} tin`)
 
-const tongSau = await tongLoaderLuc()
+const tongSau = await buoc("tổng loader sau (getPublicOffers × 2 loại tin)", tongLoaderLuc)
 // Đối chứng đỏ của phép so tập: câu đếm bỏ cửa sổ 30 ngày (tập rộng hơn tập hiện thật) phải bị phép so tập bắt.
 const SQL_DEM = readFileSync(join(import.meta.dirname, "dem-hang.sql"), "utf8")
 const BO_NGUON = "AND o.last_seen >= now() - interval '30 days'"
 if (!SQL_DEM.includes(BO_NGUON)) throw new Error("dem-hang.sql không còn cửa sổ 30 ngày — đối chứng tập không áp được")
-const tapRong = (await doc.query(`SELECT kind, count(*)::int AS n FROM (${SQL_DEM.replace(BO_NGUON, "").replace(/;\s*$/, "")}) x GROUP BY kind`)).rows as { kind: string; n: number }[]
+const tapRong = (await cau("đối chứng tập: câu đếm bỏ cửa sổ 30 ngày",
+  `SELECT kind, count(*)::int AS n FROM (${SQL_DEM.replace(BO_NGUON, "").replace(/;\s*$/, "")}) x GROUP BY kind`)) as { kind: string; n: number }[]
 const chieuCua = (cau: string) => (/thấp hơn/.test(cau) ? "thap" : /cao hơn/.test(cau) ? "cao" : "ngang")
 async function song<T>(xs: T[], n: number, f: (x: T) => Promise<void>) {
   let i = 0
@@ -59,10 +87,30 @@ const ketQua = new Map<string, string | null>()
 // Tin rời tập hiện công khai giữa lúc đếm độc lập và lúc loader đọc (cửa sổ 30 ngày trôi trong lượt đo dài): loại khỏi CẢ HAI
 // phía và in số, không tính là lệch. Chiều ngược (tin loader hiện mà câu đếm không có) bắt ở phép so tổng tập phía dưới.
 const roi = new Set<string>()
-await song(tap, 8, async (r) => {
-  const d = await offers.getPublicOffer(r.offer_id)
-  if (!d) roi.add(r.offer_id)
-  ketQua.set(r.offer_id, !d || d.deal || !d.rank ? null : `${d.rank.cap}|${chieuCua(deal.rankReason(d.rank))}`)
+await buoc(`đọc Trang tin qua loader cho ${tap.length} tin (getPublicOffer, 8 luồng)`, async () => {
+  let xong = 0, cham = 0, moc = Date.now()
+  const nhip = setInterval(() => {
+    const s = (Date.now() - moc) / 1000
+    vet(`  tiến độ ${xong}/${tap.length} tin · ${(xong / Math.max(s, 1)).toFixed(1)} tin/s · ${cham} lần gọi quá 10 s`)
+  }, 60_000)
+  try {
+    await song(tap, 8, async (r) => {
+      const t = Date.now()
+      let d
+      try {
+        d = await offers.getPublicOffer(r.offer_id)
+      } catch (e) {
+        throw new Error(`getPublicOffer(${r.offer_id}) sau ${((Date.now() - t) / 1000).toFixed(1)} s: ${(e as Error).message}`)
+      }
+      const s = (Date.now() - t) / 1000
+      if (s > 10) { cham++; vet(`  chậm: getPublicOffer(${r.offer_id}) ${s.toFixed(1)} s`) }
+      xong++
+      if (!d) roi.add(r.offer_id)
+      ketQua.set(r.offer_id, !d || d.deal || !d.rank ? null : `${d.rank.cap}|${chieuCua(deal.rankReason(d.rank))}`)
+    })
+  } finally {
+    clearInterval(nhip)
+  }
 })
 console.log(`tin rời tập hiện trong lúc đo: ${roi.size}`)
 if (roi.size > tap.length * 0.01) loi.push(`tin rời tập hiện ${roi.size} > 1% — đo lại`)
