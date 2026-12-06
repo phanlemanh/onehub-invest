@@ -1,0 +1,13 @@
+E2: 64 lượt; đầu 2026-11-27T15:48:18.000Z, cuối 2026-11-30T03:11:26.770Z
+✔ E2 bộ đọc lấy đúng các lượt từ đoạn log thật đã ghim (2.207792ms)
+✔ E2 mã run đọc là UTC, ngày ảo bị bỏ (0.125417ms)
+✔ E2 chọn lượt hiện = lượt đầu có giờ bắt đầu ≥ mốc đủ trường, kể cả ca bằng giây (0.069291ms)
+✔ E2 chiều đỏ: bộ đọc nhận SYNC FAIL hoặc đọc mã run theo giờ VN thì phép kiểm đỏ đúng tên (0.53225ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.673458
