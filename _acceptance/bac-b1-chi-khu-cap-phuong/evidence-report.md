@@ -7,7 +7,7 @@ reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite tr
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow); E6 do phiên N1 chạy trên Mac mini dưới s4 (evidence/s4-v4/e6-may-thu.txt); soát mã, phân loại phạm vi và E8 bằng tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d806ec5d0a1fd035cd8489031fdb83be98b77667
+verified_commit: 86a64846bdb5c60f6c7c03a0e9b9393cce5b7338
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -255,3 +255,7 @@ Round 2: PENDING-JUDGMENT — mọi eval máy xanh; trần câu DO1 nới lên 2
 Round 3 (5ccb937849a9…, M5, 04/12): eval máy xanh trừ E6 chưa chạy (buộc máy thu) → BLOCKED; soát mã 1 P1 AC-8 (khoảng gộp → áp) và 5 P2. Bản chấm ở nhánh cham/bac-b1-chi-khu-cap-phuong-r3 (e0673b9f3).
 Round 4 (d806ec5d0a1fd035cd8489031fdb83be98b77667, M5 05/12 03:49–05:20Z; E6 trên Mac mini 04/12 17:04–17:16Z): mọi eval máy và 8 suite xanh; E8 đề xuất PASS. P1 vòng 3 đã sửa, có ca đỏ khi bỏ bản sửa. Hai P2 trong hợp đồng ở chữ README hồ sơ áp (số DO1 ngày áp 56 → 71; câu «lùi trọn không cần revert mã» chỉ đúng cho DO1) đã sửa ở e86ef7abb, gộp vào bản chấm 28e06eee8: E8 đọc lại đề xuất PASS, E9 chạy lại trên M5. Còn năm P3 trong hợp đồng.
 Ghi chú hạ tầng: lượt chạy theo ngưỡng tải 9 (tải lúc bắt đầu từng lệnh 4.8–8.7); pipeline_a chạy lại một lần vì ca chập chờn ngoài hồ sơ (xem Variance).
+
+### Re-pin lần 1 — 2026-12-06, do E6 buộc máy thu, ghim trọn Mac mini dưới s4 sau khi E6 thôi đè hồ sơ (Mạnh «Cho đổi», GS 06/12)
+run_id: repin-20261205T232648Z-94253
+sha: 86a64846bdb5c60f6c7c03a0e9b9393cce5b7338 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths)
