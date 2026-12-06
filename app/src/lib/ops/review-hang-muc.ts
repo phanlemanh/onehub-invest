@@ -8,6 +8,7 @@
 export const REVIEW_CATEGORIES = [
   "unit_match",
   "party_merge",
+  "unit_mismatch",
   "rule_vs_ai",
   "fill",
   "intent_check",
@@ -21,6 +22,7 @@ export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number];
 export const REVIEW_CATEGORY_LABEL: Record<ReviewCategory, string> = {
   unit_match: "Ghép căn",
   party_merge: "Gộp Người",
+  unit_mismatch: "Căn lệch",
   rule_vs_ai: "Luật và AI khác nhau",
   fill: "Bổ sung tin",
   intent_check: "Đối chiếu ý định",
@@ -42,10 +44,14 @@ const DOI_CHIEU_THU_TU = [
 /** Thẻ Người (HD17): loại `data_quality` mang mã dòng nguồn tiền tố `nguoi:`. */
 export const laTheNguoi = (t: CategoryInput) => t.item_type === "data_quality" && Boolean(t.item_id?.startsWith("nguoi:"));
 
+/** Thẻ Căn lệch (DA43): loại `data_quality` mang mã tiền tố `s09-can-lech:` — toà có căn S09 không khớp căn có sẵn. */
+export const laTheCanLech = (t: CategoryInput) => t.item_type === "data_quality" && Boolean(t.item_id?.startsWith("s09-can-lech:"));
+
 /** Một hạng mục cho một thẻ — điều kiện đầu khớp thắng (bảng §3.1 của thiết kế OD1). */
 export function reviewCategory(t: CategoryInput): ReviewCategory {
   if (t.item_type === "entity_match") return "unit_match";
   if (laTheNguoi(t)) return "party_merge";
+  if (laTheCanLech(t)) return "unit_mismatch";
   if (t.item_type !== "agent_output") return "other";
   const ev = (t.evidence && typeof t.evidence === "object" ? t.evidence : {}) as { fields?: unknown; doi_chieu?: unknown };
   const fields = Array.isArray(ev.fields) ? (ev.fields as { conflict?: unknown }[]) : [];
@@ -57,10 +63,11 @@ export function reviewCategory(t: CategoryInput): ReviewCategory {
 }
 
 /** Loại thẻ để hiện nhãn và lọc: như `item_type` nhưng thẻ Người tách riêng. */
-export type ReviewKind = "entity_match" | "agent_output" | "nguoi" | "other";
+export type ReviewKind = "entity_match" | "agent_output" | "nguoi" | "can_lech" | "other";
 
 export function reviewKind(t: CategoryInput): ReviewKind {
   if (t.item_type === "entity_match" || t.item_type === "agent_output") return t.item_type;
+  if (laTheCanLech(t)) return "can_lech";
   return laTheNguoi(t) ? "nguoi" : "other";
 }
 
@@ -79,6 +86,7 @@ const NHAN_DAP_AN: Record<ReviewKind | "doi_chieu", Record<string, string>> = {
   agent_output: { approved: "Đã áp", rejected: "Đã bỏ", deferred: "Để sau" },
   doi_chieu: { approved: "Đã ghi", rejected: "Đã bỏ", deferred: "Để sau" },
   nguoi: { approved: "Đã gộp", rejected: "Giữ tách", deferred: "Hoãn" },
+  can_lech: { approved: "Đã xem, giữ nguyên", rejected: "Báo số sai", deferred: "Để sau" },
   other: { approved: "Đã duyệt", rejected: "Từ chối", deferred: "Hoãn" },
 };
 
