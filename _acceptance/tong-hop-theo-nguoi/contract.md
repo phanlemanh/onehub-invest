@@ -5,7 +5,7 @@ slug: tong-hop-theo-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01T12:46:12Z
 design_doc: docs/superpowers/specs/2026-12-01-tong-hop-theo-nguoi-design.md
@@ -102,3 +102,7 @@ Bảng phủ ca đếm trên DB máy thu 01/12, chỉ đọc (luật phủ ca m�
 
 - Viết mã chỉ sau khi NG0 gộp (GS 01/12). Migration số 151 (GS cấp 01/12). Vùng thêm ngoài hàng: `pipeline/lib/tong-hop-nguoi.mjs`,
   `pipeline/refresh-bait-gap.mjs` (chỗ gọi), `db/migrations/151_party_activity_stats.sql`, `pipeline/tests/tong-hop-nguoi*.itest.mjs`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: bộ kiểm phụ của phép đối chiếu số liệu theo người (`pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs`) chưa nối vào eval hay suite nào, nên không tự chạy; phép đối chiếu chính vẫn chạy bằng lệnh riêng.
+  - Ngoài-3: cùng giới hạn với Ngoài-1 — sửa nhầm ngưỡng hay cờ lệnh của phép đối chiếu có thể lọt mà không có gì báo đỏ sớm.
+  - Ngoài-4: bài kiểm khoá khi tổng hợp (AC-7) chưa đủ chặt — nó thấy khoá do lượt một giữ, chưa đo khoá của chính lượt bị lỗi.

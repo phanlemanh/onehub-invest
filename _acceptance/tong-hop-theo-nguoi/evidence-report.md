@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 95765b07d1187e841345db00702c862c87eb9fbc
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: tong-hop-theo-nguoi
