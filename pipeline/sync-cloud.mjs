@@ -43,7 +43,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
-import { fold, nameVariants } from "./lib/mask-source-names.mjs";
+import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
+import { tachDong } from "./lib/dong-json.mjs";
+import { bienGio, bienSo, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docSo, ghiSo, gioVn, khoaVaBam, soSanh } from "./lib/so-bam-cloud.mjs";
+import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
 import { kiemBangDay, soatDuLieu, thongDiepS16, tokenS16 } from "./lib/s16-soat.mjs";
@@ -107,6 +110,8 @@ export const CLOUD_ALLOW = {
     "price_tier", "district_raw", "seller_phone_hash", "seller_ref", "bait_gap_pct",
     "property_type", "street_raw", "block_raw", "floor_raw", "bathrooms",
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
+    // PL37 (hien-toa-phan-khu-nguyen-van): toà, phân khu theo tin đăng — chữ đọc từ bài nên che tên nguồn như tên người bán.
+    "building_name_post", "subdivision_name_post",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -189,46 +194,38 @@ const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const SAFE = /^[A-Za-z0-9_-]+$/;
 
 // Cột được che theo token nguồn trong câu đọc (tin-rao-tren-invest AC-2).
-const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone"] };
+const MASKED_COLS = { sale_offers: ["seller_name", "seller_phone", "building_name_post", "subdivision_name_post"] };
 
-// Bảng gập dấu cho translate(), sinh từ chính fold() để câu đọc và bộ soát không lệch nhau.
-const FOLD_FROM = [];
-const FOLD_TO = [];
-for (const [lo, hi] of [[0xc0, 0x24f], [0x1e00, 0x1eff]]) {
-  for (let cp = lo; cp <= hi; cp++) {
-    const ch = String.fromCodePoint(cp);
-    const b = fold(ch);
-    if (b !== ch && b.length === 1) {
-      FOLD_FROM.push(ch);
-      FOLD_TO.push(b);
-    }
-  }
-}
-const foldSql = (expr) => `translate(lower(normalize(${expr}, NFC)), ${lit(FOLD_FROM.join(""))}, ${lit(FOLD_TO.join(""))})`;
-
-/** Biểu thức SQL trả giá trị cột, hoặc NULL khi mang định danh nguồn. Khớp theo lõi của bộ soát: biến thể ≥ 4 ký tự trúng
- * ở mọi chỗ, ngắn hơn phải đứng riêng một từ. Thiếu token thì NULL hết (đóng chặt): không soát được thì không gửi. */
-export function maskedSourceExpr(col, tokens) {
-  // Token trần (cũ) hoặc { token, wholeOnly } (cờ match_whole, migration 112): dòng khai cờ không sinh biến thể từ đầu.
-  const entries = entriesFromTokens(tokens);
-  const variants = [...new Set(entries.flatMap((e) => nameVariants(e.realName, { wholeOnly: e.wholeOnly })))];
-  if (!variants.length) return "NULL::text";
-  // Dòng khớp nguyên cụm, tên nhiều từ: so trên bản đã bỏ dấu phân tách để bắt «ten-hai», «ten_hai», «ten  hai». Sai thì che thừa.
-  const lien = [...new Set(entries.filter((e) => e.wholeOnly && /[\s.\-_/]/.test(e.realName.trim())).map((e) => fold(e.realName.trim()).replace(/[\s.\-_/]+/g, "")))].filter((v) => v.length >= 4);
-  const boDau = `regexp_replace(f, '(%[0-9a-f]{2}|[^[:alnum:]])+', '', 'g')`;
-  const whole = `' ' || regexp_replace(f, '[^[:alnum:]]', ' ', 'g') || ' '`;
-  const hit = variants
-    .map((v) => (v.length >= 4 ? `position(${lit(v)} in f) > 0` : `position(${lit(` ${v.replace(/[^\p{L}\p{N}]+/gu, " ")} `)} in ${whole}) > 0`))
-    .concat(lien.map((v) => `position(${lit(v)} in ${boDau}) > 0`))
-    .join(" OR ");
-  return `(SELECT CASE WHEN ${hit} THEN NULL ELSE ${q(col)} END FROM (SELECT ${foldSql(q(col))} AS f) m)`;
-}
+// Bản SQL của bộ che người bán và bảng gập nằm ở pipeline/lib/che-nguoi-ban.mjs, cạnh bản JS (HT10 AC-3), để hai bản không lệch.
+export { chonKieu, COT_GIO_CHUNG, maskedSourceExpr, tachDong };
 
 /** Số giá trị bị che ở sale_offers, chỉ đếm, không đọc giá trị. */
 export async function countMaskedSeller(local, sourceTokens) {
   const n = (c) => `count(*) FILTER (WHERE ${q(c)} IS NOT NULL AND ${maskedSourceExpr(c, sourceTokens)} IS NULL)::int`;
   const { rows } = await local.query(`SELECT ${n("seller_name")} AS name, ${n("seller_phone")} AS phone FROM sale_offers`);
   return rows[0];
+}
+
+/** HT10 AC-3: che tại chỗ hai cột người bán của các dòng JSON (row_to_json) bằng cheNguoiBan — cùng luật maskedSourceExpr,
+ *  không tốn câu SQL che (401 s) và câu đếm (360 s). Ô trúng thành `null`, ô khác giữ nguyên từng byte. Trả { name, phone } số ô
+ *  đã che. Từ điển rỗng → che hết (đóng chặt, như maskedSourceExpr). */
+export function cheCotNguoiBan(rows, entries) {
+  const dem = { name: 0, phone: 0 };
+  const ten = { seller_name: "name", seller_phone: "phone" };
+  for (let i = 0; i < rows.length; i++) {
+    const j = rows[i];
+    let out = null;
+    let at = 0;
+    for (const { k, a, b } of tachDong(j)) {
+      if (!ten[k] || j.charCodeAt(a) !== 34) continue;
+      if (cheNguoiBan(JSON.parse(j.slice(a, b)), entries) !== null) continue;
+      out = (out ?? "") + j.slice(at, a) + "null";
+      at = b;
+      dem[ten[k]]++;
+    }
+    if (out !== null) rows[i] = out + j.slice(at);
+  }
+  return dem;
 }
 
 /** Cảnh báo một dòng cho lượt sync; null khi không che gì. Không bao giờ chứa giá trị. */
@@ -238,8 +235,9 @@ export function maskedSellerWarning({ name, phone }) {
 
 /** Danh sách biểu thức SELECT cho một bảng local: loại PII_EXCLUDE/SOURCE_EXCLUDE, chỉ
  * CLOUD_ALLOW với bảng người bán, chuẩn hoá seller_ref, cột geometry/geography → hex EWKB
- * (`geoCols`), che cột người bán theo `sourceTokens`. `unapproved` = cột local chưa duyệt lên cloud. */
-export function selectList(table, localCols, geoCols = [], sourceTokens = []) {
+ * (`geoCols`), che cột người bán theo `sourceTokens`. `unapproved` = cột local chưa duyệt lên cloud. `cheJs` (HT10 AC-3): đọc hai cột
+ * người bán nguyên văn để cheCotNguoiBan che bằng JS sau khi đọc — chỉ syncOnce đặt, và nó luôn che trước khi gửi. */
+export function selectList(table, localCols, geoCols = [], sourceTokens = [], { cheJs = false } = {}) {
   const exclude = [...(PII_EXCLUDE[table] ?? []), ...(SOURCE_EXCLUDE[table] ?? [])];
   const allow = CLOUD_ALLOW[table];
   const cols = localCols.filter((c) => !exclude.includes(c) && (!allow || allow.includes(c)));
@@ -248,7 +246,7 @@ export function selectList(table, localCols, geoCols = [], sourceTokens = []) {
     .map((c) =>
       table === "sale_offers" && c === "seller_ref"
         ? SELLER_REF_EXPR
-        : MASKED_COLS[table]?.includes(c)
+        : MASKED_COLS[table]?.includes(c) && !cheJs
           ? `${maskedSourceExpr(c, sourceTokens)} AS ${q(c)}`
           : geoCols.includes(c)
             ? `${q(c)}::text AS ${q(c)}`
@@ -364,6 +362,18 @@ export const SWAP_TIMEOUT_S = 300;
 /** HT47 AC-6: tráo quá ngưỡng này (giây) thì WARN và ghi vào trạng thái tráo cho ops_heartbeat. */
 export const SWAP_CHAM_S = 75;
 
+/**
+ * HT10 AC-6: câu cuối trước COMMIT. `statement_timeout` tính lại ở từng câu, nên câu chờ khoá và các câu dọn ngoài khối DO không cộng
+ * vào nhau; câu này đo từ đầu giao dịch tới đây và ném 57014 khi tổng vượt hạn — cả giao dịch lùi.
+ */
+export function kiemHanSql(timeoutS) {
+  return `DO $han$ BEGIN
+  IF clock_timestamp() - transaction_timestamp() > interval '${Number(timeoutS)} seconds' THEN
+    RAISE EXCEPTION 'tổng thời gian tráo vượt ${Number(timeoutS)} s' USING ERRCODE = '57014';
+  END IF;
+END $han$;`;
+}
+
 /** MỘT chuỗi BEGIN … COMMIT tráo toàn bộ bảng sync (tên cloud). `columns[t]` = cột chung
  * local∩cloud đã gửi; `counts[t]` = số dòng đã nạp; `pause` > 0 = móc thử giữ giao dịch mở;
  * `timeoutS` chỉ cho lối thử (ca quá hạn của AC-6) — đường chạy thật dùng SWAP_TIMEOUT_S. */
@@ -383,14 +393,11 @@ export function buildSwapSql({ runId, readAt, plan, counts, columns, pause = 0, 
   IF n <> ${Number(counts[t] ?? 0)} THEN RAISE EXCEPTION 'staging lệch ${t}: % ≠ ${Number(counts[t] ?? 0)}', n; END IF;`,
     )
     .join("\n");
-  lines.push(`DO $chk$ DECLARE n bigint; BEGIN
-  IF EXISTS (SELECT 1 FROM sync_stage.swaps WHERE read_at > ${lit(readAt)}::timestamptz) THEN
-    RAISE EXCEPTION 'lượt ${runId} cũ hơn lượt đã tráo — bỏ';
-  END IF;
-${checks}
-END $chk$;`);
-  for (const t of plan.deleteOrder) if (!plan.keep[t]) lines.push(`DELETE FROM public.${q(t)};`);
-  if (pause > 0) lines.push(`SELECT pg_sleep(${Number(pause)});`);
+  // HT10 AC-6 (M5.MSA S4 vòng 1 #2): kiểm, xoá, chèn, xoá bù nằm trong MỘT khối DO để `statement_timeout` (trần còn lại) tính
+  // trên cả thân — câu rời thì trần tính từng câu và tổng vượt trần vẫn COMMIT. Chữ từng câu giữ nguyên, chỉ thụt vào khối.
+  const than = [];
+  for (const t of plan.deleteOrder) if (!plan.keep[t]) than.push(`DELETE FROM public.${q(t)};`);
+  if (pause > 0) than.push(`PERFORM pg_sleep(${Number(pause)});`);
   for (const t of plan.insertOrder) {
     const cols = columns[t];
     if (!cols?.length) continue;
@@ -404,21 +411,172 @@ END $chk$;`);
         rest.length ? `UPDATE SET ${rest.map((c) => `${q(c)} = EXCLUDED.${q(c)}`).join(", ")}` : "NOTHING"
       }`;
     }
-    lines.push(`${stmt};`);
+    than.push(`${stmt};`);
   }
   for (const t of plan.insertOrder) {
     const pk = plan.keep[t];
     if (!pk) continue;
     const match = pk.map((c) => `r.${q(c)} = d.${q(c)}`).join(" AND ");
-    lines.push(`DELETE FROM public.${q(t)} d WHERE NOT EXISTS (SELECT 1 ${src(t)} AND ${match});`);
+    than.push(`DELETE FROM public.${q(t)} d WHERE NOT EXISTS (SELECT 1 ${src(t)} AND ${match});`);
   }
+  lines.push(`DO $chk$ DECLARE n bigint; BEGIN
+  IF EXISTS (SELECT 1 FROM sync_stage.swaps WHERE read_at > ${lit(readAt)}::timestamptz) THEN
+    RAISE EXCEPTION 'lượt ${runId} cũ hơn lượt đã tráo — bỏ';
+  END IF;
+${checks}
+${than.map((x) => `  ${x}`).join("\n")}
+END $chk$;`);
   lines.push(
     `INSERT INTO sync_stage.swaps (run_id, read_at) VALUES (${lit(runId)}, ${lit(readAt)}::timestamptz);`,
     "DELETE FROM sync_stage.swaps WHERE swapped_at < now() - interval '7 days';",
     `DELETE FROM sync_stage.rows WHERE run_id = ${lit(runId)};`,
+    kiemHanSql(timeoutS),
     "COMMIT;",
   );
   return lines.join("\n");
+}
+
+/** HT10 AC-6: trần riêng của leak gate sau COMMIT (giây). */
+export const LEAK_GATE_TRAN_S = 45;
+
+/** HT10: khoá của bảng mà cloud không khai khoá chính (ở máy thu là view; bảng cloud của chúng giữ cột này làm khoá). Tên cloud. */
+export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"] });
+
+/** HT10: khoá chính theo catalog MÁY THU cho lượt khô (không đọc catalog cloud); view lấy KHOA_VIEW. Trả { bảng cloud: [cột] }. */
+export async function khoaMayThu(local, fill, cloudOf) {
+  const { rows } = await local.query(
+    `SELECT c.relname AS t, a.attname AS c FROM pg_index i JOIN pg_class c ON c.oid = i.indrelid
+       JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+      WHERE i.indisprimary AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY($1)
+      ORDER BY c.relname, array_position(i.indkey::int2[], a.attnum)`,
+    [fill],
+  );
+  const o = {};
+  for (const r of rows) (o[cloudOf.get(r.t)] ??= []).push(r.c);
+  return o;
+}
+
+/**
+ * HT10 AC-2: dòng cha ĐỔI (có trong sổ, băm khác) bị xoá rồi chèn lại — CASCADE kéo dòng con đi theo, NO ACTION thì chặn. Nên mọi
+ * dòng con (bảng FILL có khoá ngoại tới cha) trỏ vào cha đổi cũng được gửi lại. Đi theo thứ tự cha trước con để cháu theo con.
+ * Sửa `bangSo` tại chỗ (thêm vào gui/guiPk); trả số dòng con đã thêm. Khoá ngoại không trỏ đúng khoá chính của cha → ném.
+ */
+export function keoCon({ bangSo, day, so, fkCot, thuTu }) {
+  let them = 0;
+  for (const cha of thuTu) {
+    const bc = bangSo.get(cha);
+    if (!bc) continue;
+    const coSo = so.bang.get(cha) ?? new Map();
+    const doi = new Set(bc.guiPk.filter((pk) => coSo.has(pk)));
+    if (!doi.size) continue;
+    // Tự trỏ chạy trước: con thêm vào `doi` qua nó cũng kéo dòng con ở bảng khác.
+    for (const f of [...fkCot].sort((x, y) => Number(y.src === cha) - Number(x.src === cha))) {
+      if (f.dst !== cha || !bangSo.has(f.src)) continue;
+      if (f.cotCha.join("\u0000") !== bc.pkCols.join("\u0000")) {
+        throw new PhaseError("read", `khoá ngoại ${f.src} → ${cha} không trỏ đúng khoá chính — không gửi lại dòng con được`);
+      }
+      const b = bangSo.get(f.src);
+      const da = new Set(b.guiPk);
+      // Khoá ngoại tự trỏ (asset_nodes.parent_id, NO ACTION): con của nút đổi cũng gửi lại, và con của con — lặp tới khi không
+      // thêm. Cha, con, cháu cùng bị xoá trong MỘT câu DELETE và chèn lại trong MỘT câu INSERT, nên kiểm khoá ngoại cuối câu qua
+      // (M5.MSA, HT10 S4 vòng 1 #1: bỏ tự trỏ thì sửa một nút cha có con → 23503, mọi lượt sau lặp lỗi).
+      const tuTro = f.src === cha;
+      for (let lap = true; lap; ) {
+        lap = false;
+        for (const j of day.get(f.src) ?? []) {
+          const o = {};
+          for (const { k, a, b: e } of tachDong(j)) o[k] = j.slice(a, e);
+          if (f.cotCon.some((c) => o[c] === undefined || o[c] === "null")) continue;
+          const khoa = `{${f.cotCha.map((c, i) => `${JSON.stringify(c)}:${o[f.cotCon[i]]}`).join(",")}}`;
+          if (!doi.has(khoa)) continue;
+          const { pk } = khoaVaBam(j, b.pkCols, COT_GIO_CHUNG[f.src] ?? []);
+          if (da.has(pk)) continue;
+          b.gui.push(j);
+          b.guiPk.push(pk);
+          da.add(pk);
+          them++;
+          if (tuTro) {
+            doi.add(pk);
+            lap = true;
+          }
+        }
+      }
+    }
+  }
+  return them;
+}
+
+/**
+ * HT10: MỘT chuỗi BEGIN … COMMIT tráo theo khoá cho lượt tăng dần. Thân (kiểm lượt, kiểm staging, xoá, chèn) gói trong MỘT khối
+ * `DO` để `statement_timeout` (= `timeoutS`, phần trần còn lại) tính trên cả thân. Xoá theo thứ tự con trước cha: bảng thường xoá
+ * khoá vắng (`-<bảng>`) và khoá dòng gửi (`<bảng>`); bảng giữ-chỗ chỉ xoá khoá vắng rồi chèn `ON CONFLICT … DO UPDATE` như đường
+ * trọn. Chèn cha trước con. `gui[t]`, `xoa[t]` = số dòng đã nạp dưới hai tên; `pks[t]` = cột khoá; `pause` = móc thử trong khối.
+ */
+export function buildDeltaSwapSql({ runId, readAt, plan, columns, pks, gui, xoa, pause = 0, timeoutS }) {
+  if (!SAFE.test(runId)) throw new Error(`run_id không hợp lệ: ${runId}`);
+  const n = (o, t) => Number(o[t] ?? 0);
+  const src = (t, dk) =>
+    `FROM sync_stage.rows s, jsonb_populate_record(NULL::public.${q(t)}, s.payload) r
+       WHERE s.run_id = ${lit(runId)} AND s.tbl ${dk}`;
+  const than = [
+    `  IF EXISTS (SELECT 1 FROM sync_stage.swaps WHERE read_at > ${lit(readAt)}::timestamptz) THEN
+    RAISE EXCEPTION 'lượt ${runId} cũ hơn lượt đã tráo — bỏ';
+  END IF;`,
+  ];
+  for (const t of plan.insertOrder) {
+    for (const [ten, so] of [[t, n(gui, t)], [`-${t}`, n(xoa, t)]]) {
+      than.push(`  SELECT count(*) INTO n FROM sync_stage.rows WHERE run_id = ${lit(runId)} AND tbl = ${lit(ten)};
+  IF n <> ${so} THEN RAISE EXCEPTION 'staging lệch ${ten}: % ≠ ${so}', n; END IF;`);
+    }
+  }
+  for (const t of plan.deleteOrder) {
+    const keep = !!plan.keep[t];
+    const pk = pks[t];
+    // HT10 vòng 4: bảng không khoá (không phải giữ-chỗ — giữ-chỗ luôn có khoá) tráo trọn riêng: xoá hết, rồi chèn mọi dòng đã nạp.
+    if (!pk?.length) {
+      if (keep) throw new Error(`bảng giữ-chỗ ${t} không có khoá — không tráo được`);
+      if (!Object.hasOwn(gui, t)) continue;   // lượt không đọc bảng này → không đụng
+      than.push(`  DELETE FROM public.${q(t)};`);
+      continue;
+    }
+    if (!(n(xoa, t) || (!keep && n(gui, t)))) continue;
+    const dk = keep ? `= ${lit(`-${t}`)}` : `IN (${lit(t)}, ${lit(`-${t}`)})`;
+    than.push(`  DELETE FROM public.${q(t)} d USING sync_stage.rows s, jsonb_populate_record(NULL::public.${q(t)}, s.payload) r
+   WHERE s.run_id = ${lit(runId)} AND s.tbl ${dk} AND ${pk.map((c) => `d.${q(c)} = r.${q(c)}`).join(" AND ")};`);
+  }
+  if (pause > 0) than.push(`  PERFORM pg_sleep(${Number(pause)});`);
+  for (const t of plan.insertOrder) {
+    const cols = columns[t];
+    if (!cols?.length || !n(gui, t)) continue;
+    let stmt = `  INSERT INTO public.${q(t)} (${cols.map(q).join(", ")}) SELECT ${cols.map((c) => `r.${q(c)}`).join(", ")} ${src(t, `= ${lit(t)}`)}`;
+    const pk = plan.keep[t];
+    if (pk) {
+      const rest = cols.filter((c) => !pk.includes(c));
+      stmt += ` ON CONFLICT (${pk.map(q).join(", ")}) DO ${rest.length ? `UPDATE SET ${rest.map((c) => `${q(c)} = EXCLUDED.${q(c)}`).join(", ")}` : "NOTHING"}`;
+    }
+    than.push(`${stmt};`);
+  }
+  return [
+    "BEGIN;",
+    `SET LOCAL statement_timeout = '${Number(timeoutS)}s';`,
+    `SELECT pg_advisory_xact_lock(${ADVISORY_KEY});`,
+    `DO $tang$ DECLARE n bigint; BEGIN\n${than.join("\n")}\nEND $tang$;`,
+    `INSERT INTO sync_stage.swaps (run_id, read_at) VALUES (${lit(runId)}, ${lit(readAt)}::timestamptz);`,
+    "DELETE FROM sync_stage.swaps WHERE swapped_at < now() - interval '7 days';",
+    `DELETE FROM sync_stage.rows WHERE run_id = ${lit(runId)};`,
+    kiemHanSql(timeoutS),
+    "COMMIT;",
+  ].join("\n");
+}
+
+/**
+ * HT10 AC-4: lỗi của câu tráo chứng chắc Postgres đã LÙI giao dịch? Có mã SQLSTATE 5 ký tự thì thường là có — trừ ba lớp mà kết nối
+ * có thể đứt sau COMMIT: 08xxx (lỗi kết nối), 57P01/57P02/57P03 (máy chủ tắt, khởi động lại), XXxxx (lỗi nội bộ, kể cả của pooler).
+ * Không chắc → đánh dấu sổ hỏng để lượt kế chạy trọn (M5.MSA S4 vòng 1 #8). 57014 (statement_timeout) vẫn là đã lùi.
+ */
+export function daLuiChac(code) {
+  const c = String(code ?? "");
+  return /^[0-9A-Z]{5}$/.test(c) && !/^(08|57P|XX)/.test(c);
 }
 
 /** Thay mọi lần xuất hiện của mật khẩu bằng *** (thông điệp lỗi của pg có thể nhắc lại chuỗi đã nhận). */
@@ -448,7 +606,13 @@ export function swapKhoa(envText = "", envProc = {}) {
  *  SYNC_SWAP_CA nếu có); `ssl: false` chỉ cho DB thử ở máy. `ghi(sql)` (thử) nhận đúng câu đã gửi phía kết nối. */
 export function swapPgConn(khoa, { Client = pg.Client, ssl, readCa = (f) => readFile(f, "utf8"), connectTimeoutMs = 15000, ghi = null } = {}) {
   const pw = khoa.password;
-  const an = (e) => new Error(anMatKhau(e?.message ?? e, pw));
+  // Che mật khẩu trong thông điệp nhưng GIỮ mã SQLSTATE: nhánh tráo phân biệt «Postgres đã lùi» (có mã) với «không rõ đã COMMIT»
+  // (không mã), và nhận 57014 là quá trần — mất mã thì lỗi SQL thường cũng đánh sổ hỏng (HT10 M5 vòng 1: AC-4, AC-6 đỏ).
+  const an = (e) => {
+    const x = new Error(anMatKhau(e?.message ?? e, pw));
+    if (e?.code) x.code = e.code;
+    return x;
+  };
   return {
     async connect() {
       const tls = ssl !== undefined ? ssl : { rejectUnauthorized: true, ...(khoa.ca ? { ca: await readCa(khoa.ca) } : {}) };
@@ -502,7 +666,6 @@ const khoaLong = (v) =>
 // chặn soát MỌI bảng (fail-closed giữ nguyên). Khoá cấp dòng là TÊN CỘT lấy từ catalog — không che, không tính (airdna_id… ngoài phạm
 // vi đổi tên, AC-8); khoá json lồng vẫn che và vẫn soát.
 
-const FOLD_MAP = new Map(FOLD_FROM.map((ch, i) => [ch, FOLD_TO[i]]));
 const NGOAI_ASCII = /[^\x00-\x7f]/;
 const DAU_TACH_LOC = /(%[0-9a-f]{2}|[^\p{L}\p{N}])+/gu;
 
@@ -539,61 +702,6 @@ function chuoiGiai(v, out = []) {
   return out;
 }
 
-const hetChuoi = (j, i) => {
-  for (i++; i < j.length; i++) {
-    const c = j.charCodeAt(i);
-    if (c === 92) i++;
-    else if (c === 34) return i + 1;
-  }
-  throw new Error("dòng JSON hỏng: chuỗi không đóng");
-};
-const laKhoangTrang = (c) => c === 32 || c === 9 || c === 10 || c === 13;
-
-/** Tách một dòng JSON phẳng (row_to_json) thành [{ k, a, b }]: tên cột và đoạn [a, b) của giá trị trong chính chuỗi dòng — để thay
- *  đúng ô trúng và giữ nguyên từng byte ô khác (khoảng trắng jsonb, chữ số thập phân). Dòng không đúng khuôn thì ném. */
-export function tachDong(j) {
-  const n = j.length;
-  let i = 0;
-  const bo = () => { while (i < n && laKhoangTrang(j.charCodeAt(i))) i++; };
-  const loi = () => { throw new Error(`dòng JSON không đúng khuôn ở ký tự ${i}`); };
-  bo();
-  if (j[i] !== "{") loi();
-  i++;
-  bo();
-  const out = [];
-  if (j[i] === "}") return out;
-  for (;;) {
-    bo();
-    if (j[i] !== '"') loi();
-    const ka = i;
-    i = hetChuoi(j, i);
-    const k = JSON.parse(j.slice(ka, i));
-    bo();
-    if (j[i] !== ":") loi();
-    i++;
-    bo();
-    const a = i;
-    if (j[i] === '"') i = hetChuoi(j, i);
-    else if (j[i] === "{" || j[i] === "[") {
-      let sau = 0;
-      for (; i < n; i++) {
-        const c = j[i];
-        if (c === '"') { i = hetChuoi(j, i) - 1; continue; }
-        if (c === "{" || c === "[") sau++;
-        else if ((c === "}" || c === "]") && --sau === 0) { i++; break; }
-      }
-      if (sau !== 0) loi();
-    } else {
-      while (i < n && j[i] !== "," && j[i] !== "}" && !laKhoangTrang(j.charCodeAt(i))) i++;
-      if (i === a) loi();
-    }
-    out.push({ k, a, b: i });
-    bo();
-    if (j[i] === ",") { i++; continue; }
-    if (j[i] === "}") { i++; bo(); if (i !== n) loi(); return out; }
-    loi();
-  }
-}
 
 /** Lọc thô cả dòng, bỏ khoá cấp dòng là tên cột (`cot`). `khoaTrung` = tên cột tự qua lọc thô (airdna_id…): xoá chúng khỏi chuỗi thô
  *  và lọc thêm trên bản đã giải (khoá lồng trùng tên cột vẫn được nhìn). */
@@ -884,8 +992,24 @@ async function gateAnon(exec) {
  * `sourceEntries`: từ điển che ({ code, realName, wholeOnly }); vắng thì đọc source_registry local. `kho` (lượt khô, HT26 AC-5): đọc +
  * che + soát, KHÔNG một lời gọi exec nào — cột lấy từ catalog local, bỏ pha catalog/gate/chặn tụt/nạp/tráo; trả thêm `data`.
  * `che: false` chỉ cho lối thử (đối chứng «bỏ bước che» của AC-2/AC-3) — đường chạy thật không bao giờ đặt. */
-export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true } = {}) {
+export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true, co = {}, now = () => new Date(), env = process.env, tranGiay = null, kieu: kieuEp = null, so: soVao = null, ghiSoBat = !kho, moc = {} } = {}) {
   const timings = {};
+  // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
+  let bien;
+  try {
+    bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienGio(env, "CLOUD_SYNC_TRON_GIO", 3) };
+  } catch (e) {
+    throw new PhaseError("env", e.message);
+  }
+  // HT10: trần thời gian của lượt (tính từ đầu lượt tới COMMIT), đặt khi biết kiểu lượt.
+  const batDau = Date.now();
+  let kieu = null;
+  let tran = null;
+  const daChay = () => (Date.now() - batDau) / 1000;
+  const conLai = () => (tran == null ? Infinity : tran - daChay());
+  const kiemTran = (pha) => {
+    if (conLai() <= 0) throw new PhaseError("tran", `quá trần ${tran} s (lượt ${kieu}) ở pha ${pha}: ${daChay().toFixed(1)} s`);
+  };
   const warnings = [];
   const warn = (m) => {
     warnings.push(m);
@@ -905,6 +1029,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
+  let pks = {};
+  let fkCot = [];
   if (!kho) try {
     const [reg] = await exec(`SELECT to_regclass('sync_stage.rows')::text AS r, to_regclass('sync_stage.swaps')::text AS s`);
     if (!reg?.r || !reg?.s) {
@@ -936,16 +1062,22 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       fill = fill.filter((t) => !vang.includes(cloudOf.get(t)));
       arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
     }
-    const fks = await exec(`SELECT conrelid::regclass::text AS src, confrelid::regclass::text AS dst
+    // HT10: kèm cột hai đầu của khoá ngoại — lượt tăng dần gửi lại dòng con của dòng cha đổi (xoá cha kéo con theo CASCADE).
+    const fks = await exec(`SELECT conrelid::regclass::text AS src, confrelid::regclass::text AS dst,
+        (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(conkey) WITH ORDINALITY k(n, i)
+          JOIN pg_attribute a ON a.attrelid = conrelid AND a.attnum = k.n) AS cot_con,
+        (SELECT array_agg(a.attname::text ORDER BY k.i) FROM unnest(confkey) WITH ORDINALITY k(n, i)
+          JOIN pg_attribute a ON a.attrelid = confrelid AND a.attnum = k.n) AS cot_cha
       FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace`);
     const pkRows = await exec(`SELECT c.relname AS t, a.attname AS c
       FROM pg_index i JOIN pg_class c ON c.oid = i.indrelid
       JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
       WHERE i.indisprimary AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY(${arr})
       ORDER BY c.relname, array_position(i.indkey::int2[], a.attnum)`);
-    const pks = {};
     for (const r of pkRows) (pks[r.t] ??= []).push(r.c);
     const strip = (s) => s.replace(/^public\./, "").replace(/^"(.*)"$/, "$1");
+    const mang = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.replace(/^\{|\}$/g, "").split(",").filter(Boolean) : []);
+    fkCot = fks.map((f) => ({ src: strip(f.src), dst: strip(f.dst), cotCon: mang(f.cot_con), cotCha: mang(f.cot_cha) }));
     plan = planTables({ fill: cloudNames, fks: fks.map((f) => ({ src: strip(f.src), dst: strip(f.dst) })), pks });
     const counts = await exec(cloudNames.map((t) => `SELECT ${lit(t)} AS t, count(*)::bigint AS n FROM public.${q(t)}`).join(" UNION ALL "));
     cloudCounts = Object.fromEntries(counts.map((r) => [r.t, Number(r.n)]));
@@ -969,6 +1101,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   let shrinkAudits = [];
   let tokens = sourceTokens;
   let entries = sourceEntries;
+  let so, tuDien, lyDoKieu, s16Tok;
   try {
     await local.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     readAt = (await local.query("SELECT transaction_timestamp()::text AS t")).rows[0].t;
@@ -987,6 +1120,20 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     if (!tokens) tokens = tokensFromEntries(entries);
     // Không có gì để soát = bộ chặn tầng A đang mở → dừng thay vì cho qua (fail-closed).
     if (!tokens.length) throw new PhaseError("scan", "không đọc được tên/định danh nguồn nào từ source_registry local — không soát được, không gửi");
+    // HT10: kiểu lượt (công tắc, sổ băm, từ điển che, giờ đối soát) — chọn trước khi đọc bảng để trần áp cho cả pha đọc.
+    tuDien = bamTuDien(entries);
+    so = soVao ?? (await docSo(local, { doc: false }));
+    ({ kieu, lyDo: lyDoKieu } = kieuEp ? { kieu: kieuEp, lyDo: "ép" } : chonKieu({ so, tuDien, now: now(), env, co }));
+    // HT10 vòng 4 (GS phán (2) 02/12, đổi phán vòng 3): bảng FILL không có khoá chính trên cloud (và không có KHOA_VIEW) thì TRÁO
+    // TRỌN RIÊNG bảng đó trong cùng lượt (xoá hết, chèn hết), không ghi sổ băm; lượt tăng dần vẫn chạy theo khoá cho bảng khác.
+    const khongKhoa = kho ? [] : cloudNames.filter((ct) => !(pks[ct]?.length || KHOA_VIEW[ct]?.length));
+    if (khongKhoa.length) log(`  bảng không có khoá chính — tráo trọn riêng, không ghi sổ: ${khongKhoa.join(", ")}`);
+    if (kieu === "tang-dan" && !soVao) so = await docSo(local);
+    tran = tranGiay ?? (kieu === "tron" ? bien.tranTron : bien.tranDan);
+    log(`  kiểu lượt: ${kieu}${lyDoKieu ? ` (${lyDoKieu})` : ""}; trần ${tran} s`);
+    kiemTran("read");
+    if (!kho) await local.query(`SET LOCAL statement_timeout = ${Math.max(1, Math.floor(conLai() * 1000))}`);
+    if (kho) pks = await khoaMayThu(local, fill, cloudOf);
     const { rows: lc } = await local.query(
       `SELECT table_name AS t, column_name AS c, udt_name AS u FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = ANY($1) ORDER BY table_name, ordinal_position`,
@@ -1010,26 +1157,56 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       columns[ct] = send;
       // Dòng dạng JSON do Postgres sinh: số thập phân trong jsonb, micro-giây, ngày giữ
       // nguyên (JSON.parse của node-pg làm tròn số jsonb về double).
-      const list = selectList(t, send, geo.get(t) ?? [], tokens).sql;
+      const list = selectList(t, send, geo.get(t) ?? [], tokens, { cheJs: true }).sql;
       const { rows } = await local.query(localReadSql(t, list));
       data.set(ct, send.length ? rows.map((r) => r.j) : []);
     }
-    // DA33 AC-9: mã căn, khu_id, toa_id S16 (đăng nhập) không có trong bất kỳ giá trị nào sắp gửi.
-    const hitS16 = soatDuLieu(data, await tokenS16(local));
-    if (hitS16) {
-      throw new PhaseError("scan", thongDiepS16(hitS16));
-    }
-    if (fill.includes("sale_offers")) {
-      const masked = maskedSellerWarning(await countMaskedSeller(local, tokens));
-      if (masked) warn(masked);
-    }
+    // DA33 AC-9: token S16 đọc trong cùng snapshot; soát trên dòng sắp gửi sau bước so sổ (HT10).
+    s16Tok = await tokenS16(local);
     await local.query("COMMIT");
   } catch (e) {
     await local.query("ROLLBACK").catch(() => {});
     if (e instanceof PhaseError) throw e;
+    // HT10 AC-6: câu đọc bị chính trần của lượt huỷ là quá trần; 57014 khi trần còn hơn 1 s là người huỷ câu, vẫn là lỗi đọc.
+    if (e.code === "57014" && conLai() <= 1) throw new PhaseError("tran", `quá trần ${tran} s (lượt ${kieu}) ở pha read: ${daChay().toFixed(1)} s — ${e.message}`);
     throw new PhaseError("read", e.message);
   }
   lap("read");
+
+  // 2a. HT10: khoá + băm từng dòng, so sổ (lượt tăng dần chỉ giữ dòng gửi và khoá vắng), gửi lại dòng con của dòng cha đổi; rồi che
+  // người bán và soát S16 trên dòng sắp gửi.
+  const day = new Map(data);
+  const bangSo = new Map();
+  for (const [ct, rows] of day) {
+    const pkCols = pks[ct]?.length ? pks[ct] : KHOA_VIEW[ct];
+    // Bảng không khoá: không vào sổ; dòng gửi giữ TRỌN (data không bị lọc theo sổ), câu tráo xoá trọn rồi chèn trọn bảng đó.
+    if (!pkCols?.length) continue;
+    let r;
+    try {
+      r = soSanh(rows, pkCols, kieu === "tang-dan" ? (so.bang.get(ct) ?? new Map()) : new Map(), COT_GIO_CHUNG[ct] ?? []);
+    } catch (e) {
+      throw new PhaseError("read", `${ct}: ${e.message}`);
+    }
+    if (kieu === "tang-dan" && r.gioKhac.length) {
+      throw new PhaseError("read", `cột giờ chung ${r.gioKhac.map((c) => `${ct}.${c}`).join(", ")} mang hơn một giá trị — COT_GIO_CHUNG khai sai, dừng (CLOUD_SYNC_KIEU=tron để chạy trọn)`);
+    }
+    bangSo.set(ct, { pkCols, ...r });
+  }
+  if (kieu === "tang-dan") {
+    const keo = keoCon({ bangSo, day, so, fkCot, thuTu: plan?.insertOrder ?? [...day.keys()] });
+    if (keo) log(`  gửi lại ${keo} dòng con của dòng cha đổi`);
+    for (const [ct, b] of bangSo) data.set(ct, b.gui);
+  }
+  // HT10 AC-3: che hai cột người bán bằng JS trên dòng đã đọc (trước soát S16, che HT26 và bộ chặn), đếm từ chính lần che. Cùng
+  // nguồn luật với bản SQL cũ: token truyền vào thì theo token, không thì theo từ điển của sổ.
+  if (fill.includes("sale_offers")) {
+    const masked = maskedSellerWarning(cheCotNguoiBan(data.get(cloudOf.get("sale_offers")) ?? [], sourceTokens ? entriesFromTokens(tokens) : entries));
+    if (masked) warn(masked);
+  }
+  const hitS16 = soatDuLieu(data, s16Tok);
+  if (hitS16) throw new PhaseError("scan", thongDiepS16(hitS16));
+  lap("so");
+  kiemTran("so");
 
   // 2b. che tên nguồn ở mọi ô của mọi bảng (HT26) — trước bộ chặn; số ô che theo bảng.cột, không giá trị.
   let daChe = {};
@@ -1048,15 +1225,30 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 3. soát tên nguồn MỌI bảng (khoá cấp dòng = tên cột không tính) + chặn tụt
   assertNoSourceNames(data, tokens, { columns });
   lap("scan");
-  const counts = Object.fromEntries([...data].map(([t, rows]) => [t, rows.length]));
+  kiemTran("scan");
+  // counts = mọi dòng đọc được (chặn tụt, nhật ký); soGui/soXoa = dòng nạp staging dưới `t` và khoá vắng dưới `-t` (HT10).
+  const counts = Object.fromEntries([...day].map(([t, rows]) => [t, rows.length]));
+  const soGui = Object.fromEntries([...data].map(([t, rows]) => [t, rows.length]));
+  const soXoa = Object.fromEntries([...bangSo].map(([t, b]) => [t, kieu === "tang-dan" ? b.xoa.length : 0]));
+  const khoaBang = Object.fromEntries([...bangSo].map(([t, b]) => [t, b.pkCols]));
   if (kho) {
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    return { runId, total, counts, timings, warnings, che: daChe, data, columns };
+    return { runId, total, counts, timings, warnings, che: daChe, data, columns, kieu, lyDoKieu, soGui, soXoa, bangSo, tuDien };
   }
   for (const t of cloudNames) {
     const v = shrinkVerdict({ table: t, local: counts[t] ?? 0, cloud: cloudCounts[t] ?? 0, audits: shrinkAudits, now: readAt });
     if (!v.ok) throw new PhaseError("shrink", v.reason);
     if (v.reason) warn(v.reason);
+  }
+  // HT10 AC-7 (M5.MSA S4 vòng 1 #5): lượt tăng dần dừng khi số khoá XOÁ của một bảng vượt 50 % số dòng sổ của bảng đó — tổng dòng hai
+  // phía không thấy được (4 tin nghỉ + 4 tin mới: xoá 67 % mà tổng không tụt).
+  if (kieu === "tang-dan") {
+    for (const [t, b] of bangSo) {
+      const nSo = so.bang.get(t)?.size ?? 0;
+      if (nSo > 0 && b.xoa.length > SHRINK_MIN * nSo) {
+        throw new PhaseError("shrink", `xoá ${t}: ${b.xoa.length} khoá > ${SHRINK_MIN * 100}% của ${nSo} dòng sổ — không tráo (CLOUD_SYNC_KIEU=tron để chạy trọn có soát audit)`);
+      }
+    }
   }
 
   // 4. nạp staging
@@ -1064,10 +1256,16 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   const cleanup = () => exec(`DELETE FROM sync_stage.rows WHERE run_id = ${lit(runId)}`).catch(() => {});
   try {
     const jobs = [];
-    for (const t of plan.insertOrder) for (const json of chunkRows(data.get(t) ?? [], CHUNK_BYTES)) jobs.push([t, json]);
+    for (const t of plan.insertOrder) {
+      for (const json of chunkRows(data.get(t) ?? [], CHUNK_BYTES)) jobs.push([t, json]);
+      // HT10: khoá vắng của lượt tăng dần nạp dưới tên `-<bảng>`, payload là khoá chính dạng JSON.
+      if (kieu === "tang-dan") for (const json of chunkRows(bangSo.get(t)?.xoa ?? [], CHUNK_BYTES)) jobs.push([`-${t}`, json]);
+    }
     await pool(jobs, STAGE_PARALLEL, ([t, json]) => exec(stageInsertSql(runId, t, json, tag)));
+    kiemTran("stage");
   } catch (e) {
     await cleanup();
+    if (e instanceof PhaseError) throw e;
     throw new PhaseError("stage", e.message);
   }
   lap("stage");
@@ -1075,8 +1273,6 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 5. tráo — một giao dịch. HT47: có khoá `swapConn` thì chạy trên MỘT kết nối Postgres (pooler) bằng role sync_swap, không
   // còn trần ~100 s của cổng mgmt; cùng nguyên văn buildSwapSql. Nối/xác thực hỏng TRƯỚC BEGIN → WARN rồi đi mgmt như cũ. Hỏng SAU
   // BEGIN (câu đã gửi) → ROLLBACK + đóng, dọn stage, SYNC FAIL — KHÔNG thử lại bằng mgmt trong lượt (không bao giờ hai bước tráo chồng).
-  const swapVao = { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS: swapTimeoutS };
-  const swapSql = buildSwapSql(swapVao);
   let conn = null;
   if (swapConn?.vang) warn(`swap qua mgmt: ${swapConn.vang}`);
   else if (swapConn) {
@@ -1086,6 +1282,20 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       warn(`swap qua mgmt: ${e.message}`);
     }
   }
+  if (conLai() < 1) {
+    await conn?.dong();
+    await cleanup();
+    kiemTran("swap");
+    throw new PhaseError("tran", `quá trần ${tran} s (lượt ${kieu}) ở pha swap: còn chưa tới 1 s để tráo`);
+  }
+  // HT10 AC-6: hạn của giao dịch tráo = phần trần còn lại (không quá hạn tráo cũ), tính SAU khi nối để giờ nối cũng trừ vào trần.
+  const timeoutS = Math.max(1, Math.min(swapTimeoutS, Math.floor(conLai())));
+  const swapVao =
+    kieu === "tang-dan"
+      ? { runId, readAt, plan, columns, pks: khoaBang, gui: soGui, xoa: soXoa, pause: swapPause, timeoutS }
+      : { runId, readAt, plan, counts, columns, pause: swapPause, timeoutS };
+  let swapSql = kieu === "tang-dan" ? buildDeltaSwapSql(swapVao) : buildSwapSql(swapVao);
+  if (moc.suaTrao) swapSql = moc.suaTrao(swapSql); // lối thử: cấy lỗi/đột biến vào câu tráo
   const duong = conn ? "pooler" : "mgmt";
   const tSwap = Date.now();
   try {
@@ -1100,7 +1310,16 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     } else await exec(swapSql, { retry: false });
   } catch (e) {
     await cleanup();
-    throw new PhaseError("swap", e.message, { duong, giay: (Date.now() - tSwap) / 1000 });
+    const giay = (Date.now() - tSwap) / 1000;
+    // HT10 AC-4: lỗi có mã SQLSTATE = Postgres đã lùi giao dịch, sổ giữ nguyên. Không mã (đứt kết nối, cổng mgmt cắt) = không biết
+    // đã COMMIT chưa → đánh dấu sổ hỏng, lượt kế chạy trọn.
+    const ro = daLuiChac(e.code);
+    if (!ro && so?.trangThai !== "vang") {
+      await danhDauHong(local, `tráo ${runId} không rõ đã COMMIT: ${String(e.message).slice(0, 200)}`).catch((x) => warn(`không ghi được cờ sổ hỏng: ${x.message}`));
+    }
+    // Chỉ là quá trần khi hạn của giao dịch lấy từ phần trần còn lại; hạn tráo riêng của HT47 ngắn hơn thì vẫn là lỗi tráo.
+    if (e.code === "57014" && timeoutS < swapTimeoutS) throw new PhaseError("tran", `quá trần ${tran} s trong tráo (lượt ${kieu}): ${e.message}`, { duong, giay, quaTran: true });
+    throw new PhaseError("swap", e.message, { duong, giay });
   }
   const swapGiay = (Date.now() - tSwap) / 1000;
   log(`  tráo qua ${duong}: ${swapGiay.toFixed(1)} s`);
@@ -1108,10 +1327,32 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   lap("swap");
   const swap = { duong, giay: Number(swapGiay.toFixed(1)), cham: swapGiay > SWAP_CHAM_S };
 
-  // 6. leak gate
+  // 5b. HT10: ghi sổ ngay sau COMMIT (cloud đã giữ dòng). Hỏng ghi → cờ sổ hỏng, lượt kế trọn.
+  if (ghiSoBat && so?.trangThai !== "vang") {
+    const vn = gioVn(now());
+    const tronNgay = kieu === "tron" && vn.gio >= bien.tronGio ? vn.ngay : null;
+    const bang = new Map([...bangSo].map(([t, b]) => [t, { moi: b.moi, gui: b.guiPk, xoa: b.xoa }]));
+    try {
+      await ghiSo(local, { runId, bang, tuDien, tron: kieu === "tron", tronNgay });
+    } catch (e) {
+      warn(`ghi sổ băm hỏng: ${e.message}`);
+      await danhDauHong(local, `ghi sổ ${runId} hỏng: ${e.message}`).catch(() => {});
+    }
+  }
+  lap("so-ghi");
+
+  // 6. leak gate — trần riêng 45 s (HT10 AC-6)
   let leaks;
   try {
-    leaks = await leakGate(exec);
+    let hen;
+    const cat = new Promise((_, rej) => {
+      hen = setTimeout(() => rej(new Error(`leak gate quá ${LEAK_GATE_TRAN_S} s`)), LEAK_GATE_TRAN_S * 1000);
+    });
+    try {
+      leaks = await Promise.race([leakGate(exec), cat]);
+    } finally {
+      clearTimeout(hen);
+    }
   } catch (e) {
     throw new PhaseError("gate", e.message);
   }
@@ -1119,11 +1360,18 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   if (leaks.length) throw new PhaseError("gate", `LEAK GATE FAIL (sau tráo): ${leaks.join(", ")}`);
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  return { runId, total, counts, timings, warnings, che: daChe, swap, swapVao };
+  return { runId, total, counts, timings, warnings, che: daChe, swap, swapVao, kieu, lyDoKieu, soGui, soXoa };
 }
 
 /** Đường chạy của tiến trình sync: in như log launchd đọc, trả mã thoát (0 xong, 1 gãy). main() chỉ dựng
  * deps thật rồi gọi hàm này — thước đo đúng dòng SYNC FAIL mà không cần đổi đích cloud. */
+/** Dòng lượt xong của nhật ký sync. Phần đầu «sync xong <ISO> (run <id>)» là khuôn TT1 (scripts/thuoc-dang-den-invest.mjs) và lệnh đo
+ *  nhịp (scripts/do-nhip-cloud-sync.mjs) đọc; HT10 nối «; kieu <tron|tang-dan>» ở cuối. Đổi phần đầu là vỡ hai bên đọc. */
+export function dongXong(r, started, xong = new Date()) {
+  const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
+  return `sync xong ${xong.toISOString()} (run ${r.runId}): ${r.total} dòng, ${Object.keys(r.counts).length} bảng; ${tm}; tổng ${((xong - started) / 1000).toFixed(1)}s; leak gate PASS; kieu ${r.kieu}`;
+}
+
 export async function runMain({ local, exec, swapConn = null, swapStateFile = null, out = console.log, err = console.error, onKetQua = null, ...thu }) {
   const started = new Date();
   out(`sync bắt đầu ${started.toISOString()}`);
@@ -1137,14 +1385,12 @@ export async function runMain({ local, exec, swapConn = null, swapStateFile = nu
     onKetQua?.(r); // lối thử: đầu vào của buildSwapSql để so nguyên văn câu đã gửi
     await ghiSwap({ ket_cuc: "xong", run: r.runId, ...r.swap, warn: r.warnings.filter((w) => /^swap /.test(w)) });
     for (const [t, n] of Object.entries(r.counts)) out(`  ${t}: ${n}`);
-    const tm = Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
-    out(
-      `sync xong ${new Date().toISOString()} (run ${r.runId}): ${r.total} dòng, ${Object.keys(r.counts).length} bảng; ${tm}; tổng ${((Date.now() - started) / 1000).toFixed(1)}s; leak gate PASS`,
-    );
+    out(dongXong(r, started));
     return 0;
   } catch (e) {
     err(`SYNC FAIL [${e.phase ?? "?"}] ${new Date().toISOString()}: ${e.message}`);
     if (e.phase === "swap") await ghiSwap({ ket_cuc: "hong", ...(e.swap ?? {}), loi: String(e.message).slice(0, 200) });
+    if (e.phase === "tran") await ghiSwap({ ket_cuc: "qua-tran", ...(e.swap ?? {}), loi: String(e.message).slice(0, 200) });
     return 1;
   }
 }
@@ -1184,6 +1430,38 @@ export const execKho = async () => {
  *  gọi). In số dòng, số ô che theo bảng.cột, thời gian từng pha và phép đếm thô độc lập trên payload đã che; mã 0 khi bộ chặn và
  *  phép đếm thô đều ra 0. Không in giá trị. `fill`, `che: false` chỉ cho thước E5 (chiều đỏ «ô bẩn» trên vài bảng thật); dòng lệnh
  *  `--kho` không bao giờ đặt. */
+/** HT10 E10 `--kho --do-toc`: hai lượt khô trên máy thu, KHÔNG đường nào tới cloud, KHÔNG ghi bảng sổ: lượt trọn dựng sổ trong bộ
+ *  nhớ, rồi lượt tăng dần trên sổ ấy (snapshot mới — dòng đổi là dòng đổi thật giữa hai lần đọc). In số dòng gửi/xoá theo bảng và
+ *  thời lượng từng pha. Mã 0 khi lượt trọn ≤ `nguongTron` s và lượt tăng dần ≤ `nguongTang` s. Không in giá trị. */
+export async function runDoToc({ local, out = console.log, err = console.error, sourceEntries, fill = FILL, nguongTron = 120, nguongTang = 60 } = {}) {
+  // DB đích thiếu bảng/view của FILL (bản chép chưa áp migration mới, vd 148 của VT1) → thoát 2 nêu tên, không gãy giữa pha đọc
+  // (S4 vòng 3: E10 đỏ vì bản chép trên M5 chưa có 148 trong khi DB máy thu thật đã có).
+  const { rows: thieu } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL`, [fill]);
+  if (thieu.length) {
+    err(`do-toc: DB đích thiếu ${thieu.length} bảng/view của FILL: ${thieu.map((r) => r.t).join(", ")} — áp migration còn thiếu trên DB này (vd 148_gan_tin_len_cloud) rồi chạy lại`);
+    return 2;
+  }
+  try {
+    const t0 = Date.now();
+    const a = await syncOnce({ local, exec: execKho, log: out, kho: true, sourceEntries, fill, kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
+    const gTron = (Date.now() - t0) / 1000;
+    const so = { trangThai: "tot", tuDien: a.tuDien, tronNgay: null, bang: new Map([...a.bangSo].map(([t, b]) => [t, b.moi])) };
+    const t1 = Date.now();
+    const b = await syncOnce({ local, exec: execKho, log: out, kho: true, sourceEntries, fill, kieu: "tang-dan", so });
+    const gTang = (Date.now() - t1) / 1000;
+    for (const t of Object.keys(b.counts)) out(`  ${t}: ${b.counts[t]} dòng · gửi ${b.soGui[t] ?? 0} · xoá ${b.soXoa[t] ?? 0}`);
+    const tm = (r) => Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ");
+    out(`do-toc trọn: ${tm(a)}`);
+    out(`do-toc tăng dần: ${tm(b)}`);
+    const cong = (o) => Object.values(o).reduce((x, y) => x + y, 0);
+    out(`do-toc: trọn ${gTron.toFixed(1)}s (ngưỡng ${nguongTron}s) · tăng dần ${gTang.toFixed(1)}s (ngưỡng ${nguongTang}s); gửi ${cong(b.soGui)} dòng, xoá ${cong(b.soXoa)} khoá`);
+    return gTron <= nguongTron && gTang <= nguongTang ? 0 : 1;
+  } catch (e) {
+    err(`DO-TOC FAIL [${e.phase ?? "?"}] ${new Date().toISOString()}: ${e.message}`);
+    return 1;
+  }
+}
+
 export async function runKho({ local, out = console.log, err = console.error, sourceEntries, fill = FILL, che: cheBat = true } = {}) {
   const t0 = Date.now();
   try {
@@ -1217,7 +1495,7 @@ async function main() {
     const local = new pg.Client({ connectionString: LOCAL_URL, types: localTypes, options: "-c default_transaction_read_only=on" });
     await local.connect();
     try {
-      process.exitCode = await runKho({ local });
+      process.exitCode = process.argv.includes("--do-toc") ? await runDoToc({ local }) : await runKho({ local });
     } finally {
       await local.end();
     }
@@ -1241,7 +1519,10 @@ async function main() {
   const local = new pg.Client({ connectionString: LOCAL_URL, types: localTypes });
   await local.connect();
   try {
-    process.exitCode = await runMain({ local, exec, swapConn, swapStateFile: SWAP_STATE_FILE });
+    // HT10: công tắc kiểu lượt đọc từ môi trường, rồi từ cloud.env (dòng CLOUD_SYNC_KIEU=tang-dan — hồ sơ áp bước 3, lời Hỏi-3).
+    const kieuTep = env.match(/^CLOUD_SYNC_KIEU=(\S+)/m)?.[1];
+    const envLuot = { ...process.env, CLOUD_SYNC_KIEU: process.env.CLOUD_SYNC_KIEU ?? kieuTep };
+    process.exitCode = await runMain({ local, exec, swapConn, swapStateFile: SWAP_STATE_FILE, env: envLuot, co: { tron: process.argv.includes("--tron") } });
   } finally {
     await local.end();
   }

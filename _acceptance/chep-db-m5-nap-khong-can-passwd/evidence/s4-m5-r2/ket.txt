@@ -1,0 +1,14 @@
+[xong] ht58 bat_dau=2026-12-04T23:22:24Z exit=0 giay=0 tai=4.88/5.52
+[xong] ht58_ranh_gioi bat_dau=2026-12-04T23:22:25Z exit=0 giay=0 tai=4.88/5.52
+[xong] ht58_soat_m5 bat_dau=2026-12-04T23:22:25Z exit=0 giay=344 tai=4.88/5.52
+[cho] dc_main_soat_m5 /dev/vdb1       295G   60G  223G  22% /mnt/lima-colima · tai 24.31/20.96
+[cho] dc_main_soat_m5 /dev/vdb1       295G   60G  223G  22% /mnt/lima-colima · tai 26.97/22.27
+[cho] dc_main_soat_m5 /dev/vdb1       295G   56G  227G  20% /mnt/lima-colima · tai 15.03/20.08
+[cho] dc_main_soat_m5 /dev/vdb1       295G   56G  227G  20% /mnt/lima-colima · tai 6.07/16.56
+[cho] dc_main_soat_m5 /dev/vdb1       295G   56G  227G  20% /mnt/lima-colima · tai 3.97/14.04
+[cho] dc_main_soat_m5 /dev/vdb1       295G   56G  227G  20% /mnt/lima-colima · tai 3.24/12.01
+[xong] dc_main_soat_m5 bat_dau=2026-12-04T23:34:12Z exit=1 giay=272 tai=1.88/10.04
+cay nhanh: 0 · cay main: 0
+container ci-local con: ci-local-pipeline-88179 
+[dia-sau] /dev/vdb1       295G   60G  224G  21% /mnt/lima-colima
+XONG 2026-12-04T23:38:56Z
