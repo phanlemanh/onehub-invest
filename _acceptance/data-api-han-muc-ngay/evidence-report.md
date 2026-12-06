@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d998784e86a5648aab597e870897d5550132506c
+verified_commit: 303d91ddcf74c74ce2cad3ecd62fed6b57c8f51c
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -154,3 +154,7 @@ none — không eval nhiều lượt.
 
 Round 1: REJECT @cc968485b. E6 đỏ 7/69 ca (chạy trên cụm rỗng).
 Round 2: PASS @d998784e8. E6 chạy trên cụm có dữ liệu, 72/72; mọi eval và suite mã 0.
+
+### Re-pin lần 1 — 2026-12-06, do hoá cũ do lấy main vào nhánh (GS 06/12, main d7bbf8ab có PB14 và VH1b, #708)
+run_id: repin-20261206T060706Z-97486
+sha: 303d91ddcf74c74ce2cad3ecd62fed6b57c8f51c · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
