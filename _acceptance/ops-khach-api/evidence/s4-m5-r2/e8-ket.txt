@@ -1,0 +1,6 @@
+[cho] tai 15.67/12.78 cum 0 cong3460 0
+[cho] tai 13.70/12.69 cum 0 cong3460 0
+[cho] tai 12.24/12.49 cum 0 cong3460 0
+[bat-dau] e8 2026-12-04T21:58:17Z tai 7.27/11.00 cum 1
+[xong] e8 bat_dau=2026-12-04T21:58:17Z exit=0 giay=132 tai=9.19/10.46
+XONG 2026-12-04T22:00:29Z
