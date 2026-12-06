@@ -14,6 +14,7 @@ import { propertiesRoute } from "./routes/properties.js";
 import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./contract/property.js";
 import { auth } from "./middleware/auth.js";
 import { routeLayer } from "./middleware/route-layer.js";
+import { layerGrant } from "./middleware/layer-grant.js";
 import { DATA_LAYERS, lopCuaPathOpenapi } from "./contract/route-layers.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -32,6 +33,8 @@ app.use("*", cors({ origin: "*" }));
 app.use("*", auth);
 // PB12: route xử lý chưa khai lớp trong data-api/src/contract/route-layers.ts → 503 (đóng mặc định). Sau auth.
 app.use("*", routeLayer);
+// PB14: lớp của đường không nằm trong thoả thuận của khoá → 403 LAYER_NOT_GRANTED. Sau routeLayer.
+app.use("*", layerGrant);
 
 app.onError(errorHandler);
 

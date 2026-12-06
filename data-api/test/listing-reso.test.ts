@@ -147,7 +147,7 @@ test("PB2-AC-2 listings rent_st theo RESO", async () => {
   // Môi trường đóng thiếu khoá bí mật → không khởi động.
   const kq = spawnSync("node", ["--import", "tsx", "src/index.ts"], {
     cwd: DATA_API, encoding: "utf8", timeout: 30_000,
-    env: { ...process.env, NODE_ENV: "production", DATA_API_KEYS: "khoa-thu-pb2", LISTING_KEY_SECRET: "", PORT: "0" },
+    env: { ...process.env, NODE_ENV: "production", DATA_API_KEYS: "", DATA_API_AUTH: "", LISTING_KEY_SECRET: "", PORT: "0" }, // PB14: khoá ở api_keys, biến khoá cũ phải trống
   });
   assert.notEqual(kq.status, 0, "PB2 thiếu khoá bí mật của listingKey mà vẫn khởi động");
   assert.ok(`${kq.stdout}${kq.stderr}`.includes("PB2 thiếu khoá bí mật của listingKey"), "PB2 thiếu khoá bí mật của listingKey — thông điệp lệch");
