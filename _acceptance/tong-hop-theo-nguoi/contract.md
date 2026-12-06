@@ -5,7 +5,7 @@ slug: tong-hop-theo-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-01T12:46:12Z
 design_doc: docs/superpowers/specs/2026-12-01-tong-hop-theo-nguoi-design.md
