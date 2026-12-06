@@ -21,7 +21,7 @@ round 3 `--no-carry` (vòng trước làm tay, không có run-log để carry). 
 run-log.jsonl. Chín eval M5 (E4, E5, E6, E7, E8, E12a, E12b, E12d, E12c) chạy lại đúng lệnh trong evals.yaml tại cùng
 `verified_commit` từ 10:49Z tới 2026-12-05T14:28:23Z, mỗi lần chạy ghi dòng run-log lúc chạy; khối Evidence dưới cite run_id của lần chạy lại.
 Số ca của lần chạy lại khớp lượt gốc (E4 3/3, E5 1/1, E6 8/8, E7 18/18, E8 20/20, E12a 495/474/21 skip, E12b 962/960/2 skip,
-E12c xem khối), trừ E12d: đỏ nền ON12-AC-5 (xem khối E12d). Phụ lục lượt gốc: `evidence/chay-tay-r3-goc/` (tom3.log + log thô);
+E12c xem khối); E12d đỏ nền ON12-AC-5 trên M5, đo lại xanh trên Mac mini 06/12 (xem khối E12d). Phụ lục lượt gốc: `evidence/chay-tay-r3-goc/` (tom3.log + log thô);
 log lần chạy lại: `evidence/chay-tay-r3-lai/`. Sáu dòng Mac mini (E1, E2, E3, E9, E10) là dòng `ghi-lai-tu-ban-ghi-goc` U2 dựng
 lại từ bản ghi gốc, không chạy lại (sổ quyết định, dòng revisit S4-r3).
 
@@ -168,19 +168,18 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
     962 ca, pass 960, skip 2, fail 0; 151 giây
 
 - eval: E12d
-  run_id: ma-album-s03-E12d-20261205T131048Z-r3-chay-lai
-  exit_code: 1
+  run_id: ma-album-s03-E12d-20261206T010710Z-r3-macmini
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.app_ui
-  verified_at: 2026-12-05T13:19:39Z
+  verified_at: 2026-12-06T01:19:17Z
   output: |
-    ĐỎ NỀN: dữ liệu DQ ngoài 7 ngày — 1421 ca, pass 1406, skip 14, fail 1; 531 giây; chạy một mình, khởi ở tải 4.44
-    Ca đỏ duy nhất: ON12-AC-5 «bảng kiểm chất lượng trên DB local diễn giải đủ» — log in «0 dòng, 0 loại kiểm trong 7 ngày».
-    Cùng ca trên main ＠41681ed061b653fddabee4e5c8d58821eeccb5ad, DB chép từ cùng nguồn đường cũ (DB_THU_NGUON=oneinvest), chạy một mình:
-    đỏ y vậy — run_id ma-album-s03-E12d-ON12-nen-main-20261205T132140Z-r3-chay-lai, mã 1, 81 giây, «0 dòng, 0 loại kiểm trong 7 ngày».
-    Hai dòng (GT0 đỏ, main đỏ cùng nguồn) theo phán GS 05/12: đỏ nền, để Mạnh quyết ở Cổng Bằng chứng. Không sửa test, không đổi DB nguồn.
-    Lượt đầu của lần chạy lại (ma-album-s03-E12d-20261205T110816Z-r3-chay-lai, mã 1) còn đỏ thêm DC-AC-1 vì tải 23 do phiên chấm chạy
-    probe khác song song — đỏ hạ tầng, dòng giữ nguyên trong run-log.
+    Đo lại theo phán GS 06/12 trên dữ liệu tươi: U2 chạy trên Mac mini dưới khoá s4, sha e5abdbc61 (khác 2d15236f5 chỉ trong
+    _acceptance/), đúng lệnh evals.yaml, DB lượt chép từ bản mẫu dựng từ DB máy thu. 1421 ca, pass 1407, skip 14, fail 0; 727 giây;
+    tải 1′ đầu 5.57, cuối 22.10. ON12-AC-5 xanh: «1357 dòng, 24 loại kiểm trong 7 ngày». Log: evidence/chay-tay-r3-macmini/.
+    Lượt trước trên M5 (ma-album-s03-E12d-20261205T131048Z-r3-chay-lai, mã 1) đỏ đúng ca ON12-AC-5 vì bản chép M5 không có dòng
+    kiểm DQ trong 7 ngày; main ＠41681ed06 cùng nguồn đỏ y vậy (ma-album-s03-E12d-ON12-nen-main-20261205T132140Z-r3-chay-lai). Hai
+    dòng đó và lượt đỏ hạ tầng 110816Z giữ nguyên trong run-log.
 
 - eval: E12c
   run_id: ma-album-s03-E12c-20261205T134018Z-r3-chay-lai
@@ -212,6 +211,7 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
 | pipeline_a (E12a) | 0 | 326 | 495, pass 474, skip 21 |
 | pipeline_b (E12b) | 0 | 151 | 962, pass 960, skip 2 |
 | app_ui (E12d) | 1 | 531 | 1421, pass 1406, skip 14, fail 1 — đỏ nền ON12-AC-5 |
+| app_ui (E12d, đo lại Mac mini 06/12) | 0 | 727 | 1421, pass 1407, skip 14, fail 0 |
 | pipeline_that (E12c) | 0 | 2885 | 37/37 |
 
 ## Known limits
@@ -268,3 +268,5 @@ Lượt E12d đầu của lần chạy lại kết thúc ở tải 23 và đỏ 
   lượt cũ), và E12d mang mã thoát thật 1, bộ phân loại xếp «sai hợp đồng» chứ không phải «không đọc được ở đây». Không viết tay dòng
   bộ chấm. Theo phán GS lùi về (b): giữ verdict PASS, recheck đỏ L1 như dòng trên; Mạnh quyết E12d ở Cổng Bằng chứng (dòng sổ
   d-20261205T142933Z-51).
+- r3, phán GS 06/12: E12d là việc cách làm, đo lại trên dữ liệu tươi. U2 chạy trên Mac mini dưới s4 (run_id
+  ma-album-s03-E12d-20261206T010710Z-r3-macmini), mã 0; L1 hết đỏ.
