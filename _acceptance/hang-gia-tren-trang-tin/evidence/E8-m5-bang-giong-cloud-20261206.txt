@@ -154,3 +154,12 @@ tập sale: loader 31997 (trước) / 31997 (sau) · câu đếm 31997
 tập rent_lt: loader 62850 (trước) / 62850 (sau) · câu đếm 62850
   đối chứng tập rent_lt: câu đếm bỏ cửa sổ 30 ngày (98790) bị bắt (đúng kỳ vọng)
 đối chứng đỏ: kỳ vọng bỏ trần lệch 7 ô qua cùng bộ so (đúng kỳ vọng)
+
+## Bổ sung 06/12 (theo câu hỏi của GS: còn bản chép 04/12 không)
+# DB máy thu trên M5 (oneinvest_may_thu) vẫn là bản chép 04/12: chú thích DB ghi chep_luc 2026-12-04T12:35:00.393Z,
+# sha256 91143f51f30e9818b5fa3a15f22373dc3a41aafeaf3f2413f03f3c95a493c359. Mẫu db-thu (oneinvest_suite_mau) dựng từ nó lúc
+# 2026-12-06T01:01:34Z, và DB lượt của phép đo trên chép từ mẫu này — tức lượt 02:08Z đã đo đúng bản chép đã ghim.
+# Câu đếm dem-hang.sql ＠e8ef6988 chạy hai lần trên một DB lượt chép từ cùng mẫu (oneinvest_suite_hg1dem_34947, đã xoá), nhóm theo cấp × chiều:
+#   mốc now() (06/12 ~02:5xZ):              du_an thap 2660 · ngang 328 · cao 4306 · phuong thap 36641 · ngang 1984 · cao 30482
+#   mốc cố định 2026-12-04T19:10:51Z:       du_an thap 2844 · ngang 346 · cao 4548 · phuong thap 37838 · ngang 2034 · cao 31562
+# Mốc cố định ra đúng từng số ghim. Phần lệch −3,5% của lượt 02:08Z là do cửa sổ 30 ngày tính theo now(), không do dữ liệu hay loader.
