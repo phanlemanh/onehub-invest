@@ -1,0 +1,14 @@
+
+> one-invest-collector@0.1.0 build
+> tsc -p tsconfig.json && cp -R src/test/fixtures dist/test/
+
+NOTICE:  database "oneinvest_album_s03" does not exist, skipping
+✔ E5: 077-idempotent + nạp album_meta đúng + hai bộ nạp nhận số mới + transform S03 không đổi + snapshot cũ NULL + DB thiếu cột vẫn nạp (553873.2265ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 553972.625334
