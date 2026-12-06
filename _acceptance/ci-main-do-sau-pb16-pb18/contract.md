@@ -1,0 +1,53 @@
+---
+schema_version: 1
+feature: Sửa main đỏ ci-test sau PB16 và PB18 — test khách API Ops bỏ qua khi CI thiếu DB thử, data-api không còn tên nguồn S03
+slug: ci-main-do-sau-pb16-pb18
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [api]
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-06T09:30:00Z
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-06-ci-main-do-sau-pb16-pb18-design.md
+---
+
+# Acceptance Contract: ci-main-do-sau-pb16-pb18
+
+## Context
+
+Main @7180644e đỏ ở `ci-test` (run 47625724408), hai job. Job app đỏ vì `app/tests/khach-api-ops.test.tsx` (PB16, #709)
+ném lỗi ở mức tệp khi CI không có `DATABASE_URL`. Job scripts đỏ vì bộ soát tên nguồn PB5 bắt tám cụm mã S03 mà PB18
+(#718) đưa vào chú thích và chuỗi test của `data-api/` — phần đi ra kho công khai. GS giao sửa gấp trong một PR (06/12),
+phán lối sửa chữ cho PB5 và duyệt hồ sơ T2 nhỏ này.
+
+## Criteria
+
+- AC-1: Given đầu nhánh sửa, When chạy năm job của `.github/workflows/ci-test.yml` bằng `scripts/ci-test-local.mjs` trên M5,
+  Then cả năm job xanh. Riêng `app/tests/khach-api-ops.test.tsx`: không có `DATABASE_URL` thì bảy ca bỏ qua với lý do
+  «cần DATABASE_URL trỏ DB thử» và tệp không đỏ; `DATABASE_URL` trỏ DB không phải `oneinvest_suite_*` thì vẫn từ chối
+  «PB16 từ chối chạy»; bản tệp của main 7180644e thiếu `DATABASE_URL` thì đỏ đúng thông điệp ấy; trên cụm dùng một lần có
+  141, bảy ca vẫn chạy xanh, không ca nào bỏ qua.
+- AC-2: Given đầu nhánh sửa, When chạy bộ soát PB5 (`scripts/data-api-ten-nguon.mjs`) trên `data-api/`, Then 0 cụm ngoài
+  định danh lược đồ đã biết và 0 tên tệp. Chiều đỏ trên cùng tệp: bốn tệp của main 7180644e cho đúng 8 cụm, đều S03
+  (3 chú thích, 5 chuỗi); cấy lại tên S03 vào chú thích đã sửa của `lien-he.ts` cho đúng 1 cụm S03. Test PB18 trên DB thử
+  vẫn xanh ở ca AC-5 với tên cột cấm thứ ba rút lúc chạy từ `db/migrations`. Probe phá của PB18 vẫn đỏ AC-5 «PB18 lộ trường
+  cấm» khi đọc người bán bằng `to_jsonb` hay bỏ điều kiện nguồn hiển thị. Thông điệp đỏ không in tên thật.
+
+## Coverage
+
+Bỏ quét không gian — hai chỗ sửa, mỗi chỗ một trục đã quét đủ trong AC: PB16 theo `DATABASE_URL` (vắng · DB lạ · DB thử
+có 141) × bản tệp (sửa · main), PB5 theo bản tệp (sửa · main · cấy một chỗ). Xem dòng descope trong sổ.
+
+## Out of scope
+
+- Đổi bộ soát PB5 hay danh sách `DINH_DANH_BIET` (GS phán: không đổi bộ soát).
+- Bỏ qua PB5-AC-1/2/3 trên CI (nới chiều đỏ — GS cấm).
+- Chạy `sync-public` hay xử lý việc chữ này đã nằm trên main kho công khai từ #718 (chỉ anh Mạnh gọi; GS báo anh).
+- Đổi hành vi data-api, migration hay bộ đọc tầng A.
+
+## Notes
+
+- Mã đã viết trước hồ sơ theo lệnh sửa gấp của GS (nhánh `fix/ci-main-msa-0612`, d109a226); hồ sơ dựng sau khi
+  `pre-merge-check` đòi `_acceptance/<slug>/`, theo khuôn các lần sửa main đỏ trước.

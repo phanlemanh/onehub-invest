@@ -1,0 +1,52 @@
+schema_version: 1
+feature_slug: ci-main-do-sau-pb16-pb18
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.cimd_ci_test
+    paths: [app/tests/khach-api-ops.test.tsx, data-api/**, scripts/**, .github/workflows/ci-test.yml]
+    expected: "exit 0; năm job của ci-test.yml (app, pipeline, agent, data-api, scripts) đều xanh trên bản clone sạch của HEAD; job app có bảy dòng «﹣ PB16-AC-… # cần DATABASE_URL trỏ DB thử» và không dòng «✖ tests/khach-api-ops.test.tsx»; job scripts không đỏ PB5-AC-1, PB5-AC-2. Chiều đỏ của cùng lệnh là run 47625724408 trên 7180644e (app: «PB16 từ chối chạy», scripts: «bản sao chưa phá: 0 vi phạm» đỏ) — lặp lại bằng ô pb16-ban-cu và pb5-ban-cu của E2/E4."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.cimd_hai_chieu
+    paths: [app/tests/khach-api-ops.test.tsx, _acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs]
+    expected: "exit 0; «hai-chieu: đủ 6 ô». Ba ô PB16: pb16-khong-db (rc 0, skipped 7, fail 0, ly_do 7), pb16-db-la (rc ≠ 0, tu_choi true), pb16-ban-cu (bản main 7180644e: rc ≠ 0, tu_choi true). Một ô sai → thoát 1 «hai-chieu: N ô sai: <ô>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb16
+    paths: [app/tests/khach-api-ops.test.tsx]
+    expected: "exit 0; bảy ca PB16-AC-1…7 đều «✔» không «# », pass ≥ 7, skipped 0, fail 0 trên cụm dùng một lần có 141 — bản sửa không nới ca nào chạy được khi có DB thử. Đỏ: thiếu ca, ca bỏ qua → thoát 1 «E<n> không xanh» hay «skipped N ≠ 0»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.cimd_hai_chieu
+    paths: [data-api/**, scripts/data-api-ten-nguon.mjs, _acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs]
+    expected: "exit 0; «hai-chieu: đủ 6 ô». Ba ô PB5: pb5-hien-tai (ngoai_biet 0, ten_tep 0, so_tep > 0), pb5-ban-cu (ngoai_biet 8, ma [S03], chu_thich 3, chuoi 5), pb5-mot-cho (ngoai_biet 1, ma [S03], loai [chu-thich]). Không dòng nào chứa tên nguồn thật."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb5_ten_nguon
+    paths: [scripts/data-api-ten-nguon.mjs, scripts/data-api-ten-nguon.test.mjs, data-api/**]
+    expected: "exit 0; PB5-AC-1, PB5-AC-2, PB5-AC-3 xanh (gồm ca «bản sao chưa phá: 0 vi phạm» và các ca phá đỏ đúng thông điệp); AC-4 tự bỏ qua ngoài CI khi thiếu DATABASE_URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb18
+    paths: [data-api/src/**, data-api/test/lien-he-nguoi-ban.test.ts, scripts/lib/tier-a-source-names.mjs]
+    expected: "exit 0; mọi ca PB18 xanh, gồm «PB18-AC-5 trường cấm và tin ẩn» với tên cột cấm thứ ba rút từ db/migrations; đối chứng dương trong ca: canh đọc lại được trong DB («PB18 lộ trường cấm: đối chứng» không xuất hiện); thông điệp đỏ ghim «PB18 lộ trường cấm: <cột>», cột thứ ba gọi «uid-S03»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.pb18_pha
+    paths: [data-api/src/**, data-api/test/lien-he-nguoi-ban.test.ts, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs]
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi»; ô doc-sao và s02-lot đều làm AC-5 đỏ «PB18 lộ trường cấm» trên test đã sửa; ô goc xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
