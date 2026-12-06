@@ -36,8 +36,23 @@ function giaTriLoiNhac(nguon, nhan) {
   return new Function(`return ${bt};`).call({ o: { password: "mk-mau-ht50" } });
 }
 
+/**
+ * Chạy ca E7, chạy lại tối đa 3 lần (cách 5 giây) khi ca đỏ ở hook before() vì CREATE DATABASE … TEMPLATE gặp mã 55006
+ * («source database … is being accessed by other users»): hook chỉ gọi pg_terminate_backend rồi CREATE ngay, không chờ phiên
+ * thoát hẳn, nên đôi khi đỏ trước khi tới phép kiểm cần đo. Mỗi lần chạy lại in một dòng; lỗi khác không chạy lại.
+ */
+function chayCa(cay, nhan) {
+  for (let lan = 1; ; lan++) {
+    const r = chayCaMotLan(cay);
+    const dua = r.doCa && /code: '55006'|55006/.test(r.ra) && /hookFailed/.test(r.ra);
+    if (!dua || lan >= 4) return r;
+    console.log(`   ${nhan}: ca đỏ ở hook before() vì 55006 (DB nguồn còn phiên) — chạy lại lần ${lan + 1}/4 sau 5 giây`);
+    spawnSync("sleep", ["5"]);
+  }
+}
+
 /** Chạy riêng ca E7 trong `cay`; trả trạng thái ca, số đỏ, số bỏ qua, và toàn văn TAP (không in ra). */
-function chayCa(cay) {
+function chayCaMotLan(cay) {
   const ten = TEN_CA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", `--test-name-pattern=^${ten}$`, TEP_TEST],
     { cwd: cay, env: process.env, encoding: "utf8", maxBuffer: 1 << 28, timeout: 30 * 60_000 });
@@ -61,7 +76,7 @@ function main() {
   console.log(`1. chuỗi lỗi ClientNhac ghép lúc chạy bằng chuỗi ở ${GOC} từng ký tự (độ dài ${moi.length})`);
 
   // 2. Ca xanh trên cây này.
-  const goc = chayCa(ROOT);
+  const goc = chayCa(ROOT, "bước 2");
   if (!goc.xanh || goc.hong !== 0 || goc.boQua !== 0 || goc.qua !== 1) loi(`ca E7 phải xanh, chạy thật: qua ${goc.qua}, đỏ ${goc.hong}, bỏ qua ${goc.boQua}`);
   console.log("2. ca E7 AC-7 xanh: 1 ca chạy thật, 0 đỏ, 0 bỏ qua");
 
@@ -79,7 +94,7 @@ function main() {
     const ndSc = readFileSync(sc, "utf8");
     if (ndSc.split(BO_AN).length !== 2) loi("không thấy đúng một bộ ẩn mật khẩu trong sync-cloud.mjs");
     writeFileSync(sc, ndSc.replace(BO_AN, "return t;"));
-    const a = chayCa(wt);
+    const a = chayCa(wt, "bước 3");
     const doSao = a.doCa && a.ra.includes(DAU_SAO);
     console.log(`3. gỡ bộ ẩn: ca E7 ${a.doCa ? "đỏ" : "KHÔNG đỏ"}${doSao ? " ở phép kiểm dấu ***" : " — không phải ở phép kiểm dấu ***"}`);
     if (!doSao) {
@@ -94,7 +109,7 @@ function main() {
     const ndTt = readFileSync(tt, "utf8");
     if (ndTt.split(KIEM_SAO).length !== 2) loi("không thấy đúng một phép kiểm dấu *** trong tệp test");
     writeFileSync(tt, ndTt.replace(KIEM_SAO, ""));
-    const b = chayCa(wt);
+    const b = chayCa(wt, "bước 4");
     const doLo = b.doCa && b.ra.includes(DAU_LO) && !b.ra.includes(DAU_SAO);
     console.log(`4. bỏ thêm phép kiểm dấu ***: ca E7 ${b.doCa ? "đỏ" : "KHÔNG đỏ"}${doLo ? " với «mật khẩu lộ ra đầu ra»" : " — không phải với «mật khẩu lộ ra đầu ra»"}`);
     if (!doLo) loi("bỏ phép kiểm dấu *** thì ca phải đỏ với «mật khẩu lộ ra đầu ra»");
