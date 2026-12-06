@@ -142,7 +142,8 @@ const LOAI_TIN = [
   { kind: "rent_lt", priceVnd: 15_000_000, pricePerm2: null, gia: "15 tr/tháng", donGia: null },
 ] as const
 // VT0 (ten-du-an-tren-tin): nhãn chữ toà «Block» → «Toà · theo tin đăng» (OFFER_BLOCK_LABEL); tin cấp phường thêm dòng «Thị trường».
-const O_DU: Record<string, string> = { "Phòng ngủ": "3", WC: "2", "Số tầng": "4", "Mặt tiền": "6 m", "Toà · theo tin đăng": "B2", Tầng: "12", Đường: "Đường Láng" }
+// TS1 (thuoc-tinh-nguon-s06): nhãn «Tầng» → «Tầng · theo tin đăng» (OFFER_FLOOR_LABEL).
+const O_DU: Record<string, string> = { "Phòng ngủ": "3", WC: "2", "Số tầng": "4", "Mặt tiền": "6 m", "Toà · theo tin đăng": "B2", "Tầng · theo tin đăng": "12", Đường: "Đường Láng" }
 type DongVe = { ten: string; o: Partial<PublicOfferDetail>; gia: string; donGia: string | null; o_dd: Record<string, string> }
 const MA_TRAN_VE: DongVe[] = [
   ...LOAI_HINH.flatMap(([propertyType, nhan]) =>
@@ -161,7 +162,7 @@ const MA_TRAN_VE: DongVe[] = [
     o: { atMarketLevel: true, ward: { id: "vn-hanoi", name: "Hà Nội" } },
     gia: "3 tỷ",
     donGia: "40 tr/m²",
-    o_dd: { "Loại hình": "Căn hộ", "Diện tích": "75 m²", "Phòng ngủ": "3", WC: "2", "Toà · theo tin đăng": "B2", Tầng: "12", Đường: "Đường Láng", "Thị trường": "Hà Nội" },
+    o_dd: { "Loại hình": "Căn hộ", "Diện tích": "75 m²", "Phòng ngủ": "3", WC: "2", "Toà · theo tin đăng": "B2", "Tầng · theo tin đăng": "12", Đường: "Đường Láng", "Thị trường": "Hà Nội" },
   },
 ]
 const SO_DONG_VE = 3 * 2 * 2 + 1

@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T19:16:08Z · tải 8.21/8.73
+ca dữ liệu thật: chạy trong lượt này
+suite-neu-doi: chạy pipeline_that — đổi db/migrations/141_khach_api.sql (+1 tệp trong vùng)
+
+> test:that
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+  ✔ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (601818.089042ms)
+SLT-DC-KHOA lưới máy chủ (ca 10): trần 120 s → transaction_timeout 150s
+SLT-DC-10 lần một 30 · lần hai 0 · --thu 0 · tầng {"chu-bai":{"co":5670,"chon":10},"moi-nhan":{"co":5350,"chon":10},"van-bo":{"co":72530,"chon":10}}
+  ✔ SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 (71264.262459ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (673083.18575ms)
+ℹ tests 37
+ℹ suites 2
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3675102.924875
+__EXIT=0 · 3683s

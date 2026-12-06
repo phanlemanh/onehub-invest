@@ -1,0 +1,32 @@
+{
+  "ngay_tinh": "2026-12-03",
+  "hang": {
+    "ma": "TS1",
+    "gio_may": [
+      1.56,
+      11.48
+    ],
+    "phan_tram": 3.2
+  },
+  "moc": {
+    "ten": "MS5c — giá tốt theo vị trí và thông số 13/12",
+    "bat_dau": "2026-12-10",
+    "hoan_tat": "2026-12-12",
+    "gio_may": [
+      16,
+      74.38000000000001
+    ],
+    "gio_cho": 9.18,
+    "gio_cho_do": true,
+    "muc_tieu": "2026-12-13",
+    "hang": [
+      "CG14",
+      "GC2",
+      "GC3",
+      "TS1",
+      "AC1",
+      "PB4",
+      "CG12"
+    ]
+  }
+}
