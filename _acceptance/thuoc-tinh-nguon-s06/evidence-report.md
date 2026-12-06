@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 99584f2244d87aa5b47900ec67fa41a2ca0a1bd3
+verified_commit: 6eb0f029790b0acc88fd006e235c5090e1d987af
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -38,6 +38,16 @@ vòng 1. Chạy lại E2, E7 và cả chín lệnh suite trên M5, worktree `cha
 - app_ui lượt a (`…suite_app_ui-20261206T114029Z-r3`) đỏ đúng một ca đo thời gian DC-AC-1 của hàng khác («600 chạy trung vị 59,2 giây
   > 45») khi M5 tải khoảng 14; hàng TS1 không chạm `pipeline/sql/600` hay bảng nó đọc. Dòng đỏ giữ nguyên trong run-log. Lượt b chạy lại
   đúng lệnh khi tải 1′ dưới 8 (cổng mở 12:10:06Z): 1.504 ca, 1.483 đạt, 21 bỏ qua, 0 hỏng; DC-AC-1 trung vị 27,8 giây.
+
+Lấy main lần hai (GS gọi sau khi #711 vào main `da5e9f40e`; nhánh ở `6eb0f029`, gộp `35931f3c1` cộng commit vẽ lại bản đồ): diff
+`99584f22...origin/main` trúng đúng một tệp trong `paths` — `db/migrations/077_stg_s03_album_meta.sql` (thêm cột `album_meta` vào
+`stg_zalo_posts`, khớp `db/migrations/**` của E2, E7). GS đồng ý chạy lại riêng E2, E7 trên M5 ở `6eb0f029`, không ghim suite:
+
+- E2 lượt c 11/11.
+- E7 lượt c (`…E7-20261206T124355Z-r3c`) đỏ ca «nhánh không sửa bộ đọc hay transform của S03, S05»: ca này lấy `merge-base HEAD
+  origin/main`, mà `origin/main` của worktree chấm trên M5 còn ở `fe226785d` (chưa lấy `da5e9f40e`), nên diff gồm tệp main mới
+  `pipeline/do-anh-roi-s03.mjs` của ma-album-s03 — lỗi môi trường chấm, không phải của nhánh. `git fetch origin main` (merge-base về
+  `da5e9f40e`) rồi chạy lại đúng lệnh: lượt d 3/3. Dòng đỏ giữ nguyên trong run-log.
 
 Log eval E2, E7 và log suite app, ui_lint_rules của vòng 3 ở `evidence/cham-bu-0612/`, đã quét bằng bộ nạp chung (match_whole): 0 chỗ
 trúng tên nguồn, 0 chuỗi kết nối. Log suite agent, pipeline, portal_static, app_ui ở lại M5, không đưa vào evidence (luật GS 06/12).
@@ -87,13 +97,13 @@ chấm chạy lại theo hồ sơ.
     ✔ chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4
 
 - eval: E2
-  run_id: thuoc-tinh-nguon-s06-E2-20261206T074820Z-r3
+  run_id: thuoc-tinh-nguon-s06-E2-20261206T124345Z-r3c
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
-  verified_at: 2026-12-06T07:48:50Z
+  verified_at: 2026-12-06T12:43:55Z
   output: |
-    Vòng 3 ở 99584f22 (log evidence/cham-bu-0612/E2.log), cùng kết quả vòng 1:
+    Vòng 3 lượt c ở 6eb0f029 (log evidence/cham-bu-0612/E2-c.log; lượt ở 99584f22: E2.log), cùng kết quả vòng 1:
     11/11 ca đạt trên DB trống của lượt: view sale_offers giữ cột cũ đúng tên, đúng thứ tự, ba cột mới ở cuối; chạy migration lần hai
     không đổi gì; field_assertions nhận đủ 5 mã furnished và 9 mã documents_available; resolve_offer_fields đưa ba trường lên ba cột
     mới kèm nguồn. Chiều đỏ: furnished «3», «khac», «noi_that_cao_cap_x» và documents_available «3», «khac», «da_co_so_x» bị từ chối.
@@ -155,13 +165,13 @@ chấm chạy lại theo hồ sơ.
     lời gọi cloud. ✔ chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì soát in đúng câu ấy. Không lệnh nào chạm cloud trong lượt chấm.
 
 - eval: E7
-  run_id: thuoc-tinh-nguon-s06-E7-20261206T074850Z-r3
+  run_id: thuoc-tinh-nguon-s06-E7-20261206T124517Z-r3d
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs
-  verified_at: 2026-12-06T07:52:00Z
+  verified_at: 2026-12-06T12:45:25Z
   output: |
-    Vòng 3 ở 99584f22 (log evidence/cham-bu-0612/E7.log), cùng kết quả vòng 1:
+    Vòng 3 lượt d ở 6eb0f029 (log evidence/cham-bu-0612/E7-d.log; lượt c đỏ vì môi trường, xem mục Vòng 3), cùng kết quả vòng 1:
     3/3 ca đạt trên DB trống của lượt: tin S03, S05 giữ cột cũ qua 169 và resolve, ba cột mới NULL; tin S06 cùng lượt có cột mới.
     ✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin.
 
@@ -231,7 +241,7 @@ tại gốc main `c2ce19ceeb86`, đỏ 16/21 tại `756c7526e`. Vòng 2 cả hai
 - E5 không đo trên Invest cloud: cột chưa có trên cloud (Hỏi-2 chưa có lời).
 - Log suite pipeline, agent, portal_static, app_ui không đưa vào evidence (có thể có tên nguồn thật trong ca test); log eval, suite app,
   ui_lint_rules và hai log đối chứng nền trong `evidence/cham-r1/` đã soát: 0 tên nguồn thật, 0 chuỗi kết nối. Vòng 3 cùng luật:
-  bốn log trong `evidence/cham-bu-0612/` quét 0 chỗ trúng; log còn lại ở M5.
+  bảy log trong `evidence/cham-bu-0612/` quét 0 chỗ trúng; log còn lại ở M5.
 - E1, E3, E4, E5, E6 mang kết quả vòng 1 sang vòng 3: diff gộp main không chạm `paths` của chúng. E3, E5 đo trên DB lượt chép máy thu
   ngày 06/12 sáng, không đo lại trên bản chép sau gộp main.
 
