@@ -664,6 +664,16 @@ executors:
     df4_that: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_df4that --chay node scripts/do-nhanh-bai-s03.mjs"   # bai-nhan-tru-bai-chi-anh E10 — số thật trên DB của riêng lượt, so bản merge-base
     icc_keychain: "bash _acceptance/install-cron-chi/probes/keychain.sh \"$PWD\""   # install-cron-chi AC-3 — security/launchctl giả, HOME giả
     icc_scope: "bash _acceptance/install-cron-chi/probes/scope.sh \"$PWD\""   # install-cron-chi AC-5 — tệp đổi so với main
+    mas3_ext: "bash collector/openclaw/tests/ma-album/chay-extension.sh"   # ma-album-s03 E1 — bản build mới từ ~/dev/openclaw
+    mas3_mapper: "node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs"   # ma-album-s03 E2 — bộ chiếu của runtime đang chạy, ngoài gateway
+    mas3_handler: "node --test collector/openclaw/tests/ma-album/handler-album.test.mjs"   # ma-album-s03 E3 — API giả
+    mas3_api: "{ grep -qF RawItem.meta.albumMeta collector/docs/DATA-CONTRACT.md && grep -qE 'S03 ghi [*][*]6[*][*]' collector/docs/DATA-CONTRACT.md || { echo 'E4 FAIL: DATA-CONTRACT chưa khai RawItem.meta.albumMeta hoặc số 6 của kênh tin S03'; exit 1; }; } && cd collector && npm run build && node --test dist/test/album-meta.test.js"   # ma-album-s03 E4 — kèm vế DATA-CONTRACT (GT0 tự soát #15)
+    mas3_db: "(cd collector && npm run build) && bash db/db-thu.sh oneinvest_album_s03 >/dev/null && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_album_s03 node --test pipeline/tests/album-meta-nap.itest.mjs"   # ma-album-s03 E5 — chỉ DB thử; build collector trước vì itest nạp collector/dist (GT0 tự soát #6)
+    mas3_do: "node --test pipeline/do-anh-roi-s03.test.mjs"   # ma-album-s03 E6
+    mas3_tien_kiem: "node --test collector/openclaw/tests/ma-album/tien-kiem.test.mjs"   # ma-album-s03 E7
+    mas3_lui: "node --test collector/openclaw/tests/ma-album/dieu-kien-lui.test.mjs"   # ma-album-s03 E8
+    mas3_dien_tap: "bash collector/openclaw/tests/ma-album/dien-tap-lui.sh"   # ma-album-s03 E9 — gateway thử, ghi vào .acceptance-runs
+    mas3_patch: "bash collector/openclaw/tests/ma-album/kiem-patch.sh"   # ma-album-s03 E10
     can_gia_tot_ca_cu: "bash _acceptance/can-gia-tot-sua-ba-loi/probes/ca-cu-khong-doi.sh"   # can-gia-tot-sua-ba-loi AC-4 — tệp test CG1 chỉ được thêm dòng
     cn_song: "BASE_URL=${BASE_URL:-http://localhost:3460} node scripts/quet-ten-nguon-html.mjs"   # chu-nguon-tren-cong E2 — HTML thật của mười hai trang trên bản chạy; không đo được thì thoát 2
     cn_tinh: "node scripts/check-invest-tier-a.mjs"   # chu-nguon-tren-cong E3b — chuỗi trong mã của mọi trang công khai và tệp chúng import
@@ -736,6 +746,9 @@ executors:
     pb15_all: "bash _acceptance/data-api-kiem-khoa-khach-tu-db/probes/cum-co-du-lieu.sh oneinvest_suite_pb15all sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-han-muc-ngay E6 — mọi test data-api
     pb15_pha: "node _acceptance/data-api-han-muc-ngay/probes/pha.mjs"   # data-api-han-muc-ngay E6c — chiều đỏ bảy ô trên bản chép tạm
     pb18_all: "bash db/db-thu.sh oneinvest_suite_pb18all --chay sh -c 'node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/nap-141.mjs && cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-lien-he-nguoi-ban-trong-tin E8 — mọi test data-api trên DB lượt có dữ liệu, nạp 141 trước (GS phán 05/12: cụm rỗng không đo được bảy ca cần dữ liệu)
+    cimd_ci_github: "node _acceptance/ci-main-do-sau-pb16-pb18/probes/ci-github.mjs"   # ci-main-do-sau-pb16-pb18 E1 — năm job ci-test của lượt GitHub Actions khớp cây HEAD + chiều đỏ của main 7180644e (GS phán 06/12: ci-test-local lệch runner ở awk)
+    cimd_tsc_vercel: "node _acceptance/ci-main-do-sau-pb16-pb18/probes/tsc-khong-data-api.mjs"   # ci-main-do-sau-pb16-pb18 E8 — tsc của app trên bản chép như bản build Vercel (chỉ app/node_modules), hai chiều với tệp test PB16 của main 7180644e
+    cimd_hai_chieu: "node _acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs"   # ci-main-do-sau-pb16-pb18 E2 — sáu ô hai chiều PB16 bỏ qua có lý do và PB5 sạch, không chạm DB
     pb18_pha: "node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs"   # data-api-lien-he-nguoi-ban-trong-tin E9 — chiều đỏ bảy ô trên bản chép tạm
     dapi_bdl_pha: "node _acceptance/data-api-bang-duong-lop/probes/pha.mjs"   # data-api-bang-duong-lop E4 — chiều đỏ năm ô trên bản chép tạm
     dapi_bdl_pham_vi: "node _acceptance/data-api-bang-duong-lop/probes/pham-vi.mjs"   # data-api-bang-duong-lop E6 — ranh giới, lớp một chỗ, tài liệu, typecheck

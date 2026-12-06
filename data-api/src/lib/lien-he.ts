@@ -9,7 +9,7 @@ import { ngayVN } from "../middleware/quota.js";
  * Liên hệ người bán trong tin (PB18, ROADMAP §3 mục 65 câu 6–9). Chỉ khoá có lớp L3; hạn mức tin có liên hệ mỗi ngày theo khách
  * (`daily_contact_quota`), giành nguyên tử dưới khoá tư vấn theo khách — cùng khuôn hạn mức lượt gọi (PB15). Vượt hạn mức hay
  * đếm lỗi: tin vẫn trả, không khối (câu 8). Đọc người bán bằng MỘT câu cột viết tên tường minh và cùng điều kiện nguồn hiển thị
- * (PB7) — không `to_jsonb`, không `SELECT *`: cột lạ (ngày sinh, giới tính, mã Zalo) không bao giờ tới đầu ra.
+ * (PB7) — không `to_jsonb`, không `SELECT *`: cột lạ (ngày sinh, giới tính, mã tài khoản nhắn tin) không bao giờ tới đầu ra.
  */
 const E164 = /^\+84[0-9]{9}$/;
 
