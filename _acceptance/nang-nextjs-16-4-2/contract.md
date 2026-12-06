@@ -5,7 +5,7 @@ slug: nang-nextjs-16-4-2
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [app, cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-19-nang-nextjs-16-4-2-design.md
 veto_state:
 veto_opened_at:
