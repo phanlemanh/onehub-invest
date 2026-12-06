@@ -25,9 +25,9 @@
     },
     {
       "vai": "nhanh",
-      "sha": "3bed2674c2d634f5f9d9cf4dd59ef0fe83f75f3e",
-      "gio": "2026-12-05T11:41:17Z",
-      "phien": "M5.PB23",
+      "sha": "7170c4ad98090ab0c42109a2ccb7dba0c7465871",
+      "gio": "2026-12-06T07:21:16Z",
+      "phien": "M5.HT50",
       "lenh": "git secrets --scan",
       "ma_thoat": 0,
       "dong": []
