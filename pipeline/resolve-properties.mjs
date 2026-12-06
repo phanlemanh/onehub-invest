@@ -7,6 +7,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { dienDuAnCan, dongDuAnCan, ghiCongTacDuAn } from "./lib/du-an-can.mjs";
 import { dienDuongCan, goSdtKhoiCan, hoanTacDuong } from "./lib/duong-can.mjs";
 import { boc } from "./lib/thu-lai-deadlock.mjs";
 
@@ -101,6 +102,12 @@ export async function chayResolve(c, { ghi = console.log, ...opts } = {}) {
     );
     ghi(`Stage A: gỡ ${await goSdtKhoiCan(q)} ô đường mang số`);
     ghi(`Stage A: điền đường ${await dienDuongCan(q)} căn đang trống`);
+    // DS2: căn nhận dự án từ tin sống (công tắc ops_audit danh-ba:du-an-can, mặc định tắt). Lỗi của bước không đánh sập lượt.
+    try {
+      ghi(dongDuAnCan(await dienDuAnCan(q)));
+    } catch (e) {
+      console.warn(`JOB WARN [du-an-can] ${e.message}`);
+    }
 
     // ── Stage B: ĐÓNG BĂNG (V7, Mạnh chốt Q1 08/11 — gắn căn = nhận diện duy nhất, FRAMING §3.4) ──
     // Luật cặp cũ (cùng phường, DT ±15%, giá/m² ±20%) đo «giống nhau», không phải «là cùng một». Không dựng cặp mới,
@@ -111,11 +118,31 @@ export async function chayResolve(c, { ghi = console.log, ...opts } = {}) {
   return { soLanThuLai: q.soLanThuLai, soCauGui: q.soCauGui };
 }
 
+/** Giá trị đứng sau một cờ dòng lệnh. */
+const sauCo = (argv, co) => (argv.includes(co) ? argv[argv.indexOf(co) + 1] : undefined);
+
 async function main() {
+  const argv = process.argv;
+  const congTac = sauCo(argv, "--cong-tac-du-an");
+  if (argv.includes("--cong-tac-du-an")) {
+    // Kiểm trước khi nối DB: sai thì thoát 2, không ghi dòng công tắc.
+    const lyDo = sauCo(argv, "--ly-do");
+    if (congTac !== "bat" && congTac !== "tat") {
+      console.error("resolve-properties: --cong-tac-du-an chỉ nhận bat | tat");
+      process.exit(2);
+    }
+    if (!lyDo || lyDo.startsWith("--") || !lyDo.trim()) {
+      console.error("resolve-properties: --cong-tac-du-an cần --ly-do «…»");
+      process.exit(2);
+    }
+  }
   const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   try {
-    if (process.argv.includes("--hoan-tac-duong")) {
+    if (congTac) {
+      await ghiCongTacDuAn(boc(c), congTac === "bat", sauCo(argv, "--ly-do"));
+      console.log(`resolve-properties: công tắc dự án căn ${congTac}`);
+    } else if (process.argv.includes("--hoan-tac-duong")) {
       console.log(`resolve-properties: trả về trống ${await hoanTacDuong(boc(c))} ô đường`);
     } else {
       await chayResolve(c);
