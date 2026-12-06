@@ -3,7 +3,7 @@
 // Phần thuần (rút định danh, giải người, chọn vai rút) tách khỏi phần DB để đo không cần DB.
 import { createHash, randomBytes } from "node:crypto";
 import { ALIAS_KIND, ASSERTION_METHOD, EVIDENCE_TIER, PARTY_ROLE } from "./vocab.generated.mjs";
-import { SQL_THE, dungThe, lanGopTheoThe, nhomNhieuNhieu, theChoAp } from "./the-duyet-nguoi.mjs";
+import { NGUON_THE_THEO_CONG_TAC, SQL_THE, dungThe, lanGopTheoThe, nguonCuaMaThe, nhomNhieuNhieu, theChoAp } from "./the-duyet-nguoi.mjs";
 import { RULE_QUA_NGUOI } from "./nap-079.mjs";
 
 /** Vai bộ dựng được ghi — không vai suy luận (môi giới, sàn) ở hàng này (AC-9). */
@@ -166,8 +166,11 @@ export function giaiNguoi(tins, biDanh, { baiTheoId = new Map(), taoKhoa = moiKh
 export const LY_DO_GOP = "gop-nguoi";
 export const LUAT_GOP = "sdt-mot-mot";
 export const NGUOI_LAM = "dung-nguoi";
-/** Nguồn có cả người gửi lẫn SĐT trên tin; S06 chưa có SĐT (HD12), khác nguồn ngoài hàng này. */
-export const NGUON_GOP = Object.freeze(["S03", "S05"]);
+/** Nguồn có cả người gửi lẫn SĐT trên tin. NG0: S06 vào luật — người mang số (số có dấu trực tiếp) gộp vào người đăng (tài
+ * khoản `ct:<số>`) khi một–một; khác nguồn vẫn ngoài luật. Công tắc gộp đọc theo từng nguồn (docCongTac). */
+export const NGUON_GOP = Object.freeze(["S03", "S05", "S06"]);
+/** Lý do sự kiện gộp theo luật một–một của một nguồn: `sdt-mot-mot S06`. Lùi hàng loạt (luiGopNguon) lọc đúng chuỗi này. */
+export const lyDoGopNguon = (source) => `${LUAT_GOP} ${source}`;
 
 /**
  * Cặp (SĐT, người gửi) một–một trên tin SỐNG, theo từng nguồn: SĐT có đúng một người gửi và người gửi ấy có đúng một SĐT
@@ -297,19 +300,46 @@ export function chonVaiRut(vaiSong, vaiLuotNay, tinsLuotNay, baiTheoId) {
 
 // ---- cong-tac-gop-nguoi-dem: công tắc ops_audit cho bước gộp, mặc định tắt (cùng nếp cổng phat-bieu:cat-chuyen) ----
 
-/** action của dòng công tắc trong ops_audit; detail = { bat: boolean, ly_do }. */
+/** action của dòng công tắc trong ops_audit; detail = { bat: boolean, ly_do, nguon?: string[] }. */
 export const CONG_TAC_GOP = "danh-ba:gop-sdt";
 
 /**
- * Công tắc từ các dòng ops_audit của nó: dòng id lớn nhất thắng (bất kể thứ tự mảng); chỉ `detail.bat === true` là bật —
- * không dòng, bat thiếu hay bat không phải boolean đều là tắt.
+ * NG0: dòng công tắc áp cho nguồn nào. Không có `nguon` (đời HD13) → mọi nguồn; `nguon` là mảng → đúng các nguồn trong mảng;
+ * `nguon` khác mảng (dòng ghi tay sai dạng) → không áp cho nguồn nào, để một dòng sai không mở rộng phạm vi bật.
+ * `nguon` truyền vào vắng → mọi dòng áp (cách đọc của HD13).
+ */
+export function apChoNguon(detail, nguon) {
+  if (nguon === undefined) return true;
+  const ds = detail?.nguon;
+  if (ds === undefined || ds === null) return true;
+  return Array.isArray(ds) && ds.includes(nguon);
+}
+
+/**
+ * Công tắc của một nguồn từ các dòng ops_audit của nó: trong các dòng áp cho nguồn ấy, dòng id lớn nhất thắng (bất kể thứ tự
+ * mảng); chỉ `detail.bat === true` là bật — không dòng, bat thiếu hay bat không phải boolean đều là tắt.
  * @param {{ id: string|number, detail: any }[]} rows
+ * @param {string} [nguon] mã S0x; vắng → mọi dòng (HD13)
  * @returns {"bat"|"tat"}
  */
-export function docCongTac(rows) {
+export function docCongTac(rows, nguon) {
   let moi = null;
-  for (const r of rows) if (!moi || BigInt(String(r.id)) > BigInt(String(moi.id))) moi = r;
+  for (const r of rows) {
+    if (!apChoNguon(r.detail, nguon)) continue;
+    if (!moi || BigInt(String(r.id)) > BigInt(String(moi.id))) moi = r;
+  }
   return moi?.detail?.bat === true ? "bat" : "tat";
+}
+
+/** Công tắc của mọi nguồn gộp: `{ S03: "tat", S05: "tat", S06: "bat" }`. */
+export function docCongTacTheoNguon(rows) {
+  return Object.fromEntries(NGUON_GOP.map((s) => [s, docCongTac(rows, s)]));
+}
+
+/** Gộp trạng thái theo nguồn thành một chữ cho dòng in và khoá `cong_tac_gop` cũ: bat (mọi nguồn) · tat (mọi nguồn) · mot-phan. */
+export function tongCongTac(theoNguon) {
+  const v = Object.values(theoNguon);
+  return v.every((x) => x === "bat") ? "bat" : v.every((x) => x !== "bat") ? "tat" : "mot-phan";
 }
 
 /** Mọi câu SQL của mô-đun (AC-9 quét chính các chuỗi này). */
@@ -338,6 +368,9 @@ export const SQL = Object.freeze({
                SELECT k, $3, ARRAY[r], l, $4 FROM unnest($1::text[], $2::text[], $5::text[]) AS x(k, r, l)`,
   docNguoi: `SELECT status, merged_into FROM parties WHERE party_key = $1 FOR UPDATE`,
   tach: `UPDATE parties SET status = 'split', merged_into = NULL WHERE party_key = $1 AND status = 'merged'`,
+  // NG0 lùi hàng loạt: cùng phép tách, cả lô một câu; trả người đã tách thật.
+  tachNhieu: `UPDATE parties SET status = 'split', merged_into = NULL WHERE party_key = ANY($1::text[]) AND status = 'merged'
+              RETURNING party_key`,
   // Đối chiếu trên SĐT của tin, không trên sellers (SD1): sellers từng thiếu dòng nên phép đối chiếu luôn xanh.
   sellersThieu: `SELECT DISTINCT o.seller_phone_hash || ':' || o.source AS k FROM sale_offers o
                   WHERE o.seller_phone IS NOT NULL
@@ -347,29 +380,49 @@ export const SQL = Object.freeze({
                   ORDER BY 1`,
   // Công tắc gộp: dò bảng trước (to_regclass, không bắt lỗi — lỗi SELECT làm hỏng giao dịch của buocDem), rồi đọc/ghi.
   coBangAudit: `SELECT to_regclass('public.ops_audit') IS NOT NULL AS co`,
-  congTac: `SELECT id, detail FROM ops_audit WHERE action = '${CONG_TAC_GOP}' ORDER BY id DESC LIMIT 1`,
+  // NG0: đọc MỌI dòng công tắc (công tắc theo nguồn — dòng mới nhất của một nguồn có thể không phải dòng mới nhất của bảng).
+  congTac: `SELECT id, detail FROM ops_audit WHERE action = '${CONG_TAC_GOP}' ORDER BY id`,
   ghiCongTac: `INSERT INTO ops_audit (actor, action, env, detail) VALUES ($1, '${CONG_TAC_GOP}', 'local', $2::jsonb)`,
 });
 
 /**
- * Công tắc gộp hiện hành; DB không có bảng ops_audit → tắt.
+ * NG0: câu của lùi hàng loạt (tách khỏi SQL — ca HD13 E10 ghim mọi câu SQL chạm registry_events là INSERT; câu này chỉ đọc).
+ * Người còn `merged` mà sự kiện gộp MỚI NHẤT của họ mang đúng lý do $1 và trỏ đúng người họ đang gộp vào.
+ */
+export const SQL_LUI = Object.freeze({
+  nguoiGop: `WITH g AS (SELECT DISTINCT ON (object_key) object_key, reason, related_keys FROM registry_events
+                         WHERE kind = 'gop' ORDER BY object_key, id DESC)
+             SELECT p.party_key, p.merged_into FROM parties p JOIN g ON g.object_key = p.party_key
+              WHERE p.status = 'merged' AND g.reason = $1 AND g.related_keys[1] = p.merged_into
+              ORDER BY p.party_key`,
+});
+
+/**
+ * Công tắc gộp hiện hành theo nguồn (`{ S03, S05, S06 }` → bat|tat); DB không có bảng ops_audit → mọi nguồn tắt.
  * @param {import("pg").Client} c
- * @returns {Promise<"bat"|"tat">}
+ * @returns {Promise<Record<string, "bat"|"tat">>}
  */
 export async function congTacGop(c) {
-  if (!(await c.query(SQL.coBangAudit)).rows[0].co) return "tat";
-  return docCongTac((await c.query(SQL.congTac)).rows);
+  if (!(await c.query(SQL.coBangAudit)).rows[0].co) return docCongTacTheoNguon([]);
+  return docCongTacTheoNguon((await c.query(SQL.congTac)).rows);
 }
 
 /**
  * Ghi một dòng công tắc (bật/tắt kèm lý do). Chạy trong giao dịch của người gọi; không dựng danh bạ.
+ * `nguon` vắng → dòng áp mọi nguồn (HD13); có → mảng mã trong NGUON_GOP, dòng chỉ áp cho các nguồn ấy.
  * @param {import("pg").Client} c
  */
-export async function ghiCongTac(c, { bat, lyDo }) {
+export async function ghiCongTac(c, { bat, lyDo, nguon }) {
   if (typeof bat !== "boolean") throw loiTach("SAI_CONG_TAC", "dung-nguoi: công tắc gộp chỉ nhận bat | tat");
   if (!sach(lyDo)) throw loiTach("THIEU_LY_DO", "dung-nguoi: --cong-tac-gop cần --ly-do «…»");
-  await c.query(SQL.ghiCongTac, [NGUOI_LAM, JSON.stringify({ bat, ly_do: sach(lyDo) })]);
-  return { cong_tac_gop: bat ? "bat" : "tat", ly_do: sach(lyDo) };
+  if (nguon !== undefined) {
+    if (!Array.isArray(nguon) || !nguon.length || nguon.some((s) => !NGUON_GOP.includes(s))) {
+      throw loiTach("SAI_NGUON", `dung-nguoi: --nguon chỉ nhận mã trong ${NGUON_GOP.join(", ")}`);
+    }
+  }
+  const ds = nguon === undefined ? undefined : [...new Set(nguon)].sort();
+  await c.query(SQL.ghiCongTac, [NGUOI_LAM, JSON.stringify({ bat, ly_do: sach(lyDo), ...(ds ? { nguon: ds } : {}) })]);
+  return { cong_tac_gop: bat ? "bat" : "tat", ly_do: sach(lyDo), ...(ds ? { nguon: ds } : {}) };
 }
 
 /** Khoá advisory của bộ dựng — hai lượt chồng nhau (job đêm, --thu) xếp hàng thay vì va chỉ mục duy nhất. */
@@ -379,13 +432,16 @@ export const KHOA_DANH_BA = 55055;
  * Dựng danh bạ Người + vai người đăng từ mọi sale_offer_records (kể cả tin nghỉ). Chạy trong giao dịch của người gọi;
  * chỉ thêm (rút vai có lý do, không xoá). `traBiDanh: false` bỏ tra bí danh — CHỈ cho đối chứng của thước E7;
  * `motSdtMoiNguoi: false` bỏ vế «người gửi/người cuối có một SĐT» của luật gộp — CHỈ cho đối chứng của thước HD13.
- * `gop` vắng → theo công tắc ops_audit `danh-ba:gop-sdt` (mặc định tắt); `true`/`false` CHỈ cho test và đối chứng của thước.
- * Tắt: vẫn tính cặp đủ luật (báo `gop_cho`) nhưng không ghi gộp mới; người đã gộp giữ nguyên.
+ * `gop` vắng → theo công tắc ops_audit `danh-ba:gop-sdt` đọc theo từng nguồn (mặc định tắt); `true`/`false` ép mọi nguồn — CHỈ
+ * cho test và đối chứng của thước.
+ * Nguồn tắt: vẫn tính cặp đủ luật (báo `gop_cho`, theo nguồn ở `theo_nguon`) nhưng không ghi gộp mới; người đã gộp giữ nguyên.
+ * NG0: thẻ nhiều–nhiều của nguồn trong NGUON_THE_THEO_CONG_TAC (S06) chỉ sinh và đóng khi công tắc nguồn ấy bật; thẻ S03/S05
+ * giữ hành vi HD17 (sinh cả khi tắt).
  * @param {import("pg").Client} c
  */
 export async function dungNguoi(c, { runId = new Date().toISOString(), traBiDanh = true, motSdtMoiNguoi = true, gop: epGop, out = console.log } = {}) {
   await c.query("SELECT pg_advisory_xact_lock($1)", [KHOA_DANH_BA]);
-  const congTac = epGop === undefined ? await congTacGop(c) : epGop ? "bat" : "tat";
+  const congTac = epGop === undefined ? await congTacGop(c) : docCongTacTheoNguon(epGop ? [{ id: 1, detail: { bat: true } }] : []);
   const tins = (await c.query(SQL.tin, [["S03", "S05", "S06"]])).rows;
   const postIds = [...new Set(tins.flatMap((t) => (t.source === "S06" ? [] : t.post_ids ?? [])))];
   const baiTheoId = new Map(
@@ -405,8 +461,8 @@ export async function dungNguoi(c, { runId = new Date().toISOString(), traBiDanh
   const biDanhSau = new Map(biDanh);
   for (const a of kq.biDanhMoi) biDanhSau.set(khoaBiDanh(a.source, a.kind, a.value, a.object_key), a.object_key);
   const { gop: gopDu, nhieuNhieu } = chonGop(tins, biDanhSau, trangThai, { baiTheoId, gopVao, motSdtMoiNguoi });
-  const gop = congTac === "bat" ? gopDu : [];
-  const gopCho = congTac === "bat" ? [] : gopDu;
+  const gop = gopDu.filter((g) => congTac[g.source] === "bat");
+  const gopCho = gopDu.filter((g) => congTac[g.source] !== "bat");
   for (const g of gop) gopVao.set(g.tu, g.vao);
   // HD17: thẻ người đã duyệt «gộp» áp ở đây, cả khi công tắc gộp tắt (Hỏi-2) — trước anhXaVai để vai đi theo người đích.
   const theCu = (await c.query(SQL_THE.theNguoi)).rows;
@@ -436,7 +492,10 @@ export async function dungNguoi(c, { runId = new Date().toISOString(), traBiDanh
     await c.query(SQL.gop, [gopThe.map((g) => g.tu), gopThe.map((g) => g.vao)]);
     await c.query(SQL.themSuKien, [gopThe.map((g) => g.tu), gopThe.map((g) => g.vao), "gop", NGUOI_LAM, gopThe.map((g) => g.lyDo)]);
   }
-  const the = await dungThe(c, nhomNhieuNhieu(tins, baiTheoId), theCu);
+  // NG0: nguồn có thẻ theo công tắc mà công tắc tắt → không sinh thẻ mới, không đóng thẻ cũ của nguồn ấy (không ghi gì).
+  const theTat = (source) => NGUON_THE_THEO_CONG_TAC.includes(source) && congTac[source] !== "bat";
+  const the = await dungThe(c, nhomNhieuNhieu(tins, baiTheoId).filter((x) => !theTat(x.source)),
+    theCu.filter((t) => !theTat(nguonCuaMaThe(t.item_id))));
 
   const dangSong = new Set(vaiSong.map((v) => `${v.subject_key}|${v.party_key}`));
   const rut = chonVaiRut(vaiSong, kq.vai, tins, baiTheoId);
@@ -463,12 +522,15 @@ export async function dungNguoi(c, { runId = new Date().toISOString(), traBiDanh
   congNguon(gopCho, "gop_cho");
   const kqDem = {
     nguoi_moi: kq.nguoiMoi.length, bi_danh_moi: biDanhMoi, sdt_bam_nghi: sdtBamNghi, vai_moi: moi.length, vai_rut: rut.length,
-    gop: gop.length, cong_tac_gop: congTac, gop_cho: gopCho.length, nhieu_nhieu: nhieuNhieu, khong_dinh_danh: kq.khongDinhDanh,
-    theo_nguon, the_moi: the.the_moi, the_dong: the.the_dong, the_ap: gopThe.length, the_khong_ap: theKhongAp,
+    gop: gop.length, cong_tac_gop: tongCongTac(congTac), cong_tac_theo_nguon: congTac, gop_cho: gopCho.length, nhieu_nhieu: nhieuNhieu,
+    khong_dinh_danh: kq.khongDinhDanh, theo_nguon, the_moi: the.the_moi, the_dong: the.the_dong, the_ap: gopThe.length,
+    the_khong_ap: theKhongAp,
   };
   const kdd = Object.entries(kq.khongDinhDanh).map(([s, n]) => `${s}=${n}`).join(" ") || "0";
   const nn = Object.entries(nhieuNhieu).map(([s, v]) => `${s}=${v.sdt_nhieu_nguoi}/${v.nguoi_nhieu_sdt}`).join(" ");
-  const tat = congTac === "tat" ? ` · công tắc gộp tắt (chờ ${gopCho.length})` : "";
+  const tong = tongCongTac(congTac);
+  const tat = tong === "tat" ? ` · công tắc gộp tắt (chờ ${gopCho.length})`
+    : tong === "mot-phan" ? ` · công tắc gộp ${Object.entries(congTac).map(([s, v]) => `${s}=${v}`).join(" ")} (chờ ${gopCho.length})` : "";
   out(`danh-ba-nguoi: +${kqDem.nguoi_moi} người · +${biDanhMoi} bí danh · nghỉ ${sdtBamNghi} sdt_bam · +${moi.length} vai · rút ${rut.length} · gộp ${gop.length}${tat} · nhiều–nhiều (SĐT nhiều người gửi/người gửi nhiều SĐT) ${nn} · không định danh ${kdd} · thẻ Người +${the.the_moi} mới, ${the.the_dong} đóng, ${gopThe.length} gộp theo thẻ${theKhongAp ? `, ${theKhongAp} không áp được` : ""}`);
   return kqDem;
 }
@@ -494,6 +556,29 @@ export async function tachNguoi(c, partyKey, { lyDo, runId = new Date().toISOStr
   out(`danh-ba-nguoi: tách ${partyKey} khỏi ${p.merged_into}`);
   const dung = await dungNguoi(c, { runId, out });
   return { tu: partyKey, vao: p.merged_into, dung };
+}
+
+/**
+ * NG0 lùi hàng loạt (AC-9): ghi công tắc tắt cho đúng một nguồn, rồi tách MỌI người còn `merged` mà sự kiện gộp mới nhất mang
+ * lý do `sdt-mot-mot <nguồn>` — cùng phép tách và cùng sự kiện `tach` như tachNguoi, nhưng cả lô một câu và dựng lại MỘT lần
+ * (tachNguoi từng người sẽ dựng lại hàng chục nghìn lần). Người tách về `split`, không bao giờ bị gộp tự động lại; bí danh và vai
+ * không mất. Chạy trong giao dịch của người gọi.
+ * @param {import("pg").Client} c
+ */
+export async function luiGopNguon(c, source, { lyDo, runId = new Date().toISOString(), out = console.log } = {}) {
+  if (!NGUON_GOP.includes(source)) throw loiTach("SAI_NGUON", `dung-nguoi: --lui-gop-nguon chỉ nhận mã trong ${NGUON_GOP.join(", ")}`);
+  if (!sach(lyDo)) throw loiTach("THIEU_LY_DO", "dung-nguoi: lùi gộp cần lý do (--ly-do «…»)");
+  await c.query("SELECT pg_advisory_xact_lock($1)", [KHOA_DANH_BA]);
+  const congTac = await ghiCongTac(c, { bat: false, lyDo, nguon: [source] });
+  const ds = (await c.query(SQL_LUI.nguoiGop, [lyDoGopNguon(source)])).rows;
+  const vaoCua = new Map(ds.map((r) => [r.party_key, r.merged_into]));
+  const daTach = ds.length ? (await c.query(SQL.tachNhieu, [ds.map((r) => r.party_key)])).rows.map((r) => r.party_key).sort() : [];
+  if (daTach.length) {
+    await c.query(SQL.themSuKien, [daTach, daTach.map((k) => vaoCua.get(k)), "tach", NGUOI_LAM, daTach.map(() => sach(lyDo))]);
+  }
+  out(`danh-ba-nguoi: lùi gộp ${source} — công tắc ${source} tắt, tách ${daTach.length} người`);
+  const dung = await dungNguoi(c, { runId, out });
+  return { nguon: source, cong_tac: congTac, tach: daTach.length, dung };
 }
 
 /** «<phone_hash>:<S0x>» cho mỗi (SĐT, nguồn) trên tin sống chưa có người sống mang bí danh sdt (E.164) đúng nguồn. */

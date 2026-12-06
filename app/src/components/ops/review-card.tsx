@@ -16,6 +16,7 @@ import { CHUA_CAN_CU, lyDoHopLe, soNguoiDang, soTruongGhepCan, fmtGia } from "@/
 import type { OfferContext, ReviewContext } from "@/lib/ops/review-context";
 import type { ReviewItem } from "@/lib/ops/review-queue";
 import { answerLabel, batGoLyDo } from "@/lib/ops/review-hang-muc";
+import { laTheCanLech } from "@/lib/ops/review-hang-muc";
 import { Kbd } from "@/components/ui/kbd";
 import { useHangGui } from "./review/hang-gui";
 import { RawLabel } from "./raw-label";
@@ -26,6 +27,7 @@ import { ReviewFullText } from "./review/review-full-text";
 import { ReviewReason } from "./review/review-reason";
 import { ReviewPhotos } from "./review-photos";
 import { NguoiCard } from "./review-card-nguoi";
+import { CanLechCard } from "./review-card-can-lech";
 
 export type { ReviewItem } from "@/lib/ops/review-queue";
 
@@ -200,6 +202,8 @@ export function ReviewCard({ item, media, context, children = stacked }: {
   if (item.item_type === "agent_output") return <AgentOutputCard item={item} media={media} context={context} render={children} />;
   // HD17: thẻ Người dùng loại data_quality + mã `nguoi:` (theo tiền lệ agent_output + `enrich:`).
   if (item.item_type === "data_quality" && item.item_id?.startsWith("nguoi:")) return <NguoiCard item={item} render={children} />;
+  // DA43: thẻ Căn lệch cùng loại data_quality, mã `s09-can-lech:`.
+  if (laTheCanLech(item)) return <CanLechCard item={item} render={children} />;
   return children({
     body: (
       <p className="text-muted-foreground text-xs">
