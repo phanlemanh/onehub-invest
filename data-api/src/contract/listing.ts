@@ -81,7 +81,7 @@ const MEDIA_SCHEMA: Record<(typeof MEDIA_KEYS)[number], { type: string[]; descri
  * Khối liên hệ người bán `listAgent` (PB18, ROADMAP §3 mục 65 câu 6–9) — khoá TUỲ CHỌN của Listing: chỉ có khi khoá khách có lớp
  * L3 và còn hạn mức tin có liên hệ hôm nay; vắng hẳn ở mọi trường hợp khác (không `null`). RESO DD 2.1: `Property.ListAgent` dẫn
  * sang resource `Member` — MemberFullName, MemberPreferredPhone; `phoneBasis` là extension (`api_extensions.listing` trong
- * `pipeline/mappings.yaml`). Không bao giờ: ngày sinh, giới tính, mã tài khoản Zalo (rào mục 65).
+ * `pipeline/mappings.yaml`). Không bao giờ: ngày sinh, giới tính, mã tài khoản nhắn tin (rào mục 65).
  */
 export const LISTING_OPTIONAL_KEYS: readonly KhoaListing[] = [
   { key: "listAgent", resource: "Property", ddField: "ListAgent", type: "object", why: "liên hệ người bán (Member) — chỉ khoá lớp L3, trong hạn mức tin có liên hệ mỗi ngày" },

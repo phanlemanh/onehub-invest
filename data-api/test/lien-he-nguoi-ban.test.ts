@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const url = process.env.DATABASE_URL ?? "";
 const tenDb = url.split("?")[0].split("/").pop() ?? "";
@@ -23,6 +23,11 @@ process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+// Cột cấm thứ ba mang tên nền tảng nhắn tin của S03: tên rút lúc chạy từ db/migrations qua bộ đọc tầng A (ngoài data-api/),
+// để cây data-api/ — bản công khai — không chứa tên nguồn thật (bộ soát PB5).
+const tangA = await import(pathToFileURL(path.join(GOC, "scripts/lib/tier-a-source-names.mjs")).href);
+const COT_UID = `${tangA.fold(tangA.sourceRegistrySeeds(GOC).find((e: { code: string }) => e.code === "S03").realName)}_uid`;
+if (!/^[a-z][a-z0-9_]*$/.test(COT_UID)) throw new Error("PB18: tên cột cấm rút từ migration không hợp lệ");
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
 const authMod = await import("../src/middleware/auth.js");
@@ -238,18 +243,18 @@ test("PB18-AC-4 phoneBasis và dạng liên hệ", async () => {
 
 test("PB18-AC-5 trường cấm và tin ẩn", async () => {
   const loi: string[] = [];
-  await sql("ALTER TABLE sale_offer_records ADD COLUMN IF NOT EXISTS seller_birth_date text, ADD COLUMN IF NOT EXISTS seller_gender text, ADD COLUMN IF NOT EXISTS zalo_uid text");
-  await sql("UPDATE sale_offer_records SET seller_birth_date = $1 || '-ns', seller_gender = $1 || '-gt', zalo_uid = $1 || '-uid'", [CANH]);
+  await sql(`ALTER TABLE sale_offer_records ADD COLUMN IF NOT EXISTS seller_birth_date text, ADD COLUMN IF NOT EXISTS seller_gender text, ADD COLUMN IF NOT EXISTS ${COT_UID} text`);
+  await sql(`UPDATE sale_offer_records SET seller_birth_date = $1 || '-ns', seller_gender = $1 || '-gt', ${COT_UID} = $1 || '-uid'`, [CANH]);
   const goc = (await sql("SELECT pg_get_viewdef('sale_offers'::regclass, true) AS d"))[0].d as string;
-  const moi = goc.replace(/\s+FROM sale_offer_records/i, ", seller_birth_date, seller_gender, zalo_uid\n   FROM sale_offer_records");
+  const moi = goc.replace(/\s+FROM sale_offer_records/i, `, seller_birth_date, seller_gender, ${COT_UID}\n   FROM sale_offer_records`);
   await sql(`CREATE OR REPLACE VIEW sale_offers AS ${moi}`);
-  const dc = await sql("SELECT count(*)::int n FROM sale_offers WHERE zalo_uid LIKE $1", [`${CANH}%`]);
+  const dc = await sql(`SELECT count(*)::int n FROM sale_offers WHERE ${COT_UID} LIKE $1`, [`${CANH}%`]);
   if (dc[0].n === 0) loi.push("PB18 lộ trường cấm: đối chứng — canh không có trong DB");
   const k = await khoa({});
   const than: string[] = [(await goi(TRANG, k.khoa)).vanBan];
   for (const t of [...TIN, ...AN]) than.push((await goi(`/v1/listings/${t.k}`, k.khoa)).vanBan);
   const tat = than.join("\n");
-  for (const [cot, canh] of [["seller_birth_date", `${CANH}-ns`], ["seller_gender", `${CANH}-gt`], ["zalo_uid", `${CANH}-uid`], ["tin-an-ten", `Tên ẩn ${CANH}`], ["tin-an-so", SO_CANH]] as const) {
+  for (const [cot, canh] of [["seller_birth_date", `${CANH}-ns`], ["seller_gender", `${CANH}-gt`], ["uid-S03", `${CANH}-uid`], ["tin-an-ten", `Tên ẩn ${CANH}`], ["tin-an-so", SO_CANH]] as const) {
     if (tat.includes(canh)) loi.push(`PB18 lộ trường cấm: ${cot}`);
   }
   if (!tat.includes("Anh Một")) loi.push("PB18 lộ trường cấm: đối chứng — tên S06 vắng khỏi thân");
