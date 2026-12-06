@@ -4,7 +4,7 @@
 # Chép lược đồ + dữ liệu của oneinvest bằng pg_dump (createdb -T cần không ai nối vào oneinvest — launchd luôn nối),
 # bỏ pg_cron (chỉ sống ở DB chính) và dữ liệu hai bảng staging lớn không phép đo nào dùng (stg_calendar, stg_abnb_nights).
 # pg_dump chỉ lấy khoá đọc (AccessShare) trên oneinvest — không chặn đọc/ghi của job khác.
-#   bash db/db-thu.sh <tên>          dựng lại từ đầu (xoá nếu có)
+#   bash db/db-thu.sh <tên>          dựng lại từ đầu (xoá nếu có), chép từ nguồn DB_THU_NGUON (mặc định oneinvest) rồi VACUUM ANALYZE
 #   bash db/db-thu.sh <tên> --xoa    xoá DB thử
 #   bash db/db-thu.sh <tên> --neu-chua-co   có sẵn thì giữ nguyên (lượt chấm chạy song song nhiều lệnh trên một DB thử: dựng trước một lần)
 #   bash db/db-thu.sh oneinvest_suite_<bộ> --chay <lệnh…>   chạy lệnh trên DB của riêng lượt, chép từ bản mẫu, xoá khi lệnh dừng (hồ sơ test-suite-db-thu)
@@ -15,16 +15,35 @@ set -euo pipefail
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
 # Dấu lược đồ của DB chung, câu ở db/dau-luoc-do.sql (test đọc cùng tệp). Cờ chỉ đọc phải nằm trong đối số docker exec: biến môi trường
 # của tiến trình gọi không vào container.
+# Nguồn chép (DB_THU_NGUON): mặc định oneinvest. Máy phát triển (M5) mà oneinvest tụt migration thì chép từ bản DB máy thu
+# (oneinvest_may_thu). Đọc theo thứ tự: biến môi trường → dòng DB_THU_NGUON= trong tệp vai máy (HAI_MAY_ENV, mặc định
+# ~/.config/onehub/hai-may.env; dòng `DB_THU_NGUON=…` hoặc `export DB_THU_NGUON=…`, nháy và CR được bỏ, dòng chú thích không tính;
+# tệp vắng thì bỏ qua; tác tử chấm không nhận biến môi trường của phiên) → oneinvest. Nguồn chỉ được đọc (dấu, pg_dump).
+NGUON="${DB_THU_NGUON:-}"
+if [ -z "$NGUON" ]; then
+  TEP_VAI="${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}"
+  [ -f "$TEP_VAI" ] && NGUON=$(sed -nE 's/^(export[[:space:]]+)?DB_THU_NGUON=//p' "$TEP_VAI" | tail -1 | tr -d "\"' \r")
+fi
+NGUON="${NGUON:-oneinvest}"
+[[ "$NGUON" =~ ^oneinvest(_[a-z0-9_]+)?$ ]] && [[ ! "$NGUON" =~ ^oneinvest_suite_ ]] \
+  || { echo "db-thu: nguồn chép phải là oneinvest hoặc oneinvest_<…> (không phải DB thử oneinvest_suite_*), có «$NGUON»"; exit 2; }
 DOC_CHUNG=(docker exec -i -e PGPASSWORD=oneinvest -e "PGOPTIONS=-c default_transaction_read_only=on" one-invest-db
-  psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d oneinvest)
+  psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$NGUON")
 DAU_TEP="$(dirname "$0")/dau-luoc-do.sql"
 dau_chung() { local q; q=$(cat "$DAU_TEP") || return 1; "${DOC_CHUNG[@]}" "$@" -c "$q"; }
+# Dấu ghi vào bản mẫu: nguồn khác oneinvest mang tiền tố tên nguồn, để đổi nguồn là dựng lại mẫu (dữ liệu khác dù lược đồ trùng).
+dau_mau() { local d; d=$(dau_chung) || return $?; if [ "$NGUON" = oneinvest ]; then echo "$d"; else echo "$NGUON:$d"; fi; }
 if [ "${1:-}" = "--dau" ]; then
   dau_chung -c "SELECT 'chi_doc=' || current_setting('default_transaction_read_only')"
   exit
 fi
 TEN="${1:?thiếu tên DB thử}"
 [[ "$TEN" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "db-thu: tên phải dạng oneinvest_<dãy>_<việc> (không được là oneinvest)"; exit 2; }
+# Đích trùng nguồn thì dropdb/createdb xoá chính bản chép nguồn (M5: bản máy thu nhiều GB, chỉ có lại ở lượt đẩy kế).
+[ "$TEN" != "$NGUON" ] || { echo "db-thu: đích trùng nguồn chép «$NGUON» — không xoá nguồn"; exit 2; }
+# Bản chép DB máy thu (oneinvest_may_thu*) chỉ đường đẩy bản chép tạo: db-thu không dựng, không xoá nó, kể cả khi tệp vai máy chưa khai
+# DB_THU_NGUON (nguồn rơi về oneinvest, chặn trùng nguồn ở trên không bắt được).
+[[ ! "$TEN" =~ ^oneinvest_may_thu ]] || { echo "db-thu: «$TEN» là bản chép DB máy thu — db-thu không dựng, không xoá"; exit 2; }
 
 # --chay-trong <lệnh…>: cụm PostGIS DÙNG MỘT LẦN cho lượt (hồ sơ db-thu-tach-khoi-cum-that). Container riêng, tên theo pid,
 # cổng ngẫu nhiên chỉ nghe 127.0.0.1, DB trống dựng từ migration như CI (scripts/ci-db-init.mjs), lệnh chạy với CI=true nên
@@ -119,6 +138,11 @@ if [ "${2:-}" = "--chay" ]; then
   if [ -n "${DATABASE_URL:-}" ]; then
     u="${DATABASE_URL%%\?*}"
     noi="${u%/*}"; noi="${noi##*@}"; noi="${noi##*/}"
+    # URL trỏ thẳng DB nguồn chép hay bản chép máy thu trên cụm :5433 thì từ chối: lệnh test sẽ ghi lên chính bản nguồn.
+    if { [ "$noi" = "localhost:5433" ] || [ "$noi" = "127.0.0.1:5433" ]; } && { [ "${u##*/}" = "$NGUON" ] || [[ "${u##*/}" =~ ^oneinvest_may_thu ]]; } \
+       && [ "${u##*/}" != "oneinvest" ]; then
+      echo "db-thu: DATABASE_URL trỏ DB nguồn «${u##*/}» — --chay không chạy lệnh trên nguồn"; exit 2
+    fi
     if [ "${u##*/}" != "oneinvest" ] || { [ "$noi" != "localhost:5433" ] && [ "$noi" != "127.0.0.1:5433" ]; }; then
       # Cùng tên DB ở máy chủ khác (Postgres của CI cục bộ) không phải DB chung. Kết nối quản trị của test đi theo URL này.
       export TEST_DATABASE_URL_ADMIN="${TEST_DATABASE_URL_ADMIN:-$DATABASE_URL}"
@@ -139,14 +163,13 @@ if [ "${2:-}" = "--chay" ]; then
     local ghi dau luc
     ghi=$("${PSQL[@]}" -d postgres -c "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = '$MAU'")
     dau=${ghi%% *}; luc=${ghi##* }
-    [ -n "$ghi" ] && [ "$dau" = "$(dau_chung)" ] && [ $(( $(date +%s) - luc )) -lt "$TUOI_TOI_DA" ]
+    [ -n "$ghi" ] && [ "$dau" = "$(dau_mau)" ] && [ $(( $(date +%s) - luc )) -lt "$TUOI_TOI_DA" ]
   }
   dung_mau() {
     local moi="oneinvest_suite_mau_moi_$$" dau
-    dau=$(dau_chung) || return $?
+    dau=$(dau_mau) || return $?
+    # Đường chép một DB (bên dưới) đã VACUUM ANALYZE bản mới trước khi trả về: mẫu mang thống kê sang mọi bản nhân -T.
     bash "$0" "$moi" || return $?
-    # pg_dump không mang thống kê và visibility map, DB khoá kết nối thì autovacuum không tự làm: bản chép chọn kế hoạch tệ tới mức treo ca test.
-    "${PSQL[@]}" -d "$moi" -c "VACUUM ANALYZE" || return $?
     "${PSQL[@]}" -d postgres -c "COMMENT ON DATABASE $moi IS '$dau $(date +%s)'" -c "ALTER DATABASE $moi ALLOW_CONNECTIONS false" \
       -c "DROP DATABASE IF EXISTS $MAU WITH (FORCE)" -c "ALTER DATABASE $moi RENAME TO $MAU"
   }
@@ -210,10 +233,15 @@ if [ "${2:-}" = "--xoa" ]; then echo "db-thu: đã xoá $TEN"; exit 0; fi
 for lan in 1 2 3; do
   "${DX[@]}" createdb -U oneinvest -h localhost "$TEN"
   "${DX[@]}" bash -c "set -o pipefail; pg_dump -U oneinvest -h localhost --no-owner --exclude-extension=pg_cron --exclude-schema=cron \
-    --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights oneinvest \
+    --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights $NGUON \
     | psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 $TEN" >/dev/null && break
   "${DX[@]}" dropdb -U oneinvest -h localhost --if-exists "$TEN"
-  [ "$lan" -lt 3 ] || { echo "db-thu: chép oneinvest sang $TEN lỗi ba lần"; exit 1; }
+  [ "$lan" -lt 3 ] || { echo "db-thu: chép $NGUON sang $TEN lỗi ba lần"; exit 1; }
   sleep 20
 done
+# pg_dump không mang thống kê và visibility map; bản nhân CREATE DATABASE -T không có bộ đếm thay đổi nên autovacuum không tự
+# phân tích: thiếu bước này bản chép chọn kế hoạch tệ tới mức treo (GT5 E10 lát 0 treo 31 phút, 04/12). Lỗi thì xoá, không để lại
+# bản thiếu thống kê.
+"${DX[@]}" psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$TEN" -c "VACUUM ANALYZE" \
+  || { "${DX[@]}" dropdb -U oneinvest -h localhost --if-exists "$TEN"; echo "db-thu: VACUUM ANALYZE $TEN lỗi — đã xoá bản chép"; exit 1; }
 echo "db-thu: $TEN dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/$TEN"

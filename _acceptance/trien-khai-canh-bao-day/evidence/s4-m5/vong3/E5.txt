@@ -1,0 +1,19 @@
+$ node --test --test-name-pattern 'VH1b-AC-5 ' scripts/canh-bao-day/cai.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:35:00Z · tải 4.95/12.29
+▶ VH1b-AC-5 workflow quyền tối thiểu
+  ✔ VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ (6.23675ms)
+  ✔ workflow chạy đúng bộ xử lý đã chép, GH_TOKEN từ secrets.GITHUB_TOKEN (0.895459ms)
+  ✔ chiều đỏ VH1b-AC-5: contents: write thì ca đỏ gọi tên quyền (0.456167ms)
+  ✔ VH1b-AC-5 xuat-workflow chép đúng hai tệp cùng băm, không gọi git (1.430708ms)
+  ✔ VH1b-AC-5 xuat-workflow chạy thật: không tiến trình git nào (git giả trên PATH ghi sổ) (62.623833ms)
+  ✔ xuat-workflow thiếu --dich → thoát 2 (0.095084ms)
+✔ VH1b-AC-5 workflow quyền tối thiểu (72.081667ms)
+ℹ tests 6
+ℹ suites 1
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.38225
+__EXIT=0 · 0s

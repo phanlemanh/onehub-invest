@@ -1,0 +1,18 @@
+$ node --test --test-name-pattern 'VH1b-AC-3 ' scripts/canh-bao-day/cai.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:34:58Z · tải 4.95/12.29
+▶ VH1b-AC-3 bọc token
+  ✔ VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4 (149.522958ms)
+  ✔ VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con (139.539083ms)
+  ✔ VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca (150.706041ms)
+  ✔ chiều đỏ VH1b-AC-3: bọc bỏ argv thì ca đỏ gọi «argv» (52.515292ms)
+  ✔ chiều đỏ VH1b-AC-3: bọc in biến môi trường thì ca đỏ gọi «sentinel» (97.621875ms)
+✔ VH1b-AC-3 bọc token (590.528584ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 628.286167
+__EXIT=0 · 0s

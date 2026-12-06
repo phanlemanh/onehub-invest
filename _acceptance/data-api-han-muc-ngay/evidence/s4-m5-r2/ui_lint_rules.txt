@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T20:19:32Z · tải 6.37/10.73
+suite-neu-doi: chạy ui_lint_rules — đổi db/migrations/141_khach_api.sql (+1 tệp trong vùng)
+
+> src@0.1.0 test:lint-rules
+> node --test "eslint-plugin-onehub-ui/tests/*.test.mjs"
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+▶ routes.md của skill onehub-ui
+  ✔ mọi route có cột Block đích: tên block trong backtick, `chờ (…)`, hoặc `—` cho redirect (2.315334ms)
+  ✔ mọi route có cột Slug đích: `giữ` hoặc đường dẫn tiếng Anh trong backtick (0.348167ms)
+  ✔ phủ đúng mọi page.tsx dưới app/src/app (không thiếu, không thừa, không trùng) (6.329791ms)
+✔ routes.md của skill onehub-ui (9.533875ms)
+ℹ tests 165
+ℹ suites 50
+ℹ pass 165
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.382292
+__EXIT=0 · 1s
