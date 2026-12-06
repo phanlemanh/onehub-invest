@@ -938,6 +938,13 @@ api_extensions:
   # tra_cuu · ly_do · migration · check · khai_bao · dq. Không mục nào là cột mới.
   # --------------------------------------------------------------------------
   listing:
+    phoneBasis:  # PB18 data-api-lien-he-nguoi-ban-trong-tin — khoá con của khối listAgent (Property.ListAgent → Member)
+      tra_cuu: "DD 2.1 Member (MemberFullName, MemberPreferredPhone, MemberMobilePhone…), Property (ListAgent*) — tra 2026-12-02; không field nào nói số điện thoại lấy từ chính tin hay ghép từ tin khác"
+      ly_do: "khách cần biết số in trên tin (posted) hay số ghép từ tin khác của cùng người (linked) để cân độ tin của số; DD chỉ có số, không có căn cứ của số"
+      migration: "không cột mới — dựng từ sale_offers.seller_phone_inferred (false → posted, true → linked; migration so-ghep 03/11)"
+      check: "sale_offers.seller_phone_inferred boolean; giá trị trả chỉ posted · linked · null (null khi không có số E.164)"
+      khai_bao: "data-api/src/contract/listing.ts (LIST_AGENT_KEYS, PHONE_BASIS) và mục này"
+      dq: "data-api/test/lien-he-nguoi-ban.test.ts (PB18-AC-4 so giá trị với dòng cấy)"
     kind:
       tra_cuu: "DD 2.1 Property (742 field, research-local/reso/dd-2.1.json, generatedOn 2026-10-07) — tra 2026-11-27"
       ly_do: "DD phân biệt bán/thuê bằng PropertyType (Residential / Residential Lease) và không có loại thuê ngắn hạn; kind là bộ lọc chính một tài nguyên ba loại tin"
