@@ -77,6 +77,23 @@ const MEDIA_SCHEMA: Record<(typeof MEDIA_KEYS)[number], { type: string[]; descri
   imageHeight: { type: ["integer", "null"], description: "ImageHeight — cỡ ảnh thu nhỏ" },
 };
 
+/**
+ * Khối liên hệ người bán `listAgent` (PB18, ROADMAP §3 mục 65 câu 6–9) — khoá TUỲ CHỌN của Listing: chỉ có khi khoá khách có lớp
+ * L3 và còn hạn mức tin có liên hệ hôm nay; vắng hẳn ở mọi trường hợp khác (không `null`). RESO DD 2.1: `Property.ListAgent` dẫn
+ * sang resource `Member` — MemberFullName, MemberPreferredPhone; `phoneBasis` là extension (`api_extensions.listing` trong
+ * `pipeline/mappings.yaml`). Không bao giờ: ngày sinh, giới tính, mã tài khoản Zalo (rào mục 65).
+ */
+export const LISTING_OPTIONAL_KEYS: readonly KhoaListing[] = [
+  { key: "listAgent", resource: "Property", ddField: "ListAgent", type: "object", why: "liên hệ người bán (Member) — chỉ khoá lớp L3, trong hạn mức tin có liên hệ mỗi ngày" },
+];
+export const LIST_AGENT_KEYS = ["memberFullName", "memberPreferredPhone", "phoneBasis"] as const;
+export const PHONE_BASIS = ["posted", "linked"] as const;
+const LIST_AGENT_SCHEMA: Record<(typeof LIST_AGENT_KEYS)[number], { type: string[]; description: string; enum?: readonly (string | null)[] }> = {
+  memberFullName: { type: ["string", "null"], description: "Member.MemberFullName — tên người đăng tin" },
+  memberPreferredPhone: { type: ["string", "null"], description: "Member.MemberPreferredPhone — SĐT E.164 (+84…); null khi số nguồn không đúng khuôn" },
+  phoneBasis: { type: ["string", "null"], enum: [...PHONE_BASIS, null], description: "extension — posted: số in trên chính tin; linked: số ghép từ tin khác của cùng người" },
+};
+
 /** Khoá của khối priceRank (giữ nguyên các khoá con của khối rank cũ). */
 export const PRICE_RANK_KEYS = ["level", "node", "n", "median", "p20", "percentile", "label", "needsVerification", "metric", "bedroomsGroup", "reason"] as const;
 
@@ -112,7 +129,12 @@ export function schemaListing() {
         k.key === "media"
           ? { type: [k.type, "null"], description: k.why, items: { type: "object", required: [...MEDIA_KEYS], properties: MEDIA_SCHEMA } }
           : { type: [k.type, "null"], description: k.why },
-      ]),
+      ]).concat(
+        LISTING_OPTIONAL_KEYS.map((k) => [
+          k.key,
+          { type: [k.type], description: k.why, required: [...LIST_AGENT_KEYS], properties: LIST_AGENT_SCHEMA },
+        ]),
+      ),
     ),
   };
 }

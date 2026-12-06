@@ -11,7 +11,8 @@ src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
-src/middleware/       auth.ts (Bearer/X-API-Key, DATA_API_KEYS; đóng mặc định — khoá trống chỉ mở khi NODE_ENV=development|test và không VERCEL, nơi khác 503 AUTH_NOT_CONFIGURED và index.ts không khởi động), error-handler.ts
+src/middleware/       auth.ts (PB14: khoá khách tra từ api_keys — băm SHA-256, thu hồi, hạn, khách tắt, thoả thuận; đệm 30 s; DATA_API_AUTH vắng|db|off; DATA_API_KEYS đã bỏ — đặt là 503; kho khoá thiếu → 503, index.ts không khởi động), layer-grant.ts (403 LAYER_NOT_GRANTED theo thoả thuận), route-layer.ts, error-handler.ts
+src/lib/khoa-khach.ts khuôn khoá ohk_ DUY NHẤT (taoKhoa, bamKhoa, tienToKhoa, taoKhachVaKhoa) — lệnh npm run khoa:tao, test và trang Ops (PB16) cùng theo
 src/db/client.ts      pg pool từ DATABASE_URL
 db/schema.sql         lược đồ mẫu DUY NHẤT (PB2 AC-9): dựng mọi bảng/view route đọc trên DB rỗng; thêm bảng/cột route mới đọc thì thêm vào đây
 seed.sql              dữ liệu mẫu cho người dùng repo public — không chèn dòng nào vào bảng S02
@@ -64,3 +65,7 @@ npm run dev           # :3001 (PORT)
   `none` không dữ liệu; `L3` liên hệ người bán ở mức trường, không phải đường) trong `src/contract/route-layers.ts`. Thêm route
   mới = thêm dòng ở đó; quên thì route trả 503 `ROUTE_LAYER_NOT_DECLARED` (middleware `src/middleware/route-layer.ts`, sau
   `auth`). Không gán lớp ở tệp nào khác. Test: `test/bang-duong-lop.test.ts`.
+- **Liên hệ người bán chỉ trong khối `listAgent`** (PB18, ROADMAP §3 mục 65 câu 6–9): chỉ khoá có lớp L3, trong hạn mức tin có
+  liên hệ mỗi ngày theo khách (`src/lib/lien-he.ts`, khoá tư vấn theo khách); vượt hay đếm lỗi thì tin vẫn trả, không khối. Đọc
+  người bán bằng câu cột tường minh qua điều kiện nguồn hiển thị — không `to_jsonb`, không `SELECT *`. Không bao giờ trả ngày
+  sinh, giới tính, mã tài khoản Zalo. Test `test/lien-he-nguoi-ban.test.ts`.
