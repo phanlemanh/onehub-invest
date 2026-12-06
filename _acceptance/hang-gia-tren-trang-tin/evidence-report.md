@@ -7,7 +7,7 @@ reason:
 verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f0d1a90e7315fd6948106e83991bbb00372f1cca
+verified_commit: 155802b72ec01b00a6f1536cac4b5e7c1c2d96e2
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -299,3 +299,7 @@ sha: fcb7c99439d4edf3074af8db1ea2a4e6ed93fdcd · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-06, do pin vòng 3 (7a923219) chưa có làn chống lưng; ghim lại ở commit chữ ký trên M5, E8 đọc DB lượt hai view dựng thành bảng, theo lời GS 06/12
 run_id: repin-20261206T160243Z-85869
 sha: f0d1a90e7315fd6948106e83991bbb00372f1cca · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · đạt-có-giới-hạn: E8=4 · không chạy theo hồ sơ: E11 · ngoài làn máy: E7 · AC không có chốt máy: AC-7, AC-9
+
+### Re-pin lần 3 — 2026-12-06, do hoá cũ do lấy main 1a5990ed (TS1 sửa offer-body.tsx, PB16 trong app/src); ghim trọn trên M5 ở đầu gộp, E8 đọc DB lượt hai view dựng thành bảng, theo lời GS 06/12
+run_id: repin-20261206T165313Z-61859
+sha: 155802b72ec01b00a6f1536cac4b5e7c1c2d96e2 · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · đạt-có-giới-hạn: E8=4 · không chạy theo hồ sơ: E11 · ngoài làn máy: E7 · diff chạm vật đo ngoài làn máy: E7 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-7, AC-9
