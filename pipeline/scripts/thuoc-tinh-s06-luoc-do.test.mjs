@@ -4,7 +4,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test as testGoc } from "node:test";
 
 import pg from "pg";
 
@@ -23,9 +23,12 @@ const COT_CU = ["offer_id", "area_id", "kind", "price_vnd", "area_m2", "price_pe
   "seller_phone_inferred", "building_name_post", "subdivision_name_post"];
 const COT_MOI = ["direction_faces", "furnished", "documents_available"];
 
-if (!DB_URL || !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL)) {
+// CI không có DB thử: cả tệp bỏ qua có lý do (khuôn #719). Có DATABASE_URL mà không phải DB của lượt thì vẫn từ chối.
+const SKIP = !DB_URL ? "cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)" : false;
+if (!SKIP && !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL)) {
   throw new Error("thuoc-tinh-s06-luoc-do: chỉ chạy qua db/db-thu.sh oneinvest_suite_* --chay-trong (DATABASE_URL của cụm dùng một lần)");
 }
+const test = (ten, fn) => testGoc(ten, { skip: SKIP }, fn);
 
 async function trongGiaoDich(fn) {
   const c = new pg.Client({ connectionString: DB_URL });

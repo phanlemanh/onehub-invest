@@ -7,7 +7,7 @@ import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test as testGoc } from "node:test";
 
 import pg from "pg";
 
@@ -18,9 +18,12 @@ const GOC = join(import.meta.dirname, "..", "..");
 const MIG = readFileSync(join(GOC, "db/migrations/169_thuoc_tinh_nguon_s06.sql"), "utf8");
 const COT_MOI = ["direction_faces", "furnished", "documents_available"];
 
-if (!DB_URL || !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL)) {
+// CI không có DB thử: cả tệp bỏ qua có lý do (khuôn #719). Có DATABASE_URL mà không phải DB của lượt thì vẫn từ chối.
+const SKIP = !DB_URL ? "cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)" : false;
+if (!SKIP && !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL)) {
   throw new Error("thuoc-tinh-s06-nguon-khac: chỉ chạy qua db/db-thu.sh oneinvest_suite_* --chay-trong (DATABASE_URL của cụm dùng một lần)");
 }
+const test = (ten, fn) => testGoc(ten, { skip: SKIP }, fn);
 
 /** Bốn cặp (mốc, bản vá) của bước 4 trong tệp 169 — đọc từ chính tệp, không chép tay. */
 function capVa() {
