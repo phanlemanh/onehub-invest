@@ -3,14 +3,14 @@ schema_version: 2
 feature_slug: thuoc-tinh-nguon-s06
 verdict: PASS
 failed_evals: []
-verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
+verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 4 sau sửa test cho CI; vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6eb0f029790b0acc88fd006e235c5090e1d987af
+verified_commit: c4becc09724d74dc668e8ad0bb47bfa737218645
 human_signoff: Mạnh 2026-12-06
 ---
 
-# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 3 — chấm bù sau gộp main)
+# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 4 — sửa test cho CI thiếu DB thử)
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,6 +21,22 @@ human_signoff: Mạnh 2026-12-06
 | E5 | AC-8 | ui-check | PASS |
 | E6 | AC-9 | test | PASS |
 | E7 | AC-10 | test | PASS |
+
+## Vòng 4 (sửa test cho CI thiếu DB thử)
+
+Mã chấm `c4becc09724d74dc668e8ad0bb47bfa737218645`. Job pipeline của ci-test trên #717 đỏ vì hai tệp test của hàng
+(`pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs`, `pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs`) ném lỗi ở mức tệp khi CI
+không có `DATABASE_URL`. Sửa theo khuôn #719 (GS giao 06/12): `DATABASE_URL` rỗng thì mọi ca của tệp bỏ qua kèm lý do; có mà không trỏ
+DB lượt `oneinvest_suite_*` thì vẫn ném. Phần đo không đổi. `git diff --name-only 6eb0f029 c4becc09` chỉ có hai tệp này, nằm trong
+`paths` của E2 và E7, nên chạy lại riêng E2, E7 trên M5 (worktree `cham-ts1-e3`, `git fetch origin main` trước lượt, `origin/main`
+`da5e9f40e`); các eval khác và suite mang sang vòng 3. Chữ ký người không đổi.
+
+- E2 (`…E2-20261206T131211Z-r4`) 11/11, E7 (`…E7-20261206T131219Z-r4`) 3/3 trên DB trống của riêng lượt: rào DB lượt vẫn mở cho lệnh đã
+  ký, mọi ca chạy thật, không ca nào bỏ qua.
+- Hai chiều của lối bỏ qua thử trên Mac mini, không chạm DB: thiếu `DATABASE_URL` → 11 và 3 ca bỏ qua, 0 hỏng; `DATABASE_URL` trỏ DB
+  khác `oneinvest_suite_*` → tệp vẫn ném «chỉ chạy qua db/db-thu.sh … --chay-trong».
+
+Log `evidence/cham-bu-0612/E2-r4.log`, `E7-r4.log`, đã quét: 0 chỗ trúng tên nguồn.
 
 ## Vòng 3 (chấm bù sau gộp main)
 
@@ -97,12 +113,13 @@ chấm chạy lại theo hồ sơ.
     ✔ chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4
 
 - eval: E2
-  run_id: thuoc-tinh-nguon-s06-E2-20261206T124345Z-r3c
+  run_id: thuoc-tinh-nguon-s06-E2-20261206T131211Z-r4
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
-  verified_at: 2026-12-06T12:43:55Z
+  verified_at: 2026-12-06T13:12:18Z
   output: |
+    Vòng 4 ở c4becc09 (log evidence/cham-bu-0612/E2-r4.log): 11/11 ca đạt, không ca nào bỏ qua.
     Vòng 3 lượt c ở 6eb0f029 (log evidence/cham-bu-0612/E2-c.log; lượt ở 99584f22: E2.log), cùng kết quả vòng 1:
     11/11 ca đạt trên DB trống của lượt: view sale_offers giữ cột cũ đúng tên, đúng thứ tự, ba cột mới ở cuối; chạy migration lần hai
     không đổi gì; field_assertions nhận đủ 5 mã furnished và 9 mã documents_available; resolve_offer_fields đưa ba trường lên ba cột
@@ -165,12 +182,13 @@ chấm chạy lại theo hồ sơ.
     lời gọi cloud. ✔ chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì soát in đúng câu ấy. Không lệnh nào chạm cloud trong lượt chấm.
 
 - eval: E7
-  run_id: thuoc-tinh-nguon-s06-E7-20261206T124517Z-r3d
+  run_id: thuoc-tinh-nguon-s06-E7-20261206T131219Z-r4
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs
-  verified_at: 2026-12-06T12:45:25Z
+  verified_at: 2026-12-06T13:12:25Z
   output: |
+    Vòng 4 ở c4becc09 (log evidence/cham-bu-0612/E7-r4.log): 3/3 ca đạt, không ca nào bỏ qua.
     Vòng 3 lượt d ở 6eb0f029 (log evidence/cham-bu-0612/E7-d.log; lượt c đỏ vì môi trường, xem mục Vòng 3), cùng kết quả vòng 1:
     3/3 ca đạt trên DB trống của lượt: tin S03, S05 giữ cột cũ qua 169 và resolve, ba cột mới NULL; tin S06 cùng lượt có cột mới.
     ✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin.
