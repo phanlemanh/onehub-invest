@@ -5,7 +5,7 @@ slug: thuoc-tinh-nguon-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli, web]
-status: approved
+status: verified
 design_doc: docs/superpowers/specs/2026-12-05-thuoc-tinh-nguon-s06-design.md
 veto_state:
 veto_opened_at:

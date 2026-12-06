@@ -22,10 +22,23 @@ ban công). Vòng 2 chỉ cần chạy lại E2, E7 (chạm `db/migrations/**`),
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
-- **Hợp đồng còn `status: approved`.** Đỉnh nhánh có đủ mã và test, nhưng chưa ai nâng hợp đồng lên `implemented` trước S4. severity:
-  low. Đề xuất: người làm nâng trạng thái ở vòng sửa.
-- **Năm chữ pháp lý lạ** (probe cảnh báo, không chặn): 5 tin S06 có chữ pháp lý ngoài chín chữ của bảng, nên không phát biểu. severity:
-  low. Đề xuất: known-limits; soát khi thêm chữ vào bảng.
+Các mục dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi — người quyết. Viết lại theo khuôn máy đọc ngày 06/12 (P2), giữ nguyên nội
+dung người chấm vòng 1 và vòng 2 nêu; mục «hợp đồng còn `status: approved`» của vòng 1 đã xử (P2 nâng lên `implemented` rồi `verified`
+sau khi vòng 2 đạt), không còn là việc cần quyết.
+
+- **Năm tin S06 có chữ pháp lý ngoài chín chữ của bảng**
+  Người dùng thấy gì: Năm tin S06 ghi pháp lý bằng chữ chưa có trong bảng chín chữ, nên Trang tin của chúng không có dòng «Pháp lý»; các dòng khác vẫn hiện.
+  Căn cứ: Chiều sai là thiếu một dòng chứ không hiện sai, chỉ năm tin, và bộ đo đã in cảnh báo để soát khi thêm chữ vào bảng.
+  file: `pipeline/lib/dac-trung-s06.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Đường nạp lại view của test và phép đo chưa có ca riêng trên DB đã áp 169**
+  Người dùng thấy gì: Không thấy gì: đây là bộ nạp lại migration cũ chỉ dùng cho test và phép đo, không nằm trên đường chạy thật; trên DB đã có cột nhãn của 070 (máy thu, M5, cloud, và mọi DB đã áp 169) nó bỏ hẳn câu dựng lại view nên không gặp lỗi của vòng 1.
+  Căn cứ: Lỗi vòng 1 chỉ có ở lược đồ thử «như trước 070» và đã sửa ở phía test; không có dữ liệu nào bị đổi hay lộ, thêm một ca riêng sau này là rẻ.
+  file: `pipeline/lib/nap-view-song.mjs`
+  severity: low
+  Đề xuất: known-limits
 
 ## Không do hàng này
 
