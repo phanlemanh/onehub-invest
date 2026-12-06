@@ -1,11 +1,25 @@
-import test from "node:test"; import assert from "node:assert/strict";
+import test, { after } from "node:test"; import assert from "node:assert/strict";
 // import dạng namespace: hàm mới của vòng 4 gọi qua `boThu.…?.()` — chạy tệp này trên mã vòng 3 (e471e2809) thì
-// chỉ đúng ca của điểm còn thiếu đỏ, chứ không phải cả tệp chết vì thiếu hàm xuất
-import * as boThu from "../thu-so-s06.mjs";
+// chỉ đúng ca của điểm còn thiếu đỏ, chứ không phải cả tệp chết vì thiếu hàm xuất.
+// 0512-2: bộ thu đọc state và địa chỉ web từ env LÚC NẠP module → trỏ state, snapshot sang thư mục tạm TRƯỚC khi
+// nạp, rồi nạp bằng import động. main() chạy trong test không bao giờ ghi vào state hay snapshots của kho.
+const GOC_TEST = mkdtempSync(join(tmpdir(), "s06-main-het-"));
+process.env.S06_STATE_DIR = join(GOC_TEST, "state");
+process.env.S06_SNAP_ROOT = join(GOC_TEST, "snap");
+process.env.S06_WEB_BASE = "https://gia-thu-so.invalid";
+// Tệp này KHÔNG dùng DB thật (main() chạy với client giả). Trỏ DATABASE_URL sang địa chỉ không nối được: bản giả nào
+// hỏng thì test đỏ ngay, chứ không rơi về DB chung :5433 như mặc định của bộ thu. Ca có DB thật nằm ở tệp khác,
+// chỉ chạy trong npm test của pipeline trên DB riêng của lượt.
+process.env.DATABASE_URL = "postgres://gia:gia@127.0.0.1:1/gia";
+after(() => rmSync(GOC_TEST, { recursive: true, force: true }));
+const boThu = await import("../thu-so-s06.mjs");
 const { buocChanLienTiep, canDungNgay, chayNhieuLuong, chonBinary, chonTinChuaHetHan, duongProfile, KHONG_MO, laChromeBoThuCuaLenh, laySoTrang, maThoatLuot, nguongCaptcha, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } = boThu;
-import { readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 // 0311-3 MỞ LẠI (1): 403/429 dừng cả lượt NGAY từ lần đầu — Mạnh chốt; nhãn
 // chan-429 kèm Retry-After (-ra-Ns) vẫn phải bắt được.
@@ -156,10 +170,10 @@ test("0112-7 MỞ LẠI tĩnh: sau khi nối/spawn phải so trình đang nghe c
   assert.match(ma, /"lsof", \["-nP", `-iTCP:\$\{CDP_PORT\}`, "-sTCP:LISTEN", "-t"\]/, "lấy PID của tiến trình NGHE cổng (không bắt tiến trình đang nối)");
   const i = ma.indexOf("const kq = soTrinhDuyetCdp({ duongDangNghe: duongNghe, duongChon: CHROME_BIN });");
   assert.ok(i > 0, "có nhánh so sau khi nối");
-  const cuoi = ma.indexOf("process.exit(6)", i);
+  const cuoi = ma.indexOf("cong.thoat(6)", i);
   assert.ok(cuoi > i, "nhánh dừng phải thoát 6");
-  const nhanhLech = ma.slice(i, cuoi + "process.exit(6)".length);
-  assert.match(nhanhLech, /process\.exit\(6\)/);
+  const nhanhLech = ma.slice(i, cuoi + "cong.thoat(6)".length);
+  assert.match(nhanhLech, /cong\.thoat\(6\)/);
   assert.match(nhanhLech, /❌ trình duyệt lệch/, "có nhánh dừng khi lệch");
   assert.doesNotMatch(nhanhLech, /browser\.close|browser\.contexts|\.kill\(/, "nhánh dừng không đóng, không tắt trình đang nghe — instance không phải của bộ thu phải còn nguyên");
   assert.match(nhanhLech, /if \(chromeProc\) await tatChrome\(\)/, "chỉ tắt Chrome mà CHÍNH lượt này đã tự mở");
@@ -273,9 +287,9 @@ function kiemTinhVong2(ma) {
   assert.match(ma, /if \(buoc\.dung && !dung\.dungCaptcha\) \{\s*dung\.dungCaptcha = true;/, "cờ chỉ bật khi đạt ngưỡng");
   assert.equal((ma.match(/dung\.dungCaptcha = /g) ?? []).length, 1, "cờ dừng chỉ được gán MỘT lần trong mã — một chiều, không đâu tắt");
   assert.match(ma, /export const maThoatLuot = \(\{ dungCaptcha, dungNgay, dungTinHieu \}\) => \(dungCaptcha \|\| dungNgay \? 2 : dungTinHieu \? 130 : 0\);/, "mã thoát đọc cờ");
-  assert.match(ma, /process\.exit\(maThoatLuot\(dungLuong\)\);/, "main thoát theo cờ của lượt");
+  assert.match(ma, /cong\.thoat\(maThoatLuot\(dungLuong\)\);/, "main thoát theo cờ của lượt");
   assert.match(ma, /const buoc = buocChanLienTiep\(kq\.status, dung\.chanLienTiep, NGUONG\);/, "đếm qua hàm thuần");
-  assert.match(ma, /const dungLuong = await chayNhieuLuong\(\{\s*soLuong: THREADS,[\s\S]*?khiCoKetQua: xuLyKetQua,[\s\S]*?NGUONG,\s*denDung: _denDung,[\s\S]*?\}\);/, "main chạy vòng lặp chung và truyền đèn dừng của lượt");
+  assert.match(ma, /dungLuong = await chayNhieuLuong\(\{\s*soLuong: THREADS,[\s\S]*?khiCoKetQua: xuLyKetQua,[\s\S]*?NGUONG,\s*denDung: _denDung,[\s\S]*?\}\);/, "main chạy vòng lặp chung và truyền đèn dừng của lượt");
   assert.match(ma, /laySo: \(idx, v, duocMo\) => laySoTrang\(tabs\[idx % tabs\.length\], v, duocMo\)/, "phép «còn được mở» truyền cho hàm mở trang");
   assert.match(ma, /if \(!duocMo\(\)\) return \{ status: KHONG_MO \};/, "hàm mở trang kiểm ngay tại điểm mở");
   assert.match(ma, /while \(conTiep\(\)\) \{\s*const v = layViec\(\);/, "giữa lần kiểm và lệnh lấy tin không có await");
@@ -328,7 +342,7 @@ function kiemTinhVong4(ma) {
   // một luồng ném lỗi cũng nhấn đèn
   assert.match(ma, /denDung\.xinDung\("loi"\);\s*throw e;/, "luồng ném lỗi → nhấn đèn rồi ném lại lỗi");
   // tín hiệu: đèn có từ dòng đầu main; handler nhấn đèn, đợi main về đích, không nạp chùng
-  const iMain = ma.indexOf("async function main() {");
+  const iMain = ma.indexOf("async function main(cong = CONG_THAT) {");
   const iDen = ma.indexOf("_denDung = taoDenDung();");
   assert.ok(iMain > 0 && iMain < iDen && iDen < iRao, "main tạo đèn dừng ngay dòng đầu, trước rào wrapper");
   assert.match(
@@ -336,7 +350,7 @@ function kiemTinhVong4(ma) {
     /lamKhiNhanTinHieu\(\{\s*xinDung: \(\) => _denDung\?\.xinDung\("tin-hieu"\),\s*choVeDich: \(\) => _veDich,\s*flush: \(\) => _flushTruocThoat\?\.\(\),\s*tatChrome: \(\) => _tatChrome\?\.\(\),\s*\}\)\.then\(\(ma\) => \{ if \(ma !== null\) process\.exit\(ma\); \}, \(\) => process\.exit\(130\)\);/,
     "handler: nhấn đèn trước, đợi main về đích; chỉ thoát thay khi chính handler làm phần kết",
   );
-  assert.match(ma, /_veDichXong\(\);[^\n]*\n\s*process\.exit\(maThoatLuot\(dungLuong\)\);/, "main báo «về đích» ở câu liền trước câu tự thoát theo cờ");
+  assert.match(ma, /_veDichXong\(\);[^\n]*\n\s*cong\.thoat\(maThoatLuot\(dungLuong\)\);/, "main báo «về đích» ở câu liền trước câu tự thoát theo cờ");
   // nạp chạy một lần: main và handler gọi chùng thì cùng đợi một lượt
   assert.match(ma, /const napMotLan = motLan\(flushTruocThoat\);/, "bước nạp của main đi qua bộ «chạy một lần»");
   assert.equal((ma.match(/await napMotLan\(\)/g) ?? []).length, 2, "main nạp ở hai chỗ (trong try và trong finally) đều qua bộ «chạy một lần»");
@@ -364,7 +378,7 @@ test("0312-19 chỉ-chạy-qua-wrapper: thiếu S06_TU_WRAPPER → lượt thu t
   const ma = readFileSync(MA_NGUON, "utf8");
   const iRao = ma.indexOf('process.env.S06_TU_WRAPPER !== "1"');
   assert.ok(iRao > 0, "có rào");
-  assert.ok(iRao < ma.indexOf("new pg.Client("), "rào đứng trước khi nối DB");
+  assert.ok(iRao < ma.indexOf("pg.Client("), "rào đứng trước khi nối DB");
   assert.ok(iRao < ma.indexOf("connectOverCDP"), "rào đứng trước khi đụng trình duyệt");
   const env = { ...process.env };
   delete env.S06_TU_WRAPPER;
@@ -892,4 +906,302 @@ async function kiemK6(mo) {
 test("0312-19 vòng 4 motLan: hai bên gọi chùng thì việc nạp chạy một lần, cùng đợi một lời hứa; xong hay lỗi thì lần sau chạy lượt mới", { timeout: 20_000 }, async () => { await kiemK6(boThu); });
 test("0312-19 vòng 4 motLan-đỏ: bản không gộp lời gọi chùng → nạp hai lần", { timeout: 20_000 }, async () => {
   await chungMinhDoiVong2([["  return () => (dangChay ??= (async () => viec())().finally(() => { dangChay = null; }));", "  return () => (async () => viec())();"]], kiemK6);
+});
+
+// ─── 0512-2: chạy TỚI HẾT main() bằng bộ thu giả ───
+// Lỗi thật (#667 → be9fc94cd, lượt 05/12 08:00): `const dungLuong` nằm trong khối try của main, còn dòng [nấc] và
+// lệnh thoát đọc nó SAU khối finally → ReferenceError ở MỌI lượt thật, ngay sau khi nạp xong (thoát 1). Lọt vì mọi
+// ca phía trên chỉ thử vòng lặp rời khỏi main. main() nay nhận một đối tượng «cổng»; ở đây mọi cổng là bản giả —
+// DB, trình duyệt, tiến trình con, giờ ngủ, kill, lệnh thoát — không gì chạm máy thật ngoài thư mục tạm ở đầu tệp.
+// importDir là bản THẬT: nó đọc đúng snapshot vừa ghi rồi gọi query trên client giả.
+const DA_THOAT = new Error("đã gọi lệnh thoát (bản giả)");
+DA_THOAT.daThoat = true;
+
+/** Tab của main: MỘT tab dùng lại cho nhiều tin như bộ thu thật — mỗi lần goto lấy kịch bản của tin kế. */
+class TabGia extends TrangGia {
+  constructor(kichBan) { super(kichBan[0], () => {}); this.kichBan = kichBan; this.i = 0; this.daDong = false; }
+  goto() { this.boCanh = this.kichBan[Math.min(this.i++, this.kichBan.length - 1)]; return super.goto(); }
+  async close() { this.daDong = true; }
+}
+
+/** Chờ qua ranh giới GIÂY: id snapshot lấy tới giây, nên hai lần ghi cách nhau vài ms vẫn trùng id (lần sau ghi đè
+ *  lên thư mục lần trước — log thật 05/12 08:00 là như vậy). Chờ vượt ranh giới thì hai lần ghi — nếu có — lộ thành
+ *  hai thư mục trùng tin. Tối đa chờ 1,005 s. */
+const sangGiayKe = () => new Promise((ok) => setTimeout(ok, 1005 - (Date.now() % 1000)));
+
+/** Trình duyệt giả qua CDP: `lanChet` lần nối đầu ném lỗi (cổng chết → main phải spawn binary), lần sau nối được.
+ *  `doiGiayKe`: lệnh đóng trình duyệt chờ qua ranh giới giây (giữa «flush cuối» và lệnh nạp cuối lượt). */
+function cdpGia(kichBan, lanChet = 0, { doiGiayKe = false } = {}) {
+  const tabs = [];
+  let lan = 0;
+  const browser = {
+    daDong: false,
+    contexts: () => [{ pages: () => tabs.slice(), newPage: async () => { const t = new TabGia(kichBan); tabs.push(t); return t; } }],
+    newBrowserCDPSession: () => ({ send: async () => { const t = new TabGia(kichBan); tabs.push(t); }, detach: async () => {} }),
+    close: async () => { browser.daDong = true; if (doiGiayKe) await sangGiayKe(); },
+  };
+  return { tabs, browser, chromium: { connectOverCDP: async () => { if (lan++ < lanChet) throw new Error("CDP chưa lên (bản giả)"); return browser; } } };
+}
+
+/** DB giả theo hợp đồng pg ({ rows }): trả hàng việc, ghi nhận đúng những gì importDir (bản thật) nạp vào, rồi trả
+ *  số dòng stg có số cho khối đối chiếu state↔stg — số stg tính từ bản nạp, số state tính từ tệp state: hai đường độc lập. */
+function dbGia(viec) {
+  const db = { viec, soDaNap: new Set(), lenh: [], clientMo: 0, clientDong: 0 };
+  class Client {
+    constructor() { db.clientMo++; }
+    async connect() {}
+    async end() { db.clientDong++; }
+    async query(text, values = []) {
+      const t = String(text);
+      db.lenh.push(t.trim().split("\n")[0]);
+      if (t.includes("AS aid FROM stg_chotot_ads")) return { rows: [] };                              // tài khoản đã có số trong stg: không có
+      if (t.includes("GROUP BY")) return { rows: db.viec };                                            // hàng việc
+      if (t.includes("SELECT count(*) n FROM stg_chotot_ads")) return { rows: [{ n: String(db.soDaNap.size) }] }; // đối chiếu
+      if (t.includes("INSERT INTO airbnb_snapshots")) return { rowCount: 1 };
+      if (t.includes("UPDATE stg_chotot_ads SET seller")) {
+        if (JSON.parse(values[1]).phone) db.soDaNap.add(String(values[0]));
+        return { rowCount: 1 };
+      }
+      throw new Error(`DB giả không biết câu lệnh: ${t.slice(0, 70)}`);
+    }
+  }
+  return { db, Client };
+}
+
+/** Lệnh ps, lsof, spawn của máy: cổng CDP do «pid 4242» nghe. `laCuaBoThu` = dòng lệnh pid ấy có profileDir của bộ
+ *  thu hay không; `duongNghe` = binary mà `ps -o comm=` trả về (so với binary đã chọn — lệch thì thoát 6). */
+function tienTrinhGia(profileDir, { laCuaBoThu = true, duongNghe } = {}) {
+  const goi = [];
+  const execFile = (cmd, args, opts, cb) => {
+    const goiLai = typeof opts === "function" ? opts : cb;
+    const a = Array.isArray(args) ? args : [];
+    goi.push(`execFile ${cmd} ${a.join(" ")}`);
+    if (cmd === "lsof") return goiLai(null, "4242\n");
+    if (cmd === "ps" && a.includes("command=")) return goiLai(null, laCuaBoThu ? `/gia/Google Chrome --user-data-dir=${profileDir} --remote-debugging-port=9230` : "/usr/libexec/thing");
+    if (cmd === "ps" && a.includes("comm=")) return goiLai(null, duongNghe);
+    return goiLai(null, "Google Chrome giả 1.2.3"); // `<binary> --version`
+  };
+  return { goi, execFile, spawn: (cmd, args) => { goi.push(`spawn ${cmd} ${args[0]}`); return { pid: 4242, unref() {} }; } };
+}
+
+const STATE_TEST = process.env.S06_STATE_DIR; // thư mục tạm đã trỏ ở đầu tệp
+const SNAP_TEST = process.env.S06_SNAP_ROOT;
+const tinGia = (list_id, de = {}) => ({ account_id: 80000 + (list_id % 1000), so_tin: 1, list_id1: list_id, list_id2: null, area: "Cầu Giấy", region: "hanoi", st: "u", ...de });
+
+/** Chạy main() TỚI HẾT với một bộ giả (mặc định là module thật; bản đột biến truyền vào `mod`). `kichBan`: kịch bản
+ *  trang cho từng tin theo thứ tự hàng việc. Trả: chữ ra màn hình, mã thoát đã gọi, lỗi (nếu main ném), DB giả,
+ *  các lệnh tiến trình con, các lần kill. */
+async function chayMain(kichBan, { lanChet = 0, laCuaBoThu = true, duongNghe = boThu.chonBinary({}), coDauWrapper = true, doiGiayKe = false, mod = boThu } = {}) {
+  rmSync(STATE_TEST, { recursive: true, force: true });
+  rmSync(SNAP_TEST, { recursive: true, force: true });
+  const { db, Client } = dbGia(kichBan.map((k) => tinGia(k.list_id)));
+  const cdp = cdpGia(kichBan, lanChet, { doiGiayKe });
+  const tp = tienTrinhGia(boThu.duongProfile(STATE_TEST), { laCuaBoThu, duongNghe });
+  const kill = []; const thoatMa = []; const dong = [];
+  const logGoc = console.log; const loiGoc = console.error;
+  console.log = (...a) => { dong.push(a.map(String).join(" ")); };
+  console.error = (...a) => { dong.push(a.map(String).join(" ")); };
+  const dauGoc = process.env.S06_TU_WRAPPER;
+  if (coDauWrapper) process.env.S06_TU_WRAPPER = "1"; else delete process.env.S06_TU_WRAPPER;
+  let loi = null;
+  try {
+    await mod.main({
+      pg: { Client }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+      sleep: async () => {}, // quãng nghỉ 8–15 s giữa hai tin: không chờ thật
+      kill: (pid, sig) => { kill.push(`${pid}:${String(sig)}`); if (sig === 0) throw new Error("ESRCH: đã chết (bản giả)"); },
+      thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
+    }).catch((e) => { if (e !== DA_THOAT) loi = e; });
+  } finally {
+    console.log = logGoc; console.error = loiGoc;
+    if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+  }
+  if (process.env.S06_TEST_DEBUG) console.error(`[chayMain] màn hình:\n${dong.join("\n")}\n[chayMain] DB: ${db.lenh.join(" | ")}\n[chayMain] tiến trình: ${tp.goi.join(" | ")} · kill: ${kill.join(",")} · thoát: ${JSON.stringify(thoatMa)} · lỗi: ${loi}`);
+  return { dong, thoatMa, loi, db, cdp, goi: tp.goi, kill };
+}
+const nacCua = (dong) => JSON.parse(dong.find((d) => d.startsWith("[nấc] ")).slice("[nấc] ".length));
+
+test("0512-2 main() chạy tới hết · lượt lành: hai tin có số → ghi snapshot, nạp, dòng [nấc] với chan_lien_tiep 0, đối chiếu state↔stg lệch 0, thoát 0", { timeout: 20_000 }, async () => {
+  const r = await chayMain([
+    { list_id: 9000000001, dienThoai: sdt(1), tuDong: true },
+    { list_id: 9000000002, dienThoai: sdt(2), tuDong: true },
+  ]);
+  assert.equal(r.loi, null, `main() không được ném lỗi: ${r.loi?.stack ?? ""}`);
+  assert.deepEqual(r.thoatMa, [0], "lượt lành gọi lệnh thoát ĐÚNG MỘT lần với mã 0, ở cuối main");
+  const nac = nacCua(r.dong); // ← #667 sập ReferenceError ngay trước dòng này
+  assert.equal(nac.tin_thu, 2);
+  assert.equal(nac.co_so_luot, 2);
+  assert.deepEqual(nac.errors, {});
+  assert.equal(nac.chan_lien_tiep, 0, "kết quả của lượt (ngoài khối try) đọc được ở dòng [nấc]");
+  assert.ok(r.dong.some((d) => /^trình duyệt: chrome · Google Chrome giả/.test(d)), "qua bước so trình đang nghe cổng CDP");
+  assert.ok(r.dong.includes("nối theo PID cổng CDP 4242 (đã xác minh profileDir)"), "nối instance sống, xác minh PID rồi mới dùng");
+  assert.equal(r.db.soDaNap.size, 2, "importDir (bản thật) nạp đủ hai số vào DB giả");
+  assert.ok(r.db.lenh.some((l) => l.startsWith("INSERT INTO airbnb_snapshots")), "ghi dòng snapshot");
+  const st = JSON.parse(readFileSync(join(STATE_TEST, "state.json"), "utf8"));
+  assert.equal(Object.values(st.da_thu).filter((x) => x.phone).length, 2, "tệp state có hai số");
+  const snap = readdirSync(join(SNAP_TEST, "vn"));
+  assert.ok(snap.length >= 1 && existsSync(join(SNAP_TEST, "vn", snap[0], "manifest.json")), "snapshot v5 có manifest");
+  assert.equal(r.dong.find((d) => d.startsWith("[đối chiếu]")), "[đối chiếu] state 2 số · stg 2 số · lệch 0", "khối đối chiếu state↔stg chạy được và khớp");
+  assert.ok(r.dong.indexOf(r.dong.find((d) => d.startsWith("[nấc]"))) > r.dong.findIndex((d) => d.startsWith("✅")), "[nấc] in SAU khi nạp xong");
+  assert.equal(r.cdp.browser.daDong, true, "ngắt nối trình duyệt");
+  assert.ok(r.cdp.tabs.length === 1 && r.cdp.tabs[0].daDong && r.cdp.tabs[0].gotoDaGoi === 2, "một tab, dùng cho hai tin rồi đóng");
+  assert.deepEqual(r.kill, ["4242:SIGTERM", "4242:0", "4242:SIGKILL", "4242:0"], "tắt Chrome của bộ thu: TERM, dò, KILL, dò");
+  assert.equal(readFileSync(join(STATE_TEST, "chrome-pid"), "utf8"), "", "tệp PID được xoá sau khi tắt Chrome");
+});
+
+// ─── 0512-4: mỗi batch ghi raw ĐÚNG MỘT lần, nạp ĐÚNG MỘT lần ───
+// Lỗi có từ 02/11 (báo zt-0512-1): «flush cuối» ghi snapshot mà không rút batch, rồi lệnh nạp cuối lượt thấy batch
+// còn đầy → ghi thêm một bản nữa rồi mới nạp. Lượt thật 05/12 08:00: «flush cuối 25», «flush», hai dòng manifest ok,
+// hai lần nạp 25 ads. Ca này viết TRƯỚC khi sửa (đỏ trên mã cũ), rồi sửa mới xanh. Trình duyệt giả chờ qua ranh giới
+// giây trước lệnh nạp cuối lượt để hai lần ghi (nếu có) lộ thành hai thư mục, không che nhau.
+test("0512-4 main() chạy tới hết · lượt lành: batch cuối lượt ghi raw đúng MỘT lần, MỘT manifest, nạp đúng MỘT lần (mỗi tin một UPDATE)", { timeout: 20_000 }, async () => {
+  const r = await chayMain([
+    { list_id: 9000000001, dienThoai: sdt(1), tuDong: true },
+    { list_id: 9000000002, dienThoai: sdt(2), tuDong: true },
+  ], { doiGiayKe: true });
+  assert.equal(r.loi, null, `main() không được ném lỗi: ${r.loi?.stack ?? ""}`);
+  assert.deepEqual(r.thoatMa, [0]);
+  const goc = join(SNAP_TEST, "vn");
+  const snap = readdirSync(goc);
+  assert.equal(snap.length, 1, `hai tin còn sót = MỘT batch → đúng MỘT bản ghi raw trên đĩa (được ${snap.length} thư mục)`);
+  const tep = readdirSync(join(goc, snap[0])).filter((f) => !f.startsWith("."));
+  assert.equal(tep.filter((f) => f.startsWith("manifest")).length, 1, "đúng MỘT manifest");
+  const items = tep.filter((f) => f.startsWith("items-"));
+  assert.equal(items.length, 1, "đúng MỘT tệp items");
+  assert.equal(JSON.parse(gunzipSync(readFileSync(join(goc, snap[0], items[0])))).length, 2, "batch hai tin nằm trọn trong một tệp");
+  assert.equal(r.dong.filter((d) => d.startsWith("flush cuối")).length, 1, "một lần «flush cuối»");
+  assert.equal(r.dong.filter((d) => d.startsWith("flush ") && !d.startsWith("flush cuối")).length, 0, "lệnh nạp cuối lượt KHÔNG ghi lại lần hai");
+  assert.equal(r.dong.filter((d) => d.startsWith("manifest ok")).length, 1, "importDir (bản thật) đọc manifest đúng MỘT lần");
+  assert.equal(r.db.lenh.filter((l) => l.startsWith("INSERT INTO airbnb_snapshots")).length, 1, "ghi dòng snapshot đúng MỘT lần");
+  assert.equal(r.db.lenh.filter((l) => l.startsWith("UPDATE stg_")).length, 2, "hai tin, mỗi tin được nạp đúng MỘT lần");
+  assert.equal(r.db.soDaNap.size, 2);
+  assert.equal(r.dong.find((d) => d.startsWith("[đối chiếu]")), "[đối chiếu] state 2 số · stg 2 số · lệch 0");
+});
+
+test("0512-2 main() chạy tới hết · cổng CDP chết lần đầu, rồi hai captcha liền → spawn Chrome, dừng ở đúng ngưỡng, [nấc] với chan_lien_tiep 2, thoát 2", { timeout: 20_000 }, async () => {
+  const r = await chayMain([
+    { list_id: 9000000011, captcha: true, tuDong: true },
+    { list_id: 9000000012, captcha: true, tuDong: true },
+    { list_id: 9000000013, dienThoai: sdt(13), tuDong: true },
+  ], { lanChet: 1 });
+  assert.equal(r.loi, null, `main() không được ném lỗi: ${r.loi?.stack ?? ""}`);
+  assert.deepEqual(r.thoatMa, [2], "bị chặn → thoát 2, vẫn gọi ở cuối main");
+  assert.ok(r.goi.some((g) => g.startsWith("spawn ")), "cổng chết → main spawn binary rồi mới nối được");
+  const nac = nacCua(r.dong);
+  assert.equal(nac.tin_thu, 2, "dừng ở đúng tin thứ hai — tin thứ ba không mở");
+  assert.deepEqual(nac.errors, { "chan-captcha": 2 });
+  assert.equal(nac.chan_lien_tiep, 2);
+  assert.ok(r.dong.some((d) => d.includes("S06_DUNG_CAPTCHA=2")), "in dấu máy đọc được cho wrapper");
+  assert.equal(r.cdp.tabs[0].gotoDaGoi, 2, "không mở tin sau khi đạt ngưỡng");
+  assert.equal(r.db.soDaNap.size, 0);
+  assert.equal(r.dong.find((d) => d.startsWith("[đối chiếu]")), "[đối chiếu] state 0 số · stg 0 số · lệch 0");
+});
+
+test("0512-2 main() các lối ra sớm: thiếu dấu wrapper → thoát 1, chưa nối DB; Chrome lạ trên cổng CDP → thoát 1; trình đang nghe lệch binary → đóng DB, thoát 6", { timeout: 20_000 }, async () => {
+  const a = await chayMain([], { coDauWrapper: false });
+  assert.equal(a.loi, null); assert.deepEqual(a.thoatMa, [1]);
+  assert.equal(a.db.clientMo, 0, "dừng ở rào: chưa tạo client DB nào");
+  assert.ok(a.dong.some((d) => d.includes("chỉ chạy qua wrapper")));
+  const b = await chayMain([], { laCuaBoThu: false });
+  assert.equal(b.loi, null); assert.deepEqual(b.thoatMa, [1]);
+  assert.ok(b.dong.some((d) => d.includes("KHÔNG phải của bộ thu")), "không chạy trên Chrome lạ");
+  assert.equal(b.cdp.tabs.length, 0, "chưa tạo tab nào");
+  const c = await chayMain([], { duongNghe: "/gia/TrinhKhac.app/Contents/MacOS/TrinhKhac" });
+  assert.equal(c.loi, null); assert.deepEqual(c.thoatMa, [6]);
+  assert.ok(c.dong.some((d) => d.includes("trình duyệt lệch")));
+  assert.equal(c.db.clientDong, 1, "lệch trình → đóng DB rồi mới thoát 6");
+  assert.equal(c.kill.length, 0, "trình không phải của mình: không kill");
+});
+
+test("0512-2 tiến trình thật: `--minutes 0` với DB giả chạy qua main() tới lệnh thoát 0 THẬT (cổng mặc định, không có bản giả nào của test)", { timeout: 20_000 }, () => {
+  // nạp bản giả vào đúng module pg của script (cùng một đối tượng trong tiến trình con) — qua --import dạng data:, không thêm tệp
+  const boNap = `import { createRequire } from "node:module"; const pg = createRequire(${JSON.stringify(fileURLToPath(MA_NGUON))})("pg"); pg.Client = class { async connect() {} async query() { return { rows: [] }; } async end() {} };`;
+  const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(boNap)}`, fileURLToPath(MA_NGUON), "--minutes", "0"], { env: { ...process.env, S06_TU_WRAPPER: "1" }, encoding: "utf8", timeout: 20_000 });
+  assert.equal(r.status, 0, `thoát ${r.status} — chữ ra: ${(r.stdout + r.stderr).slice(-400)}`);
+  assert.match(r.stdout + r.stderr, /\[đo\] việc pha 1 còn lại: 0/);
+  assert.doesNotMatch(r.stdout + r.stderr, /trình duyệt: |connectOverCDP/, "--minutes 0 không đụng trình duyệt");
+});
+
+// 0512-2 tĩnh: kết quả của lượt khai NGOÀI try của main; [nấc] và lệnh thoát đọc nó sau khối finally
+function kiemTinh0512(ma) {
+  const iKhai = ma.indexOf("let dungLuong = null;");
+  const iTry = ma.indexOf("try { // 0311-3 vòng 3 (b) + vòng 4: try bọc tạo tab + vòng lặp, finally dùng biến ngoài");
+  const iNac = ma.indexOf("chan_lien_tiep: dungLuong.chanLienTiep");
+  const iThoat = ma.indexOf("cong.thoat(maThoatLuot(dungLuong));");
+  assert.ok(iKhai > 0, "main khai kết quả của lượt bằng let");
+  assert.ok(iKhai < iTry && iTry < iNac && iNac < iThoat, "khai TRƯỚC try; dòng [nấc] và lệnh thoát (sau finally) đọc được nó");
+  assert.doesNotMatch(ma, /const dungLuong/, "không còn khai const trong khối try — lỗi #667");
+  assert.match(ma, /export async function main\(cong = CONG_THAT\) \{/, "main nhận cổng, mặc định là bản thật");
+  assert.match(ma, /thoat: \(ma\) => process\.exit\(ma\),/, "cổng mặc định thoát thật");
+}
+test("0512-2 tĩnh: kết quả của lượt khai NGOÀI try của main; main nhận cổng với bản thật làm mặc định", () => {
+  kiemTinh0512(readFileSync(MA_NGUON, "utf8"));
+});
+
+test("0512-2 CA ĐỎ: bản để kết quả của lượt trong khối try như #667 → main() ném ReferenceError trước dòng [nấc], không gọi lệnh thoát", { timeout: 20_000 }, async () => {
+  await banChep0319([["  let dungLuong = null;", "  // bản hỏng (#667): không khai ngoài try"], ["  dungLuong = await chayNhieuLuong({", "  const dungLuong = await chayNhieuLuong({"]], async (mo) => {
+    const r = await chayMain([{ list_id: 9000000001, dienThoai: sdt(1), tuDong: true }], { mod: mo });
+    assert.equal(r.loi?.name, "ReferenceError", `phải ném ReferenceError như lượt 05/12 08:03 (được: ${r.loi})`);
+    assert.match(r.loi.message, /dungLuong/);
+    assert.deepEqual(r.thoatMa, [], "sập trước lệnh thoát — ngoài đời thật là main().catch → thoát 1");
+    assert.equal(r.dong.some((d) => d.startsWith("[nấc]")), false, "không có dòng [nấc]");
+    assert.equal(r.db.soDaNap.size, 1, "số đã thu vẫn được nạp TRƯỚC khi sập — đúng như lần thật: mất [nấc]/[đối chiếu], không mất số");
+  });
+});
+
+// ─── 0512-10: state và bản thu của bộ thu số ở MỘT gốc cố định ngoài mọi checkout ───
+// Trước đây hai đường này suy từ ROOT của checkout gọi: lượt chạy tay từ worktree khác (02/11–01/12) và lượt lịch
+// từ checkout chính (từ 03/12) dùng hai state, hai kho bản thu khác nhau — 15.194 mục cũ nằm ở worktree kia, lượt
+// lịch khởi lại với state gần trống. Nay mặc định là MỘT đường tuyệt đối cố định dưới HOME, không phụ thuộc chỗ
+// đặt script; S06_GOC đè cả gốc, S06_STATE_DIR / S06_SNAP_ROOT vẫn đè từng đường (test, itest).
+test("0512-10 gocThuSo: mặc định là một gốc tuyệt đối cố định dưới HOME; S06_GOC đè cả gốc; S06_STATE_DIR và S06_SNAP_ROOT đè từng đường; đường tương đối bị từ chối", () => {
+  const macDinh = { GOC: "/nha/thu/.oneinvest/thu-so-s06", STATE_DIR: "/nha/thu/.oneinvest/thu-so-s06", SNAP_ROOT: "/nha/thu/.oneinvest/thu-so-s06/seller-v5" };
+  assert.deepEqual(boThu.gocThuSo({}, "/nha/thu"), macDinh, "không env → gốc cố định dưới HOME, không theo checkout");
+  assert.deepEqual(boThu.gocThuSo({ S06_GOC: "/kho/rieng" }, "/nha/thu"), { GOC: "/kho/rieng", STATE_DIR: "/kho/rieng", SNAP_ROOT: "/kho/rieng/seller-v5" });
+  assert.deepEqual(boThu.gocThuSo({ S06_STATE_DIR: "/a/state", S06_SNAP_ROOT: "/a/snap" }, "/nha/thu"), { ...macDinh, STATE_DIR: "/a/state", SNAP_ROOT: "/a/snap" }, "hai biến cũ vẫn đè từng đường — itest và bộ thử giữ nguyên");
+  assert.throws(() => boThu.gocThuSo({ S06_GOC: "state/thu-so-s06" }, "/nha/thu"), /tuyệt đối/, "đường tương đối sẽ lại phụ thuộc cwd — từ chối");
+  assert.throws(() => boThu.gocThuSo({ S06_STATE_DIR: "state/x" }, "/nha/thu"), /tuyệt đối/);
+});
+
+test("0512-10 tĩnh: bộ thu không còn suy state hay bản thu từ ROOT của checkout", () => {
+  const ma = readFileSync(MA_NGUON, "utf8");
+  assert.doesNotMatch(ma, /join\(ROOT, "state"/, "state và bản thu không còn theo checkout gọi");
+  assert.match(ma, /const \{ STATE_DIR, SNAP_ROOT \} = gocThuSo\(\);/, "hai đường lấy từ hàm gốc cố định");
+});
+
+test("0512-10 tiến trình thật: hai «checkout» khác nhau gọi bộ thu → cùng đọc state ở gốc cố định dưới HOME, không phụ thuộc chỗ đặt script", { timeout: 30_000 }, () => {
+  const nha = mkdtempSync(join(tmpdir(), "s06-nha-"));
+  const wt2 = mkdtempSync(join(tmpdir(), "s06-wt2-"));
+  try {
+    const goc = join(nha, ".oneinvest", "thu-so-s06");
+    mkdirSync(goc, { recursive: true });
+    writeFileSync(join(goc, "state.json"), JSON.stringify({ da_thu: { 9000000001: { phone: null, status: "x", at: 1 }, 9000000002: { phone: null, status: "x", at: 1 } } }));
+    // «checkout thứ hai»: tệp bộ thu được CHÉP sang một thư mục khác (tệp thật — nối mềm thì khối vào chính không
+    // nhận ra module chính và main() không chạy), mọi mục còn lại của thư mục pipeline nối mềm sang
+    const thuc = dirname(fileURLToPath(MA_NGUON));
+    const tenThu = basename(fileURLToPath(MA_NGUON));
+    mkdirSync(join(wt2, "pipeline"));
+    for (const ten of readdirSync(thuc)) {
+      if (ten === tenThu) copyFileSync(join(thuc, ten), join(wt2, "pipeline", ten));
+      else symlinkSync(join(thuc, ten), join(wt2, "pipeline", ten));
+    }
+    assert.notEqual(dirname(join(wt2, "pipeline", tenThu)), thuc, "hai chỗ đặt script thật sự khác nhau");
+    const env = { ...process.env, HOME: nha, S06_TU_WRAPPER: "1", S06_WEB_BASE: "https://gia-thu-so.invalid" };
+    for (const k of ["S06_STATE_DIR", "S06_SNAP_ROOT", "S06_GOC"]) delete env[k]; // buộc đường mặc định
+    const boNap = `import { createRequire } from "node:module"; const pg = createRequire(${JSON.stringify(fileURLToPath(MA_NGUON))})("pg"); pg.Client = class { async connect() {} async query() { return { rows: [] }; } async end() {} };`;
+    const chayTu = (tep) => {
+      const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(boNap)}`, tep, "--minutes", "0"], { env, encoding: "utf8", timeout: 20_000 });
+      return { ma: r.status, ra: r.stdout + r.stderr };
+    };
+    const a = chayTu(join(thuc, tenThu));
+    const b = chayTu(join(wt2, "pipeline", tenThu));
+    for (const [ten, r] of [["thư mục thật", a], ["checkout thứ hai", b]]) {
+      assert.equal(r.ma, 0, `${ten}: thoát 0 — chữ ra: ${r.ra.slice(-300)}`);
+      assert.match(r.ra, /việc cần thu: 0 \(đã có state: 2\)/, `${ten}: đọc đúng state ở gốc cố định (2 mục)`);
+      assert.ok(r.ra.includes(`state: ${goc} · bản thu: ${join(goc, "seller-v5")}`), `${ten}: in đúng hai đường của gốc cố định — chữ ra: ${r.ra.slice(-300)}`);
+    }
+    assert.equal(existsSync(join(wt2, "state")), false, "checkout thứ hai không tự tạo state riêng");
+  } finally {
+    rmSync(nha, { recursive: true, force: true });
+    rmSync(wt2, { recursive: true, force: true });
+  }
 });

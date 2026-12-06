@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern 'VH1b-AC-2 ' scripts/canh-bao-day/cai.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:34:57Z · tải 4.95/12.29
+▶ VH1b-AC-2 cài, gỡ, từ chối
+  ✔ VH1b-AC-2 tệp token ở chỗ đã chốt: ~/.config/onehub/canh-bao-day.token (0.991083ms)
+  ✔ VH1b-AC-2 tệp trạng thái go xoá là tệp bộ đẩy VH1 ghi: <ROOT>/state/canh-bao-day.json (7.771375ms)
+  ✔ VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> (2.751458ms)
+  ✔ VH1b-AC-2 cai không tiêm uid: bootout, bootstrap ở gui/<uid của tiến trình> (1.015334ms)
+  ✔ VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi (1.438792ms)
+  ✔ VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi (1.190167ms)
+  ✔ VH1b-AC-2 go: bootout không gỡ được job (print vẫn thấy nhãn) → thoát 1, plist còn, không báo «đã gỡ» (1.128958ms)
+  ✔ VH1b-AC-2 go --xoa-token: xoá thêm tệp token (0.955625ms)
+  ✔ VH1b-AC-2 từ chối «worktree»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.823125ms)
+  ✔ VH1b-AC-2 từ chối «nhánh»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (1.117208ms)
+  ✔ VH1b-AC-2 từ chối «nhánh chứa chữ main»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.630334ms)
+  ✔ VH1b-AC-2 từ chối «nhánh tận cùng bằng main»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.619375ms)
+  ✔ VH1b-AC-2 từ chối «nhánh bắt đầu bằng main»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.692375ms)
+  ✔ VH1b-AC-2 từ chối «HEAD tách rời»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.759583ms)
+  ✔ VH1b-AC-2 từ chối «git lỗi»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.642584ms)
+  ✔ VH1b-AC-2 từ chối «token vắng»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.355042ms)
+  ✔ VH1b-AC-2 từ chối «quyền token»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.787375ms)
+  ✔ VH1b-AC-2 từ chối «quyền token 0400»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.62175ms)
+  ✔ VH1b-AC-2 từ chối «quyền token 0700»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.609917ms)
+✔ VH1b-AC-2 cài, gỡ, từ chối (25.726042ms)
+ℹ tests 19
+ℹ suites 1
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.244416
+__EXIT=0 · 1s

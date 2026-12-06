@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T18:51:56Z · tải 6.99/10.97
+suite-neu-doi: chạy agent — đổi db/migrations/141_khach_api.sql (+3 tệp trong vùng)
+
+> onehub-ai-agent@0.1.0 test
+> bash ../db/db-thu.sh oneinvest_suite_agent --chay node --import tsx --test --test-concurrency=1 "tests/*.test.ts"
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+✔ VLM-AC-6 trần: dừng trước ảnh vượt, trả lời không kèm chi phí tính theo đơn giá; ảnh chưa xử thì bài không có dòng (0.165583ms)
+✔ VLM-AC-6 lỗi 500 qua Gateway: error_kind là tên lớp, không chép thông điệp; một yêu cầu, không thử lại ngầm; ai_calls có dòng (3.206959ms)
+✔ VLM-AC-6 cờ: thiếu --model hoặc ngoài hai model thì lỗi (qwen không còn được duyệt); tên model ghi sổ phân biệt hai model; model nào cũng có cờ Gateway (0.213667ms)
+✔ VL-AC-5 route bỏ đề xuất property_type 'unknown'; nhận năm loại còn lại (0.5245ms)
+✔ VL-AC-5 prompt enrich-text giữ byte chuỗi enum property_type (0.057875ms)
+ℹ tests 432
+ℹ suites 0
+ℹ pass 431
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 277600.09625
+__EXIT=0 · 286s

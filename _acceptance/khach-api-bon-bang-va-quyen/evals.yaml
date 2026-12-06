@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: khach-api-bon-bang-va-quyen
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb13
+    paths: [db/migrations/141_khach_api.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs]
+    expected: "exit 0; ca «PB13-AC-1 bốn bảng đúng 33 cột» xanh: information_schema khớp bảng viết trước (tên, kiểu, nullable, có default) — clients 9, agreements 10, keys 9, usage 5; số ô assert = 33; thông điệp ghim khi đỏ «PB13 cột lệch: <bảng>.<cột>» / «PB13 cột ngoài bảng: <bảng>.<cột>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb13
+    paths: [db/migrations/141_khach_api.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs]
+    expected: "exit 0; ca «PB13-AC-2 ràng buộc chặn dòng hỏng» xanh: 16 dòng hỏng viết trước mỗi dòng bị từ chối với đúng tên ràng buộc / mã lỗi viết trước (ROLLBACK), đối chứng bộ dòng hợp lệ bốn bảng chèn được; thông điệp ghim khi đỏ «PB13 ràng buộc không chặn: <ô>» / «PB13 dòng hợp lệ bị chặn: <bảng>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb13
+    paths: [db/migrations/141_khach_api.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs]
+    expected: "exit 0; ca «PB13-AC-3 quyền role onehub_data_api» xanh: ma trận 20 ô has_table_privilege đúng bảng viết trước, không bảng khác của public có INSERT/UPDATE/DELETE/TRUNCATE, role NOLOGIN; SET ROLE gọi thật: đọc thấy dòng cấy ba bảng, upsert hai lần ra calls = 2, UPDATE api_keys và DELETE api_usage_daily bị «permission denied»; thông điệp ghim khi đỏ «PB13 quyền sai: <bảng> <quyền>» / «PB13 role đọc 0 dòng: <bảng>» / «PB13 role ghi được: <câu>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb13
+    paths: [db/migrations/141_khach_api.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs]
+    expected: "exit 0; ca «PB13-AC-4 RLS và khoá Supabase» xanh: bốn bảng relrowsecurity = true, pg_policies chỉ trao onehub_data_api; trong một giao dịch ROLLBACK tạo anon/authenticated và default privileges kiểu Supabase, đối chứng dương: bảng thử tạo sau đó cho anon SELECT; sau khi áp 141 hai role không có quyền nào trên bốn bảng; ngoài giao dịch (không anon) migration không lỗi; không role nào còn lại trên cụm sau test; thông điệp ghim khi đỏ «PB13 thiếu RLS: <bảng>» / «PB13 thiếu policy: <bảng>» / «PB13 anon có quyền: <bảng>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.pb13_mau
+    paths: [db/migrations/141_khach_api.sql, data-api/db/**, data-api/seed.sql, _acceptance/khach-api-bon-bang-va-quyen/probes/mau.mjs]
+    expected: "exit 0; «mau: áp hai lần không đổi lược đồ; lược đồ mẫu đủ 4 bảng khớp migration (33 cột, cùng tập ràng buộc và chỉ mục theo danh sách viết trước), 4 bảng rỗng»; probe PB8 moi-route trên DB mẫu 0 đường 500; mọi test data-api xanh; thông điệp ghim khi đỏ «PB13 lược đồ mẫu thiếu bảng: <bảng>» / «PB13 lược đồ mẫu lệch cột: <bảng>.<cột>» / «PB13 lược đồ mẫu lệch ràng buộc: <bảng>.<tên>» / «PB13 áp lần hai đổi lược đồ» / «PB13 lược đồ mẫu dựng lỗi: <tệp>»; đối chứng cùng lượt: seed.sql cấy câu hỏng phải ra «PB13 lược đồ mẫu dựng lỗi: seed.sql» (không thì «PB13 thước seed không đỏ»)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5b
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.dapi_smp_route
+    paths: [data-api/db/**, data-api/src/**]
+    expected: "exit 0; probe PB8: mọi đường khai trong /openapi.json trên DB dựng từ lược đồ mẫu — 0 đường trả 500"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pb13_pha
+    paths: [db/migrations/141_khach_api.sql, data-api/db/**, _acceptance/khach-api-bon-bang-va-quyen/probes/**]
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi»; goc xanh; bo-check: AC-2 đỏ «PB13 ràng buộc không chặn: key_hash-khong-hex»; cap-delete: AC-3 đỏ «PB13 quyền sai: api_usage_daily DELETE»; thieu-mau: AC-5 đỏ «PB13 lược đồ mẫu thiếu bảng: api_keys»; mau-bo-pk: AC-5 đỏ «PB13 lược đồ mẫu lệch ràng buộc: api_usage_daily.api_usage_daily_pkey»; bo-policy: AC-3 đỏ «PB13 role đọc 0 dòng: api_keys» và AC-4 đỏ «PB13 thiếu policy: api_keys»; bo-revoke: AC-4 đỏ «PB13 anon có quyền: api_keys»; khoa-tho: AC-1 đỏ «PB13 cột ngoài bảng: api_keys.key_raw»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.pb13_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi, đều trong ranh giới; không chạm sync-cloud/supabase, không gọi Supabase; đầu 141 đủ số, mục đích, lời áp cloud, cách lùi; lùi sạch trên DB thử (bảng, policy, quyền; DROP ROLE chỉ khi không còn dùng ở DB khác)»; chiều đỏ cùng lượt: cấy pipeline/sync-cloud.mjs vào danh sách tệp → «PB13 NGOÀI PHẠM VI: pipeline/sync-cloud.mjs»; cấy «api.supabase.com» vào bản chép một probe → «PB13 gọi Supabase: <tệp>»; bỏ dòng lời áp cloud khỏi bản chép đầu 141 → «PB13 đầu migration thiếu: lời áp cloud»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [db/migrations/**]
+    expected: "exit 0; suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh trên cây sau hàng — migration 141 không làm hồi quy pipeline; lệnh trùng chuỗi với lệnh suite nên kit chạy một lần, chạy nền và chờ tới 90 phút (GS phán 30/11; 55 phút thiếu khi M5 tải 12–14)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.pb13_dong_thoi
+    paths: [db/migrations/141_khach_api.sql, db/migrations/lui/**, data-api/db/**, _acceptance/khach-api-bon-bang-va-quyen/probes/**]
+    expected: "exit 0; «dong-thoi: 3 lệnh đồng thời đều thoát 0; cụm dùng chung không thêm role hay grant onehub_data_api»; ba khoá pb13, pb13_mau, pb13_pha (rút từ config.yaml) chạy cùng lúc, mỗi lệnh trên cụm PostGIS dùng một lần; thông điệp ghim khi đỏ «PB13 lệnh đồng thời đỏ: <khoá>» / «PB13 role sót trên cụm dùng chung: onehub_data_api (lượt này tạo)» / «PB13 grant sót trên cụm dùng chung: …»; role có sẵn thì dùng lại, so trước/sau (GS phán 02/12) (GS phán 30/11, chấm-1 vòng 1 đỏ «tuple concurrently updated»)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
