@@ -136,20 +136,3 @@ Báo số thật cạnh số chạy thử ở trên; lệch thì dừng và báo
 3. **Giao khoá** cho khách qua kênh riêng của Mạnh với khách — không qua chat, GitHub hay kênh tin.
    - Khách gọi thử một đường L0; `api_usage_daily` có một dòng cho khoá đó.
 4. **AH2** (role LOGIN thành viên `onehub_data_api`, user pooler, đổi `DATABASE_URL` của data-api) là việc riêng. Sau AH2 thì đo lại 3a và đường data-api bằng chính user đó.
-
-## Kết quả áp thật — 06/12 (GS áp, MSA ghi theo báo của GS)
-
-Lời của Mạnh gõ ở phiên MSA lúc 2026-12-06T09:17Z, nguyên văn dòng ở mục «Lời của Mạnh», GS nhận và áp. Áp từ main 7180644e2,
-băm `141_khach_api.sql` và `lui-141.sql` khớp tờ. Số thật cạnh số chạy thử: **khớp hết**.
-
-| Bước | Số thật | Chạy thử / kỳ vọng |
-|---|---|---|
-| Điều kiện sync | `sync xong` 09:28:02Z, áp ngay sau | ba dòng `sync xong` liên tiếp |
-| 1 chụp catalog trước | `bang_public` 45 · `bon_bang` 0 · `role` 0 · `quyen_khac_md5` 4aede3e29f39a684f35d9b1bcef880df · `chay_bang` postgres | `bon_bang` 0, `role` 0, `chay_bang` postgres |
-| 1 chụp lược đồ | 44 bảng, dump 12 s | khoảng 20 s, 44 bảng |
-| 2 áp 141 | 09:28:23Z, in `[]`, khoảng 1 s | `[]` |
-| 3a kiểm sau | chủ `postgres`, RLS true ×4 · policy 6 · login/bypass false/false · `anon`, `authenticated` `----` ×4 · `onehub_data_api` `S---` ×3 + `api_usage_daily` `SIU-` · `quyen_khac_md5` = trước · `so_dong` 0 | như mục «Lệnh kiểm sau» 3a |
-| 3b `--kiem-anon` | sạch | sạch |
-| 3c đường app | thoát 1 «duong-app-ok role=postgres dem=1/2/1/1», chạy lại 3a `so_dong` vẫn 0 | thoát 1, cùng chữ, 0 dòng ở lại |
-| 3d sync kế | `sync xong` 09:57:27Z, leak gate PASS, 0 dòng lệch schema nhắc `api_*` | `sync xong`, không lệch schema về bốn bảng |
-| 3e `/ops/api-clients` cloud | chưa làm — chờ production Vercel triển khai bản sau #719 (build đỏ từ #709) | trạng thái trống «chưa có khách», không 500 |
