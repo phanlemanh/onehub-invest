@@ -7,7 +7,7 @@ verified_by: M5.chấm-2 (phiên chấm trên M5, làn tay theo phán của GS; 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2d15236f53f391d4ea2ce17fc83523b0ed888042
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence — ma-album-s03, vòng 3 (S4-r3, vòng cuối trong trần)
@@ -199,6 +199,7 @@ E1b khai `status: not-run` (không chạy theo hồ sơ, ngoài bảng). Nguồn
     Build, thứ tự cài, tiền kiểm (kể cả MAS3_TR_MOC_LUC, hai lượt cách ≥60′), mốc phán lùi, kiểm hai phía sau khởi động, điều kiện
     lùi, phạm vi lùi, ai canh và các vế AC-10 đều có trong hai tài liệu, khớp contract (runtime-map.md:74-152, runbook:52-114).
     Không chỗ phải đoán nào làm người làm lệch hợp đồng. Bốn chỗ còn phải đoán ghi ở Ngoài hợp đồng.
+  human_override: Mạnh 2026-12-06 — Đạt
 
 ### Lệnh suite (hồi quy)
 

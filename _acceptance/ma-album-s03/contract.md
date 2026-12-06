@@ -5,7 +5,7 @@ slug: ma-album-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli, config]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-06
 ---
@@ -63,6 +63,11 @@ Source input: `zcode-0511-22`, `zcode-0511-24`, `claudedp-0511-12`, `claudedp-05
 - Sau khởi động lại, ghi vào tin XONG của lời giao triển khai, kiểm cả hai phía: `transcript_events` không tăng so với mốc tiền kiểm (dòng timing chỉ in với lượt chậm nên không đủ); `starting ... provider` rồi tin chảy tới hook (`post 202`) sau mốc khởi động; trong 1 giờ có ít nhất 1 item snapshot mang `meta.albumMeta`; bộ canh ok. Bộ nạp chạy lúc 00:00 nên chưa kiểm được ở stg trong khung đó. Phiên ZCode nhận lời giao canh lệnh phán lùi tới hết 30 phút đầu.
 - Phạm vi lùi: chỉ extension và handler. 077, snapshot, `album_meta` đã ghi, bộ nạp, API collector không lùi. Hai bộ nạp trên `main` trước PR này đã nhận `schemaVersion` 6, nên revert PR thì snapshot đã ghi vẫn nạp, chỉ bỏ `albumMeta`; không sửa hay xoá snapshot nào. Agent có lượt mới hoặc bộ canh báo cấu hình nguy hiểm: dừng, không bật lại, gọi Mạnh, theo runbook. Chỉ cảnh báo mất marker mới được lùi rồi bật lại.
 - Known limits (Mạnh «GT0 theo khuyên» 03/12): chưa chứng gateway thử qua hết startup phases. AC-9 không bật gateway nào; các lượt E9 xanh trước 03/12 cũng không chứng được vế này vì phép đo cũ chỉ tìm chữ «startup phase» trong khi gateway thử có thể đã bị chặn lúc mở. Gateway chạy với bản mới chỉ được kiểm ở bước khởi động lại thật, theo lời giao triển khai riêng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: runbook bước 5 chưa nói còn phải sửa tay openclaw.plugin.json và chạy registry --refresh không; sửa một dòng runbook trước lời giao triển khai.
+  - Ngoài-2: tài liệu chưa nói lệnh phán lùi cũng đòi log bộ canh không cũ hơn 10 phút.
+  - Ngoài-3: runbook lấy MAS3_TR_MOC của lượt một ở bước này, lượt hai ở bước sau; người làm phải tự hiểu lượt hai in mốc mới.
+  - Ngoài-4: lùi rồi bật lại mà phán lùi vẫn ra lui-bat-lai thì tài liệu chưa ghi bước kế.
 - Giới hạn đã biết: không có nguồn đối chứng để đo số tin mất trong lúc đứt; chỉ có cận từ số đo Context, tối đa 13 bài trong 90 giây. Phiên thật của tài khoản thu không diễn tập được vì hai kết nối có thể đá nhau (mã 3003, chưa kiểm nguyên nhân). Mục `media` là mượn trường có nghĩa khác, nên mỗi lần nâng runtime phải chạy lại AC-2.
 - `group_layout_id` đã có quan sát ủng hộ là khoá gom, chưa đủ để đo ảnh rơi: phản biện 05/11 quét dữ liệu còn sót của hàng đợi trong state gateway, chỉ đếm, 61 nhóm trong khoảng 2 giờ 10 phút có 4 nhóm từ 2 tin, cả 4 cùng người gửi, cùng hội thoại, `id_in_group` khác nhau; 0 trùng `id_in_group`, 0 vượt tổng. Chưa thấy album từ 2 ảnh nào đủ tin; 27/73 nhóm tổng bằng 1; 11/70 lần gặp không có tổng. Thư viện sinh khoá bằng `Date.now()` nên khoá trần có thể đụng giữa các nhóm. Liên làn chưa chạy lại phép quét này. AC-6 đo trong 24 giờ đầu; hai ngưỡng 2%, 5% là tạm, chốt lại sau đó. Phép đo chỉ báo, không chặn ghi.
 - Chưa kiểm: plugin `typesafe` đang nạp có đọc `media` không (nguồn tham chiếu không đăng ký hook, bản chạy chưa đọc); các phép chạy bộ chiếu và handler dùng node, gateway chạy bằng bun; chặng monitor → hook với bản build mới. Phiên chạy E2, E3 phải dùng bun nếu được; tiền kiểm AC-7 đọc bản chạy của `typesafe`.
