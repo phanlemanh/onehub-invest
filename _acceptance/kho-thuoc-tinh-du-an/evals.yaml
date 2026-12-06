@@ -89,7 +89,7 @@ evals:
     long_running: 90
     layer: backend-effect
     paths: ["pipeline/**", "db/migrations/**"]
-    expected: "exit 0 ở nửa A (nửa B ở E10b); không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json (thêm tệp mới) và danh sách từ vựng chép cứng AXES, NHAN, số đếm trong pipeline/scripts/vocab.test.mjs."
+    expected: "exit 0 ở nửa A (nửa B ở E10b); không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json (thêm tệp mới) và danh sách từ vựng chép cứng AXES, NHAN, số đếm trong pipeline/scripts/vocab.test.mjs, và ca TV39-AC-6 trong pipeline/scripts/tu-vung-du-an.test.mjs đổi so «quy mô» sang không phân biệt hoa thường (Mạnh 06/12 «DA15: sửa ca TV39-AC-6 không phân biệt hoa thường, ngoại lệ có tên ở E10»)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10b
     criterion: AC-3
@@ -98,7 +98,7 @@ evals:
     long_running: 90
     layer: backend-effect
     paths: ["pipeline/**", "db/migrations/**"]
-    expected: "exit 0; nửa B bộ test pipeline (pipeline_b), 0 fail; cùng luật với E10: không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json và danh sách từ vựng chép cứng trong pipeline/scripts/vocab.test.mjs. Tách khỏi E10 để lệnh trùng chuỗi suite nhận long_running (lệ PL36 E11, E12)."
+    expected: "exit 0; nửa B bộ test pipeline (pipeline_b), 0 fail; cùng luật với E10: không tệp test cũ nào bị sửa assert trong diff của nhánh, trừ test-nua.json và danh sách từ vựng chép cứng trong pipeline/scripts/vocab.test.mjs, và ca TV39-AC-6 trong pipeline/scripts/tu-vung-du-an.test.mjs đổi so «quy mô» sang không phân biệt hoa thường (Mạnh 06/12 «DA15: sửa ca TV39-AC-6 không phân biệt hoa thường, ngoại lệ có tên ở E10»). Tách khỏi E10 để lệnh trùng chuỗi suite nhận long_running (lệ PL36 E11, E12)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-3
