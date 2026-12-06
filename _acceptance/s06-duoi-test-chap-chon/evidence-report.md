@@ -7,7 +7,7 @@ verified_by: M5.CG7 (phiên chấm trên máy M5, làn tay theo phán của GS)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 9a97ec14a855c06f6d71b7bb03d893c5efb13500
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence — s06-duoi-test-chap-chon, vòng 1 (S4-r1)

@@ -5,7 +5,7 @@ slug: s06-duoi-test-chap-chon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-04-s06-duoi-test-chap-chon-design.md
 approved_by: Mạnh
 approved_at: 2026-12-05
@@ -56,3 +56,5 @@ sơ; GS phán 04/12 dựng hồ sơ T2 riêng thay vì ghim lại hồ sơ đã 
 - Các phép đo chạy trên bản chép `git archive HEAD pipeline` dưới thư mục tạm, không DB, không mạng, không ghi vào cây kho.
 - Hồ sơ `s06-thu-duoi-do` có `paths` chứa tệp test này; lưới trước gộp chỉ soát hồ sơ trong diff PR nên PR không bị chặn vì nó.
   Lượt ghim lại sau này của hồ sơ đó sẽ thấy tệp test đổi — đó là việc của lượt ghim ấy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Nguồn giả của tệp test chỉ xoá cờ «vừa gọi» khi ngủ, nên một ca mới lấy hai trang trên cùng nguồn giả có thể đếm nhầm lần nghỉ trước lời đầu của trang 2 thành lần lùi.
