@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc diff, hợp đồng, evals)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9c69dcde24a69db11910de46c43891f8f2c35338
+verified_commit: 4306406c82406fd42f9c58f1c2fd7a915282efef
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -205,3 +205,7 @@ none — mỗi eval một lượt tính ở vòng 1.
 Round 1: PASS ở 9c69dcde2. Lượt đầu (trước 15:14Z) chờ tải < 6 mà không chạy lệnh nào (tải M5 khoảng 14), dừng tay theo ngưỡng mới của GS —
 không tính. Lượt tính 15:14:51Z → 16:14:49Z + pipeline_that tới 17:32Z; ui_lint_rules, portal_static dời sau VH1b theo ngưỡng hạng 2
 của GS, chạy 18:30Z.
+
+### Re-pin lần 1 — 2026-12-06, do hoá cũ do lấy main vào nhánh (GS 06/12, main 5aab68f4 có PB13, #707)
+run_id: repin-20261206T041351Z-17021
+sha: 4306406c82406fd42f9c58f1c2fd7a915282efef · suites: 8 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
