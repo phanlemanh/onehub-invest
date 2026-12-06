@@ -5,7 +5,9 @@ slug: thu-duoi-s06-transform-khi-dung-som
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-06
 ---
 
 # Acceptance Contract: thu-duoi-s06-transform-khi-dung-som
