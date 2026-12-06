@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy và chụp E8 trên M5, đọc từng ảnh) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7a7075f63b4579f10cb724c5287021843d345a08
+verified_commit: d44c0153b2320b20529697019bc5860ae5681bcb
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -223,3 +223,7 @@ none — không eval nhiều lượt.
 
 Round 1: REJECT @d39acac0f. Suite app_ui đỏ 11 ca, pha không xong (quá trần ở ô xoay-hai-giao-dich), E8 chưa chạy.
 Round 2: PASS @7a7075f63. Mọi eval máy, tám suite và pha mười ô mã 0; E8 chụp 16 ảnh đủ trạng thái hợp đồng đòi.
+
+### Re-pin lần 1 — 2026-12-06, do hoá cũ do lấy main vào nhánh (GS 06/12, main d7bbf8ab có PB14 và VH1b, #709)
+run_id: repin-20261206T065135Z-83974
+sha: d44c0153b2320b20529697019bc5860ae5681bcb · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8
