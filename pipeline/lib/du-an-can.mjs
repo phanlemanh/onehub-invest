@@ -91,3 +91,49 @@ export function dongDuAnCan(kq) {
     ? "Stage A: dự án căn — công tắc tắt"
     : `Stage A: điền dự án ${kq.dien} căn · đổi ${kq.doi} · rút ${kq.rut} · xung đột ${kq.xungDot}`;
 }
+
+const cungGiaTri = (a, b) => (a == null ? null : Number(a)) === (b == null ? null : Number(b));
+
+/**
+ * Lùi MỌI mục project_node của bộ này, căn theo căn, theo thứ tự ngược (nhiều đêm đổi ô vẫn lùi về trước lượt đầu). Mỗi bước chỉ khi
+ * giá trị đang có bằng `value` của mục đang lùi; khác thì căn bị sửa tay sau lượt điền — dừng ở căn ấy, giữ nguyên. Mỗi bước thêm
+ * một mục `hoan_tac`, log không bị xoá; mục `hoan_tac` triệt mục gần nhất chưa lùi, nên lùi lần hai không lùi lại. Người gọi giữ
+ * giao dịch.
+ * @returns {Promise<{buoc: number, dungTay: number}>}
+ */
+export async function hoanTacDuAn(q) {
+  const { rows } = await q.query(
+    `SELECT id, project_node, enrichment_log FROM properties
+      WHERE enrichment_log @> jsonb_build_array(jsonb_build_object('src', $1::text, 'field', 'project_node'))
+      ORDER BY id FOR UPDATE`,
+    [SRC],
+  );
+  let buoc = 0;
+  let dungTay = 0;
+  for (const p of rows) {
+    const ngan = [];
+    for (const e of p.enrichment_log) {
+      if (e.src !== SRC || e.field !== "project_node") continue;
+      if (e.hoan_tac) ngan.pop();
+      else ngan.push(e);
+    }
+    let cur = p.project_node == null ? null : Number(p.project_node);
+    const them = [];
+    while (ngan.length) {
+      const e = ngan.at(-1);
+      if (!cungGiaTri(cur, e.value)) {
+        dungTay++;
+        break;
+      }
+      const ve = e.prev == null ? null : Number(e.prev);
+      them.push({ src: SRC, field: "project_node", value: ve, prev: cur, hoan_tac: true, at: new Date().toISOString() });
+      cur = ve;
+      ngan.pop();
+    }
+    if (!them.length) continue;
+    buoc += them.length;
+    await q.query(`UPDATE properties SET project_node = $2, enrichment_log = enrichment_log || $3::jsonb WHERE id = $1`,
+      [p.id, cur, JSON.stringify(them)]);
+  }
+  return { buoc, dungTay };
+}

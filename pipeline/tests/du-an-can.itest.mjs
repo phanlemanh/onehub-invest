@@ -370,3 +370,52 @@ test("DS2-AC-8 chiều đỏ: bản sao bỏ kiểm công tắc thì lượt đ�
   await voiBanSao({ lib: [["if (!(await docCongTacDuAn(q))) return { tat: true };", ""]] },
     (tep) => assert.rejects(kiemCongTac(tep), /công tắc tắt|DS2-AC-8 công tắc tắt mà đổi ô/));
 });
+
+// ── AC-2: hoàn tác lùi mọi mục của bộ này theo thứ tự ngược, dừng ở căn sửa tay ──
+// Mục mồi «bo» (2026-12-01) đứng cho một lượt điền trước lượt đầu của ca, nên lùi trọn thì mọi ô bộ này từng ghi về trống.
+const docLui = (out) => {
+  const m = out.match(/^resolve-properties: lùi (\d+) bước dự án căn · dừng ở (\d+) căn sửa tay$/m);
+  assert.ok(m, `DS2-AC-2 thiếu dòng lùi:\n${out}`);
+  return { buoc: +m[1], dungTay: +m[2] };
+};
+async function kiemAc2(tep = RESOLVE) {
+  const m = await dung();
+  assert.equal(chay().ma, 0);
+  // Lượt hai đổi ô (g) lần nữa: tin của (g) sang P1.
+  await c.query(`UPDATE stg_chotot_ads SET payload = jsonb_build_object('projectid', $2::text)
+                  WHERE list_id::text IN (SELECT r.originating_system_key FROM property_offers po
+                                            JOIN sale_offer_records r ON r.offer_id = po.offer_id WHERE po.property_id = $1)`,
+  [m.can.g, `ds2${m.T}p1`]);
+  assert.equal(chay().ma, 0);
+  const giua = await anh(m.can);
+  assert.equal(giua.g.gt, m.N.P1, "mồi AC-2: lượt hai phải đổi (g) về P1");
+  assert.equal(giua.g.log.length, 3, "mồi AC-2: (g) phải có ba mục (mồi, lượt một, lượt hai)");
+  // Sửa tay ô (a) sau lượt điền: không mục log.
+  await c.query(`UPDATE properties SET project_node = $2 WHERE id = $1`, [m.can.a, m.N.P2]);
+  const hopLe = Object.entries(giua).filter(([o]) => o !== "a")
+    .reduce((n, [, x]) => n + x.log.filter((e) => e.src === "resolve-properties").length, 0);
+  const r = chay(["--hoan-tac-du-an"], tep);
+  assert.equal(r.ma, 0, r.err);
+  const sau = await anh(m.can);
+  const ten = (id) => Object.keys(m.N).find((k) => m.N[k] === id) ?? String(id);
+  if (sau.a.gt !== m.N.P2) throw new Error(`DS2-AC-2 ô sửa tay (a) bị đụng: còn ${sau.a.gt == null ? "trống" : ten(sau.a.gt)}`);
+  assert.equal(sau.h.gt, m.N.P1, "DS2-AC-2 ô nguồn khác (h) bị đụng");
+  assert.deepEqual(sau.h.log, giua.h.log, "DS2-AC-2 ô (h) thêm mục log");
+  for (const o of Object.keys(MA_TRAN).filter((x) => x !== "a" && x !== "h")) {
+    if (sau[o].gt != null) throw new Error(`DS2-AC-2/${o} chưa về trước lượt đầu (còn ${ten(sau[o].gt)})`);
+  }
+  assert.deepEqual(docLui(r.out), { buoc: hopLe, dungTay: 1 }, "DS2-AC-2 số bước in khác số mục log hợp lệ");
+  // Lùi lần nữa: không còn gì để lùi.
+  const r2 = chay(["--hoan-tac-du-an"], tep);
+  assert.deepEqual(docLui(r2.out), { buoc: 0, dungTay: 1 });
+  assert.deepEqual(await anh(m.can), sau, "DS2-AC-2 lùi lần hai đổi ô");
+}
+
+test("DS2-AC-2 hoàn tác lùi mọi mục theo thứ tự ngược, (h) và ô sửa tay giữ, số bước = số mục hợp lệ", { timeout: 300_000 }, () => kiemAc2());
+
+test("DS2-AC-2 chiều đỏ: bản sao chỉ lùi mục cuối mỗi căn", { timeout: 300_000 }, () =>
+  voiBanSao({ lib: [["cur = ve;\n      ngan.pop();", "cur = ve;\n      ngan.length = 0;"]] }, (tep) => assert.rejects(kiemAc2(tep), /DS2-AC-2\/g chưa về trước lượt đầu \(còn P2\)/)));
+
+test("DS2-AC-2 chiều đỏ: bản sao bỏ kiểm giá trị hiện tại", { timeout: 300_000 }, () =>
+  voiBanSao({ lib: [["if (!cungGiaTri(cur, e.value)) {\n        dungTay++;\n        break;\n      }", ""]] },
+    (tep) => assert.rejects(kiemAc2(tep), /DS2-AC-2 ô sửa tay \(a\) bị đụng/)));

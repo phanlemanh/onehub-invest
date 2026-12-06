@@ -7,7 +7,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { dienDuAnCan, dongDuAnCan, ghiCongTacDuAn } from "./lib/du-an-can.mjs";
+import { dienDuAnCan, dongDuAnCan, ghiCongTacDuAn, hoanTacDuAn } from "./lib/du-an-can.mjs";
 import { dienDuongCan, goSdtKhoiCan, hoanTacDuong } from "./lib/duong-can.mjs";
 import { boc } from "./lib/thu-lai-deadlock.mjs";
 
@@ -142,6 +142,12 @@ async function main() {
     if (congTac) {
       await ghiCongTacDuAn(boc(c), congTac === "bat", sauCo(argv, "--ly-do"));
       console.log(`resolve-properties: công tắc dự án căn ${congTac}`);
+    } else if (argv.includes("--hoan-tac-du-an")) {
+      // Một giao dịch: lùi trọn hay không gì.
+      await c.query("BEGIN");
+      const { buoc, dungTay } = await hoanTacDuAn(c);
+      await c.query("COMMIT");
+      console.log(`resolve-properties: lùi ${buoc} bước dự án căn · dừng ở ${dungTay} căn sửa tay`);
     } else if (process.argv.includes("--hoan-tac-duong")) {
       console.log(`resolve-properties: trả về trống ${await hoanTacDuong(boc(c))} ô đường`);
     } else {
