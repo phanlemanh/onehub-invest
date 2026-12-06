@@ -1,5 +1,7 @@
 # Kế hoạch thi công — canh-bao-day-kho-rieng-nhan (VH17)
 
+Duyệt kế hoạch (Cổng 1.5): Mạnh, 2026-12-06T09:17Z, «Duyệt kế hoạch».
+
 Hợp đồng: `_acceptance/canh-bao-day-kho-rieng-nhan/contract.md` (duyệt 06/12). Thiết kế:
 `docs/superpowers/specs/2026-12-06-canh-bao-day-kho-rieng-nhan-design.md`. Mọi task tuần tự trong vòng chính (`independent: false`
 cả sáu: T2 dùng hàm của T1, T3 thử cả hai, T4–T5 theo hằng mới). Kiểm từng task bằng `node --test` đúng tệp — không test nào chạm

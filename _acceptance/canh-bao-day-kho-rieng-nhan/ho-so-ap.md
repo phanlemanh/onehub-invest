@@ -38,7 +38,7 @@ Ghi `ls -l ~/.config/onehub/canh-bao-day.token` (chỉ quyền và giờ sửa, 
 
 - Giả lập, đo trong lượt chấm bằng ca `VH17-AC-1` (`scripts/canh-bao-day/kho-nhan.test.mjs`): số lời gọi `gh` đã soát, 0 lời gọi
   mang `onehub-coord`, số phút từ cấy tới issue mở ở kho nhận — _điền ở S4_ (VH1b đo 34′ cùng khuôn).
-- Ma trận phép thử quyền `VH17-AC-3`: ô ĐẠT (404, 404, 204) thoát 0; ba ô lệch và ô lỗi mạng thoát 6 — _điền ở S4_.
+- Ma trận phép thử quyền `VH17-AC-3`: hai ô ĐẠT (404, 404, 404, 204) và (404, 403, 403, 204) thoát 0; bốn ô lệch và bốn ô lỗi mạng thoát 6 — _điền ở S4_.
 
 ## 3. Lệnh áp
 
