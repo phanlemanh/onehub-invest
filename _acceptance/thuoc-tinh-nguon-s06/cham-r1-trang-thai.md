@@ -1,0 +1,1 @@
+- 2026-12-06T03:59:30Z WIP chấm-2 vòng 1 ＠756c7526e: xanh E1–E7 (E5 ba ảnh), suite app, portal_static, ui_lint_rules, agent. Đang chạy pipeline_a; còn pipeline_b, app_ui, pipeline_that (khe một mình, tải < 6). Chưa có báo cáo.
