@@ -317,4 +317,9 @@ EOF_KQ
       || { RC=1; echo "❌ nạp $SNAP lỗi — vùng khác vẫn thử, thoát 1 cuối vòng"; }
   fi
 done
+# 0412-5 (PL38, ap.md mục 1c): tin đuôi lên canonical trong cùng nhịp — bộ transform
+# lượt nhỏ --phan-moi. Hỏng: RC 0 → 1, RC khác 0 giữ nguyên (lượt vẫn báo lỗi gốc).
+if ! node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi; then
+  [ "$RC" = "0" ] && RC=1
+fi
 exit "$RC"
