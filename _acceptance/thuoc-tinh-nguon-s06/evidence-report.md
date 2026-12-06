@@ -1,15 +1,15 @@
 ---
 schema_version: 2
 feature_slug: thuoc-tinh-nguon-s06
-verdict: FAIL
-failed_evals: ["suite:pipeline_a", "suite:pipeline_b"]
+verdict: PASS
+failed_evals: []
 verified_by: M5.chấm-2 — làn tay, run-log ghi lúc chạy (Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 756c7526e38a548cec0221ebacd000cfe6b1abbb
+verified_commit: d4437834878a5510163b087b331569c2fb3c66aa
 ---
 
-# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 1)
+# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 2)
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,19 +21,32 @@ verified_commit: 756c7526e38a548cec0221ebacd000cfe6b1abbb
 | E6 | AC-9 | test | PASS |
 | E7 | AC-10 | test | PASS |
 
-Bảy eval đạt, nhưng hai suite hồi quy đỏ do hàng này (pipeline_a, pipeline_b — mục «Lệnh suite»), nên kết luận vòng 1 là FAIL.
+## Vòng 2 (delta)
 
-Nơi chạy: M5, worktree `cham2-ts1` tách ở `756c7526e` (đỉnh `origin/feat/thuoc-tinh-nguon-s06` lúc chấm). Lệnh nguyên văn ở
-`evals.yaml`; run-log ghi từng lượt NGAY khi lệnh dừng (`cmd` rút chuỗi kết nối thành `<localhost:5433/<DB>>`). Log thô của eval ở
-`evidence/cham-r1/`.
+Mã chấm `d4437834878a5510163b087b331569c2fb3c66aa`. Vòng 1 (`756c7526e`, hồ sơ ở nhánh `cham/thuoc-tinh-nguon-s06-r1`, commit
+`ee433252b`) kết luận FAIL: bảy eval đạt, nhưng hai suite pipeline hồi quy do hàng — năm ca dựng lại view `sale_offers` báo «cannot drop
+columns from view» (KD-AC-3 ở `kiem-do-sau-070.test.mjs`, SG-AC-4/5 ở `so-ghep-s06.test.mjs`) và CN-1 đòi xếp ba tệp test mới vào
+`pipeline/test-nua.json`. Dòng run-log của hai lượt đỏ đó giữ nguyên (`…suite_pipeline_a-20261206T035739Z-r1`,
+`…suite_pipeline_b-20261206T040740Z-r1`).
 
-Hợp đồng ghi `status: approved`, chưa nâng `implemented`. Người chấm chấm theo lời giao của GS (S4 vòng 1 cho TS1 sau DA13); đỉnh nhánh
-có đủ mã và test mà bảy eval trỏ tới.
+Từ đó nhánh thêm hai commit chỉ sửa tệp test: `19fd8a728` (`pipeline/tests/truoc-070.mjs` bỏ ba cột 169 khi dựng lược đồ trước 070; xếp
+ba tệp test TS1 vào nửa a của `pipeline/test-nua.json`) và `d44378348` (`pipeline/scripts/so-ghep-s06.test.mjs` trả lại cột 159, 169 sau
+khi dựng view trước 070). `git diff --name-only 756c7526e d4437834` chỉ ra ba tệp đó; không tệp nào nằm trong `paths` của E1–E7, và
+`truoc-070.mjs` chỉ hai tệp test của pipeline_a, pipeline_b dùng. Vòng 2 chạy lại đúng hai suite ấy trên worktree `cham2-ts1r2` (có
+symlink `agent/node_modules`) và mang sang kết quả vòng 1 của E1–E7 cùng sáu suite còn lại, vì mã chúng đo không đổi.
 
-DB của E3 và E5: `oneinvest_suite_ts1e3_cham`, dựng `CREATE DATABASE … TEMPLATE oneinvest_may_thu` lúc 03:46:53–03:47:03Z (không phiên
-nào nối bản mẫu), áp `db/migrations/169_thuoc_tinh_nguon_s06.sql` đúng lệnh của tờ áp (`lock_timeout=5s`, không `-1`, mã 0), rồi chạy
-lượt transform S06 đầy đủ `node pipeline/transform-chotot.mjs` (mã 0, 295 giây: 168.417 tin có giá và diện tích, +190.925 phát biểu, phân
-xử 168.417 tin, đổi 111.163). Không ghi vào `oneinvest_may_thu` hay `oneinvest`. E2 và E7 chạy trên DB trống của riêng lượt (`db/db-thu.sh`).
+Hai dòng run-log vòng 2 mang `sha` `939d0d65c` — commit của người chấm mang hồ sơ vòng 1 sang, chỉ đổi tệp trong
+`_acceptance/thuoc-tinh-nguon-s06/` (cha là `d4437834`), mã chạy giống hệt `verified_commit`.
+
+Nơi chạy cả hai vòng: M5. Lệnh nguyên văn ở `evals.yaml` và `_acceptance/config.yaml`; run-log ghi từng lượt NGAY khi lệnh dừng (`cmd` rút
+chuỗi kết nối thành `<localhost:5433/<DB>>`). Log thô của eval ở `evidence/cham-r1/`.
+
+Hợp đồng ghi `status: approved`, chưa nâng `implemented`. Người chấm chấm theo lời giao của GS.
+
+DB của E3 và E5 (vòng 1): `oneinvest_suite_ts1e3_cham`, dựng `CREATE DATABASE … TEMPLATE oneinvest_may_thu` lúc 03:46:53–03:47:03Z, áp
+`db/migrations/169_thuoc_tinh_nguon_s06.sql` đúng lệnh của tờ áp (`lock_timeout=5s`, không `-1`, áp sạch), rồi chạy lượt transform S06 đầy
+đủ `node pipeline/transform-chotot.mjs` (xong sạch, 295 giây: 168.417 tin có giá và diện tích, +190.925 phát biểu, phân xử 168.417 tin, đổi
+111.163); đã xoá sau vòng 1. Không ghi vào `oneinvest_may_thu` hay `oneinvest`. E2 và E7 chạy trên DB trống của riêng lượt (`db/db-thu.sh`).
 
 Không lấy lại số E3 của lượt 01:03Z ghi trong tờ áp: lượt đó là số chạy thử của người làm, hồ sơ không có dòng run-log nào cho nó, nên người
 chấm chạy lại theo hồ sơ.
@@ -80,9 +93,10 @@ chấm chạy lại theo hồ sơ.
     chữ lạ (cảnh báo, không chặn): hướng 0 · nội thất 0 · pháp lý 5
     tờ áp máy thu: đủ năm mục
     KẾT: XANH
-    Chiều đỏ (cùng DB, `--pha bo-ban-cong`, 03:52:50Z, mã 1): hướng cột chuẩn 9371 so đếm độc lập 12251, «KẾT: ĐỎ — hướng: lệch -2880»
-    — lệch đúng bằng số căn hộ có mã ban công. Log: evidence/cham-r1/E3-chieu-do-2.log. Lượt chiều đỏ 03:52:19Z cùng bảng, nhưng
-    dòng ghi mã của người chấm lấy nhầm mã của lệnh `date` (in 0), nên chạy lại để lấy mã thật; đây là lượt phụ, không có dòng run-log.
+    Chiều đỏ (cùng DB, `--pha bo-ban-cong`, 03:52:50Z): probe thoát khác 0 như mong đợi; hướng cột chuẩn 9371 so đếm độc lập 12251,
+    «KẾT: ĐỎ — hướng: lệch -2880» — lệch đúng bằng số căn hộ có mã ban công. Log: evidence/cham-r1/E3-chieu-do-2.log. Lượt chiều đỏ
+    03:52:19Z cùng bảng, nhưng dòng ghi mã của người chấm lấy nhầm mã của lệnh `date`, nên chạy lại để lấy mã thật; đây là lượt phụ,
+    không có dòng run-log.
 
 - eval: E4
   run_id: thuoc-tinh-nguon-s06-E4-20261206T015313Z-r1
@@ -130,62 +144,56 @@ chấm chạy lại theo hồ sơ.
 
 ### Lệnh suite (hồi quy)
 
+- cmd: config:executors.suite.pipeline_a
+  run_id: thuoc-tinh-nguon-s06-suite_pipeline_a-20261206T063935Z-r2
+  exit_code: 0
+  verified_at: 2026-12-06T06:49:21Z
+  ghi_chu: vòng 2 — 523 ca, 502 đạt, 0 hỏng, 21 bỏ qua; 586 giây, khởi ở tải 3.28. CN-1 và hai ca KD-AC-3 nay đạt.
+
+- cmd: config:executors.suite.pipeline_b
+  run_id: thuoc-tinh-nguon-s06-suite_pipeline_b-20261206T064921Z-r2
+  exit_code: 0
+  verified_at: 2026-12-06T06:51:27Z
+  ghi_chu: vòng 2 — 986 ca, 984 đạt, 0 hỏng, 2 bỏ qua; 126 giây. Ba ca SG-AC-4, SG-AC-5 nay đạt.
+
 - cmd: config:executors.suite.app
   run_id: thuoc-tinh-nguon-s06-suite_app-20261206T035239Z-r1
   exit_code: 0
   verified_at: 2026-12-06T03:52:59Z
-  ghi_chu: tsc sạch, lint 0 lỗi 5 cảnh báo; 20 giây
+  ghi_chu: vòng 1, mang sang — tsc sạch, lint 0 lỗi 5 cảnh báo; 20 giây
 
 - cmd: config:executors.suite.portal_static
   run_id: thuoc-tinh-nguon-s06-suite_portal_static-20261206T035259Z-r1
   exit_code: 0
   verified_at: 2026-12-06T03:52:59Z
+  ghi_chu: vòng 1, mang sang
 
 - cmd: config:executors.suite.ui_lint_rules
   run_id: thuoc-tinh-nguon-s06-suite_ui_lint_rules-20261206T035259Z-r1
   exit_code: 0
   verified_at: 2026-12-06T03:53:00Z
-  ghi_chu: 165/165 ca
+  ghi_chu: vòng 1, mang sang — 165/165 ca
 
 - cmd: config:executors.suite.agent
   run_id: thuoc-tinh-nguon-s06-suite_agent-20261206T035300Z-r1
   exit_code: 0
   verified_at: 2026-12-06T03:57:39Z
-  ghi_chu: 432 ca, 431 đạt, 1 bỏ qua; 279 giây
-
-- cmd: config:executors.suite.pipeline_a
-  run_id: thuoc-tinh-nguon-s06-suite_pipeline_a-20261206T035739Z-r1
-  exit_code: 1
-  verified_at: 2026-12-06T04:06:43Z
-  ghi_chu: 504 ca, 480 đạt, 3 hỏng, 21 bỏ qua; 544 giây. Hỏng — CN-1 (chia-nua.test.mjs) «tệp npm test chạy mà chưa xếp vào nửa nào
-    (thêm vào test-nua.json)» với đúng ba tệp mới scripts/thuoc-tinh-s06-cloud.test.mjs, -luoc-do.test.mjs, -nguon-khac.test.mjs; và hai ca
-    KD-AC-3 (kiem-do-sau-070.test.mjs:200, :221) «cannot drop columns from view».
-
-- cmd: config:executors.suite.pipeline_b
-  run_id: thuoc-tinh-nguon-s06-suite_pipeline_b-20261206T040740Z-r1
-  exit_code: 1
-  verified_at: 2026-12-06T04:09:46Z
-  ghi_chu: 986 ca, 981 đạt, 3 hỏng, 2 bỏ qua; 126 giây. Hỏng — SG-AC-4 (hai ca) và SG-AC-5 (so-ghep-s06.test.mjs:333, :359, :370), cùng lỗi
-    «cannot drop columns from view».
+  ghi_chu: vòng 1, mang sang — 432 ca, 431 đạt, 1 bỏ qua; 279 giây
 
 - cmd: config:executors.suite.pipeline_that
   run_id: thuoc-tinh-nguon-s06-suite_pipeline_that-20261206T040946Z-r1
   exit_code: 0
   verified_at: 2026-12-06T04:56:26Z
-  ghi_chu: 37/37 ca; 2800 giây (trần 2981), khe một mình khởi ở tải 4.18
+  ghi_chu: vòng 1, mang sang — 37/37 ca; 2800 giây (trần 2981), khe một mình khởi ở tải 4.18. Diff vòng 2 không chạm tệp nào bộ này dùng.
 
 - cmd: config:executors.suite.app_ui
   run_id: thuoc-tinh-nguon-s06-suite_app_ui-20261206T054734Z-r1
   exit_code: 0
   verified_at: 2026-12-06T05:57:21Z
-  ghi_chu: 1476 ca, 1462 đạt, 14 bỏ qua, 0 hỏng; 587 giây. Khởi sau khi lượt ghim VH1b chạy xong (lời GS xếp khe theo hạn mốc).
+  ghi_chu: vòng 1, mang sang — 1476 ca, 1462 đạt, 14 bỏ qua, 0 hỏng; 587 giây. Khởi sau khi lượt ghim VH1b chạy xong (lời GS).
 
-Đối chứng nền cho năm ca «cannot drop columns from view» (chạy ngoài run-log, log ở evidence/cham-r1/): cùng lệnh
-`bash db/db-thu.sh <DB> --chay-trong node --test --test-concurrency=1 pipeline/scripts/kiem-do-sau-070.test.mjs pipeline/scripts/so-ghep-s06.test.mjs`
-— tại gốc nhánh trên main `c2ce19ceeb86` 21/21 đạt (mã 0); tại `756c7526e` 16/21, đúng năm ca trên hỏng (mã 1). Hồi quy do hàng này.
-
-Ba suite pipeline_b, pipeline_that, app_ui chạy sau commit WIP của người chấm `39101c72a` nên trường `sha` của dòng run-log là sha đó;
-commit chỉ đổi tệp trong `_acceptance/thuoc-tinh-nguon-s06/`, mã chạy giống hệt `verified_commit`.
+Đối chứng nền của vòng 1 cho năm ca view (log `evidence/cham-r1/nen-main-c2ce19ce.log`, `nhanh-756c7526.log`): cùng hai tệp test xanh 21/21
+tại gốc main `c2ce19ceeb86`, đỏ 16/21 tại `756c7526e`. Vòng 2 cả hai tệp nằm trong hai suite đã xanh ở trên.
 
 ## Known limits
 

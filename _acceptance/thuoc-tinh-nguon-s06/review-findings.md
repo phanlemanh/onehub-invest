@@ -34,3 +34,13 @@ ban công). Vòng 2 chỉ cần chạy lại E2, E7 (chạm `db/migrations/**`),
 - Dev server Next dừng một lần ở lời nhắc nâng bản bảo mật và sinh `app/AGENTS.md`; người chấm khởi lại và xoá tệp, không nâng bản.
 
 Cụm ngoài vùng phủ: cluster: n-a.
+
+## Vòng 2 (round 2) — `d4437834878a5510163b087b331569c2fb3c66aa`
+
+- Hai mục «Trong hợp đồng» của vòng 1 đã sửa và đo lại: pipeline_a 502 đạt, 0 hỏng (CN-1, KD-AC-3 đạt); pipeline_b 984 đạt, 0 hỏng
+  (SG-AC-4, SG-AC-5 đạt). Cách sửa nằm ở tệp test (`pipeline/tests/truoc-070.mjs` bỏ ba cột 169 khi dựng lược đồ trước 070;
+  `so-ghep-s06.test.mjs` trả lại cột 159, 169 sau khi dựng view trước 070; `test-nua.json` xếp ba tệp vào nửa a), không đổi migration 169.
+  Người chấm không soát đường nạp lại view lúc chạy thật (`sqlNapLai` của `pipeline/lib/nap-view-song.mjs`) trên một DB đã áp 169: lời
+  sửa chỉ ở phía test, nên câu hỏi «đường nạp lại thật có gặp cùng lỗi không» còn mở. severity: low. Đề xuất: người làm trả lời một câu
+  ở Gate 2, hoặc thêm một ca nạp lại trên DB đã áp 169.
+- Hai mục «Ngoài hợp đồng» của vòng 1 giữ nguyên (hợp đồng vẫn `status: approved`; năm chữ pháp lý lạ).
