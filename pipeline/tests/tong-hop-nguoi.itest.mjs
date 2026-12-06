@@ -41,7 +41,8 @@ const PROBE = tachCau(readFileSync(join(ROOT, "_acceptance/tong-hop-theo-nguoi/p
 const LAU = { timeout: 600_000 };
 
 // ---- Khung giao dịch (cùng khuôn NG0) ----
-const BANG = ["stg_chotot_ads", "stg_zalo_posts", "sale_offer_records", "field_assertions", "ops_audit",
+// party_contacts, stg_s03_ho_so: bước Người thật của job (AC-8: dungLienLac, ghiLienLacHoSo) ghi hai bảng này.
+const BANG = ["stg_chotot_ads", "stg_zalo_posts", "sale_offer_records", "field_assertions", "ops_audit", "party_contacts", "stg_s03_ho_so",
   "parties", "registry_aliases", "registry_events", "party_roles", "properties", "property_offers", "review_queue",
   "asset_nodes"];
 const CHI_KHOA = ["areas", "source_registry"];
@@ -799,7 +800,7 @@ async function caAC8(c, M) {
   await tinGui(c, "S05", "ng1-s5-ac8", { kind: KIND.rent_lt, gia: 7e6, khu: "ng1-k3", dau: "2026-11-24T10:00:00" });
   // Lượt 1: bước tổng hợp lỗi giữa DELETE và INSERT.
   const r1 = await chayJob(M, c, { loiTongHop: true });
-  assert.deepEqual(r1.goi.filter((g) => g === "dem" || g === "tongHop" || g === "vatThe").slice(-3), ["dem", "tongHop", "vatThe"],
+  assert.deepEqual(r1.goi, ["dem", "tongHop", "vatThe"],
     `NG1-AC-8 thứ tự bước: ${r1.goi.join(" → ")}`);
   assert.notEqual(r1.ma ?? 0, 0, "NG1-AC-8 bước tổng hợp lỗi mà job thoát 0");
   assert.ok(r1.loi.some((l) => l.includes("tong-hop-nguoi")), `NG1-AC-8 stderr không nêu tong-hop-nguoi: ${r1.loi.join(" | ")}`);
