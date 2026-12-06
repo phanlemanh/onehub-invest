@@ -72,6 +72,9 @@ posts_daily AS (
          count(*) FILTER (WHERE NOT t.is_test AND u.post_id IS NULL AND b.branch = 'anh-da-ghep') AS image_merged,
          count(*) FILTER (WHERE NOT t.is_test AND u.post_id IS NULL AND b.branch = 'yeu-cau') AS inquiry,
          count(*) FILTER (WHERE NOT t.is_test AND u.post_id IS NULL AND b.branch = 'anh-chua-ghep') AS image_unmerged,
+         -- GT8: rổ hàng, bảng giá quảng cáo (nhanBaiS03) — không thành tin, đếm riêng; bài nằm trong tin cũ vẫn «đọc được».
+         count(*) FILTER (WHERE NOT t.is_test AND u.post_id IS NULL AND b.branch = 'ro') AS basket,
+         count(*) FILTER (WHERE NOT t.is_test AND u.post_id IS NULL AND b.branch = 'quang-cao') AS ad,
          max(t.posted_at) FILTER (WHERE NOT t.is_test)::text AS latest
   FROM t LEFT JOIN used u ON u.post_id = t.post_id AND u.source = t.src
          LEFT JOIN flow_s03_branch b ON b.post_id = t.post_id AND t.src = 'S03' AND (SELECT on_ FROM flag)
@@ -93,11 +96,19 @@ cum AS (
 -- Định vị CẤP DỰ ÁN (DV7, migration 105): tin có đúng một dự án gốc trong nguồn chung offer_project — cùng nguồn với bậc B2
 -- (offer_located, data_level_units). Khớp toà (ON25 `ops-hien-dung-chang-s03`): tin có dòng gắn toà mức toà của bộ ghép toà PL20
 -- (view offer_building, migration 117) — cùng điều kiện offer_unit dùng chọn tin mức toà; gắn tới vùng hay xung đột không tính. DB
--- chưa có view thì bộ chạy thay dòng này bằng CTE rỗng (toaKhiCoView, pipeline/lib/than-600.mjs). Gắn căn (nhịp 3) chưa có bảng nối:
--- CTE rỗng là chỗ duy nhất phải đổi khi bộ gắn ra đời. «Chờ khớp» (locatedPending): tin ghi toà/trục mà chưa khớp toà.
+-- chưa có view thì bộ chạy thay dòng này bằng CTE rỗng (toaKhiCoView, pipeline/lib/than-600.mjs). Gắn căn (ON26
+-- `ops-gan-can-s03-doc-offer-unit`): tin có dòng mức căn của bộ gắn trục, căn PL36 (view offer_unit, migration 131 + 138) — tới trục
+-- chưa tới căn không tính. Khớp trục (số mốc, ON26): mức trục hoặc căn (cộng dồn như Khớp toà). DB chưa có offer_unit thì bộ chạy
+-- thay hai dòng bằng CTE rỗng (canKhiCoView). «Chờ khớp» (locatedPending): tin ghi toà/trục mà chưa khớp toà.
 dinh_vi_link AS MATERIALIZED (SELECT offer_id FROM offer_project WHERE status = 'mot_du_an'),
 toa_link AS MATERIALIZED (SELECT offer_id FROM offer_building WHERE status = 'gan' AND muc = 'toa'),
-gan_can_link AS (SELECT NULL::text AS offer_id WHERE false),
+gan_can_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc = 'can'),
+truc_link AS MATERIALIZED (SELECT offer_id FROM offer_unit WHERE status = 'gan' AND muc IN ('truc', 'can')),
+-- Có hạng cấp toà (CG11 `gia-tot-cap-toa`, đích MS3 (A)): tin có điểm hạng cấp toà HOẶC phân khu trong bảng riêng offer_price_rank_toa
+-- (147) và còn dòng gắn toà/vùng của bộ ghép toà — cùng tập lọc với ô «tin căn hộ S03 có toà hoặc phân khu». Tệp để CTE RỖNG: bộ chạy
+-- làm tươi (hangToaKhiCoBang, pipeline/lib/than-600.mjs) thay bằng dòng đọc bảng khi DB có 147 và offer_building — nơi khác chạy tệp
+-- (lược đồ tạm của test, DB chưa áp 147) giữ ô bằng 0 mà không cần biết bảng mới.
+hang_toa_link AS (SELECT NULL::text AS offer_id WHERE false),
 muc AS (
   SELECT o.offer_id,
          EXISTS (SELECT 1 FROM property_offers po JOIN cum c ON c.property_id = po.property_id
@@ -105,6 +116,10 @@ muc AS (
          EXISTS (SELECT 1 FROM dinh_vi_link l WHERE l.offer_id = o.offer_id) AS located,
          EXISTS (SELECT 1 FROM toa_link l WHERE l.offer_id = o.offer_id) AS toa_khop,
          EXISTS (SELECT 1 FROM gan_can_link l WHERE l.offer_id = o.offer_id) AS unit_linked,
+         EXISTS (SELECT 1 FROM truc_link l WHERE l.offer_id = o.offer_id) AS truc_khop,
+         EXISTS (SELECT 1 FROM hang_toa_link l WHERE l.offer_id = o.offer_id) AS hang_toa,
+         -- DF7 (gánh ở DA14 chi-so-muc-gan): «có phường» chỉ khi khu cấp phường — tin chỉ tới tỉnh/thành không tính.
+         coalesce(/*<<<CO_PHUONG*/a.region_type = 'submarket'/*CO_PHUONG>>>*/, false) AS co_phuong,
          coalesce(/*<<<LOCATED_PENDING*/nullif(btrim(o.block_raw), '') IS NOT NULL OR o.unit_number ~* 'xx'/*LOCATED_PENDING>>>*/, false) AS ghi_toa,
          coalesce(/*<<<UNIQUE_ID*/(nullif(btrim(o.block_raw), '') IS NOT NULL AND o.unit_number !~* 'xx'
                    AND o.unit_number NOT IN ('0', '1') AND length(o.unit_number) >= 3)
@@ -123,12 +138,13 @@ offers_daily AS (
          count(*) FILTER (WHERE m.dinh_danh AND NOT m.unit_linked) AS unique_id_pending,
          count(*) FILTER (WHERE m.located AND NOT m.unit_linked) AS deep_located,
          count(*) FILTER (WHERE m.clustered AND NOT m.located AND NOT m.unit_linked) AS deep_clustered,
-         count(*) FILTER (WHERE o.area_id IS NOT NULL) AS with_ward,
+         count(*) FILTER (WHERE m.co_phuong) AS with_ward,
          count(*) FILTER (WHERE o.property_type <> 'unknown') AS with_type,
          count(*) FILTER (WHERE o.price_vnd IS NOT NULL AND o.area_m2 IS NOT NULL) AS with_price_area,
          count(*) FILTER (WHERE o.confidence = 'high') AS high_conf,
          count(*) FILTER (WHERE /*<<<COMPLETE*/o.kind IS NOT NULL AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
-                          AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL/*COMPLETE>>>*/) AS complete,
+                          AND o.price_vnd > 0 AND o.area_m2 > 0
+                          AND o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket')/*COMPLETE>>>*/) AS complete,
          count(*) FILTER (WHERE o.kind = 'sale') AS sale,
          count(*) FILTER (WHERE o.kind = 'rent_lt') AS rent_lt
   FROM sale_offers o JOIN muc m USING (offer_id)
@@ -138,12 +154,13 @@ offers_daily AS (
 recv AS (
   SELECT w.time_window, x.source,
          sum(x.received) AS received, sum(x.readable) AS readable, sum(x.test_rejected) AS test_rejected, max(x.latest) AS latest,
-         sum(x.image_merged) AS image_merged, sum(x.inquiry) AS inquiry, sum(x.image_unmerged) AS image_unmerged
+         sum(x.image_merged) AS image_merged, sum(x.inquiry) AS inquiry, sum(x.image_unmerged) AS image_unmerged,
+         sum(x.basket) AS basket, sum(x.ad) AS ad
   FROM win w
   JOIN (
-    SELECT source, d, received, readable, test_rejected, latest, image_merged, inquiry, image_unmerged FROM posts_daily
+    SELECT source, d, received, readable, test_rejected, latest, image_merged, inquiry, image_unmerged, basket, ad FROM posts_daily
     UNION ALL
-    SELECT source, d, received, 0, 0, latest, 0, 0, 0 FROM ads_daily
+    SELECT source, d, received, 0, 0, latest, 0, 0, 0, 0, 0 FROM ads_daily
   ) x ON w.since_day IS NULL OR x.d >= w.since_day
   GROUP BY 1, 2
 ),
@@ -183,7 +200,7 @@ sources_by_win AS (
            'approx', s.source = 'S06'
          ) || CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(
            'imageMerged', coalesce(r.image_merged, 0), 'inquiry', coalesce(r.inquiry, 0),
-           'imageUnmerged', coalesce(r.image_unmerged, 0)) ELSE '{}'::jsonb END ORDER BY s.ord) AS sources,
+           'imageUnmerged', coalesce(r.image_unmerged, 0), 'basket', coalesce(r.basket, 0), 'ad', coalesce(r.ad, 0)) ELSE '{}'::jsonb END ORDER BY s.ord) AS sources,
          jsonb_build_object('sale', coalesce(sum(f.sale), 0), 'rentLt', coalesce(sum(f.rent_lt), 0)) AS mix_base
   FROM win w CROSS JOIN src s
   LEFT JOIN recv r ON r.time_window = w.time_window AND r.source = s.source
@@ -194,13 +211,13 @@ sources_by_win AS (
 days_raw AS (
   SELECT source, d, sum(received) AS received, sum(readable) AS readable, sum(offers) AS offers,
          sum(unit_linked) AS unit_linked, sum(image_merged) AS image_merged, sum(inquiry) AS inquiry,
-         sum(image_unmerged) AS image_unmerged
+         sum(image_unmerged) AS image_unmerged, sum(basket) AS basket, sum(ad) AS ad
   FROM (
-    SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, image_merged, inquiry, image_unmerged FROM posts_daily
+    SELECT source, d, received, readable, 0 AS offers, 0 AS unit_linked, image_merged, inquiry, image_unmerged, basket, ad FROM posts_daily
     UNION ALL
-    SELECT source, d, received, 0, 0, 0, 0, 0, 0 FROM ads_daily
+    SELECT source, d, received, 0, 0, 0, 0, 0, 0, 0, 0 FROM ads_daily
     UNION ALL
-    SELECT source, d, 0, 0, offers, unit_linked, 0, 0, 0 FROM offers_daily
+    SELECT source, d, 0, 0, offers, unit_linked, 0, 0, 0, 0, 0 FROM offers_daily
   ) x
   WHERE d >= (SELECT from_day FROM series)
   GROUP BY 1, 2
@@ -211,7 +228,7 @@ days_json AS (
            'readable', CASE WHEN source = 'S06' THEN least(offers, received) ELSE readable END,
            'offers', offers, 'unitLinked', unit_linked
          ) || CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(
-           'imageMerged', image_merged, 'inquiry', inquiry, 'imageUnmerged', image_unmerged) ELSE '{}'::jsonb END
+           'imageMerged', image_merged, 'inquiry', inquiry, 'imageUnmerged', image_unmerged, 'basket', basket, 'ad', ad) ELSE '{}'::jsonb END
          ORDER BY d, source), '[]'::jsonb) AS days
   FROM days_raw
 ),
@@ -222,7 +239,7 @@ groups_by_win AS (
            'group', g.g, 'source', g.src, 'received', g.received, 'readable', g.readable, 'offers', g.offers,
            'latestAt', g.latest
          ) || CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(
-           'imageMerged', g.image_merged, 'inquiry', g.inquiry, 'imageUnmerged', g.image_unmerged) ELSE '{}'::jsonb END ORDER BY g.src, g.g) FILTER (WHERE g.g IS NOT NULL), '[]'::jsonb) AS groups
+           'imageMerged', g.image_merged, 'inquiry', g.inquiry, 'imageUnmerged', g.image_unmerged, 'basket', g.basket, 'ad', g.ad) ELSE '{}'::jsonb END ORDER BY g.src, g.g) FILTER (WHERE g.g IS NOT NULL), '[]'::jsonb) AS groups
   FROM win w
   LEFT JOIN LATERAL (
     -- Tên nhóm là tầng C; tên rỗng hay chính là mã nhóm (handler thiếu tên kênh ghi mã vào group_name) gộp vào
@@ -237,7 +254,9 @@ groups_by_win AS (
            max(t.posted_at)::text AS latest,
            count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'anh-da-ghep') AS image_merged,
            count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'yeu-cau') AS inquiry,
-           count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'anh-chua-ghep') AS image_unmerged
+           count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'anh-chua-ghep') AS image_unmerged,
+           count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'ro') AS basket,
+           count(DISTINCT t.post_id) FILTER (WHERE l.offer_id IS NULL AND b.branch = 'quang-cao') AS ad
     FROM t LEFT JOIN link l ON l.post_id = t.post_id AND l.source = t.src
            LEFT JOIN flow_s03_branch b ON b.post_id = t.post_id AND t.src = 'S03' AND (SELECT on_ FROM flag)
     WHERE NOT t.is_test
@@ -258,8 +277,9 @@ short_by_win AS (
   GROUP BY w.time_window, w.since_day
 ),
 enrich AS (SELECT /*<<<ENRICH*/count(*) AS n FROM enrichment_proposals WHERE status = 'queued'/*ENRICH>>>*/),
--- SM1: bốn số mốc của S03 trên tin đang rao. Mỗi tin chỉ giữ một dòng hạng ở cấp mịn nhất, nên «hạng cấp dự án» gồm cả phân khu và toà:
--- đếm đúng cap = 'du_an' thì số sẽ tụt đúng ngày hạng cấp toà ra đời.
+-- SM1: bốn số mốc của S03 trên tin đang rao. «Có hạng cấp dự án» đọc offer_price_rank; 420 chỉ ghi cấp du_an và phuong, hạng
+-- cấp toà và phân khu ở bảng riêng 147 (CG11), nên hai vế phan_khu, toa của câu dưới không khớp dòng nào và số không đổi khi CG11
+-- ra đời. Câu đếm giữ như lời AC-2 SM1 đã ký; đổi thành cap = 'du_an' là hàng sau, cần chữ Mạnh (audit 02/12 Đ2).
 moc_hom_nay AS (
   SELECT jsonb_build_object(
            'ngay', (SELECT d FROM today)::text,
@@ -267,8 +287,13 @@ moc_hom_nay AS (
            'project_linked', count(*) FILTER (WHERE m.located),
            'building_linked', count(*) FILTER (WHERE m.toa_khop),
            'project_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap IN ('du_an', 'phan_khu', 'toa')),
-           'building_ranked', count(*) FILTER (WHERE r.hang_pct IS NOT NULL AND r.cap = 'toa')
-         ) AS j
+           'building_ranked', count(*) FILTER (WHERE m.hang_toa AND o.property_type = 'apartment'),
+           'stack_linked', count(*) FILTER (WHERE m.truc_khop),
+           'unit_linked', count(*) FILTER (WHERE m.unit_linked)
+         ) || CASE WHEN (SELECT on_ FROM flag) THEN jsonb_build_object(
+           -- GT8: bài rổ hàng, quảng cáo S03 nhận trong ngày (không thành tin).
+           'basket', (SELECT coalesce(sum(p.basket), 0) FROM posts_daily p WHERE p.source = 'S03' AND p.d = (SELECT d FROM today)),
+           'ad', (SELECT coalesce(sum(p.ad), 0) FROM posts_daily p WHERE p.source = 'S03' AND p.d = (SELECT d FROM today))) ELSE '{}'::jsonb END AS j
   FROM sale_offers o
   JOIN muc m USING (offer_id)
   LEFT JOIN offer_price_rank r ON r.offer_id = o.offer_id

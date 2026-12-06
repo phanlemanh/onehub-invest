@@ -1,0 +1,19 @@
+# chay.sh trên máy thu dưới s4 (N1, 2026-12-01T02:23Z), DB lượt chép từ oneinvest sau áp DV5
+root /Users/manhphan/dev/onehub-invest/.claude/worktrees/khoang-gia-m2-suy-ra sha 8b791a1e7bd5528f0cebd62cc4f792cef95a226a
+✔ PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084» (1647.323708ms)
+# PX1-AC-10 đem so: S06 154190 · S03 2763 (trong đó 2317 so với giá trị nguồn ghi vì cột bị lớp sau đè) · tin trỏ xã danh bạ đã gỡ, không so 289 · cột bị đè toàn bộ S03 sống theo nhãn {"registry_inherit/du-an":9798,"registry_inherit/du-an-trai-tinh":32}
+# PX1-AC-10 gỡ khỏi tập so: cột trỏ xã danh bạ 249 · G trỏ xã danh bạ 0 · nhãn du-an-trai-tinh 21 · trần gỡ thêm 143
+# PX1-AC-10 so với cột như cũ: lệch 2317, ngoài tập bị đè 0
+✔ PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi (5684.347042ms)
+✔ PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném (4682.710625ms)
+✔ PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném (5356.688375ms)
+✔ PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính (5067.3475ms)
+✔ PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084 (1160.318458ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23719.963375

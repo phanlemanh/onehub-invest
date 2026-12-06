@@ -9,7 +9,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -30,6 +30,34 @@ const MK = `ht47-thu-${randomBytes(12).toString("hex")}`; // mật khẩu giả 
 const q = (id) => `"${String(id).replace(/"/g, '""')}"`;
 const FILL_CLOUD = SC.FILL.map(SC.RENAME);
 const SWAP_DAU = "pg_advisory_xact_lock"; // câu tráo nhận ra bằng khoá tư vấn của nó
+
+// Quyền sync_swap của bảng FILL mới (thêm sau migration 139) cấp ở tệp GRANT cloud riêng docs/ops/cloud-grant-*.sql (VT1, GC3 — ý
+// AC-2 giữ nguyên, GS giao 02/12). Tệp → các bảng nó cấp cho sync_swap, đọc từ chính câu GRANT.
+const OPS = path.join(ROOT, "docs/ops");
+export function docGrantRieng(dir = OPS) {
+  const ra = new Map();
+  for (const f of readdirSync(dir).filter((x) => /^cloud-grant-.*\.sql$/.test(x)).sort()) {
+    const sql = readFileSync(path.join(dir, f), "utf8").replace(/--[^\n]*/g, "");
+    for (const m of sql.matchAll(/GRANT\s+[A-Z, ]+?\s+ON\s+(?:TABLE\s+)?([\w.,\s"]+?)\s+TO\s+sync_swap\b/gi))
+      for (const b of m[1].split(",")) ra.set(b.trim().replace(/^public\./, "").replace(/"/g, ""), `docs/ops/${f}`);
+  }
+  return ra;
+}
+/** Danh sách mảng `fill` của migration 139 (đọc tới dấu đóng mảng, không cắt theo độ dài FILL). */
+export function dsFillMig(mig) {
+  const dau = mig.indexOf("fill text[]");
+  return [...mig.slice(dau, mig.indexOf("];", dau)).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+}
+/** Lệch giữa FILL của sync-cloud và nguồn GRANT: bảng FILL phải có ở migration 139, hoặc là bảng tuỳ chọn (BANG_TUY_CHON) có tệp
+ *  cloud-grant riêng cấp cho sync_swap; bảng ở 139 mà FILL không có cũng là lệch. Rỗng = khớp. */
+export function lechFillGrant(fill, dsMig, tuyChon, grantRieng) {
+  const mig = new Set(dsMig);
+  return [
+    ...fill.filter((b) => !mig.has(b)).filter((b) => !(tuyChon.has(b) && grantRieng.has(b)))
+      .map((b) => `${b}: không có GRANT cho sync_swap ở migration 139${tuyChon.has(b) ? " hay tệp docs/ops/cloud-grant-*" : " (không phải bảng tuỳ chọn)"}`),
+    ...dsMig.filter((b) => !fill.includes(b)).map((b) => `${b}: có ở migration 139 mà FILL của sync-cloud không có`),
+  ];
+}
 
 const TRONG_CUM = !!process.env.DB_THU_CONTAINER && !!process.env.DATABASE_URL;
 const url0 = TRONG_CUM ? new URL(process.env.DATABASE_URL) : null;
@@ -84,6 +112,8 @@ async function nanCloud(c) {
   const mig = readFileSync(MIG, "utf8");
   await c.query(mig);
   await c.query(mig); // chạy lại không lỗi (E2)
+  // Bảng FILL thêm sau 139: quyền cấp ở tệp cloud-grant riêng, áp như trên cloud (sau DDL của bảng).
+  for (const f of new Set(docGrantRieng().values())) await c.query(readFileSync(path.join(ROOT, f), "utf8"));
   for (const b of catalog.bang) if (b.rls) await c.query(`ALTER TABLE ${q(b.schema)}.${q(b.bang)} ENABLE ROW LEVEL SECURITY`);
   // Bản cloud trước lượt: areas có một dòng cũ phải bị xoá bù và một dòng đổi tên phải được upsert.
   await c.query("DELETE FROM areas WHERE id = 'vn-b'");
@@ -203,6 +233,27 @@ async function dotBien(tep, thay) {
 }
 const SC_TEP = path.join(HERE, "sync-cloud.mjs");
 
+test("E2 AC-2 (không DB) nguồn GRANT của FILL: 139 hoặc tệp cloud-grant riêng; thiếu cả hai thì đỏ nêu tên bảng", () => {
+  const mig = readFileSync(MIG, "utf8");
+  const ds = dsFillMig(mig);
+  assert.ok(ds.includes("areas") && ds.includes("airdna_submarket_metrics"), `đọc mảng fill của 139: ${ds.join(",")}`);
+  assert.deepEqual(lechFillGrant(SC.FILL, ds, SC.BANG_TUY_CHON, docGrantRieng()), [], "nhánh hiện tại phải khớp");
+  // Bảng mới có DDL tuỳ chọn và tệp GRANT riêng → khớp.
+  const dir = mkdtempSync(path.join(tmpdir(), "ht47-grant-"));
+  writeFileSync(path.join(dir, "cloud-grant-2099-01-01-bang-moi-sync-swap.sql"), "-- GRANT SELECT ON bang_ghi_chu TO sync_swap;\nDO $$ BEGIN\n  GRANT SELECT, INSERT, DELETE ON bang_moi, public.bang_moi_2 TO sync_swap;\nEND $$;\n");
+  const gr = docGrantRieng(dir);
+  assert.deepEqual([...gr.keys()].sort(), ["bang_moi", "bang_moi_2"], "dòng chú thích không tính là GRANT");
+  const gr2 = new Map([...docGrantRieng(), ...gr]); // tệp thật của nhánh + tệp thử
+  const tuy = new Map([...SC.BANG_TUY_CHON, ["bang_moi", "x.sql"], ["bang_moi_2", "x.sql"], ["bang_khong_grant", "x.sql"]]);
+  assert.deepEqual(lechFillGrant([...SC.FILL, "bang_moi", "bang_moi_2"], ds, tuy, gr2), []);
+  // Chiều đỏ: bảng FILL không có GRANT ở đâu cả (kể cả là bảng tuỳ chọn), hay có GRANT riêng mà không khai tuỳ chọn → đỏ, nêu tên.
+  assert.deepEqual(lechFillGrant([...SC.FILL, "bang_khong_grant"], ds, tuy, gr2), ["bang_khong_grant: không có GRANT cho sync_swap ở migration 139 hay tệp docs/ops/cloud-grant-*"]);
+  assert.deepEqual(lechFillGrant([...SC.FILL, "bang_moi"], ds, SC.BANG_TUY_CHON, gr2), ["bang_moi: không có GRANT cho sync_swap ở migration 139 (không phải bảng tuỳ chọn)"]);
+  // Chiều đỏ: 139 cấp bảng mà FILL đã bỏ.
+  assert.deepEqual(lechFillGrant(SC.FILL.filter((b) => b !== "nights"), ds, SC.BANG_TUY_CHON, gr2), ["nights: có ở migration 139 mà FILL của sync-cloud không có"]);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới db/db-thu.sh --chay-trong (role sync_swap là của cả cụm)" }, fn);
 
 test("E0 chạy trong cụm dùng một lần — không bao giờ trên cụm dùng chung", () => {
@@ -293,9 +344,8 @@ t("E2 AC-2 quyền của sync_swap đúng bằng quyền buildSwapSql cần cho 
   assert.deepEqual(r, { b: true, l: true, s: false, cr: false, cd: false, up: true, us: true, cp: false });
   const mig = readFileSync(MIG, "utf8");
   assert.doesNotMatch(mig, /PASSWORD/i, "migration không chứa mật khẩu");
-  // Danh sách bảng trong migration bằng FILL của sync-cloud (cùng thứ tự không bắt buộc).
-  const dsMig = [...mig.slice(mig.indexOf("fill text[]")).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).slice(0, SC.FILL.length);
-  assert.deepEqual([...dsMig].sort(), [...SC.FILL].sort(), "danh sách FILL của migration lệch sync-cloud");
+  // Mọi bảng FILL có nguồn GRANT cho sync_swap: migration 139, hoặc (bảng tuỳ chọn) tệp docs/ops/cloud-grant-* riêng; 139 không thừa bảng.
+  assert.deepEqual(lechFillGrant(SC.FILL, dsFillMig(mig), SC.BANG_TUY_CHON, docGrantRieng()), [], "nguồn GRANT của FILL lệch sync-cloud");
   // Chiều đỏ: FILL có thêm một bảng mà migration không cấp → ca đỏ nêu đúng bảng.
   const doiFill = [...FILL_CLOUD, "bang_gia"];
   const doi = lech(new Set([...quyenTuSql(cauTraoChoFill(doiFill).sql), ...selectTheoHopDong(doiFill)]), co);

@@ -8,6 +8,7 @@ import { join } from "node:path"
 import pg from "pg"
 
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
+import { hangToaKhiCoBang } from "../../pipeline/lib/than-600.mjs"
 
 export const ROOT = join(import.meta.dirname, "..", "..")
 export const MIGRATION_051 = join(ROOT, "db/migrations/051_data_flow_snapshot.sql")
@@ -96,6 +97,12 @@ export async function makeFlowSchema(
   // offer_project: bảng rỗng bốn cột trong lược đồ tạm để 600 không đọc view của public. Ca muốn tin khớp toà thì chèn dòng
   // (status = 'gan', muc = 'toa').
   await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_building (offer_id text PRIMARY KEY, status text, muc text, building_key text)`)
+  // ON26: «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 (view offer_unit của 131/138) — bảng rỗng bảy cột như view.
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_unit (offer_id text PRIMARY KEY, status text, muc text, building_key text,
+    stack_key text, floor text, unit_key text)`)
+  // CG11: «Có hạng cấp toà» đọc bảng hạng cấp toà/phân khu (147) — bảng rỗng ba cột đủ cho câu đếm. Ca muốn tin có hạng cấp toà thì
+  // chèn dòng ở đây kèm dòng offer_building status = 'gan'.
+  await admin.query(`CREATE TABLE IF NOT EXISTS "${schema}".offer_price_rank_toa (offer_id text PRIMARY KEY, cap text, hang_pct numeric)`)
   if (tables.includes("stg_zalo_posts"))
     for (const [id, snap, agent, group, posted, media, files] of POSTS)
       await admin.query(
@@ -103,6 +110,19 @@ export async function makeFlowSchema(
          VALUES ($1,$2,$3,$4,'bài thử',$5,$5,$6,$7)`,
         [id, snap, agent, group, vn(posted), media === null ? null : JSON.stringify(media), files === null ? null : JSON.stringify(files)],
       )
+  // DF7 (DA14 chi-so-muc-gan): «Có phường» và «đủ trường lõi» của 600 chỉ nhận khu cấp phường — lược đồ máy thu của fixture mang
+  // cây khu vực thật (thị trường → phường) cho các area_id của OFFERS. Lược đồ cloud (migrate=false) tự chèn khu của nó.
+  // Chỉ chèn khu mà tin của lượt dùng (và thị trường cha), bỏ qua mã đã có: bảng LIKE không có khoá chính, ca tự chèn khu (GGC)
+  // chèn trùng mã sẽ nhân đôi phép nối của 600.
+  if (migrate && tables.includes("areas")) {
+    const CAY: [string, string | null, string, string][] = [["vn-hanoi", null, "market", "Hà Nội"], ["vn-hcmc", null, "market", "TP HCM"],
+      ["vn-hanoi-a", "vn-hanoi", "submarket", "Phường A"], ["vn-hcmc-x", "vn-hcmc", "submarket", "Phường X"], ["vn-hcmc-y", "vn-hcmc", "submarket", "Phường Y"]]
+    const dung = new Set(offers.map((o) => o[6]).filter(Boolean) as string[])
+    for (const [id, parent] of CAY) if (dung.has(id) && parent) dung.add(parent)
+    for (const [id, parent, type, name] of CAY.filter(([id]) => dung.has(id)))
+      await admin.query(`INSERT INTO "${schema}".areas (id, parent_id, region_type, name, country_code) SELECT $1,$2,$3,$4,'VN'
+        WHERE NOT EXISTS (SELECT 1 FROM "${schema}".areas WHERE id = $1)`, [id, parent, type, name])
+  }
   for (const [id, source, kind, type, price, area, areaId, seen, postIds, linked] of offers) {
     await admin.query(
       `INSERT INTO "${schema}".sale_offers (offer_id, source, kind, property_type, price_vnd, area_m2, area_id, first_seen, last_seen, post_ids, confidence, n_reposts)
@@ -132,6 +152,7 @@ export async function makeFlowSchema(
 export async function refreshFlow(schema: string, { now = NOW, sql = flowSql() }: { now?: number; sql?: string } = {}) {
   await inSchema(schema, async (c) => {
     await c.query(`SELECT set_config('oneinvest.flow_now', $1, false)`, [new Date(now).toISOString()])
-    await c.query(sql)
+    // CG11: 600 để dòng «Có hạng cấp toà» rỗng; bộ chạy làm tươi thay bằng dòng đọc bảng khi lược đồ có 147 — làm như bộ chạy.
+    await c.query(await hangToaKhiCoBang(c, sql))
   })
 }

@@ -1,0 +1,5 @@
+$ node --import ~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs --input-type=module -e 'await import("./scripts/chep-db-sang-m5.mjs"); console.log("nap: khong nem")'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T22:51:27Z · tải 4.95/6.47
+# gia-lap: os.userInfo nem ENOENT
+nap: khong nem
+__EXIT=0 · 0s

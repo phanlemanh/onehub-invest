@@ -1,0 +1,36 @@
+{
+  "ngay_tinh": "2026-11-30",
+  "hang": {
+    "ma": "DA75",
+    "gio_may": [
+      0.69,
+      5.49
+    ],
+    "phan_tram": 2.09
+  },
+  "moc": {
+    "ten": "MS3 — S03 tới toà",
+    "bat_dau": "2026-12-01",
+    "hoan_tat": "2026-12-03",
+    "gio_may": [
+      17.58,
+      70.62
+    ],
+    "gio_cho": 10.305,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "PL20",
+      "PL36",
+      "CG11",
+      "GCH1",
+      "DA75",
+      "PL18",
+      "GCQ1",
+      "GCQ2",
+      "GT10",
+      "DA14",
+      "PL13"
+    ]
+  }
+}
