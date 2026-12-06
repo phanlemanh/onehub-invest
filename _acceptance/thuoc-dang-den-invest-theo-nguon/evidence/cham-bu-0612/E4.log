@@ -1,0 +1,11 @@
+✔ E4 ma trận phán 24 ca, biên bằng thước là xanh (0.778417ms)
+✔ E4 mã thoát gộp: một ô đỏ hoặc không có số → 1; chỉ dở ngày → 0 (0.193709ms)
+✔ E4 chiều đỏ: ô hôm nay vượt thước mà mã thoát ra 1 thì phép kiểm đỏ «dở ngày không tính» (0.117584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.650417
