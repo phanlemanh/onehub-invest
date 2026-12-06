@@ -59,19 +59,36 @@ nghĩa là chưa ghi gì: DỪNG và báo. Lỗi giữa chừng thì cả giao d
 
 ## 2. Số chạy thử
 
-**Chưa đo** — chạy `node pipeline/lib/tong-hop-nguoi.mjs --doi-chieu --thu-pha` trên DB máy thu dưới khoá s4 (chỉ đọc), rồi
-điền bảng dưới bằng đầu ra thật, kèm giờ chạy và sha của `main` lúc chạy. Không điền số ước lượng.
+Đo `node pipeline/lib/tong-hop-nguoi.mjs --doi-chieu --thu-pha` trên DB máy thu, chỉ đọc (ROLLBACK), dưới khoá s4 của P1:
+2026-12-06 03:39:03Z–03:39:23Z, mã nhánh `c3b143b1dd761d680b1aa78ac95162aa1388a8db` (gốc main `089f782d`), `as_of` 2026-12-06, sau
+khi NG0 áp xong (COMMIT 03:38:22Z). Thoát 0: «XANH — 0 ô lệch; thu-pha đỏ đúng». Cùng khoá, trước đó: itest NG1 31/31 qua
+(03:38:51Z–03:39:03Z, DB lượt `oneinvest_suite_ng1`).
 
 | Ô | Số chạy thử (lượt lành) | Lượt phá (`--thu-pha`) |
 |---|---|---|
-| Người cuối (`parties` status ≠ merged) | chưa đo | — |
-| Dòng câu 430 · dòng đếm độc lập | chưa đo | chưa đo |
-| Dòng tuần câu 430 · dòng tuần đếm độc lập | chưa đo | chưa đo |
-| Dòng thiếu hai phía | chưa đo (phải 0) | chưa đo |
-| Ô lệch theo cột | chưa đo (phải 0) | chưa đo (phải > 0, nêu cột) |
-| Khoá vai sống nối tin | chưa đo (phải ≥ 99,5 %) | — |
-| Thời gian | chưa đo (phải ≤ 60 s) | chưa đo |
-| Nguồn × liên hệ × môi giới (≥ 5 tin sống) | chưa đo | — |
+| Người cuối (`parties` status ≠ merged) | 42.644 | 42.644 |
+| Dòng câu 430 · dòng đếm độc lập | 42.644 · 42.644 | 42.644 · 42.644 |
+| Dòng tuần câu 430 · dòng tuần đếm độc lập | 71.666 · 71.666 | 71.666 · 71.666 |
+| Dòng thiếu hai phía | 0 | 0 |
+| Ô lệch theo cột | 0 | `contact_level` 13.811 · `potential_score` 13.811 · `potential_evidence.lien_he` 13.811 · `potential_evidence.contact_level` 13.811 |
+| Khoá vai sống nối tin | 185.167 / 185.167 (100,000 %) | 185.167 / 185.167 |
+| Thời gian | 10,3 s | 9,4 s |
+
+Nguồn × liên hệ × môi giới, lượt lành (số người; «môi giới» = người có ≥ 5 tin sống; ô — là nhóm không in):
+
+| Nguồn | Liên hệ | Môi giới | Khác |
+|---|---|---|---|
+| S03 | xac_minh | 5 | 739 |
+| S03 | suy_ra | 302 | 485 |
+| S03 | khong | 56 | 278 |
+| S05 | xac_minh | — | 21 |
+| S05 | suy_ra | — | 16 |
+| S06 | xac_minh | 5.500 | 8.310 |
+| S06 | suy_ra | 5 | 7 |
+| S06 | khong | 1.049 | 25.871 |
+
+Lượt phá bỏ chuỗi gộp: 13.811 người tụt từ `xac_minh` về `suy_ra` (13.808 ở S06, 3 ở S03); số S06 khớp đúng số người NG0
+vừa gộp (13.808), nên phép đo nhìn thấy chuỗi gộp. Nhật ký đầy đủ ở ghi chú chung của đợt, tệp `P1-ng1-t3-doi-chieu-20261206T0339Z.txt`.
 
 Tham chiếu, KHÔNG phải số chạy thử: bảng phủ ca của `contract.md` đếm ngày 01/12, trước NG0 (người cuối S03 · S05 · S06 =
 1.764 · 37 · 51.535; khoá vai nối tin 168.927 / 168.927 theo design doc). Sau NG0 số người cuối S06 giảm khoảng 13,7 nghìn.
