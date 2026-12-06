@@ -823,9 +823,9 @@ _Avoid_: tên nguồn thật, mọi số của nguồn này
 - Code: `calibration (S02)` · RESO: —
 _Avoid_: calibration
 
-**Hàng duyệt**: Hàng chờ người phán quyết đề xuất của máy/agent — LLM không ghi dữ liệu trực tiếp (luật 7). Ba loại thẻ có
-giao diện: Ghép căn (`entity_match`), Bổ sung tin (`agent_output` `enrich:`), Người (`data_quality` `nguoi:`, HD17); loại khác
-hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn trạng thái sau khi quyết là nhãn đáp án đã bấm (Cùng căn, Khác căn,
+**Hàng duyệt**: Hàng chờ người phán quyết đề xuất của máy/agent — LLM không ghi dữ liệu trực tiếp (luật 7). Bốn loại thẻ có
+giao diện: Ghép căn (`entity_match`), Bổ sung tin (`agent_output` `enrich:`), Người (`data_quality` `nguoi:`, HD17), Căn lệch
+(`data_quality` `s09-can-lech:`, DA43); loại khác hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn trạng thái sau khi quyết là nhãn đáp án đã bấm (Cùng căn, Khác căn,
 Đã áp, Đã gộp…). Chọn thẻ theo Hộp hạng mục, quyết liền ở Chế độ duyệt (OD2). Chỉ ở máy thu; duyệt trên cloud là hàng TV13.
 - Code: `review_queue` · RESO: —
 - Slug URL: `review`
@@ -833,6 +833,11 @@ hiện mã nguyên văn. Mỗi thẻ thuộc một Hạng mục duyệt. Nhãn t
 - Ghi chú: Tiêu đề trang `/ops/review` là «Hàng duyệt» từ ON12 (24/10). `/ops/review?card=<id>` mở thẳng sheet của thẻ `<id>`
   (OD1), kể cả thẻ đã quyết. `/ops/review?category=<mã Hạng mục duyệt>` chọn sẵn một mục của Hộp hạng mục (OD2).
 _Avoid_: Review Queue, hàng chờ
+
+**Căn lệch**: Thẻ duyệt của một toà có căn cao tầng S09 không khớp căn nguồn khác đã có, kèm số căn theo từng loại lệch (khác tầng,
+không có số căn, khớp nhiều, tầng ngoài khuôn, chỉ S09 có). Bấm nút nào cũng không đổi dữ liệu: chỉ ghi trạng thái thẻ và nhật ký.
+- Code: `review_queue` `data_quality` mã `s09-can-lech:<mã toà>` · `unit_mismatch` · RESO: không có — extension local
+_Avoid_: căn lỗi, căn trùng
 
 **Lý do quyết định**: Câu ghi kèm khi quyết một thẻ ở Hàng duyệt, tối đa 1.000 ký tự; ghi vào thẻ và nhật ký Ops trong cùng một giao dịch với quyết định (PL3). Người để trống thì nhãn đáp án đã bấm là lý do (OD2, Q4), nên lý do không bao giờ rỗng; riêng «Bỏ» ở thẻ Bổ sung tin còn bắt gõ tay tới khi thẻ phân được ghi đè (OD4). Nhãn ô: «Lý do».
 - Code: `review_queue.decision_note` · `ops_audit.detail.ly_do` · RESO: không có — extension local
@@ -842,10 +847,10 @@ _Avoid_: ghi chú, comment, note
 - Code: `review_queue.ai_suggestion`, `ai_reasoning` · RESO: —
 _Avoid_: AI tự tin, điểm B, gợi ý mặc định
 
-**Hạng mục duyệt**: Câu hỏi người duyệt thật sự trả lời ở một thẻ, khác loại thẻ: Ghép căn, Gộp Người, Luật và AI khác nhau,
+**Hạng mục duyệt**: Câu hỏi người duyệt thật sự trả lời ở một thẻ, khác loại thẻ: Ghép căn, Gộp Người, Căn lệch, Luật và AI khác nhau,
 Bổ sung tin, Đối chiếu ý định, Đối chiếu giá, Đối chiếu diện tích, Loại khác. Suy từ chính thẻ lúc quyết (báo cáo soát Ops
 07/11 §e1). «Bổ sung tin» còn gộp điền ô trống, ghi đè, trùng giá trị đang lưu tới khi thẻ hiện giá trị đang lưu (OD4).
-- Code: `reviewCategory` (`app/src/lib/ops/review-hang-muc.ts`) · `ops_audit.detail.category` (`unit_match`, `party_merge`,
+- Code: `reviewCategory` (`app/src/lib/ops/review-hang-muc.ts`) · `ops_audit.detail.category` (`unit_match`, `party_merge`, `unit_mismatch`,
   `rule_vs_ai`, `fill`, `intent_check`, `price_check`, `area_check`, `other`) · RESO: —
 _Avoid_: loại thẻ (là `item_type`), nhóm thẻ
 
@@ -979,6 +984,15 @@ _Avoid_: collection unit, source group
 - Code: `group_address_card (group_address_cards: card_code, status nhap|da_duyet|bac, project_node_ids, area_id, province_area_id, subzone_node_id, purpose ban|thue|ca_hai, evidence; group_address_card_history)` · RESO: —
 - Slug URL: `group-cards`
 _Avoid_: card nhóm, group card
+
+**Khách API**: Một tổ chức gọi API dữ liệu (`data-api`) bằng khoá của mình — nội bộ hay đối tác. Mỗi khách có một thoả thuận đang hiệu lực (lớp dữ liệu L0–L3, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày) và một hay vài khoá khách. Owner tạo khách, cấp, xoay khoá, sửa thoả thuận; admin xem, thu hồi, tắt khách (ROADMAP §3 mục 65). Tài khoản khách API không thuộc tầng A, sống trên cloud.
+- Code: `ApiClient (api_clients: org_name, kind internal|partner, status active|disabled; api_agreements: layers, daily_call_quota, daily_contact_quota, valid_from, valid_to)` · RESO: —
+- Slug URL: `api-clients`
+_Avoid_: API client
+
+**Khoá khách**: Chuỗi bí mật `ohk_…` một khách API gửi kèm mỗi lời gọi (`Authorization: Bearer` hay `X-API-Key`). Máy sinh 256 bit, chỉ hiện một lần lúc cấp; DB chỉ giữ băm SHA-256 và 12 ký tự đầu. Thu hồi, quá hạn hay khách bị tắt thì hết tác dụng trong 30 giây. Xoay = cấp khoá mới, khoá cũ hết hạn sau 24 giờ.
+- Code: `ApiKey (api_keys: key_prefix, key_hash, expires_at, revoked_at, revoked_by)` · RESO: —
+_Avoid_: API key
 
 **Lệnh**: Một ý muốn ghi có khuôn mà người vận hành gửi trên máy chủ (tạm dừng nguồn, bật một đơn vị thu, đổi lịch…). Máy thu kéo lệnh đã duyệt về, kiểm bất biến, áp, rồi báo kết quả. Lệnh đi theo vòng nháp → đã gửi → đã duyệt → chờ áp → đang áp → đã áp; nhánh phụ là bị từ chối, hoặc lỗi rồi tự hoàn tác. Hoàn tác là một lệnh đảo mới. Không có lệnh tự do (ADR-0015).
 - Code: `change_request (change_requests)` · RESO: —
