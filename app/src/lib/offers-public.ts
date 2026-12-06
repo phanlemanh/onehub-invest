@@ -9,6 +9,7 @@ import {
   OFFER_MANY_NAMES,
   OFFER_MAX_FRONTAGE_M,
   OFFER_MAX_STORIES,
+  OFFER_RANK_MAX_PCT,
   OFFER_RECENT_DAYS,
   OFFER_RENT_MAX_VND,
   OFFER_RENT_MIN_VND,
@@ -17,7 +18,9 @@ import {
   OFFER_UNVERIFIED_SOURCE,
   type OfferDeal,
   type OfferFilters,
+  type OfferRank,
   type OfferSort,
+  type OfferDealProject,
   type OfferWard,
   type PublicOffer,
 } from "./offers-filters";
@@ -68,7 +71,7 @@ const DEAL_JOIN = `offer_price_rank h ON h.offer_id = o.offer_id AND h.cap = 'du
   AND h.duoi_trung_vi_pct <= ${OFFER_DEAL_MAX_PCT}`;
 const DEAL_NAME_JOIN = "LEFT JOIN asset_nodes pn ON pn.id::text = h.nut";
 const DEAL_COLUMNS = `h.n AS deal_n, h.duoi_trung_vi_pct AS deal_pct, h.can_xac_minh AS deal_suspect, h.trung_vi AS deal_median,
-              h.thuoc AS deal_metric, pn.name AS deal_project`;
+              h.thuoc AS deal_metric, NULLIF(btrim(pn.name), '') AS deal_project`;
 /**
  * Tên dự án cho mọi tin có dòng hạng cấp dự án, mọi nhãn (AC-11). Một tin có đúng một dòng cấp dự án (khoá offer_id, cap). Nguồn
  * tên đổi sang offer_project khi bảng đó lên cloud (hàng VT1).
@@ -93,7 +96,11 @@ export async function hasDealRanks(): Promise<boolean> {
   return rows[0]?.co === true;
 }
 
-function whereOf(marketId: string | null, f: OfferFilters) {
+/**
+ * Điều kiện lọc chung. `deal`: câu có bảng hạng `h` trong FROM (chế độ «Chỉ căn giá tốt») — chỉ khi đó lọc dự án mới áp; điều
+ * kiện nằm trong `where` nên chạy trước bước gom «+N tin tương tự» (CG14 AC-2). Chế độ thường bỏ qua `projects` (AC-4).
+ */
+function whereOf(marketId: string | null, f: OfferFilters, deal = false) {
   const params: unknown[] = [f.kind];
   const conds = [VISIBLE, "o.kind = $1"];
   const add = (sql: (n: number) => string, v: unknown) => {
@@ -109,6 +116,7 @@ function whereOf(marketId: string | null, f: OfferFilters) {
   if (f.areaMax !== null) add((n) => `o.area_m2 <= $${n}`, f.areaMax);
   if (f.bedroomsMin !== null) add((n) => `o.bedrooms >= $${n}`, f.bedroomsMin);
   if (f.hasPhone) conds.push("o.seller_phone IS NOT NULL");
+  if (deal && f.projects.length) add((n) => `h.nut = ANY($${n}::text[])`, f.projects);
   return { where: conds.join(" AND "), params };
 }
 
@@ -238,7 +246,9 @@ function dealSetSql(where: string, hideSuspect: boolean) {
 
 /** Số dòng của chế độ «Chỉ căn giá tốt» (sau gom) với cùng bộ lọc — số trên công tắc. */
 export async function countDealOffers(marketId: string | null, f: OfferFilters): Promise<number> {
-  const { where, params } = whereOf(marketId, f);
+  // Chế độ thường: số trên công tắc không theo `project` (AC-4) — bật công tắc thì lọc dự án áp lại, số khi đó bằng tổng (AC-2).
+  if (!f.deal) f = { ...f, projects: [] };
+  const { where, params } = whereOf(marketId, f, true);
   const { rows } = await pool.query(
     `WITH ${dealSetSql(where, f.hideSuspect)} SELECT count(*)::int AS n FROM nhom WHERE rn = 1`,
     params,
@@ -269,8 +279,8 @@ export async function getPublicOffers(
   f: OfferFilters,
   ranks = false,
 ): Promise<{ rows: PublicOffer[]; total: number; withPhone: number }> {
-  const { where, params } = whereOf(marketId, f);
   const deal = ranks && f.deal;
+  const { where, params } = whereOf(marketId, f, deal);
   const from = `FROM sale_offers o JOIN areas a ON a.id = o.area_id`;
   const khoa = deal
     ? `${dealSetSql(where, f.hideSuspect)}, khoa AS MATERIALIZED (
@@ -325,6 +335,36 @@ export async function getPublicOffers(
   };
 }
 
+/**
+ * Lựa chọn của bộ lọc «Dự án» (CG14 AC-1): mỗi nút dự án có ít nhất một tin giá tốt hiện được của thị trường × loại tin, kèm số
+ * tin trước gom; nút không tên không vào danh sách; sắp theo tên. Không tính bộ lọc khác, như lựa chọn Phường.
+ */
+export async function getOfferDealProjects(marketId: string, kind: OfferFilters["kind"]): Promise<OfferDealProject[]> {
+  const { rows } = await pool.query<OfferDealProject>(
+    `SELECT h.nut AS id, NULLIF(btrim(pn.name), '') AS name, count(*)::int AS n
+     FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}
+     WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2) AND NULLIF(btrim(pn.name), '') IS NOT NULL
+     GROUP BY h.nut, NULLIF(btrim(pn.name), '') ORDER BY 2, 1`,
+    [kind, marketId],
+  );
+  return rows;
+}
+
+/**
+ * Tên nút cho mã dự án trên URL không có trong danh sách lựa chọn (trạng thái trống AC-5). Nút không có, không tên hay không phải
+ * nút dự án (toà, phân khu…) thì không trả — giao diện ghi «dự án đã chọn», URL không dò được tên nút khác loại. Mã quá dài so với kiểu `bigint` không thể là nút nào, bỏ trước khi hỏi DB.
+ */
+export async function getProjectNames(ids: string[]): Promise<Record<string, string>> {
+  const hop = ids.filter((id) => /^[1-9]\d{0,17}$/.test(id));
+  if (!hop.length) return {};
+  const { rows } = await pool.query<{ id: string; name: string }>(
+    `SELECT id::text AS id, btrim(name) AS name FROM asset_nodes
+     WHERE id = ANY($1::bigint[]) AND node_type = 'project' AND NULLIF(btrim(name), '') IS NOT NULL`,
+    [hop],
+  );
+  return Object.fromEntries(rows.map((r) => [r.id, r.name]));
+}
+
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
 export async function getOfferWards(marketId: string, kind: OfferFilters["kind"]): Promise<OfferWard[]> {
   const { rows } = await pool.query(
@@ -372,7 +412,30 @@ export type PublicOfferDetail = PublicOffer & {
   market: { id: string; name: string; path: string } | null;
   /** Tin chỉ biết tới cấp thị trường: không liên kết phường, không có tin cùng tiêu chí. */
   atMarketLevel: boolean;
+  /** Câu hạng giá (HG1); null khi tin không có câu. Chỉ khi DB có bảng hạng. */
+  rank?: OfferRank | null;
 };
+
+/**
+ * Dòng hạng của tin cho câu so sánh (HG1): lấy một dòng (bảng hạng giữ một dòng mỗi tin; ưu tiên cấp dự án nếu có hai), tên dự án
+ * từ nút. Chỉ Trang tin đọc.
+ */
+const RANK_JOIN = `LEFT JOIN LATERAL (
+         SELECT x.cap, x.n, x.duoi_trung_vi_pct, x.nut FROM offer_price_rank x WHERE x.offer_id = o.offer_id
+         ORDER BY x.cap = 'du_an' DESC LIMIT 1) hr ON true
+       LEFT JOIN asset_nodes hrn ON hr.cap = 'du_an' AND hrn.id::text = hr.nut`;
+const RANK_COLUMNS = `hr.cap AS rank_cap, hr.n AS rank_n, hr.duoi_trung_vi_pct AS rank_pct, NULLIF(btrim(hrn.name), '') AS rank_du_an`;
+
+/** Dòng pg → câu hạng giá; null khi không có số, lệch quá trần (sau làm tròn), hay dòng dự án mà nút không tên. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
+function rankOf(r: any): OfferRank | null {
+  if (r.rank_pct === null || r.rank_pct === undefined || r.rank_n === null) return null;
+  const pct = Math.round(Number(r.rank_pct) * 10) / 10;
+  if (Math.abs(pct) > OFFER_RANK_MAX_PCT) return null;
+  if (r.rank_cap === "du_an") return r.rank_du_an ? { cap: "du_an", n: Number(r.rank_n), groupName: r.rank_du_an, pct } : null;
+  if (r.rank_cap === "phuong") return { cap: "phuong", n: Number(r.rank_n), groupName: r.area_name, pct };
+  return null;
+}
 
 /** PL37: cloud có hai cột toà, phân khu theo tin đăng chưa (DDL theo ap.md sau lời Mạnh). Dò mỗi lượt như hasDealRanks. */
 async function hasPostNames(): Promise<boolean> {
@@ -435,11 +498,11 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
-              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}` : ""}
+              ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${RANK_COLUMNS}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
          LEFT JOIN nhieu_ten n ON n.seller_ref = o.seller_ref
-         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN}` : ""}
+         ${ranks ? `LEFT JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN} ${PROJECT_JOIN} ${RANK_JOIN}` : ""}
        WHERE o.offer_id = $1 AND ${VISIBLE}`,
       [offerId],
     ),
@@ -451,7 +514,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   const marketName: string | null = atMarketLevel ? r.area_name : r.market_name;
   return {
     ...toPublicOffer(r, entries),
-    ...(ranks ? rankFields(r) : {}),
+    ...(ranks ? { ...rankFields(r), rank: rankOf(r) } : {}),
     ...(await postAndRegistryNames(offerId, entries)),
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
