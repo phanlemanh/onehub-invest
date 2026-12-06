@@ -1,0 +1,63 @@
+schema_version: 1
+feature_slug: ci-chay-test-data-api
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ht61_npm_test
+    long_running: true
+    expected: "exit 0; db-thu.sh dựng DB thử oneinvest_suite_dapi_ht61 chép DB máy thu rồi chạy `npm test` trong data-api: `ls data-api/test/*.test.ts` đúng 11 tệp và script test dùng glob test/*.test.ts; output có `ℹ tests` ≥ 65, `ℹ pass` bằng tests, `ℹ fail 0`, và có dòng ✔ cho cả bảy ca PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2. Chiều đỏ: trên main 0750adebc `npm test` trong data-api thoát khác 0 với `Missing script: \"test\"`"
+    paths: [data-api/package.json, data-api/test/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ci_test_static
+    expected: "exit 0; dòng ok cho năm job, trigger, service-pg, db-thu (POSTGRES_DB và DATABASE_URL của job data-api cùng một DB oneinvest_suite_*), timeout-data-api (25), và `data-api: typecheck: … · test: …npm test`. Chiều đỏ trong cùng lệnh: đột biến «POSTGRES_DB oneinvest», «DATABASE_URL trỏ DB khác», «timeout 15», «bỏ bước test data-api» mỗi cái bị đúng luật db-thu / timeout-data-api / lenh gọi tên (dòng `ok   chiều đỏ: …`); mẫu đột biến không khớp → FAIL"
+    paths: [.github/workflows/ci-test.yml, scripts/check-ci-test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht61_local
+    long_running: true
+    expected: "exit 0; dòng `ok   job data-api: exit 0 · <giây>s · test 58/<tests>` với fail 0; dòng `ok   job data-api: tập ca bỏ qua khớp scripts/ci-bo-qua.json (7 ca)` — không ca nào trong danh sách có dòng ✔/✖. Job chạy bước «dựng DB trống từ migration» và «test» trên PostGIS tạm, không chạm DB :5433 của máy"
+    paths: [.github/workflows/ci-test.yml, data-api/package.json, data-api/**, scripts/ci-test-local.mjs, scripts/ci-bo-qua.json, db/migrations/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht61_cay
+    long_running: true
+    expected: "exit 0; bản clone sạch không cấy: job data-api xanh; bản cấy lỗi logic kiểu đúng (tệp và mẫu sửa ghi trong bảng CAY_TEST của ci-test-local.mjs, typecheck vẫn qua): job data-api đỏ@test, nhật ký có dòng ✖ gọi tên ca đỏ; mẫu sửa không khớp tệp → FAIL «mẫu sửa không khớp»"
+    paths: [scripts/ci-test-local.mjs, .github/workflows/ci-test.yml, data-api/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ht61_khong_gay
+    long_running: true
+    expected: "exit 0; mọi ca của scripts/ci-test-module.test.mjs và scripts/ci-test-local.test.mjs qua (ca docker bỏ qua có tên khi máy không có docker); bảng CAY năm khoá app, pipeline, agent, data-api, scripts với data-api vẫn buoc typecheck"
+    paths: [scripts/ci-test-local.mjs, scripts/check-ci-test.mjs, scripts/ci-test-module.test.mjs, scripts/ci-test-local.test.mjs, scripts/ci-db-init.mjs, scripts/lib/ci-can-du-lieu.mjs, scripts/ci-bo-qua.json]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ht61_runner
+    expected: "exit 0; probe tìm lượt ci-test của đúng `git rev-parse HEAD` (gh run list --commit), lượt đã xong; job data-api conclusion success; nhật ký job (gh run view --log --job) có 58 ca thật = `ℹ pass` trừ dòng tên tệp không có ca con (`✔ test/<tệp>.test.ts` của tệp trong danh sách bỏ qua, không có dòng `▶` cùng tên — hôm nay một dòng test/anh-kho-rieng.test.ts; lời Mạnh 05/12, bỏ ở HT62), `ℹ fail 0`, dòng helper `ci-can-du-lieu: data-api — bỏ qua 7 ca` và không dòng ✔/✖ nào cho bảy ca; in `ℹ tests`, `ℹ pass`, `ℹ skipped`, bảng thời lượng năm job cạnh số trước (data-api 0,3′, pipeline p50 11,5′), và dòng `VƯỢT` hoặc `KHÔNG VƯỢT` so thời lượng job data-api với ngưỡng 11,5′ (690 s, GS phán). Exit 1 khi: không có lượt cho HEAD, lượt chưa xong, job data-api không success, ca thật ≠ 58, fail > 0, hay số ca bỏ qua ≠ 7. Chiều đỏ trên chính nhật ký: bỏ một dòng ca thật và hạ `ℹ pass` một → probe phải in «chiều đỏ: … → ĐỎ», không thì exit 1. Chiều đỏ: chạy probe với --sha 449a847fad325a7b75b1744e57fb5466d4e9ea07 (đường nền, 7 ca đỏ chưa bỏ qua) → exit 1 «fail 7»"
+    paths: [.github/workflows/ci-test.yml, data-api/**, scripts/ci-bo-qua.json]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ht61_pham_vi
+    expected: "exit 0; git diff --name-only merge-base(origin/main)..HEAD chỉ gồm danh sách cho phép của AC-7; tệp lạ, hay chạm scripts/ci-db-init.mjs hoặc data-api/test/** → in tên, exit 1; gh api repos/{owner}/{repo}/branches/main/protection: required_status_checks.contexts (hoặc checks) đúng tập {gate, ui-lint}, khác → exit 1. Chiều đỏ: probe nhận --them <tệp> để giả một tệp lạ trong danh sách đổi → exit 1 gọi tên tệp"
+    paths: [.github/workflows/**, data-api/**, scripts/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht61_bo_qua
+    expected: "exit 0; ca HT61-AC-8 đọc khoá data-api của scripts/ci-bo-qua.json thật: đúng 7 mục, tập tên ca bằng đúng bảy tên đầy đủ (tiền tố PB4-AC-1, PB4-AC-2, PB4-AC-3, PB4-AC-4, DRL-PB6, PB20-AC-1, PB20-AC-2, mỗi tiền tố đúng một mục), mỗi ly_do chứa «HT62», không mục nào mang ký tự mẫu (* ? [ ] ^ $) hay thiếu `ca`; và loiDanhSach của ci-can-du-lieu trả rỗng (tên ca còn trong tệp). Chiều đỏ HT61-AC-8-do trên bản sao: thêm mục thứ tám → lỗi «8 mục, phải 7»; bỏ mục DRL-PB6 → «thiếu DRL-PB6»; ly_do không có HT62 → «không trỏ HT62»; ca «PB4-AC-*» → «mẫu thay tên ca»"
+    paths: [scripts/ci-bo-qua.json, scripts/ci-bo-qua-data-api.test.mjs, data-api/test/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

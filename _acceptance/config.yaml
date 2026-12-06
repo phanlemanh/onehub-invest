@@ -781,6 +781,13 @@ executors:
     ci_local_cay: "node scripts/ci-test-local.mjs --cay"   # AU11 AC-7 — ma trận cấy lỗi 5×5
     ci_local_agent_types: "node scripts/ci-test-local.mjs --agent-types"   # AU11 AC-5 — agent cài sạch tsc
     ht53_ci_app: "node scripts/ci-test-local.mjs --job app"   # ci-test-local-chay-user-thuong (HT53) E4 — job app trên bản sạch, container node bằng user thường
+    ht61_npm_test: "bash db/db-thu.sh oneinvest_suite_dapi_ht61 --chay sh -c 'cd data-api && npm test'"   # ci-chay-test-data-api (HT61) E1 — script test mới của data-api, trọn 11 tệp trên DB thử
+    ht61_local: "node scripts/ci-test-local.mjs --job data-api"   # ci-chay-test-data-api (HT61) E3 — job data-api của CI trên bản sạch (PostGIS tạm, user thường)
+    ht61_cay: "node scripts/ci-test-local.mjs --cay-test data-api"   # ci-chay-test-data-api (HT61) E4 — chiều đỏ: lỗi logic kiểu đúng trong mã data-api → job data-api đỏ ở bước test
+    ht61_khong_gay: "node --test --test-concurrency=1 scripts/ci-test-module.test.mjs scripts/ci-test-local.test.mjs"   # ci-chay-test-data-api (HT61) E5 — test của AU11, HT53 không gãy
+    ht61_runner: "node _acceptance/ci-chay-test-data-api/probes/do-runner.mjs"   # ci-chay-test-data-api (HT61) E6 — CI thật trên runner tại HEAD: số ca, thời lượng từng job
+    ht61_pham_vi: "node _acceptance/ci-chay-test-data-api/probes/pham-vi.mjs"   # ci-chay-test-data-api (HT61) E7 — tệp đổi trong ranh giới, bảo vệ nhánh main không đổi
+    ht61_bo_qua: "node --test scripts/ci-bo-qua-data-api.test.mjs"   # ci-chay-test-data-api (HT61) E8 — khoá data-api của ci-bo-qua.json đúng bảy ca, trỏ HT62
     ci_github: "node scripts/ci-test-github.mjs"   # AU11 AC-8 — CI thật qua gh (theo Hỏi-3)
     listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
     listing_detail_smoke: "node scripts/smoke-listing-detail.mjs"   # UI5: /listing/[id] trên Chromium (gallery, ảnh chết qua chặn mạng, không ảnh, lịch trống, 375 px) — app chạy từ worktree đang kiểm (BASE_URL, mặc định :3460 dãy U1) + DB local
