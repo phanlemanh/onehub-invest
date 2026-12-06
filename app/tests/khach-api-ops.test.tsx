@@ -9,6 +9,8 @@ import { randomUUID } from "node:crypto"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import pg from "pg"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 
 import { taoNguoi } from "./helpers/phien-thu"
 import { moTrang } from "./helpers/trang-that"
@@ -29,8 +31,13 @@ let OpsLayout: (typeof import("../src/app/ops/layout"))["default"]
 let ApiClientsPage: (typeof import("../src/app/ops/api-clients/page"))["default"]
 let pool: (typeof import("../src/lib/db"))["pool"]
 let appKhoa: typeof import("../src/lib/khoa-khach")
-let daKhoa: typeof import("../../data-api/src/lib/khoa-khach")
-let daAuth: typeof import("../../data-api/src/middleware/auth")
+// Mã data-api nạp lúc chạy bằng đường dẫn chuỗi, kiểu khai tay: tsc của app (cả bản build Vercel, không có node_modules của
+// data-api) không đi vào data-api/src (khuôn ngoai(...) của gia-tot-du-an-doc.test.tsx).
+const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href)
+type DaKhoa = { KHUON_KHOA: RegExp; bamKhoa: (k: string) => string; tienToKhoa: (k: string) => string }
+type DaAuth = { traKhoa: (db: unknown, keyHash: string) => Promise<{ layers: string[] } | null> }
+let daKhoa: DaKhoa
+let daAuth: DaAuth
 let ApiClientsContent: (typeof import("../src/components/ops/api-clients/api-clients-content"))["ApiClientsContent"]
 let ApiClientsView: (typeof import("../src/components/ops/api-clients/api-clients-view"))["ApiClientsView"]
 let AppRouterContext: (typeof import("next/dist/shared/lib/app-router-context.shared-runtime"))["AppRouterContext"]
@@ -56,8 +63,8 @@ before(async () => {
   ;({ default: ApiClientsPage } = await import("../src/app/ops/api-clients/page"))
   ;({ pool } = await import("../src/lib/db"))
   appKhoa = await import("../src/lib/khoa-khach")
-  daKhoa = await import("../../data-api/src/lib/khoa-khach")
-  daAuth = await import("../../data-api/src/middleware/auth")
+  daKhoa = (await ngoai("../../data-api/src/lib/khoa-khach.ts")) as DaKhoa
+  daAuth = (await ngoai("../../data-api/src/middleware/auth.ts")) as DaAuth
   ;({ ApiClientsContent } = await import("../src/components/ops/api-clients/api-clients-content"))
   ;({ ApiClientsView } = await import("../src/components/ops/api-clients/api-clients-view"))
   ;({ AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime"))
