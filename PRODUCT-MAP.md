@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>301 việc"]
+  GB --> DG["Đã giao<br/>303 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>172 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -378,6 +378,7 @@ flowchart TD
 - ZC1 nối tiếp — cứng hoá ingest của collector API (media rác không làm hỏng lô, id tin chữ giữ nguyên, payload nguyên vẹn) (`kev-nhan-cung-hoa`)
 - sửa thước kiểm kev-nhan đỏ sẵn trên main — tên thư mục giả theo khuôn PL1 và chữ log Kev hỏng theo ZC6 (`kev-nhan-thuoc-sau-pl1`)
 - PL4 — hook Zalo đẩy mọi tin tới collector kèm điểm Kev (meta.kev), không bỏ tin theo điểm (`kev-thanh-nhan`)
+- Lược đồ có bốn bảng khách API (api_clients, api_agreements, api_keys, api_usage_daily) qua migration 141, và role onehub_data_api chỉ đọc ba bảng khách, chỉ ghi bảng lượt dùng; lược đồ mẫu data-api có bốn bảng rỗng (PB13) (`khach-api-bon-bang-va-quyen`)
 - Khai hạn độ tươi 192 giờ cho S10, S11 — báo độ tươi thôi ghi «chưa khai SLO», ca báo cáo ngày không còn dựa vào việc hai nguồn đang hỏng (`khai-slo-s10-s11`)
 - kho tri thức riêng tư đi kèm — nguồn của mọi bản phạm vi đang dùng là trang tri thức ghim băm (`kho-tri-thuc-invest`)
 - khoá nạp Zalo tự gỡ khi tiến trình giữ khoá đã chết hoặc khoá quá 2 giờ; S05 tạm dừng thì bước thu không gọi Apify; lịch S05 xuống 2 lượt/tuần (`khoa-nap-s05-paused`)
@@ -466,6 +467,7 @@ flowchart TD
 - Lượt nạp S03 có trần thời gian — lượt 00:00 không chạy quá 4 giờ, phần nạp không quá 30 phút, lượt bị cắt không mất snapshot nào và lượt sau nạp nốt, khoá của lượt đang chạy không bị gỡ, trần không bao giờ dừng nhầm tiến trình ngoài lượt (`s03-tran-thoi-gian-luot-nap`)
 - S05 có đệm cửa sổ thu 5 ngày, khoá nạp không văng hay quay bận, bước thu lỗi có dòng ghim (`s05-khoa-nap`)
 - Bộ thu số S06 dừng sớm và dừng chắc khi gặp captcha, và chỉ chạy được qua script có trần (`s06-dung-som`)
+- Tệp test thu đuôi S06 không còn đỏ ngẫu nhiên ở ca «lỗi mạng → thử lại» — nhận diện lần lùi theo vị trí, số ngẫu nhiên cố định (`s06-duoi-test-chap-chon`)
 - Kho khớp lịch S06 2 lượt mỗi ngày đã cài trên máy thu — plist chotot trong main mang mốc 05:30 và 14:00, không va lịch job khác (`s06-hai-luot-ngay-gop-main`)
 - bộ thu S06 nhận mã tỉnh params.region bên cạnh region_v2, để bật được vùng mà mã cũ không hoạt động (`s06-region-tinh`)
 - Đưa bộ thu đuôi S06 của làn thu vào main (chỉ mã thu và test, chưa lịch, chưa nạp) (`s06-thu-duoi-do`)
