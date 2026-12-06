@@ -5,7 +5,7 @@ slug: ci-main-do-sau-pb16-pb18
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-06T09:30:00Z
 approved_by:
@@ -67,3 +67,5 @@ có 141) × bản tệp (sửa · main), PB5 theo bản tệp (sửa · main · 
     `{n}` trong `TS_RE` của job nạp S03, S05 (từ #696), nên 43 ca job scripts đỏ chỉ ở bản soi gương; runner GitHub và
     máy thu không vướng.
 - Ngoài-1 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Người tải kho data-api công khai về và chạy bộ thử liên hệ người bán sẽ thấy hai ca đỏ (trường cấm và hợp đồng), vì hai ca này cần tệp chỉ có ở kho nội bộ; năm ca còn lại chạy được. — `data-api/test/lien-he-nguoi-ban.test.ts`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Người tải kho data-api công khai về và chạy bộ thử liên hệ người bán sẽ thấy hai ca đỏ (trường cấm và hợp đồng), vì hai ca này cần tệp chỉ có ở kho nội bộ.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d066f631398bbac1e7eb3c50276d5c6363b65d34
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: ci-main-do-sau-pb16-pb18
