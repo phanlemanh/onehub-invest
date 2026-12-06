@@ -489,6 +489,12 @@ executors:
     vh1b_xu_ly: "node --test --test-name-pattern 'VH1b-AC-4 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E4
     vh1b_workflow: "node --test --test-name-pattern 'VH1b-AC-5 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E5
     vh1b_dien_tap: "node --test --test-name-pattern 'VH1b-AC-6 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E6
+    # canh-bao-day-kho-rieng-nhan (VH17) — đích kho nhận, cấm kho điều phối, phép thử quyền; gh giả ghi sổ, không gọi GitHub thật
+    vh17_dich: "node --test --test-name-pattern 'VH17-AC-1 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E1
+    vh17_cam: "node --test --test-name-pattern 'VH17-AC-2 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E2
+    vh17_kiem_quyen: "node --test --test-name-pattern 'VH17-AC-3 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E3
+    vh17_boc: "node --test --test-name-pattern 'VH17-AC-4 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E4
+    vh17_quet: "node --test --test-name-pattern 'VH17-AC-5 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E5
     s09_can_ham: "node --test pipeline/lib/s09-can-cao-tang.test.mjs"   # nap-s09-can-cao-tang-vao-danh-ba E3 — hàm tách mã căn S09, thuần
     # canh-bao-day-toi-nguoi (VH1) — bộ đẩy cảnh báo; gh giả ghi sổ, không gọi GitHub thật
     vh1_dieu_kien: "node --test --test-name-pattern 'VH1-AC-1 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E1
