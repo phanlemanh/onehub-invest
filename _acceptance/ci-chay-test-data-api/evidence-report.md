@@ -8,7 +8,7 @@ verified_by: M5.PB23 (phiên chấm trên máy M5, bộ chạy tuần tự hạn
 enforcement_mode: strict
 bypass_used: false
 verified_commit: f62b9726faef57950483bcc18ff32eb72004b695
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence — ci-chay-test-data-api (HT61), vòng 1 (S4-r1)

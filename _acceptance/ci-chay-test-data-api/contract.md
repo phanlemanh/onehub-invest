@@ -5,7 +5,7 @@ slug: ci-chay-test-data-api
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: _acceptance/ci-chay-test-data-api/design.md
@@ -86,3 +86,5 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
   có DB thử chép máy thu (AC-1), tới khi hàng HT62 cho chúng tự cấy dữ liệu.
 - Cách đếm «pass 58» của AC-6 (Mạnh chốt 05/12, sổ quyết định dòng 25): 58 ca thật = `ℹ pass` trừ dòng tên tệp không có ca con
   (node báo `test/anh-kho-rieng.test.ts` thành một test qua khi cả bốn ca PB4 của tệp bị bỏ qua). Bỏ phép trừ ở HT62.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: job data-api trên CI cài thêm thư viện của app chỉ để dùng gói `pg`, tốn thêm khoảng một phút mỗi lượt CI.
