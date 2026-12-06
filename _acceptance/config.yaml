@@ -563,6 +563,8 @@ executors:
     ht48_may_thu: "bash db/db-thu.sh oneinvest_suite_ht48 --chay node _acceptance/slo-s02-tam-ngay-canh-bao-dem-dau/probes/may-thu.mjs"   # slo-s02-tam-ngay-canh-bao-dem-dau E8 — số chạy thử 140 trên bản chép máy thu (S4 Mac mini, khoá s4)
     scc_do_hang_ngay: "cd app && node --import tsx --test tests/do-hang-ngay-che.test.tsx"   # sync-cloud-che-ten-nguon-moi-cot E4 Ops do-hang-ngay che detail
     scc_kho: "node --test pipeline/tests/sync-cloud-kho-xet.test.mjs && node _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"   # sync-cloud-che-ten-nguon-moi-cot E5 lượt khô trên máy thu thật (cổng chết, lsof, so --chi-may-thu, so mã cũ ở merge-base, hai chiều đỏ, đột biến thước); ngoài CI
+    ng1_test: "bash db/db-thu.sh oneinvest_suite_ng1 --chay-trong node --test --test-concurrency=1 pipeline/tests/tong-hop-nguoi.itest.mjs"   # tong-hop-theo-nguoi E1–E8, DB trống từ migration
+    ng1_doi_chieu: "node pipeline/lib/tong-hop-nguoi.mjs --doi-chieu --thu-pha"   # tong-hop-theo-nguoi E9: chỉ đọc trên DB máy thu (hoặc bản chép M5), ngoài CI
     vt1_dem: "bash pipeline/scripts/gan-tin-db.sh dem"   # M5: VT1_NGUON=oneinvest_may_thu (mặc định oneinvest); bản chép dùng một lần, áp 148   # gan-tin-len-cloud E1 — đếm theo mức trên DB máy thu, chỉ đọc, một snapshot
     vt1_view: "bash db/db-thu.sh oneinvest_suite_vt1 --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-len-cloud.itest.mjs"   # gan-tin-len-cloud E2, E3 — ma trận view trên lược đồ cấy
     vt1_sync: "bash db/db-thu.sh oneinvest_suite_vt1s --chay node --test --test-concurrency=1 pipeline/sync-cloud-gan-tin.test.mjs"   # gan-tin-len-cloud E4–E6 — sync với cloud giả
