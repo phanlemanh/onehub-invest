@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: dien-tich-suy-ra-len-cong
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason: mọi eval máy đạt (E1–E6, E8–E11), E7 judgment PASS mang từ vòng 3 (inputs không đổi) chờ người ghi đè theo hạng T3; ca đỏ R3-1 (E4b) của vòng 3 xanh trên DB có 158; suite app_ui lượt chính exit 1 chỉ vì một ca huỷ (DTD-3 quá hạn 120 s ở tải 12–15, 0 ca đỏ), lượt bù tệp DTD ở tải 5.19 đạt 3/3 — theo phán của GS ca thời gian dưới tải cao không tính; chạy lại trọn suite app_ui 06/12 trong khe yên (tải 1.87) exit 0, 0 đỏ, 0 huỷ; soát mã phần đổi không thấy lỗi chặn
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và bộ chụp trên M5; đọc bốn ảnh E6) + hội đồng E7 vòng 3 mang theo (năm tệp inputs không đổi) + soát mã phần đổi vòng 4 (tác tử riêng ngữ cảnh mới, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: dien-tich-suy-ra-len-cong
