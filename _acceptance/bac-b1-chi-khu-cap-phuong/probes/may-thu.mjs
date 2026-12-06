@@ -63,7 +63,9 @@ let hTruoc;
 const gio = async (sql) => { const t = performance.now(); await c.query(sql); return performance.now() - t; };
 const trungVi = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 try {
-  await c.query("BEGIN");
+  // REPEATABLE READ: mọi câu đếm trong giao dịch đọc cùng một ảnh dữ liệu. BEGIN trần (READ COMMITTED) làm lượt đỏ
+  // repin-20261206T034246Z-86390: lượt nạp S06 ghi tin mới giữa các câu, S06 luật 146 169755 > luật cũ 169750.
+  await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
   await c.query("SET LOCAL lock_timeout = '5s'");
   await c.query("SET LOCAL statement_timeout = '10min'");
   await c.query("SELECT pg_advisory_xact_lock(56056)");   // cùng khoá với bac-du-lieu.mjs --write; chờ quá lock_timeout thì dừng
