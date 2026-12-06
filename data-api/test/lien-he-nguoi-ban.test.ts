@@ -24,10 +24,14 @@ process.env.DATA_API_AUTH = "db";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // Cột cấm thứ ba mang tên nền tảng nhắn tin của S03: tên rút lúc chạy từ db/migrations qua bộ đọc tầng A (ngoài data-api/),
-// để cây data-api/ — bản công khai — không chứa tên nguồn thật (bộ soát PB5).
-const tangA = await import(pathToFileURL(path.join(GOC, "scripts/lib/tier-a-source-names.mjs")).href);
-const COT_UID = `${tangA.fold(tangA.sourceRegistrySeeds(GOC).find((e: { code: string }) => e.code === "S03").realName)}_uid`;
-if (!/^[a-z][a-z0-9_]*$/.test(COT_UID)) throw new Error("PB18: tên cột cấm rút từ migration không hợp lệ");
+// để cây data-api/ — bản công khai — không chứa tên nguồn thật (bộ soát PB5). Nạp trong ca AC-5, không ở mức tệp: các ca
+// khác không cần tệp nào ngoài data-api/ (như AC-7 chỉ cần pipeline/mappings.yaml).
+async function cotUid(): Promise<string> {
+  const tangA = await import(pathToFileURL(path.join(GOC, "scripts/lib/tier-a-source-names.mjs")).href);
+  const cot = `${tangA.fold(tangA.sourceRegistrySeeds(GOC).find((e: { code: string }) => e.code === "S03").realName)}_uid`;
+  if (!/^[a-z][a-z0-9_]*$/.test(cot)) throw new Error("PB18: tên cột cấm rút từ migration không hợp lệ");
+  return cot;
+}
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
 const authMod = await import("../src/middleware/auth.js");
@@ -243,6 +247,7 @@ test("PB18-AC-4 phoneBasis và dạng liên hệ", async () => {
 
 test("PB18-AC-5 trường cấm và tin ẩn", async () => {
   const loi: string[] = [];
+  const COT_UID = await cotUid();
   await sql(`ALTER TABLE sale_offer_records ADD COLUMN IF NOT EXISTS seller_birth_date text, ADD COLUMN IF NOT EXISTS seller_gender text, ADD COLUMN IF NOT EXISTS ${COT_UID} text`);
   await sql(`UPDATE sale_offer_records SET seller_birth_date = $1 || '-ns', seller_gender = $1 || '-gt', ${COT_UID} = $1 || '-uid'`, [CANH]);
   const goc = (await sql("SELECT pg_get_viewdef('sale_offers'::regclass, true) AS d"))[0].d as string;

@@ -1,0 +1,8 @@
+{"ts":"2026-12-06T09:57:05Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E1","run_id":"cimd-E1-r1-20261206T095705Z","exit_code":0,"cmd":"config:executors.script.cimd_ci_github"}
+{"ts":"2026-12-06T09:33:40Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E2","run_id":"cimd-E2E4-r1-20261206T093339Z","exit_code":0,"cmd":"config:executors.script.cimd_hai_chieu"}
+{"ts":"2026-12-06T09:43:32Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E3","run_id":"cimd-E3-r1-20261206T094322Z","exit_code":0,"cmd":"config:executors.test.pb16"}
+{"ts":"2026-12-06T09:33:40Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E4","run_id":"cimd-E2E4-r1-20261206T093339Z","exit_code":0,"cmd":"config:executors.script.cimd_hai_chieu"}
+{"ts":"2026-12-06T09:33:46Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E5","run_id":"cimd-E5-r1-20261206T093346Z","exit_code":0,"cmd":"config:executors.test.pb5_ten_nguon"}
+{"ts":"2026-12-06T09:49:50Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E6","run_id":"cimd-E6-r1-20261206T094937Z","exit_code":0,"cmd":"config:executors.test.pb18"}
+{"ts":"2026-12-06T10:22:29Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E7","run_id":"cimd-E7-r1-20261206T102221Z","exit_code":1,"cmd":"config:executors.script.pb18_pha"}
+{"ts":"2026-12-06T09:34:23Z","sha":"8c4908635e41b378b6ffa439ede4b9a03ecfe61e","round":1,"evalId":"E8","run_id":"cimd-E8-r1-20261206T093350Z","exit_code":0,"cmd":"config:executors.script.cimd_tsc_vercel"}
