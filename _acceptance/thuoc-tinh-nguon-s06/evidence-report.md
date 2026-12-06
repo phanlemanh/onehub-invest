@@ -3,14 +3,14 @@ schema_version: 2
 feature_slug: thuoc-tinh-nguon-s06
 verdict: PASS
 failed_evals: []
-verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 4 sau sửa test cho CI; vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
+verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 5 chấm bù E2, E7 sau gộp main 66bd8cb1; vòng 4 sau sửa test cho CI; vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c4becc09724d74dc668e8ad0bb47bfa737218645
+verified_commit: 98a14ca17ce472cd7e3a76114ddffe7591aa4e54
 human_signoff: Mạnh 2026-12-06
 ---
 
-# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 4 — sửa test cho CI thiếu DB thử)
+# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 5 — chấm bù E2, E7 sau gộp main)
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,6 +21,29 @@ human_signoff: Mạnh 2026-12-06
 | E5 | AC-8 | ui-check | PASS |
 | E6 | AC-9 | test | PASS |
 | E7 | AC-10 | test | PASS |
+
+## Vòng 5 (chấm bù E2, E7 sau gộp main 66bd8cb1)
+
+Mã chấm `98a14ca17ce472cd7e3a76114ddffe7591aa4e54`: commit gộp `origin/main` @`66bd8cb1f` (#687, GC2) vào nhánh, sau chữ ký Cổng
+Bằng chứng. Xung đột duy nhất là dòng VB-AC-1 của `pipeline/scripts/vocab.test.mjs` (TS1 thêm hai trục, GC2 thêm một trên cùng nền):
+sửa thành 29 trục, 150 nhãn; `vocab --check` khớp 5/5 đích, `vocab.test.mjs` 16/16 trên Mac mini, không DB. Theo phán GS 06/12
+(«cách (c)», khuôn #719 `53f188461`):
+
+- `git diff --name-only c4becc09 98a14ca1` ngoài `_acceptance/` có 31 tệp: phía main là GC2 (`db/migrations/154_dien_tich_suy_ra_dai.sql`,
+  `pipeline/lib/dien-tich-suy-ra.mjs`, `pipeline/scripts/dien-tich-suy-ra*.{mjs,sh}`, `pipeline/sql/430_dien_tich_suy_ra.sql`,
+  `pipeline/transform-zalo.mjs`, `pipeline/mappings.yaml` và ba tệp `vocab.generated`), TT1 (`pipeline/sql/460_thuoc-do-tre.sql`,
+  `scripts/thuoc-dang-den-invest*.mjs`), data-api liên hệ người bán, tài liệu và tệp sinh; phía nhánh là commit sửa CI `bcb894cda`
+  (`pipeline/lib/nap-045.mjs`, `scripts/kiem-tin-rao-gan-khu-vuc.test.mjs`, `scripts/suite-neu-doi.mjs`) và `vocab.test.mjs` vừa nói.
+  Soát theo `paths` từng eval: chỉ E2 và E7 bị chạm, đúng một tệp `db/migrations/154_dien_tich_suy_ra_dai.sql` (khớp `db/migrations/**`).
+- E2 (`…E2-20261206T160946Z-r5`) 11/11, E7 (`…E7-20261206T160954Z-r5`) 3/3 trên M5, worktree `cham-ts1-e3` ở đúng `98a14ca1`,
+  `git fetch origin main` trước lượt (`origin/main` `66bd8cb1f`), cụm dùng một lần của `db/db-thu.sh --chay-trong` dựng từ
+  `db/migrations` (có 154 và 169); không ca nào bỏ qua.
+- E1, E3–E6 mang sang kết quả vòng trước: diff trên không chạm `paths` của chúng.
+- Tám lệnh suite mang sang vòng 3: diff trên không chạm `paths` của eval nào ngoài E2, E7; phần mã main mang vào đã qua lưới của chính
+  PR gộp nó (#687, #697), và ci-test của #717 chạy lại trên đầu `98a14ca1`.
+
+Log `evidence/cham-bu-0612/E2-r5.log`, `E7-r5.log`: chữ trùng log vòng 4 đã quét (0 chỗ trúng tên nguồn), chỉ khác số đo thời gian và
+cổng cụm. Chữ ký người không đổi.
 
 ## Vòng 4 (sửa test cho CI thiếu DB thử)
 
@@ -113,12 +136,13 @@ chấm chạy lại theo hồ sơ.
     ✔ chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4
 
 - eval: E2
-  run_id: thuoc-tinh-nguon-s06-E2-20261206T131211Z-r4
+  run_id: thuoc-tinh-nguon-s06-E2-20261206T160946Z-r5
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
-  verified_at: 2026-12-06T13:12:18Z
+  verified_at: 2026-12-06T16:09:54Z
   output: |
+    Vòng 5 ở 98a14ca1 (log evidence/cham-bu-0612/E2-r5.log): 11/11 ca đạt, không ca nào bỏ qua; cụm dựng từ db/migrations có 154 của GC2.
     Vòng 4 ở c4becc09 (log evidence/cham-bu-0612/E2-r4.log): 11/11 ca đạt, không ca nào bỏ qua.
     Vòng 3 lượt c ở 6eb0f029 (log evidence/cham-bu-0612/E2-c.log; lượt ở 99584f22: E2.log), cùng kết quả vòng 1:
     11/11 ca đạt trên DB trống của lượt: view sale_offers giữ cột cũ đúng tên, đúng thứ tự, ba cột mới ở cuối; chạy migration lần hai
@@ -182,12 +206,13 @@ chấm chạy lại theo hồ sơ.
     lời gọi cloud. ✔ chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì soát in đúng câu ấy. Không lệnh nào chạm cloud trong lượt chấm.
 
 - eval: E7
-  run_id: thuoc-tinh-nguon-s06-E7-20261206T131219Z-r4
+  run_id: thuoc-tinh-nguon-s06-E7-20261206T160954Z-r5
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs
-  verified_at: 2026-12-06T13:12:25Z
+  verified_at: 2026-12-06T16:10:00Z
   output: |
+    Vòng 5 ở 98a14ca1 (log evidence/cham-bu-0612/E7-r5.log): 3/3 ca đạt, không ca nào bỏ qua.
     Vòng 4 ở c4becc09 (log evidence/cham-bu-0612/E7-r4.log): 3/3 ca đạt, không ca nào bỏ qua.
     Vòng 3 lượt d ở 6eb0f029 (log evidence/cham-bu-0612/E7-d.log; lượt c đỏ vì môi trường, xem mục Vòng 3), cùng kết quả vòng 1:
     3/3 ca đạt trên DB trống của lượt: tin S03, S05 giữ cột cũ qua 169 và resolve, ba cột mới NULL; tin S06 cùng lượt có cột mới.
