@@ -7,6 +7,7 @@ verified_by: M5.chấm-2 — làn tay, run-log ghi lúc chạy (Workflow không 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d4437834878a5510163b087b331569c2fb3c66aa
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 2)

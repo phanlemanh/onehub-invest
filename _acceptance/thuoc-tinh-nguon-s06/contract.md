@@ -5,7 +5,7 @@ slug: thuoc-tinh-nguon-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli, web]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-05-thuoc-tinh-nguon-s06-design.md
 veto_state:
 veto_opened_at:
@@ -155,3 +155,6 @@ Tầng: số nguyên 1–100, hiện như cột `floor_raw` sẵn có.
 
 - Số migration xin ở sổ số migration của giám sát trước khi viết tệp.
 - Mọi ca chạm DB máy thu chạy dưới khoá s4 hay trên M5.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Năm tin S06 ghi pháp lý bằng chữ chưa có trong bảng chín chữ nên Trang tin của chúng không có dòng «Pháp lý»; các dòng khác vẫn hiện.
+  - Ngoài-2: Bộ nạp lại view của test và phép đo chưa có ca riêng trên DB đã áp 169; đường chạy thật không dùng nó.
