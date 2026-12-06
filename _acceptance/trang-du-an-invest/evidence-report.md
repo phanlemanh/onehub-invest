@@ -270,7 +270,13 @@ rỗng), mã chạy giống hệt `verified_commit`.
   verified_at: 2026-12-05T23:39:27Z
   ghi_chu: 1474 ca, 1460 đạt, 14 bỏ qua, 0 hỏng (ON12-AC-5 nay xanh trên DB chép từ oneinvest_may_thu); 867 giây, khe một mình khởi ở tải 1.11. Lượt 19:21:20Z (mã 143, 49 giây) là lượt người chấm dừng theo lời GS giữ M5 cho làn khác — không phải kết quả; dòng giữ trong run-log.
 
-<!-- PIPELINE_THAT -->
+- cmd: config:executors.suite.pipeline_that
+  run_id: trang-du-an-invest-suite_pipeline_that-20261206T030132Z-r2
+  exit_code: 0
+  verified_at: 2026-12-06T03:43:31Z
+  ghi_chu: 37 ca, 37 đạt, 0 hỏng; 2519 giây (trần 2981), khe một mình khởi ở tải 2.06. Ba lượt trước trong run-log không phải kết quả:
+    00:00:28Z vượt trần (tải 11–17; dòng ghi sau từ tom.log vì bộ chạy bị dừng cùng cây, exit_code null), 01:00:07Z mã 143 vượt trần
+    (2982 giây, 30 đạt, 2 bị cắt, tải 11–17), 01:57:20Z mã 143 sau 103 giây (người chấm dừng theo lời GS nhường M5 cho HG1 E8).
 
 ## Known limits
 
