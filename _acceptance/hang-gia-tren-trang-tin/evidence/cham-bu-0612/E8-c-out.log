@@ -1,0 +1,34 @@
+tin rời tập hiện trong lúc đo: 41
+ô | cấp×chiều: loader / đếm độc lập
+vn-hanoi|sale | du_an|cao: 691/691 · du_an|ngang: 16/16 · du_an|thap: 377/377 · phuong|cao: 1299/1299 · phuong|ngang: 70/70 · phuong|thap: 1486/1486
+  đối chứng bỏ trần lệch ở vn-hanoi|sale: du_an|cao, phuong|cao
+vn-hanoi|rent_lt | du_an|cao: 168/168 · du_an|ngang: 7/7 · du_an|thap: 108/108 · phuong|cao: 1153/1153 · phuong|ngang: 124/124 · phuong|thap: 1329/1329
+  đối chứng bỏ trần lệch ở vn-hanoi|rent_lt: phuong|cao, du_an|cao
+vn-hcmc|sale | du_an|cao: 880/880 · du_an|ngang: 78/78 · du_an|thap: 562/562 · phuong|cao: 8043/8043 · phuong|ngang: 332/332 · phuong|thap: 9242/9242
+  đối chứng bỏ trần lệch ở vn-hcmc|sale: phuong|cao, du_an|cao
+vn-hcmc|rent_lt | du_an|cao: 2240/2240 · du_an|ngang: 193/193 · du_an|thap: 1403/1403 · phuong|cao: 17384/17384 · phuong|ngang: 1233/1233 · phuong|thap: 21201/21201
+  đối chứng bỏ trần lệch ở vn-hcmc|rent_lt: phuong|cao, du_an|cao
+vn-da-nang|sale | du_an|cao: 41/41 · du_an|ngang: 2/2 · du_an|thap: 19/19 · phuong|cao: 697/697 · phuong|ngang: 32/32 · phuong|thap: 844/844
+  đối chứng bỏ trần lệch ở vn-da-nang|sale: du_an|cao, phuong|cao
+vn-da-nang|rent_lt | du_an|cao: 132/132 · du_an|ngang: 17/17 · du_an|thap: 87/87 · phuong|cao: 1207/1207 · phuong|ngang: 141/141 · phuong|thap: 1751/1751
+  đối chứng bỏ trần lệch ở vn-da-nang|rent_lt: phuong|cao, du_an|cao
+vn-hai-phong|sale | phuong|cao: 17/17 · phuong|ngang: 4/4 · phuong|thap: 26/26
+  đối chứng bỏ trần lệch ở vn-hai-phong|sale: phuong|cao
+vn-hai-phong|rent_lt | (không tin)
+vn-hung-yen|sale | du_an|cao: 2/2
+vn-hung-yen|rent_lt | (không tin)
+(khác)|* | (không tin)
+TỔNG 74638 · du_an|cao 4154 · du_an|ngang 313 · du_an|thap 2556 · phuong|cao 29800 · phuong|ngang 1936 · phuong|thap 35879
+tập sale: loader 31134 (trước) / 31134 (sau) · câu đếm 31134
+  đối chứng tập sale: câu đếm bỏ cửa sổ 30 ngày (68999) bị bắt (đúng kỳ vọng)
+tập rent_lt: loader 61544 (trước) / 61544 (sau) · câu đếm 61544
+  đối chứng tập rent_lt: câu đếm bỏ cửa sổ 30 ngày (98790) bị bắt (đúng kỳ vọng)
+số ghim du_an|thap: 2556 / 2844 (-10.1%)
+số ghim du_an|ngang: 313 / 346 (-9.5%)
+số ghim du_an|cao: 4154 / 4548 (-8.7%)
+số ghim phuong|thap: 35879 / 37838 (-5.2%)
+số ghim phuong|ngang: 1936 / 2034 (-4.8%)
+số ghim phuong|cao: 29800 / 31562 (-5.6%)
+đối chứng đỏ: kỳ vọng bỏ trần lệch 7 ô qua cùng bộ so (đúng kỳ vọng)
+đối chứng mã thoát: cấy một ô lệch (vn-hcmc|sale|du_an|thap) → 1 (kỳ vọng 1) · bỏ phép so số ghim → 0 (kỳ vọng 0)
+KHỚP Ô: lệch 0 ở mọi ô, hai tập bằng nhau; chỉ tổng lệch quá ±3% số ghim — thoát 4
