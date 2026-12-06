@@ -1,0 +1,16 @@
+(node:2789) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DA13-E4/du-an-day-du-va-du-an-thieu (691.392917ms)
+✔ DA13-E5/404-308-noindex (382.577375ms)
+✔ DA13-E6/tin-cua-du-an (686.398ms)
+✔ DA13-E7/khong-lo-nguon-sdt (226.63225ms)
+✔ DA13-E10/vung-tin-ba-trang-thai (177.97675ms)
+✔ DA13-E16/ten-du-an-thanh-lien-ket (182.035583ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3263.015708
