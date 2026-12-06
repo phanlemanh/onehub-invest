@@ -7,6 +7,7 @@ verified_by: M5.chấm-2 — làn tay, run-log ghi lúc chạy (Workflow không 
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 5f49fa38a4880aeaef54b4eb50067d1f19aa7ec3
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: trang-du-an-invest (S4 vòng 2)
@@ -228,6 +229,7 @@ rỗng), mã chạy giống hệt `verified_commit`.
     Năm câu (của ai, pháp lý, giá CĐT, còn bao nhiêu căn, có tin nào) trả lời được ngay màn đầu ở 1280 px; không có «thẻ luật»,
     «nút», mã S0x. Vấp: huy hiệu «Đang mở bán» cạnh «Tình trạng: Chưa có thông tin»; «Căn CĐT còn 342 · Trên 342 căn»; Toà và Phân khu
     còn tên trùng khác lối viết. Ca sát ngưỡng: «Theo danh bạ», «Trên 342 căn trong quỹ».
+  human_override: Mạnh 2026-12-06 — Đạt
 
 ### Lệnh suite (hồi quy)
 

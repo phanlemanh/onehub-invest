@@ -5,7 +5,7 @@ slug: trang-du-an-invest
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: docs/superpowers/specs/2026-12-05-trang-du-an-invest-design.md
@@ -126,3 +126,7 @@ nguồn). `[GIẢ ĐỊNH]` không có dòng nào.
   (mới; thêm glob vào `design.surface_globs`), `scripts/quet-ten-nguon-html.mjs`, `CONTEXT.md`, `.claude/skills/onehub-ui/routes.md`,
   `_acceptance/config.yaml` (khoá executor).
 - Đường nền chưa chạy: cần khoá s4 trên Mac mini hoặc phiên soát M5.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-3: Ô quỹ căn có thể ghi số căn chủ đầu tư còn bằng tổng quỹ (342 / 342); soát khi nạp bản chụp quỹ căn mới.
+  - Ngoài-4: Trang có thể cùng lúc hiện huy hiệu «Đang mở bán» và ô «Tình trạng: Chưa có thông tin», vì chữ tiến độ của nguồn không lên cloud.
+  - Ngoài-5: Quy mô dạng «12.5 m²» còn dấu chấm thay vì «12,5 m²»; hôm nay 0/62 dự án có dạng này, sửa khi chạm lại tệp.
