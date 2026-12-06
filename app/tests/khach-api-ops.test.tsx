@@ -14,7 +14,9 @@ import { taoNguoi } from "./helpers/phien-thu"
 import { moTrang } from "./helpers/trang-that"
 
 const DB = process.env.DATABASE_URL ?? ""
-if (!/oneinvest_suite_/.test(DB)) throw new Error(`PB16 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${DB.split("/").pop()}»)`)
+// CI không có DB thử: cả tệp bỏ qua có lý do (mẫu chung của app/tests). Có DATABASE_URL mà không phải DB thử thì vẫn từ chối.
+const SKIP = DB === "" ? "cần DATABASE_URL trỏ DB thử" : false
+if (!SKIP && !/oneinvest_suite_/.test(DB)) throw new Error(`PB16 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${DB.split("/").pop()}»)`)
 const TOKEN = "pb16-thu-token"
 process.env.OPS_API_TOKEN = TOKEN
 delete process.env.VERCEL
@@ -46,6 +48,7 @@ for (const ten of ["log", "info", "warn", "error", "debug"] as const) {
 }
 
 before(async () => {
+  if (SKIP) return
   ;({ POST } = await import("../src/app/api/v1/ops/api-clients/route"))
   ;({ GET: getSourceGroups } = await import("../src/app/api/v1/ops/source-groups/route"))
   kh = await import("../src/lib/khach-api")
@@ -62,6 +65,7 @@ before(async () => {
   for (const vai of ["viewer", "ops", "admin", "owner"]) N[vai] = { ...(await taoNguoi(c, vai)), role: vai }
 })
 after(async () => {
+  if (SKIP) return
   await c.end()
   await pool.end()
 })
@@ -69,7 +73,7 @@ after(async () => {
 // Suite chung của app chạy trên bản chép DB chung, nơi 141 chưa áp (141 tạo role cấp cụm nên không nạp vào cụm chung). Ở đó, và CHỈ
 // ở đó, bảy ca nhường cho eval E1–E7 (executors.test.pb16, cụm dùng một lần có 141). Chạy ngoài suite chung mà thiếu bảng thì đỏ.
 const ca = (ten: string, fn: () => Promise<void>) =>
-  test(ten, async (t) => {
+  test(ten, { skip: SKIP }, async (t) => {
     if (process.env.ONEHUB_SUITE_CHUNG === "1") {
       const r = await c.query("SELECT to_regclass('public.api_clients') IS NOT NULL AS co")
       if (!r.rows[0].co) return t.skip("chưa có 141 ở DB này — chạy riêng qua executor pb16")
