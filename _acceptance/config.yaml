@@ -781,7 +781,7 @@ executors:
     ci_local_cay: "node scripts/ci-test-local.mjs --cay"   # AU11 AC-7 — ma trận cấy lỗi 5×5
     ci_local_agent_types: "node scripts/ci-test-local.mjs --agent-types"   # AU11 AC-5 — agent cài sạch tsc
     ht53_ci_app: "node scripts/ci-test-local.mjs --job app"   # ci-test-local-chay-user-thuong (HT53) E4 — job app trên bản sạch, container node bằng user thường
-    ht61_npm_test: "bash db/db-thu.sh oneinvest_suite_dapi_ht61 --chay sh -c 'cd data-api && npm test'"   # ci-chay-test-data-api (HT61) E1 — script test mới của data-api, trọn 11 tệp trên DB thử
+    ht61_npm_test: "bash _acceptance/ci-chay-test-data-api/probes/e1-npm-test.sh"   # ci-chay-test-data-api (HT61) E1 — npm test data-api trọn bộ trên DB thử oneinvest_suite_dapi_ht61; lưu nhật ký theo sha cho E6 (lời Mạnh 06/12, lối a)
     ht61_local: "node scripts/ci-test-local.mjs --job data-api"   # ci-chay-test-data-api (HT61) E3 — job data-api của CI trên bản sạch (PostGIS tạm, user thường)
     ht61_cay: "node scripts/ci-test-local.mjs --cay-test data-api"   # ci-chay-test-data-api (HT61) E4 — chiều đỏ: lỗi logic kiểu đúng trong mã data-api → job data-api đỏ ở bước test
     ht61_khong_gay: "node --test --test-concurrency=1 scripts/ci-test-module.test.mjs scripts/ci-test-local.test.mjs"   # ci-chay-test-data-api (HT61) E5 — test của AU11, HT53 không gãy

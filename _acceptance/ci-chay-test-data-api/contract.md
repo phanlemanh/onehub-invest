@@ -39,7 +39,8 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
 - AC-5: Given các test sẵn có của AU11 và HT53 (`scripts/ci-test-module.test.mjs`, `scripts/ci-test-local.test.mjs`), When chạy,
   Then xanh; ma trận cấy 5×5 của AU11 (bảng `CAY`) không đổi.
 - AC-6: Given nhánh đã đẩy và lượt `ci-test` trên đúng HEAD đã xong, When chạy probe đo runner, Then job `data-api` thành công,
-  nhật ký báo `ℹ pass 58`, `ℹ fail 0` và bảy ca bỏ qua đúng tên; probe in `ℹ tests`, `ℹ pass`, `ℹ skipped` và thời lượng từng
+  số ca thật trong nhật ký bằng số ca thật của E1 ở cùng sha trừ bảy ca bỏ qua (lời Mạnh 06/12, lối a — thôi chốt cứng 58),
+  `ℹ fail 0` và bảy ca bỏ qua đúng tên; probe in `ℹ tests`, `ℹ pass`, `ℹ skipped` và thời lượng từng
   job cạnh số trước (data-api 0,3′, pipeline p50 11,5′). Ngưỡng (GS phán 05/12): job data-api không quá 11,5′; vượt → dòng
   `VƯỢT`, P4 báo GS trước khi trình Cổng Bằng chứng, eval không đỏ.
 - AC-7: Given diff nhánh so `origin/main`, When quét, Then chỉ đổi `.github/workflows/ci-test.yml`, `data-api/package.json`,
