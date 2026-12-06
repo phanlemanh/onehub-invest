@@ -3,7 +3,7 @@ schema_version: 2
 feature_slug: dien-tich-suy-ra-len-cong
 verdict: PENDING-JUDGMENT
 failed_evals: []
-reason: mọi eval máy đạt (E1–E6, E8–E11), E7 judgment PASS mang từ vòng 3 (inputs không đổi) chờ người ghi đè theo hạng T3; ca đỏ R3-1 (E4b) của vòng 3 xanh trên DB có 158; suite app_ui lượt chính exit 1 chỉ vì một ca huỷ (DTD-3 quá hạn 120 s ở tải 12–15, 0 ca đỏ), lượt bù tệp DTD ở tải 5.19 đạt 3/3 — theo phán của GS ca thời gian dưới tải cao không tính; soát mã phần đổi không thấy lỗi chặn
+reason: mọi eval máy đạt (E1–E6, E8–E11), E7 judgment PASS mang từ vòng 3 (inputs không đổi) chờ người ghi đè theo hạng T3; ca đỏ R3-1 (E4b) của vòng 3 xanh trên DB có 158; suite app_ui lượt chính exit 1 chỉ vì một ca huỷ (DTD-3 quá hạn 120 s ở tải 12–15, 0 ca đỏ), lượt bù tệp DTD ở tải 5.19 đạt 3/3 — theo phán của GS ca thời gian dưới tải cao không tính; chạy lại trọn suite app_ui 06/12 trong khe yên (tải 1.87) exit 0, 0 đỏ, 0 huỷ; soát mã phần đổi không thấy lỗi chặn
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và bộ chụp trên M5; đọc bốn ảnh E6) + hội đồng E7 vòng 3 mang theo (năm tệp inputs không đổi) + soát mã phần đổi vòng 4 (tác tử riêng ngữ cảnh mới, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
@@ -32,6 +32,10 @@ Ghi lượt (sổ `evidence/s4-m5-r4/ket`, `bu/ket`, `e6/ket`):
   (17:20:35Z–17:20:41Z): DTD-1, DTD-2, DTD-3 đạt, DTD-3 1,4 s (`evidence/s4-m5-r4/bu/dtd.log`). Giới hạn: lượt bù chạy
   `--test-concurrency=1` một tệp, còn suite chạy `--test-concurrency=8` cả bộ trên cùng DB; lượt bù không phân biệt được hết hạn do
   CPU hay do chờ khoá giữa các ca chạy song song.
+- app_ui chạy lại trọn bộ (GS 05/12, sổ `evidence/s4-m5-r4/ui-lai/ket`): khuôn DB dựng lại y lượt chính (05:07:11Z, 93 s; 2457 tin
+  dải, chỉ mục 168 có), rồi suite chạy một lượt trên bản chép trong khe yên (tải 1′ < 6, không app_ui hay pipeline_that nào khác,
+  không làn ghim) từ 05:08:54Z, tải 1.87/1.56, xong 05:18:04Z: 1443 ca, 1424 đạt, 0 đỏ, 0 huỷ, 19 bỏ qua, exit 0. Khối suite app_ui
+  dưới đây mang run_id lượt này.
 - E6 lần đầu hỏng vì lỗi hạ tầng của phiên chấm: vòng chính tự gọi E6 khi xong, và phiên chấm còn khởi một bản E6 riêng; hai bản
   chạy chồng (17:11:46Z và 17:12:08Z) trên cùng DB `oneinvest_suite_gc3ui_e6`, bản này xoá DB của bản kia giữa lúc nạp
   (`evidence/s4-m5-r4/e6-chong/`). E6 chạy lại MỘT lần 17:20:43Z–17:25:18Z (`evidence/s4-m5-r4/e6/`).
@@ -63,6 +67,7 @@ Ghi lượt (sổ `evidence/s4-m5-r4/ket`, `bu/ket`, `e6/ket`):
 | pipeline_that | 0 | 37/37 (cũng là E11) |
 | app_ui | **1** | 1443 ca, 1423 đạt, 0 đỏ, 19 bỏ qua, 1 huỷ: DTD-3 quá hạn 120 s ở tải 12–15 — ca thời gian |
 | app_ui · lượt bù tệp DTD | 0 | 3/3 đạt ở tải 5.19, DTD-3 1,4 s |
+| app_ui · chạy lại trọn bộ 06/12 | 0 | 1443 ca, 1424 đạt, 0 đỏ, 0 huỷ, 19 bỏ qua; khe yên, tải lúc bắt đầu 1.87/1.56 (run_id m5-gc3-r4-ui-20261206T030904Z) |
 
 Ca đỏ E4b của vòng 3 xanh: `tin-rao-doi-chieu.test.tsx` chạy riêng (tir_doi_chieu, 14:09:40Z–14:12:29Z, tải 4.38/5.58) 5/5 đạt —
 E4b đối chiếu DB máy thu, E4B-AC-4 (20 tổ hợp, bản phá đỏ), E4B-AC-3 (mỗi sort dưới 700 ms, đo xen kẽ), E4B-AC-7; và trong app_ui.
@@ -150,7 +155,9 @@ E4b đối chiếu DB máy thu, E4B-AC-4 (20 tổ hợp, bản phá đỏ), E4B-
 - eval: E7
   run_id: m5-gc3-r3-e7-20261205T090026Z
   baseline: n-a
-  verifier: hội đồng một tác tử ngữ cảnh mới (feature-loop:cham-doc) của vòng 3, chỉ đọc năm tệp inputs của E7 tại cây bằng 4db5aec32; mang sang vòng 4 vì `git diff --name-only 4db5aec32 7ca6df3d9 -- <năm tệp inputs>` rỗng
+  judged_by: hội đồng một tác tử ngữ cảnh mới (feature-loop:cham-doc) của vòng 3, chỉ đọc năm tệp inputs của E7 tại cây bằng 4db5aec32; mang sang vòng 4 vì `git diff --name-only 4db5aec32 7ca6df3d9 -- <năm tệp inputs>` rỗng
+  verdict: PASS
+  rationale: Chữ của tin dải trên thẻ, trang tin và Ops đều mang nhãn «suy ra» kèm mức, tin thuê không có giá/m², nhãn khớp thuật ngữ «Diện tích · suy ra» và «Khoảng giá/m²» của CONTEXT.md.
   verified_at: 2026-12-05T09:00:26Z
   output: |
     PASS (vòng 3). Thẻ in «≈ a–b m² · suy ra» (offer-card.tsx:34, format.ts:61); tin bán dải in «… tr/m² · suy ra» (offer-card.tsx:41);
@@ -229,10 +236,10 @@ E4b đối chiếu DB máy thu, E4B-AC-4 (20 tổ hợp, bản phá đỏ), E4B-
   verified_at: 2026-12-05T16:38:25Z
 
 - cmd: config:executors.suite.app_ui
-  run_id: m5-gc3-r4-20261205T131235Z
-  exit_code: 1
-  verified_at: 2026-12-05T16:50:02Z
-  note: 0 ca đỏ, 1 ca huỷ (DTD-3 quá hạn 120 s ở tải 12–15); lượt bù chạy riêng tệp DTD ở tải 5.19, 3/3 đạt (run_id m5-gc3-r4-bu-20261205T171400Z, xong 2026-12-05T17:20:41Z, evidence/s4-m5-r4/bu/dtd.log)
+  run_id: m5-gc3-r4-ui-20261206T030904Z
+  exit_code: 0
+  verified_at: 2026-12-06T05:18:04Z
+  note: chạy lại TRỌN suite app_ui một lượt trên M5 tại sha 7ca6df3d9 (GS 05/12), trên bản chép của khuôn DB dựng y lượt chính (154, ghi dải, 158, 168; 2457 tin dải), khe yên — tải lúc bắt đầu 1.87/1.56. 1443 ca, 1424 đạt, 0 đỏ, 0 huỷ, 19 bỏ qua; 550 s (evidence/s4-m5-r4/ui-lai/app_ui.log). Lượt chính trước đó (run_id m5-gc3-r4-20261205T131235Z, xong 2026-12-05T16:50:02Z) exit 1 chỉ vì ca DTD-3 huỷ do quá hạn 120 s ở tải 12–15, 0 ca đỏ; lượt bù tệp DTD (m5-gc3-r4-bu-20261205T171400Z) 3/3 đạt
 
 ## Phép kiểm 168 (DB lượt của E6, evidence/s4-m5-r4/e6/view.log)
 
