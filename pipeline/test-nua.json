@@ -77,6 +77,7 @@
     "scripts/cong-tac-that.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
+    "scripts/gop-nguoi-s06.test.mjs",
     "scripts/deals-phi-ly.test.mjs",
     "scripts/do-hang-ngay.test.mjs",
     "scripts/do-lam-giau.test.mjs",
@@ -114,6 +115,7 @@
     "scripts/tang-tren-tin.test.mjs",
     "scripts/the-duyet-nguoi.test.mjs",
     "scripts/thu-so-s06.test.mjs",
+    "scripts/gom-state-thu-so-s06.test.mjs",
     "scripts/va-doc-tin.test.mjs",
     "scripts/vn-day.test.mjs",
     "scripts/vocab-lint.test.mjs",
@@ -141,6 +143,7 @@
     "scripts/do-gia-thue-sai.test.mjs",
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",
-    "import-s09-danh-ba.test.mjs"
+    "import-s09-danh-ba.test.mjs",
+    "scripts/muc-gan.test.mjs"
   ]
 }

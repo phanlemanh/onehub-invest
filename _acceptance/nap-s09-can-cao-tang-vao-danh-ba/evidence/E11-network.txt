@@ -1,0 +1,1 @@
+E11: driver = ui-capture.sh (playwright-cli) khong doc duoc network -> n-a (driver). Server app cong 3472, log: dev 'GET /login 200'.
