@@ -26,7 +26,7 @@ process.env.NODE_ENV = "test";
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
-const { LISTING_KEY_NAMES, PRICE_RANK_KEYS } = await import("../src/contract/listing.js");
+const { LISTING_KEY_NAMES, LISTING_OPTIONAL_KEYS, PRICE_RANK_KEYS } = await import("../src/contract/listing.js");
 const { KHOA_THU } = await import("../src/lib/listing-key.js");
 
 const DATA_API = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -294,8 +294,13 @@ test("PB2-AC-10c openapi và version", async () => {
   assert.equal(api.info.version, "0.2.0");
   assert.equal((await goi("/health")).than.version, "0.2.0");
   /** Bộ so schema phần tử Listing ↔ tệp hợp đồng: mỗi khoá lệch một dòng «AC-10 openapi lệch hợp đồng: <khoá>». */
+  // Khoá tuỳ chọn (PB18 `listAgent`, chỉ lớp L3 — GS phán lối A 05/12) có trong schema nhưng không trong `required`: so cùng
+  // hợp đồng `LISTING_OPTIONAL_KEYS`, không viết tay tên khoá.
+  const tuyChon = LISTING_OPTIONAL_KEYS.map((k: { key: string }) => k.key);
+  assert.deepEqual(tuyChon.filter((k: string) => (api.components.schemas.Listing.required ?? []).includes(k)), [],
+    "AC-10 khoá tuỳ chọn nằm trong required");
   const lech = (props: Record<string, unknown>) => {
-    const co = Object.keys(props), mong = [...LISTING_KEY_NAMES];
+    const co = Object.keys(props), mong = [...LISTING_KEY_NAMES, ...tuyChon];
     return [...co.filter((k) => !mong.includes(k)), ...mong.filter((k) => !co.includes(k))].map((k) => `AC-10 openapi lệch hợp đồng: ${k}`);
   };
   assert.deepEqual(lech(api.components.schemas.Listing.properties), [], "AC-10 openapi lệch hợp đồng");

@@ -1,0 +1,35 @@
+{
+  "feature_plain": "Trang tin S06 trên Invest hiện thêm tầng, hướng, nội thất, pháp lý lấy từ chính tin đăng, mỗi dòng ghi «theo tin đăng».",
+  "will_do": [
+    {"id": "AC-2", "p": "Sẽ đọc hướng cửa của nhà, đất, mặt bằng từ chữ nguồn ghi trên tin (tám hướng)."},
+    {"id": "AC-3", "p": "Sẽ lấy hướng căn hộ từ mã hướng ban công, giải theo bảng mã hướng cửa; căn hộ chỉ có hướng cửa thì để trống hướng."},
+    {"id": "AC-4", "p": "Sẽ đọc nội thất từ chữ nguồn của từng tin, không suy từ mã số (mã 3 nghĩa khác nhau ở tin bán và tin thuê)."},
+    {"id": "AC-5", "p": "Sẽ đọc pháp lý từ chữ nguồn, giữ đủ chín chữ khác nhau; chữ lạ hay chữ trùng mã số thì bỏ."},
+    {"id": "AC-6", "p": "Sẽ thêm ba cột hướng, nội thất, pháp lý vào dữ liệu tin ở máy thu, không đổi các cột cũ."},
+    {"id": "AC-7", "p": "Sẽ chạy thử trên bản chép DB máy thu ở M5: số tin có từng trường khớp đếm độc lập và nằm trong ±5% số đích đã ghi; có tờ áp đủ năm thứ để áp thật sau khi gộp."},
+    {"id": "AC-8", "p": "Sẽ hiện bốn dòng «Tầng · theo tin đăng», «Hướng · theo tin đăng», «Nội thất · theo tin đăng», «Pháp lý · theo tin đăng» trên Trang tin; trường thiếu thì bỏ dòng."},
+    {"id": "AC-9", "p": "Sẽ chuẩn bị đường lên cloud (danh sách cột cho phép và tệp thêm ba cột) nhưng không chạy lệnh cloud nào trong vòng này."}
+  ],
+  "wont_do": [
+    {"id": "AC-1", "p": "Chặn tầng rác: số 0, số trên 100 và chữ không phải số không thành tầng của tin."},
+    {"id": "AC-10", "p": "Sẽ KHÔNG đổi gì ở tin S03 và S05: cột cũ giữ nguyên, ba cột mới để trống."},
+    {"id": "OOS-1", "p": "Không làm tin S03 (hàng SV2 làm riêng)."},
+    {"id": "OOS-2", "p": "Không làm bộ lọc Ops theo bốn trường (hàng CG12 dựng trên TS1)."},
+    {"id": "OOS-3", "p": "Không đưa bốn trường ra API dữ liệu."},
+    {"id": "OOS-4", "p": "Không tách hướng ban công thành trường riêng, không làm kiểu căn hay tình trạng bàn giao."},
+    {"id": "OOS-5", "p": "Không đưa bốn trường lên thẻ tin trong danh sách, chỉ Trang tin."},
+    {"id": "OOS-6", "p": "Không áp thay đổi lên cloud khi chưa có lời riêng của anh (Hỏi-2)."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mỗi trường được đếm theo nhóm nhà của nguồn và theo bán, thuê trong bảng phủ ca; ô bỏ đều ghi lý do (hướng ban công riêng, phòng trọ không có hướng, căn hộ chỉ có hướng cửa)."},
+    {"i": 1, "p": "Mỗi giá trị có ca riêng: tám hướng (AC-2), bảng mã ban công (AC-3), năm chữ nội thất (AC-4), chín chữ pháp lý (AC-5), tầng hợp lệ và rác (AC-1)."},
+    {"i": 2, "p": "Đi đủ từ bộ đọc (AC-1–5) qua lược đồ (AC-6), chạy thử (AC-7), màn (AC-8), cloud (AC-9) tới nguồn khác (AC-10)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Gộp năm chữ nội thất vào ba mã chuẩn là quyết định về nghĩa mà máy đã tự làm; nay thành Hỏi-3 cho anh, máy khuyên giữ năm chữ."},
+    {"i": 1, "p": "Tên trường pháp lý đi lên cloud mà máy đã tự đặt; nay thành Hỏi-4 cho anh, máy khuyên dùng tên chuẩn RESO."},
+    {"i": 2, "p": "Bản đầu đòi áp lên máy thu trước khi gộp; đã sửa: số chạy thử đo trên bản chép ở M5, có tờ áp đủ năm thứ, áp thật sau khi gộp."},
+    {"i": 3, "p": "Bản đầu không ghi số đích từng trường nên dễ đỏ oan; đã ghi số đích và khoảng ±5% cho bốn trường, chiều đỏ phá đúng mã."},
+    {"i": 4, "p": "Bản đầu chưa có bảng chữ hiện cho từng giá trị; đã viết trước bảng chữ nguồn → mã → chữ hiện, test lặp toàn bảng."}
+  ]
+}
