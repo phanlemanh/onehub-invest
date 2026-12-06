@@ -2,25 +2,37 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { PageHeader, type Crumb } from "@/components/page/page-header";
-import { Badge } from "@/components/reui/badge";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame";
 import { RegionError } from "@/components/states/region-error";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmtCompact, fmtInt } from "@/lib/format";
-import { getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
+import { OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
 import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, firstSeenVi, offerPrice, offerTitle } from "./offer-card";
 import { OfferContact } from "./offer-contact";
-import { OfferLabelHelp } from "./offer-label-help";
+import { OfferDealBlock, rankReason } from "./offer-deal";
 
 const wardHrefOf = (o: PublicOfferDetail) =>
   o.market && !o.atMarketLevel ? `${o.market.path}/${slugifyName(o.ward.name)}` : null;
 
 const listHrefOf = (o: PublicOfferDetail) =>
   o.market ? `${o.market.path}/listings/${o.kind === KIND.rent_lt ? "rent" : "sale"}` : "/vn";
+
+/**
+ * Dòng toà, phân khu (PL37): mỗi tin tối đa một dòng toà, một dòng phân khu. Toà theo tin đăng lấy `block_raw` (VT0) trước, chữ đọc
+ * từ bài sau. Tin đã gắn nút Danh bạ → dòng có tên Danh bạ dùng nhãn trơn «Toà»/«Phân khu»; Danh bạ chưa có tên ở dòng nào thì dòng
+ * ấy giữ giá trị theo tin đăng như trước hàng (GS phán 02/12: không làm mất thông tin đang hiện).
+ */
+export function toaPhanKhuRows(o: PublicOfferDetail): [string, string | null][] {
+  const toaTheoTin: [string, string | null] = [OFFER_BLOCK_LABEL, o.block ?? o.blockPost ?? null];
+  const pkTheoTin: [string, string | null] = [OFFER_SUBZONE_LABEL, o.subzonePost ?? null];
+  const r = o.registry;
+  if (!r?.linked) return [toaTheoTin, pkTheoTin];
+  return [r.block ? ["Toà", r.block] : toaTheoTin, r.subzone ? ["Phân khu", r.subzone] : pkTheoTin];
+}
 
 /** Các dòng thông số, theo thứ tự hiện; trường thiếu thì bỏ, không in chữ «chưa có». */
 export function offerFacts(o: PublicOfferDetail): { label: string; value: string }[] {
@@ -31,7 +43,7 @@ export function offerFacts(o: PublicOfferDetail): { label: string; value: string
     ["WC", o.bathrooms === null ? null : fmtInt(o.bathrooms)],
     ["Số tầng", o.stories === null ? null : fmtInt(o.stories)],
     ["Mặt tiền", o.frontageLength === null ? null : `${fmtCompact(o.frontageLength)} m`],
-    ["Block", o.block],
+    ...toaPhanKhuRows(o),
     ["Tầng", o.floor],
     ["Đường", o.street],
   ];
@@ -59,11 +71,8 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                 <p className="text-muted-foreground text-sm tabular-nums">{fmtCompact(o.pricePerm2)}/m²</p>
               )}
             </div>
-            {o.unverified && (
-              <OfferLabelHelp what="offer">
-                <Badge variant="warning-light">Chưa xác minh</Badge>
-              </OfferLabelHelp>
-            )}
+            <OfferDealBlock offer={o} />
+            {!o.deal && o.rank && <p className="text-muted-foreground text-sm">{rankReason(o.rank)}</p>}
           </FramePanel>
         </Frame>
         <Frame spacing="default" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -93,6 +102,12 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                   <dd className="break-words tabular-nums">{f.value}</dd>
                 </div>
               ))}
+              {o.projectName && (
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-muted-foreground text-xs">Dự án</dt>
+                  <dd className="break-words">{o.projectName}</dd>
+                </div>
+              )}
               <div className="flex min-w-0 flex-col gap-0.5">
                 <dt className="text-muted-foreground text-xs">{wardHref ? "Phường" : "Thị trường"}</dt>
                 <dd className="break-words">
@@ -103,6 +118,12 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
                   )}
                 </dd>
               </div>
+              {wardHref && o.market && (
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-muted-foreground text-xs">Thị trường</dt>
+                  <dd className="break-words">{o.market.name}</dd>
+                </div>
+              )}
             </dl>
           </FramePanel>
         </Frame>

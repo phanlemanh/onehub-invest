@@ -140,10 +140,10 @@ type Payload = Record<string, unknown> & { blocks: Record<string, { windows?: Re
 const NGAY = new Date(NOW + 7 * 3600000).toISOString().slice(0, 10) // ngày VN của mốc ghim
 const lui = (n: number) => new Date(Date.parse(`${NGAY}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10)
 const CU: Milestone[] = [
-  { ngay: lui(2), offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 0, building_ranked: 0 },
-  { ngay: lui(1), offers_total: 5, project_linked: 2, building_linked: 0, project_ranked: 1, building_ranked: 0 },
+  { ngay: lui(2), offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 0, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
+  { ngay: lui(1), offers_total: 5, project_linked: 2, building_linked: 0, project_ranked: 1, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
 ]
-const HOM_NAY: Milestone = { ngay: NGAY, offers_total: 2, project_linked: 1, building_linked: 0, project_ranked: 1, building_ranked: 1 }
+const HOM_NAY: Milestone = { ngay: NGAY, offers_total: 2, project_linked: 1, building_linked: 0, project_ranked: 1, building_ranked: 1, stack_linked: 0, unit_linked: 0 }
 const MONG = [...CU, HOM_NAY]
 
 const admin = new pg.Client({ connectionString: localDbUrl() })
@@ -160,6 +160,9 @@ async function dungMayThu(schema: string, extra: () => Promise<void> = async () 
   await makeOpsSchema(admin, schema)
   await makeFlowSchema(admin, schema, { fresh: false })
   await admin.query(`INSERT INTO "${schema}".offer_project (offer_id, source, project_node_id, status) VALUES ('o1', 'S03', 1, 'mot_du_an')`)
+  // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+  await admin.query(`INSERT INTO "${schema}".offer_building (offer_id, status, muc) VALUES ('o1', 'gan', 'vung')`)
+  await admin.query(`INSERT INTO "${schema}".offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o1', 'toa', 40)`)
   await admin.query(`INSERT INTO "${schema}".offer_price_rank (offer_id, kind, cap, hang_pct, run_id) VALUES ('o1', 'sale', 'toa', 40, 'sm')`)
   for (const m of CU) await chenMoc(schema, m)
   await extra()
@@ -318,7 +321,7 @@ test("SM1-AC-6 đột biến normalizeFacts bỏ khoá milestones thì đỏ", a
 })
 
 // ---------- AC-7: ma trận chuỗi ngày ----------
-const moc = (ngay: string, n: number): Milestone => ({ ngay, offers_total: 7070, project_linked: n, building_linked: 0, project_ranked: 0, building_ranked: 0 })
+const moc = (ngay: string, n: number): Milestone => ({ ngay, offers_total: 7070, project_linked: n, building_linked: 0, project_ranked: 0, building_ranked: 0, stack_linked: 0, unit_linked: 0 })
 const ngay11 = (d: number) => `2026-11-${String(d).padStart(2, "0")}`
 const chuoi = (o: Record<number, number>) => Object.entries(o).map(([d, n]) => moc(ngay11(Number(d)), n))
 
@@ -359,10 +362,10 @@ const TIN_THEM: Offer[] = [
   ["o5", "S03", "rent_lt", "apartment", 9_000_000, 60, "vn-hanoi-a", IN, [], false],
 ]
 const BON_NGAY: Milestone[] = [
-  { ngay: "2026-10-23", offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 2, building_ranked: 0 },
-  { ngay: "2026-10-24", offers_total: 4, project_linked: 2, building_linked: 0, project_ranked: 2, building_ranked: 1 },
-  { ngay: "2026-10-25", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 2, building_ranked: 1 },
-  { ngay: "2026-10-26", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 3, building_ranked: 1 },
+  { ngay: "2026-10-23", offers_total: 4, project_linked: 1, building_linked: 0, project_ranked: 2, building_ranked: 0, stack_linked: 0, unit_linked: 0 },
+  { ngay: "2026-10-24", offers_total: 4, project_linked: 2, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
+  { ngay: "2026-10-25", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 2, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
+  { ngay: "2026-10-26", offers_total: 4, project_linked: 3, building_linked: 0, project_ranked: 3, building_ranked: 1, stack_linked: 0, unit_linked: 0 },
 ]
 /** Làm tươi bốn ngày, trả DataFlow đọc qua getDataFlow ở chế độ máy thu. */
 async function dungBonNgay(): Promise<DataFlow> {
@@ -380,6 +383,9 @@ async function dungBonNgay(): Promise<DataFlow> {
     async () => {
       await duAn("o2")
       await admin.query(`UPDATE ${s}.offer_price_rank SET cap = 'toa' WHERE offer_id = 'o4'`)
+      // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+      await admin.query(`INSERT INTO ${s}.offer_building (offer_id, status, muc) VALUES ('o4', 'gan', 'vung')`)
+      await admin.query(`INSERT INTO ${s}.offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o4', 'toa', 40)`)
     },
     async () => void (await duAn("o4")),
     async () => void (await hang("o2", "du_an")),
@@ -409,13 +415,16 @@ test("SM1-AC-7 đầu-cuối bốn ngày: mức đổi từng ô, cờ đúng ô
   assert.deepEqual(ketQua, {
     "Có dự án": { doi: "Không đổi so với hôm trước", dungYen: false }, // ô đối chứng: hôm nay bằng hôm qua nhưng các ngày chốt có đổi
     "Khớp toà": { doi: "Không đổi so với hôm trước", dungYen: true },
+    // ON26: lược đồ bốn ngày không có dòng offer_unit — hai ô mới đứng ở 0 như Khớp toà.
+    "Khớp trục": { doi: "Không đổi so với hôm trước", dungYen: true },
+    "Gắn căn": { doi: "Không đổi so với hôm trước", dungYen: true },
     "Có hạng cấp dự án": { doi: "+1 so với hôm trước", dungYen: true },
-    "Có hạng cấp toà": { doi: "Không đổi so với hôm trước", dungYen: false },
+    "Có hạng cấp phân khu, toà": { doi: "Không đổi so với hôm trước", dungYen: false },
   })
 })
 
 // ---------- AC-8: năm DataFlow viết trước ----------
-const m = (ngay: string, project_linked: number, project_ranked: number): Milestone => ({ ngay, offers_total: 7070, project_linked, building_linked: 0, project_ranked, building_ranked: 0 })
+const m = (ngay: string, project_linked: number, project_ranked: number): Milestone => ({ ngay, offers_total: 7070, project_linked, building_linked: 0, project_ranked, building_ranked: 0, stack_linked: 0, unit_linked: 0 })
 const dfGoc = { sources: [], days: [], groups: [], shortStay: { received: 0, stored: 0, withWard: 0, latestAt: null }, mix: { sale: 0, rentLt: 0, shortStay: 0 }, enrichPending: 0 }
 const df = (milestones?: Milestone[]) => ({ ...dfGoc, ...(milestones ? { milestones } : {}) }) as unknown as DataFlow
 const DF_KHONG_DONG = df([])
@@ -423,7 +432,8 @@ const DF_THIEU_KHOA = df()
 const DF_MOT_NGAY = df([m("2026-11-18", 6890, 5432)])
 const DF_DU_NGAY = df([m("2026-11-16", 6800, 5400), m("2026-11-17", 6880, 5422), m("2026-11-18", 6890, 5432)])
 const DF_DUNG_YEN = df([m("2026-11-15", 6800, 5432), m("2026-11-16", 6850, 5432), m("2026-11-17", 6880, 5432), m("2026-11-18", 6890, 5440)])
-const NHAN_O = ["Có dự án", "Khớp toà", "Có hạng cấp dự án", "Có hạng cấp toà"]
+// ON26: sáu ô — Khớp trục, Gắn căn đứng sau Khớp toà.
+const NHAN_O = ["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"]
 
 type Vung = VungMod["MilestoneTrend"]
 async function dung(flow: DataFlow, Comp?: Vung, windowDays = 7) {
@@ -466,8 +476,8 @@ test("SM1-AC-8 một ngày: bốn ô có số, dòng phụ «Chưa có số hôm
   assert.match(txt(oCua(root, "Có dự án")), /Cả khoảng: 6\.890/)
   const bang = dongBang(root)
   assert.equal(bang.length, 7, "bảng ẩn đủ bảy ngày của cửa sổ")
-  assert.deepEqual(bang[6], ["18/11", "6.890", "0", "5.432", "0"])
-  assert.deepEqual(bang[0], ["12/11", "Không có số", "Không có số", "Không có số", "Không có số"])
+  assert.deepEqual(bang[6], ["18/11", "6.890", "0", "0", "0", "5.432", "0"])
+  assert.deepEqual(bang[0], ["12/11", "Không có số", "Không có số", "Không có số", "Không có số", "Không có số", "Không có số"])
   assert.equal(txt(root).includes("Đứng yên 2 ngày"), false, "một ngày không đánh dấu đứng yên")
 })
 async function kiemDu(Comp?: Vung) {
@@ -480,11 +490,11 @@ async function kiemDu(Comp?: Vung) {
   assert.match(txt(oCua(root, "Có dự án")), /Thấp nhất 6\.800 · cao nhất 6\.890/)
   const bang = dongBang(root)
   assert.deepEqual(bang.slice(-3), [
-    ["16/11", "6.800", "0", "5.400", "0"],
-    ["17/11", "6.880", "0", "5.422", "0"],
-    ["18/11", "6.890", "0", "5.432", "0"],
+    ["16/11", "6.800", "0", "0", "0", "5.400", "0"],
+    ["17/11", "6.880", "0", "0", "0", "5.422", "0"],
+    ["18/11", "6.890", "0", "0", "0", "5.432", "0"],
   ])
-  assert.deepEqual([...root.querySelectorAll(".sr-only > table thead th")].map(txt), ["Ngày", ...NHAN_O], "bảng ẩn mang bốn nhãn")
+  assert.deepEqual([...root.querySelectorAll(".sr-only > table thead th")].map(txt), ["Ngày", ...NHAN_O], "bảng ẩn mang sáu nhãn")
   // `<table>` không nhận `width: 1px` của sr-only: đặt thẳng lên bảng thì khung cuộn của trang tràn ngang ở khổ điện thoại.
   assert.equal(root.querySelector("table.sr-only"), null, "sr-only phải ở thẻ bọc, không ở <table>")
 }
@@ -492,7 +502,7 @@ test("SM1-AC-8 đủ ngày: bốn nhãn, phần trăm trên tin đang rao, mức
   await kiemDu()
 })
 test("SM1-AC-8 đột biến đổi mẫu số phần trăm thì đỏ", { timeout: 60_000 }, async () => {
-  const mod = await vungDotBien((s) => doi(s, "today[key] / today.offers_total", "today[key] / today.project_linked"))
+  const mod = await vungDotBien((s) => doi(s, "value / today.offers_total", "value / today.project_linked"))
   await assert.rejects(() => kiemDu(mod.MilestoneTrend), /phần trăm trên tin đang rao/)
 })
 test("SM1-AC-8 có ô đứng yên: đúng ô đó mang cờ «Đứng yên 2 ngày»", { timeout: 60_000 }, async () => {
@@ -522,4 +532,74 @@ test("SM1-AC-8 số dòng chảy lỗi trên cloud: Alert có nút Thử lại, 
   assert.equal(root.querySelector("[data-milestone-trend]"), null, "không được hiện vùng số mốc")
   assert.doesNotMatch(txt(root), /Số mốc S03 theo ngày/)
   assert.doesNotMatch(txt(root), /Chưa có số mốc theo ngày/, "không được hiện chữ trạng thái trống")
+})
+
+// ---------- ON26 (ops-gan-can-s03-doc-offer-unit) AC-5: hai ô Khớp trục, Gắn căn; dòng cũ thiếu khoá → null ----------
+
+/** Ba ngày viết trước: hai ngày đầu là dòng trước ON26 (thiếu stack_linked, unit_linked), ngày ba có 550 / 57. */
+const cu26 = (ngay: string): Milestone => ({ ngay, offers_total: 9700, project_linked: 9200, building_linked: 3100, project_ranked: 7500, building_ranked: 0 })
+const CHUOI26: Milestone[] = [cu26("2026-11-26"), cu26("2026-11-27"), { ...cu26("2026-11-28"), building_linked: 3167, stack_linked: 550, unit_linked: 57 }]
+
+type TileMod = { milestoneTiles: (rows: Milestone[], n: number) => { key: string; label: string; value: number | null; share: number | null; delta: number | null; series: { value: number | null }[] }[] }
+function loiO26(mod: TileMod): string[] {
+  const out: string[] = []
+  const o = mod.milestoneTiles(CHUOI26, 3)
+  const nhan = o.map((t) => t.label)
+  if (JSON.stringify(nhan) !== JSON.stringify(["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"])) out.push(`thứ tự ô: ${nhan.join(", ")}`)
+  for (const [key, ten, mong] of [["stack_linked", "Khớp trục", 550], ["unit_linked", "Gắn căn", 57]] as const) {
+    const t = o.find((x) => x.key === key)
+    if (!t) { out.push(`${ten}: vắng ô`); continue }
+    if (t.value !== mong) out.push(`${ten}: value ${t.value} ≠ ${mong}`)
+    if (t.delta !== null) out.push(`${ten}: delta ${t.delta} ≠ null`)
+    if (t.share === null || Math.abs(t.share - mong / 9700) > 1e-9) out.push(`${ten}: share ${t.share}`)
+    if (t.series[0].value !== null || t.series[1].value !== null) out.push(`${ten}: series ngày cũ ${t.series[0].value}, ${t.series[1].value} ≠ null`)
+  }
+  const toa = o.find((x) => x.key === "building_linked")!
+  if (toa.value !== 3167 || toa.delta !== 67) out.push(`Khớp toà: value ${toa.value}, delta ${toa.delta} — bốn ô cũ phải giữ số`)
+  // Bản tin cũ: ngày mới nhất cũng thiếu hai khoá → value null.
+  const cuHet = mod.milestoneTiles([cu26("2026-11-28")], 3)
+  for (const key of ["stack_linked", "unit_linked"]) {
+    const t = cuHet.find((x) => x.key === key)!
+    if (t.value !== null || t.share !== null || t.delta !== null) out.push(`${key} bản tin cũ: value ${t.value}, share ${t.share}, delta ${t.delta} ≠ null`)
+  }
+  return out
+}
+test("ON26-AC-5 hai ô Khớp trục, Gắn căn: số hôm nay đúng, ngày cũ thiếu khoá thành null, delta null (không NaN, không 0)", async () => {
+  assert.deepEqual(loiO26(await import("../src/components/ops/data-flow/milestone-trend-data")), [])
+})
+/** Lỗi trên màn của hai ô mới với chuỗi CHUOI26: dòng phụ phải là «Chưa có số hôm trước», không NaN, không dấu ±. */
+async function loiMan26(Comp?: Vung): Promise<string[]> {
+  const root = await dung(df(CHUOI26), Comp)
+  const out: string[] = []
+  for (const n of ["Khớp trục", "Gắn căn"]) {
+    const t = txt(oCua(root, n))
+    if (/NaN/.test(t)) out.push(`${n}: delta hiện NaN`)
+    if (!/Chưa có số hôm trước/.test(t)) out.push(`${n}: delta thiếu «Chưa có số hôm trước»`)
+  }
+  return out
+}
+test("ON26-AC-5 trên màn: hai ô mới ghi «Chưa có số hôm trước», không NaN", { timeout: 60_000 }, async () => {
+  assert.deepEqual(await loiMan26(), [])
+})
+test("ON26-AC-5 đột biến bỏ kiểm khoá vắng ở delta → đỏ, thông điệp nêu delta và Khớp trục", { timeout: 60_000 }, async () => {
+  const mod = await vungDotBien((s) => doi(s, "delta: value !== null && d1 !== null ? value - d1 : null,", "delta: value !== null ? value - (d1 as number) : null,"))
+  const loi = await loiMan26(mod.MilestoneTrend)
+  // Bỏ kiểm khoá vắng thì null bị trừ như 0: ô hiện «+550 so với hôm trước» thay vì «Chưa có số hôm trước».
+  assert.ok(loi.includes("Khớp trục: delta thiếu «Chưa có số hôm trước»"), loi.join(" | "))
+})
+test("ON26-AC-5 bản tin cũ (khoá vắng ở ngày mới nhất): ô Khớp trục, Gắn căn in «—»; đối chứng: có khoá in số", { timeout: 60_000 }, async () => {
+  const cu = await dung(df([cu26("2026-11-28")]))
+  for (const n of ["Khớp trục", "Gắn căn"]) {
+    assert.match(txt(oCua(cu, n)), /^\s*(Khớp trục|Gắn căn)\s*—/, `ô «${n}» bản tin cũ phải in «—»`)
+    assert.doesNotMatch(txt(oCua(cu, n)), /NaN/)
+  }
+  const moi = await dung(df(CHUOI26))
+  assert.match(txt(oCua(moi, "Khớp trục")), /550/)
+  assert.match(txt(oCua(moi, "Gắn căn")), /57/)
+  assert.match(txt(oCua(moi, "Gắn căn")), /Chưa có số hôm trước/)
+})
+test("ON26-AC-5 CONTEXT.md mục Số mốc S03 có nhãn Khớp trục, Gắn căn và hai khoá code", () => {
+  const ctx = readFileSync(join(ROOT, "CONTEXT.md"), "utf8")
+  const muc = ctx.slice(ctx.indexOf("**Số mốc S03**"), ctx.indexOf("**Số mốc S03**") + 1500)
+  for (const t of ["«Khớp trục»", "«Gắn căn»", "`stack_linked`", "`unit_linked`"]) assert.ok(muc.includes(t), `CONTEXT.md mục Số mốc S03 thiếu ${t}`)
 })

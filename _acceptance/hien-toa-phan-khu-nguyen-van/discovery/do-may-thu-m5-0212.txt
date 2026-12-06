@@ -1,0 +1,7 @@
+# PL37 E9 chạy thử 02/12 trên bản chép DB máy thu ở M5 (dữ liệu tới 28/11), qua đường hầm SSH tới :5433 của M5, một giao dịch ROLLBACK.
+# Mã nhánh feat/hien-toa-phan-khu-nguyen-van sau commit probe. Thoát 0.
+điền: toà 1245 · phân khu 403 · luật hỏng (bỏ giá-trị-trong-trích) toà ≥ 1334
+sale: tổng 3553 · trước 2308 · sau 2895 (đọc bài 2710) · độc lập 2308/2895/2710 · gắn còn nhãn 0 · lệch 0
+rent_lt: tổng 5453 · trước 2768 · sau 3853 (đọc bài 3316) · độc lập 2768/3853/3316 · gắn còn nhãn 0 · lệch 0
+TỔNG trước 5076 · sau 6748 (+1672) · phần đọc bài +950 (toà +695, phân khu +255) · phần tên Danh bạ +722
+mẫu 40/40 đạt · dải ngưỡng: SỐNG (≥ 1.000) · đối chứng đỏ lệch (đúng)

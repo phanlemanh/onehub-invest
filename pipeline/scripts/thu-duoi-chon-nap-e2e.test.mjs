@@ -68,6 +68,29 @@ function vietSnapshot(goc, city, moc, cacTin, finishedAt) {
   return id;
 }
 
+// thu-duoi-s06.sh gọi transform-chotot --phan-moi ở cuối lượt (0412-5, tờ áp PL38 bước 3). Gốc giả dùng transform GIẢ —
+// ca e2e không bao giờ chạy transform thật trên DB thử: ghi một dòng dấu vết (đối số) rồi thoát 0.
+function vietTransformGia(root) {
+  const vet = join(root, "transform-gia.log");
+  writeFileSync(join(root, "pipeline", "transform-chotot.mjs"), [
+    `import { appendFileSync } from "node:fs";`,
+    `appendFileSync(${JSON.stringify(vet)}, JSON.stringify(process.argv.slice(2)) + "\\n");`,
+    `console.log("[transform-gia] " + process.argv.slice(2).join(" "));`,
+  ].join("\n") + "\n");
+  return vet;
+}
+
+// Transform giả được gọi đúng một lần, kèm --phan-moi; có mẫu dòng nạp thì nó phải đứng SAU dòng nạp trong stdout.
+function kiemTransformGia(vet, stdout, mauNap) {
+  const dong = existsSync(vet) ? readFileSync(vet, "utf8").split("\n").filter(Boolean) : [];
+  assert.deepEqual(dong, ['["--phan-moi"]'], "transform giả phải được gọi đúng một lần, kèm --phan-moi");
+  if (mauNap) {
+    const iNap = stdout.search(mauNap);
+    const iTransform = stdout.indexOf("[transform-gia]");
+    assert.ok(iNap >= 0 && iTransform > iNap, `transform phải chạy SAU bước nạp — iNap=${iNap} iTransform=${iTransform}`);
+  }
+}
+
 // Lược đồ tối thiểu — đủ cho import-chotot.mjs (upsert + airbnb_snapshots) và truy vấn vùng của wrapper
 const LUC_DO = `
 CREATE TABLE stg_chotot_ads (
@@ -110,6 +133,7 @@ test("2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thư
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
     writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), "process.exit(0);\n");
+    const vet = vietTransformGia(root);
     // mốc QUÁ HẠN 1 phút
     writeFileSync(join(goc, "bi-chan.json"), JSON.stringify({ hetLuc: new Date(Date.now() - 60_000).toISOString() }));
     const envDb = { ...process.env, PATH: pathCachLy(home), DATABASE_URL: urlTren(tenDb), HOME: home, THU_DUOI_S06_GOC: goc };
@@ -117,6 +141,7 @@ test("2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thư
     assert.equal(r.status, 0, `vòng rảnh phải thoát 0 — stdout=${r.stdout?.slice(0, 300)} stderr=${r.stderr?.slice(0, 300)}`);
     assert.equal(existsSync(join(goc, "bi-chan.json")), false, "mốc quá hạn phải được xoá rồi mới chạy");
     assert.doesNotMatch(r.stdout, /nghỉ sau bị chặn/, "không được coi là còn nghỉ");
+    kiemTransformGia(vet, r.stdout);
   } finally {
     if (db) await db.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${tenDb} WITH (FORCE)`).catch(() => {});
@@ -160,6 +185,7 @@ test("snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
     // collect là STUB: vòng thật đã được đo riêng (2411-6); ca này chỉ cần bước chọn-nạp chạy
     writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), "process.exit(0);\n");
+    const vet = vietTransformGia(root);
 
     const dbUrl = urlTren(tenDb);
     const envDb = { ...process.env, PATH: pathCachLy(home), DATABASE_URL: dbUrl, HOME: home, THU_DUOI_S06_GOC: goc };
@@ -194,6 +220,7 @@ test("snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id
     assert.equal(theoList["101"], idB, "tin 101 không lùi — vẫn trỏ B (quét đủ)");
     assert.equal(theoList["102"], idB, "tin 102 không lùi — vẫn trỏ B");
     assert.equal(theoList["201"], idC, "tin 201 (mới thật) phải trỏ C");
+    kiemTransformGia(vet, r.stdout, new RegExp(`nạp snapshot đuôi .*${idC}`));
   } finally {
     if (db) await db.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${tenDb} WITH (FORCE)`).catch(() => {});
@@ -233,6 +260,7 @@ test("ZC27 một vòng thật sự tới bước chọn-nạp: wrapper gọi b�
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
+    const vet = vietTransformGia(root);
     const idMoi = vietSnapshot(kho, "hcmc", "2026-11-28T162344", [301, 302], "2026-11-28T16:23:44Z");
     writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), `
 import { cpSync, closeSync, writeFileSync } from "node:fs";
@@ -254,6 +282,7 @@ else cpSync(${JSON.stringify(join(kho, "snapshots", "hcmc"))}, lay("--goc") + "/
     assert.match(r.stdout, new RegExp(`nạp snapshot đuôi .*${idMoi}`), "snapshot vừa thu phải được nạp ngay trong vòng");
     const so = await db.query("SELECT snapshot_id FROM airbnb_snapshots WHERE snapshot_id = $1", [idMoi]);
     assert.equal(so.rowCount, 1, "sổ nạp phải có snapshot vừa thu");
+    kiemTransformGia(vet, r.stdout, new RegExp(`nạp snapshot đuôi .*${idMoi}`));
   } finally {
     if (db) await db.end().catch(() => {});
     await admin.query(`DROP DATABASE IF EXISTS ${tenDb} WITH (FORCE)`).catch(() => {});

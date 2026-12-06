@@ -1450,6 +1450,51 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
     - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
 
+71. **Luật cấu trúc danh bạ: mười hai luật; thấp tầng mỗi nhà một toà; cây gập về hai tên của DD 2.1** (02/12). Bổ sung mục 22,
+    39, 54, 56; sửa ADR-0013 §2, §9 và ADR-0016 §2, §3.
+    - **Lời Mạnh, nguyên văn** (02/12, phiên audit cấp dự án):
+      - «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự án Vinhomes Ocean Park
+        là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? […] bảng này nó đang đại diện cho dự án nó
+        chưa phản ánh được cấu trúc mô hình dữ liệu chung cho cả cao tầng và thấp tầng?»
+      - «Phần này đã thảo luận nhiều và xem các quyết định của nó để chuẩn hoá tránh thu dữ liệu sai lệch?»
+      - «Thực hiện kiểm tra lại xem đã đúng với reso dd 2.1 phủ hết các tình huống hiện nay trước khi thành một quyết định chuẩn
+        hoá và đưa thành luật.»
+      - 04:26Z «Theo khuyến nghị», trả lời bốn câu ở §6.6 của bản audit.
+    - **Căn cứ:** `docs/research/audit-cap-du-an-phan-khu-0212.md` (§5 sổ quyết định, §6 kiểm DD 2.1 và bảng phủ ca). Số đo chỉ
+      đọc trên DB máy thu 02/12. DD 2.1 tra trên tệp máy đọc chính thức (`generatedOn 2026-10-07`).
+      - Cây: 0/660 dự án có cha; còn 3 nút loại `building`; 5 ca phân khu trùng tên còn sống.
+      - Thấp tầng: nguồn S16 nạp mỗi khu thành một «toà» (25 «toà», 15.187 căn không trục); nguồn S09 đúc mỗi dãy thành một toà
+        rỗng (64 toà ở Ocean Park 1). Nguồn kho có nhiều thấp tầng: S10 khoảng 111 nghìn dòng, S16 30.221 căn, S08 9.353 căn.
+      - DD 2.1: không có resource cho dự án, phân khu, căn, thửa; trên toà chỉ có hai tên phẳng `SubdivisionName` và
+        `Building.ComplexName`; SubId dành cho phần con của một bất động sản, nhà trên lô riêng dùng UPI.
+    - **Bốn câu đã chốt:**
+      1. **Loại hình không phải một cấp của cây.** Nguồn tách phần cao tầng, thấp tầng, shophouse thành «dự án» riêng thì nối
+         về một dự án; tên nguồn thành bí danh.
+      2. **Mô hình thấp tầng.** Khu chủ đầu tư công bố là phân khu. Mỗi nhà nguyên căn là một toà, UPI không SubId, không trục.
+         Dãy, lô là thuộc tính của nhà. Shophouse chân đế là căn trong toà; shophouse thấp tầng là toà. Bộ nạp dừng đúc toà cho
+         dòng thấp tầng tới khi 25 «toà» hiện có được tách. DA12 mở từ mục chờ, ngay sau MS3.
+      3. **Gập cây về hai tên của DD.** `SubdivisionName` là dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId`
+         là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.
+      4. **Tin và nhóm so giá theo dự án con.** Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha
+         đủ 10 phiếu.
+    - **Bảng luật L1–L12:** `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất. ADR-0016 thêm câu 12 vào
+      «Luật cho mọi việc sau». Tám luật không cần câu hỏi mới vì đã có căn cứ ở mục 22, 39, 40, 44, 54, 56.
+    - **Không phủ — vẫn đi cổng hoặc cần lời riêng của Mạnh:**
+      - tách 25 «toà» (15.187 căn) trên DB máy thu: hồ sơ áp và Cổng Bằng chứng của DA12, có sao lưu và cách lùi;
+      - dãy, lô dùng `TaxBlock`, `TaxLot` của DD hay khai extension: Cổng Phạm vi của DA12;
+      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7;
+      - mọi DDL hay ghi dữ liệu trên cloud;
+      - nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin): ngoài bộ luật, vẫn theo mục 22, chờ ADR-0016 Đợt 2.
+    - **Hàng (giám sát cắt và xếp, chưa vào `lo-trinh.json`):**
+      - bộ nạp S16, S09, S10 không đúc toà cho dòng thấp tầng (làm trước);
+      - DA12 mở lại, đứng trên việc đó;
+      - kiểm hằng đêm L1–L8 vào `dq_check_results`;
+      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4;
+      - DA19 lát năm cặp phân khu trùng tên;
+      - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+73. **Một việc một tên gọi: `<mã> <tên ngắn>` ở mọi chỗ người nhìn** (06/12; Mạnh gõ ở phiên giám sát khoảng 01:35Z «Điều chỉnh lại cách đặt tên tôi không thể nhận diện được Ví dụ bạn kêu GT0 tôi không thể tìm thấy?», rồi khoảng 01:36Z «Nên nhất quán cách đặt và gọi tên ghi thành luật»). Bối cảnh: giám sát gọi «GT0» trong bảng việc chờ, nhưng phiên giữ việc mang tên «U2.GT9 …», PR #711 mang chữ «mã album S03», còn tên các phiên dùng chữ tắt nội bộ (r3, E8, s4, mã tin kênh). Luật ở `AGENTS.md` mục «Gọi tên việc»: tên gọi = mã hàng của `docs/plan/lo-trinh.json` + tên ngắn tiếng Việt chốt ở tiêu đề PR; tên phiên `<dãy>.<mã> <tên ngắn> (<trạng thái>)`, việc chờ người đứng đầu kèm «CHỜ ANH»; báo người mỗi dòng có tên gọi, một câu «việc này là gì», link PR và link phiên giữ việc; dòng gõ gõ ở phiên giữ việc. Thay khuôn tên phiên chốt 30/11 (giữ «dãy.mã» đứng đầu, thêm tên ngắn bắt buộc, bỏ chữ tắt).
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
