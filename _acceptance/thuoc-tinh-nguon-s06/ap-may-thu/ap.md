@@ -29,12 +29,16 @@ Từ lượt M5 của E3: bản chép DB máy thu → DB lượt, áp 169, chạ
 
 | Trường | Cột chuẩn | Đếm độc lập | Khoảng đích |
 |---|---:|---:|---|
-| tầng | điền từ E3 | điền từ E3 | 3.486–3.852 |
-| hướng | điền từ E3 | điền từ E3 | 12.158–13.436 |
-| nội thất | điền từ E3 | điền từ E3 | 42.284–46.734 |
-| pháp lý | điền từ E3 | điền từ E3 | 36.005–39.795 |
+| tầng | 3.535 | 3.535 | 3.486–3.852 |
+| hướng | 12.329 | 12.329 | 12.158–13.436 |
+| nội thất | 42.879 | 42.879 | 42.284–46.734 |
+| pháp lý | 36.581 | 36.581 | 36.005–39.795 |
 
-Ngày chép DB, `run_id` của lượt M5 và thời gian chạy transform ghi cạnh bảng.
+Lượt M5 06/12, khởi động 2026-12-06T01:03:18Z, DB lượt `oneinvest_suite_ts1e3_86013` chép từ bản DB máy thu (tin S06 mới nhất
+`last_seen` 2026-12-04 07:09Z), mã ở `baa276478`. Migration 169 áp sạch (rc 0). Lượt transform S06 đầy đủ chạy 377 giây: 168.417 tin
+có giá và diện tích, 190.925 phát biểu mới, phân xử 168.417 tin, đổi 111.163. Probe: 92.767 tin S06 hiện được, nối đủ 92.767 bản thô,
+cả bốn trường khớp, «KẾT: XANH»; chữ lạ (cảnh báo, không chặn): pháp lý 5. Chiều đỏ `--pha bo-ban-cong`: hướng 9.428, lệch đúng −2.901
+bằng số căn hộ có mã ban công 1–8, «KẾT: ĐỎ — hướng: lệch -2901». Trên máy thu thật số sẽ lớn hơn chút vì có thêm tin từ sau 04/12.
 
 ## Sao lưu trước
 

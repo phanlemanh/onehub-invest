@@ -33,9 +33,13 @@ tin sống của view `sale_offers`, nên số trên cloud sau lượt sync đ�
 
 | Cột | Số chạy thử (M5) |
 |---|---:|
-| `direction_faces` | điền từ E3 |
-| `furnished` | điền từ E3 |
-| `documents_available` | điền từ E3 |
+| `direction_faces` | 26.719 |
+| `furnished` | 78.334 |
+| `documents_available` | 76.026 |
+
+Đếm bằng đúng câu ở «Lệnh kiểm sau» (view `sale_offers`, `source = 'S06'`) trên DB lượt M5 06/12 sau khi áp 169 và chạy lại transform
+S06 (cùng lượt với tờ áp máy thu). Cùng DB lượt ấy, `sync-cloud-che.test.mjs` qua 20/20 ca, 0 bỏ qua: ba cột mới không làm lộ tên
+nguồn ở bước che.
 
 ## Sao lưu trước
 
