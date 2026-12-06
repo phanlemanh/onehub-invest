@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chạy lệnh máy trên M5) + tác tử đọc ngữ cảnh sạch (E7) + soát mã ngữ cảnh mới (review-findings.md)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 482fb85c031408eca7b4484751d9248aad1b2520
+verified_commit: 23e83aadfd5fdb06cb0174ae080d748b1de28c02
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -152,3 +152,7 @@ một phép cấy lỗi) và tự soát chín lượt; người chấm chạy l�
 ở hai ca nhạy tải — hạ tầng, chạy lại xanh). E7 PASS. Soát mã ngữ cảnh mới: không lỗi trái câu tiêu chí; năm mục low trong hợp đồng,
 mười một mục ngoài hợp đồng chờ Cổng 2.
 
+
+### Re-pin lần 1 — 2026-12-06, do E7 judgment không khai paths; nhánh lấy main sau khi #662 gộp
+run_id: repin-20261206T052255Z-89541
+sha: 23e83aadfd5fdb06cb0174ae080d748b1de28c02 · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · ngoài làn máy: E7 (E7 không khai paths) · AC không có chốt máy: AC-7
