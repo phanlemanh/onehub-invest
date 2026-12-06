@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 898d8ac5d7b01de938c9f2910570f4a9047a0e4b
+verified_commit: 7b62ddc892b2f475966c594d525567529737b682
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -182,3 +182,7 @@ Round 2: E1-E9 và bảy lệnh suite đều xanh trên cây 05d7a054cc084c9cd15
 ### Re-pin lần 1 — 2026-12-02, do lấy main vào nhánh PB13 (450b2a7c) + E9 so trước/sau role trên cụm dùng chung (GS phán 02/12)
 run_id: repin-20261202T181707Z-48198
 sha: 898d8ac5d7b01de938c9f2910570f4a9047a0e4b · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): khach-api-bon-bang-va-quyen E9
+
+### Re-pin lần 2 — 2026-12-06, do hoá cũ do lấy main vào nhánh (GS 06/12, main e736850e, #662)
+run_id: repin-20261206T013759Z-17594
+sha: 7b62ddc892b2f475966c594d525567529737b682 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
