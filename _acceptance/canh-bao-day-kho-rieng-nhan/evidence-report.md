@@ -1,19 +1,18 @@
 ---
 schema_version: 2
 feature_slug: canh-bao-day-kho-rieng-nhan
-verdict: BLOCKED
+verdict: PENDING-JUDGMENT
 failed_evals: []
-reason: 'E7 — lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- ''cd pipeline && npm run test:that''` vượt thời lượng khai (long_running): lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT. Cách xử lý là chạy lại với thời lượng chờ dài hơn, không phải sửa mã.'
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0f23d8a8644f46b21f96552397665664e2a960e4
+verified_commit: 1b4c43ce9b4185040114c8e13a34f8a549411929
 human_signoff:
 ---
 
 # Evidence Report: canh-bao-day-kho-rieng-nhan
 
-Vòng 2. E1 đến E5 mang từ vòng 1 (delta không chạm paths của chúng). E7 là eval mới khai ở vòng này và bị chặn vì quá thời lượng chờ. E6 là judgment, chờ người.
+Vòng 3 (làn ghim trên M5, GS phán 06/12, run_id repin-20261206T144857Z-36947 ở 1b4c43ce9b4185040114c8e13a34f8a549411929): 8 suite exit 0, E1–E5 và E7 exit 0. E6 là judgment: hội đồng đề xuất PASS, chờ người. Vòng 1 và 2 bị chặn vì pipeline_that quá trần chờ trên Mac mini (giữ ở mục Iterations).
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -23,7 +22,7 @@ Vòng 2. E1 đến E5 mang từ vòng 1 (delta không chạm paths của chúng)
 | E4 | AC-4 | test | PASS (carry-forward từ round 1) |
 | E5 | AC-5 | test | PASS (carry-forward từ round 1) |
 | E6 | AC-6 | judgment | đề xuất PASS, chờ người điền human_override |
-| E7 | AC-1 | test | BLOCKED |
+| E7 | AC-1 | test | PASS (vòng 3, làn ghim M5) |
 
 ## Analyst
 
@@ -82,15 +81,16 @@ none — mọi eval feature đều red trên baseline (có phân biệt)
     carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E7
-  run_id: minted-canh-bao-day-kho-rieng-nhan-E7-r2
+  run_id: repin-20261206T144857Z-36947
+  exit_code: 0
   baseline: red
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-06T12:52:25Z
+  verified_at: 2026-12-06T16:28:44Z
   output: |
-    Lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT (vượt long_running đã khai).
-    Dòng cuối trước khi hết hạn: test scripts/transform-zalo-loai-tin-doi-chieu.test.mjs
-    báo «Promise resolution is still pending but the event loop has already resolved».
-    Trạng thái: BLOCKED, chưa có kết luận về mã.
+    Vòng 3, làn ghim trên M5 (dòng kind:repin trong run-log, evals_exit.E7 = 0).
+    pipeline_that chạy 3611 giây (≈ 60,2′), exit 0, theo báo cáo của phiên M5.rảnh.
+    Nhật ký làn: M5 ~/dev/onehub-invest/.claude/worktrees/ghim-vh17/.acceptance-runs/canh-bao-day-kho-rieng-nhan/repin-20261206T144857Z-36947
+    Vòng 2 (minted-canh-bao-day-kho-rieng-nhan-E7-r2, Mac mini): quá long_running 75′ sau 32/33 ca đạt — BLOCKED hạ tầng, không phải ca đỏ.
 
 ### Judgment
 
@@ -172,3 +172,8 @@ none — mọi eval nhiều lần chạy đều đồng nhất (không eval nào
 
 Round 1: BLOCKED — suite pipeline_that vượt trần chờ 30′; GS phán khai E7 với long_running 75 (số đo 49–59′ cộng 25%).
 Round 2: E1 đến E5 mang từ round 1; E7 chạy lại nhưng vượt thời lượng khai (lệnh chờ trả quá hạn, chưa có dòng kết thúc), BLOCKED. Cần chạy lại E7 với thời lượng chờ dài hơn.
+Round 3: GS phán chấm trên M5 bằng làn ghim, E7 long_running 90, trần làn 110′ (decisions d-20261206T144614Z-21). Sha 1b4c43ce9 thêm `.gitattributes` cục bộ giữ nguyên byte fixture 401.txt để cây M5 sạch sau checkout. Làn xanh trong 99,8′: 8 suite và 6 eval máy exit 0. Có một suite chập chờn: app_ui đỏ lần đầu ở ca DC-AC-1 «thời gian thật — 600 trên DB local» (359 giây, M5 tải ~10), chạy lại thì xanh (637,7 giây). Verdict: PENDING-JUDGMENT, vì T3 có E6 judgment chờ người.
+
+### Re-pin lần 1 — 2026-12-06, do VH17 vòng 3 chấm trên M5 (GS 06/12)
+run_id: repin-20261206T144857Z-36947
+sha: 1b4c43ce9b4185040114c8e13a34f8a549411929 · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths) · AC không có chốt máy: AC-6 · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/8

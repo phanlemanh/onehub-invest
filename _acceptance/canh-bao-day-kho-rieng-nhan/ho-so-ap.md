@@ -36,9 +36,15 @@ Ghi `ls -l ~/.config/onehub/canh-bao-day.token` (chỉ quyền và giờ sửa, 
 
 ## 2. Số chạy thử
 
-- Giả lập, đo trong lượt chấm bằng ca `VH17-AC-1` (`scripts/canh-bao-day/kho-nhan.test.mjs`): số lời gọi `gh` đã soát, 0 lời gọi
-  mang `onehub-coord`, số phút từ cấy tới issue mở ở kho nhận — _điền ở S4_ (VH1b đo 34′ cùng khuôn).
-- Ma trận phép thử quyền `VH17-AC-3`: hai ô ĐẠT (404, 404, 404, 204) và (404, 403, 403, 204) thoát 0; bốn ô lệch và bốn ô lỗi mạng thoát 6 — _điền ở S4_.
+- Giả lập, đo bằng ca `VH17-AC-1` (`scripts/canh-bao-day/kho-nhan.test.mjs`, xanh ở mọi vòng chấm, gần nhất là làn ghim M5
+  `repin-20261206T144857Z-36947` trên `1b4c43ce9`):
+  - Đầu-cuối: soát 22 lời gọi `gh`, 0 lời gọi mang `onehub-coord`; issue mở ở kho nhận 34′ sau cấy (nhịp 300 giây); issue đóng sau 2 lượt hồi.
+  - Đổi kho giữa sự cố: khoảng hở 2 lượt thoát 4; issue ở kho nhận mở ngay lượt đầu có token đúng, đóng sau 2 lượt hồi; bản mới
+    gọi `gh` 10 lần, 0 lời gọi mang `onehub-coord`.
+- Ma trận phép thử quyền `VH17-AC-3`, đủ 10 ô: hai ô ĐẠT (404, 404, 404, 204) và (404, 403, 403, 204) thoát 0; bốn ô lệch
+  ((200,…) «đọc được kho điều phối», (…204…) «ghi được kho điều phối», (…201…) «ghi được nội dung kho điều phối», (…, 404)
+  «không gửi được kho nhận») và bốn ô lỗi mạng (một ô cho mỗi lời gọi, «không kiểm được») thoát 6. `--kiem-thu-hoi`: 401 thoát 0,
+  200 thoát 6, lỗi mạng thoát 6.
 
 ## 3. Lệnh áp
 
