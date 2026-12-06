@@ -24,12 +24,24 @@ import {
 import { khoangNgay, LAT_CUON_CHIEU, oBoDocLuat } from "./mau-soat-cuon-chieu.mjs";
 import { mucGan } from "./lib/muc-gan.mjs";
 
-const CORE_SQL = (o) => `jsonb_build_object(
+// Cờ area_id: cùng luật với offer_core_complete ĐANG CÓ trong DB (DA14b bac-b1-chi-khu-cap-phuong). DB đã áp 146 (hàm STABLE)
+// → khu cấp phường; DB còn thân 056 (IMMUTABLE: chưa áp, hay đã lùi bằng 146-lui.sql) → luật cũ, mọi area_id khác rỗng. Nhờ vậy
+// từ lúc main có mã này tới lúc áp 146, và sau khi lùi, DO1 và bậc trong DB không lệch nhau (soát vòng 3, P1 AC-8).
+// Đột biến `core-luat-cu` ép luật cũ, `core-luat-moi-co-dinh` ép luật mới bất kể DB — chiều đỏ của thước.
+const LUAT_PHUONG_SQL = `(SELECT provolatile FROM pg_proc
+    WHERE oid = to_regprocedure('offer_core_complete(text,text,numeric,numeric,text)')) = 's'`;
+const CORE_SQL = (o, dotBien) => {
+  const cu = `coalesce(${o}.area_id <> '', false)`;
+  const moi = `EXISTS (SELECT 1 FROM areas ka WHERE ka.id = ${o}.area_id AND ka.region_type = 'submarket')`;
+  const area = dotBien === "core-luat-cu" ? cu : dotBien === "core-luat-moi-co-dinh" ? moi
+    : `CASE WHEN coalesce(${LUAT_PHUONG_SQL}, false) THEN ${moi} ELSE ${cu} END`;
+  return `jsonb_build_object(
   'kind', coalesce(${o}.kind <> '', false), 'property_type', coalesce(${o}.property_type <> 'unknown', false),
   'price_vnd', coalesce(${o}.price_vnd > 0, false), 'area_m2', coalesce(${o}.area_m2 > 0, false),
-  'area_id', coalesce(${o}.area_id <> '', false),
+  'area_id', ${area},
   'measured', (SELECT bool_and(coalesce(${o}.field_provenance -> k ->> 'measured', '') = 'true')
                  FROM unnest(ARRAY['kind','property_type','price_vnd','area_m2','area_id']) k))`;
+};
 
 export const THANG = "thang-0811";
 
@@ -121,7 +133,7 @@ export async function suaNgayDoiThang(client, { write = false, hoi2 = HOI2, dotB
 }
 
 /** Bậc hiện tại của mọi đơn vị — data_level_units() của 087, cùng tập với 610_data_level.sql. */
-export async function donViHienTai(client) {
+export async function donViHienTai(client, { dotBien } = {}) {
   const { rows } = await client.query(`
     SELECT d.unit_key, d.unit, d.data_level, d.ke_thieu, d.area_id, d.source,
            (SELECT jsonb_build_object(
@@ -131,7 +143,7 @@ export async function donViHienTai(client) {
               'tin', CASE WHEN d.unit = 'can' THEN coalesce(jsonb_agg(x.offer_id ORDER BY x.offer_id), '[]'::jsonb)
                           ELSE '[]'::jsonb END,
               'toa_chu', coalesce(bool_or(x.block_raw IS NOT NULL AND x.block_raw <> ''), false))
-              FROM (SELECT o.offer_id, o.block_raw, ${CORE_SQL("o")} AS c
+              FROM (SELECT o.offer_id, o.block_raw, ${CORE_SQL("o", dotBien)} AS c
                       FROM sale_offers o WHERE o.offer_id = ANY (d.offer_ids)) x) AS core,
            w.id AS ward_id, m.id AS market_id
       FROM data_level_units() d
@@ -243,7 +255,7 @@ export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = fa
   if (!(await co087(client))) {
     ra.push({ check_name: "do1-chuyen-bac", entity: "tat-ca", status: "skip", detail: { ly_do: "chua-ap-087" } });
   } else {
-  const nay = await donViHienTai(client);
+  const nay = await donViHienTai(client, { dotBien });
   const thang = { ma: THANG, tu_ngay: await tuNgayThang(client, ngay, { dotBien }) };
   const { rows: truocRows } = await client.query("SELECT * FROM data_level_unit");
   // Ngày lập mốc giữ là ngày lập mốc suốt cả ngày (do1-giu-dau-doi-thang): lượt sau cùng ngày không so bậc, không xoá dấu.

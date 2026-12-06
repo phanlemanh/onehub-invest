@@ -53,6 +53,8 @@ const LOI_PIPELINE = [
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
   // pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs (DA75 BDT-8) đọc hồ sơ áp thật: đủ năm mục, lệnh và số chạy thử.
   "_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md",
+  // pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs (DA14b DA14B-AC-8) đọc năm tệp hồ sơ áp ap-may-thu/ và chạy kiem-sau.sql.
+  "_acceptance/bac-b1-chi-khu-cap-phuong/**",
   // pipeline/scripts/gop-nguoi-s06.test.mjs (NG0 AC-8) đọc câu đếm độc lập của hồ sơ để đối chiếu với bộ dựng.
   "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
 ];
