@@ -10,6 +10,7 @@ export const VOCAB = {
   assertion_field: ["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw", "offer_status", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "builder_name", "area_id", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "direction_faces", "lot_size_area", "universal_property_id", "universal_property_sub_id", "furnished", "documents_available"],
   evidence_tier: ["fact", "observed", "inferred"],
   assertion_method: ["hitl", "source_field", "parser", "e1_rule", "e2_llm", "legacy", "registry_inherit"],
+  living_area_source: ["estimated"],
   registry_status: ["active", "merged", "split", "retired"],
   alias_kind: ["tai_khoan_nguon", "sdt_bam", "ten", "sdt", "ma_nguon"],
   catalog_tier: ["xac_minh", "suy_ra_manh", "mot_loi_khai"],
@@ -41,6 +42,7 @@ export type EnrichField = (typeof VOCAB.enrich_field)[number];
 export type AssertionField = (typeof VOCAB.assertion_field)[number];
 export type EvidenceTier = (typeof VOCAB.evidence_tier)[number];
 export type AssertionMethod = (typeof VOCAB.assertion_method)[number];
+export type LivingAreaSource = (typeof VOCAB.living_area_source)[number];
 export type RegistryStatus = (typeof VOCAB.registry_status)[number];
 export type AliasKind = (typeof VOCAB.alias_kind)[number];
 export type CatalogTier = (typeof VOCAB.catalog_tier)[number];
@@ -70,6 +72,7 @@ export const ENRICH_FIELD = { property_type: "property_type", bedrooms: "bedroom
 export const ASSERTION_FIELD = { property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw", offer_status: "offer_status", street_number: "street_number", unit_number: "unit_number", frontage_length: "frontage_length", lot_size_dimensions: "lot_size_dimensions", stories: "stories", latitude: "latitude", longitude: "longitude", builder_name: "builder_name", area_id: "area_id", floor_raw: "floor_raw", floor_band: "floor_band", project_node_id: "project_node_id", subzone_node_id: "subzone_node_id", living_area: "living_area", building_area_total: "building_area_total", direction_faces: "direction_faces", lot_size_area: "lot_size_area", universal_property_id: "universal_property_id", universal_property_sub_id: "universal_property_sub_id", furnished: "furnished", documents_available: "documents_available" } as const;
 export const EVIDENCE_TIER = { fact: "fact", observed: "observed", inferred: "inferred" } as const;
 export const ASSERTION_METHOD = { hitl: "hitl", source_field: "source_field", parser: "parser", e1_rule: "e1_rule", e2_llm: "e2_llm", legacy: "legacy", registry_inherit: "registry_inherit" } as const;
+export const LIVING_AREA_SOURCE = { estimated: "estimated" } as const;
 export const REGISTRY_STATUS = { active: "active", merged: "merged", split: "split", retired: "retired" } as const;
 export const ALIAS_KIND = { tai_khoan_nguon: "tai_khoan_nguon", sdt_bam: "sdt_bam", ten: "ten", sdt: "sdt", ma_nguon: "ma_nguon" } as const;
 export const CATALOG_TIER = { xac_minh: "xac_minh", suy_ra_manh: "suy_ra_manh", mot_loi_khai: "mot_loi_khai" } as const;
@@ -106,6 +109,7 @@ export const LABELS_VI = {
   assertion_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà", offer_status: "Trạng thái chào", street_number: "Số nhà", unit_number: "Mã căn", frontage_length: "Mặt tiền", lot_size_dimensions: "Ngang × dài", stories: "Số tầng", latitude: "Vĩ độ", longitude: "Kinh độ", builder_name: "Chủ đầu tư", area_id: "Phường", floor_raw: "Tầng", floor_band: "Dải tầng", project_node_id: "Dự án", subzone_node_id: "Phân khu", living_area: "Diện tích thông thuỷ", building_area_total: "Diện tích tim tường", direction_faces: "Hướng", lot_size_area: "Diện tích đất", universal_property_id: "Toà của tin", universal_property_sub_id: "Trục, căn của tin", furnished: "Nội thất", documents_available: "Pháp lý" },
   evidence_tier: { fact: "Sự thật", observed: "Quan sát có trích dẫn", inferred: "Suy luận" },
   assertion_method: { hitl: "Người quyết", source_field: "Trường có cấu trúc của nguồn", parser: "Bộ đọc tin", e1_rule: "Luật E1", e2_llm: "LLM E2", legacy: "Giá trị có trước", registry_inherit: "Kế thừa từ danh bạ" },
+  living_area_source: { estimated: "Ước tính (máy suy)" },
   registry_status: { active: "Đang dùng", merged: "Đã gộp", split: "Đã tách", retired: "Đã nghỉ" },
   alias_kind: { tai_khoan_nguon: "Tài khoản tại nguồn", sdt_bam: "SĐT băm", ten: "Tên hiển thị", sdt: "SĐT số gốc", ma_nguon: "Mã tại nguồn" },
   catalog_tier: { xac_minh: "Xác minh", suy_ra_manh: "Suy ra mạnh", mot_loi_khai: "Một lời khai" },

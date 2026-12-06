@@ -144,6 +144,7 @@
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",
     "import-s09-danh-ba.test.mjs",
+    "scripts/dien-tich-suy-ra-db.test.mjs",
     "scripts/muc-gan.test.mjs"
   ]
 }

@@ -1,0 +1,24 @@
+dien-tich-suy-ra-db: nguồn chép oneinvest_may_thu (từ vai-may)
+NOTICE:  database "oneinvest_p2_gc2_tn" does not exist, skipping
+dien-tich-suy-ra-db: chép oneinvest_may_thu sang oneinvest_p2_gc2_tn xong
+NOTICE:  trigger "field_assertions_dai_154" for relation "field_assertions" does not exist, skipping
+dien-tich-suy-ra-db: áp 154 lên oneinvest_p2_gc2_tn xong
+dien-tich-suy-ra thử ngược (dải p10–p90, ≥ 5 mẫu; ngưỡng 80 % theo loại và mức ≥ 30 tin):
+  rent_lt · phan_khu: 150/179 trúng (83.8 %), rộng trung vị 8.4 m²
+  rent_lt · toa: 102/127 trúng (80.3 %), rộng trung vị 8 m²
+  rent_lt · truc: 0/1 trúng (0.0 %), rộng trung vị 0 m²
+  sale · phan_khu: 399/459 trúng (86.9 %), rộng trung vị 8.4 m²
+  sale · toa: 730/829 trúng (88.1 %), rộng trung vị 7.8 m²
+  sale · truc: 249/275 trúng (90.5 %), rộng trung vị 0 m²
+dien-tich-suy-ra: đạt ngưỡng
+dien-tich-suy-ra: không ô nào bị chặn
+dien-tich-suy-ra: chèn 27751, rút 0 (0); dải sống theo mức: trục 2, toà 4034, phân khu 23715
+dien-tich-suy-ra kiểm ô đang phát: không ô nào bị chặn
+  phát rent_lt:phan_khu: 1714 tin
+  phát rent_lt:toa: 370 tin
+  phát rent_lt:truc: 1 tin
+  phát sale:phan_khu: 294 tin
+  phát sale:toa: 82 tin
+  phát sale:truc: 1 tin
+dien-tich-suy-ra: mọi ô đang phát đạt ngưỡng
+dien-tich-suy-ra-db: dữ liệu này không có ô dưới ngưỡng — chiều đỏ chặn ô không áp dụng (test thuần oChan giữ chiều đỏ)
