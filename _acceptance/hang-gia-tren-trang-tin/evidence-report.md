@@ -7,7 +7,7 @@ reason:
 verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7a923219286dfca807759c28c9217daee8d0a37a
+verified_commit: f0d1a90e7315fd6948106e83991bbb00372f1cca
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -295,3 +295,7 @@ sha: fcb7c99439d4edf3074af8db1ea2a4e6ed93fdcd · suites: 8 lệnh exit 0 · eval
 - Dữ liệu bảng bằng dữ liệu view lúc dựng: `registry_buildings` 937 = 937, `offer_registry_link` 26.199 = 26.199. Sau khi đổi, đo thử 200 lời gọi `getPublicOffer` (song song 8) mất 3,7 s; cả E8 chạy 1.845,6 s.
 - Số ghim E8 theo bản chép 04/12 (commit fcb7c99, một dòng fix trong decisions.jsonl). Câu đếm lọc 30 ngày theo `now()`, nên trên bản chép đứng yên số trượt giảm theo giờ; biên ±3% phủ khoản này. Nhóm dự án giảm khoảng 5% giữa bản chép 01/12 và 04/12: chưa truy.
 - Probe, eval và tiêu chí không đổi ngoài số ghim. Nhật ký dựng DB ở `.acceptance-runs/hang-gia-tren-trang-tin/moi-truong-do.txt` (máy M5, không commit).
+
+### Re-pin lần 2 — 2026-12-06, do pin vòng 3 (7a923219) chưa có làn chống lưng; ghim lại ở commit chữ ký trên M5, E8 đọc DB lượt hai view dựng thành bảng, theo lời GS 06/12
+run_id: repin-20261206T160243Z-85869
+sha: f0d1a90e7315fd6948106e83991bbb00372f1cca · suites: 8 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · đạt-có-giới-hạn: E8=4 · không chạy theo hồ sơ: E11 · ngoài làn máy: E7 · AC không có chốt máy: AC-7, AC-9
