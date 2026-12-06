@@ -1,0 +1,5 @@
+$ node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T18:17:58Z · tải 9.17/9.01
+ca dữ liệu thật: không kích — chưa có lần xanh nào trên main
+suite-neu-doi: bỏ qua pipeline_that: không đổi pipeline/scripts/test-posts.test.mjs, pipeline/scripts/deals-phi-ly.test.mjs, pipeline/scripts/ops-facts-so-tong-hop.test.mjs, pipeline/scripts/install-collector-api.test.mjs … (+32) (10 tệp đổi ngoài vùng)
+__EXIT=0 · 1s
