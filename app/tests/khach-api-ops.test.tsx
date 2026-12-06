@@ -9,12 +9,16 @@ import { randomUUID } from "node:crypto"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import pg from "pg"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 
 import { taoNguoi } from "./helpers/phien-thu"
 import { moTrang } from "./helpers/trang-that"
 
 const DB = process.env.DATABASE_URL ?? ""
-if (!/oneinvest_suite_/.test(DB)) throw new Error(`PB16 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${DB.split("/").pop()}»)`)
+// CI không có DB thử: cả tệp bỏ qua có lý do (mẫu chung của app/tests). Có DATABASE_URL mà không phải DB thử thì vẫn từ chối.
+const SKIP = DB === "" ? "cần DATABASE_URL trỏ DB thử" : false
+if (!SKIP && !/oneinvest_suite_/.test(DB)) throw new Error(`PB16 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${DB.split("/").pop()}»)`)
 const TOKEN = "pb16-thu-token"
 process.env.OPS_API_TOKEN = TOKEN
 delete process.env.VERCEL
@@ -27,8 +31,13 @@ let OpsLayout: (typeof import("../src/app/ops/layout"))["default"]
 let ApiClientsPage: (typeof import("../src/app/ops/api-clients/page"))["default"]
 let pool: (typeof import("../src/lib/db"))["pool"]
 let appKhoa: typeof import("../src/lib/khoa-khach")
-let daKhoa: typeof import("../../data-api/src/lib/khoa-khach")
-let daAuth: typeof import("../../data-api/src/middleware/auth")
+// Mã data-api nạp lúc chạy bằng đường dẫn chuỗi, kiểu khai tay: tsc của app (cả bản build Vercel, không có node_modules của
+// data-api) không đi vào data-api/src (khuôn ngoai(...) của gia-tot-du-an-doc.test.tsx).
+const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href)
+type DaKhoa = { KHUON_KHOA: RegExp; bamKhoa: (k: string) => string; tienToKhoa: (k: string) => string }
+type DaAuth = { traKhoa: (db: unknown, keyHash: string) => Promise<{ layers: string[] } | null> }
+let daKhoa: DaKhoa
+let daAuth: DaAuth
 let ApiClientsContent: (typeof import("../src/components/ops/api-clients/api-clients-content"))["ApiClientsContent"]
 let ApiClientsView: (typeof import("../src/components/ops/api-clients/api-clients-view"))["ApiClientsView"]
 let AppRouterContext: (typeof import("next/dist/shared/lib/app-router-context.shared-runtime"))["AppRouterContext"]
@@ -46,6 +55,7 @@ for (const ten of ["log", "info", "warn", "error", "debug"] as const) {
 }
 
 before(async () => {
+  if (SKIP) return
   ;({ POST } = await import("../src/app/api/v1/ops/api-clients/route"))
   ;({ GET: getSourceGroups } = await import("../src/app/api/v1/ops/source-groups/route"))
   kh = await import("../src/lib/khach-api")
@@ -53,8 +63,8 @@ before(async () => {
   ;({ default: ApiClientsPage } = await import("../src/app/ops/api-clients/page"))
   ;({ pool } = await import("../src/lib/db"))
   appKhoa = await import("../src/lib/khoa-khach")
-  daKhoa = await import("../../data-api/src/lib/khoa-khach")
-  daAuth = await import("../../data-api/src/middleware/auth")
+  daKhoa = (await ngoai("../../data-api/src/lib/khoa-khach.ts")) as DaKhoa
+  daAuth = (await ngoai("../../data-api/src/middleware/auth.ts")) as DaAuth
   ;({ ApiClientsContent } = await import("../src/components/ops/api-clients/api-clients-content"))
   ;({ ApiClientsView } = await import("../src/components/ops/api-clients/api-clients-view"))
   ;({ AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime"))
@@ -62,6 +72,7 @@ before(async () => {
   for (const vai of ["viewer", "ops", "admin", "owner"]) N[vai] = { ...(await taoNguoi(c, vai)), role: vai }
 })
 after(async () => {
+  if (SKIP) return
   await c.end()
   await pool.end()
 })
@@ -69,7 +80,7 @@ after(async () => {
 // Suite chung của app chạy trên bản chép DB chung, nơi 141 chưa áp (141 tạo role cấp cụm nên không nạp vào cụm chung). Ở đó, và CHỈ
 // ở đó, bảy ca nhường cho eval E1–E7 (executors.test.pb16, cụm dùng một lần có 141). Chạy ngoài suite chung mà thiếu bảng thì đỏ.
 const ca = (ten: string, fn: () => Promise<void>) =>
-  test(ten, async (t) => {
+  test(ten, { skip: SKIP }, async (t) => {
     if (process.env.ONEHUB_SUITE_CHUNG === "1") {
       const r = await c.query("SELECT to_regclass('public.api_clients') IS NOT NULL AS co")
       if (!r.rows[0].co) return t.skip("chưa có 141 ở DB này — chạy riêng qua executor pb16")
