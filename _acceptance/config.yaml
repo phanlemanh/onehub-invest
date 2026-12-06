@@ -100,6 +100,9 @@ executors:
     zc27_dot_bien: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs"   # thu-duoi-s06-wrapper-mot-phien E6 — chiều đỏ: ba bản phá trên bản chép
     zc27_ap: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs"   # thu-duoi-s06-wrapper-mot-phien E7 — hồ sơ áp nạp bù đủ năm thứ
     zc27_pham_vi: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs"   # thu-duoi-s06-wrapper-mot-phien E8 — tệp đổi trong ranh giới, bộ thu không đổi
+    zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
+    zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
+    zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
     s06dtc_lap: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --lap 30"   # s06-duoi-test-chap-chon E1 — hồi quy tổng ca: tệp test thu đuôi S06 chạy 30 lần không DATABASE_URL trên bản chép tạm; tự kiểm bản cũ ép 0,5 bị đếm đỏ
     s06dtc_ca: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ca"   # s06-duoi-test-chap-chon E2 — ba ca có tên ✔ ở HEAD; cấy hàm lọc theo giá trị vào bản chép thì đúng ca tái tạo ✖
     s06dtc_ep_cu: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ep-cu"   # s06-duoi-test-chap-chon E3 — ép Math.random 0,5: bản cũ 4cf355a0d đỏ đúng hai ca cùng cơ chế lỗi CI, HEAD xanh
