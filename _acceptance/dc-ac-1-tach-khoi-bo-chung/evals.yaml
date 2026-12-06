@@ -27,7 +27,7 @@ evals:
     criterion: AC-3
     executor: script
     cmd: config:executors.script.snd_test
-    expected: "exit 0; S4V-AC-6 nhận chín key (tám key cũ bọc suite-neu-doi như cũ, key dc1_thoi_gian_that là lệnh trần trùng executors.test.dc1_thoi_gian_that); đối chứng cũ (lệnh bọc app lệch một ký tự → đỏ nêu app) vẫn đỏ; đối chứng mới: bỏ key thứ chín khỏi suite_keys thì đỏ nêu suite_keys; thêm một key lạ (executors.suite.la) thì cũng đỏ nêu suite_keys; ca có chú thích nêu lý do miễn bọc (GS 05/12, suite-neu-doi.mjs đang bị #677, #672 chạm); probe kèm soát git diff origin/main...HEAD -- scripts/suite-neu-doi.test.mjs chỉ đổi trong khối S4V-AC-6"
+    expected: "exit 0; S4V-AC-6 nhận chín key (tám key cũ bọc suite-neu-doi như cũ, key dc1_thoi_gian_that là lệnh trần trùng executors.test.dc1_thoi_gian_that); đối chứng cũ (lệnh bọc app lệch một ký tự → đỏ nêu app) vẫn đỏ; đối chứng mới: bỏ key thứ chín khỏi suite_keys thì đỏ nêu suite_keys; thêm một key lạ (executors.suite.la) thì cũng đỏ nêu suite_keys; ca có chú thích nêu lý do miễn bọc (GS 05/12, suite-neu-doi.mjs đang bị #677, #672 chạm); probe kèm soát git diff origin/main...HEAD -- scripts/suite-neu-doi.test.mjs chỉ đổi trong khối S4V-AC-6, cộng đúng ba dòng NGOAI_LE `_acceptance` (một dòng chú thích, app, app_ui — Mạnh 06/12 «dc-ac-1: thêm ngoại lệ _acceptance, sửa E4»); S4V-AC-1..6 xanh"
     paths: [scripts/suite-neu-doi.test.mjs, _acceptance/config.yaml]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// dc-ac-1-tach-khoi-bo-chung E4 — mọi dòng đổi của scripts/suite-neu-doi.test.mjs so origin/main nằm trong khối S4V-AC-6.
+// dc-ac-1-tach-khoi-bo-chung E4 — mọi dòng đổi của scripts/suite-neu-doi.test.mjs so origin/main nằm trong khối S4V-AC-6, trừ
+// đúng ba dòng NGOAI_LE «_acceptance» của app, app_ui (Mạnh 06/12 «dc-ac-1: thêm ngoại lệ _acceptance, sửa E4»): một dòng chú thích
+// và hai dòng ngoại lệ, so nguyên văn cả dòng.
 // --thu-pha: cấy một hunk giả ở dòng 1 → phải đỏ «diff ngoài khối S4V-AC-6: dòng 1».
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
@@ -29,9 +31,17 @@ export function dongDoi(diff) {
   return ra
 }
 
+/** Ba dòng được đổi ngoài khối S4V-AC-6, so nguyên văn (không mẫu, không tiền tố). */
+export const NGOAI_KHOI = [
+  '  // dc-ac-1 (Mạnh 06/12 «dc-ac-1: thêm ngoại lệ _acceptance, sửa E4»): ca bỏ DC-AC-1 khỏi bộ chung đọc _acceptance/config.yaml để soát khoá suite.',
+  '  { suite: "app", duong: "_acceptance", ly_do: "app/tests/suite-chung-bo-ca.test.tsx: mảnh của join(…, \\"_acceptance\\", \\"config.yaml\\") — đọc khoá suite của config, không phải mã suite nạp" },',
+  '  { suite: "app_ui", duong: "_acceptance", ly_do: "như app" },',
+]
+
 export function kiem(diff, src) {
   const [a, b] = khoiS4v(src)
-  return dongDoi(diff).filter((n) => n < a || n > b)
+  const dong = src.split("\n")
+  return dongDoi(diff).filter((n) => (n < a || n > b) && !NGOAI_KHOI.includes(dong[n - 1]))
 }
 
 const src = readFileSync(join(ROOT, TEP), "utf8")

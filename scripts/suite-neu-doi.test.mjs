@@ -299,6 +299,9 @@ const NGOAI_LE = [
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-10-31-060.sql", ly_do: "do-hang-ngay.test.mjs chỉ nạp hằng FILL của sync-cloud.mjs; SQL bắt kịp lược đồ cloud chỉ đọc ở lượt đẩy cloud, ca không chạy lượt ấy" },
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql", ly_do: "như trên" },
   { suite: "pipeline_that", duong: "collector/scripts/api-launchd.sh", ly_do: "install-collector-api.test.mjs: viết mới trong gốc tạm (writeFileSync), không đọc từ kho" },
+  // dc-ac-1 (Mạnh 06/12 «dc-ac-1: thêm ngoại lệ _acceptance, sửa E4»): ca bỏ DC-AC-1 khỏi bộ chung đọc _acceptance/config.yaml để soát khoá suite.
+  { suite: "app", duong: "_acceptance", ly_do: "app/tests/suite-chung-bo-ca.test.tsx: mảnh của join(…, \"_acceptance\", \"config.yaml\") — đọc khoá suite của config, không phải mã suite nạp" },
+  { suite: "app_ui", duong: "_acceptance", ly_do: "như app" },
 ];
 
 export function chuaPhu(root, vung, ngoaiLe = NGOAI_LE) {
