@@ -1,1 +1,2 @@
 {"id":"d-20261206T071446Z-1","type":"seal","gate":1,"at":"2026-12-06T06:30:00Z"}
+{"id":"d-20261206T071506Z-2","type":"revisit","stage":"gate1","at":"2026-12-06T07:14:46Z","decision":"Đính chính dòng niêm Gate 1: trường at của dòng trước ghi 06:30Z là giờ máy tự đặt; giờ ghi thật là 07:14:46Z (đúng phần giờ trong id).","why":"Bằng chứng không được mang giờ tự đặt; sổ chỉ ghi thêm, không sửa dòng cũ.","cost_if_wrong":"Người đọc sổ lấy nhầm giờ duyệt Cổng 1 sớm hơn 45 phút."}
