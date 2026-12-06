@@ -5,7 +5,7 @@ slug: hang-gia-tren-trang-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: approved
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-06
 design_doc: docs/superpowers/specs/2026-12-01-hang-gia-tren-trang-tin-design.md
