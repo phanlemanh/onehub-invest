@@ -989,6 +989,15 @@ _Avoid_: collection unit, source group
 - Slug URL: `group-cards`
 _Avoid_: card nhóm, group card
 
+**Khách API**: Một tổ chức gọi API dữ liệu (`data-api`) bằng khoá của mình — nội bộ hay đối tác. Mỗi khách có một thoả thuận đang hiệu lực (lớp dữ liệu L0–L3, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày) và một hay vài khoá khách. Owner tạo khách, cấp, xoay khoá, sửa thoả thuận; admin xem, thu hồi, tắt khách (ROADMAP §3 mục 65). Tài khoản khách API không thuộc tầng A, sống trên cloud.
+- Code: `ApiClient (api_clients: org_name, kind internal|partner, status active|disabled; api_agreements: layers, daily_call_quota, daily_contact_quota, valid_from, valid_to)` · RESO: —
+- Slug URL: `api-clients`
+_Avoid_: API client
+
+**Khoá khách**: Chuỗi bí mật `ohk_…` một khách API gửi kèm mỗi lời gọi (`Authorization: Bearer` hay `X-API-Key`). Máy sinh 256 bit, chỉ hiện một lần lúc cấp; DB chỉ giữ băm SHA-256 và 12 ký tự đầu. Thu hồi, quá hạn hay khách bị tắt thì hết tác dụng trong 30 giây. Xoay = cấp khoá mới, khoá cũ hết hạn sau 24 giờ.
+- Code: `ApiKey (api_keys: key_prefix, key_hash, expires_at, revoked_at, revoked_by)` · RESO: —
+_Avoid_: API key
+
 **Lệnh**: Một ý muốn ghi có khuôn mà người vận hành gửi trên máy chủ (tạm dừng nguồn, bật một đơn vị thu, đổi lịch…). Máy thu kéo lệnh đã duyệt về, kiểm bất biến, áp, rồi báo kết quả. Lệnh đi theo vòng nháp → đã gửi → đã duyệt → chờ áp → đang áp → đã áp; nhánh phụ là bị từ chối, hoặc lỗi rồi tự hoàn tác. Hoàn tác là một lệnh đảo mới. Không có lệnh tự do (ADR-0015).
 - Code: `change_request (change_requests)` · RESO: —
 - Slug URL: `change-requests`

@@ -22,6 +22,8 @@ const LOI_APP = [
   "app/**", "agent/**", "pipeline/**", "scripts/**", "db/**", "data-api/**", "CONTEXT.md",
   ".claude/skills/onehub-ui/**", "docs/architecture/**", "docs/product/**", "docs/ops/**",
   "_acceptance/tap-nhan-mau-ocp1/**",
+  // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu; app nạp pipeline/lib.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // app/tests/kev2-thu-thap.test.tsx rút khuôn dòng log từ hook Zalo (KEV2): hook đổi chữ log thì suite app phải chạy.
   "collector/openclaw/handler.js",
 ];
@@ -36,6 +38,8 @@ const LOI_PIPELINE = [
   "data-api",
   // pipeline/scripts/noi-du-an-s08-that.mjs (DA55 E7) nạp probe bảng phủ của hồ sơ.
   "_acceptance/soat-noi-s08-danh-ba/probes/bang-phu.mjs",
+  // pipeline/lib/tong-hop-nguoi.mjs và hai tệp test NG1 đọc phép đếm độc lập của hồ sơ.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   "_acceptance/danh-ba-phuong-xa-toan-quoc/**", "_acceptance/du-an-cua-tin-len-dinh-vi/**",
   "_acceptance/gop-tin-chi-anh-o-transform/**",
   "_acceptance/lay-mau-khu-trung-theo-tin/**", "_acceptance/nhom-dang-ky-hai-lan-s03/**",
@@ -79,6 +83,8 @@ const VUNG_THAT = [
   "scripts/do-ten-nguon-cloud.mjs",
   // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
   "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.
   "pipeline/scripts/do-quy-uoc-nhom.mjs",
   "app/package.json", "package.json",
