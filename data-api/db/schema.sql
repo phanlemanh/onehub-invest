@@ -187,7 +187,11 @@ CREATE TABLE IF NOT EXISTS sale_offers (
   last_seen   timestamptz NOT NULL,
   n_reposts   int NOT NULL DEFAULT 1,
   post_ids    text[] NOT NULL DEFAULT '{}',
-  source      text NOT NULL DEFAULT 'mock' -- 'mock' | 'S03'
+  source      text NOT NULL DEFAULT 'mock', -- 'mock' | 'S03'
+  -- Liên hệ người bán (tầng C, như cloud): chỉ ra API trong khối listAgent của khoá lớp L3 (PB18).
+  seller_name           text,
+  seller_phone          text,                -- E.164 (+84…)
+  seller_phone_inferred boolean              -- true: số ghép từ tin khác của cùng người
 );
 CREATE INDEX IF NOT EXISTS sale_offers_area_idx ON sale_offers(area_id, kind);
 
