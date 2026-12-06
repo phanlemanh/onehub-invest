@@ -55,7 +55,10 @@
     "scripts/thay-nguon-hook.test.mjs",
     "scripts/noi-du-an-s08-lop.test.mjs",
     "scripts/nhan-bai-s03.test.mjs",
-    "scripts/gan-tin-db.test.mjs"
+    "scripts/gan-tin-db.test.mjs",
+    "scripts/thuoc-tinh-s06-cloud.test.mjs",
+    "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
+    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs"
   ],
   "b": [
     "parse.test.mjs",

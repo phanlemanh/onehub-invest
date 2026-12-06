@@ -26,6 +26,8 @@ const LOI_APP = [
   "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // app/tests/kev2-thu-thap.test.tsx rút khuôn dòng log từ hook Zalo (KEV2): hook đổi chữ log thì suite app phải chạy.
   "collector/openclaw/handler.js",
+  // app/tests/thuoc-tinh-nguon-s06.test.tsx (TS1) đọc bảng giá trị viết trước của hồ sơ (năm mã nội thất, chín mã pháp lý).
+  "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
 ];
 
 const LOI_PIPELINE = [
@@ -61,6 +63,8 @@ const LOI_PIPELINE = [
   "_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md",
   // pipeline/scripts/gop-nguoi-s06.test.mjs (NG0 AC-8) đọc câu đếm độc lập của hồ sơ để đối chiếu với bộ dựng.
   "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
+  // pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs (TS1 E2) đọc bảng giá trị viết trước của hồ sơ để soát miền hai trường mới.
+  "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
