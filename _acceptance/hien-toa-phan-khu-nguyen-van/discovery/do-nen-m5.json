@@ -1,0 +1,30 @@
+{"may":"M5 (bản chép DB máy thu, dữ liệu tới 2026-11-28)","luc":"2026-12-02","ket_qua":
+{
+    "tong": 9006,
+    "cc_mau": [
+        "{NULL}",
+        "{anh,NULL}",
+        "{anh,chu_bai}",
+        "{anh}",
+        "{chu_bai,NULL}",
+        "{chu_bai,kien_thuc_nghe,NULL}",
+        "{chu_bai,kien_thuc_nghe,ngu_canh_nhom,NULL}",
+        "{chu_bai,kien_thuc_nghe}",
+        "{chu_bai,ngu_canh_nhom,NULL}",
+        "{chu_bai,ngu_canh_nhom}",
+        "{chu_bai}",
+        "{kien_thuc_nghe,NULL}",
+        "{kien_thuc_nghe,ngu_canh_nhom}",
+        "{kien_thuc_nghe}",
+        "{ngu_canh_nhom,NULL}",
+        "{ngu_canh_nhom}"
+    ],
+    "gan_nut": 4906,
+    "gan_toa": 3337,
+    "gan_vung": 1569,
+    "co_doc_gop": 6859,
+    "chua_gan_toa_dat": 1302,
+    "chua_gan_co_toa_doc": 1508,
+    "chua_gan_toa_hoac_pk_dat": 1567
+}
+}

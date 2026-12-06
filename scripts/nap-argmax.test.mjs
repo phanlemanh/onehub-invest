@@ -26,11 +26,13 @@ test("nap-argmax: không còn khuôn ls glob snapshot; find -maxdepth 2 đúng k
   }
 });
 
-test("nap-argmax: khối liệt kê hai bản GIỐNG HỆT nhau (BÁO 2510-5)", () => {
+test("nap-argmax: khối liệt kê hai bản GIỐNG HỆT nhau (BÁO 2510-5; 0412-6 khối một lệnh awk)", () => {
   const khoi = (f) => {
     const s = doc(f);
     const a = s.indexOf("TS_RE=");
-    const b = s.indexOf("done); do", a);
+    const cuoi = "print }')";
+    const b = s.indexOf(cuoi, a) + cuoi.length;
+    assert.ok(b > a, `${f}: không tách được khối tới DANH_SACH`);
     return s.slice(a, b);
   };
   assert.equal(khoi("zalo-import-daily.sh"), khoi("apify-facebook-daily.sh"), "khối liệt kê lệch nhau");
@@ -41,10 +43,11 @@ test("nap-argmax: khối liệt kê hai bản GIỐNG HỆT nhau (BÁO 2510-5)",
 const khoiLietKe = (f) => {
   const s = doc(f);
   const a = s.indexOf("TS_RE=");
-  const cuoi = 'done | sort | while read -r _ d; do echo "$d"; done); do';
-  const b = s.indexOf(cuoi, a);
+  const cuoi = "print }')";
+  const b = s.indexOf(cuoi, a) + cuoi.length;
   assert.ok(a > 0 && b > a, `${f}: không tách được khối liệt kê`);
-  return `${s.slice(a, b + cuoi.length)}\n  echo "$SNAP"\ndone\necho "ghi-state" > "$STATE"\n`;
+  // 0412-6: khối mới sản xuất DANH_SACH trọn vẹn — harness chỉ in từng dòng + ghi state
+  return `${s.slice(a, b)}\nprintf '%s\\n' "$DANH_SACH"\necho "ghi-state" > "$STATE"\n`;
 };
 const chayBash = (ma, env) => spawnSync("bash", ["-c", `set -uo pipefail\n${ma}`], { env: { ...process.env, ...env }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 

@@ -1,0 +1,76 @@
+schema_version: 1
+slug: quy-uoc-nhom-do-theo-nhom
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_db
+    paths: [pipeline/khai-so-nhom.mjs, pipeline/lib/quy-uoc-nhom.mjs, db/migrations/*group_writing_conventions*, pipeline/tests/quy-uoc-nhom*]
+    expected: "Ca GCQ1-AC-1 trên DB của riêng lượt: tệp hợp lệ thoát 0; tám ô tệp sai viết trước (thẻ chưa duyệt, toà đích ngoài danh bạ dự án của thẻ, đơn vị giá lạ, dải tầng lạ, mẫu ngoại lệ không biên dịch, khoá lạ, thẻ khai hai lần, thẻ 0 dự án khai bí danh toà) mỗi ô thoát khác 0; hai ô hợp lệ (thẻ 0 dự án chỉ khai giá; thẻ hai dự án, toà đích thuộc dự án thứ hai) thoát 0, dòng lỗi gọi tên mã thẻ + khoá, số dòng bảng quy ước trước = sau; stdout và stderr không chứa chuỗi khoá nhóm của fixture. Đột biến bỏ kiểm toà đích làm ô ấy thoát 0 → ca đỏ với thông điệp ghim «toà đích ngoài danh bạ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_db
+    paths: [pipeline/khai-so-nhom.mjs, pipeline/lib/quy-uoc-nhom.mjs, db/migrations/*group_writing_conventions*, pipeline/tests/quy-uoc-nhom*]
+    expected: "Ca GCQ1-AC-2: nạp lần một → version 1 mỗi nhóm, mọi trường chua_do; nạp y nguyên → 0 dòng mới ở bảng chính và lịch sử; đổi thứ tự mảng → 0 dòng mới; sửa bí danh nhóm A → chỉ A version 2, B giữ, lịch sử còn nội dung v1 của A, băm v2 bằng băm tính độc lập trong test; DB chưa áp migration: không --ghi in «chưa áp NNN» thoát 0, có --ghi thoát 2 không ghi. Đột biến băm không xếp khoá → ca đổi thứ tự đỏ với thông điệp ghim «đổi thứ tự sinh phiên bản»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_test
+    paths: [pipeline/lib/quy-uoc-nhom.mjs, pipeline/tests/quy-uoc-nhom.test.mjs]
+    expected: "Ca GCQ1-AC-3: ma trận chín bài viết trước cho apQuyUoc (bí danh khi bộ đọc rỗng; chữ bài nêu toà khác → theo lối Hỏi-3, khuyến nghị giữ chữ bài lý do chu-bai-thang; cùng toà viết khác; số trơn bán ty; số trơn thuê trieu; giá có đơn vị; che tầng → dải; ngoại lệ; quy ước rỗng) — một assert giá trị + lý do mỗi ô, số assert = 9. Ba đột biến (bí danh đè chữ bài, bỏ kiểm ngoại lệ, áp đơn vị cho giá có đơn vị) mỗi cái làm đỏ đúng ô với thông điệp nêu tên ô; đối chứng dương cùng ma trận xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_db
+    paths: [pipeline/scripts/do-quy-uoc-nhom.mjs, pipeline/lib/quy-uoc-nhom.mjs, pipeline/tests/quy-uoc-nhom*]
+    expected: "Ca GCQ1-AC-4: fixture hai nhóm sáu loại bài (chữ nêu đúng, chữ nêu quy ước làm sai, chữ viết riêng có bí danh, chữ im quy ước đúng, chữ im quy ước sai, không nhãn trường) → mỗi dòng (nhóm × trường × nêu|viết riêng|im) có bài nhãn/đổi/đúng/sai/cận dưới bằng đếm độc lập của test; băm nội dung năm bảng (sale_offer_records, field_assertions, eval_labels, eval_label_items, group_address_cards) trước = sau; chạy hai lần cùng số. Đột biến ghi một phát biểu field_assertions → đỏ với thông điệp ghim «chạy thử đã ghi dữ liệu»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_test
+    paths: [pipeline/lib/quy-uoc-nhom.mjs, pipeline/tests/quy-uoc-nhom.test.mjs]
+    expected: "Ca GCQ1-AC-5: ma trận biên sáu ô viết trước ở ngưỡng 0,80 (29/30; 28/30; 16/16; 15/15; 30/30 mà làm sai một bài chữ nêu; 0 bài đổi) → dat, duoi_nguong, dat, thieu_mau kèm «cần thêm 1 bài đúng», duoi_nguong lý do lam-sai-chu-neu, thieu_mau; số assert = 6 (lối 0,95 nếu cổng chọn: 73/73, 72/72, 75/76, 74/74 làm sai chữ nêu, 0); ngưỡng + cỡ mẫu đọc từ một hằng (test so hằng với giá trị chốt ở Cổng Phạm vi ghi trong test). Đột biến bỏ rào làm-sai-chữ-nêu → ô thứ năm đỏ; đột biến thêm cỡ mẫu tối thiểu 30 → ô 16/16 đỏ với thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_db
+    paths: [pipeline/khai-so-nhom.mjs, pipeline/scripts/do-quy-uoc-nhom.mjs, pipeline/lib/quy-uoc-nhom.mjs, pipeline/tests/quy-uoc-nhom*]
+    expected: "Ca GCQ1-AC-6: nhóm A v1 toà dat → nạp v2 → trước đo mọi trường A chua_do, hàm «trường đang bật» trả rỗng cho A; kết quả đo v1 (khoá băm v1) không tính cho v2; đo v2 → trạng thái theo kết quả v2. Đột biến giữ trạng thái khi lên phiên bản → đỏ với thông điệp ghim «phiên bản mới chưa đo mà đã bật»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_db
+    paths: [pipeline/scripts/do-quy-uoc-nhom.mjs, pipeline/label-sample.mjs, pipeline/lib/eval-labels.mjs, pipeline/lib/quy-uoc-nhom.mjs, pipeline/tests/quy-uoc-nhom*]
+    expected: "Ca GCQ1-AC-7: --nhap trên fixture hai nhóm → tệp qua kiểm AC-1, bí danh toà bằng tập đếm độc lập trên fixture, nhap: true; thẻ 0 dự án không mang bí danh toà, số thẻ bị bỏ in ra bằng đếm độc lập; --out trong cây kho ngoài research-local → thoát 2; băm năm bảng trước = sau. label-sample --lat quy-uoc-nhom --the <mã> --thu in số bài theo ba lớp của toà và giá bằng đếm độc lập, 0 dòng eval_label_items mới. Đối chứng: bỏ --thu ghi đúng số dòng in qua câu chèn sẵn có của label-sample.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_ranh
+    paths: [pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs, pipeline/**, db/migrations/**]
+    expected: "Rà diff nhánh so origin/main: diff không thêm câu ghi (không ngoại lệ) nhắm sale_offer_records, field_assertions, eval_labels, eval_label_items, group_address_cards trong mã của vòng; transform-zalo.mjs và sync-cloud.mjs không đổi; tệp kho của vòng không chứa tên nguồn thật → thoát 0. --doi-chung: mỗi luật một bản phá trong cây tạm → thoát khác 0, dòng lỗi gọi đúng tên luật; thiếu một luật đỏ là cả lệnh đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.gcq1_do
+    long_running: 40
+    paths: [pipeline/scripts/quy-uoc-nhom-db.sh, pipeline/scripts/do-quy-uoc-nhom.mjs, pipeline/lib/quy-uoc-nhom.mjs, pipeline/khai-so-nhom.mjs, db/migrations/*group_writing_conventions*]
+    expected: "Trên DB thử chép từ DB máy thu (M5): áp migration, nháp cho mọi thẻ đã duyệt, nạp, đo hai lần → bảng (thẻ × trường × nêu|viết riêng|im) đủ cột; số thẻ trong bảng và số thẻ 0 dự án bị bỏ bí danh toà bằng đếm độc lập của lệnh; hai lượt cùng số; băm năm bảng trước = sau; dòng cuối in số ô dat/duoi_nguong/thieu_mau. DB đích không phải oneinvest_* → thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

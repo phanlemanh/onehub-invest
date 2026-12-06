@@ -54,6 +54,7 @@ evals:
     criterion: AC-8
     executor: script
     cmd: config:executors.script.pb14_all
+    long_running: 17
     paths: [data-api/**]
     expected: "exit 0; mọi test data-api (test/*.test.ts) trên cụm dùng một lần dựng từ migration (có 141) xanh — gồm test cũ của PB2–PB12, PB17, PB20 không sửa dòng nào ngoài ba tệp khai ở design §2.6"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

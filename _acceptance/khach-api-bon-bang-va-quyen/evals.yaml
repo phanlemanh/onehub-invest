@@ -70,5 +70,5 @@ evals:
     executor: script
     cmd: config:executors.script.pb13_dong_thoi
     paths: [db/migrations/141_khach_api.sql, db/migrations/lui/**, data-api/db/**, _acceptance/khach-api-bon-bang-va-quyen/probes/**]
-    expected: "exit 0; «dong-thoi: 3 lệnh đồng thời đều thoát 0; cụm dùng chung không còn role onehub_data_api»; ba khoá pb13, pb13_mau, pb13_pha (rút từ config.yaml) chạy cùng lúc, mỗi lệnh trên cụm PostGIS dùng một lần; thông điệp ghim khi đỏ «PB13 lệnh đồng thời đỏ: <khoá>» / «PB13 role sót trên cụm dùng chung: onehub_data_api» (GS phán 30/11, chấm-1 vòng 1 đỏ «tuple concurrently updated»)"
+    expected: "exit 0; «dong-thoi: 3 lệnh đồng thời đều thoát 0; cụm dùng chung không thêm role hay grant onehub_data_api»; ba khoá pb13, pb13_mau, pb13_pha (rút từ config.yaml) chạy cùng lúc, mỗi lệnh trên cụm PostGIS dùng một lần; thông điệp ghim khi đỏ «PB13 lệnh đồng thời đỏ: <khoá>» / «PB13 role sót trên cụm dùng chung: onehub_data_api (lượt này tạo)» / «PB13 grant sót trên cụm dùng chung: …»; role có sẵn thì dùng lại, so trước/sau (GS phán 02/12) (GS phán 30/11, chấm-1 vòng 1 đỏ «tuple concurrently updated»)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
