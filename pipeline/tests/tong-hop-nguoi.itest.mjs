@@ -1,5 +1,6 @@
 // tong-hop-nguoi.itest.mjs — hồ sơ tong-hop-theo-nguoi (NG1): bảng tổng hợp theo Người cuối (151, 430, lib/tong-hop-nguoi.mjs).
-// Ca «NG1-AC-n/…» ứng với E1–E7 của _acceptance/tong-hop-theo-nguoi/evals.yaml. Chạy trên DB của riêng lượt:
+// Ca «NG1-AC-n/…» ứng với E1–E8 của _acceptance/tong-hop-theo-nguoi/evals.yaml; ca NG1-AC-9/* thử doiChieu (E9) trên fixture — thước
+// E9 thật chạy trên DB máy thu (`--doi-chieu --thu-pha`), phần thuần ở tong-hop-nguoi-doi-chieu.test.mjs. Chạy trên DB của riêng lượt:
 //   bash db/db-thu.sh oneinvest_suite_ng1 --chay-trong node --test --test-concurrency=1 pipeline/tests/tong-hop-nguoi.itest.mjs
 // Khung NG0 (pipeline/scripts/gop-nguoi-s06.test.mjs): mỗi ca BEGIN…ROLLBACK, lược đồ riêng chép rỗng bảng cần dùng, view sale_offers,
 // sellers + hàm phân xử chép, 068 + 070, dòng phat-bieu:cat-chuyen; thêm view s06_offer_project + offer_project chép vào lược đồ
@@ -26,7 +27,7 @@ import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.
 import { nap068 } from "../lib/nap-068.mjs";
 import { nap070 } from "../lib/nap-070.mjs";
 import {
-  COT_STATS, COT_WEEKS, SQL_430_STATS, SQL_430_WEEKS, buocTongHopNguoi, ngayVN, tachCau,
+  COT_STATS, COT_WEEKS, SQL_430_STATS, SQL_430_WEEKS, buocTongHopNguoi, doiChieu, ketLuan, ngayVN, tachCau,
 } from "../lib/tong-hop-nguoi.mjs";
 import { ALIAS_KIND, KIND, OFFER_STATUS, REGISTRY_STATUS } from "../lib/vocab.generated.mjs";
 
@@ -739,6 +740,70 @@ test("NG1-AC-1/dem-doc-lap đếm độc lập (probes/dem-doc-lap.sql) khớp h
 
 test("NG1-AC-1/do-dem-doc-lap đột biến 430 chỉ nối bậc một: phép đối chiếu đỏ «dem-doc-lap: lệch»", LAU, async () => {
   await doTrenDotBien(DOT_BIEN.motBac(), caDemDocLap, /NG1-AC-1 dem-doc-lap: lệch/);
+});
+
+// ---- AC-9 (E9): doiChieu — câu 430 / bảng đã ghi so đếm độc lập bằng FULL JOIN trong SQL; thước thật chạy trên DB máy thu ----
+/** Fixture gộp AC-1…AC-6 (cùng thứ tự caDemDocLap): có chuỗi gộp hai bậc, bí danh sdt trên người đã gộp, hoà khu, tuần quanh nửa đêm. */
+async function dungGop(c) {
+  await dungAC3(c, false);
+  await dungAC4(c);
+  await dungAC5(c);
+  await dungAC6(c);
+  await dungAC1(c);
+  await dungAC2(c);
+}
+
+test("NG1-AC-9/doi-chieu câu 430 so đếm độc lập trên fixture gộp: 0 ô lệch, dòng = người cuối, khoá vai nối 100 %; thu-pha bỏ chuỗi gộp thì lệch", LAU, async () => {
+  await withTx(async (c) => {
+    await dungGop(c);
+    const kq = await doiChieu(c, { asOf: AS_OF, trongGiaoDich: true });
+    assert.deepEqual(ketLuan(kq), [], `NG1-AC-9 doi-chieu lành đỏ: ${ketLuan(kq).join("; ")}`);
+    assert.ok(kq.dong > 20 && kq.dongTuan > 20, "NG1-AC-9 tiền đề: fixture gộp quá ít dòng");
+    assert.equal(kq.dong, kq.nguoiCuoi, "NG1-AC-9 neo: số dòng khác số người cuối");
+    assert.equal(kq.tiLeNoi, 1, "NG1-AC-9 fixture: mọi khoá vai do dungNguoi dựng từ tin phải nối được tin");
+    assert.equal(kq.asOf, AS_OF);
+    assert.ok(kq.phan.length > 0 && kq.phan.every((p) => /^S0\d$/.test(p.source) && Number.isInteger(p.n)), "NG1-AC-9 bảng in: chỉ mã S0x và số đếm");
+    assert.equal(kq.phan.reduce((t, p) => t + p.n, 0), kq.dong, "NG1-AC-9 bảng in không cộng đủ số dòng");
+    // chiều đỏ: cùng fixture, 430 bỏ chuỗi gộp → tin B, C và bí danh sdt của C không về A
+    const pha = await doiChieu(c, { asOf: AS_OF, trongGiaoDich: true, thuPha: true });
+    assert.deepEqual(ketLuan(pha, { thuPha: true }), [], "NG1-AC-9 thu-pha: 430 bỏ chuỗi gộp mà đối chiếu không lệch (thước mù)");
+    assert.match(ketLuan(pha).join("; "), /lệch n_offers_\w+=\d+/, `NG1-AC-9 thu-pha không nêu cột đếm tin lệch: ${ketLuan(pha).join("; ")}`);
+    assert.ok(pha.lech.contact_level > 0, "NG1-AC-9 thu-pha: bí danh sdt trên người đã gộp phải làm lệch contact_level");
+  });
+});
+
+test("NG1-AC-9/doi-chieu-bang --bang so hai bảng đã ghi: 0 ô lệch; đối chứng sửa một ô, xoá một dòng tuần thì đỏ nêu cột và dòng thiếu", LAU, async () => {
+  await withTx(async (c) => {
+    await dungGop(c);
+    await chay(c);
+    const kq = await doiChieu(c, { bang: true, trongGiaoDich: true });
+    assert.deepEqual(ketLuan(kq), [], `NG1-AC-9 --bang lành đỏ: ${ketLuan(kq).join("; ")}`);
+    assert.equal(kq.asOf, AS_OF, "NG1-AC-9 --bang: mốc phải lấy từ cột as_of của bảng");
+    await c.query(`UPDATE party_activity_stats SET n_offers_active = n_offers_active + 1
+                    WHERE party_key = (SELECT min(party_key) FROM party_activity_stats)`);
+    await c.query(`DELETE FROM party_activity_weeks
+                    WHERE (party_key, week_start) = (SELECT party_key, week_start FROM party_activity_weeks ORDER BY 1, 2 LIMIT 1)`);
+    const hong = await doiChieu(c, { bang: true, trongGiaoDich: true });
+    assert.deepEqual(hong.lech, { n_offers_active: 1 }, "NG1-AC-9 --bang đối chứng: ô sửa tay không hiện ở cột n_offers_active");
+    assert.deepEqual(hong.thieuChiTiet, { stats_chi_bang: 0, stats_chi_dem: 0, weeks_chi_bang: 0, weeks_chi_dem: 1 },
+      "NG1-AC-9 --bang đối chứng: dòng tuần xoá tay không hiện ở phía đếm");
+    assert.deepEqual(ketLuan(hong), ["lệch n_offers_active=1", "thiếu 1 dòng ở một phía"]);
+    // as_of khác mốc của bảng thì cột as_of lệch trọn
+    const khacMoc = await doiChieu(c, { bang: true, trongGiaoDich: true, asOf: "2026-11-24" });
+    assert.equal(khacMoc.lech.as_of, khacMoc.dong, "NG1-AC-9 --bang: as_of khác mốc phải lệch mọi dòng");
+  });
+});
+
+test("NG1-AC-9/chua-ap DB chưa có hai bảng 151: đối chiếu câu 430 vẫn chạy xanh (chỉ cần SELECT); --bang ném CHUA-AP-151", LAU, async () => {
+  await withTx(async (c, { sc }) => {
+    await dungGop(c);
+    await c.query(`SET LOCAL search_path = ${sc}`); // giấu public: lược đồ riêng chưa nạp 151
+    assert.equal((await q(c, `SELECT to_regclass('party_activity_stats') AS t`))[0].t, null, "NG1-AC-9 tiền đề: còn thấy bảng 151");
+    const kq = await doiChieu(c, { asOf: AS_OF, trongGiaoDich: true });
+    assert.deepEqual(ketLuan(kq), [], `NG1-AC-9 chưa áp 151 mà đối chiếu câu 430 đỏ: ${ketLuan(kq).join("; ")}`);
+    await assert.rejects(doiChieu(c, { bang: true, trongGiaoDich: true }), /^Error: CHUA-AP-151/);
+    await c.query(`SET LOCAL search_path = ${sc}, public`);
+  }, { mig: null });
 });
 
 // ---- AC-8: job đêm gọi bước tổng hợp SAU danh bạ Người, giao dịch riêng; lỗi thì job đỏ nêu tên bước, Người không lùi ----
