@@ -39,3 +39,10 @@ evals:
     inputs: [_acceptance/canh-bao-day-kho-rieng-nhan/ho-so-ap.md, docs/ops/canh-bao-day.md]
     question: "Đọc hai tệp. Hồ sơ áp có đủ năm thứ không: lệnh áp theo đúng thứ tự (tạo kho nhận → đẩy workflow lên kho nhận → tạo token mới chỉ trên kho nhận và ghi số kho đã chọn bằng 1 → gộp và kéo main khi Mạnh sẵn sàng → giữ token cũ ở tệp riêng 0600 rồi thay tệp token → --kiem-quyen ĐẠT → diễn tập sự cố thật qua kho nhận ≤ 35′ → thu hồi token cũ rồi --kiem-thu-hoi trên tệp token cũ trả 401 rồi xoá tệp ấy → gỡ workflow cũ khỏi kho điều phối → --kiem-quyen lần hai ĐẠT), số chạy thử, trạng thái trước, cách lùi, lệnh kiểm sau? Có câu nói khoảng hở giữa kéo main và thay tệp token (lượt gửi lỗi thoát 4, cảnh báo trễ không mất) không? Runbook có nói đích gửi là kho nhận, token chỉ chọn kho nhận với Contents đọc-ghi, Issues chỉ đọc, Metadata chỉ đọc, không? Có câu nào bảo agent tạo, đọc, in hay cầm token không?"
     expected: "PASS khi hồ sơ áp đủ năm thứ và đủ các bước theo thứ tự, có câu khoảng hở, runbook đủ ba ý và không câu nào giao token cho agent; FAIL nêu tệp và chỗ thiếu"
+  - id: E7
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/**, scripts/lib/canh-bao/**]
+    expected: "exit 0; suite pipeline_that (ca dữ liệu thật trên bản chép) chạy vì nhánh đổi scripts/**, `ℹ fail 0` — đổi đích cảnh báo không làm đỏ ca nào. Khai ở đây chỉ để lệnh suite có long_running 75 (số đo 49–59′ cộng 25%), theo GS phán 06/12 sau vòng 1 BLOCKED vì quá trần chờ 30′."
