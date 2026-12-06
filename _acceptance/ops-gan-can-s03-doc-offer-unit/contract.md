@@ -30,8 +30,7 @@ Nhánh cắt từ ON25 (`ops-hien-dung-chang-s03`) vì cùng tệp `600_data_flo
   căn (mức sâu nhất loại trừ nhau); đột biến bỏ `NOT m.unit_linked` ở mỗi ô thì đỏ, thông điệp nêu tên khoá.
 - **AC-3** Given DB chưa có `offer_unit` (lược đồ thiếu view), When bộ chạy làm tươi, Then dòng nối «Gắn căn» về CTE rỗng, lượt không
   lỗi, stderr một dòng nêu `offer_unit`; có view thì bộ chạy giữ nguyên dòng.
-- **AC-4** Given cùng ma trận AC-1, When làm tươi, Then dòng `s03-moc-ngay` hôm nay có đúng tám khoá khi cờ nhánh tắt, đúng mười khoá khi cờ nhánh bật (lượt làm tươi
-  thật; thêm `basket`, `ad` của GT8 AC-6): sáu khoá SM1 + `stack_linked`
+- **AC-4** Given cùng ma trận AC-1, When làm tươi, Then dòng `s03-moc-ngay` hôm nay có đúng tám khoá: sáu khoá SM1 + `stack_linked`
   (tin S03 sống có `offer_unit.muc` là `truc` hoặc `can` — theo Hỏi-2) + `unit_linked` (`muc = 'can'`); ô `gan/truc` vào `stack_linked`, không vào
   `unit_linked`; đột biến đếm `stack_linked` chỉ `muc = 'truc'` thì ô `gan/can` đỏ.
 - **AC-5** Given chuỗi số mốc có ngày cũ thiếu hai khoá mới và ngày mới có đủ, When `milestoneTiles` dựng ô, Then có hai ô «Khớp trục»,

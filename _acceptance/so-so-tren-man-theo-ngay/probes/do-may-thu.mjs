@@ -79,15 +79,8 @@ try {
     LEFT JOIN offer_price_rank r ON r.offer_id = o.offer_id
     WHERE o.retired_at IS NULL ${loc}`;
   const { rows: [doc] } = await c.query(demSql(`AND o.source = 'S03'`));
-  // ON25: «Khớp toà» đọc offer_building. Đếm độc lập: đếm tin khác nhau từ phía bảng nối toà, không qua CTE của 600.
-  const demToa = (bo) => `
-    SELECT count(DISTINCT b.offer_id)::int AS n FROM offer_building b
-    JOIN sale_offer_records o ON o.offer_id = b.offer_id AND o.source = 'S03' AND o.retired_at IS NULL
-    WHERE b.status = 'gan' AND b.muc = 'toa' ${bo}`;
-  doc.building_linked = (await c.query(demToa(""))).rows[0].n;
-  // Đối chứng: bỏ đúng một tin khỏi bảng nối thì số đếm phải lệch, nếu không phép so không phân biệt được gì.
-  const boMot = (await c.query(demToa(`AND b.offer_id <> (SELECT min(x.offer_id) FROM offer_building x
-    JOIN sale_offer_records y ON y.offer_id = x.offer_id AND y.source = 'S03' AND y.retired_at IS NULL WHERE x.status = 'gan' AND x.muc = 'toa')`))).rows[0].n;
+  // Chưa có bảng nối toà: 600 giữ toa_link là CTE rỗng, nên số độc lập của «Khớp toà» là 0 theo định nghĩa.
+  doc.building_linked = 0;
   const { rows: [thieuLoc] } = await c.query(demSql(`AND o.source IN ('S03', 'S05', 'S06')`));
 
   const { rows: [{ facts }] } = await c.query(`SELECT facts FROM data_flow_snapshot WHERE time_window = 'all'`);
@@ -104,7 +97,6 @@ try {
     [`Lượt có ghi số mốc chậm hơn tối đa ${TRAN_CHENH_MS} ms`, chenhMs <= TRAN_CHENH_MS, `trung vị ${msCo.toFixed(0)} ms và ${msKhong.toFixed(0)} ms, chênh ${chenhMs.toFixed(0)} ms`],
     [`Lượt có ghi số mốc chậm hơn bản như main tối đa ${Math.round((TRAN_CHAM_TI_LE - 1) * 100)}%`, msCo <= msKhong * TRAN_CHAM_TI_LE, `trung vị ${msCo.toFixed(0)} ms và ${msKhong.toFixed(0)} ms, tỉ lệ ${(msCo / msKhong).toFixed(3)}`],
     ["Đối chứng bỏ lọc nguồn lệch khác 0", lechDoiChung.offers_total !== 0 && lechDoiChung.project_ranked !== 0, `mẫu số lệch ${so(lechDoiChung.offers_total)}, project_ranked lệch ${so(lechDoiChung.project_ranked)}`],
-    ["Đối chứng bỏ một dòng nối toà lệch khác 0", (moc?.building_linked ?? NaN) - boMot !== 0 && boMot === doc.building_linked - 1, `${so(doc.building_linked)} và ${so(boMot)}`],
   ];
   const dat = dieuKien.every(([, ok]) => ok);
 
@@ -120,7 +112,7 @@ try {
     "|---|---:|---:|---:|",
     ...BON.map((k) => `| ${k} | ${so(moc?.[k] ?? 0)} | ${so(doc[k])} | ${lech[k]} |`),
     "",
-    "`building_linked` đếm độc lập từ `offer_building` (gắn tới toà), đếm tin khác nhau.",
+    "`building_linked` đếm độc lập bằng 0 theo định nghĩa: chưa có bảng nối toà, `toa_link` của 600 là CTE rỗng.",
     "",
     "| Điều kiện | Kết quả | Số đo |",
     "|---|---|---|",

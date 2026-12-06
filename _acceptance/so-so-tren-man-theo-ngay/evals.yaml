@@ -7,7 +7,7 @@ evals:
     layer: backend-effect
     cmd: bash _acceptance/so-so-tren-man-theo-ngay/probes/db.sh SM1-AC-1
     paths: [pipeline/sql/600_data_flow.sql, app/src/lib/dq-checks.ts, app/src/lib/dq-labels.ts, pipeline/tests/so-moc-s03*]
-    expected: "Sau lượt làm tươi thật: đúng một dòng s03-moc-ngay, entity S03, status pass, detail JSON đúng mười khoá khi cờ nhánh bật (ngay và chín số, gồm basket và ad), đúng tám khoá khi cờ nhánh tắt; dqLatestSql không trả dòng này; dqCheckName có nhãn; git diff so với gốc nhánh không có tệp dưới db/migrations. Chiều đỏ: thêm khoá lạ, thiếu khoá ở cả hai chiều cờ, hay bỏ nhãn thì ca đỏ, thông điệp nêu s03-moc-ngay."
+    expected: "Sau lượt làm tươi thật: đúng một dòng s03-moc-ngay, entity S03, status pass, detail JSON đúng sáu khoá; dqLatestSql không trả dòng này; dqCheckName có nhãn; git diff so với gốc nhánh không có tệp dưới db/migrations. Chiều đỏ: thêm khoá lạ vào detail hay bỏ nhãn thì ca đỏ, thông điệp nêu s03-moc-ngay."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2

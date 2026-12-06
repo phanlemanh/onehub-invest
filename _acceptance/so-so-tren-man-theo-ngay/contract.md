@@ -22,8 +22,7 @@ vùng «Số mốc S03 theo ngày» trên `/ops/data-flow`. Không thêm migrati
 ## Criteria
 
 - AC-1: Given DB của riêng lượt, When chạy lượt làm tươi thật, Then có đúng một dòng `dq_check_results` với `check_name = s03-moc-ngay`,
-  `entity = S03`, `status = pass`, `detail` là JSON đúng mười khoá khi cờ nhánh bật (lượt làm tươi thật): `ngay` và chín số (năm số SM1,
-  `stack_linked`, `unit_linked`, `basket`, `ad`); cờ nhánh tắt thì đúng tám khoá, không `basket`, `ad`; bảng chung của `/ops/quality` không hiện dòng này,
+  `entity = S03`, `status = pass`, `detail` là JSON đúng sáu khoá (`ngay` và năm số); bảng chung của `/ops/quality` không hiện dòng này,
   `dqCheckName` trả nhãn tiếng Việt; nhánh không thêm tệp nào dưới `db/migrations/`.
 - AC-2: Given ma trận tin viết trước, mỗi ô một tin (S03 có một dự án; S03 không dự án; S05 và S06 có dự án; hạng `du_an`, `phan_khu`,
   `toa` có điểm; hạng `du_an` không điểm; hạng `phuong` có điểm; tin bán và tin thuê dài hạn có hạng; tin S03 đã nghỉ có hạng), When chạy lượt làm tươi thật, Then
