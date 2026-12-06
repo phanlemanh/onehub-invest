@@ -1,0 +1,10 @@
+[xong] s4_args exit=0
+[cho] chieu-do-R2-1 /dev/vdb1       295G   62G  221G  22% /mnt/lima-colima · tai 11.16/12.82
+[xong] chieu-do-R2-1 bat_dau=2026-12-05T07:57:41Z exit=1 giay=10 tai=6.36/11.10
+[xong] E8c bat_dau=2026-12-05T07:57:52Z exit=0 giay=0 tai=5.93/10.85
+[xong] E1-7 bat_dau=2026-12-05T07:57:53Z exit=0 giay=9 tai=5.93/10.85
+[xong] E9 bat_dau=2026-12-05T07:58:02Z exit=0 giay=80 tai=5.65/10.63
+[xong] E8b bat_dau=2026-12-05T07:59:22Z exit=0 giay=12 tai=6.91/9.78
+[xong] E8 bat_dau=2026-12-05T07:59:34Z exit=0 giay=616 tai=7.34/9.77
+cay: 0
+XONG 2026-12-05T08:09:50Z
