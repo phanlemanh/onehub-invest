@@ -5,7 +5,7 @@ slug: trang-du-an-invest
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: docs/superpowers/specs/2026-12-05-trang-du-an-invest-design.md
