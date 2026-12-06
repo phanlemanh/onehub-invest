@@ -3,14 +3,14 @@ schema_version: 2
 feature_slug: thuoc-tinh-nguon-s06
 verdict: PASS
 failed_evals: []
-verified_by: M5.chấm-2 — làn tay, run-log ghi lúc chạy (Workflow không cấp cho phiên này)
+verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d4437834878a5510163b087b331569c2fb3c66aa
+verified_commit: 99584f2244d87aa5b47900ec67fa41a2ca0a1bd3
 human_signoff: Mạnh 2026-12-06
 ---
 
-# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 2)
+# Evidence Report: thuoc-tinh-nguon-s06 (S4 vòng 3 — chấm bù sau gộp main)
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,6 +21,26 @@ human_signoff: Mạnh 2026-12-06
 | E5 | AC-8 | ui-check | PASS |
 | E6 | AC-9 | test | PASS |
 | E7 | AC-10 | test | PASS |
+
+## Vòng 3 (chấm bù sau gộp main)
+
+Mã chấm `99584f2244d87aa5b47900ec67fa41a2ca0a1bd3` — commit gộp `origin/main` vào nhánh sau chữ ký Cổng Bằng chứng (`02253d9aa`). Mã
+của hàng không đổi; gộp main làm bằng chứng vòng 2 (ở `d4437834`) cũ nên chấm bù theo lời giao của GS. `git diff --name-only d4437834
+99584f22` (ngoài `_acceptance/`) có 151 tệp; soát theo `paths` từng eval: chỉ E2 và E7 bị chạm (năm migration mới của main: 141, 144,
+150, 151 và `lui/lui-141.sql`, khớp `db/migrations/**`). E1, E3, E4, E5, E6 không có tệp nào trong `paths` đổi, nên mang sang kết quả
+vòng 1. Chạy lại E2, E7 và cả chín lệnh suite trên M5, worktree `cham-ts1-e3` ở đúng `99584f22`; chữ ký người không đổi.
+
+- E2 11/11, E7 3/3 (cả ca chiều đỏ) trên DB trống của riêng lượt.
+- Suite: app (tsc sạch, lint 0 lỗi 5 cảnh báo), ui_lint_rules 165/165, portal_static, agent 432 ca (431 đạt, 1 bỏ qua), pipeline_a 523 ca
+  (502 đạt, 21 bỏ qua), pipeline_b 1.051 ca (1.049 đạt, 2 bỏ qua), pipeline_that 37/37 — đều 0 hỏng.
+- pipeline_that: bộ thật xong lúc 10:02:25Z (khoảng 3.995 giây); vỏ chạy bị SIGSTOP để nhường khe cho HG1 E13 rồi SIGCONT lúc 11:23:26Z,
+  nên `xong` và `wall_s` (8.856) của dòng run-log tính cả lúc tạm dừng (sổ `~/ts1-bu/giu.log` trên M5).
+- app_ui lượt a (`…suite_app_ui-20261206T114029Z-r3`) đỏ đúng một ca đo thời gian DC-AC-1 của hàng khác («600 chạy trung vị 59,2 giây
+  > 45») khi M5 tải khoảng 14; hàng TS1 không chạm `pipeline/sql/600` hay bảng nó đọc. Dòng đỏ giữ nguyên trong run-log. Lượt b chạy lại
+  đúng lệnh khi tải 1′ dưới 8 (cổng mở 12:10:06Z): 1.504 ca, 1.483 đạt, 21 bỏ qua, 0 hỏng; DC-AC-1 trung vị 27,8 giây.
+
+Log eval E2, E7 và log suite app, ui_lint_rules của vòng 3 ở `evidence/cham-bu-0612/`, đã quét bằng bộ nạp chung (match_whole): 0 chỗ
+trúng tên nguồn, 0 chuỗi kết nối. Log suite agent, pipeline, portal_static, app_ui ở lại M5, không đưa vào evidence (luật GS 06/12).
 
 ## Vòng 2 (delta)
 
@@ -67,12 +87,13 @@ chấm chạy lại theo hồ sơ.
     ✔ chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4
 
 - eval: E2
-  run_id: thuoc-tinh-nguon-s06-E2-20261206T034638Z-r1
+  run_id: thuoc-tinh-nguon-s06-E2-20261206T074820Z-r3
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs
-  verified_at: 2026-12-06T03:46:45Z
+  verified_at: 2026-12-06T07:48:50Z
   output: |
+    Vòng 3 ở 99584f22 (log evidence/cham-bu-0612/E2.log), cùng kết quả vòng 1:
     11/11 ca đạt trên DB trống của lượt: view sale_offers giữ cột cũ đúng tên, đúng thứ tự, ba cột mới ở cuối; chạy migration lần hai
     không đổi gì; field_assertions nhận đủ 5 mã furnished và 9 mã documents_available; resolve_offer_fields đưa ba trường lên ba cột
     mới kèm nguồn. Chiều đỏ: furnished «3», «khac», «noi_that_cao_cap_x» và documents_available «3», «khac», «da_co_so_x» bị từ chối.
@@ -134,64 +155,68 @@ chấm chạy lại theo hồ sơ.
     lời gọi cloud. ✔ chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì soát in đúng câu ấy. Không lệnh nào chạm cloud trong lượt chấm.
 
 - eval: E7
-  run_id: thuoc-tinh-nguon-s06-E7-20261206T034645Z-r1
+  run_id: thuoc-tinh-nguon-s06-E7-20261206T074850Z-r3
   exit_code: 0
   baseline: n-a
   verifier: pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs
-  verified_at: 2026-12-06T03:46:53Z
+  verified_at: 2026-12-06T07:52:00Z
   output: |
+    Vòng 3 ở 99584f22 (log evidence/cham-bu-0612/E7.log), cùng kết quả vòng 1:
     3/3 ca đạt trên DB trống của lượt: tin S03, S05 giữ cột cũ qua 169 và resolve, ba cột mới NULL; tin S06 cùng lượt có cột mới.
     ✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin.
 
 ### Lệnh suite (hồi quy)
 
-- cmd: config:executors.suite.pipeline_a
-  run_id: thuoc-tinh-nguon-s06-suite_pipeline_a-20261206T063935Z-r2
-  exit_code: 0
-  verified_at: 2026-12-06T06:49:21Z
-  ghi_chu: vòng 2 — 523 ca, 502 đạt, 0 hỏng, 21 bỏ qua; 586 giây, khởi ở tải 3.28. CN-1 và hai ca KD-AC-3 nay đạt.
-
-- cmd: config:executors.suite.pipeline_b
-  run_id: thuoc-tinh-nguon-s06-suite_pipeline_b-20261206T064921Z-r2
-  exit_code: 0
-  verified_at: 2026-12-06T06:51:27Z
-  ghi_chu: vòng 2 — 986 ca, 984 đạt, 0 hỏng, 2 bỏ qua; 126 giây. Ba ca SG-AC-4, SG-AC-5 nay đạt.
+Cả chín lệnh chạy lại ở vòng 3 (`99584f22`, M5). Dòng run-log vòng 1, 2 giữ nguyên.
 
 - cmd: config:executors.suite.app
-  run_id: thuoc-tinh-nguon-s06-suite_app-20261206T035239Z-r1
+  run_id: thuoc-tinh-nguon-s06-suite_app-20261206T075200Z-r3
   exit_code: 0
-  verified_at: 2026-12-06T03:52:59Z
-  ghi_chu: vòng 1, mang sang — tsc sạch, lint 0 lỗi 5 cảnh báo; 20 giây
-
-- cmd: config:executors.suite.portal_static
-  run_id: thuoc-tinh-nguon-s06-suite_portal_static-20261206T035259Z-r1
-  exit_code: 0
-  verified_at: 2026-12-06T03:52:59Z
-  ghi_chu: vòng 1, mang sang
+  verified_at: 2026-12-06T07:52:30Z
+  ghi_chu: tsc sạch, lint 0 lỗi 5 cảnh báo; 30 giây
 
 - cmd: config:executors.suite.ui_lint_rules
-  run_id: thuoc-tinh-nguon-s06-suite_ui_lint_rules-20261206T035259Z-r1
+  run_id: thuoc-tinh-nguon-s06-suite_ui_lint_rules-20261206T075231Z-r3
   exit_code: 0
-  verified_at: 2026-12-06T03:53:00Z
-  ghi_chu: vòng 1, mang sang — 165/165 ca
+  verified_at: 2026-12-06T07:52:41Z
+  ghi_chu: 165/165 ca
+
+- cmd: config:executors.suite.portal_static
+  run_id: thuoc-tinh-nguon-s06-suite_portal_static-20261206T075241Z-r3
+  exit_code: 0
+  verified_at: 2026-12-06T07:52:51Z
+  ghi_chu: sạch
 
 - cmd: config:executors.suite.agent
-  run_id: thuoc-tinh-nguon-s06-suite_agent-20261206T035300Z-r1
+  run_id: thuoc-tinh-nguon-s06-suite_agent-20261206T075251Z-r3
   exit_code: 0
-  verified_at: 2026-12-06T03:57:39Z
-  ghi_chu: vòng 1, mang sang — 432 ca, 431 đạt, 1 bỏ qua; 279 giây
+  verified_at: 2026-12-06T07:59:01Z
+  ghi_chu: 432 ca, 431 đạt, 1 bỏ qua; 370 giây
+
+- cmd: config:executors.suite.pipeline_a
+  run_id: thuoc-tinh-nguon-s06-suite_pipeline_a-20261206T080102Z-r3
+  exit_code: 0
+  verified_at: 2026-12-06T08:13:03Z
+  ghi_chu: 523 ca, 502 đạt, 0 hỏng, 21 bỏ qua; 721 giây
+
+- cmd: config:executors.suite.pipeline_b
+  run_id: thuoc-tinh-nguon-s06-suite_pipeline_b-20261206T084508Z-r3
+  exit_code: 0
+  verified_at: 2026-12-06T08:47:48Z
+  ghi_chu: 1.051 ca, 1.049 đạt, 0 hỏng, 2 bỏ qua; 160 giây
 
 - cmd: config:executors.suite.pipeline_that
-  run_id: thuoc-tinh-nguon-s06-suite_pipeline_that-20261206T040946Z-r1
+  run_id: thuoc-tinh-nguon-s06-suite_pipeline_that-20261206T085550Z-r3
   exit_code: 0
-  verified_at: 2026-12-06T04:56:26Z
-  ghi_chu: vòng 1, mang sang — 37/37 ca; 2800 giây (trần 2981), khe một mình khởi ở tải 4.18. Diff vòng 2 không chạm tệp nào bộ này dùng.
+  verified_at: 2026-12-06T11:23:26Z
+  ghi_chu: 37/37 ca; bộ thật xong 10:02:25Z (khoảng 3.995 giây), vỏ chạy tạm dừng tới 11:23:26Z nhường khe cho HG1 E13
 
 - cmd: config:executors.suite.app_ui
-  run_id: thuoc-tinh-nguon-s06-suite_app_ui-20261206T054734Z-r1
+  run_id: thuoc-tinh-nguon-s06-suite_app_ui-20261206T121006Z-r3b
   exit_code: 0
-  verified_at: 2026-12-06T05:57:21Z
-  ghi_chu: vòng 1, mang sang — 1476 ca, 1462 đạt, 14 bỏ qua, 0 hỏng; 587 giây. Khởi sau khi lượt ghim VH1b chạy xong (lời GS).
+  verified_at: 2026-12-06T12:22:37Z
+  ghi_chu: lượt b — 1.504 ca, 1.483 đạt, 21 bỏ qua, 0 hỏng; 751 giây. Lượt a (…-20261206T114029Z-r3) đỏ đúng ca thời gian DC-AC-1 của hàng
+    khác khi M5 tải khoảng 14; chạy lại đúng lệnh khi tải dưới 8.
 
 Đối chứng nền của vòng 1 cho năm ca view (log `evidence/cham-r1/nen-main-c2ce19ce.log`, `nhanh-756c7526.log`): cùng hai tệp test xanh 21/21
 tại gốc main `c2ce19ceeb86`, đỏ 16/21 tại `756c7526e`. Vòng 2 cả hai tệp nằm trong hai suite đã xanh ở trên.
@@ -205,7 +230,10 @@ tại gốc main `c2ce19ceeb86`, đỏ 16/21 tại `756c7526e`. Vòng 2 cả hai
   lượt trên bản chép cùng nguồn. Cả hai lượt đều nằm trong khoảng đích và khớp đếm độc lập.
 - E5 không đo trên Invest cloud: cột chưa có trên cloud (Hỏi-2 chưa có lời).
 - Log suite pipeline, agent, portal_static, app_ui không đưa vào evidence (có thể có tên nguồn thật trong ca test); log eval, suite app,
-  ui_lint_rules và hai log đối chứng nền trong `evidence/cham-r1/` đã soát: 0 tên nguồn thật, 0 chuỗi kết nối.
+  ui_lint_rules và hai log đối chứng nền trong `evidence/cham-r1/` đã soát: 0 tên nguồn thật, 0 chuỗi kết nối. Vòng 3 cùng luật:
+  bốn log trong `evidence/cham-bu-0612/` quét 0 chỗ trúng; log còn lại ở M5.
+- E1, E3, E4, E5, E6 mang kết quả vòng 1 sang vòng 3: diff gộp main không chạm `paths` của chúng. E3, E5 đo trên DB lượt chép máy thu
+  ngày 06/12 sáng, không đo lại trên bản chép sau gộp main.
 
 ## Ngoài hợp đồng
 
