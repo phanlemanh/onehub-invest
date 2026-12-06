@@ -1,0 +1,157 @@
+{
+ "feature_plain": "Mỗi người trong danh bạ có sẵn một dòng số tổng hợp (tin, khu, dự án, giá, tuần, điểm tiềm năng) để hồ sơ 360 và danh sách môi giới đọc ngay, không tính lúc mở trang.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho mỗi người trong danh bạ một dòng số: tin đang rao, chưa rõ, đã nghỉ, bán, thuê, tin mới 30 ngày, lần đầu và lần cuối thấy."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ dồn tin và số điện thoại của người đã gộp về người còn lại, kể cả chuỗi hai bậc."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ghi khu chính và dự án chính của mỗi người, ghi «chưa biết» khi không có."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ ghi khoảng giá bán và thuê của mỗi người, không bị giá vô lý kéo lệch."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ ghi số tin mới theo từng tuần giờ Việt Nam và số tuần hoạt động trong 13 tuần gần nhất."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chấm điểm tiềm năng là một suy luận có lời giải thích, không gắn khu hay dự án cố định."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ cho cùng số khi chạy lại cùng ngày, và không bao giờ để bảng trống giữa chừng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ chạy trong job đêm sau bước dựng danh bạ; lỗi thì báo đỏ mà không làm hỏng danh bạ."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đối chiếu toàn bộ bảng với một phép đếm độc lập trên dữ liệu thật, 0 ô lệch."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG làm màn danh bạ, không đưa lên cloud, không Zalo, không quy trình mời — các hàng sau."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG gộp người và KHÔNG gắn trọng số khu hay dự án vào dữ liệu."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG tự áp lên DB máy thu: lượt áp đi cùng chữ ký Cổng Bằng chứng, sau khi gộp nhánh."
+  }
+ ],
+ "scope_plain": "Phần này để cho các hàng sau của danh bạ môi giới:",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảng phủ ca được đếm trên dữ liệu thật của máy thu ngày 01/12, chỉ đọc."
+  },
+  {
+   "i": 2,
+   "p": "Mọi người ở cả ba nguồn đều có một dòng tổng hợp; đủ khi số dòng bằng số người đếm thẳng (AC-1 đếm đúng, AC-9 đối chiếu toàn bộ)."
+  },
+  {
+   "i": 3,
+   "p": "Người ở mọi cỡ, từ 0 tin tới trên 100 tin, đều có dòng, để danh sách môi giới ẩn được người 0 tin (AC-1)."
+  },
+  {
+   "i": 4,
+   "p": "46 người không còn tin đang rao mà có tin đã nghỉ vẫn hiện đúng số tin đã nghỉ (AC-1)."
+  },
+  {
+   "i": 5,
+   "p": "Số tin đang rao, chưa rõ trạng thái và đã nghỉ được đếm riêng (AC-1)."
+  },
+  {
+   "i": 6,
+   "p": "Tin có nhiều người đăng được tính cho từng người (AC-2 chuỗi gộp)."
+  },
+  {
+   "i": 7,
+   "p": "Người đã gộp vào người khác dồn tin và số điện thoại về người còn lại, kể cả chuỗi hai bậc; quan trọng khi NG0 gộp khoảng 13,7 nghìn người (AC-2)."
+  },
+  {
+   "i": 8,
+   "p": "Khu chính chọn theo luật hoà cố định; người không có tin định vị ghi «chưa biết», không ghi 0 (AC-3 khu và dự án)."
+  },
+  {
+   "i": 9,
+   "p": "Dự án chính chọn như khu chính, chỉ lấy tin đã gắn đúng một dự án (AC-3)."
+  },
+  {
+   "i": 10,
+   "p": "Khoảng giá tách bán và thuê, vì gần 3,4 nghìn người làm cả hai (AC-4 khoảng giá)."
+  },
+  {
+   "i": 11,
+   "p": "Giá thiếu và giá vô lý không làm méo khoảng giá (AC-4)."
+  },
+  {
+   "i": 12,
+   "p": "Tuần hoạt động tính theo giờ Việt Nam; dữ liệu chỉ có từ 03/09 (AC-5 theo tuần)."
+  },
+  {
+   "i": 13,
+   "p": "Mức liên hệ của môi giới chia ba: số đã xác minh, số suy ra, chưa có số — đúng ô «Sẵn sàng gọi» NG3 cần (AC-2, AC-6 điểm tiềm năng)."
+  },
+  {
+   "i": 14,
+   "p": "Môi giới nguồn nhóm Zalo cũng chia đủ ba mức liên hệ (AC-6)."
+  },
+  {
+   "i": 15,
+   "p": "KHÔNG tách theo loại nhà trong bảng; hồ sơ đọc loại nhà từ danh sách tin."
+  },
+  {
+   "i": 16,
+   "p": "Thị trường chưa có tin không sinh dòng nào; màn tự hiện trống có lời."
+  },
+  {
+   "i": 17,
+   "p": "Trọng số theo khu hay dự án của từng đợt mời KHÔNG nằm trong bảng; danh sách môi giới nhân lúc lọc."
+  },
+  {
+   "i": 18,
+   "p": "Số môi giới (từ 5 tin) được in ra khi đối chiếu để so với số đã đo (AC-9)."
+  },
+  {
+   "i": 19,
+   "p": "Chạy lại không đổi số, lỗi giữa chừng thì lùi trọn, job đêm báo đỏ đúng bước (AC-7 chạy lại, AC-8 job đêm)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Chọn khoảng giá nào hiện cho đội gọi là việc của người, không phải máy — đã thành câu hỏi Hỏi-2 trên thẻ."
+  },
+  {
+   "i": 1,
+   "p": "Phép đối chiếu trước đây chỉ so câu tính, chưa so bảng đã ghi và bảng theo tuần — đã thêm chế độ so bảng đã ghi, dùng làm lệnh kiểm sau khi áp."
+  },
+  {
+   "i": 2,
+   "p": "Dữ liệu thử viết tay theo cách nối tin của chính bên đọc, lỗi nối khoá có thể lọt cả hai phía — nay người và vai do bộ dựng thật sinh, và số dòng neo vào số người đếm thẳng, tỉ lệ nối tin từ 99,5%."
+  },
+  {
+   "i": 3,
+   "p": "Nghĩa «tin đang sống», biên 30 ngày và 13 tuần chưa chốt — đã chốt trong thiết kế và thêm ca thử ở biên."
+  },
+  {
+   "i": 4,
+   "p": "Trọng số điểm tiềm năng được trình như đã chốt — đã thêm mục câu hỏi Hỏi-1 trong hợp đồng."
+  }
+ ],
+ "decisions_plain": []
+}
