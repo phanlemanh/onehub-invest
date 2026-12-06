@@ -4,10 +4,10 @@ feature_slug: ci-main-do-sau-pb16-pb18
 verdict: PASS
 failed_evals: []
 reason:
-verified_by: fresh-context verification subagent
+verified_by: fresh-context verification subagent (vòng 2); M5.MSA chấm bù E1 sau gộp main (vòng 3, GS 06/12)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d066f631398bbac1e7eb3c50276d5c6363b65d34
+verified_commit: 4e1dff9c4ae80ed2b5d6a22349261a8b21fa14ed
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -24,15 +24,39 @@ human_signoff: Mạnh 2026-12-06
 | E7 | AC-2 | script | PASS |
 | E8 | AC-3 | script | PASS |
 
+## Vòng 3 (chấm bù sau gộp main)
+
+Mã chấm `4e1dff9c4ae80ed2b5d6a22349261a8b21fa14ed`: commit gộp `origin/main` @`da5e9f40e` (#711, GT0) vào nhánh sau chữ ký Cổng
+Bằng chứng (`8e232526c`), cộng vẽ lại bản đồ. GS soát phía main `fe226785d...origin/main` (75 tệp): chỉ trúng `paths` của E1
+(`scripts/zalo-import-job.test.mjs`); E2–E8 không có tệp nào trong `paths` đổi. Theo phán GS 06/12 («chọn (b)»):
+
+- E1 chạy lại ở 4e1dff9c sau khi lượt ci-test 47653625932 của chính đầu ấy xong xanh (run-log `cimd-E1-r3-20261206T133325Z`).
+- E2–E8 mang sang kết quả vòng 2 ở d066f631.
+- Tám suite (`suite-neu-doi` chọn chạy cả tám trên diff d066f631..4e1dff9c, 88 tệp) mang sang, ba lý do có nguồn:
+  1. Mọi mã trong diff d066f631..4e1dff9c là của #711 (GT0); phần đó đã ghim xanh tám suite trong hồ sơ `ma-album-s03`
+     (`repin-20261206T093923Z-83221`, `suites_exit` tám số 0, verified `a17d93dbb`).
+  2. Cây gộp 4e1dff9c được chính lượt ci-test 47653625932 trên GitHub chạy (app, pipeline, agent, data-api, scripts đều success),
+     và E1 đọc đúng lượt ấy.
+  3. Thay đổi của #719 không đổi từ lượt chấm vòng 2 PASS ở d066f631 (tám suite xanh); các commit sau đó chỉ chạm `_acceptance/`
+     và tệp sinh (bản đồ, trang lộ trình).
+
+Chữ ký người không đổi.
+
 ## Evidence
 
 - eval: E1
-  run_id: cimd-E1-r2-20261206T104517Z
+  run_id: cimd-E1-r3-20261206T133325Z
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.cimd_ci_github
-  verified_at: 2026-12-06T10:45:17Z
+  verified_at: 2026-12-06T13:33:31Z
   output: |
+    Vòng 3 (chấm bù) trên Mac mini ở 4e1dff9c4ae80ed2b5d6a22349261a8b21fa14ed, cây sạch, DATABASE_URL và CI trống:
+    xanh: lượt 47653625932 @ 4e1dff9c4ae80ed2b5d6a22349261a8b21fa14ed (cây mã trùng HEAD) · kết luận success
+      app: success · pipeline: success · agent: success · data-api: success · scripts: success
+    đỏ: lượt 47625724408 @ 7180644e28da2d524bb8b61abb79c94da76e5e4f · kết luận failure (app, scripts failure như kỳ vọng)
+    ci-github: đủ hai chiều
+    Vòng 2 (cimd-E1-r2-20261206T104517Z, d066f631):
     Chạy trên Mac mini (chỉ gh + git, không DB, DATABASE_URL và CI trống) trong bản sạch detach ở sha d066f631398bbac1e7eb3c50276d5c6363b65d34.
     Bốn lần thoát 2 (10:29:05, 10:33:07, 10:37:09, 10:41:11 UTC) khi lượt 47638484881 còn chạy; chờ rồi chạy lại, không tính là đạt.
     xanh: lượt 47638484881 @ d066f631398bbac1e7eb3c50276d5c6363b65d34 (cây mã trùng HEAD d066f631398bbac1e7eb3c50276d5c6363b65d34) · kết luận success
@@ -191,3 +215,5 @@ none — every multi-run eval is uniform
 Round 1: E7 failed — test PB18 đã sửa nạp `scripts/lib/tier-a-source-names.mjs` theo gốc cây, nhưng probe pha.mjs chỉ chép bảy vùng (không có scripts/lib, pipeline/lib, db/migrations) sang thư mục tạm, nên ô goc đỏ ERR_MODULE_NOT_FOUND và chiều đỏ của PB18 không còn đo được. E1–E6, E8 qua. Returned to implementation.
 
 Round 2: sha d066f631 — pha.mjs chép thêm `scripts/lib/tier-a-source-names.mjs`, `pipeline/lib/mask-source-names.mjs`, `db/migrations`; test PB18 nạp bộ đọc tầng A trong ca AC-5. Chạy lại cả tám eval từ đầu: E7 đủ 8 ô (goc xanh, doc-sao và s02-lot đỏ «PB18 lộ trường cấm»), E1–E6, E8 vẫn qua. PASS.
+
+Round 3 (chấm bù sau gộp main, sau chữ ký): sha 4e1dff9c — E1 chạy lại trên lượt ci-test 47653625932, xanh; E2–E8 và tám suite mang sang theo phán GS (mục «Vòng 3»). PASS.
