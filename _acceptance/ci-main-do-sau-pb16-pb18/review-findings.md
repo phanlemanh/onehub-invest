@@ -1,30 +1,22 @@
-# Review findings: ci-main-do-sau-pb16-pb18 (round 1)
+# Review findings: ci-main-do-sau-pb16-pb18 (round 2)
 
-Diff đọc: 7180644e28da2d524bb8b61abb79c94da76e5e4f..8c4908635e41b378b6ffa439ede4b9a03ecfe61e (gồm 3946e924 và hai commit sau nó).
+Diff đọc: 7180644e28da2d524bb8b61abb79c94da76e5e4f..d066f631398bbac1e7eb3c50276d5c6363b65d34; trọng tâm vòng này là commit d066f631 (sửa sau REJECT vòng 1).
 
 ## Trong hợp đồng
 
-- **Probe phá PB18 không chạy được trên test PB18 đã sửa (AC-2, E7)**
-  Người dùng thấy gì: Không ai ngoài đội thấy gì. Nhưng phép thử chứng rằng data-api không lộ ngày sinh, giới tính và mã tài khoản nhắn tin nay hỏng ngay từ ô đầu, nên lỗ rò kiểu `to_jsonb` hay bỏ điều kiện nguồn hiển thị sẽ không còn bị bắt.
-  Căn cứ: `data-api/test/lien-he-nguoi-ban.test.ts` dòng 28–29 nạp `scripts/lib/tier-a-source-names.mjs` theo `GOC` (gốc cây). Tệp này kéo `pipeline/lib/mask-source-names.mjs` và đọc `db/migrations`. Mảng `VUNG` của `_acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs` chỉ chép `data-api/{src,test,scripts,package.json,tsconfig.json,README.md}` và `pipeline/mappings.yaml`. E7 trên M5 cho `{"o":"goc","dat":false}` với ERR_MODULE_NOT_FOUND, rồi «pha: ô goc sai».
-  file: `data-api/test/lien-he-nguoi-ban.test.ts`, `_acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs`
-  severity: high
-  Đề xuất: thêm `scripts/lib/tier-a-source-names.mjs`, `pipeline/lib/mask-source-names.mjs`, `db/migrations` vào `VUNG` của pha.mjs (cùng nếp chú thích đã có cho README và mappings.yaml), rồi chạy lại E6, E7.
+Không có.
+
+Mục vòng 1 «Probe phá PB18 không chạy được trên test PB18 đã sửa (E7)» đã đóng: `VUNG` của `_acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs` nay chép thêm `scripts/lib/tier-a-source-names.mjs`, `pipeline/lib/mask-source-names.mjs` và `db/migrations` (bộ đọc tầng A chỉ import thêm `node:fs`, `node:path`, `node:url` ngoài tệp mask). Phép kiểm «cây nguồn không đổi» cũng phủ ba vùng mới. E7 vòng 2 cho đủ 8 ô. Trong `data-api/test/lien-he-nguoi-ban.test.ts`, việc rút tên cột cấm thứ ba chuyển vào hàm `cotUid()` gọi ở đầu ca AC-5. Thông điệp đỏ vẫn gọi cột là «uid-S03», không in tên thật.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa.
 
-- **Test PB18 không nạp được ở bản data-api tách ra kho công khai**
-  Người dùng thấy gì: Người dùng kho công khai onehub-data-api chạy `test/lien-he-nguoi-ban.test.ts` sẽ đỏ ngay khi nạp tệp, vì kho đó không có `scripts/lib`, `pipeline/lib`, `db/migrations` của kho mẹ.
-  Căn cứ: dòng 28–29 nạp tệp ngoài `data-api/` lúc chạy. Trước bản sửa, tệp đã đọc `pipeline/mappings.yaml` theo `GOC` ở ca AC-7, nên phụ thuộc kho mẹ có từ trước; bản sửa làm nó thành lỗi ở mức tệp (mọi ca), không còn chỉ một ca.
+- **Bản API công khai không tự chạy trọn được phép thử chống lộ trường cấm**
+  Người dùng thấy gì: Người tải kho data-api công khai về và chạy bộ thử liên hệ người bán sẽ thấy hai ca đỏ (trường cấm và hợp đồng), vì hai ca này cần tệp chỉ có ở kho nội bộ; năm ca còn lại chạy được.
+  Căn cứ: Hậu quả nhẹ, chỉ trên bộ thử: không lộ hay mất dữ liệu, bản nội bộ và CI vẫn chặn rò rỉ đầy đủ. Bản sửa đã thu hẹp lỗi từ cả tệp xuống một ca thêm vào ca vốn đã phụ thuộc từ trước. Muốn sửa hẳn thì làm cùng đợt đẩy kho công khai, rẻ.
   file: `data-api/test/lien-he-nguoi-ban.test.ts`
   severity: low
-  Đề xuất: người quyết cùng việc `sync-public` (ngoài phạm vi theo contract); có thể cho overlay công khai thay tệp test hay bỏ qua có lý do khi thiếu `scripts/lib`.
+  Đề xuất: known-limits
 
-- **Kiểu data-api khai tay trong test PB16 có thể trôi mà tsc không bắt**
-  Người dùng thấy gì: Không có gì trên màn. Nếu data-api đổi chữ ký `traKhoa`, `bamKhoa`, `tienToKhoa` hay `KHUON_KHOA`, tsc của app vẫn xanh; lỗi chỉ lộ khi chạy PB16 trên DB thử (E3), mà CI thì bỏ qua cả tệp vì thiếu DATABASE_URL.
-  Căn cứ: `app/tests/khach-api-ops.test.tsx` khai `type DaKhoa`, `type DaAuth` bằng tay và nạp mã data-api qua `ngoai(...)`. Đây là đánh đổi có chủ ý để sửa bản build Vercel (AC-3). Kiểu hiện khớp chữ ký thật (`traKhoa(db: Querier, keyHash: string): Promise<ApiKeyContext | null>`).
-  file: `app/tests/khach-api-ops.test.tsx`
-  severity: low
-  Đề xuất: wont-fix, hoặc thêm một ca thuần (không DB) so `typeof` các hàm data-api với kiểu khai tay.
+Mục vòng 1 «Kiểu data-api khai tay trong test PB16 có thể trôi mà tsc không bắt» được bỏ. Đây là đánh đổi đã ghi trong sổ (d-20261206T093207Z-9), có nêu giá nếu sai. Ca PB16 trên DB thử (E3) gọi hàm thật nên lệch hành vi vẫn đỏ ở đó.
