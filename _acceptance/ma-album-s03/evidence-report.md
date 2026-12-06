@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên M5, làn tay theo phán của GS; E10 do U2 chạy trên Mac mini)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2d15236f53f391d4ea2ce17fc83523b0ed888042
+verified_commit: a17d93dbb7b83be33948bee9a71f9d40b51a6f02
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -271,3 +271,7 @@ Lượt E12d đầu của lần chạy lại kết thúc ở tải 23 và đỏ 
   d-20261205T142933Z-51).
 - r3, phán GS 06/12: E12d là việc cách làm, đo lại trên dữ liệu tươi. U2 chạy trên Mac mini dưới s4 (run_id
   ma-album-s03-E12d-20261206T010710Z-r3-macmini), mã 0; L1 hết đỏ.
+
+### Re-pin lần 1 — 2026-12-06, do lấy main trước khi gộp #711; E1/E9/E10 một lần theo lời Mạnh 06/12 07:17Z
+run_id: repin-20261206T093923Z-83221
+sha: a17d93dbb7b83be33948bee9a71f9d40b51a6f02 · suites: 8 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E1b · ngoài làn máy: E11 · diff chạm vật đo ngoài làn máy: E11 — chưa chứng lại, đi vòng S4 delta
