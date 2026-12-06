@@ -827,6 +827,45 @@ enums:
     values_from: source_registry.code
     note: "controlled vocabulary có sẵn từ migration 012 — không khai trùng ở đây (bộ đọc sổ bỏ qua khoá này)"
 
+# Ánh xạ chữ nguồn → trạng thái dự án cho huy hiệu trang dự án Invest (DA13 trang-du-an-invest, AC-3; thiết kế §3). Chép NGUYÊN
+# thành CTE `anh_xa` của view `project_public_profiles` (migration 164); test pipeline/tests/trang-du-an.itest.mjs so hai bên. Không
+# đặt trong `enums:` vì đây là bảng chữ nguồn → mã, không phải cột có CHECK (bộ sinh hằng và --check-db của vocab.mjs không áp).
+# Chữ tiến độ S08 đếm DB máy thu 05/12 (13 chữ khác NULL); chữ lạ → NULL, test và probe đếm số chữ chưa có dòng.
+project_status_map:
+  development_status:
+    dd_field: DevelopmentStatus          # RESO DD 2.1 Property.DevelopmentStatus (Lookup: Complete, Proposed, UnderConstruction…)
+    checked_on: "2026-12-05"
+    nguon: [S08]                          # stg_s08_project.progress_raw
+    values:
+      - { raw: "Đã bàn giao", code: Complete }
+      - { raw: "Nhận sổ hồng ngay", code: Complete }
+      - { raw: "Đang thi công", code: null }
+      - { raw: "Đang xây dựng", code: null }
+      - { raw: "Đã hoàn thiện", code: null }          # Hỏi-6 (Mạnh 05/12): «Đã hoàn thiện» không tính là đã bàn giao
+      - { raw: "Đang cập nhật", code: null }
+      - { raw: "Đang tiến hành", code: null }
+      - { raw: "Đang thực hiện", code: null }
+      - { raw: "Đang triển khai", code: null }
+      - { raw: "Sẵn sàng bàn giao", code: null }
+      - { raw: "Xây hoàn thiện và sẵn sàng bàn giao", code: null }
+      - { raw: "Đã hoàn thiện hạ tầng, cảnh quan", code: null }
+      - { raw: "Hiện đang hoàn thiện mặt ngoài biệt thự GIA22, thi công hạ tầng và cảnh quan nội khu", code: null }
+  sales_status:
+    dd_field: null                        # extension SalesStatus (ROADMAP §3 mục 39) — DD 2.1 không có trạng thái bán của cả dự án
+    local: true
+    rationale: "DD 2.1 chỉ có StandardStatus cho từng tin; dự án «đang mở bán» suy từ quỹ căn CĐT còn căn chưa bán (thiết kế DA13 §3)"
+    checked_on: "2026-12-05"
+    migration: 164_project_public_profiles.sql
+    check: "status_badge IN ('dang_mo_ban','da_ban_giao') OR NULL — kiểm ở test, view không có CHECK"
+    declared_in: app/src/components/project/project-types.ts (PROJECT_BADGE_LABEL)
+    dq: "pipeline/tests/trang-du-an.itest.mjs AC-3 — mọi chữ nguồn trên DB có dòng"
+    values:
+      - { nguon: S08, raw: notSold, code: OnSale }    # stg_s08_inventory.state
+      - { nguon: S09, raw: AVAILABLE, code: OnSale }  # v_s09_db_quy_can.trang_thai_ban
+  status_badge:                           # thứ tự ưu tiên: OnSale thắng Complete (Hỏi-6)
+    - { code: dang_mo_ban, khi: "sales_status = OnSale" }
+    - { code: da_ban_giao, khi: "development_status = Complete" }
+
 # Nguồn không bao giờ hiển thị công khai (PB7 data-api-tin-hien-thi): chỗ DUY NHẤT viết danh sách. Bộ sinh phát hằng
 # SOURCE_HIDDEN vào app (luật «tin hiển thị được» của cổng Invest), data-api (/v1/listings), agent và pipeline. Mỗi mục:
 # code (mã S0x của source_registry) · can_cu (luật của kho). Đây là chính sách, không phải field hay enum dữ liệu.
