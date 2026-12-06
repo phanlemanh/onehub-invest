@@ -1,0 +1,8 @@
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E1","run_id":"m5-dcac1-scb_bo_ca-r1","exit_code":0,"cmd":"config:executors.test.scb_bo_ca"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E2","run_id":"m5-dcac1-dc1_bo_trong_chung-r1","exit_code":0,"cmd":"config:executors.script.dc1_bo_trong_chung"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E3","run_id":"m5-dcac1-scb_bo_ca-r1","exit_code":0,"cmd":"config:executors.test.scb_bo_ca"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E4","run_id":"m5-dcac1-snd_test-r1","exit_code":0,"cmd":"config:executors.script.snd_test"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E5","run_id":"m5-dcac1-dc1_chung_goc-r1","exit_code":0,"cmd":"config:executors.script.dc1_chung_goc"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E6","run_id":"m5-dcac1-dc1_khong_doi-r1","exit_code":0,"cmd":"config:executors.script.dc1_khong_doi"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"evalId":"E7","run_id":"m5-dcac1-dc1_bang_phu-r1","exit_code":0,"cmd":"config:executors.script.dc1_bang_phu"}
+{"ts":"2026-12-05T02:42:52Z","sha":"7e805a4c9124f328c7d98651436aa5cff33b29f0","round":1,"kind":"round-tally","verdict":"PASS","expected":7,"returned":7,"blocked":0,"not_run":[]}
