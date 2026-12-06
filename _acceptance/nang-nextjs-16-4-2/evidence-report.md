@@ -8,7 +8,7 @@ verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs t
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 4d37fe205a7b5da2b1e32f79ad94875e25ebafa0
-human_signoff:
+human_signoff: Mạnh 2026-12-06
 ---
 
 # Evidence Report: nang-nextjs-16-4-2
