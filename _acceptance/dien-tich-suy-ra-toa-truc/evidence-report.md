@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay theo phán của GS; soát bằng tác tử context sạch)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0ca22accddc3d8292e4fa3ea6ead1e4300b391bc
+verified_commit: faab21f9db2e5c5ad3513a4f31aa29a04ad60262
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -28,6 +28,23 @@ PENDING-JUDGMENT vì: hồ sơ T3; ba phán của GS (d-26, d-30, d-31) chưa c�
 | E8 | AC-8 | script (gc2_test) | PASS |
 | E9 | AC-9 | script (gc2_vocab) | PASS |
 | E10 | AC-3 | test (suite pipeline_that) | PASS |
+
+## Vòng 6 (chấm bù sau lấy main, 06/12)
+
+Mã chấm `faab21f9db2e5c5ad3513a4f31aa29a04ad60262`: nhánh lấy main `7180644e2` (GS gọi 06/12) cộng commit vẽ lại bản đồ. Mã của hàng
+không đổi. `git diff --name-only 0ca22acc faab21f9` ngoài `_acceptance/` có 50 tệp; soát theo `paths` từng eval: chỉ
+`pipeline/mappings.yaml` trúng, thuộc `paths` của E9 và E10. E1–E8 không có tệp nào trong `paths` đổi, nên mang sang kết quả lượt
+ghim `repin-20261206T074249Z-77394` (mã thoát 0 trong `evals_exit`). Chạy lại E9, E10 trên M5, worktree `ghim-gc2` ở đúng
+`faab21f9`, mỗi lệnh một dòng run-log ghi lúc chạy; chữ ký người không đổi.
+
+- E9 (`…E9-20261206T114241Z-r6`): 16/16.
+- E10 lượt r6 (`…E10-20261206T114251Z-r6`) vượt trần 67′ của kịch bản khi M5 tải khoảng 7, có app_ui và DB lượt chạy cùng: 36/37
+  đạt, một ca bị huỷ khi dừng, không ca nào hỏng. Dòng này giữ nguyên trong run-log.
+- GS đồng ý chạy lại riêng E10, trần 90′, có `git fetch origin main` trước lượt. Lượt r6b (`…E10-20261206T130153Z-r6b`):
+  13:01:53Z → 13:52:48Z, 3.055 giây, 37/37 đạt, 0 hỏng, 0 huỷ.
+
+Log E9 ở `evidence/cham-bu-0612/E9.log`, đã quét tên nguồn: 0 chỗ trúng. Log `pipeline_that` của E10 ở lại M5 (`~/gc2-e10b/`), không
+đưa vào evidence (luật GS 06/12).
 
 ## Evidence
 
@@ -107,23 +124,22 @@ PENDING-JUDGMENT vì: hồ sơ T3; ba phán của GS (d-26, d-30, d-31) chưa c�
     cùng lượt gc2_test: GC2-AC-8/luot-nap — bước ghi một dòng số đếm; lỗi chỉ JOB WARN, không ném, phát biểu cũ còn.
 
 - eval: E9
-  run_id: dien-tich-suy-ra-toa-truc-E9-20261204
+  run_id: dien-tich-suy-ra-toa-truc-E9-20261206T114241Z-r6
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.gc2_vocab
-  verified_at: 2026-12-04T13:24:56Z
+  verified_at: 2026-12-06T11:42:51Z
   output: |
-    tests 16 · pass 16 · fail 0.
+    vòng 6 ở faab21f9 (log evidence/cham-bu-0612/E9.log): tests 16 · pass 16 · fail 0.
 
 - eval: E10
-  run_id: dien-tich-suy-ra-toa-truc-E10-20261205-r5-chay-lai
+  run_id: dien-tich-suy-ra-toa-truc-E10-20261206T130153Z-r6b
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-05T05:59:16Z
+  verified_at: 2026-12-06T13:52:48Z
   output: |
-    pipeline_that chạy lại một lần ở 7a5cb6e96 theo phán GS 05/12 (mã thoát lượt 15:24:54Z–16:30:35Z 04/12 không được ghi lúc chạy):
-    05:02:59Z–05:59:16Z, 3377 giây, mã 0, tests 37 · pass 37 · fail 0 — khớp lượt 04/12 (37/37). Dòng run-log ghi lúc chạy.
+    vòng 6 ở faab21f9, lượt chạy lại trên M5 (trần 90′): 3055 giây, tests 37 · pass 37 · fail 0 · cancelled 0.
 
 ### Lệnh suite (hồi quy)
 
@@ -200,7 +216,12 @@ Không có eval ngẫu nhiên. gc2_test chạy hai lần cùng commit, 12/12 c�
 
 - r1–r4: xem decisions.jsonl (S4-r1 … S4-r4).
 - r5 (7a5cb6e96): mọi eval máy đạt; PENDING-JUDGMENT chờ Cổng Bằng chứng (T3, d-26/d-30/d-31, Ngoài hợp đồng 1–3).
+- r6 (faab21f9, sau lấy main): E9 16/16; E10 lượt đầu vượt trần kịch bản, lượt chạy lại 37/37; E1–E8 mang sang lượt ghim 06/12 vì diff không chạm paths.
 
 ### Re-pin lần 1 — 2026-12-06, do hoá cũ do gộp main 961c68c2 (năm tệp từ vựng, mappings, transform-zalo)
 run_id: repin-20261206T074249Z-77394
 sha: 0ca22accddc3d8292e4fa3ea6ead1e4300b391bc · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-06, do hoá cũ do lấy main lần hai (pipeline/mappings.yaml trong paths E9, E10); chạy trên M5, khởi theo lời GS 06/12
+run_id: repin-20261206T135859Z-24545
+sha: faab21f9db2e5c5ad3513a4f31aa29a04ad60262 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
