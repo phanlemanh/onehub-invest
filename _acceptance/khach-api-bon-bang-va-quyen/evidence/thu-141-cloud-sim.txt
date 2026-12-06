@@ -1,0 +1,62 @@
+bat_dau 2026-12-06T00:34:46Z tai { 13.79 13.19 11.92 }
+pg: 17.6
+khoi_phuc: loi=0 (CREATE SCHEMA public đã có là 1 lỗi đúng)
+bang_public=45 (dump: 44)
+truoc: role onehub_data_api=0, quyen_bang_khac md5=6638a6bbe7eb, quyen_tat_ca md5=6638a6bbe7eb
+cloud-141-truoc.sql: 45|0|0|d5f8323e400b41f9c701e4a6125483e0|postgres
+PASS 141 lần 1 exit 0 (0.07s)
+PASS 141 lần 2 exit 0 (0.07s)
+PASS bảng quyền sau lần 1 = sau lần 2 (idempotent)
+PASS quyền trên 45 bảng cũ không đổi
+chu_bang: api_agreements=postgres/rls=true api_clients=postgres/rls=true api_keys=postgres/rls=true api_usage_daily=postgres/rls=true
+role: onehub_data_api login=false bypassrls=false postgres login=true bypassrls=true service_role login=false bypassrls=true 
+policy=6
+postgres_set_role_data_api: f (false: role app không đóng vai data-api được; đo vai bằng supabase_admin)
+ma_tran_quyen: anon.api_agreements=---- anon.api_clients=---- anon.api_keys=---- anon.api_usage_daily=---- authenticated.api_agreements=---- authenticated.api_clients=---- authenticated.api_keys=---- authenticated.api_usage_daily=---- onehub_data_api.api_agreements=S--- onehub_data_api.api_clients=S--- onehub_data_api.api_keys=S--- onehub_data_api.api_usage_daily=SIU-
+PASS ma trận quyền catalog đúng thiết kế (câu dùng lại làm lệnh kiểm sau trên cloud)
+quyen_bon_bang:
+  onehub_data_api: api_agreements.SELECT api_clients.SELECT api_keys.SELECT api_usage_daily.INSERT api_usage_daily.SELECT api_usage_daily.UPDATE
+  postgres: api_agreements.DELETE api_agreements.INSERT api_agreements.REFERENCES api_agreements.SELECT api_agreements.TRIGGER api_agreements.TRUNCATE api_agreements.UPDATE api_clients.DELETE api_clients.INSERT api_clients.REFERENCES api_clients.SELECT api_clients.TRIGGER api_clients.TRUNCATE api_clients.UPDATE api_keys.DELETE api_keys.INSERT api_keys.REFERENCES api_keys.SELECT api_keys.TRIGGER api_keys.TRUNCATE api_keys.UPDATE api_usage_daily.DELETE api_usage_daily.INSERT api_usage_daily.REFERENCES api_usage_daily.SELECT api_usage_daily.TRIGGER api_usage_daily.TRUNCATE api_usage_daily.UPDATE
+  service_role: api_agreements.DELETE api_agreements.INSERT api_agreements.REFERENCES api_agreements.SELECT api_agreements.TRIGGER api_agreements.TRUNCATE api_agreements.UPDATE api_clients.DELETE api_clients.INSERT api_clients.REFERENCES api_clients.SELECT api_clients.TRIGGER api_clients.TRUNCATE api_clients.UPDATE api_keys.DELETE api_keys.INSERT api_keys.REFERENCES api_keys.SELECT api_keys.TRIGGER api_keys.TRUNCATE api_keys.UPDATE api_usage_daily.DELETE api_usage_daily.INSERT api_usage_daily.REFERENCES api_usage_daily.SELECT api_usage_daily.TRIGGER api_usage_daily.TRUNCATE api_usage_daily.UPDATE
+PASS anon: SELECT 1 FROM api_clients LIMIT 1 → permission denied for table
+PASS authenticated: SELECT 1 FROM api_clients LIMIT 1 → permission denied for table
+PASS anon: SELECT 1 FROM api_agreements LIMIT 1 → permission denied for table
+PASS authenticated: SELECT 1 FROM api_agreements LIMIT 1 → permission denied for table
+PASS anon: SELECT 1 FROM api_keys LIMIT 1 → permission denied for table
+PASS authenticated: SELECT 1 FROM api_keys LIMIT 1 → permission denied for table
+PASS anon: SELECT 1 FROM api_usage_daily LIMIT 1 → permission denied for table
+PASS authenticated: SELECT 1 FROM api_usage_daily LIMIT 1 → permission denied for table
+PASS anon: INSERT INTO api_usage_daily(key_id, day) VALUES (gen_random_uuid(), current_date) → permission denied for table
+PASS postgres (role app): ghi + đọc bốn bảng trong giao dịch lùi → đếm 1/1/1/1
+PASS sau ROLLBACK bốn bảng rỗng
+cloud-141-kiem-sau.sql: api_agreements=postgres/rls=true api_clients=postgres/rls=true api_keys=postgres/rls=true api_usage_daily=postgres/rls=true|6|false/false|anon.api_agreements=---- anon.api_clients=---- anon.api_keys=---- anon.api_usage_daily=---- authenticated.api_agreements=---- authenticated.api_clients=---- authenticated.api_keys=---- authenticated.api_usage_daily=---- onehub_data_api.api_agreements=S--- onehub_data_api.api_clients=S--- onehub_data_api.api_keys=S--- onehub_data_api.api_usage_daily=SIU-|d5f8323e400b41f9c701e4a6125483e0|0
+PASS kiem-sau: ma_tran = ma trận thiết kế
+PASS kiem-sau: quyen_khac_md5 = truoc
+PASS cloud-141-duong-app.sql: duong-app-ok role=postgres dem=1/2/1/1
+PASS sau duong-app: so_dong = 0
+PASS onehub_data_api: SELECT count(*) FROM api_clients → được
+PASS onehub_data_api: SELECT count(*) FROM api_agreements → được
+PASS onehub_data_api: SELECT count(*) FROM api_keys → được
+PASS onehub_data_api: SELECT count(*) FROM api_usage_daily → được
+PASS onehub_data_api: upsert lượt dùng hai lần → calls=2
+PASS onehub_data_api: DELETE FROM api_usage_daily → permission denied for table
+PASS onehub_data_api: INSERT INTO api_clients(org_name, kind, created_by) VALUES ('x','partner','x') → permission denied for table
+PASS onehub_data_api: UPDATE api_keys SET revoked_at = now() → permission denied for table
+PASS onehub_data_api: SELECT 1 FROM sale_offers LIMIT 1 → permission denied for table
+PASS onehub_data_api: SELECT 1 FROM sellers LIMIT 1 → permission denied for table
+PASS onehub_data_api: SELECT 1 FROM sessions LIMIT 1 → permission denied for table
+PASS onehub_data_api: SELECT 1 FROM users LIMIT 1 → permission denied for table
+PASS PostgREST ANON GET /api_clients = 401
+PASS PostgREST AUTH GET /api_clients = 403
+PASS PostgREST ANON GET /api_keys = 401
+PASS PostgREST AUTH GET /api_keys = 403
+PASS PostgREST ANON GET /api_usage_daily = 401
+PASS PostgREST AUTH GET /api_usage_daily = 403
+ghi_chu: PostgREST service_role GET /api_keys = 200 (service_role có quyền theo default privileges của cloud; khoá service chỉ ở máy thu)
+PASS lui-141 exit 0 (0.07s) 
+PASS sau lùi: bốn bảng không còn
+sau_lui: role onehub_data_api=0
+PASS sau lùi: bảng quyền public = trước áp (6638a6bbe7eb)
+PASS áp lại 141 sau lùi exit 0
+PASS lui-141 từ chối khi bảng có dòng
+ket_thuc 2026-12-06T00:35:49Z FAIL=0
