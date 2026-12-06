@@ -753,7 +753,8 @@ test("DBM-AC-6 bước vật thể hỏng giữa giao dịch: job đỏ gọi t�
   assert.ok(!nguon.includes("process.env.DBV_"), "DBM-AC-6 refresh-bait-gap đọc biến thay mô-đun");
   assert.ok(!/import\(\s*process\.env/.test(nguon), "DBM-AC-6 refresh-bait-gap import động theo biến môi trường");
   // Chiều đỏ: bước vật thể trong cùng giao dịch với buocDem (savepoint) → lỗi lùi cả Người.
-  let src = nguon.replace(/\n  try \{\n    await buocDem\(c\);[\s\S]*?\n  \} finally \{/,
+  // main() gọi bước đếm qua tham số `dem` từ NG1 (tong-hop-theo-nguoi) — khớp cả tên cũ lẫn tên mới.
+  let src = nguon.replace(/\n  try \{\n    await (?:buocDem|dem)\(c\);[\s\S]*?\n  \} finally \{/,
     "\n  try {\n    await c.query(\"BEGIN\");\n    await buocDem(c, { savepoint: true });\n    await buocVatTheDem(c);\n    await c.query(\"COMMIT\");\n  } catch (e) {\n    await c.query(\"ROLLBACK\").catch(() => {});\n    console.error(`danh-ba-vat-the: ${e.message}`);\n    process.exitCode = 1;\n  } finally {");
   assert.notEqual(src, nguon, "bản chép refresh-bait-gap: không thay được khối main");
   const f = join(GOC, "pipeline", `.dbm-rbg-chung-${process.pid}.mjs`);

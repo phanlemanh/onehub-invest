@@ -1,0 +1,13 @@
+db-thu: đã có 2 cụm dùng một lần đang chạy — chờ chỗ (tối đa 900s)
+db-thu: cụm dùng một lần one-invest-db-thu-39896 cổng 127.0.0.1:33216 — dựng cụm + migration 183 s
+✔ trước và sau 169: cột cũ của tin S03, S05, S06 không đổi; ba cột mới chỉ có ở S06 (35.927916ms)
+✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin (18.888542ms)
+✔ nhánh không sửa bộ đọc hay transform của S03, S05 (32.048125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.13525

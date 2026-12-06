@@ -65,3 +65,7 @@ npm run dev           # :3001 (PORT)
   `none` không dữ liệu; `L3` liên hệ người bán ở mức trường, không phải đường) trong `src/contract/route-layers.ts`. Thêm route
   mới = thêm dòng ở đó; quên thì route trả 503 `ROUTE_LAYER_NOT_DECLARED` (middleware `src/middleware/route-layer.ts`, sau
   `auth`). Không gán lớp ở tệp nào khác. Test: `test/bang-duong-lop.test.ts`.
+- **Liên hệ người bán chỉ trong khối `listAgent`** (PB18, ROADMAP §3 mục 65 câu 6–9): chỉ khoá có lớp L3, trong hạn mức tin có
+  liên hệ mỗi ngày theo khách (`src/lib/lien-he.ts`, khoá tư vấn theo khách); vượt hay đếm lỗi thì tin vẫn trả, không khối. Đọc
+  người bán bằng câu cột tường minh qua điều kiện nguồn hiển thị — không `to_jsonb`, không `SELECT *`. Không bao giờ trả ngày
+  sinh, giới tính, mã tài khoản nhắn tin. Test `test/lien-he-nguoi-ban.test.ts`.

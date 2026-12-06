@@ -1,0 +1,3 @@
+s4-args: vùng vật 55/89 tệp (ngoài-vật: 13 mẫu khớp, trong đó 11 do repo khai)
+s4-args: nhánh chính «main» giải bằng remote
+s4-args: round 2 (≥2) phải khai tường minh: --carry-anchor <sha dòng round trước> (tính carry P1) hoặc --no-carry (full re-run) — «quên carry» đốt round là lớp lỗi có đo
