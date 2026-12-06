@@ -4,14 +4,14 @@ feature_slug: thuoc-dang-den-invest-theo-nguon
 verdict: PASS
 failed_evals: []
 reason:
-verified_by: fresh-context verification subagent
+verified_by: làn ghim lại repin-20261206T074340Z-88133 (Mac mini) + M5.P2 làn tay cho pipeline_that, run-log ghi lúc chạy
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c7d05b406a4db71c291494db69e203ae3c18710e
+verified_commit: 330b20511ac8e40fb3b6f1fc650d8f08bf1dd51c
 human_signoff:
 ---
 
-# Evidence Report: thuoc-dang-den-invest-theo-nguon
+# Evidence Report: thuoc-dang-den-invest-theo-nguon (S4 vòng 2)
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -26,144 +26,159 @@ human_signoff:
 | E9 | AC-9 | script | PASS |
 | E10 | AC-7 | test | PASS |
 
+## Vòng 2 (delta)
+
+Mã chấm `330b20511ac8e40fb3b6f1fc650d8f08bf1dd51c` (lời Mạnh 06/12 đổi số nền S03 của E9, d-20261206T072030Z-22, cộng các lần lấy main). Làn ghim lại `repin-20261206T074340Z-88133`
+trên Mac mini chạy đủ 17 lệnh ở mã này: E1–E9 thoát 0, bảy suite hồi quy thoát 0; chỉ lệnh `pipeline_that` (= E10) đỏ vì hai ca
+SLT-DC-7, SLT-DC-9 hết trần 900 s của ca khi Mac mini đang tải nặng (load1 7,06, swap 7,5 GB). Dòng `repin-do` của làn giữ nguyên
+trong run-log (commit `a7250da30`), nên làn này KHÔNG chống lưng pin nào; vòng này ghi mã thoát từng eval từ dòng đó.
+
+GS phán chạy lại riêng `pipeline_that` trên M5 ở đúng mã `330b20511` (worktree `cham-tt1`, DB lượt riêng của suite). Kết quả:
+37/37 ca đạt, 0 đỏ, 3.776 s (10:39:02Z → 11:41:58Z), SLT-DC-7 và SLT-DC-9 đạt. Hai dòng run-log ghi lúc chạy:
+`thuoc-dang-den-invest-theo-nguon-E10-20261206T103902Z-r2` và `…-suite_pipeline_that-20261206T103902Z-r2`. Log ở M5
+`~/tt1-bu/suite-pipeline_that.log`, không đưa vào evidence (log suite pipeline có thể chứa tên nguồn thật trong ca test — cùng lệ TS1).
+
+Eval mang từ làn `repin-20261206T074340Z-88133` (cùng mã, mã thoát 0 trong `evals_exit`): E1–E9. Suite mang từ làn đó: agent, app, app_ui, pipeline_a,
+pipeline_b, ui_lint_rules, portal_static. Mã của hai ca đỏ và mã mà E10 đo không đổi giữa hai lượt (cùng sha).
+
 ## Evidence
 
 - eval: E1
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E1-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E1 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e1
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E1 ' scripts/thuoc-dang-den-invest.db.test.mjs
-    ℹ duration_ms 162.252334
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E2
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E2-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E2 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e2
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     node --test --test-name-pattern='^E2 ' scripts/thuoc-dang-den-invest.test.mjs
-    ℹ duration_ms 50.922333
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E3
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E3-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E3 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e3
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E3 ' scripts/thuoc-dang-den-invest.db.test.mjs
-    ℹ duration_ms 130.180083
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E4
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E4-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E4 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e4
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     node --test --test-name-pattern='^E4 ' scripts/thuoc-dang-den-invest.test.mjs
-    ℹ duration_ms 53.784459
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E5
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E5-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E5 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e5
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E5 ' scripts/thuoc-dang-den-invest.db.test.mjs
-    ℹ duration_ms 118.470667
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E6
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E6-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E6 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e6
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E6 ' scripts/thuoc-dang-den-invest.db.test.mjs
-    ℹ duration_ms 740.067208
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E7
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E7-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E7 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e7
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs
-    ℹ duration_ms 711.616084
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E8
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E8-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E8 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e8
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs
-    ℹ duration_ms 458.131125
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E9
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E9-r1
+  run_id: repin-20261206T074340Z-88133 · evals_exit.E9 = 0 tại 330b20511
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.tt1_e9
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
   output: |
     node scripts/thuoc-dang-den-invest-that.mjs
-    E9 ĐẠT
+    (làn ghim chỉ giữ log lệnh đỏ; mã thoát 0 lấy từ evals_exit của dòng repin-do)
 
 - eval: E10
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-E10-r1
+  run_id: thuoc-dang-den-invest-theo-nguon-E10-20261206T103902Z-r2
   exit_code: 0
   baseline: red
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T11:41:58Z
   output: |
     node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-    ℹ duration_ms 3234502.583334
+    ℹ tests 37 · pass 37 · fail 0 · duration_ms 3758032.877417 (M5, làn tay)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-lint-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-test_a-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-test_b-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-test_lint_rules-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-thuoc-dang-den-invest-theo-nguon-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: repin-20261206T074340Z-88133 · suites_exit 0 tại 330b20511
   exit_code: 0
-  verified_at: 2026-11-30T19:00:58Z
+  verified_at: 2026-12-06T09:38:38Z
 
 ## Known limits
 
@@ -191,3 +206,4 @@ none — mọi eval đều chạy một lần, xác định, không có phương
 ## Iterations
 
 Round 1: E1–E10 đều đạt, các lệnh suite hồi quy đều xanh. Không có eval hỏng nên không trả về bước triển khai.
+Round 2: tại 330b20511 — E1–E9 và bảy suite đạt trong làn repin-20261206T074340Z-88133; pipeline_that (E10) đỏ ở làn đó vì hai ca hết trần 900 s trên Mac mini tải nặng, chạy lại trên M5 đạt 37/37. Verdict PASS.
