@@ -42,3 +42,21 @@ dựng DB `oneinvest_suite_da3_*` và dừng khi URL không phải `oneinvest_su
   file: `_acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh`
   severity: low
   Đề xuất: known-limits
+
+## Vòng 6 (round 6) — `8f456844a2fb76f237faa72ec431f81db4bb54a3`
+
+Người chấm: M5.chấm-2, làn tay. Soát phần đổi cb5331105 → 8f456844a (bốn tệp: `pipeline/noi-du-an-nguon.mjs`,
+`pipeline/tests/noi-du-an-nguon.itest.mjs`, `app/probes/da3-dau-cuoi.test.tsx`, `_acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh`).
+
+- **Mục 1 vòng 5 (AC-5, 90 bí danh sống sau đảo đủ luật): đã sửa, có chốt máy.** `daoLuat` nay lấy mốc là luật DA3 sớm nhất của
+  nguồn thay vì luật đang đảo. Ca mới «dao-du-luat-sau-hai-luot-ap-nghi-het-bi-danh-DA3» áp hai lượt ở hai giao dịch rồi đảo đủ
+  luật. Đối chứng: chép `pipeline/noi-du-an-nguon.mjs` của cb5331105 vào một cây tạm tại 8f456844a, chạy ap.sh trên bản chép →
+  7 đạt, 1 đỏ đúng ca mới («đảo đủ luật nghỉ bí danh lượt một», còn 1 bí danh sống); log `evidence/cham-r6/doi-chung-ac5-ma-r5.txt`.
+  Cây tạm đã gỡ, DB lượt đã xoá.
+- **Mục 2 vòng 5 (E9 đỏ do thước): đã sửa.** Phép so cộng ca «nhiều nút tại K4» của bộ đo S1; E9 đạt. Lượt E9 vòng 6 không làm
+  đổi `evidence/dau-cuoi.md` hay `evidence/the-S07.md`.
+- **Mục 3 vòng 5 (probe E7 chiều đỏ phần 1 băm bí danh vừa cấy):** giữ nguyên, mức thấp, theo sổ d-…-74.
+- **E10, hội đồng chấm lại: ba phiếu FAIL** (chi tiết ở evidence-report). Ba yêu cầu của vòng 3 còn mở: #58 chưa giải, chưa có
+  luật hay cổng cho căn cứ T gặp nút đã xác minh, #107 và #293 sang K2 nhưng chưa có ghi chú xác minh. `the-S07.md` và
+  `e10-cap-noi-S07.md` lệch nhau về số theo căn cứ; theo P3, tệp cặp nối không sinh lại giữa vòng, người quyết ở Cổng Bằng chứng.
+- Mục «Ngoài hợp đồng» của vòng 5 giữ nguyên.
