@@ -18,6 +18,7 @@ import { coBangChungSdt, dungNguoi, RULE_TRUC_TIEP, rutDinhDanh, sellersThieuNgu
 import { khoaNgoaiDanhSach, khoaNguon, luocDoRieng } from "../lib/luoc-do-rieng.mjs";
 import { nap068 } from "../lib/nap-068.mjs";
 import { MIG_070, nap070 } from "../lib/nap-070.mjs";
+import { boCotSau070, traCotSau070 } from "../tests/truoc-070.mjs";
 import { mintOfferId } from "../lib/offer-key.mjs";
 import { runTransformChotot } from "../transform-chotot.mjs";
 
@@ -27,7 +28,8 @@ const DB_URL =
 // properties, property_offers, review_queue: view sellers và bước dựng danh bạ đọc ở public, phải khoá cùng câu NOWAIT đầu giao dịch
 // (xem kiem-do-sau-070.test.mjs).
 const BANG = ["stg_chotot_ads", "stg_zalo_posts", "sale_offer_records", "field_assertions", "ops_audit",
-  "parties", "registry_aliases", "registry_events", "party_roles", "properties", "property_offers", "review_queue"];
+  "parties", "registry_aliases", "registry_events", "party_roles", "properties", "property_offers", "review_queue",
+  "asset_nodes"]; // 143/145: resolve_offer_area_trai_tinh đọc asset_nodes
 // Transform thật đọc phường ở public nên chỉ khoá, không chép rỗng.
 const CHI_KHOA = ["areas", "source_registry"]; // PL39: transform S06 đọc sổ nguồn để lọc ô chữ mang tên nguồn
 
@@ -285,7 +287,9 @@ test("SG-AC-3 sellers và sellersThieuNguoi: số có tin trực tiếp hiện, 
 /** View về bản SELECT * trước 070, trong lược đồ riêng; đúng cả khi public đã áp 070. */
 async function veTruoc070(c, sc) {
   await c.query(`DROP VIEW ${sc}.sale_offers CASCADE`);
+  const bo = await boCotSau070(c, sc); // cột thêm sau 070 (159, 169) không có trong view «như trước 070»
   await c.query(`CREATE VIEW ${sc}.sale_offers AS SELECT * FROM ${sc}.sale_offer_records WHERE retired_at IS NULL`);
+  await traCotSau070(c, sc, bo); // bảng có lại cột: phân xử 169 ghi vào chúng; view đã dựng không mang chúng
 }
 
 const NAM_O = [

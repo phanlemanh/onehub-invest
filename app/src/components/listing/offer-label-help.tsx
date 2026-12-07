@@ -12,6 +12,30 @@ export const OFFER_LABEL_HELP = {
     note: "Thẻ không có nhãn cũng chưa được kiểm tra từng tin.",
     anchor: "chua-xac-minh",
   },
+  deal: {
+    title: "Giá tốt",
+    body: "Máy chấm từ tin rao: giá nằm trong 20% thấp nhất của các căn cùng dự án, cùng loại hình và thấp hơn trung vị nhóm từ 5%. Nhóm so sánh có từ 10 căn. Độ tin cậy theo số căn đem so: thấp khi dưới 20 căn, trung bình từ 20 căn, cao từ 50 căn.",
+    note: "Đây là chỉ số của tin rao, không phải giá giao dịch.",
+    anchor: "gia-tot",
+  },
+  dealUnverified: {
+    title: "Giá tốt chưa xác minh",
+    body: "Đội chưa gọi người bán để xác minh giá và căn. Hãy hỏi lại giá, diện tích và vị trí trước khi quyết định.",
+    note: null,
+    anchor: "gia-tot",
+  },
+  dealUnverifiedGroup: {
+    title: "Giá tốt chưa xác minh",
+    body: "Đội chưa gọi người bán để xác minh giá và căn. Tin còn từ nhóm cộng đồng, chưa đối chiếu với nguồn khác. Hãy hỏi lại giá, diện tích và vị trí trước khi quyết định.",
+    note: null,
+    anchor: "gia-tot",
+  },
+  suspect: {
+    title: "Tin cần xác minh",
+    body: "Giá rẻ hơn trung vị của nhóm so sánh quá 35%. Có thể là căn rẻ thật, cũng có thể tin ghi sai giá hoặc diện tích. Tin vẫn hiện, đứng cuối danh sách giá tốt.",
+    note: null,
+    anchor: "gia-tot",
+  },
   phone: {
     title: "Số chưa xác minh",
     body: "Số không lấy trực tiếp từ chính tin này: suy từ tin hoặc bài khác của cùng tài khoản, hoặc chưa đủ bằng chứng. Khi gọi, hãy hỏi lại có đúng người đăng tin không.",

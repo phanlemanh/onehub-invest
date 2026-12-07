@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2da877599c4cc79120b14ccc470fb11e0c133e28
+verified_commit: 05ba3b44597b6632c3f3a0932f4336bab629df67
 human_signoff: Mạnh 2026-11-27
 ---
 
@@ -188,3 +188,7 @@ sha: 1b25bca464992d97cfe3e47a0cbe1b94cb5bab60 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-11-28, do ghim lại bằng làn eval
 run_id: repin-20261128T120257Z-25046
 sha: 2da877599c4cc79120b14ccc470fb11e0c133e28 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths) · AC không có chốt máy: AC-10
+
+### Re-pin lần 3 — 2026-11-29, do ghim lại vì NB13 sửa dot-bien.mjs, decisions.jsonl; tại 05ba3b445 (M5)
+run_id: repin-20261129T130824Z-43041
+sha: 05ba3b44597b6632c3f3a0932f4336bab629df67 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths) · AC không có chốt máy: AC-10

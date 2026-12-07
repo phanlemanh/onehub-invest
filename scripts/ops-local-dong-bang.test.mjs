@@ -28,11 +28,13 @@ const DUOI = /\.(ts|tsx|mjs|js|cjs|sql)$/;
 export const MIEN = [
   { tep: "app/src/lib/ops/review-cho-ghep.ts", mau: /entity_match/, ly_do: "đóng băng ở hàm (GHEP_CAN_DONG_BANG trả rỗng, không truy vấn); câu giữ cho lúc gỡ" },
   { tep: "agent/scripts/judge-run.ts", mau: /./, ly_do: "judge-run đóng băng ở main (V7): không mở DB" },
+  { tep: "pipeline/scripts/danh-ba-s09-can-that.mjs", mau: /s09-(can-lech|toa)/, ly_do: "lệnh đo DA43 đếm thẻ của chính bước căn theo mã thẻ, mọi trạng thái: duyệt thẻ không đổi dữ liệu nên thẻ đã duyệt vẫn là phần «chờ thẻ»; chỉ in số, không phải hàng chờ" },
   { tep: "pipeline/lib/nap-lai-matrix.mjs", mau: /./, ly_do: "thước nạp lại PL14 đếm thẻ theo khoá trên DB thử, không phải hàng chờ" },
   { tep: "pipeline/lib/the-duyet-nguoi.mjs", mau: /LOAI_THE/, ly_do: "thẻ Người (data_quality), loại khác Ghép căn" },
   { tep: "pipeline/scripts/nap-lai-nguoi.mjs", mau: /data_quality/, ly_do: "thước danh bạ Người, thẻ data_quality" },
   { tep: "pipeline/lib/s09-dung.mjs", mau: /item_id = \$1/, ly_do: "chặn trùng thẻ toà S09 theo mã thẻ (item_id), mọi trạng thái — không đọc hàng chờ (DA31)" },
   { tep: "pipeline/lib/s09-dung.mjs", mau: /s09-toa-lech-s16:|s09-du-an:%/, ly_do: "đọc thẻ S09 theo tiền tố mã thẻ (toà lệch S16, dự án S09), mọi trạng thái — không đọc hàng chờ (DA42)" },
+  { tep: "pipeline/lib/s09-dung.mjs", mau: /s09-luat-du-an:%/, ly_do: "đọc thẻ luật S09 theo tiền tố mã thẻ, mọi trạng thái kể cả pending — thẻ approved là nguồn tập phủ của luật, thẻ pending chỉ để đếm và để bộ dựng hoãn thẻ cũ; không dựng danh sách hàng chờ cho người duyệt (DA66)" },
   { tep: "pipeline/lib/s16-dung.mjs", mau: /item_id = \$1/, ly_do: "chặn trùng thẻ S16 theo mã thẻ (item_id), mọi trạng thái — không đọc hàng chờ (DA33)" },
   { tep: "pipeline/scripts/danh-ba-s09-toa-that.mjs", mau: /./, ly_do: "phép đo trên bản chép xoá khi xong, đếm thẻ S09 theo loại và mã thẻ — không đọc hàng chờ (DA42 E10)" },
   { tep: "pipeline/scripts/danh-ba-s16-that.mjs", mau: /s16:|can-lech-toa/, ly_do: "phép đo trên DB thử xoá khi xong, đếm thẻ S16 theo mã thẻ — không đọc hàng chờ (DA33 E10)" },

@@ -58,11 +58,15 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
   **Từ 2026-11-29** (Mạnh chốt, ROADMAP §3 mục 68): S01 và S02 tạm tách khỏi ZT sang phiên ZCode thứ tư, tên kênh `s02`,
   `~/dev/onehub-s02`; ZT giữ S05, S06. Phiên `s02` chỉ đọc tới khi Mạnh duyệt từng nấc, không đổi launchd; nhập lại ZT khi thu ổn định.
 
-- **Máy M5** (Mạnh chốt 2026-11-24, mở nhỏ và đo một tuần; ROADMAP §3 mục 64): MacBook M5 là máy thực thi của làn Claude cho cổng
+- **Máy M5** (Mạnh chốt 2026-11-24; sửa 25/11 «M5 hoạt động lâu dài và ở nhà và xem nó như máy bàn» và 26/11; ROADMAP §3
+  mục 64): MacBook M5 là máy mở rộng tính toán của Mac mini, máy thực thi của làn Claude cho cổng
   Invest và API — `app/src/app/(app)/**`, `(marketing)/**`, `app/src/components/**` trừ `ops/`, `ui/`, `reui/`, `app/src/app/api/v1/**`
   trừ `ops/`, `data-api/**`; tệp ngoài vùng (kể cả `app/src/lib/**`) chỉ khi lời giao khai. Mac mini giữ kế hoạch, hàng gộp và sổ
-  số migration: M5 không gộp vào `main`, báo xong trên kênh `phanlemanh/onehub-coord#4`. M5 không giữ tầng A, không chạy bộ thu,
+  số migration: M5 không gộp vào `main`, báo xong trên kênh `phanlemanh/onehub-coord#4`. M5 không chạy bộ thu,
   gateway, `sync-cloud`; chấm bằng `scripts/ci-test-local.mjs`.
+  **M5 giữ nguyên DB máy thu, kể cả tầng A** (Mạnh gõ 2026-11-26 khoảng 05:45Z, nguyên văn «Bỏ luật đó với máy M5 nhé»; sửa đổi
+  luật 6 cho riêng đường Mac mini → M5): DB máy thu được chép nguyên sang M5 để chấm suite cần dữ liệu, không qua bộ lọc. Tầng A
+  vẫn không lên cloud, GitHub, kênh tin hay chat; M5 không có khoá vào Mac mini.
 - **Git**: checkout chính `~/dev/onehub-invest` luôn đứng ở `main` — launchd chạy code
   từ đây (qua symlink `~/dev/one-invest`). Không agent nào checkout nhánh khác trong đó.
   ZCode làm ở worktree của từng phiên (`~/dev/onehub-invest-zcode`, `~/dev/onehub-zt`, `~/dev/onehub-zk`), nhánh `zcode/<việc>`; Claude ở
@@ -121,6 +125,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    mới khi là đặc trưng VN và khai đủ 6 điều kiện trong `pipeline/mappings.yaml`.
    **Kiến trúc dữ liệu tin → căn (ADR-0013)**: căn = UPI + `Building`, tin = `Property`, tra **DD 2.1**; việc chạm
    dữ liệu tin/căn kiểm 8 câu «Luật cho mọi việc sau» của ADR-0013; khung mục đích ở `docs/product/FRAMING.md`.
+   **Cấu trúc danh bạ** (Mạnh chốt 2026-12-02, «Theo khuyến nghị», ROADMAP §3 mục 71): việc đúc hay nối dự án, phân khu, toà,
+   nhà thấp tầng theo bảng luật L1–L12 ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2. Loại hình không là cấp của cây; khu
+   thấp tầng là phân khu, mỗi nhà nguyên căn là một toà (UPI không SubId); bộ nạp không đúc toà cho dòng thấp tầng tới khi DA12 áp.
 4. **DATA-CONTRACT** (`collector/docs/DATA-CONTRACT.md`) là giao diện collector↔pipeline;
    thêm field phải tăng `schemaVersion`.
 5. **AirDNA chỉ để hiệu chuẩn** (ToS) — không đưa số AirDNA lên Invest Portal; chỉ ở `/ops/quality`.
@@ -160,6 +167,10 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Bản sao lưu mã hoá** (Mạnh chốt 2026-11-11, sửa đổi ADR-0007; ROADMAP §3 mục 46 QĐ3): tầng A được rời máy CHỈ trong bản
    sao lưu đã mã hoá ngay trên máy thu; khoá chỉ ở máy thu và một bản Mạnh giữ riêng, không lên cloud, kho git hay kênh nào.
    Phạm vi: raw snapshot, kho gốc ảnh và tư liệu, bản dump DB. Mọi chỗ khác tầng A giữ nguyên.
+   **Máy M5 là phần mở rộng của máy local** (Mạnh gõ 2026-11-26 khoảng 05:45Z: «Trước đây dữ liệu nó nằm trên M5 bạn đang làm
+   quá» · «Đã quyết định M5 là bản mở rộng của Mac mini rồi?» · «Bỏ luật đó với máy M5 nhé»; ROADMAP §3 mục 64, sửa đổi 25–26/11):
+   DB máy thu, kể cả tầng A, được chép nguyên sang M5 qua đường nội bộ Mac mini → M5. Mọi chỗ khác tầng A giữ nguyên: không
+   cloud, GitHub, kênh tin hay chat.
    **Ngày sinh, giới tính người bán từ tra hồ sơ** (Mạnh chốt 2026-11-18 04:11Z, sửa đổi ADR-0007; ROADMAP §3 mục 55): lưu
    đầy đủ ở máy thu, KHÔNG lên cloud — cùng chế độ đường đi với tầng A; bộ soát đường cloud đỏ khi cấy một dòng.
    **Giấy tờ người mua** (Mạnh chốt 2026-11-18 09:34Z, «Có, thêm vào» 09:53Z; ROADMAP §3 mục 46 QĐ1, hàng ZC12): hợp đồng đã ký và
@@ -170,7 +181,7 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    khai và cấp khoá thật đầu tiên: mỗi việc cần lời riêng.
    **Số người bán trong tin của data-api** (Mạnh chốt 2026-11-28 06:51Z, câu 7 sửa 06:53Z, sửa đổi lời 02/11 và ADR-0007; ROADMAP
    §3 mục 65): khoá API có lớp L3 nhận tên, SĐT người bán và hồ sơ Zalo (có Zalo, tên hiển thị, ảnh đại diện) ngay trong tin. L2
-   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khoá. Cổng Invest giữ nút «Xem số».
+   và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khách (tổng mọi khoá của khách; Mạnh duyệt PB18 02/12). Cổng Invest giữ nút «Xem số».
    Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
    triển khai và cấp khoá thật đầu tiên.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
@@ -199,6 +210,25 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
     đỏ khi thêm route ngoài danh sách.
   - Đổi slug cũ (route tiếng Việt còn sót) phải kèm redirect vĩnh viễn trong `app/next.config.ts`,
     làm trong đợt dọn của nhóm trang đó — không đổi lẻ từng route.
+- **Gọi tên việc** (Mạnh chốt 2026-12-06, ROADMAP §3 mục 73): mỗi việc có đúng một tên gọi, viết y nguyên
+  ở mọi chỗ người nhìn: tiêu đề PR, tên phiên, sổ, báo cáo, bảng việc chờ.
+  - **Tên gọi = `<mã> <tên ngắn>`**: mã hàng trong `docs/plan/lo-trinh.json`, rồi tên ngắn tiếng Việt có dấu
+    (tối đa sáu chữ, nói việc làm ra cái gì), vd `GT0 mã album S03`, `PB13 bốn bảng khách API`. Tên ngắn
+    chốt một lần ở tiêu đề PR, khuôn `<type>(<scope>): <mã> <tên ngắn> (<slug>)`. Chưa có PR thì rút từ
+    `cau_giao` của hàng, và PR sau đó dùng đúng chữ ấy.
+  - **Không gọi trơn trước mặt người** bằng mã, slug, số PR, mã tin kênh (`0112-7`), tên dãy hay chữ tắt
+    nội bộ (`r3`, `E8`, `s4`, `pin`). Mã luôn đi cùng tên ngắn; trạng thái viết bằng lời thường («chờ khoá
+    máy», «đang chấm trên M5», «chờ gộp»).
+  - **Tên phiên = `<dãy>.<mã> <tên ngắn> (<trạng thái>)`** cho đúng việc phiên đang làm, vd
+    `U2.NG0 gộp người S06 (chờ khoá máy)`. Phiên giữ việc chờ người thì việc chờ đứng đầu:
+    `<dãy>.<mã> <tên ngắn> · CHỜ ANH`; nhiều việc chờ thì mọi mã chờ đứng ngay sau dấu chấm, theo sau là tên
+    ngắn của việc đầu. Phiên không giữ việc: `<dãy>.rảnh`. Đổi tên trong cùng lượt dãy đổi việc.
+  - **Báo người**: mỗi dòng việc mở bằng `<mã> <tên ngắn>`, kèm một câu «việc này là gì», link PR và link
+    phiên đang giữ việc. Phiên được link phải mang đúng mã ấy trong tên; dòng gõ của một việc gõ ở phiên giữ
+    việc đó (việc chung của điều phối thì gõ ở phiên giám sát). Bảng việc chờ có năm cột: việc (`<mã> <tên
+    ngắn>`) · việc này là gì · xem ở đâu (PR, hồ sơ) · gõ ở phiên nào (link) · dòng gõ đánh số.
+  - Việc chưa có mã thì cấp mã trước khi báo hay đặt tên phiên; việc ngoài lộ trình (soát, dọn) ghi
+    «chưa có mã» cùng tên ngắn.
 - SQL đánh số theo thứ tự chạy: `db/migrations/NNN_*.sql`; `pipeline/sql/` 200 transform →
   300 metrics → 400 breakdowns → 410 listing_stats → 450 DQ → 500 asset_stats.
 - UI: luật ReUI (khối dưới) + `.claude/skills/onehub-ui/` (route map, danh mục, màu dữ liệu, chữ VN).

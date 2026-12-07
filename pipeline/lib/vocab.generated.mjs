@@ -7,9 +7,10 @@ export const VOCAB = Object.freeze({
   confidence: Object.freeze(["high", "medium", "low"]),
   price_tier: Object.freeze(["P0", "P1", "P2"]),
   enrich_field: Object.freeze(["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw"]),
-  assertion_field: Object.freeze(["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw", "offer_status", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "builder_name", "area_id", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "direction_faces", "lot_size_area", "universal_property_id", "universal_property_sub_id"]),
+  assertion_field: Object.freeze(["property_type", "bedrooms", "bathrooms", "street_raw", "block_raw", "offer_status", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "builder_name", "area_id", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "direction_faces", "lot_size_area", "universal_property_id", "universal_property_sub_id", "furnished", "documents_available"]),
   evidence_tier: Object.freeze(["fact", "observed", "inferred"]),
   assertion_method: Object.freeze(["hitl", "source_field", "parser", "e1_rule", "e2_llm", "legacy", "registry_inherit"]),
+  living_area_source: Object.freeze(["estimated"]),
   registry_status: Object.freeze(["active", "merged", "split", "retired"]),
   alias_kind: Object.freeze(["tai_khoan_nguon", "sdt_bam", "ten", "sdt", "ma_nguon"]),
   catalog_tier: Object.freeze(["xac_minh", "suy_ra_manh", "mot_loi_khai"]),
@@ -24,6 +25,8 @@ export const VOCAB = Object.freeze({
   capability_level: Object.freeze(["N0", "N1", "N2", "N3", "N4"]),
   furnished: Object.freeze(["furnished", "partially", "unfurnished", "negotiable"]),
   direction_faces: Object.freeze(["east", "west", "south", "north", "northeast", "southeast", "northwest", "southwest"]),
+  furnished_level: Object.freeze(["noi_that_cao_cap", "noi_that_day_du", "hoan_thien_co_ban", "ban_giao_tho", "nha_trong"]),
+  documents_available: Object.freeze(["da_co_so", "dang_cho_so", "so_hong_rieng", "hop_dong_dat_coc", "hop_dong_mua_ban", "khong_co_so", "so_chung_vi_bang", "giay_to_viet_tay", "giay_to_khac"]),
   floor_band: Object.freeze(["lower", "middle", "upper"]),
   view: Object.freeze(["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"]),
   rent_includes: Object.freeze(["management", "electricity", "water", "internet", "none", "other"]),
@@ -35,9 +38,10 @@ export const PROPERTY_TYPE = Object.freeze({ apartment: "apartment", house: "hou
 export const CONFIDENCE = Object.freeze({ high: "high", medium: "medium", low: "low" });
 export const PRICE_TIER = Object.freeze({ P0: "P0", P1: "P1", P2: "P2" });
 export const ENRICH_FIELD = Object.freeze({ property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw" });
-export const ASSERTION_FIELD = Object.freeze({ property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw", offer_status: "offer_status", street_number: "street_number", unit_number: "unit_number", frontage_length: "frontage_length", lot_size_dimensions: "lot_size_dimensions", stories: "stories", latitude: "latitude", longitude: "longitude", builder_name: "builder_name", area_id: "area_id", floor_raw: "floor_raw", floor_band: "floor_band", project_node_id: "project_node_id", subzone_node_id: "subzone_node_id", living_area: "living_area", building_area_total: "building_area_total", direction_faces: "direction_faces", lot_size_area: "lot_size_area", universal_property_id: "universal_property_id", universal_property_sub_id: "universal_property_sub_id" });
+export const ASSERTION_FIELD = Object.freeze({ property_type: "property_type", bedrooms: "bedrooms", bathrooms: "bathrooms", street_raw: "street_raw", block_raw: "block_raw", offer_status: "offer_status", street_number: "street_number", unit_number: "unit_number", frontage_length: "frontage_length", lot_size_dimensions: "lot_size_dimensions", stories: "stories", latitude: "latitude", longitude: "longitude", builder_name: "builder_name", area_id: "area_id", floor_raw: "floor_raw", floor_band: "floor_band", project_node_id: "project_node_id", subzone_node_id: "subzone_node_id", living_area: "living_area", building_area_total: "building_area_total", direction_faces: "direction_faces", lot_size_area: "lot_size_area", universal_property_id: "universal_property_id", universal_property_sub_id: "universal_property_sub_id", furnished: "furnished", documents_available: "documents_available" });
 export const EVIDENCE_TIER = Object.freeze({ fact: "fact", observed: "observed", inferred: "inferred" });
 export const ASSERTION_METHOD = Object.freeze({ hitl: "hitl", source_field: "source_field", parser: "parser", e1_rule: "e1_rule", e2_llm: "e2_llm", legacy: "legacy", registry_inherit: "registry_inherit" });
+export const LIVING_AREA_SOURCE = Object.freeze({ estimated: "estimated" });
 export const REGISTRY_STATUS = Object.freeze({ active: "active", merged: "merged", split: "split", retired: "retired" });
 export const ALIAS_KIND = Object.freeze({ tai_khoan_nguon: "tai_khoan_nguon", sdt_bam: "sdt_bam", ten: "ten", sdt: "sdt", ma_nguon: "ma_nguon" });
 export const CATALOG_TIER = Object.freeze({ xac_minh: "xac_minh", suy_ra_manh: "suy_ra_manh", mot_loi_khai: "mot_loi_khai" });
@@ -52,12 +56,14 @@ export const DATA_LEVEL = Object.freeze({ B0: "B0", B1: "B1", B2: "B2", B3: "B3"
 export const CAPABILITY_LEVEL = Object.freeze({ N0: "N0", N1: "N1", N2: "N2", N3: "N3", N4: "N4" });
 export const FURNISHED = Object.freeze({ furnished: "furnished", partially: "partially", unfurnished: "unfurnished", negotiable: "negotiable" });
 export const DIRECTION_FACES = Object.freeze({ east: "east", west: "west", south: "south", north: "north", northeast: "northeast", southeast: "southeast", northwest: "northwest", southwest: "southwest" });
+export const FURNISHED_LEVEL = Object.freeze({ noi_that_cao_cap: "noi_that_cao_cap", noi_that_day_du: "noi_that_day_du", hoan_thien_co_ban: "hoan_thien_co_ban", ban_giao_tho: "ban_giao_tho", nha_trong: "nha_trong" });
+export const DOCUMENTS_AVAILABLE = Object.freeze({ da_co_so: "da_co_so", dang_cho_so: "dang_cho_so", so_hong_rieng: "so_hong_rieng", hop_dong_dat_coc: "hop_dong_dat_coc", hop_dong_mua_ban: "hop_dong_mua_ban", khong_co_so: "khong_co_so", so_chung_vi_bang: "so_chung_vi_bang", giay_to_viet_tay: "giay_to_viet_tay", giay_to_khac: "giay_to_khac" });
 export const FLOOR_BAND = Object.freeze({ lower: "lower", middle: "middle", upper: "upper" });
 export const VIEW = Object.freeze({ city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" });
 export const RENT_INCLUDES = Object.freeze({ management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" });
 export const PRICE_BASIS = Object.freeze({ net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" });
 
-export const CANONICAL_FIELDS = Object.freeze(["offer_id", "source", "kind", "price_vnd", "area_m2", "price_perm2", "bedrooms", "phuong_raw", "district_raw", "confidence", "first_seen", "last_seen", "n_reposts", "post_ids", "price_tier", "seller_name", "seller_phone", "seller_phone_inferred", "seller_phone_hash", "seller_ref", "bait_gap_pct", "listing_url", "property_type", "street_raw", "block_raw", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "lot_size_area", "direction_faces", "area_id", "bathrooms", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude"]);
+export const CANONICAL_FIELDS = Object.freeze(["offer_id", "source", "kind", "price_vnd", "area_m2", "price_perm2", "bedrooms", "phuong_raw", "district_raw", "confidence", "first_seen", "last_seen", "n_reposts", "post_ids", "price_tier", "seller_name", "seller_phone", "seller_phone_inferred", "seller_phone_hash", "seller_ref", "bait_gap_pct", "listing_url", "property_type", "street_raw", "block_raw", "floor_raw", "floor_band", "project_node_id", "subzone_node_id", "living_area", "building_area_total", "lot_size_area", "direction_faces", "area_id", "bathrooms", "street_number", "unit_number", "frontage_length", "lot_size_dimensions", "stories", "latitude", "longitude", "building_name_post", "subdivision_name_post"]);
 
 /** Nguồn không bao giờ hiển thị công khai (nguon_khong_hien_thi của mappings.yaml). */
 export const SOURCE_HIDDEN = Object.freeze(["S02", "S08"]);

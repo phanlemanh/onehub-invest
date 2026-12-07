@@ -1,0 +1,47 @@
+playwright-cli khong co lenh network -> driver khong doc duoc network (n-a (driver)).
+== console (tat ca phien) ==
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/media/aa016aab0e6d1295-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/media/b66cf8e69499582a-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/media/e038a29029a234f2-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/media/22a5144ee8d83bca-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/css/app/global-error.css?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Please make
+[   10449ms] [WARNING] The resource http://localhost:3460/_next/static/media/7d4881bb7e1bf84d-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/media/aa016aab0e6d1295-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/media/b66cf8e69499582a-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/media/e038a29029a234f2-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/media/22a5144ee8d83bca-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/css/app/global-error.css?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Please make
+[   26682ms] [WARNING] The resource http://localhost:3460/_next/static/media/7d4881bb7e1bf84d-s.p.woff2?v=1796141887372 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/media/aa016aab0e6d1295-s.p.woff2?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/media/b66cf8e69499582a-s.p.woff2?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/media/7d4881bb7e1bf84d-s.p.woff2?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/css/app/global-error.css?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Please make
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/media/e038a29029a234f2-s.p.woff2?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   58607ms] [WARNING] The resource http://localhost:3460/_next/static/media/22a5144ee8d83bca-s.p.woff2?v=1796141937383 was preloaded using link preload but not used within a few seconds from the window's load event. Ple
+[   75574ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed:  @ webpack-internal:///(app-pages-browser)/../../../../app/node_modules/next/dist/client/dev/hot-reloader/app/
+[   76579ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   77580ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   78583ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   79588ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   80592ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   85597ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   90611ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[   95620ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[  100665ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[  105740ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[  110815ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[  115913ms] [ERROR] WebSocket connection to 'ws://localhost:3460/_next/hmr?id=l9wbtlCM0KlJQjuyqDAo4' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ webpack-internal:///(app-pages-browser)/../..
+[  215623ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+[    5308ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+[    3452ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+[   47604ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+[    3259ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+[   11443ms] [WARNING] The resource http://localhost:3460/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load 
+== server log: request app ==
+ GET /login 200 in 289ms (next.js: 115ms, application-code: 174ms)
+ GET /login?next=%2Fops%2Fdata-flow 200 in 28ms (next.js: 0.6ms, application-code: 27ms)
+ GET /login 200 in 31ms (next.js: 0.7ms, application-code: 31ms)
+ POST /login 303 in 48ms (next.js: 0.7ms, application-code: 48ms)
+ GET /ops/data-flow?window=all 200 in 2.1s (next.js: 1811ms, proxy.ts: 3ms, application-code: 318ms)
+ GET /ops/data-flow?window=all 200 in 188ms (next.js: 71ms, proxy.ts: 2ms, application-code: 115ms)
+ GET /ops/data-flow?window=all 200 in 122ms (next.js: 3ms, proxy.ts: 1.9ms, application-code: 117ms)

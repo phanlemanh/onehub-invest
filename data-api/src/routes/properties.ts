@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { pool } from "../db/client.js";
+import { CAU_TEN_TOA, chonTenToa } from "../lib/ten-toa.js";
 import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
 
 /**
@@ -21,8 +22,6 @@ import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_
  */
 export const propertiesRoute = new Hono();
 
-/** Thứ tự nguồn khi chọn tên toà (bí danh `ten`). */
-const THU_TU_TEN = ["S09", "S08", "S16", "S03"];
 const LAM_TUOI_MS = 10 * 60 * 1000;
 const TRAN_LIMIT = 100;
 
@@ -48,6 +47,7 @@ let coDanhBa = false;
 let soTin: Map<string, number> | null = null;
 let soTinLuc = 0;
 let nguonMa: string[] | null = null;
+let nguonMaLuc = 0;
 
 /** Xoá bộ nhớ đệm (test dùng sau khi cấy dữ liệu). */
 export function xoaBoNhoProperty() {
@@ -55,6 +55,7 @@ export function xoaBoNhoProperty() {
   soTin = null;
   soTinLuc = 0;
   nguonMa = null;
+  nguonMaLuc = 0;
 }
 
 async function danhBaCoMat(): Promise<boolean> {
@@ -83,12 +84,20 @@ async function bangSoTin(): Promise<Map<string, number>> {
   return soTin;
 }
 
-/** Các nguồn có bí danh mã nguồn — dùng để đi chỉ mục (source, kind, value). */
+/**
+ * Các nguồn có bí danh mã nguồn — dùng để đi chỉ mục (source, kind, value). Đọc từ chính `registry_aliases` (bảng
+ * danhBaCoMat() đã đòi có mặt), KHÔNG đọc `source_registry`: bảng tầng A ấy vắng hoặc 0 dòng ở cloud (PB17).
+ * Danh sách đổi theo dữ liệu nạp, nên không giữ kết quả rỗng và làm tươi 10 phút như các bộ nhớ khác của tệp.
+ */
 async function cacNguonMa(): Promise<string[]> {
-  if (nguonMa) return nguonMa;
-  const { rows } = await pool.query(`SELECT code FROM source_registry WHERE code ~ '^S[0-9]{2}$' ORDER BY code`);
-  nguonMa = rows.map((r) => String(r.code));
-  return nguonMa;
+  if (nguonMa && Date.now() - nguonMaLuc < LAM_TUOI_MS) return nguonMa;
+  const { rows } = await pool.query(
+    `SELECT DISTINCT source FROM registry_aliases WHERE kind = 'ma_nguon' AND source ~ '^S[0-9]{2}$' ORDER BY source`,
+  );
+  const ds = rows.map((r) => String(r.source));
+  nguonMa = ds.length > 0 ? ds : null;
+  nguonMaLuc = Date.now();
+  return ds;
 }
 
 /** Đầu vào trùng nguyên văn một mã nguồn còn sống (mọi nguồn, mọi loại vật thể) → true. */
@@ -121,12 +130,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
         WHERE b.building_key = ANY($1) AND b.status = 'active'`,
       [keys],
     ),
-    pool.query(
-      `SELECT object_key, source, value FROM registry_aliases
-        WHERE kind = 'ten' AND retired_at IS NULL AND object_key = ANY($1)
-        ORDER BY object_key, first_seen, id`,
-      [keys],
-    ),
+    pool.query(CAU_TEN_TOA, [keys]),
     pool.query(
       `SELECT building_key, count(*)::int AS n FROM units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
       [keys],
@@ -155,14 +159,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   for (const r of toa.rows) {
     const k = String(r.building_key);
     const tens = tenCua.get(k) ?? [];
-    let buildingName: string | null = null;
-    for (const nguon of THU_TU_TEN) {
-      const t = tens.find((x) => x.source === nguon);
-      if (t) {
-        buildingName = String(t.value);
-        break;
-      }
-    }
+    const buildingName = chonTenToa(tens);
     // Dự án / phân khu theo ADR-0013 §2: dự án → SubdivisionName, phân khu → ComplexName.
     let du_an: { id: number; name: string } | null = null;
     let complexName: string | null = null;

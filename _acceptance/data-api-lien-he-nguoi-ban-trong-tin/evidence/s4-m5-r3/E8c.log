@@ -1,0 +1,8 @@
+$ cd data-api && npm run typecheck
+# sha d259e1f563e5d8f52af520887dfde11056192ee6 · bắt đầu 2026-12-05T07:57:52Z · tải 5.93/10.85 · 14:57  up 11 days, 20:01, 2 users, load averages: 5.93 10.85 11.54
+
+> onehub-data-api@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+# xong 2026-12-05T07:57:52Z · tải lúc xong 5.93/10.85 · 14:57  up 11 days, 20:01, 2 users, load averages: 5.93 10.85 11.54
+__EXIT=0 · 0s

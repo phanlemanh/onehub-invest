@@ -41,14 +41,28 @@ export const KHOI_SUA_066 = MIG_066 ? MIG_066.slice(MIG_066.indexOf("-- 4. Sửa
 // rồi CHÈN cạnh mốc — nạp lại 045 xoá phần chèn ấy. 099 tự ghi: «migration sau ghi đè resolve_offer_fields thì áp lại 099 (cùng
 // 068)». Thiếu bước này, lượt --thu chạy transform với bộ phân xử cũ hơn DB đang dùng (KDM-AC-3 lượt nền gỡ 7.951 tin, HT5).
 const MIG_099 = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../db/migrations/099_phuong_tu_du_an.sql"), "utf8");
+// 143 (DV5 phuong-khong-trai-du-an) chèn lời gọi resolve_offer_area_trai_tinh TRƯỚC lời gọi 099 và một vế giữ nhãn của nó —
+// cùng khuôn chèn cạnh mốc, nên áp lại SAU 099.
+const TEP_143 = join(dirname(fileURLToPath(import.meta.url)), "../../db/migrations/143_phuong_khong_trai_du_an.sql");
+const MIG_143 = existsSync(TEP_143) ? readFileSync(TEP_143, "utf8") : "";
+// 145 vá phần chèn của 143 (giữ nguyên chữ của 099, thêm cột fp_area_tt và vế giữ nhãn) — áp lại ngay sau 143.
+const TEP_145 = join(dirname(fileURLToPath(import.meta.url)), "../../db/migrations/145_giu_nhan_trai_tinh.sql");
+const MIG_145 = existsSync(TEP_145) ? readFileSync(TEP_145, "utf8") : "";
+// 169 (TS1 thuoc-tinh-nguon-s06) vá thân resolve_offer_fields theo khuôn 095 (thêm ba cột direction_faces, furnished,
+// documents_available cạnh bốn mốc floor_raw). Chỉ nạp lại mục 4 (khối vá hàm), không chạy ALTER bảng gốc và view của 169.
+const TEP_169 = join(dirname(fileURLToPath(import.meta.url)), "../../db/migrations/169_thuoc_tinh_nguon_s06.sql");
+const MIG_169 = existsSync(TEP_169) ? readFileSync(TEP_169, "utf8") : "";
+const VA_169 = MIG_169
+  ? MIG_169.slice(MIG_169.indexOf("-- 4. Bộ phân xử dựng thêm ba cột"), MIG_169.indexOf("-- 5. View sale_offers"))
+  : "";
 
 /**
  * Mọi migration định nghĩa hay chèn vào resolve_offer_fields, theo đúng thứ tự chuỗi nạp lại của napPhatBieu (045 → 059 →
- * 061 + 069 → 095 → 068 → 099). Ca canh HT5 (scripts/kiem-tin-rao-gan-khu-vuc.test.mjs) đối chiếu danh sách này với mọi tệp
+ * 061 + 069 → 095 → 068 → 099 → 143 → 145 → 169). Ca canh HT5 (scripts/kiem-tin-rao-gan-khu-vuc.test.mjs) đối chiếu danh sách này với mọi tệp
  * trong db/migrations có `FUNCTION resolve_offer_fields` hay `to_regprocedure('resolve_offer_fields` — thêm migration mới chạm
  * hàm mà quên nạp lại ở đây thì đỏ gọi tên tệp.
  */
-export const CHUOI_PHAN_XU = ["045", "059", "061", "069", "095", "068", "099"];
+export const CHUOI_PHAN_XU = ["045", "059", "061", "069", "095", "068", "099", "143", "145", "169"];
 
 /** Phần chèn đang có trong DB, đọc TRƯỚC khi nạp lại 045: chỉ áp lại thứ DB đã có (bộ phân xử hiện hành, không hơn không kém). */
 async function docPhanChen(client) {
@@ -60,17 +74,29 @@ async function docPhanChen(client) {
     // 099 chèn lời gọi resolve_offer_area_du_an vào thân bộ phân xử; 102 định nghĩa lại hàm ấy (không chèn mốc).
     co099: rows[0].phan_xu?.includes("resolve_offer_area_du_an") ?? false,
     duAn: rows[0].du_an,
+    // 143 chèn lời gọi resolve_offer_area_trai_tinh vào thân bộ phân xử
+    co143: rows[0].phan_xu?.includes("resolve_offer_area_trai_tinh") ?? false,
+    co145: rows[0].phan_xu?.includes("fp_area_tt") ?? false,
+    // 169 vá ba cột thuộc tính nguồn vào thân bộ phân xử (dấu thuoc_tinh_169)
+    co169: rows[0].phan_xu?.includes("thuoc_tinh_169") ?? false,
   };
 }
 
-/** Áp lại phần chèn 068 rồi 099 sau chuỗi nạp lại; 099 định nghĩa lại resolve_offer_area_du_an bản cũ nên trả lại đúng bản DB
+/** Áp lại phần chèn 068 rồi 099, 143, 145, 169 sau chuỗi nạp lại; 099 định nghĩa lại resolve_offer_area_du_an bản cũ nên trả lại đúng bản DB
  *  đang có (bản 102 nếu đã áp — «áp lại 099 sau 102 thì phải áp lại 102»). */
 async function napLaiPhanChen(client, truoc, boQuaChen = []) {
   if (truoc.co068 && !boQuaChen.includes("068")) await client.query(MIG_068);
   if (truoc.co099 && !boQuaChen.includes("099")) {
     await client.query(MIG_099);
     if (truoc.duAn && !boQuaChen.includes("tra-du-an")) await client.query(truoc.duAn);
+    // 143 chèn cạnh lời gọi của 099: chỉ áp lại khi 099 vừa được áp lại (chiều đỏ bỏ 099 thì không có mốc của 143)
+    if (truoc.co143 && MIG_143 && !boQuaChen.includes("143")) {
+      await client.query(MIG_143);
+      if (truoc.co145 && MIG_145 && !boQuaChen.includes("145")) await client.query(MIG_145);
+    }
   }
+  // 169 vá theo mốc floor_raw của 095 (đã nạp lại trước bước này), độc lập với phần chèn 068/099/143/145 — áp lại sau cùng
+  if (truoc.co169 && VA_169 && !boQuaChen.includes("169")) await client.query(VA_169);
 }
 
 /** Gọi ngay sau mọi lần nạp lại 045 trong giao dịch: DB đã áp 059 → nạp lại phần 059 mà 045 vừa đè, rồi hàm 063. */
@@ -86,7 +112,7 @@ export async function napLai059(client) {
 /**
  * @param {import("pg").Client} client đang ở trong giao dịch
  * @param {{ moCong?: boolean, boQuaChen?: string[] }} [opts] moCong=false: chỉ nạp 045, để cổng như DB (ca đo cổng);
- *   boQuaChen: CHỈ cho chiều đỏ của thước (kiem-tin-rao-gan-khu-vuc --pha …) — bỏ áp lại phần chèn có số ấy ("068", "099"),
+ *   boQuaChen: CHỈ cho chiều đỏ của thước (kiem-tin-rao-gan-khu-vuc --pha …) — bỏ áp lại phần chèn có số ấy ("068", "099", "143", "145", "169"),
  *   hay bỏ bước trả lại bản resolve_offer_area_du_an đang chạy sau khi áp lại 099 ("tra-du-an")
  */
 export async function napPhatBieu(client, { moCong = true, boQuaChen = [] } = {}) {

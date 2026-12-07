@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { canCungTieuChi, type CungTieuChi, type DealHang, loaiHinh, moTaCungTieuChi, SO_CUNG_TOI_DA, soPct } from "@/lib/deals-chi-tiet"
+import { canCungTieuChi, chuKhoangGiaM2, type CungTieuChi, type DealHang, loaiHinh, moTaCungTieuChi, SO_CUNG_TOI_DA, soPct } from "@/lib/deals-chi-tiet"
 import { fmtCompact, fmtInt } from "@/lib/format"
 
 import { DealThumb } from "./deals-cells"
@@ -46,7 +46,8 @@ function Hang({ d, goc, onMo }: { d: DealHang; goc: DealHang | null; onMo?: () =
       <TableCell className="text-end text-sm font-medium tabular-nums">{d.priceVnd === null ? "—" : fmtCompact(d.priceVnd)}</TableCell>
       <TableCell className="text-end">
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-sm tabular-nums">{trM2(d.pricePerm2)}</span>
+          {/* CG22: dòng «Giá tốt · suy ra» không có m² — in khoảng giá/m² như cột «Giá» của bảng. */}
+          <span className="text-sm tabular-nums">{!d.pricePerm2 && d.khoangSuyRa ? chuKhoangGiaM2(d.khoangSuyRa) : trM2(d.pricePerm2)}</span>
           {chenh !== null && (
             <span className="text-muted-foreground text-xs tabular-nums">{chenh === 0 ? "bằng" : chenh > 0 ? `+${chenh}` : `−${-chenh}`}</span>
           )}

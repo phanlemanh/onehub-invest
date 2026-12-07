@@ -1,0 +1,12 @@
+[xong] s4_args exit=2
+[cho] E8c /dev/vdb1       295G   67G  216G  24% /mnt/lima-colima · tai 11.20/20.35
+[xong] E8c bat_dau=2026-12-05T07:32:17Z exit=0 giay=1 tai=8.08/17.81
+[xong] E1-7 bat_dau=2026-12-05T07:32:18Z exit=0 giay=11 tai=8.08/17.81
+[xong] E9 bat_dau=2026-12-05T07:32:29Z exit=0 giay=90 tai=8.07/17.49
+[xong] E8b bat_dau=2026-12-05T07:33:59Z exit=0 giay=16 tai=8.41/15.13
+[xong] E8 bat_dau=2026-12-05T07:34:16Z exit=0 giay=672 tai=8.24/14.77
+cay: 0
+XONG 2026-12-05T07:45:28Z
+[xong] app_ui bat_dau=2026-12-05T07:46:25Z exit=0 giay=597 tai=6.35/7.42
+cay: 0
+XONG-UI 2026-12-05T07:56:22Z

@@ -184,6 +184,14 @@ export const NAV_SECTIONS: Record<Portal, NavSection[]> = {
       group: "Quản trị",
     },
     {
+      id: "api-clients",
+      label: "Khách API",
+      href: "/ops/api-clients",
+      icon: glyph(KeyRoundIcon),
+      match: (p) => p.startsWith("/ops/api-clients"),
+      group: "Quản trị",
+    },
+    {
       id: "design",
       label: "Thư viện thiết kế",
       href: "/ops/design",

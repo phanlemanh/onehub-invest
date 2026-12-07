@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Đối tác có khoá lớp L3 (lớp liên hệ người bán) nhận tên và số điện thoại người bán ngay trong từng tin của API, tối đa một số tin có liên hệ mỗi ngày; khoá khác không nhận, vượt hạn mức thì tin vẫn trả nhưng không kèm liên hệ, và ngày sinh, giới tính, mã Zalo không bao giờ ra.",
+  "scope_plain": "Phần cắt khỏi hàng này (máy khuyên đồng ý cắt, đúng như Cổng Phạm vi đã duyệt):"
+}

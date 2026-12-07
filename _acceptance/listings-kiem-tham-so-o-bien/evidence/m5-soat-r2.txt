@@ -1,0 +1,8 @@
+Soát M5 (scripts/ci-test-local.mjs) trên 9f2365fed03592fc6de18b27f444ef06a4fe7d91, phiên viết mã M5 data-api, 29/11:
+FAIL job app: exit 1 (đỏ ở bước «test») · 192s · test 1285/1322 (fail 1) · bỏ qua 11
+ok   job pipeline: exit 0 · 379s · test 1178/1259 · bỏ qua 34
+ok   job agent: exit 0 · 225s · test 415/426 · bỏ qua 1
+ok   job data-api: exit 0 · 10s · test —/— · bỏ qua 0
+ok   job scripts: exit 0 · 284s · test 656/677 · bỏ qua 18
+ci-test-local sach: FAIL (1)
+Ca đỏ duy nhất của job app: QV-AC-5 (ca đã biết, không thuộc hàng).

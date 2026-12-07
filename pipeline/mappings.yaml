@@ -241,6 +241,19 @@ canonical:
       dd: Longitude
       note: "kinh độ tin S06 (cột longitude của stg) — CHECK [-180, 180]; migration 061"
       checked_on: "2026-10-31"
+    building_name_post:
+      dd: BuildingName
+      note: >
+        tên toà «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, chỉ khi câu trích có thật và tên nằm trong câu trích (PL37,
+        migration 159). Cùng field DD với block_raw nhưng khác nguồn: block_raw là phát biểu luật, cột này là chữ model trích
+        được kiểm bằng luật; không vào bộ gắn PL20, không vào so giá. Tin đã gắn nút Danh bạ để NULL.
+      checked_on: "2026-12-02"
+    subdivision_name_post:
+      dd: SubdivisionName
+      note: >
+        tên phân khu, cụm «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, cùng luật với building_name_post (PL37, migration 159).
+        Khác subzone_node_id (nút Danh bạ đã gắn): cột này là chữ nguyên văn chưa đối chiếu.
+      checked_on: "2026-12-02"
 
 # --------------------------------------------------------------------------
 # LỚP MEDIA — bảng `media` (migration 053, NH1 media-canonical-reso): ảnh tin theo resource Media
@@ -503,7 +516,7 @@ enums:
     term_vi: Trường phát biểu
     dd_field: null
     local: true
-    rationale: "extension FieldAssertion.FieldName (ADR-0013 §6) — trường nhận phát biểu và phân xử: năm trường enrich + trạng thái chào (PL19, migration 059) + bảy đặc trưng nhà S06 (HD5, migration 061) + hai trường của toà (DB1, migration 082: builder_name, area_id — chỉ resource Building) + tầng và dải tầng của tin (DV4, migration 095: floor_raw → UnitFloorLocation tra DD 2.1 11/11, floor_band extension) + dự án, phân khu, phường của tin (DA2, migration 096: project_node_id → SubdivisionName tra DD 2.1 12/11, subzone_node_id extension, area_id mở cho resource Property) + bốn thuộc tính căn (DA40, migration 113: living_area → LivingArea, building_area_total → BuildingAreaTotal, lot_size_area → LotSizeArea tra DD 2.1 18/11; direction_faces trục local — resource Unit và Property); dd_lookup = tên field RESO của trường (BuilderName: tra DD 2.1 07/11 — field của resource Building). DQ: dq-enum-vocab field_assertions.field. Cột resource_name (CHECK ở 082: Property · Building · Stack · Unit) giữ tên resource RESO viết hoa nên nằm ngoài sổ: Property, Building theo DD 2.1; Stack, Unit là resource local (ADR-0016 §11 — DD 2.1 chỉ có UnitNumber/SubId trên tin, không resource bền cho căn, trục)"
+    rationale: "extension FieldAssertion.FieldName (ADR-0013 §6) — trường nhận phát biểu và phân xử: năm trường enrich + trạng thái chào (PL19, migration 059) + bảy đặc trưng nhà S06 (HD5, migration 061) + hai trường của toà (DB1, migration 082: builder_name, area_id — chỉ resource Building) + tầng và dải tầng của tin (DV4, migration 095: floor_raw → UnitFloorLocation tra DD 2.1 11/11, floor_band extension) + dự án, phân khu, phường của tin (DA2, migration 096: project_node_id → SubdivisionName tra DD 2.1 12/11, subzone_node_id extension, area_id mở cho resource Property) + bốn thuộc tính căn (DA40, migration 113: living_area → LivingArea, building_area_total → BuildingAreaTotal, lot_size_area → LotSizeArea tra DD 2.1 18/11; direction_faces trục local — resource Unit và Property) + nội thất, pháp lý của tin S06 (TS1, migration 169: furnished → Furnished, documents_available → DocumentsAvailable tra DD 2.1 05/12; giá trị là hai trục local furnished_level, documents_available — resource Property); dd_lookup = tên field RESO của trường (BuilderName: tra DD 2.1 07/11 — field của resource Building). DQ: dq-enum-vocab field_assertions.field. Cột resource_name (CHECK ở 082: Property · Building · Stack · Unit) giữ tên resource RESO viết hoa nên nằm ngoài sổ: Property, Building theo DD 2.1; Stack, Unit là resource local (ADR-0016 §11 — DD 2.1 chỉ có UnitNumber/SubId trên tin, không resource bền cho căn, trục)"
     checked_on: "2026-11-12"
     columns: [field_assertions.field]
     nullable: false
@@ -533,6 +546,8 @@ enums:
       - { code: lot_size_area, label_vi: Diện tích đất, dd_lookup: LotSizeArea }   # DA40 (113): nhà thấp tầng
       - { code: universal_property_id, label_vi: Toà của tin, dd_lookup: UniversalPropertyId }   # PL20 (117): resource Property, UPI của toà đang hoạt động (ADR-0016 §5)
       - { code: universal_property_sub_id, label_vi: "Trục, căn của tin", dd_lookup: UniversalPropertySubId }   # PL36 (131): resource Property, «khoá trục:tầng» hay «khoá trục:*» (ADR-0016 §4)
+      - { code: furnished, label_vi: Nội thất, dd_lookup: Furnished }   # TS1 (169): resource Property, giá trị là trục local furnished_level (năm chữ nguồn S06)
+      - { code: documents_available, label_vi: Pháp lý, dd_lookup: DocumentsAvailable }   # TS1 (169): resource Property, giá trị là trục local documents_available (chín chữ nguồn S06)
   evidence_tier:
     term_vi: Lớp căn cứ
     dd_field: null
@@ -561,6 +576,15 @@ enums:
       - { code: e2_llm, label_vi: LLM E2 }
       - { code: legacy, label_vi: Giá trị có trước }
       - { code: registry_inherit, label_vi: Kế thừa từ danh bạ }   # DB1 (082): lớp suy luận, ADR-0016 §7, §11
+  living_area_source:
+    term_vi: Nguồn diện tích
+    dd_field: LivingAreaSource
+    note: "GC2 (154): nguồn của số diện tích trong phát biểu; lookup RESO AreaSource (DD 2.0, có sẵn — không extension). Dải suy ra từ tin có số cùng trục/toà/phân khu × PN ghi Estimated trong evidence.living_area_source của phát biểu living_area (rule dtsr-*); không có cột"
+    checked_on: "2026-12-02"
+    columns: []
+    nullable: true
+    values:
+      - { code: estimated, label_vi: Ước tính (máy suy), dd_lookup: Estimated }
   registry_status:
     term_vi: Trạng thái danh bạ
     dd_field: null
@@ -755,6 +779,40 @@ enums:
       - { code: southeast, label_vi: Đông Nam }
       - { code: northwest, label_vi: Tây Bắc }
       - { code: southwest, label_vi: Tây Nam }
+  furnished_level:
+    term_vi: Mức nội thất
+    dd_field: null
+    local: true
+    alias: Furnished
+    rationale: "extension giá trị của phát biểu furnished trên tin S06 (TS1, migration 169; Hỏi-3 Cổng Phạm vi, Mạnh «giữ năm mã» 05/12): năm chữ nguồn giữ nguyên, hiện nguyên văn, không gộp vào lookup Furnished của DD 2.1 vì «Hoàn thiện cơ bản», «Bàn giao thô» nói mức hoàn thiện nhà còn Furnished nói đồ nội thất — gộp thì «Bàn giao thô» và «Nhà trống» hiện cùng một chữ. Ràng buộc: trigger miền của 169 trên phát biểu field furnished."
+    checked_on: "2026-12-05"
+    columns: []
+    nullable: true
+    values:
+      - { code: noi_that_cao_cap, label_vi: Nội thất cao cấp }
+      - { code: noi_that_day_du, label_vi: Nội thất đầy đủ }
+      - { code: hoan_thien_co_ban, label_vi: Hoàn thiện cơ bản }
+      - { code: ban_giao_tho, label_vi: Bàn giao thô }
+      - { code: nha_trong, label_vi: Nhà trống }
+    note: "Ánh xạ gần nhất sang Furnished (DD 2.1) cho việc lọc chung với nhãn S03 sau này, chưa dùng ở hàng TS1: noi_that_cao_cap, noi_that_day_du → Furnished; hoan_thien_co_ban → Partially; ban_giao_tho, nha_trong → Unfurnished."
+  documents_available:
+    term_vi: Pháp lý
+    dd_field: DocumentsAvailable
+    local: true
+    rationale: "extension giá trị của phát biểu documents_available trên tin S06 (TS1, migration 169; Hỏi-4 Cổng Phạm vi, Mạnh chọn documents_available 05/12): DD 2.1 DocumentsAvailable là danh sách mở các giấy tờ sẵn có, không có lookup cho giấy tờ nhà đất VN; chín chữ nguồn giữ nguyên, không gộp, vì «Đã có sổ» của nhà, đất và «Sổ hồng riêng» của căn hộ là hai cách nguồn hỏi khác nhau. Ràng buộc: trigger miền của 169 trên phát biểu field documents_available."
+    checked_on: "2026-12-05"
+    columns: []
+    nullable: true
+    values:
+      - { code: da_co_so, label_vi: Đã có sổ }
+      - { code: dang_cho_so, label_vi: Đang chờ sổ }
+      - { code: so_hong_rieng, label_vi: Sổ hồng riêng }
+      - { code: hop_dong_dat_coc, label_vi: Hợp đồng đặt cọc }
+      - { code: hop_dong_mua_ban, label_vi: Hợp đồng mua bán }
+      - { code: khong_co_so, label_vi: Không có sổ }
+      - { code: so_chung_vi_bang, label_vi: Sổ chung / công chứng vi bằng }
+      - { code: giay_to_viet_tay, label_vi: Giấy tờ viết tay }
+      - { code: giay_to_khac, label_vi: Giấy tờ khác }
   floor_band:
     term_vi: Dải tầng
     dd_field: null
@@ -826,6 +884,12 @@ nguon_khong_hien_thi:
 # Ngoại lệ có chủ ý của `vocab.mjs --lint` — mỗi mục: path (tương đối gốc kho) · axis · reason. Mục thiếu reason
 # hoặc không còn khớp chỗ viết tay nào → lint đỏ. Tập này ghim ở hợp đồng PL6 AC-5; thêm mục là đổi phạm vi.
 enums_lint_allow:
+  - path: pipeline/lib/chuan-hoa-nhan.mjs
+    axis: assertion_field
+    reason: "O_CHON là danh sách TÊN TRỤC nhãn S03 (GN1: furnished, direction_faces là trục enums), không phải mã trường phát biểu; trùng chữ với assertion_field từ TS1 (169) thêm furnished — không đổi nghĩa"
+  - path: app/src/lib/labels-normalize.ts
+    axis: assertion_field
+    reason: "CHON_MOT_NHOM là danh sách TÊN TRỤC nhãn S03 (GN1), không phải mã trường phát biểu; trùng chữ với assertion_field từ TS1 (169) thêm furnished — không đổi nghĩa"
   - path: app/src/components/ops/review-card.tsx
     axis: enrich_field
     reason: "FIELD_LABEL của thẻ duyệt — UI1 đang sửa tệp này, PL23 dựng lại /ops/review (LUAT đợt dot0); dọn ở PL23"
@@ -916,6 +980,13 @@ api_extensions:
   # tra_cuu · ly_do · migration · check · khai_bao · dq. Không mục nào là cột mới.
   # --------------------------------------------------------------------------
   listing:
+    phoneBasis:  # PB18 data-api-lien-he-nguoi-ban-trong-tin — khoá con của khối listAgent (Property.ListAgent → Member)
+      tra_cuu: "DD 2.1 Member (MemberFullName, MemberPreferredPhone, MemberMobilePhone…), Property (ListAgent*) — tra 2026-12-02; không field nào nói số điện thoại lấy từ chính tin hay ghép từ tin khác"
+      ly_do: "khách cần biết số in trên tin (posted) hay số ghép từ tin khác của cùng người (linked) để cân độ tin của số; DD chỉ có số, không có căn cứ của số"
+      migration: "không cột mới — dựng từ sale_offers.seller_phone_inferred (false → posted, true → linked; migration so-ghep 03/11)"
+      check: "sale_offers.seller_phone_inferred boolean; giá trị trả chỉ posted · linked · null (null khi không có số E.164)"
+      khai_bao: "data-api/src/contract/listing.ts (LIST_AGENT_KEYS, PHONE_BASIS) và mục này"
+      dq: "data-api/test/lien-he-nguoi-ban.test.ts (PB18-AC-4 so giá trị với dòng cấy)"
     kind:
       tra_cuu: "DD 2.1 Property (742 field, research-local/reso/dd-2.1.json, generatedOn 2026-10-07) — tra 2026-11-27"
       ly_do: "DD phân biệt bán/thuê bằng PropertyType (Residential / Residential Lease) và không có loại thuê ngắn hạn; kind là bộ lọc chính một tài nguyên ba loại tin"

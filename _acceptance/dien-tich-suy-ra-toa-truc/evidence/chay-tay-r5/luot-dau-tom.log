@@ -1,0 +1,25 @@
+S1-agent bắt đầu 2026-12-04T12:45:11Z tải 7.36
+S1-agent xong mã 0 sau 357s
+S2-app bắt đầu 2026-12-04T12:57:09Z tải 7.81
+S2-app xong mã 0 sau 20s
+S3-app_ui bắt đầu 2026-12-04T12:57:29Z tải 7.31
+S3-app_ui xong mã 0 sau 683s
+S4-pipeline_a bắt đầu 2026-12-04T13:09:52Z tải 6.76
+S4-pipeline_a xong mã 0 sau 328s
+S5-pipeline_b bắt đầu 2026-12-04T13:15:20Z tải 6.34
+S5-pipeline_b xong mã 0 sau 152s
+S6-pipeline_that bắt đầu 2026-12-04T13:18:52Z tải 9.38
+S6-pipeline_that xong mã 1 sau 146s
+S7-ui_lint_rules bắt đầu 2026-12-04T13:22:18Z tải 5.96
+S7-ui_lint_rules xong mã 0 sau 0s
+S8-portal_static bắt đầu 2026-12-04T13:22:18Z tải 5.96
+S8-portal_static xong mã 0 sau 1s
+E1-gc2_test bắt đầu 2026-12-04T13:22:19Z tải 5.96
+E1-gc2_test xong mã 1 sau 155s
+E3-gc2_khong_doi bắt đầu 2026-12-04T13:24:54Z tải 3.64
+E3-gc2_khong_doi xong mã 1 sau 0s
+E6-gc2_thu_nguoc bắt đầu 2026-12-04T13:24:54Z tải 3.64
+E6-gc2_thu_nguoc xong mã 1 sau 1s
+E9-gc2_vocab bắt đầu 2026-12-04T13:24:55Z tải 3.64
+E9-gc2_vocab xong mã 0 sau 1s
+HẾT 2026-12-04T13:24:56Z

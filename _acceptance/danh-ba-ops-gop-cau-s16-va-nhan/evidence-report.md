@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2ab1a3364f9350bf2f151b4a180122cbc94e9e56
-human_signoff:
+verified_commit: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce
+human_signoff: Mạnh 2026-11-30
 ---
 
 # Evidence Report: danh-ba-ops-gop-cau-s16-va-nhan
@@ -221,3 +221,7 @@ Round 2: 13 eval (E1–E13) va cac lenh suite deu xanh; verdict PASS. Noi dung r
 ### Re-pin lần 1 — 2026-11-27, do ghim lại bằng làn eval
 run_id: repin-20261127T115628Z-98256
 sha: 2ab1a3364f9350bf2f151b4a180122cbc94e9e56 · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E13
+
+### Re-pin lần 2 — 2026-12-01, do ký gom 30/11 (bang-ky-gom-3011): ghim lại trên đầu main trước Cổng Bằng chứng
+run_id: repin-20261130T223405Z-79883
+sha: 18829fd911be5fdb7d5f5b4bb5f8342af85911ce · suites: 8 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E13 · diff chạm vật đo ngoài làn máy: E13 — chưa chứng lại, đi vòng S4 delta

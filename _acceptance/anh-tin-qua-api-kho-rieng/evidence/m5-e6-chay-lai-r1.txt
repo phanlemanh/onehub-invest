@@ -1,0 +1,27 @@
+# PB4 r1 — E6 chạy lại một lần theo lời GS (ca đỏ ngẫu nhiên theo giờ chạy có sẵn trên main)
+sha: 08581c03b084fff3a83f546d485df4655fcf3535 · máy: M5
+lệnh: bash db/db-thu.sh oneinvest_suite_dapi_pb4all --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'
+
+## Lượt 1 (trong S4, run minted-anh-tin-qua-api-kho-rieng-E6-r1): exit 1
+giờ chạy: khoảng 2026-11-30T04:07:24Z → 04:19:48Z (UTC)
+ca đỏ: PB20-AC-2 minBelowMedianPct ở biên (data-api/test/listings-tham-so.test.ts:110)
+  actual: [ 'PB20 ô minBelowMedianPct=-5 khong-bed: trọn tập khác trọn tập của 0 (24627 ≠ 24624)' ]
+  baseline cùng lệnh trên merge-base 14a852d3f: red
+
+## Lượt 2 (chạy lại đúng lệnh, ngoài workflow): exit 0
+bat_dau=2026-11-30T04:35:25Z tai=4.51 6.51 8.51
+✔ PB4-AC-1 ảnh từ bảng ánh xạ (115.565042ms)
+✔ PB4-AC-2 lưới chặn URL nguồn (1316.920167ms)
+✔ PB4-AC-3 đóng khi thiếu (148.899334ms)
+✔ PB4-AC-4 hợp đồng khoá ảnh (27.277417ms)
+✔ PB20-AC-1 bedroomsTotal ở biên (1836.25375ms)
+✔ PB20-AC-2 minBelowMedianPct ở biên (378005.276583ms)
+✔ PB20-AC-3 limit, offset ở biên (1723.121875ms)
+ℹ tests 49
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 413249.76375
+exit=0 ket_thuc=2026-11-30T04:42:33Z tai=15.77 10.07 9.08
+số dòng ✔: 49 · dòng ✖: 0
