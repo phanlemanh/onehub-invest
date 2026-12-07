@@ -20,7 +20,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 // Ca PB18-AC-7 đọc README của data-api và pipeline/mappings.yaml theo gốc cây, nên bản chép tạm phải có cả hai.
 const VUNG = ["data-api/src", "data-api/test", "data-api/scripts", "data-api/package.json", "data-api/tsconfig.json",
-  "data-api/README.md", "pipeline/mappings.yaml"];
+  "data-api/README.md", "pipeline/mappings.yaml",
+  // Ca AC-5 rút tên cột cấm thứ ba từ db/migrations qua bộ đọc tầng A (hồ sơ ci-main-do-sau-pb16-pb18, 06/12).
+  "scripts/lib/tier-a-source-names.mjs", "pipeline/lib/mask-source-names.mjs", "db/migrations"];
 const trangThai = () => execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--untracked-files=all", "--", ...VUNG], { encoding: "utf8" });
 const truoc = trangThai();
 const LH = "data-api/src/lib/lien-he.ts";
