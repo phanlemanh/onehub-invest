@@ -9,7 +9,7 @@ const CHO_PHEP = [
   /^collector\/src\/collectors\/airbnb-listing\.ts$/,
   /^collector\/src\/test\/s01-(bat-lich|hang-doi-id)\.test\.ts$/,
   /^pipeline\/import-airbnb\.mjs$/, /^pipeline\/lib\/s01-lich\.mjs$/, /^pipeline\/tests\/import-s01-lich\.test\.mjs$/,
-  /^pipeline\/package\.json$/,
+  /^pipeline\/package\.json$/, /^pipeline\/test-nua\.json$/,
   /^_acceptance\/s01-bat-lich-can-da-roi\//, /^_acceptance\/config\.yaml$/,
   /^PRODUCT-MAP\.md$/, /^LO-TRINH\.html$/, /^docs\/plan\/lo-trinh\.json$/,
 ];
@@ -24,6 +24,10 @@ for (const f of git("diff", "--name-only", base, "HEAD").split("\n").filter(Bool
 const pk = git("diff", base, "HEAD", "--", "pipeline/package.json").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
 if (pk.length && !pk.every((l) => l.includes('"test":'))) { console.log("PACKAGE DOI NGOAI DONG TEST"); loi++; }
 else console.log(`pipeline/package.json: ${pk.length ? "chi dong test" : "khong doi"}`);
+// test-nua.json của pipeline (Mạnh cho thêm 07/12): chỉ được thêm đúng dòng xếp tệp test lịch S01
+const tn = git("diff", base, "HEAD", "--", "pipeline/test-nua.json").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
+if (tn.length && !(tn.length === 1 && /^\+\s*"tests\/import-s01-lich\.test\.mjs",?$/.test(tn[0]))) { console.log("TEST-NUA DOI NGOAI DONG TEST LICH S01"); loi++; }
+else console.log(`pipeline/test-nua.json: ${tn.length ? "chi dong test lich S01" : "khong doi"}`);
 const tu = hopLe("db/migrations/999_gia.sql") ? "LOT" : "BAT";
 console.log(`tu kiem: db/migrations/999_gia.sql → ${tu === "BAT" ? "NGOAI PHAM VI (dung)" : "LOT (hong)"}`);
 if (tu !== "BAT") { console.log("TU KIEM HONG"); loi++; }

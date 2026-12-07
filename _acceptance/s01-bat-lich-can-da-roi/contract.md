@@ -54,7 +54,8 @@ GS gom thành một hàng (29/11) vì cả ba cùng sửa một tệp và cùng 
   số đã rời được đếm riêng. Ngưỡng 90%: Mạnh chốt ở Cổng Phạm vi (2026-11-29T12:27:42Z, «Duyệt, 90%»).
 - AC-8: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có
   `collector/src/collectors/airbnb-listing.ts`, test của nó, `pipeline/import-airbnb.mjs`, `pipeline/lib/s01-lich.mjs`, test của
-  nó và dòng danh sách test trong `pipeline/package.json`. Không có migration, không đổi DATA-CONTRACT, không plist/launchd.
+  nó, dòng danh sách test trong `pipeline/package.json` và dòng xếp tệp test lịch S01 vào nửa bộ test trong
+  `pipeline/test-nua.json` (Mạnh cho thêm 07/12). Không có migration, không đổi DATA-CONTRACT, không plist/launchd.
 - AC-9: Given mã mới, When chạy `cd collector && npm run check && npm test`, Then xanh; và `cd pipeline && npm test` trên DB lượt
   ra cùng tập ca trượt như `origin/main` cùng DB (đối chứng), không ca mới trượt. Phần pipeline cần khoá s4.
 
