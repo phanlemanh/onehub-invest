@@ -73,7 +73,7 @@ evals:
   - id: E7
     criterion: AC-6
     executor: test
-    cmd: bash _acceptance/lop-bai-dang-chung/probes/gan-nhan.sh
+    cmd: GT2_NGUON=oneinvest_may_thu bash _acceptance/lop-bai-dang-chung/probes/gan-nhan.sh
     paths: ["pipeline/lib/ghep-mau.mjs", "pipeline/label-ghep.mjs", "pipeline/lib/lan-dang.mjs"]
     expected: >
       Trên DB của lượt (db-thu --chay): lát mới → cụm mỗi thẻ bằng cụm của lớp, ghep có cach và luat lan-dang@1; lát đã có ghép, không
