@@ -26,25 +26,84 @@ export function lanDang(posts, { cuaSoGiay = CUA_SO_GIAY } = {}) {
     if (!chuTheoNguoi.has(k)) chuTheoNguoi.set(k, []);
     chuTheoNguoi.get(k).push(c);
   }
+  // Luật 1: mỗi ảnh theo luật thời gian của ganBaiAnh.
+  const ganGio = ganBaiAnh(chu, anh, { cuaSoGiay });
+  // Luật 2, 3: ảnh cùng khoá album vào CÙNG một lần đăng; bài chữ của album là bài chữ gần nhất với BẤT KỲ ảnh nào (luật 1),
+  // album thắng khi luật thời gian cho một ảnh của album về bài chữ khác.
+  const album = new Map();
+  for (const a of anh) {
+    const k = khoaAlbum(a);
+    if (!k) continue;
+    if (!album.has(k)) album.set(k, []);
+    album.get(k).push(a);
+  }
+  const chuCuaAnh = new Map(ganGio);
+  const khoaCuaAnh = new Map();
+  for (const [k, ds] of album) {
+    let best = null;
+    for (const a of ds) {
+      const c = theoId.get(ganGio.get(a.post_id));
+      if (!c) continue;
+      const ta = giay(a.posted_at), tc = giay(c.posted_at);
+      const d = Math.abs(ta - tc);
+      if (!best || d < best.d || (d === best.d && totHon(tc, c.post_id, ta, best))) best = { d, tc, ta, id: c.post_id };
+    }
+    const lanId = best?.id ?? `${LAN_KHONG_CHU}${ds.map((a) => a.post_id).sort()[0]}`;
+    for (const a of ds) { chuCuaAnh.set(a.post_id, lanId); khoaCuaAnh.set(a.post_id, k); }
+  }
   const cum = new Map();
-  for (const [anhId, chuId] of ganBaiAnh(chu, anh, { cuaSoGiay })) {
-    if (!cum.has(chuId)) cum.set(chuId, []);
-    cum.get(chuId).push(anhId);
+  for (const [anhId, lanId] of chuCuaAnh) {
+    if (!cum.has(lanId)) cum.set(lanId, []);
+    cum.get(lanId).push(anhId);
   }
   const lan = new Map();
   const theoBai = new Map();
-  for (const [chuId, ds] of cum) {
+  for (const [khoaLan, ds] of cum) {
+    const khongChu = khoaLan.startsWith(LAN_KHONG_CHU);
+    const lanId = khongChu ? khoaLan.slice(LAN_KHONG_CHU.length) : khoaLan;
     ds.sort((x, y) => giay(theoId.get(x).posted_at) - giay(theoId.get(y).posted_at) || x.localeCompare(y));
     // Số bài chữ gần của cả lần là số lớn nhất trên các ảnh, như ghepChoMau: một ảnh mơ hồ đủ làm cả lần mơ hồ.
     const so = Math.max(...ds.map((id) => {
       const a = theoId.get(id);
       return soChuGan(chuTheoNguoi.get(khoaNguoi(a)) ?? [], a, { cuaSoGiay });
     }));
-    lan.set(chuId, { chu_ref: chuId, anh_refs: ds, album_keys: [], so_chu_gan: so, cach: "suy-ra" });
-    theoBai.set(chuId, { lan_id: chuId, vai: "chu", cach: "rieng" });
-    for (const id of ds) theoBai.set(id, { lan_id: chuId, vai: "anh", cach: "suy-ra" });
+    const keys = [...new Set(ds.map((id) => khoaCuaAnh.get(id)).filter(Boolean))];
+    lan.set(lanId, { chu_ref: khongChu ? null : lanId, anh_refs: ds, album_keys: keys, so_chu_gan: so, cach: keys.length ? "album" : "suy-ra" });
+    if (!khongChu) theoBai.set(lanId, { lan_id: lanId, vai: "chu", cach: "rieng" });
+    for (const id of ds) theoBai.set(id, { lan_id: lanId, vai: "anh", cach: khoaCuaAnh.has(id) ? "album" : "suy-ra" });
   }
   return { lan, theoBai };
+}
+
+// Tiền tố nội bộ của lần đăng album không chữ khi gom (post_id không bao giờ bắt đầu bằng ký tự NUL).
+const LAN_KHONG_CHU = "\u0000";
+
+/** Hoà khoảng cách giữa hai ứng viên chữ của album: như ganBaiAnh — bài chữ đứng sau ảnh thắng, rồi post_id nhỏ hơn. */
+function totHon(tc, id, ta, best) {
+  const sau = tc > ta, bestSau = best.tc > best.ta;
+  if (sau !== bestSau) return sau;
+  return String(id) < String(best.id);
+}
+
+/**
+ * Khoá album của một bài: `[conversation_id, sender_id, group_layout_id]`, cùng khuôn `khoaGom` của GT0 (do-anh-roi-s03.mjs; không
+ * import vì tệp đó kéo pg). Không có album_meta hợp lệ → null.
+ */
+export function khoaAlbum(p) {
+  const a = p.album_meta;
+  if (!a || typeof a.group_layout_id !== "string") return null;
+  return JSON.stringify([p.conversation_id ?? null, p.sender_id ?? null, a.group_layout_id]);
+}
+
+/** Số ảnh album mà luật thời gian (ganBaiAnh) gán bài chữ khác bài chữ của lần đăng — ca «album thắng luật thời gian». */
+export function demAlbumThang(posts, { lan, theoBai }, { cuaSoGiay = CUA_SO_GIAY } = {}) {
+  const gan = ganBaiAnh(posts.filter((p) => !laChiAnh(p.text)), posts.filter((p) => laChiAnh(p.text)), { cuaSoGiay });
+  let n = 0;
+  for (const [id, chuId] of gan) {
+    const v = theoBai.get(id);
+    if (v?.cach === "album" && lan.get(v.lan_id)?.chu_ref !== chuId) n++;
+  }
+  return n;
 }
 
 /** Cặp ảnh → chữ từ kết quả lanDang (chỉ lần có bài chữ): cùng dạng với đầu ra `ganBaiAnh` để so và để bên gọi cũ dùng. */

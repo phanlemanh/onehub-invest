@@ -98,3 +98,12 @@ test("báo cáo không chứa chữ bài, tên nhóm, tên người", () => {
   const ra = inBaoCao({ dem: demBaiAnh(POSTS, KQ), nhan: nhomNhan([]), noi: { transform: { so: 1, thua: 0, thieu: 0, dau: null } } });
   for (const p of POSTS) if (!p.text.startsWith("https://")) assert.ok(!ra.includes(p.text));
 });
+
+test("đếm bài ảnh: album vắt hai bài chữ đếm vào album thắng luật thời gian", () => {
+  const meta = { group_layout_id: "gl-9", id_in_group: "1" };
+  const posts = [
+    bai("X", "Cho thuê 1PN", 0), { ...bai("B1", U("b1"), 30), album_meta: meta },
+    { ...bai("B2", U("b2"), 180), album_meta: { ...meta, id_in_group: "2" } }, bai("Y", "Bán 2PN", 200),
+  ];
+  assert.deepEqual(demBaiAnh(posts, lanDang(posts)), { tong: 2, album: 2, suy_ra: 0, khong_lan: 0, mo_ho: 0, album_thang: 1 });
+});

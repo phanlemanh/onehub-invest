@@ -11,7 +11,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { laChiAnh, soChuGan } from "./lib/gop-anh.mjs";
-import { docAlbum, kemAlbum, lanDang } from "./lib/lan-dang.mjs";
+import { demAlbumThang, docAlbum, kemAlbum, lanDang } from "./lib/lan-dang.mjs";
 import { LUAT_GHEP } from "./lib/ghep-mau.mjs";
 import { loadStgPosts } from "./lib/test-posts.mjs";
 import { napTapDoc } from "./lib/vlm-anh.mjs";
@@ -104,7 +104,7 @@ export function soLechGanNhan(items, posts) {
   return { so, lech, dau, cu_so, cu_khac };
 }
 
-/** Số bài chỉ-ảnh theo cách ghép. album_thang (ảnh album mà luật thời gian gán chữ khác) có từ đợt B; đợt A = 0. */
+/** Số bài chỉ-ảnh theo cách ghép; album_thang = số ảnh album mà luật thời gian gán bài chữ khác bài chữ của lần đăng. */
 export function demBaiAnh(posts, kq) {
   const chuTheoNguoi = new Map();
   for (const p of posts) {
@@ -123,6 +123,7 @@ export function demBaiAnh(posts, kq) {
     else d.khong_lan++;
     if (a.sender_id && a.conversation_id && soChuGan(chuTheoNguoi.get(khoaNguoi(a)) ?? [], a) >= 2) d.mo_ho++;
   }
+  d.album_thang = demAlbumThang(posts, kq);
   return d;
 }
 
