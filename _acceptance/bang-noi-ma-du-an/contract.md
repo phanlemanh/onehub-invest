@@ -172,6 +172,8 @@ Ngưỡng SỐNG gốc của `opportunity.md` (09/11, phạm vi cũ), đối chi
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-1: mỗi lượt chấm bước đầu-cuối ghi đè hai tệp bằng chứng của hồ sơ, nên đầu vào của hội đồng chấm cặp nối có thể đổi giữa lượt.
 - Không migration: `project_links`, `project_link_rules`, `registry_aliases` của 100 và 103 đủ cột.
 - `app/src/lib/ops/registry/doc.ts` và `app/src/components/ops/registry/registry-view.tsx` từng nằm trong ranh giới DA55. DA55 đã
   gộp main (#558); nhánh DA3 gộp main 27/11 ở 6915541e5.

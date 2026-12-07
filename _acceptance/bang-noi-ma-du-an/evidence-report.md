@@ -153,7 +153,7 @@ Mọi probe in «DB thử … dựng từ oneinvest_may_thu» và tự xoá DB l
     - Quyết của người cho #58: gỡ, chuyển chờ duyệt, hay chấp nhận có tên kèm luật siết căn cứ T gặp nút đã xác minh.
     - Ghi chú xác minh cho #107 The Heritage Láng Hạ và #293 Sunshine River Park, hoặc gỡ khỏi thẻ.
     - Sinh lại evidence/e10-cap-noi-S07.md cho khớp the-S07.md trước khi áp lên DB máy thu.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-08 — Chưa đạt vì #58 nối «Ocean Park» vào «Vinhomes Ocean Park 1» (khác quận, khác chủ đầu tư); gỡ #58 khỏi lượt áp, siết luật nhóm trùng tên khi gặp dự án đã xác minh (đòi thêm quận hoặc chủ đầu tư), ghi chú hoặc gỡ #107, #293, sinh lại tệp cặp nối trước khi áp
 
 ### Suite
 
