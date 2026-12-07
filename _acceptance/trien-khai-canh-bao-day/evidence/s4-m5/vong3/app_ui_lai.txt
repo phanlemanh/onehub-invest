@@ -1,0 +1,18 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T18:18:12Z · tải 8.69/8.91
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/vh1b-r3-appui-20261204T181811Z/app_ui_lai.log)
+# DC-AC-1 thời gian thật: trung vị 33.946 giây (lần đo: 25.888, 219.575, 33.946) · 3 dòng · khoá trên 90 quan hệ public: AccessShareLock, RowExclusiveLock
+  ✔ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (279489.711375ms)
+✔ SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường (69796.122834ms)
+✔ AC-3 should-NOT-fire: tham số cố ra khỏi vùng cho phép không bao giờ trả byte đích (5.037667ms)
+✔ AC-4 chế độ path cũ: OpenClaw media 200, openclaw.json 403, ảnh gốc snapshots 403 (2.612291ms)
+✔ AC-6 tên QR: ảnh QR đăng nhập Zalo → 403 cả khi admin, kể cả qua symlink tên vô hại; ảnh thường vẫn 200 (2.609417ms)
+ℹ tests 1421
+ℹ suites 154
+ℹ pass 1407
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 14
+ℹ todo 0
+ℹ duration_ms 568579.084792
+__EXIT=0 · 575s
