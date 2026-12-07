@@ -1,0 +1,12 @@
+db-thu: cụm dùng một lần one-invest-db-thu-11526 cổng 127.0.0.1:33248 — dựng cụm + migration 9 s
+✔ E7 bảng, JSON và stderr chỉ mang mã S03, S06 — không mã tin, tên, SĐT, chữ bài (364.097208ms)
+✔ E7 giao dịch đo là READ ONLY: transaction_read_only = on, ghi qua cùng hàm báo lỗi (7.023166ms)
+✔ E7 chiều đỏ: in thêm offer_id → ca đỏ «lộ mã tin» (62.732875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 526.758

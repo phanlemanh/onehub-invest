@@ -114,6 +114,9 @@ export const CLOUD_ALLOW = {
     "seller_name", "seller_phone", "stories", "frontage_length", "seller_phone_inferred",
     // PL37 (hien-toa-phan-khu-nguyen-van): toà, phân khu theo tin đăng — chữ đọc từ bài nên che tên nguồn như tên người bán.
     "building_name_post", "subdivision_name_post",
+    // TS1 (thuoc-tinh-nguon-s06): hướng, nội thất, pháp lý theo tin đăng — mã của trục đóng (direction_faces, furnished_level,
+    // documents_available), không chữ tự do. Chỉ lên khi cloud có cột (sync gửi cột chung); DDL theo ap-cloud/ của hồ sơ.
+    "direction_faces", "furnished", "documents_available",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [

@@ -25,7 +25,7 @@ import {
   type PublicOffer,
 } from "./offers-filters";
 import { tenTin } from "./ten-tin";
-import { KIND, PROPERTY_TYPE } from "./vocab.generated";
+import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generated";
 
 /**
  * Tin rao trên cổng Invest (hồ sơ tin-rao-tren-invest, ROADMAP §3 mục 25). Một chỗ quyết tin nào hiện, trường nào
@@ -434,6 +434,10 @@ export async function getOfferPhone(offerId: string): Promise<{ phone: string; i
 export type PublicOfferDetail = PublicOffer & {
   block: string | null;
   floor: string | null;
+  /** TS1: hướng, nội thất, pháp lý theo tin đăng, đã đổi mã ra chữ hiện; null khi tin thiếu trường, mã lạ hay cloud chưa có cột. */
+  direction?: string | null;
+  furnished?: string | null;
+  documents?: string | null;
   /** PL37: toà, phân khu đọc từ chữ bài (có câu trích thật), chưa đối chiếu Danh bạ; null khi tin đã gắn nút hay cloud chưa có cột. */
   blockPost?: string | null;
   subzonePost?: string | null;
@@ -483,6 +487,42 @@ async function hasPostNames(): Promise<boolean> {
   return rows[0]?.n === 2;
 }
 
+/** TS1: bảng mã → chữ hiện của ba trường theo tin đăng; một nguồn là nhãn của vocab (mappings.yaml), không chép tay. */
+export const OFFER_ATTR_TEXT = {
+  direction: LABELS_VI.direction_faces,
+  furnished: LABELS_VI.furnished_level,
+  documents: LABELS_VI.documents_available,
+} as const satisfies Record<string, Record<string, string>>;
+
+/** Mã → chữ hiện; mã vắng hay ngoài bảng thì null — không bao giờ in mã thô. */
+const chuCua = (bang: Record<string, string>, ma: unknown): string | null =>
+  typeof ma === "string" && Object.hasOwn(bang, ma) ? bang[ma] : null;
+
+/** TS1: ba dòng Thông số của một dòng `sale_offers` (cột `direction_faces`, `furnished`, `documents_available`). */
+export function offerAttrs(
+  r: { direction_faces?: unknown; furnished?: unknown; documents_available?: unknown },
+  entries: SourceNameEntry[] | null,
+  bang: { [K in keyof typeof OFFER_ATTR_TEXT]: Record<string, string> } = OFFER_ATTR_TEXT,
+): { direction: string | null; furnished: string | null; documents: string | null } {
+  return {
+    direction: cheDinhDanh(chuCua(bang.direction, r.direction_faces), entries),
+    furnished: cheDinhDanh(chuCua(bang.furnished, r.furnished), entries),
+    documents: cheDinhDanh(chuCua(bang.documents, r.documents_available), entries),
+  };
+}
+
+/** TS1: cloud có ba cột theo tin đăng chưa (DDL theo tờ áp sau lời Mạnh). Dò như hasPostNames; thiếu thì Trang tin bỏ ba dòng. */
+async function hasOfferAttrs(): Promise<boolean> {
+  // Cột cùng tên trường phát biểu (resolve_offer_fields, migration 169) — tên lấy từ hằng sinh, không viết tay.
+  const cot = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.documents_available];
+  const { rows } = await pool.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM pg_attribute
+      WHERE attrelid = to_regclass('sale_offers') AND NOT attisdropped AND attname = ANY($1::text[])`,
+    [cot],
+  );
+  return rows[0]?.n === cot.length;
+}
+
 /** PL37: cloud có bảng gắn của VT1 (offer_registry_link, registry_buildings) chưa. */
 async function hasRegistryLink(): Promise<boolean> {
   const { rows } = await pool.query<{ co: boolean }>(
@@ -527,7 +567,7 @@ const marketPathOf = (id: string) => `/${id.replace("-", "/")}`;
 /** Một tin đang hiện công khai; null cho mọi ca không hiện, nên id lạ và tin ẩn không phân biệt được. */
 export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail | null> {
   if (!OFFER_ID.test(offerId)) return null;
-  const ranks = await hasDealRanks();
+  const [ranks, attrs] = await Promise.all([hasDealRanks(), hasOfferAttrs()]);
   const coTrang = ranks && (await hasProjectPages());
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
@@ -535,6 +575,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
     pool.query(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
+              ${attrs ? ", o.direction_faces, o.furnished, o.documents_available" : ""}
               ${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${pageColumns(coTrang)}, ${RANK_COLUMNS}` : ""}
        FROM sale_offers o JOIN areas a ON a.id = o.area_id
          LEFT JOIN areas m ON m.id = a.parent_id
@@ -555,6 +596,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
     ...(await postAndRegistryNames(offerId, entries)),
     block: cheDinhDanh(r.block_raw?.trim() || null, entries),
     floor: cheDinhDanh(r.floor_raw?.trim() || null, entries),
+    ...offerAttrs(r, entries),
     market: marketId && marketName ? { id: marketId, name: marketName, path: marketPathOf(marketId) } : null,
     atMarketLevel,
   };

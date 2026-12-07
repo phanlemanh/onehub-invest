@@ -118,6 +118,14 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `belowMedianPct`, `comparableMedianPricePerArea`, `priceRank` | extension (good-price comparison) | `discountPct`, `medianPerm2`, `rank` (deals) |
 
 Extensions are declared with their DD lookup in `pipeline/mappings.yaml` (`api_extensions.listing`) of the main repo.
+
+`listAgent` (RESO `Property.ListAgent` → `Member`) — **only for API keys whose agreement includes layer `L3`**, and only
+within the client's daily quota of listings with contact (`daily_contact_quota`; internal 20,000, partner 2,000 by default).
+Over the quota the listing is still returned, without `listAgent`; keys without `L3` never see the key at all. Sub-keys:
+`memberFullName`, `memberPreferredPhone` (E.164, `null` when the source number is malformed) and `phoneBasis` (extension:
+`posted` — the number printed on the listing, `linked` — a number matched from another listing of the same seller).
+Responses to `L3` keys carry `X-Contact-Limit` and `X-Contact-Remaining`. Date of birth, gender and messaging-account ids are
+never returned.
 `priceRank` (when the price-rank table is available) keeps the sub-keys `level`, `node`, `n`, `median`, `p20`,
 `percentile`, `label`, `needsVerification`, `metric`, `bedroomsGroup`, `reason`. `meta`: `total`, `limit`, `offset`.
 

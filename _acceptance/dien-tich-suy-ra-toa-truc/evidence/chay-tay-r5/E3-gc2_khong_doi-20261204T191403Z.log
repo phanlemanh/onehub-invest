@@ -1,0 +1,15 @@
+dien-tich-suy-ra-db: nguồn chép oneinvest_may_thu (từ vai-may)
+NOTICE:  database "oneinvest_p2_gc2_kd" does not exist, skipping
+dien-tich-suy-ra-db: chép oneinvest_may_thu sang oneinvest_p2_gc2_kd xong
+NOTICE:  trigger "field_assertions_dai_154" for relation "field_assertions" does not exist, skipping
+dien-tich-suy-ra-db: áp 154 lên oneinvest_p2_gc2_kd xong
+dien-tich-suy-ra: không ô nào bị chặn
+dien-tich-suy-ra: chèn 27751, rút 0 (0); dải sống theo mức: trục 2, toà 4034, phân khu 23715
+dien-tich-suy-ra-db: 2462 tin có dải; phân xử chạy lại; gợi ý living_area: 2462 tin; giá trị thắng living_area: 0 tin
+dien-tich-suy-ra-db: băm trước/sau bằng nhau (5 nhóm, thước dựng lại hai lần)
+  [chiều đỏ, cố ý] LỆCH: project_area_band
+  [chiều đỏ, cố ý] LỆCH: offer_inferred_price_range
+  [chiều đỏ, cố ý] LỆCH: sale_offers.area_m2,price_perm2
+  [chiều đỏ, cố ý] area_m2 lệch
+  [chiều đỏ, cố ý] LỆCH: sale_offer_records (trừ field_provenance)
+dien-tich-suy-ra-db: chiều đỏ --thu-pha đỏ đúng (area_m2 và ít nhất một bảng thước lệch)

@@ -39,6 +39,7 @@ const queryGoc = pool.query.bind(pool);
 (pool as unknown as { query: (...a: unknown[]) => unknown }).query = (...a: unknown[]) => {
   const sql = typeof a[0] === "string" ? a[0] : String((a[0] as { text?: string })?.text ?? "");
   if (/\bFROM api_keys\b/.test(sql)) soTraKhoa += 1;
+  else if (/api_usage_daily/.test(sql)) { /* PB15: câu đếm lượt — không phải truy vấn dữ liệu của handler */ }
   else soDuLieu += 1;
   return (queryGoc as (...b: unknown[]) => unknown)(...a);
 };
