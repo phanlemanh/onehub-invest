@@ -25,25 +25,33 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
 
 ## Acceptance Criteria
 
-- **AC-1** Given DB của riêng lượt đã áp mọi migration đứng trước 161 có trong main, When áp `db/migrations/161_*.sql` hai lần, Then
-  `field_assertions` nhận `furnished`, `view`, `legal_status`; trigger miền từ chối `furnished = 'full'`, `view = 'lake,sea'`
-  (mã lạ), `view = 'river,lake'` (chưa sắp xếp) và `legal_status` ngoài bộ mã, thông điệp nêu trường và giá trị; nhận
-  `view = 'lake,river'`; `sale_offer_records` có bốn cột NULL được và `sale_offers` mang bốn cột ở cuối; lần áp thứ hai không
-  đổi gì (băm định nghĩa bằng nhau); tệp lùi đưa schema về đúng trước 161 (so `pg_dump --schema-only`).
-- **AC-2** Given ma trận viết trước mọi mã S06 — tám hướng × {căn hộ ban công, căn hộ chỉ cửa, nhà, đất}, bốn mã nội thất ×
-  {`furnishing_sell`, `furnishing_rent`}, mỗi mã pháp lý, cộng mã lạ (`9`, `""`, `"abc"`) và khoá vắng, When chạy hàm dựng
-  phát biểu S06, Then mỗi ô ra đúng phát biểu kỳ vọng (`source_field`, `fact`, `rule_id` = khoá, `evidence` có khoá và mã)
-  hoặc đúng lý do bỏ (`ma-la`, `trong`, và `chua-nhan` cho mọi mã pháp lý khi Hỏi-1 chưa có nhãn); căn hộ chỉ có `direction` cửa → không phát biểu hướng; chiều đỏ: đổi bảng mã hướng
-  6 ↔ 7 thì ô «căn hộ ban công 6» đỏ, thông điệp nêu ô.
+> Lời AC-1, 2, 3, 4, 7, 8, 9, 10 đổi ngày 08/12 khi làm lại trên nền TS1 (169): Mạnh «CG12 đổi lời: đồng ý cả 8 theo khuyến
+> nghị» (từng chỗ đổi ở `decisions.jsonl`, dòng d-20261207T230107Z-41…48). Hướng, nội thất, pháp lý là cột của 169
+> (`direction_faces`, `furnished` năm mã `furnished_level`, `documents_available` chín mã); vòng này chỉ thêm `view` (170).
+
+- **AC-1** Given DB của riêng lượt đã áp mọi migration đứng trước 170 có trong main (gồm 169 của TS1), When áp
+  `db/migrations/170_*.sql` hai lần, Then `field_assertions` nhận `view` (CHECK dựng lại từ danh sách đang có cộng `view`, không
+  viết tay); trigger miền từ chối `view = 'lake,sea'` (mã lạ), `view = 'river,lake'` (chưa sắp xếp), `view = 'lake,lake'`
+  (trùng), thông điệp nêu trường và giá trị; nhận `view = 'lake,river'`; `sale_offer_records` có cột `view` NULL được, chiếu từ
+  giá trị thắng (gợi ý suy luận và giá trị ngoài miền thành NULL), và `sale_offers` mang bốn cột ở cuối (ba của 169 + `view`);
+  lần áp thứ hai không đổi gì (băm định nghĩa bằng nhau); tệp lùi `170-lui.sql` đưa schema về đúng trước 170.
+- **AC-2** Given bộ đọc trường nguồn S06 của TS1 (`docDacTrungS06`, đọc CHỮ nguồn của chính tin), When chạy các ca của TS1 trong
+  `pipeline/lib/dac-trung-s06.test.mjs`, Then bảng «Giá trị viết trước» đọc đủ 8 hướng, 9 pháp lý, 5 nội thất; căn hộ chỉ có
+  hướng cửa → không phát biểu hướng; căn hộ có cả cửa và ban công → lấy ban công; ban công ngoài 1–8 không phát biểu; nội thất
+  mã 3 ra hai mã khác nhau theo tin bán, tin thuê; chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4.
+  Bộ đọc mã S06 riêng của CG12 bỏ.
 - **AC-3** Given ma trận viết trước câu chữ bài — mỗi mã view có ít nhất một câu khớp, «view đẹp» → `other`, hai view trong
-  một bài → danh sách sắp xếp, câu phủ định («không có view», «bị chắn view»), câu «nội thất» mơ hồ («nội thất tuỳ khách»),
-  «sổ hồng chính chủ», «HĐMB», «chờ sổ», «ban công hướng Đông Nam», chữ hoa và không dấu (`view ho`), When chạy bộ luật chữ,
-  Then mỗi câu ra đúng phát biểu (`e1_rule`, `observed`, `rule_id`, `evidence.trich` chứa chỗ khớp, ≤ 120 ký tự) hoặc không
-  ra gì; chiều đỏ: bỏ luật phủ định thì câu «không có view» đỏ, thông điệp nêu câu.
+  một bài → danh sách sắp xếp, câu phủ định («không có view», «bị chắn view»), câu «nội thất» mơ hồ («nội thất tuỳ khách»), câu
+  nêu hai mức nội thất khác nhau, «sổ hồng chính chủ», «sổ đỏ riêng, SHR», «HĐMB», «chờ sổ», «giấy tay», «ban công hướng Đông
+  Nam», chữ hoa và không dấu (`view ho`), When chạy bộ luật chữ, Then mỗi câu ra đúng phát biểu theo mã của TS1 (năm mã nội
+  thất; pháp lý mã `documents_available`: «sổ hồng chính chủ» → `da_co_so`, «sổ hồng/đỏ riêng», «SHR» → `so_hong_rieng`)
+  (`e1_rule`, `observed`, `rule_id`, `evidence.trich` chứa chỗ khớp, ≤ 120 ký tự) hoặc không ra gì; chiều đỏ: bỏ luật phủ định
+  thì câu «không có view» đỏ, thông điệp nêu câu.
 - **AC-4** Given DB của riêng lượt có tin S06 (payload mẫu từ khuôn bên ghi thật của transform, không viết tay) và tin S03 có
-  bài, When chạy transform S06, transform S03 rồi phân xử như đường đêm, Then `sale_offer_records` có bốn cột đúng giá trị
-  thắng; tin có cả trường nguồn và chữ khác giá trị → cột theo trường nguồn, `field_provenance` ghi `lower_disagree`; chạy lại
-  lần hai không thêm phát biểu nào (đếm bằng nhau); chiều đỏ: tắt trigger chiếu cột thì ca nêu «cột furnished trống».
+  bài, When chạy transform S06, transform S03 rồi phân xử như đường đêm, Then `sale_offer_records` có bốn cột (ba của 169 qua
+  phân xử, `view` qua trigger chiếu của 170) đúng giá trị thắng theo mã của TS1; tin có cả trường nguồn và chữ khác giá trị →
+  cột theo trường nguồn, `field_provenance` ghi `lower_disagree`; chạy lại lần hai không thêm phát biểu nào (đếm bằng nhau);
+  chiều đỏ: tắt trigger chiếu cột view thì ca nêu «cột view trống».
 - **AC-5** Given lược đồ tạm có tin với đủ tổ hợp bốn cột (có/thiếu từng cột, view hai mã), When gọi đọc danh sách theo trang
   của `/ops/deals` với từng tham số `direction`, `view`, `furnished`, `legal` và tổ hợp với kind, vị trí, loại hình, Then danh sách
   chỉ chứa tin khớp mọi điều kiện, tổng và phân trang đúng; tham số sai mã bị bỏ qua (như `type` sai hôm nay); URL đọc ra viết
@@ -55,25 +63,28 @@ bốn ô lọc nói độ phủ. Bảng phủ ca đếm từ bản chép máy th
   lọc, số «đang ẩn N tin chưa có <trường>» = y − x của trường đó; chiều đỏ: đếm trên toàn bảng thay vì phạm vi thì ca đỏ, nêu
   phạm vi; đếm theo tin đại diện của căn, hay bỏ chiều tab, thì ca (b) đỏ.
 - **AC-7** Given `deals.ts` và lược đồ tạm cloud thiếu bốn cột, When đọc `/ops/deals`, Then câu rơi về bản cloud không có bốn
-  cột, trả `coDacDiem = false`, thanh lọc ẩn bốn ô và hiện dòng «chỉ có ở máy thu …»; `CLOUD_ALLOW.sale_offers` có đúng bốn
-  cột mới; tệp DDL catch-up tồn tại, chỉ `ADD COLUMN IF NOT EXISTS` bốn cột; chiều đỏ: thêm `field_provenance` vào `CLOUD_ALLOW`
+  cột, trả `coDacDiem = false`, thanh lọc ẩn bốn ô và hiện dòng «chỉ có ở máy thu …»; `CLOUD_ALLOW.sale_offers` có đủ bốn
+  cột lọc; tệp DDL catch-up của vòng này tồn tại, chỉ `ADD COLUMN IF NOT EXISTS` cột `view` (ba cột kia đi tệp của TS1); chiều đỏ: thêm `field_provenance` vào `CLOUD_ALLOW`
   thì ca canh cột bị cấm đỏ.
-- **AC-8** Given bản chạy của chính nhánh trên DB của riêng lượt mà AC-9 dựng (bản chép máy thu, đã áp 161 và chạy transform + phân xử; kiểm trước `sale_offers` có bốn cột, thiếu thì BLOCKED), đăng nhập vai ops, When mở `/ops/deals` ở 1280 px sáng, tối
+- **AC-8** Given bản chạy của chính nhánh trên DB của riêng lượt mà AC-9 dựng (bản chép máy thu, đã áp 169, 170 và chạy transform + phân xử; kiểm trước `sale_offers` có bốn cột, thiếu thì BLOCKED), đăng nhập vai ops, When mở `/ops/deals` ở 1280 px sáng, tối
   và 390 px, chọn «Căn hộ», Nội thất «Đủ nội thất», rồi thêm View «Hồ», Then bốn ô hiện cạnh «Loại hình» với «Có giá trị x / y
-  tin»; danh sách chỉ còn tin khớp; dòng «Đang ẩn N tin chưa có …» hiện; «Xoá bộ lọc» xoá cả bốn; 390 px không cuộn ngang,
+  tin» (ô Nội thất ba mức gom từ năm chữ nguồn bằng bảng ở tầng đọc, ô Pháp lý chín mã `documents_available`); danh sách chỉ còn tin khớp; dòng «Đang ẩn N tin chưa có …» hiện; «Xoá bộ lọc» xoá cả bốn; 390 px không cuộn ngang,
   thanh lọc tối đa ba dòng ô chọn (chỉ đếm dòng có ô chọn hay nút bộ chọn; dòng chữ số phủ, «Đang ẩn», «Xoá bộ lọc» không
   đếm) và chữ trong ô chọn không bị cắt, trừ tên vị trí dài ở ô Vị trí được cắt bằng «…» và bấm vào thấy đủ tên; mở sheet một
   căn thấy Hướng, View, Nội thất, Pháp lý; mọi khung che ảnh tin, tên, SĐT, chữ bài. (cross-layer)
-- **AC-9** Given bản chép DB máy thu vào DB của riêng lượt, áp 161 rồi chạy transform S06 + S03 + phân xử trên bản chép, When
-  chạy `pipeline/scripts/do-phu-dac-diem.mjs`, Then căn hộ bán S06 có nội thất ≥ 50% và pháp lý ≥ 40% số tin (ngưỡng ô cơ hội;
-  pháp lý đếm mọi phát biểu đã có — từ chữ, và từ mã S06 khi Hỏi-1 đã có nhãn; không có lối «chưa đo»); mỗi trường (hướng,
+- **AC-9** Given bản chép DB máy thu vào DB của riêng lượt, áp 169 (khi vắng) và 170 rồi chạy transform S06 + S03 + phân xử trên
+  bản chép, When chạy `pipeline/scripts/do-phu-dac-diem.mjs`, Then căn hộ bán S06 có nội thất ≥ 50% và pháp lý ≥ 40% số tin
+  (ngưỡng ô cơ hội; pháp lý là cột `documents_available`, đếm mọi phát biểu đã có — từ chữ bài và từ chữ nguồn S06 của TS1;
+  không có lối «chưa đo»); mỗi trường (hướng,
   view, nội thất, pháp lý) của căn hộ bán S06 và tin bán S03 in tỉ lệ, dưới 20% là đỏ (ngưỡng CHẾT) — trừ hướng và pháp lý của
   tin bán S03: chỉ in tỉ lệ, không xét ngưỡng (Known limits, Mạnh chọn lối (a) 02/12); số theo nguồn × loại ×
   kind ở cột mới bằng câu đếm độc lập từ payload/chữ (lệch 0); hàm đếm phủ thật của `deals.ts` trên cùng DB cho từng tổ hợp
   kind × loại hình bằng số của lệnh đo (lệch 0); lệnh không ghi DB chung của máy thu.
-- **AC-10** Given `pipeline/mappings.yaml`, `CONTEXT.md` và `db/migrations/161_*.sql`, When người đọc, Then trục `legal_status`
-  khai đủ sáu điều kiện ADR-0011 (vì sao DD 2.1 không có, mã, nhãn tiếng Việt, ràng buộc, cột, DQ), `vocab --check-db` khớp
-  CHECK của 161 trên DB của lượt, và «Pháp lý» có trong `CONTEXT.md`. (judgment)
+- **AC-10** Given `pipeline/mappings.yaml`, `CONTEXT.md` và `db/migrations/170_*.sql`, When người đọc, Then sổ có mã `view` trong
+  `assertion_field` (dd_lookup View) và cột `sale_offers.view`, KHÔNG có trục hay cột trùng nghĩa với `furnished`,
+  `documents_available` của TS1 (pháp lý một nguồn theo RESO DD); bảng gom năm chữ nội thất về ba mức lọc khớp ghi chú Furnished
+  của sổ; `vocab --check-db` khớp CHECK của 170 trên DB của lượt; `CONTEXT.md` ghi tham số lọc `furnished`, `legal` ở `/ops/deals`
+  trên hai thuật ngữ Nội thất, Pháp lý của TS1. (judgment)
 
 ## Coverage
 

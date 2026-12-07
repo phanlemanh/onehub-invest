@@ -2,7 +2,7 @@ schema_version: 1
 feature_slug: huong-view-noi-that
 # Mỗi eval test đọc ca mang tiền tố «HVN-AC-n» của nó trong TAP; ca skip là chưa đạt. Executor khai ở _acceptance/config.yaml
 # (khối hvn_*): hvn_thuan hàm thuần không DB · hvn_db DB của riêng lượt (db-thu.sh, áp mọi migration kể cả 169 TS1 và 170)
-# Làm lại 07/12 trên nền TS1 (169): hướng, nội thất, pháp lý là cột của 169; 170 chỉ thêm view. Chỗ đổi so lời đã ký ghi ở decisions.jsonl. · hvn_app
+# Làm lại 07/12 trên nền TS1 (169): hướng, nội thất, pháp lý là cột của 169; 170 chỉ thêm view. Chỗ đổi so lời đã ký ghi ở decisions.jsonl; Mạnh đồng ý cả 8 ngày 08/12. · hvn_app
 # route và thanh lọc thật trên lược đồ tạm · hvn_sync ma trận CLOUD_ALLOW không DB · hvn_do bản chép máy thu vào DB của lượt.
 evals:
   - id: E1
@@ -19,7 +19,7 @@ evals:
     cmd: config:executors.test.hvn_thuan
     paths: [pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-trung-s06.test.mjs]
     # Làm lại 07/12: bộ đọc trường nguồn S06 là của TS1 (169, docDacTrungS06 đọc CHỮ nguồn, năm mã nội thất, chín mã pháp lý);
-    # eval đo bằng các ca của TS1 trong cùng tệp test. Lời AC-2 (bốn mã nội thất, mã số) chờ Mạnh ở cổng.
+    # eval đo bằng các ca của TS1 trong cùng tệp test. Lời AC-2 đổi theo, Mạnh đồng ý 08/12.
     expected: "exit 0; ca 'bảng «Giá trị viết trước» đọc đủ 8 hướng, 9 pháp lý, 5 nội thất' ok; 'căn hộ chỉ có hướng cửa thì không phát biểu hướng' ok; 'căn hộ có cả hướng cửa và ban công: lấy ban công' ok; 'ban công ngoài 1–8 không phát biểu' ok; 'nội thất mã 3: tin bán «Hoàn thiện cơ bản» và tin thuê «Nhà trống» ra hai mã khác nhau' ok; 'chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4' ok; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -111,7 +111,7 @@ evals:
     inputs: [pipeline/mappings.yaml, CONTEXT.md, app/src/lib/deals-chi-tiet.ts, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
     paths: [pipeline/mappings.yaml, CONTEXT.md, app/src/lib/deals-chi-tiet.ts, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
     # Làm lại 07/12: trục legal_status bỏ (GS phán — pháp lý đọc documents_available của TS1, nguồn duy nhất theo RESO DD); câu hỏi
-    # đổi theo. Lời AC-10 đã ký chờ Mạnh ở cổng.
+    # đổi theo. Lời AC-10 đổi theo, Mạnh đồng ý 08/12.
     question: "Trong pipeline/mappings.yaml, mã view của assertion_field (dd_lookup View) và cột sale_offers.view có khai đúng, và sổ KHÔNG còn trục hay cột trùng nghĩa với furnished, documents_available của TS1 (169) không? Bảng gom năm chữ nội thất về ba mức lọc (MUC_NOI_THAT ở app/src/lib/deals-chi-tiet.ts) có khớp ghi chú Furnished của mappings không? CONTEXT.md có ghi tham số lọc furnished, legal ở /ops/deals trên hai thuật ngữ Nội thất, Pháp lý của TS1 không?"
     evidence_required: [run_id, verdict, verifier, verified_at]
 
