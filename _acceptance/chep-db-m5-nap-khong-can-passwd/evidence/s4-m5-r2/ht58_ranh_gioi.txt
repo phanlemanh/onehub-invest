@@ -1,0 +1,4 @@
+$ bash -c 'b=$(git merge-base HEAD origin/main); l=$(git diff --name-only $b HEAD | grep -vE "^(scripts/chep-db-sang-m5\.mjs|scripts/chep-db-sang-m5-nap\.test\.mjs|_acceptance/|PRODUCT-MAP\.md|LO-TRINH\.html)"); if [ -n "$l" ]; then echo "tệp ngoài ranh giới: $l"; exit 1; fi; echo "ranh giới đúng"'
+# sha dbde24683ed324713f571134eca9c33d999002da · bắt đầu 2026-12-04T23:22:25Z · tải 4.88/5.52
+ranh giới đúng
+__EXIT=0 · 0s

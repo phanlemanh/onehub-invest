@@ -1,0 +1,13 @@
+db-thu: cụm dùng một lần one-invest-db-thu-10482 cổng 127.0.0.1:33242 — dựng cụm + migration 8 s
+[{"nguon":"S03","ngay":"2026-12-03","n":2,"p50":64.9,"p90":92.9,"p50_san_sang":40,"cho_sync":0,"thieu_moc":0,"chua_hien":0,"phan":"đỏ"},{"nguon":"S03","ngay":"2026-12-04","n":1,"p50":19.3,"p90":19.3,"p50_san_sang":0.2,"cho_sync":0,"thieu_moc":0,"chua_hien":0,"phan":"đỏ"},{"nguon":"S06","ngay":"2026-12-03","n":3,"p50":47.4,"p90":50.6,"p50_san_sang":20,"cho_sync":0,"thieu_moc":0,"chua_hien":0,"phan":"đỏ"},{"nguon":"S06","ngay":"2026-12-04","n":1,"p50":26.8,"p90":26.8,"p50_san_sang":6,"cho_sync":0,"thieu_moc":0,"chua_hien":0,"phan":"xanh"}]
+✔ E1 số tin, p50, p90 và p50 đủ trường của từng nguồn × ngày bằng đáp án tính tay (40.621458ms)
+✔ E1 chiều đỏ: dời giờ đăng một tin S06 10 phút → ca đỏ «S06 <ngày> p50» (8.218333ms)
+✔ E1 chiều đỏ: SQL còn tính nhãn đọc gộp vào mốc S03 → ca đỏ «S03 <ngày> p50» (15.724917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.965541

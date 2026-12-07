@@ -330,4 +330,4 @@ Lời Mạnh ở Cổng Phạm vi của hàng AC1 (`anh-tin-cong-khai`), Hỏi-4
 
 - Mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như cổng Invest.
 
-Không đổi: mọi chữ khác của luật 6 (AGENTS.md) và các sửa đổi trước của ADR này. Ghi ở ROADMAP §3 mục 73.
+Không đổi: mọi chữ khác của luật 6 (AGENTS.md) và các sửa đổi trước của ADR này. Ghi ở ROADMAP §3 mục 75.

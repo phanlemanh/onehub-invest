@@ -152,7 +152,7 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
     if (ad.ad_type !== "s" && ad.ad_type !== "u") continue;
     const mk = thiTruongCua(ad.city_code, thiTruongCo);
     const g = ganPhuongS06(ad, { mk, wardMap: byCity.get(mk), biDanh: biDanhCua.get(mk), slugList: slugLists.get(mk) });
-    const dacTrung = docDacTrungS06(ad);
+    const dacTrung = docDacTrungS06(ad, { nhom: Number(ad.category) }); // TS1 (169): nhóm 1010 căn hộ đọc hướng ban công
     cacO.push({ khoa: String(ad.list_id), o: [["phuong_raw", g.phuongRaw], ["district_raw", ad.area_name],
       ...dacTrung.filter((d) => O_CHU_PHAT_BIEU.includes(d.field)).map((d) => [d.field, d.value])] });
     tinhSan.set(ad, { mk, g, dacTrung });
@@ -221,12 +221,13 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
     );
     offerIds.push(offerId);
     const chung = { subject_key: subjectKey("S06", osk), evidence_tier: EVIDENCE_TIER.fact,
-      method: ASSERTION_METHOD.source_field, method_version: "transform-chotot@045", observed_at: seen };
+      method: ASSERTION_METHOD.source_field, method_version: "transform-chotot@169", observed_at: seen };
     if (propertyType) phatBieu.push({ ...chung, field: ENRICH_FIELD.property_type, value: propertyType, rule_id: `category:${ad.category}` });
     if (Number.isInteger(Number(ad.rooms)) && Number(ad.rooms) > 0) {
       phatBieu.push({ ...chung, field: ENRICH_FIELD.bedrooms, value: String(Number(ad.rooms)), rule_id: "rooms" });
     }
-    // HD5 (061): đặc trưng nhà — số nhà, mã căn, mặt tiền, ngang × dài, số tầng, WC, toạ độ; rule_id = khoá nguồn đã đọc.
+    // HD5 (061): đặc trưng nhà — số nhà, mã căn, mặt tiền, ngang × dài, số tầng, WC, toạ độ; TS1 (169): tầng, hướng, nội thất,
+    // pháp lý. rule_id = khoá nguồn đã đọc.
     for (const d of dacTrung) {
       if (O_CHU_PHAT_BIEU.includes(d.field) && mangTenNguon(d.value, tenNguon)) continue; // PL39: đã đếm ở lượt đếm trước
       phatBieu.push({ ...chung, ...d });

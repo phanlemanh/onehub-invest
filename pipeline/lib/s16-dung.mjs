@@ -11,6 +11,7 @@ import { tachMa } from "./ma-can-s08.mjs";
 import { NGUON_S16, NOI_DU_AN_S16, duoiDuAn, khoaMa, s16Ref } from "./s16-danh-muc.mjs";
 import { lechTangS16 } from "./s09-danh-ba-can.mjs";
 import { soTangS09TheoToa, theLechTangS16, theMuc as theS09 } from "./s09-dung.mjs";
+import { boSo0, canChiS09TheoToa } from "./s09-can-dung.mjs";
 
 const thuong = (s) => String(s ?? "").normalize("NFC").trim().toLowerCase();
 const TANG_HOP_LE = /^[0-9]+[A-Z]?$/;
@@ -227,6 +228,18 @@ async function dungMotDuAn(c, { du_an, k, iso, taoKhoa, ra }) {
   await chenBiDanh(c, tenMoi.filter((x) => x.v), "ten");
 
   // ---- Căn ----
+  // DA43 AC-8: S16 đến sau toà chỉ có S09 — căn S16 khớp căn chỉ-S09 cùng toà, tầng, số (hay cùng mã khi không trục) thành bí danh.
+  // Vòng 2 t11 (GS phán 03/12): chỉ đọc view căn S09 khi có căn S16 MỚI phải xét (chưa mang bí danh S16, có toà, không trùng căn S08), và
+  // chỉ cho toà của các căn ấy — đêm không có dữ liệu S16 mới thì không đọc.
+  const toaCoCanMoi = new Set();
+  for (const r of canS16) {
+    const ma = khoaMa(r.ma_can);
+    if (r.mo_ho || canS08.has(ma) || s16.has(biDanhCanS16(du_an, ma))) continue;
+    const bkey = toaKey.get(toaCuaCan(r));
+    if (bkey) toaCoCanMoi.add(bkey);
+  }
+  const chiS09 = await canChiS09TheoToa(c, /* DOT-BIEN:bo-rao-s16 */ [...toaCoCanMoi]);
+  tk.can_s09_bi_danh = 0;
   const trucCo = new Map(); // `${building}|${toa}|${truc}` → stack_key (S16 hay S08 cùng toà)
   for (const r of trucS08) {
     const p = r.value.split("/");
@@ -256,6 +269,21 @@ async function dungMotDuAn(c, { du_an, k, iso, taoKhoa, ra }) {
       // Q-B (DA37): S16 thắng về căn thuộc toà — đúc căn S16 ở toà S16 (dưới đây), căn S08 gộp vào sau khi chèn.
       tk.can_lech_toa++;
       gop.push({ cu: cu.unit_key, vCan, ref: s16Ref(du_an, ma) });
+    }
+    const bS09 = cu ? null : chiS09.get(bkey);
+    if (/* DOT-BIEN:bo-tra-s09 */ bS09) {
+      const kq0 = tachMa(ma);
+      const tang0 = kq0.toa ? (r.tang && TANG_HOP_LE.test(String(r.tang).toUpperCase()) ? String(r.tang).toUpperCase() : kq0.tang) : null;
+      const coTruc = kq0.toa && chuanHoaTenToa(kq0.toa) === chuanHoaTenToa(r.toa_ten) && TANG_HOP_LE.test(tang0 ?? "");
+      const k0 = coTruc ? `${boSo0(tang0)}|${boSo0(kq0.truc)}` : null;
+      const u = (k0 && bS09.theoKhoa.get(k0)) || bS09.theoMa.get(ma);
+      if (u) {
+        /* DOT-BIEN:go-mot-muc */ bS09.go(u);
+        biDanhCan.push({ k: u, v: vCan });
+        s16.set(vCan, u);
+        tk.can_s09_bi_danh++;
+        continue;
+      }
     }
     const key = taoKhoa("unt");
     const kq = tachMa(ma);

@@ -147,6 +147,32 @@ for (const scriptName of ["apify-facebook-daily.sh", "zalo-import-daily.sh"]) {
     assert.deepEqual(calls(t), []);
     assert.equal(stateOf(t), "2026-10-26T000000000");
   });
+
+  // 0412-6 (claudedp-0412-6): thư mục ẩn '.<id>.partial' đang ghi phải bị bỏ ở khối
+  // liệt kê — không nạp, không cản các snapshot thường, không đổi state.
+  test(`${scriptName}: dir '.<id>.partial' ẩn bỏ không nạp, snapshot thường vẫn nạp`, () => {
+    const t = buildTree(scriptName);
+    for (const s of REAL_SNAPS) snapDir(t, s);
+    // dir ẩn '.<id>.partial' (đang ghi — thiếu manifest cố ý) + TS lạ có tiền tố chấm
+    const an1 = path.join(t.root, "collector", "snapshots", "hanoi", ".hanoi__zalo-agent__2026-10-26T030000111.partial");
+    const an2 = path.join(t.root, "collector", "snapshots", "hanoi", ".hanoi__zalo-agent__TEST.partial");
+    mkdirSync(an1, { recursive: true });
+    mkdirSync(an2, { recursive: true });
+    const r = runScript(t, scriptName);
+    assert.equal(r.status, 0, `script phải xanh (stderr: ${r.stderr})`);
+    const bsm = calls(t).map((c) => path.basename(c));
+    assert.ok(!bsm.some((b) => b.startsWith(".")), `dir ẩn không được nạp: ${bsm.join(", ")}`);
+    assert.deepEqual(
+      bsm,
+      [
+        "hanoi__zalo-agent__2026-10-24T235959",
+        "hanoi__zalo-agent__2026-10-25T021827",
+        "hanoi__zalo-agent__2026-10-25T021827756",
+        "hanoi__zalo-agent__2026-10-25T021827756-1",
+      ],
+    );
+    assert.equal(stateOf(t), "2026-10-25T021827756-1");
+  });
 }
 
 test.after(() => rmSync(SCRATCH, { recursive: true, force: true }));
