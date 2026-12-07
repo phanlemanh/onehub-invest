@@ -118,7 +118,7 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
 - «area:…» hiện ở ô Vị trí khi phạm vi có 0 căn (tái hiện: Cầu Giấy + Đất) — lỗi có sẵn của ô Vị trí, hàng riêng.
 - Hiện bốn thông số trên cổng Invest (thẻ tin, trang tin) — hàng khác của MS5c.
 - Chế độ lọc phía trình duyệt cũ `DealsGrid` (chỉ chạy khi thiếu bảng xếp hạng).
-- Áp DDL lên Supabase và áp 161 lên máy thu: việc của hồ sơ áp sau Cổng Bằng chứng (Hỏi-2), không phải AC.
+- Áp DDL lên Supabase và áp 170 lên máy thu (161 cũ bỏ 08/12): việc của hồ sơ áp sau Cổng Bằng chứng (Hỏi-2), không phải AC.
 - S05, S01, S02, S08, S16 (S16 đã có hướng ở căn, không phải tin).
 
 ## Notes
@@ -128,4 +128,5 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
   dài cắt bằng …» (AC-8); «CG12: đồng ý thêm hvn_so_can» (E6b). Căn cứ: vòng 3 REJECT ở 2de688079, E8 FAIL.
 
 - Ô cơ hội ghi «hướng đã thành phát biểu (85.042)»: đó là căn S16, không phải tin — design doc §1.
-- Migration 161 do GS cấp (04/12). Áp lên máy thu theo hồ sơ áp (lệnh áp, số chạy thử = AC-9, sao lưu, cách lùi, lệnh kiểm).
+- Migration 161 do GS cấp (04/12); 08/12 làm lại trên nền TS1 (169), 161 bỏ, thay bằng 170 chỉ thêm view (GS phán, Mạnh duyệt
+  đổi lời tám tiêu chí: «CG12 đổi lời: đồng ý cả 8 theo khuyến nghị»). Áp 170 lên máy thu theo hồ sơ áp (lệnh áp, số chạy thử = AC-9, sao lưu, cách lùi, lệnh kiểm).
