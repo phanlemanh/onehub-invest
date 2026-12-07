@@ -35,24 +35,28 @@ const MA_TRAN = [
   ["CĂN HỘ VIEW HỒ", { view: "lake" }],
   ["can ho view ho tay", { view: "lake" }],
   // nội thất
-  ["Full nội thất cao cấp", { furnished: "furnished" }],
-  ["nội thất đầy đủ, vào ở ngay", { furnished: "furnished" }],
-  ["noi that co ban", { furnished: "partially" }],
-  ["bàn giao thô", { furnished: "unfurnished" }],
+  ["Full nội thất cao cấp", { furnished: "noi_that_cao_cap" }],
+  ["nội thất đầy đủ, vào ở ngay", { furnished: "noi_that_day_du" }],
+  ["noi that co ban", { furnished: "hoan_thien_co_ban" }],
+  ["bàn giao thô", { furnished: "ban_giao_tho" }],
+  ["nhà trống, vào ở ngay", { furnished: "nha_trong" }],
+  ["nội thất cơ bản và full đồ", {}],
   ["nội thất tuỳ khách", {}],
   ["full nội thất, nhà trống cũng được", {}],
   // pháp lý
-  ["sổ hồng chính chủ", { legal_status: "so_rieng" }],
-  ["HĐMB công chứng", { legal_status: "hdmb" }],
-  ["đang chờ sổ hồng", { legal_status: "cho_so" }],
-  ["mua bán vi bằng", { legal_status: "so_chung_vi_bang" }],
-  ["nhà không sổ giá rẻ", { legal_status: "khong_so" }],
-  ["HĐMB, chờ sổ", { legal_status: "cho_so" }],
+  ["sổ hồng chính chủ", { documents_available: "da_co_so" }],
+  ["HĐMB công chứng", { documents_available: "hop_dong_mua_ban" }],
+  ["đang chờ sổ hồng", { documents_available: "dang_cho_so" }],
+  ["mua bán vi bằng", { documents_available: "so_chung_vi_bang" }],
+  ["mua bán giấy tay", { documents_available: "giay_to_viet_tay" }],
+  ["sổ đỏ riêng, SHR chính chủ", { documents_available: "so_hong_rieng" }],
+  ["nhà không sổ giá rẻ", { documents_available: "khong_co_so" }],
+  ["HĐMB, chờ sổ", { documents_available: "dang_cho_so" }],
   ["so do mat bang can ho", {}],
   // chưa có sổ, hay sổ chỉ là chuyện sau này → không phát biểu, không đoán «không sổ» (lấy từ 20 tin đọc tay, bỏ tên riêng và số)
-  ["đang chờ cấp sổ hồng", { legal_status: "cho_so" }],
-  ["nhà ở ngay và chờ nhận sổ", { legal_status: "cho_so" }],
-  ["đang làm sổ hồng riêng", { legal_status: "cho_so" }],
+  ["đang chờ cấp sổ hồng", { documents_available: "dang_cho_so" }],
+  ["nhà ở ngay và chờ nhận sổ", { documents_available: "dang_cho_so" }],
+  ["đang làm sổ hồng riêng", { documents_available: "dang_cho_so" }],
   ["chưa có sổ hồng", {}],
   ["hiện chưa có sổ đỏ, gọi để xem nhà", {}],
   ["chưa ra được sổ hồng", {}],
@@ -60,14 +64,14 @@ const MA_TRAN = [
   ["người mua chịu phí lấy sổ hồng", {}],
   ["đã nhận thông báo cấp sổ hồng", {}],
   ["Chua co so hong", {}],
-  ["sổ hồng chưa có. Hợp đồng mua bán thì có", { legal_status: "hdmb" }],
-  ["hiện chưa có sổ hồng, chuyển nhượng HĐMB", { legal_status: "hdmb" }],
+  ["sổ hồng chưa có. Hợp đồng mua bán thì có", { documents_available: "hop_dong_mua_ban" }],
+  ["hiện chưa có sổ hồng, chuyển nhượng HĐMB", { documents_available: "hop_dong_mua_ban" }],
   // phủ định ở mệnh đề khác không nuốt lời sổ thật
-  ["không cần chờ, sổ hồng riêng", { legal_status: "so_rieng" }],
-  ["đã có sổ hồng, sang tên ngay", { legal_status: "so_rieng" }],
+  ["không cần chờ, sổ hồng riêng", { documents_available: "so_hong_rieng" }],
+  ["đã có sổ hồng, sang tên ngay", { documents_available: "da_co_so" }],
   // «cho thuê» không phải «chờ»
-  ["Sổ hồng. Đang cho thuê giá tốt", { legal_status: "so_rieng" }],
-  ["chủ cho nhận sổ hồng ngay khi ký", { legal_status: "so_rieng" }],
+  ["Sổ hồng. Đang cho thuê giá tốt", { documents_available: "da_co_so" }],
+  ["chủ cho nhận sổ hồng ngay khi ký", { documents_available: "da_co_so" }],
   // hướng ban công
   ["ban công hướng Đông Nam", { direction_faces: "southeast" }],
   ["ban cong huong tay bac", { direction_faces: "northwest" }],
@@ -75,7 +79,7 @@ const MA_TRAN = [
   ["ban công Đông, ban công Tây (căn góc)", {}],
   // gộp
   ["Căn hộ view hồ, full nội thất, sổ hồng, ban công Đông Nam",
-    { view: "lake", furnished: "furnished", legal_status: "so_rieng", direction_faces: "southeast" }],
+    { view: "lake", furnished: "noi_that_day_du", documents_available: "da_co_so", direction_faces: "southeast" }],
 ];
 
 function chay(doc) {
@@ -131,13 +135,13 @@ test("HVN-AC-3 chiều đỏ: bản sao bỏ luật phủ định thì câu «kh
   }
 });
 
-test("HVN-AC-3 chiều đỏ: bỏ luật «chưa có sổ» thì câu «chưa có sổ hồng» và «khi nhận sổ hồng» đọc nhầm thành sổ riêng", async () => {
+test("HVN-AC-3 chiều đỏ: bỏ luật «chưa có sổ» thì câu «chưa có sổ hồng» và «khi nhận sổ hồng» đọc nhầm thành đã có sổ", async () => {
   const tam = mkdtempSync(join(tmpdir(), "hvn-ac3-"));
   try {
     const goc = dirname(new URL(import.meta.url).pathname);
     for (const t of ["dac-diem-chu.mjs", "vocab.generated.mjs"]) cpSync(join(goc, t), join(tam, t));
     const nguon = readFileSync(join(tam, "dac-diem-chu.mjs"), "utf8");
-    const pha = nguon.replace('if (code === "so_rieng" && (SO_CHUA_CO_TRUOC', 'if (code === "so_rieng" && false && (SO_CHUA_CO_TRUOC');
+    const pha = nguon.replace("if (MA_CO_SO.has(code) && (SO_CHUA_CO_TRUOC", "if (MA_CO_SO.has(code) && false && (SO_CHUA_CO_TRUOC");
     assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy luật chưa có sổ để phá — thước không chạm vật");
     writeFileSync(join(tam, "dac-diem-chu.mjs"), pha);
     const { docDacDiemChu: docPha } = await import(pathToFileURL(join(tam, "dac-diem-chu.mjs")).href);

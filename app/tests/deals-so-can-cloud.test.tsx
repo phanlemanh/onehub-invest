@@ -26,7 +26,7 @@ before(async () => {
   await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ('vn-hvc-t', NULL, 'market', 'Tỉnh thử', 'vn'), ('vn-hvc-a', 'vn-hvc-t', 'submarket', 'a', 'vn')`);
   for (let i = 0; i < 40; i++) {
     await fx.tin(c, { id: `sc-${i}`, phuong: "vn-hvc-a", m2: 60, perm2: Math.round((40 + 0.3 * i) * 1e6) });
-    await c.query(`UPDATE sale_offer_records SET direction_faces = 'east', "view" = ARRAY['lake','river'], furnished = 'furnished', legal_status = 'so_rieng' WHERE offer_id = $1`, [`sc-${i}`]);
+    await c.query(`UPDATE sale_offer_records SET direction_faces = 'east', "view" = ARRAY['lake','river'], furnished = 'noi_that_day_du', documents_available = 'so_hong_rieng' WHERE offer_id = $1`, [`sc-${i}`]);
   }
   for (let i = 0; i < 40; i += 2) await fx.can(c, [`sc-${i}`, `sc-${i + 1}`]);
   await xep(c, { log: () => {} });

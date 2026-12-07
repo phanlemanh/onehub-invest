@@ -22,13 +22,16 @@ before(async () => {
 });
 after(async () => { if (!coDb) return; await c?.end(); await m?.pool.end().catch(() => {}); });
 
-type Dong = { direction_faces: string | null; view: string[] | null; furnished: string | null; legal_status: string | null };
+type Dong = { direction_faces: string | null; view: string[] | null; furnished: string | null; documents_available: string | null };
+// Nội thất: cột mang năm chữ nguồn (TS1 169), ô lọc đếm theo ba mức — bảng mức viết tay, độc lập với MUC_NOI_THAT.
+const MUC_DOC_LAP: Record<string, string> = { noi_that_cao_cap: "furnished", noi_that_day_du: "furnished", hoan_thien_co_ban: "partially",
+  ban_giao_tho: "unfurnished", nha_trong: "unfurnished" };
 /** Phạm vi viết lại độc lập: tin có hạng (và tin «Giá tốt · suy ra» khi có bảng 121), mỗi căn một tin như danh sách. */
 async function phamVi(kind: string, type: string | null): Promise<Dong[]> {
   const { NGAY_TOI_DA, NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_SUY_RA } = m.ct;
   const coSuyRa = (await c.query(`SELECT to_regclass('offer_inferred_price_range') IS NOT NULL AS co`)).rows[0].co === true;
   const can = `coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), o.offer_id)`;
-  const cot = `o.offer_id, o.last_seen, o.direction_faces, o.furnished, o.legal_status, o."view", ${can} AS can`;
+  const cot = `o.offer_id, o.last_seen, o.direction_faces, o.furnished, o.documents_available, o."view", ${can} AS can`;
   const { rows } = await c.query(
     `WITH t AS (
        SELECT ${cot}, false AS suy FROM offer_price_rank h JOIN sale_offers o ON o.offer_id = h.offer_id
@@ -39,9 +42,9 @@ async function phamVi(kind: string, type: string | null): Promise<Dong[]> {
         WHERE r.kind = $1 AND r.nhan = $6 AND o.last_seen >= now() - make_interval(days => $5)
           AND r.duoi_trung_vi_pct BETWEEN $2 AND $3 AND ($4::text IS NULL OR o.property_type = $4)` : ""}
      )
-     SELECT DISTINCT ON (can) direction_faces, furnished, legal_status, "view" FROM t ORDER BY can, suy, last_seen DESC, offer_id`,
+     SELECT DISTINCT ON (can) direction_faces, furnished, documents_available, "view" FROM t ORDER BY can, suy, last_seen DESC, offer_id`,
     coSuyRa ? [kind, NGUONG_VAO_PCT, NGUONG_LOAI_PCT, type, NGAY_TOI_DA, NHAN_SUY_RA] : [kind, NGUONG_VAO_PCT, NGUONG_LOAI_PCT, type, NGAY_TOI_DA]);
-  return rows as Dong[];
+  return (rows as Dong[]).map((r) => ({ ...r, furnished: r.furnished === null ? null : MUC_DOC_LAP[r.furnished] ?? null }));
 }
 function dem(rows: Dong[]) {
   const ra: Record<string, { x: number; y: number; theoGiaTri: Record<string, number> }> = {};
@@ -59,7 +62,7 @@ function dem(rows: Dong[]) {
 }
 
 test("HVN-AC-9 số phủ bộ lọc thật: soPhuDacDiem bằng câu đếm độc lập ở mọi tổ hợp kind × loại hình", { timeout: 900_000, skip: coDb ? false : "chỉ chạy dưới lệnh đo E9 (thiếu HVN_DB)" }, async () => {
-  assert.equal(await m.deals.coCotDacDiem(), true, "HVN-AC-9: DB của lượt chưa có bốn cột (chưa áp 161)");
+  assert.equal(await m.deals.coCotDacDiem(), true, "HVN-AC-9: DB của lượt chưa có bốn cột (chưa áp 169 + 170)");
   const sai: string[] = [];
   let tong = 0;
   for (const kind of ["sale", "rent"] as const) {

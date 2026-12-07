@@ -26,7 +26,7 @@ before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   if (!(await c.query(`SELECT to_regclass('offer_registry_link') IS NOT NULL AS co`)).rows[0].co) await c.query(MIG("148_gan_tin_len_cloud.sql"));
-  // Chỉ khi thiếu cột: sau 161 (CG12) view mang thêm bốn cột, thân view của 159 sẽ bị từ chối.
+  // Chỉ khi thiếu cột: sau 169 (TS1) và 170 (CG12) view mang thêm cột, thân view của 159 sẽ bị từ chối.
   if (!(await c.query(`SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = 'sale_offers'::regclass AND attname = 'building_name_post' AND NOT attisdropped`)).rows[0].n) await c.query(MIG("159_nguyen_van_theo_tin.sql"));
 });
 after(async () => { await c?.end(); await poolApp.end().catch(() => {}); });

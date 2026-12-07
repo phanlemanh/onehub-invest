@@ -68,8 +68,11 @@ async function phaiDo(tu: string, thanh: string, fn: () => Promise<void>, thongD
 // Mẫu gán bốn cột theo số thứ tự tin — đủ tổ hợp có/thiếu từng cột và view hai mã.
 const HUONG = ["east", "west", "south", "north", "northeast", "southeast", "northwest", "southwest", null];
 const VIEW: (string[] | null)[] = [["lake", "river"], ["lake"], ["park_greenbelt"], null, null];
-const NOI_THAT = ["furnished", "partially", null];
-const PHAP_LY = ["so_rieng", null, "cho_so", "hdmb"];
+// Nội thất: cột mang năm chữ nguồn (furnished_level, TS1 169); ô lọc là ba mức. Bảng mức viết tay ở đây, độc lập với MUC_NOI_THAT.
+const NOI_THAT = ["noi_that_day_du", "hoan_thien_co_ban", null, "ban_giao_tho", "noi_that_cao_cap", null, "nha_trong"];
+const MUC_DOC_LAP: Record<string, string> = { noi_that_cao_cap: "furnished", noi_that_day_du: "furnished", hoan_thien_co_ban: "partially",
+  ban_giao_tho: "unfurnished", nha_trong: "unfurnished" };
+const PHAP_LY = ["da_co_so", null, "dang_cho_so", "hop_dong_mua_ban"];
 
 before(async () => {
   m = await nap();
@@ -80,7 +83,7 @@ before(async () => {
   let i = 0;
   const gan = async (id: string) => {
     const k = i++;
-    await c.query(`UPDATE sale_offer_records SET direction_faces = $2, "view" = $3, furnished = $4, legal_status = $5 WHERE offer_id = $1`,
+    await c.query(`UPDATE sale_offer_records SET direction_faces = $2, "view" = $3, furnished = $4, documents_available = $5 WHERE offer_id = $1`,
       [id, HUONG[k % HUONG.length], VIEW[k % VIEW.length], NOI_THAT[k % NOI_THAT.length], PHAP_LY[k % PHAP_LY.length]]);
   };
   for (let j = 0; j < 60; j++) { await m.fx.tin(c, { id: `h-a-${j}`, phuong: P(j % 2 ? "a1" : "a2"), m2: 60, perm2: Math.round((40 + 0.3 * j) * M) }); await gan(`h-a-${j}`); }
@@ -90,25 +93,27 @@ before(async () => {
 });
 after(async () => { await m.fx.donHet(); await m.pool.end().catch(() => {}); });
 
-type DongDocLap = { offer_id: string; property_type: string; area_id: string; direction_faces: string | null; view: string[] | null; furnished: string | null; legal_status: string | null };
+type DongDocLap = { offer_id: string; property_type: string; area_id: string; direction_faces: string | null; view: string[] | null; furnished: string | null; documents_available: string | null };
 /** Phạm vi độc lập: tin có hạng trong tập của danh sách (5–50% dưới trung vị), theo kind, loại, vị trí. Fixture không gộp căn. */
 async function phamVi(t: ThamSoDeal): Promise<DongDocLap[]> {
   const { rows } = await c.query(
-    `SELECT o.offer_id, o.property_type, o.area_id, o.direction_faces, o."view", o.furnished, o.legal_status
+    `SELECT o.offer_id, o.property_type, o.area_id, o.direction_faces, o."view", o.furnished, o.documents_available
        FROM offer_price_rank h JOIN sale_offers o ON o.offer_id = h.offer_id
       WHERE h.kind = $1 AND h.nhan IS NOT NULL AND h.duoi_trung_vi_pct BETWEEN 5 AND 50
         AND ($2::text IS NULL OR o.property_type = $2) AND ($3::text IS NULL OR o.area_id = $3)`,
     [t.kind === "rent" ? "rent_lt" : "sale", t.type, t.location]);
-  return rows as DongDocLap[];
+  // `furnished` của dòng độc lập là MỨC lọc (như danh sách đếm), quy từ chữ nguồn bằng bảng viết tay.
+  return (rows as DongDocLap[]).map((r) => ({ ...r, furnished: r.furnished === null ? null : MUC_DOC_LAP[r.furnished] ?? null }));
 }
 const khop = (r: DongDocLap, t: ThamSoDeal) => (!t.direction || r.direction_faces === t.direction)
-  && (!t.view || (r.view ?? []).includes(t.view)) && (!t.furnished || r.furnished === t.furnished) && (!t.legal || r.legal_status === t.legal);
+  && (!t.view || (r.view ?? []).includes(t.view)) && (!t.furnished || r.furnished === t.furnished) && (!t.legal || r.documents_available === t.legal);
 
 /** Ma trận viết trước: bốn ô × (mã có tin, mã 0 tin) × (kind, loại, vị trí). Trả ô sai, thông điệp gọi tên tham số. */
 async function maTranLoc(): Promise<string[]> {
   const sai: string[] = [];
   const MAU: Partial<ThamSoDeal>[] = [{ direction: "east" }, { direction: "southwest" }, { view: "lake" }, { view: "river" }, { view: "pool" },
-    { furnished: "partially" }, { furnished: "negotiable" }, { legal: "so_rieng" }, { legal: "khong_so" }, { view: "lake", furnished: "furnished" }];
+    { furnished: "partially" }, { furnished: "unfurnished" }, { furnished: "negotiable" }, { legal: "da_co_so" }, { legal: "khong_co_so" },
+    { view: "lake", furnished: "furnished" }];
   const PHAM_VI: Partial<ThamSoDeal>[] = [{}, { type: "apartment" }, { type: "house" }, { location: P("a1") }, { kind: "rent" }];
   for (const loc of MAU) for (const pv of PHAM_VI) {
     const t = TS({ ...pv, ...loc });
@@ -136,7 +141,7 @@ test("HVN-AC-5 mã sai bị bỏ qua", { timeout: 300_000 }, async () => {
 });
 
 test("HVN-AC-5 round-trip urlThamSoDeal", () => {
-  const sp = { direction: "southeast", view: "lake", furnished: "partially", legal: "cho_so", type: "apartment", kind: "rent" };
+  const sp = { direction: "southeast", view: "lake", furnished: "partially", legal: "dang_cho_so", type: "apartment", kind: "rent" };
   const t = docThamSoDeal(sp);
   const url = urlThamSoDeal(t);
   const lai = docThamSoDeal(Object.fromEntries(new URL(url, "http://x").searchParams));
@@ -203,7 +208,7 @@ test("HVN-AC-6 chiều đỏ: đếm toàn bảng thì nêu phạm vi", { timeou
 
 /** Lược đồ kiểu cloud chưa áp DDL bốn cột: đổi tên bốn cột của view tin rồi trả lại. */
 async function cloudThieuCot<T>(fn: () => Promise<T>): Promise<T> {
-  const COT = ["direction_faces", "furnished", "legal_status", "view"];
+  const COT = ["direction_faces", "furnished", "documents_available", "view"];
   for (const x of COT) await c.query(`ALTER VIEW sale_offers RENAME COLUMN "${x}" TO "${x}_tam"`);
   try { return await fn(); } finally {
     for (const x of COT) await c.query(`ALTER VIEW sale_offers RENAME COLUMN "${x}_tam" TO "${x}"`);

@@ -1,0 +1,19 @@
+[xong] ht58 bat_dau=2026-12-04T22:51:26Z exit=0 giay=0 tai=4.95/6.47
+[xong] ht58_ranh_gioi bat_dau=2026-12-04T22:51:26Z exit=0 giay=0 tai=4.95/6.47
+[xong] dc_main_test bat_dau=2026-12-04T22:51:26Z exit=1 giay=1 tai=4.95/6.47
+[xong] dc_nhanh_test bat_dau=2026-12-04T22:51:27Z exit=0 giay=0 tai=4.95/6.47
+[xong] dc_main_nap bat_dau=2026-12-04T22:51:27Z exit=1 giay=0 tai=4.95/6.47
+[xong] dc_nhanh_nap bat_dau=2026-12-04T22:51:27Z exit=0 giay=0 tai=4.95/6.47
+[xong] dc_nhanh_doc bat_dau=2026-12-04T22:51:28Z exit=0 giay=0 tai=4.95/6.47
+[xong] dc_nhanh_doc_duong bat_dau=2026-12-04T22:51:28Z exit=0 giay=0 tai=4.95/6.47
+[xong] agent bat_dau=2026-12-04T22:51:28Z exit=0 giay=279 tai=4.95/6.47
+[xong] app bat_dau=2026-12-04T22:56:07Z exit=0 giay=20 tai=4.10/5.38
+[xong] pipeline_a bat_dau=2026-12-04T22:56:27Z exit=0 giay=289 tai=4.73/5.44
+[xong] pipeline_b bat_dau=2026-12-04T23:01:16Z exit=0 giay=130 tai=4.65/5.14
+[xong] pipeline_that bat_dau=2026-12-04T23:03:26Z exit=0 giay=0 tai=5.00/4.97
+[xong] ui_lint_rules bat_dau=2026-12-04T23:03:26Z exit=0 giay=0 tai=5.00/4.97
+[xong] portal_static bat_dau=2026-12-04T23:03:27Z exit=0 giay=0 tai=5.00/4.97
+[xong] app_ui bat_dau=2026-12-04T23:03:27Z exit=0 giay=529 tai=5.00/4.97
+cay nhanh: 0 · cay main: 0
+[dia-sau] /dev/vdb1       295G   71G  213G  25% /mnt/lima-colima
+XONG 2026-12-04T23:12:17Z

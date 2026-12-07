@@ -462,24 +462,22 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
   assert.equal(childFilterSql("offer_price_rank"), ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`, "lọc cha sống giữ nguyên");
 });
 
-// ---- CG12 huong-view-noi-that E7b · AC-7: bốn cột lên cloud, xuất xứ không bao giờ lên, tệp catch-up chỉ thêm bốn cột.
-const BON_COT_HVN = ["direction_faces", "furnished", "legal_status", "view"];
-test("HVN-AC-7 CLOUD_ALLOW.sale_offers có đúng bốn cột mới", () => {
+// ---- CG12 huong-view-noi-that E7b · AC-7: bốn cột lên cloud (ba cột TS1 169 + view 170), xuất xứ không bao giờ lên, tệp catch-up
+// của CG12 chỉ thêm view (ba cột kia đi theo hồ sơ áp cloud của TS1).
+const BON_COT_HVN = ["direction_faces", "furnished", "documents_available", "view"];
+test("HVN-AC-7 CLOUD_ALLOW.sale_offers có đủ bốn cột lọc", () => {
   for (const c of BON_COT_HVN) assert.ok(CLOUD_ALLOW.sale_offers.includes(c), `HVN-AC-7: CLOUD_ALLOW.sale_offers thiếu ${c}`);
   const { cols, unapproved } = selectList("sale_offers", ["offer_id", ...BON_COT_HVN, "field_provenance"]);
   assert.deepEqual(cols, ["offer_id", ...BON_COT_HVN], "HVN-AC-7: bốn cột phải gửi");
   assert.deepEqual(unapproved, ["field_provenance"], "HVN-AC-7: field_provenance phải ở lại máy");
 });
 
-test("HVN-AC-7 tệp catch-up chỉ ADD COLUMN IF NOT EXISTS bốn cột", () => {
+test("HVN-AC-7 tệp catch-up chỉ ADD COLUMN IF NOT EXISTS cột view", () => {
   const sql = readFileSync(new URL("../docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql", import.meta.url), "utf8")
     .replace(/--.*$/gm, "").split(";").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
   assert.deepEqual(sql, [
-    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS direction_faces text",
-    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS furnished text",
-    "ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS legal_status text",
     'ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS "view" text[]',
-  ], "HVN-AC-7: tệp catch-up có câu ngoài bốn câu ADD COLUMN");
+  ], "HVN-AC-7: tệp catch-up có câu ngoài câu ADD COLUMN view");
 });
 
 test("HVN-AC-7 chiều đỏ: field_provenance trong CLOUD_ALLOW thì ca cột cấm đỏ", () => {

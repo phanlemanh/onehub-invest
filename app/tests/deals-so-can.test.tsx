@@ -40,7 +40,7 @@ async function phaiDo(tu: string, thanh: string, fn: () => Promise<void>, thongD
 }
 
 const HUONG = ["east", "southeast", null, "west"], VIEW: (string[] | null)[] = [["lake"], null, ["river", "lake"], ["city"]];
-const NOI_THAT = ["furnished", null, "partially"], PHAP_LY = ["so_rieng", "hdmb", null];
+const NOI_THAT = ["noi_that_day_du", null, "hoan_thien_co_ban", "ban_giao_tho"], PHAP_LY = ["da_co_so", "hop_dong_mua_ban", null];
 before(async () => {
   m = await nap();
   await m.fx.dungMau();
@@ -51,9 +51,9 @@ before(async () => {
   // Hai tin kề nhau về một căn: tin chẵn đủ thông tin (chữ bài, ảnh, số, đường), tin lẻ thiếu ở hai phần ba căn — cùng căn mà tab khác nhau.
   const gan = async (id: string) => {
     const i = k++, du = i % 2 === 0 || (i >> 1) % 3 === 0;
-    await c.query(`UPDATE sale_offer_records SET direction_faces = $2, "view" = $3, furnished = $4, legal_status = $5,
+    await c.query(`UPDATE sale_offer_records SET direction_faces = $2, "view" = $3, furnished = $4, documents_available = $5,
         seller_phone = CASE WHEN $6 THEN '+84900000001' END, street_raw = CASE WHEN $6 THEN 'Đường Thử' END, post_ids = ARRAY[$1::text || '-b'] WHERE offer_id = $1`,
-      [id, HUONG[i % 4], VIEW[(i >> 1) % 4], NOI_THAT[i % 3], PHAP_LY[(i + 1) % 3], du]);
+      [id, HUONG[i % 4], VIEW[(i >> 1) % 4], NOI_THAT[i % 4], PHAP_LY[(i + 1) % 3], du]);
     if (!du) return;
     await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, group_name) VALUES ($1 || '-b', 'hvs-snap', 'chữ thử', 'nhóm thử')`, [id]);
     await c.query(`INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_order, local_file)

@@ -43,7 +43,7 @@ test("HVN-AC-8 chiều đỏ: dời bốn số ra một dòng chung thì cả b�
 });
 
 test("HVN-AC-8 ô đang chọn chỉ hiện nhãn, không kèm số căn (nhãn kèm số bị cắt ở 390 px)", () => {
-  const t = { ...thamSo, legal: "hdmb" } as unknown as ThamSoDeal;
+  const t = { ...thamSo, legal: "hop_dong_mua_ban" } as unknown as ThamSoDeal;
   const dom = new JSDOM(renderToStaticMarkup(<DealsBoLocKhiLoi thamSo={t} dacDiem={dacDiem} />)).window.document;
   const chu = dom.querySelector('[aria-label="Pháp lý"]')?.textContent ?? "";
   assert.match(chu, /Hợp đồng mua bán/);

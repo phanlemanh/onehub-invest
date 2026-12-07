@@ -1,7 +1,7 @@
 // dac-trung-s06.mjs — HD5: đọc đặc trưng nhà của một tin S06 (stg_chotot_ads) thành phát biểu trường. Hàm thuần.
 // Mỗi phần tử {field, value, rule_id}: rule_id = khoá nguồn đã đọc (căn cứ của phát biểu). Giá trị rác không thành phát
 // biểu: số ≤ 0, chữ rỗng, chữ ở trường số, mặt tiền/chiều dài > 200 m, số tầng > 100, WC > 50, toạ độ ngoài khung Việt Nam.
-import { ASSERTION_FIELD, DIRECTION_FACES as H, LEGAL_STATUS as L } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD, DIRECTION_FACES, DOCUMENTS_AVAILABLE, FURNISHED_LEVEL } from "./vocab.generated.mjs";
 import { chuaDaySo } from "./sdt-trong-chuoi.mjs";
 
 /** Khung toạ độ Việt Nam (gồm đảo): vĩ 8–24, kinh 102–110. */
@@ -37,14 +37,49 @@ export function docDuong(v) {
   return t;
 }
 
+// TS1 (169): tầng, hướng, nội thất, pháp lý. Nội thất, pháp lý, hướng cửa đọc CHỮ nguồn của chính tin (nhãn ở
+// feature_params.compare.items, rồi params), không đọc mã số: cùng mã 3 nội thất là «Hoàn thiện cơ bản» ở tin bán, «Nhà trống» ở tin
+// thuê; mã pháp lý 4 là «Hợp đồng đặt cọc» ở căn hộ, «Không có sổ» ở nhà. Bảng chữ → mã khớp bảng «Giá trị viết trước» của hồ sơ
+// thuoc-tinh-nguon-s06 (test E1 đối chiếu, lệch là đỏ).
+const NHOM_CAN_HO = 1010;
+const HUONG_CHU = new Map([
+  ["Hướng Đông", DIRECTION_FACES.east], ["Hướng Tây", DIRECTION_FACES.west], ["Hướng Nam", DIRECTION_FACES.south],
+  ["Hướng Bắc", DIRECTION_FACES.north], ["Hướng Đông Bắc", DIRECTION_FACES.northeast], ["Hướng Đông Nam", DIRECTION_FACES.southeast],
+  ["Hướng Tây Bắc", DIRECTION_FACES.northwest], ["Hướng Tây Nam", DIRECTION_FACES.southwest],
+]);
+// Mã ban công của căn hộ không có chữ nguồn ở tin nào: giải theo bảng mã của hướng cửa (Hỏi-1 Cổng Phạm vi, Mạnh 05/12).
+const HUONG_MA = [null, DIRECTION_FACES.east, DIRECTION_FACES.west, DIRECTION_FACES.south, DIRECTION_FACES.north,
+  DIRECTION_FACES.northeast, DIRECTION_FACES.southeast, DIRECTION_FACES.northwest, DIRECTION_FACES.southwest];
+const NOI_THAT_CHU = new Map([
+  ["Nội thất cao cấp", FURNISHED_LEVEL.noi_that_cao_cap], ["Nội thất đầy đủ", FURNISHED_LEVEL.noi_that_day_du],
+  ["Hoàn thiện cơ bản", FURNISHED_LEVEL.hoan_thien_co_ban], ["Bàn giao thô", FURNISHED_LEVEL.ban_giao_tho], ["Nhà trống", FURNISHED_LEVEL.nha_trong],
+]);
+const PHAP_LY_CHU = new Map([
+  ["Đã có sổ", DOCUMENTS_AVAILABLE.da_co_so], ["Đang chờ sổ", DOCUMENTS_AVAILABLE.dang_cho_so], ["Sổ hồng riêng", DOCUMENTS_AVAILABLE.so_hong_rieng],
+  ["Hợp đồng đặt cọc", DOCUMENTS_AVAILABLE.hop_dong_dat_coc], ["Hợp đồng mua bán", DOCUMENTS_AVAILABLE.hop_dong_mua_ban],
+  ["Không có sổ", DOCUMENTS_AVAILABLE.khong_co_so], ["Sổ chung / công chứng vi bằng", DOCUMENTS_AVAILABLE.so_chung_vi_bang],
+  ["Giấy tờ viết tay", DOCUMENTS_AVAILABLE.giay_to_viet_tay], ["Giấy tờ khác", DOCUMENTS_AVAILABLE.giay_to_khac],
+]);
+
+/** Chữ nguồn của khoá `khoa` trên chính tin: nhãn trong feature_params.compare.items, không có thì params. Vắng → null. */
+export function chuNguon(p, khoa) {
+  for (const ds of [p?.feature_params?.compare?.items, p?.params]) {
+    if (!Array.isArray(ds)) continue;
+    const x = ds.find((it) => it && it.id === khoa && typeof it.value === "string");
+    if (x) return x.value.normalize("NFC").trim().replace(/\s+/g, " ") || null;
+  }
+  return null;
+}
+
 const chu = (v) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
 const soChu = (n) => String(Number(n));
 
 /**
- * @param {{payload?: object, toilets?: number|null, latitude?: number|null, longitude?: number|null}} ad
+ * @param {{payload?: object, toilets?: number|null, latitude?: number|null, longitude?: number|null, category?: number}} ad
+ * @param {{nhom?: number}} [opts] nhóm danh mục nguồn của tin (1010 căn hộ); vắng thì lấy `ad.category`.
  * @returns {{field: string, value: string, rule_id: string}[]}
  */
-export function docDacTrungS06(ad) {
+export function docDacTrungS06(ad, { nhom } = {}) {
   const p = ad?.payload ?? {};
   const out = [];
   const them = (field, value, rule_id) => out.push({ field, value, rule_id });
@@ -82,79 +117,35 @@ export function docDacTrungS06(ad) {
     them(ASSERTION_FIELD.latitude, soChu(vi), "latitude");
     them(ASSERTION_FIELD.longitude, soChu(kinh), "longitude");
   }
+
+  // AC-1: tầng 1–100, chữ số không đệm.
+  const tangCan = docSo(p.floornumber);
+  if (tangCan != null && Number.isInteger(tangCan) && tangCan >= 1 && tangCan <= TRAN.tang) {
+    them(ASSERTION_FIELD.floor_raw, soChu(tangCan), "payload.floornumber");
+  }
+
+  // AC-2, AC-3: căn hộ ghi hướng ban công (luật GN1); căn hộ chỉ có hướng cửa không phát biểu. Nhà, đất, mặt bằng đọc chữ hướng cửa.
+  const laCanHo = Number(nhom ?? ad?.category) === NHOM_CAN_HO;
+  if (laCanHo) {
+    const ma = chu(p.balconydirection);
+    const huong = /^[1-8]$/.test(ma) ? HUONG_MA[Number(ma)] : null;
+    if (huong) them(ASSERTION_FIELD.direction_faces, huong, "payload.balconydirection");
+  } else if (p.direction != null) {
+    const huong = HUONG_CHU.get(chuNguon(p, "direction"));
+    if (huong) them(ASSERTION_FIELD.direction_faces, huong, "payload.direction");
+  }
+
+  // AC-4: nội thất theo chữ của khoá nguồn có mặt (tin thuê phòng trọ dùng furnishing_rent).
+  for (const khoa of ["furnishing_sell", "furnishing_rent"]) {
+    if (p[khoa] == null) continue;
+    const ma = NOI_THAT_CHU.get(chuNguon(p, khoa));
+    if (ma) { them(ASSERTION_FIELD.furnished, ma, `payload.${khoa}`); break; }
+  }
+
+  // AC-5: pháp lý theo chữ; chữ trùng mã số («1», «3») hay chữ lạ không thành phát biểu.
+  if (p.property_legal_document != null) {
+    const ma = PHAP_LY_CHU.get(chuNguon(p, "property_legal_document"));
+    if (ma) them(ASSERTION_FIELD.documents_available, ma, "payload.property_legal_document");
+  }
   return out;
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// CG12 (huong-view-noi-that, migration 161): hướng, nội thất, pháp lý từ mã payload S06. Bảng mã đo trên bản chép 02/12
-// (design doc §2): hướng 1 Đông … 8 Tây Nam; nội thất 1 cao cấp, 2 đầy đủ, 3 cơ bản, 4 bàn giao thô.
-// Pháp lý: Hỏi-1 Mạnh 02/12 «ZT đọc nhãn 5 mã pháp lý S06, chưa có nhãn thì chỉ lấy từ chữ». Nhãn đọc trên trang nguồn 03/12,
-// ba tin mỗi mã: 2 Đang chờ sổ, 4 Hợp đồng đặt cọc, 5 Hợp đồng mua bán, 6 Sổ hồng riêng; mã 1 không có nhãn. Chỉ mã 6 thành phát biểu
-// (đọc tay 30 tin: 27 chữ nói đã có sổ, 0 nói ngược lại, 1 ngờ, 2 không nhắc);
-// mã 4 có nhãn mà trục legal_status không có mã nào nghĩa là đặt cọc nên không map (GS phán 03/12).
-
-/** Mã hướng của S06 → trục direction_faces. */
-export const MA_HUONG_S06 = Object.freeze({
-  1: H.east, 2: H.west, 3: H.south, 4: H.north, 5: H.northeast, 6: H.southeast, 7: H.northwest, 8: H.southwest,
-});
-/** Mã nội thất của S06 → trục furnished (nhãn nguồn giữ ở evidence.nhan). */
-export const MA_NOI_THAT_S06 = Object.freeze({
-  1: { value: "furnished", nhan: "cao cấp" }, 2: { value: "furnished", nhan: "đầy đủ" },
-  3: { value: "partially", nhan: "cơ bản" }, 4: { value: "unfurnished", nhan: "bàn giao thô" },
-});
-/**
- * Mã pháp lý S06 không thành phát biểu ở căn hộ: 1 trang không hiện nhãn (đọc 03/12); 2 «Đang chờ sổ» và 5 «Hợp đồng mua bán» có nhãn nhưng
- * khớp chữ bài chỉ 26% và 63% (đo 03/12, cặp có cả mã và chữ) nên chưa dùng.
- */
-export const MA_PHAP_LY_S06_BIET = Object.freeze([1, 2, 5]);
-/**
- * Mọi nhãn đọc 03/12 đều là tin CĂN HỘ. Loại khác dùng cùng mã với nghĩa khác: đo trên bản chép, nhà riêng mã 5 đi với chữ «sổ chung,
- * vi bằng» ở 618 tin, lệch chữ 865/871 — nên loại khác chưa có nhãn, chỉ lấy từ chữ bài.
- */
-const MA_PHAP_LY_CHUA_NHAN_LOAI_KHAC = Object.freeze([1, 2, 5, 6]);
-/** Mã pháp lý S06 → trục legal_status (nhãn nguồn giữ ở evidence.nhan). */
-export const MA_PHAP_LY_S06 = Object.freeze({
-  6: { value: L.so_rieng, nhan: "Sổ hồng riêng" },
-});
-
-/** Mã nguồn: số nguyên dương hay chuỗi chữ số. Khoá vắng → undefined; chuỗi rỗng → ""; còn lại → số hoặc null (mã lạ). */
-function docMa(v) {
-  if (v === undefined || v === null) return undefined;
-  const s = String(v).trim();
-  if (s === "") return "";
-  return /^[0-9]{1,3}$/.test(s) ? Number(s) : null;
-}
-
-/**
- * Phát biểu hướng, nội thất, pháp lý của một tin S06. Hàm thuần.
- * Hướng: căn hộ chỉ đọc `balconydirection` (hướng ban công — luật GN1 của trục), loại khác đọc `direction` (hướng cửa);
- * căn hộ chỉ có `direction` thì không phát biểu hướng.
- * @param {{payload?: object}} ad dòng stg_chotot_ads
- * @param {string|null} propertyType loại hình đã suy từ category (PROPERTY_TYPE)
- * @returns {{phat: {field: string, value: string, rule_id: string, evidence: object}[], bo: {khoa: string, ma: unknown, ly_do: "ma-la"|"trong"|"chua-nhan"}[]}}
- */
-export function docDacDiemS06(ad, propertyType) {
-  const p = ad?.payload ?? {};
-  const phat = [];
-  const bo = [];
-  const doc = (khoa, bang, field, nhan) => {
-    const ma = docMa(p[khoa]);
-    if (ma === undefined) return;
-    if (ma === "") { bo.push({ khoa, ma: p[khoa], ly_do: "trong" }); return; }
-    const muc = ma === null ? undefined : bang[ma];
-    if (muc === undefined) {
-      bo.push({ khoa, ma: p[khoa], ly_do: nhan && ma !== null && nhan.includes(ma) ? "chua-nhan" : "ma-la" });
-      return;
-    }
-    const value = typeof muc === "string" ? muc : muc.value;
-    const evidence = { khoa, ma };
-    if (typeof muc === "object") evidence.nhan = muc.nhan;
-    phat.push({ field, value, rule_id: `payload.${khoa}`, evidence });
-  };
-  doc(propertyType === "apartment" ? "balconydirection" : "direction", MA_HUONG_S06, ASSERTION_FIELD.direction_faces);
-  doc("furnishing_sell", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
-  doc("furnishing_rent", MA_NOI_THAT_S06, ASSERTION_FIELD.furnished);
-  const canHo = propertyType === "apartment";
-  doc("property_legal_document", canHo ? MA_PHAP_LY_S06 : {}, ASSERTION_FIELD.legal_status, canHo ? MA_PHAP_LY_S06_BIET : MA_PHAP_LY_CHUA_NHAN_LOAI_KHAC);
-  return { phat, bo };
 }

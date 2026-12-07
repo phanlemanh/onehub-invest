@@ -2,7 +2,7 @@
 // (Hỏi-3 Mạnh 02/12: không model — luật 7). Hàm thuần. Mỗi phát biểu {field, value, rule_id, evidence: {trich}}; trich ≤ 120 ký
 // tự quanh chỗ khớp, cắt từ chữ gốc. Chữ không dấu và chữ hoa khớp như có dấu: mẫu viết bằng lớp ký tự «có dấu hoặc không»
 // ([oồ] cho «hồ») thay vì bỏ dấu cả bài — bỏ dấu cả bài làm «căn hộ» thành «can ho» và khớp nhầm view hồ.
-import { ASSERTION_FIELD } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD, DOCUMENTS_AVAILABLE as D, FURNISHED as F, FURNISHED_LEVEL as FL } from "./vocab.generated.mjs";
 
 const TRAN_TRICH = 120;
 /** Mẫu viết «đ» nhận cả «d» (chữ không dấu); «đỏ» giữ nguyên dấu thanh nên vẫn tách khỏi «đồ», «độ». */
@@ -29,21 +29,32 @@ const KHEN = `(?:đ[eẹ]p|d[eẹ]p|tho[aá]ng|r[oộ]ng|x[iị]n|đ[iỉ]nh|din
 /** Phủ định ngay trước lời mở view (cùng mệnh đề): «không có view», «bị chắn view», «mất view». */
 const PHU_DINH = new RegExp(dd(`(?:kh[oô]ng|ko|kh[oô]ng c[oó]|ch[aắ]n|b[iị] ch[aắ]n|m[aấ]t)\\s*(?:c[oó]\\s*)?$`), "iu");
 
+// Nội thất ghi theo trục furnished_level của TS1 (169, năm chữ nguồn S06) — một trục cho mọi nguồn (GS phán 08/12). Mỗi mã thuộc
+// một mức lọc của trục furnished (bảng gần nhất TS1 khai ở mappings.yaml): bài nêu hai mức khác nhau thì không đoán; cùng mức thì
+// lấy mã đứng trước trong danh sách (cụ thể hơn: «full nội thất cao cấp» → cao cấp).
+const NT = `(?:n[oộ]i th[aấ]t|nt)`;
 const NOI_THAT = [
-  ["unfurnished", `(?:nh[aà] tr[oố]ng|b[aà]n giao th[oô]|nh[aà] th[oô]|kh[oô]ng n[oộ]i th[aấ]t|ko n[oộ]i th[aấ]t)`],
-  ["partially", `(?:(?:n[oộ]i th[aấ]t|nt)\\s+c[oơ] b[aả]n|c[oơ] b[aả]n\\s+n[oộ]i th[aấ]t)`],
-  ["furnished", `(?:(?:full|đ[aầ]y đ[uủ]|day du|đ[uủ]|cao c[aấ]p|x[iị]n)\\s+(?:n[oộ]i th[aấ]t|nt|đ[oồ])|(?:n[oộ]i th[aấ]t|nt)\\s+(?:full|đ[aầ]y đ[uủ]|day du|đ[uủ]|cao c[aấ]p|x[iị]n|sang))`],
+  [FL.noi_that_cao_cap, F.furnished, `(?:(?:cao c[aấ]p|x[iị]n)\\s+(?:${NT}|đ[oồ])|${NT}\\s+(?:cao c[aấ]p|x[iị]n|sang))`],
+  [FL.noi_that_day_du, F.furnished, `(?:(?:full|đ[aầ]y đ[uủ]|day du|đ[uủ])\\s+(?:${NT}|đ[oồ])|${NT}\\s+(?:full|đ[aầ]y đ[uủ]|day du|đ[uủ]))`],
+  [FL.hoan_thien_co_ban, F.partially, `(?:${NT}\\s+c[oơ] b[aả]n|c[oơ] b[aả]n\\s+${NT}|ho[aà]n thi[eệ]n c[oơ] b[aả]n)`],
+  [FL.ban_giao_tho, F.unfurnished, `(?:b[aà]n giao th[oô]|nh[aà] th[oô])`],
+  [FL.nha_trong, F.unfurnished, `(?:nh[aà] tr[oố]ng|kh[oô]ng ${NT}|ko ${NT})`],
 ];
 
-// Thứ tự ưu tiên khi một bài nêu nhiều tình trạng sổ: chờ sổ và sổ chung là tình trạng hiện tại của căn, thắng lời «sổ hồng»
-// chung chung; sổ riêng thắng hợp đồng mua bán (căn đã có sổ thì HĐMB chỉ là giấy tờ kèm).
+// Pháp lý ghi theo trục documents_available của TS1 (169, chín chữ nguồn S06). Thứ tự ưu tiên khi một bài nêu nhiều tình trạng sổ:
+// chờ sổ và sổ chung là tình trạng hiện tại của căn, thắng lời «sổ hồng» chung chung; sổ thắng hợp đồng mua bán (căn đã có sổ thì
+// HĐMB chỉ là giấy tờ kèm). «sổ hồng riêng», «SHR» là mã riêng; «sổ hồng», «sổ đỏ» không nói riêng là «Đã có sổ».
 const PHAP_LY = [
-  ["cho_so", `(?:(?:ch[oờ]|chờ\\s+(?:c[aấ]p|nh[aậ]n|ra|l[aấ]y))\\s+s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
-  ["so_chung_vi_bang", `(?:s[oổ] chung|vi b[aằ]ng|gi[aấ]y tay)`],
-  ["khong_so", `(?:kh[oô]ng s[oổ]|ko s[oổ])`],
-  ["so_rieng", `(?:s[oổ] (?:h[oồ]ng|đỏ)|shr|sđcc)`],  // «so do» không dấu bỏ: trùng «sơ đồ»
-  ["hdmb", `(?:hđmb|hdmb|h[oợ]p đ[oồ]ng mua b[aá]n)`],
+  [D.dang_cho_so, `(?:(?:ch[oờ]|chờ\\s+(?:c[aấ]p|nh[aậ]n|ra|l[aấ]y))\\s+s[oổ]|đang l[aà]m s[oổ]|s[aắ]p c[oó] s[oổ])`],
+  [D.so_chung_vi_bang, `(?:s[oổ] chung|vi b[aằ]ng)`],
+  [D.giay_to_viet_tay, `(?:gi[aấ]y tay)`],
+  [D.khong_co_so, `(?:kh[oô]ng s[oổ]|ko s[oổ])`],
+  [D.so_hong_rieng, `(?:s[oổ] (?:h[oồ]ng|đỏ) ri[eê]ng|shr)`],
+  [D.da_co_so, `(?:s[oổ] (?:h[oồ]ng|đỏ)|sđcc)`],  // «so do» không dấu bỏ: trùng «sơ đồ»
+  [D.hop_dong_mua_ban, `(?:hđmb|hdmb|h[oợ]p đ[oồ]ng mua b[aá]n)`],
 ];
+/** Mã pháp lý nói căn ĐÃ có sổ: bỏ chỗ khớp mà chữ quanh nói chưa có sổ. */
+const MA_CO_SO = new Set([D.so_hong_rieng, D.da_co_so]);
 
 /**
  * Chữ quanh «sổ hồng», «sổ đỏ», «SHR» cho thấy căn CHƯA có sổ riêng hoặc câu chỉ nhắc sổ như chuyện sau này («chưa có sổ», «khi nhận sổ»,
@@ -94,21 +105,21 @@ function docView(goc, t) {
     evidence: { trich: trich(goc, dau.index, dau[0].length) } }];
 }
 
-/** Pháp lý theo thứ tự ưu tiên của PHAP_LY; riêng «sổ riêng» bỏ các chỗ khớp mà chữ quanh nói chưa có sổ. */
+/** Pháp lý theo thứ tự ưu tiên của PHAP_LY; riêng các mã «đã có sổ» bỏ chỗ khớp mà chữ quanh nói chưa có sổ. */
 function docPhapLy(goc, t) {
   for (const [code, mau] of PHAP_LY) {
     for (const m of t.matchAll(new RegExp(dd(`${truoc}${mau}${sau}`), "giu"))) {
-      if (code === "so_rieng" && (SO_CHUA_CO_TRUOC.test(t.slice(Math.max(0, m.index - 30), m.index)) || SO_CHUA_CO_SAU.test(t.slice(m.index + m[0].length, m.index + m[0].length + 30)))) continue;
-      return [{ field: ASSERTION_FIELD.legal_status, value: code, rule_id: `chu-phap-ly-${code}`, evidence: { trich: trich(goc, m.index, m[0].length) } }];
+      if (MA_CO_SO.has(code) && (SO_CHUA_CO_TRUOC.test(t.slice(Math.max(0, m.index - 30), m.index)) || SO_CHUA_CO_SAU.test(t.slice(m.index + m[0].length, m.index + m[0].length + 30)))) continue;
+      return [{ field: ASSERTION_FIELD.documents_available, value: code, rule_id: `chu-phap-ly-${code}`, evidence: { trich: trich(goc, m.index, m[0].length) } }];
     }
   }
   return [];
 }
 
 function docNoiThat(goc, t) {
-  const gap = NOI_THAT.map(([code, mau]) => [code, new RegExp(dd(`${truoc}${mau}${sau}`), "iu").exec(t)]).filter(([, m]) => m);
-  if (new Set(gap.map(([c]) => c)).size !== 1) return []; // không nêu, hay nêu hai mức khác nhau → không đoán
-  const [code, m] = gap[0];
+  const gap = NOI_THAT.map(([code, muc, mau]) => [code, muc, new RegExp(dd(`${truoc}${mau}${sau}`), "iu").exec(t)]).filter(([, , m]) => m);
+  if (new Set(gap.map(([, muc]) => muc)).size !== 1) return []; // không nêu, hay nêu hai mức lọc khác nhau → không đoán
+  const [code, , m] = gap[0];
   return [{ field: ASSERTION_FIELD.furnished, value: code, rule_id: `chu-noi-that-${code}`, evidence: { trich: trich(goc, m.index, m[0].length) } }];
 }
 

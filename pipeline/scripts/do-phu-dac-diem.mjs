@@ -2,7 +2,7 @@
 // do-phu-dac-diem.mjs — hồ sơ huong-view-noi-that (CG12) E9 · AC-9: độ phủ hướng, view, nội thất, pháp lý trên dữ liệu thật.
 //   node pipeline/scripts/do-phu-dac-diem.mjs --ban-chep [--giu-db oneinvest_suite_hvndo] [--kiem]
 //     --ban-chep  chép DB máy thu (nguồn theo vai máy như quy-uoc-nhom-db.sh: M5 → oneinvest_may_thu, còn lại → oneinvest) sang DB
-//                 của lượt, áp 159 (khi vắng), 161, chạy transform S06 + S03 (gồm phân xử) trên DB của lượt rồi đo. Không cờ này: chỉ đo DB của lượt
+//                 của lượt, áp 159, 169 (khi vắng), 170, chạy transform S06 + S03 (gồm phân xử) trên DB của lượt rồi đo. Không cờ này: chỉ đo DB của lượt
 //                 có sẵn (--giu-db), chỉ đọc.
 //     --giu-db    tên DB của lượt (oneinvest_suite_*), giữ lại sau lệnh (E8 dựng màn trên nó). Vắng → oneinvest_suite_hvndo, xoá khi xong.
 //     --kiem      so ngưỡng: căn hộ bán S06 nội thất ≥ 50%, pháp lý ≥ 40%; mỗi trường của căn hộ bán S06 ≥ 20%; view, nội thất của
@@ -31,8 +31,8 @@ if (!/^oneinvest_suite_[a-z0-9_]+$/.test(TEN ?? "")) { console.error(`do-phu-dac
 const DX = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db"];
 const docker = (args, opts = {}) => execFileSync("docker", [...DX, ...args], { encoding: "utf8", maxBuffer: 1 << 26, ...opts });
 const URL = (db) => `postgres://oneinvest:oneinvest@localhost:5433/${db}`;
-const COT = [F.direction_faces, F.view, F.furnished, F.legal_status];
-const NHAN = Object.fromEntries([[F.direction_faces, "hướng"], [F.view, "view"], [F.furnished, "nội thất"], [F.legal_status, "pháp lý"]]);
+const COT = [F.direction_faces, F.view, F.furnished, F.documents_available];
+const NHAN = Object.fromEntries([[F.direction_faces, "hướng"], [F.view, "view"], [F.furnished, "nội thất"], [F.documents_available, "pháp lý"]]);
 
 function chonNguon() {
   if (process.env.HVN_NGUON) return process.env.HVN_NGUON;
@@ -75,9 +75,9 @@ async function doPhapLy(db) {
     // Gom phát biểu pháp lý trước rồi nối bằng khoá chủ thể — nối thẳng bằng = ANY(hàm) lặp cả bảng phát biểu theo từng tin (đo 03/12: > 15 phút).
     const { rows } = await c.query(`WITH f AS MATERIALIZED (
         SELECT subject_key, rule_id, value FROM field_assertions
-         WHERE field = '${F.legal_status}' AND retracted_at IS NULL AND evidence_tier <> 'inferred'
+         WHERE field = '${F.documents_available}' AND retracted_at IS NULL AND evidence_tier <> 'inferred'
       ), o AS MATERIALIZED (
-        SELECT offer_id, source, kind, coalesce(property_type, 'unknown') AS loai, ("${F.legal_status}" IS NOT NULL) AS co,
+        SELECT offer_id, source, kind, coalesce(property_type, 'unknown') AS loai, ("${F.documents_available}" IS NOT NULL) AS co,
                offer_subject_keys(source, originating_system_key, post_ids) AS khoa
           FROM sale_offers WHERE source IN ('S03', 'S06')
       ), g AS (
@@ -112,11 +112,12 @@ async function main() {
       --exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights ${nguon} | psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 ${TEN}`]);
     const apMig = (ten) => docker(["psql", "-U", "oneinvest", "-h", "localhost", "-q", "-v", "ON_ERROR_STOP=1", "-d", TEN],
       { input: readFileSync(join(GOC, "db/migrations", ten), "utf8") });
-    // Nguồn chép chưa áp 159 (PL37) thì áp trước: 161 dựng lại view từ thân 159.
-    const co159 = docker(["psql", "-U", "oneinvest", "-h", "localhost", "-At", "-d", TEN, "-c",
-      "SELECT count(*) FROM pg_attribute WHERE attrelid = 'sale_offers'::regclass AND attname = 'building_name_post' AND NOT attisdropped"]);
-    if (String(co159).trim() === "0") apMig("159_nguyen_van_theo_tin.sql");
-    apMig("161_huong_view_noi_that.sql");
+    // Nguồn chép chưa áp 159 (PL37), 169 (TS1: hướng, nội thất, pháp lý) thì áp trước theo thứ tự: 170 thêm cột view lên view của 169.
+    const coCot = (cot) => String(docker(["psql", "-U", "oneinvest", "-h", "localhost", "-At", "-d", TEN, "-c",
+      `SELECT count(*) FROM pg_attribute WHERE attrelid = 'sale_offers'::regclass AND attname = '${cot}' AND NOT attisdropped`])).trim() !== "0";
+    if (!coCot("building_name_post")) apMig("159_nguyen_van_theo_tin.sql");
+    if (!coCot(F.documents_available)) apMig("169_thuoc_tinh_nguon_s06.sql");
+    apMig("170_view_cua_tin.sql");
     const env = { ...process.env, DATABASE_URL: URL(TEN) };
     for (const t of ["transform-chotot.mjs", "transform-zalo.mjs"]) {
       const ra = execFileSync("node", [join(GOC, "pipeline", t)], { env, encoding: "utf8", maxBuffer: 1 << 26 });
@@ -136,11 +137,11 @@ async function main() {
   const dong = [];
   const xet = (ten, s, k, nguong) => { const p = pct(s[k] ?? 0, s.y); dong.push([`HVN-AC-9 ${ten}: ${NHAN[k]} ${f1(p)}% ≥ ${nguong}`, p >= nguong]); };
   xet("căn hộ bán S06", canHoS06, "furnished", 50);
-  xet("căn hộ bán S06", canHoS06, "legal_status", 40);
+  xet("căn hộ bán S06", canHoS06, F.documents_available, 40);
   for (const k of COT) xet("căn hộ bán S06", canHoS06, k, 20);
   // Hướng và pháp lý của tin bán S03: giới hạn đã biết (Mạnh chọn lối (a) 02/12 — luật chữ không phủ được, vòng đọc bằng model
   // là hàng riêng theo Hỏi-3). Vẫn in tỉ lệ, không xét ngưỡng.
-  const S03_GIOI_HAN = new Set([F.direction_faces, F.legal_status]);
+  const S03_GIOI_HAN = new Set([F.direction_faces, F.documents_available]);
   for (const k of COT) if (!S03_GIOI_HAN.has(k)) xet("tin bán S03", banS03, k, 20);
   for (const k of COT) if (S03_GIOI_HAN.has(k)) console.log(`HVN-AC-9 tin bán S03: ${NHAN[k]} ${f1(pct(banS03[k] ?? 0, banS03.y))}% — giới hạn đã biết, không xét ngưỡng`);
   for (const [d, ok] of dong) console.log(`${d}${ok ? "" : " — ĐỎ"}`);

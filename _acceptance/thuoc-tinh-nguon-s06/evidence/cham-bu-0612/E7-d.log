@@ -1,0 +1,12 @@
+db-thu: cụm dùng một lần one-invest-db-thu-57143 cổng 127.0.0.1:33263 — dựng cụm + migration 8 s
+✔ trước và sau 169: cột cũ của tin S03, S05, S06 không đổi; ba cột mới chỉ có ở S06 (36.170166ms)
+✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin (18.784042ms)
+✔ nhánh không sửa bộ đọc hay transform của S03, S05 (20.731625ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.9625

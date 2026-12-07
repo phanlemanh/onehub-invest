@@ -1,5 +1,20 @@
 # CG12 Lọc Căn giá tốt theo hướng, view, nội thất, pháp lý — Implementation Plan
 
+> **Làm lại 07/12 trên nền TS1 (`thuoc-tinh-nguon-s06`, migration 169 đã gộp main) — GS phán sau khi gộp main va chạm.**
+> Thiết kế dưới đây là bản đã ký 03/12; phần sau thay nó ở những chỗ này:
+> - Bỏ migration 161. Migration **170** (`db/migrations/170_view_cua_tin.sql`) chỉ thêm trường `view`: CHECK
+>   `field_assertions_field_chk` dựng lại từ danh sách đang có cộng `view` (không viết tay), trigger miền
+>   `field_assertions_gia_tri_170`, cột `sale_offer_records."view" text[]` + CHECK, trigger chiếu cột
+>   `sale_offer_records_chieu_view_170` từ `field_provenance`, cột cuối của view `sale_offers`. Tệp lùi `ap-may-thu/170-lui.sql`.
+> - Hướng, nội thất, pháp lý là cột của 169: `direction_faces`, `furnished` (trục `furnished_level`, năm chữ nguồn),
+>   `documents_available` (chín chữ nguồn, nguồn duy nhất theo RESO DD). Bỏ trục `legal_status` (§3.4) và mọi cột trùng nghĩa.
+> - Bộ đọc trường nguồn S06 là `docDacTrungS06` của TS1 (đọc chữ nguồn, không đọc mã số); `docDacDiemS06` của vòng này bỏ.
+> - Luật chữ bài (`dac-diem-chu.mjs`) ra mã của TS1: năm mã nội thất (nêu hai mức lọc khác nhau thì không đoán), mã
+>   `documents_available` cho pháp lý («sổ hồng chính chủ» → `da_co_so`, «sổ hồng/đỏ riêng», «SHR» → `so_hong_rieng`).
+> - Bộ lọc `/ops/deals`: ô Nội thất gom năm chữ nguồn về ba mức `furnished`/`partially`/`unfurnished` bằng bảng `MUC_NOI_THAT`
+>   ở tầng đọc (`app/src/lib/deals-chi-tiet.ts`; SQL CASE dựng từ bảng ấy); ô Pháp lý lọc thẳng mã `documents_available`.
+> - Chỗ đổi so lời tiêu chí đã ký ghi ở `_acceptance/huong-view-noi-that/decisions.jsonl`, chờ Mạnh ở Cổng Bằng chứng.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (tuần tự — M5
 > tải cao, không fan-out worktree). Steps use checkbox (`- [ ]`) syntax for tracking.
 

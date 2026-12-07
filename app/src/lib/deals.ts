@@ -16,6 +16,7 @@ import {
   type TrucDacDiem,
   LOC_DAC_DIEM,
   MA_DAC_DIEM,
+  MUC_NOI_THAT,
   cauChungMinh,
   locCungTieuChi,
   lyDoRoi,
@@ -332,7 +333,7 @@ export async function coBangHang(): Promise<boolean> {
 }
 
 /**
- * CG12: sale_offers của DB đang đọc có đủ bốn cột đặc điểm (161) chưa. Cloud trước khi Mạnh áp DDL → false: câu đọc không nhắc
+ * CG12: sale_offers của DB đang đọc có đủ bốn cột đặc điểm (ba cột TS1 169 + view 170) chưa. Cloud trước khi Mạnh áp DDL → false: câu đọc không nhắc
  * bốn cột, trang ẩn bốn ô và hiện dòng «chỉ ở máy thu». Dò theo search_path như coBangHang.
  */
 export async function coCotDacDiem(): Promise<boolean> {
@@ -540,8 +541,11 @@ export const SO_CAN_DU_AN = 300;
  * Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. `suyRa` (CG16, chỉ máy thu
  * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
  */
-/** CG12: bốn cột đặc điểm của tin (migration 161) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
-const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.legal_status, ASSERTION_FIELD.view] as const;
+/** CG12: bốn cột đặc điểm của tin (169 TS1: hướng, nội thất, pháp lý; 170: view) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
+const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.documents_available, ASSERTION_FIELD.view] as const;
+/** Mức lọc nội thất của cột `furnished` (năm chữ nguồn) theo bảng `MUC_NOI_THAT`; mã ngoài bảng → NULL. Mã là hằng sổ từ vựng. */
+const mucNoiThatSql = (a: string) =>
+  `CASE ${a}.furnished ${Object.entries(MUC_NOI_THAT).map(([nguon, muc]) => `WHEN '${nguon}' THEN '${muc}'`).join(" ")} END`;
 /** Điều kiện của từng ô lọc đặc điểm: MỘT nguồn cho danh sách (`dealsNheSql`) và cho số căn cạnh lựa chọn (`dealsSoCanSql`). */
 /** Có ảnh, có chữ bài của dòng `g` (hai đầu vào của `thieuGi`). */
 function coAnhChuSql(cloud: boolean): { coAnh: string; coChu: string } {
@@ -554,10 +558,11 @@ const daiDienSql = (coSuyRa: boolean) => `${coSuyRa ? `(l.thuoc = '${THUOC_SUY_R
 const DK_DAC_DIEM: Record<TrucDacDiem, string> = {
   [ASSERTION_FIELD.direction_faces]: `($6::text IS NULL OR dd.direction_faces = $6)`,
   [ASSERTION_FIELD.view]: `($7::text IS NULL OR $7 = ANY (dd."view"))`,
-  [ASSERTION_FIELD.furnished]: `($8::text IS NULL OR dd.furnished = $8)`,
-  [ASSERTION_FIELD.legal_status]: `($9::text IS NULL OR dd.legal_status = $9)`,
+  [ASSERTION_FIELD.furnished]: `($8::text IS NULL OR ${mucNoiThatSql("dd")} = $8)`,
+  [ASSERTION_FIELD.documents_available]: `($9::text IS NULL OR dd.documents_available = $9)`,
 };
-const COT_DAC_DIEM_SQL = `, dd.direction_faces, dd.furnished, dd.legal_status, dd."view",`;
+/** Cột `furnished` của tập lọc là MỨC lọc (không phải chữ nguồn): số phủ và số căn đếm theo mức. */
+const COT_DAC_DIEM_SQL = `, dd.direction_faces, ${mucNoiThatSql("dd")} AS furnished, dd.documents_available, dd."view",`;
 
 const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH t0 AS (
        SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
@@ -613,7 +618,7 @@ export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: {
          AND ${DK_DAC_DIEM[ASSERTION_FIELD.direction_faces]}
          AND ${DK_DAC_DIEM[ASSERTION_FIELD.view]}
          AND ${DK_DAC_DIEM[ASSERTION_FIELD.furnished]}
-         AND ${DK_DAC_DIEM[ASSERTION_FIELD.legal_status]}` : ""}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.documents_available]}` : ""}
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l
@@ -697,7 +702,7 @@ export function dealsCaySql({ cloud = false, suyRa = false }: { cloud?: boolean;
 export function dealsTheoMaSql({ cloud = false, dacDiem = false }: { cloud?: boolean; coBang?: boolean; dacDiem?: boolean } = {}): string {
   const bai = noiBai(cloud);
   return `WITH b AS (
-       SELECT ${cotTin(cloud, true)}${dacDiem ? `, o.direction_faces, o."view", o.furnished, o.legal_status` : ""}
+       SELECT ${cotTin(cloud, true)}${dacDiem ? `, o.direction_faces, o."view", o.furnished, o.documents_available` : ""}
        FROM offer_price_rank h
        JOIN sale_offers o ON o.offer_id = h.offer_id
        ${NOI_TEN_DU_AN}
@@ -871,7 +876,7 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
   // CG12: bốn đặc điểm của tin trên trang đi riêng, dòng danh sách giữ nguyên hình dạng (CG19 so từng dòng với bản trước).
   if (dacDiem) trang.dacDiemTin = Object.fromEntries(day.map((r) => [r.offer_id as string, {
     direction_faces: (r.direction_faces as string | null) ?? null, view: (r.view as string[] | null) ?? null,
-    furnished: (r.furnished as string | null) ?? null, legal_status: (r.legal_status as string | null) ?? null,
+    furnished: (r.furnished as string | null) ?? null, documents_available: (r.documents_available as string | null) ?? null,
   }]));
   const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { ...xong, trang };

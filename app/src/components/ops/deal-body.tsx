@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
   cauSuyRa, chuDaiM2, chuDaiSuyRa, chuKhoangGiaM2, chuMatBangChiTiet, chuNhanTat, type DealHang, loaiHinh, nhanThuoc, NGHI_NGO_PCT,
-  LOC_DAC_DIEM, NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_DAC_DIEM, NHAN_SUY_RA, soPct, type DacDiemTin, type TrangThaiSuyRa, type TrucDacDiem,
+  LOC_DAC_DIEM, NGUONG_LOAI_PCT, NGUONG_VAO_PCT, NHAN_DAC_DIEM_TIN, NHAN_SUY_RA, soPct, type DacDiemTin, type TrangThaiSuyRa, type TrucDacDiem,
 } from "@/lib/deals-chi-tiet"
 import { fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
@@ -25,7 +25,7 @@ const trM2 = (v: number | null) => (v ? `${fmtInt(v / 1e6)} tr/m²` : null)
 function chuDacDiem(truc: TrucDacDiem, d: DacDiemTin): string | null {
   const v = d[truc]
   const ma = Array.isArray(v) ? v : v ? [v] : []
-  return ma.length ? ma.map((m) => NHAN_DAC_DIEM[truc][m] ?? m).join(", ") : null
+  return ma.length ? ma.map((m) => NHAN_DAC_DIEM_TIN[truc][m] ?? m).join(", ") : null
 }
 
 /** Một dòng nhãn và giá trị: trong sheet mục trống ghi «chưa có» để thấy còn thiếu gì, trên trang thì không có dòng rỗng. */

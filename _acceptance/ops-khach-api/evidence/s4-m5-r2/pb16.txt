@@ -1,0 +1,23 @@
+$ node _acceptance/ops-khach-api/probes/bay-ca.mjs
+# sha 7a7075f63b4579f10cb724c5287021843d345a08 · bắt đầu 2026-12-04T20:19:42Z · tải 6.14/10.54
+db-thu: cụm dùng một lần one-invest-db-thu-91370 cổng 127.0.0.1:32853 — dựng cụm + migration 7 s
+✔ PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đầu vào sai (549.057375ms)
+✔ PB16-AC-2 khoá hiện một lần, audit bảy hành động (75.242666ms)
+✔ PB16-AC-3 vai × hành động 5 × 8 (352.852959ms)
+[api-clients] rotate_key P0001
+✔ PB16-AC-4 thu hồi, xoay, khoá của khách khác (55.537667ms)
+✔ PB16-AC-5 sửa thoả thuận và đầu vào sai (83.889375ms)
+✔ PB16-AC-6 lượt dùng hôm nay, tắt và bật khách (48.564833ms)
+✔ PB16-AC-7 kho chưa dựng (4.437958ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1748.367833
+
+
+bay-ca: 7/7 đúng tên, skipped 0
+__EXIT=0 · 9s

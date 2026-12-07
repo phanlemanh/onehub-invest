@@ -146,13 +146,20 @@ test("QV-AC-8 canAccessOps / isAdmin theo bậc vai; OPS_EMAILS tính như ops; 
   assert.equal(await nguoiTuRequest(req()), null)
 })
 
-// ---- kiemQuyen mức hàm: 11 hành động × 7 người gọi (ma trận route thật ở QV-AC-2) ----
-test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push; bearer + phiên admin dùng phiên", async () => {
+// ---- kiemQuyen mức hàm: 23 hành động × 8 cách gọi (ma trận route thật ở QV-AC-2) ----
+test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push (người làm là máy); thao tác khác đi bằng phiên, bearer không nâng admin thành owner", async () => {
   const { kiemQuyen, QUYEN_OPS, BAC_VAI } = await import("../src/lib/ops-access")
   const hds = Object.keys(QUYEN_OPS) as (keyof typeof QUYEN_OPS)[]
-  assert.deepEqual(hds.length, 15) // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11)
+  // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11);
+  // + tám thao tác khách API (PB16 ops-khach-api, 02/12): api_client.read, api_client.revoke_key, api_client.disable,
+  //   api_client.create, api_client.issue_key, api_client.rotate_key, api_client.agreement, api_client.enable
+  assert.deepEqual(hds.length, 23)
   const nguoi: Record<string, string> = {}
   for (const v of ["user", "viewer", "ops", "admin", "owner"]) nguoi[v] = (await taoNguoi(sc, v)).cookie
+  // Viết tay, KHÔNG đọc từ QUYEN_OPS: bảng quyền hạ một thao tác chỉ-owner xuống admin thì phép đo phải đỏ, không tự khớp theo.
+  const CHI_OWNER = ["api_client.create", "api_client.issue_key", "api_client.rotate_key", "api_client.agreement", "api_client.enable"]
+  const doHet = async () => {
+    assert.deepEqual(hds.filter((h) => QUYEN_OPS[h].vai === "owner").sort(), [...CHI_OWNER].sort(), "thao tác chỉ owner khác danh sách viết tay")
   for (const hd of hds) {
     const luat = QUYEN_OPS[hd]
     const khong = await kiemQuyen(req(), hd)
@@ -167,7 +174,25 @@ test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở o
     if (luat.bearer) assert.ok(b.ok && b.actor === "machine:cloud-sync", `${hd} × bearer: phải qua`)
     else assert.ok(!b.ok && b.res.status === 403, `${hd} × bearer: hành động cấm bearer phải 403`)
     const bp = await kiemQuyen(req({ authorization: `Bearer ${TOKEN}`, cookie: nguoi.admin }), hd)
-    assert.ok(bp.ok, `${hd} × bearer + phiên admin: phải qua bằng phiên`)
+    // Thao tác nhận bearer (ops.read, ingest.push): kiemQuyen xét bearer trước nên người làm ghi là máy, kể cả khi kèm phiên.
+    const aiLam = (a: string) => (luat.bearer ? a === "machine:cloud-sync" : a.startsWith("user:usr_"))
+    if (!CHI_OWNER.includes(hd)) assert.ok(bp.ok && aiLam(bp.actor), `${hd} × bearer + phiên admin: phải qua, đúng người làm`)
+    else assert.ok(!bp.ok && bp.res.status === 403, `${hd} × bearer + phiên admin: bearer không được nâng admin thành owner`)
+    const bo = await kiemQuyen(req({ authorization: `Bearer ${TOKEN}`, cookie: nguoi.owner }), hd)
+    assert.ok(bo.ok && aiLam(bo.actor), `${hd} × bearer + phiên owner: phải qua, đúng người làm`)
+  }
+  }
+  await doHet()
+  // Chiều đỏ: hạ một thao tác chỉ-owner xuống admin → cùng phép đo phải đỏ.
+  const luat = QUYEN_OPS["api_client.issue_key"]
+  const goc = luat.vai
+  luat.vai = "admin"
+  try {
+    await assert.rejects(doHet, /thao tác chỉ owner khác danh sách viết tay/)
+    const ha = await kiemQuyen(req({ authorization: `Bearer ${TOKEN}`, cookie: nguoi.admin }), "api_client.issue_key")
+    assert.ok(ha.ok, "chiều đỏ không cấy được: admin vẫn bị chặn sau khi hạ bậc")
+  } finally {
+    luat.vai = goc
   }
 })
 

@@ -1,4 +1,4 @@
-import { LABELS_VI, PROPERTY_TYPE, VOCAB } from "./vocab.generated";
+import { FURNISHED, FURNISHED_LEVEL, LABELS_VI, PROPERTY_TYPE, VOCAB } from "./vocab.generated";
 import { fmtInt, fmtPct } from "./format";
 import type { ReviewImage } from "./ops/review-media";
 
@@ -380,17 +380,30 @@ export const LOC_DAC_DIEM = [
   { thamSo: "direction", truc: "direction_faces", nhan: "Hướng" },
   { thamSo: "view", truc: "view", nhan: "View" },
   { thamSo: "furnished", truc: "furnished", nhan: "Nội thất" },
-  { thamSo: "legal", truc: "legal_status", nhan: "Pháp lý" },
+  { thamSo: "legal", truc: "documents_available", nhan: "Pháp lý" },
 ] as const;
 export type ThamSoDacDiem = (typeof LOC_DAC_DIEM)[number]["thamSo"];
 export type TrucDacDiem = (typeof LOC_DAC_DIEM)[number]["truc"];
-/** Mã hợp lệ của từng ô và nhãn tiếng Việt, từ sổ từ vựng. */
+/**
+ * Mức lọc nội thất (tầng đọc, GS phán 08/12): cột `furnished` của tin mang năm chữ nguồn (trục furnished_level, TS1 169); ô lọc gom
+ * về ba mức của trục furnished theo bảng gần nhất TS1 khai ở pipeline/mappings.yaml. `negotiable` không có chữ nguồn nào nên không là
+ * lựa chọn. Câu SQL của deals.ts dựng CASE từ đúng bảng này.
+ */
+export const MUC_NOI_THAT: Readonly<Record<string, string>> = Object.freeze({
+  [FURNISHED_LEVEL.noi_that_cao_cap]: FURNISHED.furnished, [FURNISHED_LEVEL.noi_that_day_du]: FURNISHED.furnished,
+  [FURNISHED_LEVEL.hoan_thien_co_ban]: FURNISHED.partially,
+  [FURNISHED_LEVEL.ban_giao_tho]: FURNISHED.unfurnished, [FURNISHED_LEVEL.nha_trong]: FURNISHED.unfurnished,
+});
+/** Mã hợp lệ của từng ô và nhãn tiếng Việt, từ sổ từ vựng. Ô nội thất là ba mức lọc; ô pháp lý là chín mã của TS1. */
 export const MA_DAC_DIEM: Record<TrucDacDiem, readonly string[]> = {
-  direction_faces: VOCAB.direction_faces, view: VOCAB.view, furnished: VOCAB.furnished, legal_status: VOCAB.legal_status,
+  direction_faces: VOCAB.direction_faces, view: VOCAB.view, furnished: [FURNISHED.furnished, FURNISHED.partially, FURNISHED.unfurnished],
+  documents_available: VOCAB.documents_available,
 };
 export const NHAN_DAC_DIEM: Record<TrucDacDiem, Record<string, string>> = {
-  direction_faces: LABELS_VI.direction_faces, view: LABELS_VI.view, furnished: LABELS_VI.furnished, legal_status: LABELS_VI.legal_status,
+  direction_faces: LABELS_VI.direction_faces, view: LABELS_VI.view, furnished: LABELS_VI.furnished, documents_available: LABELS_VI.documents_available,
 };
+/** Nhãn ở sheet một căn: nội thất hiện nguyên văn chữ nguồn (năm mức), ô khác như ô lọc. */
+export const NHAN_DAC_DIEM_TIN: Record<TrucDacDiem, Record<string, string>> = { ...NHAN_DAC_DIEM, furnished: LABELS_VI.furnished_level };
 
 export type ThamSoDeal = {
   location: string | null;
@@ -471,7 +484,7 @@ export type PhuDacDiem = { x: number; y: number; theoGiaTri: Record<string, numb
 /** `soCan`: số căn danh sách hiện khi chọn từng giá trị, cùng các ô khác đang lọc. */
 export type DacDiemTrang = { co: boolean; phu: Record<TrucDacDiem, PhuDacDiem> | null; soCan?: Record<TrucDacDiem, Record<string, number>> };
 /** Bốn đặc điểm của một tin (CG12). */
-export type DacDiemTin = { direction_faces: string | null; view: string[] | null; furnished: string | null; legal_status: string | null };
+export type DacDiemTin = { direction_faces: string | null; view: string[] | null; furnished: string | null; documents_available: string | null };
 
 /** Biên diện tích của «căn cùng tiêu chí»: ±25% quanh căn đang xem. */
 export const BIEN_DIEN_TICH = 0.25;

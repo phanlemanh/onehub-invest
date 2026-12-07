@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: s03-liet-ke-snapshot-mot-lenh
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.s03lk_test
+    paths: [scripts/zalo-import-daily.sh, scripts/apify-facebook-daily.sh, scripts/thu-duoi-s06.sh, scripts/nap-ts-order.test.mjs, scripts/nap-argmax.test.mjs, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; 'ℹ fail 0'; 'ℹ pass' bằng 'ℹ tests'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.s03lk_mau
+    paths: [scripts/zalo-import-daily.sh, scripts/apify-facebook-daily.sh, _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs]
+    expected: "exit 0; dòng 'awk:' in đường và phiên bản; hai khối '[locale phiên chấm]' và '[LC_ALL=C]', mỗi khối ba dòng 'mới:', 'mới-apify:', 'cũ (chỉ khối liệt kê):' cùng '6 dòng danh sách' cùng băm và '1 dòng cảnh báo' cùng băm; khối 'cây rỗng:' ba dòng cùng băm; cuối 'MAU OK'; should-NOT-fire: 'TS-RE-LECH', 'KHOI-LECH', 'DANH-SACH-LECH', 'CANH-BAO-LECH', 'MOI-HAI-BAN-LECH', 'THOAT-KHAC-0', 'MAU-SAI-SO', 'TRUOC-NAP-CHAM'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.s03lk_that
+    paths: [scripts/zalo-import-daily.sh, scripts/apify-facebook-daily.sh, _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs]
+    expected: "exit 0 trên máy thu; khối '[LC_ALL=C]' ba dòng cùng số dòng danh sách > 0, cùng băm danh sách và cảnh báo; dòng 'phần trước nạp (liệt kê + vòng lọc mốc, LAST = mốc mới nhất): mới <x> s · mới-apify <y> s · trần 10 s' với x, y ≤ 10; khối '[locale phiên chấm]' chỉ hai bản mới, dòng 'thứ tự ở locale phiên chấm … (thông tin, không chấm)'; cuối 'THAT OK'; should-NOT-fire: 'DANH-SACH-LECH', 'CANH-BAO-LECH', 'MOI-HAI-BAN-LECH', 'TRUOC-NAP-CHAM', 'THAT-RONG', 'KHOI-LECH', 'TS-RE-LECH', 'THOAT-KHAC-0'. Máy không có cây snapshot: thoát 2 'KHONG-CO-GOC' — không đo được ở đó, chấm ở máy thu"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.s03lk_cay
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, _acceptance/s03-liet-ke-snapshot-mot-lenh/probes/do.mjs]
+    expected: "exit 0; 'bản chép HEAD: exit 0 · … · fail 0'; 'cấy bỏ bước (c): exit 1 · … · fail 3' với ✖ đúng ba ca 0412-5 và 'đúng ba ca 0412-5: có'; 'cấy dời bước (c) lên trước vòng thu: exit 1' với 'ca lượt lành đỏ: có'; cuối 'CAY OK'; should-NOT-fire: 'CHEP-DO', 'CAY-KHONG-DO', 'CAY-KHONG-TRUNG', 'CAY2-KHONG-DO', 'CAY2-KHONG-TRUNG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,114 +1,158 @@
-// dac-trung-s06.test.mjs — hồ sơ huong-view-noi-that (CG12) E2 · AC-2: ma trận viết trước mọi mã S06 cho docDacDiemS06.
-// Kỳ vọng là bảng viết tay độc lập với bảng mã của mô-đun (không import MA_*). Chiều đỏ: bản sao mô-đun tráo mã hướng 6 ↔ 7.
-import { strict as assert } from "node:assert";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+// dac-trung-s06.test.mjs — E1 của TS1 (thuoc-tinh-nguon-s06): tầng, hướng, nội thất, pháp lý của tin S06.
+// Ma trận đọc từ bảng «Giá trị viết trước» của contract.md qua bộ đọc chung; tin giả dựng từ dòng thô thật đã che
+// (fixtures/s06-thuoc-tinh.json), không viết tay khuôn payload.
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { docDacTrungS06 } from "./dac-trung-s06.mjs";
+import { bangGiaTri } from "../../_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs";
 
-import { docDacDiemS06 } from "./dac-trung-s06.mjs";
+const BANG = bangGiaTri();
+const FIX = JSON.parse(readFileSync(new URL("./fixtures/s06-thuoc-tinh.json", import.meta.url), "utf8")).dong;
+const CAN_HO = 1010;
+const MA_HUONG = ["east", "west", "south", "north", "northeast", "southeast", "northwest", "southwest"]; // mã 1–8 của AC-3
 
-const HUONG = { 1: "east", 2: "west", 3: "south", 4: "north", 5: "northeast", 6: "southeast", 7: "northwest", 8: "southwest" };
-const NOI_THAT = { 1: ["furnished", "cao cấp"], 2: ["furnished", "đầy đủ"], 3: ["partially", "cơ bản"], 4: ["unfurnished", "bàn giao thô"] };
-const LOAI_HUONG = [
-  // [tên ô, loại hình, khoá đặt mã, khoá phải được đọc (null = không phát biểu)]
-  ["căn hộ ban công", "apartment", "balconydirection", "balconydirection"],
-  ["căn hộ chỉ cửa", "apartment", "direction", null],
-  ["nhà", "house", "direction", "direction"],
-  ["đất", "land", "direction", "direction"],
-];
+const doc = (dong, nhom = dong.category) => docDacTrungS06({ payload: dong.payload }, { nhom });
+const truong = (out, field) => out.filter((d) => d.field === field);
+/** Dòng fixture theo nhãn «danh mục·loại·khoá·chữ»; thiếu là lỗi fixture, không bỏ qua lặng. */
+const dongCo = (nhan) => {
+  const d = FIX.find((x) => x.nhan === nhan);
+  assert.ok(d, `fixture thiếu dòng ${nhan}`);
+  return d;
+};
+/** Bỏ khoá khác khỏi payload để ca chỉ đo đúng một khoá. */
+const chiKhoa = (dong, ...khoa) => {
+  const p = dong.payload;
+  const giu = (arr) => (arr ?? []).filter((x) => khoa.includes(x.id));
+  const payload = { type: p.type, feature_params: { compare: { items: giu(p.feature_params?.compare?.items) } }, params: giu(p.params) };
+  for (const k of khoa) if (p[k] != null) payload[k] = p[k];
+  return { ...dong, payload };
+};
 
-/** Ma trận đầy đủ; trả danh sách ô sai (tên ô + đã nhận) — dùng chung cho chiều xanh và chiều đỏ. */
-function chayMaTran(doc) {
-  const sai = [];
-  const o = (ten, ok, nhan) => { if (!ok) sai.push(`${ten}: ${JSON.stringify(nhan)}`); };
-  for (const [tenLoai, loai, khoa, khoaDoc] of LOAI_HUONG) {
-    for (const ma of Object.keys(HUONG)) {
-      const kq = doc({ payload: { [khoa]: Number(ma) } }, loai);
-      const huong = kq.phat.filter((x) => x.field === "direction_faces");
-      if (khoaDoc === null) o(`${tenLoai} ${ma}`, huong.length === 0 && kq.bo.length === 0, kq);
-      else {
-        o(`${tenLoai} ${ma}`, huong.length === 1 && huong[0].value === HUONG[ma] && huong[0].rule_id === `payload.${khoaDoc}`
-          && huong[0].evidence.khoa === khoaDoc && huong[0].evidence.ma === Number(ma), kq);
-      }
+test("bảng «Giá trị viết trước» đọc đủ 8 hướng, 9 pháp lý, 5 nội thất", () => {
+  assert.equal(BANG.huong.length, 8);
+  assert.equal(BANG.phapLy.length, 9);
+  assert.equal(BANG.noiThat.length, 5);
+  assert.equal(new Set(BANG.phapLy.map((x) => x.ma)).size, 9, "chín mã pháp lý khác nhau từng đôi");
+});
+
+// AC-1
+test("tầng: 1 và 10 từ dòng thật, 100 phát biểu; 0, 101, «abc» không", () => {
+  for (const nhan of ["1010·s·floornumber·(không nhãn):1", "1030·u·floornumber·(không nhãn):10"]) {
+    const d = chiKhoa(dongCo(nhan), "floornumber");
+    const out = truong(doc(d), "floor_raw");
+    assert.deepEqual(out, [{ field: "floor_raw", value: String(Number(d.payload.floornumber)), rule_id: "payload.floornumber" }], nhan);
+  }
+  const mau = chiKhoa(dongCo("1010·s·floornumber·(không nhãn):1"), "floornumber");
+  const voi = (v) => truong(doc({ ...mau, payload: { ...mau.payload, floornumber: v } }), "floor_raw");
+  assert.deepEqual(voi("100").map((x) => x.value), ["100"]);
+  assert.deepEqual(voi("007").map((x) => x.value), ["7"], "chữ số không đệm");
+  for (const rac of ["0", "101", "abc", "2.5", "", null]) assert.deepEqual(voi(rac), [], `tầng ${rac}`);
+});
+
+// AC-2
+for (const h of BANG.huong) {
+  test(`hướng nhà, đất, mặt bằng: «${h.chu}» → ${h.ma}`, () => {
+    for (const nhom of [1020, 1030, 1040]) {
+      const d = chiKhoa(dongCo(`${nhom}·s·direction·${h.chu}`), "direction");
+      assert.deepEqual(truong(doc(d), "direction_faces"), [{ field: "direction_faces", value: h.ma, rule_id: "payload.direction" }], `${nhom}`);
     }
-  }
-  for (const khoa of ["furnishing_sell", "furnishing_rent"]) {
-    for (const [ma, [value, nhan]] of Object.entries(NOI_THAT)) {
-      const kq = doc({ payload: { [khoa]: String(ma) } }, "apartment");
-      const f = kq.phat.filter((x) => x.field === "furnished");
-      o(`nội thất ${khoa} ${ma}`, f.length === 1 && f[0].value === value && f[0].rule_id === `payload.${khoa}`
-        && f[0].evidence.khoa === khoa && f[0].evidence.ma === Number(ma) && f[0].evidence.nhan === nhan, kq);
-    }
-  }
-  for (const [ma, value] of [[6, "so_rieng"]]) {
-    const kq = doc({ payload: { property_legal_document: ma } }, "apartment");
-    const f = kq.phat.filter((x) => x.field === "legal_status");
-    o(`pháp lý ${ma}`, f.length === 1 && f[0].value === value && f[0].rule_id === "payload.property_legal_document"
-      && f[0].evidence.khoa === "property_legal_document" && f[0].evidence.ma === ma && f[0].evidence.nhan && kq.bo.length === 0, kq);
-  }
-  for (const loai of ["house", "land", "commercial", "room", null]) for (const ma of [1, 2, 5, 6]) {
-    const kq = doc({ payload: { property_legal_document: ma } }, loai);
-    o(`pháp lý ${loai} ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === "chua-nhan", kq);
-  }
-  for (const [ma, lyDo] of [[1, "chua-nhan"], [2, "chua-nhan"], [5, "chua-nhan"], [3, "ma-la"], [4, "ma-la"]]) {
-    const kq = doc({ payload: { property_legal_document: ma } }, "apartment");
-    o(`pháp lý ${ma}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === lyDo, kq);
-  }
-  for (const [ten, v, lyDo] of [["mã lạ 9", 9, "ma-la"], ["mã rỗng", "", "trong"], ["mã chữ", "abc", "ma-la"]]) {
-    for (const khoa of ["direction", "furnishing_sell", "property_legal_document"]) {
-      const kq = doc({ payload: { [khoa]: v } }, "house");
-      o(`${ten} ${khoa}`, kq.phat.length === 0 && kq.bo.length === 1 && kq.bo[0].ly_do === lyDo && kq.bo[0].khoa === khoa, kq);
-    }
-  }
-  const vang = doc({ payload: {} }, "apartment");
-  o("khoá vắng", vang.phat.length === 0 && vang.bo.length === 0, vang);
-  const khongPayload = doc({}, null);
-  o("không payload", khongPayload.phat.length === 0 && khongPayload.bo.length === 0, khongPayload);
-  return sai;
+  });
 }
-
-test("HVN-AC-2 ma trận mã S06: hướng × loại, nội thất × khoá, pháp lý có nhãn và không, mã lạ, khoá vắng — mỗi ô đúng", () => {
-  const sai = chayMaTran(docDacDiemS06);
-  assert.deepEqual(sai, [], `HVN-AC-2: ô sai — ${sai.join(" · ")}`);
+test("hướng: chữ lạ hay vắng không phát biểu", () => {
+  const d = chiKhoa(dongCo("1020·s·direction·Hướng Nam"), "direction");
+  const doiChu = (chu) => ({ ...d, payload: { ...d.payload, feature_params: { compare: { items: [{ id: "direction", label: "Hướng cửa chính", value: chu }] } }, params: [] } });
+  assert.deepEqual(truong(doc(doiChu("Hướng Nam Nam")), "direction_faces"), []);
+  assert.deepEqual(truong(doc({ ...d, payload: { direction: d.payload.direction } }), "direction_faces"), [], "mã không kèm chữ");
 });
 
-test("HVN-AC-2 căn hộ có cả ban công và cửa khác nhau: chỉ đọc ban công", () => {
-  const kq = docDacDiemS06({ payload: { balconydirection: 6, direction: 7 } }, "apartment");
-  assert.deepEqual(kq.phat.map((x) => [x.value, x.rule_id]), [["southeast", "payload.balconydirection"]]);
+// AC-3
+for (let ma = 1; ma <= 8; ma++) {
+  test(`căn hộ: ban công mã ${ma} → ${MA_HUONG[ma - 1]}`, () => {
+    for (const loai of ["s", "u"]) {
+      const d = chiKhoa(dongCo(`1010·${loai}·balconydirection·(không nhãn):${ma}`), "balconydirection");
+      assert.deepEqual(truong(doc(d, CAN_HO), "direction_faces"),
+        [{ field: "direction_faces", value: MA_HUONG[ma - 1], rule_id: "payload.balconydirection" }], loai);
+    }
+  });
+}
+test("căn hộ chỉ có hướng cửa thì không phát biểu hướng", () => {
+  for (const h of BANG.huong) {
+    const d = chiKhoa(dongCo(`1010·s·direction·${h.chu}`), "direction");
+    assert.deepEqual(truong(doc(d, CAN_HO), "direction_faces"), [], h.chu);
+  }
+});
+test("căn hộ có cả hướng cửa và ban công: lấy ban công", () => {
+  const d = dongCo("1010·s·direction·Hướng Nam");
+  const out = truong(doc({ ...d, payload: { ...d.payload, balconydirection: "4" } }, CAN_HO), "direction_faces");
+  assert.deepEqual(out.map((x) => [x.value, x.rule_id]), [["north", "payload.balconydirection"]]);
+});
+test("ban công ngoài 1–8 không phát biểu", () => {
+  const d = chiKhoa(dongCo("1010·s·balconydirection·(không nhãn):1"), "balconydirection");
+  for (const rac of ["0", "9", "abc"]) assert.deepEqual(truong(doc({ ...d, payload: { ...d.payload, balconydirection: rac } }, CAN_HO), "direction_faces"), [], rac);
 });
 
-test("HVN-AC-2 chiều đỏ: bản sao tráo mã hướng 6 ↔ 7 thì ô «căn hộ ban công 6» đỏ", async () => {
-  const tam = mkdtempSync(join(tmpdir(), "hvn-ac2-"));
-  try {
-    const goc = dirname(new URL(import.meta.url).pathname);
-    for (const t of ["dac-trung-s06.mjs", "vocab.generated.mjs", "sdt-trong-chuoi.mjs"]) cpSync(join(goc, t), join(tam, t));
-    const nguon = readFileSync(join(tam, "dac-trung-s06.mjs"), "utf8");
-    const pha = nguon.replace("6: H.southeast, 7: H.northwest", "6: H.northwest, 7: H.southeast");
-    assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy bảng mã hướng để phá — thước không chạm vật");
-    writeFileSync(join(tam, "dac-trung-s06.mjs"), pha);
-    const { docDacDiemS06: docPha } = await import(pathToFileURL(join(tam, "dac-trung-s06.mjs")).href);
-    const sai = chayMaTran(docPha);
-    assert.ok(sai.some((s) => s.startsWith("căn hộ ban công 6:")), `HVN-AC-2 chiều đỏ: ô «căn hộ ban công 6» không đỏ — sai: ${sai.join(" · ")}`);
-  } finally {
-    rmSync(tam, { recursive: true, force: true });
+// AC-4
+const NOI_THAT_DONG = FIX.filter((x) => /·furnishing_(sell|rent)·/.test(x.nhan));
+for (const n of BANG.noiThat) {
+  test(`nội thất: «${n.chu}» → ${n.ma}`, () => {
+    const dong = NOI_THAT_DONG.filter((x) => x.nhan.endsWith(`·${n.chu}`));
+    assert.ok(dong.length > 0, `fixture không có tin nào mang chữ «${n.chu}»`);
+    for (const d0 of dong) {
+      const khoa = d0.nhan.split("·")[2];
+      const out = truong(doc(chiKhoa(d0, khoa)), "furnished");
+      assert.deepEqual(out, [{ field: "furnished", value: n.ma, rule_id: `payload.${khoa}` }], d0.nhan);
+    }
+  });
+}
+test("nội thất mã 3: tin bán «Hoàn thiện cơ bản» và tin thuê «Nhà trống» ra hai mã khác nhau", () => {
+  const ban = chiKhoa(dongCo("1020·s·furnishing_sell·Hoàn thiện cơ bản"), "furnishing_sell");
+  const thue = chiKhoa(dongCo("1020·u·furnishing_sell·Nhà trống"), "furnishing_sell");
+  assert.equal(ban.payload.furnishing_sell, thue.payload.furnishing_sell, "hai tin cùng mã nguồn");
+  assert.deepEqual([truong(doc(ban), "furnished")[0]?.value, truong(doc(thue), "furnished")[0]?.value], ["hoan_thien_co_ban", "nha_trong"]);
+});
+test("nội thất: chữ lạ hay vắng không phát biểu", () => {
+  const d = chiKhoa(dongCo("1020·s·furnishing_sell·Nội thất đầy đủ"), "furnishing_sell");
+  assert.deepEqual(truong(doc({ ...d, payload: { furnishing_sell: d.payload.furnishing_sell } }), "furnished"), [], "mã không kèm chữ");
+  const la = { ...d, payload: { ...d.payload, feature_params: { compare: { items: [{ id: "furnishing_sell", label: "Tình trạng nội thất", value: "Nội thất sang" }] } } } };
+  assert.deepEqual(truong(doc(la), "furnished"), []);
+});
+
+// AC-5
+for (const pl of BANG.phapLy) {
+  test(`pháp lý: «${pl.chu}» → ${pl.ma}`, () => {
+    const dong = FIX.filter((x) => x.nhan.endsWith(`·property_legal_document·${pl.chu}`));
+    assert.ok(dong.length > 0, `fixture không có tin nào mang chữ «${pl.chu}»`);
+    for (const d0 of dong) {
+      const out = truong(doc(chiKhoa(d0, "property_legal_document")), "documents_available");
+      assert.deepEqual(out, [{ field: "documents_available", value: pl.ma, rule_id: "payload.property_legal_document" }], d0.nhan);
+    }
+  });
+}
+test("pháp lý: chữ nguồn trùng mã số («1», «3») không phát biểu", () => {
+  for (const nhan of ["1010·s·property_legal_document·1", "1010·u·property_legal_document·3"]) {
+    assert.deepEqual(truong(doc(chiKhoa(dongCo(nhan), "property_legal_document")), "documents_available"), [], nhan);
   }
 });
 
-test("HVN-AC-2 chiều đỏ: bản sao đổi mã pháp lý 6 sang chờ sổ thì ô «pháp lý 6» đỏ", async () => {
-  const tam = mkdtempSync(join(tmpdir(), "hvn-ac2-"));
-  try {
-    const goc = dirname(new URL(import.meta.url).pathname);
-    for (const t of ["dac-trung-s06.mjs", "vocab.generated.mjs", "sdt-trong-chuoi.mjs"]) cpSync(join(goc, t), join(tam, t));
-    const nguon = readFileSync(join(tam, "dac-trung-s06.mjs"), "utf8");
-    const pha = nguon.replace("6: { value: L.so_rieng, nhan", "6: { value: L.cho_so, nhan");
-    assert.notEqual(pha, nguon, "chiều đỏ: không tìm thấy bảng mã pháp lý để phá — thước không chạm vật");
-    writeFileSync(join(tam, "dac-trung-s06.mjs"), pha);
-    const { docDacDiemS06: docPha } = await import(pathToFileURL(join(tam, "dac-trung-s06.mjs")).href);
-    const sai = chayMaTran(docPha);
-    for (const ten of ["pháp lý 6:"]) assert.ok(sai.some((x) => x.startsWith(ten)), `HVN-AC-2 chiều đỏ: ô «${ten}» không đỏ — sai: ${sai.join(" · ")}`);
-  } finally {
-    rmSync(tam, { recursive: true, force: true });
+// Chiều đỏ: bản phá đọc MÃ SỐ thay chữ (một bảng mã cho mọi danh mục) phải lệch ở ca mã 3 nội thất và ca pháp lý mã 4.
+test("chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4", () => {
+  const MA_NOI_THAT = { 1: "noi_that_cao_cap", 2: "noi_that_day_du", 3: "hoan_thien_co_ban", 4: "ban_giao_tho" };
+  const MA_PHAP_LY = { 1: "da_co_so", 2: "dang_cho_so", 3: "giay_to_khac", 4: "hop_dong_dat_coc", 5: "hop_dong_mua_ban", 6: "so_hong_rieng" };
+  const sai = [];
+  for (const [nhan, khoa, bang, field] of [
+    ["1020·u·furnishing_sell·Nhà trống", "furnishing_sell", MA_NOI_THAT, "furnished"],
+    ["1020·s·property_legal_document·Không có sổ", "property_legal_document", MA_PHAP_LY, "documents_available"],
+  ]) {
+    const d = chiKhoa(dongCo(nhan), khoa);
+    const dung = truong(doc(d), field)[0]?.value;
+    const pha = bang[d.payload[khoa]];
+    if (pha !== dung) sai.push(`${nhan}: mã ${d.payload[khoa]} → bản phá ${pha}, đúng ${dung}`);
   }
+  assert.equal(sai.length, 2, `bản phá phải lệch đúng hai ô, lệch: ${sai.join(" | ")}`);
+});
+
+test("tin không có khoá nào của TS1 không thêm phát biểu mới", () => {
+  const out = docDacTrungS06({ payload: { street_name: "Phố Huế" } }, { nhom: 1020 });
+  assert.deepEqual(out.filter((d) => ["floor_raw", "direction_faces", "furnished", "documents_available"].includes(d.field)), []);
 });
