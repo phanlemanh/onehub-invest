@@ -14,15 +14,18 @@ const TAM = mkdtempSync(join(tmpdir(), "da3-khop-"));
 after(() => rmSync(TAM, { recursive: true, force: true }));
 
 const nut = (id, ten, tinh, xa = [], o = {}) => ({ id, ten, tinh, xa: new Set(xa), khoa: khoaNut(ten, o.biDanh ?? []), diem: o.diem ?? null, mst: o.mst ?? null,
-  tier: o.tier ?? "xac_minh", nguonDuc: o.nguonDuc ?? null });
-const bg = (ten, tinh, xa = null, o = {}) => ({ ma: o.ma ?? "m1", ten_chuan: ten ? chuanKhop(ten) : null, tinh, xa, diem: o.diem ?? null, mst: o.mst ?? null, ly_do_trong: o.lyDo ?? null });
+  tier: o.tier ?? "xac_minh", nguonDuc: o.nguonDuc ?? null, quanCu: new Set(o.quanCu ?? []), cdt: new Set(o.cdt ?? []) });
+const bg = (ten, tinh, xa = null, o = {}) => ({ ma: o.ma ?? "m1", ten_chuan: ten ? chuanKhop(ten) : null, tinh, xa, diem: o.diem ?? null, mst: o.mst ?? null, ly_do_trong: o.lyDo ?? null,
+  dia_chi: o.diaChi ?? null, cdt: o.cdt ?? null });
 
 const N = [
   nut(1, "Sunrise City", "vn-hcmc", ["x-tan-hung"]),
   nut(2, "Masteri West Heights", "vn-hanoi", ["x-tay-mo"], { mst: "0101", diem: { lat: 21.0, lng: 105.75 } }),
   nut(3, "Happy One Central", "vn-hcmc"), nut(4, "Happy One Central", "vn-hcmc"),
-  nut(5, "Saigon Pearl", "vn-hcmc", ["x-thanh-my-tay"]),
-  nut(6, "The Manor", "vn-hanoi"),
+  nut(5, "Saigon Pearl", "vn-hcmc", ["x-thanh-my-tay"], { quanCu: ["binh thanh"] }),
+  nut(6, "The Manor", "vn-hanoi", [], { cdt: ["bitexco"] }),
+  // Nút đã xác minh kiểu ca #58 (Mạnh 08/12): quận cũ Gia Lâm, chủ đầu tư Vinhomes.
+  nut(10, "Ocean Park", "vn-hanoi", ["x-gia-lam"], { quanCu: ["gia lam"], cdt: ["vinhomes"] }),
   // Nút ứng viên do S06 đúc (mot_loi_khai, nguonDuc S06): ô «nút ứng viên nguồn khác» chạy trên nút này, không trên nút xác minh 5.
   nut(8, "Masteri Centre Point", "vn-hcmc", ["x-an-loi-dong"], { tier: "mot_loi_khai", nguonDuc: "S06" }),
 ];
@@ -37,7 +40,10 @@ const MA_TRAN = [
   ["K2", bg("Masteri West Heights", "vn-hanoi", null, { diem: { lat: 21.001, lng: 105.751 } }), undefined, { nga: "noi", can_cu: "K2", node_id: 2 }],
   ["diem-gan-ten-khac", bg("Lumi Hà Nội", "vn-hanoi", "x-tay-mo", { diem: { lat: 21.001, lng: 105.751 } }), undefined, { nga: "chua_noi", ly_do: "khong-khop" }],
   ["K3", bg("Sunrise City", "vn-hcmc", "x-tan-hung"), undefined, { nga: "noi", can_cu: "K3", node_id: 1 }],
-  ["T", bg("Saigon Pearl", "vn-hcmc", "x-khac"), undefined, { nga: "noi", can_cu: "T", node_id: 5 }],
+  ["T", bg("Saigon Pearl", "vn-hcmc", "x-khac", { diaChi: "92 Nguyễn Hữu Cảnh, Phường 22, Quận Bình Thạnh, Hồ Chí Minh" }), undefined, { nga: "noi", can_cu: "T", node_id: 5 }],
+  // T vào nút đã xác minh (Mạnh 08/12, ca #58): khác quận cũ, khác chủ đầu tư → chờ duyệt; trùng chủ đầu tư → nối.
+  ["T-xac-minh-khac-quan-khac-cdt", bg("Ocean Park", "vn-hanoi", null, { diaChi: "Số 1 Đào Duy Anh, Phường Phương Mai, Đống Đa, Hà Nội", cdt: "Tổng Công ty Hàng hải Việt Nam" }), undefined, { nga: "chua_noi", ly_do: "t-xac-minh-thieu-can-cu" }],
+  ["T-xac-minh-cung-cdt", bg("Ocean Park", "vn-hanoi", null, { diaChi: "Hà Nội", cdt: "Công ty CP Vinhomes" }), undefined, { nga: "noi", can_cu: "T", node_id: 10 }],
   ["hai-nut", bg("Happy One Central", "vn-hcmc"), undefined, { nga: "chua_noi", ly_do: "nhieu-nut" }],
   ["khac-tinh (cung-tinh)", bg("The Manor", "vn-hcmc"), undefined, { nga: "chua_noi", ly_do: "khong-khop" }],
   ["nut-ung-vien-nguon-khac", bg("Masteri Centre Point", "vn-hcmc", "x-khac"), undefined, { nga: "noi", can_cu: "T", node_id: 8 }],
@@ -46,22 +52,22 @@ const MA_TRAN = [
 const goc = (kq) => ({ nga: kq.nga, ...(kq.can_cu ? { can_cu: kq.can_cu } : {}), ...(kq.node_id ? { node_id: kq.node_id } : {}), ...(kq.ly_do ? { ly_do: kq.ly_do } : {}) });
 
 function kiemMaTran(fn) {
-  assert.equal(MA_TRAN.length, 12);
+  assert.equal(MA_TRAN.length, 14);
   for (const [ten, b, san, mong] of MA_TRAN) assert.deepEqual(goc(fn(b, N, san)), mong, `ô ${ten}`);
 }
 
-test("BN-AC-2 ma-tran-12-o", () => kiemMaTran(xepNga));
+test("BN-AC-2 ma-tran-14-o", () => kiemMaTran(xepNga));
 
 test("BN-AC-2 nut-chi-co-tinh-ra-T-khong-ra-K3", () => {
-  const kq = xepNga(bg("The Manor", "vn-hanoi", "x-ba-dinh"), N);
+  const kq = xepNga(bg("The Manor", "vn-hanoi", "x-ba-dinh", { cdt: "Bitexco Group" }), N);
   assert.deepEqual(goc(kq), { nga: "noi", can_cu: "T", node_id: 6 });
 });
 
 test("BN-AC-2 bi-danh-ngan-khong-tinh-trung", () => {
   const n = [nut(9, "Chung cư Hoàng Anh Gia Lai Lake View", "vn-da-nang", [], { biDanh: ["abc"] })];
   assert.deepEqual(goc(xepNga(bg("abc", "vn-da-nang"), n)), { nga: "chua_noi", ly_do: "khong-khop" });
-  const dai = [nut(9, "HAGL Lake View", "vn-da-nang", [], { biDanh: ["hoang anh lake view"] })];
-  assert.deepEqual(goc(xepNga(bg("Hoang Anh Lake View", "vn-da-nang"), dai)), { nga: "noi", can_cu: "T", node_id: 9 });
+  const dai = [nut(9, "HAGL Lake View", "vn-da-nang", [], { biDanh: ["hoang anh lake view"], quanCu: ["hai chau"] })];
+  assert.deepEqual(goc(xepNga(bg("Hoang Anh Lake View", "vn-da-nang", null, { diaChi: "Quận Hải Châu, Đà Nẵng" }), dai)), { nga: "noi", can_cu: "T", node_id: 9 });
 });
 
 test("BN-AC-6 noi-san-thang-khac-noi-san-chi-ghi", () => {
@@ -129,4 +135,28 @@ test("BN-AC-2 chieu-do: bo khop loc bo nut ung vien thi o nut-ung-vien-nguon-kha
   const m = await import(pathToFileURL(f).href);
   assert.throws(() => kiemMaTran(m.xepNga), /ô nut-ung-vien-nguon-khac/);
   assert.throws(() => kiemO(m.xepNga, "150m"), /ô K2 biên 150m \(nguong 300\)/);
+});
+
+test("BN-AC-2 t-xac-minh-quan-cu: Quận 2, Quận 9 cũ khớp TP Thủ Đức; quận khác không khớp", () => {
+  const n = [nut(11, "Estella Heights", "vn-hcmc", ["x-binh-trung"], { quanCu: ["thu duc"] })];
+  for (const dc of ["Đường Song Hành, Phường An Phú, Quận 2, Hồ Chí Minh", "Phường Long Thạnh Mỹ, Quận 9, Tp.HCM"])
+    assert.deepEqual(goc(xepNga(bg("Estella Heights", "vn-hcmc", null, { diaChi: dc }), n)), { nga: "noi", can_cu: "T", node_id: 11 }, dc);
+  assert.deepEqual(goc(xepNga(bg("Estella Heights", "vn-hcmc", null, { diaChi: "Phường 10, Quận 6, Hồ Chí Minh" }), n)),
+    { nga: "chua_noi", ly_do: "t-xac-minh-thieu-can-cu" });
+});
+
+test("BN-AC-2 t-xac-minh-chi-nut-xac-minh: nút ứng viên không cần quận hay chủ đầu tư", () => {
+  const n = [nut(12, "Ocean Park", "vn-hanoi", [], { tier: "mot_loi_khai", nguonDuc: "S06" })];
+  assert.deepEqual(goc(xepNga(bg("Ocean Park", "vn-hanoi", null, { diaChi: "Đống Đa, Hà Nội" }), n)), { nga: "noi", can_cu: "T", node_id: 12 });
+});
+
+test("BN-AC-2 chieu-do: bo chot T vao nut xac minh thi o T-xac-minh-khac-quan-khac-cdt do", async () => {
+  const src = readFileSync(join(LIB, "khop-du-an.mjs"), "utf8");
+  const tu = "trung[0].tier === CATALOG_TIER.xac_minh && !tXacMinhDuCanCu(b, trung[0])";
+  assert.ok(src.includes(tu), "đột biến không áp được");
+  const ban = src.replace(tu, "false").replace(/from "\.\/([^"]+)"/g, (_m, t) => `from "${pathToFileURL(join(LIB, t)).href}"`);
+  const f = join(TAM, "khop-dot-txm.mjs");
+  writeFileSync(f, ban);
+  const m = await import(pathToFileURL(f).href);
+  assert.throws(() => kiemMaTran(m.xepNga), /ô T-xac-minh-khac-quan-khac-cdt/);
 });

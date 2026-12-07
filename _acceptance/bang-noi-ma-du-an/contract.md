@@ -52,6 +52,9 @@ nối 172. S07, S10, S16 không có trong ô.
   - Kết cục có dạng `giu`, `noi:K2`, `noi:K3`, `chua_noi:nhieu-nut`, `chua_noi:khong-khop`, …
   - Nút khác tỉnh không bao giờ là ứng viên. Hai nút không bao giờ ra nối. Điểm gần mà tên khác không bao giờ ra nối.
   - Chiều đỏ: bản bỏ điều kiện cùng tỉnh thì ca khác tỉnh đỏ.
+  - T vào nút đã xác minh (Mạnh 08/12, Cổng Bằng chứng vòng 6, ca #58): chỉ ra `noi:T` khi quận, huyện cũ trong địa chỉ nguồn trùng
+    quận cũ của xã nút, hoặc chủ đầu tư trùng; không thì `chua_noi:t-xac-minh-thieu-can-cu`. Chiều đỏ: bản bỏ chốt này thì ô T vào
+    nút đã xác minh khác quận, khác chủ đầu tư đỏ.
 - **AC-3** Given DB, When dựng thẻ của một nguồn hai lần, Then:
   - Thẻ có tổng theo ngả và danh sách bản ghi mà bóng ra nút khác nối có sẵn.
   - Mẫu tách theo căn cứ × hạng và nguồn đúc của nút đích (xác minh · ứng viên S06 · ứng viên S08 · …), tối đa 20 mẫu mỗi ô, kèm
