@@ -1,40 +1,10 @@
-{"feature_plain":"Ô «Mã nguồn chưa nối» trên màn Danh bạ của Ops đếm đủ các nguồn danh mục. Dự án S07, S16 trùng rõ với một dự án có sẵn trong danh bạ được nối vào đó qua thẻ luật duyệt mẫu trước khi áp, đảo được. S09 chỉ hiện theo đường nối của DA42.",
-"scope_plain":"Bản 27/11 thu nhỏ DA3 sau khi DA42, DA55 áp: S09 rút khỏi đường ghi, còn ghi S07 và S16.",
-"will_do":[
-{"id":"AC-1","p":"Sẽ đổi mỗi dự án của năm nguồn danh mục về một bản ghi cùng khuôn, số đếm khớp phép đếm độc lập trên bản chép."},
-{"id":"AC-2","p":"Sẽ xếp mỗi bản ghi vào đúng một ngả căn cứ (gần nhau ≤ 300 m và trùng tên, cùng phường và trùng tên, trùng tên đúng một dự án cùng tỉnh, hoặc chưa nối)."},
-{"id":"AC-3","p":"Sẽ dựng thẻ luật chỉ đọc, mẫu tách theo hạng và nguồn đúc của dự án đích, không in mã dự án nguồn."},
-{"id":"AC-4","p":"Sẽ chỉ ghi khi băm thẻ khớp, trong một giao dịch, không đụng dự án danh bạ hay dòng nối S08, S09 có sẵn."},
-{"id":"AC-5","p":"Sẽ đảo được từng luật; đảo đủ luật của một nguồn là lùi trọn, không xoá dòng nào."},
-{"id":"AC-6","p":"Sẽ giữ nối có sẵn của S16 và từ chối mọi lệnh ghi cho S08 (của DA55) và S09 (của DA42)."},
-{"id":"AC-7","p":"Sẽ giữ nguyên đầu ra của các bên đọc danh bạ trước áp, sau áp và sau đảo."},
-{"id":"AC-8","p":"Sẽ cho ô đếm thêm S07, S16; S09 theo tập của DA42; S10 và S09 tập cũ hiện dòng riêng, không cộng vào ô."},
-{"id":"AC-9","p":"Sẽ cho ô trên dữ liệu thật báo tách hai hiệu ứng: đổi phạm vi đếm 370 → 6.169, rồi nối thêm 6.169 → 5.813."}],
-"wont_do":[
-{"id":"OOS-1","p":"KHÔNG ghi nối S09 — DA42 giữ đường nối S09 duy nhất."},
-{"id":"OOS-2","p":"KHÔNG hợp hai tập dự án S09 thành một danh mục — việc của DA42, DA66."},
-{"id":"OOS-3","p":"KHÔNG đúc dự án mới cho bản ghi chưa khớp — việc của DA62."},
-{"id":"OOS-4","p":"KHÔNG nâng hạng dự án ứng viên khi có nguồn thứ hai xác nhận — việc của DA62."},
-{"id":"OOS-5","p":"KHÔNG làm thẻ duyệt từng cặp trên màn — việc của DA60."},
-{"id":"OOS-6","p":"KHÔNG nối theo căn cứ «gần trong 1 km, tên trùng một phần» (K4) — 3 ca, để DA60."},
-{"id":"OOS-7","p":"KHÔNG gộp hai bảng nối cũ thành một — việc của DA61."},
-{"id":"OOS-8","p":"KHÔNG thêm loại mã nhà nước — chưa có dữ liệu nạp."},
-{"id":"OOS-9","p":"KHÔNG tìm tỉnh cho S10 — nguồn không có vị trí."},
-{"id":"OOS-10","p":"KHÔNG ghi S08 — DA55 giữ thẻ luật S08; DA3 chỉ chạy bóng đối chiếu."},
-{"id":"OOS-11","p":"KHÔNG sửa bộ khớp cho quy ước dự án con có cha — 6 ca S08 chỉ liệt trên thẻ."},
-{"id":"OOS-12","p":"KHÔNG chuyển S16 khỏi danh sách chép cứng, không làm S11, không thêm nút «Duyệt cả loạt»."},
-{"id":"OOS-13","p":"KHÔNG áp lên DB máy thu trong mã — áp theo hồ sơ áp, có chữ ký Cổng Bằng chứng."}],
-"coverage_plain":[
-{"i":0,"p":"Mỗi nguồn × mỗi trường (tên, tỉnh, phường, toạ độ, chủ đầu tư…) có phép đếm độc lập (AC-1 bộ chuyển)."},
-{"i":1,"p":"Mỗi ngả căn cứ có một ô viết trước, kể cả ô biên 300 m (AC-2 xếp ngả)."},
-{"i":2,"p":"Mỗi hạng dự án đích — đã xác minh, ứng viên S06, ứng viên S08 — có số đếm trên thẻ (AC-3, AC-9)."},
-{"i":3,"p":"Thẻ, áp, áp lại, băm lệch, đảo, đảo lại và lùi trọn đều có phép đo (AC-3 tới AC-5)."},
-{"i":4,"p":"Nối có sẵn và các nguồn thuộc hàng khác (S08, S09) đều có phép từ chối kèm đối chứng (AC-6)."},
-{"i":5,"p":"Các bên đọc danh bạ và con số ô trên màn được so trước và sau (AC-7, AC-8)."},
-{"i":6,"p":"Toàn chuỗi chạy trên bản chép dữ liệu thật, đối chiếu bộ đo đóng băng (AC-9)."}],
-"gap_probe_plain":[
-{"i":0,"p":"Cách hiện hai tập dự án S09 có lối khác còn sống, nên thành câu hỏi Hỏi-3 cho anh, kèm số từng lối."},
-{"i":1,"p":"Thiết kế còn đưa S09 vào lệnh áp; đã sửa, và phép đo nay thử đủ ba đường ghi S09 bị từ chối."},
-{"i":2,"p":"Ngưỡng K2 ghi nhầm 200 m; đã sửa về 300 m như mã, thêm ô biên và danh sách lùi gồm K2."},
-{"i":3,"p":"Số nền của ô có cộng nhầm dòng S10; đã tách số và đo bằng đúng phép cộng của màn."},
-{"i":4,"p":"Số lối khác của Hỏi-2 sai; đã thêm bảng «lối khác → tiêu chí đổi» cho cả ba câu."}]}
+{
+  "feature_plain": "Người vận hành thấy dự án của các nguồn danh mục được nối vào đúng dự án có sẵn trong danh bạ, mỗi cặp có căn cứ và đảo lại được; ô «Mã nguồn chưa nối» trên Ops đếm đủ các nguồn.",
+  "decisions": [
+    {
+      "id": "E10",
+      "q": "Bảng 347 cặp nối dự án S07 đã đủ đúng để áp chưa?",
+      "why": "Ba người chấm độc lập đều nói Chưa đạt. 342 cặp đúng, 1 cặp sai: #58 nối «Ocean Park» vào «Vinhomes Ocean Park 1», khác quận, khác chủ đầu tư. Cặp này nằm trong nhóm nối chỉ vì trùng tên cùng tỉnh (257 cặp); muốn lùi riêng #58 thì phải lùi cả nhóm. Hai cặp chưa chắc chưa có ghi chú xác minh: #107 The Heritage Láng Hạ, #293 Sunshine River Park. Tệp cặp nối trình hội đồng còn số cũ (nhóm trùng tên 274), lệch bản thẻ mới (257), phải sinh lại trước khi áp. Máy khuyên: Chưa đạt vì #58 — gỡ #58 khỏi lượt áp, siết luật nhóm trùng tên khi gặp dự án đã xác minh (đòi thêm quận hoặc chủ đầu tư), ghi chú hay gỡ #107, #293."
+    }
+  ]
+}
