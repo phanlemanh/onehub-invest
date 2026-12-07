@@ -752,6 +752,8 @@ executors:
     pb18_pha: "node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs"   # data-api-lien-he-nguoi-ban-trong-tin E9 — chiều đỏ bảy ô trên bản chép tạm
     dapi_bdl_pha: "node _acceptance/data-api-bang-duong-lop/probes/pha.mjs"   # data-api-bang-duong-lop E4 — chiều đỏ năm ô trên bản chép tạm
     dapi_bdl_pham_vi: "node _acceptance/data-api-bang-duong-lop/probes/pham-vi.mjs"   # data-api-bang-duong-lop E6 — ranh giới, lớp một chỗ, tài liệu, typecheck
+    dapi_vercel: "cd data-api && node scripts/kiem-vercel-build.mjs"   # data-api-co-ban-chay E1–E4 — vercel build tại máy như project Vercel, phục vụ hàm đã dựng, ba ô đỏ đối chứng
+    dapi_cbc_pham_vi: "node _acceptance/data-api-co-ban-chay/probes/pham-vi.mjs"   # data-api-co-ban-chay E5 — lệnh lùi trong README, vercel.json, ranh giới tệp, không lộ tên miền/tài khoản
     dapi_smp_route: "bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs"   # data-api-schema-mau-du-bang-property E1, E2 — mọi đường openapi trên DB mẫu
     dapi_smp_hinh: "bash db/db-thu.sh oneinvest_suite_dapi_smp_hinh --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs"   # data-api-schema-mau-du-bang-property E3 — hình cột khớp DB thật
     dapi_smp_pham_vi: "node _acceptance/data-api-schema-mau-du-bang-property/probes/pham-vi.mjs"   # data-api-schema-mau-du-bang-property E5 — ranh giới tệp
