@@ -110,6 +110,19 @@ export async function makeFlowSchema(
          VALUES ($1,$2,$3,$4,'bài thử',$5,$5,$6,$7)`,
         [id, snap, agent, group, vn(posted), media === null ? null : JSON.stringify(media), files === null ? null : JSON.stringify(files)],
       )
+  // DF7 (DA14 chi-so-muc-gan): «Có phường» và «đủ trường lõi» của 600 chỉ nhận khu cấp phường — lược đồ máy thu của fixture mang
+  // cây khu vực thật (thị trường → phường) cho các area_id của OFFERS. Lược đồ cloud (migrate=false) tự chèn khu của nó.
+  // Chỉ chèn khu mà tin của lượt dùng (và thị trường cha), bỏ qua mã đã có: bảng LIKE không có khoá chính, ca tự chèn khu (GGC)
+  // chèn trùng mã sẽ nhân đôi phép nối của 600.
+  if (migrate && tables.includes("areas")) {
+    const CAY: [string, string | null, string, string][] = [["vn-hanoi", null, "market", "Hà Nội"], ["vn-hcmc", null, "market", "TP HCM"],
+      ["vn-hanoi-a", "vn-hanoi", "submarket", "Phường A"], ["vn-hcmc-x", "vn-hcmc", "submarket", "Phường X"], ["vn-hcmc-y", "vn-hcmc", "submarket", "Phường Y"]]
+    const dung = new Set(offers.map((o) => o[6]).filter(Boolean) as string[])
+    for (const [id, parent] of CAY) if (dung.has(id) && parent) dung.add(parent)
+    for (const [id, parent, type, name] of CAY.filter(([id]) => dung.has(id)))
+      await admin.query(`INSERT INTO "${schema}".areas (id, parent_id, region_type, name, country_code) SELECT $1,$2,$3,$4,'VN'
+        WHERE NOT EXISTS (SELECT 1 FROM "${schema}".areas WHERE id = $1)`, [id, parent, type, name])
+  }
   for (const [id, source, kind, type, price, area, areaId, seen, postIds, linked] of offers) {
     await admin.query(
       `INSERT INTO "${schema}".sale_offers (offer_id, source, kind, property_type, price_vnd, area_m2, area_id, first_seen, last_seen, post_ids, confidence, n_reposts)

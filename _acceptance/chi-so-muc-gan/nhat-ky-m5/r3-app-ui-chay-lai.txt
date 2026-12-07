@@ -1,0 +1,29 @@
+sha 38551d2e90b3bf850dc12e48bfb902d43a483de6 bat dau 2026-12-04T00:27:02Z
+{ 4.46 6.05 8.92 }
+suite-neu-doi: chạy app_ui — đổi CONTEXT.md (+17 tệp trong vùng)
+﹣ CGT-DC đối chiếu DB máy thu chỉ đọc (0.205791ms) # chạy riêng qua executor can_gia_tot_doi_chieu
+﹣ CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước (0.132084ms) # chạy riêng qua executor cg19_ac2
+﹣ CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận (0.149166ms) # chạy riêng qua executor cg19_ac2
+✔ CG9-AC-7 /v1/deals data-api: kind vắng/sale/rent_lt, số = bảng, trường cũ đủ, lọc area/market/limit/min_discount, kind sai → 400 (56.134333ms)
+✔ CG9-AC-7 /api/v1/deals app (token ops): kind, số = bảng, trường cũ đủ, kind sai → 400, bảng thiếu/rỗng → 200 (8.91225ms)
+﹣ TRMA-AC-1 ghi chen giữa hai phép đếm: cùng ảnh chụp thì không lệch; cách đọc cũ lệch đúng 1 (0.465042ms) # chạy riêng qua executor tir_mot_anh
+﹣ TRMA-AC-2 lệch thật một dòng vẫn đỏ, thông điệp ghim (0.078459ms) # chạy riêng qua executor tir_mot_anh
+﹣ TRMA-AC-3 giao dịch chỉ đọc và ngắn: ghi bị từ chối; xong hay ném đều trả pool và ra khỏi giao dịch (0.054875ms) # chạy riêng qua executor tir_mot_anh
+﹣ E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp viết trước; bản phá đếm trong trang đỏ LECH CAU CU (0.16225ms) # chạy riêng qua executor tir_doi_chieu
+﹣ E4B-AC-3 biên: mỗi sort bản mới dưới 700 ms, đo xen kẽ với bản trước vòng (0.040375ms) # chạy riêng qua executor tir_doi_chieu
+﹣ E4B-AC-7 khối đo thời gian của E4b giống hệt bản trước vòng; bản phá đổi trần đỏ TRAN BI NOI (0.034958ms) # chạy riêng qua executor tir_doi_chieu
+﹣ TCT-AC-2-doc mỗi trường đọc về đúng, chỉ đọc cột được lên cloud (0.339833ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-5 truy vấn: mọi ca không hiện đều null, khớp getOfferPhone (0.091959ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-7 tin cùng tiêu chí đúng ma trận (0.052875ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-3 sáu trạng thái ô liên hệ giống trên thẻ (0.052334ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-3, TCT-AC-4, TCT-AC-5 qua phản hồi HTTP thật (0.126834ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+  ℹ kiểm kê: 36 điểm vào, 1222 tệp trong các bao đóng
+ℹ tests 1415
+ℹ suites 154
+ℹ pass 1401
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 14
+ℹ todo 0
+ℹ duration_ms 546912.005833
+__EXIT=0 ket thuc 2026-12-04T00:36:22Z

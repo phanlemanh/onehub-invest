@@ -143,6 +143,12 @@ export const OFFER_BLOCK_LABEL = "Toà · theo tin đăng";
 /** Nhãn ô chữ phân khu, cụm đọc từ bài (`subdivision_name_post`, RESO `SubdivisionName`) — chưa đối chiếu Danh bạ (PL37). */
 export const OFFER_SUBZONE_LABEL = "Phân khu · theo tin đăng";
 
+/** TS1: bốn dòng Thông số đọc từ trường người đăng điền trong tin (`floor_raw`, `direction_faces`, `furnished`, `documents_available`). */
+export const OFFER_FLOOR_LABEL = "Tầng · theo tin đăng";
+export const OFFER_DIRECTION_LABEL = "Hướng · theo tin đăng";
+export const OFFER_FURNISHED_LABEL = "Nội thất · theo tin đăng";
+export const OFFER_DOCUMENTS_LABEL = "Pháp lý · theo tin đăng";
+
 /** Tên thị trường dạng ngắn cho dòng vị trí của thẻ: bỏ tiền tố hành chính «Thành phố »/«Tỉnh ». */
 export const marketShortName = (name: string): string => name.replace(/^(Thành phố|Tỉnh)\s+/u, "");
 
