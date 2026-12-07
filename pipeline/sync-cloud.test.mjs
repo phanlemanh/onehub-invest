@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import * as SC_HT10 from "./sync-cloud.mjs";
 
 import {
   ADVISORY_KEY,
@@ -12,6 +13,7 @@ import {
   SOURCE_EXCLUDE,
   assertNoTag,
   buildSwapSql,
+  runMain,
   chunkRows,
   dichKhongPhaiBang,
   dollarTag,
@@ -200,6 +202,7 @@ test("buildSwapSql: một giao dịch, DELETE trước INSERT, upsert giữ-ch�
   const sql = buildSwapSql({ runId: "r1", readAt: "2026-10-23 01:00:00+00", plan, counts, columns, pause: 2 });
   assert.match(sql, /^BEGIN;/);
   assert.match(sql, /COMMIT;$/);
+  assert.match(sql, /> interval '300 seconds' THEN[^;]*ERRCODE = '57014';\s+END IF;\s+END \$han\$;\nCOMMIT;$/, "câu kiểm tổng đứng ngay trước COMMIT");
   assert.equal(sql.match(/BEGIN;/g).length, 1);
   assert.equal(sql.match(/COMMIT;/g).length, 1);
   assert.ok(sql.includes(`pg_advisory_xact_lock(${ADVISORY_KEY})`));
@@ -460,6 +463,76 @@ test("SM1-AC-6 câu đọc dq_check_results loại đúng dòng s03-moc-ngay, b�
   assert.equal(childFilterSql("offer_price_rank"), ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`, "lọc cha sống giữ nguyên");
 });
 
+test("HT10-AC-8 dongXong: khuôn dòng lượt xong của runMain giữ phần đầu TT1 và nối «; kieu <kiểu>»", () => {
+  const d = SC_HT10.dongXong({ runId: "20261203030000-0a1b2c", total: 7, counts: { a: 3, b: 4 }, timings: { read: 1.25, swap: 2 } , kieu: "tang-dan" },
+    new Date("2026-12-03T03:00:00Z"), new Date("2026-12-03T03:01:00.500Z"));
+  assert.equal(d, "sync xong 2026-12-03T03:01:00.500Z (run 20261203030000-0a1b2c): 7 dòng, 2 bảng; read 1.3s · swap 2.0s; tổng 60.5s; leak gate PASS; kieu tang-dan");
+  assert.match(d, /^sync xong (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) \(run (\d{14})-[0-9a-f]+\)/, "phần đầu khớp khuôn TT1");
+});
+
+test("HT10 swapPgConn: lỗi pg qua kết nối tráo giữ mã SQLSTATE, mật khẩu vẫn bị che", async () => {
+  const { swapPgConn } = await import("./sync-cloud.mjs");
+  const MK = "mk-bi-mat-123";
+  for (const code of ["22012", "57014"]) {
+    class Client {
+      on() {}
+      async connect() {}
+      async end() {}
+      async query() { const e = new Error(`lỗi với ${MK}`); e.code = code; throw e; }
+    }
+    const c = await swapPgConn({ host: "h", port: 1, user: "u", password: MK }, { Client, ssl: false }).connect();
+    await assert.rejects(c.query("SELECT 1"), (e) => e.code === code && !e.message.includes(MK) && e.message.includes("***"));
+  }
+  // Lỗi không mã (đứt kết nối) vẫn không mã — nhánh tráo coi là «không rõ đã COMMIT».
+  class Dut { on() {} async connect() {} async end() {} async query() { throw new Error("Connection terminated unexpectedly"); } }
+  const d = await swapPgConn({ host: "h", port: 1, user: "u", password: MK }, { Client: Dut, ssl: false }).connect();
+  await assert.rejects(d.query("SELECT 1"), (e) => e.code === undefined);
+});
+
+test("HT10 daLuiChac: mã SQLSTATE thường = đã lùi; 08xxx, 57P0x, XXxxx và không mã = không chắc", async () => {
+  const { daLuiChac } = await import("./sync-cloud.mjs");
+  for (const c of ["22012", "23503", "57014", "40001", "P0001"]) assert.equal(daLuiChac(c), true, c);
+  for (const c of ["08006", "08003", "57P01", "57P02", "57P03", "XX000", "XX001", undefined, "", "ECONNRESET"]) assert.equal(daLuiChac(c), false, String(c));
+});
+
+test("HT10 E10 runDoToc: DB đích thiếu bảng/view của FILL → thoát 2 nêu tên, không chạy lượt khô", async () => {
+  const { runDoToc } = await import("./sync-cloud.mjs");
+  const loi = [];
+  const local = { query: async (sql, v) => (/to_regclass/.test(sql) ? { rows: v[0].filter((t) => t === "offer_registry_link" || t === "registry_buildings").map((t) => ({ t })) } : assert.fail("không được đọc gì khác")) };
+  const ma = await runDoToc({ local, err: (s) => loi.push(s), out: () => {}, fill: ["sale_offers", "offer_registry_link", "registry_buildings"] });
+  assert.equal(ma, 2);
+  assert.match(loi.join("\n"), /thiếu 2 bảng\/view của FILL: offer_registry_link, registry_buildings — áp migration/);
+});
+
+// HT10 AC-6 (soát mã vòng 5, G3): mã cũ để NaN lọt, trần và lượt đối soát mất mà không báo.
+const BIEN_SAI = {
+  CLOUD_SYNC_TRAN_GIAY: ["", "abc", "0", "-5", "10s", "NaN"],
+  CLOUD_SYNC_TRAN_TRON_GIAY: ["", "abc", "0", "-5", "10s", "NaN"],
+  CLOUD_SYNC_TRON_GIO: ["", "abc", "24", "-1", "1.5", "10s", "NaN"],
+};
+for (const [ten, sai] of Object.entries(BIEN_SAI)) for (const v of sai) {
+  test(`HT10-AC-6/bien: ${ten}=${JSON.stringify(v)} → dừng ngay, nêu tên và giá trị, không lời gọi nào`, async () => {
+    let goi = 0;
+    const dem = async () => { goi++; throw new Error("không được gọi"); };
+    const loi = [];
+    const ma = await runMain({ local: { query: dem }, exec: dem, sourceEntries: [], env: { [ten]: v }, out: () => {}, err: (x) => loi.push(x) });
+    assert.equal(ma, 1);
+    assert.match(loi.join("\n"), new RegExp(`SYNC FAIL \\[env\\] .*${ten}=${JSON.stringify(v)} không hợp lệ`));
+    assert.equal(goi, 0);
+  });
+}
+test("HT10-AC-6/bien: giờ đối soát 0, 23, 03 được nhận — qua bước kiểm biến, tới lời gọi catalog", async () => {
+  for (const v of ["0", "23", "03"]) {
+    let goi = 0;
+    const loi = [];
+    const dem = async () => { goi++; throw new Error("cloud giả"); };
+    assert.equal(await runMain({ local: { query: dem }, exec: dem, sourceEntries: [], env: { CLOUD_SYNC_TRON_GIO: v }, out: () => {}, err: (x) => loi.push(x) }), 1);
+    assert.match(loi.join("\n"), /SYNC FAIL \[catalog\] /, v);
+    assert.ok(goi > 0, v);
+  }
+});
+
+
 // bai-anh-thanh-tin-s03 (_acceptance/bai-anh-thanh-tin-s03) — GT9-AC-8: tin S03 đọc từ ảnh ở lại máy thu khi DB đã áp 119.
 test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì sáu bảng loại tin đọc từ ảnh, bảng con giữ lọc cha sống", () => {
   for (const t of ["sale_offers", "sellers", "properties", "areas"]) assert.equal(childFilterSql(t), childFilterSql(t, { coAnh: false }), t);
@@ -496,7 +569,8 @@ async function cauDocSyncOnce(mod, coView) {
     },
   };
   const exec = async () => { throw new Error("lượt khô không được gọi cloud"); };
-  await assert.rejects(mod.syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [] }),
+  await assert.rejects(mod.syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [],
+    kieu: "tron", so: { trangThai: "rong", bang: new Map() } }),
     (e) => e.phase === "read" && e.message.includes("dung-thu-gt9"));
   return new Map(BANG_ANH.map((t, i) => [t, doc[i] ?? ""]));
 }
@@ -531,7 +605,8 @@ test("GT9-AC-8 thiếu view lọc mà có sổ bài ảnh: dừng đồng bộ, 
     },
   };
   const exec = async () => { throw new Error("lượt khô không được gọi cloud"); };
-  await assert.rejects((await import("./sync-cloud.mjs")).syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [] }),
+  await assert.rejects((await import("./sync-cloud.mjs")).syncOnce({ local, exec, log: () => {}, kho: true, fill: BANG_ANH, sourceTokens: ["tenthu"], sourceEntries: [],
+    kieu: "tron", so: { trangThai: "rong", bang: new Map() } }),
     /thiếu view s03_image_offer_ids/, "GT9-AC-8 đóng khi hỏng: syncOnce phải dừng");
   assert.deepEqual(doc, [], "GT9-AC-8 đóng khi hỏng: không câu đọc nào được chạy trước khi dừng");
   const hong = await banSaoMoDun(new URL("./sync-cloud.mjs", import.meta.url), "if (anh?.ok !== true && anh?.so === true) {", "if (false) {");

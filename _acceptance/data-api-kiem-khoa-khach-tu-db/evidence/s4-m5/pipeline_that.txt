@@ -1,0 +1,15 @@
+$ node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T16:14:49Z · tải 9.58
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/pb14-r1-20261204T151451Z/pipeline_that.log)
+SLT-DC-10 lần một 30 · lần hai 0 · --thu 0 · tầng {"chu-bai":{"co":5670,"chon":10},"moi-nhan":{"co":5350,"chon":10},"van-bo":{"co":72530,"chon":10}}
+  ✔ SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 (72552.4945ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (914051.773667ms)
+ℹ tests 37
+ℹ suites 2
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4657852.523375
+__EXIT=0 · 4666s
