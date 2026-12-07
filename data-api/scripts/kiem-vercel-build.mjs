@@ -9,6 +9,9 @@
 //                open (/v1/markets not 401) — the checker's own red pair.
 //   do-runtime   the old `functions` block with runtime "@vercel/node@5" put back → build must fail with
 //                «Function Runtimes must have a valid version».
+//   do-phien-ban kiem-ban-chay given an expected version ≠ API_VERSION must fail (version = API_VERSION is a relation).
+//   do-loi-vao   a root server.ts importing hono is planted → the entry check must fail (it would win the Hono entry
+//                search before src/app).
 //   do-framework the `framework` pin removed, preset «Other» → no Hono entry (build fails or builds without one):
 //                /health would not be served.
 //
@@ -62,6 +65,12 @@ else {
   }
 }
 const vercelJsonGoc = readFileSync(join(GOC, "vercel.json"), "utf8");
+// Phiên bản kỳ vọng đọc từ nguồn (src/app.ts), không ghi cứng: /health phải trả đúng nó.
+const API_VERSION = readFileSync(join(GOC, "src/app.ts"), "utf8").match(/export const API_VERSION = "([^"]+)"/)?.[1];
+if (!API_VERSION) {
+  console.error("kiem-vercel-build: không đọc được API_VERSION trong src/app.ts");
+  process.exit(1);
+}
 
 function dung(vercelJson, framework) {
   writeFileSync(join(ban, "vercel.json"), vercelJson);
@@ -83,6 +92,13 @@ function dung(vercelJson, framework) {
   });
 }
 const cauHinh = () => JSON.parse(readFileSync(join(ban, ".vercel/output/config.json"), "utf8"));
+// Lối vào phải đúng src/app.js sau route bắt mọi đường; trả câu lỗi ghim, hoặc null khi đúng.
+const loiVaoSai = () => {
+  const vc = loiVaoHono();
+  if (!vc || vc.handler !== "src/app.js") return `lối vào Hono phải là src/app.js, thấy ${vc ? vc.handler : "không có index.func"}`;
+  if (!cauHinh().routes?.some((x) => x.src === "/(.*)" && x.dest === "/")) return "thiếu route bắt mọi đường về lối vào Hono";
+  return null;
+};
 const loiVaoHono = () => {
   const p = join(ban, ".vercel/output/functions/index.func/.vc-config.json");
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
@@ -93,10 +109,8 @@ const loiVaoHono = () => {
   const r = dung(vercelJsonGoc, null);
   if (r.status !== 0) hong("goc", `vercel build thoát ${r.status}: ${(r.stderr || r.stdout).trim().split("\n").slice(-3).join(" | ")}`);
   else {
-    const vc = loiVaoHono();
-    const catchAll = cauHinh().routes?.some((x) => x.src === "/(.*)" && x.dest === "/");
-    if (!vc || vc.handler !== "src/app.js") hong("goc", `lối vào Hono phải là src/app.js, thấy ${vc ? vc.handler : "không có index.func"}`);
-    else if (!catchAll) hong("goc", "thiếu route bắt mọi đường về lối vào Hono");
+    const sai = loiVaoSai();
+    if (sai) hong("goc", sai);
     else {
       ghi("ĐẠT goc: vercel build thoát 0, một lối vào Hono src/app.js, route bắt mọi đường");
       // Phục vụ hàm đã dựng trong tiến trình này, môi trường như Vercel production (VERCEL=1, không DATA_API_AUTH).
@@ -116,11 +130,17 @@ const loiVaoHono = () => {
       const chay = () => new Promise((ok) => {
         // spawnSync chặn vòng sự kiện nên máy chủ không trả lời được — chạy kiểm bằng tiến trình con không đồng bộ.
         import("node:child_process").then(({ execFile }) =>
-          execFile("bash", [join(GOC, "scripts/kiem-ban-chay.sh"), url], (e, so, se) => ok({ status: e ? e.code : 0, out: so + se })));
+          execFile("bash", [join(GOC, "scripts/kiem-ban-chay.sh"), url, canVer], (e, so, se) => ok({ status: e ? e.code : 0, out: so + se })));
       });
+      let canVer = API_VERSION;
       let k = await chay();
       if (k.status === 0) ghi(`ĐẠT goc-phuc-vu: ${k.out.trim().replace(/\n/g, " · ")}`);
       else hong("goc-phuc-vu", k.out.trim());
+      canVer = `${API_VERSION}-khac`; // phiên bản kỳ vọng lệch → lệnh kiểm phải đỏ ở quan hệ version = API_VERSION
+      k = await chay();
+      if (k.status === 1 && k.out.includes(`KHÔNG ĐẠT /health: version ${API_VERSION}, cần ${canVer}`)) ghi(`ĐẠT do-phien-ban: kiem-ban-chay đỏ «KHÔNG ĐẠT /health: version ${API_VERSION}, cần ${canVer}»`);
+      else hong("do-phien-ban", `kiem-ban-chay phải đỏ khi version lệch, thấy thoát ${k.status}: ${k.out.trim()}`);
+      canVer = API_VERSION;
       process.env.DATA_API_AUTH = "off"; // trên Vercel: cấu hình sai → /health 503
       k = await chay();
       if (k.status === 1 && /KHÔNG ĐẠT \/health: mã 503/.test(k.out)) ghi("ĐẠT do-cau-hinh: kiem-ban-chay đỏ «KHÔNG ĐẠT /health: mã 503»");
@@ -159,9 +179,19 @@ const loiVaoHono = () => {
   else hong("do-framework", `bỏ ghim framework phải mất lối vào Hono, thấy lối vào ${vc.handler}`);
 }
 
+// ── do-loi-vao: một tệp gốc nhập hono đứng trước src/app trong luật dò của bộ dựng Hono ─────────────────────────
+{
+  writeFileSync(join(ban, "server.ts"), 'import { Hono } from "hono";\nexport default new Hono();\n');
+  const r = dung(vercelJsonGoc, null);
+  const sai = r.status === 0 ? loiVaoSai() : `vercel build thoát ${r.status}`;
+  rmSync(join(ban, "server.ts"), { force: true });
+  if (sai && sai.startsWith("lối vào Hono phải là src/app.js, thấy server.js")) ghi(`ĐẠT do-loi-vao: cấy server.ts nhập hono thì thước đỏ «${sai}»`);
+  else hong("do-loi-vao", `cấy server.ts nhập hono phải làm thước lối vào đỏ, thấy ${sai ?? "xanh"}`);
+}
+
 if (loi.length) {
   console.error(`kiem-vercel-build: ${loi.length} ô không đạt`);
   process.exit(1);
 }
-ghi("kiem-vercel-build: đủ 6 ô (goc, goc-phuc-vu, do-cau-hinh, do-mo, do-runtime, do-framework)");
+ghi("kiem-vercel-build: đủ 8 ô (goc, goc-phuc-vu, do-phien-ban, do-cau-hinh, do-mo, do-runtime, do-framework, do-loi-vao)");
 process.exit(0);

@@ -23,21 +23,25 @@ khai là việc của GS sau khi PR gộp; khoá khách thật cần lời riên
 - AC-1: Given bản chép `data-api/` (gốc kho công khai) với `vercel.json` của nhánh và cấu hình dự án preset «Other», When
   chạy `vercel build`, Then thoát 0; đầu ra có đúng lối vào Hono `functions/index.func` với handler `src/app.js` và route
   bắt mọi đường `/(.*) → /`.
-- AC-2: Given hàm đã dựng ở AC-1 nạp với môi trường như production Vercel (`VERCEL=1`, `DATA_API_AUTH` vắng), When GET
-  `/health`, Then 200 với thân `{status:"ok", version:<API_VERSION>}` — đo bằng `kiem-ban-chay.sh`.
+- AC-2: Given hàm đã dựng ở AC-1 nạp với môi trường như production Vercel (`VERCEL=1`, `DATA_API_AUTH` vắng — khớp bảng
+  cấu hình project đo 07/12 ở design §1), When GET `/health`, Then 200 với thân `{status:"ok", version:<API_VERSION>}`, trong
+  đó `API_VERSION` đọc từ `src/app.ts` lúc chạy và đưa cho `kiem-ban-chay.sh` làm phiên bản kỳ vọng.
 - AC-3: Given cùng hàm và môi trường như AC-2, When GET `/v1/markets` không khoá, Then 401 `UNAUTHORIZED` — đo bằng
   `kiem-ban-chay.sh`.
 - AC-4: Given cùng bản chép, When (a) đặt lại khối `functions` runtime `@vercel/node@5`, (b) bỏ ghim `framework` với preset
-  «Other», (c) cho `kiem-ban-chay.sh` gọi hàm khi xác thực cấu hình sai và khi xác thực mở, Then (a) `vercel build` đỏ
-  «Function Runtimes must have a valid version», (b) không có lối vào Hono, (c) lệnh kiểm thoát 1 với «KHÔNG ĐẠT /health:
-  mã 503» và «KHÔNG ĐẠT /v1/markets không khoá trả …, cần 401».
+  «Other», (c) cho `kiem-ban-chay.sh` gọi hàm khi xác thực cấu hình sai và khi xác thực mở, (d) cho lệnh kiểm một phiên bản
+  kỳ vọng khác `API_VERSION`, (e) cấy `server.ts` nhập `hono` ở gốc bản chép, Then (a) `vercel build` đỏ «Function Runtimes
+  must have a valid version», (b) không có lối vào Hono, (c) lệnh kiểm thoát 1 với «KHÔNG ĐẠT /health: mã 503» và «KHÔNG ĐẠT
+  /v1/markets không khoá trả …, cần 401», (d) lệnh kiểm thoát 1 với «KHÔNG ĐẠT /health: version <v>, cần …», (e) thước lối
+  vào đỏ «lối vào Hono phải là src/app.js, thấy server.js».
 - AC-5: Given nhánh so với `origin/main`, When soát, Then `vercel.json` không có runtime thiếu phiên bản đủ và ghim
   `framework: "hono"`; README data-api có mục «Vercel» nêu lệnh dựng thử, lệnh kiểm bản chạy, `vercel rollback`,
   `vercel promote`; mọi tệp đổi nằm trong ranh giới (không đổi `data-api/src`, `api`, `test`); tệp data-api đổi không mang
   tên miền `*.vercel.app` hay mã tài khoản, mã dự án Vercel; data-api typecheck xanh. Mỗi luật có chiều đỏ trên bản hỏng.
-- AC-6: Given PR đã gộp và GS đã đẩy data-api sang kho công khai, When Vercel dựng bản production, Then bản ở trạng thái
-  Ready và `kiem-ban-chay.sh <tên miền production>` thoát 0; rồi `vercel rollback` về bản Ready trước (khi có) và
-  `kiem-ban-chay.sh` vẫn thoát 0. (cloud — chờ cổng)
+- AC-6: Given PR đã gộp, GS đã đẩy data-api sang kho công khai, và cấu hình project trên Vercel còn khớp bảng design §1,
+  When Vercel dựng bản production A, dựng lại thành bản B (`vercel redeploy`), lùi về A (`vercel rollback`) rồi gỡ lùi
+  (`vercel promote` B), Then A và B ở trạng thái Ready và `kiem-ban-chay.sh <tên miền production> <API_VERSION>` thoát 0 ở cả
+  bốn bước — lệnh lùi đã chạy thử thật, không bỏ qua. (cloud — chờ cổng)
 - AC-7: Given bản production chạy và một khoá khách cấp ở trang Khách API trên Ops, When gọi một đường của lớp được mở và
   một đường của lớp không mở, Then lần đầu 200, lần sau 403 `LAYER_NOT_GRANTED`. (cloud — chờ lời riêng của Mạnh để tạo bảng
   và cấp khoá đầu tiên)

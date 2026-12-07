@@ -268,7 +268,7 @@ node scripts/kiem-vercel-build.mjs        # vercel build in a temp copy, then /h
 After a deployment, and after a rollback, check the live URL:
 
 ```bash
-bash scripts/kiem-ban-chay.sh https://<your-domain>   # /health 200 with version · /v1/markets without key → 401
+bash scripts/kiem-ban-chay.sh https://<your-domain> <API_VERSION>   # /health 200 with version (= API_VERSION) · /v1/markets without key → 401
 ```
 
 Roll back production to the previous deployment that worked:

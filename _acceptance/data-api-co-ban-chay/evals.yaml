@@ -5,15 +5,15 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.dapi_vercel
-    paths: [data-api/vercel.json, data-api/api/**, data-api/src/**, data-api/package.json, data-api/package-lock.json, data-api/scripts/kiem-vercel-build.mjs]
-    expected: "exit 0; dòng «ĐẠT goc: vercel build thoát 0, một lối vào Hono src/app.js, route bắt mọi đường»; chiều đỏ ở E4; thông điệp ghim khi đỏ «KHÔNG ĐẠT goc: vercel build thoát <mã>» / «KHÔNG ĐẠT goc: lối vào Hono phải là src/app.js, thấy …» / «KHÔNG ĐẠT goc: thiếu route bắt mọi đường về lối vào Hono»"
+    paths: [data-api/vercel.json, data-api/api/**, data-api/src/**, data-api/*.ts, data-api/*.js, data-api/*.mjs, data-api/*.cjs, data-api/*.mts, data-api/*.cts, data-api/tsconfig.json, data-api/package.json, data-api/package-lock.json, data-api/scripts/kiem-vercel-build.mjs]
+    expected: "exit 0; dòng «ĐẠT goc: vercel build thoát 0, một lối vào Hono src/app.js, route bắt mọi đường»; chiều đỏ ở E4 (ô do-loi-vao: cấy data-api/server.ts nhập hono → «KHÔNG ĐẠT»-nguồn «lối vào Hono phải là src/app.js, thấy server.js»); thông điệp ghim khi đỏ «KHÔNG ĐẠT goc: vercel build thoát <mã>» / «KHÔNG ĐẠT goc: lối vào Hono phải là src/app.js, thấy …» / «KHÔNG ĐẠT goc: thiếu route bắt mọi đường về lối vào Hono»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: script
     cmd: config:executors.script.dapi_vercel
     paths: [data-api/vercel.json, data-api/src/**, data-api/scripts/kiem-vercel-build.mjs, data-api/scripts/kiem-ban-chay.sh]
-    expected: "exit 0; dòng «ĐẠT goc-phuc-vu: ĐẠT /health: 200, version 0.2.0 · …» (version = API_VERSION của src/app.ts); chiều đỏ: ô do-cau-hinh (E4) — cùng lệnh kiểm đỏ «KHÔNG ĐẠT /health: mã 503» khi xác thực cấu hình sai"
+    expected: "exit 0; dòng «ĐẠT goc-phuc-vu: ĐẠT /health: 200, version <v> (= <v>) · …» với <v> = API_VERSION đọc từ src/app.ts lúc chạy (không ghi cứng); chiều đỏ: ô do-phien-ban (E4) — kỳ vọng lệch thì lệnh kiểm đỏ «KHÔNG ĐẠT /health: version <v>, cần <v>-khac»; ô do-cau-hinh — «KHÔNG ĐẠT /health: mã 503» khi xác thực cấu hình sai"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -27,7 +27,7 @@ evals:
     executor: script
     cmd: config:executors.script.dapi_vercel
     paths: [data-api/vercel.json, data-api/scripts/kiem-vercel-build.mjs, data-api/scripts/kiem-ban-chay.sh]
-    expected: "exit 0; dòng cuối «kiem-vercel-build: đủ 6 ô (goc, goc-phuc-vu, do-cau-hinh, do-mo, do-runtime, do-framework)»; «ĐẠT do-runtime: vercel build đỏ «Function Runtimes must have a valid version»»; «ĐẠT do-framework: bỏ ghim framework thì không có lối vào Hono …»; «ĐẠT do-cau-hinh: …mã 503»; «ĐẠT do-mo: …cần 401»; ô nào lệch → exit 1 «KHÔNG ĐẠT <ô>: …» và «kiem-vercel-build: N ô không đạt»"
+    expected: "exit 0; dòng cuối «kiem-vercel-build: đủ 8 ô (goc, goc-phuc-vu, do-phien-ban, do-cau-hinh, do-mo, do-runtime, do-framework, do-loi-vao)»; «ĐẠT do-phien-ban: …cần <v>-khac»; «ĐẠT do-loi-vao: cấy server.ts nhập hono thì thước đỏ «lối vào Hono phải là src/app.js, thấy server.js»»; «ĐẠT do-runtime: vercel build đỏ «Function Runtimes must have a valid version»»; «ĐẠT do-framework: bỏ ghim framework thì không có lối vào Hono …»; «ĐẠT do-cau-hinh: …mã 503»; «ĐẠT do-mo: …cần 401»; ô nào lệch → exit 1 «KHÔNG ĐẠT <ô>: …» và «kiem-vercel-build: N ô không đạt»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -41,8 +41,8 @@ evals:
     executor: script
     cmd: config:executors.script.dapi_vercel
     status: not-run
-    reason: "cloud — chỉ đo được sau khi PR gộp và GS đẩy data-api sang kho công khai; lệnh: vercel ls onehub-data-api (bản production Ready), bash data-api/scripts/kiem-ban-chay.sh <tên miền production>, vercel rollback <bản Ready trước> --yes rồi kiểm lại"
-    expected: "bản production Ready; kiem-ban-chay.sh thoát 0 trước và sau vercel rollback"
+    reason: "cloud — chỉ đo được sau khi PR gộp và GS đẩy data-api sang kho công khai; lệnh: (0) vercel project inspect onehub-data-api + vercel env ls (chỉ tên) khớp bảng §1 của design; (1) vercel ls onehub-data-api → bản production A Ready; bash data-api/scripts/kiem-ban-chay.sh <tên miền> <API_VERSION>; (2) vercel redeploy <A> → bản B Ready, kiểm; (3) vercel rollback <A> --yes, kiểm; (4) vercel promote <B> --yes, kiểm"
+    expected: "hai bản production Ready (A, B); kiem-ban-chay.sh thoát 0 ở cả bốn bước (A, B, sau rollback về A, sau promote B)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
