@@ -5,7 +5,11 @@ slug: data-api-co-ban-chay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-07T23:12:36Z
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-08-data-api-co-ban-chay-design.md
 ---
 
