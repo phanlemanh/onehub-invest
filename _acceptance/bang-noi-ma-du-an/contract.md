@@ -101,15 +101,19 @@ nối 172. S07, S10, S16 không có trong ô.
 - **AC-9** (cross-layer) Given bản chép DB máy thu, When chạy trọn chuỗi thẻ, áp, kiểm, đo, đảo cho S07, S10, S16, Then:
   - Mỗi ngả của thẻ bằng phép đếm của bộ đo S1 đóng băng (`probes/s1/do.mjs`, đếm độc lập với mã của hàng) trên cùng bản chép, in hai
     cột kèm hiệu số. Ngả K4 của bộ đo tính vào «không khớp» của thẻ (K4 ngoài phạm vi). Dòng `giu` của thẻ đối chiếu với ngả bóng
-    của chính bản ghi ấy. Số 27/11:
-    - S07: K2 11, K3 62, T 274, nhiều nút 1, không tỉnh 7, không khớp 5.719 (bộ đo: 5.717 + K4 2);
-    - S16: giữ 5, K2 1, K3 2, T 1, không khớp 11 (bộ đo: K2 1, K3 6, T 2, không khớp 11);
-    - S10: không tỉnh 119.
+    của chính bản ghi ấy. Ngả «thiếu căn cứ» (`t-xac-minh-thieu-can-cu`, T vào nút đã xác minh mà không trùng quận cũ hay chủ đầu
+    tư, lời Mạnh 08/12) có ngả riêng `t_xac_minh` ở bộ đo. Số 08/12 (E9 vòng 7 trên bản chép DB máy thu, 06:56:43Z; dữ liệu S07 đã
+    đổi so với 27/11):
+    - S07: K2 26, K3 64, T 254, thiếu căn cứ 3, nhiều nút 1, không tỉnh 7, không khớp 5.719 (bộ đo tính cả K4);
+    - S16 (dòng giữ tính theo ngả bóng): K2 1, K3 6, T 1, thiếu căn cứ 1, không khớp 11;
+    - S10: không tỉnh 120.
+    Số 27/11 (trước khi dữ liệu S07 đổi, chưa có ngả «thiếu căn cứ»): S07 K2 11, K3 62, T 274; S16 bộ đo T 2; S10 119.
   - Ô tính bằng đúng phép cộng của `registry-view.tsx` trên đầu ra `docDanhBa` của app (không cộng S10, S09 tập cũ), báo hai hiệu
     ứng tách nhau:
-    - đổi phạm vi đếm: thêm S07 6.074, S16 20 chưa nối; S09 đọc tập DA42, 344 → 49; ô 370 → 6.169;
-    - nối thêm: S07 6.074 → 5.727, S16 20 → 11; ô 6.169 → 5.813.
-  - Sau khi đảo đủ mọi luật của S07, S16, ô về cột đổi phạm vi (6.169).
+    - đổi phạm vi đếm: thêm S07 6.074, S16 20 chưa nối; S09 đọc tập DA42, 344 → 35; ô 370 (main 27/11) → 6.161;
+    - nối thêm: S07 6.074 → 5.730, S16 20 → 11; ô 6.161 → 5.808.
+    (Số 27/11: S09 49, ô 6.169 → 5.813, S07 → 5.727.)
+  - Sau khi đảo đủ mọi luật của S07, S16, ô về cột đổi phạm vi (6.161).
 
 ## Coverage
 
@@ -181,7 +185,7 @@ Ngưỡng SỐNG gốc của `opportunity.md` (09/11, phạm vi cũ), đối chi
 - `app/src/lib/ops/registry/doc.ts` và `app/src/components/ops/registry/registry-view.tsx` từng nằm trong ranh giới DA55. DA55 đã
   gộp main (#558); nhánh DA3 gộp main 27/11 ở 6915541e5.
 - Ngưỡng SỐNG của bản cắt 27/11: ô «Mã nguồn chưa nối» báo tách hai hiệu ứng như AC-9, gồm:
-  - nối thêm S07 347 (K2 11, K3 62, T 274);
+  - nối thêm S07 344 (K2 26, K3 64, T 254; số 08/12 — bản 27/11 là 347: K2 11, K3 62, T 274);
   - nối thêm S16 9 (5 giữ, 4 mới).
   CHẾT khi bộ khớp nối nhầm qua mẫu E10, hoặc khi một bên đọc đổi đầu ra (AC-7).
 - Cách lùi trên DB máy thu là đảo đủ mọi luật của nguồn (AC-5); không xoá dòng nào.

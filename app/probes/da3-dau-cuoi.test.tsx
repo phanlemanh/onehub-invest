@@ -25,8 +25,9 @@ const RA = process.env.DA3_RA ?? join(ROOT, ".acceptance-runs/bang-noi-ma-du-an"
 const URL_DB = process.env.DATABASE_URL ?? ""
 const c = new pg.Client({ connectionString: URL_DB })
 const NGUON_AP = ["S07", "S10", "S16"]
-const NGA_S1: Record<string, string> = { "khong-tinh": "khong_tinh", "khong-vi-tri": "khong_tinh", "khong-ten": "ten_rong", "nhieu-nut": "nhieu_nut", "khong-khop": "khong_khop" }
-const KHOA = ["khong_tinh", "ten_rong", "K1", "K2", "K3", "T", "K4", "nhieu_nut", "khong_khop"]
+const NGA_S1: Record<string, string> = { "khong-tinh": "khong_tinh", "khong-vi-tri": "khong_tinh", "khong-ten": "ten_rong", "nhieu-nut": "nhieu_nut", "khong-khop": "khong_khop",
+  "t-xac-minh-thieu-can-cu": "t_xac_minh" }
+const KHOA = ["khong_tinh", "ten_rong", "K1", "K2", "K3", "t_xac_minh", "T", "K4", "nhieu_nut", "khong_khop"]
 
 before(async () => {
   assert.match(new URL(URL_DB).pathname, /^\/oneinvest_suite_[a-z0-9_]+$/, "BN-AC-9 chỉ chạy trên DB của riêng lượt oneinvest_suite_*")

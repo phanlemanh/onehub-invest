@@ -123,10 +123,10 @@ evals:
     paths: ["pipeline/noi-du-an-nguon.mjs", "pipeline/lib/ban-ghi-nguon*.mjs", "pipeline/lib/khop-du-an*.mjs", "app/src/lib/ops/registry/doc.ts", "app/src/components/ops/registry/registry-view.tsx"]
     expected: >
       Trên bản chép DB máy thu: chạy thẻ, áp, kiểm, đo, đảo cho S07, S10, S16 (S09 chỉ đọc); mỗi ngả của từng thẻ so với đầu ra của
-      bộ đo S1 đóng băng probes/s1/do.mjs chạy trên cùng bản chép (đếm độc lập với mã của hàng), K4 của bộ đo cộng vào «không khớp»,
+      bộ đo S1 đóng băng probes/s1/do.mjs chạy trên cùng bản chép (đếm độc lập với mã của hàng; thêm ngả «thiếu căn cứ» 08/12), K4 của bộ đo cộng vào «không khớp»,
       dòng giu so với ngả bóng của chính bản ghi, in hai cột kèm hiệu số; con số ô tính bằng đúng hàm cộng mà registry-view.tsx dùng
       (xuất ra, không chép lại phép cộng trong probe) trên đầu ra docDanhBa, và assert tổng ô trừ tổng các dòng docDanhBa bằng đúng
-      −(dòng S10 + dòng S09 tập cũ) — 27/11: −(119 + 232); ô đọc bằng docDanhBa
+      −(dòng S10 + dòng S09 tập cũ) — 08/12: −(120 + 232); ô đọc bằng docDanhBa
       in ba cột trước / đổi phạm vi / sau nối cho từng nguồn và tổng; sau khi đảo đủ mọi luật, ô về cột đổi phạm vi; ghi
       evidence/dau-cuoi.md. Lệnh thoát 1 và gọi tên nguồn, ngả khi hiệu số khác 0.
 

@@ -196,6 +196,35 @@ for (const n of nut) {
   n.khoaT = new Set([n.name, ...(n.aliases ?? [])].map(chuanTen).filter(Boolean));
   n.diem = n.meta?.diem ?? null;
 }
+// Căn cứ thêm cho T vào nút đã xác minh (Mạnh 08/12, Cổng Bằng chứng vòng 6, ca #58): quận, huyện cũ của xã nút (area_aliases) và chủ đầu
+// tư của các mã S08 đã nối vào nút. Viết riêng ở bộ đo, không gọi khop-du-an.mjs. Cập nhật thước 08/12 (GS giao, vòng 7).
+const QUAN_TIEN_TO = /^\s*(?:quận|huyện|thị xã|thành phố|tp\.?|q\.|h\.|tx\.)\s*/iu;
+const quanChuan = (s) => { const k = chuanTen(String(s ?? "").replace(QUAN_TIEN_TO, "")); return k === "2" || k === "9" ? "thu duc" : k || null; };
+// Bỏ loại hình công ty để «Công ty CP X» khớp «X»; cụm dài trước, lặp tới khi không còn gì bỏ.
+const CTY = ["tong cong ty", "cong ty", "tap doan", "co phan", "mot thanh vien", "trach nhiem huu han", "dau tu", "phat trien", "bat dong san",
+  "dia oc", "viet nam", "co ltd", "cty", "tnhh", "cp", "mtv", "vn", "jsc", "ltd", "group"];
+function cdtChuan(s) {
+  let k = ` ${chuanTen(s)} `, truoc;
+  do { truoc = k; for (const c of CTY) k = k.split(` ${c} `).join("  "); } while (k !== truoc);
+  k = k.replace(/\s+/g, " ").trim();
+  return k.length >= 3 ? k : null;
+}
+const quanNut = new Map((await q(`
+  SELECT n.id::int id, array_agg(DISTINCT aa.old_district) qs
+    FROM asset_nodes n JOIN areas s ON s.id = ANY (n.area_ids) AND s.region_type = 'submarket'
+    JOIN area_aliases aa ON s.admin_code = ANY (aa.targets)
+   WHERE n.node_type = 'project' AND aa.old_district IS NOT NULL GROUP BY 1`)).map((r) => [r.id, new Set(r.qs.map(quanChuan).filter(Boolean))]));
+const cdtNut = new Map((await q(`
+  SELECT l.asset_node_id::int id, array_agg(DISTINCT p.investor) ds
+    FROM project_links l JOIN stg_s08_project p ON p.project_id = l.source_project_id
+   WHERE l.source = 'S08' AND l.status = 'noi' AND p.investor IS NOT NULL GROUP BY 1`)).map((r) => [r.id, new Set(r.ds.map(cdtChuan).filter(Boolean))]));
+/** T vào nút đã xác minh đủ căn cứ: một đoạn địa chỉ nguồn là quận cũ của nút, hoặc chủ đầu tư hai phía chứa nhau. */
+function tDuCanCu(r, n) {
+  const qs = quanNut.get(n.id);
+  if (qs?.size && String(r.dia_chi ?? "").split(",").some((x) => qs.has(quanChuan(x)))) return true;
+  const c = cdtChuan(r.cdt);
+  return Boolean(c && [...(cdtNut.get(n.id) ?? [])].some((x) => x === c || x.includes(c) || c.includes(x)));
+}
 const phuNut = {
   tong: nut.length,
   theo_tier: Object.fromEntries(Object.entries(nut.reduce((m, n) => { m[n.catalog_tier] = (m[n.catalog_tier] ?? 0) + 1; return m; }, {}))),
@@ -211,7 +240,7 @@ const tu = (s) => new Set(chuanKhop(s).split(" ").filter(Boolean));
 const tiLeTu = (a, b) => { const A = tu(a), B = tu(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / Math.max(A.size, B.size); };
 const km = (a, b) => { const R0 = 6371, r = Math.PI / 180; const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(h)); };
-const NGA = ["khong_tinh", "ten_rong", "K1", "K2", "K3", "T", "K4", "nhieu_nut", "khong_khop"];
+const NGA = ["khong_tinh", "ten_rong", "K1", "K2", "K3", "t_xac_minh", "T", "K4", "nhieu_nut", "khong_khop"];
 function xep(r) {
   if (laRong(r.ten)) return { nga: "ten_rong" };
   if (!r.tinh) return { nga: "khong_tinh" };
@@ -225,6 +254,8 @@ function xep(r) {
   if (r.lat != null) { const ds = trung.filter((n) => n.diem && km(r, n.diem) <= 0.3); if (ds.length) return ket("K2", ds); }
   // K3: cùng xã + tên trùng.
   if (r.xa) { const ds = trung.filter((n) => n.xa.has(r.xa)); if (ds.length) return ket("K3", ds); }
+  // T vào đúng một nút đã xác minh mà thiếu quận cũ lẫn chủ đầu tư: không nối, ngả riêng (không xuống K4).
+  if (trung.length === 1 && trung[0].catalog_tier === "xac_minh" && !tDuCanCu(r, trung[0])) return { nga: "t_xac_minh", ung_vien: trung };
   // T: tên trùng hẳn đúng một nút cùng tỉnh (luật DA55).
   if (trung.length) return ket("T", trung);
   // K4: điểm ≤ 1 km + tên trùng một phần ≥ 50% từ — nút cần điểm.
