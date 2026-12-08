@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 701a0ad88754c09e5ba6e9ab2a82f25d2d3a1b48
+verified_commit: ead6af9aa0c8a2a5617a26acc7d7d1111bbacc2d
 human_signoff:
 ---
 
@@ -147,3 +147,7 @@ Round 2: năm eval máy E1–E5 xanh; lệnh suite agent đỏ ở tests/ghi-tam
 ### Re-pin lần 1 — 2026-12-08, do lấy main có sửa test ghi-tam (ca agent đỏ sẵn trên main ở vòng 2); GS phán lối 1
 run_id: repin-20261208T115731Z-50343
 sha: 701a0ad88754c09e5ba6e9ab2a82f25d2d3a1b48 · suites: 8 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E6, E7 · AC không có chốt máy: AC-6, AC-7
+
+### Re-pin lần 2 — 2026-12-08, do lấy main trước chữ ký
+run_id: repin-20261208T151751Z-37085
+sha: ead6af9aa0c8a2a5617a26acc7d7d1111bbacc2d · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E6, E7 · AC không có chốt máy: AC-6, AC-7
