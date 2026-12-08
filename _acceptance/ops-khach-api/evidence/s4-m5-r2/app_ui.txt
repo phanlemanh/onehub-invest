@@ -1,0 +1,2817 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha 7a7075f63b4579f10cb724c5287021843d345a08 · bắt đầu 2026-12-04T21:40:29Z · tải 8.57/12.31
+suite-neu-doi: chạy app_ui — đổi .claude/skills/onehub-ui/routes.md (+41 tệp trong vùng)
+
+> src@0.1.0 test
+> bash ../db/db-thu.sh oneinvest_suite_app --chay env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-concurrency=8 "tests/*.test.tsx"
+
+✔ AC-8 trong: chua co cuoc goi → chu huong dan chay thu (37.48825ms)
+✔ AC-8 loi: khong do duoc → Alert co Thu lai, khong ve 0 (15.113459ms)
+✔ AC-8 dang tai: Skeleton dung bo cuc (11.825625ms)
+✔ co so: ba so tom tat + bang, chua co gia hien chu (10.504292ms)
+✔ may chu: khoi vang → Chi do o may thu; khoi co → bang (11.225959ms)
+✔ ban chep SQL: AI_CALLS_SQL cua app trung tung ky tu voi pipeline/lib/ai-calls.mjs (1.717083ms)
+✔ ANH-CHUP ghi xen giữa không lọt vào lời đọc qua pool khi giữ ảnh chụp; đối chứng không giữ thì đỏ (86.661459ms)
+▶ PAS-AC-1 bốn kiểu raster và biến thể → 200, kiểu chuẩn
+  ✔ PAS-AC-1 ma trận 7 ô viết tay (13.471625ms)
+  ✔ chiều đỏ PAS-AC-1 chép kiểu nguồn: bản đột biến trả nguyên content-type nguồn → ô IMAGE/PNG đỏ (12.91375ms)
+✔ PAS-AC-1 bốn kiểu raster và biến thể → 200, kiểu chuẩn (26.895125ms)
+▶ PAS-AC-2 SVG và kiểu ảnh lạ → 415, thân chung, không đọc thân nguồn
+  ✔ PAS-AC-2 ma trận 7 ô viết tay (0.619375ms)
+  ✔ chiều đỏ PAS-AC-2 SVG lọt: bản đột biến bỏ danh sách cho phép → ô image/svg+xml đỏ (6.934458ms)
+  ✔ chiều đỏ PAS-AC-2 thân lộ đường: bản đột biến nối pathname vào thân 415 → ô image/svg+xml đỏ (7.529042ms)
+✔ PAS-AC-2 SVG và kiểu ảnh lạ → 415, thân chung, không đọc thân nguồn (15.238791ms)
+▶ PAS-AC-3 nguồn không phải ảnh vẫn 502
+  ✔ PAS-AC-3 text/html → 502 (0.310291ms)
+  ✔ PAS-AC-3 vắng content-type → 502 (0.248292ms)
+✔ PAS-AC-3 nguồn không phải ảnh vẫn 502 (0.665125ms)
+▶ PAS-AC-4 mọi phản hồi của bộ lấy ảnh mang nosniff + CSP sandbox
+  ✔ PAS-AC-4 năm kết cục viết tay (300.776208ms)
+  ✔ chiều đỏ PAS-AC-4 thiếu nosniff: bản đột biến bỏ header khỏi phản hồi lỗi → ô 403 đỏ (9.70975ms)
+✔ PAS-AC-4 mọi phản hồi của bộ lấy ảnh mang nosniff + CSP sandbox (310.728333ms)
+▶ PAS-AC-5 ba nhánh ảnh của /api/zalo-media mang nosniff + CSP sandbox
+  ✔ PAS-AC-5 ba nhánh, vai ops (27.874417ms)
+  ✔ chiều đỏ PAS-AC-5 sendImage thiếu header: bản đột biến bỏ header khỏi sendImage → nhánh ?snapshot= đỏ (10.352417ms)
+✔ PAS-AC-5 ba nhánh ảnh của /api/zalo-media mang nosniff + CSP sandbox (38.372167ms)
+▶ PAS-AC-6 nguồn trả SVG có script → 415 qua route, không lộ tên máy
+  ✔ PAS-AC-6 image/svg+xml (thân chứa <script>) → 415, thân và header không chứa tên máy (0.71875ms)
+  ✔ PAS-AC-6 đối chứng dương: cùng dòng mà nguồn trả image/png → 200 (0.269125ms)
+✔ PAS-AC-6 nguồn trả SVG có script → 415 qua route, không lộ tên máy (1.128541ms)
+AGM-DC: ảnh proxy 5, tên máy của tin 1, lọt vào HTML 0, đối chứng dương bắt 1
+AGM-DC: khoá ngoài khuôn 0, media_url không https 0
+✔ AGM-DC dải ảnh S06 cho vai ops không chứa tên máy gốc; khoá 32 hex và URL https trên toàn bảng media (796.022833ms)
+▶ AGM-AC-4 bộ lấy ảnh chặn nguồn xấu (bảng chặn của design doc)
+  ✔ AGM-AC-4 URL http: → 403, thân không lộ URL (10.534917ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng 10.0.0.5 → 403, thân không lộ URL (2.5485ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng 127.0.0.1 → 403, thân không lộ URL (1.619417ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng 169.254.1.1 → 403, thân không lộ URL (1.711833ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng ::1 → 403, thân không lộ URL (0.548208ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng fd00::1 → 403, thân không lộ URL (0.37775ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng fe80::1 → 403, thân không lộ URL (0.192334ms)
+  ✔ AGM-AC-4 SSRF địa chỉ riêng ::ffff:10.0.0.5 → 403, thân không lộ URL (0.15825ms)
+  ✔ AGM-AC-4 chuyển hướng tới địa chỉ riêng → 403, thân không lộ URL (0.376667ms)
+  ✔ AGM-AC-4 4 chuyển hướng → 502, thân không lộ URL (0.33925ms)
+  ✔ AGM-AC-4 nguồn trả 404 → 502, thân không lộ URL (0.185ms)
+  ✔ AGM-AC-4 nguồn trả 500 → 502, thân không lộ URL (0.143125ms)
+  ✔ AGM-AC-4 content-type text/html → 502, thân không lộ URL (0.192333ms)
+  ✔ AGM-AC-4 content-length 9 MB → 502, thân không lộ URL (0.118125ms)
+  ✔ AGM-AC-4 stream quá cỡ (không khai độ dài, 9 MB) → 502, thân không lộ URL (0.148042ms)
+  ✔ AGM-AC-4 quá giờ → 504, thân không lộ URL (400.011875ms)
+  ✔ AGM-AC-4 ma trận đủ 16 ô viết trước một-một từ bảng chặn (đếm) (0.114042ms)
+  ✔ AGM-AC-4 đối chứng dương: ảnh hợp lệ qua một chuyển hướng hợp lệ → 200 đúng byte (0.614708ms)
+  ✔ chiều đỏ AGM-AC-4 SSRF địa chỉ riêng: bản đột biến làm ô «SSRF địa chỉ riêng 10.0.0.5» đỏ (9.354625ms)
+  ✔ chiều đỏ AGM-AC-4 stream quá cỡ: bản đột biến làm ô «stream quá cỡ (không khai độ dài, 9 MB)» đỏ (11.376208ms)
+  ✔ AGM-AC-4 chuyển hướng tương đối ghép với URL hiện tại rồi kiểm lại (0.225375ms)
+  ✔ AGM-AC-4 chuyển hướng không có Location → 502 (0.082166ms)
+  ✔ AGM-AC-4 nối bằng đúng địa chỉ đã kiểm; một địa chỉ riêng trong tập trả về là chặn (0.156792ms)
+  ✔ AGM-AC-4 laDiaChiChan: công khai qua, dải chặn bị chặn (0.080208ms)
+✔ AGM-AC-4 bộ lấy ảnh chặn nguồn xấu (bảng chặn của design doc) (442.512541ms)
+▶ AGM-AC-1 ảnh chỉ có URL gốc đi qua máy chủ, không lộ URL
+  ✔ AGM-AC-1 vai ops, khoá chỉ URL gốc → 200 đúng 3 byte image/jpeg, không lộ tên máy (0.693458ms)
+  ✔ chiều đỏ AGM-AC-1 lộ URL gốc: bản đột biến chép media_url vào header x-goc → phép đo bắt (9.530125ms)
+✔ AGM-AC-1 ảnh chỉ có URL gốc đi qua máy chủ, không lộ URL (10.297667ms)
+▶ AGM-AC-2 ma trận 5 vai × 3 khoá
+  ✔ AGM-AC-2 đủ 15 ô viết trước (0.154209ms)
+  ✔ AGM-AC-2 khach × khoá goc → 404 (0.27525ms)
+  ✔ AGM-AC-2 khach × khoá local → 404 (0.096291ms)
+  ✔ AGM-AC-2 khach × khoá vang → 404 (0.089167ms)
+  ✔ AGM-AC-2 user × khoá goc → 404 (0.096375ms)
+  ✔ AGM-AC-2 user × khoá local → 404 (0.052167ms)
+  ✔ AGM-AC-2 user × khoá vang → 404 (0.044833ms)
+  ✔ AGM-AC-2 viewer × khoá goc → 404 (0.064167ms)
+  ✔ AGM-AC-2 viewer × khoá local → 404 (0.079959ms)
+  ✔ AGM-AC-2 viewer × khoá vang → 404 (0.045917ms)
+  ✔ AGM-AC-2 ops × khoá goc → 200 (0.076958ms)
+  ✔ AGM-AC-2 ops × khoá local → 200 (4.564166ms)
+  ✔ AGM-AC-2 ops × khoá vang → 404 (0.152667ms)
+  ✔ AGM-AC-2 admin × khoá goc → 200 (0.085291ms)
+  ✔ AGM-AC-2 admin × khoá local → 200 (4.215458ms)
+  ✔ AGM-AC-2 admin × khoá vang → 404 (0.20175ms)
+  ✔ chiều đỏ AGM-AC-2 viewer nhận ảnh: bản đột biến đổi xemNoiDungTin thành canAccessOps → ô viewer đỏ (7.57975ms)
+✔ AGM-AC-2 ma trận 5 vai × 3 khoá (18.184083ms)
+▶ AGM-AC-3 khoá hỏng, khoá vắng, cloud thiếu bảng → 404, không gọi mạng
+  ✔ AGM-AC-3 khoá '../x' → 404, fetch 0 lần (0.171042ms)
+  ✔ AGM-AC-3 khoá rỗng → 404, fetch 0 lần (0.083041ms)
+  ✔ AGM-AC-3 khoá có ký tự ngoài khuôn → 404, fetch 0 lần (0.045458ms)
+  ✔ AGM-AC-3 khoá viết hoa → 404, fetch 0 lần (0.039084ms)
+  ✔ AGM-AC-3 khoá không có dòng → 404, fetch 0 lần (0.032125ms)
+  ✔ AGM-AC-3 truy vấn DB ném 42P01 (cloud) → 404, fetch 0 lần (0.10625ms)
+  ✔ AGM-AC-3 đối chứng dương: khoá có thật → 200 (0.252417ms)
+✔ AGM-AC-3 khoá hỏng, khoá vắng, cloud thiếu bảng → 404, không gọi mạng (0.87925ms)
+▶ AGM-AC-6 dòng có local_file phục vụ từ đĩa qua hai lớp kiểm
+  ✔ AGM-AC-6 local_file hợp lệ → 200 đúng byte, fetch 0 lần (2.340083ms)
+  ✔ AGM-AC-6 local_file thoát gốc (../) → 403, fetch 0 lần (0.199417ms)
+  ✔ AGM-AC-6 local_file là symlink ra ngoài → 403, fetch 0 lần (0.573708ms)
+✔ AGM-AC-6 dòng có local_file phục vụ từ đĩa qua hai lớp kiểm (3.211542ms)
+▶ AGM-AC-5 loader thẻ duyệt đưa ảnh qua máy chủ, không tên máy gốc
+  ✔ AGM-AC-5 vai ops và admin: bên B 3 ảnh proxy, ảnh mẫu không có, JSON không chứa tên máy gốc (2.024833ms)
+  ✔ chiều đỏ AGM-AC-5 lộ tên máy gốc: bản đột biến giữ src = media_url → phép đo bắt (7.260125ms)
+✔ AGM-AC-5 loader thẻ duyệt đưa ảnh qua máy chủ, không tên máy gốc (9.348459ms)
+✔ HT23-AC-1 phản hồi không mang khoá suy từ S02; đối chứng: route cũ mang số S02 (149.873834ms)
+✔ HT23-AC-2 xếp theo số tin giảm dần rồi tên; đối chứng: route cũ đẩy thị trường điểm S02 cao nhất lên đầu (13.917791ms)
+✔ HT28-AC-1 đối chứng khoá phụ chạy trên DB: SQL thật của route ra thứ tự mong, đổi khoá phụ thành name DESC thì đảo cặp bằng số tin (7.148541ms)
+✔ HT28-AC-2 soát văn bản ORDER BY: route giữ khoá phụ rồi tên; bản mất khoá phụ hay đảo chiều thì sai (0.639792ms)
+✔ ASO-AC-1 sổ khai zalo-media ops-session, note gắn đúng chế độ với vai (2.050459ms)
+✔ ASO-AC-2 ma trận 6 người gọi × 2 chế độ: mọi ô mã cho qua đều qua cổng của sổ (23.505625ms)
+✔ ASO-AC-3 route đọc phiên một lần, chặn canAccessOps trước lõi, docstring đúng quyền (0.587625ms)
+✔ ASO-AC-3b handler GET: khách/user/viewer 404 trùng lõi, ops/admin nhận ảnh (17.155625ms)
+✔ TA-AC-1 loadFiles bỏ tệp ẩn, giữ tệp thường, route và thư mục con; bản bỏ nhánh tệp ẩn đỏ (15.787125ms)
+✔ TA-AC-2 mục biến mất ở ba cửa sổ không làm loadFiles ném; lỗi khác ENOENT vẫn ném; mỗi bản bỏ một nhánh đỏ đúng ca (17.009583ms)
+✔ TA-AC-3 dưới tải sinh-xoá tệp ẩn: bản mới thoát 0 mọi lượt; bản không bỏ tệp ẩn và không chịu ENOENT gặp ENOENT trong trần (5341.153583ms)
+✔ LA-AC-1 dấu máy không che thao tác người (298.528833ms)
+✔ LA-AC-1 chiều đỏ: route trước vòng → thao tác người bị dấu máy đẩy ra (241.979625ms)
+✔ LA-AC-2 đủ 100 dòng không phải dấu, đúng thứ tự, đúng khuôn (264.761375ms)
+✔ LA-AC-2 chiều đỏ: route trước vòng → trả dòng dấu máy hoặc thiếu dòng thường (342.142958ms)
+✔ LA-AC-3 chỉ lọc đúng enrich:thu (21.576542ms)
+✔ LA-AC-3 chiều đỏ: lọc theo tiền tố enrich: → lọc nhầm enrich:revert (27.07625ms)
+✔ LA-AC-4 quyền không đổi so với route trước vòng (31.307584ms)
+✔ LA-AC-4 chiều đỏ: route đổi quyền sang ops.read → quyền đổi ở ô vai ops (31.424708ms)
+✔ LA-AC-5 tên dấu bên ghi (agent) nằm trong danh sách lọc (app) (3.153041ms)
+✔ dấu mỗi tin của lệnh đọc toàn bộ nằm trong danh sách lọc, dấu mẫu một lần mỗi lượt thì không (4.306542ms)
+✔ LA-AC-5 chiều đỏ: bên ghi đổi tên dấu → bên ghi lệch bên lọc (3.471792ms)
+✔ AER-AC-1 Thử lại về server qua ranh giới lỗi thật của Next (164.64075ms)
+✔ AER-AC-3 không miễn lint cho (auth) (0.800708ms)
+✔ AH-AC-1 không chuyển động (286.386125ms)
+✔ AH-AC-2 không màu tự chọn (2.68525ms)
+✔ AH-AC-3 cỡ chữ (21.172ms)
+✔ AH-AC-5 form giữ hành vi (22.854667ms)
+✔ CG17-AC-2 tab ghi tổng trên toàn tập và câu «Hiện 20 / N» khi quá 20 căn (1049.022333ms)
+✔ CG17-AC-3 «Xem mọi căn trong phường» ghi số theo phường; trống chỉ khi số đếm ra 0 (582.209292ms)
+✔ CG17-AC-4 căn thiếu diện tích hay loại hình: tab nói rõ tiêu chí bị bỏ (322.979833ms)
+✔ CG17-AC-6 bấm căn trong trang mở sheet ở căn đó; căn ở trang khác mở trang một căn (194.983167ms)
+✔ CG17-AC-8 khung tải, lỗi có «Thử lại», kết quả về muộn của căn cũ bị bỏ (389.341291ms)
+(node:87663) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ CG17-AC-1 số «Căn cùng tiêu chí» của mọi dòng trang 1 ở cỡ 15 và 50 bằng số viết tay trên toàn tập (4517.965375ms)
+✔ CG17-AC-2 danh sách 20 căn đầu lấy từ toàn tập, đúng thứ tự, mỗi căn một dòng (109.665292ms)
+✔ CG17-AC-3 «Xem mọi căn trong phường»: số và danh sách theo phường, có trần 20 (66.076417ms)
+✔ CG17-AC-4 căn thiếu diện tích hay loại hình: bỏ tiêu chí ấy và nói rõ (34.574833ms)
+✔ CG17-AC-5 số và danh sách theo bộ lọc bán hay thuê, loại hình, vị trí; đổi tab không đổi số (353.53375ms)
+✔ CG17-AC-7 đường lấy danh sách kiểm phiên, bỏ liên hệ và nội dung theo vai, chạy trên cloud (126.804625ms)
+✔ CG17-AC-10 crumb «Căn giá tốt» ở trang một căn về đúng trang chứa căn (241.371708ms)
+✔ CG8-AC-3 /ops/deals: trung vị và số căn in ra là của đúng dòng v_ruler_p2 cùng phường × loại (571.457542ms)
+✔ CG8-AC-5 /api/v1/deals: số giảm theo thước cùng loại, không unknown, không thuê; không token → 401 (342.993916ms)
+✔ CG8-AC-6 data-api /v1/deals: propertyType, thước cùng loại, khoá cũ giữ, lọc như trước (345.647875ms)
+✔ CG8-TIEN-DE bảng hạng của lược đồ riêng rỗng dù DB của lượt có dòng hạng; đối chứng bỏ bản rỗng thì đỏ (382.624166ms)
+✔ CG8-AC-4 lyDoRoi: tin chưa rõ loại hình (unknown, NULL) (0.485166ms)
+✔ CG8-AC-4 lyDoRoi: có loại mà phường thiếu thước cùng loại, nhãn từ LABELS_VI (0.175375ms)
+✔ CG8-AC-4 cauChungMinh nói thước <loại> cùng phường (2.042875ms)
+✔ CG8-AC-4 bốn ca cũ của lyDoRoi giữ chữ (0.120542ms)
+✔ CGT-AC-1 hàng bảng đúng dữ liệu của chính căn đó, thứ tự dealsSql, căn cần xác minh cuối (2175.037917ms)
+✔ CGT-AC-2 đủ cột ở đâu, gọi ai, tin; mỗi giá trị đúng dòng nhãn ở sheet và trang (574.207125ms)
+✔ CGT-AC-3 13 dòng media ra 12 ảnh qua khoá, chữ bài đủ, không URL gốc (458.206458ms)
+✔ CGT-AC-4 bảy mức qua dealsSql thật, ba ngưỡng một nguồn, số chứng minh theo thước (560.245833ms)
+✔ CGT-AC-4 căn ngoài khoảng ngưỡng: câu chứng minh đúng, không dấu trừ ghép số âm (308.9645ms)
+✔ CGT-AC-5 ma trận bảy trường: một nhãn trong thân, hàng «Thiếu 1», tab Còn thiếu; căn đủ thuộc Đủ để gọi (544.416125ms)
+✔ CGT-AC-6 ma trận vai qua page thật bảng, sheet hai tab và trang (966.856458ms)
+✔ CGT-AC-7 mã lạ, căn rời danh sách, trạng thái trống và lỗi (498.138ms)
+✔ CGT-AC-7 mất bảng media khi còn stg_zalo_posts: căn vẫn hiện, coi như bản cloud (190.791833ms)
+✔ CGT-AC-7 lỗi đọc source_registry ra khối lỗi, không thành căn thiếu (171.796458ms)
+✔ CGT-AC-7 lược đồ cloud từ CLOUD_ALLOW: ma trận vai, không ảnh, không lộ (486.459292ms)
+✔ CGT-AC-11 mỗi căn một tab, lọc đúng tập, J K theo thứ tự đang thấy, ?can= mở đúng căn (1088.675708ms)
+✔ CGT-AC-12 căn cùng tiêu chí: ma trận lọc, biên, chênh, hàng đầu, nới (55.447791ms)
+✔ CGB-AC-1 chữ giữ chỗ không hiện như tên, tên trong bài gốc thế chỗ, Na và tên thật giữ nguyên (1448.942375ms)
+✔ CGB-AC-1 tên trong bài gốc qua bộ che tên nguồn; trên cloud chữ giữ chỗ không hiện (298.9245ms)
+✔ CGB-AC-1 trên cloud đủ ma trận tên qua hàng, sheet và trang (873.695875ms)
+✔ CGB-AC-2 lý do rời danh sách đúng nghĩa với căn đắt hơn thước (357.422916ms)
+✔ CGB-AC-3 crumb về danh sách không quay lại chính trang, trên cả 33 căn (10433.820916ms)
+✔ CGT-DC bộ đếm đo đủ mọi tin; đối chứng: lấy mẫu, tuần tự, không giới hạn đều đỏ (57.952584ms)
+﹣ CGT-DC đối chiếu DB máy thu chỉ đọc (0.222ms) # chạy riêng qua executor can_gia_tot_doi_chieu
+✔ CD-AC-1 admin bật Bùng hạn H+13 → params + đúng một dòng audit, không tầng A (87.806917ms)
+set-mode failed: new row for relation "ops_audit" violates check constraint "cd_chan"
+✔ CD-AC-1b INSERT audit hỏng → 500, params giữ nguyên; gỡ CHECK thì ghi được (22.350417ms)
+✔ CD-AC-2 ma trận 7 đầu vào hỏng → 400/404, không đổi params, không audit (13.63375ms)
+✔ CD-AC-3 không phải admin → 403; route trao set-mode cho datCheDo(…, người đã qua kiemQuyen) (40.52125ms)
+✔ CD-AC-3b action cũ qua route (phiên admin) không ghi được khoá chế độ (164.07625ms)
+✔ CD-AC-4 gia hạn giữ mode_since; rời Bùng gỡ hạn; đặt trùng không ghi (29.01275ms)
+✔ CD-AC-5 máy hạ bùng quá hạn / thiếu hạn; giữ hạn H; chạy lại không đổi; haVeDuyTri (72.525042ms)
+✔ CD-AC-5b audit máy hạ hỏng → ném lỗi, không điểm nào đổi; gỡ CHECK thì hạ được (18.195333ms)
+✔ CD-AC-5c CLI in đúng một dòng mỗi điểm hạ, chỉ mã nguồn + id (77.251666ms)
+✔ CD-AC-7 cột Chế độ bốn trạng thái; hộp thoại Bùng: ô hạn H…H+13, Lưu khoá khi thiếu hạn, lỗi máy chủ hiện trong hộp (675.874083ms)
+✔ CD-AC-7b hộp thoại → datCheDo thật: thân request, params, Badge (cross-layer) (285.95375ms)
+✔ CD-AC-8 CONTEXT.md có «Chế độ thu» và «Hạn bùng»; nhãn UI khớp (1.58175ms)
+✔ AC-4 offers-public khai cờ: người bán mang tên miền hay cụm tên về NULL, tên mang thương hiệu giữ nguyên (310.082417ms)
+✔ AC-4 offers-public đối chứng cờ false: tên mang thương hiệu bị che như cũ (96.282458ms)
+✔ AC-4 collections-queries khai cờ: dòng log che cụm tên và tên miền, giữ tên mang thương hiệu (169.045584ms)
+✔ AC-4 collections-queries đối chứng cờ false: thương hiệu bị che như cũ (1638.053042ms)
+✔ CN-AC-4 sáu tệp chữ không còn nói tin rao là giả lập; đều nói giá rao, chưa phải giá giao dịch (1.029625ms)
+✔ CN-AC-4 bảng Lợi suất giữ nhãn MÔ PHỎNG cho số mô hình, ô Phương pháp không còn nhãn đó (9.295042ms)
+✔ CN-AC-4 dữ liệu lượt quét của /vn/[market] không mang mã snapshot ra trình duyệt (0.205292ms)
+✔ CN-AC-2 round-trip: tiêu đề mang tên vẽ bằng thẻ thật, thẻ và alt được miễn, chữ của cổng thì không (137.736583ms)
+▶ ON6-AC-1 tab Listing
+  ✔ ON6-AC-1 tab Listing chỉ chuỗi S01 listing tươi (319.30475ms)
+  ✔ ON6-AC-1 bản sao thêm chuỗi airdnaListings → báo tên chuỗi (0.26625ms)
+✔ ON6-AC-1 tab Listing (1381.589709ms)
+▶ ON6-AC-2 mô tả biểu đồ
+  ✔ ON6-AC-2 mô tả biểu đồ nói đang đếm gì theo tab (0.358416ms)
+  ✔ ON6-AC-2 bản sao mô tả chung → báo tab (0.080125ms)
+✔ ON6-AC-2 mô tả biểu đồ (0.515125ms)
+# ON6-AC-3 getFlowDays chạy 5 câu SQL
+# ON6-AC-5 máy thu: ô Bản ghi 24h 73 · Nhiều nhất S03
+▶ ON6-AC-3 bảng luồng máy thu
+  ✔ ON6-AC-3 bảng máy thu 5 cột, getFlowDays không đọc airdna (191.520709ms)
+  ✔ ON6-AC-3 bản sao còn cột airdnaMarkets → báo cột (10.94475ms)
+  ✔ ON6-AC-3 bản sao SQL còn airdna_listings → báo tên bảng (0.136208ms)
+✔ ON6-AC-3 bảng luồng máy thu (202.783167ms)
+▶ ON6-AC-4 Rotation
+  ✔ ON6-AC-4 Rotation theo Hỏi-2: lịch, lượt thu mỗi đêm, giờ cập nhật — không số thị trường, con trỏ, tên (9.234458ms)
+  ✔ ON6-AC-4 bản sao liệt tên → báo tên (1.07175ms)
+  ✔ ON6-AC-4 bản sao hiện số thị trường → báo lính canh (8.648125ms)
+✔ ON6-AC-4 Rotation (19.1155ms)
+▶ ON6-AC-5 lưới nguồn và ô Bản ghi 24h
+  ✔ ON6-AC-5 hàng S02 lưới nguồn không số, trạng thái và độ tươi còn (51.202375ms)
+# ON6-AC-5 máy chủ: records24h [{"code":"S01","n":3},{"code":"S02","n":5},{"code":"S03","n":1},{"code":"S04","n":0},{"code":"S05","n":1},{"code":"S06","n":1},{"code":"S07","n":0},{"code":"S08","n":0},{"code":"S09","n":0},{"code":"S10","n":0},{"code":"S11","n":0},{"code":"S12","n":0},{"code":"S13","n":0},{"code":"S14","n":0},{"code":"S15","n":0},{"code":"S16","n":0},{"code":"S17","n":0}] → ô 6 · Nhiều nhất S01
+  ✔ ON6-AC-5 máy chủ vòng trọn: bản tin bên ghi thật qua readOpsFacts, ô Bản ghi 24h = records24h trừ S02, Nhiều nhất không là S02 (948.058292ms)
+  ✔ ON6-AC-5 bản sao cộng cả S02 → báo tổng sai (9.825375ms)
+  ✔ ON6-AC-5 bên ghi viết mã s02 thường → báo (900.989708ms)
+✔ ON6-AC-5 lưới nguồn và ô Bản ghi 24h (1910.310583ms)
+# ON6-AC-6 hàng 1 máy thu lưới nguồn S02 · items24h: 0 lần (bản sao gỡ ẩn: 2 lần)
+# ON6-AC-6 hàng 2 máy thu lưới nguồn S02 · stgRows: 0 lần (bản sao gỡ ẩn: 1 lần)
+# ON6-AC-6 hàng 3 máy thu lưới nguồn S02 · offers: 0 lần (bản sao gỡ ẩn: 1 lần)
+# ON6-AC-6 hàng 4 máy thu Rotation · total: 0 lần (bản sao gỡ ẩn: 1 lần)
+# ON6-AC-6 hàng 5 máy thu Rotation · cursor: 0 lần (bản sao gỡ ẩn: 1 lần)
+# ON6-AC-6 hàng 6 máy thu Rotation · next[].name: 0 lần (bản sao gỡ ẩn: 6 lần)
+# ON6-AC-6 hàng 7 máy chủ records24h S02 · n: 0 lần (bản sao gỡ ẩn: 2 lần)
+▶ ON6-AC-6 toàn trang
+  ✔ ON6-AC-6 toàn trang máy thu và máy chủ: 7 lính canh S02 xuất hiện 0 lần (979.582583ms)
+✔ ON6-AC-6 toàn trang (979.686708ms)
+# ON6-AC-6 ranh giới: 13 export client ở mã hiện tại, 9 ở bản sao main
+# ON6-AC-6 ranh giới hàng 1 lưới nguồn S02 · items24h: 0 lần trong props client (bản sao main: 2 lần)
+# ON6-AC-6 ranh giới hàng 2 lưới nguồn S02 · stgRows: 0 lần trong props client (bản sao main: 2 lần)
+# ON6-AC-6 ranh giới hàng 3 lưới nguồn S02 · offers: 0 lần trong props client (bản sao main: 2 lần)
+# ON6-AC-6 ranh giới hàng 7 records24h S02 · n (máy chủ): 0 lần trong props client (bản sao main: 2 lần)
+▶ ON6-AC-6 ranh giới server→client
+  ✔ ON6-AC-6 props component client (luồng RSC) không mang lính canh S02 hàng 1–3 và 7 (881.049958ms)
+✔ ON6-AC-6 ranh giới server→client (881.145916ms)
+✔ CS-AC-2 không còn /so-sanh trong app/src và audit-all.sh; next.config chỉ còn source của redirect (45.604625ms)
+✔ CS-AC-2 nav: mục So sánh trỏ /compare và đang-chọn theo /compare (40.356833ms)
+✔ CS-AC-5 So sánh: PageHeader ngoài, RegionError > Suspense(key cột, CompareSkeleton) > CompareTable; skeleton 1+3 cột (220.764375ms)
+✔ CS-AC-5 Đã lưu: RegionError > Suspense(SavedSkeleton count=3) > SavedGrid; skeleton đúng 3 thẻ; không loading.tsx (58.530583ms)
+✔ CS-AC-6 lỗi tại vùng: Alert + Thử lại thay vùng, phần ngoài vẫn còn; đối chứng không lỗi (14.326167ms)
+✔ CS-AC-6 ranh giới đúng vùng ở cả hai trang; chiều đỏ: bọc cả PageHeader (0.668833ms)
+✔ CS-AC-7 c-empty-11: bookmark, tiêu đề, đúng một link outline sang /vn (11.120291ms)
+✔ CS-AC-7 chú thích Ô xanh chỉ hiện khi có cột (21.608917ms)
+✔ CS-AC-8 baseline không còn mục nào của nhóm trang; chiều đỏ trên fixture (0.404916ms)
+✔ CS-AC-8 <table> của comparison-1 mang ngoại lệ tại chỗ có lý do (0.351ms)
+✔ CS-AC-3 thêm cột: chọn c → replace ?areas=a,b,c, không push; mã đã có không chọn lại được; 4 mã thì tắt (111.299958ms)
+✔ CS-AC-4 tab đổi nút So sánh: Tất cả 3 → Phường 2 → Thị trường ẩn; ngoài Provider thì báo lỗi (24.748ms)
+✔ CS-AC-6 notFound() ném trong vùng không bị RegionError bắt thành Alert (2.315334ms)
+✔ CS-AC-3 ảnh: getAreaThumbnails trả ≤3 ứng viên https, ảnh đầu không trùng giữa các khu vực; khu vực không ảnh thì vắng (522.120209ms)
+✔ CS-AC-3 ảnh lùi: ảnh lỗi → ứng viên kế; hết ứng viên → onBroken đúng một lần (3.136208ms)
+✔ CS-AC-4 ảnh trên thẻ Đã lưu: ảnh nằm dưới nhãn loại và nút bỏ lưu; không ảnh thì panel số (7.95125ms)
+An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✔ CT-AC-1 ma trận 10 ô của công tắc theo design (5 trạng thái × bật/tắt); đối chứng route cũ đỏ ở retired+tắt (1817.761792ms)
+✔ CT-AC-2 tắt rồi bật, và tắt + bật đồng thời, không hồi sinh nhóm đã gỡ / đã xong; đối chứng route cũ hồi sinh (1032.612167ms)
+✔ CT-AC-3 chữ 409 nêu đúng trạng thái: đã gỡ / đã xong × bật / tắt (516.228542ms)
+✔ CT-AC-4 đường ghi cũ (UPDATE enabled) và công tắc cho cùng trạng thái cuối; hai ô tắt retired/completed: đường cũ im, công tắc 409 (1352.931208ms)
+✔ CT-AC-5 route trả 409 → lưới hoàn công tắc về như trước và hiện chữ lỗi máy chủ; đối chứng 200 → công tắc tắt (962.499333ms)
+# AU12-AC-1 chế độ suy từ lược đồ: máy chủ
+▶ AU12-AC-1 máy chủ có số tươi
+  ✔ AU12-AC-1 bản tin push-ops-facts THẬT qua ingest thật, GET route THẬT bằng token: 200, source facts, state fresh, measuredAt = measured_at khối freshness, rows = toCoverageRows(khối.rows) cùng tập (mã, thành phố) và trạng thái, không rỗng (944.080625ms)
+  ✔ AU12-AC-1 bản sao route trả getCoverageOverview như cũ → bắt (rows rỗng) (890.979167ms)
+# AU12-AC-2 số tên nguồn thật quét: 17
+  ✔ AU12-AC-1 bản sao lấy measuredAt của cả bản tin thay vì khối → bắt (888.513333ms)
+✔ AU12-AC-1 máy chủ có số tươi (2835.659292ms)
+▶ AU12-AC-2 không tên nguồn thật
+  ✔ AU12-AC-2 phản hồi tươi / cũ / không số: 0 khoá hay giá trị chuỗi chứa tên nguồn thật (real_name của source_registry local + registry bên ghi đã đọc; in số tên ≥ 1) (885.134834ms)
+  ✔ AU12-AC-2 cấy lần lượt từng tên vào bản sao phản hồi → bộ dò trúng đúng chỗ mỗi lần (887.86475ms)
+  ✔ AU12-AC-2 bản sao route chép nguyên bản tin vào phản hồi → bắt (có trường ngoài CoverageRow) (888.712708ms)
+✔ AU12-AC-2 không tên nguồn thật (2661.947417ms)
+▶ AU12-AC-3 số cũ
+  ✔ AU12-AC-3 khối freshness lùi 46′: 200, state stale, measuredAt là mốc cũ, rows vẫn có số (876.90225ms)
+  ✔ AU12-AC-3 bản sao bỏ qua trạng thái khối → bắt (state fresh) (889.017333ms)
+✔ AU12-AC-3 số cũ (1766.14325ms)
+▶ AU12-AC-4 máy chủ không có số
+  ✔ AU12-AC-4 không bản tin: 200, state none, rows null, measuredAt null, note «Chỉ đo ở máy thu» (3.221959ms)
+  ✔ AU12-AC-4 khối freshness lỗi ở bên ghi thật: như không bản tin (883.516333ms)
+  ✔ AU12-AC-4 bản tin thật gỡ khối freshness: như không bản tin (880.68275ms)
+  ✔ AU12-AC-4 khối sai khuôn (rows không phải mảng / hàng thiếu code): 200, như không bản tin, không 500 (888.919125ms)
+  ✔ AU12-AC-4 khối tươi mà rows rỗng thật: state fresh, rows [] (882.929833ms)
+  ✔ AU12-AC-4 bản sao trả rows [] khi không có số → bắt (6.983375ms)
+  ✔ AU12-AC-4 bản sao không kiểm khuôn → bắt (500 hoặc rows sai) (886.736291ms)
+✔ AU12-AC-4 máy chủ không có số (4433.3475ms)
+▶ AU12-AC-5 truy cập
+  ✔ AU12-AC-5 không token, không phiên: 401, thân không có rows (3.839708ms)
+  ✔ AU12-AC-5 token sai: 401 (0.3135ms)
+  ✔ AU12-AC-5 token đúng: 200 (1.956917ms)
+✔ AU12-AC-5 truy cập (6.250791ms)
+▶ AU12-AC-6 máy thu
+  ✔ AU12-AC-6 bộ bắt truy vấn thấy ops_heartbeat ở chế độ máy chủ (đối chứng dương) (881.303166ms)
+# AU12-AC-6 chế độ suy từ lược đồ: máy thu
+  ✔ AU12-AC-6 DB máy thu đủ bảng: source local, state live, rows = getCoverageOverview, 0 truy vấn ops_heartbeat (54.945625ms)
+✔ AU12-AC-6 máy thu (936.40175ms)
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <LocalOnlyAlert>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <LocalOnlyAlert>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <LocalOnlyAlert>. See https://react.dev/link/warning-keys for more information.
+✔ SHS-AC-6 ma trận ba vai và bản cloud qua page thật (4994.80575ms)
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+✔ SHS-AC-6 đối chứng đỏ: lọc theo isAdmin; bỏ lọc viewer (1679.061958ms)
+✔ SHS-AC-8 fmtPhone: số gốc E.164 và dạng 0… đều tách nhóm (0.271333ms)
+✔ SHS-AC-6 getDeals chỉ rơi về bản cloud khi thiếu lược đồ máy thu; lỗi khác ném tiếp (15.582541ms)
+DBN-DC người=51079 tin=159923 người-có-bí-danh-khớp-tên-nguồn=2 chỗ-lọt=0
+✔ DBN-DC trang khớp danh bạ thật ở máy thu; không lộ tên nguồn; không ghi (105470.366041ms)
+SHS-DC người-có-số=13904 số-khác-nhau=13890 người-từ-hai-số=0 hàng-hiện-số=13904 vai-người-xem=0
+✔ SHS-DC mọi người có số hiện số ở vai xem được, tìm theo số ra đúng người, vai Người xem 0 số; không ghi (427046.86425ms)
+✔ DBN-AC-2 ma trận bảy người: mỗi người đang dùng một hàng, số tin bỏ vai rút, số bí danh bỏ bí danh nghỉ (124.450791ms)
+(node:88046) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ DBN-AC-3 lọc nguồn, tìm khác hoa thường, chia trang 100, trang lạ về 1, trang nói k/n và tổng (341.34375ms)
+✔ DBN-AC-4 trang một người: bí danh có nhãn, dấu Đã nghỉ, chỉ vai sống, số vai rút; khoá sai → 404 (45.271916ms)
+✔ DBN-AC-5 nhãn suy luận từ 5 tin; dựng hai trang không đổi số dòng; mã chỉ SELECT (39.134667ms)
+✔ DBN-AC-6 ma trận 5 vai × 2 trang qua page thật: viewer thấy số và mã, không thấy bí danh (59.4205ms)
+✔ DBN-AC-7 nguồn chỉ là mã S0x, tên nguồn thật bị che, SĐT băm 8 ký tự, mã không đọc bảng cấm (17.755792ms)
+✔ DBN-AC-1 cloud và DB thiếu bảng: «Chỉ ở máy thu», 0 truy vấn tới danh bạ (73.292875ms)
+✔ DBN-AC-8 trạng thái: danh bạ rỗng, lọc không khớp, khung chờ, lỗi bọc vùng (33.195834ms)
+✔ DBN-AC-9 thanh bên Ops có «Danh bạ người» nhóm Xử lý; portals.md có dòng trang (0.754958ms)
+✔ CTV-AC-1 viewer gõ q qua page thật: danh sách như không q, có dòng báo; ops/admin lọc đúng; một chỗ gọi (100.052375ms)
+✔ CTV-AC-2 ô tìm chỉ có với ops và admin (5 vai qua page thật) (136.188ms)
+✔ CTV-AC-3 viewer: lọc nguồn vẫn áp, q bị bỏ (so hai tập) (35.804625ms)
+✔ SHS-AC-1 danh sách qua page thật: số tách nhóm và liên kết gọi ở cột đầu đúng hàng, vẽ đủ hàng máy chủ gửi (177.951917ms)
+✔ SHS-AC-2 trang một người: số còn dùng và số đã nghỉ đều gọi được, giá trị lệch khuôn không thành liên kết (125.076416ms)
+✔ SHS-AC-3 vai Người xem: HTML và cây phần tử không có số; khách và user không thấy trang; cùng bộ quét bắt được số ở vai Vận hành (141.653709ms)
+✔ SHS-AC-4 tìm theo số: sáu dạng ra đúng người, người hai số hiện đúng số vừa gõ, số dở tìm như chữ (238.317709ms)
+✔ SHS-AC-5 vai Người xem gõ sáu dạng số: danh sách như không gõ, có dòng báo, không ô tìm, không chép lại số (318.54775ms)
+✔ SHS-AC-11 người có số lên trước cho vai Vận hành trở lên; vai Người xem giữ thứ tự số tin để thứ tự không lộ ai có số (83.228333ms)
+✔ DBN-AC-8 RegionError của trang hiện «Thử lại» khi nội dung ném lỗi (298.151583ms)
+✔ DBO-AC-1 trang dự án chạy MỘT câu S16; ô phủ lấy đúng cột gộp của SQL; chiều đỏ: bỏ cột, hay gọi lại hai hàm cũ (1489.095542ms)
+✔ DBO-AC-5 dự án 0 toà không chạy câu nào; lỗi thử → cả hai phần lỗi và trang hiện Alert «Thử lại» cùng lưới toà (40.695583ms)
+✔ DBO-AC-6 nút mở hàng tiếng Việt; chiều đỏ: thiếu nhãn thì lộ «Expand row» (16.040666ms)
+✔ DBO-AC-9 dòng phụ bỏ bí danh trùng tên sau gấp dấu, giữ bí danh khác; ô tìm không đổi; chiều đỏ: so không gấp dấu (15.332292ms)
+✔ DBO-AC-10 khổ 375 px: Bậc rời bảng, Toà Căn Tin còn, tổng bề rộng cột vừa khung; từ 768 px có Bậc; chiều đỏ: khổ xl tràn khung (19.277708ms)
+✔ DBO-AC-7 chân ô Toà: 0 toà «Chưa có toà», còn toà chưa căn «N toà chưa có căn», đủ căn «Mọi toà đã có căn» (23.729917ms)
+✔ DBO-AC-8 mã sai ra trang Ops «Về danh bạ»; DuAnContent ném notFound cho nút không có và nút không phải dự án gốc (33.066708ms)
+▶ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy
+  ✔ DF6-AC-1 khớp fixture ở ba cửa sổ và khớp hàm của transform gọi thẳng (32.430833ms)
+# DF6-AC-1 đỏ: ANH GHEP SAI TIN,ANH CHUA GHEP LECH | YEU CAU NUOT TIN RAO | NHANH VANG KHI QUA BO CHAY
+  ✔ DF6-AC-1 chiều đỏ: ghép theo bài chữ gần nhất bất kể tin · Yêu cầu bỏ điều kiện parsePost · bộ chạy bỏ bước nạp (393.996875ms)
+✔ DF6-AC-1 ba nhánh bài S03 đếm đúng qua bộ chạy (652.201375ms)
+▶ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn
+  ✔ DF6-AC-2 bất biến xanh; bài thành tin không vào nhánh mới (0.159083ms)
+# DF6-AC-2 đỏ: NHANH CHONG TIN,NHOM LECH NGUON | NGAY LECH CUA SO
+  ✔ DF6-AC-2 chiều đỏ: bỏ ưu tiên đọc được · nhánh ngày lệch ngày đăng (288.621916ms)
+✔ DF6-AC-2 tổng nhánh bằng bài nhận, ngày và nhóm khớp nguồn (288.927ms)
+▶ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base
+  ✔ DF6-AC-3 chỉ thêm ba khoá; S05, S06 nhánh = 0 (192.671375ms)
+# DF6-AC-3 đỏ: S05 DOI SO | KHOA CU DOI NGHIA
+  ✔ DF6-AC-3 chiều đỏ: tính nhánh cả cho S05 · đổi nghĩa khoá readable (294.539834ms)
+✔ DF6-AC-3 số cũ giữ nguyên so với 600 của merge-base (487.403625ms)
+▶ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6
+  ✔ DF6-AC-4 chạy trần: null ở mọi nơi, số khác như qua bộ chạy; trang vẽ cây cũ kèm dòng báo (651.445917ms)
+# DF6-AC-4 đỏ: KHOI CU THANH SO 0 | BANG TAM KHONG CO | LOI GOI 600 TRAN scripts/.df6-tmp-88087-cloud-sync.sh
+  ✔ DF6-AC-4 chiều đỏ: null đọc thành 0 · cờ tắt vẫn đếm bảng · lối gọi 600 trần (218.579125ms)
+✔ DF6-AC-4 khối chưa tách nhánh: null, trang như trước DF6 (870.235625ms)
+# DF6-AC-5 đỏ MAU SO CU: MAU SO CU
+# DF6-AC-5 đỏ YEU CAU KHONG TINH DOC DUOC: YEU CAU KHONG TINH DOC DUOC,MAU SO CU
+# DF6-AC-5 đỏ DONG CHAY KHONG BAO TOAN: DONG CHAY KHONG BAO TOAN
+# DF6-AC-5 đỏ YEU CAU TO MAU ROI: YEU CAU TO MAU ROI
+▶ DF6-AC-5 Sankey hai đầu ra ngang hàng
+  ✔ DF6-AC-5 nút, cạnh, bảo toàn, chú thích, bảng đọc, nhãn, loại nút (24.918459ms)
+  ✔ DF6-AC-5 chiều đỏ: chia bài nhận · bỏ Yêu cầu khỏi tử số · cạnh sai gốc · Yêu cầu màu rơi (24.084459ms)
+✔ DF6-AC-5 Sankey hai đầu ra ngang hàng (49.116666ms)
+# DF6-AC-6 đỏ NHAN SUC KHOE MAU SO CU: NHAN SUC KHOE MAU SO CU,NHOM THU MAU SO CU,NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ YEU CAU KHONG TINH DOC DUOC: NHAN LECH 65%/40%,YEU CAU KHONG TINH DOC DUOC,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM THU MAU SO CU: NHOM THU MAU SO CU,NHOM NHAN LECH 65%/40%
+# DF6-AC-6 đỏ NHOM DOC NHANH NGUON: NHOM THU MAU SO CU,NHOM DOC NHANH NGUON
+▶ DF6-AC-6 lưới chất lượng chia cho bài cần đọc
+  ✔ DF6-AC-6 ma trận bốn ô × nguồn, nhóm; khối thật; ô lưới; S05 S06 S01 không đổi (181.872333ms)
+  ✔ DF6-AC-6 chiều đỏ: kiểm đọc chia bài nhận · bỏ Yêu cầu · nhóm thu sót · nhóm đọc nhánh nguồn (16.566084ms)
+✔ DF6-AC-6 lưới chất lượng chia cho bài cần đọc (198.553042ms)
+▶ DF6-AC-7 Chặng theo ngày
+  ✔ DF6-AC-7 ô và đường «Đọc được» = tin rao + Yêu cầu trên bài cần đọc; khối chưa tách như cũ (81.919333ms)
+# DF6-AC-7 đỏ: O TI LE MAU SO CU | DUONG NGAY THIEU YEU CAU
+  ✔ DF6-AC-7 chiều đỏ: ô chia bài nhận · đường ngày bỏ Yêu cầu (60.622208ms)
+✔ DF6-AC-7 Chặng theo ngày (142.681458ms)
+▶ DF6-AC-8 cloud thấy cùng nhánh
+  ✔ DF6-AC-8 khối dataFlow do push-ops-facts thật chở lên mang ba khoá; Sankey, nhãn như máy thu; khối đời trước → null (1060.641541ms)
+# DF6-AC-8 đỏ: CLOUD MAT NHANH,CLOUD SANKEY LECH
+  ✔ DF6-AC-8 chiều đỏ: normalizeFacts bỏ khoá nhánh (30.964625ms)
+✔ DF6-AC-8 cloud thấy cùng nhánh (1091.754542ms)
+▶ bậc nghiêm theo năm trường lõi
+  ✔ đủ năm trường, chưa định vị → B1 Tin (0.379291ms)
+  ✔ đủ năm trường và đã định vị vào danh bạ → B2 Định vị (0.112875ms)
+  ✔ thiếu một trường bất kỳ → B0, kể cả khi đã định vị (0.091042ms)
+  ✔ tin S03 điển hình (loại hình chưa rõ, chưa gắn phường) → B0, thiếu đúng hai trường (0.329375ms)
+✔ bậc nghiêm theo năm trường lõi (1.469125ms)
+✔ DT-AC-2 lỗi 53300 một lần → thử lại rồi trả kết quả (1.327458ms)
+✔ DT-AC-2 lỗi 40P01 một lần → thử lại rồi trả kết quả (1.75725ms)
+✔ DT-AC-2 lỗi 57P03 một lần → thử lại rồi trả kết quả (1.249917ms)
+✔ DT-AC-2 lỗi tạm 3 lần → ném lỗi cuối đúng mã, gọi đúng 3 lần (2.766625ms)
+✔ DT-AC-2 lỗi thường → ném ngay, không thử lại (0.1085ms)
+✔ DT-AC-2 tập mã tạm thời đúng ba mã; stderr bên ghi nhận lỗi tạm, không nhận lỗi thường (0.384166ms)
+✔ AC-1 khách: không bearer, không phiên → không qua (8.552541ms)
+✔ AC-2 bearer đúng → qua, không gọi getUser (0.227291ms)
+✔ AC-3 bearer sai → không qua (0.130292ms)
+✔ AC-3 token máy chủ thiếu: 'Bearer ' và 'Bearer undefined' → không qua (0.246041ms)
+✔ AC-3 token đọc lúc gọi: xoá env giữa chừng → Bearer T không qua (0.801166ms)
+✔ AC-3 scheme viết thường / thừa khoảng trắng → không qua (0.171083ms)
+✔ AC-4 phiên: ops/admin/email trong OPS_EMAILS qua; user, null không qua (0.250125ms)
+✔ AC-4 getUser ném lỗi → reject, không cho qua (0.211833ms)
+✔ CG3-AC-3 bốn tab ghi đúng số của toàn tập, chân bảng ghi khoảng đang hiện trên tổng (554.753667ms)
+✔ CG3-AC-4 sang trang theo tổng số căn; đổi cỡ trang hay đổi điều kiện về trang 1 (254.038333ms)
+✔ CG3-AC-5 chọn vị trí trên cây: đường dẫn mang đúng location hoặc project, về trang 1, ô chọn hiện mục đang chọn (656.113084ms)
+✔ CG3-AC-6 chọn Bán hay Cho thuê và loại hình đi đúng đường dẫn, ô đang chọn sáng đúng (178.580958ms)
+✔ CG3-AC-7 nút của ba trạng thái trống làm đúng việc (275.184958ms)
+✔ CG3-AC-7 truy vấn lỗi: có Thử lại, thanh lọc vẫn đứng, ô vị trí tắt có lời giải thích (487.176667ms)
+✔ CG3-AC-7 đổi lọc khi lỗi tải lại trang thật, chiều đỏ khi bước tải lại không chạy (47.731542ms)
+✔ CG3-AC-7 đường dẫn tải lại mang điều kiện mới, bỏ vị trí của loại tin cũ (15.484709ms)
+✔ CG3-AC-7 đối chứng: không lọc thì ca lỗi không có nút Xoá bộ lọc (13.566084ms)
+✔ CG3-AC-7 đối chứng: đổi lọc khi KHÔNG lỗi đi bằng router, không tải lại trang (79.971625ms)
+(node:88181) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ CG3-AC-1 thứ tự mặc định: căn thường cấp dự án, căn thường cấp phường, rồi căn cần xác minh (4413.846166ms)
+✔ CG3-AC-1 tập căn chỉ gồm tin thấy trong 45 ngày, dưới trung vị từ 5% tới 50% (265.925084ms)
+✔ CG3-AC-2 dòng đọc từ DB hiện đúng nhãn, nhóm, số căn, lý do lùi cấp, độ tin trên ô của bảng (1144.300375ms)
+✔ CG3-AC-2 mỗi dòng ghi nhãn, nhóm so sánh, số căn, lý do lùi cấp, độ tin (33.931959ms)
+✔ CG3-AC-3 số trên tab đếm trên toàn tập, như nhau ở mọi vai, Tất cả bằng tổng ba tab (1627.363208ms)
+✔ CG3-AC-4 đi hết các trang theo từng tab, vai và lược đồ: không trùng, không sót (2538.200125ms)
+✔ CG3-AC-5 chọn tỉnh, phường, dự án trên cây: đúng tập, đúng số trên mục, tổng các tỉnh bằng tổng tập (1320.931167ms)
+✔ CG3-AC-6 bán hay thuê kết hợp loại hình và vị trí; giá trị lạ bị bỏ qua (2644.036417ms)
+✔ CG3-AC-7 trạng thái trống có hành động, thanh lọc vẫn đứng (130.170125ms)
+✔ CG3-AC-8 vai Người xem không nhận liên hệ, nội dung ở mọi trang và mọi điều kiện lọc (680.472791ms)
+✔ CG3-AC-9 bảng và đầu trang không còn chữ cũ, phần trăm dùng dấu phẩy, nguồn chỉ hiện mã (497.98725ms)
+✔ DPD-AC-1 DB đã qua bước đêm: đối chứng tự dựng bắt được tin đầu danh sách (187.824333ms)
+✔ DPD-AC-2 luật loại hỏng: lượt đo đỏ, gọi tên (175.797209ms)
+✔ DPD-AC-2 luật loại hỏng: dòng audit cũ đã có tin đối chứng không che lượt đỏ (179.413417ms)
+✔ DPD-AC-3 danh sách rỗng: không giả đạt (147.676375ms)
+✔ DPD-AC-5 các kiểm cũ giữ nguyên nghĩa (183.108458ms)
+✔ DPD-AC-6 đối chứng không đổi danh sách mà các kiểm chính đọc (140.840667ms)
+✔ DP-AC-3 trang đọc bait_gap_pct (146.401125ms)
+✔ DP-AC-4 tin sát trần đứng sau (175.8265ms)
+✔ DP-AC-4 sắp trước khi cắt (183.596292ms)
+✔ DP-AC-5 bản cloud (148.764417ms)
+✔ DP-AC-6 thẻ (164.003875ms)
+# CN-AC-1 4 mẫu × 7 ngày khớp bảng viết trước
+# CN-AC-1 chiều đỏ thuật toán cũ «lỗ giữa»: 3 ngày (2026-10-20, 2026-10-23, 2026-10-26)
+# CN-AC-2 thuật toán cũ ra 2026-10-14, 2026-10-15, 2026-10-16
+# CN-AC-3 16:59:59Z → 2026-10-26 · 17:00:00Z → 2026-10-27
+# CN-AC-4 cửa sổ 7: 2026-10-20 … 2026-10-26
+# CN-AC-4 cửa sổ 30: 2026-09-27 … 2026-10-26
+▶ CN-AC-1 đủ ngày
+  ✔ CN-AC-1 đủ ngày — 7 ngày VN liên tiếp tới hôm nay, ngày im = 0, cộng mọi nguồn (12.205584ms)
+✔ CN-AC-1 đủ ngày (12.62575ms)
+▶ CN-AC-2 không lấy ngày ngoài cửa sổ
+  ✔ CN-AC-2 không lấy ngày ngoài cửa sổ — số chỉ ở 10–12 ngày trước ra 7 điểm 0 (0.337083ms)
+✔ CN-AC-2 không lấy ngày ngoài cửa sổ (0.424875ms)
+▶ CN-AC-3 ranh giới giờ VN
+  ✔ CN-AC-3 ranh giới giờ VN — ngày cuối đổi lúc 00:00 giờ VN (0.373083ms)
+✔ CN-AC-3 ranh giới giờ VN (0.452875ms)
+▶ CN-AC-4 độ dài cửa sổ
+  ✔ CN-AC-4 độ dài cửa sổ — 7 và 30 điểm, liên tiếp không trùng (0.412417ms)
+✔ CN-AC-4 độ dài cửa sổ (0.477334ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# CN-AC-5 rỗng true · chỉ ngoài cửa sổ true · có ngày trong cửa sổ false
+# CN-AC-8 7d→7 · 30d→30 · all→30 · 7d→7
+▶ CN-AC-5 trạng thái trống
+  ✔ CN-AC-5 trạng thái trống — mọi điểm 0 hiện câu trống, có số thì không (189.55275ms)
+✔ CN-AC-5 trạng thái trống (189.739334ms)
+▶ CN-AC-8 mọi cửa sổ
+  ✔ CN-AC-8 mọi cửa sổ — chartDaysOf qua mọi giá trị parseFlowWindow nhận (14.658208ms)
+✔ CN-AC-8 mọi cửa sổ (14.730916ms)
+# DD-AC-1 trạng thái (CHECK): queued, applied, rejected, superseded, skipped, reverted · tuyến (CHECK): direct, corroborated, review, superseded
+# DD-AC-1 bảng: queued=128 · applied=4 · rejected=8 · superseded=16 · skipped=32 · reverted=64 · queued 128 · tổng 252
+# DD-AC-1 chiều đỏ bỏ tuyến review: 96
+▶ DD-AC-1 đếm queued
+  ✔ DD-AC-1 đếm queued — mọi cặp trạng thái × tuyến, tập trạng thái khớp bảng phân loại ghim (484.962041ms)
+✔ DD-AC-1 đếm queued (507.592334ms)
+# DD-AC-2 gốc 128 · câu cũ 0
+▶ DD-AC-2 đột biến pending
+  ✔ DD-AC-2 đột biến pending — câu cũ lọc pending đếm 0 (438.999792ms)
+✔ DD-AC-2 đột biến pending (439.1235ms)
+# DD-AC-3 chỉ đã xử lý 0 · thêm một queued 1
+▶ DD-AC-3 không có queued
+  ✔ DD-AC-3 không có queued — chỉ trạng thái đã xử lý ra 0; thêm một queued ra 1 (148.617083ms)
+✔ DD-AC-3 không có queued (148.823833ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-4 đầu trang có «128 đề xuất làm giàu»: true
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+# DD-AC-5 trạng thái thẻ (CHECK): pending, approved, rejected, deferred
+▶ DD-AC-4 đầu trang
+  ✔ DD-AC-4 đầu trang — DataFlowView ghi «N đề xuất làm giàu» (948.985958ms)
+✔ DD-AC-4 đầu trang (949.214708ms)
+# DD-AC-5 thẻ chờ 2 · đột biến approved 1
+▶ DD-AC-5 thẻ chờ duyệt giữ nguyên
+  ✔ DD-AC-5 thẻ chờ duyệt giữ nguyên — câu review_queue lọc pending (290.1155ms)
+✔ DD-AC-5 thẻ chờ duyệt giữ nguyên (290.275375ms)
+▶ DD-AC-1 luật thấy định danh
+  ✔ DD-AC-1 bảng bảy kiểu người gọi (10.997958ms)
+✔ DD-AC-1 luật thấy định danh (54.59425ms)
+▶ DD-AC-2 hàm che
+  ✔ DD-AC-2 giữ số dòng, mã về null (24.785458ms)
+✔ DD-AC-2 hàm che (24.907416ms)
+▶ DD-AC-3 API máy thu theo người gọi
+  ✔ DD-AC-3 ma trận bảy kiểu người gọi qua GET của route.ts (88.271916ms)
+✔ DD-AC-3 API máy thu theo người gọi (88.402542ms)
+▶ DD-AC-4 API trên cloud
+  ✔ DD-AC-4 bản tin che theo người gọi qua GET của route.ts (15.629417ms)
+✔ DD-AC-4 API trên cloud (15.749833ms)
+▶ DD-AC-5 trang Thu thập
+  ✔ DD-AC-5 che trước khi trao client, chú thích theo vai (595.134416ms)
+✔ DD-AC-5 trang Thu thập (595.327792ms)
+▶ DD-AC-7 trang Nguồn trên cloud
+  ✔ DD-AC-7 nhãn số nhóm bật từ soNhomBat (315.204ms)
+✔ DD-AC-7 trang Nguồn trên cloud (315.348875ms)
+✔ SCC-4: loadDo1 che tên nguồn trong detail như dq-checks — đầu ra không chứa token, chứa mã S97; số và cấu trúc giữ (1.94525ms)
+✔ SCC-4: chiều đỏ — bản cũ (gom thẳng, không che) để lọt token, ca nêu «do-hang-ngay» (0.258375ms)
+✔ SCC-4: đóng chặt — có sổ mà không đọc được tên nào thì ẩn chi tiết; cloud (không có sổ) giữ dòng đã che ở đường lên (0.355834ms)
+✔ SCC-4: lược đồ tạm trên DB thử — detail cấy tên nguồn đọc qua loadDo1 thật không còn token (34.676375ms)
+✔ DO1-AC-2 màn mẫu soát điền sẵn nháp máy của cách đọc hiện, ô giao người trống, lưu không đổi draft (16435.7655ms)
+✔ DO1-RT rút → điền sẵn → lưu qua bộ ghi của route → đọc lại bằng bộ đọc của do-hang-ngay → giữ nháp 100%; sửa một ô thì đúng ô đó (33332.08825ms)
+✔ DO1-AC-8 khối Đo hằng ngày: bảng, lập mốc, cảnh báo soát, lát có hai ô chưa gắn, trống, bảng chung không lặp do1 (15852.589209ms)
+✔ DO1-AC-8 trống, ý nghĩa từ hàm ghi, lỗi tại chỗ (317.089166ms)
+DO3-AC-7 lát phường: 35 dòng, ô chưa gắn ở dòng 13 (trang 1 hiện 10)
+✔ DO3-AC-7 khối Làm giàu: mỗi đường một hàng, chưa chạy, không có đường người rút, lập mốc, kiểm ngược, lát, bảng chung, nhãn (46665.016416ms)
+✔ DO3-AC-7 trống, lỗi tại chỗ có Thử lại, phần khác vẫn đứng (30.064709ms)
+✔ CG15-AC-5 danh sách và trang một căn gắn đúng dòng mặt bằng cho tin S03 cấp dự án; S06, cấp phường null; lược đồ không bảng null (5382.692708ms)
+✔ CG15-AC-6 bốn câu theo trạng thái, đơn vị căn, thuê tr/tháng; ô danh sách và trang một căn dựng thật; ba đột biến đỏ (167.995209ms)
+# ON16-AC-4 cwd $TMPDIR/on16-app-rgKWtT/ac4-wt/app · log ở $TMPDIR/on16-app-rgKWtT/ac4-chinh · lớp 1–4 [true,true,true,true] · lastWatchdogAt 2026-10-24T09:55:00+07:00
+▶ ON16-AC-4 lockdown đọc log watchdog ở checkout chính
+  ✔ ON16-AC-4 lockdown từ worktree đọc log watchdog ở checkout chính (308.880375ms)
+# ON16-AC-4 chiều đỏ (main 9e3bb9f): lớp 1–4 [null,null,null,false] · lastWatchdogAt null
+# ON16-AC-5 cwd $TMPDIR/on16-app-rgKWtT/ac5-wt/app
+  ✔ ON16-AC-4 ops-queries main từ worktree → lớp 4 không ok (288.054584ms)
+✔ ON16-AC-4 lockdown đọc log watchdog ở checkout chính (597.317292ms)
+#   airdna-daily.log → s02-daily: lastLogAt 2026-10-23T12:13:00.000Z (muốn 2026-10-23T12:13:00.000Z)
+#   launchd-smoke.log → s01-smoke: lastLogAt 2026-10-24T01:00:00.000Z (muốn 2026-10-24T01:00:00.000Z)
+#   launchd-collector-api.log → collector-api: lastLogAt 2026-10-21T04:37:00.000Z (muốn 2026-10-21T04:37:00.000Z)
+#   weekly-2026-10-19.log → s01-weekly: lastLogAt 2026-10-19T16:40:00.000Z (muốn 2026-10-19T16:40:00.000Z)
+# ON16-AC-5 checkout chính $TMPDIR/on16-app-rgKWtT/ac5chinh-chinh
+▶ ON16-AC-5 lưới Máy móc đọc log ở checkout chính
+  ✔ ON16-AC-5 lưới Máy móc từ worktree đọc 4 loại log ở checkout chính (316.423334ms)
+#   airdna-daily.log → s02-daily: lastLogAt 2026-10-23T12:13:00.000Z (muốn 2026-10-23T12:13:00.000Z)
+#   launchd-smoke.log → s01-smoke: lastLogAt 2026-10-24T01:00:00.000Z (muốn 2026-10-24T01:00:00.000Z)
+#   launchd-collector-api.log → collector-api: lastLogAt 2026-10-21T04:37:00.000Z (muốn 2026-10-21T04:37:00.000Z)
+#   weekly-2026-10-19.log → s01-weekly: lastLogAt 2026-10-19T16:40:00.000Z (muốn 2026-10-19T16:40:00.000Z)
+# ON16-AC-5 cây không git $TMPDIR/on16-app-rgKWtT/khong-git
+#   airdna-daily.log → s02-daily: lastLogAt 2026-10-23T12:13:00.000Z (muốn 2026-10-23T12:13:00.000Z)
+#   launchd-smoke.log → s01-smoke: lastLogAt 2026-10-24T01:00:00.000Z (muốn 2026-10-24T01:00:00.000Z)
+#   launchd-collector-api.log → collector-api: lastLogAt 2026-10-21T04:37:00.000Z (muốn 2026-10-21T04:37:00.000Z)
+#   weekly-2026-10-19.log → s01-weekly: lastLogAt 2026-10-19T16:40:00.000Z (muốn 2026-10-19T16:40:00.000Z)
+# ON16-AC-5 chiều đỏ (main 9e3bb9f)
+  ✔ ON16-AC-5 checkout chính và cây không git đọc log của chính cây (293.278917ms)
+#   airdna-daily.log → s02-daily: lastLogAt null (muốn 2026-10-23T12:13:00.000Z)
+#   launchd-smoke.log → s01-smoke: lastLogAt null (muốn 2026-10-24T01:00:00.000Z)
+#   launchd-collector-api.log → collector-api: lastLogAt null (muốn 2026-10-21T04:37:00.000Z)
+#   weekly-2026-10-19.log → s01-weekly: lastLogAt null (muốn 2026-10-19T16:40:00.000Z)
+# ON16-AC-5 luật tĩnh: 2 tệp, vi phạm 0
+# ON16-AC-5 chiều đỏ luật tĩnh (main 9e3bb9f): src/lib/ops-queries.ts, src/lib/collections-queries.ts
+  ✔ ON16-AC-5 collections-queries main từ worktree → không giờ (274.15925ms)
+  ✔ ON16-AC-5 luật tĩnh: không chuỗi pipeline/logs ngoài log-root.ts (0.380042ms)
+  ✔ ON16-AC-5 bản sao có chuỗi pipeline/logs → luật gọi tên tệp (0.199083ms)
+✔ ON16-AC-5 lưới Máy móc đọc log ở checkout chính (884.675083ms)
+# DC-AC-1 cột: time_window text · computed_at timestamp with time zone · facts jsonb · ràng buộc 2
+# DC-AC-1 câu ghi của 600: data_flow_snapshot, dq_check_results, dq_check_results, data_flow_snapshot
+# DC-AC-1 chiều đỏ bỏ DELETE: làm tươi không idempotent: lần 1 lỗi «duplicate key value violates unique constraint "data_flow_snapshot_pkey"»
+▶ DC-AC-1 bảng tính sẵn
+  ✔ DC-AC-1 bảng tính sẵn — 051 hai lần, 600 hai lần, chỉ ghi data_flow_snapshot và dòng số mốc S03 (120.576792ms)
+# DC-AC-1 thời gian thật: 9.017 giây · 3 dòng · khoá trên 82 quan hệ public: AccessShareLock, RowExclusiveLock
+  ✔ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (9046.646416ms)
+✔ DC-AC-1 bảng tính sẵn (10318.485084ms)
+# DC-AC-2 chiều đỏ bỏ NOT is_test: S03 received 9 ≠ 6 | days[2] received 6 ≠ 3 | enrichPending 0 ≠ 2
+▶ DC-AC-2 số khớp DF0
+  ✔ DC-AC-2 số khớp DF0 — facts mọi cửa sổ = bảng mong đợi viết trước (75.120458ms)
+✔ DC-AC-2 số khớp DF0 (75.259083ms)
+# DC-AC-3 4 câu · đọc stg_*: 1 · đọc data_flow_snapshot: 1
+# DC-AC-3 dấu: «Số tính lúc 2026-12-05 02:41 (GMT+7)» · giờ VN của computed_at cũ nhất 02:41
+▶ DC-AC-3 chỉ đọc bảng
+  ✔ DC-AC-3 chỉ đọc bảng — câu tổng hợp chạm data_flow_snapshot, đầu trang «Số tính lúc» (741.576958ms)
+✔ DC-AC-3 chỉ đọc bảng (741.759083ms)
+# DC-AC-4 measured_at 2026-12-04T19:41:04.093Z · computed_at cũ nhất 2026-12-04T19:41:04.093Z · mới nhất 2026-12-04T21:41:04.093Z · pushedAt 2026-12-04T21:41:04.498Z
+▶ DC-AC-4 khối dataFlow
+  ✔ DC-AC-4 khối dataFlow — ba cửa sổ, measured_at = computed_at cũ nhất, ma trận khoá (3.866292ms)
+# DC-AC-4 bảng vắng: ["measured_at","error"] · không đo được: relation "data_flow_snapshot" does not exist
+  ✔ DC-AC-4 bảng vắng — khối chỉ có measured_at và error (909.168291ms)
+✔ DC-AC-4 khối dataFlow (913.273334ms)
+# DC-AC-5 bản tin thường: mã 0 · ops-facts khô: sạch, 0 chỗ chặn
+# DC-AC-5 tên nhóm mang tên nguồn: mã 1 · FACTS CHẶN [tầng A] blocks.dataFlow.windows.all.groups[2].group S01
+▶ DC-AC-5 soát tầng A
+  ✔ DC-AC-5 soát tầng A — tên nhóm thường qua, tên nhóm mang tên nguồn thật bị chặn (1989.259917ms)
+✔ DC-AC-5 soát tầng A (1989.42075ms)
+# DC-AC-6 7d: khớp khối
+# DC-AC-6 7d điểm ngày: 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 30d: khớp khối
+# DC-AC-6 30d điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 all: khớp khối
+# DC-AC-6 all điểm ngày: 10/10=1/1/1/0 · 11/10=1/0/0/0 · 24/10=8/7/5/0 · 25/10=2/0/0/0
+# DC-AC-6 nhóm all: Nhóm A=4/3/2 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 nhóm 7d: Nhóm A=2/2/1 · Nhóm B=2/1/1 · Nhóm FB=2/1/1
+# DC-AC-6 cloud có stg_zalo_posts rỗng: nhánh cloud · khớp khối
+# DC-AC-6 chiều đỏ dò bảng: lỗi 42P01
+# DC-AC-6 chiều đỏ giữ cổng stg_*: trang cloud vẫn vẽ khung chỉ-máy-thu
+▶ DC-AC-6 route trên cloud
+  ✔ DC-AC-6 route trên cloud — DataFlowContent ba cửa sổ trên lược đồ không stg_* (3018.082167ms)
+✔ DC-AC-6 route trên cloud (3018.205667ms)
+# DC-AC-7 cũ: «Máy thu không đẩy số từ 2026-12-05 01:41 (GMT+7)Số dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.»
+# DC-AC-7 vắng: Vận hànhDòng chảy dữ liệuDòng chảy dữ liệu3 thẻ chờ duyệtMột tin đi từ bài nhận tới căn: chặng nào đang chảy, chặng nào rơi, vì sao.7 ngày30 ngàyToàn khoChỉ đo 
+# DC-AC-7 lỗi: Số dòng chảy không đo đượckhông đo được: data_flow_snapshot thiếu cửa sổ 7dThử lại
+▶ DC-AC-7 bốn trạng thái
+  ✔ DC-AC-7 bốn trạng thái — tươi, cũ, vắng, lỗi theo computed_at (271.741417ms)
+✔ DC-AC-7 bốn trạng thái (271.853709ms)
+# DC-AC-8 bậc trên lưới {"B0 · Có lời khai":2,"B1 · Tin":4}
+# DC-AC-8 hồ sơ cloud: true
+# DC-AC-9 sync-pii: code thật 0 · cấy bảng vào FILL 1 · not ok 4 - FILL không chứa data_flow_snapshot (DF1 — số tổng hợp chỉ ở máy thu, lên cloud qua khối dataFlow của push-ops-facts)
+# DC-AC-9 leakGate: 3 dòng → data_flow_snapshot=3 · 0 dòng → 0 · vắng → 0
+▶ DC-AC-8 tin mới nhất trên cloud
+  ✔ DC-AC-8 tin mới nhất trên cloud — sale_offers cloud, bậc levelOf, «Bài gốc chỉ xem ở máy thu» (80.637916ms)
+✔ DC-AC-8 tin mới nhất trên cloud (80.753417ms)
+▶ DC-AC-9 lịch, FILL, leak gate
+  ✔ DC-AC-9 lịch, FILL, leak gate — 600 trước push-ops-facts, bảng chỉ ở máy thu (257.142625ms)
+✔ DC-AC-9 lịch, FILL, leak gate (257.20675ms)
+# DC-AC-10 chiều đỏ dời days[0]: cloud ≠ máy thu: days
+▶ DC-AC-10 một định nghĩa
+  ✔ DC-AC-10 một định nghĩa — nhánh máy thu = nhánh cloud ở ba cửa sổ (34.575375ms)
+✔ DC-AC-10 một định nghĩa (34.692042ms)
+# SC-AC-1: factsState fresh · Số tính lúc 2026-10-26 11:50 (GMT+7)
+▶ SC-AC-1 tươi
+  ✔ SC-AC-1 tươi — computed_at 10′ → fresh, «Số tính lúc …», không Alert số cũ (890.057334ms)
+✔ SC-AC-1 tươi (1242.049542ms)
+# SC-AC-2 cả ba dòng: stale · «Bước làm tươi số dòng chảy không chạy từ 2026-10-26 09:00 (GMT+7)Số dưới đây là lần tính cuối — kiểm tác vụ đồng bộ ở máy thu.»
+# SC-AC-2 chỉ dòng 30d: stale · «Bước làm tươi số dòng chảy không chạy từ 2026-10-26 09:00 (GMT+7)Số dưới đây là lần tính cuối — kiểm tác vụ đồng bộ ở máy thu.»
+▶ SC-AC-2 cũ trên route
+  ✔ SC-AC-2 cũ trên route — computed_at cũ nhất 3 giờ (cả ba dòng / chỉ dòng 30d) → Alert số cũ, số vẫn hiện (360.672542ms)
+✔ SC-AC-2 cũ trên route (360.816417ms)
+# SC-AC-3 thật: {"44":"fresh","46":"stale"}
+# SC-AC-3 hằng chung 60′: {"44":"fresh","46":"fresh"}
+▶ SC-AC-3 ngưỡng
+  ✔ SC-AC-3 ngưỡng — 44′ fresh, 46′ stale; đổi FACTS_STALE_MS thành 60′ thì 46′ đổi theo (129.501333ms)
+✔ SC-AC-3 ngưỡng (129.648334ms)
+# SC-AC-5: không bảng none · không dòng none · có dòng fresh
+▶ SC-AC-5 vắng
+  ✔ SC-AC-5 vắng — không bảng → none; có bảng mà không dòng → none; có dòng → không none (54.090292ms)
+✔ SC-AC-5 vắng (54.220209ms)
+✔ AC-5 ma trận 9 dòng × (đạt, không đạt): tên kiểm, đối tượng, chi tiết đều có nhãn (8.705083ms)
+✔ AC-5 đối chứng đỏ: chi tiết thiếu khoá rơi về «chưa diễn giải» (0.275708ms)
+✔ nhãn hai kiểm PL16: enrich:proposal-assertion và data-level:distribution có tên kiểm, đối tượng và chi tiết tiếng Việt (8.000917ms)
+✔ khuôn lệch của hai dòng kiểm PL16 vẫn rơi về «chưa diễn giải» (0.325084ms)
+✔ nhãn kiểm so-chua-xac-minh: dạng 079 có vế S03 qua người đăng và dạng 070 cũ đều diễn giải được (0.451208ms)
+✔ AC-9 tên kiểm eval-classify có nhãn (0.597458ms)
+✔ AC-9 ma trận 3 phân khúc × 16 trường: đối tượng có nhãn tiếng Việt, nhãn trường của màn gắn nhãn (trường project là «Dự án», mục 39 Hỏi-1) (0.472625ms)
+✔ AC-9 ma trận 4 trạng thái × 2 tập: chi tiết có nhãn, số kiểu Việt (8.207125ms)
+✔ AC-9 đối chứng đỏ: detail thiếu can_duoi rơi về «chưa diễn giải» (0.129208ms)
+✔ media:local-file có tên kiểm, đối tượng và chi tiết tiếng Việt (8.262833ms)
+✔ khuôn lệch của media:local-file vẫn rơi về «chưa diễn giải» (0.405334ms)
+✔ DQ-AC-1 mới nhất theo cặp (35.508542ms)
+✔ DQ-AC-2 kiểm dày không đè kiểm thưa (59.847375ms)
+✔ DQ-AC-3 trang lấy bảng và số qua loadDqChecks (57.446084ms)
+✔ DQ-AC-3 số đầu trang đếm trên chính dòng bảng (34.825875ms)
+✔ DQ-AC-4 nhãn kết quả (0.2305ms)
+✔ DQ-AC-4 bảng vẽ (292.953666ms)
+✔ AC-2 nhãn dòng kiểm danh bạ (249.043708ms)
+✔ DV4-AC-7 nhãn s03-floor-fill: tên kiểm, đối tượng, chi tiết đều có chữ tiếng Việt; mã lạ rơi về mã thô (8.327375ms)
+✔ AC-5 ma trận 6 dòng × (đạt, không đạt): tên kiểm, đối tượng, chi tiết đều có nhãn (9.364458ms)
+✔ AC-5 đối chứng đỏ: chi tiết thiếu khoá rơi về «chưa diễn giải» (0.256041ms)
+✔ AC-11 planEnrichApproval: thiếu lựa chọn cho field xung đột thì từ chối (0.38425ms)
+✔ AC-11 planEnrichApproval: chọn một bên → áp bên đó + field không xung đột (0.759875ms)
+✔ AC-11 planEnrichApproval: «Bỏ cả hai» (null) → không áp bên nào (0.06525ms)
+✔ AC-11 planEnrichApproval: id không thuộc field thì từ chối (0.075125ms)
+✔ AC-11 planEnrichApproval đối chứng: thẻ không xung đột áp mọi đề xuất (0.052667ms)
+✔ EN-AC-7 hai route thật: tin S03 số qua người đăng mang nhãn, số trực tiếp không (107.413708ms)
+✔ EN-AC-7 chiều đỏ: view 070 (chưa nhận dấu S03) thì ca nêu phoneInferred của s03-suy (29.928042ms)
+✔ EN-AC-7 lời giải thích nhãn số nói số có thể suy từ tin hoặc bài khác của cùng tài khoản (0.209542ms)
+✔ E4b mọi giá trị parser qua chuanHoaLuot thật không đổi (40 tin mẫu + 8 chữ viết trước) (29.708875ms)
+✔ E4b đối chứng đỏ: parser trả diện tích dấu phẩy (26.122541ms)
+▶ AU9-AC-8 Finder Hà Nội: trước khi áp có khu vực vượt bbox, sau khi áp mọi khu vực trong bbox vn-hanoi
+  ✔ AU9-AC-8 Finder Hà Nội trước khi áp có khu vực vượt bbox (0.780667ms)
+  ✔ AU9-AC-8 Finder Hà Nội sau khi áp: mọi khu vực trong bbox vn-hanoi (1.378167ms)
+✔ AU9-AC-8 Finder Hà Nội: trước khi áp có khu vực vượt bbox, sau khi áp mọi khu vực trong bbox vn-hanoi (36338.434458ms)
+▶ từ điển và FRAMING
+  ✔ GGC-AC-1 CONTEXT.md có Gắn căn, Định vị, Gom cụm đủ bốn dòng; Căn nhà và Dòng chảy theo thang mới (3.453ms)
+  ✔ GGC-AC-2 FRAMING §3.4 đúng thang Mạnh duyệt 08/11, năm dòng nhắc thang cũ đã sửa, có nhật ký (0.332875ms)
+✔ từ điển và FRAMING (3157.678917ms)
+▶ 600 đếm mức nhận diện
+  ✔ GGC-AC-3 ba cửa sổ × ba nguồn đúng bảng rút từ ma trận; cụm một tin không vào Gom cụm; facts không còn linked (65.927792ms)
+  ✔ GGC-AC-4 Định vị và Gắn căn bằng 0 khi chưa có bảng nối danh bạ; chữ trên tin chỉ vào chờ khớp (70.159833ms)
+✔ 600 đếm mức nhận diện (136.306875ms)
+▶ lưới Chất lượng từng chặng
+  ✔ GGC-AC-5 ba cột Gom cụm · Định vị · Gắn căn sau «Có phường», số và phần trăm trên Tin rao, chờ khớp, «—» cho S01 và nhóm thu (378.937917ms)
+✔ lưới Chất lượng từng chặng (379.117458ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+▶ Sankey theo mức sâu nhất
+  ✔ GGC-AC-6 nút mức nhận diện bảo toàn Tin rao, tiêu đề Gắn căn, gợi ý chờ khớp, không còn «Thiếu phường hoặc toạ độ» (127.455667ms)
+✔ Sankey theo mức sâu nhất (127.6525ms)
+▶ luật nút thắt
+  ✔ GGC-AC-7 Gắn căn 0% không làm nguồn «Kẹt»; ba kiểm đọc · trường lõi · phường giữ ngưỡng (0.316583ms)
+✔ luật nút thắt (0.372792ms)
+▶ biểu đồ ngày và ngăn tin
+  ✔ GGC-AC-8 đường Gắn căn đọc unitLinked; ngăn tin có «Mức nhận diện» cùng luật 600 ở máy thu (188.12125ms)
+✔ biểu đồ ngày và ngăn tin (188.248375ms)
+▶ lên cloud
+  ✔ GGC-AC-9 cloud hiện đúng số máy thu tính; khối đời trước hiện «—», không số cũ, không NaN (1030.019292ms)
+✔ lên cloud (1030.154459ms)
+✔ CG10-AC-6 trang một căn: câu cấp dự án + Giá tốt, thuê giá tháng, phường giữ chữ CG9, nhom-5-9, dải m² suy ra; đột biến N đỏ (3393.711125ms)
+✔ CG10-AC-7 danh sách: lọc dự án không cắt 30, mỗi căn một dòng «N tin», tab Cần xác minh toàn tập và theo dự án, chỉ tin bán, id thật rỗng ≠ id lạ (2949.592333ms)
+✔ CG10-AC-8 đối chứng bảng khoá cũ: mất khoá hay đổi kiểu đều đỏ (1.697625ms)
+✔ CG10-AC-8 /v1/deals và /api/v1/deals: project lọc tin cấp dự án, rank.node, project sai → 400, khoá cũ đủ, lược đồ kiểu cloud 200 (686.619ms)
+✔ GT-AC-1 bấm nhãn trên thẻ ra đúng lời giải thích và đúng mục Phương pháp (272.481292ms)
+✔ GT-AC-2 hai nhãn có hai lời giải thích khác nhau; thẻ không nhãn không có nút giải thích (7.690209ms)
+✔ GT-AC-3 chiều đỏ: bản sao bỏ bọc giải thích ở thẻ thì không còn nút, Badge vẫn còn (8.945166ms)
+✔ GT-AC-4 mọi đích giải thích có mục trên trang Phương pháp, và trang vẽ mục đó (2.205708ms)
+An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✔ GV-AC-1 fmtVnDateTime/fmtVnDate ma trận viết trước dưới TZ=UTC và TZ=America/New_York (183.225833ms)
+✔ GV-AC-7 fmtOverdue ma trận viết trước (0.270583ms)
+✔ GV-AC-2 danh sách chỗ hiện mốc đủ 11 (0.090333ms)
+✔ GV-AC-2 bảng kiểm tra chất lượng render mốc theo giờ VN (299.336083ms)
+✔ GV-AC-2 job render mốc theo giờ VN (40.513458ms)
+✔ GV-AC-2 nguồn thu render mốc theo giờ VN (25.271792ms)
+✔ GV-AC-2 vòng xoay render mốc theo giờ VN (3.0975ms)
+✔ GV-AC-2 sự kiện cuối cổng Kev render mốc theo giờ VN (0.990958ms)
+✔ GV-AC-2 watchdog chạy cuối render mốc theo giờ VN (6.207ms)
+✔ GV-AC-2 snapshot cuối · bảng mục tiêu render mốc theo giờ VN (38.36125ms)
+✔ GV-AC-2 snapshot cuối · ô tổng quan render mốc theo giờ VN (9.74675ms)
+✔ GV-AC-2 ngày thu · độ phủ trung thực render mốc theo giờ VN (13.231708ms)
+✔ GV-AC-2 ngày thu · hiệu chuẩn render mốc theo giờ VN (2.626959ms)
+✔ GV-AC-2 tin rao thấy lần đầu render mốc theo giờ VN (2.84325ms)
+✔ GV-AC-8 bảng mục tiêu hiện mức trễ (6.325917ms)
+✔ GV-AC-8 bảng nguồn thu hiện mức trễ (5.102375ms)
+✔ GV-AC-8 ô nguồn cũ nhất của tổng quan hiện mức trễ (3.681166ms)
+✔ GV-AC-9 luồng 7 ngày nói ngày theo giờ VN (106.619333ms)
+✔ GV-AC-4 getFlowDays gom ngày theo giờ VN trên lược đồ tạm (21.124917ms)
+✔ GV-AC-4 thiếu bảng tạm thì đỏ nêu tên bảng (7.414917ms)
+✔ GV-AC-5 readGateFunnel đếm hôm nay theo ngày VN (178.884417ms)
+✔ GV-AC-3 không còn mốc cắt chuỗi hay ngày theo múi máy ngoài danh sách miễn (12.240333ms)
+✔ GV-AC-3 bản sao jobs-grid cắt lại lastLogAt (0.232875ms)
+✔ GV-AC-3 bản sao thêm toLocaleString không múi (0.120625ms)
+✔ GV-AC-3 bản sao collections-queries dùng ::date (0.257375ms)
+✔ GV-AC-10 readGateFunnel bản app bỏ qua dòng mốc hỏng (87.809291ms)
+✔ GC-AC-5 rào: homedir, zaloAdminPaths().openclaw/.config dưới thư mục tạm; DATABASE_URL lược đồ tạm; không import tĩnh (80.537166ms)
+✔ GC-AC-1 ma trận 5 lớp vi phạm ở phần còn lại → 400 đúng lớp, openclaw giả 0 lệnh, cấu hình giữ nguyên byte, acc2 còn (46.546ms)
+✔ GC-AC-2 cấu hình sạch → 200, đúng một lệnh logout acc2, acc2 bị gỡ, phần còn lại sạch, có bản sao lưu (442.470417ms)
+✔ GC-AC-3 vi phạm chỉ ở chính acc2 → 200, logout đúng một lần, cấu hình sau sạch (12.819584ms)
+✔ GC-AC-4 bản sao không bước kiểm trước logout → openclaw giả nhận logout acc2 trên cấu hình phạm L3b (22.871958ms)
+✔ GT-AC-6 rào: homedir, realpath zaloAdminPaths().openclaw và .config nằm dưới thư mục tạm (126.700667ms)
+✔ GT-AC-6 rào với HOME thật trả vi phạm nêu HOME thật (0.49325ms)
+✔ GT-AC-1 id rỗng/thiếu/không phải chuỗi → 400, openclaw giả 0 lệnh, config giữ nguyên (349.049416ms)
+✔ GT-AC-1 bản sao bỏ bước kiểm id → openclaw giả nhận logout với id rỗng (23.927291ms)
+✔ GT-AC-2 id có khoảng trắng → 400, openclaw giả 0 lệnh, acc2 còn trong config (37.748833ms)
+✔ GT-AC-3 id lạ/default/dạng cờ → 400 đúng thông điệp lớp, openclaw giả 0 lệnh, config giữ nguyên (117.298792ms)
+✔ GT-AC-3 bản sao chỉ kiểm thành viên → openclaw giả nhận logout --account --channel, ca đỏ nêu dạng cờ (19.1265ms)
+✔ GT-AC-4 id thật acc2 và Acc_5 → 200, mỗi lần đúng một lệnh logout --account <id>, config mất id đó còn default và acc3, có bản .bak (33.278917ms)
+✔ GT-AC-5 chỗ logout trong app/src bằng đúng danh sách viết trước [zalo-admin.ts · deleteZaloAccount] và đứng sau requireDeletableAccount (125.393833ms)
+✔ GT-AC-5 bản sao logout trước bước kiểm → vi phạm nêu tệp và «logout trước bước kiểm id» (0.225125ms)
+✔ GT-AC-5 bản sao thêm mảng argv logout không qua bước kiểm → thước bắt, nêu tệp (0.145416ms)
+✔ CG9-AC-6 dealsSql: đúng tập tin bán có nhãn (P1 và P2), thứ tự, số = bảng; không thuê, không unknown (9404.9265ms)
+✔ CG9-AC-6 trang một căn: cauChungMinh N = n của bảng, «cùng 2PN», nhãn, cặp «Cần xác minh»; đột biến N = số tin đỏ (32.53225ms)
+✔ CG9-AC-6 ma trận mã lý do: mỗi mã một chữ ghim, mã lạ ra chữ mặc định (0.296875ms)
+✔ CG9-AC-6 bảng chưa có hoặc rỗng: dealsSql/getDeals/getDeal đọc theo thước CG8, không lỗi (28.505959ms)
+✔ CG9-AC-6/AC-7 bảng có ở public nhưng search_path trỏ lược đồ không có bảng (lược đồ cloud trong test): dò bảng theo search_path, không ném (5.815334ms)
+✔ CG9-AC-7 /v1/deals data-api: kind vắng/sale/rent_lt, số = bảng, trường cũ đủ, lọc area/market/limit/min_discount, kind sai → 400 (52.682708ms)
+✔ CG9-AC-7 /api/v1/deals app (token ops): kind, số = bảng, trường cũ đủ, kind sai → 400, bảng thiếu/rỗng → 200 (13.019417ms)
+✔ HC-AC-1 market đại diện (1.129375ms)
+✔ HC-AC-4 mẫu mỏng (0.114ms)
+✔ HC-AC-5 gộp thị trường chưa có số (2.546458ms)
+✔ HC-AC-6 đếm (0.190416ms)
+✔ HC-AC-3 câu định nghĩa nguyên văn (0.064208ms)
+✔ HC-AC-1 fixture: hai lần cùng market đại diện (27747.636792ms)
+(node:89166) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ HC-AC-2 một số tự thu ở ba hàm (40.277459ms)
+✔ HC-AC-1/2/3/4 vẽ thẻ và hai bảng từ kết quả fixture (331.469541ms)
+✔ HC-AC-5 một dòng «Chưa có số» (1.889917ms)
+✔ HC-AC-6 trang đếm và vẽ từ cùng một kết quả chia (0.447375ms)
+✔ KEV2-AC-1 khối khoá an toàn bảy dòng, dò :9210, không dò 8009 (2876.771042ms)
+✔ KEV2-AC-2 lưới Máy móc máy thu không hàng kev; dò :9210, không dò 8009 (37.798791ms)
+✔ KEV2-AC-3 bản tin thật (push-ops-facts qua --kho) toàn văn không «Kev» hay «8009» (882.991375ms)
+✔ KEV2-AC-4 máy chủ đọc bản tin CŨ (bên ghi ở 04b9ddc3b) không hiện Kev; hàng cổng nhận tin theo lớp :9210 (2781.056041ms)
+✔ KEV2-AC-5 khung đường ống «Hook S03 … đẩy vào cổng nhận tin», chú thích bảng nhóm không Kev (1.807292ms)
+✔ KEV2-AC-6 phễu máy thu không đếm dòng kev null (nhật ký từ khuôn log của handler.js); tệp vắng → 0 (25.511208ms)
+﹣ PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đầu vào sai (392.504292ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-2 khoá hiện một lần, audit bảy hành động (0.734625ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-3 vai × hành động 5 × 8 (0.658ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-4 thu hồi, xoay, khoá của khách khác (0.78725ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-5 sửa thoả thuận và đầu vào sai (0.690209ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-6 lượt dùng hôm nay, tắt và bật khách (0.669458ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+﹣ PB16-AC-7 kho chưa dựng (0.651291ms) # chưa có 141 ở DB này — chạy riêng qua executor pb16
+✔ CG16-AC-8 ST-khoang-gia-error: danh sách và trang một căn hiện khối lỗi có «Thử lại» trên DOM; chiều đỏ bỏ khung lỗi (608.692959ms)
+✔ CG16-AC-8 dòng giá của sheet trên DOM: tin suy ra in khoảng, tin m² thật giữ giá/m²; chiều đỏ bỏ nhánh khoảng (134.906916ms)
+✔ CG16-AC-8 chữ: nhãn, khoảng, dải, câu chứng minh, nhãn tắt (2.351291ms)
+✔ CG16-AC-8 chiều hai đầu: đầu đắt là căn nhỏ nhất (giá ÷ p10), đầu rẻ là căn rộng nhất (giá ÷ p90) (1.344875ms)
+(node:89238) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ CG16-AC-5 danh sách theo trang cỡ 15 qua ranh giới (5992.44075ms)
+✔ CG16-AC-5 đột biến: bỏ phép hợp, cắt trang trước khi nối, xếp theo đầu rẻ — đỏ (189.652041ms)
+✔ CG16-AC-7 cloud, bảng rỗng, nhãn tắt, lỗi khác (116.109833ms)
+✔ CG16-AC-6 trang một căn: tin có nhãn, không đạt, thuê có dải, m² thật (22.556333ms)
+✔ CG16-AC-6 bốn tin trên trang một căn và sheet (183.208125ms)
+✔ CG16-AC-6 đột biến hiện mức ở đầu rẻ — đỏ (9.457083ms)
+✔ CG16-AC-8 ST-khoang-gia-*: chữ, badge, Skeleton (lỗi ở tệp -loi) (37.016958ms)
+✔ CG16-AC-8 cột «Giá» của bảng: dòng suy ra in khoảng, dòng m² thật không đổi (707.3985ms)
+✔ KTA-AC-8 danhSachAnh khử cùng luật với bên ghi (1.103917ms)
+✔ KTA-AC-8 ca đỏ: bỏ khử băm (6.912667ms)
+✔ KTA-AC-8 hai bản shaTep cùng kết quả (0.090375ms)
+✔ KTA-AC-8 mỗi số anh trả đúng tệp của vị trí đó, ngoài khoảng 404 (19.5355ms)
+✔ KTA-AC-8 dữ liệu thẻ gửi xuống trình duyệt không mang băm, ảnh đã khử (1.135416ms)
+✔ KTA-AC-8 ca đỏ: bộ dựng thẻ để lọt nguồn ảnh thì thước kêu (7.541ms)
+✔ KTA-AC-7 buildOfferImages đổi theo cùng luật, khớp bên ghi trên ma trận (0.890042ms)
+✔ KTA-AC-7 ca đỏ: thước không khử băm thì lệch bên ghi (5.212583ms)
+✔ ANH-AC-1 chi link (1.380708ms)
+✔ ANH-AC-1 chu lan link (0.728375ms)
+✔ ANH-AC-1 link giua cau (0.107ms)
+✔ ANH-AC-1 link co dau cau cuoi (0.06025ms)
+✔ ANH-AC-1 link la dem (0.155958ms)
+✔ ANH-AC-1 link trung anh va link la (0.1325ms)
+✔ ANH-AC-1 www (0.197083ms)
+✔ ANH-AC-1 ten mien tran (0.090333ms)
+✔ ANH-AC-1 duoi .vn (0.066791ms)
+✔ ANH-AC-1 duoi .com (0.045459ms)
+✔ ANH-AC-1 duoi .net (0.034791ms)
+✔ ANH-AC-1 duoi .org (0.018459ms)
+✔ ANH-AC-1 duoi .me (0.015042ms)
+✔ ANH-AC-1 duoi .link (0.025708ms)
+✔ ANH-AC-1 duoi .ly (0.016917ms)
+✔ ANH-AC-1 duoi .io (0.013875ms)
+✔ ANH-AC-1 duoi .info (0.013416ms)
+✔ ANH-AC-1 duoi .biz (0.049958ms)
+✔ ANH-AC-1 ten mien con (0.042ms)
+✔ ANH-AC-1 doi chung chu khong link giu nguyen tung byte: "Bán căn S2.17, 64,5m2, giá 3.5 tỷ.\n\n  LH 0912345678  " (0.427333ms)
+✔ ANH-AC-1 doi chung chu khong link giu nguyen tung byte: "Thư tới a@b.com nhé" (0.032167ms)
+✔ ANH-AC-1 doi chung chu khong link giu nguyen tung byte: "Toà S10.05 tầng 12" (0.019792ms)
+✔ ANH-AC-1 chu rong va null (0.025917ms)
+✔ ANH-AC-2 tep truoc url, co tep thi khong dung url cua cung anh (0.337625ms)
+✔ ANH-AC-2 dong loi tai van dung url, khong tinh la tep (0.089042ms)
+✔ ANH-AC-2 snapshot cua bai khi dong tep khong ghi, khong trung (0.09ms)
+✔ ANH-AC-2 khuon la khong vo: null (0.032167ms)
+✔ ANH-AC-2 khuon la khong vo: chuoi (0.057084ms)
+✔ ANH-AC-2 khuon la khong vo: phan tu rong (0.032ms)
+✔ ANH-AC-2 khuon la khong vo: url la (0.023833ms)
+✔ ANH-AC-2 duong anh chi co ma va thu tu (0.108292ms)
+✔ ANH-AC-2 doi chung: ket qua co url goc thi phep quet http do (0.088375ms)
+✔ ANH-AC-3 co tep thi tra tep, khong goi lay ho (15.815625ms)
+✔ ANH-AC-3 khong co tep thi may chu lay ho dung url, phan hoi khong lo url (0.61175ms)
+✔ ANH-AC-3 chan: tham so chu (0.287625ms)
+✔ ANH-AC-3 chan: thu tu chu (0.160792ms)
+✔ ANH-AC-3 chan: thu tu am (0.152208ms)
+✔ ANH-AC-3 chan: thieu thu tu (0.144167ms)
+✔ ANH-AC-3 chan: thu tu ngoai khoang (0.117167ms)
+✔ ANH-AC-3 chan: bai khong co (0.091791ms)
+✔ ANH-AC-3 chan duong dan trong DB: file co .. (0.528458ms)
+✔ ANH-AC-3 chan duong dan trong DB: file tuyet doi (0.629292ms)
+✔ ANH-AC-3 chan duong dan trong DB: ngoai thu muc media (0.273167ms)
+✔ ANH-AC-3 chan duong dan trong DB: symlink ra ngoai (4.280875ms)
+✔ ANH-AC-3 doi chung: moi cua cac ca chan co that tren dia (0.210791ms)
+✔ ANH-AC-3 chan: vai nguoi xem (0.119458ms)
+✔ ANH-AC-3 chan: chua dang nhap (0.0425ms)
+✔ ANH-AC-3 bang vang tren cloud tra 404 (0.094167ms)
+✔ ANH-AC-3 cay khong doi qua moi ca, doi chung ghi them thi phep bam do (0.93725ms)
+✔ ANH-AC-3 lay ho khong ghi dia: lay-anh-goc khong dung fs (0.154ms)
+✔ ANH-AC-5 truoc khi tai co o cho, tai xong het o cho, doi chung (197.047333ms)
+✔ ANH-AC-5 anh hong truoc khi React gan su kien van hien cau loi (13.6305ms)
+✔ ANH-AC-5 doi chung: anh xong truoc khi React gan su kien thi hien anh, khong bao loi (8.276792ms)
+✔ ANH-AC-5 anh hong hien cau loi, Thu lai tai lai voi duong moi (13.112ms)
+✔ ANH-AC-5 bai chi co link khac hien so, khong hien cau trong (9.243792ms)
+✔ ANH-AC-5 bai khong gi hien cau trong; co chu thi khong hien (6.608375ms)
+✔ ANH-AC-1: thẻ xem trước link dạng JSON chỉ để lại tiêu đề, không còn URL (0.389916ms)
+✔ ANH-AC-1: link trong chữ là chính ảnh đã lưu thì không tính là liên kết khác (0.089333ms)
+✔ GHEP-AC-3 ma tran du sau loai bai (0.402541ms)
+✔ GHEP-AC-3 chi anh mot tin chu: chu, duong anh, thu tu bai va co ghep (1.390042ms)
+✔ GHEP-AC-3 nhieu tin chu: chu, duong anh, thu tu bai va co ghep (0.146833ms)
+✔ GHEP-AC-3 khong tin chu: chu, duong anh, thu tu bai va co ghep (0.139625ms)
+✔ GHEP-AC-3 co chu co cum: chu, duong anh, thu tu bai va co ghep (0.072583ms)
+✔ GHEP-AC-3 co chu khong cum: chu, duong anh, thu tu bai va co ghep (0.091167ms)
+✔ GHEP-AC-3 thieu nguoi gui: chu, duong anh, thu tu bai va co ghep (0.129084ms)
+✔ GHEP-AC-3 anh theo thoi gian khi nguoc thu tu ma (0.111417ms)
+✔ GHEP-AC-3 dong trung cum cung cum voi dong dai dien (0.11275ms)
+✔ GHEP-AC-3 ghep null: anh va chu bang duong khong ghep tung truong (0.921667ms)
+✔ GHEP-AC-3 thu tu anh: tin chu truoc, cum theo thoi gian, trung anh tinh mot lan (0.083125ms)
+✔ GHEP-AC-3 hai bai cung noi dung anh tinh mot lan theo sha256, khac sha hay thieu sha giu rieng (0.166709ms)
+✔ GHEP-AC-3 du lieu the khong co ma bai hay URL goc, doi chung phep quet do (0.265833ms)
+✔ GHEP-AC-3 chu hien cua cum bo link anh cua ca cum, khong dem la lien ket khac (0.088708ms)
+✔ GHEP-AC-5 i chay khap cum tra dung tung tep, url thi lay ho dung url, ngoai khoang 404 (19.801625ms)
+✔ GHEP-AC-5 duong dan xau o bai thu hai cua cum: file co .. (1.633041ms)
+✔ GHEP-AC-5 duong dan xau o bai thu hai cua cum: file tuyet doi (1.465875ms)
+✔ GHEP-AC-5 duong dan xau o bai thu hai cua cum: ngoai thu muc media (1.811125ms)
+✔ GHEP-AC-5 duong dan xau o bai thu hai cua cum: symlink ra ngoai (1.846625ms)
+✔ GHEP-AC-5 cay khong doi qua moi ca, doi chung ghi them thi phep bam do (1.1005ms)
+✔ GHEP-AC-4 nhan ghep, co nhieu tin chu, cau khong tin chu, bai khong ghep khong co nhan (196.201291ms)
+✔ GHEP-AC-4 nut Anh sau, Anh truoc chuyen anh, dung o dau mut (92.450958ms)
+✔ NGL-AC-1 đơn vị giá: ty/trieu qua; tỷ, TY, billion, rỗng, vắng → lỗi ô giá; route 400, 0 dòng; bản bỏ kiểm đơn vị bị bắt (129.019125ms)
+✔ NGL-AC-2 dấu ngăn nghìn: ma trận 17 ca viết trước; khứ hồi 4,35 tỷ = 4350 triệu; hai bản đột biến bị bắt (15.90625ms)
+✔ NGL-AC-3 guiNhan: 200/400/409 lấy từ route thật, 500 và lỗi mạng giả lập; 409 của chính mình = đã lưu; Alert có «Lưu lại» (101.925417ms)
+✔ HT21-AC-1 lát hai-khu-truc khai đúng hai ô Toà, Trục, nhãn Trục nói rõ cách đọc (0.6515ms)
+✔ HT21-AC-2 biểu mẫu dựng thật: chỉ hai ô, mỗi ô có «Không suy ra được», không căn cứ, không Lý do; lát không khai đủ ô (284.085834ms)
+✔ HT21-AC-3 chiều đỏ: bỏ dòng khai thì lát hai-khu-truc không còn khai ô, phép so đỏ gọi tên lát (11.002958ms)
+✔ HT21-AC-4 máy chủ: hai-khu-truc nhận nháp đúng hai ô; hai-khu-ghep-b không lộ nháp; lát không khai giữ nguyên (0.2075ms)
+✔ HT21-AC-4 màn nhận đúng đầu ra máy chủ: hai-khu-truc điền sẵn và hiện «Nháp máy»; hai-khu-ghep-b không có gì (20.558667ms)
+✔ HT21-AC-4 chiều đỏ: đưa hai-khu-ghep-b vào danh sách có nháp thì phép so gắn mù của máy chủ đỏ, gọi tên lát (10.631083ms)
+✔ HT21-AC-5 mô tả đầu trang theo lát: hai-khu-truc ghi Toà, Trục và nói ô điền sẵn là nháp máy; lát gắn mù giữ câu cũ (0.40825ms)
+✔ HT21-AC-5 chiều đỏ: mô tả cố định cho mọi lát khai ô thì ca hai-khu-truc đỏ (7.153042ms)
+✔ LK-AC-1 biểu mẫu lát có khai: đúng hai ô, có «Không suy ra được», không căn cứ, không Lý do, đếm trên 2 (356.880292ms)
+✔ LK-AC-2 bốn tổ hợp qua route: đúng hai dòng, không nêu ghi not_stated, giá trị chuẩn hoá, căn cứ rỗng (135.090708ms)
+✔ LK-AC-3 thiếu hay để trống một ô: 400 nêu đúng ô, không ghi dòng nào; đủ hai ô thì 200 (77.107583ms)
+✔ LK-AC-4 căn cứ tạm: không trùng căn cứ thật, không xuống DB, lát không khai gửi hằng bị 400 (197.765292ms)
+✔ LK-AC-4 hai đột biến phải đỏ đúng thông điệp (226.116542ms)
+✔ LK-AC-5 gắn mù: lưu xong sang bài kế, ?xem= không mở đầu ra máy, trang và API không có nháp (248.299833ms)
+✔ LK-AC-5 route lượt hai đóng với lát có khai: GET, POST 404, không đầu ra máy, không dòng trường hợp (124.242833ms)
+✔ LK-AC-6 bộ chọn ghi Phần 1, 2, 3; bài đang gắn vẫn có chữ bài và tên nhóm của nó (109.204042ms)
+✔ LK-AC-7 bài đã lưu tính là đã gắn, không quay lại hàng chờ, bảng đồng thuận chỉ có hai ô của lát (76.860459ms)
+✔ LK-AC-9 trạng thái: lỗi dưới ô, đang lưu, mất kết nối giữ chữ, hết bài; gửi hai lần vẫn hai dòng (193.472ms)
+TNM-AC-3 xanh: 600 tin, 5400 ô qua bộ ghi thật
+✔ TNM-AC-3 nhãn tập mẫu qua chuanHoaLuot thật: ok và trùng từng trường (n = 200 × 3 seed) (13.5495ms)
+✔ TNM-AC-3 đối chứng: bộ sinh ghi diện tích «64,5» → NHAN KHONG QUA BO GHI THAT (5.213334ms)
+✔ TND-AC-1 route trả tên và ID; dòng đầu thẻ hai màn có «Người đăng: <tên> · ID <id>» giữa nhóm và giờ đăng (487.549875ms)
+✔ TND-AC-2 thẻ ghép: tên, ID, giờ của tin chữ (ngoài lát); bài ảnh khác người không ghép; giờ in tới phút (149.914459ms)
+✔ TND-AC-3 ma trận tên: thường, tên nguồn → mã, rỗng, NULL, không tên không ID, bảng nguồn rỗng, bảng nguồn vắng (543.288125ms)
+✔ TND-AC-4 HTML và JSON không mang mã nhóm; có tên và ID (đối chứng dương) (187.6895ms)
+✔ GCN-AC-4 ma trận chuẩn hoá: mỗi ca đúng ô, đúng thông điệp, đọc ra đúng giá trị và căn cứ (64.142416ms)
+✔ GCN-AC-4 lý do: khoảng trắng về null khi toàn chữ bài, cắt khoảng trắng khi có chữ (0.177667ms)
+✔ GCN-AC-4 lỗi không ghi nửa chừng: có lỗi thì không trả dòng nào (0.136625ms)
+✔ GCN-AC-4 coTrongChu: ranh giới số và chữ, dấu, thập phân (0.500667ms)
+✔ GCN-AC-4 veE164: cùng luật extractPhones (0.079208ms)
+✔ GCN-AC-9 lát đời trước: chín trường, không căn cứ, không lý do, câu cũ (0.108917ms)
+✔ GCN-AC-3 luu 17 truong va ly do: 17 dòng mang căn cứ, một dòng lý do, tiến độ của nhóm tăng (112.050292ms)
+✔ GCN-AC-4 route: lỗi trả 400 đúng ô và 0 dòng; toàn chữ bài không lý do 200; Rainbow kèm lý do đọc lại đúng (118.280917ms)
+✔ GCN-AC-3 loi giua giao dich: một dòng hỏng thì cả lượt không ghi gì, cả nhãn lẫn lý do (89.919583ms)
+✔ GCN-AC-3 tin ke cung nhom: chỉ trả bài của nhóm chọn; nhóm hết thì null; không nhóm thì như cũ (97.971542ms)
+✔ GCN-AC-10 nhomCuaLat: bài trùng đã gắn còn thiếu người hai tính vào chờ; lát cũ trả rỗng (77.313833ms)
+✔ GCN-AC-3 hai nguoi cung luc: một 200, một 409; lý do của người sau không ghi (94.702709ms)
+✔ GCN-AC-9 lát đời trước qua route: bài không stratum nhận chín trường, 9 dòng, basis NULL, không lý do (30.243458ms)
+✔ GCN-AC-6 truong hop khong doi nhan: băm nhãn trước sau bằng nhau, thêm đúng một dòng (67.604667ms)
+✔ GCN-AC-6 tra loi the: đúng, sai, chưa xét lưu và đọc lại; giá trị lạ 400 (106.483542ms)
+✔ GCN-AC-6 thân rỗng gửi thẳng route: 400, không thêm dòng (58.283667ms)
+✔ GCN-AC-6 luu lai nhan 409: có trường hợp rồi vẫn 409, nhãn không đổi (64.186583ms)
+✔ GCN-AC-6 chua luu khong ghi duoc truong hop: 403, 0 dòng (22.355ms)
+✔ GCN-AC-6 loi truong hop nhan con nguyen: chèn hỏng ném lỗi, băm nhãn không đổi (60.362875ms)
+✔ GCN-AC-5 lượt hai: chưa lưu 403; đã lưu thấy ba cột, tin đầu, tổng số tin, thẻ; người hai không thấy nhãn người trước (91.3475ms)
+(node:89521) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ GCN-AC-5 lượt hai thiếu máy và thẻ: boDoc, aiDoc, the đều null (34.600625ms)
+✔ GCN-AC-7 bang truong hop khop sql doc lap: ba nhóm, nhóm chưa gắn, 0 chuỗi lý do (109.4285ms)
+✔ GCN-AC-10 bảng vai và nơi: cloud 503 không truy vấn; chưa đăng nhập 401; viewer ghi 403 (106.094083ms)
+✔ GCN-AC-10 trạng thái render: rỗng, nhóm hết, chờ người hai, viewer, biểu mẫu, lượt hai đúng câu (147.378833ms)
+✔ GCN-AC-7 viewer đi đường thật: LabelsContent → bảng trường hợp có số, 0 chuỗi lý do; đối chứng ops cũng thấy cùng số (50.527834ms)
+✔ GCN-AC-5 bảng so đặt đúng cột, đúng trường; khác máy mới có Badge; trường bộ đọc chưa có cột không tính khác (6.012083ms)
+✔ GCN-AC-10 tin vua co nguoi gan: biểu mẫu thật nhận 409 của route, hiện đúng câu, sang tin kế; bài còn chỗ thì sang lượt hai (380.969334ms)
+✔ GCN-AC-6 bo qua trên màn thật: nút Bỏ qua không gửi gì và sang tin kế; có diễn giải thì gửi một lần; lỗi ghi thì ở lại, có Thử lại (147.345584ms)
+✔ GCN-AC-11 co trong chu so thanh phan: ma trận, qua route, đột biến bị bắt (42.784833ms)
+✔ GCN-AC-12 bang so khong bao khac khi may khong doc: ô trống, unknown không tô; không suy ra được mà máy có giá trị thì tô; đột biến bị bắt (57.693458ms)
+✔ GCN-AC-14 thu lai khong ghi trung: chọn loại trên màn, mất phản hồi, Thử lại ra một dòng và số bảng không đổi; đổi nội dung trên màn ra dòng mới; đột biến bị bắt (4647.405667ms)
+✔ GCN-AC-6 tra loi the tren man: chọn ở ô Thẻ nhóm, Loại trường hợp của màn tới route thật, đọc lại đúng; đột biến bị bắt (1515.291875ms)
+✔ GCN-AC-3 bieu mau that gui gia tri qua route: điền đủ 24 ô trên màn, lý do trống bị chặn dưới ô, lưu ra đúng giá trị, căn cứ, đơn vị; đột biến bị bắt (5988.144208ms)
+✔ TND-AC-6 lỗi theo ô: sửa ô thì lỗi ô đó mất, giá xoá cả hai đầu, ô khác giữ lỗi (858.937916ms)
+✔ THN-AC-1 tin hai người chưa ai gắn xếp cuối nhóm: tin đơn ra trước, người hai vẫn nhận tin trùng trước, tiến độ không đổi (379.599792ms)
+✔ DVG-AC-1 đơn vị giá theo Loại tin: Cho thuê là triệu, Bán là tỷ, bỏ chọn giữ nguyên; người tự bấm đơn vị (kể cả nút đang sáng) thì Loại tin không ghi đè (1346.654375ms)
+✔ DVG-AC-2 giá lạ so với Loại tin: hỏi lại một lần nêu giá và đơn vị, Sửa lại không gửi, Vẫn lưu gửi đúng; đổi giá thì hỏi lại; giá thường và ô không suy ra được không hỏi (13933.293417ms)
+✔ DVG-AC-3 mã thẻ «#<item_id>» mở đầu dòng mô tả ở lượt một (hai lát) và lượt hai, bấm thì chép đúng mã, bảng tạm bị chặn thì báo (208.785958ms)
+✔ TN081-AC-2 biểu mẫu theo nhóm: khối Mô tả căn, mã căn, cơ sở giá, phí đã gồm, căn cứ CĐT, View chọn nhiều (326.855292ms)
+✔ TN081-AC-5 thẻ gắn trước vòng (17 trường): vẫn tính đã gắn, lượt hai hiện «—» ở bảy ô mới, dòng cũ không đổi (87.533167ms)
+✔ TN081-AC-9 lượt hai và đồng thuận hiện bảy trường mới bằng nhãn sổ, căn cứ Danh mục CĐT đúng nhãn (55.915167ms)
+✔ TN081-AC-4 căn cứ Danh mục CĐT chỉ nhận giá trị có trong S08, qua route ghi thật (300.828542ms)
+✔ MGN-AC-3 lưu chín trường: 9 dòng mang labeler_id người gọi, giá trị đã chuẩn hoá; tin không nêu → not_stated (160.931625ms)
+✔ MGN-AC-3 lựa chọn ba ô chọn = code của trục cùng tên trong sổ từ vựng, cùng thứ tự, nhãn của sổ (0.929042ms)
+✔ MGN-AC-5 phân tin hai người: không trả lại tin đã gắn; tin trùng đã một người đứng trước; đủ chỗ thì thôi (91.385417ms)
+✔ MGN-AC-5 ghi đồng thời: hai giao dịch song song vào cùng tin đơn, rồi tin trùng còn một chỗ → một thành công, một 409 (88.073917ms)
+✔ MGN-AC-7 bảy ca sai → 400 nêu đúng trường, 0 dòng; viewer 403, bearer 403, không phiên 401; lượt đúng → 200 (56.27475ms)
+✔ MGN-AC-6 bảng đồng thuận: dưới 0,9 có Badge cảnh báo, trên ngưỡng không, chưa có cặp ghi «chưa đủ cặp» không «0» (16.141959ms)
+✔ MGN-AC-8 trạng thái: trống · đã gắn hết · viewer · cloud không gọi truy vấn nhãn · khung tải · trang bọc RegionError (157.274042ms)
+✔ LD-AC-2 gallery: ảnh 1 chọn sẵn, bấm thumbnail đổi ảnh chính; ảnh chính khung lớn, thumbnail im_w=480 (96.632417ms)
+✔ LD-AC-1 đầu trang: có ảnh → hai cột ở lg (gallery + Đặc điểm), thiếu ảnh → một cột (68.71425ms)
+✔ LD-AC-3 không ảnh: không gallery, không ảnh giả, hộp Đặc điểm trải ngang; đối chứng có ảnh thì có <img> (10.083375ms)
+✔ LD-AC-4 ảnh chết: rời gallery, ảnh chính lùi ảnh kế; hết ảnh → cột ảnh biến mất, Đặc điểm trải ngang (40.5305ms)
+✔ LD-AC-4 ảnh lỗi TRƯỚC hydrate (complete + naturalWidth 0, không có sự kiện error): vẫn rời gallery (5.811916ms)
+✔ LD-AC-1 quy định khung ảnh: ảnh chính 3:2; rộng/cao < 1,2 hiện trọn (contain), còn lại phủ kín; thumbnail 1:1 (7.525375ms)
+✔ LD-AC-1 dữ liệu ảnh bẩn: URL trùng bị khử, URL có query nối bằng &, tối đa 10 ảnh (9.226125ms)
+✔ LD-AC-5 Đặc điểm: dòng theo trường có giá trị, null thì không có dòng; link Phường/Thị trường; nút mở trang gốc khi có link (172.960542ms)
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPortal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipTrigger inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to FloatingPortalLite inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipRoot inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPopup inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPositioner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipInteractions inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPopup inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TooltipPositioner inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✔ LD-AC-6 lịch: không <button> tay, không cỡ chữ tự đặt; baseline lint không còn khoá trang listing; ô đêm vẫn là nút có nhãn (33.673833ms)
+✔ LD-AC-7 lịch trống: Empty một hành động (Xem lịch trên trang gốc; không link thì Tìm thị trường); ListingBody dùng nó khi 0 đêm (14.082375ms)
+✔ LD-AC-8 vùng: RegionError > Suspense cho KPI (ListingKpisSkeleton) và comps (ListingCompsSkeleton); PageHeader + đầu trang ngoài (12.578834ms)
+✔ LD-AC-8 comps trống: Empty có đúng một hành động Duyệt listing ở <thị trường>; thiếu thị trường → Tìm thị trường (3.341708ms)
+✔ LD-AC-9 bốn ô KPI giữ công thức cũ: bậc giá theo p30/p60/p90, công suất null khi chưa báo giá, footer trung vị (2.544667ms)
+An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✔ LB-AC-1 vendor mapcn: registry, map.tsx nguyên bản, ngoại lệ lint đúng một tệp/hai luật, CSS dưới [data-mapcn], maplibre không đổi (1375.225ms)
+✔ LB-AC-1 MAP_FILES đột biến: đổi danh sách mà không đổi danh sách viết trước → đỏ; đổi cả hai → xanh (0.230083ms)
+✔ LB-AC-2 ma trận lọc: 13 điều kiện viết trước × 6 listing mẫu, soạn dở không lọc, null không khớp điều kiện số (4.479ms)
+✔ LB-AC-2 khứ hồi facet: facet → cây → facet giữ nguyên; điều kiện ngăn không biểu diễn được đi qua nguyên vẹn (0.362125ms)
+✔ LB-AC-3 trường lọc: bốn trường, lựa chọn từ dữ liệu kèm số, chip giá rút gọn, nhãn tiếng Việt (339.792375ms)
+✔ LB-AC-3 explorer: áp «Nguyên căn» → dòng tổng kết «4 listing khớp bộ lọc», 4 thẻ (230.458833ms)
+✔ LB-AC-4 ngăn lọc: mục, đếm sống, Xem N listing ghi cây, mở lại đọc cây, Đặt lại; priceBounds theo p95 (72.329542ms)
+✔ LB-AC-4 điều kiện ngoài ngăn: dòng báo, áp vẫn giữ, Xoá hết bỏ cả; cây biểu diễn được → 0 dòng báo (79.328583ms)
+✔ LB-AC-8 ảnh thẻ: khung 3:2 object-cover, lùi ảnh kế khi lỗi (cả trước hydrate), hết ảnh thì không panel (10.057792ms)
+✔ LB-AC-9 vùng: PageHeader ngoài, RegionError > Suspense(skeleton) > ListingsRegion; bản đồ có RegionError riêng (60.921292ms)
+✔ LB-AC-9 trống: bộ lọc ra 0 → Empty + Xoá bộ lọc; thị trường rỗng → Empty đang thu thập + link Insight (57.034042ms)
+✔ LB-AC-9 lỗi dựng thật: RegionError bản đồ và vùng listing hiện Alert + Thử lại tại chỗ; thành phần lành → 0 alert (13.531875ms)
+▶ ON23-AC-1 không bản tin
+  ✔ ON23-AC-1 không bản tin: lưới khoá an toàn đúng 7 hàng = 7 cặp lớp + mô tả của getLockdownStatus, mỗi hàng «Chỉ kiểm ở máy thu», 0 badge success và 0 bg-success trong lưới + ô, ô «—» kèm «Chưa kiểm được trên máy chủ» (533.153125ms)
+  ✔ ON23-AC-1 bản sao lưới mặc định lớp không khối thành «Ổn» → bắt (36.269125ms)
+✔ ON23-AC-1 không bản tin (639.17175ms)
+▶ ON23-AC-2 khối lockdown lỗi ở bên ghi
+  ✔ ON23-AC-2 khối lockdown lỗi ở bên ghi thật (push-ops-facts qua handler ingest thật): lưới 7/7 «Chỉ kiểm ở máy thu», ô «—», ô Bản ghi 24h vẫn = tổng khối records24h (935.950334ms)
+  ✔ ON23-AC-2 bản sao đọc khối lỗi như khối có số → bắt (919.832958ms)
+✔ ON23-AC-2 khối lockdown lỗi ở bên ghi (1856.081167ms)
+▶ ON23-AC-3 bản tin tươi
+  ✔ ON23-AC-3 bản tin tươi có đủ true/false/null và 2 lượt tự trả lời: hàng lưới = hàng khối (lớp, mô tả, nhãn Ổn/Hỏng/Chưa kiểm được theo ok), mô tả lưới «Bộ canh chạy cuối» giờ VN của lastWatchdogAt, số trên tab = số lớp mỗi giá trị, ô = số lớp true / 8 kèm «2 lượt tự trả lời» (912.4395ms)
+  ✔ ON23-AC-3 bản sao bỏ qua ok null (coi như true) → bắt (937.9335ms)
+✔ ON23-AC-3 bản tin tươi (1850.676333ms)
+▶ ON23-AC-4 khối cũ
+  ✔ ON23-AC-4 khối lùi 46′: nhãn hàng giữ nguyên, 0 success-light trong lưới, ô số mờ, 0 bg-success trong ô; hàng collector-api của Máy móc giữ nhãn đọc từ khối, 0 success-light (919.682209ms)
+  ✔ ON23-AC-4 bản sao lưới không nhận cờ số cũ → bắt (930.380542ms)
+  ✔ ON23-AC-4 bản sao Máy móc bỏ qua cờ cũ của khối → bắt (942.255709ms)
+  ✔ ON23-AC-4 bản sao chấm tab «Sống» bỏ qua cờ cũ → bắt (922.09325ms)
+✔ ON23-AC-4 khối cũ (3714.760542ms)
+▶ ON23-AC-5 Máy móc cùng trạng thái với Khoá an toàn
+  ✔ ON23-AC-5 ma trận 3 giá trị trên bản tin thật: hàng collector-api của Máy móc = «Sống» / «Không phản hồi» / «Chưa kiểm được» theo lớp cổng của mình, khoá jobs cũ nói ngược lại (980.766625ms)
+  ✔ ON23-AC-5 không khối lockdown → hàng cổng nhận tin «Chưa kiểm được» (913.820875ms)
+  ✔ ON23-AC-5 bản sao đọc alive của khoá jobs cũ → bắt (916.205792ms)
+  ✔ ON23-AC-5 bản sao trỏ collector-api sang lớp OpenClaw → bắt (921.638708ms)
+✔ ON23-AC-5 Máy móc cùng trạng thái với Khoá an toàn (3732.706917ms)
+▶ ON23-AC-6 máy thu
+  ✔ ON23-AC-6 bộ bắt truy vấn thấy ops_heartbeat ở chế độ máy chủ (đối chứng dương) (908.726709ms)
+  ✔ ON23-AC-6 DB máy thu đủ bảng: lưới từ getLockdownStatus, 0 chữ «Chỉ kiểm ở máy thu», 0 truy vấn ops_heartbeat (86.479125ms)
+✔ ON23-AC-6 máy thu (995.370916ms)
+▶ LD-AC-6 readSchedulerStatus nhánh local
+  ✔ LD-AC-6 readSchedulerStatus nhánh local trên gốc tạm (cwd <tmp>/app, tệp airdna-daily.log = mẫu cloud-sync thật) → lastLine sync xong … (73.888375ms)
+✔ LD-AC-6 readSchedulerStatus nhánh local (74.33075ms)
+▶ LD-AC-1..3 lớp L4b agent-turn hôm nay
+  ✔ LD-AC-1 tệp log hôm nay vắng → L4b null, agentTurnsToday null (30.036834ms)
+  ✔ LD-AC-1 bản sao nhánh cũ (lỗi đọc → 0) ra ok true, ca đỏ nêu L4b (14.067625ms)
+  ✔ LD-AC-2 0 dấu → ok true/0; 2 dấu → ok false/2 (28.423334ms)
+  ✔ LD-AC-3 now 01:00 giờ máy → đọc openclaw-2026-10-24.log, ok false, agentTurnsToday 2 (15.353125ms)
+  ✔ LD-AC-3 bản sao đặt tên theo ngày UTC ra ok null, ca đỏ nêu ngày UTC (0.658875ms)
+✔ LD-AC-1..3 lớp L4b agent-turn hôm nay (89.25875ms)
+▶ LD-AC-4 watchdog L1–L4 theo gốc kho
+  ✔ LD-AC-4 watchdog vắng · truyền root → L1–L4 [null,null,null,false] (24.083292ms)
+  ✔ LD-AC-4 watchdog vắng · không root, cwd <tmp>/app → L1–L4 [null,null,null,false] (15.998791ms)
+  ✔ LD-AC-4 watchdog vắng · không root, cwd <tmp> → L1–L4 [null,null,null,false] (15.3635ms)
+  ✔ LD-AC-4 watchdog ok 5′ · truyền root → L1–L4 [true,true,true,true] (24.019208ms)
+  ✔ LD-AC-4 watchdog ok 5′ · không root, cwd <tmp>/app → L1–L4 [true,true,true,true] (13.672167ms)
+  ✔ LD-AC-4 watchdog ok 5′ · không root, cwd <tmp> → L1–L4 [true,true,true,true] (13.880167ms)
+  ✔ LD-AC-4 watchdog không ok · truyền root → L1–L4 [null,null,null,false] (22.92425ms)
+  ✔ LD-AC-4 watchdog không ok · không root, cwd <tmp>/app → L1–L4 [null,null,null,false] (13.5995ms)
+  ✔ LD-AC-4 watchdog không ok · không root, cwd <tmp> → L1–L4 [null,null,null,false] (13.603041ms)
+  ✔ LD-AC-4 watchdog ok cũ 16′ · truyền root → L1–L4 [null,null,null,false] (24.855208ms)
+  ✔ LD-AC-4 watchdog ok cũ 16′ · không root, cwd <tmp>/app → L1–L4 [null,null,null,false] (13.737292ms)
+  ✔ LD-AC-4 watchdog ok cũ 16′ · không root, cwd <tmp> → L1–L4 [null,null,null,false] (14.448666ms)
+✔ LD-AC-4 watchdog L1–L4 theo gốc kho (210.71325ms)
+▶ LD-AC-5 hiển thị khi chưa kiểm được
+  ✔ LD-AC-5 null → Chưa kiểm được agent-turn hôm nay, 0 mục Khẩn agent-turn, L4b trong nhóm Chưa kiểm được của lưới (251.707709ms)
+  ✔ LD-AC-5 2 dấu → mục Khẩn Agent-turn hôm nay (26.32225ms)
+✔ LD-AC-5 hiển thị khi chưa kiểm được (278.196916ms)
+✔ LK-AC-8 rào: homedir, openclaw, config, qrDir nằm dưới thư mục tạm (64.392583ms)
+✔ LK-AC-8 rào với HOME thật hoặc qrDir /tmp/openclaw trả vi phạm nêu đường lạc (0.382542ms)
+✔ LK-AC-1 accountId rỗng/thiếu/không phải chuỗi → 400, openclaw giả 0 lệnh (1054.955833ms)
+✔ LK-AC-1 bản sao bỏ bước kiểm → openclaw giả nhận login với id rỗng (1016.878792ms)
+✔ LK-AC-2 accountId có khoảng trắng → 400, openclaw giả 0 lệnh (14.6325ms)
+✔ LK-AC-3 id lạ/khoá kế thừa/dạng cờ → 400 đúng thông điệp lớp, openclaw giả 0 lệnh (26.827083ms)
+✔ LK-AC-3 bản sao chỉ kiểm thành viên → login --account --channel lọt, nêu dạng cờ (1015.09925ms)
+✔ LK-AC-3 bản sao kiểm thành viên bằng in → login --account constructor lọt, nêu khoá kế thừa (1013.61225ms)
+✔ LK-AC-4 id thật acc2 và Acc_5 → 200, qrBase64 của ảnh QR giả, đúng một lệnh login --account <id> (2015.331542ms)
+✔ LK-AC-5 default (có và vắng accounts.default) → 200, QR của default, đúng một lệnh login --account default (2014.478291ms)
+✔ LK-AC-6 đang có phiên acc3 dở → --channel và khong-co vẫn 400, không trả QR acc3, nhật ký vẫn 1 dòng (1012.679917ms)
+✔ LK-AC-9 không đặt OPENCLAW_QR_DIR → zaloAdminPaths().qrDir là /tmp/openclaw (100.549875ms)
+✔ LK-AC-9 bản sao mặc định os.tmpdir() ra khác, nêu QR mặc định (107.003166ms)
+✔ LK-AC-7 chỗ login trong app/src bằng đúng danh sách viết trước [zalo-admin.ts · startZaloLogin] và đứng sau requireLoginAccount (84.238167ms)
+✔ LK-AC-7 bản sao spawn trước bước kiểm (0.2565ms)
+✔ LK-AC-7 bản sao thêm mảng argv nháy đơn (0.275042ms)
+✔ LK-AC-7 bản sao thêm chuỗi lệnh channels login (0.304667ms)
+# ON5-AC-1 2026-10-25=0 2026-10-24=1 2026-10-23=2 2026-10-22=0 2026-10-21=0 2026-10-20=0 2026-10-19=0
+▶ ON5-AC-1 tin rao S03
+  ✔ ON5-AC-1 tin rao chỉ đếm nguồn S03 theo ngày first_seen (20.778083ms)
+  ✔ ON5-AC-1 bản sao đếm mọi nguồn → báo ngày và hai số (3.62475ms)
+✔ ON5-AC-1 tin rao S03 (180.441375ms)
+# ON5-AC-2 2026-10-25=1 2026-10-24=1 2026-10-23=2 2026-10-22=0 2026-10-21=0 2026-10-20=0 2026-10-19=0
+▶ ON5-AC-2 bài thô S03
+  ✔ ON5-AC-2 bài thô đếm bài S03 thật theo ngày posted_at (2.148625ms)
+  ✔ DF0 bản sao lọc theo snapshot_id như cũ → đếm cả bài S05 và bài thử, báo ngày và hai số (1.5845ms)
+  ✔ ON5-AC-2 bản sao đếm theo captured_at → báo ngày và hai số (1.628208ms)
+✔ ON5-AC-2 bài thô S03 (5.547042ms)
+▶ ON5-AC-7 trang máy thu
+  ✔ ON5-AC-7 máy thu đủ cột như main (trừ hai cột S02 ON6 gỡ), mô tả nói giờ VN và ngày đăng bài (232.527333ms)
+  ✔ ON5-AC-7 bản sao thiếu một cột → báo cột thiếu (8.927459ms)
+✔ ON5-AC-7 trang máy thu (241.615333ms)
+# ON5-AC-3 2026-10-19:0/0 2026-10-20:0/0 2026-10-21:0/0 2026-10-22:0/0 2026-10-23:2/2 2026-10-24:1/1 2026-10-25:1/0
+▶ ON5-AC-3 khối luong7
+  ✔ ON5-AC-3 khối luong7 có measured_at và đúng 7 khoá ngày VN liên tiếp (877.332708ms)
+  ✔ ON5-AC-3 bảng vắng (cột posted_at) → khối mang error, khối khác vẫn đi (876.339208ms)
+  ✔ ON5-AC-3 bên ghi bỏ một ngày → báo ngày thiếu (874.109583ms)
+  ✔ ON5-AC-3 bên ghi bỏ measured_at → báo tên khối (880.540666ms)
+✔ ON5-AC-3 khối luong7 (3508.66125ms)
+▶ ON5-AC-4 khối bằng trang máy thu
+  ✔ ON5-AC-4 khối luong7 bằng hai cột S03 của getFlowDays trên cùng lược đồ (885.407834ms)
+  ✔ ON5-AC-4 bên ghi đếm mọi nguồn → báo ngày lệch (879.448292ms)
+✔ ON5-AC-4 khối bằng trang máy thu (1765.011833ms)
+▶ DND-AC-2 Luồng 7 ngày không đếm bài nội dung thử
+  ✔ DND-AC-2 bên ghi và trang máy thu cùng bỏ bài nội dung thử, hai bên bằng nhau (883.807542ms)
+  ✔ DND-AC-2 bản chép app bỏ vế nội dung → báo ngày và hai số (2.821709ms)
+✔ DND-AC-2 Luồng 7 ngày không đếm bài nội dung thử (886.779958ms)
+# ON5-AC-5 cột day,airbnbSeen,airbnbSnapshots,zaloPosts,zaloOffers,s03ActiveOffers · Alert «Cần chú ý, ống S03, xoay vòng, nhóm S03»
+▶ ON5-AC-5 bảng trên máy chủ, bản tin tươi
+  ✔ ON5-AC-5 vòng trọn: bản tin bên ghi thật qua readOpsFacts → 14 ô S03 bằng số viết trước, không ô nào mờ (1058.293083ms)
+  ✔ ON5-AC-5 máy chủ tươi: 7 ô snapshot «Chỉ ở máy thu», không cột S02, Alert bỏ «Luồng 7 ngày» (900.750542ms)
+  ✔ ON5-AC-5 bên ghi đổi tên khoá → báo tên khoá và ô «—» (913.159542ms)
+  ✔ ON5-AC-5 bản sao ô snapshot là 0 → báo (898.010125ms)
+  ✔ ON5-AC-5 bản sao còn cột S02 → báo (895.971834ms)
+  ✔ ON5-AC-5 bản sao luôn mờ ô S03 → báo tên ô (908.311917ms)
+✔ ON5-AC-5 bảng trên máy chủ, bản tin tươi (5574.894708ms)
+▶ ON5-AC-6 bảng trên máy chủ, ba trạng thái
+  ✔ ON5-AC-6 thiếu khối → 14 ô S03 «—», không 0 (915.663708ms)
+  ✔ ON5-AC-6 bản tin cũ → cả 14 ô S03 mờ (đọc từng ô) (896.75625ms)
+  ✔ ON5-AC-6 chưa có bản tin → không bảng, Alert còn «Luồng 7 ngày» (12.264416ms)
+  ✔ ON5-AC-6 bản sao hiện 0 khi khối vắng → báo (899.4855ms)
+  ✔ ON5-AC-6 bản sao không mờ khi bản tin cũ → báo tên ô (898.735917ms)
+✔ ON5-AC-6 bảng trên máy chủ, ba trạng thái (3623.215958ms)
+(node:90094) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+# ON25-AC-4 2026-10-19=1 2026-10-20=1 2026-10-21=1 2026-10-22=0 2026-10-23=0 2026-10-24=0 2026-10-25=0
+▶ ON25-AC-4 tin có bài hôm đó (bên ghi)
+  ✔ ON25-AC-4 luong7 đếm s03ActiveOffers đúng bảy ô viết trước, mỗi ngày tin rao mới ≤ tin có bài (12.789417ms)
+  ✔ ON25-AC-4 đột biến đếm bài thay vì tin → ô ba bài cùng ngày đỏ (7.492333ms)
+  ✔ ON25-AC-4 đột biến bỏ lọc nguồn S03 → ô S05 đỏ (6.77525ms)
+  ✔ ON25-AC-4 đột biến đếm cả tin đã nghỉ (sale_offer_records) → ô tin nghỉ đỏ (6.990541ms)
+✔ ON25-AC-4 tin có bài hôm đó (bên ghi) (34.307875ms)
+▶ ON25-AC-5 tin có bài: trang máy thu bằng khối
+  ✔ ON25-AC-5 S03_ACTIVE_OFFERS_SQL của app trùng bản ops-flow; getFlowDays bằng khối luong7 từng ngày (879.541375ms)
+  ✔ ON25-AC-5 bản app bỏ DISTINCT → báo S03_ACTIVE_OFFERS_SQL lệch (2.064917ms)
+✔ ON25-AC-5 tin có bài: trang máy thu bằng khối (881.693125ms)
+▶ ON25-AC-6 tin có bài trên máy chủ
+  ✔ ON25-AC-6 khối mới cho số, khối cũ thiếu khoá và khối vắng cho null (không 0) (2.588208ms)
+  ✔ ON25-AC-6 đột biến «?? 0» → khối cũ đỏ, thông điệp nêu s03ActiveOffers (2.213ms)
+✔ ON25-AC-6 tin có bài trên máy chủ (4.887125ms)
+✔ KV-AC-1 marketNameOf: khoá ngắn và cityCode ra tên thị trường mã dài; mã ngắn có sẵn thắng; mã lạ vẫn báo (1.883875ms)
+✔ KV-AC-1 chiều đỏ: bản hàm bỏ tra mã dài thì khoá da-nang không ra tên (4.556042ms)
+✔ KV-AC-1 chiều đỏ: bản hàm tra mã dài trước mã ngắn thì khanh-hoa ra tên mã dài (4.119042ms)
+✔ KV-AC-1 chiều đỏ: bản hàm bỏ tra mã ngắn của mã dài thì dòng kiểm cũ không ra tên (4.1425ms)
+✔ KV-AC-1 chiều đỏ: bản hàm bỏ riêng nhánh vn-tinh- thì an-giang không ra tên (3.727125ms)
+▶ NH-AC-3 tương đương với buildOfferImages
+  ✔ NH-AC-3 tương đương với buildOfferImages trên ma trận viết trước (1.584084ms)
+  ✔ NH-AC-3 hai bản regex của snapshot và tên tệp cho cùng kết quả (0.148459ms)
+✔ NH-AC-3 tương đương với buildOfferImages (2.150166ms)
+▶ NH-AC-5 Hàng duyệt đọc bảng media
+  ✔ NH-AC-5 một truy vấn bảng media, khoá theo id thẻ, S06 có ảnh, S03 local trước, cắt 12 (0.505459ms)
+  ✔ NH-AC-5 dưới vai Vận hành → {} và 0 truy vấn; vai ops không nhận URL gốc (PL3, anh-goc-qua-may-chu); 42P01 → {}; lỗi khác ném (0.498167ms)
+✔ NH-AC-5 Hàng duyệt đọc bảng media (1.081291ms)
+▶ NH-AC-6 nạp ảnh dòng chảy
+  ✔ NH-AC-6 nạp ảnh dòng chảy: mọi nguồn có khoá, kể cả S06 (12.497916ms)
+✔ NH-AC-6 nạp ảnh dòng chảy (12.565958ms)
+▶ NH-AC-6 hồ sơ tin S06
+  ✔ NH-AC-6 hồ sơ tin S06 có ảnh: dải ảnh của đúng tin, bảng không tải ảnh (877.562084ms)
+  ✔ NH-AC-6 hồ sơ tin S06 không admin: câu quyền, 0 ảnh (243.852167ms)
+  ✔ NH-AC-6 hồ sơ tin S06 cloud: câu máy thu, 0 ảnh (145.934083ms)
+✔ NH-AC-6 hồ sơ tin S06 (1267.761417ms)
+✔ NM-AC-8 rào: homedir, openclaw, config, tệp python dưới thư mục tạm; DATABASE_URL lược đồ tạm (63.076375ms)
+✔ NM-AC-8 rào với HOME thật / đoạn trích có pkill trả vi phạm nêu đường lạc (0.360708ms)
+✔ NM-AC-8 bật/tắt nhóm không gọi openclaw → nhật ký giả rỗng (6.918ms)
+✔ NM-AC-1 nhóm mới ở 4 bố cục → {enabled:true, requireMention:true} đúng chỗ (11.495625ms)
+✔ NM-AC-1 bản sao dựng nhóm mới requireMention false, gỡ kiểm → tệp nhận false (17.582292ms)
+✔ NM-AC-2 bật lại nhóm false/thiếu khoá/có khoá khác ở default và acc2 → enabled:true + requireMention:true, khoá khác giữ nguyên (12.310375ms)
+✔ NM-AC-2 bản sao bật lại chỉ đặt enabled → giữ false (13.203084ms)
+✔ NM-AC-3 tắt nhóm có sẵn, nhóm chưa có, và đúng nhóm đang phạm → ghi thành công, KHÔNG bị chặn (9.407875ms)
+✔ NM-AC-4 cấu hình sạch → [] (0.170709ms)
+✔ NM-AC-4 ma trận vi phạm → có vi phạm đúng nhãn lớp (0.27525ms)
+✔ NM-AC-4 sát ranh KHÔNG phạm → [] (0.061583ms)
+✔ NM-AC-5 băm đoạn trích bằng băm ghim (0.171792ms)
+✔ NM-AC-5 bộ canh phán vi phạm ⇒ hàm kiểm phán vi phạm trên mọi tệp của ma trận AC-4 (1485.929125ms)
+✔ NM-AC-5 sát ranh: cả hai KHÔNG phán vi phạm (246.482667ms)
+✔ NM-AC-6 cấu hình phạm ở chỗ khác → bật và tắt nhóm khác đều bị từ chối: hàm ném + route 400 nêu lớp, tệp nguyên byte, không .bak mới (47.366ms)
+✔ NM-AC-6 bản sao gỡ lời gọi kiểm → tệp bị ghi (14.510917ms)
+✔ NM-AC-6 bản sao giữ kiểm, dựng nhóm false → L3b nêu group:moi ở 4 bố cục, tệp nguyên byte (16.510792ms)
+✔ NM-AC-7 thước tĩnh: một hàm ghi cấu hình writeCfg một tham số, câu đầu là bước kiểm, mọi lời gọi ghi nằm trong nó (0.406917ms)
+✔ NM-AC-7 createZaloAccount/deleteZaloAccount trên cấu hình phạm → từ chối, tệp nguyên byte (1.363791ms)
+✔ NM-AC-7 bản sao kiểm sau writeFile (0.258084ms)
+✔ NM-AC-7 bản sao thêm writeFile(CONFIG) ngoài writeCfg (0.13775ms)
+✔ NM-AC-7 bản sao thêm tham số bỏ kiểm (0.133625ms)
+▶ ON4-AC-1 «Vào bảng thô» theo nhóm
+  ✔ ON4-AC-1 ma trận nhật ký viết trước: parseLog bên ghi cho A = 5, B = null, C = 1, funnel accepted = 6; gateByGroup trang máy thu ra cùng giá trị theo nhóm (18.260583ms)
+  ✔ ON4-AC-1 bản sao parseLog không cộng accepted vào hàng nhóm → bắt (A = 0) (1.271791ms)
+  ✔ ON4-AC-1 bản sao cộng accepted của dòng skip → bắt (A = 9) (0.90575ms)
+  ✔ ON4-AC-1 bản sao cộng accepted của mọi dòng post → bắt (A = 12) (0.844208ms)
+  ✔ ON4-AC-1 bản sao ghi 0 cho post 202 thiếu accepted → bắt (B = 0) (0.683875ms)
+✔ ON4-AC-1 «Vào bảng thô» theo nhóm (92.105583ms)
+▶ ON4-AC-2 một định nghĩa «nhóm bật»
+  ✔ ON4-AC-2 cấu hình tạm ở HOME giả theo ma trận hợp đồng: khối s03 do push-ops-facts THẬT dựng và readZaloAllowlist trang máy thu cùng ra N = 8 (880.277375ms)
+  ✔ ON4-AC-2 zaloAccounts[].soNhomBat của cùng bản tin: default 7, b 4, c 1, không mã nhóm (880.200667ms)
+  ✔ ON4-AC-2 bản sao chỉ đọc groups cấp ngoài → bắt (4) (1.905916ms)
+  ✔ ON4-AC-2 bản sao không kế thừa → bắt (7) (0.902542ms)
+  ✔ ON4-AC-2 bản sao không khử trùng mã → bắt (12) (0.9455ms)
+  ✔ ON4-AC-2 bản sao bỏ qua allow:false → bắt (9) (1.164125ms)
+  ✔ ON4-AC-2 bản sao bỏ qua enabled:false → bắt (9) (0.97475ms)
+✔ ON4-AC-2 một định nghĩa «nhóm bật» (1766.683875ms)
+▶ ON4-AC-3 bảng nhóm S03 trên máy chủ
+  ✔ ON4-AC-3 bản tin push-ops-facts THẬT qua handler ingest thật, trang /ops/collections THẬT chế độ máy chủ: bảng nhóm S03, «đang bật 8 nhóm», A = 5, B = «—», C = 1 «Nhóm chưa có tên», chân bảng «mã nhóm chỉ xem ở máy thu», Alert không còn «nhóm S03» (1375.614667ms)
+  ✔ ON4-AC-3 khối s03 của bản tin THẬT và HTML trang không chứa mã 9000000000000000003 hay mã nhóm nào của cấu hình tạm (927.611459ms)
+  ✔ ON4-AC-3 bản sao bên ghi để mã làm tên nhóm → bắt (920.637834ms)
+  ✔ ON4-AC-3 bản sao bảng máy chủ in mã nhóm ở chân bảng → bắt (934.078167ms)
+✔ ON4-AC-3 bảng nhóm S03 trên máy chủ (4158.223625ms)
+▶ ON4-AC-4 chưa có khối s03
+  ✔ ON4-AC-4 lược đồ như máy chủ không bản tin: không bảng nhóm S03, Alert liệt «nhóm S03», 0 chữ «0 nhóm» (33.706ms)
+  ✔ ON4-AC-4 khối s03 lỗi ở bên ghi thật (cấu hình tạm không đọc được): như không bản tin, các ô khác vẫn có số (910.852ms)
+  ✔ ON4-AC-4 nhật ký cổng không đọc được ở bên ghi thật → khối s03 lỗi, không bảng số 0 (904.502667ms)
+  ✔ ON4-AC-4 bản sao bên ghi nuốt lỗi đọc nhật ký → bắt (khối báo đo được) (873.846542ms)
+  ✔ ON4-AC-4 bản sao đọc khối lỗi như danh sách rỗng → bắt («0 nhóm») (924.389833ms)
+✔ ON4-AC-4 chưa có khối s03 (3647.624209ms)
+▶ ON4-AC-5 khối cũ
+  ✔ ON4-AC-5 bản tin THẬT của AC-3, khối s03 lùi 46′: Alert vàng «Máy thu không đẩy số từ» có mặt, bảng giữ N = 8 và A = 5, 0 badge success-light trong bảng nhóm (909.437459ms)
+  ✔ ON4-AC-5 bản sao bảng không nhận cờ số cũ → bắt (927.98125ms)
+✔ ON4-AC-5 khối cũ (1837.590417ms)
+▶ ON4-AC-5 số cũ mờ (đổi khuôn sau lượt 2)
+  ✔ ON4-AC-5 khối s03 cũ: mọi ô số của bảng nhóm mờ (text-muted-foreground), bản tin tươi thì không (952.9615ms)
+  ✔ ON4-AC-5 bản sao bảng không làm mờ số cũ → bắt (918.653042ms)
+  ✔ ON4-AC-5 bên ghi đo «Bài thử» 7 ngày thật: khối s03 mang số bài thử của DB, không gán 0 (873.431625ms)
+✔ ON4-AC-5 số cũ mờ (đổi khuôn sau lượt 2) (2745.241875ms)
+▶ ON4-AC-6 máy thu
+  ✔ ON4-AC-6 bộ bắt truy vấn thấy ops_heartbeat ở chế độ máy chủ (đối chứng dương) (911.189167ms)
+  ✔ ON4-AC-6 DB máy thu đủ bảng: bảng nhóm đo trực tiếp, N theo readZaloAllowlist mới, B = «—», chân bảng liệt mã nhóm rút gọn, 0 truy vấn ops_heartbeat (91.1035ms)
+  ✔ ON4-AC-6 máy thu không đọc được cấu hình OpenClaw → mô tả «—», không «0 nhóm» (69.23825ms)
+  ✔ ON4-AC-6 bản sao đọc cấu hình hỏng thành danh sách rỗng → bắt («0 nhóm») (82.709584ms)
+  ✔ ON4-AC-6 máy thu không đọc được nhật ký cổng → cột đọc từ nhật ký «—», cột từ DB vẫn có số (76.808167ms)
+  ✔ ON4-AC-6 bản sao đọc nhật ký hỏng thành rỗng → bắt (số 0) (79.771042ms)
+✔ ON4-AC-6 máy thu (1311.145458ms)
+(node:91066) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ NPS-AC-6 danh bạ Ops: danh sách không trả nút nghỉ, số phân khu không đếm nó, nút thường vẫn có (1331.343334ms)
+✔ NPS-AC-6 chi tiết dự án Ops: cây con không có nút nghỉ (1804.265541ms)
+✔ NPS-AC-6 thẻ địa chỉ nhóm: ô chọn phân khu không có nút nghỉ (26.315042ms)
+✔ NPS-AC-6 cổng Invest và API công khai chỉ đọc nút dự án (1.119959ms)
+▶ ON3-AC-1 chưa có bản tin
+  ✔ ON3-AC-1 không facts: mỗi trang đúng một chữ chỉ-local, 0 ô KPI số 0, 0 badge success, mọi ô KPI là «—» (638.738916ms)
+  ✔ ON3-AC-1 bản sao còn «chỉ đo ở local» trong stats PageHeader và ô Quá hạn 0 kèm badge xanh → bắt (15.630791ms)
+  ✔ ON3-AC-1 bản sao ô Cổng S03 hiện số khi chưa có bản tin → bắt (31.777167ms)
+✔ ON3-AC-1 chưa có bản tin (883.891625ms)
+▶ ON3-AC-2/AC-3 bản tin tươi
+  ✔ ON3-AC-2 /ops facts tươi: bốn ô bằng số tính từ khối freshness, dòng «Số đo lúc … từ máy thu» đúng mốc đo theo giờ VN (905.724167ms)
+  ✔ ON3-AC-2 bản sao ô Đạt SLO hiện tổng thay số đạt → bắt (905.893167ms)
+  ✔ ON3-AC-2 bản sao lệch giờ VN → bắt (4.613167ms)
+  ✔ ON3-AC-3 /ops/collections facts tươi: Bản ghi 24h = tổng records24h, Sức khoẻ nguồn = x/y freshness, dòng mốc đo, ô Khoá an toàn theo khối lockdown (ON23) (920.2415ms)
+  ✔ ON3-AC-3 bản sao Bản ghi 24h đọc 0 → bắt (920.978375ms)
+✔ ON3-AC-2/AC-3 bản tin tươi (3657.851292ms)
+▶ ON3-AC-4 bản tin cũ
+  ✔ ON3-AC-4 bản tin thật qua handler ingest thật, mốc lùi 46′: mỗi trang đúng một Alert, mọi số mờ, không tô màu đạt, không câu trấn an, không còn cảnh báo 30′ cũ (927.157375ms)
+  ✔ ON3-AC-4 bản tin 31′ và 44′ → không Alert số cũ, không cảnh báo «Máy thu có thể mất kết nối» (1843.137ms)
+  ✔ ON3-AC-4 bản sao còn ngưỡng 30′ trên cloud → bắt (923.653959ms)
+  ✔ ON3-AC-4 bản sao thanh phân đoạn giữ màu đạt khi số cũ → bắt (929.150917ms)
+✔ ON3-AC-4 bản tin cũ (4623.435125ms)
+▶ ON3-AC-4 vùng đo trên máy thu không dựng trên cloud
+  ✔ ON3-AC-4 ba trạng thái: /ops/collections chỉ có hàng ô số + lưới nguồn + lưới khoá an toàn, một Alert «Phần còn lại…», nút ô luồng / nhóm S03 trỏ #tren-may-thu, không «ổn» / «tươi» nào của vùng không đo (1829.810333ms)
+  ✔ ON3-AC-4 bản sao dựng bố cục máy local trên cloud → bắt (909.9725ms)
+✔ ON3-AC-4 vùng đo trên máy thu không dựng trên cloud (2739.975625ms)
+▶ ON3-AC-5 thẻ chờ duyệt
+  ✔ ON3-AC-5 /ops/review cloud: «N thẻ đang chờ» = phép đếm SQL pending, từng loại = đếm theo item_type, một chỗ chữ chỉ-local (879.324625ms)
+  ✔ ON3-AC-5 bản sao bên ghi đổi khuôn byType → bắt (882.331167ms)
+✔ ON3-AC-5 thẻ chờ duyệt (1761.806958ms)
+▶ ON3-AC-6 khối lỗi do bên ghi thật
+  ✔ ON3-AC-6 ma trận khối lỗi (freshness ở /ops và /ops/collections, records24h, reviewQueue) → ô «—» + «Chưa có số», 0 số 0, 0 badge success (3599.807917ms)
+  ✔ ON3-AC-6 bản sao ô Bản ghi 24h hiện 0 khi khối lỗi → phép đo trên đúng ô ấy bắt (925.857916ms)
+✔ ON3-AC-6 khối lỗi do bên ghi thật (4525.838333ms)
+▶ ON3-AC-7 máy local
+  ✔ ON3-AC-7 DB local đủ bảng: ba trang không dòng mốc đo, không Alert số cũ, không truy vấn ops_heartbeat (104.4085ms)
+✔ ON3-AC-7 máy local (104.534292ms)
+▶ Ops trên cloud không có bảng nạp (sự cố prod 24/10)
+  ✔ OP-AC-1 lược đồ vắng source_registry + bảng nạp → hai hàm và route trả rỗng, không 42P01 (55.056167ms)
+  ✔ OP-AC-2 trang /ops và Thu thập render được, nói «Chỉ đo ở máy thu» đúng một lần (468.674208ms)
+  ✔ OP-AC-2 đối chứng: có source_registry (bảng rỗng) → không hiện câu chỉ-đo-ở-local (109.629542ms)
+✔ Ops trên cloud không có bảng nạp (sự cố prod 24/10) (647.671792ms)
+✔ ops/collections trên cloud: «Luồng N ngày» dựng từ bản tin, không câu nào đọc bảng stg hay airbnb_snapshots (40.319416ms)
+✔ ops/collections ở máy thu: vẫn đếm thẳng bảng thô (đối chứng dương của phép soi) (379.594042ms)
+▶ DF-AC-1 bảo toàn
+  ✔ DF-AC-1 bảo toàn — ma trận bốn bộ số viết trước (16.593667ms)
+  ✔ DF-AC-1 chiều đỏ — cạnh Bài nhận → Đọc được mang số của Bài nhận (0.477833ms)
+✔ DF-AC-1 bảo toàn (129.885375ms)
+▶ DF-AC-2 số chặng theo nguồn
+  ✔ DF-AC-2 số chặng theo nguồn — lược đồ tạm, Toàn kho và 7 ngày (50.980583ms)
+  ✔ DF-AC-2 chiều đỏ — bỏ điều kiện bài thử (1.886792ms)
+  ✔ DF-AC-2 S06 min — tin S06 nhiều hơn quảng cáo (143.64425ms)
+✔ DF-AC-2 số chặng theo nguồn (196.778458ms)
+▶ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại
+  ✔ DND-AC-3 600 thật — received giữ 6, testRejected lên 5 (106.069542ms)
+  ✔ DND-AC-3 chiều đỏ — 600 bỏ vế nội dung khỏi IS_TEST (120.139459ms)
+✔ DND-AC-3 Dòng chảy dữ liệu xếp bài nội dung thử vào bài thử bị loại (226.404708ms)
+▶ DF-AC-3 SQL khớp levelOf
+  ✔ DF-AC-3 SQL khớp levelOf — ma trận ô thiếu trên lược đồ tạm (121.721375ms)
+# DF-AC-3 DB thật {"S06":{"sql":146723,"ts":146723},"S03":{"sql":3486,"ts":3486},"S05":{"sql":5,"ts":5}}
+  ✔ DF-AC-3 DB thật — đủ trường lõi theo nguồn = levelOf (156.502917ms)
+✔ DF-AC-3 SQL khớp levelOf (278.407416ms)
+▶ DF-AC-5 nút thắt
+  ✔ DF-AC-5 nút thắt — ma trận chín hàng (4.118625ms)
+  ✔ DF-AC-5 chiều đỏ — đổi thứ tự luật (phường trước đọc) (0.180667ms)
+✔ DF-AC-5 nút thắt (4.370375ms)
+▶ DF-AC-6 bộ lọc và hồ sơ tin
+  ✔ DF-AC-6 bộ lọc — 6 tin × 8 câu lọc (310.9975ms)
+  ✔ DF-AC-6 chiều đỏ — bộ lọc bỏ đảo is_none_of (0.213667ms)
+  ✔ DF-AC-6 hàng bảng — bậc và x/5 trường lõi (164.002542ms)
+  ✔ DF-AC-6 hồ sơ tin — điều kiện lên bậc kế (66.456458ms)
+  ✔ DF-AC-6 bấm nút tiêu đề — hồ sơ mở và ở lại (358.780875ms)
+✔ DF-AC-6 bộ lọc và hồ sơ tin (900.7185ms)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+▶ DF-AC-8 trống
+  ✔ DF-AC-8 trống — đường ống, bảng tin, lưới (145.58425ms)
+✔ DF-AC-8 trống (145.709542ms)
+✔ OD2-AC-2 hộp hạng mục: thứ tự, số chờ, mục hết thẻ chờ, ?category, ô Loại thẻ bỏ (709.276042ms)
+✔ OD2-AC-3-UI chế độ duyệt: cũ nhất trước, thẻ kế trong cùng sheet, hết thẻ (727.613625ms)
+✔ OD2-AC-4 phím J/K/↓/↑/1–4/R/?, bỏ qua khi gõ, không chiếm phím ⌘/Ctrl, nút tắt (1508.351125ms)
+✔ OD2-AC-5 hoàn tác 5 giây: chưa gửi, hoàn tác, lỗi, hoàn tác muộn, pagehide, gỡ (2756.261417ms)
+✔ OD2-AC-7 lý do trống → nhãn đáp án (15 nút); «Bỏ» Bổ sung tin còn bắt gõ; chữ gõ thắng (1670.87125ms)
+▶ OD2 trên lược đồ tạm (route decide thật)
+  ✔ OD2-AC-1 ba số đầu trang: chờ, quá 3 ngày, đã quyết hôm nay giờ VN; viewer, cloud như OD1 (63.750667ms)
+  ✔ OD2-AC-2-DB hộp đọc trung vị từ loadReviewPace thật (3 lượt unit_match qua route) (49.803ms)
+  ✔ OD2-AC-3-DB / OD2-AC-5-DB / OD2-AC-7-DB: quyết liền qua route thật, hoàn tác không ghi, lý do mặc định (27092.953167ms)
+  ✔ OD2-AC-6 quyết định gần đây: 20 lượt của chính mình trong 7 ngày, liên kết ?card=, trống, bảng vắng (352.001041ms)
+✔ OD2 trên lược đồ tạm (route decide thật) (27558.947792ms)
+✔ OD1-AC-3 hạng mục duyệt: ma trận 11 thẻ, ba chiều đỏ (311.003041ms)
+✔ OD1-AC-5 thẻ không còn điểm Stage B: tiêu đề dựng lại, evidence gọt (9.14475ms)
+✔ OD1-AC-5-DB probe: thẻ chờ ở DB của lượt không mang điểm tới trình duyệt (82.800125ms)
+✔ OD1-AC-6 cột So khớp với số đang hiện: ma trận 7 cặp + quan hệ trên bảng render (55.476458ms)
+✔ OD1-AC-7 ảnh tải lỗi rời dải, gom một dòng đếm đúng (dải nhỏ và lưới lớn) (402.642791ms)
+✔ OD1-AC-8 nhãn trạng thái là nhãn đáp án (15 ô), thẻ Người có nhãn và bộ lọc riêng (159.866541ms)
+✔ OD1-AC-8 danh sách tệp review* viết trước khớp đĩa (0.414667ms)
+▶ OD1 route decide (lược đồ tạm)
+  ✔ OD1-AC-1-ROUTE giờ mở, giờ quyết, giây ở thẻ, hạng mục, giữa hai lượt — cùng giao dịch (230.749833ms)
+  ✔ OD1-AC-2 elapsed_ms sai không chặn quyết định; luật cũ 400/409/422 giữ nguyên (290.331791ms)
+  ✔ OD1-AC-3 route ghi detail.category bằng chính reviewCategory (8.361541ms)
+  ✔ OD1-AC-4 nhịp 7 ngày theo hạng mục từ dòng route thật; Frame hiện đúng; trống có lối mở thẻ cũ nhất (146.506167ms)
+  ✔ OD1-AC-10-DB bộ nạp thật đọc mọi thẻ (thẻ đích đã quyết, cũ nhất trong 260) (87.899708ms)
+  ✔ OD1-AC-9 căn chờ ghép: bảng tra, lưới, sheet, trang một căn; cloud không bảng → rỗng (586.051208ms)
+  ✔ OD1-AC-8-NHANH vai Người xem và cloud không có Frame nhịp; cloud nói TV13 (55.50225ms)
+✔ OD1 route decide (lược đồ tạm) (1409.576666ms)
+✔ OD1-AC-1-UI mọi thẻ có nút quyết gửi elapsed_ms đơn điệu; thẻ mới đặt lại đồng hồ (837.128417ms)
+✔ OD1-AC-10 ?card= mở thẳng thẻ (đã quyết, ngoài trang 1); id lạ có Alert; chuỗi sai không ném (213.988875ms)
+✔ OPL-AC-1 lệnh xả khi gỡ hay pagehide: lỗi hiện tin kèm «Mở thẻ», sau gỡ thì điều hướng, không gửi hai lần (2296.921167ms)
+✔ OPL-AC-2 «Hoàn tác» muộn: đang gửi, đã ghi, lỗi — khi còn gắn và sau khi gỡ (3272.669959ms)
+✔ OPL-AC-3 giữ phím số chỉ quyết một thẻ; giữ J/K/↓/↑ vẫn đi thẻ (1459.784ms)
+✔ OPL-AC-3 chiều đỏ: bỏ chặn lặp (225.50375ms)
+✔ OPL-AC-3 chiều đỏ: chặn lặp chỉ phím 1 (525.268458ms)
+✔ OPL-AC-3 chiều đỏ: chặn lặp chừa phím 4 (1119.353125ms)
+✔ OPL-AC-3 chiều đỏ: chặn lặp cả phím đi thẻ (1324.368459ms)
+✔ OPL-AC-4 phím duyệt im dưới hộp phóng ảnh và hộp thoại khác; đóng lớp thì chạy lại (1752.820333ms)
+▶ ON22-AC-3 bản ghi 24h một định nghĩa
+  ✔ ON22-AC-3 khối records24h bằng items24h của getSourceFeedHealth trên cùng lược đồ (904.279458ms)
+  ✔ ON22-AC-3 bản sao đếm cả ngoài 24 giờ → bắt (889.712209ms)
+✔ ON22-AC-3 bản ghi 24h một định nghĩa (1884.950125ms)
+▶ ON22-AC-5 lockdown một định nghĩa
+  ✔ ON22-AC-5 ma trận cây log: khối lockdown bằng getLockdownStatus từng lớp (6351.637375ms)
+  ✔ ON22-AC-5 lớp không kiểm được là null, lớp thấy sự cố là false (6157.307708ms)
+  ✔ ON22-AC-5 bản sao biến false thành null → bắt, nêu tên lớp (907.343542ms)
+  ✔ ON22-AC-5 bản sao mặc định ok=true khi thiếu log → bắt (902.068042ms)
+✔ ON22-AC-5 lockdown một định nghĩa (14318.716583ms)
+▶ ON22-AC-9 đọc trên cloud qua route ingest thật
+  ✔ ON22-AC-9 bản tin thật qua handler ingest thật → readOpsFacts: none · 44′ fresh · 46′ stale · khối cũ · khối lỗi (1838.242625ms)
+  ✔ ON22-AC-9 hằng 45′ khai một chỗ (35.229959ms)
+  ✔ ON22-AC-9 bản sao bên ghi đổi tên measured_at → đọc trên cloud đỏ (884.378583ms)
+  ✔ ON22-AC-9 bản sao ngưỡng 60′ → ca 46′ bắt (9.778458ms)
+✔ ON22-AC-9 đọc trên cloud qua route ingest thật (2768.103209ms)
+# ON13-AC-2 Sức khoẻ nguồn: 320px / ngân sách 348px (StatusGrid)
+# ON13-AC-2 Khoá an toàn & hạ tầng thu: 270px / ngân sách 348px (StatusGrid)
+# ON13-AC-2 Nhóm S03: 310px / ngân sách 316px (InsightGrid)
+# ON13-AC-2 Máy móc: 340px / ngân sách 348px (StatusGrid)
+# ON13-AC-2 Kiểm chất lượng: 310px / ngân sách 316px (InsightGrid)
+# ON13-AC-2 Độ phủ trung thực: 310px / ngân sách 316px (InsightGrid)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Sức khoẻ nguồn (298.393584ms)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Khoá an toàn & hạ tầng thu (5.65975ms)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Nhóm S03 (8.854541ms)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Máy móc (6.026209ms)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Kiểm chất lượng (13.1865ms)
+✔ ON13-AC-1 cột trạng thái ngay sau cột tên — Độ phủ trung thực (8.714334ms)
+✔ ON13-AC-1 bản sao đặt trạng thái cuối bảng → báo tên bảng (3.269167ms)
+✔ ON13-AC-1 bản sao chen một cột giữa tên và trạng thái → báo tên bảng (3.045042ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Sức khoẻ nguồn (4.614792ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Khoá an toàn & hạ tầng thu (5.635333ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Nhóm S03 (3.855958ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Máy móc (2.865083ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Kiểm chất lượng (2.965417ms)
+✔ ON13-AC-2 tên + trạng thái ≤ ngân sách khung — Độ phủ trung thực (3.452625ms)
+✔ ON13-AC-2 tổng đúng bằng ngân sách → không báo; vượt 1px → báo (0.078333ms)
+✔ ON13-AC-2 bản sao cột tên 400px → báo tên bảng và tổng (3.24925ms)
+▶ ON7 chế độ cloud
+  ✔ ON7-AC-2 /ops/collections cloud với payload do push-ops-facts thật đẩy → 0 tên nguồn thật, có «S03 · Cộng đồng» (486.274584ms)
+  ✔ ON7-AC-6 vai trò: (b) cloud không source_registry, facts.sourceRuns lấy từ payload push-ops-facts thật → «S02 · Hiệu chuẩn» (2.314333ms)
+  ✔ ON7-AC-6 vai trò: (c) không nguồn nào → «S02», không lỗi (10.032792ms)
+✔ ON7 chế độ cloud (1683.896958ms)
+✔ ON7-AC-5 DB không tới được → lastLine null, không dòng thô (58.152542ms)
+▶ ON7-AC-1 /ops/collections
+  ✔ ON7-AC-1 collections: mọi nhánh cảnh báo → 0 tên nguồn thật, có «S03 · Cộng đồng», «S02 · Hiệu chuẩn», kênh đứt trỏ /ops/sources, không lệnh đăng nhập kênh (502.817208ms)
+  ✔ ON7-AC-1 collections: mọi thứ lành (trạng thái rỗng) → 0 tên nguồn thật (33.125416ms)
+  ✔ ON7-AC-1 neo: mỗi href="#…" có đúng một id trong HTML (26.738458ms)
+  ✔ ON7-AC-1 chiều đỏ: HTML chèn một tên thật → bộ quét bắt, thông điệp nêu mã S0x (25.378208ms)
+  ✔ ON7-AC-1 chiều đỏ: cảnh báo kênh đứt mất liên kết (liên kết vẫn còn chỗ khác trong trang) → bị bắt (31.319583ms)
+  ✔ ON7-AC-1 chiều đỏ: id neo đổi → ca nêu tên neo (23.396166ms)
+✔ ON7-AC-1 /ops/collections (643.524125ms)
+▶ ON7-AC-2 /ops/quality
+  ✔ ON7-AC-2 /ops/quality thật trên DB local → 0 tên nguồn thật, có «S02 · Hiệu chuẩn» (558.185667ms)
+✔ ON7-AC-2 /ops/quality (558.341209ms)
+▶ ON7-AC-5 readSchedulerStatus local
+  ✔ ON7-AC-5 readSchedulerStatus local → nhãn, id, lastLine không tên nguồn thật; lastLine mang mã S0x (7.885917ms)
+✔ ON7-AC-5 readSchedulerStatus local (8.008ms)
+▶ ON7-AC-6 vai trò
+  ✔ ON7-AC-6 vai trò: (a) source_registry → «S02 · Hiệu chuẩn» (1.760917ms)
+✔ ON7-AC-6 vai trò (1.850833ms)
+# ON12-AC-1 đã quét 194 tệp, 2114 chuỗi (kể cả trong <code>)
+✔ ON12-AC-1 danh sách tệp quét bằng đúng danh sách viết trước (3.955ms)
+✔ ON12-AC-1 danh sách tệp quét thiếu một tệp → đỏ nêu tệp (1.881083ms)
+✔ ON12-AC-1 0 từ _Avoid_ trên chuỗi hiển thị của phạm vi quét (679.3605ms)
+✔ ON12-AC-1 bản sao tiêu đề review → báo tệp:dòng và từ (0.851875ms)
+✔ ON12-AC-1 bản sao mục thanh bên → báo tệp:dòng và từ (4.651208ms)
+✔ ON12-AC-1 bản sao Heartbeat trong code → báo tệp:dòng và từ (4.618125ms)
+✔ ON12-AC-2 ma trận phân loại token viết trước (1.048125ms)
+✔ ON12-AC-2 0 từ tiếng Anh ngoài danh sách giữ trên chuỗi hiển thị (94.219709ms)
+✔ ON12-AC-2 bản sao thêm «Uptime 24h» và title="Toggle" → báo cả hai (0.724458ms)
+✔ ON12-AC-1 tệp quét một phần ghim đúng hàm (12.6255ms)
+✔ ON12-AC-3 OpsHeader và PageHeader không còn sr-only tiếng Anh (165.863083ms)
+✔ ON12-AC-3 SidebarTrigger của component đã cài → phép đo thấy Toggle Sidebar (1.919625ms)
+✔ ON12-AC-4 dqDetail ma trận khuôn bên ghi (13.826583ms)
+✔ ON12-AC-4 dqCheckName và dqEntityLabel ma trận (0.605042ms)
+✔ ON12-AC-4 khuôn lạ → (chưa diễn giải) (0.238791ms)
+✔ ON12-AC-4 khuôn ma trận còn trong tệp bên ghi (5.263708ms)
+✔ ON12-AC-4 bản sao 450_dq_checks.sql đổi 'vi phạm: ' → ca đỏ nêu tệp (0.148667ms)
+# ON12-AC-5 DB local: 112 dòng, 12 loại kiểm trong 7 ngày — soi trọn từng dòng
+✔ ON12-AC-5 bảng kiểm chất lượng trên DB local diễn giải đủ (1081.633625ms)
+✔ ON12-AC-6 s02MarketName ma trận viết trước (0.636375ms)
+# ON12-AC-6 DB local: 43 thị trường S02
+✔ ON12-AC-6 mọi thị trường S02 trên DB local có tên Việt (6.172375ms)
+# ON12-AC-6 render: 43 thị trường S02 có tên Việt, 43 link khu vực đúng tên
+# ON12-AC-6 vòng thu: vòng thật (6 thị trường)
+✔ ON12-AC-6 render bảng thị trường S02 và vòng thu từ hàm nạp thật (61.393291ms)
+✔ ON12-AC-7 bảng nhãn giá trị thô ma trận viết trước (0.788416ms)
+✔ ON12-AC-7 render danh mục nguồn, thẻ duyệt, cột thị trường tổng quan (24.980084ms)
+# ON12-AC-7 DB local: trạng thái nguồn active,draft,paused,completed · loại hình apartment,commercial,house,land,room,unknown
+✔ ON12-AC-7 mọi giá trị đang có trên DB local có nhãn (305.6415ms)
+✔ ON12-AC-10 ô tên thị trường và chi tiết kiểm xuống dòng (16.54075ms)
+✔ ON12-AC-10 bản sao ô có truncate → phép đo thấy (2.409458ms)
+▶ /ops/review và /ops/sources trên cloud không có bảng tầng A (audit OPS-1/OPS-2)
+  ✔ RS-AC-1 lược đồ vắng review_queue → /ops/review render, đúng một thông báo «Hàng chờ duyệt chỉ có ở máy local» (251.221583ms)
+  ✔ RS-AC-2 lược đồ vắng source_registry → /ops/sources render, đúng một thông báo «Nguồn dữ liệu chỉ quản trị ở máy local», không bảng giải mã (230.103958ms)
+  ✔ RS-AC-3 đối chứng: có review_queue + source_registry (bảng rỗng) → không thông báo, trang chạy đường cũ (68.163291ms)
+✔ /ops/review và /ops/sources trên cloud không có bảng tầng A (audit OPS-1/OPS-2) (563.845333ms)
+✔ QV-AC-8 canAccessOps / isAdmin theo bậc vai; OPS_EMAILS tính như ops; vai lạ và phiên hết hạn không vào (148.880542ms)
+✔ QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở ops.read và ingest.push (người làm là máy); thao tác khác đi bằng phiên, bearer không nâng admin thành owner (178.0785ms)
+✔ QV-AC-7 049 nhận năm vai, từ chối superuser bằng users_role_chk, áp lại không lỗi; public 0 dòng vi phạm (34.372959ms)
+✔ QV-AC-0 dựng người ở năm vai (16.685375ms)
+✔ QV-AC-1 21 ô route gọi kiemQuyen đúng hành động; 11 tệp route không tự kiểm quyền; đối chứng: fixture trước sửa bị bắt (165.6135ms)
+✔ QV-AC-2 147 ô route × người gọi: 401 / 403 / qua đúng bảng; ô bị chặn không đổi bảng, audit, cấu hình, openclaw (4206.927916ms)
+✔ QV-AC-2b đối chứng dương: route zalo/accounts bỏ nhánh trả Response của kiemQuyen → ô DELETE × viewer bị bắt (8.39975ms)
+✔ QV-AC-3 27 ô qua của hành động ghi (rút từ ma trận): đúng 1 dòng audit user:<id> mang tên hành động, trước/sau đúng giá trị; ô không đổi / 409 / 400 ghi 0 dòng (1213.932209ms)
+review decide failed: qv-audit-hong
+toggle failed: qv-audit-hong
+add failed: qv-audit-hong
+delete failed: qv-audit-hong
+audit write failed: qv-audit-hong
+review decide failed: qv-audit-hong
+toggle failed: qv-audit-hong
+add failed: qv-audit-hong
+delete failed: qv-audit-hong
+✔ QV-AC-4 INSERT audit hỏng → 500 và bảng giữ nguyên; bước ghi hỏng → 0 dòng; đối chứng: route trước sửa vẫn đổi bảng (258.652291ms)
+✔ QV-AC-5 zalo: việc xong → 1 dòng (kể cả login bật/huỷ); việc lỗi → mã lỗi và 0 dòng (2085.469083ms)
+✔ QV-AC-5b audit hỏng → zalo 5xx, tệp cấu hình và nhật ký openclaw giả không đổi (14.383292ms)
+✔ QV-AC-6 GET source-groups: bearer → 200 có danh sách; không gì → 401; đối chứng: bản trước sửa trả 401 cho bearer (2.845042ms)
+✔ QV-AC-9 chế độ sổ của 21 ô route · phương thức khớp thước; check-api-surface mutation thoát 0 (753.179542ms)
+✔ QV-AC-10 push-ops-facts thật → ingest bằng bearer 200, đúng một dòng audit machine:cloud-sync; ca thử cũ của trang nguồn xanh (27994.349917ms)
+✔ QV-AC-10b mọi chỗ gọi /api/v1/ops bằng token chung chỉ nhắm route nạp số / đọc số; đối chứng: tệp gọi source-groups bằng token bị bắt (277.137917ms)
+(node:91668) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TDB-AC-1 cloud hay thiếu bảng buildings: «Chỉ ở máy thu», không truy vấn bảng danh bạ (677.807167ms)
+✔ TDB-AC-2 ma trận sáu nút: số phân khu, toà, toà chưa có căn, căn, tin của cả cây con (84.917209ms)
+✔ TDB-AC-3 dải số đầu trang và danh mục đã nạp chưa nối theo nguồn (58.056209ms)
+✔ TDB-AC-4 tìm gấp dấu qua con, chỗ thiếu, tỉnh leo gốc, lọc tỉnh · nguồn · bậc · chỗ thiếu (60.632375ms)
+✔ TDB-AC-5 trang một dự án: đầu trang, bốn ô bằng số danh sách, toà của cây con, tab chưa có căn, 404 (145.091125ms)
+✔ TDB-AC-6 chỉ đọc: số dòng mười bảng không đổi, lớp đọc không có câu ghi (41.870458ms)
+✔ TDB-AC-7 tên nguồn thật bị che ở hai trang, mọi mã nguồn đúng khuôn S0x, lớp đọc không đọc bảng cấm (98.801125ms)
+✔ TDB-AC-8 trạng thái: danh bạ rỗng, lọc không khớp, khung chờ, lỗi, dự án không toà, mọi mã đã nối (58.037208ms)
+✔ TDB-AC-9 thanh bên Ops có mục Danh bạ, sổ cổng có dòng trang (2.374666ms)
+✔ TDB-AC-8 RegionError của trang hiện «Thử lại» khi nội dung ném lỗi (358.940625ms)
+✔ AC-7 ô «Căn CĐT đang bán S09» bằng SELECT trên view của cùng DB; dòng phụ ba số cộng bằng số dự án; cấy thêm một căn thì tăng đúng một (519.451083ms)
+✔ AC-8 trang dự án: nút có quỹ căn ra đúng số dòng và giá; hai mã một nút không lặp căn; nút không quỹ căn có chữ trống (58.050625ms)
+✔ AC-8 truy vấn quỹ căn lỗi → khối lỗi có Thử lại; trang vẫn hiện toà; đang tải có khối Skeleton quỹ căn (13.531042ms)
+✔ AC-9 HTML hai trang không chứa chuỗi cấy (tên miền, toạ độ giả lập) hay chữ «galleries»; chỉ mã S09 (26.681958ms)
+(node:91958) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ RS8: S08 đã nối đếm hai bảng một lần, tách số nối vào nút ứng viên; chưa nối mang lý do bảng luật; chiều đỏ câu cũ (2621.870417ms)
+(node:91997) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TTH-AC-1 số cây theo nút hiệu lực: bảng kỳ vọng viết trước; hai chiều đỏ (đọc cột gốc · bỏ lọc trạng thái) (159.930833ms)
+✔ TTH-AC-2 trang một dự án: toà dưới nút hiệu lực, dòng phụ gốc qua bộ che, căn theo toà; ba chiều đỏ (472.970458ms)
+✔ AC-9 thẻ agent_output (168.542083ms)
+✔ AC-9 entity_match không đổi (30.656916ms)
+✔ AC-9 loại lạ (1.646416ms)
+✔ AC-9 thiếu fields (1.402292ms)
+✔ AC-9 thẻ đã quyết hiện nhãn (2.140834ms)
+✔ AC-11 thẻ xung đột: hai bên + căn cứ, chọn rồi mới áp (55.137333ms)
+✔ AC-11 thẻ xung đột: «Bỏ cả hai» gửi null (21.895291ms)
+✔ AC-11 đối chứng: thẻ không xung đột không có lựa chọn (7.459084ms)
+✔ LS1-AC-7 thẻ có đề xuất và đối chiếu: hiện câu trích, loại, hai giá trị (5.049291ms)
+✔ LS1 Focus 3: thẻ chỉ có đối chiếu có nút, không báo thiếu dữ liệu; đối chứng là ca AC-9 thiếu fields (2.755792ms)
+✔ DBS-AC-3 hàng duyệt bỏ thẻ Ghép căn đang chờ; thẻ đã quyết, hoãn và loại khác còn; ?card thẻ chờ ra «Không tìm thấy thẻ» (403.824708ms)
+✔ DBS-AC-4 số chờ (đầu trang, viewer, dòng chảy) không tính thẻ Ghép căn đang chờ; hoãn không là chờ; hôm nay còn tính (25.47875ms)
+✔ DBS-AC-5 Căn giá tốt không báo «đang chờ ghép», không truy vấn review_queue (17.083875ms)
+✔ AC-5 local trước, entry lỗi rơi về URL gốc expiring, không trùng, giữ thứ tự post (1.033625ms)
+✔ AC-5 snapshotId thiếu trong entry thì dùng snapshot_id của post; tham số hỏng hoặc entry lỗi không thành ảnh local (0.137875ms)
+✔ AC-5 should-NOT-fire: URL không phải http(s) và giá trị rác bị bỏ (0.148541ms)
+✔ AC-5 tối đa 12 ảnh mỗi tin rao — 11 giữ đủ, 13 cắt còn 12 (0.230041ms)
+✔ AC-7 (review-card-photos) stripEvidenceImages bỏ image_url hai bên, giữ mọi field khác, không đụng bản gốc (0.178958ms)
+✔ TN-AC-8 thẻ Gộp Người: nội dung, nút theo lý do, body gửi đúng trạng thái (210.737208ms)
+✔ TN-AC-8 route lỗi: «Lỗi: …», lý do giữ nguyên, bấm lại được (16.025958ms)
+✔ TN-AC-8 thẻ đã quyết: nhãn + lý do; đối chứng data_quality không mang nguoi: (9.832875ms)
+✔ TN-AC-8 chiều đỏ: bản đột biến nút Giữ tách gửi approved (18.944875ms)
+✔ AC-1 thẻ Cùng căn?: Tin A và Tin B mỗi bên một dải, đúng số ảnh, đúng thứ tự, alt nêu bên + số (175.439917ms)
+✔ AC-2 thẻ Bổ sung dữ liệu: một dải dưới đoạn tin, đúng số ảnh (7.869125ms)
+✔ AC-3 bấm ảnh n mở hộp thoại «ảnh n/N»; trước/sau chuyển ảnh, tắt ở hai đầu (79.729042ms)
+✔ AC-4 ảnh lỗi tải → rời dải, một dòng đếm ảnh hỏng; ảnh khác giữ nguyên, phóng to được (24.024917ms)
+✔ AC-5 mảng rỗng → «không có ảnh»; không có dữ liệu ảnh (không phải admin) → 0 vùng ảnh, 0 img (19.133542ms)
+✔ AC-6 ảnh ngoài: referrerpolicy=no-referrer + lazy; ảnh local đi qua /api/zalo-media, không gắn policy thừa (7.341542ms)
+✔ RQ-AC-1 bảng (341.075208ms)
+✔ RQ-AC-2 ma trận lọc (1333.460708ms)
+✔ RQ-AC-2 chỉ còn thẻ đã quyết (37.889875ms)
+✔ RQ-AC-3 sheet (522.742208ms)
+✔ RQ-AC-4 ảnh trong sheet (280.598208ms)
+✔ RQ-AC-5 quyết định từ sheet (1366.511625ms)
+✔ RQ-AC-6 không độ tự tin (438.110416ms)
+✔ RQ-AC-8 trống (4.257ms)
+✔ RQ-AC-8 tải (28.412375ms)
+✔ RQ-AC-8 vùng (2.261041ms)
+✔ RQ-AC-8 lỗi dựng thật (10.136167ms)
+✔ RQ-AC-9 tầng A (1.252958ms)
+✔ SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường (515.604334ms)
+✔ SL1-AC-8 đỏ trên bản route lộ mã nguồn: tên khoá (49313.685375ms)
+✔ SL1-AC-8 đỏ trên bản route lộ mã nguồn: giá trị dưới tên khác (7512.070458ms)
+(node:92104) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ SL1-AC-8 vùng tin rao: thẻ cấp thị trường không có liên kết phường, thẻ có phường có (44784.233625ms)
+✔ SL1-AC-8 thị trường chỉ có tin cấp thị trường vẫn hiện tin, không báo đang thu thập (409.169042ms)
+✔ SL1-AC-8 thẻ S03 có nhãn «Chưa xác minh», thẻ khác không (4.889459ms)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2427 offers P1
+không chấm: chua-ro-loai=311 thieu-thuoc-cung-loai=261
+sellers (view): 13886 người bán
+loại tin phi lý: 13 tin {"phong-qua-nho":3,"thieu-dien-tich":5,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: Thảo Vương — 3 tin, gap giữa 99.7%, đa kênh=false
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+danh-ba-nguoi: +1 người · +1 bí danh · nghỉ 0 sdt_bam · +1 vai · rút 0 · gộp 0 · công tắc gộp tắt (chờ 581) · nhiều–nhiều (SĐT nhiều người gửi/người gửi nhiều SĐT) S03=32/35 S05=1/0 · không định danh S03=6 · thẻ Người +0 mới, 0 đóng, 0 gộp theo thẻ
+lien-lac-nguoi: +0 liên lạc (0) · rút 0 số chung · số chung 120 · người gửi chưa có Người 247
+lien-lac-ho-so: +0 hồ sơ chat · rút 0 đổi username, 0 bỏ username · giữ 0 · không khớp Người 0 · không rõ 0 · không username 0 · không tìm thấy 0 · sai khuôn 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+SD-AC-6 số thật 671, số suy có số tin 91, số suy null 28
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2427 offers P1
+không chấm: chua-ro-loai=311 thieu-thuoc-cung-loai=261
+sellers (view): 0 người bán
+loại tin phi lý: 13 tin {"phong-qua-nho":3,"thieu-dien-tich":5,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+danh-ba-nguoi: +1 người · +1 bí danh · nghỉ 0 sdt_bam · +1 vai · rút 0 · gộp 0 · công tắc gộp tắt (chờ 581) · nhiều–nhiều (SĐT nhiều người gửi/người gửi nhiều SĐT) S03=32/35 S05=1/0 · không định danh S03=6 · thẻ Người +0 mới, 0 đóng, 0 gộp theo thẻ
+lien-lac-nguoi: +0 liên lạc (0) · rút 0 số chung · số chung 120 · người gửi chưa có Người 247
+lien-lac-ho-so: +0 hồ sơ chat · rút 0 đổi username, 0 bỏ username · giữ 0 · không khớp Người 0 · không rõ 0 · không username 0 · không tìm thấy 0 · sai khuôn 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2427 offers P1
+không chấm: chua-ro-loai=311 thieu-thuoc-cung-loai=261
+sellers (view): 13886 người bán
+loại tin phi lý: 13 tin {"phong-qua-nho":3,"thieu-dien-tich":5,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: Thảo Vương — 3 tin, gap giữa 99.7%, đa kênh=false
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+danh-ba-nguoi: +1 người · +1 bí danh · nghỉ 0 sdt_bam · +1 vai · rút 0 · gộp 0 · công tắc gộp tắt (chờ 581) · nhiều–nhiều (SĐT nhiều người gửi/người gửi nhiều SĐT) S03=32/35 S05=1/0 · không định danh S03=6 · thẻ Người +0 mới, 0 đóng, 0 gộp theo thẻ
+lien-lac-nguoi: +0 liên lạc (0) · rút 0 số chung · số chung 120 · người gửi chưa có Người 247
+lien-lac-ho-so: +0 hồ sơ chat · rút 0 đổi username, 0 bỏ username · giữ 0 · không khớp Người 0 · không rõ 0 · không username 0 · không tìm thấy 0 · sai khuôn 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+✔ SD-AC-6 chip Căn giá tốt có số tin người bán (101970.38025ms)
+▶ AU6 slo-mot-nguon
+  ✔ SL-AC-2 getCoverageOverview khớp readFreshness trên lược đồ tạm — bảng mong đợi từng hàng viết trước, thấy thành phố canh, S05 96 giờ, không S04, không mã chưa khai SLO (109.377958ms)
+  ✔ SL-AC-2 bản nạp lại collected_at cũ vẫn quá hạn (70.755833ms)
+  ✔ SL-AC-3 getSourceFeedHealth: tuổi lớn nhất theo thành phố, Trễ SLO, Chưa có dữ liệu thay Ổn, Chưa khai SLO ngoài y, S04 Ngừng, thấy thành phố canh (196.716375ms)
+  ✔ SL-AC-4 summarizeFreshness ma trận 5 ca, hai trang cùng {x,y} (1.306209ms)
+  ✔ SL-AC-5 trọn trang /ops và trọn CollectionsView mang cùng data-slo-summary ở ô và đầu trang (611.884542ms)
+  ✔ SL-AC-5 S01 quá hạn một thành phố → hai ô cùng giảm 1 (218.943791ms)
+  ✔ SL-AC-6 fmtAge 12/72/840 giờ → 12 giờ/3 ngày/35 ngày, hai trang cùng chữ (126.8355ms)
+  ✔ SL-AC-7 /api/v1/ops/coverage trả hàng /ops kèm ageHours/sloHours, giữ ageDays/sloDays (115.685208ms)
+  ✔ SL-AC-9 lược đồ bảng thô 0 dòng như cloud → không lỗi, mảng rỗng, 0/0 Chưa có nguồn nào (65.405666ms)
+  ✔ SL-AC-9 một mã active, bảng nạp rỗng → Chưa có dữ liệu, không lỗi (100.506166ms)
+✔ AU6 slo-mot-nguon (1671.267042ms)
+▶ NK-AC-5 bảng Sức khoẻ nguồn
+  ✔ NK-AC-5 bảng Sức khoẻ nguồn dựng trọn: có hàng S09, không S01/hcmc, S01/vn, không S11, không «chưa khai SLO» của S16 (115.988667ms)
+  ✔ chiều đỏ NK-AC-5: S09 không có stg_tables thì hàng S09 vắng (65.641666ms)
+✔ NK-AC-5 bảng Sức khoẻ nguồn (181.833959ms)
+✔ SG-AC-8 năm trạng thái ô liên hệ trên thẻ thật đúng bảng Đặc tả UX (218.95325ms)
+✔ SG-AC-8 Badge đúng warning-light cỡ mặc định, không class tự đặt (5.649875ms)
+✔ SG-AC-8 route mới hơn danh sách: route nói chưa xác minh thì có nhãn, nói trực tiếp thì bỏ (9.711084ms)
+✔ SG-AC-8 route trả 404 sau khi bấm: về Chưa có số, không còn nhãn (4.391583ms)
+✔ SG-AC-8 chiều đỏ: bản sao bỏ Badge thì ca nêu ST-lien-he-ghep (37.503333ms)
+✔ SG-AC-7 hai route thật đúng năm ô; hai ô thiếu thông tin trả true, HTTP 200 (122.861ms)
+✔ SG-AC-7 bốn ca 404 cùng một thân, không mang nhãn (12.134583ms)
+✔ SG-AC-7 chiều đỏ: bản sao bỏ cột khỏi câu đọc thì ca nêu phoneInferred (76.048625ms)
+✔ SL-AC-2 tạo lệnh: bảng 12 lời gọi; giao dịch hỏng thì 0 dòng (209.60025ms)
+✔ SL-AC-3 duyệt: admin duyệt/từ chối; tự duyệt S05 được, S03 cần người thứ hai (102.041333ms)
+✔ SL-AC-4 kéo bằng token máy: đúng lệnh, đúng thứ tự; sáu lời gọi xấu không đổi gì (334.325917ms)
+✔ SL-AC-8 kết quả qua push-ops-facts → ingest: đúng lệnh đổi, heartbeat giữ, tầng A chặn (408.982833ms)
+✔ SL-AC-9 danh sách: lệnh chờ không bao giờ «đã áp»; last_pull_at theo token còn hiệu lực (181.235666ms)
+✔ SL-NOI đầu-cuối: route thật → ops-apply thật → push-ops-facts thật → ingest thật (487.895542ms)
+✔ SS-AC-5 POST source.pause resume_when 5 → 400 resume-when-sai-khuon, không ghi; chuỗi → 201 (8.690167ms)
+✔ SM1-AC-6 khối dataFlow do push-ops-facts thật dựng mang milestones ở cả ba cửa sổ (1140.9995ms)
+✔ SM1-AC-6 getDataFlow chế độ cloud trả nguyên giá trị milestones (25.142791ms)
+✔ SM1-AC-6 khối cũ không có khoá milestones đọc thành mảng rỗng, không lỗi (3.085875ms)
+✔ SM1-AC-6 bộ soát tầng A của lượt đẩy không báo chặn (894.805125ms)
+✔ SM1-AC-6 đối chứng: tên nguồn cấy vào số mốc thì lượt đẩy bị chặn đúng đường milestones (980.707167ms)
+✔ SM1-AC-6 lối giữ ở máy thu (119.478ms)
+✔ SM1-AC-6 lối giữ ở máy thu: đột biến lọc nhầm NOT LIKE 's03%' thì đỏ, thông điệp nêu s03-floor-fill (11.599125ms)
+✔ SM1-AC-6 lối giữ ở máy thu: đột biến bỏ bộ lọc của sync-cloud thì đỏ, thông điệp nêu s03-moc-ngay (10.475208ms)
+✔ SM1-AC-6 normalizeFacts rút từ mã nguồn đọc khối cũ thành mảng rỗng (28.462667ms)
+✔ SM1-AC-6 đột biến normalizeFacts bỏ khoá milestones thì đỏ (5.738375ms)
+✔ SM1-AC-7 tăng (4.2735ms)
+✔ SM1-AC-7 giảm (0.752333ms)
+✔ SM1-AC-7 tăng hàng nghìn có dấu chấm (0.585ms)
+✔ SM1-AC-7 không đổi (0.556ms)
+✔ SM1-AC-7 mới có một ngày (0.506333ms)
+✔ SM1-AC-7 thiếu đúng ngày hôm trước, không so với ngày cũ hơn (0.48475ms)
+✔ SM1-AC-7 ba ngày đã chốt bằng nhau thì đứng yên (0.516834ms)
+✔ SM1-AC-7 ba ngày đã chốt và hôm nay bằng nhau thì đứng yên (0.511708ms)
+✔ SM1-AC-7 hai ngày đã chốt bằng nhau thì không (0.4995ms)
+✔ SM1-AC-7 sáng sớm: hôm nay bằng hôm qua mà các ngày chốt có đổi thì không (0.398792ms)
+✔ SM1-AC-7 ngày trống giữa chuỗi thì không (0.4725ms)
+✔ SM1-AC-7 số 0 đứng yên vẫn được đánh dấu (khuyến nghị Hỏi-1) (0.555042ms)
+✔ SM1-AC-7 đột biến tính cả hôm nay vào đứng yên thì ca sáng sớm đỏ (6.806958ms)
+✔ SM1-AC-7 đầu-cuối bốn ngày: mức đổi từng ô, cờ đúng ô đứng yên, ô đối chứng không có cờ (427.042542ms)
+✔ SM1-AC-8 không dòng nào: chữ trạng thái trống và nút Tải lại gọi làm mới (11.418083ms)
+✔ SM1-AC-8 khối thiếu khoá milestones: hiện đúng trạng thái trống, không lỗi (2.903792ms)
+✔ SM1-AC-8 một ngày: bốn ô có số, dòng phụ «Chưa có số hôm trước», bảng ẩn đọc ngày trống (46.065875ms)
+✔ SM1-AC-8 đủ ngày: bốn nhãn, phần trăm trên tin đang rao, mức đổi, bảng ẩn có số từng ngày (46.674625ms)
+✔ SM1-AC-8 đột biến đổi mẫu số phần trăm thì đỏ (53.991333ms)
+✔ SM1-AC-8 có ô đứng yên: đúng ô đó mang cờ «Đứng yên 2 ngày» (34.113834ms)
+✔ SM1-AC-8 khung tải: đúng bốn ô, mỗi ô có Skeleton (9.158125ms)
+✔ SM1-AC-8 số dòng chảy lỗi trên cloud: Alert có nút Thử lại, không có vùng số mốc, không có chữ trạng thái trống (407.734083ms)
+✔ SN-AC-2-route trang nhóm thu cũ chỉ quản S05/S06: docNhomThu lọc, mã khác → 400 không ghi gì (898.7225ms)
+✔ SN-AC-5b bản .mjs đọc nhóm gateway (readS03Groups) khớp effectiveEnabledGroups của app trên mọi fixture (6.967583ms)
+set-meta failed: new row for relation "ops_audit" violates check constraint "sn_chan"
+✔ SN-AC-8 khu sổ: mọi đơn vị bốn nguồn, không khoá nhóm, nhãn theo cổng S03; khai qua hộp → set-meta, sổ và audit cùng giao dịch (cross-layer) (1590.600542ms)
+✔ SN-AC-8b set-meta khử trùng phần tử, mảng rỗng xoá khai báo (15.521417ms)
+✔ SN-AC-9 set-meta: không phiên, phiên ops, Bearer máy → 403, sổ và audit không đổi; admin → 200 (111.397ms)
+✔ NT2-AC-9 /ops/sources cloud với zaloAccounts[i].name null → hiện mã tài khoản, không lỗi, không chữ null (422.799333ms)
+✔ NT2-AC-9 bản sao hiện name thô → ca bắt (15.24225ms)
+✔ SL-AC-1 draft có nhãn «Chưa thu»; bốn giá trị cũ giữ nhãn; giá trị lạ vẫn là «Giá trị khác» (0.689667ms)
+✔ SL-AC-2 mọi giá trị CHECK source_registry_status_chk có nhãn (0.42625ms)
+✔ SL-AC-2 đối chứng: migration sau thêm giá trị chưa có nhãn → đỏ, gọi tên giá trị (0.570917ms)
+✔ SL-AC-2 đối chứng: CHECK của source_groups không lẫn vào source_registry (0.8605ms)
+✔ SL-AC-5 ô trạng thái của danh mục nguồn hiện «Chưa thu» cho mã draft (245.110875ms)
+✔ SL-AC-3 khối thuật ngữ CONTEXT.md khớp bảng nhãn từng cặp (0.296542ms)
+✔ SL-AC-3 đối chứng: CONTEXT lệch một nhãn hay thiếu khối → đỏ (1.318291ms)
+✔ SCB-AC-1 bộ chung bỏ đúng bốn ca đo theo tải, mỗi ca gọi tên executor riêng (1.869584ms)
+✔ SCB-AC-2 chạy riêng thì không bỏ qua; trần đã ký không đổi; bản phá đỏ đúng thông điệp (0.458458ms)
+✔ SCB-AC-2 trần có tên của hai tệp bằng bản ở gốc vòng (35.138167ms)
+✔ TD-AC-7 đầu-cuối: tạm dừng S05 từ cloud → lượt thu kế tiếp không chạy; bật lại → chạy (302.913042ms)
+✔ TD-AC-3b hộp thoại: nút tắt khi lý do trống, gửi đúng một lần, lỗi giữ chữ (294.871041ms)
+✔ TD-AC-3b bật lại: payload rỗng, lý do đi bằng ly_do; đang gửi hiện «Đang gửi…» (43.569792ms)
+✔ TD-AC-6b cột Thao tác: viewer không cột; ops một Tạm dừng; admin thêm Bật lại; có lệnh chờ thì không nút (250.287833ms)
+✔ TD-AC-6d Lệnh gần đây: tải · trống · lỗi + Thử lại · Duyệt S03 chỉ cho admin khác người gửi (44.983666ms)
+✔ TD-RF trang ẩn: vùng lệnh không tự tải lại; hiện lại thì tải (15.91075ms)
+✔ TD-AC-1 tự duyệt theo vai: ops pause tu_duyet → approved, 2 dòng audit cùng giao dịch (184.594375ms)
+✔ TD-AC-2 S03: tu_duyet bị bỏ qua, người gửi không tự duyệt, admin khác duyệt được (49.502584ms)
+✔ TD-AC-3c lý do trắng → 400 thieu-reason, không ghi (14.56125ms)
+✔ TD-RF lý do bật lại qua ly_do; gửi lại cùng khoá; tu_duyet phải là boolean (39.326584ms)
+✔ TC-1 TINH_CU khớp SAP_NHAP của pipeline (cùng khoá, cùng thị trường mới) (0.598958ms)
+✔ TC-2 ma trận tên vùng thu viết trước (0.169875ms)
+✔ TC-3 đối chứng đỏ: bỏ dòng binh-duong khỏi TINH_CU thì mã lại thành chữ thô (0.1525ms)
+▶ TB-AC-1 nhãn năm chỗ
+  ✔ TB-AC-1 sổ, tệp sinh của app, CONTEXT.md mang sáu nhãn thang 08/11; mã ở tệp sinh pipeline, agent; vocab --check thoát 0 (88.329958ms)
+  ✔ TB-AC-1 chiều đỏ: bản sao CONTEXT.md giữ nhãn B2 cũ → lệch ở B2 (2.305375ms)
+✔ TB-AC-1 nhãn năm chỗ (91.146375ms)
+▶ TB-AC-7 dòng đổi thang
+  ✔ TB-AC-7 (a) ngày đổi thang: nêu thang 08/11, ngày áp, lần hạ một lần (11.0855ms)
+  ✔ TB-AC-7 (b) ngày thường có thang: dòng thang + bảng chuyển bậc (3.114333ms)
+  ✔ TB-AC-7 (c) dòng đời trước không có thang: không dòng thang, không lỗi; chiều đỏ ghim (2.840209ms)
+  ✔ TB-AC-7 chưa áp 087: nói tạm dừng, không lập mốc giả (1.397416ms)
+✔ TB-AC-7 dòng đổi thang (18.72925ms)
+▶ TB-AC-8 ngăn tin và lọc
+  ✔ TB-AC-8 chữ nguồn: câu lên bậc mới có, câu cũ không còn (0.401542ms)
+  ✔ TB-AC-8 lọc bậc: tin S06 trong cụm (chưa định vị) ở B1, lọc B2 rỗng; chiều đỏ ghim (267.771625ms)
+✔ TB-AC-8 ngăn tin và lọc (268.308541ms)
+✔ TD-AC-1 mọi trường đề xuất kèm phương pháp + căn cứ; không basis → «Chưa ghi căn cứ» (326.766375ms)
+✔ TD-AC-2 bảng so: ma trận 10 trường × khớp/lệch/thiếu, 10 hàng, trường ngoài trục ghi «chưa ghi căn cứ» (33.017375ms)
+✔ TD-AC-2 nhãn căn cứ: ma trận viết trước 3 lớp × 7 phương pháp = 21 ô theo sổ từ vựng (0.123709ms)
+✔ TD-AC-2 field_provenance hỏng → không căn cứ, không ném (0.122834ms)
+✔ TD-AC-5 không điểm Stage B, không độ tự tin trên thẻ (47.272375ms)
+✔ TD-AC-5 hàng chờ (ReviewQueue) không mang số độ tự tin (157.023333ms)
+✔ TD-AC-6 vùng nút không đổi theo ai_suggestion; suy luận AI tách sau bảng so (210.436625ms)
+▶ TD public chịu tải: kiểm public chỉ đếm dòng mang dấu lượt trong cửa sổ
+  ✔ TD-TAI-1 phiên khác ghi dòng không dấu sau mốc → đếm 0 (đối chứng: so số dòng thấy lệch 1) (13.981292ms)
+  ✔ TD-TAI-2 ma trận sáu dấu lượt ghi sau mốc → mỗi dấu đếm đúng 1, kiểm cuối lượt đỏ (33.389916ms)
+  ✔ TD-TAI-3 dòng mang dấu có từ trước mốc → không đếm; lấy mốc trước khi ghi → đếm 1 (5.647667ms)
+✔ TD public chịu tải: kiểm public chỉ đếm dòng mang dấu lượt trong cửa sổ (65.39825ms)
+▶ TD-AC-2 DB căn cứ đọc từ field_provenance do bên ghi 045 dựng
+  ✔ TD-AC-2 DB căn cứ loader khớp field_provenance từng ô; tin không phát biểu / vắng → không căn cứ, không ném (7.234834ms)
+✔ TD-AC-2 DB căn cứ đọc từ field_provenance do bên ghi 045 dựng (7.386667ms)
+▶ TD-AC-3 toàn văn đọc ở máy thu
+  ✔ TD-AC-3 S03 bản mới nhất 1.200 ký tự, S05 12.000 ký tự, S06 body; không cắt, không line-clamp; nhóm tách riêng (19.0105ms)
+✔ TD-AC-3 toàn văn đọc ở máy thu (19.158375ms)
+▶ TD-AC-2/3 probe DB local thật (chỉ SELECT)
+  ✔ TD-AC-2 probe: mọi cặp lớp × phương pháp đang sống ở field_assertions có nhãn (164.287209ms)
+  ✔ TD-AC-3 probe: thẻ chờ có bài gốc ở stg → loader trả toàn văn (100%); căn cứ khớp field_provenance (1607.091ms)
+✔ TD-AC-2/3 probe DB local thật (chỉ SELECT) (1783.091625ms)
+▶ TD-AC-4 ảnh tin theo vai
+  ✔ TD-AC-4 loader: ma trận 5 vai × 2 loại ảnh; không vai nào nhận URL gốc; dòng sai khoá đếm ở chiGoc (16.752125ms)
+  ✔ TD-AC-4 route ảnh: snapshot 200 cho ops/admin/owner, 404 cho user/viewer/khách; ?path= 404 cho ops (9.672708ms)
+  ✔ TD-AC-4 sheet vai ops: tin chỉ có URL gốc → không <img> ngoài /api/zalo-media, câu «chỉ có ở nguồn» (14.487667ms)
+  ✔ TD-AC-4 probe DB local thật: ảnh local_file của tin trên thẻ chờ = số ảnh vai ops nhận (716.189625ms)
+✔ TD-AC-4 ảnh tin theo vai (762.664292ms)
+▶ TD-AC-7/8 route decide nhận lý do
+  ✔ LS1-AC-7 duyệt thẻ thật qua route: áp bên chọn, phán quyết đọc lại được, giá, diện tích, retired_at không đổi (44.437875ms)
+  ✔ LS1-AC-7 bác thẻ thật qua route: bác cả hai đề xuất, tin không đổi, phán quyết ghi rejected (15.099417ms)
+  ✔ LS1-AC-7 thẻ chỉ có đối chiếu duyệt được, đúng một dòng; thẻ thường không có dòng nào (22.558375ms)
+  ✔ TD-AC-7 route: thiếu / trắng / quá 1.000 ký tự × 2 loại thẻ → 400, bốn bảng không đổi (67.74625ms)
+  ✔ TD-AC-7 sheet: lý do trống, trắng hay NBSP/U+3000 → chỉ «Bỏ» của Bổ sung tin tắt (OD2 · Q4) + gợi ý; gõ chữ → bật (95.387708ms)
+review decide failed: td audit hỏng
+review decide failed: td audit hỏng
+  ✔ TD-AC-8 route: 2 loại × 3 trạng thái ghi decision_note + ops_audit.ly_do cùng transaction; 409 giữ lý do; audit hỏng → ROLLBACK (261.761042ms)
+✔ TD-AC-7/8 route decide nhận lý do (509.386459ms)
+✔ TD-AC-8 quét tĩnh: trong app/ agent/ pipeline/ scripts/ chỉ route decide ghi review.decide (464.497792ms)
+✔ TD-AC-9 vai viewer và nhánh cloud: 0 truy vấn toàn văn/căn cứ/ảnh, chữ y như trước; đối chứng: vai ops ở máy thu có (63.923833ms)
+▶ HD9 quyết định phải chạm đúng một ứng viên
+  ✔ HD9-AC-1 thẻ không có ứng viên × 3 quyết định → 422, bốn bảng không đổi (kèm chiều đỏ) (49.736083ms)
+  ✔ HD9-AC-2 ứng viên đã merged/rejected × 3 quyết định → 422, giữ trạng thái (kèm chiều đỏ) (56.784667ms)
+  ✔ HD9-AC-3 ứng viên pending/needs_llm × 3 quyết định → đổi đúng một dòng, thẻ + audit nêu ứng viên (53.217375ms)
+  ✔ HD9-AC-4 ứng viên lưu ngược chiều × 3 quyết định → chạm đúng dòng ấy (kèm chiều đỏ) (58.508584ms)
+  ✔ HD9-AC-5 hai ứng viên còn chờ → 422 so_dong 2; một chờ + một đã quyết → chạm dòng chờ (kèm chiều đỏ) (103.611917ms)
+  ✔ HD9-AC-6 item_id sai khuôn × 3 quyết định → 422, đối chứng dương khoá đúng khuôn → 200 (kèm chiều đỏ) (184.368334ms)
+  ✔ HD9-AC-7 thẻ hiện nguyên câu lỗi 422 của route và giữ lý do (kèm chiều đỏ) (108.702834ms)
+✔ HD9 quyết định phải chạm đúng một ứng viên (615.319417ms)
+▶ the-duyet-hien-nguoi-dang
+  ✔ ND-AC-1 hàng Người đăng đứng đầu (95.89175ms)
+  ✔ ND-AC-2 số tin chỉ đếm tin sống (21.700458ms)
+  ✔ ND-AC-3 ma trận luật so (20.93425ms)
+  ✔ ND-AC-3 đầu-cuối: danh bạ thật tới thẻ thật (170.174834ms)
+  ✔ ND-AC-4 cờ tên gọi (31.938208ms)
+  ✔ ND-AC-5 badge Đăng n tin (106.961917ms)
+  ✔ ND-AC-6 người neo theo seller_ref (50.203875ms)
+  ✔ ND-AC-7 không người, rời kho, đứng riêng (140.716209ms)
+ND-AC-8 đo: 25 cặp (104 thẻ chờ, 20 dựng), 25 cặp S05↔S06, nhãn {"khong_so":25}, 22 cặp từ 1.000 tin, cờ tên gọi 0 [], tin nhiều người đi nhánh dự phòng 0, truy vấn 1468 ms
+  ✔ ND-AC-8 DB máy thu (1839.364042ms)
+✔ the-duyet-hien-nguoi-dang (39234.555583ms)
+✔ TPL-AC-1 cùng phường khác cách viết → Khớp (15 cặp viết trước) (19.630625ms)
+✔ TPL-AC-2 khác phường → Lệch, kể cả tên này là phần đầu tên kia (5 cặp viết trước) (7.814542ms)
+✔ PS-AC-1 phường số theo cấp và số (14 cặp viết trước, hai chiều) (7.325791ms)
+✔ TPL-AC-4 trống hay chỉ tiền tố → Thiếu; giá trị giữ nguyên; chín hàng khác không chuẩn hoá (33.899709ms)
+✔ TPL-AC-5 sheet thẻ ghép căn thật: hàng Phường hiện «Khớp» cạnh hai giá trị nguyên văn (240.624458ms)
+▶ GS-AC-1/2 bảng so đọc giá trị sống
+  ✔ GS-AC-1 bảng so đọc giá trị sống (148.843125ms)
+  ✔ GS-AC-2 dòng Lúc chấm (51.222833ms)
+✔ GS-AC-1/2 bảng so đọc giá trị sống (394.445541ms)
+✔ GS-AC-3 Chưa rõ là Thiếu (19.164333ms)
+▶ GS-AC-4/5/8 tin rời kho
+  ✔ GS-AC-4 tin rời kho khoá nút (136.130917ms)
+  ✔ GS-AC-5 hai bên sống không Alert (102.433042ms)
+  ✔ GS-AC-8 thẻ đã quyết có tin rời kho (35.713167ms)
+✔ GS-AC-4/5/8 tin rời kho (274.5875ms)
+✔ GS-AC-6 tập rời kho chỉ gồm thẻ có bên: thẻ entity_match không có offer_a không vào tập (chiều đỏ trên câu cũ) (21.938375ms)
+✔ GS-AC-6 probe DB máy thu: tập thẻ có Alert bên A bằng tập Tin A rời kho (2152.082583ms)
+✔ RMH-AC-6 căn thành mơ hồ không còn thuộc tính ở lớp đọc, ô phủ giảm đúng một; chiều đỏ: phát biểu sống lại thì lớp đọc thấy lại (1166.153417ms)
+✔ TTC-AC-9 lớp đọc trả đúng giá trị của bộ phân xử và view giá cho từng căn; căn không có thuộc tính không có dòng (1082.918084ms)
+✔ TTC-AC-10 ô phủ bằng lệnh đếm độc lập; dự án không có toà S16 → không nguồn; chưa áp 113 → không nguồn; lỗi bọc lại (934.362ms)
+✔ TTC-AC-10 toà có bí danh S16 mà không căn nào có thuộc tính (DA67): ô phủ vẫn ra số, lưới rỗng; đếm sau khi lọc thì đỏ (22.699166ms)
+✔ TTC-AC-10 chiều đỏ: bỏ điều kiện một toà, hay luật mơ hồ toà, khi đếm «chưa vào danh bạ» → ô N lệch đếm độc lập (20.577875ms)
+✔ TTC-AC-9 lưới toà: căn có thuộc tính hiện số, hướng, loại hình, giá, nhãn S16 + mốc thu; căn chưa có hiện nhãn; thấp tầng hiện sàn + đất (300.107916ms)
+✔ TTC-AC-9 đường nối thật: trang dự án đọc DB của lượt, mỗi căn nhận đúng thuộc tính; tên nguồn đã che; lỗi đọc vẫn giữ lưới (351.353375ms)
+(node:92510) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TTC-AC-9 chiều đỏ: đổi khoá nối unit_key → căn lệch thuộc tính; bỏ khối bắt lỗi → lỗi không còn nội tuyến (32.382042ms)
+✔ TTC-AC-9, AC-10 trang dự án: ô phủ ba trạng thái; lỗi đọc giữ lưới và hiện «Thử lại»; không lỗi thì không có cảnh báo (27.1395ms)
+✔ E4 ma trận bộ lọc: mỗi ô một tin vào, một tin loại (481.243209ms)
+✔ E4 bốn cách sắp đúng thứ tự, tin trùng giá vẫn ổn định (11.626709ms)
+✔ E4 duyệt trang hợp bằng total, không lặp không mất (29.620083ms)
+✔ E4 tin không đủ điều kiện không bao giờ ra; đối chứng dương ở đúng biên (18.538375ms)
+✔ E4 đúng mười bảy trường; không lộ số, mã nguồn, tài khoản, liên kết; trần tầng và mặt tiền (5.188375ms)
+✔ E4 số lẻ, số quá cỡ ở query bị bỏ qua hoặc làm tròn xuống, không làm lỗi trang (32.965333ms)
+✔ E4 máy thu có source_registry: tên, số mang định danh nguồn không ra API; không có bảng thì giữ nguyên; bảng rỗng thì đóng chặt (58.553708ms)
+✔ E4 trần limit, offset; giá trị sai bỏ qua; phiên ops nhận y hệt khách; kind lạ 400; v1/offers không phiên 401 (9.04675ms)
+✔ E4 nhánh cũ: từng dòng và thứ tự khớp câu của bản trước vòng; đối chứng áp trần 50 đỏ NHANH CU (386.63675ms)
+✔ E5 tin hiện có số 200 no-store; mọi trường hợp khác cùng một 404, thân giống từng byte (11.203708ms)
+✔ E5 đối chứng: bản sao bỏ điều kiện hiện thì tin S08 lộ số, ô bắt TIN AN LO SO (12.352875ms)
+✔ E7 ba tên trải hai trang đều về nhãn; hai tên giữ; rỗng không gộp; lọc phường không đổi đếm (14.254042ms)
+✔ E7 đối chứng: ngưỡng 4 đỏ NHIEU TEN, đếm sau lọc đỏ DEM SAU LOC, đếm trong trang đỏ NHIEU TEN (58.476333ms)
+✔ E4B-AC-6 total, withPhone đúng ở trang đầu, trang cuối, trang vượt cuối, lọc rỗng; bỏ câu đếm dự phòng đỏ TOTAL TRANG RONG (24.645458ms)
+✔ CGB-AC-6 ma trận tên qua hàm, route và vùng máy chủ thật; unknown không tính là một tên (75.68375ms)
+✔ CGB-AC-6 đối chứng: gỡ tenTin đỏ, đếm cả unknown đỏ (36.816458ms)
+✔ E8b đi trọn chiều: chip thành URL, URL thành đúng tập tin, sort đổi thứ tự (59.91075ms)
+✔ E9b vùng máy chủ thật không chứa số, có mã tin; contact của mã đó trả số; thị trường rỗng ra Đang thu thập (16.945333ms)
+(node:92550) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ E4c sync thật, chưa catch-up: cảnh báo đúng bốn cột, lượt không dừng; trang bán báo thiếu cột, thuê ngắn hạn vẫn chạy (296.377792ms)
+✔ E4c sau catch-up: tệp thật + sync thật, API trả đúng, số đúng khuôn, tên đã che không ra (137.656667ms)
+﹣ TRMA-AC-1 ghi chen giữa hai phép đếm: cùng ảnh chụp thì không lệch; cách đọc cũ lệch đúng 1 (0.406792ms) # chạy riêng qua executor tir_mot_anh
+﹣ TRMA-AC-2 lệch thật một dòng vẫn đỏ, thông điệp ghim (0.093125ms) # chạy riêng qua executor tir_mot_anh
+﹣ TRMA-AC-3 giao dịch chỉ đọc và ngắn: ghi bị từ chối; xong hay ném đều trả pool và ra khỏi giao dịch (0.051083ms) # chạy riêng qua executor tir_mot_anh
+✔ TRMA-AC-4 ca E4b so cặp đếm qua doiChieuDem, không còn bản đếm hai kết nối; bản phá đỏ E4B KHONG QUA ANH CHUP (0.5115ms)
+✔ TRMA-AC-5 rào DB thử: DB chung và DB máy thu bị chặn, DB lượt và cụm dùng một lần được ghi; mẫu trùng với DB_THU (0.36275ms)
+vn-hanoi sale: total 4386 · có số 1557 · ảnh chụp 198 ms
+(node:92583) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+vn-hanoi rent_lt: total 3098 · có số 1123 · ảnh chụp 171 ms
+vn-hcmc sale: total 20881 · có số 11139 · ảnh chụp 242 ms
+vn-hcmc rent_lt: total 45711 · có số 26908 · ảnh chụp 183 ms
+tin mang định danh đã đọc lại 2
+vn-hcmc sale newest: 127 ms
+vn-hcmc sale price-asc: 137 ms
+vn-hcmc sale price-desc: 137 ms
+vn-hcmc sale perm2-asc: 131 ms
+số hiện được 499 · sai khuôn 0 · định danh nguồn 0 · tin ẩn 0 · giá phi lý trang đầu 0
+✔ E4b đối chiếu DB máy thu (109222.228375ms)
+﹣ E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp viết trước; bản phá đếm trong trang đỏ LECH CAU CU (0.147542ms) # chạy riêng qua executor tir_doi_chieu
+﹣ E4B-AC-3 biên: mỗi sort bản mới dưới 700 ms, đo xen kẽ với bản trước vòng (0.037416ms) # chạy riêng qua executor tir_doi_chieu
+﹣ E4B-AC-7 khối đo thời gian của E4b giống hệt bản trước vòng; bản phá đổi trần đỏ TRAN BI NOI (0.0265ms) # chạy riêng qua executor tir_doi_chieu
+✔ ca-doi-chieu: thước nạp qua hàm chung khớp sản phẩm trên dòng khai khớp nguyên cụm; token trần thì lệch (151.441792ms)
+✔ E8 khứ hồi chip ↔ URL đúng đơn vị tỷ, triệu; 1,5 tỷ không làm tròn; đối chứng bỏ nhân đơn vị đỏ (13.0735ms)
+✔ E8 điều kiện soạn dở không sinh tham số (0.435083ms)
+✔ E8 ngăn lọc dựng cùng tham số với thanh chip, gõ 1,5 tỷ đúng đơn vị (381.111208ms)
+✔ E8 quá trần 984 tin có dòng nhắc, dưới trần không; pageWindow đúng ma trận (276.273792ms)
+✔ E8 offers-explorer không dùng data-grid (0.211667ms)
+✔ E8 thân trang: sale, rent_lt dựng OffersRegion, rent_st dựng ListingsRegion; chỉ hai loại thuê có ô thời hạn, kể cả skeleton (34.021083ms)
+✔ E8 bảng chuyển hướng /listings: mọi đường cũ 308 đúng đích (4.912583ms)
+✔ E8 header đúng năm mục; hrefFor giữ thị trường, đối chứng cố định Hà Nội đỏ; mỗi đường đúng một mục sáng (1.939458ms)
+✔ E8 bảng link nội bộ về Bán, Cho thuê (0.239583ms)
+✔ TR-AC-8 thông số theo loại hình, trường thiếu thì bỏ (0.709917ms)
+✔ TR-AC-8 tuổi tin nói «thấy», không nói «đăng» (0.124334ms)
+✔ E8 hai thẻ cùng thứ tự ô, không có ₫; thẻ thuê ngắn hạn có ảnh thì ô ảnh đứng đầu (7.823791ms)
+✔ E9 không có số: nói thẳng, không gọi mạng (7.59925ms)
+✔ E9 bấm Xem số: gọi đúng một lần, thành link tel, hiển thị 0xxx (9.911125ms)
+✔ E9 lỗi mạng và 500 hiện Thử lại, bấm lại lấy được; 404 về Chưa có số (10.881084ms)
+✔ E9 đang lấy số nút khoá, bấm đôi vẫn một lời gọi (3.753833ms)
+✔ E9 lọc ra 0 có Xoá bộ lọc, bấm bỏ mọi tham số lọc và về trang đầu (21.072459ms)
+✔ E9 vùng không phường: Đang thu thập, link Insight, ô thời hạn vẫn còn ở Cho thuê (24.115791ms)
+✔ E9 thẻ không ảnh không có img hay khung 3:2; ảnh lỗi thì mất ô ảnh; tên null hiện đúng chữ (8.094792ms)
+✔ E9 skeleton đúng sáu thẻ, mang ô thời hạn khi có (5.950833ms)
+✔ E9 vùng lỗi có Thử lại; đầu trang và ô Dài hạn | Ngắn hạn nằm ngoài chỗ hỏng (21.072875ms)
+✔ E9 vùng thuê dài hạn hỏng, bấm Ngắn hạn thoát được lỗi dù chỉ đổi query (6.804208ms)
+✔ E9 lưới thẻ không chứa số của fixture; đối chứng truyền số vào props đỏ (10.571875ms)
+﹣ TCT-AC-2-doc mỗi trường đọc về đúng, chỉ đọc cột được lên cloud (0.222583ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-5 truy vấn: mọi ca không hiện đều null, khớp getOfferPhone (0.047834ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-7 tin cùng tiêu chí đúng ma trận (0.031458ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-3 sáu trạng thái ô liên hệ giống trên thẻ (0.032459ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+﹣ TCT-AC-3, TCT-AC-4, TCT-AC-5 qua phản hồi HTTP thật (0.081792ms) # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+✔ TCT-AC-1 thẻ có một liên kết chính, ba phần tử riêng nằm trên (189.260292ms)
+✔ TCT-AC-2-ve ma trận thông số của thân trang (98.066375ms)
+✔ TCT-AC-2-ve tiêu đề, người đăng và nhãn tin (14.800084ms)
+✔ TCT-AC-6 chọn nhánh theo id, id hỏng không làm sập trang (4.028584ms)
+✔ TCT-AC-8 thẻ head của tin có noindex, listing thuê ngắn hạn thì không (118.451375ms)
+✔ TCT-AC-9 khối tin cùng tiêu chí có đủ lỗi, đang tải, trống (11.425ms)
+✔ TCT-AC-5 trang 404 cùng một câu (5.911333ms)
+✔ TCM-AC-2 không còn /phuong-phap trong app/src và scripts/; next.config chỉ còn redirect 301 (67.930625ms)
+✔ TCM-AC-3 định nghĩa mở sẵn: 1 h1, 3 mục có id, 15 ô có id + câu hỏi + câu trả lời, 0 aria-expanded (123.203291ms)
+✔ TCM-AC-4 lưới faq-3: grid md:grid-cols-2 (không grid-cols-2 trần), ô chẵn md:border-r, ô lẻ md:pl-8 (38.457125ms)
+✔ TCM-AC-4 hàng hai nút: sau ô cuối đúng 2 link Xem thị trường → /vn, Ước tính lợi suất → /yield (2.99125ms)
+✔ TCM-AC-5 nền hero: 0 màu cứng; mọi màu là var(--color-<sắc>-<bậc>) có trong palette Tailwind (6.366333ms)
+✔ TCM-AC-6 dải doanh thu: clip-path vẽ từ series của chính thẻ; palette luôn có cặp dark: (33.531416ms)
+✔ TCM-AC-6 trống: 0 thị trường → Empty với đúng 1 hành động trỏ /methodology#nguon (7.235958ms)
+✔ TCM-AC-7 lỗi trang marketing: error.tsx cạnh layout; Alert + mã lỗi; Thử lại gọi retry, không reset (16.441083ms)
+✔ TCM-AC-8 lỗi toàn cục: global-error tự có html lang=vi + body + CSS; AppCrash có Alert, Thử lại, Về trang chủ (9.491791ms)
+✔ TCM-AC-9 baseline: 0 khoá marketing trong eslint-suppressions.json; navbar không transition-all (0.790125ms)
+PB22 ô: trang-tin·mot-ten=3 trang-tin·nhieu-ten=3 trang-tin·khong-ref=1 trang-tin·ten-unknown=3 so-sanh·mot-ten=15 so-sanh·nhieu-ten=5 so-sanh·khong-ref=5 so-sanh·ten-unknown=5
+✔ PB22-AC-2 nhiều tên không đổi kết quả (1573.20475ms)
+✔ TN-AC-7 markup chỉ khác bản chụp trước vòng đúng các cặp thay đã duyệt (315.879958ms)
+✔ TN-AC-7 vai trò nguồn vắng → nút chế độ ghi mã trần «S03» (6.604916ms)
+✔ TN-AC-7 đối chứng: thêm một chuỗi đổi trong bản sao → hàm so báo thừa đúng một cặp (6.044583ms)
+✔ TN-AC-7 ON25-AC-7 tab S03 có ba nhãn bài nhận · tin rao mới · tin có bài hôm đó, không chồng cột (0.41175ms)
+✔ TN-AC-7 ON25-AC-7 đối chứng: nhãn cũ hoặc chồng cột ở tab S03 → báo nhãn, stackId (0.219ms)
+✔ TN-AC-7 ON25-AC-7 mô tả tab S03 nêu riêng bài nhận và tin rao mới, không «bản ghi» (0.294084ms)
+✔ TN-AC-7 ON25-AC-7 bảng máy chủ: bản tin cũ (khoá vắng → null) in «—» ở cột tin có bài, không «0» (194.890792ms)
+✔ TN-AC-7 ON25-AC-7 CONTEXT.md có thuật ngữ «Tin có bài hôm đó» và nhãn bài nhận, tin rao mới (1.198917ms)
+✔ TL-AC-1 mẫu số chung tongListingS02 (0.361792ms)
+(node:92753) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ TL-AC-2/3/4/5 thẻ và bảng Độ phủ trên fixture (19963.052917ms)
+✔ TL-AC-6 câu chú thích của thẻ khu vực gộp (296.921917ms)
+▶ VT-AC-1 luật xem nội dung
+  ✔ VT-AC-1 bảng sáu kiểu người (12.559292ms)
+✔ VT-AC-1 luật xem nội dung (50.911292ms)
+▶ VT-AC-2 viewer: hàng duyệt chỉ số đếm
+  ✔ VT-AC-2 số thẻ chờ, không nội dung (340.802458ms)
+  ✔ VT-AC-2b hàng rỗng (9.399084ms)
+✔ VT-AC-2 viewer: hàng duyệt chỉ số đếm (350.376083ms)
+▶ VT-AC-4 data-flow: props đã che
+  ✔ VT-AC-4 bài gốc không xuống trình duyệt (379.701584ms)
+✔ VT-AC-4 data-flow: props đã che (379.817083ms)
+▶ VT-AC-5 sheet bài gốc
+  ✔ VT-AC-5 câu chú thích thay bài gốc (506.55125ms)
+✔ VT-AC-5 sheet bài gốc (506.737416ms)
+▶ VT-AC-3 ma trận vai
+  ✔ VT-AC-3 12 ô vai × trang (232.152959ms)
+✔ VT-AC-3 ma trận vai (232.307375ms)
+▶ VT-AC-6 cloud không đổi
+  ✔ VT-AC-6 viewer và ops cùng một trang trên máy chủ (386.1635ms)
+✔ VT-AC-6 cloud không đổi (386.289083ms)
+▶ VT-AC-8 kiểm kê route
+  ✔ VT-AC-8 bảng kiểm kê khớp đĩa và hàm che (86.027167ms)
+  ℹ kiểm kê: 38 điểm vào, 1272 tệp trong các bao đóng
+✔ VT-AC-8 kiểm kê route (86.142375ms)
+✔ VB-AC-6 nhãn giữ byte: 14 nhãn cũ đọc từ sổ ra y nguyên (0.35ms)
+✔ VB-AC-6 đối chứng: code ngoài sổ → «Giá trị khác», known false (0.321042ms)
+✔ VD-AC-6b trước 047: toggle và add chạy như hôm nay (ghi enabled) (439.427292ms)
+✔ VD-AC-6 sau 047: công tắc ghi trạng thái vòng đời, chặn bật nhóm đã gỡ, nhật ký có trước–sau (1199.851292ms)
+✔ YDT-AC-2 không còn /dau-tu: app/src + scripts/ sạch, next.config.ts có đúng một redirect 301 (56.286291ms)
+✔ YDT-AC-2 chiều đỏ: một href /vn/hanoi/dau-tu bị bắt kèm tên tệp (0.613917ms)
+✔ YDT-AC-2 nút «Đầu tư» của Insight trỏ /yield?area=<mã>#financing (164.90975ms)
+✔ YDT-AC-4 khung lưới: mục đúng thứ tự, số năm 1 bằng ước tính, không lt thì không mục so sánh (0.509166ms)
+✔ YDT-AC-4 chiều đỏ: doanh thu lệch ước tính bị bộ so bắt đúng hàng revenue (0.11075ms)
+✔ YDT-AC-4 FinancingGrid: đầu cột Hằng tháng + Năm 1…5, dòng tổng có 5 ô phần trăm (164.637416ms)
+✔ YDT-AC-4 số âm đỏ ở cả nền sáng lẫn tối: ô âm chỉ mang text-destructive, không lớp dark: (27.746292ms)
+✔ YDT-AC-4 chiều đỏ: ô âm mang sắc mục kèm dark: bị bắt (6.075625ms)
+✔ YDT-AC-5 trả góp đều: công thức đóng, giá trị hiện tại bằng khoản vay, tổng gốc trọn kỳ hạn (0.219833ms)
+✔ YDT-AC-5 chiều đỏ: hàm trả góp bỏ lũy thừa bị phép kiểm giá trị hiện tại bắt (0.080208ms)
+✔ YDT-AC-6 form vốn vay: 30/9/20, chiều đỏ gửi khi chưa đổi → eq=0.3&rate=0.09&term=20 (111.997667ms)
+✔ YDT-AC-6 form vốn vay: đổi bằng nút rồi gửi → URL mang giá trị mới cùng tham số cũ; Về mặc định trả 30/9/20 (72.917375ms)
+✔ YDT-AC-7 sự kiện: gửi form phát dau_tu_input với đủ 5 khoá; loại có trong route và kiểu của agent (39.227792ms)
+✔ YDT-AC-8 mở/gập: mặc định mở Chi phí vận hành + Trả nợ vay; bấm hàng Doanh thu mở rồi gập (51.828375ms)
+✔ YDT-AC-8 ghim cột: máy tính ghim Hằng tháng, điện thoại thì không (36.52075ms)
+✔ YDT-AC-9 baseline + gỡ: không khoá invest/ hay yield/; ba tệp bộ mô phỏng cũ đã xoá (0.291417ms)
+✔ YDT-AC-9 chiều đỏ: fixture còn khoá yield-form.tsx bị bắt đúng khoá ấy (0.044083ms)
+✔ AC-1 admin lấy được ảnh snapshot: 200, đúng content-type, đúng byte, cache private (13.47375ms)
+✔ AC-1 should-NOT-fire: cùng snapshot mà file không có trên đĩa → 404 (2.16525ms)
+✔ AC-2 dưới vai Vận hành → 404 ở cả hai chế độ; vai ops chỉ chế độ snapshot (PL3), kể cả file hợp lệ (2.020833ms)
+✔ AC-3 should-NOT-fire: tham số cố ra khỏi vùng cho phép không bao giờ trả byte đích (3.024833ms)
+✔ AC-4 chế độ path cũ: OpenClaw media 200, openclaw.json 403, ảnh gốc snapshots 403 (2.671333ms)
+✔ AC-6 tên QR: ảnh QR đăng nhập Zalo → 403 cả khi admin, kể cả qua symlink tên vô hại; ảnh thường vẫn 200 (3.039625ms)
+ℹ tests 1357
+ℹ suites 154
+ℹ pass 1338
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 19
+ℹ todo 0
+ℹ duration_ms 540953.70025
+__EXIT=0 · 550s

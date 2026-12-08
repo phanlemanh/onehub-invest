@@ -1,0 +1,28 @@
+✔ E8a: transcript tăng KHÔNG dòng timing → dung-goi-Manh (1.27025ms)
+✔ E8b: max tăng (lượt nhanh không timing) → dung-goi-Manh (0.102791ms)
+✔ E8c: bộ canh KILL kèm có lượt (câu thật L4d) → dung-goi-Manh (0.141542ms)
+✔ E8d: chỉ mất marker (câu thật «KILL: port pluginHooks … BIẾN MẤT») → lui-bat-lai (0.270583ms)
+✔ E8d2: WARN khác mất marker → dung-goi-Manh — kể cả «WARN: marker L4b hỏng» (tệp trạng thái bộ canh) và «drop no mention» (0.104ms)
+✔ E8e: dạng log 26/10, 27/10 (3003 NGOÀI 15′ đầu, tự nối ~6s) → KHÔNG lùi, kể cả phán trong 6 giây trước khi nối lại (0.191958ms)
+✔ E8e2: ca 09/11 — đóng ngoài 15′, attempt 2/10 «in 10s» rồi KHÔNG có starting → sau 2′ thì lui-bat-lai (0.063667ms)
+✔ E8f: bộ nghe tin đóng trong 15′ ĐẦU → lui-bat-lai (0.036875ms)
+✔ E8g: 29′ không post 202 → KHÔNG lùi; 31′ → lui-bat-lai (log hook UTC, lệch múi giờ không phán sai) (0.070584ms)
+✔ E8i: cảnh báo/đóng TRƯỚC batLuc không tính; SAU batLuc mới tính (0.084875ms)
+✔ E8j: tiến trình — PID «-» sau 2′ → lui; trong 2′ → chưa; PID đổi so PID sau bật (thoát lại) → lui; status âm vẫn đọc (0.51075ms)
+✔ E8j2: hết lượt tự khởi động lại (câu thật lõi «giving up after 10 restart attempts», «auto-restart skipped») → lui-bat-lai (0.089083ms)
+✔ E8k: không chứng minh được agent im → dung-goi-Manh (mốc rỗng, giá trị sai khuôn, agent mới, số null, chuỗi rỗng) (0.112667ms)
+✔ E8l: không đọc được launchctl → dung-goi-Manh (không bỏ qua lặng) (0.039333ms)
+✔ E8m: CLI thật — PID đúng, số khớp → chua-ro; launchctl giả không PID ở phút 5 → lui-bat-lai (1396.528667ms)
+✔ E8n: CLI thật — sqlite đọc lỗi → dung-goi-Manh; biến E7_MOC_TRANSCRIPT_JSON KHÔNG đè số đếm thật (947.431208ms)
+✔ E8p: CLI thật KHÔNG đặt MAS3_CANH_LOG — đọc tệp bộ canh ở ~/dev/onehub-invest/pipeline/logs, không theo gốc kho chứa script (422.244167ms)
+✔ E8q: CLI thật — log chạy bộ canh CŨ (bộ canh chết sau khi bật, log cũ còn) → dung-goi-Manh; vừa trong ngưỡng → không chặn (379.10875ms)
+✔ E8h: log gateway xoay inode giữa hai lượt (mv rồi tạo tệp mới) — CLI đọc tệp MỚI theo đường dẫn, phán đổi theo dòng mới (367.617041ms)
+✔ E8o: log hook ~300k dòng post 202 (như máy thật) — hàm và CLI không sập, vẫn phán theo dòng mới nhất (694.873834ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4268.918709

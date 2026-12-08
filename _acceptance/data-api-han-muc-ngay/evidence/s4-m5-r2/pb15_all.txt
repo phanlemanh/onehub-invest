@@ -1,0 +1,22 @@
+$ bash _acceptance/data-api-kiem-khoa-khach-tu-db/probes/cum-co-du-lieu.sh oneinvest_suite_pb15all sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T18:35:05Z · tải 7.67/8.06
+NOTICE:  policy "p_data_api_select" for relation "api_clients" does not exist, skipping
+NOTICE:  policy "p_data_api_select" for relation "api_agreements" does not exist, skipping
+NOTICE:  policy "p_data_api_select" for relation "api_keys" does not exist, skipping
+NOTICE:  policy "p_data_api_select" for relation "api_usage_daily" does not exist, skipping
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+<-- GET /v1/listings/pb7-13077-an-s08
+--> GET /v1/listings/pb7-13077-an-s08 [33m404[0m 2ms
+<-- GET /v1/listings/pb7-13077-dc-ban
+--> GET /v1/listings/pb7-13077-dc-ban [32m200[0m 3ms
+✔ PB7-AC-5 chi tiết tin nguồn ẩn là 404 (11.797083ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 753360.210458
+__EXIT=0 · 829s

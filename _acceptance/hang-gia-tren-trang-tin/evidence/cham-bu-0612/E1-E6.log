@@ -1,0 +1,20 @@
+✔ HG1-AC-1 cấp dự án: đúng một câu, ba chiều, làm tròn trước khi so; n bằng dòng hạng (646.761875ms)
+✔ HG1-AC-1 đột biến: hàm câu đảo dấu thì ca đỏ, nêu mã tin (18.37175ms)
+(node:22013) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ HG1-AC-2 round-trip 422: tin cấp phường dùng tên phường, tin cấp dự án dùng tên dự án; n và X bằng dòng 422 ghi (6195.298084ms)
+✔ HG1-AC-2 đột biến: lấy tên phường cho mọi cấp thì tin cấp dự án đỏ, nêu mã tin (38.643041ms)
+✔ HG1-AC-3 tin giá tốt: Badge «Giá tốt» và đúng MỘT câu «So với»; đột biến bỏ điều kiện thì ra hai (27.020416ms)
+✔ HG1-AC-4 không hạng, phần trăm rỗng, nút không tên, quá trần (sau làm tròn): không câu, không «chưa có»; biên 50,0 và 50,04 có câu (45.073333ms)
+✔ HG1-AC-4 đột biến: bỏ trần trong hàm câu thì tin −62% đỏ, nêu mã tin (13.666917ms)
+✔ HG1-AC-5 câu ở ba chiều là chữ trung tính: không nằm trong Badge, không lớp màu trạng thái (16.67975ms)
+✔ HG1-AC-6 thẻ không đổi ở chế độ thường, deal=1, Tin cùng tiêu chí; dòng danh sách không mang rank (50.579084ms)
+✔ HG1-AC-6 đối chứng đỏ: thẻ thêm câu HG1 thì phép so nêu mã tin (38.036125ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7298.19225
