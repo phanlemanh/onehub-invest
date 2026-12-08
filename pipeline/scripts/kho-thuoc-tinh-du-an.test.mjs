@@ -214,10 +214,20 @@ test("KTT-AC-2 sai loại nút bị từ chối", { skip: BO }, () => trongGd(c,
 
 test("KTT-AC-2 khoá nút sai dạng hay nút không có bị từ chối", { skip: BO }, () => trongGd(c, async () => {
   const n0 = await dem(c);
-  for (const k of ["node:0", "node:012", "node:abc", "node:", "node:999999999999", "node:-1", `bld_${"0".repeat(26)}`, "S08:x"]) {
-    for (const r of [D, P]) assert.ok(await thu(c, () => ghi(c, { r, k, f: "builder_name", v: "Công ty" })), `KTT-AC-2 khoá ${k} ghi được ở ${r}`);
+  // mỗi ca ghim đúng lời từ chối gọi tên khoá — lỗi khác (tràn số, luật cũ) không làm ca xanh
+  const SAI_DANG = /khoá nút phải là node:<id>/, KHONG_CO = /không có nút/, LECH = /resource không khớp khoá/;
+  for (const [k, mau] of [["node:0", SAI_DANG], ["node:012", SAI_DANG], ["node:abc", SAI_DANG], ["node:", SAI_DANG],
+    ["node:999999999999", KHONG_CO], ["node:-1", SAI_DANG], [`bld_${"0".repeat(26)}`, LECH], ["S08:x", LECH]]) {
+    for (const r of [D, P]) {
+      const loi = await thu(c, () => ghi(c, { r, k, f: "builder_name", v: "Công ty" }));
+      assert.ok(loi?.includes(k) && mau.test(loi), `KTT-AC-2 khoá ${k} ở ${r} không bị từ chối đúng lời: ${loi}`);
+    }
   }
-  for (const r of [T, "Property"]) assert.ok(await thu(c, () => ghi(c, { r, k: `node:${id.du_an}`, f: "street_raw", v: "x" })), `KTT-AC-2 khoá nút ghi được ở ${r}`);
+  for (const r of [T, "Property"]) {
+    const k = `node:${id.du_an}`;
+    const loi = await thu(c, () => ghi(c, { r, k, f: "street_raw", v: "x" }));
+    assert.ok(loi?.includes(k) && loi.includes(r) && LECH.test(loi), `KTT-AC-2 khoá nút ở ${r} không bị từ chối đúng lời: ${loi}`);
+  }
   assert.equal(await dem(c), n0);
 }));
 
@@ -585,7 +595,8 @@ test("KTT-AC-7 rào: nút mang khoá cấm từ trước sửa được khoá kh
   const n = await nut(c, "project", "cu-cam", null, { zoning: "cũ" });
   await c.query("ALTER TABLE asset_nodes ENABLE TRIGGER asset_nodes_meta_162");
   assert.equal(await thu(c, () => c.query(`UPDATE asset_nodes SET meta = meta || '{"city": "hanoi"}' WHERE id = $1`, [n])), null);
-  assert.ok(await thu(c, () => c.query(`UPDATE asset_nodes SET meta = meta || '{"zoning": "mới"}' WHERE id = $1`, [n])));
+  const loi = await thu(c, () => c.query(`UPDATE asset_nodes SET meta = meta || '{"zoning": "mới"}' WHERE id = $1`, [n]));
+  assert.ok(loi?.includes("«zoning»") && /phải ghi thành phát biểu/.test(loi), `KTT-AC-7 khoá cấm sửa được hay từ chối sai lời: ${loi}`);
   assert.equal(await thu(c, () => c.query(`UPDATE asset_nodes SET meta = meta - 'zoning' WHERE id = $1`, [n])), null);
 }));
 test("KTT-AC-7 rào: meta không phải object không làm nổ", { skip: BO }, () => trongGd(c, async () => {
