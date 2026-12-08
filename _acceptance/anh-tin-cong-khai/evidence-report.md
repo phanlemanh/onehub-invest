@@ -7,7 +7,7 @@ reason: "Mọi eval máy và tám suite xanh ở e766bea1 trên M5; E8 xanh trê
 verified_by: phiên chấm M5 (M5.AC1), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS 08/12 (cổng tải 1′ < 9, < 3 làn); E8 phiên U2 trên Mac mini dưới s4; giám khảo cham-doc ngữ cảnh mới cho E8b, E9; soát mã bằng tác tử ngữ cảnh mới ở aee5d1b4
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e766bea1a7fdf256c98b114e4b1681db6fb07ffa
+verified_commit: 4421c4419b12d4df395b288b6e666be731f0403a
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -282,3 +282,8 @@ Không có. Mọi bước chạy một lần, xanh ngay, đúng cổng tải; kh
 Round 1 (sha 1b85c499326092feaeca30da1f6f1d4266028bf9, M5, 02/12 16:01–17:19Z): REJECT — pipeline_a, pipeline_b và act_db đỏ; nhật ký ở worktree chấm cham-ac1 trên M5, chưa ghi vào hồ sơ.
 Round 2 (sha 9fb54a4969151667f6d8570ffbb04432646dbc23, M5, 04/12 16:07Z–2026-12-04T18:20:08Z): REJECT — E5 thiếu chiều đỏ trong expected; E8 chưa chạy (Mac mini, s4), E8b chặn (chưa có soat-mau.md); E9 đề xuất PASS; soát mã 2 P1 (AC-5: đẩy lỗi nhảy sang ảnh kế nên ảnh lỗi không bao giờ đẩy lại; ma trận khoá công khai không phân biệt ca sai) + 5 P2 trong hợp đồng — cần vòng sửa.
 Round 3 (sha e766bea1a7fdf256c98b114e4b1681db6fb07ffa, M5, 08/12 00:31Z–02:40:06Z; E8 Mac mini 05/12 10:46:27Z–10:55:56Z ở aee5d1b4): PENDING-JUDGMENT — vá hai P1 và năm P2 của vòng 2 và nâng Ngoài-1..3 (migration 163, REVOKE + quyền sync_swap, CHILD_OF_LIVE); gộp main #663 để db-thu chép đúng DB máy thu (gỡ ON12-AC-5 đỏ ở app_ui). Mọi eval máy xanh, đột biến 42/42 + 61/61 đỏ đúng; E8b, E9 đề xuất PASS chờ người chốt.
+
+### Re-pin lần 1 — 2026-12-08, do lấy main (d3c0c70c) + sửa tích hợp S4V-AC-5; ghim trên M5 vì bản mẫu chép trước 146; cài sharp cho pipeline — lời GS 08/12
+run_id: repin-20261208T162417Z-27054
+sha: 4421c4419b12d4df395b288b6e666be731f0403a · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
+Ghi chú lượt ghim (GS 08/12): bản mẫu M5 chép trước 146; ca ghi-tam E8 đỏ trên DB máy thu là lỗi có sẵn trên main. Trong lượt này E8 xanh trên M5 sau 94.2s (nhật ký làn, dòng `[lane] anh-tin-cong-khai E8`). Hai lượt trước không ghim: `repin-20261208T132450Z-78242` (Mac mini, bị ngắt khi dời sang M5) và `repin-20261208T133743Z-91877` (M5, đỏ vì `pipeline/node_modules` thiếu `sharp`); thêm một lượt ở `3368c338` bị ngắt mềm sau 34.3 phút để ghim ở đầu nhánh sau khi lấy main.
