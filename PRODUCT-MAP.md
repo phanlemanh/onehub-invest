@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>307 việc"]
+  GB --> DG["Đã giao<br/>308 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>181 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -537,6 +537,7 @@ flowchart TD
 - Thẻ luật S09 chỉ nối đúng tập cặp dự án → nút mang băm đã duyệt; cặp mới ra thẻ phần thêm, không tự nối (`the-luat-s09-theo-mau-bam`)
 - collector S08 thu danh mục quỹ căn (gồm OCP1) vào raw — chỉ đọc, cấu hình nguồn ở máy local, không lộ nguồn trong kho công khai (`thu-danh-muc-ocp1`)
 - Test thu đuôi S06 không còn đỏ oan khi lượt nạp ngày thật của máy thu đang chạy — cách ly ca e2e khỏi tiến trình thật, giữ nhánh nhường lượt có phép đo (`thu-duoi-nhuong-luot-khong-dung-may-that`)
+- Lượt thu đuôi S06 nhiều vùng dừng giữa chừng sau khi đã nạp ít nhất một vùng vẫn chạy transform lượt nhỏ trước khi thoát, giữ nguyên mã thoát cũ (`thu-duoi-s06-transform-khi-dung-som`)
 - Một vòng thu đuôi S06 chạy đúng một phiên bộ thu rồi tới bước chọn-nạp; bước thu có hạn chờ cứng, lượt cũ treo bị báo đỏ (`thu-duoi-s06-wrapper-mot-phien`)
 - Bộ thu số S06 chọn được trình duyệt chuyên dụng qua env và lọc hàng việc theo tuổi tin, không đặt env thì chạy đúng đường cũ (`thu-so-s06-trinh-duyet`)
 - Hai thước lệch trên main đo đúng vật — báo cáo ngày nhận mã nguồn hai chữ số, thước lịch S05 đo cửa sổ theo quan hệ thay chuỗi «4 day» (`thuoc-lech-ma-nguon-va-lich-s05`)
