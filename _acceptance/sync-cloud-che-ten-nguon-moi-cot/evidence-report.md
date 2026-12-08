@@ -197,3 +197,5 @@ Round 2: bốn finding S4 của vòng 1 thành lệnh máy; E1, E2, E3, E5, E6, 
 ### Re-pin lần 1 — 2026-11-28, do ghim lại bằng làn eval
 run_id: repin-20261128T160916Z-77789
 sha: ce480333bd65e039df2d6c1aca4c6e182e588223 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E7
+
+Ghi chú 2026-12-08 (HT50, ghim lại trên M5): bản mẫu M5 chép trước 146; ca ghi-tam E8 đỏ trên DB máy thu là lỗi có sẵn trên main, #729 treo. Hai lượt ghim trên máy thu hôm nay bị ngắt (dòng `repin-do` 13:35Z và 13:42Z trong run-log), không ghi pin.

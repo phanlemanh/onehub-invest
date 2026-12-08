@@ -205,3 +205,5 @@ sha: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-03, do gộp main fb0f05c73 vào nhánh #649
 run_id: repin-20261203T015529Z-35361
 sha: c8c4314f6b4871715c9ca672467ed8d0c9732b77 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+Ghi chú 2026-12-08 (HT50, ghim lại trên M5): bản mẫu M5 chép trước 146; ca ghi-tam E8 đỏ trên DB máy thu là lỗi có sẵn trên main, #729 treo. Hai lượt ghim trên máy thu hôm nay bị ngắt (dòng `repin-do` 13:35Z và 13:42Z trong run-log), không ghi pin.
