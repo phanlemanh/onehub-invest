@@ -5,7 +5,7 @@ slug: anh-tin-cong-khai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-02-anh-tin-cong-khai-design.md
 lo_trinh_ma: AC1
 veto_state:
@@ -113,3 +113,7 @@ Quét hình thái preset `entity-feature` (sổ: dòng approach S1). Trục và 
   AC-6. Ngoài-1 theo phán của GS 04/12 20:24Z: không sửa 157 (đã chấm), thêm migration 163 chỉ bỏ khoá ngoại sổ kiểm → `media`
   (số 163 GS cấp). Mục thứ tư (tệp mồ côi khi lượt dựng lỗi giữa chừng) vẫn để Cổng Bằng chứng. Ngoài-3 sửa `sync-cloud.mjs`,
   nên nhánh chờ HT10 vào main rồi mới lấy main bằng merge và đẩy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-5: cả lượt dựng ảnh chạy trong một giao dịch, nên lỗi giữa chừng để lại tệp thừa trong thùng và lượt dài có thể làm lượt nạp tin S03 phải chờ; lượt thật chạy khi bộ nạp S03 đứng, đổi sang giao dịch theo tin trước lượt S06.
+  - Ngoài-6: đích thư mục máy mặc định chạy trên DB chung có thể để lại dòng ảnh trỏ tệp chỉ có ở máy; đích này chỉ chạy trên DB của riêng lượt cho tới khi có cột đích.
+  - Ngoài-7: ảnh bị loại vì model trả sai khuôn được hỏi lại model mỗi lượt, không trần và không giữ lời trả sai; sửa cùng hàng sửa khuôn trước lượt S06.

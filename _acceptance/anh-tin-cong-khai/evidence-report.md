@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: anh-tin-cong-khai
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason: "Mọi eval máy và tám suite xanh ở e766bea1 trên M5; E8 xanh trên Mac mini dưới s4 ở aee5d1b4, mang sang vì paths không đổi. Hai eval judgment E8b, E9 có đề xuất PASS của giám khảo, chờ người chốt (T3). Soát mã vòng 3: trong hợp đồng 1 P2 + 3 P3, ngoài hợp đồng 7 mục chờ người quyết — xem review-findings.md"
 verified_by: phiên chấm M5 (M5.AC1), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS 08/12 (cổng tải 1′ < 9, < 3 làn); E8 phiên U2 trên Mac mini dưới s4; giám khảo cham-doc ngữ cảnh mới cho E8b, E9; soát mã bằng tác tử ngữ cảnh mới ở aee5d1b4
 enforcement_mode: strict
 bypass_used: false
 verified_commit: e766bea1a7fdf256c98b114e4b1681db6fb07ffa
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: anh-tin-cong-khai
@@ -23,8 +23,8 @@ human_signoff:
 | E6 | AC-6 | test | PASS |
 | E7 | AC-7 | test | PASS |
 | E8 | AC-8 | script | PASS (Mac mini, aee5d1b4, mang sang) |
-| E8b | AC-8 | judgment | PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2) |
-| E9 | AC-9 | judgment | PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2) |
+| E8b | AC-8 | judgment | PASS (Mạnh chốt Đạt 2026-12-08) |
+| E9 | AC-9 | judgment | PASS (Mạnh chốt Đạt 2026-12-08) |
 | E9b | AC-9 | script | PASS |
 
 ## Evidence
@@ -158,26 +158,25 @@ human_signoff:
 - eval: E8b
   run_id: cham-doc-anh-tin-cong-khai-E8b-r3
   verdict: PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2)
-  verifier: feature-loop:cham-doc
+  judged_by: feature-loop:cham-doc, ngữ cảnh mới, chỉ đọc evidence/soat-mau.md ở aee5d1b4
   verified_at: 2026-12-06T10:17:55Z
   carry: sang e766bea1 — tệp đầu vào evidence/soat-mau.md không đổi từ aee5d1b4
   rationale: |
     Tệp soát mẫu nêu đủ ba số trên mẫu 200 tin: ảnh công khai có giấy tờ 0, lộ dấu nguồn 0 (trên 42 ảnh công khai), ảnh bị loại oan «nhiều — không đếm».
     Hai số đầu bằng 0. Tệp không chứa ảnh, tên người, SĐT hay tên nguồn thật.
     Giám khảo tính số thứ ba là «đã nêu» vì eval không đặt ngưỡng. Hiểu chặt (phải là một số) thì riêng mục này chưa đạt — người ký quyết ở human_override.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-08 — Đạt
 
 - eval: E9
   run_id: m5-anh-tin-cong-khai-E9-r3
   judged_by: feature-loop:cham-doc mở mới, chỉ đọc hai tệp đầu vào ở e766bea1 (chấm lại vì mappings.yaml đổi khi gộp main)
   verdict: PASS (đề xuất của giám khảo, chờ người chốt ở Cổng 2)
-  verifier: feature-loop:cham-doc
   verified_at: 2026-12-08T02:41:44Z
   rationale: |
     Trục media_check_result gắn cột media_anh_kiem.ket_qua (pipeline/mappings.yaml:850–851), đủ sáu mã kèm nhãn tiếng Việt: cong_khai «Công khai», giay_to «Giấy tờ», lo_nguon «Lộ dấu nguồn», loi_doc «Lỗi đọc tệp», loi_model «Lỗi model», qua_nho «Ảnh quá nhỏ» (:853–858).
     Rationale của trục ghi media_public là bảng lên cloud, khuôn PB4, không cột nào mang URL hay tên nguồn (pipeline/mappings.yaml:848) — lời khai nằm trong chữ rationale, không phải mục khai bảng riêng.
     Design doc :90–91 viết Hỏi-1..4 đều chờ lời riêng của Mạnh trước lượt thật lên cloud; :97, :101, :103, :109 tách từng câu.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-08 — Đạt
 
 - eval: E9b
   run_id: m5-anh-tin-cong-khai-E9b-r3
@@ -261,6 +260,8 @@ human_signoff:
   chon: chạy portal_static — đổi app/src/lib/vocab.generated.ts (+2 tệp trong vùng)
 
 ## Known limits
+
+Chọn ở Cổng Bằng chứng 2026-12-08 (Ngoài-5, 6, 7 — chi tiết ở contract.md § Notes): lượt dựng một giao dịch; đích thư mục máy trên DB chung; loi_model xét lại không trần.
 
 ## Ngoài hợp đồng
 
