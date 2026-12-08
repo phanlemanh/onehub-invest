@@ -6,8 +6,9 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import YAML from "yaml";
@@ -370,23 +371,34 @@ test("KTT-AC-4 lời đã rút, nút nghỉ không có dòng", { skip: BO }, () 
   assert.equal(await dem(c), n);
 }));
 
-test("KTT-AC-4 hai nguồn cùng giá trị là hai dòng sống, rút một còn giá trị", { skip: BO }, () => trongGd(c, async () => {
-  const i = await ghi(c, { r: D, f: "builder_name", ...s("S08", "An Phát") });
-  await ghi(c, { r: D, f: "builder_name", ...s("S07", "An Phát") });
-  const { rows } = await c.query("SELECT count(*)::int n FROM field_assertions WHERE subject_key = $1 AND retracted_at IS NULL", [`node:${id.du_an}`]);
-  assert.equal(rows[0].n, 2);
-  await rut(c, i);
-  assert.deepEqual(await xem(id.du_an, "builder_name"), N("An Phát"));
-}));
+test("KTT-AC-4 hai nguồn cùng giá trị là hai dòng sống, rút một còn giá trị", { skip: BO }, async () => {
+  // mọi thứ tự ghi của hai nguồn, rút lời ghi trước hay lời ghi sau: kết quả như nhau
+  for (const [dau, sau] of hoanVi(["S08", "S07"])) for (const rutDau of [true, false]) {
+    await trongGd(c, async () => {
+      const i = await ghi(c, { r: D, f: "builder_name", ...s(dau, "An Phát") });
+      const j = await ghi(c, { r: D, f: "builder_name", ...s(sau, "An Phát") });
+      const thuTu = `ghi ${dau} → ${sau}, rút ${rutDau ? dau : sau}`;
+      const { rows } = await c.query("SELECT count(*)::int n FROM field_assertions WHERE subject_key = $1 AND retracted_at IS NULL", [`node:${id.du_an}`]);
+      assert.equal(rows[0].n, 2, `KTT-AC-4 hai nguồn cùng giá trị không là hai dòng sống: ${thuTu}`);
+      await rut(c, rutDau ? i : j);
+      assert.deepEqual(await xem(id.du_an, "builder_name"), N("An Phát"), `KTT-AC-4 rút một mất giá trị: ${thuTu}`);
+    });
+  }
+});
 
-test("KTT-AC-4 một nguồn một giá trị: ghi giá trị mới khi chưa rút thì từ chối, rút rồi ghi thì không lệch", { skip: BO }, () => trongGd(c, async () => {
-  const i = await ghi(c, { r: D, f: "builder_name", ...s("S08", "An Phát") });
-  const loi = await thu(c, () => ghi(c, { r: D, f: "builder_name", v: "Bình Minh", rule: "S08:luat-khac" }));
-  assert.match(String(loi), /field_assertions_node_source_uq/, "KTT-AC-4 một nguồn hai giá trị sống");
-  await rut(c, i);
-  await ghi(c, { r: D, f: "builder_name", ...s("S08", "Bình Minh") });
-  assert.deepEqual(await xem(id.du_an, "builder_name"), N("Bình Minh"));
-}));
+test("KTT-AC-4 một nguồn một giá trị: ghi giá trị mới khi chưa rút thì từ chối, rút rồi ghi thì không lệch", { skip: BO }, async () => {
+  // cả hai thứ tự giá trị: giá trị nào ghi trước thì giá trị kia bị từ chối tới khi rút
+  for (const [a, b] of hoanVi(["An Phát", "Bình Minh"])) {
+    await trongGd(c, async () => {
+      const i = await ghi(c, { r: D, f: "builder_name", ...s("S08", a) });
+      const loi = await thu(c, () => ghi(c, { r: D, f: "builder_name", v: b, rule: "S08:luat-khac" }));
+      assert.match(String(loi), /field_assertions_node_source_uq/, `KTT-AC-4 một nguồn hai giá trị sống: ${a} rồi ${b}`);
+      await rut(c, i);
+      await ghi(c, { r: D, f: "builder_name", ...s("S08", b) });
+      assert.deepEqual(await xem(id.du_an, "builder_name"), N(b), `KTT-AC-4 rút rồi ghi mà lệch: ${a} rồi ${b}`);
+    });
+  }
+});
 
 /** [tên, lời vĩ độ, lời kinh độ, kỳ vọng vĩ độ, kỳ vọng kinh độ] */
 const CAP = [
@@ -398,12 +410,18 @@ const CAP = [
   ["người quyết một bên thì trống", [s("S08", "21"), ng("22")], [s("S08", "105")], N(null), N(null)],
 ];
 for (const [ten, vi, kinh, kv, kk] of CAP) {
-  test(`KTT-AC-4 toạ độ: ${ten}`, { skip: BO }, () => trongGd(c, async () => {
-    for (const o of vi) await ghi(c, { r: D, f: "latitude", ...o });
-    for (const o of kinh) await ghi(c, { r: D, f: "longitude", ...o });
-    assert.deepEqual(await xem(id.du_an, "latitude"), kv);
-    assert.deepEqual(await xem(id.du_an, "longitude"), kk);
-  }));
+  test(`KTT-AC-4 toạ độ: ${ten}`, { skip: BO }, async () => {
+    // mọi hoán vị thứ tự ghi của cả cặp (vĩ độ, kinh độ xen nhau, nguồn nào trước): kết quả bằng nhau
+    const loi = [...vi.map((o) => ({ f: "latitude", ...o })), ...kinh.map((o) => ({ f: "longitude", ...o }))];
+    for (const ds of hoanVi(loi)) {
+      await trongGd(c, async () => {
+        for (const o of ds) await ghi(c, { r: D, ...o });
+        const thuTu = ds.map((o) => `${o.f}=${o.v}`).join(" → ");
+        assert.deepEqual(await xem(id.du_an, "latitude"), kv, `KTT-AC-4 toạ độ: ${ten}: vĩ độ, thứ tự ${thuTu}`);
+        assert.deepEqual(await xem(id.du_an, "longitude"), kk, `KTT-AC-4 toạ độ: ${ten}: kinh độ, thứ tự ${thuTu}`);
+      });
+    }
+  });
 }
 
 test("KTT-AC-4 v_project_attributes: một dòng mỗi nút đang dùng, cột khớp bảng §3, giấy tờ gom hợp", { skip: BO }, () => trongGd(c, async () => {
@@ -648,6 +666,25 @@ test("KTT-AC-8 mỗi trường có trong sổ, đúng field RESO, đúng nơi", 
     if (m.dd) assert.ok(co.has(`${m.dd_resource}.${m.dd}`), `KTT-AC-8 DD 2.1 không có ${m.dd_resource}.${m.dd}`);
   }
   assert.deepEqual(Object.keys(KIEM_TRUONG_NOI).sort(), [...TRUONG].sort());
+});
+/** dd-2.1.json gốc (gitignored, research-local của checkout chính); DD_JSON đè đường. */
+const DD_GOC = process.env.DD_JSON ?? join(homedir(), "dev/onehub-invest/research-local/reso/dd-2.1.json");
+test("KTT-AC-8 bản trích DD 2.1 rút đúng từ dd-2.1.json gốc", () => {
+  assert.ok(existsSync(DD_GOC), `KTT-AC-8 thiếu dd-2.1.json gốc ở ${DD_GOC}: không đối chiếu được bản trích`);
+  const buf = readFileSync(DD_GOC);
+  assert.equal(createHash("sha256").update(buf).digest("hex"), DD.sha256, "KTT-AC-8 băm dd-2.1.json gốc khác băm ghi trong bản trích");
+  const g = JSON.parse(buf.toString("utf8"));
+  assert.equal(g.generatedOn, DD.generatedOn, "KTT-AC-8 generatedOn của bản trích khác tệp gốc");
+  const kieu = (x) => x.replace(/^Edm\./, "").replace(/^org\.reso\.metadata\.enums\./, "");
+  const goc = new Map(g.fields.map((x) => [`${x.resourceName}.${x.fieldName}`, kieu(x.type)]));
+  for (const x of DD.building_fields)
+    assert.equal(goc.get(`${x.resource}.${x.field}`), x.type, `KTT-AC-8 bản trích có ${x.resource}.${x.field}:${x.type} mà gốc không có đúng như vậy`);
+  for (const [ten, ds] of Object.entries(DD.lookups)) {
+    const gv = g.lookups.filter((l) => l.lookupName === `org.reso.metadata.enums.${ten}`).map((l) => l.lookupValue).sort();
+    assert.deepEqual([...ds].sort(), gv, `KTT-AC-8 lookup ${ten} của bản trích khác gốc`);
+  }
+  for (const r of DD.khong_co.resource) assert.ok(!g.resources.includes(r), `KTT-AC-8 bản trích nói gốc không có resource ${r} mà gốc có`);
+  for (const f of DD.khong_co.field) assert.ok(!g.fields.some((x) => x.fieldName === f), `KTT-AC-8 bản trích nói gốc không có field ${f} mà gốc có`);
 });
 test("KTT-AC-8 mỗi extension đủ sáu điều kiện", () => {
   const ext = [...Object.entries(SO.fields).filter(([, v]) => !v.dd), ...Object.entries(SO.resources)];

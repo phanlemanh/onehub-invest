@@ -89,7 +89,7 @@ dot "bỏ kiểm nút nghỉ" "KTT-AC-2 nút nghỉ ghi được" "$MIG" "IF COA
 dot "bỏ kiểm loại nút" "KTT-AC-2 sai loại nút ghi được" "$MIG" "IF (NEW.resource_name = 'Subdivision' AND loai <> 'project')" "IF false AND (NEW.resource_name = 'Subdivision' AND loai <> 'project')"
 dot "bỏ kiểm ngày" "KTT-AC-2 miền: handover_date=«2026-02-30»" "$MIG" "'YYYY-MM-DD') <> NEW.value;" "'YYYY-MM-DD') IS NULL;"
 dot "bỏ kiểm nơi ghi ở phân khu" "ở Complex không bị từ chối đúng tên" "$MIG" "OR (NEW.resource_name = 'Complex' AND NEW.field NOT IN (" "OR (false AND NEW.field NOT IN ("
-dot "bỏ kiểm dạng khoá nút" "KTT-AC-2 khoá node:abc ở Subdivision không bị từ chối đúng lời" "$MIG" "IF NEW.subject_key !~ '^node:[1-9][0-9]{0,17}\$' THEN" "IF false THEN"
+dot "bỏ kiểm dạng khoá nút" "KTT-AC-2 khoá node:0 ở Subdivision không bị từ chối đúng lời" "$MIG" "IF NEW.subject_key !~ '^node:[1-9][0-9]{0,17}\$' THEN" "IF false THEN"
 dot "giấy tờ nút theo chín mã của tin" "KTT-AC-2 giấy tờ dự án ở Subdivision không ghi được" "$MIG" "IF NEW.field = 'documents_available' AND NEW.resource_name IN ('Subdivision', 'Complex', 'Building') THEN" "IF false THEN"
 dot "bỏ đòi mã nguồn" "KTT-AC-2 thiếu mã nguồn ghi được" "$MIG" "IF NEW.resource_name <> 'Building' AND NEW.method <> 'hitl'" "IF false AND NEW.method <> 'hitl'"
 # E3
