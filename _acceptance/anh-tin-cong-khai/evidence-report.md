@@ -7,7 +7,7 @@ reason: "Mọi eval máy và tám suite xanh ở e766bea1 trên M5; E8 xanh trê
 verified_by: phiên chấm M5 (M5.AC1), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS 08/12 (cổng tải 1′ < 9, < 3 làn); E8 phiên U2 trên Mac mini dưới s4; giám khảo cham-doc ngữ cảnh mới cho E8b, E9; soát mã bằng tác tử ngữ cảnh mới ở aee5d1b4
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4421c4419b12d4df395b288b6e666be731f0403a
+verified_commit: 2c7ae966564c8d1e2377932d9a6cf16a0b2732ee
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -287,3 +287,7 @@ Round 3 (sha e766bea1a7fdf256c98b114e4b1681db6fb07ffa, M5, 08/12 00:31Z–02:40:
 run_id: repin-20261208T162417Z-27054
 sha: 4421c4419b12d4df395b288b6e666be731f0403a · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
 Ghi chú lượt ghim (GS 08/12): bản mẫu M5 chép trước 146; ca ghi-tam E8 đỏ trên DB máy thu là lỗi có sẵn trên main. Trong lượt này E8 xanh trên M5 sau 94.2s (nhật ký làn, dòng `[lane] anh-tin-cong-khai E8`). Hai lượt trước không ghim: `repin-20261208T132450Z-78242` (Mac mini, bị ngắt khi dời sang M5) và `repin-20261208T133743Z-91877` (M5, đỏ vì `pipeline/node_modules` thiếu `sharp`); thêm một lượt ở `3368c338` bị ngắt mềm sau 34.3 phút để ghim ở đầu nhánh sau khi lấy main.
+
+### Re-pin lần 2 — 2026-12-08, do lấy main (4c8d0fc9: GT9, AH2, ZC28, #732, DA3) — lời GS 09/12
+run_id: repin-20261208T213912Z-89981
+sha: 2c7ae966564c8d1e2377932d9a6cf16a0b2732ee · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
