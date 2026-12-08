@@ -74,6 +74,28 @@ export function chuNguon(p, khoa) {
 const chu = (v) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
 const soChu = (n) => String(Number(n));
 
+/** TS1: bốn trường thuộc tính → mọi rule_id mà `docDacTrungS06` có thể ghi cho trường đó (khoá nguồn đã đọc). */
+export const LUAT_TS1 = Object.freeze({
+  [ASSERTION_FIELD.floor_raw]: ["payload.floornumber"],
+  [ASSERTION_FIELD.direction_faces]: ["payload.balconydirection", "payload.direction"],
+  [ASSERTION_FIELD.furnished]: ["payload.furnishing_sell", "payload.furnishing_rent"],
+  [ASSERTION_FIELD.documents_available]: ["payload.property_legal_document"],
+});
+
+/**
+ * TS1, khuôn DS1 («nguon-bo-trong»): cặp (trường, rule_id) phải rút ở một tin khi lượt này bộ đọc không còn ra trường đó — nguồn
+ * bỏ khoá, hay chữ không còn đọc được. `replaceOwn` chỉ thay khi có giá trị mới, nên thiếu bước này thì phát biểu cũ sống mãi và
+ * cột chuẩn lệch đếm trên bản thô hiện tại (E3; tin S06:135123897, 08/12). Trường còn ra giá trị thì không rút gì.
+ * @param {{field: string}[]} out kết quả `docDacTrungS06` của chính tin ở lượt này
+ * @returns {{field: string, rule_id: string}[]}
+ */
+export function luatRutBoTrong(out) {
+  const co = new Set(out.map((d) => d.field));
+  return Object.entries(LUAT_TS1)
+    .filter(([field]) => !co.has(field))
+    .flatMap(([field, ids]) => ids.map((rule_id) => ({ field, rule_id })));
+}
+
 /**
  * @param {{payload?: object, toilets?: number|null, latitude?: number|null, longitude?: number|null, category?: number}} ad
  * @param {{nhom?: number}} [opts] nhóm danh mục nguồn của tin (1010 căn hộ); vắng thì lấy `ad.category`.
