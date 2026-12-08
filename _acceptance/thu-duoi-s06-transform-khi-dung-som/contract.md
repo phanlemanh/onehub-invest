@@ -5,7 +5,7 @@ slug: thu-duoi-s06-transform-khi-dung-som
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-06
 ---
@@ -54,3 +54,6 @@ chưa nạp vùng nào → thoát thẳng như cũ. Hồ sơ này không sửa m
 ## Notes
 
 - Mọi phép đo chạy shim node trên thư mục tạm, không DB, không mạng; chạy được trên M5 lẫn Mac mini, không cần khoá s4.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-2: Đầu dò phạm vi E3 không báo đỏ nếu nhánh lỡ sửa hồ sơ nghiệm thu của hàng khác dưới `_acceptance/`.
+  - Treo-4 (AC-3): vế «bị TERM/INT thì không gọi transform» chỉ được soát bằng chữ trên dòng trap, chưa đo bằng tín hiệu thật; hàm `dung_thu` mà trap gọi hiện không gọi transform.

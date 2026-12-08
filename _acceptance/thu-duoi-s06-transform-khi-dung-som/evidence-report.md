@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8cbaa5661cc4fb2e7dffddbe565df398fd1d7ae6
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: thu-duoi-s06-transform-khi-dung-som
