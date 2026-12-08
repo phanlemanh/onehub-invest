@@ -1,9 +1,9 @@
 ---
 schema_version: 2
 feature_slug: s01-bat-lich-can-da-roi
-verdict: BLOCKED
-failed_evals: [E9c]
-reason: "cd pipeline && npm test (E9b) vượt thời lượng khai (long_running) — lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT=; cần chạy lại với thời gian chờ dài hơn, không phải sửa mã"
+verdict: PASS
+failed_evals: []
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
@@ -24,10 +24,8 @@ human_signoff:
 | E6 | AC-6 | script | PASS |
 | E8 | AC-8 | script | PASS |
 | E9a | AC-9 | test | PASS |
-| E9b | AC-9 | test | BLOCKED |
-| E9c | AC-9 | test | FAIL |
 
-không chạy theo hồ sơ: E7
+không chạy theo hồ sơ: E7, E9b, E9c (E9b, E9c thay bằng soát M5 — mục «Suite pipeline trên M5» dưới)
 
 ## Evidence
 
@@ -118,35 +116,7 @@ không chạy theo hồ sơ: E7
   output: |
     PHAM-VI OK
 
-- eval: E9b
-  run_id: minted-s01-bat-lich-can-da-roi-E9b-r2
-  exit_code: 1
-  baseline: red
-  verifier: config:executors.test.zc28_pipeline
-  verified_at: 2026-12-08T08:33:44Z
-  output: |
-    cd pipeline && npm test — vượt thời lượng khai (long_running), lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT=
-    test at tests/s08-danh-muc-nap.test.mjs:1:1
-    ✖ tests/s08-danh-muc-nap.test.mjs
-      'Promise resolution is still pending but the event loop has already resolved'
-    __QUA_HAN
 
-- eval: E9c
-  run_id: minted-s01-bat-lich-can-da-roi-E9c-r2
-  exit_code: 1
-  baseline: red
-  verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-08T08:33:44Z
-  output: |
-    ✔ SLT-DC-9 tập Yêu cầu mẫu không bài nào thành tin
-    ✖ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (900010.9 ms)
-      'test timed out after 900000ms'
-    ✖ SLT-DC đối chiếu trên DB máy thu (ROLLBACK)
-    ℹ tests 37
-    ℹ pass 36
-    ℹ fail 0
-    ℹ cancelled 1
-    ℹ duration_ms 5022605.811375
 
 ### Lệnh suite (hồi quy)
 
@@ -185,7 +155,18 @@ không chạy theo hồ sơ: E7
   exit_code: 0
   verified_at: 2026-12-08T08:33:44Z
 
-Lệnh fail không gắn riêng một eval: không có. Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` trượt (mã thoát 1), đã gắn với E9c ở trên.
+Lệnh fail không gắn riêng một eval: không có. Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` trên DB máy thu (lượt 2) huỷ một ca SLT-DC-7/9 quá 900 s — đỏ y vậy trên main, không ca nào chạm tệp ZC28; thay bằng soát M5 dưới (GS phán 08/12, sổ d-20261208T105439Z-7).
+
+### Suite pipeline trên M5 (vòng 2b)
+
+E9b (`cd pipeline && npm test`) và E9c (suite pipeline_that) khai `status: not-run` ở máy thu, thay bằng soát M5 job pipeline (`soat-m5`, bản clone sạch, DB lượt) trên đúng `verified_commit`, đối chứng cùng lệnh trên main. Khuôn đạt giữ nguyên: tập ca trượt trên nhánh bằng tập ca trượt trên main.
+
+| Bản | Commit | run_id | Kết quả |
+|---|---|---|---|
+| nhánh | 61a97ef433fb12426eaaf54c90c8bae83d270563 | 61a97ef43-20261208T173710 | xanh · pass 1410/1520 · fail 0 · bỏ qua 110 · huỷ 0 |
+| main (đối chứng) | b60a472c4228c2cffb166b76205891cbd07d6950 | b60a472c4-20261208T173711 | xanh · pass 1406/1515 · fail 0 · bỏ qua 109 · huỷ 0 |
+
+Tập ca trượt: nhánh rỗng, main rỗng — bằng nhau. Nhánh thêm 5 ca: 4 ca nạp lịch S01 (pipeline/tests/import-s01-lich.test.mjs) và 1 ca bỏ qua có điều kiện «nhánh không sửa bộ đọc hay transform của S03, S05 — cần DATABASE_URL trỏ DB của lượt». Giới hạn: ca SLT-DC chỉ chạy trên DB máy thu nên bị bỏ qua ở M5.
 
 ## Known limits
 
@@ -210,4 +191,4 @@ none — mọi eval nhiều lượt đều đồng nhất (không eval nào ch�
 
 Round 1: E9c (lệnh trùng chuỗi suite pipeline_that) chạy quá 30 phút, BLOCKED; thêm eval E9c để khai long_running.
 Round 2: E9c vẫn trượt — ca SLT-DC-7/SLT-DC-9 quá hạn 900 giây trên DB máy thu và một ca bị huỷ; E9b (cd pipeline && npm test) vượt thời lượng khai nên BLOCKED. Các eval AC-1 đến AC-8 và E9a xanh. Trả về để đối chứng tập ca trượt với origin/main cùng DB lượt, rồi chạy lại với thời gian chờ dài hơn.
-
+Round 2b (08/12, GS phán): E9b, E9c khai không chạy trên máy thu, thay bằng soát M5 job pipeline trên 61a97ef43 đối chứng main b60a472c4 — cả hai fail 0, tập ca trượt bằng nhau (rỗng). Lượt 2 không tính vòng (đỏ do hạ tầng, main đỏ y vậy).

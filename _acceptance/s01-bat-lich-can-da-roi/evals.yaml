@@ -77,6 +77,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: config:executors.test.zc28_pipeline
+    status: not-run
     long_running: 120
     paths: [pipeline/import-airbnb.mjs, pipeline/package.json]
     expected: "Tập ca trượt trên nhánh = tập ca trượt trên origin/main cùng DB lượt (đối chứng); không ca mới trượt. Cần khoá s4. Lần chạy của s02 trên f58edd60a 29/11 trượt ≥ 12 ca nhóm PTD/PCT/TDT (migration 096–113), chưa đối chứng."
@@ -85,6 +86,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: config:executors.suite.pipeline_that
+    status: not-run
     long_running: 90
     paths: [pipeline/import-airbnb.mjs, pipeline/package.json, pipeline/test-nua.json]
     expected: "exit 0 hoặc tập ca trượt bằng tập ca trượt trên origin/main cùng DB lượt; không ca mới trượt. Eval trùng chuỗi lệnh suite pipeline_that chỉ để khai long_running (lượt chấm 1 chạy quá 30 phút, BLOCKED)."

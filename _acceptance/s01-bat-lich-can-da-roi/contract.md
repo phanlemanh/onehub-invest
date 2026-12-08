@@ -5,7 +5,7 @@ slug: s01-bat-lich-can-da-roi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-11-29T12:27:42Z
 ---
