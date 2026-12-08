@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ghiAuthFail } from "../core/auth-fail.js";
 import type { Collector, RawItem, CollectContext } from "../core/types.js";
 
 const THU_MUC = () => process.env.S16_THU_MUC ?? "";
@@ -228,6 +229,7 @@ export const s16ThuocTinh: Collector = {
       ctx.log(`bộ thu trong thoát ${ma}`);
       const { items, dung, hetViec } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : []), ...(hetViec ? ["hàng đợi rỗng"] : [])];
+      if (ma === 4) ghiAuthFail("S16"); // dong-chuan-auth-fail: mất phiên — in dòng chuẩn TRƯỚC khi lỗi rời hàm
       if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? ""} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
       if (ma === 5) {
         const c = (/(\d{3})/.exec(String(dung ?? "")) || ["", "000"])[1];
