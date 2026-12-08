@@ -131,6 +131,7 @@
     "scripts/ghep-tin-danh-muc-lat-nhan.test.mjs",
     "scripts/ghep-tin-danh-muc-cham.test.mjs",
     "tests/import-s16-chi-tiet.test.mjs",
+    "tests/import-s01-lich.test.mjs",
     "scripts/ghep-tin-truc-can.test.mjs",
     "scripts/ghep-tin-truc-can-cham.test.mjs",
     "scripts/do-yeu-cau-lot-tin.test.mjs",
