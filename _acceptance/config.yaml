@@ -101,6 +101,12 @@ executors:
     zc27_dot_bien: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs"   # thu-duoi-s06-wrapper-mot-phien E6 — chiều đỏ: ba bản phá trên bản chép
     zc27_ap: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs"   # thu-duoi-s06-wrapper-mot-phien E7 — hồ sơ áp nạp bù đủ năm thứ
     zc27_pham_vi: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs"   # thu-duoi-s06-wrapper-mot-phien E8 — tệp đổi trong ranh giới, bộ thu không đổi
+    zc28_collector: "cd collector && npm run check && npm test"   # s01-bat-lich-can-da-roi E1/E3/E5 — không DB: bộ lọc lịch hai tên, bộ phân loại sống/đã rời/chặn, lượt theo tệp ID
+    zc28_nap_lich: "node --test pipeline/tests/import-s01-lich.test.mjs"   # s01-bat-lich-can-da-roi E2 — hàm thuần đọc tháng lịch theo cấu trúc
+    zc28_ban_tho: "node _acceptance/s01-bat-lich-can-da-roi/probes/ban-tho.mjs"   # s01-bat-lich-can-da-roi E2b/E4 — bản thô thật nấc 1 + 22/11 (chỉ máy thu; cần collector/dist)
+    zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
+    zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
+    zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
