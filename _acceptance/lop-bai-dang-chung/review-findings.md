@@ -1,61 +1,64 @@
-# Review findings: lop-bai-dang-chung (vòng 2)
+# Review findings: lop-bai-dang-chung (vòng 3)
 
-Phán GS 08/12: REJECT. Ngoài sáu mục trong hợp đồng dưới đây, các eval chạy tay đỏ E5, E6, E11, E12 là lỗi của thước (xem evidence-report.md). Vòng 3 là vòng cuối.
+Vòng 3 (vòng cuối) REJECT vì E13c đỏ (hồi quy GN2-AC-5 do bản sửa AC-6 ở label-ghep.mjs; xem evidence-report.md). Sáu phát hiện vòng 2 đã soát lại và đóng: AC-8 lọc theo captured_at (E10 gắn nhãn lệch 0), AC-8 cùng gốc, AC-6 dấu trùng mang luat (E10 xếp 29 thẻ vào lát lan-dang@1, lệch 0), AC-6 probe gan-nhan dựng lớp kèm album (E7: 9 thẻ album, lệch 0), AC-1 ghim 192 ô và bảy chiều bằng hằng viết tay, AC-9 có đối chứng dương cho bộ dò chữ bài và tên. Các mục dưới là phát hiện mới của lượt kit vòng 3.
 
 ## Trong hợp đồng
 
-- **Lệnh đo gắn nhãn tính lại lớp theo posted_at ≤ ghep.luc (giờ máy lúc ghép) nên báo lệch giả khi có bài thu bù**
-  AC: AC-8
-  file: `pipeline/do-lan-dang.mjs:82`
-  severity: medium
-  source: conventions
-  detail: label-ghep.mjs ghi `luc: new Date().toISOString()`, tức giờ máy lúc chạy ghép. Sau đó soLechGanNhan dựng lại lớp từ các bài có `giay(p.posted_at) <= giay(luc)`. Nhưng tập bài label-ghep thực sự đã thấy lúc ghép được quyết định bởi captured_at (bài nạp vào stg trước giờ ghép), không phải posted_at. Bài S03 thu bù có posted_at trước `luc` nhưng nạp sau `luc` vẫn lọt vào lớp tính lại. Nếu bài đó là ảnh hay bài chữ nằm trong cửa sổ 120 giây, hoặc cùng khoá album, thì chu_ref hay anh_refs của lần đăng đổi. Khi đó cungCum sai và do-lan-dang thoát 1 với «lệch ở gan-nhan», dù label-ghep ghép đúng ở thời điểm của nó. Đầu docstring đã ghi giới hạn này cho nơi transform nhưng không ghi cho nơi gắn nhãn, và lát lan-dang@1 lại được tính là lệch thật. Hướng sửa: lọc theo captured_at ≤ luc (loadStgPosts không trả captured_at, cần thêm vào), hoặc ghi vào ghep tập post_id hay mốc captured_at đã dùng.
-  lý do: AC-8 đòi số lệch của nơi gắn nhãn bằng 0 và thoát 0 trên bản chép DB; báo lệch giả làm phép đo này đỏ sai.
-
-- **do-lan-dang dựng lại lớp theo posted_at <= ghep.luc thay vì theo bài đã có lúc ghép, nên báo «lệch gắn nhãn» sai khi bài về muộn**
-  AC: AC-8
-  file: `pipeline/do-lan-dang.mjs:90`
-  severity: medium
-  source: bugs
-  detail: label-ghep ghi `luc` bằng new Date() (giờ đồng hồ lúc ghép) và tính cụm từ mọi bài ĐÃ NẠP lúc đó. Nhưng soLechGanNhan dựng lại lớp từ `posts.filter(p => giay(p.posted_at) <= giay(luc))`. Bộ thu S03 nạp bài trễ: có bài posted_at trước luc mà captured_at/import sau luc. Một bài ảnh như vậy, đăng trong cửa sổ 120 giây của một bài chữ đã ghép, sẽ có trong lớp dựng lại nhưng không có lúc ghép thật. Khi đó anh_refs hay chu_ref khác nhau, `lech` tăng và lệnh thoát 1 («lệch ở gan-nhan») dù label-ghep đúng. loadStgPosts không lấy captured_at nên phép lọc hiện tại không phân biệt được hai trường hợp này. Lời chú thích đầu tệp chỉ nêu giới hạn này cho phía transform, không nêu cho phía gắn nhãn.
-  lý do: Cùng gốc với mục trên: phép đo gắn nhãn của AC-8 có thể ra số lệch khác 0 dù ghép đúng.
-
-- **Dấu trùng giả của nhomTrung không mang `luat`, nên thẻ của lát mới bị tính vào «lát cũ không luat» và luôn bị đếm là khác lớp**
+- **Hình dạng 4 (âm tính một mình, không ghim thông điệp): chiều đỏ E7 nhận mọi mã thoát khác 0**
   AC: AC-6
-  file: `pipeline/label-ghep.mjs:75`
-  severity: low
-  source: bugs
-  detail: Khi một thẻ bài chữ không có cụm (ghepChoMau trả null) bị ẩn vì trùng, nhomTrung dựng ghep mặc định `{ chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null }` cùng trung_voi/khu_trung, và không có `luat`, `cach`, `luc`. Đến do-lan-dang.soLechGanNhan, thẻ này rơi vào nhánh lát cũ (cu_so++). cumCua trả null cho bài chữ không có lần đăng, còn g.chu_ref = ref_id, nên cu_khac++ luôn xảy ra. Kết quả: thẻ của lát vừa ghép theo lan-dang@1 bị báo là «lát cũ khác lớp hôm nay». Probe ba-noi.sh kiểm `lát cũ không luat: [1-9]` cũng có thể qua nhờ các thẻ này, không cần lát cũ thật.
-  lý do: AC-6 đòi cột ghep của lát mới mang luat lan-dang@1; thẻ trùng ẩn thiếu luat nên bị xếp nhầm vào nhóm lát cũ.
-
-- **Probe gan-nhan.mjs (kiem-lop, dung) dựng lớp không kèm khoá album, nên so lệch với label-ghep (có kemAlbum)**
-  AC: AC-6
-  file: `_acceptance/lop-bai-dang-chung/probes/gan-nhan.mjs:50`
-  severity: medium
-  source: bugs
-  detail: label-ghep.mjs dựng cụm từ `kemAlbum(bai, await docAlbum(client))`. Còn kiemLop và dung trong probe gọi `lanDang(posts)` trên loadStgPosts trần, không có album_meta. Trên bản chép DB máy thu có cột album_meta mang giá trị, các lần đăng album (ảnh xa bài chữ quá 120 giây, hay album vắt hai bài chữ) sẽ khác giữa hai bên. Lúc đó kiem-lop đỏ giả, hoặc nếu không có ca album thì E7 không thật sự kiểm lớp có album. Cả hai trường hợp đều làm phép đo AC-6 không so đúng cùng một lớp như tiêu đề probe khẳng định («cụm bằng lớp»). do-lan-dang.mjs thì dùng kemAlbum, nên hai thước đo của cùng AC đang lệch nhau.
-  lý do: AC-6 đòi cụm mỗi thẻ bằng cụm của lớp; probe đo AC này lại dựng lớp khác với label-ghep nên không đo đúng.
-
-- **Hình dạng 5 (tuyên quét lớp, thiếu ma trận ghim trước): số ô của ma trận E1 so với chính nó, không ghim 192**
-  AC: AC-1
-  file: `pipeline/tests/lan-dang.test.mjs:650`
+  file: `_acceptance/lop-bai-dang-chung/probes/gan-nhan.sh:33`
   severity: medium
   source: measurement
-  detail: Test «ma trận E1 đủ tích các chiều» làm `soO = Object.values(CHIEU).reduce((n, vs) => n * vs.length, 1)` rồi `assert.equal(O_MA_TRAN.length, soO)`, trong khi `O_MA_TRAN = tich(Object.entries(CHIEU))` sinh ra từ cùng CHIEU. Phép so số ô này luôn đúng. evals.yaml E1 hứa ma trận viết trước gồm đủ bảy chiều, cụ thể 2×2×2×2×2×3×2 = 192 ô, và «test đếm số ô bằng tích số giá trị». Nhưng không chỗ nào ghim 192, cũng không ghim danh sách chiều hay giá trị đã hứa. Bỏ một giá trị (ví dụ `thiếu conversation_id`) hay cả một chiều khỏi CHIEU thì ma trận co lại mà test vẫn xanh, và lan-dang-don-vi.sh vẫn qua (chỉ đòi ≥ 2 ô hoà đỏ). Ma trận bị cắt bớt vẫn qua được phép kiểm tuyên «đủ tích».
-  lý do: AC-1 nêu rõ ma trận đủ các chiều, một assert mỗi ô; test không ghim số ô nên ma trận bị cắt vẫn xanh.
+  detail: Chiều đỏ của E7 chỉ là `$G so gt2-cu "$W/cu.json" && { echo "ĐỎ…"; exit 1; }`. Phép kiểm qua khi `gan-nhan.mjs so` thoát với BẤT KỲ mã nào khác 0: DB sai tên (moi() ném lỗi), tệp cu.json hỏng, lỗi kết nối hay crash đều được tính là «chiều đỏ đúng». Probe không grep `item_id đầu <id>` trong đầu ra, trong khi evals.yaml E7 và AC-6 hứa «Chiều đỏ: bản đột biến ghi lại lát cũ làm ca đỏ, ghim item_id». Thêm nữa, `$G bam gt2-cu "$W/cu.json"` (dòng 22) không kiểm lỗi, nên ảnh chụp rỗng hay hỏng cũng làm bước so đỏ vì lý do khác. Kết quả là phép đo không phân biệt được đột biến bị bắt với lỗi hạ tầng.
+  rationale: AC-6 đòi chiều đỏ ghim item_id; probe chấp nhận mọi mã thoát khác 0 nên không chứng minh được điều đó.
 
-- **Hình dạng 4 (âm tính một mình): test «báo cáo không chứa chữ bài, tên nhóm, tên người» không có đầu vào nào có thể lộ**
+- **Hình dạng 4 (âm tính một mình, không ghim thông điệp): chiều đỏ 2 của E11 chỉ cần bộ soát thoát khác 0**
   AC: AC-9
-  file: `pipeline/tests/do-lan-dang.test.mjs:391`
+  file: `_acceptance/lop-bai-dang-chung/probes/so-truoc-sau.sh:41`
+  severity: medium
+  source: measurement
+  detail: `node $P/soat-dau-ra.mjs "$W/cay.txt" && { echo "ĐỎ…"; exit 1; }` chấp nhận mọi mã khác 0, kể cả mã 2 của rào DATABASE_URL hay một exception lúc kết nối DB. Probe không kiểm mã thoát đúng bằng 1 và không grep `post_id đầu …`, trong khi E11 hứa «cấy một đoạn chữ bài vào đầu ra làm bộ soát thoát 1, ghim post_id». Phép soát xanh ở dòng 32 (đầu ra thật, 0 trùng) là phép âm. Đối chứng dương duy nhất của nó chính là bước này, mà bước này lại không chứng minh được bộ soát đã bắt đúng đoạn chữ cấy vào.
+  rationale: AC-9 đòi cấy chữ bài vào đầu ra thì bộ soát đỏ; probe không chứng minh bộ soát bắt đúng đoạn cấy.
+
+- **Hình dạng 4 (âm tính một mình): E4 «0 nối album khi không có album_meta» không có đối chứng dương lẫn chiều đỏ trong lệnh đo của E4**
+  AC: AC-3
+  file: `pipeline/tests/lan-dang.test.mjs:130`
+  severity: medium
+  source: measurement
+  detail: Câu `assert.equal(cach.filter((c) => c === "album").length, 0);` là phép âm trần, không có thông điệp. E4 chạy `probes/lan-dang-don-vi.sh`, và lệnh này chỉ chạy `tests/lan-dang.test.mjs`. Tệp đó không có ca nào cho ra cach album, nên phần đối chứng mà E4 hứa («tập có album có ≥ 1») không nằm trong lượt đo; ca album nằm ở lan-dang-album.test.mjs, thuộc E3. Ngoài ra, lan-dang-don-vi.sh chỉ cấy đúng một đột biến (luật hoà trong gop-anh.mjs). Không có bản đột biến nào «ghi album cho nối chữ ↔ ảnh» như evals E4 và AC-3 hứa, và cũng không có bước nào ghim post_id. Vì vậy E4 dùng chung lệnh với E1 mà không có chiều đỏ của riêng nó.
+  rationale: AC-3 đòi không bài nào mang album khi không có album_meta và có chiều đỏ ghim post_id; lệnh đo của E4 chưa có chiều đỏ riêng.
+
+- **Hình dạng 3 (chuỗi có mặt thay vì quan hệ): trong fixture, M ảnh album trùng N ảnh nên không phân biệt được nhãn lấy từ đâu**
+  AC: AC-7
+  file: `app/tests/labels-anh-lan-dang.test.tsx:70`
   severity: low
   source: measurement
-  detail: Test gọi `inBaoCao({ dem: demBaiAnh(POSTS, KQ), nhan: nhomNhan([]), noi: { transform: {...} } })`. Đầu vào của inBaoCao chỉ có số đếm, và mã của inBaoCao (pipeline/do-lan-dang.mjs:165) chỉ ghép số với post_id, không nhận chữ bài hay tên nào. Rồi test assert `!ra.includes(p.text)`. Fixture POSTS (dòng 305-309) không có `group_name` hay `sender_name`, nên phần «tên nhóm, tên người» trong tên test không được đo chút nào. Không có đối chứng dương, ví dụ đưa vào một đường mà chữ bài có thể chảy ra đầu ra, hay một bản đột biến in chữ bài. Phép âm này đúng sẵn theo kiểu dữ liệu đầu vào và không phân biệt được bản đúng với bản lộ.
-  lý do: AC-9 đòi không in chữ bài, tên nhóm, tên người và có chiều đỏ cấy chữ bài; test này thiếu đối chứng dương nên không chứng minh được.
+  detail: AC-7 hứa hai giá trị khác nhau: «Ghép suy ra · N ảnh» (N = số ảnh của thẻ) và «M ảnh cùng album» (M = so_anh_album). Ở cả ca album (dòng 68–70) lẫn ca không chữ (dòng 84–87), test render với `anh: duong(2)` trong khi fixture ghepChoMau cho so_anh_album = 2, rồi assert chuỗi `"2 ảnh cùng album"`. Vì M = N = 2, một bản renderer sai dùng `anh.length` (hoặc `anh_refs.length`) cho NhanAlbum vẫn xanh. Phép assert kiểm chuỗi có mặt chứ không kiểm M lấy từ so_anh_album. Cần ít nhất một ca có số ảnh khác số ảnh album, chẳng hạn album kèm một ảnh lẻ suy ra.
+  rationale: AC-7 đòi hai giá trị M và N tách bạch trên thẻ; fixture để M bằng N nên không chứng minh được.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-## Chưa adversarial-verify (refuter chết)
+- **Album without a text post now gives every sampled image card the whole album, and those cards are not deduplicated**
+  Người dùng thấy gì: Khi một album ảnh không có bài chữ, người gắn nhãn có thể gặp cùng một bộ ảnh nhiều lần trên nhiều thẻ và phải gắn nhãn lặp lại.
+  Căn cứ: Hậu quả vừa: tốn công gắn nhãn lặp và có thể làm lệch số mẫu, nhưng không mất hay lộ dữ liệu, và người dùng tự bỏ qua thẻ trùng được.
+  file: `pipeline/lib/ghep-mau.mjs`
+  severity: medium
+  Đề xuất: new-contract
 
-Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): album_meta viết tay trong test đếm album thắng**
+  Người dùng thấy gì: Nếu bộ nạp mã album đổi khuôn dữ liệu, con số album thắng luật thời gian trên báo cáo vẫn có thể hiện xanh dù thực tế đã lệch.
+  Căn cứ: Rủi ro thấp và chỉ xảy ra khi khuôn dữ liệu đổi sau này; không ảnh hưởng dữ liệu người dùng, và các ca khác đã đi qua bộ nạp thật.
+  file: `pipeline/tests/do-lan-dang.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 6 (đường dẫn hardcode về checkout của tác giả): seed E9 rơi về SnapshotWriter của ~/dev/onehub-invest**
+  Người dùng thấy gì: Dữ liệu mẫu để chấm màn gắn nhãn có thể được tạo bằng bản build khác với cây đang kiểm, nên bằng chứng chấm có thể kém sát bản đang giao.
+  Căn cứ: Chỉ ảnh hưởng độ chặt của bằng chứng nội bộ, không chạm người dùng cuối, và chạy lại bản build đúng là tự khắc phục được.
+  file: `pipeline/scripts/gt2-ui-seed.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+⚠ Cụm ngoài vùng phủ: 2/7 lỗi rơi vào file không bộ đo nào phủ (_acceptance/lop-bai-dang-chung/probes/gan-nhan.sh, _acceptance/lop-bai-dang-chung/probes/so-truoc-sau.sh) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
