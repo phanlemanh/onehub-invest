@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay, run-log ghi lúc chạy)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cd78c0554e0253c3c49331da9b6e2d7961c53e2a
+verified_commit: a3143fa5ddac936fef78c1aa4908e5e455512218
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -254,3 +254,7 @@ mã sản phẩm không đổi nên các eval khác mang sang; E10 mang sang the
 ### Re-pin lần 1 — 2026-12-08, do lấy main sau chữ ký
 run_id: repin-20261208T182540Z-21679
 sha: cd78c0554e0253c3c49331da9b6e2d7961c53e2a · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths)
+
+### Re-pin lần 2 — 2026-12-08, do lấy main có ZC28, GT9
+run_id: repin-20261208T195644Z-34781
+sha: a3143fa5ddac936fef78c1aa4908e5e455512218 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths)
