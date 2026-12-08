@@ -6,6 +6,9 @@
 //      «Sau gộp») mà đứng ở checkout chính thì tệp phải đã có trên origin/main — chính lỗi vòng 1 (sao-luu.mjs chỉ có trên nhánh);
 //   3. FILL của nhánh = FILL của origin/main (lệnh sao lưu trước gộp nạp FILL của nhánh, phải phủ đúng các bảng main đang tráo).
 // Rồi đột biến: README đặt lại lệnh sao lưu vòng 1 (cd checkout chính, trước gộp) và FILL lệch một bảng — cả hai phải đỏ.
+// Sửa sau ký (GS phán 08/12, chờ Mạnh phê): đột biến vòng 1 gắn với trạng thái CHƯA gộp — chỉ đỏ được khi sao-luu.mjs chưa có
+// trên origin/main. Khi CHÍNH tệp đó đã có trên origin/main (git cat-file -e) thì đột biến in «không áp dụng sau gộp» kèm sha main
+// đã kiểm, không tính vào thoát 3; chưa có thì vẫn đòi đỏ như cũ. Ca tự kiểm hai chiều chạy mỗi lượt trên README dựng sẵn.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -72,6 +75,35 @@ export function phanXet(readme, { fillNhanh, fillMain, root = ROOT, mainRoot = M
   return ly;
 }
 
+const SAO_LUU = `${HO_SO}/sao-luu.mjs`;
+
+/** Đột biến vòng 1: đặt lệnh sao lưu trước gộp về checkout chính. `saoLuuTrenMain` = CHÍNH sao-luu.mjs đã có trên origin/main. */
+export function dotBienVong1(readme, vao, { saoLuuTrenMain, shaMain }) {
+  if (saoLuuTrenMain)
+    return { apDung: false, dong: `đột biến vòng 1: không áp dụng sau gộp — ${SAO_LUU} đã có trên origin/main ${shaMain}, lệnh vòng 1 nay chạy được nên không còn chiều đỏ` };
+  const vong1 = readme.replace(/cd ~\/dev\/onehub-invest\/\.claude\/worktrees\/sync-cloud-che-ten\/pipeline && node \.\.\/_acceptance/, "cd ~/dev/onehub-invest/pipeline && node ../_acceptance");
+  const doDuoc = vong1 !== readme && phanXet(vong1, vao).some((l) => /chưa có trên origin\/main/.test(l));
+  return { apDung: true, doDuoc };
+}
+
+/** Ca tự kiểm hai chiều của dotBienVong1 trên README dựng sẵn (worktree HT26 giả lập, không đọc đĩa). Trả lý do hỏng. */
+export function tuKiemVong1() {
+  const mainRoot = path.join(homedir(), "dev/onehub-invest");
+  const readme = [
+    "## 1. Lệnh áp", "## 2. Số chạy khô", "## 3. Sao lưu trước", "**Trước gộp**", "```bash",
+    `cd ~/dev/onehub-invest/.claude/worktrees/sync-cloud-che-ten/pipeline && node ../${SAO_LUU}`,
+    "```", "## 4. Cách lùi", "## 5. Lệnh kiểm sau",
+  ].join("\n");
+  const vao = { fillNhanh: ["a"], fillMain: ["a"], root: path.join(mainRoot, ".claude/worktrees/sync-cloud-che-ten"), mainRoot, coTrenNhanh: () => true, coTrenMain: (rel) => rel !== SAO_LUU };
+  const hong = [];
+  if (phanXet(readme, vao).length) hong.push("README dựng sẵn không xanh");
+  const truoc = dotBienVong1(readme, vao, { saoLuuTrenMain: false, shaMain: "x" });
+  if (!truoc.apDung || !truoc.doDuoc) hong.push("main chưa có sao-luu.mjs mà đột biến vòng 1 không đỏ");
+  const sau = dotBienVong1(readme, vao, { saoLuuTrenMain: true, shaMain: "x" });
+  if (sau.apDung || !/không áp dụng sau gộp/.test(sau.dong)) hong.push("main đã có sao-luu.mjs mà không in «không áp dụng sau gộp»");
+  return hong;
+}
+
 const docFill = (text) => [...text.match(/export const FILL = \[([\s\S]*?)\];/)[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(ROOT, HO_SO, "kiem-ho-so.mjs");
@@ -89,9 +121,11 @@ if (isMain) {
   console.log(`  FILL nhánh ${vao.fillNhanh.length} bảng · origin/main ${vao.fillMain.length} bảng`);
   for (const l of ly) console.log(`ĐỎ: ${l}`);
   // Đột biến: lệnh sao lưu vòng 1 (đứng ở checkout chính, trước gộp) và FILL lệch.
-  const vong1 = readme.replace(/cd ~\/dev\/onehub-invest\/\.claude\/worktrees\/sync-cloud-che-ten\/pipeline && node \.\.\/_acceptance/, "cd ~/dev/onehub-invest/pipeline && node ../_acceptance");
   const khongDo = [];
-  if (vong1 === readme || !phanXet(vong1, vao).some((l) => /chưa có trên origin\/main/.test(l))) khongDo.push("lệnh sao lưu vòng 1");
+  const v1 = dotBienVong1(readme, vao, { saoLuuTrenMain: coTren("origin/main", SAO_LUU), shaMain: git("rev-parse", "origin/main").trim() });
+  if (!v1.apDung) console.log(`  ${v1.dong}`);
+  else if (!v1.doDuoc) khongDo.push("lệnh sao lưu vòng 1");
+  for (const h of tuKiemVong1()) khongDo.push(`tự kiểm vòng 1: ${h}`);
   if (!phanXet(readme, { ...vao, fillNhanh: vao.fillNhanh.slice(1) }).some((l) => /FILL/.test(l))) khongDo.push("FILL lệch");
   if (!phanXet(readme.replace("## 4. Cách lùi", "## 4. Lùi"), vao).some((l) => /thiếu mục/.test(l))) khongDo.push("thiếu mục cách lùi");
   if (ly.length) {
@@ -101,6 +135,6 @@ if (isMain) {
     console.log(`kiem-ho-so: THƯỚC KHÔNG PHÂN BIỆT — ${khongDo.join("; ")}`);
     process.exitCode = 3;
   } else {
-    console.log(`kiem-ho-so: XANH — ${lenh.length} lệnh chạy được theo đúng chỗ đứng; 3 đột biến đều đỏ`);
+    console.log(`kiem-ho-so: XANH — ${lenh.length} lệnh chạy được theo đúng chỗ đứng; ${v1.apDung ? 3 : 2} đột biến đều đỏ; tự kiểm vòng 1 hai chiều đạt`);
   }
 }
