@@ -1,0 +1,9 @@
+$ bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs
+# sha d259e1f563e5d8f52af520887dfde11056192ee6 · bắt đầu 2026-12-05T07:59:22Z · tải 6.91/9.78 · 14:59  up 11 days, 20:03, 2 users, load averages: 6.91 9.78 11.04
+moi-route: 19 lời gọi trên 12 đường openapi; route trả 500: 0; sai mã: 0
+chieu-do: bo-khuc-pb8 → 4 route trả 500 (đúng); duong-khong-mau → đúng; lookup-2-can → đúng; du-an-khong-co-1-toa → đúng
+seed-chay-lai: khúc PB8 áp hai lần, 6 bảng giữ nguyên số dòng
+chieu-do: seed-bo-chot-trung → đúng (bí danh, phát biểu nhân đôi)
+moi-route: đạt
+# xong 2026-12-05T07:59:34Z · tải lúc xong 7.34/9.77 · 14:59  up 11 days, 20:03, 2 users, load averages: 7.34 9.77 11.02
+__EXIT=0 · 12s
