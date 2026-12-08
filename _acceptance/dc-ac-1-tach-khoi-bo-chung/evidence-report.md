@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và chiều đỏ trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, sổ quyết định, diff; thử cách node 24.21 lọc ca trên tệp nháp)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7e805a4c9124f328c7d98651436aa5cff33b29f0
+verified_commit: 4c55902c5ebf14e8be3851d2e029089905cc5dcd
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -168,3 +168,7 @@ none — không eval nhiều lượt.
 ## Iterations
 
 Round 1: PASS @7e805a4c9 — E1–E7 mã 0, bốn chiều đỏ đỏ đúng thông điệp; chín suite xanh; chứng gốc lần hai 19,8 s so lần một 20,5 s.
+
+### Re-pin lần 1 — 2026-12-08, do sửa tích hợp: ngoại lệ _acceptance S4V-AC-5 + E4 (Mạnh 06/12)
+run_id: repin-20261208T015454Z-16213
+sha: 4c55902c5ebf14e8be3851d2e029089905cc5dcd · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
