@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 61a97ef433fb12426eaaf54c90c8bae83d270563
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: s01-bat-lich-can-da-roi

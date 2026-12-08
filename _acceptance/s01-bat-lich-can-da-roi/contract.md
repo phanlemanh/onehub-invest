@@ -5,7 +5,7 @@ slug: s01-bat-lich-can-da-roi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-29T12:27:42Z
 ---
@@ -117,4 +117,8 @@ Lượt đo thật chạy sau khi gộp, ngoài khoá s4 và khung DA56 (sau 17:
 
 - Mã do phiên s02 (làn ZCode) viết. LL dựng nhánh tích hợp và hồ sơ (GS giao 29/11). Vòng kênh: claudedp-2911-5, -8, -10.
 - Hồ sơ chẩn đoán của s02 ở máy thu: `~/dev/onehub-s02/research-local/s01-bat-lich-2911/bat-lich-ket-qua.md`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-1: Lượt thử lại lấy giá (firstWindow) còn đọc cứng khoá lịch cũ, nên căn có lịch theo tên truy vấn mới có thể thiếu giá mà không cảnh báo; lịch vẫn được bắt.
+  - Ngoài-3: Cùng chỗ với Ngoài-1 — tỉ lệ căn có giá của lượt thử có thể thấp hơn thực tế mà không có dấu hiệu báo; chạy lại lượt thu là bù được.
+  - Ngoài-4: Lịch tên truy vấn mới chỉ được thử bằng dữ liệu viết tay, chưa đi trọn từ bộ thu sang bộ nạp; lượt đo thật E7 sau gộp mới chứng.
 - [GIẢ ĐỊNH] Nguồn chỉ có hai tên truy vấn lịch. Bộ lọc nhận mọi `…AvailabilityCalendar…` nên một tên thứ ba cùng họ vẫn bắt được.
