@@ -5,7 +5,7 @@ slug: canh-bao-day-kho-rieng-nhan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-06-canh-bao-day-kho-rieng-nhan-design.md
 approved_by: Mạnh
 approved_at: 2026-12-06
@@ -97,3 +97,10 @@ Trục: kho (điều phối · nhận · riêng tư khác) × lời gọi (dispa
 - Đích gửi là hằng trong mã; launchd chạy mã từ checkout chính nên đổi kho xảy ra lúc kéo `main`, không cài lại plist.
 - Ca test ở tệp mới `scripts/canh-bao-day/kho-nhan.test.mjs` để không chồng `cai.test.mjs` mà VH15 sửa. `docs/ops/canh-bao-day.md`
   có thể chồng VH15: hàng gộp sau lấy main.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-1: Thẻ cổng và trang bằng chứng từng lệch nhau, s4-args.json còn là bản lượt 2; người đọc hồ sơ có thể hiểu sai tình trạng thẻ.
+  - Ngoài-2: Trang bằng chứng ghi sai lý do mang E5 sang cho một kết quả vẫn đạt.
+  - Ngoài-3: Sửa dữ liệu mẫu của E3, E4 về sau có thể không kích hai phép kiểm này chạy lại.
+  - Ngoài-5: Phép kiểm bộ test dữ liệu thật (E7) không chạm mã cảnh báo, nên không chứng minh thêm gì cho việc gửi đúng kho.
+  - Ngoài-6: Gõ tên kho điều phối dạng địa chỉ đầy đủ thì công cụ không chặn ngay mà báo lỗi gửi; token không đủ quyền ghi vào kho điều phối.
+  - Ngoài-7: Phép thử quyền chưa đo với ca thành công thật của gh; khuôn thật lộ ở bước kiểm quyền trên máy thu sau khi ký.

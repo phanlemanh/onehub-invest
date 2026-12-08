@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: canh-bao-day-kho-rieng-nhan
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 0ed528d3c01c19e774cb3f36e0e787affa3c971e
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: canh-bao-day-kho-rieng-nhan
@@ -22,7 +22,7 @@ Round 3. Mọi eval máy đạt; còn E6 (judgment) chờ người điền human
 | E3 | AC-3 | test | PASS (carry-forward từ round 1) |
 | E4 | AC-4 | test | PASS (carry-forward từ round 1) |
 | E5 | AC-5 | test | PASS |
-| E6 | AC-6 | judgment | PASS (judge đề xuất, chờ human_override) |
+| E6 | AC-6 | judgment | PASS (human_override: Mạnh 2026-12-08 — Đạt) |
 | E7 | AC-1 | test | PASS |
 
 ## Evidence
@@ -92,7 +92,7 @@ Ghi chú mốc giờ: round 3 không ghi giờ riêng cho từng lệnh; mọi `
   rationale: Hồ sơ áp có đủ năm thứ (trạng thái trước, số chạy thử, lệnh áp, cách lùi, lệnh kiểm sau) và mười bước đúng thứ tự, gồm ngưỡng 35′, kiểm thu hồi token cũ rồi xoá tệp. Có câu «Khoảng hở» (lượt gửi lỗi thoát 4, cảnh báo trễ không mất). Runbook nêu đích gửi là kho nhận, token chỉ chọn kho nhận với Contents đọc-ghi, Issues và Metadata chỉ đọc; không câu nào giao token cho agent.
   required_evidence:
     - (judge không nêu bằng-chứng-thiếu)
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-08 — Đạt
 
 ### Lệnh suite (hồi quy)
 
