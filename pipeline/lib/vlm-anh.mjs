@@ -8,7 +8,7 @@ import { coDauHieuBds, gatSo, laYeuCau, parsePost } from "../transform-zalo.mjs"
 import { localFile } from "../media-rows.mjs";
 import { textHash } from "./eval-labels.mjs";
 import { laChiAnh } from "./gop-anh.mjs";
-import { lanDang } from "./lan-dang.mjs";
+import { docAlbum, kemAlbum, lanDang } from "./lan-dang.mjs";
 import { loadStgPosts, testMarker } from "./test-posts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -162,9 +162,13 @@ export function chonTapDoc(posts, media, opts = {}) {
   return { tap, loai, bo };
 }
 
-/** Tập đọc từ DB local: bài thật qua loadStgPosts, ảnh theo dòng mới nhất có media_files. */
+/**
+ * Tập đọc từ DB local: bài thật qua loadStgPosts kèm khoá album (docAlbum, như transform-media và label-ghep), ảnh theo dòng mới nhất
+ * có media_files. Thiếu khoá album thì ảnh album ở xa bài chữ quá cửa sổ 120 giây rơi khỏi tập đọc (GT2 AC-5).
+ */
 export async function napTapDoc(client, opts = {}) {
-  const { posts } = await loadStgPosts(client, "zalo");
+  const { posts: bai } = await loadStgPosts(client, "zalo");
+  const posts = kemAlbum(bai, await docAlbum(client));
   const { rows } = await client.query(
     `SELECT DISTINCT ON (post_id) post_id, snapshot_id, media_files FROM stg_zalo_posts
      WHERE jsonb_typeof(media_files) = 'array' ORDER BY post_id, captured_at DESC`);

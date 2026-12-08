@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { chonTapDoc, danhSachAnh, demNhan, dichPhieu, kiemLoThat, luotTuDong, lyDoThieu, MAX_BYTES, rutMau, thongKeSha } from "../lib/vlm-anh.mjs";
+import { chonTapDoc, danhSachAnh, demNhan, dichPhieu, kiemLoThat, luotTuDong, lyDoThieu, MAX_BYTES, napTapDoc, rutMau, thongKeSha } from "../lib/vlm-anh.mjs";
+import { albumMetaOf } from "../import-airbnb.mjs";
 import { localFile } from "../media-rows.mjs";
 
 const SNAP = "hanoi__zalo-agent__2099-04-04T000000";
@@ -98,6 +99,50 @@ test("GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và
   const media = new Map([["c", { snapshot_id: SNAP, media_files: [f] }], ["a", { snapshot_id: SNAP, media_files: [f] }]]);
   const { tap } = chonTapDoc(posts, media, { goc });
   assert.deepEqual(tap[0].anh.map((x) => [x.nguon, x.cach]), [["rieng", "rieng"]]);
+});
+
+/**
+ * Client giả cho napTapDoc: trả dòng theo câu SQL (loadStgPosts, docAlbum kiểm cột + đọc album, media). Không DB.
+ * `coCot` false = DB chưa áp migration album của GT0.
+ */
+function clientTapDoc({ posts, media, album, coCot }) {
+  return {
+    async query(sql) {
+      if (/information_schema\.columns/.test(sql)) return { rows: coCot ? [{ "?column?": 1 }] : [] };
+      if (/album_meta IS NOT NULL/.test(sql)) {
+        if (!coCot) throw new Error("napTapDoc: đọc album_meta khi DB chưa có cột");
+        return { rows: [...album].map(([post_id, album_meta]) => ({ post_id, album_meta })) };
+      }
+      if (/jsonb_typeof\(media_files\)/.test(sql)) return { rows: [...media].map(([post_id, m]) => ({ post_id, ...m })) };
+      if (/author_hash/.test(sql)) return { rows: posts };
+      throw new Error(`clientTapDoc: câu SQL lạ ${sql.slice(0, 60)}`);
+    },
+  };
+}
+
+test("GT2 AC-5 napTapDoc: ảnh album cách bài chữ quá 120 giây vẫn vào tập đọc, mang cach album; DB chưa có cột thì rơi về luật giờ", async (t) => {
+  const { goc, ghi } = gocTam(t);
+  const meta = (thu) => albumMetaOf({ meta: { albumMeta: { group_layout_id: "gl-xa", id_in_group: thu, total_item_in_group: 2 } } });
+  assert.ok(meta("1"), "fixture: bộ nạp GT0 phải ra album_meta");
+  const posts = [
+    { post_id: "chu", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI },
+    { post_id: "gan", text: "https://example.test/g1.jpg", snapshot_id: SNAP, posted_at: luc(30), ...NGUOI },
+    { post_id: "xa", text: "https://example.test/g2.jpg", snapshot_id: SNAP, posted_at: luc(600), ...NGUOI },
+  ];
+  const media = new Map([
+    ["gan", { snapshot_id: SNAP, media_files: [ghi("gan.jpg", anhSo(201))] }],
+    ["xa", { snapshot_id: SNAP, media_files: [ghi("xa.jpg", anhSo(202))] }],
+  ]);
+  const album = new Map([["gan", meta("1")], ["xa", meta("2")]]);
+  const co = await napTapDoc(clientTapDoc({ posts, media, album, coCot: true }), { goc });
+  const b = co.tap.find((x) => x.post_id === "chu");
+  assert.ok(b, "GT2 AC-5 bài chữ phải vào tập đọc");
+  assert.deepEqual(b.anh.map((a) => a.cach).sort(), ["album", "album"], `GT2 AC-5 ảnh album xa bài chữ rơi khỏi tập đọc của post_id chu: ${JSON.stringify(b.anh.map((a) => a.cach))}`);
+  assert.equal(co.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-da-gan", "GT2 AC-5 bài ảnh xa phải được gán qua album");
+  // Đối chứng: DB chưa có cột album_meta → luật giờ, ảnh xa không có bài chữ, không lỗi (AC-10).
+  const khong = await napTapDoc(clientTapDoc({ posts, media, album, coCot: false }), { goc });
+  assert.deepEqual(khong.tap.find((x) => x.post_id === "chu").anh.map((a) => a.cach), ["suy-ra"]);
+  assert.equal(khong.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-khong-gan");
 });
 
 test("đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử", (t) => {
