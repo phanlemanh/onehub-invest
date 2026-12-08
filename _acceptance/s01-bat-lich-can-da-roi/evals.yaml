@@ -55,6 +55,7 @@ evals:
     executor: script
     layer: backend-effect
     cmd: "đo sau gộp — lệnh SQL ở contract.md §Đường đo, trên snapshot của lượt đo thật"
+    status: not-run
     paths: [_acceptance/s01-bat-lich-can-da-roi/contract.md]
     expected: "co_lich / (can - da_roi) ≥ 90% (Mạnh chốt ở Cổng Phạm vi 29/11); da_roi đếm riêng. Hiện tại 0/70. Chạy sau gộp, ngoài khoá s4 và khung DA56."
     evidence_required: [run_id, verifier, verified_at, output]
@@ -70,12 +71,21 @@ evals:
     executor: test
     cmd: config:executors.test.zc28_collector
     paths: [collector/src/collectors/airbnb-listing.ts]
-    expected: "exit 0; 'ℹ tests 205', 'ℹ fail 0' (đo S1 29/11 trên 22405c8f0); should-NOT-fire: '✖'"
+    expected: "exit 0; 'ℹ fail 0'; số ca 'ℹ tests' ≥ 205 (đo S1 29/11 trên 22405c8f0: 205; bản sửa claudedp-0812-4 thêm 7 ca); should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9b
     criterion: AC-9
     executor: test
     cmd: config:executors.test.zc28_pipeline
+    long_running: 120
     paths: [pipeline/import-airbnb.mjs, pipeline/package.json]
     expected: "Tập ca trượt trên nhánh = tập ca trượt trên origin/main cùng DB lượt (đối chứng); không ca mới trượt. Cần khoá s4. Lần chạy của s02 trên f58edd60a 29/11 trượt ≥ 12 ca nhóm PTD/PCT/TDT (migration 096–113), chưa đối chứng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9c
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/import-airbnb.mjs, pipeline/package.json, pipeline/test-nua.json]
+    expected: "exit 0 hoặc tập ca trượt bằng tập ca trượt trên origin/main cùng DB lượt; không ca mới trượt. Eval trùng chuỗi lệnh suite pipeline_that chỉ để khai long_running (lượt chấm 1 chạy quá 30 phút, BLOCKED)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
