@@ -2,14 +2,16 @@
 # chay-thu-lui.sh — DA3: chạy thử cách lùi (hồ sơ áp mục 4) trên DB THỬ chép từ DB máy thu (db/db-thu.sh), KHÔNG chạm `oneinvest`.
 # Chụp trạng thái → dựng thẻ, áp S07, S10, S16 bằng CLI (giữ rule_id lệnh in ra) → đảo đúng danh sách rule_id ấy → so với trước áp.
 # Thoát 1 ở kiểm đầu tiên sai. Chạy từ gốc worktree, dưới khoá s4: bash _acceptance/bang-noi-ma-du-an/lui/chay-thu-lui.sh
+# Nguồn chép theo DA3_NGUON như các probe DA3 (_chung.sh): vắng → db/db-thu.sh chép oneinvest của chính máy (máy thu); trên M5 đặt
+# DA3_NGUON=oneinvest_may_thu để dựng từ bản chép DB máy thu, cùng gốc với the-S07.md và E9 (08/12, chấm-2 đo hai DB lệch nhau).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-T=oneinvest_p4_da3_lui
-[ "$T" != oneinvest ] || exit 2
+source "$ROOT/_acceptance/bang-noi-ma-du-an/probes/_chung.sh"
+T=oneinvest_suite_da3_lui
 export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$T"
 Q(){ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d "$T" -Atc "$1"; }
 RA="$ROOT/.acceptance-runs/bang-noi-ma-du-an/lui"; mkdir -p "$RA"
-trap 'bash "$ROOT/db/db-thu.sh" "$T" --xoa >/dev/null 2>&1 || true' EXIT
+trap 'xoa_thu "$T"' EXIT
 hong(){ echo "LUI DO: $*"; exit 1; }
 # Trạng thái so sánh: số dòng bốn bảng, băm dòng S08/S09 của project_links, băm asset_nodes, băm bí danh còn hiệu lực, dòng nối DA3.
 trang_thai(){
@@ -20,7 +22,7 @@ trang_thai(){
   Q "SELECT count(*) FROM project_links WHERE source IN ('S07','S10','S16') AND status = 'noi'"
 }
 
-echo "== dựng $T ($(date -u +%H:%M:%SZ))"; bash "$ROOT/db/db-thu.sh" "$T"
+echo "== dựng $T từ ${DA3_NGUON:-oneinvest của máy này} ($(date -u +%H:%M:%SZ))"; dung_thu "$T"
 TRUOC="$(trang_thai)"; echo "trước:"; echo "$TRUOC"
 cd "$ROOT/pipeline"
 LUAT=()
