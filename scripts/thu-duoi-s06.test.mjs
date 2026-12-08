@@ -54,12 +54,18 @@ case "$argv" in
     fi
     [ "\${SHIM_COLLECT_CHET:-0}" = "1" ] && kill -9 $$   # ZC27: bộ thu chết giữa chừng (bị giết bằng tín hiệu)
     rc="\${SHIM_COLLECT_RC:-0}"
+    # ZC30: SHIM_COLLECT_LOI_VUNG nêu vùng lỗi — khi CÓ danh sách thì vùng ngoài danh sách thành công
+    case ",\${SHIM_COLLECT_LOI_VUNG-}," in
+      *",\${city},"*) ;;
+      *) [ "\${SHIM_COLLECT_LOI_VUNG-}" != "" ] && rc=0 ;;
+    esac
     [ "$rc" -ne 0 ] && exit "$rc"
     mkdir -p "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000"
     echo x > "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000/manifest.json"
     exit 0 ;;
   *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp soát sổ nạp bền airbnb_snapshots
     city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
+    case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
     moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"
     [ -z "$moi" ] && exit 0
     case ",\${SHIM_DA_NAP-}," in
@@ -219,6 +225,77 @@ test("0412-5: RC=1 có sẵn (nạp lỗi) + transform lỗi → vẫn thoát 1"
   const tr = docLog(t).filter((d) => d.startsWith("transform"));
   assert.equal(tr.length, 1, "transform vẫn chạy một lần sau nạp lỗi");
   dung(t);
+});
+
+// — ZC30 (claudedp-0512-14, Ngoài-1 hồ sơ s03-liet-ke): thoát sớm GIỮA vòng vùng —
+// ĐÃ nạp ít nhất một vùng → transform chạy trước khi thoát, GIỮ mã thoát cũ; chưa
+// nạp vùng nào → không gọi transform (hành vi cũ).
+const caThoatSom = (suaEnv) => {
+  const t = moiTruong();
+  const kq = chay(t, { THU_DUOI_S06_VUNG: "hanoi hcmc", ...suaEnv });
+  return { t, kq };
+};
+
+test("ZC30: vùng đầu nạp xong, vùng sau collect lỗi 5 → transform MỘT lần sau import, thoát 5 giữ mã", () => {
+  const { t, kq } = caThoatSom({ SHIM_COLLECT_LOI_VUNG: "hcmc", SHIM_COLLECT_RC: 5 });
+  assert.equal(kq.status, 5, `mã thoát cũ phải giữ nguyên — ${kq.status} (stderr ${kq.stderr})`);
+  const log = docLog(t);
+  const tr = log.filter((d) => d.startsWith("transform"));
+  assert.equal(tr.length, 1, `đúng một lời transform — log=${JSON.stringify(log)}`);
+  assert.match(tr[0], /--phan-moi/);
+  const viTr = log.findIndex((d) => d.startsWith("transform"));
+  const cuoiImport = Math.max(...log.keys().filter((i) => log[i].startsWith("import")));
+  assert.ok(viTr > cuoiImport, `transform phải sau import (${viTr} ≤ ${cuoiImport})`);
+  dung(t);
+});
+
+test("ZC30: cả hai vùng collect lỗi, chưa nạp vùng nào → KHÔNG gọi transform, thoát 5", () => {
+  const { t, kq } = caThoatSom({ SHIM_COLLECT_RC: 5 });
+  assert.equal(kq.status, 5, kq.stderr);
+  assert.equal(docLog(t).filter((d) => d.startsWith("transform")).length, 0, "chưa nạp vùng nào thì không transform");
+  dung(t);
+});
+
+test("ZC30: import lỗi không tính là đã nạp → vùng sau lỗi 5 thoát không transform", () => {
+  const { t, kq } = caThoatSom({ SHIM_COLLECT_LOI_VUNG: "hcmc", SHIM_COLLECT_RC: 5, SHIM_IMPORT_RC: 1 });
+  assert.equal(kq.status, 5, kq.stderr);
+  assert.equal(docLog(t).filter((d) => d.startsWith("transform")).length, 0);
+  dung(t);
+});
+
+test("ZC30: vùng đầu nạp xong, vùng sau tra-stg lỗi → transform MỘT lần, thoát 1", () => {
+  const { t, kq } = caThoatSom({ SHIM_STG_LOI_VUNG: "hcmc" });
+  assert.equal(kq.status, 1, `— ${kq.status} (stderr ${kq.stderr})`);
+  const tr = docLog(t).filter((d) => d.startsWith("transform"));
+  assert.equal(tr.length, 1, `— log=${JSON.stringify(docLog(t))}`);
+  assert.match(tr[0], /--phan-moi/);
+  dung(t);
+});
+
+test("ZC30 ca phá: bỏ transform khỏi thoat_som → ca chính mất điều kiện đỏ (thoát sớm không còn transform)", () => {
+  const ban = readFileSync(join(REPO, "scripts", "thu-duoi-s06.sh"), "utf8");
+  const khoi = [
+    '  if [ "${DA_NAP:-0}" = "1" ]; then',
+    '    node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \\',
+    '      || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"',
+    '  fi',
+    '',
+  ].join("\n");
+  assert.ok(ban.includes(khoi), "đột biến phải khớp mã thật — phép đo mất chiều đỏ");
+  const tep = join(mkdtempSync(join(tmpdir(), "zc30-pha-")), "wrapper-pha.sh");
+  writeFileSync(tep, ban.replace(khoi, ""));
+  process.env.THU_DUOI_S06_TEST_WRAPPER = tep;
+  try {
+    const { t, kq } = caThoatSom({ SHIM_COLLECT_LOI_VUNG: "hcmc", SHIM_COLLECT_RC: 5 });
+    assert.equal(kq.status, 5, kq.stderr);
+    assert.equal(
+      docLog(t).filter((d) => d.startsWith("transform")).length, 0,
+      "bản phá phải KHÔNG gọi transform khi thoát sớm — tức ca chính trên sẽ đỏ ở «tr.length === 1»",
+    );
+    dung(t);
+  } finally {
+    delete process.env.THU_DUOI_S06_TEST_WRAPPER;
+  }
 });
 
 // — claudedp-2611-27 (1): tập vùng cấu hình được, MẶC ĐỊNH bằng đúng phạm vi đã đo (một vùng) —

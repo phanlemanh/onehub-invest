@@ -1,0 +1,24 @@
+schema_version: 1
+feature_slug: thu-duoi-s06-transform-khi-dung-som
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.zc30_test
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; 'ℹ tests 43', 'ℹ pass 43', 'ℹ fail 0'; năm dòng '✔ ZC30' (vùng sau collect lỗi 5 · cả hai vùng collect lỗi · import lỗi không tính · vùng sau tra-stg lỗi · ca phá)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.zc30_dot_bien
+    paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs]
+    expected: "exit 0; 'ban that: 5 ca ZC30 xanh'; bốn dòng 'DOT-BIEN-BI-BAT' (truoc-zc30 2 ca · bo-danh-dau-da-nap 2 ca · mat-ma-thoat 4 ca · transform-khong-dieu-kien 2 ca); cuối 'DOT-BIEN-ZC30 OK'; should-NOT-fire: 'BAN-THAT-DO', 'KHONG-TIM-THAY', 'DOT-BIEN-SAI'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.zc30_pham_vi
+    paths: [scripts/thu-duoi-s06.sh, _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs]
+    expected: "exit 0; 'tệp đổi ngoài hồ sơ: 2, đều trong vùng'; 'exit trần 0'; 'trap TERM/INT không gọi transform'; cuối 'PHAM-VI-ZC30 OK'; should-NOT-fire: 'PV-NGOAI-VUNG', 'PV-EXIT-TRAN', 'PV-TRAP-GOI-TRANSFORM', 'PV-KHONG-THAY-VONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
