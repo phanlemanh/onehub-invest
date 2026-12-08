@@ -20,7 +20,9 @@ human_signoff:
 | E3 | AC-3 | test | PASS |
 | E4 | AC-4, AC-6 | script | PASS |
 | E5 | AC-5 | script | PASS |
-| E6 | AC-7 | script | PASS (chạy ở máy thu) |
+| E6 | AC-7 | script | PASS |
+
+E6 chạy ở máy thu (Mac mini), không chạy trên M5: xem khối Evidence của E6.
 
 ## Evidence
 
