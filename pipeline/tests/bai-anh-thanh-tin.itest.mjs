@@ -317,6 +317,29 @@ test("GT9-AC-4 năm bài cùng tệp của hai người, một bài mang nhãn: 
   });
 });
 
+// Vế «bài có nhãn riêng thì dùng nhãn riêng» của AC-4 (vòng 5 chỉ ra db.sh không đo vế này): hai bài cùng tệp, mỗi bài một nhãn giá
+// khác nhau; bài thứ ba không nhãn đụng hai nhãn nên là nhan-xung-dot. Mỗi bài có nhãn phải đi với đúng nhãn của nó, sổ lẫn tin.
+test("GT9-AC-4 bài có nhãn riêng dùng nhãn riêng: sổ và giá tin theo nhãn của chính bài", async () => {
+  await ca(async () => {
+    const a1 = await bai({ sender: "s_gt9_ac4_A", at: "2026-11-16T01:00:00Z", anh: ["h_gt9_ac4_rieng"] });
+    const a2 = await bai({ sender: "s_gt9_ac4_B", at: "2026-11-16T02:00:00Z", anh: ["h_gt9_ac4_rieng"] });
+    const b = await bai({ sender: "s_gt9_ac4_C", at: "2026-11-16T03:00:00Z", anh: ["h_gt9_ac4_rieng"] });
+    const l1 = await nhan(a1);
+    const l2 = await nhan(a2, { price_min_vnd: 5_000_000_000 });
+    await batCongTac();
+    await nap();
+    const [s1, s2, sb] = [await so_(a1), await so_(a2), await so_(b)];
+    assert.equal(sb?.reason, "nhan-xung-dot", "bài không nhãn đụng hai nhãn");
+    assert.equal(s1?.outcome, "accepted"); assert.equal(Number(s1.label_id), Number(l1), "a1 dùng nhãn của chính a1");
+    assert.equal(s2?.outcome, "accepted"); assert.equal(Number(s2.label_id), Number(l2), "a2 dùng nhãn của chính a2");
+    const [t1, t2] = [await tinCua(a1), await tinCua(a2)];
+    assert.ok(t1 && t2, "mỗi bài có nhãn thành tin");
+    assert.notEqual(t1.offer_id, t2.offer_id, "hai nhãn khác giá là hai tin");
+    assert.equal(Number(t1.price_vnd), 3_200_000_000, "giá tin a1 theo nhãn a1");
+    assert.equal(Number(t2.price_vnd), 5_000_000_000, "giá tin a2 theo nhãn a2");
+  });
+});
+
 // AC-5: ma trận viết trước. Tin chữ: người s_gt9_ac5, SĐT 0912345678, bán 900 triệu, 70 m², 2 PN. Giá nền dưới 1 tỷ để ô «khác loại»
 // có cùng giá mà không thành giá thuê phi lý: chỉ loại tin khác. Mỗi ô một bài ảnh ở nhóm khác (không ghép vào bài chữ theo cửa sổ).
 // `cot` là cột mà ô đo, nêu trong thông điệp. Bốn ô trùng không sinh tin, sổ ghi trung-tin-chu; bốn ô không trùng thành tin riêng.

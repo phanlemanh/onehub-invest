@@ -163,6 +163,11 @@ test("xetBaiAnh: tệp mang hai nhãn khác nhau → nhan-xung-dot; bài có nh�
   assert.equal(theo.a1.outcome, "accepted");
   assert.equal(theo.a2.outcome, "accepted");
   assert.equal(r.parsed.length, 2);
+  // Quan hệ, không chỉ «được nhận» (vòng 5, AC-4): mỗi bài đi với đúng nhãn của chính nó, kể cả giá trong tin.
+  assert.equal(theo.a1.label_id, 1, "a1 dùng nhãn riêng 1"); assert.equal(theo.a1.label_post_id, "a1");
+  assert.equal(theo.a2.label_id, 2, "a2 dùng nhãn riêng 2"); assert.equal(theo.a2.label_post_id, "a2");
+  const gia = Object.fromEntries(r.parsed.map((p) => [p.post.post_id, p.priceVnd]));
+  assert.deepEqual(gia, { a1: 3_200_000_000, a2: 5_000_000_000 }, "giá tin theo nhãn riêng của từng bài");
 });
 
 test("xetBaiAnh: thiếu cả người đăng lẫn SĐT → thieu-nguoi-dang; có SĐT trong nhãn thì nhận (Review Focus 2)", () => {
