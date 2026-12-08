@@ -1,14 +1,11 @@
-# Review findings: bai-anh-thanh-tin-s03 (vòng 5)
+# Review findings: bai-anh-thanh-tin-s03 (vòng 6)
 
 ## Trong hợp đồng
 
-- **Hình dạng 3: «chuỗi có mặt» thay cho quan hệ. Bài có nhãn riêng chỉ được kiểm là accepted, không kiểm nó dùng đúng nhãn riêng**
-  AC: AC-4
-  file: `pipeline/lib/bai-anh-thanh-tin.test.mjs:163`
-  severity: medium
-  source: measurement
-  detail: Ca «xetBaiAnh: tệp mang hai nhãn khác nhau → nhan-xung-dot; bài có nhãn riêng vẫn dùng nhãn riêng» hứa một quan hệ: bài a1 đi với nhãn 1, bài a2 đi với nhãn 2 (giá 5 tỷ). Nhưng các assert chỉ là `theo.a1.outcome === "accepted"`, `theo.a2.outcome === "accepted"` và `r.parsed.length === 2`. Nếu lõi gán cùng một nhãn cho cả hai bài (vd cả hai lấy label_id 1, giá 3,2 tỷ), cả ba assert vẫn xanh. Không có assert nào so `theo.a1.label_id` với 1, `theo.a2.label_id` với 2, hay giá của tin a2. Thêm nữa, db.sh GT9-AC-4 chỉ chạy các ca itest có tên «GT9-AC-4 …», nên vế «bài có nhãn riêng dùng nhãn riêng» trong expected của E4 không có phép đo nào trong lệnh của eval.
-  rationale: AC-4 nói rõ «bài có nhãn riêng thì dùng nhãn riêng», và phép đo hiện không bắt được lỗi gán nhầm nhãn.
+Không có mục mới ở vòng 6.
+
+- Mục AC-4 của vòng 5 («bài có nhãn riêng chỉ được kiểm là accepted») đã sửa ở 81a2005a0: test thuần `pipeline/lib/bai-anh-thanh-tin.test.mjs:166` nay so `label_id`, `label_post_id` của từng bài và giá tin 3,2 tỷ / 5 tỷ; itest mới «GT9-AC-4 bài có nhãn riêng dùng nhãn riêng …» nằm trong tập db.sh GT9-AC-4 chạy (E4 vòng 6: 2 ca đạt). Theo đọc mã, gán nhầm một nhãn cho cả hai bài sẽ làm đỏ các assert này; người chấm chưa chạy đột biến để chứng điều đó.
+- Mốc dữ liệu E10 (094f68be7): `DELETE FROM stg_zalo_posts WHERE captured_at > GT9_CAT` chạy sau rào tên DB `oneinvest_suite_*` (`probes/do-may-thu.mjs:19`), nên chỉ chạm bản chép. Ngưỡng 60–95 và dung sai giữ nguyên; điều kiện mới khớp lời Mạnh ở dòng sổ d-20261208T090553Z-51.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 

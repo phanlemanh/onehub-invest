@@ -1,166 +1,171 @@
 ---
 schema_version: 2
 feature_slug: bai-anh-thanh-tin-s03
-verdict: REJECT
-failed_evals: ["E10"]
-reason: "REJECT theo phán GS 08/12, hai lý do trong hợp đồng. AC-4: test pipeline/lib/bai-anh-thanh-tin.test.mjs:163 chỉ kiểm bài có nhãn riêng được nhận, không kiểm bài dùng đúng nhãn riêng, và db.sh GT9-AC-4 không có phép đo cho vế này. AC-10 (E10): ngày 15/11 ra 53 tin mới, dưới 60 quá 10% (mức tối thiểu 54), ba ngày còn lại trong khoảng. Ca đỏ pipeline_a (thuoc-tinh-s06-nguon-khac) là lỗi ngoài hợp đồng, do TS1, đã giao sửa (P2, #725); không tính vào lý do REJECT."
+verdict: PENDING-JUDGMENT
+failed_evals: []
+reason: "Vòng 6 trên M5 ở 094f68be7: mọi eval máy (E1–E8, E10–E13) và bảy lệnh suite thoát 0. AC-4 có phép đo vế «bài có nhãn riêng dùng nhãn riêng» (81a2005a0). AC-10 đo trên bài thu tới mốc 01/12 16:04:57Z theo lời Mạnh «GT9 AC-10: A» (d-20261208T090553Z-51): 15/11 = 54, lệch đúng 10% có lý do, ba ngày còn lại trong 60–95. E9 judgment chờ người điền human_override."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ab8f19ccb52aeb808db9314ba94ef92e7be77efb
+verified_commit: 094f68be7c520491ba90da5d780d36b5c3fcfeea
 human_signoff:
 ---
 
 # Evidence Report: bai-anh-thanh-tin-s03
 
-Vòng 5 ở ab8f19ccb (gộp main b53155a3b, không đổi mã GT9 riêng). Verdict REJECT theo phán GS 08/12 với hai lý do trong hợp đồng: AC-4 (phép đo của E4 không kiểm bài dùng đúng nhãn riêng, xem «Trong hợp đồng» ở review-findings.md) và AC-10 (E10 đỏ: ngày 15/11 ra 53 tin mới). Lệnh suite pipeline_a đỏ một ca do TS1 (lỗi ngoài hợp đồng, đã giao sửa), không tính vào lý do REJECT.
+Vòng 6 ở 094f68be7 (lấy main có bản sửa TS1, AC-4 thêm phép đo vế «bài có nhãn riêng dùng nhãn riêng», E10 đo trên bài thu tới mốc 01/12 16:04:57Z theo lời Mạnh «GT9 AC-10: A», dòng sổ d-20261208T090553Z-51). Chạy trọn trên M5, DB nguồn của bản chép là oneinvest_may_thu. Mọi eval máy và bảy lệnh suite thoát 0. E9 (judgment) giữ đề xuất PASS của vòng 5 vì ba tệp nó soát không đổi; verdict PENDING-JUDGMENT, chờ người điền human_override.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
 | E1 | AC-1 | script | PASS |
 | E2 | AC-2 | script | PASS |
 | E3 | AC-3 | script | PASS |
-| E4 | AC-4 | script | lệnh xanh, phép đo thiếu vế «dùng nhãn riêng» (lý do REJECT trong hợp đồng) |
+| E4 | AC-4 | script | PASS |
 | E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
 | E7 | AC-7 | script | PASS |
 | E8 | AC-8 | script | PASS |
-| E9 | AC-9 | judgment | đề xuất PASS, chờ người điền human_override |
+| E9 | AC-9 | judgment | đề xuất PASS (mang từ vòng 5, tệp soát không đổi), chờ người điền human_override |
+| E10 | AC-10 | script | PASS |
 | E11 | AC-11 | script | PASS |
-| E10 | AC-10 | script | FAIL |
 | E12 | AC-9 | script | PASS |
 | E13 | AC-2 | script | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-bai-anh-thanh-tin-s03-E1-r5
+  run_id: bai-anh-thanh-tin-s03-E1-20261208T090908-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:10:19Z
   output: |
     db.sh: XANH GT9-AC-1 — 1 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E2
-  run_id: minted-bai-anh-thanh-tin-s03-E2-r5
+  run_id: bai-anh-thanh-tin-s03-E2-20261208T091019-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:11:26Z
   output: |
     db.sh: XANH GT9-AC-2 — 1 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E3
-  run_id: minted-bai-anh-thanh-tin-s03-E3-r5
+  run_id: bai-anh-thanh-tin-s03-E3-20261208T091126-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:21:03Z
   output: |
     db.sh: XANH GT9-AC-3 — 26 ca đạt, 0 ca hỏng (pipeline/lib/bai-anh-thanh-tin.test.mjs + pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E4
-  run_id: minted-bai-anh-thanh-tin-s03-E4-r5
+  run_id: bai-anh-thanh-tin-s03-E4-20261208T092103-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:23:06Z
   output: |
-    db.sh: XANH GT9-AC-4 — 1 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
+    db.sh: XANH GT9-AC-4 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
+    Ca mới «GT9-AC-4 bài có nhãn riêng dùng nhãn riêng: sổ và giá tin theo nhãn của chính bài» (81a2005a0) so label_id của từng bài với nhãn của chính nó và giá tin 3,2 tỷ / 5 tỷ; vòng 5 chỉ có 1 ca.
 
 - eval: E5
-  run_id: minted-bai-anh-thanh-tin-s03-E5-r5
+  run_id: bai-anh-thanh-tin-s03-E5-20261208T092306-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:29:17Z
   output: |
     db.sh: XANH GT9-AC-5 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E6
-  run_id: minted-bai-anh-thanh-tin-s03-E6-r5
+  run_id: bai-anh-thanh-tin-s03-E6-20261208T092917-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:30:25Z
   output: |
     db.sh: XANH GT9-AC-6 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E7
-  run_id: minted-bai-anh-thanh-tin-s03-E7-r5
+  run_id: bai-anh-thanh-tin-s03-E7-20261208T093025-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:35:11Z
   output: |
     db.sh: XANH GT9-AC-7 — 5 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E8
-  run_id: minted-bai-anh-thanh-tin-s03-E8-r5
+  run_id: bai-anh-thanh-tin-s03-E8-20261208T093511-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/db.sh
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:37:24Z
   output: |
     db.sh: XANH GT9-AC-8 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
 
 - eval: E10
-  run_id: tay-r5-E10-20261208T001610Z
-  exit_code: 1
+  run_id: bai-anh-thanh-tin-s03-E10-20261208T100712-m5r6
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu.sh
-  verified_at: 2026-12-08T00:42:08Z
-  status: FAIL, chạy tay trên M5 ngoài lượt kit (long_running 45), GT9_NGUON=oneinvest_may_thu, 25,97 phút
+  verified_at: 2026-12-08T10:28:02Z
+  status: PASS, long_running 45 (khai trong evals.yaml), GT9_NGUON=oneinvest_may_thu, 1250 giây (20,8 phút)
   output: |
-    - Kết quả: ĐỎ — tin mới 2026-11-15 = 53 ngoài 60–95
-    | 2026-11-15 | 53 | 55 | 60–95 |
-    | 2026-11-16 | 68 | 37 | 60–95 |
+    - Mốc dữ liệu: chỉ bài S03 thu tới 2026-12-01T16:04:57Z (bỏ 61281 bài thu sau mốc trên bản chép; Mạnh «GT9 AC-10: A» 08/12)
+    - Kết quả: XANH — mọi ngưỡng đạt
+    - Ngày lệch trong dung sai: 2026-11-15 = 54 ngoài 60–95, trong ±10% biên; lý do: Chủ nhật, 6.965 bài (ít nhất 4 ngày); ngày đầu sau mốc dồn tin tồn vì kho bài bắt đầu 14/11 18:00
+    | 2026-11-15 | 54 | 55 | 60–95 |
+    | 2026-11-16 | 70 | 41 | 60–95 |
     | 2026-11-17 | 77 | 20 | 60–95 |
     | 2026-11-18 | 88 | 15 | 60–95 |
-    Tin tồn 15–18/11: 127.
-    Tổng tin đọc từ ảnh sống: 1350. Đối chứng bỏ bộ chặn: 1970.
-    | Kết quả | Lý do | Bài |
-    - Sống: 10781 (tắt) → 10781 (bật); mất 0; cột đổi 0.
-    - Tắt: 117.4 · 169.1 · 167.9 giây (trung vị 167.9) · bật: 143.6 · 129.9 · 174.2 giây (trung vị 143.6) · chậm thêm theo trung vị -24.2 giây (trần 10).
+    Tin tồn 15–18/11: 131.
+    Tổng tin đọc từ ảnh sống: 1198. Đối chứng bỏ bộ chặn: 1747.
+    - Sống: 9984 (tắt) → 9984 (bật); mất 0; cột đổi 0.
+    - Tắt: 104.6 · 129.2 · 159.5 giây (trung vị 129.2) · bật: 109.1 · 103.8 · 134.8 giây (trung vị 109.1) · chậm thêm theo trung vị -20.1 giây (trần 10).
     - Lời gọi mạng trong mô-đun: không có.
-    | offer_price_rank | 715136 | 0 | 1350 | 0 |
-    | project_area_band | 1520 | 0 | 0 | 0 |
-    | project_source_baseline | 3535 | 0 | 0 | 0 |
-    do-may-thu: ĐỎ — tin mới 2026-11-15 = 53 ngoài 60–95
+    | offer_price_rank | 752344 | 0 | 1198 | 0 |
+    | project_area_band | 1548 | 0 | 0 | 0 |
+    | project_source_baseline | 3635 | 0 | 0 | 0 |
+    do-may-thu: XANH
 
 - eval: E11
-  run_id: minted-bai-anh-thanh-tin-s03-E11-r5
+  run_id: bai-anh-thanh-tin-s03-E11-20261208T093724-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:37:24Z
   output: |
+    do-dung: 1/100 tin sai · cận trên Wilson 95% 5.4% (trần 10.0%)
+    do-dung: đối chứng đổi 11 dòng thành sai → 12/100 · cận trên 19.8%
     do-dung: XANH
 
 - eval: E12
-  run_id: minted-bai-anh-thanh-tin-s03-E12-r5
+  run_id: bai-anh-thanh-tin-s03-E12-20261208T093724-m5r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:37:24Z
   output: |
     XANH luật 7: câu gốc trên origin/main còn nguyên, phần thêm trong khối LUAT7-GT9, có ROADMAP §3 mục 57 và ADR-0018
 
 - eval: E13
-  run_id: tay-r5-E13-20261208T011309Z
+  run_id: bai-anh-thanh-tin-s03-E13-20261208T111016-m5r6
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pipeline_that
-  verified_at: 2026-12-08T02:13:50Z
-  status: PASS, chạy tay trên M5 ngoài lượt kit (long_running 75), 60,7 phút
+  verified_at: 2026-12-08T12:08:48Z
+  status: PASS, long_running 75 (khai trong evals.yaml), 3512 giây (58,5 phút)
   output: |
     suite-neu-doi: chạy pipeline_that — đổi db/migrations/119_s03_image_reads.sql (+6 tệp trong vùng)
+    chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
     ℹ tests 37
     ℹ pass 37
     ℹ fail 0
     ℹ skipped 0
-    ℹ duration_ms 3626622.833833
+    ℹ duration_ms 3494966.995375
 
 ### Judgment
 
@@ -176,75 +181,73 @@ Vòng 5 ở ab8f19ccb (gộp main b53155a3b, không đổi mã GT9 riêng). Verd
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r5
+  run_id: m5r6-SUITE-agent-20261208T093724
   exit_code: 0
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:42:29Z
+  output: |
+    tests 432, pass 431, fail 0, skipped 1
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-lint-r5
+  run_id: m5r6-SUITE-app-20261208T094229
   exit_code: 0
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:42:48Z
+  output: |
+    tsc sạch; lint 0 lỗi, 5 cảnh báo
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-test_a-r5
-  exit_code: 1
-  verified_at: 2026-12-07T23:48:16Z
+  run_id: m5r6-SUITE-pipeline_a-20261208T094248
+  exit_code: 0
+  verified_at: 2026-12-08T09:53:00Z
   output: |
-    tests 524, pass 502, fail 1, skipped 21
-    Ca đỏ: pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs:26 «nhánh không sửa bộ đọc hay transform của S03, S05»
-    Thông điệp: nhánh sửa tệp của nguồn khác: pipeline/transform-zalo.mjs
-    Ghi theo phán GS 08/12: lỗi ngoài hợp đồng, do TS1, đã giao sửa (P2, #725); không tính vào lý do REJECT.
-    Nhánh có móc docBaiAnh trong pipeline/transform-zalo.mjs (transform của S03), nên ca bảo vệ S06 báo tệp này bị sửa.
+    tests 523, pass 502, fail 0, skipped 21 (ca TS1 đỏ ở vòng 5 đã gỡ khỏi bộ chung qua #725)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-test_b-r5
+  run_id: m5r6-SUITE-pipeline_b-20261208T095300
   exit_code: 0
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:55:35Z
+  output: |
+    tests 1058, pass 1056, fail 0, skipped 2
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-test_lint_rules-r5
+  run_id: m5r6-SUITE-ui_lint_rules-20261208T095536
   exit_code: 0
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:55:37Z
+  output: |
+    tests 165, pass 165, fail 0
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-bai-anh-thanh-tin-s03-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r5
+  run_id: m5r6-SUITE-portal_static-20261208T095537
   exit_code: 0
-  verified_at: 2026-12-07T23:48:16Z
+  verified_at: 2026-12-08T09:55:38Z
+
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: m5r6-SUITE-app_ui-lai-20261208T121237
+  exit_code: 0
+  verified_at: 2026-12-08T12:21:10Z
+  output: |
+    tests 1505, pass 1484, fail 0, skipped 21
+    Lượt đầu (09:55Z, 573 giây) thoát 1: 16 ca đỏ, cả 22 lỗi đều là ERR_MODULE_NOT_FOUND gói hono và pg của data-api (cộng một TypeError dây chuyền ở after-hook cùng tệp), do worktree chấm thiếu symlink data-api/node_modules. Người chấm nối symlink rồi chạy lại cùng lệnh ở cùng sha; không đổi tệp git-theo-dõi nào.
 
 ## Bàn đo trên M5
 
-- Lượt kit `wf_7738b9d3-c6a` ở ab8f19ccb52aeb808db9314ba94ef92e7be77efb (vòng 5, --no-carry), diffBase là điểm tách b53155a3b. Lượt kit chạy E1–E9, E11, E12 và sáu suite nhẹ; E10, E13 (pipeline_that) chạy tay sau đó qua cổng tải (tải 1 phút dưới 9, dưới 3 làn nặng).
-- E10: bắt đầu 00:16:10Z, 1558 giây (trần 45 phút), tải trước 2,38 / 3,48 / 5,25, sau 12,18 / 11,17 / 8,17. DB thử của lượt đã tự xoá.
-- E13: bắt đầu 01:13:09Z, 3641 giây (trần 75 phút), tải trước 2,98 / 5,80 / 7,03, sau 4,66 / 5,75 / 6,49.
-- app_ui: không chạy ở vòng này (vòng trả U2); ghi «không chạy», không phải «đạt».
-- AC-10, đối chiếu ngày 15/11: chính mã vòng 4 (00e64ba14) đo lại trên bản chép DB máy thu của M5 lúc 01:09Z 05/12 cũng ĐỎ, ngày 15/11 = 51 (16/11 65, 17/11 76, 18/11 81). Vòng 4 xanh là số đo trên DB máy thu của Mac mini ngày 01/12, hồ sơ không lưu bảng theo ngày. Mã vòng 5 trên bản chép 08/12 ra 53 / 68 / 77 / 88. Probe chỉ in số đếm, không in danh sách tin, nên chưa chỉ ra được tin nào rơi; việc này cần chạy hai mã trên cùng một bản chép và so theo mã tin trên máy (không đưa mã tin lên hồ sơ hay kênh). Ngưỡng 60–95 giữ nguyên, không hạ nếu không có lời Mạnh.
+- Chạy tay ngoài lượt kit, mỗi eval ghi dòng run-log ngay lúc chạy (round 6, run_id …-m5r6, kèm log_sha256, tải trước/sau). Cổng tải: eval nhẹ khi tải 1′ < 9 và < 3 làn; app_ui khi không có app_ui khác và không cờ khe chung; E10, E13 khi tải < 6 và không lệnh nặng nào khác (kể cả pipeline_that của chấm-1).
+- E10: bắt đầu 10:07:12Z, 1250 giây (trần 45′), tải trước 3,74, sau 4,21. Bản chép oneinvest_suite_gt9m_* chép từ oneinvest_may_thu, xoá bài sau mốc chỉ trên bản chép (rào tên DB ở do-may-thu.mjs:19), DB lượt đã tự xoá (kiểm lại sau lượt: không còn DB oneinvest_suite_gt9*). Không lệnh nào ghi vào oneinvest hay oneinvest_may_thu.
+- E13: bắt đầu 11:10:16Z sau khi chờ lượt nặng khác xong, 3512 giây (trần 76′), tải trước 2,52, sau 6,55.
+- app_ui: lượt đầu đỏ do môi trường (xem trên), lượt lại 12:12:37Z, 513 giây, tải trước 4,45, sau 6,63.
+- Không chạy: dc1_thoi_gian_that (bộ đo thời gian DC-AC-1 cần khe máy trống riêng), như vòng 5; ghi «không chạy», không phải «đạt».
+- So vòng 5 (cùng bản chép máy thu, không mốc): 15/11 = 53 / 16/11 = 68 / 17/11 = 77 / 18/11 = 88. Vòng 6 có mốc: 54 / 70 / 77 / 88. Ngưỡng 60–95 và dung sai giữ nguyên.
 
 ## Known limits
 
 ## Ngoài hợp đồng
 
-Có sáu mục ngoài hợp đồng, xem `review-findings.md`.
+Có sáu mục ngoài hợp đồng (mang từ vòng 5, chưa đổi), xem `review-findings.md`.
 
 ## Analyst
 
 none — moi eval feature deu red tren baseline (co phan biet)
 
-Ghi chú: baseline không đo được cho mọi eval nên không có kết luận red hay green. Dòng «none» chỉ nghĩa là không có eval nào được đo là không-phân-biệt.
-
-Lệnh fail không gắn eval (lỗi ngoài hợp đồng, do TS1, đã giao sửa; không tính vào lý do REJECT): `node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'` (ca `thuoc-tinh-s06-nguon-khac.test.mjs`, tệp `pipeline/transform-zalo.mjs` bị coi là sửa nguồn khác). Lý do REJECT là AC-4 và AC-10 (E10), theo phán GS 08/12.
-
-### Baseline khong do
-
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-1: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-2: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-3: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-4: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-5: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-6: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-7: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-8: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/db.sh co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs: bo qua baseline: tep _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs co o cay dang kiem nhung chua co o merge-base b53155a3bf4163f9a25d9ab8dd1410fa7aed1950 — eval moi, chay tren code cu khong phan biet gi
+Ghi chú: vòng 6 chạy tay, không đo baseline trên merge-base; dòng «none» chỉ nghĩa là không có eval nào được đo là không-phân-biệt.
 
 ## Variance
 
@@ -252,4 +255,4 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Vòng 5: E1–E8, E11, E12, E13 thoát 0; E9 đề xuất PASS chờ người. REJECT vì AC-4 (phép đo thiếu vế dùng nhãn riêng) và AC-10 (E10 ngày 15/11 = 53). pipeline_a đỏ do TS1, ngoài hợp đồng. Trả U2 sửa; vòng 6 lấy main có bản sửa TS1.
+Vòng 5: REJECT vì AC-4 (phép đo thiếu vế dùng nhãn riêng) và AC-10 (15/11 = 53). Vòng 6: AC-4 thêm ca itest + assert quan hệ ở test thuần; AC-10 đo trên bài thu tới mốc vòng 4 theo lời Mạnh. Mọi eval máy và bảy suite xanh; E9 chờ người.
