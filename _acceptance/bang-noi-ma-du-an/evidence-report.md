@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay, run-log ghi lúc chạy)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: aa5f54f6a2b5bb46f7c8b46daba7711d717bf432
+verified_commit: cd78c0554e0253c3c49331da9b6e2d7961c53e2a
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -250,3 +250,7 @@ Round 7 (P3 08/12, làn tay trên M5, M5.chấm-2): lời sửa T vào nút đã
 ngả t-xac-minh-thieu-can-cu; hai đầu vào E10 sinh lại trên cùng DB lượt, hội đồng ba phiếu PASS, 0 cặp sai. REJECT vì E9.
 Round 8 (GS 08/12, làn tay trên M5, M5.chấm-2): P3 thêm ngả t_xac_minh vào bộ đo S1 và sửa số hợp đồng (Treo, sổ 84, 85); E9 đạt;
 mã sản phẩm không đổi nên các eval khác mang sang; E10 mang sang theo băm đầu vào. PENDING-JUDGMENT, chờ Mạnh ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-08, do lấy main sau chữ ký
+run_id: repin-20261208T182540Z-21679
+sha: cd78c0554e0253c3c49331da9b6e2d7961c53e2a · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths)
