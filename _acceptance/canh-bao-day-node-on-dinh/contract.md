@@ -5,7 +5,9 @@ slug: canh-bao-day-node-on-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-08
 design_doc: docs/superpowers/specs/2026-12-06-canh-bao-day-node-on-dinh-design.md
 ---
 
