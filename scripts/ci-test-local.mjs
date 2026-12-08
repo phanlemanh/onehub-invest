@@ -35,12 +35,13 @@ export const CAY = {
 };
 
 /** HT61 (ci-chay-test-data-api AC-4): lỗi LOGIC kiểu đúng — typecheck vẫn qua, bước test phải đỏ và gọi tên `ca`. Ca được
- *  chọn trong 58 ca chạy trên DB trống của CI (không thuộc khoá data-api của scripts/ci-bo-qua.json). Bảng CAY 5×5 giữ nguyên. */
+ *  chọn trong các ca chạy trên DB trống của CI (không thuộc khoá data-api của scripts/ci-bo-qua.json). Ca này PB3 đặt tên
+ *  «PB3-AC-1b …», PB14 (auth-dong.test.ts) đổi thành «PB14-AC-6b …» — tên ở đây phải theo tên ca hiện có. Bảng CAY 5×5 giữ nguyên. */
 export const CAY_TEST = {
   "data-api": {
     tep: "data-api/src/middleware/auth.ts",
     loai: "NODE_ENV so không phân biệt hoa thường (TEST mở cửa)",
-    ca: "PB3-AC-1b NODE_ENV viết hoa hay có khoảng trắng vẫn đóng",
+    ca: "PB14-AC-6b NODE_ENV viết hoa hay có khoảng trắng không phải môi trường mở",
     sua: (s) => s.replace('(env.NODE_ENV === "development" || env.NODE_ENV === "test")', '(env.NODE_ENV === "development" || env.NODE_ENV?.toLowerCase() === "test")'),
   },
 };
