@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { docDacTrungS06 } from "./dac-trung-s06.mjs";
+import { docDacTrungS06, LUAT_TS1, luatRutBoTrong } from "./dac-trung-s06.mjs";
 import { bangGiaTri } from "../../_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs";
 
 const BANG = bangGiaTri();
@@ -155,4 +155,59 @@ test("chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất v�
 test("tin không có khoá nào của TS1 không thêm phát biểu mới", () => {
   const out = docDacTrungS06({ payload: { street_name: "Phố Huế" } }, { nhom: 1020 });
   assert.deepEqual(out.filter((d) => ["floor_raw", "direction_faces", "furnished", "documents_available"].includes(d.field)), []);
+});
+
+// Khuôn DS1 cho bốn trường TS1 (sửa trong hợp đồng theo E3: tin S06 nguồn bỏ khoá nội thất, phát biểu cũ còn sống, 08/12).
+const BON = ["floor_raw", "direction_faces", "furnished", "documents_available"];
+const MAU_CO = {
+  floor_raw: ["1010·s·floornumber·(không nhãn):10", "floornumber"],
+  direction_faces: ["1020·s·direction·Hướng Bắc", "direction"],
+  furnished: ["1010·s·furnishing_sell·Nội thất cao cấp", "furnishing_sell"],
+  documents_available: ["1010·s·property_legal_document·Sổ hồng riêng", "property_legal_document"],
+};
+/** Bỏ hẳn khoá `khoa` khỏi tin: khoá cấp gốc lẫn nhãn trong compare.items và params. */
+const boKhoa = (dong, khoa) => {
+  const p = dong.payload;
+  const bo = (arr) => (arr ?? []).filter((x) => x.id !== khoa);
+  const payload = { ...p, feature_params: { compare: { items: bo(p.feature_params?.compare?.items) } }, params: bo(p.params) };
+  delete payload[khoa];
+  return { ...dong, payload };
+};
+
+test("LUAT_TS1 đúng bốn trường TS1; mọi rule_id bộ đọc ghi cho bốn trường trên cả fixture đều có trong bảng", () => {
+  assert.deepEqual(Object.keys(LUAT_TS1).sort(), [...BON].sort());
+  let n = 0;
+  for (const d of FIX) {
+    for (const x of doc(d)) {
+      if (!BON.includes(x.field)) continue;
+      n++;
+      assert.ok(LUAT_TS1[x.field].includes(x.rule_id), `${d.nhan}: ${x.field} ghi rule_id ${x.rule_id} ngoài LUAT_TS1`);
+    }
+  }
+  assert.ok(n > 0, "fixture phải ra phát biểu TS1");
+});
+
+for (const f of BON) {
+  test(`nguồn bỏ khoá thì rút ${f} theo mọi rule_id của trường; đối chứng: nguồn còn khoá thì không rút`, () => {
+    const [nhan, khoa] = MAU_CO[f];
+    const co = chiKhoa(dongCo(nhan), khoa);
+    assert.equal(truong(doc(co), f).length, 1, `${nhan}: dòng đối chứng phải ra giá trị`);
+    assert.deepEqual(luatRutBoTrong(doc(co)).filter((x) => x.field === f), [], "nguồn còn khoá: không rút");
+    const bo = boKhoa(co, khoa);
+    assert.deepEqual(truong(doc(bo), f), [], "bỏ khoá thì bộ đọc không ra trường");
+    assert.deepEqual(luatRutBoTrong(doc(bo)).filter((x) => x.field === f), LUAT_TS1[f].map((rule_id) => ({ field: f, rule_id })));
+  });
+}
+
+test("khoá còn mà chữ không đọc được cũng rút (cùng điều kiện với đếm độc lập của E3)", () => {
+  const co = chiKhoa(dongCo(MAU_CO.floor_raw[0]), "floornumber");
+  const rac = { ...co, payload: { ...co.payload, floornumber: "abc" } };
+  assert.deepEqual(luatRutBoTrong(doc(rac)).filter((x) => x.field === "floor_raw"), [{ field: "floor_raw", rule_id: "payload.floornumber" }]);
+});
+
+test("tin không có khoá TS1 nào: rút đủ sáu cặp (trường, rule_id); chỉ trường vắng mới bị rút", () => {
+  const out = docDacTrungS06({ payload: { street_name: "Phố Huế" } }, { nhom: 1020 });
+  assert.equal(luatRutBoTrong(out).length, 6);
+  const coNoiThat = chiKhoa(dongCo(MAU_CO.furnished[0]), "furnishing_sell");
+  assert.deepEqual([...new Set(luatRutBoTrong(doc(coNoiThat)).map((x) => x.field))].sort(), ["direction_faces", "documents_available", "floor_raw"]);
 });

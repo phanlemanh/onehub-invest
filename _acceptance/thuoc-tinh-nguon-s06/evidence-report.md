@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.P2 — làn tay, run-log ghi lúc chạy (vòng 5 chấm bù E2, E7 sau gộp main 66bd8cb1; vòng 4 sau sửa test cho CI; vòng 3 chấm bù sau gộp main; Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 98a14ca17ce472cd7e3a76114ddffe7591aa4e54
+verified_commit: a0658f260a6a61684ec091be1eb448d0cbaf7844
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -291,3 +291,7 @@ tại gốc main `c2ce19ceeb86`, đỏ 16/21 tại `756c7526e`. Vòng 2 cả hai
 ## Ngoài hợp đồng
 
 Xem `review-findings.md`.
+
+### Re-pin lần 1 — 2026-12-08, do hoá cũ do bỏ ca chặn phạm vi khỏi thuoc-tinh-s06-nguon-khac.test.mjs và thêm bước rút khi nguồn bỏ trống (khuôn DS1) theo E3; bản chép DB máy thu 08/12, GS phán lối a
+run_id: repin-20261208T022942Z-41081
+sha: a0658f260a6a61684ec091be1eb448d0cbaf7844 · suites: 8 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · ngoài làn máy: E5

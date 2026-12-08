@@ -1,0 +1,18 @@
+$ cd app && node --import tsx --test tests/suite-chung-bo-ca.test.tsx
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:09:39Z · tải 8.06/7.25
+# SCB-AC-3 mẫu ^DC-AC-1 thời gian thật khớp: dong-chay-cloud.test.tsx · DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK
+✔ SCB-AC-1 bộ chung bỏ đúng bốn ca đo theo tải, mỗi ca gọi tên executor riêng (0.945458ms)
+✔ SCB-AC-2 chạy riêng thì không bỏ qua; trần đã ký không đổi; bản phá đỏ đúng thông điệp (0.447208ms)
+✔ SCB-AC-2 trần có tên của hai tệp bằng bản ở gốc vòng (28.735792ms)
+✔ SCB-AC-3 mẫu bỏ qua của bộ chung khớp đúng một ca, là DC-AC-1 thời gian thật (15.75025ms)
+✔ SCB-AC-4 executor riêng chạy đúng ca bằng cùng mẫu, trên DB lượt riêng, có trong suite_keys (1.02175ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 790.231958
+# xong 2026-12-05T01:09:40Z · tải lúc xong 8.06/7.25
+__EXIT=0 · 1s
