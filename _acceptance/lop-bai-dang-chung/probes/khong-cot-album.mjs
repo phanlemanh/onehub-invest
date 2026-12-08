@@ -3,7 +3,8 @@
 //   nguyen-trang  — DB như bản chép: docAlbum không lỗi, in số bài có khoá album.
 //   chua-co-cot   — DROP COLUMN album_meta trong giao dịch: Map rỗng, không lỗi.
 //   co-cot-null   — áp 077 (IF NOT EXISTS) rồi đặt NULL mọi giá trị: Map rỗng.
-//   co-gia-tri    — cấy khoá album qua bộ nạp GT0 (albumMetaOf) vào hai bài ảnh, và một bài chỉ dòng CŨ có khoá (dòng mới nhất NULL):
+//   co-gia-tri    — cấy khoá album qua bộ nạp GT0 (albumMetaOf) vào hai bài, và CẤY một bài thu hai lần (vòng 3: bản chép không có
+//                   bài như vậy) chỉ dòng CŨ có khoá (dòng mới nhất NULL):
 //                   Map đúng hai bài, giá trị bằng đúng khoá đã cấy; bài dòng cũ vắng (đối chứng dương, DISTINCT ON dòng mới nhất).
 // Chỉ in tên ca, số đếm, mã bài giả. Rào main theo argv[1]: import tệp này không chạy gì.
 //   node khong-cot-album.mjs --goc <thư mục kho có lib cần đo>   (DATABASE_URL phải là DB oneinvest_suite_gt2_*)
@@ -12,6 +13,8 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// jsonb xếp lại thứ tự khoá: so giá trị theo khoá đã sắp, không theo thứ tự chèn.
+const chuan = (v) => JSON.stringify(v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);
 const CA = ["nguyen-trang", "chua-co-cot", "co-cot-null", "co-gia-tri"];
 
 async function moiCa(c, ca, { docAlbum, albumMetaOf, mig }) {
@@ -30,23 +33,33 @@ async function moiCa(c, ca, { docAlbum, albumMetaOf, mig }) {
     const m = await docAlbum(c);
     return { ok: m.size === 0, so: m.size };
   }
-  // co-gia-tri: ba bài ảnh có thật trong bản chép (bài có ≥ 2 dòng thu cho ca dòng cũ).
-  const { rows: anh } = await c.query(`SELECT post_id FROM stg_zalo_posts GROUP BY post_id ORDER BY post_id LIMIT 2`);
-  const { rows: cu } = await c.query(`SELECT post_id FROM stg_zalo_posts GROUP BY post_id HAVING count(DISTINCT captured_at) >= 2
-    ORDER BY post_id LIMIT 1`);
-  if (anh.length < 2 || !cu.length) return { ok: false, so: 0, ly_do: "bản chép thiếu bài để cấy" };
+  // co-gia-tri: hai bài có thật nhận khoá cấy; bài thứ ba được CẤY thêm một dòng thu cũ hơn (vòng 3: bản chép không có bài nào thu
+  // hai lần vì post_id là khoá chính) — gỡ khoá chính trong giao dịch, chép dòng của bài, lùi captured_at một ngày, khoá album chỉ ở
+  // dòng cũ; dòng mới nhất NULL. ROLLBACK trả lại khoá chính và bảng như cũ.
+  const { rows: ba } = await c.query(`SELECT post_id FROM stg_zalo_posts WHERE captured_at IS NOT NULL ORDER BY post_id LIMIT 3`);
+  if (ba.length < 3) return { ok: false, so: 0, ly_do: "bản chép thiếu bài để cấy" };
   const meta = (i) => albumMetaOf({ meta: { albumMeta: { group_layout_id: `gt2-e12-${i}`, id_in_group: String(i + 1), total_item_in_group: 2 } } });
   const mong = new Map();
-  for (const [i, r] of anh.entries()) {
-    if (r.post_id === cu[0].post_id) continue;
+  for (const [i, r] of ba.slice(0, 2).entries()) {
     await c.query("UPDATE stg_zalo_posts SET album_meta = $2 WHERE post_id = $1", [r.post_id, meta(i)]);
     mong.set(r.post_id, meta(i));
   }
-  await c.query(`UPDATE stg_zalo_posts SET album_meta = $2 WHERE post_id = $1 AND captured_at < (
-    SELECT max(captured_at) FROM stg_zalo_posts WHERE post_id = $1)`, [cu[0].post_id, meta(9)]);
+  const cu = ba[2].post_id;
+  const { rows: pk } = await c.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'stg_zalo_posts'::regclass AND contype = 'p'`);
+  for (const k of pk) await c.query(`ALTER TABLE stg_zalo_posts DROP CONSTRAINT "${k.conname}" CASCADE`);
+  const { rows: cot } = await c.query(`SELECT column_name c FROM information_schema.columns WHERE table_schema = current_schema()
+    AND table_name = 'stg_zalo_posts' ORDER BY ordinal_position`);
+  const ds = cot.map((r) => `"${r.c}"`).join(", ");
+  const gt = cot.map((r) => r.c === "captured_at" ? "captured_at - interval '1 day'" : r.c === "album_meta" ? "$2::jsonb" : `"${r.c}"`).join(", ");
+  await c.query(`INSERT INTO stg_zalo_posts (${ds}) SELECT ${gt} FROM stg_zalo_posts WHERE post_id = $1`, [cu, JSON.stringify(meta(9))]);
+  const { rows: [dem] } = await c.query(`SELECT count(*)::int n, count(*) FILTER (WHERE album_meta IS NOT NULL)::int co,
+    bool_and(album_meta IS NULL) FILTER (WHERE captured_at = (SELECT max(captured_at) FROM stg_zalo_posts WHERE post_id = $1)) moi_null
+    FROM stg_zalo_posts WHERE post_id = $1`, [cu]);
+  if (dem.n < 2 || dem.co !== 1 || !dem.moi_null) return { ok: false, so: 0, ly_do: `cấy dòng cũ hỏng (dòng ${dem.n}, có khoá ${dem.co})` };
+  console.log(`  ca co-gia-tri: cấy bài thu hai lần (dòng ${dem.n}, khoá album chỉ ở dòng cũ)`);
   const m = await docAlbum(c);
-  const dung = m.size === mong.size && mong.size > 0 && [...mong].every(([k, v]) => JSON.stringify(m.get(k)) === JSON.stringify(v));
-  return { ok: dung && !m.has(cu[0].post_id), so: m.size, ly_do: m.has(cu[0].post_id) ? "đọc khoá ở dòng cũ" : dung ? null : "giá trị đọc khác khoá đã cấy" };
+  const dung = m.size === mong.size && mong.size > 0 && [...mong].every(([k, v]) => chuan(m.get(k)) === chuan(v));
+  return { ok: dung && !m.has(cu), so: m.size, ly_do: m.has(cu) ? "đọc khoá ở dòng cũ" : dung ? null : "giá trị đọc khác khoá đã cấy" };
 }
 
 export async function chay(goc, url = process.env.DATABASE_URL ?? "") {

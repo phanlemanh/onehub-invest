@@ -2,8 +2,10 @@
 # ba-noi-truoc-sau.sh <transform|doc-anh> — E5 (AC-4) / E6 (AC-5): chạy nơi đọc ở bản sha main (trước) và bản HEAD (sau) trên cùng
 # một DB thử chép theo GT2_NGUON, so kết quả: số khoá so > 0, lệch 0. Chiều đỏ trên bản tạm HEAD có đột biến: lệch > 0, ghim khoá đầu.
 # transform: tin S03 → post_id ảnh ghép (baiAnhCuaTin); thêm: transform-media.mjs không còn gọi ganBaiAnh. Đột biến: bỏ lọc tin.
+#   Vòng 3: tin có ảnh mang khoá album (SQL độc lập) ở bản trước hay bản sau bỏ khỏi phép so, đếm riêng — bản chép đã có album.
 # doc-anh: bài chỉ-ảnh → đã gán/không gán, bài trong tập đọc → sha256 ảnh (napTapDoc); khoá có album bỏ khỏi phép so (bản trước
 #   GT2 không biết album), đếm riêng. Đột biến: bỏ ảnh ghép khỏi lượt ảnh của bài chữ.
+#   Vòng 3: so thêm lý do loại của bài chữ (không cần kho ảnh: «het-anh» thành «khong-anh» khi bỏ ảnh ghép), bỏ bài chữ dính album.
 #   Vòng 2 — nguồn ghép khớp: cấy cặp album (ảnh đã gán + ảnh chưa gán cùng người) lên DB thử qua bộ nạp GT0, rồi kiểm quan hệ cach ↔
 #   nguồn trên mọi bài chỉ-ảnh (album ⇔ có khoá album đọc bằng SQL độc lập; ảnh cấy phải thành đã gán). Đột biến: napTapDoc bỏ kemAlbum.
 # Chạm DB: chỉ chạy trên M5 (soát) hoặc khi giữ s4.
@@ -21,7 +23,7 @@ export DATABASE_URL; DATABASE_URL=$(url_thu $DB)
 M="node $P/ba-noi-truoc-sau.mjs"
 $M --noi $NOI --goc "$TRUOC" --ra "$W/truoc.json" || exit 1
 $M --noi $NOI --goc "$PWD" --ra "$W/sau.json" || exit 1
-BO=(); [ "$NOI" = doc-anh ] && BO=(--bo "$W/sau.json.bo.json")
+BO=(--bo "$W/truoc.json.bo.json" --bo "$W/sau.json.bo.json")
 echo "== chiều xanh"; $M --so "$W/truoc.json" "$W/sau.json" ${BO[@]+"${BO[@]}"}; x=$?
 [ $x -eq 0 ] || { echo "ĐỎ: chiều xanh thoát $x (1 = lệch, 3 = không có gì để so)"; exit 1; }
 if [ "$NOI" = transform ]; then

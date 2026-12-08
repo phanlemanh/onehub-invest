@@ -1,7 +1,7 @@
 // ba-noi-truoc-sau.mjs — E5 (AC-4), E6 (AC-5): chạy một nơi đọc của một bản kho (--goc) trên DB thử, ghi kết quả ra JSON; hoặc so hai
 // tệp JSON (--so). Chỉ in số đếm và mã bài/mã tin (không chữ bài, tên nhóm, tên người). Rào main theo argv[1]: import tệp này không chạy gì.
 //   node ba-noi-truoc-sau.mjs --noi transform|doc-anh --goc <thư mục kho> --ra <tệp.json>   (DATABASE_URL phải là DB oneinvest_gt2_*)
-//   node ba-noi-truoc-sau.mjs --so <truoc.json> <sau.json> [--bo <khoá-bỏ.json>]
+//   node ba-noi-truoc-sau.mjs --so <truoc.json> <sau.json> [--bo <khoá-bỏ.json> …]   (nhiều --bo thì hợp lại)
 //   node ba-noi-truoc-sau.mjs --noi nguon-anh --goc <thư mục kho>   (E6 vòng 2: cấy album lên DB thử rồi kiểm cach đúng nguồn)
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,7 +18,7 @@ const TIEN_TO_CAY = "gt2-cay-";
 export function soKetQua(truoc, sau, bo = new Set()) {
   const khoa = [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => !bo.has(k)).sort();
   const lech = khoa.filter((k) => JSON.stringify(truoc[k] ?? null) !== JSON.stringify(sau[k] ?? null));
-  return { so: khoa.length, lech: lech.length, dau: lech[0] ?? null, bo: bo.size };
+  return { so: khoa.length, lech: lech.length, dau: lech[0] ?? null, ds: lech, bo: [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => bo.has(k)).length };
 }
 
 /** Tập post_id có khoá album, đọc thẳng bằng SQL (độc lập với docAlbum của bản đang đo). DB chưa có cột → rỗng. */
@@ -29,6 +29,24 @@ async function tapAlbumSql(c) {
   const { rows } = await c.query(`SELECT post_id FROM (SELECT DISTINCT ON (post_id) post_id, album_meta FROM stg_zalo_posts
     ORDER BY post_id, captured_at DESC) d WHERE album_meta->>'group_layout_id' IS NOT NULL`);
   return new Set(rows.map((r) => r.post_id));
+}
+
+/**
+ * Bài chữ dính album (vòng 3): chu_ref của mọi lần đăng chứa ảnh có khoá album, tính bằng lớp của bản HEAD (thư mục chạy probe) hai
+ * lần — có khoá album (bản sau gán album theo khoá) và không khoá (bản trước gán từng ảnh theo giờ, đúng luật ganBaiAnh — E1, E2).
+ * Hai bản lệch ở các bài chữ này là đúng thiết kế, nên --so bỏ chúng và đếm riêng.
+ */
+async function chuDinhAlbum(c, album) {
+  const ve = (t) => pathToFileURL(join(process.cwd(), t)).href;
+  const { docAlbum, kemAlbum, lanDang } = await import(ve("pipeline/lib/lan-dang.mjs"));
+  const { loadStgPosts, testMarker } = await import(ve("pipeline/lib/test-posts.mjs"));
+  const posts = (await loadStgPosts(c, "zalo")).posts.filter((p) => !testMarker(p));
+  const out = new Set();
+  if (!album.size) return out;
+  for (const ds of [posts, kemAlbum(posts, await docAlbum(c))]) {
+    for (const l of lanDang(ds).lan.values()) if (l.chu_ref && l.anh_refs.some((id) => album.has(id))) out.add(l.chu_ref);
+  }
+  return out;
 }
 
 /**
@@ -106,16 +124,24 @@ async function chay(noi, goc, ra) {
     if (noi === "transform") {
       const { baiAnhCuaTin } = await import(pathToFileURL(join(goc, "pipeline/transform-media.mjs")).href);
       for (const [offerId, rows] of await baiAnhCuaTin(c)) out[`tin:${offerId}`] = rows.map((r) => r.post_id);
+      // Vòng 3 (REJECT vòng 2: bản chép đã có khoá album, 5/3.479 tin lệch): tin có ảnh mang khoá album — đọc bằng SQL độc lập — ở
+      // bản này thì bỏ khỏi phép so, đếm riêng; --so hợp tệp bỏ của cả bản trước lẫn bản sau (ảnh album rời tin này sang tin khác).
+      const album = await tapAlbumSql(c);
+      writeFileSync(`${ra}.bo.json`, JSON.stringify(Object.keys(out).filter((k) => out[k].some((id) => album.has(id)))));
     } else if (noi === "doc-anh") {
       const { napTapDoc } = await import(pathToFileURL(join(goc, "pipeline/lib/vlm-anh.mjs")).href);
       const { tap, loai } = await napTapDoc(c);
       // loai không phụ thuộc tệp ảnh trên đĩa (M5 không có kho ảnh): đây là phần so chính; tap so thêm khi có.
       for (const l of loai) if (l.ly_do.startsWith("chi-anh")) out[`bai:${l.post_id}`] = l.ly_do;
+      // Vòng 3 (REJECT vòng 2: M5 không có kho ảnh nên tap rỗng, bản bỏ ảnh ghép không lệch): lý do loại của bài chữ cũng không phụ
+      // thuộc tệp ảnh — bài chữ chỉ có ảnh ghép là «het-anh» khi còn lượt ảnh, thành «khong-anh» khi ảnh ghép bị bỏ.
+      for (const l of loai) if (!l.ly_do.startsWith("chi-anh") && l.ly_do !== "bai-thu") out[`chu:${l.post_id}`] = l.ly_do;
       for (const b of tap) out[`tap:${b.post_id}`] = b.anh.map((a) => a.sha256);
       // Khoá có album (bài album, bài chữ có ảnh album): bản trước GT2 không biết album — --so bỏ khỏi phép so, đếm riêng.
       const album = await tapAlbumSql(c);
       const bo = [...album].map((id) => `bai:${id}`);
       for (const b of tap) if (b.anh.some((a) => a.cach === "album")) bo.push(`tap:${b.post_id}`);
+      for (const id of await chuDinhAlbum(c, album)) bo.push(`chu:${id}`, `tap:${id}`);
       writeFileSync(`${ra}.bo.json`, JSON.stringify(bo));
     } else if (noi === "nguon-anh") {
       const { napTapDoc } = await import(pathToFileURL(join(goc, "pipeline/lib/vlm-anh.mjs")).href);
@@ -140,9 +166,10 @@ if (laMain) {
   const lay = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
   if (a.includes("--so")) {
     const i = a.indexOf("--so");
-    const tepBo = lay("--bo");
-    const r = soKetQua(JSON.parse(readFileSync(a[i + 1], "utf8")), JSON.parse(readFileSync(a[i + 2], "utf8")), new Set(tepBo ? JSON.parse(readFileSync(tepBo, "utf8")) : []));
+    const bo = new Set(a.flatMap((x, j) => (x === "--bo" ? JSON.parse(readFileSync(a[j + 1], "utf8")) : [])));
+    const r = soKetQua(JSON.parse(readFileSync(a[i + 1], "utf8")), JSON.parse(readFileSync(a[i + 2], "utf8")), bo);
     console.log(`  số khoá so: ${r.so} · lệch: ${r.lech} · bỏ vì có album: ${r.bo}${r.dau ? ` · lệch đầu: ${r.dau}` : ""}`);
+    if (r.lech) console.log(`  lệch (tối đa 5): ${r.ds.slice(0, 5).join(", ")}`);
     process.exit(r.lech ? 1 : r.so ? 0 : 3);
   }
   await chay(lay("--noi"), lay("--goc"), lay("--ra"));

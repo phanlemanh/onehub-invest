@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { khoaTrung } from "./lib/eval-labels.mjs";
-import { ghepChoMau } from "./lib/ghep-mau.mjs";
+import { ghepChoMau, LUAT_GHEP } from "./lib/ghep-mau.mjs";
 import { docAlbum, kemAlbum } from "./lib/lan-dang.mjs";
 import { laChiAnh } from "./lib/gop-anh.mjs";
 import { loadStgPosts } from "./lib/test-posts.mjs";
@@ -40,10 +40,12 @@ export async function docTinCua(client) {
  * - Thẻ còn lại nhận `trung_voi` = ref_id thẻ giữ và `khu_trung` "tin" | "chu".
  * @param {{ item_id: number|string, ref_id: string, ghep_cu?: object|null }[]} items
  * @param {Map<string, object|null>} ghep kết quả ghepChoMau
- * @param {{ posts: { post_id: string, text?: string|null }[], tinCua: Map<string, string>, soNhan: Map<string, number> }} opts
+ * @param {{ posts: { post_id: string, text?: string|null }[], tinCua: Map<string, string>, soNhan: Map<string, number>, dau?: { luat: string, luc: string|null }|null }} opts
+ *   `dau`: luật và giờ ghép của lát — thẻ bài chữ không cụm bị ẩn vì trùng nhận dấu giả mang chúng (GT2 vòng 3, AC-6), để lệnh đo
+ *   xếp thẻ vào đúng nhóm lát theo lớp chứ không vào «lát cũ không luat». Vắng (lát cũ giữ nguyên) thì dấu giả như trước GT2.
  * @returns {{ ghep: Map<string, object|null>, an_moi: number, an_tay_giu: number, an_them: { item_id: string, khoa: string }[] }}
  */
-export function nhomTrung(items, ghep, { posts, tinCua, soNhan }) {
+export function nhomTrung(items, ghep, { posts, tinCua, soNhan, dau = null }) {
   const theoId = new Map(posts.map((p) => [p.post_id, p]));
   const out = new Map(ghep);
   const laAnTay = (it) => typeof it.ghep_cu?.an_tay === "string" && it.ghep_cu.an_tay !== "";
@@ -73,7 +75,8 @@ export function nhomTrung(items, ghep, { posts, tinCua, soNhan }) {
     // Nhóm có dấu ẩn tay mà mọi thẻ chưa ẩn đã là thẻ giữ duy nhất: không có gì để ẩn thêm.
     for (const it of con) {
       const id = String(it.item_id);
-      const g = out.get(id) ?? { chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null };
+      const g = out.get(id) ?? { chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null,
+        ...(dau ? { cach: null, so_anh_album: 0, luat: dau.luat, luc: dau.luc } : {}) };
       out.set(id, { ...g, trung_voi: giu.ref_id, khu_trung: khoa.startsWith("o:") ? "tin" : "chu" });
       anThem.push({ item_id: id, khoa });
     }
@@ -103,7 +106,8 @@ export async function ghepLat(client, { lat, thu = false, lamLai = false }) {
   const { posts: bai } = await loadStgPosts(client, "zalo");
   const posts = kemAlbum(bai, await docAlbum(client));
   // GT2: cụm theo lớp lần đăng; luc là giờ ghép để lệnh đo tính lại lớp đúng trên bài đã có lúc ghép.
-  const cum = ghepChoMau(items, posts, { luc: new Date().toISOString() });
+  const luc = new Date().toISOString();
+  const cum = ghepChoMau(items, posts, { luc });
   // lay-mau-khu-trung-theo-tin: dấu trùng theo tin và chữ đã gạt URL, giữ mọi dấu ẩn tay.
   const { rows: nhanRows } = await client.query(
     `SELECT item_id, count(*)::int AS so FROM eval_labels WHERE item_id = ANY ($1) GROUP BY item_id`, [items.map((i) => i.item_id)]);
@@ -112,7 +116,11 @@ export async function ghepLat(client, { lat, thu = false, lamLai = false }) {
   // Lát đã có ghép mà không --lam-lai: giữ cụm cũ (hai người cùng thấy một cụm), chỉ thêm dấu trùng theo khoá.
   const giu = daCo && !lamLai;
   const nen = giu ? new Map(items.map((i) => [String(i.item_id), i.ghep ?? null])) : cum;
-  const { ghep, an_moi, an_tay_giu, an_them } = nhomTrung(items.map((i) => ({ ...i, ghep_cu: i.ghep })), nen, { posts, tinCua, soNhan });
+  // Dấu của lát cho thẻ ẩn vì trùng: lát ghép lại theo lớp mang luat + giờ ghép lượt này; lát giữ nguyên mang dấu của chính nó
+  // (lát cũ không luat thì không có dấu).
+  const cu = giu ? items.find((i) => i.ghep?.luat)?.ghep : null;
+  const dau = giu ? (cu ? { luat: cu.luat, luc: cu.luc ?? null } : null) : { luat: LUAT_GHEP, luc };
+  const { ghep, an_moi, an_tay_giu, an_them } = nhomTrung(items.map((i) => ({ ...i, ghep_cu: i.ghep })), nen, { posts, tinCua, soNhan, dau });
   const gs = [...cum.values()].filter(Boolean);
   const kq = { lat, dong: items.length, co_ghep: gs.length, nhan_ghep: gs.filter((g) => g.chu_ref).length, trung: gs.filter((g) => g.trung_voi).length, an_moi, an_tay_giu, an_them, ghi: 0 };
   if (giu) kq.giu = true;

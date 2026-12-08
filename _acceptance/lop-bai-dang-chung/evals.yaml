@@ -13,7 +13,8 @@ evals:
     paths: ["pipeline/lib/lan-dang.mjs", "pipeline/lib/gop-anh.mjs", "pipeline/tests/lan-dang*.test.mjs"]
     expected: >
       Ma trận viết trước là TÍCH đủ bảy chiều (cùng/khác nhóm × cùng/khác người × trong/đúng 120 s × ảnh trước/sau chữ × không hoà/hoà
-      hai phía × đủ khoá/thiếu sender_id/thiếu conversation_id × có/không bài chữ = 192 ô), test đếm số ô bằng tích số giá trị; mỗi ô
+      hai phía × đủ khoá/thiếu sender_id/thiếu conversation_id × có/không bài chữ = 192 ô), test ghim danh sách chiều, số giá trị mỗi
+      chiều và 192 ô bằng hằng viết tay (vòng 3 — không so với chính CHIEU); mỗi ô
       một test, một assert so cả lanDang lẫn ganBaiAnh với luật viết lại độc lập trong test; thêm các ca điểm cũ. Bài thật của bản chép
       đo ở E2 (mọi cặp trên bản chép), test thuần không chép bài thật vào kho. Chiều đỏ: bản đột biến đổi hoà sang «bài chữ trước
       thắng» làm ô hoà đỏ (ca điểm và các ô hoà ghép được của ma trận, ô khác giữ xanh), thông điệp ghim tên ô.
@@ -57,7 +58,8 @@ evals:
     paths: ["pipeline/transform-media.mjs", "pipeline/lib/lan-dang.mjs"]
     expected: >
       Chạy baiAnhCuaTin ở worktree tạm sha main (in sha) và ở nhánh trên cùng bản chép: in số tin S03 so (> 0), số tin lệch tập ảnh = 0;
-      grep transform-media.mjs không còn gọi ganBaiAnh. Chiều đỏ: bản đột biến bỏ lọc sale_offers làm số tin lệch khác 0, ghim offer_id.
+      tin có ảnh mang khoá album (đọc bằng SQL độc lập) ở bản trước hay bản sau bỏ khỏi phép so vì bản trước không biết album, in số
+      tin bỏ (vòng 3: bản chép M5 đã có khoá album); lệch thì in tối đa 5 khoá lệch. grep transform-media.mjs không còn gọi ganBaiAnh. Chiều đỏ: bản đột biến bỏ lọc sale_offers làm số tin lệch khác 0, ghim offer_id.
 
   - id: E6
     criterion: AC-5
@@ -67,8 +69,9 @@ evals:
     layer: backend-effect
     paths: ["pipeline/lib/vlm-anh.mjs", "pipeline/lib/lan-dang.mjs", "agent/src/agents/vlm-anh-s03.ts"]
     expected: >
-      chonTapDoc trước (sha main) và sau trên cùng bản chép: tập bài chữ và tập sha256 mỗi bài giống hệt (in số bài so > 0, lệch 0);
-      khoá có album (bài có khoá album, bài chữ có ảnh album) bỏ khỏi phép so vì bản trước không biết album, in số khoá bỏ.
+      chonTapDoc trước (sha main) và sau trên cùng bản chép: trạng thái gán của mọi bài chỉ-ảnh, lý do loại của mọi bài chữ (không cần
+      kho ảnh — vòng 3) và tập sha256 mỗi bài của tập đọc giống hệt (in số khoá so > 0, lệch 0); khoá dính album (bài có khoá album; bài
+      chữ của lần đăng chứa ảnh album, tính có và không khoá album) bỏ khỏi phép so vì bản trước không biết album, in số khoá bỏ.
       Nguồn ghép khớp (vòng 2): cấy cặp album lên DB thử qua bộ nạp GT0 (một ảnh đã gán + một ảnh chưa gán cùng người, cùng hội
       thoại), rồi trên MỌI bài chỉ-ảnh của tập đọc: cach album ⇔ bài có khoá album (đọc bằng SQL độc lập), cach suy-ra ⇒ đã gán,
       cach rỗng ⇒ chưa gán và không album, ảnh cấy ⇒ đã gán; ảnh của tập đọc: nguon rieng ⇒ cach rieng, nguon ghep ⇒ suy-ra|album.
@@ -82,7 +85,8 @@ evals:
     cmd: GT2_NGUON=oneinvest_may_thu bash _acceptance/lop-bai-dang-chung/probes/gan-nhan.sh
     paths: ["pipeline/lib/ghep-mau.mjs", "pipeline/label-ghep.mjs", "pipeline/lib/lan-dang.mjs"]
     expected: >
-      Trên DB của lượt (db-thu --chay): lát mới → cụm mỗi thẻ bằng cụm của lớp, ghep có cach và luat lan-dang@1; lát đã có ghép, không
+      Trên DB của lượt (db-thu --chay): lát mới (tới 10 lần đăng album khi bản chép có khoá album) → cụm mỗi thẻ bằng cụm của lớp dựng
+      như label-ghep (kèm khoá album — vòng 3), ghep có cach và luat lan-dang@1, có ≥ 1 thẻ album khi lớp có album; lát đã có ghép, không
       --lam-lai → 0 dòng UPDATE (đối chứng: --lam-lai ghi > 0). Chiều đỏ: bản đột biến ghi lại lát cũ làm ca đỏ, ghim item_id.
 
   - id: E8
@@ -130,6 +134,7 @@ evals:
     layer: backend-effect
     paths: ["pipeline/do-lan-dang.mjs", "pipeline/lib/lan-dang.mjs"]
     expected: >
+      Bảng media của bản chép ghi lại bằng transform-media của nhánh trước khi đo (vòng 3, như E10; bản chép do bản main ghi).
       In: ghép album, ghép suy ra, không có lần đăng, mơ hồ, album thắng; hai nhóm thẻ trước (lát không luat) và sau (lát lan-dang@1),
       mỗi nhóm: thẻ có ảnh ghép đã gắn nhãn, nhãn «Ghép sai», tỉ lệ + cận Wilson hoặc «chưa đủ mẫu» dưới 30 thẻ. Bộ soát đầu ra: 0 chữ bài, tên nhóm, tên người, chuỗi scheme://…@. Chiều đỏ: bớt một nhãn «Ghép sai»
       trên bản sao làm số in giảm đúng 1; cấy một đoạn chữ bài vào đầu ra làm bộ soát thoát 1, ghim post_id.
@@ -143,8 +148,9 @@ evals:
     expected: >
       Câu SQL thật của docAlbum chạy trên DB của lượt (db/db-thu.sh --chay, chép từ bản mẫu — trên M5 là bản chép DB máy thu), mỗi
       ca BEGIN…ROLLBACK: nguyên trạng không lỗi; chưa có cột album_meta (DROP trong giao dịch) → Map rỗng, không lỗi; có cột mà NULL
-      → rỗng; có giá trị cấy qua bộ nạp GT0 → đúng các bài đã cấy, giá trị bằng khoá đã cấy, bài chỉ dòng cũ có khoá thì vắng (đối
-      chứng dương). Ca client giả của lan-dang.test.mjs vẫn xanh. git diff origin/main không có tệp mới trong db/migrations. Chiều
+      → rỗng; có giá trị cấy qua bộ nạp GT0 → đúng các bài đã cấy, giá trị bằng khoá đã cấy (so theo khoá đã sắp, jsonb xếp lại khoá),
+      và một bài CẤY thu hai lần trong giao dịch (vòng 3: post_id là khoá chính nên bản chép không có bài như vậy — gỡ khoá chính trong
+      giao dịch, chép dòng lùi captured_at một ngày) chỉ dòng cũ có khoá thì vắng (đối chứng dương). Ca client giả của lan-dang.test.mjs vẫn xanh. git diff origin/main không có tệp mới trong db/migrations. Chiều
       đỏ: bản đột biến SELECT album_meta không kiểm cột làm ca «chua-co-cot» đỏ trên DB của lượt, ghim tên ca.
 
   - id: E13a

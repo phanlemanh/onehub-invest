@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demBaiAnh, inBaoCao, nhomNhan, soLechDocAnh, soLechGanNhan, soLechTransform, wilson } from "../do-lan-dang.mjs";
 import { lanDang } from "../lib/lan-dang.mjs";
+import { ghepChoMau, LUAT_GHEP } from "../lib/ghep-mau.mjs";
+import { nhomTrung } from "../label-ghep.mjs";
 
 const U = (s) => `https://anh.example/${s}.jpg`;
 const t = (s) => new Date(Date.UTC(2099, 3, 4, 3, 0, s)).toISOString();
@@ -73,6 +75,33 @@ test("gắn nhãn: bài đăng sau giờ ghép không làm lệch giả", () => 
   assert.equal(soLechGanNhan(items, sau).lech, 0);
 });
 
+// AC-8 (REJECT vòng 2): lớp tính lại theo giờ thu ≤ luc, không theo giờ đăng — bài thu bù đăng trước luc mà thu sau luc không lọt vào.
+test("gắn nhãn: bài thu bù (đăng trước giờ ghép, thu sau) không làm lệch giả; theo giờ đăng thì lệch", () => {
+  const bu = [...POSTS, bai("A5", U("a5"), 7)];
+  const items = [{ item_id: "1", ref_id: "A1", ghep: g("T1", ["A1", "A2"], LUAT_GHEP, t(10)) }];
+  assert.equal(soLechGanNhan(items, bu).lech, 1, "đối chứng: không có giờ thu thì A5 (đăng 7 s < luc 10 s) lọt vào lớp, báo lệch");
+  assert.deepEqual(soLechGanNhan(items, bu, new Map([["A5", t(20)]])), { so: 1, lech: 0, dau: null, cu_so: 0, cu_khac: 0 });
+  assert.equal(soLechGanNhan(items, bu, new Map([["A5", t(9)]])).lech, 1, "A5 thu trước luc thì phải có trong lớp");
+});
+
+// AC-6 (REJECT vòng 2): thẻ bài chữ không cụm bị ẩn vì trùng nhận dấu giả mang luat của lát, và lệnh đo xếp nó vào lát theo lớp, khớp.
+test("gắn nhãn: dấu trùng giả của nhomTrung mang luat lát, lệnh đo tính vào lát mới và không lệch", () => {
+  const ds = [...POSTS, bai("T4", "Bán 3PN", 3000, "n4")];
+  const items = [{ item_id: "1", ref_id: "T3" }, { item_id: "2", ref_id: "T4" }];
+  const cum = ghepChoMau(items, ds, { luc: LUC });
+  assert.equal(cum.get("2"), null, "tiền đề: T4 là bài chữ không lần đăng");
+  const dau = { luat: LUAT_GHEP, luc: LUC };
+  const { ghep } = nhomTrung(items, cum, { posts: ds, tinCua: new Map(), soNhan: new Map(), dau });
+  const an = ghep.get("2");
+  assert.equal(an.trung_voi, "T3");
+  assert.equal(an.luat, LUAT_GHEP);
+  const the = items.map((it) => ({ ...it, ghep: ghep.get(it.item_id) }));
+  assert.deepEqual(soLechGanNhan(the, ds), { so: 1, lech: 0, dau: null, cu_so: 0, cu_khac: 0 });
+  // Đối chứng: không truyền dấu lát (khuôn cũ) thì thẻ ẩn rơi vào nhóm «lát cũ không luat».
+  const cu = nhomTrung(items, cum, { posts: ds, tinCua: new Map(), soNhan: new Map() }).ghep;
+  assert.equal(soLechGanNhan(items.map((it) => ({ ...it, ghep: cu.get(it.item_id) })), ds).cu_so, 1);
+});
+
 test("đếm bài ảnh: suy ra, không lần đăng, mơ hồ, album, album thắng", () => {
   assert.deepEqual(demBaiAnh(POSTS, KQ), { tong: 4, album: 0, suy_ra: 3, khong_lan: 1, mo_ho: 1, album_thang: 0 });
 });
@@ -94,9 +123,36 @@ test("nhóm nhãn: trước / sau theo luat, dưới 30 thẻ in chưa đủ m�
   assert.match(inBaoCao({ dem: demBaiAnh(POSTS, KQ), nhan: n, noi: {} }), /trước: 1 thẻ .* chưa đủ mẫu/);
 });
 
-test("báo cáo không chứa chữ bài, tên nhóm, tên người", () => {
-  const ra = inBaoCao({ dem: demBaiAnh(POSTS, KQ), nhan: nhomNhan([]), noi: { transform: { so: 1, thua: 0, thieu: 0, dau: null } } });
-  for (const p of POSTS) if (!p.text.startsWith("https://")) assert.ok(!ra.includes(p.text));
+// AC-9 (REJECT vòng 2: phép âm không có đối chứng dương, fixture không có tên): bài mang chữ dài, tên nhóm, tên người; báo cáo dựng từ
+// đủ ba nơi có lệch (in mã bài, mã thẻ); bộ dò `lo` được chứng bằng hai đối chứng dương — cấy chữ bài, cấy tên — trước khi tin phép âm.
+const LO_POSTS = POSTS.map((p, i) => ({ ...p, group_name: `Nhóm thử số ${i} Hà Nội`, sender_name: `Người bán thử ${i}`,
+  text: p.text.startsWith("https://") ? p.text : `${p.text} chính chủ, sổ đỏ, gần hồ, liên hệ xem nhà số ${i}` }));
+const lo = (ra) => {
+  for (const p of LO_POSTS) {
+    if (!p.text.startsWith("https://") && ra.includes(p.text.slice(0, 20))) return `chữ bài ${p.post_id}`;
+    for (const n of [p.group_name, p.sender_name]) if (ra.includes(n)) return `tên ${p.post_id}`;
+  }
+  return null;
+};
+
+test("báo cáo không chứa chữ bài, tên nhóm, tên người — kèm đối chứng dương của bộ dò", () => {
+  const kq = lanDang(LO_POSTS);
+  const items = [{ item_id: "7", ref_id: "A1", ghep: g("T1", ["A1"]), so_nhan: 1, ghep_sai: true }];
+  const ra = inBaoCao({
+    dem: demBaiAnh(LO_POSTS, kq), nhan: nhomNhan(items),
+    noi: {
+      transform: soLechTransform([{ offer_id: "o1", post_ids: ["T1"] }], [{ offer_id: "o1", post_id: "A4" }], new Map([["A1", [tep("A1")]]]), kq),
+      doc_anh: soLechDocAnh([{ post_id: "A4", ly_do: "chi-anh-da-gan" }], kq),
+      gan_nhan: soLechGanNhan(items, LO_POSTS),
+    },
+  });
+  assert.match(ra, /đầu tiên post_id A4/, "báo cáo phải in mã bài lệch — đường in mã có chạy");
+  assert.match(ra, /đầu tiên item_id 7/);
+  // Đối chứng dương: bộ dò bắt được chữ bài và tên khi chúng có trong đầu ra.
+  assert.equal(lo(`${ra}\n${LO_POSTS[0].text}`), "chữ bài T1");
+  assert.equal(lo(`${ra}\n${LO_POSTS[3].sender_name}`), "tên T2");
+  assert.equal(lo(`${ra}\n${LO_POSTS[1].group_name}`), "tên A1");
+  assert.equal(lo(ra), null);
 });
 
 test("đếm bài ảnh: album vắt hai bài chữ đếm vào album thắng luật thời gian", () => {

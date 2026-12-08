@@ -2,11 +2,14 @@
 // do-lan-dang.mjs — hồ sơ _acceptance/lop-bai-dang-chung (GT2) AC-8, AC-9: lệnh đo ba nơi đọc cùng một lớp «lần đăng».
 //   - transform: ảnh ghép trong bảng `media` của mỗi tin S03 bằng ảnh của các lần đăng có bài chữ thuộc tin.
 //   - đọc ảnh: bài chỉ-ảnh «đã gán» của tập đọc (chonTapDoc) bằng ảnh thuộc lần đăng có bài chữ.
-//   - gắn nhãn: cụm của lát ghép theo lớp (luat "lan-dang@1") bằng lớp tính lại trên bài đã có lúc ghép.
+//   - gắn nhãn: cụm của lát ghép theo lớp (luat "lan-dang@1") bằng lớp tính lại trên bài đã có lúc ghép (giờ thu captured_at ≤ luc:
+//     bài thu bù sau lượt ghép không lọt vào lớp tính lại — GT2 vòng 3, AC-8).
 // In số bài ảnh theo cách ghép và số «Ghép sai» trước / sau. Chỉ đọc: một giao dịch READ ONLY, statement_timeout 60 giây.
 // Đầu ra chỉ có số, mã tin (offer_id), mã bài (post_id), mã thẻ (item_id): không chữ bài, tên nhóm, tên người, chuỗi kết nối.
 // Thoát 1 khi một nơi lệch lớp, in tên nơi và mã đầu tiên.
 // Giới hạn: bảng media phản ánh lượt transform gần nhất — bài chỉ-ảnh thu sau lượt đó có thể làm lệch transform tới lượt kế.
+// Gắn nhãn: captured_at là giờ thu snapshot, không phải giờ nạp vào stg — snapshot thu trước lượt ghép mà nạp sau lượt ghép vẫn lọt
+// vào lớp tính lại (khe nạp trễ; thu bù sau lượt ghép thì không).
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -66,24 +69,31 @@ export function soLechDocAnh(loai, kq) {
   return { so: anh.length, lech, dau };
 }
 
-/** Cụm mà lớp cho một thẻ: bài thuộc lần đăng → cụm của lần; ảnh lẻ → chính nó; bài chữ không cụm → null. */
+/**
+ * Cụm mà lớp cho một thẻ: bài thuộc lần đăng → cụm của lần; ảnh lẻ → chính nó; bài chữ không lần đăng → chính nó không ảnh (khớp dấu
+ * trùng giả của nhomTrung cho thẻ bài chữ không cụm bị ẩn — GT2 vòng 3, AC-6); bài không có trong lớp → null.
+ */
 function cumCua(refId, kq, posts) {
   const vt = kq.theoBai.get(refId);
   if (vt) { const l = kq.lan.get(vt.lan_id); return { chu_ref: l.chu_ref, anh_refs: l.anh_refs }; }
   const p = posts.find((x) => x.post_id === refId);
-  return p && laChiAnh(p.text) ? { chu_ref: null, anh_refs: [refId] } : null;
+  if (!p) return null;
+  return laChiAnh(p.text) ? { chu_ref: null, anh_refs: [refId] } : { chu_ref: refId, anh_refs: [] };
 }
 const cungCum = (g, c) => (g?.chu_ref ?? null) === (c?.chu_ref ?? null) && JSON.stringify(g?.anh_refs ?? []) === JSON.stringify(c?.anh_refs ?? []);
 
 /**
- * Luật so gắn nhãn. Lát luat "lan-dang@1": lớp tính lại trên bài có posted_at ≤ ghep.luc, so chu_ref và anh_refs. Lát không luat
- * (ghép trước GT2): đếm riêng số thẻ và số khác lớp hôm nay, không cộng vào lệch.
+ * Luật so gắn nhãn. Lát luat "lan-dang@1": lớp tính lại trên bài đã có lúc ghép — giờ thu ≤ ghep.luc (`thu`: post_id → captured_at;
+ * bài vắng giờ thu thì dùng posted_at) — so chu_ref và anh_refs. Lát không luat (ghép trước GT2): đếm riêng số thẻ và số khác lớp
+ * hôm nay, không cộng vào lệch.
+ * @param {Map<string, string|Date>} [thu]
  */
-export function soLechGanNhan(items, posts) {
+export function soLechGanNhan(items, posts, thu = new Map()) {
   const theoLuc = new Map();
+  const daCo = (p, luc) => giay(thu.get(p.post_id) ?? p.posted_at) <= giay(luc);
   const lopLuc = (luc) => {
     if (!theoLuc.has(luc)) {
-      const ds = luc ? posts.filter((p) => giay(p.posted_at) <= giay(luc)) : posts;
+      const ds = luc ? posts.filter((p) => daCo(p, luc)) : posts;
       theoLuc.set(luc, { kq: lanDang(ds), ds });
     }
     return theoLuc.get(luc);
@@ -230,7 +240,8 @@ export async function doLanDang(c) {
               + (SELECT count(*) FROM eval_label_cases k WHERE k.item_id = i.item_id)::int AS so_nhan,
               EXISTS (SELECT 1 FROM eval_label_cases k WHERE k.item_id = i.item_id AND k.case_kind = 'ghep-sai') AS ghep_sai
        FROM eval_label_items i WHERE i.ghep IS NOT NULL ORDER BY i.item_id`));
-    noi.gan_nhan = soLechGanNhan(items, posts);
+    const { rows: thuRows } = await c.query(`SELECT post_id, min(captured_at) AS thu FROM stg_zalo_posts GROUP BY post_id`);
+    noi.gan_nhan = soLechGanNhan(items, posts, new Map(thuRows.filter((r) => r.thu).map((r) => [r.post_id, r.thu])));
   } else noi.gan_nhan = { so: 0, lech: 0, dau: null, cu_so: 0, cu_khac: 0, thieu_cot: true };
   return { dem: demBaiAnh(posts, kq), nhan: nhomNhan(items), noi };
 }

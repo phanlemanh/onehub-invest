@@ -87,10 +87,17 @@ function mongDoi(posts) {
   return out;
 }
 
-test("ma trận E1 đủ tích các chiều: số ô = tích số giá trị mỗi chiều, mỗi ô một tên", () => {
-  const soO = Object.values(CHIEU).reduce((n, vs) => n * vs.length, 1);
-  assert.equal(O_MA_TRAN.length, soO);
-  assert.equal(new Set(O_MA_TRAN.map((c) => Object.values(c).join(" × "))).size, soO);
+// Ghim lời hứa của E1 (REJECT vòng 2, AC-1: phép so số ô với chính CHIEU luôn đúng): danh sách chiều và giá trị viết tay, 192 ô.
+const CHIEU_DA_HUA = [
+  ["nhom", 2], ["nguoi", 2], ["khoang", 2], ["phia", 2], ["hoa", 2], ["khoa", 3], ["chu", 2],
+];
+const SO_O_DA_HUA = 192;
+
+test("ma trận E1 đủ tích các chiều: ghim bảy chiều và 192 ô, mỗi ô một tên", () => {
+  assert.deepEqual(Object.entries(CHIEU).map(([k, vs]) => [k, vs.length]), CHIEU_DA_HUA, "danh sách chiều hay số giá trị mỗi chiều khác lời hứa E1");
+  assert.ok(CHIEU.khoa.includes("thiếu sender_id") && CHIEU.khoa.includes("thiếu conversation_id") && CHIEU.chu.includes("không bài chữ"));
+  assert.equal(O_MA_TRAN.length, SO_O_DA_HUA, `ma trận có ${O_MA_TRAN.length} ô, lời hứa E1 là ${SO_O_DA_HUA}`);
+  assert.equal(new Set(O_MA_TRAN.map((c) => Object.values(c).join(" × "))).size, SO_O_DA_HUA);
   // Đối chứng: ma trận có cả ô ghép được, ô không ghép, và ô hoà mà chữ sau thắng.
   const ket = O_MA_TRAN.map((c) => mongDoi(baiCuaO(c)).P ?? null);
   assert.ok(ket.includes("T1") && ket.includes("T2") && ket.includes(null));

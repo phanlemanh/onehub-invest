@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # so-truoc-sau.sh — E11 (AC-9): bảng số của do-lan-dang (cách ghép bài ảnh; «Ghép sai» trước / sau, Wilson hay «chưa đủ mẫu»)
-# và bộ soát đầu ra. Trên bản chép DB máy thu: lát mới ghép theo lớp, cấy một nhãn Ghép sai để nhóm sau có ít nhất một.
+# và bộ soát đầu ra. Trên bản chép DB máy thu: bảng media ghi bằng transform của nhánh, lát mới ghép theo lớp, cấy một nhãn Ghép sai để nhóm sau có ít nhất một.
 #   Chiều đỏ 1: bớt một nhãn Ghép sai → tổng Ghép sai in ra giảm đúng 1.
 #   Chiều đỏ 2: cấy một đoạn chữ bài vào bản sao đầu ra → bộ soát thoát 1, ghim post_id.
 # Chạm DB (ghi trên DB thử): chạy trên M5 (soát) hoặc khi giữ s4.
@@ -13,6 +13,9 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/gt2-st.XXXXXX")
 trap 'rm -rf "$W"; xoa_thu $DB' EXIT
 dung_thu $DB || exit 1
 export DATABASE_URL; DATABASE_URL=$(url_thu $DB)
+# Vòng 3 (REJECT vòng 2: transform thừa 8 thiếu 9 trên 11611 tin): bảng media của bản chép do bản main ghi (chưa biết album), nên
+# ghi lại bằng transform-media của nhánh trước khi đo — như E10 (ba-noi.sh).
+node pipeline/transform-media.mjs S03 >/dev/null || { echo "ĐỎ: transform-media của nhánh lỗi"; exit 1; }
 node $P/gan-nhan.mjs dung || exit 1
 node pipeline/label-ghep.mjs --lat gt2-moi >/dev/null || { echo "ĐỎ: label-ghep lát mới lỗi"; exit 1; }
 node $P/nhan-ghep-sai.mjs cay gt2-moi || exit 1
