@@ -1,0 +1,76 @@
+schema_version: 1
+slug: gop-nguoi-dang-va-nguoi-mang-so-s06
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-1
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "DB của riêng lượt (db/db-thu.sh --chay), tin S06 viết tay qua bộ ghi tin thật của fixture: 3 tài khoản một–một có số (một tài khoản ≥5 tin), công tắc bật cho S06; sau dungNguoi mỗi người mang số merged_into đúng người đăng (ma trận viết trước, một assert mỗi tài khoản), đúng một sự kiện gop lý do «sdt-mot-mot S06» mỗi cặp, vai người đăng không đổi, đếm «người cuối có bí danh sdt» qua merged_into ra đủ 3. Đối chứng: công tắc tắt thì 0 gộp, gop_cho = 3. Đột biến bỏ S06 khỏi NGUON_GOP (bản chép lib) đỏ với thông điệp ghim «NG0-AC-1 <tài khoản>: người mang số không gộp»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-2
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Cùng DB có thêm cặp S03 một–một: (a) bật chỉ S06 → S06 gộp, S03 vào gop_cho; (b) dòng công tắc không nguon bật → cả hai gộp (tương thích HD13); (c) bật S06 rồi tắt S06 → lượt sau gop mới 0, người đã gộp giữ merged. Hàm docCongTac thuần: ma trận dòng (không nguon, nguon [S06], nguon [S03], id lẫn thứ tự) × nguồn, mỗi ô một assert. (d) Công tắc S06 tắt: không thẻ duyệt S06 nào được ghi (đếm bảng thẻ trước/sau); bật: có thẻ cho số dùng chung (đối chứng dương). Đột biến đọc công tắc bỏ qua nguon đỏ ở (a) với thông điệp ghim «NG0-AC-2 S03 bị gộp khi chỉ bật S06»; đột biến bỏ chặn thẻ theo công tắc đỏ ở (d) với «NG0-AC-2 thẻ S06 khi công tắc tắt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-3
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Một số S06 cho 3 tài khoản: không người nào gộp, có thẻ duyệt nhiều–nhiều cho số ấy với đủ 3 tài khoản (như HD17), số không thành bí danh của tài khoản nào. Đối chứng: tài khoản một–một cạnh đó vẫn gộp. Ca theo thời gian: lượt một gộp một–một số X; lượt hai thêm tài khoản thứ hai mang X → không gộp thêm, ra thẻ duyệt cho X, người đã gộp giữ nguyên. Đột biến bỏ điều kiện ng.size === 1 đỏ với thông điệp ghim «NG0-AC-3 <số>: gộp số dùng chung»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-4
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Sau lượt gộp ở E1, chạy lại dungNguoi: gop = 0, băm (parties, registry_aliases sống, party_roles sống, registry_events) trước và sau bằng nhau. Đối chứng dương: lượt đầu có gop > 0. Thông điệp ghim «NG0-AC-4 lượt hai gộp <n>»; đột biến bỏ lọc người đã merged trong chonGop đỏ với thông điệp ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-5
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Tách một người mang số S06 đã gộp bằng tachNguoi (đường của dung-nguoi --tach): status split, sự kiện tach có lý do, bí danh sdt và tai_khoan_nguon đủ như trước gộp, lượt dựng sau không gộp lại người đó (chonGop bỏ người không active). Đối chứng dương: một cặp cùng dáng còn active (chưa từng gộp) thì lượt sau có gộp. Thông điệp ghim «NG0-AC-5 <key> gộp lại sau tách»; đột biến bỏ lọc trạng thái active trong chonGop đỏ với thông điệp ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-6
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Một số có ở tin S03 (người S03) và tin S06: sau dựng với công tắc bật S06 và S03, không sự kiện gop nào nối hai nguồn, người S03 và người S06 khác party_key cuối. Đối chứng: cặp cùng nguồn S06 vẫn gộp. Thông điệp ghim «NG0-AC-6 <số>: gộp khác nguồn»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-7
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "do-danh-ba-sdt N1 và nap-lai-nguoi đếm cả S06 trên fixture E1; probes/dem-doc-lap.sql (SQL viết riêng, không dùng mã của lib) cho số «môi giới mang SĐT qua chuỗi gộp» bằng số bộ dựng báo. Đột biến thước bỏ S06 khỏi NGUON_N1 (bộ dựng thật) đỏ, thông điệp ghim «NG0-AC-7 N1 thiếu S06», kèm đối chứng bản chép không đổi; đột biến bộ dựng bỏ S06 khỏi NGUON_GOP (thước thật) đỏ «NG0-AC-7 bộ dựng không gộp đủ cặp N1 đếm»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/do-may-thu.sh
+    long_running: 45
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/lib/the-duyet-nguoi.mjs, pipeline/dung-nguoi.mjs, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "Trên DB thử chép từ DB máy thu (db/db-thu.sh, xoá khi xong, không ghi oneinvest): đếm trước; ghi dòng công tắc bật S06 và dungNguoi trong một giao dịch; đếm sau bằng probes/dem-doc-lap.sql; ROLLBACK. In bảng: môi giới S06 mang SĐT trước/sau, số gộp, số Người 0 tin trước/sau, số cặp số dùng chung không gộp, gop_cho S03/S05 (phải giữ nguyên), thời gian. Đếm độc lập TRƯỚC giao dịch: số cặp một–một đủ điều kiện và số cặp môi giới đủ điều kiện (SQL riêng). Thoát 0 khi số gộp = số cặp một–một đủ điều kiện, môi giới S06 mang SĐT sau = số cặp môi giới đủ điều kiện = đếm độc lập sau, giảm người 0 tin = số gộp, không cặp số dùng chung nào gộp, gop_cho S03/S05 giữ nguyên, và _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/ap-may-thu.md có đủ năm mục (mỗi mục một kiểm, thông điệp nêu mục thiếu). Đối chứng --khong-s06 (bản lib bỏ S06) phải thoát khác 0 với thông điệp nêu số sau = trước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/doc.sh AC-9
+    paths: [pipeline/lib/danh-ba-nguoi.mjs, pipeline/dung-nguoi.mjs, pipeline/scripts/gop-nguoi-s06*, _acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/*]
+    expected: "DB của riêng lượt, fixture E1 + một cặp S03 đã gộp: băm (parties trừ status/merged_into, registry_aliases sống, party_roles sống) trước gộp; bật S06, dựng; lùi hàng loạt qua đường của dung-nguoi --lui-gop-nguon S06: số người tách = số gộp S06, mỗi người một sự kiện tach, băm bằng trước gộp, người S03 vẫn merged, công tắc S06 đọc ra tắt, lượt dựng sau gộp 0. Đột biến lùi theo mọi lý do gộp (không lọc S06) đỏ với thông điệp ghim «NG0-AC-9 chạm người S03»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
