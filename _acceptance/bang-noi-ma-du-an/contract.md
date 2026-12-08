@@ -37,7 +37,7 @@ nối 172. S07, S10, S16 không có trong ô.
 - **AC-1** Given bản chép DB máy thu, When chạy bộ chuyển của năm nguồn, Then:
   - Mỗi bản ghi ra đủ các trường của khuôn chung (thiết kế §3.1); trường nguồn không có thì là null.
   - Số bản ghi và số có tỉnh, xã, điểm của từng nguồn bằng phép đếm SQL độc lập trên cùng bản chép. Số đếm 25/11, đo lại 27/11
-    không đổi: S07 6.074, S08 185, S09 344, S10 119, S16 20.
+    không đổi: S07 6.074, S08 185, S09 344, S10 119, S16 20. Đo 08/12 (E9 vòng 7): S10 120; S07, S16 không đổi.
   - S10 có tỉnh null kèm lý do `khong-vi-tri`.
   - Tên tỉnh cũ trong địa chỉ đổi ra mã tỉnh cũ qua bảng 63 tỉnh trước sáp nhập, rồi ra tỉnh mới qua `area_aliases`
     (`old_province_code` → `province_code`). Bỏ các dòng alias của mã ấy ở DB thử thì tỉnh ra null, không ra tỉnh khác.
@@ -168,7 +168,7 @@ Ngưỡng SỐNG gốc của `opportunity.md` (09/11, phạm vi cũ), đối chi
 - Gộp `s08_project_links`, `s10_project_links` thành view trên `project_links`: ngoài phạm vi, vì đổi lược đồ khó đảo nên đi riêng
   ở DA61.
 - kind `ma_nha_nuoc`: ngoài phạm vi, vì nguồn nhà nước chưa có dữ liệu nạp.
-- Tìm tỉnh cho S10: ngoài phạm vi, vì nguồn không có địa chỉ, điểm hay tỉnh. Ghi «không tỉnh 119/119, chờ nguồn có vị trí».
+- Tìm tỉnh cho S10: ngoài phạm vi, vì nguồn không có địa chỉ, điểm hay tỉnh. Ghi «không tỉnh 120/120, chờ nguồn có vị trí» (27/11: 119/119).
 - Ghi S08: ngoài phạm vi, vì DA55 sở hữu thẻ luật S08; DA3 chỉ chạy bóng đối chiếu. Bóng S08 K2 150 là nút S08 tự trùng với
   chính nút DA55 vừa đúc, không phải việc của DA3.
 - Sửa bộ khớp nhận quy ước dự án con có cha: ngoài phạm vi, vì DA3 không ghi S08 nên 6 ca lệch không ảnh hưởng dữ liệu; thẻ liệt kê
@@ -200,3 +200,5 @@ Ngưỡng SỐNG gốc của `opportunity.md` (09/11, phạm vi cũ), đối chi
   | Hỏi-2 khác: chỉ nút xác minh | ô ứng viên → `chua_noi:ung-vien`; K2 không bắn (mọi K2 vào nút ứng viên) | chỉ ô xác minh | 6.062 · 15 · 6.152 |
   | Hỏi-3 khác A: chỉ tập DA42 | không đổi | không đổi | không đổi; mất dòng S09 tập cũ (232) |
   | Hỏi-3 khác B: hợp hai tập | không đổi | không đổi | S09 chưa nối 281; ô đổi phạm vi 6.401, sau nối 6.045 |
+
+  Số cột cuối là số 27/11. Lối khuyến nghị đo lại 08/12 ra 5.730 · 11 · 5.808 (AC-9); các lối khác không đo lại.

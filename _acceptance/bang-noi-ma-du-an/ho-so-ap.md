@@ -30,6 +30,29 @@ Chạy lại lệnh `--ap` lần hai thì phải in «đã áp, không đổi».
 
 ## 2. Số chạy thử
 
+**Số 08/12** (E9 vòng 7 trên bản chép DB máy thu, M5 06:56:43Z; chạy thử lùi 08:16:45Z cùng số). Từ 28/11 dữ liệu đổi: nút S08 có
+điểm mới nên 15 bản ghi S07 chuyển vào K2 (13 từ T, 2 từ K3, đều nút ứng viên S08); luật «thiếu căn cứ» Mạnh chốt 08/12 chuyển 3
+bản ghi S07 T sang chờ duyệt; S10 thêm một bản ghi.
+
+| Nguồn | K2 | K3 | T | Giữ nối sẵn | Chưa nối | Ô chưa nối: đổi phạm vi → sau nối |
+|---|---|---|---|---|---|---|
+| S07 | 26 | 64 | 254 | 0 | 5.730 (không khớp 5.719, không tỉnh 7, thiếu căn cứ 3, nhiều nút 1) | 6.074 → 5.730 |
+| S10 | 0 | 0 | 0 | 0 | 120 (không có vị trí) | hiện riêng, không cộng |
+| S16 | 1 | 2 | 1 | 5 | 11 | 20 → 11 |
+
+Nối theo hạng nút đích (S07, 08/12):
+
+| Căn cứ | Đã xác minh | Ứng viên S06 | Ứng viên S08 |
+|---|---|---|---|
+| K2 | 0 | 0 | 26 |
+| K3 | 3 | 49 | 12 |
+| T | 6 | 196 | 52 |
+
+Ô «Mã nguồn chưa nối» 08/12: trước áp 6.161 (S06 8, S07 6.074, S08 24, S09 35, S16 20), sau áp 5.808. Hai dòng riêng không cộng: S09
+tập cũ 232 và S10 120. Băm thẻ S07 `4cfc8a8a…`, S10 `637cdb84…`, S16 `b9eb88b1…`.
+
+**Số 28/11** (giữ để đối chiếu):
+
 Đo 28/11 05:27Z trên DB máy thu, chỉ đọc (phiên đặt `default_transaction_read_only`), bằng mã nhánh. Thời điểm đo là sau khi DA42,
 DA55 và PL36 đã áp. Số trùng đo 27/11 21:34Z (`evidence/bang-phu-s1.md` §8).
 
@@ -53,7 +76,7 @@ Nối theo hạng nút đích (S07):
   232 và S10 119;
 - sau áp: 5.813.
 
-Lúc áp chạy lại mục 1 phần thẻ, rồi so tổng ngả với bảng trên. Lệch thì dừng.
+Lúc áp chạy lại mục 1 phần thẻ, rồi so tổng ngả với bảng số mới nhất ở trên (08/12). Lệch thì dừng.
 
 ## 3. Sao lưu trước khi áp
 
@@ -81,11 +104,30 @@ node noi-du-an-nguon.mjs --dao <rule_id> --nguoi Mạnh
 
 Lùi cần lời Mạnh lúc lùi. Lối cuối là khôi phục bản sao lưu mục 3; giá phải trả là mất mọi dòng ghi vào bốn bảng sau lúc sao lưu.
 
-**Chạy thử cách lùi trên DB thử chép từ DB máy thu:** `bash _acceptance/bang-noi-ma-du-an/lui/chay-thu-lui.sh`, chạy dưới khoá s4,
+**Chạy thử cách lùi trên DB thử chép từ DB máy thu:** `DA3_NGUON=oneinvest_may_thu bash _acceptance/bang-noi-ma-du-an/lui/chay-thu-lui.sh`
+trên M5 (`DA3_NGUON` là tên bản chép DB máy thu; trên máy thu bỏ biến này), chạy dưới khoá s4,
 TRƯỚC Cổng Bằng chứng (CHUNG.md điểm 13). Kết quả và dòng sổ «chạy thử đường lùi <giờ> — đạt» ghi vào đây khi chạy xong.
 
+**Kết quả chạy thử trên M5 (08/12, phiên chấm M5, ＠3268c1aab83fbfb9a2ae0620319b287d87b276fb):** DB thử `oneinvest_suite_da3_lui`
+dựng từ `oneinvest_may_thu` (bản chép DB máy thu) 08:16:45Z, xoá khi xong.
+- Thẻ: S07 6.074 bản ghi (T 254, K3 64, K2 26, thiếu căn cứ 3, không khớp 5.719, không tỉnh 7, nhiều nút 1), băm `4cfc8a8a…`; S10
+  120 (không vị trí 120); S16 20 (K3 2, K2 1, T 1, giữ 5, không khớp 11). Áp 10 luật: S07-K2#7, S07-K3#8, S07-T#9,
+  S07-trang-thai#10, S10-trang-thai#11, S16-K2#12, S16-K3#13, S16-T#14, S16-noi-san#15, S16-trang-thai#16. Bản chép có sẵn 6
+  luật nên mã bắt đầu từ 7.
+- Bốn bảng (project_links · project_link_rules · registry_aliases · asset_nodes): trước 747 · 6 · 526.602 · 745 → sau áp
+  6.961 · 16 · 526.955 · 745 → sau đảo 6.961 · 16 · 526.955 · 745 (lùi không xoá dòng). Dòng nối DA3 `noi`: 0 → 353 → 0 (S07 344,
+  S16 9).
+- Băm dòng S08/S09 của project_links và băm asset_nodes không đổi suốt lượt; băm bí danh còn hiệu lực sau đảo trùng trước áp.
+- Đảo: 26 + 64 + 254 + 0 + 0 + 1 + 2 + 1 + 5 + 0 = 353 bí danh nghỉ.
+
+chạy thử đường lùi 08:17:11Z — đạt («LUI XANH: 10 luật đảo, 353 dòng nối về chua_noi, bí danh còn hiệu lực và dòng S08/S09 như trước
+áp», exit 0).
+
+Lệnh kiểm sau mục 5 chạy thử 08/12 08:17:11Z–08:17:33Z trên DB thử riêng `oneinvest_suite_da3_kiemsau` (dựng từ
+`oneinvest_may_thu`, đã xoá) sau khi áp ba nguồn: số khớp mục 2 bản 08/12, mã 0.
+
 **Kết quả chạy thử trên M5 (28/11, lần hai — thay kết quả 13:17Z, phiên chấm M5, ＠655376203d98a423e93633085b5aaf6e67480a6d, sau bản sửa daoLuat):** DB thử `oneinvest_p4_da3_lui` chép
-từ DB `oneinvest` của M5 (bản chép máy thu 28/11 08:58Z), dựng 15:07:48Z, xoá khi xong; không chạm `oneinvest`.
+từ DB `oneinvest` riêng của M5 (không phải bản chép máy thu `oneinvest_may_thu`; registry_aliases 208.270 so 526.602 của bản chép), dựng 15:07:48Z, xoá khi xong; không chạm `oneinvest`.
 - Thẻ: S07 6.074 bản ghi (T 274, K3 62, K2 11, không khớp 5.719, không tỉnh 7, nhiều nút 1); S10 119 (không vị trí 119); S16 20
   (K3 2, K2 1, T 1, giữ 5, không khớp 11). Áp 10 luật: S07-K2#6, S07-K3#7, S07-T#8, S07-trang-thai#9, S10-trang-thai#10, S16-K2#11,
   S16-K3#12, S16-T#13, S16-noi-san#14, S16-trang-thai#15.
@@ -101,12 +143,12 @@ chạy thử đường lùi 15:08:55Z — đạt («LUI XANH: 10 luật đảo, 
 ```bash
 Q(){ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -Atc "$1"; }
 Q "SELECT pl.source, pl.status, r.can_cu, count(*) FROM project_links pl LEFT JOIN project_link_rules r ON r.id = pl.rule_id
-    WHERE pl.source IN ('S07','S10','S16') GROUP BY 1,2,3 ORDER BY 1,2,3"     # bằng mục 2
+    WHERE pl.source IN ('S07','S10','S16') GROUP BY 1,2,3 ORDER BY 1,2,3"     # bằng mục 2 bản 08/12
 Q "SELECT source, count(*) FROM registry_aliases WHERE kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\_an/%'
-    AND source IN ('S07','S16') GROUP BY 1"                                     # mỗi dòng noi một bí danh: bằng số dòng noi ở lệnh trên (S07 347)
-Q "SELECT source, status, count(*) FROM project_links WHERE source IN ('S08','S09') GROUP BY 1,2"   # bằng số sao lưu (S08 159/18, S09 172/49)
-for n in S07 S10 S16; do node noi-du-an-nguon.mjs --nguon $n --the /tmp/da3-sau-$n.md; done        # thẻ sau áp: mọi dòng là giu hoặc chua_noi như đã ghi
+    AND source IN ('S07','S16') GROUP BY 1"                                     # mỗi dòng noi một bí danh: bằng số dòng noi ở lệnh trên (S07 344, S16 9; 28/11: S07 347)
+Q "SELECT source, status, count(*) FROM project_links WHERE source IN ('S08','S09') GROUP BY 1,2"   # bằng số sao lưu (08/12 bản chép: S08 noi 159/chua_noi 18, S09 noi 186/chua_noi 35; 28/11: S09 172/49)
+for n in S07 S10 S16; do node noi-du-an-nguon.mjs --nguon $n --the /tmp/da3-sau-$n.md; done        # thẻ sau áp giống hệt thẻ trước áp, cùng băm: thẻ không tính nối của chính DA3 là nối sẵn
 ```
 
-Sau đó mở màn Ops máy thu `/ops/registry` và đọc ô «Mã nguồn chưa nối»: phải là 5.813. Hai dòng riêng phải hiện kèm nhãn, không cộng
-vào ô: «S09 232/232 chưa có ở danh bạ S09 mới» và «S10 119/119 không có vị trí». Báo GS số thật cạnh số chạy thử.
+Sau đó mở màn Ops máy thu `/ops/registry` và đọc ô «Mã nguồn chưa nối»: phải là 5.808 (28/11: 5.813). Hai dòng riêng phải hiện kèm nhãn, không cộng
+vào ô: «S09 232/232 chưa có ở danh bạ S09 mới» và «S10 120/120 không có vị trí» (28/11: 119/119). Báo GS số thật cạnh số chạy thử.
