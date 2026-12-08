@@ -1,0 +1,4 @@
+do-dung: người chấm 100/100 dòng
+do-dung: 1/100 tin sai · cận trên Wilson 95% 5.4% (trần 10.0%)
+do-dung: đối chứng đổi 11 dòng thành sai → 12/100 · cận trên 19.8%
+do-dung: XANH
