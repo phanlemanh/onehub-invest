@@ -1,0 +1,54 @@
+$ node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:44:34Z · tải 5.38/7.47
+suite-neu-doi: chạy portal_static — đổi app/package.json (+1 tệp trong vùng)
+ok   không còn route Invest src/app/(app)/deals
+ok   có route src/app/ops/deals/page.tsx
+ok   nav Invest không có mục deals
+ok   nav Ops có href /ops/deals
+ok   next.config redirect /deals → /ops/deals
+ok   ops/deals tính xemNoiDung từ xemNoiDungTin(user)
+ok   ops/deals/[offerId] tính xemNoiDung từ xemNoiDungTin(user)
+ok   ops/deals lọc trường theo vai trước khi vào bảng
+ok   ops/deals/[offerId] lọc trường theo vai trước khi vào trang
+ok   ops/deals: cột Gọi ai chỉ render theo xemNoiDung
+ok   ops/deals: khối gọi ai chỉ render theo vai
+ok   ops/deals: ảnh và chữ bài chỉ ở máy thu chỉ render theo vai
+ok   ops/deals: ảnh tin chỉ render theo vai
+ok   ops/deals: chữ bài chỉ render theo vai
+ok   ops/deals: ảnh chỉ qua khoá, không đường ảnh gốc
+ok   ops/deals: không tên nguồn thật trong mã render (0 dòng)
+ok   zalo-media: xemNoiDungTin chặn trước stat/readFile; nhánh ?path= chặn isAdmin
+ok   chiều đỏ zalo-media: bản sao bỏ isAdmin ở nhánh ?path= → báo
+ok   chiều đỏ zalo-media: bản sao route có readFile → báo
+ok   chiều đỏ zalo-media: bản sao route gọi serveZaloMedia(req) không kèm phiên → báo
+ok   zalo-media ?media=: xemNoiDungTin chặn trước tra DB và lấy ảnh; khoá kiểm khuôn trước truy vấn; route không gọi bộ lấy ảnh
+ok   chiều đỏ zalo-media: nhánh media gọi lấy ảnh trước xemNoiDungTin → báo
+ok   chiều đỏ zalo-media: bản sao bỏ kiểm khuôn khoá → báo
+ok   lib/financing.ts là hàm thuần, không truy vấn DB / AirDNA
+ok   src/app/(app)/yield/page.tsx: không tên AirDNA/nguồn thật trong mã render (0 dòng)
+ok   src/components/yield/yield-form.tsx: không tên AirDNA/nguồn thật trong mã render (0 dòng)
+ok   src/components/yield/financing/financing-grid.tsx: không tên AirDNA/nguồn thật trong mã render (0 dòng)
+ok   src/components/yield/financing/financing-cells.tsx: không tên AirDNA/nguồn thật trong mã render (0 dòng)
+ok   src/lib/financing.ts: không tên AirDNA/nguồn thật trong mã render (0 dòng)
+ok   zalo-media: ALLOWED_ROOTS đúng hai gốc ~/.openclaw/media + /tmp/openclaw
+ok   zalo-media: không so tiền tố chuỗi trên path (startsWith)
+ok   zalo-media: so bằng path.relative trên cả path chữ lẫn realpath
+ok   canAccessOps(khách) = false
+ok   canAccessOps(user thường, OPS_EMAILS trống) = false
+ok   canAccessOps(user thường, OPS_EMAILS rỗng) = false
+ok   canAccessOps(role=ops, OPS_EMAILS trống) = true
+ok   canAccessOps(role=admin, OPS_EMAILS trống) = true
+ok   canAccessOps(role=admin, không có trong OPS_EMAILS) = true
+ok   canAccessOps(user thường có email trong OPS_EMAILS (không phân biệt hoa thường)) = true
+ok   canAccessOps(user thường, email ngoài OPS_EMAILS) = false
+ok   deals: cổng ops (canCallOpsApi) chạy trước pool.query
+ok   sổ bề mặt API: 25/25 route khớp sổ (đường + phương thức)
+ok   ops ngoài /ops/sources: chữ hiển thị chỉ mã S0x (0 chỗ trúng trong 124 tệp)
+ok   đối chứng dương: bộ quét thấy tên thật ở components/ops/sources/ (18 chỗ)
+ok   công cụ MCP: 3/3 công cụ khớp sổ bề mặt
+ok   trang Thu thập không đọc trường S02 (17 tệp)
+ok   chiều đỏ luật S02: bản sao sync-activity.tsx có airdnaListings → báo sync-activity.tsx
+
+portal-compliance: ĐẠT
+# xong 2026-12-05T01:44:34Z · tải lúc xong 5.38/7.47
+__EXIT=0 · 0s

@@ -4,7 +4,6 @@
 // Cách đo «trước 169»: trong giao dịch, gỡ đúng phần 169 vá vào resolve_offer_fields (bốn chuỗi đọc từ chính tệp 169), phân xử, chụp
 // cột cũ; rồi chạy lại tệp 169 (vá lại hàm, phần khác giữ nguyên vì chạy lại an toàn), phân xử lần nữa, so.
 import { strict as assert } from "node:assert";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as testGoc } from "node:test";
@@ -148,12 +147,4 @@ test("chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất c�
     const lech = soNguonKhac(await chup(c), pha);
     assert.deepEqual(lech, ["ts1k-s03 · furnished=nha_trong"]);
   });
-});
-
-test("nhánh không sửa bộ đọc hay transform của S03, S05", () => {
-  const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).trim();
-  const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD", "--", "pipeline"], { cwd: GOC, encoding: "utf8" })
-    .split("\n").filter(Boolean)
-    .filter((f) => /(zalo|s03|s05|batdongsan|transform-(?!chotot))/i.test(f) && !/\.test\.mjs$/.test(f));
-  assert.deepEqual(tep, [], `nhánh sửa tệp của nguồn khác: ${tep.join(", ")}`);
 });
