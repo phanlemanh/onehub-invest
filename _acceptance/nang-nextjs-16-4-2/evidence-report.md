@@ -7,7 +7,7 @@ reason: "Bảy eval và tám suite xanh trên cùng sha. E3 (lý do REJECT vòng
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow), rào bậc 2 (tải 1′ < 9, 5′ < 12, số làn < 3), một bộ app_ui mỗi lúc
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d2b960f34246a9dc2fd3e3a2be2e254b3bc14be2
+verified_commit: 8ae30e6bac56dfb8350cc80b548ab75ee1b79980
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -166,3 +166,7 @@ Round 2 (4d37fe205a7b5da2b1e32f79ad94875e25ebafa0, M5 05/12 10:52Z – 06/12 07:
 ### Re-pin lần 1 — 2026-12-08, do ghim lại sau lấy main (d2b960f34), lời P3 08/12
 run_id: repin-20261208T025243Z-54784
 sha: d2b960f34246a9dc2fd3e3a2be2e254b3bc14be2 · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-08, do hoá cũ do main #693 đổi lệnh test app (app/package.json); lời GS 08/12
+run_id: repin-20261208T061402Z-89235
+sha: 8ae30e6bac56dfb8350cc80b548ab75ee1b79980 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
