@@ -4,6 +4,7 @@
 -- hoặc chính khu vực nếu tin mang mã thị trường; không khu vực hay phường mồ côi → 'chua-ro') × loại hình (của tin; căn: của
 -- tin gắn sớm nhất). Mỗi dòng mang thang `thang-0811`. Ngày cũ giữ để thấy bậc tụt; ngày hôm nay xoá rồi ghi lại (rollup:
 -- không ON CONFLICT DO NOTHING). Chạy qua pipeline/bac-du-lieu.mjs --write (khoá advisory 56056 trong giao dịch).
+-- Từ 146 (DA14b bac-b1-chi-khu-cap-phuong): «đủ trường lõi» của data_level_units() chỉ nhận khu cấp phường — câu này không đổi.
 
 DELETE FROM data_level_snapshot WHERE snap_date = current_date;
 
