@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: bai-anh-thanh-tin-s03
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason: "Vòng 6 trên M5 ở 094f68be7: mọi eval máy (E1–E8, E10–E13) và bảy lệnh suite thoát 0. AC-4 có phép đo vế «bài có nhãn riêng dùng nhãn riêng» (81a2005a0). AC-10 đo trên bài thu tới mốc 01/12 16:04:57Z theo lời Mạnh «GT9 AC-10: A» (d-20261208T090553Z-51): 15/11 = 54, lệch đúng 10% có lý do, ba ngày còn lại trong 60–95. E9 judgment chờ người điền human_override."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 094f68be7c520491ba90da5d780d36b5c3fcfeea
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: bai-anh-thanh-tin-s03
@@ -155,7 +155,7 @@ Vòng 6 ở 094f68be7 (lấy main có bản sửa TS1, AC-4 thêm phép đo vế
   run_id: bai-anh-thanh-tin-s03-E13-20261208T111016-m5r6
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.script.pipeline_that
+  verifier: config:executors.suite.pipeline_that
   verified_at: 2026-12-08T12:08:48Z
   status: PASS, long_running 75 (khai trong evals.yaml), 3512 giây (58,5 phút)
   output: |
@@ -176,64 +176,66 @@ Vòng 6 ở 094f68be7 (lấy main có bản sửa TS1, AC-4 thêm phép đo vế
     - domain-correctness: PASS — Ba tệp khớp nhau. AGENTS.md (khối LUAT7-GT9) giới hạn ngoại lệ ở nhãn đọc gộp của bài S03 chỉ có ảnh, đi qua bộ luật xác định `bai-anh-thanh-tin.mjs`. Khối này ghi lời Mạnh «Tự vào kho», mức sai (khoảng 4%, trần Wilson 95% là 10% trên mẫu 100 tin), công tắc tắt và câu «Mọi đường khác của luật 7 giữ nguyên». ADR-0018 mục 2 và 7 cùng ROADMAP §3 mục 57 nói đúng như vậy. Dòng ROADMAP §1 mục 2 ngắn hơn nhưng dẫn tới ADR-0018 và mục 57 nên không lệch.
     - operational-feasibility: PASS — Luật 7 trong AGENTS.md, ROADMAP §1 mục 2 và ADR-0018 chỉ mở một ngoại lệ, cho nhãn đọc gộp của bài S03 chỉ có ảnh. Ngoại lệ đi qua bộ luật xác định `bai-anh-thanh-tin.mjs`, có sổ dấu vết và công tắc tắt được. Ba tệp trích lời Mạnh «Tự vào kho» kèm thời điểm 22:23Z 18/11, và mức sai chấp nhận là cận trên Wilson 95% không quá 10% trên mẫu 100 tin, vượt thì tắt. AGENTS.md và ADR-0018 mục 7 ghi rõ mọi đường khác của luật 7 giữ nguyên, còn ROADMAP §1 mục 2 gọi đây là «ngoại lệ duy nhất».
     - spec-alignment: PASS — Cả ba tệp (AGENTS.md luật 7, ROADMAP §1 mục 2 và §3 mục 57, ADR-0018) chỉ mở một ngoại lệ cho nhãn đọc gộp của bài S03 chỉ có ảnh, đi qua bộ luật xác định `bai-anh-thanh-tin.mjs`. Cả ba đều ghi lời Mạnh «Tự vào kho» (22:23Z 18/11) và mức sai chấp nhận (khoảng 4%, cận trên Wilson 95% không quá 10% trên mẫu 100 tin, vượt thì tắt). Phần Thang tự chủ trong luật 7 không bị đổi, và cả ba tệp đều có câu «mọi đường khác giữ nguyên». ADR mục 7 còn nói rõ tin chữ không nhận giá trị từ nhãn bài ảnh.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-08 — Đạt
 
 ### Lệnh suite (hồi quy)
 
+Bảy lệnh chạy lại 14:15Z–14:42Z ở 094f68be7 (cây tách riêng tại đúng sha), mỗi lệnh ghi dòng run-log lúc chạy. Lượt 09:37Z–12:21Z cũng thoát 0 (app_ui ở lần thứ hai) nhưng kịch bản không ghi dòng run-log cho suite, nên không dùng làm bằng chứng.
+
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: m5r6-SUITE-agent-20261208T093724
+  run_id: bai-anh-thanh-tin-s03-SUITE-agent-20261208T141534-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:42:29Z
+  verified_at: 2026-12-08T14:20:56Z
   output: |
     tests 432, pass 431, fail 0, skipped 1
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: m5r6-SUITE-app-20261208T094229
+  run_id: bai-anh-thanh-tin-s03-SUITE-app-20261208T142056-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:42:48Z
+  verified_at: 2026-12-08T14:21:18Z
   output: |
     tsc sạch; lint 0 lỗi, 5 cảnh báo
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: m5r6-SUITE-pipeline_a-20261208T094248
+  run_id: bai-anh-thanh-tin-s03-SUITE-pipeline_a-20261208T142119-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:53:00Z
+  verified_at: 2026-12-08T14:31:08Z
   output: |
     tests 523, pass 502, fail 0, skipped 21 (ca TS1 đỏ ở vòng 5 đã gỡ khỏi bộ chung qua #725)
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: m5r6-SUITE-pipeline_b-20261208T095300
+  run_id: bai-anh-thanh-tin-s03-SUITE-pipeline_b-20261208T143108-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:55:35Z
+  verified_at: 2026-12-08T14:33:25Z
   output: |
     tests 1058, pass 1056, fail 0, skipped 2
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: m5r6-SUITE-ui_lint_rules-20261208T095536
+  run_id: bai-anh-thanh-tin-s03-SUITE-ui_lint_rules-20261208T143325-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:55:37Z
+  verified_at: 2026-12-08T14:33:26Z
   output: |
     tests 165, pass 165, fail 0
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: m5r6-SUITE-portal_static-20261208T095537
+  run_id: bai-anh-thanh-tin-s03-SUITE-portal_static-20261208T143326-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T09:55:38Z
+  verified_at: 2026-12-08T14:33:26Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: m5r6-SUITE-app_ui-lai-20261208T121237
+  run_id: bai-anh-thanh-tin-s03-SUITE-app_ui-20261208T143327-m5r6
   exit_code: 0
-  verified_at: 2026-12-08T12:21:10Z
+  verified_at: 2026-12-08T14:42:13Z
   output: |
     tests 1505, pass 1484, fail 0, skipped 21
-    Lượt đầu (09:55Z, 573 giây) thoát 1: 16 ca đỏ, cả 22 lỗi đều là ERR_MODULE_NOT_FOUND gói hono và pg của data-api (cộng một TypeError dây chuyền ở after-hook cùng tệp), do worktree chấm thiếu symlink data-api/node_modules. Người chấm nối symlink rồi chạy lại cùng lệnh ở cùng sha; không đổi tệp git-theo-dõi nào.
+    Lượt app_ui đầu (09:55Z) thoát 1: 16 ca đỏ đều do worktree chấm thiếu symlink data-api/node_modules (ERR_MODULE_NOT_FOUND hono, pg), không do mã GT9.
 
 ## Bàn đo trên M5
 
 - Chạy tay ngoài lượt kit, mỗi eval ghi dòng run-log ngay lúc chạy (round 6, run_id …-m5r6, kèm log_sha256, tải trước/sau). Cổng tải: eval nhẹ khi tải 1′ < 9 và < 3 làn; app_ui khi không có app_ui khác và không cờ khe chung; E10, E13 khi tải < 6 và không lệnh nặng nào khác (kể cả pipeline_that của chấm-1).
 - E10: bắt đầu 10:07:12Z, 1250 giây (trần 45′), tải trước 3,74, sau 4,21. Bản chép oneinvest_suite_gt9m_* chép từ oneinvest_may_thu, xoá bài sau mốc chỉ trên bản chép (rào tên DB ở do-may-thu.mjs:19), DB lượt đã tự xoá (kiểm lại sau lượt: không còn DB oneinvest_suite_gt9*). Không lệnh nào ghi vào oneinvest hay oneinvest_may_thu.
 - E13: bắt đầu 11:10:16Z sau khi chờ lượt nặng khác xong, 3512 giây (trần 76′), tải trước 2,52, sau 6,55.
-- app_ui: lượt đầu đỏ do môi trường (xem trên), lượt lại 12:12:37Z, 513 giây, tải trước 4,45, sau 6,63.
+- app_ui: lượt đầu đỏ do môi trường (xem trên), lượt lại 12:12:37Z xanh; lượt có ghi sổ 14:33:27Z, 526 giây, tải trước 3,70, sau 5,13.
 - Không chạy: dc1_thoi_gian_that (bộ đo thời gian DC-AC-1 cần khe máy trống riêng), như vòng 5; ghi «không chạy», không phải «đạt».
 - So vòng 5 (cùng bản chép máy thu, không mốc): 15/11 = 53 / 16/11 = 68 / 17/11 = 77 / 18/11 = 88. Vòng 6 có mốc: 54 / 70 / 77 / 88. Ngưỡng 60–95 và dung sai giữ nguyên.
 

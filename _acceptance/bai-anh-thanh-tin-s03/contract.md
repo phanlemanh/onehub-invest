@@ -5,7 +5,7 @@ slug: bai-anh-thanh-tin-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [db, pipeline]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-11-19-bai-anh-thanh-tin-s03-design.md
@@ -67,6 +67,12 @@ Mạnh trả lời ngày 19/11 bằng câu «Đồng ý 3 khuyến nghị trên�
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-2: ROADMAP §2 as-built và §5 chỉ mục ADR chưa ghi migration 119, bộ lọc sync-cloud mới và ADR-0018.
+  - Ngoài-3: Bộ kiểm đột biến chạy trên mã đã commit, nên chạy trên cây chưa commit có thể báo xanh nhầm.
+  - Ngoài-4: Bộ lọc tin ảnh của bảng offer_registry_link chỉ được kiểm bằng chuỗi có mặt, phép quét lớp và đột biến bỏ sót bảng này.
+  - Ngoài-5: Bảng mẫu 100 tin chỉ được kiểm nhất quán bên trong, không đối chiếu lại với tổng thể theo hạt cố định.
+  - Ngoài-6: Ca so bằng tin chữ có thể xanh rỗng vì không có đối chứng dương cho tin chữ.
 - Known limits — thu phạm vi sau vòng chấm 2 (Mạnh chọn «Thu phạm vi (Khuyến nghị)» 30/11; luật dừng-vá: vòng 2 vẫn ra lỗi đo cùng lớp với vòng 1). Sáu chỗ phép đo yếu hơn lời hứa ban đầu, ship như hiện tại:
   - AC-1: ca itest đo trên một bài chữ và một bài ảnh nhãn mặc định, chưa phải ma trận bài có nhãn; so với lượt bỏ móc vẫn giữ.
   - AC-7: phần «tin chữ giữ từng cột» không đòi tin chữ có thật trong kho của ca; đối chứng dương chỉ phủ tin đọc từ ảnh.
