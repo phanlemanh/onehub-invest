@@ -58,8 +58,10 @@ Mỗi lần chỉ một lượt dựng (lệnh dựng chưa giữ khoá tư vấ
      (đã gặp ở lượt ghim 08/12 trên M5, lan_id `repin-20261208T133743Z-91877`). Ở `3a88c228` chưa có tác vụ launchd hay
      `scripts/*.sh` nào gọi các lệnh này, nên bộ nạp đêm không vấp; bước này vẫn chạy ngay sau khi gộp để lượt áp và tác vụ sau không vấp.
    - Migration: `psql … < db/migrations/157_media_public.sql`.
-   - Nếu Mạnh nâng phạm vi Ngoài-1: `psql … < db/migrations/163_media_anh_kiem_bo_khoa_ngoai.sql` ngay sau 157 (bỏ khoá ngoại sổ kiểm →
-     `media`, để `transform-media` xoá được ảnh đã kiểm).
+   - Ngay sau 157: `psql … < db/migrations/163_media_anh_kiem_bo_khoa_ngoai.sql` (bỏ khoá ngoại sổ kiểm → `media`, để `transform-media`
+     xoá được ảnh đã kiểm). 163 thuộc phạm vi đã ký: Ngoài-1 ở Cổng Phạm vi, Mạnh nâng phạm vi 05/12 (sổ `d-20261205T010747Z-76`).
+   - Không thuộc lượt áp này: Ngoài-1 ở Cổng Bằng chứng (bước che tên nguồn của sync-cloud sửa `object_key`, sổ `d-20261208T031847Z-81`)
+     là hợp đồng mới.
    - Lượt dựng (sau lời Mạnh cho thùng Supabase):
      `DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest node pipeline/anh-cong-khai.mjs --nguon S03 --dich supabase --model haiku`
 4. **Lệnh kiểm sau:** `DATABASE_URL=… node pipeline/scripts/do-anh-cong-khai.mjs` — thoát 0, `chuỗi mang host nguồn 0`,
