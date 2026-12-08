@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Bản API công khai (data-api) dựng được và chạy được trên Vercel; có lệnh dựng thử tại máy, lệnh kiểm bản đang chạy và lệnh quay về bản trước.",
+  "analyst_plain": "Mọi phép đo của hợp đồng đều xanh. Máy ghi REJECT chỉ vì một ca test của phần agent đỏ; ca đó đỏ y hệt trên nhánh chính hiện tại và hàng này không đụng phần agent. GS phán lập cổng trên vòng này; anh quyết ca đỏ ấy ở mục Treo."
+}
