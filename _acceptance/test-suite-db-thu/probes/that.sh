@@ -28,7 +28,7 @@ touch "$T/di"; wait "$A"; wait "$B"
 [ "$(co_db "$DA")$(co_db "$DB")" = "00" ] || { echo "E2 DB của lượt còn sót sau khi xong"; exit 1; }
 
 [ "$(hoi "SELECT datallowconn FROM pg_database WHERE datname = 'oneinvest_suite_mau'")" = "f" ] || { echo "E2 bản mẫu còn nhận kết nối"; exit 1; }
-hoi "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'oneinvest_suite_mau'" | /usr/bin/grep -Eq '^[0-9a-f]{32} [0-9]+$' || { echo "E2 COMMENT bản mẫu sai khuôn"; exit 1; }
+hoi "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'oneinvest_suite_mau'" | /usr/bin/grep -Eq '^([a-z0-9_]+:)?[0-9a-f]{32} [0-9]+$' || { echo "E2 COMMENT bản mẫu sai khuôn"; exit 1; }  # HT63: từ #663 dấu mang tiền tố nguồn chép khi nguồn khác oneinvest (dau_mau của db-thu.sh)
 
 RA="$T/c" DI="$T/khong-bao-gio" bash "$SH" oneinvest_suite_thuc --chay bash -c "$lenh" & C=$!
 for i in $(seq 1 3000); do [ -s "$T/c" ] && break; sleep 0.1; done
