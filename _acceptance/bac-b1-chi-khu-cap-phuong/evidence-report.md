@@ -7,7 +7,7 @@ reason: "Mọi eval máy xanh ở d806ec5d0: E1–E5, E7, E9, E10 và 8 suite tr
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow); E6 do phiên N1 chạy trên Mac mini dưới s4 (evidence/s4-v4/e6-may-thu.txt); soát mã, phân loại phạm vi và E8 bằng tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ec9731ebdc06da2f95b578528dd84a9d42383ab9
+verified_commit: 394fdc0d2b1fcb1935b42a1a754ffb1e60f3e069
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -267,3 +267,7 @@ sha: e4b5dd044d01471a4aaa94ea50e1c6cb253b17e3 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 3 — 2026-12-08, do ghim lại sau khi Mạnh bỏ trần 2.500 ms của câu đơn vị DO1 (E6)
 run_id: repin-20261208T035930Z-26248
 sha: ec9731ebdc06da2f95b578528dd84a9d42383ab9 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths)
+
+### Re-pin lần 4 — 2026-12-08, do ghim lại sau khi lấy main 79d487fa để gộp liền (GS giữ cửa main)
+run_id: repin-20261208T060953Z-48219
+sha: 394fdc0d2b1fcb1935b42a1a754ffb1e60f3e069 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths)
