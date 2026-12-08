@@ -1,0 +1,11 @@
+✔ GT9-AC-6 cột sổ: đúng danh sách cột, không có cột chữ bài, tên, SĐT (34.054458ms)
+✔ GT9-AC-6 sổ: một dòng mỗi bài đủ trường, chạy lại không nhân dòng, nhãn đổi thì cập nhật dòng (58203.155792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58381.533167
+db.sh: XANH GT9-AC-6 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

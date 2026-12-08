@@ -1,0 +1,10 @@
+✔ GT9-AC-1 công tắc tắt hoặc thiếu bảng: tin, từng cột, phát biểu giống hệt lượt bỏ móc, sổ không có dòng mới (57476.346625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57563.845458
+db.sh: XANH GT9-AC-1 — 1 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)
