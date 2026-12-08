@@ -47,7 +47,8 @@ evals:
     paths: ["pipeline/lib/lan-dang.mjs"]
     expected: >
       Mỗi nối có cach: chữ ↔ ảnh = suy-ra, ảnh ↔ ảnh cùng album = album, ảnh của chính bài = rieng; tập bài không album_meta có 0 nối
-      album (đối chứng: tập có album có ≥ 1). Chiều đỏ: bản đột biến ghi album cho nối chữ ↔ ảnh làm ca đỏ, ghim post_id.
+      album (đối chứng: tập có album có ≥ 1). Chiều đỏ: bản đột biến ghi album cho nối chữ ↔ ảnh làm ca đỏ, ghim post_id (vòng 3: đối chứng dương và chiều đỏ này nằm
+      trong chính lệnh đo của E4).
 
   - id: E5
     criterion: AC-4
@@ -87,7 +88,8 @@ evals:
     expected: >
       Trên DB của lượt (db-thu --chay): lát mới (tới 10 lần đăng album khi bản chép có khoá album) → cụm mỗi thẻ bằng cụm của lớp dựng
       như label-ghep (kèm khoá album — vòng 3), ghep có cach và luat lan-dang@1, có ≥ 1 thẻ album khi lớp có album; lát đã có ghép, không
-      --lam-lai → 0 dòng UPDATE (đối chứng: --lam-lai ghi > 0). Chiều đỏ: bản đột biến ghi lại lát cũ làm ca đỏ, ghim item_id.
+      --lam-lai → 0 dòng UPDATE (đối chứng: --lam-lai ghi > 0). Chiều đỏ: bản đột biến ghi lại lát cũ làm ca đỏ, ghim item_id (vòng 3:
+      phép so thoát đúng 1 và item_id đầu là thẻ của lát cũ trong ảnh chụp).
 
   - id: E8
     criterion: AC-7
@@ -98,7 +100,8 @@ evals:
       Fixture là đầu ra thật của ghepChoMau (không viết tay khuôn ghep). Bốn trạng thái: album · suy ra · không chữ có album · lát cũ
       không cach; nhãn «M ảnh cùng album» chỉ ở thẻ có album, «Ghép suy ra · N ảnh» như hôm nay. Mã bài: test ghim các post_id có trong
       props đầu vào (đối chứng: chúng có mặt trong props) rồi assert chúng vắng trong HTML, kể cả thuộc tính data-* và title. Chiều đỏ:
-      thẻ lát cũ hiện nhãn album thì test đỏ, ghim trạng thái; bản đột biến in post_id vào data-* thì test đỏ, ghim post_id.
+      thẻ lát cũ hiện nhãn album thì test đỏ, ghim trạng thái; bản đột biến in post_id vào data-* thì test đỏ, ghim post_id. Vòng 3: fixture
+      để M khác N (lần album N = 3, M = 2; lần không chữ M = 3, thẻ 2 tệp) — nhãn album lấy số ảnh của thẻ thì test đỏ.
 
   - id: E9
     criterion: AC-7
@@ -137,7 +140,8 @@ evals:
       Bảng media của bản chép ghi lại bằng transform-media của nhánh trước khi đo (vòng 3, như E10; bản chép do bản main ghi).
       In: ghép album, ghép suy ra, không có lần đăng, mơ hồ, album thắng; hai nhóm thẻ trước (lát không luat) và sau (lát lan-dang@1),
       mỗi nhóm: thẻ có ảnh ghép đã gắn nhãn, nhãn «Ghép sai», tỉ lệ + cận Wilson hoặc «chưa đủ mẫu» dưới 30 thẻ. Bộ soát đầu ra: 0 chữ bài, tên nhóm, tên người, chuỗi scheme://…@. Chiều đỏ: bớt một nhãn «Ghép sai»
-      trên bản sao làm số in giảm đúng 1; cấy một đoạn chữ bài vào đầu ra làm bộ soát thoát 1, ghim post_id.
+      trên bản sao làm số in giảm đúng 1; cấy một đoạn chữ bài vào đầu ra làm bộ soát thoát 1, ghim post_id (vòng 3: đúng mã 1, và bài
+      mang post_id đầu chứa đoạn vừa cấy — soát lại bằng hàm soat).
 
   - id: E12
     criterion: AC-10

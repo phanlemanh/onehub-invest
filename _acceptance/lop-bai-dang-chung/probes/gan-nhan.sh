@@ -30,5 +30,12 @@ echo "== chiều đỏ: ép giu = false"
 sed -i '' 's/const giu = daCo \&\& !lamLai;/const giu = false;/' "$DOT/pipeline/label-ghep.mjs"
 grep -q 'const giu = false;' "$DOT/pipeline/label-ghep.mjs" || { echo "ĐỎ: không cấy được đột biến"; exit 1; }
 node "$DOT/pipeline/label-ghep.mjs" --lat gt2-cu >/dev/null || exit 1
-$G so gt2-cu "$W/cu.json" && { echo "ĐỎ: bản đột biến ghi lại lát cũ mà phép so không thấy"; exit 1; }
+# Vòng 3 (REJECT: chiều đỏ nhận mọi mã khác 0): đòi đúng mã 1 và item_id đầu là một thẻ của lát gt2-cu trong ảnh chụp.
+o=$($G so gt2-cu "$W/cu.json"); rc=$?; echo "$o"
+[ $rc = 1 ] || { echo "ĐỎ: bản đột biến — phép so thoát $rc, cần đúng 1 (lát cũ bị ghi lại)"; exit 1; }
+id=$(sed -n 's/.* · item_id đầu \([0-9][0-9]*\).*/\1/p' <<<"$o" | head -1)
+[ -n "$id" ] || { echo "ĐỎ: bản đột biến — phép so không ghim item_id"; exit 1; }
+node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); process.exit(Object.hasOwn(j, process.argv[2]) ? 0 : 1)' "$W/cu.json" "$id" \
+  || { echo "ĐỎ: item_id đầu $id không thuộc lát gt2-cu trong ảnh chụp"; exit 1; }
+echo "  chiều đỏ ghim item_id $id"
 echo "E7 xanh · chiều đỏ đúng"

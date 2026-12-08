@@ -24,12 +24,15 @@ const anh = (post_id: string, s: number, nguoi: string, album?: { gl: string; th
 // Mã bài cố ý dài và lạ để phép «vắng trong HTML» không trùng nhầm chữ khác của thẻ.
 const POSTS = [
   bai("PID-CHU-ALBUM", 0, "n1", "Cho thuê 2PN"), anh("PID-ANH-ALBUM-1", 10, "n1", { gl: "gl-1", thu: "1", tong: 2 }),
-  anh("PID-ANH-ALBUM-2", 11, "n1", { gl: "gl-1", thu: "2", tong: 2 }),
+  anh("PID-ANH-ALBUM-2", 11, "n1", { gl: "gl-1", thu: "2", tong: 2 }), anh("PID-ANH-ALBUM-GIO", 20, "n1"),
   bai("PID-CHU-GIO", 1000, "n2", "Bán 1PN"), anh("PID-ANH-GIO", 1005, "n2"),
-  anh("PID-ANH-KHONG-CHU-1", 2000, "n3", { gl: "gl-2", thu: "1", tong: 2 }), anh("PID-ANH-KHONG-CHU-2", 2001, "n3", { gl: "gl-2", thu: "2", tong: 2 }),
+  anh("PID-ANH-KHONG-CHU-1", 2000, "n3", { gl: "gl-2", thu: "1", tong: 3 }), anh("PID-ANH-KHONG-CHU-2", 2001, "n3", { gl: "gl-2", thu: "2", tong: 3 }),
+  anh("PID-ANH-KHONG-CHU-3", 2002, "n3", { gl: "gl-2", thu: "3", tong: 3 }),
 ]
 const G = ghepChoMau([["album", "PID-ANH-ALBUM-1"], ["suy-ra", "PID-ANH-GIO"], ["khong-chu", "PID-ANH-KHONG-CHU-1"]]
   .map(([item_id, ref_id]) => ({ item_id, ref_id })), POSTS)
+// Vòng 3 (REJECT: M = N = 2 không phân biệt nhãn lấy số từ đâu): lần album có 3 ảnh (2 cùng album + 1 ghép theo giờ) → N = 3, M = 2;
+// lần không chữ có M = 3 mà thẻ chỉ có 2 tệp ảnh (tệp thiếu trên đĩa) → nhãn album phải theo so_anh_album, không theo số ảnh của thẻ.
 // Khuôn cột `ghep` trước GT2 (PL28): bốn khoá, không cach, so_anh_album, luat.
 const LAT_CU = { chu_ref: "PID-CU-CHU", anh_refs: ["PID-CU-ANH-1", "PID-CU-ANH-2"], so_chu_gan: 1, trung_voi: null }
 const DAU_VAO: Record<string, unknown> = { album: G.get("album"), "suy-ra": G.get("suy-ra"), "khong-chu": G.get("khong-chu"), "lat-cu": LAT_CU }
@@ -58,16 +61,17 @@ async function mo() {
 
 test("fixture: ba lát mới là đầu ra thật của lớp lần đăng, lát cũ không có cach", () => {
   assert.deepEqual(DAU_VAO.album, { ...(DAU_VAO.album as object), cach: "album", so_anh_album: 2, luat: "lan-dang@1" })
+  assert.equal((DAU_VAO.album as unknown as { anh_refs: string[] }).anh_refs.length, 3, "fixture: lần album phải có N = 3 ≠ M = 2")
   assert.equal((DAU_VAO["suy-ra"] as { cach: string }).cach, "suy-ra")
-  assert.deepEqual(DAU_VAO["khong-chu"], { ...(DAU_VAO["khong-chu"] as object), chu_ref: null, cach: "album", so_anh_album: 2 })
+  assert.deepEqual(DAU_VAO["khong-chu"], { ...(DAU_VAO["khong-chu"] as object), chu_ref: null, cach: "album", so_anh_album: 3 })
   assert.deepEqual(docGhep(LAT_CU), { ...LAT_CU, cach: null, so_anh_album: 0, luat: null })
 })
 
 test("trạng thái album: «Ghép suy ra · N ảnh» và «M ảnh cùng album»", async () => {
   const d = await mo()
-  await d.render({ anh: duong(2), soLinkKhac: 0, coChu: true, ghep: hien("album") })
-  assert.match(d.q("[data-labels-ghep]")!.textContent!, /Ghép suy ra · 2 ảnh/)
-  assert.equal(d.q("[data-labels-ghep-album]")?.textContent, "2 ảnh cùng album", "trạng thái album: thiếu nhãn album")
+  await d.render({ anh: duong(3), soLinkKhac: 0, coChu: true, ghep: hien("album") })
+  assert.match(d.q("[data-labels-ghep]")!.textContent!, /Ghép suy ra · 3 ảnh/)
+  assert.equal(d.q("[data-labels-ghep-album]")?.textContent, "2 ảnh cùng album", "trạng thái album: nhãn album phải là M = so_anh_album, không phải N")
   await d.dong()
 })
 
@@ -84,7 +88,7 @@ test("trạng thái không chữ có album: «Không có tin chữ trong 2 phút
   await d.render({ anh: duong(2), soLinkKhac: 0, coChu: false, ghep: hien("khong-chu") })
   assert.equal(d.q("[data-labels-ghep]"), null)
   assert.match(d.q("[data-labels-ghep-khong-chu]")!.textContent!, /Không có tin chữ trong 2 phút/)
-  assert.equal(d.q("[data-labels-ghep-album]")?.textContent, "2 ảnh cùng album", "trạng thái không chữ có album: thiếu nhãn album")
+  assert.equal(d.q("[data-labels-ghep-album]")?.textContent, "3 ảnh cùng album", "trạng thái không chữ có album: nhãn album phải là M = so_anh_album, không phải số ảnh của thẻ")
   await d.dong()
 })
 

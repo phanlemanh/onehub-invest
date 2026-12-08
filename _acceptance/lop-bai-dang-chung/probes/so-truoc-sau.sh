@@ -37,6 +37,26 @@ echo "  Ghép sai: $a → $b"
 echo "== chiều đỏ 2: cấy một đoạn chữ bài vào bản sao đầu ra"
 cp "$W/ra.txt" "$W/cay.txt"
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d $DB -At -c \
-  "SELECT substr(text, 1, 40) FROM stg_zalo_posts WHERE length(text) >= 60 AND text !~ '^https?://' ORDER BY post_id LIMIT 1" >>"$W/cay.txt"
-node $P/soat-dau-ra.mjs "$W/cay.txt" && { echo "ĐỎ: bộ soát không bắt đoạn chữ bài cấy vào"; exit 1; }
+  "SELECT substr(text, 1, 40) FROM stg_zalo_posts WHERE length(text) >= 60 AND text !~ '^https?://' ORDER BY post_id LIMIT 1" >"$W/doan.txt"
+[ -s "$W/doan.txt" ] || { echo "ĐỎ: không lấy được đoạn chữ bài để cấy"; exit 1; }
+cat "$W/doan.txt" >>"$W/cay.txt"
+# Vòng 3 (REJECT: chiều đỏ nhận mọi mã khác 0): đòi đúng mã 1, có post_id đầu, và bài đó thật chứa đoạn vừa cấy (soát lại bằng hàm soat).
+o=$(node $P/soat-dau-ra.mjs "$W/cay.txt"); rc=$?; echo "$o"
+[ $rc = 1 ] || { echo "ĐỎ: bộ soát thoát $rc trên bản cấy, cần đúng 1"; exit 1; }
+pid=$(sed -n 's/.* · post_id đầu \(.*\)$/\1/p' <<<"$o" | head -1)
+[ -n "$pid" ] || { echo "ĐỎ: bộ soát đỏ nhưng không ghim post_id"; exit 1; }
+# post_id đi qua biến psql (stdin mới nội suy :'pid'); chữ bài chỉ nằm trong tệp tạm của lượt, không in ra.
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d $DB -At -v pid="$pid" \
+  >"$W/bai-ghim.txt" <<'SQL'
+SELECT text FROM stg_zalo_posts WHERE post_id = :'pid' LIMIT 1;
+SQL
+[ -s "$W/bai-ghim.txt" ] || { echo "ĐỎ: post_id đầu $pid không có trong stg_zalo_posts"; exit 1; }
+# Đường tệp đi qua biến môi trường, không qua argv: argv[1] trỏ soat-dau-ra.mjs sẽ làm khối main của nó chạy.
+SOAT="$(pwd)/$P/soat-dau-ra.mjs" DOAN="$W/doan.txt" BAI="$W/bai-ghim.txt" node --input-type=module -e '
+  import { readFileSync } from "node:fs";
+  const { soat } = await import(process.env.SOAT);
+  const co = soat(readFileSync(process.env.DOAN, "utf8"), [{ post_id: "x", text: readFileSync(process.env.BAI, "utf8") }]);
+  process.exit(co.chu_bai === 1 ? 0 : 1);' \
+  || { echo "ĐỎ: post_id đầu $pid không chứa đoạn chữ bài vừa cấy"; exit 1; }
+echo "  chiều đỏ 2 ghim post_id $pid"
 echo "E11 xanh · chiều đỏ đúng"

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ganBaiAnh, laChiAnh } from "../lib/gop-anh.mjs";
 import { capAnhChu, docAlbum, kemAlbum, lanDang } from "../lib/lan-dang.mjs";
+import { albumMetaOf } from "../import-airbnb.mjs";
 
 const T0 = Date.parse("2099-04-04T08:00:00Z");
 let soBai = 0;
@@ -126,8 +127,16 @@ test("cach: bài chữ là rieng, ảnh ghép là suy-ra, không bài nào là a
   assert.deepEqual(kq.theoBai.get("c1"), { lan_id: "c1", vai: "chu", cach: "rieng" });
   assert.deepEqual(kq.theoBai.get("a1"), { lan_id: "c1", vai: "anh", cach: "suy-ra" });
   assert.equal(kq.theoBai.has("a9"), false, "ảnh lẻ không có chữ trong cửa sổ không có lần đăng");
-  const cach = [...kq.theoBai.values()].map((v) => v.cach).concat([...kq.lan.values()].map((l) => l.cach));
-  assert.equal(cach.filter((c) => c === "album").length, 0);
+  // E4 (REJECT vòng 3): phép âm ghim post_id — bài nào mang album khi không có album_meta thì thông điệp nêu post_id đó.
+  const baiAlbum = [...kq.theoBai].filter(([, v]) => v.cach === "album").map(([id]) => id);
+  assert.deepEqual(baiAlbum, [], `bài mang album khi không có album_meta: ${baiAlbum.join(",")}`);
+  const lanAlbum = [...kq.lan].filter(([, l]) => l.cach === "album").map(([id]) => id);
+  assert.deepEqual(lanAlbum, [], `lần đăng mang album khi không có album_meta: ${lanAlbum.join(",")}`);
+  // Đối chứng dương trong cùng lệnh đo: cùng tập, hai ảnh có album_meta (qua bộ nạp GT0) thì có ≥ 1 nối album.
+  const meta = (thu) => albumMetaOf({ meta: { albumMeta: { group_layout_id: "gl-e4", id_in_group: thu, total_item_in_group: 2 } } });
+  const coAlbum = lanDang([bai("c1", 0), { ...anh("a1", 10), album_meta: meta("1") }, { ...anh("a2", 20), album_meta: meta("2") }, anh("a9", 500)]);
+  assert.ok([...coAlbum.theoBai.values()].filter((v) => v.cach === "album").length >= 1, "đối chứng: tập có album phải có ≥ 1 nối album");
+  assert.equal(coAlbum.theoBai.get("c1").cach, "rieng", "đối chứng: bài chữ vẫn là rieng khi có album");
 });
 
 test("bài chữ không có ảnh nào không sinh lần đăng", () => {

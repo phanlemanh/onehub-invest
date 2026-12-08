@@ -45,6 +45,14 @@ export async function docTinCua(client) {
  *   xếp thẻ vào đúng nhóm lát theo lớp chứ không vào «lát cũ không luat». Vắng (lát cũ giữ nguyên) thì dấu giả như trước GT2.
  * @returns {{ ghep: Map<string, object|null>, an_moi: number, an_tay_giu: number, an_them: { item_id: string, khoa: string }[] }}
  */
+// Dấu giả không tính từ lớp (chỉ nói «thẻ này là bài chữ của chính nó»), nên thẻ đã mang đúng dấu giả cùng luat thì giữ giờ cũ:
+// --lam-lai trên lát không đổi cụm không ghi lại dòng nào (GN2-AC-5), và lệnh đo vẫn so trên đúng giờ dấu đã ghi.
+function lucDauGia(it, dau) {
+  const c = it.ghep_cu;
+  const giongDau = c && c.luat === dau.luat && c.chu_ref === it.ref_id && (c.anh_refs ?? []).length === 0 && c.cach == null && c.trung_voi;
+  return giongDau && c.luc ? c.luc : dau.luc;
+}
+
 export function nhomTrung(items, ghep, { posts, tinCua, soNhan, dau = null }) {
   const theoId = new Map(posts.map((p) => [p.post_id, p]));
   const out = new Map(ghep);
@@ -76,7 +84,7 @@ export function nhomTrung(items, ghep, { posts, tinCua, soNhan, dau = null }) {
     for (const it of con) {
       const id = String(it.item_id);
       const g = out.get(id) ?? { chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null,
-        ...(dau ? { cach: null, so_anh_album: 0, luat: dau.luat, luc: dau.luc } : {}) };
+        ...(dau ? { cach: null, so_anh_album: 0, luat: dau.luat, luc: lucDauGia(it, dau) } : {}) };
       out.set(id, { ...g, trung_voi: giu.ref_id, khu_trung: khoa.startsWith("o:") ? "tin" : "chu" });
       anThem.push({ item_id: id, khoa });
     }

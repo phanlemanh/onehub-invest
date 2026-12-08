@@ -102,6 +102,23 @@ test("gắn nhãn: dấu trùng giả của nhomTrung mang luat lát, lệnh đo
   assert.equal(soLechGanNhan(items.map((it) => ({ ...it, ghep: cu.get(it.item_id) })), ds).cu_so, 1);
 });
 
+// E13c (REJECT vòng 3, GN2-AC-5): --lam-lai lượt hai với giờ ghép mới không được đổi dấu giả đã ghi — giữ giờ cũ, không ghi lại.
+test("gắn nhãn: dấu trùng giả giữ giờ cũ khi ghép lại cùng luat, đổi giờ khi dấu cũ khác cụm", () => {
+  const ds = [...POSTS, bai("T4", "Bán 3PN", 3000, "n4")];
+  const items = [{ item_id: "1", ref_id: "T3" }, { item_id: "2", ref_id: "T4" }];
+  const cum = ghepChoMau(items, ds, { luc: LUC });
+  const mo = { posts: ds, tinCua: new Map(), soNhan: new Map() };
+  const lan1 = nhomTrung(items, cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC } }).ghep.get("2");
+  const LUC2 = new Date(Date.parse(LUC) + 60_000).toISOString();
+  const lan2 = nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? lan1 : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC2 } }).ghep.get("2");
+  assert.deepEqual(lan2, lan1, "lượt hai đổi dấu giả");
+  // Chiều đỏ: dấu cũ là cụm khác (có ảnh) hay luat khác thì lấy giờ lượt này.
+  const khac = { ...lan1, anh_refs: ["A1"] };
+  assert.equal(nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? khac : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC2 } }).ghep.get("2").luc, LUC2);
+  const luatCu = { ...lan1, luat: "khac@0" };
+  assert.equal(nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? luatCu : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC2 } }).ghep.get("2").luc, LUC2);
+});
+
 test("đếm bài ảnh: suy ra, không lần đăng, mơ hồ, album, album thắng", () => {
   assert.deepEqual(demBaiAnh(POSTS, KQ), { tong: 4, album: 0, suy_ra: 3, khong_lan: 1, mo_ho: 1, album_thang: 0 });
 });
