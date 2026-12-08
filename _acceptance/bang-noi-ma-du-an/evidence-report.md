@@ -1,44 +1,47 @@
 ---
 schema_version: 2
 feature_slug: bang-noi-ma-du-an
-verdict: REJECT
-failed_evals: [E9]
+verdict: PENDING-JUDGMENT
+failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay, run-log ghi lúc chạy)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 52460a60c0b1f8a6399689952f03f3e169396a58
+verified_commit: aa5f54f6a2b5bb46f7c8b46daba7711d717bf432
 human_signoff:
 ---
 
-# Evidence — bang-noi-ma-du-an, vòng 7 (S4-r7, P3 08/12 sau khi Mạnh trả vòng 6 vì #58)
+# Evidence — bang-noi-ma-du-an, vòng 8 (S4-r8, GS 08/12 sau khi P3 sửa thước E9)
 
-Chấm tại `52460a60c0b1f8a6399689952f03f3e169396a58` trên M5, 2026-12-08 06:52Z – 08:16Z, làn tay: mỗi eval chạy nguyên lệnh của
-`evals.yaml` với `DA3_NGUON=oneinvest_may_thu`, dòng run-log do bộ chạy ghi ngay lúc lệnh xong. Cổng tải trước mỗi lệnh: tải 1′
-dưới 9, dưới 3 làn, không app_ui (và không cờ khe app_ui chung); E13 chạy một mình, tải dưới 6.
+Chấm tại `aa5f54f6a2b5bb46f7c8b46daba7711d717bf432` trên M5, 2026-12-08 08:21Z, làn tay (dòng run-log ghi ngay lúc lệnh xong). Cổng
+tải trước lệnh: tải 1′ 1.69 (< 9), 0 làn, không app_ui, không cờ khe app_ui chung.
 
-Vòng delta: phần đổi 8f456844a → 52460a60c chạm `pipeline/lib/khop-du-an.mjs`, `pipeline/scripts/khop-du-an.test.mjs` và hồ sơ.
-Chạy lại mọi eval có `paths` chạm hai tệp đó: E2, E3, E4, E5, E6, E7, E9, E11, E12, E13. Mang sang: E1, E8 (vòng 5; paths không
-chạm phần đổi). E10: theo lời Mạnh qua P3, sinh lại HAI đầu vào trên CÙNG một DB lượt dựng từ `oneinvest_may_thu`
-(`evidence/the-S07.md` qua probe của E9, `evidence/e10-cap-noi-S07.md` qua `pipeline/scripts/noi-du-an-nguon-e10.mjs`), rồi hội
-đồng ba lăng kính chấm lại trên ba đầu vào (thêm `evidence/ghi-chu-xac-minh-e10.md`).
+Vòng delta so với vòng 7 (`52460a60c`): ngoài `_acceptance/` chỉ đổi `app/probes/da3-dau-cuoi.test.tsx`; trong hồ sơ đổi bộ đo S1
+`probes/s1/do.mjs` (thêm ngả `t_xac_minh`), hợp đồng, sổ quyết định, evals.yaml (chữ expected của E9), hồ sơ áp, script lùi, ghi
+chú xác minh E10. Mã sản phẩm (`pipeline/`, `app/src/`) không đổi, nên không `paths` của eval nào trong `evals.yaml` bị chạm.
+Chạy lại E9 vì thước và probe của nó đổi (lời GS). Mang sang từ vòng 7: E2–E7, E11–E13 (`52460a60c`); từ vòng 5: E1, E8.
 
-Mọi probe in «DB thử … dựng từ oneinvest_may_thu» và tự xoá DB lượt.
+E10 mang sang theo lời GS, sau khi soát băm hai đầu vào sinh từ DB (giống hệt bản hội đồng vòng 7 đã chấm, commit `76d0056e`):
+- `evidence/the-S07.md` sha256 `c047f95951ba78754e155b2573140d1eb5eb35c66c9610a42cbd03c192327415`, băm thẻ trong tệp
+  `4cfc8a8abce31e2b40e7eab3207820e2f41c29673eff8731734100290e4b9230`;
+- `evidence/e10-cap-noi-S07.md` sha256 `a7122648bfbd147c941e696a100456087f3162dff9b0fae487e71fe0e0ec3a01`.
+Đầu vào thứ ba `evidence/ghi-chu-xac-minh-e10.md` có thêm mục «Ba cặp để Mạnh xem ở Cổng Bằng chứng» (P3 chép lại phiếu hội đồng
+vòng 7 về #58, #114, #172; sha256 `b708c4dc…` thay `34527609…`); không thêm căn cứ mới nào cho cặp nối.
 
 | Eval | AC | Executor | Verdict |
 |---|---|---|---|
 | E1 | AC-1 | script | PASS (carry r5) |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | script | PASS |
-| E4 | AC-4 | script | PASS |
-| E5 | AC-5 | script | PASS |
-| E6 | AC-6 | script | PASS |
-| E7 | AC-7 | script | PASS |
+| E2 | AC-2 | test | PASS (carry r7) |
+| E3 | AC-3 | script | PASS (carry r7) |
+| E4 | AC-4 | script | PASS (carry r7) |
+| E5 | AC-5 | script | PASS (carry r7) |
+| E6 | AC-6 | script | PASS (carry r7) |
+| E7 | AC-7 | script | PASS (carry r7) |
 | E8 | AC-8 | test | PASS (carry r5) |
-| E9 | AC-9 | script | **FAIL** |
-| E10 | AC-3 | judgment | hội đồng đề xuất PASS (3/3), chờ người (T3) |
-| E11 | AC-9 | suite pipeline_a | PASS |
-| E12 | AC-9 | suite pipeline_b | PASS |
-| E13 | AC-9 | suite pipeline_that | PASS |
+| E9 | AC-9 | script | PASS |
+| E10 | AC-3 | judgment | hội đồng vòng 7 đề xuất PASS (3/3), mang sang theo băm; chờ người (T3) |
+| E11 | AC-9 | suite pipeline_a | PASS (carry r7) |
+| E12 | AC-9 | suite pipeline_b | PASS (carry r7) |
+| E13 | AC-9 | suite pipeline_that | PASS (carry r7) |
 
 ## Evidence
 
@@ -122,26 +125,25 @@ Mọi probe in «DB thử … dựng từ oneinvest_may_thu» và tự xoá DB l
     carry từ vòng 5 (cb5331105): ℹ tests 10 · pass 10 · fail 0
 
 - eval: E9
-  run_id: bang-noi-ma-du-an-E9-20261208T065643-m5r7
-  exit_code: 1
+  run_id: bang-noi-ma-du-an-E9-20261208T082121-m5r8
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/bang-noi-ma-du-an/probes/dau-cuoi.sh
-  verified_at: 2026-12-08T06:57:12Z
+  verified_at: 2026-12-08T08:21:50Z
   output: |
-    ✖ BN-AC-9 dau-cuoi tren ban chep: nga bang bo do S1, o tach hai hieu ung, dao ve cot doi pham vi
-    AssertionError: ngả của thẻ phải bằng bộ đo S1
-    lệch: 'S07 T: DA3 254, bộ đo S1 257', 'S07 la:t-xac-minh-thieu-can-cu: DA3 3, bộ đo S1 0',
-          'S16 T: DA3 1, bộ đo S1 2', 'S16 la:t-xac-minh-thieu-can-cu: DA3 1, bộ đo S1 0'
-    ℹ tests 1 · pass 0 · fail 1
-    Đọc của người chấm: lệch đúng bằng số bản ghi mã mới chuyển từ T sang ngả `t-xac-minh-thieu-can-cu` (S07 3, S16 1). Bộ đo S1
-    đóng băng (probes/s1/do.mjs) và phép so ở app/probes/da3-dau-cuoi.test.tsx chưa biết ngả mới; AC-9 (contract.md:102-107) và
-    Coverage chưa khai ngả này. Người chấm không sửa thước.
-    nhật ký: evidence/cham-r7/E9-20261208T065643.txt
+    ✔ BN-AC-9 dau-cuoi tren ban chep: nga bang bo do S1, o tach hai hieu ung, dao ve cot doi pham vi
+    ℹ tests 1 · pass 1 · fail 0. Bộ đo S1 nay có ngả t_xac_minh: S07 T 254 / 254, t_xac_minh 3 / 3; S16 T 1 / 1, t_xac_minh 1 / 1;
+    mọi ngả hiệu 0, không mục «Lệch». Ô «Mã nguồn chưa nối»: 6161 → 5808 sau nối → 6161 sau đảo (S07 5730/6074, S16 11/20).
+    Chiều đỏ: chính lượt E9 vòng 7 trên thước cũ (đỏ đúng bốn ngả này, evidence/cham-r7/E9-20261208T065643.txt).
+    Probe báo «dau-cuoi.md của lượt khác bản trong evidence/»: evidence/dau-cuoi.md trên nhánh là bản lượt cũ (S07 T 257, S08 K2 150,
+    ô 5804); bản của lượt này ở evidence/cham-r8/dau-cuoi-luot-E9.md. Không báo khác cho the-S07.md (cùng băm 4cfc8a8a…).
+    nhật ký: evidence/cham-r8/E9-20261208T082121.txt
 
 ### Judgment
 
 - eval: E10
-  judged_by: hội đồng ba lăng kính chấm lại ở vòng 7 (08/12 ~07:30Z), ba tác tử chỉ đọc, ngữ cảnh mới, giao bởi M5.chấm-2
+  judged_by: hội đồng ba lăng kính chấm ở vòng 7 (08/12 ~07:30Z), ba tác tử chỉ đọc, ngữ cảnh mới, giao bởi M5.chấm-2; mang sang vòng 8
+    vì the-S07.md và e10-cap-noi-S07.md cùng băm với bản đã chấm (lời GS)
   inputs_generated: |
     evidence/the-S07.md và evidence/e10-cap-noi-S07.md sinh lại 07:27Z trên CÙNG DB lượt oneinvest_suite_da3_e10in_* (TEMPLATE
     oneinvest_may_thu), xoá sau lượt. Hai tệp cùng số theo căn cứ, khớp số đo đọc-chỉ của P3: T 254, K3 64, K2 26 (344 cặp, 174
@@ -165,10 +167,10 @@ Mọi probe in «DB thử … dựng từ oneinvest_may_thu» và tự xoá DB l
   rationale: |
     Ba lăng kính không thấy cặp nối sai nào trong 344 cặp; ca sai của vòng 6 đã chuyển sang ngả chờ duyệt. Không chắc gộp ba cặp
     (#58 Palm City, #114 The Reflection West Lake, #172 The President Park), mỗi cặp chỉ một phiếu nêu. Đề xuất PASS là đề xuất
-    của máy; người quyết ở Cổng Bằng chứng khi vòng có E9 xanh.
+    của máy; người quyết ở Cổng Bằng chứng.
   required_evidence:
     - Người xem lại #58 Palm City và #114 The Reflection West Lake trước khi áp.
-    - Cập nhật số S07 ở hợp đồng (AC-9, Notes, ngưỡng sống) theo 344 cặp.
+    - Mạnh phê số S07 mới trong hợp đồng (344 cặp, sổ d-…-84, d-…-85, mục «Treo»).
   human_override:
 
 ### Suite
@@ -202,9 +204,25 @@ Mọi probe in «DB thử … dựng từ oneinvest_may_thu» và tự xoá DB l
     ℹ tests 37 · pass 37 · fail 0; 2433 s, chạy một mình, tải lúc khởi 2.19. Nhật ký có chuỗi kết nối DB nên không chép vào
     evidence.
 
+## Treo — chờ Mạnh phê ở Cổng Bằng chứng
+
+- Dòng sổ `d-20261208T074658Z-84` (revisit, «Treo — chờ Mạnh phê»): số AC-9 trong hợp đồng đổi theo số đo E9 vòng 7 — S07 K2 26,
+  K3 64, T 254, thiếu căn cứ 3 (bản 27/11: K2 11, K3 62, T 274; nối 344 thay 347); S16 T 1, thiếu căn cứ 1; S10 120; ô 6.161 → 5.808.
+- Dòng sổ `d-20261208T082025Z-85` (revisit, S4-r7): số S07 của dòng `d-20261128T112856Z-62` (347 cặp) nay là 344 cặp theo thẻ băm
+  4cfc8a8a; hồ sơ áp mục 2, 4, 5 và hợp đồng ghi số 08/12 cạnh số 27/11–28/11, gồm ngưỡng sống «nối thêm S07»; chú thích mục 5 sửa
+  thành thẻ sau áp giống hệt thẻ trước áp.
+- Ba cặp cho Cổng Bằng chứng (phiếu «không chắc» hay «nên xem lại» của hội đồng E10 vòng 7; máy không gỡ cặp nào):
+  - #58 T · ứng viên S08 — Palm City: chủ đầu tư hai phía khác, địa chỉ khớp (An Phú Quận 2 cũ → Bình Trưng).
+  - #114 T · ứng viên S08 — The Reflection West Lake: tên riêng, cùng quận cũ, địa chỉ hai phía khác.
+  - #172 K2 · ứng viên S08 — The President Park: Đại Mỗ và Mễ Trì, hai điểm cách ≤ 300 m.
+  Chi tiết hai phía ở `evidence/ghi-chu-xac-minh-e10.md` mục «Ba cặp để Mạnh xem».
+- Chạy thử đường lùi trên M5 (08:16:45Z–08:17:11Z, `3268c1aa`, DB thử từ oneinvest_may_thu): LUI XANH, 10 luật đảo, 353 dòng nối về
+  chua_noi; số ghi ở `ho-so-ap.md` mục 4, 5.
+
 ## Review
 
-Soát của người chấm ở vòng này: lời sửa 52460a60c đúng với yêu cầu của Mạnh ở Cổng Bằng chứng vòng 6 (#58 ra khỏi lượt áp; T vào
+Soát của người chấm ở vòng 8: phần đổi `52460a60c` → `aa5f54f6a` chỉ là thước E9, probe đầu–cuối và hồ sơ; E9 đạt với bộ đo có
+ngả t_xac_minh. Vòng 7: lời sửa 52460a60c đúng với yêu cầu của Mạnh ở Cổng Bằng chứng vòng 6 (#58 ra khỏi lượt áp; T vào
 nút đã xác minh đòi thêm quận cũ hoặc chủ đầu tư). Mã nối ra đúng số P3 đo đọc-chỉ trên DB máy thu. Chỗ đỏ duy nhất là thước E9
 chưa nhận ngả mới (xem `review-findings.md`, mục Vòng 7).
 
@@ -227,3 +245,5 @@ Round 6 (lời Mạnh 06/12, làn tay trên M5, M5.chấm-2): mọi eval máy đ
 PENDING-JUDGMENT; Mạnh 08/12 «Chưa đạt vì #58», trả về.
 Round 7 (P3 08/12, làn tay trên M5, M5.chấm-2): lời sửa T vào nút đã xác minh; E2–E7, E11, E12 đạt; E9 đỏ vì bộ đo S1 chưa có
 ngả t-xac-minh-thieu-can-cu; hai đầu vào E10 sinh lại trên cùng DB lượt, hội đồng ba phiếu PASS, 0 cặp sai. REJECT vì E9.
+Round 8 (GS 08/12, làn tay trên M5, M5.chấm-2): P3 thêm ngả t_xac_minh vào bộ đo S1 và sửa số hợp đồng (Treo, sổ 84, 85); E9 đạt;
+mã sản phẩm không đổi nên các eval khác mang sang; E10 mang sang theo băm đầu vào. PENDING-JUDGMENT, chờ Mạnh ở Cổng Bằng chứng.

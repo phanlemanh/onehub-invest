@@ -96,3 +96,17 @@ Ngoài hợp đồng mới (người quyết ở Gate 2):
   file: `_acceptance/bang-noi-ma-du-an/evidence/e10-cap-noi-S07.md`
   severity: low
   Đề xuất: mở hợp đồng mới
+
+## Vòng 8 (round 8) — `aa5f54f6a2b5bb46f7c8b46daba7711d717bf432`
+
+Người chấm: M5.chấm-2, làn tay. Phần đổi `52460a60c` → `aa5f54f6a`: bộ đo S1 thêm ngả `t_xac_minh`, probe đầu–cuối so ngả ấy, hợp
+đồng và hồ sơ áp ghi số 08/12 cạnh số cũ (sổ 84, 85 «Treo»), ghi chú xác minh thêm ba cặp; mã sản phẩm không đổi.
+
+- **Mục 1 vòng 7 (E9 đỏ vì thước): đã sửa.** E9 đạt, mọi ngả hiệu 0; lượt vòng 7 trên thước cũ là chiều đỏ.
+- **Mục 2 vòng 7 (hợp đồng còn số S07 cũ): đã ghi số mới cạnh số cũ, chờ Mạnh phê ở «Treo»** (sổ `d-20261208T074658Z-84`,
+  `d-20261208T082025Z-85`).
+- **Mục 3 vòng 7 (đánh số ghi chú E10 theo bản vòng 6): đã sửa** — ghi chú có mục ba cặp theo số bản vòng 7 (#58, #114, #172) và
+  ghi #107 → #168, #293 → #343.
+- `evidence/dau-cuoi.md` trên nhánh vẫn là bản lượt cũ (S07 T 257, ô 5.804); bản lượt vòng 8 ở `evidence/cham-r8/dau-cuoi-luot-E9.md`.
+  severity: low. Đề xuất: người làm chép bản lượt mới vào `evidence/dau-cuoi.md` khi tiện; không phải đầu vào E10.
+- Hai mục «Ngoài hợp đồng» của vòng 7 giữ nguyên.
