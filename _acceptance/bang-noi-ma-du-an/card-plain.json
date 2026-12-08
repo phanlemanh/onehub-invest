@@ -3,8 +3,9 @@
   "decisions": [
     {
       "id": "E10",
-      "q": "Bảng 347 cặp nối dự án S07 đã đủ đúng để áp chưa?",
-      "why": "Ba người chấm độc lập đều nói Chưa đạt. 342 cặp đúng, 1 cặp sai: #58 nối «Ocean Park» vào «Vinhomes Ocean Park 1», khác quận, khác chủ đầu tư. Cặp này nằm trong nhóm nối chỉ vì trùng tên cùng tỉnh (257 cặp); muốn lùi riêng #58 thì phải lùi cả nhóm. Hai cặp chưa chắc chưa có ghi chú xác minh: #107 The Heritage Láng Hạ, #293 Sunshine River Park. Tệp cặp nối trình hội đồng còn số cũ (nhóm trùng tên 274), lệch bản thẻ mới (257), phải sinh lại trước khi áp. Máy khuyên: Chưa đạt vì #58 — gỡ #58 khỏi lượt áp, siết luật nhóm trùng tên khi gặp dự án đã xác minh (đòi thêm quận hoặc chủ đầu tư), ghi chú hay gỡ #107, #293."
+      "q": "Bảng 344 cặp nối dự án S07 đã đủ đúng để áp chưa?",
+      "why": "Ba người chấm độc lập đều nói Đạt (chấm ở vòng 7, mang sang vòng 8 vì hai tệp đầu vào cùng băm): 0 cặp sai trong 344. Cặp sai của vòng trước (Ocean Park) đã chuyển sang chờ duyệt theo luật mới: nối chỉ vì trùng tên vào dự án đã xác minh thì phải trùng thêm quận cũ hoặc chủ đầu tư. Ba cặp chưa chắc, mỗi cặp một phiếu nêu: #58 Palm City (chủ đầu tư hai phía khác, địa chỉ khớp), #114 The Reflection West Lake (địa chỉ hai phía khác), #172 The President Park (hai điểm cách dưới 300 m, nghiêng đúng); chi tiết ở ghi chú xác minh E10, mục «Ba cặp để Mạnh xem». Máy khuyên: Đạt, sau khi anh xem #58 và #114."
     }
-  ]
+  ],
+  "analyst_plain": "Số mới đổi theo dữ liệu hôm nay: S07 nối 344 cặp thay 347 (K2 26, K3 64, T 254, thiếu căn cứ 3); ô «Mã nguồn chưa nối» 6.161 → 5.808 sau áp, về lại 6.161 sau đảo. Phép đo đầu–cuối vòng 8 ở thư mục cham-r8 (tệp dau-cuoi.md ở gốc bằng chứng là bản lượt cũ, đừng đọc tệp đó). Chạy thử đường lùi trên bản chép DB máy thu: đạt, 353 dòng nối về chưa nối."
 }

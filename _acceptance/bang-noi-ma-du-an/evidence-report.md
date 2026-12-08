@@ -27,21 +27,24 @@ E10 mang sang theo lời GS, sau khi soát băm hai đầu vào sinh từ DB (gi
 Đầu vào thứ ba `evidence/ghi-chu-xac-minh-e10.md` có thêm mục «Ba cặp để Mạnh xem ở Cổng Bằng chứng» (P3 chép lại phiếu hội đồng
 vòng 7 về #58, #114, #172; sha256 `b708c4dc…` thay `34527609…`); không thêm căn cứ mới nào cho cặp nối.
 
+Cột Verdict chỉ ghi PASS để thẻ đọc được; E1, E8 mang sang từ vòng 5, E2–E7 và E11–E13 từ vòng 7 (khối Evidence của từng eval ghi
+nguồn mang sang).
+
 | Eval | AC | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | script | PASS (carry r5) |
-| E2 | AC-2 | test | PASS (carry r7) |
-| E3 | AC-3 | script | PASS (carry r7) |
-| E4 | AC-4 | script | PASS (carry r7) |
-| E5 | AC-5 | script | PASS (carry r7) |
-| E6 | AC-6 | script | PASS (carry r7) |
-| E7 | AC-7 | script | PASS (carry r7) |
-| E8 | AC-8 | test | PASS (carry r5) |
+| E1 | AC-1 | script | PASS |
+| E2 | AC-2 | test | PASS |
+| E3 | AC-3 | script | PASS |
+| E4 | AC-4 | script | PASS |
+| E5 | AC-5 | script | PASS |
+| E6 | AC-6 | script | PASS |
+| E7 | AC-7 | script | PASS |
+| E8 | AC-8 | test | PASS |
 | E9 | AC-9 | script | PASS |
 | E10 | AC-3 | judgment | hội đồng vòng 7 đề xuất PASS (3/3), mang sang theo băm; chờ người (T3) |
-| E11 | AC-9 | suite pipeline_a | PASS (carry r7) |
-| E12 | AC-9 | suite pipeline_b | PASS (carry r7) |
-| E13 | AC-9 | suite pipeline_that | PASS (carry r7) |
+| E11 | AC-9 | suite pipeline_a | PASS |
+| E12 | AC-9 | suite pipeline_b | PASS |
+| E13 | AC-9 | suite pipeline_that | PASS |
 
 ## Evidence
 
