@@ -28,6 +28,12 @@ Mỗi lần chỉ một lượt dựng (lệnh dựng chưa giữ khoá tư vấ
 1. **Sao lưu trước:** `pg_dump` bảng `media` của DB máy thu ra `~/onehub-backups/db/` (lệnh cụ thể điền cùng mục 2).
 2. **Số chạy thử:** điền sau E8 — tỉ lệ công khai, số loại theo lý do, cỡ trung bình, số `giay_to`/`lo_nguon` trên mẫu 200 tin S03.
 3. **Lệnh áp:**
+   - Phụ thuộc trước mọi bước khác: nhánh này thêm `sharp` vào `pipeline/package.json` (và `pipeline/package-lock.json`), còn
+     `pipeline/node_modules` của checkout chính chưa có nó. Sau khi kéo `main`, chạy `cd ~/dev/onehub-invest/pipeline && npm ci`, rồi kiểm
+     `node -e 'import("sharp").then(()=>console.log("sharp ok"))'` in `sharp ok`. Thiếu bước này thì `pipeline/anh-cong-khai.mjs`,
+     `pipeline/scripts/do-anh-cong-khai.mjs` và mọi mã nạp `pipeline/lib/anh-cong-khai.mjs` chết với `Cannot find package 'sharp'`
+     (đã gặp ở lượt ghim 08/12 trên M5, lan_id `repin-20261208T133743Z-91877`). Ở `3a88c228` chưa có tác vụ launchd hay
+     `scripts/*.sh` nào gọi các lệnh này, nên bộ nạp đêm không vấp; bước này vẫn chạy ngay sau khi gộp để lượt áp và tác vụ sau không vấp.
    - Migration: `psql … < db/migrations/157_media_public.sql`.
    - Nếu Mạnh nâng phạm vi Ngoài-1: `psql … < db/migrations/163_media_anh_kiem_bo_khoa_ngoai.sql` ngay sau 157 (bỏ khoá ngoại sổ kiểm →
      `media`, để `transform-media` xoá được ảnh đã kiểm).
