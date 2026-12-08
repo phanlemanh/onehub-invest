@@ -5,7 +5,7 @@ slug: dong-chuan-auth-fail
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-08
 design_doc: docs/superpowers/specs/2026-12-05-dong-chuan-auth-fail-design.md
@@ -108,3 +108,8 @@ Then danh sách log job có đúng `StandardErrorPath` của job `com.oneinvest.
 - Mã collector (`collector/src/core/auth-fail.ts`, ba bộ thu, test trong `collector/src/test/`) do ZK viết theo hợp đồng này,
   giao qua LL. Probe `_acceptance/dong-chuan-auth-fail/probes/` do P3 viết.
 - E6 đọc plist thật nên chỉ chạy trên Mac mini (máy thu); chỉ đọc tệp, không DB.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-1: Khi S08 trả phản hồi hợp lệ (code=1) nhưng thiếu dữ liệu, bộ thu vẫn in AUTH FAIL, nên có thể mở cảnh báo đăng nhập thừa dù phiên còn tốt.
+  - Ngoài-2: Một dự án S08 không có chi tiết có thể làm mở cảnh báo đăng nhập sai dù lượt thu vẫn chạy xong (cùng gốc với Ngoài-1).
+  - Ngoài-3: Ca kiểm «hai dự án đều 401» không chạm tới dự án thứ hai, nên chưa tự chứng minh chống báo lặp; việc chống báo lặp chỉ được đo gián tiếp ở ca khác.
+  - Ngoài-4: E6 chỉ xác nhận khai báo đường log lỗi trong plist của job, chưa xác nhận job đang chạy thật ghi dòng AUTH FAIL vào đó.

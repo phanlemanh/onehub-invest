@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2060eb8e2e78dd6bc266609f78d4dd007885229a
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: dong-chuan-auth-fail
