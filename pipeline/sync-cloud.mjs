@@ -77,6 +77,7 @@ export const FILL = [
   "dq_check_results",
   "offer_price_rank",
   "offer_registry_link",
+  "media_public", // AC1 (157): ảnh đầu công khai — khoá mờ, mã S0x, object_key .webp; không cột nào mang URL hay tên nguồn
   "airdna_markets",
   "airdna_scores",
   "airdna_market_metrics",
@@ -269,6 +270,8 @@ export const CHILD_OF_LIVE = {
   // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
   // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
+  // AC1 anh-tin-cong-khai: ảnh công khai chỉ lên cùng tin sống (tin rút, gộp, nghỉ thì dòng ảnh không lên).
+  media_public: ["resource_record_key", "sale_offers", "offer_id"],
 };
 
 /**
@@ -280,7 +283,15 @@ export const BANG_TUY_CHON = new Map([
   // VT1: hai bảng chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
   ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
+  ["media_public", "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql"],
 ]);
+
+// Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
+// của cổng ảnh, chỉ máy thu (Hỏi-5 Mạnh 02/12). Chặn lúc nạp mô-đun.
+export const BANG_CAM_FILL = Object.freeze(["media", "media_anh_kiem"]);
+/** Bảng cấm đang nằm trong FILL — rỗng là sạch. */
+export const bangCamTrongFill = (fill = FILL) => BANG_CAM_FILL.filter((t) => fill.includes(t));
+if (bangCamTrongFill().length) throw new Error(`FILL chứa bảng cấm lên cloud: ${bangCamTrongFill().join(",")}`);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
 export const LOCAL_ONLY_ROWS = { dq_check_results: `${q("check_name")} IS DISTINCT FROM 's03-moc-ngay'` };
@@ -912,7 +923,8 @@ export async function leakGate(exec) {
   // data_flow_snapshot (DF1, migration 051): số tổng hợp chỉ ở máy thu — lên cloud bằng khối bản tin, không bằng bảng.
   // media (NH1, migration 053): URL ảnh S06 mang tên miền nguồn, local_file trỏ kho thô — chỉ máy thu, không vào FILL.
   // VT1 (AC-6): dữ kiện trường, bí danh danh bạ và ba view gắn thô chỉ ở máy thu — cloud chỉ nhận hai bảng đã phân xử.
-  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media",
+  // AC1: media_anh_kiem (sổ kiểm cổng ảnh) chỉ ở máy thu.
+  const checks = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", "media_anh_kiem",
     "field_assertions", "registry_aliases", "offer_project", "offer_building", "offer_unit"];
   const stg = await exec(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'stg_%'`,
