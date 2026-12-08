@@ -15,6 +15,8 @@ const CHO_PHEP = new Set([
   "scripts/ci-test-local.mjs",
   "scripts/ci-bo-qua.json",
   "scripts/ci-bo-qua-data-api.test.mjs",
+  // GS phán 08/12 (lối a, dòng revisit d-20261208T132856Z-34 chờ Mạnh phê ở «Treo»): test AU11 có sẵn trên main vấp thư mục db/migrations/lui.
+  "scripts/ci-test-module.test.mjs",
   "PRODUCT-MAP.md",
   "LO-TRINH.html",
 ]);
