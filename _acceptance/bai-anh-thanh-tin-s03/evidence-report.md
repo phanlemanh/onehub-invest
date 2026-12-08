@@ -7,7 +7,7 @@ reason: "Vòng 6 trên M5 ở 094f68be7: mọi eval máy (E1–E8, E10–E13) v�
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 094f68be7c520491ba90da5d780d36b5c3fcfeea
+verified_commit: cab6039de6518ffcc49df6213e62d828cd5787a5
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -258,3 +258,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Vòng 5: REJECT vì AC-4 (phép đo thiếu vế dùng nhãn riêng) và AC-10 (15/11 = 53). Vòng 6: AC-4 thêm ca itest + assert quan hệ ở test thuần; AC-10 đo trên bài thu tới mốc vòng 4 theo lời Mạnh. Mọi eval máy và bảy suite xanh; E9 chờ người.
+
+### Re-pin lần 1 — 2026-12-08, do lấy main sau chữ ký
+run_id: repin-20261208T162041Z-65071
+sha: cab6039de6518ffcc49df6213e62d828cd5787a5 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E9
