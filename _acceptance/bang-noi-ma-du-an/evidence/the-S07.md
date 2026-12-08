@@ -6,10 +6,11 @@ Tổng: 6074 bản ghi.
 |---|---|
 | K2 | 26 |
 | K3 | 64 |
-| T | 257 |
+| T | 254 |
 | khong-khop | 5719 |
 | khong-tinh | 7 |
 | nhieu-nut | 1 |
+| t-xac-minh-thieu-can-cu | 3 |
 
 **Nối theo hạng nút đích**
 
@@ -19,7 +20,7 @@ Tổng: 6074 bản ghi.
 | K3 | đã xác minh | — | 3 |
 | K3 | ứng viên | S06 | 49 |
 | K3 | ứng viên | S08 | 12 |
-| T | đã xác minh | — | 9 |
+| T | đã xác minh | — | 6 |
 | T | ứng viên | S06 | 196 |
 | T | ứng viên | S08 | 52 |
 
@@ -98,18 +99,15 @@ Tổng: 6074 bản ghi.
 | Vinhomes The Gallery | vn-hanoi | vn-hanoi-giang-vo | VINHOMES THE GALLERY |
 | Vista Nam An Khánh | vn-hanoi | vn-hanoi-an-khanh | VISTA NAM AN KHÁNH |
 
-## Mẫu căn cứ T · đã xác minh (9/9)
+## Mẫu căn cứ T · đã xác minh (6/6)
 
 | Tên nguồn | Tỉnh | Xã | Nút danh bạ |
 |---|---|---|---|
-| Celadon City | vn-hcmc | — | Celadon City |
 | Estella Heights | vn-hcmc | vn-hcmc-an-phu | Estella Heights |
 | Masteri Thảo Điền | vn-hcmc | — | Masteri Thảo Điền |
-| Ocean Park | vn-hanoi | — | Vinhomes Ocean Park 1 |
 | Vinhomes Central Park | vn-hcmc | — | Vinhomes Central Park |
 | Vinhomes Grand Park | vn-hcmc | — | Vinhomes Grand Park |
 | Vinhomes Ocean Park 2 | vn-hung-yen | vn-hung-yen-long-hung | Vinhomes Ocean Park 2 |
-| Vinhomes Ocean Park 3 | vn-hung-yen | vn-hung-yen-nghia-tru | Vinhomes Ocean Park 3 |
 | Vinhomes Riverside | vn-hanoi | vn-hanoi-viet-hung | Vinhomes Riverside |
 
 ## Mẫu căn cứ T · ứng viên S06 (20/196)
@@ -167,4 +165,4 @@ Tổng: 6074 bản ghi.
 | Tên nguồn | Nút nối sẵn | Bóng ra | Ghi chú |
 |---|---|---|---|
 
-băm: 8bad3fe884c157d7b166db3bf275922299de7d44c6997ff5a6742d28bc02b002
+băm: 4cfc8a8abce31e2b40e7eab3207820e2f41c29673eff8731734100290e4b9230
