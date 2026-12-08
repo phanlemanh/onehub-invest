@@ -258,6 +258,11 @@ const NGOAI_LE = [
   // DA42 (26/11): ca «lui-nap.sql chỉ gỡ ba bản thu» của itest đọc lệnh lùi trong hồ sơ áp để chứng phạm vi xoá — itest không thuộc npm test (chạy qua eval s09_toa_db), lệnh lùi không phải mã suite nạp.
   { suite: "pipeline_a", duong: "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/lui-nap.sql", ly_do: "danh-ba-s09-toa.itest.mjs đọc lệnh lùi của hồ sơ áp DA42 để thử phạm vi xoá; itest không thuộc npm test" },
   { suite: "pipeline_b", duong: "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/lui-nap.sql", ly_do: "như pipeline_a" },
+  // AC1 (08/12): cùng tiền lệ DA42 — ca ACT-AC-1 của itest đọc hai lệnh lùi của hồ sơ áp để thử lùi về đúng lược đồ; itest chạy qua eval act_db, không thuộc npm test.
+  { suite: "pipeline_a", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql", ly_do: "anh-cong-khai.itest.mjs đọc lệnh lùi của hồ sơ áp AC1 để thử lùi lược đồ; itest không thuộc npm test" },
+  { suite: "pipeline_a", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như 157-lui.sql" },
+  { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql", ly_do: "như pipeline_a" },
+  { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như pipeline_a" },
   { suite: "agent", duong: "app", ly_do: "agent/src/memory/store.ts: giá trị enum source «app», không phải đường dẫn" },
   // Nhận main 16/11: bốn đường mới là chú thích, danh sách bỏ qua, hay thư mục GHI ra — không phải tệp suite nạp.
   { suite: "app", duong: "_acceptance/sao-luu-ma-hoa-b2", ly_do: "scripts/lib/sao-luu-ngoai-may.mjs: chuỗi trong khối chú thích đầu tệp (trỏ hồ sơ), không phải đường lúc chạy" },
@@ -298,6 +303,7 @@ const NGOAI_LE = [
   { suite: "pipeline_that", duong: "collector/src/api/main.ts", ly_do: "install-collector-api.test.mjs: viết mới trong gốc tạm (writeFileSync), không đọc từ kho" },
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-10-31-060.sql", ly_do: "do-hang-ngay.test.mjs chỉ nạp hằng FILL của sync-cloud.mjs; SQL bắt kịp lược đồ cloud chỉ đọc ở lượt đẩy cloud, ca không chạy lượt ấy" },
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql", ly_do: "như trên" },
+  { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", ly_do: "sync-cloud.mjs: tên tệp chỉ nằm trong BANG_TUY_CHON làm lời nhắn «áp … rồi lượt sau chép» khi cloud thiếu bảng, không phải tệp được nạp" },
   { suite: "pipeline_that", duong: "collector/scripts/api-launchd.sh", ly_do: "install-collector-api.test.mjs: viết mới trong gốc tạm (writeFileSync), không đọc từ kho" },
 ];
 
