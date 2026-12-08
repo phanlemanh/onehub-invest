@@ -68,6 +68,7 @@ số đo ở mục 3 nếu không có lượt nạp xen giữa. Lệch thì dừ
 ## 6. Cloud
 
 Lượt sync kế xoá `legal_note` nút Ecopark trên cloud (ops_audit giữ bản); cần lời riêng của Mạnh; chưa có lời thì không gộp.
+**Đã có lời** (2026-12-08T03:29Z, Mạnh gõ «Đồng ý»; dòng sổ quyết định cuối của `decisions.jsonl`).
 
 Không có DDL cloud. `asset_nodes` vốn đi cloud qua lượt sync thường, nên sau khi áp 162 trên máy thu, lượt sync kế tiếp ghi đè `meta`
 của nút Ecopark trên cloud bằng bản đã bỏ `legal_note`. Giá trị cũ nằm ở `ops_audit` của máy thu (hành động
