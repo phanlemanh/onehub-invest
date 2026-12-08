@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>chưa có"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>20 việc"]
+  GD --> B["Sắp mở vòng<br/>19 việc"]
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>298 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>168 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>305 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>179 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -27,7 +27,6 @@ flowchart TD
 - Ba nút Grand Park mang loại theo luật dự án con hay phân khu, Ocean Park 1, 2, 3 có dự án cha Ocean Park, không còn nút asset_nodes loại building, và lệnh dựng danh bạ vẫn ra cùng toà (`ba-nut-grand-park-q2`)
 - Người vận hành mở thẻ nối dự án trên Ops, thấy cặp mã nguồn ↔ dự án máy đề xuất kèm căn cứ, duyệt từng cặp hoặc cả loạt cùng căn cứ, và mỗi cặp đã duyệt thành một bí danh (`bang-noi-ma-du-an`)
 - Transform S03 và S05 ghi mỗi Yêu cầu vào bảng inquiry_records (dịch vụ, loại hình, số phòng, diện tích, ngân sách với đầu dưới ở ListPriceLow, khu, bài nguồn, bằng chứng ý định); ý định lấy từ phát biểu lớp cao nhất giữa luật laYeuCau và nhãn model đọc tin, Kev thêm vào khi PL5 giao (`bang-yeu-cau-noi-lai`)
-- Người vận hành mở trang đo hằng ngày và thấy phân bố tin theo sáu mức gắn (căn, trục, toà, phân khu, dự án, phường) theo nguồn × vùng × loại nhà, kèm cảnh báo khi một ô giảm (`chi-so-muc-gan`)
 - Bản chiếu Danh bạ lên cloud gồm toà, trục, căn, bảng nối dự án, phát biểu thuộc tính dự án và tin sơ cấp, không mang tên nguồn thật, và trang Danh bạ đọc được trên cloud (`danh-ba-len-cloud`)
 - Người vận hành mở trang Danh bạ và thấy độ đủ hồ sơ của từng dự án theo bảy nhóm thông tin — trống, một nguồn, nhiều nguồn khớp, mâu thuẫn — cùng thẻ mâu thuẫn và tỉ lệ dự án đủ năm nhóm đầu mỗi ngày (`do-du-ho-so-du-an`)
 - Thuộc tính của dự án và phân khu ghi được thành phát biểu có nguồn: field_assertions nhận resource Subdivision, Complex với các field đã kiểm RESO DD 2.1, bộ phân xử dựng cột cấp dự án, chủ đầu tư kế thừa xuống toà (`kho-thuoc-tinh-du-an`)
@@ -95,6 +94,8 @@ flowchart TD
 - Bảng canonical không còn tin sinh từ dữ liệu thử, và transform từ chối post thử nếu lọt vào (`canonical-khong-tin-gia`)
 - /ops/sources hiện và đổi chế độ thu (Chờ · Bùng · Duy trì) của từng điểm thu — bật Bùng chỉ admin và bắt buộc hạn ≤ 14 đêm; máy tự hạ bùng quá hạn về Duy trì; mọi lần đổi ghi ops_audit (`che-do-thu-tren-ops`)
 - Một lệnh trên máy thu chép nguyên DB máy thu sang M5 qua cầu Thunderbolt bằng khoá đẩy sẵn có — băm khớp hai đầu, nạp vào DB riêng tên cố định có giờ chép, không đè DB đang dùng (HT32) (`chep-nguyen-db-sang-m5`)
+- Người vận hành mở trang đo hằng ngày và thấy phân bố tin theo sáu mức gắn (căn, trục, toà, phân khu, dự án, phường) theo nguồn × vùng × loại nhà, kèm cảnh báo khi một ô giảm (`chi-so-muc-gan`)
+- Thước chm_api của hồ sơ chuyển hướng mã thị trường xanh lại trên main — ô insights của ma trận data-api đo 410 cho cả mã ngắn và mã dài, tám ô còn lại giữ chiều đỏ (HT44) (`chm-api-sau-insights-410`)
 - Đọc gộp tin S03 (chữ, mọi ảnh, thẻ nhóm) ra 17 ô với bảng chọn model theo ô, mặc định Haiku 5.5 (`chon-model-theo-o`)
 - Luật ghép căn và bảng so thẻ duyệt so ô đường theo tên đường — bỏ ngõ/ngách/hẻm/số nhà và đuôi địa chỉ, không còn loại oan «đường khác» (`chuan-hoa-o-duong`)
 - Job cloud-sync thoát khác 0 khi bất kỳ bước nào hỏng, và push-ops-facts kết nối theo DATABASE_URL (`cloud-sync-bao-loi-that`)
@@ -108,6 +109,9 @@ flowchart TD
 - Ở các dự án có S16, toà S16 vào phân khu của khu chủ đầu tư công bố trên cây danh bạ, S16 thắng về cấu trúc và lệch cấu trúc của nguồn khác thành số đếm thay vì thẻ (`danh-ba-s16-thang-cau-truc`)
 - Danh bạ có toà · trục · căn cao tầng Ocean Park 1 và Grand Park dựng từ danh mục S08 và phát biểu toà/mã căn trên tin, trên khung chung có UPI neo toà; 3 dòng asset_nodes building chuyển sang toà; chủ đầu tư ghi ở cấp toà (Building.BuilderName) (`danh-ba-toa-truc-can`)
 - Danh bạ vật thể dựng được toà ở cả 34 tỉnh/thành — mã tỉnh ISO qua bảng tra trong migration, UPI nhận mọi mã, chủ đầu tư ghi đúng phương pháp nguồn (`danh-ba-vat-the-toan-quoc`)
+- Mỗi khoá khách có hạn mức lượt gọi theo ngày giờ VN, đếm nguyên tử trong Postgres theo khách; vượt trần nhận 429 kèm Retry-After tới 0h giờ VN; mọi phản hồi có khoá mang X-RateLimit-Limit/Remaining; đếm hỏng thì đóng 503 (PB15) (`data-api-han-muc-ngay`)
+- data-api nhận khoá của khách từ bốn bảng PB13 (khoá băm, thu hồi, hạn, khách tắt, lớp của thoả thuận) thay cho so chuỗi DATA_API_KEYS; khoá thu hồi hết tác dụng trong 60 giây, khoá thiếu lớp bị chặn 403 ở đúng lớp, kho khoá hỏng thì đóng 503 (PB14) (`data-api-kiem-khoa-khach-tu-db`)
+- Khoá có lớp L3 nhận khối listAgent (tên, SĐT E.164, phoneBasis) trong tin của /v1/listings và /v1/listings/:listingKey, trong hạn mức tin có liên hệ mỗi ngày theo khách; khoá thiếu L3 không nhận; vượt hạn mức thì tin vẫn trả không khối; cột cấm cấy vào nguồn không bao giờ ra (PB18) (`data-api-lien-he-nguoi-ban-trong-tin`)
 - Test data-api không đỏ ngẫu nhiên theo giờ chạy — tệp test PB20 đóng băng dải tin sát mốc 45 ngày trong DB thử trước khi so hai lượt quét trọn tập, có chiều đỏ tái hiện được (hàng nền GS giao 30/11, mã lộ trình chờ cấp) (`data-api-test-khong-troi-theo-gio`)
 - /v1/listings của data-api trả sáu trường vị trí đã có trên cloud (toà, tầng, đường, số tầng, mặt tiền, tên dự án) theo RESO DD 2.1, và không gãy khi sale_offers thiếu latitude/longitude (API1) (`data-api-truong-vi-tri`)
 - Các bản SQL chép định nghĩa bài thử (Luồng 7 ngày ở pipeline và app, Dòng chảy dữ liệu, thước dư lượng tin giả) nhận dấu noi-dung như testMarker, để số Ops và lệnh kiểm tin giả khớp tập transform đọc (`dau-noi-dung-sql-bai-thu`)
@@ -115,6 +119,7 @@ flowchart TD
 - Mỗi căn và mỗi tin chưa gắn căn có bậc dữ liệu B0–B5 tính bằng một hàm, phân bố bậc theo thị trường × loại hình được chụp mỗi ngày và in ra được, và một kiểm chất lượng giữ bất biến «mọi đề xuất enrich đã áp có phát biểu tương ứng» (`de-xuat-thanh-phat-bieu-bac`)
 - /api/v1/deals chỉ trả dữ liệu cho token ops cho tới khi tin mock được rút khỏi canonical (`deals-api-tam-dong`)
 - Người vận hành mở «Căn giá tốt» /ops/deals không thấy căn có diện tích hay số phòng phi lý, danh sách không dồn ở trần giảm giá, và thẻ ghi «đăng 1 lần» thay «mới» (`deals-loai-tin-phi-ly`)
+- Tin căn hộ S03 thiếu m² mà gắn được trục, toà hoặc phân khu nhận một phát biểu diện tích suy ra dạng dải, dựng từ tin có ghi số cùng chỗ và cùng số phòng ngủ; không đổi diện tích, giá/m² và thước giá của tin (`dien-tich-suy-ra-toa-truc`)
 - Người xem và bearer chung không nhận định danh tài khoản thu hay mã nhóm Zalo ở bề mặt Thu thập; mã nhóm không lên cloud (`dinh-danh-tai-khoan-thu-theo-vai`)
 - Mỗi đêm đo trục SĐT của danh bạ Người và ghi vào dq_check_results để /ops/quality hiện (`do-danh-ba-sdt`)
 - Đo làm giàu hằng ngày — theo từng đường làm giàu, số giá trị thêm, đổi, máy rút, người sửa hay rút mỗi ngày và kiểm ngược bỏ-một-ra mỗi tuần kèm cận dưới Wilson; lát thị trường, phường/xã, dự án, toà; xem trên /ops/quality (`do-lam-giau`)
@@ -142,6 +147,7 @@ flowchart TD
 - Nhà đầu tư bật «Chỉ căn giá tốt», chọn một hay vài dự án trên trang Bán, Cho thuê của cổng Invest và thấy căn giá tốt của dự án ấy xếp theo hạng, mỗi căn ghi so với bao nhiêu căn, thấp hơn trung vị bao nhiêu và độ tin cậy của phép so (`gia-tot-theo-vi-tri-invest`)
 - Gỡ tài khoản Zalo kiểm bản cấu hình sau khi gỡ trước lệnh đăng xuất: cấu hình phạm bất biến bộ canh thì từ chối mà không đăng xuất phiên nào (`go-tai-khoan-kiem-cfg-truoc-logout`)
 - Route gỡ tài khoản thu DELETE /api/v1/ops/zalo/accounts từ chối id rỗng hoặc không có trong danh sách tài khoản trước khi gọi openclaw (`go-tai-khoan-kiem-id`)
+- Ở S06, người đăng tin và người mang số của cùng một tài khoản là một Người trong danh bạ, gộp có vết và đảo được (`gop-nguoi-dang-va-nguoi-mang-so-s06`)
 - Ảnh của tin chỉ-ảnh S03 (ảnh gửi riêng trước hay sau tin chữ, cùng người, dưới 2 phút) vào đúng offer trong bảng ảnh canonical; bảng nạp và sale_offers giữ nguyên (`gop-tin-chi-anh-o-transform`)
 - Nhà đầu tư mở một tin căn hộ S03 mà toà hoặc phân khu chưa đối chiếu với Danh bạ và thấy tên toà, phân khu đúng như bài viết dưới nhãn «theo tin đăng», thay cho không có gì (`hien-toa-phan-khu-nguyen-van`)
 - Người vận hành mở «Hiệu chuẩn» trên /ops/quality thấy mỗi thị trường một bộ số nhất quán giữa các bảng, định nghĩa «tự thu» ghi rõ ở từng bảng, mẫu mỏng có cờ, và thị trường chưa có số gộp thành một dòng; bước chụp trang của kho chụp được /ops đã đăng nhập (`hieu-chuan-mot-bo-so`)
@@ -178,6 +184,7 @@ flowchart TD
 - Chế độ duyệt ở /ops/review báo lỗi ghi sau khi rời Hàng duyệt, giữ phím số chỉ quyết một thẻ, phím duyệt im khi hộp thoại khác đè lên sheet (`od2-phim-va-loi-ghi`)
 - Người vận hành mở /ops/data-flow ở máy thu và thấy dòng chảy bài → tin → căn, chất lượng từng chặng và bậc nghiêm của từng tin; cột «bài thô» S03 không lẫn bài S05 và bài thử (`ops-dong-chay-df0`)
 - Sau mỗi lượt cloud-sync, máy local đẩy lên cloud năm khối số tổng hợp Ops có mốc đo, qua bộ soát tầng A, và cloud có một hàm đọc chung báo số cũ quá 45′ (`ops-facts-so-tong-hop`)
+- Trang /ops/api-clients cho owner tạo khách API, cấp khoá (hiện đúng một lần), xoay, thu hồi khoá, sửa thoả thuận (lớp L0–L3, hai hạn mức) và xem lượt dùng hôm nay; admin xem và thu hồi; mọi thao tác ghi ops_audit (PB16) (`ops-khach-api`)
 - Người vận hành đọc /ops/collections và /ops/quality chỉ thấy mã S0x kèm vai trò, không tên nguồn thật — kể cả nhãn job đẩy từ máy thu (`ops-nhan-ma-nguon`)
 - Người duyệt mở /ops/review và thấy hàng chờ dạng bảng theo solution-agents-5, lọc theo loại thẻ, bấm một hàng mở sheet chi tiết có dải ảnh tin xem được cả ở màn 390px (`ops-review-khung-hang-cho`)
 - Bảng phát biểu append-only và bộ phân xử ba lớp dựng cột canonical kèm provenance, chạy lại ra y nguyên (`phat-bieu-va-phan-xu`)
@@ -232,10 +239,13 @@ flowchart TD
 - Lệnh đo in độ trễ từ lúc tin đăng tới lúc hiện trên Invest theo nguồn và theo ngày (p50, p90), đỏ khi vượt thước đã chốt (`thuoc-dang-den-invest-theo-nguon`)
 - Người vận hành mở trang một dự án trong Danh bạ Ops máy thu và thấy diện tích thông thuỷ, tim tường, phòng ngủ, WC, hướng, loại hình, giá chủ đầu tư của từng căn S16 (nguồn S16, mốc thu) cùng ô phủ của dự án — thuộc tính lưu theo trường RESO, đọc được theo khoá căn (`thuoc-tinh-can-s16`)
 - Căn S16 đã có thuộc tính mà lần thu sau chuyển sang nhóm mơ hồ toà thì phát biểu thuộc tính cũ bị rút với lý do riêng và trang dự án Danh bạ không còn hiện thuộc tính cũ (`thuoc-tinh-can-s16-rut-khi-mo-ho`)
+- Nhà đầu tư mở Trang tin S06 trên Invest và thấy nội thất, pháp lý, hướng, tầng lấy từ trường nguồn, kèm nhãn nguồn (`thuoc-tinh-nguon-s06`)
 - Phân khu và toà S09 của Ocean Park 1 và Grand Park vào danh bạ không sinh toà trùng, nên tên toà bài S03 nêu mà danh bạ chỉ có từ S08 khớp được (`toa-s09-hai-khu-vao-danh-ba`)
+- Mỗi Người có một dòng tổng hợp tính sẵn ở pipeline: số tin theo trạng thái, khu và dự án chính, khoảng giá, tuần hoạt động, điểm tiềm năng (`tong-hop-theo-nguoi`)
 - Khách mở trang chủ và /methodology (301 từ /phuong-phap) thấy định nghĩa dạng faq-3, hero và thẻ thị trường không còn màu cứng, lỗi nhóm marketing có error.tsx và lỗi toàn cục có global-error.tsx (`trang-chu-methodology`)
 - Trang /ops/registry chỉ đọc cho người vận hành thấy danh bạ dự án → phân khu → toà → căn ở máy thu — số đếm, bậc danh mục, nguồn S0x, tin đang rao, chỗ thiếu, mã dự án nguồn chưa nối (`trang-danh-ba-chi-doc`)
 - Job nạp Zalo hằng đêm thoát khác 0 khi bước transform-zalo hoặc refresh-bait-gap hỏng, mỗi bước hỏng in một dòng JOB FAIL; phần nạp giữ nguyên (`transform-zalo-boc-job-run`)
+- Bộ đẩy cảnh báo VH1 chạy thật trên máy thu mỗi 5′: lịch launchd, bọc token, workflow ở kho riêng tư mở/nhắc/đóng issue bằng bot; cài, gỡ, diễn tập theo hồ sơ áp (`trien-khai-canh-bao-day`)
 - DA2 — tin rao mọi nguồn ghi được phát biểu dự án, phân khu và phường (project_node_id, subzone_node_id, area_id ở resource Property), migration 096 (`truong-du-an-tren-tin`)
 - DA4 — từ vựng và mappings theo mục 39 — «Dự án» thay «Khu đô thị», dự án cha, kế thừa từ nút vùng, thuật ngữ mới, bẫy tên RESO, ba dòng mappings.yaml (`tu-vung-du-an-muc-39`)
 - Thẻ hiệu chuẩn của khu vực gộp nhiều market S02 cho tỉ lệ «Listing» khớp bảng Độ phủ trung thực: tự thu của cả khu vực chia cho tổng listing S02 của mọi market thành phần (`ty-le-listing-khu-vuc-gop`)
@@ -289,6 +299,7 @@ flowchart TD
 - Chữ hiện trên các trang công khai của cổng Invest không mang tên nguồn thật S01, S02, nói đúng giá rao là tin thật (`chu-nguon-tren-cong`)
 - link cũ chứa mã thị trường dài kèm query mở đúng trang Cho thuê, có ca đo tự động và đột biến làm đỏ (`chuyen-huong-ma-dai-trang-thue`) — đã giao — máy thông, cửa veto còn mở
 - link và mã thị trường cũ (32 mã dài vn-thanh-pho-*/vn-tinh-*) vẫn mở được sau khi migration 064 đổi sang mã ngắn vn-<x> — chuyển hướng vĩnh viễn có điều kiện ở các trang Invest, bí danh mã cũ ở API công khai của app và data-api, đúng ở cả hai trạng thái trước/sau 064 (`chuyen-huong-ma-thi-truong`)
+- Sửa main đỏ ci-test sau PB16 và PB18 — test khách API Ops bỏ qua khi CI thiếu DB thử, data-api không còn tên nguồn S03 (`ci-main-do-sau-pb16-pb18`)
 - ci-test-local chạy container node bằng uid:gid của người gọi, không root — ca quyền tệp (QV-AC-5) thôi đỏ giả trên soát M5 (HT53) (`ci-test-local-chay-user-thuong`)
 - CI chạy typecheck và test của app, pipeline, agent, data-api trên mọi PR (`ci-test-module`)
 - Đồng bộ cloud nguyên tử — prod không trống/thiếu dữ liệu giữa các lượt sync; chốt luật sale_offers lên cloud (`cloud-sync-atomic`)
@@ -364,7 +375,7 @@ flowchart TD
 - probe GS-AC-6 của the-so-gia-tri-song chỉ xét thẻ ghép căn có bên (evidence.<bên>.offer_id là chuỗi), không nhận nhầm thẻ danh bạ DA33 là «tin rời kho» (`gs-ac-6-the-khong-tin-a`) — đã giao — máy thông, cửa veto còn mở
 - guard-edits lấy gốc theo kho chứa tệp — luật chặn sửa migration đã commit chạy cả khi tệp ở worktree khác (`guard-edits-goc-theo-tep`)
 - Hai ca test app (DO3-AC-7, SD-AC-6) đúng trên dữ liệu máy — không còn đỏ vì dữ liệu thật đổi, vẫn đỏ đúng khi điều chúng canh bị phá (`hai-ca-app-dung-tren-du-lieu-may`)
-- Nhà đầu tư mở Trang tin trên Invest và thấy câu «so với N căn cùng phường/dự án, thấp hơn (cao hơn) trung vị X%» của tin ấy (`hang-gia-tren-trang-tin`) — đã giao — máy thông, bằng chứng xanh-sạch
+- Nhà đầu tư mở Trang tin trên Invest và thấy câu «so với N căn cùng phường/dự án, thấp hơn (cao hơn) trung vị X%» của tin ấy (`hang-gia-tren-trang-tin`)
 - ZC6 nối tiếp — hook Zalo giữ tin lại hàng đợi khi khoá collector sai (401/403/404) và có trần thời gian cho cả lượt xả (`hook-spool-nghiem-ngat`)
 - ZC6 — hook Zalo giữ tin trong hàng đợi cục bộ khi collector chết rồi gửi lại, không làm treo gateway (`hook-zalo-spool`)
 - job hằng ngày S06 không còn xoá số và tên người bán đã thu; bộ thu số gọi mỗi tài khoản một lần (`hop-dong-nguoi-ban-s06`)
@@ -379,6 +390,7 @@ flowchart TD
 - ZC1 nối tiếp — cứng hoá ingest của collector API (media rác không làm hỏng lô, id tin chữ giữ nguyên, payload nguyên vẹn) (`kev-nhan-cung-hoa`)
 - sửa thước kiểm kev-nhan đỏ sẵn trên main — tên thư mục giả theo khuôn PL1 và chữ log Kev hỏng theo ZC6 (`kev-nhan-thuoc-sau-pl1`)
 - PL4 — hook Zalo đẩy mọi tin tới collector kèm điểm Kev (meta.kev), không bỏ tin theo điểm (`kev-thanh-nhan`)
+- Lược đồ có bốn bảng khách API (api_clients, api_agreements, api_keys, api_usage_daily) qua migration 141, và role onehub_data_api chỉ đọc ba bảng khách, chỉ ghi bảng lượt dùng; lược đồ mẫu data-api có bốn bảng rỗng (PB13) (`khach-api-bon-bang-va-quyen`)
 - Khai hạn độ tươi 192 giờ cho S10, S11 — báo độ tươi thôi ghi «chưa khai SLO», ca báo cáo ngày không còn dựa vào việc hai nguồn đang hỏng (`khai-slo-s10-s11`)
 - kho tri thức riêng tư đi kèm — nguồn của mọi bản phạm vi đang dùng là trang tri thức ghim băm (`kho-tri-thuc-invest`)
 - khoá nạp Zalo tự gỡ khi tiến trình giữ khoá đã chết hoặc khoá quá 2 giờ; S05 tạm dừng thì bước thu không gọi Apify; lịch S05 xuống 2 lượt/tuần (`khoa-nap-s05-paused`)
@@ -400,10 +412,12 @@ flowchart TD
 - Người vận hành đọc «Luồng 7 ngày qua» trên /ops/collections thấy mỗi cột đếm đúng thứ nhãn nói — tin rao đúng nguồn, đủ 7 ngày từ số máy thu đẩy lên, cột không có số trên máy chủ ghi «Chỉ ở máy thu» (`luong-7-ngay-dung-so`)
 - Lượt làm giàu hằng đêm không tự áp đề xuất có căn cứ (LLM trùng luật E1, LLM trùng tên toà danh bạ) — chúng lên thẻ cho người, tới khi phiếu thứ hai độc lập (NB10); E1 áp thẳng và lượt đọc toàn bộ giữ nguyên (`luot-hang-dem-khong-tu-ap-truoc-doc-lap`)
 - Ca «M2-AC-10 chỉ thêm hai dòng config» so cặp commit cố định 3b3a33e5^→3b3a33e5 thay vì merge-base origin/main, để bộ test design-floor không đỏ trên main sau khi gộp hay trên nhánh khác sửa config.yaml (`m2-ac10-so-cap-co-dinh`)
+- Bài ảnh S03 giữ được mã album từ lúc tin về tới bảng stg, để biết ảnh nào thuộc cùng một bài và đo được ảnh rơi (`ma-album-s03`)
 - Hai test DB (agent AC-10, app the-duyet «public đã bị chạm») không đỏ theo tải của DB local dùng chung, không nới assertion (`main-xanh-duoi-tai-db`)
 - Chuyển mọi agent làn Claude từ Qwen trên MTPLX sang Haiku 5.5 cloud (Anthropic thẳng, lùi sang Gateway), đổi model bằng cấu hình (`model-may-sang-haiku`)
 - Kiểm N1 đêm của danh bạ SĐT không đếm người đã tách là «chưa gộp», nên không đỏ vĩnh viễn sau lần tách đầu tiên (`n1-dem-nguoi-tach`)
 - Bộ nạp S09 của làn thu vào main — bản thu S09 khuôn API nạp được vào stg_s09_item (097) bằng lõi DA31, chạy lại không nhân dòng, chỉ ghi DB máy thu khi có cờ tường minh (`nap-s09`)
+- Căn cao tầng S09 vào danh bạ dưới toà đã có, căn trùng S16 và S08 thành bí danh, không sinh căn hai khoá (`nap-s09-can-cao-tang-vao-danh-ba`)
 - Quỹ căn và căn cao tầng S09 vào stg không mang tầng A, quỹ căn có giá hiện trên Danh bạ Ops (`nap-s09-quy-can-va-can-cao-tang`)
 - Dự án, toà và tầng S09 vào danh bạ, toà trùng S16, S08 thành bí danh, không sinh trùng (`nap-s09-toa-tang-vao-danh-ba`)
 - Dọn luật hỏi quyền rộng — rào push main chuyển sang branch protection GitHub như crm/kit (`narrow-ask-rules`)
@@ -455,6 +469,7 @@ flowchart TD
 - Bài S03 viết chữ kiểu Unicode (in đậm «𝐇𝐀̀𝐍𝐆 𝐁𝐀́𝐍 … 𝐭𝐲̉», «𝐂𝐇𝐎 𝐓𝐇𝐔𝐄̂», chữ số đậm) được transform S03 đọc NFKC — tin bán thôi thành tin thuê, tin thuê rơi được thu lại, câu tìm in đậm là Yêu cầu (`s03-chu-in-dam-unicode-doc-nham-thue`)
 - Tin rao S03 thôi gộp nhầm bài của nhiều người khi thiếu phường/diện tích, và cột «Luồng 7 ngày» đếm đúng tập bài transform đọc (`s03-gop-trung-dung`)
 - S03 lên nhanh nấc 1 (phần Claude) — lượt nạp nhanh 15′ đặt lock_timeout ngắn cho ba bước transform, đụng khoá DB thì bỏ lượt và báo khi bỏ 8 lượt liền; bảy bước đo dời khỏi cloud-sync sang job mỗi giờ với cờ tự nhận (`s03-len-nhanh-nac-1`)
+- Nhịp nạp S03 15 phút hết TIMEOUT vì vòng liệt kê snapshot (một lệnh awk), và tin đuôi thu S06 lên canonical trong cùng nhịp (`s03-liet-ke-snapshot-mot-lenh`)
 - Tin bán S03 (chênh giá, cắt lỗ, voucher) thôi bị đọc thành tin thuê 100 triệu–1 tỷ; giá «6tr5,», «1tỷ480 Nội…» đọc đúng; câu tìm «khách 1 nữ …» là Yêu cầu (`s03-loc-gia-thue-sai`)
 - job nạp S03 liệt kê được bản thu khi số thư mục vượt giới hạn đối số, và lỗi liệt kê làm job đỏ thay vì im lặng (`s03-nap-argmax`) — đã giao — máy thông, cửa veto còn mở
 - Tác vụ nạp S03 nạp thêm snapshot hồ sơ người bán (s03-ho-so) vào stg_s03_ho_so với con trỏ riêng; thiếu 080 thì giữ con trỏ để nạp lại đủ (`s03-nap-ho-so`)
@@ -465,11 +480,13 @@ flowchart TD
 - Lượt nạp S03 có trần thời gian — lượt 00:00 không chạy quá 4 giờ, phần nạp không quá 30 phút, lượt bị cắt không mất snapshot nào và lượt sau nạp nốt, khoá của lượt đang chạy không bị gỡ, trần không bao giờ dừng nhầm tiến trình ngoài lượt (`s03-tran-thoi-gian-luot-nap`)
 - S05 có đệm cửa sổ thu 5 ngày, khoá nạp không văng hay quay bận, bước thu lỗi có dòng ghim (`s05-khoa-nap`)
 - Bộ thu số S06 dừng sớm và dừng chắc khi gặp captcha, và chỉ chạy được qua script có trần (`s06-dung-som`)
+- Tệp test thu đuôi S06 không còn đỏ ngẫu nhiên ở ca «lỗi mạng → thử lại» — nhận diện lần lùi theo vị trí, số ngẫu nhiên cố định (`s06-duoi-test-chap-chon`)
 - Kho khớp lịch S06 2 lượt mỗi ngày đã cài trên máy thu — plist chotot trong main mang mốc 05:30 và 14:00, không va lịch job khác (`s06-hai-luot-ngay-gop-main`)
 - bộ thu S06 nhận mã tỉnh params.region bên cạnh region_v2, để bật được vùng mà mã cũ không hoạt động (`s06-region-tinh`)
 - Đưa bộ thu đuôi S06 của làn thu vào main (chỉ mã thu và test, chưa lịch, chưa nạp) (`s06-thu-duoi-do`)
 - Đưa lớp lịch thu đuôi S06 của làn thu vào main (wrapper một vòng, chọn-nạp snapshot, khuôn plist) — chưa cài lịch (`s06-thu-duoi-lich-va-chon-snapshot`)
 - Bản thu đuôi S06 hỏng không còn chặn hàng đợi nạp của vùng — wrapper bỏ qua có ghi dấu, không xoá, không sửa raw (`s06-thu-duoi-snapshot-hong-khong-chan`)
+- Bộ thu số S06 chạy hết lượt (thoát 0, có dòng nấc), ghi và nạp mỗi batch đúng một lần, state và bản thu ở một gốc cố định ngoài mọi checkout, kèm công cụ ghép hai tệp state cũ không đổi nguồn (`s06-thu-so-goc-co-dinh`)
 - Trần trang thu S06 mặc định 210, 403/429 dừng cả lượt không thử lại, kèm số đo chuỗi đêm khi nạp 55 nghìn tin (`s06-tran-trang`)
 - tin S06 của vùng mới (Đà Nẵng, Hải Phòng, Bình Dương đã sáp nhập vào TP.HCM) lên canonical có phường — mã thị trường ngắn một khuôn (migration 064), bước nạp phường và bước chuyển S06 đọc thành phố từ một chỗ ánh xạ thay cho danh sách cứng (`s06-vung-moi-len-canonical`)
 - S08 thu đúng một lượt mỗi tuần theo launchd và có SLO độ tươi 192 giờ (`s08-lich-tuan`)
