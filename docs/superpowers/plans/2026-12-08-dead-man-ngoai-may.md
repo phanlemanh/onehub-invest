@@ -236,5 +236,8 @@ bảy task nhỏ, giao diện chung ít, cùng một người viết giữ khớ
 
 ## Chấm S4
 
-Chạy trên M5 theo cổng tải (GS 08/12). E4 đọc log của Mac mini: M5 cần bản chép hai log (đường nội bộ Mac mini → M5 được phép
-cho tầng A) và đặt `DM_LOG_SYNC`, `DM_LOG_HB` — hỏi GS cách chép trước lượt chấm.
+**E4 chạy trên Mac mini, phần còn lại trên M5** (GS phán 08/12). Lượt ghim trên M5 theo cổng tải chạy mọi suite và mọi eval trừ
+E4. E4 chạy một lần trên Mac mini bằng đúng lệnh trong `evals.yaml` (chỉ đọc tệp, không DB, không cần s4), đường log mặc định của
+máy thu (`DM_LOG_SYNC`, `DM_LOG_HB` để trống); bằng chứng ghi host, sha cây và giờ máy. KHÔNG chép log sang M5: lời Mạnh 26/11
+sửa luật 6 chỉ phủ DB máy thu, và `~/.openclaw/logs/oneinvest-zalo-pipe.log` có thể mang định danh tài khoản thu (tầng A).
+Hook `chan-s4` chặn lượt E4 thì nhắn GS một dòng, không đi vòng.
