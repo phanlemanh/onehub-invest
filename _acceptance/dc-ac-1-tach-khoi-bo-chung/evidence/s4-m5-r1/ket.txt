@@ -1,0 +1,39 @@
+[xong] E1_E3 bat_dau=2026-12-05T01:09:39Z exit=0 giay=1 tai=8.06/7.25
+[xong] E4 bat_dau=2026-12-05T01:09:40Z exit=0 giay=0 tai=7.74/7.20
+[xong] E6 bat_dau=2026-12-05T01:09:40Z exit=0 giay=0 tai=7.74/7.20
+[xong] E6_pha bat_dau=2026-12-05T01:09:41Z exit=1 giay=0 tai=7.74/7.20
+[xong] E7 bat_dau=2026-12-05T01:09:41Z exit=0 giay=0 tai=7.74/7.20
+[xong] E7_pha bat_dau=2026-12-05T01:09:41Z exit=1 giay=0 tai=7.74/7.20
+[xong] E5_pha bat_dau=2026-12-05T01:09:42Z exit=1 giay=0 tai=7.74/7.20
+[cho-ui] E5: co app_ui khac dang chay · tai 7.74/7.20
+[cho-ui] E5: co app_ui khac dang chay · tai 5.25/6.62
+[cho-ui] E5: co app_ui khac dang chay · tai 7.82/6.98
+[cho-ui] E5: co app_ui khac dang chay · tai 11.73/8.25
+[cho-ui] E5: co app_ui khac dang chay · tai 15.58/10.00
+[cho-ui] E5: co app_ui khac dang chay · tai 14.67/10.79
+[cho-ui] E5: co app_ui khac dang chay · tai 14.48/11.44
+[cho-ui] E5: co app_ui khac dang chay · tai 13.60/11.73
+[xong] E5 bat_dau=2026-12-05T01:17:42Z exit=0 giay=55 tai=7.63/10.46
+[xong] suite_dc1_thoi_gian_that bat_dau=2026-12-05T01:18:37Z exit=0 giay=51 tai=4.77/9.19
+[xong] E2_pha bat_dau=2026-12-05T01:19:28Z exit=1 giay=69 tai=3.89/8.26
+[cho-ui] E2: co app_ui khac dang chay · tai 8.10/8.42
+[cho-ui] E2: co app_ui khac dang chay · tai 6.32/7.89
+[cho-ui] E2: co app_ui khac dang chay · tai 5.21/7.32
+[cho-ui] E2: co app_ui khac dang chay · tai 4.80/6.78
+[cho-ui] E2: co app_ui khac dang chay · tai 13.98/9.22
+[cho-ui] E2: co app_ui khac dang chay · tai 14.12/10.20
+[cho-ui] E2: co app_ui khac dang chay · tai 11.86/10.26
+[cho-ui] E2: co app_ui khac dang chay · tai 11.17/10.40
+[xong] E2 bat_dau=2026-12-05T01:28:38Z exit=0 giay=585 tai=8.17/9.82
+[cho] agent /dev/vdb1       295G   66G  217G  24% /mnt/lima-colima · tai 12.33/11.31
+[xong] agent bat_dau=2026-12-05T01:39:24Z exit=0 giay=287 tai=9.32/10.50
+[xong] app bat_dau=2026-12-05T01:44:12Z exit=0 giay=20 tai=4.42/7.50
+[xong] ui_lint_rules bat_dau=2026-12-05T01:44:33Z exit=0 giay=0 tai=5.38/7.47
+[xong] portal_static bat_dau=2026-12-05T01:44:34Z exit=0 giay=0 tai=5.38/7.47
+[xong] pipeline_a bat_dau=2026-12-05T01:44:34Z exit=0 giay=294 tai=5.38/7.47
+[xong] pipeline_b bat_dau=2026-12-05T01:49:29Z exit=0 giay=129 tai=5.52/8.33
+[xong] pipeline_that bat_dau=2026-12-05T01:51:39Z exit=0 giay=2517 tai=6.80/8.10
+[xong] app_ui bat_dau=2026-12-05T02:33:36Z exit=0 giay=555 tai=4.74/4.54
+cay: 0
+[dia-sau] /dev/vdb1       295G   84G  199G  30% /mnt/lima-colima
+XONG 2026-12-05T02:42:52Z
