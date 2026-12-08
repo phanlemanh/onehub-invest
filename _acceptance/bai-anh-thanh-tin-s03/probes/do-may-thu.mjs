@@ -41,6 +41,13 @@ const nhieu = async (sql, p = []) => (await c.query(sql, p)).rows;
 
 await c.query(readFileSync(join(ROOT, "db/migrations/119_s03_image_reads.sql"), "utf8"));
 
+// Mốc dữ liệu (Mạnh «GT9 AC-10: A» 08/12): chỉ đo trên bài S03 thu tới mốc lượt đo vòng 4 (01/12 16:04:57Z). Bài thu sau đó
+// (người bán đăng lại) dựng tin chữ mới làm bài ảnh 15–18/11 trùng tin chữ và rơi — phép truy vòng 5 cho thấy rơi do dữ liệu, không
+// do mã. Chỉ xoá trên bản chép oneinvest_suite_* (rào ở trên); ngưỡng không đổi.
+const CAT = process.env.GT9_CAT ?? "2026-12-01T16:04:57Z";
+const { rowCount: boSauMoc } = await c.query("DELETE FROM stg_zalo_posts WHERE captured_at > $1", [CAT]);
+console.log(`do-may-thu: mốc dữ liệu ${CAT} — bỏ ${boSauMoc} bài S03 thu sau mốc trên bản chép`);
+
 async function datCongTac(bat, tuNgay = TU_NGAY) {
   await c.query("UPDATE s03_image_read_switch SET enabled = $1, from_date = $2, changed_by = 'do-may-thu', changed_at = now()",
     [bat, bat ? tuNgay : null]);
@@ -221,6 +228,7 @@ const giaO = soO(giaA, giaB);
 const md = [
   "# GT9 AC-10 — đo trên bản chép DB máy thu", "",
   `- DB: \`${DB.replace(/\/\/[^@]*@/, "//***@")}\` · lúc ${new Date().toISOString()} · công tắc bật từ ${TU_NGAY}`,
+  `- Mốc dữ liệu: chỉ bài S03 thu tới ${CAT} (bỏ ${boSauMoc} bài thu sau mốc trên bản chép; Mạnh «GT9 AC-10: A» 08/12)`,
   `- Kết quả: ${truot.length ? "ĐỎ — " + truot.join("; ") : "XANH — mọi ngưỡng đạt"}`,
   ...(lechChapNhan ? [`- Ngày lệch trong dung sai: ${lechChapNhan} = ${theoNgay[lechChapNhan]} ngoài ${KHOANG.join("–")}, `
     + `trong ±${DUNG_SAI * 100}% biên; lý do: ${LY_DO_LECH[lechChapNhan]}`] : []), "",
