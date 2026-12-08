@@ -7,7 +7,7 @@ reason: "Bảy eval và tám suite xanh trên cùng sha. E3 (lý do REJECT vòng
 verified_by: phiên chấm M5 (M5.CG12), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS (không Workflow), rào bậc 2 (tải 1′ < 9, 5′ < 12, số làn < 3), một bộ app_ui mỗi lúc
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4d37fe205a7b5da2b1e32f79ad94875e25ebafa0
+verified_commit: d2b960f34246a9dc2fd3e3a2be2e254b3bc14be2
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -162,3 +162,7 @@ none — E1, E2, E4, E7 mang đối chứng 16.4.2 ngay trong lệnh; E3 nay xan
 Round 1 (7a5f43e000b3a61161486011f75567b506067d25, M5 05/12 03:32–06:10Z): REJECT ở E3 — khách br không nhận br, JSON asset-stats khác bản identity. Nhật ký M5: ~/.local/share/onehub/cham/ht14-r1/.
 
 Round 2 (4d37fe205a7b5da2b1e32f79ad94875e25ebafa0, M5 05/12 10:52Z – 06/12 07:31Z): PASS sau sửa bàn đo E6 (tally BLOCKED 05/12 17:54Z được thay bằng tally PASS 06/12 07:31Z). Nhật ký M5: ~/.local/share/onehub/cham/ht14-r2/ (01–14, 13b, 07-dung-cho-sai-mau), ht14-r2-e6.log.
+
+### Re-pin lần 1 — 2026-12-08, do ghim lại sau lấy main (d2b960f34), lời P3 08/12
+run_id: repin-20261208T025243Z-54784
+sha: d2b960f34246a9dc2fd3e3a2be2e254b3bc14be2 · suites: 8 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
