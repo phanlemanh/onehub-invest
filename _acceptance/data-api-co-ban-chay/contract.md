@@ -5,7 +5,7 @@ slug: data-api-co-ban-chay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-07T23:12:36Z
 approved_by:
@@ -70,3 +70,14 @@ khai là việc của GS sau khi PR gộp; khoá khách thật cần lời riên
 
 - Ô «bản chạy» của mốc MSA: số bản production Ready của project data-api, đo bằng `vercel ls onehub-data-api` — hôm nay 0/3
   Ready. Vòng này bảo đảm AC-1..AC-5 trên máy; số đổi khi AC-6 chạy sau gộp (GS đẩy).
+
+## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-1: Hướng dẫn triển khai trong README chỉ nhắc DATABASE_URL, thiếu LISTING_KEY_SECRET; làm đúng hướng dẫn thì tin thuê ngắn hạn trả lỗi 503.
+  - Ngoài-2: Ô kiểm «chế độ mở» của lệnh dựng thử dùng mẫu chữ khớp nhầm cả dòng «KHÔNG ĐẠT /health», nên có thể báo đạt khi máy chủ thử đã hỏng.
+  - Ngoài-3: Ô kiểm bỏ cấu hình khung coi mọi lần vercel build đỏ là đạt, kể cả khi đỏ vì lý do khác như mạng hỏng.
+  - Ngoài-5: Vercel có thể dựng thêm một hàm phụ từ api/[...route].ts ngoài lối vào Hono chính; người gọi API không thấy khác biệt.
+  - Ngoài-6: Cùng lỗi mẫu chữ của Ngoài-2, ghi ở một lượt soát khác.
+  - Ngoài-7: Cùng lỗi thiếu LISTING_KEY_SECRET của Ngoài-1; lệnh kiểm bản chạy vẫn báo đạt khi tin ngắn hạn trả 503.
+  - Ngoài-8: Cùng lỗi đối chứng dương rỗng của ô «chế độ mở» (Ngoài-2), ghi theo hình mẫu «khẳng định âm một mình».

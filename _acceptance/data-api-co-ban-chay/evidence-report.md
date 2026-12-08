@@ -7,7 +7,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: ead6af9aa0c8a2a5617a26acc7d7d1111bbacc2d
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence Report: data-api-co-ban-chay
