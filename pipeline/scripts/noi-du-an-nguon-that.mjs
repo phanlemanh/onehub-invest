@@ -175,7 +175,6 @@ async function benDocThat(c, moc, cayDo) {
     field_assertions: " WHERE resource_name = 'Building'" };
   const GIO_SQL = String.raw`\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?|Z)?`;
   const chupBang = async (ten) => {
-    await c.query(`DROP TABLE IF EXISTS ${ten}`);
     await c.query(`CREATE TEMP TABLE ${ten} AS ${Object.entries(BANG_RA).map(([b, w]) =>
       `SELECT '${b}'::text AS bang, md5(regexp_replace((to_jsonb(t) - 'id')::text, '${GIO_SQL}', '<giờ>', 'g')) AS h FROM ${b} t${w}`).join(" UNION ALL ")}`);
   };
