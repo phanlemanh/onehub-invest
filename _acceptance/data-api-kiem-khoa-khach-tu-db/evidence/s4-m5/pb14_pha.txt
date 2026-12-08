@@ -1,0 +1,15 @@
+$ node _acceptance/data-api-kiem-khoa-khach-tu-db/probes/pha.mjs
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T15:15:47Z · tải 13.10
+{"o":"goc","rc":0,"dat":true}
+{"o":"bo-thu-hoi","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-het-han","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-hieu-luc","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-lop","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"chan-sau","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"nuot-loi","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"dem-lau","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"so-chuoi","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-khach-tat","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"in-khoa","rc":1,"ca_do":true,"thieu":[],"dat":true}
+pha: đủ 11 ô; cây nguồn không đổi
+__EXIT=0 · 773s

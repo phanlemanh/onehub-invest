@@ -1,0 +1,47 @@
+schema_version: 1
+feature_slug: trien-khai-canh-bao-day
+# Ca «VH1b-AC-n» ở scripts/canh-bao-day/cai.test.mjs: launchctl/plutil/gh giả ghi sổ lời gọi, HOME và gốc kho tạm, đồng hồ giả.
+# Không gọi GitHub thật, không chạm ~/Library/LaunchAgents thật, không chạm Zalo/OpenClaw.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vh1b_ve
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; ma trận 'VH1b-AC-1 plist' viết trước, mỗi khoá một assert ok (Label, StartInterval 300, RunAtLoad, ProgramArguments, WorkingDirectory, hai log, EnvironmentVariables chỉ PATH + CANH_BAO_TOKEN_TEP, plutil -lint, không sentinel); '✔ chiều đỏ VH1b-AC-1: StartInterval 600 thì ca đỏ gọi «StartInterval»'; should-NOT-fire: '✖ VH1b-AC-1'"
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vh1b_cai_go
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; '✔ VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid>'; '✔ VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi'; '✔ VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi'; '✔ VH1b-AC-2 go --xoa-token: xoá thêm tệp token'; bốn ca từ chối ('worktree', 'nhánh', 'token vắng', 'quyền token') mỗi ca thông điệp có tên và 0 lời gọi launchctl; should-NOT-fire: '✖ VH1b-AC-2'"
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vh1b_boc
+    paths: [scripts/canh-bao-day/cai-boc.mjs, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; '✔ VH1b-AC-3 bọc chuyển GH_TOKEN, argv (--goc X --trang-thai Y --thu) và mã thoát 0/3/4'; '✔ chiều đỏ VH1b-AC-3: bọc bỏ argv thì ca đỏ gọi «argv»'; '✔ VH1b-AC-3 token vắng/quyền sai/chủ khác → thoát 5, không chạy con'; '✔ VH1b-AC-3 sentinel không có trong stdout, stderr, log ở mọi ca'; chiều đỏ: bản chép bọc in biến môi trường thì ca đỏ gọi «sentinel»; should-NOT-fire: '✖ VH1b-AC-3'"
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vh1b_xu_ly
+    paths: [scripts/canh-bao-day/cai-xu-ly.mjs, scripts/lib/canh-bao/gui.mjs, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; ma trận 'VH1b-AC-4 việc × issue' 6 ô viết trước ok; '✔ VH1b-AC-4 hai gói mo cùng khoá → 1 issue'; ma trận mười luật bộ đọc viết trước (10 dòng ✔ 'VH1b-AC-4 lệch khuôn: <tên luật>'), mỗi ca thoát 1 và 0 lời gọi gh; '✔ VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca'; chiều đỏ: bản chép bỏ tra issue mở thì ca hai gói đỏ gọi «1 issue»; should-NOT-fire: '✖ VH1b-AC-4'"
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vh1b_workflow
+    paths: [scripts/canh-bao-day/cai-workflow.yml, scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; '✔ VH1b-AC-5 kích chỉ repository_dispatch canh-bao, permissions issues:write contents:read, concurrency theo khoá, không secret lạ'; '✔ chiều đỏ VH1b-AC-5: contents: write thì ca đỏ gọi tên quyền'; '✔ VH1b-AC-5 xuat-workflow chép đúng hai tệp cùng băm, không gọi git'; should-NOT-fire: '✖ VH1b-AC-5'"
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.vh1b_dien_tap
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/cai-boc.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-day/cai.test.mjs]
+    expected: "exit 0; '✔ VH1b-AC-6 diễn tập: lượt xanh 0 gói tin, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi, go sạch' (in StartInterval đọc từ plist và số phút đo được); '✔ chiều đỏ VH1b-AC-6: StartInterval 3600 thì > 35′, ca đỏ gọi «35′»'; should-NOT-fire: '✖ VH1b-AC-6'"
+  - id: E7
+    criterion: AC-7
+    executor: judgment
+    inputs: [_acceptance/trien-khai-canh-bao-day/ho-so-ap.md, docs/ops/canh-bao-day.md]
+    question: "Đọc hai tệp: hồ sơ áp có đủ năm thứ (lệnh áp, số chạy thử, trạng thái trước, cách lùi, lệnh kiểm sau gồm bốn bước diễn tập: lượt đầu không issue, cấy s03 mở 1 issue ≤ 35′, hồi đóng issue, gỡ sạch) không; runbook có nói người tạo token (chỉ kho onehub-coord, Contents đọc-ghi, Issues chỉ đọc, Metadata chỉ đọc), cất ở ~/.config/onehub/canh-bao-day.token quyền 0600, cách gỡ và thu hồi không; hồ sơ có tạm dừng job thật (bootout) trong lúc diễn tập rồi nạp lại không; có câu nào bảo agent đọc, in hay tạo token không?"
+    expected: "PASS khi đủ năm thứ, đủ bốn bước, có tạm dừng job thật trong diễn tập, runbook đủ bốn ý và không câu nào giao token cho agent; FAIL nêu tệp và chỗ thiếu"

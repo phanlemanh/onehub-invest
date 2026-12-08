@@ -107,5 +107,5 @@ evals:
     long_running: 90
     layer: backend-effect
     paths: ["pipeline/**", "db/migrations/**"]
-    expected: "exit 0; 0 fail — suite pipeline_that (ca pipeline trên bản chép dữ liệu thật) không hồi quy khi áp 162. Eval trỏ đúng lệnh suite để khai long_running (lệ GS phán 30/11; suite không có khoá long_running)."
+    expected: "exit 0; 0 fail — suite pipeline_that (ca pipeline trên bản chép dữ liệu thật) không hồi quy khi áp 171. Eval trỏ đúng lệnh suite để khai long_running (lệ GS phán 30/11; suite không có khoá long_running)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # test-hang.sh — E1–E8 của DA15: mã thật xanh, bốn bộ đúc nút xanh, rồi từng bản đột biến phải làm đỏ đúng ca.
 # Hai chặng: bộ S06 đọc danh bạ thật nên chạy trên DB của riêng lượt chép từ DB máy này (db-thu.sh --chay: DB ấy ở one-invest-db, xoá khi
-# xong; DB oneinvest chỉ bị đọc), có áp 162 trước; phần còn lại chạy trong cụm PostGIS dùng một lần (--chay-trong).
+# xong; DB oneinvest chỉ bị đọc), có áp 171 trước; phần còn lại chạy trong cụm PostGIS dùng một lần (--chay-trong).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 if [ "${1:-}" = "--s06" ]; then
   cd "$ROOT/pipeline"
-  KTT_162="$ROOT/db/migrations/162_kho_thuoc_tinh_du_an.sql" node --input-type=module -e '
+  KTT_171="$ROOT/db/migrations/171_kho_thuoc_tinh_du_an.sql" node --input-type=module -e '
     import { readFileSync } from "node:fs"; import pg from "pg";
     if (!/\/oneinvest_suite_ms6_[0-9]+$/.test(process.env.DATABASE_URL ?? "")) { console.error("ĐỎ: không phải DB của riêng lượt"); process.exit(2); }
     const c = new pg.Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
-    await c.query(readFileSync(process.env.KTT_162, "utf8"));
+    await c.query(readFileSync(process.env.KTT_171, "utf8"));
     const { rows } = await c.query("SELECT count(*)::int n FROM pg_trigger WHERE tgname = $1", ["asset_nodes_meta_162"]);
-    await c.end(); if (rows[0].n !== 1) { console.error("ĐỎ: áp 162 xong mà thiếu trigger asset_nodes_meta_162"); process.exit(1); }'
+    await c.end(); if (rows[0].n !== 1) { console.error("ĐỎ: áp 171 xong mà thiếu trigger asset_nodes_meta_162"); process.exit(1); }'
   exec node --test --test-concurrency=1 tests/noi-du-an-s06.itest.mjs
 fi
 if [ -z "${DB_THU_CONTAINER:-}" ]; then
@@ -31,7 +31,7 @@ if [ -z "${DB_THU_CONTAINER:-}" ]; then
     grep -qF -- "$DO_SAN_LOI" "$L6" && grep -qF -- "640 !== 0" "$L6" || s06_do "MS6-AC-1 đỏ với lời khác lời đỏ sẵn (chờ «$DO_SAN_LOI», 640 !== 0)"
     echo "bộ đúc nút S06: ca đỏ sẵn MS6-AC-1 đỏ đúng như bản gốc (640 !== 0), không tính"
   fi
-  echo "bộ đúc nút S06 (bản chép dữ liệu, đã áp 162): $(grep -E '^ℹ pass ' "$L6") $(grep -E '^ℹ fail ' "$L6")"
+  echo "bộ đúc nút S06 (bản chép dữ liệu, đã áp 171): $(grep -E '^ℹ pass ' "$L6") $(grep -E '^ℹ fail ' "$L6")"
   rm -f "$L6"
   exec bash "$ROOT/db/db-thu.sh" oneinvest_suite_ktt --chay-trong bash "${BASH_SOURCE[0]}"
 fi
@@ -41,7 +41,7 @@ TAM="$(mktemp -d -t ktt-dot-bien)"; LOG="$TAM/log"
 trap 'rm -rf "$TAM"' EXIT
 trap 'exit 130' INT TERM
 TEP=scripts/kho-thuoc-tinh-du-an.test.mjs
-MIG="$ROOT/db/migrations/162_kho_thuoc_tinh_du_an.sql"
+MIG="$ROOT/db/migrations/171_kho_thuoc_tinh_du_an.sql"
 LIB="$ROOT/pipeline/lib/ke-thua-chu-dau-tu.mjs"
 SO="$ROOT/pipeline/mappings.yaml"
 
@@ -50,7 +50,7 @@ grep -E '^ℹ (tests|pass|fail|skipped) ' "$LOG"
 grep -qE '^ℹ skipped 0$' "$LOG" || { echo "ĐỎ: có ca bị bỏ qua"; exit 1; }
 for n in 1 2 3 4 5 6 7 8; do grep -qE "^✔ KTT-AC-$n " "$LOG" || { echo "ĐỎ: không thấy ca KTT-AC-$n"; exit 1; }; done
 
-# AC-7: ba bộ đúc nút còn lại dùng fixture viết tay, tự dựng lược đồ. Bộ S16 gốc dừng ở 110 nên không thấy 162: chạy thêm bản dựng đủ migration
+# AC-7: ba bộ đúc nút còn lại dùng fixture viết tay, tự dựng lược đồ. Bộ S16 gốc dừng ở 110 nên không thấy 171: chạy thêm bản dựng đủ migration
 # (thay nguồn lúc nạp, không sửa tệp test).
 bo() {
   local ten="$1"; shift
@@ -64,7 +64,7 @@ sed -e 's/taoDbThu(TEN, { hetSo: 110 })/taoDbThu(TEN)/' -e '/^  apTep(TEN, join(
 bo S08 node --test scripts/noi-du-an-s08-luat.itest.mjs
 bo S09 node --test scripts/danh-ba-s09.itest.mjs
 bo "S16 (tới 114)" node --test "$S16"
-bo "S16 (đủ migration, có 162)" env THAY_NGUON_GOC="$S16" THAY_NGUON_TEP="$TAM/s16.mjs" NODE_OPTIONS="--import $ROOT/pipeline/tests/thay-nguon-hook.mjs" node --test "$S16"
+bo "S16 (đủ migration, có 171)" env THAY_NGUON_GOC="$S16" THAY_NGUON_TEP="$TAM/s16.mjs" NODE_OPTIONS="--import $ROOT/pipeline/tests/thay-nguon-hook.mjs" node --test "$S16"
 
 # dot <tên> <ca phải đỏ> <tệp gốc> <chuỗi gốc> <chuỗi thay>
 dot() {
@@ -89,9 +89,11 @@ dot "bỏ kiểm nút nghỉ" "KTT-AC-2 nút nghỉ ghi được" "$MIG" "IF COA
 dot "bỏ kiểm loại nút" "KTT-AC-2 sai loại nút ghi được" "$MIG" "IF (NEW.resource_name = 'Subdivision' AND loai <> 'project')" "IF false AND (NEW.resource_name = 'Subdivision' AND loai <> 'project')"
 dot "bỏ kiểm ngày" "KTT-AC-2 miền: handover_date=«2026-02-30»" "$MIG" "'YYYY-MM-DD') <> NEW.value;" "'YYYY-MM-DD') IS NULL;"
 dot "bỏ kiểm nơi ghi ở phân khu" "ở Complex không bị từ chối đúng tên" "$MIG" "OR (NEW.resource_name = 'Complex' AND NEW.field NOT IN (" "OR (false AND NEW.field NOT IN ("
+dot "bỏ kiểm dạng khoá nút" "KTT-AC-2 khoá node:abc ở Subdivision không bị từ chối đúng lời" "$MIG" "IF NEW.subject_key !~ '^node:[1-9][0-9]{0,17}\$' THEN" "IF false THEN"
+dot "giấy tờ nút theo chín mã của tin" "KTT-AC-2 giấy tờ dự án ở Subdivision không ghi được" "$MIG" "IF NEW.field = 'documents_available' AND NEW.resource_name IN ('Subdivision', 'Complex', 'Building') THEN" "IF false THEN"
 dot "bỏ đòi mã nguồn" "KTT-AC-2 thiếu mã nguồn ghi được" "$MIG" "IF NEW.resource_name <> 'Building' AND NEW.method <> 'hitl'" "IF false AND NEW.method <> 'hitl'"
 # E3
-dot "bỏ floor_raw khỏi CHECK" "KTT-AC-3 đổi luật cũ: Property.floor_raw=12" "$MIG" "'floor_raw', 'floor_band', 'project_node_id'" "'floor_band', 'project_node_id'"
+dot "bỏ floor_raw khỏi CHECK" "KTT-AC-3 đổi luật cũ: Property.floor_raw=12" "$MIG" "  ds := ds || ARRAY(SELECT x FROM unnest(moi)" "  ds := array_remove(ds, 'floor_raw') || ARRAY(SELECT x FROM unnest(moi)"
 dot "bỏ luật UPI" "KTT-AC-3 đổi luật cũ: Property.universal_property_id=urn:x" "$MIG" "IF NEW.field = 'universal_property_id' AND NOT EXISTS (" "IF false AND NOT EXISTS ("
 # E4
 dot "lấy một lời khi lệch" "KTT-AC-4 nguồn tự thắng" "$MIG" "count(DISTINCT khoa) > 1 AND field <> 'documents_available' AS lech" "false AS lech"
@@ -110,9 +112,10 @@ dot "bỏ bước rút" "KTT-AC-6 còn dòng cũ" "$LIB" "for (const r of kq.rut
 # E7
 dot "bỏ rào INSERT, UPDATE" "KTT-AC-7 rào INSERT hở" "$MIG" "IF k = ANY (cam) AND" "IF false AND"
 dot "gỡ legal_note bất kể giá trị" "KTT-AC-7 migration không dừng" "$MIG" "  IF FOUND THEN
-    RAISE EXCEPTION '162: legal_note" "  IF false THEN
-    RAISE EXCEPTION '162: legal_note"
+    RAISE EXCEPTION '171: legal_note" "  IF false THEN
+    RAISE EXCEPTION '171: legal_note"
 # E8
+dot "kiểm đêm xét giấy tờ ở tin theo trục dự án" "KTT-AC-8 giấy tờ ở tin (169) bị coi là lệch" "$ROOT/pipeline/dq-enum-vocab.mjs" "WHERE retracted_at IS NULL AND resource_name IN ('Subdivision', 'Complex', 'Building') AND field = \$1" "WHERE retracted_at IS NULL AND field = \$1"
 dot "đổi field RESO thành tên không có" "KTT-AC-8 sai field RESO: parcel_number" "$SO" "parcel_number: { dd: ParcelNumber" "parcel_number: { dd: ParcelNo"
 dot "bỏ điều kiện thứ sáu" "KTT-AC-8 thiếu điều kiện: Subdivision" "$SO" "(5) khai ở mappings này; (6) DQ: kiểm nơi ghi" "(5) khai ở mappings này; DQ: kiểm nơi ghi"
 echo "test-hang: xanh"

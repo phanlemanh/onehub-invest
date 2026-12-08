@@ -349,7 +349,7 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   sau làm; bỏ 8 lượt liền → JOB FAIL, thoát 75. Bảy bước đo của cloud-sync có job riêng `scripts/cloud-sync-do.sh` (mỗi
   giờ, plist chờ ZCode); `cloud-sync.sh` tự bỏ chúng khi job giờ vừa chạy trọn dưới 2 giờ, ngược lại tự chạy dưới cùng
   khoá. Đo 10/11 trên DB thử: transform-zalo + media + bait-gap ≈ 76 s/lượt — LT2 chưa cần.
-- **Kho thuộc tính dự án (DA15 `kho-thuoc-tinh-du-an`, 05/12; migration 162 **chưa áp DB thật**, chỉ máy thu)**: `field_assertions`
+- **Kho thuộc tính dự án (DA15 `kho-thuoc-tinh-du-an`, 05/12; migration 171 (bản đầu 162, làm lại trên nền 169 của TS1 ngày 08/12) **chưa áp DB thật**, chỉ máy thu)**: `field_assertions`
   nhận resource `Subdivision`, `Complex` với khoá `node:<id>` và 21 trường mới theo sổ `assertion_field` của `pipeline/mappings.yaml`
   (RESO DD 2.1 trước, extension khai đủ sáu điều kiện); hai view đọc thuộc tính theo quy tắc chọn giá trị, `v_project_attributes`
   một dòng mỗi nút đang dùng; `legal_note` rời `asset_nodes.meta` (ops_audit giữ). Lệnh `pipeline/ke-thua-chu-dau-tu.mjs` truyền chủ
@@ -1499,6 +1499,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - DA19 lát năm cặp phân khu trùng tên;
       - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
 72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+73. **Một việc một tên gọi: `<mã> <tên ngắn>` ở mọi chỗ người nhìn** (06/12; Mạnh gõ ở phiên giám sát khoảng 01:35Z «Điều chỉnh lại cách đặt tên tôi không thể nhận diện được Ví dụ bạn kêu GT0 tôi không thể tìm thấy?», rồi khoảng 01:36Z «Nên nhất quán cách đặt và gọi tên ghi thành luật»). Bối cảnh: giám sát gọi «GT0» trong bảng việc chờ, nhưng phiên giữ việc mang tên «U2.GT9 …», PR #711 mang chữ «mã album S03», còn tên các phiên dùng chữ tắt nội bộ (r3, E8, s4, mã tin kênh). Luật ở `AGENTS.md` mục «Gọi tên việc»: tên gọi = mã hàng của `docs/plan/lo-trinh.json` + tên ngắn tiếng Việt chốt ở tiêu đề PR; tên phiên `<dãy>.<mã> <tên ngắn> (<trạng thái>)`, việc chờ người đứng đầu kèm «CHỜ ANH»; báo người mỗi dòng có tên gọi, một câu «việc này là gì», link PR và link phiên giữ việc; dòng gõ gõ ở phiên giữ việc. Thay khuôn tên phiên chốt 30/11 (giữ «dãy.mã» đứng đầu, thêm tên ngắn bắt buộc, bỏ chữ tắt).
+74. **MS3 khép; TT2 sang MSV2-sau; MSA đổi đích thành «một đối tác tích hợp xong», hai pha, AH2 vào MSA** (06/12; Mạnh gõ ở phiên giám sát 10:10:44Z, nguyên văn ba dòng: «MS3: khép, chuyển GCH1 GT10 sang MS3-sau» · «TT2: rút sang MSV2-sau» · «MSA: đổi đích — một đối tác tích hợp xong; Pha 1 09/12, Pha 2 13/12; AH2 vào MSA làm A0»). MS3 khép với ô 2 = 4.659 / 5.987 = 77,8% (đích từ 50%), ghi ngày khép ở trường `that`; GCH1, GT10 (Mạnh dừng 05/12) sang MS3-sau. MSA: hạn Pha 1 09/12 là trường `ngay` của mốc, Pha 2 13/12 ghi ở trường `pha`; AH2 «data-api có bản deploy chạy được» rời chân trời thành hàng của MSA (A0 trong đề xuất «đối tác tích hợp trước, dữ liệu cải thiện liên tục sau» bản 2, đợt dot0-cam-mau). Các việc A1–A5 của bản 2 chưa cắt thành hàng. Triển khai thật, đổi cấu trúc bảng trên cloud và cấp khoá thật vẫn cần lời riêng (mục 65). Ghi ở `docs/plan/lo-trinh.json`.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1518,6 +1520,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 > số). Song song: **MSV1** (báo động S03), **MSV2** (tin lên màn nhanh), **MSA** (khách API), **MSB** (danh bạ môi giới). Ngoài
 > mốc vì đang chờ điều kiện hay đã thành luật vận hành: mục 43 (sổ nhóm Ops), 46 (sao lưu, giấy tờ người mua), 61 (thang nấc
 > người ở biên), 68 (làn S01, S02 của ZCode) — mỗi mục có dòng «khi nào mở» ở mục 7 của bản lập lại lộ trình.
+>
+> **Từ 06/12 (mục 74):** MS3 khép (đạt 77,8%). TT2 sang MSV2-sau. MSA đổi đích thành «một đối tác tích hợp xong»:
+> Pha 1 09/12 (tích hợp được), Pha 2 13/12 (đồng bộ tăng dần); AH2 (bản chạy của data-api) vào MSA làm hàng của Pha 1.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ap-thu-ban-chep.sh — E9 (AC-9): chép DB máy thu ra một DB riêng, áp 162 hai lần, đo, lùi, so lại. DB máy thu chỉ bị đọc (pg_dump).
+# ap-thu-ban-chep.sh — E9 (AC-9): chép DB máy thu ra một DB riêng, áp 171 hai lần, đo, lùi, so lại. DB máy thu chỉ bị đọc (pg_dump).
 #   bash ap-thu-ban-chep.sh            dựng bản chép, chạy, xoá bản chép khi xong (khoảng 1,4 GB; chỉ chạy khi giữ s4)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -26,7 +26,7 @@ pb0=$(Q "$PB"); meta0=$(Q "$META"); meta20=$(Q "$META2"); so0=$(Q "$SO"); dau0=$
 nut=$(Q "SELECT count(*) FROM asset_nodes WHERE NOT coalesce((meta ->> 'nghi')::boolean, false)")
 echo "trước khi áp: phát biểu $pb0 · nút đang dùng $nut"
 
-MIG="$ROOT/db/migrations/162_kho_thuoc_tinh_du_an.sql"
+MIG="$ROOT/db/migrations/171_kho_thuoc_tinh_du_an.sql"
 P "$MIG"; dau1=$(dau); P "$MIG"
 bang "dấu lược đồ sau lần áp hai" "$dau1" "$(dau)"
 [ "$dau1" != "$dau0" ] || do_ "áp xong mà dấu lược đồ không đổi"
@@ -50,12 +50,12 @@ khac=$(Q "BEGIN; UPDATE field_assertions SET retracted_at = now(), retract_reaso
 [ "$khac" != "$pb0" ] || do_ "sửa một dòng mà băm không đổi"
 echo "chiều đỏ: sửa một dòng thì băm khác"
 
-P "$HS/lui-162.sql" -1
+P "$HS/lui-171.sql" -1
 bang "lùi lần một: dấu lược đồ" "$dau0" "$(dau)"
 bang "lùi lần một: meta" "$meta0" "$(Q "$META")"
 bang "lùi lần một: ref_lookup" "$so0" "$(Q "$SO")"
 bang "lùi lần một: phát biểu cũ" "$pb0" "$(Q "$PB")"
-P "$HS/lui-162.sql" -1
+P "$HS/lui-171.sql" -1
 bang "lùi chạy lại: dấu lược đồ" "$dau0" "$(dau)"
 
 # Lùi khi đã có dòng nút.
@@ -64,12 +64,12 @@ so1=$(Q "SELECT count(*) FROM ref_lookup")
 Q "INSERT INTO field_assertions (subject_key, resource_name, field, value, evidence_tier, method, rule_id, evidence, observed_at)
    SELECT 'node:' || id, 'Subdivision', 'builder_name', 'thử lùi', 'fact', 'source_field', 'S08:thu-lui', '{\"nguon\": \"S08\"}', now() FROM asset_nodes
     WHERE node_type = 'project' AND NOT coalesce((meta ->> 'nghi')::boolean, false) ORDER BY id LIMIT 1"
-# Building ghi trường cũ mà chỉ 162 mở (131 chỉ cho builder_name, area_id): lùi phải rút (S4 vòng 1, AC-9).
+# Building ghi trường cũ mà chỉ 171 mở (131 chỉ cho builder_name, area_id): lùi phải rút (S4 vòng 1, AC-9).
 Q "INSERT INTO field_assertions (subject_key, resource_name, field, value, evidence_tier, method, rule_id, evidence, observed_at)
    SELECT building_key, 'Building', 'street_raw', 'thử lùi', 'fact', 'source_field', 'S08:thu-lui', '{\"nguon\": \"S08\"}', now() FROM buildings
     WHERE status = 'active' ORDER BY building_key LIMIT 1"
 bang "lùi lần hai: cấy dòng Building street_raw" 1 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Building' AND rule_id = 'S08:thu-lui' AND retracted_at IS NULL")"
-P "$HS/lui-162.sql" -1
+P "$HS/lui-171.sql" -1
 bang "lùi lần hai: dòng Building trường mới sống" 0 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Building' AND field NOT IN ('builder_name', 'area_id') AND retracted_at IS NULL")"
 bang "lùi lần hai: dòng nút sống" 0 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Subdivision' AND retracted_at IS NULL")"
 bang "lùi lần hai: dòng nút đã rút" 1 "$(Q "SELECT count(*) FROM field_assertions WHERE resource_name = 'Subdivision' AND retracted_at IS NOT NULL")"

@@ -90,7 +90,7 @@ Trường chưa nguồn nào có giá trị (mã công trình, cho thuê ngắn 
 
 - Khoá đối tượng `node:<id>`, đúng dạng bí danh đang dùng. `Subdivision` chỉ nút `project`; `Complex` chỉ nút `subzone` hay ba nút `building`
   cũ. Nút phải có và chưa nghỉ. Trường sai nơi ghi hay giá trị ngoài miền bị từ chối, thông báo gọi tên trường.
-- Migration `162_kho_thuoc_tinh_du_an.sql` (số do GS cấp): mở CHECK `resource_name`, `subject_key`, `field`; thân `field_assertions_vat_the_082` giữ luật 131 và thêm luật nút;
+- Migration `171_kho_thuoc_tinh_du_an.sql` (số do GS cấp; bản đầu 162, đổi 08/12 khi làm lại trên nền 169 của TS1: giấy tờ dự án là trục `project_documents`, trường `documents_available` dùng chung với tin): mở CHECK `resource_name`, `subject_key`, `field`; thân `field_assertions_vat_the_082` giữ luật 131 và thêm luật nút;
   một trigger riêng kiểm miền giá trị. Dòng cũ không đổi.
 - Phát biểu nút không phải `hitl` phải mang `rule_id` bắt đầu bằng mã nguồn (`S08:`) và `evidence.nguon` cùng mã; thiếu thì từ chối. Nhờ đó
   hai nguồn cùng giá trị là hai dòng sống, không bị chỉ mục duy nhất của 045 nuốt mất.

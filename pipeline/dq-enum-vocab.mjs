@@ -68,12 +68,14 @@ export async function kiemEnum(c, { bang, cot: col, truc }) {
   return { status, bad };
 }
 
-// Thuộc tính dự án, phân khu, toà (DA15, 162): trường → nơi ghi được phép. Đọc từ khối node_attributes của mappings.yaml.
+// Thuộc tính dự án, phân khu, toà (DA15, 171): trường → nơi ghi được phép. Đọc từ khối node_attributes của mappings.yaml.
 const SO_NUT = YAML.parse(readFileSync(new URL("./mappings.yaml", import.meta.url), "utf8")).node_attributes.fields;
 export const KIEM_TRUONG_NOI = Object.freeze(Object.fromEntries(Object.entries(SO_NUT).map(([f, v]) => [f, v.noi])));
 
-// Trường có giá trị chọn từ danh sách của sổ (trục cùng tên).
-export const KIEM_TRUONG_TRUC = Object.freeze(Object.keys(SO_NUT).filter((f) => f in VOCAB));
+// Trường có giá trị chọn từ danh sách của sổ: trục khai ở `truc` (documents_available → project_documents, 171), không thì
+// trục cùng tên. Chỉ xét phát biểu ở dự án, phân khu, toà — ở tin, documents_available theo trục của TS1 (169).
+export const KIEM_TRUONG_TRUC = Object.freeze(Object.fromEntries(
+  Object.entries(SO_NUT).map(([f, v]) => [f, v.truc ?? f]).filter(([, t]) => t in VOCAB)));
 
 /** Phát biểu ở dự án, phân khu, toà: trường đúng nơi và giá trị trong danh sách. Ghi hai dòng dq_check_results. */
 export async function kiemTruongNut(c) {
@@ -87,10 +89,11 @@ export async function kiemTruongNut(c) {
     `SELECT count(*)::int AS bad, min(resource_name || '.' || field) AS vd FROM field_assertions
       WHERE retracted_at IS NULL AND resource_name IN ('Property', 'Stack', 'Unit') AND field = ANY($1::text[])`, [moi])).rows[0];
   const gia = { bad: 0, vd: null };
-  for (const f of KIEM_TRUONG_TRUC) {
+  for (const [f, truc] of Object.entries(KIEM_TRUONG_TRUC)) {
     const r = (await c.query(
       `SELECT count(*)::int AS bad, min(value) AS vd FROM field_assertions
-        WHERE retracted_at IS NULL AND field = $1 AND value <> ALL($2::text[])`, [f, [...VOCAB[f]]])).rows[0];
+        WHERE retracted_at IS NULL AND resource_name IN ('Subdivision', 'Complex', 'Building') AND field = $1
+          AND value <> ALL($2::text[])`, [f, [...VOCAB[truc]]])).rows[0];
     gia.bad += r.bad;
     if (r.bad && !gia.vd) gia.vd = `${f}=${r.vd}`;
   }

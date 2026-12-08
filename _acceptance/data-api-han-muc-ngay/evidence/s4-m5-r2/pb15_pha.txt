@@ -1,0 +1,12 @@
+$ node _acceptance/data-api-han-muc-ngay/probes/pha.mjs
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T18:33:49Z · tải 6.62/8.12
+{"o":"goc","rc":0,"dat":true}
+{"o":"bo-tran","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"doc-roi-ghi","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-khoa-khach","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"mo-khi-loi","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"gio-utc","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-header","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"dem-ca-429","rc":1,"ca_do":true,"thieu":[],"dat":true}
+pha: đủ 8 ô; cây nguồn không đổi
+__EXIT=0 · 76s

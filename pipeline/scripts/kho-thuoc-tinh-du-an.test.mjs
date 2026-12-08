@@ -1,6 +1,6 @@
 // kho-thuoc-tinh-du-an — phép đo KTT-AC-1…8 (_acceptance/kho-thuoc-tinh-du-an, DA15).
-// DB riêng của lượt, dựng từ db/migrations trên máy chủ của DATABASE_URL (không bao giờ là DB chung): «truoc» tới 161, «sau» = bản sao
-// của «truoc» cộng tệp 162 (KTT_MIG thay bằng bản đột biến). Mỗi ca chạy trong một giao dịch rồi lùi.
+// DB riêng của lượt, dựng từ db/migrations trên máy chủ của DATABASE_URL (không bao giờ là DB chung): «truoc» tới 170 (có 169 của TS1), «sau» = bản sao
+// của «truoc» cộng tệp 171 (KTT_MIG thay bằng bản đột biến). Mỗi ca chạy trong một giao dịch rồi lùi.
 // Bảng kỳ vọng viết tay, không đọc từ migration hay sổ.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,8 +21,8 @@ const { checkDb, readMappings } = await import("../lib/vocab-core.mjs");
 const { KIEM_TRUONG_NOI, kiemEnum, kiemTruongNut } = await import("../dq-enum-vocab.mjs");
 const PIPE = join(import.meta.dirname, "..");
 const HOSO = join(GOC, "_acceptance/kho-thuoc-tinh-du-an");
-const MIG = process.env.KTT_MIG ?? join(GOC, "db/migrations/162_kho_thuoc_tinh_du_an.sql");
-const SQL162 = readFileSync(MIG, "utf8");
+const MIG = process.env.KTT_MIG ?? join(GOC, "db/migrations/171_kho_thuoc_tinh_du_an.sql");
+const SQL171 = readFileSync(MIG, "utf8");
 const TRUOC = `oneinvest_dbv_ktt_${process.pid}_truoc`, SAU = `oneinvest_dbv_ktt_${process.pid}_sau`;
 
 // ---------- bảng §3 viết tay: trường → [nơi ghi D/P/T, giá trị đúng, các giá trị ngoài miền, các giá trị biên đúng] ----------
@@ -62,7 +62,8 @@ const NOI = { D, P, T };
 const duoc = (f, r) => [...BANG[f][0]].some((k) => NOI[k] === r);
 /** Trường cũ và nơi ghi ngoài D, P, T mà luật 131 cho phép (viết tay). */
 const CU_TIN = { street_raw: ["Property", "Stack", "Unit"], street_number: ["Property", "Stack", "Unit"],
-  latitude: ["Property", "Stack", "Unit"], longitude: ["Property", "Stack", "Unit"], lot_size_area: ["Property", "Unit"] };
+  latitude: ["Property", "Stack", "Unit"], longitude: ["Property", "Stack", "Unit"], lot_size_area: ["Property", "Unit"],
+  documents_available: ["Property"] }; // giấy tờ ở tin: TS1 (169), miền chín mã riêng — ca «giấy tờ theo resource»
 
 let a, c; // a = «truoc», c = «sau»
 const id = {};
@@ -116,12 +117,12 @@ async function toa(x, n, node) {
 before(async () => {
   if (BO) return;
   if (/:5433\/oneinvest($|\?)/.test(DB_URL)) throw new Error("không chạy trên DB chung — dùng db/db-thu.sh --chay-trong");
-  await taoDbThu(TRUOC, { hetSo: 161, thay: null });
+  await taoDbThu(TRUOC, { hetSo: 170, thay: null });
   await quanTri(`DROP DATABASE IF EXISTS ${SAU} WITH (FORCE)`);
   await quanTri(`CREATE DATABASE ${SAU} TEMPLATE ${TRUOC}`);
   a = await noi(TRUOC);
   c = await noi(SAU);
-  await c.query(SQL162);
+  await c.query(SQL171);
   for (const x of [a, c]) {
     const du_an = await nut(x, "project", "du-an");
     const phan_khu = await nut(x, "subzone", "phan-khu", du_an);
@@ -177,7 +178,7 @@ test("KTT-AC-2 ô không được phép bị từ chối, thông báo gọi tên
     const loi = await thu(c, () => ghi(c, { r, f, v: BANG[f][1] }));
     assert.ok(loi?.includes(f), `KTT-AC-2 nơi ghi: ${f} ở ${r} không bị từ chối đúng tên: ${loi}`);
   }
-  assert.equal(so, 27 * 6 - 70 - 14);
+  assert.equal(so, 27 * 6 - 70 - 15);
   for (const f of ["truong_la", "source_system_name", "originating_system_name"]) {
     for (const r of [D, P, T, "Property"]) {
       const loi = await thu(c, () => ghi(c, { r, f, v: "x" }));
@@ -239,6 +240,24 @@ test("KTT-AC-2 phát biểu nút từ nguồn mà thiếu mã nguồn bị từ 
   assert.equal(await thu(c, () => ghi(c, { r: D, f: "builder_name", v: "Công ty", method: "hitl", rule: null, nguon: null })), null);
 }));
 
+test("KTT-AC-2 giấy tờ theo resource: nút bảy mã dự án, tin chín mã của 169", { skip: BO }, () => trongGd(c, async () => {
+  // một trường documents_available, hai miền (171 trên nền 169): mã của bên này ghi vào bên kia bị từ chối, gọi đúng tên trường
+  for (const r of [D, P, T]) {
+    assert.equal(await thu(c, () => ghi(c, { r, f: "documents_available", v: "so_do" })), null, `KTT-AC-2 giấy tờ dự án ở ${r} không ghi được`);
+    const loi = await thu(c, () => ghi(c, { r, f: "documents_available", v: "da_co_so" }));
+    assert.ok(loi?.includes("documents_available") && /bảy mã giấy tờ dự án/.test(loi), `KTT-AC-2 mã tin ghi được ở ${r}: ${loi}`);
+  }
+  assert.equal(await thu(c, () => ghi(c, { r: "Property", f: "documents_available", v: "da_co_so" })), null, "KTT-AC-2 giấy tờ ở tin không ghi được");
+  const loi = await thu(c, () => ghi(c, { r: "Property", f: "documents_available", v: "so_do" }));
+  assert.ok(loi?.includes("documents_available") && /chín mã pháp lý/.test(loi), `KTT-AC-2 mã dự án ghi được ở tin: ${loi}`);
+  for (const r of ["Stack", "Unit"]) {
+    const l2 = await thu(c, () => ghi(c, { r, f: "documents_available", v: "da_co_so" }));
+    assert.ok(l2?.includes("documents_available") && /không thuộc resource/.test(l2), `KTT-AC-2 giấy tờ ghi được ở ${r}: ${l2}`);
+  }
+  const nhan = (await c.query("SELECT label_vi FROM ref_lookup WHERE lookup_name = 'assertion_field' AND lookup_value = 'documents_available'")).rows;
+  assert.deepEqual(nhan.map((x) => x.label_vi), ["Pháp lý"], "KTT-AC-2 nhãn trường của 169 bị đè");
+}));
+
 // ---------- AC-3 ----------
 const PHUONG = "ktt-phuong";
 /** Danh sách cũ viết tay: [resource, trường, giá trị, được ghi?]. */
@@ -293,7 +312,7 @@ test("KTT-AC-3 áp lần hai không lỗi, không đổi lược đồ", { skip:
   const d1 = (await c.query(DAU)).rows[0].d;
   await ghi(c, { r: D, f: "builder_name", v: "Công ty" });
   const n = await dem(c);
-  await c.query(SQL162);
+  await c.query(SQL171);
   assert.equal((await c.query(DAU)).rows[0].d, d1);
   assert.equal(await dem(c), n);
 }));
@@ -577,7 +596,7 @@ test("KTT-AC-7 Ecopark mất legal_note, ops_audit giữ giá trị cũ, meta n�
 });
 test("KTT-AC-7 legal_note khác giá trị đã biết: migration dừng, giá trị còn nguyên", { skip: BO }, () => trongGd(a, async () => {
   await a.query(`UPDATE asset_nodes SET meta = jsonb_set(meta, '{legal_note}', '"giá trị lạ"') WHERE slug = 'ecopark'`);
-  const loi = await thu(a, () => a.query(SQL162));
+  const loi = await thu(a, () => a.query(SQL171));
   assert.ok(loi?.includes("legal_note"), `KTT-AC-7 migration không dừng: ${loi}`);
   assert.equal((await a.query("SELECT meta ->> 'legal_note' AS v FROM asset_nodes WHERE slug = 'ecopark'")).rows[0].v, "giá trị lạ");
 }));
@@ -641,12 +660,13 @@ test("KTT-AC-8 mỗi extension đủ sáu điều kiện", () => {
 });
 test("KTT-AC-8 DB thử khớp sổ; mã trong trigger bằng mã trong sổ", { skip: BO }, async () => {
   const reg = readMappings(GOC);
-  const truc = ["assertion_field", "project_scale", "sales_status", "land_use_term", "delivery_standard", "development_status", "common_interest", "documents_available"];
+  const truc = ["assertion_field", "project_scale", "sales_status", "land_use_term", "delivery_standard", "development_status", "common_interest", "project_documents"];
+  const truongCua = (t) => (t === "project_documents" ? "documents_available" : t); // trục của giấy tờ ở nút (171)
   const lech = (await checkDb(c, reg)).filter((x) => truc.includes(x.axis));
   assert.deepEqual(lech, []);
   const than = (await c.query("SELECT prosrc FROM pg_proc WHERE proname = 'field_assertions_node_162'")).rows[0].prosrc;
   for (const t of truc.slice(1)) {
-    const m = than.match(new RegExp(`NEW\\.field = '${t}' THEN\\s+sai := NEW\\.value NOT IN \\(([^)]*)\\)`));
+    const m = than.match(new RegExp(`NEW\\.field = '${truongCua(t)}' THEN\\s+sai := NEW\\.value NOT IN \\(([^)]*)\\)`));
     assert.deepEqual([...(m?.[1] ?? "").matchAll(/'([^']+)'/g)].map((x) => x[1]).sort(), reg.axes.find((x) => x.name === t).values.map((v) => v.code).sort(), t);
   }
 });
@@ -668,4 +688,6 @@ test("KTT-AC-8 kiểm đêm đỏ khi trường ngoài sổ, sai nơi, giá tr�
   assert.deepEqual((await chenThang("project_scale", P, "toa_don")).ds, ["node-attribute:noi-ghi"], "KTT-AC-8 trường sai nơi");
   assert.deepEqual((await chenThang("handover_date", "Property", "2026-05-03")).ds, ["node-attribute:noi-ghi"], "KTT-AC-8 trường dự án ở tin");
   assert.deepEqual((await chenThang("project_scale", D, "lon")).ds, ["node-attribute:gia-tri"], "KTT-AC-8 giá trị ngoài miền");
+  assert.deepEqual((await chenThang("documents_available", D, "da_co_so")).ds, ["node-attribute:gia-tri"], "KTT-AC-8 mã tin ở nút");
+  assert.deepEqual((await chenThang("documents_available", "Property", "da_co_so")).ds, [], "KTT-AC-8 giấy tờ ở tin (169) bị coi là lệch");
 });

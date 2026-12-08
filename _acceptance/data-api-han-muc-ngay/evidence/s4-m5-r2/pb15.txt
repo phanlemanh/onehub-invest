@@ -1,0 +1,22 @@
+$ bash db/db-thu.sh oneinvest_suite_pb15 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/han-muc.test.ts'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T18:33:38Z · tải 6.74/8.20
+db-thu: cụm dùng một lần one-invest-db-thu-97989 cổng 127.0.0.1:32824 — dựng cụm + migration 7 s
+<-- GET /v1/markets
+--> GET /v1/markets [32m200[0m 13ms
+<-- GET /v1/markets
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+<-- GET /v1/deals/x
+--> GET /v1/deals/x [33m410[0m 3ms
+<-- GET /v1/deals/x
+--> GET /v1/deals/x [33m410[0m 1ms
+✔ PB15-N3 lời gọi 404, 410 được đếm đúng bảng của thiết kế (17.524333ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2989.150333
+__EXIT=0 · 10s
