@@ -1,0 +1,14 @@
+$ node --test --test-name-pattern=S4V-AC-6 scripts/suite-neu-doi.test.mjs && node _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/diff-s4v.mjs
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:09:40Z · tải 7.74/7.20
+✔ S4V-AC-6 — executors.suite.* bọc nguyên văn lệnh hiện hành, suite_keys trỏ đúng chín key; thêm key test mới vẫn xanh (4.099125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.61125
+# diff-s4v: khối S4V-AC-6 dòng 336–377; dòng đổi 17; ngoài khối 0
+# xong 2026-12-05T01:09:40Z · tải lúc xong 7.74/7.20
+__EXIT=0 · 0s
