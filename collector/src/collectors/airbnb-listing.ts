@@ -16,7 +16,13 @@ import type { Collector, RawItem } from "../core/types.js";
  * nấc 1) — từ tệp danh sách ID đặt ở S01_LISTING_ID_FILE (một ID mỗi dòng): thử 100 căn lấy mã từ
  * danh sách S02 theo ngoại lệ luật 5 (Mạnh chốt 03/11). Theo tệp ID, lượt mặc định thử đủ số ID trong tệp
  * (danh sách đưa vào là phạm vi đã chọn, không cắt âm thầm); biến quy mô có sẵn của bộ thu vẫn ghi đè nếu đặt.
- * checkpoint ghi các id đã fetch → mỗi lần chạy xử lý một batch (resume được).
+ * checkpoint ghi các id đã fetch, mỗi lối một khoá (doneKeyFor) → mỗi lần chạy xử lý một batch (resume được).
+ *
+ * Theo tệp ID, căn đã rời và căn trống vẫn thành item (claudedp-0812-4): bản thô giữ đủ dữ liệu trang, diễn giải
+ * và việc lọc nằm ở pipeline. payload của căn có thêm ba khoá bộ thu ghi kèm: `httpStatus`, `pageTitle` (mã trạng
+ * thái và tiêu đề của tài liệu chính — căn cứ phân loại) và cờ `pageOutcome` («live» còn sống, «gone» đã rời,
+ * «empty» trang 200 không có dữ liệu căn). Bộ nạp chỉ chép payload vào stg nên cờ phải nằm trong payload. Lượt cũ
+ * (hàng đợi discovery) ghi payload như trước, không có ba khoá này.
  */
 const BATCH_ENV = "AIRBNB_LISTING_BATCH";
 const DEFAULT_BATCH = 25;
@@ -38,6 +44,24 @@ export function batchSizeFor(fromIdFile: boolean, idCount: number, envValue: str
  */
 export function isCalendarResponseUrl(url: string): boolean {
   return /\/api\/v\d+\/[A-Za-z0-9]*AvailabilityCalendar[A-Za-z0-9]*\//iu.test(url);
+}
+
+/**
+ * Khoá checkpoint của danh sách đã thu, theo lối. Bộ thu và city chia một tệp checkpoint (scheduler đặt khoá
+ * `<city>__<collector>`), nên hai lối phải dùng hai khoá (claudedp-0812-4, AC-5): lối tệp ID có khoá riêng theo
+ * đúng tệp — doneIds của lượt discovery không loại âm thầm ID của tệp, và số đã thu của tệp không làm hỏng lượt
+ * discovery. Chạy lại cùng một tệp thì tiếp tục từ chỗ dừng.
+ */
+export function doneKeyFor(idFile: string): string {
+  return idFile ? `doneIds:id-file:${idFile}` : "doneIds";
+}
+
+/** Số ID còn cho lần sau: chỉ tính trên ID của danh sách hiện tại. ID đã thu của danh sách khác (lượt discovery
+ *  trước, tệp ID khác) không trừ vào — lượt tuần 06/12 từng ghi «còn -445 id» vì trừ cả số nằm ngoài danh sách. */
+export function remainingCount(ids: ReadonlySet<string>, doneIds: ReadonlySet<string>): number {
+  let n = 0;
+  for (const id of ids) if (!doneIds.has(id)) n++;
+  return n;
 }
 
 export const airbnbListing: Collector = {
@@ -72,7 +96,9 @@ export const airbnbListing: Collector = {
       idSource = dirs[dirs.length - 1];
     }
 
-    const doneIds = new Set<string>(checkpoint.get<string[]>("doneIds") ?? []);
+    // Danh sách đã thu của ĐÚNG lối: lối tệp ID có khoá riêng, không đọc và không ghi doneIds của lượt discovery.
+    const doneKey = doneKeyFor(idFile);
+    const doneIds = new Set<string>(checkpoint.get<string[]>(doneKey) ?? []);
     const todo = [...ids].filter((id) => !doneIds.has(id));
     // Quy mô lượt theo hai lối; theo tệp ID mà biến ghi đè là số hỏng thì dừng ở đây, trước khi gọi nguồn.
     const batchSize = batchSizeFor(Boolean(idFile), ids.size, process.env[BATCH_ENV]);
@@ -159,7 +185,7 @@ export const airbnbListing: Collector = {
           doneIds.add(id);
         },
         onCheckpoint: async () => {
-          checkpoint.set("doneIds", [...doneIds]);
+          checkpoint.set(doneKey, [...doneIds]);
           await checkpoint.save();
         },
       });
@@ -171,8 +197,9 @@ export const airbnbListing: Collector = {
       throw err;
     }
 
-    checkpoint.set("doneIds", [...doneIds]);
-    const remaining = ids.size - doneIds.size;
+    checkpoint.set(doneKey, [...doneIds]);
+    // Số còn chỉ tính trên ID của danh sách của lượt này, không trừ số đã thu của danh sách khác.
+    const remaining = remainingCount(ids, doneIds);
     const seconds = Math.round(stats.wallMs / 1000);
     return {
       items,
@@ -183,11 +210,12 @@ export const airbnbListing: Collector = {
         methods: { roomsPage: batch.length },
         notes: [
           `batch ${batch.length}/${todoSize} còn lại; còn ${remaining} id cho lần chạy sau`,
-          `calendar: ${stats.hasCalendar}/${items.length} · giá: ${stats.hasPrice}/${items.length} (retry window: ${stats.priceRetried})`,
+          // Mẫu số là số căn còn sống: items giờ gồm cả căn đã rời, căn trống.
+          `calendar: ${stats.hasCalendar}/${stats.alive} · giá: ${stats.hasPrice}/${stats.alive} (retry window: ${stats.priceRetried})`,
           // Số đo của nấc thử — chỉ để đọc; số dùng để quyết định tính lại từ bản thô và log.
           ...(idFile
             ? [
-                `nấc thử: đã thử ${stats.attempted}/${batch.length} căn · còn sống ${items.length} · đã rời ${stats.gone} · trống ${stats.empty} (nạp lại ${stats.emptyRetried}) · lỗi ${stats.errors}`,
+                `nấc thử: đã thử ${stats.attempted}/${batch.length} căn · còn sống ${stats.alive} · đã rời ${stats.gone} · trống ${stats.empty} (nạp lại ${stats.emptyRetried}) · lỗi ${stats.errors}`,
                 `thời gian: ${(stats.wallMs / 1000 / Math.max(1, stats.attempted)).toFixed(1)} giây/căn (${seconds} s cho ${stats.attempted} căn)`,
               ]
             : []),
@@ -263,6 +291,9 @@ export type RunStats = {
   hasCalendar: number;
   hasPrice: number;
   priceRetried: number;
+  /** Số căn còn sống (phân loại «song») — mẫu số của hai số có lịch, có giá. Căn đã rời, căn trống cũng thành
+   *  item nên không lấy items.length. */
+  alive: number;
 };
 
 const emptyStats = (): RunStats => ({
@@ -278,6 +309,7 @@ const emptyStats = (): RunStats => ({
   hasCalendar: 0,
   hasPrice: 0,
   priceRetried: 0,
+  alive: 0,
 });
 
 /** Đọc tệp danh sách ID: một ID mỗi dòng, bỏ dòng trống và dòng trùng, giữ thứ tự. ID của nguồn là
@@ -354,12 +386,49 @@ export function shouldStopOnErrors(errors: number, batchSize: number): boolean {
 
 const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal);
 
+/** Kết quả phân loại được ghi vào bản thô — «chan» không ghi item (lượt dừng ở căn bị chặn). */
+type KetQuaGhi = Exclude<PageOutcome, "chan">;
+
+/** Cờ `payload.pageOutcome`: giá trị tiếng Anh, ổn định cho pipeline đọc trên stg. */
+const PAGE_OUTCOME: Record<KetQuaGhi, string> = { song: "live", daRoi: "gone", trong: "empty" };
+
+/** Một item căn: dữ liệu trang nguyên vẹn (bốn khoá cũ) + meta có sẵn. Có `outcome` (lối tệp ID) thì thêm ba
+ *  khoá bộ thu ghi kèm (xem đầu tệp); lượt cũ không có nên payload như trước. */
+const listingItem = (
+  id: string,
+  r: LoadedPage,
+  pdpStr: string | null,
+  idSource: string,
+  outcome?: KetQuaGhi,
+): RawItem => ({
+  source: airbnbListing.id,
+  sourceId: id,
+  kind: "listing",
+  fetchedAt: new Date().toISOString(),
+  payload: {
+    url: r.url,
+    deferredState: r.state,
+    pdpSections: r.pdp,
+    calendar: r.cal,
+    ...(outcome ? { httpStatus: r.status, pageTitle: r.title, pageOutcome: PAGE_OUTCOME[outcome] } : {}),
+  },
+  meta: {
+    discoverySnapshot: idSource,
+    hasState: !!r.state,
+    hasPdp: !!r.pdp,
+    hasCalendar: !!r.cal,
+    hasPrice: !!pdpStr,
+  },
+});
+
 /**
  * Thu từng căn của một batch. `load` là hàm nạp một trang (thật: goto + bắt 3 nguồn; test: trang giả).
  * Hai lối:
  *  - hàng đợi cũ (snapshot tìm kiếm): trang không có nguồn nào tính là lỗi, chạy hết batch — như trước.
  *  - theo tệp ID (nấc 1): phân loại căn đã rời / trống / chặn; lỗi đạt 10% hay gặp chặn thì dừng và
- *    giữ các căn đã thu. Căn đã rời, căn trống KHÔNG tính là lỗi — chúng là số đo «còn sống».
+ *    giữ các căn đã thu. Căn đã rời, căn trống KHÔNG tính là lỗi — chúng là số đo «còn sống» — và vẫn thành
+ *    item kèm cờ phân loại trong payload (claudedp-0812-4): bản thô giữ đủ dữ liệu trang để pipeline lọc;
+ *    chúng cũng được đánh dấu đã thu nên chạy lại không gọi nguồn lần nữa. Căn bị chặn không ghi item.
  */
 export async function collectBatch(args: {
   batch: string[];
@@ -386,6 +455,8 @@ export async function collectBatch(args: {
     const t0 = now();
     stats.attempted = i + 1;
     let stop = false;
+    // Căn đã rời / căn trống: đã ghi item kèm cờ, không đi tiếp bước giá và lịch.
+    let khongSong = false;
     try {
       let r = await load(id, defaultCi, defaultCo);
       let pdpStr = priceOf(r.pdp);
@@ -396,6 +467,8 @@ export async function collectBatch(args: {
         r = await load(id, defaultCi, defaultCo);
         pdpStr = priceOf(r.pdp);
       }
+      // Kết quả phân loại ghi vào payload (chỉ lối tệp ID).
+      let ketQua: KetQuaGhi | undefined;
       if (fromIdFile) {
         const outcome = classifyPage(r.status, hasSource(r), r.title, r.state);
         if (outcome === "chan") {
@@ -409,46 +482,37 @@ export async function collectBatch(args: {
           log(
             `[${i + 1}/${batch.length}] ${id}: ${outcome === "daRoi" ? "đã rời" : "trống"} (${r.status ?? "?"} · ${r.title})`,
           );
-        }
-        if (stop || outcome !== "song") {
-          stats.wallMs += now() - t0;
-          if (stop) break;
-          continue;
+          // Vẫn ghi item, giữ nguyên dữ liệu trang (kể cả JSON nhúng lỗi — dấu hiệu lệnh đo dùng), kèm cờ.
+          items.push(listingItem(id, r, null, idSource, outcome));
+          args.onCaptured?.(id);
+          khongSong = true;
+        } else {
+          ketQua = outcome;
         }
       } else if (!hasSource(r)) {
         throw new Error("không bắt được nguồn nào");
       }
-      if (!pdpStr && r.cal) {
-        // window mặc định hết chỗ → thử window available từ calendar
-        const w = firstWindow(r.cal);
-        if (w) {
-          stats.priceRetried++;
-          const r2 = await load(id, w.ci, w.co);
-          const p2 = priceOf(r2.pdp);
-          if (p2) {
-            pdpStr = p2;
-            r = { ...r2, cal: r2.cal ?? r.cal };
+      if (!stop && !khongSong) {
+        if (!pdpStr && r.cal) {
+          // window mặc định hết chỗ → thử window available từ calendar
+          const w = firstWindow(r.cal);
+          if (w) {
+            stats.priceRetried++;
+            const r2 = await load(id, w.ci, w.co);
+            const p2 = priceOf(r2.pdp);
+            if (p2) {
+              pdpStr = p2;
+              r = { ...r2, cal: r2.cal ?? r.cal };
+            }
           }
         }
+        if (r.cal) stats.hasCalendar++;
+        if (pdpStr) stats.hasPrice++;
+        stats.alive++;
+        items.push(listingItem(id, r, pdpStr, idSource, ketQua));
+        args.onCaptured?.(id);
+        log(`[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${pdpStr ?? "—"}`);
       }
-      if (r.cal) stats.hasCalendar++;
-      if (pdpStr) stats.hasPrice++;
-      items.push({
-        source: "airbnb-listing",
-        sourceId: id,
-        kind: "listing",
-        fetchedAt: new Date().toISOString(),
-        payload: { url: r.url, deferredState: r.state, pdpSections: r.pdp, calendar: r.cal },
-        meta: {
-          discoverySnapshot: idSource,
-          hasState: !!r.state,
-          hasPdp: !!r.pdp,
-          hasCalendar: !!r.cal,
-          hasPrice: !!pdpStr,
-        },
-      });
-      args.onCaptured?.(id);
-      log(`[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${pdpStr ?? "—"}`);
     } catch (err) {
       stats.errors++;
       log(`[${i + 1}/${batch.length}] ${id}: FAIL ${err instanceof Error ? err.message : err}`);
@@ -460,7 +524,7 @@ export async function collectBatch(args: {
     }
     stats.wallMs += now() - t0;
     if (stop) break;
-    // checkpoint định kỳ để đứt giữa chừng không mất tiến độ
+    // checkpoint định kỳ để đứt giữa chừng không mất tiến độ — kể cả căn đã rời, căn trống (đã đánh dấu đã thu)
     if ((i + 1) % 10 === 0) await args.onCheckpoint?.();
   }
   return { items, stats };
