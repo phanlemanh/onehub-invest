@@ -22,9 +22,9 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
 
 ## Criteria
 
-- AC-1: Given `data-api/package.json`, When chạy `npm test` trong `data-api` trên một DB thử `oneinvest_suite_*` chép từ DB máy
-  thu, Then script mở glob `test/*.test.ts` (11 tệp) chạy tuần tự, báo `ℹ tests` ≥ 65, `ℹ pass` bằng tests, 0 ca đỏ — gồm cả bảy
-  ca bỏ qua trên CI.
+- AC-1: Given `data-api/package.json`, When chạy `npm test` trong `data-api` trên lược đồ mẫu như CI (cụm dùng một lần, DB
+  trống từ migration, CI=true — lời Mạnh 08/12 «Chạy trên lược đồ mẫu»), Then script mở glob `test/*.test.ts` (số tệp có trên
+  main ở cùng sha) chạy tuần tự, `ℹ pass` bằng tests, 0 ca đỏ, bỏ đúng bảy ca như CI.
 - AC-2: Given `.github/workflows/ci-test.yml`, When đọc tĩnh bằng `scripts/check-ci-test.mjs`, Then job `data-api` có: service
   PostGIS cùng khuôn (ảnh `kartoza/postgis:17-3.5`, `5433:5432`, healthcheck), `POSTGRES_DB` và `DATABASE_URL` của job cùng trỏ
   một DB `oneinvest_suite_*`, bước `dựng DB trống từ migration` gọi `ci-db-init`, bước `test` chạy `npm test` trong `data-api`,
@@ -39,7 +39,7 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
 - AC-5: Given các test sẵn có của AU11 và HT53 (`scripts/ci-test-module.test.mjs`, `scripts/ci-test-local.test.mjs`), When chạy,
   Then xanh; ma trận cấy 5×5 của AU11 (bảng `CAY`) không đổi.
 - AC-6: Given nhánh đã đẩy và lượt `ci-test` trên đúng HEAD đã xong, When chạy probe đo runner, Then job `data-api` thành công,
-  số ca thật trong nhật ký bằng số ca thật của E1 ở cùng sha trừ bảy ca bỏ qua (lời Mạnh 06/12, lối a — thôi chốt cứng 58),
+  số ca thật trong nhật ký bằng số ca thật của E1 ở cùng sha (lời Mạnh 06/12, lối a — thôi chốt cứng 58; 08/12 E1 chạy lược đồ mẫu nên thôi trừ bảy),
   `ℹ fail 0` và bảy ca bỏ qua đúng tên; probe in `ℹ tests`, `ℹ pass`, `ℹ skipped` và thời lượng từng
   job cạnh số trước (data-api 0,3′, pipeline p50 11,5′). Ngưỡng (GS phán 05/12): job data-api không quá 11,5′; vượt → dòng
   `VƯỢT`, P4 báo GS trước khi trình Cổng Bằng chứng, eval không đỏ.
@@ -89,3 +89,6 @@ tường của `ci-test` không dài thêm. Bảy ca còn lại cần dữ liệ
   (node báo `test/anh-kho-rieng.test.ts` thành một test qua khi cả bốn ca PB4 của tệp bị bỏ qua). Bỏ phép trừ ở HT62.
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
   - Ngoài-1: job data-api trên CI cài thêm thư viện của app chỉ để dùng gói `pg`, tốn thêm khoảng một phút mỗi lượt CI.
+- Known limits — lời Mạnh 08/12 «Chạy trên lược đồ mẫu» (sau khi DB máy thu chưa áp migration 141 làm E1 đỏ 22/85 ca):
+  - E1 chạy test data-api trên lược đồ mẫu như CI, E6 thôi trừ bảy ca: bảy ca PB4-AC-1..4, DRL-PB6, PB20-AC-1, PB20-AC-2 không
+    còn máy nào chạy, kể cả lượt chấm, tới khi hàng HT62 cho chúng tự cấy dữ liệu.

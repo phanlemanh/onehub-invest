@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // do-runner.mjs — HT61 ci-chay-test-data-api E6 (AC-6): lượt `ci-test` thật trên runner GitHub tại đúng một commit (mặc định
 // `git rev-parse HEAD`). Chỉ đọc qua `gh`. Đòi: lượt đã xong, job data-api success, số ca thật (`ℹ pass` trừ dòng tên tệp không có
-// ca con — lời Mạnh 05/12, bỏ ở HT62) BẰNG số ca thật của E1 ở cùng sha trừ bảy ca bỏ qua (lời Mạnh 06/12, lối a: thôi chốt cứng
-// 58 — main thêm test data-api thì số đòi đi theo), `ℹ fail 0`, dòng helper
+// ca con — lời Mạnh 05/12, bỏ ở HT62) BẰNG số ca thật của E1 ở cùng sha (lời Mạnh 06/12, lối a: thôi chốt cứng 58; lời Mạnh 08/12
+// «Chạy trên lược đồ mẫu»: E1 bỏ đúng bảy ca như CI nên thôi trừ 7), `ℹ fail 0`, dòng helper
 // `ci-can-du-lieu: data-api — bỏ qua 7 ca`, không dòng ✔/✖ cho bảy ca bỏ qua. In tests/pass/skipped, bảng thời lượng năm job
 // cạnh số trước (design: data-api 0,3′, pipeline p50 11,5′) và dòng VƯỢT/KHÔNG VƯỢT so ngưỡng 690 s (GS phán 05/12 — không đỏ).
 //   node _acceptance/ci-chay-test-data-api/probes/do-runner.mjs [--sha <40-hex>] [--e1-log <tệp>]
 // Số đòi lấy từ nhật ký E1 của `git rev-parse HEAD` (.acceptance-runs/ci-chay-test-data-api/e1-<sha>.log, do probes/e1-npm-test.sh
-// ghi): E1 chạy đủ bảy ca trên DB thử chép máy thu, nên ca thật CI = ca thật E1 − 7. Thiếu nhật ký, E1 có ca đỏ, hay E1 thiếu ✔ cho
-// một trong bảy ca → exit 1 nêu lý do.
+// ghi): E1 chạy trên lược đồ mẫu (db-thu.sh --chay-trong, CI=true) và bỏ đúng bảy ca như job CI, nên ca thật CI = ca thật E1.
+// Thiếu nhật ký, E1 có ca đỏ, hay E1 có dòng ✔/✖ cho một trong bảy ca → exit 1 nêu lý do.
 // Chiều đỏ: --sha 449a847fad325a7b75b1744e57fb5466d4e9ea07 (đường nền, 7 ca đỏ chưa bỏ qua) → exit 1 «fail 7».
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -29,7 +29,7 @@ const DS = JSON.parse(readFileSync(path.join(ROOT, "scripts/ci-bo-qua.json"), "u
 const BAY = DS.map((m) => m.ca);
 
 const loi = [];
-// Số đòi (lời Mạnh 06/12, lối a): ca thật của E1 ở cùng sha (HEAD của cây) trừ bảy ca bỏ qua trên CI.
+// Số đòi (lời Mạnh 06/12 lối a, 08/12 lược đồ mẫu): ca thật của E1 ở cùng sha (HEAD của cây); E1 đã bỏ bảy ca như CI.
 const headSha = git("rev-parse", "HEAD");
 const e1Tep = arg("--e1-log") ?? path.join(ROOT, ".acceptance-runs/ci-chay-test-data-api", `e1-${headSha}.log`);
 let e1;
@@ -89,10 +89,10 @@ function demCa(nk) {
 const e1Kq = demCa(e1);
 if (e1Kq.caThat == null || e1Kq.fail == null) loi.push(`nhật ký E1 không có dòng ℹ pass / ℹ fail (${path.relative(ROOT, e1Tep)})`);
 if (e1Kq.fail > 0) loi.push(`E1 fail ${e1Kq.fail}`);
-const e1Thieu = BAY.filter((ca) => !e1Kq.dong.some((l) => l.includes("✔") && l.includes(ca)));
-if (e1Thieu.length) loi.push(`E1 thiếu ✔ cho ca bỏ qua trên CI: ${e1Thieu.join(" | ")}`);
-const PASS_MUON = e1Kq.caThat == null ? null : e1Kq.caThat - BO_QUA_MUON;
-console.log(`số đòi: E1 ở ${headSha.slice(0, 9)} ca thật ${e1Kq.caThat ?? "—"} (pass ${e1Kq.pass ?? "—"}, fail ${e1Kq.fail ?? "—"}) − ${BO_QUA_MUON} ca bỏ qua = ${PASS_MUON ?? "—"}`);
+const e1VanChay = BAY.filter((ca) => e1Kq.dong.some((l) => /[✔✖] /.test(l) && l.includes(ca)));
+if (e1VanChay.length) loi.push(`E1 vẫn chạy ca bỏ qua trên CI (không phải lược đồ mẫu?): ${e1VanChay.join(" | ")}`);
+const PASS_MUON = e1Kq.caThat;
+console.log(`số đòi: E1 ở ${headSha.slice(0, 9)} ca thật ${e1Kq.caThat ?? "—"} (pass ${e1Kq.pass ?? "—"}, fail ${e1Kq.fail ?? "—"}) = ${PASS_MUON ?? "—"}`);
 if (sha !== headSha) console.log(`lưu ý: --sha ${sha.slice(0, 9)} khác HEAD ${headSha.slice(0, 9)} — số đòi vẫn lấy từ E1 của HEAD`);
 function danhGia(nk) {
   const { tests, pass, fail, skipped, dongTep, caThat } = demCa(nk);
@@ -122,7 +122,7 @@ loi.push(...kq.loi);
 // Chiều đỏ của số đòi: E1 mang thêm một ca thật (hạ `ℹ pass` của CI xuống so với số đòi mới) → phải ĐỎ.
 {
   const d = demCa(e1.replace(/ℹ pass (\d+)$/m, (_, n) => `ℹ pass ${Number(n) + 1}`));
-  const doi = d.caThat == null ? null : d.caThat - BO_QUA_MUON;
+  const doi = d.caThat;
   const ok = doi !== kq.caThat;
   console.log(`chiều đỏ: E1 thêm một ca (số đòi ${doi ?? "—"}) → ${ok ? "ĐỎ" : "VẪN XANH"}`);
   if (!ok) loi.push("chiều đỏ: E1 thêm một ca mà số đòi không đổi");
