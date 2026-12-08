@@ -1,13 +1,13 @@
 ---
 schema_version: 2
 feature_slug: bang-noi-ma-du-an
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay, run-log ghi lúc chạy)
 enforcement_mode: strict
 bypass_used: false
 verified_commit: aa5f54f6a2b5bb46f7c8b46daba7711d717bf432
-human_signoff:
+human_signoff: Mạnh 2026-12-08
 ---
 
 # Evidence — bang-noi-ma-du-an, vòng 8 (S4-r8, GS 08/12 sau khi P3 sửa thước E9)
@@ -174,7 +174,7 @@ nguồn mang sang).
   required_evidence:
     - Người xem lại #58 Palm City và #114 The Reflection West Lake trước khi áp.
     - Mạnh phê số S07 mới trong hợp đồng (344 cặp, sổ d-…-84, d-…-85, mục «Treo»).
-  human_override:
+  human_override: Mạnh 2026-12-08 — Đạt
 
 ### Suite
 
