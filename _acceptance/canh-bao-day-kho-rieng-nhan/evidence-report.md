@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0ed528d3c01c19e774cb3f36e0e787affa3c971e
+verified_commit: 24dd53acc9176c99c1f414aad5a069ca6a2cc79d
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -161,3 +161,7 @@ none — every multi-run eval is uniform
 Round 1: các suite agent, app_ui, pipeline_a đỏ ở lượt đầu; E1–E4 đạt. Chuyển sang sửa.
 Round 2: chấm bị BLOCKED vì suite pipeline_that quá trần 75′; thước lệch, GS phán chấm lại trên M5 với long_running 90.
 Round 3: chấm trên M5 ở sha 0ed528d3c; mọi eval máy và mọi lệnh suite đạt; E1–E4 mang từ round 1; E6 chờ người.
+
+### Re-pin lần 1 — 2026-12-08, do hoá cũ do lấy main b60a472c sau #720 (GS gộp hộ 24dd53ac); ghim ở worktree khác độ dài đường vì PS-AC-2; lời GS 08/12
+run_id: repin-20261208T095209Z-98977
+sha: 24dd53acc9176c99c1f414aad5a069ca6a2cc79d · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths) · AC không có chốt máy: AC-6
