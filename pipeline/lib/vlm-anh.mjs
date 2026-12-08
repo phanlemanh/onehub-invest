@@ -137,9 +137,11 @@ export function chonTapDoc(posts, media, opts = {}) {
   const { lan, theoBai } = lanDang(that);
   const theoChu = new Map();
   for (const l of lan.values()) if (l.chu_ref) theoChu.set(l.chu_ref, l.anh_refs);
+  // Bài chỉ-ảnh kèm `cach` của lớp (album · suy-ra; không có lần đăng → null): phép đo E6 kiểm quan hệ nguồn mà không cần kho ảnh.
   for (const a of baiAnh) {
-    const ln = lan.get(theoBai.get(a.post_id)?.lan_id);
-    loai.push({ post_id: a.post_id, ly_do: ln?.chu_ref ? "chi-anh-da-gan" : "chi-anh-khong-gan" });
+    const vt = theoBai.get(a.post_id);
+    const ln = lan.get(vt?.lan_id);
+    loai.push({ post_id: a.post_id, ly_do: ln?.chu_ref ? "chi-anh-da-gan" : "chi-anh-khong-gan", cach: vt?.cach ?? null });
   }
   const tap = [];
   const bo = {};

@@ -1,5 +1,5 @@
 // lan-dang.test.mjs — hồ sơ _acceptance/lop-bai-dang-chung (GT2) AC-1, AC-3 (phần không album), AC-10 (docAlbum).
-// Ma trận viết trước: mỗi ô một test, mỗi ô so lanDang với ganBaiAnh trên cùng bài. Khuôn trường theo dòng loadStgPosts;
+// Ca điểm viết trước + ma trận tích đủ chiều (vòng 2): mỗi ô một test, so lanDang với ganBaiAnh trên cùng bài. Khuôn trường theo dòng loadStgPosts;
 // chữ bài, post_id, người, nhóm đều giả — test không đọc DB.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -44,6 +44,68 @@ o("thiếu sender_id", [bai("c1", 0), { ...anh("a1", 10), sender_id: null }], {}
 o("thiếu conversation_id", [{ ...bai("c1", 0), conversation_id: null }, anh("a1", 10)], {});
 o("ảnh không có chữ nào", [anh("a1", 0), anh("a2", 5)], {});
 o("hai ảnh một chữ", [bai("c1", 0), anh("a2", 40), anh("a1", 20)], { a1: "c1", a2: "c1" });
+
+// Vòng 2 (REJECT vòng 1: ma trận chỉ có ca điểm): ma trận E1 là TÍCH đủ các chiều đã hứa, liệt kê trước, một ô một test, một
+// assert mỗi ô. Mong đợi của ô tính bằng luật viết lại độc lập ở đây (không gọi ganBaiAnh), rồi so cả lanDang lẫn ganBaiAnh.
+// Bài thật của bản chép đi ở E2 (khop-cu.sh: mọi cặp ảnh → chữ trên bản chép DB máy thu); test thuần không chép bài thật vào kho.
+const CHIEU = {
+  nhom: ["cùng nhóm", "khác nhóm"],
+  nguoi: ["cùng người", "khác người"],
+  khoang: ["trong 120 giây", "đúng 120 giây"],
+  phia: ["ảnh trước chữ", "ảnh sau chữ"],
+  hoa: ["không hoà", "hoà hai phía"],
+  khoa: ["đủ khoá", "thiếu sender_id", "thiếu conversation_id"],
+  chu: ["có bài chữ", "không bài chữ"],
+};
+const tich = (ds) => ds.reduce((acc, [k, vs]) => acc.flatMap((o) => vs.map((v) => ({ ...o, [k]: v }))), [{}]);
+const O_MA_TRAN = tich(Object.entries(CHIEU));
+
+/** Dựng bài của một ô: ảnh P ở 1000 s; chữ chính T1 về phía `phia`, cách `khoang`; hoà thêm T2 phía kia cùng khoảng. */
+function baiCuaO(c) {
+  const d = c.khoang === "trong 120 giây" ? 60 : 120;
+  const P = anh("P", 1000);
+  if (c.khoa === "thiếu sender_id") P.sender_id = null;
+  if (c.khoa === "thiếu conversation_id") P.conversation_id = null;
+  if (c.chu === "không bài chữ") return [P];
+  const thuocTinh = { nhom: c.nhom === "cùng nhóm" ? "g1" : "g2", nguoi: c.nguoi === "cùng người" ? "u1" : "u2" };
+  const t1 = c.phia === "ảnh trước chữ" ? 1000 + d : 1000 - d;
+  const ds = [P, bai("T1", t1, thuocTinh)];
+  if (c.hoa === "hoà hai phía") ds.push(bai("T2", 2000 - t1, thuocTinh));
+  return ds;
+}
+
+/** Luật viết lại độc lập: cùng nhóm, cùng người, đủ khoá hai bên, cách dưới 120 giây; gần nhất; hoà → chữ đứng sau ảnh, rồi post_id nhỏ. */
+function mongDoi(posts) {
+  const giay = (p) => Date.parse(p.posted_at) / 1000;
+  const out = {};
+  for (const a of posts.filter((p) => laChiAnh(p.text))) {
+    const ung = posts.filter((c) => !laChiAnh(c.text) && a.sender_id && a.conversation_id && c.sender_id === a.sender_id
+      && c.conversation_id === a.conversation_id && Math.abs(giay(c) - giay(a)) < 120);
+    ung.sort((x, y) => Math.abs(giay(x) - giay(a)) - Math.abs(giay(y) - giay(a)) || (giay(y) > giay(a)) - (giay(x) > giay(a)) || x.post_id.localeCompare(y.post_id));
+    if (ung.length) out[a.post_id] = ung[0].post_id;
+  }
+  return out;
+}
+
+test("ma trận E1 đủ tích các chiều: số ô = tích số giá trị mỗi chiều, mỗi ô một tên", () => {
+  const soO = Object.values(CHIEU).reduce((n, vs) => n * vs.length, 1);
+  assert.equal(O_MA_TRAN.length, soO);
+  assert.equal(new Set(O_MA_TRAN.map((c) => Object.values(c).join(" × "))).size, soO);
+  // Đối chứng: ma trận có cả ô ghép được, ô không ghép, và ô hoà mà chữ sau thắng.
+  const ket = O_MA_TRAN.map((c) => mongDoi(baiCuaO(c)).P ?? null);
+  assert.ok(ket.includes("T1") && ket.includes("T2") && ket.includes(null));
+});
+
+for (const c of O_MA_TRAN) {
+  const ten = Object.values(c).join(" × ");
+  test(`ô ma trận ${c.hoa === "hoà hai phía" ? "hoà " : ""}${ten}`, () => {
+    const posts = baiCuaO(c);
+    const chu = posts.filter((p) => !laChiAnh(p.text));
+    const goc = Object.fromEntries(ganBaiAnh(chu, posts.filter((p) => laChiAnh(p.text))));
+    const lop = Object.fromEntries(capAnhChu(lanDang(posts)));
+    assert.deepEqual({ lop, goc }, { lop: mongDoi(posts), goc: mongDoi(posts) }, `ô ${ten}: lanDang hay ganBaiAnh lệch luật`);
+  });
+}
 
 test("lần đăng: anh_refs theo giờ đăng, so_chu_gan là số lớn nhất, lan_id là bài chữ", () => {
   const kq = lanDang([bai("c1", 0), bai("c2", 100), anh("a2", 40), anh("a1", 20)]);

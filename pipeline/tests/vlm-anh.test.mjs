@@ -139,10 +139,12 @@ test("GT2 AC-5 napTapDoc: ảnh album cách bài chữ quá 120 giây vẫn vào
   assert.ok(b, "GT2 AC-5 bài chữ phải vào tập đọc");
   assert.deepEqual(b.anh.map((a) => a.cach).sort(), ["album", "album"], `GT2 AC-5 ảnh album xa bài chữ rơi khỏi tập đọc của post_id chu: ${JSON.stringify(b.anh.map((a) => a.cach))}`);
   assert.equal(co.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-da-gan", "GT2 AC-5 bài ảnh xa phải được gán qua album");
+  assert.deepEqual(["gan", "xa"].map((id) => co.loai.find((l) => l.post_id === id)?.cach), ["album", "album"], "GT2 AC-5 loai phải mang cach album");
   // Đối chứng: DB chưa có cột album_meta → luật giờ, ảnh xa không có bài chữ, không lỗi (AC-10).
   const khong = await napTapDoc(clientTapDoc({ posts, media, album, coCot: false }), { goc });
   assert.deepEqual(khong.tap.find((x) => x.post_id === "chu").anh.map((a) => a.cach), ["suy-ra"]);
   assert.equal(khong.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-khong-gan");
+  assert.deepEqual(["gan", "xa"].map((id) => khong.loai.find((l) => l.post_id === id)?.cach), ["suy-ra", null]);
 });
 
 test("đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử", (t) => {

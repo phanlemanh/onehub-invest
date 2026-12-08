@@ -1,19 +1,96 @@
 // ba-noi-truoc-sau.mjs — E5 (AC-4), E6 (AC-5): chạy một nơi đọc của một bản kho (--goc) trên DB thử, ghi kết quả ra JSON; hoặc so hai
 // tệp JSON (--so). Chỉ in số đếm và mã bài/mã tin (không chữ bài, tên nhóm, tên người). Rào main theo argv[1]: import tệp này không chạy gì.
 //   node ba-noi-truoc-sau.mjs --noi transform|doc-anh --goc <thư mục kho> --ra <tệp.json>   (DATABASE_URL phải là DB oneinvest_gt2_*)
-//   node ba-noi-truoc-sau.mjs --so <truoc.json> <sau.json>
+//   node ba-noi-truoc-sau.mjs --so <truoc.json> <sau.json> [--bo <khoá-bỏ.json>]
+//   node ba-noi-truoc-sau.mjs --noi nguon-anh --goc <thư mục kho>   (E6 vòng 2: cấy album lên DB thử rồi kiểm cach đúng nguồn)
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const CACH = new Set(["rieng", "suy-ra", "album"]);
+const SO_CAP_CAY = 20;
+const TIEN_TO_CAY = "gt2-cay-";
 
-/** So hai kết quả cùng nơi: trả số khoá so, số khoá lệch và khoá lệch đầu tiên (theo thứ tự chữ). */
-export function soKetQua(truoc, sau) {
-  const khoa = [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].sort();
+/**
+ * So hai kết quả cùng nơi: trả số khoá so, số khoá lệch và khoá lệch đầu tiên (theo thứ tự chữ). `bo`: khoá có album (bản trước
+ * GT2 không biết album nên lệch ở đó là đúng thiết kế) — bỏ khỏi phép so, đếm riêng.
+ */
+export function soKetQua(truoc, sau, bo = new Set()) {
+  const khoa = [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => !bo.has(k)).sort();
   const lech = khoa.filter((k) => JSON.stringify(truoc[k] ?? null) !== JSON.stringify(sau[k] ?? null));
-  return { so: khoa.length, lech: lech.length, dau: lech[0] ?? null };
+  return { so: khoa.length, lech: lech.length, dau: lech[0] ?? null, bo: bo.size };
+}
+
+/** Tập post_id có khoá album, đọc thẳng bằng SQL (độc lập với docAlbum của bản đang đo). DB chưa có cột → rỗng. */
+async function tapAlbumSql(c) {
+  const { rows: cot } = await c.query(`SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+    AND table_name = 'stg_zalo_posts' AND column_name = 'album_meta'`);
+  if (!cot.length) return new Set();
+  const { rows } = await c.query(`SELECT post_id FROM (SELECT DISTINCT ON (post_id) post_id, album_meta FROM stg_zalo_posts
+    ORDER BY post_id, captured_at DESC) d WHERE album_meta->>'group_layout_id' IS NOT NULL`);
+  return new Set(rows.map((r) => r.post_id));
+}
+
+/**
+ * Quan hệ cach ↔ nguồn trên MỌI bài chỉ-ảnh của tập đọc (không cần kho ảnh) và trên ảnh của tập đọc khi có:
+ *   cach album ⇔ bài có khoá album (tập SQL độc lập) · cach suy-ra ⇒ đã gán · cach null ⇒ chưa gán và không album ·
+ *   bài cấy (ảnh lẻ không chữ cùng album với ảnh đã gán) ⇒ đã gán · ảnh nguon rieng ⇒ cach rieng · ảnh nguon ghep ⇒ suy-ra|album.
+ * @returns {{ vi_pham: {post_id: string, luat: string}[], dem: Record<string, number> }}
+ */
+export function kiemNguon({ loai, tap }, albumSet, caySet = new Set()) {
+  const vi = [];
+  const dem = { bai_anh: 0, album: 0, suy_ra: 0, khong: 0, cay_da_gan: 0, anh: 0, anh_rieng: 0, anh_ghep: 0 };
+  for (const l of loai) {
+    if (!l.ly_do.startsWith("chi-anh")) continue;
+    dem.bai_anh++;
+    const gan = l.ly_do === "chi-anh-da-gan", coAlbum = albumSet.has(l.post_id);
+    if (l.cach === "album") dem.album++; else if (l.cach === "suy-ra") dem.suy_ra++; else dem.khong++;
+    if ((l.cach === "album") !== coAlbum) vi.push({ post_id: l.post_id, luat: coAlbum ? "bài có khoá album mà cach không phải album" : "cach album mà bài không có khoá album" });
+    else if (l.cach === "suy-ra" && !gan) vi.push({ post_id: l.post_id, luat: "cach suy-ra mà bài chưa gán" });
+    else if (!l.cach && (gan || coAlbum)) vi.push({ post_id: l.post_id, luat: "thiếu cach ở bài đã gán hay có album" });
+    if (caySet.has(l.post_id)) { if (gan) dem.cay_da_gan++; else vi.push({ post_id: l.post_id, luat: "ảnh cấy cùng album với ảnh đã gán mà chưa gán" }); }
+  }
+  for (const b of tap) for (const a of b.anh) {
+    dem.anh++;
+    if (a.nguon === "rieng") { dem.anh_rieng++; if (a.cach !== "rieng") vi.push({ post_id: b.post_id, luat: "ảnh riêng mà cach khác rieng" }); }
+    else { dem.anh_ghep++; if (a.cach !== "suy-ra" && a.cach !== "album") vi.push({ post_id: b.post_id, luat: "ảnh ghép mà cach không phải suy-ra hay album" }); }
+  }
+  return { vi_pham: vi, dem };
+}
+
+/**
+ * Cấy album lên DB thử (một lần, lặp lại thì dùng lại): mỗi cặp là một ảnh đã gán X và một ảnh chưa gán Y cùng hội thoại, cùng
+ * người; cả hai mang cùng group_layout_id qua bộ nạp GT0 (albumMetaOf). Thiếu cột album_meta thì áp migration 077 trên DB thử.
+ * @returns {Promise<Set<string>>} post_id các ảnh Y (phải thành đã gán)
+ */
+async function cayAlbum(c, goc, loai) {
+  const { readFileSync: doc } = await import("node:fs");
+  await c.query(doc(join(goc, "db/migrations/077_stg_s03_album_meta.sql"), "utf8"));
+  const { rows: co } = await c.query(`SELECT DISTINCT post_id, album_meta->>'id_in_group' thu FROM stg_zalo_posts
+    WHERE album_meta->>'group_layout_id' LIKE '${TIEN_TO_CAY}%'`);
+  if (co.length) return new Set(co.filter((r) => r.thu === "2").map((r) => r.post_id));
+  const { albumMetaOf } = await import(pathToFileURL(join(goc, "pipeline/import-airbnb.mjs")).href);
+  const daCo = await tapAlbumSql(c);
+  const { rows } = await c.query(`SELECT DISTINCT ON (post_id) post_id, sender_id, conversation_id FROM stg_zalo_posts
+    WHERE sender_id IS NOT NULL AND conversation_id IS NOT NULL ORDER BY post_id, captured_at DESC`);
+  const nguoi = new Map(rows.map((r) => [r.post_id, `${r.conversation_id}|${r.sender_id}`]));
+  const nhom = new Map();
+  for (const l of [...loai].sort((a, b) => String(a.post_id).localeCompare(String(b.post_id)))) {
+    if (!l.ly_do.startsWith("chi-anh") || daCo.has(l.post_id) || !nguoi.has(l.post_id)) continue;
+    const k = nguoi.get(l.post_id);
+    if (!nhom.has(k)) nhom.set(k, { gan: null, khong: null });
+    const g = nhom.get(k);
+    if (l.ly_do === "chi-anh-da-gan") g.gan ??= l.post_id; else g.khong ??= l.post_id;
+  }
+  const cap = [...nhom.values()].filter((g) => g.gan && g.khong).slice(0, SO_CAP_CAY);
+  const cay = new Set();
+  for (const [i, g] of cap.entries()) {
+    const meta = (thu) => albumMetaOf({ meta: { albumMeta: { group_layout_id: `${TIEN_TO_CAY}${i}`, id_in_group: thu, total_item_in_group: 2 } } });
+    await c.query("UPDATE stg_zalo_posts SET album_meta = $2 WHERE post_id = $1", [g.gan, meta("1")]);
+    await c.query("UPDATE stg_zalo_posts SET album_meta = $2 WHERE post_id = $1", [g.khong, meta("2")]);
+    cay.add(g.khong);
+  }
+  return cay;
 }
 
 async function chay(noi, goc, ra) {
@@ -35,8 +112,20 @@ async function chay(noi, goc, ra) {
       // loai không phụ thuộc tệp ảnh trên đĩa (M5 không có kho ảnh): đây là phần so chính; tap so thêm khi có.
       for (const l of loai) if (l.ly_do.startsWith("chi-anh")) out[`bai:${l.post_id}`] = l.ly_do;
       for (const b of tap) out[`tap:${b.post_id}`] = b.anh.map((a) => a.sha256);
-      const cach = tap.flatMap((b) => b.anh.map((a) => a.cach));
-      writeFileSync(`${ra}.cach.json`, JSON.stringify({ co_cach: cach.filter((x) => x !== undefined).length, sai: cach.filter((x) => x !== undefined && !CACH.has(x)).length, tong: cach.length }));
+      // Khoá có album (bài album, bài chữ có ảnh album): bản trước GT2 không biết album — --so bỏ khỏi phép so, đếm riêng.
+      const album = await tapAlbumSql(c);
+      const bo = [...album].map((id) => `bai:${id}`);
+      for (const b of tap) if (b.anh.some((a) => a.cach === "album")) bo.push(`tap:${b.post_id}`);
+      writeFileSync(`${ra}.bo.json`, JSON.stringify(bo));
+    } else if (noi === "nguon-anh") {
+      const { napTapDoc } = await import(pathToFileURL(join(goc, "pipeline/lib/vlm-anh.mjs")).href);
+      const cay = await cayAlbum(c, process.cwd(), (await napTapDoc(c)).loai);
+      const kq = await napTapDoc(c);
+      const { vi_pham, dem } = kiemNguon(kq, await tapAlbumSql(c), cay);
+      console.log(`  cặp album cấy: ${cay.size} · ${Object.entries(dem).map(([k, v]) => `${k} ${v}`).join(" · ")} · vi phạm ${vi_pham.length}`);
+      if (vi_pham.length) { console.log(`  vi phạm đầu: post_id ${vi_pham[0].post_id} — ${vi_pham[0].luat}`); process.exitCode = 1; }
+      else if (!cay.size || !dem.album) { console.log("  không cấy được cặp album nào — thiếu đối chứng"); process.exitCode = 3; }
+      return;
     } else throw new Error(`--noi lạ: ${noi}`);
     writeFileSync(ra, JSON.stringify(out));
     console.log(`  ${noi} @ ${goc.split("/").pop()}: ${Object.keys(out).length} khoá`);
@@ -51,8 +140,9 @@ if (laMain) {
   const lay = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
   if (a.includes("--so")) {
     const i = a.indexOf("--so");
-    const r = soKetQua(JSON.parse(readFileSync(a[i + 1], "utf8")), JSON.parse(readFileSync(a[i + 2], "utf8")));
-    console.log(`  số khoá so: ${r.so} · lệch: ${r.lech}${r.dau ? ` · lệch đầu: ${r.dau}` : ""}`);
+    const tepBo = lay("--bo");
+    const r = soKetQua(JSON.parse(readFileSync(a[i + 1], "utf8")), JSON.parse(readFileSync(a[i + 2], "utf8")), new Set(tepBo ? JSON.parse(readFileSync(tepBo, "utf8")) : []));
+    console.log(`  số khoá so: ${r.so} · lệch: ${r.lech} · bỏ vì có album: ${r.bo}${r.dau ? ` · lệch đầu: ${r.dau}` : ""}`);
     process.exit(r.lech ? 1 : r.so ? 0 : 3);
   }
   await chay(lay("--noi"), lay("--goc"), lay("--ra"));
