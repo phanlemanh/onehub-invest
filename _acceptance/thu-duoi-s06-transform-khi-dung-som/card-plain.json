@@ -1,0 +1,1 @@
+{"feature_plain":"Khi lượt thu đuôi S06 nhiều vùng dừng giữa chừng sau khi đã nạp ít nhất một vùng, máy vẫn chạy bước dựng tin cho phần đã nạp rồi mới thoát, nên tin mới không phải chờ nhịp sau; mã thoát giữ như cũ."}
