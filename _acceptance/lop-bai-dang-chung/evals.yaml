@@ -12,9 +12,11 @@ evals:
     cmd: bash _acceptance/lop-bai-dang-chung/probes/lan-dang-don-vi.sh
     paths: ["pipeline/lib/lan-dang.mjs", "pipeline/lib/gop-anh.mjs", "pipeline/tests/lan-dang*.test.mjs"]
     expected: >
-      Ma trận viết trước (cùng/khác nhóm × cùng/khác người × trong/ngoài 120 s × hai phía × hoà × thiếu khoá × không bài chữ), số assert
-      bằng số ô, mỗi ô so lanDang với ganBaiAnh trên cùng bài; bài rút từ bài thật của bản chép (ẩn chữ). Chiều đỏ: bản đột biến
-      đổi hoà sang «bài chữ trước thắng» làm ô hoà đỏ, thông điệp ghim tên ô.
+      Ma trận viết trước là TÍCH đủ bảy chiều (cùng/khác nhóm × cùng/khác người × trong/đúng 120 s × ảnh trước/sau chữ × không hoà/hoà
+      hai phía × đủ khoá/thiếu sender_id/thiếu conversation_id × có/không bài chữ = 192 ô), test đếm số ô bằng tích số giá trị; mỗi ô
+      một test, một assert so cả lanDang lẫn ganBaiAnh với luật viết lại độc lập trong test; thêm các ca điểm cũ. Bài thật của bản chép
+      đo ở E2 (mọi cặp trên bản chép), test thuần không chép bài thật vào kho. Chiều đỏ: bản đột biến đổi hoà sang «bài chữ trước
+      thắng» làm ô hoà đỏ (ca điểm và các ô hoà ghép được của ma trận, ô khác giữ xanh), thông điệp ghim tên ô.
 
   - id: E2
     criterion: AC-1
@@ -66,7 +68,11 @@ evals:
     paths: ["pipeline/lib/vlm-anh.mjs", "pipeline/lib/lan-dang.mjs", "agent/src/agents/vlm-anh-s03.ts"]
     expected: >
       chonTapDoc trước (sha main) và sau trên cùng bản chép: tập bài chữ và tập sha256 mỗi bài giống hệt (in số bài so > 0, lệch 0);
-      mỗi ảnh có cach thuộc {rieng, suy-ra, album} và khớp nguồn của nó. Thêm ca đường ghi: chạy tác tử vlm-anh-s03 với model giả trên
+      khoá có album (bài có khoá album, bài chữ có ảnh album) bỏ khỏi phép so vì bản trước không biết album, in số khoá bỏ.
+      Nguồn ghép khớp (vòng 2): cấy cặp album lên DB thử qua bộ nạp GT0 (một ảnh đã gán + một ảnh chưa gán cùng người, cùng hội
+      thoại), rồi trên MỌI bài chỉ-ảnh của tập đọc: cach album ⇔ bài có khoá album (đọc bằng SQL độc lập), cach suy-ra ⇒ đã gán,
+      cach rỗng ⇒ chưa gán và không album, ảnh cấy ⇒ đã gán; ảnh của tập đọc: nguon rieng ⇒ cach rieng, nguon ghep ⇒ suy-ra|album.
+      In số cặp cấy, số bài theo cach, vi phạm 0. Chiều đỏ: napTapDoc bỏ kemAlbum làm vi phạm khác 0, ghim post_id. Thêm ca đường ghi: chạy tác tử vlm-anh-s03 với model giả trên
       DB của lượt, đọc silver_labels.probabilities.anh[]: mọi phần tử có cach thuộc tập cho phép, đối chứng ≥ 1 phần tử suy-ra. Chiều đỏ:
       bản đột biến bỏ ảnh ghép làm ca đỏ, ghim post_id; bản đột biến tác tử bỏ cach khi ghi làm ca đường ghi đỏ, ghim post_id.
 
@@ -132,11 +138,14 @@ evals:
     criterion: AC-10
     executor: test
     cmd: bash _acceptance/lop-bai-dang-chung/probes/khong-cot-album.sh
+    long_running: 30
     paths: ["pipeline/lib/lan-dang.mjs", "db/migrations/**"]
     expected: >
-      Trên DB của lượt chưa có cột album_meta: docAlbum trả Map rỗng, không lỗi; có cột mà NULL: rỗng; có giá trị: đọc được (đối chứng
-      dương). git diff origin/main không có tệp mới trong db/migrations. Chiều đỏ: bản đột biến SELECT album_meta không kiểm cột làm ca
-      «chưa có cột» đỏ, ghim tên ca.
+      Câu SQL thật của docAlbum chạy trên DB của lượt (db/db-thu.sh --chay, chép từ bản mẫu — trên M5 là bản chép DB máy thu), mỗi
+      ca BEGIN…ROLLBACK: nguyên trạng không lỗi; chưa có cột album_meta (DROP trong giao dịch) → Map rỗng, không lỗi; có cột mà NULL
+      → rỗng; có giá trị cấy qua bộ nạp GT0 → đúng các bài đã cấy, giá trị bằng khoá đã cấy, bài chỉ dòng cũ có khoá thì vắng (đối
+      chứng dương). Ca client giả của lan-dang.test.mjs vẫn xanh. git diff origin/main không có tệp mới trong db/migrations. Chiều
+      đỏ: bản đột biến SELECT album_meta không kiểm cột làm ca «chua-co-cot» đỏ trên DB của lượt, ghim tên ca.
 
   - id: E13a
     criterion: AC-10
