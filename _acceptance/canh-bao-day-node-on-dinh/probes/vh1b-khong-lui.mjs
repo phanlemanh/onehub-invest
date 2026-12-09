@@ -60,6 +60,15 @@ console.log(`vh1b-khong-lui: cơ sở ${REF} ${sha} · ${soCa} ca`);
 const loiTen = loi.filter((l) => /^(thiếu ca|ca lạ)/.test(l));
 const loiSkip = loi.filter((l) => /^ca (skip|todo)/.test(l));
 const loiAssert = loi.filter((l) => /^ít assert/.test(l));
+// Chạy trọn tệp trước: «0 skip, 0 todo» đọc cả chữ nguồn lẫn số skipped/todo của chính lượt chạy — ca tự bỏ qua lúc chạy
+// (vd thiếu /usr/bin/plutil) không lộ ra ở chữ nguồn (người chấm M5 vòng 1, mục ngoài hợp đồng «Hình dạng 1»).
+const chay = spawnSync(process.execPath, ["--test", TEP], { cwd: ROOT, encoding: "utf8" });
+const raChay = `${chay.stdout}${chay.stderr}`;
+const fail = /ℹ fail (\d+)/.exec(raChay)?.[1] ?? "?";
+const boQuaChay = /ℹ skipped (\d+)/.exec(raChay)?.[1] ?? "?";
+const todoChay = /ℹ todo (\d+)/.exec(raChay)?.[1] ?? "?";
+if (boQuaChay !== "0" || todoChay !== "0") loiSkip.push(`lượt chạy báo skipped ${boQuaChay}, todo ${todoChay}`);
+
 console.log(loiTen.length ? `tập tên ca LỆCH:\n  ${loiTen.join("\n  ")}` : "tập tên ca bằng nhau");
 console.log(loiSkip.length ? `có skip/todo:\n  ${loiSkip.join("\n  ")}` : "0 skip, 0 todo");
 console.log(loiAssert.length ? `có ca ít assert hơn cơ sở:\n  ${loiAssert.join("\n  ")}` : "không ca nào ít assert hơn cơ sở");
@@ -87,8 +96,6 @@ for (const [ten, banPha, tenCa] of PHA) {
   console.log(`chiều đỏ «${ten}»: ${bat ? `bị bắt — ${r.loi.find((l) => l.includes(tenCa))}` : "LỌT"}`);
 }
 
-const chay = spawnSync(process.execPath, ["--test", TEP], { cwd: ROOT, encoding: "utf8" });
-const fail = /ℹ fail (\d+)/.exec(`${chay.stdout}${chay.stderr}`)?.[1] ?? "?";
 console.log(`node --test cai.test.mjs: fail ${fail}${chay.status === 0 ? "" : ` (thoát ${chay.status})`}`);
 
-process.exit(loi.length || phaLot || chay.status !== 0 || fail !== "0" ? 1 : 0);
+process.exit(loi.length || loiSkip.length || phaLot || chay.status !== 0 || fail !== "0" ? 1 : 0);

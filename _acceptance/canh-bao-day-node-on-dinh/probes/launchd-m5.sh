@@ -34,7 +34,11 @@ don() {
   kill "$CANH" >/dev/null 2>&1 || true
   rm -rf "$T"
 }
-trap don EXIT INT TERM
+# Ngắt (Ctrl-C) hay quá trần: thoát ngay; EXIT trap dọn (bootout + xoá thư mục tạm). Trước đây trap INT/TERM chỉ dọn rồi chạy
+# tiếp tới hết vòng chờ (người chấm M5 vòng 1, mục ngoài hợp đồng).
+trap don EXIT
+trap 'echo "launchd-m5: bị ngắt — dọn rồi thoát"; exit 130' INT
+trap 'exit 143' TERM
 
 # Cây node tạm.
 for v in 1.0.0 2.0.0; do
