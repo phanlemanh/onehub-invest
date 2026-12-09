@@ -82,6 +82,9 @@ evals:
       Vòng 5 (M5 không có kho ảnh): dựng kho ảnh tạm (SNAPSHOTS_DIR) cho mọi tệp của 200 lần đăng có chữ và ảnh ghép; phép so trước/sau
       đòi > 0 khoá tap: được so; nguồn ghép đòi tập đọc có ảnh riêng và ảnh ghép (thiếu thì thoát 3). Ca đường ghi so cach với nguon
       từng ảnh và deepEqual hai ảnh fixture [ghep:suy-ra, rieng:rieng]; chiều đỏ: tác tử ghi suy-ra cho mọi ảnh làm ca đỏ, ghim post_id.
+      Vòng 6: ca thuần «GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào … trần 4 cắt đúng tập cũ» ở pipeline/tests/vlm-anh.test.mjs
+      không nằm trong suite nào (npm test, test:a, test:b) — chỉ có chứng ở lượt chạy thuần; người chấm chạy đích danh
+      `cd pipeline && node --test tests/vlm-anh.test.mjs` (mong 0 đỏ).
 
   - id: E7
     criterion: AC-6
