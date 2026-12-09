@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 (phiên chấm trên máy M5, làn tay theo phán của GS; soát bằng tác tử context sạch)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: faab21f9db2e5c5ad3513a4f31aa29a04ad60262
+verified_commit: 9c12b6c19ef882ac4cd0aa5340e78587620b43ae
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -225,3 +225,7 @@ sha: 0ca22accddc3d8292e4fa3ea6ead1e4300b391bc · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-06, do hoá cũ do lấy main lần hai (pipeline/mappings.yaml trong paths E9, E10); chạy trên M5, khởi theo lời GS 06/12
 run_id: repin-20261206T135859Z-24545
 sha: faab21f9db2e5c5ad3513a4f31aa29a04ad60262 · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-06, do hoá cũ do TS1 #717 đổi pipeline/mappings.yaml và vocab.generated.* (paths E9, E10); ghim ở đầu PR #723 sửa tờ áp, chạy trên M5 theo lời GS 06/12
+run_id: repin-20261206T184617Z-96749
+sha: 9c12b6c19ef882ac4cd0aa5340e78587620b43ae · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
