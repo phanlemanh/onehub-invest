@@ -18,10 +18,11 @@ const MIG = readFileSync(join(GOC, "db/migrations/169_thuoc_tinh_nguon_s06.sql")
 const COT_MOI = ["direction_faces", "furnished", "documents_available"];
 
 // CI không có DB thử: cả tệp bỏ qua có lý do (khuôn #719). Có DATABASE_URL mà không phải DB của lượt thì vẫn từ chối.
-const SKIP = !DB_URL ? "cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)" : false;
-if (!SKIP && !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL)) {
-  throw new Error("thuoc-tinh-s06-nguon-khac: chỉ chạy qua db/db-thu.sh oneinvest_suite_* --chay-trong (DATABASE_URL của cụm dùng một lần)");
-}
+// Bộ chung `npm test` gọi db-thu.sh --chay (DB trong container, localhost:5433) — không phải cụm dùng một lần: bỏ qua có lý do
+// thay vì ném lỗi lúc nạp (GS phán 09/12, tiền lệ 9b85579e2). E7 của TS1 vẫn gọi --chay-trong nên phép đo đã ký không đổi.
+const SKIP = !DB_URL ? "cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)"
+  : !/127\.0\.0\.1:\d+\/oneinvest_suite_/.test(DB_URL) ? "chỉ chạy trên cụm dùng một lần (db-thu.sh … --chay-trong); bộ chung --chay bỏ qua"
+  : false;
 const test = (ten, fn) => testGoc(ten, { skip: SKIP }, fn);
 
 /** Bốn cặp (mốc, bản vá) của bước 4 trong tệp 169 — đọc từ chính tệp, không chép tay. */
