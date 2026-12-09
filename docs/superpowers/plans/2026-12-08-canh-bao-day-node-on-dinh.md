@@ -1,6 +1,6 @@
 # Kế hoạch thi công — canh-bao-day-node-on-dinh (VH15)
 
-Duyệt kế hoạch (Cổng 1.5): chưa — chờ Mạnh.
+Duyệt kế hoạch (Cổng 1.5): đã duyệt — Mạnh «VH15 kế hoạch: duyệt» 08/12 (sổ gate1.5, 7973242e).
 
 Hợp đồng: `_acceptance/canh-bao-day-node-on-dinh/contract.md` (duyệt 08/12). Thiết kế:
 `docs/superpowers/specs/2026-12-06-canh-bao-day-node-on-dinh-design.md`. Nhánh đã lấy `main` có #681 (VH1b) lúc 08/12 (merge
