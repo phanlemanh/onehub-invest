@@ -48,6 +48,17 @@ test("transform: ảnh ghép không có tệp nào không tính thiếu", () => 
   assert.equal(kq.thieu, 0);
 });
 
+test("transform: tin đúc từ bài chỉ có ảnh (lần đăng album không bài chữ) không đòi ảnh album — chỉ lần có chu_ref thuộc tin", () => {
+  // GT2 vòng 6: lan_id của lần không chữ là post_id ảnh đầu (B1); tin GT9 mang B1 trong post_ids không phải bài chữ của lần nào.
+  const kq = { lan: new Map([...KQ.lan, ["B1", { chu_ref: null, anh_refs: ["B1", "B2", "B3"] }]]), theoBai: KQ.theoBai };
+  const anhBai = new Map([["B1", [tep("B1")]], ["B2", [tep("B2")]], ["B3", [tep("B3")]], ["T1", [tep("T1")]], ["A1", [tep("A1")]], ["A2", [tep("A2")]]]);
+  const kqGt9 = soLechTransform([{ offer_id: "o9", post_ids: ["B1"] }], [], anhBai, kq);
+  assert.deepEqual([kqGt9.thua, kqGt9.thieu, kqGt9.dau], [0, 0, null]);
+  // Đối chứng: tin có bài chữ T1 cùng lượt vẫn bị đòi ảnh của lần T1.
+  const coChu = soLechTransform([{ offer_id: "o9", post_ids: ["B1"] }, { offer_id: "o1", post_ids: ["T1"] }], [{ offer_id: "o1", post_id: "A1" }], anhBai, kq);
+  assert.deepEqual([coChu.thieu, coChu.dau], [1, "A2"]);
+});
+
 test("đọc ảnh: tập bài chỉ-ảnh đã gán của chonTapDoc phải bằng tập ảnh có bài chữ của lớp", () => {
   const loai = [{ post_id: "A1", ly_do: "chi-anh-da-gan" }, { post_id: "A2", ly_do: "chi-anh-da-gan" }, { post_id: "A3", ly_do: "chi-anh-da-gan" }, { post_id: "A4", ly_do: "chi-anh-khong-gan" }];
   assert.deepEqual(soLechDocAnh(loai, KQ), { so: 4, lech: 0, dau: null });

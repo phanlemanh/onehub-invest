@@ -44,7 +44,9 @@ export function soLechTransform(tin, media, anhBai, kq) {
     const rieng = new Set(t.post_ids ?? []);
     const A = [...(theoTin.get(t.offer_id) ?? [])].filter((id) => !rieng.has(id));
     const E = new Set();
-    for (const id of rieng) for (const a of kq.lan.get(id)?.anh_refs ?? []) E.add(a);
+    // Chỉ lần có chu_ref là bài của tin (như chú thích): lần album không chữ mang lan_id = post_id ảnh đầu, tin GT9 đúc từ bài chỉ
+    // có ảnh chứa mã đó mà không phải bài chữ của lần nào — không đòi ảnh album cho tin ấy (GT2 vòng 6, E10/E11).
+    for (const id of rieng) { const l = kq.lan.get(id); if (l?.chu_ref === id) for (const a of l.anh_refs) E.add(a); }
     const coTrong = new Set(A);
     for (const id of A) if (!E.has(id)) { thua++; dau ??= id; }
     const trung = khoaTrungMedia([...rieng].flatMap((id) => anhBai.get(id) ?? []));
@@ -216,7 +218,7 @@ export async function doLanDang(c) {
   const ghepCua = new Map();
   for (const t of tin) {
     for (const id of t.post_ids ?? []) canDoc.add(id);
-    const g = (t.post_ids ?? []).flatMap((id) => kq.lan.get(id)?.anh_refs ?? []).sort((a, b) => luc.get(a) - luc.get(b) || a.localeCompare(b));
+    const g = (t.post_ids ?? []).flatMap((id) => (kq.lan.get(id)?.chu_ref === id ? kq.lan.get(id).anh_refs : [])).sort((a, b) => luc.get(a) - luc.get(b) || a.localeCompare(b));
     g.forEach((id) => canDoc.add(id));
     ghepCua.set(t.offer_id, g);
   }
