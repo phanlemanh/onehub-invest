@@ -1,0 +1,1 @@
+{"feature_plain":"App chạy trên Next.js 16.4.6 thay cho 16.4.2: hết các cảnh báo bảo mật đã biết của bản cũ và hết lỗi dựng app lúc được lúc không khi tác tử dựng.","analyst_plain":"Không có ghi chú phân tích: bốn phép đo E1, E2, E4, E7 tự mang đối chứng chạy trên bản 16.4.2 ngay trong lệnh; E3 nay xanh cả khi trình duyệt xin nén gzip lẫn br."}

@@ -1,0 +1,20 @@
+NOTICE:  database "oneinvest_suite_da3_e4_28498" does not exist, skipping
+  DB thử oneinvest_suite_da3_e4_28498 dựng từ oneinvest_may_thu
+(node:28557) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ BN-AC-4 ap-bam-sai-khong-ghi-bam-dung-ghi-du-lan-hai-khong-doi (12191.516167ms)
+✔ BN-AC-4 mot-giao-dich: loi o bi danh thu 10 thi khong dong nao cua luot con lai (2242.201875ms)
+✔ BN-AC-4 stg-doi-sau-khi-dung-the-thi-bam-lech (3797.413917ms)
+✔ BN-AC-5 dao-tung-luat-roi-lui-tron (5100.827959ms)
+✔ BN-AC-5 dao-khong-nghi-bi-danh-co-truoc-luot-ap (6308.049583ms)
+✔ BN-AC-5 dao-du-luat-sau-hai-luot-ap-nghi-het-bi-danh-DA3 (9799.268708ms)
+✔ BN-AC-4 BN-AC-5 dong noi san cua hang khac: ap khong doi rule_id, lui trọn khong cham, bi danh con hieu luc (5715.981083ms)
+✔ BN-AC-5 dao-luat-chi-dao-luat-DA3: luat cua DA55, DA42, DA32, phan khu S16 bi tu choi co ten, 0 dong doi (4993.76525ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50235.195
