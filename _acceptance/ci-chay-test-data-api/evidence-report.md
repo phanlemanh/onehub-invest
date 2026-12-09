@@ -7,7 +7,7 @@ reason: "8/8 eval đạt (E6 đếm ca thật theo lời Mạnh 05/12), 8/8 suit
 verified_by: M5.PB23 (phiên chấm trên máy M5, bộ chạy tuần tự hạng 2) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f62b9726faef57950483bcc18ff32eb72004b695
+verified_commit: 5c8b22ee4eeb4060651c95cdff63d61f86849fff
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -160,3 +160,7 @@ bước dựng DB và thứ tự), bốn mục thấp — xem `review-findings.m
 ## Ngoài hợp đồng
 
 - Xem `review-findings.md` mục «Ngoài hợp đồng».
+
+### Re-pin lần 1 — 2026-12-09, do ghim lại sau khi lấy main 812ff8b9 (GS 09/12: #729 HT63 sửa ca agent ghi-tam đã gộp, kèm #735 PB4 và #737 thước E4b); thêm dòng sổ E2b của tin-rao-tren-invest; ghim trên M5, bản mẫu DB lượt có migration 146
+run_id: repin-20261209T091438Z-50318
+sha: 5c8b22ee4eeb4060651c95cdff63d61f86849fff · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
