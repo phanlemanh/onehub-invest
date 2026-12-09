@@ -1,19 +1,19 @@
 ---
 schema_version: 2
 feature_slug: canh-bao-day-node-on-dinh
-verdict: REJECT
-failed_evals: ["E6"]
-reason: "Vòng 2 ở b79cadff1: E6 (AC-6) ghi đỏ theo phán GS 09/12, cùng luật vòng 1 — lời hứa của AC-6 là chứng bằng vật thật, nhưng ở vế «kiem bỏ xem node» dòng VH15-DO dựng từ plist do chính test ghi (chanDoanDia), không từ câu kiem in; người chấm cấy thêm vế chỉ đổi «—» thành «-» trong câu HỎNG của kiem, probe vẫn báo «đỏ — VH15-DO: node «…» không chạy được», 6/6, thoát 0, nên thước chưa phân biệt lỗi đã cấy. E1–E5, E8 xanh; E7 hội đồng đề xuất PASS; E9 chạy tay trên launchd M5 xanh cả hai chiều. Suite agent đỏ một ca (ghi-tam E8 AC-8) là đỏ có sẵn trên main bd79e86d với bản mẫu M5 (migration 146), VH15 không chạm agent/, PR sửa #729 đang ghim — không phải lý do REJECT (phán GS). app_ui không chạy xong vòng này: người chấm dừng lượt chạy tay ở phút thứ 4 sau phán GS «không cần chờ app_ui», vì E6 đã chốt REJECT. Bốn mục ngoài hợp đồng ở review-findings.md để Mạnh định đoạt ở Cổng Bằng chứng. Không nới ngưỡng nào."
+verdict: PENDING-JUDGMENT
+failed_evals: []
+reason: "Vòng 3 chấm lại ở 8af117031 (nhánh đã lấy main 812ff8b9). Lượt kit đầu của vòng 3 (wf_0055c9e9-d80, ở be4433aec) ra REJECT chỉ vì suite agent đỏ ca ghi-tam E8 AC-8, lỗi có sẵn trên main đã sửa ở #729; app_ui chạy tay khi đó đỏ ca E4b, lỗi có sẵn trên main đã sửa ở #737. GS phán: không sửa tay verdict, chờ hai bản sửa gộp, P3 lấy main vào nhánh, chạy một lượt kit mới vẫn tính vòng 3; verdict theo kit. Lượt wf_3ca966b0-36f ra PENDING-JUDGMENT: E1–E6, E8 và mọi suite xanh, E7 chờ Mạnh. app_ui chạy tay ở sha mới xanh. E6 xanh theo phán GS: phép cấy «node:»→«Node:» bị E5 bắt (4 ca kiem đỏ). Bảy mục ngoài hợp đồng ở review-findings.md để Mạnh định đoạt ở Cổng Bằng chứng; giới hạn execPath cũng là mục ngoài hợp đồng. Không nới ngưỡng nào."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b79cadff1c13a5f6e7af6b258917812e5e034636
+verified_commit: 8af11703109e2d61081a91c6f490ba74a611656d
 human_signoff:
 ---
 
 # Evidence Report: canh-bao-day-node-on-dinh
 
-Vòng 2. REJECT vì E6 (AC-6) theo phán GS 09/12: thước của AC-6 chưa phân biệt lỗi đã cấy ở vế «kiem bỏ xem node» (xem khối E6). Suite `agent` đỏ một ca có sẵn trên main, không phải lý do REJECT (xem khối suite agent).
+Vòng 3, lượt kit thứ hai (wf_3ca966b0-36f) ở 8af11703109e2d61081a91c6f490ba74a611656d. Verdict do kit tính: PENDING-JUDGMENT, E7 chờ Mạnh ở Cổng Bằng chứng. Lượt đầu của vòng 3 (wf_0055c9e9-d80 ở be4433aec) đỏ chỉ vì lỗi có sẵn trên main đã sửa ở #729 (agent ghi-tam) và #737 (app_ui E4b); xem mục «Bàn đo trên M5».
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -22,205 +22,255 @@ Vòng 2. REJECT vì E6 (AC-6) theo phán GS 09/12: thước của AC-6 chưa ph�
 | E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
-| E6 | AC-6 | script | FAIL (thước chưa phân biệt lỗi đã cấy — phán GS) |
-| E7 | AC-7 | judgment | PASS |
+| E6 | AC-6 | script | PASS |
+| E7 | AC-7 | judgment | PASS (judge đề xuất, chờ người ký ở Cổng 2) |
 | E8 | AC-8 | script | PASS |
-| E9 | AC-9 | script | PASS (chạy tay trên M5 ngoài kit, hai chiều) |
+| E9 | AC-9 | script | PASS (chạy tay trên launchd M5 ngoài kit, hai chiều, đo ở be4433aec — dùng lại theo phán GS) |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-canh-bao-day-node-on-dinh-E1-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E1-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.vh15_chon_node
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
-    ℹ duration_ms 118.643458
+    node --test --test-name-pattern 'VH15-AC-1 ' scripts/canh-bao-day/node-on-dinh.test.mjs
+    ℹ duration_ms 104.246458
 
 - eval: E2
-  run_id: minted-canh-bao-day-node-on-dinh-E2-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E2-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.vh15_tu_choi
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
-    ℹ duration_ms 87.840667
+    node --test --test-name-pattern 'VH15-AC-2 ' scripts/canh-bao-day/node-on-dinh.test.mjs
+    ℹ duration_ms 112.479209
 
 - eval: E3
-  run_id: minted-canh-bao-day-node-on-dinh-E3-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.vh15_co_node
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
-    ℹ duration_ms 85.750833
+    node --test --test-name-pattern 'VH15-AC-3 ' scripts/canh-bao-day/node-on-dinh.test.mjs
+    ℹ duration_ms 92.193584
 
 - eval: E4
-  run_id: minted-canh-bao-day-node-on-dinh-E4-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.vh15_dien_tap
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
-    ℹ duration_ms 350.247708
+    node --test --test-name-pattern 'VH15-AC-4 ' scripts/canh-bao-day/node-on-dinh.test.mjs
+    ℹ duration_ms 542.215959
 
 - eval: E5
-  run_id: minted-canh-bao-day-node-on-dinh-E5-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E5-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.vh15_kiem
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
-    ℹ duration_ms 72.90275
+    node --test --test-name-pattern 'VH15-AC-5 ' scripts/canh-bao-day/node-on-dinh.test.mjs
+    ℹ duration_ms 104.036916
 
 - eval: E6
-  run_id: minted-canh-bao-day-node-on-dinh-E6-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E6-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.vh15_cay_node
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
+    node _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs
     cay-node: 5/5 vế đỏ gọi tên, 0 sống
-  status: FAIL — phán GS 09/12 (cùng luật vòng 1): lời hứa của AC-6 là chứng bằng vật thật. Probe vòng 2 chỉ tính dòng mang dấu «VH15-DO:» do test dựng từ trạng thái đo; bốn vế execPath, realpath, bỏ từ chối, PATH đã giải gọi tên từ plist sinh ra hay câu cai.mjs in trên bản cấy, và hai vế tự kiểm của người chấm cho «ĐỎ KHÔNG TÊN» đúng như phải (lạc tên; chay sập ngay đầu, không dính node). Nhưng ở vế «kiem bỏ xem node» dòng VH15-DO lấy từ plist do chính test ghi (node-on-dinh.test.mjs:381 qua chanDoanDia, đọc node trên đĩa mà test đã cố ý xoá), không từ câu kiem in. Người chấm cấy thêm một vế chỉ đổi dấu «—» thành «-» trong câu HỎNG của kiem (cai.mjs:211, không dính phép xem node), chạy bản chép của probe ở cùng mã trên M5:
+  status: PASS — người chấm tự cấy lại, đo ở be4433aec; cai.mjs, node-on-dinh.test.mjs, cai.test.mjs và ba probe không đổi từ đó tới 8af117031 (lần lấy main chỉ đổi scripts/lib/canh-bao/gui.mjs, so-viec.mjs của VH17, không tệp nào ở đây nạp), nên GS cho dùng lại. Bản chép probe ở thư mục tạm của phiên chấm, thêm năm vế «NC» khuôn rỗng và in ma trận vế × khuôn:
     cay-node: bản không cấy xanh
-    vế execPath: đỏ — error: 'VH15-DO: ProgramArguments[0] «/Users/manhphan/.local/node-v24.21.0/bin/node» mang số phiên bản (đoạn «node-v24.21.0»); PATH «/Users/manhphan/.local/node-v24.21.0/bin:/opt/hom
-    vế realpath: đỏ — VH15-DO: cai.mjs in «từ chối: node «<tạm>/vh15-cay-qLMS3A/node-v1.0.0/bin/node» mang số phiên bản — nâng node rồi xoá bản cũ thì job chết; dùng --nod
-    vế bỏ từ chối: đỏ — VH15-DO: ProgramArguments[0] «<tạm>/vh15-dang-tarball-B1tjE9/node-v24.21.0/bin/node» mang số phiên bản (đoạn «node-v24.21.0»); PATH «/private/var/fol
-    vế kiem bỏ xem node: đỏ — VH15-DO: node «<tạm>/vh15-cay-epO1kY/local/bin/node» không chạy được
-    vế PATH đã giải: đỏ — error: 'VH15-DO: PATH «<tạm>/vh15-cay-UC97ua/node-v1.0.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin» mang số phiên bản (đoạn «node-v1.0.0»)'
-    vế kiem đổi gạch (người chấm): đỏ — VH15-DO: node «<tạm>/vh15-cay-UX6phF/local/bin/node» không chạy được
-    cay-node: 6/6 vế đỏ gọi tên, 0 sống
-  Vế đổi gạch được tính «đỏ gọi tên» với câu y hệt vế «kiem bỏ xem node», 6/6, thoát 0 — thước chưa phân biệt lỗi đã cấy. Hai vế tự kiểm của người chấm (cùng bản chép, chỉ thêm vế):
-    === 
-    cay-node: 5/5 vế đỏ gọi tên, 0 sống
-    rc=0
+    vế execPath: đỏ — error: 'VH15-DO: ProgramArguments[0] «~/.local/node-v24.21.0/bin/node» mang số phiên bản (đoạn «node-v24.21.0»); PATH «~/.local/node-v24.21.0/bin:/opt/homebrew/bin:/usr/loc
+    vế realpath: đỏ — VH15-DO: cai.mjs in «từ chối: node «<tạm>/vh15-cay-eHbIiD/node-v1.0.0/bin/node» mang số phiên bản — nâng node rồi xoá bản cũ thì job chết; dùng --nod
+    vế bỏ từ chối: đỏ — VH15-DO: ve không từ chối: thoát 0, ProgramArguments[0] «<tạm>/vh15-dang-tarball-5g5dqC/node-v24.21.0/bin/node» mang số phiên bản
+    vế kiem bỏ xem node: đỏ — VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-g2RnCe/local/bin/node» không chạy được
+    vế PATH đã giải: đỏ — error: 'VH15-DO: PATH «<tạm>/vh15-cay-Bhirxp/node-v1.0.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin» mang số phiên bản (đoạn «node-v1.0.0»)'
+      [NC] vế NC đổi gạch (tự cấy) khớp khuôn chính: [] · dòng DO: không
+    vế NC đổi gạch (tự cấy): ĐỎ KHÔNG TÊN — 3 khối lỗi, không dòng chẩn đoán «VH15-DO:» nào khớp khuôn của vế
+      [NC] vế NC nhãn Node: hoa khớp khuôn chính: [kiem bỏ xem node] · dòng DO: VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-e89 | VH15-DO: kiem im về node: không dòng «node:» nào, Pr
+    vế NC nhãn Node: hoa: ĐỎ SAI TÊN — có dòng chẩn đoán nhưng không khớp khuôn của vế (/(?!)/): VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-e89kLt/local/bin/node» 
+      [NC] vế NC từ chối quá tay khớp khuôn chính: [] · dòng DO: VH15-DO: cai.mjs in «từ chối: node «<tạm>/vh15-cay-VlPA0g/local/bin/node» mang số phiên b | VH15-DO: cai.mjs in «từ chối: node «<tạm>/vh15-cay-ZXf1jj/local/bin
+    vế NC từ chối quá tay: ĐỎ SAI TÊN — có dòng chẩn đoán nhưng không khớp khuôn của vế (/(?!)/): VH15-DO: cai.mjs in «từ chối: node «<tạm>/vh15-cay-VlPA0g/local/bin/node» mang số phiên bản — nâng node rồi x
+      [NC] vế NC chay sập đầu khớp khuôn chính: [] · dòng DO: không
+    vế NC chay sập đầu: ĐỎ KHÔNG TÊN — 28 khối lỗi, không dòng chẩn đoán «VH15-DO:» nào khớp khuôn của vế
+      [NC] vế NC kiem nói ổn định khi hỏng khớp khuôn chính: [] · dòng DO: không
+    vế NC kiem nói ổn định khi hỏng: ĐỎ KHÔNG TÊN — 3 khối lỗi, không dòng chẩn đoán «VH15-DO:» nào khớp khuôn của vế
+    cay-node: ma trận vế × khuôn chỉ khớp đường chéo
+    cay-node: 5/10 vế đỏ gọi tên, 0 sống, 3 đỏ không tên, 2 đỏ sai tên
+    rc=1
+  Vế «NC đổi gạch» (phép «—»→«-» của vòng 2) nay là ĐỎ KHÔNG TÊN — chỗ hở vòng 2 đã đóng. Ba cờ tự kiểm của P3 chạy trên cùng mã, mỗi cờ thoát 1:
     === --them-ve-vo-hai
-    vế vô hại (tự kiểm): SỐNG — test VH15 vẫn xanh trên bản cấy
     cay-node: 5/6 vế đỏ gọi tên, 1 sống
     rc=1
     === --them-ve-lac-ten
-    vế lạc tên (tự kiểm): ĐỎ KHÔNG TÊN — 6 khối lỗi, không khối nào có dòng chẩn đoán «VH15-DO:» chứa «số phiên bản» hay «không chạy được»
     cay-node: 5/6 vế đỏ gọi tên, 0 sống, 1 đỏ không tên
     rc=1
-    === --ve-sap
-    vế sập đầu chay (người chấm): ĐỎ KHÔNG TÊN — 28 khối lỗi, không khối nào có dòng chẩn đoán «VH15-DO:» chứa «số phiên bản» hay «không chạy được»
+    === --them-ve-doi-gach
     cay-node: 5/6 vế đỏ gọi tên, 0 sống, 1 đỏ không tên
     rc=1
+  Phép cấy mới của người chấm «nhãn Node: hoa» (đổi ba câu `node: …` của kiem thành `Node: …`, cai.mjs:211–214) khớp khuôn của vế «kiem bỏ xem node». Phán GS 09/12: khác vòng 2, câu «kiem im về node» vòng 3 dựng từ đầu ra thật của kiem, và với phép cấy này đầu ra thật đúng là không còn dòng `node: <đường> — …` mà AC-5 ghim nguyên văn; E6 xanh nếu một eval khác bắt được bản cấy. Chạy E5 trên bản chép mang phép cấy ấy:
+    ✖ VH15-AC-5 kiem nói thật về node (23.324917ms)
+    ℹ pass 2
+    ℹ fail 4
+    ✖ VH15-AC-5 kiem ổn định (2.729959ms)
+      AssertionError [ERR_ASSERTION]: thiếu dòng mong đợi của kiem: com.oneinvest.canh-bao-day: đã nạp
+    ✖ VH15-AC-5 kiem vắng (2.656375ms)
+      AssertionError [ERR_ASSERTION]: VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-CC8OAO/local/bin/node» không chạy được
+    ✖ VH15-AC-5 kiem số phiên bản còn tệp (1.6875ms)
+      AssertionError [ERR_ASSERTION]: VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-nD7FQ3/node-v1.0.0/bin/node» mang số phiên bản
+    ✖ VH15-AC-5 kiem số phiên bản tệp vắng (2.090583ms)
+      AssertionError [ERR_ASSERTION]: VH15-DO: kiem im về node: không dòng «node:» nào, ProgramArguments[0] «<tạm>/vh15-cay-NVaUmp/node-v1.0.0/bin/node» không chạy được, mang số phiên bản
+  E5 thoát 1, bốn ca kiem đỏ, nên phép cấy bị bắt thật; E6 xanh theo chữ AC-6. Phát hiện «khuôn vế kiem khoá vào nhãn chữ thường» ghi ở review-findings.md, đề xuất Known limits để Mạnh định đoạt.
 
 - eval: E8
-  run_id: minted-canh-bao-day-node-on-dinh-E8-r2
+  run_id: minted-canh-bao-day-node-on-dinh-E8-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.vh15_vh1b_khong_lui
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
   output: |
+    node _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs
     node --test cai.test.mjs: fail 0
 
 - eval: E9
-  run_id: tay-r2-E9-20261209T041937Z
+  run_id: tay-r3-E9-20261209T045956Z
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.vh15_launchd_m5
-  verified_at: 2026-12-09T04:24:39Z
-  status: PASS — chạy tay trên M5 ngoài lượt kit (cần VH15_CHO_LAUNCHD=1, GS giao 09/12), 302 s, tải trước 2.00 2.98 3.91, tải sau 2.12 2.85 3.62; nhãn thử com.oneinvest.vh15-thu.<pid>, không chạm job thật
+  verified_at: 2026-12-09T05:04:58Z
+  status: PASS — chạy tay trên M5 ngoài lượt kit (VH15_CHO_LAUNCHD=1), đo ở be4433aec, 302 s, tải trước 1.67 2.13 2.56, tải sau 5.41 4.60 3.61; nhãn thử com.oneinvest.vh15-thu.<pid>, không chạm job thật. Dùng lại ở 8af117031 theo phán GS: probe chỉ chạy cai.mjs ve và một bọc giả, hai tệp này không đổi khi lấy main.
   output: |
-    launchd-m5: plist com.oneinvest.vh15-thu.90112, node /private/tmp/vh15-launchd.4X3e0T/local/bin/node
+    launchd-m5: plist com.oneinvest.vh15-thu.26833, node /private/tmp/vh15-launchd.CMMbSP/local/bin/node
     launchd-m5: lượt một ghi log
     launchd-m5: đổi symlink, xoá bản cũ
-    launchd-m5: lượt kế ghi log trong 300s (≤ 330)
+    launchd-m5: lượt kế ghi log trong 301s (≤ 330)
     launchd-m5: đã bootout, launchctl print không còn nhãn
     launchd-m5: thư mục tạm đã xoá (302s)
 
 - eval: E9 (chiều đối chứng --doi-chung-da-giai)
-  run_id: tay-r2-E9-doichung-20261209T042439Z
+  run_id: tay-r3-E9-doichung-20261209T050458Z
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.vh15_launchd_m5
-  verified_at: 2026-12-09T04:30:17Z
-  status: PASS — chạy tay trên M5 ngoài lượt kit (cần VH15_CHO_LAUNCHD=1, GS giao 09/12), 338 s, tải trước 2.12 2.85 3.62, tải sau 2.74 2.82 3.34; nhãn thử com.oneinvest.vh15-thu.<pid>, không chạm job thật
+  verified_at: 2026-12-09T05:10:35Z
+  status: PASS — chạy tay trên M5 ngoài lượt kit (VH15_CHO_LAUNCHD=1), đo ở be4433aec, 337 s, tải trước 5.41 4.60 3.61, tải sau 3.13 4.30 3.84; nhãn thử com.oneinvest.vh15-thu.<pid>, không chạm job thật. Dùng lại ở 8af117031 theo phán GS: probe chỉ chạy cai.mjs ve và một bọc giả, hai tệp này không đổi khi lấy main.
   output: |
-    launchd-m5: plist com.oneinvest.vh15-thu.98627, node /private/tmp/vh15-launchd.WHFdEU/node-v1.0.0/bin/node
+    launchd-m5: plist com.oneinvest.vh15-thu.36820, node /private/tmp/vh15-launchd.hWelsq/node-v1.0.0/bin/node
     launchd-m5: lượt một ghi log
     launchd-m5: đổi symlink, xoá bản cũ
     launchd-m5: đối chứng đỏ: không dòng mới sau 330s
     launchd-m5: đã bootout, launchctl print không còn nhãn
-    launchd-m5: thư mục tạm đã xoá (338s)
-    _acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh: line 118: 98640 Terminated: 15          ( sleep 900; echo "launchd-m5: quá trần 15′ — dừng"; kill -TERM $$ ) 2> /dev/null
+    launchd-m5: thư mục tạm đã xoá (337s)
 
 ### Judgment
 
 - eval: E7
-  judged_by: judge-subagent (fresh context), panel đề xuất PASS
+  judged_by: hội đồng ba lens (panel giữ nguyên từ round 2 — inputs không đổi, không chấm lại; rationale xem round 2)
   verdict: PASS
-  rationale: Ba judge cùng thấy runbook mục «Nâng node trên máy thu» có hai ý (chạy `kiem` sau khi nâng, chạy lại `cai` khi dòng node khác «ổn định»), hồ sơ áp có đủ năm thứ, và không câu nào giao việc cần lời riêng cho agent tự làm.
-  votes:
-    - domain-correctness: PASS — hồ sơ áp đủ năm thứ (lệnh áp từ main qua tin GIAO cho ZV sau lời riêng của Mạnh, chạy thử `cai.mjs ve`, sao lưu plist, cách lùi, lệnh kiểm sau). Không câu nào cho agent tự nạp launchd, nâng node hay đọc token, và hồ sơ cấm rõ ba việc đó.
-    - operational-feasibility: PASS — khi dòng node khác «ổn định» thì chạy lại `cai` qua ZV theo tin GIAO của LL sau lời riêng của Mạnh. Hồ sơ nói rõ agent không tự nạp launchd, không nâng node, không đọc hay in token.
-    - spec-alignment: PASS — có bước `kiem` lần hai và chờ một dòng log mới trong 5′. Các câu liên quan đều là lời cấm đối với agent.
+  rationale: Đề xuất PASS từ hội đồng carried. domain-correctness PASS (r2), operational-feasibility PASS (r2), spec-alignment PASS (r2).
+  required_evidence:
+    - (judge không nêu bằng-chứng-thiếu)
   human_override:  # chi nguoi ghi
+
+Ghi chú người chấm: phiếu mang inputs_hash c45035e7… của vòng 2; băm đầu vào ở 8af117031 là 341cc7b3…, vì lần lấy main đổi docs/ops/canh-bao-day.md (kho nhận `onehub-canh-bao` của VH17, phép thử quyền token, tên kho ở mục xuất workflow). Mục «Nâng node trên máy thu» và ho-so-ap.md không đổi. E7 là judgment, Mạnh chấm ở Cổng Bằng chứng.
+
+Phiếu hội đồng E7 (carried từ round 2):
+- domain-correctness: PASS (r2)
+- operational-feasibility: PASS (r2)
+- spec-alignment: PASS (r2)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
-  exit_code: 1
-  verified_at: 2026-12-09T04:18:44Z
-  ghi chú: lệnh này không gắn eval nào và ĐỎ một ca — ✖ E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì lên; bậc tin không đổi — AssertionError «AC-8 lô đạt mà căn không lên B3» (agent/tests/ghi-tam.test.ts:379). Đỏ có sẵn trên main bd79e86d với bản mẫu M5 (migration 146): chạy riêng agent/tests/ghi-tam.test.ts trên origin/main bd79e86d3 ở M5 đỏ y hệt (pass 14, fail 1); chạy lại một mình cả suite ở b79cadff1 vẫn đỏ đúng ca ấy (pass 430, fail 1, run_id tay-r2-agent-kiemlai-20261209T043925Z, 306 s). VH15 không chạm agent/. PR sửa #729 đang ghim. Theo phán GS 09/12 ca này không phải lý do REJECT.
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
+  exit_code: 0
+  verified_at: 2026-12-09T10:12:14Z
+  ghi chú: lượt đầu của vòng 3 (wf_0055c9e9-d80, be4433aec) đỏ một ca — ✖ E8 AC-8 loại hình ghi tạm … «AC-8 lô đạt mà căn không lên B3» (agent/tests/ghi-tam.test.ts), lỗi có sẵn trên main với bản mẫu M5 (migration 146), VH15 không chạm agent/. #729 sửa ca này đã gộp vào main 812ff8b9; ở 8af117031 suite xanh.
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-lint-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_a-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_b-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_that-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_that-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_lint_rules-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-canh-bao-day-node-on-dinh-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-09T04:18:44Z
+  verified_at: 2026-12-09T10:12:14Z
+
+- cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
+  run_id: minted-canh-bao-day-node-on-dinh-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
+  exit_code: 0
+  verified_at: 2026-12-09T10:12:14Z
+
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: tay-r3b-app_ui-20261209T103534Z
+  exit_code: 0
+  verified_at: 2026-12-09T10:43:58Z
+  ghi chú: chạy tay một mình qua cổng tải sau lượt kit (tách khỏi kit từ vòng 1, công cụ ngắt ở 600 s), 504 s, tải trước 2.82 3.43 3.99, tải sau 4.73 5.62 5.06. Lượt đầu của vòng 3 ở be4433aec đỏ đúng một ca «E4b đối chiếu DB máy thu» (app/tests/tin-rao-doi-chieu.test.tsx:96, «tin mang định danh không đọc lại được qua đường công khai»), lỗi có sẵn trên main; #737 sửa ca này đã gộp vào main 812ff8b9.
+  output: |
+    ℹ pass 1501
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 14
+    ℹ todo 0
+    ℹ duration_ms 492024.172625
 
 ## Bàn đo trên M5
 
-- Chấm ở b79cadff1c13a5f6e7af6b258917812e5e034636 (nhánh fix/canh-bao-day-node-on-dinh, nền 83b14f901; đã gộp hồ sơ vòng 1 60103cf15), lượt kit `wf_8a34deef-daa` (vòng 2, --no-carry), mở 04:18Z ngày 09/12 lúc tải 1′ 2,21.
-- Lượt kit chạy E1–E8 và bảy suite. Suite app_ui tách khỏi lượt kit (vòng 1 bị công cụ ngắt ở 600 s) và chạy tay một mình qua cổng tải sau lượt kit: không có mã: lượt chạy tay mở 04:46Z, người chấm dừng ở phút thứ 4 sau phán GS «không cần chờ app_ui» (E6 đã chốt REJECT); không còn tiến trình hay DB thử sót lại — app_ui vòng này ghi «không chạy xong», không ghi «đạt».
-- E9 chạy tay ngoài kit, hai chiều nối nhau, song song lượt kit; sau lượt, launchctl không còn nhãn vh15-thu, thư mục tạm đã xoá.
-- Kiểm thêm bản sửa trap của launchd-m5.sh: chạy probe trong nhóm tiến trình riêng với SIGINT mặc định, gửi SIGINT cho cả nhóm ở giây 25 (như Ctrl-C) → thoát 130 ngay, in «bị ngắt — dọn rồi thoát», nhãn launchd đã gỡ, thư mục tạm đã xoá, không tiến trình sót. (Lần thử đầu khởi chạy nền trong shell không tương tác nên SIGINT bị bỏ qua từ lúc vào — lỗi bàn đo của người chấm, không tính.)
-- Mục ngoài hợp đồng «vh1b-khong-lui đọc skipped/todo» đã sửa: probe chạy trọn cai.test.mjs trước và thêm lỗi khi lượt chạy báo skipped hay todo khác 0; E8 xanh.
-- Kiểm thêm E6 bằng bản chép probe ở thư mục tạm của phiên chấm (chỉ đổi ROOT và thêm vế), không sửa kho.
-- Args của lượt kit bỏ khoá thuocChup, cayChup để vừa lời gọi, như các vòng chấm trước trên M5.
+- Chấm ở 8af11703109e2d61081a91c6f490ba74a611656d (nhánh fix/canh-bao-day-node-on-dinh, merge origin/main 812ff8b9 vào be4433aec, P3 đẩy 09/12, không sửa gì ngoài phần gộp), lượt kit `wf_3ca966b0-36f` (vòng 3, --no-carry, nền origin/main 812ff8b9), mở 10:12Z lúc tải 1′ 3,10. Args bỏ khoá thuocChup, cayChup để vừa lời gọi, như các vòng trước trên M5; E7 mang panel vòng 2.
+- Lượt kit đầu của vòng 3 `wf_0055c9e9-d80` ở be4433aec20964b2f137e70963bd9665b354bc4f (mở 04:59Z): E1–E6, E8 xanh; REJECT chỉ vì suite agent đỏ ca ghi-tam E8 AC-8 (pass 430, fail 1). Kit chỉ đối chứng trên main cho lệnh có eval (acceptance-verify.js dòng 784–788), nên không tự xếp ca này là có sẵn. GS phán: không sửa tay verdict, không ghi REJECT vì lý do duy nhất là lỗi ngoài diff; chờ #729 gộp, P3 lấy main, rồi chấm lại. Chạy tiếp cùng lượt không chạy lại được riêng lệnh agent (cache khớp theo vị trí, lời gọi đầu là lệnh agent với prompt không mang sha) nên GS chọn lượt kit mới, vẫn vòng 3. Dòng run-log của lượt đầu không ghi vào hồ sơ; kết quả lưu ở nhật ký M5.
+- app_ui chạy tay ở be4433aec lúc đó: mã 1, pass 1489, fail 1 (đúng ca E4b có sẵn trên main, GS báo trước); ở 8af117031: mã 0, run_id tay-r3b-app_ui-20261209T103534Z.
+- E9 (hai chiều) và các phép cấy E6 đo ở be4433aec, dùng lại theo phán GS vì mã VH15 không đổi khi lấy main.
+- Kiểm thêm E6 bằng bản chép probe và bản chép scripts/canh-bao-day ở thư mục tạm của phiên chấm, không sửa kho.
 
 ## Known limits
 
 ## Ngoài hợp đồng
 
+Có bảy mục ngoài hợp đồng (sáu của lượt kit, một của người chấm) chờ người quyết ở Cổng 2, đọc trong review-findings.md.
+
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay. Mọi field baseline của round này ghi n-a. Không có eval không-phân-biệt cần liệt kê.
+carried tu round 1 — baseline khong do lai round nay
+
+Không có eval không-phân-biệt cần liệt kê. Baseline các eval máy round này: n-a (không đo lại, evals.yaml không đổi từ lần đo cuối ở round 1). Lệnh suite xanh là regression-guard bình thường.
 
 ## Variance
 
-none — mọi eval chạy một lần và xác định, không eval nào có phương sai.
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: ở 7e3acdfda — REJECT: E6 đỏ vì probe cay-node đếm chữ regex và câu mong đợi của assert là «đỏ gọi tên» (phán GS). Hồ sơ chấm 60103cf15.
-Round 2: ở b79cadff1 — REJECT theo phán GS: E6 đỏ vì ở vế «kiem bỏ xem node» dòng VH15-DO dựng từ plist do test ghi, vế cấy chỉ đổi dấu gạch vẫn được tính «đỏ gọi tên» (6/6). E1–E5, E8, E9 xanh, E7 đề xuất PASS. Suite agent đỏ một ca có sẵn trên main (ghi-tam E8 AC-8, PR #729), không tính. Vòng 3 là vòng cuối theo kit.
+Round 1: baseline đo lần đầu, các eval máy đã được ghi nhận trong run-log.
+Round 2: kết quả REJECT theo run-log (14/14 eval trả về), trả về triển khai; hội đồng E7 chấm PASS, panel giữ lại.
+Round 3: lượt wf_0055c9e9-d80 ở be4433aec REJECT chỉ vì suite agent đỏ lỗi có sẵn trên main (#729), không ghi verdict theo phán GS; nhánh lấy main 812ff8b9; lượt wf_3ca966b0-36f ở 8af11703 — E1–E6, E8, mọi suite xanh, app_ui tay xanh, E9 tay xanh hai chiều; E7 chờ Mạnh nên PENDING-JUDGMENT.
