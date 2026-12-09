@@ -1,0 +1,5 @@
+$ HOME=$(mktemp -d) && mkdir -p $HOME/.config/onehub && echo VAI=gia > $HOME/.config/onehub/hai-may.env && node --import ~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs --input-type=module -e 'const m = await import("./scripts/chep-db-sang-m5.mjs"); try { m.docCauHinh(); console.log("docCauHinh: khong nem"); } catch (e) { console.log("docCauHinh nem: " + e.message); }'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T22:51:28Z · tải 4.95/6.47
+# gia-lap: os.userInfo nem ENOENT
+docCauHinh nem: chep-db-sang-m5: không đọc được thư mục nhà theo passwd (ENOENT) — không rơi về $HOME
+__EXIT=0 · 0s

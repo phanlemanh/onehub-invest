@@ -5,9 +5,9 @@ slug: hang-gia-tren-trang-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: machine-cleared
+status: signed-off
 approved_by: Mạnh
-approved_at: 2026-12-01
+approved_at: 2026-12-06
 design_doc: docs/superpowers/specs/2026-12-01-hang-gia-tren-trang-tin-design.md
 ---
 
@@ -83,6 +83,8 @@ Trục (liệt kê tay, xem dòng `descope` «bỏ coverage-scan» trong sổ):
 - Đổi luật tính hạng hay ngưỡng trong pipeline/sql/422.
 - Hạng cấp toà, tầng (chờ VT1, PL37).
 - Biểu đồ phân bố giá trong nhóm.
+- Tổng số tin có dòng HG1 theo cấp × chiều so với số ghim của bản chép 04/12 trong ±3% (thu phạm vi ở Cổng Bằng chứng vòng 3,
+  GS phán 2026-12-06): chuyển sang hợp đồng mới «câu đếm mốc cố định». E8 vẫn chặn ở lệch 0 mọi ô và hai tập bằng nhau.
 
 ## Notes
 
@@ -93,3 +95,18 @@ Trục (liệt kê tay, xem dòng `descope` «bỏ coverage-scan» trong sổ):
 - Ngoài-4 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Phép tự thử của công cụ đo không thật sự đi qua bộ so sánh, nên có thể báo an toàn khi nó mù trước ngưỡng 50%. Người dùng cuối không thấy gì khác. — `_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts`
 - Ngoài-5 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Dữ liệu thử của một số bài kiểm do tay dựng, không đi qua bước tính hạng thật, nên lệch quy ước dấu có thể lọt. Dữ liệu thật vẫn được đối chiếu ở bước đếm trên bản chép máy thu. — `_acceptance/hang-gia-tren-trang-tin/evals.yaml`
 - Ngoài-6 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Bài kiểm tính chữ kỳ vọng bằng cùng công thức với trang, nên nếu cả hai cùng đảo chiều thì bài kiểm vẫn xanh. Người dùng chưa gặp lỗi nào. — `app/tests/hang-gia-tren-trang-tin.test.tsx`
+- Môi trường đo E8 (GS phán 2026-12-06): trên DB máy thu và M5, hai tên `offer_registry_link` và `registry_buildings` là view, loader không đẩy điều kiện `offer_id` xuống được nên mỗi tin khoảng 13,7 s (94.873 tin khoảng 45 giờ). E8 đo trong DB lượt dùng một lần với hai view dựng thành bảng, giống cloud; dữ liệu lấy từ chính view, đối chứng 20 tin view ↔ bảng trùng 20/20. Tiêu chí E8 không đổi. Bằng chứng: `evidence/E8-m5-bang-giong-cloud-20261206.txt`.
+- Known limits — thu phạm vi ở Cổng Bằng chứng vòng 3 (GS phán 2026-12-06, chờ Mạnh duyệt lại Cổng Phạm vi):
+  - Tổng so số ghim ±3%: câu đếm của probe E8 lọc tin thấy trong 30 ngày tính theo now(), nên trên một bản chép đứng yên
+    tổng trôi xuống theo giờ đo. Bản chép 04/12 12:35Z đo ngày 06/12 lúc 10:46Z: tổng 74.805 so với số ghim 79.172 (−5,5%);
+    theo cấp từ −4,6% (phường · ngang) tới −10,1% (dự án · thấp). Cùng lượt đo này, mọi ô loader khớp câu đếm (lệch 0), hai
+    tập bằng nhau, và hai đối chứng đều đỏ đúng kỳ vọng. Đo lại tổng bằng hợp đồng mới «câu đếm mốc cố định» (mốc giờ cố
+    định thay cho now()). Probe E8 tách mã thoát: chỉ phần này đỏ thì thoát 4 (mã E8 khai kỳ vọng), mọi lỗi khác thoát 1;
+    đối chứng trong cùng lệnh: cấy một ô lệch phải ra 1, bỏ phép so số ghim phải ra 0.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: Chú thích đầu tệp đo còn tả luật so sánh cũ, người duyệt đọc đầu tệp có thể hiểu sai khi nào phép đo báo đạt; Trang tin không đổi.
+  - Ngoài-2: Bài kiểm các ca số lẻ sát biên không thật sự thử phép làm tròn, vì dữ liệu thật đã tròn sẵn; người dùng không thấy khác.
+  - Ngoài-3: Phép tự thử của công cụ đếm tin chưa chứng được nó bắt lệch ở ngưỡng 50%; số đo kém chắc hơn lời mô tả.
+  - Ngoài-4: Phép tự thử của công cụ đo không đi qua bộ so, nên có thể báo an toàn khi nó mù trước ngưỡng 50%; người dùng không thấy khác.
+  - Ngoài-5: Dữ liệu thử của vài bài kiểm dựng tay, không qua bước tính hạng thật, nên lệch quy ước dấu có thể lọt; bước đếm trên dữ liệu thật vẫn đối chiếu.
+  - Ngoài-6: Bài kiểm tính chữ kỳ vọng bằng cùng công thức với trang, nên nếu cả hai cùng đảo chiều thì bài kiểm vẫn xanh.

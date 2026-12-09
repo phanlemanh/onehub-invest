@@ -1,0 +1,16 @@
+✔ đủ số báo trên một tập trộn (1.268042ms)
+✔ biên ngưỡng: đúng 2,0% không cảnh báo, trên 2% cảnh báo, trên 5% dừng mở rộng (1.473417ms)
+✔ khoá gom gồm hội thoại, người gửi, group_layout_id: cùng mã album khác người là hai nhóm (0.130458ms)
+✔ should-NOT-fire: nhóm tổng bằng 1 không vào mẫu số (0.173833ms)
+✔ should-NOT-fire: nhóm mới dưới 10 phút chưa tính thiếu, từ 10 phút thì tính (0.0645ms)
+✔ should-NOT-fire: album vắt qua ranh cửa sổ không tính thiếu; nhóm nằm trọn ngoài cửa sổ không đếm (0.071167ms)
+✔ đếm post 202 trong cửa sổ và item snapshot S03-agent theo finishedAt (1.754208ms)
+✔ phép đo không ghi dữ liệu: chỉ SELECT trong giao dịch READ ONLY (0.27175ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.732834
