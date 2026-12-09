@@ -1,67 +1,67 @@
-# Review findings: lop-bai-dang-chung (vòng 4)
-
-Vòng 4 (vòng thêm theo lời Mạnh «Cho chấm vòng 4») REJECT vì E13c vẫn đỏ ở GN2-AC-5 (xem evidence-report.md). Các mục dưới là phát hiện của lượt kit vòng 4: ba mục đo lường trong hợp đồng, năm mục ngoài hợp đồng.
+# Review findings: lop-bai-dang-chung (round 5)
 
 ## Trong hợp đồng
 
-- **Hình dạng 4 (âm tính một mình): phần sha256 và nguồn ảnh của E6 không có đối chứng dương, nên trên M5 phép so rỗng mà vẫn xanh**
+- **E6 đỏ: thứ tự ảnh ghép đổi theo lớp lần đăng, trần 4 ảnh làm 3 bài của tập đọc đọc một tập ảnh khác**
   AC: AC-5
-  file: `_acceptance/lop-bai-dang-chung/probes/ba-noi-truoc-sau.mjs:139`
-  severity: medium
-  source: measurement
-  detail: AC-5 hứa 'tập sha256 mỗi bài giống hệt' và 'ảnh nguon rieng ⇒ cach rieng, nguon ghep ⇒ suy-ra|album'. Dòng 139 thêm khoá `tap:<post_id>` từ `tap` của napTapDoc. Chính chú thích dòng 136 ghi rằng M5 không có kho ảnh nên `tap` rỗng. Bước `--so` chỉ đòi tổng số khoá `r.so > 0` (dòng 173); tổng này đã đủ nhờ các khoá `bai:` và `chu:` (evidence: 140591 khoá). Vì vậy không có bước nào đòi ít nhất một khoá `tap:`, và kết luận 'sha256 lệch 0' là âm tính rỗng. Ở chế độ nguon-anh cũng vậy: vòng lặp ảnh của `kiemNguon` (dòng 71-75) không chạy khi `tap` rỗng, còn mã thoát 3 ở dòng 153 chỉ xét `cay.size` và `dem.album`, không xét `dem.anh`/`dem.anh_rieng`/`dem.anh_ghep`. Hai luật 'nguon rieng ⇒ cach rieng' và 'nguon ghep ⇒ suy-ra|album' vì thế xanh mà không được đo lần nào.
+  file: `pipeline/lib/vlm-anh.mjs:138`
+  severity: high
+  source: product
+  detail: Lượt tay-r5-E6-20261209T014021Z thoát 1: 6/53 bài tập đọc lệch danh sách sha256 giữa bản trước (5c3cb891f) và HEAD. Chẩn đoán cùng bản chép, cùng kho ảnh tạm (evidence/E6-chan-doan-r5.txt): ở trần 1000 cả 6 bài cùng tập ảnh, chỉ khác thứ tự — việc gán ảnh ghép không đổi. chonTapDoc nay lấy thứ tự ảnh ghép từ l.anh_refs của lanDang thay vì thứ tự bài chỉ-ảnh của ganBaiAnh cũ; danhSachAnh xếp ảnh riêng trước rồi ảnh ghép theo thứ tự chèn và cắt ở TRAN_ANH = 4, nên ba bài có hơn 4 ảnh ghép đọc tập khác (chung 3/4, 3/4, 1/4).
+  rationale: AC-5 hứa tập sha256 mỗi bài của tập đọc giống hệt bản trước; ở trần thật model sẽ nhìn ảnh khác cho các bài này.
 
-- **Hình dạng 3 (đo có mặt thay vì quan hệ): đường ghi của E6 chỉ kiểm cach thuộc tập cho phép, không kiểm cach khớp nguồn của từng ảnh**
-  AC: AC-5
-  file: `agent/tests/vlm-anh-s03-db.itest.ts:702`
+- **Hình dạng 4 (chỉ có phép âm, không đối chứng): E10 nói lát cũ «không tính lệch, kể cả khi có ảnh album», nhưng lát cũ không có ảnh album, và cũng không kiểm cu_khac > 0**
+  AC: AC-8
+  file: `_acceptance/lop-bai-dang-chung/probes/ba-noi.sh:101`
   severity: medium
   source: measurement
-  detail: AC-5 hứa mỗi ảnh trong `silver_labels.probabilities.anh[]` có `cach` đúng nguồn: ảnh riêng là rieng, ảnh ghép là suy-ra hoặc album. Test chỉ assert `x === "rieng" || x === "suy-ra" || x === "album"` cho từng phần tử, cộng thêm `cach.includes("suy-ra")`. Fixture biết trước đúng hai ảnh: ảnh của t_gt2_chu phải là rieng, ảnh ghép t_gt2_anh phải là suy-ra. Dù vậy test không so `cach` với `nguon` của từng ảnh, cũng không deepEqual với ['rieng','suy-ra']. Một bản tác tử ghi 'suy-ra' cho mọi ảnh, hoặc tráo cach giữa hai ảnh, vẫn xanh. Chiều đỏ duy nhất (bỏ cach) chỉ bắt được trường hợp cach vắng mặt.
-
-- **Hình dạng 3 (đo có mặt thay vì quan hệ): E7 kiem-lop chỉ kiểm khoá `cach` có mặt trong ghep, không so với cach của lớp**
-  AC: AC-6
-  file: `_acceptance/lop-bai-dang-chung/probes/gan-nhan.mjs:73`
-  severity: medium
-  source: measurement
-  detail: Điều kiện `ok` gồm `r.ghep.luat === "lan-dang@1" && "cach" in r.ghep && ... chu_ref === l.chu_ref && anh_refs === l.anh_refs`. Với `cach`, phép kiểm chỉ là khoá có mặt (kể cả khi giá trị là null hay sai); không có so sánh `r.ghep.cach === l.cach`. Ràng buộc album duy nhất là đếm `album > 0` khi lớp có album (dòng 79-81). Vì vậy label-ghep có thể ghi 'album' cho một lần đăng suy-ra, hoặc ngược lại cho vài thẻ, mà E7 vẫn xanh. Trong khi đó AC-6 hứa cột ghep mang `cach` của lớp. Phép đo cụm có so quan hệ với lớp, riêng dấu nguồn ghép chỉ được kiểm là có mặt.
+  detail: E10/AC-8 hứa: «lát không luat in riêng, không tính lệch — ca dựng lát cũ có ảnh album vẫn thoát 0». Probe chỉ đòi rc = 0 và grep «lát cũ không luat: [1-9][0-9]* thẻ», tức là chỉ đếm số thẻ của lát cũ. Lát cũ dựng bởi gan-nhan.mjs `dung` (dòng 44-45, 59): `chu = [...album, ...phần còn lại không thuộc album]` với album tối đa 10 phần tử, và gt2-cu = chu.slice(30, 40). Vì vậy lát cũ chỉ gồm lần đăng không album, ghep lại có anh_refs: [], nên không có ảnh album nào. Ca «lát cũ có ảnh album» được tuyên trong expected mà không được dựng ở đâu; do-lan-dang.test.mjs dòng 65 cũng chỉ có thẻ khuôn cũ anh_refs ['A9'] không album. Thêm nữa, kết luận «không tính vào lệch» chỉ dựa vào thoát 0 (phép âm). Không có đối chứng dương rằng lát cũ thật sự khác lớp: không assert «0 khác lớp» > 0, tức cu_khac. Nếu lát cũ trùng lớp thì rc = 0 cũng chẳng chứng minh được gì.
+  rationale: AC-8 ghi rõ lát đóng băng không tính lệch «kể cả khi lát cũ có ảnh album», nhưng probe không dựng ca đó nên điều kiện này chưa được chứng minh.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **lan-dang.mjs chép lại luật hoà của PL28 (totHon) thay vì dùng một luật chung, trái với lời đầu tệp «không viết luật thứ hai»**
-  Người dùng thấy gì: Hai chỗ trong hệ thống có thể chọn bài chữ cho cùng một album theo hai luật hoà hơi khác nhau nếu sau này một chỗ được sửa. Hiện kết quả vẫn khớp nên người dùng chưa thấy gì.
-  Căn cứ: Hiện không làm sai kết quả nào, chỉ có nguy cơ lệch về sau khi có người sửa luật ở một nơi, nên ghi lại là đủ.
-  file: `pipeline/lib/lan-dang.mjs`
+- **pipeline/CLAUDE.md không cập nhật theo lớp lần đăng: transform-media và label-ghep còn ghi luật PL28 qua lib/gop-anh.mjs, thiếu dòng cho do-lan-dang.mjs**
+  Người dùng thấy gì: Tài liệu hướng dẫn cho người và agent làm việc sau còn ghi cách ghép ảnh cũ và thiếu lệnh đo mới, nên dễ hiểu sai nguồn ghép. Sản phẩm chạy đúng, chỉ có chỉ dẫn lệch.
+  Căn cứ: Nhẹ: không ảnh hưởng dữ liệu hay người dùng cuối, chỉ gây hiểu nhầm cho người làm sau, và sửa lại sau rất rẻ.
+  file: `pipeline/CLAUDE.md`
   severity: low
   Đề xuất: known-limits
 
-- **Test đơn vị mới của lớp lần đăng không có trong npm test hay test-nua.json, nên CI không bao giờ chạy**
-  Người dùng thấy gì: Nếu sau này có người sửa nhầm lớp ghép bài ảnh, kiểm tra tự động trước khi gộp có thể vẫn báo xanh. Lỗi chỉ lộ khi chạy bộ nghiệm thu riêng.
-  Căn cứ: Không ảnh hưởng người dùng ngay, nhưng làm mất lưới an toàn cho các lần sửa sau; thêm vào danh sách test là việc rẻ và tách riêng được.
-  file: `pipeline/tests/lan-dang.test.mjs`
-  severity: low
-  Đề xuất: new-contract
-
-- **Cụm album không có bài chữ (chu_ref null, nhiều ảnh) không được khử trùng: nhiều thẻ trong cùng một lát hiện y hệt một cụm**
-  Người dùng thấy gì: Người gắn nhãn có thể gặp nhiều thẻ giống hệt nhau cho cùng một album không có chữ. Họ phải gắn nhãn lặp lại và số «Ghép sai» bị đếm trùng.
-  Căn cứ: Gây việc thừa cho người gắn nhãn và làm số đo lệch nhẹ, nhưng không mất dữ liệu; chỉ xảy ra khi album có mã nên nên xử lý trong một việc riêng.
+- **Album không có bài chữ hiện cùng một cụm trên nhiều thẻ mà không có dấu trùng (trung_voi)**
+  Người dùng thấy gì: Trên màn gắn nhãn, một album ảnh không có bài chữ có thể hiện thành hai thẻ giống hệt nhau, nên người gắn nhãn có thể gắn hai lần cùng một nội dung.
+  Căn cứ: Mức vừa: không mất hay lộ dữ liệu nhưng làm nhãn bị đếm đôi và tốn công người gắn; người dùng tự nhận ra được nhưng khó tránh hết, sửa gọn khi làm riêng.
   file: `pipeline/lib/ghep-mau.mjs`
   severity: medium
   Đề xuất: new-contract
 
-- **Hình dạng 3 (đo có mặt thay vì quan hệ): seed E9 để M = N = 2 ở cả hai thẻ album, nên ảnh chụp không phân biệt được nhãn lấy số từ đâu**
-  Người dùng thấy gì: Ảnh chụp bằng chứng của màn gắn nhãn chưa chứng minh được số «ảnh cùng album» lấy đúng nguồn. Màn thật vẫn đúng theo test khác.
-  Căn cứ: Chỉ làm bằng chứng bằng ảnh yếu hơn, không ảnh hưởng người dùng; test đơn vị đã bù.
-  file: `pipeline/scripts/gt2-ui-seed.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 6 (đường dẫn hardcode ROOT): seed E9 nạp SnapshotWriter từ checkout chính của tác giả khi cây đang kiểm chưa build**
-  Người dùng thấy gì: Kịch bản chấm chỉ chạy đúng trên máy của người làm và dùng bản dựng ở thư mục chính. Người dùng cuối không bị ảnh hưởng.
-  Căn cứ: Chỉ là công cụ nội bộ chạy trên đúng máy này, sửa tốn công mà không đổi gì cho người dùng.
+- **gt2-ui-seed bỏ mất stderr của tiến trình con, lỗi chỉ còn «thoát N»**
+  Người dùng thấy gì: Khi dựng dữ liệu thử cho màn kiểm tra mà bị lỗi, người chạy chỉ thấy mã thoát chứ không thấy lý do thật. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Rất nhẹ: chỉ là công cụ nội bộ để chấm, không chạm dữ liệu thật, lỗi vẫn hiện nên người chạy thử lại và tự gỡ được.
   file: `pipeline/scripts/gt2-ui-seed.mjs`
   severity: low
   Đề xuất: wont-fix
 
-⚠ Cụm ngoài vùng phủ: 3/8 lỗi rơi vào file không bộ đo nào phủ (_acceptance/lop-bai-dang-chung/probes/ba-noi-truoc-sau.mjs, agent/tests/vlm-anh-s03-db.itest.ts, _acceptance/lop-bai-dang-chung/probes/gan-nhan.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+- **Hình dạng 3 (chỉ kiểm chuỗi có mặt trong khi lời hứa là quan hệ M và N): seed E9 cho M = N nên ảnh chụp không phân biệt được nhãn album lấy số từ đâu**
+  Người dùng thấy gì: Ảnh chụp kiểm tra trên giao diện thật không chứng minh được số «ảnh cùng album» lấy đúng nguồn, vì hai con số trùng nhau. Phần này đã được kiểm ở bài test riêng.
+  Căn cứ: Nhẹ: chỉ là bằng chứng quan sát yếu hơn, số hiển thị đã được kiểm bằng test khác nên rủi ro người dùng thấy số sai thấp.
+  file: `pipeline/scripts/gt2-ui-seed.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn của bên đọc): test album_thang trong do-lan-dang.test viết tay album_meta, trái với luật «fixture album rút từ bộ nạp GT0» của hồ sơ**
+  Người dùng thấy gì: Một bài test đếm số ca album thắng luật thời gian dùng dữ liệu album viết tay thay vì lấy từ bộ nạp thật, nên nếu bộ nạp đổi dạng thì test này không báo.
+  Căn cứ: Nhẹ: các test khác đã phủ đường bộ nạp thật, người dùng không thấy ảnh hưởng và sửa sau rẻ.
+  file: `pipeline/tests/do-lan-dang.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 6 (đường dẫn hardcode về gốc kho): seed E9 lấy SnapshotWriter từ ~/dev/onehub-invest khi cây đang kiểm chưa build collector**
+  Người dùng thấy gì: Khi chấm trên máy này, dữ liệu thử có thể được ghi bằng bản bộ ghi ở checkout chính thay vì bản đang kiểm. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Rất nhẹ: chỉ ảnh hưởng công cụ chấm nội bộ trên máy tác giả, có rào bắt trường hợp thiếu album và dễ nhận ra khi chạy lại.
+  file: `pipeline/scripts/gt2-ui-seed.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
