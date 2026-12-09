@@ -1,0 +1,4 @@
+$ node _acceptance/chm-api-sau-insights-410/probes/pham-vi.mjs
+# sha cac6bc40c4f52d191c027b9e0dc1f23a356dec53 · bắt đầu 2026-12-04T13:59:35Z · tải 8.85
+pham-vi: 15 tệp đổi, đều trong ranh giới (gốc 98ffa91bb); chiều đỏ cấy tệp hồ sơ đã ký → đỏ; config.yaml chỉ thêm dòng ht44_pham_vi (cấy dòng lạ → đỏ)
+__EXIT=0 · 0s

@@ -1,0 +1,4811 @@
+{
+ "ghi_chu": "TS1: mỗi tổ hợp (danh mục, loại tin, khoá, chữ nguồn) một tin S06 thật, rút chỉ đọc 05/12 từ bảng stg của S06; chỉ giữ sáu khoá thuộc tính và nhãn của chúng, không định danh tin, người bán hay nguồn.",
+ "dong": [
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):1",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 1,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):1",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 1,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):2",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "floornumber": 12,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 2,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):2",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 2,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):3",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Bắc"
+     }
+    ],
+    "direction": 4,
+    "floornumber": 19,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 3,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):3",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "floornumber": 18,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 3,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):4",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 4,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):4",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 4,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):5",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    },
+    "balconydirection": 5,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):5",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "floornumber": 9,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 5,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):6",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 6,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):6",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "floornumber": 24,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 6,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):7",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 35,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 7,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):7",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 7,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·balconydirection·(không nhãn):8",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 8,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·balconydirection·(không nhãn):8",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "floornumber": 18,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 8,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Bắc"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 3,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Bắc"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 3,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Nam",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 21,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 6,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Nam",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 1,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Tây",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "floornumber": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 6,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Tây",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 1,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Tây Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 6,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Tây Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 6,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Tây Nam",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "floornumber": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 6,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Tây Nam",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 5,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Đông",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 2,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Đông",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 2,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Đông Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "floornumber": 15,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 3,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Đông Bắc",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "floornumber": 24,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 1,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·direction·Hướng Đông Nam",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 15,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 7,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·direction·Hướng Đông Nam",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 9,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 7,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·floornumber·(không nhãn):1",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1010·u·floornumber·(không nhãn):1",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2
+   }
+  },
+  {
+   "nhan": "1010·s·floornumber·(không nhãn):10",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 10,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 7,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·floornumber·(không nhãn):10",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "floornumber": 10,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 5,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·s·furnishing_sell·Bàn giao thô",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "balconydirection": 4,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·furnishing_sell·Hoàn thiện cơ bản",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 8,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·furnishing_sell·Nhà trống",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 6
+   }
+  },
+  {
+   "nhan": "1010·s·furnishing_sell·Nội thất cao cấp",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 9,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 5
+   }
+  },
+  {
+   "nhan": "1010·u·furnishing_sell·Nội thất cao cấp",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "balconydirection": 3,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·furnishing_sell·Nội thất đầy đủ",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·furnishing_sell·Nội thất đầy đủ",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·1",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "1"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·1",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "1"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·3",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "floornumber": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "3"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·Hợp đồng mua bán",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "floornumber": 10,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·Hợp đồng mua bán",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng mua bán"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 1,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·Hợp đồng đặt cọc",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "floornumber": 22,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "balconydirection": 5,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·Hợp đồng đặt cọc",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Hợp đồng đặt cọc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "balconydirection": 1,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·Sổ hồng riêng",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       }
+      ]
+     }
+    },
+    "balconydirection": 2,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·Sổ hồng riêng",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ hồng riêng"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·Đang chờ sổ",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1010·u·property_legal_document·Đang chờ sổ",
+   "category": 1010,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "floornumber": 27,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1010·s·property_legal_document·Đã có sổ",
+   "category": 1010,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Bắc"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Bắc"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Nam",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Nam",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Tây",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Tây",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Tây Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Tây Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Tây Nam",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Tây Nam",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Nam"
+     }
+    ],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Đông",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Đông",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Đông Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Đông Bắc",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·direction·Hướng Đông Nam",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·direction·Hướng Đông Nam",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Nam"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Không có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1020·s·furnishing_sell·Bàn giao thô",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·furnishing_sell·Hoàn thiện cơ bản",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·furnishing_sell·Nhà trống",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·s·furnishing_sell·Nội thất cao cấp",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·furnishing_sell·Nội thất cao cấp",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1
+   }
+  },
+  {
+   "nhan": "1020·s·furnishing_sell·Nội thất đầy đủ",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·furnishing_sell·Nội thất đầy đủ",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1020·s·property_legal_document·Giấy tờ viết tay",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ viết tay"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1020·u·property_legal_document·Giấy tờ viết tay",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ viết tay"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1020·s·property_legal_document·Không có sổ",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Không có sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1020·u·property_legal_document·Không có sổ",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Không có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1020·s·property_legal_document·Sổ chung / công chứng vi bằng",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ chung / công chứng vi bằng"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1020·u·property_legal_document·Sổ chung / công chứng vi bằng",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Tây Bắc"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ chung / công chứng vi bằng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1020·s·property_legal_document·Đang chờ sổ",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông Bắc"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1020·u·property_legal_document·Đang chờ sổ",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Nam"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1020·s·property_legal_document·Đã có sổ",
+   "category": 1020,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1020·u·property_legal_document·Đã có sổ",
+   "category": 1020,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "direction",
+      "label": "Hướng cửa chính",
+      "value": "Hướng Đông"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Bàn giao thô"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Nam",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 3,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Nam",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Tây",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Tây",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Tây Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Tây Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 7,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Tây Nam",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Bàn giao thô"
+     }
+    ],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Tây Nam",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Đông",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Đông",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Đông Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Đông Bắc",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1030·s·direction·Hướng Đông Nam",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 6,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·u·direction·Hướng Đông Nam",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1030·s·floornumber·(không nhãn):1",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 5,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·floornumber·(không nhãn):1",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·floornumber·(không nhãn):10",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "floornumber": 10,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·floornumber·(không nhãn):10",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "floornumber": 10,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3
+   }
+  },
+  {
+   "nhan": "1030·s·furnishing_sell·Bàn giao thô",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Bàn giao thô"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·furnishing_sell·Bàn giao thô",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Bàn giao thô"
+     }
+    ],
+    "floornumber": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·furnishing_sell·Hoàn thiện cơ bản",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 6,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1030·u·furnishing_sell·Hoàn thiện cơ bản",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·furnishing_sell·Nội thất cao cấp",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất cao cấp"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·furnishing_sell·Nội thất cao cấp",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất cao cấp"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 1,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·furnishing_sell·Nội thất đầy đủ",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·furnishing_sell·Nội thất đầy đủ",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·s·property_legal_document·Giấy tờ khác",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·u·property_legal_document·Giấy tờ khác",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ khác"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 2,
+    "property_legal_document": 3
+   }
+  },
+  {
+   "nhan": "1030·s·property_legal_document·Đang chờ sổ",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1030·u·property_legal_document·Đang chờ sổ",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Bàn giao thô"
+     }
+    ],
+    "direction": 2,
+    "floornumber": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Bàn giao thô"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 4,
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1030·s·property_legal_document·Đã có sổ",
+   "category": 1030,
+   "payload": {
+    "type": "s",
+    "params": [
+     {
+      "id": "furnishing_sell",
+      "label": "Tình trạng nội thất",
+      "value": "Hoàn thiện cơ bản"
+     }
+    ],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       },
+       {
+        "id": "furnishing_sell",
+        "label": "Tình trạng nội thất",
+        "value": "Hoàn thiện cơ bản"
+       }
+      ]
+     }
+    },
+    "furnishing_sell": 3,
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1030·u·property_legal_document·Đã có sổ",
+   "category": 1030,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Nam",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Nam"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Nam",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 3,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Tây",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ chung / công chứng vi bằng"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Tây"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Tây",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 2,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Tây Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Tây Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Tây Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 7,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Tây Bắc"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Tây Nam",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Tây Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Tây Nam",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 8,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Tây Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Đông",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Đông",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 1,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Đông Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Đông Bắc",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 5,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·direction·Hướng Đông Nam",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng đất",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·direction·Hướng Đông Nam",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·s·property_legal_document·Giấy tờ viết tay",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Giấy tờ viết tay"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 6
+   }
+  },
+  {
+   "nhan": "1040·s·property_legal_document·Không có sổ",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Không có sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 4
+   }
+  },
+  {
+   "nhan": "1040·s·property_legal_document·Sổ chung / công chứng vi bằng",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Sổ chung / công chứng vi bằng"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 5
+   }
+  },
+  {
+   "nhan": "1040·s·property_legal_document·Đang chờ sổ",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1040·u·property_legal_document·Đang chờ sổ",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 6,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đang chờ sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Đông Nam"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 2
+   }
+  },
+  {
+   "nhan": "1040·s·property_legal_document·Đã có sổ",
+   "category": 1040,
+   "payload": {
+    "type": "s",
+    "params": [],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1040·u·property_legal_document·Đã có sổ",
+   "category": 1040,
+   "payload": {
+    "type": "u",
+    "params": [],
+    "direction": 4,
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "property_legal_document",
+        "label": "Giấy tờ pháp lý",
+        "value": "Đã có sổ"
+       },
+       {
+        "id": "direction",
+        "label": "Hướng cửa chính",
+        "value": "Hướng Bắc"
+       }
+      ]
+     }
+    },
+    "property_legal_document": 1
+   }
+  },
+  {
+   "nhan": "1050·u·furnishing_rent·Nhà trống",
+   "category": 1050,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_rent",
+      "label": "Tình trạng nội thất",
+      "value": "Nhà trống"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_rent",
+        "label": "Tình trạng nội thất",
+        "value": "Nhà trống"
+       }
+      ]
+     }
+    },
+    "furnishing_rent": 3
+   }
+  },
+  {
+   "nhan": "1050·u·furnishing_rent·Nội thất cao cấp",
+   "category": 1050,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_rent",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất cao cấp"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_rent",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất cao cấp"
+       }
+      ]
+     }
+    },
+    "furnishing_rent": 1
+   }
+  },
+  {
+   "nhan": "1050·u·furnishing_rent·Nội thất đầy đủ",
+   "category": 1050,
+   "payload": {
+    "type": "u",
+    "params": [
+     {
+      "id": "furnishing_rent",
+      "label": "Tình trạng nội thất",
+      "value": "Nội thất đầy đủ"
+     }
+    ],
+    "feature_params": {
+     "compare": {
+      "items": [
+       {
+        "id": "furnishing_rent",
+        "label": "Tình trạng nội thất",
+        "value": "Nội thất đầy đủ"
+       }
+      ]
+     }
+    },
+    "furnishing_rent": 2
+   }
+  }
+ ]
+}

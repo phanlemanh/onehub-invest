@@ -1,0 +1,65 @@
+# HG1 E11 (AC-9) — đo lại trên ảnh cố định, lỗi môi trường đo (không phải vòng mới)
+# Ảnh chụp cloud chỉ đọc: pg_dump sale_offers, offer_price_rank, areas 2026-12-05T15:22:57Z–15:28:27Z (giữa sync 15:21:05Z và lượt kế); asset_nodes bằng COPY 15:28:27Z (pg_dump vấp quyền sequence).
+# Nạp vào DB lượt dùng một lần: bash db/db-thu.sh oneinvest_suite_hg1 --chay-trong (cụm riêng, không chạm :5433 oneinvest); s4 P2 cấp 15:30:39Z.
+# Lệnh gốc: node _acceptance/hang-gia-tren-trang-tin/probes/do-cloud.mjs, HG1_CLOUD_DB_URL = DB lượt. Phán GS 05/12: ngả (3) trên Mac mini dưới s4.
+# Tệp chụp không vào git, xoá sau đo.
+db-thu: cụm dùng một lần one-invest-db-thu-7436 cổng 127.0.0.1:32889 — dựng cụm + migration 7 s
+[b] nạp bắt đầu 2026-12-05T15:32:54Z
+NOTICE:  drop cascades to 6 other objects
+drop cascades to constraint market_metrics_area_id_fkey on table market_metrics
+drop cascades to constraint saved_markets_area_id_fkey on table saved_markets
+drop cascades to constraint sale_offers_area_id_fkey on table sale_offer_records
+drop cascades to constraint market_asset_stats_area_id_fkey on table market_asset_stats
+drop cascades to constraint properties_area_id_fkey on table properties
+NOTICE:  drop cascades to 12 other objects
+drop cascades to constraint s08_project_links_asset_node_id_fkey on table s08_project_links
+drop cascades to constraint buildings_region_node_id_fkey on table buildings
+drop cascades to constraint s10_project_links_asset_node_id_fkey on table s10_project_links
+drop cascades to view v_toa_nut_vung
+drop cascades to view registry_buildings
+drop cascades to constraint project_links_asset_node_id_fkey on table project_links
+drop cascades to view offer_project
+drop cascades to view v_lech_cau_truc_s16
+drop cascades to view offer_building
+drop cascades to view offer_unit
+drop cascades to view offer_registry_link
+NOTICE:  drop cascades to 3 other objects
+drop cascades to view v_ruler_p2
+drop cascades to view sellers
+asset_nodes|745
+areas|3355
+offer_price_rank|182656
+sale_offers|182666
+[b] nạp xong 2026-12-05T15:32:57Z
+[b] E11 bắt đầu 2026-12-05T15:32:57Z cmd: node _acceptance/hang-gia-tren-trang-tin/probes/do-cloud.mjs (HG1_CLOUD_DB_URL = DB lượt)
+tin rời tập hiện trong lúc đo: 18
+ô | cấp×chiều: loader / đếm độc lập
+vn-hanoi|sale | du_an|cao: 749/749 · du_an|ngang: 14/14 · du_an|thap: 426/426 · phuong|cao: 1377/1377 · phuong|ngang: 79/79 · phuong|thap: 1580/1580
+  đối chứng bỏ trần lệch ở vn-hanoi|sale: du_an|cao, phuong|cao
+vn-hanoi|rent_lt | du_an|cao: 175/175 · du_an|ngang: 9/9 · du_an|thap: 113/113 · phuong|cao: 1252/1252 · phuong|ngang: 133/133 · phuong|thap: 1444/1444
+  đối chứng bỏ trần lệch ở vn-hanoi|rent_lt: phuong|cao, du_an|cao
+vn-hcmc|sale | du_an|cao: 947/947 · du_an|ngang: 80/80 · du_an|thap: 602/602 · phuong|cao: 8586/8586 · phuong|ngang: 352/352 · phuong|thap: 9827/9827
+  đối chứng bỏ trần lệch ở vn-hcmc|sale: phuong|cao, du_an|cao
+vn-hcmc|rent_lt | du_an|cao: 2419/2419 · du_an|ngang: 200/200 · du_an|thap: 1542/1542 · phuong|cao: 18675/18675 · phuong|ngang: 1235/1235 · phuong|thap: 22498/22498
+  đối chứng bỏ trần lệch ở vn-hcmc|rent_lt: phuong|cao, du_an|cao
+vn-da-nang|sale | du_an|cao: 50/50 · du_an|ngang: 3/3 · du_an|thap: 18/18 · phuong|cao: 747/747 · phuong|ngang: 31/31 · phuong|thap: 891/891
+  đối chứng bỏ trần lệch ở vn-da-nang|sale: du_an|cao, phuong|cao
+vn-da-nang|rent_lt | du_an|cao: 136/136 · du_an|ngang: 13/13 · du_an|thap: 102/102 · phuong|cao: 1317/1317 · phuong|ngang: 132/132 · phuong|thap: 1908/1908
+  đối chứng bỏ trần lệch ở vn-da-nang|rent_lt: phuong|cao, du_an|cao
+vn-hai-phong|sale | phuong|cao: 18/18 · phuong|ngang: 5/5 · phuong|thap: 29/29
+  đối chứng bỏ trần lệch ở vn-hai-phong|sale: phuong|cao
+vn-hai-phong|rent_lt | (không tin)
+vn-hung-yen|sale | du_an|cao: 6/6 · du_an|ngang: 4/4 · du_an|thap: 5/5
+vn-hung-yen|rent_lt | (không tin)
+(khác)|* | (không tin)
+TỔNG 79729 · du_an|cao 4482 · du_an|ngang 323 · du_an|thap 2808 · phuong|cao 31972 · phuong|ngang 1967 · phuong|thap 38177
+tập sale: loader 33191 (trước) / 33191 (sau) · câu đếm 33191
+  đối chứng tập sale: câu đếm bỏ cửa sổ 30 ngày (70086) bị bắt (đúng kỳ vọng)
+tập rent_lt: loader 65707 (trước) / 65707 (sau) · câu đếm 65707
+  đối chứng tập rent_lt: câu đếm bỏ cửa sổ 30 ngày (101370) bị bắt (đúng kỳ vọng)
+đối chứng đỏ: kỳ vọng bỏ trần lệch 7 ô qua cùng bộ so (đúng kỳ vọng)
+LỆCH:
+du_an|ngang: 323 lệch quá 3% số ghim 04/12 (346) — xét bản chép mới
+phuong|ngang: 1967 lệch quá 3% số ghim 04/12 (2034) — xét bản chép mới
+[b] E11 xong 2026-12-05T15:50:20Z mã 1, 1043 s
+mã 1 lúc 2026-12-05T15:50:20Z

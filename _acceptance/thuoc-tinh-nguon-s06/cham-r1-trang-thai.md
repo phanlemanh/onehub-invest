@@ -1,0 +1,3 @@
+- 2026-12-06T03:59:30Z WIP chấm-2 vòng 1 ＠756c7526e: xanh E1–E7 (E5 ba ảnh), suite app, portal_static, ui_lint_rules, agent. Đang chạy pipeline_a; còn pipeline_b, app_ui, pipeline_that (khe một mình, tải < 6). Chưa có báo cáo.
+- 2026-12-06T06:00:34Z XONG vòng 1: verdict FAIL ＠756c7526e — bảy eval đạt; pipeline_a, pipeline_b đỏ do hàng (5 ca view «cannot drop columns from view», 1 ca test-nua.json); đối chứng nền main c2ce19ce 21/21. recheck-evidence mã 0.
+- 2026-12-06T06:52:59Z XONG vòng 2: verdict PASS ＠d4437834 — pipeline_a, pipeline_b xanh (502/0, 984/0); E1–E7 và sáu suite còn lại mang sang vòng 1. recheck-evidence mã 0.

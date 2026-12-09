@@ -123,7 +123,7 @@ export async function docGiaTriNguonGhi(c) {
 // Trần: tổng tin S03 gỡ thêm không quá TRAN_GO_PHAN của tập S03 trước khi gỡ — lớp gỡ phình ra thì ca đỏ nêu số, không lặng
 // lẽ co tập so; sàn SAN_TIN_S03 / SAN_TIN_SO_VOI_G vẫn áp sau khi gỡ. Assert lệch không đổi.
 export const NHAN_TRAI_TINH = "du-an-trai-tinh";
-/** Phần tối đa của tập S03 được gỡ thêm (goXa + traiTinh). Đo 01/12 trên DB máy thu: 32 tin trái tỉnh / 2.784 tin S03 đem so ≈ 1,1%. */
+/** Phần tối đa của tập S03 được gỡ thêm (goXa + traiTinh + baiAnh). Đo 01/12 trên DB máy thu: 32 tin trái tỉnh / 2.784 tin S03 đem so ≈ 1,1%. */
 export const TRAN_GO_PHAN = 0.05;
 
 /** Tin S03 sống mang nhãn trái tỉnh của DV5 ở field_provenance.area_id.nguon. */
@@ -134,16 +134,31 @@ export async function docTinTraiTinh(c) {
   return new Set(rows.map((r) => r.offer_id));
 }
 
-/** Gỡ khỏi tập so: troXa (cột trỏ xã danh bạ, như cũ), goXa, traiTinh — trả tập còn lại và số gỡ từng lớp (S03, S06). */
-export function locTapSo(tin, { troXa, goXa = new Set(), traiTinh = new Set() }) {
-  const lopS03 = (o) => (troXa.has(o) ? "troXa" : goXa.has(o) ? "goXa" : traiTinh.has(o) ? "traiTinh" : null);
-  const go = { troXa: 0, goXa: 0, traiTinh: 0 };
+// px1-ac10-go-tin-bai-anh (GS giao 09/12): từ khi công tắc GT9 bật (from_date 2026-12-09) ca đỏ «lệch 13» — 13 tin S03 «lưu null
+// · mới vn-hcmc», cả 13 dựng từ một bài có outcome=accepted trong s03_image_post_reads (119). Đường GT9 (bài chỉ có ảnh thành tin
+// từ nhãn đọc gộp, luật Mạnh ký) ghi khu null, lớp registry_inherit/du-an sau đó gán phường; bộ gán trước 084 đọc chữ bài và
+// nhóm nên không tái tạo được giá trị nguồn ghi của đường ấy. Lớp gỡ thứ ba:
+//   · baiAnh    — tin S03 sống dựng từ bài ảnh GT9 đã nhận; chịu chung trần TRAN_GO_PHAN với goXa + traiTinh.
+/** Tin S03 sống dựng từ bài ảnh GT9 đã nhận (outcome=accepted ở s03_image_post_reads); bảng chưa có (chưa áp 119) → rỗng. */
+export async function docTinBaiAnh(c) {
+  const { rows: [co] } = await c.query(`SELECT to_regclass('s03_image_post_reads') IS NOT NULL AS ok`);
+  if (!co.ok) return new Set();
+  const { rows } = await c.query(
+    `SELECT o.offer_id FROM sale_offer_records o WHERE o.source = 'S03' AND o.retired_at IS NULL
+       AND EXISTS (SELECT 1 FROM s03_image_post_reads s WHERE s.outcome = 'accepted' AND s.post_id = ANY(o.post_ids))`);
+  return new Set(rows.map((r) => r.offer_id));
+}
+
+/** Gỡ khỏi tập so: troXa (cột trỏ xã danh bạ, như cũ), goXa, traiTinh, baiAnh — trả tập còn lại và số gỡ từng lớp (S03, S06). */
+export function locTapSo(tin, { troXa, goXa = new Set(), traiTinh = new Set(), baiAnh = new Set() }) {
+  const lopS03 = (o) => (troXa.has(o) ? "troXa" : goXa.has(o) ? "goXa" : traiTinh.has(o) ? "traiTinh" : baiAnh.has(o) ? "baiAnh" : null);
+  const go = { troXa: 0, goXa: 0, traiTinh: 0, baiAnh: 0 };
   const s03 = tin.s03.filter((x) => { const l = lopS03(x.o.offer_id); if (l) go[l] += 1; return !l; });
   const s06 = tin.s06.filter((x) => { if (troXa.has(x.offer)) { go.troXa += 1; return false; } return true; });
-  const them = go.goXa + go.traiTinh;
+  const them = go.goXa + go.traiTinh + go.baiAnh;
   const tran = Math.floor(tin.s03.length * TRAN_GO_PHAN);
   if (them > tran) {
-    throw new Error(`PX1-AC-10 gỡ thêm ${them} tin S03 (goXa ${go.goXa} · traiTinh ${go.traiTinh}) vượt trần ${tran} = ${TRAN_GO_PHAN * 100}% của ${tin.s03.length}`);
+    throw new Error(`PX1-AC-10 gỡ thêm ${them} tin S03 (goXa ${go.goXa} · traiTinh ${go.traiTinh} · baiAnh ${go.baiAnh}) vượt trần ${tran} = ${TRAN_GO_PHAN * 100}% của ${tin.s03.length}`);
   }
   return { tin: { ...tin, s03, s06 }, go, tran };
 }
@@ -162,17 +177,18 @@ export function soVoiNguonGhi(tin, g, bc, { san = 0, sanG = 0 } = {}) {
 test("PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi", (t) => chuaAp084(t, async (c, { troXa, goXa }) => {
   const tinDu = await docTinNoi(c);
   // Tin mà khu lưu do bản sau 084 ghi (cột trỏ xã danh bạ, đã gỡ ở chuaAp084; hay G trỏ xã danh bạ) và tin mang nhãn trái
-  // tỉnh của DV5 không có giá trị «trước 084» để so — gỡ, đếm từng lớp, chịu trần (locTapSo).
+  // tỉnh của DV5, tin dựng từ bài ảnh GT9 không có giá trị «trước 084» để so — gỡ, đếm từng lớp, chịu trần (locTapSo).
   const traiTinh = await docTinTraiTinh(c);
-  const { tin, go, tran } = locTapSo(tinDu, { troXa, goXa, traiTinh });
-  assert.ok(tinDu.s06.length + tinDu.s03.length - tin.s06.length - tin.s03.length <= troXa.size + goXa.size + traiTinh.size,
-    "chỉ được bỏ tin trỏ xã danh bạ (cột hay G) hoặc mang nhãn trái tỉnh");
+  const baiAnh = await docTinBaiAnh(c);
+  const { tin, go, tran } = locTapSo(tinDu, { troXa, goXa, traiTinh, baiAnh });
+  assert.ok(tinDu.s06.length + tinDu.s03.length - tin.s06.length - tin.s03.length <= troXa.size + goXa.size + traiTinh.size + baiAnh.size,
+    "chỉ được bỏ tin trỏ xã danh bạ (cột hay G), mang nhãn trái tỉnh hoặc dựng từ bài ảnh GT9");
   const { g, de, matGoc } = await docGiaTriNguonGhi(c);
   assert.deepEqual(matGoc.slice(0, 10), [], `PX1-AC-10 nhãn đè thiếu goc ở ${matGoc.length} tin`);
   const bc = await dungBoiCanh(c);
   const { lech, soTin, soG } = soVoiNguonGhi(tin, g, bc, { san: SAN_TIN_S03, sanG: SAN_TIN_SO_VOI_G });
   console.log(`# PX1-AC-10 đem so: S06 ${tin.s06.length} · S03 ${tin.s03.length} (trong đó ${soG} so với giá trị nguồn ghi vì cột bị lớp sau đè) · tin trỏ xã danh bạ đã gỡ, không so ${troXa.size} · cột bị đè toàn bộ S03 sống theo nhãn ${JSON.stringify(de)}`);
-  console.log(`# PX1-AC-10 gỡ khỏi tập so: cột trỏ xã danh bạ ${go.troXa} · G trỏ xã danh bạ ${go.goXa} · nhãn ${NHAN_TRAI_TINH} ${go.traiTinh} · trần gỡ thêm ${tran}`);
+  console.log(`# PX1-AC-10 gỡ khỏi tập so: cột trỏ xã danh bạ ${go.troXa} · G trỏ xã danh bạ ${go.goXa} · nhãn ${NHAN_TRAI_TINH} ${go.traiTinh} · trần gỡ thêm ${tran} · bài ảnh GT9 ${go.baiAnh}`);
   assert.ok(soTin > 0);
   assert.deepEqual(lech.slice(0, 10), [], `PX1-AC-10 lệch ${lech.length}`);
   // Đối soát: so với cột như cũ thì mọi tin lệch đều là tin có cột bị đè — không tin nào lệch vì lý do khác bị G che.
@@ -182,6 +198,26 @@ test("PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi", (t) =
   console.log(`# PX1-AC-10 so với cột như cũ: lệch ${lechCot.length}, ngoài tập bị đè ${ngoai.length}`);
   assert.deepEqual(ngoai.slice(0, 10), [], `PX1-AC-10 ${ngoai.length} tin lệch so với cột mà không bị lớp sau đè`);
 }));
+
+// px1-ac10-go-tin-bai-anh chiều đỏ, thuần (không DB): bỏ lớp baiAnh thì tin bài ảnh còn trong tập so; có lớp thì đúng các tin ấy
+// rời tập so và được đếm; lớp baiAnh chịu chung trần với goXa + traiTinh, vượt thì ném nêu số từng lớp.
+test("PX1-AC-10 chiều đỏ: lớp bài ảnh GT9 — bỏ lớp thì tin bài ảnh còn trong tập so; có lớp thì rời, được đếm; quá trần chung thì ném", () => {
+  const tin = { s06: [{ offer: "s06-a" }], s03: Array.from({ length: 40 }, (_, i) => ({ o: { offer_id: `s03-${i}` } })) };
+  const baiAnh = new Set(["s03-1", "s03-2"]);
+  const ids = (r) => r.tin.s03.map((x) => x.o.offer_id);
+  const khong = locTapSo(tin, { troXa: new Set() });
+  assert.ok(ids(khong).includes("s03-1") && ids(khong).includes("s03-2"), "bỏ lớp baiAnh mà tin bài ảnh đã rời tập so");
+  assert.equal(khong.go.baiAnh, 0);
+  const co = locTapSo(tin, { troXa: new Set(), baiAnh });
+  assert.deepEqual(tin.s03.map((x) => x.o.offer_id).filter((o) => !ids(co).includes(o)), ["s03-1", "s03-2"], "lớp baiAnh gỡ sai tin");
+  assert.deepEqual(co.go, { troXa: 0, goXa: 0, traiTinh: 0, baiAnh: 2 });
+  assert.equal(co.tin.s06.length, 1, "lớp baiAnh không được chạm S06");
+  // Trần = floor(40 × 5%) = 2: ba tin bài ảnh, hay một G trỏ xã + hai bài ảnh, đều vượt.
+  assert.throws(() => locTapSo(tin, { troXa: new Set(), baiAnh: new Set(["s03-1", "s03-2", "s03-3"]) }),
+    /PX1-AC-10 gỡ thêm 3 tin S03 \(goXa 0 · traiTinh 0 · baiAnh 3\) vượt trần 2/);
+  assert.throws(() => locTapSo(tin, { troXa: new Set(), goXa: new Set(["s03-9"]), baiAnh }),
+    /PX1-AC-10 gỡ thêm 3 tin S03 \(goXa 1 · traiTinh 0 · baiAnh 2\) vượt trần 2/);
+});
 
 test("PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném", (t) => chuaAp084(t, async (c, { troXa }) => {
   const tin = await docTinNoi(c);

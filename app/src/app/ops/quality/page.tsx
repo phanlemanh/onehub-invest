@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { AirdnaMarketsTable, CalibrationEmptyLine, CalibrationTable, TruthfulCoverageTable } from "@/components/ops/quality-tables";
 import { DoHangNgay, DoHangNgaySkeleton } from "@/components/ops/quality/do-hang-ngay";
+import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
 import { LamGiau, LamGiauSkeleton } from "@/components/ops/quality/lam-giau";
 import { PageHeader } from "@/components/page/page-header";
@@ -10,7 +11,7 @@ import { RegionError } from "@/components/states/region-error";
 import { StatTiles } from "@/components/page/stat-tiles";
 import type { StatTile } from "@/components/page/tiers";
 import { splitCalibrated } from "@/lib/calibration";
-import { latDo, loadDo1, type LatDo } from "@/lib/do-hang-ngay";
+import { latDo, loadDo1, loadMucGan, loaiMucGan, nguonMucGan, type LatDo } from "@/lib/do-hang-ngay";
 import { fmtInt } from "@/lib/format";
 import { dqSection, loadDqChecks } from "@/lib/dq-checks";
 import { getAreaNames, getRulerHealth } from "@/lib/ops-queries";
@@ -35,6 +36,12 @@ async function DoHangNgayKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Recor
   return <DoHangNgay data={await loadDo1(pool)} lat={lat} areaNames={areaNames} />;
 }
 
+/** DA14: khung «Mức gắn» tải riêng như khối DO1 — lỗi đọc chỉ thay vùng này bằng Alert + «Thử lại». */
+async function MucGanKhoi({ nguon, loai, areaNames }: { nguon: string; loai: string; areaNames: Record<string, string> }) {
+  return <MucGan data={await loadMucGan(pool)} nguon={nguon} loai={loai} areaNames={areaNames} />;
+}
+
+
 /** DO3: khối «Làm giàu» tải riêng như khối DO1 — lỗi đọc bảng kiểm chỉ thay vùng này bằng Alert + «Thử lại». */
 async function LamGiauKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<string, string> }) {
   return <LamGiau data={await loadLamGiau(pool)} lat={lat} areaNames={areaNames} />;
@@ -45,8 +52,12 @@ async function LamGiauKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<s
 type QualityPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function QualityPage({ searchParams }: QualityPageProps) {
-  const latTho = (await searchParams)["lat-do"];
+  const sp = await searchParams;
+  const latTho = sp["lat-do"];
   const lat = latDo(Array.isArray(latTho) ? latTho[0] : latTho);
+  const mot = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
+  const nguonMg = nguonMucGan(mot("muc-gan"));
+  const loaiMg = loaiMucGan(mot("muc-gan-loai"));
   const ruler = await getRulerHealth();
   // ON9: bản mới nhất theo (kiểm, đối tượng) — bảng và số đầu trang cùng một nguồn (dqSection bên dưới).
   const { rows: dqRaw } = await loadDqChecks(pool);
@@ -99,6 +110,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       <RegionError what="số đo hằng ngày">
         <Suspense fallback={<DoHangNgaySkeleton />}>
           <DoHangNgayKhoi lat={lat} areaNames={areaNames} />
+        </Suspense>
+      </RegionError>
+      <RegionError what="số mức gắn">
+        <Suspense fallback={<MucGanSkeleton />}>
+          <MucGanKhoi nguon={nguonMg} loai={loaiMg} areaNames={areaNames} />
         </Suspense>
       </RegionError>
       <RegionError what="số đo làm giàu">

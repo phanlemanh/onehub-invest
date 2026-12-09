@@ -1,0 +1,12 @@
+$ bash _acceptance/chm-api-sau-insights-410/probes/ghim-lech.sh
+# sha 9a0fab01f7f8a27fc27810525860ec9f100c7c12 · bắt đầu 2026-12-04T14:01:52Z · tải 25.00
+ok   mã không có thị trường → thoát 2, gọi tên vn-tinh-khong-co
+     chm: danh sách ghim lệch DB oneinvest: vn-tinh-khong-co (không có thị trường) — mã ngắn không có hay tiền tố không khớp tên
+ok   tiền tố không khớp tên (Tỉnh An Giang ghi vn-thanh-pho-) → thoát 2, gọi tên vn-thanh-pho-an-giang
+     chm: danh sách ghim lệch DB oneinvest: vn-thanh-pho-an-giang (Tỉnh An Giang) — mã ngắn không có hay tiền tố không khớp tên
+ok   mã trùng (31 mã khác nhau) → thoát 2, gọi tên 31 mã khác nhau
+     chm: danh sách ghim có 31 mã khác nhau, chờ 32
+ok   đối chứng xanh: danh sách ghim thật → chế độ ma thoát 0 (MA PASS)
+ghim-lech: PASS (3 ca lệch dừng mã 2 gọi tên, đối chứng xanh)
+__EXIT=0 · 2s
+cay sach sau
