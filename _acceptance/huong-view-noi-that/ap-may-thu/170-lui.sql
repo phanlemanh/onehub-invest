@@ -15,9 +15,14 @@ DO $lui$
 DECLARE
   v record;  -- không đặt tên «r»: trùng bí danh pg_rewrite trong câu dưới, PL/pgSQL thay nhầm
   dinh_nghia text := pg_get_viewdef('sale_offers'::regclass, true);
-  duoi constant text := E',\n    "view"\n   FROM sale_offer_records';
+  -- pg_get_viewdef in cột view KHÔNG nháy (VIEW là từ khoá không dành riêng); 170 ghi có nháy. Nhận cả hai dạng.
+  duoi text;
 BEGIN
-  IF position(duoi IN dinh_nghia) = 0 THEN
+  IF position(E',\n    view\n   FROM sale_offer_records' IN dinh_nghia) > 0 THEN
+    duoi := E',\n    view\n   FROM sale_offer_records';
+  ELSIF position(E',\n    "view"\n   FROM sale_offer_records' IN dinh_nghia) > 0 THEN
+    duoi := E',\n    "view"\n   FROM sale_offer_records';
+  ELSE
     RAISE EXCEPTION '170-lui: view sale_offers không kết thúc bằng cột "view" của 170 — lùi tay';
   END IF;
   CREATE TEMP TABLE lui170_phu ON COMMIT DROP AS
