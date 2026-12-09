@@ -1,5 +1,7 @@
 # dead-man-ngoai-may (VH4) Implementation Plan
 
+Duyệt kế hoạch (Cổng 1.5): đã duyệt — Mạnh «VH4 kế hoạch: duyệt» 09/12 (sổ gate1.5, kế hoạch ở fbc32253).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Một job GitHub Actions 30′ đọc ba giá trị tổng hợp của `ops_heartbeat` qua route chỉ-đọc mới bằng token máy
