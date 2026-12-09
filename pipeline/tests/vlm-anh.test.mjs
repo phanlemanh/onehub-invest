@@ -101,6 +101,21 @@ test("GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và
   assert.deepEqual(tap[0].anh.map((x) => [x.nguon, x.cach]), [["rieng", "rieng"]]);
 });
 
+test("GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào như ganBaiAnh cũ, không theo giờ đăng — trần 4 cắt đúng tập cũ", (t) => {
+  const { goc, ghi } = gocTam(t);
+  // Thứ tự đầu vào ngược giờ đăng: bản cũ lấy a4, a3, a2, a1; xếp theo giờ sẽ lấy a0..a3 (tập khác, như 3/53 bài vòng 5).
+  const posts = [{ post_id: "c", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI }];
+  const media = new Map();
+  for (const i of [4, 3, 2, 1, 0]) {
+    const pid = `a${i}`;
+    posts.push({ post_id: pid, text: "https://example.test/g.jpg", snapshot_id: SNAP, posted_at: luc(10 * (i + 1)), ...NGUOI });
+    media.set(pid, { snapshot_id: SNAP, media_files: [ghi(`${pid}.jpg`, anhSo(200 + i))] });
+  }
+  const { tap } = chonTapDoc(posts, media, { goc });
+  assert.equal(tap.length, 1, "đối chứng: bài chữ phải vào tập đọc");
+  assert.deepEqual(tap[0].anh.map((x) => x.sha256), [4, 3, 2, 1].map((i) => sha(anhSo(200 + i))), "GT2 AC-5 thứ tự ảnh ghép lệch thứ tự bài đầu vào");
+});
+
 /**
  * Client giả cho napTapDoc: trả dòng theo câu SQL (loadStgPosts, docAlbum kiểm cột + đọc album, media). Không DB.
  * `coCot` false = DB chưa áp migration album của GT0.

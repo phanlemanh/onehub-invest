@@ -135,8 +135,12 @@ export function chonTapDoc(posts, media, opts = {}) {
   const baiAnh = that.filter((p) => laChiAnh(p.text));
   // GT2: ảnh theo lần đăng của lớp chung (lib/lan-dang.mjs) — cùng lớp với transform-media và màn gắn nhãn.
   const { lan, theoBai } = lanDang(that);
+  // Thứ tự ảnh ghép giữ như ganBaiAnh cũ (thứ tự bài đầu vào), không theo giờ đăng của lớp: trần TRAN_ANH cắt sau thứ tự
+  // này, đổi thứ tự là đổi tập ảnh model nhìn (AC-5, E6 vòng 5).
+  const thuTu = new Map(baiAnh.map((a, i) => [a.post_id, i]));
+  const viTri = (id) => thuTu.get(id) ?? Number.MAX_SAFE_INTEGER;
   const theoChu = new Map();
-  for (const l of lan.values()) if (l.chu_ref) theoChu.set(l.chu_ref, l.anh_refs);
+  for (const l of lan.values()) if (l.chu_ref) theoChu.set(l.chu_ref, [...l.anh_refs].sort((x, y) => viTri(x) - viTri(y) || x.localeCompare(y)));
   // Bài chỉ-ảnh kèm `cach` của lớp (album · suy-ra; không có lần đăng → null): phép đo E6 kiểm quan hệ nguồn mà không cần kho ảnh.
   for (const a of baiAnh) {
     const vt = theoBai.get(a.post_id);
