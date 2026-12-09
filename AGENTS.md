@@ -184,11 +184,19 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    và L3 mở cho mọi đối tác; owner tắt được từng khách; hạn mức tin có liên hệ mỗi ngày theo khách (tổng mọi khoá của khách; Mạnh duyệt PB18 02/12). Cổng Invest giữ nút «Xem số».
    Không bao giờ ra API: ngày sinh, giới tính, mã tài khoản Zalo, tin S02 và S08. Lời này chưa phủ DDL, quyền role trên cloud,
    triển khai và cấp khoá thật đầu tiên.
+   **Ảnh thu nhỏ qua mặt API** (Mạnh chốt 2026-12-02 ở Cổng Phạm vi AC1, nguyên văn «có, sửa luật 6 cho mặt API», sửa đổi lời
+   02/11 và ADR-0007; ROADMAP §3 mục 75): mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như
+   cổng Invest.
 7. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract kèm audit + evidence; quyết định
    ghi dữ liệu đi qua người (`/ops/review`) hoặc luật xác định.
    **Thang tự chủ nấc 0–4** (Mạnh chốt 2026-11-21, ROADMAP §3 mục 61): mỗi loại việc gắn hay duyệt một nấc, lên nấc là chữ ký
    của Mạnh cho từng ô; từ nấc 2 máy chỉ bấm Lưu vào lớp chờ và DB ghi ai lưu, model, nấc, giờ người duyệt. Không bao giờ quá
    nấc 1: ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội.
+   <!-- <<<LUAT7-GT9 -->
+   **Ngoại lệ bài S03 chỉ có ảnh** (Mạnh chốt 2026-11-18 22:23Z = 05:23 19/11 giờ VN, «Tự vào kho», ADR-0018, hàng GT9): nhãn đọc gộp đã có của bài S03
+   chỉ có ảnh được thành tin trong kho máy thu qua bộ luật xác định `pipeline/lib/bai-anh-thanh-tin.mjs`, không qua duyệt tay; có sổ
+   dấu vết, công tắc tắt được; tin sai tối đa cận trên Wilson 95% 10% trên mẫu 100 tin, vượt thì tắt. Mọi đường khác của luật 7 giữ nguyên.
+   <!-- LUAT7-GT9>>> -->
 8. **An toàn Zalo**: agent KHÔNG BAO GIỜ gửi tin vào nhóm xã hội (lockdown 7 lớp + watchdog;
    đã có 2 sự cố). Đừng đụng cấu hình OpenClaw khi chưa đọc `docs/ops/runtime-map.md`.
 9. **Cổng (portals.md)**: mọi trang thuộc Invest (`/vn/**`, công khai) hoặc Ops (`/ops/**`,

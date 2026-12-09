@@ -130,6 +130,8 @@ _Avoid_: master data, MDM
 - Slug URL: `properties`
 _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói về tin
 
+**Không có vị trí**: Nhãn dòng riêng của một nguồn danh mục ở chân ô «Mã nguồn chưa nối» trên `/ops/registry` khi nguồn không có địa chỉ, điểm hay tỉnh (hôm nay là S10). Luật nối chặn cùng tỉnh nên dự án của nguồn ấy không nối được và không cộng vào ô. Code `NGUON_KHONG_VI_TRI` (`app/src/lib/ops/registry/doc.ts`), lý do `khong-vi-tri` trong `project_links`. _Avoid_: «thiếu tỉnh», «lỗi nguồn».
+
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
@@ -634,6 +636,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Pháp lý | `documents_available` | DocumentsAvailable | — | `da_co_so` «Đã có sổ» · `dang_cho_so` «Đang chờ sổ» · `so_hong_rieng` «Sổ hồng riêng» · `hop_dong_dat_coc` «Hợp đồng đặt cọc» · `hop_dong_mua_ban` «Hợp đồng mua bán» · `khong_co_so` «Không có sổ» · `so_chung_vi_bang` «Sổ chung / công chứng vi bằng» · `giay_to_viet_tay` «Giấy tờ viết tay» · `giay_to_khac` «Giấy tờ khác» |
 | Dải tầng | `floor_band` | local | — | `lower` «Tầng thấp» · `middle` «Tầng trung» · `upper` «Tầng cao» |
 | View | `view` | View | — | `city` «Thành phố» · `lake` «Hồ» · `river` «Sông» · `park_greenbelt` «Công viên» · `garden` «Vườn, nội khu» · `pool` «Bể bơi» · `panoramic` «Toàn cảnh» · `other` «Khác» |
+| Kết quả kiểm ảnh | `media_check_result` | local | `media_anh_kiem.ket_qua` | `cong_khai` «Công khai» · `giay_to` «Giấy tờ» · `lo_nguon` «Lộ dấu nguồn» · `loi_doc` «Lỗi đọc tệp» · `loi_model` «Lỗi model» · `qua_nho` «Ảnh quá nhỏ» |
 | Phí đã gồm | `rent_includes` | RentIncludes | — | `management` «Phí quản lý» · `electricity` «Điện» · `water` «Nước» · `internet` «Internet» · `none` «Không gồm gì» · `other` «Khác» |
 | Cơ sở giá | `price_basis` | local | — | `net` «Thu về (NET)» · `gom_phi` «Đã gồm phí» · `chua_gom_phi` «Chưa gồm phí» |
 

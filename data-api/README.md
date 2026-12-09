@@ -252,6 +252,36 @@ Key tables:
 3. Deploy this repo
 4. Apply `db/schema.sql`, then `seed.sql`
 
+### Vercel
+
+`vercel.json` pins the **Hono** framework preset: Vercel builds `src/app.ts` (its default export is the Hono app) into
+one function behind a catch-all route, so `/health`, `/openapi.json` and `/v1/*` are served at the domain root. Set
+`DATABASE_URL` for the Production environment; leave `DATA_API_AUTH` unset (keys are checked against `api_keys`).
+
+Before pushing a change to `vercel.json` or the entry files, build it on your machine the way Vercel will — no deploy,
+no network call to Vercel:
+
+```bash
+node scripts/kiem-vercel-build.mjs        # vercel build in a temp copy, then /health 200 and 401 without a key
+```
+
+After a deployment, and after a rollback, check the live URL:
+
+```bash
+bash scripts/kiem-ban-chay.sh https://<your-domain> <API_VERSION>   # /health 200 with version (= API_VERSION) · /v1/markets without key → 401
+```
+
+Roll back production to the previous deployment that worked:
+
+```bash
+vercel ls onehub-data-api                         # find the previous deployment with status Ready
+vercel rollback <previous-deployment-url> --yes   # production domain points to it again (no rebuild)
+bash scripts/kiem-ban-chay.sh https://<your-domain>
+vercel promote <fixed-deployment-url> --yes       # later: undo the rollback once a fixed build is Ready
+```
+
+After `vercel rollback`, new pushes still build but do not take the production domain until you run `vercel promote`.
+
 ### Docker
 
 ```bash
