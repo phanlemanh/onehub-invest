@@ -77,7 +77,7 @@ export async function chay({ argv = process.argv.slice(2), home = homedir(), env
   let scopes = [];
   if (ten) {
     scopes = (doc("--scope") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (scopes.length === 0 || scopes.some((s) => !/^[a-z]+:[a-z]+$/.test(s))) {
+    if (scopes.length === 0 || scopes.some((s) => !/^[a-z]+:[a-z]+(?:-[a-z]+)*$/.test(s))) {
       bao("thiếu hoặc sai --scope (dạng ops:pull)");
       return 2;
     }
