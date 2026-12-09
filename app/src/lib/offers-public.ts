@@ -423,7 +423,8 @@ export async function getPublicOffers(
  * tin trước gom; nút không tên không vào danh sách; sắp theo tên. Không tính bộ lọc khác, như lựa chọn Phường.
  */
 export async function getOfferDealProjects(marketId: string, kind: OfferFilters["kind"]): Promise<OfferDealProject[]> {
-  const { rows } = await pool.query<OfferDealProject>(
+  // VISIBLE mang mã giữ chỗ diện tích của GC3: phải qua truyVan, pool.query để nguyên chuỗi `__DIEN_TICH__` cho Postgres.
+  const { rows }: { rows: OfferDealProject[] } = await truyVan(
     `SELECT h.nut AS id, NULLIF(btrim(pn.name), '') AS name, count(*)::int AS n
      FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}
      WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2) AND NULLIF(btrim(pn.name), '') IS NOT NULL
