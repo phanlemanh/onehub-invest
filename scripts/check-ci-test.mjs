@@ -19,10 +19,14 @@ export const LENH = {
   app: [["typecheck", "app", ["next typegen", "tsc --noEmit"]], ["test", "app", ["npm test"]]],
   pipeline: [["kiểm cú pháp .mjs", ".", ["node --check", "pipeline"]], ["test", "pipeline", ["npm test"]]],
   agent: [["typecheck", "agent", ["tsc --noEmit"]], ["test", "agent", ["npm test"]]],
-  "data-api": [["typecheck", "data-api", ["npm run typecheck"]]],
+  "data-api": [["typecheck", "data-api", ["npm run typecheck"]], ["test", "data-api", ["npm test"]]],
   scripts: [["kiểm cú pháp .mjs", ".", ["node --check", "scripts"]], ["test", ".", ["node --test scripts/*.test.mjs"]]],
 };
 const PG = { image: "kartoza/postgis:17-3.5", port: "5433:5432" };
+/** HT61: job data-api chạy trọn 11 tệp test tuần tự — trần đúng 25 phút (design). */
+export const TIMEOUT_DATA_API = 25;
+/** Tên DB trong một chuỗi postgres URL (phần sau dấu / cuối, bỏ tham số). */
+const dbCuaUrl = (u) => String(u ?? "").match(/\/([^/?\s]+)(?:\?.*)?$/)?.[1] ?? null;
 
 /** Danh sách lỗi [luật, chi tiết] của một văn bản workflow. */
 export function loiWorkflow(text) {
@@ -57,6 +61,14 @@ export function loiWorkflow(text) {
       if (!p || p.image !== PG.image || !(p.ports ?? []).includes(PG.port) || !/--health-cmd/.test(opts))
         add("service-pg", `${job}: ${JSON.stringify(p ?? null)}`);
     }
+    // HT61: test data-api từ chối DB không mang tên oneinvest_suite_* — DB của service và DATABASE_URL của job phải là MỘT DB ấy.
+    if (job === "data-api" && (j.steps ?? []).some((s) => s.name === "test")) {
+      const dbSv = j.services?.postgres?.env?.POSTGRES_DB;
+      const dbUrl = dbCuaUrl(j.env?.DATABASE_URL);
+      if (!/^oneinvest_suite_\w+$/.test(String(dbSv)) || dbSv !== dbUrl)
+        add("db-thu", `data-api: POSTGRES_DB ${dbSv ?? "—"} · DATABASE_URL → ${dbUrl ?? "—"}`);
+      if (j["timeout-minutes"] !== TIMEOUT_DATA_API) add("timeout-data-api", `data-api: timeout-minutes ${j["timeout-minutes"] ?? "—"} ≠ ${TIMEOUT_DATA_API}`);
+    }
     for (const [ten, wd, can] of LENH[job] ?? []) {
       const s = (j.steps ?? []).find((x) => x.name === ten);
       const okWd = (s?.["working-directory"] ?? ".") === wd;
@@ -82,13 +94,15 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   check(!co("continue-on-error").length && !co("or-true").length && !co("if-buoc").length, "không continue-on-error / || true / if: trên bước typecheck-test");
   check(!co("helper-nuot").length, co("helper-nuot")[0]?.[1] ?? "helper danh sách bỏ qua đứng riêng — mã thoát của nó dừng bước (không nằm trong tiền tố gán)");
   check(!co("service-pg").length, co("service-pg")[0]?.[1] ?? "service PostGIS kartoza 17-3.5 5433:5432 + healthcheck ở mọi job gọi ci-db-init");
+  check(!co("db-thu").length, co("db-thu")[0]?.[1] ?? "db-thu: POSTGRES_DB và DATABASE_URL của job data-api cùng một DB oneinvest_suite_*");
+  check(!co("timeout-data-api").length, co("timeout-data-api")[0]?.[1] ?? `timeout-data-api: job data-api timeout-minutes ${TIMEOUT_DATA_API}`);
   const wf = yaml.load(text);
   for (const job of JOBS) {
     const l = co("lenh").filter(([, c]) => c.startsWith(`${job} ·`));
-    const mo = (LENH[job] ?? []).map(([ten]) => `${ten}: ${wf.jobs[job]?.steps?.find((s) => s.name === ten)?.run?.trim().split("\n")[0] ?? "—"}`).join(" · ");
+    const mo = (LENH[job] ?? []).map(([ten]) => `${ten}: ${wf.jobs[job]?.steps?.find((s) => s.name === ten)?.run?.trim().split("\n").join(" ; ") ?? "—"}`).join(" · ");
     check(!l.length, l.length ? l.map(([, c]) => c).join(" | ") : `${job}: ${mo}`);
   }
-  for (const x of loi) if (!["nam-job", "trigger", "pull-request-loc", "push-nhanh", "secrets", "continue-on-error", "or-true", "if-buoc", "helper-nuot", "service-pg", "lenh"].includes(x[0])) check(false, x.join(": "));
+  for (const x of loi) if (!["nam-job", "trigger", "pull-request-loc", "push-nhanh", "secrets", "continue-on-error", "or-true", "if-buoc", "helper-nuot", "service-pg", "db-thu", "timeout-data-api", "lenh"].includes(x[0])) check(false, x.join(": "));
 
   // chiều đỏ: mỗi đột biến trên bản sao văn bản phải bị đúng luật gọi tên
   const dotBien = [
@@ -99,6 +113,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     ["thêm continue-on-error", "continue-on-error", (t) => t.replace("      - name: test\n        working-directory: app", "      - name: test\n        continue-on-error: true\n        working-directory: app")],
     ["đổi cổng service", "service-pg", (t) => t.replace('ports: ["5433:5432"]', 'ports: ["5432:5432"]')],
     ["lệnh test thành true", "lenh", (t) => t.replace('ci-can-du-lieu.mjs agent)"\n          NODE_OPTIONS="$opts" npm test', 'ci-can-du-lieu.mjs agent)"\n          true')],
+    ["POSTGRES_DB oneinvest", "db-thu", (t) => t.replace("POSTGRES_DB: oneinvest_suite_dapi }", "POSTGRES_DB: oneinvest }")],
+    ["DATABASE_URL trỏ DB khác", "db-thu", (t) => t.replace("DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_dapi", "DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_khac")],
+    ["timeout 15", "timeout-data-api", (t) => t.replace(/timeout-minutes: 25 # HT61/, "timeout-minutes: 15 # HT61")],
+    ["bỏ bước test data-api", "lenh", (t) => t.replace(/\n      - name: test\n        working-directory: data-api\n        run: \|\n[^\n]*\n[^\n]*/, "")],
     ["helper trong tiền tố gán", "helper-nuot", (t) => t.replace('run: |\n          opts="$(node ../scripts/lib/ci-can-du-lieu.mjs app)"\n          NODE_OPTIONS="$opts" npm test', 'run: NODE_OPTIONS="$(node ../scripts/lib/ci-can-du-lieu.mjs app)" npm test')],
   ];
   for (const [ten, luat, f] of dotBien) {

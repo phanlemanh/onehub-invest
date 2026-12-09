@@ -16,6 +16,7 @@ import { writeOffers } from "./lib/write-offers.mjs";
 import { ganSdtQuaNguoi } from "./lib/gan-sdt-qua-nguoi.mjs";
 import { co095, retractRule, subjectKey, phatBieuLoaiHinh, phatBieuPhongNgu, phatBieuTang, phatBieuToaTruc, rutLoaiHinhCu, rutTangCu } from "./lib/assert.mjs";
 import { assignStickyIds } from "./lib/offer-key.mjs";
+import { baiAnhThanhBaiDoc } from "./lib/bai-anh-thanh-tin.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
@@ -1057,7 +1058,9 @@ export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau 
   return nguon;
 }
 
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers } = {}) {
+// `docBaiAnh` (GT9) thay móc bài ảnh CHỈ cho thước: `null` là lượt bỏ móc (AC-1, AC-5 so tin, cột, phát biểu với nó), hàm của bản
+// sao lib là lượt đột biến; đường chạy thật không truyền, luôn dùng baiAnhThanhBaiDoc.
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers, docBaiAnh = baiAnhThanhBaiDoc } = {}) {
   // GT8: `nhanBai` gắn nhãn bài trước khi gom (tim → Yêu cầu; ro, quang-cao → không thành tin). Test tiêm để đo chiều đỏ;
   // `ghiTin` thay writeOffers CHỈ cho test trên client giả (AC-3) — đường chạy thật dùng writeOffers.
   // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
@@ -1148,6 +1151,11 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const nguonLoai = demNguonLoai(nguon);
   console.log(`loại tin theo nguồn: ${JSON.stringify(nguonLoai)}`);
   console.log(`bài không thành tin (GT8): rổ ${baiRo} · quảng cáo ${baiQuangCao}`);
+
+  // <<<GT9 bai-anh-thanh-tin: bài chỉ có ảnh đã đọc vào danh sách trước bước gom; công tắc tắt thì không làm gì.
+  const baiAnh = docBaiAnh ? await docBaiAnh(client, { posts, parsed }) : { parsed: [] };
+  parsed.push(...baiAnh.parsed);
+  // GT9>>>
 
   // ---- Bước 4: gom repost theo khoá nội dung (repostKey); offer_id cấp ở bước 5 ----
   const dedup = new Map();
@@ -1325,6 +1333,61 @@ export async function docDanhSachPhuong(client) {
   return { moiThiTruong, phuong: areas.map((a) => ({ id: a.id, name: a.name, market: a.parent_id })) };
 }
 
+/**
+ * Các bước sau khi lượt nạp đã COMMIT, mỗi bước giao dịch riêng; lỗi của một bước, kể cả lỗi nạp mã (mô-đun nạp tại đây), chỉ là
+ * một dòng `JOB WARN [<bước>]`, bước sau vẫn chạy:
+ *   PL20 ghép toà → GCQ2 toà từ quy ước nhóm (phải SAU ghép toà: chữ bài thắng) → PL36 ghép trục, căn (đọc toà đã gắn) →
+ *   PL37 toà, phân khu «theo tin đăng» (chỉ tin chưa gắn nút, nên đứng cuối).
+ * `thay`, `trongGiaoDich`, `_dotBien: "dao-thu-tu"` chỉ cho thước itest (thay bước bằng hàm giả ghi thứ tự gọi; SAVEPOINT; đảo thứ tự).
+ */
+export async function buocSauNap(client, { log = console.warn, thay = {}, trongGiaoDich = false, _dotBien } = {}) {
+  const ghepToa = async () => {
+    try {
+      const { buocGhepToa } = { ...(await import("./lib/ghep-tin-danh-muc-ghi.mjs")), ...thay };
+      await buocGhepToa(client);
+    } catch (e) {
+      console.warn(`JOB WARN [ghep-toa] ${e.message}`);
+    }
+  };
+  const toaQuyUoc = async () => {
+    try {
+      const { buocToaQuyUoc } = { ...(await import("./lib/toa-quy-uoc-nhom.mjs")), ...thay };
+      await buocToaQuyUoc(client, { log, trongGiaoDich });
+    } catch (e) {
+      log(`JOB WARN [quy-uoc-nhom-toa] ${e.message}`);
+    }
+  };
+  const ghepCan = async () => {
+    try {
+      const { buocGhepCan } = { ...(await import("./lib/ghep-tin-truc-can-ghi.mjs")), ...thay };
+      await buocGhepCan(client);
+    } catch (e) {
+      console.warn(`JOB WARN [ghep-can] ${e.message}`);
+    }
+  };
+  // GC2: diện tích suy ra dạng dải cho tin căn hộ thiếu m², ngay sau bước gắn trục; lỗi chỉ là một dòng cảnh báo (hàm tự bắt lỗi của
+  // bước, lỗi nạp mô-đun bắt ở đây). ghiDai tự mở và đóng giao dịch riêng, nên không chạy khi người gọi đang giữ giao dịch.
+  const dienTich = async () => {
+    if (trongGiaoDich) return;
+    try {
+      const { buocDienTichSuyRa } = { ...(await import("./lib/dien-tich-suy-ra.mjs")), ...thay };
+      await buocDienTichSuyRa(client);
+    } catch (e) {
+      console.warn(`JOB WARN [dien-tich-suy-ra] ${e.message}`);
+    }
+  };
+  const nguyenVan = async () => {
+    try {
+      const { buocNguyenVan } = { ...(await import("./lib/nguyen-van-theo-tin-ghi.mjs")), ...thay };
+      const { dien, xoa } = await buocNguyenVan(client, { tuGiaoDich: !trongGiaoDich });
+      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
+    } catch (e) {
+      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
+    }
+  };
+  for (const b of _dotBien === "dao-thu-tu" ? [toaQuyUoc, ghepToa, ghepCan, dienTich, nguyenVan] : [ghepToa, toaQuyUoc, ghepCan, dienTich, nguyenVan]) await b();
+}
+
 async function main() {
   const client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
@@ -1337,29 +1400,7 @@ async function main() {
       await client.query("ROLLBACK").catch(() => {});
       throw e;
     }
-    // PL20: gắn tin vào toà, vùng của danh bạ trong giao dịch riêng, sau khi lượt nạp đã ghi. Nạp mô-đun tại đây để lỗi của bước
-    // này, kể cả lỗi nạp mã, chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepToa } = await import("./lib/ghep-tin-danh-muc-ghi.mjs");
-      await buocGhepToa(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-toa] ${e.message}`);
-    }
-    // PL36: gắn tin đã có toà xuống trục, căn, ngay sau bước gắn toà, trong giao dịch riêng; lỗi chỉ là một dòng cảnh báo.
-    try {
-      const { buocGhepCan } = await import("./lib/ghep-tin-truc-can-ghi.mjs");
-      await buocGhepCan(client);
-    } catch (e) {
-      console.warn(`JOB WARN [ghep-can] ${e.message}`);
-    }
-    // PL37: toà, phân khu «theo tin đăng» đọc từ chữ bài cho tin chưa gắn nút, sau bước gắn; lỗi chỉ là một dòng cảnh báo.
-    try {
-      const { buocNguyenVan } = await import("./lib/nguyen-van-theo-tin-ghi.mjs");
-      const { dien, xoa } = await buocNguyenVan(client);
-      console.log(`[nguyen-van] dien ${dien} · xoa ${xoa}`);
-    } catch (e) {
-      console.warn(`JOB WARN [nguyen-van] ${e.message}`);
-    }
+    await buocSauNap(client);
   } finally {
     await client.end();
   }

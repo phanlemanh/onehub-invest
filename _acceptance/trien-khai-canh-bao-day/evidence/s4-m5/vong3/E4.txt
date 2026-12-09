@@ -1,0 +1,57 @@
+$ node --test --test-name-pattern 'VH1b-AC-4 ' scripts/canh-bao-day/cai.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:34:59Z · tải 4.95/12.29
+▶ VH1b-AC-4 bộ xử lý workflow
+  ▶ VH1b-AC-4 việc × issue
+    ✔ mo × có issue mở → issue comment (0.66375ms)
+    ✔ mo × không có issue mở → label create + issue create (0.114708ms)
+    ✔ nhac × có issue mở → issue comment (0.086209ms)
+    ✔ nhac × không có issue mở → label create + issue create (0.04825ms)
+    ✔ dong × có issue mở → issue comment + issue close (0.052583ms)
+    ✔ dong × không có issue mở → không làm gì (0.042334ms)
+    ✔ issue mở của khoá KHÁC không được dùng: mo tạo issue mới (0.056917ms)
+    ✔ issue mở của khoá có tiền tố chung không được dùng: job-fail:s03 không nhận issue job-fail:s03-nap (0.046625ms)
+    ✔ VH1b-AC-4 hai gói mo cùng khoá → 1 issue (0.089ms)
+    ✔ nhac khi issue đã đóng tay → tạo issue mới (0.056542ms)
+    ✔ chiều đỏ VH1b-AC-4: bản chép bỏ tra issue mở thì ca hai gói gọi «1 issue» (25.784333ms)
+  ✔ VH1b-AC-4 việc × issue (27.402833ms)
+  ▶ VH1b-AC-4 gói lệch khuôn
+    ✔ VH1b-AC-4 lệch khuôn: event_type khác canh-bao (27.892542ms)
+    ✔ VH1b-AC-4 lệch khuôn: thiếu client_payload (25.042583ms)
+    ✔ VH1b-AC-4 lệch khuôn: v khác 1 (27.867625ms)
+    ✔ VH1b-AC-4 lệch khuôn: khoá lệch khuôn (26.507959ms)
+    ✔ VH1b-AC-4 lệch khuôn: việc ngoài mo/nhac/dong (25.58875ms)
+    ✔ VH1b-AC-4 lệch khuôn: trạng thái ngoài do/hoi (25.252083ms)
+    ✔ VH1b-AC-4 lệch khuôn: nguồn khác null và khác Sdd (25.979042ms)
+    ✔ VH1b-AC-4 lệch khuôn: tieu_de không phải chuỗi (24.770958ms)
+    ✔ VH1b-AC-4 lệch khuôn: than không phải chuỗi (25.423125ms)
+    ✔ VH1b-AC-4 lệch khuôn: than không mở đầu bằng dòng khoá (24.871541ms)
+    ✔ VH1b-AC-4 đường vào thật: sự kiện repository_dispatch hợp lệ (loại ở action) → tạo issue ở đúng kho (417.86ms)
+    ✔ VH1b-AC-4 biên luật: khoá có đầu lạ (neo đầu) → đường vào thoát 1, 0 lời gọi gh (26.62775ms)
+    ✔ VH1b-AC-4 biên luật: khoá có đuôi lạ (neo cuối) → đường vào thoát 1, 0 lời gọi gh (25.861541ms)
+    ✔ VH1b-AC-4 biên luật: khoá auth-fail ba chữ số → đường vào thoát 1, 0 lời gọi gh (25.7545ms)
+    ✔ VH1b-AC-4 biên luật: khoá job-fail chữ hoa → đường vào thoát 1, 0 lời gọi gh (27.011667ms)
+    ✔ VH1b-AC-4 biên luật: v là chuỗi "1" → đường vào thoát 1, 0 lời gọi gh (24.81475ms)
+    ✔ VH1b-AC-4 biên luật: nguồn ba chữ số → đường vào thoát 1, 0 lời gọi gh (26.110709ms)
+    ✔ VH1b-AC-4 biên luật: thiếu khoá nguon → đường vào thoát 1, 0 lời gọi gh (25.733541ms)
+    ✔ VH1b-AC-4 biên luật: nguồn có đầu lạ (neo đầu) → đường vào thoát 1, 0 lời gọi gh (25.938583ms)
+    ✔ VH1b-AC-4 biên luật: nguồn có chữ thay số → đường vào thoát 1, 0 lời gọi gh (25.292542ms)
+    ✔ VH1b-AC-4 biên luật: event_type có đuôi lạ → đường vào thoát 1, 0 lời gọi gh (27.680958ms)
+    ✔ VH1b-AC-4 biên luật: khoá job-fail rỗng → đường vào thoát 1, 0 lời gọi gh (26.060625ms)
+    ✔ VH1b-AC-4 biên luật: khoá job-fail có dấu hai chấm → đường vào thoát 1, 0 lời gọi gh (25.280666ms)
+    ✔ VH1b-AC-4 biên luật: thiếu khoá v → đường vào thoát 1, 0 lời gọi gh (26.817125ms)
+    ✔ VH1b-AC-4 biên luật: thiếu khoá viec → đường vào thoát 1, 0 lời gọi gh (24.320584ms)
+    ✔ VH1b-AC-4 biên luật: thiếu khoá trang_thai → đường vào thoát 1, 0 lời gọi gh (26.486541ms)
+    ✔ VH1b-AC-4 biên luật: thiếu khoá khoa → đường vào thoát 1, 0 lời gọi gh (25.400583ms)
+    ✔ VH1b-AC-4 biên luật: than mở đầu bằng khoá dài hơn (dòng khoá phải trọn dòng) → đường vào thoát 1, 0 lời gọi gh (26.914041ms)
+    ✔ VH1b-AC-4 docGoiTin và bộ đọc workflow cùng kết quả từng ca (1.001584ms)
+  ✔ VH1b-AC-4 gói lệch khuôn (1121.004709ms)
+✔ VH1b-AC-4 bộ xử lý workflow (1148.551583ms)
+ℹ tests 40
+ℹ suites 3
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1198.795708
+__EXIT=0 · 1s
