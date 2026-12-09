@@ -1,69 +1,56 @@
-# Review findings: canh-bao-day-node-on-dinh (vòng 1)
+# Review findings: canh-bao-day-node-on-dinh (vòng 2)
 
-Vòng 1 REJECT vì E6 (AC-6): phép đo đếm chữ của chính assert là «đỏ gọi tên» (xem evidence-report.md, phán GS 09/12). Các mục dưới là phát hiện của lượt kit wf_18e9a4ac-06a.
+Vòng 2 REJECT vì E6 (AC-6): thước chưa phân biệt lỗi đã cấy ở vế «kiem bỏ xem node» (xem evidence-report.md, phán GS 09/12). Các mục dưới là phát hiện của lượt kit wf_8a34deef-daa cùng phép cấy thêm của người chấm M5. Bốn mục ngoài hợp đồng để Mạnh định đoạt ở Cổng Bằng chứng.
 
 ## Trong hợp đồng
 
-- **cay-node.mjs: kiểm «đỏ gọi tên» luôn qua vì câu đỏ lấy cả chữ trong assert**
+- **Thước AC-6 chưa phân biệt lỗi đã cấy ở vế «kiem bỏ xem node»: vế chỉ đổi dấu gạch vẫn được tính «đỏ gọi tên»**
   AC: AC-6
-  file: `_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs:16`
-  severity: medium
-  source: bugs
-  detail: CAU_TEN = /số phiên bản|không chạy được/ được dò trên toàn bộ khối lỗi TAP của ca hỏng. Khối ấy luôn chứa chữ của chính phép kiểm: assert.match(chu, /số phiên bản/) in ra 'The input did not match the regular expression /số phiên bản/', còn các ca AC-5 in 'thiếu dòng «node: … — HỎNG: không chạy được»' (câu mong đợi, không phải câu cai.mjs in thật). Chạy thật cho thấy vế 'bỏ từ chối' được tính là 'đỏ — The input did not match the regular expression /số phiên bản/', vế 'kiem bỏ xem node' được tính là 'đỏ — thiếu dòng «…HỎNG: không chạy được»'. Vì thế với mọi ca AC-2, AC-3, AC-5, nhánh 'ĐỎ KHÔNG TÊN' không thể bật: lỗi nào làm các ca này đỏ (crash, sai mã thoát, sai đường) cũng thành 'đỏ gọi tên'. Phép đo E6 không phân biệt được 'đỏ vì đúng lỗi' với 'đỏ vì lỗi bất kỳ'. Commit a195026a7 nói đã sửa ('thông điệp assert không gợi sẵn chữ') nhưng regex và câu mong đợi trong thông điệp assert vẫn mang hai cụm chữ này.
-  rationale: AC-6 đòi cấy lỗi thì câu đỏ gọi tên; phép đo coi chữ của chính test in lại là gọi tên nên không chứng minh được AC-6.
-
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): probe cấy lỗi chấm «đỏ gọi tên» bằng chính chữ kỳ vọng của test bị in lại**
-  AC: AC-6
-  file: `_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs:106`
+  file: `_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs:18`
   severity: high
+  source: measurement (người chấm M5, phán GS 09/12)
+  detail: Người chấm thêm vào bản chép của probe (thư mục tạm, cùng mã b79cadff1) một vế thay `ghi(\`node: ${node ?? "?"} — HỎNG: không chạy được\`)` thành cùng câu với «-» thay «—» (cai.mjs:211) — kiem vẫn xem node, vẫn báo HỎNG, chỉ đổi dấu. Probe in «vế kiem đổi gạch (người chấm): đỏ — VH15-DO: node «<tạm>/vh15-cay-…/local/bin/node» không chạy được», «cay-node: 6/6 vế đỏ gọi tên, 0 sống», thoát 0 — câu y hệt vế «kiem bỏ xem node». Lý do: ở ca AC-5 (node-on-dinh.test.mjs:381) chẩn đoán là chanDoanDia(mt), đọc plist do chính test ghi bằng vePlist trên cây mà test đã cố ý xoá node, nên dòng VH15-DO có mặt mỗi khi assert dòng 381 đỏ, bất kể kiem sai kiểu gì. Cùng kiểu ở AC-3 «vắng»/«không chạy được» (dòng 287, 300): chanDoanNode dựng từ đường --node do test tự chọn là đường hỏng. Hai vế tự kiểm khác của người chấm (lạc tên; chay sập ngay đầu) cho «ĐỎ KHÔNG TÊN» đúng như phải, nên bốn vế execPath, realpath, bỏ từ chối, PATH đã giải gọi tên từ vật thật; chỗ hở chỉ ở các chẩn đoán dựng từ đầu vào do test tự chọn.
+  rationale: GS phán E6 đỏ cùng luật vòng 1: lời hứa của AC-6 là chứng bằng vật thật; thước còn tính đỏ gọi tên cho vế cấy lệch thì chưa chứng được quan hệ giữa vế cấy và câu đỏ.
+
+- **Hình dạng 3/4: AC-6 «đỏ gọi tên» chỉ kiểm chuỗi có mặt; ở vế «kiem bỏ xem node» dòng VH15-DO lấy từ fixture test tự dựng, không từ hành vi lỗi** (lượt kit xếp ngoài hợp đồng, chuyển vào đây theo phán GS)
+  AC: AC-6
+  file: `_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs:112`
+  severity: medium
   source: measurement
-  detail: Dòng 106 coi một vế là «đỏ gọi tên» khi BẤT KỲ dòng nào trong khối lỗi TAP khớp CAU_TEN = /số phiên bản|không chạy được/. Khối lỗi ấy có cả thông điệp assert do test tự viết: `assert.match(chu, /số phiên bản/)` (node-on-dinh.test.mjs dòng 196, 251), `assert.match(chu, /không chạy được/)` (dòng 261, 274), và thông điệp `thiếu dòng «${cauMong(node)}»` (dòng 355, chứa sẵn «HỎNG: không chạy được» / «mang số phiên bản»). Khi chạy probe, hai trong năm vế được tính là gọi tên đúng theo kiểu này: «vế bỏ từ chối: đỏ — The input did not match the regular expression /số phiên bản/» (chữ khớp là regex của test được in lại, không phải câu cai.mjs in ra) và «vế kiem bỏ xem node: đỏ — thiếu dòng «node: … — HỎNG: không chạy được»» (chữ khớp là khuôn kỳ vọng). Dòng «5/5 vế đỏ gọi tên» của AC-6 vì thế không chứng minh câu đỏ đến từ kết quả của phép đo. Vế nào làm một assert.match ấy đỏ cũng qua, dù sản phẩm không in chữ nào về số phiên bản.
-  rationale: Cùng gốc với finding trên: phép đo của AC-6 không phân biệt đỏ vì đúng lỗi với đỏ vì lỗi bất kỳ.
+  detail: Probe lấy dòng đầu tiên trong mọi khối lỗi khớp `CAU_TEN = /VH15-DO:.*(số phiên bản|không chạy được)/` (dòng 18, 112). Regex này dùng chung cho cả năm vế, không buộc câu đỏ phải gọi đúng lỗi đã cấy. Lời hứa của AC-6 là quan hệ giữa vế cấy và câu đỏ, nhưng phép đo chỉ xem chuỗi có mặt. Chạy thật probe ra: `vế kiem bỏ xem node: đỏ — VH15-DO: node «…/local/bin/node» không chạy được`. Dòng này sinh ở node-on-dinh.test.mjs:381 qua `chanDoan(chanDoanDia(mt), …)`, và `chanDoanDia` (dòng 138–141) đọc plist do chính test ghi bằng `vePlist` ở dòng 377, trên cây mà `dung` (dòng 359) đã cố ý xoá node-v2.0.0. `kiem` không ghi plist nên dòng VH15-DO này giữ nguyên dù `kiem` in gì. Nó mô tả điều kiện đầu vào của ca «vắng», không mô tả lỗi «kiem bỏ xem node». Vì thế ba ca AC-5 «vắng», «số phiên bản còn tệp», «số phiên bản tệp vắng» luôn sinh được câu «gọi tên» khi `kiem` sai bất kỳ kiểu nào ở assert dòng 381 (đổi chữ, in thiếu, in sai dòng). Ca chiều đỏ `--them-ve-lac-ten` chỉ ra «ĐỎ KHÔNG TÊN» vì nó làm hỏng assert dòng 385, nằm sau dòng 381, nơi không gắn chẩn đoán. Nó không chứng minh câu đỏ phân biệt được lỗi. AC-3 «vắng» và «không chạy được» (dòng 287, 300) cũng mắc cùng kiểu: `chanDoanNode(node)` dựng từ đường `--node` do test tự chọn là đường hỏng. Câu ấy có ngay khi `cai` không thoát 2, bất kể lỗi là gì.
+  rationale: Cùng gốc với mục trên; phép cấy của người chấm xác nhận.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Hai tệp test VH15/VH1b nằm ngoài lưới CI, nhưng hồ sơ ghi số đo «từ test AC-1, AC-2 trên CI»**
-  Người dùng thấy gì: Sau khi gộp, không có chốt tự động nào bắt lại nếu bộ cài sau này quay về ghi đường node mang số phiên bản. Job cảnh báo có thể lại câm sau một lần nâng node mà không ai biết.
-  Căn cứ: Nhẹ vì lỗi chỉ lộ khi có người sửa bộ cài sai về sau, không mất dữ liệu, và có thể thêm chốt hoặc sửa câu mô tả sau mà không tốn nhiều.
-  file: `_acceptance/canh-bao-day-node-on-dinh/card.html`
-  severity: medium
-  Đề xuất: known-limits
-
-- **chonNode nhận đường --node tương đối và ghi nguyên vào ProgramArguments[0] của plist launchd**
-  Người dùng thấy gì: Nếu người vận hành gõ đường node tương đối khi cài, job cảnh báo có thể không chạy được lúc launchd nạp mà bước kiểm vẫn báo ổn định.
-  Căn cứ: Chỉ xảy ra khi gõ tay đường tương đối, người vận hành tự tránh và cài lại được; sửa sau rẻ.
+- **chonNode nhận đường node tương đối (--node hay mục PATH tương đối), plist mang ProgramArguments[0] và PATH tương đối**
+  Người dùng thấy gì: Nếu người vận hành gõ đường node tương đối khi cài, bộ cài vẫn báo thành công nhưng job cảnh báo có thể không chạy được, và lệnh kiểm tra có thể báo nhầm là ổn.
+  Căn cứ: Chỉ xảy ra khi người vận hành tự gõ sai kiểu đường dẫn, chạy lại bộ cài với đường tuyệt đối là sửa được, không mất dữ liệu.
   file: `scripts/canh-bao-day/cai.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **launchd-m5.sh: trap INT/TERM chỉ dọn rồi chạy tiếp, nên «trần cứng 15′» và Ctrl-C không dừng script**
-  Người dùng thấy gì: Khi bấm dừng giữa chừng, phép thử launchd trên M5 dọn xong nhưng vẫn chạy tiếp đến hết thời gian chờ thay vì dừng ngay.
-  Căn cứ: Chỉ làm người chạy phải chờ thêm vài phút trên M5, không mất dữ liệu và không cho kết quả xanh sai.
-  file: `_acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh`
-  severity: low
-  Đề xuất: known-limits
-
-- **chonNode nhận đường node tương đối và ghi thẳng vào plist**
-  Người dùng thấy gì: Đường node tương đối có thể lọt vào cấu hình job cảnh báo và khiến job không chạy khi launchd nạp, trong khi bước kiểm vẫn báo ổn.
-  Căn cứ: Hiếm gặp, cần gõ tay đường tương đối; người vận hành sửa được bằng cài lại với đường tuyệt đối.
+- **--node nhận đường tương đối và ghi nguyên văn vào plist; kiểm chạy được theo thư mục đang đứng chứ không theo cách launchd đọc**
+  Người dùng thấy gì: Cài với đường node tương đối có thể báo đã cài xong nhưng job cảnh báo không chạy, đúng kiểu im lặng mà tính năng này muốn tránh, dù chỉ khi gõ sai đường.
+  Căn cứ: Lỗi chỉ gặp khi nhập đường sai kiểu, không mất dữ liệu, cài lại với đường tuyệt đối là xong.
   file: `scripts/canh-bao-day/cai.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Dạng `--node=<đường>` bị bỏ qua trong im lặng, bộ cài lấy node trên PATH**
-  Người dùng thấy gì: Gõ cờ chọn node theo dạng có dấu bằng sẽ bị bỏ qua mà không báo, job cảnh báo có thể chạy bằng node khác với ý người cài.
-  Căn cứ: Hậu quả nhẹ: vẫn ra một đường node ổn định chạy được, người cài thấy đường ghi trong kết quả và cài lại dễ dàng.
-  file: `scripts/canh-bao-day/cai.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): dòng «0 skip, 0 todo» chỉ quét chữ nguồn ở dòng mở test(), không đọc số skipped của lượt chạy**
-  Người dùng thấy gì: Phép kiểm không lùi của bộ cài cũ có thể báo không ca nào bị bỏ qua dù một số ca thật sự bị bỏ trên máy thiếu công cụ đọc plist.
-  Căn cứ: Nhẹ vì máy chấm có đủ công cụ nên các ca vẫn chạy; chỉ là phép đo kém chặt, sửa sau rẻ.
-  file: `_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs`
   severity: medium
   Đề xuất: known-limits
+
+- **Viết dạng --node=<đường> thì cờ bị bỏ qua không báo, bộ cài lặng lẽ dùng node trên PATH**
+  Người dùng thấy gì: Nếu gõ cờ chỉ định node theo dạng có dấu bằng, bộ cài lặng lẽ bỏ qua và dùng node khác với ý người vận hành, không báo gì.
+  Căn cứ: Hậu quả nhẹ, người vận hành thấy ngay đường node trong kết quả kiểm và cài lại được, không mất dữ liệu.
+  file: `scripts/canh-bao-day/cai.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Vế cấy «execPath» của probe AC-6 chỉ đỏ có tên khi đường thật của node có số phiên bản; máy có node ở đường không phiên bản sẽ đỏ không tên**
+  Người dùng thấy gì: Phép thử kiểm tra việc cấy lỗi có thể báo đỏ sai trên máy cài node ở đường không mang số phiên bản, dù mã đúng. Chỉ ảnh hưởng người chấm, không ảnh hưởng người dùng cuối.
+  Căn cứ: Chỉ ảnh hưởng công cụ chấm trên máy khác, không đụng người dùng, chạy lại trên máy chấm đang dùng là ra kết quả đúng.
+  file: `_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs`
+  severity: low
+  Đề xuất: known-limits
+
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

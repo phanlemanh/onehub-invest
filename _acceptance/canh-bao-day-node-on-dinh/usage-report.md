@@ -51,3 +51,47 @@ wall: 1913s
 - **claude-sonnet-5-5**: 9 agent · 22 calls · out 24,319 · in 44 · cache_read 552,232 · cache_create 422,806
 - **claude-haiku-5-5**: 15 agent · 33 calls · out 14,400 · in 66 · cache_read 625,806 · cache_create 681,345
 
+### Vòng 2 (M5, wf_8a34deef-daa) — wf_8a34deef-daa (23 agent, 53,737 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 13 | 13,647 | 26 | 908,475 | 141 |
+| review:measurement | claude-opus-5-5 | 10 | 10,127 | 20 | 665,901 | 100 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 5,703 | 4 | 52,046 | 32 |
+| review:conventions | claude-opus-5-5 | 9 | 5,664 | 18 | 510,735 | 54 |
+| triage | claude-sonnet-5-5 | 2 | 2,302 | 4 | 41,764 | 19 |
+| machine:node _acceptance/canh-bao-day-node-on-di | claude-haiku-5-5 | 2 | 1,335 | 4 | 41,519 | 10 |
+| judge:E7:domain-correctness | claude-sonnet-5-5 | 3 | 1,278 | 8 | 86,076 | 12 |
+| judge:E7:spec-alignment | claude-sonnet-5-5 | 2 | 1,139 | 4 | 41,432 | 15 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 1,114 | 4 | 41,556 | 7 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,096 | 4 | 41,559 | 17 |
+| judge:E7:operational-feasibility | claude-sonnet-5-5 | 2 | 1,095 | 4 | 41,434 | 14 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 1,042 | 4 | 38,025 | 310 |
+| machine:node --test --test-name-pattern 'VH15-AC | claude-haiku-5-5 | 2 | 998 | 4 | 41,533 | 5 |
+| machine:node _acceptance/canh-bao-day-node-on-di | claude-haiku-5-5 | 2 | 905 | 4 | 41,525 | 10 |
+| machine:node --test --test-name-pattern 'VH15-AC | claude-haiku-5-5 | 2 | 878 | 4 | 41,533 | 6 |
+| machine:node --test --test-name-pattern 'VH15-AC | claude-haiku-5-5 | 2 | 801 | 4 | 41,533 | 5 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 777 | 4 | 41,561 | 5 |
+| machine:node --test --test-name-pattern 'VH15-AC | claude-haiku-5-5 | 2 | 776 | 4 | 41,533 | 6 |
+| machine:node --test --test-name-pattern 'VH15-AC | claude-haiku-5-5 | 2 | 774 | 4 | 41,533 | 6 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 723 | 4 | 41,557 | 5 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 620 | 4 | 3,494 | 556 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 538 | 4 | 41,556 | 136 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 405 | 4 | 36,786 | 5 |
+
+
+wall: 1092s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 14 | 12,377 | 540,017 | 1036 | 04:19:35 | 04:36:51 |
+| judge | 3 | 3,512 | 168,942 | 17 | 04:19:35 | 04:19:52 |
+| review | 3 | 29,438 | 2,085,111 | 142 | 04:19:35 | 04:21:57 |
+| triage | 1 | 2,302 | 41,764 | 19 | 04:36:51 | 04:37:10 |
+| capture | 1 | 405 | 36,786 | 5 | 04:37:10 | 04:37:15 |
+| synthesize | 1 | 5,703 | 52,046 | 32 | 04:37:15 | 04:37:47 |
+
+- **claude-opus-5-5**: 3 agent · 32 calls · out 29,438 · in 64 · cache_read 2,085,111 · cache_create 281,863
+- **claude-sonnet-5-5**: 6 agent · 13 calls · out 11,922 · in 28 · cache_read 299,538 · cache_create 289,900
+- **claude-haiku-5-5**: 14 agent · 28 calls · out 12,377 · in 56 · cache_read 540,017 · cache_create 578,978
+
