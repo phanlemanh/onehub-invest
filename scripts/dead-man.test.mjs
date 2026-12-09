@@ -196,7 +196,7 @@ test("AC-5 kho không riêng tư → mã 2, không issue create", async () => {
     r.tt.than = thanVoi({ pushed: T });
     const k = await chayLuot({ url: r.url, token: TOKEN, ghBin: g.bin, bayGio: gio(T, 200), ghEnv: g.env, ghi: () => {} });
     assert.equal(k.ma, 2);
-    assert.equal(g.goi().filter((x) => x.argv[1] === "create").length, 0);
+    assert.equal(g.goi().filter((x) => x.argv.at(1) === "create").length, 0);
   } finally {
     await r.dong();
   }
@@ -259,4 +259,28 @@ test("AC-6 kiểm tĩnh: dead-man.mjs và lib/dead-man.mjs chỉ import node:* h
     const la = nap.filter((x) => !x.startsWith("node:") && !x.startsWith("./") && !x.startsWith("../"));
     assert.deepEqual(la, [], `${tep} nạp gói ngoài`);
   }
+});
+
+test("AC-5 dm-s03 đang mở, facts quá 90′ rồi tươi lại: giữ nguyên issue, không mở bản trùng (Ngoài hợp đồng vòng 1)", async () => {
+  // Chuỗi DOWN từ T, không nối lại tới lượt 9. Facts tươi lượt 0–3, cũ dần lượt 4–7 (đẩy cuối T+115′), tươi lại lượt 8–9;
+  // lượt 10 S03 nối lại.
+  const thanLuot = (i, bayGio) =>
+    thanVoi({
+      pushed: i >= 4 && i <= 7 ? gio(T, 115) : gio(bayGio, -5),
+      connected: i < 10 ? false : true,
+      down: i < 10 ? T : null,
+    });
+  const k = await chuoiLuot({ khoa: "dm-s03", soLuot: 11, t0: T, thanLuot });
+  const s03 = k.issues.filter((i) => i.body.startsWith("canh-bao-khoa: dm-s03\n"));
+  assert.equal(s03.length, 1, `một chuỗi đứt mở ${s03.length} issue dm-s03`);
+  assert.equal(k.moLuot, 2);
+  assert.equal(k.dongLuot, 10, "dm-s03 đóng trước khi S03 nối lại");
+  const facts = k.issues.filter((i) => i.body.startsWith("canh-bao-khoa: dm-facts\n"));
+  assert.equal(facts.length, 1, "dm-facts phải mở đúng một lần khi facts cũ");
+});
+
+test("AC-4 xet: facts cũ thì dm-s03 vào khongXet (trạng thái S03 trên cloud đã cũ)", () => {
+  const r = xet({ than: than({ tuoi: 91, connected: false, s03: 61 }), bayGio: T0 });
+  assert.deepEqual([...r.khongXet], ["dm-s03"]);
+  assert.deepEqual([...xet({ than: than({ tuoi: 10, connected: false, s03: 61 }), bayGio: T0 }).khongXet], []);
 });

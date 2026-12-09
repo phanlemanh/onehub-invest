@@ -118,7 +118,8 @@ export async function chayLuot({
     const r = xet({ than: doc.than, bayGio, issueMo: new Set(mo.keys()) });
     for (const khoa of [KHOA_DM.facts, KHOA_DM.s03]) {
       const dangMo = mo.has(khoa);
-      if (r.do.has(khoa)) {
+      if (r.khongXet.has(khoa)) giu(khoa); // facts cũ: trạng thái S03 trên cloud đã cũ — không đóng «đã hồi», không mở
+      else if (r.do.has(khoa)) {
         if (dangMo || r.boQua.has(khoa)) giu(khoa);
         else moIssue(khoa, than(khoa, r));
       } else if (dangMo) dongIssue(khoa, "Đã hồi theo lượt dead-man.");

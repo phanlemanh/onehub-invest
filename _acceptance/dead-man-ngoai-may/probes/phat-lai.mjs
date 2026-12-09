@@ -133,7 +133,7 @@ function phatLai(tu, toi, { epTuoi = false, dieuKien = null } = {}) {
     for (const khoa of [KHOA_DM.facts, KHOA_DM.s03]) {
       if (r.do.has(khoa) && !mo.has(khoa)) {
         mo.set(khoa, { khoa, mo: g, downSince: t.downSince, tuoi: r.tuoiPhut, s03: r.s03Phut });
-      } else if (!r.do.has(khoa) && mo.has(khoa)) {
+      } else if (!r.do.has(khoa) && mo.has(khoa) && !r.khongXet?.has(khoa)) { // facts cũ: giữ dm-s03 như job thật
         suKien.push({ ...mo.get(khoa), dong: g });
         mo.delete(khoa);
       }

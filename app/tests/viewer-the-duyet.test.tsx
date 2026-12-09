@@ -529,6 +529,8 @@ const KIEM_KE: Record<string, { doc_noi_dung: boolean; che: Che }> = {
   "src/app/api/v1/ops/group-cards/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/change-requests/[id]/decide/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/change-requests/pull/route.ts": { doc_noi_dung: false, che: "khong-doc" },
+  // dead-man (VH4): token máy ops:dead-man, thân chỉ pushed_at + s03.connected + s03.down_since — không đọc nội dung tin.
+  "src/app/api/v1/ops/dead-man/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/collections/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/coverage/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/extraction-quality/route.ts": { doc_noi_dung: false, che: "khong-doc" },
