@@ -166,24 +166,30 @@ const phanHoi = (status, body) => ({
   ok: status >= 200 && status < 300, status,
   json: async () => { if (typeof body === "string") throw new SyntaxError("Unexpected token <"); return body; },
 });
-/** Nguồn giả: mỗi lời trả lần lượt theo mảng (phần tử cuối lặp lại); ghi URL, đếm lời, ghi mọi lần nghỉ. */
-function layGia(cacPhanHoi, vung = { region_v2: 13000 }) {
-  const url = []; let soLan = 0; const nghi = []; const loiGoi = [];
+/** Nguồn giả: mỗi lời trả lần lượt theo mảng (phần tử cuối lặp lại); ghi URL, đếm lời, ghi mọi lần nghỉ kèm dấu
+ *  «ngủ ngay sau một lời gọi» (= lần lùi trước lời thử lại). `ngauNhien` là số ngẫu nhiên CỐ ĐỊNH (mặc định 0), không
+ *  dùng Math.random thật: nghỉ trước lời gọi là 2–4 s ngẫu nhiên, thỉnh thoảng đúng 3000 ms, trùng giá trị một lần
+ *  lùi — ca «lỗi mạng → thử lại» vì thế đỏ ngẫu nhiên trên CI (PR 669; #702 ngày 05/12). */
+function layGia(cacPhanHoi, vung = { region_v2: 13000 }, ngauNhien = () => 0) {
+  const url = []; let soLan = 0; const nghi = []; const nghiSauGoi = []; const loiGoi = []; let vuaGoi = false;
   const lay = taoLayTrangS06({
     api: "http://gia.invalid/v1/public/ad-listing", vung, feed: { cg: 1000, st: "u" },
     fetchImpl: async (u) => {
       url.push(String(u));
       const p = cacPhanHoi[Math.min(soLan, cacPhanHoi.length - 1)];
       soLan++;
+      vuaGoi = true;
       if (p instanceof Error) throw p;
       return p;
     },
-    sleep: async (ms) => nghi.push(ms), khiLoiGoi: (x) => loiGoi.push(x),
+    sleep: async (ms) => { nghi.push(ms); nghiSauGoi.push(vuaGoi); vuaGoi = false; },
+    khiLoiGoi: (x) => loiGoi.push(x), ngauNhien,
   });
-  return { lay, url, get soLan() { return soLan; }, nghi, loiGoi };
+  return { lay, url, get soLan() { return soLan; }, nghi, nghiSauGoi, loiGoi };
 }
-// Chỉ lấy thời gian lùi khi thử lại (1,5 s và 3 s); nghỉ trước lời gọi là 2–4 s
-const luiThuLai = (g) => g.nghi.filter((ms) => ms === 1500 || ms === 3000);
+// Lần lùi khi thử lại (1,5 s rồi 3 s) = lần ngủ NGAY SAU một lời gọi hỏng. Nhận diện theo VỊ TRÍ, không theo giá trị:
+// nghỉ trước lời gọi là 2–4 s ngẫu nhiên nên cũng có thể đúng bằng 3000 ms.
+const luiThuLai = (g) => g.nghi.filter((_, i) => g.nghiSauGoi[i]);
 
 test("429 và 403 → ném dungLuot ngay sau đúng 1 lời, không thử lại", async () => {
   for (const status of [429, 403]) {
@@ -205,6 +211,20 @@ test("lỗi mạng → thử lại tới đủ 3 lần rồi ném lỗi thườn
   await assert.rejects(g.lay(1), (e) => e.dungLuot === undefined && /3 lần/.test(e.message));
   assert.equal(g.soLan, 3);
   assert.deepEqual(luiThuLai(g), [1500, 3000], "lùi 1,5 s rồi 3 s giữa các lần thử");
+});
+
+test("nghỉ trước lời gọi rơi đúng 3000 ms (trong khoảng 2–4 s nên có thể xảy ra) → vẫn chỉ có hai lần lùi [1500, 3000]", async () => {
+  // Tái tạo đúng lần đỏ trên CI (PR 669): nghỉ trước lời gọi là 2–4 s ngẫu nhiên; rơi đúng 3000 ms thì trùng giá trị
+  // lần lùi thứ hai. Ép số ngẫu nhiên 0,5 → mọi lần nghỉ trước lời đúng 3000 ms.
+  const g = layGia([new TypeError("fetch failed")], undefined, () => 0.5);
+  await assert.rejects(g.lay(1), (e) => e.dungLuot === undefined && /3 lần/.test(e.message));
+  assert.equal(g.soLan, 3);
+  assert.deepEqual(g.nghi, [3000, 1500, 3000, 3000, 3000], "nghỉ trước lời, lùi, nghỉ trước lời, lùi, nghỉ trước lời — năm lần ngủ");
+  assert.deepEqual(luiThuLai(g), [1500, 3000], "trong đó bốn lần ngủ đúng bằng 3000 ms, nhưng chỉ hai lần là lùi");
+  const h = layGia([phanHoi(429, "<html>")], undefined, () => 0.5);
+  await assert.rejects(h.lay(1), (e) => e.dungLuot === true);
+  assert.deepEqual(h.nghi, [3000], "một lần nghỉ trước lời, đúng 3000 ms");
+  assert.deepEqual(luiThuLai(h), [], "bị chặn thì không thử lại — lần nghỉ trước lời không bị tính là lùi");
 });
 
 test("5xx → thử lại 3 lần rồi ném lỗi thường; lỗi 5xx không coi là bị chặn", async () => {

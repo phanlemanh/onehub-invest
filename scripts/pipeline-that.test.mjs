@@ -107,10 +107,10 @@ export function loiConfig(cfgTxt, pkg = PKG) {
   return loi;
 }
 
-test("config: suite_keys có pipeline_that; test.pipeline_a|b qua --chay-trong; test.pipeline_that bọc ở suite; đủ tám khoá suite", () => {
+test("config: suite_keys có pipeline_that; test.pipeline_a|b qua --chay-trong; test.pipeline_that bọc ở suite; đủ chín khoá suite", () => {
   const txt = readFileSync(path.join(ROOT, "_acceptance/config.yaml"), "utf8");
   assert.deepEqual(loiConfig(txt), []);
-  assert.equal(yaml.load(txt).feature_loop.suite_keys.length, 8);
+  assert.equal(yaml.load(txt).feature_loop.suite_keys.length, 9);
 });
 
 test("chiều đỏ config: bản sao bỏ khoá → ghim tên khoá", () => {

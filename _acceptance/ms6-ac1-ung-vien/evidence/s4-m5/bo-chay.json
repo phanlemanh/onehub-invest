@@ -1,0 +1,122 @@
+{
+  "slug": "ms6-ac1-ung-vien",
+  "sha": "f38971d3777be191b216d66e3c5e5b8689db7a76",
+  "bat_dau": "2026-12-04T08:30:16.344Z",
+  "nguong_tai": 8,
+  "lenh": [
+    {
+      "nhan": "SUITE:agent",
+      "khoa": "executors.suite.agent",
+      "cmd": "node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'",
+      "evals": [],
+      "exit": 0,
+      "giay": 282.283,
+      "tai_dau": 4.2578125,
+      "cho_phut": 0,
+      "log": "01-executors_suite_agent.log",
+      "ts": "2026-12-04T08:30:16.345Z"
+    },
+    {
+      "nhan": "SUITE:app",
+      "khoa": "executors.suite.app",
+      "cmd": "node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'",
+      "evals": [],
+      "exit": 0,
+      "giay": 20.98,
+      "tai_dau": 4.42822265625,
+      "cho_phut": 0,
+      "log": "02-executors_suite_app.log",
+      "ts": "2026-12-04T08:34:58.629Z"
+    },
+    {
+      "nhan": "SUITE:app_ui",
+      "khoa": "executors.suite.app_ui",
+      "cmd": "node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'",
+      "evals": [],
+      "exit": 0,
+      "giay": 565.62,
+      "tai_dau": 4.775390625,
+      "cho_phut": 0,
+      "log": "03-executors_suite_app_ui.log",
+      "ts": "2026-12-04T08:35:19.609Z"
+    },
+    {
+      "nhan": "SUITE:pipeline_a",
+      "khoa": "executors.suite.pipeline_a",
+      "cmd": "node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'",
+      "evals": [],
+      "exit": 0,
+      "giay": 282.667,
+      "tai_dau": 6.8720703125,
+      "cho_phut": 1,
+      "log": "04-executors_suite_pipeline_a.log",
+      "ts": "2026-12-04T08:45:45.232Z"
+    },
+    {
+      "nhan": "SUITE:pipeline_b",
+      "khoa": "executors.suite.pipeline_b",
+      "cmd": "node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'",
+      "evals": [],
+      "exit": 0,
+      "giay": 128.78,
+      "tai_dau": 4.6494140625,
+      "cho_phut": 0,
+      "log": "05-executors_suite_pipeline_b.log",
+      "ts": "2026-12-04T08:50:27.900Z"
+    },
+    {
+      "nhan": "SUITE:pipeline_that",
+      "khoa": "executors.suite.pipeline_that",
+      "cmd": "node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'",
+      "evals": [],
+      "exit": 0,
+      "giay": 0.14,
+      "tai_dau": 3.86376953125,
+      "cho_phut": 0,
+      "log": "06-executors_suite_pipeline_that.log",
+      "ts": "2026-12-04T08:52:36.680Z"
+    },
+    {
+      "nhan": "SUITE:ui_lint_rules",
+      "khoa": "executors.suite.ui_lint_rules",
+      "cmd": "node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'",
+      "evals": [],
+      "exit": 0,
+      "giay": 0.102,
+      "tai_dau": 3.86376953125,
+      "cho_phut": 0,
+      "log": "07-executors_suite_ui_lint_rules.log",
+      "ts": "2026-12-04T08:52:36.820Z"
+    },
+    {
+      "nhan": "SUITE:portal_static",
+      "khoa": "executors.suite.portal_static",
+      "cmd": "node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'",
+      "evals": [],
+      "exit": 0,
+      "giay": 0.104,
+      "tai_dau": 3.86376953125,
+      "cho_phut": 0,
+      "log": "08-executors_suite_portal_static.log",
+      "ts": "2026-12-04T08:52:36.923Z"
+    },
+    {
+      "nhan": "EVAL:ms6_db",
+      "khoa": "executors.test.ms6_db",
+      "cmd": "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ms6 --chay node --test --test-concurrency=1 tests/noi-du-an-s06.itest.mjs",
+      "evals": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "exit": 0,
+      "giay": 16.86,
+      "tai_dau": 3.86376953125,
+      "cho_phut": 0,
+      "log": "09-executors_test_ms6_db.log",
+      "ts": "2026-12-04T08:52:37.027Z"
+    }
+  ],
+  "ket_thuc": "2026-12-04T08:52:53.888Z"
+}

@@ -258,6 +258,11 @@ const NGOAI_LE = [
   // DA42 (26/11): ca «lui-nap.sql chỉ gỡ ba bản thu» của itest đọc lệnh lùi trong hồ sơ áp để chứng phạm vi xoá — itest không thuộc npm test (chạy qua eval s09_toa_db), lệnh lùi không phải mã suite nạp.
   { suite: "pipeline_a", duong: "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/lui-nap.sql", ly_do: "danh-ba-s09-toa.itest.mjs đọc lệnh lùi của hồ sơ áp DA42 để thử phạm vi xoá; itest không thuộc npm test" },
   { suite: "pipeline_b", duong: "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/lui-nap.sql", ly_do: "như pipeline_a" },
+  // AC1 (08/12): cùng tiền lệ DA42 — ca ACT-AC-1 của itest đọc hai lệnh lùi của hồ sơ áp để thử lùi về đúng lược đồ; itest chạy qua eval act_db, không thuộc npm test.
+  { suite: "pipeline_a", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql", ly_do: "anh-cong-khai.itest.mjs đọc lệnh lùi của hồ sơ áp AC1 để thử lùi lược đồ; itest không thuộc npm test" },
+  { suite: "pipeline_a", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như 157-lui.sql" },
+  { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql", ly_do: "như pipeline_a" },
+  { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như pipeline_a" },
   { suite: "agent", duong: "app", ly_do: "agent/src/memory/store.ts: giá trị enum source «app», không phải đường dẫn" },
   // Nhận main 16/11: bốn đường mới là chú thích, danh sách bỏ qua, hay thư mục GHI ra — không phải tệp suite nạp.
   { suite: "app", duong: "_acceptance/sao-luu-ma-hoa-b2", ly_do: "scripts/lib/sao-luu-ngoai-may.mjs: chuỗi trong khối chú thích đầu tệp (trỏ hồ sơ), không phải đường lúc chạy" },
@@ -298,7 +303,11 @@ const NGOAI_LE = [
   { suite: "pipeline_that", duong: "collector/src/api/main.ts", ly_do: "install-collector-api.test.mjs: viết mới trong gốc tạm (writeFileSync), không đọc từ kho" },
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-10-31-060.sql", ly_do: "do-hang-ngay.test.mjs chỉ nạp hằng FILL của sync-cloud.mjs; SQL bắt kịp lược đồ cloud chỉ đọc ở lượt đẩy cloud, ca không chạy lượt ấy" },
   { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql", ly_do: "như trên" },
+  { suite: "pipeline_that", duong: "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql", ly_do: "sync-cloud.mjs: tên tệp chỉ nằm trong BANG_TUY_CHON làm lời nhắn «áp … rồi lượt sau chép» khi cloud thiếu bảng, không phải tệp được nạp" },
   { suite: "pipeline_that", duong: "collector/scripts/api-launchd.sh", ly_do: "install-collector-api.test.mjs: viết mới trong gốc tạm (writeFileSync), không đọc từ kho" },
+  // dc-ac-1 (Mạnh 06/12 «dc-ac-1: thêm ngoại lệ _acceptance, sửa E4»): ca bỏ DC-AC-1 khỏi bộ chung đọc _acceptance/config.yaml để soát khoá suite.
+  { suite: "app", duong: "_acceptance", ly_do: "app/tests/suite-chung-bo-ca.test.tsx: mảnh của join(…, \"_acceptance\", \"config.yaml\") — đọc khoá suite của config, không phải mã suite nạp" },
+  { suite: "app_ui", duong: "_acceptance", ly_do: "như app" },
 ];
 
 export function chuaPhu(root, vung, ngoaiLe = NGOAI_LE) {
@@ -333,20 +342,28 @@ test("S4V-AC-5 — bảng vùng phủ mọi đường dẫn mã tham chiếu; ng
   assert.ok(thieuPs.includes("db"), "S4V-AC-5 đối chứng: bỏ db/** khỏi portal_static mà phép quét không thấy tier-a-source-names đọc db/migrations");
 });
 
-test("S4V-AC-6 — executors.suite.* bọc nguyên văn lệnh hiện hành, suite_keys trỏ đúng tám key; thêm key test mới vẫn xanh", () => {
+test("S4V-AC-6 — executors.suite.* bọc nguyên văn lệnh hiện hành, suite_keys trỏ đúng chín key; thêm key test mới vẫn xanh", () => {
   const cfg = readFileSync(path.join(ROOT, "_acceptance/config.yaml"), "utf8");
   // pipeline_that thêm ở hồ sơ db-thu-tach-khoi-cum-that
   const ten = ["agent", "app", "app_ui", "pipeline_a", "pipeline_b", "pipeline_that", "ui_lint_rules", "portal_static"];
+  // dc1_thoi_gian_that thêm ở hồ sơ dc-ac-1-tach-khoi-bo-chung: lệnh TRẦN, không bọc suite-neu-doi — GS 05/12 không cho sửa
+  // scripts/suite-neu-doi.mjs vì PR #677, #672 đang chạm; ca chạy mọi lượt (~2′), nên miễn vế bọc là có chủ đích.
+  const tran = ["dc1_thoi_gian_that"];
   const khoi = (c, k) => { const m = c.match(new RegExp(`^  ${k}:\\n((?:    .*\\n|\\s*#.*\\n|\\s*\\n)*)`, "m")); return m ? m[1] : ""; };
   const lenh = (khoiTxt, k) => { const m = khoiTxt.match(new RegExp(`^    ${k}: "((?:[^"\\\\]|\\\\.)*)"`, "m")); return m ? m[1] : null; };
   const kiem = (c) => {
     const sai = [];
     const keys = c.match(/^  suite_keys: \[([^\]]*)\]/m);
-    if (!keys || keys[1].split(",").map((x) => x.trim()).join() !== ten.map((x) => `executors.suite.${x}`).join()) sai.push("suite_keys");
+    if (!keys || keys[1].split(",").map((x) => x.trim()).join() !== [...ten, ...tran].map((x) => `executors.suite.${x}`).join()) sai.push("suite_keys");
     for (const x of ten) {
       const goc = lenh(khoi(c, x === "portal_static" ? "script" : "test"), x);
       if (!goc || goc.includes("'")) { sai.push(`${x}: lệnh gốc vắng hoặc có nháy đơn`); continue; }
       if (lenh(khoi(c, "suite"), x) !== `node scripts/suite-neu-doi.mjs ${x} -- '${goc}'`) sai.push(x);
+    }
+    // key trần: miễn vế «bọc suite-neu-doi», phải bằng nguyên văn executors.test cùng tên
+    for (const x of tran) {
+      const goc = lenh(khoi(c, "test"), x);
+      if (!goc || lenh(khoi(c, "suite"), x) !== goc) sai.push(x);
     }
     return sai;
   };
@@ -359,6 +376,13 @@ test("S4V-AC-6 — executors.suite.* bọc nguyên văn lệnh hiện hành, sui
   const them = cfg.replace("\n  test:\n", '\n  test:\n    moi: "node --test x.test.mjs"\n');
   assert.notEqual(them, cfg);
   assert.deepEqual(kiem(them), [], "S4V-AC-6 thêm key executors.test mới mà đỏ");
+  // chiều đỏ: thiếu key thứ chín, hay thừa một key lạ trong suite_keys
+  const thieu = cfg.replace(", executors.suite.dc1_thoi_gian_that]", "]");
+  assert.notEqual(thieu, cfg);
+  assert.deepEqual(kiem(thieu), ["suite_keys"], "S4V-AC-6 đối chứng: thiếu key dc1_thoi_gian_that mà không đỏ");
+  const la = cfg.replace(", executors.suite.dc1_thoi_gian_that]", ", executors.suite.dc1_thoi_gian_that, executors.suite.la]");
+  assert.notEqual(la, cfg);
+  assert.deepEqual(kiem(la), ["suite_keys"], "S4V-AC-6 đối chứng: thừa key lạ mà không đỏ");
 });
 
 // ── suite-scripts-vao-luot-cham: lệnh --chay-scripts chạy trọn bộ scripts theo đúng các bước job CI ─────────────

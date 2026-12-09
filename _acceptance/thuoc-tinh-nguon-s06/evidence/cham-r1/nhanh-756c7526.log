@@ -1,0 +1,179 @@
+db-thu: cụm dùng một lần one-invest-db-thu-50986 cổng 127.0.0.1:33177 — dựng cụm + migration 7 s
+✔ KD-AC-1 ma trận 10 ô đi hết đường thật tới danh-ba-sdt:n3 (138.22ms)
+✔ KD-AC-1 dấu sinh từ bộ gán thật, và hai câu thiếu vế cho đỏ giả trên cùng ô (77.228958ms)
+✔ KD-AC-2 sau khi dựng danh bạ n3 xanh dù có số chỉ trên tin ghép, số mới chưa có bí danh thì đỏ, dựng lại thì xanh (104.73925ms)
+✖ KD-AC-3 ma trận bốn migration × hai trạng thái view (61.65825ms)
+✖ KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không và view còn cột (58.152833ms)
+✔ KD khoá: view sellers chỉ kéo bảng đã khoá từ đầu, bỏ một bảng khỏi danh sách thì phép đo gọi tên nó (63.435583ms)
+✔ SG-AC-1 ma trận 12 ô: S06 chỉ số có dấu trực tiếp sinh bí danh, S03 và S05 không đổi (116.668542ms)
+✔ SG-AC-1 chiều đỏ: chỉ loại dấu ghép thì đỏ ở ô mất dấu (83.045917ms)
+✔ SG-AC-2a tin chuyển ẩn số: rút số ghép, danh bạ không đổi (92.463375ms)
+✔ SG-AC-2b tài khoản có thêm số thứ hai: chỉ thêm đúng cặp của số trực tiếp mới (91.759916ms)
+✔ SG-AC-3 sellers và sellersThieuNguoi: số có tin trực tiếp hiện, số chỉ trên tin ghép không hiện, không báo thiếu (93.645583ms)
+✖ SG-AC-4 070 áp hai lần: cột cuối đúng năm ô, cột cũ và bảng không đổi, qua phân xử vẫn đúng (78.448375ms)
+✖ SG-AC-4 chiều đỏ: view chỉ nhận dấu ghép thì sai ở ô mất dấu (79.783167ms)
+✖ SG-AC-5 qua transform thật: chưa có cột thì không ghi số ghép, số trực tiếp vẫn ghi, báo tên; bị ghi đè thì lại báo (130.943958ms)
+✔ SG-AC-9 bất biến: bộ số đạt thì sạch, mỗi đột biến đỏ đúng khoá (0.434875ms)
+✔ SG-AC-9 lệnh từ chối DB dùng chung và thoát 2 trước khi nối DB (57.168209ms)
+✔ SG-AC-9 phần đo chạy thật: dữ liệu đạt trả 0, chạy lại không có bí danh mới thì bất biến sai và trả 1 (110.636333ms)
+✔ fixture không ghi đè hàm phân xử của public: 068 áp lên bản riêng (79.720709ms)
+✔ SG-AC-9 mọi giá trị in đi qua chặn số: mang dạng số thì veDong ném, số đếm thì không (0.743833ms)
+✔ SG-AC-9 trên fixture: nhánh chặn số ghép, bỏ nhánh thì ra số, dòng in không có số (86.538416ms)
+✔ SG-AC-10 kiểm DQ so-chua-xac-minh: skip khi chưa có cột, pass có số trực tiếp, fail khi dấu mất hàng loạt (81.225792ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 16
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1813.48875
+
+✖ failing tests:
+
+test at pipeline/scripts/kiem-do-sau-070.test.mjs:200:1
+✖ KD-AC-3 ma trận bốn migration × hai trạng thái view (61.65825ms)
+  error: cannot drop columns from view
+      at /Users/manhphan/dev/onehub-invest/pipeline/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async nap070 (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/lib/nap-070.mjs:22:3)
+      at async file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:209:5
+      at async trongLuocDo (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:52:16)
+      at async TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:201:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 88,
+    severity: 'ERROR',
+    code: '42P16',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'view.c',
+    line: '272',
+    routine: 'checkViewColumns'
+  }
+
+test at pipeline/scripts/kiem-do-sau-070.test.mjs:221:1
+✖ KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không và view còn cột (58.152833ms)
+  error: cannot drop columns from view
+      at /Users/manhphan/dev/onehub-invest/pipeline/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async nap070 (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/lib/nap-070.mjs:22:3)
+      at async file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:224:5
+      at async trongLuocDo (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:52:16)
+      at async TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/kiem-do-sau-070.test.mjs:222:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 88,
+    severity: 'ERROR',
+    code: '42P16',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'view.c',
+    line: '272',
+    routine: 'checkViewColumns'
+  }
+
+test at pipeline/scripts/so-ghep-s06.test.mjs:333:1
+✖ SG-AC-4 070 áp hai lần: cột cuối đúng năm ô, cột cũ và bảng không đổi, qua phân xử vẫn đúng (78.448375ms)
+  error: cannot drop columns from view
+      at /Users/manhphan/dev/onehub-invest/pipeline/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:340:5
+      at async withTx (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:67:16)
+      at async TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:334:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 88,
+    severity: 'ERROR',
+    code: '42P16',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'view.c',
+    line: '272',
+    routine: 'checkViewColumns'
+  }
+
+test at pipeline/scripts/so-ghep-s06.test.mjs:359:1
+✖ SG-AC-4 chiều đỏ: view chỉ nhận dấu ghép thì sai ở ô mất dấu (79.783167ms)
+  error: cannot drop columns from view
+      at /Users/manhphan/dev/onehub-invest/pipeline/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:365:5
+      at async withTx (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:67:16)
+      at async TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:360:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 88,
+    severity: 'ERROR',
+    code: '42P16',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'view.c',
+    line: '272',
+    routine: 'checkViewColumns'
+  }
+
+test at pipeline/scripts/so-ghep-s06.test.mjs:370:1
+✖ SG-AC-5 qua transform thật: chưa có cột thì không ghi số ghép, số trực tiếp vẫn ghi, báo tên; bị ghi đè thì lại báo (130.943958ms)
+  error: cannot drop columns from view
+      at /Users/manhphan/dev/onehub-invest/pipeline/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:391:5
+      at async withTx (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:67:16)
+      at async TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-ts1/pipeline/scripts/so-ghep-s06.test.mjs:371:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    length: 88,
+    severity: 'ERROR',
+    code: '42P16',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'view.c',
+    line: '272',
+    routine: 'checkViewColumns'
+  }
