@@ -200,15 +200,15 @@ const LOG = [
 ]
 const PUSHED = "2026-12-04T12:20:00.000Z"
 
-/** Chuỗi trọn: health của ops-flow thật → POST ingest thật (bearer chung) → GET với `chon` (mặc định: hàm của route). */
+/** Chuỗi trọn: health của ops-flow thật → POST ingest thật (bearer chung) → GET route thật; `chon` (đối chứng) thay hàm chọn trường. */
 async function chuoiTron(chon?: (row: never) => unknown) {
   const { health } = parseLog(`${LOG.join("\n")}\n`, { now: Date.parse(PUSHED) })
   const ing = await import("../src/app/api/v1/ops/ingest/route")
   const p = await ing.POST(yeuCau("/api/v1/ops/ingest", "POST", `Bearer ${CHUNG}`, { pushedAt: PUSHED, health }))
   assert.equal(p.status, 200)
-  const auth = `Bearer ${capToken("dead-man-thu", "ops:dead-man")}`
-  const { xuLyDeadMan } = await import("../src/app/api/v1/ops/dead-man/chon-truong")
-  return doc(await xuLyDeadMan(yeuCau("/api/v1/ops/dead-man", "GET", auth), chon as never))
+  if (!chon) return goi(`Bearer ${capToken("dead-man-thu", "ops:dead-man")}`)
+  const { traThan } = await import("../src/app/api/v1/ops/dead-man/chon-truong")
+  return doc(await traThan(chon as never))
 }
 async function chuoiDownVh1(): Promise<string> {
   const tep = join(mkdtempSync(join(tmpdir(), "dm-hb-")), "hb.log")

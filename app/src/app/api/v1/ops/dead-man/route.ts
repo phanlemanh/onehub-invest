@@ -1,4 +1,6 @@
-import { xuLyDeadMan } from "./chon-truong"
+import { kiemTokenMay } from "@/lib/token-may"
+
+import { traThan } from "./chon-truong"
 
 export const dynamic = "force-dynamic"
 
@@ -7,5 +9,7 @@ export const dynamic = "force-dynamic"
  * scope `ops:dead-man` (bearer chung OPS_API_TOKEN → 403); thân đúng `{ pushed_at, s03: { connected, down_since } }`.
  */
 export async function GET(req: Request) {
-  return xuLyDeadMan(req)
+  const t = await kiemTokenMay(req, "ops:dead-man")
+  if (!t.ok) return t.res
+  return traThan()
 }

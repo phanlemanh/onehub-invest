@@ -1,5 +1,4 @@
 import { pool } from "@/lib/db"
-import { kiemTokenMay } from "@/lib/token-may"
 
 /** Thân route dead-man (VH4 AC-2): đúng ba giá trị, không chép gì khác của bản tin. */
 export type ThanDeadMan = { pushed_at: string | null; s03: { connected: boolean | null; down_since: string | null } }
@@ -28,10 +27,8 @@ export function chonTruong(row: DongHeartbeat | undefined): ThanDeadMan {
   }
 }
 
-/** Thân xử lý GET; `chon` tiêm được để ca đối chứng của test thay hàm chọn trường. */
-export async function xuLyDeadMan(req: Request, chon: (row: DongHeartbeat | undefined) => unknown = chonTruong): Promise<Response> {
-  const t = await kiemTokenMay(req, "ops:dead-man")
-  if (!t.ok) return t.res
+/** Đọc dòng ops_heartbeat rồi trả thân; `chon` tiêm được để ca đối chứng của test thay hàm chọn trường. Gọi SAU kiemTokenMay. */
+export async function traThan(chon: (row: DongHeartbeat | undefined) => unknown = chonTruong): Promise<Response> {
   const { rows } = await pool.query<DongHeartbeat>(
     `SELECT pushed_at, payload #> '{health}' AS health FROM ops_heartbeat WHERE id = 'primary'`,
   )
