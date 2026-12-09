@@ -132,6 +132,8 @@ evals:
       do-lan-dang.mjs trên bản chép in số so (> 0) và số lệch trên đầu ra đã ghi (bảng media, chonTapDoc, ghep của lát luat lan-dang@1),
       đều 0, thoát 0; lát không luat in riêng, không tính lệch — ca dựng lát cũ có ảnh album vẫn thoát 0. Chiều đỏ: probe chạy lại
       với một nơi đột biến cửa sổ 60 s → nơi đó lệch khác 0, thoát 1, thông điệp ghim tên nơi và post_id đầu tiên.
+      Vòng 6: lát cũ dựng tới 3 lần đăng album (≥ 2 ảnh, ghep giữ ảnh album trừ ảnh đầu); probe đòi dòng dựng lát in > 0 lần
+      đăng album ở gt2-cu và dòng «lát cũ không luat: N thẻ, M khác lớp» với M > 0 (đối chứng dương).
 
   - id: E11
     criterion: AC-9

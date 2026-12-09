@@ -55,9 +55,15 @@ async function dung(c) {
   };
   await c.query(`DELETE FROM eval_label_items WHERE lat IN ('gt2-moi', 'gt2-cu')`);
   const a = await them("gt2-moi", chu.slice(0, 30), null);
-  // Lát cũ: khuôn ghep trước GT2 (không cach, không luat), cụm cố ý khác lớp (chỉ bài chữ) để thấy được nếu bị ghi lại.
-  const b = await them("gt2-cu", chu.slice(30, 40), (id) => ({ chu_ref: id, anh_refs: [], so_chu_gan: 0, trung_voi: null }));
-  console.log(`  dựng lát: gt2-moi ${a} thẻ (${album.length} lần đăng album) · gt2-cu ${b} thẻ (từ ${chu.length} lần đăng có bài chữ)`);
+  // Lát cũ: khuôn ghep trước GT2 (không cach, không luat), cụm cố ý khác lớp để thấy được nếu bị ghi lại.
+  // Vòng 6 (phát hiện E10 vòng 5: lát cũ không có ảnh album nào): tới 3 lần đăng album (≥ 2 ảnh) ngoài lát mới đứng đầu lát cũ,
+  // ghep giữ ảnh album trừ ảnh đầu (khác lớp); thẻ còn lại chỉ bài chữ như trước.
+  const lanTheo = new Map(coChu.map((l) => [l.chu_ref, l]));
+  const conLai = chu.slice(30);
+  const albumCu = conLai.filter((id) => lanTheo.get(id).cach === "album" && lanTheo.get(id).anh_refs.length >= 2).slice(0, 3);
+  const cu = [...albumCu, ...conLai.filter((id) => !albumCu.includes(id)).slice(0, 10 - albumCu.length)];
+  const b = await them("gt2-cu", cu, (id) => ({ chu_ref: id, anh_refs: albumCu.includes(id) ? lanTheo.get(id).anh_refs.slice(1) : [], so_chu_gan: 0, trung_voi: null }));
+  console.log(`  dựng lát: gt2-moi ${a} thẻ (${album.length} lần đăng album) · gt2-cu ${b} thẻ (${albumCu.length} lần đăng album) (từ ${chu.length} lần đăng có bài chữ)`);
   if (a === 0 || b === 0) process.exit(1);
 }
 
