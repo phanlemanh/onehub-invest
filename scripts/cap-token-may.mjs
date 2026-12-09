@@ -53,6 +53,12 @@ async function execPg(url) {
  * Hàm chính, test gọi trực tiếp. `exec` (tuỳ chọn) thay cả đường mgmt: (sql) => Promise<rows[]>.
  * @returns {Promise<number>} mã thoát
  */
+/**
+ * Scope token máy được cấp — danh sách cho phép tường minh (GS phán 09/12, VH4): bộ cấp là rào quyền, một lỗi gõ không được
+ * thành token hợp lệ. Mỗi scope là đúng một cửa gọi kiemTokenMay(req, "<scope>") trong app/src. Thêm scope = thêm vào đây.
+ */
+export const SCOPE_CHO_PHEP = new Set(["ops:pull", "ops:dead-man"]);
+
 export async function chay({ argv = process.argv.slice(2), home = homedir(), env = process.env, fetchImpl = globalThis.fetch, exec, out = process.stdout, err = process.stderr } = {}) {
   const doc = (ten) => {
     const i = argv.indexOf(ten);
@@ -77,8 +83,8 @@ export async function chay({ argv = process.argv.slice(2), home = homedir(), env
   let scopes = [];
   if (ten) {
     scopes = (doc("--scope") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (scopes.length === 0 || scopes.some((s) => !/^[a-z]+:[a-z]+(?:-[a-z]+)*$/.test(s))) {
-      bao("thiếu hoặc sai --scope (dạng ops:pull)");
+    if (scopes.length === 0 || scopes.some((s) => !SCOPE_CHO_PHEP.has(s))) {
+      bao(`thiếu hoặc sai --scope (chỉ nhận: ${[...SCOPE_CHO_PHEP].join(", ")})`);
       return 2;
     }
     if (ghiEnv && "OPS_MACHINE_TOKEN" in docEnv(tepEnv)) {
