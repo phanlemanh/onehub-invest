@@ -47,23 +47,28 @@ Chỉ chạy sau khi PR gộp, từ checkout chính `~/dev/onehub-invest` ở `m
 lệnh kiểm đầy đủ: `_acceptance/trien-khai-canh-bao-day/ho-so-ap.md`.
 
 ```bash
-node scripts/canh-bao-day/cai.mjs ve
+node scripts/canh-bao-day/cai.mjs ve [--node ~/.local/bin/node]
 ```
 
-In plist sẽ cài, không ghi gì.
+In plist sẽ cài, không ghi gì. Đường node trong plist lấy như `command -v node`: node đầu tiên trên PATH, giữ nguyên symlink
+(trên máy thu là `~/.local/bin/node`). `--node <đường>` chỉ thẳng node, thắng PATH. Đường mang số phiên bản (`node-v24.21.0`,
+`v24.21.0` của nvm, `24.21.0` của Cellar) bị từ chối, thoát 2: nâng node rồi xoá bản cũ thì job chết.
 
 ```bash
-node scripts/canh-bao-day/cai.mjs cai
+node scripts/canh-bao-day/cai.mjs cai [--node ~/.local/bin/node]
 ```
 
 Ghi `~/Library/LaunchAgents/com.oneinvest.canh-bao-day.plist` (0600), `plutil -lint`, `launchctl bootstrap`. Từ chối (thoát 2)
-khi gốc không phải checkout chính ở `main` hoặc tệp token chưa có.
+khi gốc không phải checkout chính ở `main`, tệp token chưa có, không tìm thấy node, `--node` không chạy được, hay đường node
+mang số phiên bản — từ chối trước khi ghi tệp nào hay gọi `launchctl`.
 
 ```bash
 node scripts/canh-bao-day/cai.mjs kiem
 ```
 
-Báo job đã nạp chưa và dòng log cuối kèm số phút.
+Báo job đã nạp chưa, dòng log cuối kèm số phút, và đường node của plist đã cài (`ProgramArguments[0]`):
+`node: <đường> — ổn định` (thoát 0 khi job đã nạp), `— HỎNG: không chạy được`, `— mang số phiên bản`, hay `plist: vắng`. Ba dạng
+sau thoát 1 kèm dòng `chạy lại cai`, kể cả khi `launchctl print` báo đã nạp — «đã nạp» không có nghĩa job chạy được.
 
 ```bash
 node scripts/canh-bao-day/cai.mjs go
@@ -72,6 +77,34 @@ node scripts/canh-bao-day/cai.mjs go
 `launchctl bootout`, kiểm bằng `launchctl print` rằng job đã gỡ (còn nạp thì thoát 1, chưa xoá gì), rồi xoá plist và tệp
 trạng thái; giữ log và giữ tệp token. `go --xoa-token` xoá thêm tệp token. Gỡ hẳn thì thu
 hồi token trên GitHub (mục Token, bước 3).
+
+## Nâng node trên máy thu
+
+Máy thu dùng `~/.local/bin/node → ~/.local/node/bin/node`, `~/.local/node → node-v<phiên bản>`. Nâng node là đổi symlink
+`~/.local/node` sang bản mới rồi xoá bản cũ. Plist cài từ VH15 trở đi mang `~/.local/bin/node` nên vẫn chạy sau khi nâng; plist
+cài trước VH15 mang đường đã giải (`…/node-v24.21.0/bin/node`) nên chết ngay khi bản cũ bị xoá.
+
+1. Nâng xong, chạy:
+
+   ```bash
+   node scripts/canh-bao-day/cai.mjs kiem
+   ```
+
+2. Dòng node in `— ổn định`: xong, không làm gì thêm.
+3. Dòng node khác `ổn định` (`HỎNG: không chạy được`, `mang số phiên bản`, hay `plist: vắng`): chạy lại `cai` từ checkout chính ở
+   `main` — cùng quy trình mục trên, ZV qua tin GIAO của LL sau lời riêng của Mạnh:
+
+   ```bash
+   node scripts/canh-bao-day/cai.mjs cai
+   ```
+
+   PATH của shell mở đầu bằng đường mang số phiên bản (lệnh trên từ chối, thoát 2) thì chỉ thẳng symlink ổn định:
+
+   ```bash
+   node scripts/canh-bao-day/cai.mjs cai --node ~/.local/bin/node
+   ```
+
+4. Chạy lại `kiem`: dòng node phải `— ổn định`, và trong 5′ log có thêm một dòng `canh-bao-boc: lượt xong mã N`.
 
 ## Workflow ở kho riêng tư
 
