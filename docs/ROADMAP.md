@@ -380,6 +380,9 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).
 - **Chạy liên tục** (KeepAlive): `kev-gate` :8009 · `collector-api` (đã chạy dưới launchd) · gateway OpenClaw.
+- **Ngoài máy** (GitHub Actions): mỗi 30′ job `dead-man` (VH4, `.github/workflows/dead-man.yml`) đọc route chỉ-đọc
+  `/api/v1/ops/dead-man` và mở issue `canh-bao` ở kho riêng tư khi máy thu ngừng đẩy facts hay S03 đứt; tắt tới khi Mạnh bật
+  `DEAD_MAN_BAT` (runtime-map mục dead-man).
 - **Không chạy dưới launchd**: sao lưu ngoài máy (V1, `scripts/sao-luu-ngoai-may.sh` — công cụ có, chưa nạp lịch); `com.oneinvest.kev.plist` có tệp nhưng không nạp (`kev-gate` thay).
 
 ### 2.5 Số liệu hôm nay
@@ -1632,6 +1635,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V23 | Bộ `npm test` của app, pipeline, agent tự chạy trên DB của riêng lượt: `db/db-thu.sh oneinvest_suite_<bộ> --chay` chép từ bản mẫu `oneinvest_suite_mau` (dấu lược đồ + 24 giờ, có VACUUM ANALYZE), xoá khi lệnh dừng; thiếu container thì dừng, đĩa VM dưới 10 GB thì dừng; executor `sellers_chip` cùng đường. 86 executor đơn tệp còn lại vẫn vào DB chung (24 mở giao dịch trên bảng thật), đọc `probes/dem-deadlock.mjs` sau ba ngày — `_acceptance/test-suite-db-thu` | 🔄 05/11 |
 | V24 | Đường lệnh kéo, hai lệnh đầu `source.pause`/`source.resume`: sổ Lệnh (`change_requests`, 14 loại, 9 trạng thái), token máy theo tên (`machine_tokens`, băm sha256, `ops:pull`), sổ áp chống lặp ở máy thu (`change_request_applies`); route tạo/duyệt/danh sách/kéo (`/api/v1/ops/change-requests/**`, chế độ sổ bề mặt mới `machine`), kết quả qua `push-ops-facts --chi-lenh` → `ingest`; bộ áp `pipeline/ops-apply.mjs` + phanh `~/.oneinvest/ops-apply.dung`; plist `com.oneinvest.ops-apply` 60″ CHƯA nạp — migration 091 (kèm `ops_heartbeat`, `ops_audit` cho cloud), TV4 `_acceptance/so-lenh-bo-ap` (T3) | 🔄 S4 chấm; sau gộp: áp 091 máy thu rồi Supabase (mỗi nơi lời Mạnh), cấp token, nạp plist |
 | V11 | Leak gate kiểm anon: sync cloud dừng đỏ khi anon/authenticated SELECT được quan hệ nào trong `public` (chừa 3 quan hệ PostGIS), kèm lệnh gỡ; `--kiem-anon` soi prod chỉ đọc (AU1, audit P12) — `_acceptance/leak-gate-kiem-anon` | 🔄 đợt 0; merge SAU khi Mạnh áp 037 và `--kiem-anon` trên prod sạch |
+| V25 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

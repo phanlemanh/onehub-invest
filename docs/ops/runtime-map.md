@@ -141,6 +141,25 @@ Khi nhận cảnh báo «S03 DOWN» hay thấy «Kênh S03 đứt» trên `/ops`
 `docs/ops/de-xuat-van-hanh-on-dinh-1411.md` (đăng nhập lại bằng QR trước, chỉ khởi động lại gateway khi vẫn không có bài).
 Sự cố gốc và quyết định: ROADMAP §3 mục 49.
 
+## Job dead-man ngoài máy (VH4, `_acceptance/dead-man-ngoai-may/`)
+
+Bộ đẩy cảnh báo VH1 chạy trên máy thu nên chết cùng máy. Job dead-man chạy ở GitHub Actions
+(`.github/workflows/dead-man.yml`, mỗi 30′, chỉ lịch và chạy tay), gọi `node scripts/dead-man.mjs`:
+
+- Đọc `GET /api/v1/ops/dead-man` (Vercel) bằng token máy scope `ops:dead-man` — route trả đúng
+  `{ pushed_at, s03: { connected, down_since } }` của dòng `ops_heartbeat`; `down_since` là `health.downSince` do
+  `pipeline/lib/ops-flow.mjs` đẩy lên (cùng định nghĩa `chuoiDownTu` của VH1).
+- Mở issue nhãn `canh-bao` ở kho riêng tư `phanlemanh/onehub-coord`, thân mở đầu `canh-bao-khoa: <khoá>`:
+  `dm-facts` khi lần đẩy facts cuối cũ hơn 90′ (hay vắng), `dm-s03` khi facts tươi mà S03 DOWN quá 60′,
+  `dm-doc-hong` khi không đọc được route (thân nêu mã: 401, 403, 500, het-gio, sai-khuon). Mỗi khoá một issue; tự đóng ở
+  lượt lành đầu tiên. Issue VH1 cùng sự cố (`facts-cu`, `s03`) đang mở thì không mở bản trùng. Ngưỡng ở một chỗ:
+  `NGUONG_DM` trong `scripts/lib/dead-man.mjs`.
+- Công tắc: biến kho `DEAD_MAN_BAT` (`1` bật, `0` tắt). Secret: `DEAD_MAN_TOKEN` (token đọc), `COORD_ISSUE_TOKEN`
+  (fine-grained, chỉ Issues của `onehub-coord`) — chỉ nằm trong `env` của bước chạy script; workflow `permissions: {}`.
+- Cấp, bật, kiểm một lượt tay, gỡ và thu hồi: năm việc ở mục «Ai làm gì sau gộp» của
+  `docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md`.
+- Giới hạn: lịch GitHub có thể trễ hay bỏ lượt khi tải cao; GitHub tắt lịch của kho công khai sau 60 ngày không hoạt động.
+
 ## Leak gate kiểm anon của sync cloud (chốt 2026-10-23, `_acceptance/leak-gate-kiem-anon/`)
 
 - `pipeline/sync-cloud.mjs` dừng lượt (pha `gate`, exit 1) khi role anon/authenticated SELECT được quan hệ nào trong

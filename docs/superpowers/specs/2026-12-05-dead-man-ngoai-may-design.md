@@ -105,11 +105,28 @@ khoảng T+135′, thường T+105–120′. Chọn 90′ nghĩa là vế SỐNG
 
 ### Ai làm gì sau gộp (không thuộc mã)
 
-1. Mạnh cấp token đọc, đi thẳng vào secret, token không hiện ra màn:
+Năm việc, Mạnh làm trên Mac mini, theo thứ tự. Không bước nào để token đi qua agent, log hay chat: token máy chảy thẳng
+từ `cap-token-may.mjs` vào `gh secret set` qua ống (script in token đúng một dòng ra stdout, lời nhắn ra stderr), token
+Issues dán vào lời nhắc ẩn của `gh`.
+
+1. **Cấp token đọc** (ghi một dòng `machine_tokens` trên cloud — lời Mạnh chính là việc Mạnh gõ lệnh):
    `node scripts/cap-token-may.mjs --name dead-man-gha --scope ops:dead-man --qua-mgmt | gh secret set DEAD_MAN_TOKEN -R phanlemanh/onehub-invest`
-   (ghi một dòng `machine_tokens` trên cloud — cần lời Mạnh).
-2. Mạnh tạo fine-grained token chỉ kho `onehub-coord`, quyền Issues đọc/ghi, cất `COORD_ISSUE_TOKEN` (Hỏi-1).
-3. Mạnh đặt biến kho `DEAD_MAN_BAT=1`. Gỡ: đặt lại `0`, thu hồi token máy bằng `--thu-hoi dead-man-gha --qua-mgmt`.
+2. **Tạo token Issues chỉ một kho:** GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token; Repository access: *Only select repositories* → `phanlemanh/onehub-coord`; Permissions → Repository
+   permissions → *Issues: Read and write* (không quyền nào khác). Sao chép token, rồi:
+   `gh secret set COORD_ISSUE_TOKEN -R phanlemanh/onehub-invest` và dán vào lời nhắc (không hiện ra màn).
+3. **Bật công tắc:** `gh variable set DEAD_MAN_BAT -b 1 -R phanlemanh/onehub-invest`
+4. **Chạy một lượt tay để kiểm:** `gh workflow run dead-man.yml -R phanlemanh/onehub-invest`, đợi khoảng một phút, rồi
+   `gh run list --workflow dead-man.yml -R phanlemanh/onehub-invest -L 1` → `completed success`; log của lượt
+   (`gh run view --log -R phanlemanh/onehub-invest <số lượt>`) có hai dòng `dead-man: dm-facts …` và `dead-man: dm-s03 …`, cùng kết
+   thúc `giu` khi máy thu đang khoẻ. Thấy dòng `dead-man: dm-doc-hong · mã 401` hay `403` (và một issue `dm-doc-hong` ở
+   `onehub-coord`) nghĩa là secret token đọc sai — làm lại bước 1. Lượt đỏ (mã 1) nghĩa là `gh` không ghi được issue — kiểm
+   token bước 2.
+5. **Gỡ và thu hồi** (khi cần tắt hẳn):
+   - `gh variable set DEAD_MAN_BAT -b 0 -R phanlemanh/onehub-invest` (job ngừng ngay lượt kế);
+   - `node scripts/cap-token-may.mjs --thu-hoi dead-man-gha --qua-mgmt` (token đọc hết hiệu lực trên cloud);
+   - GitHub → Fine-grained tokens → token của bước 2 → *Delete*;
+   - `gh secret delete DEAD_MAN_TOKEN -R phanlemanh/onehub-invest` và `gh secret delete COORD_ISSUE_TOKEN -R phanlemanh/onehub-invest`.
 
 ## Đặc tả UX
 
