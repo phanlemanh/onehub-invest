@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>313 việc"]
+  GB --> DG["Đã giao<br/>314 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>183 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -547,6 +547,7 @@ flowchart TD
 - Một vòng thu đuôi S06 chạy đúng một phiên bộ thu rồi tới bước chọn-nạp; bước thu có hạn chờ cứng, lượt cũ treo bị báo đỏ (`thu-duoi-s06-wrapper-mot-phien`)
 - Bộ thu số S06 chọn được trình duyệt chuyên dụng qua env và lọc hàng việc theo tuổi tin, không đặt env thì chạy đúng đường cũ (`thu-so-s06-trinh-duyet`)
 - Hai thước lệch trên main đo đúng vật — báo cáo ngày nhận mã nguồn hai chữ số, thước lịch S05 đo cửa sổ theo quan hệ thay chuỗi «4 day» (`thuoc-lech-ma-nguon-va-lich-s05`)
+- Sổ nguồn khớp bản thu: S09 đo thêm bảng danh bạ (hết báo quá hạn 423 giờ khi bản thu thật 103 giờ), source_ids S07/S09/S16 gồm mọi nguồn bộ thu ghi, S07 từ nháp sang đang thu với nhịp 48 giờ (`thuoc-s09-s07-nguon-kho`)
 - Thước E4 của hồ sơ đã ký app-test-chiu-song-song đếm đúng ba ca LDR theo tên thay vì tổng ca xanh của tệp test, thước phạm vi E5 neo khoảng commit của nhánh gốc, rồi ghim lại hồ sơ ấy bằng làn máy (`thuoc-song-song-dem-theo-ten-ca`)
 - Tin không thấy lại ở nguồn quá N ngày (nguồn vẫn đang thu) chuyển sang ngừng rao, giữ lại làm lịch sử; thấy lại thì về đang rao (`tin-ngung-rao-khong-thay-lai`)
 - Hai phép đếm của ca E4b đọc cùng một ảnh chụp DB — lượt nạp ghi chen giữa không làm đỏ giả, lệch thật một dòng vẫn đỏ (HT52) (`tin-rao-doi-chieu-mot-anh-chup`)
