@@ -29,7 +29,7 @@ evals:
     long_running: 20
     layer: backend-effect
     paths: [db/db-thu.sh, _acceptance/test-suite-db-thu/probes/that.sh]
-    expected: "exit 0, in «E2 đạt»; trên :5433 thật hai lượt song song có hai DB khác nhau cùng tồn tại, có dữ liệu sale_offer_records, sau khi xong 0 DB sót; datallowconn của mẫu = f; COMMENT khớp ^([a-z0-9_]+:)?[0-9a-f]{32} [0-9]+$ (tiền tố nguồn chép từ #663, sửa sau chữ ký ở HT63); lệnh đỏ và SIGTERM với lệnh giữ kết nối không để sót DB; ba lượt thấy mẫu lệch dấu cùng lúc thì đúng một lần dựng, cả ba exit 0, 0 DB mau_moi sót; SIGKILL để lại DB (đối chứng), lượt kế dọn. Đo bằng pg_database, không bằng lệnh đã gọi. Chiều đỏ: thông điệp ghim «E2 DB mồ côi», «E2 hai lượt chung một DB»."
+    expected: "exit 0, in «E2 đạt»; trên :5433 thật hai lượt song song có hai DB khác nhau cùng tồn tại, có dữ liệu sale_offer_records, sau khi xong 0 DB sót; datallowconn của mẫu = f; COMMENT khớp ^[0-9a-f]{32} [0-9]+$; lệnh đỏ và SIGTERM với lệnh giữ kết nối không để sót DB; ba lượt thấy mẫu lệch dấu cùng lúc thì đúng một lần dựng, cả ba exit 0, 0 DB mau_moi sót; SIGKILL để lại DB (đối chứng), lượt kế dọn. Đo bằng pg_database, không bằng lệnh đã gọi. Chiều đỏ: thông điệp ghim «E2 DB mồ côi», «E2 hai lượt chung một DB»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-5
