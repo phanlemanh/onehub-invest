@@ -255,3 +255,36 @@ wall: 1267s
 - **claude-haiku-5-5**: 9 agent · 27 calls · out 22,514 · in 54 · cache_read 796,212 · cache_create 370,049
 - **claude-sonnet-5-5**: 4 agent · 11 calls · out 13,810 · in 22 · cache_read 339,515 · cache_create 200,426
 
+
+### S4 vòng 7 — wf_9b5aaf08-543 (M5, 2822ec2b9) — wf_9b5aaf08-543 (12 agent, 37,483 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 8 | 7,857 | 16 | 323,883 | 633 |
+| review:measurement | claude-opus-5-5 | 7 | 5,133 | 14 | 322,011 | 53 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 4 | 4,701 | 8 | 131,917 | 151 |
+| review:bugs | claude-opus-5-5 | 15 | 4,598 | 32 | 1,046,584 | 52 |
+| synthesize:report | claude-sonnet-5-5 | 4 | 4,334 | 8 | 162,930 | 29 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 2,513 | 4 | 3,494 | 340 |
+| review:conventions | claude-opus-5-5 | 6 | 2,493 | 12 | 249,701 | 27 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 2,039 | 4 | 41,532 | 9 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,740 | 4 | 41,536 | 8 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,024 | 4 | 41,534 | 25 |
+| triage | claude-sonnet-5-5 | 2 | 644 | 4 | 39,364 | 7 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 407 | 4 | 36,761 | 4 |
+
+
+wall: 1207s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 6 | 19,874 | 583,896 | 1167 | 15:31:02 | 15:50:29 |
+| review | 3 | 12,224 | 1,618,296 | 55 | 15:31:02 | 15:31:57 |
+| triage | 1 | 644 | 39,364 | 7 | 15:50:29 | 15:50:36 |
+| capture | 1 | 407 | 36,761 | 4 | 15:50:36 | 15:50:40 |
+| synthesize | 1 | 4,334 | 162,930 | 29 | 15:50:40 | 15:51:09 |
+
+- **claude-haiku-5-5**: 6 agent · 20 calls · out 19,874 · in 40 · cache_read 583,896 · cache_create 288,725
+- **claude-opus-5-5**: 3 agent · 28 calls · out 12,224 · in 58 · cache_read 1,618,296 · cache_create 205,552
+- **claude-sonnet-5-5**: 3 agent · 8 calls · out 5,385 · in 16 · cache_read 239,055 · cache_create 155,236
+
