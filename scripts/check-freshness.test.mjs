@@ -22,6 +22,8 @@ import { chotDbThu } from "../pipeline/lib/db-thu-chot.mjs";
 
 // Ca CLI chạy với thư mục trạng thái sao lưu RỖNG của riêng lượt (chưa bật) — không đọc ~/.oneinvest của máy chạy test.
 const SAO_LUU_RONG = mkdtempSync(path.join(tmpdir(), "freshness-sao-luu-"));
+// Cùng lẽ ấy cho nhịp sống S03 (VH2): thư mục bản thu RỖNG → «không đo được», không đổi mã thoát; không đọc bản thu thật của máy.
+const NHIP_RONG = mkdtempSync(path.join(tmpdir(), "freshness-nhip-"));
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, "check-freshness.mjs");
@@ -344,7 +346,7 @@ async function withSchema(f, fn) {
 function cli(schema, args = [], env = {}) {
   return new Promise((resolve) => {
     const c = spawn(process.execPath, [CLI, "--schema", schema, "--now", NOW.toISOString(), ...args], {
-      env: { ...process.env, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG, ...env },
+      env: { ...process.env, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG, NHIP_SONG_THU_MUC: NHIP_RONG, ...env },
     });
     let stdout = "";
     let stderr = "";
@@ -1195,7 +1197,7 @@ describe("HT48-AC-7 CLI S02 lỡ nhịp", () => {
 const { moTaLoi } = await import("./check-freshness.mjs");
 function cliUrl(url, cli = CLI) {
   return new Promise((resolve) => {
-    const c = spawn(process.execPath, [cli], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG } });
+    const c = spawn(process.execPath, [cli], { env: { ...process.env, DATABASE_URL: url, WEBHOOK_URL: "", SAO_LUU_THU_MUC: SAO_LUU_RONG, NHIP_SONG_THU_MUC: NHIP_RONG } });
     let stderr = "";
     c.stdout.resume();
     c.stderr.on("data", (d) => { stderr += d; });
@@ -1253,6 +1255,7 @@ describe("HT48-AC-10 không tới DB", () => {
     const pha = src.replace(vong, "[]")
       .replace('"./lib/freshness.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "freshness.mjs")).href))
       .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href))
+      .replace('"./lib/nhip-song.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "nhip-song.mjs")).href))
       .replace('new URL("../app/package.json", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(path.join(HERE, "..", "app", "package.json")).href)})`);
     assert.ok(!pha.includes('new URL("../app/package.json", import.meta.url)'), "khuôn nạp pg lệch mã nguồn");
     const f = path.join(SCRATCH, "check-freshness-bo-loi-con.mjs");

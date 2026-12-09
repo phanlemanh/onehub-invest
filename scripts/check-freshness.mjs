@@ -24,6 +24,10 @@
  * cuối lỗi, hay đã bật (có tệp xác nhận) mà chưa có lượt nào → thoát 1; chưa bật → chỉ in một dòng thông tin. Mảng --json giữ
  * nguyên khuôn (chỉ hàng nguồn); dòng sao lưu đi ra stderr khi xấu. Thư mục trạng thái: SAO_LUU_THU_MUC.
  *
+ * Dòng «Nhịp sống S03» (hồ sơ nhip-song-tach-slo, VH2): kênh S03 còn gửi bản thu không, đọc thư mục bản thu (scripts/lib/nhip-song.mjs;
+ * thư mục: NHIP_SONG_THU_MUC). Không đổi hàng SLO 72 giờ. Chế độ chữ: sống và không đo được ra stdout, đứt ra stderr. --json: cả ba ra
+ * stderr, stdout giữ nguyên mảng. Đứt → thoát 1 và vào tin WEBHOOK; không đo được không đổi mã thoát.
+ *
  * Cờ: --json (in mảng hàng {code, city, last, ageHours, sloHours, status} ra stdout)
  *     --now <ISO> (mốc tính tuổi; mặc định giờ hiện tại) · --schema <tên> (đặt search_path — để soi/đo)
  */
@@ -31,10 +35,22 @@ import { createRequire } from "node:module";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, isBad, readFreshness } from "./lib/freshness.mjs";
+import { doNhipS03 } from "./lib/nhip-song.mjs";
 import { docCauHinh, docTrangThaiSaoLuu } from "./lib/sao-luu-ngoai-may.mjs";
 
+const KHUNG = { day: "ban ngày", night: "ban đêm" };
+const phut = (giay) => `${Math.floor(giay / 60)} phút`;
+/** Một dòng cho kết quả của doNhipS03. */
+export function dongNhip(n) {
+  if (n.status === "khong-do-duoc") return `Nhịp sống S03: không đo được — ${n.reason}`;
+  const nguong = `ngưỡng ${phut(n.thresholdSeconds)}, ${KHUNG[n.frame]}${n.held ? ", đứt từ ban ngày nên giữ đỏ" : ""}`;
+  return n.status === "dut"
+    ? `⚠️ Nhịp sống S03: đứt — ${phut(n.ageSeconds)} không có bản thu mới (${nguong})`
+    : `Nhịp sống S03: sống — bản thu mới nhất ${phut(n.ageSeconds)} trước (${nguong})`;
+}
+
 /** Chạy kiểm trên một client đã kết nối. Trả { exitCode, stdout, stderr, bad }. */
-export async function runCheck(client, { now = new Date(), json = false, saoLuu = null } = {}) {
+export async function runCheck(client, { now = new Date(), json = false, saoLuu = null, nhip = null } = {}) {
   const rows = await readFreshness(client, { now });
   const bad = rows.filter(isBad);
   const stdout = [];
@@ -47,7 +63,9 @@ export async function runCheck(client, { now = new Date(), json = false, saoLuu 
   }
   if (saoLuu?.xau) stderr.push(`⚠️ ${saoLuu.dong}`);
   else if (saoLuu && !json) stdout.push(saoLuu.dong);
-  return { exitCode: bad.length > 0 || saoLuu?.xau ? 1 : 0, stdout, stderr, bad, saoLuu };
+  const dut = nhip?.status === "dut";
+  if (nhip) (dut || json ? stderr : stdout).push(dongNhip(nhip));
+  return { exitCode: bad.length > 0 || saoLuu?.xau || dut ? 1 : 0, stdout, stderr, bad, saoLuu };
 }
 
 function parseArgs(argv) {
@@ -84,7 +102,7 @@ async function main() {
     if (opt.schema) await client.query(`SET search_path TO "${opt.schema}"`);
     const cfg = docCauHinh();
     const saoLuu = docTrangThaiSaoLuu({ tepTrangThai: cfg.tepTrangThai, tepXacNhan: cfg.tepXacNhan, now: opt.now });
-    result = await runCheck(client, { ...opt, saoLuu });
+    result = await runCheck(client, { ...opt, saoLuu, nhip: doNhipS03({ now: opt.now }) });
   } finally {
     await client.end();
   }
