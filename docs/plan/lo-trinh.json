@@ -9660,6 +9660,32 @@
         "scripts/ci-bo-qua-data-api.test.mjs"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn, không mốc (giám sát phán 05/12). Không dùng dữ liệu mẫu viết tay cho DB của CI (lối C bị loại); mỗi ca tự cấy dòng nó cần như các ca data-api khác."
+    },
+    {
+      "ma": "HT63",
+      "slug": "sua-ba-phep-do-ghi-tam",
+      "dot": "hang-nen-0512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT63"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Sửa ba phép đo đã ký của hai hồ sơ ghi-tam: E4 đo trạng thái sau khi áp 129, E8 ép đột biến chạy cả khi DB đã áp 129, E2 nhận khuôn chú thích bản mẫu mới",
+      "bat_khi": "Lượt ghim lại ba hồ sơ ghi-tam-do-sau-co-han, enrich-chay-sau-nap, test-suite-db-thu trên M5 xanh ở đầu nhánh của #729",
+      "vi_sao": "Lượt ghim lại #729 trên M5 (lan_id repin-20261208T113532Z-99866) đỏ ở ba phép đo đã có sẵn trên main, không do #729: E4 là lượt chạy thử trước khi áp 129 mà 129 đã áp, số ngày trượt theo current_date; E8 đột biến không vào được unit_data_level() khi DB đã mang bản vá 129; E2 regex chú thích bản mẫu chưa nhận tiền tố nguồn chép từ #663.",
+      "vung": [
+        "_acceptance/ghi-tam-do-sau-co-han/evals.yaml",
+        "_acceptance/ghi-tam-do-sau-co-han/probes/dot-bien.mjs",
+        "_acceptance/ghi-tam-do-sau-co-han/probes/sau-ap.sh",
+        "_acceptance/ghi-tam-do-sau-co-han/decisions.jsonl",
+        "_acceptance/test-suite-db-thu/evals.yaml",
+        "_acceptance/test-suite-db-thu/probes/that.sh",
+        "_acceptance/test-suite-db-thu/decisions.jsonl"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh."
     }
   ],
   "chan_troi": [

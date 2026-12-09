@@ -841,6 +841,21 @@ enums:
       - { code: other, label_vi: Khác, dd_lookup: Other }
     note: "DD 2.1 View là danh sách (isCollection, lookup mở 38 giá trị); nhãn chọn nhiều, lưu mã sắp xếp nối dấu phẩy. Tập con theo bài S03 Hà Nội."
     checked_on: "2026-11-06"
+  media_check_result:
+    term_vi: Kết quả kiểm ảnh
+    dd_field: null
+    local: true
+    rationale: "extension kết quả cổng ảnh công khai (AC1 anh-tin-cong-khai, migration 157): DD 2.1 Media không có field nói ảnh đã qua kiểm giấy tờ, dấu nguồn để công khai. Lý do VN: ảnh tin rao ở nhóm chat hay kèm sổ, hợp đồng, logo trang rao — phải loại trước khi lên cổng (luật 6). Ràng buộc: CHECK media_anh_kiem.ket_qua theo trục này. Bảng media_anh_kiem chỉ ở máy thu (Hỏi-5 Mạnh 02/12). Bảng lên cloud là media_public (khuôn PB4: khoá mờ, mã nguồn S0x, offer_id, thứ tự, object_key .webp, cỡ ảnh) — không cột nào mang URL hay tên nguồn. DQ: dq-enum-vocab + pipeline/scripts/do-anh-cong-khai.mjs."
+    checked_on: "2026-12-02"
+    columns: [media_anh_kiem.ket_qua]
+    nullable: false
+    values:
+      - { code: cong_khai, label_vi: Công khai }
+      - { code: giay_to, label_vi: Giấy tờ }
+      - { code: lo_nguon, label_vi: Lộ dấu nguồn }
+      - { code: loi_doc, label_vi: Lỗi đọc tệp }
+      - { code: loi_model, label_vi: Lỗi model }
+      - { code: qua_nho, label_vi: Ảnh quá nhỏ }
   rent_includes:
     term_vi: Phí đã gồm
     dd_field: RentIncludes
