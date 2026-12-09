@@ -116,6 +116,30 @@ function loiPhienBan(xml) {
   return loi;
 }
 
+// Câu chẩn đoán. Probe cay-node (AC-6) chỉ tính một vế là «đỏ gọi tên» khi khối lỗi có dòng mang dấu DO, và dòng ấy chỉ được
+// dựng từ trạng thái đo trên vật thật — plist sinh ra, node trên đĩa, câu cai.mjs tự in — không từ chữ assert, regex hay câu
+// mong đợi (người chấm M5 vòng 1: assert.match(chu, /số phiên bản/) làm vế đỏ «gọi tên» bằng chính chữ của test).
+const DO = "VH15-DO:";
+const chanDoan = (...cau) => cau.filter(Boolean).join("\n");
+const chanDoanPlist = (xml) => {
+  const loi = xml ? loiPhienBan(xml) : [];
+  return loi.length ? `${DO} ${loi.join("; ")}` : "";
+};
+const chanDoanNode = (node) => (node && !cai.chayDuoc(node) ? `${DO} node «${node}» không chạy được` : "");
+/** Dòng cai.mjs tự in có gọi tên lỗi (câu từ chối, dòng node của kiem), nhấc lên với dấu DO. */
+const chanDoanCai = (chu) =>
+  String(chu)
+    .split("\n")
+    .filter((l) => /số phiên bản|không chạy được/.test(l))
+    .map((l) => `${DO} cai.mjs in «${l}»`)
+    .join("\n");
+const plistTrenDia = (mt) => (existsSync(cai.duongPlist(mt.home)) ? readFileSync(cai.duongPlist(mt.home), "utf8") : "");
+/** Chẩn đoán trên plist trên đĩa: đường mang số phiên bản, node không chạy được. */
+const chanDoanDia = (mt) => {
+  const xml = plistTrenDia(mt);
+  return xml ? chanDoan(chanDoanPlist(xml), chanDoanNode(docPlist(xml).ProgramArguments[0])) : "";
+};
+
 /** Chạy job đúng như launchd: ProgramArguments dưới EnvironmentVariables.PATH, trong WorkingDirectory. */
 function chayNhuLaunchd(xml) {
   const p = docPlist(xml);
@@ -134,8 +158,9 @@ describe("VH15-AC-1 node lấy như command -v node", () => {
     const cay = cayNode();
     const home = tam("vehome");
     const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", cwd: home, env: { PATH: `${cay.bin}:/usr/bin:/bin`, HOME: home } });
-    assert.equal(r.status, 0, `ve thoát ${r.status}: ${r.stdout}${r.stderr}`);
-    assert.deepEqual(loiPhienBan(r.stdout), [], "plist của ve");
+    assert.equal(r.status, 0, chanDoan(chanDoanCai(`${r.stdout}${r.stderr}`), `ve thoát ${r.status}: ${r.stdout}${r.stderr}`));
+    const cd = chanDoanPlist(r.stdout);
+    assert.ok(!cd, cd);
     const p = docPlist(r.stdout);
     assert.equal(p.ProgramArguments[0], cay.node, "ProgramArguments[0] phải là đường chưa giải trên PATH");
     assert.equal(p.PATH.split(":")[0], cay.bin, "PATH của plist phải mở đầu bằng thư mục chưa giải");
@@ -145,9 +170,10 @@ describe("VH15-AC-1 node lấy như command -v node", () => {
     const cay = cayNode();
     const mt = moiTruong();
     const { ma, chu } = chayCai("cai", [], mt, { pathEnv: `${cay.bin}:/usr/bin:/bin` });
-    assert.equal(ma, 0, `cai thoát ${ma}: ${chu}`);
+    assert.equal(ma, 0, chanDoan(chanDoanCai(chu), `cai thoát ${ma}: ${chu}`));
     const xml = readFileSync(cai.duongPlist(mt.home), "utf8");
-    assert.deepEqual(loiPhienBan(xml), [], "plist của cai");
+    const cd = chanDoanPlist(xml);
+    assert.ok(!cd, cd);
     const p = docPlist(xml);
     assert.equal(p.ProgramArguments[0], cay.node, "ProgramArguments[0] phải là đường chưa giải");
     assert.equal(p.PATH.split(":")[0], cay.bin, "PATH phải mở đầu bằng thư mục chưa giải");
@@ -157,13 +183,13 @@ describe("VH15-AC-1 node lấy như command -v node", () => {
     const cay = cayNode();
     const mt = moiTruong();
     const ve = chayCai("ve", [], mt, { pathEnv: `${cay.bin}:/usr/bin:/bin` });
-    assert.equal(ve.ma, 0, ve.chu);
+    assert.equal(ve.ma, 0, chanDoan(chanDoanCai(ve.chu), ve.chu));
     const cai2 = chayCai("cai", [], mt, { pathEnv: `${cay.bin}:/usr/bin:/bin` });
-    assert.equal(cai2.ma, 0, cai2.chu);
+    assert.equal(cai2.ma, 0, chanDoan(chanDoanCai(cai2.chu), cai2.chu));
     for (const xml of [ve.chu, readFileSync(cai.duongPlist(mt.home), "utf8")]) {
       const p = docPlist(xml);
       for (const doan of [...p.ProgramArguments[0].split("/"), ...p.PATH.split(/[/:]/)]) {
-        assert.ok(!cai.MAU_PHIEN_BAN.test(doan), `đoạn «${doan}» mang số phiên bản`);
+        assert.ok(!cai.MAU_PHIEN_BAN.test(doan), `${DO} đoạn «${doan}» của plist mang số phiên bản`);
       }
     }
   });
@@ -193,8 +219,8 @@ describe("VH15-AC-2 từ chối đường mang số phiên bản", () => {
         const node = nodeGia(path.join(goc, duongTuongDoi));
         const mt = moiTruong();
         const { ma, chu } = chayCai(lenh, [], mt, { pathEnv: `${path.dirname(node)}:/usr/bin:/bin` });
+        assert.equal(ma, 2, chanDoan(lenh === "ve" ? chanDoanPlist(chu) : chanDoanDia(mt), `mong thoát 2, được ${ma}: ${chu}`));
         assert.match(chu, /số phiên bản/);
-        assert.equal(ma, 2, `mong thoát 2, được ${ma}: ${chu}`);
         assert.ok(chu.includes(node), `câu in thiếu đường «${node}»: ${chu}`);
         assert.match(chu, /--node/);
       });
@@ -207,7 +233,7 @@ describe("VH15-AC-2 từ chối đường mang số phiên bản", () => {
       const mt = moiTruong();
       const bc = boChayGia();
       const { ma, chu } = chayCai("cai", [], mt, { pathEnv: path.dirname(node), boChay: bc.boChay });
-      assert.equal(ma, 2, `${dang}: mong thoát 2, được ${ma}: ${chu}`);
+      assert.equal(ma, 2, chanDoan(chanDoanDia(mt), `${dang}: mong thoát 2, được ${ma}: ${chu}`));
       assert.ok(!existsSync(cai.duongPlist(mt.home)), `${dang}: đã ghi plist dù bị từ chối`);
       assert.equal(bc.so.filter(([c]) => c === "launchctl").length, 0, `${dang}: đã gọi launchctl dù bị từ chối`);
     }
@@ -248,8 +274,8 @@ describe("VH15-AC-3 cờ --node", () => {
     const mt = moiTruong();
     const node = realpathSync(cay.node);
     const { ma, chu } = chayCai("cai", ["--node", node], mt, { pathEnv: pathKhongOnDinh() });
+    assert.equal(ma, 2, chanDoan(chanDoanDia(mt), `mong thoát 2, được ${ma}: ${chu}`));
     assert.match(chu, /số phiên bản/);
-    assert.equal(ma, 2, `mong thoát 2, được ${ma}: ${chu}`);
     assert.ok(chu.includes(node) && /--node/.test(chu), chu);
     assert.ok(!existsSync(cai.duongPlist(mt.home)), "đã ghi plist");
   });
@@ -258,8 +284,8 @@ describe("VH15-AC-3 cờ --node", () => {
     const mt = moiTruong();
     const node = path.join(tam("vang"), "khong-co/bin/node");
     const { ma, chu } = chayCai("cai", ["--node", node], mt, { pathEnv: pathKhongOnDinh() });
+    assert.equal(ma, 2, chanDoan(chanDoanNode(node) && `${chanDoanNode(node)} (đường --node) mà cai thoát ${ma}`, `mong thoát 2, được ${ma}: ${chu}`));
     assert.match(chu, /không chạy được/);
-    assert.equal(ma, 2, `mong thoát 2, được ${ma}: ${chu}`);
     assert.ok(chu.includes(node), chu);
     assert.ok(!existsSync(cai.duongPlist(mt.home)), "đã ghi plist");
   });
@@ -271,8 +297,8 @@ describe("VH15-AC-3 cờ --node", () => {
     writeFileSync(node, "#!/bin/sh\nexit 0\n");
     chmodSync(node, 0o644);
     const { ma, chu } = chayCai("cai", ["--node", node], mt, { pathEnv: pathKhongOnDinh() });
+    assert.equal(ma, 2, chanDoan(chanDoanNode(node) && `${chanDoanNode(node)} (đường --node) mà cai thoát ${ma}`, `mong thoát 2, được ${ma}: ${chu}`));
     assert.match(chu, /không chạy được/);
-    assert.equal(ma, 2, `mong thoát 2, được ${ma}: ${chu}`);
     assert.ok(chu.includes(node), chu);
     assert.ok(!existsSync(cai.duongPlist(mt.home)), "đã ghi plist");
   });
@@ -305,7 +331,7 @@ describe("VH15-AC-4 diễn tập đổi node", () => {
   test("VH15-AC-4 đổi symlink sang node-v2.0.0, xoá node-v1.0.0: lượt hai thoát 0, log 2 dòng", () => {
     cay.nang();
     const r = chayNhuLaunchd(xml);
-    assert.equal(r.ma, 0, `lượt hai sau khi nâng node thoát ${r.ma}: ${r.loi}`);
+    assert.equal(r.ma, 0, chanDoan(chanDoanNode(docPlist(xml).ProgramArguments[0]), `lượt hai sau khi nâng node thoát ${r.ma}: ${r.loi}`));
     assert.equal(soDongLog(mt.root), 2);
     const kiem = chayCai("kiem", [], mt);
     assert.equal(kiem.ma, 0, kiem.chu);
@@ -352,7 +378,7 @@ describe("VH15-AC-5 kiem nói thật về node", () => {
       }
       const { node } = dung(cay);
       const { ma, dong, chu } = chayCai("kiem", [], mt);
-      assert.ok(dong.includes(cauMong(node)), `thiếu dòng «${cauMong(node)}»: ${chu}`);
+      assert.ok(dong.includes(cauMong(node)), chanDoan(chanDoanDia(mt), `thiếu dòng mong đợi của kiem: ${chu}`));
       assert.equal(ma, maMong, `kiem thoát ${ma}, mong ${maMong}: ${chu}`);
       if (maMong === 1) assert.ok(dong.some((l) => /chạy lại cai/.test(l)), `thiếu «chạy lại cai»: ${chu}`);
       else assert.ok(!dong.some((l) => /chạy lại cai/.test(l)), chu);

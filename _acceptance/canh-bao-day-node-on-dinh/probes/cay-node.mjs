@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // cay-node.mjs — VH15 E6 (AC-6): cấy lại từng lỗi vào bản chép scripts/canh-bao-day/ trên thư mục tạm, chạy test VH15 trên bản
 // chép; mỗi vế phải đỏ và câu đỏ (khối lỗi của ca hỏng, không tính tên ca) chứa «số phiên bản» hoặc «không chạy được».
-//   node _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs [--them-ve-vo-hai]
-// --them-ve-vo-hai: thêm một vế chỉ đổi chú thích (chiều đỏ của chính probe) — vế ấy phải hiện «SỐNG» và probe thoát 1.
+//   node _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs [--them-ve-vo-hai] [--them-ve-lac-ten]
+// Chiều đỏ của chính probe: --them-ve-vo-hai thêm một vế chỉ đổi chú thích → «SỐNG», thoát 1; --them-ve-lac-ten thêm một vế làm
+// test đỏ ở chỗ không dính node → «ĐỎ KHÔNG TÊN», thoát 1.
 // Thoát: 0 mọi vế đỏ gọi tên · 1 bản không cấy đỏ, hay có vế SỐNG / ĐỎ KHÔNG TÊN · 2 phép thay không khớp (bản cấy lỗi thời).
 // Chỉ đọc kho; mọi ghi ở thư mục tạm. Không DB, không launchctl, không mạng.
 import { spawnSync } from "node:child_process";
@@ -12,7 +13,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const CAU_TEN = /số phiên bản|không chạy được/;
+// Câu đỏ gọi tên = dòng chẩn đoán mang dấu «VH15-DO:» (test dựng nó từ trạng thái đo trên vật thật) chứa một trong hai cụm.
+// Chữ của assert, regex, câu mong đợi không mang dấu nên không được tính (vòng 1, người chấm M5).
+const CAU_TEN = /VH15-DO:.*(số phiên bản|không chạy được)/;
 
 // Năm vế viết trước. Mỗi vế: [tên, [[chuỗi cũ, chuỗi mới], …]] — thay đúng một lần trên cai.mjs của bản chép.
 const VE = [
@@ -29,6 +32,9 @@ const VE = [
   ["PATH đã giải", [["const pathEnv = [path.dirname(node),", "const pathEnv = [path.dirname(realpathSync(node)),"]]],
 ];
 if (process.argv.includes("--them-ve-vo-hai")) VE.push(["vô hại (tự kiểm)", [["// cai.mjs — VH1b:", "// cai.mjs (bản chép) — VH1b:"]]]);
+// Vế lạc tên: làm test đỏ vì một chỗ không dính node (chữ «đã nạp» của kiem) — phải hiện «ĐỎ KHÔNG TÊN», dù khối lỗi có regex
+// và câu mong đợi chứa «số phiên bản» / «không chạy được».
+if (process.argv.includes("--them-ve-lac-ten")) VE.push(["lạc tên (tự kiểm)", [["`${TEN}: đã nạp`", "`${TEN}: da nap`"]]]);
 
 /** Bản chép tạm: scripts/canh-bao-day/ chép, scripts/lib và scripts/canh-bao-day.mjs symlink về kho (giữ đường tương đối). */
 function banChep() {
@@ -106,7 +112,7 @@ for (const [ten, thay] of VE) {
   const cau = r.khoiLoi.flatMap((k) => k.split("\n")).find((l) => CAU_TEN.test(l));
   if (!cau) {
     khongTen++;
-    console.log(`vế ${ten}: ĐỎ KHÔNG TÊN — ${r.khoiLoi.length} khối lỗi, không khối nào chứa «số phiên bản» hay «không chạy được»`);
+    console.log(`vế ${ten}: ĐỎ KHÔNG TÊN — ${r.khoiLoi.length} khối lỗi, không khối nào có dòng chẩn đoán «VH15-DO:» chứa «số phiên bản» hay «không chạy được»`);
     continue;
   }
   console.log(`vế ${ten}: đỏ — ${cau.trim().slice(0, 200)}`);
