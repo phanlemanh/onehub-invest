@@ -1,24 +1,76 @@
 {
  "feature_plain": "Sau khi nâng node trên máy thu, bộ cảnh báo đẩy vẫn chạy mỗi 5 phút; nếu nó không chạy được, lệnh kiem nói thẳng là hỏng.",
  "will_do": [
-  {"id":"AC-1","p":"Sẽ ghi vào lịch chạy đường node ổn định (~/.local/bin/node), không ghi đường có số phiên bản."},
-  {"id":"AC-3","p":"Sẽ cho người vận hành chỉ tay đường node bằng cờ --node, và từ chối đường vắng hay không chạy được."},
-  {"id":"AC-4","p":"Sẽ chứng trong test: đổi node sang bản mới rồi xoá bản cũ, lượt kế vẫn chạy và ghi log."},
-  {"id":"AC-5","p":"Sẽ để lệnh kiem báo HỎNG khi đường node trong lịch không chạy được, kể cả khi launchd vẫn báo đã nạp."},
-  {"id":"AC-6","p":"Sẽ chứng phép đo bắt được lỗi: cấy lại năm cách sai, mỗi cách làm test đỏ và gọi tên."},
-  {"id":"AC-9","p":"Sẽ thử trên launchd thật ở M5 với job tạm (nếu anh cho): đổi node, xoá bản cũ, job vẫn chạy, rồi dọn sạch."}
+  {
+   "id": "AC-1",
+   "p": "Sẽ ghi vào lịch chạy đường node ổn định (~/.local/bin/node), không ghi đường có số phiên bản."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho người vận hành chỉ tay đường node bằng cờ --node, và từ chối đường vắng hay không chạy được."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chứng trong test: đổi node sang bản mới rồi xoá bản cũ, lượt kế vẫn chạy và ghi log."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ để lệnh kiem báo HỎNG khi đường node trong lịch không chạy được, kể cả khi launchd vẫn báo đã nạp."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chứng phép đo bắt được lỗi: cấy lại năm cách sai, mỗi cách làm test đỏ và gọi tên."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ thử trên launchd thật ở M5 với job tạm (nếu anh cho): đổi node, xoá bản cũ, job vẫn chạy, rồi dọn sạch."
+  }
  ],
  "wont_do": [
-  {"id":"AC-2","p":"Chặn cài khi chỉ tìm được đường node có số phiên bản — bộ cài dừng và chỉ cách dùng --node."},
-  {"id":"AC-8","p":"Sẽ KHÔNG làm yếu bộ test của VH1b: cùng tên ca, không bỏ qua ca nào, không bớt kiểm."},
-  {"id":"OOS-1","p":"Không thử launchd hay nâng node trên máy thu; bản thử chạy ở M5."},
-  {"id":"OOS-2","p":"Không tự cài lại trên máy thu — chờ lời anh (Hỏi-1), ZV cài sau khi gộp."},
-  {"id":"OOS-3","p":"Không báo job chết vì lý do khác node — việc của VH4."},
-  {"id":"OOS-4","p":"Không đổi các lịch chạy khác của kho; chúng đã dùng đường node ổn định."}
+  {
+   "id": "AC-2",
+   "p": "Chặn cài khi chỉ tìm được đường node có số phiên bản — bộ cài dừng và chỉ cách dùng --node."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG làm yếu bộ test của VH1b: cùng tên ca, không bỏ qua ca nào, không bớt kiểm."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không thử launchd hay nâng node trên máy thu; bản thử chạy ở M5."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không tự cài lại trên máy thu — chờ lời anh (Hỏi-1), ZV cài sau khi gộp."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không báo job chết vì lý do khác node — việc của VH4."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi các lịch chạy khác của kho; chúng đã dùng đường node ổn định."
+  }
  ],
  "coverage_plain": [
-  {"i":0,"p":"Nguồn đường node: PATH ổn định, PATH có số phiên bản (ba dạng), cờ --node (ổn định, có số phiên bản, vắng), không tìm thấy node — AC-1, AC-2, AC-3."},
-  {"i":1,"p":"Lệnh: ve, cai, kiem đổi hành vi; go và xuat-workflow giữ nguyên, đo bằng bộ test VH1b — AC-1 tới AC-5, AC-8."},
-  {"i":2,"p":"Trạng thái node: trước nâng, sau đổi symlink và xoá bản cũ, lịch cũ còn ghi đường có số phiên bản — AC-4, AC-5, AC-9."}
+  {
+   "i": 0,
+   "p": "Nguồn đường node: PATH ổn định, PATH có số phiên bản (ba dạng), cờ --node (ổn định, có số phiên bản, vắng), không tìm thấy node — AC-1, AC-2, AC-3."
+  },
+  {
+   "i": 1,
+   "p": "Lệnh: ve, cai, kiem đổi hành vi; go và xuat-workflow giữ nguyên, đo bằng bộ test VH1b — AC-1 tới AC-5, AC-8."
+  },
+  {
+   "i": 2,
+   "p": "Trạng thái node: trước nâng, sau đổi symlink và xoá bản cũ, lịch cũ còn ghi đường có số phiên bản — AC-4, AC-5, AC-9."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "E7",
+   "q": "Hướng dẫn nâng node và hồ sơ áp có đủ để làm an toàn không?",
+   "why": "Hội đồng ba bên đề xuất Đạt: hướng dẫn nói chạy kiểm sau khi nâng, hồ sơ áp đủ năm thứ, không câu nào giao agent tự nạp lịch hay nâng node."
+  }
  ]
 }
