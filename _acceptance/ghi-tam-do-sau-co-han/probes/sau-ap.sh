@@ -12,7 +12,10 @@ cd "$GOC"
 P=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d "$TEN" -q -At -v ON_ERROR_STOP=1)
 trap 'bash db/db-thu.sh "$TEN" --xoa >/dev/null 2>&1 || true' EXIT
 
-# Một dòng cho mỗi chỗ lệch; rỗng = khớp AC-4.
+# Một dòng cho mỗi chỗ lệch; rỗng = khớp AC-4. Số mỗi lô là TRẦN (≤ số đếm 26/11) và > 0, không phải bằng (HT63, GS 09/12):
+# lượt chạy thử đầu trên M5 09/12 đếm lô đọc toàn bộ 1992 < 1993 — mọi dòng của cửa sổ điền lùi đều applied và có lô, dòng thứ
+# 1993 không còn trong bảng; không có số áp thật 28/11 để so. Bù lại, kiểm hai chiều theo cửa sổ: dòng trong cửa sổ đều có lô
+# (dòng cuối), và không dòng nào mang một trong ba lô mà nằm ngoài cửa sổ hay sai lô theo luật gắn của 129 (dòng «ngoài cửa sổ»).
 LECH="WITH mong (ma, n, doc_lap) AS (VALUES ('doc-toan-bo-loai-hinh', 1993, true), ('truoc-doc-lap-loai-hinh', 187, false),
                                           ('truoc-doc-lap-toa', 110, false)),
           thuc AS (SELECT g.ma, g.doc_lap, g.ghi_boi, g.trang_thai, g.han_do_bu - g.mo_luc::date AS han,
@@ -20,14 +23,23 @@ LECH="WITH mong (ma, n, doc_lap) AS (VALUES ('doc-toan-bo-loai-hinh', 1993, true
                           (SELECT count(*) FROM enrichment_proposals e WHERE e.lo_id = g.ma AND e.status = 'applied' AND NOT e.ghi_tam) AS mat_co
                      FROM ghi_tam_lo g)
      SELECT m.ma || ': ' || CASE WHEN t.ma IS NULL THEN 'thiếu lô' ELSE concat_ws(', ',
-              CASE WHEN t.n <> m.n THEN 'có ' || t.n || ' giá trị, mong ' || m.n END,
+              CASE WHEN t.n > m.n OR t.n = 0 THEN 'có ' || t.n || ' giá trị, mong trong 1..' || m.n END,
               CASE WHEN t.doc_lap <> m.doc_lap THEN 'doc_lap ' || t.doc_lap || ', mong ' || m.doc_lap END,
               CASE WHEN t.han <> 14 THEN 'hạn đo bù = ngày mở + ' || t.han || ', mong + 14' END,
               CASE WHEN t.ghi_boi <> 'migration:129' THEN 'ghi_boi ' || t.ghi_boi || ', mong migration:129' END,
               CASE WHEN t.trang_thai = 'dang-ghi' AND t.mat_co > 0 THEN t.mat_co || ' giá trị applied của lô đang ghi thiếu cờ ghi tạm' END) END
        FROM mong m LEFT JOIN thuc t USING (ma)
-      WHERE t.ma IS NULL OR t.n <> m.n OR t.doc_lap <> m.doc_lap OR t.han <> 14 OR t.ghi_boi <> 'migration:129'
+      WHERE t.ma IS NULL OR t.n > m.n OR t.n = 0 OR t.doc_lap <> m.doc_lap OR t.han <> 14 OR t.ghi_boi <> 'migration:129'
          OR (t.trang_thai = 'dang-ghi' AND t.mat_co > 0)
+     UNION ALL
+     SELECT lo_id || ': ' || count(*) || ' giá trị mang lô này nằm ngoài cửa sổ điền lùi hay sai lô theo luật gắn của 129'
+       FROM enrichment_proposals e
+      WHERE e.lo_id IN ('doc-toan-bo-loai-hinh', 'truoc-doc-lap-loai-hinh', 'truoc-doc-lap-toa')
+        AND NOT (e.route = 'corroborated' AND e.applied_at < '2026-11-24' AND e.lo_id IS NOT DISTINCT FROM CASE
+                   WHEN e.run_id LIKE 'enrich-%' AND e.field = 'property_type' THEN 'truoc-doc-lap-loai-hinh'
+                   WHEN e.run_id LIKE 'enrich-%' AND e.field = 'block_raw' THEN 'truoc-doc-lap-toa'
+                   WHEN e.run_id LIKE 'doc%' AND e.field = 'property_type' THEN 'doc-toan-bo-loai-hinh' END)
+      GROUP BY lo_id
      UNION ALL
      SELECT 'giá trị tự ghi trước 24/11 thiếu lô: ' || c FROM (
        SELECT count(*) AS c FROM enrichment_proposals WHERE status = 'applied' AND route = 'corroborated' AND applied_at < '2026-11-24'
@@ -70,7 +82,7 @@ dotbien() {  # $1 tên, $2 câu đột biến, $3 câu hoàn, $4 tên lô thông
 ID="$("${P[@]}" -c "SELECT id FROM enrichment_proposals WHERE lo_id = 'truoc-doc-lap-toa' ORDER BY id LIMIT 1")"
 dotbien "gộp một giá trị lô toà sang lô loại hình" \
   "UPDATE enrichment_proposals SET lo_id = 'truoc-doc-lap-loai-hinh' WHERE id = '$ID'" \
-  "UPDATE enrichment_proposals SET lo_id = 'truoc-doc-lap-toa' WHERE id = '$ID'" "truoc-doc-lap-toa"
+  "UPDATE enrichment_proposals SET lo_id = 'truoc-doc-lap-toa' WHERE id = '$ID'" "truoc-doc-lap-loai-hinh"
 dotbien "đảo doc_lap lô đọc toàn bộ" \
   "UPDATE ghi_tam_lo SET doc_lap = NOT doc_lap WHERE ma = 'doc-toan-bo-loai-hinh'" \
   "UPDATE ghi_tam_lo SET doc_lap = NOT doc_lap WHERE ma = 'doc-toan-bo-loai-hinh'" "doc-toan-bo-loai-hinh"
