@@ -7,7 +7,7 @@ reason:
 verified_by: phiên chấm M5 (M5.MSA), chạy tuần tự trên M5 bằng bộ chạy cham-tuan-tu.mjs theo lời GS; soát mã và phân loại phạm vi do hai tác tử ngữ cảnh mới
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f38971d3777be191b216d66e3c5e5b8689db7a76
+verified_commit: 7b22d4d83ca4a761caa6c36be66b28372f6786be
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -171,3 +171,7 @@ none — mỗi lệnh chạy một lần; số nút ứng viên (324/146/170) v�
 ## Iterations
 
 Round 1 (M5, `f38971d37`): E1–E4 xanh (ms6_db 10/10), tám suite exit 0 (ba suite không chạy, xem Known limits). PASS.
+
+### Re-pin lần 1 — 2026-12-09, do hoá cũ sau lấy main (tụt 1135 commit, merge sạch), ghim lại trên M5 (GS 09/12)
+run_id: repin-20261209T140004Z-83853
+sha: 7b22d4d83ca4a761caa6c36be66b28372f6786be · suites: 9 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
