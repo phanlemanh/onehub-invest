@@ -119,6 +119,25 @@ test("gắn nhãn: dấu trùng giả giữ giờ cũ khi ghép lại cùng luat
   assert.equal(nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? luatCu : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC2 } }).ghep.get("2").luc, LUC2);
 });
 
+// Vòng 4 REJECT (E13c, GN2-AC-5 [4,1,4,1,4]): lát có sẵn dấu ẩn tay chạy lượt thường không có dấu lát (dau null), dấu giả ghi không
+// luat; --lam-lai mang luat thì không được thêm khoá vào dấu giả cũ đúng thẻ giữ, đúng khu_trung — không thì ghi lại cả bốn dòng.
+test("gắn nhãn: --lam-lai giữ nguyên dấu giả cũ không luat khi cùng thẻ giữ, đổi khi thẻ giữ khác", () => {
+  const ds = [...POSTS, bai("T4", "Bán 3PN", 3000, "n4")];
+  const items = [{ item_id: "1", ref_id: "T3" }, { item_id: "2", ref_id: "T4" }];
+  const cum = ghepChoMau(items, ds, { luc: LUC });
+  const mo = { posts: ds, tinCua: new Map(), soNhan: new Map() };
+  const lan1 = nhomTrung(items, cum, { ...mo, dau: null }).ghep.get("2");
+  assert.equal(lan1.luat, undefined, "lượt thường không dấu lát phải ghi dấu giả không luat");
+  const lan2 = nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? lan1 : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC } });
+  assert.deepEqual(lan2.ghep.get("2"), lan1, "--lam-lai thêm khoá vào dấu giả cũ");
+  assert.equal(lan2.an_moi, 1);
+  // Chiều đỏ: dấu cũ trỏ thẻ giữ khác hay khu_trung khác thì dựng dấu mới mang luat của lát.
+  for (const sai of [{ ...lan1, trung_voi: "X9" }, { ...lan1, khu_trung: "tin" }]) {
+    const g = nhomTrung(items.map((it) => ({ ...it, ghep_cu: it.item_id === "2" ? sai : null })), cum, { ...mo, dau: { luat: LUAT_GHEP, luc: LUC } }).ghep.get("2");
+    assert.deepEqual([g.trung_voi, g.khu_trung, g.luat], ["T3", "chu", LUAT_GHEP]);
+  }
+});
+
 test("đếm bài ảnh: suy ra, không lần đăng, mơ hồ, album, album thắng", () => {
   assert.deepEqual(demBaiAnh(POSTS, KQ), { tong: 4, album: 0, suy_ra: 3, khong_lan: 1, mo_ho: 1, album_thang: 0 });
 });

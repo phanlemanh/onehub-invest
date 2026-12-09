@@ -45,12 +45,14 @@ export async function docTinCua(client) {
  *   xếp thẻ vào đúng nhóm lát theo lớp chứ không vào «lát cũ không luat». Vắng (lát cũ giữ nguyên) thì dấu giả như trước GT2.
  * @returns {{ ghep: Map<string, object|null>, an_moi: number, an_tay_giu: number, an_them: { item_id: string, khoa: string }[] }}
  */
-// Dấu giả không tính từ lớp (chỉ nói «thẻ này là bài chữ của chính nó»), nên thẻ đã mang đúng dấu giả cùng luat thì giữ giờ cũ:
-// --lam-lai trên lát không đổi cụm không ghi lại dòng nào (GN2-AC-5), và lệnh đo vẫn so trên đúng giờ dấu đã ghi.
-function lucDauGia(it, dau) {
+// Dấu giả không tính từ lớp (chỉ nói «thẻ này là bài chữ của chính nó, trùng với thẻ giữ»). Thẻ đã mang đúng dấu giả đó — cùng thẻ giữ,
+// cùng khu_trung, cùng luat của lát hoặc dấu cũ không luat (lượt thường trên lát chưa có luat, kể cả lát chỉ có dấu ẩn tay) — thì giữ
+// nguyên dấu cũ: --lam-lai trên lát không đổi cụm không ghi lại dòng nào (GN2-AC-5). Vòng 4 REJECT: bản vòng 3 chỉ giữ giờ của dấu
+// cùng luat, dấu cũ không luat vẫn bị thêm luat, cach, luc nên --lam-lai ghi lại cả bốn thẻ ẩn.
+function dauGiaCu(it, giu, khu, dau) {
   const c = it.ghep_cu;
-  const giongDau = c && c.luat === dau.luat && c.chu_ref === it.ref_id && (c.anh_refs ?? []).length === 0 && c.cach == null && c.trung_voi;
-  return giongDau && c.luc ? c.luc : dau.luc;
+  const laDauGia = c && !c.an_tay && c.chu_ref === it.ref_id && (c.anh_refs ?? []).length === 0 && (c.so_chu_gan ?? 0) === 0 && c.cach == null;
+  return laDauGia && c.trung_voi === giu.ref_id && c.khu_trung === khu && (c.luat == null || c.luat === dau?.luat) ? c : null;
 }
 
 export function nhomTrung(items, ghep, { posts, tinCua, soNhan, dau = null }) {
@@ -83,9 +85,15 @@ export function nhomTrung(items, ghep, { posts, tinCua, soNhan, dau = null }) {
     // Nhóm có dấu ẩn tay mà mọi thẻ chưa ẩn đã là thẻ giữ duy nhất: không có gì để ẩn thêm.
     for (const it of con) {
       const id = String(it.item_id);
-      const g = out.get(id) ?? { chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null,
-        ...(dau ? { cach: null, so_anh_album: 0, luat: dau.luat, luc: lucDauGia(it, dau) } : {}) };
-      out.set(id, { ...g, trung_voi: giu.ref_id, khu_trung: khoa.startsWith("o:") ? "tin" : "chu" });
+      const khu = khoa.startsWith("o:") ? "tin" : "chu";
+      const cum = out.get(id) ?? null;
+      const cu = cum ? null : dauGiaCu(it, giu, khu, dau);
+      if (cu) out.set(id, cu);
+      else {
+        const g = cum ?? { chu_ref: it.ref_id, anh_refs: [], so_chu_gan: 0, trung_voi: null,
+          ...(dau ? { cach: null, so_anh_album: 0, luat: dau.luat, luc: dau.luc } : {}) };
+        out.set(id, { ...g, trung_voi: giu.ref_id, khu_trung: khu });
+      }
       anThem.push({ item_id: id, khoa });
     }
   }
