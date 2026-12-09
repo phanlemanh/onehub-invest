@@ -60,6 +60,6 @@ so_dung=$(cat "$T"/ra-[ghi] | /usr/bin/grep -c "dựng xong" || true)
 # 0 lần: lượt của bộ khác đang chạy cùng lúc đã dựng trước, ba lượt này chỉ chờ rồi dùng. Dấu trên mẫu chứng mẫu đã được thay.
 [ "$so_dung" -le 1 ] || { echo "E2 ba lượt dựng mẫu $so_dung lần, nhiều nhất một"; exit 1; }
 [ "$(hoi "SELECT count(*) FROM pg_database WHERE datname ~ '^oneinvest_suite_mau_moi_'")" = "0" ] || { echo "E2 còn bản dựng dở"; exit 1; }
-hoi "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'oneinvest_suite_mau'" | /usr/bin/grep -Eq '^[0-9a-f]{32} [0-9]+$' || { echo "E2 mẫu chưa mang dấu mới"; exit 1; }
+hoi "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'oneinvest_suite_mau'" | /usr/bin/grep -Eq '^([a-z0-9_]+:)?[0-9a-f]{32} [0-9]+$' || { echo "E2 mẫu chưa mang dấu mới"; exit 1; }  # HT63: cùng khuôn tiền tố nguồn như dòng 31
 
 echo "E2 đạt: $DA ≠ $DB; xoá sạch; mẫu khoá kết nối; mồ côi được dọn"
