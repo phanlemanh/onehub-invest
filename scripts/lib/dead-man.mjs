@@ -40,7 +40,8 @@ const phutTu = (d, bayGio) => (bayGio.getTime() - d.getTime()) / 60000;
 
 /**
  * Xét một lượt. `do` = khoá thoả điều kiện; `boQua` = khoá trong `do` không mở vì issue VH1 cùng sự cố đang mở;
- * `khongXet` = khoá không đọc được lượt này (facts cũ → dm-s03): issue đang mở thì giữ, không đóng, không mở.
+ * `khongXet` = khoá không đọc được lượt này: dm-s03 khi facts cũ, hoặc khi S03 chưa chắc đã nối lại (connected khác true)
+ * mà chưa thoả điều kiện mở. Issue đang mở thì giữ, không đóng, không mở; dm-s03 chỉ đóng khi connected === true.
  * dm-facts: pushed_at vắng hay tuổi > factsPhut. dm-s03: facts tươi ∧ connected === false ∧ down_since cũ hơn s03Phut
  * (facts cũ thì trạng thái S03 trên cloud đã cũ, không đọc).
  */
@@ -55,6 +56,7 @@ export function xet({ than, bayGio, issueMo = new Set() }) {
     if (s03Phut > NGUONG_DM.s03Phut) ra.add(KHOA_DM.s03);
   }
   const boQua = new Set([...ra].filter((k) => issueMo.has(CUNG_SU_CO[k])));
-  const khongXet = new Set(factsCu ? [KHOA_DM.s03] : []);
+  const s03ChuaBiet = factsCu || (than.connected !== true && !ra.has(KHOA_DM.s03));
+  const khongXet = new Set(s03ChuaBiet ? [KHOA_DM.s03] : []);
   return { do: ra, boQua, khongXet, tuoiPhut, s03Phut };
 }

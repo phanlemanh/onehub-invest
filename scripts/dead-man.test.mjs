@@ -284,3 +284,27 @@ test("AC-4 xet: facts cũ thì dm-s03 vào khongXet (trạng thái S03 trên clo
   assert.deepEqual([...r.khongXet], ["dm-s03"]);
   assert.deepEqual([...xet({ than: than({ tuoi: 10, connected: false, s03: 61 }), bayGio: T0 }).khongXet], []);
 });
+
+test("AC-4 xet: dm-s03 chỉ hết khi connected === true; null, false chưa quá 60′, thiếu down_since là chưa biết (Ngoài hợp đồng vòng 2)", () => {
+  const kx = (o) => [...xet({ than: than(o), bayGio: T0 }).khongXet];
+  assert.deepEqual(kx({ connected: true }), [], "nối lại thật");
+  assert.deepEqual(kx({ connected: null }), ["dm-s03"], "connected null");
+  assert.deepEqual(kx({ connected: false, s03: 59 }), ["dm-s03"], "false chưa quá 60′");
+  assert.deepEqual(kx({ connected: false, s03: null }), ["dm-s03"], "false thiếu down_since");
+  assert.deepEqual(kx({ connected: false, s03: 61 }), [], "đang trong do — không được nuốt lệnh mở");
+});
+
+test("AC-5 dm-s03 đang mở, facts tươi mà connected null: giữ issue, không mở bản trùng", async () => {
+  // Chuỗi DOWN từ T; lượt 3–7 bản tin mang connected null, down_since null; lượt 8–9 lại false; lượt 10 nối lại.
+  const thanLuot = (i, bayGio) =>
+    thanVoi({
+      pushed: gio(bayGio, -5),
+      connected: i >= 3 && i <= 7 ? null : i < 10 ? false : true,
+      down: i >= 3 && i <= 7 ? null : i < 10 ? T : null,
+    });
+  const k = await chuoiLuot({ khoa: "dm-s03", soLuot: 11, t0: T, thanLuot });
+  const s03 = k.issues.filter((i) => i.body.startsWith("canh-bao-khoa: dm-s03\n"));
+  assert.equal(s03.length, 1, `một chuỗi đứt mở ${s03.length} issue dm-s03`);
+  assert.equal(k.moLuot, 2);
+  assert.equal(k.dongLuot, 10, "dm-s03 đóng trước khi S03 nối lại");
+});
