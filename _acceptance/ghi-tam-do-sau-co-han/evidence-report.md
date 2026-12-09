@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 51891faff57fbce14addb57e0930b1a1720fce99
+verified_commit: 4d7ca45d1a944f35c0e9cf0b2c592b422ab441d4
 human_signoff: Mạnh 2026-11-27
 ---
 
@@ -196,3 +196,7 @@ sha: 05ba3b44597b6632c3f3a0932f4336bab629df67 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 4 — 2026-12-09, do ghim lại sau HT63 sửa ba phép đo đã ký (#729); lời GS 09/12
 run_id: repin-20261209T005902Z-42010
 sha: 51891faff57fbce14addb57e0930b1a1720fce99 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths) · AC không có chốt máy: AC-10
+
+### Re-pin lần 5 — 2026-12-09, do ghim lại sau HT63 sửa ba phép đo đã ký (#729); lời GS 09/12; lượt hai sau sửa probe E2 và lấy main
+run_id: repin-20261209T045524Z-65240
+sha: 4d7ca45d1a944f35c0e9cf0b2c592b422ab441d4 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths) · AC không có chốt máy: AC-10
