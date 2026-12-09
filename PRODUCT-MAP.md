@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>311 việc"]
+  GB --> DG["Đã giao<br/>312 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>183 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -299,6 +299,7 @@ flowchart TD
 - Chữ hiện trên các trang công khai của cổng Invest không mang tên nguồn thật S01, S02, nói đúng giá rao là tin thật (`chu-nguon-tren-cong`)
 - link cũ chứa mã thị trường dài kèm query mở đúng trang Cho thuê, có ca đo tự động và đột biến làm đỏ (`chuyen-huong-ma-dai-trang-thue`) — đã giao — máy thông, cửa veto còn mở
 - link và mã thị trường cũ (32 mã dài vn-thanh-pho-*/vn-tinh-*) vẫn mở được sau khi migration 064 đổi sang mã ngắn vn-<x> — chuyển hướng vĩnh viễn có điều kiện ở các trang Invest, bí danh mã cũ ở API công khai của app và data-api, đúng ở cả hai trạng thái trước/sau 064 (`chuyen-huong-ma-thi-truong`)
+- CI chạy trọn bộ test data-api trên mỗi PR, trong job data-api riêng song song (service PostGIS + ci-db-init, DB thử oneinvest_suite_*) (`ci-chay-test-data-api`)
 - Sửa main đỏ ci-test sau PB16 và PB18 — test khách API Ops bỏ qua khi CI thiếu DB thử, data-api không còn tên nguồn S03 (`ci-main-do-sau-pb16-pb18`)
 - ci-test-local chạy container node bằng uid:gid của người gọi, không root — ca quyền tệp (QV-AC-5) thôi đỏ giả trên soát M5 (HT53) (`ci-test-local-chay-user-thuong`)
 - CI chạy typecheck và test của app, pipeline, agent, data-api trên mọi PR (`ci-test-module`)

@@ -286,6 +286,43 @@
       "ly_do": "cần tin thật ở DB local (0 tin trên DB trống)"
     }
   ],
+  "data-api": [
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-1 ảnh từ bảng ánh xạ",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-2 lưới chặn URL nguồn",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-3 đóng khi thiếu",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-4 hợp đồng khoá ảnh",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/dong-ba-route.test.ts",
+      "ca": "DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02",
+      "ly_do": "cần toà có căn ở danh bạ của DB thử chép máy thu (DB trống của CI: 0 toà) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/listings-tham-so.test.ts",
+      "ca": "PB20-AC-1 bedroomsTotal ở biên",
+      "ly_do": "cần dòng bảng hạng giá offer_price_rank và tin thật ở DB thử chép máy thu (DB trống của CI: 0 dòng) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/listings-tham-so.test.ts",
+      "ca": "PB20-AC-2 minBelowMedianPct ở biên",
+      "ly_do": "cần dòng bảng hạng giá offer_price_rank và tin thật ở DB thử chép máy thu (DB trống của CI: 0 dòng) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    }
+  ],
   "scripts": [
     {
       "tep": "scripts/audit-all.test.mjs",
