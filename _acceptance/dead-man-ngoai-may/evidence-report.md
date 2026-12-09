@@ -3,17 +3,17 @@ schema_version: 2
 feature_slug: dead-man-ngoai-may
 verdict: REJECT
 failed_evals: []
-reason: "Vòng 1 ở 94dac1ae. Mọi eval đã chạy đều xanh (E1, E2, E3, E5 máy; E6 hội đồng đề xuất PASS), nhưng hai lệnh suite đỏ do chính nhánh: pipeline_a (pipeline/scripts/entrypoint-symlink.test.mjs «AC-3 không còn khuôn cũ» bắt tệp mới scripts/dead-man.test.mjs — tệp nhắc argv[1] của gh giả cùng import.meta.url) và app_ui (app/tests/viewer-the-duyet.test.tsx VT-AC-8 «route chưa khai trong bảng kiểm kê: src/app/api/v1/ops/dead-man/route.ts»). Đỏ không do nhánh, ghi rõ, không đổi verdict: app_ui ON12-AC-5 (dữ liệu DB M5), job scripts chep-db-sang-m5 (nền đỏ đã chấp nhận) và JST-AC-9 (so origin/main, nhánh tụt 1074 commit). E4 chưa chạy: chạy chính thức trên Mac mini theo kế hoạch đã duyệt. pipeline_that không chạy vòng này (verdict đã chốt). Người chấm tái hiện được phát hiện mức cao ngoài hợp đồng: dm-s03 bị đóng «Đã hồi» khi facts cũ rồi mở bản trùng."
+reason: "Vòng 2 ở c9b465b0. Hai lỗi vòng 1 đã sửa: pipeline_a xanh (AC-3 entrypoint-symlink không còn bắt dead-man.test.mjs), dm-s03 khi facts cũ giữ một issue (ca 11 lượt xanh, đột biến về mã vòng 1 thì đỏ). Còn một lỗi do nhánh: app_ui ca VT-AC-8 (app/tests/viewer-the-duyet.test.tsx:625) đỏ 37 !== 36 — route dead-man đã thêm vào KIEM_KE nhưng số điểm vào chưa nâng 36 → 37. Mọi eval máy xanh (E1, E2, E3, E5); E6 hội đồng chưa chắc (UNCERTAIN). E4 chưa chạy: chạy chính thức trên Mac mini. Danh sách scope cho phép của cap-token-may từ chối mọi scope lạ người chấm cấy. Phát hiện ngoài hợp đồng mới, người chấm tái hiện: dm-s03 vẫn bị đóng «Đã hồi» rồi mở bản trùng khi bản tin còn tươi nhưng trạng thái S03 là null."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 94dac1ae8a5affa4be187fe93a202d03d2e7b01c
+verified_commit: c9b465b09cfda79a59385937dab777ad6f6eeeab
 human_signoff:
 ---
 
 # Evidence Report: dead-man-ngoai-may
 
-Round 1. Lượt kit (`wf_be20d082-9ee`) chạy E1, E2, E3, E5, E6 và sáu lệnh suite; app_ui và job scripts của CI chạy tay trên M5 ngoài lượt kit, mỗi lượt một dòng `suite-tay` trong run-log. Kết luận REJECT vì hai lệnh suite đỏ do nhánh (pipeline_a, app_ui); mọi eval đã chạy đều xanh.
+Round 2. Lượt kit (`wf_b8011464-b62`, chạy lại trọn, `--no-carry`) chạy E1, E2, E3, E5, E6 và sáu lệnh suite (agent, app, pipeline_a, pipeline_b, ui_lint_rules, portal_static) — đều xanh. app_ui không chạy trọn ở vòng này: phần app của vòng 2 chỉ đổi `app/tests/viewer-the-duyet.test.tsx`, nên người chấm chạy nhắm ca VT-AC-8 (đỏ ở vòng 1) và hai tệp test scripts vòng 2 sửa, mỗi lượt một dòng `suite-tay`. Kết luận REJECT vì VT-AC-8 vẫn đỏ do nhánh.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -21,162 +21,163 @@ Round 1. Lượt kit (`wf_be20d082-9ee`) chạy E1, E2, E3, E5, E6 và sáu lệ
 | E2 | AC-3 | test | PASS |
 | E3 | AC-4, AC-5, AC-6 | test | PASS |
 | E5 | AC-8 | test | PASS |
-| E6 | AC-9 | judgment | PASS (đề xuất, chờ human_override) |
-| E4 | AC-7 | script | chưa chạy ở lượt M5 — chạy chính thức trên Mac mini (kế hoạch đã duyệt ở Cổng 1.5; log máy thu không chép sang M5) |
+| E6 | AC-9 | judgment | UNCERTAIN (hội đồng chưa chắc, chờ human_override) |
+| E4 | AC-7 | script | chưa chạy ở lượt M5 — chạy chính thức trên Mac mini (log máy thu không chép sang M5) |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-dead-man-ngoai-may-E1-r1
+  run_id: minted-dead-man-ngoai-may-E1-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.test
-  verified_at: 2026-12-09T09:03:35Z
+  verifier: app/tests/dead-man-route.test.tsx
+  verified_at: 2026-12-09T09:53:42Z
   output: |
     cd app && bash ../db/db-thu.sh oneinvest_suite_dm --chay node --import tsx --test --test-concurrency=1 tests/dead-man-route.test.tsx
-    ℹ duration_ms 1307.090375
-    __EXIT=0
+    ℹ duration_ms 884.141708
 
 - eval: E2
-  run_id: minted-dead-man-ngoai-may-E2-r1
+  run_id: minted-dead-man-ngoai-may-E2-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.test
-  verified_at: 2026-12-09T09:03:35Z
+  verifier: pipeline/lib/ops-flow-down-since.test.mjs
+  verified_at: 2026-12-09T09:53:42Z
   output: |
     node --test pipeline/lib/ops-flow-down-since.test.mjs
-    ℹ duration_ms 49.184917
-    __EXIT=0
+    ℹ duration_ms 61.78725
 
 - eval: E3
-  run_id: minted-dead-man-ngoai-may-E3-r1
+  run_id: minted-dead-man-ngoai-may-E3-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.test
-  verified_at: 2026-12-09T09:03:35Z
+  verifier: scripts/dead-man.test.mjs
+  verified_at: 2026-12-09T09:53:42Z
   output: |
     node --test scripts/dead-man.test.mjs
-    ℹ duration_ms 4731.984417
-    __EXIT=0
+    ℹ duration_ms 4472.577542
 
 - eval: E5
-  run_id: minted-dead-man-ngoai-may-E5-r1
+  run_id: minted-dead-man-ngoai-may-E5-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.test
-  verified_at: 2026-12-09T09:03:35Z
+  verifier: scripts/dead-man-workflow.test.mjs
+  verified_at: 2026-12-09T09:53:42Z
   output: |
     node --test scripts/dead-man-workflow.test.mjs
-    ℹ duration_ms 51.306833
-    __EXIT=0
+    ℹ duration_ms 54.998166
+
+### Judgment
+
+Panel đề xuất cho E6 (ba góc nhìn). Người điền human_override ở Cổng 2.
 
 - eval: E6
-  judged_by: judge panel (fresh context), đề xuất PASS
-  verdict: PASS
-  rationale: Ba thấu kính đều đề xuất PASS (xem bên dưới). Đề xuất của máy, chưa phải chữ ký người.
+  judged_by: judge-subagent (fresh context), lens domain-correctness
+  verdict: UNCERTAIN
+  rationale: Năm việc trong design doc có đủ thứ tự, lệnh đầy đủ và dấu hiệu đúng/sai. Token đọc đi qua ống thẳng vào `gh secret set`, token Issues dán vào lời nhắc ẩn, không bước nào bắt agent cầm token. Hai chỗ chưa chắc khi chỉ có hai tệp này. Một là điều kiện cho `--qua-mgmt` (khoá Management API lấy ở đâu, đặt biến môi trường nào) không được nêu. Hai là việc script in token đúng một dòng ra stdout và lời nhắn ra stderr chỉ là lời khẳng định trong doc, chưa kiểm được.
+  required_evidence:
+    - Một câu trong design doc hoặc runtime-map nêu điều kiện tiên quyết của `--qua-mgmt` (biến môi trường hay khoá Supabase Management API cần có sẵn trên Mac mini, lấy ở đâu). Nếu chạy lệnh bước 1 và 5 mà chưa có thì lệnh báo lỗi gì cũng nên ghi. Chỗ lấy: mục «Ai làm gì sau gộp» của design doc, hoặc phần usage của `scripts/cap-token-may.mjs --help`.
+    - Bằng chứng cho khẳng định «script in token đúng một dòng ra stdout, lời nhắn ra stderr». Có thể là test của `scripts/cap-token-may.mjs` (chạy với stdout bắt riêng) hoặc một người chưa đọc mã chạy thử bước 1 trên DB thử. Chỗ lấy: tệp test trong `scripts/` hoặc `_acceptance/dead-man-ngoai-may/evidence/`.
   human_override:  # chi nguoi ghi
 
-Hội đồng đề xuất cho E6 (AC-9, judgment):
-- domain-correctness: PASS — Mục «Ai làm gì sau gộp» liệt kê đủ năm việc theo thứ tự, mỗi việc có lệnh cụ thể. Token đọc đi qua ống từ `cap-token-may.mjs` vào `gh secret set`, và token Issues dán vào lời nhắc ẩn của `gh`. Token Issues giới hạn một kho (`onehub-coord`, chỉ Issues). Phần kiểm và phần gỡ/thu hồi nêu dấu hiệu đạt hay lỗi, nên không bước nào cần agent cầm token. runtime-map mục dead-man tóm tắt cơ chế và trỏ về đúng mục đó.
-- operational-feasibility: PASS — Mục «Ai làm gì sau gộp» có đủ năm việc theo thứ tự, mỗi việc kèm lệnh chép được. Việc 1 đưa token từ `cap-token-may.mjs` qua ống vào `gh secret set`, việc 2 dán token Issues vào lời nhắc ẩn của `gh`, nên token không hiện ra màn. Việc 4 nêu cách đọc kết quả và lối xử lý khi gặp 401, 403 hay mã 1. Việc 5 gỡ và thu hồi theo từng lệnh, và mọi bước đều do Mạnh gõ, không bước nào đòi agent cầm token. Mục dead-man trong runtime-map khớp với design doc và trỏ về năm việc đó.
-- spec-alignment: PASS — Mục «Ai làm gì sau gộp» nêu đủ năm việc theo thứ tự (cấp token, tạo token Issues, bật công tắc, chạy tay, gỡ và thu hồi), mỗi việc có lệnh hoặc đường bấm cụ thể. Token đọc đi từ `cap-token-may.mjs` qua ống vào `gh secret set`, token Issues dán vào lời nhắc ẩn, và bước nào cũng do Mạnh tự gõ nên agent không cầm token. Runtime-map liệt kê công tắc, hai secret và trỏ về năm việc đó, còn bước kiểm có dấu hiệu đọc kết quả (`giu`, mã 401/403, mã 1) và cách xử lý.
+- eval: E6
+  judged_by: judge-subagent (fresh context), lens operational-feasibility
+  verdict: UNCERTAIN
+  rationale: Năm bước theo đúng thứ tự mà hai tài liệu mô tả. Token đọc chảy thẳng qua ống vào `gh secret set`, token Issues dán vào lời nhắc ẩn, không bước nào đưa token cho agent. Hai tài liệu không nói `--qua-mgmt` cần điều kiện gì (khoá Management API lấy ở đâu, máy nào có sẵn). Người chưa đọc mã có thể kẹt ở bước 1 mà không biết lý do, nên chưa đủ căn cứ để PASS.
+  required_evidence:
+    - Một câu trong mục «Ai làm gì sau gộp» của docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md, hoặc trong mục dead-man của runtime-map.md, nêu điều kiện tiên quyết của `cap-token-may.mjs --qua-mgmt` (biến môi trường hay khoá nào, lấy ở đâu, đã có sẵn trên Mac mini chưa). Có câu này thì người chưa đọc mã chạy được bước 1 mà không cần hỏi agent.
+    - Một dòng trong cùng mục nói rõ hành vi khi bước 1 lỗi: `cap-token-may` thoát khác 0 hay in rỗng thì `gh secret set` không được ghi một secret rỗng. Hai tài liệu hiện không nói điều này.
+  human_override:  # chi nguoi ghi
 
-human_override của E6 để trống cho người quyết ở Cổng 2.
+- eval: E6
+  judged_by: judge-subagent (fresh context), lens spec-alignment
+  verdict: PASS
+  rationale: Mục «Ai làm gì sau gộp» của design doc nêu đủ năm việc theo thứ tự, mỗi việc có lệnh và nơi bấm cụ thể. Token đọc đi qua ống từ `cap-token-may.mjs` vào `gh secret set`, script in token ra stdout đúng một dòng. Token Issues dán vào lời nhắc ẩn của `gh`. Việc bật, chạy tay, gỡ và thu hồi không dùng token nào. Mục dead-man trong runtime-map khớp với doc và trỏ về mục này. Người làm là Mạnh, không phải agent.
+  human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-dead-man-ngoai-may-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-dead-man-ngoai-may-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-09T09:03:35Z
+  verified_at: 2026-12-09T09:53:42Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-dead-man-ngoai-may-SUITE-lint-r1
+  run_id: minted-dead-man-ngoai-may-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-09T09:03:35Z
+  verified_at: 2026-12-09T09:53:42Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-dead-man-ngoai-may-SUITE-test_a-r1
-  exit_code: 1
-  verified_at: 2026-12-09T09:03:35Z
-  note: Lệnh này không gắn eval nào và đỏ. 495 ca, 473 qua, 1 đỏ, 21 bỏ qua. Ca đỏ là `scripts/entrypoint-symlink.test.mjs:134`, «AC-3 không còn khuôn cũ»; thông điệp: «AC-3 còn lối vào khuôn cũ: scripts/dead-man.test.mjs». Tức là test hồi quy của pipeline quét thấy tệp test mới `scripts/dead-man.test.mjs` còn dùng khuôn lối vào cũ. Cần sửa (đổi tệp mới theo khuôn mới hoặc khai ngoại lệ có chủ ý) rồi chấm lại.
+  run_id: minted-dead-man-ngoai-may-SUITE-test_a-r2
+  exit_code: 0
+  verified_at: 2026-12-09T09:53:42Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-dead-man-ngoai-may-SUITE-test_b-r1
+  run_id: minted-dead-man-ngoai-may-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-09T09:03:35Z
+  verified_at: 2026-12-09T09:53:42Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-dead-man-ngoai-may-SUITE-test_lint_rules-r1
+  run_id: minted-dead-man-ngoai-may-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-09T09:03:35Z
+  verified_at: 2026-12-09T09:53:42Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-dead-man-ngoai-may-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-dead-man-ngoai-may-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-09T09:03:35Z
+  verified_at: 2026-12-09T09:53:42Z
 
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: tay-r1-APPUI-20261209T093449Z
+- cmd: cd app && node --import tsx --test --test-name-pattern=VT-AC-8 tests/viewer-the-duyet.test.tsx
+  run_id: tay-r2-VTAC8-20261209T100833Z
   exit_code: 1
-  verifier: config:executors.suite.app_ui
-  verified_at: 2026-12-09T09:45:15Z
-  status: FAIL — 2 ca đỏ: VT-AC-8 do nhánh (route mới chưa khai trong bảng kiểm kê của viewer-the-duyet); ON12-AC-5 do dữ liệu DB local của M5 (cần ≥ 2 loại kiểm trong 7 ngày), tệp không thuộc diff — chạy tay trên M5 ngoài lượt kit, 626 s, tải trước 3.44 6.08 5.19, tải sau 11.88 11.80 8.74; log .acceptance-runs/dead-man-ngoai-may/s4-lenh-dai/tay-r1-APPUI-20261209T093449Z.log
+  verifier: ca VT-AC-8 của app_ui (app/tests/viewer-the-duyet.test.tsx)
+  verified_at: 2026-12-09T10:08:34Z
+  status: FAIL do nhánh — route dead-man đã khai trong KIEM_KE nhưng số điểm vào ở dòng 625 vẫn là 36, đĩa có 37 — chạy tay trên M5 ngoài lượt kit, 1 s, tải trước 4.32 3.78 4.46, tải sau 4.32 3.78 4.46; log .acceptance-runs/dead-man-ngoai-may/s4-lenh-dai/tay-r2-VTAC8-20261209T100833Z.log
   output: |
-    ℹ tests 1411
-    ℹ pass 1395
-    ℹ fail 2
-    ℹ skipped 14
-    ✖ VT-AC-8 bảng kiểm kê khớp đĩa và hàm che — AssertionError: route chưa khai trong bảng kiểm kê: src/app/api/v1/ops/dead-man/route.ts (app/tests/viewer-the-duyet.test.tsx:600)
-    ✖ ON12-AC-5 bảng kiểm chất lượng trên DB local diễn giải đủ — AssertionError: DB local cần ≥ 2 loại kiểm trong 7 ngày để phép đo có nghĩa (app/tests/ops-nhan-theo-context.test.tsx:355)
+    ▶ VT-AC-8 kiểm kê route
+      ✖ VT-AC-8 bảng kiểm kê khớp đĩa và hàm che (94.186625ms)
+    ✖ VT-AC-8 kiểm kê route (134.912666ms)
+    ℹ tests 1
+    ℹ pass 0
+    ℹ fail 1
+    ✖ failing tests:
+    ✖ VT-AC-8 bảng kiểm kê khớp đĩa và hàm che (94.186625ms)
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+      37 !== 36
 
-- cmd: node scripts/ci-test-local.mjs --job scripts
-  run_id: tay-r1-SCRIPTS-20261209T092119Z
-  exit_code: 1
-  verifier: job scripts của .github/workflows/ci-test.yml qua scripts/ci-test-local.mjs (docker, clone sạch, DB dùng một lần)
-  verified_at: 2026-12-09T09:26:48Z
-  status: FAIL — 2 ca đỏ, không ca nào của diff: scripts/chep-db-sang-m5.test.mjs (nền đỏ có sẵn, GS chấp nhận 05/12, ghi ở duong-nen.md); JST-AC-9 của scripts/job-step-thoi-luong.test.mjs so với bản origin/main, lệch vì nhánh tụt sau main 1074 commit (tệp không thuộc diff). cap-token-may.test.mjs, dead-man.test.mjs, dead-man-workflow.test.mjs xanh trong job này — chạy tay trên M5 ngoài lượt kit, 329 s, tải trước 4.31 2.82 2.10, tải sau 9.49 7.39 4.42; log .acceptance-runs/dead-man-ngoai-may/s4-lenh-dai/tay-r1-SCRIPTS-20261209T092119Z.log
+- cmd: node --test scripts/cap-token-may.test.mjs scripts/dead-man.test.mjs
+  run_id: tay-r2-SCRIPTS-DOI-20261209T100834Z
+  exit_code: 0
+  verifier: hai tệp test scripts mà vòng 2 sửa
+  verified_at: 2026-12-09T10:08:38Z
+  status: PASS — 21/21, gồm ca 11 lượt dm-s03 và ca danh sách scope cho phép khớp các cửa kiemTokenMay — chạy tay trên M5 ngoài lượt kit, 4 s, tải trước 4.32 3.78 4.46, tải sau 4.29 3.78 4.45; log .acceptance-runs/dead-man-ngoai-may/s4-lenh-dai/tay-r2-SCRIPTS-DOI-20261209T100834Z.log
   output: |
-    bản sạch: clone 94dac1ae8a5affa4be187fe93a202d03d2e7b01c → .acceptance-runs/ci-test-module/local/sach
-         scripts: node 24 · service kartoza/postgis:17-3.5 5433:5432 · 4 bước (cài phụ thuộc@. · kiểm cú pháp .mjs@. · dựng DB trống từ migration@. · test@.)
-    FAIL job scripts: exit 1 (đỏ ở bước «test») · 328s · test 821/850 (fail 2) · bỏ qua 18
-    ok   job scripts: tập ca bỏ qua khớp scripts/ci-bo-qua.json (18 ca)
-    
-    ci-test-local sach: FAIL (1)
-    (log trọn của job: .acceptance-runs/dead-man-ngoai-may/s4-lenh-dai/tay-r1-SCRIPTS-20261209T092119Z-sach-scripts.log)
-    ✖ scripts/chep-db-sang-m5.test.mjs — 'test failed'
-    ✖ JST-AC-9 hai lượt: dãy lời gọi và mã thoát bằng bản origin/main — [nhanh] dãy lời gọi phải bằng bản origin/main (thừa một bước nạp ở đầu dãy so với bản origin/main)
+    ℹ tests 21
+    ℹ pass 21
+    ℹ fail 0
 
-## Soát của người chấm (GS giao 09/12)
+## Soát của người chấm (GS giao vòng 2, 09/12)
 
-### Khuôn scope của scripts/cap-token-may.mjs
+### Danh sách scope cho phép của scripts/cap-token-may.mjs
 
-- Phía công cụ cấp (`evidence/cham-r1-scope-cli.txt`, không DB, exec giả): khuôn mới `^[a-z]+:[a-z]+(?:-[a-z]+)*$` NHẬN mọi scope có gạch ngang đúng dạng, không riêng `ops:dead-man`: cấy `ops:dead-mans`, `ops:dead-man-x`, `ops:pull-all`, `admin:xoa-du-lieu`, `ops:a-b-c-d-e` và cặp `ops:dead-man,ops:pull-all` đều được cấp (thoát 0, có câu INSERT). Dạng sai (gạch đầu, gạch cuối, hai gạch liền, gạch ở nhóm, gạch dưới, chữ hoa, nháy, sao) bị từ chối thoát 2. Bản gốc nhánh và bản main từ chối mọi scope có gạch ngang, kể cả `ops:dead-man`. Vậy khuôn KHÔNG chỉ mở đúng scope ấy: nó mở cả lớp scope có gạch ngang. Khuôn cũ cũng không phải danh sách cho phép (nhận mọi `[a-z]+:[a-z]+`, vd `admin:all`).
-- Phía route (`evidence/cham-r1-scope-route.txt`, lượt `tay-r1-SCOPE-20261209T092130Z`, DB dùng một lần): token mang từng scope cấy, cấp bằng chính cap-token-may vào lược đồ cloud tạm, gọi ba route machine. Mọi scope cấy bị từ chối ở cả ba (dead-man 403, change-requests/pull 403, ingest 401); chỉ `ops:dead-man` được 200 và chỉ ở dead-man. `kiemTokenMay` so khớp đúng phần tử (`scopes.includes(scope)`), nên scope cấp nhầm không mở cửa nào. Tệp thử ra 6 ca đỏ chỉ vì bảng mong đợi của người chấm ghi ingest 403, còn ingest trả 401 (thân `{}` đi nhánh bản tin, chỉ nhận bearer chung); cả hai mã đều là từ chối, số giữ nguyên, không sửa bảng sau khi thấy kết quả. Lượt đầu `tay-r1-SCOPE-20261209T092009Z` hỏng ở mức tệp (tệp thử ngoài cây không tìm được gói pg), không ca nào chạy.
-- Kết luận cho GS phán: khuôn rộng hơn lời «chỉ ops:dead-man»; hậu quả hiện chỉ là cấp được token vô dụng khi gõ nhầm, vì phía route khớp chính xác. Hai cách khép: danh sách cho phép (`ops:pull`, `ops:dead-man`) ở cap-token-may, hoặc ghi rõ trong hồ sơ rằng khuôn là kiểm dạng, quyền nằm ở route.
+`evidence/cham-r2-scope-cli.txt` (không DB, exec giả, HOME tạm; tệp thử `evidence/cham-r2-scope-cli.mjs.txt`): `SCOPE_CHO_PHEP = ["ops:pull","ops:dead-man"]`. Người chấm cấy sáu scope lạ ngoài các ca P3 đã có: `ops:ingest` và `ops:coverage` (tên cửa có thật trong app), `ops:dead-man:x`, `ops:dead-man` kèm ký tự rỗng bề rộng, `OPS:DEAD-MAN`, cặp `ops:pull,admin:all`. Cả sáu bị từ chối (thoát 2, không câu SQL nào). Bốn đối chứng dương được cấp (thoát 0, một câu SQL): `ops:dead-man`, `ops:pull,ops:dead-man`, `ops:pull` có khoảng trắng hai đầu, `ops:dead-man,` có dấu phẩy thừa. 10/10 ca đúng mong đợi. Phía route khớp chính xác (đã đo ở vòng 1, `evidence/cham-r1-scope-route.txt`; vòng 2 không đổi `app/src`). Ca mới của P3 so danh sách với mọi cửa `kiemTokenMay(req, "...")` trong app/src, nên thêm cửa mà quên danh sách là đỏ.
 
-### Hai chỗ lệch kế hoạch
+### Ca 11 lượt dm-s03
 
-- Khai route ở `app/src/lib/api-surface.ts` (chế độ `machine`): kế hoạch Task 3 không liệt tệp này, nhưng `scripts/check-api-surface.mjs` đòi mọi route có trong sổ; chạy lại ở HEAD: «26/26 route khớp sổ … ĐẠT». Hợp đồng AC-1 đòi chỉ token `ops:dead-man` vào được; chế độ `machine` của sổ khớp đúng điều đó (bộ soát đỏ nếu route machine nhận phiên người). Không lệch hợp đồng.
-- Gọi `kiemTokenMay` ngay trong `route.ts`, phần đọc dòng và chọn trường tách sang `chon-truong.ts`: kế hoạch Task 3 Step 3 vốn ghi route gọi `kiemTokenMay(req, "ops:dead-man")`; lệch chỉ là chỗ đặt. E1 xanh trên route thật, phép soát phía route ở trên đi qua route.ts. Ca đối chứng «trả nguyên payload» của E1 gọi `traThan` với hàm chọn trường tiêm vào, nên không đi qua bước kiểm token — đúng phạm vi AC-2 (tập khoá), không làm yếu AC-1. Phát hiện ngoài hợp đồng của kit ghi tham số tiêm này là lệch nếp (mức thấp).
-- Ghi chú: `kiemTokenMay` ghi `machine_tokens.last_used_at` mỗi lượt gọi, tức route dead-man có một câu UPDATE mỗi 30′ trên cloud. Mục Never của hợp đồng ghi «route ghi bất cứ thứ gì»; câu ghi này đến từ hàm dùng chung mà kế hoạch đã khai là đầu vào, cùng hành vi với route `ops:pull`. Ghi để GS phán, không tính vào verdict.
-
-### Tái hiện phát hiện mức cao của kit (dm-s03)
-
-`evidence/cham-r1-dm-s03-tai-hien.txt`: chạy `chayLuot` thật với route giả và gh giả (chép từ scripts/dead-man.test.mjs). S03 đứt từ T, không nối lại; facts tươi tới T+120′, máy thu ngừng đẩy, rồi đẩy lại ở T+270′. Kết quả: dm-s03 mở ở T+90′, bị ĐÓNG với lời «Đã hồi theo lượt dead-man.» ở T+210′ (facts 95′, cùng lượt mở dm-facts), rồi MỞ issue dm-s03 thứ hai ở T+270′. Hai issue cho một chuỗi đứt, kèm một lời báo hồi sai. Kit xếp mục này ngoài hợp đồng (đề xuất hợp đồng mới); nếu P3 sửa ở vòng 2 thì phạm vi ấy cần Cổng.
+- Đột biến (`evidence/cham-r2-dm-s03-dot-bien.txt`): chạy test ở c9b465b0 trên `scripts/dead-man.mjs` và `scripts/lib/dead-man.mjs` của mã vòng 1 (78b683d6), hai ca mới đỏ («một chuỗi đứt mở 2 issue dm-s03»); trên mã vòng 2 thì xanh. Ca đo đúng nhánh nó sửa.
+- Tái hiện kịch bản vòng 1 trên mã mới (`evidence/cham-r2-dm-s03-tai-hien.txt`): dm-s03 mở ở T+90′ và giữ suốt lúc facts cũ; tổng một issue dm-s03; dm-facts mở ở T+210′, đóng ở T+270′ khi máy đẩy lại. Lỗi vòng 1 đã hết.
+- Biến thể người chấm thêm (`evidence/cham-r2-dm-s03-bien-the-null.txt`, tệp thử `…bien-the-null.mjs.txt`): facts LUÔN tươi, nhưng lượt 4–7 bản tin có `s03.connected = null`, `down_since = null` (log heartbeat vắng hay đọc lỗi), S03 thực vẫn đứt. Kết quả: dm-s03 bị ĐÓNG «Đã hồi theo lượt dead-man.» ở T+150′ rồi mở issue thứ hai ở T+270′. Kit cũng nêu đúng lỗ này (phát hiện ngoài hợp đồng, mức trung bình, đề xuất hợp đồng mới). `khongXet` chỉ phủ facts cũ, chưa phủ trạng thái S03 chưa biết.
 
 ### soat-tang-a
 
-`pipeline/scripts/soat-tang-a.test.mjs` nằm trong nửa a của pipeline (`pipeline/test-nua.json`); lượt pipeline_a trên M5 có đúng một ca đỏ (entrypoint-symlink), nên bộ soát tầng A xanh với trường `health.downSince` mới. `app/tests/soat-tang-a.test.tsx` chạy trong app_ui, không nằm trong hai ca đỏ.
+`pipeline/scripts/soat-tang-a.test.mjs` nằm trong nửa a; lượt pipeline_a của kit vòng 2 xanh trọn.
 
 ## Bàn đo trên M5
 
-- Chấm ở mã 94dac1ae8a5affa4be187fe93a202d03d2e7b01c (nhánh feat/dead-man-ngoai-may; gốc chung với main e0df21549, nhánh tụt sau main 1074 commit). Lượt kit `wf_be20d082-9ee` (vòng 1, args cắt bỏ E4, app_ui, pipeline_that — `s4-args-r1.json`).
-- Cổng tải M5 kiểm trước mỗi lượt: tải 1′ < 9 (pipeline_that < 6), không app_ui hay pipeline_that khác đang chạy, app_ui giữ cờ chung.
-- Làn tay tuần tự: SCOPE (soát của người chấm, hai lượt), job scripts (ci-test-local, docker), app_ui (một mình, chờ tải 8′).
-- E4 không chạy trên M5: log máy thu không chép sang M5 (lời Mạnh 26/11 chỉ phủ DB). Chạy chính thức trên Mac mini bằng lệnh của evals.yaml.
-- pipeline_that không chạy vòng này: verdict đã chốt bởi hai suite đỏ do nhánh; chạy ở vòng sau cùng mọi suite.
-- Không DB nào của lượt còn lại sau khi chấm; không ghi vào `oneinvest_may_thu` hay `oneinvest`.
+- Chấm ở mã c9b465b09cfda79a59385937dab777ad6f6eeeab (nhánh feat/dead-man-ngoai-may, chứa hồ sơ chấm vòng 1 78b683d6). Lượt kit `wf_b8011464-b62` (vòng 2, `--no-carry`, args cắt bỏ E4, app_ui, pipeline_that — `s4-args-r2.json`).
+- Cổng tải M5 kiểm trước lượt: tải 1′ 2,77 lúc khởi; một pipeline_that của phiên khác đang chạy nên app_ui trọn và pipeline_that của hàng này không chạy chồng.
+- app_ui không chạy trọn: kết quả đã chốt bởi ca VT-AC-8 đỏ, phần app vòng 2 chỉ đổi đúng tệp test ấy, và M5 đang có PX1, HT61, VH15 chờ khe app_ui. Vòng 1 app_ui trọn có đúng hai ca đỏ (VT-AC-8 do nhánh, ON12-AC-5 do dữ liệu DB M5).
+- Job scripts trọn của CI không chạy lại: vòng 2 chỉ đổi hai tệp test scripts, chạy nhắm xanh 21/21; vòng 1 job trọn có hai ca đỏ không do nhánh (chep-db-sang-m5, JST-AC-9).
+- E4 và pipeline_that không chạy trên M5 vòng này. Không DB nào của lượt còn lại; không ghi vào `oneinvest_may_thu` hay `oneinvest`.
 
 ## Known limits
 
@@ -184,18 +185,15 @@ human_override của E6 để trống cho người quyết ở Cổng 2.
 
 ## Analyst
 
-none — mọi eval feature đều không đo được baseline (xem dưới), không có eval nào xanh cả trên baseline lẫn HEAD.
+carried tu round 1 — baseline khong do lai round nay
 
-Baseline không đo:
-- cd app && bash ../db/db-thu.sh oneinvest_suite_dm --chay node --import tsx --test --test-concurrency=1 tests/dead-man-route.test.tsx: bỏ qua baseline: tệp app/tests/dead-man-route.test.tsx có ở cây đang kiểm nhưng chưa có ở merge-base e0df215492a0e11aeafe180cf04e8d26c0b0c7f4 — eval mới, chạy trên code cũ không phân biệt gì
-- node --test pipeline/lib/ops-flow-down-since.test.mjs: bỏ qua baseline: tệp pipeline/lib/ops-flow-down-since.test.mjs có ở cây đang kiểm nhưng chưa có ở merge-base e0df215492a0e11aeafe180cf04e8d26c0b0c7f4 — eval mới, chạy trên code cũ không phân biệt gì
-- node --test scripts/dead-man.test.mjs: bỏ qua baseline: tệp scripts/dead-man.test.mjs có ở cây đang kiểm nhưng chưa có ở merge-base e0df215492a0e11aeafe180cf04e8d26c0b0c7f4 — eval mới, chạy trên code cũ không phân biệt gì
-- node --test scripts/dead-man-workflow.test.mjs: bỏ qua baseline: tệp scripts/dead-man-workflow.test.mjs có ở cây đang kiểm nhưng chưa có ở merge-base e0df215492a0e11aeafe180cf04e8d26c0b0c7f4 — eval mới, chạy trên code cũ không phân biệt gì
+Eval không-phân-biệt (xanh cả trên HEAD lẫn baseline): none.
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạy một lần, tất định).
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: REJECT trên M5 — eval xanh, nhưng pipeline_a (entrypoint-symlink bắt scripts/dead-man.test.mjs) và app_ui (VT-AC-8 thiếu route trong bảng kiểm kê) đỏ do nhánh; trả về triển khai (P3). E4 chờ lượt Mac mini.
+Round 1: REJECT trên M5 ở 94dac1ae — eval xanh, nhưng pipeline_a (entrypoint-symlink bắt scripts/dead-man.test.mjs) và app_ui (VT-AC-8 thiếu route trong bảng kiểm kê) đỏ do nhánh; người chấm tái hiện dm-s03 đóng «Đã hồi» khi facts cũ.
+Round 2: REJECT trên M5 ở c9b465b0 — pipeline_a và dm-s03 facts cũ đã sửa, mọi eval máy và sáu suite kit xanh, cap-token-may từ chối mọi scope cấy; còn VT-AC-8 đỏ 37 !== 36 (số điểm vào chưa nâng). E6 hội đồng chưa chắc. E4 chờ Mac mini.
