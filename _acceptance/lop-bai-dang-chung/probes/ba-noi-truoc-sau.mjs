@@ -3,12 +3,15 @@
 //   node ba-noi-truoc-sau.mjs --noi transform|doc-anh --goc <thư mục kho> --ra <tệp.json>   (DATABASE_URL phải là DB oneinvest_gt2_*)
 //   node ba-noi-truoc-sau.mjs --so <truoc.json> <sau.json> [--bo <khoá-bỏ.json> …]   (nhiều --bo thì hợp lại)
 //   node ba-noi-truoc-sau.mjs --noi nguon-anh --goc <thư mục kho>   (E6 vòng 2: cấy album lên DB thử rồi kiểm cach đúng nguồn)
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+//   node ba-noi-truoc-sau.mjs --noi kho-tam --goc <thư mục kho> --ra <thư mục>   (E6 vòng 5: kho ảnh tạm cho SNAPSHOTS_DIR)
+//   --so … --can <tiền tố>: thoát 3 khi không có khoá nào mang tiền tố đó được so (đối chứng dương của phần cần kho ảnh)
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SO_CAP_CAY = 20;
+const SO_LAN_KHO = 200;
 const TIEN_TO_CAY = "gt2-cay-";
 
 /**
@@ -18,7 +21,7 @@ const TIEN_TO_CAY = "gt2-cay-";
 export function soKetQua(truoc, sau, bo = new Set()) {
   const khoa = [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => !bo.has(k)).sort();
   const lech = khoa.filter((k) => JSON.stringify(truoc[k] ?? null) !== JSON.stringify(sau[k] ?? null));
-  return { so: khoa.length, lech: lech.length, dau: lech[0] ?? null, ds: lech, bo: [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => bo.has(k)).length };
+  return { so: khoa.length, khoa, lech: lech.length, dau: lech[0] ?? null, ds: lech, bo: [...new Set([...Object.keys(truoc), ...Object.keys(sau)])].filter((k) => bo.has(k)).length };
 }
 
 /** Tập post_id có khoá album, đọc thẳng bằng SQL (độc lập với docAlbum của bản đang đo). DB chưa có cột → rỗng. */
@@ -143,6 +146,32 @@ async function chay(noi, goc, ra) {
       for (const b of tap) if (b.anh.some((a) => a.cach === "album")) bo.push(`tap:${b.post_id}`);
       for (const id of await chuDinhAlbum(c, album)) bo.push(`chu:${id}`, `tap:${id}`);
       writeFileSync(`${ra}.bo.json`, JSON.stringify(bo));
+    } else if (noi === "kho-tam") {
+      // Vòng 5 (REJECT vòng 4: M5 không có kho ảnh nên tap rỗng, phần sha256 và «nguon rieng ⇒ rieng, nguon ghep ⇒ suy-ra|album» xanh
+      // mà chưa đo lần nào): dựng kho ảnh tạm cho SNAPSHOTS_DIR — mỗi tệp của SO_LAN_KHO lần đăng có chữ và ảnh ghép (bài chữ lẫn ảnh
+      // ghép, theo lớp của bản HEAD) một tệp PNG nhỏ, nội dung riêng theo đường tệp. Bản trước và bản sau đọc cùng kho này.
+      const { docAlbum, kemAlbum, lanDang } = await import(pathToFileURL(join(goc, "pipeline/lib/lan-dang.mjs")).href);
+      const { loadStgPosts, testMarker } = await import(pathToFileURL(join(goc, "pipeline/lib/test-posts.mjs")).href);
+      const { localFile } = await import(pathToFileURL(join(goc, "pipeline/media-rows.mjs")).href);
+      const posts = (await loadStgPosts(c, "zalo")).posts.filter((p) => !testMarker(p));
+      const lan = [...lanDang(kemAlbum(posts, await docAlbum(c))).lan.values()].filter((l) => l.chu_ref && l.anh_refs.length)
+        .sort((a, b) => String(a.chu_ref).localeCompare(String(b.chu_ref))).slice(0, SO_LAN_KHO);
+      const ids = [...new Set(lan.flatMap((l) => [l.chu_ref, ...l.anh_refs]))];
+      const { rows } = await c.query(`SELECT DISTINCT ON (post_id) post_id, snapshot_id, media_files FROM stg_zalo_posts
+        WHERE post_id = ANY ($1) AND jsonb_typeof(media_files) = 'array' ORDER BY post_id, captured_at DESC`, [ids]);
+      const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      let tep = 0;
+      for (const r of rows) for (const e of r.media_files) {
+        const local = localFile(e, r.snapshot_id);
+        if (!local) continue;
+        const dich = join(ra, local.split("__")[0], local);
+        mkdirSync(join(dich, ".."), { recursive: true });
+        writeFileSync(dich, Buffer.concat([PNG, Buffer.from(local)]));
+        tep++;
+      }
+      console.log(`  kho ảnh tạm: ${lan.length} lần đăng · ${rows.length} bài có media_files · ${tep} tệp`);
+      if (!tep) process.exitCode = 3;
+      return;
     } else if (noi === "nguon-anh") {
       const { napTapDoc } = await import(pathToFileURL(join(goc, "pipeline/lib/vlm-anh.mjs")).href);
       const cay = await cayAlbum(c, process.cwd(), (await napTapDoc(c)).loai);
@@ -151,6 +180,8 @@ async function chay(noi, goc, ra) {
       console.log(`  cặp album cấy: ${cay.size} · ${Object.entries(dem).map(([k, v]) => `${k} ${v}`).join(" · ")} · vi phạm ${vi_pham.length}`);
       if (vi_pham.length) { console.log(`  vi phạm đầu: post_id ${vi_pham[0].post_id} — ${vi_pham[0].luat}`); process.exitCode = 1; }
       else if (!cay.size || !dem.album) { console.log("  không cấy được cặp album nào — thiếu đối chứng"); process.exitCode = 3; }
+      // Vòng 5: luật ảnh của tập đọc chỉ được đo khi tập đọc có cả ảnh riêng lẫn ảnh ghép (kho ảnh tạm SNAPSHOTS_DIR).
+      else if (!dem.anh_rieng || !dem.anh_ghep) { console.log("  tập đọc thiếu ảnh riêng hay ảnh ghép — luật ảnh chưa được đo"); process.exitCode = 3; }
       return;
     } else throw new Error(`--noi lạ: ${noi}`);
     writeFileSync(ra, JSON.stringify(out));
@@ -168,9 +199,11 @@ if (laMain) {
     const i = a.indexOf("--so");
     const bo = new Set(a.flatMap((x, j) => (x === "--bo" ? JSON.parse(readFileSync(a[j + 1], "utf8")) : [])));
     const r = soKetQua(JSON.parse(readFileSync(a[i + 1], "utf8")), JSON.parse(readFileSync(a[i + 2], "utf8")), bo);
-    console.log(`  số khoá so: ${r.so} · lệch: ${r.lech} · bỏ vì có album: ${r.bo}${r.dau ? ` · lệch đầu: ${r.dau}` : ""}`);
+    const can = lay("--can");
+    const soCan = can ? r.khoa.filter((k) => k.startsWith(can)).length : null;
+    console.log(`  số khoá so: ${r.so}${can ? ` (${can} ${soCan})` : ""} · lệch: ${r.lech} · bỏ vì có album: ${r.bo}${r.dau ? ` · lệch đầu: ${r.dau}` : ""}`);
     if (r.lech) console.log(`  lệch (tối đa 5): ${r.ds.slice(0, 5).join(", ")}`);
-    process.exit(r.lech ? 1 : r.so ? 0 : 3);
+    process.exit(r.lech ? 1 : r.so && soCan !== 0 ? 0 : 3);
   }
   await chay(lay("--noi"), lay("--goc"), lay("--ra"));
 }

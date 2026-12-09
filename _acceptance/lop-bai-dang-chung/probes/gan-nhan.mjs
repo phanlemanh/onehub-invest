@@ -70,8 +70,9 @@ async function kiemLop(c, lat) {
     so += 1;
     if (r.ghep.cach === "album") album += 1;
     const l = lan.get(theoBai.get(r.ref_id)?.lan_id);
+    // Vòng 5 (REJECT vòng 4: chỉ kiểm khoá cach có mặt): cach của thẻ phải bằng cach của lần đăng trong lớp.
     const ok = r.ghep.luat === "lan-dang@1" && "cach" in r.ghep && l && r.ghep.chu_ref === l.chu_ref
-      && JSON.stringify(r.ghep.anh_refs) === JSON.stringify(l.anh_refs);
+      && JSON.stringify(r.ghep.anh_refs) === JSON.stringify(l.anh_refs) && (r.ghep.cach ?? null) === (l.cach ?? null);
     if (!ok) { lech += 1; dau ??= r.item_id; }
   }
   console.log(`  ${lat}: ${so} thẻ có ghép (${album} thẻ album) · lệch lớp hay thiếu luat/cach ${lech}${dau ? ` · item_id đầu ${dau}` : ""}`);

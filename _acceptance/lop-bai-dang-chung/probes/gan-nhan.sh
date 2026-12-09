@@ -3,6 +3,7 @@
 #   lát mới → label-ghep → mọi ghép mang luat lan-dang@1 + cach, cụm bằng lớp;
 #   chạy lại không --lam-lai → ghi 0, cột ghep không đổi; lát cũ (khuôn trước GT2) không --lam-lai → cột không đổi;
 #   đối chứng: --lam-lai → ghi > 0. Chiều đỏ: bản tạm ép giu = false → lát cũ bị ghi lại, ghim item_id.
+#   Vòng 5: kiem-lop so cach của thẻ với cach của lần đăng; chiều đỏ: bản tạm ghi album cho lần đăng suy-ra → lệch, ghim item_id.
 # Chạm DB: chỉ chạy trên M5 (soát) hoặc khi giữ s4.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -38,4 +39,13 @@ id=$(sed -n 's/.* · item_id đầu \([0-9][0-9]*\).*/\1/p' <<<"$o" | head -1)
 node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); process.exit(Object.hasOwn(j, process.argv[2]) ? 0 : 1)' "$W/cu.json" "$id" \
   || { echo "ĐỎ: item_id đầu $id không thuộc lát gt2-cu trong ảnh chụp"; exit 1; }
 echo "  chiều đỏ ghim item_id $id"
+echo "== chiều đỏ: cach sai lớp (suy-ra ghi thành album)"
+DOT5=$(ban_tam HEAD) || exit 1; trap 'rm -rf "$W" "$DOT" "$DOT5"; xoa_thu $DB' EXIT
+sed -i '' 's/trung_voi: null, cach: l\.cach,/trung_voi: null, cach: l.cach === "suy-ra" ? "album" : l.cach,/' "$DOT5/pipeline/lib/ghep-mau.mjs"
+cmp -s "$DOT5/pipeline/lib/ghep-mau.mjs" pipeline/lib/ghep-mau.mjs && { echo "ĐỎ: không cấy được đột biến cach"; exit 1; }
+node "$DOT5/pipeline/label-ghep.mjs" --lat gt2-moi --lam-lai >/dev/null || exit 1
+o=$($G kiem-lop gt2-moi); rc=$?; echo "$o"
+[ $rc = 1 ] || { echo "ĐỎ: cach sai lớp mà kiem-lop thoát $rc"; exit 1; }
+grep -q 'lệch lớp hay thiếu luat/cach [1-9][0-9]* · item_id đầu [0-9]' <<<"$o" || { echo "ĐỎ: cach sai lớp mà kiem-lop không đếm lệch, không ghim item_id"; exit 1; }
+echo "  chiều đỏ cach ghim item_id"
 echo "E7 xanh · chiều đỏ đúng"

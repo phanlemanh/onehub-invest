@@ -79,6 +79,9 @@ evals:
       In số cặp cấy, số bài theo cach, vi phạm 0. Chiều đỏ: napTapDoc bỏ kemAlbum làm vi phạm khác 0, ghim post_id. Thêm ca đường ghi: chạy tác tử vlm-anh-s03 với model giả trên
       DB của lượt, đọc silver_labels.probabilities.anh[]: mọi phần tử có cach thuộc tập cho phép, đối chứng ≥ 1 phần tử suy-ra. Chiều đỏ:
       bản đột biến bỏ ảnh ghép làm ca đỏ, ghim post_id; bản đột biến tác tử bỏ cach khi ghi làm ca đường ghi đỏ, ghim post_id.
+      Vòng 5 (M5 không có kho ảnh): dựng kho ảnh tạm (SNAPSHOTS_DIR) cho mọi tệp của 200 lần đăng có chữ và ảnh ghép; phép so trước/sau
+      đòi > 0 khoá tap: được so; nguồn ghép đòi tập đọc có ảnh riêng và ảnh ghép (thiếu thì thoát 3). Ca đường ghi so cach với nguon
+      từng ảnh và deepEqual hai ảnh fixture [ghep:suy-ra, rieng:rieng]; chiều đỏ: tác tử ghi suy-ra cho mọi ảnh làm ca đỏ, ghim post_id.
 
   - id: E7
     criterion: AC-6
@@ -89,7 +92,8 @@ evals:
       Trên DB của lượt (db-thu --chay): lát mới (tới 10 lần đăng album khi bản chép có khoá album) → cụm mỗi thẻ bằng cụm của lớp dựng
       như label-ghep (kèm khoá album — vòng 3), ghep có cach và luat lan-dang@1, có ≥ 1 thẻ album khi lớp có album; lát đã có ghép, không
       --lam-lai → 0 dòng UPDATE (đối chứng: --lam-lai ghi > 0). Chiều đỏ: bản đột biến ghi lại lát cũ làm ca đỏ, ghim item_id (vòng 3:
-      phép so thoát đúng 1 và item_id đầu là thẻ của lát cũ trong ảnh chụp).
+      phép so thoát đúng 1 và item_id đầu là thẻ của lát cũ trong ảnh chụp). Vòng 5: cach của thẻ bằng cach của lần đăng trong lớp;
+      chiều đỏ thứ hai: bản đột biến ghi album cho lần đăng suy-ra làm kiem-lop thoát 1, đếm lệch > 0 và ghim item_id.
 
   - id: E8
     criterion: AC-7

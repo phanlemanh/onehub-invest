@@ -697,10 +697,16 @@ test("GT2 AC-5 đường ghi: cach của từng ảnh xuống silver_labels.prob
     assert.equal(ma, 0);
     const dong = await dongCua(c, "t_gt2_%");
     assert.equal(dong.length, 1, "GT2 AC-5 bài chữ mồi phải có đúng một dòng nhãn ảnh");
-    const anh = dong[0].probabilities.anh as { cach?: string }[];
+    const anh = dong[0].probabilities.anh as { cach?: string; nguon?: string }[];
     const cach = anh.map((a) => a.cach);
     for (const [i, x] of cach.entries()) assert.ok(x === "rieng" || x === "suy-ra" || x === "album", `GT2 AC-5 ảnh ${i} của post_id t_gt2_chu thiếu cach hay cach lạ: ${x}`);
     assert.ok(cach.includes("suy-ra"), "GT2 AC-5 đối chứng: phải có ít nhất một ảnh suy-ra (post_id t_gt2_chu)");
+    // Vòng 5 (REJECT vòng 4: chỉ kiểm cach thuộc tập cho phép): cach so với nguon của từng ảnh, và fixture biết trước đúng hai ảnh.
+    for (const [i, a] of anh.entries()) {
+      const khop = a.nguon === "rieng" ? a.cach === "rieng" : a.nguon === "ghep" && (a.cach === "suy-ra" || a.cach === "album");
+      assert.ok(khop, `GT2 AC-5 ảnh ${i} của post_id t_gt2_chu cach ${a.cach} không khớp nguon ${a.nguon}`);
+    }
+    assert.deepEqual(anh.map((a) => `${a.nguon}:${a.cach}`).sort(), ["ghep:suy-ra", "rieng:rieng"], "GT2 AC-5 hai ảnh của post_id t_gt2_chu");
     console.log(`GT2 AC-5 đường ghi: ${anh.length} ảnh, cach = ${cach.join(",")}`);
   });
 });
