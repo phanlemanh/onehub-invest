@@ -7,7 +7,7 @@ reason:
 verified_by: phiên M5.MSA (8 suite trên M5, cây sạch, tuần tự) + lượt nk_db trên Mac mini (máy thu, khoá s4, theo lệnh giám sát đợt) + soát mã và phân loại ngữ cảnh mới (tác tử riêng)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9936d1250738d767659bee619c7f0697c62f8003
+verified_commit: afae5ed734e437bd05bf7524461e762367ac715e
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -195,3 +195,7 @@ Round 1: E9, E11 đỏ ở 4c8a3edf8 vì môi trường (E9: tệp `du-an-tren-t
 gcq1 của nhánh chính). Giám sát đợt tính là một vòng: REJECT vì môi trường, không vì NK5.
 Round 2: xanh ở 9936d1250 (gộp nhánh chính). 8 suite trên M5 09:44–10:45Z; lượt nk_db trên M5 dừng vì DB M5 chưa áp 140 — không tính;
 E1–E7 từ lượt Mac mini 18:00:28–18:00:50Z.
+
+### Re-pin lần 1 — 2026-12-09, do ghim lại lần ba sau làn đỏ do tệp đột biến HG1 sót khi ngắt mềm (GS duyệt 09/12, trần 100′)
+run_id: repin-20261209T185023Z-96560
+sha: afae5ed734e437bd05bf7524461e762367ac715e · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
