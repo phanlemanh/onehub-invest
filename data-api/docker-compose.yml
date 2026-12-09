@@ -26,8 +26,8 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/onehub
       PORT: 3001
-      # Required: the API refuses to start without keys (only NODE_ENV=development|test may run keyless).
-      DATA_API_KEYS: ${DATA_API_KEYS:?set_api_keys}
+      # API keys live in the api_keys table (create one: npm run khoa:tao, see README); the API refuses to start without them.
+      DATA_API_AUTH: db
     depends_on:
       db:
         condition: service_healthy

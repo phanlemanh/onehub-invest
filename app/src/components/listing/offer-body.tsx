@@ -8,7 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MUC_DAI_VI, fmtCompact, fmtInt } from "@/lib/format";
-import { OFFER_BLOCK_LABEL, OFFER_SUBZONE_LABEL, getOfferComps, type PublicOfferDetail } from "@/lib/offers-public";
+import {
+  OFFER_BLOCK_LABEL,
+  OFFER_DIRECTION_LABEL,
+  OFFER_DOCUMENTS_LABEL,
+  OFFER_FLOOR_LABEL,
+  OFFER_FURNISHED_LABEL,
+  OFFER_SUBZONE_LABEL,
+  getOfferComps,
+  type PublicOfferDetail,
+} from "@/lib/offers-public";
 import { slugifyName } from "@/lib/queries";
 import { KIND, LABELS_VI } from "@/lib/vocab.generated";
 import { OfferCard, dienTichVi, firstSeenVi, giaM2Vi, offerPrice, offerTitle } from "./offer-card";
@@ -45,7 +54,10 @@ export function offerFacts(o: PublicOfferDetail): { label: string; value: string
     ["Số tầng", o.stories === null ? null : fmtInt(o.stories)],
     ["Mặt tiền", o.frontageLength === null ? null : `${fmtCompact(o.frontageLength)} m`],
     ...toaPhanKhuRows(o),
-    ["Tầng", o.floor],
+    [OFFER_FLOOR_LABEL, o.floor],
+    [OFFER_DIRECTION_LABEL, o.direction ?? null],
+    [OFFER_FURNISHED_LABEL, o.furnished ?? null],
+    [OFFER_DOCUMENTS_LABEL, o.documents ?? null],
     ["Đường", o.street],
   ];
   return rows.flatMap(([label, value]) => (value === null ? [] : [{ label, value }]));

@@ -1,0 +1,11 @@
+✔ GT9-AC-8 sync-cloud: câu đọc thật, bộ lọc do locTinAnh dò view; không dòng nào của tin đọc từ ảnh rời máy, tin chữ vẫn lên (60172.791208ms)
+✔ GT9-AC-8 đột biến bộ lọc trên bản sao sync-cloud: dò view hỏng, bỏ lọc từng bảng, vế nhà đếm tin nghỉ đều đỏ, nêu tên bảng (63042.852708ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123315.134417
+db.sh: XANH GT9-AC-8 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

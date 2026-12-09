@@ -19,6 +19,7 @@ import {
   PHAN,
   chayChiDoc,
   docHangSoVisible,
+  dungBang,
   docLuotSync,
   doTre,
   ngayVN,
@@ -159,7 +160,8 @@ before(async () => {
   await caiTinS06(c, { id: "offer_tt1_e1_s06_a", dang: "2026-11-28T00:00:00Z", sanSang: "2026-11-28T00:05:00Z" }); // run 00:09:41 → xong 00:28:51.070
   await caiTinS06(c, { id: "offer_tt1_e1_s06_b", dang: "2026-11-28T00:20:00Z", sanSang: "2026-11-28T00:40:00Z" }); // run 00:48:27 → 01:07:23.876
   await caiTinS06(c, { id: "offer_tt1_e1_s06_c", dang: "2026-11-28T01:00:00Z", sanSang: "2026-11-28T01:30:52Z" }); // bằng giây run 01:30:52 → 01:51:26.560
-  // E1 ngày D1 — S03: x gộp hai bài (bài sớm nhất 00:50 là mốc đăng); đủ trường = muộn hơn trong nhãn offer và dữ kiện
+  // E1 ngày D1 — S03: x gộp hai bài (bài sớm nhất 00:50 là mốc đăng); đủ trường = dữ kiện trường đầu tiên, nhãn đọc gộp KHÔNG vào
+  // mốc (lời Mạnh 05/12). y có nhãn 02:30 sau lượt 02:10:21: tính cả nhãn thì «hiện» lùi sang lượt 02:49:51 và E1 đỏ ở «S03 <D1> p50».
   await caiTinS03(c, {
     id: "offer_tt1_e1_s03_x",
     bai: [
@@ -169,8 +171,8 @@ before(async () => {
   }); // đủ trường 02:05 → run 02:10:21 → 02:29:52.643
   await caiTinS03(c, {
     id: "offer_tt1_e1_s03_y",
-    bai: [{ id: "tt1-p-y1", dang: "2026-11-28T02:00:00Z", nhan: "2026-11-28T02:30:00Z", duKien: "2026-11-28T02:20:00Z" }],
-  }); // đủ trường 02:30 → run 02:49:51 → 03:08:23.625
+    bai: [{ id: "tt1-p-y1", dang: "2026-11-28T02:00:00Z", nhan: "2026-11-28T02:30:00Z", duKien: "2026-11-28T02:05:00Z" }],
+  }); // đủ trường 02:05 (bỏ nhãn 02:30) → run 02:10:21 → 02:29:52.643
   // nguồn khác: không bao giờ vào bảng
   await caiTinS06(c, { id: "offer_tt1_e1_s05", dang: "2026-11-28T00:00:00Z", sanSang: "2026-11-28T00:05:00Z", sua: { source: "S05" } });
   // E1 ngày D2
@@ -178,7 +180,7 @@ before(async () => {
   await caiTinS03(c, {
     id: "offer_tt1_e1_s03_w",
     bai: [{ id: "tt1-p-w1", dang: "2026-11-29T01:10:00Z", nhan: "2026-11-29T01:10:20Z", duKien: "2026-11-29T01:10:10Z" }],
-  }); // đủ trường 01:10:20 → run 01:10:32 → 01:29:18.200
+  }); // đủ trường 01:10:10 (bỏ nhãn 01:10:20) → run 01:10:32 → 01:29:18.200
 
   // E3 ngày D0
   await caiTinS06(c, { id: "offer_tt1_e3_dat", dang: "2026-11-27T10:00:00Z", sanSang: "2026-11-27T10:05:00Z" });
@@ -211,12 +213,12 @@ const tim = (bang, nguon, ngay) => bang.find((d) => d.nguon === nguon && d.ngay 
 const DAP_AN_E1 = () => [
   // S06 D1: 28.851, 47.398, 51.443 → p50 47.398; p90 47.398 + 0.8 × 4.045 = 50.634. Đủ trường: 5, 20, 30.867 → 20
   { nguon: "S06", ngay: D1, n: 3, p50: 47.4, p90: 50.6, p50_san_sang: 20, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
-  // S03 D1: x 99.877 (từ bài sớm nhất 00:50), y 68.394 → p50 84.136; p90 68.394 + 0.9 × 31.484 = 96.729. Đủ trường: 75, 30 → 52.5
-  { nguon: "S03", ngay: D1, n: 2, p50: 84.1, p90: 96.7, p50_san_sang: 52.5, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
+  // S03 D1: x 99.877 (từ bài sớm nhất 00:50), y 29.877 → p50 64.877; p90 29.877 + 0.9 × 70 = 92.877. Đủ trường: 75, 5 → 40
+  { nguon: "S03", ngay: D1, n: 2, p50: 64.9, p90: 92.9, p50_san_sang: 40, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
   // S06 D2: 26.794 → xanh (≤ 30, ≤ 120). Đủ trường 6
   { nguon: "S06", ngay: D2, n: 1, p50: 26.8, p90: 26.8, p50_san_sang: 6, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.xanh },
-  // S03 D2: 19.303 → đỏ (p50 > 15). Đủ trường 0.333
-  { nguon: "S03", ngay: D2, n: 1, p50: 19.3, p90: 19.3, p50_san_sang: 0.3, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
+  // S03 D2: 19.303 → đỏ (p50 > 15). Đủ trường 0.167 (dữ kiện 01:10:10, không lấy nhãn 01:10:20)
+  { nguon: "S03", ngay: D2, n: 1, p50: 19.3, p90: 19.3, p50_san_sang: 0.2, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
 ];
 
 /** Phép kiểm E1: trả tên ô lệch, dạng «S06 <ngày> p50». */
@@ -253,6 +255,22 @@ test("E1 chiều đỏ: dời giờ đăng một tin S06 10 phút → ca đỏ �
                    WHERE list_id = (SELECT originating_system_key::bigint FROM sale_offer_records WHERE offer_id = 'offer_tt1_e1_s06_b')`);
   }
   assert.deepEqual(kiemE1(await doNgay([D1, D2])), [], "trả đồ thử về như cũ");
+});
+
+// Bản SQL trước lời Mạnh 05/12 (#629, c2f23a13): mốc đủ trường S03 = muộn hơn giữa nhãn đọc gộp offer và dữ kiện trường.
+const SHA_CO_NHAN = "c2f23a13329efbd13cb298b1ad1b42612f8a1d9e";
+
+test("E1 chiều đỏ: SQL còn tính nhãn đọc gộp vào mốc S03 → ca đỏ «S03 <ngày> p50»", async () => {
+  const sqlCu = spawnSync("git", ["show", `${SHA_CO_NHAN}:pipeline/sql/460_thuoc-do-tre.sql`], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(sqlCu.status, 0, `không đọc được SQL cũ ở ${SHA_CO_NHAN}: ${sqlCu.stderr}`);
+  assert.ok(sqlCu.stdout.includes("silver_labels"), "SQL cũ không có vế nhãn: ca này không phân biệt được");
+  assert.ok(!readFileSync(SQL_PATH, "utf8").includes("silver_labels"), "SQL hiện tại vẫn đọc silver_labels");
+  // cùng cửa sổ lượt như doTre
+  const tuMs = Date.parse(`${congNgay(D1, -2)}T00:00:00Z`);
+  const runs = LUOT.filter((l) => l.bat_dau.getTime() >= tuMs).map((l) => [l.bat_dau.toISOString(), l.xong.toISOString()]);
+  const r = await chayChiDoc(c, sqlCu.stdout, [JSON.stringify(runs), D1, D2, ...thamSoVisible(HANG_SO)]);
+  const loi = kiemE1(dungBang(r.rows, [D1, D2], HOM_NAY));
+  assert.ok(loi.includes(`S03 ${D1} p50`), loi.join(", "));
 });
 
 // ---------- E3 ----------

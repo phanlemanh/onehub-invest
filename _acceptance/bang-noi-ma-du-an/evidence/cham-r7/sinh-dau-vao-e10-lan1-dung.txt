@@ -1,0 +1,22 @@
+NOTICE:  database "oneinvest_suite_da3_e10in_30339" does not exist, skipping
+  DB thử oneinvest_suite_da3_e10in_30339 dựng từ oneinvest_may_thu
+  
+  + [
+  +   'S07 T: DA3 254, bộ đo S1 257',
+  +   'S07 la:t-xac-minh-thieu-can-cu: DA3 3, bộ đo S1 0',
+  +   'S16 T: DA3 1, bộ đo S1 2',
+  +   'S16 la:t-xac-minh-thieu-can-cu: DA3 1, bộ đo S1 0'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham2-da3r6/app/probes/da3-dau-cuoi.test.tsx:100:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'S07 T: DA3 254, bộ đo S1 257', 'S07 la:t-xac-minh-thieu-can-cu: DA3 3, bộ đo S1 0', 'S16 T: DA3 1, bộ đo S1 2', 'S16 la:t-xac-minh-thieu-can-cu: DA3 1, bộ đo S1 0' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

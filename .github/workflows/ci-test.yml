@@ -112,20 +112,39 @@ jobs:
 
   data-api:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # HT61: trọn 11 tệp test tuần tự (đo 6–9,5′ ở máy) + cài + dựng DB
+    services:
+      postgres:
+        image: kartoza/postgis:17-3.5
+        # Test data-api từ chối DB không mang tên oneinvest_suite_* — DB thử của job đặt đúng tên ấy.
+        env: { POSTGRES_USER: oneinvest, POSTGRES_PASS: oneinvest, POSTGRES_DB: oneinvest_suite_dapi }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -h localhost -U oneinvest -d oneinvest_suite_dapi" --health-interval 3s --health-timeout 3s --health-retries 40
+    env:
+      DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_dapi
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # listing-reso đọc mã commit cũ bằng git show
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: data-api/package-lock.json
-      - name: cài phụ thuộc
-        working-directory: data-api
-        run: npm ci
+          cache-dependency-path: |
+            data-api/package-lock.json
+            app/package-lock.json
+      - name: cài phụ thuộc # ci-db-init mượn pg từ app
+        run: (cd data-api && npm ci) && (cd app && npm ci)
       - name: typecheck
         working-directory: data-api
         run: npm run typecheck
+      - name: dựng DB trống từ migration
+        run: node scripts/ci-db-init.mjs
+      - name: test
+        working-directory: data-api
+        run: |
+          opts="$(node ../scripts/lib/ci-can-du-lieu.mjs data-api)"
+          NODE_OPTIONS="$opts" npm test
 
   scripts:
     runs-on: ubuntu-latest
