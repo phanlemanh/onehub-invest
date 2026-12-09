@@ -1,0 +1,11 @@
+✔ GT9-AC-4 năm bài cùng tệp của hai người, một bài mang nhãn: một tin chứa cả năm bài, người đăng bài sớm nhất (57427.433625ms)
+✔ GT9-AC-4 bài có nhãn riêng dùng nhãn riêng: sổ và giá tin theo nhãn của chính bài (54579.568ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112098.465292
+db.sh: XANH GT9-AC-4 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

@@ -1,0 +1,51 @@
+schema_version: 1
+slug: nang-nextjs-16-4-2
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/build-lien-tiep.sh 10
+    long_running: 30
+    paths: ["app/package.json", "app/package-lock.json", "app/next.config.ts", "_acceptance/nang-nextjs-16-4-2/probes/build-lien-tiep.sh"]
+    expected: "Đối chứng 16.4.2 đỏ ở lần đầu với SecurityFatalError; 10/10 lần build trên 16.4.6 dưới biến agent thoát 0 với canh_bao=0; lượt không biến agent thoát 0 với canh_bao=0; thoát 0. Chiều đỏ: chạy trên 16.4.2 thì thoát 1 và gọi tên số lần hỏng."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-va-audit.sh
+    paths: ["app/package.json", "app/package-lock.json", "_acceptance/nang-nextjs-16-4-2/probes/ban-va-audit.sh"]
+    expected: "Đối chứng lock 16.4.2 bị npm audit và npm audit --omit=dev báo next; sáu cặp gói × chỗ đều 16.4.6; hai lệnh audit không có trường error và không còn dòng next; thoát 0. Chiều đỏ: trên 16.4.2 in FAIL từng cặp, FAIL «npm audit --omit=dev còn dòng next» và thoát 1."
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh nen
+    long_running: 15
+    paths: ["app/package.json", "app/package-lock.json", "app/src/app/api/**", "_acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh", "_acceptance/nang-nextjs-16-4-2/probes/soi-ban-dung.mjs"]
+    expected: "Ba API trả 200, có dữ liệu; khách identity không bị nén; khách chỉ nhận br nhận bản không nén, đúng JSON; khách gzip và khách gzip, deflate, br nhận gzip, giải nén một lần ra đúng JSON (so nội dung, bỏ generatedAt và thứ tự dòng); thoát 0. Chiều đỏ: trên 16.4.2 route handler chưa nén nên in FAIL «không nén thì phép đo vô hiệu» và thoát 1."
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh proxy
+    long_running: 15
+    paths: ["app/package.json", "app/package-lock.json", "app/next.config.ts", "app/src/proxy.ts", "_acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh", "_acceptance/nang-nextjs-16-4-2/probes/soi-ban-dung.mjs"]
+    expected: "Không phiên: trang ops 307 /login, API ops đúng mã đã đo; có phiên ops thử: /ops/review 200 và API ops 200; chuyển hướng cũ giữ nguyên; thoát 0. Chiều đỏ: phiên không được nhận thì in FAIL gọi tên đường và thoát 1."
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh ban-do
+    long_running: 15
+    paths: ["app/package.json", "app/package-lock.json", "app/src/lib/map-worker.ts", "app/public/maplibre-gl-worker.mjs", "_acceptance/nang-nextjs-16-4-2/probes/ban-dung.sh", "_acceptance/nang-nextjs-16-4-2/probes/soi-ban-dung.mjs"]
+    expected: "Mọi dòng phần ban-do là ok trong trình duyệt thật; thoát 0."
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.app_ui
+    long_running: 40
+    paths: ["app/package.json", "app/package-lock.json", "app/next.config.ts"]
+    expected: "Bộ test app xanh; hai suite app và ui_lint_rules do lượt chấm chạy theo suite_keys."
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/nang-nextjs-16-4-2/probes/data-api-local.sh
+    long_running: 5
+    paths: [".claude/launch.json", "_acceptance/nang-nextjs-16-4-2/probes/data-api-local.sh"]
+    expected: "Đối chứng: cấu hình data-api không có DATABASE_URL báo thiếu biến; data-api-local lên /health status ok; thoát 0. Chiều đỏ: bỏ DATABASE_URL khỏi data-api-local thì in FAIL «data-api-local không lên /health» và thoát 1 (đã thử 25/11)."

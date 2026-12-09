@@ -1,0 +1,42 @@
+$ node scripts/chuyen-huong-ma-thi-truong/acceptance.mjs api
+# sha cac6bc40c4f52d191c027b9e0dc1f23a356dec53 · bắt đầu 2026-12-04T13:56:19Z · tải 6.24
+dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: areas.parent_id 3027
+phường thử: vn-hanoi-gia-lam (Gia Lâm), tin cấp thị trường offer_0283ef01360eefd1; gốc hàng bb01bfec8d
+  [truoc] /v1/markets/:id: 1 phần tử
+  [truoc] /v1/markets/:id/submarkets: 1 phần tử
+  [truoc] /v1/markets/:id/insights: 410 đã gỡ
+  [truoc] /v1/listings?market: 200 phần tử
+  [truoc] /v1/listings?area: 200 phần tử
+  [truoc] /v1/price-stats?market: 4 phần tử
+  [truoc] /v1/price-stats?area: 2 phần tử
+  [truoc] /v1/listings?minBelowMedianPct&market: 100 phần tử
+  [truoc] /v1/listings?minBelowMedianPct&area: 100 phần tử
+  [truoc] HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ
+  [truoc] ok   truoc: 9/9 ô, 32 mã dài → data.id = mã dài
+  [truoc] ✔ CHM-AC-8 data-api — ma trận 9 ô (truoc) (4522.183125ms)
+  [truoc] HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ
+  [truoc] ok   truoc: 404 nêu nguyên mã, listings rỗng; 9/9 ô mã không đích trùng gốc, vn-hanoi đếm = mốc gốc; luôn-tra bị bắt
+  [truoc] ✔ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (truoc) (12629.04175ms)
+  [truoc] ℹ pass 2
+  [truoc] ℹ fail 0
+ok   api trên DB truoc (itest thoát 0)
+  [sau] /v1/markets/:id: 1 phần tử
+  [sau] /v1/markets/:id/submarkets: 1 phần tử
+  [sau] /v1/markets/:id/insights: 410 đã gỡ
+  [sau] /v1/listings?market: 200 phần tử
+  [sau] /v1/listings?area: 200 phần tử
+  [sau] /v1/price-stats?market: 4 phần tử
+  [sau] /v1/price-stats?area: 2 phần tử
+  [sau] /v1/listings?minBelowMedianPct&market: 100 phần tử
+  [sau] /v1/listings?minBelowMedianPct&area: 100 phần tử
+  [sau] HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ
+  [sau] ok   sau: 9/9 ô, 32 mã dài → data.id = mã ngắn, đột biến từng tệp route bị bắt
+  [sau] ✔ CHM-AC-7 data-api — ma trận 9 ô (sau) (7320.657542ms)
+  [sau] HT44 chiều đỏ: insights trả 200 ở bản chép → ô insights đỏ
+  [sau] ok   sau: 404 nêu nguyên mã, listings rỗng; 9/9 ô mã không đích trùng gốc, vn-hanoi đếm = mốc gốc; luôn-tra bị bắt
+  [sau] ✔ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (sau) (14226.817334ms)
+  [sau] ℹ pass 2
+  [sau] ℹ fail 0
+ok   api trên DB sau (itest thoát 0)
+API PASS
+__EXIT=0 · 135s

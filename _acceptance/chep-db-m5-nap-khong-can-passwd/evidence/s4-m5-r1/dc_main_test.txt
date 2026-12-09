@@ -1,0 +1,33 @@
+$ node --import ~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs
+# sha f181dc3edcef277d2a9070bf309d444d7d0396f0 · bắt đầu 2026-12-04T22:51:26Z · tải 4.95/6.47
+# gia-lap: os.userInfo nem ENOENT
+file://~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs:2
+os.userInfo = () => { const e = new Error("uv_os_get_passwd returned ENOENT (no such file or directory)"); e.code = "ENOENT"; throw e; };
+                                ^
+
+Error: uv_os_get_passwd returned ENOENT (no such file or directory)
+    at os.userInfo (file://~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs:2:33)
+    at file://~/dev/onehub-invest/.claude/worktrees/cham-ht58-main/scripts/chep-db-sang-m5.mjs:29:23
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  code: 'ENOENT'
+}
+
+Node.js v24.21.0
+✖ scripts/chep-db-sang-m5.test.mjs (30.792875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.950375
+
+✖ failing tests:
+
+test at scripts/chep-db-sang-m5.test.mjs:1:1
+✖ scripts/chep-db-sang-m5.test.mjs (30.792875ms)
+  'test failed'
+__EXIT=1 · 1s
