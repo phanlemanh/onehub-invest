@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d64df308c3086cb1db87909351d5e01e015aefda
+verified_commit: 18f75b55c2c614fb1cace8512b06517ebb48ebe9
 human_signoff: Mạnh 2026-12-05
 ---
 
@@ -215,3 +215,7 @@ Round 2: lượt 2 sáu eval xanh, suite app_ui đỏ DC-AC-1 vì tải; GS cho 
 ### Re-pin lần 1 — 2026-12-05, do làn trước chữ ký kiêm ghim sau khi bỏ nháy kép cmd (GS 05/12)
 run_id: repin-20261205T080221Z-22631
 sha: d64df308c3086cb1db87909351d5e01e015aefda · suites: 8 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-09, do ghim lại VH2 nhịp sống S03 tách khỏi SLO (#685) sau khi lấy main (tụt 1135 commit) — Mac mini dưới s4 vì E9 chỉ chạy ở máy thu; lời GS 09/12
+run_id: repin-20261209T204132Z-44152
+sha: 18f75b55c2c614fb1cace8512b06517ebb48ebe9 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
