@@ -4,9 +4,10 @@
 // khuôn đóng → soát tầng A → gửi repository_dispatch tới kho riêng tư.
 //
 //   node scripts/canh-bao-day.mjs [--thu] [--gio-gia <ISO>] [--goc <dir>] [--home <dir>] [--trang-thai <tệp>] [--kho <o/r>]
+//   node scripts/canh-bao-day.mjs --kiem-quyen | --kiem-thu-hoi [--kho <o/r>]   (VH17: phép thử quyền token, chạy qua bọc token)
 //
-// Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / gh lỗi · 5 khoá lượt hỏng
-// (vẫn chạy không khoá) hoặc ghi trạng thái hỏng.
+// Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / kho điều phối bị cấm / gh lỗi ·
+// 5 khoá lượt hỏng (vẫn chạy không khoá) hoặc ghi trạng thái hỏng · 6 phép thử quyền lệch hay không kiểm được.
 import { realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,6 +27,29 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const JOB_BAT = Object.freeze([]);
 /** Mã thoát khi khoá lượt hỏng (lượt vẫn chạy không khoá) hoặc không ghi được trạng thái — VH1c AC-2. */
 export const MA_KHOA_HONG = 5;
+/** Mã thoát khi phép thử quyền lệch kỳ vọng hay không kiểm được — VH17 AC-3. */
+export const MA_KIEM_LECH = 6;
+
+/** VH17: `--kiem-quyen` / `--kiem-thu-hoi`. Không khoá lượt, không đọc nguồn, không ghi trạng thái, không gửi gói canh-bao. */
+export function chayKiem(o = {}) {
+  const dong = [];
+  let boGui;
+  try {
+    boGui = taoBoGui({ kho: o.kho ?? KHO_MAC_DINH, ghBin: o.ghBin, ...(o.tranGiay ? { tranGiay: o.tranGiay } : {}) });
+  } catch (e) {
+    if (!(e instanceof LoiGui)) throw e;
+    return { ma: 4, dong: [`canh-bao: ${e.message}`] };
+  }
+  if (o.kiemThuHoi) {
+    const r = boGui.kiemThuHoi();
+    dong.push(r.dong);
+    return { ma: r.dat ? 0 : MA_KIEM_LECH, dong };
+  }
+  const r = boGui.kiemQuyen();
+  for (const k of r.ket) dong.push(k.dong);
+  dong.push(r.dat ? "kiem-quyen: ĐẠT" : `kiem-quyen: LỆCH — ${r.ket.filter((k) => !k.dat).map((k) => k.dong.split(" — ").pop()).join("; ")}`);
+  return { ma: r.dat ? 0 : MA_KIEM_LECH, dong };
+}
 const NHUONG = "canh-bao: lượt trước còn chạy — bỏ lượt này";
 /** URL DB của lượt: biến môi trường, vắng thì DB máy thu mặc định — không bao giờ tắt im model-hong. */
 export const dbUrlCuaLuot = (env) => env.DATABASE_URL || DB_MAC_DINH;
@@ -37,6 +61,7 @@ export const DB_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinv
  * @param {object} o
  */
 export async function chayLuot(o = {}) {
+  if (o.kiemQuyen || o.kiemThuHoi) return chayKiem(o);
   const goc = o.goc ?? ROOT;
   const home = o.home ?? os.homedir();
   const bayGio = o.bayGio ?? new Date();
@@ -64,7 +89,22 @@ async function luot(o) {
   const { trangThai, warn: warnTT } = docTrangThai(tepTrangThai);
   if (warnTT) dong.push(warnTT);
 
-  const boGui = thu ? null : taoBoGui({ kho, ghBin, ...(tranGiay ? { tranGiay } : {}) });
+  let boGui = null;
+  if (!thu) {
+    try {
+      boGui = taoBoGui({ kho, ghBin, ...(tranGiay ? { tranGiay } : {}) });
+    } catch (e) {
+      if (!(e instanceof LoiGui)) throw e;
+      dong.push(`canh-bao: ${e.message}`);
+      return { ma: 4, dong };
+    }
+  }
+  // VH17 §2.3: trạng thái ghi cho kho khác (hay ghi trước VH17, khi đã có điều kiện) thì bỏ phần điều kiện — issue cũ nằm ở kho
+  // kia, giữ lại thì sự cố đang mở không được gửi lại tới kho mới. Giữ vạch đọc log. Lượt khô không đổi gì.
+  if (!thu && trangThai.kho !== kho && (trangThai.kho !== null || Object.keys(trangThai.dieuKien).length)) {
+    dong.push(`canh-bao: đổi kho ${trangThai.kho ?? "(chưa ghi)"} → ${kho} — gửi lại mọi điều kiện đang đỏ`);
+    trangThai.dieuKien = {};
+  }
   let issueMo = new Set();
   if (boGui) {
     try {
@@ -128,7 +168,7 @@ async function luot(o) {
   }
   if (!thu) {
     try {
-      ghiTrangThai(tepTrangThai, { dieuKien: moi, vach: vachNuocMoi });
+      ghiTrangThai(tepTrangThai, { kho, dieuKien: moi, vach: vachNuocMoi });
     } catch (e) {
       // Không để lượt chết vì ngoại lệ sau khi đã gửi (VH1c AC-2): nói ra mã lỗi, mã thoát 5.
       dong.push(`canh-bao: LỖI GHI TRẠNG THÁI ${e?.code ?? "UNKNOWN"}`);
@@ -148,6 +188,8 @@ function thamSo(argv) {
     else if (a === "--home") o.home = argv[++i];
     else if (a === "--trang-thai") o.trangThai = argv[++i];
     else if (a === "--kho") o.kho = argv[++i];
+    else if (a === "--kiem-quyen") o.kiemQuyen = true;
+    else if (a === "--kiem-thu-hoi") o.kiemThuHoi = true;
     else throw new Error(`canh-bao-day: tham số lạ ${a}`);
   }
   if (o.bayGio && Number.isNaN(o.bayGio.getTime())) throw new Error("canh-bao-day: --gio-gia không phải ISO");

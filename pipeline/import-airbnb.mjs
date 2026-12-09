@@ -18,6 +18,8 @@ import pg from "pg";
 // 2610-10 vòng 2: đường nạp S08 dùng ĐÚNG hàm pure này (BÁO 2610-17)
 import { s08RowOf, s08Num, s08Int } from "./import-s08-row.mjs";
 import { bocS10, duBoLoc } from "./lib/s10-bang-hang.mjs";
+// claudedp-2911-8: tháng lịch của căn chi tiết S01 — đọc theo cấu trúc, nguồn có hơn một tên truy vấn lịch
+import { calendarMonthsOf } from "./lib/s01-lich.mjs";
 export { s08Num, s08Int }; // re-export — test cũ import từ đây
 
 // Luật khuôn tên thư mục dùng chung cho cả hai importer (PL1 mở lại vòng 4,
@@ -455,8 +457,8 @@ async function main() {
         );
         listings++;
 
-        const months =
-          it.payload?.calendar?.data?.node?.pdpAvailabilityCalendar?.calendarMonths ?? [];
+        // Trước 29/11 đọc cứng calendar.data.node.pdpAvailabilityCalendar.calendarMonths — nguồn đổi khoá là mất dòng đêm.
+        const months = calendarMonthsOf(it.payload?.calendar);
         const values = [];
         const params = [];
         let p = 0;

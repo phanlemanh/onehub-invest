@@ -1,0 +1,34 @@
+NOTICE:  database "oneinvest_suite_da3_e3_39614" does not exist, skipping
+  DB thử oneinvest_suite_da3_e3_39614 dựng từ oneinvest_may_thu
+(node:39647) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ BN-AC-3 the-chi-doc-bam-on-dinh-khong-in-ma (1278.585416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1348.933959
+✔ BN-AC-3 bam-doi-khi-ket-cuc-doi (0.689625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.494458
+✔ BN-AC-3 o-mau: moi o can cu x hang x nguon duc, dem dung, thu tu K2 K3 T roi xac minh truoc (4.397125ms)
+✔ BN-AC-3 o-mau: moi o toi da SO_MAU mau, xep theo ten; dem giu so that (0.110417ms)
+✔ BN-AC-3 the: bang hang nut va tieu de o in nhan san pham, khong in ma nguon (0.397416ms)
+✔ BN-AC-3 bam: doi ket cuc, doi nut dich, doi can cu deu doi bam (0.125333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.690375

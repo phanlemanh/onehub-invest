@@ -22,6 +22,8 @@ const LOI_APP = [
   "app/**", "agent/**", "pipeline/**", "scripts/**", "db/**", "data-api/**", "CONTEXT.md",
   ".claude/skills/onehub-ui/**", "docs/architecture/**", "docs/product/**", "docs/ops/**",
   "_acceptance/tap-nhan-mau-ocp1/**",
+  // app/probes/da3-dau-cuoi.test.tsx chạy bộ đo S1 đóng băng và ghi evidence của hồ sơ DA3 — đầu vào, đầu ra của probe.
+  "_acceptance/bang-noi-ma-du-an/**",
   // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu; app nạp pipeline/lib.
   "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // app/tests/kev2-thu-thap.test.tsx rút khuôn dòng log từ hook Zalo (KEV2): hook đổi chữ log thì suite app phải chạy.
@@ -59,8 +61,12 @@ const LOI_PIPELINE = [
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
+  // pipeline/scripts/noi-du-an-nguon-that.mjs so với bộ đo S1 đóng băng của hồ sơ DA3 (đếm độc lập với mã của hàng).
+  "_acceptance/bang-noi-ma-du-an/probes/s1/do.mjs",
   // pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs (DA75 BDT-8) đọc hồ sơ áp thật: đủ năm mục, lệnh và số chạy thử.
   "_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md",
+  // pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs (DA14b DA14B-AC-8) đọc năm tệp hồ sơ áp ap-may-thu/ và chạy kiem-sau.sql.
+  "_acceptance/bac-b1-chi-khu-cap-phuong/**",
   // pipeline/scripts/gop-nguoi-s06.test.mjs (NG0 AC-8) đọc câu đếm độc lập của hồ sơ để đối chiếu với bộ dựng.
   "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
   // pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs (TS1 E2) đọc bảng giá trị viết trước của hồ sơ để soát miền hai trường mới.
