@@ -5,7 +5,7 @@ slug: dead-man-ngoai-may
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-08
 design_doc: docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md
