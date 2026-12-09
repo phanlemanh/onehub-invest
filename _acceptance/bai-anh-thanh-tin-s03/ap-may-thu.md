@@ -57,18 +57,21 @@ mkdir pipeline/logs/apify-daily.state.lock && echo "$$ $(date +%s)" > pipeline/l
 
 ## 2. Số chạy thử
 
-Đo trên bản chép DB máy thu bằng `probes/do-may-thu.sh` (AC-10); kết quả đầy đủ ở `.acceptance-runs/bai-anh-thanh-tin-s03/do-may-thu.md`.
-**CHƯA ĐO** — Task 4 chạy khi dãy U2 được trỏ sang GT9 (lệnh GS 19/11). Ô dưới điền từ báo cáo ấy, cùng commit với báo cáo.
+Đo trên bản chép DB máy thu bằng `probes/do-may-thu.sh` (AC-10), vòng chấm 6 trên M5 ở `094f68be7` lúc 2026-12-08T10:28Z —
+chính báo cáo hồ sơ đã ký: `evidence/cham-r6/E10-20261208T100712.txt`. Bản chép chỉ giữ bài S03 thu tới mốc
+2026-12-01T16:04:57Z (lời Mạnh «GT9 AC-10: A», dòng sổ d-20261208T090553Z-51), công tắc bật từ 2026-11-15. Số ở bước B là
+số của lượt đo ấy, không phải dự báo cho ngày bật thật: lượt bật thật đặt `from_date` = ngày bật, nên tổng tin và sổ sẽ khác.
 
 | Bước | Thước | Số chạy thử |
 |---|---|---|
 | A | số tin S03 sống trước/sau lượt transform kế, `s03_image_post_reads` | bằng nhau · 0 dòng (AC-1, đo ở itest) |
-| B | tin mới đọc từ ảnh mỗi ngày (15–18/11, khoá gom hiện hành) | _chờ do-may-thu.md_ (khoảng hợp đồng 60–95) |
-| B | sổ: accepted / rejected theo lý do | _chờ do-may-thu.md_ |
-| B | tin chữ sống đổi trạng thái hay giá trị | 0 (AC-10) |
-| B | thời gian lượt transform thêm | _chờ do-may-thu.md_ (trần 10 giây) |
-| B | ô số giá tổng hợp đổi quá 2% | _chờ do-may-thu.md_ |
-| C | tin mới thêm khi lùi về 2026-10-21 | _chờ do-may-thu.md_ (ước ~800 theo phu-ca.md) |
+| B | tin mới đọc từ ảnh mỗi ngày (15–18/11, khoá gom hiện hành) | 54 · 70 · 77 · 88 (khoảng hợp đồng 60–95; 15/11 = 54 lệch đúng 10% biên dưới, có lý do: Chủ nhật, ít bài nhất trong bốn ngày, ngày đầu sau mốc) · tin tồn đăng lại ghi riêng 55 · 41 · 20 · 15 |
+| B | tổng tin đọc từ ảnh sống trên bản chép (bật từ 15/11, dữ liệu tới 01/12) | 1.198 (đối chứng bỏ bộ chặn: 1.747) |
+| B | sổ: accepted / rejected theo lý do | accepted 10.507 · rejected: khong-phai-tin-rao 4.434 · trung-tin-chu 3.447 · thieu-gia 1.425 · nhan-xung-dot 1.204 · thieu-loai 1.167 · nghi-bang-tinh 459 · nhieu-can 388 · khoang-gia-rong 105 · nghi-tien-giam 4 |
+| B | tin chữ sống đổi trạng thái hay giá trị | 0 — 9.984 (tắt) → 9.984 (bật), mất 0, cột đổi 0 (AC-10) |
+| B | thời gian lượt transform thêm | −20,1 giây theo trung vị (tắt 129,2 · bật 109,1, ba lượt mỗi bên; trần 10 giây) |
+| B | ô số giá tổng hợp đổi quá 2% | 0 — `offer_price_rank` 0/752.344 ô (thêm 1.198 dòng, mất 0) · `project_area_band` 0/1.548 · `project_source_baseline` 0/3.635 |
+| C | tin mới thêm khi lùi về 2026-10-21 | **chưa đo** — `do-may-thu` chỉ đo bước B từ 15/11; chưa có lượt nào lùi `from_date` về 2026-10-21 trên bản chép (ước ~800 theo phu-ca.md là ước, không phải số chạy thử) |
 
 ## 3. Sao lưu trước áp
 

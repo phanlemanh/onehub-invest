@@ -1,0 +1,37 @@
+NOTICE:  database "oneinvest_suite_da3_e7_40085" does not exist, skipping
+  DB thử oneinvest_suite_da3_e7_40085 dựng từ oneinvest_may_thu
+trước áp v_toa_nut_vung: 0.0 s
+trước áp offer_building: 0.4 s
+trước áp s06_offer_project: 0.7 s
+trước áp v_s16_toa: 0.0 s
+trước áp v_s09_toa: 0.0 s
+sau áp v_toa_nut_vung: 0.0 s
+sau áp offer_building: 0.4 s
+sau áp s06_offer_project: 0.6 s
+sau áp v_s16_toa: 0.0 s
+sau áp v_s09_toa: 0.0 s
+sau đảo v_toa_nut_vung: 0.0 s
+sau đảo offer_building: 0.4 s
+sau đảo s06_offer_project: 0.7 s
+sau đảo v_s16_toa: 0.0 s
+sau đảo v_s09_toa: 0.0 s
+bằng v_toa_nut_vung
+bằng offer_building
+bằng s06_offer_project
+bằng v_s16_toa
+bằng v_s09_toa
+bằng napS16TheoKhu
+bằng bi-danh-toa-S09 (SQL)
+bằng bi-danh-toa-S08 (SQL)
+chiều đỏ phần 1: cấy bí danh S09 dạng toà → phép so bản đồ bí danh toà S09 đỏ
+NOTICE:  database "oneinvest_suite_da3_e7_truoc_40085" does not exist, skipping
+  DB thử oneinvest_suite_da3_e7_truoc_40085 dựng từ oneinvest_may_thu
+NOTICE:  database "oneinvest_suite_da3_e7_ap_40085" does not exist, skipping
+  DB thử oneinvest_suite_da3_e7_ap_40085 dựng từ oneinvest_may_thu
+NOTICE:  database "oneinvest_suite_da3_e7_dao_40085" does not exist, skipping
+  DB thử oneinvest_suite_da3_e7_dao_40085 dựng từ oneinvest_may_thu
+giá trị trước áp: {"biDanh":{"S09":"f1209da9771065a9fb26b5757416a3f1","S08":"636f4c04c15a5342d21ffba1804a1f72"},"dauRa":{}}
+bằng danh-ba-vat-the + s09-dung (giá trị đọc vào, giá trị ghi ra, tóm tắt) ở ba mốc
+NOTICE:  database "oneinvest_suite_da3_e7_ap_40085" does not exist, skipping
+  DB thử oneinvest_suite_da3_e7_ap_40085 dựng từ oneinvest_may_thu
+chiều đỏ phần 2: nghỉ một bí danh toà S09 dung() đang dùng → đầu ra bên đọc đổi: phần chênh dung() ghi ra khác; tóm tắt số đếm khác
