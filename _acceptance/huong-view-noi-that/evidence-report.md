@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: huong-view-noi-that
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
-reason: "mọi phép chấm máy đạt và E8 PASS ở vòng 5; E10 (judgment) tác tử chấm PASS, chờ người chấm ở Cổng Bằng chứng"
+reason: "mọi phép chấm máy đạt và E8 PASS ở vòng 5; E10 (judgment) tác tử chấm PASS, Mạnh chốt Đạt ở Cổng Bằng chứng 2026-12-10"
 verified_by: phiên chấm M5.CG12, chạy tuần tự trên M5 (không qua s4-args/Workflow, theo lời GS 02/12); E8, E10 do tác tử chấm mở mới
 enforcement_mode: strict
 bypass_used: false
 verified_commit: ec8040bf495920006c31a29bc3f6c67775b6c3b3
-human_signoff:
+human_signoff: Mạnh 2026-12-10
 ---
 
 # Evidence Report: huong-view-noi-that
@@ -28,7 +28,7 @@ Vòng 5 chấm hai sha. Lượt đầu chạy trọn ở `7b70db3f` (lấy main 
 | E7b | AC-7 | test | PASS |
 | E8 | AC-8 | ui-check | PASS |
 | E9 | AC-9 | test | PASS |
-| E10 | AC-10 | judgment | PENDING-JUDGMENT |
+| E10 | AC-10 | judgment | PASS (Mạnh chốt Đạt 2026-12-10) |
 | E10b | AC-10 | script | PASS |
 | E10c | AC-10 | test | PASS |
 
@@ -246,7 +246,7 @@ Vòng 5 chấm hai sha. Lượt đầu chạy trọn ở `7b70db3f` (lấy main 
   baseline: n-a
   judged_by: cham-doc mở mới, chỉ đọc bốn tệp đầu vào ở 7b70db3f; băm bốn tệp ở ec8040bf bằng lúc chấm
   verified_at: 2026-12-09T12:54:31Z
-  human_override:
+  human_override: Mạnh 2026-12-10 — Đạt
   output: |
     Tác tử chấm: PASS (phiên giao nhận kết quả 2026-12-09T12:54:31Z theo date -u).
     Vế 1: assertion_field khai view (dd_lookup View, mappings dòng 561). Trục view có dd_field View, columns [sale_offers.view], tám mã đều có dd_lookup (dòng 839–853). Nội thất và pháp lý dùng furnished/documents_available của TS1, không có cột trùng nghĩa (dòng 212–214). Không còn trục legal_status.
