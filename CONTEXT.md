@@ -179,12 +179,12 @@ _Avoid_: hướng nhà (khi là căn hộ), hướng cửa
 
 **Nội thất · theo tin đăng**: Mức nội thất người đăng chọn trong tin, hiện nguyên văn chữ của nguồn (năm mức, TS1 Hỏi-3).
 - Code: `furnished` (cột `sale_offers.furnished`, miền `furnished_level`) · hằng nhãn `OFFER_FURNISHED_LABEL` · RESO: `Furnished` (bảng giá trị local)
-- Slug URL: — (dòng Thông số của Trang tin)
+- Slug URL: — (dòng Thông số của Trang tin) · lọc ở `/ops/deals`: tham số `furnished`, ba mức của trục `furnished` gom từ năm chữ nguồn (CG12)
 _Avoid_: tình trạng nhà, full đồ
 
 **Pháp lý · theo tin đăng**: Giấy tờ pháp lý người đăng chọn trong tin, hiện nguyên văn chữ của nguồn (chín mức), chưa ai kiểm giấy tờ thật (TS1 Hỏi-4).
 - Code: `documents_available` (cột `sale_offers.documents_available`) · hằng nhãn `OFFER_DOCUMENTS_LABEL` · RESO: `DocumentsAvailable`
-- Slug URL: — (dòng Thông số của Trang tin)
+- Slug URL: — (dòng Thông số của Trang tin) · lọc ở `/ops/deals`: tham số `legal`, mã `documents_available` (CG12)
 _Avoid_: pháp lý đã kiểm, sổ đỏ (khi nói chung)
 
 **Định vị (cấp dự án)**: Mức định vị hiện có từ 15/11: tin có đúng một dự án gốc trong nguồn chung «dự án của tin» — S03, S05 qua phát biểu dự án trên bài, S06 qua mã dự án nguồn đã nối nút. Tin có bài mang hai dự án gốc khác nhau là «xung đột», không định vị. Nút phân khu, toà quy về dự án gốc. Từ 28/11 (ON25) «chờ khớp» đếm tin ghi toà, trục mà chưa có dòng gắn toà mức toà của bộ ghép toà (`offer_building`), kể cả tin đã định vị cấp dự án; số mốc «Khớp toà» đọc cùng bảng.
@@ -614,7 +614,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Độ tin trích xuất | `confidence` | local | `sale_offers.confidence` | `high` «cao» · `medium` «trung bình» · `low` «thấp» |
 | Bậc giá | `price_tier` | local | `sale_offers.price_tier` | `P0` «giá giao dịch (P0)» · `P1` «giá nội bộ (P1)» · `P2` «giá công khai (P2)» |
 | Trường làm giàu | `enrich_field` | local | `enrichment_proposals.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» |
-| Trường phát biểu | `assertion_field` | local | `field_assertions.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» · `offer_status` «Trạng thái chào» · `street_number` «Số nhà» · `unit_number` «Mã căn» · `frontage_length` «Mặt tiền» · `lot_size_dimensions` «Ngang × dài» · `stories` «Số tầng» · `latitude` «Vĩ độ» · `longitude` «Kinh độ» · `builder_name` «Chủ đầu tư» · `area_id` «Phường» · `floor_raw` «Tầng» · `floor_band` «Dải tầng» · `project_node_id` «Dự án» · `subzone_node_id` «Phân khu» · `living_area` «Diện tích thông thuỷ» · `building_area_total` «Diện tích tim tường» · `direction_faces` «Hướng» · `lot_size_area` «Diện tích đất» · `universal_property_id` «Toà của tin» · `universal_property_sub_id` «Trục, căn của tin» · `furnished` «Nội thất» · `documents_available` «Pháp lý» |
+| Trường phát biểu | `assertion_field` | local | `field_assertions.field` | `property_type` «Loại hình» · `bedrooms` «Phòng ngủ» · `bathrooms` «WC» · `street_raw` «Đường» · `block_raw` «Toà» · `offer_status` «Trạng thái chào» · `street_number` «Số nhà» · `unit_number` «Mã căn» · `frontage_length` «Mặt tiền» · `lot_size_dimensions` «Ngang × dài» · `stories` «Số tầng» · `latitude` «Vĩ độ» · `longitude` «Kinh độ» · `builder_name` «Chủ đầu tư» · `area_id` «Phường» · `floor_raw` «Tầng» · `floor_band` «Dải tầng» · `project_node_id` «Dự án» · `subzone_node_id` «Phân khu» · `living_area` «Diện tích thông thuỷ» · `building_area_total` «Diện tích tim tường» · `direction_faces` «Hướng» · `lot_size_area` «Diện tích đất» · `universal_property_id` «Toà của tin» · `universal_property_sub_id` «Trục, căn của tin» · `furnished` «Nội thất» · `documents_available` «Pháp lý» · `view` «View» |
 | Lớp căn cứ | `evidence_tier` | local | `field_assertions.evidence_tier`, `party_roles.evidence_tier` | `fact` «Sự thật» · `observed` «Quan sát có trích dẫn» · `inferred` «Suy luận» |
 | Phương pháp phát biểu | `assertion_method` | local | `field_assertions.method`, `party_roles.method` | `hitl` «Người quyết» · `source_field` «Trường có cấu trúc của nguồn» · `parser` «Bộ đọc tin» · `e1_rule` «Luật E1» · `e2_llm` «LLM E2» · `legacy` «Giá trị có trước» · `registry_inherit` «Kế thừa từ danh bạ» |
 | Nguồn diện tích | `living_area_source` | LivingAreaSource | — | `estimated` «Ước tính (máy suy)» |
@@ -635,7 +635,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Mức nội thất | `furnished_level` | local | — | `noi_that_cao_cap` «Nội thất cao cấp» · `noi_that_day_du` «Nội thất đầy đủ» · `hoan_thien_co_ban` «Hoàn thiện cơ bản» · `ban_giao_tho` «Bàn giao thô» · `nha_trong` «Nhà trống» |
 | Pháp lý | `documents_available` | DocumentsAvailable | — | `da_co_so` «Đã có sổ» · `dang_cho_so` «Đang chờ sổ» · `so_hong_rieng` «Sổ hồng riêng» · `hop_dong_dat_coc` «Hợp đồng đặt cọc» · `hop_dong_mua_ban` «Hợp đồng mua bán» · `khong_co_so` «Không có sổ» · `so_chung_vi_bang` «Sổ chung / công chứng vi bằng» · `giay_to_viet_tay` «Giấy tờ viết tay» · `giay_to_khac` «Giấy tờ khác» |
 | Dải tầng | `floor_band` | local | — | `lower` «Tầng thấp» · `middle` «Tầng trung» · `upper` «Tầng cao» |
-| View | `view` | View | — | `city` «Thành phố» · `lake` «Hồ» · `river` «Sông» · `park_greenbelt` «Công viên» · `garden` «Vườn, nội khu» · `pool` «Bể bơi» · `panoramic` «Toàn cảnh» · `other` «Khác» |
+| View | `view` | View | `sale_offers.view` | `city` «Thành phố» · `lake` «Hồ» · `river` «Sông» · `park_greenbelt` «Công viên» · `garden` «Vườn, nội khu» · `pool` «Bể bơi» · `panoramic` «Toàn cảnh» · `other` «Khác» |
 | Kết quả kiểm ảnh | `media_check_result` | local | `media_anh_kiem.ket_qua` | `cong_khai` «Công khai» · `giay_to` «Giấy tờ» · `lo_nguon` «Lộ dấu nguồn» · `loi_doc` «Lỗi đọc tệp» · `loi_model` «Lỗi model» · `qua_nho` «Ảnh quá nhỏ» |
 | Phí đã gồm | `rent_includes` | RentIncludes | — | `management` «Phí quản lý» · `electricity` «Điện» · `water` «Nước» · `internet` «Internet» · `none` «Không gồm gì» · `other` «Khác» |
 | Cơ sở giá | `price_basis` | local | — | `net` «Thu về (NET)» · `gom_phi` «Đã gồm phí» · `chua_gom_phi` «Chưa gồm phí» |

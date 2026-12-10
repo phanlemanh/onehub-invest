@@ -1,4 +1,4 @@
-import { LABELS_VI, PROPERTY_TYPE, VOCAB } from "./vocab.generated";
+import { FURNISHED, FURNISHED_LEVEL, LABELS_VI, PROPERTY_TYPE, VOCAB } from "./vocab.generated";
 import { fmtInt, fmtPct } from "./format";
 import type { ReviewImage } from "./ops/review-media";
 
@@ -20,6 +20,8 @@ export type DealChiTiet = {
   areaM2: number | null;
   pricePerm2: number | null;
   bedrooms: number | null;
+  /** CG12: vắng khi câu đọc không lấy bốn cột. */
+  dacDiem?: DacDiemTin;
   phuong: string | null;
   areaPath: string | null;
   medianPerm2: number | null; // thước P2 cùng phường
@@ -370,10 +372,48 @@ export const CO_TRANG_DEAL = [15, 25, 50] as const;
 export const LOAI_LOC: readonly string[] = VOCAB.property_type.filter((v) => v !== PROPERTY_TYPE.unknown);
 
 /** Điều kiện của danh sách, đọc từ URL. Giá trị sai khuôn bị bỏ qua, không làm hỏng trang. */
+/**
+ * Bốn ô lọc đặc điểm (CG12): tham số URL → trục từ vựng của cột tin. Tham số tiếng Anh như `location`, `type`.
+ * `view` lọc tin có mã trong danh sách view của tin.
+ */
+export const LOC_DAC_DIEM = [
+  { thamSo: "direction", truc: "direction_faces", nhan: "Hướng" },
+  { thamSo: "view", truc: "view", nhan: "View" },
+  { thamSo: "furnished", truc: "furnished", nhan: "Nội thất" },
+  { thamSo: "legal", truc: "documents_available", nhan: "Pháp lý" },
+] as const;
+export type ThamSoDacDiem = (typeof LOC_DAC_DIEM)[number]["thamSo"];
+export type TrucDacDiem = (typeof LOC_DAC_DIEM)[number]["truc"];
+/**
+ * Mức lọc nội thất (tầng đọc, GS phán 08/12): cột `furnished` của tin mang năm chữ nguồn (trục furnished_level, TS1 169); ô lọc gom
+ * về ba mức của trục furnished theo bảng gần nhất TS1 khai ở pipeline/mappings.yaml. `negotiable` không có chữ nguồn nào nên không là
+ * lựa chọn. Câu SQL của deals.ts dựng CASE từ đúng bảng này.
+ */
+export const MUC_NOI_THAT: Readonly<Record<string, string>> = Object.freeze({
+  [FURNISHED_LEVEL.noi_that_cao_cap]: FURNISHED.furnished, [FURNISHED_LEVEL.noi_that_day_du]: FURNISHED.furnished,
+  [FURNISHED_LEVEL.hoan_thien_co_ban]: FURNISHED.partially,
+  [FURNISHED_LEVEL.ban_giao_tho]: FURNISHED.unfurnished, [FURNISHED_LEVEL.nha_trong]: FURNISHED.unfurnished,
+});
+/** Mã hợp lệ của từng ô và nhãn tiếng Việt, từ sổ từ vựng. Ô nội thất là ba mức lọc; ô pháp lý là chín mã của TS1. */
+export const MA_DAC_DIEM: Record<TrucDacDiem, readonly string[]> = {
+  direction_faces: VOCAB.direction_faces, view: VOCAB.view, furnished: [FURNISHED.furnished, FURNISHED.partially, FURNISHED.unfurnished],
+  documents_available: VOCAB.documents_available,
+};
+export const NHAN_DAC_DIEM: Record<TrucDacDiem, Record<string, string>> = {
+  direction_faces: LABELS_VI.direction_faces, view: LABELS_VI.view, furnished: LABELS_VI.furnished, documents_available: LABELS_VI.documents_available,
+};
+/** Nhãn ở sheet một căn: nội thất hiện nguyên văn chữ nguồn (năm mức), ô khác như ô lọc. */
+export const NHAN_DAC_DIEM_TIN: Record<TrucDacDiem, Record<string, string>> = { ...NHAN_DAC_DIEM, furnished: LABELS_VI.furnished_level };
+
 export type ThamSoDeal = {
   location: string | null;
   project: string | null;
   type: string | null;
+  /** CG12: bốn ô đặc điểm — vắng tương đương null (không lọc). */
+  direction?: string | null;
+  view?: string | null;
+  furnished?: string | null;
+  legal?: string | null;
   kind: KindDeal;
   tab: TabTrang;
   page: number;
@@ -388,6 +428,11 @@ export function docThamSoDeal(sp: Record<string, string | string[] | undefined>)
     location: location && /^vn(-[a-z0-9]+)*$/.test(location) ? location : null,
     project: project && /^[0-9]{1,18}$/.test(project) ? project.replace(/^0+(?=\d)/, "") : null,
     type: type && LOAI_LOC.includes(type) ? type : null,
+    // Chỉ thêm khoá khi mã hợp lệ: vắng khoá = không lọc (đường dẫn cũ đọc lại bằng nhau từng khoá, CG3-AC-5).
+    ...Object.fromEntries(LOC_DAC_DIEM.flatMap(({ thamSo, truc }) => {
+      const v = mot(thamSo);
+      return v && MA_DAC_DIEM[truc].includes(v) ? [[thamSo, v]] : [];
+    })),
     kind: mot("kind") === "rent" ? "rent" : "sale",
     tab: tab === "du" || tab === "xac-minh" || tab === "thieu" ? tab : "all",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
@@ -401,6 +446,7 @@ export function urlThamSoDeal(p: ThamSoDeal): string {
   if (p.location) q.set("location", p.location);
   if (p.project) q.set("project", p.project);
   if (p.type) q.set("type", p.type);
+  for (const { thamSo } of LOC_DAC_DIEM) { const v = p[thamSo]; if (v) q.set(thamSo, v); }
   if (p.kind !== "sale") q.set("kind", p.kind);
   if (p.tab !== "all") q.set("tab", p.tab);
   if (p.page > 1) q.set("page", String(p.page));
@@ -427,7 +473,18 @@ export type TrangDeal = {
   cungTieuChi?: Record<string, CungTieuChi>;
   /** Dòng kiểm ngược mới nhất của nhãn suy ra (CG16); null ở cloud hay khi chưa có lượt. */
   suyRa?: TrangThaiSuyRa | null;
+  /** CG12: bốn ô lọc đặc điểm — `co` false khi DB đang đọc chưa có bốn cột (cloud trước khi áp DDL). */
+  dacDiem?: DacDiemTrang;
+  /** CG12: bốn đặc điểm của từng tin trên trang; vắng khi DB chưa có bốn cột. */
+  dacDiemTin?: Record<string, DacDiemTin>;
 };
+
+/** Số phủ của một ô: «Có giá trị x / y tin» và số tin theo từng mã, trong phạm vi kind + vị trí + loại hình đang chọn. */
+export type PhuDacDiem = { x: number; y: number; theoGiaTri: Record<string, number> };
+/** `soCan`: số căn danh sách hiện khi chọn từng giá trị, cùng các ô khác đang lọc. */
+export type DacDiemTrang = { co: boolean; phu: Record<TrucDacDiem, PhuDacDiem> | null; soCan?: Record<TrucDacDiem, Record<string, number>> };
+/** Bốn đặc điểm của một tin (CG12). */
+export type DacDiemTin = { direction_faces: string | null; view: string[] | null; furnished: string | null; documents_available: string | null };
 
 /** Biên diện tích của «căn cùng tiêu chí»: ±25% quanh căn đang xem. */
 export const BIEN_DIEN_TICH = 0.25;
