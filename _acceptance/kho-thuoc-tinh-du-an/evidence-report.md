@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f14937f25515ddbe99b87b1cbc296cfab4c774f0
+verified_commit: 46f8381cb8498dc19ddef2d16b08391397a62044
 human_signoff: Mạnh 2026-12-10
 ---
 
@@ -189,3 +189,7 @@ none — mọi eval chạy một lượt, xác định, không có phương sai.
 Round 2 (sha 9312bc12, 08/12): E9 chạy lại với migration 171, xanh.
 Round 3 (sha 9ae160ff, 09/12): E9 chạy lại, xanh.
 Round 4 (f14937f25, 10/12): toàn bộ 12 eval và 6 lệnh suite xanh; verdict PASS.
+
+### Re-pin lần 1 — 2026-12-10, do chồng GC3 04f99613 + lấy main 136a0ee3 (GS, Mac mini), đầu 46f8381c
+run_id: repin-20261210T121942Z-88263
+sha: 46f8381cb8498dc19ddef2d16b08391397a62044 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng
