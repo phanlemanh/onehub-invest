@@ -134,3 +134,28 @@ Khớp: tỉ lệ view lệch tối đa 0,3 điểm, lệch cột 0 ở cả hai
 một ngày: S06 căn hộ bán +268 tin, S03 +174). Không có ô nào phải dừng.
 
 Phần cloud (`docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql` rồi lượt sync thường) chưa chạy: giám sát báo Mạnh trước khi chạy.
+
+## Kết quả áp cloud
+
+Mạnh cho chạy, gõ ở phiên giám sát 10/12, giám sát chuyển nguyên văn: «CG12 lọc hướng view nội thất: cho chạy phần cloud» (cùng lời
+Hỏi-2 ở Cổng Phạm vi 02/12 trong sổ quyết định). Trước khi chạy đã soát tệp `docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql`:
+một câu `ALTER TABLE sale_offers ADD COLUMN IF NOT EXISTS "view" text[]`, không xoá, không ghi dữ liệu.
+
+- Trước áp: `public.sale_offers` 199.239 dòng, chưa có cột `view`.
+- Áp 2026-12-10 09:41:23Z qua Management API (cách của `docs/ops/cloud-schema-catchup-2026-10-22.md`), trả 0; cột `view` có trên cloud,
+  kiểu `text[]`.
+- Lượt cloud-sync tự nhiên đầu sau áp (09:45:16Z) đỏ ở bước stage vì Management API trả 429 «Too Many Requests», không phải vì cột
+  mới; lượt kế (bắt đầu 10:08:03Z, run `20261210100803-652f3d`) xong 10:17:25Z, «leak gate PASS», 199.392 dòng `sale_offers`, không
+  còn dòng «lệch schema» cho `sale_offers.view`. Không gọi tay lượt nào.
+
+Đếm trên cloud ngay sau lượt đó (10:17Z), cạnh số máy thu lúc áp 170 (05:10Z):
+
+| Số | Máy thu | Cloud |
+|---|---:|---:|
+| Tin có `view` S03 bán · thuê dài hạn | 1.888 · 545 | 1.923 · 548 |
+| Tin có `view` S06 bán · thuê dài hạn | 4.551 · 5.156 | 4.587 · 5.190 |
+| S06 căn hộ bán: tin · view | 14.384 · 3.702 (25,7%) | 14.503 · 3.731 (25,7%) |
+| S03 căn hộ bán: tin · view | 4.387 · 1.686 (38,4%) | 4.441 · 1.717 (38,7%) |
+
+Khớp: tỉ lệ view lệch tối đa 0,3 điểm; số đếm cloud cao hơn chừng 1% vì máy thu đã nạp thêm tin trong năm giờ giữa hai lần đếm.
+Lùi: `ALTER TABLE public.sale_offers DROP COLUMN IF EXISTS "view";` (màn dò cột, vắng cột thì ẩn ô lọc view — AC-7).
