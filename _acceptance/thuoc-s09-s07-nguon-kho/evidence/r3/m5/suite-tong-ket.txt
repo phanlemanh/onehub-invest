@@ -1,0 +1,63 @@
+# Dòng tổng kết của 8 suite — S4 vòng 3 thuoc-s09-s07-nguon-kho trên M5, sha 9936d1250738d767659bee619c7f0697c62f8003
+
+[tong-ket] 9 lệnh, đỏ 1: EVAL:nk_db (không tính, xem thoi-gian-ma-thoat.md)
+
+## 01-executors_suite_agent
+suite-neu-doi: chạy agent — đổi db/migrations/149_source_registry_khop_ban_thu.sql (+2 tệp trong vùng)
+ℹ tests 432
+ℹ pass 431
+ℹ fail 0
+ℹ skipped 1
+__EXIT=0 · 282.1s
+
+## 02-executors_suite_app
+suite-neu-doi: chạy app — đổi db/migrations/149_source_registry_khop_ban_thu.sql (+2 tệp trong vùng)
+✖ 5 problems (0 errors, 5 warnings)
+__EXIT=0 · 19.2s
+
+## 03-executors_suite_app_ui
+suite-neu-doi: chạy app_ui — đổi db/migrations/149_source_registry_khop_ban_thu.sql (+2 tệp trong vùng)
+ℹ tests 1406
+ℹ pass 1392
+ℹ fail 0
+ℹ skipped 14
+__EXIT=0 · 556.7s
+
+## 04-executors_suite_pipeline_a
+suite-neu-doi: chạy pipeline_a — đổi LO-TRINH.html (+3 tệp trong vùng)
+ℹ tests 495
+ℹ pass 474
+ℹ fail 0
+ℹ skipped 21
+__EXIT=0 · 269.6s
+
+## 05-executors_suite_pipeline_b
+suite-neu-doi: chạy pipeline_b — đổi LO-TRINH.html (+3 tệp trong vùng)
+ℹ tests 962
+ℹ pass 960
+ℹ fail 0
+ℹ skipped 2
+__EXIT=0 · 125.9s
+
+## 06-executors_suite_pipeline_that
+suite-neu-doi: chạy pipeline_that — đổi db/migrations/149_source_registry_khop_ban_thu.sql
+chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
+chay-that: bỏ qua (chỉ máy thu) — pipeline/scripts/ops-facts-so-tong-hop.test.mjs — ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái — chạy push-ops-facts thật trên log, ~/.oneinvest, cấu hình OpenClaw, launchctl có job thật của máy thu — máy phát triển không có và luật cấm chạy push-ops-facts thật ở đó
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+ℹ skipped 0
+__EXIT=0 · 2303.1s
+
+## 07-executors_suite_ui_lint_rules
+suite-neu-doi: chạy ui_lint_rules — đổi db/migrations/149_source_registry_khop_ban_thu.sql
+ℹ tests 165
+ℹ pass 165
+ℹ fail 0
+ℹ skipped 0
+__EXIT=0 · 0.5s
+
+## 08-executors_suite_portal_static
+suite-neu-doi: chạy portal_static — đổi db/migrations/149_source_registry_khop_ban_thu.sql
+portal-compliance: ĐẠT
+__EXIT=0 · 0.4s
