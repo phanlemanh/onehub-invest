@@ -73,11 +73,8 @@ for (const kind of ["s10", "s16"] as const) {
           assert.equal(soDong, 0, `${MA} thoát ${ma} KHÔNG được in AUTH FAIL (thực tế ${soDong})`);
           if (ma === 5) assert.match(String((loi as any)?.message), /CHAN-/, "thoát 5 ném CHAN-");
           if (ma === 6 && kind === "s10") assert.match(String((loi as any)?.message), /CAPTCHA/, "thoát 6 ném CAPTCHA");
-          if (ma === 1 && kind === "s16") assert.match(String((loi as any)?.message), /LOI:/, "thoát 1 S16 ném LOI:");
-          if (ma === 1 && kind === "s10") {
-            assert.ok(loi !== null, "thoát 1 S10 TRẢ kết quả (không ném) như trước");
-            assert.ok(String((loi as any)?.coverage?.notes.join(" ")).includes("lỗi bộ thu trong"), "coverage notes ghi lỗi bộ thu trong");
-          }
+          // main 0312-23 mở lại: S10 thoát ≠0 cũng ném LOI: (đính items + coverage) như S16
+          if (ma === 1) assert.match(String((loi as any)?.message), /LOI:/, `thoát 1 ${MA} ném LOI:`);
           if (ma === 0) assert.ok(!(loi instanceof Error), "thoát 0 không ném");
         }
       } finally {
