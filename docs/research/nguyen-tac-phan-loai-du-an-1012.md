@@ -133,6 +133,35 @@ Hiện trạng kho: nút Masteri Waterfront là gốc riêng, không có cha (`d
 | Toà · căn | toà trong cụm | công trình | `BuildingName`, SubId, `Condominium` |
 | Trung tâm thương mại liền kề | chủ đầu tư khác | pháp lý, chủ đầu tư | dự án riêng (hoặc dự án con nếu xác minh cùng khu quy hoạch) |
 
+### 3.5 The Sapphire (Ocean Park 1) — phân khu hai cụm, mã cụm trùng với Grand Park
+
+Nguồn: danh bạ kho (`audit-cap-du-an-phan-khu-0212.md` B5; `2026-11-19-noi-phan-khu-trung-s16-design.md`) và nguồn công khai
+(Sapphire 1: 11 toà S1.01–S1.12, không có S1.04, toà cuối mở bán 28/7/2020; Sapphire 2: 16 toà trong dải S2.01–S2.19, ví dụ
+S2.15 cao 26 tầng). Quy mô từng toà lấy từ trang rao, cần đối chiếu nguồn danh mục.
+
+| Cấp | Nút | Căn cứ (N2) | Vì sao ở cấp này | RESO |
+|---|---|---|---|---|
+| Đại đô thị | Ocean Park | thị trường | gốc cây | `MLSAreaMajor = Ocean Park` |
+| Dự án | Vinhomes Ocean Park 1 | pháp lý | dự án gần toà nhất | `SubdivisionName` |
+| Phân khu | The Sapphire | thị trường | cùng chủ đầu tư, cùng pháp lý với OP1 (N5; mục 39 câu Q2 lấy chính Sapphire làm ví dụ phân khu) | extension phân khu cha |
+| Cụm | S1 «The Sapphire 1» · S2 «The Sapphire 2» | thị trường | đợt bán trong phân khu, chứa toà; «The Sapphire 1» là tên, S1 là mã của cùng một nút (N3) | `ComplexName = S1`, `ComplexId` |
+| Toà | S1.01 … S1.12 · S2.01 … S2.19 | công trình | một công trình (N2) | `BuildingName = S2.15`, `BuildingKey`, UPI |
+| Căn | S2.15-1508 | pháp lý (sổ riêng) | nguyên tử (N1) | `UnitNumber = 1508`, UPI SubId, `CommonInterest = Condominium` |
+| Không là cấp | đợt mở bán từng toà, bàn giao, tin rao | — | giao dịch, trạng thái, thời điểm (N5) | `Property`, `StandardStatus`, `DevelopmentStatus` |
+
+Ba điểm ca này thử được:
+
+1. **Tên ≠ cấp (N3).** «Sapphire 1» nghe như dự án nhưng là cụm: không có pháp lý hay chủ đầu tư riêng, chỉ chứa toà. Mở bán
+   rầm rộ không đổi cấp (N5).
+2. **Mã cụm không duy nhất.** Grand Park cũng có S1, S2…, toà S1.01. Khoá cụm và khoá toà phải mang dự án
+   (`ComplexId` = id nút trong danh bạ; UPI của toà đã chứa thửa nên không trùng). So tên trơn «S1.01» khi chưa biết dự án là
+   gắn nhầm được.
+3. **Nút trùng do nguồn đúc.** Kho còn nút 398 «Sapphire 2» (tầng 1, S16, 0 toà) song song với cụm S2. Theo N3 đây là bí danh
+   của S2, không phải phân khu thứ hai; DA46 chưa nối vì không có toà để chứng.
+
+Hiện trạng kho (02/12): The Sapphire › S1 có 11 toà (106 tin gắn toà), › S2 có 16 toà (186 tin gắn toà); cấu trúc khớp bảng
+trên, chỉ lệch nút 398.
+
 ## 4. Chứng minh ánh xạ đúng tiêu chí
 
 | Phép thử | Ocean Park 1 | Grand Park | Ecopark | Celadon City |
