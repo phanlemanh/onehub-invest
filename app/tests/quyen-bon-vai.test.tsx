@@ -153,7 +153,8 @@ test("QV-AC-8b kiemQuyen trả 401/403/qua đúng bảng; bearer chỉ qua ở o
   // + label.write (PL7 man-gan-nhan-mu); + lenh.xem, lenh.gui, lenh.duyet (TV4 so-lenh-bo-ap, 10/11); + unit.card_decide (TG1, 16/11);
   // + tám thao tác khách API (PB16 ops-khach-api, 02/12): api_client.read, api_client.revoke_key, api_client.disable,
   //   api_client.create, api_client.issue_key, api_client.rotate_key, api_client.agreement, api_client.enable
-  assert.deepEqual(hds.length, 23)
+  // + unit.title_edit (ON19 so-nhom-tieu-de-mo-ta, 30/11).
+  assert.deepEqual(hds.length, 24)
   const nguoi: Record<string, string> = {}
   for (const v of ["user", "viewer", "ops", "admin", "owner"]) nguoi[v] = (await taoNguoi(sc, v)).cookie
   // Viết tay, KHÔNG đọc từ QUYEN_OPS: bảng quyền hạ một thao tác chỉ-owner xuống admin thì phép đo phải đỏ, không tự khớp theo.
