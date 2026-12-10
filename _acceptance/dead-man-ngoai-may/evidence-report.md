@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: dead-man-ngoai-may
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
-reason: "Vòng 5 ở 1fa36de2 (chồng tàu HT45 ec8c13d3 + DA15 c265dfea; GS giao 10/12), làn tay ghép hai máy theo cách LNK E7. Làn ghim M5 repin-20261210T152936Z-73375: 9/9 suite thoát 0; E1, E2, E3, E5 thoát 0; E4 đỏ chỉ vì M5 không có log máy thu nên làn không ghi pin. E4 chạy lại ở Mac mini cùng sha (tay-r5b, 16:48:43Z): đạt. app_ui trọn có pha tuần tự DTD chạy ở Mac mini cùng sha (tay-r8): 1529 qua, 0 đỏ; 3/3 DTD qua. E6 hội đồng đề xuất PASS, chờ người chốt ở Cổng 2; design doc không đổi từ 394bdbd1, runtime-map đổi ngoài mục dead-man."
+reason: "Vòng 5 ở 1fa36de2 (chồng tàu HT45 ec8c13d3 + DA15 c265dfea; GS giao 10/12), làn tay ghép hai máy theo cách LNK E7. Làn ghim M5 repin-20261210T152936Z-73375: 9/9 suite thoát 0; E1, E2, E3, E5 thoát 0; E4 đỏ chỉ vì M5 không có log máy thu nên làn không ghi pin. E4 chạy lại ở Mac mini cùng sha (tay-r5b, 16:48:43Z): đạt. app_ui trọn có pha tuần tự DTD chạy ở Mac mini cùng sha (tay-r8): 1529 qua, 0 đỏ; 3/3 DTD qua. E6 Mạnh chốt Đạt 10/12; design doc không đổi từ 394bdbd1, runtime-map đổi ngoài mục dead-man."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 1fa36de248da12c2b05bca31fa51f4fe8748fc4e
-human_signoff:
+human_signoff: Mạnh 2026-12-10
 ---
 
 # Evidence Report: dead-man-ngoai-may
@@ -20,7 +20,7 @@ human_signoff:
 | E3 | AC-4, AC-5, AC-6 | test | PASS |
 | E4 | AC-7 | script | PASS (máy thu, Mac mini, ghép vào vòng này) |
 | E5 | AC-8 | test | PASS |
-| E6 | AC-9 | judgment | PASS (đề xuất của hội đồng, chờ người chốt) |
+| E6 | AC-9 | judgment | PASS (Mạnh chốt Đạt) |
 
 ## Evidence
 
@@ -196,7 +196,7 @@ tự bỏ qua vì DB M5 không có `offer_area_band`; phần chạy thật của
   judged_by: hội đồng ba lăng kính (giữ nguyên từ round 3)
   verdict: PASS
   rationale: panel giu nguyen tu round 3 — inputs khong doi, khong cham lai; rationale xem round do. Đề xuất chỉ mang tính tham khảo, người quyết ở Cổng 2. Vòng 5 soát lại đầu vào: design doc không đổi từ 394bdbd1; docs/ops/runtime-map.md đổi 90 dòng thêm, 4 dòng sửa, đều ngoài mục «Job dead-man ngoài máy» (dòng 229–245 ở HEAD).
-  human_override:  # chi nguoi ghi
+  human_override: Đạt — Mạnh 2026-12-10  # chi nguoi ghi
 
 ## Bàn đo trên M5 và Mac mini
 
@@ -226,7 +226,7 @@ none — every multi-run eval is uniform
 - operational-feasibility: PASS (r3)
 - spec-alignment: PASS (r3)
 
-Đề xuất tổng: PASS. human_override của E6 để trống cho người quyết ở Cổng 2.
+Đề xuất tổng: PASS. Mạnh chốt E6 Đạt ở Cổng 2 ngày 10/12.
 
 ## Iterations
 
@@ -234,4 +234,4 @@ Round 1: REJECT trên M5 ở 94dac1ae — eval xanh, nhưng pipeline_a (entrypoi
 Round 2: REJECT trên M5 ở c9b465b0 — pipeline_a và dm-s03 facts cũ đã sửa, mọi eval máy và sáu suite kit xanh, cap-token-may từ chối mọi scope cấy; còn VT-AC-8 đỏ 37 !== 36 (số điểm vào chưa nâng). E6 hội đồng chưa chắc. E4 chờ Mac mini.
 Round 3: REJECT trên M5 ở fe126b0c — VT-AC-8 xanh, dm-s03 chỉ đóng khi S03 nối lại thật (6/6 biến thể đúng), mọi eval máy, sáu suite kit và pipeline_that xanh, E6 hội đồng đề xuất PASS; còn app_ui SL-AC-4 đỏ do danh sách scope cho phép (vòng 2) từ chối scope ops:read mà test Sổ Lệnh cấy. E4 chờ Mac mini.
 Round 4: PENDING-JUDGMENT trên M5 ở 394bdbd1 — SL-AC-4 xanh sau khi test cấy ops:dead-man; sáu suite kit, app_ui trọn (trừ ON12-AC-5 do dữ liệu M5) và pipeline_that trọn xanh; E1, E2, E3, E5 và E6 mang sang từ vòng 3; E6 chờ người chốt. E4 đạt trên Mac mini (P3, 06:04:59Z).
-Round 5: PENDING-JUDGMENT ở 1fa36de2 (chồng tàu HT45 + DA15 + bản sửa DTD) — làn ghim M5 9/9 suite, E1, E2, E3, E5 xanh, E4 đỏ vì thiếu log máy thu nên không ghi pin; E4 chạy lại ở Mac mini cùng sha: đạt; app_ui trọn hai pha ở Mac mini cùng sha: 0 đỏ. E6 hội đồng đề xuất PASS, chờ người chốt.
+Round 5: PASS ở 1fa36de2 (chồng tàu HT45 + DA15 + bản sửa DTD) — làn ghim M5 9/9 suite, E1, E2, E3, E5 xanh, E4 đỏ vì thiếu log máy thu nên không ghi pin; E4 chạy lại ở Mac mini cùng sha: đạt; app_ui trọn hai pha ở Mac mini cùng sha: 0 đỏ. E6 Mạnh chốt Đạt. Mạnh ký 10/12.
