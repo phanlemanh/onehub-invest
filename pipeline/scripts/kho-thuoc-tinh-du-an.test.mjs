@@ -523,15 +523,22 @@ test("KTT-AC-5 đích ngoài máy: thoát khác 0, không mở kết nối", asy
     p.stderr.on("data", (b) => { ra += b; });
     p.on("close", (ma) => r({ ma, ra }));
   });
+  // Bảng ca [đích, vai] — đích giả trên cổng nghe của ca, không phải chuỗi nối DB chung (dòng bảng dữ liệu theo lưới DT-AC-7).
+  // 127.0.0.2 không nằm trong danh sách máy này; đối chứng: cùng cổng qua 127.0.0.1 thì lệnh có nối
+  const CA_DICH = [
+    [`postgres://u:mk@127.0.0.2:${cong}/oneinvest`, "ngoai"],
+    [`postgres://u:mk@localhost:${cong}/oneinvest?host=ngoai.test`, "ngoai"],
+    [`postgres://u:mk@ngoai.test:${cong}/oneinvest`, "ngoai"],
+    [`postgres://u:mk@127.0.0.1:${cong}/oneinvest`, "doi-chung"],
+  ];
   try {
-    // 127.0.0.2 không nằm trong danh sách máy này; đối chứng: cùng cổng qua 127.0.0.1 thì lệnh có nối
-    for (const url of [`postgres://u:mk@127.0.0.2:${cong}/oneinvest`, `postgres://u:mk@localhost:${cong}/oneinvest?host=ngoai.test`, `postgres://u:mk@ngoai.test:${cong}/oneinvest`]) {
+    for (const [url] of CA_DICH.filter(([, vai]) => vai === "ngoai")) {
       const kq = await chayLenh(url);
       assert.equal(kq.ma, 2, `KTT-AC-5 đích ngoài máy không bị chặn: ${kq.ra}`);
       assert.ok(!kq.ra.includes("mk@"));
     }
     assert.equal(luot, 0, "KTT-AC-5 đích ngoài máy mà đã mở kết nối");
-    const doi = await chayLenh(`postgres://u:mk@127.0.0.1:${cong}/oneinvest`);
+    const doi = await chayLenh(CA_DICH.find(([, vai]) => vai === "doi-chung")[0]);
     assert.notEqual(doi.ma, 0);
     assert.ok(luot > 0, "đối chứng: cổng nghe không đếm được lượt nối");
   } finally { sv.close(); }

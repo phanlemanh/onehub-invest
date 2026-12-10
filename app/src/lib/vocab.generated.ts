@@ -125,43 +125,43 @@ export const SOURCE_HIDDEN = ["S02", "S08"] as const;
 
 /** Nhãn tiếng Việt từng giá trị (label_vi của sổ). */
 export const LABELS_VI = {
-  kind: { sale: "Bán", rent_lt: "Cho thuê" },
-  property_type: { apartment: "Căn hộ", house: "Nhà riêng", land: "Đất", room: "Phòng", commercial: "Mặt bằng", unknown: "Chưa rõ" },
-  confidence: { high: "cao", medium: "trung bình", low: "thấp" },
-  price_tier: { P0: "giá giao dịch (P0)", P1: "giá nội bộ (P1)", P2: "giá công khai (P2)" },
-  enrich_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà" },
-  assertion_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà", offer_status: "Trạng thái chào", street_number: "Số nhà", unit_number: "Mã căn", frontage_length: "Mặt tiền", lot_size_dimensions: "Ngang × dài", stories: "Số tầng", latitude: "Vĩ độ", longitude: "Kinh độ", builder_name: "Chủ đầu tư", area_id: "Phường", floor_raw: "Tầng", floor_band: "Dải tầng", project_node_id: "Dự án", subzone_node_id: "Phân khu", living_area: "Diện tích thông thuỷ", building_area_total: "Diện tích tim tường", direction_faces: "Hướng", lot_size_area: "Diện tích đất", universal_property_id: "Toà của tin", universal_property_sub_id: "Trục, căn của tin", furnished: "Nội thất", documents_available: "Pháp lý", view: "View", unparsed_address: "Địa chỉ đầy đủ", number_of_units_total: "Tổng số căn", number_of_buildings_total: "Tổng số toà", development_status: "Tiến độ", building_id: "Mã công trình", short_term_rental_allowed_yn: "Được cho thuê ngắn hạn", lease_restrictions_yn: "Hạn chế cho thuê", certificate_of_occupancy_yn: "Đủ điều kiện ở", parcel_number: "Số thửa đất", zoning: "Quy hoạch", common_interest: "Hình thức sở hữu", association_name: "Ban quản trị", project_scale: "Quy mô dự án", sales_status: "Tình trạng bán", handover_date: "Ngày bàn giao", construction_start_date: "Ngày khởi công", land_use_term: "Thời hạn sử dụng đất", land_use_expiration_date: "Ngày hết hạn sử dụng đất", delivery_standard: "Chuẩn bàn giao", building_coverage_ratio: "Mật độ xây dựng" },
-  evidence_tier: { fact: "Sự thật", observed: "Quan sát có trích dẫn", inferred: "Suy luận" },
-  assertion_method: { hitl: "Người quyết", source_field: "Trường có cấu trúc của nguồn", parser: "Bộ đọc tin", e1_rule: "Luật E1", e2_llm: "LLM E2", legacy: "Giá trị có trước", registry_inherit: "Kế thừa từ danh bạ" },
-  living_area_source: { estimated: "Ước tính (máy suy)" },
-  registry_status: { active: "Đang dùng", merged: "Đã gộp", split: "Đã tách", retired: "Đã nghỉ" },
-  alias_kind: { tai_khoan_nguon: "Tài khoản tại nguồn", sdt_bam: "SĐT băm", ten: "Tên hiển thị", sdt: "SĐT số gốc", ma_nguon: "Mã tại nguồn" },
-  catalog_tier: { xac_minh: "Xác minh", suy_ra_manh: "Suy ra mạnh", mot_loi_khai: "Một lời khai" },
-  registry_event_kind: { gop: "Gộp", tach: "Tách", nghi: "Nghỉ" },
-  party_role: { nguoi_dang: "Người đăng" },
-  contact_kind: { sdt: "Số điện thoại", chat_profile: "Hồ sơ chat" },
-  contact_rule: { so_tren_tin: "Số trên tin của chính người đăng", so_trong_bai: "Số trong bài khác của người đăng", s03_ho_so_theo_tai_khoan: "Hồ sơ chat theo mã tài khoản" },
-  listing_intent: { offer: "Tin rao", inquiry: "Yêu cầu", not_listing: "Không phải tin rao", unknown: "Chưa rõ" },
-  offer_status: { active: "Đang chào", active_under_contract: "Đã cọc", closed: "Đã bán", withdrawn: "Đã gỡ", unknown: "Chưa rõ" },
-  change_type: { new_listing: "Tin mới", price_change: "Đổi giá", withdrawn: "Gỡ tin", back_on_market: "Chào lại", active_under_contract: "Đã cọc", closed: "Đã bán" },
-  data_level: { B0: "Có lời khai", B1: "Tin", B2: "Định vị", B3: "Gắn căn", B4: "Làm giàu", B5: "Sống" },
-  capability_level: { N0: "Thu được", N1: "Đọc được", N2: "Đo được", N3: "Tự động ở ngưỡng", N4: "Tự duy trì" },
-  furnished: { furnished: "Đủ nội thất", partially: "Nội thất cơ bản", unfurnished: "Nhà trống", negotiable: "Thoả thuận" },
-  direction_faces: { east: "Đông", west: "Tây", south: "Nam", north: "Bắc", northeast: "Đông Bắc", southeast: "Đông Nam", northwest: "Tây Bắc", southwest: "Tây Nam" },
-  furnished_level: { noi_that_cao_cap: "Nội thất cao cấp", noi_that_day_du: "Nội thất đầy đủ", hoan_thien_co_ban: "Hoàn thiện cơ bản", ban_giao_tho: "Bàn giao thô", nha_trong: "Nhà trống" },
-  documents_available: { da_co_so: "Đã có sổ", dang_cho_so: "Đang chờ sổ", so_hong_rieng: "Sổ hồng riêng", hop_dong_dat_coc: "Hợp đồng đặt cọc", hop_dong_mua_ban: "Hợp đồng mua bán", khong_co_so: "Không có sổ", so_chung_vi_bang: "Sổ chung / công chứng vi bằng", giay_to_viet_tay: "Giấy tờ viết tay", giay_to_khac: "Giấy tờ khác" },
-  floor_band: { lower: "Tầng thấp", middle: "Tầng trung", upper: "Tầng cao" },
-  view: { city: "Thành phố", lake: "Hồ", river: "Sông", park_greenbelt: "Công viên", garden: "Vườn, nội khu", pool: "Bể bơi", panoramic: "Toàn cảnh", other: "Khác" },
-  media_check_result: { cong_khai: "Công khai", giay_to: "Giấy tờ", lo_nguon: "Lộ dấu nguồn", loi_doc: "Lỗi đọc tệp", loi_model: "Lỗi model", qua_nho: "Ảnh quá nhỏ" },
-  rent_includes: { management: "Phí quản lý", electricity: "Điện", water: "Nước", internet: "Internet", none: "Không gồm gì", other: "Khác" },
-  price_basis: { net: "Thu về (NET)", gom_phi: "Đã gồm phí", chua_gom_phi: "Chưa gồm phí" },
-  project_scale: { dai_do_thi: "Đại đô thị", khu_do_thi: "Khu đô thị", cum_toa: "Cụm toà", toa_don: "Toà đơn" },
-  sales_status: { sap_mo_ban: "Sắp mở bán", dang_mo_ban: "Đang mở bán", da_ban_het: "Đã bán hết" },
-  land_use_term: { lau_dai: "Lâu dài", co_thoi_han: "Có thời hạn" },
-  delivery_standard: { tho: "Thô", co_ban: "Cơ bản", hoan_thien: "Hoàn thiện", day_du_noi_that: "Đầy đủ nội thất" },
-  development_status: { proposed: "Đề xuất", site_plan_filed: "Đã nộp quy hoạch", site_plan_approved: "Đã duyệt quy hoạch", under_construction: "Đang xây", completed: "Đã hoàn thành" },
-  common_interest: { condominium: "Sở hữu căn hộ", planned_development: "Khu quy hoạch chung", community_apartment: "Căn hộ sở hữu cộng đồng" },
-  project_documents: { so_hong: "Sổ hồng", so_do: "Sổ đỏ", hop_dong_mua_ban: "Hợp đồng mua bán", cho_so: "Chờ sổ", quyet_dinh_chu_truong: "Quyết định chủ trương", giay_phep_xay_dung: "Giấy phép xây dựng", du_dieu_kien_ban: "Đủ điều kiện bán" },
+  kind: { sale: "Bán", rent_lt: "Cho thuê" }, // Loại tin
+  property_type: { apartment: "Căn hộ", house: "Nhà riêng", land: "Đất", room: "Phòng", commercial: "Mặt bằng", unknown: "Chưa rõ" }, // Loại hình
+  confidence: { high: "cao", medium: "trung bình", low: "thấp" }, // Độ tin trích xuất
+  price_tier: { P0: "giá giao dịch (P0)", P1: "giá nội bộ (P1)", P2: "giá công khai (P2)" }, // Bậc giá
+  enrich_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà" }, // Trường làm giàu
+  assertion_field: { property_type: "Loại hình", bedrooms: "Phòng ngủ", bathrooms: "WC", street_raw: "Đường", block_raw: "Toà", offer_status: "Trạng thái chào", street_number: "Số nhà", unit_number: "Mã căn", frontage_length: "Mặt tiền", lot_size_dimensions: "Ngang × dài", stories: "Số tầng", latitude: "Vĩ độ", longitude: "Kinh độ", builder_name: "Chủ đầu tư", area_id: "Phường", floor_raw: "Tầng", floor_band: "Dải tầng", project_node_id: "Dự án", subzone_node_id: "Phân khu", living_area: "Diện tích thông thuỷ", building_area_total: "Diện tích tim tường", direction_faces: "Hướng", lot_size_area: "Diện tích đất", universal_property_id: "Toà của tin", universal_property_sub_id: "Trục, căn của tin", furnished: "Nội thất", documents_available: "Pháp lý", view: "View", unparsed_address: "Địa chỉ đầy đủ", number_of_units_total: "Tổng số căn", number_of_buildings_total: "Tổng số toà", development_status: "Tiến độ", building_id: "Mã công trình", short_term_rental_allowed_yn: "Được cho thuê ngắn hạn", lease_restrictions_yn: "Hạn chế cho thuê", certificate_of_occupancy_yn: "Đủ điều kiện ở", parcel_number: "Số thửa đất", zoning: "Quy hoạch", common_interest: "Hình thức sở hữu", association_name: "Ban quản trị", project_scale: "Quy mô dự án", sales_status: "Tình trạng bán", handover_date: "Ngày bàn giao", construction_start_date: "Ngày khởi công", land_use_term: "Thời hạn sử dụng đất", land_use_expiration_date: "Ngày hết hạn sử dụng đất", delivery_standard: "Chuẩn bàn giao", building_coverage_ratio: "Mật độ xây dựng" }, // Trường phát biểu
+  evidence_tier: { fact: "Sự thật", observed: "Quan sát có trích dẫn", inferred: "Suy luận" }, // Lớp căn cứ
+  assertion_method: { hitl: "Người quyết", source_field: "Trường có cấu trúc của nguồn", parser: "Bộ đọc tin", e1_rule: "Luật E1", e2_llm: "LLM E2", legacy: "Giá trị có trước", registry_inherit: "Kế thừa từ danh bạ" }, // Phương pháp phát biểu
+  living_area_source: { estimated: "Ước tính (máy suy)" }, // Nguồn diện tích
+  registry_status: { active: "Đang dùng", merged: "Đã gộp", split: "Đã tách", retired: "Đã nghỉ" }, // Trạng thái danh bạ
+  alias_kind: { tai_khoan_nguon: "Tài khoản tại nguồn", sdt_bam: "SĐT băm", ten: "Tên hiển thị", sdt: "SĐT số gốc", ma_nguon: "Mã tại nguồn" }, // Loại bí danh
+  catalog_tier: { xac_minh: "Xác minh", suy_ra_manh: "Suy ra mạnh", mot_loi_khai: "Một lời khai" }, // Bậc dòng danh mục
+  registry_event_kind: { gop: "Gộp", tach: "Tách", nghi: "Nghỉ" }, // Sự kiện danh bạ
+  party_role: { nguoi_dang: "Người đăng" }, // Vai của người
+  contact_kind: { sdt: "Số điện thoại", chat_profile: "Hồ sơ chat" }, // Loại liên lạc
+  contact_rule: { so_tren_tin: "Số trên tin của chính người đăng", so_trong_bai: "Số trong bài khác của người đăng", s03_ho_so_theo_tai_khoan: "Hồ sơ chat theo mã tài khoản" }, // Luật liên lạc
+  listing_intent: { offer: "Tin rao", inquiry: "Yêu cầu", not_listing: "Không phải tin rao", unknown: "Chưa rõ" }, // Ý định tin
+  offer_status: { active: "Đang chào", active_under_contract: "Đã cọc", closed: "Đã bán", withdrawn: "Đã gỡ", unknown: "Chưa rõ" }, // Trạng thái chào
+  change_type: { new_listing: "Tin mới", price_change: "Đổi giá", withdrawn: "Gỡ tin", back_on_market: "Chào lại", active_under_contract: "Đã cọc", closed: "Đã bán" }, // Loại thay đổi
+  data_level: { B0: "Có lời khai", B1: "Tin", B2: "Định vị", B3: "Gắn căn", B4: "Làm giàu", B5: "Sống" }, // Bậc dữ liệu
+  capability_level: { N0: "Thu được", N1: "Đọc được", N2: "Đo được", N3: "Tự động ở ngưỡng", N4: "Tự duy trì" }, // Bậc năng lực
+  furnished: { furnished: "Đủ nội thất", partially: "Nội thất cơ bản", unfurnished: "Nhà trống", negotiable: "Thoả thuận" }, // Nội thất
+  direction_faces: { east: "Đông", west: "Tây", south: "Nam", north: "Bắc", northeast: "Đông Bắc", southeast: "Đông Nam", northwest: "Tây Bắc", southwest: "Tây Nam" }, // Hướng
+  furnished_level: { noi_that_cao_cap: "Nội thất cao cấp", noi_that_day_du: "Nội thất đầy đủ", hoan_thien_co_ban: "Hoàn thiện cơ bản", ban_giao_tho: "Bàn giao thô", nha_trong: "Nhà trống" }, // Mức nội thất
+  documents_available: { da_co_so: "Đã có sổ", dang_cho_so: "Đang chờ sổ", so_hong_rieng: "Sổ hồng riêng", hop_dong_dat_coc: "Hợp đồng đặt cọc", hop_dong_mua_ban: "Hợp đồng mua bán", khong_co_so: "Không có sổ", so_chung_vi_bang: "Sổ chung / công chứng vi bằng", giay_to_viet_tay: "Giấy tờ viết tay", giay_to_khac: "Giấy tờ khác" }, // Pháp lý
+  floor_band: { lower: "Tầng thấp", middle: "Tầng trung", upper: "Tầng cao" }, // Dải tầng
+  view: { city: "Thành phố", lake: "Hồ", river: "Sông", park_greenbelt: "Công viên", garden: "Vườn, nội khu", pool: "Bể bơi", panoramic: "Toàn cảnh", other: "Khác" }, // View
+  media_check_result: { cong_khai: "Công khai", giay_to: "Giấy tờ", lo_nguon: "Lộ dấu nguồn", loi_doc: "Lỗi đọc tệp", loi_model: "Lỗi model", qua_nho: "Ảnh quá nhỏ" }, // Kết quả kiểm ảnh
+  rent_includes: { management: "Phí quản lý", electricity: "Điện", water: "Nước", internet: "Internet", none: "Không gồm gì", other: "Khác" }, // Phí đã gồm
+  price_basis: { net: "Thu về (NET)", gom_phi: "Đã gồm phí", chua_gom_phi: "Chưa gồm phí" }, // Cơ sở giá
+  project_scale: { dai_do_thi: "Đại đô thị", khu_do_thi: "Khu đô thị", cum_toa: "Cụm toà", toa_don: "Toà đơn" }, // Quy mô dự án
+  sales_status: { sap_mo_ban: "Sắp mở bán", dang_mo_ban: "Đang mở bán", da_ban_het: "Đã bán hết" }, // Tình trạng bán
+  land_use_term: { lau_dai: "Lâu dài", co_thoi_han: "Có thời hạn" }, // Thời hạn sử dụng đất
+  delivery_standard: { tho: "Thô", co_ban: "Cơ bản", hoan_thien: "Hoàn thiện", day_du_noi_that: "Đầy đủ nội thất" }, // Chuẩn bàn giao
+  development_status: { proposed: "Đề xuất", site_plan_filed: "Đã nộp quy hoạch", site_plan_approved: "Đã duyệt quy hoạch", under_construction: "Đang xây", completed: "Đã hoàn thành" }, // Tiến độ dự án
+  common_interest: { condominium: "Sở hữu căn hộ", planned_development: "Khu quy hoạch chung", community_apartment: "Căn hộ sở hữu cộng đồng" }, // Hình thức sở hữu
+  project_documents: { so_hong: "Sổ hồng", so_do: "Sổ đỏ", hop_dong_mua_ban: "Hợp đồng mua bán", cho_so: "Chờ sổ", quyet_dinh_chu_truong: "Quyết định chủ trương", giay_phep_xay_dung: "Giấy phép xây dựng", du_dieu_kien_ban: "Đủ điều kiện bán" }, // Giấy tờ dự án
 } as const satisfies Record<VocabAxis, Record<string, string>>;
 
 /** Danh sách code nối bằng `|` — cho chuỗi enum trong prompt LLM. */

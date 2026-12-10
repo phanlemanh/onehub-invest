@@ -49,6 +49,8 @@ const LOI_PIPELINE = [
   "_acceptance/lay-mau-khu-trung-theo-tin/**", "_acceptance/nhom-dang-ky-hai-lan-s03/**",
   "_acceptance/s03-len-cong/**", "_acceptance/tap-nhan-mau-ocp1/**", "_acceptance/truong-nhan-s03-081/**",
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
+  // pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs (DA15) đọc hồ sơ: trích DD 2.1, tờ áp, lùi.
+  "_acceptance/kho-thuoc-tinh-du-an/**",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
