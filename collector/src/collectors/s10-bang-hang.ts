@@ -32,7 +32,7 @@ const TIMEOUT_MS = () => {
 };
 
 /** Bản thân script trong (chạy trong ego) — Sinh bộ lọc rộng, hai loại khối, item JSONL. */
-function sinhScriptTrong(base: string, gioiHan: number | null, outJsonl: string): string {
+export function sinhScriptTrong(base: string, gioiHan: number | null, outJsonl: string): string {
   return `
 const fs = await import("node:fs/promises");
 const BASE = ${JSON.stringify(base)};
@@ -63,23 +63,33 @@ for (const p of ds) {
   }
   dem++;
   const items = []; let rows = 0; const notes = []; let failed = 0;
+  // tổng kết dự án ghi TRƯỚC khi thoát giữa chừng (0312-38 a: chặn tại bt sau thì
+  // dự án đang dở vẫn có dòng tổng kết → vào soDuAnHong, không mất dấu)
+  const tongKet = async () => { await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows, failed, notes }) + "\\n"); };
   for (const bt of ["177", "178"]) {
     const params = { project_id: p.id, block_type: bt, block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" };
     let r;
     try { r = await page.fetch("/index.php?mod=home&sub=project&act=load_stock", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "x-requested-with": "XMLHttpRequest" }, body: new URLSearchParams(params).toString(), timeout: 180000 }); }
     catch (e) { failed++; notes.push("bt=" + bt + " lỗi " + String(e).slice(0, 80)); await nghi(); continue; }
-    if (r.status === 403 || r.status === 429) { await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.status, id: p.id, bt }) + "\\n"); process.exit(5); }
+    if (r.status === 403 || r.status === 429) { await tongKet(); await fs.appendFile(OUT, JSON.stringify({ dung: "http-" + r.status, id: p.id, bt }) + "\\n"); process.exit(5); }
     let j = null; try { j = JSON.parse(r.body); } catch {}
     if (!j) {
-      if (/captcha|xác minh|verify/i.test(r.body)) { await fs.appendFile(OUT, JSON.stringify({ dung: "xac-minh", id: p.id, bt }) + "\\n"); process.exit(6); }
+      if (/captcha|xác minh|verify/i.test(r.body)) { await tongKet(); await fs.appendFile(OUT, JSON.stringify({ dung: "xac-minh", id: p.id, bt }) + "\\n"); process.exit(6); }
       failed++; notes.push("bt=" + bt + " status=" + r.status + " không phải JSON"); await nghi(); continue;
     }
     const html = j.html || "";
     const n = (html.match(/class="p_row/g) || []).length;
-    items.push({ source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } });
-    await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows: n, failed, notes }) + "\\n");
+    rows += n; // 0312-38 b: rows tổng kết = tổng số hàng các bt thành công (trước đây luôn 0)
+    const item = { source: "s10-bang-hang", sourceId: "p" + p.id + "-bt" + bt, kind: "stock_table", fetchedAt: new Date().toISOString(), payload: j, meta: { request: params, endpoint: "load_stock", rows: n, projectLabel: p.t } };
+    items.push(item);
+    // 0312-23: GHI TỪNG item ra JSONL ngay — outer docKetQua đọc được cả khi dừng giữa chừng
+    await fs.appendFile(OUT, JSON.stringify(item) + "\\n");
     await nghi();
   }
+  // 0312-23 lần 3: dòng tổng kết dự án ghi SAU vòng bt, LUÔN GHI (kể cả dự án hỏng
+  // cả hai bt — trước đây nằm trong vòng nên dự án hỏng trơn không có dòng,
+  // soDuAnHong không thấy, coverage.failed = 0 như lượt lành)
+  await fs.appendFile(OUT, JSON.stringify({ id: p.id, t: p.t, rows, failed, notes }) + "\\n");
 }
 await fs.appendFile(OUT, JSON.stringify({ xong: true, dem }) + "\\n");
 await task.finish({ keep: [] });
@@ -88,19 +98,20 @@ process.exit(0);
 }
 
 /** Đọc JSONL kết quả → items + trạng thái dừng. Dòng không JSON (html trang) bỏ qua. */
-export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean } {
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean; soDuAnHong: number } {
   const raw = readFileSync(jsonlPath, "utf8");
   const items: RawItem[] = [];
-  let dung: string | undefined, xong = false;
+  let dung: string | undefined, xong = false, soDuAnHong = 0;
   for (const l of raw.split("\n")) {
     if (!l.trim()) continue;
     let x: any; try { x = JSON.parse(l); } catch { continue; }
     if (x.project_tree) continue;
     if (x.xong) { xong = true; continue; }
     if (x.dung) { dung = String(x.dung); continue; }
-    if (x.source && x.kind) items.push(x as RawItem);
+    if (x.source && x.kind) { items.push(x as RawItem); continue; }
+    if (x.id !== undefined && x.failed > 0) soDuAnHong++;
   }
-  return { items, dung, xong };
+  return { items, dung, xong, soDuAnHong };
 }
 
 /** Khoá một-bộ-một-lúc trong stateDir — mtime < 30 phút = đang chạy. */
@@ -136,16 +147,25 @@ export const s10BangHang: Collector = {
       const kq = spawnSync(EGO_CMD(), ["nodejs"], { input: script, timeout: TIMEOUT_MS(), encoding: "utf8", env: { ...process.env, S10_OUT_JSONL: outJsonl } });
       const ma = kq.status ?? 1;
       ctx.log(`bộ thu trong thoát ${ma}`);
-      const { items, dung } = docKetQua(outJsonl);
+      const { items, dung, soDuAnHong } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : [])];
-      if (ma === 4) throw Object.assign(new Error(`MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`), { MAT_PHIEN: true });
-      if (ma === 5) throw new Error(`CHAN-403/429: ${dung ?? ""}`);
-      if (ma === 6) throw new Error(`CAPTCHA: ${dung ?? ""}`);
-      if (ma !== 0) notes.push("lỗi bộ thu trong");
-      return {
-        items,
-        coverage: { discovered: items.length, captured: items.length, failed: 0, methods: { load_stock: items.length }, notes },
+      // 0312-23 mở lại: lượt dừng giữa chừng KHÔNG phải thành công — mọi nhánh ném
+      // ĐÍNH items + coverage (soDuAnHong vào failed) để scheduler ghi phần đã thu.
+      const coverage = {
+        discovered: items.length, captured: items.length, failed: soDuAnHong,
+        methods: { load_stock: items.length } as Record<string, number>,
+        notes: [...notes, `số dự án hỏng ${soDuAnHong}`],
       };
+      const nem = (cờ: Record<string, unknown>, tin: string): never => {
+        throw Object.assign(new Error(tin), { items, coverage, ...cờ });
+      };
+      if (ma === 4) nem({ MAT_PHIEN: true }, `MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`);
+      if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
+      if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);
+      if (ma !== 0) nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
+      // 0312-23 lần 3 điểm (4): nhánh thoát 0 cũng dùng coverage có failed = soDuAnHong —
+      // lượt có dự án hỏng không được ghi failed 0 như lượt lành
+      return { items, coverage };
     } finally {
       try { unlinkSync(tep); } catch {}
       try { unlinkSync(outJsonl); } catch {}

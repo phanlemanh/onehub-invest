@@ -45,7 +45,7 @@ const NHAN = [
   ["assertion_field", "project_node_id", "Dự án"], ["assertion_field", "subzone_node_id", "Phân khu"],
   ["assertion_field", "living_area", "Diện tích thông thuỷ"], ["assertion_field", "building_area_total", "Diện tích tim tường"],
   ["assertion_field", "direction_faces", "Hướng"], ["assertion_field", "lot_size_area", "Diện tích đất"], ["assertion_field", "universal_property_id", "Toà của tin"], ["assertion_field", "universal_property_sub_id", "Trục, căn của tin"],
-  ["assertion_field", "furnished", "Nội thất"], ["assertion_field", "documents_available", "Pháp lý"],
+  ["assertion_field", "furnished", "Nội thất"], ["assertion_field", "documents_available", "Pháp lý"], ["assertion_field", "view", "View"],
   ["evidence_tier", "fact", "Sự thật"], ["evidence_tier", "observed", "Quan sát có trích dẫn"],
   ["evidence_tier", "inferred", "Suy luận"],
   ["assertion_method", "hitl", "Người quyết"], ["assertion_method", "source_field", "Trường có cấu trúc của nguồn"],
@@ -113,7 +113,7 @@ test("VB-AC-1 sổ thật: đủ 30 trục, đúng code + nhãn từng byte", ()
   const reg = loadRegister(SO_THAT);
   validateRegister(reg); // đối chứng dương: sổ thật không ném
   assert.deepEqual(reg.axes.map((a) => a.name), AXES);
-  assert.equal(NHAN.length, 156); // anh-tin-cong-khai (157): trục media_check_result 6 mã; thuoc-tinh-nguon-s06 (169): +2 mã assertion_field (furnished, documents_available), trục furnished_level 5 mã, documents_available 9 mã; dien-tich-suy-ra-toa-truc (154): +1 trục living_area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
+  assert.equal(NHAN.length, 157); // huong-view-noi-that (170): +1 mã assertion_field (view); anh-tin-cong-khai (157): trục media_check_result 6 mã; thuoc-tinh-nguon-s06 (169): +2 mã assertion_field (furnished, documents_available), trục furnished_level 5 mã, documents_available 9 mã; dien-tich-suy-ra-toa-truc (154): +1 trục living_area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
   // wanted-thanh-inquiry AC-1: yêu cầu là bên mua, đối xứng với listing bên bán.
   const li = reg.axes.find((a) => a.name === "listing_intent");
   assert.deepEqual(li.values.map((v) => v.code), ["offer", "inquiry", "not_listing", "unknown"]);

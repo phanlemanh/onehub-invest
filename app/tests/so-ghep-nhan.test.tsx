@@ -84,7 +84,7 @@ const goiDanh = async () => {
 const goiSo = (id: string) => contactRoute.GET(new Request(`http://local.test/api/v1/listings/${id}/contact`), { params: Promise.resolve({ id }) })
 
 const KHOA_DANH_SACH = [
-  "areaM2", "bathrooms", "bedrooms", "firstSeenDays", "frontageLength", "hasPhone", "kind", "offerId", "phoneInferred", "pricePerm2",
+  "areaBand", "areaM2", "bathrooms", "bedrooms", "firstSeenDays", "frontageLength", "hasPhone", "kind", "offerId", "phoneInferred", "pricePerm2",
   "priceVnd", "propertyType", "sellerManyNames", "sellerName", "stories", "street", "unverified", "updatedAt", "ward",
 ]
 
