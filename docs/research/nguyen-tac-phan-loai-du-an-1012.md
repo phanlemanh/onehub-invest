@@ -188,6 +188,34 @@ Ba điểm ca này thử được:
    Premium»). Theo Q2 (08/11, «mở bán như dự án riêng → dự án») nó là dự án con; theo N5 (cùng chủ đầu tư, cùng pháp lý) nó là
    cụm. Bảng trên theo N5. **Cần Mạnh chọn một luật.**
 
+### 3.7 Ecopark Hưng Yên — chi tiết (bổ sung 3.3)
+
+Nguồn: kho (`audit-cap-du-an-phan-khu-0212.md` B4: 108 tin S03, 38 căn hộ, **70 loại khác**, 0 toà trong danh bạ; nút dự án
+còn ghi `meta.city = hanoi`, đúng là Hưng Yên) và nguồn công khai: chủ đầu tư CTCP Tập đoàn Ecopark (tiền thân Vihajico),
+khoảng 499 ha ở Văn Giang. Aqua Bay 74 ha có cả căn hộ (Aqua Bay Sky Residences) lẫn liền kề, biệt thự; Haven Park 2 toà
+H1, H2 (41 tầng); Sky Oasis, Solforest, Haven Park dọc phố Vịnh Đảo; Swan Lake Residences do Ecopark làm cùng Nomura Real
+Estate. Tên phân khu lệch giữa các nguồn («Quận Đảo» / «The Island Bay»), số tháp Sky Oasis lệch (2 hay 3).
+
+| Cấp | Nút | Căn cứ (N2) | Vì sao ở cấp này | RESO |
+|---|---|---|---|---|
+| Dự án (gốc) | Ecopark | pháp lý | một chủ đầu tư, một pháp lý; không cha | `MLSAreaMajor` = `SubdivisionName` = Ecopark |
+| Phân khu | Aqua Bay, Quận Đảo, … | thị trường | cùng chủ đầu tư (N5); tên khác nhau giữa nguồn là bí danh (N3) | `ComplexName`, hoặc extension phân khu cha khi có cụm |
+| Cụm | Sky Oasis, Solforest, Haven Park, Aqua Bay Sky Residences | thị trường | đợt bán, chỉ chứa toà | `ComplexName` |
+| Toà | H1, H2 … | công trình | | `BuildingName`, UPI |
+| Căn | H1-1508 | sổ riêng (N1) | | `UnitNumber`, SubId, `Condominium` |
+| Nhà | liền kề, biệt thự trong Aqua Bay | sổ riêng (N1) | nhà là toà (L4) | UPI không SubId, `TaxBlock`/`TaxLot`, `PlannedDevelopment` |
+| Chờ xác minh | Swan Lake Residences (Ecopark + Nomura) | pháp lý? | dự án con chỉ khi pháp nhân riêng đứng tên chủ đầu tư (N5) | `SubdivisionName = Swan Lake Residences`, Ecopark lên `MLSAreaMajor` |
+
+Ba điểm ca này thử được:
+
+1. **N4 tách nhánh dưới phân khu, không ở phân khu.** Aqua Bay chứa cả căn hộ lẫn nhà liền kề. Hình thức sở hữu quyết định
+   nhánh tại toà; phân khu không mang loại hình. Đây là dự án có tin thấp tầng chiếm đa số (70/108), nên luật L4 «nhà là toà»
+   phải chạy được trước khi Ecopark có toà trong danh bạ.
+2. **Có đối tác không có nghĩa là dự án con.** Swan Lake có Nomura góp vốn; N5 chỉ tách dự án con khi pháp nhân đứng tên chủ
+   đầu tư khác Ecopark. Chưa tra được pháp nhân, nên để chờ.
+3. **Thương hiệu lặp giữa dự án.** «Swanlake Residences» cũng là tên một dự án Ecopark ở Nghệ An. Tên không quyết định cấp
+   hay dự án (N3); khoá phải mang dự án.
+
 ## 4. Chứng minh ánh xạ đúng tiêu chí
 
 | Phép thử | Ocean Park 1 | Grand Park | Ecopark | Celadon City |
