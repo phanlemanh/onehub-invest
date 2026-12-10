@@ -7,7 +7,7 @@ reason: mọi eval máy đạt (E1–E6, E8–E11), E7 judgment PASS mang từ v
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và bộ chụp trên M5; đọc bốn ảnh E6) + hội đồng E7 vòng 3 mang theo (năm tệp inputs không đổi) + soát mã phần đổi vòng 4 (tác tử riêng ngữ cảnh mới, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d76f7eb5aaf03c2e695d80d70fb12931936db173
+verified_commit: 04f9961384f0764b5fa2e7af2a6e65ad79ee9fc7
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -275,3 +275,7 @@ hợp đồng».
 ### Re-pin lần 1 — 2026-12-10, do lấy main sau CG12 (10dade5e), ghim lại trên đầu mới (#715, GS 10/12, P2)
 run_id: repin-20261210T031230Z-26511
 sha: d76f7eb5aaf03c2e695d80d70fb12931936db173 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E6, E7 (E7 không khai paths) · diff chạm vật đo ngoài làn máy: E6 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-6
+
+### Re-pin lần 2 — 2026-12-10, do lấy main 416569be vào nhánh (GS, Mac mini) sau gộp #713, #746, #748, trước gộp GC3
+run_id: repin-20261210T101827Z-13965
+sha: 04f9961384f0764b5fa2e7af2a6e65ad79ee9fc7 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E6, E7 (E7 không khai paths) · AC không có chốt máy: AC-6
