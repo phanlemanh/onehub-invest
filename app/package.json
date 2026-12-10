@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint && node eslint-plugin-onehub-ui/check-bare-disables.mjs",
     "lint:ui-report": "eslint -f json . | node eslint-plugin-onehub-ui/report.mjs",
-    "test": "bash ../db/db-thu.sh oneinvest_suite_app --chay env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-concurrency=8 --test-skip-pattern=\"^DC-AC-1 thời gian thật\" \"tests/*.test.tsx\"",
+    "test": "bash ../db/db-thu.sh oneinvest_suite_app --chay env ONEHUB_SUITE_CHUNG=1 bash -c 'node --import tsx --test --test-concurrency=8 --test-skip-pattern=\"^DC-AC-1 thời gian thật\" \"tests/*.test.tsx\"; r=$?; ONEHUB_SUITE_CHUNG=0 node --import tsx --test --test-concurrency=1 tests/doi-chieu-dem-dai.test.tsx || r=1; exit $r'",
     "test:lint-rules": "node --test \"eslint-plugin-onehub-ui/tests/*.test.mjs\""
   },
   "dependencies": {
