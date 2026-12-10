@@ -130,6 +130,8 @@ _Avoid_: master data, MDM
 - Slug URL: `properties`
 _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói về tin
 
+**Không có vị trí**: Nhãn dòng riêng của một nguồn danh mục ở chân ô «Mã nguồn chưa nối» trên `/ops/registry` khi nguồn không có địa chỉ, điểm hay tỉnh (hôm nay là S10). Luật nối chặn cùng tỉnh nên dự án của nguồn ấy không nối được và không cộng vào ô. Code `NGUON_KHONG_VI_TRI` (`app/src/lib/ops/registry/doc.ts`), lý do `khong-vi-tri` trong `project_links`. _Avoid_: «thiếu tỉnh», «lỗi nguồn».
+
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
@@ -634,6 +636,7 @@ Mọi enum dữ liệu (loại tin, loại hình, trạng thái chào…) khai �
 | Pháp lý | `documents_available` | DocumentsAvailable | — | `da_co_so` «Đã có sổ» · `dang_cho_so` «Đang chờ sổ» · `so_hong_rieng` «Sổ hồng riêng» · `hop_dong_dat_coc` «Hợp đồng đặt cọc» · `hop_dong_mua_ban` «Hợp đồng mua bán» · `khong_co_so` «Không có sổ» · `so_chung_vi_bang` «Sổ chung / công chứng vi bằng» · `giay_to_viet_tay` «Giấy tờ viết tay» · `giay_to_khac` «Giấy tờ khác» |
 | Dải tầng | `floor_band` | local | — | `lower` «Tầng thấp» · `middle` «Tầng trung» · `upper` «Tầng cao» |
 | View | `view` | View | — | `city` «Thành phố» · `lake` «Hồ» · `river` «Sông» · `park_greenbelt` «Công viên» · `garden` «Vườn, nội khu» · `pool` «Bể bơi» · `panoramic` «Toàn cảnh» · `other` «Khác» |
+| Kết quả kiểm ảnh | `media_check_result` | local | `media_anh_kiem.ket_qua` | `cong_khai` «Công khai» · `giay_to` «Giấy tờ» · `lo_nguon` «Lộ dấu nguồn» · `loi_doc` «Lỗi đọc tệp» · `loi_model` «Lỗi model» · `qua_nho` «Ảnh quá nhỏ» |
 | Phí đã gồm | `rent_includes` | RentIncludes | — | `management` «Phí quản lý» · `electricity` «Điện» · `water` «Nước» · `internet` «Internet» · `none` «Không gồm gì» · `other` «Khác» |
 | Cơ sở giá | `price_basis` | local | — | `net` «Thu về (NET)» · `gom_phi` «Đã gồm phí» · `chua_gom_phi` «Chưa gồm phí» |
 | Quy mô dự án | `project_scale` | local | — | `dai_do_thi` «Đại đô thị» · `khu_do_thi` «Khu đô thị» · `cum_toa` «Cụm toà» · `toa_don` «Toà đơn» |
@@ -820,6 +823,11 @@ _Avoid_: nhãn tiếng Việt (`label_vi` — chữ hiển thị của sổ từ
 - Ghi chú: Ngưỡng đọc từ sổ nguồn: nhịp `cadence_hours`, SLO `slo_hours`; `slo_hours` để trống nghĩa là SLO bằng nhịp (một ngưỡng). S02 có hai ngưỡng (HT48): nhịp 24 giờ đo thị trường mới nhất, cộng 12 giờ ân hạn — quá 36 giờ là «lỡ nhịp»; SLO 8 ngày (192 giờ) đo thị trường cũ nhất của vòng quay — quá là «vòng quay cũ».
 - Code: `freshness (SLO)` · RESO: ≈ ModificationTimestamp
 _Avoid_: freshness
+
+**Nhịp sống**: Kênh S03 còn gửi bản thu không — tuổi bản thu S03 mới nhất so với ngưỡng 30 phút ban ngày (07:00–21:59 giờ VN), 3 giờ ban đêm; kênh đứt từ ban ngày thì đêm vẫn giữ ngưỡng 30 phút. Đứt thì `check-freshness.mjs` exit 1.
+- Ghi chú: Khác «Độ tươi»: độ tươi hỏi «dữ liệu có cũ không» (SLO 72 giờ), nhịp sống hỏi «kênh còn chạy không». 13/11 kênh đứt 34 giờ mà độ tươi vẫn «tươi». Đọc thư mục bản thu như lệnh tìm của zalo-watchdog; không đọc được thì báo «không đo được», không bao giờ báo «sống». Định nghĩa: `scripts/lib/nhip-song.mjs`.
+- Code: `liveness` · RESO: —
+_Avoid_: heartbeat (tên khối `ops_heartbeat`, khái niệm khác), độ tươi S03
 
 **Tầng A**: Bốn thứ không rời máy thu (luật 6, ADR-0007 sửa đổi 26/10): tên nguồn thật (kể cả tên miền và giá trị mang nó), hồ sơ người dùng app, định danh tài khoản thu, phiên/khoá/QR/profile trình duyệt. Định danh người bán trên tin rao và tên nhóm thu là tầng C; nội dung bài, ảnh tin và thẻ duyệt lên máy chủ cho vai ops trở lên, đã thay tên nguồn bằng mã.
 - Code: `SPL tier A` · RESO: —

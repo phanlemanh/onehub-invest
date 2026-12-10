@@ -29,6 +29,7 @@ export const VOCAB = Object.freeze({
   documents_available: Object.freeze(["da_co_so", "dang_cho_so", "so_hong_rieng", "hop_dong_dat_coc", "hop_dong_mua_ban", "khong_co_so", "so_chung_vi_bang", "giay_to_viet_tay", "giay_to_khac"]),
   floor_band: Object.freeze(["lower", "middle", "upper"]),
   view: Object.freeze(["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"]),
+  media_check_result: Object.freeze(["cong_khai", "giay_to", "lo_nguon", "loi_doc", "loi_model", "qua_nho"]),
   rent_includes: Object.freeze(["management", "electricity", "water", "internet", "none", "other"]),
   price_basis: Object.freeze(["net", "gom_phi", "chua_gom_phi"]),
   project_scale: Object.freeze(["dai_do_thi", "khu_do_thi", "cum_toa", "toa_don"]),
@@ -67,6 +68,7 @@ export const FURNISHED_LEVEL = Object.freeze({ noi_that_cao_cap: "noi_that_cao_c
 export const DOCUMENTS_AVAILABLE = Object.freeze({ da_co_so: "da_co_so", dang_cho_so: "dang_cho_so", so_hong_rieng: "so_hong_rieng", hop_dong_dat_coc: "hop_dong_dat_coc", hop_dong_mua_ban: "hop_dong_mua_ban", khong_co_so: "khong_co_so", so_chung_vi_bang: "so_chung_vi_bang", giay_to_viet_tay: "giay_to_viet_tay", giay_to_khac: "giay_to_khac" });
 export const FLOOR_BAND = Object.freeze({ lower: "lower", middle: "middle", upper: "upper" });
 export const VIEW = Object.freeze({ city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" });
+export const MEDIA_CHECK_RESULT = Object.freeze({ cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho" });
 export const RENT_INCLUDES = Object.freeze({ management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" });
 export const PRICE_BASIS = Object.freeze({ net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" });
 export const PROJECT_SCALE = Object.freeze({ dai_do_thi: "dai_do_thi", khu_do_thi: "khu_do_thi", cum_toa: "cum_toa", toa_don: "toa_don" });

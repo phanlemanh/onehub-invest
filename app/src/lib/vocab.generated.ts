@@ -29,6 +29,7 @@ export const VOCAB = {
   documents_available: ["da_co_so", "dang_cho_so", "so_hong_rieng", "hop_dong_dat_coc", "hop_dong_mua_ban", "khong_co_so", "so_chung_vi_bang", "giay_to_viet_tay", "giay_to_khac"],
   floor_band: ["lower", "middle", "upper"],
   view: ["city", "lake", "river", "park_greenbelt", "garden", "pool", "panoramic", "other"],
+  media_check_result: ["cong_khai", "giay_to", "lo_nguon", "loi_doc", "loi_model", "qua_nho"],
   rent_includes: ["management", "electricity", "water", "internet", "none", "other"],
   price_basis: ["net", "gom_phi", "chua_gom_phi"],
   project_scale: ["dai_do_thi", "khu_do_thi", "cum_toa", "toa_don"],
@@ -68,6 +69,7 @@ export type FurnishedLevel = (typeof VOCAB.furnished_level)[number];
 export type DocumentsAvailable = (typeof VOCAB.documents_available)[number];
 export type FloorBand = (typeof VOCAB.floor_band)[number];
 export type View = (typeof VOCAB.view)[number];
+export type MediaCheckResult = (typeof VOCAB.media_check_result)[number];
 export type RentIncludes = (typeof VOCAB.rent_includes)[number];
 export type PriceBasis = (typeof VOCAB.price_basis)[number];
 export type ProjectScale = (typeof VOCAB.project_scale)[number];
@@ -105,6 +107,7 @@ export const FURNISHED_LEVEL = { noi_that_cao_cap: "noi_that_cao_cap", noi_that_
 export const DOCUMENTS_AVAILABLE = { da_co_so: "da_co_so", dang_cho_so: "dang_cho_so", so_hong_rieng: "so_hong_rieng", hop_dong_dat_coc: "hop_dong_dat_coc", hop_dong_mua_ban: "hop_dong_mua_ban", khong_co_so: "khong_co_so", so_chung_vi_bang: "so_chung_vi_bang", giay_to_viet_tay: "giay_to_viet_tay", giay_to_khac: "giay_to_khac" } as const;
 export const FLOOR_BAND = { lower: "lower", middle: "middle", upper: "upper" } as const;
 export const VIEW = { city: "city", lake: "lake", river: "river", park_greenbelt: "park_greenbelt", garden: "garden", pool: "pool", panoramic: "panoramic", other: "other" } as const;
+export const MEDIA_CHECK_RESULT = { cong_khai: "cong_khai", giay_to: "giay_to", lo_nguon: "lo_nguon", loi_doc: "loi_doc", loi_model: "loi_model", qua_nho: "qua_nho" } as const;
 export const RENT_INCLUDES = { management: "management", electricity: "electricity", water: "water", internet: "internet", none: "none", other: "other" } as const;
 export const PRICE_BASIS = { net: "net", gom_phi: "gom_phi", chua_gom_phi: "chua_gom_phi" } as const;
 export const PROJECT_SCALE = { dai_do_thi: "dai_do_thi", khu_do_thi: "khu_do_thi", cum_toa: "cum_toa", toa_don: "toa_don" } as const;
@@ -149,6 +152,7 @@ export const LABELS_VI = {
   documents_available: { da_co_so: "Đã có sổ", dang_cho_so: "Đang chờ sổ", so_hong_rieng: "Sổ hồng riêng", hop_dong_dat_coc: "Hợp đồng đặt cọc", hop_dong_mua_ban: "Hợp đồng mua bán", khong_co_so: "Không có sổ", so_chung_vi_bang: "Sổ chung / công chứng vi bằng", giay_to_viet_tay: "Giấy tờ viết tay", giay_to_khac: "Giấy tờ khác" },
   floor_band: { lower: "Tầng thấp", middle: "Tầng trung", upper: "Tầng cao" },
   view: { city: "Thành phố", lake: "Hồ", river: "Sông", park_greenbelt: "Công viên", garden: "Vườn, nội khu", pool: "Bể bơi", panoramic: "Toàn cảnh", other: "Khác" },
+  media_check_result: { cong_khai: "Công khai", giay_to: "Giấy tờ", lo_nguon: "Lộ dấu nguồn", loi_doc: "Lỗi đọc tệp", loi_model: "Lỗi model", qua_nho: "Ảnh quá nhỏ" },
   rent_includes: { management: "Phí quản lý", electricity: "Điện", water: "Nước", internet: "Internet", none: "Không gồm gì", other: "Khác" },
   price_basis: { net: "Thu về (NET)", gom_phi: "Đã gồm phí", chua_gom_phi: "Chưa gồm phí" },
   project_scale: { dai_do_thi: "Đại đô thị", khu_do_thi: "Khu đô thị", cum_toa: "Cụm toà", toa_don: "Toà đơn" },

@@ -14,7 +14,7 @@ feature_loop:
   repin_retry: 1               # lệnh đỏ chạy lại đúng một lần, một mình; xanh lần hai → dòng pin gọi tên ca chập chờn
   repin_budget_min: 80         # trần mỗi lượt; vượt → thoát 4, không ghi pin, để lại repin-do «vuot-tran»
   do_san_tren_nen: true        # vòng khác gặp đúng cái đỏ đã có dòng nền trên main vẫn ghim, kèm nhãn «đỏ sẵn trên nền», không in «ĐẠT»
-  model_evals: [app-test-chap-chon-e4b-sap/E2, app-test-chap-chon-e4b-sap/E3, slt-dc-cham-va-giu-khoa-33033/E4, slt-dc-cham-va-giu-khoa-33033/E5]   # chạy riêng, tuần tự sau mọi lệnh khác (lenh-dai-chay-rieng); slt-dc E4–E5 là thước giờ SLT-DC, đè tải lượt chấm thì đo sai — dùng khoá model_evals chỉ vì kit chưa có khoá «chạy riêng» (Known limits của hồ sơ)
+  model_evals: [app-test-chap-chon-e4b-sap/E2, app-test-chap-chon-e4b-sap/E3, slt-dc-cham-va-giu-khoa-33033/E4, slt-dc-cham-va-giu-khoa-33033/E5, bai-anh-thanh-tin-s03/E10, bac-b1-chi-khu-cap-phuong/E6]   # chạy riêng, tuần tự sau mọi lệnh khác (lenh-dai-chay-rieng); slt-dc E4–E5 là thước giờ SLT-DC, đè tải lượt chấm thì đo sai; GT9 E10 có trần chậm thêm 10 giây, cùng lý do (GS phán 30/11) — dùng khoá model_evals chỉ vì kit chưa có khoá «chạy riêng» (Known limits của hồ sơ)
 design_pass:
   ds_skill: onehub-ui
   # Hàng giao diện sửa thẳng route THẬT trên nhánh của hàng (host-embedded), không dựng route proto riêng.
@@ -52,6 +52,9 @@ executors:
     trt_db: "bash db/db-thu.sh oneinvest_suite_trt --chay node --test --test-concurrency=1 pipeline/scripts/assert-rut-thay.test.mjs"   # slt-dc-cham-va-giu-khoa-33033 E1, E3 — câu rút thay bởi lượt: tương đương + không bậc hai, ROLLBACK trên DB của lượt
     nk_db: "bash db/db-thu.sh oneinvest_suite_nk --chay node --test --test-concurrency=1 scripts/so-nguon-kho.test.mjs scripts/check-freshness.test.mjs scripts/freshness-parity.test.mjs"   # so-nguon-kho-khai-bao E1–E4 — sổ nguồn 122 + độ tươi đọc nhịp từ sổ, trên DB của riêng lượt
     nk_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_nkapp --chay node --import tsx --test --test-concurrency=1 tests/slo-mot-nguon.test.tsx"   # so-nguon-kho-khai-bao E5 — bảng Sức khoẻ nguồn dựng trọn trên lược đồ cấy
+    act_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts"   # anh-tin-cong-khai E3, E4 — ảnh thu nhỏ trên ảnh dựng giả, cổng ảnh với model giả (phía pipeline và phía agent hoiCong), không DB
+    act_db: "bash db/db-thu.sh oneinvest_suite_act --chay node --test --test-concurrency=1 pipeline/scripts/anh-cong-khai.itest.mjs"   # anh-tin-cong-khai E1, E2, E5, E7 — migration, chọn ảnh, đẩy thư mục, đo trên DB của riêng lượt
+    act_sync: "node --test pipeline/sync-cloud.test.mjs"   # anh-tin-cong-khai E6 — media_public lên cloud, media/media_anh_kiem không, không DB
     dv7_db: "bash db/db-thu.sh oneinvest_suite_dv7 --chay node --test --test-concurrency=1 pipeline/tests/offer-project.itest.mjs"   # du-an-cua-tin-len-dinh-vi E1–E5 — áp 105 rồi fixture chín lớp trên DB của riêng lượt
     dv7_lui: "bash db/db-thu.sh oneinvest_suite_dv7l --chay node --test --test-concurrency=1 pipeline/tests/offer-project-lui.itest.mjs"   # du-an-cua-tin-len-dinh-vi E10 — hồ sơ áp năm tệp + tệp lùi chạy thật
     nb9_db: "bash db/db-thu.sh oneinvest_suite_nb9 --chay-trong node --test --test-concurrency=1 pipeline/scripts/dong-the-bo-sung-tin.test.mjs"   # dong-the-bo-sung-tin-theo-luat E1–E9 — cả tệp 9 ca trên cụm dùng một lần, DB trống từ migration (khuôn HT9 db-thu-tach-khoi-cum-that); không ca nào trong ci-bo-qua.json, eval đòi đủ 9 ca chạy
@@ -101,6 +104,15 @@ executors:
     zc27_dot_bien: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/dot-bien.mjs"   # thu-duoi-s06-wrapper-mot-phien E6 — chiều đỏ: ba bản phá trên bản chép
     zc27_ap: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/ap.mjs"   # thu-duoi-s06-wrapper-mot-phien E7 — hồ sơ áp nạp bù đủ năm thứ
     zc27_pham_vi: "node _acceptance/thu-duoi-s06-wrapper-mot-phien/probes/pham-vi.mjs"   # thu-duoi-s06-wrapper-mot-phien E8 — tệp đổi trong ranh giới, bộ thu không đổi
+    zc28_collector: "cd collector && npm run check && npm test"   # s01-bat-lich-can-da-roi E1/E3/E5 — không DB: bộ lọc lịch hai tên, bộ phân loại sống/đã rời/chặn, lượt theo tệp ID
+    zc28_nap_lich: "node --test pipeline/tests/import-s01-lich.test.mjs"   # s01-bat-lich-can-da-roi E2 — hàm thuần đọc tháng lịch theo cấu trúc
+    zc28_ban_tho: "node _acceptance/s01-bat-lich-can-da-roi/probes/ban-tho.mjs"   # s01-bat-lich-can-da-roi E2b/E4 — bản thô thật nấc 1 + 22/11 (chỉ máy thu; cần collector/dist)
+    zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
+    zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
+    zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
+    zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
+    zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
+    zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
     s06dtc_lap: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --lap 30"   # s06-duoi-test-chap-chon E1 — hồi quy tổng ca: tệp test thu đuôi S06 chạy 30 lần không DATABASE_URL trên bản chép tạm; tự kiểm bản cũ ép 0,5 bị đếm đỏ
     s06dtc_ca: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ca"   # s06-duoi-test-chap-chon E2 — ba ca có tên ✔ ở HEAD; cấy hàm lọc theo giá trị vào bản chép thì đúng ca tái tạo ✖
     s06dtc_ep_cu: "node _acceptance/s06-duoi-test-chap-chon/probes/do.mjs --ep-cu"   # s06-duoi-test-chap-chon E3 — ép Math.random 0,5: bản cũ 4cf355a0d đỏ đúng hai ca cùng cơ chế lỗi CI, HEAD xanh
@@ -494,6 +506,12 @@ executors:
     vh1b_xu_ly: "node --test --test-name-pattern 'VH1b-AC-4 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E4
     vh1b_workflow: "node --test --test-name-pattern 'VH1b-AC-5 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E5
     vh1b_dien_tap: "node --test --test-name-pattern 'VH1b-AC-6 ' scripts/canh-bao-day/cai.test.mjs"   # trien-khai-canh-bao-day E6
+    # canh-bao-day-kho-rieng-nhan (VH17) — đích kho nhận, cấm kho điều phối, phép thử quyền; gh giả ghi sổ, không gọi GitHub thật
+    vh17_dich: "node --test --test-name-pattern 'VH17-AC-1 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E1
+    vh17_cam: "node --test --test-name-pattern 'VH17-AC-2 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E2
+    vh17_kiem_quyen: "node --test --test-name-pattern 'VH17-AC-3 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E3
+    vh17_boc: "node --test --test-name-pattern 'VH17-AC-4 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E4
+    vh17_quet: "node --test --test-name-pattern 'VH17-AC-5 ' scripts/canh-bao-day/kho-nhan.test.mjs"   # canh-bao-day-kho-rieng-nhan E5
     s09_can_ham: "node --test pipeline/lib/s09-can-cao-tang.test.mjs"   # nap-s09-can-cao-tang-vao-danh-ba E3 — hàm tách mã căn S09, thuần
     # canh-bao-day-toi-nguoi (VH1) — bộ đẩy cảnh báo; gh giả ghi sổ, không gọi GitHub thật
     vh1_dieu_kien: "node --test --test-name-pattern 'VH1-AC-1 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-toi-nguoi E1
@@ -755,6 +773,8 @@ executors:
     pb18_pha: "node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs"   # data-api-lien-he-nguoi-ban-trong-tin E9 — chiều đỏ bảy ô trên bản chép tạm
     dapi_bdl_pha: "node _acceptance/data-api-bang-duong-lop/probes/pha.mjs"   # data-api-bang-duong-lop E4 — chiều đỏ năm ô trên bản chép tạm
     dapi_bdl_pham_vi: "node _acceptance/data-api-bang-duong-lop/probes/pham-vi.mjs"   # data-api-bang-duong-lop E6 — ranh giới, lớp một chỗ, tài liệu, typecheck
+    dapi_vercel: "cd data-api && node scripts/kiem-vercel-build.mjs"   # data-api-co-ban-chay E1–E4 — vercel build tại máy như project Vercel, phục vụ hàm đã dựng, ba ô đỏ đối chứng
+    dapi_cbc_pham_vi: "node _acceptance/data-api-co-ban-chay/probes/pham-vi.mjs"   # data-api-co-ban-chay E5 — lệnh lùi trong README, vercel.json, ranh giới tệp, không lộ tên miền/tài khoản
     dapi_smp_route: "bash db/db-thu.sh oneinvest_suite_dapi_smp_route --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs"   # data-api-schema-mau-du-bang-property E1, E2 — mọi đường openapi trên DB mẫu
     dapi_smp_hinh: "bash db/db-thu.sh oneinvest_suite_dapi_smp_hinh --chay node _acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs"   # data-api-schema-mau-du-bang-property E3 — hình cột khớp DB thật
     dapi_smp_pham_vi: "node _acceptance/data-api-schema-mau-du-bang-property/probes/pham-vi.mjs"   # data-api-schema-mau-du-bang-property E5 — ranh giới tệp
@@ -785,6 +805,7 @@ executors:
     ranh_gioi_do: "node scripts/kiem-ranh-gioi-khu-vuc.mjs --thu"   # AU9 AC-6/AC-7 — áp thử trong MỘT transaction trên DB local rồi ROLLBACK, so trước/sau
     tin_rao_gan_do: "node scripts/kiem-tin-rao-gan-khu-vuc.mjs --thu"   # do-khu-vuc-tu-dung-moi AC-1/2/4 (thay E8 của tin-rao-gan-khu-vuc-dung) — ba transform tin rao trên DB local trong MỘT transaction, tin mồi tự dựng, rồi ROLLBACK; băm bảng ghi trước/sau
     vocab_check: "node pipeline/vocab.mjs --check"   # PL6: tệp sinh khớp sổ mappings.yaml — đo trạng thái cây
+    act_mau: "node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc && node pipeline/scripts/do-anh-cong-khai.mjs --ban-chep"   # anh-tin-cong-khai E8 — CHỈ Mac mini dưới khoá s4: bản chép máy thu, ảnh S03 thật, Haiku thật; không ghi DB chung
     vocab_lint: "node pipeline/vocab.mjs --lint"     # PL6: 0 enum viết tay ngoài sổ — đo trạng thái cây
     vocab_db: "node pipeline/vocab.mjs --check-db"   # PL6: DB local khớp sổ (ref_* + CHECK) — cần DB local :5433
     nap_lai_ba_luot: "node pipeline/scripts/nap-lai-ba-luot.mjs"   # PL14 thước bật: 3 lượt nạp lại trong giao dịch ROLLBACK, 0 quyết định/liên kết mất — cần DB local :5433
@@ -809,6 +830,13 @@ executors:
     ci_local_cay: "node scripts/ci-test-local.mjs --cay"   # AU11 AC-7 — ma trận cấy lỗi 5×5
     ci_local_agent_types: "node scripts/ci-test-local.mjs --agent-types"   # AU11 AC-5 — agent cài sạch tsc
     ht53_ci_app: "node scripts/ci-test-local.mjs --job app"   # ci-test-local-chay-user-thuong (HT53) E4 — job app trên bản sạch, container node bằng user thường
+    ht61_npm_test: "bash _acceptance/ci-chay-test-data-api/probes/e1-npm-test.sh"   # ci-chay-test-data-api (HT61) E1 — npm test data-api trên lược đồ mẫu như CI (db-thu.sh --chay-trong, lời Mạnh 08/12); lưu nhật ký theo sha cho E6 (lời Mạnh 06/12, lối a)
+    ht61_local: "node scripts/ci-test-local.mjs --job data-api"   # ci-chay-test-data-api (HT61) E3 — job data-api của CI trên bản sạch (PostGIS tạm, user thường)
+    ht61_cay: "node scripts/ci-test-local.mjs --cay-test data-api"   # ci-chay-test-data-api (HT61) E4 — chiều đỏ: lỗi logic kiểu đúng trong mã data-api → job data-api đỏ ở bước test
+    ht61_khong_gay: "node --test --test-concurrency=1 scripts/ci-test-module.test.mjs scripts/ci-test-local.test.mjs"   # ci-chay-test-data-api (HT61) E5 — test của AU11, HT53 không gãy
+    ht61_runner: "node _acceptance/ci-chay-test-data-api/probes/do-runner.mjs"   # ci-chay-test-data-api (HT61) E6 — CI thật trên runner tại HEAD: số ca, thời lượng từng job
+    ht61_pham_vi: "node _acceptance/ci-chay-test-data-api/probes/pham-vi.mjs"   # ci-chay-test-data-api (HT61) E7 — tệp đổi trong ranh giới, bảo vệ nhánh main không đổi
+    ht61_bo_qua: "node --test scripts/ci-bo-qua-data-api.test.mjs"   # ci-chay-test-data-api (HT61) E8 — khoá data-api của ci-bo-qua.json đúng bảy ca, trỏ HT62
     ci_github: "node scripts/ci-test-github.mjs"   # AU11 AC-8 — CI thật qua gh (theo Hỏi-3)
     listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
     listing_detail_smoke: "node scripts/smoke-listing-detail.mjs"   # UI5: /listing/[id] trên Chromium (gallery, ảnh chết qua chặn mạng, không ảnh, lịch trống, 375 px) — app chạy từ worktree đang kiểm (BASE_URL, mặc định :3460 dãy U1) + DB local
