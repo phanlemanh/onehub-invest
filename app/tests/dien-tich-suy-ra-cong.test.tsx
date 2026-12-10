@@ -34,6 +34,8 @@ const NHAN_XAU = ["inquiry", "not_listing", "unknown"] as const
 
 const admin = new pg.Client({ connectionString: DB_URL })
 const dai = new Map<string, Set<string>>() // kind → offer_id tin thêm lên cổng
+// Loại bị luật A của GC2 chặn trọn (cả ba mức trong oChan của thử ngược trên chính bản chép) — Mạnh duyệt 10/12.
+const chanTronLoai = new Set<string>()
 
 const f = (q: Record<string, string>): OfferFilters => parseOfferFilters(new URLSearchParams(q))
 
@@ -81,7 +83,15 @@ before(async () => {
   console.log(`ghim cửa sổ ${OFFER_RECENT_DAYS} ngày: dời ${doi.rowCount} tin sát mép`)
   await admin.query(readFileSync(join(GOC, "db/migrations/154_dien_tich_suy_ra_dai.sql"), "utf8"))
   const duong = "../../pipeline/lib/dien-tich-suy-ra.mjs"
-  const { ghiDai } = (await import(duong)) as { ghiDai: (c: pg.Client, o: { write: boolean; runId: string }) => Promise<unknown> }
+  const { ghiDai, oChan, thuNguoc } = (await import(duong)) as {
+    ghiDai: (c: pg.Client, o: { write: boolean; runId: string }) => Promise<unknown>
+    oChan: (bang: unknown[]) => { o: string }[]
+    thuNguoc: (c: pg.Client) => Promise<{ bang: unknown[] }>
+  }
+  // Cùng phép ghiDai tự tính trên cùng bản chép, đọc trước khi ghi: loại nào có cả ba mức trong ô chặn là loại bị chặn trọn.
+  const chan = new Set(oChan((await thuNguoc(admin)).bang).map((c) => c.o))
+  for (const kind of KINDS) if (["truc", "toa", "phan_khu"].every((m) => chan.has(`${kind}:${m}`))) chanTronLoai.add(kind)
+  console.log(`GC3 luật A: loại bị chặn trọn ${[...chanTronLoai].join(", ") || "không có"}`)
   await ghiDai(admin, { write: true, runId: "gc3-app" })
   await admin.query(readFileSync(join(GOC, "db/migrations/158_offer_area_band.sql"), "utf8"))
   for (const kind of KINDS) {
@@ -108,7 +118,11 @@ test("GC3-AC-3 tin thêm = đếm độc lập; bảng vắng → bằng trướ
     const tongSau = (await getPublicOffers(null, f({ kind, limit: "1" }))).total
     const docLap = await demDocLap(kind)
     console.log(`GC3-AC-3 ${kind}: trước ${tongTruoc} · sau ${tongSau} · thêm ${tongSau - tongTruoc} · đếm độc lập ${docLap}`)
-    assert.ok(docLap > 0, `${kind}: bản chép không có tin dải nào — ca không phân biệt`)
+    if (chanTronLoai.has(kind)) {
+      // Mạnh duyệt 10/12: loại bị luật A của GC2 chặn trọn thì không tin nào được thêm — khẳng định chiều chặn, không bỏ qua.
+      assert.equal(docLap, 0, `${kind}: loại bị chặn trọn mà đếm độc lập vẫn thấy tin dải`)
+      assert.deepEqual(await ds(kind), dsVang, `${kind}: loại bị chặn trọn mà danh sách đổi khi có bảng dải`)
+    } else assert.ok(docLap > 0, `${kind}: bản chép không có tin dải nào — ca không phân biệt`)
     assert.equal(tongSau - tongTruoc, docLap, `${kind}: số tin thêm khác đếm độc lập`)
     assert.equal(dai.get(kind)!.size, docLap, `${kind}: tập tin thêm khác đếm độc lập`)
     // Bảng vắng lần hai: danh sách bằng lần đầu từng offer_id và thứ tự.
@@ -210,10 +224,14 @@ test("GC3-AC-8 tin dải là B0; câu complete của Dòng chảy dữ liệu kh
   const src = readFileSync(join(GOC, "pipeline/sql/600_data_flow.sql"), "utf8")
   const m = /\/\*<<<COMPLETE\*\/([\s\S]*?)\/\*COMPLETE>>>\*\//.exec(src)
   assert.ok(m, "không đọc được đoạn COMPLETE")
+  // DA14 (41681ed06): phiếu tin chỉ ghi phường khi khu cấp phường — đưa ward cho levelOf theo đúng đoạn CO_PHUONG của 600 (Mạnh duyệt 10/12).
+  const p = /\/\*<<<CO_PHUONG\*\/([\s\S]*?)\/\*CO_PHUONG>>>\*\//.exec(src)
+  assert.ok(p, "không đọc được đoạn CO_PHUONG")
   const { rows } = await admin.query<{ offer_id: string; kind: string; property_type: string | null; price: number | null;
     area: number | null; area_id: string | null; du: boolean }>(
-    `SELECT o.offer_id, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area, o.area_id, (${m[1]}) AS du
-       FROM sale_offers o WHERE o.source = 'S03'`)
+    `SELECT o.offer_id, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area,
+            CASE WHEN coalesce(${p[1]}, false) THEN o.area_id END AS area_id, (${m[1]}) AS du
+       FROM sale_offers o LEFT JOIN areas a ON a.id = o.area_id WHERE o.source = 'S03'`)
   const them = new Set([...dai.get("sale")!, ...dai.get("rent_lt")!])
   let du = 0
   let b1 = 0
