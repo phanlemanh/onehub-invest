@@ -1,0 +1,12 @@
+== mã HEAD của scripts/dead-man.mjs + scripts/lib/dead-man.mjs, test scripts/dead-man.test.mjs ở c9b465b0
+✔ AC-5 dm-s03 đang mở, facts quá 90′ rồi tươi lại: giữ nguyên issue, không mở bản trùng (Ngoài hợp đồng vòng 1) (1059.492916ms)
+✔ AC-4 xet: facts cũ thì dm-s03 vào khongXet (trạng thái S03 trên cloud đã cũ) (0.470292ms)
+ℹ pass 2
+ℹ fail 0
+== mã 78b683d6c của scripts/dead-man.mjs + scripts/lib/dead-man.mjs, test scripts/dead-man.test.mjs ở c9b465b0
+✖ AC-5 dm-s03 đang mở, facts quá 90′ rồi tươi lại: giữ nguyên issue, không mở bản trùng (Ngoài hợp đồng vòng 1) (876.889958ms)
+✖ AC-4 xet: facts cũ thì dm-s03 vào khongXet (trạng thái S03 trên cloud đã cũ) (0.113666ms)
+ℹ pass 0
+ℹ fail 2
+✖ AC-5 dm-s03 đang mở, facts quá 90′ rồi tươi lại: giữ nguyên issue, không mở bản trùng (Ngoài hợp đồng vòng 1) (876.889958ms)
+  AssertionError [ERR_ASSERTION]: một chuỗi đứt mở 2 issue dm-s03

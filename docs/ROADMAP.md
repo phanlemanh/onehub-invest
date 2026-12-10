@@ -383,6 +383,9 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).
 - **Chạy liên tục** (KeepAlive): `kev-gate` :8009 · `collector-api` (đã chạy dưới launchd) · gateway OpenClaw.
+- **Ngoài máy** (GitHub Actions): mỗi 30′ job `dead-man` (VH4, `.github/workflows/dead-man.yml`) đọc route chỉ-đọc
+  `/api/v1/ops/dead-man` và mở issue `canh-bao` ở kho riêng tư khi máy thu ngừng đẩy facts hay S03 đứt; tắt tới khi Mạnh bật
+  `DEAD_MAN_BAT` (runtime-map mục dead-man).
 - **Không chạy dưới launchd**: sao lưu ngoài máy (V1, `scripts/sao-luu-ngoai-may.sh` — công cụ có, chưa nạp lịch); `com.oneinvest.kev.plist` có tệp nhưng không nạp (`kev-gate` thay).
 
 ### 2.5 Số liệu hôm nay
@@ -593,6 +596,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       **Chỉ đổi nhãn**: mã `project`, `asset_nodes.node_type`, RESO `SubdivisionName`, tên bảng, cột, URL không đổi.
     - Hỏi-2: khác chủ đầu tư hoặc mở bán riêng → dự án con có dự án cha (`parent_id`); cùng chủ đầu tư → phân khu. Ba nút Grand
       Park đổi loại ở hàng DA1, không chặn DB1. ADR-0016 §7 mở kế thừa từ nút vùng (chủ đầu tư, phường).
+      **Sửa 10/12** (Mạnh «Theo N5, là cụm», ca Park Hill Premium): «mở bán riêng» không đủ để thành dự án con. Dự án con chỉ khi
+      chủ đầu tư hay căn cứ pháp lý riêng (N5, `docs/research/nguyen-tac-phan-loai-du-an-1012.md`); đợt bán cùng chủ đầu tư là
+      phân khu hay cụm. So chủ đầu tư theo mã số doanh nghiệp, không theo tên.
     - Hỏi-3: căn sơ cấp S08 **chưa** thành tin trong danh sách Bán, thước giá, metrics; giá chủ đầu tư và quỹ căn hiện ở trang dự án,
       danh bạ. Câu «S02, S08 không tính là tin hiển thị được» giữ nguyên.
     - Hỏi-4: gói Invest đẩy sang Quỹ hàng được mang thông tin dự án S08; vẫn không mang tên nguồn, đường dẫn bài gốc (sửa ADR-0017
@@ -1649,6 +1655,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V24 | Đường lệnh kéo, hai lệnh đầu `source.pause`/`source.resume`: sổ Lệnh (`change_requests`, 14 loại, 9 trạng thái), token máy theo tên (`machine_tokens`, băm sha256, `ops:pull`), sổ áp chống lặp ở máy thu (`change_request_applies`); route tạo/duyệt/danh sách/kéo (`/api/v1/ops/change-requests/**`, chế độ sổ bề mặt mới `machine`), kết quả qua `push-ops-facts --chi-lenh` → `ingest`; bộ áp `pipeline/ops-apply.mjs` + phanh `~/.oneinvest/ops-apply.dung`; plist `com.oneinvest.ops-apply` 60″ CHƯA nạp — migration 091 (kèm `ops_heartbeat`, `ops_audit` cho cloud), TV4 `_acceptance/so-lenh-bo-ap` (T3) | 🔄 S4 chấm; sau gộp: áp 091 máy thu rồi Supabase (mỗi nơi lời Mạnh), cấp token, nạp plist |
 | V11 | Leak gate kiểm anon: sync cloud dừng đỏ khi anon/authenticated SELECT được quan hệ nào trong `public` (chừa 3 quan hệ PostGIS), kèm lệnh gỡ; `--kiem-anon` soi prod chỉ đọc (AU1, audit P12) — `_acceptance/leak-gate-kiem-anon` | 🔄 đợt 0; merge SAU khi Mạnh áp 037 và `--kiem-anon` trên prod sạch |
 | V25 | Nhịp sống S03 (VH2, D5): thước riêng «kênh còn gửi bản thu không» — ngưỡng 30 phút ban ngày, 3 giờ ban đêm, kênh đứt từ ban ngày thì đêm giữ đỏ; `scripts/lib/nhip-song.mjs`, một dòng «Nhịp sống S03» của `check-freshness` (đứt thì thoát 1, vào WEBHOOK), khối `liveness` của ops facts; SLO 72 giờ giữ nguyên — `_acceptance/nhip-song-tach-slo` (T3) | 🔄 S3 xong, chờ chấm S4 |
+| V26 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

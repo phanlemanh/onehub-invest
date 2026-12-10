@@ -51,8 +51,10 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
-  // pipeline/sync-cloud-tang-dan-pg.test.mjs (HT10) và pipeline/tests/offer-area-band-sync.itest.mjs (GC3) dựng DB «cloud» từ catalog
-  // cloud ghim băm của HT47.
+  // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
+  "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
+  // pipeline/sync-cloud-tang-dan-pg.test.mjs (HT10) và pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ
+  // catalog cloud ghim băm của HT47.
   "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
   // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
   "_acceptance/gan-tin-len-cloud/ap.md",
@@ -61,6 +63,7 @@ const LOI_PIPELINE = [
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
+  "_acceptance/huong-view-noi-that/ap-may-thu/**", // CG12: pipeline/scripts/huong-view-noi-that.itest.mjs đọc tệp lùi 170-lui.sql
   // pipeline/scripts/noi-du-an-nguon-that.mjs so với bộ đo S1 đóng băng của hồ sơ DA3 (đếm độc lập với mã của hàng).
   "_acceptance/bang-noi-ma-du-an/probes/s1/do.mjs",
   // pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs (DA75 BDT-8) đọc hồ sơ áp thật: đủ năm mục, lệnh và số chạy thử.
@@ -93,6 +96,8 @@ const VUNG_THAT = [
   "scripts/fixtures/launchctl-list-2026-10-23.txt", "docs/ops/runtime-map.md",
   // pipeline/sync-cloud.mjs (HT26) nạp động phép đếm thô độc lập của bộ soát tên nguồn trên cloud.
   "scripts/do-ten-nguon-cloud.mjs",
+  // pipeline/sync-cloud.mjs (GC3) trỏ tệp DDL cloud của offer_area_band trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql",
   // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
   "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
   // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.

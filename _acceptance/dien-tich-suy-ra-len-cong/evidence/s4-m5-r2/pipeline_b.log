@@ -1,0 +1,13 @@
+$ node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T05:13:45Z · tải 9.92/12.38 · 12:13  up 11 days, 17:17, 2 users, load averages: 9.92 12.38 12.13
+suite-neu-doi: chạy pipeline_b — đổi CONTEXT.md (+34 tệp trong vùng)
+… (cắt phần giữa; nhật ký trọn ở thư mục lượt trên M5)
+ℹ tests 966
+ℹ suites 9
+ℹ pass 964
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ duration_ms 123802.530625
+# xong 2026-12-05T05:15:57Z · tải lúc xong 6.45/10.06 · 12:15  up 11 days, 17:19, 2 users, load averages: 6.45 10.06 11.22
+__EXIT=0 · 132s
