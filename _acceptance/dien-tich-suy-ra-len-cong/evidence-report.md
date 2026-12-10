@@ -7,7 +7,7 @@ reason: mọi eval máy đạt (E1–E6, E8–E11), E7 judgment PASS mang từ v
 verified_by: phiên M5.MSA (chấm độc lập, chạy lệnh máy và bộ chụp trên M5; đọc bốn ảnh E6) + hội đồng E7 vòng 3 mang theo (năm tệp inputs không đổi) + soát mã phần đổi vòng 4 (tác tử riêng ngữ cảnh mới, chỉ đọc)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65
+verified_commit: d76f7eb5aaf03c2e695d80d70fb12931936db173
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -271,3 +271,7 @@ hợp đồng».
 - Ca DTD-3 có trần 120 s và quá trần khi app_ui chạy song song 8 ca dưới tải 12–15; chạy một mình 1,4 s. Nếu ca này còn huỷ trong
   suite ở tải cao, cần đo nó chờ khoá hay chờ CPU trước khi nới trần.
 - E6 trong script vòng chính đã tự gọi bộ E6; phiên chấm không khởi thêm bản E6 riêng (hai bản dùng chung tên DB).
+
+### Re-pin lần 1 — 2026-12-10, do lấy main sau CG12 (10dade5e), ghim lại trên đầu mới (#715, GS 10/12, P2)
+run_id: repin-20261210T031230Z-26511
+sha: d76f7eb5aaf03c2e695d80d70fb12931936db173 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E6, E7 (E7 không khai paths) · diff chạm vật đo ngoài làn máy: E6 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-6
