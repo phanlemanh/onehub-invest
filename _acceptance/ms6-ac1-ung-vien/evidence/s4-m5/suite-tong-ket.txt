@@ -1,0 +1,54 @@
+# Dòng tổng kết của 8 suite — S4 ms6-ac1-ung-vien, sha f38971d3777be191b216d66e3c5e5b8689db7a76
+
+[tong-ket] 9 lệnh, đỏ 0: -
+
+## 01-executors_suite_agent
+suite-neu-doi: chạy agent — đổi pipeline/tests/noi-du-an-s06.itest.mjs
+ℹ fail 0
+ℹ pass 431
+ℹ skipped 1
+ℹ tests 432
+__EXIT=0 · 282.3s
+
+## 02-executors_suite_app
+suite-neu-doi: chạy app — đổi pipeline/tests/noi-du-an-s06.itest.mjs
+✖ 5 problems (0 errors, 5 warnings)
+__EXIT=0 · 21.0s
+
+## 03-executors_suite_app_ui
+suite-neu-doi: chạy app_ui — đổi pipeline/tests/noi-du-an-s06.itest.mjs
+ℹ fail 0
+ℹ pass 1392
+ℹ skipped 14
+ℹ tests 1406
+__EXIT=0 · 565.6s
+
+## 04-executors_suite_pipeline_a
+suite-neu-doi: chạy pipeline_a — đổi LO-TRINH.html (+1 tệp trong vùng)
+ℹ fail 0
+ℹ pass 474
+ℹ skipped 21
+ℹ tests 495
+__EXIT=0 · 282.7s
+
+## 05-executors_suite_pipeline_b
+suite-neu-doi: chạy pipeline_b — đổi LO-TRINH.html (+1 tệp trong vùng)
+ℹ fail 0
+ℹ pass 960
+ℹ skipped 2
+ℹ tests 962
+__EXIT=0 · 128.8s
+
+## 06-executors_suite_pipeline_that
+ca dữ liệu thật: không kích — chưa có lần xanh nào trên main
+ca dữ liệu thật: không kích — chưa có lần xanh nào trên main
+__EXIT=0 · 0.1s
+
+## 07-executors_suite_ui_lint_rules
+suite-neu-doi: bỏ qua ui_lint_rules: không đổi app/**, db/**, CONTEXT.md, .claude/skills/onehub-ui/** (3 tệp đổi ngoài vùng)
+__EXIT=0 · 0.1s
+
+## 08-executors_suite_portal_static
+suite-neu-doi: bỏ qua portal_static: không đổi app/**, db/**, scripts/check-portal-compliance.mjs, scripts/check-ops-tier-a.mjs … (+6) (3 tệp đổi ngoài vùng)
+__EXIT=0 · 0.1s
+

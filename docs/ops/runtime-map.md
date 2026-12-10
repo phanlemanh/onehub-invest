@@ -299,6 +299,7 @@ local; mỗi khối mang `measured_at` (lúc khối đo xong). Khoá cũ của b
 | Khối | Nội dung | Định nghĩa |
 |---|---|---|
 | `freshness` | `rows`: mã, thành phố, tuổi, SLO, trạng thái | `scripts/lib/freshness.mjs` — đúng số `check-freshness` in |
+| `liveness` (VH2) | `items`: một dòng S03 — `status` (`song`/`dut`), tuổi, ngưỡng, `held`, `frame` (`day`/`night`), giờ bản thu mới nhất; đọc không được thì khối mang `error` | `scripts/lib/nhip-song.mjs` `doNhipS03` — đúng dòng «Nhịp sống S03» `check-freshness` in |
 | `jobs` | `items`: mọi job launchd khai trong `pipeline/cron/` có mặt trong `launchctl list` — `id` (nhãn đã che S0x), `pid`, `lastExit`, `running`, `lastLogAt` (mốc ghi tệp log plist khai) | `scripts/lib/ops-local.mjs` `readLaunchdJobs` |
 | `lockdown` | `layers` (bảy lớp, `ok` true/false/null), `lastWatchdogAt`, `agentTurnsToday` | `readLockdown` — bản .mjs của `getLockdownStatus` (ON2) |
 | `records24h` | `bySource`: số snapshot 24 giờ theo mã | `readRecords24h` — bản .mjs của `items24h` trong `getSourceFeedHealth` |
