@@ -5,7 +5,7 @@ slug: lop-bai-dang-chung
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, ui]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: docs/superpowers/specs/2026-12-05-lop-bai-dang-chung-design.md
@@ -94,3 +94,10 @@ Trục và ô từ số đếm DB máy thu ngày 05/12 (bảng ở design doc m�
   được trước.
 - Thuật ngữ «lần đăng» (code `lan_dang`) thêm vào `CONTEXT.md` cùng commit với nhãn mới.
 - Lệnh chạm DB chạy trên bản chép ở M5 (soát), không trên DB máy thu ở Mac mini.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-10:
+  - Ngoài-1: Ca kiểm tin dựng từ bài chỉ có ảnh dùng lần đăng viết tay, không lấy từ bước ghép thật, nên bước ghép đổi cách đặt khoá thì ca vẫn xanh.
+  - Ngoài-2: Tài liệu `pipeline/CLAUDE.md` còn mô tả cách ghép ảnh cũ và chưa nhắc lệnh đo `do-lan-dang`.
+  - Ngoài-3: Phép thử đếm ảnh cùng album dùng `album_meta` viết tay, không đi qua bộ nạp GT0, nên nguồn đổi cách ghi mã album thì phép thử vẫn xanh.
+  - Ngoài-4: Lệnh kiểm báo cáo số trước và sau (E11) chỉ xem có in một trong hai dạng, chưa kiểm dạng in khớp với số thẻ.
+  - Ngoài-5: Phép kiểm «0 lần gọi ganBaiAnh» chỉ đếm chữ trong mã, không có đối chứng dương.
+  - Ngoài-6: Bộ dựng dữ liệu thử của màn gắn nhãn (E9) có thể lặng lẽ dùng bộ ghi của checkout chính thay vì bản đang kiểm.
