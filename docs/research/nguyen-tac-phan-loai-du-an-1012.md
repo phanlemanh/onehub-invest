@@ -54,6 +54,14 @@ Celadon City — các trang rao và báo lệch nhau về tên, số toà; phả
 | Phân khu thấp tầng | Ngọc Trai, San Hô, Sao Biển, Hải Âu, Biển Hồ, Hải Đăng | thị trường | `ComplexName` |
 | Dãy · lô | mã quy hoạch của dãy, số lô | pháp lý | `TaxBlock` · `TaxLot` |
 | Nhà | một liền kề, biệt thự | công trình | một `Building`, UPI không SubId, `CommonInterest = PlannedDevelopment` |
+| Dự án con, chủ đầu tư khác | **Masteri Waterfront** (Masterise; hai phân khu Miami, Hawaii; toà M1–M3, H1–H3) · **The Senique Hanoi** (CapitaLand, pháp nhân riêng) · Masteri Lakeside (thương hiệu Masteri, chủ đầu tư chưa xác minh) | pháp lý, chủ đầu tư | `SubdivisionName = Masteri Waterfront`; OP1 lùi thành cha |
+| Phân khu của dự án con | Miami, Hawaii | thị trường | `ComplexName = Miami` |
+
+Ca ba cấp dự án (thêm 10/12, câu hỏi của Mạnh): Ocean Park (đại đô thị) → Vinhomes Ocean Park 1 → Masteri Waterfront. Theo N5,
+dự án con nằm trong quy hoạch của OP1 nhưng có chủ đầu tư, pháp nhân riêng. Theo L11, `SubdivisionName` là dự án gần toà nhất
+(Masteri Waterfront), nên OP1 và Ocean Park đều là cấp cha. Đề xuất (chưa chốt): khi có hai cấp cha, Ocean Park →
+`MLSAreaMajor`, OP1 → `MLSAreaMinor`, thay cho P1. The Zenpark là phân khu của Vinhomes (tra 10/12 không thấy đối tác đầu tư).
+Hiện trạng kho: nút Masteri Waterfront là gốc riêng, không có cha (`docs/superpowers/specs/2026-11-30-bi-danh-toa-con-thieu-design.md` §1).
 
 ### 3.2 Vinhomes Grand Park — khu đô thị chứa dự án của chủ đầu tư khác
 
@@ -107,6 +115,8 @@ không cần cấp mới, và mọi cấp gập được về field DD 2.1 hoặ
 
 - Xác minh «khác chủ đầu tư hay mở bán riêng» của Lumière Boulevard, Masteri Centre Point bằng nguồn danh mục hay hồ sơ pháp
   lý, không bằng tên thương hiệu.
+- Ocean Park 1: chủ đầu tư của Masteri Lakeside; tin so giá của Masteri Waterfront, The Senique theo dự án con hay theo OP1
+  (mục 71 câu 4 nói theo dự án con); dùng `MLSAreaMajor`/`MLSAreaMinor` cho hai cấp cha.
 - Danh sách phân khu Ecopark, Celadon City: nguồn công khai lệch nhau, cần nguồn danh mục chủ đầu tư.
 - H1–H5, P1–P5: chờ Mạnh.
 - Đối chiếu điều luật cụ thể cho khung pháp lý ở §1.
