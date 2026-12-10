@@ -14,9 +14,9 @@ const SO_THAT = readFileSync(join(PIPE, "mappings.yaml"), "utf8");
 
 const AXES = [
   "kind", "property_type", "confidence", "price_tier", "enrich_field", "assertion_field", "evidence_tier", "assertion_method",
-  "registry_status", "alias_kind", "catalog_tier", "registry_event_kind", "party_role", "contact_kind", "contact_rule",
+  "living_area_source", "registry_status", "alias_kind", "catalog_tier", "registry_event_kind", "party_role", "contact_kind", "contact_rule",
   "listing_intent", "offer_status", "change_type", "data_level", "capability_level",
-  "furnished", "direction_faces", "floor_band", "view", "rent_includes", "price_basis",
+  "furnished", "direction_faces", "furnished_level", "documents_available", "floor_band", "view", "media_check_result", "rent_includes", "price_basis",
 ];
 
 // Ma trận nhãn viết trước (71 dòng). Năm trục cũ: nguyên văn ops-labels.ts / FIELD_LABEL của review-card.tsx trước
@@ -45,12 +45,14 @@ const NHAN = [
   ["assertion_field", "project_node_id", "Dự án"], ["assertion_field", "subzone_node_id", "Phân khu"],
   ["assertion_field", "living_area", "Diện tích thông thuỷ"], ["assertion_field", "building_area_total", "Diện tích tim tường"],
   ["assertion_field", "direction_faces", "Hướng"], ["assertion_field", "lot_size_area", "Diện tích đất"], ["assertion_field", "universal_property_id", "Toà của tin"], ["assertion_field", "universal_property_sub_id", "Trục, căn của tin"],
+  ["assertion_field", "furnished", "Nội thất"], ["assertion_field", "documents_available", "Pháp lý"], ["assertion_field", "view", "View"],
   ["evidence_tier", "fact", "Sự thật"], ["evidence_tier", "observed", "Quan sát có trích dẫn"],
   ["evidence_tier", "inferred", "Suy luận"],
   ["assertion_method", "hitl", "Người quyết"], ["assertion_method", "source_field", "Trường có cấu trúc của nguồn"],
   ["assertion_method", "parser", "Bộ đọc tin"], ["assertion_method", "e1_rule", "Luật E1"],
   ["assertion_method", "e2_llm", "LLM E2"], ["assertion_method", "legacy", "Giá trị có trước"],
   ["assertion_method", "registry_inherit", "Kế thừa từ danh bạ"],
+  ["living_area_source", "estimated", "Ước tính (máy suy)"],   // GC2 (154): RESO AreaSource, field LivingAreaSource
   ["registry_status", "active", "Đang dùng"], ["registry_status", "merged", "Đã gộp"],
   ["registry_status", "split", "Đã tách"], ["registry_status", "retired", "Đã nghỉ"],
   ["alias_kind", "tai_khoan_nguon", "Tài khoản tại nguồn"], ["alias_kind", "sdt_bam", "SĐT băm"], ["alias_kind", "ten", "Tên hiển thị"], ["alias_kind", "sdt", "SĐT số gốc"], ["alias_kind", "ma_nguon", "Mã tại nguồn"],
@@ -80,9 +82,21 @@ const NHAN = [
   ["direction_faces", "east", "Đông"], ["direction_faces", "west", "Tây"], ["direction_faces", "south", "Nam"],
   ["direction_faces", "north", "Bắc"], ["direction_faces", "northeast", "Đông Bắc"], ["direction_faces", "southeast", "Đông Nam"],
   ["direction_faces", "northwest", "Tây Bắc"], ["direction_faces", "southwest", "Tây Nam"],
+  // thuoc-tinh-nguon-s06 (169): hai trục giá trị nội thất, pháp lý — chữ nguyên văn bảng «Giá trị viết trước» của hồ sơ.
+  ["furnished_level", "noi_that_cao_cap", "Nội thất cao cấp"], ["furnished_level", "noi_that_day_du", "Nội thất đầy đủ"],
+  ["furnished_level", "hoan_thien_co_ban", "Hoàn thiện cơ bản"], ["furnished_level", "ban_giao_tho", "Bàn giao thô"],
+  ["furnished_level", "nha_trong", "Nhà trống"],
+  ["documents_available", "da_co_so", "Đã có sổ"], ["documents_available", "dang_cho_so", "Đang chờ sổ"],
+  ["documents_available", "so_hong_rieng", "Sổ hồng riêng"], ["documents_available", "hop_dong_dat_coc", "Hợp đồng đặt cọc"],
+  ["documents_available", "hop_dong_mua_ban", "Hợp đồng mua bán"], ["documents_available", "khong_co_so", "Không có sổ"],
+  ["documents_available", "so_chung_vi_bang", "Sổ chung / công chứng vi bằng"],
+  ["documents_available", "giay_to_viet_tay", "Giấy tờ viết tay"], ["documents_available", "giay_to_khac", "Giấy tờ khác"],
   ["floor_band", "lower", "Tầng thấp"], ["floor_band", "middle", "Tầng trung"], ["floor_band", "upper", "Tầng cao"],
   ["view", "city", "Thành phố"], ["view", "lake", "Hồ"], ["view", "river", "Sông"], ["view", "park_greenbelt", "Công viên"],
   ["view", "garden", "Vườn, nội khu"], ["view", "pool", "Bể bơi"], ["view", "panoramic", "Toàn cảnh"], ["view", "other", "Khác"],
+  ["media_check_result", "cong_khai", "Công khai"], ["media_check_result", "giay_to", "Giấy tờ"],
+  ["media_check_result", "lo_nguon", "Lộ dấu nguồn"], ["media_check_result", "loi_doc", "Lỗi đọc tệp"],
+  ["media_check_result", "loi_model", "Lỗi model"], ["media_check_result", "qua_nho", "Ảnh quá nhỏ"],
   ["rent_includes", "management", "Phí quản lý"], ["rent_includes", "electricity", "Điện"], ["rent_includes", "water", "Nước"],
   ["rent_includes", "internet", "Internet"], ["rent_includes", "none", "Không gồm gì"], ["rent_includes", "other", "Khác"],
   ["price_basis", "net", "Thu về (NET)"], ["price_basis", "gom_phi", "Đã gồm phí"], ["price_basis", "chua_gom_phi", "Chưa gồm phí"],
@@ -95,11 +109,11 @@ function dotBien(fn) {
   return YAML.stringify(doc);
 }
 
-test("VB-AC-1 sổ thật: đủ 26 trục, đúng code + nhãn từng byte", () => {
+test("VB-AC-1 sổ thật: đủ 30 trục, đúng code + nhãn từng byte", () => {
   const reg = loadRegister(SO_THAT);
   validateRegister(reg); // đối chứng dương: sổ thật không ném
   assert.deepEqual(reg.axes.map((a) => a.name), AXES);
-  assert.equal(NHAN.length, 133); // ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
+  assert.equal(NHAN.length, 157); // huong-view-noi-that (170): +1 mã assertion_field (view); anh-tin-cong-khai (157): trục media_check_result 6 mã; thuoc-tinh-nguon-s06 (169): +2 mã assertion_field (furnished, documents_available), trục furnished_level 5 mã, documents_available 9 mã; dien-tich-suy-ra-toa-truc (154): +1 trục living_area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
   // wanted-thanh-inquiry AC-1: yêu cầu là bên mua, đối xứng với listing bên bán.
   const li = reg.axes.find((a) => a.name === "listing_intent");
   assert.deepEqual(li.values.map((v) => v.code), ["offer", "inquiry", "not_listing", "unknown"]);
@@ -386,4 +400,16 @@ test("TN081-AC-8 năm trục nhãn mới khớp RESO DD 2.1 và nhánh Hỏi-2",
   const thieu = structuredClone(doc);
   delete thieu.enums.price_basis.alias;
   assert.ok(kiemTrucNhan(thieu, nhanh).includes("PRICE BASIS THIEU DIEU KIEN EXTENSION"), "PRICE BASIS THIEU DIEU KIEN EXTENSION");
+});
+
+test("GC2-AC-9 trục living_area_source: field DD LivingAreaSource, lookup Estimated, không extension", async () => {
+  const { readFileSync } = await import("node:fs");
+  const yaml = (await import("yaml")).default;
+  const so = yaml.parse(readFileSync(new URL("../mappings.yaml", import.meta.url), "utf8"));
+  const a = so.enums.living_area_source;
+  assert.ok(a, "sổ thiếu trục living_area_source");
+  assert.ok(!so.enums.area_source, "còn trục area_source — tên phải theo field DD (living_area_source)");
+  assert.equal(a.dd_field, "LivingAreaSource");
+  assert.ok(!a.local, "living_area_source không được khai local (DD có sẵn)");
+  assert.deepEqual(a.values.map((v) => [v.code, v.dd_lookup, v.local ?? false]), [["estimated", "Estimated", false]]);
 });

@@ -1,0 +1,17 @@
+root /Users/manhphan/dev/onehub-invest/.claude/worktrees/bai-anh-thanh-tin-s03 sha 519d735ed24aae50e2a36f96ce7ab0a85ec2bb9f
+ban lanh GT9-AC-1: 1/1 xanh
+ban lanh GT9-AC-2: 1/1 xanh
+ban lanh GT9-AC-4: 1/1 xanh
+ban lanh GT9-AC-5: 1/1 xanh
+ban lanh GT9-AC-7 from_date: 1/1 xanh
+ban lanh GT9-AC-7 lỗi: 3/3 xanh
+ok E1-moc-chay-khi-tat (E1): GT9-AC-1 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:»
+ok E2-gia-thap-sang-cao (E2): GT9-AC-2 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: price_vnd»
+ok E2-ma-moi-moi-luot (E2): GT9-AC-2 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: có tin»
+ok E4-bo-neo-nguoi-dang (E4): GT9-AC-4 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:»
+ok E5-noi-nguong-2pt (E5): GT9-AC-5 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: giá lệch trên 2% vẫn thành tin riêng»
+ok E5-bo-so-so-phong (E5): GT9-AC-5 đỏ 1/1 — «AssertionError [ERR_ASSERTION]: bedrooms: số phòng mâu thuẫn tin chữ vẫn thành tin riêng»
+tuong duong E5-bo-so-khoa-gom (E5): GT9-AC-5 1/1 xanh như khai — khoá gom ⊂ trungTinChu khi bài ảnh không có phường
+ok E7-ngay-theo-utc (E7): GT9-AC-7 from_date đỏ 1/1 — «(không bắt được thông điệp)»
+ok E7-nuot-loi-tra-rong (E7): GT9-AC-7 lỗi đỏ 3/3 — «AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false»
+DOT BIEN OK — 8 đột biến làm ca đỏ, 1 khai tương đương

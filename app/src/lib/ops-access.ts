@@ -19,10 +19,19 @@ export type HanhDong =
   | "unit.set_mode"
   | "unit.update_meta"
   | "unit.card_decide"
+  | "unit.title_edit"
   | "zalo.admin"
   | "lenh.xem"
   | "lenh.gui"
-  | "lenh.duyet";
+  | "lenh.duyet"
+  | "api_client.read"
+  | "api_client.revoke_key"
+  | "api_client.disable"
+  | "api_client.create"
+  | "api_client.issue_key"
+  | "api_client.rotate_key"
+  | "api_client.agreement"
+  | "api_client.enable";
 
 /**
  * Bảng quyền: hành động → vai tối thiểu, và bearer chung (`OPS_API_TOKEN`) có được dùng không. Bearer chỉ đọc số và nạp
@@ -43,6 +52,8 @@ export const QUYEN_OPS: Record<HanhDong, { vai: Exclude<Vai, "user">; bearer: bo
   "unit.update_meta": { vai: "admin", bearer: false },
   // Thẻ địa chỉ nhóm S03 (TG1, Hỏi-1 Cổng Phạm vi 16/11): người vận hành nhận, sửa, bác thẻ — một người thật, ghi lịch sử.
   "unit.card_decide": { vai: "ops", bearer: false },
+  // ON19 Hỏi-1 30/11: người vận hành sửa tiêu đề, mô tả; như unit.card_decide
+  "unit.title_edit": { vai: "ops", bearer: false },
   "zalo.admin": { vai: "admin", bearer: false },
   // Đường lệnh kéo (TV4 `so-lenh-bo-ap`, ADR-0015 §6, tài liệu §3.5 + §4.8 #4): xem từ viewer; gửi lệnh từ ops (route
   // còn đòi isAdmin cho source.resume — bật lại do admin bấm); duyệt là admin. Máy thu không đi bảng này — nó xưng bằng
@@ -50,6 +61,16 @@ export const QUYEN_OPS: Record<HanhDong, { vai: Exclude<Vai, "user">; bearer: bo
   "lenh.xem": { vai: "viewer", bearer: false },
   "lenh.gui": { vai: "ops", bearer: false },
   "lenh.duyet": { vai: "admin", bearer: false },
+  // Khách API (PB16 ops-khach-api, ROADMAP §3 mục 65 câu 3): admin xem và thu hồi (tắt khách = thu hồi mọi khoá một lần);
+  // chỉ owner tạo khách, cấp, xoay khoá, sửa thoả thuận (mở lớp), bật lại khách. Không hành động nào nhận bearer chung.
+  "api_client.read": { vai: "admin", bearer: false },
+  "api_client.revoke_key": { vai: "admin", bearer: false },
+  "api_client.disable": { vai: "admin", bearer: false },
+  "api_client.create": { vai: "owner", bearer: false },
+  "api_client.issue_key": { vai: "owner", bearer: false },
+  "api_client.rotate_key": { vai: "owner", bearer: false },
+  "api_client.agreement": { vai: "owner", bearer: false },
+  "api_client.enable": { vai: "owner", bearer: false },
 };
 
 /** Actor của máy dùng bearer chung (chỉ ingest ghi audit bằng nó). */
@@ -68,6 +89,11 @@ export function vaiHieuLuc(user: User | null): Vai {
   if (!user) return "user";
   if (BAC_VAI[user.role] < BAC_VAI.ops && trongOpsEmails(user)) return "ops";
   return user.role;
+}
+
+/** Người có đủ vai cho một hành động của bảng QUYEN_OPS (dùng cho trang và nút; route đi qua `kiemQuyen`). */
+export function coQuyen(user: User | null, hd: HanhDong): boolean {
+  return BAC_VAI[vaiHieuLuc(user)] >= BAC_VAI[QUYEN_OPS[hd].vai];
 }
 
 /** Quyền vào Ops Portal (portals.md luật 3): từ vai viewer trở lên. */

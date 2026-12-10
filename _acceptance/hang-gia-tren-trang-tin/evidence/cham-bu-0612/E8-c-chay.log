@@ -1,0 +1,91 @@
+BẮT ĐẦU 2026-12-06T12:13:40Z · { 6.83 11.01 11.72 }
+CỔNG MỞ 2026-12-06T12:13:40Z tải 6.83 làn 0 ghim-PB18(data-api-lien-he-nguoi-ban-trong-tin) 0
+worktree a0adfc4181b7e8b81f921eb7eba3b43859b180ac
+[2026-12-06T12:13:57Z] DB lượt oneinvest_suite_hg1e8c_36978 · kiểu hai tên: offer_registry_link=v registry_buildings=v
+[dc view 2026-12-06T12:14:09.770Z] tập đếm 92696 tin, trong đó 1092 tin có gắn toà
+[dc view 2026-12-06T12:14:09.776Z] chọn 12 tin công khai có gắn toà + 8 tin công khai không gắn toà · 11.7 s
+[dc view 2026-12-06T12:14:20.999Z] offer_00015f83bf04e086 · 11.2 s · 779 byte
+[dc view 2026-12-06T12:14:32.086Z] offer_1764ec943c0d0a5f · 11.1 s · 779 byte
+[dc view 2026-12-06T12:14:45.040Z] offer_2cabbc2d27c97036 · 13.0 s · 917 byte
+[dc view 2026-12-06T12:14:58.758Z] offer_418ce6e5397e8b02 · 13.7 s · 774 byte
+[dc view 2026-12-06T12:15:12.822Z] offer_5173d2f71456d295 · 14.1 s · 916 byte
+[dc view 2026-12-06T12:15:26.822Z] offer_685b83b8dd15f86d · 14.0 s · 781 byte
+[dc view 2026-12-06T12:15:40.894Z] offer_7e5cc26f44bd4048 · 14.1 s · 774 byte
+[dc view 2026-12-06T12:15:54.883Z] offer_95702b9daebdb12d · 14.0 s · 779 byte
+[dc view 2026-12-06T12:16:09.003Z] offer_a8f242fbcefbef26 · 14.1 s · 707 byte
+[dc view 2026-12-06T12:16:23.302Z] offer_be2625c9bace65d2 · 14.3 s · 781 byte
+[dc view 2026-12-06T12:16:42.091Z] offer_d522240d4a7b1353 · 18.8 s · 767 byte
+[dc view 2026-12-06T12:16:59.418Z] offer_eb245bee425dbb95 · 17.3 s · 910 byte
+[dc view 2026-12-06T12:17:16.637Z] offer_000254b10b0f5eba · 17.2 s · 710 byte
+[dc view 2026-12-06T12:17:34.966Z] offer_202c5cfb04717393 · 18.3 s · 760 byte
+[dc view 2026-12-06T12:17:53.496Z] offer_3ffdde3aeb594a9a · 18.5 s · 727 byte
+[dc view 2026-12-06T12:18:10.862Z] offer_5fea71edd19ed133 · 17.4 s · 749 byte
+[dc view 2026-12-06T12:18:27.523Z] offer_8019440c0ea13866 · 16.7 s · 772 byte
+[dc view 2026-12-06T12:18:43.309Z] offer_a0a9f313fc297887 · 15.8 s · 704 byte
+[dc view 2026-12-06T12:18:59.001Z] offer_c0dc72d3023d8158 · 15.7 s · 760 byte
+[dc view 2026-12-06T12:19:14.007Z] offer_e023fd11c675f376 · 15.0 s · 757 byte
+[dc view 2026-12-06T12:19:14.007Z] 20 tin · 304.2 s
+[2026-12-06T12:19:14Z] dựng bảng
+Timing is on.
+BEGIN
+Time: 0.149 ms
+ALTER VIEW
+Time: 1.091 ms
+ALTER VIEW
+Time: 0.381 ms
+SELECT 937
+Time: 49.441 ms
+SELECT 26199
+Time: 19059.116 ms (00:19.059)
+ALTER TABLE
+Time: 1.477 ms
+ALTER TABLE
+Time: 4.784 ms
+CREATE INDEX
+Time: 3.105 ms
+CREATE INDEX
+Time: 5.958 ms
+COMMIT
+Time: 1.572 ms
+ANALYZE
+Time: 2.759 ms
+ANALYZE
+Time: 22.988 ms
+            t             | count 
+--------------------------+-------
+ registry_buildings       |   937
+ offer_registry_link      | 26199
+ view registry_buildings  |   937
+ view offer_registry_link | 26199
+(4 rows)
+
+Time: 14965.228 ms (00:14.965)
+[2026-12-06T12:19:48Z] dựng bảng rc=0
+[dc bang 2026-12-06T12:19:48.498Z] offer_00015f83bf04e086 · 0.1 s · 779 byte
+[dc bang 2026-12-06T12:19:48.560Z] offer_1764ec943c0d0a5f · 0.1 s · 779 byte
+[dc bang 2026-12-06T12:19:48.622Z] offer_2cabbc2d27c97036 · 0.1 s · 917 byte
+[dc bang 2026-12-06T12:19:48.680Z] offer_418ce6e5397e8b02 · 0.1 s · 774 byte
+[dc bang 2026-12-06T12:19:48.738Z] offer_5173d2f71456d295 · 0.1 s · 916 byte
+[dc bang 2026-12-06T12:19:48.800Z] offer_685b83b8dd15f86d · 0.1 s · 781 byte
+[dc bang 2026-12-06T12:19:48.860Z] offer_7e5cc26f44bd4048 · 0.1 s · 774 byte
+[dc bang 2026-12-06T12:19:48.917Z] offer_95702b9daebdb12d · 0.1 s · 779 byte
+[dc bang 2026-12-06T12:19:48.974Z] offer_a8f242fbcefbef26 · 0.1 s · 707 byte
+[dc bang 2026-12-06T12:19:49.032Z] offer_be2625c9bace65d2 · 0.1 s · 781 byte
+[dc bang 2026-12-06T12:19:49.090Z] offer_d522240d4a7b1353 · 0.1 s · 767 byte
+[dc bang 2026-12-06T12:19:49.149Z] offer_eb245bee425dbb95 · 0.1 s · 910 byte
+[dc bang 2026-12-06T12:19:49.208Z] offer_000254b10b0f5eba · 0.1 s · 710 byte
+[dc bang 2026-12-06T12:19:49.267Z] offer_202c5cfb04717393 · 0.1 s · 760 byte
+[dc bang 2026-12-06T12:19:49.325Z] offer_3ffdde3aeb594a9a · 0.1 s · 727 byte
+[dc bang 2026-12-06T12:19:49.383Z] offer_5fea71edd19ed133 · 0.1 s · 749 byte
+[dc bang 2026-12-06T12:19:49.443Z] offer_8019440c0ea13866 · 0.1 s · 772 byte
+[dc bang 2026-12-06T12:19:49.502Z] offer_a0a9f313fc297887 · 0.1 s · 704 byte
+[dc bang 2026-12-06T12:19:49.563Z] offer_c0dc72d3023d8158 · 0.1 s · 760 byte
+[dc bang 2026-12-06T12:19:49.622Z] offer_e023fd11c675f376 · 0.1 s · 757 byte
+[dc bang 2026-12-06T12:19:49.622Z] 20 tin · 1.2 s
+[dc bang 2026-12-06T12:19:49.623Z] ĐỐI CHỨNG: 20/20 trùng · 12 tin registry.linked=true · lệch: không
+[2026-12-06T12:19:49Z] ĐỐI CHỨNG rc=0
+[2026-12-06T12:19:49Z] bắt đầu probe E8 (lệnh đã ký), trần 40′
+[2026-12-06T12:43:11Z] probe xong rc=4
+[2026-12-06T12:43:11Z] đối chứng cay-lech-o rc=1
+[2026-12-06T12:43:12Z] đối chứng bo-tran-ghim rc=0
+KẾT THÚC 2026-12-06T12:43:17Z rc=4 · { 8.76 10.22 11.19 }

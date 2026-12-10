@@ -11,6 +11,12 @@ import {
   type ThamSoDeal,
   type TrangDeal,
   type TrangThaiSuyRa,
+  type DacDiemTrang,
+  type PhuDacDiem,
+  type TrucDacDiem,
+  LOC_DAC_DIEM,
+  MA_DAC_DIEM,
+  MUC_NOI_THAT,
   cauChungMinh,
   locCungTieuChi,
   lyDoRoi,
@@ -26,14 +32,13 @@ import {
   thieuGi,
   CO_TRANG_DEAL,
   NHAN_SUY_RA,
-  THUOC_SUY_RA,
-} from "./deals-chi-tiet";
+  THUOC_SUY_RA, type TabDeal } from "./deals-chi-tiet";
 import { maskSourceNames, type SourceNameEntry } from "./mask-source-names";
 import { fmtPhone, telHref } from "./ops/people";
 import { tenTin } from "./ten-tin";
 import { buildMediaImages, loadOfferMedia } from "./ops/review-media";
 import { docSourceNameEntries } from "./source-roles";
-import { KIND } from "./vocab.generated";
+import { ASSERTION_FIELD, KIND } from "./vocab.generated";
 
 export { NGHI_NGO_PCT, repostLabel };
 
@@ -88,7 +93,8 @@ export const THUOC_CUNG_LOAI = `SELECT area_id, property_type, m, n FROM v_ruler
  * Cột của một tin. `cloud`: không đọc cột ngoài CLOUD_ALLOW; `unit_number`, `street_number` ở lại máy thu. `coBang` (CG9): số
  * chứng minh lấy từ hạng tính sẵn `offer_price_rank` (bí danh `h`) thay thước CG8 (bí danh `r`, `bait_gap_pct`).
  */
-const cotTin = (cloud: boolean, coBang = false) => `o.offer_id, o.source, o.price_vnd, o.area_m2, o.price_perm2, o.bedrooms,
+/** Dùng chung với lib/deals-toa.ts (CG11). */
+export const cotTin = (cloud: boolean, coBang = false) => `o.offer_id, o.source, o.price_vnd, o.area_m2, o.price_perm2, o.bedrooms,
               o.confidence, o.first_seen::text, o.last_seen::text, o.n_reposts,
               o.area_id, o.post_ids, o.seller_name, o.seller_phone,
               o.property_type, o.block_raw, o.floor_raw, o.street_raw, o.district_raw,
@@ -111,7 +117,7 @@ const COT_HANG = `CASE WHEN h.thuoc = 'gia-m2' THEN h.trung_vi END AS median_per
               h.cap AS rank_level, h.nut AS rank_node, pn.name AS rank_node_name,`;
 
 /** Tên dự án của nhóm so sánh cấp dự án (CG10): asset_nodes đã sync cloud; không đọc view offer_project (chỉ máy thu). */
-const NOI_TEN_DU_AN = "LEFT JOIN asset_nodes pn ON h.cap = 'du_an' AND pn.id::text = h.nut";
+export const NOI_TEN_DU_AN = "LEFT JOIN asset_nodes pn ON h.cap = 'du_an' AND pn.id::text = h.nut";
 
 /**
  * Khoá căn của một tin (CG10): `property_id` nhỏ nhất trong property_offers, tin chưa gắn căn thì chính `offer_id`. CG19: gom
@@ -128,7 +134,7 @@ const NOI_KHOA_CAN_TAP = `LEFT JOIN (SELECT po.offer_id, min(po.property_id)::te
 const COT_KHOA_CAN = (a: string) => `coalesce(pk.pid, ${a}.offer_id) AS can_key`;
 
 /** Bài gốc mới nhất của tin; bản cloud không có `stg_zalo_posts` (Hỏi-6). */
-const noiBai = (cloud: boolean) => (cloud
+export const noiBai = (cloud: boolean) => (cloud
   ? { cot: "NULL AS sender_name, NULL AS group_name, NULL AS post_text_full", join: "/* cloud: không có stg_zalo_posts */" }
   : {
       cot: "z.sender_name, z.group_name, z.text AS post_text_full",
@@ -299,7 +305,7 @@ const thieuLuocDo = (e: unknown) => THIEU_LUOC_DO_MAY_THU.has((e as { code?: str
  * cloud. Lỗi khác (deadlock, khoá, mất kết nối) ở máy thu ném tiếp cho khối lỗi có Thử lại: nuốt nó thì trang vẫn đủ căn
  * nhưng nói sai «chỉ có ở máy thu» (S4 r1 E12 của people-hien-so-goc).
  */
-async function truyVan(
+export async function truyVan(
   sql: (o: { cloud?: boolean; coBang?: boolean }) => string,
   values: unknown[],
 ): Promise<{ rows: DealSqlRow[]; mayThu: boolean }> {
@@ -326,8 +332,93 @@ export async function coBangHang(): Promise<boolean> {
   return r2[0]?.co === true;
 }
 
+/**
+ * CG12: sale_offers của DB đang đọc có đủ bốn cột đặc điểm (ba cột TS1 169 + view 170) chưa. Cloud trước khi Mạnh áp DDL → false: câu đọc không nhắc
+ * bốn cột, trang ẩn bốn ô và hiện dòng «chỉ ở máy thu». Dò theo search_path như coBangHang.
+ */
+export async function coCotDacDiem(): Promise<boolean> {
+  // Đúng quan hệ mà tên `sale_offers` trỏ tới theo search_path (lược đồ giả lập cloud đứng trước public trong test).
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS n FROM pg_attribute
+      WHERE attrelid = to_regclass('sale_offers') AND attname = ANY ($1::text[]) AND NOT attisdropped`,
+    [[...COT_DAC_DIEM]]);
+  return rows[0]?.n === COT_DAC_DIEM.length;
+}
+
+/** Số phủ của bốn ô trên các dòng của phạm vi (mỗi căn một dòng, chưa áp bốn ô lọc). Hàm thuần. */
+export function demPhuDacDiem(rows: Record<string, unknown>[]): Record<TrucDacDiem, PhuDacDiem> {
+  const phu = Object.fromEntries(LOC_DAC_DIEM.map(({ truc }) => [truc, { x: 0, y: rows.length, theoGiaTri: Object.fromEntries(MA_DAC_DIEM[truc].map((m) => [m, 0])) }])) as Record<TrucDacDiem, PhuDacDiem>;
+  for (const r of rows) {
+    for (const { truc } of LOC_DAC_DIEM) {
+      const v = r[truc];
+      const ma = Array.isArray(v) ? v as string[] : v === null || v === undefined ? [] : [String(v)];
+      if (!ma.length) continue;
+      phu[truc].x += 1;
+      for (const m of ma) if (m in phu[truc].theoGiaTri) phu[truc].theoGiaTri[m] += 1;
+    }
+  }
+  return phu;
+}
+
+/** Tab của một dòng đọc nhẹ, theo `thieuGi`, `tabCua` của danh sách — cùng hàm cho danh sách và số căn theo tab. */
+function tabCuaDong(r: Record<string, unknown>, mayThu: boolean): TabDeal {
+  return tabCua({
+    suspect: r.suspect === true,
+    thieu: thieuGi({
+      propertyType: (r.property_type as string | null) ?? null,
+      areaM2: r.area_m2 === null ? null : Number(r.area_m2),
+      block: (r.block_raw as string | null) ?? null,
+      street: (r.street_raw as string | null) ?? null,
+      medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
+      rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
+      postTextFull: r.co_chu === true ? "co" : null,
+      sellerPhone: (r.seller_phone as string | null) ?? null,
+      images: r.co_anh === true ? [1] : [],
+    }, { xemNoiDung: true, mayThu }),
+  });
+}
+
+/** Dòng của `dealsSoCanSql` → số căn theo ô, theo mã; mã không có dòng là 0. Hàm thuần. */
+export function gomSoCan(rows: Record<string, unknown>[]): Record<TrucDacDiem, Record<string, number>> {
+  const ra = Object.fromEntries(LOC_DAC_DIEM.map(({ truc }) => [truc, Object.fromEntries(MA_DAC_DIEM[truc].map((m) => [m, 0]))])) as Record<TrucDacDiem, Record<string, number>>;
+  for (const r of rows) {
+    const o = ra[r.truc as TrucDacDiem];
+    if (o && (r.ma as string) in o) o[r.ma as string] = Number(r.n);
+  }
+  return ra;
+}
+
+/** Dòng của `dealsSoCanTabSql` → số căn của từng lựa chọn rơi vào đúng tab `tab`. Hàm thuần. */
+export function gomSoCanTab(rows: Record<string, unknown>[], tab: TabDeal, mayThu: boolean): Record<TrucDacDiem, Record<string, number>> {
+  const ra = gomSoCan([]);
+  for (const r of rows) {
+    if (tabCuaDong(r, mayThu) !== tab) continue;
+    for (const k of r.chon as string[]) {
+      const [truc, ma] = k.split(":") as [TrucDacDiem, string];
+      if (ma in ra[truc]) ra[truc][ma] += 1;
+    }
+  }
+  return ra;
+}
+
+/** Bốn tham số đặc điểm của tập nhẹ ($6–$9), theo thứ tự cột của điều kiện trong `dealsNheSql`. */
+const thamSoDacDiem = (t: ThamSoDeal) => [t.direction ?? null, t.view ?? null, t.furnished ?? null, t.legal ?? null];
+const coLocDacDiem = (t: ThamSoDeal) => thamSoDacDiem(t).some((v) => v !== null);
+
+/**
+ * CG12: số phủ bốn ô trong phạm vi kind + vị trí + loại hình của `thamSo` (không áp bốn ô lọc). null khi DB chưa có bốn cột hay
+ * chưa có bảng hạng. Dùng ở thanh lọc và ở lệnh đo AC-9 (deals-dac-diem-that.test.tsx).
+ */
+export async function soPhuDacDiem(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT): Promise<Record<TrucDacDiem, PhuDacDiem> | null> {
+  if (!(await coBangHang()) || !(await coCotDacDiem())) return null;
+  const suyRa = await coBangSuyRa();
+  const { rows } = await truyVan((o) => dealsNheSql({ ...o, suyRa, dacDiem: true }),
+    [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project, null, null, null, null]);
+  return demPhuDacDiem(rows);
+}
+
 /** Ở máy thu: gắn ảnh qua khoá (URL gốc không xuống trình duyệt) và che tên nguồn thật trong chữ của người đăng. */
-async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows: DealRow[]; mayThu: boolean }> {
+export async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows: DealRow[]; mayThu: boolean }> {
   if (!mayThu || rows.length === 0) return { rows, mayThu };
   // Lỗi hạ tầng ném tiếp cho khối lỗi: nuốt nó thì bộ che trả null và trang báo sai là căn thiếu tên, thiếu chữ bài.
   let entries: SourceNameEntry[] = [];
@@ -378,7 +469,7 @@ export async function matBangCho(ids: string[]): Promise<Record<string, MatBang>
   }]));
 }
 /** Gắn `matBang` vào từng dòng (null khi tin không có mặt bằng). */
-async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
+export async function ganMatBang(rows: DealRow[]): Promise<DealRow[]> {
   const mb = await matBangCho(rows.filter((d) => d.source === "S03" && d.rank?.level === "du_an").map((d) => d.offerId));
   return rows.map((d) => ({ ...d, matBang: mb[d.offerId] ?? null }));
 }
@@ -450,6 +541,29 @@ export const SO_CAN_DU_AN = 300;
  * Mọi tin đủ điều kiện của danh sách theo trang, chưa gộp căn: nguồn chung của bước đọc nhẹ và cây vị trí. `suyRa` (CG16, chỉ máy thu
  * có bảng 121): hợp thêm tin bán thiếu m² mang «Giá tốt · suy ra» — thước riêng, không hạng phần trăm, mức giảm ở đầu đắt của khoảng.
  */
+/** CG12: bốn cột đặc điểm của tin (169 TS1: hướng, nội thất, pháp lý; 170: view) — chỉ đọc khi DB đang dùng có cột (`coCotDacDiem`). */
+const COT_DAC_DIEM = [ASSERTION_FIELD.direction_faces, ASSERTION_FIELD.furnished, ASSERTION_FIELD.documents_available, ASSERTION_FIELD.view] as const;
+/** Mức lọc nội thất của cột `furnished` (năm chữ nguồn) theo bảng `MUC_NOI_THAT`; mã ngoài bảng → NULL. Mã là hằng sổ từ vựng. */
+const mucNoiThatSql = (a: string) =>
+  `CASE ${a}.furnished ${Object.entries(MUC_NOI_THAT).map(([nguon, muc]) => `WHEN '${nguon}' THEN '${muc}'`).join(" ")} END`;
+/** Điều kiện của từng ô lọc đặc điểm: MỘT nguồn cho danh sách (`dealsNheSql`) và cho số căn cạnh lựa chọn (`dealsSoCanSql`). */
+/** Có ảnh, có chữ bài của dòng `g` (hai đầu vào của `thieuGi`). */
+function coAnhChuSql(cloud: boolean): { coAnh: string; coChu: string } {
+  const coAnh = cloud ? "false" : `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`;
+  const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
+  return { coAnh, coChu };
+}
+/** Thứ tự chọn tin đại diện của một căn (dòng `l`): tin có hạng thật trước tin suy ra, thấy sau cùng trước. */
+const daiDienSql = (coSuyRa: boolean) => `${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id`;
+const DK_DAC_DIEM: Record<TrucDacDiem, string> = {
+  [ASSERTION_FIELD.direction_faces]: `($6::text IS NULL OR dd.direction_faces = $6)`,
+  [ASSERTION_FIELD.view]: `($7::text IS NULL OR $7 = ANY (dd."view"))`,
+  [ASSERTION_FIELD.furnished]: `($8::text IS NULL OR ${mucNoiThatSql("dd")} = $8)`,
+  [ASSERTION_FIELD.documents_available]: `($9::text IS NULL OR dd.documents_available = $9)`,
+};
+/** Cột `furnished` của tập lọc là MỨC lọc (không phải chữ nguồn): số phủ và số căn đếm theo mức. */
+const COT_DAC_DIEM_SQL = `, dd.direction_faces, ${mucNoiThatSql("dd")} AS furnished, dd.documents_available, dd."view",`;
+
 const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH t0 AS (
        SELECT o.offer_id, o.area_id, o.post_ids, o.property_type, o.area_m2, o.block_raw, o.street_raw, o.seller_phone,
               h.thuoc, h.trung_vi, coalesce(h.can_xac_minh, false) AS suspect, h.cap, h.nut, h.hang_pct,
@@ -489,28 +603,88 @@ const tinNheSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH t0 AS (
  * CG16 (`suyRa`, chỉ khi không `cloud`): căn chỉ có tin «Giá tốt · suy ra» đứng sau mọi căn có hạng thật; căn có cả tin hạng thật lẫn
  * tin suy ra lấy tin hạng thật làm đại diện (tin suy ra không đẩy căn có hạng thật ra), `so_tin` đếm cả hai.
  */
-export function dealsNheSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
-  const coAnh = cloud ? "false" : `EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = g.offer_id AND (m.local_file IS NOT NULL OR m.media_url IS NOT NULL))`;
-  const coChu = cloud ? "false" : `coalesce((SELECT z.text IS NOT NULL FROM stg_zalo_posts z WHERE z.post_id = ANY(g.post_ids) ORDER BY z.captured_at DESC LIMIT 1), false)`;
+export function dealsNheSql({ cloud = false, suyRa = false, dacDiem = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean; dacDiem?: boolean } = {}): string {
+  const { coAnh, coChu } = coAnhChuSql(cloud);
   const coSuyRa = suyRa && !cloud;
   return `WITH tin AS (
        ${tinNheSql({ suyRa: coSuyRa })}
      ), dem AS (
        SELECT t.*, count(*) OVER (PARTITION BY t.can_key) AS so_tin FROM tin t
      ), loc AS (
-       SELECT d.* FROM dem d
+       SELECT d.*${dacDiem ? COT_DAC_DIEM_SQL.replace(/,$/, "") : ""} FROM dem d${dacDiem ? `
+       LEFT JOIN sale_offers dd ON dd.offer_id = d.offer_id` : ""}
        WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
-         AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))
+         AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))${dacDiem ? `
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.direction_faces]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.view]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.furnished]}
+         AND ${DK_DAC_DIEM[ASSERTION_FIELD.documents_available]}` : ""}
      ), gom AS (
        SELECT DISTINCT ON (l.can_key) l.*
        FROM loc l
-       ORDER BY l.can_key, ${coSuyRa ? `(l.thuoc = '${THUOC_SUY_RA}'), ` : ""}l.thay_cuoi DESC, l.offer_id
+       ORDER BY l.can_key, ${daiDienSql(coSuyRa)}
      )
      SELECT g.*, a.name AS phuong, a.parent_id, pa.name AS ten_tinh, ${coAnh} AS co_anh, ${coChu} AS co_chu
      FROM gom g
      LEFT JOIN areas a ON a.id = g.area_id
      LEFT JOIN areas pa ON pa.id = a.parent_id
      ORDER BY ${coSuyRa ? `(g.thuoc = '${THUOC_SUY_RA}'), ` : ""}g.suspect, (g.cap = 'du_an') DESC, g.hang_pct ASC NULLS LAST, g.discount_pct DESC, g.offer_id`;
+}
+
+/**
+ * Số căn danh sách sẽ hiện khi chọn từng giá trị của từng ô (CG12): cùng tập tin, vị trí và điều kiện với `dealsNheSql`; ô đang xét bỏ
+ * điều kiện của chính nó, ba ô kia giữ. Một câu gộp cho mọi lựa chọn. Cùng chín tham số với danh sách.
+ */
+export function dealsSoCanSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
+  return `WITH tin AS (
+       ${tinNheSql({ suyRa: suyRa && !cloud })}
+     ), loc AS (
+       ${locDacDiemSql()}
+     ), v AS (
+       ${chonSql()}
+     )
+     SELECT l.truc, l.ma, count(DISTINCT l.can_key)::int AS n
+     FROM v l
+     GROUP BY 1, 2`;
+}
+
+/** Tin trong phạm vi vị trí, kèm bốn cột và cờ khớp từng ô (`ok_<ô>`); bảng `tin` đứng trước trong cùng câu. */
+const locDacDiemSql = () => `SELECT d.*${COT_DAC_DIEM_SQL.replace(/,$/, "")},
+              ${LOC_DAC_DIEM.map((o) => `${DK_DAC_DIEM[o.truc]} AS ok_${o.truc}`).join(",\n              ")}
+       FROM tin d
+       JOIN sale_offers dd ON dd.offer_id = d.offer_id
+       WHERE ($4::text IS NULL OR d.area_id = $4 OR d.cha = $4)
+         AND ($5::text IS NULL OR (d.cap = 'du_an' AND d.nut = $5))`;
+/**
+ * Mỗi tin ra một dòng cho mỗi giá trị của mỗi ô; ô đang xét bỏ điều kiện của chính nó, ba ô kia giữ. Bốn nhánh đọc thẳng `loc` thay cho
+ * một phép nối LATERAL: cùng kết quả, nhưng bộ lập kế hoạch ước chi phí thấp hơn nên không bật biên dịch JIT đắt (thuê: thêm ~0,4 s).
+ */
+const chonSql = () => LOC_DAC_DIEM.map((o) => `SELECT '${o.truc}' AS truc, ${o.truc === "view" ? "x.ma" : `k.${o.truc}`} AS ma, k.*
+       FROM loc k${o.truc === "view" ? ` CROSS JOIN LATERAL unnest(k."view") AS x(ma)` : ""}
+       WHERE ${[...LOC_DAC_DIEM.filter((q) => q.truc !== o.truc).map((q) => `k.ok_${q.truc}`), `${o.truc === "view" ? "x.ma" : `k.${o.truc}`} IS NOT NULL`].join(" AND ")}`).join("\n       UNION ALL ");
+
+/** Số căn của từng lựa chọn khi mở tab khác «Tất cả»: mỗi dòng là một căn đại diện của một lựa chọn (cùng thứ tự đại diện với danh sách),
+ * gộp theo tin; mã nguồn xếp tab bằng đúng `tabCuaDong` của danh sách. `chon` là các «ô:mã» mà tin này đại diện. */
+export function dealsSoCanTabSql({ cloud = false, suyRa = false }: { cloud?: boolean; coBang?: boolean; suyRa?: boolean } = {}): string {
+  const coSuyRa = suyRa && !cloud;
+  const { coAnh, coChu } = coAnhChuSql(cloud);
+  return `WITH tin AS (
+       ${tinNheSql({ suyRa: coSuyRa })}
+     ), loc AS (
+       ${locDacDiemSql()}
+     ), v AS (
+       ${chonSql()}
+     ), rep AS (
+       SELECT DISTINCT ON (l.truc, l.ma, l.can_key) l.truc, l.ma, l.offer_id, l.suspect, l.property_type, l.area_m2, l.block_raw, l.street_raw,
+              l.thuoc, l.trung_vi, l.seller_phone, l.post_ids
+       FROM v l
+       ORDER BY l.truc, l.ma, l.can_key, ${daiDienSql(coSuyRa)}
+     ), g AS (
+       SELECT offer_id, suspect, property_type, area_m2, block_raw, street_raw, thuoc, trung_vi, seller_phone, post_ids,
+              array_agg(truc || ':' || ma) AS chon
+       FROM rep GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+     )
+     SELECT g.*, ${coAnh} AS co_anh, ${coChu} AS co_chu FROM g`;
 }
 
 /** Vị trí của từng căn cho cây vị trí: một dòng cho mỗi nơi căn có tin, theo `kind`, `type` đang chọn. */
@@ -525,10 +699,10 @@ export function dealsCaySql({ cloud = false, suyRa = false }: { cloud?: boolean;
 }
 
 /** Bước đọc đầy đủ của danh sách theo trang: chỉ các mã của trang đang xem. */
-export function dealsTheoMaSql({ cloud = false }: { cloud?: boolean; coBang?: boolean } = {}): string {
+export function dealsTheoMaSql({ cloud = false, dacDiem = false }: { cloud?: boolean; coBang?: boolean; dacDiem?: boolean } = {}): string {
   const bai = noiBai(cloud);
   return `WITH b AS (
-       SELECT ${cotTin(cloud, true)}
+       SELECT ${cotTin(cloud, true)}${dacDiem ? `, o.direction_faces, o."view", o.furnished, o.documents_available` : ""}
        FROM offer_price_rank h
        JOIN sale_offers o ON o.offer_id = h.offer_id
        ${NOI_TEN_DU_AN}
@@ -598,13 +772,15 @@ function dongSo(r: DongNhe): DongSo {
 
 /**
  * Danh sách «Căn cùng tiêu chí» của một căn trên toàn tập đã lọc theo `kind`, `type`, `location`, `project` (CG17): tổng, và tối đa
- * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
+ * SO_CUNG_TOI_DA căn đầu đọc đầy đủ. Tập là tập của bước đếm trên dòng (CG22: kể cả tin suy ra). `null` khi chưa có bảng hạng (sheet so trong danh sách đã tải như cũ). Căn không còn trong tập →
  * tổng 0. Chưa lọc theo vai: người gọi lọc bằng `dealTheoVai`.
  */
 export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chiPhuong = false, minPct = NGUONG_VAO_PCT):
   Promise<{ moTa: string[]; bo: string[]; tong: number; rows: DealRow[]; mayThu: boolean } | null> {
   if (!(await coBangHang())) return null;
-  const { rows: nhe, mayThu } = await truyVan(dealsNheSql, [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
+  // CG22: cùng tập với số trên dòng của getDealsTrang — máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, chưa áp 121 như cũ.
+  const suyRa = await coBangSuyRa();
+  const { rows: nhe, mayThu } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap(thamSo, minPct), thamSo.location, thamSo.project]);
   const goc = nhe.find((r) => r.offer_id === offerId);
   if (!goc) return { moTa: [], bo: [], tong: 0, rows: [], mayThu };
   const { moTa, bo } = moTaCungTieuChi({ phuong: (goc.phuong as string | null) ?? null, propertyType: (goc.property_type as string | null) ?? null, areaM2: goc.area_m2 === null ? null : Number(goc.area_m2) }, chiPhuong);
@@ -615,7 +791,8 @@ export async function getCanCungTieuChi(offerId: string, thamSo: ThamSoDeal, chi
   const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offerId)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offerId); return d ? [toDealRow({ ...d, so_tin: theoMaCan.get(r.offerId)?.so_tin })] : []; });
-  const xong = await hoanTat(await ganMatBang(rows), mayThu);
+  // CG22: dòng suy ra mang khoảng giá/m² và mức ở đầu đắt như dòng cùng mã ở bảng.
+  const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { moTa, bo, tong: can.length, rows: xong.rows, mayThu: xong.mayThu };
 }
 
@@ -659,25 +836,23 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
   const dieuKien = dieuKienTap(thamSo, minPct);
   // CG16: máy thu có bảng 121 thì hợp tin «Giá tốt · suy ra»; cloud, máy thu chưa áp 121 → như cũ, không lỗi.
   const suyRa = await coBangSuyRa();
-  const [{ rows: nhe, mayThu }, { rows: viTriCan }, trangThai] = await Promise.all([
-    truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKien, thamSo.location, thamSo.project]),
+  // CG12: bốn ô lọc ở máy chủ khi DB có bốn cột; số phủ đếm trên phạm vi chưa áp bốn ô (một câu nữa chỉ khi đang lọc).
+  const dacDiem = await coCotDacDiem();
+  const viTri = [thamSo.location, thamSo.project];
+  const [{ rows: nhe, mayThu }, { rows: viTriCan }, trangThai, phamVi, soCan] = await Promise.all([
+    truyVan((o) => dealsNheSql({ ...o, suyRa, dacDiem }), [...dieuKien, ...viTri, ...(dacDiem ? thamSoDacDiem(thamSo) : [])]),
     truyVan((o) => dealsCaySql({ ...o, suyRa }), dieuKien),
     suyRa ? trangThaiSuyRa() : Promise.resolve(null),
+    dacDiem && coLocDacDiem(thamSo)
+      ? truyVan((o) => dealsNheSql({ ...o, suyRa, dacDiem }), [...dieuKien, ...viTri, null, null, null, null])
+      : Promise.resolve(null),
+    dacDiem
+      ? truyVan((o) => (thamSo.tab === "all" ? dealsSoCanSql : dealsSoCanTabSql)({ ...o, suyRa }), [...dieuKien, ...viTri, ...thamSoDacDiem(thamSo)])
+      : Promise.resolve(null),
   ]);
-  const tabOf = (r: DongNhe) => tabCua({
-    suspect: r.suspect === true,
-    thieu: thieuGi({
-      propertyType: (r.property_type as string | null) ?? null,
-      areaM2: r.area_m2 === null ? null : Number(r.area_m2),
-      block: (r.block_raw as string | null) ?? null,
-      street: (r.street_raw as string | null) ?? null,
-      medianPerm2: r.thuoc === "gia-m2" && r.trung_vi !== null ? Number(r.trung_vi) : null,
-      rank: { metric: (r.thuoc as string | null) ?? null, median: r.trung_vi === null ? null : Number(r.trung_vi) } as DealRow["rank"],
-      postTextFull: r.co_chu === true ? "co" : null,
-      sellerPhone: (r.seller_phone as string | null) ?? null,
-      images: r.co_anh === true ? [1] : [],
-    }, { xemNoiDung: true, mayThu }),
-  });
+  const dacDiemTrang: DacDiemTrang = { co: dacDiem, phu: dacDiem ? demPhuDacDiem((phamVi ?? { rows: nhe }).rows) : null,
+    ...(soCan ? { soCan: thamSo.tab === "all" ? gomSoCan(soCan.rows) : gomSoCanTab(soCan.rows, thamSo.tab, mayThu) } : {}) };
+  const tabOf = (r: DongNhe) => tabCuaDong(r, mayThu);
   const dem: Record<TabTrang, number> = { all: nhe.length, du: 0, "xac-minh": 0, thieu: 0 };
   const theoTab = nhe.map((r) => ({ r, tab: tabOf(r) }));
   for (const { tab } of theoTab) dem[tab] += 1;
@@ -693,11 +868,16 @@ export async function getDealsTrang(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT)
     return [d.offerId, { tieuChi: locCungTieuChi(d, tapSo).length, phuong: locCungTieuChi(d, tapSo, true).length }];
   }));
   const trang: TrangDeal = { thamSo: { ...thamSo, page }, dem, tong: chon.length, page, cay: dungCayViTri(viTriCan), tabDong, cungTieuChi,
-    suyRa: trangThai };
+    suyRa: trangThai, dacDiem: dacDiemTrang };
   if (cua.length === 0) return { rows: [], mayThu, trang };
-  const { rows: day } = await truyVan(dealsTheoMaSql, [cua.map((r) => r.offer_id)]);
+  const { rows: day } = await truyVan((o) => dealsTheoMaSql({ ...o, dacDiem }), [cua.map((r) => r.offer_id)]);
   const theoMa = new Map(day.map((r) => [r.offer_id as string, r]));
   const rows = cua.flatMap((r) => { const d = theoMa.get(r.offer_id as string); return d ? [toDealRow({ ...d, so_tin: r.so_tin })] : []; });
+  // CG12: bốn đặc điểm của tin trên trang đi riêng, dòng danh sách giữ nguyên hình dạng (CG19 so từng dòng với bản trước).
+  if (dacDiem) trang.dacDiemTin = Object.fromEntries(day.map((r) => [r.offer_id as string, {
+    direction_faces: (r.direction_faces as string | null) ?? null, view: (r.view as string[] | null) ?? null,
+    furnished: (r.furnished as string | null) ?? null, documents_available: (r.documents_available as string | null) ?? null,
+  }]));
   const xong = await hoanTat(await ganKhoangSuyRa(await ganMatBang(rows)), mayThu);
   return { ...xong, trang };
 }
