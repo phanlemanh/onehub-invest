@@ -162,6 +162,32 @@ Ba điểm ca này thử được:
 Hiện trạng kho (02/12): The Sapphire › S1 có 11 toà (106 tin gắn toà), › S2 có 16 toà (186 tin gắn toà); cấu trúc khớp bảng
 trên, chỉ lệch nút 398.
 
+### 3.6 Vinhomes Times City — một dự án, không cha, tên dự án trùng tên phân khu
+
+Danh bạ kho chưa có nút Times City (tra 10/12). Nguồn công khai: chủ đầu tư CTCP Phát triển Đô thị Nam Hà Nội (thành viên
+Vingroup), 458 Minh Khai, 36 ha, 23 toà căn hộ = khu Times City 12 toà (T1–T11, T18) + Park Hill 7 toà + Park Hill Premium
+4 toà (Park 9–Park 12, 34 tầng, kèm khu shophouse). Danh sách toà của Park Hill (Park 1…) chưa đối chiếu nguồn danh mục.
+
+| Cấp | Nút | Căn cứ (N2) | Vì sao ở cấp này | RESO |
+|---|---|---|---|---|
+| Dự án (gốc) | Vinhomes Times City | pháp lý | một chủ đầu tư, một pháp lý; không có cha | `MLSAreaMajor` = `SubdivisionName` = Vinhomes Times City |
+| Phân khu | khu Times City (toà T) · Park Hill | thị trường | cùng chủ đầu tư, cùng pháp lý (N5) | `ComplexName` khi toà treo thẳng; extension phân khu cha khi có cụm |
+| Cụm | Park Hill Premium | thị trường | đợt bán trong Park Hill, chỉ chứa toà Park 9–12 | `ComplexName = Park Hill Premium` |
+| Toà | T1 … T18 · Park 1 … Park 12 | công trình | một công trình | `BuildingName = Park 12`, UPI |
+| Căn | Park 12-1508 | sổ riêng | nguyên tử (N1) | `UnitNumber`, UPI SubId, `CommonInterest = Condominium` |
+| Shophouse Park Hill Premium | **chưa xác minh** nhà liền đất hay căn khối đế | — | N4 quyết theo hình thức sở hữu | nhà liền đất → nhánh `PlannedDevelopment`; căn khối đế → căn của toà |
+| Không là cấp | Park 12 «căn hộ dịch vụ cho thuê, bàn giao nội thất»; Vincom, Vinmec, Vinschool, văn phòng | — | công năng, giao dịch (N5); không phải chỗ ở bán theo căn | thuộc tính căn hoặc tin; tiện ích là điểm, không là nút |
+
+Ba điểm ca này thử được:
+
+1. **Gốc cây trùng dự án.** Không có đại đô thị, nên `MLSAreaMajor` và `SubdivisionName` cùng một giá trị, `MLSAreaMinor` rỗng —
+   giống Ecopark.
+2. **Một tên ở hai cấp (N3).** «Times City» vừa là tên dự án vừa là tên khu toà T. Phải giữ hai nút: dự án «Vinhomes Times City»
+   và phân khu «khu Times City»; tin chỉ ghi «Times City» gắn vùng dự án, không gắn phân khu.
+3. **Chỗ Q2 và N5 cho kết quả khác nhau.** Park Hill Premium được ra mắt như một dự án («Vinhomes Times City – Park Hill
+   Premium»). Theo Q2 (08/11, «mở bán như dự án riêng → dự án») nó là dự án con; theo N5 (cùng chủ đầu tư, cùng pháp lý) nó là
+   cụm. Bảng trên theo N5. **Cần Mạnh chọn một luật.**
+
 ## 4. Chứng minh ánh xạ đúng tiêu chí
 
 | Phép thử | Ocean Park 1 | Grand Park | Ecopark | Celadon City |
