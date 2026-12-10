@@ -201,8 +201,18 @@ canonical:
       note: >
         hướng của căn qua phát biểu (DA40, migration 113) — dùng trục local direction_faces đã khai (GN1, Mạnh 07/11: căn hộ ghi
         hướng ban công, nhà riêng hướng cửa); trigger miền 113 giữ đúng tám mã. Căn góc hai hướng = hai phát biểu, view phân xử
-        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces.
-      checked_on: "2026-11-18"
+        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces. Trên tin (sale_offer_records.direction_faces,
+        TS1 169) CG12 thêm phát biểu từ chữ bài S03, S06 (luật «ban công hướng …»).
+      checked_on: "2026-12-08"
+    view:
+      dd: View
+      note: >
+        view của tin (CG12, migration 170). Tra DD 2.1 02/12: View (Property, danh sách, lookup mở) — dùng tám mã của trục view.
+        Phát biểu là chuỗi mã sắp xếp nối dấu phẩy (khuôn nhãn GN1); trigger miền 170 kiểm từng phần và thứ tự; cột
+        sale_offer_records.view là text[] (string_to_array của giá trị thắng). Chỉ từ chữ bài (e1_rule) ở vòng này. Nội thất và
+        pháp lý của tin là phát biểu furnished (trục furnished_level), documents_available của TS1 (169); CG12 ghi thêm từ chữ bài
+        theo đúng hai trục đó, không mở cột trùng nghĩa (GS phán 08/12).
+      checked_on: "2026-12-08"
     area_id:
       dd: null
       note: >
@@ -548,6 +558,7 @@ enums:
       - { code: universal_property_sub_id, label_vi: "Trục, căn của tin", dd_lookup: UniversalPropertySubId }   # PL36 (131): resource Property, «khoá trục:tầng» hay «khoá trục:*» (ADR-0016 §4)
       - { code: furnished, label_vi: Nội thất, dd_lookup: Furnished }   # TS1 (169): resource Property, giá trị là trục local furnished_level (năm chữ nguồn S06)
       - { code: documents_available, label_vi: Pháp lý, dd_lookup: DocumentsAvailable }   # TS1 (169): resource Property, giá trị là trục local documents_available (chín chữ nguồn S06)
+      - { code: view, label_vi: View, dd_lookup: View }   # CG12 (170): tin, mã trục view sắp xếp (cột text[])
   evidence_tier:
     term_vi: Lớp căn cứ
     dd_field: null
@@ -828,7 +839,7 @@ enums:
   view:
     term_vi: View
     dd_field: View
-    columns: []
+    columns: [sale_offers.view]
     nullable: true
     values:
       - { code: city, label_vi: Thành phố, dd_lookup: City }
