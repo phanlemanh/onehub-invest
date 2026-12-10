@@ -1,5 +1,5 @@
 import { FURNISHED, FURNISHED_LEVEL, LABELS_VI, PROPERTY_TYPE, VOCAB } from "./vocab.generated";
-import { fmtInt, fmtPct } from "./format";
+import { chuDienTichSuyRa, chuKhoangGiaM2, fmtInt, fmtPct } from "./format";
 import type { ReviewImage } from "./ops/review-media";
 
 /**
@@ -270,13 +270,8 @@ export function cauHang(d: Pick<DealChiTiet, "propertyType"> & { rank?: HangGia 
   return `${phan.join(", ")}.`;
 }
 
-/** Một đầu của Khoảng giá/m²: tròn triệu «tr»; dưới một triệu (giá thuê) «nghìn», như `chuGiaM2`. */
-const dauKhoang = (v: number, nghin: boolean): string => (nghin ? fmtInt(v / 1e3) : fmtInt(v / 1e6));
-/** Khoảng giá/m² suy ra (CG16): «45–60 tr/m² · suy ra»; đầu đắt dưới một triệu thì cả khoảng ghi «nghìn/m²». */
-export function chuKhoangGiaM2(k: { low: number; high: number }): string {
-  const nghin = k.high < 1e6;
-  return `${dauKhoang(k.low, nghin)}–${dauKhoang(k.high, nghin)} ${nghin ? "nghìn/m²" : "tr/m²"} · suy ra`;
-}
+/** Khoảng giá/m² suy ra (CG16): hàm chữ dời sang lib/format dùng chung với Invest (GC3); giữ tên ở đây cho Ops. */
+export { chuKhoangGiaM2 };
 /** Dải m² của khoảng (CG16): «≈ 68–92 m² · suy ra · dự án × 2 PN, 40 căn». */
 export function chuDaiSuyRa(k: Pick<KhoangSuyRa, "areaP10" | "areaP90" | "areaN"> & { bedrooms?: number | null; pnNhom?: number | null }): string {
   const pn = k.bedrooms ?? k.pnNhom ?? null;
@@ -293,7 +288,7 @@ export function chuNhanTat(t: Pick<TrangThaiSuyRa, "doDungPct">): string {
 }
 
 /** Dải m² suy ra (CG10): «≈ a–b m² · suy ra», a, b = p10, p90 làm tròn. */
-export const chuDaiM2 = (d: { p10: number; p90: number }): string => `≈ ${Math.round(d.p10)}–${Math.round(d.p90)} m² · suy ra`;
+export const chuDaiM2 = (d: { p10: number; p90: number }): string => chuDienTichSuyRa({ low: d.p10, high: d.p90 });
 
 /** Nhãn dòng thước trên trang theo cấp nhóm so sánh: dự án (CG10), toà, phân khu (CG11), còn lại phường. */
 const NHAN_THUOC: Record<string, string> = { du_an: "Thước dự án", toa: "Thước toà", phan_khu: "Thước phân khu" };
