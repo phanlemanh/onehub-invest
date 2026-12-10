@@ -1,44 +1,38 @@
-# Review findings: kho-thuoc-tinh-du-an (round 3)
+# Review findings: kho-thuoc-tinh-du-an (round 4)
 
 ## Trong hợp đồng
 
-- **Hồ sơ áp lên DB máy thu vẫn dùng số chạy thử của bản 162, chưa có số đo trên 171**
+- **Hồ sơ áp vẫn dùng số chạy thử của bản 162: thiếu một trong năm thứ bắt buộc nên chữ ký không phủ việc áp 171**
   AC: AC-9
-  file: `_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/ho-so-ap.md:19`
+  file: `_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/ho-so-ap.md:23`
   severity: medium
   source: conventions
-  detail: Mục §2 tự ghi «Số dưới đây đo trên bản 162 (05/12), chưa đo lại với 171 … chưa có số mới thì hồ sơ thiếu «số chạy thử» và chữ ký không phủ việc áp». Bảng số (băm phát biểu, 738 dòng view, ref_lookup giữ 182, nhánh 4bc153920) vẫn là số của lượt 05/12. Trong khi đó run-log.jsonl dòng 33 cho thấy E9 (`ap-thu-ban-chep.sh`) đã chạy trên 171 ở sha 9312bc12 lúc 2026-12-08T06:01:54Z và thoát 0, nhưng số của lượt đó chưa được chép vào hồ sơ. Theo AGENTS.md / ROADMAP §3 mục 50, chữ ký Cổng Bằng chứng chỉ phủ việc áp khi hồ sơ có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Hồ sơ hiện thiếu «số chạy thử» cho đúng migration sẽ áp (171), nên nếu ký ở trạng thái này thì chữ ký không phủ được việc áp 171 lên DB máy thu.
+  detail: Theo AGENTS.md mục «Ai quyết gì», hồ sơ áp phải có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Thiếu một thứ thì chữ ký Cổng Bằng chứng không phủ việc áp. Mục §2 của hồ sơ tự ghi «Số dưới đây đo trên bản 162 (05/12), chưa đo lại với 171 … chưa có số mới thì hồ sơ thiếu «số chạy thử» và chữ ký không phủ việc áp». Bảng số vẫn là của bản 162, chạy ở nhánh 4bc153920 ngày 05/12. Thực ra E9 đã chạy lại với 171 ở vòng 2 (sha 9312bc12, 08/12) và vòng 3 (sha 9ae160ff, 09/12, run-log dòng 59), cả hai thoát 0. Nhưng không lượt nào chép số đo vào hồ sơ; evidence-report chỉ ghi «ap-thu-ban-chep: xanh». Hệ quả: nếu ký ở trạng thái này thì việc áp 171 lên DB máy thu không có số chạy thử của đúng migration sẽ áp để so «số thật cạnh số chạy thử», trong khi luật bắt dừng khi lệch. Ví dụ dòng `ref_lookup giữ 182` là số của 162 (162 thêm 49 dòng sổ, 171 thêm 48).
 
-- **Hồ sơ áp vẫn mang số chạy thử của bản 162, chưa đo lại với 171, nên chữ ký không phủ việc áp**
+- **Lệnh ke-thua-chu-dau-tu ghi thẳng vào DB máy thu chỉ với --ghi, bỏ qua rào --db-that của lệnh CLI cùng họ**
+  AC: AC-5
+  file: `pipeline/ke-thua-chu-dau-tu.mjs:16`
+  severity: medium
+  source: conventions
+  detail: Lệnh gọi `kiemDich(thamSoTuUrl(url), { dbThat: true })` với `dbThat: true` viết cứng. Trong `pipeline/lib/danh-ba-vat-the.mjs` (dòng 268–274), `kiemDich` chỉ cho DB không phải `oneinvest_*` (tức DB máy thu `oneinvest`) đi qua khi `dbThat` là true. Lệnh CLI cùng họ `danh-ba-vat-the.mjs` (dòng 403–405) lấy cờ này từ `--db-that` do người gõ; chỉ bước chạy đêm (dòng 289) mới viết cứng true. ke-thua-chu-dau-tu là lệnh tay, chưa vào chuỗi chạy đêm, và hồ sơ ghi «ghi thật để DA16». Vậy mà với mặc định `DATABASE_URL` hay một URL trỏ `oneinvest`, chỉ cần `--ghi` là lệnh rút và ghi phát biểu `registry_inherit` trên DB máy thu, không cần cờ xác nhận DB thật. Đây là lệch khỏi mẫu rào đích sẵn có của danh bạ vật thể, ở đúng ranh giới ghi dữ liệu.
+  (AC-5: DB máy thu là máy này nên chưa chắc vi phạm chữ AC.)
+
+- **Hình dạng 6 — đường dẫn hardcode: KTT-AC-8 đối chiếu bản trích DD 2.1 với tệp ở checkout chính của tác giả, không phải cây đang kiểm**
+  AC: AC-8
+  file: `pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs:671`
+  severity: medium
+  source: measurement
+  detail: `const DD_GOC = process.env.DD_JSON ?? join(homedir(), "dev/onehub-invest/research-local/reso/dd-2.1.json")` ghim cứng đường dẫn vào checkout chính `~/dev/onehub-invest` của máy tác giả, trong khi mọi đường khác của tệp (GOC, HOSO, MIG) đều tính từ cây đang chạy. Ca «KTT-AC-8 bản trích DD 2.1 rút đúng từ dd-2.1.json gốc» (dòng 672–688) vì thế đo tệp gốc nằm ngoài cây đang kiểm. Ca này không có `skip`: `assert.ok(existsSync(DD_GOC))` làm nó đỏ ở mọi máy hay cây không có đúng bố cục home đó, như M5, CI hay worktree khác. Trên máy tác giả, nó lại đọc bất cứ thứ gì đang nằm ở checkout chính. Tệp đã được thêm vào pipeline/test-nua.json, nên E10/E10b (nửa A/B của suite) chạy ca này. Kết quả của E8/E10 vì thế phụ thuộc máy chấm, không phụ thuộc cây đang chấm.
+
+- **Hình dạng 4 — khẳng định âm tính đứng một mình: chiều đỏ của E9 chỉ so «khác», không ghim dạng băm**
   AC: AC-9
-  file: `_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/ho-so-ap.md:21`
+  file: `_acceptance/kho-thuoc-tinh-du-an/probes/ap-thu-ban-chep.sh:49`
   severity: low
-  source: bugs
-  detail: Mục 2 «Số chạy thử» tự ghi: «Số dưới đây đo trên bản 162 (05/12), chưa đo lại với 171 … chưa có số mới thì hồ sơ thiếu «số chạy thử» và chữ ký không phủ việc áp». Bảng số (phát biểu cũ 2898003:72bb…, 738 dòng view, ref_lookup giữ 182…) là của nhánh 4bc153920, trước khi làm lại trên nền 169. Bản 171 khác 162 ở CHECK trường, thân hàm 169 và số dòng sổ (48 so với 49). Luật năm thứ (AGENTS.md, ROADMAP §3 mục 50) bắt buộc có số chạy thử của đúng bản sẽ áp. Hồ sơ ở trạng thái này thì việc áp lên DB máy thu chưa đủ điều kiện. Cần chạy lại `probes/ap-thu-ban-chep.sh` với 171 và thay bảng bằng số mới.
+  source: measurement
+  detail: Chiều đỏ của E9 là `khac=$(Q "BEGIN; UPDATE field_assertions ...; $PB; ROLLBACK;")` rồi chỉ kiểm `[ "$khac" != "$pb0" ]`. Phép kiểm chỉ đòi chuỗi ra khác chuỗi trước, không ghim rằng `khac` là một dòng băm hợp lệ dạng `<số>:<md5>` của câu PB. Vì vậy chuỗi rỗng, chuỗi có thêm dòng thẻ lệnh, hay đầu ra lạc của psql đều làm chiều đỏ xanh, dù phép băm chưa hề được chứng minh là nhạy với một dòng bị sửa. Evals.yaml còn tuyên «sửa một dòng phát biểu trên bản chép giữa hai lần băm → lệnh thoát khác 0», nhưng script không chạy lệnh nào để thấy nó thoát khác 0: chỉ có phép so bất đẳng đó.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
-
-- **Ca KTT-AC-8 đọc tệp gitignored theo đường cứng trong thư mục nhà, không skip, nên CI pipeline sẽ đỏ**
-  Người dùng thấy gì: Một phép kiểm của tính năng này đòi một tệp chỉ có trên máy chính, nên trên máy chủ kiểm tự động nó luôn đỏ. Mọi PR sau đó có thể bị chặn dù tính năng không hỏng.
-  Căn cứ: Không mất hay lộ dữ liệu người dùng, chỉ làm kiểm tự động đỏ giả và chặn gộp; sửa sau rẻ nhưng để lâu thì cản mọi PR.
-  file: `pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs`
-  severity: high
-  Đề xuất: new-contract
-
-- **Ca KTT-AC-8 «bản trích DD 2.1» luôn đỏ trên CI: đòi tệp dd-2.1.json gitignored chỉ có ở máy Mac mini**
-  Người dùng thấy gì: Phép kiểm đối chiếu với tệp chuẩn luôn đỏ trên máy chủ kiểm tự động và trên máy chưa chép dữ liệu nghiên cứu. Người làm tiếp sẽ thấy CI đỏ mà không phải do lỗi thật.
-  Căn cứ: Không ảnh hưởng dữ liệu hay người dùng cuối, chỉ gây đỏ giả khi kiểm; sửa rẻ và tự gỡ được bằng cách bỏ qua có ghi lý do.
-  file: `pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs`
-  severity: high
-  Đề xuất: new-contract
-
-- **Hình dạng 4 (khẳng định âm tính đứng một mình, không ghim lời): ca «KTT-AC-2 sai loại nút» chỉ kiểm lời lỗi có chứa khoá nút, không ghim lời «loại … không thuộc resource»**
-  Người dùng thấy gì: Phép kiểm việc từ chối ghi sai loại nút hơi lỏng: một lỗi khác cũng có thể làm nó xanh. Hệ thống vẫn từ chối đúng, chỉ là bộ kiểm có thể bỏ sót nếu luật này hỏng.
-  Căn cứ: Không ảnh hưởng người dùng hiện tại, chỉ giảm khả năng phát hiện lỗi sau này; ghi lại rồi siết khi có dịp là đủ.
-  file: `pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs`
-  severity: low
-  Đề xuất: known-limits
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

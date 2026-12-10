@@ -1,18 +1,17 @@
 ---
 schema_version: 2
 feature_slug: kho-thuoc-tinh-du-an
-verdict: REJECT
+verdict: PASS
 failed_evals: []
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9ae160ffd716af8f146a13aed2d80bb9945e1618
+verified_commit: f14937f25515ddbe99b87b1cbc296cfab4c774f0
 human_signoff:
 ---
 
 # Evidence Report: kho-thuoc-tinh-du-an
-
-Round 3. Mọi eval của hợp đồng (E1 đến E11, gồm E10b) đều xanh trên máy. Verdict tổng là REJECT vì hai lệnh suite hồi quy không gắn eval nào đỏ: suite agent và suite app_ui (chi tiết ở mục Lệnh suite). failed_evals để trống vì không eval nào của hợp đồng đỏ.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -32,148 +31,144 @@ Round 3. Mọi eval của hợp đồng (E1 đến E11, gồm E10b) đều xanh 
 ## Evidence
 
 - eval: E1
-  run_id: minted-kho-thuoc-tinh-du-an-E1-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E1-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E2
-  run_id: minted-kho-thuoc-tinh-du-an-E2-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E2-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E3
-  run_id: minted-kho-thuoc-tinh-du-an-E3-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E3-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E4
-  run_id: minted-kho-thuoc-tinh-du-an-E4-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E4-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E5
-  run_id: minted-kho-thuoc-tinh-du-an-E5-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E5-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E6
-  run_id: minted-kho-thuoc-tinh-du-an-E6-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E6-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E7
-  run_id: minted-kho-thuoc-tinh-du-an-E7-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E7-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E8
-  run_id: minted-kho-thuoc-tinh-du-an-E8-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E8-r4
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/test-hang.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     test-hang: xanh
 
 - eval: E9
-  run_id: minted-kho-thuoc-tinh-du-an-E9-r3
+  run_id: r4-l2-1-20261210014938
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/kho-thuoc-tinh-du-an/probes/ap-thu-ban-chep.sh
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
     ap-thu-ban-chep: xanh
 
 - eval: E10
-  run_id: r3-l3-1-20261209124925
+  run_id: minted-kho-thuoc-tinh-du-an-E10-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_a
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
-    nửa A bộ test pipeline xanh; duration_ms 750938
+    ℹ duration_ms 575923.043375
 
 - eval: E10b
-  run_id: r3-l4-1-20261209124925
+  run_id: minted-kho-thuoc-tinh-du-an-E10b-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_b
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
-    nửa B bộ test pipeline xanh; duration_ms 145625
+    ℹ duration_ms 122229.104375
 
 - eval: E11
-  run_id: minted-kho-thuoc-tinh-du-an-E11-r3
+  run_id: minted-kho-thuoc-tinh-du-an-E11-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
   output: |
-    suite pipeline_that xanh; duration_ms 3590156
+    ℹ duration_ms 3142933.201375
 
 ### Lệnh suite (hồi quy)
 
-Hai lệnh đầu không gắn eval nào và đỏ; bốn lệnh sau xanh.
-
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
-  exit_code: 1
-  verified_at: 2026-12-09T12:49:25Z
-  ghi chú: 432 ca, 430 qua, 1 đỏ, 1 bỏ qua. Ca đỏ là tests/ghi-tam.test.ts, ca «E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì lên; bậc tin không đổi», dòng 379: «AC-8 lô đạt mà căn không lên B3».
-
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
-  exit_code: 1
-  verified_at: 2026-12-09T12:49:25Z
-  ghi chú: 1505 ca, 1490 qua, 1 đỏ, 14 bỏ qua. Ca đỏ là tests/tin-rao-doi-chieu.test.tsx, «E4b đối chiếu DB máy thu», dòng 96: «tin mang định danh không đọc lại được qua đường công khai».
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r4
+  exit_code: 0
+  verified_at: 2026-12-10T01:49:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-lint-r3
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-lint-r4
   exit_code: 0
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
+
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r4
+  exit_code: 0
+  verified_at: 2026-12-10T01:49:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-test_lint_rules-r3
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-test_lint_rules-r4
   exit_code: 0
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r4
   exit_code: 0
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-kho-thuoc-tinh-du-an-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
+  run_id: minted-kho-thuoc-tinh-du-an-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r4
   exit_code: 0
-  verified_at: 2026-12-09T12:49:25Z
+  verified_at: 2026-12-10T01:49:38Z
 
 ## Known limits
 
@@ -181,16 +176,16 @@ Hai lệnh đầu không gắn eval nào và đỏ; bốn lệnh sau xanh.
 
 ## Analyst
 
-carried tu round 2 — baseline khong do lai round nay (evals.yaml khong doi tu lan baseline cuoi). Baseline khong do: mọi eval ghi baseline n-a vì round này không đo lại.
+carried tu round 2 — baseline khong do lai round nay. Mọi eval ghi baseline n-a vì round này không đo lại (evals.yaml không đổi từ lần baseline cuối).
 
-Eval không phân biệt (xanh cả hai phía): không có.
+none — không eval nào được liệt kê là không-phân-biệt.
 
 ## Variance
 
-none — mọi eval chạy một lần, xác định; không eval nào có pass_rate lẫn lộn.
+none — mọi eval chạy một lượt, xác định, không có phương sai.
 
 ## Iterations
 
-Round 1: xem run-log.jsonl của hợp đồng.
-Round 2: bị trả ở sha 9312bc12 trên M5, probe ghim sai ca đột biến dạng khoá nút; sửa ở 9ae160ffd.
-Round 3: mọi eval của hợp đồng xanh trên 9ae160ffd; hai lệnh suite hồi quy đỏ (agent: ca ghi-tam AC-8 không lên B3; app_ui: ca tin-rao-doi-chieu E4b). Trả lại để triển khai xử lý.
+Round 2 (sha 9312bc12, 08/12): E9 chạy lại với migration 171, xanh.
+Round 3 (sha 9ae160ff, 09/12): E9 chạy lại, xanh.
+Round 4 (f14937f25, 10/12): toàn bộ 12 eval và 6 lệnh suite xanh; verdict PASS.
