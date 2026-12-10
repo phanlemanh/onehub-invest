@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1628d9b27782f00eae0cec0108f41784d22c5400
+verified_commit: b8769eb582a423a40a7552a32f4e359041a80db8
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -260,3 +260,7 @@ sha: fbbd053437a5f660d001426f195a04726603a44b · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-10, do lấy main lần hai (GS gộp 1628d9b2 trên Mac mini); main đổi 6 tệp ops-facts/nhịp sống trong paths của ON19
 run_id: repin-20261210T010534Z-93490
 sha: 1628d9b27782f00eae0cec0108f41784d22c5400 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-10, do lấy main lần ba (GS gộp b8769eb5 trên Mac mini, main 82946091); CG12 #672 đổi 26 tệp trong paths của ON19
+run_id: repin-20261210T024731Z-69583
+sha: b8769eb582a423a40a7552a32f4e359041a80db8 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng
