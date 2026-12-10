@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2060eb8e2e78dd6bc266609f78d4dd007885229a
+verified_commit: f132689d638ce59409921c1d69672a47038260fb
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -171,3 +171,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1, E2, E3, E4, E5 đều đạt; không eval nào hỏng. Không có judgment item nên không có panel giám khảo cần người chốt.
+
+### Re-pin lần 1 — 2026-12-10, do ghim lại sau lấy main 759eda607, lượt 2 sau khi nối node_modules (giải xung đột S10, S16; E3 đổi theo hành vi main, chờ Mạnh duyệt)
+run_id: repin-20261210T110254Z-64809
+sha: f132689d638ce59409921c1d69672a47038260fb · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
