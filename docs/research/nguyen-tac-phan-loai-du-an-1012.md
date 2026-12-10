@@ -1,0 +1,112 @@
+# Nguyên tắc phân loại dự án VN theo RESO DD 2.1 — thảo luận 10/12
+
+> Trạng thái: **N1–N5 Mạnh tạm chốt 10/12** (lời «Tạm chốt», phiên thảo luận phân loại, chưa có mã). H1–H5, P1–P5 là
+> khuyến nghị, **chưa chốt**. Tài liệu này chưa sửa ROADMAP §3, ADR hay luật L1–L12; chỉ thành luật khi Mạnh chốt rõ.
+> Bản tra: `research-local/reso/dd-2.1.json` (generatedOn 2026-10-07), tra 10/12. Định nghĩa DD dưới đây là diễn giải,
+> không chép nguyên văn (EULA RESO).
+
+## 1. Năm nguyên tắc (tạm chốt)
+
+| # | Nguyên tắc | RESO DD 2.1 |
+|---|---|---|
+| N1 | Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê | `UniversalPropertyId` (bất động sản trọn) / `UniversalPropertySubId` (phần con) |
+| N2 | Một cấp đứng trên đúng một trong ba căn cứ, mỗi căn cứ một chuỗi, không trộn: pháp lý · công trình · thị trường | Ba chuỗi của DD: `TaxTract → TaxBlock → TaxLot → ParcelNumber` · `Building` · `MLSAreaMajor/Minor → SubdivisionName → ComplexName` |
+| N3 | Cấp xác định bằng căn cứ và quan hệ chứa, không bằng tên gọi; tên nguồn là bí danh | DD định nghĩa cấp bằng nghĩa; tên chỉ là field chữ |
+| N4 | Hình thức sở hữu chia nhánh; loại hình là thuộc tính | `CommonInterest` (`Condominium` · `PlannedDevelopment` · `None`); `PropertySubType` là field |
+| N5 | Giao dịch, trạng thái, thời gian không là cấp; một kỳ thành dự án con chỉ khi có căn cứ pháp lý hay chủ đầu tư riêng | `Property` là tin; `StandardStatus`; `DevelopmentStatus`, `PropertyCondition` |
+
+Bằng chứng xuất phát: bốn nguồn kho dùng «toà», «khu», «dãy» cho bốn độ mịn (S16 «toà» thấp tầng là cả khu, S09 «toà» là dãy;
+số đo 02/12, `audit-cap-du-an-phan-khu-0212.md` §6.4); 25 «toà» S16 chứa 15.187 căn. Phản chứng: phân cấp theo tên, theo
+chiều cao hay lấy loại hình làm cấp đều sai ở ít nhất một ca (khu S16 COXANH, shophouse chân đế, dự án có nhiều loại hình).
+
+Giới hạn: khung pháp lý (quyết định đầu tư, quy hoạch 1/500, cấp sổ căn hộ và thửa, thời hạn đất thương mại dịch vụ) mới nêu
+theo nguyên tắc chung, chưa đối chiếu từng điều của Luật Nhà ở, Luật Kinh doanh BĐS, Luật Đất đai.
+
+## 2. Thang cấp và ánh xạ RESO (khuyến nghị P1–P5, chưa chốt)
+
+| Cấp VN | Chuỗi (N2) | RESO |
+|---|---|---|
+| Dự án cha (đại đô thị) | thị trường | `MLSAreaMinor` khi xuất (P1); cha–con là extension |
+| Dự án (dự án con nếu có) | pháp lý | `SubdivisionName`; mã quy hoạch 1/500 → `TaxTract` (P2) |
+| Phân khu, cụm | thị trường | `ComplexName`/`ComplexId` (cấp gần toà nhất) |
+| Toà | công trình | `BuildingName`/`BuildingKey`, UPI |
+| Tầng · trục · căn | công trình | `UnitFloorLocation` · extension `Stack` · `UnitNumber` + SubId |
+| Loại căn, mẫu | thuộc tính | `BuilderModel`, `PropertyUnitTypes` (P4) |
+| Dãy · lô · thửa (thấp tầng) | pháp lý | `TaxBlock` · `TaxLot` · `ParcelNumber` (P3) |
+| Nhà trên lô | công trình | một `Building`, UPI không SubId |
+| Loại dự án | thuộc tính | extension, bí danh `PropertyCategory`/`CurrentUse` (P5) |
+
+## 3. Áp vào bốn dự án
+
+Cấu trúc lấy từ danh bạ kho (Ocean Park 1, Grand Park: `audit-cap-du-an-phan-khu-0212.md` B5) và nguồn công khai (Ecopark,
+Celadon City — các trang rao và báo lệch nhau về tên, số toà; phải đối chiếu với nguồn danh mục trước khi nạp).
+
+### 3.1 Vinhomes Ocean Park 1 — đại đô thị nhiều kỳ, vắt hai tỉnh
+
+| Cấp | Nút | Chuỗi | RESO |
+|---|---|---|---|
+| Dự án cha | Ocean Park (OP1 + OP2 + OP3) | thị trường | `MLSAreaMinor = Ocean Park` |
+| Dự án | Ocean Park 1 (VN-HN); OP2, OP3 (VN-66) là anh em | pháp lý | `SubdivisionName = Vinhomes Ocean Park 1` |
+| Phân khu | The Sapphire, Ruby, The Zurich, The Paris, The London, The Beverly, The Pavilion | thị trường | `ComplexName` khi toà treo thẳng |
+| Cụm | S1, S2 (trong The Sapphire), R1 | thị trường | `ComplexName = S1` (gần toà nhất); The Sapphire thành extension |
+| Toà | S1.03 … | công trình | `BuildingName = S1.03`, UPI |
+| Căn | S1.03-xx11 | công trình | `UnitNumber`, SubId `<trục>:<tầng>`, `CommonInterest = Condominium` |
+| Phân khu thấp tầng | Ngọc Trai, San Hô, Sao Biển, Hải Âu, Biển Hồ, Hải Đăng | thị trường | `ComplexName` |
+| Dãy · lô | mã quy hoạch của dãy, số lô | pháp lý | `TaxBlock` · `TaxLot` |
+| Nhà | một liền kề, biệt thự | công trình | một `Building`, UPI không SubId, `CommonInterest = PlannedDevelopment` |
+
+### 3.2 Vinhomes Grand Park — khu đô thị chứa dự án của chủ đầu tư khác
+
+| Cấp | Nút | Chuỗi | RESO |
+|---|---|---|---|
+| Dự án cha | Grand Park (chỉ khi có dự án con) | thị trường | `MLSAreaMinor = Grand Park` |
+| Dự án | Vinhomes Grand Park (phần của Vinhomes) | pháp lý | `SubdivisionName = Vinhomes Grand Park` |
+| Dự án con | Lumière Boulevard, Masteri Centre Point (thương hiệu Masterise) | pháp lý, chủ đầu tư | `SubdivisionName = Lumière Boulevard` |
+| Phân khu cao tầng | The Rainbow, The Origami, The Beverly, The Beverly Solari, Glory Heights | thị trường | `ComplexName` |
+| Cụm | S1 … (The Rainbow), S5–S10 (The Origami) | thị trường | `ComplexName = S1` |
+| Toà · căn | S1.01 … | công trình | `BuildingName`, SubId, `Condominium` |
+| Phân khu thấp tầng | The Manhattan, The Manhattan Glory | thị trường | `ComplexName` |
+| Nhà | liền kề, biệt thự | công trình | UPI không SubId, `PlannedDevelopment` |
+
+### 3.3 Ecopark — một dự án pháp lý lớn, một chủ đầu tư
+
+| Cấp | Nút | Chuỗi | RESO |
+|---|---|---|---|
+| Dự án | Ecopark (một dự án khoảng 499 ha, một chủ đầu tư) | pháp lý | `SubdivisionName = Ecopark` |
+| Dự án cha | — (không có: một dự án, một chủ đầu tư) | — | — |
+| Phân khu | Quận Đảo, Aqua Bay, West Bay, Rừng Cọ … (cần đối chiếu) | thị trường | `ComplexName` |
+| Cụm, toà | Sky Oasis, Solforest, Haven Park; toà trong cụm | thị trường; công trình | `ComplexName` (cụm), `BuildingName` |
+| Nhà | biệt thự đảo, nhà phố thương mại | công trình | UPI không SubId, `PlannedDevelopment`; shophouse thấp tầng `StructureType = MixedUse` |
+
+### 3.4 Celadon City — khu đô thị chỉ cao tầng, kỳ trong phân khu
+
+| Cấp | Nút | Chuỗi | RESO |
+|---|---|---|---|
+| Dự án | Celadon City (khoảng 82 ha, Gamuda Land) | pháp lý | `SubdivisionName = Celadon City` |
+| Phân khu | Ruby, Emerald, Diamond, The Glen | thị trường | `ComplexName` khi toà treo thẳng |
+| Cụm | Diamond Alnata, Diamond Alnata Plus, Diamond Centery, Diamond Brilliant (kỳ trong Diamond) | thị trường | `ComplexName = Diamond Alnata Plus`; Diamond thành extension |
+| Toà · căn | toà trong cụm | công trình | `BuildingName`, SubId, `Condominium` |
+| Trung tâm thương mại liền kề | chủ đầu tư khác | pháp lý, chủ đầu tư | dự án riêng (hoặc dự án con nếu xác minh cùng khu quy hoạch) |
+
+## 4. Chứng minh ánh xạ đúng tiêu chí
+
+| Phép thử | Ocean Park 1 | Grand Park | Ecopark | Celadon City |
+|---|---|---|---|---|
+| N1 đơn vị gốc | căn hộ có SubId; liền kề không | như OP1 | căn hộ; biệt thự đảo | chỉ căn hộ |
+| N2 mỗi nút một căn cứ | dự án pháp lý; phân khu, cụm thị trường; toà công trình | như OP1; dự án con có chủ đầu tư riêng | như OP1 | như OP1 |
+| N3 cấp theo quan hệ chứa | khu S16 «SAOBIEN» chứa hàng nghìn nhà → phân khu, không là toà | «S1» chứa S1.01… → cụm, không là toà | Sky Oasis chứa nhiều toà → cụm | Diamond Alnata Plus chứa bốn toà → cụm |
+| N4 sở hữu chia nhánh | `Condominium` + `PlannedDevelopment` trong cùng dự án | như OP1 | như OP1 | chỉ `Condominium` |
+| N5 kỳ không là cấp, trừ khi có căn cứ riêng | OP1, OP2, OP3 có pháp lý và tỉnh riêng → dự án con | Beverly Solari, Glory Heights cùng chủ đầu tư → phân khu; Lumière Boulevard khác thương hiệu, mở bán riêng → dự án con | không có kỳ pháp lý riêng → không có cha | Ruby, Emerald, Diamond cùng chủ đầu tư → phân khu; Alnata Plus là kỳ → cụm |
+| Gập RESO (L11) | `SubdivisionName = OP1`, `ComplexName = S1`, The Sapphire extension | `SubdivisionName` = Vinhomes Grand Park hoặc dự án con; `ComplexName` = cụm | `SubdivisionName = Ecopark`, `ComplexName` = cụm | `SubdivisionName = Celadon City`, `ComplexName` = cụm |
+
+Bốn dự án phủ bốn hình cây khác nhau: có cha nhiều tỉnh (OP1) · cha chứa dự án khác chủ đầu tư (Grand Park) · một dự án lớn
+không cha (Ecopark) · chỉ cao tầng, kỳ trong phân khu (Celadon City). Cả bốn đều gán được cấp duy nhất cho mọi nút bằng N1–N5,
+không cần cấp mới, và mọi cấp gập được về field DD 2.1 hoặc extension đã có trong sổ ADR-0013 §9.
+
+## 5. Còn mở
+
+- Xác minh «khác chủ đầu tư hay mở bán riêng» của Lumière Boulevard, Masteri Centre Point bằng nguồn danh mục hay hồ sơ pháp
+  lý, không bằng tên thương hiệu.
+- Danh sách phân khu Ecopark, Celadon City: nguồn công khai lệch nhau, cần nguồn danh mục chủ đầu tư.
+- H1–H5, P1–P5: chờ Mạnh.
+- Đối chiếu điều luật cụ thể cho khung pháp lý ở §1.
