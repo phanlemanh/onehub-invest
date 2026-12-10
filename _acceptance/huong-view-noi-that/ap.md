@@ -108,3 +108,28 @@ SELECT count(*) FROM field_assertions WHERE field = 'view' AND retracted_at IS N
 ```bash
 node pipeline/scripts/do-phu-dac-diem.mjs --ban-chep --giu-db oneinvest_suite_hvndo --kiem
 ```
+
+## Kết quả áp thật
+
+170 áp lên DB máy thu 2026-12-10 05:09:59Z (phiên U2, trong lượt khoá s4 của U2; Mạnh cho áp, gõ ở phiên giám sát: «CG12: cho áp 170
+lên DB máy thu»), từ checkout chính ở `main` 10dade5e5 (170 và hai transform không đổi so với `main` khi ghi dòng này), psql thoát 0 ở
+lần đầu; rồi chạy hai transform và lệnh kiểm sau. Sao lưu `~/onehub-backups/db/truoc-cg12-170-20261210T050950Z.dump`. Nguồn số: báo cáo
+của phiên U2 gửi phiên này và giám sát; phiên này đối chiếu, không chạy lại.
+
+| Số | Thử (E9 vòng 5, bản chép 09/12) | Thật (máy thu 10/12) |
+|---|---:|---:|
+| transform-chotot: phát biểu S06 thêm | 99.670 (rút 0) | 101.658 (rút 0) |
+| transform-zalo: phát biểu đặc điểm từ chữ | 107.217 | 110.752 |
+| Phát biểu `view` sống | 47.049 | 48.950 |
+| Lệch cột so phát biểu | 0 | 0 |
+| Tin có `view` S03 bán · thuê dài hạn | 1.801 · 528 | 1.888 · 545 |
+| Tin có `view` S06 bán · thuê dài hạn | 4.463 · 5.042 | 4.551 · 5.156 |
+| S06 căn hộ bán: tin · view | 14.116 · 3.626 (25,7%) | 14.384 · 3.702 (25,7%) |
+| S06 căn hộ bán: hướng · nội thất · pháp lý | 29,1% · 75,7% · 77,0% | 29,0% · 75,8% · 76,8% |
+| S03 căn hộ bán: tin · view | 4.213 · 1.607 (38,1%) | 4.387 · 1.686 (38,4%) |
+| S03 căn hộ bán: hướng · nội thất · pháp lý | 3,9% · 24,9% · 11,9% | 3,9% · 24,9% · 11,8% |
+
+Khớp: tỉ lệ view lệch tối đa 0,3 điểm, lệch cột 0 ở cả hai; số đếm cao hơn 2–4% theo lượng tin mới (máy thu mới hơn bản chép chừng
+một ngày: S06 căn hộ bán +268 tin, S03 +174). Không có ô nào phải dừng.
+
+Phần cloud (`docs/ops/cloud-schema-catchup-2026-12-02-huong-view.sql` rồi lượt sync thường) chưa chạy: giám sát báo Mạnh trước khi chạy.
