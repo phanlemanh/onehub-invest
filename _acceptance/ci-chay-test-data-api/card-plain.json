@@ -1,0 +1,5 @@
+{
+  "feature_plain": "Mỗi PR từ nay chạy 58 trên 65 ca test của API công khai trong CI, job đỏ khi một ca đỏ; bảy ca cần dữ liệu thật bỏ qua đúng tên tới hàng HT62.",
+  "analyst_plain": "",
+  "scope_plain": "Những việc cố ý để ngoài lượt này, đã duyệt ở Cổng Phạm vi:"
+}

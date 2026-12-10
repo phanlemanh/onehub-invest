@@ -1,0 +1,114 @@
+schema_version: 1
+slug: hang-gia-tren-trang-tin
+# Mọi ca của app/tests/hang-gia-tren-trang-tin.test.tsx mang tiền tố «HG1-AC-<n> »; một lệnh chạy cả tệp.
+# Fixture dựng bằng chính bên ghi thật: dòng hạng nạp qua câu SQL của pipeline/sql/422_price_rank_du_an.sql trên lược đồ tạm
+# (round-trip, như CG7), không chép tay khuôn bảng hạng; tập tin viết trước, mỗi ô ma trận một assert.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-deal.tsx, app/src/components/listing/offer-body.tsx, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Ma trận viết trước cấp dự án × {X = 12,0 · 0 · 0,03 · −8,4 · 50,0 · −50,0}: HTML dựng thật của Trang tin có đúng một dòng với chuỗi viết tay tương ứng («thấp hơn trung vị 12,0%», «ngang trung vị» cho cả 0 và 0,03, «cao hơn trung vị 8,4%», hai biên 50 có câu), n bằng dòng hạng. Đối chứng đỏ: bản sao hàm câu đảo dấu thì ca đỏ, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-deal.tsx, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Hai tin viết trước, dòng hạng sinh bằng câu 422 thật trên lược đồ tạm (nhóm phường đủ 10, nhóm dự án dưới 5 → cấp phường; nhóm dự án đủ 10 → cấp dự án): tin cấp phường dùng tên phường, tin cấp dự án dùng tên dự án; mỗi tin một assert chuỗi viết tay. Đối chứng đỏ: hàm câu lấy tên phường cho mọi cấp thì tin cấp dự án đỏ, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/components/listing/offer-deal.tsx, app/src/components/listing/offer-body.tsx, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Tin giá tốt: HTML Trang tin có Badge «Giá tốt» và đúng MỘT chuỗi «So với» (đếm số lần xuất hiện = 1). Đối chứng đỏ: bỏ điều kiện loại tin giá tốt thì đếm ra 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-deal.tsx, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Sáu tin viết trước (không dòng hạng; dòng phường phần trăm NULL; dòng dự án nút không tên; X = 50,1; X = 50,06; X = −62,0): HTML Trang tin không có chuỗi «So với» và không có «chưa có» (mỗi tin một assert); đối chứng dương: tin X = 50,0 và X = 50,04 có câu; đối chứng đỏ: bỏ trần trong hàm câu thì tin X = −62,0 đỏ, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/components/listing/offer-deal.tsx, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Phần tử chứa dòng HG1 ở ba chiều không nằm trong Badge và không mang lớp màu trạng thái (success, warning, destructive); có lớp text-muted-foreground."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.hg1_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/**, app/tests/hang-gia-tren-trang-tin*]
+    expected: "Trên cùng tập viết trước: thứ tự mã, tổng, công tắc giá tốt, tập Badge và dòng vị trí của thẻ (chế độ thường, deal=1, Tin cùng tiêu chí) bằng danh sách viết tay commit trước khi sửa loader; khoá mỗi dòng PublicOffer của danh sách không đổi. Đối chứng đỏ: thêm câu HG1 vào thẻ thì ca đỏ nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/listing/**]
+    steps:
+      - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Trang tin một tin cấp dự án thấp hơn trung vị ở 1280 px sáng → evidence/E7-step1.png; chép nguyên văn dòng so sánh"
+      - "Trang tin một tin cấp phường cao hơn trung vị ở 1280 px sáng → evidence/E7-step2.png"
+      - "Trang tin một tin giá tốt → evidence/E7-step3.png (một khối CG7, không dòng thứ hai)"
+      - "Tin ở bước 2 ở 390 px tối → evidence/E7-step4.png; ghi scrollWidth và clientWidth"
+    expected: "Dòng so sánh đọc được, chữ trung tính, số không bị cắt; tin giá tốt chỉ một khối; 390 px không cuộn ngang."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.hg1_dem_may_thu
+    long_running: 45
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/offer-deal.tsx, _acceptance/hang-gia-tren-trang-tin/probes/**]
+    expected_exit: 4
+    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY): mười ô năm thị trường × Bán, Cho thuê × (cấp × chiều), số tin có dòng HG1 do hàm câu trên dòng loader thật trả bằng câu đếm độc lập probes/dem-hang.sql theo luật AC-1…AC-4; in bảng, tổng. Mã thoát (thu phạm vi vòng 3, GS phán 2026-12-06, chờ Mạnh duyệt lại Cổng Phạm vi): 0 khi lệch 0 mọi ô, hai tập bằng nhau, mọi đối chứng đỏ đúng kỳ vọng và tổng theo cấp × chiều nằm trong ±3% của số ghim theo bản chép 04/12 12:35Z, sha256 91143f51…, đếm lúc 2026-12-04T19:10:51Z (dự án 2.844 thấp · 346 ngang · 4.548 cao; phường 37.838 thấp · 2.034 ngang · 31.562 cao; tổng 79.172); 4 khi mọi điều trên đạt, chỉ trừ tổng lệch quá ±3% số ghim — câu đếm lọc 30 ngày theo now() nên tổng trôi giảm theo giờ trên bản chép đứng yên, Known limit có tên của hợp đồng, đo lại ở hợp đồng mới «câu đếm mốc cố định»; 1 cho mọi lỗi khác, có hay không kèm lệch số ghim. Mã kỳ vọng là 4 (đạt-có-giới-hạn); thoát 0 là giới hạn đã khai không còn. Hai chiều của tập: mọi tin của câu đếm đọc được qua loader, và tổng tin hiện công khai loader trả (toàn tập, theo loại tin, đo trước và sau câu đếm) bằng số tin của câu đếm — hoặc nằm giữa hai lần đo khi cửa sổ 30 ngày trôi — sai thì thông điệp «một bên sót tin»; đối chứng đỏ: câu đếm bỏ cửa sổ 30 ngày bị phép so tập bắt. Đối chứng đỏ trong cùng lệnh, đi qua cùng bộ so ô: kỳ vọng bỏ trần 50 thì probe báo lệch, thông điệp nêu ô. Đối chứng mã thoát trong cùng lệnh, cùng hàm chấm trên chính dữ liệu đo: cấy một ô lệch phải ra 1, không ra 4; bỏ phép so số ghim phải ra 0 (1 khi lượt có lỗi khác); sai thì thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.suite.app
+    paths: [app/src/**, app/tests/**]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui và test slug URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.design.hg1_gate
+    paths: [app/src/components/listing/offer-deal.tsx, app/src/components/listing/offer-body.tsx]
+    expected: "exit 0; design gate trên hai tệp giao diện của vòng, mỗi lần PASS, không P0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/components/listing/**]
+    expected: "exit 0; sàn thiết kế M1 không báo hex thô mới trên tệp giao diện vòng chạm."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.hg1_dem_cloud
+    status: not-run
+    paths: [app/src/lib/offers-public.ts, _acceptance/hang-gia-tren-trang-tin/probes/**]
+    expected: "Chạy SAU khi PR gộp và Vercel triển khai: đếm chỉ đọc trên cloud TOÀN TẬP tin hiện công khai qua loader thật, số tin có dòng HG1 theo cấp × chiều so câu đếm độc lập cùng luật; lệch 0; ghi số vào hồ sơ áp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [app/src/**, app/tests/**]
+    expected: "Bộ test app xanh trên DB thử, gồm can-gia-tot-invest (CG7 không đổi), tin-rao-giao-dien và hang-gia-tren-trang-tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

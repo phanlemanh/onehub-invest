@@ -19,6 +19,7 @@ import { docSwap } from "./lib/swap-state.mjs";
 import { luong7, parseLog, zaloFlow } from "./lib/ops-flow.mjs";
 import { readAiCalls } from "./lib/ai-calls.mjs";
 import { readFreshness } from "../scripts/lib/freshness.mjs";
+import { doNhipS03 } from "../scripts/lib/nhip-song.mjs";
 import { readLaunchdJobs, readLockdown, readRecords24h, readReviewQueue, readS03Allowlist } from "../scripts/lib/ops-local.mjs";
 
 const ROOT = process.env.ONEINVEST_ROOT ?? "/Users/manhphan/dev/one-invest";
@@ -265,6 +266,14 @@ async function main() {
 
   // ON4 (ADR-0014, Hỏi-1 = A): khối s03 — N nhóm bật theo `readS03Allowlist` và số đếm từng nhóm; CHỈ tên nhóm (tầng C),
   // không mã nhóm, không tài khoản. Handler thiếu tên kênh thì ghi mã nhóm vào group= → tên ấy thành null.
+  // VH2 `nhip-song-tach-slo`: kênh S03 còn gửi bản thu không (khác SLO 72 giờ của khối freshness). Không đọc được thư mục → ném,
+  // khối ghi `error`, không bao giờ rơi về «sống». Chỉ mã S03, không tên thư mục hay đường dẫn.
+  const livenessBlock = await measure(async () => {
+    const n = doNhipS03({ now, thuMuc: path.join(ROOT, "collector/snapshots") });
+    if (n.status === "khong-do-duoc") throw new Error(n.reason);
+    return { items: [n] };
+  });
+
   const s03Block = await measure(async () => {
     const z = zaloCfg?.channels?.zalouser;
     if (!z) throw new Error("cấu hình OpenClaw không đọc được hoặc thiếu channels.zalouser");
@@ -300,6 +309,7 @@ async function main() {
       s03: s03Block,
       dataFlow: dataFlowBlock,
       aiCalls: aiCallsBlock,
+      liveness: livenessBlock,
     },
   };
   // NT2: bộ soát tầng A chung (pipeline/lib/tier-a-guard.mjs) — còn tên nguồn thật thì dừng trước khi gửi.

@@ -1,0 +1,3 @@
+{
+  "feature_plain": "Nhánh chính lại xanh và bản Vercel production build lại được: test khách API ở Ops tự bỏ qua khi CI không có DB thử, phần data-api đi ra kho công khai không còn chứa tên nguồn S03, và bản build của app không còn kéo mã data-api vào."
+}

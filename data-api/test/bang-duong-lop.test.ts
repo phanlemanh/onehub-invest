@@ -136,16 +136,17 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
       const l = soatDong(d, ten, r.status, await r.text(), chay !== truoc);
       if (l) loi.push(l);
     }
-    // Khoá sai: auth chặn (401) trước khi tra bảng lớp.
-    process.env.DATA_API_KEYS = "pb12-khoa-dung";
+    // Thiếu khoá ở chế độ tra DB: auth chặn (401) trước khi tra bảng lớp. PB14: khoá nằm ở api_keys, không còn DATA_API_KEYS;
+    // gửi không khoá để ca không phụ thuộc DB thử có bảng khoá hay chưa (--chay chép DB chung, chưa áp 141).
+    process.env.DATA_API_AUTH = "db";
     try {
       for (const d of CAY_GOI) {
-        const r = await a.request(d, { headers: { "x-api-key": "pb12-khoa-sai" } });
+        const r = await a.request(d);
         const l = soatKhoaSai(d, ten, r.status, await r.text());
         if (l) loi.push(l);
       }
     } finally {
-      delete process.env.DATA_API_KEYS;
+      delete process.env.DATA_API_AUTH;
     }
   }
   // Đối chứng: 16 đường đã khai không bị đóng; đường không khớp route nào vẫn 404.

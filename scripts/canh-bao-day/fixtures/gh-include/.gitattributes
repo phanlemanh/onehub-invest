@@ -1,0 +1,3 @@
+# 401.txt chép nguyên byte từ gh 2.97.0 thật: dòng trạng thái kết thúc LF, các header kết thúc CRLF.
+# Giữ nguyên byte, không chuẩn hoá xuống dòng (máy có text=auto toàn cục sẽ báo tệp đổi ngay sau clone).
+401.txt -text

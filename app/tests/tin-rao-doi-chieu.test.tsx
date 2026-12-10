@@ -7,7 +7,7 @@ import { join } from "node:path"
 import { after, test } from "node:test"
 import pg from "pg"
 
-import { OFFER_RECENT_DAYS, OFFER_SALE_MIN_VND, OFFER_SORTS, type OfferSort, type PublicOffer } from "../src/lib/offers-filters"
+import { OFFER_RECENT_DAYS, OFFER_SALE_MIN_VND, OFFER_SORTS, OFFERS_MAX_OFFSET, type OfferSort, type PublicOffer } from "../src/lib/offers-filters"
 import { getOfferPhone, getPublicOffers } from "../src/lib/offers-public"
 import { pool } from "../src/lib/db"
 import { guardValues, tokensFromEntries } from "../../pipeline/lib/tier-a-guard.mjs"
@@ -36,11 +36,32 @@ async function napDanhSachChe(c: pg.Client) {
 // Tin đang hiện mà biểu thức che của sync coi tên người bán là định danh nguồn.
 async function tinMangDinhDanh(c: pg.Client, kind: string, tokens: unknown[]) {
   const { rows } = await c.query(
-    `SELECT o.offer_id, o.area_id, a.parent_id FROM sale_offers o JOIN areas a ON a.id = o.area_id
+    `SELECT o.offer_id, o.area_id, a.parent_id, o.price_vnd::text AS price_vnd, o.property_type FROM sale_offers o JOIN areas a ON a.id = o.area_id
      WHERE ${HIEN} AND o.seller_name IS NOT NULL AND ${maskedSourceExpr("seller_name", tokens)} IS NULL`,
     [kind],
   )
-  return rows as { offer_id: string; area_id: string; parent_id: string }[]
+  return rows as TinMang[]
+}
+type TinMang = { offer_id: string; area_id: string; parent_id: string; price_vnd: string; property_type: string }
+
+// Đọc lại đúng một tin qua đường công khai bằng bộ lọc hẹp — phường, giá đúng bằng giá tin, thêm loại nhà khi còn quá một trang
+// — không lật trang theo cả phường: phường đông hơn trần trang (OFFERS_MAX_OFFSET + 50) thì tin xếp sau trần không bao giờ ra.
+// Sự cố 09/12: vòng lật cũ 0…950 hụt trần 1010; vn-hcmc-tan-son-nhi 1573 tin thuê, tin mang định danh đứng vị trí 1006 (đã che).
+// `offerId` khác tin thật chỉ dùng cho đối chứng đỏ: tin không tồn tại thì không được thấy.
+async function timQuaCongKhai(b: TinMang, kind: string, offerId = b.offer_id): Promise<PublicOffer | undefined> {
+  let loc = `kind=${kind}&ward=${b.area_id}&price_min=${b.price_vnd}&price_max=${b.price_vnd}`
+  let dau = await getPublicOffers(b.parent_id, filters(`${loc}&limit=50`))
+  if (dau.total > 50) {
+    loc += `&type=${b.property_type}`
+    dau = await getPublicOffers(b.parent_id, filters(`${loc}&limit=50`))
+  }
+  assert.ok(dau.total <= OFFERS_MAX_OFFSET + 50, `BO LOC HEP VAN QUA TRAN: ${dau.total} tin cùng phường, giá, loại nhà`)
+  for (let offset = 0; offset < dau.total; offset += 50) {
+    const trang = offset === 0 ? dau : await getPublicOffers(b.parent_id, filters(`${loc}&limit=50&offset=${Math.min(offset, OFFERS_MAX_OFFSET)}`))
+    const thay = trang.rows.find((r) => r.offerId === offerId)
+    if (thay) return thay
+  }
+  return undefined
 }
 
 test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có dữ liệu thu" : false, timeout: 300_000 }, async () => {
@@ -87,12 +108,8 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
     let mangDinhDanh = 0
     for (const kind of LOAI) {
       for (const b of await tinMangDinhDanh(c, kind, tokens)) {
-        let thay: PublicOffer | undefined
-        for (let offset = 0; !thay && offset <= 960; offset += 50) {
-          const trang = await getPublicOffers(b.parent_id, filters(`kind=${kind}&ward=${b.area_id}&limit=50&offset=${offset}`))
-          thay = trang.rows.find((r) => r.offerId === b.offer_id)
-          if (trang.rows.length < 50) break
-        }
+        assert.equal(await timQuaCongKhai(b, kind, "offer_khong_ton_tai_e4b"), undefined, "đối chứng đỏ: tin không tồn tại mà vẫn tìm thấy")
+        const thay = await timQuaCongKhai(b, kind)
         assert.ok(thay, "tin mang định danh không đọc lại được qua đường công khai")
         mangDinhDanh++
         assert.equal(thay.sellerName, null, "tên mang định danh nguồn lọt ra API")
@@ -179,6 +196,9 @@ async function coDbMayThu(ten: string) {
 }
 
 type Duong = { ten: string; tt: string | null; qs: string }
+// Ma trận đã ký là bốn sort (AC-4 của e4b-danh-sach-tin-nhanh). CG7 (#639, 01/12) thêm «best-deal» vào OFFER_SORTS — ngoài chế độ
+// giá tốt nó rơi về newest — làm ca đếm 100 khẳng định thay vì 80 và đỏ từ đó; ca giữ đúng bốn sort đã ký.
+const BON_SORT = OFFER_SORTS.filter((s) => s !== "best-deal")
 const qsSort = (d: Duong, sort: OfferSort) => `${d.qs}&sort=${sort}`
 
 test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp viết trước; bản phá đếm trong trang đỏ LECH CAU CU", { skip: KHONG_DB || boQuaTrongSuiteChung("tir_doi_chieu"), timeout: 600_000 }, async () => {
@@ -215,7 +235,7 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
   const soVoiCu = async (m: Offers) => {
     let kiem = 0
     let coNhieuTen = 0
-    for (const sort of OFFER_SORTS) {
+    for (const sort of BON_SORT) {
       for (const d of DUONG) {
         const f = filters(qsSort(d, sort))
         let a = khoa(await m.getPublicOffers(d.tt, f))
@@ -235,7 +255,7 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
     return { kiem, coNhieuTen }
   }
   const { kiem, coNhieuTen } = await soVoiCu(await import("../src/lib/offers-public"))
-  console.log(`E4B-AC-4: ${OFFER_SORTS.length * DUONG.length} tổ hợp · ${kiem} khẳng định · ${coNhieuTen} dòng mang cờ nhiều tên`)
+  console.log(`E4B-AC-4: ${BON_SORT.length * DUONG.length} tổ hợp · ${kiem} khẳng định · ${coNhieuTen} dòng mang cờ nhiều tên`)
   assert.equal(kiem, 20 * 4, "số khẳng định khác ma trận viết trước")
   if (coNhieuTen === 0) throw new Error("KHONG DO DUOC: không trang nào có dòng mang cờ nhiều tên")
   const pha = await banPha(`nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")`, `nhieuTen(" AND offer_id IN (SELECT offer_id FROM khoa)")`)
