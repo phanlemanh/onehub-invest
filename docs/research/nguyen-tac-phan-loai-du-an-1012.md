@@ -41,6 +41,43 @@ theo nguyên tắc chung, chưa đối chiếu từng điều của Luật Nhà 
 Cấu trúc lấy từ danh bạ kho (Ocean Park 1, Grand Park: `audit-cap-du-an-phan-khu-0212.md` B5) và nguồn công khai (Ecopark,
 Celadon City — các trang rao và báo lệch nhau về tên, số toà; phải đối chiếu với nguồn danh mục trước khi nạp).
 
+### 3.0 Bảng mapping tổng (bản 10/12, thay các bảng con 3.1–3.4 khi lệch)
+
+Luật gập đề xuất (sửa P1, chưa chốt) — mỗi toà, mỗi tin điền theo đường từ gốc cây xuống:
+
+| Field RESO | Lấy cấp nào | Luôn có? |
+|---|---|---|
+| `MLSAreaMajor` | gốc cây (đại đô thị, hoặc chính dự án khi không có cha) | có |
+| `MLSAreaMinor` | dự án cha ở giữa, khi cây có ba cấp dự án | chỉ ca ba cấp |
+| `SubdivisionName` | dự án gần toà nhất (dự án con nếu có) | có |
+| `ComplexName`, `ComplexId` | phân khu hay cụm gần toà nhất | khi có |
+| extension phân khu cha | phân khu đứng trên cụm | khi có |
+| `BuildingName`, `BuildingKey`, `UniversalPropertyId` | toà; nhà thấp tầng là một toà | có |
+| `UnitNumber`, `UniversalPropertySubId` | căn trong toà | chỉ cao tầng |
+| `TaxBlock`, `TaxLot` | dãy, lô theo quy hoạch | chỉ thấp tầng, đất |
+| `CommonInterest` | `Condominium` cao tầng · `PlannedDevelopment` thấp tầng trong dự án | có |
+
+| Dự án | Nhánh | `MLSAreaMajor` | `MLSAreaMinor` | `SubdivisionName` | Phân khu cha (ext) | `ComplexName` | `BuildingName` (ví dụ) | `CommonInterest` | Xác minh |
+|---|---|---|---|---|---|---|---|---|---|
+| Ocean Park 1 | Vinhomes, cao tầng | Ocean Park | — | Vinhomes Ocean Park 1 | — | The Zurich · The Paris · The London · The Beverly · The Pavilion | toà của phân khu | Condominium | kho |
+| | Vinhomes, cao tầng có cụm | Ocean Park | — | Vinhomes Ocean Park 1 | The Sapphire · Ruby (The Zenpark) | S1 · S2 · R1 | S1.03 · R1.01 | Condominium | kho |
+| | Vinhomes, thấp tầng | Ocean Park | — | Vinhomes Ocean Park 1 | — | Ngọc Trai · San Hô · Sao Biển · Hải Âu · Biển Hồ · Hải Đăng | một nhà; `TaxBlock`/`TaxLot` | PlannedDevelopment | kho |
+| | Masterise | Ocean Park | Vinhomes Ocean Park 1 | Masteri Waterfront | — | Miami · Hawaii | M1–M3 · H1–H3 | Condominium | công khai |
+| | CapitaLand | Ocean Park | Vinhomes Ocean Park 1 | The Senique Hanoi | — | (chưa rõ) | (chưa rõ) | Condominium | công khai |
+| | Masteri Lakeside | Ocean Park | Vinhomes Ocean Park 1 | Masteri Lakeside | — | — | — | Condominium | **chủ đầu tư chưa xác minh** |
+| Ocean Park 2, 3 | Vinhomes | Ocean Park | — | Vinhomes Ocean Park 2 / 3 | — | phân khu thấp tầng (Sao Biển, Cọ Xanh… / Vịnh Tây, Phố Biển…) | một nhà | PlannedDevelopment | kho |
+| Grand Park | Vinhomes, cao tầng | Vinhomes Grand Park | — | Vinhomes Grand Park | The Rainbow · The Origami | S1… · S5–S10 | S1.01 | Condominium | kho, công khai |
+| | Vinhomes, cao tầng không cụm | Vinhomes Grand Park | — | Vinhomes Grand Park | — | The Beverly · The Beverly Solari · Glory Heights | toà của phân khu | Condominium | công khai |
+| | Vinhomes, thấp tầng | Vinhomes Grand Park | — | Vinhomes Grand Park | — | The Manhattan · The Manhattan Glory | một nhà | PlannedDevelopment | công khai |
+| | Masterise | Vinhomes Grand Park | — | Lumière Boulevard · Masteri Centre Point | — | (theo nguồn danh mục) | E1, E2 … | Condominium | **căn cứ dự án con cần xác minh** |
+| Ecopark | cao tầng | Ecopark | — | Ecopark | Quận Đảo · Aqua Bay … | Sky Oasis · Solforest · Haven Park … | toà trong cụm | Condominium | **công khai, lệch nhau** |
+| | thấp tầng | Ecopark | — | Ecopark | — | khu biệt thự, nhà phố | một nhà | PlannedDevelopment | **công khai, lệch nhau** |
+| Celadon City | cao tầng | Celadon City | — | Celadon City | Diamond | Diamond Alnata · Alnata Plus · Centery · Brilliant | toà trong cụm | Condominium | công khai |
+| | cao tầng không cụm | Celadon City | — | Celadon City | — | Ruby · Emerald · The Glen | toà của phân khu | Condominium | công khai |
+
+Đọc bảng: lọc «mọi tin của Ocean Park» là `MLSAreaMajor = Ocean Park`; «chỉ căn Vinhomes của OP1» là `SubdivisionName =
+Vinhomes Ocean Park 1`; nhóm so giá theo `SubdivisionName` (mục 71 câu 4), trừ khi Mạnh quyết khác cho dự án con trong OP1.
+
 ### 3.1 Vinhomes Ocean Park 1 — đại đô thị nhiều kỳ, vắt hai tỉnh
 
 | Cấp | Nút | Chuỗi | RESO |
