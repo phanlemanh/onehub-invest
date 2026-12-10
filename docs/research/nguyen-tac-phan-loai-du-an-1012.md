@@ -216,6 +216,31 @@ Ba điểm ca này thử được:
 3. **Thương hiệu lặp giữa dự án.** «Swanlake Residences» cũng là tên một dự án Ecopark ở Nghệ An. Tên không quyết định cấp
    hay dự án (N3); khoá phải mang dự án.
 
+### 3.8 Celadon City — chi tiết (bổ sung 3.4)
+
+Nguồn: kho (nút dự án có từ S06, khoảng 250 tin S06 theo `danh-ba-du-an-0811.md`; phường chưa chốt ở
+`2026-11-10-nut-du-an-tro-xa-moi-design.md`) và nguồn công khai: chủ đầu tư Gamuda Land, tên pháp nhân lệch giữa nguồn
+(«CTCP Gamuda Land (HCMC)» sau đổi tên, «Gamuda Land Việt Nam», «CTCP Đầu tư Gamuda Land»), 82,6–86 ha ở Sơn Kỳ, Tân Phú.
+Emerald, Diamond Alnata Plus, The Glen đều do Gamuda Land làm chủ đầu tư; Ruby, Centery, Alnata, Brilliant chưa tra riêng.
+
+| Cấp | Nút | Căn cứ (N2) | Vì sao ở cấp này | RESO |
+|---|---|---|---|---|
+| Dự án (gốc) | Celadon City | pháp lý | một chủ đầu tư; không cha | `MLSAreaMajor` = `SubdivisionName` = Celadon City |
+| Phân khu | Ruby, Emerald («Emerald Precinct» là bí danh), Diamond, The Glen | thị trường | cùng chủ đầu tư (N5) | `ComplexName`, hoặc extension phân khu cha khi có cụm |
+| Cụm | Diamond Centery, Diamond Alnata, Diamond Alnata Plus, Diamond Brilliant | thị trường | đợt bán trong Diamond, chỉ chứa toà; nguồn gọi «phân khu» không đổi cấp (N3) | `ComplexName = Diamond Alnata Plus` |
+| Toà | toà của từng cụm (chưa đối chiếu danh sách) | công trình | | `BuildingName`, UPI |
+| Căn | căn trong toà | sổ riêng (N1) | | `UnitNumber`, SubId, `Condominium` |
+| Không phải nút | trung tâm thương mại liền kề (chủ đầu tư khác) | — | không có căn ở có sổ để bán (N1) | điểm tiện ích, không vào cây |
+
+Ba điểm ca này thử được:
+
+1. **Một chủ đầu tư đổi tên không thành hai chủ đầu tư (N5).** Ba tên pháp nhân của Gamuda Land trong nguồn là một pháp nhân
+   qua các lần đổi tên. So chủ đầu tư phải theo mã số doanh nghiệp, không theo tên, kẻo tách nhầm dự án con.
+2. **Nguồn gọi «phân khu» nhưng là cụm (N3).** Diamond Alnata Plus được rao là «phân khu» nhưng nằm trong Diamond và chỉ chứa
+   toà, nên là cụm — giống S1/S2 trong The Sapphire.
+3. **Chủ đầu tư khác chưa đủ để thành dự án con (N1).** Trung tâm thương mại có chủ đầu tư riêng nhưng không có căn ở có sổ,
+   nên không vào cây dự án. N5 chỉ xét khi nút có nguyên tử.
+
 ## 4. Chứng minh ánh xạ đúng tiêu chí
 
 | Phép thử | Ocean Park 1 | Grand Park | Ecopark | Celadon City |
