@@ -523,15 +523,22 @@ test("KTT-AC-5 đích ngoài máy: thoát khác 0, không mở kết nối", asy
     p.stderr.on("data", (b) => { ra += b; });
     p.on("close", (ma) => r({ ma, ra }));
   });
+  // Bảng ca [đích, vai] — đích giả trên cổng nghe của ca, không phải chuỗi nối DB chung (dòng bảng dữ liệu theo lưới DT-AC-7).
+  // 127.0.0.2 không nằm trong danh sách máy này; đối chứng: cùng cổng qua 127.0.0.1 thì lệnh có nối
+  const CA_DICH = [
+    [`postgres://u:mk@127.0.0.2:${cong}/oneinvest`, "ngoai"],
+    [`postgres://u:mk@localhost:${cong}/oneinvest?host=ngoai.test`, "ngoai"],
+    [`postgres://u:mk@ngoai.test:${cong}/oneinvest`, "ngoai"],
+    [`postgres://u:mk@127.0.0.1:${cong}/oneinvest`, "doi-chung"],
+  ];
   try {
-    // 127.0.0.2 không nằm trong danh sách máy này; đối chứng: cùng cổng qua 127.0.0.1 thì lệnh có nối
-    for (const url of [`postgres://u:mk@127.0.0.2:${cong}/oneinvest`, `postgres://u:mk@localhost:${cong}/oneinvest?host=ngoai.test`, `postgres://u:mk@ngoai.test:${cong}/oneinvest`]) {
+    for (const [url] of CA_DICH.filter(([, vai]) => vai === "ngoai")) {
       const kq = await chayLenh(url);
       assert.equal(kq.ma, 2, `KTT-AC-5 đích ngoài máy không bị chặn: ${kq.ra}`);
       assert.ok(!kq.ra.includes("mk@"));
     }
     assert.equal(luot, 0, "KTT-AC-5 đích ngoài máy mà đã mở kết nối");
-    const doi = await chayLenh(`postgres://u:mk@127.0.0.1:${cong}/oneinvest`);
+    const doi = await chayLenh(CA_DICH.find(([, vai]) => vai === "doi-chung")[0]);
     assert.notEqual(doi.ma, 0);
     assert.ok(luot > 0, "đối chứng: cổng nghe không đếm được lượt nối");
   } finally { sv.close(); }
@@ -669,7 +676,10 @@ test("KTT-AC-8 mỗi trường có trong sổ, đúng field RESO, đúng nơi", 
 });
 /** dd-2.1.json gốc (gitignored, research-local của checkout chính); DD_JSON đè đường. */
 const DD_GOC = process.env.DD_JSON ?? join(homedir(), "dev/onehub-invest/research-local/reso/dd-2.1.json");
-test("KTT-AC-8 bản trích DD 2.1 rút đúng từ dd-2.1.json gốc", () => {
+// Chỉ CI được bỏ qua khi vắng tệp gốc (gitignored, giấy phép RESO); máy thu, M5 vẫn đo thật, vắng tệp ngoài CI vẫn đỏ
+// (sổ d-20261210T140834Z-26, chờ Mạnh duyệt).
+const BO_DD_GOC = process.env.CI && !existsSync(DD_GOC) ? "CI không có dd-2.1.json gốc ở research-local — đối chiếu bản trích chạy ở làn ghim M5" : false;
+test("KTT-AC-8 bản trích DD 2.1 rút đúng từ dd-2.1.json gốc", { skip: BO_DD_GOC }, () => {
   assert.ok(existsSync(DD_GOC), `KTT-AC-8 thiếu dd-2.1.json gốc ở ${DD_GOC}: không đối chiếu được bản trích`);
   const buf = readFileSync(DD_GOC);
   assert.equal(createHash("sha256").update(buf).digest("hex"), DD.sha256, "KTT-AC-8 băm dd-2.1.json gốc khác băm ghi trong bản trích");
