@@ -3,7 +3,7 @@ schema_version: 2
 feature_slug: dead-man-ngoai-may
 verdict: PENDING-JUDGMENT
 failed_evals: []
-reason: "Vòng 4 ở 394bdbd1 (Mạnh «VH4: cho vòng 4» 01:47Z; GS giao 10/12). Delta so vòng 3 chỉ app/tests/so-lenh.test.tsx: SL-AC-4 cấp token ops:dead-man thay ops:read. Lượt kit wf_6709a347-366: sáu suite xanh; E1, E2, E3, E5 mang sang từ vòng 3 vì delta không chạm paths; E6 hội đồng mang đề xuất PASS từ vòng 3, chờ người chốt. app_ui trọn chạy tay: SL-AC-4 và VT-AC-8 xanh, chỉ ON12-AC-5 đỏ do DB M5 thiếu loại kiểm trong 7 ngày (y như vòng 1, 3; không do nhánh). pipeline_that trọn chạy tay xanh. E4 chưa chạy: chạy chính thức trên Mac mini."
+reason: "Vòng 4 ở 394bdbd1 (Mạnh «VH4: cho vòng 4» 01:47Z; GS giao 10/12). Delta so vòng 3 chỉ app/tests/so-lenh.test.tsx: SL-AC-4 cấp token ops:dead-man thay ops:read. Lượt kit wf_6709a347-366: sáu suite xanh; E1, E2, E3, E5 mang sang từ vòng 3 vì delta không chạm paths; E6 hội đồng mang đề xuất PASS từ vòng 3, chờ người chốt. app_ui trọn chạy tay: SL-AC-4 và VT-AC-8 xanh, chỉ ON12-AC-5 đỏ do DB M5 thiếu loại kiểm trong 7 ngày (y như vòng 1, 3; không do nhánh). pipeline_that trọn chạy tay xanh. E4 chạy ở máy thu (Mac mini, P3) 06:04:59Z: đạt."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
@@ -18,6 +18,7 @@ human_signoff:
 | E1 | AC-1, AC-2 | test | PASS |
 | E2 | AC-3 | test | PASS |
 | E3 | AC-4, AC-5, AC-6 | test | PASS |
+| E4 | AC-7 | script | PASS (máy thu) |
 | E5 | AC-8 | test | PASS |
 | E6 | AC-9 | judgment | PASS (đề xuất của hội đồng, chờ người chốt) |
 
@@ -52,6 +53,37 @@ human_signoff:
   carried_from_round: 3
   output: |
     carry-forward tu round 3 — delta khong cham paths cua eval
+
+- eval: E4
+  run_id: tay-r4-E4-maythu-20261210T060459Z
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/dead-man-ngoai-may/probes/phat-lai.mjs
+  verified_at: 2026-12-10T06:04:59Z
+  status: PASS — chạy ở máy thu (Mac mini, P3, chỉ đọc log, không ghi DB); cây mã bằng 394bdbd1 (worktree ở 08e8664f, chỉ khác _acceptance và LO-TRINH.html); 8 s; log Mac-mini:.claude/worktrees/dead-man-ngoai-may/.acceptance-runs/dead-man-ngoai-may/e4-may-thu/e4.log
+  output: |
+    Mốc đẩy: 909 lần push-ops-facts mã 0; khớp factsCuoi của VH1 ở 3 giờ mẫu
+    Khoảng đẩy facts (max theo mốc bắt đầu lượt / theo mốc đẩy):
+      24/11 → 01/12 (tuần khoẻ AC-7): 253 lần đẩy · max 64.1′ / 65.0′
+      28/11 → 05/12: 255 lần đẩy · max 76.4′ / 78.7′
+      cả log: 908 lần đẩy · max 562.9′ / 565.0′
+    
+    Phát lại facts thật (2026-11-17T02:17Z → 2026-12-10T02:17Z), ngưỡng 90′ — dm-facts mở/đóng:
+      mở 2026-11-23T15:00Z (tuổi 112′) · đóng 2026-11-23T23:00Z
+    dm-s03 trên facts thật: 2 lần mở (2026-11-23T12:30Z→2026-11-23T23:00Z, 2026-12-04T13:30Z→2026-12-04T14:00Z)
+    
+    S03 (facts ép tươi, 2026-10-20T04:15Z → 2026-12-10T06:02Z): 6 chuỗi DOWN ≥ 61′ theo VH1 · 6 dm-s03 mở
+      mở 2026-10-21T06:00Z · đóng 2026-10-21T10:30Z · down_since 2026-10-21T04:44Z · chuỗi VH1 2026-10-21T04:44Z (316.9′)
+      mở 2026-10-22T12:30Z · đóng 2026-10-22T14:30Z · down_since 2026-10-22T11:11Z · chuỗi VH1 2026-10-22T11:11Z (198.7′)
+      mở 2026-11-09T04:00Z · đóng 2026-11-10T02:30Z · down_since 2026-11-09T02:41Z · chuỗi VH1 2026-11-09T02:41Z (1415.8′)
+      mở 2026-11-13T02:30Z · đóng 2026-11-14T11:30Z · down_since 2026-11-13T01:09Z · chuỗi VH1 2026-11-13T01:09Z (2043.8′)
+      mở 2026-11-23T12:30Z · đóng 2026-11-23T16:00Z · down_since 2026-11-23T11:22Z · chuỗi VH1 2026-11-23T11:22Z (276.9′)
+      mở 2026-12-04T13:00Z · đóng 2026-12-04T13:30Z · down_since 2026-12-04T11:48Z · chuỗi VH1 2026-12-04T11:48Z (77.0′)
+    chuỗi lưới không thấy: không có
+    
+    Tự kiểm ngưỡng 60′ trên 28/11–05/12: 1 dm-facts (2026-12-04T13:00Z)
+    
+    phat-lai: đạt — tuần khoẻ 0/0, 23/11 đúng 1 dm-facts, dm-s03 6 = 6 chuỗi, tự kiểm 1 ≥ 1
 
 - eval: E5
   run_id: minted-dead-man-ngoai-may-E5-r3
@@ -137,7 +169,7 @@ human_signoff:
 - Hai điều kiện M5 (tải 1′ < 9, dưới 3 làn đếm theo cây tiến trình) kiểm trước lượt kit lúc 01:50Z (tải 5,9, hai làn).
 - app_ui khởi 05:13:39Z khi cờ app_ui vừa nhả và không app_ui/pipeline_that nào khác chạy; pipeline_that khởi 2026-12-10T05:23:50Z một mình (tải 1′ dưới 6).
 - ON12-AC-5 đỏ do DB M5 thiếu loại kiểm trong 7 ngày — đỏ y như vòng 1 và vòng 3, không do nhánh, không tính vào kết luận.
-- E4 không chạy trên M5. Không ghi vào `oneinvest_may_thu` hay `oneinvest`.
+- E4 không chạy trên M5; chạy ở Mac mini (run_id tay-r4-E4-maythu-20261210T060459Z, mã 0). Không ghi vào `oneinvest_may_thu` hay `oneinvest`.
 
 ## Known limits
 
@@ -168,4 +200,4 @@ none — every multi-run eval is uniform
 Round 1: REJECT trên M5 ở 94dac1ae — eval xanh, nhưng pipeline_a (entrypoint-symlink bắt scripts/dead-man.test.mjs) và app_ui (VT-AC-8 thiếu route trong bảng kiểm kê) đỏ do nhánh; người chấm tái hiện dm-s03 đóng «Đã hồi» khi facts cũ.
 Round 2: REJECT trên M5 ở c9b465b0 — pipeline_a và dm-s03 facts cũ đã sửa, mọi eval máy và sáu suite kit xanh, cap-token-may từ chối mọi scope cấy; còn VT-AC-8 đỏ 37 !== 36 (số điểm vào chưa nâng). E6 hội đồng chưa chắc. E4 chờ Mac mini.
 Round 3: REJECT trên M5 ở fe126b0c — VT-AC-8 xanh, dm-s03 chỉ đóng khi S03 nối lại thật (6/6 biến thể đúng), mọi eval máy, sáu suite kit và pipeline_that xanh, E6 hội đồng đề xuất PASS; còn app_ui SL-AC-4 đỏ do danh sách scope cho phép (vòng 2) từ chối scope ops:read mà test Sổ Lệnh cấy. E4 chờ Mac mini.
-Round 4: PENDING-JUDGMENT trên M5 ở 394bdbd1 — SL-AC-4 xanh sau khi test cấy ops:dead-man; sáu suite kit, app_ui trọn (trừ ON12-AC-5 do dữ liệu M5) và pipeline_that trọn xanh; E1, E2, E3, E5 và E6 mang sang từ vòng 3; E6 chờ người chốt. E4 chờ Mac mini.
+Round 4: PENDING-JUDGMENT trên M5 ở 394bdbd1 — SL-AC-4 xanh sau khi test cấy ops:dead-man; sáu suite kit, app_ui trọn (trừ ON12-AC-5 do dữ liệu M5) và pipeline_that trọn xanh; E1, E2, E3, E5 và E6 mang sang từ vòng 3; E6 chờ người chốt. E4 đạt trên Mac mini (P3, 06:04:59Z).
