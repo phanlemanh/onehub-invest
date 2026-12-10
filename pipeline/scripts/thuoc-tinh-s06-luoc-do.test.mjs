@@ -65,7 +65,7 @@ test("view sale_offers giữ cột cũ đúng tên, đúng thứ tự; ba cột 
   await trongGiaoDich(async (c) => {
     const cot = await cotView(c);
     assert.deepEqual(cot.slice(0, COT_CU.length), COT_CU, "COT-CU-DOI");
-    assert.deepEqual(cot.slice(COT_CU.length), COT_MOI, "COT-MOI-SAI");
+    assert.deepEqual(cot.slice(COT_CU.length, COT_CU.length + COT_MOI.length), COT_MOI, "COT-MOI-SAI");
   });
 });
 

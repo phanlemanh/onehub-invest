@@ -432,7 +432,7 @@ test("CG7-AC-5 đột biến: bỏ m² khỏi khoá gom, hay bỏ ưu tiên tin 
     { id: "offer_km_a", over: nguoi("h6"), hang: { pct: 12 } }, { id: "offer_km_b", over: { ...nguoi("h6"), area_m2: 52 }, hang: { pct: 12 } },
     { id: "offer_m12", over: nguoi("hm"), hang: { pct: 12 } }, { id: "offer_m40", over: nguoi("hm"), hang: { pct: 40 } },
   ])
-  const boM2 = await vungBanSao((s) => s.replace(" || '|' || round(o.area_m2)::text", ""))
+  const boM2 = await vungBanSao((s) => s.replace(" || '|' || coalesce(round(o.area_m2)::text, 'dai:' || o.offer_id)", ""))
   assert.ok(maThe(await trang("kind=sale&deal=1", boM2)).filter((x) => x.startsWith("offer_km_")).length === 1, "đột biến bỏ m² không gom nhầm cặp km")
   const boUuTien = await vungBanSao((s) => s.replace("ORDER BY h.can_xac_minh, h.duoi_trung_vi_pct DESC, o.last_seen DESC", "ORDER BY h.duoi_trung_vi_pct DESC, o.last_seen DESC"))
   assert.ok(maThe(await trang("kind=sale&deal=1", boUuTien)).includes("offer_m40"), "đột biến bỏ ưu tiên không đổi đại diện nhóm hm")

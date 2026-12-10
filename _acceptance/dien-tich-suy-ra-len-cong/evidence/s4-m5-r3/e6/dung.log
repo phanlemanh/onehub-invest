@@ -1,0 +1,7 @@
+NOTICE:  database "oneinvest_suite_gc3ui_e6" does not exist, skipping
+NOTICE:  trigger "field_assertions_dai_154" for relation "field_assertions" does not exist, skipping
+dien-tich-suy-ra: không ô nào bị chặn
+dien-tich-suy-ra: chèn 27751, rút 0 (0); dải sống theo mức: trục 2, toà 4034, phân khu 23715
+gc3-ui-db: oneinvest_suite_gc3ui_e6 dựng xong, 2457 tin dải. Mã để mở trang (loại|khu cha|mã tin|mức):
+rent_lt|vn-hcmc|offer_5f2c2d0c7cbcc18c|phan_khu
+sale|vn-hanoi|offer_6cd0715afd95e1fc|phan_khu
