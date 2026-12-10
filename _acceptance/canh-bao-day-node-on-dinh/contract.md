@@ -5,7 +5,7 @@ slug: canh-bao-day-node-on-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-08
 design_doc: docs/superpowers/specs/2026-12-06-canh-bao-day-node-on-dinh-design.md
@@ -86,3 +86,10 @@ Bỏ quét hình thái (sổ `d-20261206T002043Z-9`); ba trục kê tay:
 
 - S3 chờ #681 (VH1b) gộp vào `main` (sổ `d-20261206T002043Z-7`).
 - Đường nền S1 không chạy trên Mac mini (không giữ s4); soát trên M5 sau khi đẩy nhánh (sổ `d-20261206T002043Z-2`).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-10:
+  - Ngoài-1: Chỉ đường node kiểu tương đối khi cài thì job có thể báo đã cài mà không chạy khi hệ thống gọi; cài lại bằng đường đầy đủ.
+  - Ngoài-2: Cờ `--node=<đường>` có dấu bằng bị bỏ qua lặng lẽ, bộ cài dùng node tìm trên máy.
+  - Ngoài-3: Phép kiểm không lùi E8 so với `origin/main` động, nên sau khi gộp nó luôn xanh và thôi bắt lùi.
+  - Ngoài-4: Đường node tương đối (từ cờ hay mục PATH tương đối) được ghi vào plist, bộ cài báo «đã cài» mà job không chạy.
+  - Ngoài-5: Phép thử cấy lỗi vế execPath có thể đỏ giả trên máy chấm cài node ở đường không mang số phiên bản.
+  - Ngoài-6: Ca kiểm «cai từ chối» đếm 0 lời gọi launchctl mà không có đối chứng dương và không ghim câu từ chối.

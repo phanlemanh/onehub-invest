@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: canh-bao-day-node-on-dinh
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason: "Vòng 3 chấm lại ở 8af117031 (nhánh đã lấy main 812ff8b9). Lượt kit đầu của vòng 3 (wf_0055c9e9-d80, ở be4433aec) ra REJECT chỉ vì suite agent đỏ ca ghi-tam E8 AC-8, lỗi có sẵn trên main đã sửa ở #729; app_ui chạy tay khi đó đỏ ca E4b, lỗi có sẵn trên main đã sửa ở #737. GS phán: không sửa tay verdict, chờ hai bản sửa gộp, P3 lấy main vào nhánh, chạy một lượt kit mới vẫn tính vòng 3; verdict theo kit. Lượt wf_3ca966b0-36f ra PENDING-JUDGMENT: E1–E6, E8 và mọi suite xanh, E7 chờ Mạnh. app_ui chạy tay ở sha mới xanh. E6 xanh theo phán GS: phép cấy «node:»→«Node:» bị E5 bắt (4 ca kiem đỏ). Bảy mục ngoài hợp đồng ở review-findings.md để Mạnh định đoạt ở Cổng Bằng chứng; giới hạn execPath cũng là mục ngoài hợp đồng. Không nới ngưỡng nào."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8af11703109e2d61081a91c6f490ba74a611656d
-human_signoff:
+human_signoff: Mạnh 2026-12-10
 ---
 
 # Evidence Report: canh-bao-day-node-on-dinh
@@ -180,7 +180,7 @@ Vòng 3, lượt kit thứ hai (wf_3ca966b0-36f) ở 8af11703109e2d61081a91c6f49
   rationale: Đề xuất PASS từ hội đồng carried. domain-correctness PASS (r2), operational-feasibility PASS (r2), spec-alignment PASS (r2).
   required_evidence:
     - (judge không nêu bằng-chứng-thiếu)
-  human_override:  # chi nguoi ghi
+  human_override: Đạt — Mạnh 2026-12-10  # chi nguoi ghi
 
 Ghi chú người chấm: phiếu mang inputs_hash c45035e7… của vòng 2; băm đầu vào ở 8af117031 là 341cc7b3…, vì lần lấy main đổi docs/ops/canh-bao-day.md (kho nhận `onehub-canh-bao` của VH17, phép thử quyền token, tên kho ở mục xuất workflow). Mục «Nâng node trên máy thu» và ho-so-ap.md không đổi. E7 là judgment, Mạnh chấm ở Cổng Bằng chứng.
 
