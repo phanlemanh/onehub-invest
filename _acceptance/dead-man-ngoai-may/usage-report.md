@@ -122,3 +122,36 @@ wall: 873s
 - **claude-sonnet-5-5**: 6 agent · 17 calls · out 10,132 · in 34 · cache_read 506,506 · cache_create 289,087
 - **claude-haiku-5-5**: 10 agent · 20 calls · out 11,172 · in 40 · cache_read 377,221 · cache_create 426,973
 
+
+### VH4 S4 vòng 4 (wf_6709a347-366, M5) — wf_6709a347-366 (12 agent, 23,285 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| synthesize:report | claude-sonnet-5-5 | 10 | 6,080 | 20 | 553,208 | 53 |
+| review:measurement | claude-opus-5-5 | 6 | 4,819 | 14 | 246,477 | 48 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,935 | 4 | 41,483 | 8 |
+| review:conventions | claude-opus-5-5 | 5 | 1,850 | 10 | 181,969 | 20 |
+| triage | claude-sonnet-5-5 | 2 | 1,748 | 4 | 40,062 | 16 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,697 | 4 | 41,487 | 8 |
+| review:bugs | claude-opus-5-5 | 6 | 1,594 | 12 | 232,852 | 18 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,210 | 4 | 41,485 | 19 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 737 | 4 | 6,988 | 316 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 639 | 4 | 3,494 | 332 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 568 | 4 | 41,482 | 127 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 408 | 4 | 36,712 | 8 |
+
+
+wall: 887s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 6 | 6,786 | 176,419 | 810 | 01:50:51 | 02:04:21 |
+| review | 3 | 8,263 | 661,298 | 49 | 01:50:51 | 01:51:40 |
+| triage | 1 | 1,748 | 40,062 | 16 | 02:04:21 | 02:04:37 |
+| capture | 1 | 408 | 36,712 | 8 | 02:04:37 | 02:04:45 |
+| synthesize | 1 | 6,080 | 553,208 | 53 | 02:04:45 | 02:05:37 |
+
+- **claude-sonnet-5-5**: 3 agent · 14 calls · out 8,236 · in 28 · cache_read 629,982 · cache_create 153,413
+- **claude-opus-5-5**: 3 agent · 17 calls · out 8,263 · in 36 · cache_read 661,298 · cache_create 161,158
+- **claude-haiku-5-5**: 6 agent · 12 calls · out 6,786 · in 24 · cache_read 176,419 · cache_create 308,264
+
