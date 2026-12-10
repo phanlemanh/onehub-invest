@@ -93,3 +93,4 @@ Bỏ quét hình thái (sổ `d-20261206T002043Z-9`); ba trục kê tay:
   - Ngoài-4: Đường node tương đối (từ cờ hay mục PATH tương đối) được ghi vào plist, bộ cài báo «đã cài» mà job không chạy.
   - Ngoài-5: Phép thử cấy lỗi vế execPath có thể đỏ giả trên máy chấm cài node ở đường không mang số phiên bản.
   - Ngoài-6: Ca kiểm «cai từ chối» đếm 0 lời gọi launchctl mà không có đối chứng dương và không ghim câu từ chối.
+  - Ngoài-7: Phép thử cấy lỗi E6 xếp một bản cấy chỉ đổi chữ hoa nhãn `node:` cùng tên với lỗi «kiem bỏ xem node»; E5 vẫn bắt bản cấy ấy.
