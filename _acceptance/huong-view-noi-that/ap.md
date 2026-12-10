@@ -113,12 +113,13 @@ node pipeline/scripts/do-phu-dac-diem.mjs --ban-chep --giu-db oneinvest_suite_hv
 
 170 áp lên DB máy thu 2026-12-10 05:09:59Z (phiên U2, trong lượt khoá s4 của U2; Mạnh cho áp, gõ ở phiên giám sát: «CG12: cho áp 170
 lên DB máy thu»), từ checkout chính ở `main` 10dade5e5 (170 và hai transform không đổi so với `main` khi ghi dòng này), psql thoát 0 ở
-lần đầu; rồi chạy hai transform và lệnh kiểm sau. Sao lưu `~/onehub-backups/db/truoc-cg12-170-20261210T050950Z.dump`. Nguồn số: báo cáo
+lần đầu; rồi chạy hai transform (transform-chotot thoát 0 sau 440 s, transform-zalo thoát 0 sau 257 s) và lệnh kiểm sau. Sao lưu `~/onehub-backups/db/truoc-cg12-170-20261210T050950Z.dump`. Nguồn số: báo cáo
 của phiên U2 gửi phiên này và giám sát; phiên này đối chiếu, không chạy lại.
 
 | Số | Thử (E9 vòng 5, bản chép 09/12) | Thật (máy thu 10/12) |
 |---|---:|---:|
 | transform-chotot: phát biểu S06 thêm | 99.670 (rút 0) | 101.658 (rút 0) |
+| transform-chotot: phân xử tin · đổi | 181.528 · 58.873 | 185.400 · 60.063 |
 | transform-zalo: phát biểu đặc điểm từ chữ | 107.217 | 110.752 |
 | Phát biểu `view` sống | 47.049 | 48.950 |
 | Lệch cột so phát biểu | 0 | 0 |
