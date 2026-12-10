@@ -17,6 +17,8 @@ const AXES = [
   "living_area_source", "registry_status", "alias_kind", "catalog_tier", "registry_event_kind", "party_role", "contact_kind", "contact_rule",
   "listing_intent", "offer_status", "change_type", "data_level", "capability_level",
   "furnished", "direction_faces", "furnished_level", "documents_available", "floor_band", "view", "media_check_result", "rent_includes", "price_basis",
+  "project_scale", "sales_status", "land_use_term", "delivery_standard",
+  "development_status", "common_interest", "project_documents",
 ];
 
 // Ma trận nhãn viết trước (71 dòng). Năm trục cũ: nguyên văn ops-labels.ts / FIELD_LABEL của review-card.tsx trước
@@ -46,6 +48,27 @@ const NHAN = [
   ["assertion_field", "living_area", "Diện tích thông thuỷ"], ["assertion_field", "building_area_total", "Diện tích tim tường"],
   ["assertion_field", "direction_faces", "Hướng"], ["assertion_field", "lot_size_area", "Diện tích đất"], ["assertion_field", "universal_property_id", "Toà của tin"], ["assertion_field", "universal_property_sub_id", "Trục, căn của tin"],
   ["assertion_field", "furnished", "Nội thất"], ["assertion_field", "documents_available", "Pháp lý"], ["assertion_field", "view", "View"],
+  // kho-thuoc-tinh-du-an (171): 20 trường của dự án, phân khu, toà; documents_available dùng chung dòng «Pháp lý» của TS1 (169).
+  ["assertion_field", "unparsed_address", "Địa chỉ đầy đủ"],
+  ["assertion_field", "number_of_units_total", "Tổng số căn"],
+  ["assertion_field", "number_of_buildings_total", "Tổng số toà"],
+  ["assertion_field", "development_status", "Tiến độ"],
+  ["assertion_field", "building_id", "Mã công trình"],
+  ["assertion_field", "short_term_rental_allowed_yn", "Được cho thuê ngắn hạn"],
+  ["assertion_field", "lease_restrictions_yn", "Hạn chế cho thuê"],
+  ["assertion_field", "certificate_of_occupancy_yn", "Đủ điều kiện ở"],
+  ["assertion_field", "parcel_number", "Số thửa đất"],
+  ["assertion_field", "zoning", "Quy hoạch"],
+  ["assertion_field", "common_interest", "Hình thức sở hữu"],
+  ["assertion_field", "association_name", "Ban quản trị"],
+  ["assertion_field", "project_scale", "Quy mô dự án"],
+  ["assertion_field", "sales_status", "Tình trạng bán"],
+  ["assertion_field", "handover_date", "Ngày bàn giao"],
+  ["assertion_field", "construction_start_date", "Ngày khởi công"],
+  ["assertion_field", "land_use_term", "Thời hạn sử dụng đất"],
+  ["assertion_field", "land_use_expiration_date", "Ngày hết hạn sử dụng đất"],
+  ["assertion_field", "delivery_standard", "Chuẩn bàn giao"],
+  ["assertion_field", "building_coverage_ratio", "Mật độ xây dựng"],
   ["evidence_tier", "fact", "Sự thật"], ["evidence_tier", "observed", "Quan sát có trích dẫn"],
   ["evidence_tier", "inferred", "Suy luận"],
   ["assertion_method", "hitl", "Người quyết"], ["assertion_method", "source_field", "Trường có cấu trúc của nguồn"],
@@ -100,6 +123,35 @@ const NHAN = [
   ["rent_includes", "management", "Phí quản lý"], ["rent_includes", "electricity", "Điện"], ["rent_includes", "water", "Nước"],
   ["rent_includes", "internet", "Internet"], ["rent_includes", "none", "Không gồm gì"], ["rent_includes", "other", "Khác"],
   ["price_basis", "net", "Thu về (NET)"], ["price_basis", "gom_phi", "Đã gồm phí"], ["price_basis", "chua_gom_phi", "Chưa gồm phí"],
+  // kho-thuoc-tinh-du-an (171): bảy trục của dự án, phân khu (giấy tờ dự án là trục project_documents).
+  ["project_scale", "dai_do_thi", "Đại đô thị"],
+  ["project_scale", "khu_do_thi", "Khu đô thị"],
+  ["project_scale", "cum_toa", "Cụm toà"],
+  ["project_scale", "toa_don", "Toà đơn"],
+  ["sales_status", "sap_mo_ban", "Sắp mở bán"],
+  ["sales_status", "dang_mo_ban", "Đang mở bán"],
+  ["sales_status", "da_ban_het", "Đã bán hết"],
+  ["land_use_term", "lau_dai", "Lâu dài"],
+  ["land_use_term", "co_thoi_han", "Có thời hạn"],
+  ["delivery_standard", "tho", "Thô"],
+  ["delivery_standard", "co_ban", "Cơ bản"],
+  ["delivery_standard", "hoan_thien", "Hoàn thiện"],
+  ["delivery_standard", "day_du_noi_that", "Đầy đủ nội thất"],
+  ["development_status", "proposed", "Đề xuất"],
+  ["development_status", "site_plan_filed", "Đã nộp quy hoạch"],
+  ["development_status", "site_plan_approved", "Đã duyệt quy hoạch"],
+  ["development_status", "under_construction", "Đang xây"],
+  ["development_status", "completed", "Đã hoàn thành"],
+  ["common_interest", "condominium", "Sở hữu căn hộ"],
+  ["common_interest", "planned_development", "Khu quy hoạch chung"],
+  ["common_interest", "community_apartment", "Căn hộ sở hữu cộng đồng"],
+  ["project_documents", "so_hong", "Sổ hồng"],
+  ["project_documents", "so_do", "Sổ đỏ"],
+  ["project_documents", "hop_dong_mua_ban", "Hợp đồng mua bán"],
+  ["project_documents", "cho_so", "Chờ sổ"],
+  ["project_documents", "quyet_dinh_chu_truong", "Quyết định chủ trương"],
+  ["project_documents", "giay_phep_xay_dung", "Giấy phép xây dựng"],
+  ["project_documents", "du_dieu_kien_ban", "Đủ điều kiện bán"],
 ];
 
 /** Nạp sổ thật, đột biến khối enums bằng `fn`, trả lại chuỗi YAML. */
@@ -109,11 +161,11 @@ function dotBien(fn) {
   return YAML.stringify(doc);
 }
 
-test("VB-AC-1 sổ thật: đủ 30 trục, đúng code + nhãn từng byte", () => {
+test("VB-AC-1 sổ thật: đủ 37 trục, đúng code + nhãn từng byte", () => {
   const reg = loadRegister(SO_THAT);
   validateRegister(reg); // đối chứng dương: sổ thật không ném
   assert.deepEqual(reg.axes.map((a) => a.name), AXES);
-  assert.equal(NHAN.length, 157); // huong-view-noi-that (170): +1 mã assertion_field (view); anh-tin-cong-khai (157): trục media_check_result 6 mã; thuoc-tinh-nguon-s06 (169): +2 mã assertion_field (furnished, documents_available), trục furnished_level 5 mã, documents_available 9 mã; dien-tich-suy-ra-toa-truc (154): +1 trục living_area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
+  assert.equal(NHAN.length, 205); // huong-view-noi-that (170): +1 mã assertion_field (view); anh-tin-cong-khai (157): trục media_check_result 6 mã; kho-thuoc-tinh-du-an (171): +20 mã assertion_field, +28 mã của bảy trục mới (project_documents thay documents_available của 162); thuoc-tinh-nguon-s06 (169): +2 mã assertion_field (furnished, documents_available), trục furnished_level 5 mã, documents_available 9 mã; dien-tich-suy-ra-toa-truc (154): +1 trục living_area_source (estimated); ghep-tin-vao-truc-can (131): +1 mã assertion_field (universal_property_sub_id); ghep-tin-vao-danh-muc (117): +1 mã assertion_field (universal_property_id); thuoc-tinh-can-s16 (113): +4 mã assertion_field (living_area, building_area_total, direction_faces, lot_size_area); truong-du-an-tren-tin (096): +2 mã assertion_field, area_id «Phường»; tang-tren-tin-s03 (095): +2 mã assertion_field, trục floor_band 3 mã; HD5 (061; giám sát duyệt P1-87): +7 mã assertion_field; SD3 thêm alias_kind sdt; enrich-nguoi-s03 (079) +4 mã liên lạc; link-nguoi-ban-s03 (080) +1 luật; truong-nhan-s03-081 +29 mã nhãn; danh-ba-toa-truc-can (082): +7 (builder_name, area_id, registry_inherit, ma_nguon, ba bậc catalog_tier)
   // wanted-thanh-inquiry AC-1: yêu cầu là bên mua, đối xứng với listing bên bán.
   const li = reg.axes.find((a) => a.name === "listing_intent");
   assert.deepEqual(li.values.map((v) => v.code), ["offer", "inquiry", "not_listing", "unknown"]);
