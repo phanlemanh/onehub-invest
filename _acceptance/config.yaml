@@ -52,6 +52,12 @@ executors:
     trt_db: "bash db/db-thu.sh oneinvest_suite_trt --chay node --test --test-concurrency=1 pipeline/scripts/assert-rut-thay.test.mjs"   # slt-dc-cham-va-giu-khoa-33033 E1, E3 — câu rút thay bởi lượt: tương đương + không bậc hai, ROLLBACK trên DB của lượt
     nk_db: "bash db/db-thu.sh oneinvest_suite_nk --chay node --test --test-concurrency=1 scripts/so-nguon-kho.test.mjs scripts/check-freshness.test.mjs scripts/freshness-parity.test.mjs"   # so-nguon-kho-khai-bao E1–E4 — sổ nguồn 122 + độ tươi đọc nhịp từ sổ, trên DB của riêng lượt
     nk_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_nkapp --chay node --import tsx --test --test-concurrency=1 tests/slo-mot-nguon.test.tsx"   # so-nguon-kho-khai-bao E5 — bảng Sức khoẻ nguồn dựng trọn trên lược đồ cấy
+    hvn_thuan: "node --test pipeline/lib/dac-trung-s06.test.mjs pipeline/lib/dac-diem-chu.test.mjs"   # huong-view-noi-that E2, E3 — ma trận mã S06 + luật chữ bài, hàm thuần, không DB
+    hvn_db: "bash db/db-thu.sh oneinvest_suite_hvn --chay node --test --test-concurrency=1 pipeline/scripts/huong-view-noi-that.itest.mjs"   # huong-view-noi-that E1, E4, E10c — migration 170 (view; 169 TS1 áp trước), transform + phân xử, check-db trên DB của riêng lượt
+    hvn_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_hvnapp --chay node --import tsx --test --test-concurrency=1 tests/deals-dac-diem.test.tsx"   # huong-view-noi-that E5–E7 — lọc theo trang, số phủ, cloud thiếu cột trên lược đồ tạm
+    hvn_so_can: "cd app && bash ../db/db-thu.sh oneinvest_suite_hvn_socan --chay-trong node --import tsx --test --test-concurrency=1 tests/deals-so-can.test.tsx tests/deals-so-can-cloud.test.tsx"   # huong-view-noi-that E6b — số cạnh lựa chọn = số căn danh sách hiện, lược đồ giống cloud
+    hvn_sync: "node --test pipeline/sync-cloud.test.mjs"   # huong-view-noi-that E7b — CLOUD_ALLOW bốn cột + tệp catch-up, không DB
+    hvn_do: "node pipeline/scripts/do-phu-dac-diem.mjs --ban-chep --giu-db oneinvest_suite_hvndo --kiem && cd app && HVN_DB=oneinvest_suite_hvndo node --import tsx --test --test-concurrency=1 tests/deals-dac-diem-that.test.tsx"   # huong-view-noi-that E9 — bản chép DB máy thu vào DB của lượt, áp 169 + 170, transform, đo phủ; không ghi DB chung
     act_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts"   # anh-tin-cong-khai E3, E4 — ảnh thu nhỏ trên ảnh dựng giả, cổng ảnh với model giả (phía pipeline và phía agent hoiCong), không DB
     act_db: "bash db/db-thu.sh oneinvest_suite_act --chay node --test --test-concurrency=1 pipeline/scripts/anh-cong-khai.itest.mjs"   # anh-tin-cong-khai E1, E2, E5, E7 — migration, chọn ảnh, đẩy thư mục, đo trên DB của riêng lượt
     act_sync: "node --test pipeline/sync-cloud.test.mjs"   # anh-tin-cong-khai E6 — media_public lên cloud, media/media_anh_kiem không, không DB
@@ -343,6 +349,9 @@ executors:
     vong_doi_nguon_local: "cd pipeline && node --test scripts/vong-doi-local.itest.mjs"   # TV2a AC-9: DB local :5433 sau khi áp migration
     so_nhom: "cd pipeline && node --test scripts/so-nhom.itest.mjs"
     so_nhom_app: "cd app && node --import tsx --test tests/so-nhom.test.tsx"
+    on19_db: "bash db/db-thu.sh oneinvest_suite_on19 --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-nhom-tieu-de.itest.mjs"   # so-nhom-tieu-de-mo-ta (ON19) E1–E3: migration 142, khoá tên gốc, lịch sử chỉ-thêm; cụm dùng một lần
+    on19_app: "bash db/db-thu.sh oneinvest_suite_on19a --chay-trong bash -c 'cd app && node --import tsx --test tests/so-nhom-tieu-de.test.tsx'"   # ON19 E4–E8: route set-title, quyền, 409/400, tầng A, cuốn lại; cụm dùng một lần
+    on19_ap: "node _acceptance/so-nhom-tieu-de-mo-ta/probes/ap.mjs"   # ON19 E9: không lên cloud + hồ sơ áp đủ năm thứ
     tu_ngu_collections: "cd app && node --import tsx --test tests/tu-ngu-collections.test.tsx"   # wanted-thanh-inquiry AC-7 — chữ «bài»/«tin» ở /ops/collections (render tĩnh, không DB)
     phat_bieu: "cd pipeline && node --test scripts/phat-bieu.test.mjs"   # PL15: quét ghi năm cột, cloud, ENRICH_COLS — không cần DB
     phat_bieu_db: "cd pipeline && node --test scripts/phat-bieu-db.itest.mjs"   # PL15: 045 + chỉ-thêm + ma trận phân xử + đường ghi, giao dịch ROLLBACK — cần DB local :5433
