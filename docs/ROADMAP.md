@@ -352,6 +352,12 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   sau làm; bỏ 8 lượt liền → JOB FAIL, thoát 75. Bảy bước đo của cloud-sync có job riêng `scripts/cloud-sync-do.sh` (mỗi
   giờ, plist chờ ZCode); `cloud-sync.sh` tự bỏ chúng khi job giờ vừa chạy trọn dưới 2 giờ, ngược lại tự chạy dưới cùng
   khoá. Đo 10/11 trên DB thử: transform-zalo + media + bait-gap ≈ 76 s/lượt — LT2 chưa cần.
+- **Kho thuộc tính dự án (DA15 `kho-thuoc-tinh-du-an`, 05/12; migration 171 (bản đầu 162, làm lại trên nền 169 của TS1 ngày 08/12) **chưa áp DB thật**, chỉ máy thu)**: `field_assertions`
+  nhận resource `Subdivision`, `Complex` với khoá `node:<id>` và 21 trường mới theo sổ `assertion_field` của `pipeline/mappings.yaml`
+  (RESO DD 2.1 trước, extension khai đủ sáu điều kiện); hai view đọc thuộc tính theo quy tắc chọn giá trị, `v_project_attributes`
+  một dòng mỗi nút đang dùng; `legal_note` rời `asset_nodes.meta` (ops_audit giữ). Lệnh `pipeline/ke-thua-chu-dau-tu.mjs` truyền chủ
+  đầu tư xuống toà, chạy đếm; ghi thật và lịch là DA16. Áp xong vẫn 0 giá trị — DA16, DA11 đổ sau. Hồ sơ áp:
+  `_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/ho-so-ap.md` (dòng Ecopark trên cloud mất `legal_note` ở lượt sync kế).
 
 **Số mốc S03 theo ngày (SM1, 18/11):** lượt làm tươi `pipeline/sql/600_data_flow.sql` ghi mỗi ngày VN một dòng `s03-moc-ngay` vào `dq_check_results` (có dự án, khớp toà, có hạng cấp dự án, có hạng cấp toà, mẫu số là tin S03 đang rao) và chở 30 ngày trong `facts.milestones`; `/ops/data-flow` vẽ mức đổi và cờ đứng yên. Số lên cloud trong khối `dataFlow`; dòng của bảng đo ở lại máy thu (`LOCAL_ONLY_ROWS` của `pipeline/sync-cloud.mjs`, Mạnh chốt Hỏi-4).
 

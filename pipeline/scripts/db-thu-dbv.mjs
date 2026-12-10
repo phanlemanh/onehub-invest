@@ -53,7 +53,7 @@ export async function taoDbThu(ten, opts = {}) {
 /** Áp một tệp SQL lên DB thử bằng psql trong container (như áp migration ở máy: từng câu, dừng ở lỗi đầu). */
 export function apTep(ten, tep) {
   const sql = readFileSync(tep);
-  return execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-U", "oneinvest",
+  return execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", /:5433$/.test(MAY_CHU) ? "one-invest-db" : process.env.DB_THU_CONTAINER ?? "one-invest-db", "psql", "-U", "oneinvest",
     "-h", "localhost", "-d", ten, "-v", "ON_ERROR_STOP=1", "-q"], { input: sql, stdio: ["pipe", "pipe", "pipe"] }).toString();
 }
 
