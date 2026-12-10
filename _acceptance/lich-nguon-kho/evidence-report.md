@@ -7,7 +7,7 @@ reason:
 verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c8c4314f6b4871715c9ca672467ed8d0c9732b77
+verified_commit: 82f8dd96f05009bd87a21f0fe56d5830873432d3
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -205,3 +205,7 @@ sha: 16d2bf13dd2baa5b4b3fd576c0b7c061dff573a9 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-03, do gộp main fb0f05c73 vào nhánh #649
 run_id: repin-20261203T015529Z-35361
 sha: c8c4314f6b4871715c9ca672467ed8d0c9732b77 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-10, do ghim lại sau che trích tầng A (E7), trước gộp #713
+run_id: repin-20261210T003753Z-61960
+sha: 82f8dd96f05009bd87a21f0fe56d5830873432d3 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
