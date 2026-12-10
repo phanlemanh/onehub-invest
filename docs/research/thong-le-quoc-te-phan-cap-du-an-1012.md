@@ -48,7 +48,7 @@ có đăng ký riêng, nên phần lớn kỳ vẫn là thuộc tính.
 
 ## 4. Hệ quả cho các câu đang chờ
 
-- **Park Hill Premium (Q2 hay N5):** thông lệ ủng hộ N5 — là cụm, vì không có đăng ký hay chủ đầu tư riêng.
+- **Park Hill Premium (Q2 hay N5):** thông lệ ủng hộ N5 — là cụm. **Mạnh chốt 10/12 «Theo N5, là cụm».**
 - **Swan Lake Residences (Ecopark + Nomura):** theo mẫu Dubai, là dự án con chỉ khi pháp nhân liên doanh đứng tên chủ đầu tư.
 
 ## 5. Nguồn

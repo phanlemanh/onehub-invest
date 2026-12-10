@@ -1,7 +1,8 @@
 # Nguyên tắc phân loại dự án VN theo RESO DD 2.1 — thảo luận 10/12
 
 > Trạng thái: **N1–N5 Mạnh tạm chốt 10/12** (lời «Tạm chốt», phiên thảo luận phân loại, chưa có mã). H1–H5, P1–P5 là
-> khuyến nghị, **chưa chốt**. Tài liệu này chưa sửa ROADMAP §3, ADR hay luật L1–L12; chỉ thành luật khi Mạnh chốt rõ.
+> khuyến nghị, **chưa chốt**. **10/12 Mạnh «Theo N5, là cụm»** (ca Park Hill Premium): N5 thắng vế «mở bán như dự án riêng»
+> của Q2 mục 39 — đã ghi sửa đổi vào ROADMAP §3 mục 39. Ngoài câu đó, tài liệu chưa sửa ADR hay L1–L12.
 > Bản tra: `research-local/reso/dd-2.1.json` (generatedOn 2026-10-07), tra 10/12. Định nghĩa DD dưới đây là diễn giải,
 > không chép nguyên văn (EULA RESO).
 
@@ -186,7 +187,7 @@ Ba điểm ca này thử được:
    và phân khu «khu Times City»; tin chỉ ghi «Times City» gắn vùng dự án, không gắn phân khu.
 3. **Chỗ Q2 và N5 cho kết quả khác nhau.** Park Hill Premium được ra mắt như một dự án («Vinhomes Times City – Park Hill
    Premium»). Theo Q2 (08/11, «mở bán như dự án riêng → dự án») nó là dự án con; theo N5 (cùng chủ đầu tư, cùng pháp lý) nó là
-   cụm. Bảng trên theo N5. **Cần Mạnh chọn một luật.**
+   cụm. **Mạnh chốt 10/12: theo N5, là cụm**; vế «mở bán như dự án riêng» của Q2 bỏ.
 
 ### 3.7 Ecopark Hưng Yên — chi tiết (bổ sung 3.3)
 
@@ -249,7 +250,7 @@ Ba điểm ca này thử được:
 | N2 mỗi nút một căn cứ | dự án pháp lý; phân khu, cụm thị trường; toà công trình | như OP1; dự án con có chủ đầu tư riêng | như OP1 | như OP1 |
 | N3 cấp theo quan hệ chứa | khu S16 «SAOBIEN» chứa hàng nghìn nhà → phân khu, không là toà | «S1» chứa S1.01… → cụm, không là toà | Sky Oasis chứa nhiều toà → cụm | Diamond Alnata Plus chứa bốn toà → cụm |
 | N4 sở hữu chia nhánh | `Condominium` + `PlannedDevelopment` trong cùng dự án | như OP1 | như OP1 | chỉ `Condominium` |
-| N5 kỳ không là cấp, trừ khi có căn cứ riêng | OP1, OP2, OP3 có pháp lý và tỉnh riêng → dự án con | Beverly Solari, Glory Heights cùng chủ đầu tư → phân khu; Lumière Boulevard khác thương hiệu, mở bán riêng → dự án con | không có kỳ pháp lý riêng → không có cha | Ruby, Emerald, Diamond cùng chủ đầu tư → phân khu; Alnata Plus là kỳ → cụm |
+| N5 kỳ không là cấp, trừ khi có căn cứ riêng | OP1, OP2, OP3 có pháp lý và tỉnh riêng → dự án con | Beverly Solari, Glory Heights cùng chủ đầu tư → phân khu; Lumière Boulevard: dự án con vì chủ đầu tư khác (Masterise), không vì mở bán riêng — cần xác minh pháp nhân | không có kỳ pháp lý riêng → không có cha | Ruby, Emerald, Diamond cùng chủ đầu tư → phân khu; Alnata Plus là kỳ → cụm |
 | Gập RESO (L11) | `SubdivisionName = OP1`, `ComplexName = S1`, The Sapphire extension | `SubdivisionName` = Vinhomes Grand Park hoặc dự án con; `ComplexName` = cụm | `SubdivisionName = Ecopark`, `ComplexName` = cụm | `SubdivisionName = Celadon City`, `ComplexName` = cụm |
 
 Bốn dự án phủ bốn hình cây khác nhau: có cha nhiều tỉnh (OP1) · cha chứa dự án khác chủ đầu tư (Grand Park) · một dự án lớn
