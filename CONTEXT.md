@@ -469,9 +469,24 @@ _Avoid_: đơn giá
 **Khoảng giá/m²**: Hai đầu giá/m² của tin thiếu m², suy ra bằng giá rao ÷ dải m² thường gặp của dự án × số phòng ngủ: đầu rẻ =
 giá ÷ p90, đầu đắt = giá ÷ p10 (dải dựng từ tin có m² thật). Chỉ tin căn hộ thiếu m², một dự án, có số phòng ngủ; tin có m² thật vẫn
 một giá/m². Hiện kèm «· suy ra»; không ghi vào diện tích, không vào thước hay hạng (CG16, ROADMAP §3 mục 50 sửa 19/11).
-- Code: `price_perm2_low`, `price_perm2_high` (`offer_inferred_price_range`, migration 121) · `chuKhoangGiaM2` · RESO: không có — chỉ số nội bộ
+Hai nguồn dải: ở Ops (`/ops/**`) là dải dự án × số phòng ngủ (CG16); trên Invest (thẻ tin bán, trang tin bán) là dải «Diện tích ·
+suy ra» theo trục, toà hay phân khu × số phòng ngủ (GC2, GC3): giá ÷ cận trên … giá ÷ cận dưới, trang tin ghi «Khoảng giá/m² 45–60
+tr/m² · suy ra». Tin thuê không hiện giá/m².
+- Code: `price_perm2_low`, `price_perm2_high` (`offer_inferred_price_range`, migration 121) · `chuKhoangGiaM2`, `khoangGiaM2TuDai`
+  (`lib/format.ts`) · RESO: không có — chỉ số nội bộ
 - Slug URL: không có
 _Avoid_: giá/m² ước, giá/m² trung bình
+
+**Diện tích · suy ra**: Dải m² của tin căn hộ S03 không ghi diện tích, dựng từ tin có ghi số cùng trục, cùng toà hay cùng phân khu ×
+cùng số phòng ngủ (nhóm từ 5 tin, phân vị 10–90; mức sâu nhất đủ mẫu). Hiện «≈ 51–64 m² · suy ra» thay cho «— m²» trên thẻ tin
+Bán, Cho thuê của Invest; trang tin nêu thêm mức («theo trục», «theo toà», «theo phân khu»). Không phải m² thật: không vào lọc diện
+tích, sắp giá/m² đứng cuối, không có tin tương tự, bậc dữ liệu vẫn B0. Tin có bài gắn nhãn đi tìm mua hay không phải tin rao không có
+dải trên cổng (GC2, GC3, Cổng Phạm vi 02/12).
+- Code: `areaBand` (`PublicOffer`, `{ low, high, muc }`) · `offer_area_band` (view máy thu 158, bảng cloud) · phát biểu
+  `living_area` rule `dtsr-truc|dtsr-toa|dtsr-phan-khu` (`value_low`, migration 154) · `chuDienTichSuyRa`, `MUC_DAI_VI` · RESO:
+  `LivingAreaSource` = `Estimated` (DD 2.0, lookup `AreaSource`)
+- Slug URL: không có
+_Avoid_: diện tích ước tính, m² ảo, diện tích gần đúng
 
 **Giá tốt · suy ra**: Nhãn của tin bán thiếu m² khi cả đầu đắt của Khoảng giá/m² (giá ÷ p10 của dải dự án × số phòng ngủ) vẫn đạt
 ngưỡng Căn giá tốt của nhóm cấp dự án × số phòng ngủ — nhóm dựng chỉ từ tin có m² thật, từ 10 căn: trong 20% thấp nhất và dưới trung

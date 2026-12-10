@@ -201,6 +201,15 @@
         "3461"
       ],
       "port": 3461
+    },
+    {
+      "name": "app-3456-gc3ui",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "pipeline/scripts/gc3-ui-db.sh",
+        "dev"
+      ],
+      "port": 3456
     }
   ]
 }
