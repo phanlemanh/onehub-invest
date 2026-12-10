@@ -76,6 +76,7 @@ export const FILL = [
   "area_sources",
   "dq_check_results",
   "offer_price_rank",
+  "offer_area_band",   // GC3 (158): dải diện tích suy ra theo tin — máy thu là view, cloud là bảng
   "offer_registry_link",
   "media_public", // AC1 (157): ảnh đầu công khai — khoá mờ, mã S0x, object_key .webp; không cột nào mang URL hay tên nguồn
   "airdna_markets",
@@ -277,6 +278,7 @@ export const CHILD_OF_LIVE = {
   listing_stats: ["listing_id", "listings", "id"],
   property_offers: ["offer_id", "sale_offers", "offer_id"],
   offer_price_rank: ["offer_id", "sale_offers", "offer_id"],
+  offer_area_band: ["offer_id", "sale_offers", "offer_id"],
   // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
   // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
@@ -290,6 +292,7 @@ export const CHILD_OF_LIVE = {
  */
 export const BANG_TUY_CHON = new Map([
   ["offer_price_rank", "docs/ops/cloud-schema-catchup-2026-11-14-offer-price-rank.sql"],
+  ["offer_area_band", "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql"],
   // VT1: hai bảng chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
   ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
