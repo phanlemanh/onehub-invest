@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: fbbd053437a5f660d001426f195a04726603a44b
+verified_commit: 1628d9b27782f00eae0cec0108f41784d22c5400
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -256,3 +256,7 @@ Round 1: mọi eval xanh, verdict PASS. Không có judgment item, không có eva
 ### Re-pin lần 1 — 2026-12-10, do lấy main d59b8e7c (GS gộp fbbd0534 trên Mac mini), ghim lại sau ký 01/12; lượt 1 vượt trần 80′, GS cho trần 160′; lượt 2 đỏ vì Colima M5 chết 22:12Z, chạy lại sau khi Colima về 23:25Z
 run_id: repin-20261209T233618Z-29509
 sha: fbbd053437a5f660d001426f195a04726603a44b · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-10, do lấy main lần hai (GS gộp 1628d9b2 trên Mac mini); main đổi 6 tệp ops-facts/nhịp sống trong paths của ON19
+run_id: repin-20261210T010534Z-93490
+sha: 1628d9b27782f00eae0cec0108f41784d22c5400 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng
