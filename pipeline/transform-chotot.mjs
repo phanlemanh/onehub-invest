@@ -15,12 +15,16 @@ import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoXa } from "./lib/osm.mjs
 import { chuanTen } from "./lib/dvhc.mjs";
 import { thiTruongCua } from "./lib/thi-truong.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, EVIDENCE_TIER, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
-import { kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
+import { co170, kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
 import { rutDuongCoSo as rutDuongCoSoGoc } from "./lib/sdt-trong-chuoi.mjs";
 import { docDacTrungS06, luatRutBoTrong } from "./lib/dac-trung-s06.mjs";
+import { docDacDiemChu } from "./lib/dac-diem-chu.mjs";
 import { ganSdtS06 } from "./gan-sdt-s06.mjs";
 import { findSourceNames } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+
+/** CG12 (huong-view-noi-that): bản bộ luật chữ bài S06 — view, nội thất, pháp lý, hướng ban công (mã nguồn là của TS1, 169). */
+export const DAC_DIEM_VERSION = "transform-chotot@cg12";
 
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -167,6 +171,9 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
   // do bộ phân xử dựng cuối lượt, không ghi thẳng.
   const phatBieu = [];
   const offerIds = [];
+  // CG12: view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 170 (trường view; 170 đứng sau 169).
+  const coDacDiem = await co170(client);
+  let nDacDiemChu = 0;
   const khongDuong = [];
   /** TS1: "trường\trule_id" → chủ thể mà lượt này bộ đọc không còn ra trường đó (khuôn DS1, «nguon-bo-trong»). */
   const boTrongTs1 = new Map();
@@ -236,6 +243,12 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
       if (O_CHU_PHAT_BIEU.includes(d.field) && mangTenNguon(d.value, tenNguon)) continue; // PL39: đã đếm ở lượt đếm trước
       phatBieu.push({ ...chung, ...d });
     }
+    if (coDacDiem) {
+      for (const d of docDacDiemChu(`${ad.subject ?? payload.subject ?? ""}\n${payload.body ?? ""}`)) {
+        phatBieu.push({ ...chung, evidence_tier: EVIDENCE_TIER.observed, method: ASSERTION_METHOD.e1_rule, method_version: DAC_DIEM_VERSION, ...d });
+        nDacDiemChu++;
+      }
+    }
     if (!dacTrung.some((d) => d.field === ENRICH_FIELD.street_raw)) khongDuong.push(chung.subject_key);
     for (const d of dacTrung) {
       if (!coTs1.has(d.field)) coTs1.set(d.field, new Set());
@@ -247,6 +260,7 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
       boTrongTs1.get(k).push(chung.subject_key);
     }
   }
+  console.log(coDacDiem ? `đặc điểm S06 từ chữ: ${nDacDiemChu} phát biểu` : "đặc điểm S06 từ chữ: chưa áp 170 — bỏ qua");
   const ghi = await writeAssertions(client, phatBieu, { replaceOwn: true });
   // Phát biểu đường mang số điện thoại, kể cả `legacy`, thì rút rồi phân xử lại, kể cả tin ngoài lượt này. Đứng trước bước dưới để lý do rút đúng là `chua-sdt`.
   const coSo = await rutDuongCoSo(client);
