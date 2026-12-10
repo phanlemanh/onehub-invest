@@ -7,7 +7,7 @@ reason: "Vòng 3 chấm lại ở 8af117031 (nhánh đã lấy main 812ff8b9). L
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8af11703109e2d61081a91c6f490ba74a611656d
+verified_commit: 8811d00c4195952e07cb1290c61f9561f3a0309d
 human_signoff: Mạnh 2026-12-10
 ---
 
@@ -274,3 +274,7 @@ none — every multi-run eval is uniform
 Round 1: baseline đo lần đầu, các eval máy đã được ghi nhận trong run-log.
 Round 2: kết quả REJECT theo run-log (14/14 eval trả về), trả về triển khai; hội đồng E7 chấm PASS, panel giữ lại.
 Round 3: lượt wf_0055c9e9-d80 ở be4433aec REJECT chỉ vì suite agent đỏ lỗi có sẵn trên main (#729), không ghi verdict theo phán GS; nhánh lấy main 812ff8b9; lượt wf_3ca966b0-36f ở 8af11703 — E1–E6, E8, mọi suite xanh, app_ui tay xanh, E9 tay xanh hai chiều; E7 chờ Mạnh nên PENDING-JUDGMENT.
+
+### Re-pin lần 1 — 2026-12-10, do chồng HT45 ec8c13d3 (sửa DTD-2/3 GC3, test app hai pha), VH4 1fa36de2 (8811d00c), ghim lại trước gộp (GS 10/12, M5)
+run_id: repin-20261210T164538Z-30830
+sha: 8811d00c4195952e07cb1290c61f9561f3a0309d · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E7 (E7 không khai paths) · AC không có chốt máy: AC-7
