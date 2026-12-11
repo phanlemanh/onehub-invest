@@ -47,6 +47,7 @@ evals:
     criterion: AC-7
     executor: judgment
     inputs: ["_acceptance/va-nhap-ghep-luu-dang-tra-loi/ap.md", "_acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence/chan-doan.md"]
+    paths: ["_acceptance/va-nhap-ghep-luu-dang-tra-loi/ap.md", "_acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence/chan-doan.md", "pipeline/scripts/label-nhap-ghep-chan-doan.mjs"]
     question: "Tệp ap.md có đủ năm thứ (lệnh áp chạy từ main, số chạy thử khớp với chan-doan.md, sao lưu trước, cách lùi chỉ chạm thẻ trống trước áp và không chạm thẻ có nhãn người, lệnh kiểm sau) và nêu ô màn /ops/labels 232/349 → ≥ 340/349 cùng chi phí ước không?"
     expected: "PASS khi đủ năm thứ và các số khớp chan-doan.md; thiếu một thứ là FAIL."
   - id: E8
