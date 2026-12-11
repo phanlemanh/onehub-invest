@@ -48,6 +48,7 @@ _Avoid_: địa bàn, region
 
 **Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng. Phần khác chủ đầu tư hoặc mở bán riêng là dự án con, trỏ dự án cha qua `parent_id`; phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 39 Hỏi-2). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1). Loại hình (cao tầng, thấp tầng, shophouse) không tạo thành dự án hay phân khu riêng; dự án cha được vắt nhiều tỉnh, tỉnh và xã chỉ suy từ dự án con trở xuống (mục 71; bảng luật cấu trúc ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
 - Code: `project` · RESO: SubdivisionName
+- Slug URL: `projects`
 - Ghi chú: trạng thái theo vòng đời là huy hiệu («Trạng thái dự án»), nhãn «Dự án» không đổi; dự án hiện trên Invest khi đạt tiêu chí của mục 39 (kế hoạch thi công bản 2).
 - Tham số URL: `project` — bộ lọc «Dự án» trên trang Bán, Cho thuê (CG14), chỉ trong chế độ «Chỉ căn giá tốt»: mã nút dự án, nhiều giá trị phân cách dấu phẩy; mỗi lựa chọn ghi «N căn giá tốt» (số tin trước gom); chế độ thường bỏ qua tham số nhưng giữ trên URL.
 _Avoid_: đại đô thị
@@ -215,6 +216,11 @@ _Avoid_: tin đăng, offer, sale offer, rao vặt
 _Avoid_: tin đăng, offer, rao vặt, sale offer
 
 **Trang tin**: Trang chi tiết của một tin rao, code `OfferBody`, slug `/listing/<offer_id>` dùng chung route với listing thuê ngắn hạn. Tin không hiện thì 404 chung câu «Tin này không còn hiện». _Avoid_: trang listing (nghĩa đó là thuê ngắn hạn), trang nguồn.
+
+**Trang dự án**: Trang công khai của một dự án trên Invest: tên, phường, huy hiệu trạng thái, bốn ô số (tin đang rao, toà, căn chủ đầu tư còn, giá chủ đầu tư), Thông tin dự án, Toà và tin bán hoặc cho thuê gắn dự án. Chỉ dự án có dòng hồ sơ công khai (`project_public_profiles`, đạt tiêu chí mục 39) có trang; phân khu, dự án chưa đạt và slug lạ ra 404 «Không tìm thấy dự án». Chưa vào chỉ mục tìm kiếm (`noindex`).
+- Code: `project-page` · `ProjectBody`, `getPublicProject` · RESO: không có (trang tổng hợp, field theo SubdivisionName)
+- Slug URL: `projects` (`/<quốc gia>/<thị trường>/projects/<slug dự án>`)
+_Avoid_: trang phân khu, landing dự án
 
 **Tin cùng tiêu chí**: Tin đang hiện cùng phường, loại tin, loại hình, diện tích chênh không quá 25%, tối đa 6 tin, trên Trang tin. Code `getOfferComps`. _Avoid_: tin tương tự (là nhóm gom «+N tin tương tự» của Căn giá tốt), comps.
 

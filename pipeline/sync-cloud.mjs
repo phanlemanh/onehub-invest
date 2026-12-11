@@ -78,6 +78,8 @@ export const FILL = [
   "offer_price_rank",
   "offer_area_band",   // GC3 (158): dải diện tích suy ra theo tin — máy thu là view, cloud là bảng
   "offer_registry_link",
+  // DA13: hồ sơ công khai dự án (view migration 164 ở máy thu, bảng trên cloud); thông tin dự án công khai theo mục 38.
+  "project_public_profiles",
   "media_public", // AC1 (157): ảnh đầu công khai — khoá mờ, mã S0x, object_key .webp; không cột nào mang URL hay tên nguồn
   "airdna_markets",
   "airdna_scores",
@@ -356,6 +358,8 @@ export const BANG_TUY_CHON = new Map([
   // VT1: hai bảng chờ DDL cloud (lời riêng của Mạnh); trước lượt áp, sync bỏ qua với một dòng.
   ["registry_buildings", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
+  // DA13: chờ DDL cloud (lời 1 của Mạnh, _acceptance/trang-du-an-invest/ap.md); trước lượt áp, sync bỏ qua với một dòng.
+  ["project_public_profiles", "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql"],
   ["media_public", "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql"],
 ]);
 
@@ -808,6 +812,33 @@ const khoaLong = (v) =>
 const NGOAI_ASCII = /[^\x00-\x7f]/;
 const DAU_TACH_LOC = /(%[0-9a-f]{2}|[^\p{L}\p{N}])+/gu;
 
+// AC2 che-nguon-chua-khoa-anh (Mạnh duyệt 11/12, Hỏi-1): khoá công khai và tên tệp do lệnh dựng ảnh sinh ngẫu nhiên. Che một đoạn
+// của chúng là gãy khoá (CHECK cloud đỏ, cả lượt lùi) và gãy tên tệp (ảnh hỏng im lặng). Ô ĐÚNG khuôn máy sinh ở đúng hai cột này:
+// bước che không sửa; bộ chặn cho qua khi mọi đoạn trùng tên nguồn dài tối đa TRAN_DOAN_CHUA ký tự, có đoạn dài hơn thì dừng lượt.
+// Ô lệch khuôn, cột cùng tên ở bảng khác, mọi ô khác: che và soát như cũ. Import đặt trong mục này (ranh giới AC-7).
+import { findSourceNames } from "./lib/mask-source-names.mjs";
+
+export const TRAN_DOAN_CHUA = 5;
+export const CHUA_KHUON = Object.freeze({
+  media_public: Object.freeze({ media_key: /^[A-Za-z0-9_-]{22}$/, object_key: /^[A-Za-z0-9_-]{22}\.webp$/ }),
+});
+const dungKhuonChua = (chua, ct, k, v) => typeof v === "string" && Object.hasOwn(chua[ct] ?? {}, k) && chua[ct][k].test(v);
+
+/** Bản soát của một dòng cho bộ chặn: ô đúng khuôn chừa mà mọi đoạn trùng ≤ TRAN_DOAN_CHUA → `null` (để lọc thô và khớp cụm qua
+ *  ranh ô không ghép nó với ô kề); có đoạn dài hơn → `dai` = tên cột. Bảng không có trong `chua` → dòng nguyên văn. */
+export function chuaDong(ct, j, entries, chua = CHUA_KHUON) {
+  if (!chua[ct]) return { j, dai: null };
+  const o = JSON.parse(j);
+  let doi = false;
+  for (const k of Object.keys(chua[ct])) {
+    if (!dungKhuonChua(chua, ct, k, o[k])) continue;
+    if (findSourceNames(o[k], entries).some((h) => h.end - h.start > TRAN_DOAN_CHUA)) return { j, dai: k };
+    o[k] = null;
+    doi = true;
+  }
+  return { j: doi ? JSON.stringify(o) : j, dai: null };
+}
+
 /** Bộ lọc thô của từ điển: biến thể đã gập (khớp mọi chỗ, không xét ranh từ) và bản bỏ hết dấu phân tách — TẬP TRÊN của
  *  findSourceNames (phủ cả khớp cụm của dòng khai cờ). Chỉ để bỏ qua nhanh chữ chắc chắn sạch; chữ qua lọc mới đi lõi. */
 export function boLoc(entries) {
@@ -864,7 +895,7 @@ const khoaTrungCua = (cot, loc) => [...cot].filter((k) => quaLoc(k, loc));
  * null, phần tử URL trong mảng bị bỏ, khoá/giá trị json → mã); ô không trúng giữ nguyên từng byte; khoá cấp dòng không đổi. Số json
  * giữ nguyên chữ số (docJson). `dem["ct.cot"]` cộng một cho mỗi ô bị che. `cheOImpl` chỉ cho lối thử (ca đột biến).
  */
-export function cheDong(j, { entries, loc = boLoc(entries), cot = new Set(), khoaTrung = khoaTrungCua(cot, loc), ct = "?", dem = {}, cheOImpl = cheO }) {
+export function cheDong(j, { entries, loc = boLoc(entries), cot = new Set(), khoaTrung = khoaTrungCua(cot, loc), ct = "?", dem = {}, cheOImpl = cheO, chua = CHUA_KHUON }) {
   if (!dongQuaLoc(j, cot, khoaTrung, loc)) return j;
   let out = null;
   let at = 0;
@@ -872,6 +903,7 @@ export function cheDong(j, { entries, loc = boLoc(entries), cot = new Set(), kho
     const c0 = j.charCodeAt(a);
     if (c0 !== 34 && c0 !== 123 && c0 !== 91) continue; // số, true/false/null: không mang chữ
     const raw = j.slice(a, b);
+    if (c0 === 34 && chua[ct] && dungKhuonChua(chua, ct, k, JSON.parse(raw))) continue; // AC2: ô khoá ảnh đúng khuôn — không che
     if (!(raw.includes("\\") ? quaLoc(chuoiGiai(JSON.parse(raw)).join("\u0001"), loc) : quaLoc(raw, loc))) continue;
     const { giaTri, soCho } = cheOImpl(docJson(raw), entries, { cot: k });
     if (!soCho) continue;
@@ -884,14 +916,14 @@ export function cheDong(j, { entries, loc = boLoc(entries), cot = new Set(), kho
 
 /** Che tại chỗ mọi dòng của mọi bảng trong `data` (tên cloud → dòng JSON). `columns[ct]` = tên cột đã gửi (khoá cấp dòng). Trả
  *  { "ct.cot": số ô đã che }. Từ điển rỗng → ném (không biết tên thì không được coi là đã che). */
-export function cheDuLieu(data, entries, { columns = {}, cheOImpl = cheO } = {}) {
+export function cheDuLieu(data, entries, { columns = {}, cheOImpl = cheO, chua = CHUA_KHUON } = {}) {
   if (!entries?.length) throw new PhaseError("che", "không có từ điển tên nguồn — không che được, không gửi");
   const loc = boLoc(entries);
   const dem = {};
   for (const [ct, rows] of data) {
     const cot = new Set(columns[ct] ?? []);
     const khoaTrung = khoaTrungCua(cot, loc);
-    for (let i = 0; i < rows.length; i++) rows[i] = cheDong(rows[i], { entries, loc, cot, khoaTrung, ct, dem, cheOImpl });
+    for (let i = 0; i < rows.length; i++) rows[i] = cheDong(rows[i], { entries, loc, cot, khoaTrung, ct, dem, cheOImpl, chua });
   }
   return dem;
 }
@@ -909,14 +941,17 @@ export function cheWarning(dem) {
  * (2) từng giá trị đã giải — cụm «ten\\nhai» chỉ khớp sau khi giải; (3) khoá lồng đã giải. Lọc thô (tập trên của lõi) đứng trước để
  * dòng sạch không tốn lõi.
  */
-export function assertNoSourceNames(data, tokens, { columns } = {}) {
+export function assertNoSourceNames(data, tokens, { columns, chua = CHUA_KHUON } = {}) {
   const entries = entriesFromTokens(tokens);
   if (!entries.length) throw new PhaseError("scan", "không có token tên nguồn — không soát được, không gửi");
   const loc = boLoc(entries);
   for (const [ct, rows] of data) {
     const cot = new Set(columns?.[ct] ?? []);
     const khoaTrung = khoaTrungCua(cot, loc);
-    for (const j of rows) {
+    for (const j0 of rows) {
+      // AC2: ô khoá ảnh đúng khuôn — đoạn trùng ngắn cho qua (soát phần còn lại của dòng), đoạn dài thì dừng.
+      const { j, dai } = chuaDong(ct, j0, entries, chua);
+      if (dai) throw new PhaseError("scan", `khoá ở ${ct}.${dai} mang đoạn trùng dài tên nguồn (≥ ${TRAN_DOAN_CHUA + 1} ký tự) — dừng trước khi gửi, không dòng nào rời máy`);
       if (!dongQuaLoc(j, cot, khoaTrung, loc)) continue;
       const ds = Object.entries(JSON.parse(j));
       const tho = cot.size ? JSON.stringify(ds.map(([k, v]) => (cot.has(k) ? [v] : [k, v]))) : j;
