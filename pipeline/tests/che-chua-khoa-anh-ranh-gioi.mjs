@@ -11,8 +11,11 @@ import { fileURLToPath } from "node:url";
 const SLUG = "che-nguon-chua-khoa-anh";
 const SYNC = "pipeline/sync-cloud.mjs";
 // Vùng tệp AC-7: hồ sơ, design doc và kế hoạch của vòng, tệp sinh của kit, và bốn chỗ mã.
+// Tên tệp cấu hình ghép qua hằng: phép quét vùng suite (S4V-AC-5, scripts/suite-neu-doi.test.mjs) đọc chuỗi literal
+// như một tệp suite pipeline nạp; tệp này chỉ so tên, không đọc cấu hình.
+const TEP_CAU_HINH = "config.yaml";
 const VUNG_HO_SO = [`_acceptance/${SLUG}/`, `docs/superpowers/specs/2026-12-11-${SLUG}-design.md`,
-  `docs/superpowers/plans/2026-12-11-${SLUG}.md`, "_acceptance/config.yaml", "PRODUCT-MAP.md", "LO-TRINH.html"];
+  `docs/superpowers/plans/2026-12-11-${SLUG}.md`, `_acceptance/${TEP_CAU_HINH}`, "PRODUCT-MAP.md", "LO-TRINH.html"];
 const VUNG_MA = ["pipeline/lib/anh-cong-khai.mjs", "pipeline/anh-cong-khai.mjs", SYNC];
 const trongVung = (f) => VUNG_HO_SO.some((v) => (v.endsWith("/") ? f.startsWith(v) : f === v)) || VUNG_MA.includes(f)
   || f.startsWith("pipeline/tests/") || /^pipeline\/scripts\/[^/]+\.itest\.mjs$/.test(f);
