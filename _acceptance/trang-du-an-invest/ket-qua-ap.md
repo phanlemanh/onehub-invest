@@ -8,7 +8,7 @@ Không bước áp nào lỗi; số dòng không lệch. Lệnh kiểm sau `do-c
 
 | Bước | Giờ (UTC) | Kết quả |
 |---|---|---|
-| Xin s4 | 12:11:19 | Khoá ghi tên P1 lúc cấp; đọc lại 12:11:25 vẫn là P1. Kit thu hồi khoá ngay sau đó vì hồ sơ đã gộp vào `main` (GS báo); khoá cấp cho N1 lúc 12:12:44. Không ghi được giờ thu hồi chính xác, nên không khẳng định 1a chạy khi còn giữ khoá. Trong khoảng 1a không có tiến trình sync hay transform (soát `ps`; lượt sync trước xong 12:11:20). |
+| Xin s4 | 12:11:19 | Khoá ghi tên P1 (`chu.json` `cap_luc` 12:11:19.249; sổ sự kiện đợt ghi `cap` 12:11:23.098). Sổ sự kiện đợt ghi kit **thu hồi** khoá lúc 12:11:28.171, lý do «hồ sơ trang-du-an-invest đã gộp trên nhánh chính»; khoá cấp cho N1 lúc 12:12:44. Vậy **1a áp khi không còn giữ khoá** (15 giây sau thu hồi). Trong khoảng đó không có tiến trình sync hay transform (soát `ps`; lượt sync trước xong 12:11:20, lượt kế khởi 12:31:34); view khớp 417. |
 | Kéo main | sau 12:11:28 | `git pull --ff-only origin main` → `b2da23a7f`. |
 | Sao lưu máy thu | 12:11:43 | `pg_dump … -t project_public_profiles` báo «no matching tables» — view chưa có, đúng dự kiến của `ap.md`. |
 | 1a. Migration 164 lên máy thu | 12:11:43 | `CREATE VIEW`, `COMMENT`. Kiểm: `relkind` = `v`, 417 dòng, 417 `project_node_id` khác nhau. |
