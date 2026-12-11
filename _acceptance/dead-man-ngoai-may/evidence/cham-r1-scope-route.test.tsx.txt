@@ -1,0 +1,51 @@
+// VH4 chấm r1 — phía route: scope cấy có gạch ngang (được cap-token-may nhận) có mở route nào không. Harness chép từ
+// app/tests/dead-man-route.test.tsx (lược đồ CLOUD tạm, public chụp trước/sau). Chạy dưới db/db-thu.sh --chay.
+import { after, before, test } from "node:test"
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import pg from "/Users/manhphan/dev/onehub-invest/app/node_modules/pg/lib/index.js"
+import { localDbUrl } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/pipeline/scripts/capture-ops-facts.mjs"
+import { schemaUrl } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/pipeline/scripts/ops-facts-fixture.mjs"
+import { chay091, dungCloud } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/pipeline/scripts/so-lenh-fixture.mjs"
+import { chupPublic, xoaLuocDo } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/pipeline/scripts/vong-doi-fixture.mjs"
+import { dungBangPhien } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/app/tests/helpers/phien-thu"
+
+const S = `dm_scope_${process.pid}`
+process.env.DATABASE_URL = schemaUrl(S)
+process.env.OPS_API_TOKEN = "dm-thu-bearer-chung-0123456789"
+const admin = new pg.Client({ connectionString: localDbUrl() })
+const sc = new pg.Client({ connectionString: schemaUrl(S) })
+let publicTruoc: unknown
+before(async () => { await admin.connect(); publicTruoc = await chupPublic(admin); await dungCloud(admin, S); await dungBangPhien(admin, S); await sc.connect(); await chay091(sc) })
+after(async () => {
+  await sc.end().catch(() => {}); const { pool } = await import("/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/app/src/lib/db"); await new Promise((r) => setTimeout(r, 200)); await pool.end().catch(() => {})
+  await xoaLuocDo(admin, S).catch(() => {}); const publicSau = await chupPublic(admin); await admin.end().catch(() => {}); assert.deepEqual(publicSau, publicTruoc, "public đã bị chạm")
+})
+let n = 0
+function cap(scope: string): string {
+  const r = spawnSync(process.execPath, ["/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/scripts/cap-token-may.mjs", "--name", `cay-${++n}`, "--scope", scope], { env: { ...process.env, DATABASE_URL: schemaUrl(S) }, encoding: "utf8" })
+  assert.equal(r.status, 0, `cap-token-may từ chối «${scope}»`)
+  return r.stdout.trim()
+}
+const req = (u: string, tok: string, method = "GET") => new Request(`http://localhost${u}`, { method, headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" }, ...(method === "POST" ? { body: "{}" } : {}) })
+const deadMan = async (t: string) => (await (await import("/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/app/src/app/api/v1/ops/dead-man/route")).GET(req("/api/v1/ops/dead-man", t))).status
+const pull = async (t: string) => (await (await import("/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/app/src/app/api/v1/ops/change-requests/pull/route")).GET(req("/api/v1/ops/change-requests/pull", t))).status
+const ingest = async (t: string) => (await (await import("/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/app/src/app/api/v1/ops/ingest/route")).POST(req("/api/v1/ops/ingest", t, "POST"))).status
+
+const BANG: [string, number, number, number][] = [
+  // scope cấy, dead-man, pull, ingest (mong đợi)
+  ["ops:dead-mans", 403, 403, 403],
+  ["ops:dead-man-x", 403, 403, 403],
+  ["ops:pull-all", 403, 403, 403],
+  ["admin:xoa-du-lieu", 403, 403, 403],
+  ["ops:dead", 403, 403, 403],
+  ["ops:dead-man", 200, 403, 403],
+]
+for (const [scope, dm, pl, ig] of BANG) {
+  test(`scope «${scope}»: dead-man ${dm}, pull ${pl}, ingest ${ig}`, async () => {
+    const t = cap(scope)
+    const kq = [await deadMan(t), await pull(t), await ingest(t)]
+    console.log(`KQ ${scope.padEnd(20)} dead-man=${kq[0]} pull=${kq[1]} ingest=${kq[2]}`)
+    assert.deepEqual(kq, [dm, pl, ig])
+  })
+}

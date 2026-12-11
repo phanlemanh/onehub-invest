@@ -1,0 +1,2 @@
+{"feature_plain":"Khi máy thu im lặng (không đẩy số lên cloud hay S03 đứt quá lâu), một bộ canh chạy ngoài máy thu tự mở issue báo động và tự đóng khi máy thu nói lại.",
+ "decisions":[{"id":"E6","q":"Hướng dẫn sau gộp có đủ để anh tự cấp token, bật, kiểm và gỡ không?","why":"Hội đồng đọc mục «Ai làm gì sau gộp» và runtime-map, đề xuất Đạt; chỉ người chốt được."}]}

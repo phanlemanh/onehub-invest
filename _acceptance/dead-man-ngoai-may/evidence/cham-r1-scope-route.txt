@@ -1,0 +1,11 @@
+# VH4 chấm r1 — phía route: token mang scope cấy (cap-token-may thật cấp vào lược đồ cloud tạm) gọi ba route machine. Lượt tay-r1-SCOPE-20261209T092130Z.
+# Bảng mong đợi của tệp thử ghi ingest 403; ingest trả 401 cho token không đủ scope. Cả hai là từ chối; số giữ nguyên, không sửa bảng sau khi thấy kết quả.
+KQ ops:dead-mans        dead-man=403 pull=403 ingest=401
+KQ ops:dead-man-x       dead-man=403 pull=403 ingest=401
+KQ ops:pull-all         dead-man=403 pull=403 ingest=401
+KQ admin:xoa-du-lieu    dead-man=403 pull=403 ingest=401
+KQ ops:dead             dead-man=403 pull=403 ingest=401
+KQ ops:dead-man         dead-man=200 pull=403 ingest=401
+ℹ tests 6
+ℹ pass 0
+ℹ fail 6
