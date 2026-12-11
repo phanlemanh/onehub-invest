@@ -42,6 +42,9 @@ before(async () => {
 after(async () => { await c?.end(); for (const t of [kho, ngoai, `${kho}-ngoai`]) rmSync(t, { recursive: true, force: true }); });
 const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } };
 const dau = async () => (await c.query(DAU)).rows[0].md5;
+// DB nguồn của lượt (M5: bản chép máy thu) có thể đã áp 157/163 thật (AC1 áp 11/12). Ca đo «áp rồi lùi» cần trạng thái TRƯỚC 157:
+// lùi trong giao dịch của ca (ROLLBACK cuối ca trả lại nguyên trạng). DB chưa áp thì không làm gì.
+const veTruoc157 = async () => { if ((await c.query(`SELECT to_regclass('media_public') AS r`)).rows[0].r) await c.query(LUI); };
 
 // ---- ảnh và tin mồi
 // Bốn mức đỏ cách nhau xa: JPEG rồi WebP làm lệch vài đơn vị (mức 20 từng đọc lại thành 26, nhầm sang nhóm khác).
@@ -175,6 +178,7 @@ test("ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được (transform-
 
 test("ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần không đổi gì, tệp lùi về đúng 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
+    await veTruoc157();
     const khoa = async () => (await c.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'media_anh_kiem'::regclass AND contype = 'f'
       ORDER BY conname`)).rows.map((r) => r.conname);
     await c.query(MIG);
@@ -197,6 +201,7 @@ test("ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần khô
 
 test("ACT-AC-1 tệp lùi về đúng schema trước 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
+    await veTruoc157();
     const ref = async () => (await c.query(`SELECT (SELECT count(*) FROM ref_lookup WHERE lookup_name = 'media_check_result')::int AS l,
       (SELECT count(*) FROM ref_field_lookup WHERE table_name = 'media_anh_kiem')::int AS f`)).rows[0];
     const truoc = await dau(), refTruoc = await ref();
@@ -654,9 +659,8 @@ const URL_LENH = new URL("../anh-cong-khai.mjs", import.meta.url);
 const TEN_BIA = "Hrtmyqv";
 const BAN_TRUNG = ["B".repeat(7) + "hrtmyqv" + "B".repeat(8), "HRTMYQV" + "D".repeat(15)];
 const BAN_SACH = ["C".repeat(22), "E".repeat(22)];
-/** Bộ sinh cho một tin một ảnh: tên tệp sinh trước (trúng rồi sạch), khoá sau (trúng rồi sạch). */
-function sinhAC3() {
-  const ds = [BAN_TRUNG[0], BAN_SACH[0], BAN_TRUNG[1], BAN_SACH[1]];
+/** Bộ sinh cho một tin một ảnh: tên tệp sinh trước (trúng rồi sạch), khoá sau (trúng rồi sạch). `ds` thay chuỗi trả. */
+function sinhAC3(ds = [BAN_TRUNG[0], BAN_SACH[0], BAN_TRUNG[1], BAN_SACH[1]]) {
   const g = () => ds[Math.min(g.n++, ds.length - 1)];
   g.n = 0;
   return g;
@@ -700,7 +704,7 @@ test("AC2-AC-3 chiều đỏ: bản sao lệnh dựng không truyền từ đi�
     const { fn } = modelGia();
     const { d, dich } = dichTam();
     await tin("ac2-s2"); await anh("ac2-s2", 0, await tepAnh("ok"));
-    await hong.dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r2", offerIds: ["ac2-s2"], ngauNhien: sinhAC3() });
+    await hong.dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r2", offerIds: ["ac2-s2"], ngauNhien: sinhAC3([BAN_TRUNG[0], BAN_TRUNG[1]]) });
     const sai = await soatDongAC3("ac2-s2");
     assert.ok(sai.includes("media_public.media_key trùng tên nguồn") && sai.includes("media_public.object_key trùng tên nguồn"),
       `AC2-AC-3 chiều đỏ: bản sao bỏ từ điển phải để lọt chuỗi trùng ở cả hai cột — có ${JSON.stringify(sai)}`);

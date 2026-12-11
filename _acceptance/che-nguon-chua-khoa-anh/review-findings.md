@@ -67,4 +67,11 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: medium
   Đề xuất: known-limits
 
+- **Tệp dò đột biến của AC1 ảnh đầu tin rao còn ba neo trỏ dòng mã cũ (T4, D33, D34), nay không khớp sau khi AC2 đổi hai hàm sinh khoá**
+  Người dùng thấy gì: Người dùng không thấy gì; chỉ người chạy tay tệp dò của AC1 sẽ thấy ba ô báo không tìm thấy chỗ cấy đột biến.
+  Căn cứ: Nhẹ: tệp dò không nằm trong lệnh chấm nào nên không chặn ghim lại, chiều đỏ của hai hàm sinh đã có ca riêng ở AC2; sửa là đổi ba chuỗi neo trong hồ sơ AC1 đã ký, nên để anh định ở Cổng Bằng chứng.
+  file: `_acceptance/anh-tin-cong-khai/probes/dot-bien.mjs`
+  severity: low
+  Đề xuất: new-contract
+
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

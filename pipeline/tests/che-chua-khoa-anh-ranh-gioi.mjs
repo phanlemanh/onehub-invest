@@ -3,7 +3,7 @@
 //   node pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs --base origin/main [--doi-chung]
 // Thoát 0 sạch · 1 có vi phạm (hay chiều đỏ không đỏ đúng tên) · 2 không chạy được.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -161,6 +161,6 @@ function main() {
   process.exit(loi);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try { main(); } catch (e) { console.error(`ranh-gioi: ${e.message}`); process.exit(2); }
 }
