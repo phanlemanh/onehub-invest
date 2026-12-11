@@ -25,8 +25,8 @@
     },
     {
       "vai": "nhanh",
-      "sha": "e5d7ce936963acec00e54d4172e5495c23842013",
-      "gio": "2026-12-11T13:52:17Z",
+      "sha": "d45ce66291a0f8997af15a5a43ba08a8d5796939",
+      "gio": "2026-12-11T23:41:11Z",
       "phien": "M5.chấm-1",
       "lenh": "git secrets --scan",
       "ma_thoat": 1,
