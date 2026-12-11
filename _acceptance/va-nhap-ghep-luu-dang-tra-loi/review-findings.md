@@ -1,45 +1,46 @@
+# Review findings: va-nhap-ghep-luu-dang-tra-loi (round 3)
+
 ## Trong hợp đồng
+
+Không có finding nào map được vào AC.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Cột ai_calls.loi nhận giá trị ngoài quy ước «tên lớp lỗi» của 052 và ai-call-log.ts**
-  Người dùng thấy gì: Trên màn theo dõi lời gọi AI, cột lỗi của nháp nhãn ghép dùng nhãn kiểu khác với các lời gọi khác, nên ai lọc hoặc gom theo lỗi sẽ thấy hai kiểu nhãn lẫn nhau. Số đếm lỗi vẫn đúng.
-  Căn cứ: Hậu quả nhẹ, chỉ gây rối mắt khi lọc, không mất hay lộ dữ liệu, và sửa sau rất rẻ.
-  file: `pipeline/label-nhap-ghep.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Script hồi quy E8 lặng lẽ cho qua khi git diff hỏng (mất sha gốc, clone nông)**
-  Người dùng thấy gì: Phép kiểm xem test cũ có bị xoá dòng hay không có thể báo đạt mà thực ra không so sánh gì khi máy chấm thiếu lịch sử git. Người dùng cuối không bị ảnh hưởng, nhưng một thay đổi làm mất test cũ có thể lọt qua.
-  Căn cứ: Chỉ ảnh hưởng độ tin cậy của khâu chấm trong tình huống hiếm, không đụng dữ liệu người dùng, và sửa rất rẻ.
+- **Thước hồi quy E8 lọt qua (fail-open) khi không đọc được sha gốc**
+  Người dùng thấy gì: Phép kiểm «test cũ không bị xoá dòng» có thể báo xanh mà không so sánh gì nếu máy chấm không có mốc gốc. Người dùng cuối không bị ảnh hưởng; chỉ làm giảm độ tin của bằng chứng nghiệm thu.
+  Căn cứ: Lỗi chỉ xảy ra ở khâu chấm nội bộ khi môi trường thiếu mốc gốc, đã được ghi vào sổ chạy, và chấm lại ở máy đủ mốc là thấy ngay.
   file: `pipeline/scripts/label-nhap-ghep-hoi-quy.sh`
   severity: medium
   Đề xuất: known-limits
 
-- **Thước E6 (--kiem) sẽ đỏ trên main sau khi squash-merge: sha đo không còn là tổ tiên của HEAD**
-  Người dùng thấy gì: Sau khi gộp vào nhánh chính, phép kiểm bằng chứng chẩn đoán có thể báo đỏ dù bằng chứng không đổi, làm người chấm lại tưởng có lỗi. Người dùng cuối không thấy gì.
-  Căn cứ: Chỉ gây báo đỏ giả ở khâu chấm lại, không mất dữ liệu, người chấm tự nhận ra được và sửa sau không đắt.
-  file: `pipeline/scripts/label-nhap-ghep-chan-doan.mjs`
+- **itest ai_calls bỏ qua khi thiếu DATABASE_URL, trái lệ các itest khác (dừng bằng lỗi)**
+  Người dùng thấy gì: Nếu ai đó chạy bài kiểm sổ gọi model mà không có cơ sở dữ liệu thử, bài kiểm bị bỏ qua nhưng vẫn báo xanh. Người dùng cuối không gặp gì, chỉ là bằng chứng có thể xanh giả.
+  Căn cứ: Đường chấm chính thức luôn cấp sẵn DB thử nên rủi ro chỉ khi chạy tay sai cách, và tự phát hiện được khi xem số ca bị bỏ qua.
+  file: `pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): chiều đỏ E6 tự viết dang-sau.jsonl theo khuôn của kiem(), không đi qua nhapLat --ghi-dang → --tom**
-  Người dùng thấy gì: Nếu sau này cách ghi tệp bằng chứng đổi khuôn, phép kiểm vẫn có thể báo xanh dù hai bên đã lệch nhau. Tính năng nháp nhãn cho người dùng không bị ảnh hưởng.
-  Căn cứ: Rủi ro chỉ nằm ở khâu kiểm tra nội bộ, không ảnh hưởng người dùng, và có thể bổ sung ca test sau với chi phí thấp.
-  file: `pipeline/scripts/label-nhap-ghep-dang.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 3 (assert chuỗi/số có mặt trong khi lời hứa là quan hệ trước→sau): --kiem chỉ đối chiếu cột «Sau», cột «Trước» và dang-truoc.jsonl không được đo**
-  Người dùng thấy gì: Con số «trước khi sửa» trong báo cáo chẩn đoán là số chép tay, máy không tự kiểm lại được. Hiện số khớp nên người ký không bị đưa thông tin sai.
-  Căn cứ: Số hiện đúng, chỉ là chưa có máy kiểm lại phần trước, không ảnh hưởng người dùng và thêm kiểm sau này không đắt.
-  file: `pipeline/scripts/label-nhap-ghep-chan-doan.mjs`
+- **Cờ --ghi-dang nuốt luôn cờ kế tiếp, nên `--ghi-dang --thu` biến lượt chạy thử thành lượt ghi thật**
+  Người dùng thấy gì: Nếu người vận hành gõ thiếu tên tệp ở cờ lưu trả lời, lệnh chạy thử có thể bị hiểu nhầm và ghi nháp thật vào thẻ cùng sổ gọi model. Chỉ nháp chưa có nhãn người bị ghi, và chạy lại được.
+  Căn cứ: Hậu quả nhẹ vì chỉ ghi nháp chưa duyệt, không đụng nhãn người, chỉ xảy ra khi gõ sai lệnh và người vận hành tự kiểm lại được.
+  file: `pipeline/label-nhap-ghep.mjs`
   severity: low
   Đề xuất: known-limits
 
-## Chưa adversarial-verify (refuter chết)
+- **Kiểm hồi quy E8 xanh giả khi `git diff` lỗi: `|| true` nuốt mã thoát của cả đường ống**
+  Người dùng thấy gì: Phép kiểm «test cũ không bị xoá dòng» có thể báo xanh giả khi máy chấm thiếu mốc gốc. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Là điểm yếu của công cụ chấm nội bộ, đã ghi nhận trong sổ chạy, sửa sau không làm mất dữ liệu nào.
+  file: `pipeline/scripts/label-nhap-ghep-hoi-quy.sh`
+  severity: medium
+  Đề xuất: known-limits
 
-Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
+- **Hình dạng 4 (assertion âm tính một mình): E8 chỉ kiểm «không có dòng xoá lạ», không có đối chứng dương nào cho thấy phép so đã thực sự chạy**
+  Người dùng thấy gì: Phép kiểm hồi quy không tự chứng minh là đã so sánh thật, nên khi mốc gốc hỏng nó vẫn báo xanh. Người dùng cuối không bị ảnh hưởng.
+  Căn cứ: Chỉ làm giảm độ chắc của bằng chứng nghiệm thu nội bộ, không ảnh hưởng dữ liệu hay màn người dùng, và đã được ghi vào sổ chạy.
+  file: `pipeline/scripts/label-nhap-ghep-hoi-quy.sh`
+  severity: medium
+  Đề xuất: known-limits
 
+⚠ Cụm ngoài vùng phủ: 3/5 lỗi rơi vào file không bộ đo nào phủ (pipeline/scripts/label-nhap-ghep-hoi-quy.sh) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
