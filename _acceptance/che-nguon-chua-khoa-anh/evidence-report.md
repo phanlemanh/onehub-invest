@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cd5aeb827fb917837554c727b881f98b92bd849c
+verified_commit: 05b29027da6448116d04dc6feec03a608e595f70
 human_signoff:
 ---
 
@@ -197,3 +197,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 3: moi eval E1–E11 xanh, cac lenh suite xanh; khong eval nao hong. Lich su round 1 va 2 khong duoc truyen xuong cho lan viet nay.
+
+### Re-pin lần 1 — 2026-12-11, do làn máy trước chữ ký sau khi lấy main (đầu nhánh 05b29027, CI merge ref xanh); trần = vòng 3 85′ + 25 %
+run_id: repin-20261211T134903Z-33200
+sha: 05b29027da6448116d04dc6feec03a608e595f70 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
