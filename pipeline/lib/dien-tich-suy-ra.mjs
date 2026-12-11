@@ -61,6 +61,8 @@ export const LY_DO_CHAN = Object.freeze({ duoi: "duoi-nguong", dem: "vung-dem", 
  */
 export function phanChan(bang, { luat = LUAT_DANG_CHAY, truoc = [], h = VUNG_DEM, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
   const daChan = new Set(truoc.map((c) => (typeof c === "string" ? c : c.o)));
+  // Mốc trên của vùng đệm so bằng số nguyên: 0,8 + 0,02 trong số thực là 0,8200000000000001, ô đúng 82 % sẽ bị giữ nhầm.
+  const tranDem = Math.round((nguong + h) * 1e6);
   const chan = [];
   const conLai = {};
   const caLoai = {};
@@ -70,7 +72,7 @@ export function phanChan(bang, { luat = LUAT_DANG_CHAY, truoc = [], h = VUNG_DEM
     tong.n += n;
     tong.t += t;
     if (n >= toiThieuMuc && t / n < nguong) chan.push({ o, trung: t, n, ly_do: LY_DO_CHAN.duoi });
-    else if (n >= toiThieuMuc && daChan.has(o) && t / n < nguong + h) chan.push({ o, trung: t, n, ly_do: LY_DO_CHAN.dem });
+    else if (n >= toiThieuMuc && daChan.has(o) && t * 1e6 < tranDem * n) chan.push({ o, trung: t, n, ly_do: LY_DO_CHAN.dem });
     else {
       const l = (conLai[r.kind] ??= { n: 0, t: 0 });
       l.n += n;

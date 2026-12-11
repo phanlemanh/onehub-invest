@@ -172,7 +172,9 @@ export function soGiaiThich({ table, local, audits, now, auditMap = SHRINK_AUDIT
   // Chỉ dòng mới nhất của action — kể cả khi nó đã quá cửa sổ thì dòng cũ hơn cũng không thay được.
   const moiNhat = audits.filter((r) => r.action === action).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
   if (!moiNhat || new Date(moiNhat.at).getTime() < since) return { ok: false, reason: "" };
-  const remaining = Number(moiNhat.detail?.remaining);
+  // Dòng thiếu số (bước dải ghi lúc thiếu view → remaining null) không giải thích được gì: Number(null) = 0 sẽ cho qua mọi local.
+  const tho = moiNhat.detail?.remaining;
+  const remaining = tho === null || tho === undefined || tho === "" ? NaN : Number(tho);
   if (!(remaining >= 0) || local < tiLe * remaining) return { ok: false, reason: "" };
   const at = new Date(moiNhat.at).toISOString();
   return { ok: true, reason: `tụt ${table} có sổ ${action} mới nhất (${at}, remaining ${remaining}) — local ${local} ≥ ${tiLe * 100}%` };

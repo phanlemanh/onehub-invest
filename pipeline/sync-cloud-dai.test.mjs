@@ -67,6 +67,20 @@ test("HT64-AC-2/ma-tran: tám ca viết trước, cloud 2.948", () => {
   assert.equal(SC.shrinkVerdict({ ...MA_TRAN_AC2[7][1], local: 460, cloud: 2948, now: NOW64 }).ok, false);
 });
 
+test("HT64-AC-2/thieu-so: dòng sổ mới nhất không mang remaining (bước dải ghi lúc thiếu view) → dừng, kể cả local 0", () => {
+  for (const remaining of [null, undefined, "", "abc"]) {
+    for (const local of [0, 460]) {
+      const v = SC.shrinkVerdict({ table: "offer_area_band", local, cloud: 2948, now: NOW64, audits: [soDai(remaining, 2)] });
+      assert.equal(v.ok, false, `remaining ${JSON.stringify(remaining)}, local ${local}`);
+      assert.match(v.reason, /local tụt offer_area_band/);
+    }
+  }
+  // Dòng mới nhất thiếu số không nhường cho dòng cũ hơn có số.
+  assert.equal(SC.shrinkVerdict({ table: "offer_area_band", local: 460, cloud: 2948, now: NOW64, audits: [soDai(460, 5), soDai(null, 1)] }).ok, false);
+  // Đối chứng dương: remaining 0 là số thật (bảng rỗng hợp lệ) → qua.
+  assert.equal(SC.shrinkVerdict({ table: "offer_area_band", local: 0, cloud: 2948, now: NOW64, audits: [soDai(0, 2)] }).ok, true);
+});
+
 test("HT64-AC-2/khai-bao: chỉ offer_area_band khai dtsr:dai, sai lệch 0,9, bảng khác giữ SHRINK_MIN 0,5", () => {
   assert.deepEqual(SC.SHRINK_AUDIT, { offer_area_band: "dtsr:dai" });
   assert.deepEqual(SC.SHRINK_AUDIT_LECH, { "dtsr:dai": 0.9 });

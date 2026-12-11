@@ -82,6 +82,20 @@ test("HT64-AC-4/doi-luat: ô chặn theo cả loại ở sổ cũ chỉ còn gi�
   assert.deepEqual(phanChan(pk(162)), []);
 });
 
+test("HT64-AC-4/bien-dung-moc: ô đã chặn đạt ĐÚNG 80 % + h thì mở (không lệch vì cộng số thực 0,8 + 0,02)", () => {
+  const o1 = (n, trung) => [{ kind: "rent_lt", muc: "toa", n_thu: n, trung }];
+  const truoc = ["rent_lt:toa"];
+  // h = 2: đúng 82 % ở ba cỡ mẫu → mở; 81,9 % (một tin dưới mốc) → giữ vùng đệm.
+  for (const [n, t] of [[50, 41], [100, 82], [200, 164], [1000, 820]]) assert.deepEqual(phanChan(o1(n, t), { truoc }), [], `${t}/${n}`);
+  assert.deepEqual(phanChan(o1(1000, 819), { truoc }).map((c) => c.ly_do), [LY_DO_CHAN.dem]);
+  // h = 1 và h = 3 cũng dính lỗi cộng số thực (0,8 + 0,01 và 0,8 + 0,03 đều lệch lên): đúng mốc thì mở.
+  assert.deepEqual(phanChan(o1(100, 81), { truoc, h: 0.01 }), []);
+  assert.deepEqual(phanChan(o1(100, 83), { truoc, h: 0.03 }), []);
+  // Đúng 80 % ở ô chưa chặn → phát; một tin dưới → dưới ngưỡng.
+  assert.deepEqual(phanChan(o1(50, 40)), []);
+  assert.deepEqual(phanChan(o1(50, 39)).map((c) => c.ly_do), [LY_DO_CHAN.duoi]);
+});
+
 test("HT64-AC-5/o-nho: ô dưới 30 tin thử không phán riêng, và được liệt kê cho dòng log", () => {
   assert.deepEqual(oNho(BANG_1112), ["rent_lt:truc"]);
   // Ô nhỏ nằm trong sổ cũ cũng không bị giữ bằng vùng đệm — không phán được thì không chặn riêng.
