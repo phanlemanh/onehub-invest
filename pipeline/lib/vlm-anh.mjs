@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { coDauHieuBds, gatSo, laYeuCau, parsePost } from "../transform-zalo.mjs";
 import { localFile } from "../media-rows.mjs";
 import { textHash } from "./eval-labels.mjs";
-import { ganBaiAnh, laChiAnh } from "./gop-anh.mjs";
+import { laChiAnh } from "./gop-anh.mjs";
+import { docAlbum, kemAlbum, lanDang } from "./lan-dang.mjs";
 import { loadStgPosts, testMarker } from "./test-posts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -57,21 +58,24 @@ function docDau(tep) {
   }
 }
 
-/** Một dòng stg → các lượt ảnh của nó. */
-export function luotTuDong(dong, nguon) {
+/**
+ * Một dòng stg → các lượt ảnh của nó. `cach` (GT2): `rieng` cho ảnh của chính bài, ảnh ghép lấy dấu của lớp lần đăng
+ * (`suy-ra` khi ghép theo giờ, `album` khi cùng album); vắng thì suy từ `nguon`.
+ */
+export function luotTuDong(dong, nguon, cach = nguon === "rieng" ? "rieng" : "suy-ra") {
   if (!dong || !Array.isArray(dong.media_files)) return [];
-  return dong.media_files.map((entry) => ({ entry, snapshot: dong.snapshot_id, nguon }));
+  return dong.media_files.map((entry) => ({ entry, snapshot: dong.snapshot_id, nguon, cach }));
 }
 
 /**
  * Lượt ảnh → ảnh dùng được: chỉ tệp thật, gộp sha256 trong bài TRƯỚC khi tính trần, ảnh riêng trước ảnh ghép.
- * @returns {{ anh: {sha256:string, tep:string, local:string, mime:string, nguon:string}[], bo: Record<string, number> }}
+ * @returns {{ anh: {sha256:string, tep:string, local:string, mime:string, nguon:string, cach:string}[], bo: Record<string, number> }}
  */
 export function danhSachAnh(luot, { goc = gocAnh(), tran = TRAN_ANH, maxBytes = MAX_BYTES } = {}) {
   const bo = {};
   const tang = (k, n = 1) => { bo[k] = (bo[k] ?? 0) + n; };
   const theoSha = new Map();
-  for (const { entry, snapshot, nguon } of luot) {
+  for (const { entry, snapshot, nguon, cach = nguon === "rieng" ? "rieng" : "suy-ra" } of luot) {
     if (entry.error) { tang("entry-loi"); continue; }
     const local = localFile(entry, snapshot);
     if (!local) { tang("duong-xau"); continue; }
@@ -88,10 +92,10 @@ export function danhSachAnh(luot, { goc = gocAnh(), tran = TRAN_ANH, maxBytes = 
     const co = theoSha.get(sha256);
     if (co) {
       tang("trung-sha");
-      if (nguon === "rieng") co.nguon = "rieng";
+      if (nguon === "rieng") Object.assign(co, { nguon: "rieng", cach: "rieng" });
       continue;
     }
-    theoSha.set(sha256, { sha256, tep, local, mime, nguon });
+    theoSha.set(sha256, { sha256, tep, local, mime, nguon, cach });
   }
   const tatCa = [...theoSha.values()];
   const xep = [...tatCa.filter((a) => a.nguon === "rieng"), ...tatCa.filter((a) => a.nguon !== "rieng")];
@@ -129,18 +133,25 @@ export function chonTapDoc(posts, media, opts = {}) {
   });
   const chu = that.filter((p) => !laChiAnh(p.text));
   const baiAnh = that.filter((p) => laChiAnh(p.text));
-  const gan = ganBaiAnh(chu, baiAnh);
+  // GT2: ảnh theo lần đăng của lớp chung (lib/lan-dang.mjs) — cùng lớp với transform-media và màn gắn nhãn.
+  const { lan, theoBai } = lanDang(that);
+  // Thứ tự ảnh ghép giữ như ganBaiAnh cũ (thứ tự bài đầu vào), không theo giờ đăng của lớp: trần TRAN_ANH cắt sau thứ tự
+  // này, đổi thứ tự là đổi tập ảnh model nhìn (AC-5, E6 vòng 5).
+  const thuTu = new Map(baiAnh.map((a, i) => [a.post_id, i]));
+  const viTri = (id) => thuTu.get(id) ?? Number.MAX_SAFE_INTEGER;
   const theoChu = new Map();
+  for (const l of lan.values()) if (l.chu_ref) theoChu.set(l.chu_ref, [...l.anh_refs].sort((x, y) => viTri(x) - viTri(y) || x.localeCompare(y)));
+  // Bài chỉ-ảnh kèm `cach` của lớp (album · suy-ra; không có lần đăng → null): phép đo E6 kiểm quan hệ nguồn mà không cần kho ảnh.
   for (const a of baiAnh) {
-    const c = gan.get(a.post_id);
-    loai.push({ post_id: a.post_id, ly_do: c ? "chi-anh-da-gan" : "chi-anh-khong-gan" });
-    if (c) theoChu.set(c, [...(theoChu.get(c) ?? []), a.post_id]);
+    const vt = theoBai.get(a.post_id);
+    const ln = lan.get(vt?.lan_id);
+    loai.push({ post_id: a.post_id, ly_do: ln?.chu_ref ? "chi-anh-da-gan" : "chi-anh-khong-gan", cach: vt?.cach ?? null });
   }
   const tap = [];
   const bo = {};
   for (const p of chu) {
     const boLoai = (ly_do) => loai.push({ post_id: p.post_id, ly_do });
-    const luot = [...luotTuDong(media.get(p.post_id), "rieng"), ...(theoChu.get(p.post_id) ?? []).flatMap((a) => luotTuDong(media.get(a), "ghep"))];
+    const luot = [...luotTuDong(media.get(p.post_id), "rieng"), ...(theoChu.get(p.post_id) ?? []).flatMap((a) => luotTuDong(media.get(a), "ghep", theoBai.get(a).cach))];
     if (laYeuCau(p.text)) { boLoai("yeu-cau"); continue; }
     const ly_do = lyDoThieu(p.text);
     if (!ly_do.length) { boLoai("du-ca-ba"); continue; }
@@ -157,9 +168,13 @@ export function chonTapDoc(posts, media, opts = {}) {
   return { tap, loai, bo };
 }
 
-/** Tập đọc từ DB local: bài thật qua loadStgPosts, ảnh theo dòng mới nhất có media_files. */
+/**
+ * Tập đọc từ DB local: bài thật qua loadStgPosts kèm khoá album (docAlbum, như transform-media và label-ghep), ảnh theo dòng mới nhất
+ * có media_files. Thiếu khoá album thì ảnh album ở xa bài chữ quá cửa sổ 120 giây rơi khỏi tập đọc (GT2 AC-5).
+ */
 export async function napTapDoc(client, opts = {}) {
-  const { posts } = await loadStgPosts(client, "zalo");
+  const { posts: bai } = await loadStgPosts(client, "zalo");
+  const posts = kemAlbum(bai, await docAlbum(client));
   const { rows } = await client.query(
     `SELECT DISTINCT ON (post_id) post_id, snapshot_id, media_files FROM stg_zalo_posts
      WHERE jsonb_typeof(media_files) = 'array' ORDER BY post_id, captured_at DESC`);

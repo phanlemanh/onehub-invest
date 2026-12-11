@@ -1,0 +1,37 @@
+{
+ "feature_plain": "Ảnh và chữ của một lần đăng S03 được ghép ở MỘT chỗ duy nhất; ảnh lên tin, máy đọc ảnh và màn gắn nhãn cùng lấy từ đó, biết ảnh nào ghép theo giờ (suy ra) và ảnh nào cùng album của nguồn.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ ghép ảnh vào chữ đúng như hôm nay khi bài chưa có mã album — trên dữ liệu thật, 0 cặp khác luật cũ."},
+  {"id":"AC-2","p":"Sẽ giữ mọi ảnh cùng một album trong cùng một lần đăng, kể cả album nằm giữa hai tin chữ hay không có tin chữ nào."},
+  {"id":"AC-3","p":"Sẽ ghi rõ mỗi ảnh vào lần đăng bằng cách nào: của chính bài, ghép theo giờ (suy ra), hay cùng album."},
+  {"id":"AC-4","p":"Sẽ cho bước đưa ảnh lên tin lấy ảnh từ lớp mới — ảnh của từng tin không đổi khi chưa có album."},
+  {"id":"AC-5","p":"Sẽ cho bước máy đọc ảnh lấy từ lớp mới và lưu kèm cách ghép của từng ảnh."},
+  {"id":"AC-6","p":"Sẽ cho màn gắn nhãn lấy cụm ảnh từ lớp mới ở lát mới; lát đã gắn giữ nguyên, không bị ghép lại."},
+  {"id":"AC-7","p":"Sẽ hiện thêm nhãn «M ảnh cùng album» trên thẻ gắn nhãn khi có album; thẻ khác hiện như hôm nay, không lộ mã bài."},
+  {"id":"AC-8","p":"Sẽ có lệnh đo báo ba nơi có ra cùng một kết quả ghép trên cùng dữ liệu không, chỉ ra chỗ lệch đầu tiên."},
+  {"id":"AC-9","p":"Sẽ báo số trước và sau: ảnh ghép theo album, theo giờ, ảnh không có lần đăng, và tỉ lệ nhãn «Ghép sai» theo hai nhóm thẻ."},
+  {"id":"AC-10","p":"Sẽ không thêm migration, các bộ test của kho vẫn xanh, chạy được cả khi máy thu chưa có cột mã album."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"Sẽ KHÔNG thu mã album ở nguồn hay áp migration của GT0 — việc của làn ZCode và hồ sơ GT0."},
+  {"id":"OOS-2","p":"Sẽ KHÔNG dựng bảng lần đăng lưu sẵn ở vòng này (chờ Hỏi-1)."},
+  {"id":"OOS-3","p":"Sẽ KHÔNG thêm cột đánh dấu nguồn ghép vào bảng ảnh của tin."},
+  {"id":"OOS-4","p":"Sẽ KHÔNG đổi luật ghép theo giờ (2 phút, cách chọn khi hoà) hay thước kiểm độc lập."},
+  {"id":"OOS-5","p":"Sẽ KHÔNG ghép lại các lát gắn nhãn đã đóng băng."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Nguồn ghép: album (0 hôm nay, chờ GT0), theo giờ (96.022 ảnh), không có lần đăng (35.049), mơ hồ có từ 2 tin chữ (23.481) — AC-1, AC-2, AC-3, AC-9."},
+  {"i":1,"p":"Ba nơi đọc cộng lệnh đo đều có tiêu chí riêng — AC-4, AC-5, AC-6, AC-8."},
+  {"i":2,"p":"Máy thu chưa có cột album, có cột mà trống, có giá trị — AC-2, AC-10."},
+  {"i":3,"p":"Lát gắn nhãn mới, lát đã đóng băng (369 thẻ), lát cũ không có dấu cách ghép — AC-6, AC-7."},
+  {"i":4,"p":"Ảnh ghép vào tin chữ đang lên tin (76.834) và ngoài tin (19.188) — AC-4, AC-5."},
+  {"i":5,"p":"Bỏ: chú thích album do nguồn đánh dấu (nguồn không cho biết) và bài S05."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Thước «Ghép sai trước và sau» bị gộp một nhóm và gần như chắc chắn ra «chưa đủ mẫu» — đã tách hai nhóm, câu giữ ngưỡng đưa lên thẻ thành Hỏi-2."},
+  {"i":1,"p":"Dữ liệu mẫu cho thẻ gắn nhãn tự viết đúng khuôn app đọc nên có thể xanh giả — đã đổi sang đi đường nạp thật và bước ghép thật."},
+  {"i":2,"p":"Phép thử «không lộ mã bài» thiếu đối chứng và ảnh chụp thiếu hai trạng thái — đã ghim mã bài đầu vào và thêm hai ảnh."},
+  {"i":3,"p":"Chưa nói lệnh đo so cụm đóng băng hay cụm tính lại — đã chốt so trên kết quả đã ghi, lát cũ in riêng không tính lệch."},
+  {"i":4,"p":"Chưa kiểm dấu cách ghép sau khi máy đọc ảnh ghi xuống — đã thêm ca chạy đường ghi với model giả."}
+ ]
+}

@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { chonTapDoc, danhSachAnh, demNhan, dichPhieu, kiemLoThat, luotTuDong, lyDoThieu, MAX_BYTES, rutMau, thongKeSha } from "../lib/vlm-anh.mjs";
+import { chonTapDoc, danhSachAnh, demNhan, dichPhieu, kiemLoThat, luotTuDong, lyDoThieu, MAX_BYTES, napTapDoc, rutMau, thongKeSha } from "../lib/vlm-anh.mjs";
+import { albumMetaOf } from "../import-airbnb.mjs";
 import { localFile } from "../media-rows.mjs";
 
 const SNAP = "hanoi__zalo-agent__2099-04-04T000000";
@@ -77,6 +78,88 @@ test("VLM-AC-1 ma trận 8 bài: chọn đúng ba bài, đúng lý do, đúng �
     const l = loai.find((x) => x.post_id === m.ten);
     assert.equal(l?.ly_do, m.loai, `VLM-AC-1 bài ${m.ten} không bị loại đúng lý do`);
   }
+});
+
+test("GT2 AC-5: mỗi ảnh mang cach — ảnh của chính bài là rieng, ảnh ghép theo giờ là suy-ra", (t) => {
+  const { tap } = dungMaTran(t, MA_TRAN_8);
+  for (const m of MA_TRAN_8.filter((x) => x.chon)) {
+    const b = tap.find((x) => x.post_id === m.ten);
+    assert.equal(b.anh[0].cach, m.ghep ? "suy-ra" : "rieng", `GT2 AC-5 cach sai ở ${m.ten}`);
+  }
+  assert.ok(tap.some((b) => b.anh.some((a) => a.cach === "suy-ra")), "đối chứng: ma trận phải có ít nhất một ảnh ghép");
+});
+
+test("GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và cach của ảnh riêng", (t) => {
+  const { goc, ghi } = gocTam(t);
+  const f = ghi("chung.jpg", anhSo(7));
+  const posts = [
+    { post_id: "c", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI },
+    { post_id: "a", text: "https://example.test/g.jpg", snapshot_id: SNAP, posted_at: luc(30), ...NGUOI },
+  ];
+  const media = new Map([["c", { snapshot_id: SNAP, media_files: [f] }], ["a", { snapshot_id: SNAP, media_files: [f] }]]);
+  const { tap } = chonTapDoc(posts, media, { goc });
+  assert.deepEqual(tap[0].anh.map((x) => [x.nguon, x.cach]), [["rieng", "rieng"]]);
+});
+
+test("GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào như ganBaiAnh cũ, không theo giờ đăng — trần 4 cắt đúng tập cũ", (t) => {
+  const { goc, ghi } = gocTam(t);
+  // Thứ tự đầu vào ngược giờ đăng: bản cũ lấy a4, a3, a2, a1; xếp theo giờ sẽ lấy a0..a3 (tập khác, như 3/53 bài vòng 5).
+  const posts = [{ post_id: "c", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI }];
+  const media = new Map();
+  for (const i of [4, 3, 2, 1, 0]) {
+    const pid = `a${i}`;
+    posts.push({ post_id: pid, text: "https://example.test/g.jpg", snapshot_id: SNAP, posted_at: luc(10 * (i + 1)), ...NGUOI });
+    media.set(pid, { snapshot_id: SNAP, media_files: [ghi(`${pid}.jpg`, anhSo(200 + i))] });
+  }
+  const { tap } = chonTapDoc(posts, media, { goc });
+  assert.equal(tap.length, 1, "đối chứng: bài chữ phải vào tập đọc");
+  assert.deepEqual(tap[0].anh.map((x) => x.sha256), [4, 3, 2, 1].map((i) => sha(anhSo(200 + i))), "GT2 AC-5 thứ tự ảnh ghép lệch thứ tự bài đầu vào");
+});
+
+/**
+ * Client giả cho napTapDoc: trả dòng theo câu SQL (loadStgPosts, docAlbum kiểm cột + đọc album, media). Không DB.
+ * `coCot` false = DB chưa áp migration album của GT0.
+ */
+function clientTapDoc({ posts, media, album, coCot }) {
+  return {
+    async query(sql) {
+      if (/information_schema\.columns/.test(sql)) return { rows: coCot ? [{ "?column?": 1 }] : [] };
+      if (/album_meta IS NOT NULL/.test(sql)) {
+        if (!coCot) throw new Error("napTapDoc: đọc album_meta khi DB chưa có cột");
+        return { rows: [...album].map(([post_id, album_meta]) => ({ post_id, album_meta })) };
+      }
+      if (/jsonb_typeof\(media_files\)/.test(sql)) return { rows: [...media].map(([post_id, m]) => ({ post_id, ...m })) };
+      if (/author_hash/.test(sql)) return { rows: posts };
+      throw new Error(`clientTapDoc: câu SQL lạ ${sql.slice(0, 60)}`);
+    },
+  };
+}
+
+test("GT2 AC-5 napTapDoc: ảnh album cách bài chữ quá 120 giây vẫn vào tập đọc, mang cach album; DB chưa có cột thì rơi về luật giờ", async (t) => {
+  const { goc, ghi } = gocTam(t);
+  const meta = (thu) => albumMetaOf({ meta: { albumMeta: { group_layout_id: "gl-xa", id_in_group: thu, total_item_in_group: 2 } } });
+  assert.ok(meta("1"), "fixture: bộ nạp GT0 phải ra album_meta");
+  const posts = [
+    { post_id: "chu", text: "Liên hệ em giá 3,2 tỷ", snapshot_id: SNAP, posted_at: luc(0), ...NGUOI },
+    { post_id: "gan", text: "https://example.test/g1.jpg", snapshot_id: SNAP, posted_at: luc(30), ...NGUOI },
+    { post_id: "xa", text: "https://example.test/g2.jpg", snapshot_id: SNAP, posted_at: luc(600), ...NGUOI },
+  ];
+  const media = new Map([
+    ["gan", { snapshot_id: SNAP, media_files: [ghi("gan.jpg", anhSo(201))] }],
+    ["xa", { snapshot_id: SNAP, media_files: [ghi("xa.jpg", anhSo(202))] }],
+  ]);
+  const album = new Map([["gan", meta("1")], ["xa", meta("2")]]);
+  const co = await napTapDoc(clientTapDoc({ posts, media, album, coCot: true }), { goc });
+  const b = co.tap.find((x) => x.post_id === "chu");
+  assert.ok(b, "GT2 AC-5 bài chữ phải vào tập đọc");
+  assert.deepEqual(b.anh.map((a) => a.cach).sort(), ["album", "album"], `GT2 AC-5 ảnh album xa bài chữ rơi khỏi tập đọc của post_id chu: ${JSON.stringify(b.anh.map((a) => a.cach))}`);
+  assert.equal(co.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-da-gan", "GT2 AC-5 bài ảnh xa phải được gán qua album");
+  assert.deepEqual(["gan", "xa"].map((id) => co.loai.find((l) => l.post_id === id)?.cach), ["album", "album"], "GT2 AC-5 loai phải mang cach album");
+  // Đối chứng: DB chưa có cột album_meta → luật giờ, ảnh xa không có bài chữ, không lỗi (AC-10).
+  const khong = await napTapDoc(clientTapDoc({ posts, media, album, coCot: false }), { goc });
+  assert.deepEqual(khong.tap.find((x) => x.post_id === "chu").anh.map((a) => a.cach), ["suy-ra"]);
+  assert.equal(khong.loai.find((l) => l.post_id === "xa")?.ly_do, "chi-anh-khong-gan");
+  assert.deepEqual(["gan", "xa"].map((id) => khong.loai.find((l) => l.post_id === id)?.cach), ["suy-ra", null]);
 });
 
 test("đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử", (t) => {

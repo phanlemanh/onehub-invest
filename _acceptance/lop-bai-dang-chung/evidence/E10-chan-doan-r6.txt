@@ -1,0 +1,18 @@
+Chẩn đoán E10/E11 vòng 6 — chỉ đọc (BEGIN READ ONLY) trên oneinvest_suite_gt2r6, mã 4143274397ecaa61e1bd3d82d0ba759722094976; không phải lượt eval, không thay kết quả.
+Lệnh: dựng lớp bằng loadStgPosts + kemAlbum(docAlbum) + lanDang như doLanDang, soi cụm bài cùng hội thoại, cùng người, ±10 phút quanh bài lệch đầu.
+
+Bài lệch đầu cb90c345 (album, đăng 2026-12-09T01:53:50Z — sau lượt chép DB vòng 5):
+  post    laChiAnh  album  vai  lan_id    lan.anh_refs  có trong tin S03
+  cb90c345 true     …0256  anh  645f498f  8             không
+  ad5c4b50 true     …0256  anh  645f498f  8             có (1 tin, post_ids 1 bài)
+  645f498f true     …0256  anh  645f498f  8             có (1 tin, post_ids 1 bài)
+  6bb3f49b true     …0256  anh  645f498f  8             không
+  9cb15385 true     …0256  anh  645f498f  8             không
+  7a047c08 true     …0256  anh  645f498f  8             không
+  b43b314d true     …0256  anh  645f498f  8             có (1 tin, post_ids 1 bài)
+  83af6f9f true     …0256  anh  645f498f  8             có (1 tin, post_ids 1 bài)
+Số tin S03 chứa bài của cụm: 4, mỗi tin post_ids 1 bài.
+
+Đọc: cả 8 bài chỉ có ảnh → lần đăng không có bài chữ (chu_ref null, lan_id = 645f498f, một bài ảnh). Bốn tin mỗi tin một bài ảnh: tin GT9 đúc từ bài chỉ có ảnh (lib/bai-anh-thanh-tin.mjs, vào main sau vòng 5).
+soLechTransform (do-lan-dang.mjs:47) lấy E bằng kq.lan.get(id)?.anh_refs cho mọi id trong post_ids, không lọc chu_ref: tin có post_ids = [645f498f] bị đòi cả 8 ảnh album; transform-media chỉ ghép ảnh vào bài chữ (capAnhChu) nên A thiếu → «thiếu». Chú thích của hàm ghi E = ảnh của các lần có chu_ref thuộc post_ids.
+Giới hạn: mới soi 1/24 ảnh thiếu; 23 ảnh còn lại chưa đối chiếu vì DB thử của E10 (bảng media do transform-media của nhánh ghi) tự xoá sau lượt.
