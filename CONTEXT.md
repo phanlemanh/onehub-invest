@@ -824,6 +824,12 @@ và tin rao (GT2).
 - Code: `eval_label_items.ghep` (lát), lớp bài đăng GT2 · RESO: —
 _Avoid_: post group, cụm bài
 
+**Lần đăng**: Một đơn vị bài đăng do lớp lần đăng tính lại mỗi lần từ bài S03: một bài chữ (hoặc không) cùng các ảnh nối với nó. Ảnh cùng
+mã album luôn chung một lần đăng; ảnh không có mã album nối theo cửa sổ 2 phút. Album chỉ là một phần của lần đăng, nên trên thẻ gắn nhãn
+nhãn album là «M ảnh cùng album», không thay «Ghép suy ra».
+- Code: `lanDang` (`pipeline/lib/lan-dang.mjs`), `lan_dang`, `cach` (`rieng` · `suy-ra` · `album`) · RESO: —
+_Avoid_: album (khi nói cả lần đăng)
+
 **Dòng chuyển bậc**: Số căn lên bậc và tụt bậc B0–B5 mỗi ngày kèm lý do; đo «giữ không tụt» của north star (FRAMING §5).
 - Code: `data_level_snapshot` (so hai ngày), DO1 · RESO: —
 _Avoid_: level churn
