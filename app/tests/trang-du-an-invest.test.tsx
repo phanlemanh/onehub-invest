@@ -3,7 +3,7 @@
 // khớp), nơi gắn tin dựng bằng view offer_registry_link của 148 trên ba bảng gắn gốc cấy tay. Pool của app đi qua client của ca
 // nên bộ nạp chạy câu SQL thật; trang thật dựng trong jsdom. Số, tên, chữ đều bịa.
 // Chạy: cd app && bash ../db/db-thu.sh oneinvest_suite_da13 --chay node --import tsx --test --test-concurrency=1 tests/trang-du-an-invest.test.tsx
-import { after, test } from "node:test"
+import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -184,7 +184,7 @@ async function napPoolGoc<T>(spec: string): Promise<T> {
   }
 }
 // Nạp bản thật một lần ngay đây: mô-đun nào khác (not-found, thẻ tin) kéo offers-public trước thì vẫn dùng đúng bản này.
-await napPoolGoc("../src/lib/offers-public")
+before(() => napPoolGoc("../src/lib/offers-public"))
 async function withTx<T>(fn: (c: pg.Client, ids: Ids) => Promise<T>): Promise<T> {
   const c = new pg.Client({ connectionString: DB_URL })
   await c.connect()
