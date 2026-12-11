@@ -7,7 +7,7 @@ reason: "Vòng 7 ở 2822ec2b9 (Mạnh «GT2: cho vòng 7» 13:50Z; GS giao 09/1
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9175b0677d33502d147c5972538496445012dfd0
+verified_commit: 8b60016ea516931e5353a1e1abc1e87542a7b7de
 human_signoff: Mạnh 2026-12-10
 ---
 
@@ -304,3 +304,7 @@ Round 7: ở 2822ec2b9, theo lời Mạnh «GT2: cho vòng 7» — bản sửa t
 ### Re-pin lần 1 — 2026-12-11, do lấy main f07d5c6a
 run_id: repin-20261211T012216Z-91769
 sha: 9175b0677d33502d147c5972538496445012dfd0 · suites: 9 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E9
+
+### Re-pin lần 2 — 2026-12-11, do lấy main 0665f8d2, VH15 chạm scripts/**
+run_id: repin-20261211T030558Z-46868
+sha: 8b60016ea516931e5353a1e1abc1e87542a7b7de · suites: 9 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E9
