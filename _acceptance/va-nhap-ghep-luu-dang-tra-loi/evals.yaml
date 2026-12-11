@@ -62,3 +62,17 @@ evals:
     long_running: 90
     paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/test-nua.json", "scripts/ci-bo-qua.json"]
     expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép DB máy thu, `ℹ fail 0` — đổi trần token và sổ ai_calls của nháp ghép không làm đỏ ca nào dùng dữ liệu thật. Eval trùng lệnh suite để lượt chấm được chờ long_running (S4 r1 BLOCKED vì quá trần 30′)."
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/test-nua.json"]
+    expected: "exit 0; nửa A bộ test pipeline (suite của lượt chấm — nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_a), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để lượt chấm có hạn chờ long_running 90 (GS phán 11/12, khuôn cham-bong E10); không thêm câu kiểm nào ngoài suite."
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["pipeline/label-nhap-ghep.mjs", "pipeline/test-nua.json"]
+    expected: "exit 0; nửa B bộ test pipeline (suite của lượt chấm), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 90 — nửa B khoảng 24′, sát trần chờ 30′ mặc định (GS phán 11/12, khuôn cham-bong E11)."
