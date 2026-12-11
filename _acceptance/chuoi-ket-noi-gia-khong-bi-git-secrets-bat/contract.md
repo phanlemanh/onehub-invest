@@ -92,3 +92,8 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 - Năm dòng sửa thêm ngoài 13 dòng (vào main sau 798a7c734, cùng loại, CKNG-1 bắt; bỏ tài khoản như AC-2, không đổi điều ca kiểm):
   `pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs:198`, `:201`, `pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs:102`,
   `pipeline/tests/toa-quy-uoc-nhom.test.mjs:149`, `scripts/ui-capture-rao-db.test.mjs:13`. Giữ vì bỏ đi thì E1/E7 (CKNG-1) đỏ.
+- Tám dòng sửa thêm sau khi gộp main 0665f8d27 (cùng loại, đều trỏ cổng chết 127.0.0.1:1 hay :9; bỏ tài khoản như AC-2, không đổi
+  điều ca kiểm): `data-api/scripts/kiem-vercel-build.mjs:118`, `data-api/test/han-muc.test.ts:245`,
+  `data-api/test/khoa-khach.test.ts:336`, `pipeline/scripts/anh-cong-khai.itest.mjs:545`, `pipeline/scripts/thu-so-s06.test.mjs:13`,
+  `pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs:116`, `scripts/canh-bao-day/cai.test.mjs:869`,
+  `scripts/canh-bao-day/kho-nhan.test.mjs:30`.

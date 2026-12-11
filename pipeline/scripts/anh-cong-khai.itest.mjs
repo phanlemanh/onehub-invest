@@ -542,7 +542,7 @@ test("ACT-AC-5 chiều đỏ: khoá công khai gán từ media.media_key, băm m
 test("ACT-AC-5 lệnh dựng đích supabase thiếu biến: thoát khác 0, stderr nêu tên biến, không in giá trị", () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("SUPABASE_")));
   const r = spawnSync(process.execPath, [join(GOC, "pipeline/anh-cong-khai.mjs"), "--dich", "supabase"],
-    { env: { ...env, SUPABASE_URL: "https://bi-mat-gia.example", DATABASE_URL: "postgres://khong-toi@127.0.0.1:1/khong" }, encoding: "utf8", timeout: 60_000 });
+    { env: { ...env, SUPABASE_URL: "https://bi-mat-gia.example", DATABASE_URL: "postgres://127.0.0.1:1/khong" }, encoding: "utf8", timeout: 60_000 });
   assert.notEqual(r.status, 0, `ACT-AC-5: thiếu biến mà thoát 0 — ${r.stderr}`);
   assert.match(r.stderr, /SUPABASE_SERVICE_ROLE_KEY/, "ACT-AC-5: stderr không nêu SUPABASE_SERVICE_ROLE_KEY");
   assert.match(r.stderr, /SUPABASE_BUCKET_ANH/, "ACT-AC-5: stderr không nêu SUPABASE_BUCKET_ANH");
