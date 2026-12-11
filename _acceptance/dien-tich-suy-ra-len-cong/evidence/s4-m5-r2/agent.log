@@ -1,0 +1,13 @@
+$ node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T04:48:16Z · tải 8.26/13.51 · 11:48  up 11 days, 16:51, 2 users, load averages: 8.26 13.51 15.69
+suite-neu-doi: chạy agent — đổi agent/src/vocab.generated.ts (+24 tệp trong vùng)
+… (cắt phần giữa; nhật ký trọn ở thư mục lượt trên M5)
+ℹ tests 432
+ℹ suites 0
+ℹ pass 431
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ duration_ms 352733.853542
+# xong 2026-12-05T04:54:20Z · tải lúc xong 12.28/14.92 · 11:54  up 11 days, 16:58, 2 users, load averages: 12.28 14.92 15.89
+__EXIT=0 · 364s

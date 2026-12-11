@@ -11,7 +11,8 @@
 --
 -- Ba mốc của một tin:
 --   dang      S06: stg_chotot_ads.list_time; S03: bài sớm nhất trong post_ids (tin gộp từ nhiều bài lấy bài sớm nhất)
---   san_sang  S06: dữ kiện trường đầu tiên; S03: muộn hơn trong hai mốc nhãn offer đầu tiên và dữ kiện trường đầu tiên
+--   san_sang  dữ kiện trường đầu tiên của tin (S06 theo mã tin, S03 theo mọi bài trong post_ids). Nhãn offer của đọc gộp KHÔNG
+--             vào mốc: lời Mạnh «TT1: bỏ nhãn đọc gộp khỏi mốc hiện S03» 2026-12-05T10:58Z.
 --   hien      giờ xong của lượt sync đầu tiên có giờ bắt đầu ≥ san_sang
 -- Tin đạt VISIBLE: có hien → vào n và phân vị; có san_sang mà chưa có lượt → cho_sync; thiếu san_sang → thieu_moc.
 -- Tin không đạt VISIBLE → chua_hien (đếm riêng, không vào phân vị).
@@ -50,16 +51,11 @@ s06 AS (
   WHERE u.nguon = 'S06'
 ),
 s03 AS (
-  -- greatest của Postgres bỏ qua NULL: thiếu một trong hai mốc thì lấy mốc còn lại (như câu nền của design §3)
-  SELECT u.nguon, u.hien_duoc, p.dang, greatest(l.nhan, fa.fa) AS san_sang
+  SELECT u.nguon, u.hien_duoc, p.dang, fa.fa AS san_sang
   FROM ung_vien u
   CROSS JOIN LATERAL (
     SELECT min(z.posted_at) AS dang FROM stg_zalo_posts z WHERE z.post_id = ANY(u.post_ids)
   ) p
-  LEFT JOIN LATERAL (
-    SELECT min(s.labeled_at) AS nhan FROM silver_labels s
-    WHERE u.hien_duoc AND s.source_code = 'S03' AND s.post_id = ANY(u.post_ids) AND s.listing_intent = 'offer'
-  ) l ON true
   LEFT JOIN LATERAL (
     SELECT min(f.created_at) AS fa FROM field_assertions f
     WHERE u.hien_duoc AND f.retracted_at IS NULL

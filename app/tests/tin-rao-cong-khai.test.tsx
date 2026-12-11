@@ -141,7 +141,7 @@ async function banSao(sua: (src: string) => string) {
 
 // ---- E4: bộ lọc, thứ tự, trang, trường ----
 const TRUONG = [
-  "areaM2", "bathrooms", "bedrooms", "firstSeenDays", "frontageLength", "hasPhone", "kind", "offerId", "phoneInferred", "priceVnd", "pricePerm2",
+  "areaBand", "areaM2", "bathrooms", "bedrooms", "firstSeenDays", "frontageLength", "hasPhone", "kind", "offerId", "phoneInferred", "priceVnd", "pricePerm2",
   "propertyType", "sellerManyNames", "sellerName", "stories", "street", "unverified", "updatedAt", "ward",
 ]
 

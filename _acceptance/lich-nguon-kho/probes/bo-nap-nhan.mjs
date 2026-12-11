@@ -43,7 +43,7 @@ try {
   const d16 = readdirSync(join(thu, "vn")).find((n) => n.startsWith("vn__s16-thuoc-tinh__"));
   ok(!!d16, "S16 sinh snapshot vn__s16-thuoc-tinh__*");
   const nap16 = () => spawnSync("node", [join(GOC, "pipeline/import-s16-chi-tiet.mjs"), join(thu, "vn", d16)],
-    { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_suite_probe_lnk" } });
+    { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_suite_probe_lnk" } });
   const r16 = nap16(); const out16 = r16.stdout + r16.stderr;
   ok(/ECONNREFUSED|connect/.test(out16) && !/chưa hỗ trợ|không phải nguồn|checksum sai|không có tệp items/.test(out16),
     "S16 bộ nạp qua kiểm manifest + sha256, dừng ở bước nối DB");

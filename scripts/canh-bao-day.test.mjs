@@ -286,7 +286,7 @@ test("VH1-AC-9 kênh duy nhất: kho riêng tư, gói tin dispatch round-trip, k
   await h.chay({ bayGio: Z("2026-11-13T01:05:00Z") });
   const ghiG = h.ghiDispatch();
   assert.equal(ghiG.length, 1);
-  assert.deepEqual(ghiG[0].argv.slice(0, 2), ["api", "repos/phanlemanh/onehub-coord/dispatches"]);
+  assert.deepEqual(ghiG[0].argv.slice(0, 2), ["api", "repos/phanlemanh/onehub-canh-bao/dispatches"]);
   const p = docGoiTin(ghiG[0].stdin);
   assert.equal(p.khoa, "s03");
   assert.equal(p.viec, "mo");

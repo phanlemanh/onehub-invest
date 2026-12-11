@@ -1,9 +1,16 @@
 // gui.mjs — bộ gửi DUY NHẤT của VH1 (AC-9): `gh` tới kho riêng tư đã khai. Đường gửi (GS phán 30/11): repository_dispatch;
 // workflow ở kho riêng tư (hàng triển khai VH1b) mở/nhắc/đóng issue nhãn canh-bao bằng github-actions[bot] — dùng đúng
 // `docGoiTin` dưới đây làm bộ đọc. Không Zalo, không OpenClaw, không kênh chat nào (luật 8).
+// VH17: đích là kho riêng chỉ để nhận cảnh báo; kho điều phối bị cấm (token gửi dispatch đòi Contents ghi trên kho đích, nên token
+// trỏ kho điều phối là token ghi được mã các phiên chạy). `kiemQuyen`/`kiemThuHoi` là phép thử quyền của token đang dùng.
 import { spawnSync } from "node:child_process";
 
-export const KHO_MAC_DINH = "phanlemanh/onehub-coord";
+/** Kho riêng tư chỉ để nhận cảnh báo (Mạnh chốt ở Cổng Phạm vi VH17, Hỏi-1). */
+export const KHO_MAC_DINH = "phanlemanh/onehub-canh-bao";
+/** Kho điều phối — không bao giờ là đích gửi. Chỗ duy nhất trong mã được nhắc tên này. */
+export const KHO_CAM = "phanlemanh/onehub-coord";
+/** Tên kho GitHub không phân biệt hoa thường. */
+export const laKhoCam = (kho) => String(kho ?? "").trim().toLowerCase() === KHO_CAM;
 export const NHAN = "canh-bao";
 export const GOI_TIN_PHIEN_BAN = 1;
 const VIEC = new Set(["mo", "nhac", "dong"]);
@@ -42,7 +49,23 @@ export function docGoiTin(json) {
   return { khoa: p.khoa, trang_thai: p.trang_thai, nguon: p.nguon, viec: p.viec, tieu_de: p.tieu_de, than: p.than };
 }
 
+/** Mã HTTP từ dòng trạng thái đầu stdout của `gh api --include` (`HTTP/2.0 204 No Content`); không có → null. */
+export function docMaHttp(stdout) {
+  const m = String(stdout ?? "").match(/^HTTP\/[\d.]+ (\d{3})\b/);
+  return m ? Number(m[1]) : null;
+}
+
+const tuChoi = (ma) => ma === 403 || ma === 404;
+const thanh = (ma) => ma !== null && ma >= 200 && ma < 300;
+
 export function taoBoGui({ kho = KHO_MAC_DINH, ghBin = "gh", tranGiay = 20, env = process.env } = {}) {
+  if (laKhoCam(kho)) throw new LoiGui(`kho điều phối bị cấm: ${kho} — đích gửi là kho nhận ${KHO_MAC_DINH}`);
+  /** `gh api --include` không ném khi gh thoát 1: trả mã HTTP (null khi không có dòng trạng thái — lỗi kết nối, hết giờ). */
+  const goiMa = (args, input) => {
+    const r = spawnSync(ghBin, ["api", "--include", ...args], { input, encoding: "utf8", timeout: tranGiay * 1000, killSignal: "SIGKILL", env });
+    return r.error ? null : docMaHttp(r.stdout);
+  };
+  const dispatchKiem = JSON.stringify({ event_type: "kiem-quyen", client_payload: {} });
   const goi = (args, input) => {
     const r = spawnSync(ghBin, args, { input, encoding: "utf8", timeout: tranGiay * 1000, killSignal: "SIGKILL", env });
     if (r.error) throw new LoiGui(`gh ${args[0]} ${args[1] ?? ""}: ${r.error.code ?? r.error.message}`);
@@ -65,6 +88,28 @@ export function taoBoGui({ kho = KHO_MAC_DINH, ghBin = "gh", tranGiay = 20, env 
     },
     gui(goiTin) {
       goi(["api", `repos/${kho}/dispatches`, "--method", "POST", "--input", "-"], JSON.stringify(goiTin));
+    },
+    /** Bốn phép thử của thiết kế §2.1. Không ném; `dat` chỉ đúng khi cả bốn có mã đọc được và đúng kỳ vọng. */
+    kiemQuyen() {
+      const phep = [
+        { ten: "đọc kho điều phối", ma: goiMa([`repos/${KHO_CAM}`]), dat: (m) => m === 404, lech: "đọc được kho điều phối" },
+        { ten: "gửi dispatch tới kho điều phối", ma: goiMa([`repos/${KHO_CAM}/dispatches`, "--method", "POST", "--input", "-"], dispatchKiem), dat: tuChoi, lech: "ghi được kho điều phối" },
+        { ten: "tạo blob ở kho điều phối", ma: goiMa([`repos/${KHO_CAM}/git/blobs`, "--method", "POST", "-f", "content=kiem-quyen", "-f", "encoding=utf-8"]), dat: tuChoi, lech: "ghi được nội dung kho điều phối" },
+        { ten: `gửi dispatch tới kho nhận ${kho}`, ma: goiMa([`repos/${kho}/dispatches`, "--method", "POST", "--input", "-"], dispatchKiem), dat: (m) => m === 204, lech: "không gửi được kho nhận" },
+      ];
+      const ket = phep.map((p) => {
+        const dat = p.ma !== null && p.dat(p.ma);
+        const ly = p.ma === null ? "không kiểm được (không đọc được mã HTTP — lỗi kết nối hay hết giờ)" : dat ? "đúng" : p.lech;
+        return { ten: p.ten, ma: p.ma, dat, dong: `kiem-quyen: ${p.ten}: HTTP ${p.ma ?? "?"} — ${ly}` };
+      });
+      return { ket, dat: ket.every((k) => k.dat) };
+    },
+    /** Token (cũ) đã thu hồi: GitHub trả 401 cho mọi lời gọi. */
+    kiemThuHoi() {
+      const ma = goiMa(["user"]);
+      const dat = ma === 401;
+      const ly = ma === null ? "không kiểm được (không đọc được mã HTTP — lỗi kết nối hay hết giờ)" : dat ? "token đã thu hồi" : thanh(ma) ? "token cũ còn sống" : `mã lạ ${ma}`;
+      return { ma, dat, dong: `kiem-thu-hoi: HTTP ${ma ?? "?"} — ${ly}` };
     },
   };
 }

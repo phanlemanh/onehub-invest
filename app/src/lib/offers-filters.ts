@@ -47,7 +47,7 @@ export const OFFER_DEAL_SUSPECT_PCT = 35;
 export const OFFER_SIMILAR_MAX = 10;
 
 /** Một tin khác trong nhóm gom (cùng người bán, dự án, loại tin, số phòng ngủ, m² làm tròn). */
-export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number; firstSeenDays: number };
+export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number | null; firstSeenDays: number };
 
 /** Lý do «Giá tốt» của một tin: so với bao nhiêu căn của dự án nào, thấp hơn trung vị bao nhiêu. */
 export type OfferDeal = {
@@ -91,12 +91,18 @@ export type OfferFilters = {
   offset: number;
 };
 
+/** Dải diện tích suy ra (GC2/GC3) của tin S03 thiếu m²: p10–p90 tin có số cùng trục, toà hay phân khu × số phòng ngủ. */
+export type OfferAreaBand = { low: number; high: number; muc: "truc" | "toa" | "phan_khu" };
+
 export type PublicOffer = {
   offerId: string;
   kind: string;
   propertyType: string;
   priceVnd: number;
-  areaM2: number;
+  /** null khi tin chỉ có dải suy ra (GC3) — không bao giờ đổi thành 0. */
+  areaM2: number | null;
+  /** Dải diện tích suy ra; null/vắng khi tin có m² hay không có dải. */
+  areaBand?: OfferAreaBand | null;
   pricePerm2: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
@@ -142,6 +148,12 @@ export const OFFER_BLOCK_LABEL = "Toà · theo tin đăng";
 
 /** Nhãn ô chữ phân khu, cụm đọc từ bài (`subdivision_name_post`, RESO `SubdivisionName`) — chưa đối chiếu Danh bạ (PL37). */
 export const OFFER_SUBZONE_LABEL = "Phân khu · theo tin đăng";
+
+/** TS1: bốn dòng Thông số đọc từ trường người đăng điền trong tin (`floor_raw`, `direction_faces`, `furnished`, `documents_available`). */
+export const OFFER_FLOOR_LABEL = "Tầng · theo tin đăng";
+export const OFFER_DIRECTION_LABEL = "Hướng · theo tin đăng";
+export const OFFER_FURNISHED_LABEL = "Nội thất · theo tin đăng";
+export const OFFER_DOCUMENTS_LABEL = "Pháp lý · theo tin đăng";
 
 /** Tên thị trường dạng ngắn cho dòng vị trí của thẻ: bỏ tiền tố hành chính «Thành phố »/«Tỉnh ». */
 export const marketShortName = (name: string): string => name.replace(/^(Thành phố|Tỉnh)\s+/u, "");

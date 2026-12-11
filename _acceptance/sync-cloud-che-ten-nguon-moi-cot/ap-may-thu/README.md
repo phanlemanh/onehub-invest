@@ -63,8 +63,8 @@ lượt đang chạy thì chờ, quá 40′ thì dừng có lý do, không gọi
 `origin/main`, `kiem-ho-so.mjs` soát điều đó):
 
 ```bash
-cd ~/dev/onehub-invest/pipeline && node ../_acceptance/sync-cloud-che-ten-nguon-moi-cot/ap-may-thu/sao-luu.mjs | tee ~/dev/onehub-invest/pipeline/logs/ht26-sao-luu-truoc.txt
-cd ~/dev/onehub-invest && node scripts/do-ten-nguon-cloud.mjs | tee ~/dev/onehub-invest/pipeline/logs/ht26-do-truoc-ap.txt
+cd ~/dev/onehub-invest/.claude/worktrees/sync-cloud-che-ten/pipeline && node ../_acceptance/sync-cloud-che-ten-nguon-moi-cot/ap-may-thu/sao-luu.mjs | tee ~/dev/onehub-invest/pipeline/logs/ht26-sao-luu-truoc.txt
+cd ~/dev/onehub-invest/.claude/worktrees/sync-cloud-che-ten && node scripts/do-ten-nguon-cloud.mjs | tee ~/dev/onehub-invest/pipeline/logs/ht26-do-truoc-ap.txt
 ```
 
 **Sau gộp** (mục 5, từ checkout chính — tệp đã lên `main`):

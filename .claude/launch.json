@@ -155,6 +155,19 @@
       "port": 3001
     },
     {
+      "name": "data-api-local",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
+        "npm",
+        "--prefix",
+        "data-api",
+        "run",
+        "dev"
+      ],
+      "port": 3001
+    },
+    {
       "name": "app-3460-tg1",
       "runtimeExecutable": "env",
       "runtimeArgs": [
@@ -188,6 +201,15 @@
         "3461"
       ],
       "port": 3461
+    },
+    {
+      "name": "app-3456-gc3ui",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "pipeline/scripts/gc3-ui-db.sh",
+        "dev"
+      ],
+      "port": 3456
     }
   ]
 }

@@ -34,10 +34,17 @@ const soNguyen = (v) => (Number.isFinite(v) ? Math.trunc(v) : null);
 const soThuc = (v) => (Number.isFinite(v) ? v : null);
 const chuoi = (v) => (v == null ? "" : String(v));
 
-async function napChiTietThuMuc(thuMuc, db) {
+/** Đọc + kiểm manifest TRƯỚC khi mở DB — trả { manifest, snapshotId, items }.
+ *  0312-23 lần 2: scheduler nay ghi bản DỞ (dừng giữa chừng) với manifest.error — bộ nạp
+ *  KHÔNG NẠP bản dở như bản đủ: từ chối cả lượt trừ khi cờ tường minh --cho-phep-loi
+ *  (khuôn import-s09-danh-ba). Bản dở chỉ vào DB khi người chạy hiểu rõ lượt hỏng. */
+export function docChiTietThuMuc(thuMuc) {
   const manifest = JSON.parse(readFileSync(join(thuMuc, "manifest.json"), "utf8"));
   if (!String(manifest.source ?? "").startsWith("s16-")) {
     throw new Error("snapshot không phải nguồn S16");
+  }
+  if (manifest.error && !process.argv.includes("--cho-phep-loi")) {
+    throw new Error(`manifest ghi error — từ chối nạp (cờ tường minh --cho-phep-loi để vượt): ${manifest.error}`);
   }
   if (!SCHEMA_CHI_TIET.includes(manifest.schemaVersion)) {
     throw new Error(`schemaVersion ${manifest.schemaVersion} chưa hỗ trợ`);
@@ -59,6 +66,11 @@ async function napChiTietThuMuc(thuMuc, db) {
       const d = JSON.parse(gunzipSync(buf).toString("utf8"));
       return Array.isArray(d) ? d : d.items;
     });
+  return { manifest, snapshotId, items };
+}
+
+async function napChiTietThuMuc(thuMuc, db) {
+  const { manifest, snapshotId, items } = docChiTietThuMuc(thuMuc);
 
   const client = new pg.Client({ connectionString: db });
   await client.connect();

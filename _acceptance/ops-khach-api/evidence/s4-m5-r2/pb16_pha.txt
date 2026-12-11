@@ -1,0 +1,14 @@
+$ node _acceptance/ops-khach-api/probes/pha.mjs
+# sha 7a7075f63b4579f10cb724c5287021843d345a08 · bắt đầu 2026-12-04T20:20:12Z · tải 5.40/9.93
+{"o":"goc","rc":0,"dat":true}
+{"o":"lo-khoa-audit","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"admin-cap","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"xoay-hai-giao-dich","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"dem-ca-hom-qua","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"ngay-utc","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"ngay-may","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"bearer-mo","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"trang-mo","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+{"o":"bo-thuat-ngu","rc":1,"ca_do":true,"thieu":[],"cam":[],"dat":true}
+pha: đủ 10 ô; cây nguồn không đổi
+__EXIT=0 · 79s

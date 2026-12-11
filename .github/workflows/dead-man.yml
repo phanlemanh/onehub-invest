@@ -1,0 +1,34 @@
+# dead-man — VH4 (_acceptance/dead-man-ngoai-may): mỗi 30′ đọc route chỉ-đọc /api/v1/ops/dead-man bằng token máy
+# ops:dead-man và mở/đóng issue nhãn canh-bao ở kho riêng tư phanlemanh/onehub-coord khi máy thu ngừng đẩy facts (> 90′)
+# hay S03 đứt (> 60′). Chỉ lịch và chạy tay — không bao giờ chạy theo pull request (secret không được tới mã của PR).
+# Bật bằng biến kho DEAD_MAN_BAT=1; tắt bằng 0. Các bước người làm sau gộp: docs/ops/runtime-map.md mục dead-man.
+name: dead-man
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: dead-man
+  cancel-in-progress: false
+
+jobs:
+  dead-man:
+    if: vars.DEAD_MAN_BAT == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Một lượt dead-man
+        run: node scripts/dead-man.mjs
+        env:
+          DEAD_MAN_TOKEN: ${{ secrets.DEAD_MAN_TOKEN }}
+          GH_TOKEN: ${{ secrets.COORD_ISSUE_TOKEN }}
