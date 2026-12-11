@@ -63,3 +63,52 @@ bash pipeline/scripts/dien-tich-suy-ra-db.sh thu-nguoc
 - `~/onehub-nhat-ky/sau-da13-1211/tong.txt`
 - `~/onehub-nhat-ky/sau-da13-1211/shm.tsv`
 - `~/onehub-nhat-ky/sau-da13-1211/ht64-1.log`, `ht64-2.log`, `ht64-3.log`
+
+---
+
+# Lượt 2 — hai lệnh đo lại tại `cad2c1cdad937383c7dc85c0748d343216731885` (M5, 2026-12-11)
+
+Nguồn: M5.chấm-1, GS chuyển sau khi U1 sửa hai lệnh đỏ của lượt 1. Lệnh 3 không chạy lại.
+- Chạy ghép với làn ghim lại AC2 và E2/E3/E4 của HT50, trên container DB đã dựng lại với `/dev/shm` 2 GB.
+- `/dev/shm` của DB chung đo 20 s một lần: đỉnh 10,9 MB, lúc 13:57:51Z. Tải 1′ đỉnh 8,61.
+
+## Lệnh 1 — itest trong cụm dùng một lần: ĐỎ (7 ca, đều ở tệp GC2, đỏ sẵn trên main)
+
+```
+bash db/db-thu.sh oneinvest_suite_ht64 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra-so.itest.mjs pipeline/tests/dien-tich-suy-ra.itest.mjs
+```
+
+- **Thời gian:** rc=1, 9 s (13:56:10Z → 13:56:19Z). Không treo; cụm dùng một lần đã dọn.
+- **Kết quả:** tests 19, pass 12, fail 7, cancelled 0.
+- `dien-tich-suy-ra-so.itest.mjs` (HT64): **7/7 xanh**. Gồm HT64-AC-0, AC-1/mot-dong, AC-1/kho-va-khong-doi, AC-1/rollback, AC-4/dau-cuoi, AC-7/dong-log, AC-2/dau-cuoi. Lỗi `after()` của lượt 1 đã hết.
+- `dien-tich-suy-ra.itest.mjs` (GC2): pass 5, fail 7.
+  - Ca đầu đỏ, GC2-AC-5/trigger: `error: cannot drop column value_low of table field_assertions because other objects depend on it` (code 2BP01). Bước lùi 154 không bỏ được cột vì view `offer_area_band` (158) dựa vào nó.
+  - Sáu ca sau đỏ dây chuyền:
+    - GC2-AC-7/danh-muc, GC2-AC-6/thu-nguoc-db, GC2-rao-rong, GC2-AC-6/lui-muc, GC2-AC-6/chan-that: `current transaction is aborted` (25P02).
+    - GC2-AC-8/luot-nap: AssertionError.
+- **Đối chứng trên main** (`43cc713b5`, cây tạm của M5.chấm-1, cùng lệnh, chỉ tệp GC2): rc=1, tests 12, pass 5, fail 7, cùng lỗi 2BP01.
+- **Cách đọc:** đỏ của tệp GC2 có sẵn trên main, không do nhánh HT64 gây ra. Nhánh không đổi tệp này.
+
+## Lệnh 2 — đếm màn trên bản chép DB máy thu: XANH
+
+```
+bash pipeline/scripts/dien-tich-suy-ra-db.sh dem-man
+```
+
+- **Thời gian:** rc=0, 114 s (13:56:19Z → 13:58:13Z).
+- **Các bước:**
+  - Nguồn chép `oneinvest_may_thu` (từ vai-may), chép sang DB dùng một lần `oneinvest_p2_ht64_dm`, rồi áp 154.
+  - `bản chép thiếu view offer_area_band — áp 158 + 168 lên oneinvest_p2_ht64_dm xong`. Chỉ ghi vào DB dùng một lần; DB đã xoá khi xong, DB nguồn không bị chạm.
+- **Kết quả:**
+  - `ô bị chặn (dưới ngưỡng 80 %): rent_lt:toa 145/185 (duoi-nguong)`
+  - `chèn 27527, rút 0 (0)`. Dải sống theo mức: trục 2, toà 1144, phân khu 30861.
+  - **Đếm màn:** `thuê dài hạn S03 trên danh sách công khai: có số 659 · có dải 1512 · tổng 2171`
+  - Chiều đỏ cố ý:
+    - Không chặn: có dải 1533, tổng 2192.
+    - Bỏ vế dải: có dải 0, tổng 659.
+    - Kết: «chiều đỏ đỏ đúng».
+
+## Nhật ký trên M5
+
+- `~/onehub-nhat-ky/ht64-cad2c1cd/tong.txt`, `shm.tsv`, `ht64-1.log`, `ht64-2.log`
+- `~/onehub-nhat-ky/ht64-cad2c1cd/gc2-tren-main.log` (đối chứng trên main)
