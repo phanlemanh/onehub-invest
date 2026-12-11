@@ -112,3 +112,5 @@ Notes: tệp trong đó không bị báo, mọi tệp khác (kể cả probe kh�
   `data-api/test/khoa-khach.test.ts:336`, `pipeline/scripts/anh-cong-khai.itest.mjs:545`, `pipeline/scripts/thu-so-s06.test.mjs:13`,
   `pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs:116`, `scripts/canh-bao-day/cai.test.mjs:869`,
   `scripts/canh-bao-day/kho-nhan.test.mjs:30`.
+- Hai dòng sửa thêm sau khi gộp main b2da23a7f (cùng loại, trỏ cổng chết 127.0.0.1:1; bỏ tài khoản như AC-2, không đổi điều
+  ca kiểm): `docs/superpowers/plans/2026-12-05-trang-du-an-invest.md:30`, `scripts/quet-ten-nguon-html.test.mjs:109`.
