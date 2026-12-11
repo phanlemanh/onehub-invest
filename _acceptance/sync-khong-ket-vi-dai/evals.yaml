@@ -58,7 +58,7 @@ evals:
     layer: backend-effect
     executor: script
     cmd: config:executors.script.ht64_man
-    long_running: 30
+    long_running: 45
     expected: "exit 0; dien-tich-suy-ra-db.sh dem-man trên bản chép DB máy thu: ghi dải theo luật đang chạy (ghiDai write trên bản chép), rồi node pipeline/scripts/dien-tich-suy-ra.mjs --dem-man, in «thuê dài hạn S03 trên danh sách công khai: có số X · có dải Y · tổng X+Y» theo vế VISIBLE của app/src/lib/offers-public.ts (hằng giá, ngày, nguồn ẩn đọc từ cùng nguồn với cổng, không chép tay); chiều đỏ trong cùng lệnh: ghi dải với --khong-chan trên bản chép để Y > 0 (lệnh thoát 1 nếu Y vẫn 0), rồi câu đếm bỏ vế dải → Y = 0, lệnh thoát 1 nếu không ra 0. Số đo trước áp (11/12 14:42 giờ VN, script chỉ đọc): 714 · 0"
     paths: [pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh, app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -91,4 +91,36 @@ evals:
     cmd: config:executors.script.gc2_test
     expected: "exit 0; toàn bộ ca GC2 (dien-tich-suy-ra.itest.mjs) xanh, kể cả GC2-AC-4 (vòng đời phát biểu) và GC2-AC-6/nguong"
     paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/tests/dien-tich-suy-ra.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; nửa a bộ pipeline xanh trên nhánh, ca cũ của sync và dải suy ra không đỏ. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; nửa b bộ pipeline xanh trên nhánh. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — rào sổ và vùng đệm không làm đỏ ca nào dùng dữ liệu thật. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.agent
+    long_running: 40
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; bộ test agent xanh (vùng agent gồm pipeline/**). Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
