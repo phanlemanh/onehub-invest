@@ -16,6 +16,11 @@ import { duongTep, dungAnhCongKhai } from "../anh-cong-khai.mjs";
 import { soatKhoaCongKhai } from "../lib/anh-cong-khai.mjs";
 import { taoDich } from "../lib/day-anh.mjs";
 import { doAnh, demChuoiCoHost, nhanHost, tapHost } from "./do-anh-cong-khai.mjs";
+import { findSourceNames } from "../lib/mask-source-names.mjs";
+import { docSourceNameEntries } from "../lib/source-name-entries.mjs";
+import { tokensFromEntries } from "../lib/tier-a-guard.mjs";
+import { assertNoSourceNames, cheDuLieu, localReadSql, locTinAnh, selectList } from "../sync-cloud.mjs";
+import { banSaoMoDun } from "../tests/fixtures/ban-sao-mo-dun.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("anh-cong-khai.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
@@ -640,5 +645,96 @@ test("ACT-AC-7 số đo bằng câu đếm độc lập, host bị CHECK chặn,
     await c.query("ROLLBACK TO SAVEPOINT s");
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-7: ${sai.join(" · ")}`);
+  });
+});
+
+// ---- AC2 che-nguon-chua-khoa-anh (E3 · AC-3): lệnh dựng sinh lại khoá và tên tệp theo từ điển đọc từ DB của riêng lượt. Tên nguồn
+// BỊA chèn vào source_registry trong giao dịch; bộ sinh tiêm trả chuỗi cố định để ca tất định.
+const URL_LENH = new URL("../anh-cong-khai.mjs", import.meta.url);
+const TEN_BIA = "Hrtmyqv";
+const BAN_TRUNG = ["B".repeat(7) + "hrtmyqv" + "B".repeat(8), "HRTMYQV" + "D".repeat(15)];
+const BAN_SACH = ["C".repeat(22), "E".repeat(22)];
+/** Bộ sinh cho một tin một ảnh: tên tệp sinh trước (trúng rồi sạch), khoá sau (trúng rồi sạch). */
+function sinhAC3() {
+  const ds = [BAN_TRUNG[0], BAN_SACH[0], BAN_TRUNG[1], BAN_SACH[1]];
+  const g = () => ds[Math.min(g.n++, ds.length - 1)];
+  g.n = 0;
+  return g;
+}
+const chenTenBia = (ten, code) => c.query(`INSERT INTO source_registry (code, real_name, label_vi) VALUES ($1, $2, 'BIA')`, [code, ten]);
+/** Soát dòng media_public của tin bằng từ điển đọc lại từ DB; trả danh sách chỗ sai (rỗng = sạch). Không in giá trị. */
+async function soatDongAC3(id) {
+  const tu = await docSourceNameEntries(c);
+  const dong = await pubCua(id);
+  if (dong.length !== 1) return [`tin ${id} có ${dong.length} dòng media_public, cần 1`];
+  return ["media_key", "object_key"].filter((k) => findSourceNames(dong[0][k], tu).length).map((k) => `media_public.${k} trùng tên nguồn`);
+}
+
+test("AC2-AC-3 lệnh dựng sinh lại theo từ điển của DB: chuỗi trúng tên nguồn bị bỏ, dòng ghi khoá và tên tệp sạch", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    await chenTenBia(TEN_BIA, "S97");
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    await tin("ac2-s1"); await anh("ac2-s1", 0, await tepAnh("ok"));
+    const g = sinhAC3();
+    const dem = await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r1", offerIds: ["ac2-s1"], ngauNhien: g });
+    assert.equal(dem.cong_khai, 1, "AC2-AC-3: ảnh phải công khai");
+    assert.deepEqual(await soatDongAC3("ac2-s1"), [], "AC2-AC-3: dòng ghi phải sạch theo từ điển của DB");
+    const [p] = await pubCua("ac2-s1");
+    assert.equal(p.object_key, `${BAN_SACH[0]}.webp`, "AC2-AC-3: tên tệp phải là chuỗi sạch sinh lại");
+    assert.equal(p.media_key, BAN_SACH[1], "AC2-AC-3: khoá phải là chuỗi sạch sinh lại");
+    assert.equal(g.n, 4, "AC2-AC-3: bộ sinh gọi đúng 4 lần (mỗi chuỗi trúng sinh lại một lần)");
+    assert.ok(readdirSync(d).includes(`${BAN_SACH[0]}.webp`), "AC2-AC-3: tệp đẩy lên đích mang tên sạch");
+    rmSync(d, { recursive: true, force: true });
+  });
+});
+
+test("AC2-AC-3 chiều đỏ: bản sao lệnh dựng không truyền từ điển thì dòng ghi trùng tên nguồn, soát nêu cột", { timeout: 300_000 }, async () => {
+  const hong = await banSaoMoDun(URL_LENH,
+    `  const tuDien = await docSourceNameEntries(client);\n  if (!tuDien.length) throw new Error("lệnh dựng: từ điển tên nguồn rỗng — không sinh khoá");\n`,
+    "  const tuDien = undefined;\n");
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    await chenTenBia(TEN_BIA, "S97");
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    await tin("ac2-s2"); await anh("ac2-s2", 0, await tepAnh("ok"));
+    await hong.dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r2", offerIds: ["ac2-s2"], ngauNhien: sinhAC3() });
+    const sai = await soatDongAC3("ac2-s2");
+    assert.ok(sai.includes("media_public.media_key trùng tên nguồn") && sai.includes("media_public.object_key trùng tên nguồn"),
+      `AC2-AC-3 chiều đỏ: bản sao bỏ từ điển phải để lọt chuỗi trùng ở cả hai cột — có ${JSON.stringify(sai)}`);
+    rmSync(d, { recursive: true, force: true });
+  });
+});
+
+test("AC2-AC-3 đi trọn vòng: từ điển lớn dần sau khi sinh — câu đọc của đồng bộ, bước che và bộ chặn giữ hai ô từng byte", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { fn } = modelGia();
+    const { d, dich } = dichTam();
+    await tin("ac2-s3"); await anh("ac2-s3", 0, await tepAnh("ok"));
+    const khoa = "Ab3dEfGhIjKlMnOpQrStUv";
+    const tep = "Zy9xWvUtSrQpOnMlKjIhGf";
+    const ds = [tep, khoa];
+    let n = 0;
+    await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r3", offerIds: ["ac2-s3"], ngauNhien: () => ds[n++] });
+    // Từ điển lớn dần: hai tên BỊA 5 ký tự trùng một đoạn của khoá và của tên tệp đã ghi.
+    await chenTenBia("Fghij", "S97");
+    await chenTenBia("Srqpo", "S96");
+    const tu = await docSourceNameEntries(c);
+    const tok = tokensFromEntries(tu);
+    const { rows: lc } = await c.query(`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'media_public' ORDER BY ordinal_position`);
+    const sel = selectList("media_public", lc.map((r) => r.c));
+    const list = selectList("media_public", sel.cols, [], tok, { cheJs: true }).sql;
+    const { rows } = await c.query(localReadSql("media_public", list, await locTinAnh(c)));
+    const data = new Map([["media_public", rows.map((r) => r.j).filter((j) => JSON.parse(j).resource_record_key === "ac2-s3")]]);
+    assert.equal(data.get("media_public").length, 1, "AC2-AC-3 đi trọn vòng: câu đọc phải trả đúng dòng của tin");
+    cheDuLieu(data, tu, { columns: { media_public: sel.cols } });
+    assert.doesNotThrow(() => assertNoSourceNames(data, tok, { columns: { media_public: sel.cols } }), "AC2-AC-3 đi trọn vòng: bộ chặn ném");
+    const ra = JSON.parse(data.get("media_public")[0]);
+    assert.equal(ra.media_key, khoa, "AC2-AC-3 đi trọn vòng: media_key đổi");
+    assert.equal(ra.object_key, `${tep}.webp`, "AC2-AC-3 đi trọn vòng: object_key đổi");
+    rmSync(d, { recursive: true, force: true });
   });
 });

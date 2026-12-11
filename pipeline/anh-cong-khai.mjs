@@ -20,6 +20,7 @@ import pg from "pg";
 import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, MODEL_DUOC_PHEP, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
 import { taoDich } from "./lib/day-anh.mjs";
 import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
@@ -40,15 +41,19 @@ export function duongTep(goc, local) {
  * Một lượt dựng.
  * @param {import("pg").Client} client
  * @param {{ goc?: string, nguon?: string[], dich: {loai: string, day: Function}, goiModel: Function, model: string, runId: string,
- *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string }} o
- *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib)
+ *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string, ngauNhien?: () => string }} o
+ *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib; `ngauNhien` chỉ để test tiêm bộ sinh)
  */
 export async function dungAnhCongKhai(client, o) {
   // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
   if (!MODEL_DUOC_PHEP.includes(o.model)) throw new Error(`lệnh dựng: model «${o.model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
   const goc = o.goc ?? gocAnh();
   const nguon = o.nguon ?? ["S03", "S06"];
-  const sinhKhoa = o.khoaCongKhai ?? (() => khoaCongKhai());
+  // AC2 che-nguon-chua-khoa-anh: khoá và tên tệp sinh lại tới khi không trùng tên nguồn nào của từ điển đọc từ DB (cùng hàm nạp
+  // với bộ che của sync-cloud). Từ điển rỗng thì dừng trước khi ghi gì — không sinh khoá chưa soát.
+  const tuDien = await docSourceNameEntries(client);
+  if (!tuDien.length) throw new Error("lệnh dựng: từ điển tên nguồn rỗng — không sinh khoá");
+  const sinhKhoa = o.khoaCongKhai ?? (() => khoaCongKhai(tuDien, { ngauNhien: o.ngauNhien }));
   const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, tin_nghi: 0, khong_tep: 0, anh_khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0,
     dung_lai: 0, giay_to: 0, lo_nguon: 0, qua_nho: 0, loi_doc: 0, loi_model: 0 };
   // Tin nghỉ có ảnh: không xét, chỉ đếm (sale_offers là view tin sống — tin nghỉ không vào câu chọn dưới).
@@ -112,7 +117,7 @@ export async function dungAnhCongKhai(client, o) {
       // Hai tin chung một ảnh → hai dòng, khoá riêng, cùng một tệp trong thùng (đẩy một lần).
       let objectKey = d.object_key ?? null;
       if (!objectKey) {
-        objectKey = tenTep();
+        objectKey = tenTep(tuDien, { ngauNhien: o.ngauNhien });
         // Đẩy lỗi: dừng tin này ở lượt này — ảnh kế KHÔNG thay chỗ (AC-2 «ảnh media_order nhỏ nhất qua cổng»); lượt sau đẩy lại.
         try { await o.dich.day(objectKey, nho.webp); } catch { dem.day_loi++; loiDay = true; break; }
         d.object_key = objectKey; d.image_width = nho.width; d.image_height = nho.height;
