@@ -5,7 +5,7 @@ slug: sync-khong-ket-vi-dai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-11
 design_doc: docs/superpowers/specs/2026-12-11-sync-khong-ket-vi-dai-design.md
@@ -127,3 +127,9 @@ Trục × giá trị, số đếm từ DB máy thu và log chạy máy thu 11/12
 
 - Không migration, không đổi gì trên cloud: `ops_audit` đã có (018/091), bảng `offer_area_band` trên cloud vẫn được tráo như cũ.
 - Áp = gộp vào `main`: launchd chạy mã từ checkout chính. Sau đó đo bằng `--dem-man` sau lượt nạp S03 đầu tiên.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: lệnh đếm tin thuê trên danh sách công khai giữ bản chép tay giá trần, ngày và nguồn ẩn của cổng; cổng đổi thì số đếm lệch tới khi sửa tay.
+  - Ngoài-3: chiều đỏ «bỏ vế dải» của lệnh đếm luôn ra 0 theo cách dựng câu, nên không chứng thêm được vai của vế dải.
+  - Ngoài-4: ca kiểm số dòng còn lại của bảng dải chạy trên dữ liệu trống, nên không tự bắt được lỗi ghi sai số đó.
+  - Ngoài-5: ca kiểm lệnh đếm mang đủ điều kiện hiển thị chỉ so danh sách viết tay; cổng thêm điều kiện lọc mới thì ca không báo.
+  - Ngoài-6: như Ngoài-3 — phép thử «bỏ vế dải thì có dải bằng 0» luôn đạt bất kể dữ liệu.
