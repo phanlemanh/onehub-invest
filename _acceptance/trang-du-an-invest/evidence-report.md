@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: M5.chấm-2 — làn tay, run-log ghi lúc chạy (Workflow không cấp cho phiên này)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8cd3bc7c8981726c7ea936c1af9a6a00e2b36f09
+verified_commit: 60fdc2b588aa300b0543f53302c0bcacdd521cd9
 human_signoff: Mạnh 2026-12-06
 ---
 
@@ -300,3 +300,7 @@ sha: 9c70aa826aef35246626577367741cc2ffbe428f · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-11, do lấy main 8d8efc62 (GT2), sửa 42703 __dien_tich__; E17 trên DB lượt oneinvest_suite_da13ui chép bản máy thu
 run_id: repin-20261211T074629Z-49004
 sha: 8cd3bc7c8981726c7ea936c1af9a6a00e2b36f09 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E18 · ngoài làn máy: E9, E19
+
+### Re-pin lần 3 — 2026-12-11, do sửa test nạp offers-public trong before() (CI 714 đỏ 5 ca); E17 trên DB lượt oneinvest_suite_da13ui chép bản máy thu; DB lượt app_ui không có view offer_area_band (mẫu = bản chép may_thu)
+run_id: repin-20261211T101700Z-15829
+sha: 60fdc2b588aa300b0543f53302c0bcacdd521cd9 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E18 · ngoài làn máy: E9, E19 · chập chờn (đỏ lần đầu, đạt khi chạy lại): trang-du-an-invest E8
