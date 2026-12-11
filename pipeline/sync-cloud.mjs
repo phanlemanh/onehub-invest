@@ -147,8 +147,36 @@ export const SHRINK_MIN = 0.5; // local < 50% số dòng đang có trên cloud �
 // Bảng được co dưới ngưỡng khi một lượt dọn xác định ghi audit giải thích đúng số dòng còn lại
 // (canonical-khong-tin-gia AC-10). Từ SD3 (060) sellers là view trên tin — không còn lượt dọn người bán mồ côi
 // nào ghi audit `bait-gap:sellers-orphan`, nên mục sellers bỏ; cơ chế giữ cho bảng khác khai sau.
-export const SHRINK_AUDIT = {};
+// HT64 (sync-khong-ket-vi-dai AC-2): bước dải diện tích suy ra ghi một dòng `dtsr:dai` mỗi lượt --write, detail.remaining = số dòng
+// view offer_area_band sau giao dịch ghi — bảng co vì luật chặn (sự cố 11/12: 2.948 → 460) thì sync tráo thay vì dừng cả lượt.
+export const SHRINK_AUDIT = { offer_area_band: "dtsr:dai" };
 export const SHRINK_AUDIT_HOURS = 24;
+// Action đọc theo DÒNG MỚI NHẤT và so có sai lệch: view offer_area_band đổi giữa lượt nạp ghi sổ và lượt sync đọc (nạp 15 phút một
+// lần), nên đạt khi local ≥ tỉ lệ × remaining. Action không khai ở đây giữ cách cũ (một dòng bất kỳ trong cửa sổ, so bằng).
+export const SHRINK_AUDIT_LECH = { "dtsr:dai": 0.9 };
+
+/**
+ * Dòng audit có giải thích được số dòng local của bảng không (bỏ qua ngưỡng SHRINK_MIN — chặn xoá tăng dần cũng dùng).
+ * @returns {{ ok: boolean, reason: string }}
+ */
+export function soGiaiThich({ table, local, audits, now, auditMap = SHRINK_AUDIT, lech = SHRINK_AUDIT_LECH }) {
+  const action = auditMap[table];
+  if (!action) return { ok: false, reason: "" };
+  const since = new Date(now).getTime() - SHRINK_AUDIT_HOURS * 3600_000;
+  const trongCua = audits.filter((r) => r.action === action && new Date(r.at).getTime() >= since);
+  const tiLe = lech[action];
+  if (tiLe === undefined) {
+    return trongCua.some((r) => Number(r.detail?.remaining) === local)
+      ? { ok: true, reason: `tụt ${table} có audit ${action} khớp ${local} dòng` } : { ok: false, reason: "" };
+  }
+  // Chỉ dòng mới nhất của action — kể cả khi nó đã quá cửa sổ thì dòng cũ hơn cũng không thay được.
+  const moiNhat = audits.filter((r) => r.action === action).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+  if (!moiNhat || new Date(moiNhat.at).getTime() < since) return { ok: false, reason: "" };
+  const remaining = Number(moiNhat.detail?.remaining);
+  if (!(remaining >= 0) || local < tiLe * remaining) return { ok: false, reason: "" };
+  const at = new Date(moiNhat.at).toISOString();
+  return { ok: true, reason: `tụt ${table} có sổ ${action} mới nhất (${at}, remaining ${remaining}) — local ${local} ≥ ${tiLe * 100}%` };
+}
 
 /**
  * Quyết định chặn tụt cho một bảng. Co dưới SHRINK_MIN chỉ được qua khi bảng có trong
@@ -156,18 +184,48 @@ export const SHRINK_AUDIT_HOURS = 24;
  * @param {{ table: string, local: number, cloud: number, audits: { action: string, at: Date|string, detail: any }[], now: Date|string, auditMap?: Record<string, string> }} a
  * @returns {{ ok: boolean, reason: string }}
  */
-export function shrinkVerdict({ table, local, cloud, audits, now, auditMap = SHRINK_AUDIT }) {
+export function shrinkVerdict({ table, local, cloud, audits, now, auditMap = SHRINK_AUDIT, lech = SHRINK_AUDIT_LECH }) {
   if (!(cloud > 0) || local >= SHRINK_MIN * cloud) return { ok: true, reason: "" };
-  const action = auditMap[table];
-  const since = new Date(now).getTime() - SHRINK_AUDIT_HOURS * 3600_000;
-  const explained = action && audits.some(
-    (r) => r.action === action && new Date(r.at).getTime() >= since && Number(r.detail?.remaining) === local,
-  );
-  if (explained) return { ok: true, reason: `tụt ${table} có audit ${action} khớp ${local} dòng` };
+  const g = soGiaiThich({ table, local, audits, now, auditMap, lech });
+  if (g.ok) return g;
   return {
     ok: false,
     reason: `local tụt ${table}: ${local} < ${SHRINK_MIN * 100}% của ${cloud} dòng trên cloud — local đang dựng dở? không tráo`,
   };
+}
+/**
+ * Dòng audit giải thích bảng co (HT64: tách từ thân lượt để đo được). Đọc trong cùng snapshot với số dòng; DB không có ops_audit
+ * (DB mô phỏng) → [] → không miễn trừ nào. Lấy mọi dòng trong cửa sổ, kể cả action đọc theo dòng mới nhất: dòng mới nhất quá cửa sổ
+ * thì soGiaiThich không có dòng nào để dùng, đúng nghĩa «dòng cũ không thay được dòng mới».
+ */
+export async function docSoCo(local) {
+  if (!(await local.query("SELECT to_regclass('public.ops_audit') IS NOT NULL AS ok")).rows[0].ok) return [];
+  const { rows } = await local.query(
+    `SELECT action, at, detail FROM ops_audit
+     WHERE action = ANY($1) AND at > transaction_timestamp() - make_interval(hours => $2)`,
+    [Object.values(SHRINK_AUDIT), SHRINK_AUDIT_HOURS],
+  );
+  return rows;
+}
+
+/**
+ * HT10 AC-7 (M5.MSA S4 vòng 1 #5): lượt tăng dần dừng khi số khoá XOÁ của một bảng vượt 50 % số dòng sổ của bảng đó — tổng dòng hai
+ * phía không thấy được (4 tin nghỉ + 4 tin mới: xoá 67 % mà tổng không tụt). HT64 AC-3: bảng có trong SHRINK_AUDIT mà dòng sổ giải
+ * thích được số dòng local (soGiaiThich) thì đi tiếp. Trả các lý do đã miễn (để in cảnh báo); không miễn được thì ném PhaseError.
+ */
+export function chanXoaTangDan({ bangSo, so, counts, audits, now }) {
+  const daMien = [];
+  for (const [t, b] of bangSo) {
+    const nSo = so.bang.get(t)?.size ?? 0;
+    if (!(nSo > 0 && b.xoa.length > SHRINK_MIN * nSo)) continue;
+    const g = soGiaiThich({ table: t, local: counts[t] ?? 0, audits, now });
+    if (g.ok) {
+      daMien.push(`xoá ${t}: ${b.xoa.length} khoá > ${SHRINK_MIN * 100}% của ${nSo} dòng sổ — ${g.reason}`);
+      continue;
+    }
+    throw new PhaseError("shrink", `xoá ${t}: ${b.xoa.length} khoá > ${SHRINK_MIN * 100}% của ${nSo} dòng sổ — không tráo (CLOUD_SYNC_KIEU=tron để chạy trọn có soát audit)`);
+  }
+  return daMien;
 }
 // sellers-view-len-cloud: bảng đích cloud phải là bảng thường — tráo bảng xoá rồi chèn vào public.<t>, view/materialized
 // view/bảng ngoại không nhận được (060 làm sellers máy thu thành view; cloud giữ bảng, sync đổ từ view).
@@ -1187,13 +1245,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     readAt = (await local.query("SELECT transaction_timestamp()::text AS t")).rows[0].t;
     // Dòng audit giải thích bảng co (cùng snapshot với số dòng đọc ra). DB không có ops_audit
     // (DB mô phỏng) → không miễn trừ nào, chặn tụt như cũ.
-    if ((await local.query("SELECT to_regclass('public.ops_audit') IS NOT NULL AS ok")).rows[0].ok) {
-      ({ rows: shrinkAudits } = await local.query(
-        `SELECT action, at, detail FROM ops_audit
-         WHERE action = ANY($1) AND at > transaction_timestamp() - make_interval(hours => $2)`,
-        [Object.values(SHRINK_AUDIT), SHRINK_AUDIT_HOURS],
-      ));
-    }
+    shrinkAudits = await docSoCo(local);
     // Một hàm nạp chung (che-ten-nguon-khong-lay-tu-dau): mọi token của sổ kèm cờ match_whole; thiếu bảng → [] → dừng dưới.
     // Bộ che (HT26) dùng chính từ điển ấy (cần mã S0x để thay); bộ chặn dùng token của nó.
     if (!entries) entries = await docSourceNameEntries(local);
@@ -1323,14 +1375,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   }
   // HT10 AC-7 (M5.MSA S4 vòng 1 #5): lượt tăng dần dừng khi số khoá XOÁ của một bảng vượt 50 % số dòng sổ của bảng đó — tổng dòng hai
   // phía không thấy được (4 tin nghỉ + 4 tin mới: xoá 67 % mà tổng không tụt).
-  if (kieu === "tang-dan") {
-    for (const [t, b] of bangSo) {
-      const nSo = so.bang.get(t)?.size ?? 0;
-      if (nSo > 0 && b.xoa.length > SHRINK_MIN * nSo) {
-        throw new PhaseError("shrink", `xoá ${t}: ${b.xoa.length} khoá > ${SHRINK_MIN * 100}% của ${nSo} dòng sổ — không tráo (CLOUD_SYNC_KIEU=tron để chạy trọn có soát audit)`);
-      }
-    }
-  }
+  if (kieu === "tang-dan") for (const lyDo of chanXoaTangDan({ bangSo, so, counts, audits: shrinkAudits, now: readAt })) warn(lyDo);
 
   // 4. nạp staging
   const tag = dollarTag(runId);
