@@ -1,0 +1,14 @@
+view dựng tạm trong giao dịch đã lùi (164 chưa áp trên bản chép)
+đạt số dòng view = câu đếm độc lập: {"view":417,"dem":417}
+đạt cùng tập nút: {"chi_view":[],"chi_dem":[]}
+đạt trong ±5% của đích Hỏi-2 (417): 417 (lệch 0.0%)
+vế (a) theo căn cứ | câu đếm | Coverage 04/12
+  s08_the_luat | 89 | 154
+  s09_the_luat | 12 | 14
+  s06_the_luat | 333 | 334
+  khac_the_luat | 0 | —
+  noi_tay | 2 | 2
+  s08_links | 2 | 2
+HỎNG chữ tiến độ S08, trạng thái bán S09 đều có dòng ánh xạ (chữ lạ = 0): ["Hiện đang hoàn thiện mặt ngoài biệt thự <mã>, thi công hạ tầng và cảnh quan nội khu","Đã hoàn thiện hạ tầng, cảnh quan"]
+HỎNG tin mỗi dự án qua bộ nạp thật = câu đếm (bán/thuê): 22 dự án lệch, đầu tiên 183: bộ nạp 3/20 ≠ đếm 4/20
+KHÔNG ĐO ĐƯỢC: bind message supplies 2 parameters, but prepared statement "" requires 1

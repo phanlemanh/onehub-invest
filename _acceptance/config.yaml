@@ -143,6 +143,7 @@ executors:
     cg7_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg7 --chay node --import tsx --test --test-concurrency=1 tests/can-gia-tot-invest.test.tsx"   # can-gia-tot-tren-invest E1–E9 — trang Bán, Cho thuê, Trang tin dựng thật trên lược đồ tạm, ma trận viết trước, đột biến trên bản sao câu truy vấn
     hg1_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_hg1 --chay node --import tsx --test --test-concurrency=1 tests/hang-gia-tren-trang-tin.test.tsx"   # hang-gia-tren-trang-tin E1–E6 — Trang tin và thẻ dựng thật trên lược đồ tạm, dòng hạng nạp qua câu SQL thật của 422
     vt0_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_vt0 --chay node --import tsx --test --test-concurrency=1 tests/ten-du-an-tren-tin.test.tsx"   # ten-du-an-tren-tin E1–E6 — thẻ và Trang tin dựng thật trên lược đồ tạm, ma trận viết trước
+    da13_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_da13 --chay node --import tsx --test --test-concurrency=1 tests/trang-du-an-invest.test.tsx"   # trang-du-an-invest E4–E7, E10, E16 — trang dự án dựng thật trên lược đồ tạm, ma trận viết trước
     cg14_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg14 --chay node --import tsx --test --test-concurrency=1 tests/gia-tot-theo-vi-tri-invest.test.tsx"   # gia-tot-theo-vi-tri-invest E1–E7 — trang Bán, Cho thuê, Trang tin dựng thật trên lược đồ tạm, dòng hạng chèn thẳng ghim từng ô, ma trận viết trước
     pl37_db: "bash db/db-thu.sh oneinvest_suite_pl37 --chay agent/node_modules/.bin/tsx --tsconfig app/tsconfig.json --test --test-concurrency=1 pipeline/lib/nguyen-van-theo-tin.test.mjs pipeline/tests/nguyen-van-theo-tin.itest.mjs"   # hien-toa-phan-khu-nguyen-van E1–E3 — bước điền nguyên văn trên DB của riêng lượt, ma trận viết trước
     pl37_sync: "bash db/db-thu.sh oneinvest_suite_pl37s --chay-trong node --test pipeline/sync-cloud-nguyen-van.test.mjs"   # hien-toa-phan-khu-nguyen-van E4 — mẻ sync chạy khô, bộ che tên nguồn, không DDL ngoài ap.md
@@ -620,6 +621,11 @@ executors:
     vt1_ddl: "bash db/db-thu.sh oneinvest_suite_vt1d --chay node --test --test-concurrency=1 pipeline/tests/gan-tin-ddl.itest.mjs"   # gan-tin-len-cloud E7 — tệp DDL cloud khớp view, ap.md đủ năm mục
     vt1_kho: "bash pipeline/scripts/gan-tin-db.sh kho"   # M5: VT1_NGUON=oneinvest_may_thu; bản chép dùng một lần, áp 148, lượt khô không gọi cloud   # gan-tin-len-cloud E8 — lượt khô trên máy thu thật; ngoài CI
     vt1_cloud: "node pipeline/scripts/do-gan-tin-cloud.mjs --hai-phia"   # gan-tin-len-cloud E9 — chạy trong lượt áp sau lời Mạnh, chỉ đọc cloud
+    da13_view: "bash db/db-thu.sh oneinvest_suite_da13v --chay node --test --test-concurrency=1 pipeline/tests/trang-du-an.itest.mjs"   # trang-du-an-invest E1–E3 — view hồ sơ dự án trên lược đồ cấy, đột biến trên bản sao câu view
+    da13_sync: "bash db/db-thu.sh oneinvest_suite_da13s --chay node --test --test-concurrency=1 pipeline/sync-cloud-trang-du-an.test.mjs"   # trang-du-an-invest E14 — sync với cloud giả, bộ soát rò
+    da13_ddl: "bash db/db-thu.sh oneinvest_suite_da13d --chay node --test --test-concurrency=1 pipeline/tests/trang-du-an-ddl.itest.mjs"   # trang-du-an-invest E15 — tệp DDL cloud khớp view, ap.md đủ năm mục
+    da13_dem: "cd app && node --import tsx ../_acceptance/trang-du-an-invest/probes/do-may-thu.mts --ap-tam-164"   # M5: bản chép DB máy thu, READ ONLY   # trang-du-an-invest E17 — số dự án đạt và tin mỗi dự án qua loader thật so câu đếm độc lập
+    da13_cloud: "node _acceptance/trang-du-an-invest/probes/do-cloud.mjs"   # trang-du-an-invest E18 — sau áp DDL theo lời Mạnh và triển khai, chỉ đọc (status: not-run trong lượt chấm)
     pl38_nho: "bash db/db-thu.sh oneinvest_suite_pl38 --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-phan-moi.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E1–E5
     pl38_tien_trinh: "bash db/db-thu.sh oneinvest_suite_pl38k --chay-trong node --test --test-concurrency=1 pipeline/tests/transform-chotot-khoa.itest.mjs"   # s06-duoi-toi-invest-trong-nhip E6, E7
     pl38_that: "bash pipeline/scripts/pl38-that.sh"   # s06-duoi-toi-invest-trong-nhip E8 — M5: PL38_NGUON=oneinvest_may_thu; bản chép dùng một lần
@@ -1549,6 +1555,7 @@ executors:
     cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
     hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10
     vt0_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # ten-du-an-tren-tin E10
+    da13_gate: "for f in app/src/components/project/*.tsx 'app/src/app/(app)/[country]/[market]/projects/[projectSlug]/page.tsx'; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # trang-du-an-invest E11
     cg14_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offers-region.tsx app/src/components/listing/offers-filter-sheet.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gia-tot-theo-vi-tri-invest E12
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.
     gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app"   # script tier (a11y/slop)
@@ -1585,6 +1592,7 @@ design:
     - "app/src/components/marketing/**"
     - "app/src/components/ops/**"
     - "app/src/components/page/**"
+    - "app/src/components/project/**"
     - "app/src/components/saved/**"
     - "app/src/components/shell/**"
     - "app/src/components/states/**"

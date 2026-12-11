@@ -120,7 +120,13 @@ export function OfferBody({ offer: o }: { offer: PublicOfferDetail }) {
               {o.projectName && (
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <dt className="text-muted-foreground text-xs">Dự án</dt>
-                  <dd className="break-words">{o.projectName}</dd>
+                  <dd className="break-words">
+                    {o.projectHref ? (
+                      <Link prefetch={false} href={o.projectHref} className="underline underline-offset-4">{o.projectName}</Link>
+                    ) : (
+                      o.projectName
+                    )}
+                  </dd>
                 </div>
               )}
               <div className="flex min-w-0 flex-col gap-0.5">

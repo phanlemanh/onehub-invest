@@ -82,7 +82,18 @@ export function OfferCard({ offer: o, wardHref }: { offer: PublicOffer; wardHref
       place={
         // VT0: dòng vị trí xuống tối đa hai dòng — một dòng cắt mất tên thị trường ở thẻ có cả dự án lẫn đường (E7 vòng 1).
         <p className="line-clamp-2">
-          {o.projectName ? `${o.projectName} · ` : ""}
+          {o.projectName && o.projectHref ? (
+            <>
+              <Link prefetch={false} href={o.projectHref} className={cn(LISTING_LINK, "relative z-10")}>
+                {o.projectName}
+              </Link>
+              {" · "}
+            </>
+          ) : o.projectName ? (
+            `${o.projectName} · `
+          ) : (
+            ""
+          )}
           {wardHref ? (
             <Link prefetch={false} href={wardHref} className={cn(LISTING_LINK, "relative z-10")}>
               {o.ward.name}
