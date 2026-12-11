@@ -89,6 +89,20 @@ export async function runCollector(opts: RunOptions): Promise<void> {
     // 1711-1(b): lượt ném lỗi toàn phần giữ '.partial' ẩn (manifest lỗi nằm
     // trong đó) — không sinh thư mục tên thật 0 items trông như bản thu thật
     // (29 thư mục bản thu của S02 khiến đếm bản thu không lộ ra lỗi).
+    // 0312-23 mở lại: collect() ném kèm items + coverage phần đã thu → ghi vào
+    // snapshot (finalize lỗi có dữ liệu, không giuTam) rồi ném lại cho cli ánh xạ.
+    const vat = (err as { items?: unknown[] })?.items;
+    const cov = (err as { coverage?: import("./types.js").CoverageReport })?.coverage;
+    if (Array.isArray(vat) && vat.length > 0) {
+      await writer.write(vat as never[]);
+      const m = await writer.finalize(
+        cov ?? { discovered: vat.length, captured: vat.length, failed: 0, methods: {}, notes: ["dừng giữa chừng"] },
+        message,
+      );
+      await checkpoint.save();
+      log(`dừng giữa chừng: giữ ${vat.length} item đã thu → ${m.snapshotId}`);
+      throw err;
+    }
     await writer.finalize(
       { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] },
       message,

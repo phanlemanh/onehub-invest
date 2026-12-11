@@ -159,10 +159,13 @@ test("E4b đối chiếu DB máy thu", { skip: process.env.CI ? "CI không có d
 
 // ---- e4b-danh-sach-tin-nhanh: đáp án «câu cũ» là chính offers-public.ts ở gốc nhánh, nạp thành module tạm cạnh tệp thật ----
 const GOC_NHANH = "e21a151eed711b8851fd1fca25f297d9c9acb0bc"
+// Gốc so riêng của E4B-AC-4: offers-public.ts có tin dải diện tích suy ra (GC3 dien-tich-suy-ra-len-cong, Hỏi-1 02/12). Mạnh gõ
+// «Dời gốc so» ở phiên P2 lúc 2026-12-05T10:46:00Z: dời gốc so của ca này khỏi GOC_NHANH (chưa có dải). E4B-AC-3, E4B-AC-7 giữ GOC_NHANH.
+const GOC_SO_AC4 = "da54ea28a18fb33b81441614963e68fe28833697"
 const KHONG_DB = process.env.CI ? "CI không có dữ liệu thu, kho chép nông" : false
 type Offers = typeof import("../src/lib/offers-public")
-const gitShow = (tep: string) =>
-  execFileSync("git", ["show", `${GOC_NHANH}:${tep}`], { cwd: join(import.meta.dirname, "../.."), encoding: "utf8" })
+const gitShow = (tep: string, goc = GOC_NHANH) =>
+  execFileSync("git", ["show", `${goc}:${tep}`], { cwd: join(import.meta.dirname, "../.."), encoding: "utf8" })
 
 /** Nạp một bản chữ của offers-public.ts thành module cạnh tệp thật (dùng chung ./db, cùng pool), xoá tệp ngay sau khi nạp. */
 async function napBan(src: string, nhan: string): Promise<Offers> {
@@ -175,6 +178,7 @@ async function napBan(src: string, nhan: string): Promise<Offers> {
   }
 }
 const banCu = () => napBan(gitShow("app/src/lib/offers-public.ts"), "cu")
+const banGocAc4 = () => napBan(gitShow("app/src/lib/offers-public.ts", GOC_SO_AC4), "goc-ac4")
 async function banPha(tu: string, thanh: string) {
   const src = readFileSync(join(import.meta.dirname, "../src/lib/offers-public.ts"), "utf8")
   assert.ok(src.includes(tu), "đột biến không áp được")
@@ -225,7 +229,7 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
     { ten: "một phường vn-hcmc bán", tt: "vn-hcmc", qs: `kind=sale&ward=${encodeURIComponent(ward)}` },
     { ten: "không thị trường bán", tt: null, qs: "kind=sale" },
   ]
-  const cu = await banCu()
+  const cu = await banGocAc4()
   const khoa = (r: Awaited<ReturnType<Offers["getPublicOffers"]>>) => ({
     offerId: r.rows.map((x) => x.offerId),
     nhieuTen: r.rows.map((x) => x.sellerManyNames),
@@ -260,6 +264,9 @@ test("E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp vi�
   if (coNhieuTen === 0) throw new Error("KHONG DO DUOC: không trang nào có dòng mang cờ nhiều tên")
   const pha = await banPha(`nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")`, `nhieuTen(" AND offer_id IN (SELECT offer_id FROM khoa)")`)
   await assert.rejects(soVoiCu(pha), /LECH CAU CU/)
+  // Chiều đỏ của gốc so: DB có tin dải thì bản chưa có dải (GOC_NHANH) phải lệch gốc mới — không thì gốc dời không đo gì.
+  const { rows: [dai] } = await pool.query<{ co: boolean }>("SELECT to_regclass('offer_area_band') IS NOT NULL AS co")
+  if (dai.co) await assert.rejects(soVoiCu(await banCu()), /LECH CAU CU/)
 })
 
 test("E4B-AC-3 biên: mỗi sort bản mới dưới 700 ms, đo xen kẽ với bản trước vòng", { skip: KHONG_DB || boQuaTrongSuiteChung("tir_doi_chieu"), timeout: 300_000 }, async () => {

@@ -173,7 +173,12 @@
       "loai": "phat-hanh",
       "dot": "moc-han-b-0212",
       "hang": [
-        "SV2"
+        "SV2",
+        "CG12m",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
       ],
       "ghi_chu": "Tách từ MS5c ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5c khép."
     },
@@ -2883,6 +2888,99 @@
       ]
     },
     {
+      "dot": "ac1-ngoai-0812",
+      "nhom": "l10-invest",
+      "vai": "nen",
+      "dung_tren": [
+        "AC1"
+      ],
+      "ma": "AC2",
+      "slug": "che-nguon-chua-khoa-anh",
+      "phu": [
+        "AC2"
+      ],
+      "hang": "T3",
+      "tieu_chi": 5,
+      "cau_giao": "Bước che tên nguồn của sync-cloud chừa khoá và tên tệp ngẫu nhiên của media_public: khoá tình cờ chứa biến thể tên nguồn không làm lượt đồng bộ lùi, không làm ảnh hỏng",
+      "bat_khi": "Lệnh dựng không bao giờ ghi media_key hay object_key mà bộ dò tên nguồn khớp (sinh lại tới khi rỗng); ca đồng bộ cấy một khoá chứa biến thể và assert giá trị gửi lên cloud không đổi; bỏ bước sinh lại → ca đỏ gọi tên",
+      "vi_sao": "Ngoài-1 của AC1 (soát vòng 3, P1, pipeline/lib/anh-cong-khai.mjs:26-28): HT26 che mọi ô giá trị của bảng FILL, khoá 22 ký tự ngẫu nhiên có chữ nên có lúc trúng biến thể tên nguồn; khoá sai độ dài làm CHECK cloud đỏ và cả lượt đồng bộ lùi, tên tệp sai làm ảnh hỏng im lặng. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 08/12 (sổ d-20261208T031847Z-81).",
+      "vung": [
+        "pipeline/lib/anh-cong-khai.mjs",
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/sync-cloud.mjs"
+      ],
+      "ghi_chu": "T3: dữ liệu rời máy (sync-cloud nằm trong t3_paths). Chặn lượt đẩy ảnh lên thùng công khai của AC1 (Hỏi-1), đứng đầu đợt. GS cấp mã 10/12."
+    },
+    {
+      "dot": "ac1-ngoai-0812",
+      "nhom": "l10-invest",
+      "vai": "nen",
+      "dung_tren": [
+        "AC1"
+      ],
+      "ma": "AC3",
+      "slug": "xet-lai-anh-roi-tin",
+      "phu": [
+        "AC3"
+      ],
+      "hang": "T3",
+      "tieu_chi": 6,
+      "cau_giao": "Ảnh công khai của một tin được xét lại khi ảnh ấy rời tin (bài gom sang tin khác, ảnh đã gỡ): tin không mang ảnh của tin khác hay ảnh người bán đã gỡ",
+      "bat_khi": "Ca gom chuyển bài mang ảnh công khai từ tin X sang tin Y: lượt dựng kế gỡ dòng media_public mồ côi của X và xét lại X; câu đồng bộ không gửi dòng media_public không còn ứng với ảnh sống của đúng tin; bỏ điều kiện ấy → ca đỏ gọi tên",
+      "vi_sao": "Ngoài-2 của AC1 (soát vòng 3, P1, pipeline/anh-cong-khai.mjs:65): câu chọn loại mọi tin đã có media_public, media_public không có khoá ngoại tới media, nên khi transform-media xoá ảnh vì bài gom sang tin khác thì dòng công khai cũ vẫn lên cloud. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 08/12 (sổ d-20261208T031847Z-82).",
+      "vung": [
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/sync-cloud.mjs"
+      ],
+      "ghi_chu": "T3: dữ liệu rời máy. Phải xong trước vòng hiện ảnh trên Invest. GS cấp mã 10/12."
+    },
+    {
+      "dot": "ac1-ngoai-0812",
+      "nhom": "l10-invest",
+      "vai": "nen",
+      "dung_tren": [
+        "AC1"
+      ],
+      "ma": "AC4",
+      "slug": "cong-anh-khong-giu-du-lieu",
+      "phu": [
+        "AC4"
+      ],
+      "hang": "T3",
+      "tieu_chi": 4,
+      "cau_giao": "Cổng ảnh gửi ảnh tin rao qua Gateway kèm cờ không giữ dữ liệu, không huấn luyện, và khoá nhà cung cấp cho DeepSeek, như hai đường gửi ảnh tin rao khác",
+      "bat_khi": "Mọi lời gọi của cổng ảnh mang providerOptions.gateway với zeroDataRetention và disallowPromptTraining; với DeepSeek có only baseten và reasoning none; test cổng assert providerOptions theo từng mã model, bỏ cờ → test đỏ gọi tên",
+      "vi_sao": "Ngoài-3 của AC1 (soát vòng 3, P2, agent/src/agents/cong-anh.ts:41-48): hoiCong không mang cờ nào, lệch điều kiện gửi đã chốt ở vlm-anh-s03.ts và doc-gop-s03/cau-hinh.ts, mà cổng lại là đường nhận lớp ảnh dễ là giấy tờ. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 08/12 (sổ d-20261208T031847Z-83).",
+      "vung": [
+        "agent/src/agents/cong-anh.ts",
+        "agent/tests/cong-anh.test.ts"
+      ],
+      "ghi_chu": "T3: điều kiện gửi dữ liệu ra model ngoài (luật 6). Trước lượt chạy thật của cổng ảnh. GS cấp mã 10/12."
+    },
+    {
+      "dot": "ac1-ngoai-0812",
+      "nhom": "l10-invest",
+      "vai": "nen",
+      "dung_tren": [
+        "AC1"
+      ],
+      "ma": "AC5",
+      "slug": "khuon-tra-loi-cong-anh",
+      "phu": [
+        "AC5"
+      ],
+      "hang": "T2",
+      "tieu_chi": 6,
+      "cau_giao": "Câu hỏi và bộ đọc khuôn của cổng ảnh khớp nhau: ảnh sạch trả căn cứ rỗng không còn bị tính sai khuôn, nên tỉ lệ tin có ảnh công khai không bị ép xuống",
+      "bat_khi": "Bộ đọc nhận quote rỗng khi hai cờ đều false và ghi căn cứ cố định; câu hỏi dạy luật ấy; bộ mẫu lời trả thật (rào, đuôi chữ, quote rỗng) vào ma trận test; trên mẫu E8 của AC1 tỉ lệ loi_model dưới ngưỡng khai ở Cổng Phạm vi",
+      "vi_sao": "Ngoài-4 của AC1 (soát vòng 3, P2, pipeline/lib/anh-cong-khai.mjs:93-97): dungKhuon đòi quote khác rỗng nhưng câu hỏi không dạy ghi gì khi ảnh sạch; giải thích 158/200 lời trả «sai khuôn» ở lượt E8, mẫu 200 tin chỉ 42 tin có ảnh. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 08/12 (sổ d-20261208T031847Z-84).",
+      "vung": [
+        "pipeline/lib/anh-cong-khai.mjs",
+        "pipeline/lib/anh-cong-khai.test.mjs"
+      ],
+      "ghi_chu": "T2: không sai dữ liệu, không lộ gì (cổng đóng khi lỗi), nhưng chặn đích tỉ lệ tin có ảnh. Ngưỡng loi_model chốt ở Cổng Phạm vi. GS cấp mã 10/12."
+    },
+    {
       "dot": "can-gia-tot-0311",
       "nhom": "can-gia-tot",
       "ma": "CG1",
@@ -3075,6 +3173,25 @@
         "app/src/lib/deals.ts"
       ],
       "ghi_chu": "RESO DirectionFaces, View, Furnished — tra DD 2.1 trước (ADR-0011). Bộ lọc, không chia nhóm. Đọc S03 bằng model chỉ cho phát biểu kèm bằng chứng (luật 7), trong ba model được phép. Cần cột mới thì lên T3. Sửa 17/11 (chuan-hoa-1711): thêm pháp lý — bảng nạp S06 trả mã pháp lý ở 46% tin (55.240 / 119.664, mọi loại nhà), hướng 15,5%, nội thất 47%; chưa trường nào thành phát biểu. Pháp lý không có field RESO → extension VN khai đủ sáu điều kiện ở mappings.yaml; lưu và lọc trước, không chia nhóm so (đo lệch giá theo pháp lý rồi mới bàn). Mở CHECK field_assertions.field cho hướng, nội thất, pháp lý là migration → hàng lên T3 khi mở vòng."
+    },
+    {
+      "ma": "CG12m",
+      "slug": "s03-huong-phap-ly-model",
+      "dot": "can-gia-tot-vi-tri-0911",
+      "nhom": "l06-hang-cap-toa",
+      "phu": [
+        "CG12m"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "CG12"
+      ],
+      "cau_giao": "Tin bán S03 có hướng và pháp lý đọc bằng model (Hỏi-3 của CG12) thành phát biểu kèm bằng chứng, để bộ lọc Hướng, Pháp lý trên Căn giá tốt phủ được tin S03",
+      "bat_khi": "Lệnh đo do-phu-dac-diem.mjs trên bản chép máy thu: hướng và pháp lý của tin bán S03 mỗi trường ≥ 20% (ngưỡng CHẾT của CG12), xét lại ngưỡng thay cho dòng «giới hạn đã biết»",
+      "vi_sao": "CG12 vòng 2 đo luật chữ trên bản chép máy thu 02/12: tin bán S03 hướng 3,6%, pháp lý 13,0% (< 20%). Mạnh chốt Hỏi-3 «luật xác định, dưới 20% mở vòng model» và 02/12 «Đồng ý theo khuyến nghị» lối (a): vế này sang Known limits của CG12, đọc bằng model là hàng riêng.",
+      "ghi_chu": "GS xếp vào MS5c-sau (02/12), sau hàng lõi nên không kéo hạn MS5c. Luật 7: model chỉ extract kèm audit + bằng chứng, trong ba model được phép (Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash)."
     },
     {
       "dot": "can-gia-tot-vi-tri-0911",

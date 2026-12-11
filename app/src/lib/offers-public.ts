@@ -1,4 +1,5 @@
 import { pool } from "./db";
+import type { QueryResult } from "pg";
 import { VN_TZ } from "./format";
 import { giaiMaKhuVuc } from "./ma-thi-truong";
 import { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "./mask-source-names";
@@ -16,6 +17,7 @@ import {
   OFFER_SALE_MIN_VND,
   OFFER_SIMILAR_MAX,
   OFFER_UNVERIFIED_SOURCE,
+  type OfferAreaBand,
   type OfferDeal,
   type OfferFilters,
   type OfferRank,
@@ -35,14 +37,84 @@ import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generat
 
 export * from "./offers-filters";
 
-/** Điều kiện hiện công khai: đủ năm trường lõi (bậc B1, lib/data-level.ts), còn mới, giá không phi lý; S02, S08 không bao giờ. */
-const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
+/**
+ * Điều kiện hiện công khai: đủ năm trường lõi (bậc B1, lib/data-level.ts), còn mới, giá không phi lý; S02, S08 không bao giờ.
+ * GC3 (dien-tich-suy-ra-len-cong): vế diện tích là mã giữ chỗ `__DIEN_TICH__`, `truyVan` thay khi chạy — bảng dải
+ * `offer_area_band` có mặt thì tin thiếu m² có dải suy ra cũng hiện (Hỏi-1 02/12); vắng thì đúng chuỗi cũ `o.area_m2 > 0`.
+ * Bậc B1 không đổi (Hỏi-2): tin dải là B0.
+ */
+export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND o.property_type IS NOT NULL AND o.property_type <> '${PROPERTY_TYPE.unknown}'
-  AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL
+  AND o.price_vnd > 0 AND __DIEN_TICH__ AND o.area_id IS NOT NULL
   AND (o.kind <> '${KIND.sale}' OR o.price_vnd >= ${OFFER_SALE_MIN_VND})
   AND (o.kind <> '${KIND.rent_lt}' OR (o.price_vnd >= ${OFFER_RENT_MIN_VND} AND o.price_vnd < ${OFFER_RENT_MAX_VND}))
   AND o.source <> ALL(ARRAY[${OFFER_HIDDEN_SOURCES.map((s) => `'${s}'`).join(", ")}])
   AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'`;
+
+const DIEN_TICH_CU = "o.area_m2 > 0";
+const DIEN_TICH_DAI = "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))";
+const DAI_COT = `(SELECT json_build_object('low', b.area_low, 'high', b.area_high, 'muc', b.muc)
+                FROM offer_area_band b WHERE b.offer_id = o.offer_id AND coalesce(o.area_m2, 0) = 0) AS area_band`;
+const DAI_TTL_MS = 5 * 60_000;
+type TrangThaiDai = { co: boolean; view: boolean };
+let coDaiNho: { v: TrangThaiDai; at: number } | null = null;
+
+/** offer_area_band có mặt không, và là VIEW (máy thu, 158) hay BẢNG (cloud, sync) — nhớ 5 phút. */
+async function trangThaiDai(): Promise<TrangThaiDai> {
+  if (coDaiNho && Date.now() - coDaiNho.at < DAI_TTL_MS) return coDaiNho.v;
+  const { rows } = await pool.query<{ kind: string | null }>(
+    `SELECT (SELECT relkind::text FROM pg_class WHERE oid = to_regclass('offer_area_band')) AS kind`,
+  );
+  const kind = rows[0]?.kind ?? null;
+  coDaiNho = { v: { co: kind !== null, view: kind === "v" }, at: Date.now() };
+  return coDaiNho.v;
+}
+
+/** DB có bảng dải diện tích suy ra (GC3; cloud: sau khi áp DDL) hay không — nhớ 5 phút. */
+export async function hasAreaBand(): Promise<boolean> {
+  return (await trangThaiDai()).co;
+}
+
+/** Quên kết quả dò bảng dải (test đổi tên bảng giữa hai lần đọc). */
+export function quenDai(): void {
+  coDaiNho = null;
+}
+
+/** Thay hai mã giữ chỗ của GC3 theo bảng dải có mặt hay không. */
+export async function apDai(sql: string): Promise<string> {
+  const co = await hasAreaBand();
+  return sql.replaceAll("__DIEN_TICH__", co ? DIEN_TICH_DAI : DIEN_TICH_CU).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
+}
+
+// pool.query lúc nạp tệp: thước cùng ảnh chụp (HT52, tests/helpers/doi-chieu-dem.ts) trỏ pool.query sang client giao dịch của nó.
+const POOL_QUERY_LUC_NAP = pool.query;
+
+// Máy thu (offer_area_band là VIEW): vế dải làm ước lượng chi phí trang danh sách vượt ngưỡng JIT của Postgres, JIT tốn ~550 ms
+// mỗi câu — E4B-AC-3 đỏ. Câu có vế dải chạy trong giao dịch READ ONLY có SET LOCAL jit = off (MSA đo M5 05/12, probe
+// tests/probes/do-ac3-dai.ts @9197bee7: trang đầu vn-hcmc sale 690 → 155 ms, cùng offerId/total/withPhone). Cloud (BẢNG có khoá)
+// và mọi câu khác giữ pool.query. pool.query đang trỏ sang client khác thì chạy trên đó, không lấy client riêng (giữ ảnh chụp).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg không kiểu như mọi truy vấn trong tệp này
+const truyVan = async (sql: string, params?: unknown[]): Promise<QueryResult<any>> => {
+  const cau = await apDai(sql);
+  if (!sql.includes("__DIEN_TICH__") || pool.query !== POOL_QUERY_LUC_NAP || !(await trangThaiDai()).view) {
+    return pool.query(cau, params);
+  }
+  const cl = await pool.connect();
+  let hong: Error | undefined;
+  try {
+    await cl.query("BEGIN READ ONLY");
+    await cl.query("SET LOCAL jit = off");
+    const kq = await cl.query(cau, params);
+    await cl.query("COMMIT");
+    return kq;
+  } catch (e) {
+    hong = e as Error;
+    await cl.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    cl.release(hong);
+  }
+};
 
 /** Dạng id tin rao: chặn ký tự Postgres không nhận (NUL) trước khi tới truy vấn. */
 const OFFER_ID = /^offer_[A-Za-z0-9_-]+$/;
@@ -55,12 +127,13 @@ const OFFER_COMPS_MAX = 6;
  */
 const PHONE_INFERRED = `(o.seller_phone IS NOT NULL AND coalesce(to_jsonb(o) ->> 'seller_phone_inferred', 'true') <> 'false')`;
 
-const ORDER: Record<OfferSort, string> = {
+export const ORDER: Record<OfferSort, string> = {
   "best-deal": "o.duoi_trung_vi_pct DESC, o.offer_id",
   newest: "o.last_seen DESC, o.offer_id",
   "price-asc": "o.price_vnd ASC, o.offer_id",
   "price-desc": "o.price_vnd DESC, o.offer_id",
-  "perm2-asc": "o.price_perm2 ASC NULLS LAST, o.offer_id",
+  // GC3-AC-5: tin không m² (tin dải) đứng sau mọi tin có m² dù còn giá/m² cũ; thứ tự giữa các tin có m² không đổi.
+  "perm2-asc": "(coalesce(o.area_m2, 0) > 0) DESC, o.price_perm2 ASC NULLS LAST, o.offer_id",
 };
 
 /**
@@ -103,8 +176,8 @@ const rankFields = (r: any) => {
  * Nhóm gom «+N tin tương tự»: cùng người bán (băm số, không có thì mã tài khoản), cùng dự án, cùng loại tin, cùng số phòng ngủ,
  * cùng m² làm tròn. Tin không có khoá người bán thì đứng riêng (khoá là chính mã tin).
  */
-const DEAL_GROUP = `coalesce(o.seller_phone_hash, NULLIF(o.seller_ref, ''), o.offer_id) || '|' || h.nut || '|' || o.kind || '|'
-  || coalesce(o.bedrooms::text, '') || '|' || round(o.area_m2)::text`;
+export const DEAL_GROUP = `coalesce(o.seller_phone_hash, NULLIF(o.seller_ref, ''), o.offer_id) || '|' || h.nut || '|' || o.kind || '|'
+  || coalesce(o.bedrooms::text, '') || '|' || coalesce(round(o.area_m2)::text, 'dai:' || o.offer_id)`;   // GC3: tin thiếu m² đứng riêng
 
 /** DB có bảng hạng hay không: lược đồ chưa có bảng (máy chưa áp 104) thì trang chạy như trước, không có công tắc. */
 export async function hasDealRanks(): Promise<boolean> {
@@ -118,7 +191,7 @@ export async function hasDealRanks(): Promise<boolean> {
  * `projectNodeId` (trang dự án, DA13): chỉ tin gắn dự án theo `offer_registry_link.project_node_id` — mọi mức gắn (dự án, phân khu,
  * toà, căn) đều mang nút dự án; IN nên tin hai dòng gắn vẫn đếm một lần.
  */
-function whereOf(marketId: string | null, f: OfferFilters, deal = false, projectNodeId: string | null = null) {
+export function whereOf(marketId: string | null, f: OfferFilters, deal = false, projectNodeId: string | null = null) {
   const params: unknown[] = [f.kind];
   const conds = [VISIBLE, "o.kind = $1"];
   const add = (sql: (n: number) => string, v: unknown) => {
@@ -191,7 +264,8 @@ const OFFER_COLUMNS = `o.offer_id, o.kind, o.property_type, o.price_vnd, o.area_
               ${PHONE_INFERRED} AS phone_inferred,
               o.source = '${OFFER_UNVERIFIED_SOURCE}' AS unverified,
               o.last_seen::text AS updated_at,
-              GREATEST(0, (now() AT TIME ZONE '${VN_TZ}')::date - (o.first_seen AT TIME ZONE '${VN_TZ}')::date)::int AS first_seen_days`;
+              GREATEST(0, (now() AT TIME ZONE '${VN_TZ}')::date - (o.first_seen AT TIME ZONE '${VN_TZ}')::date)::int AS first_seen_days,
+              __DAI_COT__`;
 
 /** Chữ tự do mang định danh nguồn thì coi như không có. */
 const cheDinhDanh = (v: string | null, entries: SourceNameEntry[] | null) =>
@@ -205,7 +279,8 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
     kind: r.kind,
     propertyType: r.property_type,
     priceVnd: Number(r.price_vnd),
-    areaM2: Number(r.area_m2),
+    areaM2: r.area_m2 === null || Number(r.area_m2) === 0 ? null : Number(r.area_m2),
+    areaBand: bandOf(r.area_band),
     pricePerm2: r.price_perm2 === null ? null : Number(r.price_perm2),
     bedrooms: r.bedrooms,
     bathrooms: r.bathrooms,
@@ -223,6 +298,14 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
   };
 }
 
+/** Ô json `area_band` (GC3) → dải diện tích suy ra; null khi tin có m² hay không có dải. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ô json của pg
+function bandOf(v: any): OfferAreaBand | null {
+  if (!v || v.low == null || v.high == null) return null;
+  const muc = v.muc === "truc" || v.muc === "toa" || v.muc === "phan_khu" ? v.muc : null;
+  return muc ? { low: Number(v.low), high: Number(v.high), muc } : null;
+}
+
 /** Dòng pg → lý do «Giá tốt»; null khi tin không mang nhãn. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng pg chưa định kiểu, như mọi truy vấn trong tệp này
 function dealOf(r: any): OfferDeal | null {
@@ -231,7 +314,7 @@ function dealOf(r: any): OfferDeal | null {
   const similar = ((r.similar ?? []) as any[]).map((x) => ({
     offerId: x.offer_id,
     priceVnd: Number(x.price_vnd),
-    areaM2: Number(x.area_m2),
+    areaM2: x.area_m2 === null ? null : Number(x.area_m2),
     firstSeenDays: Number(x.first_seen_days),
   }));
   return {
@@ -270,7 +353,7 @@ export async function countDealOffers(marketId: string | null, f: OfferFilters):
   // Chế độ thường: số trên công tắc không theo `project` (AC-4) — bật công tắc thì lọc dự án áp lại, số khi đó bằng tổng (AC-2).
   if (!f.deal) f = { ...f, projects: [] };
   const { where, params } = whereOf(marketId, f, true);
-  const { rows } = await pool.query(
+  const { rows } = await truyVan(
     `WITH ${dealSetSql(where, f.hideSuspect)} SELECT count(*)::int AS n FROM nhom WHERE rn = 1`,
     params,
   );
@@ -287,7 +370,7 @@ export async function countPublicOffers(marketId: string | null, f: OfferFilters
 /** Số tin hiện công khai mang tên dự án với cùng bộ lọc (AC-11) — cùng phép nối tên của trang; phép đo số trên màn dùng. */
 export async function countProjectNamedOffers(marketId: string | null, f: OfferFilters): Promise<number> {
   const { where, params } = whereOf(marketId, f);
-  const { rows } = await pool.query(
+  const { rows } = await truyVan(
     `SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id ${PROJECT_JOIN}
      WHERE ${where} AND NULLIF(btrim(hpn.name), '') IS NOT NULL`,
     params,
@@ -334,7 +417,7 @@ export async function getPublicOffers(
   const order = deal ? `h.can_xac_minh, ${ORDER[f.sort].replace(/\bo\.duoi_trung_vi_pct/, "h.duoi_trung_vi_pct")}` : ORDER[f.sort === "best-deal" ? "newest" : f.sort];
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
-    pool.query(
+    truyVan(
       `WITH ${khoa}, ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM khoa)")}
        SELECT ${OFFER_COLUMNS}, k.total, k.with_phone${ranks ? `, ${DEAL_COLUMNS}, ${PROJECT_COLUMN}, ${pageColumns(coTrang)}, ${MARKET_COLUMN}` : ""}${similar}
        FROM khoa k JOIN sale_offers o ON o.offer_id = k.offer_id JOIN areas a ON a.id = o.area_id
@@ -349,12 +432,12 @@ export async function getPublicOffers(
   // Trang không dòng: offset 0 nghĩa là tập lọc rỗng; offset lớn hơn 0 thì hàm cửa sổ không còn dòng nào mang tổng — đếm riêng.
   if (!rows.length && f.offset > 0) {
     const { rows: counts } = deal
-      ? await pool.query(
+      ? await truyVan(
           `WITH ${dealSetSql(where, f.hideSuspect)}
            SELECT count(*)::int AS total, count(seller_phone)::int AS with_phone FROM nhom WHERE rn = 1`,
           params,
         )
-      : await pool.query(`SELECT count(*)::int AS total, count(o.seller_phone)::int AS with_phone ${from} WHERE ${where}`, params);
+      : await truyVan(`SELECT count(*)::int AS total, count(o.seller_phone)::int AS with_phone ${from} WHERE ${where}`, params);
     total = counts[0].total;
     withPhone = counts[0].with_phone;
   }
@@ -370,7 +453,8 @@ export async function getPublicOffers(
  * tin trước gom; nút không tên không vào danh sách; sắp theo tên. Không tính bộ lọc khác, như lựa chọn Phường.
  */
 export async function getOfferDealProjects(marketId: string, kind: OfferFilters["kind"]): Promise<OfferDealProject[]> {
-  const { rows } = await pool.query<OfferDealProject>(
+  // VISIBLE mang mã giữ chỗ diện tích của GC3: phải qua truyVan, pool.query để nguyên chuỗi `__DIEN_TICH__` cho Postgres.
+  const { rows }: { rows: OfferDealProject[] } = await truyVan(
     `SELECT h.nut AS id, NULLIF(btrim(pn.name), '') AS name, count(*)::int AS n
      FROM sale_offers o JOIN areas a ON a.id = o.area_id JOIN ${DEAL_JOIN} ${DEAL_NAME_JOIN}
      WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2) AND NULLIF(btrim(pn.name), '') IS NOT NULL
@@ -397,7 +481,7 @@ export async function getProjectNames(ids: string[]): Promise<Record<string, str
 
 /** Phường của thị trường có tin rao hiện được — lựa chọn của bộ lọc Phường. */
 export async function getOfferWards(marketId: string, kind: OfferFilters["kind"]): Promise<OfferWard[]> {
-  const { rows } = await pool.query(
+  const { rows } = await truyVan(
     `SELECT a.id, a.name, count(*)::int AS n
      FROM sale_offers o JOIN areas a ON a.id = o.area_id
      WHERE ${VISIBLE} AND o.kind = $1 AND a.parent_id = $2 AND a.region_type = 'submarket'
@@ -409,7 +493,7 @@ export async function getOfferWards(marketId: string, kind: OfferFilters["kind"]
 
 /** Thị trường có tin hiện được hay không, chưa tính bộ lọc; đếm cả tin cấp thị trường, không chỉ tin có phường. */
 export async function hasPublicOffers(marketId: string, kind: OfferFilters["kind"]): Promise<boolean> {
-  const { rows } = await pool.query(
+  const { rows } = await truyVan(
     `SELECT EXISTS (
        SELECT 1 FROM sale_offers o JOIN areas a ON a.id = o.area_id
        WHERE ${VISIBLE} AND o.kind = $1 AND (a.id = $2 OR a.parent_id = $2)
@@ -421,7 +505,7 @@ export async function hasPublicOffers(marketId: string, kind: OfferFilters["kind
 
 /** Số của đúng một tin đang hiện công khai; null khi tin không hiện hoặc chưa có số. */
 export async function getOfferPhone(offerId: string): Promise<{ phone: string; inferred: boolean } | null> {
-  const { rows } = await pool.query(
+  const { rows } = await truyVan(
     `SELECT o.seller_phone, ${PHONE_INFERRED} AS phone_inferred FROM sale_offers o WHERE o.offer_id = $1 AND ${VISIBLE}`,
     [offerId],
   );
@@ -572,7 +656,7 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     // PB22: đếm tên chỉ cho người bán của chính tin — không gom nhóm trọn sale_offers ở mỗi lượt xem (sự cố 43 s, 28/11).
-    pool.query(
+    truyVan(
       `WITH ${nhieuTen(" AND seller_ref IN (SELECT seller_ref FROM sale_offers WHERE offer_id = $1)")}
        SELECT ${OFFER_COLUMNS}, o.block_raw, o.floor_raw, a.region_type, m.id AS market_id, m.name AS market_name
               ${attrs ? ", o.direction_faces, o.furnished, o.documents_available" : ""}
@@ -604,11 +688,12 @@ export async function getPublicOffer(offerId: string): Promise<PublicOfferDetail
 
 /** Tin đang hiện cùng phường, loại tin, loại hình, diện tích trong ±25%, không gồm chính nó. Tin cấp thị trường không có. */
 export async function getOfferComps(o: PublicOfferDetail): Promise<PublicOffer[]> {
-  if (o.atMarketLevel) return [];
+  // GC3: tin chỉ có dải suy ra không có tin tương tự (không suy diện tích để tìm tin giống).
+  if (o.atMarketLevel || o.areaM2 === null) return [];
   const [entries, { rows }] = await Promise.all([
     sourceEntries(),
     // PB22: cùng khuôn với danh sách — lấy trước các tin so sánh, rồi đếm tên chỉ cho người bán của chúng.
-    pool.query(
+    truyVan(
       `WITH khoa AS MATERIALIZED (
          SELECT o.offer_id, o.seller_ref
          FROM sale_offers o JOIN areas a ON a.id = o.area_id
