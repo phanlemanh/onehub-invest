@@ -98,7 +98,7 @@ Notes: tệp trong đó không bị báo, mọi tệp khác (kể cả probe kh�
 - Thêm một tệp vào phạm vi miễn (Mạnh 2026-12-11T12:40:28Z, gõ ở phiên GS local_088f806b, nguyên văn «1. HT50 dòng ngoài phạm vi
   miễn (tờ áp PB13 dòng 93): (a) thêm đúng tệp _acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md vào phạm vi miễn, giữ nguyên tờ áp
   đã ký»), khai ở `TO_AP_MIEN`: đúng tệp `_acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md`, không tệp nào khác. Hook M5 bắt dòng
-  93 (giá trị kỳ vọng `api_keys=postgres/…`) bằng mẫu «tên khoá gán giá trị», không phải mẫu chuỗi kết nối; tờ áp giữ nguyên.
+  93 (giá trị kỳ vọng ghi tên bảng khoá API, dấu bằng, rồi tên chủ bảng) bằng mẫu «tên khoá gán giá trị», không phải mẫu chuỗi kết nối; tờ áp giữ nguyên.
 - Giới hạn đã biết của phạm vi miễn: hook của M5 vẫn bắt các dòng ấy khi một commit trên M5 chạm đúng tệp đó (danh sách cho phép
   của M5 không sửa); một chuỗi có tài khoản thật lọt vào vật máy ghi sẽ không bị CI của kho chặn.
 - Hồ sơ đã ký bị kéo vào diff (trước 11/12, nay ba probe trả về bản main và được miễn): `lich-nguon-kho` (ghim 9,6 phút) và `sync-cloud-che-ten-nguon-moi-cot` (ghim 104,4 phút); không hồ sơ thứ ba khi đo bằng commit thử

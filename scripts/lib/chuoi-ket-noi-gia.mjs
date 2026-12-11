@@ -46,7 +46,7 @@ export const PROBE_MIEN = Object.freeze([
 
 /**
  * Tờ áp của hồ sơ đã ký, giữ nguyên bản đã ký (Mạnh 2026-12-11T12:40:28Z, sổ HT50 dòng revisit gate1 cùng ngày): hook M5 bắt dòng
- * giá trị kỳ vọng `api_keys=postgres/…` bằng mẫu «tên khoá gán giá trị», không phải chuỗi kết nối. Đúng một tệp, không mở rộng.
+ * giá trị kỳ vọng (tên bảng khoá API, dấu bằng, rồi tên chủ bảng) bằng mẫu «tên khoá gán giá trị», không phải chuỗi kết nối. Đúng một tệp, không mở rộng.
  */
 export const TO_AP_MIEN = Object.freeze([
   "_acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md",
