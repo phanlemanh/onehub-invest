@@ -33,7 +33,9 @@ SELECT p.slug, p.market_area_id, count(DISTINCT s.offer_id)::int AS tin
   JOIN areas a ON a.id = s.area_id
  WHERE s.kind IN ('sale', 'rent_lt')
    AND s.property_type IS NOT NULL AND s.property_type <> 'unknown'
-   AND s.price_vnd > 0 AND s.area_m2 > 0
+   AND s.price_vnd > 0
+   -- GC3 (vào main 10/12): tin thiếu m² mà có dải diện tích cũng hiện (sửa theo lời Mạnh 11/12 «Sửa câu đếm»).
+   AND (s.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = s.offer_id))
    AND (s.kind <> 'sale' OR s.price_vnd >= 500000000)
    AND (s.kind <> 'rent_lt' OR (s.price_vnd >= 500000 AND s.price_vnd < 500000000))
    AND s.source NOT IN ('S02', 'S08')
