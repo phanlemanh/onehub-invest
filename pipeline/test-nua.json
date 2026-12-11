@@ -15,7 +15,10 @@
     "scripts/do-ngan-sach-yeu-cau.test.mjs",
     "scripts/dong-dau-dia-chi.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
+    "scripts/gc3-ui-db.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
+    "scripts/gia-tot-toa-db.test.mjs",
+    "scripts/gia-tot-toa.test.mjs",
     "scripts/khoang-gia-suy-ra.test.mjs",
     "scripts/goi-thang-anthropic.test.mjs",
     "scripts/hang-gia.test.mjs",
@@ -51,8 +54,18 @@
     "scripts/yeu-cau-ngan-sach.test.mjs",
     "tests/s08-danh-muc-nap.test.mjs",
     "scripts/khop-tron.test.mjs",
+    "scripts/tinh-cu.test.mjs",
+    "scripts/ban-ghi-nguon.test.mjs",
+    "scripts/khop-du-an.test.mjs",
+    "scripts/noi-du-an-nguon-the.test.mjs",
     "scripts/thay-nguon-hook.test.mjs",
-    "scripts/noi-du-an-s08-lop.test.mjs"
+    "scripts/noi-du-an-s08-lop.test.mjs",
+    "scripts/nhan-bai-s03.test.mjs",
+    "scripts/gan-tin-db.test.mjs",
+    "scripts/kho-thuoc-tinh-du-an.test.mjs",
+    "scripts/thuoc-tinh-s06-cloud.test.mjs",
+    "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
+    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
@@ -71,6 +84,7 @@
     "scripts/cong-tac-that.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
+    "scripts/gop-nguoi-s06.test.mjs",
     "scripts/deals-phi-ly.test.mjs",
     "scripts/do-hang-ngay.test.mjs",
     "scripts/do-lam-giau.test.mjs",
@@ -108,6 +122,7 @@
     "scripts/tang-tren-tin.test.mjs",
     "scripts/the-duyet-nguoi.test.mjs",
     "scripts/thu-so-s06.test.mjs",
+    "scripts/gom-state-thu-so-s06.test.mjs",
     "scripts/va-doc-tin.test.mjs",
     "scripts/vn-day.test.mjs",
     "scripts/vocab-lint.test.mjs",
@@ -123,6 +138,7 @@
     "scripts/ghep-tin-danh-muc-lat-nhan.test.mjs",
     "scripts/ghep-tin-danh-muc-cham.test.mjs",
     "tests/import-s16-chi-tiet.test.mjs",
+    "tests/import-s01-lich.test.mjs",
     "scripts/ghep-tin-truc-can.test.mjs",
     "scripts/ghep-tin-truc-can-cham.test.mjs",
     "scripts/do-yeu-cau-lot-tin.test.mjs",
@@ -135,6 +151,8 @@
     "scripts/do-gia-thue-sai.test.mjs",
     "scripts/street-raw-tran-dem.test.mjs",
     "scripts/dong-the-bo-sung-tin.test.mjs",
-    "import-s09-danh-ba.test.mjs"
+    "import-s09-danh-ba.test.mjs",
+    "scripts/dien-tich-suy-ra-db.test.mjs",
+    "scripts/muc-gan.test.mjs"
   ]
 }

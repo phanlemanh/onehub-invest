@@ -76,7 +76,7 @@ function dungAnh(t: { after: (f: () => void) => void }) {
 
 test("VLM-AC-3 hai model: mỗi thân một ảnh đúng byte cộng câu hỏi cố định, cờ Gateway đúng, không lộ trường nào", async (t) => {
   const { bytes, tep, sha256 } = dungAnh(t);
-  const bai = { ...DONG_STG, text_hash: "h", ly_do: ["thieu_gia"], anh: [{ sha256, tep, mime: "image/jpeg", nguon: "ghep", so_bai_dung_chung: 1 }] };
+  const bai = { ...DONG_STG, text_hash: "h", ly_do: ["thieu_gia"], anh: [{ sha256, tep, mime: "image/jpeg", nguon: "ghep", cach: "suy-ra" as const, so_bai_dung_chung: 1 }] };
   // Đối chứng dương: dòng mồi chứa đủ giá trị canh, nên «không lộ» dưới đây là thước thật.
   const goc = JSON.stringify(bai);
   for (const c of CANH) assert.ok(goc.includes(c), `VLM-AC-3 fixture thiếu giá trị canh ${c}`);
@@ -118,7 +118,7 @@ test("VLM-AC-3 phần chữ còn URL: 0 yêu cầu, error_kind lo-url; câu hỏ
   yeuCau.length = 0;
   for (const m of VLM_MODELS) {
     const kq = await chayLo({
-      model: m, bai: [{ post_id: "p", text_hash: "h", ly_do: [], anh: [{ sha256, tep, mime: "image/jpeg", nguon: "rieng", so_bai_dung_chung: 1 }] }], runId: "r", tranUsd: 1, ghi: null,
+      model: m, bai: [{ post_id: "p", text_hash: "h", ly_do: [], anh: [{ sha256, tep, mime: "image/jpeg", nguon: "rieng", cach: "rieng" as const, so_bai_dung_chung: 1 }] }], runId: "r", tranUsd: 1, ghi: null,
       hoi: hoiTuTep(m, { recordCall: khongGhi, cauHoi: "Đọc ảnh https://f1.zdn.vn/x.jpg" }),
     });
     assert.equal(kq.dong[0].error_kind, "lo-url", "VLM-AC-3 thiếu error_kind lo-url");
@@ -172,7 +172,7 @@ test("VLM-AC-6 đọc trả lời: JSON hỏng; giá trị lạ làm rỗng đú
 });
 
 const kq = (x: Record<string, unknown>) => ({ ...docTraLoi(JSON.stringify(x)), error_kind: null, latency_ms: 1, cost_usd: null, chi_usd: 0 });
-const baiHai = { post_id: "p", text_hash: "h", ly_do: ["thieu_gia"], anh: [{ sha256: "a", tep: "", mime: "", nguon: "rieng", so_bai_dung_chung: 3 }, { sha256: "b", tep: "", mime: "", nguon: "ghep", so_bai_dung_chung: 1 }] };
+const baiHai = { post_id: "p", text_hash: "h", ly_do: ["thieu_gia"], anh: [{ sha256: "a", tep: "", mime: "", nguon: "rieng", cach: "rieng" as const, so_bai_dung_chung: 3 }, { sha256: "b", tep: "", mime: "", nguon: "ghep", cach: "suy-ra" as const, so_bai_dung_chung: 1 }] };
 
 test("VLM-AC-10 gộp nhãn: một giá trị thì lấy, hai giá trị khác nhau thì rỗng kèm xung_dot, rỗng không tính xung đột", () => {
   const trai = gopNhan(baiHai, [kq({ price_vnd: 1e9, bedrooms_total: 2 }), kq({ price_vnd: 2e9, bedrooms_total: 2 })], { sha: PROMPT_SHA }).probabilities;
@@ -187,9 +187,16 @@ test("VLM-AC-10 gộp nhãn: một giá trị thì lấy, hai giá trị khác n
   assert.equal(mot.prompt_sha, PROMPT_SHA);
 });
 
+test("GT2 AC-5: gopNhan chép cach của từng ảnh xuống probabilities.anh[], kể cả ảnh lỗi", () => {
+  const loi = { ...kq({}), error_kind: "timeout" };
+  const p = gopNhan(baiHai, [kq({ price_vnd: 1e9 }), loi], { sha: PROMPT_SHA }).probabilities as { anh: { cach: string; error_kind?: string }[] };
+  assert.deepEqual(p.anh.map((a) => a.cach), ["rieng", "suy-ra"]);
+  assert.equal(p.anh[1].error_kind, "timeout");
+});
+
 test("VLM-AC-6 trần: dừng trước ảnh vượt, trả lời không kèm chi phí tính theo đơn giá; ảnh chưa xử thì bài không có dòng", async () => {
   traLoi = () => ({ text: TRA_TOT });
-  const bai = ["a", "b", "c"].map((s) => ({ post_id: s, text_hash: "h", ly_do: [], anh: [{ sha256: s, tep: "", mime: "image/jpeg", nguon: "rieng", so_bai_dung_chung: 1 }] }));
+  const bai = ["a", "b", "c"].map((s) => ({ post_id: s, text_hash: "h", ly_do: [], anh: [{ sha256: s, tep: "", mime: "image/jpeg", nguon: "rieng", cach: "rieng" as const, so_bai_dung_chung: 1 }] }));
   let goi = 0;
   const hoi = async () => { goi += 1; return { ...docTraLoi(TRA_TOT), error_kind: null, latency_ms: 1, cost_usd: null, chi_usd: uocMotAnh("haiku") }; };
   const dung = await chayLo({ model: "haiku", bai, runId: "r", tranUsd: uocMotAnh("haiku") * 1.5, hoi, ghi: null });

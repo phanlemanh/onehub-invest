@@ -39,6 +39,13 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
   { key: "mlsAreaMajor", resource: "Property", ddField: "MLSAreaMajor", type: "string", why: "mã thị trường của cây khu vực" },
   { key: "latitude", resource: "Property", ddField: "Latitude", type: "number", why: "vĩ độ" },
   { key: "longitude", resource: "Property", ddField: "Longitude", type: "number", why: "kinh độ" },
+  // API1 (data-api-truong-vi-tri): sáu trường vị trí, ddField khớp `dd` của pipeline/mappings.yaml.
+  { key: "buildingName", resource: "Property", ddField: "BuildingName", type: "string", why: "chữ toà trên tin (block_raw); null khi tin không nêu hoặc lược đồ không có cột" },
+  { key: "unitFloorLocation", resource: "Property", ddField: "UnitFloorLocation", type: "string", why: "chữ tầng của căn trên tin (floor_raw)" },
+  { key: "streetName", resource: "Property", ddField: "StreetName", type: "string", why: "tên đường trên tin (street_raw)" },
+  { key: "stories", resource: "Property", ddField: "Stories", type: "integer", why: "số tầng của nhà (stories)" },
+  { key: "frontageLength", resource: "Property", ddField: "FrontageLength", type: "number", why: "mặt tiền, mét (frontage_length)" },
+  { key: "subdivisionName", resource: "Property", ddField: "SubdivisionName", type: "string", why: "tên dự án: nút cấp du_an của bảng hạng giá → asset_nodes.name (câu nối CG7); null khi không có" },
   { key: "onMarketTimestamp", resource: "Property", ddField: "OnMarketTimestamp", type: "string", why: "lần đầu thấy tin (first_seen → OnMarketTimestamp, ADR-0013)" },
   { key: "media", resource: "Property", ddField: "Media", type: "array", why: "ảnh kho riêng đọc từ bảng ánh xạ kho riêng (URL = gốc thùng công khai + tên tệp), không bao giờ URL ảnh của nguồn; null khi tin không có ảnh kho riêng, hoặc kho riêng chưa bật (PB4)" },
   { key: "lastSeenTimestamp", resource: "extension", type: "string", why: "lần cuối thấy tin — không cùng nghĩa ModificationTimestamp" },
@@ -68,6 +75,23 @@ const MEDIA_SCHEMA: Record<(typeof MEDIA_KEYS)[number], { type: string[]; descri
   mediaCategory: { type: ["string"], description: "MediaCategory — luôn Photo" },
   imageWidth: { type: ["integer", "null"], description: "ImageWidth — cỡ ảnh thu nhỏ" },
   imageHeight: { type: ["integer", "null"], description: "ImageHeight — cỡ ảnh thu nhỏ" },
+};
+
+/**
+ * Khối liên hệ người bán `listAgent` (PB18, ROADMAP §3 mục 65 câu 6–9) — khoá TUỲ CHỌN của Listing: chỉ có khi khoá khách có lớp
+ * L3 và còn hạn mức tin có liên hệ hôm nay; vắng hẳn ở mọi trường hợp khác (không `null`). RESO DD 2.1: `Property.ListAgent` dẫn
+ * sang resource `Member` — MemberFullName, MemberPreferredPhone; `phoneBasis` là extension (`api_extensions.listing` trong
+ * `pipeline/mappings.yaml`). Không bao giờ: ngày sinh, giới tính, mã tài khoản nhắn tin (rào mục 65).
+ */
+export const LISTING_OPTIONAL_KEYS: readonly KhoaListing[] = [
+  { key: "listAgent", resource: "Property", ddField: "ListAgent", type: "object", why: "liên hệ người bán (Member) — chỉ khoá lớp L3, trong hạn mức tin có liên hệ mỗi ngày" },
+];
+export const LIST_AGENT_KEYS = ["memberFullName", "memberPreferredPhone", "phoneBasis"] as const;
+export const PHONE_BASIS = ["posted", "linked"] as const;
+const LIST_AGENT_SCHEMA: Record<(typeof LIST_AGENT_KEYS)[number], { type: string[]; description: string; enum?: readonly (string | null)[] }> = {
+  memberFullName: { type: ["string", "null"], description: "Member.MemberFullName — tên người đăng tin" },
+  memberPreferredPhone: { type: ["string", "null"], description: "Member.MemberPreferredPhone — SĐT E.164 (+84…); null khi số nguồn không đúng khuôn" },
+  phoneBasis: { type: ["string", "null"], enum: [...PHONE_BASIS, null], description: "extension — posted: số in trên chính tin; linked: số ghép từ tin khác của cùng người" },
 };
 
 /** Khoá của khối priceRank (giữ nguyên các khoá con của khối rank cũ). */
@@ -105,7 +129,12 @@ export function schemaListing() {
         k.key === "media"
           ? { type: [k.type, "null"], description: k.why, items: { type: "object", required: [...MEDIA_KEYS], properties: MEDIA_SCHEMA } }
           : { type: [k.type, "null"], description: k.why },
-      ]),
+      ]).concat(
+        LISTING_OPTIONAL_KEYS.map((k) => [
+          k.key,
+          { type: [k.type], description: k.why, required: [...LIST_AGENT_KEYS], properties: LIST_AGENT_SCHEMA },
+        ]),
+      ),
     ),
   };
 }

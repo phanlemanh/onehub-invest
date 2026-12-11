@@ -4,7 +4,15 @@ import { Badge } from "@/components/reui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { fmtCompact, fmtInt, fmtPct } from "@/lib/format"
-import { OFFER_SIMILAR_MAX, type OfferDeal, type PublicOffer } from "@/lib/offers-filters"
+import {
+  OFFER_DEAL_CONFIDENCE,
+  OFFER_SIMILAR_MAX,
+  offerDealConfidenceText,
+  type OfferDeal,
+  type OfferDealConfidence,
+  type OfferRank,
+  type PublicOffer,
+} from "@/lib/offers-filters"
 import { KIND } from "@/lib/vocab.generated"
 import { firstSeenVi } from "./offer-card"
 import { OfferLabelHelp } from "./offer-label-help"
@@ -14,9 +22,29 @@ import { OfferLabelHelp } from "./offer-label-help"
  * Một thẻ chỉ có một Badge «Chưa xác minh»: tin giá tốt của nguồn nhóm cộng đồng gộp hai lý do vào cùng lời giải thích.
  */
 
-/** «So với 14 căn ở Vinhomes Ocean Park 1 · thấp hơn trung vị 12,0%». */
+/**
+ * Độ tin cậy của phép so (CG14 AC-6): theo số căn của nhóm so — ≥ 50 «cao», 20–49 «trung bình», 10–19 «thấp»; dưới 10 (hay số
+ * lạ) không có mức. Ngưỡng đọc từ `OFFER_DEAL_CONFIDENCE`, sắp từ cao xuống.
+ */
+export function dealConfidence(n: number): OfferDealConfidence | null {
+  if (!Number.isFinite(n)) return null
+  return OFFER_DEAL_CONFIDENCE.find((m) => n >= m.min)?.label ?? null
+}
+
+/** «So với 14 căn ở Vinhomes Ocean Park 1 · thấp hơn trung vị 12,0%», nối «· {offerDealConfidenceText(mức)}» khi n có mức. */
 export function dealReason(d: OfferDeal): string {
-  return `So với ${fmtInt(d.n)} căn ở ${d.projectName} · thấp hơn trung vị ${fmtPct(d.belowMedianPct / 100)}`
+  const goc = `So với ${fmtInt(d.n)} căn ở ${d.projectName} · thấp hơn trung vị ${fmtPct(d.belowMedianPct / 100)}`
+  const muc = dealConfidence(d.n)
+  return muc ? `${goc} · ${offerDealConfidenceText(muc)}` : goc
+}
+
+/**
+ * Câu hạng giá trên Trang tin (HG1): «So với 513 căn ở Vinhomes Ocean Park 1 · cao hơn trung vị 12,4%», «… · ngang trung vị».
+ * Chữ trung tính cho mọi chiều — không Badge, không màu trạng thái.
+ */
+export function rankReason(r: OfferRank): string {
+  const chieu = r.pct > 0 ? `thấp hơn trung vị ${fmtPct(r.pct / 100)}` : r.pct < 0 ? `cao hơn trung vị ${fmtPct(-r.pct / 100)}` : "ngang trung vị"
+  return `So với ${fmtInt(r.n)} căn ở ${r.groupName} · ${chieu}`
 }
 
 /** Hàng nhãn của một tin: Giá tốt, Chưa xác minh, Cần xác minh; tin không giá tốt giữ nhãn nguồn như trước. */

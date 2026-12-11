@@ -22,8 +22,14 @@ const LOI_APP = [
   "app/**", "agent/**", "pipeline/**", "scripts/**", "db/**", "data-api/**", "CONTEXT.md",
   ".claude/skills/onehub-ui/**", "docs/architecture/**", "docs/product/**", "docs/ops/**",
   "_acceptance/tap-nhan-mau-ocp1/**",
+  // app/probes/da3-dau-cuoi.test.tsx chạy bộ đo S1 đóng băng và ghi evidence của hồ sơ DA3 — đầu vào, đầu ra của probe.
+  "_acceptance/bang-noi-ma-du-an/**",
+  // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu; app nạp pipeline/lib.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // app/tests/kev2-thu-thap.test.tsx rút khuôn dòng log từ hook Zalo (KEV2): hook đổi chữ log thì suite app phải chạy.
   "collector/openclaw/handler.js",
+  // app/tests/thuoc-tinh-nguon-s06.test.tsx (TS1) đọc bảng giá trị viết trước của hồ sơ (năm mã nội thất, chín mã pháp lý).
+  "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
 ];
 
 const LOI_PIPELINE = [
@@ -36,14 +42,40 @@ const LOI_PIPELINE = [
   "data-api",
   // pipeline/scripts/noi-du-an-s08-that.mjs (DA55 E7) nạp probe bảng phủ của hồ sơ.
   "_acceptance/soat-noi-s08-danh-ba/probes/bang-phu.mjs",
+  // pipeline/lib/tong-hop-nguoi.mjs và hai tệp test NG1 đọc phép đếm độc lập của hồ sơ.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   "_acceptance/danh-ba-phuong-xa-toan-quoc/**", "_acceptance/du-an-cua-tin-len-dinh-vi/**",
   "_acceptance/gop-tin-chi-anh-o-transform/**",
   "_acceptance/lay-mau-khu-trung-theo-tin/**", "_acceptance/nhom-dang-ky-hai-lan-s03/**",
   "_acceptance/s03-len-cong/**", "_acceptance/tap-nhan-mau-ocp1/**", "_acceptance/truong-nhan-s03-081/**",
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
+  // pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs (DA15) đọc hồ sơ: trích DD 2.1, tờ áp, lùi.
+  "_acceptance/kho-thuoc-tinh-du-an/**",
+  // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
+  "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
+  // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
+  "_acceptance/dien-tich-suy-ra-len-cong/lui/**",
+  // pipeline/sync-cloud-tang-dan-pg.test.mjs (HT10) và pipeline/tests/offer-area-band-sync.itest.mjs (GC3 E2b) dựng DB «cloud» từ
+  // catalog cloud ghim băm của HT47.
+  "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
+  // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
+  "_acceptance/gan-tin-len-cloud/ap.md",
+  // pipeline/sync-cloud-nguyen-van.test.mjs (PL37 E4) đọc tờ áp của hồ sơ: đủ năm mục, chờ lời riêng cho phần cloud.
+  "_acceptance/hien-toa-phan-khu-nguyen-van/ap.md",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
   // pipeline/scripts/mau-bai-lac-du-an.test.mjs đọc hồ sơ mẫu v2 thật (khoá 100 mã, hạt giống, n) — đầu vào của test (TG2).
   "_acceptance/dong-dau-dia-chi-luc-nap/evidence/mau-bai-lac-du-an-v2.md",
+  "_acceptance/huong-view-noi-that/ap-may-thu/**", // CG12: pipeline/scripts/huong-view-noi-that.itest.mjs đọc tệp lùi 170-lui.sql
+  // pipeline/scripts/noi-du-an-nguon-that.mjs so với bộ đo S1 đóng băng của hồ sơ DA3 (đếm độc lập với mã của hàng).
+  "_acceptance/bang-noi-ma-du-an/probes/s1/do.mjs",
+  // pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs (DA75 BDT-8) đọc hồ sơ áp thật: đủ năm mục, lệnh và số chạy thử.
+  "_acceptance/bi-danh-toa-con-thieu/ho-so-ap.md",
+  // pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs (DA14b DA14B-AC-8) đọc năm tệp hồ sơ áp ap-may-thu/ và chạy kiem-sau.sql.
+  "_acceptance/bac-b1-chi-khu-cap-phuong/**",
+  // pipeline/scripts/gop-nguoi-s06.test.mjs (NG0 AC-8) đọc câu đếm độc lập của hồ sơ để đối chiếu với bộ dựng.
+  "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
+  // pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs (TS1 E2) đọc bảng giá trị viết trước của hồ sơ để soát miền hai trường mới.
+  "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
@@ -66,6 +98,14 @@ const VUNG_THAT = [
   "scripts/fixtures/launchctl-list-2026-10-23.txt", "docs/ops/runtime-map.md",
   // pipeline/sync-cloud.mjs (HT26) nạp động phép đếm thô độc lập của bộ soát tên nguồn trên cloud.
   "scripts/do-ten-nguon-cloud.mjs",
+  // pipeline/sync-cloud.mjs (GC3) trỏ tệp DDL cloud của offer_area_band trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql",
+  // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
+  "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.
+  "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
+  // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.
+  "pipeline/scripts/do-quy-uoc-nhom.mjs",
   "app/package.json", "package.json",
 ];
 

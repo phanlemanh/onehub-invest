@@ -4,7 +4,8 @@ Ngày: 2026-10-23 · Trạng thái: **accepted** (Mạnh duyệt R1–R5 ngày 2
 toà/phân khu) · Kèm theo: `docs/product/FRAMING.md` (mục đích, ba lớp, thang bậc),
 `docs/architecture/reso-khung-phan-loai.md` (bảng field đầy đủ, căn cứ tra DD),
 `docs/architecture/classification-enrich-review.md` (review phân loại + enrich) · **Được sửa bởi ADR-0016** (27/10):
-§1 lớp căn thành danh bạ vật thể nhiều cấp, §3 UPI neo toà hoặc thửa và đúc một lần, §9 thêm extension
+§1 lớp căn thành danh bạ vật thể nhiều cấp, §3 UPI neo toà hoặc thửa và đúc một lần, §9 thêm extension · **Sửa đổi 02/12**
+(ROADMAP §3 mục 71): §2 gập cây vùng về hai tên của DD 2.1, §9 thêm cấp vùng ngoài DD
 
 > ADR này là **khung mọi việc sau phải bám**: việc nào chạm dữ liệu tin, căn, phân loại, enrich, danh mục, thẻ
 > duyệt hay API đều đọc §«Luật cho mọi việc sau» trước khi thiết kế.
@@ -51,6 +52,13 @@ bán/thuê, người đăng, trạng thái chào) gắn với tin (FRAMING §3.1
 > **Sửa đổi 2026-11-11 (ROADMAP §3 mục 39)**: nhãn của `project` là «Dự án» (khu đô thị, đại đô thị là quy mô);
 > «Dự án con» khác chủ đầu tư hoặc mở bán riêng là `project` có `parent_id`, cùng chủ đầu tư là phân khu `subzone` (`ComplexName`). Mã và field RESO không đổi.
 
+> **Sửa đổi 2026-12-02 (ROADMAP §3 mục 71, Mạnh «Theo khuyến nghị»)**: DD 2.1 chỉ có hai tên phẳng đứng trên toà
+> (`SubdivisionName` ở `Property` và `Building`; `ComplexName`, `ComplexId` chỉ ở `Building`), không có quan hệ cha–con và
+> không có resource cho dự án, phân khu (tra 02/12). Cây của ta nhiều tầng hơn, nên khi ra RESO thì gập như sau:
+> `SubdivisionName` là dự án **gần toà nhất** (dự án con nếu có); `ComplexName`, `ComplexId` là phân khu hay cụm **gần toà
+> nhất**. Dự án cha và phân khu đứng trên cụm là extension (§9). Tin gắn tới phân khu mà chưa tới toà dùng extension
+> `subzone_node_id`, vì `Property` không có `ComplexName`. Bảng luật cấu trúc đầy đủ: `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2.
+
 Các quy tắc khác của ADR-0011 Qđ 2 giữ nguyên (không suy tầng bậc từ chữ «dự án»; key là slug/node_id, tên chỉ là
 metadata; hai trục địa lý `area` ∥ `asset_nodes`).
 
@@ -64,6 +72,9 @@ metadata; hai trục địa lý `area` ∥ `asset_nodes`).
   `UniversalPropertySubId = <StackKey>:<tầng>`, hoặc `<StackKey>:*` khi tầng bị che (mức trục).
   Không dùng namespace `urn:reso:`. Khi VN có số thửa chuẩn thì chuyển sang UPI thật, giữ khoá cũ làm alias.
   *(Sửa bởi ADR-0016 §4: khoá neo là toà, hoặc thửa khi không có toà; UPI đúc một lần, không tính lại.)*
+  *(Ghi chú tra cứu 02/12, không đổi quyết định: DD 2.1 định nghĩa `UniversalPropertyId` cho Mỹ và Canada, và thêm
+  `UniversalParcelId` ở `Property` cho phạm vi quốc tế. Ta giữ `UniversalPropertyId` vì đó là field duy nhất có ở cả
+  `Property` lẫn `Building`, tức chỗ tin và toà gặp nhau; `UniversalParcelId` để dành cho lúc VN có số thửa công khai.)*
 - **Người đăng**: `Member.MemberKey` (≈ ULI qua `MemberNationalAssociationId` khi có); tầng C (ROADMAP §3.11).
 
 ### 4. Địa lý
@@ -119,6 +130,7 @@ thêm `dd_version` cho từng field. Cách tra: bản JSON máy đọc của RES
 | `ListingIntent` (offer · inquiry · not_listing) | Yêu cầu (bên mua: tìm mua/thuê) không phải `Property`; gần nhất `SavedSearch` |
 | `room` (phòng trọ) | Đã khai từ 025 |
 | UPI kiểu VN (`urn:onehub:upi`) | UPI chuẩn cần số thửa công khai |
+| Cấp vùng ngoài hai tên của DD: dự án cha (`project` có nút con loại `project`), phân khu đứng trên cụm; phân khu trên tin (`subzone_node_id`) | DD 2.1 chỉ có `SubdivisionName` và `Building.ComplexName`, không có cha–con; `Property` không có `ComplexName` (tra 02/12, mục 71) |
 
 Extension mới ngoài danh sách này phải được thêm vào đây cùng PR với migration của nó.
 

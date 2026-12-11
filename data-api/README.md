@@ -44,7 +44,8 @@ npm run dev
 |---|---|---|
 | `DATABASE_URL` | *(see setup below)* | PostgreSQL connection string |
 | `PORT` | `3001` | API port |
-| `DATA_API_KEYS` | *(empty)* | Comma-separated API keys. **Required** outside `NODE_ENV=development` / `NODE_ENV=test` — see [Authentication](#authentication) |
+| `DATA_API_AUTH` | *(unset)* | `db` = check API keys against the `api_keys` table · `off` = no auth (only with `NODE_ENV=development` / `NODE_ENV=test`, never on Vercel) · unset = no auth in development/test, `db` everywhere else — see [Authentication](#authentication) |
+| `DATA_API_KEYS` | — | **Removed.** API keys live in the database. Setting it makes the API refuse to serve (`503 AUTH_NOT_CONFIGURED`). |
 | `LISTING_KEY_SECRET` | *(empty)* | Secret for the `listingKey` of short-term rentals (HMAC-SHA256). **Required** outside `NODE_ENV=development` / `NODE_ENV=test`: without it the server refuses to start and short-term listings answer `503 LISTING_KEY_NOT_CONFIGURED` |
 | `PUBLIC_URL` | *(empty)* | Public URL for OpenAPI servers list |
 
@@ -103,7 +104,10 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `bathroomsTotalInteger` | BathroomsTotalInteger | `bathrooms` |
 | `city` | City (ward name) | `phuong` · `area.name` |
 | `mlsAreaMinor`, `mlsAreaMajor` | MLSAreaMinor (ward id), MLSAreaMajor (market id) | `area.id`, `marketId` · `market.id` |
-| `latitude`, `longitude` | Latitude, Longitude | `lat`, `lng` |
+| `latitude`, `longitude` | Latitude, Longitude (`null` where the database has no coordinates column) | `lat`, `lng` |
+| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |
+| `stories`, `frontageLength` | Stories (integer), FrontageLength (metres) | — |
+| `subdivisionName` | SubdivisionName (project name, from the project-level price rank) | — |
 | `onMarketTimestamp` | OnMarketTimestamp | `firstSeen` |
 | `media` | Media (always `null` for now) | `photoUrls` · `photos` |
 | `lastSeenTimestamp` | extension | `lastSeen` |
@@ -114,6 +118,14 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `belowMedianPct`, `comparableMedianPricePerArea`, `priceRank` | extension (good-price comparison) | `discountPct`, `medianPerm2`, `rank` (deals) |
 
 Extensions are declared with their DD lookup in `pipeline/mappings.yaml` (`api_extensions.listing`) of the main repo.
+
+`listAgent` (RESO `Property.ListAgent` → `Member`) — **only for API keys whose agreement includes layer `L3`**, and only
+within the client's daily quota of listings with contact (`daily_contact_quota`; internal 20,000, partner 2,000 by default).
+Over the quota the listing is still returned, without `listAgent`; keys without `L3` never see the key at all. Sub-keys:
+`memberFullName`, `memberPreferredPhone` (E.164, `null` when the source number is malformed) and `phoneBasis` (extension:
+`posted` — the number printed on the listing, `linked` — a number matched from another listing of the same seller).
+Responses to `L3` keys carry `X-Contact-Limit` and `X-Contact-Remaining`. Date of birth, gender and messaging-account ids are
+never returned.
 `priceRank` (when the price-rank table is available) keeps the sub-keys `level`, `node`, `n`, `median`, `p20`,
 `percentile`, `label`, `needsVerification`, `metric`, `bedroomsGroup`, `reason`. `meta`: `total`, `limit`, `offset`.
 
@@ -164,28 +176,40 @@ return `503 DIRECTORY_UNAVAILABLE` — today the directory lives only on the col
 
 ## Authentication
 
-Set `DATA_API_KEYS` env with comma-separated keys:
+API keys live in the database (tables `api_clients`, `api_agreements`, `api_keys`, `api_usage_daily` — see `db/schema.sql`).
+Only the SHA-256 of a key is stored; the key itself is shown once, when it is created. Create a client, its agreement and a
+key with:
 
 ```bash
-DATA_API_KEYS=your-api-key-1,your-api-key-2
+DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com [--layers L0,L1,L2,L3] [--het-han 2027-01-01T00:00:00Z]
 ```
 
-Then include in requests:
+The key (`ohk_…`, 47 characters) is printed once on stdout. Then include it in requests:
 
 ```bash
 curl -H "Authorization: Bearer $YOUR_API_KEY" http://localhost:3001/v1/markets
 # or
-curl -H "X-API-Key: your-api-key" http://localhost:3001/v1/markets
+curl -H "X-API-Key: $YOUR_API_KEY" http://localhost:3001/v1/markets
 ```
 
-The API is **closed by default** when no keys are set:
-
-| Environment | `DATA_API_KEYS` empty |
+| Situation | Answer |
 |---|---|
-| `NODE_ENV=development` or `NODE_ENV=test`, not on Vercel | No auth (local development and tests). `npm run dev` sets `NODE_ENV=development` for you. |
-| Anything else — `NODE_ENV=production`, `NODE_ENV` unset, any other value, any Vercel deployment | Every data route answers `503` with `{"error":{"code":"AUTH_NOT_CONFIGURED",…}}`, `/health` answers `503` with `"status":"misconfigured"`, and the Node server (`npm start`, Docker) refuses to start. |
+| No key, unknown key, revoked key (`revoked_at`), expired key (`expires_at`), client `disabled` | `401 UNAUTHORIZED` — one message for every reason |
+| Key whose current agreement does not include the endpoint's data layer (or no current agreement) | `403 LAYER_NOT_GRANTED` |
+| Key tables missing | `503 AUTH_NOT_CONFIGURED` |
+| Database unreachable | `503 AUTH_UNAVAILABLE` |
 
-`/openapi.json` is always served. When keys are set, `/health` and `/openapi.json` need no key and every other route answers `401` without a valid key.
+Revoking a key, disabling a client or closing an agreement takes effect within 30 seconds (lookup cache).
+
+The API is **closed by default**:
+
+| Environment | `DATA_API_AUTH` |
+|---|---|
+| `NODE_ENV=development` or `NODE_ENV=test`, not on Vercel | unset or `off` → no auth (local development and tests); `db` → keys required |
+| Anything else — `NODE_ENV=production`, `NODE_ENV` unset, any other value, any Vercel deployment | unset or `db` → keys required, and the Node server refuses to start without the key tables; `off` → misconfigured |
+| Any environment | `DATA_API_AUTH` other than `db`/`off`, or `DATA_API_KEYS` set → every data route answers `503` with `{"error":{"code":"AUTH_NOT_CONFIGURED",…}}`, `/health` answers `503` with `"status":"misconfigured"`, and the Node server refuses to start |
+
+`/openapi.json` is always served; `/health` needs no key.
 
 ## Data layers
 
@@ -227,6 +251,36 @@ Key tables:
 2. Set `DATABASE_URL` environment variable
 3. Deploy this repo
 4. Apply `db/schema.sql`, then `seed.sql`
+
+### Vercel
+
+`vercel.json` pins the **Hono** framework preset: Vercel builds `src/app.ts` (its default export is the Hono app) into
+one function behind a catch-all route, so `/health`, `/openapi.json` and `/v1/*` are served at the domain root. Set
+`DATABASE_URL` for the Production environment; leave `DATA_API_AUTH` unset (keys are checked against `api_keys`).
+
+Before pushing a change to `vercel.json` or the entry files, build it on your machine the way Vercel will — no deploy,
+no network call to Vercel:
+
+```bash
+node scripts/kiem-vercel-build.mjs        # vercel build in a temp copy, then /health 200 and 401 without a key
+```
+
+After a deployment, and after a rollback, check the live URL:
+
+```bash
+bash scripts/kiem-ban-chay.sh https://<your-domain> <API_VERSION>   # /health 200 with version (= API_VERSION) · /v1/markets without key → 401
+```
+
+Roll back production to the previous deployment that worked:
+
+```bash
+vercel ls onehub-data-api                         # find the previous deployment with status Ready
+vercel rollback <previous-deployment-url> --yes   # production domain points to it again (no rebuild)
+bash scripts/kiem-ban-chay.sh https://<your-domain>
+vercel promote <fixed-deployment-url> --yes       # later: undo the rollback once a fixed build is Ready
+```
+
+After `vercel rollback`, new pushes still build but do not take the production domain until you run `vercel promote`.
 
 ### Docker
 

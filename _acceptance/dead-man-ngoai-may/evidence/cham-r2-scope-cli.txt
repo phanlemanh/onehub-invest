@@ -1,0 +1,12 @@
+SCOPE_CHO_PHEP = ["ops:pull","ops:dead-man"]
+ĐÚNG  "ops:ingest"               cấy: tên cửa có thật trong app (route ingest) nhưng không phải scope → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "ops:coverage"             cấy: tên route ops có thật                                 → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "ops:dead-man:x"           cấy: thêm đoạn sau dấu hai chấm                            → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "ops:dead-man​"            cấy: ký tự rỗng bề rộng sau scope đúng                     → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "OPS:DEAD-MAN"             cấy: chữ hoa toàn bộ                                       → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "ops:pull,admin:all"       cấy: một đúng một lạ                                       → thoát 2, câu SQL 0 (mong 2)
+ĐÚNG  "ops:dead-man,"            đúng + dấu phẩy thừa (lọc rỗng)                            → thoát 0, câu SQL 1 (mong 0)
+ĐÚNG  " ops:pull "               đối chứng dương: khoảng trắng hai đầu (trim)               → thoát 0, câu SQL 1 (mong 0)
+ĐÚNG  "ops:pull,ops:dead-man"    đối chứng dương: cả hai scope cho phép                     → thoát 0, câu SQL 1 (mong 0)
+ĐÚNG  "ops:dead-man"             đối chứng dương: scope của hàng                            → thoát 0, câu SQL 1 (mong 0)
+TỔNG: 10/10 ca đúng mong đợi

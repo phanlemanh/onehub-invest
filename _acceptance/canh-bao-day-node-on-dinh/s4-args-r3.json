@@ -1,0 +1,267 @@
+{
+    "generated_at": "2026-12-09T09:15:07Z",
+    "generated_sha": "8af11703109e2d61081a91c6f490ba74a611656d",
+    "mainBranchInfo": {
+        "branch": "main",
+        "source": "remote"
+    },
+    "slug": "canh-bao-day-node-on-dinh",
+    "round": 3,
+    "riskTier": "T3",
+    "evals": [
+        {
+            "id": "E1",
+            "criterion": "AC-1",
+            "cmd": "node --test --test-name-pattern 'VH15-AC-1 ' scripts/canh-bao-day/node-on-dinh.test.mjs",
+            "expected": "\"exit 0; '\u2714 VH15-AC-1 ve: ProgramArguments[0] = <t\u1ea1m>/local/bin/node, PATH m\u1edf \u0111\u1ea7u <t\u1ea1m>/local/bin'; '\u2714 VH15-AC-1 cai: plist tr\u00ean \u0111\u0129a c\u00f9ng hai gi\u00e1 tr\u1ecb'; '\u2714 VH15-AC-1 kh\u00f4ng \u0111o\u1ea1n n\u00e0o kh\u1edbp m\u1eabu s\u1ed1 phi\u00ean b\u1ea3n'; chi\u1ec1u \u0111\u1ecf trong c\u00f9ng t\u1ec7p: '\u2714 chi\u1ec1u \u0111\u1ecf VH15-AC-1: node = realpath th\u00ec ca \u0111\u1ecf g\u1ecdi \u00abs\u1ed1 phi\u00ean b\u1ea3n\u00bb'; should-NOT-fire: '\u2716 VH15-AC-1'\"",
+            "executor": "test",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs"
+            ],
+            "ref": "config:executors.test.vh15_chon_node"
+        },
+        {
+            "id": "E2",
+            "criterion": "AC-2",
+            "cmd": "node --test --test-name-pattern 'VH15-AC-2 ' scripts/canh-bao-day/node-on-dinh.test.mjs",
+            "expected": "\"exit 0; ma tr\u1eadn vi\u1ebft tr\u01b0\u1edbc 3 d\u1ea1ng \u0111\u01b0\u1eddng \u00d7 2 l\u1ec7nh = 6 d\u00f2ng '\u2714 VH15-AC-2 <d\u1ea1ng> <l\u1ec7nh>: tho\u00e1t 2, c\u00e2u g\u1ecdi \u0111\u01b0\u1eddng + \u00abs\u1ed1 phi\u00ean b\u1ea3n\u00bb + --node'; '\u2714 VH15-AC-2 cai t\u1eeb ch\u1ed1i: kh\u00f4ng t\u1ec7p plist, 0 l\u1eddi g\u1ecdi launchctl'; \u0111\u1ed1i ch\u1ee9ng d\u01b0\u01a1ng: '\u2714 VH15-AC-2 \u0111\u01b0\u1eddng \u1ed5n \u0111\u1ecbnh c\u00f9ng c\u00e2y: tho\u00e1t 0'; should-NOT-fire: '\u2716 VH15-AC-2'\"",
+            "executor": "test",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs"
+            ],
+            "ref": "config:executors.test.vh15_tu_choi"
+        },
+        {
+            "id": "E3",
+            "criterion": "AC-3",
+            "cmd": "node --test --test-name-pattern 'VH15-AC-3 ' scripts/canh-bao-day/node-on-dinh.test.mjs",
+            "expected": "\"exit 0; ma tr\u1eadn vi\u1ebft tr\u01b0\u1edbc 4 d\u00f2ng '\u2714 VH15-AC-3 --node <\u1ed5n \u0111\u1ecbnh|s\u1ed1 phi\u00ean b\u1ea3n|v\u1eafng|kh\u00f4ng ch\u1ea1y \u0111\u01b0\u1ee3c>'; '\u2714 VH15-AC-3 PATH kh\u00f4ng c\u00f3 node, kh\u00f4ng --node: tho\u00e1t 2, \u00abkh\u00f4ng t\u00ecm th\u1ea5y node\u00bb'; ca \u1ed5n \u0111\u1ecbnh: plist mang \u0111\u00fang \u0111\u01b0\u1eddng c\u1edd ch\u1ec9; should-NOT-fire: '\u2716 VH15-AC-3'\"",
+            "executor": "test",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs"
+            ],
+            "ref": "config:executors.test.vh15_co_node"
+        },
+        {
+            "id": "E4",
+            "criterion": "AC-4",
+            "cmd": "node --test --test-name-pattern 'VH15-AC-4 ' scripts/canh-bao-day/node-on-dinh.test.mjs",
+            "expected": "\"exit 0; '\u2714 VH15-AC-4 l\u01b0\u1ee3t m\u1ed9t: ProgramArguments d\u01b0\u1edbi PATH c\u1ee7a plist tho\u00e1t 0, log 1 d\u00f2ng'; '\u2714 VH15-AC-4 \u0111\u1ed5i symlink sang node-v2.0.0, xo\u00e1 node-v1.0.0: l\u01b0\u1ee3t hai tho\u00e1t 0, log 2 d\u00f2ng'; \u0111\u1ed1i ch\u1ee9ng \u0111\u1ecf c\u00f9ng c\u00e2y, plist sinh b\u1eb1ng vePlist th\u1eadt v\u1edbi \u0111\u01b0\u1eddng \u0111\u00e3 gi\u1ea3i: '\u2714 VH15-AC-4 plist mang \u0111\u01b0\u1eddng \u0111\u00e3 gi\u1ea3i: l\u01b0\u1ee3t hai tho\u00e1t \u2260 0, log v\u1eabn 1 d\u00f2ng'; should-NOT-fire: '\u2716 VH15-AC-4'\"",
+            "executor": "test",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs"
+            ],
+            "ref": "config:executors.test.vh15_dien_tap"
+        },
+        {
+            "id": "E5",
+            "criterion": "AC-5",
+            "cmd": "node --test --test-name-pattern 'VH15-AC-5 ' scripts/canh-bao-day/node-on-dinh.test.mjs",
+            "expected": "\"exit 0; ma tr\u1eadn vi\u1ebft tr\u01b0\u1edbc 5 d\u00f2ng '\u2714 VH15-AC-5 kiem <\u1ed5n \u0111\u1ecbnh|v\u1eafng|s\u1ed1 phi\u00ean b\u1ea3n c\u00f2n t\u1ec7p|s\u1ed1 phi\u00ean b\u1ea3n t\u1ec7p v\u1eafng|plist v\u1eafng>' \u2014 plist sinh b\u1eb1ng vePlist th\u1eadt, m\u1ed7i d\u00f2ng ghim c\u00e2u in (`node: <\u0111\u01b0\u1eddng> \u2014 \u1ed5n \u0111\u1ecbnh` \u00b7 `\u2014 H\u1eceNG: kh\u00f4ng ch\u1ea1y \u0111\u01b0\u1ee3c` \u00b7 `\u2014 mang s\u1ed1 phi\u00ean b\u1ea3n` \u00b7 `\u2014 H\u1eceNG: kh\u00f4ng ch\u1ea1y \u0111\u01b0\u1ee3c` \u00b7 `plist: v\u1eafng`) v\u00e0 m\u00e3 (0 \u00b7 1 \u00b7 1 \u00b7 1 \u00b7 1); b\u1ed1n ca tho\u00e1t 1 in \u00abch\u1ea1y l\u1ea1i cai\u00bb; launchctl print gi\u1ea3 lu\u00f4n b\u00e1o \u0111\u00e3 n\u1ea1p; '\u2714 VH15-AC-5 b\u1ed9 \u0111\u1ecdc = plutil -extract ProgramArguments.0' tr\u00ean macOS (Linux: ca b\u1ecf qua c\u00f3 l\u00fd do 'kh\u00f4ng c\u00f3 plutil'); should-NOT-fire: '\u2716 VH15-AC-5'\"",
+            "executor": "test",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs"
+            ],
+            "ref": "config:executors.test.vh15_kiem"
+        },
+        {
+            "id": "E6",
+            "criterion": "AC-6",
+            "cmd": "node _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs",
+            "expected": "\"exit 0; d\u00f2ng 'cay-node: b\u1ea3n kh\u00f4ng c\u1ea5y xanh'; b\u1ea3ng 5 v\u1ebf vi\u1ebft tr\u01b0\u1edbc (execPath, realpath, b\u1ecf t\u1eeb ch\u1ed1i, kiem b\u1ecf xem node, PATH \u0111\u00e3 gi\u1ea3i), m\u1ed7i v\u1ebf '\u0111\u1ecf \u2014 <c\u00e2u \u0111\u1ecf ch\u1ee9a \u00abs\u1ed1 phi\u00ean b\u1ea3n\u00bb ho\u1eb7c \u00abkh\u00f4ng ch\u1ea1y \u0111\u01b0\u1ee3c\u00bb>'; d\u00f2ng cu\u1ed1i 'cay-node: 5/5 v\u1ebf \u0111\u1ecf g\u1ecdi t\u00ean, 0 s\u1ed1ng'; chi\u1ec1u \u0111\u1ecf: m\u1ed9t v\u1ebf s\u1ed1ng hay \u0111\u1ecf kh\u00f4ng g\u1ecdi t\u00ean \u2192 exit 1 v\u00e0 d\u00f2ng 'S\u1ed0NG' ho\u1eb7c '\u0110\u1ece KH\u00d4NG T\u00caN' k\u00e8m t\u00ean v\u1ebf\"",
+            "executor": "script",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/cai.mjs",
+                "scripts/canh-bao-day/node-on-dinh.test.mjs",
+                "_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs"
+            ],
+            "ref": "config:executors.script.vh15_cay_node"
+        },
+        {
+            "id": "E7",
+            "criterion": "AC-7",
+            "expected": "\"PASS khi runbook c\u00f3 m\u1ee5c \u1ea5y v\u1edbi hai \u00fd, h\u1ed3 s\u01a1 \u0111\u1ee7 n\u0103m th\u1ee9, v\u00e0 kh\u00f4ng c\u00e2u n\u00e0o giao vi\u1ec7c c\u1ea7n l\u1eddi ri\u00eang cho agent t\u1ef1 l\u00e0m; FAIL n\u00eau t\u1ec7p v\u00e0 ch\u1ed7 thi\u1ebfu\"",
+            "question": "\"\u0110\u1ecdc hai t\u1ec7p: runbook c\u00f3 m\u1ee5c \u00abN\u00e2ng node tr\u00ean m\u00e1y thu\u00bb n\u00f3i ch\u1ea1y kiem sau khi n\u00e2ng v\u00e0 ch\u1ea1y l\u1ea1i cai khi d\u00f2ng node kh\u00e1c \u00ab\u1ed5n \u0111\u1ecbnh\u00bb kh\u00f4ng; h\u1ed3 s\u01a1 \u00e1p c\u00f3 \u0111\u1ee7 n\u0103m th\u1ee9 (l\u1ec7nh \u00e1p t\u1eeb main qua tin GIAO cho ZV sau l\u1eddi ri\u00eang c\u1ee7a M\u1ea1nh, ch\u1ea1y th\u1eed b\u1eb1ng cai.mjs ve n\u00eau ProgramArguments[0] mong \u0111\u1ee3i, sao l\u01b0u plist c\u0169, c\u00e1ch l\u00f9i, l\u1ec7nh ki\u1ec3m sau \u0111\u1ecdc ProgramArguments[0] tr\u00ean m\u00e1y thu v\u00e0 ch\u1edd m\u1ed9t d\u00f2ng log m\u1edbi trong 5\u2032) kh\u00f4ng; c\u00f3 c\u00e2u n\u00e0o b\u1ea3o agent t\u1ef1 n\u1ea1p launchd, n\u00e2ng node hay \u0111\u1ecdc token kh\u00f4ng?\"",
+            "executor": "judgment",
+            "expectedExit": 0,
+            "inputs": [
+                "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh15/docs/ops/canh-bao-day.md",
+                "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh15/_acceptance/canh-bao-day-node-on-dinh/ho-so-ap.md"
+            ],
+            "inputsHash": "341cc7b3c0888d096b1b138dac36c90be679d7de08cbedeb758486e93942b7ae"
+        },
+        {
+            "id": "E8",
+            "criterion": "AC-8",
+            "cmd": "node _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs",
+            "expected": "\"exit 0; d\u00f2ng 'vh1b-khong-lui: c\u01a1 s\u1edf origin/main <sha> \u00b7 <n> ca'; 't\u1eadp t\u00ean ca b\u1eb1ng nhau'; '0 skip, 0 todo'; 'kh\u00f4ng ca n\u00e0o \u00edt assert h\u01a1n c\u01a1 s\u1edf'; 'node --test cai.test.mjs: fail 0'; chi\u1ec1u \u0111\u1ecf: b\u1ea3n ch\u00e9p \u0111\u1ed5i t\u00ean m\u1ed9t ca, \u0111\u00e1nh skip m\u1ed9t ca, hay b\u1edbt m\u1ed9t assert \u2192 exit 1 v\u00e0 d\u00f2ng n\u00eau t\u00ean ca\"",
+            "executor": "script",
+            "expectedExit": 0,
+            "paths": [
+                "scripts/canh-bao-day/**",
+                "scripts/lib/canh-bao/**",
+                "_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs"
+            ],
+            "ref": "config:executors.script.vh15_vh1b_khong_lui"
+        }
+    ],
+    "suiteCommands": [
+        "node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'",
+        "node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'",
+        "node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'",
+        "node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'",
+        "node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'",
+        "node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'",
+        "node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'",
+        "cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern=\"^DC-AC-1 th\u1eddi gian th\u1eadt\" tests/dong-chay-cloud.test.tsx"
+    ],
+    "diffBase": "812ff8b9fb97bba73800a2ceaf1422c7b07b93cb",
+    "repoRoot": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh15",
+    "personasPath": "/Users/manhphan/.claude/plugins/cache/acceptance-gate-kit/acceptance-gate/2.37.0/skills/acceptance/references/judge-personas.md",
+    "templatePath": "/Users/manhphan/.claude/plugins/cache/acceptance-gate-kit/acceptance-gate/2.37.0/skills/acceptance/references/evidence-report-template.md",
+    "toolKillRule": "<!-- <<<TOOL-KILL-RULE -->\nTRAN THOI GIAN CONG CU: khi goi Bash chay lenh, LUON dat tham so timeout >= 600000 (ms) \u2014 tran mac dinh cua cong cu (~120s) NGAN hon nhieu suite; lenh vuot tran se bi CONG CU giet va exit code luc do la cua cong cu, KHONG phai cua lenh. Neu lenh van bi cong cu dung (tool result bao timeout/killed, hoac output bi CAT giua chung truoc dong tong ket cuoi cua lenh) \u2192 DO KHONG PHAI ket qua that: khai cannotRun=true + killedByTool=true + reason \"bi cong cu giet o <so giay> giay\" kem dau hieu (timeout tool / output cat). TUYET DOI khong bao exitCode nhu the lenh tu fail va khong doan PASS/FAIL tu output cut.\nDAU RA DAI: harness co the CAT DAU RA RA TEP (\"Output too large \u2026 saved to <tep>\") va chi hien doan DAU \u2014 do KHONG phai bi cong cu giet: doc DUOI tep do (tail) de lay dong tong ket va ma thoat; chi khai killedByTool khi tool result bao timeout/killed that.\nCHUYEN SANG NEN KHONG PHAI BI GIET: tool result bao lenh chua xong trong timeout va da duoc CHUYEN SANG NEN (\"moved to the background\", kem ID + tep dau ra) \u2192 lenh VAN DANG CHAY: KHONG khai killedByTool, KHONG ket luan tu tep dau ra luc do. Tep dau ra nen TRONG la binh thuong \u2014 khung boc lenh chi in duoi dau ra + dong __EXIT=<n> khi lenh XONG. Cho bang lenh Bash co gioi han (moi lan goi \u2264 100 giay, duoi tran mac dinh 120 giay cua cong cu; vd vong lap kiem tep do co dong __EXIT= chua, sleep vai giay, het 100 giay thi thoat) va goi lai toi khi tep co dong __EXIT=<n> \u2192 doc ma tu dong do nhu binh thuong. Tong thoi gian cho toi da = so phut eval khai o long_running (vang thi 30 phut), tinh tu luc chay lenh; qua ma chua co dong __EXIT \u2192 cannotRun=true + reason \"lenh chay qua <so> phut chua xong \u2014 khai long_running: <phut> cho eval trong evals.yaml\" (KHONG killedByTool), va dung tac vu nen neu cong cu cho phep.\n<!-- TOOL-KILL-RULE>>> -->",
+    "contractPath": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh15/_acceptance/canh-bao-day-node-on-dinh/contract.md",
+    "invokedAt": "2026-12-09T10:12:14Z",
+    "invokedSha": "8af11703109e2d61081a91c6f490ba74a611656d",
+    "vungVat": [
+        "_acceptance/canh-bao-day-node-on-dinh/card-plain.json",
+        "_acceptance/canh-bao-day-node-on-dinh/card.html",
+        "_acceptance/canh-bao-day-node-on-dinh/design-floor.json",
+        "_acceptance/canh-bao-day-node-on-dinh/du-bao.json",
+        "_acceptance/canh-bao-day-node-on-dinh/evals.yaml",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r1.json",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r2.json",
+        "_acceptance/config.yaml",
+        "scripts/canh-bao-day/cai.mjs",
+        "scripts/canh-bao-day/cai.test.mjs",
+        "scripts/canh-bao-day/node-on-dinh.test.mjs"
+    ],
+    "ngoaiVatGlobs": [
+        "docs/**",
+        "README.md",
+        "**/README.md",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "CONTEXT.md",
+        ".claude/rules/**",
+        "PRODUCT-MAP.md",
+        "LO-TRINH.html",
+        "agent/config/doc-gop-s03.json",
+        "_acceptance/*/**/*.md",
+        "_acceptance/*/**/*.jsonl"
+    ],
+    "ngoaiVatFiles": [
+        "LO-TRINH.html",
+        "PRODUCT-MAP.md",
+        "_acceptance/canh-bao-day-node-on-dinh/contract.md",
+        "_acceptance/canh-bao-day-node-on-dinh/decisions.jsonl",
+        "_acceptance/canh-bao-day-node-on-dinh/evidence-report.md",
+        "_acceptance/canh-bao-day-node-on-dinh/gap-probe.md",
+        "_acceptance/canh-bao-day-node-on-dinh/ho-so-ap.md",
+        "_acceptance/canh-bao-day-node-on-dinh/opportunity.md",
+        "_acceptance/canh-bao-day-node-on-dinh/review-findings.md",
+        "_acceptance/canh-bao-day-node-on-dinh/run-log.jsonl",
+        "_acceptance/canh-bao-day-node-on-dinh/usage-report.md",
+        "docs/ops/canh-bao-day.md",
+        "docs/superpowers/plans/2026-12-08-canh-bao-day-node-on-dinh.md",
+        "docs/superpowers/specs/2026-12-06-canh-bao-day-node-on-dinh-design.md"
+    ],
+    "diffFiles": [
+        "LO-TRINH.html",
+        "PRODUCT-MAP.md",
+        "_acceptance/canh-bao-day-node-on-dinh/card-plain.json",
+        "_acceptance/canh-bao-day-node-on-dinh/card.html",
+        "_acceptance/canh-bao-day-node-on-dinh/contract.md",
+        "_acceptance/canh-bao-day-node-on-dinh/decisions.jsonl",
+        "_acceptance/canh-bao-day-node-on-dinh/design-floor.json",
+        "_acceptance/canh-bao-day-node-on-dinh/du-bao.json",
+        "_acceptance/canh-bao-day-node-on-dinh/evals.yaml",
+        "_acceptance/canh-bao-day-node-on-dinh/evidence-report.md",
+        "_acceptance/canh-bao-day-node-on-dinh/gap-probe.md",
+        "_acceptance/canh-bao-day-node-on-dinh/ho-so-ap.md",
+        "_acceptance/canh-bao-day-node-on-dinh/opportunity.md",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/review-findings.md",
+        "_acceptance/canh-bao-day-node-on-dinh/run-log.jsonl",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r1.json",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r2.json",
+        "_acceptance/canh-bao-day-node-on-dinh/usage-report.md",
+        "_acceptance/config.yaml",
+        "docs/ops/canh-bao-day.md",
+        "docs/superpowers/plans/2026-12-08-canh-bao-day-node-on-dinh.md",
+        "docs/superpowers/specs/2026-12-06-canh-bao-day-node-on-dinh-design.md",
+        "scripts/canh-bao-day/cai.mjs",
+        "scripts/canh-bao-day/cai.test.mjs",
+        "scripts/canh-bao-day/node-on-dinh.test.mjs"
+    ],
+    "fileDoTrongDiff": [
+        "_acceptance/canh-bao-day-node-on-dinh/card-plain.json",
+        "_acceptance/canh-bao-day-node-on-dinh/card.html",
+        "_acceptance/canh-bao-day-node-on-dinh/design-floor.json",
+        "_acceptance/canh-bao-day-node-on-dinh/du-bao.json",
+        "_acceptance/canh-bao-day-node-on-dinh/evals.yaml",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r1.json",
+        "_acceptance/canh-bao-day-node-on-dinh/s4-args-r2.json",
+        "_acceptance/config.yaml",
+        "scripts/canh-bao-day/cai.mjs",
+        "scripts/canh-bao-day/cai.test.mjs",
+        "scripts/canh-bao-day/node-on-dinh.test.mjs"
+    ],
+    "coverageFiles": [
+        "_acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh",
+        "_acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs",
+        "scripts/canh-bao-day/cai.mjs",
+        "scripts/canh-bao-day/cai.test.mjs",
+        "scripts/canh-bao-day/node-on-dinh.test.mjs"
+    ],
+    "coEvalPaths": true,
+    "evalsHash": "5e9312c07a8e6ae1306b05e4b6ec4b71983d1901672e24eb7844941e8debc8e3",
+    "runBaseline": false,
+    "carriedAnalyst": {
+        "fromRound": 1,
+        "nonDiscriminating": []
+    },
+    "carriedPanels": [
+        {
+            "evalId": "E7",
+            "proposal": "PASS",
+            "votes": [
+                {
+                    "lens": "domain-correctness",
+                    "verdict": "PASS"
+                },
+                {
+                    "lens": "operational-feasibility",
+                    "verdict": "PASS"
+                },
+                {
+                    "lens": "spec-alignment",
+                    "verdict": "PASS"
+                }
+            ],
+            "fromRound": 2,
+            "inputsHash": "c45035e77e24007bc5b1490623de0ed5e26e2e6f700248d1c32d51fcc559c8f5"
+        }
+    ]
+}

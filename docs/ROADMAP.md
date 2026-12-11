@@ -37,6 +37,9 @@
 2. **LLM-off-data-path**: LLM/agent chỉ gate/judge/extract có audit +
    evidence; KHÔNG bao giờ sửa dữ liệu trực tiếp. Regex/structured là
    đường chính.
+   <!-- <<<LUAT7-GT9 -->
+   Ngoại lệ duy nhất: bài S03 chỉ có ảnh — Mạnh chốt «Tự vào kho» (22:23Z 18/11 = 05:23 19/11 giờ VN), ADR-0018, §3 mục 57.
+   <!-- LUAT7-GT9>>> -->
 3. **SPL**: mã nguồn S0x (ADR-0007); tầng A (tên nguồn thật, hồ sơ người dùng app,
    định danh tài khoản thu, phiên/khoá) KHÔNG bao giờ rời máy thu. Người bán, tên nhóm
    thu là tầng C, tên và SĐT người bán lên cloud và cổng Invest; nội dung bài, ảnh tin,
@@ -349,6 +352,12 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   sau làm; bỏ 8 lượt liền → JOB FAIL, thoát 75. Bảy bước đo của cloud-sync có job riêng `scripts/cloud-sync-do.sh` (mỗi
   giờ, plist chờ ZCode); `cloud-sync.sh` tự bỏ chúng khi job giờ vừa chạy trọn dưới 2 giờ, ngược lại tự chạy dưới cùng
   khoá. Đo 10/11 trên DB thử: transform-zalo + media + bait-gap ≈ 76 s/lượt — LT2 chưa cần.
+- **Kho thuộc tính dự án (DA15 `kho-thuoc-tinh-du-an`, 05/12; migration 171 (bản đầu 162, làm lại trên nền 169 của TS1 ngày 08/12) **chưa áp DB thật**, chỉ máy thu)**: `field_assertions`
+  nhận resource `Subdivision`, `Complex` với khoá `node:<id>` và 21 trường mới theo sổ `assertion_field` của `pipeline/mappings.yaml`
+  (RESO DD 2.1 trước, extension khai đủ sáu điều kiện); hai view đọc thuộc tính theo quy tắc chọn giá trị, `v_project_attributes`
+  một dòng mỗi nút đang dùng; `legal_note` rời `asset_nodes.meta` (ops_audit giữ). Lệnh `pipeline/ke-thua-chu-dau-tu.mjs` truyền chủ
+  đầu tư xuống toà, chạy đếm; ghi thật và lịch là DA16. Áp xong vẫn 0 giá trị — DA16, DA11 đổ sau. Hồ sơ áp:
+  `_acceptance/kho-thuoc-tinh-du-an/ap-may-thu/ho-so-ap.md` (dòng Ecopark trên cloud mất `legal_note` ở lượt sync kế).
 
 **Số mốc S03 theo ngày (SM1, 18/11):** lượt làm tươi `pipeline/sql/600_data_flow.sql` ghi mỗi ngày VN một dòng `s03-moc-ngay` vào `dq_check_results` (có dự án, khớp toà, có hạng cấp dự án, có hạng cấp toà, mẫu số là tin S03 đang rao) và chở 30 ngày trong `facts.milestones`; `/ops/data-flow` vẽ mức đổi và cờ đứng yên. Số lên cloud trong khối `dataFlow`; dòng của bảng đo ở lại máy thu (`LOCAL_ONLY_ROWS` của `pipeline/sync-cloud.mjs`, Mạnh chốt Hỏi-4).
 
@@ -380,6 +389,9 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).
 - **Chạy liên tục** (KeepAlive): `kev-gate` :8009 · `collector-api` (đã chạy dưới launchd) · gateway OpenClaw.
+- **Ngoài máy** (GitHub Actions): mỗi 30′ job `dead-man` (VH4, `.github/workflows/dead-man.yml`) đọc route chỉ-đọc
+  `/api/v1/ops/dead-man` và mở issue `canh-bao` ở kho riêng tư khi máy thu ngừng đẩy facts hay S03 đứt; tắt tới khi Mạnh bật
+  `DEAD_MAN_BAT` (runtime-map mục dead-man).
 - **Không chạy dưới launchd**: sao lưu ngoài máy (V1, `scripts/sao-luu-ngoai-may.sh` — công cụ có, chưa nạp lịch); `com.oneinvest.kev.plist` có tệp nhưng không nạp (`kev-gate` thay).
 
 ### 2.5 Số liệu hôm nay
@@ -590,6 +602,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       **Chỉ đổi nhãn**: mã `project`, `asset_nodes.node_type`, RESO `SubdivisionName`, tên bảng, cột, URL không đổi.
     - Hỏi-2: khác chủ đầu tư hoặc mở bán riêng → dự án con có dự án cha (`parent_id`); cùng chủ đầu tư → phân khu. Ba nút Grand
       Park đổi loại ở hàng DA1, không chặn DB1. ADR-0016 §7 mở kế thừa từ nút vùng (chủ đầu tư, phường).
+      **Sửa 10/12** (Mạnh «Theo N5, là cụm», ca Park Hill Premium): «mở bán riêng» không đủ để thành dự án con. Dự án con chỉ khi
+      chủ đầu tư hay căn cứ pháp lý riêng (N5, `docs/research/nguyen-tac-phan-loai-du-an-1012.md`); đợt bán cùng chủ đầu tư là
+      phân khu hay cụm. So chủ đầu tư theo mã số doanh nghiệp, không theo tên.
     - Hỏi-3: căn sơ cấp S08 **chưa** thành tin trong danh sách Bán, thước giá, metrics; giá chủ đầu tư và quỹ căn hiện ở trang dự án,
       danh bạ. Câu «S02, S08 không tính là tin hiển thị được» giữ nguyên.
     - Hỏi-4: gói Invest đẩy sang Quỹ hàng được mang thông tin dự án S08; vẫn không mang tên nguồn, đường dẫn bài gốc (sửa ADR-0017
@@ -994,6 +1009,11 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - LLM không quyết định ghi dữ liệu (luật 7). Điều kiện lên Invest của mục 39 giữ nguyên.
     - **Câu còn mở**, trình ở Cổng Phạm vi của hàng đầu tiên thuộc lớp hợp nhất nguồn: ngưỡng tự áp cho mỗi căn cứ; phần trùng với danh
       bạ đã xác nhận có được làm tập đối chiếu không (đụng FRAMING §5); quan hệ cha–con do máy suy có qua thẻ luật lần đầu không.
+57. **Bài S03 chỉ có ảnh tự vào kho** (19/11, ADR-0018, hàng GT9 `bai-anh-thanh-tin-s03`). Được hỏi «tin đọc từ ảnh vào kho
+    qua duyệt tay hay tự vào», Mạnh chọn **«Tự vào kho»** (22:23Z 18/11, tức 05:23 19/11 giờ VN, phiên ĐT2) sau khi được báo phải sửa luật 7 và chấp nhận
+    khoảng 4% tin sai. Cổng Phạm vi 19/11 «Đồng ý 3 khuyến nghị trên»: dòng tin ở máy thu, không lên Invest, vẫn tính vào số giá;
+    có nạp bù bằng bước áp riêng có số chạy thử; trần sai là cận trên Wilson 95% không quá 10% trên mẫu 100 tin, vượt thì tắt
+    công tắc. Luật 7 mở đúng một ngoại lệ này (khối LUAT7-GT9 ở `AGENTS.md` và §1 mục 2); mọi đường khác giữ nguyên.
 58. **Đo nguồn không phải tin: hai họ nguồn, thẻ nguồn kho năm trục** (20/11; số 57 dành cho hàng GT9 đang mở). Căn cứ:
     bản soát nguồn và đồng bộ trên Ops ngày 20/11 (11 phát hiện L1–L11). Gốc của chỗ «mờ» là việc «xong ở gộp» chưa chạy
     thật: nạp S07 (DAZ3) và S10 (DA29) đã ký nhưng bảng `stg_*` 0 dòng, 93 và 239 bản thu chờ, không hàng nào sở hữu «chạy
@@ -1450,6 +1470,55 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       Cổng Đáng của từng hàng; chính sách hiện câu hạng giá cho mọi tin hay chỉ tin giá tốt (Cổng Phạm vi của HG1).
     - **Ghi ở đâu:** `docs/plan/lo-trinh.json` (bản phạm vi `docs/plan/pham-vi-audit-truong-tin-3011.md`).
 
+71. **Luật cấu trúc danh bạ: mười hai luật; thấp tầng mỗi nhà một toà; cây gập về hai tên của DD 2.1** (02/12). Bổ sung mục 22,
+    39, 54, 56; sửa ADR-0013 §2, §9 và ADR-0016 §2, §3.
+    - **Lời Mạnh, nguyên văn** (02/12, phiên audit cấp dự án):
+      - «Hiện nay ở cấp độ dự án đang có 2 cấp độ nhưng tôi thấy gom lại hoặc chưa rõ ràng, ví dụ như Dự án Vinhomes Ocean Park
+        là dự án lớn Trong dự án lớn có dự án con, nhưng một số lại gọi là phân khu? […] bảng này nó đang đại diện cho dự án nó
+        chưa phản ánh được cấu trúc mô hình dữ liệu chung cho cả cao tầng và thấp tầng?»
+      - «Phần này đã thảo luận nhiều và xem các quyết định của nó để chuẩn hoá tránh thu dữ liệu sai lệch?»
+      - «Thực hiện kiểm tra lại xem đã đúng với reso dd 2.1 phủ hết các tình huống hiện nay trước khi thành một quyết định chuẩn
+        hoá và đưa thành luật.»
+      - 04:26Z «Theo khuyến nghị», trả lời bốn câu ở §6.6 của bản audit.
+    - **Căn cứ:** `docs/research/audit-cap-du-an-phan-khu-0212.md` (§5 sổ quyết định, §6 kiểm DD 2.1 và bảng phủ ca). Số đo chỉ
+      đọc trên DB máy thu 02/12. DD 2.1 tra trên tệp máy đọc chính thức (`generatedOn 2026-10-07`).
+      - Cây: 0/660 dự án có cha; còn 3 nút loại `building`; 5 ca phân khu trùng tên còn sống.
+      - Thấp tầng: nguồn S16 nạp mỗi khu thành một «toà» (25 «toà», 15.187 căn không trục); nguồn S09 đúc mỗi dãy thành một toà
+        rỗng (64 toà ở Ocean Park 1). Nguồn kho có nhiều thấp tầng: S10 khoảng 111 nghìn dòng, S16 30.221 căn, S08 9.353 căn.
+      - DD 2.1: không có resource cho dự án, phân khu, căn, thửa; trên toà chỉ có hai tên phẳng `SubdivisionName` và
+        `Building.ComplexName`; SubId dành cho phần con của một bất động sản, nhà trên lô riêng dùng UPI.
+    - **Bốn câu đã chốt:**
+      1. **Loại hình không phải một cấp của cây.** Nguồn tách phần cao tầng, thấp tầng, shophouse thành «dự án» riêng thì nối
+         về một dự án; tên nguồn thành bí danh.
+      2. **Mô hình thấp tầng.** Khu chủ đầu tư công bố là phân khu. Mỗi nhà nguyên căn là một toà, UPI không SubId, không trục.
+         Dãy, lô là thuộc tính của nhà. Shophouse chân đế là căn trong toà; shophouse thấp tầng là toà. Bộ nạp dừng đúc toà cho
+         dòng thấp tầng tới khi 25 «toà» hiện có được tách. DA12 mở từ mục chờ, ngay sau MS3.
+      3. **Gập cây về hai tên của DD.** `SubdivisionName` là dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId`
+         là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.
+      4. **Tin và nhóm so giá theo dự án con.** Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha
+         đủ 10 phiếu.
+    - **Bảng luật L1–L12:** `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất. ADR-0016 thêm câu 12 vào
+      «Luật cho mọi việc sau». Tám luật không cần câu hỏi mới vì đã có căn cứ ở mục 22, 39, 40, 44, 54, 56.
+    - **Không phủ — vẫn đi cổng hoặc cần lời riêng của Mạnh:**
+      - tách 25 «toà» (15.187 căn) trên DB máy thu: hồ sơ áp và Cổng Bằng chứng của DA12, có sao lưu và cách lùi;
+      - dãy, lô dùng `TaxBlock`, `TaxLot` của DD hay khai extension: Cổng Phạm vi của DA12;
+      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7;
+      - mọi DDL hay ghi dữ liệu trên cloud;
+      - nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin): ngoài bộ luật, vẫn theo mục 22, chờ ADR-0016 Đợt 2.
+    - **Hàng (giám sát cắt và xếp, chưa vào `lo-trinh.json`):**
+      - bộ nạp S16, S09, S10 không đúc toà cho dòng thấp tầng (làm trước);
+      - DA12 mở lại, đứng trên việc đó;
+      - kiểm hằng đêm L1–L8 vào `dq_check_results`;
+      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4;
+      - DA19 lát năm cặp phân khu trùng tên;
+      - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
+72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
+73. **Một việc một tên gọi: `<mã> <tên ngắn>` ở mọi chỗ người nhìn** (06/12; Mạnh gõ ở phiên giám sát khoảng 01:35Z «Điều chỉnh lại cách đặt tên tôi không thể nhận diện được Ví dụ bạn kêu GT0 tôi không thể tìm thấy?», rồi khoảng 01:36Z «Nên nhất quán cách đặt và gọi tên ghi thành luật»). Bối cảnh: giám sát gọi «GT0» trong bảng việc chờ, nhưng phiên giữ việc mang tên «U2.GT9 …», PR #711 mang chữ «mã album S03», còn tên các phiên dùng chữ tắt nội bộ (r3, E8, s4, mã tin kênh). Luật ở `AGENTS.md` mục «Gọi tên việc»: tên gọi = mã hàng của `docs/plan/lo-trinh.json` + tên ngắn tiếng Việt chốt ở tiêu đề PR; tên phiên `<dãy>.<mã> <tên ngắn> (<trạng thái>)`, việc chờ người đứng đầu kèm «CHỜ ANH»; báo người mỗi dòng có tên gọi, một câu «việc này là gì», link PR và link phiên giữ việc; dòng gõ gõ ở phiên giữ việc. Thay khuôn tên phiên chốt 30/11 (giữ «dãy.mã» đứng đầu, thêm tên ngắn bắt buộc, bỏ chữ tắt).
+74. **MS3 khép; TT2 sang MSV2-sau; MSA đổi đích thành «một đối tác tích hợp xong», hai pha, AH2 vào MSA** (06/12; Mạnh gõ ở phiên giám sát 10:10:44Z, nguyên văn ba dòng: «MS3: khép, chuyển GCH1 GT10 sang MS3-sau» · «TT2: rút sang MSV2-sau» · «MSA: đổi đích — một đối tác tích hợp xong; Pha 1 09/12, Pha 2 13/12; AH2 vào MSA làm A0»). MS3 khép với ô 2 = 4.659 / 5.987 = 77,8% (đích từ 50%), ghi ngày khép ở trường `that`; GCH1, GT10 (Mạnh dừng 05/12) sang MS3-sau. MSA: hạn Pha 1 09/12 là trường `ngay` của mốc, Pha 2 13/12 ghi ở trường `pha`; AH2 «data-api có bản deploy chạy được» rời chân trời thành hàng của MSA (A0 trong đề xuất «đối tác tích hợp trước, dữ liệu cải thiện liên tục sau» bản 2, đợt dot0-cam-mau). Các việc A1–A5 của bản 2 chưa cắt thành hàng. Triển khai thật, đổi cấu trúc bảng trên cloud và cấp khoá thật vẫn cần lời riêng (mục 65). Ghi ở `docs/plan/lo-trinh.json`.
+75. **Ảnh thu nhỏ qua mặt API — sửa luật 6** (02/12; Cổng Phạm vi AC1, Hỏi-4, lời Mạnh nguyên văn «có, sửa luật 6 cho mặt API»):
+    mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như cổng Invest. Sửa đổi lời 02/11 và ADR-0007;
+    chữ luật ở AGENTS.md luật 6. Không đổi chữ nào khác của luật 6.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1468,6 +1537,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 > số). Song song: **MSV1** (báo động S03), **MSV2** (tin lên màn nhanh), **MSA** (khách API), **MSB** (danh bạ môi giới). Ngoài
 > mốc vì đang chờ điều kiện hay đã thành luật vận hành: mục 43 (sổ nhóm Ops), 46 (sao lưu, giấy tờ người mua), 61 (thang nấc
 > người ở biên), 68 (làn S01, S02 của ZCode) — mỗi mục có dòng «khi nào mở» ở mục 7 của bản lập lại lộ trình.
+>
+> **Từ 06/12 (mục 74):** MS3 khép (đạt 77,8%). TT2 sang MSV2-sau. MSA đổi đích thành «một đối tác tích hợp xong»:
+> Pha 1 09/12 (tích hợp được), Pha 2 13/12 (đồng bộ tăng dần); AH2 (bản chạy của data-api) vào MSA làm hàng của Pha 1.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
@@ -1588,6 +1660,8 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V23 | Bộ `npm test` của app, pipeline, agent tự chạy trên DB của riêng lượt: `db/db-thu.sh oneinvest_suite_<bộ> --chay` chép từ bản mẫu `oneinvest_suite_mau` (dấu lược đồ + 24 giờ, có VACUUM ANALYZE), xoá khi lệnh dừng; thiếu container thì dừng, đĩa VM dưới 10 GB thì dừng; executor `sellers_chip` cùng đường. 86 executor đơn tệp còn lại vẫn vào DB chung (24 mở giao dịch trên bảng thật), đọc `probes/dem-deadlock.mjs` sau ba ngày — `_acceptance/test-suite-db-thu` | 🔄 05/11 |
 | V24 | Đường lệnh kéo, hai lệnh đầu `source.pause`/`source.resume`: sổ Lệnh (`change_requests`, 14 loại, 9 trạng thái), token máy theo tên (`machine_tokens`, băm sha256, `ops:pull`), sổ áp chống lặp ở máy thu (`change_request_applies`); route tạo/duyệt/danh sách/kéo (`/api/v1/ops/change-requests/**`, chế độ sổ bề mặt mới `machine`), kết quả qua `push-ops-facts --chi-lenh` → `ingest`; bộ áp `pipeline/ops-apply.mjs` + phanh `~/.oneinvest/ops-apply.dung`; plist `com.oneinvest.ops-apply` 60″ CHƯA nạp — migration 091 (kèm `ops_heartbeat`, `ops_audit` cho cloud), TV4 `_acceptance/so-lenh-bo-ap` (T3) | 🔄 S4 chấm; sau gộp: áp 091 máy thu rồi Supabase (mỗi nơi lời Mạnh), cấp token, nạp plist |
 | V11 | Leak gate kiểm anon: sync cloud dừng đỏ khi anon/authenticated SELECT được quan hệ nào trong `public` (chừa 3 quan hệ PostGIS), kèm lệnh gỡ; `--kiem-anon` soi prod chỉ đọc (AU1, audit P12) — `_acceptance/leak-gate-kiem-anon` | 🔄 đợt 0; merge SAU khi Mạnh áp 037 và `--kiem-anon` trên prod sạch |
+| V25 | Nhịp sống S03 (VH2, D5): thước riêng «kênh còn gửi bản thu không» — ngưỡng 30 phút ban ngày, 3 giờ ban đêm, kênh đứt từ ban ngày thì đêm giữ đỏ; `scripts/lib/nhip-song.mjs`, một dòng «Nhịp sống S03» của `check-freshness` (đứt thì thoát 1, vào WEBHOOK), khối `liveness` của ops facts; SLO 72 giờ giữ nguyên — `_acceptance/nhip-song-tach-slo` (T3) | 🔄 S3 xong, chờ chấm S4 |
+| V26 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

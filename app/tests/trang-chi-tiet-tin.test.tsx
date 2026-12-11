@@ -141,7 +141,9 @@ const LOAI_TIN = [
   { kind: "sale", priceVnd: 3_000_000_000, pricePerm2: 40_000_000, gia: "3 tỷ", donGia: "40 tr/m²" },
   { kind: "rent_lt", priceVnd: 15_000_000, pricePerm2: null, gia: "15 tr/tháng", donGia: null },
 ] as const
-const O_DU: Record<string, string> = { "Phòng ngủ": "3", WC: "2", "Số tầng": "4", "Mặt tiền": "6 m", Block: "B2", Tầng: "12", Đường: "Đường Láng" }
+// VT0 (ten-du-an-tren-tin): nhãn chữ toà «Block» → «Toà · theo tin đăng» (OFFER_BLOCK_LABEL); tin cấp phường thêm dòng «Thị trường».
+// TS1 (thuoc-tinh-nguon-s06): nhãn «Tầng» → «Tầng · theo tin đăng» (OFFER_FLOOR_LABEL).
+const O_DU: Record<string, string> = { "Phòng ngủ": "3", WC: "2", "Số tầng": "4", "Mặt tiền": "6 m", "Toà · theo tin đăng": "B2", "Tầng · theo tin đăng": "12", Đường: "Đường Láng" }
 type DongVe = { ten: string; o: Partial<PublicOfferDetail>; gia: string; donGia: string | null; o_dd: Record<string, string> }
 const MA_TRAN_VE: DongVe[] = [
   ...LOAI_HINH.flatMap(([propertyType, nhan]) =>
@@ -151,7 +153,7 @@ const MA_TRAN_VE: DongVe[] = [
         o: { propertyType, ...tin, ...truong },
         gia,
         donGia,
-        o_dd: { "Loại hình": nhan, "Diện tích": "75 m²", Phường: "Phường Một", ...o_dd },
+        o_dd: { "Loại hình": nhan, "Diện tích": "75 m²", Phường: "Phường Một", "Thị trường": "Hà Nội", ...o_dd },
       })),
     ),
   ),
@@ -160,7 +162,7 @@ const MA_TRAN_VE: DongVe[] = [
     o: { atMarketLevel: true, ward: { id: "vn-hanoi", name: "Hà Nội" } },
     gia: "3 tỷ",
     donGia: "40 tr/m²",
-    o_dd: { "Loại hình": "Căn hộ", "Diện tích": "75 m²", "Phòng ngủ": "3", WC: "2", Block: "B2", Tầng: "12", Đường: "Đường Láng", "Thị trường": "Hà Nội" },
+    o_dd: { "Loại hình": "Căn hộ", "Diện tích": "75 m²", "Phòng ngủ": "3", WC: "2", "Toà · theo tin đăng": "B2", "Tầng · theo tin đăng": "12", Đường: "Đường Láng", "Thị trường": "Hà Nội" },
   },
 ]
 const SO_DONG_VE = 3 * 2 * 2 + 1
@@ -207,7 +209,7 @@ test("TCT-AC-2-ve ma trận thông số của thân trang", async () => {
   const lan = await ve(boKhoi(OfferBody({ offer: mau({ ...dongDu.o, bedrooms: 2, bathrooms: 3 }) }), OfferCompsRegion))
   assert.throws(() => kiemVe(dongDu, lan), /TCT-AC-2-ve Căn hộ sale đủ: nhãn và giá trị sai/)
   const dongThieu = MA_TRAN_VE.find((d) => d.ten === "Căn hộ sale thiếu")!
-  const tro = await ve(<div>3 tỷ 40 tr/m² Thấy từ 2 ngày trước <dl><dt>Loại hình</dt><dd>Căn hộ</dd><dt>Diện tích</dt><dd>75 m²</dd><dt>Phường</dt><dd>Phường Một</dd></dl> Block: chưa có</div>)
+  const tro = await ve(<div>3 tỷ 40 tr/m² Thấy từ 2 ngày trước <dl><dt>Loại hình</dt><dd>Căn hộ</dd><dt>Diện tích</dt><dd>75 m²</dd><dt>Phường</dt><dd>Phường Một</dd><dt>Thị trường</dt><dd>Hà Nội</dd></dl> Toà · theo tin đăng: chưa có</div>)
   assert.throws(() => kiemVe(dongThieu, tro), /TCT-AC-2-ve Căn hộ sale thiếu: có chữ trơ/)
 })
 

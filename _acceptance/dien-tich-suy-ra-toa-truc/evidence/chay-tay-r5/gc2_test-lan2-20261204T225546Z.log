@@ -1,0 +1,23 @@
+db-thu: cụm dùng một lần one-invest-db-thu-85738 cổng 127.0.0.1:32898 — dựng cụm + migration 8 s
+✔ GC2-AC-0 chạy trong cụm dùng một lần (148.222084ms)
+✔ GC2-AC-1/muc-va-dai: toà 7 mẫu, trục 5 mẫu, trục 4 lên toà, toà 4 lên phân khu; chiều đỏ mẫu chỉ đúng mức (44.507125ms)
+✔ GC2-AC-2/loai-tru: năm lớp không có dải, mỗi lớp bỏ lý do thì có; mẫu không lấy danh mục hay nguồn khác (121.359542ms)
+✔ GC2-AC-4/vong-doi: lượt lặp 0/0; dải đổi, tin có số, rời gắn, tin nghỉ → rút có lý do; ≤ 1 sống mỗi post; chiều đỏ bỏ rút (93.833042ms)
+✔ GC2-AC-5/trigger: value_low chỉ cho living_area inferred e1_rule, số dương, ≤ value theo số; áp lại 154 không lỗi; lùi bỏ cột (10.843375ms)
+✔ GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng bảng (0.181292ms)
+✔ GC2-AC-7/danh-muc: trung vị danh mục ngoài dải → một thẻ; chạy lại vẫn một; trong dải hay < 3 căn → không (56.100959ms)
+✔ GC2-AC-8/luot-nap: bước ghi một dòng số đếm; lỗi chỉ JOB WARN, không ném, phát biểu cũ còn; thứ tự sau buocGhepCan (40.188125ms)
+✔ GC2-AC-6/thu-nguoc-db: sqlThuNguoc chạy trên DB — nhóm toà mới 6 tin cộng đúng 6 tin thử, số trúng bằng tính độc lập; chiều đỏ ngưỡng 6 → 0 (53.974167ms)
+✔ GC2-rao-rong: câu dải trả 0 dòng mà còn phát biểu sống → ghiDai dừng, không rút; lượt nạp chỉ JOB WARN (20.949042ms)
+✔ GC2-AC-6/lui-muc: ô sale:toa bị chặn → tin bán mức toà lùi lên phân khu; chặn thêm sale:phan_khu → không dải; tin thuê không đổi (70.957416ms)
+(node:86233) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ GC2-AC-6/chan-that: ô thuê · toà dưới ngưỡng THẬT (24/36) → ghiDai tự chặn, tin lùi lên phân khu, kiemPhat 0; ghi không chặn → kiemPhat 1 nêu ô (358.423458ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1082.7095

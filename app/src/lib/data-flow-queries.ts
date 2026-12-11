@@ -68,6 +68,10 @@ export type Branches = {
   inquiry?: number | null;
   /** Tin nhắn chỉ có ảnh chưa vào tin nào — tính là rơi. */
   imageUnmerged?: number | null;
+  /** GT8: bài rổ hàng (liệt kê nhiều căn) — không thành tin rao một căn, đếm riêng; vắng ở khối trước GT8. */
+  basket?: number | null;
+  /** GT8: bài bảng giá quảng cáo theo khoảng — không thành tin rao một căn, đếm riêng; vắng ở khối trước GT8. */
+  ad?: number | null;
 };
 
 export type SourceFlow = StageCounts & Levels & Branches & {
@@ -143,7 +147,7 @@ const nOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v
 
 /** Ba khoá nhánh của một phần tử khối: khoá có mà không phải số → null; khoá VẮNG (600 chạy trần, khối đời trước) giữ
  * vắng — hình khối giống hệt trước DF6, trang coi vắng như chưa tách nhánh (hasBranches, toReadOf, readOf). */
-const BRANCH_KEYS = ["imageMerged", "inquiry", "imageUnmerged"] as const;
+export const BRANCH_KEYS = ["imageMerged", "inquiry", "imageUnmerged", "basket", "ad"] as const;
 const branchesOf = (x: Record<string, unknown>): Branches =>
   Object.fromEntries(BRANCH_KEYS.filter((k) => k in x).map((k) => [k, nOrNull(x[k])]));
 
@@ -239,7 +243,9 @@ const EMPTY_FACTS: FlowFacts = {
 const recordsSql = (withPost: boolean, withProject = false) => `
   SELECT o.offer_id, o.source, o.kind, o.property_type, o.price_vnd, o.area_m2, o.bedrooms, o.confidence,
          o.n_reposts, o.first_seen::text, o.last_seen::text,
-         a.name AS ward, m.name AS market,
+         -- DF7 (DA14 chi-so-muc-gan): «Phường» chỉ khi khu cấp phường; tin chỉ tới tỉnh/thành hiện tỉnh ở «Thị trường», ô phường trống.
+         CASE WHEN a.region_type = 'submarket' THEN a.name END AS ward,
+         CASE WHEN a.region_type = 'market' THEN a.name ELSE m.name END AS market,
          -- Mức nhận diện cùng luật 600_data_flow.sql (đoạn LOCATED_PENDING, UNIQUE_ID). Định vị cấp dự án (DV7): máy thu đã áp
          -- 105 đọc nguồn chung offer_project — cùng nguồn với ô Định vị và bậc B2; cloud không có view nên không tin nào tới.
          -- Gắn căn: chưa có bảng nối (V9). Cloud không có cột unit_number, street_number → đọc qua to_jsonb.

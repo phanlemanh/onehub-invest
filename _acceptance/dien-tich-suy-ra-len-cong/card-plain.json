@@ -1,0 +1,6 @@
+{
+  "feature_plain": "Tin S03 chưa ghi m² nay hiện trên danh sách Bán, Cho thuê của Invest với dải diện tích có nhãn «suy ra» (tin bán kèm khoảng giá/m² suy ra); tin này không vào bộ lọc diện tích.",
+  "decisions": [
+    {"id": "E7", "q": "Thẻ tin và trang tin hiện dải «≈ … m² · suy ra» đúng như ảnh chứng?", "why": "Đây là chỗ duy nhất máy không tự chấm được: người xem có hiểu dải là số suy ra, không phải số tin đăng ghi."}
+  ]
+}

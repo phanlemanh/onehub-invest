@@ -1,0 +1,26 @@
+$ node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T15:54:05Z · tải 12.49
+suite-neu-doi: chạy app — đổi data-api/.env.example (+18 tệp trong vùng)
+
+> src@0.1.0 lint
+> eslint && node eslint-plugin-onehub-ui/check-bare-disables.mjs
+
+
+~/dev/onehub-invest/.claude/worktrees/cham-pb14/app/src/components/user-event-beacon.tsx
+  51:6  warning  React Hook useEffect has missing dependencies: 'kind' and 'payload'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+~/dev/onehub-invest/.claude/worktrees/cham-pb14/app/src/hooks/use-file-upload.ts
+  266:5  warning  React Hook useCallback has a missing dependency: 'onError'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+~/dev/onehub-invest/.claude/worktrees/cham-pb14/app/tests/gia-tot-du-an-doc.test.tsx
+  239:19  warning  '_bo' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+~/dev/onehub-invest/.claude/worktrees/cham-pb14/app/tests/khu-trung-anh.test.tsx
+  12:10  warning  'chuKhongLink' is defined but never used  @typescript-eslint/no-unused-vars
+
+~/dev/onehub-invest/.claude/worktrees/cham-pb14/app/tests/ops-duyet-hop-hang-muc.test.tsx
+  76:5  warning  'lamMoi' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+__EXIT=0 · 17s

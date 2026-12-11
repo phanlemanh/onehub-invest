@@ -188,10 +188,17 @@ test("PL46-AC-6 parsePost và laYeuCau đọc chữ kiểu y như trước PL46 
     }
   }
   // transform-fb (S05), đường ảnh, eval-classify, yeu-cau.mjs gọi parser như cũ: tệp không đổi so với mốc.
-  for (const tep of ["pipeline/transform-fb.mjs", "pipeline/lib/vlm-anh.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs"]) {
+  for (const tep of ["pipeline/transform-fb.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs"]) {
     const doi = git("diff", "--name-only", GOC_PL46, "--", path.join(PIPE, "..", tep)).trim();
     assert.equal(doi, "", `đường gọi đổi so với trước PL46: ${tep}`);
   }
+  // Đường ảnh (vlm-anh.mjs): GT2 lop-bai-dang-chung đổi phần ghép ảnh của tệp (lớp lần đăng), không đổi đường gọi parser — so đúng
+  // các dòng nhắc hàm của transform-zalo.mjs, kèm đối chứng: phép lọc phải bắt được ít nhất một dòng ở cả hai phía.
+  const dongParser = (src) => src.split("\n").filter((l) => /\b(parsePost|laYeuCau|coDauHieuBds|gatSo|docBaiS03|LUAT_PL44)\b|transform-zalo/.test(l));
+  const vlmGoc = dongParser(git("show", `${GOC_PL46}:pipeline/lib/vlm-anh.mjs`));
+  const vlmNay = dongParser(readFileSync(path.join(PIPE, "lib", "vlm-anh.mjs"), "utf8"));
+  assert.ok(vlmGoc.length > 0, "đối chứng: phép lọc dòng gọi parser rỗng ở mốc");
+  assert.deepEqual(vlmNay, vlmGoc, "đường gọi parser đổi so với trước PL46: pipeline/lib/vlm-anh.mjs");
 });
 
 // ---- AC-9: nhánh bài trên Ops (Hỏi-1 «Thêm») ----
@@ -210,7 +217,8 @@ test("PL46-AC-9 dòng quyết nhánh của nhanh-bai-s03 giữ nguyên văn mố
   const nay = readFileSync(path.join(PIPE, "lib", "nhanh-bai-s03.mjs"), "utf8");
   const goc = git("show", `${GOC_PL46}:pipeline/lib/nhanh-bai-s03.mjs`);
   assert.ok(goc.includes(DONG_QUYET), "mốc không còn dòng quyết nhánh — sửa hằng DONG_QUYET của test");
-  assert.ok(nay.includes(DONG_QUYET), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");
+  // GT8 (ro-quang-cao-ngoai-so-tin, Hỏi-2 + phán GS 01/12): nhánh Yêu cầu nay theo nhanBaiS03 — đích đột biến DF6-AC-1 là dòng mới.
+  assert.ok(nay.includes('if (nhan === "tim") return NHANH.yeuCau;'), "dòng quyết nhánh của nhanh-bai-s03.mjs đã đổi");
 });
 
 // ---- tangLoai (lát nhãn s03-loai-tin, đối chiếu SLT-DC-9) cùng chữ đọc với transform ----

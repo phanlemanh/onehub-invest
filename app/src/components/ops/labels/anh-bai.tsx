@@ -14,7 +14,8 @@ import type { GhepHien } from "@/lib/labels-anh"
 /**
  * Ảnh của bài trên thẻ gắn nhãn (chuyển thể @reui/c-attachment-3, cùng kiểu với ops/review-photos.tsx, thêm ô tải và Thử lại).
  * `anh` chỉ là đường `/api/zalo-media?nhan=&anh=`, không có URL gốc. Ảnh hỏng không chặn gắn nhãn.
- * `ghep` là kết quả luật PL28: ảnh và chữ ghép theo thời gian, nên phải ghi rõ là suy ra.
+ * `ghep` là lần đăng của bài (pipeline/lib/lan-dang.mjs): ảnh nối với chữ theo thời gian nên ghi rõ là suy ra; ảnh cùng mã album thì
+ * thêm nhãn «M ảnh cùng album».
  */
 export function AnhBai({ anh, soLinkKhac, coChu, ghep = null }: { anh: string[]; soLinkKhac: number; coChu: boolean; ghep?: GhepHien | null }) {
   const [xem, setXem] = useState<number | null>(null)
@@ -27,13 +28,17 @@ export function AnhBai({ anh, soLinkKhac, coChu, ghep = null }: { anh: string[];
       {ghep?.suyRa ? (
         <div className="flex flex-wrap items-center gap-1.5" data-labels-ghep="">
           <Badge variant="info-light">Ghép suy ra · {fmtInt(anh.length)} ảnh</Badge>
+          {ghep.soAnhAlbum ? <NhanAlbum so={ghep.soAnhAlbum} /> : null}
           {ghep.soChuGan > 1 ? (
             <Badge variant="warning-light" data-labels-ghep-nhieu="">Có {fmtInt(ghep.soChuGan)} tin chữ trong 2 phút, máy chọn tin gần nhất</Badge>
           ) : null}
         </div>
       ) : null}
       {ghep?.khongChu && anh.length > 0 ? (
-        <p className="text-muted-foreground text-xs" data-labels-ghep-khong-chu="">Không có tin chữ trong 2 phút</p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <p className="text-muted-foreground text-xs" data-labels-ghep-khong-chu="">Không có tin chữ trong 2 phút</p>
+          {ghep.soAnhAlbum ? <NhanAlbum so={ghep.soAnhAlbum} /> : null}
+        </div>
       ) : null}
       {anh.length ? (
         <AttachmentGroup role="group" aria-label="Ảnh của bài">
@@ -71,6 +76,11 @@ export function AnhBai({ anh, soLinkKhac, coChu, ghep = null }: { anh: string[];
       </Dialog>
     </div>
   )
+}
+
+/** Ảnh gửi cùng một album của Zalo: bằng chứng từ nguồn, khác «suy ra» theo giờ. Không mang mã bài. */
+function NhanAlbum({ so }: { so: number }) {
+  return <Badge variant="info-light" data-labels-ghep-album="">{fmtInt(so)} ảnh cùng album</Badge>
 }
 
 function OAnh({ src, thuTu, onXem }: { src: string; thuTu: number; onXem: () => void }) {
