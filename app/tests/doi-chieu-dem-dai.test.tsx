@@ -10,8 +10,14 @@ import pg from "pg"
 import { pool } from "../src/lib/db"
 import * as offersPublic from "../src/lib/offers-public"
 import { CAU_DEM, HIEN, cauDemVoi, coDaiTren, cungAnhChup, doiChieuDem, filters, hienVoi, type DemDoc } from "./helpers/doi-chieu-dem"
+import { boQuaTrongSuiteChung } from "./helpers/suite-chung"
 
 type Offers = typeof import("../src/lib/offers-public")
+
+// DTD-2, DTD-3 đọc toàn bộ tin trên bản chép DB máy thu; ở pha song song của npm test, tệp khác làm DDL trên view sale_offers
+// trong giao dịch (giữ ACCESS EXCLUSIVE tới rollback) nên hai ca chờ khoá. npm test chạy chúng ngay sau pha song song, tuần tự,
+// cùng DB lượt (app/package.json scripts.test; sổ audit-p1-resilience d-20261210T145329Z-29).
+const DTD_PHA = "app_ui pha tuần tự"
 
 const DB = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest"
 const THI_TRUONG = ["vn-hanoi", "vn-hcmc"]
@@ -27,7 +33,7 @@ test("DTD-1 câu đếm: bản không dải giữ nguyên chữ cũ, bản có d
   assert.notEqual(cauDemVoi(true), CAU_DEM)
 })
 
-test("DTD-2 DB có dải: đếm mặc định khớp đường công khai; câu đếm bỏ dải đỏ đúng bằng số tin chỉ có dải", { skip: process.env.CI ? "CI không có dữ liệu thu" : false, timeout: 300_000 }, async (t) => {
+test("DTD-2 DB có dải: đếm mặc định khớp đường công khai; câu đếm bỏ dải đỏ đúng bằng số tin chỉ có dải", { skip: process.env.CI ? "CI không có dữ liệu thu" : boQuaTrongSuiteChung(DTD_PHA), timeout: 300_000 }, async (t) => {
   const c = new pg.Client({ connectionString: DB })
   await c.connect()
   try {
@@ -112,7 +118,7 @@ async function demDuongChay(c: pg.Client, m: Offers, trongAnh: boolean): Promise
   return dem
 }
 
-test("DTD-3 trong ảnh chụp của thước đường đọc chạy trên client thước; ngoài ảnh chụp tắt JIT trên client riêng; bản phá gỡ rào đỏ", { skip: process.env.CI ? "CI không có dữ liệu thu" : false, timeout: 120_000 }, async (t) => {
+test("DTD-3 trong ảnh chụp của thước đường đọc chạy trên client thước; ngoài ảnh chụp tắt JIT trên client riêng; bản phá gỡ rào đỏ", { skip: process.env.CI ? "CI không có dữ liệu thu" : boQuaTrongSuiteChung(DTD_PHA), timeout: 120_000 }, async (t) => {
   const c = new pg.Client({ connectionString: DB })
   await c.connect()
   try {

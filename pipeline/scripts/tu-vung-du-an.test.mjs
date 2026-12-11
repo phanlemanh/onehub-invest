@@ -244,7 +244,7 @@ const TEP_QUY_MO = ["CONTEXT.md", ...Object.values(ADR), MAPPINGS];
 function kiemQuyMo(docs) {
   for (const [p, t] of Object.entries(docs))
     t.split("\n").forEach((l, i) => {
-      if (/khu đô thị/iu.test(l) && !l.includes("quy mô")) throw new Error(`TV39-AC-6 ${p}:${i + 1} khu đô thị không ở nghĩa quy mô`);
+      if (/khu đô thị/iu.test(l) && !/quy mô/iu.test(l)) throw new Error(`TV39-AC-6 ${p}:${i + 1} khu đô thị không ở nghĩa quy mô`);
     });
 }
 const vocab = (root, ...a) => spawnSync(process.execPath, [join(REPO, "pipeline", "vocab.mjs"), "--root", root, ...a], { encoding: "utf8" });

@@ -47,6 +47,7 @@ export const API_SURFACE: ApiSurfaceEntry[] = [
   { route: "v1/ops/change-requests", methods: ["GET", "POST"], mode: "ops-session", note: "sổ Lệnh (TV4) — GET lenh.xem từ viewer kèm last_pull_at; POST lenh.gui từ ops, source.resume còn đòi isAdmin (chặt hơn sổ)" },
   { route: "v1/ops/change-requests/[id]/decide", methods: ["POST"], mode: "admin", note: "duyệt hoặc từ chối lệnh (TV4) — lenh.duyet; lệnh nhắm S03 cần người duyệt khác người gửi" },
   { route: "v1/ops/change-requests/pull", methods: ["GET"], mode: "machine", note: "máy thu kéo lệnh đã duyệt bằng token máy ops:pull (TV4, ADR-0015 §2)" },
+  { route: "v1/ops/dead-man", methods: ["GET"], mode: "machine", note: "job dead-man ngoài máy (VH4) đọc ba giá trị pushed_at, s03.connected, s03.down_since bằng token máy ops:dead-man" },
   { route: "v1/ops/truthful-coverage", methods: ["GET"], mode: "ops", note: "độ phủ nói thật" },
   { route: "v1/ops/review/[id]/decide", methods: ["POST"], mode: "ops-session", note: "quyết thẻ duyệt — review.decide: vai ops, không bearer (TV1)" },
   { route: "v1/ops/labels", methods: ["GET", "POST"], mode: "ops-session", note: "gắn nhãn đánh giá mù — label.write: vai ops, không bearer; chỉ máy thu (PL7)" },

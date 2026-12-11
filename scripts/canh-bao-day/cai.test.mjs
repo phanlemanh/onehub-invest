@@ -3,7 +3,7 @@
 // thật, không gọi GitHub, không chạm Zalo/OpenClaw. Ca «VH1b-AC-n» ↔ evals.yaml E1–E6 (config:executors.test.vh1b_*).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -126,13 +126,19 @@ describe("VH1b-AC-1 plist", { skip: !coPlutil && "không có /usr/bin/plutil (ch
 
   test("VH1b-AC-1 cai.mjs ve chạy thật (không tiêm): node tuyệt đối của tiến trình, WorkingDirectory = gốc kho, bọc = <gốc>/scripts/canh-bao-day/cai-boc.mjs", () => {
     const home = tam("vehome");
+    // VH15: node lấy như `command -v node` và đường mang số phiên bản bị từ chối, nên PATH của tiến trình (CI: hostedtoolcache/<phiên
+    // bản>) không dùng được ở đây — dựng <tạm>/bin/node là symlink ổn định tới node của tiến trình, đặt đầu PATH.
+    const bin = path.join(tam("vebin"), "bin");
+    mkdirSync(bin);
+    symlinkSync(process.execPath, path.join(bin, "node"));
     // cwd là thư mục tạm: gốc mặc định phải theo vị trí cai.mjs, không theo thư mục đang đứng.
-    const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", cwd: home, env: { PATH: process.env.PATH, HOME: home } });
-    assert.equal(r.status, 0, r.stderr);
+    const r = spawnSync(process.execPath, [CAI, "ve"], { encoding: "utf8", cwd: home, env: { PATH: `${bin}:${process.env.PATH}`, HOME: home } });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
     const { lintOk, obj } = docPlist(r.stdout);
     assert.ok(lintOk, "plutil -lint đỏ");
     const goc = realpathSync(path.resolve(HERE, "../.."));
-    assert.deepEqual(obj.ProgramArguments, [process.execPath, path.join(goc, "scripts/canh-bao-day/cai-boc.mjs")]);
+    assert.deepEqual(obj.ProgramArguments, [path.join(bin, "node"), path.join(goc, "scripts/canh-bao-day/cai-boc.mjs")]);
+    assert.equal(obj.EnvironmentVariables.PATH.split(":")[0], bin, "PATH của plist mở đầu bằng thư mục chưa giải symlink");
     assert.ok(path.isAbsolute(obj.ProgramArguments[0]), "node phải là đường tuyệt đối");
     assert.equal(obj.WorkingDirectory, goc);
     assert.equal(obj.EnvironmentVariables.CANH_BAO_TOKEN_TEP, path.join(home, ".config/onehub/canh-bao-day.token"));
