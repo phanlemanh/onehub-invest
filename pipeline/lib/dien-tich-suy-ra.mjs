@@ -47,6 +47,49 @@ export function oChan(bang, { nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThi
   }
   return chan;
 }
+/** HT64 (Cổng Phạm vi 11/12, Mạnh «duyệt»): Hỏi-1 = B — bỏ vế cả loại; Hỏi-2 = vùng đệm 2 điểm. oChan ở trên giữ nghĩa luật A. */
+export const LUAT = Object.freeze({ A: "A", B: "B", C: "C" });
+export const LUAT_DANG_CHAY = LUAT.B;
+export const VUNG_DEM = 0.02;
+export const LY_DO_CHAN = Object.freeze({ duoi: "duoi-nguong", dem: "vung-dem", caLoai: "ca-loai" });
+
+/**
+ * Phán ô chặn của lượt (HT64). Ô ≥ toiThieuMuc tin thử: tỉ lệ < nguong → `duoi-nguong`; ô có trong `truoc` (ô chặn của dòng sổ
+ * `dtsr:dai` lượt trước) mà nguong ≤ tỉ lệ < nguong + h → `vung-dem` (giữ chặn, không chặn mới). Ô < toiThieuMuc không phán riêng.
+ * Luật A: phần còn lại của loại (ô không bị chặn) < nguong → chặn mọi mức của loại (như oChan). Luật C: MỌI tin thử của loại gộp
+ * lại (kể cả ô đã chặn) < nguong → chặn mọi mức còn lại của loại. Luật B: không vế cả loại. Trả [{ o, trung, n, ly_do }].
+ */
+export function phanChan(bang, { luat = LUAT_DANG_CHAY, truoc = [], h = VUNG_DEM, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
+  const daChan = new Set(truoc.map((c) => (typeof c === "string" ? c : c.o)));
+  const chan = [];
+  const conLai = {};
+  const caLoai = {};
+  for (const r of bang) {
+    const n = Number(r.n_thu), t = Number(r.trung), o = `${r.kind}:${r.muc}`;
+    const tong = (caLoai[r.kind] ??= { n: 0, t: 0 });
+    tong.n += n;
+    tong.t += t;
+    if (n >= toiThieuMuc && t / n < nguong) chan.push({ o, trung: t, n, ly_do: LY_DO_CHAN.duoi });
+    else if (n >= toiThieuMuc && daChan.has(o) && t / n < nguong + h) chan.push({ o, trung: t, n, ly_do: LY_DO_CHAN.dem });
+    else {
+      const l = (conLai[r.kind] ??= { n: 0, t: 0 });
+      l.n += n;
+      l.t += t;
+    }
+  }
+  const goc = luat === LUAT.A ? conLai : luat === LUAT.C ? caLoai : {};
+  for (const [k, l] of Object.entries(goc)) {
+    if (l.n >= toiThieuMuc && l.t / l.n < nguong) {
+      for (const m of MUC) if (!chan.some((c) => c.o === `${k}:${m}`)) chan.push({ o: `${k}:${m}`, trung: l.t, n: l.n, ly_do: LY_DO_CHAN.caLoai });
+    }
+  }
+  return chan;
+}
+
+/** Ô không phán được vì dưới toiThieuMuc tin thử — vẫn phát như luật hiện có; dòng log AC-7 liệt kê chúng. */
+export const oNho = (bang, { toiThieuMuc = NGUONG.toiThieuMuc } = {}) =>
+  bang.filter((r) => Number(r.n_thu) < toiThieuMuc).map((r) => `${r.kind}:${r.muc}`);
+
 /** Một dòng chữ cho nhật ký: «ô bị chặn: rent_lt:toa 92/116; …» (rỗng → «không ô nào bị chặn»). */
 export const chuChan = (chan) => (chan.length ? `ô bị chặn (dưới ngưỡng ${NGUONG.trung * 100} %): ${chan.map((c) => `${c.o} ${c.trung}/${c.n}${c.caLoai ? " (cả loại)" : ""}`).join("; ")}` : "không ô nào bị chặn");
 
