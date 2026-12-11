@@ -95,3 +95,9 @@ Quét hình thái thủ công (không dạng bài toán lớn: bốn trục rờ
 - AC3 xét lại ảnh rời tin, AC4 cổng ảnh không giữ dữ liệu, AC5 khuôn trả lời cổng ảnh — hàng riêng, chưa mở.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-11:
+  - Ngoài-1: Chỗ gọi mới quên đưa danh sách tên nguồn thì khoá ảnh được tạo mà không soát; bước che và bộ chặn vẫn dừng lượt đồng bộ, không lộ dữ liệu.
+  - Ngoài-3: Chiều đỏ của phép kiểm bộ chặn có thể báo xanh nhầm khi lượt dừng vì lý do khác; một ca khác trong bộ kiểm đã bắt đúng chỗ này.
+  - Ngoài-4: Phép kiểm bộ chặn chưa tự chứng rằng bộ chặn ném khi bỏ chừa; nếu bộ chặn về sau bỏ sót tên ngắn thì phép kiểm vẫn xanh.
+  - object_key dùng lại: Khi hai tin dùng chung một ảnh, tên tệp đã đẩy được dùng lại mà không soát lại tên nguồn; tên cũ trùng một đoạn dài thì lượt đồng bộ dừng, không gửi gì lên.
