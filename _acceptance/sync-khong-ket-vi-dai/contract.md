@@ -5,7 +5,7 @@ slug: sync-khong-ket-vi-dai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-11
 design_doc: docs/superpowers/specs/2026-12-11-sync-khong-ket-vi-dai-design.md
