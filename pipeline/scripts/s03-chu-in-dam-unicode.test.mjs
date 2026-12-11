@@ -188,10 +188,17 @@ test("PL46-AC-6 parsePost và laYeuCau đọc chữ kiểu y như trước PL46 
     }
   }
   // transform-fb (S05), đường ảnh, eval-classify, yeu-cau.mjs gọi parser như cũ: tệp không đổi so với mốc.
-  for (const tep of ["pipeline/transform-fb.mjs", "pipeline/lib/vlm-anh.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs"]) {
+  for (const tep of ["pipeline/transform-fb.mjs", "pipeline/lib/eval-classify.mjs", "pipeline/lib/yeu-cau.mjs"]) {
     const doi = git("diff", "--name-only", GOC_PL46, "--", path.join(PIPE, "..", tep)).trim();
     assert.equal(doi, "", `đường gọi đổi so với trước PL46: ${tep}`);
   }
+  // Đường ảnh (vlm-anh.mjs): GT2 lop-bai-dang-chung đổi phần ghép ảnh của tệp (lớp lần đăng), không đổi đường gọi parser — so đúng
+  // các dòng nhắc hàm của transform-zalo.mjs, kèm đối chứng: phép lọc phải bắt được ít nhất một dòng ở cả hai phía.
+  const dongParser = (src) => src.split("\n").filter((l) => /\b(parsePost|laYeuCau|coDauHieuBds|gatSo|docBaiS03|LUAT_PL44)\b|transform-zalo/.test(l));
+  const vlmGoc = dongParser(git("show", `${GOC_PL46}:pipeline/lib/vlm-anh.mjs`));
+  const vlmNay = dongParser(readFileSync(path.join(PIPE, "lib", "vlm-anh.mjs"), "utf8"));
+  assert.ok(vlmGoc.length > 0, "đối chứng: phép lọc dòng gọi parser rỗng ở mốc");
+  assert.deepEqual(vlmNay, vlmGoc, "đường gọi parser đổi so với trước PL46: pipeline/lib/vlm-anh.mjs");
 });
 
 // ---- AC-9: nhánh bài trên Ops (Hỏi-1 «Thêm») ----

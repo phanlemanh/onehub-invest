@@ -7,12 +7,13 @@
 // Một giao dịch mỗi lượt, khoá advisory riêng: upsert theo media_key (dòng không đổi giữ nguyên dấu thời gian), xoá dòng
 // của đúng các nguồn được gọi mà lượt này không sinh ra (bài gom sang tin khác, tin nghỉ, ảnh bị gỡ). Mỗi nguồn một dòng
 // dq_check_results `media:local-file` (ADR-0011 điều 6 cho cột ngoài DD local_file).
-// PL28: S03 còn nối ảnh của bài chỉ-ảnh vào offer của bài chữ gần nhất cùng người (baiAnhCuaTin, lib/gop-anh.mjs).
+// PL28: S03 còn nối ảnh của bài chỉ-ảnh vào offer của bài chữ gần nhất cùng người (baiAnhCuaTin). GT2: cặp ảnh → chữ lấy từ lớp
+// lần đăng chung (lib/lan-dang.mjs), cùng lớp với đọc ảnh bằng model và màn gắn nhãn.
 // Bảng chỉ ở máy thu — KHÔNG sync cloud (media_url S06 mang tên miền nguồn, tầng A).
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { ganBaiAnh, laChiAnh } from "./lib/gop-anh.mjs";
+import { capAnhChu, docAlbum, kemAlbum, lanDang } from "./lib/lan-dang.mjs";
 import { loadStgPosts } from "./lib/test-posts.mjs";
 import { mediaRowsFromAd, mediaRowsFromPosts } from "./media-rows.mjs";
 
@@ -60,12 +61,11 @@ export async function baiAnhCuaTin(c) {
   const { rows: tin } = await c.query(`SELECT offer_id, post_ids FROM sale_offers WHERE source = 'S03'`);
   const offerCua = new Map();
   for (const t of tin) for (const id of t.post_ids ?? []) offerCua.set(id, t.offer_id);
-  const { posts } = await loadStgPosts(c, "zalo");
-  const chu = posts.filter((p) => !laChiAnh(p.text));
-  const anh = posts.filter((p) => laChiAnh(p.text));
-  const luc = new Map(anh.map((p) => [p.post_id, new Date(p.posted_at).getTime()]));
+  const { posts: bai } = await loadStgPosts(c, "zalo");
+  const posts = kemAlbum(bai, await docAlbum(c));
+  const luc = new Map(posts.map((p) => [p.post_id, new Date(p.posted_at).getTime()]));
   const theoTin = new Map();
-  for (const [anhId, chuId] of ganBaiAnh(chu, anh)) {
+  for (const [anhId, chuId] of capAnhChu(lanDang(posts))) {
     const offerId = offerCua.get(chuId);
     if (!offerId) continue;
     if (!theoTin.has(offerId)) theoTin.set(offerId, []);
@@ -87,12 +87,20 @@ export async function baiAnhCuaTin(c) {
  * trùng tệp, URL hay băm nội dung với ảnh đã có; media_order nối tiếp.
  */
 function noiSau(cua, them) {
+  const trung = khoaTrungMedia(cua);
+  return them.filter((r) => !trung(r)).map((r, i) => ({ ...r, media_order: cua.length + i }));
+}
+
+/**
+ * Luật trùng của `noiSau`: dòng ảnh ghép trùng tệp, URL (kể cả URL đã khử) hay băm nội dung với một dòng đã có của tin.
+ * Tách ra để lệnh đo GT2 (do-lan-dang.mjs) không tính thiếu những ảnh ghép mà bước này cố ý bỏ.
+ * @returns {(row: object) => boolean}
+ */
+export function khoaTrungMedia(cua) {
   const tep = new Set(cua.map((r) => r.local_file).filter(Boolean));
   const url = new Set(cua.flatMap((r) => [r.media_url, ...(r.url_da_khu ?? [])]).filter(Boolean));
   const sha = new Set(cua.map((r) => r.sha256).filter(Boolean));
-  return them
-    .filter((r) => !(r.local_file && tep.has(r.local_file)) && !(r.media_url && url.has(r.media_url)) && !(r.sha256 && sha.has(r.sha256)))
-    .map((r, i) => ({ ...r, media_order: cua.length + i }));
+  return (r) => Boolean((r.local_file && tep.has(r.local_file)) || (r.media_url && url.has(r.media_url)) || (r.sha256 && sha.has(r.sha256)));
 }
 
 /** Tập dòng muốn có của các nguồn (tin sống). Chỉ đọc; scripts/do-khu-trung-anh.mjs dùng lại để đo trước khi ghi. */

@@ -9803,6 +9803,32 @@
         "_acceptance/test-suite-db-thu/decisions.jsonl"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh."
+    },
+    {
+      "ma": "HT64",
+      "slug": "sync-khong-ket-vi-dai",
+      "dot": "sync-dai-1112",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT64"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "GC3"
+      ],
+      "cau_giao": "Đồng bộ cloud không dừng cả lượt khi bảng dải diện tích offer_area_band co vì luật chặn của dải suy ra đã ghi sổ, luật chặn không lật qua lại quanh ngưỡng, và luật «dưới 80 % thì chặn cả loại» được xét lại với số tin rời danh sách của từng phương án",
+      "bat_khi": "Cấy một lượt co offer_area_band có dòng sổ của bước dải suy ra: sync qua rào tụt; cùng lượt co không sổ: vẫn dừng; một loại dao động một hai tin quanh ngưỡng qua nhiều lượt nạp: tập ô bị chặn không đổi; số tin thuê dài hạn S03 trong danh sách công khai đo trước, sau bằng lệnh khai ở hợp đồng",
+      "vi_sao": "Sự cố 11/12: lượt nạp S03 04:03Z chặn cả loại rent_lt (173/217 = 79,7 % < 80 %), offer_area_band 2.948 → 460, rào tụt shrinkVerdict dừng mọi lượt sync 04:33Z–07:04Z, 25 bảng cloud đứng ở 04:12Z; gỡ nhanh bằng xoá có lọc trên cloud. Lúc đo lại vẫn 174/218 = 79,8 %, một hai tin thử là lật.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lib/dien-tich-suy-ra.mjs",
+        "pipeline/scripts/dien-tich-suy-ra.mjs",
+        "pipeline/sql/430_dien_tich_suy_ra.sql",
+        "pipeline/transform-zalo.mjs"
+      ],
+      "ghi_chu": "Lời Mạnh 11/12 khoảng 06:55Z qua GS: «Sync cloud, mở hàng sửa bền: mở, xếp sau HT50, xét lại cả luật chặn cả loại ở Cổng Phạm vi». Đổi ngưỡng hay luật chặn cả loại là đổi luật đã ký của GC3 (phán A 02/12, ngưỡng Hỏi-1) — quyết ở Cổng Phạm vi. T3 vì chạm pipeline/sync-cloud.mjs. Thứ tự gộp: sau HT50, trước PL35."
     }
   ],
   "chan_troi": [

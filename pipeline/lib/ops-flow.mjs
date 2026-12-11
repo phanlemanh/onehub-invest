@@ -16,6 +16,9 @@ export function parseLog(text, { now = Date.now() } = {}) {
   const health = {
     connected: null, uptime24h: null, heartbeatAgeMin: null,
     lastHeartbeatAt: null, lastPostAt: null, silentAlert24h: false, driftAlert24h: false,
+    // VH4: mốc dòng DOWN đầu của chuỗi DOWN đang kéo dài (null khi dòng heartbeat cuối là up hay không có heartbeat).
+    // Cùng định nghĩa chuoiDownTu của bộ đẩy VH1 (scripts/lib/canh-bao/doc-nguon.mjs); job dead-man đọc khoá này trên cloud.
+    downSince: null,
   };
   const groups = new Map();
   let up = 0, total = 0;
@@ -26,6 +29,8 @@ export function parseLog(text, { now = Date.now() } = {}) {
     if (!Number.isFinite(t)) continue; // mốc hỏng/cắt cụt: bỏ dòng, không làm hỏng cả lượt đẩy số (ON8 AC-10)
     if (line.includes(" heartbeat ")) {
       health.lastHeartbeatAt = ts;
+      if (line.includes(" up ")) health.downSince = null;
+      else health.downSince ??= ts;
       if (now - t <= 86400000) {
         total++;
         if (line.includes(" up ")) up++;

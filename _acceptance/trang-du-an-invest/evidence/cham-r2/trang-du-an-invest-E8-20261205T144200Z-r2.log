@@ -1,0 +1,58 @@
+▶ CN-AC-1 ma trận chỗ chứa tên
+  ✔ CN-AC-1 chữ trong thân (0.803959ms)
+  ✔ CN-AC-1 <title> (0.129042ms)
+  ✔ CN-AC-1 meta description (0.087708ms)
+  ✔ CN-AC-1 thẻ OG (0.080791ms)
+  ✔ CN-AC-1 aria-label (0.066334ms)
+  ✔ CN-AC-1 title (0.061083ms)
+  ✔ CN-AC-1 alt (0.067208ms)
+  ✔ CN-AC-1 dữ liệu nhúng trong script (0.062542ms)
+  ✔ CN-AC-1 id của phần tử (0.056375ms)
+  ✔ CN-AC-1 href (0.0985ms)
+  ✔ CN-AC-1 viết hoa (0.05425ms)
+  ✔ CN-AC-1 đối chứng: trang sạch ra 0, bỏ <script>, <style> khỏi chữ hiện (0.459416ms)
+  ✔ CN-AC-1 link trang gốc: chỉ đúng khuôn trên trang khai là ngoại lệ, chỗ khác vẫn đỏ (0.327084ms)
+  ✔ CN-AC-2 tiêu đề tin: miễn ở mọi dạng của đúng chuỗi trong danh sách; chữ của cổng trên cùng trang vẫn đỏ (0.453625ms)
+✔ CN-AC-1 ma trận chỗ chứa tên (3.354416ms)
+▶ CN-AC-1 lệnh quét trên máy chủ
+  ✔ CN-AC-1 danh sách trang (0.048625ms)
+  ✔ CN-AC-1 sạch thì thoát 0; tên ở một trang thì thoát 1, gọi tên trang và mã, không in tên (160.309708ms)
+  ✔ CN-AC-4 câu sai, thiếu chữ, vượt trần tiêu đề đều thoát 1 và ghim thông điệp; đối chứng cùng máy chủ sạch thoát 0 (34.400083ms)
+  ✔ CN-AC-1 không đo được thì thoát 2, không tính là sạch: mã 500, trang không có h1, không tới được (281.842458ms)
+✔ CN-AC-1 lệnh quét trên máy chủ (476.777791ms)
+▶ DA13-E8 trang dự án trong thước quét
+  ✔ DA13-E8 tên nguồn cấy vào ô chủ đầu tư: đỏ đúng trang dự án, không in tên; đối chứng sạch thoát 0 (7.757291ms)
+  ✔ DA13-E8 không có slug dự án (DB chưa có hồ sơ, trang Bán không có liên kết dự án): không đo được, thoát 2 (3.78475ms)
+✔ DA13-E8 trang dự án trong thước quét (11.630792ms)
+▶ CN-AC-3 thước tĩnh trên mã các trang
+  ✔ CN-AC-3 lối vào: mọi tệp Next nạp theo quy ước của cổng, gồm layout đăng ký, trang lỗi, trang không tìm thấy; không có ops, api (1.078959ms)
+  ✔ CN-AC-3 cây thật: 0 chỗ trúng, đi tới các tệp dùng chung (273.724875ms)
+  ✔ CN-AC-3 hồi quy: mã trước khi sửa của hai chỗ từng lọt bị bắt đúng dòng (27.555625ms)
+  ✔ CN-AC-3 chiều đỏ: chữ JSX (1.152084ms)
+  ✔ CN-AC-3 chiều đỏ: aria-label (1.134083ms)
+  ✔ CN-AC-3 chiều đỏ: khoá object (0.763042ms)
+  ✔ CN-AC-3 chiều đỏ: khoá value (0.671459ms)
+  ✔ CN-AC-3 chiều đỏ: template khoá value (0.722333ms)
+  ✔ CN-AC-3 chiều đỏ: biến chuỗi (1.031375ms)
+  ✔ CN-AC-3 chiều đỏ: biến template (2.369875ms)
+  ✔ CN-AC-3 chiều đỏ: biến ternary (0.95125ms)
+  ✔ CN-AC-3 chiều đỏ: mảng trong biến (0.737583ms)
+  ✔ CN-AC-3 chiều đỏ: hằng trong tệp .ts (0.670792ms)
+  ✔ CN-AC-3 chiều đỏ: return trong tệp .ts (0.604917ms)
+  ✔ CN-AC-3 đối chứng xanh: chú thích (0.68425ms)
+  ✔ CN-AC-3 đối chứng xanh: định danh (0.632416ms)
+  ✔ CN-AC-3 đối chứng xanh: câu SQL (0.602208ms)
+  ✔ CN-AC-3 đối chứng xanh: tên bảng trần (0.606166ms)
+  ✔ CN-AC-3 đối chứng xanh: trường liền khối (0.588875ms)
+  ✔ CN-AC-3 đối chứng xanh: phép so (0.585625ms)
+  ✔ CN-AC-3 tệp mà trang không import thì ngoài phạm vi; trang mới tự vào lối vào (0.8365ms)
+  ✔ CN-AC-7 mã trang không đọc bảng, hàm số S02; chiều đỏ trên fixture (179.659291ms)
+✔ CN-AC-3 thước tĩnh trên mã các trang (497.734ms)
+ℹ tests 42
+ℹ suites 4
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1132.095708
