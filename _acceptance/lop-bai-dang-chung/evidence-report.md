@@ -7,7 +7,7 @@ reason: "Vòng 7 ở 2822ec2b9 (Mạnh «GT2: cho vòng 7» 13:50Z; GS giao 09/1
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2822ec2b9103ca49efbb23188cab4e4bbd25f352
+verified_commit: 9175b0677d33502d147c5972538496445012dfd0
 human_signoff: Mạnh 2026-12-10
 ---
 
@@ -300,3 +300,7 @@ Round 4: ở 60f8472a9, vòng thêm theo lời Mạnh «Cho chấm vòng 4» (ph
 Round 5: ở bc50c5dee, theo lời Mạnh «Cho vòng 5» (phiên U1) — E13c xanh (bản sửa da6f7a78e). E6 (AC-5, thước vừa siết) đỏ: 6/53 bài tập đọc lệch sha256; chẩn đoán: gán ảnh không đổi, thứ tự ảnh ghép đổi nên trần 4 ảnh cắt khác tập ở 3 bài. E13a đỏ ca E4b có sẵn trên main. Mọi eval khác xanh; E9 không chạy. Kit thêm một phát hiện đo lường trong hợp đồng (AC-8). REJECT.
 Round 6: ở 414327439, theo lời Mạnh «Cho vòng 6» (phiên U1) — E6 xanh (bản sửa 00b103e51: 0 khoá lệch, ca thuần trần 4 xanh). E10 (AC-8) và E11 (AC-9) đỏ: do-lan-dang thiếu 24 ảnh ở nơi transform; gốc ở thước — tin GT9 đúc từ bài chỉ có ảnh bị đòi cả album của lần đăng không có bài chữ. E13a xanh. Mọi eval khác xanh; E9 chưa chạy. REJECT.
 Round 7: ở 2822ec2b9, theo lời Mạnh «GT2: cho vòng 7» — bản sửa thước do-lan-dang (2cbd06862: chỉ đòi ảnh của lần có bài chữ thuộc tin); soát 24 ảnh thoát 0 (30/30 thuộc tin GT9 bài-chỉ-ảnh). E10, E11 xanh (transform thiếu 0); E13a, E13b, E13c, E13d, dc1, E9 xanh; E1, E3, E4, E8 (kit) và E2, E5, E6, E7, E12 (tay) mang từ vòng 6. PASS.
+
+### Re-pin lần 1 — 2026-12-11, do lấy main f07d5c6a
+run_id: repin-20261211T012216Z-91769
+sha: 9175b0677d33502d147c5972538496445012dfd0 · suites: 9 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E9
