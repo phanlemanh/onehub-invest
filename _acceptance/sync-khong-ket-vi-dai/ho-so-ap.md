@@ -84,3 +84,15 @@ grep -E 'offer_area_band|sync xong' logs/cloud-sync.log | tail -5   # lượt sy
 
 Đạt khi: có ít nhất một dòng sổ mới sau giờ gộp; `--kiem-phat` thoát 0; số trên màn lệch số chạy thử không quá 10 %; lượt sync kế
 tiếp xong không dừng ở `offer_area_band`.
+
+## Ghi chú vận hành — DB tạm của lệnh đo
+
+Từ vòng 2, `pipeline/scripts/dien-tich-suy-ra-db.sh` đặt tên DB tạm có đuôi số tiến trình (`oneinvest_p2_gc2_tn_<pid>`, `…_kd_<pid>`,
+`…_ht64_dm_<pid>`), bẫy thoát xoá đúng DB của lượt mình. Lượt bị giết cứng (`kill -9`, máy tắt) để sót DB mang đuôi số; lượt sau không
+ghi đè nó. Soát DB sót (chỉ liệt kê, không tự xoá; xoá là việc của người sau khi chắc không lượt nào đang chạy):
+
+```bash
+docker exec one-invest-db psql -U oneinvest -At -d postgres -c "SELECT datname FROM pg_database WHERE datname LIKE 'oneinvest_p2_%'"
+```
+
+Giới hạn: lượt đường nền của bộ chấm chạy bản main (tên cố định) cho tới khi HT64 gộp — đuôi số chỉ hết va chạm giữa lượt nhánh và lượt nền.

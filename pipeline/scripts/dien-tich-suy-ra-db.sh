@@ -34,6 +34,11 @@ case "$che_do" in
   dem-man) TEN=oneinvest_p2_ht64_dm ;;
   *) echo "dien-tich-suy-ra-db.sh: chế độ lạ «$che_do» (khong-doi|thu-nguoc|dem-man|chon-nguon)"; exit 2 ;;
 esac
+# HT64 (GS phán 11/12): đuôi số tiến trình — hai lượt cùng chế độ chạy song song (eval của nhánh ∥ đường nền của bộ chấm) không chung
+# DB tạm, bẫy EXIT của lượt này không xoá DB của lượt kia. Lượt bị giết cứng để sót DB đuôi số; soát (chỉ liệt kê, không xoá):
+#   docker exec one-invest-db psql -U oneinvest -At -d postgres -c "SELECT datname FROM pg_database WHERE datname LIKE 'oneinvest_p2_%'"
+TEN="${TEN}_$$"
+[[ "$TEN" =~ ^oneinvest_p2_[a-z0-9_]+$ ]] && [ "${#TEN}" -le 63 ] || { echo "dien-tich-suy-ra-db: tên DB tạm lạ «$TEN»"; exit 2; }
 
 chep() {
   if [ "$NGUON" = oneinvest ]; then bash "$ROOT/db/db-thu.sh" "$TEN"; return; fi
