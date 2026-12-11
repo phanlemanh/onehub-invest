@@ -25,12 +25,13 @@
     },
     {
       "vai": "nhanh",
-      "sha": "6633602db084f1dabcfd989e671db134021675a9",
-      "gio": "2026-12-11T12:14:41Z",
+      "sha": "60edfbc1834419d60fb34ecd8cbb5f2843b3448a",
+      "gio": "2026-12-11T12:45:10Z",
       "phien": "M5.chấm-1",
       "lenh": "git secrets --scan",
       "ma_thoat": 1,
       "dong": [
+        "_acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/contract.md:101",
         "_acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs:53",
         "_acceptance/dien-tich-suy-ra-len-cong/evidence/s4-m5-r2/gc3_app.log:4",
         "_acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md:93",
@@ -81,7 +82,8 @@
         "_acceptance/thuoc-s09-s07-nguon-kho/run-log.jsonl:27",
         "_acceptance/thuoc-s09-s07-nguon-kho/run-log.jsonl:28",
         "_acceptance/thuoc-s09-s07-nguon-kho/run-log.jsonl:29",
-        "_acceptance/thuoc-s09-s07-nguon-kho/run-log.jsonl:30"
+        "_acceptance/thuoc-s09-s07-nguon-kho/run-log.jsonl:30",
+        "scripts/lib/chuoi-ket-noi-gia.mjs:49"
       ]
     }
   ]
