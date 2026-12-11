@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 46f8381cb8498dc19ddef2d16b08391397a62044
+verified_commit: c265dfea4ef6ccfaaad33ead0112b4510ba392ca
 human_signoff: Mạnh 2026-12-10
 ---
 
@@ -193,3 +193,7 @@ Round 4 (f14937f25, 10/12): toàn bộ 12 eval và 6 lệnh suite xanh; verdict 
 ### Re-pin lần 1 — 2026-12-10, do chồng GC3 04f99613 + lấy main 136a0ee3 (GS, Mac mini), đầu 46f8381c
 run_id: repin-20261210T121942Z-88263
 sha: 46f8381cb8498dc19ddef2d16b08391397a62044 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-10, do P1 sửa bốn ca CI đỏ của #744 (scripts 4 ca + KTT-AC-8 bỏ qua trên CI), đầu c265dfea
+run_id: repin-20261210T141007Z-80998
+sha: c265dfea4ef6ccfaaad33ead0112b4510ba392ca · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): kho-thuoc-tinh-du-an E1
