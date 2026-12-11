@@ -5,7 +5,7 @@ slug: dead-man-ngoai-may
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-08
 design_doc: docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md
@@ -123,3 +123,7 @@ bật, lệnh kiểm một lượt tay (`workflow_dispatch`), cách gỡ và thu
 - `pipeline/lib/ops-flow.mjs` thêm một trường; bản tin cũ trên cloud chưa có `downSince` tới lượt đẩy đầu sau gộp — route
   trả `down_since: null`, `dm-s03` không mở.
 - Lịch GitHub có thể trễ 5–15′ hoặc bỏ lượt; AC-5 đo trên đồng hồ giả.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-10:
+  - Ngoài-1: Ca «thiếu scope» của SL-AC-4 nhận cả 401 lẫn 403, nên không bắt được khi route pull đổi lý do từ chối; cửa vẫn đóng với token thiếu quyền.
+  - Ngoài-2: Bản thử bổ sung cho dm-s03 chỉ phủ sáu tình huống trạng thái S03, chưa phủ hết tổ hợp hiếm.
+  - Ngoài-4: Runtime-map và bảng luật trong design doc vẫn ghi dm-s03 đóng ở lượt lành đầu tiên, trong khi nó chỉ đóng khi S03 nối lại thật.

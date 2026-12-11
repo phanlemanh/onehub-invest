@@ -1,0 +1,7 @@
+{"eval":"E9","sha":"2822ec2b9103ca49efbb23188cab4e4bbd25f352","vong":7,"bat_dau":"2026-12-09T16:40:54Z","may":"M5","khung":"1280x900","ban_chay":"db/db-thu.sh oneinvest_suite_gt2_ui --chay-trong (cụm dùng một lần) · gt2-ui-seed.mjs · dev-ops-account.mjs · next dev :3461","trinh_duyet":"ego lite (ego-browser), đăng nhập tài khoản ops thử; email trên thanh bên che trước khi chụp","buoc":[
+{"buoc":"step1","lat":"gt2-ui-album","che_do":"sáng","nhan":["Ghép suy ra · 2 ảnh","2 ảnh cùng album"],"ma_bai_trong_html":0,"anh":"evidence/E9-step1.png"},
+{"buoc":"step2","lat":"gt2-ui-cu","che_do":"sáng","nhan":["Ghép suy ra · 2 ảnh"],"ma_bai_trong_html":0,"anh":"evidence/E9-step2.png"},
+{"buoc":"step3","lat":"gt2-ui-suy-ra","che_do":"sáng","nhan":["Ghép suy ra · 1 ảnh"],"ma_bai_trong_html":0,"anh":"evidence/E9-step3.png"},
+{"buoc":"step4","lat":"gt2-ui-khong-chu","che_do":"sáng","nhan":["Không có tin chữ trong 2 phút","2 ảnh cùng album"],"ma_bai_trong_html":0,"anh":"evidence/E9-step4.png"},
+{"buoc":"step5","lat":"gt2-ui-album","che_do":"tối","nhan":["Ghép suy ra · 2 ảnh","2 ảnh cùng album"],"ma_bai_trong_html":0,"anh":"evidence/E9-step5.png"}],
+"ghi_chu":"Ô ảnh hiện «Ảnh không tải được» vì seed trỏ tên miền thử example.test (đúng như seed khai). Dòng đầu thẻ hiện ID tài khoản người đăng thử (tầng C), không phải mã bài. Lần khởi next dev đầu tự dừng sau dòng nhắc nâng bản Next.js; khởi lại cùng lệnh thì chạy tiếp."}

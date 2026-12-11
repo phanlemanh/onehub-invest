@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6939ef190dc88e46d0874f16ddc70653d8a27c65
-human_signoff: Mạnh 2026-11-30
+verified_commit: ec8c13d34203ec3ca5e416721b483d3423414688
+human_signoff: Mạnh 2026-12-11
 ---
 
 # Evidence Report: audit-p1-resilience
@@ -195,3 +195,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 5: toàn bộ 12 eval và 7 lệnh suite xanh; không eval nào có phương sai. Lịch sử các round trước nằm trong run-log.jsonl của feature.
+
+### Re-pin lần 1 — 2026-12-10, do ghim trọn trên Mac mini sau nới trần SLT-DC-7/9 và DTD tuần tự (chờ Mạnh duyệt hai đổi phép đo), bản chép DB lượt chưa có 171 (GS chấp nhận), PR #621
+run_id: repin-20261210T152806Z-49026
+sha: ec8c13d34203ec3ca5e416721b483d3423414688 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng
