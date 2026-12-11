@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8cf4210430b83f04cf91014049c53a2c56fbd265
-human_signoff:
+human_signoff: Mạnh 2026-12-12
 ---
 
 # Evidence Report: chuoi-ket-noi-gia-khong-bi-git-secrets-bat

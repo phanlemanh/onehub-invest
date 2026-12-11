@@ -5,7 +5,7 @@ slug: chuoi-ket-noi-gia-khong-bi-git-secrets-bat
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: docs/superpowers/specs/2026-12-03-chuoi-ket-noi-gia-design.md
@@ -118,3 +118,10 @@ Notes: tệp trong đó không bị báo, mọi tệp khác (kể cả probe kh�
   `scripts/canh-bao-day/kho-nhan.test.mjs:30`.
 - Hai dòng sửa thêm sau khi gộp main b2da23a7f (cùng loại, trỏ cổng chết 127.0.0.1:1; bỏ tài khoản như AC-2, không đổi điều
   ca kiểm): `docs/superpowers/plans/2026-12-05-trang-du-an-invest.md:30`, `scripts/quet-ten-nguon-html.test.mjs:109`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: Probe E3 để lại một worktree git tạm trên máy chấm khi lượt chấm đỏ; người chạy dọn tay.
+  - Ngoài-2: Probe E2 để lại bản chép cây trong thư mục tạm khi lượt chấm đỏ; chỉ tốn chỗ đĩa.
+  - Ngoài-3: Bước kiểm quét M5 vẫn đạt khi tệp hồ sơ đổi sau lượt quét, nên tệp đó có thể bị hook M5 chặn lúc đẩy.
+  - Ngoài-4: Luật của kho bỏ qua mọi địa chỉ localhost bất kể tài khoản, M5 chỉ nhận đúng một tài khoản; dòng lạ bị chặn muộn ở M5.
+  - Ngoài-5: Probe E2, E3 gọi thoát giữa khối try nên worktree tạm còn đăng ký trong kho sau lượt đỏ.
+  - Ngoài-6: Ca CKNG-2 dùng bản chép tay của 13 dòng, không đọc từ cây gốc; E1 mới là phép quét dòng gốc thật.
