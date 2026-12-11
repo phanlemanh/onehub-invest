@@ -310,6 +310,26 @@ SELECT d.toa, d.pn, d.n_mau::int, d.p10::float8, d.p90::float8, m.n_dm::int, rou
 }
 
 /** Bước cuối lượt nạp S03 (sau buocGhepCan): ghi dải trong giao dịch riêng; lỗi chỉ là một dòng cảnh báo, không ném. */
+/**
+ * HT64 AC-8: câu đếm tin thuê dài hạn S03 trên danh sách công khai — chép vế VISIBLE của app/src/lib/offers-public.ts (test
+ * HT64-AC-8/cau-dem so từng vế với mã cổng). `boDai` thay vế diện tích bằng chuỗi cũ `o.area_m2 > 0` (chiều đỏ: không có dải).
+ */
+export const cauDemMan = ({ boDai = false } = {}) => `SELECT count(*) FILTER (WHERE o.area_m2 > 0)::int AS co_so,
+       count(*) FILTER (WHERE NOT coalesce(o.area_m2 > 0, false))::int AS co_dai
+  FROM sale_offers o
+ WHERE o.kind = 'rent_lt' AND o.source = 'S03'
+   AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
+   AND o.price_vnd > 0 AND ${boDai ? "o.area_m2 > 0" : "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"} AND o.area_id IS NOT NULL
+   AND (o.price_vnd >= 500000 AND o.price_vnd < 500000000)
+   AND o.source <> ALL(ARRAY['S02', 'S08'])
+   AND o.last_seen >= now() - interval '30 days'`;
+
+/** Số tin thuê S03 trên màn: `coSo` có m², `coDai` không m² mà có dải (0 khi `boDai`). */
+export async function demMan(client, { boDai = false } = {}) {
+  const { rows: [r] } = await client.query(cauDemMan({ boDai }));
+  return { coSo: r.co_so, coDai: r.co_dai };
+}
+
 /** HT64 AC-7: một dòng log đủ để đọc vì sao bảng dải co mà không mở DB. */
 export const dongLuat = (r) => `dien-tich-suy-ra: luật ${r.luat}, vùng đệm ${Math.round(r.h * 100)} điểm; ${chuChan(r.chan)}; ô chưa đủ mẫu: ${
   r.nho.length ? r.nho.join(", ") : "không"}; còn ${r.remaining ?? "?"} dòng offer_area_band`;
