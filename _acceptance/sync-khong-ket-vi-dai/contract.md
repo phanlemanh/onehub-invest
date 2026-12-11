@@ -5,9 +5,9 @@ slug: sync-khong-ket-vi-dai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, pipeline]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-11
 design_doc: docs/superpowers/specs/2026-12-11-sync-khong-ket-vi-dai-design.md
 ---
 
@@ -113,6 +113,8 @@ Trục × giá trị, số đếm từ DB máy thu và log chạy máy thu 11/12
   79–80 %, và sai số chuẩn của tỉ lệ ở 216 tin thử là khoảng 2,7 điểm. Lối khác:
   - 1 điểm, lật dễ hơn;
   - 3 điểm, ô sát ngưỡng bị chặn lâu hơn.
+
+Đã chốt ở Cổng Phạm vi (Mạnh «duyệt», nhận khuyến nghị): Hỏi-1 = **B** (bỏ vế cả loại), Hỏi-2 = **2 điểm**.
 
 ## Known limits
 
