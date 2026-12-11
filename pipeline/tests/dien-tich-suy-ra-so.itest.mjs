@@ -62,10 +62,14 @@ before(async () => {
 });
 after(async () => {
   if (!c) return;
-  await c.query("UPDATE sale_offer_records SET retired_at = now() WHERE offer_id LIKE 'ht64-%'");
-  await c.query("UPDATE field_assertions SET retracted_at = now() WHERE retracted_at IS NULL AND subject_key LIKE 'S03:ht64p%'");
-  await xoaSo();
-  await c.end();
+  // Rào chỉ-thêm của field_assertions (045/059) đòi lý do rút; c.end() đứng trong finally để lỗi dọn không giữ tiến trình treo.
+  try {
+    await c.query("UPDATE sale_offer_records SET retired_at = now() WHERE offer_id LIKE 'ht64-%'");
+    await c.query("UPDATE field_assertions SET retracted_at = now(), retract_reason = 'thu-ht64-don' WHERE retracted_at IS NULL AND subject_key LIKE 'S03:ht64p%'");
+    await xoaSo();
+  } finally {
+    await c.end();
+  }
 });
 
 test("HT64-AC-0 chạy trong cụm dùng một lần", () => {

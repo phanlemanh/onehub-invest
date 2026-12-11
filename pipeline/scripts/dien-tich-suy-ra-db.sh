@@ -53,6 +53,14 @@ trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/d
 chep
 "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/154_dien_tich_suy_ra_dai.sql" >/dev/null
 echo "dien-tich-suy-ra-db: áp 154 lên $TEN xong"
+# Bản chép DB máy thu có thể cũ hơn main (M5 11/12: chép 09/12 chưa có 158) — view offer_area_band thiếu thì áp 158 + 168 lên bản
+# chép dùng một lần (chỉ hai tệp này định nghĩa view; có rồi thì không áp lại để không đè bản mới hơn).
+if [ "$(sql "SELECT to_regclass('public.offer_area_band') IS NULL")" = t ]; then
+  for m in 158_offer_area_band.sql 168_offer_area_band_nhanh.sql; do
+    "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/$m" >/dev/null
+  done
+  echo "dien-tich-suy-ra-db: bản chép thiếu view offer_area_band — áp 158 + 168 lên $TEN xong"
+fi
 
 if [ "$che_do" = dem-man ]; then
   dsr() { (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs "$@"); }
