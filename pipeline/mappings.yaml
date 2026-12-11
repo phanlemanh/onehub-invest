@@ -201,8 +201,18 @@ canonical:
       note: >
         hướng của căn qua phát biểu (DA40, migration 113) — dùng trục local direction_faces đã khai (GN1, Mạnh 07/11: căn hộ ghi
         hướng ban công, nhà riêng hướng cửa); trigger miền 113 giữ đúng tám mã. Căn góc hai hướng = hai phát biểu, view phân xử
-        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces.
-      checked_on: "2026-11-18"
+        trả mảng. Sáu điều kiện ADR-0011 của trục đã khai ở mục enums.direction_faces. Trên tin (sale_offer_records.direction_faces,
+        TS1 169) CG12 thêm phát biểu từ chữ bài S03, S06 (luật «ban công hướng …»).
+      checked_on: "2026-12-08"
+    view:
+      dd: View
+      note: >
+        view của tin (CG12, migration 170). Tra DD 2.1 02/12: View (Property, danh sách, lookup mở) — dùng tám mã của trục view.
+        Phát biểu là chuỗi mã sắp xếp nối dấu phẩy (khuôn nhãn GN1); trigger miền 170 kiểm từng phần và thứ tự; cột
+        sale_offer_records.view là text[] (string_to_array của giá trị thắng). Chỉ từ chữ bài (e1_rule) ở vòng này. Nội thất và
+        pháp lý của tin là phát biểu furnished (trục furnished_level), documents_available của TS1 (169); CG12 ghi thêm từ chữ bài
+        theo đúng hai trục đó, không mở cột trùng nghĩa (GS phán 08/12).
+      checked_on: "2026-12-08"
     area_id:
       dd: null
       note: >
@@ -548,6 +558,28 @@ enums:
       - { code: universal_property_sub_id, label_vi: "Trục, căn của tin", dd_lookup: UniversalPropertySubId }   # PL36 (131): resource Property, «khoá trục:tầng» hay «khoá trục:*» (ADR-0016 §4)
       - { code: furnished, label_vi: Nội thất, dd_lookup: Furnished }   # TS1 (169): resource Property, giá trị là trục local furnished_level (năm chữ nguồn S06)
       - { code: documents_available, label_vi: Pháp lý, dd_lookup: DocumentsAvailable }   # TS1 (169): resource Property, giá trị là trục local documents_available (chín chữ nguồn S06)
+      - { code: view, label_vi: View, dd_lookup: View }   # CG12 (170): tin, mã trục view sắp xếp (cột text[])
+      # DA15 (171): 20 trường của dự án, phân khu, toà — nơi ghi ở khối node_attributes; documents_available dùng chung dòng của TS1 (169), giá trị ở nút là trục project_documents
+      - { code: unparsed_address, label_vi: Địa chỉ đầy đủ, dd_lookup: UnparsedAddress }
+      - { code: number_of_units_total, label_vi: Tổng số căn, dd_lookup: NumberOfUnitsTotal }
+      - { code: number_of_buildings_total, label_vi: Tổng số toà, dd_lookup: NumberOfBuildingsTotal }
+      - { code: development_status, label_vi: Tiến độ, dd_lookup: DevelopmentStatus }
+      - { code: building_id, label_vi: Mã công trình, dd_lookup: BuildingId }
+      - { code: short_term_rental_allowed_yn, label_vi: Được cho thuê ngắn hạn, dd_lookup: ShortTermRentalAllowedYN }
+      - { code: lease_restrictions_yn, label_vi: Hạn chế cho thuê, dd_lookup: LeaseRestrictionsYN }
+      - { code: certificate_of_occupancy_yn, label_vi: Đủ điều kiện ở, dd_lookup: CertificateOfOccupancyYN }
+      - { code: parcel_number, label_vi: Số thửa đất, dd_lookup: ParcelNumber }
+      - { code: zoning, label_vi: Quy hoạch, dd_lookup: Zoning }
+      - { code: common_interest, label_vi: Hình thức sở hữu, dd_lookup: CommonInterest }
+      - { code: association_name, label_vi: Ban quản trị, dd_lookup: AssociationName }
+      - { code: project_scale, label_vi: Quy mô dự án }
+      - { code: sales_status, label_vi: Tình trạng bán }
+      - { code: handover_date, label_vi: Ngày bàn giao }
+      - { code: construction_start_date, label_vi: Ngày khởi công }
+      - { code: land_use_term, label_vi: Thời hạn sử dụng đất }
+      - { code: land_use_expiration_date, label_vi: Ngày hết hạn sử dụng đất }
+      - { code: delivery_standard, label_vi: Chuẩn bàn giao }
+      - { code: building_coverage_ratio, label_vi: Mật độ xây dựng }
   evidence_tier:
     term_vi: Lớp căn cứ
     dd_field: null
@@ -828,7 +860,7 @@ enums:
   view:
     term_vi: View
     dd_field: View
-    columns: []
+    columns: [sale_offers.view]
     nullable: true
     values:
       - { code: city, label_vi: Thành phố, dd_lookup: City }
@@ -883,10 +915,132 @@ enums:
       - { code: net, label_vi: Thu về (NET) }
       - { code: gom_phi, label_vi: Đã gồm phí }
       - { code: chua_gom_phi, label_vi: Chưa gồm phí }
+  project_scale:
+    term_vi: Quy mô dự án
+    dd_field: null
+    local: true
+    rationale: "extension (DA15, 171) — DD 2.1 không có quy mô dự án; VN: đại đô thị, khu đô thị, cụm toà, toà đơn là bốn cỡ người mua phân biệt; DQ: dq-enum-vocab field_assertions (project_scale)"
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: dai_do_thi, label_vi: Đại đô thị }
+      - { code: khu_do_thi, label_vi: Khu đô thị }  # một cỡ quy mô dự án (TV39: khu đô thị chỉ ở nghĩa quy mô)
+      - { code: cum_toa, label_vi: Cụm toà }
+      - { code: toa_don, label_vi: Toà đơn }
+  sales_status:
+    term_vi: Tình trạng bán
+    dd_field: null
+    local: true
+    rationale: "extension (DA15, 171) — DD 2.1 StandardStatus chỉ cho tin, không cho dự án; VN: chủ đầu tư mở bán theo đợt; DQ: dq-enum-vocab field_assertions (sales_status)"
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: sap_mo_ban, label_vi: Sắp mở bán }
+      - { code: dang_mo_ban, label_vi: Đang mở bán }
+      - { code: da_ban_het, label_vi: Đã bán hết }
+  land_use_term:
+    term_vi: Thời hạn sử dụng đất
+    dd_field: null
+    local: true
+    rationale: "extension (DA15, 171) — DD 2.1 không có thời hạn sử dụng đất; VN: sở hữu lâu dài khác sở hữu có thời hạn (Luật Nhà ở); DQ: dq-enum-vocab field_assertions (land_use_term)"
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: lau_dai, label_vi: Lâu dài }
+      - { code: co_thoi_han, label_vi: Có thời hạn }
+  delivery_standard:
+    term_vi: Chuẩn bàn giao
+    dd_field: null
+    local: true
+    rationale: "extension (DA15, 171) — DD 2.1 không có chuẩn bàn giao; VN: căn bàn giao thô hay hoàn thiện đổi giá mua; DQ: dq-enum-vocab field_assertions (delivery_standard)"
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: tho, label_vi: Thô }
+      - { code: co_ban, label_vi: Cơ bản }
+      - { code: hoan_thien, label_vi: Hoàn thiện }
+      - { code: day_du_noi_that, label_vi: Đầy đủ nội thất }
+  development_status:
+    term_vi: Tiến độ dự án
+    dd_field: DevelopmentStatus
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: proposed, label_vi: Đề xuất, dd_lookup: Proposed }
+      - { code: site_plan_filed, label_vi: Đã nộp quy hoạch, dd_lookup: SitePlanFiled }
+      - { code: site_plan_approved, label_vi: Đã duyệt quy hoạch, dd_lookup: SitePlanApproved }
+      - { code: under_construction, label_vi: Đang xây, dd_lookup: UnderConstruction }
+      - { code: completed, label_vi: Đã hoàn thành, dd_lookup: Completed }
+  common_interest:
+    term_vi: Hình thức sở hữu
+    dd_field: CommonInterest
+    checked_on: "2026-12-04"
+    columns: []
+    nullable: true
+    values:
+      - { code: condominium, label_vi: Sở hữu căn hộ, dd_lookup: Condominium }
+      - { code: planned_development, label_vi: Khu quy hoạch chung, dd_lookup: PlannedDevelopment }
+      - { code: community_apartment, label_vi: Căn hộ sở hữu cộng đồng, dd_lookup: CommunityApartment }
+  project_documents:
+    term_vi: Giấy tờ dự án
+    dd_field: null
+    local: true
+    alias: DocumentsAvailable
+    rationale: "extension giá trị của phát biểu documents_available ở dự án, phân khu, toà (DA15, migration 171): (1) tra DD 2.1 ngày 08/12: DocumentsAvailable là danh sách mở các giấy tờ sẵn có, không có lookup cho giấy tờ dự án VN; (2) đặc trưng VN: sổ hồng, sổ đỏ, quyết định chủ trương, giấy phép xây dựng, đủ điều kiện bán là giấy tờ pháp lý của dự án theo luật VN; (3) migration 171; (4) trigger field_assertions_gia_tri_169 bản 171 xét theo resource: Property dùng trục documents_available (chín mã tin S06, TS1), Subdivision, Complex, Building dùng trục này; (5) khai ở mappings này; (6) DQ: dq-enum-vocab kiểm giá trị phát biểu ở nút theo trục này. Cùng field RESO DocumentsAvailable với TS1, miền giá trị tách theo resource"
+    checked_on: "2026-12-08"
+    columns: []
+    nullable: true
+    values:
+      - { code: so_hong, label_vi: Sổ hồng }
+      - { code: so_do, label_vi: Sổ đỏ }
+      - { code: hop_dong_mua_ban, label_vi: Hợp đồng mua bán }
+      - { code: cho_so, label_vi: Chờ sổ }
+      - { code: quyet_dinh_chu_truong, label_vi: Quyết định chủ trương }
+      - { code: giay_phep_xay_dung, label_vi: Giấy phép xây dựng }
+      - { code: du_dieu_kien_ban, label_vi: Đủ điều kiện bán }
   source:
     values_from: source_registry.code
     note: "controlled vocabulary có sẵn từ migration 012 — không khai trùng ở đây (bộ đọc sổ bỏ qua khoá này)"
-
+# DA15 (171): thuộc tính ghi ở dự án (Subdivision), phân khu (Complex), toà (Building) — chỉ phát biểu, không có cột; đọc qua
+# v_node_attributes và v_project_attributes. Subdivision, Complex là resource local. «noi» là nơi ghi được phép; «tin: true» là trường
+# đã có từ trước ở tin, giữ luật cũ ở đó.
+node_attributes:
+  resources:
+    Subdivision: { dd: null, rationale: "(1) tra DD 2.1 ngày 04/12: không có resource Subdivision; (2) đặc trưng VN: dự án là đơn vị mở bán và pháp lý (ADR-0016 §11); (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    Complex: { dd: null, rationale: "(1) tra DD 2.1 ngày 04/12: không có resource Complex; (2) đặc trưng VN: phân khu là nhánh mở bán riêng trong dự án (ADR-0016 §11); (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+  fields:
+    builder_name: { dd: BuilderName, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    unparsed_address: { dd: UnparsedAddress, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    street_raw: { dd: StreetName, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    street_number: { dd: StreetNumber, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    latitude: { dd: Latitude, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    longitude: { dd: Longitude, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, checked_on: "2026-12-04" }
+    lot_size_area: { dd: LotSizeArea, dd_resource: Building, noi: [Subdivision, Complex], tin: true, checked_on: "2026-12-04" }
+    number_of_units_total: { dd: NumberOfUnitsTotal, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    number_of_buildings_total: { dd: NumberOfBuildingsTotal, dd_resource: Building, noi: [Subdivision, Complex], checked_on: "2026-12-04" }
+    development_status: { dd: DevelopmentStatus, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    documents_available: { dd: DocumentsAvailable, dd_resource: Building, noi: [Subdivision, Complex, Building], tin: true, truc: project_documents, checked_on: "2026-12-08" }
+    building_id: { dd: BuildingId, dd_resource: Building, noi: [Building], checked_on: "2026-12-04" }
+    short_term_rental_allowed_yn: { dd: ShortTermRentalAllowedYN, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    lease_restrictions_yn: { dd: LeaseRestrictionsYN, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    certificate_of_occupancy_yn: { dd: CertificateOfOccupancyYN, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    parcel_number: { dd: ParcelNumber, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    zoning: { dd: Zoning, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    common_interest: { dd: CommonInterest, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    association_name: { dd: AssociationName, dd_resource: Building, noi: [Subdivision, Complex, Building], checked_on: "2026-12-04" }
+    project_scale: { dd: null, noi: [Subdivision], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có ProjectScale; (2) đặc trưng VN: cỡ dự án là cách người mua VN lọc danh mục; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    sales_status: { dd: null, noi: [Subdivision, Complex], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có SalesStatus cho dự án; (2) đặc trưng VN: chủ đầu tư mở bán theo đợt, khác trạng thái từng tin; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    handover_date: { dd: null, noi: [Subdivision, Complex, Building], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có HandoverDate; (2) đặc trưng VN: nhà hình thành trong tương lai, ngày bàn giao quyết dòng tiền; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    construction_start_date: { dd: null, noi: [Subdivision, Complex], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có ConstructionStartDate; (2) đặc trưng VN: mốc khởi công là điều kiện bán và mốc tiến độ; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    land_use_term: { dd: null, noi: [Subdivision, Complex, Building], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có LandUseTerm; (2) đặc trưng VN: sở hữu lâu dài khác có thời hạn (Luật Nhà ở); (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    land_use_expiration_date: { dd: null, noi: [Subdivision, Complex, Building], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có LandUseExpirationDate; (2) đặc trưng VN: đất có thời hạn mất giá dần tới ngày hết hạn; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    delivery_standard: { dd: null, noi: [Subdivision, Complex], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có DeliveryStandard; (2) đặc trưng VN: bàn giao thô hay hoàn thiện đổi giá mua; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
+    building_coverage_ratio: { dd: null, noi: [Subdivision], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có BuildingCoverageRatio; (2) đặc trưng VN: mật độ xây dựng là chỉ tiêu quy hoạch công bố; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
 # Nguồn không bao giờ hiển thị công khai (PB7 data-api-tin-hien-thi): chỗ DUY NHẤT viết danh sách. Bộ sinh phát hằng
 # SOURCE_HIDDEN vào app (luật «tin hiển thị được» của cổng Invest), data-api (/v1/listings), agent và pipeline. Mỗi mục:
 # code (mã S0x của source_registry) · can_cu (luật của kho). Đây là chính sách, không phải field hay enum dữ liệu.

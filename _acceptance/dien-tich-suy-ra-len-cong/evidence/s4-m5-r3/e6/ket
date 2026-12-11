@@ -1,0 +1,14 @@
+[cho] tai 15.10/15.13 cong3456 0
+[cho] tai 9.60/13.56 cong3456 0
+[bat-dau] e6 2026-12-05T08:56:33Z tai 7.59/12.22
+[dung] exit=0
+sale=offer_6cd0715afd95e1fc rent=offer_5f2c2d0c7cbcc18c market=/vn/hanoi ward=vn-hanoi-gia-lam
+dev: 200
+[chup] exit=0
+tat dev: con 0
+[view] bat_dau 2026-12-05T08:59:49Z tai 8.76/10.62
+[view] exit=0 xong 2026-12-05T09:01:23Z tai 8.25/9.92
+[do-soat] exit=0
+gc3-ui-db: đã xoá oneinvest_suite_gc3ui_e6
+cay: 0
+[xong] e6 bat_dau=2026-12-05T08:56:33Z giay=292 tai_luc_xong=8.23/9.89
