@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e7a6ac242a572e91623a671a60295b6d13c2a256
+verified_commit: 8810dfebdbf77dbe4e55bbceb6087f39186acd30
 human_signoff: Mạnh 2026-11-06
 ---
 
@@ -198,3 +198,7 @@ Round 3: mọi eval xanh (E1, E1b, E1c, E2, E3, E4, E5, E6, E7, E8, E9) và sáu
 ### Re-pin lần 1 — 2026-11-06, do hoá cũ do gộp main (#327)
 run_id: repin-20261106T014512Z-70933
 sha: e7a6ac242a572e91623a671a60295b6d13c2a256 · suites: 6 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-11, do HT63 một làn trọn trên Mac mini (bỏ vòng ghép d-33; GS phán 11/12)
+run_id: repin-20261211T121300Z-96976
+sha: 8810dfebdbf77dbe4e55bbceb6087f39186acd30 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
