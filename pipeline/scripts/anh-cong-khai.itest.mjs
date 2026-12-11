@@ -45,6 +45,22 @@ const dau = async () => (await c.query(DAU)).rows[0].md5;
 // DB nguồn của lượt (M5: bản chép máy thu) có thể đã áp 157/163 thật (AC1 áp 11/12). Ca đo «áp rồi lùi» cần trạng thái TRƯỚC 157:
 // lùi trong giao dịch của ca (ROLLBACK cuối ca trả lại nguyên trạng). DB chưa áp thì không làm gì.
 const veTruoc157 = async () => { if ((await c.query(`SELECT to_regclass('media_public') AS r`)).rows[0].r) await c.query(LUI); };
+// Khẳng định TUYỆT ĐỐI «không còn gì của 157»: mốc «trước 157» của ca nay do chính 157-lui dựng, nên so với mốc không bắt được tệp lùi
+// hỏng cùng kiểu. Liệt từng đối tượng 157 tạo — hai bảng, chỉ mục, khoá chính, ràng buộc, cột, kiểu dòng, dòng ref — còn sót; rỗng = sạch.
+const QUAN_HE_157 = ["media_public", "media_anh_kiem", "media_anh_kiem_sha_idx", "media_public_pkey", "media_anh_kiem_pkey", "media_public_mot_anh"];
+async function conLai157() {
+  const { rows: [r] } = await c.query(`SELECT
+      ARRAY(SELECT x FROM unnest($1::text[]) x WHERE to_regclass(x) IS NOT NULL) AS quan_he,
+      ARRAY(SELECT conname::text FROM pg_constraint WHERE connamespace = 'public'::regnamespace
+        AND (conname LIKE 'media\\_public\\_%' OR conname LIKE 'media\\_anh\\_kiem\\_%') ORDER BY 1) AS rang_buoc,
+      ARRAY(SELECT DISTINCT table_name::text FROM information_schema.columns WHERE table_schema = 'public'
+        AND table_name IN ('media_public', 'media_anh_kiem') ORDER BY 1) AS cot,
+      ARRAY(SELECT typname::text FROM pg_type WHERE typnamespace = 'public'::regnamespace AND typname IN ('media_public', 'media_anh_kiem') ORDER BY 1) AS kieu,
+      (SELECT count(*) FROM ref_lookup WHERE lookup_name = 'media_check_result')::int AS l,
+      (SELECT count(*) FROM ref_field_lookup WHERE table_name = 'media_anh_kiem')::int AS f`, [QUAN_HE_157]);
+  return [...r.quan_he.map((x) => `quan hệ ${x}`), ...r.rang_buoc.map((x) => `ràng buộc ${x}`), ...r.cot.map((x) => `cột của ${x}`),
+    ...r.kieu.map((x) => `kiểu dòng ${x}`), ...(r.l ? [`${r.l} dòng ref_lookup media_check_result`] : []), ...(r.f ? [`${r.f} dòng ref_field_lookup media_anh_kiem`] : [])];
+}
 
 // ---- ảnh và tin mồi
 // Bốn mức đỏ cách nhau xa: JPEG rồi WebP làm lệch vài đơn vị (mức 20 từng đọc lại thành 26, nhầm sang nhóm khác).
@@ -110,6 +126,8 @@ const pubCua = async (id) => (await c.query(`SELECT * FROM media_public WHERE re
 // ---- AC-1
 test("ACT-AC-1 áp hai lần: media_public bảy cột + created_at, media_anh_kiem, băm định nghĩa bằng nhau", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
+    await veTruoc157();
+    assert.deepEqual(await conLai157(), [], "ACT-AC-1: trước khi áp 157, DB còn đối tượng của 157 (bước lùi đầu ca để sót)");
     const truoc = await dau();
     await c.query(MIG);
     const lan1 = await dau();
@@ -179,6 +197,7 @@ test("ACT-AC-1 dòng media đã có dòng kiểm vẫn xoá được (transform-
 test("ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần không đổi gì, tệp lùi về đúng 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await veTruoc157();
+    assert.deepEqual(await conLai157(), [], "ACT-AC-1: trước khi áp 157, DB còn đối tượng của 157 (bước lùi đầu ca để sót)");
     const khoa = async () => (await c.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'media_anh_kiem'::regclass AND contype = 'f'
       ORDER BY conname`)).rows.map((r) => r.conname);
     await c.query(MIG);
@@ -196,19 +215,23 @@ test("ACT-AC-1 163: bỏ khoá ngoại sổ kiểm → media, áp hai lần khô
     await c.query(MIG163);
     await c.query(LUI);
     assert.deepEqual((await c.query(`SELECT to_regclass('media_anh_kiem') AS r`)).rows[0].r, null, "ACT-AC-1: 157-lui sau 163 không xoá sổ kiểm");
+    assert.deepEqual(await conLai157(), [], "ACT-AC-1: 157-lui sau 163 để sót đối tượng của 157");
   });
 });
 
 test("ACT-AC-1 tệp lùi về đúng schema trước 157", { timeout: 300_000 }, async () => {
   await trongGiaoDich(async () => {
     await veTruoc157();
+    assert.deepEqual(await conLai157(), [], "ACT-AC-1: trước khi áp 157, DB còn đối tượng của 157 (bước lùi đầu ca để sót)");
     const ref = async () => (await c.query(`SELECT (SELECT count(*) FROM ref_lookup WHERE lookup_name = 'media_check_result')::int AS l,
       (SELECT count(*) FROM ref_field_lookup WHERE table_name = 'media_anh_kiem')::int AS f`)).rows[0];
     const truoc = await dau(), refTruoc = await ref();
     await c.query(MIG);
     const refSau = await ref();
     assert.ok(refSau.l === refTruoc.l + 6 && refSau.f === refTruoc.f + 1, `ACT-AC-1: áp 157 không thêm sáu dòng ref_lookup, một dòng ref_field_lookup — ${JSON.stringify(refSau)}`);
+    assert.deepEqual(refSau, { l: 6, f: 1 }, "ACT-AC-1: sau 157 phải có đúng sáu dòng ref_lookup, một dòng ref_field_lookup");
     await c.query(LUI);
+    assert.deepEqual(await conLai157(), [], "ACT-AC-1: tệp lùi để sót đối tượng của 157");
     assert.equal(await dau(), truoc, "ACT-AC-1: dấu lược đồ sau lùi khác trước 157");
     assert.deepEqual(await ref(), refTruoc, "ACT-AC-1: dòng ref_lookup/ref_field_lookup của 157 còn sau lùi");
   });
@@ -712,7 +735,30 @@ test("AC2-AC-3 chiều đỏ: bản sao lệnh dựng không truyền từ đi�
   });
 });
 
+const URL_SYNC = new URL("../sync-cloud.mjs", import.meta.url);
+/** Đi trọn vòng trên dòng của tin `id`: đọc bằng câu đọc thật của đồng bộ (localReadSql + selectList), rồi che và chặn bằng mô-đun
+ *  `sc` (bản thật hay bản phá). Trả chỗ sai, mỗi chỗ nêu ô; rỗng = hai ô giữ từng byte `giu`, bộ chặn không ném. */
+async function tronVongAC3(sc, id, tu, giu) {
+  const tok = tokensFromEntries(tu);
+  const { rows: lc } = await c.query(`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'media_public' ORDER BY ordinal_position`);
+  const sel = selectList("media_public", lc.map((r) => r.c));
+  const list = selectList("media_public", sel.cols, [], tok, { cheJs: true }).sql;
+  const { rows } = await c.query(localReadSql("media_public", list, await locTinAnh(c)));
+  const data = new Map([["media_public", rows.map((r) => r.j).filter((j) => JSON.parse(j).resource_record_key === id)]]);
+  if (data.get("media_public").length !== 1) return [`câu đọc trả ${data.get("media_public").length} dòng của tin ${id}, cần 1`];
+  const sai = [];
+  sc.cheDuLieu(data, tu, { columns: { media_public: sel.cols } });
+  const ra = JSON.parse(data.get("media_public")[0]);
+  for (const k of ["media_key", "object_key"]) if (ra[k] !== giu[k]) sai.push(`bước che đổi ô media_public.${k}`);
+  try { sc.assertNoSourceNames(data, tok, { columns: { media_public: sel.cols } }); } catch (e) { sai.push(`bộ chặn ném: ${e.message}`); }
+  return sai;
+}
+
 test("AC2-AC-3 đi trọn vòng: từ điển lớn dần sau khi sinh — câu đọc của đồng bộ, bước che và bộ chặn giữ hai ô từng byte", { timeout: 300_000 }, async () => {
+  // Hai bản phá của sync-cloud: bỏ chừa ở bước che, bỏ chừa ở bộ chặn (cùng chỗ cắt với chiều đỏ AC-4, AC-5 của test thuần).
+  const boCheChua = await banSaoMoDun(URL_SYNC,
+    "    if (c0 === 34 && chua[ct] && dungKhuonChua(chua, ct, k, JSON.parse(raw))) continue; // AC2: ô khoá ảnh đúng khuôn — không che\n", "");
+  const boChanChua = await banSaoMoDun(URL_SYNC, "const { j, dai } = chuaDong(ct, j0, entries, chua);", "const { j, dai } = { j: j0, dai: null };");
   await trongGiaoDich(async () => {
     await c.query(MIG);
     const { fn } = modelGia();
@@ -723,22 +769,24 @@ test("AC2-AC-3 đi trọn vòng: từ điển lớn dần sau khi sinh — câu 
     const ds = [tep, khoa];
     let n = 0;
     await dungAnhCongKhai(c, { goc: kho, nguon: ["S03"], dich, goiModel: fn, model: "haiku", runId: "ac2-r3", offerIds: ["ac2-s3"], ngauNhien: () => ds[n++] });
+    const [p] = await pubCua("ac2-s3");
+    assert.deepEqual([p?.media_key, p?.object_key], [khoa, `${tep}.webp`], "AC2-AC-3 đi trọn vòng: dòng ghi phải mang đúng hai chuỗi bộ sinh trả");
     // Từ điển lớn dần: hai tên BỊA 5 ký tự trùng một đoạn của khoá và của tên tệp đã ghi.
     await chenTenBia("Fghij", "S97");
     await chenTenBia("Srqpo", "S96");
     const tu = await docSourceNameEntries(c);
-    const tok = tokensFromEntries(tu);
-    const { rows: lc } = await c.query(`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'media_public' ORDER BY ordinal_position`);
-    const sel = selectList("media_public", lc.map((r) => r.c));
-    const list = selectList("media_public", sel.cols, [], tok, { cheJs: true }).sql;
-    const { rows } = await c.query(localReadSql("media_public", list, await locTinAnh(c)));
-    const data = new Map([["media_public", rows.map((r) => r.j).filter((j) => JSON.parse(j).resource_record_key === "ac2-s3")]]);
-    assert.equal(data.get("media_public").length, 1, "AC2-AC-3 đi trọn vòng: câu đọc phải trả đúng dòng của tin");
-    cheDuLieu(data, tu, { columns: { media_public: sel.cols } });
-    assert.doesNotThrow(() => assertNoSourceNames(data, tok, { columns: { media_public: sel.cols } }), "AC2-AC-3 đi trọn vòng: bộ chặn ném");
-    const ra = JSON.parse(data.get("media_public")[0]);
-    assert.equal(ra.media_key, khoa, "AC2-AC-3 đi trọn vòng: media_key đổi");
-    assert.equal(ra.object_key, `${tep}.webp`, "AC2-AC-3 đi trọn vòng: object_key đổi");
+    // Đối chứng dương: từ điển đọc lại từ DB trúng cả hai ô — không trúng thì phép đo dưới rỗng.
+    assert.ok(findSourceNames(khoa, tu).length > 0, "AC2-AC-3 đi trọn vòng: đối chứng dương — từ điển đọc lại không trúng media_key");
+    assert.ok(findSourceNames(`${tep}.webp`, tu).length > 0, "AC2-AC-3 đi trọn vòng: đối chứng dương — từ điển đọc lại không trúng object_key");
+    const giu = { media_key: khoa, object_key: `${tep}.webp` };
+    assert.deepEqual(await tronVongAC3({ cheDuLieu, assertNoSourceNames }, "ac2-s3", tu, giu), [], "AC2-AC-3 đi trọn vòng: bản thật phải giữ hai ô, bộ chặn không ném");
+    // Chiều đỏ: bản sao bỏ chừa → ca đỏ nêu ô.
+    const saiChe = await tronVongAC3(boCheChua, "ac2-s3", tu, giu);
+    assert.deepEqual(saiChe, ["bước che đổi ô media_public.media_key", "bước che đổi ô media_public.object_key"],
+      `AC2-AC-3 đi trọn vòng chiều đỏ: bản sao bỏ chừa ở bước che phải đổi đúng hai ô — có ${JSON.stringify(saiChe)}`);
+    const saiChan = await tronVongAC3(boChanChua, "ac2-s3", tu, giu);
+    assert.ok(saiChan.length === 1 && /^bộ chặn ném: .*media_public\.(media_key|object_key)/.test(saiChan[0]),
+      `AC2-AC-3 đi trọn vòng chiều đỏ: bản sao bỏ chừa ở bộ chặn phải ném nêu ô — có ${JSON.stringify(saiChan)}`);
     rmSync(d, { recursive: true, force: true });
   });
 });

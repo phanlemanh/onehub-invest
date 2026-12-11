@@ -77,3 +77,26 @@ evals:
     paths: [pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs, pipeline/anh-cong-khai.mjs]
     expected: "exit 0; in 'AC2-AC-9 bộ ghi media_public: 1 (pipeline/anh-cong-khai.mjs)' kèm số tệp đã quét; chế độ --doi-chung dựng cây tạm có bộ ghi thứ hai và cây ấy đỏ nêu đúng tệp, rồi thoát 0"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  # GS phán 11/12 (sau vòng 1 và vòng 2 BLOCKED vì hai suite dài vượt trần công cụ của tác tử chấm): E10, E11 chỉ để mang
+  # long_running cho đúng hai lệnh suite — cmd cùng chuỗi suite_keys để kit gộp một lần chạy, nhật ký ở .acceptance-runs/.
+  # Không đổi câu kiểm nào; paths phủ diff mã của nhánh để không bị carry. Tiền lệ: audit-p1-resilience E12, bai-anh-thanh-tin-s03 E13.
+  - id: E10
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 60
+    layer: backend-effect
+    paths: [pipeline/**]
+    expected: "exit 0; 0 fail — suite pipeline_a (nửa A của npm test pipeline, có test sync-cloud) không hồi quy. Khai riêng để lệnh trùng suite nhận long_running: vòng 2 lệnh này bị công cụ đẩy sang nền sau 600 s, không có kết quả"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 120
+    layer: backend-effect
+    paths: [pipeline/**]
+    expected: "exit 0; 0 fail — suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật, 41–95′ trên M5) không hồi quy. Khai riêng để lệnh trùng suite nhận long_running: vòng 1 và vòng 2 lệnh này chạy quá 30′ chưa xong trong lượt chấm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

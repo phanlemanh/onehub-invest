@@ -3,8 +3,9 @@
 //   node pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs --base origin/main [--doi-chung]
 // Thoát 0 sạch · 1 có vi phạm (hay chiều đỏ không đỏ đúng tên) · 2 không chạy được.
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SLUG = "che-nguon-chua-khoa-anh";
@@ -105,21 +106,56 @@ export function docHunks(diff) {
   return out;
 }
 
-/** Chiều đỏ: ba đầu vào phá cho kiemRanhGioi và một bộ ghi thứ hai cho quetBoGhi; trả danh sách chỗ KHÔNG đỏ đúng tên. */
+/** Đọc một cây đổi từ git: tệp đổi, hai bản sync-cloud, khối đổi trong sync-cloud (`git diff -U0` → docHunks). Lượt thật và ba cây
+ *  phá của chiều đỏ đi cùng hàm này, nên chiều đỏ đo cả bộ đọc diff chứ không chỉ luật trên đầu vào viết tay. */
+export function docCay(goc, cu, moi) {
+  return {
+    tepDoi: git(goc, "diff", "--name-only", cu, moi).split("\n").filter(Boolean),
+    syncCu: git(goc, "show", `${cu}:${SYNC}`),
+    syncMoi: git(goc, "show", `${moi}:${SYNC}`),
+    hunks: docHunks(git(goc, "diff", "-U0", cu, moi, "--", SYNC)),
+  };
+}
+
+// Cây phá: kho git tạm ngoài kho thật; commit dựng bằng write-tree + commit-tree (lệnh nền của git, không chạy hook nào).
+const DANH_CAY = { GIT_AUTHOR_NAME: "cay-pha", GIT_AUTHOR_EMAIL: "cay-pha@local.test", GIT_COMMITTER_NAME: "cay-pha", GIT_COMMITTER_EMAIL: "cay-pha@local.test" };
+const gitCay = (goc, ...a) => execFileSync("git", ["-C", goc, ...a], { encoding: "utf8", env: { ...process.env, ...DANH_CAY }, maxBuffer: 256 * 1024 * 1024 });
+/** Ghi `tep` (đường → nội dung, null = xoá) vào cây làm việc của kho tạm rồi chốt một commit con của `cha`; trả sha. */
+function chotCay(goc, tep, cha) {
+  for (const [duong, nd] of Object.entries(tep)) {
+    const f = join(goc, duong);
+    if (nd === null) rmSync(f, { force: true });
+    else { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, nd); }
+  }
+  gitCay(goc, "add", "-A");
+  const cay = gitCay(goc, "write-tree").trim();
+  return gitCay(goc, "commit-tree", cay, ...(cha ? ["-p", cha] : []), "-m", "cay-pha").trim();
+}
+
+/** Chiều đỏ: ba cây git tạm phá (đọc bằng docCay như lượt thật) cho kiemRanhGioi và một bộ ghi thứ hai cho quetBoGhi; trả danh sách
+ *  chỗ KHÔNG đỏ đúng tên. */
 export function doiChung({ syncCu, tepQuet }) {
   const sai = [];
   const d = syncCu.split("\n");
   const sua = (i) => { const x = [...d]; x[i] = `${x[i]} // phá`; return x.join("\n"); };
-  // (1) đổi một dòng trong thân leakGate
-  const iLeak = d.findIndex((l) => l.startsWith(THAN.leakGate)) + 1;
-  const v1 = kiemRanhGioi({ tepDoi: [SYNC], syncCu, syncMoi: sua(iLeak), hunks: [{ cu: [iLeak + 1, 1], moi: [iLeak + 1, 1] }] });
-  if (!v1.includes("doi-than:leakGate")) sai.push(`cây đổi leakGate không đỏ doi-than:leakGate (${v1.join(" · ")})`);
-  // (2) thêm tệp ngoài vùng
-  const v2 = kiemRanhGioi({ tepDoi: [SYNC, "app/src/lib/ngoai-vung-pha.ts"], syncCu, syncMoi: syncCu, hunks: [] });
-  if (!v2.includes("ngoai-vung: app/src/lib/ngoai-vung-pha.ts")) sai.push(`cây thêm tệp ngoài vùng không đỏ ngoai-vung (${v2.join(" · ")})`);
-  // (3) đổi một dòng ngoài mục HT26 (dòng 2: chú thích đầu tệp, ngoài mọi thân giữ nguyên)
-  const v3 = kiemRanhGioi({ tepDoi: [SYNC], syncCu, syncMoi: sua(1), hunks: [{ cu: [2, 1], moi: [2, 1] }] });
-  if (!v3.some((x) => x.startsWith("ngoai-muc-ht26: khối đổi dòng cũ 2"))) sai.push(`cây đổi dòng ngoài mục không đỏ ngoai-muc-ht26 nêu dòng (${v3.join(" · ")})`);
+  const ngoai = "app/src/lib/ngoai-vung-pha.ts";
+  const kho = mkdtempSync(join(tmpdir(), "ac2-ranh-gioi-"));
+  try {
+    gitCay(kho, "init", "-q");
+    const goc = chotCay(kho, { [SYNC]: syncCu });
+    // (1) đổi một dòng trong thân leakGate
+    const iLeak = d.findIndex((l) => l.startsWith(THAN.leakGate)) + 1;
+    const v1 = kiemRanhGioi(docCay(kho, goc, chotCay(kho, { [SYNC]: sua(iLeak) }, goc)));
+    if (!v1.includes("doi-than:leakGate")) sai.push(`cây đổi leakGate không đỏ doi-than:leakGate (${v1.join(" · ")})`);
+    // (2) thêm tệp ngoài vùng
+    const v2 = kiemRanhGioi(docCay(kho, goc, chotCay(kho, { [SYNC]: syncCu, [ngoai]: "export const pha = 1;\n" }, goc)));
+    if (!v2.includes(`ngoai-vung: ${ngoai}`)) sai.push(`cây thêm tệp ngoài vùng không đỏ ngoai-vung (${v2.join(" · ")})`);
+    // (3) đổi một dòng ngoài mục HT26 (dòng 2: chú thích đầu tệp, ngoài mọi thân giữ nguyên)
+    const v3 = kiemRanhGioi(docCay(kho, goc, chotCay(kho, { [SYNC]: sua(1), [ngoai]: null }, goc)));
+    if (!v3.some((x) => x.startsWith("ngoai-muc-ht26: khối đổi dòng cũ 2"))) sai.push(`cây đổi dòng ngoài mục không đỏ ngoai-muc-ht26 nêu dòng (${v3.join(" · ")})`);
+  } finally {
+    rmSync(kho, { recursive: true, force: true });
+  }
   // (4) bộ ghi thứ hai
   const pha = "pipeline/bo-ghi-thu-hai-pha.mjs";
   const v4 = quetBoGhi([...tepQuet, { duong: pha, noiDung: "await c.query(`UPDATE public.media_public SET object_key = $1`);" }]);
@@ -134,10 +170,7 @@ function main() {
   if (!base) { console.error("ranh-gioi: thiếu --base <ref>"); process.exit(2); }
   const goc = git(fileURLToPath(new URL(".", import.meta.url)), "rev-parse", "--show-toplevel").trim();
   const mb = git(goc, "merge-base", base, "HEAD").trim();
-  const tepDoi = git(goc, "diff", "--name-only", `${mb}`, "HEAD").split("\n").filter(Boolean);
-  const syncCu = git(goc, "show", `${mb}:${SYNC}`);
-  const syncMoi = git(goc, "show", `HEAD:${SYNC}`);
-  const hunks = docHunks(git(goc, "diff", "-U0", mb, "HEAD", "--", SYNC));
+  const { tepDoi, syncCu, syncMoi, hunks } = docCay(goc, mb, "HEAD");
   const vp = kiemRanhGioi({ tepDoi, syncCu, syncMoi, hunks });
 
   const tepQuet = git(goc, "ls-files", "--", ...QUET).split("\n")
