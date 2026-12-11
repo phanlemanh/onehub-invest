@@ -5,7 +5,7 @@ slug: che-nguon-chua-khoa-anh
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-11-che-nguon-chua-khoa-anh-design.md
 lo_trinh_ma: AC2
 veto_state:
