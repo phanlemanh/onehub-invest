@@ -108,3 +108,164 @@ test("AC2-AC-2 luôn trúng ném sau trần, thông điệp nêu số lần; đ�
     assert.equal(sach.n, 1, `AC2-AC-2 ${ham}: chuỗi sạch ngay chỉ sinh một lần`);
   }
 });
+
+// ───── AC-4, AC-5, AC-6: bước che và bộ chặn HT26 ─────
+
+const URL_SYNC = new URL("../sync-cloud.mjs", import.meta.url);
+const SC = await import(URL_SYNC.href);
+const { tokensFromEntries } = await import("../lib/tier-a-guard.mjs");
+
+// Từ điển BỊA của đồng bộ: tên hai từ khai cờ + tên miền của nó (mẫu BIA của sync-cloud-che.test.mjs), tên 7 ký tự, và ba tên ngắn.
+const TD_SYNC = [
+  { code: "S97", realName: "Nguonbia Kappa", wholeOnly: true },
+  { code: "S97", realName: "nguonbiakappa.example", wholeOnly: true },
+  { code: "S96", realName: "Zetabia", wholeOnly: false },
+  { code: "S95", realName: "Qvx", wholeOnly: false },
+  { code: "S95", realName: "Kjwz", wholeOnly: false },
+  { code: "S95", realName: "Hrtmy", wholeOnly: false },
+  { code: "S94", realName: "Pzgfncv", wholeOnly: false },
+];
+const TOK = tokensFromEntries(TD_SYNC);
+const dongMP = (o = {}) => JSON.stringify({ media_key: SACH, originating_system_name: "S03", resource_record_key: "tin-1", media_order: 0,
+  object_key: `${"D".repeat(22)}.webp`, image_width: 480, image_height: 360, ...o });
+const duLieu = (rows, ct = "media_public") => new Map([[ct, [...rows]]]);
+const cotCua = (ct, row) => ({ [ct]: Object.keys(JSON.parse(row)) });
+const che = (mod, row, ct = "media_public") => {
+  const data = duLieu([row], ct);
+  const dem = mod.cheDuLieu(data, TD_SYNC, { columns: cotCua(ct, row) });
+  return { ra: data.get(ct)[0], dem };
+};
+const chan = (mod, row, ct = "media_public") => mod.assertNoSourceNames(duLieu([row], ct), TOK, { columns: cotCua(ct, row) });
+
+// Ma trận AC-4 viết trước: ô media_key/object_key × biến thể 3 · 4 · 5 ký tự × đầu · giữa · cuối × thường · hoa lẫn.
+const MA_TRAN_CHUA = [];
+for (const o of ["media_key", "object_key"]) for (const [doDai, bien] of [["3", "qvx"], ["4", "kjwz"], ["5", "hrtmy"]]) {
+  for (const viTri of ["dau", "giua", "cuoi"]) for (const kieu of ["thuong", "hoa-lan"]) {
+    const k = oKhoa(hoaThuong(bien, kieu), viTri);
+    MA_TRAN_CHUA.push({ o, ten: `${o} · ${doDai} ký tự · ${viTri} · ${kieu}`, row: dongMP({ [o]: o === "object_key" ? `${k}.webp` : k }) });
+  }
+}
+
+/** Một ô AC-4: null khi đạt; chuỗi nêu ô bị đổi khi không. */
+function kiemChe(mod, { o, row }) {
+  const v = JSON.parse(row)[o];
+  if (!findSourceNames(v, TD_SYNC).length) return "ô hỏng: giá trị cấy không trùng tên nguồn";
+  const { ra, dem } = che(mod, row);
+  if (JSON.parse(ra)[o] !== v) return `bước che đổi ô media_public.${o}`;
+  if (dem[`media_public.${o}`]) return `bộ đếm che có media_public.${o}`;
+  return null;
+}
+
+test("AC2-AC-4 bước che chừa khoá: ma trận ô × biến thể 3/4/5 × vị trí × hoa thường, hai ô giữ nguyên từng byte", () => {
+  assert.equal(SC.TRAN_DOAN_CHUA, 5);
+  for (const c of MA_TRAN_CHUA) {
+    assert.equal(kiemChe(SC, c), null, `AC2-AC-4 ${c.ten}`);
+    assert.equal(che(SC, c.row).ra, c.row, `AC2-AC-4 ${c.ten}: cả dòng giữ nguyên từng byte`);
+  }
+});
+
+test("AC2-AC-4 chiều đỏ: bản sao bỏ chừa ở bước che thì ô khoá bị đổi, thông điệp nêu tên ô", async () => {
+  const hong = await banSaoMoDun(URL_SYNC,
+    "    if (c0 === 34 && chua[ct] && dungKhuonChua(chua, ct, k, JSON.parse(raw))) continue; // AC2: ô khoá ảnh đúng khuôn — không che\n", "");
+  for (const c of MA_TRAN_CHUA) {
+    const loi = kiemChe(hong, c);
+    assert.ok(loi?.startsWith(`bước che đổi ô media_public.${c.o}`), `AC2-AC-4 chiều đỏ · ${c.ten}: phải nêu ô bị đổi, có «${loi}»`);
+  }
+});
+
+test("AC2-AC-5 bộ chặn không ném trên khoá chừa (đoạn trùng ≤ 5 ký tự), sau che và không qua che", () => {
+  for (const c of MA_TRAN_CHUA) {
+    assert.doesNotThrow(() => chan(SC, c.row), `AC2-AC-5 ${c.ten}: không qua che`);
+    assert.doesNotThrow(() => chan(SC, che(SC, c.row).ra), `AC2-AC-5 ${c.ten}: sau che`);
+  }
+});
+
+/** Lượt đồng bộ khô trên DB giả trả đúng một dòng media_public; cloud không bao giờ được gọi. */
+async function syncKho(mod, row) {
+  const o = JSON.parse(row);
+  const local = {
+    query: async (sql) => {
+      if (sql.includes("to_regclass('s03_image_offer_ids')")) return { rows: [{ ok: false, so: false }] };
+      if (sql.includes("transaction_timestamp()::text")) return { rows: [{ t: "2026-12-11 00:00:00+00" }] };
+      if (sql.includes("to_regclass('public.ops_audit')")) return { rows: [{ ok: false }] };
+      if (sql.includes("to_regclass('stg_s16_khu')")) return { rows: [{ t: false }] };
+      if (sql.includes("information_schema.columns")) {
+        return { rows: Object.keys(o).map((c) => ({ t: "media_public", c, u: typeof o[c] === "number" ? "int4" : "text" })) };
+      }
+      if (sql.startsWith("SELECT row_to_json")) return { rows: [{ j: row }] };
+      return { rows: [] };
+    },
+  };
+  let goiCloud = 0;
+  const exec = async () => { goiCloud++; throw new Error("lượt khô không được gọi cloud"); };
+  try {
+    return await mod.syncOnce({ local, exec, log: () => {}, kho: true, fill: ["media_public"], sourceEntries: TD_SYNC,
+      kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
+  } finally {
+    assert.equal(goiCloud, 0, "lượt khô gọi cloud");
+  }
+}
+
+const DONG_SYNC = dongMP({ media_key: oKhoa("kJwZ", "giua"), object_key: `${oKhoa("hrtmy", "dau")}.webp` });
+
+test("AC2-AC-5 syncOnce khô gửi khoá không đổi: dữ liệu lượt giữ hai ô bằng từng byte giá trị cấy", async () => {
+  const r = await syncKho(SC, DONG_SYNC);
+  const ra = JSON.parse(r.data.get("media_public")[0]);
+  const vao = JSON.parse(DONG_SYNC);
+  assert.equal(ra.media_key, vao.media_key, "AC2-AC-5 syncOnce: media_key đổi");
+  assert.equal(ra.object_key, vao.object_key, "AC2-AC-5 syncOnce: object_key đổi");
+});
+
+test("AC2-AC-5 chiều đỏ: chừa ở che mà không chừa ở chặn thì lượt dừng ở pha scan", async () => {
+  const hong = await banSaoMoDun(URL_SYNC, "const { j, dai } = chuaDong(ct, j0, entries, chua);", "const { j, dai } = { j: j0, dai: null };");
+  await assert.rejects(syncKho(hong, DONG_SYNC), (e) => e.phase === "scan", "AC2-AC-5 chiều đỏ: lượt phải dừng ở pha scan");
+});
+
+// Ma trận AC-6 viết trước: chỗ KHÔNG được chừa. Mỗi ô: [tên, bảng, dòng, khoá bị che].
+const Z = "Zetabia";
+const MA_TRAN_KHONG = [
+  ["resource_record_key", "media_public", dongMP({ resource_record_key: `tin-${Z}-1` }), "resource_record_key"],
+  ["media_key 21 ký tự", "media_public", dongMP({ media_key: Z + "B".repeat(14) }), "media_key"],
+  ["media_key 23 ký tự", "media_public", dongMP({ media_key: Z + "B".repeat(16) }), "media_key"],
+  ["media_key có khoảng trắng", "media_public", dongMP({ media_key: `${Z} ${"B".repeat(14)}` }), "media_key"],
+  ["media_key có ký tự ngoài base64url", "media_public", dongMP({ media_key: `${Z}.${"B".repeat(14)}` }), "media_key"],
+  ["object_key đuôi .jpg", "media_public", dongMP({ object_key: `${Z}${"B".repeat(15)}.jpg` }), "object_key"],
+  ["object_key không đuôi", "media_public", dongMP({ object_key: Z + "B".repeat(15) }), "object_key"],
+  ["object_key đúng khuôn ở bảng khác", "media_khac", JSON.stringify({ object_key: `${Z}${"B".repeat(15)}.webp`, ghi: "x" }), "object_key"],
+  ["khoá json lồng trùng tên cột", "media_public", dongMP({ chu_thich: { media_key: Z + "B".repeat(15) } }), "chu_thich"],
+  ["tên nguồn trọn ở trường chữ kế ô chừa", "media_public", dongMP({ originating_system_name: "Nguonbia Kappa", media_key: oKhoa("hrtmy", "cuoi") }), "originating_system_name"],
+];
+
+test("AC2-AC-6 chỗ không chừa vẫn che: mỗi ô bị che, bộ chặn sau che không ném, cấy thẳng không qua che thì ném", () => {
+  for (const [ten, ct, row, k] of MA_TRAN_KHONG) {
+    const { ra, dem } = che(SC, row, ct);
+    assert.notDeepEqual(JSON.parse(ra)[k], JSON.parse(row)[k], `AC2-AC-6 ${ten}: ô ${ct}.${k} phải bị che`);
+    assert.ok(dem[`${ct}.${k}`] >= 1, `AC2-AC-6 ${ten}: bộ đếm che phải có ${ct}.${k}`);
+    assert.doesNotThrow(() => chan(SC, ra, ct), `AC2-AC-6 ${ten}: bộ chặn sau che`);
+    assert.throws(() => chan(SC, row, ct), /định danh nguồn/, `AC2-AC-6 ${ten}: cấy thẳng phải bị chặn`);
+  }
+});
+
+test("AC2-AC-6 khoá đúng khuôn mang đoạn trùng ≥6 ký tự: che không sửa ô, bộ chặn ném «đoạn trùng dài»; đối chứng 5 ký tự thì qua", () => {
+  for (const [o, bien] of [["media_key", "pzgfncv"], ["media_key", Z], ["object_key", "PzGfNcV"], ["object_key", Z]]) {
+    const k = oKhoa(bien, "giua");
+    const row = dongMP({ [o]: o === "object_key" ? `${k}.webp` : k });
+    assert.equal(che(SC, row).ra, row, `AC2-AC-6 ≥6 · ${o} · ${bien}: bước che không sửa ô`);
+    assert.throws(() => chan(SC, row), (e) => e.phase === "scan" && e.message.includes(`media_public.${o}`) && e.message.includes("đoạn trùng dài"),
+      `AC2-AC-6 ≥6 · ${o} · ${bien}: bộ chặn phải ném nêu ô và «đoạn trùng dài»`);
+    const doiChung = dongMP({ [o]: o === "object_key" ? `${oKhoa("hrtmy", "giua")}.webp` : oKhoa("hrtmy", "giua") });
+    assert.doesNotThrow(() => chan(SC, doiChung), `AC2-AC-6 đối chứng 5 ký tự · ${o}`);
+  }
+});
+
+test("AC2-AC-6 dòng lạ: media_key null hay số không làm phép thử khuôn ném; khoá có hai đoạn ngắn rời nhau vẫn chừa", () => {
+  for (const v of [null, 12345]) {
+    const row = dongMP({ media_key: v });
+    assert.equal(che(SC, row).ra, row, `media_key ${v}: che giữ nguyên`);
+    assert.doesNotThrow(() => chan(SC, row), `media_key ${v}: bộ chặn không ném`);
+  }
+  const hai = dongMP({ media_key: `hrtmy${"B".repeat(6)}kjwz${"B".repeat(7)}` });
+  assert.equal(findSourceNames(JSON.parse(hai).media_key, TD_SYNC).length, 2, "khoá phải mang hai đoạn trùng");
+  assert.equal(che(SC, hai).ra, hai, "hai đoạn ngắn: che giữ nguyên");
+  assert.doesNotThrow(() => chan(SC, hai), "hai đoạn ngắn: bộ chặn cho qua");
+});
