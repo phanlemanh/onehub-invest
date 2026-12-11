@@ -69,6 +69,13 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: new-contract
 
+- **Điều kiện đầu mới của ca ACT-AC-1 «tệp lùi» dựng «trước 157» bằng chính tệp 157-lui, nên tệp lùi bỏ DROP media_public mà ca vẫn xanh (đo trên cây phá, vòng 2)**
+  Người dùng thấy gì: Người dùng không thấy gì; nếu tệp lùi 157 của AC1 sau này hỏng ở bước xoá bảng media_public, ca kiểm của AC1 trên M5 không còn báo, nên lùi thật trên máy thu có thể để sót bảng.
+  Căn cứ: Đo ở evidence/do-chieu-do-act-ac1-r2.md: phá 163, phá 157, phá tệp lùi bỏ xoá ref đều làm ca đỏ; riêng tệp lùi bỏ DROP media_public thì «tệp lùi» vẫn xanh. Ca thuộc hồ sơ AC1 đã ký, sửa ở nhánh này; M5.AC2 có thể vá ở vòng 3 (vd sau lùi assert to_regclass('media_public') IS NULL, hoặc so với dấu chụp trước khi chạy lùi), không thì người định ở Cổng Bằng chứng.
+  file: `pipeline/scripts/anh-cong-khai.itest.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
 ## Chưa adversarial-verify (refuter chết)
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
