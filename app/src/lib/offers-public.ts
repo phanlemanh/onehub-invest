@@ -363,7 +363,8 @@ export async function countDealOffers(marketId: string | null, f: OfferFilters):
 /** Số tin hiện công khai với cùng bộ lọc; `projectNodeId` thu về tin gắn một dự án (DA13, số trên tab Bán | Cho thuê). */
 export async function countPublicOffers(marketId: string | null, f: OfferFilters, projectNodeId: string | null = null): Promise<number> {
   const { where, params } = whereOf(marketId, f, false, projectNodeId);
-  const { rows } = await pool.query(`SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${where}`, params);
+  // where mang VISIBLE, tức mang mã giữ chỗ diện tích của GC3: phải qua truyVan như mọi câu tin công khai, không pool.query.
+  const { rows } = await truyVan(`SELECT count(*)::int AS n FROM sale_offers o JOIN areas a ON a.id = o.area_id WHERE ${where}`, params);
   return rows[0]?.n ?? 0;
 }
 
