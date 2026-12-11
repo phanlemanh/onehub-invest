@@ -3,7 +3,7 @@
 Chạy SAU khi PR gộp, từ checkout chính ở `main`. Hai phần: máy thu (theo chữ ký Cổng Bằng chứng) và cloud. Lệch số thì dừng và báo,
 không tự sửa cho khớp.
 
-Phần cloud cần lời riêng của Mạnh, chưa có ở hồ sơ này:
+Phần cloud cần lời riêng của Mạnh — ĐÃ CÓ 2026-12-11 04:26Z, nguyên văn ở dòng gõ cuối mục dưới (sổ `decisions.jsonl`, loại `approach`, stage `gate2`):
 
 - **Lời 1, DDL cloud** — tạo bảng `project_public_profiles` (bước 1b).
 - **Lời 2 (a) ghi dữ liệu bảng, (b) cấp SELECT, INSERT, DELETE cho role `sync_swap`** (bước 1c, 1d). Bảng có mặt trên cloud thì
