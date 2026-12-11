@@ -1,0 +1,79 @@
+schema_version: 1
+feature_slug: che-nguon-chua-khoa-anh
+# Mỗi eval test đọc ca mang tiền tố «AC2-AC-n» trong TAP; ca skip là chưa đạt. Executor khai ở _acceptance/config.yaml (khối ac2_*):
+# ac2_thuan hàm thuần + syncOnce khô với DB giả, không DB, không cloud · act_db DB của riêng lượt (db-thu.sh, áp mọi migration) ·
+# ac2_ranh so diff nhánh với origin/main · ac2_do CHỈ trên M5: đọc từ điển từ bản chép DB máy thu (chỉ đọc), in số đếm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ac2_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/tests/che-chua-khoa-anh.test.mjs]
+    expected: "exit 0; ma trận 'AC2-AC-1 sinh lại' viết trước (biến thể 3/4/5/≥6 ký tự × đầu/giữa/cuối × hoa thường, cho khoaCongKhai và tenTep) mỗi ô một assert: trả chuỗi sạch đúng khuôn sau đúng 2 lần sinh; 'AC2-AC-1 chiều đỏ: bản sao bỏ vòng sinh lại' đỏ với thông điệp chứa «sinh lại»; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ac2_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/tests/che-chua-khoa-anh.test.mjs]
+    expected: "exit 0; 'AC2-AC-2 từ điển rỗng ném' ok (thông điệp chứa «từ điển tên nguồn rỗng»); 'AC2-AC-2 luôn trúng ném sau trần' ok (thông điệp nêu số lần = trần, bộ sinh được gọi đúng trần lần); đối chứng dương: từ điển có, chuỗi sạch ngay → 1 lần sinh; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.act_db
+    layer: backend-effect
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; 'AC2-AC-3 lệnh dựng sinh lại theo từ điển của DB' ok — tên nguồn thử chỉ có trong source_registry của DB lượt, bộ sinh tiêm trả biến thể ở lần đầu, dòng media_public có media_key và object_key sạch, tệp trong thư mục đích mang đúng object_key; 'AC2-AC-3 chiều đỏ: bản sao không truyền từ điển' đỏ nêu cột; 'AC2-AC-3 đi trọn vòng: từ điển lớn dần' ok — thêm tên trùng đoạn 4–5 ký tự của media_key vừa sinh vào source_registry của DB lượt, đọc lại bằng localReadSql + selectList thật, cheDuLieu và assertNoSourceNames với từ điển mới giữ hai ô bằng từng byte giá trị trong DB, bản sao bỏ chừa đỏ nêu ô; mọi ca ACT-AC-* của AC1 trong cùng tệp vẫn ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ac2_thuan
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/che-chua-khoa-anh.test.mjs]
+    expected: "exit 0; ma trận 'AC2-AC-4 bước che chừa khoá' viết trước (ô media_key/object_key × biến thể 3/4/5 ký tự × đầu/giữa/cuối × hoa thường) mỗi ô một assert: dòng ra bằng từng byte dòng vào ở hai ô, bộ đếm che không có khoá media_public.media_key/object_key; 'AC2-AC-4 chiều đỏ: bản sao bỏ chừa' đỏ nêu tên ô bị đổi; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ac2_thuan
+    layer: backend-effect
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/che-chua-khoa-anh.test.mjs]
+    expected: "exit 0; 'AC2-AC-5 bộ chặn không ném trên khoá chừa' ok; 'AC2-AC-5 syncOnce khô gửi khoá không đổi' ok — dữ liệu lượt trả ra có media_key và object_key bằng từng byte giá trị cấy, exec cloud không bị gọi; 'AC2-AC-5 chiều đỏ: chừa ở che mà không ở chặn' đỏ, lượt dừng pha scan; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ac2_thuan
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/che-chua-khoa-anh.test.mjs]
+    expected: "exit 0; ma trận 'AC2-AC-6 chỗ không chừa vẫn che' viết trước, mỗi ô một assert: resource_record_key; media_key 21 và 23 ký tự; media_key có khoảng trắng / ký tự ngoài base64url; object_key đuôi .jpg / không đuôi; object_key đúng khuôn ở bảng khác; khoá json lồng trùng tên cột; tên nguồn trọn ở trường chữ kế ô chừa — mỗi chỗ bị che và bộ chặn sau che không ném, cấy thẳng không qua che thì bộ chặn ném 'định danh nguồn'; 'AC2-AC-6 khoá đúng khuôn mang đoạn trùng ≥6 ký tự' — bước che không sửa ô, bộ chặn ném với thông điệp chứa 'media_public.' và 'đoạn trùng dài', đối chứng dương đoạn 5 ký tự cùng dòng thì qua; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ac2_ranh
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs]
+    expected: "exit 0; in 'AC2-AC-7 ranh giới: sạch' kèm số tệp đổi và số khối đổi trong mục HT26; chế độ --doi-chung dựng ba cây tạm (đổi một dòng trong leakGate, thêm tệp ngoài vùng, đổi một dòng ngoài mục HT26) và mỗi cây đỏ đúng tên luật, rồi thoát 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ac2_do
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/sync-cloud.mjs, pipeline/tests/che-chua-khoa-anh-do.mjs]
+    expected: "exit 0 trên M5; in 'sinh trúng: khoá 0, tên tệp 0 / 200000', 'bước che mới sửa ô khoá: 0 / 200000', 'đoạn trùng theo độ dài 3·4·5·≥6: …' (số, ≥6 phải nhỏ hơn tổng 3–5), 'đối chứng bảng chừa rỗng sửa ô khoá: N' với N ≥ 1, 'chiều đỏ resource_record_key: 1/1'; số mục từ điển > 0; không dòng nào in tên nguồn (chỉ số)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ac2_ranh
+    paths: [pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs, pipeline/anh-cong-khai.mjs]
+    expected: "exit 0; in 'AC2-AC-9 bộ ghi media_public: 1 (pipeline/anh-cong-khai.mjs)' kèm số tệp đã quét; chế độ --doi-chung dựng cây tạm có bộ ghi thứ hai và cây ấy đỏ nêu đúng tệp, rồi thoát 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
