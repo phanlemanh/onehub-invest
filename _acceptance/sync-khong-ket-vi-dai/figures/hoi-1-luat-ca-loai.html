@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HT64 sync không kẹt vì dải · Hỏi-1 luật chặn cả loại</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Lora', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1100px; width: 100%; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 760px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">HT64 sync không kẹt vì dải · Hỏi-1</p>
+    <h1>Luật chặn cả loại thuê dài hạn: ba phương án A, B, C</h1>
+
+    <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1000" height="600" fill="#f5f5f5"/>
+
+      <!-- ─── KHUNG B (khuyến nghị) — accent 1 ─── -->
+      <rect x="512" y="20" width="224" height="512" rx="8" fill="none" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="568" y="12" width="112" height="16" fill="#f5f5f5"/>
+      <!-- accent 2 -->
+      <text x="624" y="24" fill="#ba4513" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.1em" text-anchor="middle">KHUYẾN NGHỊ</text>
+
+      <!-- ─── ĐẦU CỘT ─── -->
+      <text x="304" y="52" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">PHƯƠNG ÁN A</text>
+      <text x="304" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Giữ nguyên</text>
+      <text x="304" y="88" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">ô đủ mẫu &lt; 80 % bị chặn;</text>
+      <text x="304" y="100" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">phần còn lại &lt; 80 % → chặn cả loại</text>
+
+      <text x="536" y="52" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">PHƯƠNG ÁN B</text>
+      <text x="536" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Bỏ vế «cả loại»</text>
+      <text x="536" y="88" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">chỉ chặn ô đủ 30 tin thử mà &lt; 80 %;</text>
+      <text x="536" y="100" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist', sans-serif">kèm vùng đệm 2 điểm (mở lại ở 82 %)</text>
+
+      <text x="768" y="52" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">PHƯƠNG ÁN C</text>
+      <text x="768" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Phán trên mọi tin thử</text>
+      <text x="768" y="88" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">cả loại phán trên mọi tin thử,</text>
+      <text x="768" y="100" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">kể cả tin ở ô đã chặn</text>
+
+      <!-- ─── KHỐI 1 · Ô THUÊ BỊ CHẶN ─── -->
+      <text x="40" y="136" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">Ô THUÊ BỊ CHẶN</text>
+      <line x1="40" y1="144" x2="960" y2="144" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+      <!-- nhãn hàng -->
+      <text x="40" y="172" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Trục</text>
+      <text x="120" y="172" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">0/2 · dưới 30 tin thử</text>
+      <text x="40" y="204" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Toà</text>
+      <text x="120" y="204" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">149/192 = 77,6 %</text>
+      <text x="40" y="236" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Phân khu</text>
+      <text x="120" y="236" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">174/216 = 80,6 %</text>
+
+      <!-- A -->
+      <rect x="304" y="156" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="392" y="172" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · theo cả loại</text>
+      <rect x="304" y="188" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="392" y="204" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · ô &lt; 80 %</text>
+      <rect x="304" y="220" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="392" y="236" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · theo cả loại</text>
+
+      <!-- B -->
+      <rect x="536" y="156" width="176" height="24" rx="4" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+      <text x="624" y="172" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">phát dải · ô nhỏ chưa phán</text>
+      <rect x="536" y="188" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="624" y="204" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · ô &lt; 80 %</text>
+      <rect x="536" y="220" width="176" height="24" rx="4" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+      <text x="624" y="236" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">phát dải</text>
+
+      <!-- C -->
+      <rect x="768" y="156" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="856" y="172" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · theo cả loại</text>
+      <rect x="768" y="188" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="856" y="204" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · ô &lt; 80 %</text>
+      <rect x="768" y="220" width="176" height="24" rx="4" fill="#2d3142"/>
+      <text x="856" y="236" fill="#f5f5f5" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chặn · theo cả loại</text>
+
+      <!-- ─── KHỐI 2 · TỈ LỆ PHÁN CẢ LOẠI (thang 0–100 %) ─── -->
+      <text x="40" y="272" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">TỈ LỆ PHÁN CẢ LOẠI</text>
+      <line x1="40" y1="280" x2="960" y2="280" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+      <!-- thang -->
+      <text x="284" y="304" fill="#636b80" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">100 %</text>
+      <text x="284" y="404" fill="#636b80" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">0 %</text>
+      <line x1="288" y1="400" x2="960" y2="400" stroke="#bfc0c0" stroke-width="0.8"/>
+
+      <!-- rãnh 0–100 % -->
+      <rect x="304" y="300" width="32" height="100" rx="2" fill="rgba(45,49,66,0.12)"/>
+      <rect x="768" y="300" width="32" height="100" rx="2" fill="rgba(45,49,66,0.12)"/>
+      <rect x="536" y="300" width="32" height="100" rx="2" fill="none" stroke="#bfc0c0" stroke-width="0.8" stroke-dasharray="4,3"/>
+
+      <!-- số đo: A 79,8 % · C 78,8 % -->
+      <rect x="304" y="320.2" width="32" height="79.8" rx="2" fill="#2d3142"/>
+      <rect x="768" y="321.2" width="32" height="78.8" rx="2" fill="#2d3142"/>
+
+      <!-- vạch ngưỡng 80 % (đè lên rãnh) -->
+      <rect x="300" y="319" width="40" height="2" fill="#2d3142"/>
+      <rect x="764" y="319" width="40" height="2" fill="#2d3142"/>
+      <line x1="288" y1="320" x2="960" y2="320" stroke="#2d3142" stroke-width="1" stroke-dasharray="6,4"/>
+
+      <text x="40" y="324" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Ngưỡng 80 %</text>
+      <text x="40" y="340" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">khai 02/12 · Hỏi-1</text>
+      <text x="40" y="356" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">thang 0–100 %, không cắt trục</text>
+
+      <!-- A -->
+      <rect x="348" y="328" width="128" height="16" fill="#f5f5f5"/>
+      <text x="352" y="340" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', monospace">79,8 %</text>
+      <text x="352" y="356" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">dưới ngưỡng 0,2 điểm</text>
+      <text x="352" y="372" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">phần còn lại 174/218</text>
+      <text x="352" y="388" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist', sans-serif">→ chặn cả loại</text>
+
+      <!-- B -->
+      <rect x="580" y="328" width="128" height="16" fill="#f5f5f5"/>
+      <text x="584" y="340" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">không phán</text>
+      <text x="584" y="356" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">chỉ phán từng ô</text>
+      <text x="584" y="372" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">đủ 30 tin thử</text>
+      <text x="584" y="388" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">(gộp mọi ô: 78,8 %)</text>
+
+      <!-- C -->
+      <rect x="812" y="328" width="128" height="16" fill="#f5f5f5"/>
+      <text x="816" y="340" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', monospace">78,8 %</text>
+      <text x="816" y="356" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">dưới ngưỡng 1,2 điểm</text>
+      <text x="816" y="372" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">mọi tin thử 323/410</text>
+      <text x="816" y="388" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist', sans-serif">→ chặn cả loại</text>
+
+      <!-- ─── KHỐI 3 · SỐ TRÊN MÀN ─── -->
+      <text x="40" y="436" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">SỐ TRÊN MÀN</text>
+      <line x1="40" y1="444" x2="960" y2="444" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+      <text x="40" y="476" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Tin thuê dài hạn S03</text>
+      <text x="40" y="492" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">trên danh sách công khai</text>
+      <text x="40" y="508" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">đo 11/12 · 14:42</text>
+
+      <!-- A -->
+      <text x="304" y="480" fill="#2d3142" font-size="24" font-weight="600" font-family="'Geist', sans-serif">714</text>
+      <rect x="304" y="492" width="176" height="8" rx="2" fill="rgba(45,49,66,0.12)"/>
+      <rect x="304" y="492" width="52" height="8" rx="2" fill="#2d3142"/>
+      <text x="304" y="520" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">714 có số + 0 có dải</text>
+
+      <!-- B -->
+      <text x="536" y="480" fill="#2d3142" font-size="24" font-weight="600" font-family="'Geist', sans-serif">2.414</text>
+      <rect x="536" y="492" width="176" height="8" rx="2" fill="#2d3142"/>
+      <text x="536" y="520" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">714 có số + 1.700 có dải</text>
+
+      <!-- C -->
+      <text x="768" y="480" fill="#2d3142" font-size="24" font-weight="600" font-family="'Geist', sans-serif">714</text>
+      <rect x="768" y="492" width="176" height="8" rx="2" fill="rgba(45,49,66,0.12)"/>
+      <rect x="768" y="492" width="52" height="8" rx="2" fill="#2d3142"/>
+      <text x="768" y="520" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace">714 có số + 0 có dải</text>
+
+      <!-- ─── CHÚ GIẢI ─── -->
+      <line x1="40" y1="552" x2="960" y2="552" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <rect x="40" y="564" width="32" height="16" rx="4" fill="#2d3142"/>
+      <text x="80" y="576" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Ô bị chặn</text>
+      <rect x="168" y="564" width="32" height="16" rx="4" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+      <text x="208" y="576" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Ô phát dải</text>
+      <line x1="300" y1="572" x2="332" y2="572" stroke="#2d3142" stroke-width="1" stroke-dasharray="6,4"/>
+      <text x="340" y="576" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Ngưỡng 80 %</text>
+      <rect x="440" y="564" width="12" height="16" rx="2" fill="#2d3142"/>
+      <text x="460" y="576" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Tỉ lệ phán cả loại</text>
+      <rect x="580" y="564" width="32" height="16" rx="4" fill="none" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="620" y="576" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Khuyến nghị</text>
+    </svg>
+  </div>
+</body>
+</html>
