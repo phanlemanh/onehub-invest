@@ -1,63 +1,70 @@
 ## Trong hợp đồng
 
-- **AC-3: ca «đi trọn vòng» thiếu chiều đỏ «bản sao bỏ chừa → ca đỏ nêu ô» mà contract và eval E3 bắt buộc**
-  file: `pipeline/scripts/anh-cong-khai.itest.mjs:714`
+- **Chiều đỏ AC-3 hỏng ngay trên mã đúng: bộ sinh tiêm chỉ làm trúng object_key, assert lại đòi trúng cả media_key**
+  file: `pipeline/scripts/anh-cong-khai.itest.mjs:692`
+  severity: high
+  AC: AC-3
+  source: conventions
+  detail: sinhAC3() trả theo thứ tự [BAN_TRUNG[0], BAN_SACH[0], BAN_TRUNG[1], BAN_SACH[1]]. Thứ tự này viết theo đường xanh, nơi mỗi chuỗi trúng được sinh lại một lần. Bản sao `const tuDien = undefined;` đi vào sinhSach(undefined), nên mỗi hàm chỉ gọi bộ sinh đúng một lần. Lệnh dựng gọi tenTep trước (pipeline/anh-cong-khai.mjs:120) nên nhận BAN_TRUNG[0] và trúng «hrtmyqv». Sau đó sinhKhoa (dòng 126) nhận BAN_SACH[0] = «C»×22, là chuỗi sạch. Vậy soatDongAC3 chỉ trả ['media_public.object_key trùng tên nguồn'], còn assert của ca 'AC2-AC-3 chiều đỏ' lại đòi `sai.includes("media_public.media_key trùng tên nguồn") && sai.includes("media_public.object_key …")`. Ca này đỏ trên mã đúng, nên E3 không thể xanh, hoặc nếu xanh thì không đo đúng thứ nó khai. Sửa bằng một bộ sinh dựng theo số lần gọi của bản sao, ví dụ [BAN_TRUNG[0], BAN_TRUNG[1]].
+
+- **Ca AC-3 «đi trọn vòng» thiếu chiều đỏ «bản sao bỏ chừa» và đối chứng dương mà contract và evals E3 bắt buộc**
+  file: `pipeline/scripts/anh-cong-khai.itest.mjs:711`
+  severity: medium
+  AC: AC-3
+  source: conventions
+  detail: Contract AC-3 và expected của E3 đều ghi «bản sao bỏ chừa → ca đỏ nêu ô». Ca 'AC2-AC-3 đi trọn vòng' chỉ chạy chiều xanh, gồm doesNotThrow(assertNoSourceNames) và hai ô bằng giá trị cấy. Ca không gọi banSaoMoDun lên sync-cloud.mjs để bỏ `dungKhuonChua`/`chuaDong`. Ca cũng không assert rằng 'Fghij'/'Srqpo' đọc lại từ DB thật sự trúng khoá và tên tệp (thiếu `findSourceNames(khoa, tu).length > 0`). Nếu từ điển đọc lại không trúng (cờ match_whole, cách gập), ca vẫn xanh suông. Thước bị mù đúng ở lớp cross-layer (localReadSql + selectList thật) mà AC-3 dựng ra để đo.
+
+- **Ca AC2-AC-3 «đi trọn vòng» thiếu chiều đỏ «bản sao bỏ chừa → ca đỏ nêu ô» mà hợp đồng AC-3 và eval E3 đòi**
+  file: `pipeline/scripts/anh-cong-khai.itest.mjs:711`
   severity: medium
   AC: AC-3
   source: bugs
-  detail: Contract AC-3 và expected của E3 cùng ghi: ở ca đi trọn vòng (từ điển lớn dần), «bản sao bỏ chừa → ca đỏ nêu ô». Ca 'AC2-AC-3 đi trọn vòng' (khoảng dòng 714–740) chỉ chạy chiều xanh: dựng khoá, thêm 'Fghij'/'Srqpo' vào source_registry, đọc lại bằng localReadSql + selectList, rồi gọi cheDuLieu và assertNoSourceNames của module thật. Ca này không dựng bản sao sync-cloud.mjs bỏ dòng `if (c0 === 34 && chua[ct] && dungKhuonChua(...)) continue;` hay bỏ `chuaDong`, và không có assert nào cho thấy với từ điển của DB thật thì bỏ chừa sẽ đổi ô hoặc làm bộ chặn ném. Hệ quả: nếu tên chèn vào không qua được lọc thô hay findSourceNames của câu đọc thật, ca xanh vẫn qua mà không chứng minh gì về phần chừa. Thước mù ở đúng lớp cross-layer mà AC-3 được dựng ra để đo. Ca AC2-AC-4 và AC2-AC-5 trong che-chua-khoa-anh.test.mjs có chiều đỏ, nhưng chỉ trên dòng JSON viết tay và syncOnce với DB giả, không qua câu đọc thật trên DB lượt. Người chấm E3 sẽ không tìm thấy ca đỏ mà expected đòi.
+  detail: contract.md AC-3 và evals.yaml E3 (expected) đều ghi rằng ca đi trọn vòng trên DB của lượt phải kèm «bản sao bỏ chừa → ca đỏ nêu ô». Ca `AC2-AC-3 đi trọn vòng: từ điển lớn dần…` (dòng 711–740) chỉ có chiều xanh: đọc bằng localReadSql + selectList, rồi gọi cheDuLieu và assertNoSourceNames, rồi so hai ô. Ca không dựng bản sao sync-cloud bỏ chừa (banSaoMoDun bỏ dòng `dungKhuonChua` trong cheDong, hay bỏ `chuaDong` trong assertNoSourceNames). Vì vậy không có lần chạy nào chứng minh thước trên đường đọc thật của sync đỏ khi bỏ phần chừa. Nếu câu đọc thật (`selectList` với `cheJs`, `locTinAnh`) đổi hay lọc mất ô khoá, ca xanh này vẫn qua vô nghĩa, và E3 bị chấm đạt theo một vế mà mã test không chạy. Chiều đỏ ở tầng thuần (AC-4, AC-5 trong che-chua-khoa-anh.test.mjs) không thay được, vì AC-3 đòi chiều đỏ trên dòng đọc từ DB. Cách sửa: thêm vào ca đi trọn vòng một lần chạy cheDuLieu, assertNoSourceNames bằng bản sao bỏ chừa, và assert rằng ô media_key hay object_key bị đổi (hoặc bộ chặn ném) có nêu tên ô. Nếu không làm thì phải sửa expected của E3 và AC-3 cho khớp với mã.
 
-- **Hình dạng 4 (khẳng định chỉ âm tính): ca AC-3 «đi trọn vòng» không có đối chứng dương, thiếu cả chiều đỏ «bản sao bỏ chừa» mà hợp đồng đòi**
+- **Hình dạng 4 (assertion âm tính một mình): ca «AC2-AC-3 đi trọn vòng» chỉ assert «không ném, không đổi», không có đối chứng dương và không có chiều đỏ «bản sao bỏ chừa» mà E3 đòi**
   file: `pipeline/scripts/anh-cong-khai.itest.mjs:711`
   severity: high
   AC: AC-3
   source: measurement
-  detail: Ca 'AC2-AC-3 đi trọn vòng' (dòng ~711–739) chèn hai tên «Fghij», «Srqpo» rồi chỉ assert ba điều: assert.doesNotThrow(assertNoSourceNames…), ra.media_key === khoa, ra.object_key === tep. Ca không bao giờ kiểm rằng hai tên vừa chèn thực sự trúng giá trị đã ghi trong DB (không có findSourceNames(khoa, tu).length > 0 như hàm kiemChe của bộ test thuần). Nếu từ điển đọc lại không trúng (match_whole, cách gập hay token khác), che không đổi gì, chặn không ném, ca vẫn xanh suông. Hợp đồng AC-3 và evals E3 còn đòi «bản sao bỏ chừa → ca đỏ nêu ô», nhưng tệp không có lời gọi banSaoMoDun nào cho sync-cloud trong vòng này. Ca chỉ có khẳng định «không đổi, không ném», không có đối chứng dương nào cho thấy thước nhìn thấy lỗi trên đúng dòng đã đi qua localReadSql và selectList thật.
+  detail: Dòng 711–740 chèn «Fghij», «Srqpo» vào source_registry, đọc lại bằng localReadSql + selectList, rồi chỉ có ba assert. Dòng 734 là assert.doesNotThrow(assertNoSourceNames…), dòng 736–737 so ra.media_key === khoa và ra.object_key === tep. Cả ba đều xanh suông nếu từ điển đọc lại từ DB không trúng giá trị đã ghi (token khác, cách gập khác hay match_whole): khi ấy che không đổi gì và chặn cũng không ném. Ca không có guard dương kiểu findSourceNames(khoa, tu).length > 0, trong khi kiemChe của bộ test thuần có. Ca cũng không có lời gọi banSaoMoDun nào lên sync-cloud.mjs để bỏ dòng chừa trong cheDong hay bỏ chuaDong. Lời gọi banSaoMoDun duy nhất ở dòng 694 nhắm lệnh dựng, không nhắm bước che. evals E3 ghi rõ «bản sao bỏ chừa đỏ nêu ô». Vòng 1 đã nêu lỗi này (run-log dòng 23) mà HEAD chưa sửa.
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): chiều đỏ AC-7 đưa thẳng mảng hunks tự dựng vào kiemRanhGioi, không qua git diff và docHunks**
-  file: `pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs:109`
+- **Hình dạng 2 (fixture viết tay theo khuôn bên đọc): chiều đỏ AC-7 tự dựng hunks, bỏ qua git diff và docHunks; không có cây tạm nào được dựng**
+  file: `pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs:115`
   severity: medium
   AC: AC-7
   source: measurement
-  detail: doiChung() (dòng 109–128) dựng cả ba ca phá bằng tay: `hunks: [{ cu: [iLeak + 1, 1], moi: [iLeak + 1, 1] }]`, `hunks: [{ cu: [2, 1], moi: [2, 1] }]`, `tepDoi: [SYNC, "app/src/lib/ngoai-vung-pha.ts"]`. Các giá trị này viết sẵn đúng khuôn mà kiemRanhGioi đọc. Đường thật lại khác: main() lấy hunks bằng docHunks(git diff -U0) và tepDoi bằng git diff --name-only, và hai lối này không có ca đỏ nào đi qua. Nếu regex của docHunks không khớp (đổi khuôn đầu khối, hay trả []), lượt thật in «sạch · 0 khối đổi trong mục HT26» và luật ngoai-muc-ht26 thành rỗng, nhưng --doi-chung vẫn in «4/4 cây phá đỏ đúng tên». Không chỗ nào assert hunks.length > 0 hay khớp với số khối thật. Evals E7 ghi «dựng ba cây tạm», còn mã chỉ dựng chuỗi trong bộ nhớ, không có cây git nào.
-
-- **Hình dạng 2 (bộ sinh viết tay theo thứ tự gọi của đường xanh): chiều đỏ AC-3 đòi cả hai cột trúng, nhưng chuỗi tiêm chỉ cho cột object_key trúng ở bản sao**
-  file: `pipeline/scripts/anh-cong-khai.itest.mjs:692`
-  severity: high
-  AC: AC-3
-  source: measurement
-  detail: sinhAC3() trả theo thứ tự [BAN_TRUNG[0], BAN_SACH[0], BAN_TRUNG[1], BAN_SACH[1]], viết khớp lối gọi của đường xanh: tenTep trúng rồi sinh lại, sau đó khoá trúng rồi sinh lại. Ở bản sao `const tuDien = undefined;`, sinhSach không soát nên mỗi hàm chỉ gọi bộ sinh một lần. Lệnh dựng gọi tenTep trước nên nhận BAN_TRUNG[0]; sinhKhoa gọi sau nên nhận BAN_SACH[0] = "C"×22, một chuỗi sạch. Vậy soatDongAC3 chỉ trả ["media_public.object_key trùng tên nguồn"], trong khi assert dòng ~703 đòi cả hai cột media_key và object_key. Đọc theo mã thì ca đỏ này hỏng ngay trên mã đúng, vì chuỗi tiêm viết tay theo đường xanh chứ không dựng theo số lần gọi của bản sao. Xếp vào hình dạng 2 vì gần nhất.
+  detail: doiChung (dòng 109–128) gọi kiemRanhGioi với hunks viết tay đúng khuôn mà hàm đọc chờ: `{ cu: [iLeak + 1, 1], moi: [iLeak + 1, 1] }` ở dòng 115 và `{ cu: [2, 1], moi: [2, 1] }` ở dòng 121. Chiều đỏ vì thế không đi qua `git diff -U0` hay docHunks, trong khi evals E7 hứa «dựng ba cây tạm». Đường xanh ở main() (dòng 140) dùng docHunks trên diff thật, nhưng không assert hunks.length > 0 dù sync-cloud.mjs có đổi. Nếu docHunks parse hỏng và trả [], vòng lặp ở dòng 63–65 không bắt được vi phạm nào: đường xanh in «sạch · 0 khối đổi», còn chiều đỏ vẫn đỏ đúng tên vì nó không chạm tới docHunks. Bộ chặn ngoai-muc-ht26 trên diff thật vì thế không có đường round-trip nào kiểm từ chỗ ghi (git) tới chỗ đọc (docHunks).
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Hàm sinh khoá/tên tệp mặc định là không soát khi gọi không có từ điển (lối mở, trái mẫu đóng chặt của bộ che)**
-  Người dùng thấy gì: Nếu sau này có chỗ gọi hàm sinh khoá ảnh mà quên đưa danh sách tên nguồn, ảnh vẫn được tạo mà không ai soát tên nguồn lẫn trong khoá. Hiện chỉ lệnh dựng gọi và nó luôn đưa danh sách.
-  Căn cứ: Hiện chưa có người dùng nào bị ảnh hưởng vì chỗ gọi duy nhất luôn làm đúng, và sửa sau không đắt.
+- **Mã chạy thật đổi sang import động có đường lùi «../» chỉ để chiều bố cục chép tệp của bộ test AC1**
+  Người dùng thấy gì: Hiện chưa có tác hại nhìn thấy với người dùng. Về sau nếu có tệp trùng tên ở chỗ khác, lỗi nạp có thể bị nuốt im lặng và khó dò.
+  Căn cứ: Nhẹ: hiện không ảnh hưởng dữ liệu hay ảnh, chỉ là cách viết lệch quy ước, sửa sau vẫn rẻ.
   file: `pipeline/lib/anh-cong-khai.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Executor ac2_do chép lại câu SQL của bộ nạp sổ nguồn và ghim cứng tên DB oneinvest_may_thu**
+  Người dùng thấy gì: Lệnh chấm chỉ chạy được trên máy M5 và có thể lệch nếu cách nạp sổ nguồn đổi. Người dùng cuối không thấy gì.
+  Căn cứ: Nhẹ: chỉ ảnh hưởng công cụ chấm nội bộ, không động đến dữ liệu hay ảnh của người dùng, sửa sau rẻ.
+  file: `_acceptance/config.yaml`
+  severity: low
+  Đề xuất: known-limits
+
+- **Câu import đặt giữa tệp sync-cloud.mjs và lặp nguồn với import đầu tệp**
+  Người dùng thấy gì: Không có hậu quả với người dùng; chỉ là cách sắp xếp mã hơi lệch thói quen.
+  Căn cứ: Rất nhẹ: không đổi hành vi, sửa chỉ để gọn nên chi phí vượt lợi ích.
+  file: `pipeline/sync-cloud.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 5 (tuyên lớp «≥6 ký tự» nhưng chỉ có ca điểm 7 ký tự): ngưỡng 6 của bộ chặn không có ca nào ghim**
+  Người dùng thấy gì: Nếu ai đó vô tình lệch ngưỡng một ký tự, bộ kiểm có thể không báo. Khi đó khoá ảnh có đoạn trùng đúng 6 ký tự có thể lọt qua hoặc bị chặn nhầm.
+  Căn cứ: Vừa phải: hiếm xảy ra và chỉ lộ khi có người sửa ngưỡng, nhưng thêm một ca kiểm sau này rất rẻ.
+  file: `pipeline/tests/che-chua-khoa-anh.test.mjs`
   severity: medium
-  Đề xuất: known-limits
-
-- **Mã chạy thật đổi cách nạp mô-đun (import động có đường lùi «../») chỉ để chiều theo bố cục chép tệp của một bộ test**
-  Người dùng thấy gì: Cách nạp thư viện ở phần dựng ảnh phức tạp hơn mức cần. Khi gặp lỗi nạp, thông báo lỗi có thể chỉ sai chỗ, nên người vận hành mất thêm thời gian tìm nguyên nhân.
-  Căn cứ: Không ảnh hưởng dữ liệu hay ảnh của người dùng, chỉ làm khó dò lỗi, và dọn lại sau rẻ.
-  file: `pipeline/lib/anh-cong-khai.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Bộ dò đột biến của hồ sơ AC1 đã ký bị gãy neo vì thay đổi này (T4, D33, D34) mà không sửa**
-  Người dùng thấy gì: Phép đo kiểm tra của tính năng ảnh đầu tin rao đã ký nay có ba ô không chạy được. Ai chạy lại sẽ thấy báo lỗi và có thể tưởng tính năng ấy hỏng.
-  Căn cứ: Chỉ ảnh hưởng người kiểm tra chứ không ảnh hưởng người dùng cuối, nhưng cần một vòng riêng của hồ sơ kia để sửa gọn.
-  file: `_acceptance/anh-tin-cong-khai/probes/dot-bien.mjs`
-  severity: low
-  Đề xuất: new-contract
-
-- **Hình dạng 5 (nói quét cả lớp nhưng chỉ có một ca điểm): quét bộ ghi AC-9 nói phủ INSERT/UPDATE/COPY/MERGE × tiền tố schema × nháy, chiều đỏ chỉ có một biến thể**
-  Người dùng thấy gì: Phép quét chống ghi khoá ảnh từ chỗ thứ hai mới được thử với một kiểu câu lệnh. Một kiểu viết khác có thể lọt mà không bị báo.
-  Căn cứ: Rủi ro chỉ khi có người thêm chỗ ghi mới theo kiểu lạ, và lỗi này không làm mất hay lộ dữ liệu ngay.
-  file: `pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs`
-  severity: low
   Đề xuất: known-limits
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
