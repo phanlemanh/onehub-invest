@@ -57,3 +57,30 @@ evals:
     paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs]
     expected: "Cây hiện tại 0 dòng. Mười ba dòng gốc (ghép lúc chạy trong test) lần lượt đặt vào thư mục thử: mỗi dòng đỏ, lời báo có tệp và số dòng, không có phần tài khoản. Chuỗi không tài khoản, chuỗi localhost chuẩn và chuỗi có biến ở cổng không bị bắt. Dòng có mật khẩu là biến ${a.b.c} bị bắt, biến đơn ${TÊN} thì không, dòng chỉ có tên tài khoản bị bắt. Danh sách bỏ qua duy nhất là phạm vi miễn: vật máy ghi của mọi hồ sơ, ba probe đích danh và tờ áp đích danh _acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md không bị báo, probe khác, contract, evals, tệp lồng sâu hơn vẫn bị báo; tắt miễn thì mọi tệp bị báo; bỏ luật thì ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật chạy trên bản chép DB máy thu, 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để lượt chấm có hạn chờ long_running 90 (pipeline_that đo 50′ ngày 11/12, quá trần chờ 30′); không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E9)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nửa A bộ test pipeline (suite của lượt chấm, nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_a), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 90; không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E10)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nửa B bộ test pipeline (suite của lượt chấm), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 90; không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E11)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
