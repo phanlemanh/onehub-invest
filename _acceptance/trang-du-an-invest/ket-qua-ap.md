@@ -2,7 +2,8 @@
 
 Chạy theo `ap.md`, từ checkout chính ở `main` `b2da23a7f` (PR #714 gộp lúc 12:10:53Z), phiên P1. Lời riêng của Mạnh cho phần cloud:
 «DA13 cloud: lời 1 cho · lời 2a cho · lời 2b cho · E15 không mở anon» (sổ quyết định `d-20261211T042639Z-32`). Giờ dưới đây là UTC.
-Không bước áp nào lỗi; số dòng không lệch. Lệnh kiểm sau `do-cloud.mjs` thoát 1 vì câu đếm của probe cũ hơn luật GC3 (mục cuối).
+Không bước áp nào lỗi; số dòng không lệch. Lệnh kiểm sau `do-cloud.mjs` thoát 1 lần đầu vì câu đếm của probe cũ hơn luật GC3;
+sau khi sửa câu đếm theo lời Mạnh, chạy lại thoát 0 (mục cuối).
 
 ## Trình tự
 
@@ -41,4 +42,19 @@ cloud `offer_area_band` là bảng (`relkind` = `r`). Câu đếm độc lập t
 Đếm lại trên cloud (giao dịch READ ONLY) với vế `s.area_m2 > 0 OR EXISTS (… offer_area_band …)` ra đúng số trên trang ở cả ba dự án.
 Trang đúng theo luật hiện hành; probe E18 cũ. Làn M5 (E17) không bắt được vì DB lượt trên M5 không có `offer_area_band`.
 
-Sửa câu đếm của probe là đổi phép đo của hồ sơ đã ký, cần Mạnh duyệt; chưa sửa. Đã báo GS.
+Sửa câu đếm của probe là đổi phép đo của hồ sơ đã ký, cần Mạnh duyệt (sổ `d-20261211T124636Z-36`).
+
+### Sửa câu đếm và chạy lại (11/12, theo lời Mạnh)
+
+Mạnh gõ ở phiên P1, nguyên văn: «Sửa câu đếm» (lối a; sổ `d-20261211T132606Z-37`). Câu đếm trong `probes/do-cloud.mjs` thay
+`s.area_m2 > 0` bằng `(s.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = s.offer_id))`, viết lại từ đặc
+tả GC3, không import mã app. Chạy lại lúc 13:26:18–13:26:23Z (máy thu đếm view cùng giờ: 417) — **thoát 0**:
+
+| Dự án | Mã trang | «Tin đang rao» trên trang | Câu đếm (đã sửa) |
+|---|---:|---:|---:|
+| vinhomes-ocean-park-1 | 200 | 2.122 | 2.122 |
+| vinhomes-grand-park | 200 | 1.273 | 1.273 |
+| opal-skyline | 200 | 264 | 264 |
+
+Dòng hồ sơ: cloud 417 = máy thu 417. Số tin nhích xuống so với lần đo 12:42Z (2.124 → 2.122, 1.274 → 1.273) ; chưa kiểm nguyên nhân
+(dữ liệu cloud đổi giữa hai lần đo), nhưng trang và câu đếm cùng đổi nên phép kiểm vẫn so cùng một tập.
