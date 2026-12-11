@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ghiAuthFail } from "../core/auth-fail.js";
 import type { Collector, RawItem, CollectContext } from "../core/types.js";
 
 const BASE = () => process.env.S10_BANG_HANG_BASE ?? "";
@@ -159,6 +160,7 @@ export const s10BangHang: Collector = {
       const nem = (cờ: Record<string, unknown>, tin: string): never => {
         throw Object.assign(new Error(tin), { items, coverage, ...cờ });
       };
+      if (ma === 4) ghiAuthFail("S10"); // dong-chuan-auth-fail: mất phiên — in dòng chuẩn TRƯỚC khi lỗi rời hàm
       if (ma === 4) nem({ MAT_PHIEN: true }, `MAT-PHIEN: ${dung ?? "mất đăng nhập"} — KẸT, cần Mạnh đăng nhập lại`);
       if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
       if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);

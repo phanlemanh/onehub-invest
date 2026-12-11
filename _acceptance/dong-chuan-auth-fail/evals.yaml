@@ -1,0 +1,51 @@
+schema_version: 1
+feature_slug: dong-chuan-auth-fail
+# Mọi eval thuần, không DB, không gọi nguồn thật. E1–E5 chạy được ở mọi máy (Mac mini, M5, CI). E6 đọc plist thật — chỉ máy thu.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: cd collector && npm run build >/dev/null && node --test dist/test/auth-fail.test.js
+    paths: [collector/src/core/auth-fail.ts, collector/src/test/auth-fail.test.ts, scripts/lib/canh-bao/dieu-kien.mjs]
+    expected: "Ma trận viết trước, mỗi ô một assert: ba mã đúng (S08, S10, S16) × đồng hồ giả 2026-12-05T12:00:00.000Z → dongAuthFail trả đúng chuỗi 'AUTH FAIL [<mã>] 2026-12-05T12:00:00.000Z' và chuỗi ấy khớp KHUON_AUTH_FAIL nạp từ scripts/lib/canh-bao/dieu-kien.mjs (nhóm 1 = mã, nhóm 2 = ISO); ghiAuthFail với bộ ghi giả nhận đúng một lần chuỗi ấy cộng '\\n'; ghiAuthFail mặc định (bắt process.stderr.write và process.stdout.write) ghi đúng một lần vào stderr, 0 lần vào stdout. Bốn mã sai dạng (S8, s08, S080, '') → ném lỗi nêu mã, bộ ghi giả nhận 0 lần. Chiều đỏ: bản hàm ghi ra stdout thì ca stderr đỏ gọi tên stdout; bản hàm bỏ kiểm mã thì ca 'S8' đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: cd collector && npm run build >/dev/null && node --test dist/test/s08-auth-fail.test.js
+    paths: [collector/src/collectors/s08-danh-muc.ts, collector/src/core/auth-fail.ts, collector/src/test/s08-auth-fail.test.ts]
+    expected: "Bảng viết trước 13 ca (số assert đếm dòng = 13): tệp token vắng; access_token rỗng; HTTP 401 ở danh mục trang 1; HTTP 401 ở quỹ căn với S08_PROJECTS hai dự án đều 401; HTTP 401 ở chi tiết với danh mục trả hai dự án, chi tiết cả hai đều 401, quỹ căn 200 (collect không ném, giữ dòng 'detail lỗi' cũ cho từng dự án); envelope code=401, code=0, code=-1 ở lời gọi đầu; envelope code=500 ở trang 2 danh mục sau khi trang 1 có dữ liệu → mỗi ca ĐÚNG 1 dòng AUTH FAIL [S08] (đếm trên bộ ghi stderr bị bắt), collect ném ở mọi ca trừ ca chi tiết; HTTP 403; HTTP 429; fetch ném lỗi mạng → 0 dòng và collect ném như trước (thông điệp cũ ghim bằng regex); lượt thành công → 0 dòng, không ném. Tệp token đi qua S08_TOKEN_FILE trỏ thư mục tạm, không bao giờ đọc ~/.oneinvest. (Ca envelope trang 2 theo Hỏi-1 A; Mạnh chọn B thì ô này kỳ vọng 0 dòng.) Chiều đỏ: bản bỏ ghiAuthFail ở nhánh 401 thì ca 401 danh mục đỏ gọi tên ca; bản chỉ bắt code===401 thì ô code=-1 đỏ gọi tên ô; bản gọi ghiAuthFail trong vòng lặp dự án thì ô hai dự án đỏ (2 dòng); bản gọi ghiAuthFail ở mọi lỗi thì ca 403 đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: cd collector && npm run build >/dev/null && node --test dist/test/s10-s16-auth-fail.test.js
+    paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/collectors/s16-thuoc-tinh.ts, collector/src/core/auth-fail.ts, collector/src/test/s10-s16-auth-fail.test.ts]
+    expected: "Ma trận viết trước: S10 × {4,5,6,1,0} và S16 × {4,5,1,0} (9 ô, số assert đếm dòng = 9), bộ chạy trình duyệt giả (S10_EGO_CMD, S16_EGO_CMD trỏ script tạm thoát mã chỉ định). Ô 4 → đúng 1 dòng AUTH FAIL [S10] hay [S16] trên stderr bị bắt, collect ném lỗi có cờ MAT_PHIEN=true; ô 5 → 0 dòng, ném 'CHAN-'; ô 6 (S10) → 0 dòng, ném 'CAPTCHA'; ô 1 → 0 dòng, S16 ném 'LOI:', S10 trả kết quả có ghi chú 'lỗi bộ thu trong' như trước; ô 0 → 0 dòng, không ném. Chiều đỏ: bản gọi ghiAuthFail ở nhánh ma===5 thì ô S10×5 đỏ gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4, AC-6
+    executor: script
+    cmd: cd collector && npm run build >/dev/null && cd .. && node _acceptance/dong-chuan-auth-fail/probes/vh1-doc.mjs
+    paths: [collector/src/**, scripts/lib/canh-bao/doc-nguon.mjs, scripts/lib/canh-bao/dieu-kien.mjs, _acceptance/dong-chuan-auth-fail/probes/**]
+    expected: "Probe chạy CLI thật (node collector/dist/cli.js collect --city vn --source <id>) trong HOME tạm và thư mục snapshot tạm, năm lượt: S08 HTTP 401 (S08_API_BASE trỏ máy chủ HTTP giả http://127.0.0.1:<cổng> trả 401; trước lượt probe chạy CLI với các biến cắm thử của design §4 và đếm lời gọi tới máy chủ giả > 0 — đối chứng rằng CLI thật không gọi ra ngoài), S10 thoát 4, S16 thoát 4, S10 thoát 5, S16 thoát 5 (bộ chạy giả). Mỗi lượt: stdout + stderr ghi nối vào một tệp log job giả riêng; in bảng lượt · mã thoát · số dòng AUTH FAIL · mã trong dòng. Kỳ vọng: ba lượt hỏng mỗi lượt đúng 1 dòng mang đúng mã, mã thoát S08 1, S10 40, S16 40; hai lượt chặn 0 dòng AUTH FAIL, có dòng 'CHAN-', mã thoát 45. Rồi gọi docTinHieu thật với nguon = {jobLogs: [năm tệp]} (các nguồn khác trỏ tệp vắng) và xet thật ở bayGio = giờ lượt cuối + 1 phút: tập khoá bắt đầu 'auth-fail-' đúng bằng {auth-fail-S08, auth-fail-S10, auth-fail-S16}; chỉ hai tệp lượt chặn → tập rỗng; bayGio + 27 giờ → tập rỗng. Probe không viết tay dòng log nào. Chiều đỏ tự kiểm: chép tệp log S10 với dòng AUTH FAIL bị xoá → tập thiếu auth-fail-S10 và probe in đúng tên khoá thiếu. Thoát 0 khi mọi kỳ vọng đạt, 1 khi lệch (in dòng lệch)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: cd collector && npm run build >/dev/null && cd .. && node _acceptance/dong-chuan-auth-fail/probes/khong-lo.mjs
+    paths: [collector/src/**, _acceptance/dong-chuan-auth-fail/probes/**]
+    expected: "Chuỗi canh viết trước: token giả 'CANH-TOKEN-7f3a', cookie giả 'CANH-COOKIE-9b1c', mã tài khoản giả 'CANH-UID-4d2e', gốc nguồn giả chứa 'canh-goc-6e8f'. Chạy CLI thật cho sáu ca hỏng của AC-2 (qua máy chủ HTTP giả và tệp token tạm) và ca thoát 4 của S10, S16 (bộ chạy giả in cookie canh ra stdout của nó, bộ thu không được chuyển tiếp). Với mỗi ca hai nhóm assert tách riêng: (a) dòng AUTH FAIL không chứa chuỗi canh nào (4 chuỗi × 8 ca = 32 assert); (b) toàn bộ stdout + stderr của CLI không chứa chuỗi canh token, cookie (16 assert) — bộ chạy giả in cookie canh ra stdout của nó, đo rằng collector không chuyển tiếp đầu ra bộ chạy trong (design §4). In bảng ca × chuỗi canh. Đối chứng dương trong probe: dựng bản hàm in thêm token vào dòng (bản chép trong thư mục tạm, không sửa cây) → ca đầu đỏ, thông điệp gọi tên CANH-TOKEN-7f3a; đối chứng không đỏ thì probe thoát 1 'phép đo không đọc đầu ra'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/dong-chuan-auth-fail/probes/log-job-may-thu.mjs
+    paths: [scripts/lib/canh-bao/doc-nguon.mjs, pipeline/cron/com.oneinvest.s08-danh-muc.plist, _acceptance/dong-chuan-auth-fail/probes/**]
+    expected: "Chỉ đọc tệp. Gọi timLogJob thật với gốc = checkout chính và hai thư mục pipeline/cron, ~/Library/LaunchAgents; đọc StandardErrorPath của com.oneinvest.s08-danh-muc.plist và com.oneinvest.s10-bang-hang.plist trực tiếp từ plist (bộ đọc độc lập, không qua timLogJob); in hai đường. Kỳ vọng: cả hai đường có trong danh sách timLogJob. Plist vắng → thoát 1 gọi tên plist (không xanh câm). Chiều đỏ tự kiểm: chạy timLogJob trên một thư mục plist tạm chỉ chứa plist S08 → danh sách thiếu đường S10 và probe nhận ra (đối chứng rằng phép so đọc danh sách thật). Chỉ chạy trên máy thu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
