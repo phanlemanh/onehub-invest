@@ -1,0 +1,36 @@
+{
+  "ngay_tinh": "2026-12-06",
+  "hang": {
+    "ma": "VH15",
+    "gio_may": [
+      1.61,
+      12.3
+    ],
+    "phan_tram": 3.63
+  },
+  "moc": {
+    "ten": "MSV1 — báo động S03 08/12",
+    "bat_dau": "2026-12-07",
+    "hoan_tat": "2026-12-09",
+    "gio_may": [
+      14.55,
+      71
+    ],
+    "gio_cho": 10.4,
+    "gio_cho_do": true,
+    "muc_tieu": "2026-12-08",
+    "hang": [
+      "VHZ1",
+      "GA1",
+      "KV1",
+      "ZC6",
+      "VH1",
+      "VH4",
+      "VH2",
+      "HT48",
+      "VH1b",
+      "VH15",
+      "VH17"
+    ]
+  }
+}
