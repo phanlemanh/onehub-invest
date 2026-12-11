@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { baoCao, batDong, quetCay, quetThuMuc } from "./lib/chuoi-ket-noi-gia.mjs";
+import { baoCao, batDong, duocMien, khongMien, PROBE_MIEN, quetCay, quetThuMuc } from "./lib/chuoi-ket-noi-gia.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const P = "postgres" + "://";
@@ -35,7 +35,10 @@ const MUOI_BA = [
 /** Phần tài khoản của dòng (để kiểm lời báo không chứa nó). */
 const taiKhoanCua = (dong) => dong.match(/postgres(?:ql)?:\/\/([^@\s"'`]*)@/)[1];
 
-/** Đặt từng dòng một mình vào thư mục thử, đúng tệp và số dòng; trả các dòng luật bỏ sót hay báo sai. */
+/**
+ * Đặt từng dòng một mình vào thư mục thử, đúng tệp và số dòng; trả các dòng luật bỏ sót hay báo sai. Soát luật bắt, nên không
+ * miễn gì (hai trong mười ba dòng nằm ở probe nay được miễn đích danh).
+ */
 function soatMuoiBa(bat) {
   const sai = [];
   for (const [tep, so, dong] of MUOI_BA) {
@@ -43,7 +46,7 @@ function soatMuoiBa(bat) {
     try {
       mkdirSync(path.join(d, path.dirname(tep)), { recursive: true });
       writeFileSync(path.join(d, tep), `${"// dòng đệm\n".repeat(so - 1)}${dong}\n// dòng sau\n`);
-      const bao = baoCao(quetThuMuc(d, { bat }));
+      const bao = baoCao(quetThuMuc(d, { bat, mien: khongMien }));
       if (bao.length !== 1 || bao[0] !== `${tep}:${so}`) sai.push(`${tep}:${so} → [${bao.join(", ")}]`);
       else if (bao[0].includes(taiKhoanCua(dong))) sai.push(`${tep}:${so} → lời báo lộ phần tài khoản`);
     } finally {
@@ -53,7 +56,7 @@ function soatMuoiBa(bat) {
   return sai;
 }
 
-test("CKNG-1 cây làm việc không có chuỗi kết nối nào có tài khoản viết thẳng", () => {
+test("CKNG-1 cây làm việc không có chuỗi kết nối nào có tài khoản viết thẳng ngoài phạm vi miễn", () => {
   const hits = quetCay({ root: ROOT });
   assert.deepEqual(baoCao(hits), [], `dòng có tài khoản viết thẳng trong chuỗi kết nối (bỏ phần tài khoản, hoặc ghép lúc chạy):\n${baoCao(hits).join("\n")}`);
 });
@@ -120,7 +123,7 @@ function lyDoTang(tang) {
 
 const LY_DO_GS = lyDoGitSecretsToanCuc();
 
-test("CKNG-5 không có danh sách bỏ qua: docs, _acceptance, scripts đều bị quét; quét theo rev của kho git", {
+test("CKNG-5 ngoài phạm vi miễn: docs, probe khác của _acceptance, scripts, node_modules đều bị quét; quét theo rev của kho git", {
   // node:test coi mọi giá trị khác undefined, false (kể cả null) là bỏ qua.
   skip: LY_DO_GS ? `CKNG-5 bỏ qua: máy có git-secrets toàn cục (${LY_DO_GS}) nên kho tạm không commit được chuỗi kết nối giả; ca chạy đủ trên CI và Mac mini` : false,
 }, () => {
@@ -139,6 +142,33 @@ test("CKNG-5 không có danh sách bỏ qua: docs, _acceptance, scripts đều b
     assert.deepEqual(baoCao(quetCay({ root: d, rev: "HEAD" })), ["_acceptance/s/probes/p.mjs:1", "docs/a.md:1", "node_modules/m/i.js:1", "scripts/x.test.mjs:1"]);
     writeFileSync(path.join(d, "docs/a.md"), `"${P}127.0.0.1:1/x"\n`);
     assert.deepEqual(baoCao(quetCay({ root: d })), ["_acceptance/s/probes/p.mjs:1", "node_modules/m/i.js:1", "scripts/x.test.mjs:1"]);
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("CKNG-6 phạm vi miễn đúng chữ Mạnh: vật máy ghi của mọi hồ sơ và ba probe đích danh; tệp khác vẫn bắt", () => {
+  const mien = [
+    "_acceptance/a/run-log.jsonl", "_acceptance/a/evidence-report.md", "_acceptance/a/decisions.jsonl", "_acceptance/a/card.html",
+    "_acceptance/a/evidence-page.html", "_acceptance/a/evidence/r3/m5/x.md", "_acceptance/a/evidence/e1.txt", ...PROBE_MIEN,
+  ];
+  const bat = [
+    "_acceptance/a/probes/khac.mjs", "_acceptance/a/contract.md", "_acceptance/a/evals.yaml", "_acceptance/a/review-findings.md",
+    "_acceptance/a/con/run-log.jsonl", "_acceptance/lich-nguon-kho/probes/khac.mjs", "_acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.test.mjs",
+    "_acceptance/run-log.jsonl", "docs/evidence/x.md", "scripts/run-log.jsonl", "a/_acceptance/b/run-log.jsonl",
+  ];
+  assert.equal(PROBE_MIEN.length, 3);
+  for (const t of mien) assert.equal(duocMien(t), true, `phải miễn: ${t}`);
+  for (const t of bat) assert.equal(duocMien(t), false, `không được miễn: ${t}`);
+  const d = mkdtempSync(path.join(tmpdir(), "ckng-mien-"));
+  try {
+    for (const tep of [...mien, ...bat]) {
+      mkdirSync(path.join(d, path.dirname(tep)), { recursive: true });
+      writeFileSync(path.join(d, tep), `"${P}${tk("x", "x")}@127.0.0.1:1/x"\n`);
+    }
+    assert.deepEqual(baoCao(quetThuMuc(d)), bat.map((t) => `${t}:1`).sort());
+    // Chiều đỏ: tắt miễn thì mọi tệp đều bị bắt.
+    assert.equal(quetThuMuc(d, { mien: khongMien }).length, mien.length + bat.length);
   } finally {
     rmSync(d, { recursive: true, force: true });
   }

@@ -7,7 +7,7 @@ evals:
     executor: script
     cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/muoi-ba-dong.mjs
     paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs, _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/**]
-    expected: "Luật chạy trên git show của base 798a7c734 ra đúng 13 cặp tệp và số dòng trong danh sách viết sẵn, thừa hay thiếu đều thoát 1 gọi tên; chạy trên cây HEAD ra 0. Không in giá trị chuỗi nào. Chiều đỏ: danh sách bớt một dòng thì thoát 1."
+    expected: "Luật chạy không miễn gì trên git show của base 798a7c734 ra đúng 13 cặp tệp và số dòng trong danh sách viết sẵn, thừa hay thiếu đều thoát 1 gọi tên; chạy trên cây HEAD ra 0 ngoài phạm vi miễn (in số dòng trong phạm vi miễn). Không in giá trị chuỗi nào. Chiều đỏ: danh sách bớt một dòng thì thoát 1."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E2
@@ -38,16 +38,16 @@ evals:
     criterion: AC-5
     executor: script
     cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/hai-probe.mjs
-    paths: [_acceptance/lich-nguon-kho/probes/**, _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/**]
-    expected: "Chạy bo-nap-nhan.mjs: in BO NAP NHAN OK, thoát 0. Đọc sổ chạy của hai hồ sơ: dòng repin cuối có sha mà diff tới HEAD rỗng ở hai probe, mọi evals_exit bằng 0 và có E5 của sync-cloud-che-ten-nguon-moi-cot; thiếu thì thoát 1."
+    paths: [_acceptance/ci-main-do-sau-pb16-pb18/probes/**, _acceptance/lich-nguon-kho/probes/**, _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/**, scripts/lib/chuoi-ket-noi-gia.mjs]
+    expected: "Với ba probe hai-chieu.mjs, bo-nap-nhan.mjs, kiem-kho.mjs: hồ sơ signed-off; probe không đổi từ verified_commit của báo cáo bằng chứng tới HEAD; probe có trong PROBE_MIEN; quét HEAD tắt miễn bắt ít nhất một dòng ở probe, bật miễn ra 0. Chạy bo-nap-nhan.mjs: in BO NAP NHAN OK, thoát 0. Sai một điều thì thoát 1."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6
     criterion: AC-6
     executor: script
     cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/kiem-quet-m5.mjs
-    paths: [_acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/evidence/quet-m5.json]
-    expected: "Sổ quet-m5.json do phiên M5 trả có hai lượt cùng lệnh trên toàn cây: 798a7c734 ra đúng 13 cặp tệp:dòng, sha nhánh ra 0 dòng và mã thoát 0; mỗi lượt có sha 40 ký tự, giờ, tên phiên. git diff từ sha nhánh tới HEAD rỗng ngoài tệp sổ và báo cáo bằng chứng. Sổ vắng, thiếu trường hoặc cây đổi sau lượt quét thì thoát 1. Sổ có ký tự @ thì thoát 1 (không được chép giá trị)."
+    paths: [_acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/evidence/quet-m5.json, scripts/lib/chuoi-ket-noi-gia.mjs]
+    expected: "Sổ quet-m5.json do phiên M5 trả có hai lượt cùng lệnh trên toàn cây: 798a7c734 ra đúng 13 cặp tệp:dòng; sha nhánh ghi mọi dòng git secrets báo, 0 dòng ngoài phạm vi miễn (lọc bằng duocMien của luật, danh sách cho phép của M5 không đổi), mã thoát 0 khi không dòng nào, 1 chỉ khi mọi dòng thuộc phạm vi miễn; mỗi lượt có sha 40 ký tự, giờ, tên phiên. git diff từ sha nhánh tới HEAD rỗng ngoài tệp sổ và báo cáo bằng chứng. Sổ vắng, thiếu trường hoặc cây đổi sau lượt quét thì thoát 1. Sổ có ký tự @ thì thoát 1 (không được chép giá trị)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
@@ -55,5 +55,5 @@ evals:
     executor: test
     cmd: node --test scripts/chuoi-ket-noi-gia.test.mjs
     paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs]
-    expected: "Cây hiện tại 0 dòng. Mười ba dòng gốc (ghép lúc chạy trong test) lần lượt đặt vào thư mục thử: mỗi dòng đỏ, lời báo có tệp và số dòng, không có phần tài khoản. Chuỗi không tài khoản, chuỗi localhost chuẩn và chuỗi có biến ở cổng không bị bắt. Dòng có mật khẩu là biến ${a.b.c} bị bắt, biến đơn ${TÊN} thì không, dòng chỉ có tên tài khoản bị bắt. Không có danh sách bỏ qua theo tệp; bỏ luật thì ca đỏ."
+    expected: "Cây hiện tại 0 dòng. Mười ba dòng gốc (ghép lúc chạy trong test) lần lượt đặt vào thư mục thử: mỗi dòng đỏ, lời báo có tệp và số dòng, không có phần tài khoản. Chuỗi không tài khoản, chuỗi localhost chuẩn và chuỗi có biến ở cổng không bị bắt. Dòng có mật khẩu là biến ${a.b.c} bị bắt, biến đơn ${TÊN} thì không, dòng chỉ có tên tài khoản bị bắt. Danh sách bỏ qua duy nhất là phạm vi miễn: vật máy ghi của mọi hồ sơ và ba probe đích danh không bị báo, probe khác, contract, evals, tệp lồng sâu hơn vẫn bị báo; tắt miễn thì mọi tệp bị báo; bỏ luật thì ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

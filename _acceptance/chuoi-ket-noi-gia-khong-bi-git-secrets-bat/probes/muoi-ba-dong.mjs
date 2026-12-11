@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // E1 (AC-1): luật bắt chuỗi kết nối có tài khoản viết thẳng chạy trên cây gốc 798a7c734 ra đúng 13 dòng của lượt quét M5
-// (thừa hay thiếu đều thoát 1, gọi tên), trên cây HEAD ra 0. Chỉ in tệp và số dòng, không in giá trị.
+// (thừa hay thiếu đều thoát 1, gọi tên; quét không miễn gì), trên cây HEAD ra 0 ngoài phạm vi miễn (sổ d-20261211T043006Z-11).
+// Chỉ in tệp và số dòng, không in giá trị.
 // Chiều đỏ tự kiểm: danh sách bớt một dòng thì phép so phải báo thiếu.
 // Chạy: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/muoi-ba-dong.mjs
 import { readFileSync, realpathSync } from "node:fs";
@@ -21,9 +22,9 @@ function so(ra, mong) {
 }
 
 async function main() {
-  const { baoCao, quetCay } = await import(pathToFileURL(path.join(ROOT, "scripts/lib/chuoi-ket-noi-gia.mjs")).href);
+  const { baoCao, khongMien, quetCay } = await import(pathToFileURL(path.join(ROOT, "scripts/lib/chuoi-ket-noi-gia.mjs")).href);
   let ma = 0;
-  const goc = baoCao(quetCay({ root: ROOT, rev: GOC }));
+  const goc = baoCao(quetCay({ root: ROOT, rev: GOC, mien: khongMien }));
   const lechGoc = so(goc, MUOI_BA);
   console.log(`cây gốc ${GOC}: ${goc.length} dòng${lechGoc.length ? "" : " — khớp đúng 13 dòng của lượt quét M5"}`);
   for (const x of goc) console.log(`  ${x}`);
@@ -31,7 +32,8 @@ async function main() {
   if (MUOI_BA.length !== 13) { console.log("danh sách viết sẵn không đủ 13 dòng"); ma = 1; }
 
   const head = baoCao(quetCay({ root: ROOT, rev: "HEAD" }));
-  console.log(`cây HEAD: ${head.length} dòng`);
+  const mien = quetCay({ root: ROOT, rev: "HEAD", mien: khongMien }).length - head.length;
+  console.log(`cây HEAD: ${head.length} dòng ngoài phạm vi miễn (${mien} dòng trong phạm vi miễn)`);
   for (const x of head) { console.log(`  CÒN ${x}`); ma = 1; }
 
   // Chiều đỏ: danh sách bớt dòng cuối thì phép so phải gọi tên đúng dòng thiếu.

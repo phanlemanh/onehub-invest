@@ -2,7 +2,9 @@
 // Bộ quét khoá của M5 chặn đẩy khi gặp `postgres://<tài khoản>@<máy>`; luật này học từ 13 dòng nó báo để CI đỏ trước khi
 // dòng loại ấy quay lại. Nguyên văn (Notes của hợp đồng): `postgres://` hay `postgresql://` + tài khoản viết thẳng + `@` + máy
 // viết thẳng khác `localhost`. Bỏ qua khi tài khoản có biến đơn `${TÊN}` (vẫn bắt `${a.b.c}`), hoặc cổng bắt đầu bằng biến.
-// Bắt cả dòng chỉ có tên tài khoản. Không có danh sách tệp được bỏ qua. Lời báo chỉ có tệp và số dòng, không có giá trị.
+// Bắt cả dòng chỉ có tên tài khoản. Lời báo chỉ có tệp và số dòng, không có giá trị.
+// Phạm vi miễn duy nhất (Mạnh 11/12 «Miễn vật máy ghi + probe», sổ d-20261211T043006Z-11): vật máy ghi của mọi hồ sơ và ba probe
+// của hồ sơ đã ký nêu đích danh. Probe và tệp khác về sau vẫn bị bắt. Thêm tệp vào đây cần lời riêng của Mạnh.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -30,13 +32,31 @@ export function batDong(text) {
   return false;
 }
 
+/** Vật máy ghi của một hồ sơ: sổ chạy, báo cáo bằng chứng, sổ quyết định, thẻ, trang bằng chứng, thư mục bằng chứng. */
+export const VAT_MAY_GHI =
+  /^_acceptance\/[^/]+\/(?:run-log\.jsonl|evidence-report\.md|decisions\.jsonl|card\.html|evidence-page\.html|evidence\/.+)$/;
+
+/** Ba probe của hồ sơ đã ký, giữ nguyên bản đã ký. */
+export const PROBE_MIEN = Object.freeze([
+  "_acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs",
+  "_acceptance/lich-nguon-kho/probes/bo-nap-nhan.mjs",
+  "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs",
+]);
+
+/** Tệp (đường từ gốc kho, dấu /) nằm trong phạm vi miễn. */
+export const duocMien = (tep) => VAT_MAY_GHI.test(tep) || PROBE_MIEN.includes(tep);
+
+/** Không miễn gì: dùng khi đối chứng trên cây gốc hay soát luật bắt. */
+export const khongMien = () => false;
+
 const sapXep = (a, b) => (a.tep < b.tep ? -1 : a.tep > b.tep ? 1 : a.dong - b.dong);
 
 /**
- * Quét cây git: cây làm việc (chỉ tệp git theo dõi) khi vắng `rev`, hoặc cây của `rev`.
+ * Quét cây git: cây làm việc (chỉ tệp git theo dõi) khi vắng `rev`, hoặc cây của `rev`. Tệp trong phạm vi miễn bị bỏ qua
+ * (`mien: khongMien` để quét cả chúng).
  * @returns {{ tep: string, dong: number }[]}
  */
-export function quetCay({ root, rev, bat = batDong }) {
+export function quetCay({ root, rev, bat = batDong, mien = duocMien }) {
   let out;
   try {
     out = execFileSync("git", ["-C", root, "grep", "-n", "-I", "--full-name", "-E", "postgres(ql)?://", ...(rev ? [rev] : []), "--", "."],
@@ -50,20 +70,22 @@ export function quetCay({ root, rev, bat = batDong }) {
   for (const dong of out.split("\n")) {
     if (!dong.startsWith(tienTo)) continue;
     const m = dong.slice(tienTo.length).match(/^(.*?):(\d+):(.*)$/);
-    if (m && bat(m[3])) ra.push({ tep: m[1], dong: Number(m[2]) });
+    if (m && !mien(m[1]) && bat(m[3])) ra.push({ tep: m[1], dong: Number(m[2]) });
   }
   return ra.sort(sapXep);
 }
 
 /** Quét một thư mục thường (không cần git), đệ quy. */
-export function quetThuMuc(dir, { bat = batDong } = {}) {
+export function quetThuMuc(dir, { bat = batDong, mien = duocMien } = {}) {
   const ra = [];
   const di = (d) => {
     for (const ten of readdirSync(d)) {
       const p = path.join(d, ten);
       if (statSync(p).isDirectory()) { di(p); continue; }
+      const tep = path.relative(dir, p).split(path.sep).join("/");
+      if (mien(tep)) continue;
       readFileSync(p, "utf8").split("\n").forEach((t, i) => {
-        if (bat(t)) ra.push({ tep: path.relative(dir, p).split(path.sep).join("/"), dong: i + 1 });
+        if (bat(t)) ra.push({ tep, dong: i + 1 });
       });
     }
   };

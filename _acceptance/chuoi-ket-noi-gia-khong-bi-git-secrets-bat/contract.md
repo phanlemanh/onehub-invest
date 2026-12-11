@@ -24,7 +24,8 @@ Gộp HT50 và HT57. Hook của M5 chặn đẩy vì 13 dòng địa chỉ DB gi
 ### AC-1 — Đủ 13 dòng được dọn
 Given danh sách 13 dòng của lượt quét M5 trên main 798a7c734,
 When chạy luật bắt chuỗi có tài khoản viết thẳng trên cây gốc rồi trên cây sau sửa,
-Then cây gốc ra đúng 13 dòng ấy (tệp và số dòng khớp, thừa hay thiếu đều đỏ), cây sau sửa ra 0.
+Then cây gốc ra đúng 13 dòng ấy khi quét không miễn gì (tệp và số dòng khớp, thừa hay thiếu đều đỏ); cây sau sửa ra 0 ngoài phạm vi
+miễn (Notes).
 
 ### AC-2 — Ca test thuần giữ sức kiểm
 Given các ca của `canh-bao-day`, `nhan-bai-s03`, `thuoc-dang-den-invest` dùng địa chỉ giả mới,
@@ -41,21 +42,26 @@ Given bảng 5 ô của ca TRMA-AC-5, hai ô được ghép lúc chạy,
 When so 5 giá trị và 5 kết quả lúc chạy với bảng đọc từ git ở cây gốc 798a7c734,
 Then bằng nhau từng ô, ca xanh; thay rào bằng bản luôn cho qua thì đỏ.
 
-### AC-5 — Hai probe giữ nguyên phép đo
-Given `bo-nap-nhan.mjs` và `kiem-kho.mjs` dùng địa chỉ không có tài khoản,
-When chạy lại eval của hai hồ sơ đã ký,
-Then mọi eval máy của hai hồ sơ đạt tại sha nhánh (dòng ghim trong sổ chạy); địa chỉ giả vẫn là cổng chết, không nối cloud. `kiem-kho` có đọc DB
-máy thu như trước, nên chỉ chạy khi giữ khoá s4.
+### AC-5 — Ba probe của hồ sơ đã ký giữ nguyên, được miễn đích danh
+Given `hai-chieu.mjs` (ci-main-do-sau-pb16-pb18), `bo-nap-nhan.mjs` (lich-nguon-kho), `kiem-kho.mjs` (sync-cloud-che-ten-nguon-moi-cot)
+giữ đúng bản đã ký, có dòng địa chỉ giả mang tài khoản (Mạnh 11/12 «Miễn vật máy ghi + probe»),
+When quét HEAD có và không có phạm vi miễn, đọc trạng thái và verified_commit của ba hồ sơ,
+Then mỗi probe: hồ sơ `signed-off`, probe không đổi từ verified_commit tới HEAD, luật bắt ít nhất một dòng khi tắt miễn và 0 khi bật
+miễn; `bo-nap-nhan.mjs` chạy vẫn in «BO NAP NHAN OK» (cổng chết, không chạm DB).
 
 ### AC-6 — Quét M5 sạch
 Given nhánh sau sửa,
 When phiên M5 chạy `git secrets --scan` trên đúng sha của nhánh,
-Then cả cây 0 dòng bị bắt; đối chứng cùng lệnh trên 798a7c734 ra đúng 13 dòng; sổ ghi hai sha, giờ, ai chạy, hai mã thoát, chỉ tên tệp và số dòng.
+Then cả cây 0 dòng bị bắt ngoài phạm vi miễn; đối chứng cùng lệnh trên 798a7c734 ra đúng 13 dòng; sổ ghi hai sha, giờ, ai chạy, hai mã
+thoát, chỉ tên tệp và số dòng. Cách E6 loại tệp miễn: phiên M5 chạy lệnh nguyên, không đổi danh sách cho phép của M5, ghi MỌI dòng
+git secrets báo; probe lọc bằng chính hàm `duocMien` của luật (cùng phạm vi với quét của AC-1, AC-7); mã thoát 1 của lệnh chỉ chấp
+nhận khi mọi dòng thuộc phạm vi miễn.
 
 ### AC-7 — Rào trong CI
 Given ca test `chuoi-ket-noi-gia` nằm trong bộ `scripts` mà CI đã chạy (Hỏi-1 A),
 When đưa lại từng dòng trong 13 dòng gốc vào một thư mục thử, và khi cây hiện tại sạch,
-Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa chỉ; cây hiện tại xanh; ca không có danh sách tệp được bỏ qua.
+Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa chỉ; cây hiện tại xanh; danh sách bỏ qua duy nhất là phạm vi miễn trong
+Notes: tệp trong đó không bị báo, mọi tệp khác (kể cả probe khác, contract, evals của `_acceptance`) vẫn bị báo; tắt miễn thì mọi tệp bị báo.
 
 ## Coverage
 
@@ -63,6 +69,7 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 - Trục B — cách sửa: bỏ tài khoản [AC-2, AC-5] · ghép lúc chạy [AC-3, AC-4] · viết lại chữ [AC-1]
 - Trục C — chiều đỏ: bỏ chốt của từng ca [AC-2, AC-3, AC-4] · dòng cũ quay lại [AC-7]
 - Trục D — bộ quét: luật ở đây [AC-1, AC-7] · mẫu thật của M5 [AC-6]
+- Trục E — phạm vi miễn: vật máy ghi [AC-6, AC-7] · ba probe đích danh [AC-5, AC-7] · tệp ngoài miễn vẫn bắt [AC-7]
 - Ai đọc phía sau: hook đẩy của M5 [AC-6] · CI của kho [AC-7] · hai hồ sơ đã ký [AC-5]
 - Số trong ô đếm từ cây git, không từ DB: 13 dòng, 9 tệp. Ô «dòng trông như khoá thật»: 0, đã đọc từng dòng.
 
@@ -70,7 +77,7 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 
 - «Bộ quét M5 sạch ở 9 tệp»: lượt quét M5 ← AC-6.
 - «Gỡ bộ ẩn thì ca mật khẩu vẫn đỏ» (HT50): ← AC-3.
-- «Eval của hồ sơ che tên nguồn chạy lại vẫn đạt» (HT57): ← AC-5.
+- «Probe của hồ sơ che tên nguồn giữ nguyên bản đã ký, được miễn đích danh» (HT57, sửa 11/12 theo lời Mạnh): ← AC-5.
 
 ## Out of scope
 
@@ -82,7 +89,15 @@ Then mỗi dòng làm ca đỏ và báo tệp, số dòng, KHÔNG in địa ch�
 
 ## Notes
 
-- Hồ sơ đã ký bị kéo vào diff: `lich-nguon-kho` (ghim 9,6 phút) và `sync-cloud-che-ten-nguon-moi-cot` (ghim 104,4 phút); không hồ sơ thứ ba khi đo bằng commit thử
+- Phạm vi miễn (Mạnh 2026-12-11, nguyên văn «Miễn vật máy ghi + probe», sổ d-20261211T043006Z-11), khai ở
+  `scripts/lib/chuoi-ket-noi-gia.mjs` (`VAT_MAY_GHI`, `PROBE_MIEN`): vật máy ghi của mọi hồ sơ —
+  `_acceptance/<slug>/run-log.jsonl`, `evidence-report.md`, `decisions.jsonl`, `card.html`, `evidence-page.html`, `evidence/**` — và ba
+  probe đích danh `_acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.mjs`, `_acceptance/lich-nguon-kho/probes/bo-nap-nhan.mjs`,
+  `_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs`. Probe và tệp khác về sau vẫn bị bắt; thêm tệp cần lời riêng của
+  Mạnh. Lúc khai (sau gộp main 0665f8d27): 47 dòng trong phạm vi miễn, 0 dòng ngoài.
+- Giới hạn đã biết của phạm vi miễn: hook của M5 vẫn bắt các dòng ấy khi một commit trên M5 chạm đúng tệp đó (danh sách cho phép
+  của M5 không sửa); một chuỗi có tài khoản thật lọt vào vật máy ghi sẽ không bị CI của kho chặn.
+- Hồ sơ đã ký bị kéo vào diff (trước 11/12, nay ba probe trả về bản main và được miễn): `lich-nguon-kho` (ghim 9,6 phút) và `sync-cloud-che-ten-nguon-moi-cot` (ghim 104,4 phút); không hồ sơ thứ ba khi đo bằng commit thử
   với `--base origin/main`. Bốn hồ sơ khác khai các tệp test này trong `paths`, không bị lưới báo trong diff nhưng có thể báo cũ ở lượt ghim cả loạt:
   `canh-bao-day-toi-nguoi`, `ro-quang-cao-ngoai-so-tin`, `sync-cloud-swap-vuot-tran-cong-mgmt`, `tin-rao-doi-chieu-mot-anh-chup`. Đo lại trên sha cuối.
 - Gộp sau khi CG22 được ký. Đo lại danh sách 13 dòng sau khi gộp main mới nhất.
