@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>314 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>190 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>192 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -88,6 +88,7 @@ flowchart TD
 - Người vận hành chọn một vị trí trên cây (tỉnh → phường → dự án), lọc loại hình, bán hay thuê và thấy danh sách Căn giá tốt xếp theo hạng giá trên toàn tập, mỗi dòng kèm nhãn hạng, nhóm so sánh, số căn trong nhóm, lý do lùi cấp và độ tin (`can-gia-tot-loc-xep-hang`)
 - Nhà đầu tư mở trang Bán hay Cho thuê của một thị trường trên cổng Invest và thấy các căn máy chấm «Giá tốt» cấp dự án của S03 và S06, mỗi căn kèm «so với N căn ở <dự án>, thấp hơn trung vị X%» và dấu «Chưa xác minh»; tin «Cần xác minh» xếp cuối và tắt được; tin cùng người bán, cùng dự án, cùng cỡ gom thành một dòng «+N tin tương tự» (`can-gia-tot-tren-invest`)
 - Token gửi cảnh báo trên máy thu chỉ có quyền trên một kho riêng chỉ để nhận cảnh báo; nó không còn ghi được mã vào kho điều phối (`canh-bao-day-kho-rieng-nhan`)
+- Job cảnh báo đẩy trên máy thu vẫn chạy theo nhịp 5′ sau khi nâng node rồi xoá bản cũ: plist trỏ đường node ổn định, không đường mang số phiên bản (`canh-bao-day-node-on-dinh`)
 - Khi một điều kiện vận hành có tên đỏ, một issue mở trong kho riêng tư trên GitHub — mỗi điều kiện đúng một issue, nhắc mỗi 6 giờ, tự đóng khi hồi; nội dung chỉ mã S0x, giờ và tên điều kiện, qua bộ soát tầng A (`canh-bao-day-toi-nguoi`)
 - Bảng canonical không còn tin sinh từ dữ liệu thử, và transform từ chối post thử nếu lọt vào (`canonical-khong-tin-gia`)
 - /ops/sources hiện và đổi chế độ thu (Chờ · Bùng · Duy trì) của từng điểm thu — bật Bùng chỉ admin và bắt buộc hạn ≤ 14 đêm; máy tự hạ bùng quá hạn về Duy trì; mọi lần đổi ghi ops_audit (`che-do-thu-tren-ops`)
@@ -128,6 +129,7 @@ flowchart TD
 - Bài S03 ghi diện tích không đơn vị sau nhãn «Diện tích» hay bằng chữ kiểu Unicode được đọc ra area_m2 như bài ghi m² thường (`doc-so-m2-bi-sot`)
 - Người vận hành mở /ops/data-flow trên cloud và thấy số chặng bài → tin rao → căn theo nguồn và số tin từng bậc, cùng số với máy thu, không còn khung «Chỉ xem ở máy thu» (`dong-chay-len-cloud`)
 - Người vận hành mở /ops/data-flow ở máy thu khi bước làm tươi số dòng chảy hỏng quá 45 phút thì thấy cảnh báo số cũ như trên cloud, không phải số cũ trình bày như số mới (`dong-chay-so-cu-may-thu`)
+- Bộ thu S08, S10, S16 in đúng một dòng chuẩn AUTH FAIL [S0x] <ISO> ra stderr khi xác thực hỏng, để bộ đẩy VH1 mở issue ngay thay vì chờ SLO độ tươi (`dong-chuan-auth-fail`)
 - Transform S03 ghi dự án, phường, phân khu và bán hay thuê từ thẻ địa chỉ của nhóm lên mọi tin ngay ở lượt nạp, thành phát biểu có căn cứ là thẻ nhóm và phiên bản thẻ; chữ bài nêu rõ dự án khác thì chữ bài thắng; sửa thẻ thì tin cũ của nhóm được tính lại (`dong-dau-dia-chi-luc-nap`)
 - Người vận hành mở «Kiểm chất lượng» trên /ops/quality thấy bản mới nhất của mỗi kiểm theo từng thực thể, số kiểm đếm đúng, và kết quả độ phủ không ghi «Đạt» xanh khi độ phủ 0% (`dq-moi-nhat-moi-kiem`)
 - Tin S03 mang phát biểu dự án (project_node_id) từ hai nguồn chắc — nhóm có đúng một dự án trong sổ nhóm, và tên dự án bài tự nêu khớp danh bạ; tin mâu thuẫn không ghi mà đưa người duyệt (`du-an-tren-tin-s03-tu-nhom-va-ten`)
