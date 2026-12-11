@@ -60,6 +60,8 @@ const LOI_PIPELINE = [
   "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json",
   // pipeline/tests/gan-tin-ddl.itest.mjs (VT1 AC-7) đọc tờ áp của hồ sơ để đối chiếu lệnh áp với tệp DDL.
   "_acceptance/gan-tin-len-cloud/ap.md",
+  // pipeline/tests/trang-du-an-ddl.itest.mjs (DA13 E15) đọc tờ áp của hồ sơ: đủ năm mục, lệnh áp khớp tệp DDL.
+  "_acceptance/trang-du-an-invest/ap.md",
   // pipeline/sync-cloud-nguyen-van.test.mjs (PL37 E4) đọc tờ áp của hồ sơ: đủ năm mục, chờ lời riêng cho phần cloud.
   "_acceptance/hien-toa-phan-khu-nguyen-van/ap.md",
   "_acceptance/phuong-khong-trai-du-an/ap-may-thu/**", // DV5: test PKT-AC-8 đọc tệp lùi 143-lui.sql, 145-lui.sql
@@ -102,6 +104,8 @@ const VUNG_THAT = [
   "docs/ops/cloud-schema-catchup-2026-12-02-offer-area-band.sql",
   // pipeline/sync-cloud.mjs (VT1) trỏ tệp DDL cloud của hai bảng gắn tin trong BANG_TUY_CHON (thông điệp «áp … rồi lượt sau chép»).
   "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql",
+  // pipeline/sync-cloud.mjs (DA13) trỏ tệp DDL cloud của bảng hồ sơ dự án công khai trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql",
   // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.
   "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.

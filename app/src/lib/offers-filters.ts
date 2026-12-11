@@ -129,6 +129,10 @@ export type PublicOffer = {
    * trên trang Invest (chỗ gọi có bảng hạng), không có trong API danh sách.
    */
   projectName?: string | null;
+  /** Slug trang dự án (DA13) khi dự án của tin có hồ sơ công khai; null thì tên dự án là chữ thường. */
+  projectSlug?: string | null;
+  /** Đường tới trang dự án, theo thị trường của dự án: `/vn/hanoi/projects/<slug>`. */
+  projectHref?: string | null;
   /**
    * Tên đầy đủ của thị trường (tổ tiên `region_type = market` của khu tin) khi tin gắn dưới cấp thị trường (VT0); null khi tin gắn ở
    * chính thị trường hay khu không có thị trường tổ tiên. Chỉ có trên trang Invest, không có trong API danh sách.
