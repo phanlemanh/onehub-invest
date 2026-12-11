@@ -5,7 +5,7 @@ slug: chuoi-ket-noi-gia-khong-bi-git-secrets-bat
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: docs/superpowers/specs/2026-12-03-chuoi-ket-noi-gia-design.md

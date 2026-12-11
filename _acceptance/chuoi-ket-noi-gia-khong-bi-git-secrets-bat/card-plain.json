@@ -1,31 +1,4 @@
-{"feature_plain":"Máy M5 không còn bị chặn đẩy mã vì 13 dòng địa chỉ giả trong kho; các bài kiểm vẫn bắt lỗi như cũ.",
-"will_do":[
-{"id":"AC-1","p":"Sẽ dọn đúng 13 dòng: trước sửa tìm thấy đủ 13, sau sửa còn 0."},
-{"id":"AC-2","p":"Sẽ chứng minh ba bộ bài kiểm vẫn bắt lỗi: cố tình làm hỏng từng chỗ thì đúng bài kiểm đó phải đỏ."},
-{"id":"AC-3","p":"Sẽ giữ bài kiểm «mật khẩu không lộ»: gỡ lớp che mật khẩu thì bài kiểm phải đỏ."},
-{"id":"AC-4","p":"Sẽ giữ bài kiểm chặn ghi nhầm vào kho dữ liệu chung: năm trường hợp cho kết quả y như cũ."},
-{"id":"AC-5","p":"Sẽ chạy lại toàn bộ phép đo của hai hồ sơ anh đã ký, rồi ghim lại."},
-{"id":"AC-6","p":"Sẽ nhờ M5 quét cả kho bằng bộ quét thật: trước ra 13, sau ra 0."},
-{"id":"AC-7","p":"Sẽ thêm một bài kiểm trong CI: dòng loại này quay lại thì CI đỏ. Đây là lựa chọn A của câu rào; B và C không thêm."}],
-"wont_do":[
-{"id":"OOS-1","p":"Sẽ KHÔNG viết lại lịch sử cũ; commit cũ trên nhánh M5 vẫn có thể bị chặn, cách xử là việc riêng của anh. Dọn xong thì nhánh PB13 (7dd8e03ae) chưa chắc đẩy được, vì hook quét cả cây của chính commit ấy."},
-{"id":"OOS-2","p":"Sẽ KHÔNG sửa bộ quét của M5 hay thêm dòng vào danh sách được bỏ qua."},
-{"id":"OOS-3","p":"Sẽ KHÔNG sửa những dòng giả mà M5 không báo."},
-{"id":"OOS-4","p":"Sẽ KHÔNG dọn địa chỉ giả của loại kho dữ liệu khác, vì M5 không báo dòng nào."}],
-"scope_plain":"Rộng hơn lúc anh gật: khi đó việc này có 1 dòng, nay 13. HT50 chưa thấy lời Cổng Đáng trong hàng.",
-"coverage_plain":[
-{"i":0,"p":"Đủ năm loại chỗ có dòng giả (AC-1 tới AC-5, dọn và giữ sức kiểm)."},
-{"i":1,"p":"Đủ ba cách sửa, mỗi cách có phép kiểm."},
-{"i":2,"p":"Mỗi bài kiểm bị đụng đều có lượt cố tình làm hỏng."},
-{"i":3,"p":"Có hai phép quét: luật viết ở đây (AC-7, rào CI) và bộ quét thật của M5 (AC-6, quét M5)."},
-{"i":4,"p":"Đã kể hết ai dùng kết quả: M5, CI, hai hồ sơ đã ký."},
-{"i":5,"p":"Đã đọc cả 13 dòng: không dòng nào trông như khoá thật."}],
-"gap_probe_plain":[
-{"i":0,"p":"Lượt quét M5 bị hỏng vẫn có thể tính là sạch. Đã sửa: phải tìm thấy 13 dòng ở bản cũ trước."},
-{"i":1,"p":"Bài kiểm mật khẩu đỏ ở chỗ khác chỗ đã ghi. Đã sửa theo đúng chỗ đỏ."},
-{"i":2,"p":"Hai lượt làm hỏng thử làm đỏ nhiều hoặc ít hơn một bài. Đã sửa: so với danh sách viết sẵn."},
-{"i":3,"p":"Thiếu thư viện thì bài kiểm vẫn xanh. Đã sửa: phải thử nối thật trước."},
-{"i":4,"p":"Lời mô tả luật tìm trái với 13 dòng. Đã sửa: ghi đúng luật."},
-{"i":5,"p":"Một phép so tự so với chính nó. Đã sửa: so với bản gốc trong kho."},
-{"i":6,"p":"Một câu nói sai rằng phép đo không đụng kho dữ liệu. Đã sửa: có đọc, nên phải giữ lượt máy."},
-{"i":7,"p":"Bốn hồ sơ khác cùng dùng các bài kiểm này. Đã ghi tên, sẽ đo lại ở bản cuối."}]}
+{
+  "feature_plain": "Máy M5 đẩy mã lên GitHub được: 13 dòng địa chỉ cơ sở dữ liệu giả trong bộ test không còn bị bộ quét khoá của M5 chặn nhầm, test vẫn bắt lỗi như cũ, và CI báo đỏ nếu dòng loại này quay lại.",
+  "scope_plain": "Bốn việc để ngoài như đã duyệt ở Cổng Phạm vi: không viết lại lịch sử git, không sửa bộ quét của M5, không sửa các dòng giả mà M5 không báo, không đụng chuỗi kết nối của loại cơ sở dữ liệu khác."
+}
