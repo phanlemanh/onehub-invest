@@ -4,7 +4,8 @@
 // viết thẳng khác `localhost`. Bỏ qua khi tài khoản có biến đơn `${TÊN}` (vẫn bắt `${a.b.c}`), hoặc cổng bắt đầu bằng biến.
 // Bắt cả dòng chỉ có tên tài khoản. Lời báo chỉ có tệp và số dòng, không có giá trị.
 // Phạm vi miễn duy nhất (Mạnh 11/12 «Miễn vật máy ghi + probe», sổ d-20261211T043006Z-11): vật máy ghi của mọi hồ sơ và ba probe
-// của hồ sơ đã ký nêu đích danh. Probe và tệp khác về sau vẫn bị bắt. Thêm tệp vào đây cần lời riêng của Mạnh.
+// của hồ sơ đã ký nêu đích danh; thêm một tờ áp của hồ sơ đã ký (Mạnh 11/12 12:40Z, `TO_AP_MIEN`). Probe và tệp khác về sau vẫn bị
+// bắt. Thêm tệp vào đây cần lời riêng của Mạnh.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -43,8 +44,16 @@ export const PROBE_MIEN = Object.freeze([
   "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs",
 ]);
 
+/**
+ * Tờ áp của hồ sơ đã ký, giữ nguyên bản đã ký (Mạnh 2026-12-11T12:40:28Z, sổ HT50 dòng revisit gate1 cùng ngày): hook M5 bắt dòng
+ * giá trị kỳ vọng `api_keys=postgres/…` bằng mẫu «tên khoá gán giá trị», không phải chuỗi kết nối. Đúng một tệp, không mở rộng.
+ */
+export const TO_AP_MIEN = Object.freeze([
+  "_acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md",
+]);
+
 /** Tệp (đường từ gốc kho, dấu /) nằm trong phạm vi miễn. */
-export const duocMien = (tep) => VAT_MAY_GHI.test(tep) || PROBE_MIEN.includes(tep);
+export const duocMien = (tep) => VAT_MAY_GHI.test(tep) || PROBE_MIEN.includes(tep) || TO_AP_MIEN.includes(tep);
 
 /** Không miễn gì: dùng khi đối chứng trên cây gốc hay soát luật bắt. */
 export const khongMien = () => false;

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { baoCao, batDong, duocMien, khongMien, PROBE_MIEN, quetCay, quetThuMuc } from "./lib/chuoi-ket-noi-gia.mjs";
+import { baoCao, batDong, duocMien, khongMien, PROBE_MIEN, quetCay, quetThuMuc, TO_AP_MIEN } from "./lib/chuoi-ket-noi-gia.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const P = "postgres" + "://";
@@ -147,17 +147,19 @@ test("CKNG-5 ngoài phạm vi miễn: docs, probe khác của _acceptance, scrip
   }
 });
 
-test("CKNG-6 phạm vi miễn đúng chữ Mạnh: vật máy ghi của mọi hồ sơ và ba probe đích danh; tệp khác vẫn bắt", () => {
+test("CKNG-6 phạm vi miễn đúng chữ Mạnh: vật máy ghi của mọi hồ sơ, ba probe và một tờ áp đích danh; tệp khác vẫn bắt", () => {
   const mien = [
     "_acceptance/a/run-log.jsonl", "_acceptance/a/evidence-report.md", "_acceptance/a/decisions.jsonl", "_acceptance/a/card.html",
-    "_acceptance/a/evidence-page.html", "_acceptance/a/evidence/r3/m5/x.md", "_acceptance/a/evidence/e1.txt", ...PROBE_MIEN,
+    "_acceptance/a/evidence-page.html", "_acceptance/a/evidence/r3/m5/x.md", "_acceptance/a/evidence/e1.txt", ...PROBE_MIEN, ...TO_AP_MIEN,
   ];
   const bat = [
     "_acceptance/a/probes/khac.mjs", "_acceptance/a/contract.md", "_acceptance/a/evals.yaml", "_acceptance/a/review-findings.md",
     "_acceptance/a/con/run-log.jsonl", "_acceptance/lich-nguon-kho/probes/khac.mjs", "_acceptance/ci-main-do-sau-pb16-pb18/probes/hai-chieu.test.mjs",
     "_acceptance/run-log.jsonl", "docs/evidence/x.md", "scripts/run-log.jsonl", "a/_acceptance/b/run-log.jsonl",
+    "_acceptance/a/ap-cloud.md", "_acceptance/khach-api-bon-bang-va-quyen/ap-may-thu.md", "_acceptance/khach-api-bon-bang-va-quyen/contract.md",
   ];
   assert.equal(PROBE_MIEN.length, 3);
+  assert.deepEqual([...TO_AP_MIEN], ["_acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md"]);
   for (const t of mien) assert.equal(duocMien(t), true, `phải miễn: ${t}`);
   for (const t of bat) assert.equal(duocMien(t), false, `không được miễn: ${t}`);
   const d = mkdtempSync(path.join(tmpdir(), "ckng-mien-"));
