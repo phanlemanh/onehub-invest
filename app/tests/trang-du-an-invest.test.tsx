@@ -156,6 +156,19 @@ async function dung(c: pg.Client): Promise<Ids> {
 // ---- Pool của app đi qua client của ca, mỗi câu trong savepoint ----
 let conn: pg.Client | null = null
 let loiCau: [RegExp, string] | null = null
+// offers-public (GC3) ghi lại pool.query LÚC NẠP để nhận ra pool bị thay; nạp nó SAU khi thay thì truyVan tưởng pool thật và, khi DB có
+// VIEW offer_area_band (158), mở kết nối riêng ngoài giao dịch của ca → 0 tin cấy (CI #714 @1cbcbd5c). Mọi lần nạp mô-đun app
+// trong tệp này đi qua napPoolGoc: pool.query là bản gốc đúng lúc mô-đun chạy thân, rồi trả lại bản giả.
+const POOL_GOC = pool.query
+async function napPoolGoc<T>(spec: string): Promise<T> {
+  const gia = pool.query
+  ;(pool as unknown as { query: unknown }).query = POOL_GOC
+  try {
+    return (await import(spec)) as T
+  } finally {
+    ;(pool as unknown as { query: unknown }).query = gia
+  }
+}
 ;(pool as unknown as { query: unknown }).query = async (sql: string, vals?: unknown[]) => {
   if (loiCau?.[0].test(sql)) throw Object.assign(new Error("lỗi thử"), { code: loiCau[1] })
   // Câu trễ của vùng Suspense (tin cùng tiêu chí ở Trang tin) chạy sau khi ca đã ROLLBACK: trả rỗng, không làm hỏng ca sau.
@@ -170,6 +183,8 @@ let loiCau: [RegExp, string] | null = null
     throw e
   }
 }
+// Nạp bản thật một lần ngay đây: mô-đun nào khác (not-found, thẻ tin) kéo offers-public trước thì vẫn dùng đúng bản này.
+await napPoolGoc("../src/lib/offers-public")
 async function withTx<T>(fn: (c: pg.Client, ids: Ids) => Promise<T>): Promise<T> {
   const c = new pg.Client({ connectionString: DB_URL })
   await c.connect()
@@ -214,7 +229,7 @@ type PageMod = {
   default: (p: unknown) => Promise<ReactElement>
   generateMetadata: (p: unknown) => Promise<{ title?: unknown; robots?: { index?: boolean; follow?: boolean } }>
 }
-const pageThat = async () => (await import(pathToFileURL(join(APP, PAGE)).href)) as PageMod
+const pageThat = () => napPoolGoc<PageMod>(pathToFileURL(join(APP, PAGE)).href)
 
 // ---- Dựng ----
 const laAsync = (t: unknown) => typeof t === "function" && (t as { constructor: { name: string } }).constructor.name === "AsyncFunction"
@@ -339,7 +354,7 @@ test("DA13-E5/404-308-noindex", async () => {
     const meta = await mod.generateMetadata({ params: Promise.resolve({ country: "vn", market: "thu", projectSlug: "du-an-day-du" }) })
     assert.deepEqual(meta.robots, { index: false, follow: false }, "E5: noindex")
     // Đột biến bỏ kiểm thị trường: thị trường sai vẫn dựng → phép đo trên đỏ.
-    const dotBien = (await import(chep(PAGE, [["if (`${country}-${market}` !== p.market.id)", "if (false)"]]))) as PageMod
+    const dotBien = await napPoolGoc<PageMod>(chep(PAGE, [["if (`${country}-${market}` !== p.market.id)", "if (false)"]]))
     assert.equal(await loiThoat(dotBien, "du-an-day-du", "khac"), null, "đột biến bỏ kiểm thị trường không đổi kết quả — phép đo không phân biệt")
   })
 })
@@ -368,12 +383,12 @@ test("DA13-E6/tin-cua-du-an", async () => {
     const sang = document.querySelector('a[href*="kind=rent"]')?.getAttribute("href") ?? ""
     assert.equal(sang, "/vn/thu/projects/du-an-chi-thue?kind=rent#tin", "E6: đổi loại về trang 1")
     // Đối chứng dương: trang Bán của thị trường thấy tin của dự án; cùng bộ lọc công khai.
-    const op = await import("../src/lib/offers-public")
+    const op = await napPoolGoc<typeof import("../src/lib/offers-public")>("../src/lib/offers-public")
     const f = { ...op.parseOfferFilters(new URLSearchParams()), kind: "sale" as const }
     assert.equal(await op.countPublicOffers(MKT, f), 31, "đối chứng: trang Bán thị trường = 30 tin dự án + 1 tin dự án rò")
     assert.equal(await op.countPublicOffers(null, f, String(ids.day)), 30)
     // Đột biến bỏ lọc nguồn công khai: tin S02, S08 lọt vào đếm của dự án.
-    const db = (await import(chep("src/lib/offers-public.ts", [["  AND o.source <> ALL(ARRAY[${OFFER_HIDDEN_SOURCES.map((s) => `'${s}'`).join(\", \")}])\n", ""]]))) as typeof op
+    const db = await napPoolGoc<typeof op>(chep("src/lib/offers-public.ts", [["  AND o.source <> ALL(ARRAY[${OFFER_HIDDEN_SOURCES.map((s) => `'${s}'`).join(\", \")}])\n", ""]]))
     assert.notEqual(await db.countPublicOffers(null, f, String(ids.day)), 30, "đột biến bỏ lọc nguồn không đổi số — phép đo không phân biệt")
   })
 })
@@ -443,7 +458,7 @@ test("DA13-E16/ten-du-an-thanh-lien-ket", async () => {
     const khongTrang = await tin(c)
     await c.query(`INSERT INTO offer_price_rank (offer_id, kind, cap, nut, run_id) VALUES ($1, 'sale', 'du_an', $2, 'da13'), ($3, 'sale', 'du_an', $4, 'da13')`,
       [coTrang, String(ids.day), khongTrang, String(ids.khongDat)])
-    const op = await import("../src/lib/offers-public")
+    const op = await napPoolGoc<typeof import("../src/lib/offers-public")>("../src/lib/offers-public")
     const { OfferCard } = await import("../src/components/listing/offer-card")
     const { OfferBody } = await import("../src/components/listing/offer-body")
     const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
