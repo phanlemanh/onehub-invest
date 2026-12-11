@@ -112,3 +112,28 @@ bash pipeline/scripts/dien-tich-suy-ra-db.sh dem-man
 
 - `~/onehub-nhat-ky/ht64-cad2c1cd/tong.txt`, `shm.tsv`, `ht64-1.log`, `ht64-2.log`
 - `~/onehub-nhat-ky/ht64-cad2c1cd/gc2-tren-main.log` (đối chứng trên main)
+
+---
+
+# Lượt 3 — lệnh 1 đo lại tại `11e0da49a9ed7bff57a5d9d86775d313587920bb` (M5, 2026-12-11)
+
+Nguồn: M5.chấm-1, GS chuyển sau khi U1 sửa bước dọn ở ca GC2-AC-5 (gỡ view `offer_area_band` trước khi lùi 154, áp lại 158 sau). Lệnh 2 và lệnh 3 không chạy lại.
+- Chạy ghép với làn ghim lại AC2 và vòng 4 HT50. Tải 1′ lúc khởi 2,74; kết nối DB chung 9/100.
+
+## Lệnh 1 — itest trong cụm dùng một lần: XANH
+
+```
+bash db/db-thu.sh oneinvest_suite_ht64 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra-so.itest.mjs pipeline/tests/dien-tich-suy-ra.itest.mjs
+```
+
+- **Thời gian:** rc=0, 7 s (khởi 15:09:57Z); dựng cụm + migration 6 s.
+- **Kết quả:** tests 19, pass 19, fail 0, cancelled 0, skipped 0.
+- `dien-tich-suy-ra-so.itest.mjs` (HT64): **7/7 xanh**, như lượt 2.
+- `dien-tich-suy-ra.itest.mjs` (GC2): **12/12 xanh**. Lượt 2 đỏ 7 ca vì 2BP01.
+  - GC2-AC-5/trigger xanh: bước lùi 154 bỏ được cột `value_low`.
+  - Sáu ca từng đỏ dây chuyền (GC2-AC-7/danh-muc, GC2-AC-8/luot-nap, GC2-AC-6/thu-nguoc-db, GC2-rao-rong, GC2-AC-6/lui-muc, GC2-AC-6/chan-that) đều xanh.
+- **Dòng kết:** `ℹ duration_ms 1252.130458`
+
+## Nhật ký trên M5
+
+- `~/onehub-nhat-ky/ht64-11e0da49/tong.txt`, `ht64-1.log`
