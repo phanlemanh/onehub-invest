@@ -88,11 +88,14 @@ describe("CN-AC-1 ma trận chỗ chứa tên", () => {
   });
 });
 
+/** Liên kết dự án trên trang Bán: đường lấy slug mẫu khi không đọc được DB. */
+const LINK_DU_AN = `<a href="/vn/hanoi/projects/du-an-thu">dự án</a>`;
+
 /** Máy chủ giả trả `tra(path)`; trả cổng và hàm đóng. */
 async function mayChu(tra) {
   const s = createServer((req, res) => {
-    const { status = 200, body = trang(), type = "text/html; charset=utf-8" } = tra(req.url);
-    res.writeHead(status, { "content-type": type });
+    const { status = 200, body = trang(), type = "text/html; charset=utf-8", location } = tra(req.url);
+    res.writeHead(status, { "content-type": type, ...(location ? { location } : {}) });
     res.end(body);
   });
   await new Promise((r) => s.listen(0, r));
@@ -101,7 +104,10 @@ async function mayChu(tra) {
 
 const chayLenh = (base) =>
   new Promise((res) => {
-    const p = spawn(process.execPath, [path.join(REPO, "scripts/quet-ten-nguon-html.mjs"), "--base", base]);
+    // DB không tới được: sổ tên chỉ từ migration, test không chạm DB máy thu.
+    const p = spawn(process.execPath, [path.join(REPO, "scripts/quet-ten-nguon-html.mjs"), "--base", base], {
+      env: { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong" },
+    });
     let out = "";
     p.stdout.on("data", (d) => (out += d));
     p.on("close", (code) => res({ code, out }));
@@ -109,18 +115,18 @@ const chayLenh = (base) =>
 
 describe("CN-AC-1 lệnh quét trên máy chủ", () => {
   test("CN-AC-1 danh sách trang", () => {
-    assert.equal(TRANG.length, 12);
-    for (const p of ["/", "/vn", "/vn/hanoi", "/vn/hanoi/listings/sale", "/vn/hanoi/listings/rent", "/vn/hanoi/listings/rent?term=short", "/listing/:mau", "/register", "/methodology"]) {
+    assert.equal(TRANG.length, 13);
+    for (const p of ["/", "/vn", "/vn/hanoi", "/vn/hanoi/listings/sale", "/vn/hanoi/listings/rent", "/vn/hanoi/listings/rent?term=short", "/listing/:mau", "/vn/hanoi/projects/:du-an", "/register", "/methodology"]) {
       assert.ok(TRANG.includes(p), p);
     }
   });
   test("CN-AC-1 sạch thì thoát 0; tên ở một trang thì thoát 1, gọi tên trang và mã, không in tên", async () => {
     let dirty = null;
-    const m = await mayChu((u) => ({ body: u === dirty ? trang(`<p>${S01}</p><script>"${S02}"</script>`) : trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>`) }));
+    const m = await mayChu((u) => ({ body: u === dirty ? trang(`<p>${S01}</p><script>"${S02}"</script>${LINK_DU_AN}`) : trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>${LINK_DU_AN}`) }));
     try {
       const sach = await chayLenh(m.base);
       assert.equal(sach.code, 0, sach.out);
-      assert.match(sach.out, /tổng: 12 trang · còn tên 0 · không đo được 0/);
+      assert.match(sach.out, /tổng: 13 trang · còn tên 0 · không đo được 0/);
       dirty = "/vn/hanoi/listings/sale";
       const do_ = await chayLenh(m.base);
       assert.equal(do_.code, 1, do_.out);
@@ -131,7 +137,7 @@ describe("CN-AC-1 lệnh quét trên máy chủ", () => {
     }
   });
   test("CN-AC-4 câu sai, thiếu chữ, vượt trần tiêu đề đều thoát 1 và ghim thông điệp; đối chứng cùng máy chủ sạch thoát 0", async () => {
-    const lanh = trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>`);
+    const lanh = trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>${LINK_DU_AN}`);
     const dsTieuDe = Array.from({ length: 6 }, (_, i) => ({ id: `abnb_${i}`, name: `Phòng ${i} ${S01}` }));
     for (const [u, than, ghim] of [
       ["/", `<p>${CHU_DU} tin rao giả lập</p>`, /CÂU-SAI \/: /],
@@ -179,6 +185,47 @@ describe("CN-AC-1 lệnh quét trên máy chủ", () => {
       assert.match(dong.join("\n"), /KHONG-DO \/listing\/:mau: không lấy được mã listing mẫu/);
     } finally {
       await khongMau.dong();
+    }
+  });
+});
+
+describe("DA13-E8 trang dự án trong thước quét", () => {
+  // Thân giống trang dự án thật: năm dòng Thông tin dự án; ô Chủ đầu tư là chữ tự do của danh mục.
+  const thanDuAn = (cdt) => `<p>${CHU_DU}</p><dl><div><dt>Chủ đầu tư</dt><dd>${cdt}</dd></div><div><dt>Pháp lý</dt><dd>Sổ hồng</dd></div></dl>`;
+  const lanh = trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>${LINK_DU_AN}`);
+  test("DA13-E8 tên nguồn cấy vào ô chủ đầu tư: đỏ đúng trang dự án, không in tên; đối chứng sạch thoát 0", async () => {
+    let cdt = "Công ty Thử";
+    const goi = [];
+    const m = await mayChu((u) => {
+      goi.push(u);
+      // Dự án ở thị trường khác: trang trả 308 về URL đúng, thước đi theo.
+      if (u === "/vn/hanoi/projects/du-an-mau") return { status: 308, body: "", type: "text/plain", location: "/vn/khac/projects/du-an-mau" };
+      return { body: u === "/vn/khac/projects/du-an-mau" ? trang(thanDuAn(cdt)) : lanh };
+    });
+    try {
+      const dong = [];
+      assert.equal(await quetTrang({ base: m.base, entries: SEEDS, listings: [], duAn: "du-an-mau", log: (l) => dong.push(l) }), 0, dong.join("\n"));
+      assert.ok(goi.includes("/vn/khac/projects/du-an-mau"), "thước phải theo 308 tới trang dự án thật");
+      assert.match(dong.join("\n"), /sạch \/vn\/hanoi\/projects\/:du-an: /);
+      cdt = `Công ty ${S02} Việt Nam`;
+      dong.length = 0;
+      assert.equal(await quetTrang({ base: m.base, entries: SEEDS, listings: [], duAn: "du-an-mau", log: (l) => dong.push(l) }), 1, dong.join("\n"));
+      const out = dong.join("\n");
+      assert.match(out, /CÒN-TÊN \/vn\/hanoi\/projects\/:du-an: chữ hiện S02=1/);
+      assert.equal(out.match(/CÒN-TÊN/g)?.length, 1, "chỉ trang dự án đỏ");
+      assert.ok(!out.toLowerCase().includes(S02.toLowerCase()), "báo cáo không được in tên thật");
+    } finally {
+      await m.dong();
+    }
+  });
+  test("DA13-E8 không có slug dự án (DB chưa có hồ sơ, trang Bán không có liên kết dự án): không đo được, thoát 2", async () => {
+    const m = await mayChu(() => ({ body: trang(`<p>${CHU_DU}</p><a href="/listing/abnb_1">x</a>`) }));
+    try {
+      const dong = [];
+      assert.equal(await quetTrang({ base: m.base, entries: SEEDS, listings: [], log: (l) => dong.push(l) }), 2);
+      assert.match(dong.join("\n"), /KHONG-DO \/vn\/hanoi\/projects\/:du-an: không lấy được slug dự án mẫu/);
+    } finally {
+      await m.dong();
     }
   });
 });

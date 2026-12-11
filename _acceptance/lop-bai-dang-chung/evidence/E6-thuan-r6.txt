@@ -1,0 +1,91 @@
+E6 thuần, vòng 6 — lệnh: cd pipeline && node --test tests/vlm-anh.test.mjs (chạy đích danh theo GS; ca trần 4 không nằm trong npm test)
+
+== HEAD 4143274397ecaa61e1bd3d82d0ba759722094976 (rc 0)
+✔ VLM-AC-1 ma trận 8 bài: chọn đúng ba bài, đúng lý do, đúng ảnh; năm bài còn lại bị loại kèm tên (21.62025ms)
+✔ GT2 AC-5: mỗi ảnh mang cach — ảnh của chính bài là rieng, ảnh ghép theo giờ là suy-ra (2.791333ms)
+✔ GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và cach của ảnh riêng (1.35625ms)
+✔ GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào như ganBaiAnh cũ, không theo giờ đăng — trần 4 cắt đúng tập cũ (1.563791ms)
+✔ GT2 AC-5 napTapDoc: ảnh album cách bài chữ quá 120 giây vẫn vào tập đọc, mang cach album; DB chưa có cột thì rơi về luật giờ (1.276375ms)
+✔ đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử (1.861791ms)
+✔ VLM-AC-1 lý do thiếu đọc từ chữ bài (0.066625ms)
+✔ VLM-AC-2 ma trận 9 loại entry: chỉ tệp thật được giữ, đếm bỏ theo lý do, gộp sha trước khi tính trần (5.23225ms)
+✔ đối chứng VLM-AC-2: cùng tệp, byte đầu đúng thì giữ, đổi byte đầu thì bỏ với lý do sai-dinh-dang (1.143541ms)
+✔ VLM-AC-2 ảnh riêng đứng trước ảnh ghép khi vượt trần; cùng sha ở hai phía tính là riêng (1.7235ms)
+✔ VLM-AC-8 rút mẫu: mỗi sha một lần, đủ ba tầng, tái lập theo seed, khác seed khác danh sách, không có khoá dự đoán (4.431083ms)
+✔ VLM-AC-8 bài đại diện ưu tiên bài có ảnh qua ghép; tập có boQua thì không rút lại (0.052416ms)
+✔ VLM-AC-8 đích phiếu ngoài research-local bị từ chối (0.148875ms)
+✔ VLM-AC-8 đếm: bốn nhóm cộng bằng tập đọc; thiếu giá chỉ có loại hình thì tốt mà không lấp đúng; ảnh lộ nguồn dùng 10 bài là 1 ảnh, 10 bài (0.355292ms)
+✔ VLM-AC-8 hai model đếm riêng; toàn lô lỗi 401 không làm tăng nhãn tốt (0.085167ms)
+✔ VLM-AC-9 JSON hỏng chỉ đếm trả lời hỏng thật; lỗi mạng và bài có ảnh hỏng kèm ảnh tốt tách đúng (0.047208ms)
+✔ VLM-AC-9 / MH1 AC-7 kiểm lô thật: tập chỉ có dòng Haiku tốt thì đạt; không dòng tốt nào hoặc tập rỗng thì có lý do (0.070709ms)
+✔ VLM-AC-8 lệnh pipeline và thư viện không có mã gọi model (0.371833ms)
+✔ VLM-AC-10 thống kê sha tính trên cả tập đọc (0.028ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.575041
+
+== cùng lệnh, pipeline/lib/vlm-anh.mjs của bc50c5dee (mã vòng 5) — chiều đỏ (rc 1)
+✔ VLM-AC-1 ma trận 8 bài: chọn đúng ba bài, đúng lý do, đúng ảnh; năm bài còn lại bị loại kèm tên (21.851167ms)
+✔ GT2 AC-5: mỗi ảnh mang cach — ảnh của chính bài là rieng, ảnh ghép theo giờ là suy-ra (2.447833ms)
+✔ GT2 AC-5: ảnh ghép trùng sha với ảnh riêng thì giữ nguồn và cach của ảnh riêng (0.898416ms)
+✖ GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào như ganBaiAnh cũ, không theo giờ đăng — trần 4 cắt đúng tập cũ (2.157125ms)
+✔ GT2 AC-5 napTapDoc: ảnh album cách bài chữ quá 120 giây vẫn vào tập đọc, mang cach album; DB chưa có cột thì rơi về luật giờ (1.50475ms)
+✔ đối chứng VLM-AC-1: đổi bài đủ cả ba thành thiếu giá thì danh sách chọn đổi đúng một phần tử (1.607042ms)
+✔ VLM-AC-1 lý do thiếu đọc từ chữ bài (0.063125ms)
+✔ VLM-AC-2 ma trận 9 loại entry: chỉ tệp thật được giữ, đếm bỏ theo lý do, gộp sha trước khi tính trần (5.356834ms)
+✔ đối chứng VLM-AC-2: cùng tệp, byte đầu đúng thì giữ, đổi byte đầu thì bỏ với lý do sai-dinh-dang (1.022333ms)
+✔ VLM-AC-2 ảnh riêng đứng trước ảnh ghép khi vượt trần; cùng sha ở hai phía tính là riêng (1.447625ms)
+✔ VLM-AC-8 rút mẫu: mỗi sha một lần, đủ ba tầng, tái lập theo seed, khác seed khác danh sách, không có khoá dự đoán (4.408042ms)
+✔ VLM-AC-8 bài đại diện ưu tiên bài có ảnh qua ghép; tập có boQua thì không rút lại (0.065208ms)
+✔ VLM-AC-8 đích phiếu ngoài research-local bị từ chối (0.170958ms)
+✔ VLM-AC-8 đếm: bốn nhóm cộng bằng tập đọc; thiếu giá chỉ có loại hình thì tốt mà không lấp đúng; ảnh lộ nguồn dùng 10 bài là 1 ảnh, 10 bài (0.385042ms)
+✔ VLM-AC-8 hai model đếm riêng; toàn lô lỗi 401 không làm tăng nhãn tốt (0.075375ms)
+✔ VLM-AC-9 JSON hỏng chỉ đếm trả lời hỏng thật; lỗi mạng và bài có ảnh hỏng kèm ảnh tốt tách đúng (0.054208ms)
+✔ VLM-AC-9 / MH1 AC-7 kiểm lô thật: tập chỉ có dòng Haiku tốt thì đạt; không dòng tốt nào hoặc tập rỗng thì có lý do (0.075667ms)
+✔ VLM-AC-8 lệnh pipeline và thư viện không có mã gọi model (0.236209ms)
+✔ VLM-AC-10 thống kê sha tính trên cả tập đọc (0.03675ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.207083
+
+✖ failing tests:
+
+test at tests/vlm-anh.test.mjs:104:1
+✖ GT2 AC-5: ảnh ghép xếp theo thứ tự bài đầu vào như ganBaiAnh cũ, không theo giờ đăng — trần 4 cắt đúng tập cũ (2.157125ms)
+  AssertionError [ERR_ASSERTION]: GT2 AC-5 thứ tự ảnh ghép lệch thứ tự bài đầu vào
+  + actual - expected
+  
+    [
+  +   '96f64e74807027b1e343136c43385cdc9220ac251d68b1fbd34b79f5c337a6f4',
+  +   '8fb7ffeaef8e1d5a11b4a9acb8221385bd1032dff66b9753db583a3c9b8877da',
+  +   '5a971c9da2b19785f61e49de86ed0ce8740c04af7025d2ef8b696f0906dff458',
+  -   '908727579e72765e7569b3adbc2d9ccf22c0b97be54023a6257b43a4e0949544',
+      '0214148b6d6f361dba5a68f3a18a5510dee07107cbb672edf556827b547f4dc3',
+  -   '5a971c9da2b19785f61e49de86ed0ce8740c04af7025d2ef8b696f0906dff458',
+  -   '8fb7ffeaef8e1d5a11b4a9acb8221385bd1032dff66b9753db583a3c9b8877da'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/var/folders/bp/cf66dm9n18x8q1rcjsylk6ph0000gq/T/gt2-thuan-do.tT3B/pipeline/tests/vlm-anh.test.mjs:116:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '96f64e74807027b1e343136c43385cdc9220ac251d68b1fbd34b79f5c337a6f4', '8fb7ffeaef8e1d5a11b4a9acb8221385bd1032dff66b9753db583a3c9b8877da', '5a971c9da2b19785f61e49de86ed0ce8740c04af7025d2ef8b696f0906dff458', '0214148b6d6f361dba5a68f3a18a5510dee07107cbb672edf556827b547f4dc3' ],
+    expected: [ '908727579e72765e7569b3adbc2d9ccf22c0b97be54023a6257b43a4e0949544', '0214148b6d6f361dba5a68f3a18a5510dee07107cbb672edf556827b547f4dc3', '5a971c9da2b19785f61e49de86ed0ce8740c04af7025d2ef8b696f0906dff458', '8fb7ffeaef8e1d5a11b4a9acb8221385bd1032dff66b9753db583a3c9b8877da' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
