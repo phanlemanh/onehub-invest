@@ -773,3 +773,22 @@ test("DN-AC-3 --chay URL trỏ DB nguồn hoặc bản chép máy thu: thoát 2,
   const xa = url("oneinvest_may_thu", "127.0.0.1:55001");
   assert.match(chay(b.d, { DATABASE_URL: xa }).stdout, new RegExp(`URL=${xa} `), "đối chứng: máy chủ khác cổng không phải cụm :5433");
 });
+
+// HT63 (09/12): dưới locale UTF-8, bash 3.2 đọc `$NGUON»` thành biến «NGUON\xC2» → set -u dừng, thoát 1, mất lời báo.
+// Lượt chấm tách phiên qua python3 nhận LC_CTYPE=C.UTF-8 (PEP 538) và gặp đúng ca này; terminal LANG=*.UTF-8 cũng gặp.
+test("DN-AC-3 dưới locale UTF-8: ba rào vẫn thoát 2 kèm lời báo nêu đúng tên, không gọi docker", () => {
+  const utf8 = { LC_ALL: "C.UTF-8", LC_CTYPE: "C.UTF-8" };
+  const ca = [
+    [["oneinvest_suite_app", "--chay", "true"], { DB_THU_NGUON: "postgres" }, /có «postgres»/],
+    [["oneinvest_may_thu"], { DB_THU_NGUON: "oneinvest_may_thu" }, /đích trùng nguồn chép «oneinvest_may_thu»/],
+    [["oneinvest_may_thu_cu"], {}, /«oneinvest_may_thu_cu» là bản chép DB máy thu/],
+  ];
+  for (const [doi, them, loi] of ca) {
+    const { d, log } = dung();
+    const r = spawnSync("bash", [SH, ...doi], { env: moiTruong(d, { ...utf8, ...them }), encoding: "utf8" });
+    assert.equal(r.status, 2, `${doi[0]}: ${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, loi);
+    assert.doesNotMatch(r.stderr, /unbound variable/);
+    assert.deepEqual(dong(log), [], `${doi[0]}: không được gọi docker`);
+  }
+});

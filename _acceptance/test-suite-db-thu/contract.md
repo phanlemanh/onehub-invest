@@ -80,7 +80,7 @@ Source input: lời giao của giám sát 05/11 (phiên local_08504d44), khu v�
 - Bản mẫu chạy `VACUUM ANALYZE` trước khi khoá kết nối: `pg_dump` không mang thống kê và visibility map, DB khoá kết nối thì autovacuum không tự làm. Lượt đo đầu không có bước này: `E4b` vượt trần 300 giây và bộ app kéo dài 98 phút (đo 05/11).
 - Đo lượt đầu lộ hai đường còn vào DB chung mà bộ quét cũ không thấy: `localDbUrl()` trong `capture-ops-facts.mjs` (172 kết nối từ app, 6 từ pipeline) và `judge-chung.ts` (1 từ agent). Nay cả hai theo biến môi trường và bộ quét đọc cả tệp helper.
 - Tên DB `oneinvest_suite_*` khớp khuôn «DB thử» của vài tệp test. `s03-len-cong` nhờ đó chạy thêm trong `npm test` (trong giao dịch ROLLBACK, xanh). `trang-chi-tiet-tin-db` loại DB `oneinvest_suite_*` khỏi khuôn vì ca đó tự dựng `next build`, chỉ chạy theo hồ sơ của nó.
-- Known limits — chọn ở Cổng Bằng chứng 2026-11-06:
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-06, chọn lại y nguyên khi ký HT63 2026-12-12:
   - Ngoài-1: Test trỏ tới DB chung bằng một cách viết địa chỉ khác hai cách đã chặn vẫn chạy thẳng trên DB chung.
   - Ngoài-2: Lần đo đầu trên máy chưa có bản mẫu có thể dùng bản mẫu thiếu thống kê, nên phép đo chậm hoặc lệch.
   - Ngoài-3: Một ca test của S06 có thể đỏ oan khi địa chỉ DB đã kèm tham số.
