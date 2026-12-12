@@ -1518,6 +1518,28 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 75. **Ảnh thu nhỏ qua mặt API — sửa luật 6** (02/12; Cổng Phạm vi AC1, Hỏi-4, lời Mạnh nguyên văn «có, sửa luật 6 cho mặt API»):
     mặt API (PB4) được trả URL ảnh thu nhỏ trong thùng, cùng điều kiện qua cổng ảnh như cổng Invest. Sửa đổi lời 02/11 và ADR-0007;
     chữ luật ở AGENTS.md luật 6. Không đổi chữ nào khác của luật 6.
+76. **Cổng nhà phát triển cho data-api ở `vnre.io` — sửa luật 9** (12/12).
+    - **Lời Mạnh** (gõ ở phiên hướng dẫn API cho đối tác, giờ UTC): 00:10:45Z «dùng vnre.io cho API»; 00:15:58Z «Theo khuyến nghị»
+      cho ba câu dưới. Bối cảnh: Mạnh mua tên miền `vnre.io` sáng 12/12 và gắn vào project Vercel của data-api (`vnre.io`,
+      `www.vnre.io`); lúc chốt, DNS chưa phân giải. Bản chạy hiện ở địa chỉ mặc định của Vercel, phiên bản 0.2.0.
+    - **Ba câu chốt theo khuyến nghị:**
+      - (1) **Mặt thứ ba ngoài Invest và Ops:** tài liệu tĩnh ở `vnre.io/docs`, chung project Vercel của data-api; trang tra cứu
+        sinh từ `/openapi.json` (Scalar hoặc Redoc); không đụng app Invest. Sửa luật 9 (`AGENTS.md`) và
+        `docs/architecture/portals.md`, chỉ cho mặt tài liệu tĩnh này.
+      - (2) **Giai đoạn 1 giữ mục 65 câu (3):** chỉ owner cấp khoá; chưa làm bảng điều khiển cho khách. Thêm đường `/v1/me` để
+        khách tự xem lớp, hạn mức và lượt dùng hôm nay bằng khoá của mình. Bảng điều khiển có đăng nhập để giai đoạn 2 (cần
+        quyết cách đăng nhập của khách).
+      - (3) **Sandbox:** đối tác mới nhận khoá trên dữ liệu mẫu (`data-api/seed.sql`) trước, rồi mới nhận khoá dữ liệu thật.
+    - **Đợt 1:** chín trang — Tổng quan · Bắt đầu nhanh · Xác thực · Tra cứu API · Lớp dữ liệu và hạn mức · Mã lỗi · Nhật ký
+      thay đổi và phiên bản · Điều khoản và chính sách dữ liệu · Trạng thái; cộng `/v1/me`. Đợt 2 (chưa cắt): Khoá của tôi ·
+      Lượt dùng · Gói và thoả thuận. Đợt 3 (chưa cắt): thử gọi trên trang, SDK, báo tin đổi/rút, thanh toán.
+    - **Phát hiện đi kèm:** `/openapi.json` in `servers` dựng cứng `http://localhost:${PORT}` (`data-api/src/app.ts`); README khai
+      biến `PUBLIC_URL` mà mã không đọc. Đổi biến Vercel không đủ, phải sửa mã (hàng PB27).
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh khi tới bước): đặt `PUBLIC_URL=https://vnre.io` trên Vercel; triển
+      khai; nơi chạy sandbox (DB mẫu ở đâu); cấp khoá thật; `/sync-public`; bảng điều khiển có đăng nhập của khách.
+    - **Hàng** (đợt `cong-nha-phat-trien-1212`, `docs/plan/pham-vi-cong-nha-phat-trien-1212.md`): PB27 `/openapi.json` in địa chỉ
+      công khai · PB28 đường `/v1/me` · PB29 khung tài liệu và bốn trang vào việc · PB30 năm trang tham chiếu và chính sách ·
+      PB31 khoá thử trên dữ liệu mẫu; chờ điều kiện: PB32 cấp khoá thử trên Ops, PB33 bảng điều khiển khách, PB34 đợt 3.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
