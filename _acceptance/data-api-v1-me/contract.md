@@ -5,7 +5,7 @@ slug: data-api-v1-me
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-12
 design_doc: docs/superpowers/specs/2026-12-12-data-api-v1-me-design.md
@@ -114,3 +114,7 @@ Quét hình thái preset test-matrix, chân sản phẩm `[SUY-TỪ-REPO: data-a
 
 - Lớp và trần lấy từ ngữ cảnh khoá đã tra của `auth`: đổi thoả thuận hiện ở `/v1/me` chậm nhất 30 s, cùng lúc với lúc các
   đường khác áp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-13:
+  - Ngoài-1: Bài kiểm «không có cách đọc khoá thứ hai» chưa có ca chứng nó báo đỏ khi có lỗi; các bài kiểm lộ khoá khác vẫn chặn.
+  - Ngoài-2: Bài kiểm «lỗi 503 không lộ chữ lỗi cơ sở dữ liệu» chưa có ca chứng nó báo đỏ khi có lỗi.
+  - Ngoài-3: Vài ca test dựng trạng thái hạ trần giữa ngày và khoá thứ hai bằng SQL chép tay, không qua đường ghi thật.
