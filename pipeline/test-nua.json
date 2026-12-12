@@ -43,6 +43,7 @@
     "scripts/s16-bon-phan.test.mjs",
     "scripts/soat-tang-a.test.mjs",
     "scripts/tap-nhan-hai-khu.test.mjs",
+    "scripts/label-nhap-ghep-dang.test.mjs",
     "scripts/test-posts.test.mjs",
     "scripts/thu-so-s06-viec.test.mjs",
     "scripts/tin-rao-gan-khu-vuc.test.mjs",

@@ -543,6 +543,8 @@ executors:
     vh1c_tra_khoa: "node --test --test-name-pattern 'VH1C-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E6
     vh1c_hoi_quy: "node --test scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E7 — trọn tệp: VH1-AC-* cũ + VH1C-AC-*
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
+    vng_ham: "node --test pipeline/scripts/label-nhap-ghep-dang.test.mjs"   # va-nhap-ghep-luu-dang-tra-loi E1–E5 (+ chiều đỏ E6) — trần token ra, bảy dạng, sổ ai_calls giả, tệp --ghi-dang (hàm thuần, không DB)
+    vng_ai_calls: "bash db/db-thu.sh oneinvest_suite_vng --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs"   # va-nhap-ghep-luu-dang-tra-loi E4b — câu ghi sổ trên bảng ai_calls thật của 052, lược đồ tạm, cụm dùng một lần
     cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
     cg19_ac2: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-2 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E2
     # ro-quang-cao-ngoai-so-tin (GT8) — chỉ thêm
@@ -1547,6 +1549,8 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
+    vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh
     gcq1_test: "cd pipeline && node --test tests/quy-uoc-nhom.test.mjs"   # quy-uoc-nhom-do-theo-nhom E3, E5 — hàm thuần apQuyUoc + xét ngưỡng, ma trận viết trước, đột biến đỏ
     gcq1_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gcq1 --chay node --test --test-concurrency=1 tests/quy-uoc-nhom.itest.mjs"   # quy-uoc-nhom-do-theo-nhom E1, E2, E4, E6, E7 — DB của riêng lượt (migration của nhánh), nạp có phiên bản, chạy thử không ghi, nháp, lát mẫu
     gcq1_ranh: "node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --doi-chung && node pipeline/scripts/quy-uoc-nhom-ranh-gioi.mjs --base origin/main"   # quy-uoc-nhom-do-theo-nhom E8 — không ghi tin/phát biểu/nhãn/thẻ, transform và sync-cloud không đổi, không tên nguồn
