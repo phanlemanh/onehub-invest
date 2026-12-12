@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 82c7967a771116b0e3711f3162e4bd3495f035f0
+verified_commit: ef58a1a4c39e61b8c49d112f5bdd2956ad66580d
 human_signoff:
 ---
 
@@ -211,3 +211,7 @@ none — mọi eval chạy một lần, xác định, không có eval nhiều l�
 ## Iterations
 
 Round 1: mọi eval E1–E13 và các lệnh suite đều đạt. Không eval nào hỏng, không có mục chờ người phán.
+
+### Re-pin lần 1 — 2026-12-12, do lấy main 2178931d + sửa CKNG-1
+run_id: repin-20261212T061228Z-78502
+sha: ef58a1a4c39e61b8c49d112f5bdd2956ad66580d · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
