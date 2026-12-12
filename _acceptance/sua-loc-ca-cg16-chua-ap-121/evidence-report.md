@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 81d129c63c37140da27fb184df7a8cb0f6cb7cf4
+verified_commit: be59f75b1ff23e181a3be22534207f3db2909d1b
 human_signoff:
 ---
 
@@ -117,3 +117,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1, E2, E3 đạt; không eval nào hỏng.
+
+### Re-pin lần 1 — 2026-12-12, do hoá cũ do lấy main ce862c47 (PB27)
+run_id: repin-20261212T091731Z-11735
+sha: be59f75b1ff23e181a3be22534207f3db2909d1b · suites: 9 lệnh exit 0 · evals: 3/3 eval máy đạt kỳ vọng
