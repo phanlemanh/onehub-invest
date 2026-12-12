@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8cf4210430b83f04cf91014049c53a2c56fbd265
+verified_commit: bda4880ed10cd063b738153735e16d6f4db667d8
 human_signoff: Mạnh 2026-12-12
 ---
 
@@ -174,3 +174,7 @@ none — mọi eval chạy một lần, xác định, kết quả đồng đều
 ## Iterations
 
 Round 4: E1–E10 và sáu lệnh suite đều xanh; không có mục chờ người phán. Lịch sử các round trước nằm trong run-log của hồ sơ.
+
+### Re-pin lần 1 — 2026-12-12, do HT50 ghim lại sau khi lấy main bc7329fa9
+run_id: repin-20261211T234347Z-47412
+sha: bda4880ed10cd063b738153735e16d6f4db667d8 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
