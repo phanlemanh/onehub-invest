@@ -11,7 +11,7 @@ import { after, test } from "node:test";
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
-process.env.DATABASE_URL = "postgres://pb29:pb29@127.0.0.1:1/pb29"; // cổng chết — trang nào chạm DB là lộ ngay
+process.env.DATABASE_URL = "postgres://127.0.0.1:1/pb29"; // cổng chết — trang nào chạm DB là lộ ngay
 
 const { pool } = await import("../src/db/client.js");
 let soTruyVan = 0;

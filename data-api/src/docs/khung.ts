@@ -20,30 +20,31 @@ export function thoat(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
+// Mọi luật gắn lớp riêng của khung (`.dau`, `.noi-dung`, `.chan`), KHÔNG chọn theo thẻ trần: trang Tra cứu nhúng bộ dựng
+// Scalar, và luật thẻ trần (header, nav, h1, table…) rò vào khung của nó — vòng chấm 1 E4: tiêu đề bị ép rộng 21 px.
 const CSS = `
 :root{color-scheme:light dark;--chu:#1f2328;--nhat:#59636e;--vien:#d1d9e0;--nen:#ffffff;--nen-ma:#f6f8fa;--nhan:#0969da}
 @media (prefers-color-scheme:dark){:root{--chu:#e6edf3;--nhat:#9198a1;--vien:#3d444d;--nen:#0d1117;--nen-ma:#151b23;--nhan:#4493f8}}
-*{box-sizing:border-box}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--chu);background:var(--nen)}
-header{border-bottom:1px solid var(--vien);padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
-header .ten{font-weight:600}
-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
-nav a{color:var(--nhat);text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
-nav a:hover{color:var(--chu)}
-nav a[aria-current="page"]{color:var(--chu);border-bottom-color:var(--nhan);font-weight:600}
-main{max-width:880px;margin:0 auto;padding:24px}
-main.rong{max-width:none;padding:0}
-h1{font-size:28px;line-height:1.3;margin:8px 0 16px}
-h2{font-size:20px;margin:32px 0 8px}
-p,li{color:var(--chu)}
-a{color:var(--nhan)}
-code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--nen-ma);padding:1px 4px;border-radius:4px}
-pre{background:var(--nen-ma);border:1px solid var(--vien);border-radius:6px;padding:12px 16px;overflow-x:auto}
-pre code{background:none;padding:0}
-table{border-collapse:collapse;width:100%;margin:8px 0}
-th,td{border:1px solid var(--vien);padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}
-th{background:var(--nen-ma)}
-footer{border-top:1px solid var(--vien);color:var(--nhat);font-size:14px;padding:12px 24px;margin-top:32px}
+.dau,.dau *,.noi-dung,.noi-dung *,.chan{box-sizing:border-box}
+.dau{border-bottom:1px solid var(--vien);padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.dau .ten{font-weight:600}
+.dau ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.dau a{color:var(--nhat);text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
+.dau a:hover{color:var(--chu)}
+.dau a[aria-current="page"]{color:var(--chu);border-bottom-color:var(--nhan);font-weight:600}
+.noi-dung{max-width:880px;margin:0 auto;padding:24px}
+.rong{max-width:none;margin:0;padding:0}
+.noi-dung h1{font-size:28px;line-height:1.3;margin:8px 0 16px}
+.noi-dung h2{font-size:20px;margin:32px 0 8px}
+.noi-dung a{color:var(--nhan)}
+.noi-dung code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--nen-ma);padding:1px 4px;border-radius:4px}
+.noi-dung pre{background:var(--nen-ma);border:1px solid var(--vien);border-radius:6px;padding:12px 16px;overflow-x:auto}
+.noi-dung pre code{background:none;padding:0}
+.noi-dung table{border-collapse:collapse;width:100%;margin:8px 0}
+.noi-dung th,.noi-dung td{border:1px solid var(--vien);padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}
+.noi-dung th{background:var(--nen-ma)}
+.chan{border-top:1px solid var(--vien);color:var(--nhat);font-size:14px;padding:12px 24px;margin-top:32px}
 `;
 
 /** Khung chung: tiêu đề, thanh điều hướng bốn mục (mục đang xem mang `aria-current="page"`), thân, chân trang có phiên bản. */
@@ -60,11 +61,11 @@ export function khung(duong: DuongDocs, tieuDe: string, than: string, version: s
 <style>${CSS}</style>${opts.dau ?? ""}
 </head>
 <body>
-<header><span class="ten">OneHub Data API — Tài liệu</span><nav aria-label="Tài liệu"><ul>${muc}</ul></nav></header>
-<main${opts.rong ? ' class="rong"' : ""}>
+<header class="dau"><span class="ten">OneHub Data API — Tài liệu</span><nav aria-label="Tài liệu"><ul>${muc}</ul></nav></header>
+<main class="${opts.rong ? "rong" : "noi-dung"}">
 ${than}
 </main>
-<footer>OneHub Data API · phiên bản ${thoat(version)}</footer>
+<footer class="chan">OneHub Data API · phiên bản ${thoat(version)}</footer>
 </body>
 </html>
 `;
@@ -76,9 +77,15 @@ export const SCALAR_SRI = "sha384-EqxZbpc6fWzLoOtNJjm24j61zNQ6Rx5036TDFn84mI+Scg
 
 /**
  * Cấu hình bộ dựng. Tắt nút thử gọi tới đợt 3 (PB34): `hideTestRequestButton` (nút gửi yêu cầu thử) và `hideClientButton`
- * (nút mở ứng dụng khách gọi API) — hai khoá có trong `@scalar/types` mà bản 1.88.0 dùng.
+ * (nút mở ứng dụng khách gọi API) — hai khoá có trong `@scalar/types` mà bản 1.88.0 dùng. Tắt thêm thanh công cụ nhà phát triển
+ * (`showDeveloperTools`, mặc định hiện trên localhost: lời mời «Deploy API» che nội dung lúc chấm) — không phải tính năng của tài
+ * liệu này. Cấu hình giữ phẳng một tầng (test PB29-AC-3 đọc nó bằng một biểu thức chính quy).
  */
-export const CAU_HINH_TRA_CUU = { hideTestRequestButton: true, hideClientButton: true } as const;
+export const CAU_HINH_TRA_CUU = {
+  hideTestRequestButton: true,
+  hideClientButton: true,
+  showDeveloperTools: "never",
+} as const;
 
 /** Tệp mô tả API mà trang Tra cứu nạp — đường tương đối, tức cùng gốc với trang. */
 export const NGUON_TRA_CUU = "/openapi.json";

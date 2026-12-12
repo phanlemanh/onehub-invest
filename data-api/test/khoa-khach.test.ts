@@ -131,8 +131,18 @@ after(async () => {
   await pool.end();
 });
 
+/**
+ * Đường tài liệu `/docs…` (PB29, hồ sơ tai-lieu-data-api-bon-trang-vao-viec) đăng ký TRƯỚC tầng khoá và trả lời không qua nó —
+ * khoá không bao giờ được đọc ở đó, nên chúng ngoài ma trận khoá × đường này (bảng đường PB12 vẫn khai chúng `none`).
+ */
+const laDuongTaiLieu = (k: string) => k === "GET /docs" || k.startsWith("GET /docs/");
+
 test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", async () => {
-  assert.deepEqual(Object.keys(ROUTE_LAYERS).sort(), Object.keys(MONG).sort(), "PB14 bảng đường lệch bảng viết trước");
+  assert.deepEqual(
+    Object.keys(ROUTE_LAYERS).filter((k) => !laDuongTaiLieu(k)).sort(),
+    Object.keys(MONG).sort(),
+    "PB14 bảng đường lệch bảng viết trước",
+  );
   const chuan = await chuanMo();
   // Khoá đầu tiên đi qua lệnh khoa:tao (đường người tự dựng dùng).
   const r = spawnSync(process.execPath, ["--import", "tsx", "scripts/tao-khoa.ts", "--org", "PB14 AC-1", "--kind", "internal", "--by", NGUOI, "--layers", "L0,L1,L2"], {

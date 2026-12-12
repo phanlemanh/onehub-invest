@@ -38,7 +38,7 @@ for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/ref
 process.stdout.write("\\n" + MOC + JSON.stringify(ra) + "\\n");
 process.exit(0);
 `;
-const env = { ...process.env, NODE_ENV: "test", DATA_API_AUTH: "off", DATABASE_URL: "postgres://pb29:pb29@127.0.0.1:1/pb29" };
+const env = { ...process.env, NODE_ENV: "test", DATA_API_AUTH: "off", DATABASE_URL: "postgres://127.0.0.1:1/pb29" };
 delete env.DATA_API_KEYS;
 const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", DUNG], {
   cwd: path.join(ROOT, "data-api"), env, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
