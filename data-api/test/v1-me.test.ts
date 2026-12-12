@@ -4,8 +4,9 @@
  *
  * Chạy trên cụm dùng một lần dựng từ migration (có 141), tuần tự:
  *   bash db/db-thu.sh oneinvest_suite_pb28 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-concurrency=1 test/v1-me.test.ts'
- * Khoá tạo bằng bên viết thật (`taoKhachVaKhoa`), lượt đếm bằng bên viết thật (`demLuot`). Mọi lỗi của một ca gom rồi báo một
- * lần với thông điệp ghim «PB28 …».
+ * Khoá tạo bằng bên viết thật (`taoKhachVaKhoa`); lượt dùng sinh bằng lời gọi thật qua `/v1/markets` hoặc hai câu ghi thật
+ * (`demLuot`, `giaLienHe`) — không chèn tay vào `api_usage_daily`. Mọi lỗi của một ca gom rồi báo một lần với thông điệp ghim
+ * «PB28 …»; mỗi chiều đỏ mà evals.yaml hứa chạy trên cùng hàm soát với chiều xanh và phải trả đúng thông điệp ghim ấy.
  *
  * `dungApp()` dựng đúng chuỗi middleware của `app.ts` (auth → routeLayer → layerGrant → quota) quanh `/v1/me` và `/v1/markets`
  * để tiêm route hay `quota` hỏng cho chiều đỏ; ca «mọi đường khác vẫn 429» và ca tài liệu chạy trên app mặc định.
@@ -32,6 +33,7 @@ const { default: appMacDinh } = await import("../src/app.js");
 const authMod = await import("../src/middleware/auth.js");
 const q = await import("../src/middleware/quota.js");
 const kk = await import("../src/lib/khoa-khach.js");
+const lh = await import("../src/lib/lien-he.js");
 const { taoRouteLayer } = await import("../src/middleware/route-layer.js");
 const { layerGrant } = await import("../src/middleware/layer-grant.js");
 const { ACCOUNT_ROUTES, ROUTE_LAYERS, lopCuaRoute } = await import("../src/contract/route-layers.js");
@@ -71,12 +73,27 @@ async function themKhoa(clientId: string) {
   ]);
   return { khoa, keyId: String(r.rows[0].id) };
 }
-async function ghiLuot(keyId: string, day: string, calls: number, contact: number) {
-  await queryGoc(
-    `INSERT INTO api_usage_daily (key_id, day, calls, contact_listings) VALUES ($1, $2::date, $3, $4)
-     ON CONFLICT (key_id, day) DO UPDATE SET calls = EXCLUDED.calls, contact_listings = EXCLUDED.contact_listings`,
-    [keyId, day, calls, contact],
-  );
+/**
+ * Sinh lượt dùng qua HAI câu ghi thật: `demLuot` của PB15 (mỗi lời gọi một lượt) và `giaLienHe` của PB18 (giành `contact` tin có
+ * liên hệ). Trần truyền vào rộng để mọi lượt của fixture được ghi; ghi thiếu thì ném, không để ca chạy trên bảng lệch.
+ */
+async function ghiLuot(keyId: string, clientId: string, day: string, calls: number, contact: number) {
+  const TRAN_FIXTURE = 1_000_000;
+  for (let i = 0; i < calls; i++) {
+    if ((await q.demLuot(pool, keyId, clientId, day, TRAN_FIXTURE)) === null) throw new Error("PB28 fixture: demLuot từ chối ghi lượt");
+  }
+  if (contact > 0) {
+    const g = await lh.giaLienHe(pool, keyId, clientId, day, TRAN_FIXTURE, contact);
+    if (g.lay !== contact) throw new Error(`PB28 fixture: giaLienHe giành ${g.lay} ≠ ${contact}`);
+  }
+}
+async function tongKhoa(keyId: string, day: string) {
+  const r = await queryGoc("SELECT coalesce(sum(calls),0)::int calls, coalesce(sum(contact_listings),0)::int contact FROM api_usage_daily WHERE key_id = $1 AND day = $2::date", [keyId, day]);
+  return { calls: r.rows[0].calls as number, contact: r.rows[0].contact as number };
+}
+async function tongNgay(day: string) {
+  const r = await queryGoc("SELECT coalesce(sum(calls),0)::int calls, coalesce(sum(contact_listings),0)::int contact FROM api_usage_daily WHERE day = $1::date", [day]);
+  return { calls: r.rows[0].calls as number, contact: r.rows[0].contact as number };
 }
 async function tongKhach(clientId: string, day = homNay()) {
   const r = await queryGoc(
@@ -125,6 +142,38 @@ async function goi(a: Hono, duong: string, khoa?: string, cach: "bearer" | "x-ap
 }
 const THAN_401 = '{"error":{"code":"UNAUTHORIZED","message":"Invalid or missing API key"}}';
 
+/** Bản handler hỏng cho chiều đỏ: route thật, rồi `f` sửa `data` của thân 200 trước khi trả. */
+function meBien(f: (d: any) => void, now?: () => number): Hono {
+  const r = new Hono();
+  r.use("*", async (c, next) => {
+    await next();
+    if (c.res.status !== 200) return;
+    const than = (await c.res.clone().json()) as any;
+    f(than.data);
+    c.res = new Response(JSON.stringify(than), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  r.route("/", taoMeRoute(async () => pool, now));
+  return r;
+}
+/** Lá của một giá trị (mảng là một lá), đường tính từ gốc đối tượng truyền vào. */
+function laGiaTri(v: unknown, goc = ""): [string, unknown][] {
+  if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+    return Object.entries(v as Record<string, unknown>).flatMap(([k, x]) => laGiaTri(x, goc ? `${goc}.${k}` : k));
+  }
+  return [[goc, v]];
+}
+/** So `data` với đối tượng mong đợi viết trước, trên hợp hai tập đường lá: mỗi lệch một thông điệp ghim. */
+function soMe(co: unknown, mong: unknown): string[] {
+  const a = new Map(laGiaTri(co));
+  const b = new Map(laGiaTri(mong));
+  const hien = (x: unknown) => (Array.isArray(x) ? JSON.stringify(x) : String(x));
+  const loi: string[] = [];
+  for (const d of new Set([...a.keys(), ...b.keys()])) {
+    if (JSON.stringify(a.get(d)) !== JSON.stringify(b.get(d))) loi.push(`PB28 /v1/me lệch: ${d} ${hien(a.get(d))} ≠ ${hien(b.get(d))}`);
+  }
+  return loi;
+}
+
 /** Danh sách 11 đường lá viết trước (AC-5). Đường lá = đường chấm tới mọi giá trị không phải đối tượng; mảng là một lá. */
 const DUONG_LA = [
   "data.layers",
@@ -151,14 +200,16 @@ function giaTri(v: unknown, goc = ""): [string, string][] {
   }
   return [[goc, String(v)]];
 }
-/** Soát lộ: tập đường lá đúng danh sách viết trước, và không giá trị nào chứa chuỗi bí mật nào. */
+/** Soát lộ: tập đường lá đúng danh sách viết trước, và không giá trị nào chứa chuỗi bí mật nào (so không phân biệt hoa thường). */
 function soatLo(than: unknown, biMat: string[]): string[] {
   const loi: string[] = [];
   const la = duongLa(than);
   for (const d of la) if (!DUONG_LA.includes(d)) loi.push(`PB28 khoá ngoài danh sách: ${d}`);
   for (const d of DUONG_LA) if (!la.includes(d)) loi.push(`PB28 thiếu đường: ${d}`);
+  const thuong = biMat.filter(Boolean).map((b) => b.toLowerCase());
   for (const [d, s] of giaTri(than)) {
-    for (const b of biMat) if (b && s.includes(b)) loi.push(`PB28 lộ: ${d}`);
+    const sThuong = s.toLowerCase();
+    if (thuong.some((b) => sThuong.includes(b))) loi.push(`PB28 lộ: ${d}`);
   }
   return loi;
 }
@@ -169,64 +220,102 @@ after(async () => {
 
 test("PB28-AC-1 khoá còn dùng thấy đủ lớp, trần, lượt, còn lại và hạn khoá; hai lối gửi khoá", async () => {
   const loi: string[] = [];
-  const T = new Date(Math.floor(Date.now() / 1000) * 1000 + 30 * 86_400_000);
+  const T = new Date(Math.floor(Date.now() / 1000) * 1000 + 3 * 86_400_000);
   const k = await taoKhoa({ layers: ["L0", "L1", "L2"], dailyCallQuota: 5, dailyContactQuota: 0, expiresAt: T });
-  for (let i = 0; i < 3; i++) await q.demLuot(pool, k.keyId, k.clientId, homNay(), 5);
+  // Ba lượt phục vụ thật qua /v1/markets (quota đếm bằng demLuot).
   xoaDem();
+  for (let i = 0; i < 3; i++) {
+    const m = await goi(app, "/v1/markets", k.khoa);
+    if (m.status !== 200) loi.push(`PB28 /v1/markets không phục vụ lượt ${i + 1}: ${m.status}`);
+  }
+  const t = Date.now();
   const a = await goi(app, "/v1/me", k.khoa, "bearer");
   const b = await goi(app, "/v1/me", k.khoa, "x-api-key");
   if (a.status !== 200) loi.push(`PB28 /v1/me lệch: mã ${a.status}`);
-  const d = a.than?.data ?? {};
-  const mong: [string, unknown, unknown][] = [
-    ["layers", JSON.stringify(d.layers), JSON.stringify(["L0", "L1", "L2"])],
-    ["quota.dailyCalls", d.quota?.dailyCalls, 5],
-    ["quota.dailyContactListings", d.quota?.dailyContactListings, 0],
-    ["usage.day", d.usage?.day, homNay()],
-    ["usage.timeZone", d.usage?.timeZone, TIME_ZONE],
-    ["usage.calls", d.usage?.calls, 3],
-    ["usage.contactListings", d.usage?.contactListings, 0],
-    ["usage.callsRemaining", d.usage?.callsRemaining, 2],
-    ["usage.contactListingsRemaining", d.usage?.contactListingsRemaining, 0],
-    ["key.expiresAt", d.key?.expiresAt, T.toISOString()],
-  ];
-  for (const [ten, co, can] of mong) if (co !== can) loi.push(`PB28 /v1/me lệch: ${ten} ${co} ≠ ${can}`);
-  // resetsAt = 00:00 giờ VN kế tiếp, đúng giây.
-  const r = Date.parse(d.usage?.resetsAt ?? "");
-  const nuaDem = (Math.floor((Date.now() + 7 * 3600_000) / 86_400_000) + 1) * 86_400_000 - 7 * 3600_000;
-  if (r !== nuaDem) loi.push(`PB28 /v1/me lệch: usage.resetsAt ${d.usage?.resetsAt} ≠ ${new Date(nuaDem).toISOString()}`);
+  const han = (await queryGoc("SELECT expires_at FROM api_keys WHERE id = $1", [k.keyId])).rows[0].expires_at as Date;
+  // Đối tượng mong đợi viết trước; resetsAt = now + giây tới nửa đêm VN, làm tròn về 00:00 VN (giây chẵn).
+  const mong = {
+    layers: ["L0", "L1", "L2"],
+    quota: { dailyCalls: 5, dailyContactListings: 0 },
+    usage: {
+      day: q.ngayVN(t),
+      timeZone: "Asia/Ho_Chi_Minh",
+      calls: 3,
+      contactListings: 0,
+      callsRemaining: 2,
+      contactListingsRemaining: 0,
+      resetsAt: new Date(Math.floor((t + q.giayToiNuaDemVN(t) * 1000) / 1000) * 1000).toISOString(),
+    },
+    key: { expiresAt: new Date(han).toISOString() },
+  };
+  const d = a.than?.data;
+  loi.push(...soMe(d, mong));
+  if (loi.length === 0) assert.deepEqual(d, mong);
   if (b.vanBan !== a.vanBan) loi.push("PB28 /v1/me lệch: X-API-Key khác Bearer");
   // Khoá không hạn → expiresAt null.
   const k2 = await taoKhoa();
   const c = await goi(app, "/v1/me", k2.khoa);
-  if (c.than?.data?.key?.expiresAt !== null) loi.push(`PB28 /v1/me lệch: expiresAt ${c.than?.data?.key?.expiresAt} ≠ null`);
+  if (c.than?.data?.key?.expiresAt !== null) loi.push(`PB28 /v1/me lệch: key.expiresAt ${c.than?.data?.key?.expiresAt} ≠ null`);
+  // Chiều đỏ cùng fixture: mong đợi đổi calls 3 → 2 thì hàm so phải trả thông điệp ghim.
+  const sai = soMe(d, { ...mong, usage: { ...mong.usage, calls: 2 } });
+  if (!sai.includes("PB28 /v1/me lệch: usage.calls 3 ≠ 2")) loi.push(`PB28 chiều đỏ AC-1 không đỏ: ${sai.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
+/** Soát AC-2 trên `data` của A2: phân loại lệch lượt bằng số đo từ bảng (theo khoá, theo khách, cả ngày), không gán theo giá trị. */
+type Tong = { calls: number; contact: number };
+function kiemLuot(d: any, dc: { khoa: Tong; khach: Tong; ngay: Tong }): string[] {
+  const loi: string[] = [];
+  const u = d?.usage ?? {};
+  const MONG = { calls: 3, contactListings: 3, callsRemaining: 7, contactListingsRemaining: 7 };
+  if (u.calls !== MONG.calls) {
+    if (u.calls === dc.khoa.calls) loi.push(`PB28 lượt không theo khách: ${u.calls} ≠ ${MONG.calls}`);
+    else if (u.calls === dc.ngay.calls) loi.push(`PB28 lượt lẫn khách khác: ${u.calls} ≠ ${MONG.calls}`);
+    else loi.push(`PB28 /v1/me lệch: usage.calls ${u.calls} ≠ ${MONG.calls}`);
+  }
+  if (u.contactListings !== MONG.contactListings) loi.push(`PB28 /v1/me lệch: usage.contactListings ${u.contactListings} ≠ ${MONG.contactListings}`);
+  if (u.calls !== dc.khach.calls) loi.push(`PB28 lượt lệch câu đối chiếu SUM theo khách: ${u.calls} ≠ ${dc.khach.calls}`);
+  if (u.contactListings !== dc.khach.contact) loi.push(`PB28 tin có liên hệ lệch câu đối chiếu SUM theo khách: ${u.contactListings} ≠ ${dc.khach.contact}`);
+  if (u.callsRemaining !== MONG.callsRemaining) loi.push(`PB28 còn lại lượt lệch: ${u.callsRemaining} ≠ ${MONG.callsRemaining}`);
+  if (u.contactListingsRemaining !== MONG.contactListingsRemaining) {
+    loi.push(`PB28 còn lại tin có liên hệ lệch: ${u.contactListingsRemaining} ≠ ${MONG.contactListingsRemaining}`);
+  }
+  if (JSON.stringify(d?.layers) !== JSON.stringify(["L0", "L1", "L2", "L3"])) loi.push(`PB28 /v1/me lệch: layers ${JSON.stringify(d?.layers)}`);
+  return loi;
+}
+
 test("PB28-AC-2 lượt tính theo khách, không lẫn khách khác hay hôm qua, có trần liên hệ", async () => {
   const loi: string[] = [];
+  // Ngày riêng của ca: đồng hồ của route dời xa, nên bảng lượt ngày ấy chỉ có hàng của ca này và «cả ngày» đo được đúng 10.
+  const T = Date.now() + 3650 * 86_400_000;
+  const ngay = q.ngayVN(T);
   const A = await taoKhoa({ layers: ["L0", "L1", "L2", "L3"], dailyCallQuota: 10, dailyContactQuota: 10 });
   const A2 = await themKhoa(A.clientId);
   const B = await taoKhoa();
-  await ghiLuot(A.keyId, homNay(), 2, 1);
-  await ghiLuot(A2.keyId, homNay(), 1, 2);
-  await ghiLuot(B.keyId, homNay(), 7, 5);
-  await ghiLuot(A.keyId, homQua(), 9, 9);
-  xoaDem();
-  const x = await goi(app, "/v1/me", A2.khoa);
-  const u = x.than?.data?.usage ?? {};
-  const doiChieu = await tongKhach(A.clientId);
-  const mong: [string, unknown, unknown][] = [
-    ["usage.calls", u.calls, 3],
-    ["usage.contactListings", u.contactListings, 3],
-    ["usage.callsRemaining", u.callsRemaining, 7],
-    ["usage.contactListingsRemaining", u.contactListingsRemaining, 7],
-    ["layers", JSON.stringify(x.than?.data?.layers), JSON.stringify(["L0", "L1", "L2", "L3"])],
-    ["đối chiếu SUM calls", u.calls, doiChieu.calls],
-    ["đối chiếu SUM contact", u.contactListings, doiChieu.contact],
-  ];
-  for (const [ten, co, can] of mong) {
-    if (co !== can) loi.push(ten === "usage.calls" && co === 10 ? "PB28 lượt lẫn khách khác: 10 ≠ 3" : `PB28 /v1/me lệch: ${ten} ${co} ≠ ${can}`);
-  }
+  await ghiLuot(A.keyId, A.clientId, ngay, 2, 1);
+  await ghiLuot(A2.keyId, A.clientId, ngay, 1, 2);
+  await ghiLuot(B.keyId, B.clientId, ngay, 7, 5);
+  await ghiLuot(A.keyId, A.clientId, q.ngayVN(T - 86_400_000), 9, 9);
+  const dc = { khoa: await tongKhoa(A2.keyId, ngay), khach: await tongKhach(A.clientId, ngay), ngay: await tongNgay(ngay) };
+  if (dc.khach.calls !== 3 || dc.khach.contact !== 3 || dc.ngay.calls !== 10) loi.push(`PB28 fixture lượt lệch: ${JSON.stringify(dc)}`);
+  const goiA2 = async (me: Hono) => {
+    xoaDem();
+    return (await goi(dungApp({ me }), "/v1/me", A2.khoa)).than?.data;
+  };
+  loi.push(...kiemLuot(await goiA2(taoMeRoute(async () => pool, () => T)), dc));
+  // Chiều đỏ: thay bộ đọc lượt của handler (câu khác trên cùng bảng), và bản viết cứng còn lại tin có liên hệ.
+  const docThay = (sql: string, ts: (p: unknown[]) => unknown[]) =>
+    ({ query: (s: string, p: unknown[]) => (s.includes("api_usage_daily") ? queryGoc(sql, ts(p)) : queryGoc(s, p)) }) as any;
+  const COT = "coalesce(sum(calls),0)::int AS calls, coalesce(sum(contact_listings),0)::int AS contact_listings";
+  const theoKhoa = kiemLuot(
+    await goiA2(taoMeRoute(async () => docThay(`SELECT ${COT} FROM api_usage_daily WHERE key_id = $1 AND day = $2::date`, (p) => [A2.keyId, p[1]]), () => T)),
+    dc,
+  );
+  if (!theoKhoa.includes("PB28 lượt không theo khách: 1 ≠ 3")) loi.push(`PB28 chiều đỏ đếm theo khoá không đỏ: ${theoKhoa.join(" | ")}`);
+  const moiKhach = kiemLuot(await goiA2(taoMeRoute(async () => docThay(`SELECT ${COT} FROM api_usage_daily WHERE day = $1::date`, (p) => [p[1]]), () => T)), dc);
+  if (!moiKhach.includes("PB28 lượt lẫn khách khác: 10 ≠ 3")) loi.push(`PB28 chiều đỏ cộng mọi khách không đỏ: ${moiKhach.join(" | ")}`);
+  const cung0 = kiemLuot(await goiA2(meBien((x) => (x.usage.contactListingsRemaining = 0), () => T)), dc);
+  if (!cung0.includes("PB28 còn lại tin có liên hệ lệch: 0 ≠ 7")) loi.push(`PB28 chiều đỏ còn lại viết cứng không đỏ: ${cung0.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
@@ -245,6 +334,34 @@ async function soatLoiNe(a: Hono, khoa: string) {
   }
   return loi;
 }
+/** Khách đã chạm trần `tran`: 10 lời gọi /v1/me đều 200, usage.calls = tran, callsRemaining 0, SUM lượt của khách không đổi. */
+async function meKhiChamTran(a: Hono, k: { khoa: string; clientId: string }, tran: number) {
+  const loi: string[] = [];
+  const truoc = await tongKhach(k.clientId);
+  for (let i = 0; i < 10; i++) {
+    const x = await goi(a, "/v1/me", k.khoa);
+    if (x.status !== 200) {
+      loi.push(`PB28 /v1/me bị tính hạn mức: ${x.status}`);
+      break;
+    }
+    const u = x.than?.data?.usage ?? {};
+    if (i === 9 && (u.calls !== tran || u.callsRemaining !== 0)) loi.push(`PB28 /v1/me lệch khi chạm trần: calls ${u.calls}, còn lại ${u.callsRemaining}`);
+  }
+  const sau = await tongKhach(k.clientId);
+  if (truoc.calls !== tran || sau.calls !== truoc.calls) loi.push(`PB28 /v1/me bị tính hạn mức: SUM lượt ${truoc.calls} → ${sau.calls}`);
+  return loi;
+}
+/** Ô vượt trần: còn lại phải kẹp về 0, không âm; trần đọc theo thoả thuận mới. */
+function kiemVuotTran(d: any): string[] {
+  const loi: string[] = [];
+  for (const ten of ["callsRemaining", "contactListingsRemaining"] as const) {
+    const v = d?.usage?.[ten];
+    if (typeof v === "number" && v < 0) loi.push(`PB28 còn lại âm: ${v}`);
+    else if (v !== 0) loi.push(`PB28 /v1/me lệch: usage.${ten} ${v} ≠ 0`);
+  }
+  if (d?.quota?.dailyCalls !== 5 || d?.quota?.dailyContactListings !== 2) loi.push(`PB28 /v1/me lệch: trần sau khi hạ ${JSON.stringify(d?.quota)}`);
+  return loi;
+}
 
 test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trần; ngoại lệ không lọt sang đường khác", async () => {
   const loi: string[] = [];
@@ -254,28 +371,28 @@ test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trầ
     const lop = (ROUTE_LAYERS as Record<string, string>)[r];
     if (lop !== "none") loi.push(`PB28 đường tài khoản không khai lớp none: ${r} ${lop}`);
   }
-  // Chạm trần: 10 lời gọi /v1/me đều 200, bảng lượt không đổi; /v1/markets vẫn 429.
+  // Chạm trần bằng 5 lượt thật qua /v1/markets; rồi 10 lời gọi /v1/me đều 200 và bảng lượt không đổi; /v1/markets kế tiếp 429.
   const k = await taoKhoa({ dailyCallQuota: 5 });
-  for (let i = 0; i < 5; i++) await q.demLuot(pool, k.keyId, k.clientId, homNay(), 5);
   xoaDem();
-  const truoc = await tongBang();
-  for (let i = 0; i < 10; i++) {
-    const x = await goi(app, "/v1/me", k.khoa);
-    if (x.status !== 200) {
-      loi.push(`PB28 /v1/me bị tính hạn mức: ${x.status}`);
-      break;
-    }
-    if (i === 9 && x.than?.data?.usage?.callsRemaining !== 0) loi.push(`PB28 /v1/me lệch: callsRemaining ${x.than?.data?.usage?.callsRemaining} ≠ 0`);
+  for (let i = 0; i < 5; i++) {
+    const m = await goi(app, "/v1/markets", k.khoa);
+    if (m.status !== 200) loi.push(`PB28 /v1/markets không phục vụ lượt ${i + 1}: ${m.status}`);
   }
-  const sau = await tongBang();
-  if (sau !== truoc) loi.push(`PB28 /v1/me bị tính hạn mức: bảng lượt ${truoc} → ${sau}`);
+  loi.push(...(await meKhiChamTran(app, k, 5)));
   const m = await goi(app, "/v1/markets", k.khoa);
   if (m.status !== 429 || m.than?.error?.code !== q.DAILY_QUOTA_EXCEEDED) loi.push(`PB28 /v1/markets không còn 429 khi chạm trần: ${m.status}`);
+  // Chiều đỏ: quota gốc không danh sách miễn (không thấy khoá route) → lời gọi /v1/me thứ nhất 429.
+  const quotaKhongMien = createMiddleware(async (c, next) => {
+    (c as any).set("routeKey", undefined);
+    return (q.quota as any)(c, next);
+  });
+  const khongMien = await meKhiChamTran(dungApp({ quotaMw: quotaKhongMien }), k, 5);
+  if (!khongMien.includes("PB28 /v1/me bị tính hạn mức: 429")) loi.push(`PB28 chiều đỏ quota không miễn không đỏ: ${khongMien.join(" | ")}`);
   // Lối né: mọi biến thể đường dẫn vẫn bị chặn như đường thường.
   loi.push(...(await soatLoiNe(app, k.khoa)));
   // Mọi đường khác của app mặc định đi qua hạn mức vẫn 429.
   const kDu = await taoKhoa({ dailyCallQuota: 2 });
-  for (let i = 0; i < 2; i++) await q.demLuot(pool, kDu.keyId, kDu.clientId, homNay(), 2);
+  await ghiLuot(kDu.keyId, kDu.clientId, homNay(), 2, 0);
   xoaDem();
   const DUONG_DU_LIEU: Record<string, string> = {
     "GET /v1/markets/:id/insights": "/v1/markets/vn-pb28-khong-co/insights",
@@ -309,33 +426,53 @@ test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trầ
     const x = await goi(appMacDinh, d, kDu.khoa);
     if (x.status !== 429) loi.push(`PB28 ngoại lệ hạn mức lọt: ${r} (${x.status})`);
   }
-  // Vượt trần vì owner hạ trần giữa ngày: trần 10 → 5 khi đã dùng 8; trần liên hệ 2 khi đã dùng 3 → còn lại 0, không âm.
+  // Vượt trần vì owner hạ trần giữa ngày: 8 lượt và 3 tin có liên hệ ghi dưới trần 10/10, rồi đóng thoả thuận cũ và mở thoả
+  // thuận mới trần 5/2 bằng câu ghi của taoKhachVaKhoa → còn lại 0, không âm.
   const h = await taoKhoa({ dailyCallQuota: 10, dailyContactQuota: 10 });
-  await ghiLuot(h.keyId, homNay(), 8, 3);
+  await ghiLuot(h.keyId, h.clientId, homNay(), 8, 3);
   await queryGoc("UPDATE api_agreements SET valid_to = clock_timestamp() WHERE id = $1", [h.agreementId]);
   await queryGoc(
-    `INSERT INTO api_agreements (client_id, layers, daily_call_quota, daily_contact_quota, created_by, valid_from)
-     VALUES ($1, ARRAY['L0','L1','L2'], 5, 2, $2, clock_timestamp())`,
-    [h.clientId, NGUOI],
+    `INSERT INTO api_agreements (client_id, layers, daily_call_quota, daily_contact_quota, created_by)
+       VALUES ($1, $2::text[], $3, $4, $5) RETURNING id`,
+    [h.clientId, ["L0", "L1", "L2"], 5, 2, NGUOI],
   );
   xoaDem();
   const v = await goi(app, "/v1/me", h.khoa);
-  const vu = v.than?.data?.usage ?? {};
-  if (vu.callsRemaining !== 0 || vu.contactListingsRemaining !== 0) {
-    loi.push(`PB28 còn lại âm: ${vu.callsRemaining}/${vu.contactListingsRemaining}`);
-  }
-  if (v.than?.data?.quota?.dailyCalls !== 5) loi.push(`PB28 /v1/me lệch: trần sau khi hạ ${v.than?.data?.quota?.dailyCalls} ≠ 5`);
+  loi.push(...kiemVuotTran(v.than?.data));
+  // Chiều đỏ: bản trừ không kẹp.
+  xoaDem();
+  const khongKep = await goi(dungApp({ me: meBien((d) => {
+    d.usage.callsRemaining = d.quota.dailyCalls - d.usage.calls;
+    d.usage.contactListingsRemaining = d.quota.dailyContactListings - d.usage.contactListings;
+  }) }), "/v1/me", h.khoa);
+  const am = kiemVuotTran(khongKep.than?.data);
+  if (!am.includes("PB28 còn lại âm: -3")) loi.push(`PB28 chiều đỏ trừ không kẹp không đỏ: ${am.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
 test("PB28-AC-3 chiều đỏ: ngoại lệ so chuỗi đường dẫn thì lối né lọt", async () => {
   const k = await taoKhoa({ dailyCallQuota: 1 });
-  await q.demLuot(pool, k.keyId, k.clientId, homNay(), 1);
+  await ghiLuot(k.keyId, k.clientId, homNay(), 1, 0);
   xoaDem();
   const quotaSai = createMiddleware(async (c, next) => (c.req.path.startsWith("/v1/me") ? next() : (q.quota as any)(c, next)));
   const loi = await soatLoiNe(dungApp({ quotaMw: quotaSai }), k.khoa);
   assert.ok(loi.some((x) => x.startsWith("PB28 ngoại lệ hạn mức lọt: GET /v1/me/x")), `PB28 chiều đỏ lối né không đỏ: ${loi.join(" | ")}`);
 });
+
+/** Ô chế độ mở (DATA_API_AUTH=off, không ngữ cảnh khoá): phải 401 như khoá thiếu, không câu đọc lượt nào. */
+async function kiemCheDoMo(a: Hono): Promise<string[]> {
+  const loi: string[] = [];
+  process.env.DATA_API_AUTH = "off";
+  try {
+    const x = await goi(a, "/v1/me");
+    if (x.status === 200) loi.push("PB28 chế độ mở trả 200 không khoá");
+    else if (x.status !== 401 || x.vanBan !== THAN_401) loi.push(`PB28 /v1/me lệch: chế độ mở ${x.status}`);
+    if (x.docLuot !== 0) loi.push("PB28 /v1/me chạm câu đọc lượt khi khoá hỏng: chế độ mở");
+  } finally {
+    process.env.DATA_API_AUTH = "db";
+  }
+  return loi;
+}
 
 test("PB28-AC-4 khoá không dùng được thì 401 như mọi đường; không chạm câu đọc lượt", async () => {
   const loi: string[] = [];
@@ -351,14 +488,22 @@ test("PB28-AC-4 khoá không dùng được thì 401 như mọi đường; khôn
   await queryGoc("UPDATE api_keys SET expires_at = now() - interval '1 minute' WHERE id = $1", [hetHan.keyId]);
   const tat = await taoKhoa();
   await queryGoc("UPDATE api_clients SET status = 'disabled' WHERE id = $1", [tat.clientId]);
+  // Ma trận viết trước: 6 ô; ô cuối là chế độ mở.
   const O: [string, string | undefined][] = [
     ["không khoá", undefined],
     ["khoá lạ", kk.taoKhoa()],
     ["khoá thu hồi", thuHoi.khoa],
     ["khoá hết hạn", hetHan.khoa],
     ["khách bị tắt", tat.khoa],
+    ["chế độ mở", undefined],
   ];
+  let soO = 0;
   for (const [ten, khoa] of O) {
+    if (ten === "chế độ mở") {
+      loi.push(...(await kiemCheDoMo(app)));
+      soO += 1;
+      continue;
+    }
     xoaDem();
     const x = await goi(app, "/v1/me", khoa);
     if (x.status !== 401 || x.vanBan !== THAN_401) loi.push(`PB28 /v1/me lệch: ${ten} ${x.status}`);
@@ -367,16 +512,14 @@ test("PB28-AC-4 khoá không dùng được thì 401 như mọi đường; khôn
     xoaDem();
     const m = await goi(app, "/v1/markets", khoa);
     if (m.status !== x.status || m.vanBan !== x.vanBan) loi.push(`PB28 /v1/me khác đường dữ liệu: ${ten} ${x.status} ≠ ${m.status}`);
+    soO += 1;
   }
-  // Chế độ mở: không ngữ cảnh khoá → 401, không câu đọc nào.
-  process.env.DATA_API_AUTH = "off";
-  try {
-    const x = await goi(app, "/v1/me");
-    if (x.status !== 401 || x.vanBan !== THAN_401) loi.push(`PB28 /v1/me lệch: chế độ mở ${x.status}`);
-    if (x.docLuot !== 0) loi.push("PB28 /v1/me chạm câu đọc lượt khi khoá hỏng: chế độ mở");
-  } finally {
-    process.env.DATA_API_AUTH = "db";
-  }
+  if (soO !== 6) loi.push(`PB28 ma trận khoá hỏng có ${soO} ô assert ≠ 6`);
+  // Chiều đỏ: handler trả 200 khi không có apiKey thì ô chế độ mở phải đỏ.
+  const meKhongKhoa = new Hono<{ Variables: { apiKey: unknown } }>();
+  meKhongKhoa.get("/", (c) => (c.get("apiKey") ? c.json({ error: { code: "UNAUTHORIZED" } }, 401) : c.json({ data: { layers: [] } }, 200)));
+  const mo = await kiemCheDoMo(dungApp({ me: meKhongKhoa as unknown as Hono }));
+  if (!mo.includes("PB28 chế độ mở trả 200 không khoá")) loi.push(`PB28 chiều đỏ chế độ mở không đỏ: ${mo.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
@@ -411,10 +554,13 @@ test("PB28-AC-5 không lộ khoá, băm, mã hay dữ liệu của khách khác"
   xoaDem();
   const x = await goi(app, "/v1/me", k.khoa);
   assert.equal(x.status, 200, `PB28 /v1/me lệch: mã ${x.status}`);
+  // Cả ba khoá: khoá thô, băm, tiền tố lưu, mã; hai khách: mã, tên tổ chức, người liên hệ, email; mã thoả thuận.
   const biMat = [
-    k.khoa, k.khoa.slice(0, 12), kk.bamKhoa(k.khoa), k.keyId, k.clientId, k.agreementId, k.orgName, "PB28 Người Gọi", "goi@pb28.test",
-    k2.khoa, k2.keyId, kk.bamKhoa(k2.khoa),
-    khac.khoa, khac.keyId, khac.clientId, khac.agreementId, khac.orgName, "PB28 Người Khác", "khac@pb28.test",
+    k.khoa, kk.bamKhoa(k.khoa), kk.tienToKhoa(k.khoa), k.keyId,
+    k2.khoa, kk.bamKhoa(k2.khoa), kk.tienToKhoa(k2.khoa), k2.keyId,
+    khac.khoa, kk.bamKhoa(khac.khoa), kk.tienToKhoa(khac.khoa), khac.keyId,
+    k.clientId, k.orgName, "PB28 Người Gọi", "goi@pb28.test", k.agreementId,
+    khac.clientId, khac.orgName, "PB28 Người Khác", "khac@pb28.test", khac.agreementId,
   ];
   assert.equal(DUONG_LA.length, 11, "PB28 danh sách đường lá viết trước phải đúng 11");
   assert.deepEqual(soatLo(x.than, biMat), [], "PB28 /v1/me lộ hay lệch danh sách");
@@ -424,36 +570,63 @@ test("PB28-AC-5 không lộ khoá, băm, mã hay dữ liệu của khách khác"
     f(t);
     return soatLo(t, biMat);
   };
+  assert.ok(cay((t) => (t.data.key.prefix = kk.tienToKhoa(k.khoa))).includes("PB28 lộ: data.key.prefix"), "PB28 chiều đỏ tiền tố khoá không đỏ");
+  assert.ok(cay((t) => (t.data.key.prefix = kk.tienToKhoa(k2.khoa).toUpperCase())).includes("PB28 lộ: data.key.prefix"), "PB28 chiều đỏ tiền tố khoá thứ hai viết hoa không đỏ");
   assert.ok(cay((t) => (t.data.clientId = k.clientId)).includes("PB28 khoá ngoài danh sách: data.clientId"), "PB28 chiều đỏ clientId không đỏ");
   assert.ok(cay((t) => delete t.data.key.expiresAt).includes("PB28 thiếu đường: data.key.expiresAt"), "PB28 chiều đỏ thiếu đường không đỏ");
   assert.ok(cay((t) => (t.data.usage.timeZone = khac.orgName)).includes("PB28 lộ: data.usage.timeZone"), "PB28 chiều đỏ lộ không đỏ");
+  assert.ok(cay((t) => (t.data.usage.timeZone = khac.orgName.toUpperCase())).includes("PB28 lộ: data.usage.timeZone"), "PB28 chiều đỏ lộ viết hoa không đỏ");
 });
+
+/** Ô không thoả thuận: lớp rỗng, trần và còn lại null (không phải 0), lượt vẫn đếm. */
+function kiemKhongThoaThuan(x: { status: number; than: any }, calls: number): string[] {
+  const loi: string[] = [];
+  const d = x.than?.data ?? {};
+  if (x.status !== 200) loi.push(`PB28 /v1/me lệch: không thoả thuận mã ${x.status}`);
+  if (JSON.stringify(d.layers) !== "[]") loi.push(`PB28 /v1/me lệch: không thoả thuận layers ${JSON.stringify(d.layers)}`);
+  for (const v of [d.quota?.dailyCalls, d.quota?.dailyContactListings, d.usage?.callsRemaining, d.usage?.contactListingsRemaining]) {
+    if (v === 0) loi.push(`PB28 trần không thoả thuận phải null: ${v}`);
+    else if (v !== null) loi.push(`PB28 /v1/me lệch: không thoả thuận trần ${v} ≠ null`);
+  }
+  if (d.usage?.calls !== calls) loi.push(`PB28 /v1/me lệch: không thoả thuận usage.calls ${d.usage?.calls} ≠ ${calls}`);
+  return loi;
+}
 
 test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => {
   const loi: string[] = [];
-  const k = await taoKhoa();
-  await queryGoc("UPDATE api_agreements SET valid_from = now() - interval '2 hours', valid_to = now() - interval '1 hour' WHERE id = $1", [k.agreementId]);
-  await ghiLuot(k.keyId, homNay(), 4, 0);
-  xoaDem();
-  const x = await goi(app, "/v1/me", k.khoa);
-  const d = x.than?.data ?? {};
-  const mong: [string, unknown, unknown][] = [
-    ["mã", x.status, 200],
-    ["layers", JSON.stringify(d.layers), "[]"],
-    ["quota.dailyCalls", d.quota?.dailyCalls, null],
-    ["quota.dailyContactListings", d.quota?.dailyContactListings, null],
-    ["usage.callsRemaining", d.usage?.callsRemaining, null],
-    ["usage.contactListingsRemaining", d.usage?.contactListingsRemaining, null],
-    ["usage.calls", d.usage?.calls, 4],
+  // Hai ô viết trước: (a) thoả thuận đã hết hạn hôm qua, (b) thoả thuận chưa tới hiệu lực (từ ngày mai).
+  const O: [string, string][] = [
+    ["(a) valid_to quá khứ", "UPDATE api_agreements SET valid_from = now() - interval '2 days', valid_to = now() - interval '1 day' WHERE id = $1"],
+    ["(b) valid_from tương lai", "UPDATE api_agreements SET valid_from = now() + interval '1 day' WHERE id = $1"],
   ];
-  for (const [ten, co, can] of mong) if (co !== can) loi.push(`PB28 /v1/me lệch: không thoả thuận ${ten} ${co} ≠ ${can}`);
+  let k0: Awaited<ReturnType<typeof taoKhoa>> | undefined;
+  for (const [ten, sql] of O) {
+    const k = await taoKhoa();
+    k0 ??= k;
+    await queryGoc(sql, [k.agreementId]);
+    await ghiLuot(k.keyId, k.clientId, homNay(), 2, 0);
+    xoaDem();
+    for (const e of kiemKhongThoaThuan(await goi(app, "/v1/me", k.khoa), 2)) loi.push(`${e} — ô ${ten}`);
+  }
+  if (O.length !== 2) loi.push(`PB28 ma trận không thoả thuận có ${O.length} ô ≠ 2`);
+  // Chiều đỏ: handler điền 0 thay null.
+  xoaDem();
+  const sai = kiemKhongThoaThuan(
+    await goi(dungApp({ me: meBien((d) => {
+      d.quota.dailyCalls = 0;
+      d.quota.dailyContactListings = 0;
+      d.usage.callsRemaining = 0;
+      d.usage.contactListingsRemaining = 0;
+    }) }), "/v1/me", k0!.khoa),
+    2,
+  );
+  if (!sai.includes("PB28 trần không thoả thuận phải null: 0")) loi.push(`PB28 chiều đỏ điền 0 không đỏ: ${sai.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
-test("PB28-AC-8 đọc lượt dùng hay hạn khoá hỏng thì đóng", async () => {
+/** Hai lỗi pg viết trước × hai câu đọc của route; `boc` thay db để dựng bản handler hỏng cho chiều đỏ. */
+async function kiemDocHong(khoa: string, boc: (db: any) => any = (db) => db): Promise<string[]> {
   const loi: string[] = [];
-  const k = await taoKhoa();
-  // Hai lỗi viết trước: hết giờ câu lệnh (57014) và bảng không có (42P01), mỗi lỗi ở từng câu đọc của route.
   const LOI_PG: [string, string][] = [
     ["57014", "canceling statement due to statement timeout"],
     ["42P01", "relation \"api_usage_daily\" does not exist"],
@@ -462,13 +635,22 @@ test("PB28-AC-8 đọc lượt dùng hay hạn khoá hỏng thì đóng", async 
     for (const hong of ["api_usage_daily", "FROM api_keys"]) {
       const dbHong = {
         query: (s: string, p: unknown[]) => (s.includes(hong) ? Promise.reject(Object.assign(new Error(chuPg), { code: maPg })) : queryGoc(s, p)),
-      } as any;
+      };
       xoaDem();
-      const x = await goi(dungApp({ me: taoMeRoute(async () => dbHong) }), "/v1/me", k.khoa);
+      const x = await goi(dungApp({ me: taoMeRoute(async () => boc(dbHong)) }), "/v1/me", khoa);
       if (x.status !== 503 || x.than?.error?.code !== q.USAGE_UNAVAILABLE) loi.push(`PB28 đọc hỏng trả ${x.status}: ${maPg} ở ${hong}`);
       if (/57014|42P01|canceling|relation|does not exist/.test(x.vanBan)) loi.push(`PB28 /v1/me lộ chữ lỗi pg: ${maPg} ở ${hong}`);
     }
   }
+  return loi;
+}
+
+test("PB28-AC-8 đọc lượt dùng hay hạn khoá hỏng thì đóng", async () => {
+  const k = await taoKhoa();
+  const loi = await kiemDocHong(k.khoa);
+  // Chiều đỏ: bản handler nuốt lỗi (câu đọc hỏng coi như không có hàng) trả 200 với calls 0.
+  const nuot = await kiemDocHong(k.khoa, (db) => ({ query: (s: string, p: unknown[]) => db.query(s, p).catch(() => ({ rows: [] })) }));
+  if (!nuot.some((x) => x.startsWith("PB28 đọc hỏng trả 200"))) loi.push(`PB28 chiều đỏ nuốt lỗi không đỏ: ${nuot.join(" | ")}`);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
