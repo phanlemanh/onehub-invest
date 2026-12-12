@@ -138,10 +138,17 @@ after(async () => {
  */
 const DUONG_TAI_LIEU = new Set(["GET /docs", "GET /docs/quickstart", "GET /docs/authentication", "GET /docs/reference", "GET /docs/*"]);
 const laDuongTaiLieu = (k: string) => DUONG_TAI_LIEU.has(k);
+/**
+ * Đường tài khoản (PB28, hồ sơ data-api-v1-me): `/v1/me` kể về CHÍNH khoá đang gọi, nên chế độ mở (đối chứng của ma trận này)
+ * trả 401 theo thiết kế — không so được với mã ở chế độ mở. Ma trận khoá riêng của nó nằm ở test/v1-me.test.ts ca PB28-AC-4
+ * (không khoá, khoá lạ, thu hồi, hết hạn, khách bị tắt → 401 y như đường dữ liệu, so từng ô với /v1/markets). So nguyên chuỗi,
+ * một phần tử — không lọc theo tiền tố. Số ô 16/32/96 không đổi.
+ */
+const DUONG_TAI_KHOAN = new Set(["GET /v1/me"]);
 
 test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", async () => {
   assert.deepEqual(
-    Object.keys(ROUTE_LAYERS).filter((k) => !laDuongTaiLieu(k)).sort(),
+    Object.keys(ROUTE_LAYERS).filter((k) => !laDuongTaiLieu(k) && !DUONG_TAI_KHOAN.has(k)).sort(),
     Object.keys(MONG).sort(),
     "PB14 bảng đường lệch bảng viết trước",
   );
