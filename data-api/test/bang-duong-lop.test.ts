@@ -295,7 +295,7 @@ test("PB12-AC-3 openapi in lớp từ bảng", async () => {
   for (const l of ["L0", "L1", "L2", "L3"]) if (typeof doc["x-data-layers"]?.[l] !== "string") loi.push(`PB12 openapi thiếu mô tả lớp: ${l}`);
   const nguon = readFileSync(path.join(GOC, "src/app.ts"), "utf8");
   if (/"(L[0-3]|none)"/.test(nguon)) loi.push("PB12 app.ts gán lớp viết tay");
-  assert.equal(paths.length, 12, `PB12 số path openapi đổi: ${paths.length} ≠ 12`);
+  assert.equal(paths.length, 13, `PB12 số path openapi đổi: ${paths.length} ≠ 13`); // 12 + /v1/me (PB28)
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 

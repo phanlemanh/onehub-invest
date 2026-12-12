@@ -67,6 +67,7 @@ npm run dev
 | GET | `/v1/properties/lookup?project=&building=&unitNumber=` | Property: look up ONE unit you already know by project + building + unit number |
 | GET | `/v1/properties/:universalPropertyId` | Property: one building |
 | GET | `/v1/properties/:universalPropertyId/units/:unitKey` | Property: one unit |
+| GET | `/v1/me` | Your API key: data layers, daily caps, usage today, key expiry — does not count against your quota |
 | GET | `/v1/deals` | **410 Gone** — merged into `/v1/listings?minBelowMedianPct=` |
 | GET | `/v1/asset-stats` | **410 Gone** — renamed `/v1/price-stats` |
 
@@ -201,6 +202,34 @@ curl -H "X-API-Key: $YOUR_API_KEY" http://localhost:3001/v1/markets
 
 Revoking a key, disabling a client or closing an agreement takes effect within 30 seconds (lookup cache).
 
+### Your key: `GET /v1/me`
+
+Needs a key like every data endpoint (same `401` rules), but carries no data layer and **does not count against your
+daily quota** — it still answers when you have hit the cap. Usage is counted per customer, all keys together, for today in
+Vietnam time; `…Remaining` is the cap minus usage, never below 0, and `null` when there is no cap.
+
+```json
+{
+  "data": {
+    "layers": ["L0", "L1", "L2"],
+    "quota": { "dailyCalls": 1000, "dailyContactListings": 50 },
+    "usage": {
+      "day": "2026-12-12",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "calls": 120,
+      "contactListings": 3,
+      "callsRemaining": 880,
+      "contactListingsRemaining": 47,
+      "resetsAt": "2026-12-12T17:00:00.000Z"
+    },
+    "key": { "expiresAt": null }
+  }
+}
+```
+
+The answer never contains the key, its hash or prefix, or any internal id. If the usage counter cannot be read the answer
+is `503` with `{"error":{"code":"USAGE_UNAVAILABLE",…}}`.
+
 The API is **closed by default**:
 
 | Environment | `DATA_API_AUTH` |
@@ -223,7 +252,7 @@ carries `x-data-layers` with the four layer descriptions.
 | `L1` | Aggregated market data | `/v1/price-stats`, `/v1/coverage` |
 | `L2` | Individual listings | `/v1/listings`, `/v1/listings/{listingKey}` |
 | `L3` | Seller contact fields inside a listing — field-level, never a route | — |
-| `none` | No data | `/health`, `/openapi.json`, the endpoints that answer `410 GONE` |
+| `none` | No data | `/health`, `/openapi.json`, the endpoints that answer `410 GONE`, and `/v1/me` (key required, see above) |
 
 Closed by default: an endpoint mounted in the app but missing from the table answers
 `503` with `{"error":{"code":"ROUTE_LAYER_NOT_DECLARED",…}}` and its handler never runs. The check runs after

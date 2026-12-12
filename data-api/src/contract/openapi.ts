@@ -6,7 +6,7 @@
 import { KIND } from "../routes/listings.js";
 import { schemaListing } from "./listing.js";
 import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./property.js";
-import { DATA_LAYERS, lopCuaPathOpenapi } from "./route-layers.js";
+import { ACCOUNT_ROUTES, DATA_LAYERS, chuanHoaDuong, lopCuaPathOpenapi } from "./route-layers.js";
 
 export const API_VERSION = "0.2.0";
 
@@ -97,14 +97,26 @@ const LOI_CHUNG = {
 
 type Op = { summary: string; responses: Record<string | number, unknown>; parameters?: ThamSo[]; security?: unknown[] };
 
-/** Gắn lớp (PB12), tham số và lỗi chung (PB27) vào từng path; đường lớp `none` không đòi khoá. */
+/** Path OpenAPI (method GET) là đường tài khoản của `ACCOUNT_ROUTES` (PB28) — so theo khuôn đường, không theo tên tham số. */
+const laDuongTaiKhoan = (path: string) =>
+  [...ACCOUNT_ROUTES].some((k) => {
+    const [m, p] = k.split(" ");
+    return (m === "GET" || m === "ALL") && chuanHoaDuong(p) === chuanHoaDuong(path);
+  });
+
+/**
+ * Gắn lớp (PB12), tham số và lỗi chung (PB27) vào từng path. Đường lớp `none` không đòi khoá — TRỪ đường tài khoản (PB28,
+ * `ACCOUNT_ROUTES`): nó không mang dữ liệu nhưng kể về chính khoá đang gọi, nên giữ yêu cầu khoá toàn cục và khai 401; không
+ * khai 403 (không lớp nào để thiếu) và 429 (không trừ lượt).
+ */
 function hoanThien(paths: Record<string, { get: Op }>) {
   return Object.fromEntries(Object.entries(paths).map(([p, v]) => {
     const lop = lopCuaPathOpenapi(p);
     const thamSo = [...thamSoDuongDan(p), ...(THAM_SO_TRUY_VAN[p] ?? [])];
     const get: Op = { ...v.get };
     if (thamSo.length) get.parameters = thamSo;
-    if (lop === "none") get.security = [];
+    if (laDuongTaiKhoan(p)) get.responses = { ...get.responses, 401: LOI_CHUNG[401] };
+    else if (lop === "none") get.security = [];
     else get.responses = { ...get.responses, ...LOI_CHUNG };
     return [p, { get, "x-data-layer": lop }];
   }));
@@ -122,6 +134,52 @@ const SCHEMA_LOI = {
   },
 };
 const thanLoi = { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
+
+const soHoacNull = (mo: string) => ({ type: ["integer", "null"], minimum: 0, description: mo });
+/** Thân `/v1/me` (PB28) — đúng 11 đường lá, khớp `routes/me.ts` (test v1-me.test.ts ca PB28-AC-5, PB28-AC-7). */
+const SCHEMA_ME = {
+  type: "object",
+  required: ["data"],
+  properties: {
+    data: {
+      type: "object",
+      required: ["layers", "quota", "usage", "key"],
+      properties: {
+        layers: {
+          type: "array",
+          items: { type: "string", enum: ["L0", "L1", "L2", "L3"] },
+          description: "Data layers in your active agreement (empty when there is none)",
+        },
+        quota: {
+          type: "object",
+          required: ["dailyCalls", "dailyContactListings"],
+          properties: {
+            dailyCalls: soHoacNull("Requests allowed per day for your account, all keys together; null = no cap"),
+            dailyContactListings: soHoacNull("Listings with seller contact allowed per day; null = no cap"),
+          },
+        },
+        usage: {
+          type: "object",
+          required: ["day", "timeZone", "calls", "contactListings", "callsRemaining", "contactListingsRemaining", "resetsAt"],
+          properties: {
+            day: { type: "string", format: "date", description: "Today in Vietnam time" },
+            timeZone: { type: "string", const: "Asia/Ho_Chi_Minh" },
+            calls: { type: "integer", minimum: 0, description: "Requests counted today, all your keys together" },
+            contactListings: { type: "integer", minimum: 0, description: "Listings with seller contact served today" },
+            callsRemaining: soHoacNull("dailyCalls minus calls, never below 0; null = no cap"),
+            contactListingsRemaining: soHoacNull("dailyContactListings minus contactListings, never below 0; null = no cap"),
+            resetsAt: { type: "string", format: "date-time", description: "Next midnight, Vietnam time (UTC timestamp)" },
+          },
+        },
+        key: {
+          type: "object",
+          required: ["expiresAt"],
+          properties: { expiresAt: { type: ["string", "null"], format: "date-time", description: "When this key expires; null = no expiry" } },
+        },
+      },
+    },
+  },
+};
 
 /** Dựng trọn tài liệu OpenAPI 3.1 cho môi trường `env` (app gọi với `process.env` lúc phục vụ, không lúc nạp module). */
 export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
@@ -150,6 +208,15 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
       "/v1/properties/lookup": { get: { summary: "Property: look up ONE unit by ?project=&building=&unitNumber= the caller already knows", responses: { 200: { description: "Zero or one unit" } } } },
       "/v1/properties/{universalPropertyId}": { get: { summary: "Property: one building by UniversalPropertyId", responses: { 200: { description: "Building" } } } },
       "/v1/properties/{universalPropertyId}/units/{unitKey}": { get: { summary: "Property: one unit by its opaque unitKey", responses: { 200: { description: "Unit" } } } },
+      "/v1/me": {
+        get: {
+          summary: "Your API key: data layers, daily caps, usage today across all your keys, and key expiry. Does not count against your daily quota",
+          responses: {
+            200: { description: "Account status of the calling key", content: { "application/json": { schema: { $ref: "#/components/schemas/Me" } } } },
+            503: { description: "USAGE_UNAVAILABLE — usage counter is unavailable", content: thanLoi },
+          },
+        },
+      },
     }),
     components: {
       securitySchemes: {
@@ -171,6 +238,7 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
       },
       schemas: {
         Error: SCHEMA_LOI,
+        Me: SCHEMA_ME,
         // Sinh từ data-api/src/contract/property.ts — nguồn duy nhất của khoá phần tử Property.
         PropertyBuilding: schemaTu(BUILDING_KEYS),
         PropertyUnit: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS]),

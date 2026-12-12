@@ -7,9 +7,8 @@
  * Khoá tạo bằng bên viết thật (`taoKhachVaKhoa`), lượt đếm bằng bên viết thật (`demLuot`). Mọi lỗi của một ca gom rồi báo một
  * lần với thông điệp ghim «PB28 …».
  *
- * Task 1–2 của kế hoạch: đường chưa gắn vào app mặc định (chờ PB27, PB29), nên `dungApp()` dựng đúng chuỗi middleware của
- * `app.ts` (auth → routeLayer → layerGrant → quota) quanh `/v1/me` và `/v1/markets`; ca «mọi đường khác vẫn 429» chạy trên
- * app mặc định.
+ * `dungApp()` dựng đúng chuỗi middleware của `app.ts` (auth → routeLayer → layerGrant → quota) quanh `/v1/me` và `/v1/markets`
+ * để tiêm route hay `quota` hỏng cho chiều đỏ; ca «mọi đường khác vẫn 429» và ca tài liệu chạy trên app mặc định.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -96,7 +95,7 @@ async function tongBang() {
 function dungApp(o: { me?: Hono; quotaMw?: ReturnType<typeof createMiddleware> } = {}) {
   const a = new Hono();
   a.use("*", authMod.auth);
-  a.use("*", taoRouteLayer((m, p) => (m === "GET" && p === "/v1/me" ? "none" : lopCuaRoute(m, p))));
+  a.use("*", taoRouteLayer(lopCuaRoute));
   a.use("*", layerGrant);
   a.use("*", o.quotaMw ?? q.quota);
   a.route("/v1/me", o.me ?? taoMeRoute(async () => pool));
@@ -454,14 +453,75 @@ test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => 
 test("PB28-AC-8 đọc lượt dùng hay hạn khoá hỏng thì đóng", async () => {
   const loi: string[] = [];
   const k = await taoKhoa();
-  for (const hong of ["api_usage_daily", "FROM api_keys"]) {
-    const dbHong = {
-      query: (s: string, p: unknown[]) => (s.includes(hong) ? Promise.reject(Object.assign(new Error("relation does not exist"), { code: "42P01" })) : queryGoc(s, p)),
-    } as any;
-    xoaDem();
-    const x = await goi(dungApp({ me: taoMeRoute(async () => dbHong) }), "/v1/me", k.khoa);
-    if (x.status !== 503 || x.than?.error?.code !== q.USAGE_UNAVAILABLE) loi.push(`PB28 /v1/me không đóng khi ${hong} hỏng: ${x.status}`);
-    if (/relation|does not exist|42P01/.test(x.vanBan)) loi.push(`PB28 /v1/me lộ chữ lỗi pg khi ${hong} hỏng`);
+  // Hai lỗi viết trước: hết giờ câu lệnh (57014) và bảng không có (42P01), mỗi lỗi ở từng câu đọc của route.
+  const LOI_PG: [string, string][] = [
+    ["57014", "canceling statement due to statement timeout"],
+    ["42P01", "relation \"api_usage_daily\" does not exist"],
+  ];
+  for (const [maPg, chuPg] of LOI_PG) {
+    for (const hong of ["api_usage_daily", "FROM api_keys"]) {
+      const dbHong = {
+        query: (s: string, p: unknown[]) => (s.includes(hong) ? Promise.reject(Object.assign(new Error(chuPg), { code: maPg })) : queryGoc(s, p)),
+      } as any;
+      xoaDem();
+      const x = await goi(dungApp({ me: taoMeRoute(async () => dbHong) }), "/v1/me", k.khoa);
+      if (x.status !== 503 || x.than?.error?.code !== q.USAGE_UNAVAILABLE) loi.push(`PB28 đọc hỏng trả ${x.status}: ${maPg} ở ${hong}`);
+      if (/57014|42P01|canceling|relation|does not exist/.test(x.vanBan)) loi.push(`PB28 /v1/me lộ chữ lỗi pg: ${maPg} ở ${hong}`);
+    }
   }
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
+// ── AC-7: bảng lớp và tài liệu ───────────────────────────────────────────────────────────────────────────────────────
+/** Đường lá của một schema JSON (đi theo `properties` của đối tượng; mảng và kiểu đơn là một lá). */
+function laSchema(sc: any, goc = ""): string[] {
+  if (sc && sc.type === "object" && sc.properties) {
+    return Object.entries<any>(sc.properties).flatMap(([k, x]) => laSchema(x, goc ? `${goc}.${k}` : k));
+  }
+  return [goc];
+}
+/** Soát `/v1/me` trong tài liệu: đòi khoá (kế thừa toàn cục), phản hồi đúng {200, 401, 503}, schema Me đúng 11 đường lá. */
+function kiemTaiLieuMe(doc: any): string[] {
+  const loi: string[] = [];
+  const op = doc.paths?.["/v1/me"]?.get;
+  if (!op) return ["PB28 /v1/me vắng khỏi tài liệu"];
+  if ("security" in op) loi.push(`PB28 /v1/me không đòi khoá trong tài liệu: security ${JSON.stringify(op.security)}`);
+  if (doc.paths["/v1/me"]["x-data-layer"] !== "none") loi.push(`PB28 /v1/me lớp trong tài liệu: ${doc.paths["/v1/me"]["x-data-layer"]}`);
+  const ma = Object.keys(op.responses ?? {}).sort();
+  if (ma.includes("429")) loi.push("PB28 /v1/me khai 429");
+  if (ma.includes("403")) loi.push("PB28 /v1/me khai 403");
+  if (JSON.stringify(ma) !== JSON.stringify(["200", "401", "503"])) loi.push(`PB28 /v1/me phản hồi lệch: ${ma.join(",")}`);
+  if (op.responses?.["401"]?.$ref !== "#/components/responses/Unauthorized") loi.push("PB28 /v1/me 401 không dùng Unauthorized");
+  if (op.responses?.["200"]?.content?.["application/json"]?.schema?.$ref !== "#/components/schemas/Me") loi.push("PB28 /v1/me 200 không trỏ schema Me");
+  const la = laSchema(doc.components?.schemas?.Me);
+  if (la.length !== 11) loi.push(`PB28 schema Me có ${la.length} đường lá ≠ 11`);
+  for (const d of DUONG_LA) if (!la.includes(d)) loi.push(`PB28 schema Me thiếu: ${d}`);
+  for (const d of la) if (!DUONG_LA.includes(d)) loi.push(`PB28 schema Me thừa: ${d}`);
+  if (/\bS\d{2}\b/.test(JSON.stringify(op) + JSON.stringify(doc.components?.schemas?.Me))) loi.push("PB28 /v1/me mô tả mang mã nguồn");
+  return loi;
+}
+
+test("PB28-AC-7 bảng lớp và tài liệu", async () => {
+  const loi: string[] = [];
+  const khoaMe = Object.keys(ROUTE_LAYERS).filter((k) => k.includes("/v1/me"));
+  if (JSON.stringify(khoaMe) !== JSON.stringify(["GET /v1/me"])) loi.push(`PB28 bảng lớp có ${khoaMe.length} khoá /v1/me: ${khoaMe.join(", ")}`);
+  if ((ROUTE_LAYERS as Record<string, string>)["GET /v1/me"] !== "none") loi.push("PB28 bảng lớp: GET /v1/me không phải none");
+  const r = await appMacDinh.request("/openapi.json");
+  const doc = (await r.json()) as any;
+  loi.push(...kiemTaiLieuMe(doc));
+  // Bảng đường của README có /v1/me.
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  if (!/^\| GET \| `\/v1\/me` \|/m.test(readme)) loi.push("PB28 README thiếu dòng /v1/me ở bảng API Endpoints");
+  // Chiều đỏ: hàm soát bắt được ba bản hỏng.
+  const chep = (x: unknown) => JSON.parse(JSON.stringify(x));
+  const moKhoa = chep(doc);
+  moKhoa.paths["/v1/me"].get.security = [];
+  if (!kiemTaiLieuMe(moKhoa).some((x) => x.startsWith("PB28 /v1/me không đòi khoá trong tài liệu"))) loi.push("PB28 hàm soát không bắt security []");
+  const co429 = chep(doc);
+  co429.paths["/v1/me"].get.responses["429"] = { $ref: "#/components/responses/RateLimited" };
+  if (!kiemTaiLieuMe(co429).includes("PB28 /v1/me khai 429")) loi.push("PB28 hàm soát không bắt 429");
+  const thuaLa = chep(doc);
+  thuaLa.components.schemas.Me.properties.data.properties.clientId = { type: "string" };
+  if (!kiemTaiLieuMe(thuaLa).includes("PB28 schema Me thừa: data.clientId")) loi.push("PB28 hàm soát không bắt khoá thừa");
   assert.equal(loi.length, 0, loi.join(" | "));
 });

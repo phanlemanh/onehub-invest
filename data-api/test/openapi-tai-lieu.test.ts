@@ -262,7 +262,7 @@ function kiemDuongDan(doc: Doc): string[] {
 
 test("PB27-AC-4 tham số đường dẫn", async () => {
   const doc = await docQuaApp({});
-  assert.equal(Object.keys(doc.paths).length, 12, "PB27 số path đổi");
+  assert.equal(Object.keys(doc.paths).length, 13, "PB27 số path đổi"); // 12 + /v1/me (PB28)
   assert.equal(Object.keys(doc.paths).filter((p) => p.includes("{")).length, 5, "PB27 số path có tham số đường dẫn đổi");
   assert.deepEqual(kiemDuongDan(doc), []);
   const hong = chep(doc);
@@ -283,6 +283,8 @@ function kiemXacThuc(doc: Doc): string[] {
   if (!k || k.type !== "apiKey" || k.in !== "header" || k.name !== "X-API-Key") lech.push("PB27 thiếu lối xác thực: apiKeyAuth");
   if (JSON.stringify(doc.security) !== JSON.stringify([{ bearerAuth: [] }, { apiKeyAuth: [] }])) lech.push("PB27 security toàn cục lệch");
   if (JSON.stringify(doc.paths["/health"]?.get.security) !== "[]") lech.push("PB27 /health đòi khoá");
+  // PB28: đường tài khoản lớp none vẫn đòi khoá — không mang `security: []`.
+  if (doc.paths["/v1/me"] && "security" in doc.paths["/v1/me"].get) lech.push("PB28 /v1/me trong tài liệu không đòi khoá");
   return lech;
 }
 
@@ -292,6 +294,9 @@ test("PB27-AC-5 hai lối xác thực", async () => {
   const hong = chep(doc);
   delete hong.components.securitySchemes.apiKeyAuth;
   assert.deepEqual(kiemXacThuc(hong), ["PB27 thiếu lối xác thực: apiKeyAuth"]);
+  const moMe = chep(doc);
+  moMe.paths["/v1/me"].get.security = [];
+  assert.deepEqual(kiemXacThuc(moMe), ["PB28 /v1/me trong tài liệu không đòi khoá"]);
 });
 
 // ── AC-6: phản hồi lỗi ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -308,7 +313,10 @@ const DA_KHAI: Record<string, string[]> = {
   "/v1/properties/lookup": ["200"],
   "/v1/properties/{universalPropertyId}": ["200"],
   "/v1/properties/{universalPropertyId}/units/{unitKey}": ["200"],
+  "/v1/me": ["200", "503"],
 };
+/** Đường tài khoản (PB28): lớp none nhưng đòi khoá — khai 401, không 403, không 429. */
+const TAI_KHOAN = new Set(["/v1/me"]);
 const REF: Record<string, string> = {
   "401": "#/components/responses/Unauthorized",
   "403": "#/components/responses/LayerNotGranted",
@@ -321,6 +329,11 @@ function kiemLoi(doc: Doc): string[] {
   for (const [p, item] of Object.entries<any>(doc.paths)) {
     const r = item.get.responses ?? {};
     for (const m of DA_KHAI[p] ?? []) if (!r[m]) lech.push(`PB27 mất phản hồi đã khai: ${p} ${m}`);
+    if (TAI_KHOAN.has(p)) {
+      if (r["401"]?.$ref !== REF["401"]) lech.push(`PB28 thiếu phản hồi: ${p} 401`);
+      for (const m of ["403", "429"]) if (r[m]) lech.push(`PB28 đường tài khoản khai ${m}: ${p}`);
+      continue;
+    }
     if (item["x-data-layer"] === "none") {
       for (const m of Object.keys(REF)) if (r[m]) lech.push(`PB27 đường không dữ liệu khai ${m}: ${p}`);
       continue;
@@ -341,11 +354,14 @@ function kiemLoi(doc: Doc): string[] {
 
 test("PB27-AC-6 phản hồi lỗi", async () => {
   const doc = await docQuaApp({});
-  assert.equal(Object.keys(DA_KHAI).length, 12, "PB27 số ô ma trận phản hồi đã khai đổi");
+  assert.equal(Object.keys(DA_KHAI).length, 13, "PB27 số ô ma trận phản hồi đã khai đổi"); // 12 + /v1/me (PB28)
   assert.deepEqual(kiemLoi(doc), []);
   const hong = chep(doc);
   delete hong.paths["/v1/coverage"].get.responses["429"];
   assert.deepEqual(kiemLoi(hong), ["PB27 thiếu phản hồi: /v1/coverage 429"]);
+  const me429 = chep(doc);
+  me429.paths["/v1/me"].get.responses["429"] = { $ref: REF["429"] };
+  assert.deepEqual(kiemLoi(me429), ["PB28 đường tài khoản khai 429: /v1/me"]);
 });
 
 // ── AC-7: hợp lệ OAS 3.1 ────────────────────────────────────────────────────────────────────────────────────────────
