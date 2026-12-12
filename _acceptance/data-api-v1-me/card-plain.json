@@ -1,0 +1,38 @@
+{
+"feature_plain":"Lập trình viên của khách API tự xem bằng khoá của mình: được mở lớp dữ liệu nào, mỗi ngày được gọi bao nhiêu lượt và lấy bao nhiêu tin có liên hệ, hôm nay đã dùng bao nhiêu, còn bao nhiêu và khoá hết hạn khi nào.",
+"will_do":[
+{"id":"AC-1","p":"Sẽ trả đủ lớp, trần, số đã dùng, số còn lại và hạn khoá; gửi khoá theo cả hai cách đều được."},
+{"id":"AC-2","p":"Sẽ đếm lượt theo khách (cộng mọi khoá của khách) trong ngày giờ Việt Nam, không lẫn khách khác hay hôm qua."},
+{"id":"AC-3","p":"Sẽ không trừ lượt khi gọi đường này và vẫn trả khi khách đã hết lượt (Hỏi-1); số còn lại không bao giờ âm."},
+{"id":"AC-4","p":"Sẽ trả lỗi chưa xác thực cho khoá thiếu, lạ, đã thu hồi, hết hạn hay khách bị tắt, như mọi đường khác."},
+{"id":"AC-5","p":"Sẽ chỉ trả đúng 11 trường đã liệt; không bao giờ lộ khoá, mã băm hay bất cứ gì của khách khác."},
+{"id":"AC-6","p":"Sẽ trả danh sách lớp rỗng và trần trống khi khách chưa có thoả thuận đang hiệu lực."},
+{"id":"AC-7","p":"Sẽ khai đường mới trong bảng lớp và trên trang tài liệu, ghi rõ cần khoá; các test cũ vẫn xanh."},
+{"id":"AC-8","p":"Sẽ trả lỗi tạm thời rõ ràng khi không đọc được số lượt, không trả số sai."}
+],
+"wont_do":[
+{"id":"OOS-1","p":"Chưa làm bảng điều khiển có đăng nhập cho khách — giai đoạn 2, cần lời riêng."},
+{"id":"OOS-2","p":"Chưa liệt từng khoá, lượt từng khoá, theo giờ hay lịch sử nhiều ngày."},
+{"id":"OOS-3","p":"Chưa trả tên tổ chức, người liên hệ, loại khách hay tiền tố khoá (Hỏi-4)."},
+{"id":"OOS-4","p":"Không đổi xác thực, lớp hay hạn mức của các đường khác, không đổi độ trễ 30 giây của bộ đệm khoá."},
+{"id":"OOS-5","p":"Không đổi lược đồ hay quyền trên cloud, không triển khai, không cấp khoá thật, không đẩy ra kho công khai."},
+{"id":"OOS-6","p":"Chưa đặt giới hạn tần suất riêng cho đường này."}
+],
+"coverage_plain":[
+{"i":0,"p":"Mọi trạng thái của khoá — còn dùng, thu hồi, hết hạn, khách tắt, khoá lạ, không khoá, chế độ mở — đều có ca đo (AC-1, AC-4)."},
+{"i":1,"p":"Cả hai cách gửi khoá đều được đo (AC-1)."},
+{"i":2,"p":"Ba dạng thoả thuận: không có lớp liên hệ, có lớp liên hệ với trần 10, không có thoả thuận hiệu lực (AC-1, AC-2, AC-6)."},
+{"i":3,"p":"Lượt dùng: chưa gọi, dưới trần, chạm trần, vượt trần vì bị hạ trần, nhiều khoá một khách, khách khác, hôm qua (AC-1 đến AC-3)."},
+{"i":4,"p":"Chống lộ: so đúng danh sách 11 trường và quét mọi giá trị (AC-5)."},
+{"i":5,"p":"Kho dữ liệu hỏng thì đường này đóng, không trả số sai (AC-8)."},
+{"i":6,"p":"Bảng lớp và trang tài liệu có khai đường mới (AC-7)."},
+{"i":7,"p":"DB máy thu chưa có khách API nào, nên mọi ca đo dựng dữ liệu thử bằng chính bộ tạo khách của kho."}
+],
+"gap_probe_plain":[
+{"i":0,"p":"Lý do bỏ ô cơ hội trỏ nhầm vào ROADMAP; thật ra dựa lời «build» của anh cho cả gói — đã đổi thành câu hỏi Hỏi-3."},
+{"i":1,"p":"Danh sách trường bị giấu rộng hơn điều lộ trình cấm; phần thuộc chính khách tách thành câu hỏi Hỏi-4."},
+{"i":2,"p":"Số trường trong phản hồi ghi «12» mà không đếm ra được — đã liệt đúng 11 trường và quy tắc đếm."},
+{"i":3,"p":"Chưa đo số tin có liên hệ còn lại khi có trần, chưa định nghĩa khi trần bị hạ — đã thêm ca, kẹp về 0."},
+{"i":4,"p":"Ca «không chạm DB khi khoá hỏng» thiếu ca đối chứng — đã thêm ca dương."}
+]
+}
