@@ -1,0 +1,94 @@
+schema_version: 1
+feature_slug: tai-lieu-data-api-bon-trang-vao-viec
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/app.ts, data-api/src/docs/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-1 bốn trang» xanh: DATA_API_AUTH=db, DATABASE_URL cổng chết; /docs, /docs/quickstart, /docs/authentication, /docs/reference không khoá → 200 text/html, mỗi trang có <nav> chứa đủ bốn href và đúng một aria-current=\"page\" trỏ chính nó; /docs/khong-co → 404; chiều đỏ cùng fixture: app dựng với thứ tự đăng ký đảo (docs sau auth) → /docs trả 401; thông điệp ghim «PB29 trang sai: <đường> <mã>» / «PB29 điều hướng thiếu: <đường> <href>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/app.ts, data-api/src/docs/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-2 không qua khoá» xanh: bốn trang với Authorization: Bearer ohk_sai → 200, không đầu X-RateLimit-Limit/Remaining, 0 truy vấn tới pool (bộ đếm truy vấn = 0); đối chứng dương cùng app: /v1/markets không khoá → 401 UNAUTHORIZED; thông điệp ghim «PB29 trang qua khoá: <đường> <mã|đầu>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/docs/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-3 trang tra cứu» xanh: HTML /docs/reference trỏ /openapi.json cùng gốc (không tên miền), nạp bộ dựng đã chốt bằng URL có phiên bản ghim (không 'latest', không thiếu số phiên bản), đúng một thẻ script ngoài (bộ dựng) + khối cấu hình của nó; khối cấu hình mang cờ tắt thử gọi đúng tên khoá của bản đã ghim; chiều đỏ cùng fixture: chuỗi trang chép có thêm một <script src> lạ → hàm kiểm trả lỗi, khối cấu hình bỏ cờ tắt thử gọi → hàm kiểm gọi tên cờ; thông điệp ghim «PB29 tra cứu sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: ui-check
+    layer: ui-observed
+    paths: [data-api/src/docs/**, data-api/src/app.ts]
+    steps:
+      - "Bản chạy: từ gốc worktree đang kiểm, chạy data-api ở cổng riêng :3471 — `cd data-api && NODE_ENV=development DATA_API_AUTH=off PORT=3471 LISTING_KEY_SECRET=thu npx tsx src/index.ts` (không cần DB cho trang). KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Đọc http://localhost:3471/openapi.json, đếm số khoá của paths → ghi N vào observed."
+      - "Mở http://localhost:3471/docs/reference ở 1280 px, chờ bộ dựng nạp xong; mở hết mọi nhóm tag đang thu gọn; đếm số PATH KHÁC NHAU hiện trên màn (một path nhiều method tính một) → ghi M, kèm danh sách path lệch nếu M ≠ N; xác nhận không có nút thử gọi hay gửi yêu cầu (Test Request, Send, Try it); chụp → evidence/E4-reference.png."
+      - "Mở /docs, /docs/quickstart, /docs/authentication ở 1280 px; chụp từng trang → evidence/E4-overview.png, E4-quickstart.png, E4-authentication.png."
+    expected: "M = N (trang Tra cứu liệt đủ mọi path khác nhau của /openapi.json của chính bản chạy, ghi cả hai số); 0 nút thử gọi; bốn trang cùng một thanh điều hướng, mục đang xem được đánh dấu; chữ đọc được, không vỡ khung."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    layer: backend-effect
+    paths: [data-api/src/app.ts, data-api/src/docs/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-4 nguồn tra cứu» xanh: data-url của trang Tra cứu, giải theo gốc lời gọi, trả 200 JSON có paths khác rỗng khi gọi qua cùng app (cùng tệp mà bộ dựng nạp); thông điệp ghim «PB29 nguồn tra cứu sai: <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/docs/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-5 gốc theo lời gọi» xanh: gọi /docs/quickstart với http://localhost:3001 và https://vnre.io → mọi lệnh curl mẫu mang đúng gốc tương ứng (đếm ≥ 2 lệnh mỗi lượt, không lệnh nào mang gốc kia); đúng một khối data-step=\"first-call\", lệnh trong đó là GET <gốc>/v1/markets có -H \"Authorization: Bearer YOUR_API_KEY\"; lệnh /health không mang khoá; thông điệp ghim «PB29 gốc sai: <gốc gọi> <gốc trên trang>» / «PB29 bước gọi đầu sai: <gì>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pb29_bat_dau
+    layer: backend-effect
+    paths: [data-api/src/**, data-api/db/schema.sql, data-api/seed.sql, data-api/scripts/tao-khoa.ts, scripts/data-api-docs-bat-dau-nhanh.sh]
+    expected: "exit 0; PostGIS dùng một lần, áp db/schema.sql + seed.sql, khoá thử từ npm run khoa:tao (không in khoá), data-api DATA_API_AUTH=db; lệnh curl rút từ khối data-step=\"first-call\" của /docs/quickstart (in đường đã rút trước khi gọi; thay YOUR_API_KEY) → 200, thân JSON có mảng data, và tập khoá JSON của kết quả mẫu trên trang là tập con khoá của thân thật; cùng lệnh bỏ dòng khoá → 401 UNAUTHORIZED; in «ĐẠT bắt đầu nhanh: 200», «ĐẠT kết quả mẫu: <k> khoá» và «ĐẠT không khoá: 401»; thông điệp ghim khi đỏ «KHÔNG ĐẠT bắt đầu nhanh: <mã>» / «KHÔNG ĐẠT rút lệnh: <gì>» / «KHÔNG ĐẠT kết quả mẫu: khoá <k> không có trong thân thật»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/docs/**, data-api/src/middleware/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-7 mã lỗi khớp mã» xanh: trang Xác thực chứa 'Authorization: Bearer' và 'X-API-Key'; mỗi cặp (401 UNAUTHORIZED, 403 LAYER_NOT_GRANTED, 429 DAILY_QUOTA_EXCEEDED, 503 AUTH_NOT_CONFIGURED) có trên trang, chữ mã lấy từ hằng/xuất của mã data-api chứ không viết tay trong test; chiều đỏ: trang chép đổi một mã → hàm kiểm gọi tên mã; thông điệp ghim «PB29 mã lỗi lệch: <mã>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb29_docs
+    paths: [data-api/src/docs/**, data-api/src/contract/**, data-api/test/docs.test.ts]
+    expected: "exit 0; ca «PB29-AC-8 chữ cấm» xanh: toàn văn bốn trang (cả thẻ, quét mọi vị trí, không neo đầu chuỗi) và thân /openapi.json (chữ trang Tra cứu hiện ra) 0 lần các từ cấm (ngày sinh, giới tính, birth, gender, S02, S08; hai dạng mang tên S03 — mã tài khoản, khoá _id — kiểm ở E10 vì luật PB5) sau khi loại đúng các chuỗi mô tả lớp lấy từ DATA_LAYERS, 0 chuỗi khớp /ohk_[A-Za-z0-9_-]{20,}/g; có 'YOUR_API_KEY'; đối chứng dương: chữ mô tả L3 của DATA_LAYERS có mặt trên Tổng quan mà ca vẫn xanh; chiều đỏ cùng fixture: trang chép chèn một từ cấm → hàm quét gọi tên từ; /openapi.json chép chèn «S08» vào một mô tả → «PB29 chữ cấm: S08 ở /openapi.json (trang Tra cứu)», trang chép chèn ohk_ + 24 ký tự giữa một lệnh curl → hàm quét gọi tên đường; thông điệp ghim «PB29 chữ cấm: <từ> ở <đường>» / «PB29 khuôn khoá trên trang: <đường>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pb29_ten_nguon
+    paths: [data-api/src/docs/**, data-api/src/contract/**, scripts/data-api-docs-ten-nguon.mjs]
+    expected: "exit 0; đọc real_name và tên miền trong source_registry của DATABASE_URL (chỉ in số đếm), quét chữ bốn trang dựng từ app và thân /openapi.json → in «chiều đỏ: tên cài vào /openapi.json bị bắt» (cài một tên của sổ vào thân /openapi.json thì số đếm phải tăng; không thì «KHÔNG ĐẠT tên nguồn: bộ quét không bắt tên đã cài vào /openapi.json») rồi «chiều đỏ S03: 3/3 dạng bị bắt» (ba dạng mang tên S03 dựng từ sổ nguồn lúc chạy — mã tài khoản <tên>, <tên>_id, <tên>Id — cài vào thân /openapi.json thì số đếm phải tăng; thiếu dạng nào thì «KHÔNG ĐẠT tên nguồn: bộ quét bắt <m>/3 dạng mang tên S03»; tên S03 không rút được thì thoát 2) rồi «ĐẠT tên nguồn: 0/<k> tên» (tên lấy từ source_registry cộng hạt giống trong db/migrations) với k > 0 (đối chứng dương: k = 0 là KHÔNG ĐẠT «sổ nguồn rỗng»); thông điệp ghim khi đỏ «KHÔNG ĐẠT tên nguồn: <n> lần ở <đường>» — không in tên"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.dapi_khoa_toan
+    paths: [data-api/src/**, data-api/test/**]
+    expected: "exit 0; mọi test data-api xanh, gồm bang-duong-lop (bốn dòng GET /docs… = none được nhận) và docs.test.ts ca «PB29-AC-9 openapi không có /docs» (paths của /openapi.json không có khoá bắt đầu /docs)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: judgment
+    inputs: [data-api/src/docs/pages.ts, data-api/src/contract/route-layers.ts, data-api/src/middleware/auth.ts, data-api/src/app.ts, _acceptance/tai-lieu-data-api-bon-trang-vao-viec/decisions.jsonl]
+    question: "Trong data-api/src/docs/pages.ts: trang Tổng quan có nói đúng API phục vụ gì, bốn lớp L0–L3 khớp DATA_LAYERS của route-layers.ts, địa chỉ gốc, phiên bản khớp API_VERSION của app.ts và dẫn tới ba trang kia không; trang Bắt đầu nhanh có nói khoá do owner cấp và không hứa bản dữ liệu mẫu hay khoá thử tự lấy không; trang Xác thực có mô tả đúng hai lối đưa khoá mà auth.ts đọc không; ba trang có viết bằng ngôn ngữ mà dòng gate1 mới nhất của decisions.jsonl chốt cho câu hỏi ngôn ngữ không; có câu nào hứa điều mã chưa làm (thử gọi trên trang, bảng điều khiển khách, khách tự cấp khoá) không?"
+    expected: "PASS khi cả ba trang đúng với mã, đúng ngôn ngữ đã chốt và không có câu hứa điều mã chưa làm"
+    evidence_required: [run_id, verifier, verified_at, output]

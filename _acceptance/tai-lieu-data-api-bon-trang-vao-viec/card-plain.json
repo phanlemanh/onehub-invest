@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Lập trình viên của khách API mở /docs, đọc bốn trang (Tổng quan, Bắt đầu nhanh, Xác thực, Tra cứu API) và tự gọi được lời gọi đầu tiên bằng khoá của mình. Ký lần này không triển khai gì: bản data-api đang chạy chưa đổi.",
+  "analyst_plain": "Hai trang Tổng quan và Xác thực chưa giải thích vài mã lỗi tạm thời; trang Mã lỗi đầy đủ là hàng PB30."
+}
