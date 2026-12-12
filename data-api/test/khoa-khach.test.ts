@@ -133,9 +133,11 @@ after(async () => {
 
 /**
  * Đường tài liệu `/docs…` (PB29, hồ sơ tai-lieu-data-api-bon-trang-vao-viec) đăng ký TRƯỚC tầng khoá và trả lời không qua nó —
- * khoá không bao giờ được đọc ở đó, nên chúng ngoài ma trận khoá × đường này (bảng đường PB12 vẫn khai chúng `none`).
+ * khoá không bao giờ được đọc ở đó, nên chúng ngoài ma trận khoá × đường này (bảng đường PB12 vẫn khai chúng `none`). Danh sách
+ * ĐÚNG năm đường, so nguyên chuỗi — không lọc theo tiền tố, để một đường dữ liệu lỡ đặt dưới /docs không tự lọt khỏi ma trận.
  */
-const laDuongTaiLieu = (k: string) => k === "GET /docs" || k.startsWith("GET /docs/");
+const DUONG_TAI_LIEU = new Set(["GET /docs", "GET /docs/quickstart", "GET /docs/authentication", "GET /docs/reference", "GET /docs/*"]);
+const laDuongTaiLieu = (k: string) => DUONG_TAI_LIEU.has(k);
 
 test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", async () => {
   assert.deepEqual(

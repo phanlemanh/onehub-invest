@@ -118,7 +118,8 @@ export function soatTraCuu(html: string): string[] {
   if (ngoai[0] && !/integrity="sha384-[A-Za-z0-9+/=]{64}"/.test(ngoai[0][1])) loi.push("PB29 tra cứu sai: thiếu băm toàn vẹn");
   const trong = scripts.filter((m) => !/\bsrc=/.test(m[1]));
   if (trong.length !== 1 || !/id="cau-hinh-tra-cuu"/.test(trong[0]?.[1] ?? "")) loi.push(`PB29 tra cứu sai: ${trong.length} khối script trong`);
-  const cauHinh = /Object\.assign\(\{[^}]*\}, (\{[^}]*\})\)/.exec(trong[0]?.[2] ?? "")?.[1];
+  // Khối cấu hình có thể lồng (agent.disabled) — lấy trọn đối số thứ hai của Object.assign tới «));» cuối khối.
+  const cauHinh = /Object\.assign\(\{[^}]*\}, (\{[\s\S]*\})\)\);?\s*$/.exec(trong[0]?.[2] ?? "")?.[1];
   let ch: Record<string, unknown> = {};
   try {
     ch = JSON.parse(cauHinh ?? "null") ?? {};
@@ -126,6 +127,8 @@ export function soatTraCuu(html: string): string[] {
     loi.push("PB29 tra cứu sai: khối cấu hình không đọc được");
   }
   for (const co of CO_TAT_THU_GOI) if (ch[co] !== true) loi.push(`PB29 tra cứu sai: thiếu cờ ${co}`);
+  // Không nút «Ask AI» (gửi câu hỏi sang dịch vụ AI bên thứ ba) — GS phán 12/12, sổ PB29.
+  if ((ch.agent as { disabled?: unknown } | undefined)?.disabled !== true) loi.push("PB29 tra cứu sai: nút Ask AI chưa tắt (agent.disabled)");
   return loi;
 }
 
@@ -138,6 +141,8 @@ test("PB29-AC-3 trang tra cứu", async () => {
   if (!soatTraCuu(them).includes("PB29 tra cứu sai: 2 script ngoài")) loi.push("PB29 hàm soát không bắt script lạ");
   const boCo = html.replace('"hideTestRequestButton":true,', "");
   if (!soatTraCuu(boCo).includes("PB29 tra cứu sai: thiếu cờ hideTestRequestButton")) loi.push("PB29 hàm soát không bắt bỏ cờ");
+  const moAi = html.replace('"agent":{"disabled":true}', '"agent":{"disabled":false}');
+  if (moAi === html || !soatTraCuu(moAi).includes("PB29 tra cứu sai: nút Ask AI chưa tắt (agent.disabled)")) loi.push("PB29 hàm soát không bắt nút Ask AI");
   const latest = html.replace(/@scalar\/api-reference@[\d.]+\//, "@scalar/api-reference@latest/");
   if (!soatTraCuu(latest).some((l) => l.startsWith("PB29 tra cứu sai: bộ dựng không ghim"))) loi.push("PB29 hàm soát không bắt latest");
   const xa = html.replace('data-url="/openapi.json"', 'data-url="https://example.test/openapi.json"');

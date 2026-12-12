@@ -78,13 +78,14 @@ export const SCALAR_SRI = "sha384-EqxZbpc6fWzLoOtNJjm24j61zNQ6Rx5036TDFn84mI+Scg
 /**
  * Cấu hình bộ dựng. Tắt nút thử gọi tới đợt 3 (PB34): `hideTestRequestButton` (nút gửi yêu cầu thử) và `hideClientButton`
  * (nút mở ứng dụng khách gọi API) — hai khoá có trong `@scalar/types` mà bản 1.88.0 dùng. Tắt thêm thanh công cụ nhà phát triển
- * (`showDeveloperTools`, mặc định hiện trên localhost: lời mời «Deploy API» che nội dung lúc chấm) — không phải tính năng của tài
- * liệu này. Cấu hình giữ phẳng một tầng (test PB29-AC-3 đọc nó bằng một biểu thức chính quy).
+ * (`showDeveloperTools`, mặc định hiện trên localhost: lời mời «Deploy API» che nội dung lúc chấm) và nút «Ask AI» (`agent.disabled`
+ * — gửi câu hỏi của khách sang dịch vụ AI bên thứ ba, ngoài phạm vi trang tĩnh đã duyệt). Không phải tính năng của tài liệu này.
  */
 export const CAU_HINH_TRA_CUU = {
   hideTestRequestButton: true,
   hideClientButton: true,
   showDeveloperTools: "never",
+  agent: { disabled: true },
 } as const;
 
 /** Tệp mô tả API mà trang Tra cứu nạp — đường tương đối, tức cùng gốc với trang. */
