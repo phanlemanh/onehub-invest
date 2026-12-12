@@ -661,6 +661,9 @@ executors:
     pb5_luoi: "node scripts/data-api-ten-nguon.mjs"   # data-api-don-ten-nguon E5 — lưới tên nguồn trên data-api/**, in tổng theo loại, thoát 1 khi còn vi phạm
     pb21_pha: "node _acceptance/soat-ten-nguon-data-api-moc-doc-lap/probes/pha.mjs"   # soat-ten-nguon-data-api-moc-doc-lap E3 — bản chép có bảng/view lạ: test mới đỏ, test của merge-base xanh (PostGIS dùng một lần)
     pb21_pham_vi: "node _acceptance/soat-ten-nguon-data-api-moc-doc-lap/probes/pham-vi.mjs"   # soat-ten-nguon-data-api-moc-doc-lap E4 — ranh giới tệp, khoá config, mốc không rút từ schema.sql
+    cg16loc_db: "bash db/db-thu.sh oneinvest_suite_cg16loc --chay node --test --test-concurrency=1 --test-name-pattern='^CG16-AC-1 chưa áp 121' pipeline/scripts/khoang-gia-suy-ra.test.mjs"   # sua-loc-ca-cg16-chua-ap-121 E1 — ca chưa áp 121 trên DB lượt
+    cg16loc_loc: "node _acceptance/sua-loc-ca-cg16-chua-ap-121/probes/loc.mjs"   # sua-loc-ca-cg16-chua-ap-121 E2 — biểu thức lọc trong tệp, không DB
+    cg16loc_pham_vi: "bash _acceptance/sua-loc-ca-cg16-chua-ap-121/probes/pham-vi.sh"   # sua-loc-ca-cg16-chua-ap-121 E3 — phạm vi + lưới trước-merge
     pb29_bat_dau: "bash scripts/data-api-docs-bat-dau-nhanh.sh"   # tai-lieu-data-api-bon-trang-vao-viec E7 — lệnh của trang Bắt đầu nhanh trên DB mẫu (PostGIS dùng một lần), khoá thử 200, không khoá 401
     pb29_ten_nguon: "node scripts/data-api-docs-ten-nguon.mjs"   # tai-lieu-data-api-bon-trang-vao-viec E10 — 0 tên nguồn thật trên bốn trang, đọc source_registry (DATABASE_URL nếu có; không thì docker exec vào bản chép oneinvest_may_thu trên M5, tài khoản từ biến container) — chỉ in số đếm
     ht33_may_thu: "env -u ONEHUB_HAI_MAY_TEP node --input-type=module -e \"import { vaiMay } from './scripts/lib/vai-may.mjs'; const v = vaiMay(); console.log(v); process.exit(v === 'may-thu' ? 0 : 1)\""   # HT33 E6 — máy chấm là máy thu

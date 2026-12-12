@@ -1,0 +1,15 @@
+{
+  "feature_plain": "Bài kiểm «chưa áp 121» của khoảng giá suy ra (CG16) thôi đỏ ngẫu nhiên trên CI khi mã lượt chấm hạng giá tình cờ chứa ba chữ số 121.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ cho bài kiểm «chưa áp 121» chạy xanh trên DB thử: vẫn đúng một dòng nhật ký «chưa áp 121», không có khoảng giá suy ra, bảng hạng giá không đổi."},
+    {"id": "AC-2", "p": "Sẽ chứng không cần DB: với mã lượt chứa 121, phép lọc mới chỉ giữ dòng «chưa áp 121»; phép lọc cũ lọt dòng tổng kết (đúng lỗi CI hôm nay); thiếu dòng «chưa áp 121» thì bài kiểm vẫn đỏ."},
+    {"id": "AC-3", "p": "Sẽ chỉ đổi đúng một dòng của tệp test (dòng lọc), không đụng mã sản phẩm hay hồ sơ đã ký của CG16, và lưới trước khi gộp không báo hồ sơ CG16 cũ."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG cố định mã lượt trong bài kiểm — đổi thêm dòng của test đã ký, ngoài phạm vi."},
+    {"id": "OOS-2", "p": "KHÔNG sửa các ca CI chập chờn khác (vd tệp tạm của app) — việc riêng."},
+    {"id": "OOS-3", "p": "KHÔNG đổi mã chấm hạng giá hay cách in nhật ký."}
+  ],
+  "scope_plain": "Một dòng sửa trong tệp test; mọi thứ khác giữ nguyên.",
+  "coverage_plain": [{"i": 0, "p": "Không quét không gian tiêu chí: việc một chiều, một dòng lọc."}]
+}
