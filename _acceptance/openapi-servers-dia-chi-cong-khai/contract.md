@@ -5,7 +5,7 @@ slug: openapi-servers-dia-chi-cong-khai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-12
 design_doc: docs/superpowers/specs/2026-12-12-openapi-servers-dia-chi-cong-khai-design.md
@@ -101,3 +101,9 @@ d-20261129T073627Z-14 đã để ngoài).
 
 - Đo bằng test thuần, không DB: `/openapi.json` được `auth` phục vụ trước mọi tra khoá, không chạm pool.
 - Lượt chấm chạy trên M5 (Mac mini không chạy test chạm DB khi không giữ s4); suite data-api toàn bộ chạm DB.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: Tài liệu /v1/properties ghi mỗi trang tối đa 200 toà, trong khi API chỉ trả tối đa 100.
+  - Ngoài-2: Tài liệu /v1/listings chưa nói lọc theo dự án hay theo mức dưới giá giữa sẽ chỉ trả các căn giá tốt.
+  - Ngoài-4: Cùng lỗi trần 200/100 của /v1/properties, do lượt soát thứ hai ghi lại.
+  - Ngoài-5: Cùng lỗi lọc theo dự án ngầm trả căn giá tốt của /v1/listings, do lượt soát thứ hai ghi lại.
+  - Ngoài-6: Phép kiểm README chỉ dò từ khoá, nên xoá mất câu giải thích địa chỉ công khai sau này vẫn có thể báo đạt.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: ef58a1a4c39e61b8c49d112f5bdd2956ad66580d
-human_signoff:
+human_signoff: Mạnh 2026-12-12
 ---
 
 # Evidence Report: openapi-servers-dia-chi-cong-khai
