@@ -5,9 +5,9 @@ slug: openapi-servers-dia-chi-cong-khai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-12
 design_doc: docs/superpowers/specs/2026-12-12-openapi-servers-dia-chi-cong-khai-design.md
 ---
 
