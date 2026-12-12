@@ -40,6 +40,14 @@ export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /v1/listings/:listingKey": "L2",
 };
 
+/**
+ * Đường tài khoản (PB28, hồ sơ data-api-v1-me): đường về CHÍNH khoá đang gọi, không mang dữ liệu BĐS — lớp `none` nhưng vẫn
+ * đòi khoá, và KHÔNG ăn vào hạn mức lượt gọi (Hỏi-1, Mạnh duyệt 12/12). Nguồn DUY NHẤT của ngoại lệ ấy: middleware `quota`
+ * so nguyên khoá route (`routeKey` do `routeLayer` ghi) với tập này — không so chuỗi đường dẫn — và `/openapi.json` đọc nó
+ * để giữ yêu cầu khoá. Mọi phần tử phải có lớp `none` trong `ROUTE_LAYERS` (test v1-me.test.ts).
+ */
+export const ACCOUNT_ROUTES: ReadonlySet<string> = new Set(["GET /v1/me"]);
+
 /** Thân trả về khi một đường chưa khai lớp (thông điệp ghim — không nêu đường, không nêu khoá). */
 export const ROUTE_LAYER_NOT_DECLARED = {
   code: "ROUTE_LAYER_NOT_DECLARED",
