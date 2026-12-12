@@ -195,10 +195,10 @@ test("BDT-8b: hồ sơ là nguồn duy nhất của chuỗi DB máy thu (DT-AC-7
   assert.equal(loiHoSo(thieuDb), "hồ sơ thiếu dòng khai «DB máy thu: …»");
   assert.throws(() => noiAp(md.replace(/^(- DB máy thu: )`[^`]*`/m, "$1`oneinvest`")), /không phải chuỗi postgres/);
   // Hồ sơ khai máy chủ khác thì lệnh cũ (còn chuỗi cũ) không được qua: khai và lệnh phải khớp từng ký tự.
-  const khac = { cay: "~/dev/onehub-invest", dbThu: "postgres://a:a@h:6543/oneinvest" };
+  const khac = { cay: "~/dev/onehub-invest", dbThu: "postgres://h:6543/oneinvest" };
   const lenh = docHoSo(md)["lenh kiem sau"].lenh[0];
   assert.throws(() => lenhDienTap(lenh, { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi: khac }), /phải khai rõ DATABASE_URL/);
-  assert.match(lenhDienTap(lenh.replace(noiAp(md).dbThu, khac.dbThu), { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi: khac }), /DATABASE_URL=postgres:\/\/a:a@h:6543\/oneinvest_suite_x /);
+  assert.match(lenhDienTap(lenh.replace(noiAp(md).dbThu, khac.dbThu), { cay: "/tmp/cay", db: "oneinvest_suite_x", saoLuu: "/tmp/s.json", noi: khac }), /DATABASE_URL=postgres:\/\/h:6543\/oneinvest_suite_x /);
   // Giá trị đọc từ hồ sơ chỉ để thay và so chuỗi: mô-đun không mở kết nối DB.
   const ma = readFileSync(new URL("./ho-so-ap.mjs", import.meta.url), "utf8");
   assert.ok(!/from ["']pg["']|import\(["']pg["']\)|new \w*\.?Client\(|\.connect\(/.test(ma), "ho-so-ap.mjs không được nối DB");

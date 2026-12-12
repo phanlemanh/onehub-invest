@@ -52,3 +52,29 @@ test("GC2-AC-6/o-chan: ô ≥ 30 tin thử dưới 80 % bị chặn; ô < 30 tin
   // Ít tin thử (< 30) không phán, kể cả cả loại.
   assert.deepEqual(oChan([{ kind: "sale", muc: "toa", n_thu: 20, trung: 1 }]), []);
 });
+
+test("HT64-AC-8/cau-dem: câu đếm tin thuê trên màn mang đủ vế VISIBLE của cổng, đọc từ chính mã cổng", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { cauDemMan } = await import("../lib/dien-tich-suy-ra.mjs");
+  const app = (p) => readFileSync(new URL(`../../app/src/lib/${p}`, import.meta.url), "utf8");
+  const loc = app("offers-filters.ts");
+  const so = (ten) => Number(loc.match(new RegExp(`export const ${ten} = ([\\d_]+);`))[1].replaceAll("_", ""));
+  const vis = app("offers-public.ts");
+  const nguonAn = [...app("vocab.generated.ts").match(/SOURCE_HIDDEN = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(nguonAn, ["S02", "S08"], "nguồn ẩn của cổng đổi — soát lại câu đếm");
+  const cau = cauDemMan().replace(/\s+/g, " ");
+  const ve = [
+    "o.kind = 'rent_lt'", "o.source = 'S03'",
+    "o.property_type IS NOT NULL", "o.property_type <> 'unknown'", "o.price_vnd > 0", "o.area_id IS NOT NULL",
+    `o.price_vnd >= ${so("OFFER_RENT_MIN_VND")}`, `o.price_vnd < ${so("OFFER_RENT_MAX_VND")}`,
+    `o.source <> ALL(ARRAY['S02', 'S08'])`, `o.last_seen >= now() - interval '${so("OFFER_RECENT_DAYS")} days'`,
+  ];
+  for (const v of ve) assert.ok(cau.includes(v), `câu đếm thiếu vế «${v}»`);
+  // Vế diện tích: đúng chuỗi DIEN_TICH_DAI của cổng (tin có m² hoặc có dòng offer_area_band).
+  const dai = vis.match(/const DIEN_TICH_DAI = "([^"]+)";/)[1];
+  assert.ok(cau.includes(dai), "vế diện tích lệch DIEN_TICH_DAI của cổng");
+  // Các vế VISIBLE khác (không phải loại, nguồn, diện tích) có mặt trong chuỗi cổng — câu đếm không bịa vế.
+  for (const v of ve.slice(2, 6)) assert.ok(vis.replace(/\$\{PROPERTY_TYPE\.unknown\}/g, "unknown").includes(v), `vế «${v}» không có trong VISIBLE`);
+  // Chiều đỏ: bỏ vế dải thì câu không còn EXISTS offer_area_band ở vế «có dải».
+  assert.doesNotMatch(cauDemMan({ boDai: true }).replace(/\s+/g, " "), /EXISTS \(SELECT 1 FROM offer_area_band/);
+});

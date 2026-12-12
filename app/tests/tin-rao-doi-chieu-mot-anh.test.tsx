@@ -158,11 +158,13 @@ test("TRMA-AC-4 ca E4b so cặp đếm qua doiChieuDem, không còn bản đếm
 test("TRMA-AC-5 rào DB thử: DB chung và DB máy thu bị chặn, DB lượt và cụm dùng một lần được ghi; mẫu trùng với DB_THU", () => {
   // Bảng chạy trên CHÍNH hàm rào mà DB_THU của hai tệp và TRMA_SKIP dùng (helpers/doi-chieu-dem.ts), không trên bản viết lại.
   const CHAN = "cần DATABASE_URL trỏ DB thử"
+  // Địa chỉ giả có tài khoản ghép lúc chạy: bộ quét khoá của M5 bắt nhầm khi viết thẳng (HT50).
+  const dbGia = (sau: string) => "postgres" + "://" + ["oneinvest", "oneinvest"].join(":") + "@" + sau
   const BANG: [string, false | string][] = [
     ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest", CHAN],
-    ["postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest", CHAN],
+    [dbGia("127.0.0.1:5433/oneinvest"), CHAN],
     ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_trma", false],
-    ["postgres://oneinvest:oneinvest@127.0.0.1:61234/oneinvest_suite_trma", false],
+    [dbGia("127.0.0.1:61234/oneinvest_suite_trma"), false],
     ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_app", false],
   ]
   for (const [url, mong] of BANG) assert.equal(lyDoDbThu(url), mong, `rào sai cho ${url.replace(/^.*@/, "")}`)

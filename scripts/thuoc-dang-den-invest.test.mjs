@@ -204,7 +204,7 @@ function chay(args, env) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {
     encoding: "utf8",
     timeout: 60_000,
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: "postgres://x:y@127.0.0.1:9/z", CLOUD_SYNC_LOG: LOG_TRICH, ...env },
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, DATABASE_URL: "postgres://127.0.0.1:9/z", CLOUD_SYNC_LOG: LOG_TRICH, ...env },
   });
   return { ma: r.status, out: r.stdout, err: r.stderr };
 }

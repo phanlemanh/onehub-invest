@@ -4,11 +4,13 @@
 #              so; rồi chiều đỏ trong cùng lệnh (`--thu-pha`: ghi cận dưới vào area_m2 của một tin trên bản chép) phải lệch
 #              nêu «area_m2 lệch». Xoá bản chép khi xong.
 #   thu-nguoc  E6: chép, áp 154, `dien-tich-suy-ra.mjs --thu-nguoc` (chỉ đọc trên bản chép), thoát theo ngưỡng.
+#   dem-man    HT64 E8: chép, áp 154, `--write` (luật đang chạy), `--dem-man` in số tin thuê S03 trên màn (có số · có dải);
+#              chiều đỏ: `--write --khong-chan` rồi `--dem-man` phải có dải > 0, `--dem-man --bo-dai` phải ra dải = 0.
 #   chon-nguon in nguồn chép rồi thoát 0.
 # Nguồn chép như gan-tin-db.sh (VT1): GC2_NGUON → tệp vai máy (VAI=may-phat-trien + DB oneinvest_may_thu) → oneinvest.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-che_do="${1:?dùng: dien-tich-suy-ra-db.sh <khong-doi|thu-nguoc|chon-nguon>}"
+che_do="${1:?dùng: dien-tich-suy-ra-db.sh <khong-doi|thu-nguoc|dem-man|chon-nguon>}"
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
 
 co_db_may_thu() {
@@ -29,8 +31,14 @@ echo "dien-tich-suy-ra-db: nguồn chép $NGUON (từ $NGUON_TU)"
 case "$che_do" in
   khong-doi) TEN=oneinvest_p2_gc2_kd ;;
   thu-nguoc) TEN=oneinvest_p2_gc2_tn ;;
-  *) echo "dien-tich-suy-ra-db.sh: chế độ lạ «$che_do» (khong-doi|thu-nguoc|chon-nguon)"; exit 2 ;;
+  dem-man) TEN=oneinvest_p2_ht64_dm ;;
+  *) echo "dien-tich-suy-ra-db.sh: chế độ lạ «$che_do» (khong-doi|thu-nguoc|dem-man|chon-nguon)"; exit 2 ;;
 esac
+# HT64 (GS phán 11/12): đuôi số tiến trình — hai lượt cùng chế độ chạy song song (eval của nhánh ∥ đường nền của bộ chấm) không chung
+# DB tạm, bẫy EXIT của lượt này không xoá DB của lượt kia. Lượt bị giết cứng để sót DB đuôi số; soát (chỉ liệt kê, không xoá):
+#   docker exec one-invest-db psql -U oneinvest -At -d postgres -c "SELECT datname FROM pg_database WHERE datname LIKE 'oneinvest_p2_%'"
+TEN="${TEN}_$$"
+[[ "$TEN" =~ ^oneinvest_p2_[a-z0-9_]+$ ]] && [ "${#TEN}" -le 63 ] || { echo "dien-tich-suy-ra-db: tên DB tạm lạ «$TEN»"; exit 2; }
 
 chep() {
   if [ "$NGUON" = oneinvest ]; then bash "$ROOT/db/db-thu.sh" "$TEN"; return; fi
@@ -50,6 +58,28 @@ trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/d
 chep
 "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/154_dien_tich_suy_ra_dai.sql" >/dev/null
 echo "dien-tich-suy-ra-db: áp 154 lên $TEN xong"
+# Bản chép DB máy thu có thể cũ hơn main (M5 11/12: chép 09/12 chưa có 158) — view offer_area_band thiếu thì áp 158 + 168 lên bản
+# chép dùng một lần (chỉ hai tệp này định nghĩa view; có rồi thì không áp lại để không đè bản mới hơn).
+if [ "$(sql "SELECT to_regclass('public.offer_area_band') IS NULL")" = t ]; then
+  for m in 158_offer_area_band.sql 168_offer_area_band_nhanh.sql; do
+    "${DX[@]}" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$TEN" < "$ROOT/db/migrations/$m" >/dev/null
+  done
+  echo "dien-tich-suy-ra-db: bản chép thiếu view offer_area_band — áp 158 + 168 lên $TEN xong"
+fi
+
+if [ "$che_do" = dem-man ]; then
+  dsr() { (cd "$ROOT/pipeline" && node scripts/dien-tich-suy-ra.mjs "$@"); }
+  dsr --write
+  dsr --dem-man
+  dsr --write --khong-chan | sed 's/^/[chiều đỏ, cố ý] /'
+  DO=$(dsr --dem-man); echo "$DO" | sed 's/^/[chiều đỏ, cố ý] /'
+  BO=$(dsr --dem-man --bo-dai); echo "$BO" | sed 's/^/[chiều đỏ, cố ý] /'
+  y_do=$(echo "$DO" | sed -n 's/.*có dải \([0-9]*\).*/\1/p'); y_bo=$(echo "$BO" | sed -n 's/.*có dải \([0-9]*\).*/\1/p')
+  if [ -z "$y_do" ] || [ "$y_do" -eq 0 ]; then echo "dien-tich-suy-ra-db: chiều đỏ KHÔNG đỏ — ghi không chặn mà không tin thuê nào có dải" >&2; exit 1; fi
+  if [ "$y_bo" != 0 ]; then echo "dien-tich-suy-ra-db: chiều đỏ KHÔNG đỏ — bỏ vế dải mà vẫn đếm $y_bo tin có dải" >&2; exit 1; fi
+  echo "dien-tich-suy-ra-db: chiều đỏ đỏ đúng (không chặn → có dải $y_do; bỏ vế dải → 0)"
+  exit 0
+fi
 
 if [ "$che_do" = thu-nguoc ]; then
   # AC-6 + vế GS phán (A) 02/12: bảng thử ngược in để đọc (ô dưới ngưỡng sẽ bị chặn khi ghi, không làm lệnh thoát 1); lượt ghi chặn ô
