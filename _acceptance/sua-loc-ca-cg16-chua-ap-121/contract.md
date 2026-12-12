@@ -5,7 +5,7 @@ slug: sua-loc-ca-cg16-chua-ap-121
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [test]
-status: implemented
+status: machine-cleared
 veto_state: mo
 veto_opened_at: 2026-12-12T08:10:00Z
 approved_by:
@@ -45,3 +45,6 @@ Bỏ quét không gian tiêu chí — việc một chiều (một dòng lọc), 
 ## Notes
 
 - Đường nền: lấy từ CI của `main` tại gốc nhánh 2178931d (không chạy suite DB trên Mac mini — luật GS 29/11).
+- Ngoài-1 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Nếu bước kiểm tra trước khi gộp tự hỏng, phép kiểm phạm vi vẫn có thể báo đạt. Khi đó người duyệt có thể tin nhầm là phạm vi đã sạch. — `_acceptance/sua-loc-ca-cg16-chua-ap-121/probes/pham-vi.sh`
+- Ngoài-2 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Khi cổng kiểm hỏng giữa chừng, phép kiểm phạm vi vẫn in đạt, nên có thể cho cảm giác an toàn sai. — `_acceptance/sua-loc-ca-cg16-chua-ap-121/probes/pham-vi.sh`
+- Ngoài-4 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Phép kiểm dùng dòng nhật ký gõ tay nên sẽ không phát hiện nếu sau này chữ nhật ký thật đổi. Khi đó ca kiểm thử có thể đỏ lại mà phép kiểm vẫn xanh. — `_acceptance/sua-loc-ca-cg16-chua-ap-121/probes/loc.mjs`
