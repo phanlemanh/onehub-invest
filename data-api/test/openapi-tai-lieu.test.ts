@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { Validator } from "@seriousme/openapi-schema-validator";
 
-process.env.DATABASE_URL = "postgres://pb27@127.0.0.1:1/pb27_khong_dung";
+process.env.DATABASE_URL = "postgres://127.0.0.1:1/pb27_khong_dung";
 delete process.env.DATA_API_KEYS;
 delete process.env.DATA_API_AUTH;
 delete process.env.PUBLIC_URL;
