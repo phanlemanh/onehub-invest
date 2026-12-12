@@ -242,7 +242,7 @@ test("PB15-AC-5 đếm hỏng thì đóng", async () => {
     await queryGoc("ALTER TABLE api_usage_daily_pb15_tam RENAME TO api_usage_daily");
   }
   // (b) DB không tới: middleware hạn mức với pool trỏ cổng chết; khoá đã qua xác thực bằng pool thật.
-  const chet = new pg.Pool({ connectionString: "postgres://x:y@127.0.0.1:1/pb15", max: 1, connectionTimeoutMillis: 3000 });
+  const chet = new pg.Pool({ connectionString: "postgres://127.0.0.1:1/pb15", max: 1, connectionTimeoutMillis: 3000 });
   try {
     const a = new Hono();
     a.use("*", authMod.taoAuth(async () => pool, authMod.taoDemKhoa()));

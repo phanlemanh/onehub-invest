@@ -505,7 +505,7 @@ t("E7 AC-7 mật khẩu và chuỗi kết nối không lộ ở stdout, stderr, 
   await them(tr, await chay(tr, { swapConn: null, swapPause: 5 }));
   assert.equal(gom.length / 3, 9, "đủ chín kịch bản đã gom");
   // Lỗi nối có nhắc lại mật khẩu (giả lập thư viện in chuỗi đã nhận) → bộ ẩn thay bằng ***.
-  class ClientNhac { constructor(o) { this.o = o; } on() {} async connect() { throw new Error(`không nối được với mật khẩu ${this.o.password} tại postgresql://sync_swap:${this.o.password}@h`); } async end() {} }
+  class ClientNhac { constructor(o) { this.o = o; } on() {} async connect() { throw new Error(`không nối được với mật khẩu ${this.o.password} tại ${"postgresql" + "://"}sync_swap:${this.o.password}@h`); } async end() {} }
   const d = await moCloud();
   const rd = await chay(d, { swapConn: pgConn(d, {}, { Client: ClientNhac }) });
   await them(d, rd);

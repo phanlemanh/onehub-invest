@@ -10,7 +10,7 @@ process.env.S06_WEB_BASE = "https://gia-thu-so.invalid";
 // Tệp này KHÔNG dùng DB thật (main() chạy với client giả). Trỏ DATABASE_URL sang địa chỉ không nối được: bản giả nào
 // hỏng thì test đỏ ngay, chứ không rơi về DB chung :5433 như mặc định của bộ thu. Ca có DB thật nằm ở tệp khác,
 // chỉ chạy trong npm test của pipeline trên DB riêng của lượt.
-process.env.DATABASE_URL = "postgres://gia:gia@127.0.0.1:1/gia";
+process.env.DATABASE_URL = "postgres://127.0.0.1:1/gia";
 after(() => rmSync(GOC_TEST, { recursive: true, force: true }));
 const boThu = await import("../thu-so-s06.mjs");
 const { buocChanLienTiep, canDungNgay, chayNhieuLuong, chonBinary, chonTinChuaHetHan, duongProfile, KHONG_MO, laChromeBoThuCuaLenh, laySoTrang, maThoatLuot, nguongCaptcha, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } = boThu;

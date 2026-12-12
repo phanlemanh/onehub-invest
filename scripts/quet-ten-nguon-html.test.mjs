@@ -106,7 +106,7 @@ const chayLenh = (base) =>
   new Promise((res) => {
     // DB không tới được: sổ tên chỉ từ migration, test không chạm DB máy thu.
     const p = spawn(process.execPath, [path.join(REPO, "scripts/quet-ten-nguon-html.mjs"), "--base", base], {
-      env: { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong" },
+      env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/khong" },
     });
     let out = "";
     p.stdout.on("data", (d) => (out += d));

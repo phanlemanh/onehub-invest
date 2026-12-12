@@ -1,0 +1,86 @@
+schema_version: 1
+feature_slug: chuoi-ket-noi-gia-khong-bi-git-secrets-bat
+# E1, E2, E5, E7 thuần, không DB; cây chạy phải có node_modules. E3, E4 chạy trên cụm dùng một lần (--chay-trong), chỉ dưới khoá s4 hoặc trên M5.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/muoi-ba-dong.mjs
+    paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs, _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/**]
+    expected: "Luật chạy không miễn gì trên git show của base 798a7c734 ra đúng 13 cặp tệp và số dòng trong danh sách viết sẵn, thừa hay thiếu đều thoát 1 gọi tên; chạy trên cây HEAD ra 0 ngoài phạm vi miễn (in số dòng trong phạm vi miễn). Không in giá trị chuỗi nào. Chiều đỏ: danh sách bớt một dòng thì thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/dot-bien-thuan.mjs
+    paths: [scripts/canh-bao-day.test.mjs, scripts/canh-bao-day.mjs, scripts/lib/canh-bao/**, pipeline/scripts/nhan-bai-s03.test.mjs, pipeline/scripts/do-ro-quang-cao-db.mjs, scripts/thuoc-dang-den-invest.test.mjs, scripts/thuoc-dang-den-invest*]
+    expected: "Ba tệp test xanh trên bản chép; rồi bốn đột biến trên bản chép (bỏ bắt lỗi docAiCalls; canDbThu nhận mọi URL; dbUrlCuaLuot luôn trả mặc định; bỏ thoát 2 của thước) so bằng với tập tên ca đỏ viết sẵn (bỏ bắt lỗi docAiCalls đỏ nhiều hơn một ca; thoát 2 chỉ sửa nhánh lỗi nối). Trước đó nạp được pg thật, docAiCallsPg trả ECONNREFUSED tới cổng 1, thước in «không nối được DB» với ECONNREFUSED; nếu không thì thoát 1. Đột biến không khớp được chuỗi gốc thì thoát 1. Cả lượt không mở kết nối nào tới :5433."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht50 --chay-trong node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/mat-khau-lo.mjs
+    paths: [pipeline/sync-cloud-swap-pg.test.mjs, pipeline/sync-cloud.mjs, pipeline/lib/**]
+    expected: "Ca của tệp swap-pg có dòng ClientNhac xanh (đếm ca chạy thật, 0 bỏ qua); trên bản chép gỡ bộ ẩn mật khẩu (chạy trong worktree git) thì chính ca đó đỏ ở phép kiểm dấu ***; bỏ thêm riêng phép kiểm ấy thì đỏ với «mật khẩu lộ ra đầu ra»; địa chỉ ghép lúc chạy bằng địa chỉ cũ từng ký tự."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht50b --chay-trong node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/bang-rao.mjs
+    paths: [app/tests/tin-rao-doi-chieu-mot-anh.test.tsx, app/tests/helpers/doi-chieu-dem.ts]
+    expected: "Các ca TRMA xanh trên cụm dùng một lần. Probe đọc bảng từ git show 798a7c734 và so năm giá trị, năm kết quả với bảng lúc chạy; vòng bảng là một hàm nhận rào làm tham số, rào luôn trả false thì đỏ; một ô bị sửa một ký tự thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/hai-probe.mjs
+    paths: [_acceptance/ci-main-do-sau-pb16-pb18/probes/**, _acceptance/lich-nguon-kho/probes/**, _acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/**, scripts/lib/chuoi-ket-noi-gia.mjs]
+    expected: "Với ba probe hai-chieu.mjs, bo-nap-nhan.mjs, kiem-kho.mjs: hồ sơ signed-off; probe không đổi từ verified_commit của báo cáo bằng chứng tới HEAD; probe có trong PROBE_MIEN; quét HEAD tắt miễn bắt ít nhất một dòng ở probe, bật miễn ra 0. Chạy bo-nap-nhan.mjs: in BO NAP NHAN OK, thoát 0. Sai một điều thì thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: node _acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/probes/kiem-quet-m5.mjs
+    paths: [_acceptance/chuoi-ket-noi-gia-khong-bi-git-secrets-bat/evidence/quet-m5.json, scripts/lib/chuoi-ket-noi-gia.mjs]
+    expected: "Sổ quet-m5.json do phiên M5 trả có hai lượt cùng lệnh trên toàn cây: 798a7c734 ra đúng 13 cặp tệp:dòng; sha nhánh ghi mọi dòng git secrets báo, 0 dòng ngoài phạm vi miễn (lọc bằng duocMien của luật, danh sách cho phép của M5 không đổi), mã thoát 0 khi không dòng nào, 1 chỉ khi mọi dòng thuộc phạm vi miễn; mỗi lượt có sha 40 ký tự, giờ, tên phiên. git diff từ sha nhánh tới HEAD rỗng ngoài tệp sổ và báo cáo bằng chứng. Sổ vắng, thiếu trường hoặc cây đổi sau lượt quét thì thoát 1. Sổ có ký tự @ thì thoát 1 (không được chép giá trị)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: node --test scripts/chuoi-ket-noi-gia.test.mjs
+    paths: [scripts/chuoi-ket-noi-gia.test.mjs, scripts/lib/chuoi-ket-noi-gia.mjs]
+    expected: "Cây hiện tại 0 dòng. Mười ba dòng gốc (ghép lúc chạy trong test) lần lượt đặt vào thư mục thử: mỗi dòng đỏ, lời báo có tệp và số dòng, không có phần tài khoản. Chuỗi không tài khoản, chuỗi localhost chuẩn và chuỗi có biến ở cổng không bị bắt. Dòng có mật khẩu là biến ${a.b.c} bị bắt, biến đơn ${TÊN} thì không, dòng chỉ có tên tài khoản bị bắt. Danh sách bỏ qua duy nhất là phạm vi miễn: vật máy ghi của mọi hồ sơ, ba probe đích danh và tờ áp đích danh _acceptance/khach-api-bon-bang-va-quyen/ap-cloud.md không bị báo, probe khác, contract, evals, tệp lồng sâu hơn vẫn bị báo; tắt miễn thì mọi tệp bị báo; bỏ luật thì ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật chạy trên bản chép DB máy thu, 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để lượt chấm có hạn chờ long_running 90 (pipeline_that đo 50′ ngày 11/12, quá trần chờ 30′); không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E9)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nửa A bộ test pipeline (suite của lượt chấm, nhánh đổi pipeline/ nên suite-neu-doi kích pipeline_a), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 90; không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E10)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["pipeline/scripts/anh-cong-khai.itest.mjs", "pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs", "pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs", "pipeline/scripts/nhan-bai-s03.test.mjs", "pipeline/scripts/thu-so-s06.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/tests/toa-quy-uoc-nhom.test.mjs", "pipeline/tests/tong-hop-nguoi-doi-chieu.test.mjs"]
+    expected: "exit 0; nửa B bộ test pipeline (suite của lượt chấm), 0 fail. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 90; không thêm câu kiểm nào ngoài suite (GS phán 11/12, khuôn PL35 E11)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

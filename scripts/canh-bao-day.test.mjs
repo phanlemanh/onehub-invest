@@ -350,7 +350,7 @@ test("VH1-AC-10 nguồn vắng và DB chết: WARN, không issue giả, điều 
   const h2 = hopCat({ isPrivate: true });
   h2.ghi("alerts", "2026-11-13T08:00:00+07:00 WARN: Postgres :5433 KHÔNG NGHE — x\n");
   const { docAiCallsPg } = await import("./lib/canh-bao/doc-nguon.mjs");
-  const r2 = await h2.chay({ bayGio: Z("2026-11-13T01:05:00Z"), docAiCalls: () => docAiCallsPg("postgres://x:x@127.0.0.1:1/x", ROOT) });
+  const r2 = await h2.chay({ bayGio: Z("2026-11-13T01:05:00Z"), docAiCalls: () => docAiCallsPg("postgres://127.0.0.1:1/x", ROOT) });
   assert.equal(r2.ma, 0);
   assert.ok(r2.dong.some((l) => /«ai_calls»/.test(l)), "WARN gọi tên ai_calls");
   assert.deepEqual(h2.ghiDispatch().map(goiTinCua).map((x) => x.khoa), ["l5b-db"], "đúng 1 mở l5b-db, không model-hong");
@@ -403,10 +403,10 @@ test("VH1-AC-1 job-fail có ca hồi: job bật đỏ rồi lượt kế thoát 
 test("VH1-AC-10 thiếu DATABASE_URL: dùng DB máy thu mặc định, không tắt im model-hong", async () => {
   assert.equal(dbUrlCuaLuot({}), DB_MAC_DINH);
   assert.equal(DB_MAC_DINH, "postgres://oneinvest:oneinvest@localhost:5433/oneinvest");
-  assert.equal(dbUrlCuaLuot({ DATABASE_URL: "postgres://x@h:1/y" }), "postgres://x@h:1/y");
+  assert.equal(dbUrlCuaLuot({ DATABASE_URL: "postgres://h:1/y" }), "postgres://h:1/y");
   const h = hopCat({ isPrivate: true });
   const cu = process.env.DATABASE_URL;
-  process.env.DATABASE_URL = "postgres://x:x@127.0.0.1:1/x";
+  process.env.DATABASE_URL = "postgres://127.0.0.1:1/x";
   try {
     const r = await h.chay({ bayGio: Z("2026-11-13T01:05:00Z"), docAiCalls: undefined });
     assert.ok(r.dong.some((l) => /«ai_calls»/.test(l)), "DB không đọc được mà không có WARN ai_calls");
@@ -721,7 +721,7 @@ test("VH1C-AC-5 (c) 20 cặp tiến trình thật cùng lúc: mỗi cặp đúng
       "await import(pathToFileURL(script).href);",
     ].join("\n"));
     const args = [rao, di, path.join(ROOT, "scripts/canh-bao-day.mjs"), "--gio-gia", BG.toISOString(), "--goc", h.goc, "--home", h.home, "--trang-thai", path.join(h.d, "trang-thai.json")];
-    const env = { ...process.env, PATH: `${h.d}${path.delimiter}${process.env.PATH}`, FAKE_GH_DIR: h.d, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x" };
+    const env = { ...process.env, PATH: `${h.d}${path.delimiter}${process.env.PATH}`, FAKE_GH_DIR: h.d, DATABASE_URL: "postgres://127.0.0.1:1/x" };
     const tienTrinh = [0, 1].map(() => new Promise((ok) => {
       const p = spawn(process.execPath, args, { env });
       let out = "";

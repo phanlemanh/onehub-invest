@@ -866,7 +866,7 @@ function dienTap({ suaPlist = (v) => v } = {}) {
 
   const pathPlist = readFileSync(plist, "utf8").match(/<key>PATH<\/key>\s*<string>([^<]+)<\/string>/)[1];
   // Môi trường của lượt = EnvironmentVariables của plist (như launchd), thêm thư mục gh giả ở đầu PATH.
-  const env = { PATH: `${d}:${pathPlist}`, HOME: home, CANH_BAO_TOKEN_TEP: tepToken, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", E2E_DIR: d, E2E_GOC: goc };
+  const env = { PATH: `${d}:${pathPlist}`, HOME: home, CANH_BAO_TOKEN_TEP: tepToken, DATABASE_URL: "postgres://127.0.0.1:1/x", E2E_DIR: d, E2E_GOC: goc };
   const issues = () => (existsSync(path.join(d, "issues.json")) ? JSON.parse(readFileSync(path.join(d, "issues.json"), "utf8")) : []);
   const luot = (gio) => {
     const r = spawnSync(process.execPath, [boc, "--gio-gia", gio.toISOString(), "--goc", goc, "--home", home], {

@@ -291,9 +291,14 @@
       "hang": [
         "API1",
         "PB18",
-        "HT44"
+        "HT44",
+        "PB27",
+        "PB28",
+        "PB29",
+        "PB30",
+        "PB31"
       ],
-      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép."
+      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán."
     },
     {
       "ma": "MSB",
@@ -9534,7 +9539,7 @@
       "vung": [
         "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được nên nhánh M5 gộp main vẫn nhờ Mac mini đẩy hộ; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được; commit cũ trên nhánh M5 vẫn có thể bị chặn, cách xử là việc riêng của Mạnh; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
     },
     {
       "dot": "luat-cau-truc-0212",
@@ -9829,6 +9834,123 @@
         "pipeline/transform-zalo.mjs"
       ],
       "ghi_chu": "Lời Mạnh 11/12 khoảng 06:55Z qua GS: «Sync cloud, mở hàng sửa bền: mở, xếp sau HT50, xét lại cả luật chặn cả loại ở Cổng Phạm vi». Đổi ngưỡng hay luật chặn cả loại là đổi luật đã ký của GC3 (phán A 02/12, ngưỡng Hỏi-1) — quyết ở Cổng Phạm vi. T3 vì chạm pipeline/sync-cloud.mjs. Thứ tự gộp: sau HT50, trước PL35."
+    },
+    {
+      "ma": "PB27",
+      "slug": "openapi-servers-dia-chi-cong-khai",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB27"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "/openapi.json của data-api in servers là địa chỉ công khai đọc từ PUBLIC_URL, không in localhost ở bản chạy thật",
+      "bat_khi": "PUBLIC_URL=https://vnre.io → servers[0].url đúng chuỗi ấy (bỏ gạch chéo cuối); PUBLIC_URL vắng ở môi trường không phải development/test → không in localhost (bỏ servers hoặc dùng địa chỉ yêu cầu, chốt ở Cổng Phạm vi); README khớp mã; ca chiều đỏ khi mã quay lại dựng cứng localhost",
+      "vi_sao": "Phiên hướng dẫn API 12/12 đo trên bản chạy: /openapi.json in servers http://localhost:3001 vì data-api/src/app.ts dựng cứng từ PORT, README khai PUBLIC_URL mà mã không đọc. Trang Tra cứu API (PB29) sinh từ tệp này nên phải đúng trước. ROADMAP §3 mục 76.",
+      "ghi_chu": "Dưới mục tiêu cỡ; giữ riêng vì là sửa mã nhỏ mà PB29 đứng trên. Cần lời riêng của Mạnh (ROADMAP §3 mục 76): đặt PUBLIC_URL=https://vnre.io trên Vercel và triển khai — việc vận hành, không thuộc hàng.",
+      "vung": [
+        "data-api/src/app.ts",
+        "data-api/README.md"
+      ]
+    },
+    {
+      "ma": "PB28",
+      "slug": "data-api-v1-me",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB28"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB14",
+        "PB15"
+      ],
+      "cau_giao": "Lập trình viên của khách API gọi /v1/me bằng khoá của mình và thấy lớp dữ liệu được mở, hạn mức lượt gọi và tin có liên hệ mỗi ngày, lượt đã dùng hôm nay và hạn của khoá",
+      "bat_khi": "Trên DB thử: khoá có thoả thuận L0–L2, trần 5 lượt, đã gọi 3 lượt → /v1/me trả đúng lớp, trần, số đã dùng khớp api_usage_daily, hạn khoá; khoá đã thu hồi → 401; không trường nào là khoá, băm khoá, mã khách khác hay dữ liệu của khách khác; đường khai lớp trong route-layers.ts và có trong /openapi.json; ca chiều đỏ cho từng điều",
+      "vi_sao": "ROADMAP §3 mục 76 câu 2: giai đoạn 1 chưa có bảng điều khiển khách (giữ mục 65 câu 3, chỉ owner cấp khoá); /v1/me là chỗ khách tự xem bằng khoá. Đứng trên khoá từ DB (PB14) và bảng lượt dùng (PB15) đã gộp.",
+      "ghi_chu": "Hạng T3 vì đọc thoả thuận và khoá khách (quyền). Cổng Phạm vi chốt: /v1/me có tính vào hạn mức lượt gọi không, và lớp khai trong bảng đường → lớp.",
+      "vung": [
+        "data-api/src/routes",
+        "data-api/src/contract/route-layers.ts",
+        "data-api/src/middleware"
+      ]
+    },
+    {
+      "ma": "PB29",
+      "slug": "tai-lieu-data-api-bon-trang-vao-viec",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB29"
+      ],
+      "hang": "T2",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "PB27"
+      ],
+      "cau_giao": "Lập trình viên của khách API mở /docs của data-api, đọc Tổng quan, Bắt đầu nhanh, Xác thực và Tra cứu API, rồi gọi được lời gọi đầu tiên bằng khoá của mình",
+      "bat_khi": "Bản chạy cục bộ của data-api phục vụ /docs (tệp tĩnh, không gọi DB, không đăng nhập) với bốn trang và điều hướng chung; trang Tra cứu API dựng từ /openapi.json của chính bản chạy (Scalar hoặc Redoc, chốt ở Cổng Phạm vi) và liệt đủ số đường của tệp ấy; làm theo Bắt đầu nhanh trên DB mẫu (seed.sql) với một khoá thử cục bộ ra 200; quét chữ trang: 0 tên nguồn thật, 0 trường cấm ra API; /docs không qua middleware khoá; các đường /v1 không đổi hành vi",
+      "vi_sao": "ROADMAP §3 mục 76 câu 1: mặt thứ ba (luật 9) là tài liệu tĩnh ở vnre.io/docs, chung project Vercel của data-api, không đụng app Invest. Bốn trang này đủ cho một đối tác tự tích hợp — đích của mốc MSA «một đối tác tích hợp xong».",
+      "ghi_chu": "Tệp tĩnh nằm trong data-api/ nên đi sang kho công khai qua /sync-public. Cần lời riêng của Mạnh (ROADMAP §3 mục 76): triển khai lên vnre.io và /sync-public. Vùng mã là dự đoán (thư mục tĩnh của Vercel); phiên làm hàng khai vùng thật ở Cổng Phạm vi.",
+      "vung": [
+        "data-api/public/docs",
+        "data-api/vercel.json"
+      ]
+    },
+    {
+      "ma": "PB30",
+      "slug": "tai-lieu-data-api-tham-chieu-chinh-sach",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB30"
+      ],
+      "hang": "T2",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "PB29",
+        "PB28"
+      ],
+      "cau_giao": "Lập trình viên của khách API đọc ở /docs các trang Lớp dữ liệu và hạn mức, Mã lỗi, Nhật ký thay đổi và phiên bản, Điều khoản và chính sách dữ liệu, Trạng thái, và tra được mọi mã lỗi data-api trả",
+      "bat_khi": "Mỗi mã lỗi data-api có trong mã (UNAUTHORIZED, LAYER_NOT_GRANTED, RATE_LIMITED, AUTH_NOT_CONFIGURED, ROUTE_LAYER_NOT_DECLARED, HIDDEN_SOURCES_NOT_CONFIGURED…) có đúng một mục trên trang Mã lỗi — test quét mã đỏ khi thêm mã lỗi mà trang thiếu; trang Lớp dữ liệu và hạn mức nói đúng bốn lớp của DATA_LAYERS và trỏ /v1/me; Nhật ký thay đổi có phiên bản bằng API_VERSION; Điều khoản nêu khối liên hệ người bán L3 và điều cấm dùng số hàng loạt, không nêu tên nguồn thật; trang Trạng thái đọc /health của bản chạy",
+      "vi_sao": "ROADMAP §3 mục 76: đợt 1 chín trang; năm trang tham chiếu và chính sách tách khỏi PB29 để giữ cỡ. Trang Lớp dữ liệu và hạn mức dẫn khách tới /v1/me (PB28).",
+      "ghi_chu": "Chữ trang Điều khoản và chính sách dữ liệu là cam kết pháp lý với đối tác: Mạnh duyệt chữ ở Cổng Phạm vi. Cần lời riêng của Mạnh (ROADMAP §3 mục 76): triển khai và /sync-public.",
+      "vung": [
+        "data-api/public/docs",
+        "data-api/test"
+      ]
+    },
+    {
+      "ma": "PB31",
+      "slug": "data-api-khoa-thu-du-lieu-mau",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB31"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB14"
+      ],
+      "cau_giao": "Khoá thử chỉ gọi được bản data-api chạy trên dữ liệu mẫu, khoá dữ liệu thật không gọi được bản mẫu",
+      "bat_khi": "Trên hai DB thử (một dựng từ data-api/db/schema.sql + seed.sql, một mô phỏng dữ liệu thật): khoá thử gọi bản mẫu → 200, gọi bản thật → 401/403 có mã lỗi riêng; khoá thật gọi bản mẫu → bị chặn; bản không khai rõ là mẫu hay thật thì đóng (giữ fail-closed của PB3, PB14); /v1/me (nếu PB28 đã gộp) nói khoá là thử hay thật; ca chiều đỏ cho từng nhánh",
+      "vi_sao": "ROADMAP §3 mục 76 câu 3: đối tác mới nhận khoá trên dữ liệu mẫu trước, rồi mới nhận khoá dữ liệu thật. Đứng trên khoá từ DB (PB14).",
+      "ghi_chu": "Hạng T3 vì đổi luật kiểm khoá. Nếu cần cột mới trên bảng khoá hay thoả thuận: migration lấy số ở sổ GS khi mở; áp lên cloud (DDL) cần lời riêng. Cần lời riêng của Mạnh (ROADMAP §3 mục 76): nơi chạy bản mẫu (DB mẫu ở đâu, project Vercel nào) và cấp khoá thử thật đầu tiên — việc vận hành, không thuộc hàng.",
+      "vung": [
+        "data-api/src/middleware",
+        "data-api/db",
+        "db/migrations"
+      ]
     }
   ],
   "chan_troi": [
@@ -11727,6 +11849,36 @@
         "LC17"
       ],
       "mo_lai_khi": "Có tin rao chỗ đỗ xe đếm được, hoặc DA16 mở"
+    },
+    {
+      "ma": "PB32",
+      "dot": "cong-nha-phat-trien-1212",
+      "cau_giao": "Owner cấp khoá thử cho đối tác mới ngay ở trang Khách API trên Ops",
+      "ly_do": "Chưa chốt nơi chạy bản mẫu (DB mẫu ở đâu) — lời 12/12 không phủ; không có bản mẫu thì nút cấp khoá thử không có chỗ trỏ",
+      "phu": [
+        "PB32"
+      ],
+      "mo_lai_khi": "Mạnh chốt nơi chạy bản mẫu và PB31 gộp"
+    },
+    {
+      "ma": "PB33",
+      "dot": "cong-nha-phat-trien-1212",
+      "cau_giao": "Khách API đăng nhập bảng điều khiển của mình, xem Khoá của tôi, Lượt dùng, Gói và thoả thuận",
+      "ly_do": "Giai đoạn 2 theo ROADMAP §3 mục 76 câu 2: cần quyết cách đăng nhập của khách; giai đoạn 1 khách tự xem bằng /v1/me",
+      "phu": [
+        "PB33"
+      ],
+      "mo_lai_khi": "Mạnh quyết cách đăng nhập của khách API"
+    },
+    {
+      "ma": "PB34",
+      "dot": "cong-nha-phat-trien-1212",
+      "cau_giao": "Đợt 3 của tài liệu nhà phát triển: thử gọi ngay trên trang, SDK, báo tin đổi và rút, thanh toán",
+      "ly_do": "Chưa có đối tác thật tích hợp xong để biết cần gì; báo tin đổi và rút gắn Pha 2 của MSA; thanh toán cần lời về tiền",
+      "phu": [
+        "PB34"
+      ],
+      "mo_lai_khi": "Một đối tác tích hợp xong (MSA Pha 1) và có yêu cầu thật"
     }
   ],
   "da_bac": [
