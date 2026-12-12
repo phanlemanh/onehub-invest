@@ -653,6 +653,76 @@ test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => 
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
+// ── PB35: đường lạ (404) và đường đã gỡ (410) vẫn đếm, đọc qua /v1/me ─────────────────────────────────────────────────────
+const { dealsRoute } = await import("../src/routes/deals.js");
+const { assetStatsRoute } = await import("../src/routes/asset-stats.js");
+/** Bốn lời gọi không mang lớp dữ liệu mà mã vẫn đếm (PB15-N3): một đường lạ, ba đường lớp none đã gỡ. */
+const GOI_KHONG_LOP = [
+  ["/v1/khong-co-duong-nay", 404, null],
+  ["/v1/deals/x", 410, "ALL /v1/deals/*"],
+  ["/v1/asset-stats/x", 410, "ALL /v1/asset-stats/*"],
+  ["/v1/markets/vn-hanoi/insights", 410, "GET /v1/markets/:id/insights"],
+] as const;
+/** So ma trận với mọi đường /v1 lớp none của `bang`, trừ đường tài khoản (/v1/me không đếm). */
+function soMaTranVoiBang(bang: Readonly<Record<string, string>>): string[] {
+  const loi: string[] = [];
+  const noneV1 = Object.entries(bang)
+    .filter(([k, l]) => l === "none" && (k.split(" ")[1] ?? "").startsWith("/v1/") && !ACCOUNT_ROUTES.has(k))
+    .map(([k]) => k);
+  const trongMaTran: string[] = GOI_KHONG_LOP.map((x) => x[2]).filter((x): x is NonNullable<typeof x> => x !== null);
+  for (const k of noneV1) if (!trongMaTran.includes(k)) loi.push(`PB35 ma trận thiếu đường none ${k}`);
+  for (const k of trongMaTran) if (!noneV1.includes(k)) loi.push(`PB35 ma trận có đường không phải none ${k}`);
+  return loi;
+}
+/** Khoá có thoả thuận gọi lần lượt GOI_KHONG_LOP qua `a`; sau mỗi lời gọi đọc usage.calls bằng /v1/me của `a`. */
+async function demKhongLop(a: Hono): Promise<string[]> {
+  const loi: string[] = [];
+  const k = await taoKhoa({ dailyCallQuota: 10 });
+  xoaDem();
+  const dau = (await goi(a, "/v1/me", k.khoa)).than?.data?.usage?.calls;
+  if (dau !== 0) loi.push(`PB35 calls lúc đầu ${dau} ≠ 0`);
+  let mong = 0;
+  for (const [duong, ma] of GOI_KHONG_LOP) {
+    const x = await goi(a, duong, k.khoa);
+    mong += 1;
+    const n = (await goi(a, "/v1/me", k.khoa)).than?.data?.usage?.calls;
+    if (x.status !== ma) loi.push(`PB35 ${duong}: ${x.status} ≠ ${ma}`);
+    if (n !== mong) loi.push(`PB35 ${duong} không được đếm: calls ${n} ≠ ${mong}`);
+  }
+  return loi;
+}
+test("PB35-AC-3 đường lạ 404 và đường đã gỡ 410 được đếm, /v1/me thấy đúng số", async () => {
+  const loi: string[] = [];
+  if (GOI_KHONG_LOP.length !== 4) loi.push(`PB35 ma trận có ${GOI_KHONG_LOP.length} ô ≠ 4`);
+  // Ma trận phủ MỌI đường /v1 lớp none của bảng lớp, trừ đường tài khoản (/v1/me không đếm): đường gỡ mới thêm sau thì ca đỏ.
+  loi.push(...soMaTranVoiBang(ROUTE_LAYERS));
+  const doBang = soMaTranVoiBang({ ...ROUTE_LAYERS, "ALL /v1/cu-moi-go/*": "none" });
+  if (JSON.stringify(doBang) !== JSON.stringify(["PB35 ma trận thiếu đường none ALL /v1/cu-moi-go/*"])) loi.push(`PB35 chiều đỏ bảng lớp không bắt đường none mới: ${doBang.join(" | ")}`);
+  // Chuỗi middleware thật của app.ts (appMacDinh), không dựng lại.
+  loi.push(...(await demKhongLop(appMacDinh)));
+  // Chiều đỏ: bản quota chỉ đếm đường mang lớp dữ liệu (điều câu cũ ngụ ý) → mọi ô đỏ với thông điệp ghim.
+  const chiDemCoLop = createMiddleware(async (c, next) => {
+    const lop = (c as any).get("dataLayer");
+    if (lop === undefined || lop === "none") return next();
+    return (q.quota as any)(c, next);
+  });
+  const a = new Hono();
+  a.use("*", authMod.auth);
+  a.use("*", taoRouteLayer(lopCuaRoute));
+  a.use("*", layerGrant);
+  a.use("*", chiDemCoLop);
+  a.route("/v1/me", taoMeRoute(async () => pool));
+  a.route("/v1/markets", marketsRoute);
+  a.route("/v1/deals", dealsRoute);
+  a.route("/v1/asset-stats", assetStatsRoute);
+  a.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "Endpoint not found" } }, 404));
+  const do_ = await demKhongLop(a);
+  for (const [duong] of GOI_KHONG_LOP) {
+    if (!do_.some((x) => x.startsWith(`PB35 ${duong} không được đếm:`))) loi.push(`PB35 chiều đỏ không bắt ${duong}: ${do_.join(" | ")}`);
+  }
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
 /** resetsAt và day so với mốc viết tay cho ba `now` cố định quanh nửa đêm giờ VN (không tính lại bằng công thức của handler). */
 function kiemMocNgay(d: any, mong: { day: string; resetsAt: string }, nhan: string): string[] {
   const loi: string[] = [];
@@ -757,6 +827,23 @@ function kiemTaiLieuMe(doc: any): string[] {
   const moCalls = String(data.usage?.properties?.calls?.description ?? "");
   if (!/unknown or retired paths/.test(moCalls)) loi.push("PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm");
   if (/the route's data layer in that agreement/.test(moCalls)) loi.push("PB28 mô tả usage.calls buộc lớp của đường cho mọi ca");
+  // PB35: so nguyên câu chuẩn viết trước — mọi vế (đếm gì, bất kể kết quả, 404 và 410, không đếm gì) cùng lúc.
+  if (moCalls !== CAU_CALLS_OPENAPI) loi.push("PB35 mô tả usage.calls lệch câu chuẩn");
+  return loi;
+}
+/** Câu chuẩn của mô tả usage.calls (PB35, Cổng Phạm vi 13/12). Đổi câu là đổi hợp đồng, không sửa lặng ở đây. */
+const CAU_CALLS_OPENAPI =
+  "Requests counted today, all your keys together. A request counts once it has passed every check (a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below dailyCalls), whatever its result after that, 404 and 410 included, also for unknown or retired paths. Not counted: any request refused before that point (for example every request made with no active agreement), this endpoint, and the endpoints that never read a key (/health, /openapi.json, /docs).";
+/** Câu chuẩn của README mục /v1/me (khoảng trắng gộp một). Cùng nghĩa với CAU_CALLS_OPENAPI. */
+const CAU_CALLS_README =
+  "What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below your daily cap — whatever its result after that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before that point (for example every request made while the key has no active agreement), `/v1/me` itself, and the endpoints that never read a key (`/health`, `/openapi.json`, `/docs`).";
+/** Soát mục /v1/me của README: câu đếm usage.calls bằng đúng câu chuẩn (PB35). */
+function kiemReadmeCalls(readme: string): string[] {
+  const loi: string[] = [];
+  const muc = readme.slice(readme.indexOf("### Your key: `GET /v1/me`"), readme.indexOf("The API is **closed by default**")).replace(/\s+/g, " ");
+  if (!muc.startsWith("### Your key")) return ["PB35 README không có mục /v1/me"];
+  if (!/unknown or retired paths/.test(muc)) loi.push("PB28 README mục /v1/me không nói đường lạ, đường đã gỡ vẫn đếm");
+  if (!muc.includes(CAU_CALLS_README)) loi.push("PB35 README câu đếm usage.calls lệch câu chuẩn");
   return loi;
 }
 const O_NULL_ME = [
@@ -780,7 +867,14 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const mucMe = readme.slice(readme.indexOf("### Your key: `GET /v1/me`"), readme.indexOf("The API is **closed by default**"));
   if (/no cap/i.test(mucMe)) loi.push("PB28 README mục /v1/me nói null = «no cap»");
   if (!/no active agreement/.test(mucMe)) loi.push("PB28 README mục /v1/me không nói null khi khoá chưa có thoả thuận");
-  if (!/unknown or retired paths/.test(mucMe.replace(/\s+/g, " "))) loi.push("PB28 README mục /v1/me không nói đường lạ, đường đã gỡ vẫn đếm");
+  loi.push(...kiemReadmeCalls(readme));
+  // Chiều đỏ README (PB35): câu cũ, và câu đảo nghĩa «except», trên bản sao của chính README.
+  const readmeCu = readme.replace(/for a route\s+that carries a data layer, that layer in your agreement/, "the route's data layer in that agreement").replace(/, also for unknown or retired paths/, "");
+  const doCu = kiemReadmeCalls(readmeCu);
+  if (!doCu.includes("PB28 README mục /v1/me không nói đường lạ, đường đã gỡ vẫn đếm") || !doCu.includes("PB35 README câu đếm usage.calls lệch câu chuẩn"))
+    loi.push(`PB35 hàm soát README không bắt câu cũ: ${doCu.join(" | ")}`);
+  const doDao = kiemReadmeCalls(readme.replace(/whatever its result\s+after\s+that/, "except"));
+  if (JSON.stringify(doDao) !== JSON.stringify(["PB35 README câu đếm usage.calls lệch câu chuẩn"])) loi.push(`PB35 hàm soát README không bắt câu đảo nghĩa: ${doDao.join(" | ")}`);
   // Chiều đỏ: hàm soát bắt được ba bản hỏng.
   const chep = (x: unknown) => JSON.parse(JSON.stringify(x));
   const moKhoa = chep(doc);
@@ -801,6 +895,10 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const loiCallsCu = kiemTaiLieuMe(callsCu);
   if (!loiCallsCu.includes("PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm") || !loiCallsCu.includes("PB28 mô tả usage.calls buộc lớp của đường cho mọi ca"))
     loi.push("PB28 hàm soát không bắt mô tả calls cũ");
+  if (!loiCallsCu.includes("PB35 mô tả usage.calls lệch câu chuẩn")) loi.push("PB35 hàm soát không bắt câu cũ bằng so câu chuẩn");
+  const callsDao = chep(doc);
+  callsDao.components.schemas.Me.properties.data.properties.usage.properties.calls.description = CAU_CALLS_OPENAPI.replace(", this endpoint,", ",");
+  if (JSON.stringify(kiemTaiLieuMe(callsDao)) !== JSON.stringify(["PB35 mô tả usage.calls lệch câu chuẩn"])) loi.push("PB35 hàm soát không bắt mô tả calls rơi vế «this endpoint»");
   const vang = chep(doc);
   delete vang.paths["/v1/me"];
   if (JSON.stringify(kiemTaiLieuMe(vang)) !== JSON.stringify(["PB28 /v1/me vắng khỏi tài liệu"])) loi.push("PB28 hàm soát không bắt /v1/me vắng");

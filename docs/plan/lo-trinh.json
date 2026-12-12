@@ -296,6 +296,7 @@
         "PB28",
         "PB29",
         "PB30",
+        "PB35",
         "PB31"
       ],
       "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán."
@@ -9930,6 +9931,30 @@
       "vung": [
         "data-api/public/docs",
         "data-api/test"
+      ]
+    },
+    {
+      "ma": "PB35",
+      "slug": "data-api-cau-dem-luot-v1-me",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB35"
+      ],
+      "hang": "T2",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "PB28"
+      ],
+      "cau_giao": "Mô tả usage.calls của /v1/me nói đúng lời gọi nào được đếm, kể cả đường lạ 404 và đường đã gỡ 410, có phép kiểm máy",
+      "bat_khi": "Mô tả usage.calls ở /openapi.json và mục /v1/me của README cùng nói: đếm lời gọi có khoá đã qua kiểm khoá, thoả thuận, lớp (khi đường mang lớp) và còn dưới trần, bất kể kết quả, kể cả đường lạ 404 và đường đã gỡ 410; test đỏ khi mô tả còn câu cũ; trên DB thử khoá hợp lệ gọi đường lạ → 404 và calls của /v1/me tăng 1, gọi đường đã gỡ → 410 và calls tăng 1; hành vi mã không đổi",
+      "vi_sao": "Mục Ngoài-4 của PB28: soát tay vòng 4 thấy câu «lớp của đường có trong thoả thuận» sai cho hai ca mã vẫn đếm (PB15-N3); Mạnh chọn «mở hợp đồng mới» khi ký PB28 ngày 13/12.",
+      "ghi_chu": "Chỉ sửa chữ, không đổi hành vi. data-api đi sang kho công khai qua /sync-public: không tên nguồn thật, không chuỗi kết nối. Không chạm data-api/src/docs/** (PB30).",
+      "vung": [
+        "data-api/src/contract/openapi.ts",
+        "data-api/README.md",
+        "data-api/test/v1-me.test.ts"
       ]
     },
     {
