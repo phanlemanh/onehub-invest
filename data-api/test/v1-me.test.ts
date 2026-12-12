@@ -626,12 +626,12 @@ test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => 
   }
   if (O.length !== 2) loi.push(`PB28 ma trận không thoả thuận có ${O.length} ô ≠ 2`);
   // Điều PB15 AC-2 đã ký: khoá không có thoả thuận hiệu lực gọi đường dữ liệu bị từ chối và KHÔNG đếm; /v1/me giữ 2.
-  for (const d of ["/v1/deals/x", "/v1/markets"]) {
-    const x = await goi(app, d, kA!.khoa);
-    if (x.status === 200) loi.push(`PB28 khoá không thoả thuận được phục vụ: ${d}`);
+  // App mặc định (đủ đường của app.ts): app thử của tệp này chỉ gắn /v1/me và /v1/markets.
+  for (const [d, ma] of [["/v1/deals/x", 410], ["/v1/markets", 403]] as const) {
+    const x = await goi(appMacDinh, d, kA!.khoa);
+    if (x.status !== ma) loi.push(`PB28 khoá không thoả thuận gọi ${d}: ${x.status} ≠ ${ma}`);
   }
-  if ((await goi(app, "/v1/deals/x", kA!.khoa)).status !== 410) loi.push("PB28 khoá không thoả thuận gọi /v1/deals/x không 410");
-  const sauTuChoi = (await goi(app, "/v1/me", kA!.khoa)).than?.data?.usage?.calls;
+  const sauTuChoi = (await goi(appMacDinh, "/v1/me", kA!.khoa)).than?.data?.usage?.calls;
   if (sauTuChoi !== 2) loi.push(`PB28 lời gọi bị từ chối khi không thoả thuận bị đếm: calls ${sauTuChoi} ≠ 2`);
   // Chiều đỏ 1: bản quota không đếm lời gọi của khách có thoả thuận → /v1/me trả calls 0.
   const khongDem = createMiddleware(async (_c, next) => next());
