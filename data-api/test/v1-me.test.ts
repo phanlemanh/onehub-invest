@@ -253,7 +253,7 @@ test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trầ
   assert.deepEqual([...ACCOUNT_ROUTES], ["GET /v1/me"], "PB28 tập đường tài khoản lệch bảng viết trước");
   for (const r of ACCOUNT_ROUTES) {
     const lop = (ROUTE_LAYERS as Record<string, string>)[r];
-    if (lop !== undefined && lop !== "none") loi.push(`PB28 đường tài khoản mang lớp dữ liệu: ${r} ${lop}`);
+    if (lop !== "none") loi.push(`PB28 đường tài khoản không khai lớp none: ${r} ${lop}`);
   }
   // Chạm trần: 10 lời gọi /v1/me đều 200, bảng lượt không đổi; /v1/markets vẫn 429.
   const k = await taoKhoa({ dailyCallQuota: 5 });
@@ -294,8 +294,17 @@ test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trầ
     "GET /v1/listings": "/v1/listings?limit=1",
     "GET /v1/listings/:listingKey": "/v1/listings/k-khong-co",
   };
-  const KHONG_QUA_KHOA = new Set(["GET /health", "GET /openapi.json"]);
-  const bang = Object.keys(ROUTE_LAYERS).filter((r) => !KHONG_QUA_KHOA.has(r) && !r.startsWith("GET /docs") && !ACCOUNT_ROUTES.has(r));
+  // Không qua khoá: /health, /openapi.json và năm đường tài liệu PB29 (đăng ký trước auth) — so nguyên chuỗi, không tiền tố.
+  const KHONG_QUA_KHOA = new Set([
+    "GET /health",
+    "GET /openapi.json",
+    "GET /docs",
+    "GET /docs/quickstart",
+    "GET /docs/authentication",
+    "GET /docs/reference",
+    "GET /docs/*",
+  ]);
+  const bang = Object.keys(ROUTE_LAYERS).filter((r) => !KHONG_QUA_KHOA.has(r) && !ACCOUNT_ROUTES.has(r));
   assert.deepEqual(bang.sort(), Object.keys(DUONG_DU_LIEU).sort(), "PB28 bảng đường đi qua hạn mức lệch bảng viết trước");
   for (const [r, d] of Object.entries(DUONG_DU_LIEU)) {
     const x = await goi(appMacDinh, d, kDu.khoa);

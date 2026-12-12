@@ -32,6 +32,8 @@ export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /v1/markets/:id/insights": "none",
   "ALL /v1/deals/*": "none",
   "ALL /v1/asset-stats/*": "none",
+  // PB28: đường tài khoản (xem ACCOUNT_ROUTES dưới) — không mang dữ liệu BĐS, vẫn đòi khoá.
+  "GET /v1/me": "none",
   "GET /v1/markets": "L0",
   "GET /v1/markets/:id": "L0",
   "GET /v1/markets/:id/submarkets": "L0",

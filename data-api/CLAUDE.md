@@ -7,6 +7,7 @@ public `onehub-data-api`. Mọi thứ trong thư mục này coi như công khai.
 
 ```
 src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties; /v1/deals, /v1/asset-stats trả 410
+src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
