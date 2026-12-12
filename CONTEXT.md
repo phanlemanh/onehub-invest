@@ -1063,6 +1063,19 @@ _Avoid_: API client
 - Code: `ApiKey (api_keys: key_prefix, key_hash, expires_at, revoked_at, revoked_by)` · RESO: —
 _Avoid_: API key
 
+**Khoá thử**: Khoá khách chỉ gọi được bản data-api chạy trên dữ liệu mẫu (`data-api/seed.sql`), không gọi được bản dữ liệu thật; khoá dữ liệu thật không gọi được bản mẫu. Đối tác mới nhận khoá thử trước, tích hợp xong trên dữ liệu mẫu rồi mới nhận khoá dữ liệu thật (ROADMAP §3 mục 76 câu 3). Nơi chạy bản mẫu chờ lời riêng của Mạnh.
+- Code: `sandbox` (môi trường của khoá; tên cột chốt ở hàng PB31) · RESO: —
+_Avoid_: khoá test, khoá dùng thử
+
+**Tài liệu nhà phát triển**: Mặt thứ ba ngoài Cổng Invest và Cổng Ops: trang tài liệu tĩnh, công khai, không đăng nhập, cho lập trình viên của khách API, ở `vnre.io/docs`, chung project Vercel với data-api; trang Tra cứu API sinh từ `/openapi.json` (luật 9, ROADMAP §3 mục 76). Không phải trang của `app/`.
+- Code: `developer docs` (tệp tĩnh trong `data-api/`) · RESO: —
+- Slug URL: `docs`
+_Avoid_: developer portal, cổng dev, trang API
+
+**Thông tin khoá của tôi**: Đường `/v1/me` của data-api: khách gọi bằng chính khoá của mình và nhận lớp dữ liệu được mở, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày, lượt đã dùng hôm nay, hạn của khoá. Không trả khoá, băm khoá hay dữ liệu của khách khác. Thay cho bảng điều khiển khách ở giai đoạn 1 (mục 76 câu 2).
+- Code: `GET /v1/me` · RESO: —
+_Avoid_: dashboard khách, trang tài khoản
+
 **Lệnh**: Một ý muốn ghi có khuôn mà người vận hành gửi trên máy chủ (tạm dừng nguồn, bật một đơn vị thu, đổi lịch…). Máy thu kéo lệnh đã duyệt về, kiểm bất biến, áp, rồi báo kết quả. Lệnh đi theo vòng nháp → đã gửi → đã duyệt → chờ áp → đang áp → đã áp; nhánh phụ là bị từ chối, hoặc lỗi rồi tự hoàn tác. Hoàn tác là một lệnh đảo mới. Không có lệnh tự do (ADR-0015).
 - Code: `change_request (change_requests)` · RESO: —
 - Slug URL: `change-requests`

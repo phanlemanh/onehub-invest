@@ -113,7 +113,7 @@ test("NG1-AC-9/do-co cờ sai: báo lỗi; CLI thoát 2 trước khi kết nối
   assert.match(docCo(["--doi-chieu", "--as-of"]).loi, /thiếu ngày/);
   assert.match(docCo(["--la"]).loi, /cờ lạ --la/);
   // Địa chỉ DB không tới được: nếu CLI lỡ kết nối thì lỗi kết nối thoát 1, không phải 2.
-  const env = { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong" };
+  const env = { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/khong" };
   for (const co of [["--bang"], ["--doi-chieu", "--thu"], ["--doi-chieu", "--as-of", "x"]]) {
     const r = spawnSync(process.execPath, [LIB_TEP, ...co], { env, encoding: "utf8" });
     assert.equal(r.status, 2, `NG1-AC-9 CLI ${co.join(" ")} thoát ${r.status}: ${r.stderr}`);

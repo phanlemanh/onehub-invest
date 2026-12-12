@@ -61,6 +61,7 @@ executors:
     act_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts"   # anh-tin-cong-khai E3, E4 — ảnh thu nhỏ trên ảnh dựng giả, cổng ảnh với model giả (phía pipeline và phía agent hoiCong), không DB
     act_db: "bash db/db-thu.sh oneinvest_suite_act --chay node --test --test-concurrency=1 pipeline/scripts/anh-cong-khai.itest.mjs"   # anh-tin-cong-khai E1, E2, E5, E7 — migration, chọn ảnh, đẩy thư mục, đo trên DB của riêng lượt
     act_sync: "node --test pipeline/sync-cloud.test.mjs"   # anh-tin-cong-khai E6 — media_public lên cloud, media/media_anh_kiem không, không DB
+    ac2_thuan: "node --test pipeline/tests/che-chua-khoa-anh.test.mjs"   # che-nguon-chua-khoa-anh E1, E2, E4–E6 — sinh lại khoá, bước che và bộ chặn chừa khoá, syncOnce khô với DB giả; không DB, không cloud
     dv7_db: "bash db/db-thu.sh oneinvest_suite_dv7 --chay node --test --test-concurrency=1 pipeline/tests/offer-project.itest.mjs"   # du-an-cua-tin-len-dinh-vi E1–E5 — áp 105 rồi fixture chín lớp trên DB của riêng lượt
     dv7_lui: "bash db/db-thu.sh oneinvest_suite_dv7l --chay node --test --test-concurrency=1 pipeline/tests/offer-project-lui.itest.mjs"   # du-an-cua-tin-len-dinh-vi E10 — hồ sơ áp năm tệp + tệp lùi chạy thật
     nb9_db: "bash db/db-thu.sh oneinvest_suite_nb9 --chay-trong node --test --test-concurrency=1 pipeline/scripts/dong-the-bo-sung-tin.test.mjs"   # dong-the-bo-sung-tin-theo-luat E1–E9 — cả tệp 9 ca trên cụm dùng một lần, DB trống từ migration (khuôn HT9 db-thu-tach-khoi-cum-that); không ca nào trong ci-bo-qua.json, eval đòi đủ 9 ca chạy
@@ -600,6 +601,10 @@ executors:
     gc2_khong_doi: "bash pipeline/scripts/dien-tich-suy-ra-db.sh khong-doi"   # GC2 AC-3 (E3) — bản chép dùng một lần của DB máy thu (chọn nguồn theo vai máy như VT1), không ghi DB thật; dựng lại thước giá trước/sau
     gc2_thu_nguoc: "bash pipeline/scripts/dien-tich-suy-ra-db.sh thu-nguoc"   # GC2 AC-6 (E6) — cùng bản chép; tách khỏi E3 (vòng 2: một lệnh chung làm E3 đỏ theo E6)
     gc2_vocab: "node --test pipeline/scripts/vocab.test.mjs"   # GC2 AC-9
+    ht64_ham: "node --test pipeline/lib/dien-tich-suy-ra-chan.test.mjs"   # HT64 sync-khong-ket-vi-dai E4, E6 — luật ô chặn (A/B/C) + vùng đệm, hàm thuần, không DB
+    ht64_sync: "node --test pipeline/sync-cloud-dai.test.mjs pipeline/sync-cloud.test.mjs"   # HT64 E2, E3, E9 — rào tụt nhận sổ dtsr:dai (trọn + tăng dần), hồi quy sync, không DB
+    ht64_db: "bash db/db-thu.sh oneinvest_suite_ht64 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra-so.itest.mjs pipeline/tests/dien-tich-suy-ra.itest.mjs"   # HT64 E1, E7, E9 — dòng sổ dtsr:dai + nhật ký lượt + hồi quy GC2, cụm PostGIS dùng một lần
+    ht64_man: "bash pipeline/scripts/dien-tich-suy-ra-db.sh dem-man"   # HT64 E8 — đếm tin thuê S03 trên danh sách công khai trên bản chép DB máy thu, chiều đỏ trong cùng lệnh
     ht47_thieu_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E3 ' pipeline/sync-cloud-swap-pg.test.mjs"
     ht47_du_phong: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E4 ' pipeline/sync-cloud-swap-pg.test.mjs"
     ht47_dut_giua: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E5 ' pipeline/sync-cloud-swap-pg.test.mjs"
@@ -836,6 +841,8 @@ executors:
     ranh_gioi_do: "node scripts/kiem-ranh-gioi-khu-vuc.mjs --thu"   # AU9 AC-6/AC-7 — áp thử trong MỘT transaction trên DB local rồi ROLLBACK, so trước/sau
     tin_rao_gan_do: "node scripts/kiem-tin-rao-gan-khu-vuc.mjs --thu"   # do-khu-vuc-tu-dung-moi AC-1/2/4 (thay E8 của tin-rao-gan-khu-vuc-dung) — ba transform tin rao trên DB local trong MỘT transaction, tin mồi tự dựng, rồi ROLLBACK; băm bảng ghi trước/sau
     vocab_check: "node pipeline/vocab.mjs --check"   # PL6: tệp sinh khớp sổ mappings.yaml — đo trạng thái cây
+    ac2_ranh: "node pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs --base origin/main --doi-chung"   # che-nguon-chua-khoa-anh E7 — diff chỉ trong vùng, sync-cloud chỉ đổi mục HT26; ba cây tạm đỏ đúng luật
+    ac2_do: "docker exec -e PGPASSWORD=oneinvest one-invest-db psql -h 127.0.0.1 -U oneinvest -d oneinvest_may_thu -Atc \"select json_agg(json_build_object('code',code,'real_name',real_name,'ids',coalesce(source_ids,'{}'),'match_whole',match_whole) order by code) from source_registry\" | node pipeline/tests/che-chua-khoa-anh-do.mjs --n 200000"   # che-nguon-chua-khoa-anh E8 — CHỈ M5: từ điển thật từ bản chép máy thu (chỉ đọc), in số đếm
     act_mau: "node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc && node pipeline/scripts/do-anh-cong-khai.mjs --ban-chep"   # anh-tin-cong-khai E8 — CHỈ Mac mini dưới khoá s4: bản chép máy thu, ảnh S03 thật, Haiku thật; không ghi DB chung
     vocab_lint: "node pipeline/vocab.mjs --lint"     # PL6: 0 enum viết tay ngoài sổ — đo trạng thái cây
     vocab_db: "node pipeline/vocab.mjs --check-db"   # PL6: DB local khớp sổ (ref_* + CHECK) — cần DB local :5433

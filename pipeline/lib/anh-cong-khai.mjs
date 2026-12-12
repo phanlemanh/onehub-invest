@@ -7,6 +7,13 @@ import sharp from "sharp";
 
 import { MEDIA_CHECK_RESULT } from "./vocab.generated.mjs";
 
+// Bộ dò tên nguồn (AC2). Nạp động có đường lùi: bộ test AC1 (anh-cong-khai.test.mjs, chiều đỏ ACT-AC-3) chép tệp này vào một thư
+// mục con của lib/ để dựng bản phá — ở đó «./mask-source-names.mjs» không có, «../» mới trỏ đúng tệp gốc. Lỗi khác vẫn ném.
+const { findSourceNames } = await import(new URL("./mask-source-names.mjs", import.meta.url).href).catch((e) => {
+  if (e?.code !== "ERR_MODULE_NOT_FOUND") throw e;
+  return import(new URL("../mask-source-names.mjs", import.meta.url).href);
+});
+
 /** Cạnh dài của ảnh thu nhỏ; ảnh có cạnh ngắn dưới CANH_NGAN_MIN px là `qua_nho`. */
 export const CANH_DAI = 480;
 export const CANH_NGAN_MIN = 200;
@@ -22,10 +29,30 @@ export const CAU_HOI_CONG = `Ảnh này sẽ hiện công khai trên thẻ một
 giay_to = ảnh là giấy tờ: sổ đỏ, sổ hồng, hợp đồng, giấy tờ tuỳ thân, giấy có chữ ký hay con dấu, ảnh chụp màn hình tin nhắn.
 lo_nguon = ảnh có logo, tên ứng dụng chat, mạng xã hội hay trang rao, hay đường dẫn web.`;
 
-/** 16 byte ngẫu nhiên base64url (22 ký tự) — không suy được từ tin, nội dung hay URL. */
-export const khoaCongKhai = () => randomBytes(16).toString("base64url");
-/** Tên tệp trong thùng: khoá ngẫu nhiên riêng + «.webp». */
-export const tenTep = () => `${randomBytes(16).toString("base64url")}.webp`;
+/** AC2 che-nguon-chua-khoa-anh: trần số lần sinh lại khi chuỗi sinh trùng tên nguồn. */
+export const TRAN_SINH = 64;
+const NGAU_NHIEN = () => randomBytes(16).toString("base64url");
+
+/** Sinh `<16 byte ngẫu nhiên base64url><duoi>` tới khi bộ dò tên nguồn không trúng (cả đuôi). Không truyền từ điển (`undefined`):
+ *  sinh một lần, không soát — chỉ cho lối gọi trần của bộ test AC1; lệnh dựng luôn truyền từ điển đọc từ DB. Từ điển rỗng → ném. */
+function sinhSach(entries, ngauNhien, duoi) {
+  if (entries === undefined) return `${ngauNhien()}${duoi}`;
+  if (!Array.isArray(entries) || entries.length === 0) throw new Error("anh-cong-khai: từ điển tên nguồn rỗng — không sinh khoá");
+  for (let i = 0; i < TRAN_SINH; i++) {
+    const s = `${ngauNhien()}${duoi}`;
+    if (findSourceNames(s, entries).length === 0) return s;
+  }
+  throw new Error(`anh-cong-khai: sinh lại ${TRAN_SINH} lần vẫn trùng tên nguồn`);
+}
+
+/** 16 byte ngẫu nhiên base64url (22 ký tự) — không suy được từ tin, nội dung hay URL; không trùng tên nguồn nào của `entries`. */
+export function khoaCongKhai(entries, { ngauNhien = NGAU_NHIEN } = {}) {
+  return sinhSach(entries, ngauNhien, "");
+}
+/** Tên tệp trong thùng: khoá ngẫu nhiên riêng + «.webp», soát cả chuỗi kèm đuôi. */
+export function tenTep(entries, { ngauNhien = NGAU_NHIEN } = {}) {
+  return sinhSach(entries, ngauNhien, ".webp");
+}
 export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
 /** Ba cách viết của một băm: hex, base64, base64url. */
