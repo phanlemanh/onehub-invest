@@ -1,0 +1,3 @@
+console: [ERROR] 404 http://localhost:3471/favicon.ico (static asset, note only)
+[INFO] scalar standalone.js from cdn.jsdelivr.net loaded (third-party)
+server log: GET /openapi.json 200
