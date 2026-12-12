@@ -4,10 +4,14 @@
  *
  * Quét chữ bốn trang /docs (dựng từ app data-api thật, DB chết — trang không chạm DB) tìm tên nguồn thật lấy từ
  * `source_registry` của DATABASE_URL. Tên nguồn thật là tầng A: script KHÔNG BAO GIỜ in tên, chỉ in số đếm và đường trang.
- * Chạy ở máy có DB máy thu (M5): `node scripts/data-api-docs-ten-nguon.mjs` (cần DATABASE_URL, data-api/node_modules).
+ * Chạy ở máy có bản chép DB máy thu (M5): `node scripts/data-api-docs-ten-nguon.mjs` (cần data-api/node_modules).
+ * Nguồn sổ: có DATABASE_URL thì đọc qua pg; không có thì đọc qua `docker exec` vào container DB (khuôn của các executor đọc
+ * bản chép trên M5 — cổng 5433 ở M5 không ổn định). Container `PB29_DB_CONTAINER` (mặc định one-invest-db), DB `PB29_DB_TEN`
+ * (mặc định oneinvest_may_thu = bản chép máy thu trên M5); tài khoản lấy từ biến môi trường của chính container, kho không
+ * giữ chuỗi kết nối hay mật khẩu nào.
  *
  * Thoát: 0 «ĐẠT tên nguồn: 0/<k> tên» (k > 0) · 1 không đạt (gặp tên, hoặc sổ nguồn rỗng — k = 0 là đối chứng dương hỏng)
- * · 2 hạ tầng (thiếu DATABASE_URL, không dựng được trang, không đọc được sổ).
+ * · 2 hạ tầng (không dựng được trang, không đọc được sổ).
  */
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -16,10 +20,14 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const hong = (m) => { console.error(`data-api-docs-ten-nguon: ${m}`); process.exit(2); };
-if (!process.env.DATABASE_URL) hong("thiếu DATABASE_URL");
+const COT = ["real_name", "domain", "domains", "url", "base_url", "source_ids"];
+const CAU_SO = `SELECT coalesce(json_agg(to_jsonb(s)), '[]'::json)::text AS j FROM source_registry s`;
 
-// 1. Dựng bốn trang qua app thật, ở DB chết để chắc trang không đọc DB nào.
+// 1. Dựng bốn trang qua app thật, ở DB chết để chắc trang không đọc DB nào. Bộ ghi nhật ký của app cũng in ra stdout,
+// nên trang đi sau một mốc riêng.
+const MOC = "@@PB29-TRANG@@";
 const DUNG = `
+const MOC = ${JSON.stringify(MOC)};
 const { default: app } = await import("./src/app.ts");
 const ra = {};
 for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference"]) {
@@ -27,7 +35,7 @@ for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/ref
   if (r.status !== 200) { console.error("trang " + d + " " + r.status); process.exit(3); }
   ra[d] = await r.text();
 }
-process.stdout.write(JSON.stringify(ra));
+process.stdout.write("\\n" + MOC + JSON.stringify(ra) + "\\n");
 process.exit(0);
 `;
 const env = { ...process.env, NODE_ENV: "test", DATA_API_AUTH: "off", DATABASE_URL: "postgres://pb29:pb29@127.0.0.1:1/pb29" };
@@ -36,33 +44,46 @@ const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module",
   cwd: path.join(ROOT, "data-api"), env, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
 });
 if (r.status !== 0) hong(`không dựng được trang (${r.status}): ${(r.stderr || "").split("\n").slice(-3).join(" ")}`);
-const trang = JSON.parse(r.stdout);
+const viTri = r.stdout.lastIndexOf(MOC);
+if (viTri < 0) hong("đầu ra dựng trang thiếu mốc");
+let trang;
+try { trang = JSON.parse(r.stdout.slice(viTri + MOC.length).split("\n")[0]); } catch { hong("đầu ra dựng trang không đọc được"); }
 
-// 2. Đọc sổ nguồn — cột tên thật và tên miền nếu có (mượn pg của app/, gốc kho không có node_modules).
-const pg = createRequire(path.join(ROOT, "app", "package.json"))("pg");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
-let ten = [];
-try {
-  await client.connect();
-  const cot = (
-    await client.query(
-      `SELECT column_name FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = 'source_registry'
-          AND column_name = ANY($1) AND data_type IN ('text', 'character varying', 'ARRAY')`,
-      [["real_name", "domain", "domains", "url", "base_url", "source_ids"]],
-    )
-  ).rows.map((x) => x.column_name);
-  if (!cot.includes("real_name")) hong("source_registry không có cột real_name");
-  const { rows } = await client.query(`SELECT ${cot.map((c) => `"${c}"`).join(", ")} FROM source_registry`);
-  for (const row of rows) {
-    for (const v of Object.values(row)) {
-      for (const x of Array.isArray(v) ? v : [v]) if (typeof x === "string" && x.trim().length >= 3) ten.push(x.trim().toLowerCase());
-    }
+// 2. Đọc sổ nguồn — cả dòng thành JSON, giữ cột tên thật và tên miền nếu có. Không in giá trị nào.
+async function docSoPg() {
+  // mượn pg của app/ (gốc kho không có node_modules)
+  const pg = createRequire(path.join(ROOT, "app", "package.json"))("pg");
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  try {
+    await client.connect();
+    return JSON.parse((await client.query(CAU_SO)).rows[0].j);
+  } catch (e) {
+    hong(`không đọc được source_registry (${e?.code ?? "?"})`);
+  } finally {
+    await client.end().catch(() => {});
   }
-} catch (e) {
-  hong(`không đọc được source_registry (${e?.code ?? "?"})`);
-} finally {
-  await client.end().catch(() => {});
+}
+function docSoDocker() {
+  const container = process.env.PB29_DB_CONTAINER || "one-invest-db";
+  const db = process.env.PB29_DB_TEN || "oneinvest_may_thu";
+  const q = spawnSync("docker", [
+    "exec", container, "sh", "-c",
+    'PGPASSWORD="$POSTGRES_PASS" psql -U "$POSTGRES_USER" -h localhost -d "$1" -tAX -v ON_ERROR_STOP=1 -c "$2"',
+    "sh", db, CAU_SO,
+  ], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  // stderr của psql có thể nêu tên bảng/cột, không nêu giá trị — vẫn chỉ in mã để chắc.
+  if (q.status !== 0) hong(`không đọc được source_registry ở ${db} qua docker exec ${container} (mã ${q.status ?? q.error?.code ?? "?"})`);
+  try { return JSON.parse(q.stdout.trim()); } catch { hong(`đầu ra psql không phải JSON ở ${db}`); }
+}
+const dong = process.env.DATABASE_URL ? await docSoPg() : docSoDocker();
+if (!Array.isArray(dong)) hong("sổ nguồn đọc ra không phải mảng");
+if (dong.length > 0 && !Object.hasOwn(dong[0], "real_name")) hong("source_registry không có cột real_name");
+let ten = [];
+for (const row of dong) {
+  for (const c of COT) {
+    const v = row[c];
+    for (const x of Array.isArray(v) ? v : [v]) if (typeof x === "string" && x.trim().length >= 3) ten.push(x.trim().toLowerCase());
+  }
 }
 ten = [...new Set(ten)];
 if (ten.length === 0) { console.log("KHÔNG ĐẠT tên nguồn: sổ nguồn rỗng"); process.exit(1); }
