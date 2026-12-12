@@ -201,6 +201,10 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    đã có 2 sự cố). Đừng đụng cấu hình OpenClaw khi chưa đọc `docs/ops/runtime-map.md`.
 9. **Cổng (portals.md)**: mọi trang thuộc Invest (`/vn/**`, công khai) hoặc Ops (`/ops/**`,
    bắt buộc đăng nhập). Không route nội bộ nào nằm ngoài `/ops`.
+   **Mặt thứ ba: tài liệu nhà phát triển của data-api** (Mạnh chốt 2026-12-12 00:15:58Z, «Theo khuyến nghị», ROADMAP §3 mục 76):
+   trang tài liệu TĨNH, công khai, ở `vnre.io/docs`, nằm trong `data-api/` và chung project Vercel của data-api; trang tra cứu
+   sinh từ `/openapi.json`. Không đụng `app/`, không đăng nhập, không gọi DB, không trang nội bộ nào. Bảng điều khiển có đăng
+   nhập cho khách API chưa thuộc mặt này (giai đoạn 2, cần lời riêng).
 10. **Metrics precompute server-side** (pipeline/sql) — React chỉ đọc.
 11. **Đo trước khi build**: không thêm graph/vector/infra mới khi chưa có số liệu chứng minh.
 12. **TypeScript strict** ở app/collector/data-api/agent.
