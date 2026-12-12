@@ -338,7 +338,7 @@ test("PB28-AC-4 khoá không dùng được thì 401 như mọi đường; khôn
   assert.ok(d.status === 200 && d.docLuot >= 1, "PB28 pool bọc không đếm được lời đọc");
 
   const thuHoi = await taoKhoa();
-  await queryGoc("UPDATE api_keys SET revoked_at = now() WHERE id = $1", [thuHoi.keyId]);
+  await queryGoc("UPDATE api_keys SET revoked_at = now(), revoked_by = $2 WHERE id = $1", [thuHoi.keyId, NGUOI]);
   const hetHan = await taoKhoa();
   await queryGoc("UPDATE api_keys SET expires_at = now() - interval '1 minute' WHERE id = $1", [hetHan.keyId]);
   const tat = await taoKhoa();
