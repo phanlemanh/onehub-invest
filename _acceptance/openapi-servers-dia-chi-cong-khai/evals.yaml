@@ -72,3 +72,27 @@ evals:
     long_running: 40
     expected: "exit 0; typecheck data-api xanh và mọi test data-api (test/*.test.ts, gồm bang-duong-lop, auth-dong, han-muc, khoa-khach trên DB thử oneinvest_suite_pb27) 0 fail — hành vi xác thực, lớp, hạn mức không đổi; ca PB12-AC-3 «openapi in lớp từ bảng» vẫn xanh sau khi tách tài liệu sang contract/openapi.ts"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: ["**"]
+    expected: "exit 0; nửa a của suite pipeline (bọc suite-neu-doi) `ℹ fail 0` hoặc dòng «bỏ qua» của bộ bọc — nhánh không làm gãy pipeline. Khai ở đây để có long_running 90 theo khuôn HT9 E3a (luật GS 26/11, 30/11: suite dài phải có eval trùng chuỗi lệnh, không thì lượt chấm vượt trần 30′)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: ["**"]
+    expected: "exit 0; nửa b của suite pipeline (bọc suite-neu-doi) `ℹ fail 0` hoặc dòng «bỏ qua» của bộ bọc. Cùng lý do khai như E11."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: ["**"]
+    expected: "exit 0; suite ca dữ liệu thật (bọc suite-neu-doi; trên diff 209ba024 bộ bọc tính «không chạy» vì không đổi vùng) — dòng «bỏ qua» hoặc `ℹ fail 0`; trên M5 tập ca bỏ vì máy bằng đúng tập khoá may_thu của scripts/ci-bo-qua.json. Cùng lý do khai như E11."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
