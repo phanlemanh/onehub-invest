@@ -1,32 +1,95 @@
 {
   "feature_plain": "Tệp mô tả API của data-api đủ để dựng trang Tra cứu API cho đối tác: in đúng địa chỉ công khai, khai mọi tham số, cách gắn khoá và các lỗi 401, 403, 429.",
   "will_do": [
-    {"id":"AC-1","p":"Sẽ in địa chỉ máy chủ đúng như PUBLIC_URL (chỉ nhận https, bỏ gạch chéo cuối), không in localhost."},
-    {"id":"AC-2","p":"Sẽ in localhost khi chạy dev/test thiếu PUBLIC_URL; bản chạy thật thiếu hay sai thì bỏ hẳn dòng địa chỉ (Hỏi-1)."},
-    {"id":"AC-3","p":"Sẽ khai mọi tham số truy vấn mà mã thật đọc, kèm kiểu và giá trị cho phép; máy quét mã route để không sót."},
-    {"id":"AC-4","p":"Sẽ khai mọi tham số nằm trong đường dẫn như id, listingKey."},
-    {"id":"AC-5","p":"Sẽ khai hai cách gắn khoá: Authorization Bearer hoặc X-API-Key; /health không cần khoá."},
-    {"id":"AC-6","p":"Sẽ khai lỗi 401, 403, 429 (kèm ba header hạn mức) cho mọi đường dữ liệu, giữ nguyên phản hồi đã có."},
-    {"id":"AC-7","p":"Sẽ qua bộ kiểm OpenAPI 3.1 chính thức ở cả ba kiểu địa chỉ."},
-    {"id":"AC-9","p":"Sẽ sửa dòng PUBLIC_URL trong README và câu giao PB27 trong lộ trình cho khớp mã."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ in địa chỉ máy chủ đúng như PUBLIC_URL (chỉ nhận https, bỏ gạch chéo cuối), không in localhost."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ in localhost khi chạy dev/test thiếu PUBLIC_URL; bản chạy thật thiếu hay sai thì bỏ hẳn dòng địa chỉ (Hỏi-1)."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ khai mọi tham số truy vấn mà mã thật đọc, kèm kiểu và giá trị cho phép; máy quét mã route để không sót."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ khai mọi tham số nằm trong đường dẫn như id, listingKey."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ khai hai cách gắn khoá: Authorization Bearer hoặc X-API-Key; /health không cần khoá."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ khai lỗi 401, 403, 429 (kèm ba header hạn mức) cho mọi đường dữ liệu, giữ nguyên phản hồi đã có."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ qua bộ kiểm OpenAPI 3.1 chính thức ở cả ba kiểu địa chỉ."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ sửa dòng PUBLIC_URL trong README và câu giao PB27 trong lộ trình cho khớp mã."
+    }
   ],
   "wont_do": [
-    {"id":"AC-8","p":"Sẽ KHÔNG đổi cách kiểm khoá, lớp dữ liệu hay hạn mức: không chạm middleware, routes, db."},
-    {"id":"OOS-1","p":"Không đặt PUBLIC_URL trên Vercel, không triển khai, không đẩy repo public — cần lời riêng của anh sau gộp."},
-    {"id":"OOS-2","p":"Không sửa bản tài liệu cũ docs/api/openapi.yaml."},
-    {"id":"OOS-3","p":"Không khai lỗi 400 và khuôn dữ liệu 200 đầy đủ cho mọi đường; không thêm header hạn mức vào phản hồi 200."},
-    {"id":"OOS-4","p":"Không làm /v1/me (PB28) và trang tài liệu (PB29, PB30)."}
+    {
+      "id": "AC-8",
+      "p": "Sẽ KHÔNG đổi cách kiểm khoá, lớp dữ liệu hay hạn mức: không chạm middleware, routes, db."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không đặt PUBLIC_URL trên Vercel, không triển khai, không đẩy repo public — cần lời riêng của anh sau gộp."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không sửa bản tài liệu cũ docs/api/openapi.yaml."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không khai lỗi 400 và khuôn dữ liệu 200 đầy đủ cho mọi đường; không thêm header hạn mức vào phản hồi 200."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không làm /v1/me (PB28) và trang tài liệu (PB29, PB30)."
+    }
   ],
   "coverage_plain": [
-    {"i":0,"p":"Sáu phần của tệp mô tả (địa chỉ, tham số truy vấn, tham số đường dẫn, khoá, lỗi, hợp lệ toàn tệp) mỗi phần một tiêu chí AC-1 tới AC-7."},
-    {"i":1,"p":"Bốn môi trường × PUBLIC_URL hợp lệ, trống, bảy dạng sai: 41 ô viết trước, có ô đi qua app thật (AC-1, AC-2)."},
-    {"i":2,"p":"12 đường của tài liệu theo lớp L0, L1, L2, none: đường lớp none (/health) không bị đòi khoá hay lỗi 401/403/429 (AC-5, AC-6)."}
+    {
+      "i": 0,
+      "p": "Sáu phần của tệp mô tả (địa chỉ, tham số truy vấn, tham số đường dẫn, khoá, lỗi, hợp lệ toàn tệp) mỗi phần một tiêu chí AC-1 tới AC-7."
+    },
+    {
+      "i": 1,
+      "p": "Bốn môi trường × PUBLIC_URL hợp lệ, trống, bảy dạng sai: 41 ô viết trước, có ô đi qua app thật (AC-1, AC-2)."
+    },
+    {
+      "i": 2,
+      "p": "12 đường của tài liệu theo lớp L0, L1, L2, none: đường lớp none (/health) không bị đòi khoá hay lỗi 401/403/429 (AC-5, AC-6)."
+    }
   ],
   "gap_probe_plain": [
-    {"i":0,"p":"P0 — chọn gói kiểm OpenAPI mà chưa bày lối khác: đã đưa thành Hỏi-3 kèm lối ajv."},
-    {"i":1,"p":"P0 — bỏ đo nền mà chưa nói lối M5: đã lấy nền data-api từ CI main xanh tại gốc nhánh."},
-    {"i":2,"p":"P0 — căn cứ mở vòng trích nhầm câu: đã trích đúng dòng mục 76 liệt PB27."},
-    {"i":3,"p":"P1 — chưa đo app thật có đọc PUBLIC_URL lúc phục vụ: đã thêm ô qua app và chiều đỏ."},
-    {"i":4,"p":"P1 — quét tham số chỉ bốn tệp, một kiểu nháy: đã quét mọi tệp route, ba kiểu nháy, ghép theo từng đường."}
+    {
+      "i": 0,
+      "p": "P0 — chọn gói kiểm OpenAPI mà chưa bày lối khác: đã đưa thành Hỏi-3 kèm lối ajv."
+    },
+    {
+      "i": 1,
+      "p": "P0 — bỏ đo nền mà chưa nói lối M5: đã lấy nền data-api từ CI main xanh tại gốc nhánh."
+    },
+    {
+      "i": 2,
+      "p": "P0 — căn cứ mở vòng trích nhầm câu: đã trích đúng dòng mục 76 liệt PB27."
+    },
+    {
+      "i": 3,
+      "p": "P1 — chưa đo app thật có đọc PUBLIC_URL lúc phục vụ: đã thêm ô qua app và chiều đỏ."
+    },
+    {
+      "i": 4,
+      "p": "P1 — quét tham số chỉ bốn tệp, một kiểu nháy: đã quét mọi tệp route, ba kiểu nháy, ghép theo từng đường."
+    }
   ]
 }
