@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: openapi-servers-dia-chi-cong-khai
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/app.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-1 servers đọc PUBLIC_URL» xanh trên ma trận viết trước 5 ô (https://vnre.io · https://vnre.io/ · https://vnre.io/// · khoảng trắng hai đầu · https://vnre.io/api/), mỗi ô servers đúng một phần tử url = chuỗi mong đợi viết trước, không chứa localhost; số ô assert = 5. Thêm 1 ô qua app thật: đặt process.env PUBLIC_URL=https://vnre.io, NODE_ENV=production rồi app.request(\"/openapi.json\") → servers[0].url = https://vnre.io (handler đọc process.env lúc phục vụ, không lúc nạp module). Chiều đỏ cùng ma trận: bản tài liệu dựng với servers cứng http://localhost:3001 → hàm kiểm trả đúng thông điệp ghim «PB27 servers lệch PUBLIC_URL=https://vnre.io: http://localhost:3001 ≠ https://vnre.io»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/app.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-2 PUBLIC_URL trống hay xấu» xanh trên ma trận viết trước (trống, vắng, 7 dạng xấu) × (development, test, production, NODE_ENV vắng) = 36 ô: dev/test in đúng http://localhost:<PORT> (PORT vắng → 3001, PORT=4123 → 4123), production và vắng không có khoá servers; số ô assert = 36. Thêm 1 ô qua app thật: PUBLIC_URL trống, NODE_ENV=production rồi app.request(\"/openapi.json\") → không có khoá servers. Chiều đỏ cho đường app: bản taoTaiLieuOpenapi({}) so với bản app trả khi env có PUBLIC_URL → «PB27 app không truyền env». Chiều đỏ: bản tài liệu production mang servers localhost → thông điệp ghim «PB27 bản chạy thật in servers: production PUBLIC_URL=<giá trị>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/routes/**, data-api/src/app.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-3 tham số truy vấn» xanh: ma trận viết trước 5 path × 18 tham số, mỗi ô đúng một parameter in:query cùng tên có schema; kind enum = KIND; lookup ba tham số required true; quét MỌI tệp data-api/src/routes/*.ts (glob, không danh sách cứng) với mẫu query( và queries( có đối số nháy đơn, nháy kép hoặc backtick, ghép theo từng handler (tiền tố mount app.route trong app.ts + đường con của .get(), ra đúng tập tên của ma trận cho từng path; lời gọi query() hay queries() không đối số → đỏ gọi tên tệp; handler trả 410 (deals, asset-stats) ngoài ma trận vì không có trong tài liệu. Chiều đỏ trên cùng bản tài liệu: xoá limit khỏi /v1/listings → «PB27 thiếu tham số truy vấn: /v1/listings limit»; bộ quét chạy trên nguồn chép cấy c.req.query('zz') vào coverage.ts → «PB27 route đọc tham số không khai: GET /v1/coverage zz»; cấy c.req.query() → «PB27 route đọc cả đối tượng tham số: coverage.ts»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-4 tham số đường dẫn» xanh: mọi {x} của 12 path có đúng một parameter in:path required true cùng tên, không thừa. Chiều đỏ: xoá tham số id khỏi /v1/markets/{id} → «PB27 thiếu tham số đường dẫn: /v1/markets/{id} id»; thêm tham số đường dẫn lạ → «PB27 tham số đường dẫn thừa: <path> <tên>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/middleware/auth.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-5 hai lối xác thực» xanh: securitySchemes bearerAuth {type:http, scheme:bearer} và apiKeyAuth {type:apiKey, in:header, name:X-API-Key} đúng từng khoá; security toàn cục đúng [{bearerAuth:[]},{apiKeyAuth:[]}]; /health security []. Chiều đỏ: bỏ apiKeyAuth → «PB27 thiếu lối xác thực: apiKeyAuth»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/contract/route-layers.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-6 phản hồi lỗi» xanh: mọi path x-data-layer khác none (11) khai 401, 403, 429 trỏ #/components/responses/Unauthorized, LayerNotGranted, RateLimited; RateLimited khai ba header Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining; schema Error có error.code, error.message; 200/404/503 đã khai trước còn nguyên (ma trận viết trước); /health không bị đòi. Chiều đỏ: xoá 429 khỏi /v1/coverage → «PB27 thiếu phản hồi: /v1/coverage 429»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb27_openapi
+    paths: [data-api/src/contract/openapi.ts, data-api/src/app.ts, data-api/package.json, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB27-AC-7 hợp lệ OAS 3.1» xanh: bộ kiểm @seriousme/openapi-schema-validator báo valid cho ba bản (PUBLIC_URL hợp lệ, test localhost, production không servers) và version 3.1. Chiều đỏ: bản chép đặt openapi \"3.1.x\" và bản chép có phản hồi mã \"abc\" → không valid, thông điệp ghim «PB27 bộ kiểm OAS nhận bản hỏng: <tên ca>» nếu lọt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pb27_ranh_gioi
+    paths: [data-api/**, _acceptance/openapi-servers-dia-chi-cong-khai/probes/ranh-gioi.mjs]
+    expected: "exit 0; «ranh giới đúng»: git diff --name-only $(git merge-base HEAD origin/main) HEAD không có tệp dưới data-api/src/middleware/, data-api/src/routes/, data-api/src/db/; tệp đổi trong data-api/ ⊂ {src/app.ts, src/contract/openapi.ts, test/openapi-tai-lieu.test.ts, README.md, package.json, package-lock.json}. Chiều đỏ trong probe (--tu-kiem): danh sách giả có data-api/src/middleware/auth.ts → «PB27 ngoài ranh giới: data-api/src/middleware/auth.ts»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb27_readme
+    paths: [data-api/README.md, docs/plan/lo-trinh.json, _acceptance/openapi-servers-dia-chi-cong-khai/probes/readme-lo-trinh.mjs]
+    expected: "exit 0; «README và lộ trình khớp»: dòng | `PUBLIC_URL` | của README chứa «https», «trailing slash», «localhost», «production» (ba điều của AC-9); cau_giao PB27 chứa «servers», «PUBLIC_URL», «tham số», «X-API-Key», «401», «403», «429». Chiều đỏ (--tu-kiem): dòng README cũ «Public URL for OpenAPI servers list» → «PB27 README thiếu: https»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb27_dapi_all
+    paths: [data-api/**]
+    long_running: 40
+    expected: "exit 0; typecheck data-api xanh và mọi test data-api (test/*.test.ts, gồm bang-duong-lop, auth-dong, han-muc, khoa-khach trên DB thử oneinvest_suite_pb27) 0 fail — hành vi xác thực, lớp, hạn mức không đổi; ca PB12-AC-3 «openapi in lớp từ bảng» vẫn xanh sau khi tách tài liệu sang contract/openapi.ts"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

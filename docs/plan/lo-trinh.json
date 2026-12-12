@@ -9845,14 +9845,18 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 4,
+      "tieu_chi": 9,
       "dung_tren": [],
-      "cau_giao": "/openapi.json của data-api in servers là địa chỉ công khai đọc từ PUBLIC_URL, không in localhost ở bản chạy thật",
-      "bat_khi": "PUBLIC_URL=https://vnre.io → servers[0].url đúng chuỗi ấy (bỏ gạch chéo cuối); PUBLIC_URL vắng ở môi trường không phải development/test → không in localhost (bỏ servers hoặc dùng địa chỉ yêu cầu, chốt ở Cổng Phạm vi); README khớp mã; ca chiều đỏ khi mã quay lại dựng cứng localhost",
+      "cau_giao": "/openapi.json của data-api đủ để sinh trang tra cứu: servers đọc PUBLIC_URL, mọi tham số truy vấn được khai, securitySchemes Bearer và X-API-Key, mỗi đường dữ liệu khai phản hồi 401, 403, 429",
+      "bat_khi": "PUBLIC_URL=https://vnre.io → servers[0].url đúng chuỗi ấy (bỏ gạch chéo cuối); PUBLIC_URL vắng ở môi trường không phải development/test → không in localhost (bỏ servers hoặc dùng địa chỉ yêu cầu, chốt ở Cổng Phạm vi); README khớp mã; ca chiều đỏ khi mã quay lại dựng cứng localhost; mọi tham số route đọc có trong parameters; securitySchemes bearerAuth và apiKeyAuth; đường dữ liệu khai 401, 403, 429; bản mô tả qua bộ kiểm OAS 3.1",
       "vi_sao": "Phiên hướng dẫn API 12/12 đo trên bản chạy: /openapi.json in servers http://localhost:3001 vì data-api/src/app.ts dựng cứng từ PORT, README khai PUBLIC_URL mà mã không đọc. Trang Tra cứu API (PB29) sinh từ tệp này nên phải đúng trước. ROADMAP §3 mục 76.",
       "ghi_chu": "Dưới mục tiêu cỡ; giữ riêng vì là sửa mã nhỏ mà PB29 đứng trên. Cần lời riêng của Mạnh (ROADMAP §3 mục 76): đặt PUBLIC_URL=https://vnre.io trên Vercel và triển khai — việc vận hành, không thuộc hàng.",
       "vung": [
         "data-api/src/app.ts",
+        "data-api/src/contract/openapi.ts",
+        "data-api/test/openapi-tai-lieu.test.ts",
+        "data-api/package.json",
+        "data-api/package-lock.json",
         "data-api/README.md"
       ]
     },
