@@ -78,4 +78,4 @@ tay, không qua bộ quét hình thái — sổ quyết định ghi dòng bỏ.
 
 - Trang không đọc tệp đĩa lúc phục vụ: nội dung ba trang viết tay nằm trong `data-api/src/docs/pages.ts`, khung chung và
   trang Tra cứu trong `data-api/src/docs/khung.ts`.
-- Đường nền: chưa chạy, GS xếp M5 sau hai làn ghim.
+- Đường nền: lấy từ CI của main tại gốc nhánh 7fd8fd3ff7569629177f6a9d732cda6da6eaef0e — ci-test success, job data-api xanh, https://github.com/phanlemanh/onehub-invest/actions/runs/48907819761 (GS phán 12/12; không chạy lượt riêng).
