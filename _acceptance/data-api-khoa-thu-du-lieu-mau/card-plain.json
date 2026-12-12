@@ -1,0 +1,40 @@
+{
+"feature_plain":"Đối tác mới nhận một khoá thử chỉ dùng được trên bản API chạy dữ liệu mẫu; khoá thử không mở được dữ liệu thật, khoá thật không gọi được bản mẫu, và bản nào không khai rõ mình là mẫu hay thật thì đóng.",
+"will_do":[
+{"id":"AC-1","p":"Sẽ phục vụ dữ liệu mẫu cho khoá thử trên bản mẫu và đếm lượt như thường."},
+{"id":"AC-2","p":"Sẽ chặn khoá thật gọi bản mẫu bằng mã lỗi riêng, không tra khoá, không tính lượt."},
+{"id":"AC-3","p":"Sẽ chặn khoá thử gọi bản thật bằng mã lỗi riêng, kể cả khi khoá thử bị tạo nhầm trên DB thật."},
+{"id":"AC-4","p":"Sẽ giữ nguyên mọi kết quả của khoá thật trên bản thật; không khoá hay khoá lạ vẫn trả lỗi chưa xác thực, kể cả lúc DB lỗi."},
+{"id":"AC-5","p":"Sẽ đóng bản chạy không khai rõ là mẫu hay thật: dữ liệu trả lỗi cấu hình, bản Node không khởi động."},
+{"id":"AC-6","p":"Sẽ đóng bản chạy trỏ nhầm DB (bản mẫu trỏ DB thật, bản thật trỏ DB mẫu)."},
+{"id":"AC-7","p":"Sẽ cho /v1/me nói khoá đang dùng là thử hay thật (thêm một trường)."},
+{"id":"AC-8","p":"Sẽ cho lệnh tạo khoá sinh khoá thử bằng một cờ, khoá thử nhìn tiền tố là biết."},
+{"id":"AC-9","p":"Sẽ khai hai loại khoá, hai mã lỗi mới và biến môi trường trong tài liệu API và README; test cũ vẫn xanh."}
+],
+"wont_do":[
+{"id":"OOS-1","p":"Không dựng bản mẫu trên cloud trong hàng này — Hỏi-1 chỉ chọn hướng."},
+{"id":"OOS-2","p":"Không đặt biến hay triển khai trên Vercel — việc của anh, trước lượt đẩy kho công khai kế (Hỏi-4)."},
+{"id":"OOS-3","p":"Không làm nút cấp khoá thử trên Ops (PB32), không cấp khoá thử thật đầu tiên cho đối tác."},
+{"id":"OOS-4","p":"Không thêm migration hay DDL trên cloud — thiết kế không cần."},
+{"id":"OOS-5","p":"Không đặt hạn mức hay lớp riêng cho khoá thử."},
+{"id":"OOS-6","p":"Không sửa trang tài liệu /docs cho bản mẫu."}
+],
+"coverage_plain":[
+{"i":0,"p":"Loại khoá: thử, thật, chuỗi lạ, không khoá — đủ khi bốn loại đều có kết quả viết trước (AC-1–AC-4)."},
+{"i":1,"p":"Bản chạy khai mẫu, thật, vắng, rỗng, lạ, chế độ mở — đủ khi ma trận 12 ô của AC-5 xanh."},
+{"i":2,"p":"DB mẫu, DB thật, DB lỗi — đủ khi ba kết cục đọc dấu DB có ca riêng (AC-6)."},
+{"i":3,"p":"Bốn ô chéo khoá × bản: một ô được phục vụ, hai ô bị chặn, một ô như cũ (AC-1–AC-4)."},
+{"i":4,"p":"Đường dữ liệu, /v1/me, /health, tài liệu — mỗi loại có ca riêng."},
+{"i":5,"p":"Hai lối gửi khoá (Bearer, X-API-Key) cùng bị chặn như nhau (AC-2)."},
+{"i":6,"p":"Lời gọi bị chặn vì sai loại không được tính lượt (AC-2, AC-3)."},
+{"i":7,"p":"Lệnh tạo khoá chạy thật cả có và không có cờ thử (AC-8)."},
+{"i":8,"p":"DB máy thu hôm nay không có khách, khoá hay dấu DB mẫu nào — mọi ô dựng trên DB thử bằng bên viết thật."}
+],
+"gap_probe_plain":[
+{"i":0,"p":"Mã cho khoá sai loại (401 hay 403) là cam kết với đối tác nên thành câu hỏi của anh (Hỏi-3), không để máy chọn."},
+{"i":1,"p":"Việc bỏ ô cơ hội thành câu hỏi của anh (Hỏi-2), như đã làm với PB28."},
+{"i":2,"p":"Biến bắt buộc có thể làm bản thật 503: đã ghi căn cứ (gộp không triển khai, chỉ /sync-public mới đẩy) và đưa thứ tự đặt biến thành Hỏi-4."},
+{"i":3,"p":"Hai phép đo chặn khoá thiếu đối chứng đúng: đã thêm khoá đối chứng tạo trên DB thật và bắt bộ đếm phải đếm được ở chiều dương."},
+{"i":4,"p":"Thứ tự kiểm cũ làm lời gọi không khoá đọc DB: đã đổi thứ tự để không khoá, chuỗi lạ, khoá sai loại không chạm DB, thêm ca DB lỗi."}
+]
+}

@@ -1,0 +1,66 @@
+schema_version: 1
+feature_slug: data-api-khoa-thu-du-lieu-mau
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/middleware/auth.ts, data-api/src/lib/khoa-khach.ts, data-api/db/schema.sql, data-api/seed.sql, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-1 khoá thử gọi bản mẫu» xanh: test dựng DB mẫu oneinvest_suite_pb31_mau bằng CHÍNH tệp data-api/db/schema.sql rồi data-api/seed.sql (đọc từ đĩa, không chép câu SQL), tạo khoá thử bằng taoKhachVaKhoa({…, thu: true}) layers L0–L3, đặt DATA_API_AUTH=db, DATA_API_ENVIRONMENT=test; /v1/markets và /v1/listings đều 200, /v1/markets chứa mã thị trường có trong seed.sql (rút bằng câu SELECT trên chính DB mẫu, không viết tay), tổng calls của khách trong api_usage_daily = 2. Chiều đỏ cùng fixture: bản auth so tiền tố ngược (thay hàm loại khoá trong test) cho /v1/markets 401 → thông điệp ghim «PB31 khoá thử bị chặn ở bản mẫu: 401»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/middleware/auth.ts, data-api/src/lib/khoa-khach.ts, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-2 khoá thật gọi bản mẫu» xanh: khoá thật tạo bằng taoKhachVaKhoa (không thu) trên chính DB mẫu; /v1/markets qua Bearer và qua X-API-Key đều 401 với error.code KEY_ENVIRONMENT_MISMATCH; bộ đếm câu tra khoá (db giả bọc pool, đếm query chứa FROM api_keys) = 0 và api_usage_daily không có dòng của khách. Đối chứng dương: một khoá thật khác tạo bằng taoKhachVaKhoa trên DB lượt, gọi bản live → 200; và cùng bộ đếm (bọc pool, đếm mọi query có tên bảng api_keys, kể cả dạng public.api_keys hay có bí danh) ở ca thử × mẫu của E1 đếm ≥ 1 — bộ đếm bằng 0 ở chiều dương thì ca đỏ với thông điệp ghim «PB31 bộ đếm câu tra khoá không đếm được». Chiều đỏ: hàm kiểm tiền tố trả luôn khớp → khoá thật được tra DB và trả 200 → thông điệp ghim «PB31 khoá thật lọt bản mẫu: 200»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/middleware/auth.ts, data-api/src/middleware/quota.ts, data-api/src/lib/khoa-khach.ts, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-3 khoá thử gọi bản thật» xanh: khoá thử tạo bằng taoKhachVaKhoa({thu: true}) trên DB lượt (lược đồ migration); DATA_API_ENVIRONMENT=live; /v1/markets và /v1/me đều 401 KEY_ENVIRONMENT_MISMATCH, lời chứa «test key»; câu tra khoá 0 lần (bộ đếm của E2, đã qua đối chứng dương ≥ 1); api_usage_daily không dòng. Đối chứng dương: khoá thật tạo bằng taoKhachVaKhoa trên cùng DB lượt → 200. Chiều đỏ: hàm kiểm tiền tố trả luôn khớp → /v1/markets 200 → thông điệp ghim «PB31 khoá thử lọt bản thật: 200»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb31_dapi_all
+    paths: [data-api/src/**, data-api/test/**]
+    expected: "exit 0; npm run typecheck xanh và mọi test data-api xanh trên DB lượt, gồm ma trận khoá × đường PB14 (khoa-khach.test.ts, số ô 16/32/96 không đổi), auth-dong.test.ts và han-muc.test.ts của PB15 với DATA_API_ENVIRONMENT=live; ca «PB31-AC-4 chuỗi không họ ohk_» trong khoa-thu.test.ts: Bearer abc ở bản live và bản test đều 401 UNAUTHORIZED (không phải KEY_ENVIRONMENT_MISMATCH). Chiều đỏ ở khoa-thu.test.ts: hàm loại khoá coi mọi chuỗi không mang ohk_test_ là khoá thật → abc ở bản test trả KEY_ENVIRONMENT_MISMATCH → thông điệp ghim «PB31 chuỗi lạ thành sai loại: KEY_ENVIRONMENT_MISMATCH»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/middleware/auth.ts, data-api/src/index.ts, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-5 bản không khai loại thì đóng» xanh với ma trận viết trước 4 ô biến (vắng, rỗng, 'prod', 'TEST') × 3 đường (/v1/markets, /health, /openapi.json) ở chế độ db: /v1/markets 503 AUTH_NOT_CONFIGURED, /health 503 status misconfigured, /openapi.json 200 — đếm đúng 12 ô; lời lỗi chứa DATA_API_ENVIRONMENT và không chứa giá trị đặt; spawn src/index.ts với biến vắng thoát mã khác 0 trong 10 s và không in «Listening»; chế độ mở (NODE_ENV=test, DATA_API_AUTH vắng, biến vắng) /v1/markets 200. Đối chứng dương: 'test' và 'live' không cho 503 AUTH_NOT_CONFIGURED. Chiều đỏ: authMode bỏ vế biến mới → ô vắng × /v1/markets không 503 → thông điệp ghim «PB31 biến môi trường vắng mà không đóng: vang × /v1/markets»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/middleware/auth.ts, data-api/src/index.ts, data-api/db/schema.sql, data-api/seed.sql, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-6 bản trỏ nhầm DB» xanh: (a) test × DB lượt (không bảng dấu) và (b) live × DB mẫu (dòng test) — /v1/markets bằng khoá đúng loại của bản đều 503 DATASET_MISMATCH, thân không có khoá data; spawn src/index.ts cho (a) và (b) thoát mã khác 0, không in «Listening»; (c) pool giả ném lỗi kết nối (code 08006) ở mọi câu → khoá đúng loại 503 AUTH_UNAVAILABLE, lần gọi kế với pool lành → 200 (không đệm lỗi); (d) cùng pool hỏng, ma trận viết trước 3 ô × 2 bản (test, live): không khoá → 401 UNAUTHORIZED, Bearer abc → 401 UNAUTHORIZED, khoá sai loại → 401 KEY_ENVIRONMENT_MISMATCH, đếm đúng 6 ô, pool giả ghi 0 lần gọi; chiều đỏ của (d): bản auth đọc bảng dấu trước tiền tố → ô không khoá × test trả 503 → thông điệp ghim «PB31 không khoá thành 503 khi DB lỗi». Đối chứng dương: test × DB mẫu và live × DB lượt trả 200. Chiều đỏ: hàm kiểm dấu trả luôn khớp → (b) trả 200 → thông điệp ghim «PB31 bản thật đọc DB mẫu: 200»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/src/routes/me.ts, data-api/src/contract/openapi.ts, data-api/test/khoa-thu.test.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB31-AC-7 /v1/me nói loại khoá» xanh: khoá thử × bản mẫu → data.environment 'test'; khoá thật × bản thật → 'live'; Object.keys(data) đệ quy so với danh sách 12 khoá viết trước (deepEqual, sắp xếp); các trường PB28 của hai lời gọi bằng giá trị tính từ DB như ca PB28-AC-1. Chiều đỏ: handler đọc environment từ hằng 'live' → ca khoá thử trả 'live' → thông điệp ghim «PB31 /v1/me sai loại: live ≠ test»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb31_khoa_thu
+    paths: [data-api/scripts/tao-khoa.ts, data-api/src/lib/khoa-khach.ts, data-api/test/khoa-thu.test.ts]
+    expected: "exit 0; ca «PB31-AC-8 khoa:tao --thu» xanh: chạy THẬT npx tsx scripts/tao-khoa.ts (child process) trên DB lượt, có --thu và không --thu; stdout mỗi lần đúng một dòng, khớp ^ohk_test_[A-Za-z0-9_-]{43}$ và ^ohk_[A-Za-z0-9_-]{43}$ (không mang test_) theo thứ tự; api_keys.key_prefix bằng 16 và 12 ký tự đầu của khoá in ra; key_hash = sha256 của khoá in ra; stderr không chứa khoá; không cột nào của api_keys chứa khoá thô. Chiều đỏ: chạy lệnh với --thu trên bản lệnh bị phá (biến môi trường PB31_PHA_THU=1 làm tao-khoa bỏ cờ — CHỈ trong bản sao tạm của scripts/, không sửa tệp thật) → khoá in ra không khớp khuôn thử → thông điệp ghim «PB31 khoa:tao --thu sai khuôn»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.pb31_tai_lieu
+    paths: [data-api/src/contract/openapi.ts, data-api/README.md, data-api/docker-compose.yml, data-api/test/openapi-tai-lieu.test.ts, data-api/test/khoa-thu-tai-lieu.test.ts]
+    expected: "exit 0; test thuần (không DB) khoa-thu-tai-lieu.test.ts xanh: taoTaiLieuOpenapi(env) có securitySchemes mô tả chứa ohk_test_ và ohk_ ; components.responses hoặc mô tả lỗi chứa KEY_ENVIRONMENT_MISMATCH gắn 401 và DATASET_MISMATCH gắn 503; schema Me có thuộc tính environment enum [test, live]; README chứa DATA_API_ENVIRONMENT trong bảng biến, chứa khoa:tao -- --thu và chứa KEY_ENVIRONMENT_MISMATCH; docker-compose.yml đặt DATA_API_ENVIRONMENT: test; openapi-tai-lieu.test.ts của PB27 xanh. Chiều đỏ mỗi vế cùng fixture: bản tài liệu bỏ enum environment → «PB31 tài liệu thiếu: Me.environment»; README bỏ dòng biến → «PB31 tài liệu thiếu: README DATA_API_ENVIRONMENT»; compose bỏ biến → «PB31 tài liệu thiếu: docker-compose DATA_API_ENVIRONMENT»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
