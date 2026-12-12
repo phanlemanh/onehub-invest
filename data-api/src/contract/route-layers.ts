@@ -24,6 +24,11 @@ export const DATA_LAYERS = {
 export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /health": "none",
   "GET /openapi.json": "none",
+  "GET /docs": "none",
+  "GET /docs/quickstart": "none",
+  "GET /docs/authentication": "none",
+  "GET /docs/reference": "none",
+  "GET /docs/*": "none",
   "GET /v1/markets/:id/insights": "none",
   "ALL /v1/deals/*": "none",
   "ALL /v1/asset-stats/*": "none",
