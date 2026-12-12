@@ -1,6 +1,7 @@
 import { createMiddleware } from "hono/factory";
 import type { Pool } from "pg";
 
+import { ACCOUNT_ROUTES } from "../contract/route-layers.js";
 import type { ApiKeyContext } from "./auth.js";
 
 /**
@@ -13,6 +14,7 @@ import type { ApiKeyContext } from "./auth.js";
  *   khoá nên ảnh chụp của nó thấy mọi lượt đã commit của khách — trần chính xác cả khi nhiều khoá của khách gọi đồng thời.
  * - Chỉ đếm lượt được phục vụ: lời gọi vượt trần trả 429 và không tăng `calls`.
  * - Câu đếm lỗi → 503 USAGE_UNAVAILABLE (hạn mức là lớp chặn lấy số hàng loạt, ROADMAP §3 mục 65 — không mở cửa khi đếm hỏng).
+ * - Đường tài khoản (`ACCOUNT_ROUTES`, PB28 Hỏi-1) không đếm và không chặn: so nguyên khoá route mà `routeLayer` ghi.
  */
 export const DAILY_QUOTA_EXCEEDED = "DAILY_QUOTA_EXCEEDED";
 export const USAGE_UNAVAILABLE = "USAGE_UNAVAILABLE";
@@ -66,7 +68,9 @@ export async function demLuot(db: KetNoi, keyId: string, clientId: string, ngay:
 }
 
 export function taoQuota(layDb: () => Promise<KetNoi>, now: () => number = Date.now) {
-  return createMiddleware<{ Variables: { apiKey: ApiKeyContext } }>(async (c, next) => {
+  return createMiddleware<{ Variables: { apiKey: ApiKeyContext; routeKey: string } }>(async (c, next) => {
+    const rk = c.get("routeKey");
+    if (rk !== undefined && ACCOUNT_ROUTES.has(rk)) return next();
     const k = c.get("apiKey");
     if (!k || k.dailyCallQuota == null) return next();
     const tran = k.dailyCallQuota;

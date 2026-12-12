@@ -10,6 +10,7 @@ import { assetStatsRoute } from "./routes/asset-stats.js";
 import { priceStatsRoute } from "./routes/price-stats.js";
 import { coverageRoute } from "./routes/coverage.js";
 import { propertiesRoute } from "./routes/properties.js";
+import { meRoute } from "./routes/me.js";
 import { auth } from "./middleware/auth.js";
 import { routeLayer } from "./middleware/route-layer.js";
 import { layerGrant } from "./middleware/layer-grant.js";
@@ -53,6 +54,9 @@ app.route("/v1/price-stats", priceStatsRoute);
 app.route("/v1/coverage", coverageRoute);
 // Property = danh bạ nhà (toà, căn — UPI); KHÔNG phải resource Property của RESO (resource đó là một tin rao).
 app.route("/v1/properties", propertiesRoute);
+// PB28: đường tài khoản — khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá. Đòi khoá như mọi đường; không trừ lượt
+// (khai ở ACCOUNT_ROUTES của contract/route-layers.ts, middleware quota đọc).
+app.route("/v1/me", meRoute);
 
 // PB27: tài liệu dựng ở contract/openapi.ts, đọc process.env lúc phục vụ (PUBLIC_URL đổi không cần nạp lại module).
 app.get("/openapi.json", (c) => c.json(taoTaiLieuOpenapi(process.env)));
