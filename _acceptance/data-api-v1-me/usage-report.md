@@ -113,3 +113,40 @@ wall: 1593s
 - **claude-haiku-5-5**: 11 agent · 27 calls · out 19,029 · in 54 · cache_read 617,051 · cache_create 527,991
 - **claude-sonnet-5-5**: 4 agent · 9 calls · out 10,260 · in 18 · cache_read 218,283 · cache_create 200,791
 
+### S4 vòng 4 — a4904da1 (M5 chấm-1) — wf_4d83f356-b7e (17 agent, 40,682 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:measurement | claude-opus-5-5 | 7 | 9,290 | 16 | 447,965 | 89 |
+| machine:bash db/db-thu.sh oneinvest_suite_pb28al | claude-haiku-5-5 | 7 | 6,753 | 14 | 280,474 | 477 |
+| review:bugs | claude-opus-5-5 | 8 | 5,161 | 18 | 451,351 | 52 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 4,909 | 4 | 49,073 | 27 |
+| review:conventions | claude-opus-5-5 | 10 | 3,428 | 22 | 555,141 | 35 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 2 | 2,401 | 4 | 3,494 | 498 |
+| triage | claude-sonnet-5-5 | 2 | 1,142 | 4 | 39,604 | 10 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,097 | 4 | 41,681 | 18 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 1,027 | 4 | 41,678 | 6 |
+| machine:bash db/db-thu.sh oneinvest_suite_pb28 - | claude-haiku-5-5 | 2 | 1,009 | 4 | 41,717 | 15 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 803 | 4 | 41,721 | 38 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 775 | 4 | 41,679 | 5 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 745 | 4 | 41,683 | 5 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 637 | 4 | 3,494 | 540 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 559 | 4 | 41,678 | 136 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 525 | 4 | 38,171 | 301 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 421 | 4 | 36,908 | 5 |
+
+
+wall: 1590s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 11 | 16,331 | 617,470 | 1548 | 13:25:46 | 13:51:35 |
+| review | 3 | 17,879 | 1,454,457 | 90 | 13:25:46 | 13:27:16 |
+| triage | 1 | 1,142 | 39,604 | 10 | 13:51:35 | 13:51:45 |
+| capture | 1 | 421 | 36,908 | 5 | 13:51:45 | 13:51:49 |
+| synthesize | 1 | 4,909 | 49,073 | 27 | 13:51:49 | 13:52:16 |
+
+- **claude-opus-5-5**: 3 agent · 25 calls · out 17,879 · in 56 · cache_read 1,454,457 · cache_create 263,027
+- **claude-haiku-5-5**: 11 agent · 27 calls · out 16,331 · in 54 · cache_read 617,470 · cache_create 527,938
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 6,472 · in 12 · cache_read 125,585 · cache_create 150,028
+
