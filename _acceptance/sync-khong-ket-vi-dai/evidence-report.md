@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ccc080c659e7644d656571e2ad7bec40a34d10b3
+verified_commit: 06f5ade97640d83076b3a3137b49f7fef5c339a9
 human_signoff: Mạnh 2026-12-12
 ---
 
@@ -247,3 +247,7 @@ none — every multi-run eval is uniform
 
 Round 1: REJECT tại 505a2482 — E5 đỏ vì đường nền tranh DB tạm (chạy lại riêng thì xanh); lỗi biên vùng đệm 82 % của AC-4 là thật. Trả về cài đặt: mốc vùng đệm so số nguyên, rào tụt đóng khi dòng sổ thiếu remaining, DB tạm mang đuôi số tiến trình.
 Round 2: toàn bộ eval xanh tại ccc080c6, không còn eval hỏng. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-12, do hoá cũ do lấy main bc7329fa
+run_id: repin-20261211T234507Z-65277
+sha: 06f5ade97640d83076b3a3137b49f7fef5c339a9 · suites: 9 lệnh exit 0 · evals: 16/16 eval máy đạt kỳ vọng
