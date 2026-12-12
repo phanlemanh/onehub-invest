@@ -1072,6 +1072,26 @@ _Avoid_: khoá test, khoá dùng thử
 - Slug URL: `docs`
 _Avoid_: developer portal, cổng dev, trang API
 
+**Tổng quan** (trang tài liệu): Trang đầu của Tài liệu nhà phát triển: API làm gì, địa chỉ gốc, bốn lớp dữ liệu L0–L3 và đường thuộc mỗi lớp (rút từ bảng lớp của data-api), lối sang ba trang còn lại (PB29).
+- Code: `trangTongQuan` (`data-api/src/docs/pages.ts`) · RESO: —
+- Slug URL: `docs` (trang gốc của Tài liệu nhà phát triển)
+_Avoid_: trang chủ API, landing
+
+**Bắt đầu nhanh**: Trang tài liệu dẫn lập trình viên gọi lời gọi đầu tiên trong ba bước: kiểm máy chủ, gọi `GET /v1/markets` bằng khoá, đọc kết quả mẫu (PB29).
+- Code: `trangBatDauNhanh` (`data-api/src/docs/pages.ts`) · RESO: —
+- Slug URL: `quickstart` (dưới docs)
+_Avoid_: hướng dẫn nhanh, getting started
+
+**Xác thực** (trang tài liệu): Trang tài liệu nói cách gửi khoá khách (đầu `Authorization: Bearer` hay `X-API-Key`), giữ khoá an toàn, và bảng mã lỗi của tầng khoá, lớp, hạn mức (PB29).
+- Code: `trangXacThuc` (`data-api/src/docs/pages.ts`) · RESO: —
+- Slug URL: `authentication` (dưới docs)
+_Avoid_: đăng nhập API, auth
+
+**Tra cứu API**: Trang tài liệu liệt mọi đường của data-api, sinh từ `/openapi.json` của chính bản đang chạy bằng bộ dựng Scalar ghim phiên bản; không có nút thử gọi (PB29, nút thử gọi để đợt 3).
+- Code: `trangTraCuu` (`data-api/src/docs/khung.ts`) · RESO: —
+- Slug URL: `reference` (dưới docs)
+_Avoid_: API reference, sandbox
+
 **Thông tin khoá của tôi**: Đường `/v1/me` của data-api: khách gọi bằng chính khoá của mình và nhận lớp dữ liệu được mở, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày, lượt đã dùng hôm nay, hạn của khoá. Không trả khoá, băm khoá hay dữ liệu của khách khác. Thay cho bảng điều khiển khách ở giai đoạn 1 (mục 76 câu 2).
 - Code: `GET /v1/me` · RESO: —
 _Avoid_: dashboard khách, trang tài khoản
