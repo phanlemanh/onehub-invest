@@ -7,6 +7,7 @@ public `onehub-data-api`. Mọi thứ trong thư mục này coi như công khai.
 
 ```
 src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties; /v1/deals, /v1/asset-stats trả 410
+src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
@@ -46,7 +47,8 @@ npm run dev           # :3001 (PORT)
   có mục `api_extensions.property` trong `pipeline/mappings.yaml`. Không trả mã căn, mã toà, mã dự án của nguồn
   (`unitNumber` chỉ nhắc lại chuỗi khách nhập ở `/lookup`), không trả `UniversalPropertySubId` hay khoá trục, không liệt
   kê căn. Không đọc `v_unit_thuoc_tinh` hay `offer_building` lúc request (đo 27/11: 864 ms/căn, 501 ms/toà).
-- Đổi shape response → cập nhật `/openapi.json` và `docs/api/openapi.yaml` cùng lúc.
+- Đổi shape response → cập nhật `/openapi.json` (`src/contract/openapi.ts`) cùng lúc. `docs/api/openapi.yaml` của monorepo là đặc tả
+  API Ops của app, không thuộc data-api.
 - **Khoá phần tử Listing chỉ thêm qua `src/contract/listing.ts`** (PB2): tra RESO Data Dictionary 2.1 trước
   (`research-local/reso/dd-2.1.json` của checkout chính); có field tương đương thì dùng đúng tên DD viết camelCase và giá
   trị `StandardName` của lookup; không có mới là extension, và extension phải khai mục `api_extensions.listing` trong

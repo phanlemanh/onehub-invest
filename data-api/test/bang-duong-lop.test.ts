@@ -36,6 +36,8 @@ const MONG: Record<string, string> = {
   "GET /v1/markets/:id/insights": "none",
   "ALL /v1/deals/*": "none",
   "ALL /v1/asset-stats/*": "none",
+  // PB28 (data-api-v1-me, Mạnh duyệt Cổng Phạm vi 12/12, Hỏi-2): đường tài khoản, không mang dữ liệu BĐS, vẫn đòi khoá.
+  "GET /v1/me": "none",
   "GET /v1/markets": "L0",
   "GET /v1/markets/:id": "L0",
   "GET /v1/markets/:id/submarkets": "L0",
@@ -60,6 +62,8 @@ const GOI: Record<string, [string, number]> = {
   "GET /v1/markets/:id/insights": ["/v1/markets/vn-pb12-khong-co/insights", 410],
   "ALL /v1/deals/*": ["/v1/deals/x", 410],
   "ALL /v1/asset-stats/*": ["/v1/asset-stats/x", 410],
+  // PB28: chế độ mở không có khoá nào để kể về → 401 theo thiết kế (hợp đồng AC-4).
+  "GET /v1/me": ["/v1/me", 401],
   "GET /v1/markets": ["/v1/markets", 200],
   "GET /v1/markets/:id": ["/v1/markets/vn-pb12-khong-co", 404],
   "GET /v1/markets/:id/submarkets": ["/v1/markets/vn-pb12-khong-co/submarkets", 200],
@@ -125,8 +129,8 @@ test("PB12-AC-1 mỗi route xử lý có đúng một lớp", () => {
     if (lop !== undefined && lop !== mong) loi.push(`PB12 lớp sai: ${k} ${lop} ≠ ${mong}`);
     so++;
   }
-  assert.equal(so, 21, "PB12 ma trận AC-1 thiếu ô");
-  assert.equal(mount.length, 21, `PB12 số route xử lý đổi: ${mount.length} ≠ 21\n${loi.join("\n")}`);
+  assert.equal(so, 22, "PB12 ma trận AC-1 thiếu ô");
+  assert.equal(mount.length, 22, `PB12 số route xử lý đổi: ${mount.length} ≠ 22\n${loi.join("\n")}`);
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -161,7 +165,7 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
       delete process.env.DATA_API_AUTH;
     }
   }
-  // Đối chứng: 21 đường đã khai không bị đóng; đường không khớp route nào vẫn 404.
+  // Đối chứng: 22 đường đã khai không bị đóng; đường không khớp route nào vẫn 404.
   for (const [k, [d]] of Object.entries(GOI)) {
     const r = await app.request(d);
     const than = await r.text();
@@ -170,7 +174,7 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
   const nf = await app.request("/v1/khong-co");
   const nfThan = (await nf.json()) as any;
   if (nf.status !== 404 || nfThan?.error?.code !== "NOT_FOUND") loi.push(`PB12 đường không có không còn 404: ${nf.status}`);
-  assert.equal(Object.keys(GOI).length, 21, "PB12 đối chứng AC-2 thiếu ô");
+  assert.equal(Object.keys(GOI).length, 22, "PB12 đối chứng AC-2 thiếu ô");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -291,7 +295,7 @@ test("PB12-AC-3 openapi in lớp từ bảng", async () => {
   for (const l of ["L0", "L1", "L2", "L3"]) if (typeof doc["x-data-layers"]?.[l] !== "string") loi.push(`PB12 openapi thiếu mô tả lớp: ${l}`);
   const nguon = readFileSync(path.join(GOC, "src/app.ts"), "utf8");
   if (/"(L[0-3]|none)"/.test(nguon)) loi.push("PB12 app.ts gán lớp viết tay");
-  assert.equal(paths.length, 12, `PB12 số path openapi đổi: ${paths.length} ≠ 12`);
+  assert.equal(paths.length, 13, `PB12 số path openapi đổi: ${paths.length} ≠ 13`); // 12 + /v1/me (PB28)
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
