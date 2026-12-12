@@ -5,7 +5,7 @@ slug: va-nhap-ghep-luu-dang-tra-loi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-01T04:03:25Z
 design_doc: docs/superpowers/specs/2026-12-01-va-nhap-ghep-luu-dang-tra-loi-design.md
@@ -103,3 +103,9 @@ mới đều xanh.
 
 - Lượt áp (ghi draft 117 thẻ + dòng `ai_calls` trên DB máy thu) đi cùng chữ ký Cổng Bằng chứng theo `ap.md`; áp sau khi PR gộp,
   từ `main`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: không đọc được commit gốc thì thước hồi quy E8 cho qua thay vì báo đỏ.
+  - Ngoài-2: thiếu DATABASE_URL thì bài kiểm sổ ai_calls tự bỏ qua thay vì dừng bằng lỗi như các bài kiểm khác.
+  - Ngoài-3: gõ `--ghi-dang --thu` thì lệnh bỏ qua `--thu` và ghi thật vào DB máy thu.
+  - Ngoài-4: lệnh so sánh của git lỗi thì kiểm hồi quy E8 vẫn báo xanh.
+  - Ngoài-5: E8 chỉ kiểm không có dòng xoá lạ, không có ca chứng minh phép so đã chạy.
