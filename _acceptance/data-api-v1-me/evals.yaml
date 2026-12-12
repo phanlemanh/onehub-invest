@@ -48,7 +48,7 @@ evals:
     executor: test
     cmd: config:executors.test.pb28_me
     paths: [data-api/src/contract/route-layers.ts, data-api/src/contract/openapi.ts, data-api/test/v1-me.test.ts, data-api/test/bang-duong-lop.test.ts, data-api/test/openapi-tai-lieu.test.ts]
-    expected: "exit 0; ca «PB28-AC-7 bảng lớp và tài liệu» xanh: ROUTE_LAYERS['GET /v1/me'] = none và chỉ một khoá chứa /v1/me; taoTaiLieuOpenapi có paths['/v1/me'].get, không có khoá security (kế thừa toàn cục), responses đúng tập {200, 401, 503}, schema components.schemas.Me có tập đường lá bằng đúng 11 đường của AC-5 (assert số phần tử = 11); bảng đường README và docs/api/openapi.yaml có chuỗi /v1/me. Chiều đỏ: bản tài liệu gắn security [] cho /v1/me → «PB28 /v1/me không đòi khoá trong tài liệu»; thêm 429 → «PB28 /v1/me khai 429»"
+    expected: "exit 0; ca «PB28-AC-7 bảng lớp và tài liệu» xanh: ROUTE_LAYERS['GET /v1/me'] = none và chỉ một khoá chứa /v1/me; taoTaiLieuOpenapi có paths['/v1/me'].get, không có khoá security (kế thừa toàn cục), responses đúng tập {200, 401, 503}, schema components.schemas.Me có tập đường lá bằng đúng 11 đường của AC-5 (assert số phần tử = 11); bảng đường README có chuỗi /v1/me. Chiều đỏ: bản tài liệu gắn security [] cho /v1/me → «PB28 /v1/me không đòi khoá trong tài liệu»; thêm 429 → «PB28 /v1/me khai 429»; bỏ /v1/me khỏi tài liệu → «PB28 /v1/me vắng khỏi tài liệu»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8

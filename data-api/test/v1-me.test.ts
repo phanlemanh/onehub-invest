@@ -523,5 +523,8 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const thuaLa = chep(doc);
   thuaLa.components.schemas.Me.properties.data.properties.clientId = { type: "string" };
   if (!kiemTaiLieuMe(thuaLa).includes("PB28 schema Me thừa: data.clientId")) loi.push("PB28 hàm soát không bắt khoá thừa");
+  const vang = chep(doc);
+  delete vang.paths["/v1/me"];
+  if (JSON.stringify(kiemTaiLieuMe(vang)) !== JSON.stringify(["PB28 /v1/me vắng khỏi tài liệu"])) loi.push("PB28 hàm soát không bắt /v1/me vắng");
   assert.equal(loi.length, 0, loi.join(" | "));
 });

@@ -47,7 +47,8 @@ npm run dev           # :3001 (PORT)
   có mục `api_extensions.property` trong `pipeline/mappings.yaml`. Không trả mã căn, mã toà, mã dự án của nguồn
   (`unitNumber` chỉ nhắc lại chuỗi khách nhập ở `/lookup`), không trả `UniversalPropertySubId` hay khoá trục, không liệt
   kê căn. Không đọc `v_unit_thuoc_tinh` hay `offer_building` lúc request (đo 27/11: 864 ms/căn, 501 ms/toà).
-- Đổi shape response → cập nhật `/openapi.json` và `docs/api/openapi.yaml` cùng lúc.
+- Đổi shape response → cập nhật `/openapi.json` (`src/contract/openapi.ts`) cùng lúc. `docs/api/openapi.yaml` của monorepo là đặc tả
+  API Ops của app, không thuộc data-api.
 - **Khoá phần tử Listing chỉ thêm qua `src/contract/listing.ts`** (PB2): tra RESO Data Dictionary 2.1 trước
   (`research-local/reso/dd-2.1.json` của checkout chính); có field tương đương thì dùng đúng tên DD viết camelCase và giá
   trị `StandardName` của lookup; không có mới là extension, và extension phải khai mục `api_extensions.listing` trong
