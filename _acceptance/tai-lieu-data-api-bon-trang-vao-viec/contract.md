@@ -78,3 +78,4 @@ tay, không qua bộ quét hình thái — sổ quyết định ghi dòng bỏ.
 
 - Trang không đọc tệp đĩa lúc phục vụ: nội dung ba trang viết tay nằm trong `data-api/src/docs/pages.ts`, khung chung và
   trang Tra cứu trong `data-api/src/docs/khung.ts`.
+- Đường nền: chưa chạy, GS xếp M5 sau hai làn ghim.
