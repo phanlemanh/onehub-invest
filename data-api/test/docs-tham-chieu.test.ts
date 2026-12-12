@@ -1,0 +1,424 @@
+/**
+ * PB30 (`_acceptance/tai-lieu-data-api-tham-chieu-chinh-sach`): năm trang tham chiếu và chính sách của `/docs`.
+ *
+ * Test THUẦN — không DB: `DATABASE_URL` trỏ một cổng chết, `DATA_API_AUTH=db`. Mọi lời gọi đi qua app thật (`src/app.ts`).
+ * Mỗi hàm soát nhận vật đã dựng (HTML, bản sao mã nguồn, bản sao danh sách) để chiều đỏ chạy trên CÙNG khuôn với chiều xanh.
+ * Ca «PB30-AC-5 trỏ /v1/me» viết sau khi PB28 vào main (hồ sơ, Context).
+ * Chạy (từ gốc monorepo): `cd data-api && node --import tsx --test test/docs-tham-chieu.test.ts`
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+delete process.env.DATA_API_KEYS;
+process.env.NODE_ENV = "test";
+process.env.DATA_API_AUTH = "db";
+process.env.DATABASE_URL = "postgres://127.0.0.1:1/pb30"; // cổng chết — trang nào chạm DB là lộ ngay
+
+const { pool } = await import("../src/db/client.js");
+let soTruyVan = 0;
+const queryGoc = pool.query.bind(pool);
+const connectGoc = pool.connect.bind(pool);
+(pool as any).query = (...a: any[]) => { soTruyVan++; return (queryGoc as any)(...a); };
+(pool as any).connect = (...a: any[]) => { soTruyVan++; return (connectGoc as any)(...a); };
+
+const app = (await import("../src/app.js")).default;
+const { API_VERSION } = await import("../src/app.js");
+const { DATA_LAYERS, ROUTE_LAYERS } = await import("../src/contract/route-layers.js");
+const { TRANG_DOCS } = await import("../src/docs/khung.js");
+const { TRANG_THAM_CHIEU, MA_LOI_DAY_DU, NHAT_KY, DAU_HAN_MUC } = await import("../src/docs/tham-chieu.js");
+
+after(async () => {
+  await pool.end();
+});
+
+const DAY = dirname(fileURLToPath(import.meta.url)); // data-api/test
+const DATA_API = resolve(DAY, "..");
+const GOC_KHO = resolve(DATA_API, "..");
+const TRANG_MOI = [...TRANG_THAM_CHIEU.keys()];
+const TRANG_PB29 = ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference"];
+
+function boThoat(s: string): string {
+  return s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+/** Chữ trần của HTML: bỏ script, style, thẻ; bỏ thoát; gộp khoảng trắng. */
+function chuTran(html: string): string {
+  return boThoat(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+async function lay(duong: string, init?: RequestInit) {
+  const r = await app.request(duong, init);
+  return { status: r.status, loai: r.headers.get("content-type") ?? "", headers: r.headers, html: await r.text() };
+}
+
+// ── AC-1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Điều hướng của một trang: đủ mọi href của thanh điều hướng, đúng một mục đang xem và đó là chính trang. */
+function soatDieuHuong(duong: string, html: string, hrefs: readonly string[]): string[] {
+  const loi: string[] = [];
+  const nav = /<nav\b[\s\S]*?<\/nav>/.exec(html)?.[0] ?? "";
+  for (const h of hrefs) if (!nav.includes(`href="${h}"`)) loi.push(`PB30 điều hướng thiếu: ${duong} ${h}`);
+  const hienTai = [...nav.matchAll(/<a href="([^"]+)" aria-current="page">/g)].map((m) => m[1]);
+  if (hienTai.length !== 1 || hienTai[0] !== duong) loi.push(`PB30 điều hướng thiếu: ${duong} aria-current=${hienTai.join(",") || "không có"}`);
+  return loi;
+}
+/** Danh sách cho phép: mỗi mục dựng được một trang HTML; tập trang phục vụ (PB29 + danh sách) BẰNG tập href của thanh điều hướng. */
+function soatDanhSach(ds: ReadonlyMap<string, unknown>, nav: readonly string[]): string[] {
+  const loi: string[] = [];
+  for (const [d, f] of ds) {
+    let html = "";
+    try {
+      html = typeof f === "function" ? String(f("http://localhost:3001", "0.0.0")) : "";
+    } catch {
+      html = "";
+    }
+    if (!/^<!doctype html>/i.test(html)) loi.push(`PB30 danh sách cho phép có mục không trang: ${d}`);
+  }
+  const phucVu = new Set([...TRANG_PB29, ...ds.keys()]);
+  for (const d of phucVu) if (!nav.includes(d)) loi.push(`PB30 trang ngoài điều hướng: ${d}`);
+  for (const d of nav) if (!phucVu.has(d)) loi.push(`PB30 trang ngoài điều hướng: ${d}`);
+  return loi;
+}
+
+test("PB30-AC-1 năm trang", async () => {
+  const loi: string[] = [];
+  const nav = TRANG_DOCS.map((t) => t.duong as string);
+  if (nav.length !== 9) loi.push(`PB30 điều hướng không đủ chín mục: ${nav.length}`);
+  for (const d of TRANG_MOI) {
+    const r = await lay(d);
+    if (r.status !== 200 || !r.loai.startsWith("text/html")) {
+      loi.push(`PB30 trang sai: ${d} ${r.status}`);
+      continue;
+    }
+    loi.push(...soatDieuHuong(d, r.html, nav));
+  }
+  // Mọi trang của thanh điều hướng trả 200 thật (đo, không suy từ danh sách).
+  for (const d of nav) if ((await lay(d)).status !== 200) loi.push(`PB30 trang ngoài điều hướng: ${d} trả khác 200`);
+  for (const d of ["/docs/khong-co", "/docs/errors/", "/docs/ERRORS", "/docs/errors/x"]) {
+    const r = await lay(d);
+    const than = (() => { try { return JSON.parse(r.html); } catch { return null; } })();
+    if (r.status !== 404 || than?.error?.code !== "NOT_FOUND") loi.push(`PB30 đường lạ không 404: ${d} ${r.status}`);
+  }
+  loi.push(...soatDanhSach(TRANG_THAM_CHIEU, nav));
+  // Chiều đỏ cùng khuôn: mục danh sách không có hàm dựng; bỏ một href khỏi thanh điều hướng.
+  const dsDo = new Map<string, unknown>([...TRANG_THAM_CHIEU, ["/docs/thu", undefined]]);
+  const doDs = soatDanhSach(dsDo, nav);
+  if (!doDs.includes("PB30 danh sách cho phép có mục không trang: /docs/thu") || !doDs.includes("PB30 trang ngoài điều hướng: /docs/thu")) {
+    loi.push(`PB30 chiều đỏ danh sách không đỏ: ${doDs.join(" | ")}`);
+  }
+  const hLoi = (await lay("/docs/errors")).html.replace('href="/docs/terms"', 'href="/x"');
+  if (!soatDieuHuong("/docs/errors", hLoi, nav).includes("PB30 điều hướng thiếu: /docs/errors /docs/terms")) loi.push("PB30 chiều đỏ điều hướng không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+test("PB30-AC-2 không qua khoá", async () => {
+  const loi: string[] = [];
+  const truoc = soTruyVan;
+  for (const d of TRANG_MOI) {
+    const tron = await lay(d);
+    const r = await lay(d, { headers: { Authorization: "Bearer ohk_sai" } });
+    if (r.status !== 200) loi.push(`PB30 trang qua khoá: ${d} ${r.status}`);
+    for (const dau of ["X-RateLimit-Limit", "X-RateLimit-Remaining"]) if (r.headers.has(dau)) loi.push(`PB30 trang qua khoá: ${d} ${dau}`);
+    const thamSo = await lay(`${d}?x=1&version=9`);
+    if (thamSo.status !== 200 || thamSo.html !== tron.html) loi.push(`PB30 trang đổi theo tham số: ${d}`);
+  }
+  if (soTruyVan !== truoc) loi.push(`PB30 trang qua khoá: ${soTruyVan - truoc} truy vấn`);
+  // Đối chứng dương cùng lượt: khoá lạ trên đường dữ liệu làm tầng khoá tra kho khoá → bộ đếm phải tăng.
+  const truocDuong = soTruyVan;
+  await lay("/v1/markets", { headers: { Authorization: `Bearer ohk_doi_chung_${Date.now()}` } });
+  if (soTruyVan <= truocDuong) loi.push("PB30 bộ đếm truy vấn không đếm");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-3 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Bốn chuỗi cùng khuôn mã mà không phải mã lỗi (danh sách đóng — design doc §Mã lỗi). */
+const KHONG_PHAI_LOI = new Set(["BEGIN", "COMMIT", "ROLLBACK", "MERGED"]);
+const KHUON_MA = /(["'`])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[A-Z]{4,})\1/g;
+const KHUON_HTTP = /\b([45]\d\d)\b/g;
+
+function docNguon(): Map<string, string> {
+  const m = new Map<string, string>();
+  const di = (thuMuc: string) => {
+    for (const e of readdirSync(thuMuc, { withFileTypes: true })) {
+      const p = join(thuMuc, e.name);
+      if (e.isDirectory()) {
+        if (relative(DATA_API, p) !== join("src", "docs")) di(p);
+      } else if (p.endsWith(".ts")) m.set(relative(DATA_API, p), readFileSync(p, "utf8"));
+    }
+  };
+  di(join(DATA_API, "src"));
+  return m;
+}
+
+/**
+ * Rút (code → tập mã HTTP) từ chỗ phát. Một chuỗi khuôn mã (ba loại nháy) là mã lỗi khi dòng của nó là chỗ phát — có khoá `code`
+ * hay lời gọi `loi(` — hoặc nó là giá trị của một hằng (`const TEN = "…"`, `const TEN = { code: "…" }`) mà tên hằng được dùng ở
+ * chỗ phát (`code: TEN`, `...TEN`, `error: TEN`). Mã HTTP lấy trong cửa sổ bốn dòng từ chỗ phát — tức cùng lời
+ * `c.json(…, status)` hay `loi(c, status, …)`; hằng thì lấy ở mọi chỗ dùng tên. Không bảng code→HTTP viết tay.
+ */
+function rutMaLoi(nguon: ReadonlyMap<string, string>): Map<string, Set<number>> {
+  const dong = [...nguon].map(([tep, s]) => ({ tep, ds: s.split("\n") }));
+  const CHO_PHAT = /\bcode\b|\bloi\(/;
+  const DUNG_HANG = (ten: string) => new RegExp(`(\\bcode\\s*:\\s*|\\.\\.\\.|\\berror\\s*:\\s*)${ten}\\b`);
+  const cuaSo = (ds: string[], i: number) => {
+    const http = new Set<number>();
+    for (const l of ds.slice(i, i + 4)) for (const m of l.matchAll(KHUON_HTTP)) http.add(Number(m[1]));
+    return http;
+  };
+  /** Tên hằng mà dòng i là giá trị của nó: cùng dòng `const TEN = "…"`, hoặc dòng i nằm trong `const TEN = {` chưa đóng. */
+  const hangCua = (ds: string[], i: number): string | undefined => {
+    const cung = /\bconst\s+([A-Z][A-Z0-9_]*)\s*(?::[^=]*)?=\s*["'`]/.exec(ds[i]);
+    if (cung) return cung[1];
+    for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+      if (/^\s*}/.test(ds[j])) return undefined;
+      const mo = /\bconst\s+([A-Z][A-Z0-9_]*)\s*(?::[^=]*)?=\s*\{\s*$/.exec(ds[j]);
+      if (mo) return mo[1];
+    }
+    return undefined;
+  };
+  const kq = new Map<string, Set<number>>();
+  for (const { ds } of dong) {
+    ds.forEach((l, i) => {
+      for (const m of l.matchAll(KHUON_MA)) {
+        const code = m[2];
+        if (KHONG_PHAI_LOI.has(code)) continue;
+        const ten = hangCua(ds, i);
+        const tap = new Set<number>();
+        let laMa = false;
+        if (ten) {
+          const re = DUNG_HANG(ten);
+          for (const d2 of dong) {
+            d2.ds.forEach((l2, k) => {
+              if (!re.test(l2)) return;
+              laMa = true;
+              for (const h of cuaSo(d2.ds, k)) tap.add(h);
+            });
+          }
+        }
+        if (CHO_PHAT.test(l) && !ten) {
+          laMa = true;
+          for (const h of cuaSo(ds, i)) tap.add(h);
+        }
+        if (!laMa) continue;
+        const cu = kq.get(code) ?? new Set<number>();
+        for (const h of tap) cu.add(h);
+        kq.set(code, cu);
+      }
+    });
+  }
+  return kq;
+}
+
+/** Bảng mã trên trang: mỗi dòng `<tr data-code="X"><td><code>HTTP</code>`. */
+function bangTrang(html: string): { code: string; status: number }[] {
+  return [...html.matchAll(/<tr data-code="([^"]+)"><td><code>(\d+)<\/code>/g)].map((m) => ({ code: m[1], status: Number(m[2]) }));
+}
+
+function soatMaLoi(rut: Map<string, Set<number>>, html: string): string[] {
+  const loi: string[] = [];
+  const bang = bangTrang(html);
+  const dem = new Map<string, number>();
+  for (const b of bang) dem.set(b.code, (dem.get(b.code) ?? 0) + 1);
+  for (const code of rut.keys()) if (!dem.has(code)) loi.push(`PB30 trang mã lỗi thiếu: ${code}`);
+  for (const [code, n] of dem) {
+    if (!rut.has(code)) loi.push(`PB30 trang mã lỗi thừa: ${code}`);
+    if (n !== 1) loi.push(`PB30 mã lỗi lặp trên trang: ${code} ×${n}`);
+  }
+  for (const b of bang) {
+    const tap = rut.get(b.code);
+    if (!tap) continue;
+    if (tap.size === 0) loi.push(`PB30 không rút được HTTP: ${b.code}`);
+    else if (!tap.has(b.status)) loi.push(`PB30 mã HTTP lệch: ${b.code}`);
+  }
+  return loi;
+}
+
+test("PB30-AC-3 mã lỗi", async () => {
+  const loi: string[] = [];
+  const nguon = docNguon();
+  const rut = rutMaLoi(nguon);
+  // Đối chứng dương của bộ rút: đủ cỡ đã đếm ở design doc và có ba mã 503 PB29 ghi Known limits.
+  if (rut.size < 18) loi.push(`PB30 bộ rút mã thiếu: ${rut.size} < 18`);
+  for (const c of ["AUTH_UNAVAILABLE", "USAGE_UNAVAILABLE", "ROUTE_LAYER_NOT_DECLARED"]) if (!rut.has(c)) loi.push(`PB30 bộ rút mã thiếu: ${c}`);
+  const trang = await lay("/docs/errors");
+  loi.push(...soatMaLoi(rut, trang.html));
+  if (bangTrang(trang.html).length !== MA_LOI_DAY_DU.length) loi.push("PB30 bảng trang lệch MA_LOI_DAY_DU");
+  if (!(await lay("/docs/authentication")).html.includes('href="/docs/errors"')) loi.push("PB30 trang Xác thực không dẫn sang Mã lỗi");
+  // Chiều đỏ: cài hai mã mới (nháy kép, nháy đơn) vào bản sao nguồn; đổi HTTP một dòng trong bản sao trang.
+  const saoNguon = new Map(nguon);
+  saoNguon.set("src/routes/__thu.ts", `export const x = (c: any) => loi(c, 400, "PB30_MA_THU", "x");\nexport const y = (c: any) => c.json({ error: { code: 'PB30_MA_NHAY_DON' } }, 409);\n`);
+  const doMa = soatMaLoi(rutMaLoi(saoNguon), trang.html);
+  for (const c of ["PB30_MA_THU", "PB30_MA_NHAY_DON"]) if (!doMa.includes(`PB30 trang mã lỗi thiếu: ${c}`)) loi.push(`PB30 chiều đỏ mã mới không đỏ: ${c}`);
+  const doHttp = soatMaLoi(rut, trang.html.replace('<tr data-code="GONE"><td><code>410</code>', '<tr data-code="GONE"><td><code>404</code>'));
+  if (!doHttp.includes("PB30 mã HTTP lệch: GONE")) loi.push("PB30 chiều đỏ HTTP không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-4 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+function soatLop(html: string): string[] {
+  const loi: string[] = [];
+  const chu = chuTran(html);
+  for (const [lop, mo] of Object.entries(DATA_LAYERS)) if (!chu.includes(mo)) loi.push(`PB30 lớp thiếu: ${lop}`);
+  for (const [k, lop] of Object.entries(ROUTE_LAYERS)) {
+    if (lop === "none") continue;
+    const duong = k.replace(/^GET /, "");
+    if (!chu.includes(duong)) loi.push(`PB30 đường của lớp thiếu: ${duong}`);
+  }
+  return loi;
+}
+
+test("PB30-AC-4 lớp và hạn mức", async () => {
+  const loi: string[] = [];
+  const { html } = await lay("/docs/layers-and-quotas");
+  loi.push(...soatLop(html));
+  const chu = chuTran(html);
+  const ma = readFileSync(join(DATA_API, "src/middleware/quota.ts"), "utf8") + readFileSync(join(DATA_API, "src/lib/lien-he.ts"), "utf8");
+  if (DAU_HAN_MUC.length !== 5) loi.push(`PB30 đầu hạn mức không đủ năm: ${DAU_HAN_MUC.length}`);
+  for (const dau of DAU_HAN_MUC) {
+    if (!chu.includes(dau)) loi.push(`PB30 đầu hạn mức thiếu trên trang: ${dau}`);
+    if (!ma.includes(`"${dau}"`)) loi.push(`PB30 đầu hạn mức không có trong mã: ${dau}`);
+  }
+  if (/\d{3,}\s*(lượt|tin)/i.test(chu)) loi.push("PB30 trang in con số trần");
+  // Chiều đỏ: bỏ mô tả lớp L1 khỏi bản sao trang.
+  if (!soatLop(html.split(DATA_LAYERS.L1).join("")).includes("PB30 lớp thiếu: L1")) loi.push("PB30 chiều đỏ lớp không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-6 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+function ngayCommitVN(sha: string): string | null {
+  try {
+    execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: GOC_KHO, stdio: "ignore" });
+    return execFileSync("git", ["show", "-s", "--format=%ad", "--date=format-local:%Y-%m-%d", sha], {
+      cwd: GOC_KHO,
+      encoding: "utf8",
+      env: { ...process.env, TZ: "Asia/Ho_Chi_Minh" },
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function soatNhatKy(nk: readonly { version: string; ngay: string; commit: string }[], phienBan: string): string[] {
+  const loi: string[] = [];
+  if (nk[0]?.version !== phienBan) loi.push(`PB30 nhật ký thiếu phiên bản: ${phienBan}`);
+  const ds = nk.map((m) => m.version);
+  if (new Set(ds).size !== ds.length) loi.push("PB30 nhật ký trùng phiên bản");
+  for (let i = 1; i < nk.length; i++) if (!(nk[i - 1].ngay > nk[i].ngay)) loi.push(`PB30 nhật ký sai thứ tự: ${nk[i].version}`);
+  for (const m of nk) if (ngayCommitVN(m.commit) !== m.ngay) loi.push(`PB30 nhật ký trỏ commit sai: ${m.version}`);
+  return loi;
+}
+
+test("PB30-AC-6 nhật ký", async () => {
+  const loi: string[] = [];
+  loi.push(...soatNhatKy(NHAT_KY, API_VERSION));
+  if (!chuTran((await lay("/docs/changelog")).html).includes(API_VERSION)) loi.push("PB30 trang nhật ký không hiện API_VERSION");
+  // Chiều đỏ: phiên bản giả; ngày lệch commit.
+  if (!soatNhatKy(NHAT_KY, "9.9.9").includes("PB30 nhật ký thiếu phiên bản: 9.9.9")) loi.push("PB30 chiều đỏ phiên bản không đỏ");
+  const lech = NHAT_KY.map((m, i) => (i === 0 ? { ...m, ngay: "2026-01-01" } : m));
+  if (!soatNhatKy(lech, API_VERSION).includes(`PB30 nhật ký trỏ commit sai: ${NHAT_KY[0].version}`)) loi.push("PB30 chiều đỏ commit không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-7 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const DESIGN = join(GOC_KHO, "docs/superpowers/specs/2026-12-12-tai-lieu-data-api-tham-chieu-chinh-sach-design.md");
+
+/** Năm đoạn Mạnh duyệt: khối trích `> **Tiêu đề.** …` trong mục «Điều khoản» của design doc. */
+function doanDuyet(): { dau: string; chu: string }[] {
+  const s = readFileSync(DESIGN, "utf8");
+  const muc = s.split(/^### /m).find((m) => m.startsWith("Điều khoản")) ?? "";
+  const doan: string[] = [];
+  let cur: string[] = [];
+  for (const l of muc.split("\n")) {
+    if (!l.startsWith(">")) continue;
+    const t = l.replace(/^>\s?/, "");
+    if (t.trim() === "") {
+      if (cur.length) doan.push(cur.join(" "));
+      cur = [];
+    } else cur.push(t.trim());
+  }
+  if (cur.length) doan.push(cur.join(" "));
+  return doan.map((d) => {
+    const chu = d.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+    return { dau: /^\*\*([^*]+)\*\*/.exec(d)?.[1] ?? chu.slice(0, 20), chu };
+  });
+}
+
+function soatDieuKhoan(html: string, duyet: { dau: string; chu: string }[]): string[] {
+  const loi: string[] = [];
+  const chu = chuTran(html);
+  for (const d of duyet) if (!chu.includes(d.chu)) loi.push(`PB30 điều khoản lệch lời duyệt: ${d.dau}`);
+  for (const cum of [/cam kết thời gian hoạt động/i, /bồi thường/i, /\bSLA\b/, /\b99\b/]) if (cum.test(chu)) loi.push(`PB30 điều khoản hứa: ${cum.source}`);
+  return loi;
+}
+
+test("PB30-AC-7 điều khoản", async () => {
+  const loi: string[] = [];
+  const duyet = doanDuyet();
+  if (duyet.length !== 5) loi.push(`PB30 khối duyệt không đủ năm đoạn: ${duyet.length}`);
+  const { html } = await lay("/docs/terms");
+  loi.push(...soatDieuKhoan(html, duyet));
+  // Chiều đỏ: sửa một chữ trong đoạn L3 của bản sao trang.
+  const sua = html.replace("không bán hay chia sẻ số", "không bán số");
+  if (!soatDieuKhoan(sua, duyet).includes("PB30 điều khoản lệch lời duyệt: Liên hệ người bán (lớp L3).")) loi.push("PB30 chiều đỏ điều khoản không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+function soatTrangThai(html: string): string[] {
+  const loi: string[] = [];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  if (scripts.some((m) => /\bsrc=/.test(m[1]))) loi.push("PB30 trạng thái nạp script ngoài");
+  const trong = scripts.filter((m) => !/\bsrc=/.test(m[1]));
+  if (trong.length !== 1) loi.push(`PB30 trạng thái có ${trong.length} khối script`);
+  const ma = trong[0]?.[2] ?? "";
+  if (/https?:\/\//.test(ma)) loi.push("PB30 trạng thái gọi địa chỉ tuyệt đối");
+  if (!/fetch\("\/health"/.test(ma)) loi.push("PB30 trạng thái không gọi /health cùng gốc");
+  if (!/<button\b[^>]*>Thử lại<\/button>/.test(html)) loi.push("PB30 trạng thái thiếu nút Thử lại");
+  return loi;
+}
+
+test("PB30-AC-8 trạng thái", async () => {
+  const loi: string[] = [];
+  const { html } = await lay("/docs/status");
+  loi.push(...soatTrangThai(html));
+  const h = await app.request("/health");
+  const than = (await h.json()) as any;
+  if (h.status !== 200 || than?.status !== "ok" || than?.version !== API_VERSION) loi.push(`PB30 /health lệch: ${h.status} ${JSON.stringify(than)}`);
+  // Chiều đỏ: địa chỉ tuyệt đối trong bản sao.
+  if (!soatTrangThai(html.replace('fetch("/health"', 'fetch("https://vnre.io/health"')).includes("PB30 trạng thái gọi địa chỉ tuyệt đối")) {
+    loi.push("PB30 chiều đỏ trạng thái không đỏ");
+  }
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-9 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Từ cấm ra API (cùng danh sách docs.test.ts của PB29; hai dạng mang tên nguồn S03 kiểm ở bộ quét tên nguồn — luật PB5). */
+const TU_CAM: [string, RegExp][] = [
+  ["ngày sinh", /ngày sinh/i],
+  ["giới tính", /giới tính/i],
+  ["birth", /birth/i],
+  ["gender", /gender/i],
+  ["S02", /\bS02\b/],
+  ["S08", /\bS08\b/],
+];
+const KHUON_KHOA = /ohk_[A-Za-z0-9]/;
+
+function soatChuCam(duong: string, html: string): string[] {
+  const loi: string[] = [];
+  let s = html;
+  for (const mo of Object.values(DATA_LAYERS)) s = s.split(mo).join(" ");
+  for (const [tu, re] of TU_CAM) if (re.test(s)) loi.push(`PB30 chữ cấm: ${tu} ở ${duong}`);
+  if (KHUON_KHOA.test(s)) loi.push(`PB30 khuôn khoá trên trang: ${duong}`);
+  return loi;
+}
+
+test("PB30-AC-9 chữ cấm", async () => {
+  const loi: string[] = [];
+  for (const d of TRANG_MOI) loi.push(...soatChuCam(d, (await lay(d)).html));
+  // Chiều đỏ: cài «S08» vào bản sao trang.
+  const sao = (await lay("/docs/errors")).html.replace("<h1>Mã lỗi</h1>", "<h1>Mã lỗi S08</h1>");
+  if (!soatChuCam("/docs/errors", sao).includes("PB30 chữ cấm: S08 ở /docs/errors")) loi.push("PB30 chiều đỏ chữ cấm không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * data-api-docs-ten-nguon.mjs — hồ sơ tai-lieu-data-api-bon-trang-vao-viec (PB29) AC-8, eval E10.
+ * data-api-docs-ten-nguon.mjs — hồ sơ tai-lieu-data-api-bon-trang-vao-viec (PB29) AC-8, eval E10; PB30 AC-9, eval E11.
  *
- * Quét chữ bốn trang /docs (dựng từ app data-api thật, DB chết — trang không chạm DB) tìm tên nguồn thật lấy từ
+ * Quét chữ mọi trang /docs của thanh điều hướng TRANG_DOCS (PB30; dựng từ app data-api thật, DB chết — trang không chạm DB) tìm tên nguồn thật lấy từ
  * `source_registry` của DATABASE_URL. Tên nguồn thật là tầng A: script KHÔNG BAO GIỜ in tên, chỉ in số đếm và đường trang.
  * Chạy ở máy có bản chép DB máy thu (M5): `node scripts/data-api-docs-ten-nguon.mjs` (cần data-api/node_modules).
  * Nguồn sổ: có DATABASE_URL thì đọc qua pg; không có thì đọc qua `docker exec` vào container DB (khuôn của các executor đọc
@@ -24,14 +24,16 @@ const hong = (m) => { console.error(`data-api-docs-ten-nguon: ${m}`); process.ex
 const COT = ["real_name", "domain", "domains", "url", "base_url", "source_ids"];
 const CAU_SO = `SELECT coalesce(json_agg(to_jsonb(s)), '[]'::json)::text AS j FROM source_registry s`;
 
-// 1. Dựng bốn trang qua app thật, ở DB chết để chắc trang không đọc DB nào. Bộ ghi nhật ký của app cũng in ra stdout,
+// 1. Dựng các trang qua app thật, ở DB chết để chắc trang không đọc DB nào. Bộ ghi nhật ký của app cũng in ra stdout,
 // nên trang đi sau một mốc riêng.
 const MOC = "@@PB29-TRANG@@";
 const DUNG = `
 const MOC = ${JSON.stringify(MOC)};
 const { default: app } = await import("./src/app.ts");
+// PB30 (Hỏi-4): danh sách trang đọc từ thanh điều hướng TRANG_DOCS, không ghi tay — trang mới vào điều hướng là vào bộ quét.
+const { TRANG_DOCS } = await import("./src/docs/khung.ts");
 const ra = {};
-for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference", "/openapi.json"]) {
+for (const d of [...TRANG_DOCS.map((t) => t.duong), "/openapi.json"]) {
   const r = await app.request("http://localhost:3001" + d);
   if (r.status !== 200) { console.error("trang " + d + " " + r.status); process.exit(3); }
   ra[d] = await r.text();
@@ -49,6 +51,7 @@ const viTri = r.stdout.lastIndexOf(MOC);
 if (viTri < 0) hong("đầu ra dựng trang thiếu mốc");
 let trang;
 try { trang = JSON.parse(r.stdout.slice(viTri + MOC.length).split("\n")[0]); } catch { hong("đầu ra dựng trang không đọc được"); }
+console.log(`quét ${Object.keys(trang).length - 1} trang + /openapi.json`);
 
 // 2. Đọc sổ nguồn — cả dòng thành JSON, giữ cột tên thật và tên miền nếu có. Không in giá trị nào.
 async function docSoPg() {

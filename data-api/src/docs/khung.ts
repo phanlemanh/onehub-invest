@@ -5,12 +5,18 @@
  * Không phụ thuộc gói giao diện nào của `app/`; CSS nội tuyến nhỏ.
  */
 
-/** Bốn trang theo thứ tự điều hướng (tên trang chốt ở ROADMAP §3 mục 76; slug tiếng Anh theo luật URL của kho). */
+/** Chín trang theo thứ tự điều hướng (tên trang chốt ở ROADMAP §3 mục 76; slug tiếng Anh theo luật URL của kho). */
 export const TRANG_DOCS = [
   { duong: "/docs", nhan: "Tổng quan" },
   { duong: "/docs/quickstart", nhan: "Bắt đầu nhanh" },
   { duong: "/docs/authentication", nhan: "Xác thực" },
   { duong: "/docs/reference", nhan: "Tra cứu API" },
+  // PB30: năm trang tham chiếu và chính sách — phục vụ qua `GET /docs/*` từ danh sách cho phép `TRANG_THAM_CHIEU` (tham-chieu.ts).
+  { duong: "/docs/layers-and-quotas", nhan: "Lớp dữ liệu và hạn mức" },
+  { duong: "/docs/errors", nhan: "Mã lỗi" },
+  { duong: "/docs/changelog", nhan: "Nhật ký thay đổi" },
+  { duong: "/docs/terms", nhan: "Điều khoản" },
+  { duong: "/docs/status", nhan: "Trạng thái" },
 ] as const;
 
 export type DuongDocs = (typeof TRANG_DOCS)[number]["duong"];
@@ -47,7 +53,7 @@ body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 .chan{border-top:1px solid var(--vien);color:var(--nhat);font-size:14px;padding:12px 24px;margin-top:32px}
 `;
 
-/** Khung chung: tiêu đề, thanh điều hướng bốn mục (mục đang xem mang `aria-current="page"`), thân, chân trang có phiên bản. */
+/** Khung chung: tiêu đề, thanh điều hướng chín mục (mục đang xem mang `aria-current="page"`), thân, chân trang có phiên bản. */
 export function khung(duong: DuongDocs, tieuDe: string, than: string, version: string, opts: { rong?: boolean; dau?: string } = {}): string {
   const muc = TRANG_DOCS.map(
     (t) => `<li><a href="${t.duong}"${t.duong === duong ? ' aria-current="page"' : ""}>${thoat(t.nhan)}</a></li>`,
