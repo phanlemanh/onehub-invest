@@ -1,0 +1,183 @@
+/**
+ * Tài liệu `/openapi.json` của data-api (PB27) — nguồn DUY NHẤT của bản mô tả; `app.ts` chỉ gọi `taoTaiLieuOpenapi`.
+ * Trang Tra cứu API (PB29) sinh từ tệp này, nên nó phải đủ: địa chỉ máy chủ, mọi tham số, cách gắn khoá, các lỗi chung.
+ * Chỉ mô tả — không đổi hành vi xác thực, lớp hay hạn mức (middleware là nguồn sự thật của hành vi).
+ */
+import { KIND } from "../routes/listings.js";
+import { schemaListing } from "./listing.js";
+import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./property.js";
+import { DATA_LAYERS, lopCuaPathOpenapi } from "./route-layers.js";
+
+export const API_VERSION = "0.2.0";
+
+type Env = Record<string, string | undefined>;
+type Server = { url: string };
+
+/**
+ * `servers` của tài liệu theo môi trường (Hỏi-1 — Mạnh duyệt Cổng Phạm vi 12/12):
+ * - `PUBLIC_URL` hợp lệ (https, không tài khoản/mật khẩu, không `?`/`#`) → đúng chuỗi ấy, cắt khoảng trắng, bỏ gạch chéo cuối.
+ * - Trống hoặc xấu: `NODE_ENV` development/test → `http://localhost:<PORT>` (PORT vắng → 3001); môi trường khác → `undefined`
+ *   (bỏ hẳn khoá `servers`: OpenAPI hiểu là cùng địa chỉ với tài liệu, bản chạy thật không bao giờ in localhost).
+ */
+export function serversTu(env: Env): Server[] | undefined {
+  const tho = (env.PUBLIC_URL ?? "").trim();
+  if (tho) {
+    let u: URL | undefined;
+    try {
+      u = new URL(tho);
+    } catch {
+      u = undefined;
+    }
+    const hopLe = u && u.protocol === "https:" && u.hostname && !u.username && !u.password && !u.search && !u.hash
+      && !tho.includes("?") && !tho.includes("#");
+    if (hopLe) return [{ url: tho.replace(/\/+$/, "") }];
+  }
+  if (env.NODE_ENV === "development" || env.NODE_ENV === "test") return [{ url: `http://localhost:${env.PORT ?? 3001}` }];
+  return undefined;
+}
+
+type ThamSo = { name: string; in: "query" | "path"; required?: boolean; description: string; schema: Record<string, unknown> };
+
+const chuoi = { type: "string" };
+const soNguyen = (them: Record<string, unknown> = {}) => ({ type: "integer", minimum: 0, ...them });
+const LIMIT = (tran: number): ThamSo => ({ name: "limit", in: "query", description: `Page size (default 50; values above ${tran} are capped at ${tran})`, schema: soNguyen({ default: 50 }) });
+const OFFSET: ThamSo = { name: "offset", in: "query", description: "Number of items to skip (default 0)", schema: soNguyen({ default: 0 }) };
+
+/** Tham số truy vấn của từng path — khớp từng chữ với `c.req.query(…)` của handler (test PB27-AC-3 quét mã route). */
+export const THAM_SO_TRUY_VAN: Readonly<Record<string, readonly ThamSo[]>> = {
+  "/v1/markets": [
+    { name: "country", in: "query", description: "ISO country code (default vn)", schema: { type: "string", default: "vn" } },
+    LIMIT(200),
+  ],
+  "/v1/listings": [
+    { name: "kind", in: "query", description: "Listing kind; omit for all kinds", schema: { type: "string", enum: [...KIND] } },
+    { name: "market", in: "query", description: "Market id: listings in the market and its submarkets", schema: chuoi },
+    { name: "area", in: "query", description: "Area id (wins over market): listings in the area and its children", schema: chuoi },
+    { name: "bedroomsTotal", in: "query", description: "Exact number of bedrooms", schema: soNguyen() },
+    { name: "minBelowMedianPct", in: "query", description: "Only listings priced at least this many percent below the median of their group", schema: { type: "number" } },
+    { name: "project", in: "query", description: "Project node id (digits only)", schema: { type: "string", pattern: "^[0-9]{1,18}$" } },
+    LIMIT(200),
+    OFFSET,
+  ],
+  "/v1/price-stats": [
+    { name: "area", in: "query", description: "Area id; one of area or market is required", schema: chuoi },
+    { name: "market", in: "query", description: "Market id (all child areas); one of area or market is required", schema: chuoi },
+  ],
+  "/v1/properties": [
+    { name: "project", in: "query", required: true, description: "Project node id or project name", schema: chuoi },
+    LIMIT(200),
+    OFFSET,
+  ],
+  "/v1/properties/lookup": [
+    { name: "project", in: "query", required: true, description: "Project name or node id the caller already knows", schema: chuoi },
+    { name: "building", in: "query", required: true, description: "Building name", schema: chuoi },
+    { name: "unitNumber", in: "query", required: true, description: "Unit number", schema: chuoi },
+  ],
+};
+
+const MO_TA_DUONG_DAN: Record<string, string> = {
+  id: "Market id",
+  listingKey: "Opaque listing key",
+  universalPropertyId: "UniversalPropertyId of the building",
+  unitKey: "Opaque unit key",
+};
+
+/** Tham số đường dẫn sinh từ khuôn path (`{x}` → in: path, required). */
+export function thamSoDuongDan(path: string): ThamSo[] {
+  return [...path.matchAll(/\{([^}]+)\}/g)].map(([, ten]) => ({
+    name: ten, in: "path", required: true, description: MO_TA_DUONG_DAN[ten] ?? ten, schema: chuoi,
+  }));
+}
+
+const LOI_CHUNG = {
+  401: { $ref: "#/components/responses/Unauthorized" },
+  403: { $ref: "#/components/responses/LayerNotGranted" },
+  429: { $ref: "#/components/responses/RateLimited" },
+};
+
+type Op = { summary: string; responses: Record<string | number, unknown>; parameters?: ThamSo[]; security?: unknown[] };
+
+/** Gắn lớp (PB12), tham số và lỗi chung (PB27) vào từng path; đường lớp `none` không đòi khoá. */
+function hoanThien(paths: Record<string, { get: Op }>) {
+  return Object.fromEntries(Object.entries(paths).map(([p, v]) => {
+    const lop = lopCuaPathOpenapi(p);
+    const thamSo = [...thamSoDuongDan(p), ...(THAM_SO_TRUY_VAN[p] ?? [])];
+    const get: Op = { ...v.get };
+    if (thamSo.length) get.parameters = thamSo;
+    if (lop === "none") get.security = [];
+    else get.responses = { ...get.responses, ...LOI_CHUNG };
+    return [p, { get, "x-data-layer": lop }];
+  }));
+}
+
+const SCHEMA_LOI = {
+  type: "object",
+  required: ["error"],
+  properties: {
+    error: {
+      type: "object",
+      required: ["code", "message"],
+      properties: { code: { type: "string" }, message: { type: "string" } },
+    },
+  },
+};
+const thanLoi = { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
+
+/** Dựng trọn tài liệu OpenAPI 3.1 cho môi trường `env` (app gọi với `process.env` lúc phục vụ, không lúc nạp module). */
+export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
+  const servers = serversTu(env);
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "OneHub Data API",
+      description: "Real estate data API for Vietnam",
+      version: API_VERSION,
+      license: { name: "MIT", identifier: "MIT" },
+    },
+    ...(servers ? { servers } : {}),
+    security: [{ bearerAuth: [] }, { apiKeyAuth: [] }],
+    "x-data-layers": DATA_LAYERS,
+    paths: hoanThien({
+      "/health": { get: { summary: "Health check", responses: { 200: { description: "OK" } } } },
+      "/v1/markets": { get: { summary: "List markets (id, name, countryCode, listingCount), most listings first", responses: { 200: { description: "Market list" } } } },
+      "/v1/markets/{id}": { get: { summary: "One market (id, name, countryCode, listingCount)", responses: { 200: { description: "Market" }, 404: { description: "Not found" } } } },
+      "/v1/markets/{id}/submarkets": { get: { summary: "Submarkets of a market (id, name, listingCount), by name", responses: { 200: { description: "Submarket list" } } } },
+      "/v1/listings": { get: { summary: "Listings (RESO Property resource)", responses: { 200: { description: "Listing list", content: { "application/json": { schema: { type: "object", properties: { data: { type: "array", items: { $ref: "#/components/schemas/Listing" } } } } } } }, 503: { description: "HIDDEN_SOURCES_NOT_CONFIGURED — hidden-source list unusable, listings closed" } } } },
+      "/v1/listings/{listingKey}": { get: { summary: "One listing by listingKey", responses: { 200: { description: "Listing", content: { "application/json": { schema: { type: "object", properties: { data: { $ref: "#/components/schemas/Listing" } } } } } }, 404: { description: "Not found" }, 503: { description: "HIDDEN_SOURCES_NOT_CONFIGURED — hidden-source list unusable, listings closed" } } } },
+      "/v1/price-stats": { get: { summary: "Price statistics by area (?area= or ?market=)", responses: { 200: { description: "Stats" } } } },
+      "/v1/coverage": { get: { summary: "Data coverage", responses: { 200: { description: "Coverage" } } } },
+      "/v1/properties": { get: { summary: "Property (danh bạ nhà): buildings of a project — ?project=<node id | project name>; units are never listed", responses: { 200: { description: "Building list" } } } },
+      "/v1/properties/lookup": { get: { summary: "Property: look up ONE unit by ?project=&building=&unitNumber= the caller already knows", responses: { 200: { description: "Zero or one unit" } } } },
+      "/v1/properties/{universalPropertyId}": { get: { summary: "Property: one building by UniversalPropertyId", responses: { 200: { description: "Building" } } } },
+      "/v1/properties/{universalPropertyId}/units/{unitKey}": { get: { summary: "Property: one unit by its opaque unitKey", responses: { 200: { description: "Unit" } } } },
+    }),
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", description: "Authorization: Bearer <API key>" },
+        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header" },
+      },
+      responses: {
+        Unauthorized: { description: "UNAUTHORIZED — invalid or missing API key", content: thanLoi },
+        LayerNotGranted: { description: "LAYER_NOT_GRANTED — the key's agreement does not include this data layer", content: thanLoi },
+        RateLimited: {
+          description: "Daily request quota reached; retry after the given number of seconds",
+          headers: {
+            "Retry-After": { description: "Seconds until the quota resets (midnight, Vietnam time)", schema: { type: "integer" } },
+            "X-RateLimit-Limit": { description: "Requests allowed per day for this customer", schema: { type: "integer" } },
+            "X-RateLimit-Remaining": { description: "Requests left today", schema: { type: "integer" } },
+          },
+          content: thanLoi,
+        },
+      },
+      schemas: {
+        Error: SCHEMA_LOI,
+        // Sinh từ data-api/src/contract/property.ts — nguồn duy nhất của khoá phần tử Property.
+        PropertyBuilding: schemaTu(BUILDING_KEYS),
+        PropertyUnit: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS]),
+        PropertyUnitLookup: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS, ...LOOKUP_EXTRA_KEYS]),
+        // Sinh từ data-api/src/contract/listing.ts — nguồn duy nhất của khoá phần tử Listing.
+        Listing: schemaListing(),
+      },
+    },
+  };
+}
