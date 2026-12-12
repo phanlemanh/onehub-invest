@@ -1,30 +1,4 @@
 {
-  "feature_plain": "Lập trình viên của đối tác mở trang tài liệu /docs của API, đọc bốn trang và tự gọi được lời gọi đầu tiên bằng khoá của mình.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ có bốn trang Tổng quan, Bắt đầu nhanh, Xác thực, Tra cứu API mở được không cần khoá, chung một thanh điều hướng."},
-    {"id": "AC-3", "p": "Sẽ dựng trang Tra cứu từ chính tệp mô tả API đang chạy, bộ dựng ghim phiên bản, tắt nút thử gọi."},
-    {"id": "AC-4", "p": "Sẽ liệt trên màn đủ mọi đường mà API đang có — đếm trên màn bằng đếm trong tệp."},
-    {"id": "AC-5", "p": "Sẽ in lệnh mẫu với đúng địa chỉ người đang mở trang (cục bộ hay vnre.io), khoá đặt ở chỗ YOUR_API_KEY."},
-    {"id": "AC-6", "p": "Sẽ chứng lệnh của Bắt đầu nhanh chạy thật trên dữ liệu mẫu với khoá thử: có khoá ra 200, bỏ khoá ra 401."},
-    {"id": "AC-7", "p": "Sẽ ghi trên trang Xác thực đúng mã lỗi mà API trả, rút từ mã chứ không chép tay."},
-    {"id": "AC-8", "p": "Sẽ quét chữ trang: không tên nguồn thật, không trường cấm, không khoá thật."},
-    {"id": "AC-9", "p": "Sẽ giữ nguyên mọi đường /v1 — bộ test API cũ vẫn xanh."}
-  ],
-  "wont_do": [
-    {"id": "AC-2", "p": "Sẽ KHÔNG bắt khoá, không đếm hạn mức, không chạm DB khi mở trang tài liệu."},
-    {"id": "OOS-1", "p": "KHÔNG làm năm trang tham chiếu và chính sách — để hàng PB30."},
-    {"id": "OOS-2", "p": "KHÔNG triển khai lên vnre.io, không đặt biến Vercel, không đẩy kho công khai, không cấp khoá thật — mỗi việc cần lời riêng của anh."},
-    {"id": "OOS-3", "p": "KHÔNG làm thử gọi trên trang, SDK, bảng điều khiển khách, đường /v1/me."},
-    {"id": "OOS-4", "p": "KHÔNG sửa địa chỉ máy chủ trong tệp mô tả API (hàng PB27) — trang hiện đúng tệp đang trả."}
-  ],
-  "coverage_plain": [
-    {"i": 0, "p": "Phủ bốn trang × (không khoá, khoá sai) bằng AC-1, AC-2; khoá đúng chỉ có nghĩa ở lệnh Bắt đầu nhanh (AC-6); màn trình duyệt chỉ đo trang Tra cứu (AC-4) vì ba trang kia là chữ tĩnh máy đọc đủ."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Thiếu lời hứa tắt nút thử gọi trên trang Tra cứu — đã thêm vào AC-3, có phép đo cả máy lẫn màn."},
-    {"i": 1, "p": "Trang Bắt đầu nhanh chưa ai soát câu hứa — đã nới AC-10 phủ nó, kết quả mẫu so với thân trả thật, và soát ngôn ngữ anh chốt."},
-    {"i": 2, "p": "Phép quét khoá thật chỉ nhìn đầu trang và cấm chữ Zalo quá rộng — đã quét toàn trang, có ca đỏ, danh sách cấm theo đúng tiêu chí."},
-    {"i": 3, "p": "Chưa ghim lệnh nào là lời gọi đầu tiên — đã gắn mốc trên lệnh GET /v1/markets."},
-    {"i": 4, "p": "Đếm trên màn và đếm trong tệp khác đơn vị — đã ghim đếm theo đường khác nhau, ghi cả hai số."}
-  ]
+  "feature_plain": "Lập trình viên của khách API mở /docs, đọc bốn trang (Tổng quan, Bắt đầu nhanh, Xác thực, Tra cứu API) và tự gọi được lời gọi đầu tiên bằng khoá của mình. Ký lần này không triển khai gì: bản data-api đang chạy chưa đổi.",
+  "analyst_plain": "Hai trang Tổng quan và Xác thực chưa giải thích vài mã lỗi tạm thời; trang Mã lỗi đầy đủ là hàng PB30."
 }
