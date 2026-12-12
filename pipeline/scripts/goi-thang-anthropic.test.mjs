@@ -123,7 +123,7 @@ test("GTA-AC-8 nháp PL35 đường anthropic: POST /v1/messages model claude-ha
     assert.equal(sv.ghi[0].auth, "Bearer khoa-gia-gta");
     assert.equal(sv.ghi[0].body.temperature, undefined, "GUI TEMPERATURE CHO HAIKU 5.5");
     assert.equal(sv.ghi[0].body.thinking, undefined, "GUI THINKING");
-    assert.equal(sv.ghi[0].body.max_tokens, 600);
+    assert.equal(sv.ghi[0].body.max_tokens, l.MAX_TOKEN_RA, "TRAN TOKEN RA KHONG PHAI MAX_TOKEN_RA");
     assert.match(String(sv.ghi[0].body.system), /ba ô vị trí/);
     assert.match(String(sv.ghi[0].body.messages[0].content), /Danh sách toà: S1\.01/);
   } finally {
