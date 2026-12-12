@@ -212,10 +212,16 @@ t("GC2-AC-5/trigger: value_low chỉ cho living_area inferred e1_rule, số dư�
   await chen({ low: "95", value: "105" });
   await chen({ low: "9.5", value: "12.0" });
   await c.query(readFileSync(new URL("../../db/migrations/154_dien_tich_suy_ra_dai.sql", import.meta.url), "utf8"));
+  // View offer_area_band (158, sinh sau GC2) đọc cột value_low: còn view thì tệp lùi bỏ cột hỏng 2BP01. Bước dọn gỡ view trước khi
+  // lùi và dựng lại sau khi áp lại 154; 168 là chỉ mục trên silver_labels, không mất khi gỡ view. Khẳng định của ca giữ nguyên
+  // (HT64, lời Mạnh 11/12 «(a) Sửa bước dọn», sổ HT64).
+  const coView = (await c.query(`SELECT to_regclass('public.offer_area_band') IS NOT NULL AS co`)).rows[0].co;
+  if (coView) await c.query("DROP VIEW offer_area_band");
   await c.query(readFileSync(new URL("../../_acceptance/dien-tich-suy-ra-toa-truc/lui/lui-154.sql", import.meta.url), "utf8"));
   const co = (await c.query(`SELECT count(*)::int n FROM information_schema.columns WHERE table_name = 'field_assertions' AND column_name = 'value_low'`)).rows[0].n;
   assert.equal(co, 0, "lùi mà cột còn");
   await c.query(readFileSync(new URL("../../db/migrations/154_dien_tich_suy_ra_dai.sql", import.meta.url), "utf8"));
+  if (coView) await c.query(readFileSync(new URL("../../db/migrations/158_offer_area_band.sql", import.meta.url), "utf8"));
 });
 
 test("GC2-AC-6/nguong: phán theo loại và mức ≥ 30 tin, hai chiều cùng bảng", () => {

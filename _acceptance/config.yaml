@@ -603,6 +603,10 @@ executors:
     gc2_khong_doi: "bash pipeline/scripts/dien-tich-suy-ra-db.sh khong-doi"   # GC2 AC-3 (E3) — bản chép dùng một lần của DB máy thu (chọn nguồn theo vai máy như VT1), không ghi DB thật; dựng lại thước giá trước/sau
     gc2_thu_nguoc: "bash pipeline/scripts/dien-tich-suy-ra-db.sh thu-nguoc"   # GC2 AC-6 (E6) — cùng bản chép; tách khỏi E3 (vòng 2: một lệnh chung làm E3 đỏ theo E6)
     gc2_vocab: "node --test pipeline/scripts/vocab.test.mjs"   # GC2 AC-9
+    ht64_ham: "node --test pipeline/lib/dien-tich-suy-ra-chan.test.mjs"   # HT64 sync-khong-ket-vi-dai E4, E6 — luật ô chặn (A/B/C) + vùng đệm, hàm thuần, không DB
+    ht64_sync: "node --test pipeline/sync-cloud-dai.test.mjs pipeline/sync-cloud.test.mjs"   # HT64 E2, E3, E9 — rào tụt nhận sổ dtsr:dai (trọn + tăng dần), hồi quy sync, không DB
+    ht64_db: "bash db/db-thu.sh oneinvest_suite_ht64 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra-so.itest.mjs pipeline/tests/dien-tich-suy-ra.itest.mjs"   # HT64 E1, E7, E9 — dòng sổ dtsr:dai + nhật ký lượt + hồi quy GC2, cụm PostGIS dùng một lần
+    ht64_man: "bash pipeline/scripts/dien-tich-suy-ra-db.sh dem-man"   # HT64 E8 — đếm tin thuê S03 trên danh sách công khai trên bản chép DB máy thu, chiều đỏ trong cùng lệnh
     ht47_thieu_quyen: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E3 ' pipeline/sync-cloud-swap-pg.test.mjs"
     ht47_du_phong: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E4 ' pipeline/sync-cloud-swap-pg.test.mjs"
     ht47_dut_giua: "bash db/db-thu.sh oneinvest_suite_ht47 --chay-trong node --test --test-name-pattern='^E5 ' pipeline/sync-cloud-swap-pg.test.mjs"
