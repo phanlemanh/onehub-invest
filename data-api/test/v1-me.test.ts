@@ -752,6 +752,11 @@ function kiemTaiLieuMe(doc: any): string[] {
     if (/no cap/i.test(mo)) loi.push(`PB28 mô tả ô null nói «no cap»: ${nhom}.${o}`);
     if (!/no active agreement/i.test(mo)) loi.push(`PB28 mô tả ô null không nói khoá chưa có thoả thuận: ${nhom}.${o}`);
   }
+  // usage.calls: đường lạ (404) và đường lớp none đã gỡ (410) vẫn đếm (PB15-N3 ở han-muc.test.ts) — mô tả không được buộc
+  // «lớp của đường có trong thoả thuận» cho mọi ca.
+  const moCalls = String(data.usage?.properties?.calls?.description ?? "");
+  if (!/unknown or retired paths/.test(moCalls)) loi.push("PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm");
+  if (/the route's data layer in that agreement/.test(moCalls)) loi.push("PB28 mô tả usage.calls buộc lớp của đường cho mọi ca");
   return loi;
 }
 const O_NULL_ME = [
@@ -775,6 +780,7 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const mucMe = readme.slice(readme.indexOf("### Your key: `GET /v1/me`"), readme.indexOf("The API is **closed by default**"));
   if (/no cap/i.test(mucMe)) loi.push("PB28 README mục /v1/me nói null = «no cap»");
   if (!/no active agreement/.test(mucMe)) loi.push("PB28 README mục /v1/me không nói null khi khoá chưa có thoả thuận");
+  if (!/unknown or retired paths/.test(mucMe.replace(/\s+/g, " "))) loi.push("PB28 README mục /v1/me không nói đường lạ, đường đã gỡ vẫn đếm");
   // Chiều đỏ: hàm soát bắt được ba bản hỏng.
   const chep = (x: unknown) => JSON.parse(JSON.stringify(x));
   const moKhoa = chep(doc);
@@ -789,6 +795,12 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const noCap = chep(doc);
   noCap.components.schemas.Me.properties.data.properties.usage.properties.callsRemaining.description = "dailyCalls minus calls; null = no cap";
   if (!kiemTaiLieuMe(noCap).includes("PB28 mô tả ô null nói «no cap»: usage.callsRemaining")) loi.push("PB28 hàm soát không bắt mô tả «no cap»");
+  const callsCu = chep(doc);
+  callsCu.components.schemas.Me.properties.data.properties.usage.properties.calls.description =
+    "A request counts once it has passed every check (a valid key, an active agreement, the route's data layer in that agreement, and calls still below dailyCalls), whatever its result after that, 404 and 410 included.";
+  const loiCallsCu = kiemTaiLieuMe(callsCu);
+  if (!loiCallsCu.includes("PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm") || !loiCallsCu.includes("PB28 mô tả usage.calls buộc lớp của đường cho mọi ca"))
+    loi.push("PB28 hàm soát không bắt mô tả calls cũ");
   const vang = chep(doc);
   delete vang.paths["/v1/me"];
   if (JSON.stringify(kiemTaiLieuMe(vang)) !== JSON.stringify(["PB28 /v1/me vắng khỏi tài liệu"])) loi.push("PB28 hàm soát không bắt /v1/me vắng");
